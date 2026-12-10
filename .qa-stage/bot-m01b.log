@@ -1,0 +1,4 @@
+ONBEKEND: exit 0
+laatste gebeurtenis: {"type":"meta","replay":1,"seed":1,"part":"kop","maxGameS":3600,"maxWallS":700,"stuckS":30,"only":"M01","from":"","skipFrom":false,"playS":40,"perS":60,"mode":"missions","sweep":["M01"],"perStepS":600,"watch":0,"annuleer":0,"zonderWater":false,"zonderStartplek":false,"stageVehicle":"","skipStages":0
+stopte bij stap ?
+uitvoer: C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\.qa-stage\bot-m01b

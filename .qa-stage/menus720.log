@@ -1,0 +1,5 @@
+== 1280x720
+(node:30080) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+   exit 0, 14 beelden, 0 fouten in de console
+beelden in C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\.qa-stage\menus720

@@ -1,0 +1,125 @@
+{"type":"meta","replay":1,"seed":1,"part":"kop","maxGameS":3600,"maxWallS":700,"stuckS":30,"only":"M01","from":"","skipFrom":false,"playS":40,"perS":60,"mode":"missions","sweep":["M01"],"perStepS":600,"watch":0,"annuleer":0,"zonderWater":false,"zonderStartplek":false,"stageVehicle":"","skipStages":0,"shots":80,"speed":2,"waitS":45,"until":"","invulnerable":false,"started":"2026-11-15T20:07:40.289Z","result":"KLAAR (1 stappen)","gameSeconds":250.73940000001954,"wallSeconds":163,"arc":"nieuw","title":"kop, seed 1"}
+{"t":0.65,"type":"axis","x":0.37,"y":-0.93}
+{"t":1.85,"type":"axis","x":0.74,"y":-0.67}
+{"t":2.85,"type":"axis","x":0,"y":0}
+{"t":2.85,"type":"key","key":" ","down":true}
+{"t":3.15,"type":"key","key":" ","down":false}
+{"t":3.45,"type":"axis","x":0.97,"y":0.26}
+{"t":3.45,"type":"key","key":"shift","down":true}
+{"t":3.95,"type":"axis","x":0,"y":0}
+{"t":3.95,"type":"key","key":"e","down":true}
+{"t":4.15,"type":"key","key":"e","down":false}
+{"t":5.45,"type":"axis","x":0.96,"y":0.29}
+{"t":5.45,"type":"axis","x":0,"y":0}
+{"t":5.45,"type":"key","key":"e","down":true}
+{"t":5.7,"type":"key","key":"e","down":false}
+{"t":6.8,"type":"axis","x":0.96,"y":0.29}
+{"t":6.8,"type":"axis","x":0,"y":0}
+{"t":6.8,"type":"key","key":"e","down":true}
+{"t":6.9,"type":"key","key":"e","down":false}
+{"t":8.299,"type":"axis","x":0.96,"y":0.29}
+{"t":8.299,"type":"axis","x":0,"y":0}
+{"t":8.299,"type":"key","key":"e","down":true}
+{"t":8.549,"type":"key","key":"e","down":false}
+{"t":9.516,"type":"axis","x":0.96,"y":0.29}
+{"t":9.516,"type":"axis","x":0,"y":0}
+{"t":9.516,"type":"key","key":"e","down":true}
+{"t":9.832,"type":"key","key":"e","down":false}
+{"t":10.932,"type":"axis","x":0.96,"y":0.29}
+{"t":10.932,"type":"axis","x":0,"y":0}
+{"t":10.932,"type":"key","key":"e","down":true}
+{"t":11.182,"type":"key","key":"e","down":false}
+{"t":13.015,"type":"axis","x":0.96,"y":0.29}
+{"t":13.015,"type":"axis","x":0,"y":0}
+{"t":13.015,"type":"key","key":"e","down":true}
+{"t":13.298,"type":"key","key":"e","down":false}
+{"t":14.832,"type":"axis","x":0.96,"y":0.29}
+{"t":14.832,"type":"axis","x":0,"y":0}
+{"t":14.832,"type":"key","key":"e","down":true}
+{"t":14.982,"type":"key","key":"e","down":false}
+{"t":16.064,"type":"axis","x":0.96,"y":0.29}
+{"t":16.064,"type":"axis","x":0,"y":0}
+{"t":16.064,"type":"key","key":"e","down":true}
+{"t":16.164,"type":"key","key":"e","down":false}
+{"t":17.164,"type":"axis","x":0.96,"y":0.29}
+{"t":17.164,"type":"axis","x":0,"y":0}
+{"t":17.164,"type":"key","key":"e","down":true}
+{"t":17.397,"type":"key","key":"e","down":false}
+{"t":19.196,"type":"axis","x":0.96,"y":0.29}
+{"t":19.196,"type":"axis","x":0,"y":0}
+{"t":19.196,"type":"key","key":"e","down":true}
+{"t":19.48,"type":"key","key":"e","down":false}
+{"t":21.412,"type":"axis","x":0.96,"y":0.29}
+{"t":21.412,"type":"axis","x":0,"y":0}
+{"t":21.412,"type":"key","key":"e","down":true}
+{"t":21.695,"type":"key","key":"e","down":false}
+{"t":23.577,"type":"key","key":"shift","down":false}
+{"t":34.172,"type":"key","key":" ","down":true}
+{"t":34.438,"type":"key","key":" ","down":false}
+{"t":34.438,"type":"axis","x":0.7,"y":-0.7}
+{"t":36.305,"type":"axis","x":0,"y":0}
+{"t":36.538,"type":"axis","x":-0.15,"y":0.99}
+{"t":36.538,"type":"key","key":"shift","down":true}
+{"t":36.971,"type":"axis","x":0,"y":0}
+{"t":36.971,"type":"key","key":"shift","down":false}
+{"t":66.657,"type":"axis","x":-0.99,"y":-0.14}
+{"t":66.657,"type":"key","key":" ","down":true}
+{"t":66.957,"type":"key","key":" ","down":false}
+{"t":70.92,"type":"axis","x":0,"y":0}
+{"t":71.219,"type":"axis","x":0.94,"y":0.35}
+{"t":71.219,"type":"key","key":"shift","down":true}
+{"t":72.752,"type":"axis","x":0,"y":0}
+{"t":72.752,"type":"key","key":"shift","down":false}
+{"t":78.811,"type":"axis","x":0.91,"y":0.41}
+{"t":78.811,"type":"key","key":"shift","down":true}
+{"t":79.143,"type":"axis","x":0,"y":0}
+{"t":79.143,"type":"key","key":"shift","down":false}
+{"t":85.273,"type":"axis","x":1,"y":0.05}
+{"t":85.273,"type":"key","key":"shift","down":true}
+{"t":85.473,"type":"axis","x":0,"y":0}
+{"t":85.473,"type":"key","key":"shift","down":false}
+{"t":85.739,"type":"axis","x":1,"y":-0.04}
+{"t":85.739,"type":"key","key":"shift","down":true}
+{"t":86.006,"type":"axis","x":0,"y":0}
+{"t":86.006,"type":"key","key":"shift","down":false}
+{"t":102.429,"type":"axis","x":-0.22,"y":-0.97}
+{"t":102.429,"type":"key","key":" ","down":true}
+{"t":102.729,"type":"key","key":" ","down":false}
+{"t":106.791,"type":"axis","x":0,"y":0}
+{"t":107.057,"type":"axis","x":-0.56,"y":0.83}
+{"t":107.057,"type":"key","key":"shift","down":true}
+{"t":107.424,"type":"axis","x":0.23,"y":0.97}
+{"t":107.924,"type":"axis","x":0.56,"y":0.83}
+{"t":108.788,"type":"axis","x":0,"y":0}
+{"t":108.788,"type":"key","key":"shift","down":false}
+{"t":138.602,"type":"axis","x":-0.98,"y":-0.18}
+{"t":138.602,"type":"key","key":" ","down":true}
+{"t":139.002,"type":"key","key":" ","down":false}
+{"t":143.133,"type":"axis","x":0,"y":0}
+{"t":143.432,"type":"axis","x":0.94,"y":0.35}
+{"t":143.432,"type":"key","key":"shift","down":true}
+{"t":143.998,"type":"axis","x":0.64,"y":-0.77}
+{"t":144.798,"type":"axis","x":0.76,"y":0.64}
+{"t":145.929,"type":"axis","x":0,"y":0}
+{"t":145.929,"type":"key","key":"shift","down":false}
+{"t":176.005,"type":"axis","x":0,"y":-1}
+{"t":176.005,"type":"key","key":" ","down":true}
+{"t":176.371,"type":"key","key":" ","down":false}
+{"t":180.668,"type":"axis","x":0,"y":0}
+{"t":180.9,"type":"axis","x":0.42,"y":-0.91}
+{"t":180.9,"type":"key","key":"shift","down":true}
+{"t":181.433,"type":"axis","x":-0.86,"y":-0.51}
+{"t":182.4,"type":"axis","x":-0.5,"y":0.87}
+{"t":183.233,"type":"axis","x":0.44,"y":0.9}
+{"t":184.565,"type":"axis","x":0.55,"y":0.83}
+{"t":185.197,"type":"axis","x":0.65,"y":0.76}
+{"t":186.029,"type":"axis","x":0,"y":0}
+{"t":186.029,"type":"key","key":"shift","down":false}
+{"t":242.873,"type":"key","key":" ","down":true}
+{"t":243.841,"type":"key","key":" ","down":false}
+{"t":244.04,"type":"key","key":" ","down":true}
+{"t":246.907,"type":"key","key":" ","down":false}
+{"t":247.107,"type":"key","key":" ","down":true}
+{"t":250.006,"type":"key","key":" ","down":false}
+{"t":250.206,"type":"key","key":"enter","down":true}
+{"t":250.473,"type":"key","key":"enter","down":false}

@@ -1,0 +1,13 @@
+
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+[smoke] {"ready":true,"canvas":true,"version":"v0.62.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"exit,resume,resume,save,saves,menu,exit,restart,load,new,cancel,coop-load-go,coop-load-cancel,coop-new-go,coop-new-cancel","fullscreenToggle":true}
+[renderer] [bot-log] {"t":114.715,"type":"mission","event":"fail","id":"M02","label":"Even pinnen","msgs":["Politiewagen geraakt: de politie komt","Even pinnen mislukt — de auto met de automaat is afgeschreven. Sjabbe kan alleen openen wat heel is","Je auto staat in brand! Stap uit (E) voor hij ontploft"],"phase":"cooldown"} (js/playerapi.js:36)
+[renderer] [capture] M02-fail-1 (js/playerapi.js:165)
+[renderer] [bot-log] {"t":114.715,"type":"shot","name":"M02-fail-1"} (js/playerapi.js:36)
+[renderer] [bot-log] {"t":178.941,"type":"mission","event":"fail","id":"M02","label":"Even pinnen","msgs":["Even pinnen mislukt — de auto met de automaat is afgeschreven. Sjabbe kan alleen openen wat heel is"],"phase":"cooldown"} (js/playerapi.js:36)
+[renderer] [capture] M02-fail-2 (js/playerapi.js:165)
+[renderer] [bot-log] {"t":178.941,"type":"shot","name":"M02-fail-2"} (js/playerapi.js:36)
+[renderer] [bot-log] {"t":214.164,"type":"mission","event":"fail","id":"M02","label":"Even pinnen","msgs":["OPGEPAKT","Vrijgelaten bij Bureau Groningen Centrum. Tessa staat klaar met de Escapade.","Missie mislukt: opgepakt"],"phase":"cooldown"} (js/playerapi.js:36)
+[renderer] [capture] M02-fail-3 (js/playerapi.js:165)
+[renderer] [bot-log] {"t":214.164,"type":"shot","name":"M02-fail-3"} (js/playerapi.js:36)
+[perf-script] {"result":"KLAAR","reason":"1 stappen","step":"M02","gameSeconds":220.73056163977625,"wallSeconds":137}

@@ -1,0 +1,47 @@
+{
+ "suite": "basis",
+ "route": "direct",
+ "gasten": 1,
+ "mock": 0,
+ "problems": [],
+ "notes": [],
+ "host": {
+  "code": 0,
+  "result": "KLAAR",
+  "role": "host",
+  "fasen": {
+   "wacht": "ok"
+  }
+ },
+ "gast": {
+  "code": 0,
+  "result": "KLAAR",
+  "role": "gast",
+  "fasen": {
+   "wacht": "ok"
+  }
+ },
+ "gast2": null,
+ "poort": [
+  [
+   165,
+   "open"
+  ],
+  [
+   168,
+   "open"
+  ],
+  [
+   171,
+   "open"
+  ],
+  [
+   174,
+   "open"
+  ],
+  [
+   177,
+   "ECONNREFUSED"
+  ]
+ ]
+}

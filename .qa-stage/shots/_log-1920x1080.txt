@@ -1,0 +1,5 @@
+
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+[smoke] {"ready":true,"canvas":true,"version":"v0.62.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"exit,resume,resume,save,saves,menu,exit,restart,load,new,cancel,coop-load-go,coop-load-cancel,coop-new-go,coop-new-cancel","fullscreenToggle":true}
+[perf-script] ["viewport 1904x993 dpr 1 ui 1.103","hud-voet","hud-auto {\"inVehicle\":true,\"speedo\":true,\"speed\":\"50\"}","menu-overzicht","menu-todo","menu-map","menu-telefoon","menu-verhaal","menu-spullen","menu-garage","menu-prestaties","menu-settings","menu-controls"]
+[23000:1115/204826.205:ERROR:gpu\ipc\client\command_buffer_proxy_impl.cc:476] GPU state invalid after WaitForGetOffsetInRange.

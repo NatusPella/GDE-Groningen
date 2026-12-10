@@ -1,0 +1,108 @@
+{
+ "seed": 7,
+ "wereld": [
+  {
+   "kind": "wereld",
+   "name": "w01-eemshaven",
+   "cat": "eemshaven",
+   "x": 17835,
+   "y": -25488,
+   "snapR": 1500,
+   "clock": 7,
+   "weather": {
+    "kind": "onweer",
+    "intensity": 0.85,
+    "wet": 1,
+    "overcast": 1
+   }
+  },
+  {
+   "kind": "wereld",
+   "name": "w02-kust",
+   "cat": "kust",
+   "x": 31001,
+   "y": -9567,
+   "snapR": 900,
+   "clock": 11,
+   "weather": {
+    "kind": "motregen",
+    "intensity": 0.3,
+    "wet": 0.4,
+    "overcast": 0.6
+   }
+  },
+  {
+   "kind": "wereld",
+   "name": "w03-waddenzee",
+   "cat": "waddenzee",
+   "x": -22230,
+   "y": -22284,
+   "snap": false,
+   "clock": 0.5,
+   "weather": {
+    "kind": "helder"
+   },
+   "a": 0.9026259774235867
+  },
+  {
+   "kind": "wereld",
+   "name": "w04-wijk",
+   "cat": "wijk",
+   "x": -2431,
+   "y": 2151,
+   "snapR": 250,
+   "plaats": "De Buitenhof",
+   "clock": 22,
+   "weather": {
+    "kind": "helder"
+   }
+  }
+ ],
+ "verhaal": [
+  {
+   "kind": "verhaal",
+   "name": "v01-M04",
+   "cat": "verhaal",
+   "mnum": 4,
+   "r": 0.9130348681937903,
+   "clock": 11,
+   "weather": {
+    "kind": "helder"
+   },
+   "shots": 2,
+   "menu": "overzicht"
+  },
+  {
+   "kind": "verhaal",
+   "name": "v02-M17",
+   "cat": "verhaal",
+   "mnum": 17,
+   "r": 0.6322087475564331,
+   "clock": 13,
+   "weather": {
+    "kind": "helder"
+   },
+   "shots": 2
+  },
+  {
+   "kind": "verhaal",
+   "name": "v03-M21",
+   "cat": "verhaal",
+   "mnum": 21,
+   "r": 0.6842537771444768,
+   "clock": 3,
+   "weather": {
+    "kind": "motregen",
+    "intensity": 0.3,
+    "wet": 0.4,
+    "overcast": 0.6
+   },
+   "shots": 2,
+   "menu": "todo"
+  }
+ ],
+ "cut": {
+  "seed": 7,
+  "n": 14
+ }
+}

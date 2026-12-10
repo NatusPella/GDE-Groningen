@@ -5,6 +5,15 @@
 // traffic on the tiles' roads, the meadow drag and the police.
 //   node scripts/country_vehicles_test.mjs
 import './node3d.mjs';
+// Vaste reeks: de politie-AI krijgt de globale Math.random mee (updateTrafficAI), dus zonder
+// dit zaadje is elke run anders en is een echte fout niet reproduceerbaar. Zoals busspawn_test.
+let zaad = 0x9e3779b9;
+Math.random = () => {
+  zaad = (zaad + 0x6d2b79f5) | 0;
+  let t = Math.imul(zaad ^ (zaad >>> 15), 1 | zaad);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
@@ -269,7 +278,9 @@ const SEDAN = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 50, accel: 10, brak
           seen.add(v);
           const d = Math.hypot(v.x - car.x, v.y - car.y);
           closest = Math.min(closest, d);
-          if (V.overOpenWater(map, v.x, v.y, 0)) wet++;
+          // Alleen tellen op een geladen tegel: op een niet-geladen stuk geeft de watervraag
+          // "water" terug voor het hele vlak, en dan telt de test de eigen streaming als fout.
+          if (tileLoaded([v.x, v.y]) && V.overOpenWater(map, v.x, v.y, 0)) wet++;
           if (d > 40 && !v._direct && f % 30 === 0) { const q = snapCountry(v.x, v.y, 100); if (q && q.d < 6) onRoad++; else offRoad++; }
         }
       }
@@ -279,7 +290,10 @@ const SEDAN = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 50, accel: 10, brak
       console.log(`     at ${target}: ${seen.size} units, closest ${closest.toFixed(1)} m (nearest road ${gap.toFixed(1)} m)`);
     }
     const share = onRoad / Math.max(1, onRoad + offRoad);
-    ok = units > 0 && reached === runs && share > 0.6;
+    // Een politieauto hoort niet in het water te staan: dat is dezelfde regel als voor de
+    // gestalde auto's en de bruggen hierboven (overOpenWater, met de brug- en wegvrijstelling).
+    // Alleen op geladen tegels geteld, zodat streaming geen valse melding geeft.
+    ok = units > 0 && reached === runs && share > 0.6 && wet === 0;
     beste = { units, reached, runs, share, wet };
     // #768: alleen een poging op niet-geladen tegels mag opnieuw; anders is de
     // herkansing een masker voor een echte regressie en faalt de test meteen.

@@ -1,0 +1,37 @@
+{
+ "suite": "basis",
+ "route": "direct",
+ "gasten": 1,
+ "mock": 0,
+ "problems": [
+  "de host gaf geen code (zie host/events.jsonl)",
+  "host: FOUT time-out: een gast (scherm: Iemand uitnodigen, fout: -, knoppen: kopieer,diag,terug)",
+  "gast: NIET GESTART ",
+  "host: de IP-route gebruikt de browser niet voor verkeer: undefined",
+  "gast: vóór akkoord al netwerkverkeer: undefined",
+  "gast: wachtend op akkoord is er verkeer: undefined",
+  "gast: de IP-route gebruikt de browser niet voor verkeer: undefined",
+  "beide kanten bereiken \"Je speelt samen\"",
+  "genoeg samples (85/0)",
+  "gast heeft een eigen personage (undefined)",
+  "de gastheer ziet de gast als eigen figuur (undefined)",
+  "de gastheer ziet de gast als zichzelf, niet als Tessa (undefined)",
+  "rollen host/client",
+  "host: de spelerslijst bereikt 2 spelers",
+  "gast: de spelerslijst bereikt 2 spelers",
+  "host: ziet niet alle 1 medespelers (max 0)",
+  "gast: ziet niet alle 1 medespelers (max 0)"
+ ],
+ "notes": [],
+ "host": {
+  "code": 0,
+  "result": "FOUT",
+  "role": "host",
+  "reason": "time-out: een gast (scherm: Iemand uitnodigen, fout: -, knoppen: kopieer,diag,terug)"
+ },
+ "gast": {
+  "result": "NIET GESTART"
+ },
+ "gast2": null,
+ "poort": []
+}

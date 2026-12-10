@@ -1,0 +1,14 @@
+uitvoer: C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\.qa-stage\coop-net
+poortcontrole 127.0.0.1:41000 bereikbaar
+(node:33804) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/abuis/GIT/GDE-Groningen/.agents/worktrees/dsh-1d114cb6-514c/desktop/build/game/js/version.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\desktop\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[coop] gast verbonden vanaf poort 61407
+mockgast 1 verbonden
+[coop] gast verbonden vanaf poort 61408
+mockgast 2 verbonden
+mockgast 1 plek 3 status ok
+mockgast 2 plek 2 status ok
+[coop] gast verbonden vanaf poort 56132
+late mockgast verbonden

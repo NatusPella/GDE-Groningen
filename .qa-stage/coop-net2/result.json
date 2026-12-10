@@ -1,0 +1,97 @@
+{
+ "suite": "net",
+ "route": "direct",
+ "gasten": 1,
+ "mock": 2,
+ "problems": [
+  "gast: fase herverbind FOUT",
+  "de gastheer ziet de gast als eigen figuur (undefined)",
+  "de gastheer ziet de gast als zichzelf, niet als Tessa (undefined)",
+  "Tessa loopt: de host ziet haar niet bewegen (grootste afstand tot het begin 0.0 m)",
+  "uitval: de host krijgt geen pauzescherm: {\"t\":185.334,\"wall\":1794840995205,\"type\":\"uitval-host\",\"who\":\"host\",\"hold\":false,\"uiPaused\":false,\"paused\":true,\"roster\":[[0,\"ok\"],[1,\"lost\"],[2,\"ok\"],[3,\"ok\"]]}",
+  "uitval: de gast krijgt geen pauzescherm: {\"t\":145.305,\"wall\":1794840997684,\"type\":\"uitval-midden\",\"who\":\"gast\",\"hold\":false,\"uiPaused\":true,\"paused\":true,\"status\":\"lost\"}",
+  "uitval: na het herstel loopt het spel bij de gast niet door: {\"hold\":false,\"ui\":false,\"st\":\"lost\"}",
+  "betalen: het geld van de gast steeg niet met 250 (500 → 500)",
+  "save: de beloning van de gast staat niet in zijn eigen save (hij had er al een): {\"voor\":{\"t\":24.599,\"wall\":1794840876979,\"type\":\"voor-save\",\"who\":\"gast\",\"ok\":true,\"hasSave\":true,\"money\":500},\"na\":{\"t\":207.653,\"wall\":1794841060032,\"type\":\"save\",\"who\":\"gast\",\"role\":\"client\",\"hadSave\":true,\"ok\":true,\"money\":500,\"verdiend\":0,\"saveMoneyVoor\":500,\"saveMoney\":500,\"saveChar\":\"tammo\"}}",
+  "herverbinden: de gast krijgt geen wachtscherm met pauze: undefined",
+  "herverbinden: de gast is na \"Opnieuw verbinden\" niet terug op plek 1: undefined",
+  "herverbinden: de host speelt na het terugkomen niet door: {\"t\":232.832,\"wall\":1794841042703,\"type\":\"herverbind-host-na\",\"who\":\"host\",\"hold\":false,\"paused\":true,\"roster\":[[0,\"ok\"],[1,\"lost\"],[2,\"ok\"],[3,\"ok\"]]}",
+  "filmpje: gast heeft de laag na het filmpje nog: {\"t\":262.326,\"wall\":1794841114705,\"type\":\"filmpje-gast-na\",\"who\":\"gast\",\"sc\":{\"filmpje\":true,\"pauze\":false,\"regel\":null,\"keuze\":null,\"kaart\":null,\"paneel\":null,\"film\":null},\"sceneEl\":true}",
+  "touch: de host ontving de halve stick niet: []",
+  "touch: de host ontving de volle stick niet",
+  "touch: Tessa bewoog niet op de host: [{\"x\":-1285.4,\"y\":-1064.8,\"char\":\"anita\"},{\"x\":-1285.4,\"y\":-1064.8,\"char\":\"anita\"}]"
+ ],
+ "notes": [
+  "gast tijdens het slechte netwerk: status ok, rtt max 367 ms",
+  "save gast: {\"t\":207.653,\"wall\":1794841060032,\"type\":\"save\",\"who\":\"gast\",\"role\":\"client\",\"hadSave\":true,\"ok\":true,\"money\":500,\"verdiend\":0,\"saveMoneyVoor\":500,\"saveMoney\":500,\"saveChar\":\"tammo\"}",
+  "herverbinden: de gast was binnen 5 s terug, de host zag geen wegvallen (de uitval van 8 s hierboven dekt het wachtscherm van de host)",
+  "herverbinden: code moest worden ingevoerd",
+  "rit niet beoordeeld: de host of Tessa kon in deze run niet instappen (E bij het voertuig deed niets, of Tessa kwam niet op tijd): {\"rs\":{\"t\":252.967,\"wall\":1794841062838,\"type\":\"rit-spawn\",\"who\":\"host\",\"keuzes\":1,\"kies\":\"hero\",\"res\":{\"ok\":false,\"text\":\"Cheats en het testmenu staan uit zolang je Samen spelen met anderen speelt.\"}},\"ri\":{\"t\":255.862,\"wall\":1794841065733,\"type\":\"rit-in\",\"who\":\"host\",\"via\":\"dichtstbij\",\"ingestapt\":true,\"voor\":0,\"tessa\":false}}",
+  "mockgast 1 (80 ms, 5% verlies): 259 samples, 6987 pakketten, {\"spelers\":12,\"weer\":62,\"hek\":1,\"klok\":122,\"hash\":49,\"scene\":5,\"melding\":2,\"weg\":1}, statussen ok/lag/lost/verbroken",
+  "mockgast 2 (80 ms, 5% verlies): 259 samples, 6984 pakketten, {\"spelers\":11,\"weer\":62,\"hek\":1,\"klok\":122,\"hash\":49,\"scene\":5,\"melding\":3,\"weg\":1}, statussen ok/lag/lost/verbroken",
+  "mockgast 3 (goed netwerk): 22 samples, 305 pakketten, {\"spelers\":4,\"weer\":4,\"hek\":1,\"klok\":5,\"hash\":2,\"scene\":1,\"weg\":1}, statussen ok/verbroken",
+  "aanraakbediening: {\"knoppen\":\"Spring|Bukken|Instappen|Gebruik|Vuur|Richt|Rennen|Wapen||Radio|Kusje|Overslaan|Lak|Kaart|\",\"half\":[0.4117647058823529,0],\"vol\":[1,0]}"
+ ],
+ "host": {
+  "code": 0,
+  "result": "KLAAR",
+  "role": "host",
+  "fasen": {
+   "wacht": "ok",
+   "netsim": "ok",
+   "desync": "ok",
+   "loop": "ok",
+   "kijk": "ok",
+   "uitvalHost": "ok",
+   "herverbindHost": "ok",
+   "betaal": "ok",
+   "opgeslagen": "ok",
+   "rit": "ok",
+   "filmpje": "ok",
+   "stopHost": "ok"
+  }
+ },
+ "gast": {
+  "code": 0,
+  "result": "KLAAR",
+  "role": "gast",
+  "fasen": {
+   "wacht": "ok",
+   "netsim": "ok",
+   "desync": "ok",
+   "loop": "ok",
+   "touch": "ok",
+   "uitval": "ok",
+   "herverbind": "FOUT",
+   "betaal": "ok",
+   "opgeslagen": "ok",
+   "rit": "ok",
+   "filmpje": "ok",
+   "verlaat": "ok",
+   "stopHost": "ok"
+  }
+ },
+ "gast2": null,
+ "poort": [
+  [
+   336,
+   "open"
+  ],
+  [
+   339,
+   "ECONNREFUSED"
+  ],
+  [
+   342,
+   "ECONNREFUSED"
+  ],
+  [
+   345,
+   "ECONNREFUSED"
+  ],
+  [
+   348,
+   "ECONNREFUSED"
+  ]
+ ]
+}

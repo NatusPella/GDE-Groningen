@@ -1,0 +1,11 @@
+{
+ "result": "KLAAR",
+ "reason": "1 stappen",
+ "step": "M01",
+ "gameSeconds": 251.641099999983,
+ "wallSeconds": 139,
+ "seed": 1,
+ "arc": "nieuw",
+ "lastStep": "M01",
+ "minigames": []
+}

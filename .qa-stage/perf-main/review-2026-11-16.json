@@ -1,0 +1,1 @@
+{"partial":true,"routes":{},"threadCpu":{},"errors":[],"machine":{"cpuBusyBeforePct":22,"cpuBusyAfterPct":8,"freeMemGB":7.5,"electronProcsBefore":0,"electronProcsAfter":0,"load":[0,0,0],"cpus":16,"cpu":"11th Gen Intel(R) Core(TM) i7-11700KF @ 3.60GHz","memGB":17,"wallSeconds":2,"routeWallSeconds":0,"startupSeconds":null,"expectedSeconds":0,"slowWall":false}}

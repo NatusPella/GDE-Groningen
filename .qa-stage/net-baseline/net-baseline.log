@@ -1,0 +1,46 @@
+uitvoer: C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\qa-baseline-35911271b\.qa-stage\out\net-baseline
+poortcontrole 127.0.0.1:41000 bereikbaar
+(node:22656) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/abuis/GIT/GDE-Groningen/.agents/worktrees/qa-baseline-35911271b/desktop/build/game/js/version.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\qa-baseline-35911271b\desktop\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[coop] gast verbonden vanaf poort 55926
+mockgast 1 verbonden
+[coop] gast verbonden vanaf poort 55927
+mockgast 2 verbonden
+mockgast 1 plek 3 status ok
+mockgast 2 plek 2 status ok
+[coop] gast verbonden vanaf poort 64873
+late mockgast verbonden
+  - gast tijdens het slechte netwerk: status ok/lag, rtt max 334 ms
+  - save gast: {"t":200.805,"wall":1794841472691,"type":"save","who":"gast","role":"client","hadSave":true,"ok":true,"money":500,"verdiend":0,"saveMoneyVoor":500,"saveMoney":500,"saveChar":"tammo"}
+  - herverbinden: de gast was binnen 5 s terug, de host zag geen wegvallen (de uitval van 8 s hierboven dekt het wachtscherm van de host)
+  - herverbinden: code moest worden ingevoerd
+  - rit niet beoordeeld: de host of Tessa kon in deze run niet instappen (E bij het voertuig deed niets, of Tessa kwam niet op tijd): {"rs":{"t":374.408,"wall":1794841603325,"type":"rit-spawn","who":"host","keuzes":1,"kies":"hero","res":{"ok":false,"text":"Cheats en het testmenu staan uit zolang je Samen spelen met anderen speelt."}},"ri":{"t":384.415,"wall":1794841613332,"type":"rit-in","who":"host","via":"dichtstbij","ingestapt":false,"voor":0,"tessa":false}}
+  - mockgast 1 (80 ms, 5% verlies): 372 samples, 3325 pakketten, {"spelers":8,"weer":28,"hek":2,"klok":54,"scene":1,"hash":21,"weg":1}, statussen ok/lag/lost/verbroken
+  - mockgast 2 (80 ms, 5% verlies): 370 samples, 3315 pakketten, {"spelers":9,"weer":28,"hek":2,"klok":54,"scene":1,"hash":21,"weg":1}, statussen ok/lag/lost/verbroken
+  - mockgast 3 (goed netwerk): 116 samples, 3035 pakketten, {"spelers":7,"weer":28,"hek":1,"klok":54,"scene":1,"hash":21,"weg":1}, statussen ok/lag/verbroken
+  - aanraakbediening: {"knoppen":"Spring|Bukken|Instappen|Gebruik|Vuur|Richt|Rennen|Wapen||Radio|Kusje|Overslaan|Lak|Kaart|","half":[0.4117647058823529,0],"vol":[1,0]}
+PROBLEMEN:
+- gast: fase herverbind FOUT
+- de gastheer ziet de gast als eigen figuur (undefined)
+- de gastheer ziet de gast als zichzelf, niet als Tessa (undefined)
+- speelklok gast: 11.78 u verschil
+- desync: niet herkend of geen hersync gevraagd: {"t":91.493,"wall":1794841363380,"type":"desync-uitkomst","who":"gast","hersync":0,"desync":null,"wanted":0}
+- Tessa loopt: de host ziet haar niet bewegen (grootste afstand tot het begin 0.0 m)
+- uitval: de host krijgt geen pauzescherm: {"t":325.981,"wall":1794841554898,"type":"uitval-host","who":"host","hold":false,"uiPaused":false,"paused":true,"roster":[[0,"ok"],[1,"lag"],[2,"ok"],[3,"ok"],[4,"ok"]]}
+- uitval: Tessa staat niet als weggevallen in de lijst van de host: [[0,"ok"],[1,"lag"],[2,"ok"],[3,"ok"],[4,"ok"]]
+- uitval: de gast krijgt geen pauzescherm: {"t":138.487,"wall":1794841410373,"type":"uitval-midden","who":"gast","hold":false,"uiPaused":true,"paused":true,"status":"lost"}
+- uitval: na het herstel loopt het spel bij de host niet door: {"t":346.981,"wall":1794841575899,"type":"uitval-host-na","who":"host","hold":false,"uiPaused":false,"paused":true,"roster":[[0,"ok"],[1,"lost"],[2,"ok"],[3,"ok"],[4,"ok"]]}
+- uitval: na het herstel loopt het spel bij de gast niet door: {"hold":false,"ui":false,"st":"lost"}
+- betalen: het geld van de gast steeg niet met 250 (500 → 500)
+- save: de beloning van de gast staat niet in zijn eigen save (hij had er al een): {"voor":{"t":20.275,"wall":1794841292162,"type":"voor-save","who":"gast","ok":true,"hasSave":true,"money":500},"na":{"t":200.805,"wall":1794841472691,"type":"save","who":"gast","role":"client","hadSave":true,"ok":true,"money":500,"verdiend":0,"saveMoneyVoor":500,"saveMoney":500,"saveChar":"tammo"}}
+- herverbinden: de gast krijgt geen wachtscherm met pauze: undefined
+- herverbinden: de gast is na "Opnieuw verbinden" niet terug op plek 1: undefined
+- herverbinden: de host speelt na het terugkomen niet door: {"t":371.071,"wall":1794841599988,"type":"herverbind-host-na","who":"host","hold":false,"paused":true,"roster":[[0,"ok"],[2,"ok"],[3,"ok"],[4,"ok"]]}
+- filmpje: de host kon geen filmpje starten: {"t":402.6,"wall":1794841631517,"type":"filmpje","who":"host","ok":false,"actief":true}
+- filmpje: gast ziet de laag van het filmpje niet: {"t":259.045,"wall":1794841530931,"type":"filmpje-gast","who":"gast","sc":null,"sceneEl":false,"input":[0,0]}
+- late mockgast kreeg plek 4 (verwacht de vrijgekomen plek 1)
+- touch: de host ontving de halve stick niet: []
+- touch: de host ontving de volle stick niet
+- touch: Tessa bewoog niet op de host: [{"x":-1285.4,"y":-1064.8,"char":"anita"},{"x":-1285.4,"y":-1064.8,"char":"anita"}]

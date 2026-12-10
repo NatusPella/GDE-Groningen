@@ -1,0 +1,10 @@
+
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+[smoke] {"ready":true,"canvas":true,"version":"v0.63.0","font":true,"desktop":true,"fullscreen":false,"menu":"Alleen spelen | Samen spelen |  |  | ","started":false,"loading":true,"pauseButtons":"exit,resume,resume,save,saves,menu,exit,restart,load,new,cancel,coop-load-go,coop-load-cancel,coop-new-go,coop-new-cancel","fullscreenToggle":true}
+(node:18612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/abuis/GIT/GDE-Groningen/.agents/worktrees/dsh-1d114cb6-514c/desktop/build/game/js/net/upnp.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\desktop\package.json.
+(Use `electron --trace-warnings ...` to show where the warning was created)
+[coop] gast verbonden vanaf poort 49993
+[coop] gast verbonden vanaf poort 51977
+[perf-script] {"result":"KLAAR","role":"gast","fasen":{"wacht":"ok","netsim":"ok","desync":"ok","loop":"ok","touch":"ok","uitval":"ok","herverbind":"FOUT","betaal":"ok","opgeslagen":"ok","rit":"ok","filmpje":"ok","verlaat":"ok","stopHost":"ok"}}

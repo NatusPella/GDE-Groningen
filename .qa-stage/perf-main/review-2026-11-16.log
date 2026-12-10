@@ -1,0 +1,7 @@
+
+[24428:1116/133013.812:ERROR:chrome\browser\process_singleton_win.cc:316] Lock file can not be created: Toegang geweigerd. (0x5)
+[24428:1116/133013.862:ERROR:components\viz\host\persistent_cache_sandboxed_file_factory.cc:84] Failed to create cache directory: C:\Users\abuis\AppData\Local\Temp\gde-test-k1perf-review-2026-11-16\GPUPersistentCache: Toegang geweigerd. (0x5)
+[24428:1116/133013.862:ERROR:components\viz\host\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory "C:\Users\abuis\AppData\Local\Temp\gde-test-k1perf-review-2026-11-16\GPUPersistentCache\DawnGraphiteCache\NFHOIWBUTYWJNV6EOKSJFGQPCFTUMK4V", error: 2: Toegang geweigerd. (0x5)
+[24428:1116/133013.872:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: Het systeem kan het opgegeven bestand niet vinden. (0x2)
+[24428:1116/133013.879:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[24428:1116/133013.879:ERROR:gpu\ipc\host\gpu_disk_cache.cc:737] Gpu Cache Creation failed: -2

@@ -1,0 +1,34 @@
+uitvoer: C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\.qa-stage\play-net6
+poortcontrole 127.0.0.1:41000 bereikbaar
+(node:31660) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/abuis/GIT/GDE-Groningen/.agents/worktrees/dsh-1d114cb6-514c/desktop/build/game/js/version.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\desktop\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[coop] gast verbonden vanaf poort 52561
+mockgast 1 verbonden
+[coop] gast verbonden vanaf poort 52562
+mockgast 2 verbonden
+mockgast 1 plek 3 status ok
+mockgast 2 plek 2 status ok
+[coop] gast verbonden vanaf poort 53097
+late mockgast verbonden
+  - gast tijdens het slechte netwerk: status ok, rtt max 318 ms
+  - save gast: {"t":206.196,"wall":1794848049427,"type":"save","who":"gast","role":"client","hadSave":true,"ok":true,"money":750,"verdiend":0,"saveMoneyVoor":750,"saveMoney":750,"saveChar":"tammo"}
+  - herverbinden: de gast was binnen 5 s terug, de host zag geen wegvallen (de uitval van 8 s hierboven dekt het wachtscherm van de host)
+  - herverbinden: code voorgevuld
+  - rit niet beoordeeld: de host of Tessa kon in deze run niet instappen (E bij het voertuig deed niets, of Tessa kwam niet op tijd): {"rs":{"t":259.463,"wall":1794848053640,"type":"rit-spawn","who":"host","keuzes":1,"kies":"hero","res":{"ok":false,"text":"Cheats en het testmenu staan uit zolang je Samen spelen met anderen speelt."}},"ri":{"t":269.645,"wall":1794848063822,"type":"rit-in","who":"host","via":"dichtstbij","ingestapt":false,"voor":0,"tessa":false}}
+  - mockgast 1 (80 ms, 5% verlies): 258 samples, 7051 pakketten, {"spelers":12,"weer":63,"hek":2,"scene":7,"klok":123,"hash":49,"weg":1}, statussen ok/lost/verbroken
+  - mockgast 2 (80 ms, 5% verlies): 258 samples, 7042 pakketten, {"spelers":13,"weer":63,"hek":2,"scene":7,"klok":123,"hash":49,"weg":1}, statussen ok/lost/verbroken
+  - mockgast 3 (goed netwerk): 30 samples, 576 pakketten, {"spelers":4,"weer":7,"hek":1,"klok":10,"hash":4,"scene":1,"weg":1}, statussen ok/verbroken
+  - aanraakbediening: {"knoppen":"Spring|Bukken|Instappen|Gebruik|Vuur|Richt|Rennen|Wapen||Radio|Kusje|Overslaan|Lak|Kaart|","half":[0.4117647058823529,0],"vol":[1,0]}
+PROBLEMEN:
+- gast: fase herverbind FOUT
+- de gastheer ziet de gast als eigen figuur (undefined)
+- de gastheer ziet de gast als zichzelf, niet als Tessa (undefined)
+- Tessa loopt: de host ziet haar niet bewegen (grootste afstand tot het begin 0.0 m)
+- uitval: de host krijgt geen pauzescherm: {"t":190.442,"wall":1794847984620,"type":"uitval-host","who":"host","hold":false,"uiPaused":false,"paused":true,"roster":[[0,"ok"],[1,"lost"],[2,"ok"],[3,"ok"]]}
+- herverbinden: de gast is na "Opnieuw verbinden" niet terug op plek 1: undefined
+- herverbinden: de host speelt na het terugkomen niet door: {"t":239.495,"wall":1794848033673,"type":"herverbind-host-na","who":"host","hold":false,"paused":true,"roster":[[0,"ok"],[1,"ok"],[2,"ok"],[3,"ok"]]}
+- touch: de host ontving de halve stick niet: [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]
+- touch: de host ontving de volle stick niet
+- touch: Tessa bewoog niet op de host: [{"x":-1285.4,"y":-1064.8,"char":"anita"},{"x":-1285.4,"y":-1064.8,"char":"anita"}]

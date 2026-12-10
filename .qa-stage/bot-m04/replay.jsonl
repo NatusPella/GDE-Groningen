@@ -1,0 +1,126 @@
+{"type":"meta","replay":1,"seed":1,"part":"kop","maxGameS":3600,"maxWallS":700,"stuckS":30,"only":"M04","from":"","skipFrom":false,"playS":40,"perS":60,"mode":"missions","sweep":["M04"],"perStepS":600,"watch":0,"annuleer":0,"zonderWater":false,"zonderStartplek":false,"stageVehicle":"","skipStages":0,"shots":80,"speed":2,"waitS":45,"until":"","invulnerable":false,"started":"2026-11-15T21:04:39.878Z","result":"KLAAR (1 stappen)","gameSeconds":42.848800000000075,"wallSeconds":29,"arc":"nieuw","title":"kop, seed 1"}
+{"t":0.483,"type":"axis","x":0.73,"y":0.68}
+{"t":1.983,"type":"axis","x":0.99,"y":0.1}
+{"t":3.483,"type":"axis","x":0,"y":0}
+{"t":3.483,"type":"key","key":" ","down":true}
+{"t":3.95,"type":"key","key":" ","down":false}
+{"t":5.616,"type":"key","key":"d","down":true}
+{"t":5.616,"type":"key","key":" ","down":true}
+{"t":6.216,"type":"key","key":"a","down":true}
+{"t":6.216,"type":"key","key":"d","down":false}
+{"t":6.449,"type":"key","key":"a","down":false}
+{"t":6.449,"type":"key","key":"d","down":true}
+{"t":6.749,"type":"key","key":"a","down":true}
+{"t":6.749,"type":"key","key":"d","down":false}
+{"t":7.049,"type":"key","key":"a","down":false}
+{"t":7.049,"type":"key","key":"d","down":true}
+{"t":7.316,"type":"key","key":"a","down":true}
+{"t":7.316,"type":"key","key":"d","down":false}
+{"t":7.616,"type":"key","key":"a","down":false}
+{"t":7.616,"type":"key","key":"d","down":true}
+{"t":7.983,"type":"key","key":"a","down":true}
+{"t":7.983,"type":"key","key":"d","down":false}
+{"t":8.249,"type":"key","key":"a","down":false}
+{"t":8.249,"type":"key","key":"d","down":true}
+{"t":9.016,"type":"key","key":"a","down":true}
+{"t":9.016,"type":"key","key":"d","down":false}
+{"t":9.216,"type":"key","key":"a","down":false}
+{"t":10.982,"type":"key","key":" ","down":false}
+{"t":16.883,"type":"key","key":" ","down":true}
+{"t":18.816,"type":"key","key":" ","down":false}
+{"t":20.716,"type":"key","key":"shift","down":true}
+{"t":21.449,"type":"key","key":"d","down":true}
+{"t":21.716,"type":"key","key":"a","down":true}
+{"t":21.716,"type":"key","key":"d","down":false}
+{"t":21.983,"type":"key","key":"a","down":false}
+{"t":21.983,"type":"key","key":"d","down":true}
+{"t":21.983,"type":"key","key":"shift","down":false}
+{"t":22.716,"type":"key","key":"a","down":true}
+{"t":22.716,"type":"key","key":"d","down":false}
+{"t":22.949,"type":"key","key":"a","down":false}
+{"t":22.949,"type":"key","key":"d","down":true}
+{"t":23.182,"type":"key","key":"a","down":true}
+{"t":23.182,"type":"key","key":"d","down":false}
+{"t":23.449,"type":"key","key":"a","down":false}
+{"t":23.449,"type":"key","key":"d","down":true}
+{"t":23.649,"type":"key","key":"a","down":true}
+{"t":23.649,"type":"key","key":"d","down":false}
+{"t":23.883,"type":"key","key":"a","down":false}
+{"t":23.883,"type":"key","key":"d","down":true}
+{"t":24.083,"type":"key","key":"d","down":false}
+{"t":24.083,"type":"key","key":" ","down":true}
+{"t":25.016,"type":"key","key":" ","down":false}
+{"t":25.716,"type":"key","key":"shift","down":true}
+{"t":26.984,"type":"key","key":"shift","down":false}
+{"t":27.182,"type":"key","key":"d","down":true}
+{"t":27.649,"type":"key","key":" ","down":true}
+{"t":28.349,"type":"key","key":"d","down":false}
+{"t":28.582,"type":"key","key":"d","down":true}
+{"t":28.582,"type":"key","key":" ","down":false}
+{"t":28.816,"type":"key","key":"a","down":true}
+{"t":28.816,"type":"key","key":"d","down":false}
+{"t":28.816,"type":"key","key":"shift","down":true}
+{"t":29.049,"type":"key","key":"a","down":false}
+{"t":29.716,"type":"key","key":"shift","down":false}
+{"t":30.016,"type":"key","key":"d","down":true}
+{"t":30.282,"type":"key","key":"a","down":true}
+{"t":30.282,"type":"key","key":"d","down":false}
+{"t":30.582,"type":"key","key":"a","down":false}
+{"t":30.816,"type":"key","key":"d","down":true}
+{"t":31.349,"type":"key","key":"a","down":true}
+{"t":31.349,"type":"key","key":"d","down":false}
+{"t":31.582,"type":"key","key":"a","down":false}
+{"t":31.582,"type":"key","key":"d","down":true}
+{"t":31.782,"type":"key","key":"a","down":true}
+{"t":31.782,"type":"key","key":"d","down":false}
+{"t":32.016,"type":"key","key":"a","down":false}
+{"t":32.016,"type":"key","key":"d","down":true}
+{"t":32.282,"type":"key","key":"a","down":true}
+{"t":32.282,"type":"key","key":"d","down":false}
+{"t":32.515,"type":"key","key":"a","down":false}
+{"t":32.515,"type":"key","key":"d","down":true}
+{"t":32.782,"type":"key","key":"a","down":true}
+{"t":32.782,"type":"key","key":"d","down":false}
+{"t":33.049,"type":"key","key":"a","down":false}
+{"t":33.582,"type":"key","key":"d","down":true}
+{"t":34.749,"type":"key","key":"a","down":true}
+{"t":34.749,"type":"key","key":"d","down":false}
+{"t":34.949,"type":"key","key":"a","down":false}
+{"t":36.649,"type":"key","key":"d","down":true}
+{"t":36.882,"type":"key","key":"a","down":true}
+{"t":36.882,"type":"key","key":"d","down":false}
+{"t":37.149,"type":"key","key":"a","down":false}
+{"t":37.149,"type":"key","key":"d","down":true}
+{"t":37.416,"type":"key","key":"a","down":true}
+{"t":37.416,"type":"key","key":"d","down":false}
+{"t":37.682,"type":"key","key":"a","down":false}
+{"t":38.182,"type":"key","key":"d","down":true}
+{"t":38.182,"type":"key","key":" ","down":true}
+{"t":39.016,"type":"key","key":"a","down":true}
+{"t":39.016,"type":"key","key":"d","down":false}
+{"t":39.249,"type":"key","key":"a","down":false}
+{"t":39.249,"type":"key","key":"d","down":true}
+{"t":39.482,"type":"key","key":"a","down":true}
+{"t":39.482,"type":"key","key":"d","down":false}
+{"t":39.749,"type":"key","key":"a","down":false}
+{"t":39.749,"type":"key","key":"d","down":true}
+{"t":39.949,"type":"key","key":"a","down":true}
+{"t":39.949,"type":"key","key":"d","down":false}
+{"t":39.949,"type":"key","key":" ","down":false}
+{"t":40.182,"type":"key","key":"a","down":false}
+{"t":40.182,"type":"key","key":"d","down":true}
+{"t":40.182,"type":"key","key":"shift","down":true}
+{"t":40.482,"type":"key","key":"a","down":true}
+{"t":40.482,"type":"key","key":"d","down":false}
+{"t":40.749,"type":"key","key":"a","down":false}
+{"t":40.749,"type":"key","key":"d","down":true}
+{"t":41.015,"type":"key","key":"a","down":true}
+{"t":41.015,"type":"key","key":"d","down":false}
+{"t":41.282,"type":"key","key":"a","down":false}
+{"t":41.282,"type":"key","key":"d","down":true}
+{"t":41.449,"type":"key","key":"d","down":false}
+{"t":41.782,"type":"key","key":"shift","down":false}
+{"t":42.515,"type":"key","key":"d","down":true}
+{"t":42.782,"type":"key","key":"a","down":true}
+{"t":42.782,"type":"key","key":"d","down":false}
+{"t":42.849,"type":"key","key":"a","down":false}

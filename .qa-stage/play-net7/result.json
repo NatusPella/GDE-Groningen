@@ -1,0 +1,92 @@
+{
+ "suite": "net",
+ "route": "direct",
+ "gasten": 1,
+ "mock": 2,
+ "problems": [
+  "gast: fase herverbind FOUT",
+  "de gastheer ziet de gast als eigen figuur (undefined)",
+  "de gastheer ziet de gast als zichzelf, niet als Tessa (undefined)",
+  "Tessa loopt: de host ziet haar niet bewegen (grootste afstand tot het begin 0.0 m)",
+  "uitval: de host krijgt geen pauzescherm: {\"t\":188.859,\"wall\":1794848550930,\"type\":\"uitval-host\",\"who\":\"host\",\"hold\":false,\"uiPaused\":false,\"paused\":true,\"roster\":[[0,\"ok\"],[1,\"lost\"],[2,\"ok\"],[3,\"ok\"]]}",
+  "herverbinden: de gast is na \"Opnieuw verbinden\" niet terug op plek 1: undefined",
+  "herverbinden: de host speelt na het terugkomen niet door: {\"t\":237.905,\"wall\":1794848599975,\"type\":\"herverbind-host-na\",\"who\":\"host\",\"hold\":false,\"paused\":true,\"roster\":[[0,\"ok\"],[1,\"ok\"],[2,\"ok\"],[3,\"ok\"]]}",
+  "mockgast 2: laatste status lost",
+  "touch: de host ontving de halve stick niet: [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+  "touch: de host ontving de volle stick niet",
+  "touch: Tessa bewoog niet op de host: [{\"x\":-1285.4,\"y\":-1064.8,\"char\":\"anita\"},{\"x\":-1285.4,\"y\":-1064.8,\"char\":\"anita\"}]"
+ ],
+ "notes": [
+  "gast tijdens het slechte netwerk: status ok, rtt max 417 ms",
+  "save gast: {\"t\":205.955,\"wall\":1794848615669,\"type\":\"save\",\"who\":\"gast\",\"role\":\"client\",\"hadSave\":true,\"ok\":true,\"money\":750,\"verdiend\":0,\"saveMoneyVoor\":750,\"saveMoney\":750,\"saveChar\":\"tammo\"}",
+  "herverbinden: de gast was binnen 5 s terug, de host zag geen wegvallen (de uitval van 8 s hierboven dekt het wachtscherm van de host)",
+  "herverbinden: code voorgevuld",
+  "rit niet beoordeeld: de host of Tessa kon in deze run niet instappen (E bij het voertuig deed niets, of Tessa kwam niet op tijd): {\"rs\":{\"t\":257.966,\"wall\":1794848620036,\"type\":\"rit-spawn\",\"who\":\"host\",\"keuzes\":1,\"kies\":\"hero\",\"res\":{\"ok\":false,\"text\":\"Cheats en het testmenu staan uit zolang je Samen spelen met anderen speelt.\"}},\"ri\":{\"t\":268.218,\"wall\":1794848630288,\"type\":\"rit-in\",\"who\":\"host\",\"via\":\"dichtstbij\",\"ingestapt\":false,\"voor\":0,\"tessa\":false}}",
+  "mockgast 1 (80 ms, 5% verlies): 257 samples, 7055 pakketten, {\"spelers\":12,\"weer\":63,\"hek\":1,\"scene\":8,\"klok\":123,\"hash\":49,\"weg\":1}, statussen ok/lost/verbroken",
+  "mockgast 2 (80 ms, 5% verlies): 257 samples, 7047 pakketten, {\"spelers\":13,\"weer\":63,\"hek\":1,\"scene\":8,\"klok\":123,\"hash\":49,\"weg\":1}, statussen ok/lost/verbroken",
+  "mockgast 3 (goed netwerk): 30 samples, 573 pakketten, {\"spelers\":4,\"weer\":7,\"hek\":1,\"klok\":10,\"hash\":4,\"scene\":1,\"weg\":1}, statussen ok/verbroken",
+  "aanraakbediening: {\"knoppen\":\"Spring|Bukken|Instappen|Gebruik|Vuur|Richt|Rennen|Wapen||Radio|Kusje|Overslaan|Lak|Kaart|\",\"half\":[0.4117647058823529,0],\"vol\":[1,0]}"
+ ],
+ "host": {
+  "code": 0,
+  "result": "KLAAR",
+  "role": "host",
+  "fasen": {
+   "wacht": "ok",
+   "netsim": "ok",
+   "desync": "ok",
+   "loop": "ok",
+   "kijk": "ok",
+   "uitvalHost": "ok",
+   "herverbindHost": "ok",
+   "betaal": "ok",
+   "opgeslagen": "ok",
+   "rit": "ok",
+   "filmpje": "ok",
+   "stopHost": "ok"
+  }
+ },
+ "gast": {
+  "code": 0,
+  "result": "KLAAR",
+  "role": "gast",
+  "fasen": {
+   "wacht": "ok",
+   "netsim": "ok",
+   "desync": "ok",
+   "loop": "ok",
+   "touch": "ok",
+   "uitval": "ok",
+   "herverbind": "FOUT",
+   "betaal": "ok",
+   "opgeslagen": "ok",
+   "rit": "ok",
+   "filmpje": "ok",
+   "verlaat": "ok",
+   "stopHost": "ok"
+  }
+ },
+ "gast2": null,
+ "poort": [
+  [
+   338,
+   "open"
+  ],
+  [
+   341,
+   "open"
+  ],
+  [
+   344,
+   "ECONNREFUSED"
+  ],
+  [
+   347,
+   "ECONNREFUSED"
+  ],
+  [
+   350,
+   "ECONNREFUSED"
+  ]
+ ]
+}

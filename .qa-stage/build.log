@@ -1,0 +1,8 @@
+staging GDE Groningen 0.62.0
+stage: vervangt C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\desktop\build\game
+vendored 10 modules
+vendored fonts (5 files)
+terrain: baked (2.8 MB, desktop\build\game\world\terrain.bin)
+map tiles: 82 packs, 3221 tiles (prebuilt)
+audio files present (39)
+offline check: geen externe load-time-URL's in 1037 bestanden

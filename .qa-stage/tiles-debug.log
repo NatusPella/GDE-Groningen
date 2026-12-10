@@ -1,0 +1,6 @@
+== 1920x1080
+(node:31396) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+   exit 0, 1 beelden, 1 fouten in de console
+   [renderer] [tiles-debug] {"tiles":{"cls":"ov-tiles","top":904,"bottom":1041,"h":137,"display":"grid","vis":"visible","hidden":false},"inner":{"cls":"pm-inner pm
+beelden in C:\Users\abuis\GIT\GDE-Groningen\.agents\worktrees\dsh-1d114cb6-514c\.qa-stage\tiles-debug

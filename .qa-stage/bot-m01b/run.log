@@ -1,0 +1,7 @@
+
+[24820:1115/210651.913:ERROR:chrome\browser\process_singleton_win.cc:316] Lock file can not be created: Het systeem kan het opgegeven pad niet vinden. (0x3)
+[24820:1115/210651.952:ERROR:components\viz\host\persistent_cache_sandboxed_file_factory.cc:84] Failed to create cache directory: C:\Users\abuis\gde-qa-temp\gde-test-spelbot-11604\GPUPersistentCache: Toegang geweigerd. (0x5)
+[24820:1115/210651.953:ERROR:components\viz\host\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory "C:\Users\abuis\gde-qa-temp\gde-test-spelbot-11604\GPUPersistentCache\DawnGraphiteCache\NFHOIWBUTYWJNV6EOKSJFGQPCFTUMK4V", error: 2: Toegang geweigerd. (0x5)
+[24820:1115/210651.981:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: De bewerking is voltooid. (0x0)
+[24820:1115/210651.986:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[24820:1115/210651.986:ERROR:gpu\ipc\host\gpu_disk_cache.cc:737] Gpu Cache Creation failed: -2

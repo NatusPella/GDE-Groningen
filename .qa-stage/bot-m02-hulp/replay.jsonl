@@ -1,0 +1,254 @@
+{"type":"meta","replay":1,"seed":1,"part":"kop","maxGameS":3600,"maxWallS":700,"stuckS":30,"only":"M02","from":"","skipFrom":false,"playS":40,"perS":60,"mode":"missions","sweep":["M02"],"perStepS":600,"watch":0,"annuleer":0,"zonderWater":false,"zonderStartplek":false,"stageVehicle":"","skipStages":0,"shots":80,"speed":2,"waitS":45,"until":"","invulnerable":false,"started":"2026-11-16T12:59:19.910Z","result":"KLAAR (1 stappen)","gameSeconds":183.49351555162792,"wallSeconds":122,"arc":"nieuw","title":"kop, seed 1"}
+{"t":0.65,"type":"axis","x":0.24,"y":-0.97}
+{"t":2.25,"type":"axis","x":0.35,"y":-0.93}
+{"t":3.15,"type":"axis","x":0,"y":0}
+{"t":3.15,"type":"key","key":" ","down":true}
+{"t":3.35,"type":"key","key":" ","down":false}
+{"t":3.65,"type":"axis","x":0.01,"y":-1}
+{"t":3.949,"type":"axis","x":0.3,"y":-0.95}
+{"t":6.649,"type":"axis","x":0.67,"y":-0.74}
+{"t":6.649,"type":"axis","x":0,"y":0}
+{"t":6.649,"type":"key","key":"e","down":true}
+{"t":6.915,"type":"key","key":"e","down":false}
+{"t":8.715,"type":"axis","x":1,"y":-0.3}
+{"t":10.016,"type":"axis","x":0,"y":0}
+{"t":10.016,"type":"key","key":"e","down":true}
+{"t":10.249,"type":"key","key":"e","down":false}
+{"t":10.632,"type":"axis","x":-0.05,"y":-1}
+{"t":13.232,"type":"axis","x":0,"y":0}
+{"t":14.666,"type":"axis","x":0.01,"y":1}
+{"t":14.766,"type":"axis","x":0,"y":0}
+{"t":15.299,"type":"axis","x":0.02,"y":-1}
+{"t":15.766,"type":"axis","x":0,"y":0}
+{"t":17.099,"type":"axis","x":-1,"y":0}
+{"t":17.766,"type":"axis","x":-1,"y":-1}
+{"t":18.432,"type":"axis","x":-0.62,"y":0}
+{"t":18.632,"type":"axis","x":-0.41,"y":0}
+{"t":18.832,"type":"axis","x":-0.29,"y":0}
+{"t":19.065,"type":"axis","x":-0.2,"y":0}
+{"t":19.532,"type":"axis","x":-0.12,"y":0}
+{"t":19.732,"type":"axis","x":-0.08,"y":-1}
+{"t":19.965,"type":"axis","x":-0.06,"y":0}
+{"t":20.699,"type":"axis","x":0.12,"y":-1}
+{"t":21.565,"type":"axis","x":0.02,"y":0}
+{"t":23.332,"type":"axis","x":0.09,"y":-1}
+{"t":23.599,"type":"axis","x":0.06,"y":0}
+{"t":24.565,"type":"axis","x":-0.01,"y":-1}
+{"t":26.059,"type":"axis","x":0.08,"y":-1}
+{"t":26.726,"type":"axis","x":0.17,"y":-1}
+{"t":29.026,"type":"axis","x":0.05,"y":-1}
+{"t":29.359,"type":"axis","x":-0.05,"y":-1}
+{"t":30.059,"type":"axis","x":-0.13,"y":-1}
+{"t":30.759,"type":"axis","x":-0.22,"y":-1}
+{"t":31.726,"type":"axis","x":-0.14,"y":-1}
+{"t":32.192,"type":"axis","x":-0.12,"y":0}
+{"t":33.625,"type":"axis","x":0.13,"y":-1}
+{"t":33.859,"type":"axis","x":0.07,"y":0}
+{"t":34.592,"type":"axis","x":-0.04,"y":0}
+{"t":34.792,"type":"axis","x":-0.17,"y":-1}
+{"t":34.959,"type":"axis","x":-0.33,"y":-1}
+{"t":35.159,"type":"axis","x":-0.44,"y":-1}
+{"t":35.826,"type":"axis","x":-0.54,"y":-1}
+{"t":36.092,"type":"axis","x":-0.52,"y":0}
+{"t":36.325,"type":"axis","x":-0.29,"y":-1}
+{"t":36.792,"type":"axis","x":-0.22,"y":0}
+{"t":37.958,"type":"axis","x":0.03,"y":-1}
+{"t":38.392,"type":"axis","x":-0.01,"y":0}
+{"t":39.058,"type":"axis","x":0.04,"y":-1}
+{"t":39.225,"type":"axis","x":0.03,"y":0}
+{"t":40.258,"type":"axis","x":0.04,"y":-1}
+{"t":40.658,"type":"axis","x":0.02,"y":0}
+{"t":41.358,"type":"axis","x":-0.02,"y":-1}
+{"t":41.825,"type":"axis","x":-0.01,"y":0}
+{"t":43.025,"type":"axis","x":0.06,"y":-1}
+{"t":43.992,"type":"axis","x":-0.05,"y":-1}
+{"t":44.925,"type":"axis","x":-0.13,"y":-1}
+{"t":45.392,"type":"axis","x":-0.14,"y":0}
+{"t":46.391,"type":"axis","x":-0.16,"y":1}
+{"t":46.658,"type":"axis","x":-0.15,"y":0}
+{"t":48.091,"type":"axis","x":0.17,"y":-1}
+{"t":48.758,"type":"axis","x":0.04,"y":-1}
+{"t":48.991,"type":"axis","x":0.17,"y":-1}
+{"t":49.225,"type":"axis","x":0.47,"y":-1}
+{"t":49.858,"type":"axis","x":0.4,"y":0}
+{"t":50.091,"type":"axis","x":0.28,"y":0}
+{"t":50.324,"type":"axis","x":0.16,"y":0}
+{"t":50.791,"type":"axis","x":0.06,"y":-1}
+{"t":51.024,"type":"axis","x":0.04,"y":0}
+{"t":51.658,"type":"axis","x":-0.24,"y":-1}
+{"t":52.091,"type":"axis","x":-0.16,"y":-1}
+{"t":53.791,"type":"axis","x":-0.14,"y":0}
+{"t":54.291,"type":"axis","x":-0.14,"y":1}
+{"t":54.558,"type":"axis","x":-0.14,"y":-1}
+{"t":54.758,"type":"axis","x":-0.13,"y":0}
+{"t":55.891,"type":"axis","x":-0.09,"y":-1}
+{"t":56.158,"type":"axis","x":-0.09,"y":0}
+{"t":58.157,"type":"axis","x":-1,"y":0}
+{"t":58.357,"type":"axis","x":-1,"y":-1}
+{"t":58.591,"type":"axis","x":-1,"y":0}
+{"t":59.09,"type":"axis","x":-1,"y":-1}
+{"t":60.09,"type":"axis","x":-0.51,"y":-1}
+{"t":60.357,"type":"axis","x":-0.22,"y":-1}
+{"t":60.824,"type":"axis","x":-0.1,"y":-1}
+{"t":62.723,"type":"axis","x":-0.15,"y":0}
+{"t":63.723,"type":"axis","x":-0.16,"y":1}
+{"t":63.989,"type":"axis","x":-0.15,"y":0}
+{"t":65.656,"type":"axis","x":0.11,"y":-1}
+{"t":66.122,"type":"axis","x":-0.01,"y":-1}
+{"t":66.789,"type":"axis","x":-0.11,"y":-1}
+{"t":68.222,"type":"axis","x":-0.15,"y":0}
+{"t":68.722,"type":"axis","x":0,"y":0}
+{"t":68.722,"type":"key","key":" ","down":true}
+{"t":68.889,"type":"key","key":" ","down":false}
+{"t":68.889,"type":"key","key":" ","down":true}
+{"t":68.989,"type":"key","key":" ","down":false}
+{"t":68.989,"type":"key","key":" ","down":true}
+{"t":70.555,"type":"key","key":" ","down":false}
+{"t":70.722,"type":"key","key":" ","down":true}
+{"t":72.209,"type":"key","key":" ","down":false}
+{"t":72.275,"type":"key","key":" ","down":true}
+{"t":72.742,"type":"key","key":" ","down":false}
+{"t":72.742,"type":"key","key":" ","down":true}
+{"t":73.309,"type":"key","key":" ","down":false}
+{"t":73.608,"type":"axis","x":1,"y":-0.01}
+{"t":73.908,"type":"axis","x":0,"y":0}
+{"t":73.908,"type":"key","key":"enter","down":true}
+{"t":74.108,"type":"key","key":"enter","down":false}
+{"t":74.375,"type":"key","key":" ","down":true}
+{"t":75.342,"type":"key","key":" ","down":false}
+{"t":75.575,"type":"axis","x":-0.05,"y":-1}
+{"t":78.375,"type":"axis","x":0,"y":0}
+{"t":79.975,"type":"axis","x":0.01,"y":1}
+{"t":80.242,"type":"axis","x":0,"y":-1}
+{"t":80.442,"type":"axis","x":-0.01,"y":0}
+{"t":80.642,"type":"axis","x":0.01,"y":-1}
+{"t":81.342,"type":"axis","x":0.01,"y":0}
+{"t":83.108,"type":"axis","x":-1,"y":-1}
+{"t":83.375,"type":"axis","x":-1,"y":0}
+{"t":83.575,"type":"axis","x":-1,"y":-1}
+{"t":84.242,"type":"axis","x":-0.7,"y":-1}
+{"t":84.442,"type":"axis","x":-0.42,"y":0}
+{"t":84.675,"type":"axis","x":-0.24,"y":0}
+{"t":84.875,"type":"axis","x":-0.15,"y":0}
+{"t":85.375,"type":"axis","x":-0.07,"y":0}
+{"t":85.842,"type":"axis","x":-0.09,"y":-1}
+{"t":86.042,"type":"axis","x":-0.07,"y":0}
+{"t":86.775,"type":"axis","x":0.01,"y":-1}
+{"t":87.909,"type":"axis","x":0,"y":0}
+{"t":90.509,"type":"axis","x":-0.02,"y":-1}
+{"t":92.309,"type":"axis","x":0,"y":0}
+{"t":92.475,"type":"axis","x":0.02,"y":-1}
+{"t":92.789,"type":"axis","x":0.13,"y":-1}
+{"t":93.089,"type":"axis","x":-0.03,"y":-1}
+{"t":94.989,"type":"axis","x":0,"y":0}
+{"t":96.788,"type":"axis","x":0.03,"y":-1}
+{"t":97.554,"type":"axis","x":0.02,"y":0}
+{"t":98.621,"type":"axis","x":0,"y":-1}
+{"t":99.121,"type":"axis","x":0,"y":0}
+{"t":99.588,"type":"axis","x":-0.3,"y":0}
+{"t":99.821,"type":"axis","x":-0.46,"y":0}
+{"t":100.087,"type":"axis","x":-0.53,"y":-1}
+{"t":100.321,"type":"axis","x":-0.38,"y":-1}
+{"t":100.721,"type":"axis","x":-0.32,"y":0}
+{"t":101.621,"type":"axis","x":-0.05,"y":-1}
+{"t":102.054,"type":"axis","x":-0.19,"y":-1}
+{"t":102.32,"type":"axis","x":-0.23,"y":0}
+{"t":102.721,"type":"axis","x":0.04,"y":-1}
+{"t":103.187,"type":"axis","x":0.01,"y":0}
+{"t":103.388,"type":"axis","x":-0.01,"y":-1}
+{"t":103.654,"type":"axis","x":-0.01,"y":0}
+{"t":103.887,"type":"axis","x":0.17,"y":-1}
+{"t":104.621,"type":"axis","x":0.08,"y":0}
+{"t":104.821,"type":"axis","x":0.07,"y":-1}
+{"t":105.021,"type":"axis","x":0.06,"y":0}
+{"t":105.554,"type":"axis","x":0.26,"y":-1}
+{"t":105.987,"type":"axis","x":0.17,"y":-1}
+{"t":106.454,"type":"axis","x":0.09,"y":-1}
+{"t":107.387,"type":"axis","x":0,"y":-1}
+{"t":108.421,"type":"axis","x":0,"y":0}
+{"t":109.754,"type":"axis","x":0,"y":1}
+{"t":109.987,"type":"axis","x":0.01,"y":0}
+{"t":110.687,"type":"axis","x":0.11,"y":-1}
+{"t":111.721,"type":"axis","x":0.01,"y":-1}
+{"t":111.922,"type":"axis","x":0,"y":0}
+{"t":113.287,"type":"axis","x":0.11,"y":-1}
+{"t":113.954,"type":"axis","x":0.01,"y":-1}
+{"t":115.088,"type":"axis","x":0,"y":0}
+{"t":115.721,"type":"axis","x":0,"y":1}
+{"t":115.921,"type":"axis","x":0,"y":0}
+{"t":117.054,"type":"axis","x":-0.06,"y":-1}
+{"t":117.521,"type":"axis","x":-0.03,"y":0}
+{"t":119.788,"type":"axis","x":-0.01,"y":-1}
+{"t":120.021,"type":"axis","x":-1,"y":0}
+{"t":120.487,"type":"axis","x":-1,"y":-1}
+{"t":120.688,"type":"axis","x":-1,"y":0}
+{"t":120.921,"type":"axis","x":-1,"y":-1}
+{"t":121.588,"type":"axis","x":-0.8,"y":-1}
+{"t":121.788,"type":"axis","x":-0.46,"y":-1}
+{"t":122.054,"type":"axis","x":-0.16,"y":-1}
+{"t":122.288,"type":"axis","x":-0.05,"y":-1}
+{"t":124.321,"type":"axis","x":0,"y":0}
+{"t":125.221,"type":"axis","x":0,"y":1}
+{"t":125.454,"type":"axis","x":0,"y":0}
+{"t":126.354,"type":"axis","x":-0.01,"y":1}
+{"t":126.554,"type":"axis","x":0,"y":0}
+{"t":127.021,"type":"axis","x":-0.05,"y":-1}
+{"t":129.888,"type":"axis","x":0,"y":0}
+{"t":130.555,"type":"axis","x":-0.01,"y":1}
+{"t":130.888,"type":"axis","x":0,"y":-1}
+{"t":131.121,"type":"axis","x":0,"y":0}
+{"t":132.721,"type":"axis","x":-0.01,"y":-1}
+{"t":135.454,"type":"axis","x":0,"y":0}
+{"t":136.521,"type":"axis","x":0,"y":1}
+{"t":136.754,"type":"axis","x":0,"y":0}
+{"t":138.054,"type":"axis","x":-0.09,"y":-1}
+{"t":138.52,"type":"axis","x":-0.03,"y":0}
+{"t":139.887,"type":"axis","x":-0.09,"y":-1}
+{"t":140.754,"type":"axis","x":-0.01,"y":-1}
+{"t":141.22,"type":"axis","x":0,"y":0}
+{"t":142.92,"type":"axis","x":-0.13,"y":-1}
+{"t":144.52,"type":"axis","x":-0.02,"y":-1}
+{"t":146.806,"type":"axis","x":0,"y":0}
+{"t":146.806,"type":"key","key":" ","down":true}
+{"t":147.357,"type":"key","key":" ","down":false}
+{"t":147.357,"type":"key","key":" ","down":true}
+{"t":148.19,"type":"key","key":" ","down":false}
+{"t":148.457,"type":"key","key":" ","down":true}
+{"t":151.323,"type":"key","key":" ","down":false}
+{"t":151.523,"type":"key","key":" ","down":true}
+{"t":154.357,"type":"key","key":" ","down":false}
+{"t":154.557,"type":"key","key":"enter","down":true}
+{"t":154.79,"type":"key","key":"enter","down":false}
+{"t":155.057,"type":"key","key":" ","down":true}
+{"t":156.023,"type":"key","key":" ","down":false}
+{"t":156.257,"type":"axis","x":-0.05,"y":-1}
+{"t":158.99,"type":"axis","x":0,"y":0}
+{"t":159.89,"type":"axis","x":0,"y":1}
+{"t":160.09,"type":"axis","x":0,"y":0}
+{"t":160.99,"type":"axis","x":0.01,"y":-1}
+{"t":161.423,"type":"axis","x":0,"y":0}
+{"t":162.957,"type":"axis","x":-1,"y":0}
+{"t":163.39,"type":"axis","x":-1,"y":-1}
+{"t":164.09,"type":"axis","x":-0.9,"y":-1}
+{"t":164.324,"type":"axis","x":-0.55,"y":0}
+{"t":164.557,"type":"axis","x":-0.31,"y":0}
+{"t":164.757,"type":"axis","x":-0.22,"y":0}
+{"t":165.223,"type":"axis","x":-0.11,"y":0}
+{"t":166.523,"type":"axis","x":0.04,"y":-1}
+{"t":167.69,"type":"axis","x":0.01,"y":0}
+{"t":170.323,"type":"axis","x":-0.01,"y":-1}
+{"t":172.223,"type":"axis","x":0,"y":0}
+{"t":172.79,"type":"axis","x":0,"y":1}
+{"t":173.057,"type":"axis","x":0,"y":-1}
+{"t":173.707,"type":"axis","x":-0.08,"y":-1}
+{"t":175.206,"type":"axis","x":0,"y":0}
+{"t":175.206,"type":"key","key":" ","down":true}
+{"t":175.76,"type":"key","key":" ","down":false}
+{"t":175.76,"type":"key","key":" ","down":true}
+{"t":176.594,"type":"key","key":" ","down":false}
+{"t":176.86,"type":"key","key":" ","down":true}
+{"t":179.727,"type":"key","key":" ","down":false}
+{"t":179.927,"type":"key","key":" ","down":true}
+{"t":182.76,"type":"key","key":" ","down":false}
+{"t":182.994,"type":"key","key":"enter","down":true}
+{"t":183.194,"type":"key","key":"enter","down":false}

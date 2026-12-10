@@ -1,0 +1,236 @@
+{"type":"meta","replay":1,"seed":1,"part":"kop","maxGameS":3600,"maxWallS":700,"stuckS":30,"only":"M01","from":"","skipFrom":false,"playS":40,"perS":60,"mode":"missions","sweep":["M01"],"perStepS":600,"watch":0,"annuleer":0,"zonderWater":false,"zonderStartplek":false,"stageVehicle":"","skipStages":0,"shots":80,"speed":2,"waitS":45,"until":"","invulnerable":false,"started":"2026-11-16T08:01:34.881Z"}
+{"t":0.05,"type":"speed","x":2}
+{"t":0.05,"type":"start","part":"all","maxGameS":3600}
+{"t":0.05,"type":"setup","what":"jump","id":"M01","ok":true}
+{"t":0.757,"type":"setup","what":"startplek","van":[227,-18],"afstand":13,"dichtbij":true}
+{"t":0.757,"type":"step","event":"begin","id":"M01","label":"Nul krassen, vijftienhonderd punten","part":"kop"}
+{"t":0.757,"type":"doel","stage":"","label":"Nul krassen, vijftienhonderd punten","doel":"Nul krassen, vijftienhonderd punten","afstand":12.8,"veh":"te voet","eerste":true}
+{"t":0.757,"type":"shot","name":"M01-begin"}
+{"t":0.757,"type":"status","x":226.7,"y":-18.2,"step":"M01","dist":12.8,"veh":"te voet","wanted":0,"money":500,"msgs":["Herkenningspunt: Martinitoren (toren). 1 van 10 torens gezien."],"sub":null}
+{"t":0.757,"type":"gids","stap":"M01","gids":{"x":223,"y":-31,"naam":"Nul krassen, vijftienhonderd punten","koop":false,"winkel":null},"bron":"missiestart","actief":false}
+{"t":0.757,"type":"route","mode":"walk","planned":true,"src":"plan","points":4,"to":[224,-31]}
+{"t":0.757,"type":"axis","x":0.82,"y":-0.57}
+{"t":1.753,"type":"axis","x":0.77,"y":0.64}
+{"t":2.858,"type":"axis","x":0.67,"y":0.75}
+{"t":3.873,"type":"mission","event":"start","id":"M01","label":"Nul krassen, vijftienhonderd punten","msgs":["Herkenningspunt: Martinitoren (toren). 1 van 10 torens gezien.","Herkenningspunt: Martinitoren (toren). 2 van 10 torens gezien.","Herkenningspunt: Martinikerk (kerk). 1 van 353 kerken gezien."],"phase":"active"}
+{"t":3.873,"type":"shot","name":"M01-start"}
+{"t":3.873,"type":"axis","x":0,"y":0}
+{"t":3.873,"type":"key","key":" ","down":true}
+{"t":3.944,"type":"shot","name":"M01-scene1"}
+{"t":3.944,"type":"key","key":" ","down":false}
+{"t":3.944,"type":"cine","id":"M01","dur":0}
+{"t":3.944,"type":"route","mode":"walk","planned":true,"src":"plan","points":5,"to":[223,-37]}
+{"t":3.944,"type":"key","key":"shift","down":true}
+{"t":4.144,"type":"axis","x":0.67,"y":0.74}
+{"t":5.205,"type":"axis","x":0,"y":0}
+{"t":5.205,"type":"speed","x":1}
+{"t":5.205,"type":"key","key":"e","down":true}
+{"t":5.305,"type":"key","key":"e","down":false}
+{"t":5.305,"type":"speed","x":2}
+{"t":5.605,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":5.876,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":5.876,"type":"axis","x":0.73,"y":0.69}
+{"t":5.876,"type":"axis","x":0,"y":0}
+{"t":5.876,"type":"speed","x":1}
+{"t":5.876,"type":"key","key":"e","down":true}
+{"t":5.982,"type":"key","key":"e","down":false}
+{"t":6.156,"type":"speed","x":2}
+{"t":7.619,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":7.864,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":7.864,"type":"axis","x":0.73,"y":0.69}
+{"t":7.864,"type":"axis","x":0,"y":0}
+{"t":7.864,"type":"speed","x":1}
+{"t":7.864,"type":"key","key":"e","down":true}
+{"t":8.108,"type":"key","key":"e","down":false}
+{"t":8.266,"type":"speed","x":2}
+{"t":9.582,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":9.79,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":9.79,"type":"axis","x":0.73,"y":0.69}
+{"t":9.79,"type":"axis","x":0,"y":0}
+{"t":9.79,"type":"speed","x":1}
+{"t":9.79,"type":"key","key":"e","down":true}
+{"t":10.053,"type":"key","key":"e","down":false}
+{"t":10.142,"type":"speed","x":2}
+{"t":11.651,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":11.862,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":11.862,"type":"axis","x":0.73,"y":0.69}
+{"t":11.862,"type":"axis","x":0,"y":0}
+{"t":11.862,"type":"speed","x":1}
+{"t":11.862,"type":"key","key":"e","down":true}
+{"t":12.11,"type":"key","key":"e","down":false}
+{"t":12.27,"type":"speed","x":2}
+{"t":13.696,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":13.942,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":13.942,"type":"axis","x":0.73,"y":0.69}
+{"t":13.942,"type":"axis","x":0,"y":0}
+{"t":13.942,"type":"speed","x":1}
+{"t":13.942,"type":"key","key":"e","down":true}
+{"t":14.186,"type":"key","key":"e","down":false}
+{"t":14.341,"type":"speed","x":2}
+{"t":15.764,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":15.973,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":15.973,"type":"axis","x":0.73,"y":0.69}
+{"t":15.973,"type":"axis","x":0,"y":0}
+{"t":15.973,"type":"speed","x":1}
+{"t":15.973,"type":"key","key":"e","down":true}
+{"t":16.217,"type":"key","key":"e","down":false}
+{"t":16.373,"type":"speed","x":2}
+{"t":17.798,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":18.004,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":18.004,"type":"axis","x":0.73,"y":0.69}
+{"t":18.004,"type":"axis","x":0,"y":0}
+{"t":18.004,"type":"speed","x":1}
+{"t":18.004,"type":"key","key":"e","down":true}
+{"t":18.264,"type":"key","key":"e","down":false}
+{"t":18.419,"type":"speed","x":2}
+{"t":19.845,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":20.053,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":20.053,"type":"axis","x":0.73,"y":0.69}
+{"t":20.053,"type":"axis","x":0,"y":0}
+{"t":20.053,"type":"speed","x":1}
+{"t":20.053,"type":"key","key":"e","down":true}
+{"t":20.313,"type":"key","key":"e","down":false}
+{"t":20.47,"type":"speed","x":2}
+{"t":21.889,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":22.097,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":22.097,"type":"axis","x":0.73,"y":0.69}
+{"t":22.097,"type":"axis","x":0,"y":0}
+{"t":22.097,"type":"speed","x":1}
+{"t":22.097,"type":"key","key":"e","down":true}
+{"t":22.356,"type":"key","key":"e","down":false}
+{"t":22.512,"type":"speed","x":2}
+{"t":23.932,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":24.14,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":24.14,"type":"axis","x":0.73,"y":0.69}
+{"t":24.14,"type":"axis","x":0,"y":0}
+{"t":24.14,"type":"speed","x":1}
+{"t":24.14,"type":"key","key":"e","down":true}
+{"t":24.382,"type":"key","key":"e","down":false}
+{"t":24.538,"type":"speed","x":2}
+{"t":25.957,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":26.164,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":26.164,"type":"axis","x":0.73,"y":0.69}
+{"t":26.164,"type":"axis","x":0,"y":0}
+{"t":26.164,"type":"speed","x":1}
+{"t":26.164,"type":"key","key":"e","down":true}
+{"t":26.409,"type":"key","key":"e","down":false}
+{"t":26.565,"type":"speed","x":2}
+{"t":27.992,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":223,"y":-36.7,"hl":2.5,"hw":1,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":223,"y":-36.7,"naam":""},"ik":[223.2,-33.5]}
+{"t":28.198,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":28.198,"type":"key","key":"shift","down":false}
+{"t":34.967,"type":"stuck","step":"M01:m","x":223.2,"y":-33.5,"idleFor":30,"goalDist":3.3,"rung":"nudge","doel":{"x":223,"y":-36.7,"vehicle":true,"source":"missie"},"dichtbij":[["auto",3.3,true],["scooter",8.8,true],["fiets",32.6,true]]}
+{"t":34.967,"type":"shot","name":"M01_m-vast"}
+{"t":34.967,"type":"nudge","vehicle":false}
+{"t":34.967,"type":"key","key":" ","down":true}
+{"t":35.215,"type":"key","key":" ","down":false}
+{"t":35.215,"type":"axis","x":0.7,"y":-0.7}
+{"t":37.618,"type":"axis","x":0,"y":0}
+{"t":37.827,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":37.827,"type":"axis","x":-0.01,"y":1}
+{"t":37.827,"type":"key","key":"shift","down":true}
+{"t":38.279,"type":"axis","x":0,"y":0}
+{"t":38.279,"type":"key","key":"shift","down":false}
+{"t":40.776,"type":"status","x":220.9,"y":-34.5,"step":"M01:m","dist":3.1,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":50.055,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":61.841,"type":"status","x":220.9,"y":-34.5,"step":"M01:m","dist":3.1,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":62.271,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":67.798,"type":"stuck","step":"M01:m","x":220.9,"y":-34.5,"idleFor":30,"goalDist":3.1,"rung":"teleport","doel":{"x":223,"y":-36.7,"vehicle":true,"source":"missie"},"dichtbij":[["auto",3.1,true],["scooter",8.4,true],["fiets",41,true]]}
+{"t":67.798,"type":"shot","name":"M01_m-vast"}
+{"t":67.798,"type":"omweg","n":1,"x":221,"y":-34}
+{"t":67.798,"type":"axis","x":-1,"y":-0.01}
+{"t":67.798,"type":"key","key":" ","down":true}
+{"t":68.044,"type":"key","key":" ","down":false}
+{"t":72.458,"type":"axis","x":0,"y":0}
+{"t":72.668,"type":"route","mode":"walk","planned":true,"src":"plan","points":5,"to":[223,-37]}
+{"t":72.668,"type":"axis","x":0.94,"y":0.35}
+{"t":72.668,"type":"key","key":"shift","down":true}
+{"t":73.152,"type":"axis","x":0.95,"y":-0.3}
+{"t":73.611,"type":"axis","x":0.93,"y":0.36}
+{"t":74.489,"type":"axis","x":0,"y":0}
+{"t":74.489,"type":"key","key":"shift","down":false}
+{"t":84.867,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":88.045,"type":"status","x":224.1,"y":-34.5,"step":"M01:m","dist":2.5,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":97.087,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":104.446,"type":"stuck","step":"M01:m","x":224.1,"y":-34.5,"idleFor":30.10000000000001,"goalDist":2.5,"rung":"teleport","doel":{"x":223,"y":-36.7,"vehicle":true,"source":"missie"},"dichtbij":[["auto",2.5,true],["scooter",8.3,true],["fiets",15.1,true]]}
+{"t":104.446,"type":"shot","name":"M01_m-vast"}
+{"t":104.446,"type":"omweg","n":2,"x":224,"y":-34}
+{"t":104.446,"type":"axis","x":0.35,"y":-0.94}
+{"t":104.446,"type":"key","key":" ","down":true}
+{"t":104.691,"type":"key","key":" ","down":false}
+{"t":109.123,"type":"axis","x":0,"y":0}
+{"t":109.337,"type":"route","mode":"walk","planned":true,"src":"plan","points":4,"to":[223,-37]}
+{"t":109.337,"type":"axis","x":-0.82,"y":0.58}
+{"t":109.337,"type":"key","key":"shift","down":true}
+{"t":109.796,"type":"axis","x":0.29,"y":0.96}
+{"t":110.006,"type":"axis","x":0.62,"y":0.79}
+{"t":110.745,"type":"axis","x":0,"y":0}
+{"t":110.745,"type":"key","key":"shift","down":false}
+{"t":114.043,"type":"status","x":222.9,"y":-33.5,"step":"M01:m","dist":3.3,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":121.521,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":133.631,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":135.76,"type":"status","x":222.9,"y":-33.5,"step":"M01:m","dist":3.3,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":140.869,"type":"stuck","step":"M01:m","x":222.9,"y":-33.5,"idleFor":30.200000000000003,"goalDist":3.3,"rung":"teleport","doel":{"x":223,"y":-36.7,"vehicle":true,"source":"missie"},"dichtbij":[["auto",3.3,true],["scooter",8.8,true],["scooter",12.6,true]]}
+{"t":140.869,"type":"shot","name":"M01_m-vast"}
+{"t":140.869,"type":"omweg","n":3,"x":223,"y":-33}
+{"t":140.869,"type":"axis","x":-1,"y":-0.07}
+{"t":140.869,"type":"key","key":" ","down":true}
+{"t":141.114,"type":"key","key":" ","down":false}
+{"t":145.469,"type":"axis","x":0,"y":0}
+{"t":145.749,"type":"route","mode":"walk","planned":true,"src":"gps","points":5,"to":[223,-37]}
+{"t":145.749,"type":"axis","x":1,"y":-0.07}
+{"t":145.749,"type":"key","key":"shift","down":true}
+{"t":147.008,"type":"axis","x":0.88,"y":0.47}
+{"t":147.84,"type":"axis","x":0,"y":0}
+{"t":147.84,"type":"key","key":"shift","down":false}
+{"t":157.804,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":162.125,"type":"status","x":223.8,"y":-34.2,"step":"M01:m","dist":2.7,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":169.996,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":177.646,"type":"stuck","step":"M01:m","x":223.8,"y":-33.8,"idleFor":30,"goalDist":3.1,"rung":"teleport","doel":{"x":223,"y":-36.7,"vehicle":true,"source":"missie"},"dichtbij":[["auto",3.1,true],["fiets",41.9,true],["fiets",44.3,true]]}
+{"t":177.646,"type":"shot","name":"M01_m-vast"}
+{"t":177.646,"type":"omweg","n":4,"x":224,"y":-34}
+{"t":177.646,"type":"axis","x":-0.23,"y":-0.97}
+{"t":177.646,"type":"key","key":" ","down":true}
+{"t":177.898,"type":"key","key":" ","down":false}
+{"t":182.169,"type":"axis","x":0,"y":0}
+{"t":182.483,"type":"route","mode":"walk","planned":true,"src":"gps","points":7,"to":[223,-37]}
+{"t":182.483,"type":"axis","x":-0.81,"y":0.58}
+{"t":182.483,"type":"key","key":"shift","down":true}
+{"t":182.946,"type":"axis","x":-0.9,"y":0.43}
+{"t":183.161,"type":"axis","x":0.31,"y":0.95}
+{"t":183.587,"type":"axis","x":0.51,"y":0.86}
+{"t":184.259,"type":"axis","x":0.69,"y":0.72}
+{"t":184.968,"type":"axis","x":0,"y":0}
+{"t":184.968,"type":"key","key":"shift","down":false}
+{"t":188.654,"type":"status","x":223,"y":-33.7,"step":"M01:m","dist":3,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":194.576,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":206.673,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":210.695,"type":"status","x":222.9,"y":-33.7,"step":"M01:m","dist":3.1,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":214.697,"type":"stuck","step":"M01:m","x":222.9,"y":-33.7,"idleFor":30,"goalDist":3.1,"rung":"teleport","doel":{"x":223,"y":-36.7,"vehicle":true,"source":"missie"},"dichtbij":[["auto",3.1,true],["fiets",8.4,true],["fiets",45.6,true]]}
+{"t":214.697,"type":"shot","name":"M01_m-vast"}
+{"t":214.697,"type":"cheat","rung":"teleport","ok":true,"step":"M01:m","volgende":"nudge","why":"30 s zonder voortgang","mission":{"phase":"active"},"blocking":[]}
+{"t":214.911,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":226.982,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":232.8,"type":"status","x":221.6,"y":-37,"step":"M01:m","dist":1.4,"veh":"te voet","wanted":0,"money":500,"msgs":[],"sub":null,"stunt":{"score":0,"target":1500,"combo":1}}
+{"t":239.082,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[223,-37]}
+{"t":243.909,"type":"mission","event":"fail","id":"M01","label":"Nul krassen, vijftienhonderd punten","msgs":["Nul krassen, vijftienhonderd punten mislukt — tijd op. Jelmers chat is al naar een kattenfilmpje en Berend wacht nog"],"phase":"cooldown"}
+{"t":243.909,"type":"shot","name":"M01-fail-1"}
+{"t":243.909,"type":"val-spoor","stap":"M01","spoor":[[229,222,-37,0,null,"voet",null],[230,222,-37,0,null,"voet",null],[232,222,-37,0,null,"voet",null],[234,222,-37,0,null,"voet",null],[235,222,-37,0,null,"voet",null],[237,222,-37,0,null,"voet",null],[238,222,-37,0,null,"voet",null],[240,222,-37,0,null,"voet",null],[241,222,-37,0,null,"voet",null],[243,222,-37,0,null,"voet",null]]}
+{"t":243.909,"type":"key","key":" ","down":true}
+{"t":244.444,"type":"shot","name":"M01-scene2"}
+{"t":244.833,"type":"key","key":" ","down":false}
+{"t":245.052,"type":"cine","id":"M01","dur":1.2}
+{"t":245.052,"type":"key","key":" ","down":true}
+{"t":247.898,"type":"key","key":" ","down":false}
+{"t":248.112,"type":"key","key":" ","down":true}
+{"t":250.923,"type":"key","key":" ","down":false}
+{"t":251.139,"type":"key","key":"enter","down":true}
+{"t":251.355,"type":"key","key":"enter","down":false}
+{"t":251.607,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[224,-31]}
+{"t":251.607,"type":"axis","x":-0.86,"y":-0.51}
+{"t":251.641,"type":"mission","event":"start","id":"M01","label":"Nul krassen, vijftienhonderd punten","msgs":["Nul krassen, vijftienhonderd punten mislukt — tijd op. Jelmers chat is al naar een kattenfilmpje en Berend wacht nog","Nul krassen, vijftienhonderd punten: opnieuw beginnen? Druk op Enter (of E).","Eerst de Grote Markt: vijftienhonderd stuntpunten, zonder krassen. Daarna het Boterdiep."],"phase":"active"}
+{"t":251.641,"type":"shot","name":"M01-start"}
+{"t":251.641,"type":"cheat","rung":"win","ok":true,"step":"M01:m","why":"1x mislukt (bekende beperking van de bot of het spel)","mission":{"phase":"active"},"blocking":[]}
+{"t":251.641,"type":"step","event":"end","id":"M01","outcome":"klaar","wall":137.2,"dist":138,"cine":0.4,"cineN":3,"talk":0,"goals":0,"maxQuiet":29.9,"actief":227.5,"limiet":240,"restMin":0}
+{"t":251.641,"type":"axis","x":0,"y":0}
+{"t":251.641,"type":"shot","name":"einde-klaar"}
+{"t":251.641,"type":"einde","result":"KLAAR","reason":"1 stappen","step":"M01","x":223.5,"y":-30.6,"goalDist":433,"label":"Even pinnen","gameS":251.6,"inStepS":250.8}

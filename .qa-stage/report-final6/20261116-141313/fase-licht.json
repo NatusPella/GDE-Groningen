@@ -1,0 +1,7756 @@
+{
+ "stamp": "20261116-141313",
+ "gestart": "2026-11-16T14:13:13.189Z",
+ "fases": {
+  "licht": {
+   "gedraaid": true,
+   "items": [
+    {
+     "id": "module-check",
+     "fase": "licht",
+     "naam": "module-check (2459 bestanden)",
+     "status": "PASS",
+     "secs": 133.4,
+     "detail": ""
+    },
+    {
+     "id": "import_check",
+     "fase": "licht",
+     "naam": "import_check",
+     "status": "PASS",
+     "secs": 2.8,
+     "detail": ""
+    },
+    {
+     "id": "undef_check",
+     "fase": "licht",
+     "naam": "undef_check",
+     "status": "PASS",
+     "secs": 3.3,
+     "detail": ""
+    },
+    {
+     "id": "voice_coverage",
+     "fase": "licht",
+     "naam": "voice_coverage",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "text_audit",
+     "fase": "licht",
+     "naam": "text_audit",
+     "status": "PASS",
+     "secs": 4,
+     "detail": ""
+    },
+    {
+     "id": "player_singleton_audit",
+     "fase": "licht",
+     "naam": "player_singleton_audit",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "world_eigenaar",
+     "fase": "licht",
+     "naam": "world_eigenaar",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "spec_check",
+     "fase": "licht",
+     "naam": "spec_check",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "dode-code",
+     "fase": "licht",
+     "naam": "dode-code-bewaking",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": "0 wees-modules, 175 ongebruikte exports (eerste meting, nog geen drempel)",
+     "metrics": {
+      "wees": 0,
+      "ongebruikt": 175
+     }
+    },
+    {
+     "id": "test:a11y_test.mjs",
+     "fase": "licht",
+     "naam": "a11y_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:aaien_test.mjs",
+     "fase": "licht",
+     "naam": "aaien_test.mjs",
+     "status": "PASS",
+     "secs": 2.6,
+     "detail": ""
+    },
+    {
+     "id": "test:achievements_defs_test.mjs",
+     "fase": "licht",
+     "naam": "achievements_defs_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:activiteitencatalogus_test.mjs",
+     "fase": "licht",
+     "naam": "activiteitencatalogus_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:activiteitensfeer_test.mjs",
+     "fase": "licht",
+     "naam": "activiteitensfeer_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:activiteitenspots_test.mjs",
+     "fase": "licht",
+     "naam": "activiteitenspots_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:activiteitlaag_test.mjs",
+     "fase": "licht",
+     "naam": "activiteitlaag_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:activityfilter_test.mjs",
+     "fase": "licht",
+     "naam": "activityfilter_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:activityhub_test.mjs",
+     "fase": "licht",
+     "naam": "activityhub_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:actoranim_test.mjs",
+     "fase": "licht",
+     "naam": "actoranim_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:akte1_doelen_test.mjs",
+     "fase": "licht",
+     "naam": "akte1_doelen_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP akte1_doelen_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:akte2_doelen_test.mjs",
+     "fase": "licht",
+     "naam": "akte2_doelen_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP akte2_doelen_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:akte3_test.mjs",
+     "fase": "licht",
+     "naam": "akte3_test.mjs",
+     "status": "SKIP",
+     "secs": 1.1,
+     "detail": "niet gedraaid: SKIP akte3_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:akte4_test.mjs",
+     "fase": "licht",
+     "naam": "akte4_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:akte5_test.mjs",
+     "fase": "licht",
+     "naam": "akte5_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:akte6_test.mjs",
+     "fase": "licht",
+     "naam": "akte6_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:alleenspelen_test.mjs",
+     "fase": "licht",
+     "naam": "alleenspelen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:ankerpunten_test.mjs",
+     "fase": "licht",
+     "naam": "ankerpunten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:app_icons_test.mjs",
+     "fase": "licht",
+     "naam": "app_icons_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:app_text_gate_test.mjs",
+     "fase": "licht",
+     "naam": "app_text_gate_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:arcadeplane_test.mjs",
+     "fase": "licht",
+     "naam": "arcadeplane_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:assist_test.mjs",
+     "fase": "licht",
+     "naam": "assist_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:assistlive_test.mjs",
+     "fase": "licht",
+     "naam": "assistlive_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:attention_test.mjs",
+     "fase": "licht",
+     "naam": "attention_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:attractiedoelen_test.mjs",
+     "fase": "licht",
+     "naam": "attractiedoelen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:audio_peaks_test.mjs",
+     "fase": "licht",
+     "naam": "audio_peaks_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:audio_volume_test.mjs",
+     "fase": "licht",
+     "naam": "audio_volume_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:audio_water_test.mjs",
+     "fase": "licht",
+     "naam": "audio_water_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:audiomute_test.mjs",
+     "fase": "licht",
+     "naam": "audiomute_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:audiosirene_test.mjs",
+     "fase": "licht",
+     "naam": "audiosirene_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bag3d_test.mjs",
+     "fase": "licht",
+     "naam": "bag3d_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:bag_lod22_test.mjs",
+     "fase": "licht",
+     "naam": "bag_lod22_test.mjs",
+     "status": "SKIP",
+     "secs": 1.3,
+     "detail": "niet gedraaid: SKIP geen 3D BAG-extractie (GDE_BAG_EXTRACT of data/cache/3dbag-province/extract): de tegel met echte plekken is niet getest"
+    },
+    {
+     "id": "test:bakeround_test.mjs",
+     "fase": "licht",
+     "naam": "bakeround_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:balans_test.mjs",
+     "fase": "licht",
+     "naam": "balans_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:barge_test.mjs",
+     "fase": "licht",
+     "naam": "barge_test.mjs",
+     "status": "SKIP",
+     "secs": 0.3,
+     "detail": "niet gedraaid: SKIP barge_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:basketrider_test.mjs",
+     "fase": "licht",
+     "naam": "basketrider_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:beleidswinkel_test.mjs",
+     "fase": "licht",
+     "naam": "beleidswinkel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:benchstats_test.mjs",
+     "fase": "licht",
+     "naam": "benchstats_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:beppe_garden_test.mjs",
+     "fase": "licht",
+     "naam": "beppe_garden_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:beppe_site_test.mjs",
+     "fase": "licht",
+     "naam": "beppe_site_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP beppe_site_test: geen game/world met de provincie"
+    },
+    {
+     "id": "test:beppe_texts_test.mjs",
+     "fase": "licht",
+     "naam": "beppe_texts_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:besturing_overzicht_test.mjs",
+     "fase": "licht",
+     "naam": "besturing_overzicht_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:besturing_zoek_test.mjs",
+     "fase": "licht",
+     "naam": "besturing_zoek_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bewegingrules_test.mjs",
+     "fase": "licht",
+     "naam": "bewegingrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bieten_truck_test.mjs",
+     "fase": "licht",
+     "naam": "bieten_truck_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:bietenloonwerk_test.mjs",
+     "fase": "licht",
+     "naam": "bietenloonwerk_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:bietenoogst_a1_test.mjs",
+     "fase": "licht",
+     "naam": "bietenoogst_a1_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:bietenrules_test.mjs",
+     "fase": "licht",
+     "naam": "bietenrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bijbaananker_test.mjs",
+     "fase": "licht",
+     "naam": "bijbaananker_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bijbaanregels_test.mjs",
+     "fase": "licht",
+     "naam": "bijbaanregels_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bikerider_test.mjs",
+     "fase": "licht",
+     "naam": "bikerider_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:bikespeaker_test.mjs",
+     "fase": "licht",
+     "naam": "bikespeaker_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:blobschaduw_test.mjs",
+     "fase": "licht",
+     "naam": "blobschaduw_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:blockregels_test.mjs",
+     "fase": "licht",
+     "naam": "blockregels_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:blokseinen_test.mjs",
+     "fase": "licht",
+     "naam": "blokseinen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:boardquad_test.mjs",
+     "fase": "licht",
+     "naam": "boardquad_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:boat_fits_test.mjs",
+     "fase": "licht",
+     "naam": "boat_fits_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:boat_land_test.mjs",
+     "fase": "licht",
+     "naam": "boat_land_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:boat_sea_test.mjs",
+     "fase": "licht",
+     "naam": "boat_sea_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP no province layer (game/world/index-provincie.json)"
+    },
+    {
+     "id": "test:boat_traffic_test.mjs",
+     "fase": "licht",
+     "naam": "boat_traffic_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:boat_waypoint_test.mjs",
+     "fase": "licht",
+     "naam": "boat_waypoint_test.mjs",
+     "status": "SKIP",
+     "secs": 1,
+     "detail": "niet gedraaid: SKIP boat_waypoint_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:boerderij_test.mjs",
+     "fase": "licht",
+     "naam": "boerderij_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:boerderijcontracten_test.mjs",
+     "fase": "licht",
+     "naam": "boerderijcontracten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:boerderijdag_test.mjs",
+     "fase": "licht",
+     "naam": "boerderijdag_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:boerderijgast_test.mjs",
+     "fase": "licht",
+     "naam": "boerderijgast_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:boerderijui_machines_test.mjs",
+     "fase": "licht",
+     "naam": "boerderijui_machines_test.mjs",
+     "status": "PASS",
+     "secs": 3.3,
+     "detail": ""
+    },
+    {
+     "id": "test:boerderijui_percelen_test.mjs",
+     "fase": "licht",
+     "naam": "boerderijui_percelen_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:boerderijui_rust_test.mjs",
+     "fase": "licht",
+     "naam": "boerderijui_rust_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:boerderijwereld_test.mjs",
+     "fase": "licht",
+     "naam": "boerderijwereld_test.mjs",
+     "status": "PASS",
+     "secs": 3.2,
+     "detail": ""
+    },
+    {
+     "id": "test:bootinterieur3d_test.mjs",
+     "fase": "licht",
+     "naam": "bootinterieur3d_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:bootinterieur_test.mjs",
+     "fase": "licht",
+     "naam": "bootinterieur_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bootplek_test.mjs",
+     "fase": "licht",
+     "naam": "bootplek_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:borden_test.mjs",
+     "fase": "licht",
+     "naam": "borden_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bot_actsweep_test.mjs",
+     "fase": "licht",
+     "naam": "bot_actsweep_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:bot_bikerace_test.mjs",
+     "fase": "licht",
+     "naam": "bot_bikerace_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP simulatie: geen game/world"
+    },
+    {
+     "id": "test:bot_bord_test.mjs",
+     "fase": "licht",
+     "naam": "bot_bord_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bot_cheatvrij_test.mjs",
+     "fase": "licht",
+     "naam": "bot_cheatvrij_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bot_vlieg_test.mjs",
+     "fase": "licht",
+     "naam": "bot_vlieg_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:botanalysis_test.mjs",
+     "fase": "licht",
+     "naam": "botanalysis_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:botlogic_test.mjs",
+     "fase": "licht",
+     "naam": "botlogic_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:botstoryhaken_test.mjs",
+     "fase": "licht",
+     "naam": "botstoryhaken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:botwire_test.mjs",
+     "fase": "licht",
+     "naam": "botwire_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:bourtange_test.mjs",
+     "fase": "licht",
+     "naam": "bourtange_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP bourtange_test: geen game/world met de provincie"
+    },
+    {
+     "id": "test:bridge_audit_test.mjs",
+     "fase": "licht",
+     "naam": "bridge_audit_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP bridge_audit_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:bridge_auto_test.mjs",
+     "fase": "licht",
+     "naam": "bridge_auto_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bridge_dek_test.mjs",
+     "fase": "licht",
+     "naam": "bridge_dek_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP bridge_dek_test: geen game/world met de provincie"
+    },
+    {
+     "id": "test:bridge_far_test.mjs",
+     "fase": "licht",
+     "naam": "bridge_far_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:bridge_hint_test.mjs",
+     "fase": "licht",
+     "naam": "bridge_hint_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bridge_posts_test.mjs",
+     "fase": "licht",
+     "naam": "bridge_posts_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP bridge_posts_test.mjs: geen game/world (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:bridgehit_test.mjs",
+     "fase": "licht",
+     "naam": "bridgehit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bridgehitworld_test.mjs",
+     "fase": "licht",
+     "naam": "bridgehitworld_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:building_nudge_test.mjs",
+     "fase": "licht",
+     "naam": "building_nudge_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:buildingcap_test.mjs",
+     "fase": "licht",
+     "naam": "buildingcap_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:buildingheights_test.mjs",
+     "fase": "licht",
+     "naam": "buildingheights_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP buildingheights_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:buildonly_test.mjs",
+     "fase": "licht",
+     "naam": "buildonly_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:bumpercar_test.mjs",
+     "fase": "licht",
+     "naam": "bumpercar_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bus_aanhanger_test.mjs",
+     "fase": "licht",
+     "naam": "bus_aanhanger_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bus_handling_test.mjs",
+     "fase": "licht",
+     "naam": "bus_handling_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:bus_hobbel_test.mjs",
+     "fase": "licht",
+     "naam": "bus_hobbel_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:bus_lines_test.mjs",
+     "fase": "licht",
+     "naam": "bus_lines_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:bus_route_test.mjs",
+     "fase": "licht",
+     "naam": "bus_route_test.mjs",
+     "status": "SKIP",
+     "secs": 0.9,
+     "detail": "niet gedraaid: SKIP bus_route_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:busbestuur_test.mjs",
+     "fase": "licht",
+     "naam": "busbestuur_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:busboard_test.mjs",
+     "fase": "licht",
+     "naam": "busboard_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:busdienst_test.mjs",
+     "fase": "licht",
+     "naam": "busdienst_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:businterieur3d_test.mjs",
+     "fase": "licht",
+     "naam": "businterieur3d_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:businterieur_test.mjs",
+     "fase": "licht",
+     "naam": "businterieur_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:busride_test.mjs",
+     "fase": "licht",
+     "naam": "busride_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:busroads_test.mjs",
+     "fase": "licht",
+     "naam": "busroads_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:busservice_test.mjs",
+     "fase": "licht",
+     "naam": "busservice_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:busspawn_test.mjs",
+     "fase": "licht",
+     "naam": "busspawn_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:busui_test.mjs",
+     "fase": "licht",
+     "naam": "busui_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:busy_test.mjs",
+     "fase": "licht",
+     "naam": "busy_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cabin_test.mjs",
+     "fase": "licht",
+     "naam": "cabin_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:calendar_test.mjs",
+     "fase": "licht",
+     "naam": "calendar_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:camera_mobiel_test.mjs",
+     "fase": "licht",
+     "naam": "camera_mobiel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cammath_test.mjs",
+     "fase": "licht",
+     "naam": "cammath_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:canopy_base_test.mjs",
+     "fase": "licht",
+     "naam": "canopy_base_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP canopy_base_test.mjs: geen game/world (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:cardlog_test.mjs",
+     "fase": "licht",
+     "naam": "cardlog_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cardtime_test.mjs",
+     "fase": "licht",
+     "naam": "cardtime_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:carillon_test.mjs",
+     "fase": "licht",
+     "naam": "carillon_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP carillon_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:carinterior_test.mjs",
+     "fase": "licht",
+     "naam": "carinterior_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:carjackvictim_test.mjs",
+     "fase": "licht",
+     "naam": "carjackvictim_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:carrieresfeer_test.mjs",
+     "fase": "licht",
+     "naam": "carrieresfeer_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:casework_test.mjs",
+     "fase": "licht",
+     "naam": "casework_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP casework_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:cemetery_route_test.mjs",
+     "fase": "licht",
+     "naam": "cemetery_route_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:changelog_section_test.mjs",
+     "fase": "licht",
+     "naam": "changelog_section_test.mjs",
+     "status": "PASS",
+     "secs": 5.8,
+     "detail": ""
+    },
+    {
+     "id": "test:chasewait_test.mjs",
+     "fase": "licht",
+     "naam": "chasewait_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cheatplan_test.mjs",
+     "fase": "licht",
+     "naam": "cheatplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cheats_test.mjs",
+     "fase": "licht",
+     "naam": "cheats_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cheatsui_test.mjs",
+     "fase": "licht",
+     "naam": "cheatsui_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cine_camera_take_test.mjs",
+     "fase": "licht",
+     "naam": "cine_camera_take_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cine_hoogte_test.mjs",
+     "fase": "licht",
+     "naam": "cine_hoogte_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cine_pause_test.mjs",
+     "fase": "licht",
+     "naam": "cine_pause_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cinehide_test.mjs",
+     "fase": "licht",
+     "naam": "cinehide_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cinematics_gates_test.mjs",
+     "fase": "licht",
+     "naam": "cinematics_gates_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cinematics_regie_test.mjs",
+     "fase": "licht",
+     "naam": "cinematics_regie_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:citywater_test.mjs",
+     "fase": "licht",
+     "naam": "citywater_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:clearance_audit_test.mjs",
+     "fase": "licht",
+     "naam": "clearance_audit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:clearzone_test.mjs",
+     "fase": "licht",
+     "naam": "clearzone_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:clipvideo_test.mjs",
+     "fase": "licht",
+     "naam": "clipvideo_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cloudlook_test.mjs",
+     "fase": "licht",
+     "naam": "cloudlook_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cockpit_hud_test.mjs",
+     "fase": "licht",
+     "naam": "cockpit_hud_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cockpit_test.mjs",
+     "fase": "licht",
+     "naam": "cockpit_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:collider_keuring_test.mjs",
+     "fase": "licht",
+     "naam": "collider_keuring_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:collisie_gaten_test.mjs",
+     "fase": "licht",
+     "naam": "collisie_gaten_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP collisie_gaten_test: geen game/world met de provincie"
+    },
+    {
+     "id": "test:containerplan_test.mjs",
+     "fase": "licht",
+     "naam": "containerplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:controlhint_test.mjs",
+     "fase": "licht",
+     "naam": "controlhint_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:controls_test.mjs",
+     "fase": "licht",
+     "naam": "controls_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:convoy_test.mjs",
+     "fase": "licht",
+     "naam": "convoy_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:coop388_test.mjs",
+     "fase": "licht",
+     "naam": "coop388_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:coop434_test.mjs",
+     "fase": "licht",
+     "naam": "coop434_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:coop_lekken_test.mjs",
+     "fase": "licht",
+     "naam": "coop_lekken_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:coop_licht_test.mjs",
+     "fase": "licht",
+     "naam": "coop_licht_test.mjs",
+     "status": "PASS",
+     "secs": 71,
+     "detail": ""
+    },
+    {
+     "id": "test:coop_scenarios_test.mjs",
+     "fase": "licht",
+     "naam": "coop_scenarios_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:coop_test.mjs",
+     "fase": "licht",
+     "naam": "coop_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopbeloning_test.mjs",
+     "fase": "licht",
+     "naam": "coopbeloning_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopbestuur_crash_test.mjs",
+     "fase": "licht",
+     "naam": "coopbestuur_crash_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopbestuur_proxy_pariteit_test.mjs",
+     "fase": "licht",
+     "naam": "coopbestuur_proxy_pariteit_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:coopbestuur_test.mjs",
+     "fase": "licht",
+     "naam": "coopbestuur_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:coopbezig_test.mjs",
+     "fase": "licht",
+     "naam": "coopbezig_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:coopbezit_test.mjs",
+     "fase": "licht",
+     "naam": "coopbezit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopboot_test.mjs",
+     "fase": "licht",
+     "naam": "coopboot_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopcheck434_test.mjs",
+     "fase": "licht",
+     "naam": "coopcheck434_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:coopchoice_test.mjs",
+     "fase": "licht",
+     "naam": "coopchoice_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopcore_test.mjs",
+     "fase": "licht",
+     "naam": "coopcore_test.mjs",
+     "status": "PASS",
+     "secs": 1.7,
+     "detail": ""
+    },
+    {
+     "id": "test:coopcut_test.mjs",
+     "fase": "licht",
+     "naam": "coopcut_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:coopdeel_test.mjs",
+     "fase": "licht",
+     "naam": "coopdeel_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:coopextra_test.mjs",
+     "fase": "licht",
+     "naam": "coopextra_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:coopfiets_test.mjs",
+     "fase": "licht",
+     "naam": "coopfiets_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:coopfigures_test.mjs",
+     "fase": "licht",
+     "naam": "coopfigures_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopfiguur_test.mjs",
+     "fase": "licht",
+     "naam": "coopfiguur_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopfoci_test.mjs",
+     "fase": "licht",
+     "naam": "coopfoci_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopgast_test.mjs",
+     "fase": "licht",
+     "naam": "coopgast_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:coopgastlokaal_test.mjs",
+     "fase": "licht",
+     "naam": "coopgastlokaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopgaten_test.mjs",
+     "fase": "licht",
+     "naam": "coopgaten_test.mjs",
+     "status": "PASS",
+     "secs": 1.4,
+     "detail": ""
+    },
+    {
+     "id": "test:coopgeluid_test.mjs",
+     "fase": "licht",
+     "naam": "coopgeluid_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coophengelboot_test.mjs",
+     "fase": "licht",
+     "naam": "coophengelboot_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:coophostwissel_test.mjs",
+     "fase": "licht",
+     "naam": "coophostwissel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coophostwisselwereld_test.mjs",
+     "fase": "licht",
+     "naam": "coophostwisselwereld_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopladen_test.mjs",
+     "fase": "licht",
+     "naam": "coopladen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopmeedoen_test.mjs",
+     "fase": "licht",
+     "naam": "coopmeedoen_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:coopmeerijden_test.mjs",
+     "fase": "licht",
+     "naam": "coopmeerijden_test.mjs",
+     "status": "PASS",
+     "secs": 1.2,
+     "detail": ""
+    },
+    {
+     "id": "test:coopmissie_audit_test.mjs",
+     "fase": "licht",
+     "naam": "coopmissie_audit_test.mjs",
+     "status": "PASS",
+     "secs": 7.8,
+     "detail": ""
+    },
+    {
+     "id": "test:coopmissie_motor_test.mjs",
+     "fase": "licht",
+     "naam": "coopmissie_motor_test.mjs",
+     "status": "PASS",
+     "secs": 1.2,
+     "detail": ""
+    },
+    {
+     "id": "test:coopmissie_test.mjs",
+     "fase": "licht",
+     "naam": "coopmissie_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:coopnet_test.mjs",
+     "fase": "licht",
+     "naam": "coopnet_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:cooppaneel_test.mjs",
+     "fase": "licht",
+     "naam": "cooppaneel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopplayers_test.mjs",
+     "fase": "licht",
+     "naam": "coopplayers_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cooppvp_test.mjs",
+     "fase": "licht",
+     "naam": "cooppvp_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:cooprol_test.mjs",
+     "fase": "licht",
+     "naam": "cooprol_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:cooproles_test.mjs",
+     "fase": "licht",
+     "naam": "cooproles_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopsave_test.mjs",
+     "fase": "licht",
+     "naam": "coopsave_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopsolo_test.mjs",
+     "fase": "licht",
+     "naam": "coopsolo_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:coopspeler_test.mjs",
+     "fase": "licht",
+     "naam": "coopspeler_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:coopspelers_test.mjs",
+     "fase": "licht",
+     "naam": "coopspelers_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopstate_test.mjs",
+     "fase": "licht",
+     "naam": "coopstate_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopstatus_test.mjs",
+     "fase": "licht",
+     "naam": "coopstatus_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:coopteam_test.mjs",
+     "fase": "licht",
+     "naam": "coopteam_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:cooptrein_test.mjs",
+     "fase": "licht",
+     "naam": "cooptrein_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:coopui_test.mjs",
+     "fase": "licht",
+     "naam": "coopui_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopverhaal_test.mjs",
+     "fase": "licht",
+     "naam": "coopverhaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:coopvoertuigen_test.mjs",
+     "fase": "licht",
+     "naam": "coopvoertuigen_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:coopwapen_test.mjs",
+     "fase": "licht",
+     "naam": "coopwapen_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:coopwedstrijd_padel_test.mjs",
+     "fase": "licht",
+     "naam": "coopwedstrijd_padel_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:coopwedstrijd_test.mjs",
+     "fase": "licht",
+     "naam": "coopwedstrijd_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:coopweer_test.mjs",
+     "fase": "licht",
+     "naam": "coopweer_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopworld_test.mjs",
+     "fase": "licht",
+     "naam": "coopworld_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:coopzitten_test.mjs",
+     "fase": "licht",
+     "naam": "coopzitten_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:corpus_label_test.mjs",
+     "fase": "licht",
+     "naam": "corpus_label_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:corridor_test.mjs",
+     "fase": "licht",
+     "naam": "corridor_test.mjs",
+     "status": "SKIP",
+     "secs": 0.5,
+     "detail": "niet gedraaid: game/world, data/cache of de gestagede three.js ontbreekt (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:country_camera_test.mjs",
+     "fase": "licht",
+     "naam": "country_camera_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP country_camera_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:country_delivery_test.mjs",
+     "fase": "licht",
+     "naam": "country_delivery_test.mjs",
+     "status": "SKIP",
+     "secs": 1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:country_trailer_test.mjs",
+     "fase": "licht",
+     "naam": "country_trailer_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:country_vehicles_test.mjs",
+     "fase": "licht",
+     "naam": "country_vehicles_test.mjs",
+     "status": "SKIP",
+     "secs": 1.1,
+     "detail": "niet gedraaid: SKIP country_vehicles_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:countrylife_turn_test.mjs",
+     "fase": "licht",
+     "naam": "countrylife_turn_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:countrymap_far_test.mjs",
+     "fase": "licht",
+     "naam": "countrymap_far_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:countrysigns_guard_test.mjs",
+     "fase": "licht",
+     "naam": "countrysigns_guard_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:credits_test.mjs",
+     "fase": "licht",
+     "naam": "credits_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:crossing_path_test.mjs",
+     "fase": "licht",
+     "naam": "crossing_path_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:cutgast_test.mjs",
+     "fase": "licht",
+     "naam": "cutgast_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cutpreview_test.mjs",
+     "fase": "licht",
+     "naam": "cutpreview_test.mjs",
+     "status": "PASS",
+     "secs": 1.6,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscene_audio_test.mjs",
+     "fase": "licht",
+     "naam": "cutscene_audio_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscene_engine_docs_test.mjs",
+     "fase": "licht",
+     "naam": "cutscene_engine_docs_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscene_shots_test.mjs",
+     "fase": "licht",
+     "naam": "cutscene_shots_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscene_tree_test.mjs",
+     "fase": "licht",
+     "naam": "cutscene_tree_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP het werelddeel: game/world ontbreekt (stage eerst)"
+    },
+    {
+     "id": "test:cutscenes_akte1_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_akte1_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_akte2_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_akte2_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_akte3_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_akte3_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_akte4_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_akte4_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_akte6_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_akte6_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_audit_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_audit_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_kort_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_kort_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_propclip_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_propclip_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscenes_voicedur_test.mjs",
+     "fase": "licht",
+     "naam": "cutscenes_voicedur_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:cutscript_test.mjs",
+     "fase": "licht",
+     "naam": "cutscript_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:decorrules_test.mjs",
+     "fase": "licht",
+     "naam": "decorrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:derive_tiles_test.mjs",
+     "fase": "licht",
+     "naam": "derive_tiles_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:derive_wetbuildings_test.mjs",
+     "fase": "licht",
+     "naam": "derive_wetbuildings_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:desktop_args_test.mjs",
+     "fase": "licht",
+     "naam": "desktop_args_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:desktop_guards_test.mjs",
+     "fase": "licht",
+     "naam": "desktop_guards_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:desktop_packaging_test.mjs",
+     "fase": "licht",
+     "naam": "desktop_packaging_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:desktop_throttle_test.mjs",
+     "fase": "licht",
+     "naam": "desktop_throttle_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:devflags_test.mjs",
+     "fase": "licht",
+     "naam": "devflags_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:dialect_woorden_test.mjs",
+     "fase": "licht",
+     "naam": "dialect_woorden_test.mjs",
+     "status": "PASS",
+     "secs": 2.9,
+     "detail": ""
+    },
+    {
+     "id": "test:dienstregeling_test.mjs",
+     "fase": "licht",
+     "naam": "dienstregeling_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP dienstregeling_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:dieren_water_test.mjs",
+     "fase": "licht",
+     "naam": "dieren_water_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:dierenplan_test.mjs",
+     "fase": "licht",
+     "naam": "dierenplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:dierenregister_test.mjs",
+     "fase": "licht",
+     "naam": "dierenregister_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:dierschaal_test.mjs",
+     "fase": "licht",
+     "naam": "dierschaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:difficulty_activiteiten2_test.mjs",
+     "fase": "licht",
+     "naam": "difficulty_activiteiten2_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:difficulty_activiteiten3_test.mjs",
+     "fase": "licht",
+     "naam": "difficulty_activiteiten3_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:difficulty_activiteiten_test.mjs",
+     "fase": "licht",
+     "naam": "difficulty_activiteiten_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:difficulty_diensten_test.mjs",
+     "fase": "licht",
+     "naam": "difficulty_diensten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:difficulty_integration_test.mjs",
+     "fase": "licht",
+     "naam": "difficulty_integration_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:difficulty_test.mjs",
+     "fase": "licht",
+     "naam": "difficulty_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:dijkrace_test.mjs",
+     "fase": "licht",
+     "naam": "dijkrace_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:discolight_test.mjs",
+     "fase": "licht",
+     "naam": "discolight_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:district_discovery_test.mjs",
+     "fase": "licht",
+     "naam": "district_discovery_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:docs_index_test.mjs",
+     "fase": "licht",
+     "naam": "docs_index_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:docs_taal_test.mjs",
+     "fase": "licht",
+     "naam": "docs_taal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:drachtenrit_test.mjs",
+     "fase": "licht",
+     "naam": "drachtenrit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:drawpool_test.mjs",
+     "fase": "licht",
+     "naam": "drawpool_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:drift_test.mjs",
+     "fase": "licht",
+     "naam": "drift_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:duo_repeat_test.mjs",
+     "fase": "licht",
+     "naam": "duo_repeat_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:echteplekken_test.mjs",
+     "fase": "licht",
+     "naam": "echteplekken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:edge_smoke_test.mjs",
+     "fase": "licht",
+     "naam": "edge_smoke_test.mjs",
+     "status": "PASS",
+     "secs": 3.3,
+     "detail": ""
+    },
+    {
+     "id": "test:edgescene_snap_test.mjs",
+     "fase": "licht",
+     "naam": "edgescene_snap_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:edgescene_test.mjs",
+     "fase": "licht",
+     "naam": "edgescene_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:eggspeed_test.mjs",
+     "fase": "licht",
+     "naam": "eggspeed_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:elevation_rail_parity_test.mjs",
+     "fase": "licht",
+     "naam": "elevation_rail_parity_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:elevation_stream_test.mjs",
+     "fase": "licht",
+     "naam": "elevation_stream_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:endgame_economie_test.mjs",
+     "fase": "licht",
+     "naam": "endgame_economie_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:ending_test.mjs",
+     "fase": "licht",
+     "naam": "ending_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:errorlog_test.mjs",
+     "fase": "licht",
+     "naam": "errorlog_test.mjs",
+     "status": "PASS",
+     "secs": 1.6,
+     "detail": ""
+    },
+    {
+     "id": "test:evenementen_test.mjs",
+     "fase": "licht",
+     "naam": "evenementen_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP randcheck: geen game/world"
+    },
+    {
+     "id": "test:evenementenlive_test.mjs",
+     "fase": "licht",
+     "naam": "evenementenlive_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:events_test.mjs",
+     "fase": "licht",
+     "naam": "events_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:externurl_test.mjs",
+     "fase": "licht",
+     "naam": "externurl_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:facilities_edge_test.mjs",
+     "fase": "licht",
+     "naam": "facilities_edge_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:facilities_test.mjs",
+     "fase": "licht",
+     "naam": "facilities_test.mjs",
+     "status": "SKIP",
+     "secs": 1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:farlod_hide_test.mjs",
+     "fase": "licht",
+     "naam": "farlod_hide_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:farlod_rebuild_test.mjs",
+     "fase": "licht",
+     "naam": "farlod_rebuild_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:farlod_stream_test.mjs",
+     "fase": "licht",
+     "naam": "farlod_stream_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:farlod_test.mjs",
+     "fase": "licht",
+     "naam": "farlod_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:fielderand_test.mjs",
+     "fase": "licht",
+     "naam": "fielderand_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:fietsleun_test.mjs",
+     "fase": "licht",
+     "naam": "fietsleun_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:fietswiel_test.mjs",
+     "fase": "licht",
+     "naam": "fietswiel_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:finance_test.mjs",
+     "fase": "licht",
+     "naam": "finance_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:fines_test.mjs",
+     "fase": "licht",
+     "naam": "fines_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:fire_archief_test.mjs",
+     "fase": "licht",
+     "naam": "fire_archief_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:firstperson_test.mjs",
+     "fase": "licht",
+     "naam": "firstperson_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:firstpersonhands_test.mjs",
+     "fase": "licht",
+     "naam": "firstpersonhands_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:flags_import_test.mjs",
+     "fase": "licht",
+     "naam": "flags_import_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:flat_tire_test.mjs",
+     "fase": "licht",
+     "naam": "flat_tire_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:flatlook_test.mjs",
+     "fase": "licht",
+     "naam": "flatlook_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:flightrules_test.mjs",
+     "fase": "licht",
+     "naam": "flightrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:flitspaal_test.mjs",
+     "fase": "licht",
+     "naam": "flitspaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:floatingorigin_test.mjs",
+     "fase": "licht",
+     "naam": "floatingorigin_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:footstep_test.mjs",
+     "fase": "licht",
+     "naam": "footstep_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:forum_ingang_test.mjs",
+     "fase": "licht",
+     "naam": "forum_ingang_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:fotomodus_test.mjs",
+     "fase": "licht",
+     "naam": "fotomodus_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:frame_loop_test.mjs",
+     "fase": "licht",
+     "naam": "frame_loop_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:frame_pacing_test.mjs",
+     "fase": "licht",
+     "naam": "frame_pacing_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:framecap_test.mjs",
+     "fase": "licht",
+     "naam": "framecap_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:framequeue_test.mjs",
+     "fase": "licht",
+     "naam": "framequeue_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:friesland_neven_test.mjs",
+     "fase": "licht",
+     "naam": "friesland_neven_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:furniture_test.mjs",
+     "fase": "licht",
+     "naam": "furniture_test.mjs",
+     "status": "SKIP",
+     "secs": 0.3,
+     "detail": "niet gedraaid: SKIP furniture_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:gamefeel_test.mjs",
+     "fase": "licht",
+     "naam": "gamefeel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gamepad_live_test.mjs",
+     "fase": "licht",
+     "naam": "gamepad_live_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:garage_draaien_test.mjs",
+     "fase": "licht",
+     "naam": "garage_draaien_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:garage_muur_test.mjs",
+     "fase": "licht",
+     "naam": "garage_muur_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:garage_schade_test.mjs",
+     "fase": "licht",
+     "naam": "garage_schade_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:garage_zone_test.mjs",
+     "fase": "licht",
+     "naam": "garage_zone_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP garage_zone_test.mjs: geen game/world (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:garagepics_test.mjs",
+     "fase": "licht",
+     "naam": "garagepics_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:garageplan_test.mjs",
+     "fase": "licht",
+     "naam": "garageplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:garagepreview_test.mjs",
+     "fase": "licht",
+     "naam": "garagepreview_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:gasttrein_test.mjs",
+     "fase": "licht",
+     "naam": "gasttrein_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:gearbox_sweep_test.mjs",
+     "fase": "licht",
+     "naam": "gearbox_sweep_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gearbox_test.mjs",
+     "fase": "licht",
+     "naam": "gearbox_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gebabbel_test.mjs",
+     "fase": "licht",
+     "naam": "gebabbel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gebieden_kaart_test.mjs",
+     "fase": "licht",
+     "naam": "gebieden_kaart_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:gebieden_test.mjs",
+     "fase": "licht",
+     "naam": "gebieden_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:geheimen_deur_test.mjs",
+     "fase": "licht",
+     "naam": "geheimen_deur_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP geheimen_deur_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:geojobs_boot_test.mjs",
+     "fase": "licht",
+     "naam": "geojobs_boot_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:geojobs_fallback_test.mjs",
+     "fase": "licht",
+     "naam": "geojobs_fallback_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gewasmarkt_test.mjs",
+     "fase": "licht",
+     "naam": "gewasmarkt_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gfx_profile_test.mjs",
+     "fase": "licht",
+     "naam": "gfx_profile_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:ghost_test.mjs",
+     "fase": "licht",
+     "naam": "ghost_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gmusicpreload_test.mjs",
+     "fase": "licht",
+     "naam": "gmusicpreload_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:golfbeurt_test.mjs",
+     "fase": "licht",
+     "naam": "golfbeurt_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:golfetiquette_test.mjs",
+     "fase": "licht",
+     "naam": "golfetiquette_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:golfhud_test.mjs",
+     "fase": "licht",
+     "naam": "golfhud_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:golfphysics_test.mjs",
+     "fase": "licht",
+     "naam": "golfphysics_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:golven_test.mjs",
+     "fase": "licht",
+     "naam": "golven_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:graphgate_test.mjs",
+     "fase": "licht",
+     "naam": "graphgate_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:grass_road_depth_test.mjs",
+     "fase": "licht",
+     "naam": "grass_road_depth_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:grass_water_paved_test.mjs",
+     "fase": "licht",
+     "naam": "grass_water_paved_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP grass_water_paved_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:greenery_test.mjs",
+     "fase": "licht",
+     "naam": "greenery_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP greenery_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:greenwater_test.mjs",
+     "fase": "licht",
+     "naam": "greenwater_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP greenwater_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:grenzen_test.mjs",
+     "fase": "licht",
+     "naam": "grenzen_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:groepsbonus_test.mjs",
+     "fase": "licht",
+     "naam": "groepsbonus_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gronings_open_test.mjs",
+     "fase": "licht",
+     "naam": "gronings_open_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gronings_spoken_test.mjs",
+     "fase": "licht",
+     "naam": "gronings_spoken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:gta6_vindbaar_test.mjs",
+     "fase": "licht",
+     "naam": "gta6_vindbaar_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:guestsave_test.mjs",
+     "fase": "licht",
+     "naam": "guestsave_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:haltefiguren_test.mjs",
+     "fase": "licht",
+     "naam": "haltefiguren_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hamlet_traffic_test.mjs",
+     "fase": "licht",
+     "naam": "hamlet_traffic_test.mjs",
+     "status": "SKIP",
+     "secs": 1,
+     "detail": "niet gedraaid: SKIP hamlet_traffic_test: geen game/world"
+    },
+    {
+     "id": "test:heatcooldown_test.mjs",
+     "fase": "licht",
+     "naam": "heatcooldown_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:heist_hud_test.mjs",
+     "fase": "licht",
+     "naam": "heist_hud_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:heistboot_test.mjs",
+     "fase": "licht",
+     "naam": "heistboot_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:heistrollen_test.mjs",
+     "fase": "licht",
+     "naam": "heistrollen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:heli_boom_test.mjs",
+     "fase": "licht",
+     "naam": "heli_boom_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:helictl_test.mjs",
+     "fase": "licht",
+     "naam": "helictl_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:heligrade_test.mjs",
+     "fase": "licht",
+     "naam": "heligrade_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:helispawn_test.mjs",
+     "fase": "licht",
+     "naam": "helispawn_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hengelhouding_test.mjs",
+     "fase": "licht",
+     "naam": "hengelhouding_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hengelpose_test.mjs",
+     "fase": "licht",
+     "naam": "hengelpose_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hengeltuig_test.mjs",
+     "fase": "licht",
+     "naam": "hengeltuig_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:herkenningspunten_test.mjs",
+     "fase": "licht",
+     "naam": "herkenningspunten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hintkit_test.mjs",
+     "fase": "licht",
+     "naam": "hintkit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hitchmarks_test.mjs",
+     "fase": "licht",
+     "naam": "hitchmarks_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hooibaal_test.mjs",
+     "fase": "licht",
+     "naam": "hooibaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:house_water_audit_test.mjs",
+     "fase": "licht",
+     "naam": "house_water_audit_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP house_water_audit_test: geen game/world met de provincie"
+    },
+    {
+     "id": "test:httpcache_test.mjs",
+     "fase": "licht",
+     "naam": "httpcache_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hud_borden_622_626_test.mjs",
+     "fase": "licht",
+     "naam": "hud_borden_622_626_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hud_kleuren_test.mjs",
+     "fase": "licht",
+     "naam": "hud_kleuren_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hud_layout_issues_test.mjs",
+     "fase": "licht",
+     "naam": "hud_layout_issues_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hud_layout_test.mjs",
+     "fase": "licht",
+     "naam": "hud_layout_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hud_test.mjs",
+     "fase": "licht",
+     "naam": "hud_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:hud_text_runtime_test.mjs",
+     "fase": "licht",
+     "naam": "hud_text_runtime_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:hudbus_surfaces_test.mjs",
+     "fase": "licht",
+     "naam": "hudbus_surfaces_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:hudbus_test.mjs",
+     "fase": "licht",
+     "naam": "hudbus_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hudgate_test.mjs",
+     "fase": "licht",
+     "naam": "hudgate_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hudmeldingen_test.mjs",
+     "fase": "licht",
+     "naam": "hudmeldingen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:hudmoney_test.mjs",
+     "fase": "licht",
+     "naam": "hudmoney_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:impactbalance_test.mjs",
+     "fase": "licht",
+     "naam": "impactbalance_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:import_check_test.mjs",
+     "fase": "licht",
+     "naam": "import_check_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:import_cycles_test.mjs",
+     "fase": "licht",
+     "naam": "import_cycles_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:indicator_lamps_test.mjs",
+     "fase": "licht",
+     "naam": "indicator_lamps_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:indicators_test.mjs",
+     "fase": "licht",
+     "naam": "indicators_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:inputdevice_test.mjs",
+     "fase": "licht",
+     "naam": "inputdevice_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:inrichting_test.mjs",
+     "fase": "licht",
+     "naam": "inrichting_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:install_hooks_test.mjs",
+     "fase": "licht",
+     "naam": "install_hooks_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:instellingen_test.mjs",
+     "fase": "licht",
+     "naam": "instellingen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:instrumenten_test.mjs",
+     "fase": "licht",
+     "naam": "instrumenten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:interieurs_test.mjs",
+     "fase": "licht",
+     "naam": "interieurs_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP interieurs_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:intocht_epic_test.mjs",
+     "fase": "licht",
+     "naam": "intocht_epic_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:junction_tiles_test.mjs",
+     "fase": "licht",
+     "naam": "junction_tiles_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:junction_tiles_world_test.mjs",
+     "fase": "licht",
+     "naam": "junction_tiles_world_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kaartactie_test.mjs",
+     "fase": "licht",
+     "naam": "kaartactie_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kaartjescontrole_test.mjs",
+     "fase": "licht",
+     "naam": "kaartjescontrole_test.mjs",
+     "status": "PASS",
+     "secs": 2.6,
+     "detail": ""
+    },
+    {
+     "id": "test:kaartkader_test.mjs",
+     "fase": "licht",
+     "naam": "kaartkader_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kaartlabels_test.mjs",
+     "fase": "licht",
+     "naam": "kaartlabels_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kaartmenu_test.mjs",
+     "fase": "licht",
+     "naam": "kaartmenu_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kaartontdekking_test.mjs",
+     "fase": "licht",
+     "naam": "kaartontdekking_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kaartteleport_test.mjs",
+     "fase": "licht",
+     "naam": "kaartteleport_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kanalen_test.mjs",
+     "fase": "licht",
+     "naam": "kanalen_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:kartbaan_test.mjs",
+     "fase": "licht",
+     "naam": "kartbaan_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:kat_water_test.mjs",
+     "fase": "licht",
+     "naam": "kat_water_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:kavelgrenzen_test.mjs",
+     "fase": "licht",
+     "naam": "kavelgrenzen_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:kerknaam_test.mjs",
+     "fase": "licht",
+     "naam": "kerknaam_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:kerkplafond_test.mjs",
+     "fase": "licht",
+     "naam": "kerkplafond_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kermis_camera_test.mjs",
+     "fase": "licht",
+     "naam": "kermis_camera_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:kermis_solid_test.mjs",
+     "fase": "licht",
+     "naam": "kermis_solid_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:ketenacceptatie_test.mjs",
+     "fase": "licht",
+     "naam": "ketenacceptatie_test.mjs",
+     "status": "PASS",
+     "secs": 2.1,
+     "detail": ""
+    },
+    {
+     "id": "test:keuzewerk_test.mjs",
+     "fase": "licht",
+     "naam": "keuzewerk_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP keuzewerk_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:kiekdoarregels_test.mjs",
+     "fase": "licht",
+     "naam": "kiekdoarregels_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:kitcover_test.mjs",
+     "fase": "licht",
+     "naam": "kitcover_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP echte kits: geen game/world"
+    },
+    {
+     "id": "test:klusloon_test.mjs",
+     "fase": "licht",
+     "naam": "klusloon_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:krantenrules_test.mjs",
+     "fase": "licht",
+     "naam": "krantenrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:land_mask_test.mjs",
+     "fase": "licht",
+     "naam": "land_mask_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:landbouw_test.mjs",
+     "fase": "licht",
+     "naam": "landbouw_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:landfile_test.mjs",
+     "fase": "licht",
+     "naam": "landfile_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:landmark_everyday_test.mjs",
+     "fase": "licht",
+     "naam": "landmark_everyday_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:landmark_finite_test.mjs",
+     "fase": "licht",
+     "naam": "landmark_finite_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:landmark_kits_test.mjs",
+     "fase": "licht",
+     "naam": "landmark_kits_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:landmark_ontdekking_test.mjs",
+     "fase": "licht",
+     "naam": "landmark_ontdekking_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:landmark_orbit_test.mjs",
+     "fase": "licht",
+     "naam": "landmark_orbit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:landmark_tile_test.mjs",
+     "fase": "licht",
+     "naam": "landmark_tile_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:lanes_test.mjs",
+     "fase": "licht",
+     "naam": "lanes_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP lanes_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:lanetaper_test.mjs",
+     "fase": "licht",
+     "naam": "lanetaper_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP lanetaper_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:lazy_modules_test.mjs",
+     "fase": "licht",
+     "naam": "lazy_modules_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:lineendings_test.mjs",
+     "fase": "licht",
+     "naam": "lineendings_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:livebus_map_test.mjs",
+     "fase": "licht",
+     "naam": "livebus_map_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:livebussen_test.mjs",
+     "fase": "licht",
+     "naam": "livebussen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:loadlogic_test.mjs",
+     "fase": "licht",
+     "naam": "loadlogic_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:loadstall_test.mjs",
+     "fase": "licht",
+     "naam": "loadstall_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:loadworld_test.mjs",
+     "fase": "licht",
+     "naam": "loadworld_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP loadworld_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:lobby_test.mjs",
+     "fase": "licht",
+     "naam": "lobby_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:lobbyadopt_test.mjs",
+     "fase": "licht",
+     "naam": "lobbyadopt_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:lobbyui_codeveld_test.mjs",
+     "fase": "licht",
+     "naam": "lobbyui_codeveld_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:lobbyui_consent_test.mjs",
+     "fase": "licht",
+     "naam": "lobbyui_consent_test.mjs",
+     "status": "PASS",
+     "secs": 2.2,
+     "detail": ""
+    },
+    {
+     "id": "test:lobbyui_serverlijst_test.mjs",
+     "fase": "licht",
+     "naam": "lobbyui_serverlijst_test.mjs",
+     "status": "PASS",
+     "secs": 5.9,
+     "detail": ""
+    },
+    {
+     "id": "test:logo_taal_test.mjs",
+     "fase": "licht",
+     "naam": "logo_taal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:loopbaan_balans_test.mjs",
+     "fase": "licht",
+     "naam": "loopbaan_balans_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:loopbaan_coop_test.mjs",
+     "fase": "licht",
+     "naam": "loopbaan_coop_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:loopbaan_teken_test.mjs",
+     "fase": "licht",
+     "naam": "loopbaan_teken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:loopbaan_test.mjs",
+     "fase": "licht",
+     "naam": "loopbaan_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:loopbaankaarten_test.mjs",
+     "fase": "licht",
+     "naam": "loopbaankaarten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:loopbaanstart_test.mjs",
+     "fase": "licht",
+     "naam": "loopbaanstart_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:lowhealth_test.mjs",
+     "fase": "licht",
+     "naam": "lowhealth_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:lrucache_test.mjs",
+     "fase": "licht",
+     "naam": "lrucache_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:luchtverkeer_test.mjs",
+     "fase": "licht",
+     "naam": "luchtverkeer_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:machines_test.mjs",
+     "fase": "licht",
+     "naam": "machines_test.mjs",
+     "status": "PASS",
+     "secs": 2.6,
+     "detail": ""
+    },
+    {
+     "id": "test:machinist_hud_test.mjs",
+     "fase": "licht",
+     "naam": "machinist_hud_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:machinist_test.mjs",
+     "fase": "licht",
+     "naam": "machinist_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP machinist_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:machinistdienst_test.mjs",
+     "fase": "licht",
+     "naam": "machinistdienst_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mapborders_test.mjs",
+     "fase": "licht",
+     "naam": "mapborders_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mapcache_test.mjs",
+     "fase": "licht",
+     "naam": "mapcache_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mapdeclutter_test.mjs",
+     "fase": "licht",
+     "naam": "mapdeclutter_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mapedge_test.mjs",
+     "fase": "licht",
+     "naam": "mapedge_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mapfog_test.mjs",
+     "fase": "licht",
+     "naam": "mapfog_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mapicons_test.mjs",
+     "fase": "licht",
+     "naam": "mapicons_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mapstyle_test.mjs",
+     "fase": "licht",
+     "naam": "mapstyle_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:marinas_test.mjs",
+     "fase": "licht",
+     "naam": "marinas_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP marinas_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:markerlook_test.mjs",
+     "fase": "licht",
+     "naam": "markerlook_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:markervlak_test.mjs",
+     "fase": "licht",
+     "naam": "markervlak_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:marktfiets_test.mjs",
+     "fase": "licht",
+     "naam": "marktfiets_test.mjs",
+     "status": "SKIP",
+     "secs": 0.6,
+     "detail": "niet gedraaid: SKIP marktfiets_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:medailles_test.mjs",
+     "fase": "licht",
+     "naam": "medailles_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:meerijden_test.mjs",
+     "fase": "licht",
+     "naam": "meerijden_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:meleecombo_test.mjs",
+     "fase": "licht",
+     "naam": "meleecombo_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:menu_issues_062_test.mjs",
+     "fase": "licht",
+     "naam": "menu_issues_062_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:menugeluid_test.mjs",
+     "fase": "licht",
+     "naam": "menugeluid_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:menumelding_test.mjs",
+     "fase": "licht",
+     "naam": "menumelding_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:menumodels_test.mjs",
+     "fase": "licht",
+     "naam": "menumodels_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:menuplekken_test.mjs",
+     "fase": "licht",
+     "naam": "menuplekken_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:menuready_test.mjs",
+     "fase": "licht",
+     "naam": "menuready_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:minigamefoley_test.mjs",
+     "fase": "licht",
+     "naam": "minigamefoley_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:minigamekit_test.mjs",
+     "fase": "licht",
+     "naam": "minigamekit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:minigames2_test.mjs",
+     "fase": "licht",
+     "naam": "minigames2_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP minigames2_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:minigames3_test.mjs",
+     "fase": "licht",
+     "naam": "minigames3_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP minigames3_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:minigames_test.mjs",
+     "fase": "licht",
+     "naam": "minigames_test.mjs",
+     "status": "SKIP",
+     "secs": 3.7,
+     "detail": "niet gedraaid: SKIP minigames_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:minimapheat_test.mjs",
+     "fase": "licht",
+     "naam": "minimapheat_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missie_snackbar_test.mjs",
+     "fase": "licht",
+     "naam": "missie_snackbar_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missiedecor_test.mjs",
+     "fase": "licht",
+     "naam": "missiedecor_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:missieplek_test.mjs",
+     "fase": "licht",
+     "naam": "missieplek_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP missieplek_test werelddeel: geen game/world met de provincie"
+    },
+    {
+     "id": "test:missietempo_test.mjs",
+     "fase": "licht",
+     "naam": "missietempo_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missievoertuig_test.mjs",
+     "fase": "licht",
+     "naam": "missievoertuig_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mission_chain_test.mjs",
+     "fase": "licht",
+     "naam": "mission_chain_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:missioncheckpoint_test.mjs",
+     "fase": "licht",
+     "naam": "missioncheckpoint_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missioncurve_test.mjs",
+     "fase": "licht",
+     "naam": "missioncurve_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missionduo_test.mjs",
+     "fase": "licht",
+     "naam": "missionduo_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missiongates_test.mjs",
+     "fase": "licht",
+     "naam": "missiongates_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missionids_test.mjs",
+     "fase": "licht",
+     "naam": "missionids_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missionlanes_test.mjs",
+     "fase": "licht",
+     "naam": "missionlanes_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:missionmap_test.mjs",
+     "fase": "licht",
+     "naam": "missionmap_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missions_591_test.mjs",
+     "fase": "licht",
+     "naam": "missions_591_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missionsdata_zij_test.mjs",
+     "fase": "licht",
+     "naam": "missionsdata_zij_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:missionstats_test.mjs",
+     "fase": "licht",
+     "naam": "missionstats_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:mode_route_test.mjs",
+     "fase": "licht",
+     "naam": "mode_route_test.mjs",
+     "status": "SKIP",
+     "secs": 0.8,
+     "detail": "niet gedraaid: SKIP mode_route_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:moored_seam_test.mjs",
+     "fase": "licht",
+     "naam": "moored_seam_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:motorbike_test.mjs",
+     "fase": "licht",
+     "naam": "motorbike_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:motorpolice_test.mjs",
+     "fase": "licht",
+     "naam": "motorpolice_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:motortraffic_spawn_test.mjs",
+     "fase": "licht",
+     "naam": "motortraffic_spawn_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:motortraffic_test.mjs",
+     "fase": "licht",
+     "naam": "motortraffic_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:movable_paint_test.mjs",
+     "fase": "licht",
+     "naam": "movable_paint_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP movable_paint_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:muggings_test.mjs",
+     "fase": "licht",
+     "naam": "muggings_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP muggings_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:multidraw_test.mjs",
+     "fase": "licht",
+     "naam": "multidraw_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:multiplayer_layout_test.mjs",
+     "fase": "licht",
+     "naam": "multiplayer_layout_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:multiplayerlabels_test.mjs",
+     "fase": "licht",
+     "naam": "multiplayerlabels_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:museum_placement_test.mjs",
+     "fase": "licht",
+     "naam": "museum_placement_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP museum_placement_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:music_pick_test.mjs",
+     "fase": "licht",
+     "naam": "music_pick_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:musicpick_nieuw_test.mjs",
+     "fase": "licht",
+     "naam": "musicpick_nieuw_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:musicwatch_test.mjs",
+     "fase": "licht",
+     "naam": "musicwatch_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:muziek_telling_test.mjs",
+     "fase": "licht",
+     "naam": "muziek_telling_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:naamtaal_test.mjs",
+     "fase": "licht",
+     "naam": "naamtaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nalezerlijst_test.mjs",
+     "fase": "licht",
+     "naam": "nalezerlijst_test.mjs",
+     "status": "PASS",
+     "secs": 1.8,
+     "detail": ""
+    },
+    {
+     "id": "test:narration_test.mjs",
+     "fase": "licht",
+     "naam": "narration_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:narrative_test.mjs",
+     "fase": "licht",
+     "naam": "narrative_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:navgraph_test.mjs",
+     "fase": "licht",
+     "naam": "navgraph_test.mjs",
+     "status": "SKIP",
+     "secs": 0.5,
+     "detail": "niet gedraaid: game/world, data/cache of de gestagede three.js ontbreekt (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:nearest_road_test.mjs",
+     "fase": "licht",
+     "naam": "nearest_road_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nearestroad_test.mjs",
+     "fase": "licht",
+     "naam": "nearestroad_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:net_bandwidth_test.mjs",
+     "fase": "licht",
+     "naam": "net_bandwidth_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_brokers_test.mjs",
+     "fase": "licht",
+     "naam": "net_brokers_test.mjs",
+     "status": "PASS",
+     "secs": 2.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_codec_test.mjs",
+     "fase": "licht",
+     "naam": "net_codec_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_diagnose_test.mjs",
+     "fase": "licht",
+     "naam": "net_diagnose_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_hostmodel_test.mjs",
+     "fase": "licht",
+     "naam": "net_hostmodel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_hub_test.mjs",
+     "fase": "licht",
+     "naam": "net_hub_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:net_interp_test.mjs",
+     "fase": "licht",
+     "naam": "net_interp_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_ipctransport_test.mjs",
+     "fase": "licht",
+     "naam": "net_ipctransport_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_joingate_test.mjs",
+     "fase": "licht",
+     "naam": "net_joingate_test.mjs",
+     "status": "PASS",
+     "secs": 1.6,
+     "detail": ""
+    },
+    {
+     "id": "test:net_lifecycle_test.mjs",
+     "fase": "licht",
+     "naam": "net_lifecycle_test.mjs",
+     "status": "PASS",
+     "secs": 1.9,
+     "detail": ""
+    },
+    {
+     "id": "test:net_loopback_test.mjs",
+     "fase": "licht",
+     "naam": "net_loopback_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:net_pairing_test.mjs",
+     "fase": "licht",
+     "naam": "net_pairing_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_protocol_test.mjs",
+     "fase": "licht",
+     "naam": "net_protocol_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_rtcroom_test.mjs",
+     "fase": "licht",
+     "naam": "net_rtcroom_test.mjs",
+     "status": "PASS",
+     "secs": 7.8,
+     "detail": ""
+    },
+    {
+     "id": "test:net_serverlijst_brokers_test.mjs",
+     "fase": "licht",
+     "naam": "net_serverlijst_brokers_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_serverlijst_test.mjs",
+     "fase": "licht",
+     "naam": "net_serverlijst_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_sigcrypto_test.mjs",
+     "fase": "licht",
+     "naam": "net_sigcrypto_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_speelklok_test.mjs",
+     "fase": "licht",
+     "naam": "net_speelklok_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:net_upnp_test.mjs",
+     "fase": "licht",
+     "naam": "net_upnp_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:netlatency_test.mjs",
+     "fase": "licht",
+     "naam": "netlatency_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nieuwslink_test.mjs",
+     "fase": "licht",
+     "naam": "nieuwslink_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nieuwsticker_test.mjs",
+     "fase": "licht",
+     "naam": "nieuwsticker_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nightlamps_restream_test.mjs",
+     "fase": "licht",
+     "naam": "nightlamps_restream_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nightlight_alloc_test.mjs",
+     "fase": "licht",
+     "naam": "nightlight_alloc_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nightrules_test.mjs",
+     "fase": "licht",
+     "naam": "nightrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:nodehost_test.mjs",
+     "fase": "licht",
+     "naam": "nodehost_test.mjs",
+     "status": "PASS",
+     "secs": 9.1,
+     "detail": ""
+    },
+    {
+     "id": "test:occupants_test.mjs",
+     "fase": "licht",
+     "naam": "occupants_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:offences_test.mjs",
+     "fase": "licht",
+     "naam": "offences_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:offroad_road_test.mjs",
+     "fase": "licht",
+     "naam": "offroad_road_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:offroad_scan_test.mjs",
+     "fase": "licht",
+     "naam": "offroad_scan_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:ommelandpaspoort_test.mjs",
+     "fase": "licht",
+     "naam": "ommelandpaspoort_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:ommelandplace_test.mjs",
+     "fase": "licht",
+     "naam": "ommelandplace_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:omverrules_test.mjs",
+     "fase": "licht",
+     "naam": "omverrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:onboarding_help_test.mjs",
+     "fase": "licht",
+     "naam": "onboarding_help_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:onboarding_test.mjs",
+     "fase": "licht",
+     "naam": "onboarding_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:onderdelen_test.mjs",
+     "fase": "licht",
+     "naam": "onderdelen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:onlinestart_test.mjs",
+     "fase": "licht",
+     "naam": "onlinestart_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:openingtempo_test.mjs",
+     "fase": "licht",
+     "naam": "openingtempo_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:opnameronde_test.mjs",
+     "fase": "licht",
+     "naam": "opnameronde_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:opruimpaden_test.mjs",
+     "fase": "licht",
+     "naam": "opruimpaden_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:over_menu_test.mjs",
+     "fase": "licht",
+     "naam": "over_menu_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:overlap_test.mjs",
+     "fase": "licht",
+     "naam": "overlap_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP overlap_test: geen game/world met de provincielaag"
+    },
+    {
+     "id": "test:overlaymerge_test.mjs",
+     "fase": "licht",
+     "naam": "overlaymerge_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:overlayrules_test.mjs",
+     "fase": "licht",
+     "naam": "overlayrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:ovopties_test.mjs",
+     "fase": "licht",
+     "naam": "ovopties_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pad_extra_test.mjs",
+     "fase": "licht",
+     "naam": "pad_extra_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pad_reis_test.mjs",
+     "fase": "licht",
+     "naam": "pad_reis_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:padelbeweging_test.mjs",
+     "fase": "licht",
+     "naam": "padelbeweging_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:padelrules_test.mjs",
+     "fase": "licht",
+     "naam": "padelrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:padkeys_test.mjs",
+     "fase": "licht",
+     "naam": "padkeys_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:padlogic_test.mjs",
+     "fase": "licht",
+     "naam": "padlogic_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:padscreens_test.mjs",
+     "fase": "licht",
+     "naam": "padscreens_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:paint_test.mjs",
+     "fase": "licht",
+     "naam": "paint_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:pannenkoekenschip_test.mjs",
+     "fase": "licht",
+     "naam": "pannenkoekenschip_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:parkplekken_test.mjs",
+     "fase": "licht",
+     "naam": "parkplekken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:partnerhud_test.mjs",
+     "fase": "licht",
+     "naam": "partnerhud_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:passage_thin_test.mjs",
+     "fase": "licht",
+     "naam": "passage_thin_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pathbudget_test.mjs",
+     "fase": "licht",
+     "naam": "pathbudget_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:peerd_test.mjs",
+     "fase": "licht",
+     "naam": "peerd_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP peerd_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:percelen_test.mjs",
+     "fase": "licht",
+     "naam": "percelen_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:perch_test.mjs",
+     "fase": "licht",
+     "naam": "perch_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:perf_marks_test.mjs",
+     "fase": "licht",
+     "naam": "perf_marks_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perf_norm_test.mjs",
+     "fase": "licht",
+     "naam": "perf_norm_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perfafrond3_test.mjs",
+     "fase": "licht",
+     "naam": "perfafrond3_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perfafrond_test.mjs",
+     "fase": "licht",
+     "naam": "perfafrond_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perfrest2_test.mjs",
+     "fase": "licht",
+     "naam": "perfrest2_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:perfrest_test.mjs",
+     "fase": "licht",
+     "naam": "perfrest_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perfscan_test.mjs",
+     "fase": "licht",
+     "naam": "perfscan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perfstage_test.mjs",
+     "fase": "licht",
+     "naam": "perfstage_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perron_trein_test.mjs",
+     "fase": "licht",
+     "naam": "perron_trein_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP perron_trein_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:perronmateriaal_test.mjs",
+     "fase": "licht",
+     "naam": "perronmateriaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:perrons_test.mjs",
+     "fase": "licht",
+     "naam": "perrons_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:personages_test.mjs",
+     "fase": "licht",
+     "naam": "personages_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:personcache_test.mjs",
+     "fase": "licht",
+     "naam": "personcache_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:picnicpeople_test.mjs",
+     "fase": "licht",
+     "naam": "picnicpeople_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pigeon_sync_test.mjs",
+     "fase": "licht",
+     "naam": "pigeon_sync_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pitchputt_run_test.mjs",
+     "fase": "licht",
+     "naam": "pitchputt_run_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:placement_audit_test.mjs",
+     "fase": "licht",
+     "naam": "placement_audit_test.mjs",
+     "status": "SKIP",
+     "secs": 0.9,
+     "detail": "niet gedraaid: SKIP placement_audit_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:placesigns_test.mjs",
+     "fase": "licht",
+     "naam": "placesigns_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:plane_board_test.mjs",
+     "fase": "licht",
+     "naam": "plane_board_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:plane_fixes_test.mjs",
+     "fase": "licht",
+     "naam": "plane_fixes_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:planecontrol_test.mjs",
+     "fase": "licht",
+     "naam": "planecontrol_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:planepilot_test.mjs",
+     "fase": "licht",
+     "naam": "planepilot_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:player_singleton_audit_test.mjs",
+     "fase": "licht",
+     "naam": "player_singleton_audit_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:players_test.mjs",
+     "fase": "licht",
+     "naam": "players_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:playtest_feedback_test.mjs",
+     "fase": "licht",
+     "naam": "playtest_feedback_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:plekken_audit_test.mjs",
+     "fase": "licht",
+     "naam": "plekken_audit_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP plekken_audit_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:ploegwerk_test.mjs",
+     "fase": "licht",
+     "naam": "ploegwerk_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:poilagenlezers_test.mjs",
+     "fase": "licht",
+     "naam": "poilagenlezers_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:pointerlock_test.mjs",
+     "fase": "licht",
+     "naam": "pointerlock_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:poisections_test.mjs",
+     "fase": "licht",
+     "naam": "poisections_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:polderrail_test.mjs",
+     "fase": "licht",
+     "naam": "polderrail_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:police_lamps_test.mjs",
+     "fase": "licht",
+     "naam": "police_lamps_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:police_tough_test.mjs",
+     "fase": "licht",
+     "naam": "police_tough_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:policerng_test.mjs",
+     "fase": "licht",
+     "naam": "policerng_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:politie_dichtheid_test.mjs",
+     "fase": "licht",
+     "naam": "politie_dichtheid_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:politie_verkeer_test.mjs",
+     "fase": "licht",
+     "naam": "politie_verkeer_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:politiepaard_test.mjs",
+     "fase": "licht",
+     "naam": "politiepaard_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:postsamples_test.mjs",
+     "fase": "licht",
+     "naam": "postsamples_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:practice_test.mjs",
+     "fase": "licht",
+     "naam": "practice_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:prestaties_test.mjs",
+     "fase": "licht",
+     "naam": "prestaties_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:prestatiesgeluid_test.mjs",
+     "fase": "licht",
+     "naam": "prestatiesgeluid_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:procedural_land_test.mjs",
+     "fase": "licht",
+     "naam": "procedural_land_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:profile_busway_test.mjs",
+     "fase": "licht",
+     "naam": "profile_busway_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:progress_test.mjs",
+     "fase": "licht",
+     "naam": "progress_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:prompttick_test.mjs",
+     "fase": "licht",
+     "naam": "prompttick_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:proprail_test.mjs",
+     "fase": "licht",
+     "naam": "proprail_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:province_profile_test.mjs",
+     "fase": "licht",
+     "naam": "province_profile_test.mjs",
+     "status": "SKIP",
+     "secs": 0.3,
+     "detail": "niet gedraaid: SKIP provincie-extract (zet GDE_VIADUCT_FULL=1 en data/cache/province; die map bestaat alleen in de hoofdmap)"
+    },
+    {
+     "id": "test:publish_check_test.mjs",
+     "fase": "licht",
+     "naam": "publish_check_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pubstatic_test.mjs",
+     "fase": "licht",
+     "naam": "pubstatic_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pursuit_sim_test.mjs",
+     "fase": "licht",
+     "naam": "pursuit_sim_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pvparena_test.mjs",
+     "fase": "licht",
+     "naam": "pvparena_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:pvpvertraging_test.mjs",
+     "fase": "licht",
+     "naam": "pvpvertraging_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:qa_start_test.mjs",
+     "fase": "licht",
+     "naam": "qa_start_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:qte_story_test.mjs",
+     "fase": "licht",
+     "naam": "qte_story_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:racedecor_test.mjs",
+     "fase": "licht",
+     "naam": "racedecor_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:radio_graph_test.mjs",
+     "fase": "licht",
+     "naam": "radio_graph_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:radio_uit_test.mjs",
+     "fase": "licht",
+     "naam": "radio_uit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:radioads_test.mjs",
+     "fase": "licht",
+     "naam": "radioads_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:rail_lod_test.mjs",
+     "fase": "licht",
+     "naam": "rail_lod_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:railbudget_test.mjs",
+     "fase": "licht",
+     "naam": "railbudget_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:railprofile_test.mjs",
+     "fase": "licht",
+     "naam": "railprofile_test.mjs",
+     "status": "SKIP",
+     "secs": 0.5,
+     "detail": "niet gedraaid: SKIP railprofile_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:rakelings_test.mjs",
+     "fase": "licht",
+     "naam": "rakelings_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:randaudit_test.mjs",
+     "fase": "licht",
+     "naam": "randaudit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:raychunks_test.mjs",
+     "fase": "licht",
+     "naam": "raychunks_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:rdnew_test.mjs",
+     "fase": "licht",
+     "naam": "rdnew_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:regattabaan_haven_test.mjs",
+     "fase": "licht",
+     "naam": "regattabaan_haven_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP regattabaan_haven_test: geen wereld in C:\\Users\\abuis\\GIT\\GDE-Groningen\\.agents\\worktrees\\dsh-1d114cb6-514c\\game\\world"
+    },
+    {
+     "id": "test:regattabaan_test.mjs",
+     "fase": "licht",
+     "naam": "regattabaan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:regattabots_test.mjs",
+     "fase": "licht",
+     "naam": "regattabots_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:regattaplas_test.mjs",
+     "fase": "licht",
+     "naam": "regattaplas_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:regattaplas_wereld_test.mjs",
+     "fase": "licht",
+     "naam": "regattaplas_wereld_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP regattaplas_wereld_test: geen wereld in C:\\Users\\abuis\\GIT\\GDE-Groningen\\.agents\\worktrees\\dsh-1d114cb6-514c\\game\\world"
+    },
+    {
+     "id": "test:regioleven_test.mjs",
+     "fase": "licht",
+     "naam": "regioleven_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:regions_test.mjs",
+     "fase": "licht",
+     "naam": "regions_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:reisaudit_test.mjs",
+     "fase": "licht",
+     "naam": "reisaudit_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP reisaudit_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:reisbeats_test.mjs",
+     "fase": "licht",
+     "naam": "reisbeats_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:reiskeuze_test.mjs",
+     "fase": "licht",
+     "naam": "reiskeuze_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:reistijd_test.mjs",
+     "fase": "licht",
+     "naam": "reistijd_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:reisview_test.mjs",
+     "fase": "licht",
+     "naam": "reisview_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:reklametaxi_test.mjs",
+     "fase": "licht",
+     "naam": "reklametaxi_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:release_builds_test.mjs",
+     "fase": "licht",
+     "naam": "release_builds_test.mjs",
+     "status": "PASS",
+     "secs": 4.1,
+     "detail": ""
+    },
+    {
+     "id": "test:release_ci_test.mjs",
+     "fase": "licht",
+     "naam": "release_ci_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:release_designrules_test.mjs",
+     "fase": "licht",
+     "naam": "release_designrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:release_docs_test.mjs",
+     "fase": "licht",
+     "naam": "release_docs_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:release_findings_test.mjs",
+     "fase": "licht",
+     "naam": "release_findings_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:release_gate_test.mjs",
+     "fase": "licht",
+     "naam": "release_gate_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:release_perf_test.mjs",
+     "fase": "licht",
+     "naam": "release_perf_test.mjs",
+     "status": "PASS",
+     "secs": 1.3,
+     "detail": ""
+    },
+    {
+     "id": "test:release_reviewpack_test.mjs",
+     "fase": "licht",
+     "naam": "release_reviewpack_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:release_visual_test.mjs",
+     "fase": "licht",
+     "naam": "release_visual_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:reuzenrad_invoer_test.mjs",
+     "fase": "licht",
+     "naam": "reuzenrad_invoer_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:reuzenrad_test.mjs",
+     "fase": "licht",
+     "naam": "reuzenrad_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:ring_hoop_test.mjs",
+     "fase": "licht",
+     "naam": "ring_hoop_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:ringrace_test.mjs",
+     "fase": "licht",
+     "naam": "ringrace_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:road_route_test.mjs",
+     "fase": "licht",
+     "naam": "road_route_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province road net (scripts/world/build_province.mjs)"
+    },
+    {
+     "id": "test:road_seams_test.mjs",
+     "fase": "licht",
+     "naam": "road_seams_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP road_seams_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:roadbudget_test.mjs",
+     "fase": "licht",
+     "naam": "roadbudget_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:roadgraph_stitch_test.mjs",
+     "fase": "licht",
+     "naam": "roadgraph_stitch_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:roadpreload_test.mjs",
+     "fase": "licht",
+     "naam": "roadpreload_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:roadrage_test.mjs",
+     "fase": "licht",
+     "naam": "roadrage_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:roadshards_test.mjs",
+     "fase": "licht",
+     "naam": "roadshards_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:roadstructure_dispose_test.mjs",
+     "fase": "licht",
+     "naam": "roadstructure_dispose_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:roeicoach_test.mjs",
+     "fase": "licht",
+     "naam": "roeicoach_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:room_clock_test.mjs",
+     "fase": "licht",
+     "naam": "room_clock_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:route_bridge_test.mjs",
+     "fase": "licht",
+     "naam": "route_bridge_test.mjs",
+     "status": "SKIP",
+     "secs": 0.8,
+     "detail": "niet gedraaid: SKIP route_bridge_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:route_quality_test.mjs",
+     "fase": "licht",
+     "naam": "route_quality_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP geen game/world met het provincienet (scripts/world/build_province.mjs)"
+    },
+    {
+     "id": "test:routeribbon_test.mjs",
+     "fase": "licht",
+     "naam": "routeribbon_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:run_tests_test.mjs",
+     "fase": "licht",
+     "naam": "run_tests_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:safehuisbotst_test.mjs",
+     "fase": "licht",
+     "naam": "safehuisbotst_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:safehuisplek_test.mjs",
+     "fase": "licht",
+     "naam": "safehuisplek_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP safehuisplek_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:safehuisweg_test.mjs",
+     "fase": "licht",
+     "naam": "safehuisweg_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:safety_cine_test.mjs",
+     "fase": "licht",
+     "naam": "safety_cine_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:safetywacht_test.mjs",
+     "fase": "licht",
+     "naam": "safetywacht_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:samenbrowser_test.mjs",
+     "fase": "licht",
+     "naam": "samenbrowser_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:samenhub_test.mjs",
+     "fase": "licht",
+     "naam": "samenhub_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:samenplan_test.mjs",
+     "fase": "licht",
+     "naam": "samenplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:save_migration_test.mjs",
+     "fase": "licht",
+     "naam": "save_migration_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:save_parsepad_test.mjs",
+     "fase": "licht",
+     "naam": "save_parsepad_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:savegame_test.mjs",
+     "fase": "licht",
+     "naam": "savegame_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:savemigrate_copy_test.mjs",
+     "fase": "licht",
+     "naam": "savemigrate_copy_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:saveslots_fuzz_test.mjs",
+     "fase": "licht",
+     "naam": "saveslots_fuzz_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:saveslots_test.mjs",
+     "fase": "licht",
+     "naam": "saveslots_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:saveslotsui_test.mjs",
+     "fase": "licht",
+     "naam": "saveslotsui_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:scenariomusic_test.mjs",
+     "fase": "licht",
+     "naam": "scenariomusic_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:schaapontvoering_test.mjs",
+     "fase": "licht",
+     "naam": "schaapontvoering_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:seatiles_test.mjs",
+     "fase": "licht",
+     "naam": "seatiles_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:secrets_scan_test.mjs",
+     "fase": "licht",
+     "naam": "secrets_scan_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:selfref_tdz_test.mjs",
+     "fase": "licht",
+     "naam": "selfref_tdz_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:semitrailer_test.mjs",
+     "fase": "licht",
+     "naam": "semitrailer_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:server_hosting_test.mjs",
+     "fase": "licht",
+     "naam": "server_hosting_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:serverstaat_test.mjs",
+     "fase": "licht",
+     "naam": "serverstaat_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:sessiekeuze_test.mjs",
+     "fase": "licht",
+     "naam": "sessiekeuze_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:sessionboot_test.mjs",
+     "fase": "licht",
+     "naam": "sessionboot_test.mjs",
+     "status": "PASS",
+     "secs": 1.2,
+     "detail": ""
+    },
+    {
+     "id": "test:settings_online_test.mjs",
+     "fase": "licht",
+     "naam": "settings_online_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:settings_versie_test.mjs",
+     "fase": "licht",
+     "naam": "settings_versie_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:sfx_audit_test.mjs",
+     "fase": "licht",
+     "naam": "sfx_audit_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:sfx_linkups_test.mjs",
+     "fase": "licht",
+     "naam": "sfx_linkups_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:sfx_test.mjs",
+     "fase": "licht",
+     "naam": "sfx_test.mjs",
+     "status": "PASS",
+     "secs": 3.2,
+     "detail": ""
+    },
+    {
+     "id": "test:sfxsamples_test.mjs",
+     "fase": "licht",
+     "naam": "sfxsamples_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:shadowlevel_test.mjs",
+     "fase": "licht",
+     "naam": "shadowlevel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:shadowsnap_test.mjs",
+     "fase": "licht",
+     "naam": "shadowsnap_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:shopbind_test.mjs",
+     "fase": "licht",
+     "naam": "shopbind_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:shoplist_test.mjs",
+     "fase": "licht",
+     "naam": "shoplist_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:shopplaces_test.mjs",
+     "fase": "licht",
+     "naam": "shopplaces_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:shops_test.mjs",
+     "fase": "licht",
+     "naam": "shops_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:shopsign_test.mjs",
+     "fase": "licht",
+     "naam": "shopsign_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:shopspots_test.mjs",
+     "fase": "licht",
+     "naam": "shopspots_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:sidejob_glyph_test.mjs",
+     "fase": "licht",
+     "naam": "sidejob_glyph_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:sidejobcontext_test.mjs",
+     "fase": "licht",
+     "naam": "sidejobcontext_test.mjs",
+     "status": "PASS",
+     "secs": 3.4,
+     "detail": ""
+    },
+    {
+     "id": "test:sidejobprofiel_test.mjs",
+     "fase": "licht",
+     "naam": "sidejobprofiel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:signalement_test.mjs",
+     "fase": "licht",
+     "naam": "signalement_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:signblades_test.mjs",
+     "fase": "licht",
+     "naam": "signblades_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:simambient_test.mjs",
+     "fase": "licht",
+     "naam": "simambient_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:simauto_test.mjs",
+     "fase": "licht",
+     "naam": "simauto_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:simbridge_test.mjs",
+     "fase": "licht",
+     "naam": "simbridge_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:simdienst_test.mjs",
+     "fase": "licht",
+     "naam": "simdienst_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:simlagen_test.mjs",
+     "fase": "licht",
+     "naam": "simlagen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:simworker_equiv_test.mjs",
+     "fase": "licht",
+     "naam": "simworker_equiv_test.mjs",
+     "status": "PASS",
+     "secs": 2.9,
+     "detail": ""
+    },
+    {
+     "id": "test:simworker_test.mjs",
+     "fase": "licht",
+     "naam": "simworker_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:skatefiets_test.mjs",
+     "fase": "licht",
+     "naam": "skatefiets_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:skutsje_fair_test.mjs",
+     "fase": "licht",
+     "naam": "skutsje_fair_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:sluizen_test.mjs",
+     "fase": "licht",
+     "naam": "sluizen_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:snackautomaat_test.mjs",
+     "fase": "licht",
+     "naam": "snackautomaat_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:snackketen_test.mjs",
+     "fase": "licht",
+     "naam": "snackketen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:snelwaypoint_test.mjs",
+     "fase": "licht",
+     "naam": "snelwaypoint_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:soundcaptions_test.mjs",
+     "fase": "licht",
+     "naam": "soundcaptions_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:source_bytes_test.mjs",
+     "fase": "licht",
+     "naam": "source_bytes_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:space_gate_test.mjs",
+     "fase": "licht",
+     "naam": "space_gate_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:spatialgrid_test.mjs",
+     "fase": "licht",
+     "naam": "spatialgrid_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:spec_check_test.mjs",
+     "fase": "licht",
+     "naam": "spec_check_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:specialpeds_test.mjs",
+     "fase": "licht",
+     "naam": "specialpeds_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:speech_test.mjs",
+     "fase": "licht",
+     "naam": "speech_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:spelers_budget_test.mjs",
+     "fase": "licht",
+     "naam": "spelers_budget_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:spelersregister_test.mjs",
+     "fase": "licht",
+     "naam": "spelersregister_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:spelerstekst_aantallen_test.mjs",
+     "fase": "licht",
+     "naam": "spelerstekst_aantallen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:spelmenu_test.mjs",
+     "fase": "licht",
+     "naam": "spelmenu_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:speltekst_aantallen_test.mjs",
+     "fase": "licht",
+     "naam": "speltekst_aantallen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:spullen_eten_test.mjs",
+     "fase": "licht",
+     "naam": "spullen_eten_test.mjs",
+     "status": "PASS",
+     "secs": 1.2,
+     "detail": ""
+    },
+    {
+     "id": "test:spullen_test.mjs",
+     "fase": "licht",
+     "naam": "spullen_test.mjs",
+     "status": "PASS",
+     "secs": 1.2,
+     "detail": ""
+    },
+    {
+     "id": "test:stad_namen_test.mjs",
+     "fase": "licht",
+     "naam": "stad_namen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:stad_test.mjs",
+     "fase": "licht",
+     "naam": "stad_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP stad_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:stadmissies_test.mjs",
+     "fase": "licht",
+     "naam": "stadmissies_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:stadsplan_test.mjs",
+     "fase": "licht",
+     "naam": "stadsplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:stadsprofielen_test.mjs",
+     "fase": "licht",
+     "naam": "stadsprofielen_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP waterhart: geen game/world"
+    },
+    {
+     "id": "test:stagecheck_test.mjs",
+     "fase": "licht",
+     "naam": "stagecheck_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:stageout_test.mjs",
+     "fase": "licht",
+     "naam": "stageout_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:stagesets_test.mjs",
+     "fase": "licht",
+     "naam": "stagesets_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:stagetiming_test.mjs",
+     "fase": "licht",
+     "naam": "stagetiming_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:startkaart_test.mjs",
+     "fase": "licht",
+     "naam": "startkaart_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:startroute_test.mjs",
+     "fase": "licht",
+     "naam": "startroute_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:startscreen_version_test.mjs",
+     "fase": "licht",
+     "naam": "startscreen_version_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:statecheck_test.mjs",
+     "fase": "licht",
+     "naam": "statecheck_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:staticbatch_test.mjs",
+     "fase": "licht",
+     "naam": "staticbatch_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:station_machine_test.mjs",
+     "fase": "licht",
+     "naam": "station_machine_test.mjs",
+     "status": "SKIP",
+     "secs": 0.9,
+     "detail": "niet gedraaid: SKIP echte tegels: geen game/world"
+    },
+    {
+     "id": "test:stationlife_test.mjs",
+     "fase": "licht",
+     "naam": "stationlife_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:steam_test.mjs",
+     "fase": "licht",
+     "naam": "steam_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:steerscale_test.mjs",
+     "fase": "licht",
+     "naam": "steerscale_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:stings_test.mjs",
+     "fase": "licht",
+     "naam": "stings_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:stopconventie_test.mjs",
+     "fase": "licht",
+     "naam": "stopconventie_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:storage_migration_test.mjs",
+     "fase": "licht",
+     "naam": "storage_migration_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:story_similarity_test.mjs",
+     "fase": "licht",
+     "naam": "story_similarity_test.mjs",
+     "status": "PASS",
+     "secs": 2.9,
+     "detail": ""
+    },
+    {
+     "id": "test:storyallies_test.mjs",
+     "fase": "licht",
+     "naam": "storyallies_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storyapps_test.mjs",
+     "fase": "licht",
+     "naam": "storyapps_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storychoice_test.mjs",
+     "fase": "licht",
+     "naam": "storychoice_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:storyclarity_test.mjs",
+     "fase": "licht",
+     "naam": "storyclarity_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storydata_test.mjs",
+     "fase": "licht",
+     "naam": "storydata_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storyflow_nieuw_test.mjs",
+     "fase": "licht",
+     "naam": "storyflow_nieuw_test.mjs",
+     "status": "SKIP",
+     "secs": 1.1,
+     "detail": "niet gedraaid: SKIP storyflow_nieuw_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:storyjump_test.mjs",
+     "fase": "licht",
+     "naam": "storyjump_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storyregie_test.mjs",
+     "fase": "licht",
+     "naam": "storyregie_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storysave_test.mjs",
+     "fase": "licht",
+     "naam": "storysave_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storytest_verwachting_test.mjs",
+     "fase": "licht",
+     "naam": "storytest_verwachting_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:storytravel_test.mjs",
+     "fase": "licht",
+     "naam": "storytravel_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:straatpraat_test.mjs",
+     "fase": "licht",
+     "naam": "straatpraat_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:streambudget_test.mjs",
+     "fase": "licht",
+     "naam": "streambudget_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:streaming_gaps_test.mjs",
+     "fase": "licht",
+     "naam": "streaming_gaps_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:streekaudit_test.mjs",
+     "fase": "licht",
+     "naam": "streekaudit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:streekplekken_test.mjs",
+     "fase": "licht",
+     "naam": "streekplekken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:streekuitdaging_test.mjs",
+     "fase": "licht",
+     "naam": "streekuitdaging_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:streekverkeer_test.mjs",
+     "fase": "licht",
+     "naam": "streekverkeer_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:streetfurniture_budget_test.mjs",
+     "fase": "licht",
+     "naam": "streetfurniture_budget_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:streetlife_test.mjs",
+     "fase": "licht",
+     "naam": "streetlife_test.mjs",
+     "status": "SKIP",
+     "secs": 0.4,
+     "detail": "niet gedraaid: SKIP streetlife_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:studentenfiets_test.mjs",
+     "fase": "licht",
+     "naam": "studentenfiets_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:summerday_test.mjs",
+     "fase": "licht",
+     "naam": "summerday_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:sunrules_clock_test.mjs",
+     "fase": "licht",
+     "naam": "sunrules_clock_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:sunrules_test.mjs",
+     "fase": "licht",
+     "naam": "sunrules_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:surface_blend_test.mjs",
+     "fase": "licht",
+     "naam": "surface_blend_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP surface_blend_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:surface_test.mjs",
+     "fase": "licht",
+     "naam": "surface_test.mjs",
+     "status": "SKIP",
+     "secs": 1,
+     "detail": "niet gedraaid: SKIP surface_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:swim_escape_test.mjs",
+     "fase": "licht",
+     "naam": "swim_escape_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP swim_escape_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:syntaxcheck_test.mjs",
+     "fase": "licht",
+     "naam": "syntaxcheck_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:taxi_en_waypoint_test.mjs",
+     "fase": "licht",
+     "naam": "taxi_en_waypoint_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tegel_schoon_test.mjs",
+     "fase": "licht",
+     "naam": "tegel_schoon_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tegellezers_test.mjs",
+     "fase": "licht",
+     "naam": "tegellezers_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:tekst_encoding_test.mjs",
+     "fase": "licht",
+     "naam": "tekst_encoding_test.mjs",
+     "status": "PASS",
+     "secs": 1.1,
+     "detail": ""
+    },
+    {
+     "id": "test:telefoon_berichten_test.mjs",
+     "fase": "licht",
+     "naam": "telefoon_berichten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:terrain_test.mjs",
+     "fase": "licht",
+     "naam": "terrain_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:terrainaudit_test.mjs",
+     "fase": "licht",
+     "naam": "terrainaudit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:terraincache_test.mjs",
+     "fase": "licht",
+     "naam": "terraincache_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:terrainmateriaal_test.mjs",
+     "fase": "licht",
+     "naam": "terrainmateriaal_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:terrainmerge_test.mjs",
+     "fase": "licht",
+     "naam": "terrainmerge_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:terrainprofiel_test.mjs",
+     "fase": "licht",
+     "naam": "terrainprofiel_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:test_all_test.mjs",
+     "fase": "licht",
+     "naam": "test_all_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:testketen_test.mjs",
+     "fase": "licht",
+     "naam": "testketen_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:testmenu_test.mjs",
+     "fase": "licht",
+     "naam": "testmenu_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:text_audit_test.mjs",
+     "fase": "licht",
+     "naam": "text_audit_test.mjs",
+     "status": "PASS",
+     "secs": 3.9,
+     "detail": ""
+    },
+    {
+     "id": "test:textfield_test.mjs",
+     "fase": "licht",
+     "naam": "textfield_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tilebudget_test.mjs",
+     "fase": "licht",
+     "naam": "tilebudget_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tilechunk_test.mjs",
+     "fase": "licht",
+     "naam": "tilechunk_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tiledrop_test.mjs",
+     "fase": "licht",
+     "naam": "tiledrop_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tilefocus_test.mjs",
+     "fase": "licht",
+     "naam": "tilefocus_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tilegreenery_test.mjs",
+     "fase": "licht",
+     "naam": "tilegreenery_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tileplace_segdist_test.mjs",
+     "fase": "licht",
+     "naam": "tileplace_segdist_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tileplace_test.mjs",
+     "fase": "licht",
+     "naam": "tileplace_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:tilestore_test.mjs",
+     "fase": "licht",
+     "naam": "tilestore_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:tilestore_timeout_test.mjs",
+     "fase": "licht",
+     "naam": "tilestore_timeout_test.mjs",
+     "status": "PASS",
+     "secs": 0.7,
+     "detail": ""
+    },
+    {
+     "id": "test:tilewater_synth_test.mjs",
+     "fase": "licht",
+     "naam": "tilewater_synth_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tilewater_test.mjs",
+     "fase": "licht",
+     "naam": "tilewater_test.mjs",
+     "status": "PASS",
+     "secs": 1.6,
+     "detail": ""
+    },
+    {
+     "id": "test:tilewatermask_test.mjs",
+     "fase": "licht",
+     "naam": "tilewatermask_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:tileworld_pinned_test.mjs",
+     "fase": "licht",
+     "naam": "tileworld_pinned_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tileworld_resident_test.mjs",
+     "fase": "licht",
+     "naam": "tileworld_resident_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tileworld_sparse_test.mjs",
+     "fase": "licht",
+     "naam": "tileworld_sparse_test.mjs",
+     "status": "PASS",
+     "secs": 0.8,
+     "detail": ""
+    },
+    {
+     "id": "test:tileworld_test.mjs",
+     "fase": "licht",
+     "naam": "tileworld_test.mjs",
+     "status": "SKIP",
+     "secs": 0.5,
+     "detail": "niet gedraaid: game/world, data/cache of de gestagede three.js ontbreekt (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:todo_begin_test.mjs",
+     "fase": "licht",
+     "naam": "todo_begin_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:todo_ui_test.mjs",
+     "fase": "licht",
+     "naam": "todo_ui_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:touch_situaties_test.mjs",
+     "fase": "licht",
+     "naam": "touch_situaties_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:touch_test.mjs",
+     "fase": "licht",
+     "naam": "touch_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:touch_wiring_test.mjs",
+     "fase": "licht",
+     "naam": "touch_wiring_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:touchui_test.mjs",
+     "fase": "licht",
+     "naam": "touchui_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:traffic_capacity_test.mjs",
+     "fase": "licht",
+     "naam": "traffic_capacity_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:trafficlights_rain_test.mjs",
+     "fase": "licht",
+     "naam": "trafficlights_rain_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:trafficlights_tiles_test.mjs",
+     "fase": "licht",
+     "naam": "trafficlights_tiles_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:trafficpath_test.mjs",
+     "fase": "licht",
+     "naam": "trafficpath_test.mjs",
+     "status": "SKIP",
+     "secs": 1,
+     "detail": "niet gedraaid: SKIP trafficpath_test: geen game/world"
+    },
+    {
+     "id": "test:trailerplan_test.mjs",
+     "fase": "licht",
+     "naam": "trailerplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:train_contact_test.mjs",
+     "fase": "licht",
+     "naam": "train_contact_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP train_contact_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:train_ride_test.mjs",
+     "fase": "licht",
+     "naam": "train_ride_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP train_ride_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:train_smooth_test.mjs",
+     "fase": "licht",
+     "naam": "train_smooth_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP train_smooth_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:trainride_test.mjs",
+     "fase": "licht",
+     "naam": "trainride_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:treeclear_test.mjs",
+     "fase": "licht",
+     "naam": "treeclear_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:trein_lod_test.mjs",
+     "fase": "licht",
+     "naam": "trein_lod_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:treincabine_test.mjs",
+     "fase": "licht",
+     "naam": "treincabine_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:treincontrole_test.mjs",
+     "fase": "licht",
+     "naam": "treincontrole_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:treinlayout_test.mjs",
+     "fase": "licht",
+     "naam": "treinlayout_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:treinschade_test.mjs",
+     "fase": "licht",
+     "naam": "treinschade_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:tts_gateway_test.mjs",
+     "fase": "licht",
+     "naam": "tts_gateway_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:tts_opnamelijst_test.mjs",
+     "fase": "licht",
+     "naam": "tts_opnamelijst_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:tts_tessa_test.mjs",
+     "fase": "licht",
+     "naam": "tts_tessa_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:tuningplan_test.mjs",
+     "fase": "licht",
+     "naam": "tuningplan_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:uitjepaneel_test.mjs",
+     "fase": "licht",
+     "naam": "uitjepaneel_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:uitjescene_test.mjs",
+     "fase": "licht",
+     "naam": "uitjescene_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:uitkijkpunt_test.mjs",
+     "fase": "licht",
+     "naam": "uitkijkpunt_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:undef_check_test.mjs",
+     "fase": "licht",
+     "naam": "undef_check_test.mjs",
+     "status": "PASS",
+     "secs": 3.2,
+     "detail": ""
+    },
+    {
+     "id": "test:vaar_route_water_test.mjs",
+     "fase": "licht",
+     "naam": "vaar_route_water_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP vaar_route_water_test: geen game/world met de provincie"
+    },
+    {
+     "id": "test:vaardienst_test.mjs",
+     "fase": "licht",
+     "naam": "vaardienst_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vaarnet_houseboat_test.mjs",
+     "fase": "licht",
+     "naam": "vaarnet_houseboat_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP no game/world with the province layer"
+    },
+    {
+     "id": "test:vaarnet_huizen_test.mjs",
+     "fase": "licht",
+     "naam": "vaarnet_huizen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vaarnet_test.mjs",
+     "fase": "licht",
+     "naam": "vaarnet_test.mjs",
+     "status": "PASS",
+     "secs": 1.4,
+     "detail": ""
+    },
+    {
+     "id": "test:vaarwegklasse_test.mjs",
+     "fase": "licht",
+     "naam": "vaarwegklasse_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP vaarwegklasse_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:validity_test.mjs",
+     "fase": "licht",
+     "naam": "validity_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:variant_test.mjs",
+     "fase": "licht",
+     "naam": "variant_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vault_test.mjs",
+     "fase": "licht",
+     "naam": "vault_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicle_dedupe_test.mjs",
+     "fase": "licht",
+     "naam": "vehicle_dedupe_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicle_finite_test.mjs",
+     "fase": "licht",
+     "naam": "vehicle_finite_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicle_interior_plate_test.mjs",
+     "fase": "licht",
+     "naam": "vehicle_interior_plate_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicle_steal_test.mjs",
+     "fase": "licht",
+     "naam": "vehicle_steal_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicle_wreck_test.mjs",
+     "fase": "licht",
+     "naam": "vehicle_wreck_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicle_zfight_test.mjs",
+     "fase": "licht",
+     "naam": "vehicle_zfight_test.mjs",
+     "status": "PASS",
+     "secs": 2,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicledamage_test.mjs",
+     "fase": "licht",
+     "naam": "vehicledamage_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicledoors3d_test.mjs",
+     "fase": "licht",
+     "naam": "vehicledoors3d_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicledoors_test.mjs",
+     "fase": "licht",
+     "naam": "vehicledoors_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicleenter_test.mjs",
+     "fase": "licht",
+     "naam": "vehicleenter_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicleindex_test.mjs",
+     "fase": "licht",
+     "naam": "vehicleindex_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vehicleregister_test.mjs",
+     "fase": "licht",
+     "naam": "vehicleregister_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:vendorlock_test.mjs",
+     "fase": "licht",
+     "naam": "vendorlock_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:verhaalopdrachten_test.mjs",
+     "fase": "licht",
+     "naam": "verhaalopdrachten_test.mjs",
+     "status": "PASS",
+     "secs": 1.2,
+     "detail": ""
+    },
+    {
+     "id": "test:verken_dichtheid_test.mjs",
+     "fase": "licht",
+     "naam": "verken_dichtheid_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:verken_ontdekking_test.mjs",
+     "fase": "licht",
+     "naam": "verken_ontdekking_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:viewdist_test.mjs",
+     "fase": "licht",
+     "naam": "viewdist_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vis_test.mjs",
+     "fase": "licht",
+     "naam": "vis_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:vliegschool_stand_test.mjs",
+     "fase": "licht",
+     "naam": "vliegschool_stand_test.mjs",
+     "status": "SKIP",
+     "secs": 0.7,
+     "detail": "niet gedraaid: SKIP vliegschool_stand_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:vliegschool_test.mjs",
+     "fase": "licht",
+     "naam": "vliegschool_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:vliegtuigprops_test.mjs",
+     "fase": "licht",
+     "naam": "vliegtuigprops_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:vluchtdienst_test.mjs",
+     "fase": "licht",
+     "naam": "vluchtdienst_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:voertuigbediening_test.mjs",
+     "fase": "licht",
+     "naam": "voertuigbediening_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:voertuigmodel_test.mjs",
+     "fase": "licht",
+     "naam": "voertuigmodel_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:voice_lookup_audit_test.mjs",
+     "fase": "licht",
+     "naam": "voice_lookup_audit_test.mjs",
+     "status": "PASS",
+     "secs": 0.3,
+     "detail": ""
+    },
+    {
+     "id": "test:voicebank_retry_test.mjs",
+     "fase": "licht",
+     "naam": "voicebank_retry_test.mjs",
+     "status": "PASS",
+     "secs": 2.1,
+     "detail": ""
+    },
+    {
+     "id": "test:voicetiming_test.mjs",
+     "fase": "licht",
+     "naam": "voicetiming_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vrachtkosten_test.mjs",
+     "fase": "licht",
+     "naam": "vrachtkosten_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vrachtmarkt_test.mjs",
+     "fase": "licht",
+     "naam": "vrachtmarkt_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vrachtruimte3d_test.mjs",
+     "fase": "licht",
+     "naam": "vrachtruimte3d_test.mjs",
+     "status": "PASS",
+     "secs": 1,
+     "detail": ""
+    },
+    {
+     "id": "test:vrachtruimte_test.mjs",
+     "fase": "licht",
+     "naam": "vrachtruimte_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:vrijgezellen_test.mjs",
+     "fase": "licht",
+     "naam": "vrijgezellen_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:wachtprops_test.mjs",
+     "fase": "licht",
+     "naam": "wachtprops_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:wandeling_activiteit_test.mjs",
+     "fase": "licht",
+     "naam": "wandeling_activiteit_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:wanted_balance_test.mjs",
+     "fase": "licht",
+     "naam": "wanted_balance_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wanted_flow_test.mjs",
+     "fase": "licht",
+     "naam": "wanted_flow_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wantedlevels_test.mjs",
+     "fase": "licht",
+     "naam": "wantedlevels_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wantedwhy_test.mjs",
+     "fase": "licht",
+     "naam": "wantedwhy_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wapenbezit_test.mjs",
+     "fase": "licht",
+     "naam": "wapenbezit_test.mjs",
+     "status": "PASS",
+     "secs": 0.6,
+     "detail": ""
+    },
+    {
+     "id": "test:water_layers_test.mjs",
+     "fase": "licht",
+     "naam": "water_layers_test.mjs",
+     "status": "SKIP",
+     "secs": 0.4,
+     "detail": "niet gedraaid: SKIP the real tiles: no game/world with the province layer"
+    },
+    {
+     "id": "test:water_look_test.mjs",
+     "fase": "licht",
+     "naam": "water_look_test.mjs",
+     "status": "PASS",
+     "secs": 2.6,
+     "detail": ""
+    },
+    {
+     "id": "test:water_patch_dry_test.mjs",
+     "fase": "licht",
+     "naam": "water_patch_dry_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:water_rule_test.mjs",
+     "fase": "licht",
+     "naam": "water_rule_test.mjs",
+     "status": "SKIP",
+     "secs": 0.3,
+     "detail": "niet gedraaid: SKIP water_rule_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:water_spots_test.mjs",
+     "fase": "licht",
+     "naam": "water_spots_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP water_spots_test.mjs: geen game/world (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:water_test.mjs",
+     "fase": "licht",
+     "naam": "water_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP water_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:waterdupes_test.mjs",
+     "fase": "licht",
+     "naam": "waterdupes_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:waterkant_test.mjs",
+     "fase": "licht",
+     "naam": "waterkant_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:waterplekken_test.mjs",
+     "fase": "licht",
+     "naam": "waterplekken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:waypoint_klopt_test.mjs",
+     "fase": "licht",
+     "naam": "waypoint_klopt_test.mjs",
+     "status": "SKIP",
+     "secs": 0.2,
+     "detail": "niet gedraaid: SKIP waypoint_klopt_test.mjs: geen data/cache/province (stad.json mist water, groen, bomen en gebouwen uit OSM)"
+    },
+    {
+     "id": "test:weapon_audio_test.mjs",
+     "fase": "licht",
+     "naam": "weapon_audio_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:weatherlook_test.mjs",
+     "fase": "licht",
+     "naam": "weatherlook_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:weatherstate_test.mjs",
+     "fase": "licht",
+     "naam": "weatherstate_test.mjs",
+     "status": "PASS",
+     "secs": 0.5,
+     "detail": ""
+    },
+    {
+     "id": "test:web_shell_test.mjs",
+     "fase": "licht",
+     "naam": "web_shell_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:webboot_test.mjs",
+     "fase": "licht",
+     "naam": "webboot_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:webprecache_test.mjs",
+     "fase": "licht",
+     "naam": "webprecache_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:webpreload_test.mjs",
+     "fase": "licht",
+     "naam": "webpreload_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:website_test.mjs",
+     "fase": "licht",
+     "naam": "website_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:weer_polish_test.mjs",
+     "fase": "licht",
+     "naam": "weer_polish_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:weerdag_test.mjs",
+     "fase": "licht",
+     "naam": "weerdag_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:weerlook_test.mjs",
+     "fase": "licht",
+     "naam": "weerlook_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:weernacht_test.mjs",
+     "fase": "licht",
+     "naam": "weernacht_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wereldprops_test.mjs",
+     "fase": "licht",
+     "naam": "wereldprops_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:werf_test.mjs",
+     "fase": "licht",
+     "naam": "werf_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:werf_wereld_test.mjs",
+     "fase": "licht",
+     "naam": "werf_wereld_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP werf_wereld_test: geen wereld in C:\\Users\\abuis\\GIT\\GDE-Groningen\\.agents\\worktrees\\dsh-1d114cb6-514c\\game\\world"
+    },
+    {
+     "id": "test:werflive_test.mjs",
+     "fase": "licht",
+     "naam": "werflive_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:werktuigen_test.mjs",
+     "fase": "licht",
+     "naam": "werktuigen_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wierde_test.mjs",
+     "fase": "licht",
+     "naam": "wierde_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wijk_highlights_test.mjs",
+     "fase": "licht",
+     "naam": "wijk_highlights_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:wijken_seen_test.mjs",
+     "fase": "licht",
+     "naam": "wijken_seen_test.mjs",
+     "status": "PASS",
+     "secs": 0.4,
+     "detail": ""
+    },
+    {
+     "id": "test:wijkintocht_test.mjs",
+     "fase": "licht",
+     "naam": "wijkintocht_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:wijkterminologie_test.mjs",
+     "fase": "licht",
+     "naam": "wijkterminologie_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wildlife_road_test.mjs",
+     "fase": "licht",
+     "naam": "wildlife_road_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP wildlife_road_test.mjs: geen game/world (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:windmini_test.mjs",
+     "fase": "licht",
+     "naam": "windmini_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:winkelkit_test.mjs",
+     "fase": "licht",
+     "naam": "winkelkit_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:world_eigenaar_test.mjs",
+     "fase": "licht",
+     "naam": "world_eigenaar_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:world_tiles_test.mjs",
+     "fase": "licht",
+     "naam": "world_tiles_test.mjs",
+     "status": "SKIP",
+     "secs": 0.5,
+     "detail": "niet gedraaid: game/world, data/cache of de gestagede three.js ontbreekt (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:world_versie_test.mjs",
+     "fase": "licht",
+     "naam": "world_versie_test.mjs",
+     "status": "SKIP",
+     "secs": 0.1,
+     "detail": "niet gedraaid: SKIP world_versie_test: geen game/world (cd desktop && npm run stage)"
+    },
+    {
+     "id": "test:worldbuilder_test.mjs",
+     "fase": "licht",
+     "naam": "worldbuilder_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:worldmarker_test.mjs",
+     "fase": "licht",
+     "naam": "worldmarker_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wrakduiken_test.mjs",
+     "fase": "licht",
+     "naam": "wrakduiken_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:wrakopruim_test.mjs",
+     "fase": "licht",
+     "naam": "wrakopruim_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:zeeschepen_test.mjs",
+     "fase": "licht",
+     "naam": "zeeschepen_test.mjs",
+     "status": "PASS",
+     "secs": 0.2,
+     "detail": ""
+    },
+    {
+     "id": "test:zeeschipvaart_test.mjs",
+     "fase": "licht",
+     "naam": "zeeschipvaart_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:zeilrules_test.mjs",
+     "fase": "licht",
+     "naam": "zeilrules_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:zeilvaren_test.mjs",
+     "fase": "licht",
+     "naam": "zeilvaren_test.mjs",
+     "status": "PASS",
+     "secs": 0.1,
+     "detail": ""
+    },
+    {
+     "id": "test:zwemklim_test.mjs",
+     "fase": "licht",
+     "naam": "zwemklim_test.mjs",
+     "status": "PASS",
+     "secs": 0.9,
+     "detail": ""
+    },
+    {
+     "id": "test:coop_tcp_test.mjs",
+     "fase": "licht",
+     "naam": "coop_tcp_test.mjs",
+     "status": "PASS",
+     "secs": 18.7,
+     "detail": ""
+    },
+    {
+     "id": "test:coopduur_test.mjs",
+     "fase": "licht",
+     "naam": "coopduur_test.mjs",
+     "status": "PASS",
+     "secs": 2.5,
+     "detail": ""
+    }
+   ],
+   "secs": 365.577,
+   "diff": {
+    "nieuweFouten": [],
+    "opgelost": [],
+    "blijftFout": [],
+    "traag": [],
+    "nieuw": [],
+    "verdwenen": []
+   },
+   "vorige": null
+  }
+ },
+ "toon": [
+  "licht"
+ ]
+}

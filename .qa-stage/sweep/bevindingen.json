@@ -1,0 +1,486 @@
+{
+ "seed": 7,
+ "beelden": [
+  {
+   "naam": "v01-M04-menu-overzicht",
+   "bestand": "shots-v01-M04-menu-overzicht.png",
+   "verdict": "ok",
+   "black": 0,
+   "mean": 40.9,
+   "std": 36.2
+  },
+  {
+   "naam": "v01-M04-t0",
+   "bestand": "shots-v01-M04-t0.png",
+   "verdict": "ok",
+   "black": 0.01,
+   "mean": 61.3,
+   "std": 50.5
+  },
+  {
+   "naam": "v01-M04-t1",
+   "bestand": "shots-v01-M04-t1.png",
+   "verdict": "ok",
+   "black": 0.011,
+   "mean": 61.8,
+   "std": 50.6
+  },
+  {
+   "naam": "v02-M17-t0",
+   "bestand": "shots-v02-M17-t0.png",
+   "verdict": "ok",
+   "black": 0.002,
+   "mean": 79.2,
+   "std": 50.3
+  },
+  {
+   "naam": "v02-M17-t1",
+   "bestand": "shots-v02-M17-t1.png",
+   "verdict": "ok",
+   "black": 0.002,
+   "mean": 79.4,
+   "std": 50.3
+  },
+  {
+   "naam": "v03-M21-menu-todo",
+   "bestand": "shots-v03-M21-menu-todo.png",
+   "verdict": "ok",
+   "black": 0,
+   "mean": 29.8,
+   "std": 36.9
+  },
+  {
+   "naam": "v03-M21-t0",
+   "bestand": "shots-v03-M21-t0.png",
+   "verdict": "ok",
+   "black": 0.689,
+   "mean": 17.2,
+   "std": 33.3
+  },
+  {
+   "naam": "v03-M21-t1",
+   "bestand": "shots-v03-M21-t1.png",
+   "verdict": "ok",
+   "black": 0.677,
+   "mean": 17.7,
+   "std": 33.7
+  },
+  {
+   "naam": "w01-eemshaven-hoog",
+   "bestand": "shots-w01-eemshaven-hoog.png",
+   "verdict": "ok",
+   "black": 0,
+   "mean": 116,
+   "std": 68.3
+  },
+  {
+   "naam": "w01-eemshaven-straat",
+   "bestand": "shots-w01-eemshaven-straat.png",
+   "verdict": "ok",
+   "black": 0.003,
+   "mean": 125.9,
+   "std": 58.3
+  },
+  {
+   "naam": "w02-kust-hoog",
+   "bestand": "shots-w02-kust-hoog.png",
+   "verdict": "ok",
+   "black": 0,
+   "mean": 100.8,
+   "std": 71.6
+  },
+  {
+   "naam": "w02-kust-straat",
+   "bestand": "shots-w02-kust-straat.png",
+   "verdict": "ok",
+   "black": 0.01,
+   "mean": 85.7,
+   "std": 57.8
+  },
+  {
+   "naam": "w03-waddenzee-hoog",
+   "bestand": "shots-w03-waddenzee-hoog.png",
+   "verdict": "ok",
+   "black": 0.404,
+   "mean": 13.4,
+   "std": 10.1
+  },
+  {
+   "naam": "w03-waddenzee-straat",
+   "bestand": "shots-w03-waddenzee-straat.png",
+   "verdict": "ok",
+   "black": 0.385,
+   "mean": 19.3,
+   "std": 24.6
+  },
+  {
+   "naam": "w04-wijk-hoog",
+   "bestand": "shots-w04-wijk-hoog.png",
+   "verdict": "ok",
+   "black": 0.075,
+   "mean": 22.5,
+   "std": 24.6
+  },
+  {
+   "naam": "w04-wijk-straat",
+   "bestand": "shots-w04-wijk-straat.png",
+   "verdict": "ok",
+   "black": 0.096,
+   "mean": 28.2,
+   "std": 30.4
+  }
+ ],
+ "stops": [
+  {
+   "deel": "wereld",
+   "name": "w01-eemshaven",
+   "cat": "eemshaven",
+   "startScreen": false,
+   "clock": 7,
+   "weather": "onweer",
+   "at": [
+    17827,
+    -25637
+   ],
+   "street": "Synergieweg",
+   "snapDist": 149,
+   "ground": 0,
+   "pz": 0,
+   "place": "Eemshaven",
+   "inWater": false,
+   "inBuilding": false,
+   "scene": {
+    "nan": 0,
+    "meshes": 3984,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "wereld",
+   "name": "w02-kust",
+   "cat": "kust",
+   "startScreen": false,
+   "clock": 11,
+   "weather": "motregen",
+   "at": [
+    30992,
+    -9596
+   ],
+   "street": "Mello Coendersbuurt",
+   "snapDist": 30,
+   "ground": 0,
+   "pz": 0,
+   "place": "Termunterzijl",
+   "inWater": false,
+   "inBuilding": false,
+   "scene": {
+    "nan": 0,
+    "meshes": 4388,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "wereld",
+   "name": "w03-waddenzee",
+   "cat": "waddenzee",
+   "startScreen": false,
+   "clock": 0.5,
+   "weather": "helder",
+   "at": [
+    -22230,
+    -22284
+   ],
+   "street": "",
+   "ground": 0,
+   "pz": -3.786296203805291,
+   "place": "Lauwersoog",
+   "inWater": true,
+   "inBuilding": false,
+   "scene": {
+    "nan": 0,
+    "meshes": 3892,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "wereld",
+   "name": "w04-wijk",
+   "cat": "wijk",
+   "startScreen": false,
+   "clock": 22,
+   "weather": "helder",
+   "at": [
+    -2679,
+    2102
+   ],
+   "street": "De Kring",
+   "snapDist": 253,
+   "ground": 0,
+   "pz": 0,
+   "place": "Hoogkerk",
+   "inWater": false,
+   "inBuilding": false,
+   "scene": {
+    "nan": 0,
+    "meshes": 4054,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "wereld",
+   "name": "log-wereld",
+   "logregels": []
+  },
+  {
+   "deel": "verhaal",
+   "name": "v01-M04",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 11,
+   "weather": "helder",
+   "step": "M04",
+   "jumped": true,
+   "cur": "M04",
+   "cine": false,
+   "paused": false,
+   "at": [
+    -53,
+    890
+   ],
+   "scene": {
+    "nan": 0,
+    "meshes": 4190,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "v01-M04",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 11,
+   "weather": "helder",
+   "step": "M04",
+   "jumped": true,
+   "cur": "M04",
+   "cine": false,
+   "paused": false,
+   "at": [
+    -53,
+    890
+   ],
+   "scene": {
+    "nan": 0,
+    "meshes": 4348,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "v01-M04-menu-overzicht",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 11,
+   "weather": "helder",
+   "menu": "overzicht",
+   "scene": {
+    "nan": 0,
+    "meshes": 4348,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "v02-M17",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 13,
+   "weather": "helder",
+   "step": "M17",
+   "jumped": true,
+   "cur": "M17",
+   "cine": true,
+   "paused": true,
+   "at": [
+    19757,
+    12371
+   ],
+   "scene": {
+    "nan": 0,
+    "meshes": 4167,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "v02-M17",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 13,
+   "weather": "helder",
+   "step": "M17",
+   "jumped": true,
+   "cur": "M17",
+   "cine": true,
+   "paused": true,
+   "at": [
+    19757,
+    12371
+   ],
+   "scene": {
+    "nan": 0,
+    "meshes": 4112,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "v03-M21",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 3,
+   "weather": "motregen",
+   "step": "M21",
+   "jumped": true,
+   "cur": "M21",
+   "cine": false,
+   "paused": false,
+   "at": [
+    -10497,
+    -3074
+   ],
+   "scene": {
+    "nan": 0,
+    "meshes": 4235,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "v03-M21",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 3,
+   "weather": "motregen",
+   "step": "M21",
+   "jumped": true,
+   "cur": "M21",
+   "cine": false,
+   "paused": false,
+   "at": [
+    -10497,
+    -3074
+   ],
+   "scene": {
+    "nan": 0,
+    "meshes": 4403,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "v03-M21-menu-todo",
+   "cat": "verhaal",
+   "startScreen": false,
+   "clock": 3,
+   "weather": "motregen",
+   "menu": "todo",
+   "scene": {
+    "nan": 0,
+    "meshes": 4403,
+    "noTex": 0,
+    "badTex": [],
+    "calls": 1,
+    "tris": 1
+   },
+   "hud": {
+    "clip": [],
+    "overlap": []
+   }
+  },
+  {
+   "deel": "verhaal",
+   "name": "log-verhaal",
+   "logregels": []
+  }
+ ],
+ "vlaggen": [],
+ "cutscenes": []
+}

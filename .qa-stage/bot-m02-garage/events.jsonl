@@ -1,0 +1,283 @@
+{"type":"meta","replay":1,"seed":1,"part":"kop","maxGameS":3600,"maxWallS":700,"stuckS":30,"only":"M02","from":"","skipFrom":false,"playS":40,"perS":60,"mode":"missions","sweep":["M02"],"perStepS":600,"watch":0,"annuleer":0,"zonderWater":false,"zonderStartplek":false,"stageVehicle":"","skipStages":0,"shots":80,"speed":2,"waitS":45,"until":"","invulnerable":false,"started":"2026-11-16T13:26:47.890Z"}
+{"t":0.05,"type":"speed","x":2}
+{"t":0.05,"type":"start","part":"all","maxGameS":3600}
+{"t":0.05,"type":"setup","what":"jump","id":"M02","ok":true}
+{"type":"console","level":"warning","msg":"geometry worker unavailable, building on the main thread [object DOMException]","wall":1794835647312}
+{"t":0.384,"type":"step","event":"begin","id":"M02","label":"Even pinnen","part":"kop"}
+{"t":0.384,"type":"doel","stage":"","label":"Even pinnen","doel":"Even pinnen","afstand":12,"veh":"te voet","eerste":true}
+{"t":0.384,"type":"shot","name":"M02-begin"}
+{"t":0.384,"type":"status","x":219.5,"y":394.3,"step":"M02","dist":12,"veh":"te voet","wanted":0,"money":550,"msgs":["Loopbaan in zicht: Klussen. Eerste klus: Eén klus voor een van de bedrijven in de stad. · Bij de klus"],"sub":null}
+{"t":0.384,"type":"gids","stap":"M02","gids":{"x":211,"y":402,"naam":"Even pinnen","koop":false,"winkel":null},"bron":"missiestart","actief":false}
+{"t":0.384,"type":"omweg-plan","stukken":1,"van":5,"naar":6}
+{"t":0.384,"type":"route","mode":"walk","planned":true,"src":"plan+omweg","points":6,"to":[211,402]}
+{"t":0.384,"type":"axis","x":-0.88,"y":-0.47}
+{"t":0.584,"type":"axis","x":0.18,"y":-0.98}
+{"t":1.884,"type":"axis","x":0.1,"y":-0.99}
+{"t":2.784,"type":"mission","event":"start","id":"M02","label":"Even pinnen","msgs":["Loopbaan in zicht: Klussen. Eerste klus: Eén klus voor een van de bedrijven in de stad. · Bij de klus"],"phase":"active"}
+{"t":2.784,"type":"shot","name":"M02-start"}
+{"t":2.784,"type":"axis","x":0,"y":0}
+{"t":2.784,"type":"key","key":" ","down":true}
+{"t":2.984,"type":"shot","name":"M02-scene1"}
+{"t":2.984,"type":"key","key":" ","down":false}
+{"t":3.184,"type":"cine","id":"M02","dur":0.4}
+{"t":3.184,"type":"doel","stage":"board","label":"Even pinnen","doel":"Even pinnen","afstand":11.7,"veh":"te voet","eerste":false}
+{"t":3.184,"type":"board-keuze","voertuig":{"kind":"auto","x":205,"y":404,"afstand":12,"missie":true,"vrij":true},"waarom":"missievoertuig","doel":[205,404]}
+{"t":3.184,"type":"omweg-plan","stukken":1,"van":4,"naar":5}
+{"t":3.184,"type":"route","mode":"walk","planned":true,"src":"plan+omweg","points":5,"to":[205,402]}
+{"t":3.184,"type":"axis","x":-0.44,"y":-0.9}
+{"t":3.384,"type":"omweg-plan","stukken":1,"van":4,"naar":5}
+{"t":3.384,"type":"route","mode":"walk","planned":true,"src":"plan+omweg","points":5,"to":[206,405]}
+{"t":3.584,"type":"axis","x":0.15,"y":-0.99}
+{"t":3.984,"type":"axis","x":0.24,"y":-0.97}
+{"t":6.116,"type":"axis","x":0.65,"y":-0.76}
+{"t":6.116,"type":"axis","x":0,"y":0}
+{"t":6.116,"type":"speed","x":1}
+{"t":6.116,"type":"key","key":"e","down":true}
+{"t":6.316,"type":"key","key":"e","down":false}
+{"t":6.482,"type":"speed","x":2}
+{"t":7.916,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":204.6,"y":403.8,"hl":1.9,"hw":0.85,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":204.6,"y":403.8,"naam":""},"ik":[208.1,403.4]}
+{"t":8.149,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[205,404]}
+{"t":8.149,"type":"axis","x":0.65,"y":-0.76}
+{"t":8.149,"type":"axis","x":0,"y":0}
+{"t":8.149,"type":"speed","x":1}
+{"t":8.149,"type":"key","key":"e","down":true}
+{"t":8.399,"type":"key","key":"e","down":false}
+{"t":8.565,"type":"speed","x":2}
+{"t":9.966,"type":"instappen","kind":"auto","toegestaan":true,"binnen":false,"doel":{"x":204.6,"y":403.8,"hl":1.9,"hw":0.85,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":204.6,"y":403.8,"naam":""},"ik":[208.1,403.4]}
+{"t":10.199,"type":"zijstap","x":208.1,"y":403.4,"n":1,"ms":1050}
+{"t":10.199,"type":"axis","x":1,"y":-0.3}
+{"t":12.366,"type":"axis","x":0,"y":0}
+{"t":12.632,"type":"route","mode":"walk","planned":true,"src":"plan","points":3,"to":[204,403]}
+{"t":12.632,"type":"axis","x":-0.94,"y":-0.33}
+{"t":13.099,"type":"axis","x":-0.99,"y":-0.13}
+{"t":13.099,"type":"axis","x":0,"y":0}
+{"t":13.099,"type":"speed","x":1}
+{"t":13.099,"type":"key","key":"e","down":true}
+{"t":13.232,"type":"key","key":"e","down":false}
+{"t":13.282,"type":"speed","x":2}
+{"t":13.948,"type":"instappen","kind":"auto","toegestaan":true,"binnen":true,"doel":{"x":204.6,"y":403.8,"hl":1.9,"hw":0.85,"naam":"","hero":false,"wrak":false,"slot":false},"kan":null,"ik":[204.6,403.8]}
+{"t":13.948,"type":"board","event":"ingestapt","stap":"M02:board","voertuig":{"kind":"auto","x":205,"y":404,"missie":true},"seconden":9.9,"drukken":3}
+{"t":14.048,"type":"gezocht","van":0,"naar":1,"x":205,"y":404,"v":0,"kind":"auto","peds":19,"politie":2,"wet":null,"msgs":["Herkenningspunt: Pelstergasthuiskerk (kerk). 1 van 353 kerken gezien.","Alarm! Eén ster. Rij een garage in: Spuit & Klaar spuit hem om en de pliesie is je kwijt."]}
+{"t":14.048,"type":"doel","stage":"garage","label":"Even pinnen","doel":"Even pinnen","afstand":374.6,"veh":"auto","eerste":false}
+{"t":14.048,"type":"route","mode":"drive","planned":true,"src":"plan","points":33,"to":[579,416]}
+{"t":14.048,"type":"axis","x":-0.05,"y":-1}
+{"t":16.882,"type":"axis","x":0,"y":0}
+{"t":18.448,"type":"axis","x":0,"y":1}
+{"t":18.682,"type":"axis","x":-0.01,"y":0}
+{"t":18.982,"type":"axis","x":0.02,"y":-1}
+{"t":19.848,"type":"axis","x":0,"y":0}
+{"t":21.082,"type":"axis","x":-1,"y":0}
+{"t":21.482,"type":"axis","x":-1,"y":-1}
+{"t":22.315,"type":"axis","x":-0.41,"y":0}
+{"t":22.515,"type":"axis","x":-0.23,"y":0}
+{"t":22.715,"type":"gezocht","van":1,"naar":2,"x":162,"y":434,"v":5.8,"kind":"auto","peds":3,"politie":3,"wet":null,"waarom":"copHit","msgs":["Een agent geraakt: de politie komt"]}
+{"t":22.715,"type":"axis","x":-0.14,"y":0}
+{"t":23.382,"type":"axis","x":-0.06,"y":0}
+{"t":23.815,"type":"axis","x":-0.08,"y":-1}
+{"t":24.048,"type":"axis","x":-0.06,"y":0}
+{"t":24.815,"type":"axis","x":0.01,"y":-1}
+{"t":25.982,"type":"axis","x":0,"y":0}
+{"t":26.215,"type":"route","mode":"drive","planned":true,"src":"plan","points":29,"to":[579,416]}
+{"t":27.682,"type":"axis","x":0.08,"y":0}
+{"t":28.715,"type":"axis","x":-0.01,"y":-1}
+{"t":29.248,"type":"status","x":174.6,"y":462.8,"step":"M02:garage","dist":407.1,"veh":"auto","wanted":2,"money":550,"msgs":[],"sub":"Dat zeg je zelden."}
+{"t":30.715,"type":"axis","x":0,"y":0}
+{"t":32.115,"type":"gezocht","van":2,"naar":3,"x":184,"y":485,"v":5.7,"kind":"auto","peds":7,"politie":5,"wet":null,"waarom":"copBump","msgs":["Politiewagen geraakt: de politie komt"]}
+{"t":32.215,"type":"axis","x":-0.1,"y":0}
+{"t":32.381,"type":"axis","x":-0.23,"y":0}
+{"t":32.515,"type":"axis","x":-0.16,"y":-1}
+{"t":33.115,"type":"axis","x":-0.16,"y":0}
+{"t":33.782,"type":"axis","x":-0.06,"y":0}
+{"t":33.945,"type":"axis","x":-0.1,"y":-1}
+{"t":34.141,"type":"axis","x":-0.3,"y":-1}
+{"t":34.374,"type":"axis","x":-0.45,"y":-1}
+{"t":34.874,"type":"axis","x":-0.58,"y":-1}
+{"t":35.108,"type":"axis","x":-0.45,"y":-1}
+{"t":36.074,"type":"axis","x":0,"y":0}
+{"t":36.074,"type":"key","key":" ","down":true}
+{"t":36.486,"type":"shot","name":"M02-scene2"}
+{"t":36.486,"type":"key","key":" ","down":false}
+{"t":36.486,"type":"key","key":" ","down":true}
+{"t":36.786,"type":"key","key":" ","down":false}
+{"t":36.986,"type":"cine","id":"M02","dur":0.9}
+{"t":36.986,"type":"doel","stage":"","label":"Even pinnen","doel":"Even pinnen","afstand":294.1,"veh":"te voet","eerste":false}
+{"t":36.986,"type":"mission","event":"fail","id":"M02","label":"Even pinnen","msgs":["Je bent klemgereden, wegwezen!","OPGEPAKT","Vrijgelaten bij Bureau Groningen Centrum. Tessa staat klaar met de Escapade."],"phase":"cooldown"}
+{"t":36.986,"type":"shot","name":"M02-fail-1"}
+{"t":36.986,"type":"val-spoor","stap":"M02","spoor":[[22,161,432,7.1,1.464,"auto",100],[24,164,439,3.6,1.171,"auto",100],[26,167,445,6,1.129,"auto",100],[27,171,455,5.5,1.13,"auto",100],[29,174,461,2.4,1.172,"auto",100],[30,177,469,8.9,1.166,"auto",100],[32,184,483,8,1.162,"auto",100],[34,186,492,5.5,1.198,"auto",99],[35,186,495,0.6,1.419,"auto",92],[37,503,431,0,null,"voet",null]]}
+{"t":36.986,"type":"key","key":" ","down":true}
+{"t":39.119,"type":"key","key":" ","down":false}
+{"t":39.386,"type":"key","key":" ","down":true}
+{"t":42.186,"type":"key","key":" ","down":false}
+{"t":42.452,"type":"key","key":"enter","down":true}
+{"t":42.652,"type":"key","key":"enter","down":false}
+{"t":42.919,"type":"mission","event":"start","id":"M02","label":"Even pinnen","msgs":["Even pinnen: opnieuw beginnen? Druk op Enter (of E)."],"phase":"active"}
+{"t":42.919,"type":"shot","name":"M02-start"}
+{"t":42.919,"type":"key","key":" ","down":true}
+{"t":43.452,"type":"shot","name":"M02-scene3"}
+{"t":43.886,"type":"key","key":" ","down":false}
+{"t":44.086,"type":"gezocht","van":0,"naar":1,"x":205,"y":404,"v":0,"kind":"auto","peds":4,"politie":0,"wet":null,"waarom":null,"msgs":["Even pinnen: opnieuw beginnen? Druk op Enter (of E).","Alarm! Eén ster. Rij een garage in: Spuit & Klaar spuit hem om en de pliesie is je kwijt.","Je begint opnieuw bij het laatste hervatpunt."]}
+{"t":44.086,"type":"cine","id":"M02","dur":1.2}
+{"t":44.086,"type":"doel","stage":"garage","label":"Even pinnen","doel":"Even pinnen","afstand":374.6,"veh":"auto","eerste":false}
+{"t":44.086,"type":"route","mode":"drive","planned":true,"src":"plan","points":33,"to":[579,416]}
+{"t":44.086,"type":"axis","x":-0.05,"y":-1}
+{"t":47.019,"type":"axis","x":-0.01,"y":0}
+{"t":47.919,"type":"axis","x":0,"y":1}
+{"t":48.119,"type":"axis","x":0,"y":0}
+{"t":49.186,"type":"axis","x":0.01,"y":-1}
+{"t":49.686,"type":"axis","x":0.01,"y":0}
+{"t":51.685,"type":"axis","x":-1,"y":-1}
+{"t":52.819,"type":"axis","x":-0.56,"y":0}
+{"t":53.052,"type":"axis","x":-0.29,"y":0}
+{"t":53.319,"type":"axis","x":-0.17,"y":0}
+{"t":53.719,"type":"axis","x":-0.07,"y":0}
+{"t":55.352,"type":"axis","x":0.03,"y":-1}
+{"t":56.252,"type":"gezocht","van":1,"naar":2,"x":167,"y":446,"v":5.7,"kind":"auto","peds":12,"politie":1,"wet":null,"waarom":"copHit","msgs":["Een agent geraakt: de politie komt"]}
+{"t":56.252,"type":"route","mode":"drive","planned":true,"src":"plan","points":30,"to":[579,416]}
+{"t":56.485,"type":"status","x":167.2,"y":446.9,"step":"M02:garage","dist":413,"veh":"auto","wanted":2,"money":550,"msgs":["Een agent geraakt: de politie komt","Dierenboek: Hond"],"sub":"Een spuiterij. Slim."}
+{"t":56.719,"type":"axis","x":0,"y":0}
+{"t":58.285,"type":"axis","x":0.07,"y":-1}
+{"t":58.485,"type":"axis","x":0.05,"y":0}
+{"t":59.385,"type":"axis","x":-0.01,"y":-1}
+{"t":61.252,"type":"axis","x":0,"y":0}
+{"t":62.452,"type":"axis","x":-0.01,"y":1}
+{"t":62.685,"type":"axis","x":0,"y":0}
+{"t":63.119,"type":"axis","x":0.1,"y":-1}
+{"t":63.352,"type":"gezocht","van":2,"naar":3,"x":185,"y":488,"v":3.8,"kind":"auto","peds":7,"politie":2,"wet":null,"waarom":"copHit","msgs":["Een agent geraakt: de politie komt"]}
+{"t":63.752,"type":"axis","x":0.04,"y":0}
+{"t":65.052,"type":"axis","x":0.03,"y":-1}
+{"t":65.485,"type":"axis","x":0.01,"y":0}
+{"t":65.985,"type":"axis","x":-0.05,"y":-1}
+{"t":66.219,"type":"axis","x":-0.06,"y":0}
+{"t":66.519,"type":"axis","x":-0.06,"y":-1}
+{"t":66.719,"type":"gezocht","van":3,"naar":4,"x":190,"y":501,"v":4.3,"kind":"auto","peds":9,"politie":2,"wet":null,"waarom":"copBump","msgs":["Politiewagen geraakt: de politie komt"]}
+{"t":66.986,"type":"axis","x":-0.18,"y":0}
+{"t":67.552,"type":"axis","x":-0.12,"y":-1}
+{"t":67.753,"type":"axis","x":-0.1,"y":0}
+{"t":68.486,"type":"route","mode":"drive","planned":true,"src":"plan","points":24,"to":[579,416]}
+{"t":68.486,"type":"axis","x":0.02,"y":-1}
+{"t":68.719,"type":"axis","x":0.01,"y":0}
+{"t":69.286,"type":"axis","x":0.01,"y":-1}
+{"t":69.486,"type":"axis","x":0.01,"y":0}
+{"t":69.686,"type":"axis","x":0.06,"y":-1}
+{"t":69.919,"type":"axis","x":0.04,"y":0}
+{"t":71.186,"type":"axis","x":0.1,"y":-1}
+{"t":72.319,"type":"axis","x":0.01,"y":-1}
+{"t":73.619,"type":"axis","x":0,"y":0}
+{"t":75.052,"type":"axis","x":-0.01,"y":1}
+{"t":75.352,"type":"axis","x":0,"y":-1}
+{"t":75.554,"type":"axis","x":-0.01,"y":0}
+{"t":76.286,"type":"gezocht","van":4,"naar":5,"x":206,"y":554,"v":5.3,"kind":"auto","peds":1,"politie":7,"wet":null,"waarom":"copBump","msgs":["Politiewagen geraakt: de politie komt"]}
+{"t":76.286,"type":"axis","x":0.05,"y":-1}
+{"t":76.519,"type":"axis","x":-0.08,"y":-1}
+{"t":77.019,"type":"axis","x":-0.08,"y":0}
+{"t":77.952,"type":"status","x":207.9,"y":566,"step":"M02:garage","dist":400.4,"veh":"auto","wanted":5,"money":550,"msgs":["Politiewagen geraakt: de politie komt","Vrijgespeeld: Politie Boot! Staat in je garage."],"sub":null}
+{"t":78.719,"type":"axis","x":0.01,"y":0}
+{"t":78.919,"type":"axis","x":0.14,"y":-1}
+{"t":79.352,"type":"axis","x":0.06,"y":-1}
+{"t":80.552,"type":"route","mode":"drive","planned":true,"src":"plan","points":18,"to":[579,416]}
+{"t":80.785,"type":"axis","x":0,"y":0}
+{"t":82.019,"type":"axis","x":0,"y":1}
+{"t":82.252,"type":"axis","x":0,"y":0}
+{"t":83.119,"type":"axis","x":-0.06,"y":-1}
+{"t":84.086,"type":"axis","x":-0.02,"y":0}
+{"t":86.086,"type":"axis","x":-1,"y":-1}
+{"t":86.319,"type":"axis","x":-1,"y":0}
+{"t":86.553,"type":"axis","x":-1,"y":-1}
+{"t":86.819,"type":"axis","x":-1,"y":0}
+{"t":87.019,"type":"axis","x":-1,"y":-1}
+{"t":87.519,"type":"axis","x":-0.84,"y":-1}
+{"t":87.719,"type":"axis","x":-0.5,"y":-1}
+{"t":87.953,"type":"axis","x":-0.22,"y":-1}
+{"t":88.186,"type":"axis","x":-0.08,"y":-1}
+{"t":89.119,"type":"axis","x":0.02,"y":-1}
+{"t":89.316,"type":"axis","x":0.14,"y":-1}
+{"t":89.492,"type":"axis","x":0.25,"y":-1}
+{"t":90.126,"type":"axis","x":0.33,"y":-1}
+{"t":91.359,"type":"axis","x":0.25,"y":-1}
+{"t":91.793,"type":"axis","x":0.15,"y":-1}
+{"t":92.467,"type":"axis","x":0,"y":0}
+{"t":92.467,"type":"key","key":" ","down":true}
+{"t":93.013,"type":"key","key":" ","down":false}
+{"t":93.013,"type":"key","key":" ","down":true}
+{"t":93.779,"type":"key","key":" ","down":false}
+{"t":93.979,"type":"cine","id":"M02","dur":1.5}
+{"t":93.979,"type":"doel","stage":"","label":"Even pinnen","doel":"Even pinnen","afstand":294.1,"veh":"te voet","eerste":false}
+{"t":93.979,"type":"mission","event":"fail","id":"M02","label":"Even pinnen","msgs":["Politiewagen geraakt: de politie komt","OPGEPAKT","Vrijgelaten bij Bureau Groningen Centrum. Tessa staat klaar met de Escapade."],"phase":"cooldown"}
+{"t":93.979,"type":"shot","name":"M02-fail-2"}
+{"t":93.979,"type":"val-spoor","stap":"M02","spoor":[[79,209,571,4.3,1.344,"auto",71],[80,211,581,10.3,1.438,"auto",66],[82,213,599,8.9,1.439,"auto",62],[84,214,605,4.6,1.417,"auto",58],[85,215,613,4.7,1.384,"auto",58],[87,217,619,3.1,1.11,"auto",45],[88,224,621,8.6,-0.257,"auto",33],[90,238,615,5.8,-0.454,"auto",18],[91,241,613,1.9,-0.408,"auto",14],[93,242,613,0,-0.318,"auto",9]]}
+{"t":93.979,"type":"key","key":" ","down":true}
+{"t":96.777,"type":"key","key":" ","down":false}
+{"t":96.977,"type":"key","key":" ","down":true}
+{"t":99.844,"type":"key","key":" ","down":false}
+{"t":100.077,"type":"key","key":"enter","down":true}
+{"t":100.277,"type":"key","key":"enter","down":false}
+{"t":100.51,"type":"route","mode":"walk","planned":true,"src":"plan","points":11,"to":[508,429]}
+{"t":100.51,"type":"axis","x":1,"y":-0.04}
+{"t":100.577,"type":"mission","event":"start","id":"M02","label":"Even pinnen","msgs":["Even pinnen: opnieuw beginnen? Druk op Enter (of E)."],"phase":"active"}
+{"t":100.577,"type":"shot","name":"M02-start"}
+{"t":100.577,"type":"axis","x":0,"y":0}
+{"t":100.577,"type":"key","key":" ","down":true}
+{"t":101.544,"type":"key","key":" ","down":false}
+{"t":101.777,"type":"gezocht","van":0,"naar":1,"x":205,"y":404,"v":0,"kind":"auto","peds":15,"politie":2,"wet":null,"waarom":"copBump","msgs":["Even pinnen: opnieuw beginnen? Druk op Enter (of E).","Alarm! Eén ster. Rij een garage in: Spuit & Klaar spuit hem om en de pliesie is je kwijt.","Je begint opnieuw bij het laatste hervatpunt."]}
+{"t":101.777,"type":"cine","id":"M02","dur":1.2}
+{"t":101.777,"type":"doel","stage":"garage","label":"Even pinnen","doel":"Even pinnen","afstand":374.6,"veh":"auto","eerste":false}
+{"t":101.777,"type":"route","mode":"drive","planned":true,"src":"plan","points":33,"to":[579,416]}
+{"t":101.777,"type":"axis","x":-0.05,"y":-1}
+{"t":103.777,"type":"axis","x":0,"y":0}
+{"t":105.143,"type":"axis","x":0.01,"y":1}
+{"t":105.41,"type":"axis","x":0,"y":-1}
+{"t":105.709,"type":"axis","x":0,"y":0}
+{"t":106.576,"type":"axis","x":0.02,"y":-1}
+{"t":106.809,"type":"gezocht","van":1,"naar":2,"x":172,"y":422,"v":4.7,"kind":"auto","peds":6,"politie":1,"wet":null,"waarom":"copHit","msgs":["Alarm! Eén ster. Rij een garage in: Spuit & Klaar spuit hem om en de pliesie is je kwijt.","Een agent geraakt: de politie komt"]}
+{"t":107.243,"type":"axis","x":0.01,"y":0}
+{"t":107.576,"type":"gezocht","van":2,"naar":3,"x":168,"y":424,"v":6.4,"kind":"auto","peds":6,"politie":3,"wet":null,"waarom":"pedKill","msgs":["Een voetganger geraakt: de politie zag het"]}
+{"t":108.142,"type":"status","x":165.1,"y":426,"step":"M02:garage","dist":414,"veh":"auto","wanted":3,"money":550,"msgs":["Een voetganger geraakt: de politie zag het"],"sub":"Eerst Spuit & Klaar, voor een nieuwe kleur. Dan naar Sjabbe."}
+{"t":108.609,"type":"axis","x":-1,"y":0}
+{"t":109.042,"type":"axis","x":-1,"y":-1}
+{"t":109.809,"type":"axis","x":-0.53,"y":0}
+{"t":110.042,"type":"axis","x":-0.24,"y":0}
+{"t":110.342,"type":"axis","x":-0.09,"y":0}
+{"t":111.229,"type":"gezocht","van":3,"naar":4,"x":164,"y":441,"v":3.7,"kind":"auto","peds":7,"politie":5,"wet":null,"waarom":"copBump","msgs":["Politiewagen geraakt: de politie komt","Het politiepaard schrikt: de ruiter springt eraf en het paard slaat op hol"]}
+{"t":111.229,"type":"axis","x":1,"y":0}
+{"t":111.569,"type":"axis","x":0.41,"y":0}
+{"t":111.802,"type":"axis","x":0.24,"y":0}
+{"t":112.236,"type":"axis","x":0.12,"y":0}
+{"t":112.969,"type":"axis","x":0.09,"y":-1}
+{"t":113.236,"type":"axis","x":0.05,"y":0}
+{"t":113.935,"type":"route","mode":"drive","planned":true,"src":"plan","points":30,"to":[579,416]}
+{"t":113.935,"type":"axis","x":-0.05,"y":0}
+{"t":114.102,"type":"axis","x":0.04,"y":-1}
+{"t":114.369,"type":"axis","x":-0.01,"y":0}
+{"t":114.968,"type":"axis","x":-0.1,"y":0}
+{"t":115.535,"type":"axis","x":-0.05,"y":-1}
+{"t":115.802,"type":"axis","x":-0.09,"y":0}
+{"t":116.835,"type":"axis","x":-0.16,"y":-1}
+{"t":117.068,"type":"axis","x":-0.96,"y":-1}
+{"t":117.302,"type":"axis","x":-0.7,"y":-1}
+{"t":117.501,"type":"axis","x":-0.6,"y":-1}
+{"t":117.701,"type":"axis","x":-0.71,"y":-1}
+{"t":118.217,"type":"axis","x":0,"y":0}
+{"t":118.217,"type":"key","key":" ","down":true}
+{"t":118.78,"type":"key","key":" ","down":false}
+{"t":118.78,"type":"key","key":" ","down":true}
+{"t":119.679,"type":"key","key":" ","down":false}
+{"t":119.879,"type":"cine","id":"M02","dur":1.7}
+{"t":119.879,"type":"doel","stage":"","label":"Even pinnen","doel":"Even pinnen","afstand":294.1,"veh":"te voet","eerste":false}
+{"t":119.879,"type":"mission","event":"fail","id":"M02","label":"Even pinnen","msgs":["OPGEPAKT","Vrijgelaten bij Bureau Groningen Centrum. Tessa staat klaar met de Escapade.","Missie mislukt: opgepakt"],"phase":"cooldown"}
+{"t":119.879,"type":"shot","name":"M02-fail-3"}
+{"t":119.879,"type":"val-spoor","stap":"M02","spoor":[[105,181,417,10.4,2.625,"auto",100],[106,174,421,3.8,2.627,"auto",100],[108,166,425,5.7,2.635,"auto",100],[110,161,430,6.8,1.873,"auto",100],[111,164,441,5.7,1.084,"auto",100],[113,165,445,1,1.52,"auto",100],[114,165,447,2.7,1.536,"auto",100],[116,165,450,2.1,1.499,"auto",100],[118,165,452,0,1.212,"auto",95],[120,503,431,0,null,"voet",null]]}
+{"t":119.879,"type":"key","key":" ","down":true}
+{"t":122.746,"type":"key","key":" ","down":false}
+{"t":122.946,"type":"key","key":" ","down":true}
+{"t":125.779,"type":"key","key":" ","down":false}
+{"t":126.013,"type":"key","key":"enter","down":true}
+{"t":126.213,"type":"key","key":"enter","down":false}
+{"t":126.446,"type":"zijstap","x":503.2,"y":431.4,"n":2,"ms":1400}
+{"t":126.446,"type":"axis","x":-1,"y":-0.3}
+{"t":126.513,"type":"axis","x":0,"y":0}
+{"t":126.513,"type":"mission","event":"start","id":"M02","label":"Even pinnen","msgs":["Even pinnen: opnieuw beginnen? Druk op Enter (of E)."],"phase":"active"}
+{"t":126.513,"type":"shot","name":"M02-start"}
+{"t":126.513,"type":"cheat","rung":"win","ok":true,"step":"M02:m","why":"driemaal mislukt","mission":{"phase":"active"},"blocking":[]}
+{"t":126.513,"type":"step","event":"end","id":"M02","outcome":"klaar","wall":86.5,"dist":514,"cine":3,"cineN":7,"talk":53.7,"goals":7,"maxQuiet":4.1,"actief":102.3,"limiet":0,"restMin":null}
+{"t":126.513,"type":"shot","name":"einde-klaar"}
+{"t":126.513,"type":"einde","result":"KLAAR","reason":"1 stappen","step":"M02","x":210.5,"y":402.3,"goalDist":302.7,"label":"Het Loket","gameS":126.5,"inStepS":126.1}
