@@ -2169,6 +2169,23 @@ export function warmProgramsOf(obj) {
   if (!renderer || !obj) return false;
   try { obj.updateMatrixWorld(true); precompile(obj); meshTexturesReady(obj); return true; } catch (e) { console.warn('programmas voorwarmen', e); return false; }
 }
+// F4c (#1460): zijn de programma's (gecompileerd en gelinkt) en de texturen van dit object klaar? De overgang naar een binnenset (stagesets.js) wacht hierop.
+// Alleen wat zichtbaar is telt (renderer.compile slaat het onzichtbare over, dat kreeg nooit een programma).
+export function objectGpuReady(obj) {
+  if (!renderer || !obj) return true;
+  if (compileQueue.has(obj)) return false;
+  let ready = true;
+  obj.traverseVisible((o) => {
+    if (!ready || !o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m || m.visible === false) continue;
+      const programs = renderer.properties.get(m).programs;
+      if (!programs) { ready = false; return; }
+      for (const p of programs.values()) if (!programLinked(p)) { ready = false; return; }
+    }
+  });
+  return ready && meshTexturesReady(obj);
+}
 
 // Compile (and link) every shader program the scene uses now, while the boot
 // screen is still up: the first frames after the start screen used to stall on

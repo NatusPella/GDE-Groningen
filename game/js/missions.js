@@ -97,7 +97,7 @@ import { slotRij } from './missionbeats.js'; // nasleep-rij op de uitslagkaart (
 import { beatStart, beatTik, beatStop, toonNasleep } from './akte34_beats.js'; // AAA akte 3 en 4: openingsbeeld, tussenbeats, nasleep
 import { aaaStart, aaaTik, aaaCheckpoint, aaaStuntKlaar, aaaOpruimen, aaaMeld } from './akte1_aaa.js'; // AAA akte 1 (M01 stuntarena, M05 racedecor, def.kaart)
 import { verschoveDoel } from './binnenset.js';
-import { buildStageSet, updateStageSet, disposeStageSet, stageSetBinnen, holdStageSetCamera, releaseStageSetCamera } from './stagesets.js';
+import { buildStageSet, updateStageSet, disposeStageSet, stageSetBinnen, holdStageSetCamera, releaseStageSetCamera, stageSetShown, prepareStageSet } from './stagesets.js';
 const SET_TAKES = { start: startCameraTake, stop: stopCameraTake, active: cameraTakeActive, scene: () => isCinematicActive() }; // F3m: the room camera as a camera take
 import { forceClearSweep } from './clearzonesweep.js';
 import { buildRaceDecor, disposeRaceDecor } from './racedecor.js';
@@ -1831,7 +1831,8 @@ function reachCheckpoint(world, def, k = chainState().wpIndex) {
     const eigen = hoofdspeler(world); // de toast hangt boven de speler van dit apparaat
     // AAA akte 3 (M16): de toast speelt in een kroeg-binnenset (def.toastSet) als die past; de kamer gaat weg als de toast klaar is
     opruimToastSet();
-    const kamer = def.toastSet && !eigen.inVehicle ? buildStageSet(world, def.toastSet, { x: eigen.x, y: eigen.y, angle: eigen.angle }, null, { gebouwOk: true }) : null;
+    // fade: false (F4c): de toast is een cutscene met een eigen poort (cutsceneready.js); die doet de overgang, de kamer staat er meteen
+    const kamer = def.toastSet && !eigen.inVehicle ? buildStageSet(world, def.toastSet, { x: eigen.x, y: eigen.y, angle: eigen.angle }, null, { gebouwOk: true, fade: false }) : null;
     if (kamer) { chainState().toastSet = kamer; chainState().toastSetT = 0; }
     const gespeeld = playToast(world, { at: { x: eigen.x, y: eigen.y }, facing: kamer ? 0 : eigen.angle, kicker: wp.name, ...wp.toast });
     if (!gespeeld) opruimToastSet();
@@ -2622,7 +2623,8 @@ function enterStage(world, def, k) {
   // echt binnen (docs/BINNENSETS-21-11.md): een stap die binnen hoort stapt eerst uit het voertuig, zodat de kamer er altijd staat
   if (st.set && p.inVehicle && !reuse) { try { p.exitVehicle(world.map, world); } catch (e) { /* de stap speelt dan buiten, zoals eerst */ } }
   if (st.set && !p.inVehicle) {
-    S.set = reuse ? prev.set : buildStageSet(world, st.set, p, null, { variant: st.setVariant });
+    // F4c: de set komt onder het zwart van de overgang neer (stagesets.js fadeIntoSet); dan pas ruimt de sweep de kamer leeg (onShow)
+    S.set = reuse ? prev.set : buildStageSet(world, st.set, p, null, { variant: st.setVariant, onShow: () => forceClearSweep() });
     S.camWorld = world;
     if (S.set && !reuse) forceClearSweep();
     chainState().binnen = S.set ? stageSetBinnen(S.set) : null; // de plek 'binnen' (missiestaat; de hold van de set houdt de speler erop)
@@ -3363,8 +3365,15 @@ function modeOk(p, mode) {
 // F4b (#1460): begint de stap die naar een scène leidt, dan bouwt het spel de set en de cast van die scène alvast (buiten beeld) en linkt het
 // hun shaders, terwijl de speler er nog heen loopt (missionstory.js prepareStagedScene). Zo begint de scène zonder zwarte wacht op de GPU.
 // Alleen voor scènes met een regie (stagingKey); lokaal per speler, geen netwerkbericht: elke speler (ook een gast) speelt de scène zelf.
+// F4c (#1460): gaat de volgende stap een binnenset in (st.set: kantoor, Loket, Oma's keuken, de kamers), dan bouwt het spel die set alvast buiten
+// beeld en linkt het zijn shaders (stagesets.js prepareStageSet): de overgang naar binnen blijft dan kort zwart. Twee dezelfde sets achter elkaar
+// houden dezelfde kamer (enterStage reuse): dan niets voor te bereiden.
 function prepareNextScene(world, def, k, at) {
   const nx = def && def.stages && def.stages[k + 1];
+  const cur = def && def.stages && def.stages[k];
+  if (nx && nx.set && !(cur && cur.set === nx.set)) {
+    try { prepareStageSet(nx.set, at || hoofdspeler(world), { variant: nx.setVariant || null }); } catch (e) { devWarn('missions', e); /* voorbereiden is een hulpmiddel */ }
+  }
   if (!nx || nx.kind !== 'scene' || !nx.script) return;
   const key = stagingKey(nx);
   if (!key) return;
@@ -3515,8 +3524,9 @@ function updateStages(dt, world, def) {
     updateStageSet(S.set, dt);
     // echt binnen: de kamercamera blijft in de kamer, onder het plafond, zonder pan (binnenset.js); een cutscene gaat voor.
     // F3m: held as a camera take of cinematics.js (stagesets.js holdStageSetCamera); set directly in cameraOverride it was gone before every render
-    holdStageSetCamera(S.set, SET_TAKES);
-    if (S.set.hold) {
+    // F4c: pas als de set staat (onder het zwart van de overgang); tijdens de duik blijven de speler en de camera waar ze waren
+    if (stageSetShown(S.set)) holdStageSetCamera(S.set, SET_TAKES);
+    if (S.set.hold && stageSetShown(S.set)) {
       p.x = S.set.hold.x; p.y = S.set.hold.y; p.angle = S.set.hold.angle;
       p.vx = 0; p.vy = 0; p.vz = 0;
     }
