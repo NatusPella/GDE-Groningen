@@ -1515,7 +1515,7 @@ registreerDoelen('boerderij', () => {
   for (const f of Object.values(w.coopFigures || {})) {
     if (!f || !(f.slot > 0) || f.inVeh || f.inVehicle) continue;
     const k = kuddeBij(f.x, f.y) || (() => { const bz = getBezit(); for (const id of Object.keys(herdsOf(bz))) { const c = herdCenter(id, bz.parcels[id]); if (c && dist(c[0], c[1], f.x, f.y) < 250) return kuddeBij(c[0], c[1]); } return null; })();
-    if (k) uit.push({ id: 240 + (f.slot & 15), soort: 'klus', x: k.x, y: k.y, label: `Kudde: ${k.naam.toLowerCase()} met E` });
+    if (k) uit.push({ id: 240 + (f.slot & 15), soort: 'klus', x: k.x, y: k.y, label: `Kudde: ${k.naam.toLowerCase()} voeren en melken` }); // geen toets in een kaartlabel (mapview.js toont hem als platte tekst; icon_sweep)
   }
   for (const v of S.voertuigen.values()) {
     if (v.driver !== 'player' || !(v.coopBestuurder > 0)) continue;
