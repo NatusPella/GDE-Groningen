@@ -189,6 +189,11 @@ t('#683: elke deels-activiteit heeft een bewuste keuze en het groeipad noemt ech
   // S3 (#1474): telefoon en meldingen lopen lokaal bij een gast; S15: de nieuwsticker ook (coopgastlokaal.js updateNieuws, nieuwslink_test)
   assert.equal(S.samenStatus('activiteit', 'telefoon'), 'werkt');
   assert.equal(S.deelsKeuzeVan('telefoon'), null, 'telefoon werkt: geen deels-keuze meer');
+  // F3q (#1460): de radio werkt samen (de bestuurder kiest, radiogroup.js; radiocard_test, radiogroup_test)
+  assert.equal(S.samenStatus('activiteit', 'radio'), 'werkt', 'de radio staat in het register');
+  // vliegen en de duif werken voor een gast sinds #525; alleen de trein besturen nog niet
+  for (const k of ['plane', 'airgates', 'landplane', 'heli', 'pigeon']) assert.equal(S.samenStatus('stap', k), 'werkt', 'stap ' + k);
+  assert.equal(S.samenStatus('stap', 'train'), 'nee');
   assert.equal(S.deelsKeuzeVan('discgolf'), null, 'een werkende activiteit heeft geen deels-keuze');
   assert.equal(S.deelsKeuzeVan('bestaatniet'), null);
   assert.equal(S.deelsKeuzeVan(null), null);
