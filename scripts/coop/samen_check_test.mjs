@@ -44,6 +44,10 @@ const stilGast = { ...rijGoed, host: rijGoed.host.map((e) => (e.type === 'eigena
 assert.ok(heeft(keurEigenAuto(stilGast), /auto van de gast reed niet/));
 assert.ok(heeft(keurEigenAuto({ ...rijGoed, gast: rijGoed.gast.map((e) => (e.type === 'eigenauto-gast-in' ? { ...e, bestuurder: false } : e)) }), /geen bestuurder/));
 assert.ok(heeft(keurEigenAuto({ host: [{ type: 'eigenauto-host', geenGast: true }], gast: [] }), /geen gast/));
+// F3e: een ster in je eigen auto faalt (de host kreeg 'getuigeDiefstal' toen er iemand achter het stuur van zijn auto zat)
+assert.deepEqual(keurEigenAuto({ ...rijGoed, host: [...rijGoed.host, { type: 'eigenauto-leeg', wachtendeBestuurder: 1 }, { type: 'eigenauto-host-eind', hostSterren: 0, gastSterren: 0 }] }), []);
+assert.ok(heeft(keurEigenAuto({ ...rijGoed, host: [...rijGoed.host, { type: 'eigenauto-host-eind', hostSterren: 1, hostWaarom: 'getuigeDiefstal', gastSterren: 0 }] }), /host kreeg 1 ster\(ren\) in zijn eigen auto \(getuigeDiefstal\)/));
+assert.ok(heeft(keurEigenAuto({ ...rijGoed, host: [...rijGoed.host, { type: 'eigenauto-host-eind', hostSterren: 0, gastSterren: 2 }] }), /gast kreeg 2/));
 
 // ---- gastrit (meerijden met E en het stuur met Y)
 const ritGoed = {
