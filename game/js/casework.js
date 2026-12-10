@@ -134,7 +134,7 @@ export function dossierQuestions(d, rng = Math.random) {
   });
 }
 
-// Pay for the statement: 60 and 20 per right answer. Skipped questions count as wrong.
+// Pay for the statement: 30 and 20 per right answer. Skipped questions count as wrong.
 export function verklaringPay(right, total = 3) {
   const n = Math.max(0, Math.min(total, right | 0));
   return { base: 30 + 20 * n, tip: n === total ? 15 : 0, flawless: n === total, verdict: n === total ? 'Uw verklaring is volledig.' : n === 0 ? 'De rechter zucht. Dit komt in het proces-verbaal.' : 'Uw verklaring is bijna volledig.' };

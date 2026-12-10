@@ -137,7 +137,7 @@ export const START = {
   lucht: { baan: null, plek: 'Vliegschool De Windwijzer op Eelde', klus: 'Volg je eerste vliegles, met het vliegtuig of de helikopter.' },
   handhaving: { baan: 'fietsdepot', plek: 'Bij het fietsdepot', klus: 'Eén dienst in het fietsdepot.' },
   kantoor: { baan: 'loket', plek: 'Bij het loket', klus: 'Eén dienst achter de balie.' },
-  podium: { baan: 'promotie', plek: 'Bij het promotieteam', klus: 'Eén promotiedienst of optreden.' },
+  podium: { baan: 'promotie', plek: 'Bij het Academiegebouw', klus: 'Eén promotie begeleiden of één optreden.' },
   horeca: { baan: 'vigilantia', plek: 'Bij het café', klus: 'Eén dienst in de horeca.' },
   kermis: { baan: 'kermisdraai', plek: 'Bij de kermisattractie', klus: 'Eén attractie draaiende houden.' },
   landbouw: { baan: 'bietenoogst', plek: 'Bij de akker', klus: 'Eén oogst: vier rijen bieten rooien en naar de fabriek brengen.' },

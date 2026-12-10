@@ -74,7 +74,7 @@ export function kies(ronde, index) {
   ronde.laatste = actie.soort;
   let tekst = actie.reactie;
   if (ronde.score >= DOEL_PUNTEN) { ronde.klaar = true; ronde.uitkomst = 'weg'; tekst = actie.slot; }
-  else if (ronde.poging >= MAX_POGINGEN) { ronde.klaar = true; ronde.uitkomst = 'opgegeven'; tekst = 'Het wordt ze te koud en te laat. Ze fietsen zelf maar weg, met de kroketten van een ander.'; }
+  else if (ronde.poging >= MAX_POGINGEN) { ronde.klaar = true; ronde.uitkomst = 'opgegeven'; tekst = 'Het duurt ze te lang. Ze fietsen zelf maar weg, met de kroketten van een ander.'; }
   else ronde.acties = kiesActies(ronde.gebruikt, ronde.rng);
   return { actie, kracht: actie.kracht, bonus, punten, score: ronde.score, klaar: ronde.klaar, uitkomst: ronde.uitkomst, tekst };
 }

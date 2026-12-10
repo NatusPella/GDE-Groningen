@@ -315,7 +315,7 @@ export const LOON_SCHATTING = {
   strandpost: { min: 24, max: 38, tip: 18 },
   schoolrit: { min: 47, max: 47, tip: 20 },
   melkrit: { min: 50, max: 50, tip: 25 },
-  brugdienst: { min: 36, max: 84, tip: 20 },
+  brugdienst: { min: 36, max: 156, tip: 20 }, // kwaliteitsronde 0.70: a good shift lets ~9 to 12 ships through (simulated, 90 s), not 6
 };
 // [laag, hoog] euro per ronde, met SIDEJOB_PAY_MULT op de basis zoals sidejobs.js doet; de fooi komt erbovenop.
 export function loonSchatting(id) {
