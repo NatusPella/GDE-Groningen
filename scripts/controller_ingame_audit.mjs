@@ -64,7 +64,8 @@ export const ACTIES = [
   A('Camera', 'eerstepersoon', 'Eerste persoon aan of uit', 'c', [...VOET, ...AUTO, 'skutsje', 'trekker', 'heli', 'plane']),
   A('Camera', 'cabinecamera', 'Cabinecamera (trein)', 'c', ['train']),
   // radio
-  A('Radio', 'radio', 'Radio aan of uit', 'n', ALLES), A('Radio', 'zender', 'Volgende zender (Shift + N)', 'n', ALLES, { shift: true }),
+  // F3q: N zelf is de volgende zender (vasthouden: het zenderwiel), Shift + N zet de radio aan of uit (F4o: de labels volgden die wissel nog niet)
+  A('Radio', 'zender', 'Volgende zender (vasthouden: zenders kiezen)', 'n', ALLES), A('Radio', 'radio', 'Radio aan of uit (Shift + N)', 'n', ALLES, { shift: true }),
   A('Radio', 'vorige-zender', 'Vorige zender (Alt + N)', 'n', ALLES, { alt: true }),
   // voertuigen
   A('Voertuig', 'toeteren', 'Toeteren', 'h', [...AUTO, 'skutsje', 'trekker', 'train']), A('Voertuig', 'sirene', 'Zwaailicht en sirene', 'l', [...AUTO, 'skutsje']),
