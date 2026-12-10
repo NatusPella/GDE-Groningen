@@ -619,7 +619,11 @@ export function wisselTik(world, dt) {
       if (inp && inp.wasPressed && !world.coopUitnodiging) { if (inp.wasPressed('j')) antwoordVraag(world, true); else if (inp.wasPressed('n')) antwoordVraag(world, false); }
     }
     const ov = w.overname;
-    if (ov && ov.fase === 'draait' && (n.session.rel.pending.length === 0 || w.nu - ov.sinds > FLUSH_MAX)) schakelNaarHost(world);
+    // F3i (#1474): de oude host verlaat zijn hub zodra hw-draait binnen is. Met maar één gast wacht hij op niemand (geen rest om te
+    // verwittigen), dus zijn BYE komt vaak vóór de bevestiging van hw-draait. Die BYE is hier het verwachte einde van zijn sessie,
+    // geen 'het spel is gestopt': zonder deze regel zette de client-tak in coopnet.js de sessie uit (stopCoopNet) en waren beide rollen weg.
+    const oudWeg = n.session.status === 'verbroken' || n.session.status === 'geweigerd';
+    if (ov && ov.fase === 'draait' && (oudWeg || n.session.rel.pending.length === 0 || w.nu - ov.sinds > FLUSH_MAX)) schakelNaarHost(world);
     naNieuw(world);
   }
 }

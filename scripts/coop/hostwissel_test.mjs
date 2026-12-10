@@ -342,5 +342,15 @@ await t('een gast die host wordt blijft op zijn eigen plek staan (de momentopnam
   assert.equal(uc.plek, 'eigen'); assert.equal(plekken.length, 1, 'binnen 2 m: geen laadsprong');
 });
 
-console.log(`hostwissel_test: ${n}/22 ok`);
+await t('F3i: met één gast komt de BYE van de oude host vóór de bevestiging van hw-draait; de gast wordt toch host en de oude host sluit bij hem aan', async () => {
+  const s = avond({ gasten: 1 }); const [g1] = s.gs; await s.step(2);
+  assert.ok(W.biedOver(s.hw, 1).ok); await s.step(1.5, () => g1.coopWisselUi && g1.coopWisselUi.vraag); g1.input.s.add('j');
+  assert.ok(await s.step(15, () => g1.coopWissel && g1.coopWissel.overname && g1.coopWissel.overname.fase === 'draait'), 'de gast opende zijn kamer');
+  g1.coopNet.session.status = 'verbroken'; // de oude host verliet zijn hub: in de testbank (route kamer, 1 gast) kwam die BYE eerst
+  assert.ok(await s.step(25, () => rol(g1) === 'host' && rol(s.hw) === 'client' && s.hw.coopNet.joined), `de wissel lukt met twee spelers: ${rol(s.hw)} / ${rol(g1)}`);
+  assert.ok(!g1.messages.some((m) => /heeft het spel gestopt/.test(m)), 'geen melding dat het spel gestopt is');
+  assert.ok(tekstIn(g1, /overgenomen/), 'de nieuwe host hoort dat hij het spel heeft');
+});
+
+console.log(`hostwissel_test: ${n}/23 ok`);
 process.exit(0);
