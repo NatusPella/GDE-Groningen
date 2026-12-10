@@ -11,10 +11,11 @@ import { STEPS } from './storyarc.js';
 // De fasen van de relatie, gekoppeld aan de verhaalstappen (storyarc_nieuw.js). `stepId` is de stap waar het verhaal
 // nu op staat (de eerste die nog niet af is); `vanaf` is de eerste stap van die fase.
 //   1 huisgenoten  akte 1 en 2: M00 tot en met M11 (ze wonen net samen, alles is nog wat ongemakkelijk)
-//   2 vrienden     M12 tot en met M22: plagen, samen koken, de eerste vonk (de kus bij M16, het dieptepunt bij M20 horen erbij)
-//   3 relatie      M23 tot en met E: na de knuffel en de vijf woorden, ze zijn samen
+//   2 vrienden     M12 tot en met M26: plagen, samen koken, de eerste vonk (de bijna-kus bij M16, het dieptepunt bij M20 en de
+//                  knuffel bij M23 horen erbij; ze zijn pas een stel na de vijf woorden in M26)
+//   3 relatie      F3 tot en met E: na de vijf woorden (M26), ze zijn samen
 //   4 na het slot  vanaf M27 (nazomer) en na het einde: samen thuis, de zomer is nog lang niet op
-export const FASE_VANAF = { 1: 'M00', 2: 'M12', 3: 'M23', 4: 'M27' };
+export const FASE_VANAF = { 1: 'M00', 2: 'M12', 3: 'F3', 4: 'M27' };
 export const FASES = [1, 2, 3, 4];
 
 const stapIndex = (id) => STEPS.findIndex((s) => s.id === id);

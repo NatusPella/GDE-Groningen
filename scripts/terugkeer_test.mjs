@@ -15,7 +15,9 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 ok(terugkeerFase('M00') === 1 && terugkeerFase('M01') === 1 && terugkeerFase('h8-rubberboot') === 1, 'het begin tot en met H8 is fase 1 (huisgenoten)');
 ok(terugkeerFase('M11') === 2 && terugkeerFase('M06') === 2, 'M06 en M11 staan in de nieuwe volgorde na M12: fase 2 (vrienden)');
 ok(terugkeerFase('M12') === 2 && terugkeerFase('M16') === 2 && terugkeerFase('A2') === 2 && terugkeerFase('M22') === 2, 'M12 tot en met M22 is fase 2 (vrienden)');
-ok(terugkeerFase('M23') === 3 && terugkeerFase('M26') === 3 && terugkeerFase('E') === 3, 'na de knuffel (M23) tot en met het slot is fase 3 (relatie)');
+// V5g (kwaliteitsronde 0.70): de knuffel van M23 is nog geen relatie; ze zijn pas een stel na de vijf woorden in M26
+ok(terugkeerFase('M23') === 2 && terugkeerFase('M26') === 2, 'M23 tot en met M26 (nog voor de vijf woorden) is fase 2 (vrienden)');
+ok(terugkeerFase('F3') === 3 && terugkeerFase('E') === 3, 'na M26 (de vijf woorden) tot en met het slot is fase 3 (relatie)');
 ok(terugkeerFase('M27') === 4 && terugkeerFase('M30') === 4, 'nazomer is fase 4 (na het slot)');
 ok(terugkeerFase(null, { end: true }) === 4 && terugkeerFase('M01', { end: true }) === 4, 'het einde van het gebouwde verhaal is fase 4');
 ok(terugkeerFase('bestaat-niet') === 1 && terugkeerFase(undefined) === 1, 'onbekende stap: terugval op fase 1');
