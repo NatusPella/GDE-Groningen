@@ -34,3 +34,16 @@ export function eggFailText(def, eggsPct) {
   const heel = Math.max(0, Math.min(e.count, Math.round(eggsPct / 100 * e.count)));
   return `te veel eieren zijn stuk: nog maar ${heel} van de ${e.count} heel. Laad opnieuw`;
 }
+
+// V3c (#1460): de vracht van de rit. M09 rijdt eieren (de standaard); een andere missie geeft def.eggs.vracht met eigen woorden
+// (M28: Willemiens dozen in de verhuisbus). Puur: missions.js (meldingen), hud_panel.js (regelwidget) en prompts.js (toetsenrij) lezen hier.
+export const EI_VRACHT = Object.freeze({
+  meervoud: 'eieren', meter: 'eiermeter', breekt: 'breken de eieren',
+  krak: 'Krak. Achterin breekt een ei.', nogeen: 'Nog een krat omgegooid en het is omelet.', laatste: 'Voorzichtig, nog één stoot.',
+  label: 'Eieren', icoon: 'ei', rit: 'Eierrit',
+  ritUitleg: 'Vol gas tot de limiet; hard remmen of stoten breekt eieren.', remUitleg: 'Rem vroeg en rustig; een klap kost eieren.',
+});
+export function eggVracht(def) {
+  const v = def && def.eggs && def.eggs.vracht;
+  return v && typeof v === 'object' ? { ...EI_VRACHT, ...v } : EI_VRACHT;
+}

@@ -71,7 +71,7 @@ t('de canon van M17 tot M26 is ongewijzigd: stapsoorten en beloning', () => {
   assert.equal(def(NAMEN.M20).stages.length, 16);
   assert.equal(def(NAMEN.M20).stages.filter((s) => s.kind === 'hold').length, 6, 'de zes houd-stappen');
   assert.equal(def(NAMEN.M20).reward, 1200);
-  assert.deepEqual(def(NAMEN.M21).stages.map((s) => s.kind), ['goto', 'timing', 'choice', 'scene', 'scene', 'goto', 'scene']);
+  assert.deepEqual(def(NAMEN.M21).stages.map((s) => s.kind), ['goto', 'goto', 'timing', 'choice', 'scene', 'scene', 'goto', 'scene']); // V3b (#1460): de trein inhalen
   assert.equal(def(NAMEN.M22).reward, 500); // 23-11 audit speelbaarheid (balans): eerder 300
   assert.equal(def(NAMEN.M23).stages.filter((s) => s.kind === 'convoy').length, 3);
   assert.equal(def(NAMEN.M23).reward, 500);
@@ -190,6 +190,31 @@ t('M26 heeft een slot: het grote beeld bij de uitslag, het slotakkoord en een na
   assert.ok(m.nasleep.length >= 1);
   assert.ok(/Ontzet/.test(m.stages.find((s) => s.label === 'De uitslag').big));
   assert.equal(m.stages.length, 11, 'het aantal stappen blijft (saves)');
+});
+// ---- V3 (#1460, aanbevelingen eigenaar): inhalen, achtervolger, keuzes die terugkomen ------------------------------------
+t('V3b: M21 haalt de trein in met een ruime klok, vóór de sprong over de wagons', () => {
+  const st = def(NAMEN.M21).stages;
+  const inhalen = st[1];
+  assert.equal(inhalen.kind, 'goto');
+  assert.ok(/trein in/.test(inhalen.label) && inhalen.limit >= 60 && inhalen.late && inhalen.mode === 'any', 'een goto met een klok en een reden');
+  assert.equal(st[2].kind, 'timing', 'daarna de wagons');
+});
+t('V3d: in M22 zitten Durk en Douwe achter de Escapade aan in de slalom (de achtervolger van M10)', () => {
+  const s = stap('M22', 'goto', /Durk en Douwe/);
+  assert.ok(s.pursuer && s.pursuer.name === 'Durk en Douwe' && s.pursuer.model && s.pursuer.fail && s.pursuer.caughtFor >= 3, 'een achtervolger met naam, model en reden');
+  assert.ok(s.mode === 'vehicle' && s.mud, 'in de Escapade, door de modder');
+});
+t('V3e: de keuzes van M18 en M21 blijven hangen en komen terug op de uitslag van M26, zonder geld', () => {
+  assert.ok(def(NAMEN.M18).remember.includes('argwaan1') && def(NAMEN.M18).remember.includes('argwaan2'));
+  assert.ok(def(NAMEN.M21).remember.includes('bal') && def(NAMEN.M21).remember.includes('auto'));
+  const m26 = def(NAMEN.M26);
+  const rijen = (...tags) => M.echoRows(m26, (tag) => tags.includes(tag));
+  assert.equal(rijen().length, 0, 'zonder eerdere keuzes geen regel');
+  const twee = rijen('argwaan1', 'argwaan2', 'bal');
+  assert.equal(twee.length, 2, 'per keuze hooguit een regel');
+  assert.equal(twee[0][1], m26.echoRows[0].argwaan2[1], 'twee foute antwoorden gaan voor een');
+  assert.equal(rijen('auto')[0][1], m26.echoRows[1].auto[1]);
+  assert.equal(M.echoRows({}, () => true).length, 0, 'een missie zonder echoRows');
 });
 console.log(`akte45_aaa_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

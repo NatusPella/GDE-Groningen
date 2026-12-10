@@ -6,7 +6,7 @@ import { assistTime } from './assistlive.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, scaleTarget, scaleTimeLimit, scaleIncome, storyModeOn } from './difficulty.js'; // #800: de stand schaalt missietijden en vensters
 import { missionStats, fmtTime, failureStats } from './missionstats.js';
-import { eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText } from './eggspeed.js';
+import { eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText, eggVracht } from './eggspeed.js';
 import { createMissionLanes } from './missionlanes.js';
 import { createMissionGates } from './missiongates.js';
 import { REQUIREMENTS, RACE_MIN_TOP, isRaceCar, isCarRide, rideOk, WRONG_RIDE } from './missionrequirements.js';
@@ -954,6 +954,7 @@ function syncPub(world) {
   // #987: het aantal heel gebleven eieren voor de regelwidget (de meter is een percentage; zonder eierental 100 stuks)
   pub.eggsTotaal = pub.eggLimit ? (def.eggs.count || 100) : null;
   pub.eggsHeel = pub.eggLimit && st.eggs != null ? Math.round(st.eggs / 100 * pub.eggsTotaal) : null;
+  pub.eggsVracht = pub.eggLimit ? eggVracht(def) : null; // V3c: M28 rijdt dozen, M09 eieren
   // AAA M10: hoever de achtervolgende limo achter je zit (de afstandsmeter van de HUD); null zonder limo
   const limoS = active && st.stage && st.stage.limo && !st.stage.lost && Number.isFinite(st.stage.limoD) ? st.stage : null;
   pub.limoAfstand = limoS ? Math.round(limoS.limoD) : null;
@@ -1210,6 +1211,17 @@ function juryTier() {
   return order[i];
 }
 
+// V3e (#1460): def.echoRows is een lijst groepen { tag: [label, tekst] }; per groep komt de eerste keuze die eerder in het
+// verhaal werd onthouden ('keuze:<tag>', def.remember) als regel op de uitslag. Geen geld en geen vertakking: de keuze klinkt alleen door.
+export function echoRows(def, on) {
+  const out = [];
+  for (const groep of (def && Array.isArray(def.echoRows) ? def.echoRows : [])) {
+    const hit = Object.keys(groep || {}).find((tag) => on(tag));
+    if (hit && Array.isArray(groep[hit])) out.push(groep[hit]);
+  }
+  return out;
+}
+
 // what a choice or the baking score added to the reward: { amount, text, rows }
 function consequenceAdjust(def) {
   let amount = 0;
@@ -1223,6 +1235,7 @@ function consequenceAdjust(def) {
     amount += (def.tagAdjust && def.tagAdjust[tag]) || 0;
     if (def.tagRows && def.tagRows[tag]) rows.push(def.tagRows[tag]);
   }
+  rows.push(...echoRows(def, choiceOn));
   return { amount, text: amount ? (amount > 0 ? ` en €${amount} bonus` : ` (€${-amount} ingehouden)`) : '', rows };
 }
 
@@ -3225,8 +3238,8 @@ function updateFireworks(dt, world, def, st, S) {
 // --- H17: the egg meter, from the volkstuin to the stall: no hard braking --------
 // def.eggs.count (M09: sixty eggs): the meter reads as eggs still whole
 function eggText(def) {
-  const n = def.eggs.count;
-  return n ? `${Math.round(chainState().eggs / 100 * n)} van ${n} eieren heel` : `eiermeter ${Math.round(chainState().eggs)}%`;
+  const n = def.eggs.count, vr = eggVracht(def);
+  return n ? `${Math.round(chainState().eggs / 100 * n)} van ${n} ${vr.meervoud} heel` : `${vr.meter} ${Math.round(chainState().eggs)}%`;
 }
 
 function updateEggs(dt, world, def) {
@@ -3254,14 +3267,15 @@ function updateEggs(dt, world, def) {
   if (eggSpeedWarning(eggKmh, eggLimit)) {
     if (!chainState().eggFast) {
       chainState().eggFast = true;
-      world.addMessage(`Te snel: boven ${eggLimit} km/u breken de eieren. Rem rustig.`, 3.5, { kind: 'tip', missie: true, key: 'egg-speed' });
+      world.addMessage(`Te snel: boven ${eggLimit} km/u ${eggVracht(def).breekt}. Rem rustig.`, 3.5, { kind: 'tip', missie: true, key: 'egg-speed' });
     }
   } else if (eggKmh < eggLimit - 6) chainState().eggFast = false;
   // #663: twee waarschuwingen vóór de faalgrens (75, 60, 45; M09 faalt onder 38%)
   for (const lvl of [75, 60, 45]) {
     if (chainState().eggs < lvl && chainState().eggWarn > lvl) {
       chainState().eggWarn = lvl;
-      world.addMessage(lvl > 70 ? `Krak. Achterin breekt een ei. ${eggText(def)}` : lvl > 50 ? `Nog een krat omgegooid en het is omelet. ${eggText(def)}` : `Nog één stoot en de missie mislukt. ${eggText(def)}`, 2.8);
+      const vr = eggVracht(def);
+      world.addMessage(`${lvl > 70 ? vr.krak : lvl > 50 ? vr.nogeen : def.eggs.failAt != null ? 'Nog één stoot en de missie mislukt.' : vr.laatste} ${eggText(def)}`, 2.8);
     }
   }
   if (chainState().eggs <= def.eggs.failAt) fail(world, def, eggFailText(def, chainState().eggs));
