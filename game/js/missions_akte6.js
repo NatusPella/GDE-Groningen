@@ -127,6 +127,19 @@ export function buildAkte6Defs() {
       say: 'Een buurtfeest op het erf in Loppersum. Rikus staat bij zijn busje.',
       stages: [
         { kind: 'hold', target: loppersumAt('erf', 'Het erf'), mode: 'foot', radius: 16, time: 9, ticks: ['De eerste tafel staat. De boer zet hem weer anders.', 'Nog één tafel.'], label: 'Zet de tafels op het erf', say: 'Tafels op het erf. Blijf staan tot ze goed staan, de boer helpt mee.' },
+        // De lange tafel (eigenaar 10-12): de enige keuze in het verhaal, zonder gevolg. Willemien reageert kort; geen tag, geen
+        // vlag, geen tijd en geen fout antwoord, het feest en de rest van de missie zijn voor elke keuze hetzelfde. Samen spelen:
+        // de groep stemt (#686, stagechoice.js), een gast leest Willemiens antwoord in het paneel (docs/COOP-GAST.md).
+        {
+          kind: 'choice', kicker: 'De lange tafel', label: 'Kies waar de lange tafel komt',
+          rounds: [
+            { who: 'Willemien', text: 'De lange tafel nog. Waar moet die staan?', options: [
+              { label: 'Voor het huis', replyWho: 'Willemien', reply: 'Voor het huis. Dan zien ze dat het er weer staat.' },
+              { label: 'Onder de boom', replyWho: 'Willemien', reply: 'Onder de boom. Daar zaten we vroeger ook altijd.' },
+              { label: 'Midden op het erf', replyWho: 'Willemien', reply: 'Midden op het erf. Dan hoeft niemand te roepen.' },
+            ] },
+          ],
+        },
         { kind: 'scene', target: loppersumAt('erf', 'Het feest'), label: 'Het buurtfeest', kicker: 'Loppersum', script: { ids: ['M29.2'] }, cast: [{ key: 'willemien', pose: 'hips', at: [2.6, 0.8] }, { key: 'buurvrouw', pose: 'arms', at: [3.2, -1.4] }, { key: 'boer', pose: 'hips', at: [-3, 1.6] }, { key: 'rikus', pose: 'hips', at: [-3.4, -1.8] }] },
         { kind: 'goto', target: loppersumAt('huis', 'De gang'), mode: 'foot', radius: 8, stop: 0.8, label: 'Loop naar de gang: daar hangt de foto', say: 'De foto hangt in de gang. Waar je hem ziet als je weggaat, en als je terugkomt.' },
       ],

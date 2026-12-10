@@ -3,6 +3,7 @@
 //   M18 Wie draaide de camera's uit?   the intake at Wiebelwerk: a wrong answer makes the account manager suspicious
 //   M21 Tessa's wagon                  one round, the car or the ball (the ball is the way out: the wagon rolls away)
 //   M26 de jury                       the jury's two questions (a wrong answer costs points, never the mission)
+//   M29 de lange tafel                where the long table goes; Willemien answers, nothing else changes (owner 10-12)
 //
 // #962: een keuze is een kort gesprek, geen verhaal op zich. De verhalende keuzes van M21
 // (de vrienden bij Tinus' schuur) zijn een scène geworden; hier blijven de momenten waar de
@@ -12,6 +13,8 @@
 //   round  { who, text, rule, options: [option], hold }   who = the speaker shown above the line
 //   option { label, ok, reply, fail }                     ok === false counts as wrong; reply is shown after the pick;
 //                                                          fail: ends the mission with that reason (the wrong way out)
+//   option.replyWho                                        the reply is a spoken line of that speaker (lines-bank, like the
+//                                                          question); it stands in the panel text, so a guest reads it too
 // Keys 1-3 pick. Nothing here imports game code but the panel; the stage state lives in S (missions.js).
 import { menuSound } from './menusound.js';
 import { haakUi } from './sfx/haken.js';
@@ -19,6 +22,8 @@ import { createChoicePanel, keycap } from './choicepanel.js';
 import { neemPaneelDruk } from './coopgast.js'; // de toets van een gast bij de gastheer (#525)
 
 const REPLY_S = 2.6;
+// a spoken reply stays as long as it takes to say it (about 0.4 s a word, at least REPLY_S)
+export const replySeconds = (o) => (o.replyWho && o.reply ? Math.max(REPLY_S, 1 + o.reply.split(/\s+/).length * 0.4) : o.reply ? REPLY_S : 0.5);
 let panel = null;
 
 const ensure = () => panel || (panel = createChoicePanel('#d9a441'));
@@ -41,13 +46,16 @@ export function enterChoice(S) {
 
 // #735: de vraag van de gesprekspartner klinkt (lines-bank, de spreker via SPEAKER_ALIAS in voicebank.js); zonder opname
 // of zonder geluid (tests) blijft het stil en staat de tekst er toch. De module laadt lui: dit bestand importeert geen spelcode.
+function speakLine(who, text) {
+  import('./linevoice.js').then(({ lineVoiceFor }) => {
+    const v = lineVoiceFor(who, text);
+    return v && import('./audio.js').then(({ playLineVoice }) => playLineVoice(v.src, v.dur, 'job'));
+  }).catch(() => {});
+}
 function speakAsk(S, round) {
   if (!round.who || S.askSpoken === S.ci) return;
   S.askSpoken = S.ci;
-  import('./linevoice.js').then(({ lineVoiceFor }) => {
-    const v = lineVoiceFor(round.who, round.text);
-    return v && import('./audio.js').then(({ playLineVoice }) => playLineVoice(v.src, v.dur, 'job'));
-  }).catch(() => {});
+  speakLine(round.who, round.text);
 }
 
 function paint(st, S, round) {
@@ -55,10 +63,10 @@ function paint(st, S, round) {
   const reply = S.cphase === 'reply' ? S.reply : null;
   ensure().set({
     kicker: `${st.kicker || 'Gesprek'}${total > 1 ? ` · ${Math.min(S.ci + 1, total)} VAN ${total}` : ''}`,
-    text: (round.who ? `${round.who}: ` : '') + round.text,
+    text: reply && reply.who ? `${reply.who}: ${reply.text}` : (round.who ? `${round.who}: ` : '') + round.text,
     rule: round.time && S.cphase === 'ask' ? `${round.rule ? round.rule + ' · ' : ''}nog ${Math.max(0, Math.ceil(round.time - (S.askT || 0)))} s` : round.rule || '',
     options: round.options.map((o, i) => ({ key: String(i + 1), label: o.label, cls: reply ? (i === S.pickedI ? (o.ok === false ? 'bad' : 'pick') : '') : '' })),
-    flash: reply ? reply.text : '',
+    flash: reply && !reply.who ? reply.text : '',
     bad: !!reply && reply.bad,
     help: reply ? '' : round.options.map((_, i) => keycap(String(i + 1))).join('') + ' kies',
   });
@@ -80,9 +88,9 @@ export function stepChoice(st, S, key, dt) {
       S.pickedI = i;
       S.picks.push(i);
       if (o.ok === false) S.wrong++;
-      S.reply = { text: o.reply || '', bad: o.ok === false };
+      S.reply = { text: o.reply || '', bad: o.ok === false, who: (o.reply && o.replyWho) || null };
       S.cphase = 'reply';
-      S.replyT = o.reply ? REPLY_S : 0.5;
+      S.replyT = replySeconds(o);
       S.pendingFail = o.fail || (st.wrongFails && S.wrong >= st.wrongFails ? st.wrongText || 'je viel door de mand' : null);
     }
     return null;
@@ -150,7 +158,9 @@ export function updateChoice(dt, world, st, S) {
     }
   }
   if (key && !haakUi('ui_confirm')) menuSound('select'); // the answer, heard like every menu's choice (#413); SFX ronde 6: a recording of the map, the menu click is the fall-back
+  const was = S.cphase;
   const r = stepChoice(st, S, key, stepDt);
+  if (was === 'ask' && S.cphase === 'reply' && S.reply && S.reply.who) speakLine(S.reply.who, S.reply.text); // M29: Willemien answers
   if (r) { closeChoice(); if (typeof world.coopKeuzeStop === 'function') world.coopKeuzeStop(); return r; }
   paint(st, S, st.rounds[Math.min(S.ci, st.rounds.length - 1)]);
   return null;

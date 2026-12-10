@@ -84,7 +84,7 @@ const map = { meta: { landmarks: [] } };
 const all = buildNieuwDefs({ map, walk: (x, y) => ({ x, y, road: null }), drive: (x, y) => ({ x, y, road: null }) });
 ok(all.length === NEW_MISSION_IDS.length, 'buildNieuwDefs returns one def per new mission id', `${all.length}/${NEW_MISSION_IDS.length}`);
 ok(all[base].label === 'Inpakken' && all[base + 3].label === 'Het proefbeleg', 'the defs are in the order of the ids');
-const KINDS = new Set(['board', 'goto', 'hold', 'scene', 'timing']); // V3c (#1460): de kat van M27 is een timing zonder afloop
+const KINDS = new Set(['board', 'goto', 'hold', 'scene', 'timing', 'choice']); // V3c (#1460): de kat van M27 is een timing zonder afloop; M29 de tafelkeuze (10-12)
 const src = fs.readFileSync(new URL('js/missions.js', root), 'utf8') + fs.readFileSync(new URL('js/missions_defs.js', root), 'utf8');
 mine.forEach((d, k) => {
   ok(Number.isFinite(d.start.x) && Number.isFinite(d.start.y), `${d.label}: start`);
@@ -113,7 +113,16 @@ ok(mine[0].stages.map((q) => q.kind).join() === 'hold,hold,scene,timing,goto' &&
 ok(mine[0].stages[3].rounds.length === 3 && mine[0].stages[3].failAt === undefined && mine[0].tagRows['kat-mand'] && mine[0].tagRows['kat-rondje'], 'inpakken: the cat is three rounds that cannot fail, both outcomes have a row');
 ok(mine[1].eggs && mine[1].eggs.from === 1 && mine[1].eggs.failAt === undefined && mine[1].eggs.vracht.label === 'Dozen' && mine[1].eggs.count === 6, 'wisselwoning: six boxes on the egg meter, nothing fails');
 ok(mine[1].vehicle === 'car' && mine[1].lazyStart && mine[1].stages[0].kind === 'board' && mine[1].vehicleModel.name === 'van', 'wisselwoning: a removal van to board and drive');
-ok(mine[2].stages.map((q) => q.kind).join() === 'hold,scene,goto', 'terug: the tables, the party, the hallway');
+ok(mine[2].stages.map((q) => q.kind).join() === 'hold,choice,scene,goto', 'terug: the tables, the long table, the party, the hallway');
+{
+  // M29 de lange tafel (eigenaar 10-12): een keuze zonder gevolg in de stille reeks; Willemien reageert, verder niets
+  const ch = mine[2].stages[1];
+  const opts = ch.rounds.length === 1 ? ch.rounds[0].options : [];
+  ok(ch.rounds.length === 1 && ch.rounds[0].who === 'Willemien' && opts.length >= 2 && opts.length <= 3, 'terug: one question of Willemien, two or three places');
+  ok(opts.every((o) => o.replyWho === 'Willemien' && o.reply && o.reply.split(' ').length <= 12), 'terug: Willemien answers every place in one short line');
+  ok(opts.every((o) => o.ok === undefined && !o.fail && !o.tag) && !ch.wrongFails && !ch.rounds[0].time && !ch.remember, 'terug: no wrong answer, no fail, no tag, no clock: the choice changes nothing');
+  ok(!mine[2].tagRows && !mine[2].remember, 'terug: the result card is the same for every choice');
+}
 ok(mine[3].stages.filter((q) => q.kind === 'hold').length === 3 && mine[3].stages.filter((q) => q.kind === 'scene').length === 3, 'proefbeleg: three bastions held, three scenes (moat, bridge, gate)');
 // the three bastions are told in one scene: the talk slices of M30.4 follow each other and cover every line
 {
