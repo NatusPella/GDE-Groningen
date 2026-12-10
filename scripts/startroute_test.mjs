@@ -98,13 +98,18 @@ ok(/const WARM_START = FLAGS\.warm \|\| !\(FLAGS\.noattract[\s\S]{0,260}FLAGS\.a
 // Prestatiebesluit (trend 0.54 -> nu): het laadscherm houdt het voorwarmen kort; de som van de budgetten mag niet terug naar tientallen seconden.
 const num = (k) => +((new RegExp('const ' + k + ' = ([0-9]+);').exec(main) || [0, 0])[1]);
 ok(/if \(FLAGS\.warmfilm && !world\.loadedFromSave\)/.test(main), 'het voorrijden van de openingsfilm staat standaard uit (?warmfilm, gemeten 19-11: +20 tot 90 s laadtijd, ~400 extra programmas)');
-ok(num('START_WARM_MS') > 0 && num('START_WARM_MS') <= 12000, 'het startgebied voorwarmt hooguit 12 s', num('START_WARM_MS'));
+// Sinds acc5666c9 (S9, #1354, #1487) staat de grens in loadlogic.js: een zachte grens van hooguit 12 s, daarna wacht de start alleen nog
+// zolang grond, wegen of gebouwen vlak om de speler missen (near), tot een harde grens van hooguit 30 s (warmGate).
+const ll = read('game/js/loadlogic.js');
+const llNum = (k) => +((new RegExp('export const ' + k + ' = ([0-9]+);').exec(ll) || [0, 0])[1]);
+ok(llNum('START_WARM_SOFT_MS') > 0 && llNum('START_WARM_SOFT_MS') <= 12000, 'het startgebied voorwarmt hooguit 12 s (zachte grens)', llNum('START_WARM_SOFT_MS'));
+ok(llNum('START_WARM_HARD_MS') >= llNum('START_WARM_SOFT_MS') && llNum('START_WARM_HARD_MS') <= 30000, 'langer alleen voor de buurt, hooguit 30 s (harde grens)', llNum('START_WARM_HARD_MS'));
 ok(num('WARM_BOOT_MS') > 0 && num('WARM_BOOT_MS') <= 15000, 'het hele voorwarmen heeft een harde bovengrens van hooguit 15 s', num('WARM_BOOT_MS'));
 ok(num('INTRO_WARM_MS') > 0 && num('INTRO_WARM_MS') <= 10000 && num('INTRO_TOUR_MS') <= num('INTRO_WARM_MS'), 'de montage-warm is kort en de tour past erin', num('INTRO_WARM_MS') + '/' + num('INTRO_TOUR_MS'));
 ok(/Math\.min\(performance\.now\(\) \+ INTRO_WARM_MS, Math\.max\(t0 \+ WARM_BOOT_MS/.test(main), 'de montage-deadline volgt de totale bovengrens');
 ok(/performance\.now\(\) \+ INTRO_TOUR_SPOT_MS/.test(main), 'elke montageplek krijgt een korte eigen grens');
 
-ok(/const START_WARM_R = \d+;/.test(main) && /const START_WARM_MS = \d+;/.test(main), 'de warm-stap heeft een radius en een harde tijdsgrens');
+ok(/const START_WARM_R = \d+;/.test(main) && /gate = warmGate\(\{ elapsedMs: performance\.now\(\) - t0, calm, calmNeeded: START_WARM_CALM, near \}\)/.test(main), 'de warm-stap heeft een radius en een harde tijdsgrens (warmGate)');
 ok((/const START_WARM_R = (\d+);/.exec(main) || [0, 0])[1] <= 360, 'de startring blijft binnen een redelijke grens (<= 360 m)');
 ok(/window\.__loadMarks\.startWarm/.test(main) && /window\.__loadMarks\.shaders/.test(main) && /warmWorstFrame/.test(main), 'de perf-meting ziet het voorladen, het compileren en het slechtste frame');
 ok(/typeof opts\.warm === 'function'/.test(ss) && /opts\.warm\(\)[\s\S]{0,80}\.then\(finish\)/.test(ss), 'de boot wacht op het voorladen vóór het laadscherm weggaat');
