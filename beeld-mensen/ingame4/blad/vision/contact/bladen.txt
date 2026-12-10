@@ -1,0 +1,2 @@
+blad-01.png: 1920x1080-m-auto-binnen.png, 1920x1080-m-auto-buiten.png, 1920x1080-m-auto-zijkant.png, 1920x1080-m-dialoog-a.png, 1920x1080-m-dialoog-b.png, 1920x1080-m-fiets-achter.png, 1920x1080-m-fiets-stil.png, 1920x1080-m-fiets-zijkant.png, 1920x1080-m-film-a.png
+blad-02.png: 1920x1080-m-film-b.png, 1920x1080-m-film-c.png, 1920x1080-m-menigte-10m.png, 1920x1080-m-menigte-110m.png, 1920x1080-m-menigte-40m.png, 1920x1080-m-menigte-80m.png, 1920x1080-m-straat-speler.png, 1920x1080.png

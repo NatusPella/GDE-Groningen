@@ -1,0 +1,22 @@
+[3104:16700:1123/235056.540:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[3104:16700:1123/235057.965:INFO:CONSOLE:0] "Uncaught TypeError: Failed to resolve module specifier "three/addons/postprocessing/EffectComposer.js". Relative references must start with either "/", "./", or "../".", source: http://127.0.0.1:58387/scripts/qa/binnenview.html (0)
+10889 bytes written to file C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ad51f0a06c72bcc28\beeld-mensen\binnen\binnenview.png
+[21044:8704:1123/235104.727:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[21044:8704:1123/235107.181:INFO:CONSOLE:0] "[.WebGL-0x4de401643e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:57399/scripts/qa/binnenview.html (0)
+[21044:8704:1123/235107.604:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:57399/game/audio/voicelines/hints/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:57399/game/js/errorlog.js (159)
+[21044:8704:1123/235107.604:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:57399/game/audio/voicelines/sms/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:57399/game/js/errorlog.js (159)
+[21044:8704:1123/235107.604:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:57399/game/audio/voicelines/jobs/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:57399/game/js/errorlog.js (159)
+[21044:8704:1123/235107.604:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:57399/game/audio/voicelines/story/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:57399/game/js/errorlog.js (159)
+[21044:8704:1123/235107.605:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:57399/game/audio/voicelines/banter/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:57399/game/js/errorlog.js (159)
+[21044:8704:1123/235107.605:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:57399/game/audio/voicelines/lines/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:57399/game/js/errorlog.js (159)
+193837 bytes written to file C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ad51f0a06c72bcc28\beeld-mensen\binnen\binnenview.png
+[21044:8704:1123/235108.017:ERROR:chrome\browser\web_applications\externally_managed_app_manager.cc:681] https://docs.google.com/spreadsheets/installwebapp?usp=chrome_default from install source 1 failed to install with reason 21
+[8264:20748:1123/235217.150:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[8264:20748:1123/235220.069:INFO:CONSOLE:0] "[.WebGL-0x2fe401416c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:59703/scripts/qa/binnenview.html (0)
+[8264:20748:1123/235220.362:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:59703/game/audio/voicelines/lines/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:59703/game/js/errorlog.js (159)
+[8264:20748:1123/235220.363:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:59703/game/audio/voicelines/sms/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:59703/game/js/errorlog.js (159)
+[8264:20748:1123/235220.363:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:59703/game/audio/voicelines/hints/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:59703/game/js/errorlog.js (159)
+[8264:20748:1123/235220.363:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:59703/game/audio/voicelines/jobs/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:59703/game/js/errorlog.js (159)
+[8264:20748:1123/235220.363:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:59703/game/audio/voicelines/story/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:59703/game/js/errorlog.js (159)
+[8264:20748:1123/235220.364:INFO:CONSOLE:159] "stemmenbank http://127.0.0.1:59703/game/audio/voicelines/banter/: HTTP 404; scènes met deze stemmen blijven stil", source: http://127.0.0.1:59703/game/js/errorlog.js (159)
+199740 bytes written to file C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ad51f0a06c72bcc28\beeld-mensen\binnen\binnenview.png

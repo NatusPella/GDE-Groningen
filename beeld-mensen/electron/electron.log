@@ -1,0 +1,14 @@
+
+[2026-11-23 21:46:10] start locks C:\Users\abuis\gde-locks (slot door de Node-kant)
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+[2026-11-23 21:46:11] [pagina] Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+[2026-11-23 21:46:15] fout TypeError [ERR_INVALID_ARG_TYPE]: The "data" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received undefined
+    at Object.writeFileSync (node:fs:2491:5)
+    at C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ad51f0a06c72bcc28\.tmp-agent\zit_electron.cjs:91:10
