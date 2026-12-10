@@ -3,6 +3,7 @@
 //   node scripts/offstagerun_test.mjs
 import assert from 'node:assert/strict';
 import { OFFSTAGE, buildRun, stepRun, runPose, runTop, projectOnRun, offstageTick } from '../game/js/offstagerun.js';
+import { RIVAL_PACE, RIVAL_RACING, rivalShare, rivalCruise } from '../game/js/pursuerpace.js';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log('ok  ', naam); };
@@ -111,6 +112,29 @@ t('een nieuw doel (de volgende routepost van een chase) geeft een nieuwe rit; zo
   v.wrecked = true;
   assert.equal(offstageTick(v, DT, h), false);
   assert.equal(v.offstage, null);
+});
+
+t('het elastiek van de racer (besluit coördinator): voor jou trager, ver achter iets harder, wie niets doet: vol', () => {
+  const N = RIVAL_PACE.standaard;
+  assert.equal(rivalShare({ lead: 800, racing: false, mode: 'standaard' }), 1, 'niet meedoen: volle cruise');
+  assert.equal(rivalShare({ lead: 800, mode: 'standaard' }), N.far, 'ver voor: far');
+  assert.equal(rivalShare({ lead: 5, mode: 'standaard' }), N.far, 'net voor: far');
+  assert.equal(rivalShare({ lead: -N.back * 0.9, mode: 'standaard' }), N.far, 'net achter: nog far (wie sneller is, houdt een gat)');
+  assert.ok(Math.abs(rivalShare({ lead: -N.back * 2, mode: 'standaard' }) - N.behind) < 1e-9 && N.behind >= 1, 'ver achter: behind');
+  const mid = rivalShare({ lead: -N.back * 1.5, mode: 'standaard' });
+  assert.ok(mid > N.far && mid < N.behind, 'daartussen loopt het op');
+  // de stand: Ontspannen ruimer, Uitdagend strakker
+  assert.ok(RIVAL_PACE.ontspannen.far < N.far && N.far < RIVAL_PACE.uitdagend.far, 'far per stand');
+  assert.ok(RIVAL_PACE.ontspannen.behind <= N.behind && N.behind < RIVAL_PACE.uitdagend.behind, 'behind per stand');
+  assert.equal(rivalShare({ lead: 100, mode: 'onzin' }), N.far, 'onbekende stand: Normaal');
+  // Normaal: ~12 m/s voor jou op 22 m/s cruise (de AI houdt zijn cruise op de dijk; stevig doorrijden is 12 tot 13 m/s)
+  assert.ok(22 * N.far > 11 && 22 * N.far < 12.5, `voor-tempo ${(22 * N.far).toFixed(1)} m/s`);
+  // rivalCruise: stilstaan geeft de volle cruise, rijden het elastiek (tijdconstante 4 s)
+  const st = {};
+  for (let i = 0; i < 300; i++) assert.equal(rivalCruise(st, { base: 22, speed: 0, lead: 900, dt: DT, mode: 'standaard' }), 22);
+  let c = 0;
+  for (let i = 0; i < 600; i++) c = rivalCruise(st, { base: 22, speed: 15, lead: 900, dt: DT, mode: 'standaard' });
+  assert.ok(st.refV > RIVAL_RACING && Math.abs(c - 22 * N.far) < 1e-9, 'rijden: het elastiek');
 });
 
 console.log(`offstagerun_test: ${n} ok`);

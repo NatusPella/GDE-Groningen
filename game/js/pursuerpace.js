@@ -31,3 +31,38 @@ export function pursuerFarStep(farT, d, shake, dt) {
   return d > shake * PURSUER_FAR_SHARE ? farT + dt : Math.max(0, farT - dt * 2);
 }
 export const pursuerGiveUpAfter = (mode) => PURSUER_PACE[cleanDifficulty(mode)].giveUp;
+
+// F3v (#1460, besluit coördinator): het elastiek van een racer die een doel moet halen (M14: de trekker-limo naar de sluis). Zonder
+// elastiek reed hij zijn hele cruise en moest je over de GPS gemiddeld 18 m/s halen. Nu: ligt hij voor (dichter bij de finish dan de
+// voorste speler), of minder dan `back` m achter, dan rijdt hij `far` x zijn cruise; verder achter loopt dat op tot `behind` x zijn
+// cruise op 2 x `back` m. Wie sneller rijdt dan zijn "voor"-tempo komt er dus langs en houdt een gat van minstens `back` m; wie
+// langzamer rijdt, ziet hem uitlopen. Wie niets doet (`racing` onwaar: jouw snelheid gemiddeld onder RIVAL_RACING) krijgt geen
+// elastiek: dan rijdt hij zijn volle cruise en is hij ruim voor de stilstand-stop (softlock) bij de finish. Het tempo werkt op
+// aiOpts.cruise, dus in de verkeers-AI én op papier (offstagerun.js).
+// Waarom `far` 0,55 op Normaal en niet de 0,75 uit het besluit: de verkeers-AI houdt zijn cruise op de dijk vrijwel vast (22 m/s;
+// 0,75 gaf de limo 15,5 m/s gemiddeld over de GPS, een speler met 13,4 m/s verloor). 0,55 is ~12 m/s: wie stevig doorrijdt
+// (12,5 tot 13 m/s gemiddeld) wint, wie rond 9 tot 11 m/s rijdt niet (scripts/aiopts_sim_test.mjs).
+export const RIVAL_PACE = {
+  ontspannen: { far: 0.48, behind: 1, back: 200 },
+  standaard: { far: 0.55, behind: 1.05, back: 150 },
+  uitdagend: { far: 0.65, behind: 1.12, back: 100 },
+};
+export const RIVAL_RACING = 3; // m/s: jouw gemiddelde snelheid (rivalRefStep) vanaf waar je meedoet
+
+// lead: (jouw afstand tot de finish) - (zijn afstand tot de finish), in m: positief = hij ligt voor.
+export function rivalShare({ lead = 0, racing = true, mode } = {}) {
+  if (!racing) return 1;
+  const p = RIVAL_PACE[cleanDifficulty(mode)];
+  return p.far + (p.behind - p.far) * clamp((-lead - p.back) / p.back, 0, 1);
+}
+
+// jouw gemiddelde snelheid, traag bijgewerkt (een bocht of een stoplicht telt niet als stoppen): tijdconstante 4 s
+export function rivalRefStep(ref, speed, dt) {
+  return ref + (Math.abs(speed || 0) - ref) * Math.min(1, dt / 4);
+}
+
+// Eén tik van het elastiek voor de missie en de simulatie: werkt state.refV bij en geeft de cruise voor dit beeld.
+export function rivalCruise(state, { base, speed = 0, lead = 0, dt = 0, mode } = {}) {
+  state.refV = rivalRefStep(state.refV || 0, speed, dt);
+  return base * rivalShare({ lead, racing: state.refV > RIVAL_RACING, mode });
+}

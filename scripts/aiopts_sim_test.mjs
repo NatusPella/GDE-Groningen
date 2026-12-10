@@ -5,7 +5,7 @@
 // echte spawn van de missie, en kijkt per geval: komt hij bij zijn doel, rijdt hij niet door een gebouw of door het water, blijft hij
 // niet hangen, en eindigt de stap (ook als de speler niets doet).
 //   node scripts/aiopts_sim_test.mjs                       (zonder game/world met de provincie: SKIP)
-//   GDE_PREBUILT_WORLD=<map met index-provincie.json> node scripts/aiopts_sim_test.mjs [--verbose] [--alleen=m07,h18,m14rond,m14,m23,amb]
+//   GDE_PREBUILT_WORLD=<map met index-provincie.json> node scripts/aiopts_sim_test.mjs [--verbose] [--alleen=m07,h18,m14rond,m14,m14stevig,m14traag,m23,amb]
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
@@ -58,6 +58,7 @@ const C = await import('../game/js/convoy.js');
 const { convoyPace, convoyLinks, carControls } = await import('../game/js/botlogic.js');
 const { viaAlong } = await import('../game/js/vehicle/traffic.js');
 const E = await import('../game/js/emergency.js');
+const PP = await import('../game/js/pursuerpace.js');
 const { carModel, applyFleetFlags } = await import('../game/js/trafficfleet.js');
 const { identityModel } = await import('../game/js/vehicle_identity.js');
 
@@ -268,8 +269,11 @@ await t('h18', 'H18 trekker-limo, speler doet niets: hij rijdt weg en de stap ei
 // --- M14 De dijk: race tegen Jelles trekker-limo naar de sluis van Delfzijl ---------------------------------------------------
 // rond: alleen de tegels binnen RING_M van de start (zoals in het spel rond een speler die stilstaat), niet langs de hele weg.
 // F3v (#1460): zo zag Electron het: de racer reed 2,4 km van de speler heen en weer aan de rand van de geladen wereld.
+// Het elastiek (pursuerpace.js rivalCruise) zoals updateChaseRace het elk beeld doet: voor jou trager, achter jou iets harder, wie
+// niets doet krijgt zijn volle cruise. rijden: null (doet niets), 'ai' (de verkeers-AI als speler, cruise) of 'gps' (langs de
+// GPS-lijn zoals de spelbot, tot `top` m/s).
 const RING_M = 2400;
-async function m14(spelerRijdt, cruiseSpeler, rond = false) {
+async function m14({ rijden = null, cruise = 0, top = 0, rond = false, mode = 'standaard' } = {}) {
   const defs = buildNieuwDefs({ map, walk, drive });
   const def = defs.find((d) => d.label === 'De dijk');
   const st = def.stages.find((q) => q.kind === 'chase' && q.race);
@@ -287,55 +291,75 @@ async function m14(spelerRijdt, cruiseSpeler, rond = false) {
   assert.ok(rv, 'de racer staat er');
   if (rond) world.watertoets = true;
   const fin = st.finish;
+  const gpsFin = [...weg, [fin.x, fin.y]];
   const m = meter();
-  let rivaal = null, speler = null, papier = 0, natToets = null;
+  const el = {}, base = rv.aiOpts.cruise;
+  let rivaal = null, speler = null, papier = 0, natToets = null, shareSom = 0, n = 0;
   for (let tt = 0; tt < 1500; tt += DT) {
     world.time = tt;
-    rijSpeler(world, pv, DT, spelerRijdt ? { goal: { x: fin.x, y: fin.y }, chase: true, cruise: cruiseSpeler } : null);
+    // (de GPS eindigt op de weg; de finish ligt ernaast, de speler rijdt het laatste stuk erheen zoals naar de marker)
+    if (rijden === 'gps') rijGps(world, pv, DT, gpsFin, speler == null ? top : 0, { x: fin.x, y: fin.y });
+    else rijSpeler(world, pv, DT, rijden === 'ai' ? { goal: { x: fin.x, y: fin.y }, chase: true, cruise } : null);
+    if (rivaal == null) {
+      rv.aiOpts.cruise = PP.rivalCruise(el, { base, speed: pv.speed, lead: d2(pv, fin.x, fin.y) - d2(rv, fin.x, fin.y), dt: DT, mode });
+      shareSom += rv.aiOpts.cruise / base; n++;
+    }
     stap(world, DT);
     if (rv.offstage) papier += DT; // op papier (offstagerun.js): geen weg onder hem, gebouw en water tellen niet
+    else meet(m, rv, DT);
     // in het spel viel hij op papier bij een brug in een niet geladen tegel in het kanaal (de waterlaag is er, de weg niet): de
     // watertoets van de spellus met "overal water" mag een wagen op papier niet laten zinken
     if (rv.offstage && natToets == null) natToets = V.checkVehicleWater(rv, map, world, () => true) || !!rv.sinking;
-    else meet(m, rv, DT);
-    if (verbose && Math.round(tt / DT) % 900 === 0) log(`t=${tt.toFixed(0)} racer (${rv.x.toFixed(0)}, ${rv.y.toFixed(0)}) ${d2(rv, fin.x, fin.y).toFixed(0)} m van de sluis, ${rv.speed.toFixed(1)} m/s, weg ${rv.road ? rv.road.cat + ' ' + (rv.road.name || '') : '-'}, route ${rv.routeEnd ? "ja" : "nee"} plan ${rv.plan ? rv.plan.length : 0}; speler ${d2(pv, fin.x, fin.y).toFixed(0)} m`);
+    if (verbose && Math.round(tt / DT) % 900 === 0) log(`t=${tt.toFixed(0)} racer (${rv.x.toFixed(0)}, ${rv.y.toFixed(0)}) ${d2(rv, fin.x, fin.y).toFixed(0)} m van de sluis, ${rv.speed.toFixed(1)} m/s (cruise ${rv.aiOpts.cruise.toFixed(1)}), ${rv.offstage ? 'papier' : 'weg'}; speler ${d2(pv, fin.x, fin.y).toFixed(0)} m, ${pv.speed.toFixed(1)} m/s`);
     if (rivaal == null && d2(rv, fin.x, fin.y) < (st.rivalRadius || 40)) rivaal = tt;
     if (speler == null && d2(pv, fin.x, fin.y) < (st.radius || 16)) speler = tt;
-    if (rivaal != null && (speler != null || !spelerRijdt)) break;
+    if (rivaal != null && (speler != null || !rijden)) break;
   }
   const len = weg.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - weg[i - 1][0], p[1] - weg[i - 1][1]) : 0), 0);
-  return { m, rivaal, speler, papier, len, wrak: !!rv.wrecked || !!rv.sinking, natToets, top: V.speedCap ? V.speedCap(pv) : pv.model.maxSpeed, afstand: Math.hypot(fin.x - def.start.x, fin.y - def.start.y) };
+  return { m, rivaal, speler, papier, len, deel: n ? shareSom / n : 1, wrak: !!rv.wrecked || !!rv.sinking, natToets, top: V.speedCap ? V.speedCap(pv) : pv.model.maxSpeed, afstand: Math.hypot(fin.x - def.start.x, fin.y - def.start.y) };
 }
+const tijd = (s) => (s == null ? '-' : s.toFixed(0) + ' s');
 // F3v: eerst (de tegels van de latere tests laden de hele weg): alleen de tegels rond de stilstaande speler. De racer gaat buiten
 // beeld op papier verder (offstagerun.js) en is in een echte tijd bij de sluis: gemiddeld 12 tot 24 m/s over de GPS-lengte (volledig
-// geladen rijdt de AI hem in 569 s, 19 m/s). Wie niets doet, verliest dus.
+// geladen rijdt de AI hem in 569 s, 19 m/s). Wie niets doet, verliest dus (zonder elastiek: wie niets doet rijdt niet mee).
 await t('m14rond', 'M14 De dijk, alleen de tegels rond de speler, speler doet niets: de racer haalt de sluis op tijd (verlies)', async () => {
   reseed(30);
-  const r = await m14(false, 0, true);
+  const r = await m14({ rond: true });
   const gem = r.rivaal ? r.len / r.rivaal : 0;
-  log(`${fmtM(r.m)}; racer bij de sluis na ${r.rivaal == null ? '-' : r.rivaal.toFixed(0) + ' s'} (GPS ${(r.len / 1000).toFixed(1)} km, gemiddeld ${gem.toFixed(1)} m/s, ${r.papier.toFixed(0)} s op papier)`);
+  log(`${fmtM(r.m)}; racer bij de sluis na ${tijd(r.rivaal)} (GPS ${(r.len / 1000).toFixed(1)} km, gemiddeld ${gem.toFixed(1)} m/s, ${r.papier.toFixed(0)} s op papier, elastiek ${r.deel.toFixed(2)})`);
   assert.ok(!r.wrak, 'de racer ligt niet in de prak (water of botsing op papier)');
   assert.equal(r.natToets, false, 'op papier zinkt hij niet, ook niet boven water zonder geladen brug');
   assert.ok(r.rivaal != null, 'de racer komt aan, ook buiten de geladen tegels');
   assert.ok(gem >= 12 && gem <= 24, `een echte snelheid (${gem.toFixed(1)} m/s)`);
+  // ruim voor de stilstand-stop van een opdracht (softlock, een kwartier): wie niets doet verliest echt
+  assert.ok(r.rivaal < 750, 'de racer is er ruim voor de stilstand-stop');
   assert.ok(r.papier > 60, 'buiten beeld reed hij op papier');
   assert.equal(r.m.gebouw, 0); assert.equal(r.m.water, 0);
 });
-await t('m14', 'M14 De dijk, speler doet niets: de racer haalt de sluis (de stap eindigt), niet door gebouw of water', async () => {
+await t('m14', 'M14 De dijk, speler doet niets (alle tegels): de racer haalt de sluis, niet door gebouw of water', async () => {
   reseed(31);
-  const r = await m14(false);
-  log(`${fmtM(r.m)}; racer bij de sluis na ${r.rivaal == null ? '-' : r.rivaal.toFixed(0) + ' s'} (${r.afstand.toFixed(0)} m hemelsbreed)`);
+  const r = await m14();
+  log(`${fmtM(r.m)}; racer bij de sluis na ${tijd(r.rivaal)} (${r.afstand.toFixed(0)} m hemelsbreed)`);
   assert.ok(r.rivaal != null, 'de racer komt aan');
   assert.equal(r.m.gebouw, 0); assert.equal(r.m.water, 0);
 });
-await t('m14', 'M14 De dijk, speler rijdt flink door: eerder bij de sluis dan de racer (te winnen)', async () => {
+// Besluit coördinator (F3v): op Normaal wint een speler die stevig doorrijdt met ~12 tot 13 m/s gemiddeld over de GPS; wie duidelijk
+// langzamer rijdt, verliest. De speler rijdt langs de GPS zoals de spelbot (rijGps) tot `top`; het gemiddelde is GPS-lengte / tijd.
+const M14_STEVIG_TOP = 14, M14_TRAAG_TOP = 12;
+await t('m14stevig', 'M14 De dijk, Normaal, speler rijdt stevig door (~12 tot 13 m/s gemiddeld): te winnen', async () => {
   reseed(32);
-  const r0 = await m14(true, 99);
-  log(`speler-top ${r0.top.toFixed(1)} m/s`);
-  reseed(32);
-  const r = await m14(true, r0.top * 0.85);
-  log(`${fmtM(r.m)}; racer ${r.rivaal == null ? '-' : r.rivaal.toFixed(0) + ' s'}, speler (85% van zijn top) ${r.speler == null ? '-' : r.speler.toFixed(0) + ' s'}`);
-  assert.ok(r.speler != null && (r.rivaal == null || r.speler < r.rivaal), 'te winnen zonder perfect te rijden');
+  const r = await m14({ rijden: 'gps', top: M14_STEVIG_TOP });
+  const gem = r.speler ? r.len / r.speler : 0;
+  log(`${fmtM(r.m)}; speler ${tijd(r.speler)} (gemiddeld ${gem.toFixed(1)} m/s, top ${M14_STEVIG_TOP}), racer ${tijd(r.rivaal)}, elastiek gemiddeld ${r.deel.toFixed(2)}`);
+  assert.ok(gem > 0 && gem <= 13.5, `stevig, niet perfect: ${gem.toFixed(1)} m/s gemiddeld`);
+  assert.ok(r.speler != null && (r.rivaal == null || r.speler < r.rivaal), 'te winnen met ~12 tot 13 m/s gemiddeld');
+});
+await t('m14traag', 'M14 De dijk, Normaal, speler rijdt traag (rond 10 m/s gemiddeld): de racer is eerder', async () => {
+  reseed(33);
+  const r = await m14({ rijden: 'gps', top: M14_TRAAG_TOP });
+  const gem = r.speler ? r.len / r.speler : 0;
+  log(`${fmtM(r.m)}; speler ${tijd(r.speler)} (gemiddeld ${gem.toFixed(1)} m/s, top ${M14_TRAAG_TOP}), racer ${tijd(r.rivaal)}, elastiek gemiddeld ${r.deel.toFixed(2)}`);
+  assert.ok(r.rivaal != null && (r.speler == null || r.rivaal < r.speler), 'wie traag rijdt verliest: het elastiek maakt hem geen slak');
 });
 
 // --- M23 De colonne: de vrienden van Oma volgen de snackwagen naar Aduard, Hoogkerk en de Grote Markt ---------------------------
