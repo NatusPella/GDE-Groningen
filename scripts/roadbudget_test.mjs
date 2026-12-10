@@ -87,7 +87,8 @@ ok(/roadHeavyGate\.allowed\(built, streamStat\.r, performance\.now\(\)\)/.test(s
 ok(/roadSyncStats/.test(src) && /maxPerFrame/.test(src), 'de teller staat klaar');
 // S9 (#1354): achter een dicht scherm (laadscherm van een sprong, opstartscherm) bouwen de wegen met het sprongbudget en zonder rust tussen zware wegen
 {
-  ok(/if \(heavy && !coveredLoading && !roadHeavyGate\.allowed\(/.test(src), 'dicht scherm: de rust tussen zware wegen geldt niet');
+  ok(/if \(heavy && !coveredLoading && !jumpLoading && !roadHeavyGate\.allowed\(/.test(src), 'dicht scherm: de rust tussen zware wegen geldt niet');
+  // F4b (#1460): ook onder het zwart van een cutscenepoort (jumpLoading) wordt niet getekend: dan evenmin rust (Bourtange: tientallen zware wegen)
   ok(/const rush = jumpLoading \|\| coveredLoading;/.test(src) && /rush \? ROAD_BUILD_MS \* 4/.test(src), 'dicht scherm: het sprongbudget voor wegen');
   const { isCoveredLoading } = await import('../game/js/scene3d.js').catch(() => ({}));
   if (isCoveredLoading) {
