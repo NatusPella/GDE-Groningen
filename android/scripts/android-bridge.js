@@ -52,11 +52,14 @@
     (document.activeElement && document.activeElement !== document.body ? document.activeElement : window).dispatchEvent(ev);
   };
   const escape = () => { key('keydown'); key('keyup'); };
+  const pauseOpen = () => !!document.querySelector('#pause-menu.visible');
   App.addListener('backButton', escape);
   let hidden = false;
   App.addListener('appStateChange', (s) => {
-    // terug uit de achtergrond: niets doen, de speler zit al in het pauzemenu
-    if (!s.isActive && !hidden) { hidden = true; escape(); } else if (s.isActive) hidden = false;
+    // terug uit de achtergrond: niets doen, de speler zit al in het pauzemenu.
+    // F4o: Escape wisselt het pauzemenu. Stond het al open (de speler pauzeerde zelf, of het spel opende het al bij
+    // visibilitychange, pausemenu.js), dan sloot deze Escape het weer en liep het spel op de achtergrond door.
+    if (!s.isActive && !hidden) { hidden = true; if (!pauseOpen()) escape(); } else if (s.isActive) hidden = false;
   });
   // saves live in localStorage of the WebView: ask for storage Android may not evict
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* niet erg */ }

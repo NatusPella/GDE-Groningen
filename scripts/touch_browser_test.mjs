@@ -3,7 +3,9 @@
 // voertuigsoort bewijst dit met echte aanrakingen (Input.dispatchTouchEvent) dat:
 //   - elke knop >= 48 px raakvlak heeft, binnen de veilige randen blijft en niets over elkaar ligt;
 //   - de stick en een knop tegelijk werken (multi-touch) en loslaten alles loslaat;
-//   - de pagina niet scrolt of zoomt en een lang indrukken geen contextmenu opent.
+//   - de pagina niet scrolt of zoomt en een lang indrukken geen contextmenu opent;
+//   - (F4o) Zenders achter Meer opent het echte zenderwiel (actionradialui.js), dat binnen het scherm past, vakken van >= 48 px heeft,
+//     een tik op een vak kiest en een tik naast het wiel sluit.
 // Schrijft beelden naar .scr/mobiel-touch/ (uit te zetten met --geen-beeld). Zonder Chrome of zonder three.js (THREE=<pad>, of een gestaged spel): SKIP.
 //   node scripts/touch_browser_test.mjs [--out=<map>] [--poort=9161]
 import http from 'node:http';
@@ -40,6 +42,18 @@ window.__t = { log, held, input, world: { time: 10, minigameUntil: 0, player: { 
 window.__t.setVehicle = (kind, speed) => { window.__t.world.player.inVehicle = kind ? { speed, isBus: kind === 'bus', isHeli: kind === 'heli', isPlane: kind === 'plane' } : null; };
 const { initTouch } = await import('/game/js/touch.js');
 window.__t.on = initTouch(input, window.__t.world, { menuOpen: () => false });
+// F4o: het zenderwiel zoals radio.js het opent (dezelfde pagina's uit radiocontrol.js, de echte zenders), getekend door actionradialui.js
+const AR = await import('/game/js/actionradial.js');
+const { initActionRadialUi } = await import('/game/js/actionradialui.js');
+const { radioDialPages, radioDialRow, radioDialResult } = await import('/game/js/radiocontrol.js');
+const { CHANNELS } = await import('/game/js/radiochannels.js');
+initActionRadialUi();
+window.__t.AR = AR;
+window.__t.radio = [];
+AR.setRadialAction('radiowiel', () => {
+  const pages = radioDialPages(CHANNELS.map((c) => ({ id: c.id, name: c.name, dj: c.dj, sub: c.sub, status: 'open', frequency: c.frequency })), { currentId: 'gmusic', on: true });
+  return AR.openRadialPages('radio', pages, { sel: radioDialRow(pages), runner: (it) => window.__t.radio.push(radioDialResult(it)) });
+});
 window.__ready = true;
 </script></body></html>`;
 
@@ -89,6 +103,7 @@ const SCREENS = [
   { naam: 'klein-staand-360x800', w: 360, h: 800, safe: { top: 24, bottom: 0, left: 0, right: 0 } },
   { naam: 'klein-liggend-800x360', w: 800, h: 360, safe: { top: 0, bottom: 0, left: 0, right: 0 } },
   { naam: 'tablet-staand-768x1024', w: 768, h: 1024, safe: { top: 24, bottom: 20, left: 0, right: 0 } },
+  { naam: 'android-staand-412x915', w: 412, h: 915, safe: { top: 24, bottom: 0, left: 0, right: 0 } },
 ];
 const VOERTUIGEN = [['voet', null, 0], ['auto-rijdend', 'auto', 12], ['auto-stil', 'auto', 0], ['bus', 'bus', 5], ['heli', 'heli', 0], ['vliegtuig', 'plane', 30]];
 
@@ -177,6 +192,50 @@ try {
       const lg = await ev('window.__t.log');
       ok(lg.some((e) => e[1] === true) && lg.some((e) => e[1] === false) && (await ev('window.__t.held.size')) === 0, `${sc.naam}: een tik op ${pan[0].n} drukt de toets in en laat hem weer los`, lg);
       ok(!(await ev(`document.querySelector('#touch-ui .t-panel').classList.contains('open')`)), `${sc.naam}: het Meer-paneel sluit na een tik`);
+    }
+
+    // --- F4o: de radio in de auto. Radio en Zenders staan achter Meer; Zenders opent het zenderwiel, dat past en met de vinger werkt
+    const tik = async (x, y, idn = 7, houd = 0) => { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: idn }] }); if (houd) await sleep(houd); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+    ok(pan.some((r) => r.n === 'Radio') && pan.some((r) => r.n === 'Zenders'), `${sc.naam}: in de auto staan Radio en Zenders achter Meer`, pan.map((r) => r.n));
+    await tik(meer.x, meer.y); await sleep(100);
+    const zb = await ev(`(() => { const e = [...document.querySelectorAll('#touch-ui .t-panel .t-btn')].find((x) => x.getAttribute('aria-label') === 'Zenders'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    if (zb) {
+      // een trage tik (0,5 s, zoals op een telefoon die het druk heeft): de klik na het loslaten mag het wiel niet meteen sluiten
+      await tik(zb.x, zb.y, 7, 500); await sleep(450); // het wiel stempelt open (--ds-m-lang)
+      const wiel = await ev(`(() => { const w = document.getElementById('radio-wiel'); if (!w || w.style.display === 'none') return null; const r = w.querySelector('.rw-wrap').getBoundingClientRect();
+        const vakken = [...w.querySelectorAll('.rw-vak[data-pw]')].map((g) => { const b = g.getBoundingClientRect(); return { i: +g.getAttribute('data-pw'), naam: (g.querySelector('.rw-naam') || {}).textContent || '', x: b.x, y: b.y, w: b.width, h: b.height }; });
+        const fs = [...w.querySelectorAll('.rw-naam')].map((t) => t.getBoundingClientRect().height);
+        return { x: r.x, y: r.y, w: r.width, h: r.height, vakken, minNaam: Math.min(...fs), open: w.classList.contains('rw-open') }; })()`);
+      ok(wiel && wiel.open, `${sc.naam}: Zenders opent het zenderwiel`, wiel);
+      if (wiel) {
+        ok(wiel.x >= -0.5 && wiel.y >= -0.5 && wiel.x + wiel.w <= sc.w + 0.5 && wiel.y + wiel.h <= sc.h + 0.5, `${sc.naam}: het zenderwiel past op het scherm`, [wiel.x, wiel.y, wiel.w, wiel.h]);
+        ok(wiel.vakken.length >= 3 && wiel.vakken.some((v) => v.naam === 'Uit'), `${sc.naam}: het wiel heeft zenders en Uit`, wiel.vakken.map((v) => v.naam));
+        for (const v of wiel.vakken) ok(Math.min(v.w, v.h) >= 47.5, `${sc.naam}: vak ${v.naam} is minstens 48 px om op te tikken (${Math.round(v.w)}x${Math.round(v.h)})`);
+        ok(wiel.minNaam >= 9.5, `${sc.naam}: de zendernamen zijn leesbaar (regel minstens 10 px hoog)`, wiel.minNaam);
+        const voet = await ev(`(() => { const z = (q) => { const e = document.querySelector('#radio-wiel ' + q); return e ? getComputedStyle(e).display !== 'none' : null; }; return { tik: z('.rw-tik'), toets: z('.rw-toets') }; })()`);
+        ok(voet.tik === true && voet.toets === false, `${sc.naam}: onder het wiel staat wat de vinger doet, niet welke toets`, voet);
+        if (BEELD && ['android-staand-412x915', 'klein-liggend-800x360'].includes(sc.naam)) fs.writeFileSync(path.join(OUT, `${sc.naam}-zenderwiel.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+        // een tik op een ander vak (niet het midden van het wiel: het middelpunt van het vak ligt op de ring) kiest die zender
+        const doel = wiel.vakken.find((v) => v.naam && v.naam !== 'G-Music' && v.naam !== 'Uit');
+        const cx = wiel.x + wiel.w / 2, cy = wiel.y + wiel.h / 2;
+        const vx = doel.x + doel.w / 2, vy = doel.y + doel.h / 2;
+        const k = 0.8; // iets naar binnen vanaf het midden van de omhullende rechthoek: op de ring, niet erbuiten
+        await ev('window.__t.radio.length = 0');
+        await tik(cx + (vx - cx) * k, cy + (vy - cy) * k); await sleep(150);
+        const keus = await ev('window.__t.radio');
+        ok(keus.length === 1 && keus[0] && keus[0].type === 'zender', `${sc.naam}: een tik op ${doel.naam} kiest die zender`, keus);
+        ok(!(await ev('window.__t.AR.radialIsOpen()')), `${sc.naam}: na de keuze is het wiel dicht`);
+        // opnieuw open en naast het wiel tikken: dicht zonder keuze
+        // meteen na de keuze (het wiel vervaagt nog) gaat een tik op Meer gewoon naar Meer
+        await tik(meer.x, meer.y); await sleep(100);
+        ok(await ev(`document.querySelector('#touch-ui .t-panel').classList.contains('open')`), `${sc.naam}: een tik op Meer direct na de keuze opent Meer (het vervagende wiel vangt hem niet)`);
+        await tik(zb.x, zb.y); await sleep(450);
+        ok(await ev('window.__t.AR.radialIsOpen()'), `${sc.naam}: het wiel gaat een tweede keer open`);
+        await ev('window.__t.radio.length = 0');
+        const naast = sc.h > sc.w ? [sc.w / 2, Math.max(sc.safe.top + 4, wiel.y - 30)] : [Math.max(4, wiel.x - 30), sc.h / 2];
+        await tik(naast[0], naast[1]); await sleep(150);
+        ok(!(await ev('window.__t.AR.radialIsOpen()')) && (await ev('window.__t.radio.length')) === 0, `${sc.naam}: een tik naast het wiel sluit het zonder keuze`, naast);
+      }
     }
 
     // --- pagina: geen scroll, geen zoom, geen contextmenu

@@ -33,6 +33,12 @@ const CSS = `
   background: color-mix(in srgb, var(--ds-c-ink-inkt) 45%, transparent);
   opacity: 0; transition: opacity var(--ds-m-lang) var(--ds-m-uit); }
 #radio-wiel.rw-open { opacity: 1; }
+/* F4o: het wiel dat wegvervaagt vangt geen tik meer (het lag nog ~0,3 s over het scherm en at de volgende tik op Meer of een knop) */
+#radio-wiel:not(.rw-open) { pointer-events: none; }
+/* F4o: op een aanraakscherm zegt de regel onder het wiel wat de vinger doet, niet welke toets */
+#radio-wiel .rw-tik { display: none; }
+html.touch-device #radio-wiel .rw-toets { display: none; }
+html.touch-device #radio-wiel .rw-tik { display: inline; }
 #radio-wiel .rw-col { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
 #radio-wiel .rw-wrap { position: relative; width: min(600px, 80vh, 94vw); aspect-ratio: 1; transform: scale(0.88) rotate(-8deg); transition: transform var(--ds-m-lang) var(--ds-m-stempel); }
 #radio-wiel.rw-open .rw-wrap { transform: none; }
@@ -72,7 +78,7 @@ function ensureStyle() {
 }
 
 // de regel onder het wiel: loslaten of Enter kiest, Esc sluit (op een controller zijn dit A en B)
-const wheelFooter = () => `<div class="rw-voet"><span>${glyphHtml('N')} loslaten of ${glyphHtml('ENTER')} kiest</span><span>${glyphHtml('ESC')} sluit</span></div>`;
+const wheelFooter = () => `<div class="rw-voet"><span class="rw-toets">${glyphHtml('N')} loslaten of ${glyphHtml('ENTER')} kiest</span><span class="rw-toets">${glyphHtml('ESC')} sluit</span><span class="rw-tik">Tik op een zender of Uit; tik ernaast om te sluiten</span></div>`;
 
 const rowHtml = (it, i, sel) => {
   const cls = `pw-rij${sel === i ? ' pw-sel' : ''}${it.active ? ' pw-actief' : ''}${it.disabled ? ' pw-uit' : ''}`;
@@ -99,7 +105,10 @@ export function radialHtml(m) {
     `<div class="pw-voet"><span>${glyphHtml('ENTER')} kiest</span><span>${glyphHtml('ESC')} sluit</span>${pagina}</div>`;
 }
 
-let wheelEl = null, wheelTimer = 0, wheelSig = '', closeTimer = 0;
+let wheelEl = null, wheelTimer = 0, wheelSig = '', closeTimer = 0, pressedHere = false;
+// F4o: een tik op een aanraakscherm (Zenders achter Meer, of de hint "Tik hier: radiowiel") geeft na het loslaten nog een klik op de plek
+// van de vinger. Het wiel staat dan al open en die klik viel naast het wiel: hij sloot het meteen weer. Een klik telt daarom alleen als
+// de vinger of de muis ook óp het wiel begon (pointerdown na het openen); een tijdgrens was te krap op een trage telefoon.
 // F3q: het wiel blijft staan zolang dezelfde zenders erin staan; een andere keuze zet alleen de klassen en het midden om, zodat het
 // gekozen vak vloeiend naar buiten schuift (een nieuwe innerHTML per stickbeweging brak elke overgang af)
 const signature = (m) => (m.items || []).map((it) => it.id + (it.active ? '*' : '')).join('|') + '#' + m.page;
@@ -110,8 +119,10 @@ function drawWheel(m) {
     wheelEl = document.createElement('div'); wheelEl.id = 'radio-wiel'; wheelEl.setAttribute('role', 'dialog'); wheelEl.setAttribute('aria-label', 'Radiowiel');
     wheelEl.dataset.padCtx = 'menu';
     document.body.appendChild(wheelEl);
+    wheelEl.addEventListener('pointerdown', () => { pressedHere = true; });
     wheelEl.addEventListener('click', (e) => {
-      if (!radialIsOpen()) return;
+      if (!radialIsOpen() || !pressedHere) return;
+      pressedHere = false;
       const b = e.target.closest && e.target.closest('[data-pw]');
       if (b) radialPick(Number(b.getAttribute('data-pw')));
       else if (!(e.target.closest && e.target.closest('.rw-wrap, .rw-voet'))) closeRadial(); // een tik naast het wiel sluit het
@@ -130,7 +141,7 @@ function drawWheel(m) {
   wheelSig = sig;
   wheelEl.style.display = '';
   wheelEl.innerHTML = '<div class="rw-col">' + radialHtml(m) + '</div>';
-  if (!open) { wheelEl.classList.remove('rw-open'); void wheelEl.offsetWidth; wheelEl.classList.add('rw-open'); } // het wiel stempelt open
+  if (!open) { pressedHere = false; wheelEl.classList.remove('rw-open'); void wheelEl.offsetWidth; wheelEl.classList.add('rw-open'); } // het wiel stempelt open
   // wat er draait verandert terwijl het wiel open staat: alleen het midden wordt ververst (de vakken blijven staan, zodat een klik niet verloren gaat)
   if (!wheelTimer && typeof setInterval === 'function') {
     wheelTimer = setInterval(() => {

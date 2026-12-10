@@ -226,14 +226,15 @@ ok(labelFor('trekker', 'x') === 'Ontkoppelen' && labelFor('pigeon', 'x') === 'Me
   // landschap: de linkerkolom (Rennen, Vuur, Hef, Rem) begint rechts van de kaart
   const mm = hudMinimap({ width: 800, height: 360 });
   const rs = touchRects('vehicle', { width: 800, height: 360 });
+  // F4o: de auto heeft links Vuur en Rem; Hef (T) hoort bij de trekker en deed in een auto niets
   const links = rs.filter((r) => ['Vuur', 'Hef', 'Rem'].includes(r.name));
-  ok(links.length === 3, '800x360: de drie linkerknoppen van de auto staan er', rs.map((r) => r.name));
+  ok(links.length === 2 && !rs.some((r) => r.name === 'Hef'), '800x360: de linkerknoppen van de auto staan er (Vuur, Rem; geen Hef)', rs.map((r) => r.name));
   ok(links.every((r) => !hit(r, mm)), '800x360: geen aanraakknoop raakt de minimap', links.map((r) => [r.name, Math.round(r.x), Math.round(r.y), Math.round(r.w)]));
   ok(links.every((r) => r.x >= mm.x + mm.w), '800x360: de linkerknoppen beginnen rechts van de minimap', { kaart: mm, knoppen: links.map((r) => Math.round(r.x)) });
   // portret: dezelfde kolom zakt tot boven de kaart, met de onderkant vrij
   const pmm = hudMinimap({ width: 360, height: 800 });
   const prs = touchRects('vehicle', { width: 360, height: 800 }).filter((r) => ['Vuur', 'Hef', 'Rem'].includes(r.name));
-  ok(prs.length === 3 && prs.every((r) => !hit(r, pmm) && r.y + r.h <= pmm.y + 0.5), '360x800: de balk houdt bovenaan op waar de minimap begint', prs.map((r) => [r.name, Math.round(r.y + r.h), Math.round(pmm.y)]));
+  ok(prs.length === 2 && prs.every((r) => !hit(r, pmm) && r.y + r.h <= pmm.y + 0.5), '360x800: de balk houdt bovenaan op waar de minimap begint', prs.map((r) => [r.name, Math.round(r.y + r.h), Math.round(pmm.y)]));
   // en de bedrading: touch.js rekent met dezelfde leftOffset als touchRects
   ok(/leftOffset\(/.test(touchSrc) && /off\.right/.test(touchSrc) && /off\.up/.test(touchSrc), 'touch.js past leftOffset toe, net als touchRects');
   ok(/const dx = side === 'left' \? off\.right : 0/.test(touchSrc), 'touch.js schuift alleen de linkerkolom; de rechterkolom blijft aan de rand');
@@ -244,6 +245,32 @@ ok(labelFor('trekker', 'x') === 'Ontkoppelen' && labelFor('pigeon', 'x') === 'Me
   ok(leftStrip({ width: 360, height: 800 }) === Math.ceil(bovenaan), '360x800: de strook begint bij de bovenkant van de balk', { strook: leftStrip({ width: 360, height: 800 }), bovenaan });
   ok(/--t-left-top/.test(touchSrc) && /leftStrip\(/.test(touchSrc), 'touch.js zet de strook voor de HUD-tekst');
   ok(/--t-left-top[^;]*\/ var\(--ui/.test(touchSrc), 'de HUD-tekst schuift boven de strook, in HUD px (de zoom telt mee)');
+}
+
+// F4o: een knop die niets doet hoort niet op het scherm. T is in een auto, op een fiets en een motor alleen het zinnenwiel van Samen spelen;
+// de hef is van de trekker. Die houdt hem.
+for (const c of ['vehicle', 'bike', 'motorbike']) ok(!touchPlan(c).some((b) => b.action === 't') && !touchMore(c).some((m) => m.action === 't'), c + ': geen Hef-knop (T doet daar solo niets)', touchPlan(c).map((b) => b.label));
+ok(touchPlan('trekker').some((b) => b.action === 't' && b.label === 'Hef'), 'de trekker houdt Hef');
+
+// --- de radio met de vinger (F4o, kwaliteitsronde 0.70) ---------------------------------------------------------------------------
+// De controller heeft de radio in een voertuig alleen in het acties-wiel (Overzicht vasthouden); dat wiel bestaat op een aanraakscherm
+// niet, dus had de aanraakbediening in geen enkel voertuig een radio. Nu staan Radio (N: volgende zender, of aan) en Zenders (het
+// zenderwiel, met Uit) achter Meer in elke situatie met een radio, en nergens waar hij niet hoort.
+{
+  const { WHEEL_ITEMS } = await import('../game/js/controls.js');
+  const radioCtx = WHEEL_ITEMS.find((it) => it.id === 'zenderwiel').ctx;
+  for (const c of [...radioCtx, 'bike', 'motorbike']) {
+    const more = touchMore(c);
+    ok(more.filter((m) => m.action === 'n').length === 1 && more.some((m) => m.action === 'n' && m.label === 'Radio'), c + ': Radio (N) staat één keer achter Meer', more.map((m) => m.label));
+    ok(more.some((m) => m.action === '@radiowiel' && m.label === 'Zenders'), c + ': Zenders (het zenderwiel) staat achter Meer', more.map((m) => m.label));
+  }
+  for (const c of ['minigame', 'coopvraag', 'voetbal', 'menu', 'cutscene', 'klokken', 'pannenkoek']) ok(!touchMore(c).some((m) => m.action === '@radiowiel'), c + ': geen Zenders (daar is geen radio of is N iets anders)');
+  ok(touchMore('coopvraag').every((m) => m.action !== 'n'), 'coopvraag: N blijft Nee, niet ook de radio');
+  ok(touchSrc.includes("a === '@radiowiel') { if (down) runRadialAction('radiowiel'); }"), 'touch.js opent bij Zenders het zenderwiel (runRadialAction)');
+  const radialSrc = readFileSync(new URL('../game/js/actionradial.js', import.meta.url), 'utf8');
+  ok(radialSrc.includes('export function runRadialAction(name)'), 'actionradial.js kan een actie zonder het wiel starten');
+  const radioSrc = readFileSync(new URL('../game/js/radio.js', import.meta.url), 'utf8');
+  ok(radioSrc.includes("setRadialAction('radiowiel'"), 'radio.js zet de actie radiowiel (wat Zenders opent)');
 }
 
 if (fail) { console.log(`${fail} van ${n} controles gefaald`); process.exit(1); }

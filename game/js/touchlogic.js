@@ -4,7 +4,7 @@ import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achte
 // device, the virtual stick, camera swipes and which on-screen buttons a
 // situation gets. The buttons are the controller's slots (controls.js
 // PAD_MAPS), so touch drives exactly the actions the gamepad and keyboard do.
-import { PAD_MAPS, GAME_PAD_CTX, tokenKey, coopVraag } from './controls.js';
+import { PAD_MAPS, GAME_PAD_CTX, tokenKey, coopVraag, WHEEL_ITEMS } from './controls.js';
 import { playerBusy } from './busy.js';
 import { uiScaleFor } from './hudlook.js';
 
@@ -65,7 +65,7 @@ const LABELS = {
   // in de bus heten de bumpers Deuren (O) en Knielen (K), precies zoals de hint ze noemt
   e: { _: 'Gebruik', voetbal: 'Lange pass', pannenkoek: 'Appel', klokken: 'Volgend', plane: 'Roer rechts' }, f: { _: 'Instappen', voetbal: 'Pass' }, h: 'Toeter', l: 'Sirene', q: { _: 'Achterom', voetbal: 'Wissel', pannenkoek: 'Stroop', klokken: 'Vorig', plane: 'Roer links' }, n: { _: 'Radio', coopvraag: 'Nee' }, m: 'Kaart', o: { _: 'Overslaan', bus: 'Deuren', train: 'Deuren' }, k: { _: 'Kusje', bus: 'Knielen', train: 'Waak', plane: 'Kleppen' },
   // #495: de twee acties die het pad erbij kreeg, zodat de knop op aanraakbediening ook een naam heeft
-  i: { _: 'Hengelen', skutsje: 'Hengelen', vehicle: 'Hengelen' }, t: { _: 'Hef', train: 'Rondlopen' }, b: 'Bij de groep',
+  i: { _: 'Hengelen', skutsje: 'Hengelen', vehicle: 'Hengelen' }, t: { _: 'Hef', train: 'Rondlopen', vehicle: '', bike: '', motorbike: '' }, b: 'Bij de groep',
   // #151: dezelfde toets doet op de trekker iets anders dan op de grond, en J heet bij een vraag van Samen spelen geen
   // koppeling maar "Ja": de knop zegt wat hij daar doet, net als op het pad en in de hintregel van het spel
   x: { _: 'Mens', trekker: 'Ontkoppelen' }, g: { _: 'Dienst', trekker: 'Aftakas', plane: 'Gestel' }, j: { _: 'Koppeling', coopvraag: 'Ja' },
@@ -81,6 +81,7 @@ const LABELS = {
   '@fire': 'Vuur', '@aim': 'Richt', '@gas': 'Gas', '@brake': 'Rem', '@wheel+': 'Wapen', '@wheel-': 'Wapen',
 };
 
+// (t in een auto, op een fiets of een motor: leeg. T is daar alleen het zinnenwiel van Samen spelen; de hef hoort bij de trekker, F4o.)
 export function labelFor(ctx, action) {
   const l = LABELS[action];
   if (l && typeof l === 'object') return l[ctx] ?? l._ ?? '';
@@ -177,7 +178,7 @@ export const TOUCH_ICONS = ICONS;
 const PH_TOUCH = {
   Spring: 'pijl_omhoog', Omhoog: 'pijl_omhoog', Omlaag: 'pijl_omlaag', Hoger: 'pijl_omhoog', Lager: 'pijl_omlaag', Vlieg: 'vliegtuig',
   Stop: 'stop', Start: 'afspelen', Overslaan: 'vooruit', Volgend: 'vooruit', Vuur: 'doel', Doel: 'doel', Richt: 'oog', Gebruik: 'hand',
-  Rennen: 'rennen', Sprint: 'rennen', Kusje: 'hart', Kaart: 'kaart', Radio: 'muziek', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
+  Rennen: 'rennen', Sprint: 'rennen', Kusje: 'hart', Kaart: 'kaart', Radio: 'muziek', Zenders: 'koptelefoon', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
   Achteruit: 'pijl_omlaag', Pauze: 'pauze', Meer: 'rooster', Alarm: 'waarschuwing', Noodrem: 'waarschuwing', Toeter: 'geluid', Gas: 'toerental', Film: 'camera',
   OK: 'vinkje', Ja: 'vinkje', Kies: 'vinkje', Nee: 'kruis', Dienst: 'schild', Links: 'pijl_links', Rechts: 'pijl_rechts',
   Linkerhand: 'pijl_links', Rechterhand: 'pijl_rechts', Mens: 'speler', 'Zeil vieren': 'zeilboot',
@@ -454,8 +455,18 @@ export function touchMore(ctx) {
     seen.add(id);
     out.push({ slot, action, label });
   }
+  // De radio (F4o, kwaliteitsronde 0.70): de controller heeft hem in een voertuig alleen in het acties-wiel (Overzicht vasthouden), en
+  // dat wiel bestaat op een aanraakscherm niet. Daarom staat hij in elke situatie met een radio achter Meer: Radio is een tik op N
+  // (de volgende zender; staat hij uit, dan gaat hij aan) en Zenders opent het zenderwiel, met een vak per zender en Uit (tik kiest,
+  // een tik naast het wiel sluit). Zo zijn wisselen, vorige, aan of uit en het wiel ook met de vinger te doen.
+  if (RADIO_CTX.has(padCtx(ctx))) {
+    if (!seen.has('n')) out.push({ slot: 'radio', action: 'n', label: labelFor(ctx, 'n') || 'Radio' });
+    out.push({ slot: 'radio', action: '@radiowiel', label: 'Zenders' });
+  }
   return out;
 }
+// de situaties waarin de radio bestaat: dezelfde als het zenderwiel van het acties-wiel (controls.js WHEEL_ITEMS)
+const RADIO_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'zenderwiel') || { ctx: [] }).ctx);
 
 // What a key hint (the token a keycap shows, 'E', 'Spatie') says on touch:
 // the label of the on-screen button for it, or '' when there is none.

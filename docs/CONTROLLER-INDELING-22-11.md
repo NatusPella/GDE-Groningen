@@ -30,7 +30,7 @@ Gegenereerd met `node scripts/controller_ingame_doc.mjs --schrijf` uit `game/js/
 | Menu | Pauzemenu en telefoon | ESC |  |
 | L3 | Rennen | SHIFT |  |
 | R3 | Volgend doelwit, spelerslijst | TAB |  |
-| D-pad ↑ | Radio aan of uit | N | Bij de groep komen (B) |
+| D-pad ↑ | Volgende zender (vasthouden: zenders kiezen) | N | Bij de groep komen (B) |
 | D-pad ↓ | Kusje | K | Roepen: Help! (8) |
 | D-pad ← | Verhaalstap overslaan | O | Roepen: Kom hier (7) |
 | D-pad → | Lak of garagemenu | R | Wijzen: Kijk daar (9) |
@@ -56,7 +56,7 @@ Wiel, Wapens: Slaan (1), Pistool (2), Geweer (3), Gooien (4).
 | Menu | Pauzemenu en telefoon | ESC |  |
 | L3 | Rennen | SHIFT |  |
 | R3 | Volgend doelwit, spelerslijst | TAB |  |
-| D-pad ↑ | Radio aan of uit | N | Bij de groep komen (B) |
+| D-pad ↑ | Volgende zender (vasthouden: zenders kiezen) | N | Bij de groep komen (B) |
 | D-pad ↓ | Kusje | K | Roepen: Help! (8) |
 | D-pad ← | Verhaalstap overslaan | O | Roepen: Kom hier (7) |
 | D-pad → | Lak of garagemenu | R | Wijzen: Kijk daar (9) |
@@ -496,8 +496,8 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Camera | Filmcamera | V | Wiel | Wiel | Wiel | Wiel | D-pad ↓ | Wiel | Wiel | D-pad ↓ | - | - | - |
 | Camera | Eerste persoon aan of uit | C | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - |
 | Camera | Cabinecamera (trein) | C | - | - | - | - | - | - | - | - | - | - | Wiel |
-| Radio | Radio aan of uit | N | D-pad ↑ | D-pad ↑ | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
-| Radio | Volgende zender (Shift + N) | Shift + N | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
+| Radio | Volgende zender (vasthouden: zenders kiezen) | N | D-pad ↑ | D-pad ↑ | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
+| Radio | Radio aan of uit (Shift + N) | Shift + N | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
 | Radio | Vorige zender (Alt + N) | Alt + N | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
 | Voertuig | Toeteren | H | - | - | X | X | X | X | X | - | - | - | X |
 | Voertuig | Zwaailicht en sirene | L | - | - | B | B | B | B | - | - | - | - | - |

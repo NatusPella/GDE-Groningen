@@ -17,6 +17,7 @@ import { createSituationFilter, ctxAlive } from './controlsituation.js';
 import { applyMobileProfile, applyMobileInput } from './gfxprofile.js';
 import { setVisibleInterval } from './visibletimer.js';
 import { touchSubtitleZone } from './promptplace.js';
+import { runRadialAction } from './actionradial.js';
 
 const CSS = `
 #touch-ui { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: none; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -111,6 +112,8 @@ html.touch-device.touch-portrait #hud .hud-fcol { bottom: calc(max(calc(var(--mm
 /* S13: staand staat de Spelers-pil boven de knoppenstrook links, niet erop */
 html.touch-device.touch-portrait #hud .cs-hint.cs-in-hud { bottom: max(calc(var(--mm-bottom) + var(--mm-size) + 8px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 8px)); }
 html.touch-device.touch-portrait #hud .hud-cards-e { bottom: calc(max(calc(var(--mm-bottom) + var(--mm-size) + 14px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 14px)) + var(--hud-pil-h, 0px)); }
+/* F4o: de zenderkaart (radiocardui.js) staat net als de E-kaarten boven de minimap; staand lag ze op Vuur en Achteruit. Ze schuift boven de linkerbalk. */
+html.touch-device.touch-portrait #hud #radio-kaart { bottom: max(calc(var(--mm-bottom) + var(--mm-size) + 14px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 14px)); }
 /* #805: staand zakt de plaatsnaam onder de knoppenrij (Pauze/Meer) en wordt hij smaller, zodat
    hij niet onder de knoppen of over de minimap valt; in landschap blijft de bestaande plaats. */
 html.touch-device.touch-portrait #hud .hud-place { top: max(calc(var(--hud-top) + 132px), calc(var(--hud-a-bottom, 0px) + 12px), calc(var(--hud-b-bottom, 0px) + 12px)); padding: 0 12px; }
@@ -289,6 +292,7 @@ export function initTouch(input, world, hooks = {}) {
     else if (a === '@fire') input.mouse.down = down;
     else if (a === '@aim') (input.setAim ? input.setAim(down) : (input.mouse.rightDown = down));
     else if (a.startsWith('@wheel')) { if (down) input.mouse.wheel += a === '@wheel+' ? 100 : -100; }
+    else if (a === '@radiowiel') { if (down) runRadialAction('radiowiel'); } // Zenders achter Meer: het zenderwiel (radio.js), tikken kiest
     else if (a === '@gas') hold('w', down);
     else if (a === '@brake') hold('s', down);
     else hold(a, down);
