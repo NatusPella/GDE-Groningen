@@ -6,7 +6,7 @@
 //   node scripts/multiplayerlabels_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { pasLabel } from '../game/js/multiplayerlabels.js';
+import { pasLabel, labelSchaal, LABEL_PX } from '../game/js/multiplayerlabels.js';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; };
@@ -71,6 +71,25 @@ t('de 3D-labels gebruiken de meting met het juiste vlak', () => {
   assert.match(ping, /LABEL_VLAK = 372/);
   assert.match(ping, /pasLabel\(tekst, \{ maxBreedte: LABEL_VLAK/);
   assert.doesNotMatch(ping, /g\.fillText\(tekst, 192, 38\)/, 'geen vaste tekst meer op de kaart');
+});
+
+// F3e (#1474): het naamlabel was van dichtbij erg groot (vaste maat in de wereld). Nu: letters op het scherm tussen 15 en 21 px.
+t('het naamlabel schaalt met de afstand: klein dichtbij, leesbaar veraf, binnen de HUD-tekstregels', () => {
+  const H = 0.45, DEEL = 34 / 64, FOV = 55, SCHERM = 720;
+  const lettersPx = (d) => { const f = labelSchaal({ afstand: d, fovGraden: FOV, schermPx: SCHERM, hoogte: H }); return H * f * DEEL * SCHERM / (2 * d * Math.tan(FOV * Math.PI / 360)); };
+  assert.ok(LABEL_PX.min >= 13 && LABEL_PX.max <= 21, 'binnen de vloer (13 px) en de kaartkop (21 px) van ui-taal.md');
+  for (const d of [0.5, 1, 2, 3, 5]) assert.ok(Math.abs(lettersPx(d) - LABEL_PX.max) < 0.01, `op ${d} m niet groter dan de kop: ${lettersPx(d).toFixed(1)} px`);
+  for (const d of [40, 80, 150]) assert.ok(Math.abs(lettersPx(d) - LABEL_PX.min) < 0.01, `op ${d} m niet kleiner dan de vloer: ${lettersPx(d).toFixed(1)} px`);
+  const oud = (d) => H * DEEL * SCHERM / (2 * d * Math.tan(FOV * Math.PI / 360)); // de oude vaste maat
+  assert.ok(oud(2) > 50, 'de oude maat was op 2 m ruim 50 px (de klacht van F3b)');
+  assert.ok(labelSchaal({ afstand: 2, fovGraden: FOV, schermPx: SCHERM }) < 0.5, 'dichtbij is het label nu minder dan half zo groot');
+  let vorige = Infinity; for (let d = 1; d < 200; d += 3) { const p = lettersPx(d); assert.ok(p <= vorige + 1e-9, 'verder weg is nooit groter'); vorige = p; }
+  for (const d of [12, 15, 18]) { const p = lettersPx(d); if (p > LABEL_PX.min && p < LABEL_PX.max) assert.ok(Math.abs(labelSchaal({ afstand: d, fovGraden: FOV, schermPx: SCHERM }) - 1) < 1e-9, 'daartussen de gewone maat'); }
+  assert.ok(lettersPx(5) * 2160 / SCHERM > 0, 'een groter scherm rekent mee');
+  for (const slecht of [{}, { afstand: 0, fovGraden: 55, schermPx: 720 }, { afstand: NaN, fovGraden: 55, schermPx: 720 }, { afstand: 5, fovGraden: 0, schermPx: 720 }, { afstand: 5, fovGraden: 55, schermPx: 0 }]) assert.equal(labelSchaal(slecht), 1, 'onzin geeft de oude maat: ' + JSON.stringify(slecht));
+  const figuur = fs.readFileSync(new URL('../game/js/avatarlabel3d.js', import.meta.url), 'utf8');
+  assert.match(figuur, /onBeforeRender = \(renderer, scene, camera\) => schaalBijCamera/, 'elk label (medespelers en de gastheer bij een gast) schaalt bij het tekenen');
+  assert.match(figuur, /spr\.center\.set\(0\.5, 0\)/, 'het label groeit omhoog, niet over het hoofd');
 });
 
 console.log(`multiplayerlabels_test: ${n}/${n} ok`);
