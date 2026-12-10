@@ -11,8 +11,8 @@ export const CARD_SHOW_S = 4.5;        // the card stays this long after the las
 export const CARD_TITLE_EXTRA_S = 2.5; // a title that arrives late (the record started) keeps the card up at least this much longer
 export const IDENT_SETTLE_S = 1.1;     // the DJ ident waits until the player stays on a channel this long (no ident per tap)
 export const SHARE_SETTLE_S = 1.6;     // Samen spelen: the driver's choice is sent once he stops tapping (>= radiogroup.js TUNE_COOLDOWN)
-export const DIAL_MIN = 87.5;          // the FM band of the dial (MHz)
-export const DIAL_MAX = 108.5;
+const DIAL_MIN = 87.5;          // the FM band of the dial (MHz)
+const DIAL_MAX = 108.5;
 export const NOW_MAX = 46;             // the 'Nu op' line is cut beyond this (the card has one line for it)
 
 const clip = (s, n) => { const t = String(s == null ? '' : s).trim(); return t.length <= n ? t : t.slice(0, Math.max(1, n - 1)).trimEnd() + '…'; };
@@ -99,7 +99,7 @@ export function tapAction(gesture, on) {
 // Slow motion behind the radio wheel (like the big open-world games): the game runs at WHEEL_SLOW while the wheel is open, eased in
 // and out, never in a Samen spelen session (the world is shared there) and not during a film. Gives the next factor.
 export const WHEEL_SLOW = 0.35;
-export const WHEEL_SLOW_RATE = 9; // per second towards the target
+const WHEEL_SLOW_RATE = 9; // per second towards the target
 export function wheelSlowStep(cur, { open = false, shared = false, dt = 0 } = {}) {
   const target = open && !shared ? WHEEL_SLOW : 1;
   const c = Number.isFinite(cur) ? cur : 1;
