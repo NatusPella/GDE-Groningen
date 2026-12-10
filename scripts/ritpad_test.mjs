@@ -307,4 +307,15 @@ t('de camerakeuze van de rit: vier camera\'s, rondgaand wisselen, onbekend wordt
   assert.ok(P.treinCamera(car, 1, 'boven').position.z > 30 && P.treinCamera(car, 1, 'achter').position.x < -20, 'trein: boven is hoog, achter ligt achter de trein');
 });
 
+const fs = await import('node:fs');
+t('#1460: de bus zet deurPlek, de camerahint is een toetsteken en de halte belooft geen meerijden', () => {
+  const rr = fs.readFileSync(new URL('../game/js/reisrit3d.js', import.meta.url), 'utf8');
+  const bus = rr.slice(rr.indexOf('function bouwBus'), rr.indexOf('function', rr.indexOf('function bouwBus') + 20));
+  assert.match(bus, /deurPlek: \(\) =>/, 'bouwBus zet deurPlek, dus de deuren gaan bij een halte open');
+  assert.ok(!/>C of Y</.test(rr) && /\{C\}camera/.test(rr), 'de camerahint is een toetsteken {C} (volgt de herbinding)');
+  assert.match(rr, /String\(e\.key\)\.toLowerCase\(\) === physicalKey\(getSettings\(\)\.keyBinds, 'c'\)/, 'en de toets zelf volgt die herbinding ook');
+  const bh = fs.readFileSync(new URL('../game/js/bushalte.js', import.meta.url), 'utf8');
+  assert.ok(!/Pak een bus die hier niet komt/.test(bh), 'de halte belooft geen meerijden dat er niet is');
+});
+
 console.log(`ritpad_test: ${n}/${n} ok`);
