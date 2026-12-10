@@ -218,7 +218,7 @@ shot('samen-spelen', async () => {
   teleport(106, 58); await sleep(SETTLE * 0.5);
   const LU = await imp('lobbyui');
   PM.openPauseMenu('samen'); await sleep(1200);
-  const root = document.querySelector('#pause-menu [data-panel="samen"] .pm-inner');
+  const root = document.querySelector('#pause-menu [data-of="spel"][data-sub="samen"] .pm-samen-inner'); // Samen spelen is een tab onder Spel (pausemenu.js openPauseMenu)
   root.innerHTML = '';
   const hooks = { startHost() { return null; }, addGuest() {}, startClient() { return null; }, setMax() {}, kick() {}, onCode() {}, canJoin: () => ({ ok: true }), joined() {}, disconnect() {}, startSpel() {} };
   const v = LU.mountLobby(root, hooks, { keuze: 'host', startGate: true, spelNaam: 'Mijn eerste zomer' });
