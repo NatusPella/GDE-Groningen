@@ -70,8 +70,11 @@ if (!heeftProvincie()) {
   const voor = A.dekStats(rails), kop = A.kopie(rails);
   const rep = fillRailValleys(kop, (await import('../game/js/railvalley.js')).kaartHindernis(map, PF));
   const na = A.dekStats(kop);
-  ok(rep.gevuld.some((g) => Math.hypot(g.x + 799, g.y + 909) < 40), 'de kuil bij de Moesstraat (de dip naar 0,7 m) is gevuld');
-  ok(na.stukken < voor.stukken && na.meters > voor.meters, `minder dekstukken (${voor.stukken} -> ${na.stukken}), meer dek (${voor.meters} -> ${na.meters} m)`);
+  // Bij de Moesstraat (de oude dip naar 0,7 m) ligt na de pass een doorlopend dek: gevuld door de pass, of al door het spoorprofiel
+  // (releasegate-proef 10-12: het profiel geeft daar zelf een dek van minstens 4,7 m, er valt niets meer te vullen).
+  const moes = []; for (const r of kop) r.pts.forEach((p, i) => { if (Math.hypot(p[0] + 799, p[1] + 909) < 120) moes.push(r.z[i]); });
+  ok(moes.length > 0 && Math.min(...moes) >= DECK_Z, 'bij de Moesstraat (de oude dip naar 0,7 m) loopt het dek door', moes.length ? Math.min(...moes).toFixed(2) : 'geen spoor');
+  ok(na.stukken <= voor.stukken && na.meters >= voor.meters && (rep.gevuld.length === 0 || na.stukken < voor.stukken), `de pass maakt het dek niet korter en vult elke kuil tot één stuk (${voor.stukken} -> ${na.stukken} stukken, ${voor.meters} -> ${na.meters} m)`);
   const slecht = A.auditDek(kop, map, PF);
   const nieuw = (soort) => slecht.filter((b) => b.soort === soort);
   for (const soort of ['onderbreking', 'hoogtesprong', 'object-in-dek', 'vrije-hoogte']) ok(nieuw(soort).length === 0, `geen ${soort} in het hele spoornet na de pass`, JSON.stringify(nieuw(soort).slice(0, 3)));
