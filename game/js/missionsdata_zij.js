@@ -27,8 +27,10 @@ import { wgsToWorld } from './rdnew.js';
 // volgorde voor het kaart-icoon). Alleen achteraan toevoegen: de index van een zijmissie staat in de save.
 export const ZIJ_DEFS = ['snackbaroverlast', 'picknickgans', 'trouwfoto'];
 
-// V3f: de picknick op het gras van het Noorderplantsoen en de oever van de vijver (OSM-vijver 94069924), ca. 60 m verder
-export const PLANTSOEN = { picknick: [53.22290, 6.55640], vijver: [53.22330, 6.55570] };
+// V3f: de picknick op het gras van het Noorderplantsoen en de oever van de vijver (OSM-vijver 94069924), ca. 45 m verder.
+// F3g: op de gebouwde tegels gemeten (scripts/zijmissies_plekken_test.mjs): de eerste picknickplek (53.22290, 6.55640) lag in een
+// gebouw en de vijverplek had geen water binnen 18 m; nu open gras (geen gebouw binnen 20 m) en de kant op 5 m van het water.
+export const PLANTSOEN = { picknick: [53.22301, 6.55556], vijver: [53.22341, 6.55546] };
 // V3f: het startpunt als wereldpunt (de missielijst leest def.start.x/y); de stappen zelf gebruiken ll met snap
 const plantsoenStart = (walk) => { const [x, y] = wgsToWorld(PLANTSOEN.picknick[0], PLANTSOEN.picknick[1]); return walk(x, y); };
 // de Martinitoren uit de kaart; zonder kaart (een test) de terugval bij de Grote Markt, zoals de snackbar
