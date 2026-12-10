@@ -205,7 +205,7 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
             { text: 'Het tweede piepje. Hij draait zich om naar de kade.', speed: 1.0, zone: [0.42, 0.58], ok: 'Beneden, achter de poot van de kraan.', bad: 'Hij kijkt recht omhoog. Je houdt je adem in tot hij doorloopt.' },
           ] },
         { kind: 'goto', watch: { guards: 3, cameras: 1 }, target: { ...M13_PAPERS, label: 'Container 4471' }, mode: 'foot', radius: 5,
-          label: 'Zoek container 4471, de blauwe in de achterste rij', say: 'Van boven zag je hem: de blauwe, achteraan, naast de rode. Door de stapels, uit de lampen.',
+          label: 'Zoek de blauwe container 4471, achterste rij', say: 'Van boven zag je hem: de blauwe, achteraan, naast de rode. Door de stapels, uit de lampen.',
           // fase 3 (#1485): M13.2 duurt 22 s en de kooi een paar tellen; het gefluister na de kooi loopt hier door, tussen de stapels
           talk: { ids: ['M13.2'], from: 2, delay: 2 } },
         // de papieren: het tikspel van de stroomkast met de teksten van de zegels (heist.js H.paneel); de metgezel neemt het over na missers
@@ -238,7 +238,7 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       stages: [
         { kind: 'board', label: 'Stap in de auto naast de trekker-limo', say: 'Instappen. De trekker-limo van Jelle staat al te ronken.' },
         {
-          kind: 'chase', race: true, label: 'Wees eerder bij de sluis van Delfzijl dan Jelles deurwaarder',
+          kind: 'chase', race: true, label: 'Wees eerder bij de sluis dan de deurwaarder',
           say: 'Naar de sluis van Delfzijl, over de dijk. Eerste aan de sluis houdt de voorraden. Let op de zijwind en de schapen.',
           finish: { ...DIJK_SLUIS, label: 'De sluis van Delfzijl' }, flee: [DIJK_SLUIS.x, DIJK_SLUIS.y], radius: 18, rivalRadius: 45,
           name: 'Jelles trekker-limo', lead: 30, cruise: 24, health: 400,
@@ -322,7 +322,7 @@ export function applyNieuw(list) {
   if (duif) {
     duif.stages[0].talk = { ids: ['M04.2'], delay: 6 };
     // the goal said aloud, and the fuse box too (09-script: three cameras, two guards, a fuse box)
-    duif.stages[0].label = 'Fotografeer 3 camera\'s, 2 bewakers en de stroomkast';
+    duif.stages[0].label = 'Fotografeer 3 camera\'s, 2 bewakers, stroomkast';
     duif.stages[0].targets.push({ landmark: 'Groninger Museum', off: [-29, -38], label: 'De stroomkast achter de fietsenstalling' });
     // AAA akte 1: een voltooide stap klinkt en de regelkaart legt het fotograferen uit en telt mee (meldRegelkaart 'foto4' en 'foto6')
     duif.aaa = true;
@@ -375,7 +375,7 @@ export function applyNieuw(list) {
     rooster.start = { x: L.x - 7, y: L.y + 5, road: null };
     delete rooster.startSpot;
     rooster.stages = [{ kind: 'heli', variant: 'rooster', target: { x: L.x, y: L.y, label: 'Terrein bij de visafslag, Lauwersoog' }, hint: 'Naar het terrein bij de visafslag in Lauwersoog: Dokter Dijkstra wacht.',
-      label: 'Vlieg Dijkstra\'s lunch naar het UMCG, haal dan de aktetas met Jelles koopboek uit de ballon boven de Dollard', say: 'Instappen bij Dijkstra. Spatie omhoog, W vooruit, A/D draaien. Dijkstra vliegt de lange stukken, jij houdt de heli stil naast de mand.', lost: 'de ballon is ontsnapt over de Dollard' }];
+      label: 'Vlieg Dijkstra\'s lunch naar het UMCG', say: 'Instappen bij Dijkstra. Spatie omhoog, W vooruit, A/D draaien. Dijkstra vliegt de lange stukken, jij houdt de heli stil naast de mand.', lost: 'de ballon is ontsnapt over de Dollard' }];
     rooster.costRow = ['Ontdekt', 'Plakje acht: notaris, 28 augustus'];
   }
   // M16 Nog eentje dan: the kroegentocht moves to the kermis of Winschoten (Sat 22 Aug): three tents on foot

@@ -48,7 +48,7 @@ function kustDef() {
         kind: 'scene', label: 'Aan boord', target: { skutsje: true }, deckCam: true, kicker: 'Het skûtsje', big: 'Chocola?!', script: { ids: ['M11.3'] },
         props: [{ kind: 'ball', holder: 'A', from: 'Chocola' }],
       },
-      { kind: 'goto', target: { at: [-21747, -13661], snap: null, label: 'De zandplaat' }, mode: 'boat', radius: 45, label: 'Vaar met Klaas naar de zandplaat; de wind duwt het water weg', say: 'Het zout van Oma ligt bij Noordpolderzijl. Eerst de zandplaat: de wind duwt het water weg, daar wachten we.', talk: { ids: ['M11.4'], delay: 2 } },
+      { kind: 'goto', target: { at: [-21747, -13661], snap: null, label: 'De zandplaat' }, mode: 'boat', radius: 45, label: 'Vaar met Klaas naar de zandplaat', say: 'Het zout van Oma ligt bij Noordpolderzijl. Eerst de zandplaat: de wind duwt het water weg, daar wachten we.', talk: { ids: ['M11.4'], delay: 2 } },
       // #742: de nachtscène op de zandplaat heeft eigen regie gekregen. Eerst de Melkweg (M11.5, met Klaas),
       // dan de lange blik tussen de twee (M11.6); elk met een eigen spec in cutscenes_akte2.js en een eigen klok.
       { kind: 'scene', label: 'De zandplaat: de Melkweg', kicker: 'De zandplaat', script: { ids: ['M11.5'] }, clockTo: 22.4, cast: [{ key: 'klaas', pose: 'hips', at: [3.2, 0.6] }] },
@@ -99,7 +99,7 @@ export function buildAkte2Defs({ models = {} } = {}) {
         // #663: tussenstop op de wierde halverwege (de rit was 2,6 km in één ruk)
         { kind: 'goto', target: { at: [1645.0, -20107.0], snap: 'drive', label: 'Tussenstop op de wierde' }, mode: 'vehicle', radius: 20, label: 'Stop even op de wierde: de kratten schuiven', say: 'Halfweg. Even stil: de kratten zijn op de bulten verschoven. Achterin nog niets gebroken?', talk: { ids: ['M09.2'], delay: 1 } },
         // Usquert: the church (Petrus en Pauluskerk) on its wierde, Kerkstraat
-        { kind: 'goto', target: { at: [2779.1, -20401.5], snap: 'drive', label: 'De kerkkelder in Usquert' }, mode: 'vehicle', radius: 14, stop: 1, label: 'Breng de zestig eieren heel naar de kerkkelder in Usquert', say: 'Door naar Usquert. De kerk staat op de wierde, de kelder is koel.', talk: { ids: ['M09.3'], delay: 8 } },
+        { kind: 'goto', target: { at: [2779.1, -20401.5], snap: 'drive', label: 'De kerkkelder in Usquert' }, mode: 'vehicle', radius: 14, stop: 1, label: 'Breng de eieren heel naar de kerk in Usquert', say: 'Door naar Usquert. De kerk staat op de wierde, de kelder is koel.', talk: { ids: ['M09.3'], delay: 8 } },
       ],
     },
     {
@@ -136,7 +136,7 @@ export function buildAkte2Defs({ models = {} } = {}) {
           label: 'Door naar de sloot bij Uithuizen', say: 'Bijna bij de sloot. Jelle zit er nog achter, dus blijf rijden.', pursuer: LIMO,
         },
         { kind: 'vault', label: 'Pak de gouden koffer zodra Jelle hem loslaat', target: { bank: [5960.4, -21132.8] }, script: { ids: ['M10.3'], from: 0, to: 4 }, landing: 'Oant sjen!', fail: true },
-        { kind: 'goto', target: { at: [6901.1, -21266.8], snap: 'walk', label: 'De bushalte in Uithuizen' }, mode: 'any', radius: 14, label: 'Loop naar de bushalte bij het station van Uithuizen', say: 'Jelle ligt in de sloot. Naar de bushalte, we hebben nog een bus te halen.', talk: { ids: ['M10.3'], from: 4, to: 5, delay: 1 } },
+        { kind: 'goto', target: { at: [6901.1, -21266.8], snap: 'walk', label: 'De bushalte in Uithuizen' }, mode: 'any', radius: 14, label: 'Loop naar de bushalte bij station Uithuizen', say: 'Jelle ligt in de sloot. Naar de bushalte, we hebben nog een bus te halen.', talk: { ids: ['M10.3'], from: 4, to: 5, delay: 1 } },
       ],
     },
   ];

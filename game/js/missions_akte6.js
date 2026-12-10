@@ -110,7 +110,7 @@ export function buildAkte6Defs() {
       say: 'De verhuisbus staat voor het huis. Willemien zit al voorin.',
       stages: [
         { kind: 'board', label: 'Stap in de verhuisbus', say: 'Instappen, Tammo rijdt. Rustig.' },
-        { kind: 'goto', target: loppersumAt('wissel', 'De wisselwoning', { snap: 'drive' }), mode: 'vehicle', radius: 22, stop: 1, label: 'Rij rustig naar de wisselwoning aan de rand van het dorp', say: 'Rustig rijden. Niet om de spullen, om Willemien.', talk: { ids: ['M28.2'], delay: 2 } },
+        { kind: 'goto', target: loppersumAt('wissel', 'De wisselwoning', { snap: 'drive' }), mode: 'vehicle', radius: 22, stop: 1, label: 'Rij rustig naar de wisselwoning', say: 'Rustig rijden. Niet om de spullen, om Willemien.', talk: { ids: ['M28.2'], delay: 2 } },
       ],
     },
     {
