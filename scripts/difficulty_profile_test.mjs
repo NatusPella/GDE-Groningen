@@ -155,10 +155,11 @@ for (const [f, re, wat] of KOPPELINGEN) ok(re.test(src(f)), `${f} leest ${wat} u
 {
   const sg = src('savegame.js');
   ok(/moeilijkheid: (veilig\('moeilijkheid', \(\) => )?getDifficultyProfile\(\)/.test(sg), 'serialize schrijft het veld moeilijkheid');
-  ok(/setActiveDifficulty\(profileFromSave\(d\.moeilijkheid, legacyDifficultyLevel\)\)/.test(sg), 'applySave zet de moeilijkheid van de save');
+  ok(/setActiveDifficulty\(profileFromSave\(d\.moeilijkheid\)\)/.test(sg), 'applySave zet de moeilijkheid van de save');
+  ok(!/legacyDifficultyLevel/.test(sg.replace(/\/\/.*$/gm, '')), '#1460: een oude save erft niet meer het niveau van de vorige save (de spiegel in de instellingen)');
   const legacy = D.profileFromSave(undefined, 'standaard');
   ok(legacy.level === 'standaard' && Object.keys(legacy.custom).length === 0, 'een oude save zonder veld is Standaard');
-  ok(D.profileFromSave(undefined, 'uitdagend').level === 'uitdagend', 'een oude save erft het niveau dat het apparaat had (eenmalig)');
+  ok(D.profileFromSave(undefined).level === 'standaard', 'zonder apparaatniveau is een oude save Standaard (#1460)');
   ok(D.profileFromSave(null, 'onzin').level === 'standaard' && D.profileFromSave(7, 'x').level === 'standaard', 'een kapot veld of kapot apparaatniveau valt terug op Standaard');
   const geschreven = JSON.parse(JSON.stringify({ moeilijkheid: { level: 'uitdagend', custom: { income: 1.25, policeUnits: 0.5 } } }));
   const terug = D.profileFromSave(geschreven.moeilijkheid);
