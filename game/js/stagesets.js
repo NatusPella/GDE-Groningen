@@ -179,7 +179,8 @@ export function buildStageSet(world, kind, player, targetScene = null, opts = {}
   if (zone) addClearZone(zone.id, zone.pts, zone.r, zone.closed);
   // en de vaste wereldlagen (meubilair, bomen, stadsprops, lantaarns) tekenen niets binnen de kamer (interiorisolation.js)
   const fp = setFootprint(kind, layout), dim = SET_DIMS[kind];
-  if (fp) openInteriorVolume('binnenset', volumeOfRoom(fp.cx, fp.cy, fp.hw, fp.hd, 0, base + CUT_FLOOR, base + dim.h + 0.4));
+  // floor (F3p): de kamer heeft een eigen vloer op `base`; de straatlagen eronder (wegdek, stoep, markering) snijden zich ook weg
+  if (fp) openInteriorVolume('binnenset', { ...volumeOfRoom(fp.cx, fp.cy, fp.hw, fp.hd, 0, base + CUT_FLOOR, base + dim.h + 0.4), floor: base });
   return { kind, layout, base, variant: opts.variant || null, group, kit, people, t: 0, hold: layout.hold, shift, zone: !!zone };
 }
 
