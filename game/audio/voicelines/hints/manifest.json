@@ -455,9 +455,9 @@
 "src": "anita/hij_staat_stil_instappen_het_vet_61c1d3e8.mp3",
 "dur": 4.22
 },
-"Anita|Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
-"src": "anita/hij_trekt_al_op_langs_het_spoor__3386bcb8.mp3",
-"dur": 5.97
+"Anita|Hij trekt al op, naar Ljouwert! Sprint met {SHIFT} of rij langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
+"src": "anita/hij_trekt_al_op_naar_ljouwert_sp_4df21203.mp3",
+"dur": 7.84
 },
 "Anita|Hij valt!": {
 "src": "anita/hij_valt_b75cdc3a.mp3",
@@ -1383,9 +1383,9 @@
 "src": "tammo/hij_staat_stil_instappen_het_vet_49c22d8f.mp3",
 "dur": 4.06
 },
-"Tammo|Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
-"src": "tammo/hij_trekt_al_op_langs_het_spoor__b4f28ea7.mp3",
-"dur": 4.76
+"Tammo|Hij trekt al op, naar Ljouwert! Sprint met {SHIFT} of rij langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
+"src": "tammo/hij_trekt_al_op_naar_ljouwert_sp_9e3a0a7d.mp3",
+"dur": 7.42
 },
 "Tammo|Hij valt!": {
 "src": "tammo/hij_valt_08839a4c.mp3",

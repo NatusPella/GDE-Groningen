@@ -1242,14 +1242,14 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Anita|Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
-"src": "anita/hij_trekt_al_op_langs_het_spoor__3386bcb8.mp3",
+"Anita|Hij trekt al op, naar Ljouwert! Sprint met {SHIFT} of rij langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
+"src": "anita/hij_trekt_al_op_naar_ljouwert_sp_4df21203.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
 "lang": "own",
 "voice": "Callirrhoe",
-"input": "Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
+"input": "Hij trekt al op, naar Ljouwert! Sprint met {SHIFT} of rij langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-10"
 },
@@ -3741,14 +3741,14 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Tammo|Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
-"src": "tammo/hij_trekt_al_op_langs_het_spoor__b4f28ea7.mp3",
+"Tammo|Hij trekt al op, naar Ljouwert! Sprint met {SHIFT} of rij langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
+"src": "tammo/hij_trekt_al_op_naar_ljouwert_sp_9e3a0a7d.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
 "lang": "nl",
 "voice": "Orus",
-"input": "Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.",
-"style": "droog, adviserend",
+"input": "Hij trekt al op, naar Ljouwert! Sprint met {SHIFT} of rij langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.",
+"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-10",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
