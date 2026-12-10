@@ -82,7 +82,7 @@ export const PAIRS = [
 ];
 
 // Overige stappen.
-export const EXTRA = [
+const EXTRA = [
   { id: 'h3x-padel', titel: 'Een potje padel met Sjoerd', kind: 'padel', n: 2, doel: 'Speel twee potjes padel', lead: ['A', 'Sjoerd belde: de padelbaan is vrij. Twee potjes, winnen hoeft niet, meedoen wel.'], done: ['T', 'Twee potjes. Eén gewonnen, één verloren, dus eerlijk verdeeld.'] },
   { id: 'h3x-eierbal', titel: 'Een eierbal in het wild', kind: 'egg', doel: 'Zoek een verstopte eierbal in de stad', lead: ['T', 'Er schijnen eierballen verstopt te zijn in de stad. Een echte, zegt Veldkamp. Zoek er één.'], done: ['A', 'Een verstopte eierbal gevonden. Dat is een goed teken, of een grap.'] },
   { id: 'h3x-eierbal2', titel: 'Nog een eierbal in het wild', kind: 'egg', doel: 'Zoek nog een verstopte eierbal', lead: ['A', 'Er ligt er nog één ergens, zegt Veldkamp. Dit keer zoek ik mee.'], done: ['T', 'Twee eierballen. Wij zijn nu officieel verzamelaars.'] },

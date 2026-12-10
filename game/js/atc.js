@@ -46,7 +46,7 @@ function hideSub() {
 }
 
 // Where the stations are in this world: the strips from vliegplekken.json (w.planeVelden), the heli places from the plan and the helipads.
-export function stationPositions(w) {
+function stationPositions(w) {
   const out = new Map();
   const velden = (w && w.planeVelden) || [];
   for (const def of STATIONS) {

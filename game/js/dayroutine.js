@@ -173,7 +173,7 @@ export const FLASHBACKS = [
 const BY_DAG = new Map(GEWONE_DAGEN.map((f) => [f.id, f]));
 const BY_FLASH = new Map(FLASHBACKS.map((f) => [f.id, f]));
 const gewoneDag = (id) => BY_DAG.get(id) || null;
-export const flashback = (id) => BY_FLASH.get(id) || null;
+const flashback = (id) => BY_FLASH.get(id) || null;
 
 const emptyDagen = () => ({ v: DAGEN_VERSIE, gedaan: {}, deelDag: {}, flash: {} });
 const dagGetal = (x) => (Number.isFinite(x) ? Math.max(0, Math.min(9999, Math.floor(x))) : 0);

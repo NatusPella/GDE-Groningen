@@ -9,12 +9,12 @@
 export const UPDATE_URL = 'https://raw.githubusercontent.com/NatusPella/GDE-Groningen/main/update/latest.json';
 // Een link uit het bestand mag alleen naar de releases van dit project wijzen; alles anders wordt genegeerd.
 export const RELEASE_PREFIX = 'https://github.com/NatusPella/GDE-Groningen/releases/';
-export const UPDATE_TIMEOUT = 8000;       // ms
+const UPDATE_TIMEOUT = 8000;       // ms
 export const UPDATE_MAX_BYTES = 16 * 1024; // het bestand is klein; groter is niet van ons
 // 'windows' is de installer (ook voor oude versies, die alleen deze sleutel kennen); de zip en de portable hebben een eigen sleutel (ADR 0061).
-export const PLATFORMEN = ['windows', 'windows-zip', 'windows-portable', 'mac', 'linux', 'android'];
+const PLATFORMEN = ['windows', 'windows-zip', 'windows-portable', 'mac', 'linux', 'android'];
 // Welk Windows-bestand bij welke bouw hoort (desktop/windistro.cjs geeft 'setup', 'zip' of 'portable').
-export const WINDOWS_SLEUTEL = { setup: 'windows', zip: 'windows-zip', portable: 'windows-portable' };
+const WINDOWS_SLEUTEL = { setup: 'windows', zip: 'windows-zip', portable: 'windows-portable' };
 
 export const UPDATE_TEKST = {
   kop: 'Nieuwe versie',

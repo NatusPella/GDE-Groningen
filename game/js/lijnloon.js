@@ -5,9 +5,9 @@
 // minuut van de dienstregeling (niet per echte minuut: stilstaan levert niets op), keer hoe netjes hij reed (op tijd en zonder
 // harde remmen, dezelfde factoren als tripScore), plus een vijfde van de kaartjes. Over alle 1.354 ritten van de echte lijnen
 // komt een goede rit zo uit op €1.760-2.500 per uur (mediaan ~€2.000); eerst €630 (lange streekrit) tot €4.200 (korte stadsrit).
-export const LIJN_START = 0;        // euro per rit (een vast bedrag maakte de korte stadsritten te duur)
-export const LIJN_PER_S = 0.2;      // euro per geplande seconde dienstregeling, bij een perfecte rit
-export const LIJN_KAARTJES = 0.2;   // deel van de kaartjes (tripScore.pay) dat in het loon zit
+const LIJN_START = 0;        // euro per rit (een vast bedrag maakte de korte stadsritten te duur)
+const LIJN_PER_S = 0.2;      // euro per geplande seconde dienstregeling, bij een perfecte rit
+const LIJN_KAARTJES = 0.2;   // deel van de kaartjes (tripScore.pay) dat in het loon zit
 
 // De geplande duur van een rit in seconden: van de eerste tot de laatste halte volgens de dienstregeling.
 export function geplandeDuur(table) {

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 390,
+ "veldTotaal": 394,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -128,6 +128,7 @@
   "coopKoelKlok": 1,
   "coopMeedoenJa": 1,
   "coopMeedoenNee": 1,
+  "coopMeerijCam": 1,
   "coopMeespelers": 1,
   "coopMeld": 1,
   "coopMissie": 1,
@@ -221,6 +222,7 @@
   "firstPersoon": 1,
   "flitspaalen": 1,
   "furniture": 1,
+  "gastDieren": 1,
   "goal": 1,
   "groepsbonusUitleg": 2,
   "haltefx": 1,
@@ -240,6 +242,7 @@
   "meleeCombos": 1,
   "menuCam": 3,
   "menuMuffle": 1,
+  "messages": 1,
   "minigameUntil": 10,
   "mission": 2,
   "missionPrompt": 2,

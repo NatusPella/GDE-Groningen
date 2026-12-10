@@ -19,7 +19,7 @@ export const teKoop = (id, catalogus = MACHINE_CATALOGUS, spec = SPEC) => {
 // S12 (#1482): breder dan de machines. Na veertig uur had je alles van de boerderij (duurste €5.500) en was er niets meer om voor te
 // sparen. extra: andere dingen die al te koop zijn, als { id, naam, prijs, waar } (de volgende snackbar van Kroketkoning, die met
 // elke bar duurder wordt; zie snackketen.snackSpaardoel). Die tellen ook als de boerderij nog dicht is.
-export const WAAR_BOERDERIJ = 'Het verhaal betaalt goed. Dit is het volgende dat je voor je land kunt kopen, bij de boerderij onder Land en bedrijf.';
+const WAAR_BOERDERIJ = 'Het verhaal betaalt goed. Dit is het volgende dat je voor je land kunt kopen, bij de boerderij onder Land en bedrijf.';
 export function kiesSpaardoel({ geld, eigen = [], open = true, catalogus = MACHINE_CATALOGUS, spec = SPEC, extra = [] } = {}) {
   if (!Number.isFinite(geld)) return null;
   const heb = new Set(eigen);

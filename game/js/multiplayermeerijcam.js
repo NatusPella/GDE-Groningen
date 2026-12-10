@@ -4,6 +4,7 @@
 // (testbank samenqa, 09-12: de gast keek in de gastrit en bij het zitten tegen de flank van de ambulance aan).
 // Het voertuig zelf is van de host; de gast kent het alleen uit het snapshot (coopworld.js leesEntiteiten: soort, plek, hoek, maat).
 // Puur: geen THREE, geen DOM. scene3d.js gebruikt het als camVeh. Test: scripts/multiplayermeerijcam_test.mjs.
+import { devWarn } from './devwarn.js';
 
 const KLEIN = new Set(['fiets', 'scooter', 'motor']);
 
@@ -46,6 +47,6 @@ export function trekMeerijtipIn(world) {
   if (!world) return false;
   let weg = false;
   if (Array.isArray(world.messages)) { const voor = world.messages.length; world.messages = world.messages.filter((m) => m && m.key !== MEERIJTIP_KEY && !isMeerijtip(m.text)); weg = world.messages.length !== voor; }
-  if (typeof world.cardWithdraw === 'function') { try { weg = !!world.cardWithdraw(MEERIJTIP_KEY) || weg; } catch (e) { /* een kaart mag het spel niet stukmaken */ } }
+  if (typeof world.cardWithdraw === 'function') { try { weg = !!world.cardWithdraw(MEERIJTIP_KEY) || weg; } catch (e) { /* een kaart mag het spel niet stukmaken */ devWarn('multiplayermeerijcam', e); } }
   return weg;
 }

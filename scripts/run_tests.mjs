@@ -67,6 +67,8 @@ export const SLOW = new Set([
   'akte1_doelen_test.mjs', 'akte2_doelen_test.mjs', 'akte3_test.mjs', 'boat_waypoint_test.mjs',
   'flat_goals_test.mjs', // leest voor elk reisdoel (ruim 200) de OSM-tegels van de provincie: 5 min op een drukke machine (30-11), zonder tegels alleen de plekvergelijkingen
   'busstop_world_test.mjs', // rijdt lijnbussen over de echte lijnen van game/world (ca. 30 s)
+  'berend_scene_map_test.mjs', 'voetbal_wedstrijdbalans_test.mjs', // rekenen 90 tot 160 s (ankerrichtingen, gesimuleerde wedstrijden); boven de 120 s van CI op een drukke machine (10-12)
+  'lane_direction_test.mjs', // met GDE_PROVINCE_SRC leest hij de echte wegen van de provincie: ca. 9,5 min (10-12); zonder provincie 0 s
 
 ]);
 // Waar een test op stukloopt als de wereld ontbreekt.

@@ -2037,6 +2037,18 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "talkhold",
+   "reden": "Pauzeregel voor verhaalpraat tijdens een gesprek dat zelf scherm en stem heeft (F3j, 0.70): pure lokale regel per speler. Het bezoek en de praat zijn van wie binnen is; geen netwerkstaat."
+  },
+  {
+   "glob": "pursuerpace",
+   "reden": "Snelheidsregel van een missie-achtervolger (F3l, 0.70): pure rekenstap. De achtervolger rijdt in de wereld van wie het spel opende en jaagt op diens hoofdspeler; gasten zien hem via de snapshot. Geen eigen netwerkstaat."
+  },
+  {
+   "glob": "freeswap",
+   "reden": "Vrij wisselen tussen Tammo en Tessa (V5f/F3g, 0.70): pure regel (freeSwapBlock, inSamenSessie) voor wie het eigen spel speelt. In een echte Samen-spelen-sessie staat het uit (ieder heeft een vast personage, coop.fixedChars; {B} is daar bij de groep komen); de solo-hub telt niet als sessie. Geen wereldstate en geen netwerkbericht; test: scripts/freeswap_test.mjs."
+  },
+  {
    "glob": "pedfade",
    "reden": "Fadestap van voorbijgangers (30-11, #1331): pure rekenstap op de echte beeldtijd voor het eigen scherm. Geen wereldstate, geen save en geen netwerkbericht; elke speler ziet zijn eigen beeld."
   },

@@ -18,7 +18,7 @@ import { playStoryVoice, stopStoryVoice } from './audio.js';
 import { holdTalkWhile } from './storytalk.js';
 
 // The voice of a beat: the bank calls Tessa 'Anita' (voicebank.js SPEAKER_ALIAS). Narration (who '') has none.
-export const voiceOfBeat = (b) => (b && !b.choice && NAME[b.who] ? lineVoiceFor(NAME[b.who], b.text) : null);
+const voiceOfBeat = (b) => (b && !b.choice && NAME[b.who] ? lineVoiceFor(NAME[b.who], b.text) : null);
 
 let panel = null;
 let run = null;

@@ -101,7 +101,7 @@ export function buildZijDefs({ map, walk }) {
           say: 'De speaker staat naast de muziekkar. Klassiek, hard, en vooral heel beschaafd.',
           rounds: [
             { who: BAAS, text: 'Welke zender? Ze moeten weg, niet gaan dansen.', options: [
-              { label: 'Klassiek: een wals', reply: 'Een wals vult de Herenstraat. Iemand roept: doe eens normaal.' },
+              { label: 'De klassieke zender, een wals', reply: 'Een wals vult de Herenstraat. Iemand roept: doe eens normaal.' },
               { label: 'Het verzoekprogramma', reply: 'Een ballade over een verloren fiets. Ze zingen mee. Dan toch maar de wals.' },
               { label: 'Het weerbericht', reply: 'Zon, zon, zon. Ze knikken tevreden. Dan toch maar de wals.' },
             ] },

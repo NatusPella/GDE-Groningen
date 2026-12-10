@@ -1,3 +1,4 @@
+import { devWarn } from './devwarn.js';
 // A conversation that has the screen and the voice itself (Beppe's kitchen table, beppe_gesprek.js) holds the story's own talk
 // (storytalk.js: a bridge scene, a remark). F3j (kwaliteitsronde 0.70): without it a bridge (O1 "Het kaartje") that was running at
 // her door went on underneath, its subtitles over her panel and its voices in the gaps between her lines. Pure; tested by
@@ -9,7 +10,7 @@ export function createTalkHold() {
   return {
     add(fn) { probes.add(fn); return () => probes.delete(fn); },
     held() {
-      for (const fn of probes) { try { if (fn()) return true; } catch (e) { /* a broken probe holds nothing */ } }
+      for (const fn of probes) { try { if (fn()) return true; } catch (e) { /* a broken probe holds nothing */ devWarn('talkhold', e); } }
       return false;
     },
   };

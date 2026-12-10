@@ -165,7 +165,7 @@ t('M27: de drie inpakstappen spelen in de woonkamer met Willemien; de bus en de 
     { kind: 'hold', label: 'Pak de boeken in kleine dozen' },
     { kind: 'hold', label: 'Pak het servies in de krant' },
     { kind: 'scene', label: 'Een foto in de la' },
-    { kind: 'hold', label: 'Zet de kat in de mand' },
+    { kind: 'timing', label: 'Zet de kat in de mand' },
     { kind: 'goto', label: 'Draag de laatste doos naar de verhuisbus' },
   ] }];
   applyAkte6(lijst);
