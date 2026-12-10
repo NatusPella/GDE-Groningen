@@ -170,6 +170,8 @@ export const ACHIEVEMENTS = [
   { id: 'kart_klaar', cat: 'verkennen', title: 'Ronde na ronde', desc: 'Rij drie ronden op de kartbaan in Ulrum' },
   { id: 'kart_goud', cat: 'verkennen', title: 'Eerst over de streep', desc: 'Win de race op de kartbaan', medal: true },
   { id: 'kart_snel', cat: 'verkennen', title: 'Snelle ronde', desc: 'Rijd een ronde van 31,5 seconden of sneller' },
+  { id: 'ringrace_klaar', cat: 'verkennen', title: 'Rondje ringweg', desc: 'Rij de ringrace uit tot de finish' },
+  { id: 'ringrace_goud', cat: 'verkennen', title: 'Koning van de ring', desc: 'Win de ringrace', medal: true },
   { id: 'zwem_klaar', cat: 'verkennen', title: 'Baantjes trekken', desc: 'Zwem honderd meter in Zwembad Het Natte Papier' },
   { id: 'zwem_goud', cat: 'verkennen', title: 'Snelste van het bad', desc: 'Haal goud in het zwembad', medal: true },
   { id: 'zwem_keer', cat: 'verkennen', title: 'Keerpunt als een profi', desc: 'Draai drie keer perfect om aan de muur' },
