@@ -69,4 +69,8 @@ export function eigenPandPerDag(biz, owned = 0, rentDay = null) {
 
 // De tekst voor op het scherm, altijd met ±; null als er niets te zeggen valt.
 export const perDagTekst = (r, euro) => (r && ok(r.perDag) ? `± ${euro(r.perDag)} per dag` : null);
-export const terugTekst = (r) => (r && r.terug ? `± ${r.terug} dagen terug` : null);
+// "Dagen" zijn speldagen van 24 minuten (daynight.js DAY_LENGTH_S); dat stond nergens (audit bijsystemen 0.70), dus de tekst zegt speldagen en rekent ze om naar uren spelen.
+export const SPELDAG_UUR = 0.4;
+export const speelUren = (dagen) => (ok(dagen) ? Math.max(1, Math.round(dagen * SPELDAG_UUR)) : null);
+export const terugTekst = (r) => (r && r.terug ? `± ${r.terug} speldagen terug` : null);
+export const terugDetail = (r) => (r && r.terug ? `${r.terug} speldagen, ± ${speelUren(r.terug)} uur spelen` : null);

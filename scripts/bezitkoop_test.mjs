@@ -39,7 +39,7 @@ t('lijst en detail: stappers (geen chips), een kaart, twee bonnen en de gele Kop
   const h = K.koopHtml({ items: items(), sel: 'p:11', soort: 'alles', sort: 'prijs', money: 18450, totaal: 12 });
   assert.match(h, /ds-z-stapper/); assert.match(h, /data-kp="soort"/); assert.match(h, /data-kp="sort"/); assert.ok(!/ds-z-chip/.test(h));
   assert.match(h, /bz-kaartvlak/); assert.match(h, /<button type="button" class="ds-z-knop" data-kp="koop" data-key="p:11">Kopen<\/button>/);
-  assert.match(h, /Je geld erna/); assert.match(h, /€15\.750/); assert.match(h, /± \d+ dagen|Terugverdiend in \(±\)/);
+  assert.match(h, /Je geld erna/); assert.match(h, /€15\.750/); assert.match(h, /Terugverdiend in \(±\)/); assert.match(h, /\d+ speldagen, ± \d+ uur spelen/); assert.match(h, /Een speldag is 24 minuten spelen/);
   assert.match(h, /je mist €20\.050/); assert.match(h, /4 van 12/); assert.match(h, /nog te duur/);
   assert.equal((h.match(/class="ds-z-knop" data-kp="koop"/g) || []).length, 1, 'één gele knop');
 });
