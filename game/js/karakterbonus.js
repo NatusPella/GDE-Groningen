@@ -1,6 +1,8 @@
 // Karakterbonus (#1005, #981): wat een speelbaar personage extra kan. Tessa komt van het platteland ("ergens op het platteland in
 // Nederland", bewust vaag): tot haar achtste een dorp op de klei, een boerderij met een voetbalveldje achter de schuur. Ze molk koeien voor
 // schooltijd en speelde in het dorpsteam. Daarom kan ze iets beter boeren en voetballen; Tammo kan het ook, alleen minder vlot.
+// Tammo houdt van auto's en rijdt de Escapade al jaren half kapot (V5e, kwaliteitsronde 0.70): hij is sterker in rijden en
+// sleutelen. Zijn eigen voertuig krijgt minder schade van een klap (vehicle.js) en een reparatie kost hem minder (reparatieprijs.js).
 // Puur en ontkoppeld: een gegevenstabel plus een paar formules, geen DOM, geen wereld, geen THREE. Het voetbal (voetbal*.js) en de
 // boerderij (boerderij.js, werktuigen.js, werkgang.js, boerderijlive.js) lezen hier; dit bestand leest niets van hen.
 // Karakter-ids zijn die van world.player.character: 'tammo' en 'anita' (de speler ziet "Tessa").
@@ -14,14 +16,20 @@ import { hoofdspeler } from './players.js';
 export const NEUTRAAL = Object.freeze({
   farm: Object.freeze({ snelheid: 1, opbrengst: 1, foutloos: 0 }),
   voetbal: Object.freeze({ sprint: 1, schotnauwkeurigheid: 1, aanname: 1 }),
+  rijden: Object.freeze({ schade: 1, reparatie: 1 }),
 });
 
 // De tabel. farm.snelheid: factor op de werksnelheid waarbij het werk nog netjes is (de bovengrens van de snelheidsband, dus
 // ongeveer 15% sneller klaar); farm.opbrengst: factor op de oogst; farm.foutloos (0..1): hoeveel van de slordigheid bij zaaien en
 // oogsten wegvalt. voetbal.sprint: factor op de sprintsnelheid; voetbal.schotnauwkeurigheid: factor op de nauwkeurigheid van het
 // schot (kleinere spreiding); voetbal.aanname: factor op de kans dat een pass of bal goed wordt aangenomen.
+// rijden.schade: factor op de klapschade aan je eigen voertuig; rijden.reparatie: factor op de reparatieprijs (beide kleiner is beter).
 export const KARAKTER_BONUS = Object.freeze({
-  tammo: NEUTRAAL,
+  tammo: Object.freeze({
+    farm: NEUTRAAL.farm,
+    voetbal: NEUTRAAL.voetbal,
+    rijden: Object.freeze({ schade: 0.85, reparatie: 0.85 }),
+  }),
   anita: Object.freeze({
     farm: Object.freeze({ snelheid: 1.15, opbrengst: 1.05, foutloos: 0.4 }),
     voetbal: Object.freeze({ sprint: 1.06, schotnauwkeurigheid: 1.08, aanname: 1.1 }),
@@ -61,10 +69,21 @@ export const voetbalAanname = (karakter) => factor(voetbalBonus(karakter).aannam
 // Een kans (0..1) met de aanname-bonus: nooit boven 0,99, zodat een bal nooit gegarandeerd goed gaat.
 export const receiveChance = (karakter, kans) => clamp(getal(kans, 0) * voetbalAanname(karakter), 0, 0.99);
 
+// Rijden en sleutelen (Tammo): een korting, dus een factor onder 1, nooit onder MIN_KORTING_FACTOR.
+export const MIN_KORTING_FACTOR = 0.7;
+const korting = (v) => clamp(getal(v, 1), MIN_KORTING_FACTOR, 1);
+export const rijdenBonus = (karakter) => bonusVoor(karakter, 'rijden');
+export const rijSchade = (karakter) => korting(rijdenBonus(karakter).schade);
+export const reparatieFactor = (karakter) => korting(rijdenBonus(karakter).reparatie);
+
 const pct = (f) => Math.round((f - 1) * 100);
 
 // De uitleg in beeld (zichtbaar, niet verstopt): een korte regel per gebied met de bonussen in procenten.
 export function explainLine(karakter, gebied) {
+  if (gebied === 'rijden') {
+    if (rijSchade(karakter) >= 1 && reparatieFactor(karakter) >= 1) return '';
+    return `Tammo: rijdt en sleutelt. ${-pct(rijSchade(karakter))}% minder schade aan je voertuig en ${-pct(reparatieFactor(karakter))}% goedkoper repareren.`;
+  }
   if (karakter === 'anita') {
     if (gebied === 'farm') {
       const b = farmBonus('anita');

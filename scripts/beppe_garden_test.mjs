@@ -53,7 +53,7 @@ ok(TRIBUTE.set === 'eerbetoon' && TRIBUTE.achievement === 'goed_eten', 'set en p
     ok(Math.abs(border.x - 1500) <= 4, 'de grens ligt op de overgang', String(border.x));
     ok(close(border.ux, 1, 0.02) && close(border.uy, 0, 0.02), 'de uitwaartse richting wijst naar Friesland');
     const cross = layoutTribute({ border, ux: border.ux, uy: border.uy });
-    ok(!!cross && regionOf(cross.bench.x) === 'groningen' && regionOf(cross.house.x) === 'friesland', 'bankje in Grunn, huis in Friesland');
+    ok(!!cross && regionOf(cross.bench.x) === 'groningen' && regionOf(cross.house.x) === 'groningen', 'bankje en huis in Grunn (V5c)');
   }
   ok(crossingOnRoad(road, { x: 100, y: 0 }, { regionOf, inData }) === null, 'een plek die al in Grunn ligt heeft geen grens');
   ok(crossingOnRoad(road, { x: 2390, y: 0 }, {}) === null, 'zonder regiovraag geen grens');
@@ -78,13 +78,13 @@ if (site) {
   ok(close(d(site.bench), Math.hypot(LAYOUT.benchIn, OFF.bench)), 'de bankje-afstand tot de grens');
   ok(site.sign.x < 1500, 'het Kollum-bordje staat aan de Groningse kant');
   ok(close(d(site.sign), Math.hypot(LAYOUT.signIn, OFF.sign)), 'de bordje-afstand tot de grens');
-  ok(site.house.x > 1500, 'Beppes huis staat over de grens', JSON.stringify(site.house));
+  ok(site.house.x < 1500 && site.house.x < site.bench.x, 'Beppes huis staat binnen de provincie, achter het laatste bankje (V5c)', JSON.stringify(site.house));
   ok(close(d(site.house), Math.hypot(LAYOUT.houseOut, OFF.house)), 'de huis-afstand tot de grens');
   // het tuinbankje staat in de voortuin van het huis (huis-frame), niet meer op
   // een vaste offset vanaf de grens: zo blijft het in de tuin als de berm breder
   // moet (#review N355)
   const dh = Math.hypot(site.gardenBench.x - site.house.x, site.gardenBench.y - site.house.y);
-  ok(site.gardenBench.x > 1500 && dh < 10, 'het tuinbankje ligt in de voortuin, net over de grens', JSON.stringify({ d: dh, bench: site.gardenBench }));
+  ok(site.gardenBench.x < 1500 && dh < 10, 'het tuinbankje ligt in de voortuin, binnen de provincie', JSON.stringify({ d: dh, bench: site.gardenBench }));
   ok(LAYOUT.arrivalR >= d(site.bench), 'de aankomstkaart haalt het bankje');
   ok(LAYOUT.leaveR > d(site.house) + 30, 'de duiven vliegen pas op als je echt wegloopt');
   // de tuin staat in het huis-frame: het prieelpad en de heg horen bij het huis
@@ -108,8 +108,12 @@ if (site) {
   const border = { x: 1500, y: 0 };
   const regionOf = (x) => (x >= 1530 ? 'friesland' : 'groningen');
   const site = chooseTributeSite({ border, ux: 1, uy: 0, hw: HW, free: () => true, regionOf });
-  ok(!!site && site.houseShift === 24 && site.shift === 0, 'het huis schuift langs de weg tot het over de grens valt', JSON.stringify(site && { shift: site.shift, houseShift: site.houseShift, house: site.house }));
-  ok(!!site && regionOf(site.house.x) === 'friesland' && regionOf(site.bench.x) === 'groningen', 'het bankje blijft in Grunn, het huis in Friesland');
+  ok(!!site && site.houseShift === 0 && site.shift === 0, 'aan een gewone grens hoeft niets te schuiven', JSON.stringify(site && { shift: site.shift, houseShift: site.houseShift, house: site.house }));
+  ok(!!site && regionOf(site.house.x) === 'groningen' && regionOf(site.gardenBench.x) === 'groningen' && regionOf(site.bench.x) === 'groningen', 'het bankje, het huis en de tuin blijven in Grunn (V5c)');
+  // een grens die verder naar binnen ligt dan het huis: het huis schuift naar binnen tot het in Grunn valt
+  const inward = (x) => (x >= 1470 ? 'friesland' : 'groningen');
+  const s2 = chooseTributeSite({ border, ux: 1, uy: 0, hw: HW, free: () => true, regionOf: inward });
+  ok(!!s2 && inward(s2.house.x) === 'groningen' && inward(s2.gardenBench.x) === 'groningen' && inward(s2.bench.x) === 'groningen', 'het huis en het bankje zoeken samen hun plek in Grunn', JSON.stringify(s2 && { shift: s2.shift, houseShift: s2.houseShift }));
   const blocked = chooseTributeSite({ border, ux: 1, uy: 0, hw: HW, free: () => false, regionOf });
   ok(!!blocked && blocked.clear === false, 'past de plek nergens vrij, dan meldt hij dat');
   ok(chooseTributeSite({}) === null, 'zonder grens geen plek');
@@ -143,7 +147,7 @@ if (site) {
   ok(regionAt(F[0], F[1]).id === 'friesland', 'Drachten is Friesland');
 
   // De echte westgrens uit de regiobron: zoek de overgang en leg het plekje er
-  // op; het bankje moet in Grunn blijven, het huis en de tuin in Friesland.
+  // op; het bankje, het huis en de tuin blijven in Grunn (V5c).
   let flip = null;
   for (const y of [-4000, -5000, -6000, -8000, -10000]) {
     for (let x = -10000; x > -30000; x -= 2) {
@@ -156,8 +160,8 @@ if (site) {
     const real = layoutTribute({ border: flip, ux: -1, uy: 0 });
     ok(real && regionAt(real.bench.x, real.bench.y).id === 'groningen', 'bankje aan de Groningse kant van de echte grens');
     ok(real && regionAt(real.sign.x, real.sign.y).id === 'groningen', 'bordje aan de Groningse kant van de echte grens');
-    ok(real && regionAt(real.house.x, real.house.y).id === 'friesland', 'huis aan de Friese kant van de echte grens');
-    ok(real && regionAt(real.gardenBench.x, real.gardenBench.y).id === 'friesland', 'tuinbankje aan de Friese kant van de echte grens');
+    ok(real && regionAt(real.house.x, real.house.y).id === 'groningen', 'huis aan de Groningse kant van de echte grens (V5c)');
+    ok(real && regionAt(real.gardenBench.x, real.gardenBench.y).id === 'groningen', 'tuinbankje aan de Groningse kant van de echte grens');
   }
 }
 

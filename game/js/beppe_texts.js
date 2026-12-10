@@ -9,10 +9,10 @@ export const BEPPE_SIGN = 'Beppe';
 export const ROAD_SIGN = 'Kollum';
 // The second line on the direction sign and the card that comes on the way to
 // it (#916): a player who does not know the place finds it from the road.
-export const ROAD_SIGN_SUB = 'Beppe: net over de grens';
+export const ROAD_SIGN_SUB = 'Beppe: vlak voor de grens';
 export const SIGN_HINT = {
   title: 'Richting Kollum',
-  body: 'Het laatste bankje van Grunn staat hier vlakbij. Beppe woont net over de grens.',
+  body: 'Het laatste bankje van Grunn staat hier vlakbij. Beppe woont in het laatste huis voor de grens.',
 };
 
 // The last bench of Grunn, on the last Groningen spot of the western road.
@@ -25,11 +25,11 @@ export const LAST_BENCH = {
   promptSub: 'Er zit een koperen plaatje op dit bankje.',
 };
 
-// The fictional house at the edge of the playable map, just over the border:
+// The fictional house at the western edge of the province, the last one before the border (V5c):
 // in the game it is the house of Tammo's beppe (owner, 13-11).
 export const HOUSE_ARRIVAL = {
   title: 'Beppes huis',
-  body: "Aan het einde van de weg, net over de grens. Het huis van Tammo's beppe. De vogels weten het al.",
+  body: "Aan het einde van de weg, het laatste huis voor de grens. Het huis van Tammo's beppe. De vogels weten het al.",
 };
 
 // "Te doen" entry (group Ommeland) and the waypoint the map marker offers.
@@ -39,7 +39,7 @@ export const TODO = {
   sub: 'Aan de westgrens',
   meta: "Aan de westgrens, bij Visvliet · het huis van Tammo's beppe, tussen de tuin en de duiven",
   kicker: 'Ommeland · eerbetoon',
-  text: "Volg de weg naar Kollum (de N355) tot de brug bij Visvliet, waar de weg de provincie verlaat. Daar staat het laatste bankje van Grunn en een bord naar Kollum. Even verder, net over de grens, het huis van Tammo's beppe, tussen de tuin en de vogels. Kies Zet als doel voor de route, ga erheen en lees het plaatje.",
+  text: "Volg de weg naar Kollum (de N355) tot de brug bij Visvliet, waar de weg de provincie verlaat. Daar staat het laatste bankje van Grunn en een bord naar Kollum. Vlak ervoor, nog in de provincie, het huis van Tammo's beppe, tussen de tuin en de vogels. Kies Zet als doel voor de route, ga erheen en lees het plaatje.",
   done: 'Gevonden aan de westgrens.',
 };
 

@@ -24,6 +24,7 @@ import { nearestWorldPlace } from './worldplaces.js';
 import { noteMoney } from './finance.js';
 import { schadeTekst } from './vehicledamage.js';
 import { repairPriceOf } from './reparatieprijs.js';
+import { reparatieFactor } from './karakterbonus.js';
 import { wantedClearCooldownLeft, markWantedCleared } from './heatcooldown.js'; // #838: spuiterij-cooldown
 import { resetAir } from './aircraftdamage.js';
 import { onderdelenAlbum, bouwAuto, onderdelenGebouwd } from './onderdelenlive.js'; // #837: Eigen Maaksel
@@ -330,8 +331,8 @@ function twoWheel(v) {
 }
 
 // S1 (#1475): dezelfde prijs als bij de tuner en de fietsenmaker (reparatieprijs.js)
-function repairPrice(v) {
-  return repairPriceOf(v, twoWheel(v));
+function repairPrice(v, w) {
+  return repairPriceOf(v, twoWheel(v), w ? (hoofdspeler(w) || {}).character : null);
 }
 
 // Health back to 100 and every dent, crack and hanging bumper gone:
@@ -419,12 +420,12 @@ function garageMenu(w, site) {
       }] });
     }
     if (serviceable(v)) {
-      const price = repairPrice(v);
+      const price = repairPrice(v, w);
       const broken = (v.health ?? 100) < 100 || (v.damage && v.damage.total > 0) || v.riderOff || v.flat;
       const items = [{
         id: 'g-fix', label: twoWheel(v) ? 'Rechtzetten en plakken' : 'Deuken eruit, alles heel', price,
         preview: vehiclePreviewOf(v), stats: [{ label: 'Staat', v: (v.health ?? 100) / 100, to: 1, text: `${Math.round(v.health ?? 100)} → 100%` }],
-        desc: broken ? `Staat nu op ${Math.round(v.health ?? 100)}%${v.flat ? ', met een lekke band' : ''}. ${schadeTekst(v, v.model.len, v.model.wid)}. Henk maakt hem weer als nieuw` : 'Mankeert niks, zegt Henk',
+        desc: broken ? `Staat nu op ${Math.round(v.health ?? 100)}%${v.flat ? ', met een lekke band' : ''}. ${schadeTekst(v, v.model.len, v.model.wid)}. Henk maakt hem weer als nieuw${reparatieFactor((hoofdspeler(w) || {}).character) < 1 ? '. Tammo sleutelt mee, dus het is goedkoper' : ''}` : 'Mankeert niks, zegt Henk',
         disabled: broken ? (w.money < price ? 'Te weinig geld' : '') : 'Mankeert niks',
         buy() {
           if (!pay(w, price)) return null;

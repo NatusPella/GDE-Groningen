@@ -302,6 +302,25 @@ t('personagekaart en naamkaart volgen het dossier (huisgenoot sinds dezelfde dag
   }
 });
 
+// V5b (kwaliteitsronde 0.70): de regel van het duo groeit mee met het verhaal, alleen na een bestaande stap, zonder spoiler vooraf.
+const { STEPS: STAPPEN } = await import('../game/js/storyarc.js');
+t('de relatie van het duo groeit mee (M23, M26) en verklapt niets vooraf', () => {
+  const ids = new Set(STAPPEN.map((x) => x.id));
+  for (const id of ['tammo', 'anita']) {
+    const kaart = C.CHARACTERS.find((c) => c.id === id);
+    assert.ok(Array.isArray(kaart.relationGrows) && kaart.relationGrows.length >= 2, id + ': relationGrows');
+    for (const g of kaart.relationGrows) {
+      assert.ok(ids.has(g.after), id + ': stap ' + g.after + ' bestaat');
+      assert.doesNotMatch(g.text, /kus/i, id + ': geen kus (bijna-kus is canon)');
+    }
+    assert.equal(C.relationNow(kaart, new Set()), kaart.relation, id + ': aan het begin de gewone regel');
+    assert.equal(C.relationNow(kaart, new Set(['M22'])), kaart.relation, id + ': voor M23 nog de gewone regel');
+    assert.equal(C.relationNow(kaart, new Set(['M23'])), kaart.relationGrows[0].text, id + ': na M23');
+    assert.match(C.relationNow(kaart, new Set(['M23', 'M26'])), /vijf woorden/, id + ': na M26 een stel');
+  }
+  assert.equal(C.relationNow(C.CHARACTERS.find((c) => c.id === 'rikus'), new Set(['M26'])), C.CHARACTERS.find((c) => c.id === 'rikus').relation);
+});
+
 if (!process.exitCode) {
   const stats = { canon: 0, proposal: 0 };
   for (const d of D.DOSSIERS) { const s = B.fillStats(d); stats.canon += s.canon; stats.proposal += s.proposal; }

@@ -4,7 +4,7 @@
 // clues added nothing; the story is told in scenes). pausemenu.js owns the shell, keys and focus. The portraits and the
 // viewer draw through vehiclepreview.js's shared renderer, like the garage.
 import { icoon } from './icons.js';
-import { CHARACTERS, CHARACTER_BY_ID, hasMet, isFresh, metCount, knownCharacters, unknownLine, markCharacterSeen } from './characters.js';
+import { CHARACTERS, CHARACTER_BY_ID, relationNow, hasMet, isFresh, metCount, knownCharacters, unknownLine, markCharacterSeen } from './characters.js';
 import { createSharedPreview, renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { NPC } from './missionstory.js';
@@ -166,7 +166,8 @@ function viewerHtml(c) {
   if (!met) return unknownHtml(stageInner, spk);
   const steps = getStorySteps();
   const done = new Set(steps.filter((x) => x.done).map((x) => x.id));
-  return dossierMarkup(c, {
+  // de regel "Voor Tammo/Tessa" groeit mee met het verhaal (characters.js relationGrows)
+  return dossierMarkup({ ...c, relation: relationNow(c, done) }, {
     feiten: cardFacts(c.id, { met, done }), groups: actGroups(steps, c.missions, partNumber), stage: stageInner, spk,
     nieuw: isFresh(c.id), quoteNl: dutchFor(c.quote) || '', meerOpen,
   });

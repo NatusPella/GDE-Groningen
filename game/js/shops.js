@@ -1061,7 +1061,7 @@ function workshopSections(world, shop, twoWheel) {
   const pimp = pimpEntryItem(world, v, { id: shop.id ?? shop.name, name: shop.name, kind: boat ? 'werf' : twoWheel ? 'fietsenmaker' : 'tuning', region: shop.region });
   if (pimp) items.unshift(pimp);
   // S1 (#1475): dezelfde prijs als de garage (reparatieprijs.js), niet een vast bedrag van €35 voor elke klap; de werf houdt zijn vaste prijs
-  const fixPrice = boat ? 25 : repairPriceOf(v);
+  const fixPrice = boat ? 25 : repairPriceOf(v, undefined, (hoofdspeler(world) || {}).character);
   items.push({
     id: 'u-fix', label: boat ? 'Romp plamuren & lakken' : twoWheel ? 'Band plakken & rechtzetten' : 'Deuken eruit', desc: 'Weer helemaal heel', price: fixPrice,
     preview: vehiclePreviewOf(v), stats: [barStat('Staat', v.health ?? 100, 100, 100, '%')],

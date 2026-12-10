@@ -1,6 +1,6 @@
 // The Beppe tribute (issue #832): the last bench of Grunn on the western
 // verge, a small direction sign to Kollum, and Beppe's house with its garden
-// just over the border in Friesland. A warm, quiet place for a made-up Frisian
+// just inside the province (V5c). A warm, quiet place for a made-up Frisian
 // grandmother ("beppe" is the Frisian word for grandmother, a role name; no
 // real person or address).
 //
@@ -8,7 +8,7 @@
 // worldends.js marks where the western road runs off the province's data, and
 // beppe_rules.js walks that same road back to the real provincial border
 // (regions.js) and lays the place out there: bench and sign on the Groningen
-// side, the house and the garden over the border. The garden bench is a rest
+// side, the house and the garden a little further inside (beppe_rules.js LAYOUT.houseOut). The garden bench is a rest
 // stop: full health, every vehicle of the player in the world repaired and all
 // the shop's weapons, once per visit (the gift text is in beppe_texts.js).
 //

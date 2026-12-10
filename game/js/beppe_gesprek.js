@@ -1,6 +1,8 @@
 // The conversation panel of the Beppe arc (issue #1063): a text scene in the same
-// panel as the text jobs (choicepanel.js), in a warm accent. Beppe has no voice,
-// so her lines appear here as text, with the speaker as the kicker. E, Enter or
+// panel as the text jobs (choicepanel.js), in a warm accent. Her lines appear here
+// as text with the speaker as the kicker, and since V7b (kwaliteitsronde 0.70, #1397)
+// Beppe, Tammo and Tessa also speak them (the lines manifest, voicelines_collect.mjs
+// 'Beppe (gesprekken thuis)'); a line without a recording simply stays text. E, Enter or
 // Space go on; a choice is answered with 1, 2 or 3; Backspace skips what is left
 // of an ordinary visit (never the first visit or the farewell: those are short).
 //
@@ -11,6 +13,11 @@
 import { createChoicePanel, keycap } from './choicepanel.js';
 import { createRunner } from './beppe_boog_rules.js';
 import { NAME } from './beppe_boog_texts.js';
+import { lineVoiceFor } from './linevoice.js';
+import { playStoryVoice, stopStoryVoice } from './audio.js';
+
+// The voice of a beat: the bank calls Tessa 'Anita' (voicebank.js SPEAKER_ALIAS). Narration (who '') has none.
+export const voiceOfBeat = (b) => (b && !b.choice && NAME[b.who] ? lineVoiceFor(NAME[b.who], b.text) : null);
 
 let panel = null;
 let run = null;
@@ -43,6 +50,8 @@ function render() {
     });
     return;
   }
+  const v = voiceOfBeat(b);
+  if (v) playStoryVoice(v.src); else stopStoryVoice();
   panel.set({
     kicker: NAME[b.who] || '', text: b.text, options: [],
     help: `${keycap('E')} verder${canSkip ? ` · ${keycap('Backspace')} overslaan` : ''}`,
@@ -51,13 +60,14 @@ function render() {
 
 function finish(w, skipped) {
   if (panel) panel.hide();
+  stopStoryVoice();
   const cb = onDone;
   run = null;
   onDone = null;
   if (cb) { try { cb(w, skipped); } catch (e) { console.error('beppe-gesprek', e); } }
 }
 
-export function stopGesprek(w) { if (run) { if (panel) panel.hide(); run = null; onDone = null; } }
+export function stopGesprek(w) { if (run) { if (panel) panel.hide(); stopStoryVoice(); run = null; onDone = null; } }
 
 // Per frame while a conversation is open. Returns true while it holds the player.
 export function tickGesprek(w) {
