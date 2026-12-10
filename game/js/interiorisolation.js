@@ -70,6 +70,15 @@ export function updateInteriorIsolation(dt, world) {
   }
 }
 
+// F3f: alleen de snede, ook als de wereld stilstaat. Een cutscene in een binnenset zet de wereld stil (updateGameplay draait dan niet,
+// dus updateInteriorIsolation ook niet): zonder deze aanroep kwam het volume van de set nooit in de snede en stond een fietsroutebord
+// van de Grote Markt midden in het Loket, het kantoor, de serverkamer of de woonkamer. Goedkoop: alleen als er iets veranderde.
+export function syncInteriorCut(world) {
+  if (!dirty) return;
+  dirty = false;
+  setInteriorCutVolumes(interiorVolumes(), world ? hoofdspeler(world) : null);
+}
+
 // Alles weer vrij (een nieuw spel, laden): de binnenruimten worden daarna opnieuw aangemeld.
 export function resetInteriorIsolation() {
   for (const z of interiorVolumes()) removeInteriorVolume(z.id);

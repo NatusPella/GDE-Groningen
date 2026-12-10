@@ -158,6 +158,14 @@ ok(Z.interiorVolumes().length === plans.length, 'het register houdt elke zone');
   const ids = wereld.vehicles.map((q) => q.id);
   ok(!ids.includes('auto'), 'een rijdende auto in de hal gaat uit de wereld');
   ok(ids.includes('spelersauto') && ids.includes('boot') && ids.includes('opdrijf'), 'de auto van de speler, een boot en een auto buiten blijven');
+  // F3f: een cutscene zet de wereld stil (geen updateInteriorIsolation); syncInteriorCut zet de snede dan toch
+  const CUT = await import('../game/js/interiorcut3d.js');
+  ISO.closeInteriorVolume('proef');
+  ISO.syncInteriorCut(null);
+  const n0 = CUT.CUT_UNIFORMS.uIntN.value;
+  ISO.openInteriorVolume('proef', Z.volumeOfPlan(p, 0));
+  ISO.syncInteriorCut(null);
+  ok(n0 === 0 && CUT.CUT_UNIFORMS.uIntN.value === 1, 'syncInteriorCut zet een nieuw volume in de snede, ook zonder veegronde (stilstaande wereld in een cutscene)');
   ISO.closeInteriorVolume('proef');
   ok(Z.interiorVolumes().length === 0 && isInsideBuilding({ buildingsNear: () => [] }, mid.x, mid.y) === false, 'bij weggooien is de hal weer vrij (herstel bij naar buiten gaan)');
   ISO.resetInteriorIsolation();
@@ -170,6 +178,8 @@ ok(Z.interiorVolumes().length === plans.length, 'het register houdt elke zone');
   ok(/openInteriorVolume\('binnenset'/.test(src('stagesets.js')) && /closeInteriorVolume\('binnenset'\)/.test(src('stagesets.js')), 'stagesets.js meldt de binnenset aan en af');
   ok(/openInteriorVolume\('beppe-huis'/.test(src('beppe_binnen.js')) && /closeInteriorVolume\('beppe-huis'\)/.test(src('beppe_binnen.js')), "beppe_binnen.js meldt Beppe's kamer aan en af");
   ok(/updateInteriorIsolation\(dt, world\)/.test(src('main.js')), 'main.js draait de veegronde elke frame');
+  ok(/syncInteriorCut\(world\)/.test(src('main.js')), 'main.js zet de snede ook als een scène de wereld stilzet (F3f)');
+  ok(/applyInteriorCut\(new THREE\.MeshStandardMaterial/.test(src('marktfiets.js')), 'de fietsroutebordjes van de Grote Markt vallen in de snede (F3f)');
   for (const [f, re] of [['scene3d.js', /applyInteriorCut\(m\)/], ['streetfurniture3d.js', /applyInteriorCut\(new THREE\.MeshStandardMaterial/], ['cityprops.js', /applyInteriorCut\(vcMaterial/], ['nightlights3d.js', /applyInteriorCut\(new THREE\.MeshStandardMaterial/]]) ok(re.test(src(f)), `${f}: de vaste laag snijdt zich weg uit een binnenruimte`);
 }
 

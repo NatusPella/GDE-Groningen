@@ -198,7 +198,7 @@ import { initWorldEvents, updateWorldEvents } from './worldevents.js';
 import { initMuggings, updateMuggings, updateMuggingsGast } from './muggings.js';
 import { initRoadRage, updateRoadRage } from './roadrage.js';
 import { updateClearZones } from './clearzonesweep.js';
-import { updateInteriorIsolation } from './interiorisolation.js';
+import { updateInteriorIsolation, syncInteriorCut } from './interiorisolation.js';
 import { updateSpikeStrips3D } from './spikestrips3d.js';
 import { tryWeaponDropInteract, updateWeaponDrops3D } from './weapondrops.js';
 import { initFlitspaal, updateFlitspaal } from './flitspaal.js';
@@ -1387,6 +1387,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     probe.mark('story');
     updateStreetSigns(dt, world, getScene(), { cinematic: isCinematicActive() }); // #1426: geen straatnaam op het wegdek in een film
     syncMarktSignsLens(); // #1426: ook de fietsroutebordjes op de Grote Markt, ook in een scène die de wereld stilzet
+    syncInteriorCut(world); // F3f: de snede van een binnenset ook als de scène de wereld stilzet (anders tekent de wereld in de set)
     const animDt = world.paused && !doorloop ? 0 : gameDt;
     updateFx3D(animDt, world, getScene());
     updateGore3D(animDt, world, getScene());

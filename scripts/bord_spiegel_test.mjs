@@ -91,7 +91,9 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
 ok(fouten.length === 0, 'elk tekstbord op een dubbelzijdig vlak heeft een effen rug (plainBack) of twee vlakken (signBothSides)', fouten.join(' | '));
 for (const f of Object.keys(GEEN_TEKST)) ok(fs.existsSync(path.join(dir, f)), `de uitzondering ${f} bestaat nog`);
 const mf = fs.readFileSync(path.join(dir, 'marktfiets.js'), 'utf8');
-ok(/plainBack\(new THREE\.MeshBasicMaterial\(\{ map: tex \}\)\)/.test(mf), "het bord 'Fietsroute' heeft een effen rug");
+ok(/plainBack\((applyInteriorCut\()?new THREE\.MeshBasicMaterial\(\{ map: tex \}\)\)/.test(mf), "het bord 'Fietsroute' heeft een effen rug");
+// F3f: de fietsroutebordjes stonden midden in een binnenset (Loket, kantoor, serverkamer, woonkamer); de snede van de binnenruimte haalt ze weg
+ok(/poleMat = applyInteriorCut\(/.test(mf) && /plainBack\(applyInteriorCut\(new THREE\.MeshBasicMaterial/.test(mf), "het bord 'Fietsroute' valt weg in een binnenset (interiorcut3d)");
 
 console.log(`bord_spiegel_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
