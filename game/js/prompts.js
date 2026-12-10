@@ -58,7 +58,8 @@ import { labelDy, anchorCovered } from './promptclear.js';
 import { setBubbleObstacles } from './hudrules.js';
 import { readCounters } from './opslaglezen.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { kissOrHighFive, gestureHeal } from './romancepace.js';
+import { kissOrHighFive, gestureHeal, gestureQuiet } from './romancepace.js';
+import { activeStage, activeMissionDef } from './missionquery.js';
 
 const USES_KEY = KEYS.hintUses;
 const LEARN_USES = 3;
@@ -425,7 +426,8 @@ function findPrimary(world) {
   const c = world.companion;
   // K: een kusje na M26, daarvoor een hoge vijf (romancepace.js); dezelfde afstand en wachttijd
   const gesture = kissOrHighFive(!!world.kissUnlocked);
-  const kissable = !!c && c.state !== 'dead' && !c.inVehicle && !c.coopVoertuig && !world.coopInVoertuig && Math.hypot(c.x - p.x, c.y - p.y) <= KISS_DIST; // F3b: niet als een van beiden bij de host in een voertuig zit (een gast zag 'Hoge vijf' midden in de rit)
+  // F3c (#1485): niet tijdens het sluipen (heist, bewakers, zoeklicht): de metgezel loopt vlak achter je en de prompt kwam steeds terug
+  const kissable = !!c && c.state !== 'dead' && !c.inVehicle && !c.coopVoertuig && !world.coopInVoertuig && Math.hypot(c.x - p.x, c.y - p.y) <= KISS_DIST && !gestureQuiet(activeMissionDef(), activeStage()); // F3b: niet als een van beiden bij de host in een voertuig zit (een gast zag 'Hoge vijf' midden in de rit)
   const kissReady = world.time >= kissUntil;
   if (kissable && kissReady && world.input && world.input.wasPressed('k')) {
     kissUntil = world.time + KISS_COOLDOWN;

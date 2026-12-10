@@ -216,5 +216,29 @@ t('V3e: de keuzes van M18 en M21 blijven hangen en komen terug op de uitslag van
   assert.equal(rijen('auto')[0][1], m26.echoRows[1].auto[1]);
   assert.equal(M.echoRows({}, () => true).length, 0, 'een missie zonder echoRows');
 });
+// F3c (#1485): de eigen klok van een stap (de noordwal en de tweede deur van M20) volgt de moeilijkheid zoals de klok van de missie
+{
+  const { readFileSync } = await import('node:fs');
+  const D = await import('../game/js/difficulty.js');
+  const SET = await import('../game/js/settings.js');
+  t('M20: de stapklokken schalen met de moeilijkheid (Ontspannen ruimer, Uitdagend krapper, verhaalmodus geen klok)', () => {
+    const noord = stap('M20', 'goto', /noordwal/), deur = stap('M20', 'goto', /tweede deur/);
+    assert.ok(noord.limit > 0 && deur.limit > 0, 'beide stappen hebben een klok');
+    const meet = (level, extra = {}) => {
+      const terug = SET.withTempSettings({ difficulty: level });
+      D.setActiveDifficulty({ level, custom: extra });
+      try { return [M.stageLimit(noord), M.stageLimit(deur)]; } finally { terug(); D.setActiveDifficulty({ level: 'standaard', custom: {} }); }
+    };
+    const std = meet('standaard'), ont = meet('ontspannen'), uit = meet('uitdagend');
+    assert.deepEqual(std, [noord.limit, deur.limit], 'Standaard: de klok uit de definitie');
+    assert.ok(ont[0] > std[0] && ont[1] > std[1], 'Ontspannen geeft meer tijd: ' + ont);
+    assert.ok(uit[0] < std[0] && uit[1] < std[1], 'Uitdagend geeft minder tijd: ' + uit);
+    assert.deepEqual(meet('standaard', { storyMode: 'aan' }), [Infinity, Infinity], 'de verhaalmodus kent geen stapklok');
+    assert.equal(M.stageLimit({ kind: 'goto' }), Infinity, 'een stap zonder klok');
+    const src = readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8');
+    assert.ok(src.includes('S.t > stageLimit(st)') && !/S\.t > st\.limit\b/.test(src), 'de runner faalt op de geschaalde klok');
+  });
+}
+
 console.log(`akte45_aaa_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

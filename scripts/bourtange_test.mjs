@@ -16,6 +16,8 @@ const PW = await import('../game/js/provinceworld.js');
 const G = await import('../game/js/gdt.js');
 const { isInWater, pointInPolygon } = await import('../game/js/util.js');
 const { BOURTANGE } = await import('../game/js/missions_akte6.js');
+const { PLACES: AKTE4 } = await import('../game/js/missions_akte4.js');
+const { wgsToWorld } = await import('../game/js/rdnew.js');
 const { patchRows } = await import('../game/js/vaarnet.js');
 
 const files = new Proxy({}, { get: (o, f) => (typeof f === 'string' ? (o[f] || (o[f] = new Uint8Array(fs.readFileSync(new URL(f, root))))) : undefined) });
@@ -157,5 +159,62 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
     ok(!r.bridge && Array.isArray(r.z) && Math.max(...r.z) <= maxZ + 1e-9, 'een wal is een ophoging (geen dek) binnen de maximale hoogte', `weg ${r.id}`);
   }
 }
+// --- 4. M20 (F3c, #1485): de plekken van het beleg, met de waterstukken die het spel erbij legt -------------------------
+// De westwal, de tweede en de derde deur lagen in de binnengracht en de noordwal op de rand van een brug: de spelbot liep vast
+// en een speler stond in het water. Elke plek is droog, zijn stapcirkel valt niet in het water en is te voet bereikbaar; een stap
+// met een klok is te halen met gemiddeld 4 m/s (rennen 6,8 m/s, met een omweg) over de echte looproute.
+{
+  const W20 = (k) => wgsToWorld(AKTE4[k][0], AKTE4[k][1]);
+  const RAD20 = { bourtangeWal: 12, bourtangeWalB: 12, bourtangeGracht: 12, bourtangeKruit: 7, bourtangeKruitB: 7, bourtangeKruitC: 7, bourtangePoort: 9 };
+  for (const [key, r] of Object.entries(RAD20)) {
+    const [x, y] = W20(key);
+    ok(!isInWater(map, x, y) && !inBuilding(x, y), `M20 ${key} ligt droog en niet in een gebouw`, `${x.toFixed(0)},${y.toFixed(0)}`);
+    if (key !== 'bourtangeGracht' && key !== 'bourtangePoort') { const [i, j] = cellOf(x, y); ok(seen[j * W + i] === 1, `M20 ${key} is te voet vanaf het Marktplein te bereiken`); }
+    let wet = 0;
+    for (let a = 0; a < 16; a++) if (isInWater(map, x + Math.cos(a * Math.PI / 8) * r * 0.8, y + Math.sin(a * Math.PI / 8) * r * 0.8)) wet++;
+    ok(wet === 0, `M20 ${key}: de stapcirkel (${r} m) valt niet in de gracht`, `${wet} van 16 punten nat`);
+  }
+  // looproute in meters: Dijkstra over cellen van 1 m (droog, geen gebouw), met de diagonaal; een smalle brug of poort van 2 m telt mee
+  const C1 = 1, XA = 42200, YA = 22340, W1 = Math.ceil((42720 - XA) / C1), H1 = Math.ceil((23080 - YA) / C1); // ruimer dan de vloedvulling: de route om de vesting loopt tot 23030
+  const free1 = new Int8Array(W1 * H1).fill(-1);
+  const isFree1 = (k) => { if (free1[k] < 0) { const i = k % W1, j = (k - i) / W1; free1[k] = free(XA + (i + 0.5) * C1, YA + (j + 0.5) * C1) ? 1 : 0; } return free1[k] === 1; };
+  const walkM = (a, b) => {
+    const cell = (x, y) => Math.floor((y - YA) / C1) * W1 + Math.floor((x - XA) / C1);
+    const dist = new Float64Array(W1 * H1).fill(Infinity), s0 = cell(...a), goal = cell(...b);
+    dist[s0] = 0;
+    const heap = [[0, s0]];
+    const push = (e) => { heap.push(e); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    while (heap.length) {
+      const [dk, k] = pop();
+      if (dk > dist[k]) continue;
+      if (k === goal) return dk;
+      const i = k % W1, j = (k - i) / W1;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const ni = i + di, nj = j + dj;
+        if (ni < 0 || nj < 0 || ni >= W1 || nj >= H1) continue;
+        const nk = nj * W1 + ni, c = dk + Math.hypot(di, dj) * C1;
+        if (c >= dist[nk] || !isFree1(nk)) continue;
+        dist[nk] = c; push([c, nk]);
+      }
+    }
+    return Infinity;
+  };
+  const src = fs.readFileSync(new URL('../game/js/missions_akte4.js', import.meta.url), 'utf8');
+  // M30: de poortklok (van het derde bolwerk naar de poort)
+  {
+    const src6 = fs.readFileSync(new URL('../game/js/missions_akte6.js', import.meta.url), 'utf8');
+    const at = src6.indexOf("target: bourtangeAt('poort'"), m = at > 0 ? /limit: (\d+)/.exec(src6.slice(at, at + 200)) : null;
+    const meters = walkM(BOURTANGE.bolwerk3, BOURTANGE.poort);
+    ok(!!m && Number.isFinite(meters) && meters / Number(m[1]) <= 4, `M30 bolwerk3 -> poort: ${Math.round(meters)} m lopen in ${m ? m[1] : '?'} s (hooguit 4 m/s nodig)`);
+  }
+  for (const [from, to] of [['bourtangeWal', 'bourtangeWalB'], ['bourtangeKruit', 'bourtangeKruitB']]) {
+    const at = src.indexOf(`ll('${to}'`), m = at > 0 ? /limit: (\d+)/.exec(src.slice(at, src.indexOf('\n', at))) : null;
+    ok(!!m, `M20: de stap naar ${to} heeft een klok`);
+    const meters = walkM(W20(from), W20(to));
+    ok(Number.isFinite(meters) && m && meters / Number(m[1]) <= 4, `M20 ${from} -> ${to}: ${Math.round(meters)} m lopen in ${m ? m[1] : '?'} s (hooguit 4 m/s nodig)`);
+  }
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `bourtange_test: ok (${n} controles, ${reached} droge cellen bereikbaar)`);
 process.exit(bad ? 1 : 0);

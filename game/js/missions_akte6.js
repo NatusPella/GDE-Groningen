@@ -154,8 +154,10 @@ export function buildAkte6Defs() {
         { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk3', 'Het derde bolwerk'), mode: 'foot', radius: 9, time: 8, ticks: ['De toren leunt. Hij leunt goed.', 'Nog even.'],
           fireworks: { every: [2.2, 3.8], hit: 1.9, cost: 2, hitText: 'Een kartonnen kogel van Durk en Douwe. Even liggen, dan de vlag weer op.' },
           label: 'Plant de vlag op het derde bolwerk', say: 'Blijf op het bolwerk staan tot de laatste vlag staat. Durk en Douwe schieten met karton.', talk: { ids: ['M30.4'], from: 2, delay: 1.5 } },
-        // de poort (182 m): Berend rijdt binnen en jij houdt hem open; ruim te lopen, maar niet om te slenteren
-        { kind: 'goto', target: bourtangeAt('poort', 'De poort'), mode: 'foot', radius: 9, limit: 110, late: 'Berend stond met zijn bakkie voor een dichte poort en toeterde drie keer',
+        // de poort: Berend rijdt binnen en jij houdt hem open. Hemelsbreed 182 m, maar het derde bolwerk ligt buiten de binnengracht: de
+        // looproute om de vesting is ca. 580 m (F3c, #1485, scripts/bourtange_test.mjs). 110 s vroeg 5,3 m/s, alleen haalbaar met de hele weg
+        // rennen zonder één omweg; 150 s is rennen met een kleine omweg (4 m/s gemiddeld). De klok volgt de moeilijkheid (stageLimit).
+        { kind: 'goto', target: bourtangeAt('poort', 'De poort'), mode: 'foot', radius: 9, limit: 150, late: 'Berend stond met zijn bakkie voor een dichte poort en toeterde drie keer',
           label: 'Naar de poort: Berend rijdt binnen', say: 'Drie vlaggen. Naar de poort en houd hem open: Berend rijdt zo binnen.' },
         { kind: 'scene', target: bourtangeAt('poort', 'De poort'), label: 'De poort', kicker: 'De poort van Bourtange', script: { ids: ['M30.5'] }, cast: [{ key: 'berend', pose: 'arms', at: [3.2, 1.0] }, { key: 'jelle', pose: 'hips', at: [-3.4, -1.4] }] },
         { kind: 'goto', target: bourtangeAt('plein', 'De snackwagen'), mode: 'foot', radius: 9, stop: 0.8, label: 'Naar de snackwagen op het plein', say: 'De snackwagen staat open. Iedereen eet eierballen op de wal.' },

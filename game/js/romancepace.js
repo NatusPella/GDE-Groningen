@@ -67,3 +67,12 @@ export const gestureHeal = (gesture) => (gesture === 'kus' ? KISS_HEAL : HIGH_FI
 export const gestureMessage = (gesture, name, heal = gestureHeal(gesture)) => (gesture === 'kus'
   ? `Kusje voor ${name}! (+${heal} gezondheid)`
   : `Hoge vijf met ${name}! (+${heal} gezondheid)`);
+
+// Kwaliteitsronde 0.70 (F3c, #1485): tijdens het sluipen (een heist zoals het containerlabyrint van M13, een stap met
+// bewakers en camera's of het zoeklicht van de kustwacht) staat de K-prompt van de metgezel niet in beeld. De metgezel
+// loopt vlak achter je; zonder deze regel kwam "Hoge vijf" elke paar tellen terug, midden in de stilte van de sluiproute.
+export function gestureQuiet(def, stage) {
+  if (!def && !stage) return false;
+  if (def && def.heist) return true;
+  return !!(stage && (stage.watch || stage.light || stage.sneak));
+}

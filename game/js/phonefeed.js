@@ -177,7 +177,7 @@ function showNote(w, n) {
   el.classList.add('on');
   const secs = toClass(Math.max(HOLD_MIN, (n.duration || 0) + 1, readingSeconds(full) * 1.4));
   el.style.setProperty('--ds-melding-duur', `${secs}s`);
-  const c = { el, left: secs, secs, voice: null, speaking: false, t: 0, story: !!n.story };
+  const c = { el, left: secs, secs, voice: null, speaking: false, t: 0, story: !!n.story, note: n };
   if (!n.voiced && !n.silent) {
     const v = smsVoiceFor(n, lineVoiceFor);
     const kind = v && (n.story ? 'story' : smsKind(v.speaker));
@@ -210,6 +210,14 @@ function syncCounter() {
   more.textContent = notes.length ? `+${notes.length}` : '';
   // a waiting queue shortens the card that is up (but it stays readable)
   if (notes.length && !up.speaking && !up.voice && up.secs - up.left > HOLD_BUSY) up.left = Math.min(up.left, 0.01);
+}
+
+// F3c (#1485): een missie begint met een schoon scherm: de verhaaltekst van daarvoor (de Kletsmaar-melding "laatste dozen" van de
+// verhuizing stond nog seconden over het begin van M01) gaat weg. Hij staat al in de geschiedenis (showNote); een tekst in de rij blijft.
+export function dropStoryCards() {
+  let n = 0;
+  for (const c of cards) if (c.story && !c.leaving) { dropCard(c); n++; }
+  return n;
 }
 
 function dropCard(c) {
@@ -430,6 +438,8 @@ export function updatePhoneFeed(dt, w) {
       });
     }
     syncCounter();
+    // F3c (#1485): een verhaaltekst die op het scherm staat en niet meer klopt (de stap is voorbij) gaat weg, net als een tekst in de rij
+    for (const c of cards) if (c.story && !c.leaving && !c.speaking && isStale(c.note)) dropCard(c);
     for (const c of cards) { c.t += dt; voiceCard(c); if (c.speaking && c.t > 40) c.speaking = false; if (!c.speaking) c.left -= dt; }
     for (const c of cards.filter((k) => k.left <= 0)) {
       if (!c.leaving) dropCard(c);

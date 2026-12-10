@@ -1028,3 +1028,11 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - De vrije klusjes, de hoofdstukkaart, de openingsfilm en het ritgesprek zijn per speler en lokaal.
 - De dozenmeter in M28 is gedeeld; de keuzeregels op de uitslag van M26 tonen alleen wie meedeed.
 - Vrij wisselen tussen Tammo en Tessa (B) kan niet in Samen spelen; de bonus van Tammo (minder klapschade en goedkopere reparatie) geldt per speler.
+
+### M20, M30, M13 en M01 (F3c, #1485)
+
+- De nachtklok van M13 (23:30 als de missie overdag begint) is van de wereld van de host, zoals bij M11.
+- De prompt voor Hoge vijf (K) is lokaal per speler en zwijgt tijdens sluipstappen.
+- Bij de start van een missie worden de verhaalkaarten lokaal per speler opgeruimd.
+- De klok van een stap volgt de moeilijkheid van de wereld van de host; gasten delen die klok.
+- De plekken van M20 en M30 en de poortklok horen bij de missie; iedereen ziet dezelfde.

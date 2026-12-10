@@ -33,6 +33,14 @@ ok(/chainState\(\)\.ingestapt = false/.test(missions), 'elke missiestart begint 
 // S8c (#1484): tijdens de stunt van M01 liepen nog het gesprek en de Kletsmaar-melding van de verhuizing (de stap ervoor)
 ok(/function startMission\(world, def\) \{\n\s*removeLeftover\(world\);[\s\S]{0,400}?\n\s*stopTalk\(\);/.test(missions), 'een missiestart stopt een gesprek van daarvoor');
 ok(/rt\.leadAt >= 0 && [^\n]*!isMissionActive\(\)\) \{/.test(bron('story.js')), 'de melding van een verhaalstap wacht tot de missie voorbij is');
+// F3c (#1485): de Kletsmaar-melding "laatste dozen" stond nog ~4 s in beeld na de start van M01: de kaart was al op het scherm
+ok(/\n\s*stopTalk\(\);\n\s*dropStoryCards\(\);/.test(missions), 'een missiestart haalt ook de verhaaltekst van daarvoor van het scherm');
+{
+  const pf = bron('phonefeed.js');
+  ok(/export function dropStoryCards\(\) \{[^}]*c\.story && !c\.leaving\) \{ dropCard\(c\)/.test(pf), 'phonefeed.dropStoryCards laat alleen verhaalkaarten gaan (geen nieuws of app)');
+  ok(/if \(c\.story && !c\.leaving && !c\.speaking && isStale\(c\.note\)\) dropCard\(c\)/.test(pf), 'een verhaalkaart op het scherm gaat weg zodra zijn stap voorbij is (zoals een tekst in de rij)');
+  ok(/story: !!n\.story, note: n \}/.test(pf), 'de kaart onthoudt zijn bericht voor de geldigheid');
+}
 const hud = bron('stunthud.js');
 ok(!/stunt-brief \{[^}]*top: 22%/.test(hud), 'de introkaart staat niet meer midden over de actie (top 22%)');
 // S8c (#1484): --hud-goal-bottom bestond nergens, dus stond de kaart op de terugval van 104 px, over de routekaart met de klok (M01: alleen "58"

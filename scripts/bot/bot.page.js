@@ -557,6 +557,21 @@ async function rescue(s, stepKey, info) {
     shot(`${stepKey}-vast`);
     oog('vast', { dwing: true });
   }
+  // F3c (#1485): stuck in a land vehicle near the goal (a railing beside the road): off, and on foot for the rest of the step
+  if (L.dismountWhenStuck(s.player.vehicle, s.target ? s.target.distance : null) && !s.blocking.cinematic && Math.abs(s.player.vehicle.speed || 0) < 3) {
+    B.log('afstappen', { step: stepKey, afstand: s.target ? Math.round(s.target.distance) : null, voertuig: s.player.vehicle.kind });
+    mem.onFootUntil = s.t + 120;
+    await B.press('e'); detector.acknowledge(s.t); ladder[sid]--; return;
+  }
+  // F3c (#1485): on foot near a goal the road graph does not reach (a bastion behind the moat in Bourtange): a footpath over dry, walkable
+  // cells, once per step, before the sidesteps (the bot stood eight times at the bridge 62 m from the first bastion of M30, 250 m walk round)
+  const gk = stepKey + ':' + (s.target ? Math.round(s.target.x) + ',' + Math.round(s.target.y) : '');
+  if (!s.player.vehicle && s.target && s.target.distance < 400 && !s.blocking.cinematic && !(mem.gridTried = mem.gridTried || {})[gk]) {
+    mem.gridTried[gk] = true;
+    const gp = L.gridPath({ x: s.player.x, y: s.player.y }, s.target, (x, y) => dry(x, y) && footFree(x, y));
+    B.log('voetpad', { step: stepKey, gevonden: !!gp, meter: gp ? Math.round(gp.length) : null, punten: gp ? gp.pts.length : 0 });
+    if (gp) { follower = new L.PathFollower(gp.pts, { reach: 2.5 }); planAt = s.t + 600; detector.acknowledge(s.t); ladder[sid]--; return; }
+  }
   if (rung === 'nudge') { await nudge(s); detector.acknowledge(s.t); return; }
   if (s.player.vehicle && !s.player.vehicle.plane && !s.player.vehicle.heli && !s.blocking.cinematic && (vdetours[stepKey] = (vdetours[stepKey] || 0) + 1) <= 4) { await vdetour(s, vdetours[stepKey]); detector.acknowledge(s.t); ladder[sid]--; return; }
   if (!s.player.vehicle && !s.blocking.cinematic && !s.blocking.talk && (detours[stepKey] = (detours[stepKey] || 0) + 1) <= 4) { await detour(s, detours[stepKey]); detector.acknowledge(s.t); ladder[sid]--; return; }

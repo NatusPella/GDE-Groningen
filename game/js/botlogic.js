@@ -300,6 +300,64 @@ export class TaskWatch {
 export const RESCUES = ['nudge', 'teleport', 'objective', 'win', 'skip'];
 export const rescueFor = (count) => RESCUES[Math.min(count, RESCUES.length - 1)];
 export const isCheat = (rung) => rung !== 'nudge';
+// stuck in a land vehicle close to the goal: get off and walk the last stretch, as a player does. The bike takes the road over the bridge,
+// the goal lies beside it behind a railing that stops a bike (F3c, #1485: M20 'Naar de gracht', 8 times stuck at the Batterijenstraat in Bourtange)
+// on foot near a goal that the road graph does not reach (a bastion of Bourtange behind the moat: the GPS line ends at the bridge,
+// the footpath runs 250 m round the moat's tip): A* over a grid of cells that are free(x, y) (dry and walkable), within a box
+// round start and goal. Returns the path as points (start to goal, every turn kept, straight runs merged) or null.
+// The search is cheap enough for one call per stuck moment (F3c, #1485): pad 60 m, cell 1.5 m, at most maxCells cells.
+export function gridPath(a, b, free, { cell = 1.5, pad = 60, maxCells = 200000 } = {}) {
+  const x0 = Math.min(a.x, b.x) - pad, y0 = Math.min(a.y, b.y) - pad;
+  const W = Math.ceil((Math.max(a.x, b.x) + pad - x0) / cell), H = Math.ceil((Math.max(a.y, b.y) + pad - y0) / cell);
+  if (W * H > maxCells) return null;
+  const idx = (x, y) => Math.floor((y - y0) / cell) * W + Math.floor((x - x0) / cell);
+  const cx = (k) => x0 + ((k % W) + 0.5) * cell, cy = (k) => y0 + (Math.floor(k / W) + 0.5) * cell;
+  const ok = new Int8Array(W * H).fill(-1);
+  const isFree = (k) => { if (ok[k] < 0) ok[k] = free(cx(k), cy(k)) ? 1 : 0; return ok[k] === 1; };
+  const s0 = idx(a.x, a.y), g = idx(b.x, b.y);
+  const gx = cx(g), gy = cy(g);
+  const h = (k) => Math.hypot(cx(k) - gx, cy(k) - gy);
+  const dist = new Float64Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1);
+  dist[s0] = 0;
+  const heap = [[h(s0), s0]];
+  const push = (e) => { heap.push(e); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  let found = false;
+  while (heap.length) {
+    const [, k] = pop();
+    if (k === g) { found = true; break; }
+    const i = k % W, j = (k - i) / W;
+    for (const [di, dj] of STEPS) {
+      const ni = i + di, nj = j + dj;
+      if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+      const nk = nj * W + ni;
+      // the goal cell counts as free (the marker may stand on a kerb or a prop); a diagonal needs both sides free (no corner cutting)
+      if (nk !== g && !isFree(nk)) continue;
+      if (di && dj && (!isFree(j * W + ni) || !isFree(nj * W + i))) continue;
+      const c = dist[k] + Math.hypot(di, dj) * cell;
+      if (c >= dist[nk]) continue;
+      dist[nk] = c; from[nk] = k; push([c + h(nk), nk]);
+    }
+  }
+  if (!found) return null;
+  const cells = [];
+  for (let k = g; k >= 0; k = from[k]) cells.push(k);
+  cells.reverse();
+  const out = [{ x: a.x, y: a.y }];
+  for (let n = 1; n < cells.length - 1; n++) {
+    const p = cells[n - 1], q = cells[n], r = cells[n + 1];
+    if (q - p !== r - q) out.push({ x: cx(q), y: cy(q) });   // a turn
+  }
+  out.push({ x: b.x, y: b.y });
+  return { pts: out, length: dist[g] };
+}
+
+export const DISMOUNT_NEAR_M = 80;
+export function dismountWhenStuck(veh, goalDist) {
+  if (!veh || veh.plane || veh.heli || veh.boat) return false;
+  return Number.isFinite(goalDist) && goalDist < DISMOUNT_NEAR_M;
+}
 
 // A stunt (jump, drift, scratch-free run) wants speed and no braking for the target: the label or a message names it.
 export function isStunt(s) {

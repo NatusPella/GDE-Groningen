@@ -17,6 +17,7 @@ export { HEIST_SKIP_SHARE, skipReward, CHASE_WAIT_MAX, chaseWaitMax, CHASE_STUCK
 import { dist, pointInPolygon, closestPointOnSegment, boatDryPoints, clamp, isInWater } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { isNight, setHomePlace, getHomePlace, registerMissionQueries } from './missionquery.js';
+import { refreshDayNight } from './daynight.js';
 import { PERFECT_VERDICT } from './flavourlines.js';
 import { spawnVehicleOnRoad, Vehicle, makeTwoWheeler, spawnHeroCarNear, attachToNearestRoad, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
 import { placeOwnedVehicleNear, deliverOwnedVehicle } from './ownedvehicles.js';
@@ -72,6 +73,7 @@ import { registerNoticeHold, MISSIE_HOLD } from './notifyqueue.js';
 import { startHierarchie } from './missiestart.js'; // 23-11: de visuele hiërarchie bij elke missiestart (klok en panelen pas na het instappen)
 import { storyLines, talkLines, storyDataReady, readingTime } from './storytext.js';
 import { playTalk, stopTalk } from './storytalk.js';
+import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
@@ -692,7 +694,7 @@ registerNoticeHold(MISSIE_HOLD, isMissionActive); // notifyqueue.js: tips en and
 registerBusyProbe('activeRace', () => !!getActiveRace());
 registerMissionQueries({
   isMissionActive, getActiveRace, isMissionCompleted, getMissionDefs, getMissionProgress, missionIndexById, getMissionList,
-  payMedalBonus, setNextMission, unmetRequirement, requirementMet, requirementPlace, activeStage,
+  payMedalBonus, setNextMission, unmetRequirement, requirementMet, requirementPlace, activeStage, activeMissionIndex,
 });
 
 // Makes mission i the next one in the chain and the player's goal (goal.js).
@@ -1513,11 +1515,20 @@ function spawnMissionBoat(def, map) {
 
 // the dev cheat starts a lazyStart mission without road data (the tiles may not stream in headless)
 let forceStart = false;
+// F3c (#1485): de eigen klok van een stap (goto + limit: de noordwal van M20, de poort van M30, de bruggen van M17) volgt de
+// moeilijkheid en de hulp zoals de klok van de hele missie: Ontspannen geeft 35% meer tijd, Uitdagend 15% minder, de verhaalmodus geen klok.
+export function stageLimit(st) {
+  if (!st || !(st.limit > 0)) return Infinity;
+  if (storyModeOn()) return Infinity;
+  return scaleTimeLimit(assistTime(st.limit), cleanDifficulty(getSettings().difficulty));
+}
+
 function startMission(world, def) {
   removeLeftover(world);
   // S8c (#1484): een gesprek van daarvoor (de wandelscène van de verhuizing, h1x-flat) liep door in de stunt van M01 ("De mosterd is van
   // Oma" onder de stuntpunten). Een missie begint met een schone lei: haar eigen intro en talk komen hieronder.
   stopTalk();
+  dropStoryCards(); // F3c (#1485): ook de verhaaltekst van daarvoor op de telefoon (de Kletsmaar-melding "laatste dozen")
   chainState().tags = new Set();
   chainState().posten = null; // Samen spelen (#983): de posten van een vorige poging tellen niet mee
   chainState().bakeTier = null;
@@ -1560,6 +1571,10 @@ function startMission(world, def) {
   // the kraak: both in black, whoever bought it (off again on the train, stationtravel.js)
   // (any other mission: the train was skipped somehow, so their own clothes again)
   setStoryOutfit(def.heist ? 'incognito' : null);
+  // F3c (#1485): een nachtmissie (def.night: het uur) begint in het donker. Is het nog licht, dan springt de klok vooruit naar dat uur,
+  // zoals de scènes van M11 (clockTo) en de split van M16 dat doen; is het al donker, dan blijft de klok staan. Overdag is altijd vóór
+  // het uur van dezelfde nacht, dus de klok gaat nooit terug.
+  if (def.night != null && typeof world.clock === 'number' && !isNight(world)) { world.clock = def.night; refreshDayNight(world); }
   if (def.solo) {
     // the companion stays where the mission starts (H16: Tammo with the klomp)
     const p0 = hoofdspeler(world);
@@ -2487,7 +2502,7 @@ function stageProgressBase(world, def) {
   }
   if (st.kind === 'boatchase' && S.boat) return S.hold > 0 ? `${st.label} · aan boord ${Math.min(100, Math.round(S.hold / (st.boardTime || 2.5) * 100))}%` : `${st.label} · ${Math.round(afstandMeespeler(world, S.boat.v.x, S.boat.v.y))} m`;
   if (st.light && chainState().light) return `${st.label} · gezien ${Math.round(chainState().light.exposure * 100)}%${Number.isFinite(chainState().timeLeft) ? ` · het water komt over ${fmtTime(chainState().timeLeft)}` : ''}`;
-  if (st.kind === 'goto' && st.limit) return `${st.label} · ${fmtTime(st.limit - S.t)}`;
+  if (st.kind === 'goto' && st.limit) return `${st.label} · ${fmtTime(stageLimit(st) - S.t)}`;
   if (st.kind === 'train' && fjordTrainState()) {
     const ft = fjordTrainState();
     return `${st.label} · trein nog ${Math.max(0, Math.round(ft.cross.s - ft.t.c - ft.t.halfLen))} m`;
@@ -3491,7 +3506,7 @@ function updateStages(dt, world, def) {
     case 'goto': {
       if (!S.target) { nextStage(world, def); break; }
       if (st.pursuer && updatePursuer(dt, world, def, st, S)) break;
-      if (st.limit && S.t > st.limit) { fail(world, def, st.late || 'te laat'); break; }
+      if (st.limit && S.t > stageLimit(st)) { fail(world, def, st.late || 'te laat'); break; }
       const gr = st.radius || STAGE_RADIUS;
       const g = doelStand(world, S.target, gr, st.mode, modeOk, st.iedereen), q = g.actor; // een meespeler in het doel is genoeg (met st.iedereen: allemaal)
       if (st.mud && dist(q.x, q.y, S.target.x, S.target.y) < gr * 2) sinkInMud(world, dt, 1.2);

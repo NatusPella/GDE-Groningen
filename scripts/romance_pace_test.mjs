@@ -3,7 +3,7 @@
 // scripts van de scènes vóór de kus.
 // node scripts/romance_pace_test.mjs
 import fs from 'node:fs';
-import { ROMANCE_MOMENTS, momentOf, momentOpen, kissOrHighFive, gestureHeal, gestureMessage, KISS_STEP_ID, KISS_HEAL, HIGH_FIVE_HEAL } from '../game/js/romancepace.js';
+import { ROMANCE_MOMENTS, momentOf, momentOpen, kissOrHighFive, gestureHeal, gestureMessage, KISS_STEP_ID, KISS_HEAL, HIGH_FIVE_HEAL, gestureQuiet } from '../game/js/romancepace.js';
 import { STEPS, stepDone } from '../game/js/storyarc.js';
 import { PHRASES } from '../game/js/multiplayerphrases.js';
 
@@ -113,6 +113,17 @@ for (const f of fs.readdirSync(dir).filter((x) => /^09-script-.*\.md$/.test(x)))
   ok(!ROM.test(rest) && /Geen kus/.test(m ? m[0] : ''), 'M16.4: een bijna, geen kus, knuffel of hand in de tekst');
 }
 ok(scanned >= 3, 'de scriptscan vond de latere kus-, knuffel- en handscènes', scanned);
+
+// --- F3c (#1485): geen K-prompt van de metgezel tijdens het sluipen (de M13-stappen zelf: akte3_aaa_test) ---
+{
+  ok(gestureQuiet({ heist: { bare: true } }, { kind: 'timing' }), 'in een heist is elke stap stil');
+  ok(gestureQuiet(null, { kind: 'goto', watch: { guards: 1 } }), 'een stap met bewakers is stil');
+  ok(gestureQuiet(null, { kind: 'hold', light: {} }), 'een stap in het zoeklicht is stil');
+  ok(!gestureQuiet(null, null), 'buiten een missie mag K');
+  ok(!gestureQuiet({ label: 'x' }, { kind: 'goto' }), 'een gewone stap mag K');
+  const pr = read('game/js/prompts.js');
+  ok(pr.includes('!gestureQuiet(activeMissionDef(), activeStage())'), 'prompts.js vraagt gestureQuiet voor de K-prompt');
+}
 
 console.log(`romance_pace_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
