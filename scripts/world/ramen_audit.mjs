@@ -4,6 +4,8 @@
 // (Grote Markt, Oosterpoort, Paddepoel) en telt per gevelvlak (voetafdrukrand van minstens 1,6 m, geen gemeenschappelijke
 // muur) de glasvlakken die er echt staan, tegenover wat de bouwmaat (bay) en de verdiepingen verwachten.
 // Een gevelvlak zonder enig glas telt als KAAL (met reden); een met minder dan de verwachting als DEELS (budget, bouwkap).
+// Een gevelvlak met de voordeur van het pand (b.entrance) en verder geen glas is niet kaal: een lage schuur of een tuinhuis heeft
+// sinds de deur op mensenmaat (AI-tells 23-11) geen bovenlicht meer, en zijn korte gevel is dan alleen de deur.
 // Dekking = gevelvlakken met minstens het verwachte glas / gevelvlakken met raamdata. Ook geteld: de gemeenschappelijke muren
 // zonder echte buur (de buur overlapt alleen), want die geven kale gevels buiten het beeld van de generator.
 //   node scripts/world/ramen_audit.mjs [--world=<map met index.json>] [--straal=60] [--min=0.99] [--strict] [--json] [--verbose]
@@ -59,7 +61,7 @@ function edgesOf(b) {
 }
 const along = (e, x, y) => { const s = (x - e.ax) * e.tx + (y - e.ay) * e.ty; const d = Math.abs(-(x - e.ax) * e.ty + (y - e.ay) * e.tx); return { s, d }; };
 
-const stat = { buildings: 0, built: 0, edges: 0, covered: 0, bare: 0, partial: 0, party: 0, partyFalse: 0, marktKort: 0, tooShort: 0, glass: 0, reasons: {}, bareList: [], byPoint: {} };
+const stat = { buildings: 0, built: 0, edges: 0, covered: 0, bare: 0, partial: 0, party: 0, partyFalse: 0, marktKort: 0, tooShort: 0, doorOnly: 0, glass: 0, reasons: {}, bareList: [], byPoint: {} };
 const bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
 
 for (const P of POINTS) {
@@ -112,7 +114,9 @@ for (const P of POINTS) {
       const n = q.length / 2; // twee driehoeken per vlak
       // verwachting: minstens een raam per travee van 3,6 m (een grove ondergrens, ook met een deur of winkel op de rand)
       const minExpect = Math.max(1, Math.floor(g.len / 4.5));
-      if (n === 0) {
+      const doorEdge = b.entrance && !b.entrance.shop && Math.hypot(b.entrance.ax - g.ax, b.entrance.ay - g.ay) < 0.01 && Math.abs(b.entrance.len - g.len) < 0.01;
+      if (n === 0 && doorEdge) { stat.doorOnly++; here.covered++; stat.covered++; }
+      else if (n === 0) {
         here.bare++; stat.bare++;
         const reason = b.type === 'industrial' || b.type === 'shed' || b.type === 'garage' ? 'bedrijfshal/schuur' : (g.len < 2.4 ? 'korte rand (< 2,4 m)' : 'onbekend');
         bump(stat.reasons, reason);
@@ -130,7 +134,7 @@ else {
   console.log(`ramen_audit: ${stat.buildings} gebouwen binnen ${RADIUS} m van ${POINTS.length} meetpunten, ${stat.built} met raamgeometrie`);
   for (const [k, v] of Object.entries(stat.byPoint)) console.log(`  ${k}: ${v.buildings} gebouwen, ${v.edges} gevelvlakken met raamdata, ${v.bare} kaal, ${v.partial} met minder glas dan de ondergrens`);
   console.log(`  gevelvlakken met raamdata ${stat.edges}, kaal ${stat.bare}, dekking ${(coverage * 100).toFixed(2)}% (norm ${(MIN * 100).toFixed(0)}%)`);
-  console.log(`  glasvlakken ${Math.round(stat.glass)}; gemeenschappelijke muren ${stat.party}, daarvan zonder echte buur ${stat.partyFalse} (kaal door een overlappende buur); randen onder 1,6 m ${stat.tooShort}; marktfacetten onder 4 m (eigen generator) ${stat.marktKort}`);
+  console.log(`  glasvlakken ${Math.round(stat.glass)}; gemeenschappelijke muren ${stat.party}, daarvan zonder echte buur ${stat.partyFalse} (kaal door een overlappende buur); randen onder 1,6 m ${stat.tooShort}; marktfacetten onder 4 m (eigen generator) ${stat.marktKort}; alleen de voordeur (geen bovenlicht) ${stat.doorOnly}`);
   console.log(`  redenen kaal: ${JSON.stringify(stat.reasons)}`);
   if (VERBOSE) for (const r of stat.bareList) console.log('   ', JSON.stringify(r));
 }

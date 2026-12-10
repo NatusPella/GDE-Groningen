@@ -146,6 +146,13 @@ for (const [name, f] of Object.entries(queries)) {
   const tile = await TS.store.request(keyA);
   ok(twS.addTile(tile) && inTile(twS) === before && total(twS) === t0, 'and came back with addTile, no duplicates', `${inTile(twS)}/${before} ${total(twS)}/${t0}`);
   ok(!twS.addTile(tile), 'adding a resident tile twice does nothing');
+  // Een sparse wereld laat de stad na de eerste opbouw los (unpinCity): een stadstegel die na het wegrijden terugkomt, houdt al zijn
+  // eigen panden. De toets op gebouwen op de rijbaan (#1045) is voor de OSM-tegels van de provincie; hij liet 238 stadspanden (ook rond
+  // de Grote Markt) bij de terugkeer wegvallen (fase3-wereld, 10-12). De acht drukste stadstegels heen en weer.
+  const busy = Object.keys(indexS.tiles).filter((k) => !indexS.tiles[k].ov && !indexS.tiles[k].in).sort((p, q) => (indexS.tiles[q].n.buildings || 0) - (indexS.tiles[p].n.buildings || 0)).slice(0, 8);
+  const dropped0 = twS.droppedBuildings || 0;
+  for (const k of busy) { const t = indexS.tiles[k]; twS.dropTile(`${t.i},${t.j}`); twS.addTile(await TS.store.request(k)); }
+  ok(total(twS) === t0 && (twS.droppedBuildings || 0) === dropped0, 'city tiles that come back keep all their own buildings', `${total(twS)}/${t0}, ${(twS.droppedBuildings || 0) - dropped0} weggevallen`);
 }
 
 // --- 3. the store: LRU, pins, cancellation, priorities, budget
