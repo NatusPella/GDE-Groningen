@@ -172,21 +172,26 @@ import { BANDEN as WORK_BANDS, AANHANGER_KG } from '../../game/js/werktuigen.js'
 
 export const FIELD_TASKS = ['ploegen', 'cultiveren', 'zaaien', 'bemesten', 'spuiten', 'oogsten'];
 export const FIELD_TIMES = { WENDEN_S: 10, KOPPEL_S: 30, RIT_MIN: 6 };
-export function fieldCycle(parcelId, crop) {
-  const p = perceelDef(parcelId), g = BOER.GEWASSEN[crop];
+// rented (de bijbaan Eigen boerderij, sidejob_boerderij.js): alleen ploegen, zaaien, bemesten en oogsten met de gehuurde machines van boerderij.MACHINES
+// (huur per taak, boerderij.kosten); cultiveren en spuiten kunnen alleen met eigen machines, dus zonder die bonus. parcelId mag ook een definitie
+// { id, ha, bodem } zijn (een perceel uit de Bezit-index).
+export const RENTED_TASKS = ['ploegen', 'zaaien', 'bemesten', 'oogsten'];
+export function fieldCycle(parcelId, crop, { rented = false } = {}) {
+  const p = parcelId && typeof parcelId === 'object' ? parcelId : perceelDef(parcelId), g = BOER.GEWASSEN[crop];
   if (!p || !g) return null;
   const haFactor = Math.min(4, Math.max(0.5, p.ha / BOER.HA_REF));   // zoals opbrengstKg
-  const kg = g.kgBasis * (1 + BOER.MEST_BONUS) * (1 + BOER.CULT_BONUS) * (1 + BOER.SPUIT_BONUS) * bodemFactor(p.bodem) * haFactor;
+  const kg = g.kgBasis * (1 + BOER.MEST_BONUS) * (rented ? 1 : (1 + BOER.CULT_BONUS) * (1 + BOER.SPUIT_BONUS)) * bodemFactor(p.bodem) * haFactor;
   const revenue = kg * g.prijsKg;
-  const material = g.zaaigoed + BOER.TAKEN.bemesten.mest + BOER.TAKEN.spuiten.mest;
+  const rent = rented ? RENTED_TASKS.reduce((sum, t) => sum + BOER.kosten({ machines: {} }, t, crop).huur, 0) : 0;
+  const material = g.zaaigoed + BOER.TAKEN.bemesten.mest + (rented ? 0 : BOER.TAKEN.spuiten.mest) + rent;
   const size = fieldSize(p.ha);
   let workS = 0;
-  for (const t of FIELD_TASKS) { const b = WORK_BANDS[t]; workS += size.rijen * (size.len / ((b.vMin + b.vMax) / 2) + FIELD_TIMES.WENDEN_S) + FIELD_TIMES.KOPPEL_S; }
+  for (const t of rented ? RENTED_TASKS : FIELD_TASKS) { const b = WORK_BANDS[t]; workS += size.rijen * (size.len / ((b.vMin + b.vMax) / 2) + FIELD_TIMES.WENDEN_S) + FIELD_TIMES.KOPPEL_S; }
   const trips = Math.ceil(kg / AANHANGER_KG);
   const activeMin = workS / 60 + trips * FIELD_TIMES.RIT_MIN;
   const profit = revenue - material;
   return {
-    parcel: parcelId, crop, ha: p.ha, rows: size.rijen, rowLen: size.len, kg: Math.round(kg), revenue: Math.round(revenue), profit: Math.round(profit), trips,
+    parcel: p.id || parcelId, crop, ha: p.ha, rows: size.rijen, rowLen: size.len, kg: Math.round(kg), revenue: Math.round(revenue), profit: Math.round(profit), trips,
     activeMin: Math.round(activeMin * 10) / 10, growMin: g.groeiUren,
     perActiveHour: Math.round((profit / activeMin) * 60),
     perCycleHour: Math.round((profit / (activeMin + g.groeiUren)) * 60),   // één akker, en tijdens de groei verdien je niets anders
