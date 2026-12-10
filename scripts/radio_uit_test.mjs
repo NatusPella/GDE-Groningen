@@ -4,8 +4,10 @@
 //  a. de scenariomuziek van een voertuig (bus, boerderij, vlucht, fiets) start
 //     niet als de radio uit staat en wel als hij aan staat; een race, een
 //     achtervolging en de andere activiteiten houden hun eigen muziek;
-//  b. N zet de radio om tijdens een helirun, een minigame, de duifmodus en
-//     padel, en een minigame zet de radio niet meer zelf aan.
+//  b. Shift+N zet de radio om tijdens een helirun, een minigame, de duifmodus en
+//     padel, en een minigame zet de radio niet meer zelf aan. Sinds F3q
+//     (kwaliteitsronde 0.70) is N kort de volgende zender en zet het een
+//     uitgezette radio weer aan; aan of uit is Shift+N.
 //
 // De functies worden uit de bron gelezen en in een kleine proefstand gezet: de
 // echte updateScenarioMusic() en de echte updateRadio() uit game/js/radio.js,
@@ -22,6 +24,7 @@ import { programmeAt, normalizeRadio, STATION_NAME } from '../game/js/musicpick.
 import { radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT } from '../game/js/radiocontrol.js';
 import { outsideState, enterVehicle, exitVehicle, rememberChoice, cleanRemembered, radioNotice, hudName } from '../game/js/radiovehicle.js';
 import { channelById, channelStatus, listChannels, openChannels, nextChannel, validChannel, programmeFor, isUnlocked, DEFAULT_CHANNEL } from '../game/js/radiochannels.js';
+import { cardModel, createSettle, tapAction, wheelSlowStep, IDENT_SETTLE_S, SHARE_SETTLE_S } from '../game/js/radiocard.js';
 
 const AUDIO = new URL('../game/js/audio/scenario.js', import.meta.url);
 const RADIO = new URL('../game/js/radio.js', import.meta.url);
@@ -182,7 +185,7 @@ for (const k of vehicleKeys) {
 // proefstand: window en document zijn nep, de audio-imports zijn tellers.
 function loadRadio({ document: doc } = {}) {
   const body = radioSrc.replace(/^import[^;]*;[ \t]*$/gm, '').replace(/^export /gm, '');
-  const setOnline = [], shown = [];
+  const setOnline = [], shown = [], cards = [];
   const stubs = {
     window: {},
     document: doc || { body: { classList: { contains: () => false } } },
@@ -219,7 +222,11 @@ function loadRadio({ document: doc } = {}) {
     hoofdspeler: (w) => w.player || null, getSettings: () => ({}), setSetting: () => {},
     // de bediening zonder menu (radiocontrol.js): de echte pure regels; het wiel zelf (actionradial.js) is een teller
     radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT,
-    openRadialPages: () => true, setRadialAction: () => {},
+    openRadialPages: () => true, setRadialAction: () => {}, radialRelease: () => null, onRadialChange: () => {},
+    // de zenderkaart (F3q): de echte pure regels, de DOM-kant telt
+    cardModel, createSettle, tapAction, wheelSlowStep, IDENT_SETTLE_S, SHARE_SETTLE_S,
+    showRadioCard: (m) => { cards.push(m); return true; }, hideRadioCard: () => {}, radioCardUp: () => false, radioCardTrack: () => false, updateRadioCard: () => {},
+    setRadioAnnounceSink: () => {},
     normalizeRadio,
     createManifestStore: () => ({ ensure: () => {}, tracks: () => [], onReady: () => {} }),
     STATION_NAME,
@@ -228,26 +235,41 @@ function loadRadio({ document: doc } = {}) {
   const factory = new Function(...names, body + '\nreturn { updateRadio, radioKeyBlocked, setRadio, radioIsOn, radioPlaying: () => playing };');
   const api = factory(...names.map((k) => stubs[k]));
   api.setRadioOnCalls = setOnline;
+  api.cards = cards;
   return api;
 }
 
 // een wereld met alleen wat updateRadio gebruikt; input is een echte rand
 const makeWorld = (o = {}) => {
-  let pressed = false;
+  let pressed = false, shift = false;
   const w = {
     time: 0, clock: 12, paused: false, messages: [],
-    input: { wasPressed: (k) => k === 'n' && pressed, isDown: () => false },
-    press() { pressed = true; },
-    release() { pressed = false; },
+    input: { wasPressed: (k) => k === 'n' && pressed, isDown: (k) => k === 'shift' && shift },
+    press(withShift = true) { pressed = true; shift = withShift; },
+    release() { pressed = false; shift = false; },
     ...o,
   };
   return w;
 };
-const toggle = (api, w) => { w.press(); api.updateRadio(0.1, w); w.release(); };
+// Shift+N: aan of uit (F3q); tap: N kort (de volgende zender, of aan als de radio uit stond)
+const toggle = (api, w) => { w.press(true); api.updateRadio(0.1, w); w.release(); api.updateRadio(0.1, w); };
+const tap = (api, w) => { w.press(false); api.updateRadio(0.1, w); w.release(); api.updateRadio(0.1, w); };
 
 // de oude gedwongen tak is weg
 ok(!/const want = on \|\| playerBusy/.test(radioSrc), 'de gedwongen want-tak staat niet meer in radio.js');
-ok(/nKey\.step\(\{ pressed: w\.input\.wasPressed\('n'\).*blocked: radioKeyBlocked\(w\) \}\)/.test(radioSrc), 'N gaat langs radioKeyBlocked (kort: aan of uit; Shift: de volgende, Alt: de vorige zender; vasthouden: het wiel)');
+ok(/nKey\.step\(\{ pressed: w\.input\.wasPressed\('n'\).*blocked: radioKeyBlocked\(w\) \}\)/.test(radioSrc), 'N gaat langs radioKeyBlocked (kort: de volgende zender; Shift: aan of uit, Alt: de vorige zender; vasthouden: het wiel)');
+
+// F3q: N kort zet een draaiende radio nooit uit, en een uitgezette radio weer aan; elke eigen handeling toont de zenderkaart
+{
+  const api = loadRadio();
+  const w = makeWorld();
+  tap(api, w);
+  ok(api.radioIsOn() === true, 'N kort zet een draaiende radio niet uit (de volgende zender)');
+  toggle(api, w);
+  ok(api.radioIsOn() === false && api.cards.length >= 1 && api.cards[api.cards.length - 1].kind === 'uit', 'Shift+N zet hem uit, met de kaart Radio uit', api.cards.map((c) => c.kind));
+  tap(api, w);
+  ok(api.radioIsOn() === true && api.cards[api.cards.length - 1].kind === 'zender', 'N kort zet een uitgezette radio weer aan, met de zenderkaart', api.cards.map((c) => c.kind));
+}
 
 // een filmpje (de cinematics-probe) houdt de toets tegen
 let film = false;

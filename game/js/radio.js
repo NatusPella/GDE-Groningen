@@ -1,6 +1,9 @@
 // The radio: one station, G-Music, for the whole game, the same on foot
-// (Tammo's earbuds) and in any vehicle. N (LB in a vehicle on a controller,
-// or Instellingen > Geluid) turns it on or off; that is kept in the save.
+// (Tammo's earbuds) and in any vehicle. A tap on N is the next channel (and
+// turns a radio that is off back on), holding N opens the channel wheel,
+// Shift+N (or Instellingen > Geluid, or Radio aan of uit in the controller's
+// actions wheel) turns it on or off; that is kept in the save. Every own
+// change shows the zenderkaart at once (radiocard.js, kwaliteitsronde 0.70 F3q).
 // The station runs a programme per part of the game day (musicpick.js
 // PROGRAMMES): Proat in de ochtend, De hits, Avondproat and from 22:00
 // Nachtstreek (Rikus's calmer pool through an old radio). audio.js plays the
@@ -19,7 +22,10 @@ import { STATION_NAME, normalizeRadio } from './musicpick.js';
 import { channelById, channelStatus, listChannels, openChannels, nextChannel, validChannel, programmeFor, isUnlocked, DEFAULT_CHANNEL } from './radiochannels.js';
 import { outsideState, enterVehicle, exitVehicle, rememberChoice, cleanRemembered, radioNotice, hudName } from './radiovehicle.js';
 import { radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT } from './radiocontrol.js';
-import { openRadialPages, setRadialAction, radialRelease } from './actionradial.js';
+import { openRadialPages, setRadialAction, radialRelease, onRadialChange } from './actionradial.js';
+import { cardModel, createSettle, tapAction, wheelSlowStep, IDENT_SETTLE_S, SHARE_SETTLE_S } from './radiocard.js';
+import { showRadioCard, hideRadioCard, radioCardUp, radioCardTrack, updateRadioCard } from './radiocardui.js';
+import { setRadioAnnounceSink } from './audio/radio.js';
 import { hoofdspeler } from './spelersregister.js';
 import { getSettings, setSetting } from './settings.js';
 import { talkActive } from './storytalk.js';
@@ -153,11 +159,31 @@ export function selectChannel(id, { announce: show = true, auto = false, groep =
     if (world) { prog = programmeFor(z, world.clock); setRadioProgramme(prog); }
     setRadioChannel(id);
     hudRadio.at = world ? world.time : 0;
-    if (show) { if (world) channelNotice(world, z, true); announceChannel(z); }
+    // F3q: de eigen keuze krijgt meteen de zenderkaart; de DJ-ident komt pas als de speler op de zender blijft (geen ident per tik).
+    // In een menu (de wereld staat stil) blijft het de gewone radiomelding, die komt als het menu dicht is.
+    if (show && world && !world.paused && !auto && !groep) { presentChannel('speler'); identSettle.note(id, world.time); }
+    else if (show) { if (world) channelNotice(world, z, true); announceChannel(z); }
   }
-  if (!groep && groupHook.deel) { try { groupHook.deel(id); } catch (e) { /* de zender delen is een extraatje */ } }
+  // Samen spelen: de keuze gaat pas over het net als de bestuurder stopt met doortikken (radiocard.js SHARE_SETTLE_S, ruim boven de
+  // rate limit van radiogroup.js), zodat de meerijders altijd op de zender eindigen waar hij op bleef staan
+  if (!groep && groupHook.deel) shareSettle.note(id, world ? world.time : 0);
   return true;
 }
+
+// --- the zenderkaart (radiocard.js, radiocardui.js; F3q) ---------------------------------------------------------------------------
+const identSettle = createSettle(IDENT_SETTLE_S);
+const shareSettle = createSettle(SHARE_SETTLE_S);
+let cardSource = 'speler';
+function presentChannel(source = 'speler', w = world) {
+  if (!w || w.paused) return false;
+  cardSource = source;
+  return showRadioCard(cardModel({ channelId, on, now: radioNowInfo(), source, list: channelList() }));
+}
+// the record of the new channel started: its title goes into the card that is still up (audio/radio.js asks before it makes a notice)
+setRadioAnnounceSink((title, artist) => on && radioCardUp() && radioCardTrack(cardModel({ channelId, on, now: { kind: 'muziek', title, artist }, source: cardSource, list: channelList() })));
+// the wheel is open (actionradial.js): the game slows down behind it (radiocard.js wheelSlowStep), the card makes room
+let wheelOpen = false;
+onRadialChange((m) => { wheelOpen = !!(m && m.open && m.layout === 'wiel'); if (wheelOpen) hideRadioCard(); });
 
 // --- the radio in a vehicle (radiovehicle.js, #988) ---------------------------------------------------------------------
 // Getting in switches to the channel that fits the vehicle (or the one the player picked for that kind); getting out brings the world
@@ -187,6 +213,7 @@ export function updateRadioVehicle(w) {
   if (hudRadio.name !== name) hudRadio.name = name;
   const face = on && vehState.kind ? (channelById(channelId) || {}).face : null;
   hudRadio.icon = (face && face.icon) || 'muziek'; // the channel's own face (radiochannels.js), else the note
+  hudRadio.channel = on && vehState.kind ? channelId : null; // F3q: the channel's emblem in the chip (channelemblems.js)
   if (v === vehSeen) return;
   const open = openChannelIds();
   if (!open.length) return; // the records are not loaded yet: try again next frame
@@ -219,7 +246,8 @@ function checkGroupChannel(w) {
   const open = openChannelIds();
   const g = groupHook.bron(open);
   if (g && open.includes(g)) {
-    if (g !== channelId && on) { groupActive = true; selectChannel(g, { announce: false, groep: true }); }
+    // F3q: een meerijder ziet de zenderkaart als de bestuurder een andere zender kiest
+    if (g !== channelId && on) { groupActive = true; selectChannel(g, { announce: false, groep: true }); presentChannel('bestuurder'); }
   } else if (groupActive) {
     groupActive = false;
     const eigen = validChannel(wanted, open);
@@ -254,8 +282,8 @@ export function openRadioWheel({ byKey = false } = {}) {
   const opened = openRadialPages('radio', pages, { sel: radioDialRow(pages), now: radioNowInfo, runner: (it) => {
     const r = radioDialResult(it);
     if (!r) return;
-    if (r.type === 'uit') setRadio(false);
-    else selectChannel(r.channel);
+    if (r.type === 'uit') { setRadio(false, { announce: false }); identSettle.cancel(); presentChannel('speler'); }
+    else if (selectChannel(r.channel) && !radioCardUp()) presentChannel('speler'); // dezelfde zender bij een uitgezette radio: aan, met kaart
   } });
   wheelByKey = !!opened && byKey;
   if (opened && wheelHook) { try { wheelHook(); } catch (e) { devWarn('radio.wheelHook', e); } } // the hint is an extra
@@ -275,7 +303,7 @@ function checkNewChannels(w) {
   if (added.length) {
     announced = [...announced, ...added];
     saveChannel();
-    for (const id of added) w.addMessage(`Nieuwe zender: ${channelById(id).name}. Kies hem met {SHIFT}+{N}; {N} vasthouden opent het zenderwiel.`, 6);
+    for (const id of added) w.addMessage(`Nieuwe zender: ${channelById(id).name}. Tik op {N} tot je hem hoort, of houd {N} vast voor het zenderwiel.`, 6);
   }
   const target = !vehState.kind && channelId === DEFAULT_CHANNEL && wanted !== DEFAULT_CHANNEL && open.includes(wanted) ? wanted : validChannel(channelId, open);
   if (target !== channelId) {
@@ -359,14 +387,27 @@ export function updateRadio(dt, w) {
   if (subOn && w.paused) hideSub();
   // een opgenomen radiolijn is klaar: haal zijn ondertitel weg (de wereldklok staat stil in een menu)
   else if (subOn && subUntil && w.time >= subUntil) hideSub();
-  // N zet de radio aan of uit; Shift+N gaat naar de volgende zender (ook als de radio uit stond: dan gaat hij aan)
-  // (radiocontrol.js createNKey): kort is aan of uit (bij het loslaten), vasthouden het zenderwiel, Shift+N de volgende en Alt+N de vorige zender
+  // N (radiocontrol.js createNKey, radiocard.js tapAction; F3q): kort is de volgende zender (bij het loslaten; staat de radio uit, dan
+  // gaat hij aan met de zender die hij had), vasthouden het zenderwiel, Shift+N aan of uit en Alt+N de vorige zender
   const nk = nKey.step({ pressed: w.input.wasPressed('n'), down: w.input.isDown('n'), shift: w.input.isDown('shift'), alt: !!w.input.isDown('alt'), dt, blocked: radioKeyBlocked(w) });
-  if (nk === 'toggle') setRadio(!on);
-  else if (nk === 'next') stepChannel(1);
-  else if (nk === 'prev') stepChannel(-1);
-  else if (nk === 'wheel') openRadioWheel({ byKey: true });
+  const act = tapAction(nk, on);
+  if (act === 'aan') { setRadio(true, { announce: false }); presentChannel('speler', w); identSettle.note(channelId, w.time); }
+  else if (act === 'uit') { setRadio(false, { announce: false }); identSettle.cancel(); presentChannel('speler', w); }
+  else if (act === 'volgende') stepChannel(1);
+  else if (act === 'vorige') stepChannel(-1);
+  else if (act === 'wiel') openRadioWheel({ byKey: true });
   if (wheelByKey && !w.input.isDown('n')) { wheelByKey = false; radialRelease(); }
+  // the card, the DJ ident once the player stays on a channel, and the driver's choice once he stops tapping (F3q)
+  const slow = w.radioWheelSlow > 0 ? w.radioWheelSlow : 1;
+  const realDt = dt / Math.max(0.05, slow);
+  const film = playerBusy(w, ['cinematic']).busy || (typeof document !== 'undefined' && document.body.classList.contains('cine-hide-hud'));
+  if (film) hideRadioCard();
+  updateRadioCard(realDt, { held: !!w.paused });
+  const ident = identSettle.due(w.time);
+  if (ident && ident === channelId && on && !w.paused) announceChannel(channelById(ident));
+  const share = shareSettle.due(w.time);
+  if (share && groupHook.deel) { try { groupHook.deel(share); } catch (e) { /* de zender delen is een extraatje */ } }
+  w.radioWheelSlow = wheelSlowStep(w.radioWheelSlow, { open: wheelOpen && !w.paused && !film, shared: !!(w.coopNet && !w.coopSolo), dt: realDt });
   checkNewChannels(w);
   checkGroupChannel(w);
   // Alleen de speler zet de radio aan. Vroeger stond hier `on || playerBusy(...)`,

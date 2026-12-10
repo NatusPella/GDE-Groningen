@@ -69,7 +69,7 @@ for (const ctx of C.WHEEL_CTX) for (const samen of [false, true]) for (const tap
 ok(C.wheelItemsFor('menu').length === 0 && C.wheelItemsFor('minigame').length === 0 && C.wheelItemsFor('klokken').length === 0, 'in de menus en minigames is er geen wiel');
 ok(C.wheelItemsFor('foot', { tap: true })[0].items[0].id === 'kaart' && !C.wheelItemsFor('foot')[0].items.some((i) => i.id === 'kaart'), 'de kaart staat alleen in het wiel van de tikstand');
 ok(C.padSlotFor('6', 'foot') === null && C.padWheelFor('6', 'foot').id === 'kleren', 'toets 6 heeft geen knop maar staat in het wiel');
-ok(C.padSlotFor('N', 'foot') === 'up' && C.padWheelFor('N', 'vehicle').id === 'radio', 'de radio: knop te voet, wiel in de auto');
+ok(C.padSlotFor('N', 'foot') === 'up' && C.padWheelFor('N', 'vehicle').id === 'zender', 'de radio: knop te voet (N is de volgende zender, F3q), wiel in de auto');
 ok(C.padWheelFor('G', 'bus').id === 'busdienst', 'de busdienst (G) staat in het wiel van de bus (was onbereikbaar)');
 ok(C.wheelItemsFor('foot', { samen: true }).flatMap((p) => p.items).some((i) => i.id === 'radio'), 'Samen spelen: de radio (D-pad omhoog is dan bij de groep) staat in het wiel te voet');
 ok(C.PAD_COOP.hengelen && C.PAD_COOP.hengelen.left === '7' && !C.PAD_COOP.hengelen.x, 'aan de waterkant zijn de roepjes er ook in een sessie en X blijft hengelen');
@@ -139,17 +139,17 @@ pad.axes = [0, 0, 0, 0]; frame(2);
 // B sluit zonder Escape
 press('b'); frame(2); press('b', false); frame(2);
 ok(!W.radialIsOpen() && !heeft('down', 'escape'), 'B sluit het wiel zonder het pauzemenu te openen', seen);
-// kiezen: Volgende zender is Shift + N
+// kiezen: Radio aan of uit is Shift + N (F3q: N zelf is de volgende zender en staat te voet op D-pad omhoog, dus niet in het wiel)
 rust();
 press('view'); frame(Math.ceil(C.WHEEL_HOLD_MS / 16) + 3); press('view', false); frame(2);
 naarRadio();
 const namen = W.radialModel().items.map((i) => i.id);
-const gaNaar = namen.indexOf('zender');
-ok(gaNaar >= 0, 'te voet staat Volgende zender in het wiel', namen);
+const gaNaar = namen.indexOf('radio');
+ok(gaNaar >= 0 && !namen.includes('zender'), 'te voet staat Radio aan of uit in het wiel (Volgende zender is D-pad omhoog)', namen);
 for (let i = 0; i <= gaNaar; i++) { press('right'); frame(2); press('right', false); frame(2); }
 seen.length = 0;
 press('a'); frame(2); press('a', false);
-ok(heeft('down', 'shift') && heeft('down', 'n') && !W.radialIsOpen(), 'A op Volgende zender stuurt Shift + N en sluit het wiel', seen);
+ok(heeft('down', 'shift') && heeft('down', 'n') && !W.radialIsOpen(), 'A op Radio aan of uit stuurt Shift + N en sluit het wiel', seen);
 frame(8);
 ok(heeft('up', 'n') && heeft('up', 'shift') && input.padKeys.size === 0, 'Shift en N komen daarna los', seen);
 ok(threw === null, 'de pollronde gaat niet stuk', threw && String(threw));

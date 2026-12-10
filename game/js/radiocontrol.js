@@ -1,5 +1,6 @@
 // De radio bedienen zonder menu (22-11, #988, #495): de pure regels, node-veilig (geen DOM, geen opslag, geen audio).
-// radio.js (de glue) leest hier de N-toets (kort = aan of uit, vasthouden = het zenderwiel, Shift+N = volgende, Alt+N = vorige) en bouwt het
+// radio.js (de glue) leest hier de N-toets (kort = volgende zender, vasthouden = het zenderwiel, Shift+N = aan of uit, Alt+N = vorige; sinds
+// kwaliteitsronde 0.70, F3q: "switchen met N" zoals in de grote open-wereldspellen; daarvoor was kort aan of uit) en bouwt het
 // zenderwiel; actionradial.js tekent het (hetzelfde wiel als het acties-wiel van de controller: Overzicht vasthouden) en gamepad.js stuurt de
 // stick en de knoppen erheen. Op de controller bestaat er geen aparte radioknop: in een voertuig is geen knop vrij (#495), dus staat de radio
 // in het acties-wiel (controls.js WHEEL_ITEMS: radio, zender, vorige zender, zenders) en te voet is de D-pad omhoog de N-toets zelf.
@@ -18,8 +19,9 @@ export const radioDialResult = (it) => segmentResult(it);
 
 // --- N: kort, vasthouden, met Shift of Alt -------------------------------------------------------------------------------------------
 // Eén stap per beeld. pressed: de toets ging dit beeld omlaag; down: hij is ingedrukt; shift, alt: de wijzigers; dt in seconden;
-// blocked: een menu of filmpje houdt de toets tegen. Geeft 'toggle' (kort: bij het loslaten, zodat vasthouden niet ook de radio omzet),
-// 'wheel' (na de houdtijd, één keer), 'next' (Shift+N, meteen), 'prev' (Alt+N, meteen) of null. De houdtijd is die van het acties-wiel.
+// blocked: een menu of filmpje houdt de toets tegen. Geeft 'next' (kort: bij het loslaten, zodat vasthouden niet ook een zender verder
+// gaat), 'wheel' (na de houdtijd, één keer), 'toggle' (Shift+N: aan of uit, meteen), 'prev' (Alt+N, meteen) of null. De houdtijd is die
+// van het acties-wiel. Wat 'next' doet als de radio uit staat (aan, met de zender die hij had) staat in radiocard.js tapAction.
 export function createNKey({ holdS = WHEEL_HOLD_MS / 1000 } = {}) {
   let mode = '', held = 0;
   return {
@@ -27,12 +29,12 @@ export function createNKey({ holdS = WHEEL_HOLD_MS / 1000 } = {}) {
       if (blocked) { mode = ''; held = 0; return null; }
       if (pressed) {
         held = 0;
-        if (shift) { mode = 'klaar'; return 'next'; }
+        if (shift) { mode = 'klaar'; return 'toggle'; }
         if (alt) { mode = 'klaar'; return 'prev'; }
         mode = 'wacht';
       }
       if (mode === 'wacht') {
-        if (!down) { mode = ''; return 'toggle'; }
+        if (!down) { mode = ''; return 'next'; }
         held += dt;
         if (held >= holdS) { mode = 'klaar'; return 'wheel'; }
         return null;
@@ -57,6 +59,7 @@ export const PASSENGER_TEXT = 'De bestuurder kiest de zender.';
 
 // --- de routes per situatie (voor de docs en de tests) -------------------------------------------------------------------------
 // Waar zit elke radioactie op het pad in een situatie van controls.js PAD_MAPS? Een eigen knop (D-pad omhoog is N te voet) of het acties-wiel.
+// 'houd <knop>' is de eigen knop vasthouden: het zenderwiel, met het vak Uit.
 // Geeft { toggle, next, prev, dial }: 'dpad-up' (een slot) of 'acties-wiel' of null; dial is een lijst (houd de N-knop, of het acties-wiel).
 export function radioPaths(ctx, samen = false) {
   const map = PAD_MAPS[ctx];
@@ -69,5 +72,6 @@ export function radioPaths(ctx, samen = false) {
   const dial = [];
   if (direct) dial.push('houd ' + direct);
   if (ids.has('zenderwiel')) dial.push('acties-wiel');
-  return { toggle: direct || via('radio'), next: via('zender'), prev: via('vorige-zender'), dial };
+  // F3q: de eigen knop (N) is kort de volgende zender en vasthouden het wiel (met Uit); aan of uit staat los in het acties-wiel
+  return { toggle: via('radio') || (direct ? 'houd ' + direct : null), next: direct || via('zender'), prev: via('vorige-zender'), dial };
 }

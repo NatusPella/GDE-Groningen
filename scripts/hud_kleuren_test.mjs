@@ -206,6 +206,8 @@ const HUD_DRIFT = {
   'planecockpit.js': [],
   'trainrideboard.js': [],
   'career_choice_ui.js': [],
+  // De zenderkaart (F3q, kwaliteitsronde 0.70): de kaart zelf alleen tokens; de kleuren van de beeldmerken staan in channelemblems.js (data).
+  'radiocardui.js': [],
 };
 for (const [f, basis] of Object.entries(HUD_DRIFT)) {
   const nieuw = strayHexes(f).filter((h) => !basis.includes(h));
