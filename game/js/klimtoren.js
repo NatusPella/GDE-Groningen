@@ -21,7 +21,8 @@ import { loopbaanVerdien } from './loopbaanlive.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostTijd, wedGastTijd, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame, fmtTime, clamp, standTabel } from './minigamekit.js';
 import { CLIMB_LINES } from './minigamelines2.js';
-import { WALL, ARMS, TOP_HOLD, createClimb, startClimb, stepClimb, nextHold, makeHolds, climbMedal, MEDAL_AT, scaledMedalAt } from './climbrules.js';
+import { WALL, ARMS, TOP_HOLD, createClimb, startClimb, stepClimb, nextHold, makeHolds, routeSeedFor, climbMedal, MEDAL_AT, scaledMedalAt } from './climbrules.js';
+import { today } from './calendarday.js';
 import { climbFx, pushFoley } from './sfx/minigamefoley.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { klimHudModel, magnesiumPop, topPop, UITLEG_ID } from './klimstatus.js';
@@ -54,7 +55,6 @@ let rwKlim = null;
 const KLIM_UITLEG = 'w-klim-toets';
 let lodT = 0;
 let runs = 0;
-const seed = 7;
 
 const coachLook = { shirt: 0x2f6f4f, skin: 0xe0b48a, variant: 'female', seed: 5512, look: { age: 'adult', hat: null, bag: null, umbrella: null } };
 const COACH = FR.toW(6, 4);
@@ -111,7 +111,8 @@ function updateLod(w) {
   const d = Math.hypot(hoofdspeler(w).x - ORIGIN.x, hoofdspeler(w).y - ORIGIN.y);
   if (!built && d < DETAIL_M) built = buildTower();
   if (!built) return;
-  ensureHolds(game ? game.s.holds : (built.preview || (built.preview = makeHolds(seed))));
+  if (!game) { const ps = routeSeedFor(today(w)); if (!built.preview || built.previewSeed !== ps) { built.preview = makeHolds(ps); built.previewSeed = ps; } } // #1460: de wand van vandaag
+  ensureHolds(game ? game.s.holds : built.preview);
   built.grp.visible = built.coach.visible = d < DETAIL_M + 80 || !!game;
 }
 
@@ -351,7 +352,7 @@ function start(w, { online = null, revealed = false } = {}) {
   if (!built) built = buildTower();
   const p = hoofdspeler(w);
   if (p.inVehicle) p.exitVehicle(w.map, w);
-  const holds = makeHolds(seed);
+  const holds = makeHolds(routeSeedFor(today(w), !!online)); // #1460: solo de dagroute, online voor iedereen dezelfde wand
   if (online) { ensureBoard(); board.show(); } // #985: solo staat de strook (simhud.js) in beeld; het bord blijft voor de stand van de anderen in de wedstrijd
   runs++;
   if (rwKlim) rwKlim.verberg();
