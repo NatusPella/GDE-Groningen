@@ -29,5 +29,7 @@ else {
   const m = /dekking ([\d.]+)%/.exec(out);
   ok(m && Number(m[1]) >= 99, 'dekking van gevelvlakken met raamdata >= 99%');
   ok(/gevelvlakken met raamdata [1-9]\d*/.test(out), 'de steekproef is niet leeg');
+  // een gevel met alleen de voordeur (een lage schuur: deur op mensenmaat, geen bovenlicht) is niet kaal; de audit telt ze apart
+  ok(/alleen de voordeur \(geen bovenlicht\) \d+/.test(out), 'de deurgevels worden apart geteld, niet als kaal');
 }
 console.log(`ramen_audit_test: ${n} controles groen`);
