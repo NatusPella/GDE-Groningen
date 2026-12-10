@@ -320,7 +320,19 @@ t('loopbaan: het vak Hengelen bestaat met zes titels, hengelSessions en de zaai 
 });
 
 // ------------------------------------------------------------------ de regels en de balans
-t('hengelrules: de Meerstad-wedstrijd blijft zoals hij was (negentig seconden, vaste vissen), vrij hengelen heeft geen klok', () => {
+t('#1460: een wedstrijdvis heeft zijn eigen gewicht (een kwart spreiding), de lijst zelf blijft vast', () => {
+  const rand = makeRng(9), kgs = new Map();
+  for (let i = 0; i < 400; i++) { const f = pickFish(rand); (kgs.get(f.id) || kgs.set(f.id, []).get(f.id)).push(f.kg); }
+  for (const f of FISH) {
+    const l = kgs.get(f.id) || [];
+    if (l.length < 3) continue;
+    assert.ok(new Set(l).size > 1, 'niet altijd hetzelfde gewicht: ' + f.id);
+    assert.ok(l.every((kg) => kg >= f.kg * 0.75 - 0.01 && kg <= f.kg * 1.25 + 0.01), 'binnen een kwart: ' + f.id);
+  }
+  assert.deepEqual(FISH.map((f) => f.kg), [0.3, 0.6, 1.2, 2.4, 4.0], 'de vaste lijst wordt niet aangepast');
+});
+
+t('hengelrules: de Meerstad-wedstrijd blijft zoals hij was (negentig seconden, vaste soorten), vrij hengelen heeft geen klok', () => {
   const rand = makeRng(5);
   const st = createHengel(rand);
   assert.equal(st.left, HENGEL.duration);

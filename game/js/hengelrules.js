@@ -4,6 +4,7 @@
 // strike with Spatie inside the bite window; too early scares the fish, too
 // late and it spits the hook. Ninety seconds, the heaviest total wins.
 import { medalFrom } from './minigamekit.js';
+import { vangstGewicht } from './visdata.js';
 // #800: de stand schaalt de medailledrempels; Standaard geeft exact de oude waarden.
 import { scaleTarget } from './difficulty.js';
 export const scaledMedalAt = (mode = 'standaard') => MEDAL_AT.map((v) => Math.round(scaleTarget(v, mode, false) * 10) / 10);
@@ -21,10 +22,12 @@ export const FISH = [
 export const MEDAL_AT = [4, 7.5, 12];
 export const hengelMedal = (kg, mode = 'standaard') => medalFrom(kg, scaledMedalAt(mode));
 
+// #1460: elke vis heeft zijn eigen gewicht (het gemiddelde met een kwart spreiding, vangstGewicht uit visdata.js),
+// net als bij het vrije hengelen; met een vast gewicht viel er in de wedstrijd nooit een visboekrecord.
 export function pickFish(rand) {
-  let r = rand(), acc = 0;
-  for (const f of FISH) { acc += f.share; if (r < acc) return f; }
-  return FISH[0];
+  let r = rand(), acc = 0, f = FISH[0];
+  for (const x of FISH) { acc += x.share; if (r < acc) { f = x; break; } }
+  return { ...f, kg: vangstGewicht(f, rand) };
 }
 
 // opts (hengelen overal, #412): kies(rand) -> { id, name, kg, window } kiest de vis van dit water in plaats van de vaste

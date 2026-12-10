@@ -305,5 +305,20 @@ t('hengeltuig.js is puur: geen DOM, geen THREE, geen klok, geen opslag en geen r
   assert.ok(/export function normaliseer/.test(src) && /export function kiesMetAas/.test(src));
 });
 
+t('#1460: het aas gaat op bij een vangst, niet bij een worp die mislukt', () => {
+  const src = fs.readFileSync(new URL('../game/js/hengelen.js', import.meta.url), 'utf8');
+  const cast = src.slice(src.indexOf("if (e.type === 'cast')"), src.indexOf("else if (e.type === 'early')"));
+  assert.ok(cast.length > 0 && !/gebruikAas\(/.test(cast), 'de worp rekent geen aas af');
+  const vangst = src.slice(src.indexOf("else if (e.type === 'catch')"), src.indexOf("else if (e.type === 'lost')"));
+  assert.ok(/if \(g\.mode === 'vrij' && g\.castAas\) gebruikAas\(\)/.test(vangst), 'de vangst rekent het aas af');
+});
+
+t('#1460: hengelen heeft een eigen rij in Te doen, met het record van de stand en de visboekstand', () => {
+  const src = fs.readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8');
+  assert.ok(/mg\('hengelen', 'mg:hengelen', 'hengelen', 'Hengelen'/.test(src), 'de rij mg:hengelen');
+  assert.ok(/visboek \$\{vb\.gevangen\} van \$\{vb\.totaal\}/.test(src), 'de visboekstand');
+  assert.ok(/HENGEL_MEDAL_AT\.map/.test(src), 'de medailles komen uit hengelrules.js');
+});
+
 console.log(`hengeltuig_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
