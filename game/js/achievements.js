@@ -137,7 +137,7 @@ export const ACHIEVEMENTS = [
   { id: 'landmarks', cat: 'verkennen', title: 'Toerist in eigen stad', desc: 'Bezoek 14 bezienswaardigheden in en om de stad', set: 'landmarks', goal: 14 },
   { id: 'kaart_25', cat: 'verkennen', title: 'Kaartlezer', desc: 'Bezoek een kwart van alle buurten van de provincie', stat: 'kaartVerkend', goal: 25, unit: '%' },
   { id: 'kaart_50', cat: 'verkennen', title: 'Halve kaart gezien', desc: 'Bezoek de helft van alle buurten van de provincie', stat: 'kaartVerkend', goal: 50, unit: '%' },
-  { id: 'kaart_alle', cat: 'verkennen', title: 'De hele kaart verkend', desc: 'Bezoek elke buurt van de provincie, tot in de uiterste hoek', stat: 'kaartVerkend', goal: 100, unit: '%' },
+  { id: 'kaart_alle', cat: 'verkennen', title: 'De hele kaart verkend', desc: 'Bezoek elk deelgebied van de provincie, tot in de uiterste hoek', stat: 'kaartVerkend', goal: 100, unit: '%' },
   { id: 'gebied_buurt', cat: 'verkennen', title: 'Deelgebied-held', desc: 'Verover een deelgebied: doe alles wat er te doen is (Veroverd, op de kaart)', stat: 'gebied_buurt', goal: 1 },
   { id: 'gebied_wijk', cat: 'verkennen', title: 'Wijkheld', desc: 'Verover een hele wijk', stat: 'gebied_wijk', goal: 1 },
   { id: 'gebied_wijk_5', cat: 'verkennen', title: 'Wijk voor wijk', desc: 'Verover vijf wijken', stat: 'gebied_wijk', goal: 5 },

@@ -21,6 +21,9 @@ ok(/export const WIJKEN_TOTAL = 66/.test(ach), 'de 66 staat als één constante 
 ok(/buurtenTotaal: WIJKEN_TOTAL/.test(fs.readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8')), 'het prestigebord (todo.js) telt de buurten met WIJKEN_TOTAL, geen losse 66');
 ok(JSON.parse(fs.readFileSync(new URL('../game/stad.json', import.meta.url), 'utf8')).meta.neighbourhoodPoints.length === 66, 'stad.json heeft 66 buurtpunten, gelijk aan WIJKEN_TOTAL');
 ok(/Deelgebied-held/.test(ach), 'de CBS-buurtprestatie heet "deelgebied" (geen botsing met de 66 buurten)');
+// #1460: de 644 CBS-buurten van de kaart heten ook in de prestatie en in Veroverd "deelgebied", niet "buurt" (dat zijn de 66)
+ok(/Bezoek elk deelgebied van de provincie/.test(ach) && !/Bezoek elke buurt van de provincie/.test(ach), 'kaart_alle zegt deelgebied');
+ok(/deelgebieden op de kaart verkend/.test(lees('game/js/veroverdpanel.js')) && !/buurten op de kaart verkend/.test(lees('game/js/veroverdpanel.js')), 'Veroverd telt deelgebieden, geen tweede soort buurten');
 
 const ui = lees('game/js/achievementsui.js');
 ok(/'Buurten', `\$\{st\.wijken\}\/\$\{WIJKEN_TOTAL\}`/.test(ui), 'het overzicht toont "Buurten" met de 66 punten');
