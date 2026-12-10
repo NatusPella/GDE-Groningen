@@ -5,14 +5,15 @@ import { stepBot, REGATTA } from './zeilrules.js';
 const BOT_NAMEN = ['Wiebe', 'Marrit', 'Tjeerd', 'Anke']; // verzonnen zeilers
 const BOT_VAARDIGHEID = [0.62, 0.74, 0.86];
 
-// n bots naast elkaar bij de eerste ton, kijkend naar de eerste ton.
-export function maakBots(tonnen, n = 3) {
+// n bots naast elkaar bij de eerste ton, kijkend naar de eerste ton. skill: de stand 'Tegenstanders in races'
+// (raceSkillFactor, #1169); zonder die factor voeren de zeilers op elke stand even hard (#1460).
+export function maakBots(tonnen, n = 3, skill = 1) {
   const t0 = tonnen[0], t1 = tonnen[1] || t0;
   const koers = Math.atan2(t1.y - t0.y, t1.x - t0.x);
   return Array.from({ length: n }, (_, i) => {
     const zij = (i - (n - 1) / 2) * 12;
     return {
-      naam: BOT_NAMEN[i % BOT_NAMEN.length], vaardigheid: BOT_VAARDIGHEID[i % BOT_VAARDIGHEID.length],
+      naam: BOT_NAMEN[i % BOT_NAMEN.length], vaardigheid: BOT_VAARDIGHEID[i % BOT_VAARDIGHEID.length] * (Number.isFinite(skill) && skill > 0 ? skill : 1),
       x: t0.x - Math.cos(koers) * 25 - Math.sin(koers) * zij, y: t0.y - Math.sin(koers) * 25 + Math.cos(koers) * zij,
       heading: koers, speed: 0, trim: 0.6, helling: 0, omgeslagen: 0, apart: 0,
       volgend: 0, ronde: 0, gerond: 0, klaar: false, tijd: null,
