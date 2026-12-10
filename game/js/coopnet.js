@@ -648,10 +648,23 @@ export function meerijdenVoorgaat(world, slot) {
   const romp = Math.hypot(fig.x - v.x, fig.y - v.y) - Math.max(v.halfWid || 1, Math.min(v.halfLen || 2.4, Math.abs((fig.x - v.x) * Math.cos(v.angle || 0) + (fig.y - v.y) * Math.sin(v.angle || 0))));
   return romp <= MEERIJ_VOORRANG;
 }
+// F3u (#1460, testbank samenbaan): een gast drukt E, ziet zijn instap door de vertraging nog niet en drukt nog eens. Die tweede E
+// kwam bij de gastheer aan als hij al zat en zette hem meteen weer buiten; sprong het voertuig daarna weg (de taxi naar de klant),
+// dan bleef hij achter en kreeg hij geen loon. Een E binnen deze tijd na het instappen (plus de rondgang van zijn verbinding) is
+// dezelfde druk: hij blijft zitten. Daarna stapt hij met E gewoon uit.
+export const INSTAP_DEMPING_S = 1.5;
+function netIngestapt(world, fig, slot) {
+  if (!Number.isFinite(fig.instapT) || !Number.isFinite(world.time)) return false;
+  const n = world.coopNet, ses = n && n.hub && n.hub.sessions && n.hub.sessions.get(slot);
+  const rtt = ses && Number.isFinite(ses.rtt) ? Math.min(1.5, Math.max(0, ses.rtt)) : 0;
+  const sinds = world.time - fig.instapT;
+  return sinds >= 0 && sinds < INSTAP_DEMPING_S + rtt;
+}
 export function figGebruik(world, slot) {
   const fig = figures(world)[slot]; if (!fig) return false;
   const meld = (t) => { if (world.coopMeld) world.coopMeld(slot, t); };
   if (fig.inVeh) {
+    if (netIngestapt(world, fig, slot)) return true; // de herhaalde E van het instappen: blijven zitten
     if (!kanUitstappen(fig.inVeh)) { meld('Stap uit als het voertuig bijna stilstaat.'); return false; }
     figUit(world, fig); return true;
   }
@@ -661,7 +674,7 @@ export function figGebruik(world, slot) {
   if (!plekken) { meld('Hier kun je niet meerijden.'); return false; }
   if (Math.hypot(fig.x - v.x, fig.y - v.y) > FIGUUR_INSTAP_AFSTAND) { meld('Loop naar het voertuig om in te stappen.'); return false; }
   if (Object.values(figures(world)).filter((f) => f.inVeh === v).length >= plekken) { meld('Er is geen plek meer in dit voertuig.'); return false; }
-  fig.inVeh = v; fig.coopVoertuig = true; fig.vx = 0; fig.vy = 0; fig.stoel = vrijeStoel(world, fig, v);
+  fig.inVeh = v; fig.coopVoertuig = true; fig.vx = 0; fig.vy = 0; fig.stoel = vrijeStoel(world, fig, v); fig.instapT = world.time;
   return true;
 }
 
