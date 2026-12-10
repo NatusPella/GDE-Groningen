@@ -243,14 +243,14 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       if (director) {
         it.category = director.categoryOf(it);
         // het niveau (Instellingen > Meldingen) laat deze soort niet toe: naar het logboek, tenzij de rij hem nooit verliest
-        if (director.suppressed(it, neverLost(it))) { director.missed(it, 'onderdrukt'); if (typeof it.onDrop === 'function') { try { it.onDrop(it); } catch (e) { /* idem */ } } return 'dropped'; }
+        if (director.suppressed(it, neverLost(it))) { director.missed(it, 'onderdrukt'); if (typeof it.onDrop === 'function') { try { it.onDrop(it); } catch (e) { /* idem */ devWarn('notifyqueue', e); } } return 'dropped'; }
       }
       // dezelfde sleutel ververst wat wacht (geen stapeling)
       const same = waiting.findIndex((w) => w.kind === kind && w.key === it.key);
       if (same >= 0) { it.count = waiting[same].count; waiting[same] = it; stat.merged++; return 'merged'; }
       // een urgente melding kapt een lopende lagere af
       if (active && rankOf(it) >= PREEMPT_PRIO && rankOf(active.item) < rankOf(it) && typeof active.item.cut === 'function' && !isHeld(it)) {
-        try { active.item.cut(active.item); } catch (e) { /* idem */ }
+        try { active.item.cut(active.item); } catch (e) { /* idem */ devWarn('notifyqueue', e); }
         stat.preempted++;
         release();
       }
@@ -307,7 +307,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
     dismiss() {
       if (!active) return false;
       const it = active.item;
-      if (typeof it.cut === 'function') { try { it.cut(it); } catch (e) { /* idem */ } }
+      if (typeof it.cut === 'function') { try { it.cut(it); } catch (e) { /* idem */ devWarn('notifyqueue', e); } }
       stat.dismissed++;
       release();
       advance();
@@ -326,7 +326,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       let weg = gone.length > 0;
       if (active && active.item.key === key) {
         const it = active.item;
-        if (typeof it.cut === 'function') { try { it.cut(it); } catch (e) { /* idem */ } }
+        if (typeof it.cut === 'function') { try { it.cut(it); } catch (e) { /* idem */ devWarn('notifyqueue', e); } }
         release(); weg = true;
         advance();
       }
