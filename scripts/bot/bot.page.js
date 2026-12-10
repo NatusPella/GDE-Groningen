@@ -508,6 +508,16 @@ async function keyTap(key, ms = 90) {
   if (fast) { await sleep(150); B.speed(CFG.speed); }
 }
 
+// after a cutscene starts: at least 1,2 s, and until the black of the cutscene gate is gone (plus its fade back in); at most 10 s
+async function sceneShotWhenVisible(fn) {
+  await sleep(1200);
+  const w = window.__debug && window.__debug.world;
+  let held = false;
+  for (let i = 0; i < 44 && w && w.cineJumpLoading; i++) { held = true; await sleep(200); }
+  if (held) await sleep(500);
+  fn();
+}
+
 async function holdSkip() {
   B.stick(0, 0);
   B.down(' ');
@@ -853,7 +863,9 @@ function track(s) {
   lastPhase = ph;
   // a scene change: the first moment of each cutscene (a few per step)
   const cine = !!s.blocking.cinematic;
-  if (cine && !lastCine && (scenes[id] = (scenes[id] || 0) + 1) <= 3) { setTimeout(() => shot(`${id}-scene${scenes[id]}`), 1200); if (MENS) setTimeout(() => oog('filmpje', { dwing: true }), 1200); }
+  // F3t (#1485): the shot waits for the cutscene gate (cutsceneready.js, #1354): while the world round the shot path is not ready the picture
+  // is held black on purpose (world.cineJumpLoading). Shot at a fixed 1,2 s the scenes of Bourtange (De kruitkelder, De ophaalbrug) looked black.
+  if (cine && !lastCine && (scenes[id] = (scenes[id] || 0) + 1) <= 3) { const n = scenes[id]; sceneShotWhenVisible(() => { shot(`${id}-scene${n}`); if (MENS) oog('filmpje', { dwing: true }); }); }
   lastCine = cine;
 }
 
