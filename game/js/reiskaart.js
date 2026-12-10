@@ -18,7 +18,8 @@ const cache = { key: '', opts: null };
 // #825: het reisvoordeel van een helemaal verkende streek (verkenpunten.js): 10% kortere reistijd,
 // het kleinste bestaande reisvoordeel. Geen munt, geen snelreizen en geen netwerk: het is van deze
 // speler en de wereld verandert er niet van.
-const VOORDEEL_LABEL = 'streekvoordeel';
+// #1460: het voordeel zegt zichzelf, met het percentage (voortgang.md: "de stempelbonus merkt niemand"); het woord streekvoordeel blijft
+const VOORDEEL_LABEL = (factor) => `streekvoordeel, ${Math.round((1 - factor) * 100)}% sneller`;
 
 export function reisOptiesVoor(world, target) {
   const p = hoofdspeler(world);
@@ -43,7 +44,7 @@ export function reisOptiesVoor(world, target) {
   if (voordeel < 1) {
     for (const o of opts) {
       o.etaS = Math.round(o.etaS * voordeel);
-      o.eta = `${etaText(o.etaS)} · ${VOORDEEL_LABEL}`;
+      o.eta = `${etaText(o.etaS)} · ${VOORDEEL_LABEL(voordeel)}`;
       o.voordeel = true;
     }
   }

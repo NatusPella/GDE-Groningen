@@ -274,7 +274,7 @@ export function strekenStand(profile, { missions = [], points = [], streken = ST
 // "Nog 2 van 3 missies en 1 uitkijkpunt" voor een ontdekte, nog niet verkende streek.
 export function streekOpenTekst(r) {
   if (!r.ontdekt) return 'Nog niet ontdekt';
-  if (r.verkend) return 'Verkend, met stempel';
+  if (r.verkend) return `Verkend, met stempel: je reist er ${Math.round(TRAVEL_BONUS * 100)}% sneller heen`; // #1460: de bonus zichtbaar
   const delen = [];
   const m = r.missionsTotal - r.missionsDone;
   if (m > 0) delen.push(`${m} ${m === 1 ? 'missie' : 'missies'}`);
