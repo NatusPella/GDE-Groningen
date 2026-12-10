@@ -198,6 +198,34 @@ export function stageSetCamera(set) {
   return roomCameraPose(set.kind, set.layout, set.base || 0, set.t);
 }
 
+// F3m (0.70): the room camera is a camera take of cinematics.js (#728), like Beppe's room (F3k). updateCinematics sets
+// world.cameraOverride every frame (null without a scene or a take) and runs AFTER the mission tick: a room camera the mission put in
+// cameraOverride itself was gone before every render. The follow camera then stood behind the player, outside the walls, looking through
+// the back of the shell (only visible from inside) onto the street. A cutscene goes first (the take only draws without a scene), and so
+// does another take (an act 3/4 beat): this one waits until it is done. interior: the camera stands inside on purpose, the film camera
+// guard of scene3d.js does not lift it over a roof (the pub and the powder cellar may stand inside a building).
+// takes: { start(id, shot, opts), stop(id), active(id?), scene() } (cinematics.js startCameraTake, stopCameraTake, cameraTakeActive,
+// isCinematicActive).
+export const SET_CAMERA_TAKE = 'binnenset';
+let takeSet = null; // the set the running take belongs to: a new set (the next stage) gets a take of its own
+export function setCameraPose(set) {
+  const pose = set && set.kit ? stageSetCamera(set) : null;
+  return pose ? { ...pose, interior: true } : null;
+}
+export function holdStageSetCamera(set, takes) {
+  if (!takes) return false;
+  if (!setCameraPose(set)) { takes.stop(SET_CAMERA_TAKE); return false; }
+  if (takes.active(SET_CAMERA_TAKE) && takeSet === set) return true;
+  // a scene stops the take (cinematics.js begin) and draws itself: do not start next to it (that removed the scene's letterbox)
+  if ((takes.active() && !takes.active(SET_CAMERA_TAKE)) || (takes.scene && takes.scene())) return false;
+  takeSet = set;
+  return !!takes.start(SET_CAMERA_TAKE, () => setCameraPose(set), { letterbox: false, hideHud: false });
+}
+export function releaseStageSetCamera(takes) {
+  takeSet = null;
+  if (takes) takes.stop(SET_CAMERA_TAKE);
+}
+
 // De plek 'binnen' voor missiestaat en save.
 export function stageSetBinnen(set) {
   return set ? binnenStaat(set.kind, set.variant, set.layout) : null;

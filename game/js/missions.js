@@ -22,7 +22,7 @@ import { PERFECT_VERDICT } from './flavourlines.js';
 import { spawnVehicleOnRoad, Vehicle, makeTwoWheeler, spawnHeroCarNear, attachToNearestRoad, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
 import { placeOwnedVehicleNear, deliverOwnedVehicle } from './ownedvehicles.js';
 import { setGoal } from './goal.js';
-import { playMissionIntro, playMissionFailed, isCinematicActive, playCinematic, skipCinematic, setOpnieuwHaak } from './cinematics.js';
+import { playMissionIntro, playMissionFailed, isCinematicActive, playCinematic, skipCinematic, setOpnieuwHaak, startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.js';
 import { playStoryIntro, playStoryOutro, playStoryFail, playVaultScene, playDuelJump, playCastScene, playEyeContact, playPigeonSwarm, playToast, storySpeakerName } from './missionstory.js';
 import { showTowerFlag, cutFlagRope, dropFlag, updateStoryProps, clearStoryProps, clearSkutsjeSail, hasTowerFlag, flagFocus, flagKnotsFocus } from './storyprops3d.js';
 import { RING_ROUTE, RING_CHECKPOINTS } from './ringroute.js';
@@ -94,7 +94,8 @@ import { slotRij } from './missionbeats.js'; // nasleep-rij op de uitslagkaart (
 import { beatStart, beatTik, beatStop, toonNasleep } from './akte34_beats.js'; // AAA akte 3 en 4: openingsbeeld, tussenbeats, nasleep
 import { aaaStart, aaaTik, aaaCheckpoint, aaaStuntKlaar, aaaOpruimen, aaaMeld } from './akte1_aaa.js'; // AAA akte 1 (M01 stuntarena, M05 racedecor, def.kaart)
 import { verschoveDoel } from './binnenset.js';
-import { buildStageSet, updateStageSet, disposeStageSet, stageSetCamera, stageSetBinnen } from './stagesets.js';
+import { buildStageSet, updateStageSet, disposeStageSet, stageSetBinnen, holdStageSetCamera, releaseStageSetCamera } from './stagesets.js';
+const SET_TAKES = { start: startCameraTake, stop: stopCameraTake, active: cameraTakeActive, scene: () => isCinematicActive() }; // F3m: the room camera as a camera take
 import { forceClearSweep } from './clearzonesweep.js';
 import { buildRaceDecor, disposeRaceDecor } from './racedecor.js';
 import { buildMissionDressing, updateMissionDressing, disposeMissionDressing, spoorHoek } from './missiedecor.js';
@@ -2620,7 +2621,7 @@ function enterStage(world, def, k) {
     if (S.set && !reuse) forceClearSweep();
     chainState().binnen = S.set ? stageSetBinnen(S.set) : null; // de plek 'binnen' (missiestaat; de hold van de set houdt de speler erop)
   }
-  else if (reuse && prev && prev.set) { disposeStageSet(prev.set); prev.set = null; }
+  else if (reuse && prev && prev.set) { releaseStageSetCamera(SET_TAKES); disposeStageSet(prev.set); prev.set = null; }
   // #955: de aankleding van een missie (de naspeling in Bourtange, het erf van
   // Tinus) staat om het doel van deze stap, met de kijkrichting van de speler.
   if (st.dressing) {
@@ -2906,7 +2907,7 @@ function disposeStageDressing(keepSet = false) {
   const S = chainState().stage;
   if (S && S.aaa34) beatStop(S);
   if (S && S.wait) { disposeWaitDressing(S.wait); S.wait = null; }
-  if (S && S.set && !keepSet) { disposeStageSet(S.set); S.set = null; chainState().binnen = null; const cw = S.camWorld; if (cw && cw.cameraOverride && cw.cameraOverride.bron === 'binnenset') cw.cameraOverride = null; } // #956: de kamer gaat mee met de stap
+  if (S && S.set && !keepSet) { releaseStageSetCamera(SET_TAKES); disposeStageSet(S.set); S.set = null; chainState().binnen = null; const cw = S.camWorld; if (cw && cw.cameraOverride && cw.cameraOverride.bron === 'binnenset') cw.cameraOverride = null; } // #956: de kamer gaat mee met de stap
   if (S && S.dressing) { disposeMissionDressing(S.dressing); S.dressing = null; } // #955: de aankleding gaat mee met de stap
   if (S && S.raceDecor) { for (const g of S.raceDecor) disposeRaceDecor(g); S.raceDecor = null; }
 }
@@ -3477,8 +3478,9 @@ function updateStages(dt, world, def) {
   // houdt hij de speler bij zijn stoel (anders loopt hij door de muur naar buiten).
   if (S.set) {
     updateStageSet(S.set, dt);
-    // echt binnen: de kamercamera blijft in de kamer, onder het plafond, zonder pan (binnenset.js); een cutscene gaat voor
-    if (!isCinematicActive()) { const cp = stageSetCamera(S.set); if (cp && (!world.cameraOverride || world.cameraOverride.bron === 'binnenset')) world.cameraOverride = cp; }
+    // echt binnen: de kamercamera blijft in de kamer, onder het plafond, zonder pan (binnenset.js); een cutscene gaat voor.
+    // F3m: held as a camera take of cinematics.js (stagesets.js holdStageSetCamera); set directly in cameraOverride it was gone before every render
+    holdStageSetCamera(S.set, SET_TAKES);
     if (S.set.hold) {
       p.x = S.set.hold.x; p.y = S.set.hold.y; p.angle = S.set.hold.angle;
       p.vx = 0; p.vy = 0; p.vz = 0;
