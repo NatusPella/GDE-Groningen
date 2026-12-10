@@ -87,5 +87,45 @@ for (let s = 1; s < ORDER.length; s++) {
   const pad = lopen(a)(b);
   ok(pad <= hemel * 4.5 + 60, `${ORDER[s - 1]} naar ${ORDER[s]}: ${Math.round(pad)} m lopen voor ${Math.round(hemel)} m hemelsbreed`);
 }
+// --- F3h (#1485): met de echte loopregels van het spel --------------------------------------------------------------------
+// De vloedvulling hierboven kent alleen water en gebouwen. Een speler (en de spelbot) loopt ook tegen relingen, de keerwanden van de
+// wallen en de vangrails die je op de kruin van een wal houden. Elk been: een voetpad met de botsing en de hoogte van het spel, een
+// loper die het afloopt zoals de spelbot, en de GPS-route te voet die tot bij het doel moet komen (scripts/lib/walkrules.mjs).
+{
+  const { walkRules } = await import('./lib/walkrules.mjs');
+  const W = await walkRules(map);
+  const RAD = { brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poort: 9, plein: 9 };
+  const meters = {};
+  for (let k = 2; k < ORDER.length; k++) {
+    const r = W.leg(ok, ORDER[k - 1], ORDER[k], P[ORDER[k - 1]], P[ORDER[k]], RAD[ORDER[k]]);
+    meters[ORDER[k]] = Math.max(r.walk || 0, r.gps || 0) || NaN;
+  }
+  // vanaf de kruin van het zuidoostelijke bolwerk (3 m hoog, waar de spelbot na de vlag stond, run 10-12) vindt het voetpad de weg naar het
+  // derde bolwerk: de kruin is 1,8 m breed, dus de speling zakt van 0,6 naar 0,3 m (scripts/lib/walkrules.mjs)
+  {
+    const s0 = { z: 3.14, ribbon: null, kind: 'ground' }; map.surfaceAt(42586.3, 22884.4, s0);
+    const fp = W.footpath([42586.3, 22884.4], P.bolwerk3, 120, { z: s0.z, ribbon: s0.ribbon });
+    ok(s0.z > 2 && !!fp, 'vanaf de kruin van het tweede bolwerk vindt het voetpad de weg naar het derde', fp ? Math.round(fp.length) + ' m' : 'geen');
+  }
+  // de poort ligt aan de binnenkant van de Munsterse Poort, niet voorbij de doorgang: daar hielden het maatje, een stoel van het interieur
+  // van het poortgebouw en het walpad erboven de spelbot minutenlang vast (run 10-12)
+  {
+    const mp = map.buildingsNear(P.poort[0], P.poort[1], 40).find((b) => b.name === 'Munsterse Poort');
+    const [x0, y0, x1, y1] = mp ? mp.bounds : [0, 0, 0, 0];
+    const d = mp ? Math.hypot(Math.max(x0 - P.poort[0], 0, P.poort[0] - x1), Math.max(y0 - P.poort[1], 0, P.poort[1] - y1)) : NaN;
+    ok(!!mp && d >= 8, 'de poort ligt voor de doorgang van de Munsterse Poort, niet erin', mp ? Math.round(d) + ' m van het poortgebouw' : 'geen poortgebouw');
+  }
+  // de poortklok: over de langste van looproute en GPS-route hooguit 3 m/s nodig (stevig doorlopen), ook op Uitdagend (x0,85)
+  const at = src.indexOf("target: bourtangeAt('poort'"), lm = at > 0 ? /limit: (\d+)/.exec(src.slice(at, at + 200)) : null;
+  ok(!!lm && meters.poort / (Number(lm[1]) * 0.85) <= 3, `de poortklok (${lm ? lm[1] : '?'} s) vraagt hooguit 3 m/s op Uitdagend`, `${Math.round(meters.poort)} m`);
+  // de bolwerken liggen in de vesting, op de punten van de ster (de wal loopt eromheen), en geen vaarnet-gat zet ze onder water
+  const fixes = JSON.parse(fs.readFileSync(new URL('../game/vaarnet_fixes.json', import.meta.url), 'utf8'));
+  const gatIn = (g, x, y) => { const c = Math.cos(g[4]), s2 = Math.sin(g[4]); const u = (x - g[0]) * c + (y - g[1]) * s2, v = -(x - g[0]) * s2 + (y - g[1]) * c; return Math.abs(u) <= g[2] / 2 + 3 && Math.abs(v) <= g[3] / 2 + 3; };
+  for (const k of ['bolwerk1', 'bolwerk2', 'bolwerk3']) {
+    const [x, y] = P[k];
+    ok(Math.hypot(x - P.plein[0], y - P.plein[1]) < 150, `${k} ligt in de vesting (binnen de binnengracht)`);
+    ok(!fixes.gaten.some((g) => Math.hypot(g[0] - x, g[1] - y) < 80 && gatIn(g, x, y)), `${k}: geen vaarnet-gat over het bolwerk`);
+  }
+}
 console.log(bad ? `${bad} van ${n} mislukt` : `m30_bolwerk_test: ok (${n} controles)`);
 process.exit(bad ? 1 : 0);

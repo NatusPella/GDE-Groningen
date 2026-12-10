@@ -5,7 +5,7 @@ import { resolveElevWalls } from './elevation.js';
 import { resolveBuildingCollisions, findExitSpot, stopVehicle, EXIT_RIGHT_FIRST, swimDepth, findClimbSpot, SWIM_SPEED, CLIMB_TIME, GRAVITY } from './player.js';
 import { findProps } from './breakables.js';
 import { pushCircleOutOfVehicle } from './vehicle.js';
-import { aanrijdingTelt, spelerAchterStuur, nietDoorSpeler } from './metgezelregels.js';
+import { aanrijdingTelt, spelerAchterStuur, nietDoorSpeler, staatInDeWeg, plekAchter, IN_DE_WEG_S } from './metgezelregels.js';
 import { doorsFor, deurVoorRol, openDeurVoor, DEUR_STAP, DEUR_BEREIK } from './vehicledoors.js';
 import { BOARD, boardTarget, boardPhase } from './companionboard.js';
 import { resolveRailings } from './bridgerails.js';
@@ -674,6 +674,13 @@ function walkAlongside(c, p, dt, world) {
   }
 
   [c.vx, c.vy] = nietDoorSpeler(c, c.vx, c.vy, p, p.vx, p.vy);   // lijf tegen lijf: om hem heen, niet erdoorheen (metgezelregels.js)
+  // in de weg in een smalle doorgang (F3h, #1485): staat ze te lang vlak voor een speler die loopt, dan gaat ze achter hem staan
+  f.inDeWegT = staatInDeWeg(c, p, p.vx, p.vy) ? (f.inDeWegT || 0) + dt : 0;
+  if (f.inDeWegT > IN_DE_WEG_S) {
+    const q = plekAchter(p, p.vx, p.vy, (x, y) => !isInWater(map, x, y) && !blockedAt(world, x, y, RADIUS + 0.1, true) && !blockedAt(world, (p.x + x) / 2, (p.y + y) / 2, RADIUS, false)); // blockedAt kent de doorgangen (lineBlocked niet)
+    f.inDeWegT = 0;
+    if (q) { c.x = q.x; c.y = q.y; c.vx = 0; c.vy = 0; f.crumbs = [{ x: p.x, y: p.y }]; f.via = null; f.pathAt = 0; }
+  }
   const ox = c.x, oy = c.y;
   moveWithCollisions(c, dt, world);
   if (c.water) return;

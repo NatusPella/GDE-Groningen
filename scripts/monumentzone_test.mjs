@@ -23,7 +23,7 @@ const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${m}${
 const bz = Z.heritageAreaById('bourtange');
 ok(!!bz && Z.HERITAGE_AREAS.length >= 1, 'Bourtange is een monumentzone');
 ok(Z.heritageAreaAt(42470, 22800) === bz, 'het Marktplein ligt in het gebied');
-ok(Z.heritageAreaAt(42583, 22679) === bz && Z.heritageAreaAt(42319, 22859) === bz, 'de bolwerken van M30 liggen in het gebied');
+ok(Z.heritageAreaAt(42574, 22729) === bz && Z.heritageAreaAt(42580, 22889) === bz && Z.heritageAreaAt(42375, 22792) === bz, 'de bolwerken van M30 liggen in het gebied');
 ok(Z.heritageAreaAt(0, 0) === null && Z.heritageAreaAt(42470 + bz.radius + 1, 22800) === null, 'buiten de straal is er geen area');
 ok(Z.monumentWeight(42470, 22800) === 1 && Z.monumentWeight(0, 0) === 0, 'gewicht 1 in de kern en 0 ver weg');
 {

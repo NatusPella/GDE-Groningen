@@ -27,18 +27,24 @@ export const BOURTANGE = {
   hooiberg: [42440, 22420],  // the haystack on the heath north of the vesting
   gracht: [42468, 22640],    // the northern moat bank by the Batterijenstraat, 12 m from the water (#953)
   brug: [42505, 22712],      // the bridge at the Friesche Poort, where Wubbo's winch is (dry: a bridge)
-  bolwerk1: [42583, 22679],  // east bastion on the wal (a guardhouse stands at 42595, 22723); the old spot 42583, 22731 lies in the vaarnet water patch, so the player stood in the moat (#953); 12 m from the water
-  bolwerk2: [42489, 22952],  // south bastion on the wal (not on a bridge deck), 10 m from the water
-  bolwerk3: [42319, 22859],  // west-south bastion on the wal (not on a bridge deck), 11 m from the water
-  poort: [42498, 22892],     // the Munsterse Poort, where Berend rides in
+  // the three bastions are the points of the star itself, inside the inner moat: the north-east, the south-east and the west bastion. Until
+  // F3h (#1485) the vaarnet water patches flooded every bastion (a 'gap under a bridge' for each rampart path the map tags as a bridge), so the
+  // flags stood on the outer works: 700 to 950 m of walking between two of them and a GPS line that ended 30 m short across the water.
+  bolwerk1: [42574, 22729],  // north-east bastion, on the grass inside the point (the rampart runs round it), 16 m from the water
+  bolwerk2: [42580, 22889],  // south-east bastion, 18 m from the water
+  bolwerk3: [42375, 22792],  // west bastion, the open grass behind its point, 21 m from the water
+  // F3h (#1485): at the inner mouth of the Munsterse Poort, not out past the gate: in the gate passage the companion, a chair of the gate's
+  // interior and the rampart footway overhead held the bot for minutes, and the step circle (9 m) ended just inside the passage
+  poort: [42490, 22868],     // the Munsterse Poort, where Berend rides in
   plein: [42470, 22800],     // the Marktplein, where the snackwagen stands
 };
 export const CHURCH = [42416.8, 22773.3]; // Kerk van Bourtange (landmarkkit.js)
 
 const mk = (table) => (key, label, o = {}) => ({ at: table[key], snap: 'walk', label, ...o });
 const loppersumAt = mk(LOPPERSUM);
-// #955: bolwerk1 en bolwerk3 blijven op hun gemeten plek (snap: null): roadSpot schoof ze 36 m en 30 m naar het dichtstbijzijnde pad, aan de overkant van de gracht (930 m lopen i.p.v. 339 m)
-const BOURTANGE_RAUW = new Set(['bolwerk1', 'bolwerk3']);
+// #955: de bolwerken blijven op hun gemeten plek (snap: null): roadSpot schoof ze naar het dichtstbijzijnde pad (destijds aan de overkant van
+// de gracht, nu de wal zelf); de looproute en de GPS komen er zelf (scripts/m30_bolwerk_test.mjs)
+const BOURTANGE_RAUW = new Set(['bolwerk1', 'bolwerk2', 'bolwerk3']);
 const bourtangeAt = (key, label, o = {}) => mk(BOURTANGE)(key, label, BOURTANGE_RAUW.has(key) ? { snap: null, ...o } : o);
 const spotOf = (table, key) => ({ x: table[key][0], y: table[key][1], road: null });
 
@@ -154,10 +160,10 @@ export function buildAkte6Defs() {
         { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk3', 'Het derde bolwerk'), mode: 'foot', radius: 9, time: 8, ticks: ['De toren leunt. Hij leunt goed.', 'Nog even.'],
           fireworks: { every: [2.2, 3.8], hit: 1.9, cost: 2, hitText: 'Een kartonnen kogel van Durk en Douwe. Even liggen, dan de vlag weer op.' },
           label: 'Plant de vlag op het derde bolwerk', say: 'Blijf op het bolwerk staan tot de laatste vlag staat. Durk en Douwe schieten met karton.', talk: { ids: ['M30.4'], from: 2, delay: 1.5 } },
-        // de poort: Berend rijdt binnen en jij houdt hem open. Hemelsbreed 182 m, maar het derde bolwerk ligt buiten de binnengracht: de
-        // looproute om de vesting is ca. 580 m (F3c, #1485, scripts/bourtange_test.mjs). 110 s vroeg 5,3 m/s, alleen haalbaar met de hele weg
-        // rennen zonder één omweg; 150 s is rennen met een kleine omweg (4 m/s gemiddeld). De klok volgt de moeilijkheid (stageLimit).
-        { kind: 'goto', target: bourtangeAt('poort', 'De poort'), mode: 'foot', radius: 9, limit: 150, late: 'Berend stond met zijn bakkie voor een dichte poort en toeterde drie keer',
+        // de poort: Berend rijdt binnen en jij houdt hem open. Het derde bolwerk ligt binnen de vesting (F3h, #1485): de GPS-route is ca. 190 m,
+        // de looproute ca. 170 m. 90 s is ruim (2,1 m/s over de GPS-route, een stevige wandeling), Uitdagend (77 s) vraagt 2,5 m/s; de klok
+        // volgt de moeilijkheid (stageLimit). F3c had 150 s voor de 580 m om de vesting heen, toen het bolwerk nog buiten de gracht lag.
+        { kind: 'goto', target: bourtangeAt('poort', 'De poort'), mode: 'foot', radius: 9, limit: 90, late: 'Berend stond met zijn bakkie voor een dichte poort en toeterde drie keer',
           label: 'Naar de poort: Berend rijdt binnen', say: 'Drie vlaggen. Naar de poort en houd hem open: Berend rijdt zo binnen.' },
         { kind: 'scene', target: bourtangeAt('poort', 'De poort'), label: 'De poort', kicker: 'De poort van Bourtange', script: { ids: ['M30.5'] }, cast: [{ key: 'berend', pose: 'arms', at: [3.2, 1.0] }, { key: 'jelle', pose: 'hips', at: [-3.4, -1.4] }] },
         { kind: 'goto', target: bourtangeAt('plein', 'De snackwagen'), mode: 'foot', radius: 9, stop: 0.8, label: 'Naar de snackwagen op het plein', say: 'De snackwagen staat open. Iedereen eet eierballen op de wal.' },

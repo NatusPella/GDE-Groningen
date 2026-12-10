@@ -42,14 +42,21 @@ export const PLACES = {
   // F3c (#1485): gemeten op de tegels MET de vaarnet-waterstukken die het spel erbij legt (vaarload.js): de westwal, de tweede en de
   // derde deur lagen in de binnengracht en de noordwal op de rand van een brug (de spelbot liep vast, een speler stond in het water).
   // Nu op droge grond binnen de vesting, met de hele stapcirkel beloopbaar en te voet bereikbaar vanaf het Marktplein
-  // (scripts/bourtange_test.mjs). Westwal en noordwal liggen 74 m lopen uit elkaar (klok 40 s), de eerste en de tweede deur 39 m (klok 25 s), de derde 34 m verder.
-  bourtangeWalB: [53.007075, 7.191028], // de noordwal: het noordwestelijke bolwerk, 74 m lopen van de westwal
+  // (scripts/bourtange_test.mjs). Westwal en noordwal liggen 74 m lopen uit elkaar (klok 40 s; F3h: de GPS-lijn is nu 100 m), de eerste en de tweede deur 39 m (klok 25 s), de derde 34 m verder.
+  // F3h (#1485): de gracht, de derde deur en het bakkie opnieuw, nu met de loopregels van het spel (relingen, de keerwanden en vangrails van de
+  // wallen) en de GPS-route gemeten (scripts/bourtange_test.mjs): de gracht lag aan de overkant van een gracht (de GPS-lijn eindigde 43 m
+  // ervoor), de derde deur op de buitenkant van de oostwal (alleen via de kruin, de spelbot bleef op de wal hangen) en het bakkie buiten de
+  // buitengracht (1,6 km GPS-route om de vesting heen).
+  // F3h: aan de binnenkant van het noordwestelijke bolwerk, op het pad onder de wal: vanaf het oude punt liep de GPS-lijn naar de gracht
+  // over de kruin en stapte daar door de vangrail naar de straat, en een punt aan de oostvoet lag achter een huis (de laatste rechte
+  // GPS-lijn liep er dwars doorheen). Hier komen de GPS-lijn en de rechte aanloop vrij aan (scripts/bourtange_test.mjs)
+  bourtangeWalB: [53.006862, 7.190796], // de noordwal: de binnenkant van het noordwestelijke bolwerk, 100 m GPS-lijn van de westwal
   bourtangeKruitB: [53.006798, 7.193051], // de tweede deur, 39 m lopen van de eerste
-  bourtangeKruitC: [53.006824, 7.193372], // de derde deur, aan de oostwal
+  bourtangeKruitC: [53.006977, 7.193058], // de derde deur, op de binnenplaats aan de kant van de oostwal (20 m lopen van de tweede)
   bourtangeWal: [53.006402, 7.191], // de westwal: het zuidwestelijke bolwerk binnen de gracht
-  bourtangeGracht: [53.008243, 7.19291], // de ravelijn ten noorden van de Batterijenstraat (7 m van het oude punt: de stapcirkel blijft op de oever)
+  bourtangeGracht: [53.008241, 7.192112], // de ravelijn voor de Friesche Poort, aan de Batterijenstraat (de GPS-route komt er; 12 m van het water)
   bourtangeKruit: [53.007127, 7.192677], // de eerste deur van de kruitkelder: op de binnenplaats voor het huis (F3c: 8 m verder lag de ring achter een walmuur, de spelbot stond 4 min op 11 m)
-  bourtangePoort: [53.004995, 7.190689], // F3c: 3 m naar het land: de stapcirkel van het bakkie viel deels in de gracht
+  bourtangePoort: [53.006079, 7.192455], // het bakkie binnen de Munsterse Poort (daar rijdt Berend in M30 ook binnen), 150 m lopen van de derde deur
   zuidhornOverweg: [53.2486, 6.4087],
   // V3b (#1460): de volgende overweg westwaarts (OSM-knoop 48276785, railway=level_crossing), ca. 320 m langs het spoor
   zuidhornSpoorWest: [53.24901, 6.40399],
@@ -240,7 +247,8 @@ export function buildAkte4Defs() {
           script: { ids: ['M20.2'] }, cast: [{ key: 'durk', pose: 'arms', at: [3.2, 1.0] }, { key: 'douwe', pose: 'arms', at: [3.2, -1.4] }],
         },
         {
-          kind: 'goto', target: ll('bourtangeKruit', { label: 'De kruitkelder' }), mode: 'foot', radius: 12, label: 'Naar de kruitkelder', say: 'Mem en Oma Trijntje zitten in de kruitkelder. Jelle heeft de bal in een koffer.',
+          // F3h (#1485): de kruitkelder-set komt om de speler heen waar deze stap hem loslaat; met 12 m stond hij buiten de houdcirkel (7 m)
+          kind: 'goto', target: ll('bourtangeKruit', { label: 'De kruitkelder' }), mode: 'foot', radius: 6, label: 'Naar de kruitkelder', say: 'Mem en Oma Trijntje zitten in de kruitkelder. Jelle heeft de bal in een koffer.',
         },
         {
           kind: 'scene', target: ll('bourtangeKruit', { label: 'De kruitkelder' }), label: 'Luister naar Mem in de kruitkelder', kicker: 'De kruitkelder',

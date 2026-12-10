@@ -2,7 +2,7 @@
 // waar een speler in rijdt telt als aanrijding, al het andere duwt haar opzij.
 //   node scripts/metgezel_test.mjs
 import fs from 'node:fs';
-import { aanrijdingTelt, spelerAchterStuur, RAAK_SNELHEID, nietDoorSpeler, CONTACT_M } from '../game/js/metgezelregels.js';
+import { aanrijdingTelt, spelerAchterStuur, RAAK_SNELHEID, nietDoorSpeler, CONTACT_M, staatInDeWeg, plekAchter, IN_DE_WEG_M } from '../game/js/metgezelregels.js';
 
 let bad = 0, n = 0;
 const ok = (c, name) => { n++; if (!c) { bad++; console.log('FAIL', name); } };
@@ -39,6 +39,20 @@ ok(/aanrijdingTelt\(v, spelerAchterStuur\(v, hoofdspeler\(world\)\.inVehicle\)\)
   }
   ok(minD > CONTACT_M * 0.85, `sprint door de speler: kleinste afstand ${minD.toFixed(2)} m`);
   ok(/nietDoorSpeler\(c, c\.vx, c\.vy, p, p\.vx, p\.vy\)/.test(fs.readFileSync(new URL('../game/js/companion.js', import.meta.url), 'utf8')), 'companion.js past de regel toe vlak voor het bewegen');
+}
+// F3h (#1485): niet in de weg in een smalle doorgang (de Munsterse Poort, M30)
+{
+  ok(staatInDeWeg({ x: 0, y: 0.8 }, { x: 0, y: 0 }, 0, 3), 'vlak voor een speler die op haar af loopt: in de weg');
+  ok(!staatInDeWeg({ x: 0.8, y: 0 }, { x: 0, y: 0 }, 0, 3), 'naast hem (zijn schouderplek): niet in de weg');
+  ok(!staatInDeWeg({ x: 0, y: -0.8 }, { x: 0, y: 0 }, 0, 3), 'achter hem: niet in de weg');
+  ok(!staatInDeWeg({ x: 0, y: 0.8 }, { x: 0, y: 0 }, 0, 0), 'hij staat stil: niet in de weg');
+  ok(!staatInDeWeg({ x: 0, y: IN_DE_WEG_M + 0.2 }, { x: 0, y: 0 }, 0, 3), 'verder weg: niet in de weg');
+  // een doorgang van 1,8 m breed langs de y-as: vrij is |x| < 0,9 - 0,45
+  const gang = (x) => Math.abs(x) < 0.45;
+  const q = plekAchter({ x: 0, y: 0 }, 0, 3, (x) => gang(x));
+  ok(!!q && Math.abs(q.x) < 0.45 && q.y < -1, 'de plek achter hem ligt in de doorgang, tegen zijn looprichting in', q ? `${q.x.toFixed(2)},${q.y.toFixed(2)}` : 'geen');
+  ok(plekAchter({ x: 0, y: 0 }, 0, 3, () => false) === null, 'geen vrije plek: geen sprong');
+  ok(/staatInDeWeg\(c, p, p\.vx, p\.vy\)/.test(fs.readFileSync(new URL('../game/js/companion.js', import.meta.url), 'utf8')), 'companion.js past de regel toe');
 }
 console.log(bad ? `metgezel_test: ${bad} van ${n} fout` : `metgezel_test: ${n} controles ok`);
 process.exit(bad ? 1 : 0);
