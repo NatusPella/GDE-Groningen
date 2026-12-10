@@ -406,6 +406,10 @@ function lodGeo(cfg, seg, cl, lod, budget) {
 
 // De LOD-interieurs van één trein: per rijtuig een eigen mesh op de wagengroep (dus hij rijdt mee) dat alleen van
 // geometrie wisselt. px/py: de speler; budget: { left } voor deze frame, gedeeld door alle treinen.
+// F4n (#1460): ook de bereden trein (of de trein van de gastheer) krijgt dit interieur in de wagens waar het volledige
+// interieur niet in beeld is. Eerst had die trein van buiten alleen de donkere vuller achter de ramen: wie met C van
+// buiten keek, of de gastheer die de trein van een gast zag rijden, zag lege ramen. Een wagen met het volledige
+// interieur in beeld (de speler is binnen) krijgt er nooit een tweede interieur bij.
 export function syncTreinLodInterieur(view, t, px, py, budget) {
   const layout = trainLayout(t.cfg);
   view.cars.forEach((group, i) => {
@@ -414,9 +418,14 @@ export function syncTreinLodInterieur(view, t, px, py, budget) {
     const filler = group.userData.interiorFiller;
     if (!cl || !seg || seg.kind !== 'car') return;      // locomotieven, vlakke wagens en de tussenmodule hebben geen salon
     const car = t.cars[i];
+    const vol = states.get(group);
+    let st = lodStates.get(group);
+    if (vol && vol.interior.visible) {                  // het volledige interieur staat er (binnen): geen tweede erbij
+      if (st) { if (st.mesh) st.mesh.visible = false; st.lod = -1; }
+      return;
+    }
     const dx = Math.abs(car.x - px), dy = Math.abs(car.y - py);
     const lod = treinLodAt(Math.max(dx, dy));           // Chebyshev, net als bij de bus
-    let st = lodStates.get(group);
     if (lod < 0) {                                      // voorbij de verste straal: niets, en de donkere vuller terug
       if (st) { if (st.mesh) st.mesh.visible = false; st.lod = -1; }
       if (filler) filler.visible = true;
@@ -444,19 +453,6 @@ export function syncTreinLodInterieur(view, t, px, py, budget) {
     st.mesh.visible = true;
     if (filler) filler.visible = false;                 // het echte interieur vervangt de donkere vuller
   });
-}
-
-// De bereden trein (of de trein van de gastheer) houdt het volledige interieur: geen LOD-mesh. De donkere vuller
-// blijft in beeld zolang de speler niet binnen is; binnen verbergt showShell de hele schil, inclusief de vuller.
-export function hideTreinLodInterieur(view) {
-  for (const group of view.cars) {
-    const st = lodStates.get(group);
-    if (st) { if (st.mesh) st.mesh.visible = false; st.lod = -1; }
-    const filler = group.userData.interiorFiller;
-    if (!filler) continue;
-    const full = states.get(group);
-    if (!full || !full.interior.visible) filler.visible = true;
-  }
 }
 
 // Voor de test en de prestatiemeting: het LOD-interieur per wagen (of null).

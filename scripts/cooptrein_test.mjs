@@ -2,6 +2,7 @@
 // rijdt), worden er niet uit geduwd en stappen bij stilstand weer uit. Stoppen, wegvallen en late instap ruimen de crew op.
 // De conducteur bedient O (deuren) en K (waakzaamheid) via de host; elk crewlid krijgt de beloning van de dienst.
 //   node scripts/cooptrein_test.mjs
+import fs from 'node:fs';
 import './node3d.mjs';
 
 let fails = 0, n = 0;
@@ -491,6 +492,39 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   C.gastTreinWeg(gw);
   ok(gw.trainCam === null && gw.coopTreinKijk === null, 'uitstappen ruimt de camera en de blik op');
   C.zetTreinBron(null);
+}
+
+// --- F4n (#1460): twee gasten in een echte stoptrein (rijtuig, motorwagen, rijtuig): gast 2 in het rijtuig erachter, niet in de
+// korte motorwagen; een derde gast in hetzelfde gangpad als de eerste, een stuk verder; het vertrekbord gaat weg in de trein
+{
+  const R = await import('../game/js/railway.js');
+  const cfg = R.TRAIN_TYPES.gtw, lay = L.trainLayout(cfg);
+  const maak = (cab) => {
+    const cars = []; let x = 0;
+    for (const seg of cfg.segments) { cars.push({ x: x - seg.len / 2, y: 0, angle: 0, len: seg.len, z: 0, seg }); x -= seg.len + cfg.gap; }
+    return { state: 'player', v: 0, dir: cab, cab, c: 40, route: {}, cfg, halfLen: 20, cars };
+  };
+  const t = maak(1);
+  ok(lay[1].kind === 'power', 'de stoptrein heeft een motorwagen in het midden');
+  ok(C.staPlek(t, 1).car === 0 && C.staPlek(t, 2).car === 2, 'gast 1 in het cabinerijtuig, gast 2 in het rijtuig erachter (niet de motorwagen)', `${C.staPlek(t, 1).car},${C.staPlek(t, 2).car}`);
+  const tb = maak(-1);
+  ok(C.staPlek(tb, 1).car === 2 && C.staPlek(tb, 2).car === 0, 'cabine achteraan: andersom');
+  const p1 = C.staPlek(t, 1), p3 = C.staPlek(t, 3);
+  ok(p3.car === p1.car && Math.abs(p3.lx - p1.lx) >= C.TREIN_RIJ_M - 1e-9 && L.canStand(lay[p3.car], p3.lx, p3.lz), 'gast 3 staat in hetzelfde gangpad, een stuk van gast 1', `${p1.lx.toFixed(2)} ${p3.lx.toFixed(2)}`);
+  for (const slot of [1, 2, 3]) { const p = C.staPlek(t, slot); ok(p.lx > lay[p.car].saloon[0] && p.lx < lay[p.car].saloon[1], `gast ${slot} staat in de coupé`); }
+  // de camera van gast 2 staat in zijn eigen rijtuig, op dezelfde plek als waar de gastheer de figuur zet
+  const gw = newWorld([]);
+  gw.coopTrein = { aan: true, rol: 'passagier', treinId: 0 }; gw.coopNet = { role: 'client', session: { slot: 2 } };
+  gw.input = { mouse: { dx: 0, dy: 0, locked: false }, lookActive: () => false, wasPressed: () => false, isDown: () => false, consume: () => {} };
+  const p2 = C.staPlek(t, 2), at = L.carPoint(t.cars[p2.car], p2.lx, p2.lz); gw.player.x = at.x; gw.player.y = at.y;
+  C.zetTreinBron(() => ({ treinen: [t], routes: [t.route] }));
+  C.gastTreinTik(gw, 1 / 60);
+  ok(gw.trainCam && gw.trainCam.car === 2 && Math.hypot(gw.trainCam.eye.position.x - at.x, gw.trainCam.eye.position.y - at.y) < 1e-6, 'gast 2 kijkt vanaf zijn eigen plek in het rijtuig erachter');
+  ok(C.gastRijdtMee(gw) === true && C.gastRijdtMee({ coopTrein: null }) === false && C.gastRijdtMee(null) === false, 'gastRijdtMee: alleen als de gast in de trein zit');
+  C.zetTreinBron(null);
+  const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
+  const gastLijn = main.split(/\r?\n/).find((r) => r.includes("world.coopRole === 'client'") && r.includes('updateStationLife('));
+  ok(!!gastLijn && gastLijn.includes('driving: gastRijdtMee(world)'), 'het vertrekbord gaat weg als de gast in de trein meerijdt (main.js)');
 }
 
 console.log(`${n - fails}/${n} cooptrein ok`);

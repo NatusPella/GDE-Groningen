@@ -74,20 +74,37 @@ function plekOpTrein(t, slot) {
 // De eerste gast staat in de wagen van de cabine (achter de wand van de machinist), de volgende in de wagens erachter.
 // De gast rekent dezelfde plek uit met de wagen waar de gastheer zijn lichaam neerzet (gastWagen), zonder extra veld in het
 // trein-bericht: de cabinekant van de trein van de gastheer kent de gast niet.
+// F4n (#1460): "de wagens erachter" zijn de rijtuigen met een coupé. Bij de stoptrein (rijtuig, motorwagen, rijtuig) stond de
+// tweede gast in de korte motorwagen tussen de twee rijtuigen; nu in het rijtuig erachter. Zijn er meer gasten dan rijtuigen,
+// dan staat de volgende in hetzelfde rijtuig een stuk verder in het gangpad (rij), zodat twee figuren nooit op elkaar staan.
+export const TREIN_RIJ_M = 1.6; // m: de afstand tussen twee gasten in hetzelfde gangpad
 export function staPlek(t, slot) {
   const cars = t && t.cars;
   if (!cars || !cars.length) return null;
-  const k = Math.max(0, (Number(slot) || 1) - 1) % cars.length;
-  return staPlekIn(t, t.cab < 0 ? cars.length - 1 - k : k);
+  const k = Math.max(0, (Number(slot) || 1) - 1);
+  const volgorde = cars.map((_, i) => (t.cab < 0 ? cars.length - 1 - i : i)); // vanaf de cabine
+  const layout = t.cfg && Array.isArray(t.cfg.segments) ? trainLayout(t.cfg) : null;
+  const wagens = layout ? volgorde.filter((i) => layout[i] && layout[i].kind === 'car') : [];
+  if (!wagens.length) return staPlekIn(t, volgorde[k % volgorde.length]);
+  return staPlekIn(t, wagens[k % wagens.length], Math.floor(k / wagens.length));
 }
-export function staPlekIn(t, i) {
+export function staPlekIn(t, i, rij = 0) {
   const cars = t && t.cars;
   if (!cars || !cars[i]) return null;
   const cl = t.cfg && Array.isArray(t.cfg.segments) ? trainLayout(t.cfg)[i] : null;
   if (!cl) return { car: i, lx: 0, lz: 0, vloer: 0 };
-  const lx = (cl.saloon[0] + cl.saloon[1]) / 2;
-  return canStand(cl, lx, 0) ? { car: i, lx, lz: 0, vloer: cl.floorY } : { car: i, lx: 0, lz: 0, vloer: cl.floorY };
+  const mid = (cl.saloon[0] + cl.saloon[1]) / 2;
+  // rij 1, 2, ...: om en om achter en voor het midden, zolang het gangpad daar is
+  for (let r = rij; r >= 0; r--) {
+    const lx = mid + (r % 2 ? -1 : 1) * Math.ceil(r / 2) * TREIN_RIJ_M;
+    if (canStand(cl, lx, 0)) return { car: i, lx, lz: 0, vloer: cl.floorY };
+  }
+  return { car: i, lx: 0, lz: 0, vloer: cl.floorY };
 }
+
+// F4n (#1460): rijdt deze gast mee in de trein van de gastheer? Dan hoort het vertrekbord van het perron (stationlife.js) niet
+// over zijn beeld, net als bij de machinist (main.js: driving). Het bord lag over de buitencamera (C) van de gast.
+export const gastRijdtMee = (world) => !!(world && world.coopTrein && world.coopTrein.aan);
 
 // --- de conducteur loopt zelf door de trein (#492) ------------------------------------------------------
 // Een gast heeft geen world.trainDriving (dat is de trein van de gastheer); zijn trein komt uit de snapshot van de
@@ -275,7 +292,9 @@ export function gastWagen(t, body, slot = 1) {
 
 export function gastTreinCam(world, t, input = null, dt = 1 / 60) {
   if (!world) return null;
-  const sta = t && t.cars ? staPlekIn(t, gastWagen(t, hoofdspeler(world), eigenSlot(world))) : null;
+  const wagen = t && t.cars ? gastWagen(t, hoofdspeler(world), eigenSlot(world)) : -1;
+  const eigen = wagen >= 0 ? staPlek(t, eigenSlot(world)) : null; // dezelfde plek als waar de gastheer de figuur zet (ook de rij)
+  const sta = wagen < 0 ? null : eigen && eigen.car === wagen ? eigen : staPlekIn(t, wagen);
   const car = sta && t.cars[sta.car];
   if (!car || !Number.isFinite(car.x) || !Number.isFinite(car.y)) { world.trainCam = null; return null; }
   const k = kijkVan(world);

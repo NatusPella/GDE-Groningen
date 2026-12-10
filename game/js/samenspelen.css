@@ -29,6 +29,11 @@
   user-select: all; overflow-wrap: anywhere; white-space: pre-wrap;
 }
 
+/* F4n (#1460): de strook om de bon; in de wachtkamer plakt hij bovenaan (pausemenu.css), dicht over de hele breedte,
+   met ruimte voor de harde schaduw van de bon en een gestippelde rand eronder: daar schuift de rest onderdoor */
+:is(#pause-menu .pm-samen, .coop-hold) .coop-code-band { display: block; flex: none; margin: 0; padding: 0 0 var(--ds-s-3); }
+#pause-menu .pm-samen .coop-code-band { border-bottom: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
+
 /* ---- invoer: papier met een inktrand; de focus is een dikke ring ---- */
 :is(#pause-menu .pm-samen, .coop-hold) :is(.coop-input, .coop-profiel-naam, .coop-wachtwoord, .coop-lijst-zoek) {
   box-sizing: border-box; min-height: var(--ds-doel-aanraken); height: auto; width: 100%; max-width: calc(var(--ds-s-8) * 8); padding: 0 var(--ds-s-3);

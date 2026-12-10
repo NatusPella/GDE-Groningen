@@ -178,3 +178,55 @@ console.log('samen_check_test: wachtkamer ok');
   assert.ok(keurSuite('ovgast', { host: [], gast: [] }).length > 0, 'ovgast zonder events faalt');
   console.log('samen_check_test: ovgast ok');
 }
+
+// ---- treinrit (F4n): een echte rit Groningen - Zuidhorn met twee gasten; een schokkende figuur, een camera buiten de romp, gast 2 in
+// de motorwagen of het vertrekbord over het beeld is rood. De wachtkamer: de regel Spelers (n van m) naast de plakkende code is rood.
+{
+  const { keurTreinRit, keurWachtkamerScroll } = await import('./samen_check.mjs');
+  const meting = { n: 4000, buitenRomp: 0, maxOogDrift: 0, maxLijfDrift: 0.02, maxCamDrift: 0.01, maxSprong: 0, sprongen: 0, wagenWissel: 2, geenCam: 0, hapering: 3, maxGapMs: 140, uitTrein: 0 };
+  const gastEv = (slot, wagen) => [fase('treinrit'),
+    { type: 'treinrit-gast-in', slot, aan: true, rol: slot === 1 ? 'conducteur' : 'passagier', cam: { cam: true, binnen: true, oog: true, wagen }, bord: false },
+    { type: 'treinrit-gast-cam', slot, stand: 'buiten-perron', cam: true, binnen: false, oog: false, bord: false },
+    { type: 'treinrit-gast-cam', slot, stand: 'rit', cam: true, binnen: true, oog: true, lx: 0, lz: 0, boven: 1.6, half: 8.75 },
+    { type: 'treinrit-gast-cam', slot, stand: 'buiten-rit', cam: true, binnen: false, oog: false },
+    { type: 'treinrit-gast-cam', slot, stand: 'terug', cam: true, binnen: true, oog: true },
+    { type: 'treinrit-gast-rit', slot, maxM: 10400, bleefIn: true, meting },
+    { type: 'treinrit-gast-uit', slot, aan: false, totZuidhorn: 12, water: false }];
+  const fig = (slot, wagen) => ({ slot, wagen, soortWagen: 'car', gangpad: true, z: 0.75, vloer: 0.75, rol: slot === 1 ? 'conducteur' : 'passagier' });
+  const goed = {
+    host: [fase('treinrit'),
+      { type: 'wachtkamer-scroll', gevonden: { inner: true, code: true, regel: true, band: true }, venster: [1920, 1080], max: 220, res: [{ y: 0, door: 0, punten: 0 }, { y: 60, door: 0, punten: 40 }] },
+      { type: 'treinrit-start', trein: true, ingestapt: true, dienst: true, afstand: 10450, van: 'Groningen Hoofdstation', naar: 'Zuidhorn' },
+      { type: 'treinrit-in', cabineWagen: 0, figuren: [fig(1, 0), fig(2, 2)] },
+      { type: 'treinrit-host-ziet', zie: [{ slot: 1, loopt: true, inBeeldGraden: 3, afstand: 4 }, { slot: 2, loopt: true, inBeeldGraden: 2, afstand: 4 }] },
+      { type: 'treinrit-rit', meters: 10430, stil: true, totPerron: 2.1, vMax: 21.5, bordRit: 0, figuren: { s1: { n: 2500, uit: 0, maxDrift: 0.01, maxZ: 0, wagens: [0] }, s2: { n: 2500, uit: 0, maxDrift: 0.01, maxZ: 0, wagens: [2] } } },
+      { type: 'treinrit-uit', gasten: [{ slot: 1, uit: true, naastWagen: 3.5, water: false }, { slot: 2, uit: true, naastWagen: 3.4, water: false }] }],
+    gast: gastEv(1, 0), gast2: gastEv(2, 2),
+  };
+  assert.deepEqual(keurTreinRit(goed), []);
+  assert.deepEqual(keurWachtkamerScroll(goed), []);
+  assert.deepEqual(keurSuite('treinrit', goed), []);
+  const zet = (E, n, type, f) => ({ ...E, [n]: E[n].map((e) => (e.type === type ? f(e) : e)) });
+  // ovgast-stijl: de trein langs het spoor verplaatst (geen echte rit), of niet bij het perron
+  assert.ok(heeft(keurTreinRit(zet(goed, 'host', 'treinrit-rit', (e) => ({ ...e, meters: 900 }))), /geen echte rit/));
+  assert.ok(heeft(keurTreinRit(zet(goed, 'host', 'treinrit-rit', (e) => ({ ...e, totPerron: 300 }))), /niet stil bij het perron/));
+  // gast 2 in de motorwagen of in dezelfde wagen als gast 1
+  assert.ok(heeft(keurTreinRit(zet(goed, 'host', 'treinrit-in', (e) => ({ ...e, figuren: [fig(1, 0), { ...fig(2, 1), soortWagen: 'power' }] }))), /gangpad van een rijtuig/));
+  assert.ok(heeft(keurTreinRit(zet(goed, 'host', 'treinrit-in', (e) => ({ ...e, figuren: [fig(1, 0), fig(2, 0)] }))), /dezelfde wagen/));
+  // schokken en sprongen
+  const schok = (veld, waarde) => zet(goed, 'gast2', 'treinrit-gast-rit', (e) => ({ ...e, meting: { ...e.meting, [veld]: waarde } }));
+  assert.ok(heeft(keurTreinRit(schok('maxLijfDrift', 1.2)), /eigen figuur van gast2 schokt/));
+  assert.ok(heeft(keurTreinRit(schok('buitenRomp', 30)), /buiten de romp/));
+  assert.ok(heeft(keurTreinRit(schok('sprongen', 12)), /sprong 12 keer/));
+  assert.ok(heeft(keurTreinRit(schok('uitTrein', 4)), /niet de hele rit/));
+  assert.ok(heeft(keurTreinRit(zet(goed, 'host', 'treinrit-rit', (e) => ({ ...e, figuren: { ...e.figuren, s1: { ...e.figuren.s1, maxDrift: 2.5 } } }))), /figuur van gast schokt bij de host/));
+  // het vertrekbord over de buitencamera (C) op het perron
+  assert.ok(heeft(keurTreinRit(zet(goed, 'gast', 'treinrit-gast-cam', (e) => (e.stand === 'buiten-perron' ? { ...e, bord: true } : e))), /vertrekbord ligt over de buitencamera/));
+  assert.ok(heeft(keurTreinRit(zet(goed, 'gast', 'treinrit-gast-uit', (e) => ({ ...e, aan: true }))), /niet uit met E/));
+  assert.ok(keurSuite('treinrit', { host: [], gast: [] }).length > 0, 'treinrit zonder events faalt');
+  // de wachtkamer van voor F4n: de regel stond naast en onder de plakkende bon
+  assert.ok(heeft(keurWachtkamerScroll(zet(goed, 'host', 'wachtkamer-scroll', (e) => ({ ...e, res: [{ y: 60, door: 18, punten: 40 }] }))), /naast of onder de plakkende kamercode/));
+  assert.ok(heeft(keurWachtkamerScroll(zet(goed, 'host', 'wachtkamer-scroll', (e) => ({ ...e, max: 0 }))), /scrolde niet/));
+  assert.deepEqual(keurWachtkamerScroll({ host: [] }), [], 'een oude run zonder meting');
+  console.log('samen_check_test: treinrit ok');
+}
