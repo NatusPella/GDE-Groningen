@@ -1,6 +1,7 @@
 // Samen spelen (#428): de rest van de wereld van de host bij een gast (game/js/coopextra.js): verzamelen, coderen,
 // lezen, bijhouden, en over een sessie met verlies. Geen three.js nodig.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as X from '../game/js/coopextra.js';
 import { encodeExtra, decodeExtra, MAX_EXTRA } from '../game/js/net/codec.js';
 import { createLink, makeRng } from '../game/js/net/memtransport.js';
@@ -565,6 +566,35 @@ t('samen boeren (#1476): werktuigen en rig-stand over EXTRA, met een leeg stukje
   const veel = Array.from({ length: 8 }, (_, i) => ({ ...eenRig, slot: i + 1, veld: 'x'.repeat(60) }));
   assert.ok(X.codeerRigs(veel).length <= 255);
   X.wisRegistratie();
+});
+
+// F3e (#1474): de eigen hond en kat van wie het spel opende (pets.js, world.hostHuisdieren) gaan mee in de dierenlijst; de hond met bit 7 in
+// de var-byte (het model van het huisdier), een straathond niet. Een gast tekent en aait ze zoals de andere dieren (coopextra3d.js, aaien.js).
+t('huisdieren van de gastheer: in de dierenlijst, met het merkteken van het huisdier', () => {
+  const w = wereld(0, 6);
+  const hond = { kind: 'dog', huisdier: true, x: 101, y: 201, angle: 0.4, speed: 1.2, bobSeed: 0.5 }, kat = { kind: 'cat', huisdier: true, variant: 2, x: 99, y: 199, angle: 0, speed: 0, bobSeed: 0.25 };
+  w.hostHuisdieren = [hond, kat];
+  const u = X.verzamelExtra(w, BIJ, X.nieuwGeheugen(), DEPS);
+  const d = X.leesExtra(X.codeerExtra(u, BIJ[0]));
+  const honden = d.dieren.filter((x) => x.soort === 'dog');
+  const h = honden.find((x) => X.isHuisdierHond(x)), straat = honden.find((x) => !X.isHuisdierHond(x));
+  assert.ok(h, 'de hond van de gastheer komt aan als huisdier'); near(h.x, 101, 0.03); near(h.y, 201, 0.03); near(h.speed, 1.2, 0.05);
+  assert.ok(straat && straat.var === 2, 'een straathond houdt zijn ras en is geen huisdier');
+  const k = d.dieren.filter((x) => x.soort === 'cat'); assert.equal(k.length, 2, 'de kat van de gastheer naast de straatkat');
+  assert.ok(k.some((x) => x.var === 2 && Math.abs(x.x - 99) < 0.03), 'de kat met haar eigen variant op haar eigen plek');
+  const id1 = h.id, u2 = X.leesExtra(X.codeerExtra(X.verzamelExtra(w, BIJ, X.nieuwGeheugen(), DEPS), BIJ[0]));
+  assert.equal(u2.dieren.find((x) => X.isHuisdierHond(x)).id, id1, 'een vast id per huisdier (de gast volgt hetzelfde dier)');
+  w.hostHuisdieren = [];
+  const leeg = X.leesExtra(X.codeerExtra(X.verzamelExtra(w, BIJ, X.nieuwGeheugen(), DEPS), BIJ[0]));
+  assert.ok(!leeg.dieren.some((x) => X.isHuisdierHond(x)), 'binnen of in een voertuig (lege lijst): geen huisdier');
+  assert.equal(X.isHuisdierHond(null), false); assert.equal(X.isHuisdierHond({ soort: 'cat', var: 200 }), false);
+  // de gast bouwt voor de hond van de gastheer het model van het huisdier; aaien leest dezelfde lijst (gastDieren)
+  const bron3d = fs.readFileSync(new URL('../game/js/coopextra3d.js', import.meta.url), 'utf8');
+  assert.match(bron3d, /isHuisdierHond\(d\) \? buildAnimalModel\('hond'\)/);
+  assert.match(bron3d, /if \(e\.a\.kind === 'cat' \|\| e\.a\.kind === 'dog'\) aai\.push\(e\.a\)/);
+  const pets = fs.readFileSync(new URL('../game/js/pets.js', import.meta.url), 'utf8');
+  assert.match(pets, /gedeeld\.push\(netDier\(e\)\)/, 'pets.js deelt alleen de dieren die buiten meelopen');
+  assert.match(pets, /w\.coopRole === 'client'\) \{ if \(S\.dieren\.size\) clearPets\(\); deelHuisdieren\(w, \[\]\)/);
 });
 
 console.log(`coopextra_test: ${n}/${n} ok`);

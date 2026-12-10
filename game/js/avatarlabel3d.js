@@ -4,11 +4,29 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { LABEL_Y } from './coopfigures.js';
 import { pasLabel } from './multiplayerlabels.js';
+import { labelSchaal } from './multiplayerlabels.js';
 import { VORM_TEKEN } from './coopspelers.js';
 
 // #872: het naamlabel past op de vaste kaart. Een online-naam mag 16 tekens zijn en de
 // spelerslijst leest er 24; zonder meten viel een lange naam buiten het tekstvlak.
 const LABEL_B = 256, LABEL_H = 64, LABEL_VLAK = 236;
+const WERELD_B = 1.8, WERELD_H = 0.45; // de maat van het label in de wereld bij schaal 1 (meter)
+const ONDERKANT = LABEL_Y - WERELD_H / 2; // de onderkant blijft boven het hoofd, hoe groot het label ook wordt
+const _pos = new THREE.Vector3(), _cam = new THREE.Vector3();
+// F3e (#1474): vlak voor het tekenen de maat bij de afstand tot de camera (multiplayerlabels.js labelSchaal): klein dichtbij, leesbaar veraf.
+// onBeforeRender loopt per camera die het label tekent; daarna rekent three.js de modelView uit de matrixWorld, die we hier bijwerken.
+function schaalBijCamera(spr, renderer, camera) {
+  if (!camera || !camera.isPerspectiveCamera || !spr.parent) return;
+  spr.getWorldPosition(_pos);
+  const afstand = _pos.distanceTo(camera.getWorldPosition(_cam));
+  const el = renderer && renderer.domElement;
+  const schermPx = (el && el.clientHeight) || (typeof innerHeight === 'number' ? innerHeight : 720);
+  const ouder = spr.parent.matrixWorld.getMaxScaleOnAxis() || 1; // een groter of kleiner lichaam (postuur) schaalt het label niet mee
+  const f = labelSchaal({ afstand, fovGraden: camera.fov / (camera.zoom || 1), schermPx, hoogte: WERELD_H }) / ouder;
+  if (Math.abs(spr.scale.y - WERELD_H * f) < 1e-4) return;
+  spr.scale.set(WERELD_B * f, WERELD_H * f, 1);
+  spr.updateMatrixWorld();
+}
 const KAARTJE = 'rgba(8,16,10,0.65)'; // het donkere kaartje achter de naam: textuur in de 3D-wereld, geen UI-kleur
 export function makeLabel(spec) {
   const c = document.createElement('canvas'); c.width = LABEL_B; c.height = LABEL_H;
@@ -21,6 +39,8 @@ export function makeLabel(spec) {
   g.fillStyle = spec.kleur; g.fillText(past.tekst, LABEL_B / 2, 33);
   const tex = new THREE.CanvasTexture(c);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  spr.scale.set(1.8, 0.45, 1); spr.position.y = LABEL_Y; spr.renderOrder = 10;
+  spr.scale.set(WERELD_B, WERELD_H, 1); spr.renderOrder = 10;
+  spr.center.set(0.5, 0); spr.position.y = ONDERKANT; // het anker aan de onderkant: groeit het label, dan groeit het omhoog en niet over het hoofd
+  spr.onBeforeRender = (renderer, scene, camera) => schaalBijCamera(spr, renderer, camera);
   return spr;
 }

@@ -191,6 +191,12 @@ export function keurEigenAuto(E) {
   if (!gz || !(gz.hostM > 3)) f.push('eigen auto: de gast zag de host niet rijden: ' + kort(gz));
   const gu = eerste(E, 'gast', 'eigenauto-gast-uit');
   if (!gu || gu.bestuurder || gu.inVoertuig) f.push('eigen auto: de gast stapte niet uit: ' + kort(gu));
+  // F3e (#1474): wie in zijn eigen auto rijdt, krijgt geen ster (rijden: 2 van 4 runs 'getuigeDiefstal' door een wachtende bestuurder in de auto)
+  const he = eerste(E, 'host', 'eigenauto-host-eind');
+  if (he && (he.hostSterren | 0) > 0) f.push('eigen auto: de host kreeg ' + he.hostSterren + ' ster(ren) in zijn eigen auto (' + (he.hostWaarom || '?') + ')');
+  if (he && (he.gastSterren | 0) > 0) f.push('eigen auto: de gast kreeg ' + he.gastSterren + ' ster(ren) in zijn eigen auto');
+  const leeg = eerste(E, 'host', 'eigenauto-leeg');
+  if (leeg && !Number.isFinite(leeg.wachtendeBestuurder)) f.push('eigen auto: de host meldde niet of er iemand in de auto zat: ' + kort(leeg));
   return f;
 }
 
