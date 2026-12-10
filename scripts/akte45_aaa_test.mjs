@@ -198,10 +198,17 @@ t('V3b: M21 haalt de trein in met een ruime klok, vóór de sprong over de wagon
   assert.equal(inhalen.kind, 'goto');
   assert.ok(/trein in/.test(inhalen.label) && inhalen.limit >= 60 && inhalen.late && inhalen.mode === 'any', 'een goto met een klok en een reden');
   assert.equal(st[2].kind, 'timing', 'daarna de wagons');
+  // F3g (0.70): de klok van de stap volgt de stand en de hulp (stageLimit), zoals de missieklok; op Standaard het kale getal
+  assert.equal(M.stageLimit(inhalen), inhalen.limit, 'op Standaard telt de klok van de stap zelf');
+  assert.equal(M.stageLimit({ kind: 'goto' }), 0, 'een stap zonder klok heeft geen klok');
 });
 t('V3d: in M22 zitten Durk en Douwe achter de Escapade aan in de slalom (de achtervolger van M10)', () => {
   const s = stap('M22', 'goto', /Durk en Douwe/);
   assert.ok(s.pursuer && s.pursuer.name === 'Durk en Douwe' && s.pursuer.model && s.pursuer.fail && s.pursuer.caughtFor >= 3, 'een achtervolger met naam, model en reden');
+  // F3g (0.70): drie tellen op de bumper was in de modder te streng; vijf op Standaard, en de stand schaalt het (Ontspannen ruimer, Uitdagend krapper)
+  assert.equal(s.pursuer.caughtFor, 5, 'vijf tellen op je bumper op Standaard');
+  assert.ok(M.pursuerCaughtFor(s.pursuer, 'ontspannen') > 5 && M.pursuerCaughtFor(s.pursuer, 'standaard') === 5 && M.pursuerCaughtFor(s.pursuer, 'uitdagend') >= 4, 'de stand schaalt de bumpertijd');
+  assert.equal(M.pursuerCaughtFor({}, 'standaard'), 3, 'zonder eigen getal blijft het drie tellen (M10)');
   assert.ok(s.mode === 'vehicle' && s.mud, 'in de Escapade, door de modder');
 });
 t('V3e: de keuzes van M18 en M21 blijven hangen en komen terug op de uitslag van M26, zonder geld', () => {

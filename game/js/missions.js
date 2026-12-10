@@ -2487,7 +2487,8 @@ function stageProgressBase(world, def) {
   }
   if (st.kind === 'boatchase' && S.boat) return S.hold > 0 ? `${st.label} · aan boord ${Math.min(100, Math.round(S.hold / (st.boardTime || 2.5) * 100))}%` : `${st.label} · ${Math.round(afstandMeespeler(world, S.boat.v.x, S.boat.v.y))} m`;
   if (st.light && chainState().light) return `${st.label} · gezien ${Math.round(chainState().light.exposure * 100)}%${Number.isFinite(chainState().timeLeft) ? ` · het water komt over ${fmtTime(chainState().timeLeft)}` : ''}`;
-  if (st.kind === 'goto' && st.limit) return `${st.label} · ${fmtTime(st.limit - S.t)}`;
+  const lim = stageLimit(st);
+  if (st.kind === 'goto' && lim > 0 && Number.isFinite(lim)) return `${st.label} · ${fmtTime(lim - S.t)}`;
   if (st.kind === 'train' && fjordTrainState()) {
     const ft = fjordTrainState();
     return `${st.label} · trein nog ${Math.max(0, Math.round(ft.cross.s - ft.t.c - ft.t.halfLen))} m`;
@@ -2935,6 +2936,17 @@ function spawnPursuer(world, st) {
   return v;
 }
 
+// F3g (0.70): de klok van een goto-stap (st.limit: de trein van M21, de bruggen van Veendam, de poort van Bourtange) volgt de stand, de hulp en de
+// verhaalmodus, net als de klok van de hele missie (#800, #1169): op Ontspannen ruimer, in de verhaalmodus geen klok. Voorheen gold overal het kale getal.
+export function stageLimit(st) {
+  if (!st || !st.limit) return 0;
+  if (storyModeOn()) return Infinity;
+  return scaleTimeLimit(assistTime(st.limit), cleanDifficulty(getSettings().difficulty)) || st.limit;
+}
+
+// Hoe lang de achtervolger op je bumper mag zitten voor het "ingehaald" is: de stand schaalt het als een tijdvenster (Ontspannen ruimer, Uitdagend krapper).
+export const pursuerCaughtFor = (P, mode) => scaleTimeLimit((P && P.caughtFor) || 3, mode);
+
 function updatePursuer(dt, world, def, st, S) {
   const P = st.pursuer;
   if (S.limo === undefined) {
@@ -2957,7 +2969,7 @@ function updatePursuer(dt, world, def, st, S) {
   S.caughtT = d < (P.caught || 7) ? (S.caughtT || 0) + dt : Math.max(0, (S.caughtT || 0) - dt * 0.7);
   if (d < (P.close || 22) && !S.warned) { S.warned = true; meldRegelkaart('limo'); world.addMessage(P.closeText || 'De limo zit op je bumper!', 2.6, { kind: 'gevaar', key: 'pursuer-close' }); }
   else if (d > (P.close || 22) * 2) S.warned = false;
-  if (S.caughtT > (P.caughtFor || 3)) {
+  if (S.caughtT > pursuerCaughtFor(P, cleanDifficulty(getSettings().difficulty))) {
     fail(world, def, P.fail || 'de limo haalt je in');
     return true;
   }
@@ -3491,7 +3503,7 @@ function updateStages(dt, world, def) {
     case 'goto': {
       if (!S.target) { nextStage(world, def); break; }
       if (st.pursuer && updatePursuer(dt, world, def, st, S)) break;
-      if (st.limit && S.t > st.limit) { fail(world, def, st.late || 'te laat'); break; }
+      if (st.limit && S.t > stageLimit(st)) { fail(world, def, st.late || 'te laat'); break; }
       const gr = st.radius || STAGE_RADIUS;
       const g = doelStand(world, S.target, gr, st.mode, modeOk, st.iedereen), q = g.actor; // een meespeler in het doel is genoeg (met st.iedereen: allemaal)
       if (st.mud && dist(q.x, q.y, S.target.x, S.target.y) < gr * 2) sinkInMud(world, dt, 1.2);

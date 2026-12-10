@@ -311,7 +311,7 @@ export function applyAkte4(list) {
     {
       kind: 'goto', target: ll('zuidhornSpoorWest', { label: 'De volgende overweg', snap: 'walk' }), mode: 'any', radius: 14, limit: 75,
       late: 'de trein reed weg met de Escapade',
-      label: 'Haal de trein in: hij trekt al op', say: 'Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.',
+      label: 'Haal de trein in: hij trekt al op', say: 'Hij trekt al op, naar Ljouwert! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.',
     },
     {
       // #962: over de wagons is een korte actie-QTE (drie rondes), geen verhaalpoort:
