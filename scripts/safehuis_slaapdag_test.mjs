@@ -17,6 +17,14 @@ const S = await import('../game/js/safehuizen.js');
 const C = await import('../game/js/calendarday.js');
 const F = await import('../game/js/furniture.js');
 const SV = await import('../game/js/savehook.js');
+const Q = await import('../game/js/storyquery.js');
+// Het verhaal begrenst de datum (calendar.js storyBounds): bij M00 blijft het dag 1. story.js komt ook via een dynamische
+// import van missions.js binnen, en of die al klaar is hangt af van de machine (op CI wel, lokaal niet: de kalender ging
+// daar van 3 naar 1). Daarom eerst story.js zelf laden en dan een vast verhaalbeeld zetten: een verhaal dat nog niet
+// begonnen is (dag 1 tot het Ontzet). Zo meet de test het slapen, niet de stand van het verhaal.
+await import('../game/js/story.js');
+let verhaal = { end: false };
+Q.registerStoryQueries({ getStoryView: () => verhaal });
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ' (' + info + ')' : ''}`); } };
@@ -50,6 +58,10 @@ try {
   ok(r.kalender === 0 && r.meubels === 0, 'om 12:00 slapen tot één uur: dezelfde dag', `${r.kalender}/${r.meubels}`);
   r = await slaap(23, 7.5);
   ok(r.meubels === 1, 'een gewone nacht: de meubels tellen één dag', r.meubels);
+  // en het verhaal houdt de datum vast: bij de opening (M00) blijft het dag 1, ook na een nacht in het safehuis
+  verhaal = { end: false, id: 'M00' };
+  r = await slaap(10, 7.5);
+  ok(r.w.calendar.day === 1, 'bij de opening houdt het verhaal de datum op dag 1', r.w.calendar.day);
 } finally { globalThis.setTimeout = realTimeout; }
 
 console.log(fails ? `safehuis_slaapdag_test: ${fails} van ${n} mislukt` : `safehuis_slaapdag_test: ${n}/${n} ok`);
