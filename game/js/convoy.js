@@ -125,6 +125,17 @@ export function updateConvoy(dt, world, state, say = () => {}, leadActor = null)
   pushTrail(state.trail, lead.x, lead.y);
   // F3r (#1460): de colonne in rijvolgorde langs het spoor; elk lid volgt zijn voorganger (de eerste: de leider)
   const alongs = state.members.map((m) => (world.vehicles.includes(m.v) && !m.v.wrecked ? trailAlong(state.trail, lead.x, lead.y, m.v.x, m.v.y) : Infinity));
+  // een lid dat weg is, in de prak of omgevallen (aangereden, opgeruimd) komt na lostSecs buiten beeld terug achter in de rij; in het
+  // spel lagen Durk en Douwe en Kapitein Klaas zo voorgoed stil en bleef de teller op 4/6, onder de 70% om de etappe af te ronden
+  const tail = Math.max(0, ...alongs.filter(Number.isFinite));
+  state.members.forEach((m, i) => {
+    if (Number.isFinite(alongs[i]) && !m.v.fallen) { m.goneT = 0; return; }
+    m.goneT = (m.goneT || 0) + dt;
+    const here = world.vehicles.includes(m.v);
+    if (m.goneT < CONVOY.lostSecs || (here && dist(m.v.x, m.v.y, lead.x, lead.y) <= CONVOY.regroupView)) return;
+    m.goneT = 0;
+    if (regroupMember(world, state, m, regroupAlong(tail))) alongs[i] = trailAlong(state.trail, lead.x, lead.y, m.v.x, m.v.y);
+  });
   const chain = convoyChain(alongs, state.members.map((m) => m.v), lead);
   state.members.forEach((m, i) => {
     const v = m.v;
