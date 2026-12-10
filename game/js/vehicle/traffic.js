@@ -20,13 +20,14 @@ import { vehiclesNear } from '../vehicleindex.js';
 import { consumePathBudget } from '../pathbudget.js';
 import { roadFitsBody } from './roadfit.js';
 import { isRoadClosed } from '../roadclosures.js';
+import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 
 // Wat dit blok uit vehicle.js nodig heeft, komt van buiten: vehicle.js geeft het hier bij het laden
 // door met setTrafficHost. Zo importeert deze module niets terug en blijft de modulecyclus op 0.
 // De rijstrookhulpen (laneOffset, lanePoint, busLaneUser) worden ook door de spawnkant van
 // vehicle.js gebruikt en blijven daarom daar; hier zijn ze alleen nodig, geen eigendom van dit blok.
 let host = null;
-let busLaneUser = null, busSpawnPoint = null, lanePoint = null, laneOffset = null, maxCurvature = null, lateralGrip = null;
+let busLaneUser = null, busSpawnPoint = null, lanePoint = null, laneOffset = null, maxCurvature = null, lateralGrip = null, attachToNearestRoad = null;
 export function setTrafficHost(h) {
   host = h;
   busLaneUser = h.busLaneUser;
@@ -35,6 +36,7 @@ export function setTrafficHost(h) {
   laneOffset = h.laneOffset;
   maxCurvature = h.maxCurvature;
   lateralGrip = h.lateralGrip;
+  attachToNearestRoad = h.attachToNearestRoad;
 }
 // liveBussen staat niet in de lijst hierboven maar op de host: main.js zet hem tijdens het spelen
 // via vehicle.js setLiveBussen, dus een momentopname bij het laden zou de AI op "geen live bussen"
@@ -1065,6 +1067,26 @@ function reactToHumanDrivers(v, world) {
   }
 }
 
+// F3l: de achtervolger van een missie (aiOpts.pursue = het voertuig of lichaam van de speler) rijdt dichtbij recht op je af,
+// tot de bumpers elkaar raken (pursuit.js). Daarna weer over de weg: terug op de dichtstbijzijnde weg en opnieuw plannen.
+function pursueStep(v, dt, map, world, opts) {
+  const t = opts.pursue;
+  const d = Math.hypot(t.x - v.x, t.y - v.y);
+  if (!pursueDirectNow(v, map, t, dt, d)) {
+    if (v._pursueWasDirect) { v._pursueWasDirect = false; if (attachToNearestRoad) attachToNearestRoad(v, map); v.planAt = -99; v.routeEnd = null; }
+    return false;
+  }
+  v._pursueWasDirect = true;
+  // vast tegen een paal, een hek of een boom: even achteruit met tegenstuur, dan weer op je af
+  if (world.time - (v._pursueBackAt ?? -99) < 1) { v.applyControls(dt, -0.6, -(v._pursueSteer || 0), 0); return true; }
+  const c = pursueControls(v, t, d, pursueGap(v, t), opts.cruise || 14, maxCurvature(v));
+  v._pursueStuck = Math.abs(v.speed) < 0.6 && c.vTarget > 2 ? (v._pursueStuck || 0) + dt : 0;
+  if (v._pursueStuck > 1.5) { v._pursueStuck = 0; v._pursueBackAt = world.time; }
+  v._pursueSteer = c.steer;
+  v.applyControls(dt, c.throttle, c.steer, c.brake);
+  return true;
+}
+
 // opts.goal ({x, y}) steers junction choices toward a target; opts.chase
 // drives faster, tighter and ignores traffic lights (police pursuit).
 export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = null) {
@@ -1082,6 +1104,10 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   }
   if (!v.plan) v.plan = [];
   if (!opts) opts = v.aiOpts || null;
+  // F3l (#1460): de spellus (main.js) geeft elk voertuig { budget } mee (#804). Een voertuig met eigen aiOpts (de achtervolger
+  // van M10 en M22, de vluchtauto van een chase, een konvooi, een hulpdienst) verloor daardoor zijn doel en zijn chase en reed als
+  // gewoon verkeer (7,5 m/s, en weg bij een kruising). Eigen opts gaan voor; het budget is voor gewoon verkeer.
+  else if (v.aiOpts && opts.budget && !opts.goal && !opts.chase) opts = v.aiOpts;
   // Een lijnbus die de speler als dienst rijdt (#396) blijft staan zodra hij uitstapt: de bus-AI neemt de dienst
   // niet over. Na de dienst valt rideLine weg (sidejob_lijn.js stop) en rijdt de bus weer zijn eigen lijn.
   if (v.busRun && v.driver !== 'player' && !v.rideLine) {
@@ -1118,7 +1144,10 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   if (!yielding && !chase) reactToHumanDrivers(v, world);
   if (yielding) { v.laneMode = 'yield'; v.laneModeUntil = world.time + 1.2; v.yieldHard = yielding === 'stop'; v.yieldSoft = false; }
   else if (!small0 && !chase && (!v.laneMode || v.laneMode === 'left')) v.laneMode = wantsTurnLane(v) ? 'left' : null;
-  if (goal && world.time - (v.planAt || 0) > 1.5) {
+  // de achtervolger van een missie (aiOpts.pursue): dichtbij en vrij zicht recht op je af (pursuit.js), anders over de weg
+  if (chase && opts.pursue && pursueStep(v, dt, map, world, opts)) return;
+  // (een achtervolger plant vaker: zijn doel rijdt weg)
+  if (goal && world.time - (v.planAt || 0) > (opts.pursue ? 0.6 : 1.5)) {
     v.planAt = world.time;
     if (!findRoute(v, map, goal.x, goal.y)) { v.plan.length = Math.min(v.plan.length, 1); v.routeEnd = null; }
   }
@@ -1168,7 +1197,9 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   if (Math.abs(alpha) > 1) vTarget = Math.min(vTarget, 3.5);
   if (v.waitTimer > 0) { v.waitTimer -= dt; vTarget = 0; }
   if (v.halteVmax != null && v.busRun) vTarget = Math.min(vTarget, v.halteVmax); // busstop.js: naar de halte toe remmen en er staan
-  if (goal && v.routeEnd) {
+  // F3l: een achtervolger remt niet voor het eind van zijn route: dat eind is het wegpunt bij waar je net was (soms tientallen
+  // meters ervan af, M22: hij stond op 39 m stil); het laatste stuk rijdt hij recht op je af (pursueStep)
+  if (goal && v.routeEnd && !opts.pursue) {
     const end = path.find((p) => p.r === v.routeEnd.road && p.i === v.routeEnd.idx);
     if (end) vTarget = Math.min(vTarget, Math.sqrt(2 * decel * Math.max(0, end.s - 3)));
   }

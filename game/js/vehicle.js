@@ -1112,7 +1112,7 @@ setBoatHost({ Vehicle, spawnSpotFree, spawnWouldPop, inPrivateGarage });
 // plaatsingshulpen van dit bestand.
 setBusPopHost({ spawnVehicleOnRoad, spawnSpotFree, spawnWouldPop, inPrivateGarage, focusAfstand });
 setTrafficHost({
-  busLaneUser, busSpawnPoint, lanePoint, laneOffset, maxCurvature, lateralGrip,
+  busLaneUser, busSpawnPoint, lanePoint, laneOffset, maxCurvature, lateralGrip, attachToNearestRoad,
   get liveBussen() { return getLiveBussen(); },
 });
 
