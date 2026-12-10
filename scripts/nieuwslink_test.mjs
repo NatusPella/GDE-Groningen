@@ -37,4 +37,25 @@ ok(/setNieuwsBronnen/.test(fs.readFileSync(new URL('../game/js/main.js', import.
   nieuwsFeiten(K, wk, {}); wk.eventsNow = [{ id: 'k', kind: 'kermis', naam: 'Zomerkermis Leek', plaats: 'Leek' }];
   const f = nieuwsFeiten(K, wk, {});
   ok(f.length === 1 && f[0].soort === 'kermis' && f[0].plaats === 'Leek', 'kermis wordt kermis-nieuws met plaats'); }
+// S15 (#1474): de ticker loopt ook bij een gast. updateGameplay (en dus updateRegioLeven) draait voor hem niet; de gastlus roept
+// updateNieuws aan. Een gastwereld heeft geen eigen politie of beroving van de host: de gedeelde sterren, de bruggen van de host en
+// de evenementen van de eigen kalender zijn genoeg voor nieuws.
+{
+  const rl = code.slice(code.indexOf('export function updateRegioLeven(dt, w) {'));
+  ok(code.includes('export function updateNieuws(dt, w)') && rl.indexOf('updateNieuws(dt, w)') > 0 && rl.indexOf('updateNieuws(dt, w)') < 250, 'updateRegioLeven gebruikt updateNieuws (één ticker)');
+}
+{
+  const gast = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
+  const body = gast.slice(gast.indexOf('export function updateGastLokaal'));
+  const i = body.indexOf('updateNieuws(dt, world)'), stop = body.indexOf('return');
+  ok(gast.includes("import { updateNieuws } from './regiolevenrt.js';") && i > 0 && i < stop, 'de gastlus draait de ticker, vóór de eerste return (ook in een wedstrijd of menu)');
+  const G = createNieuwsLink(11), wg = { wanted: 0, eventsNow: [] }, brugG = { state: 'closed', name: 'Oosterhavenbrug' };
+  tikNieuws(G, wg, 0, { regio: 'groningen', plaats: 'Groningen' }, { bridges: () => [brugG] });
+  brugG.state = 'opening'; // de host opent de brug: de extra wereld zet de staat bij de gast
+  const r = tikNieuws(G, wg, 200, { regio: 'groningen', plaats: 'Groningen' }, { bridges: () => [brugG] });
+  ok(r && /Oosterhavenbrug/.test(r.tekst), 'een gastwereld zonder politie geeft nieuws van een brug van de host', r && r.tekst);
+  wg.wanted = 2; // de gedeelde sterren (sample.shared.wanted)
+  const r2 = tikNieuws(G, wg, 400, { regio: 'groningen', plaats: 'Groningen' }, { bridges: () => [brugG] });
+  ok(r2 && r2.item.soort === 'achtervolging', 'en van de gedeelde sterren', r2 && r2.tekst);
+}
 console.log(`${n - fails}/${n} ok`); process.exit(fails ? 1 : 0);

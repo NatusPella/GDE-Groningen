@@ -23,6 +23,7 @@ import { updateExploration, tryViewpointInteract } from './explorationlive.js';
 import { updateVerkenningGast } from './achievementtracker.js';
 import { updatePhoneFeed } from './phonefeed.js';
 import { updateSikkomFeed } from './sikkomfeed.js';
+import { updateNieuws } from './regiolevenrt.js';
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
@@ -78,6 +79,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (!world.pigeonMode && !world.heliRun && !world.balloonRide) { // zoals in updateGameplay
     try { updateSikkomFeed(dt, world); updatePhoneFeed(dt, world); } catch (e) { /* de telefoon is bijzaak: de gastlus loopt door */ }
   }
+  try { updateNieuws(dt, world); } catch (e) { /* het nieuws is bijzaak */ } // S15 (#1474): de nieuwsticker ook bij een gast, met de wereld van wie het spel opende
   const input = world.input;
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)
