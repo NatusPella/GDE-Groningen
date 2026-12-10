@@ -154,3 +154,15 @@ export function earlyArrival({ step, steps, done, dossiers, why = {} }) {
   const anchor = own || 'Je bent hier vroeg: kijk rond, de rest van het verhaal komt vanzelf.';
   return { early, anchor };
 }
+
+// The anchor to show when a story mission starts before its step is reached (#1393; story.js calls this from the mission
+// start hook): the sentence, or null when the step is not early or was anchored already. `isDone(step, k)` says whether a
+// step counts as done (also a step that is not open in this playthrough); `shown` is the set of step ids anchored this
+// session (the caller adds to it). Never blocks: the mission starts either way.
+export function earlyAnchorFor({ step, steps, isDone, dossiers, why = {}, shown = new Set() }) {
+  if (!step || !step.id || shown.has(step.id)) return null;
+  const done = new Set(steps.filter((s, k) => isDone(s, k)).map((s) => s.id));
+  if (done.has(step.id)) return null;
+  const r = earlyArrival({ step, steps, done, dossiers, why });
+  return r.early ? r.anchor : null;
+}

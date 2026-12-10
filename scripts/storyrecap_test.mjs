@@ -1,7 +1,8 @@
 // Story recap, diary and early-arrival anchor (#1363, #1393): who is who without spoilers, where the story stands, what is next,
 // for a player who played everything, a guest who joins later, and a scene reached too early. Real story data plus small data.
 // node scripts/storyrecap_test.mjs
-import { buildRecap, diaryEntries, earlyArrival, introducedIds, unknownNames, currentStepOf, nameTokens } from '../game/js/storyrecap.js';
+import fs from 'node:fs';
+import { buildRecap, diaryEntries, earlyArrival, earlyAnchorFor, introducedIds, unknownNames, currentStepOf, nameTokens } from '../game/js/storyrecap.js';
 import { STEPS, PARTS, WHY } from '../game/js/storyarc.js';
 import { DOSSIERS } from '../game/js/characterdossiers.js';
 
@@ -93,6 +94,21 @@ for (let i = 0; i < STEPS.length; i++) {
   if (i > 0 && !a.early) anchorFails++;
 }
 ok(anchorFails === 0, 'real story: every step reached too early has a clean anchor and counts as early', anchorFails);
+
+// #1393 wired: story.js asks earlyAnchorFor when a story mission starts; once per step, only when early, never a stranger
+const mis = STEPS.map((s, k) => [s, k]).filter(([s]) => s.kind === 'mission');
+const [late, lateK] = mis[mis.length - 1];
+const shown = new Set();
+const anchorLate = earlyAnchorFor({ step: late, steps: STEPS, isDone: () => false, dossiers: DOSSIERS, why: WHY, shown });
+ok(!!anchorLate && !unknownNames(anchorLate, { ...real, done: [], stepId: late.id }).length, 'wired: a late mission started first gets a clean anchor', anchorLate);
+shown.add(late.id);
+ok(earlyAnchorFor({ step: late, steps: STEPS, isDone: () => false, dossiers: DOSSIERS, why: WHY, shown }) === null, 'wired: the anchor shows once per step');
+ok(earlyAnchorFor({ step: late, steps: STEPS, isDone: (s, k) => k < lateK, dossiers: DOSSIERS, why: WHY }) === null, 'wired: the next step in order gets no anchor');
+ok(earlyAnchorFor({ step: late, steps: STEPS, isDone: () => true, dossiers: DOSSIERS, why: WHY }) === null, 'wired: a replay of a done mission gets no anchor');
+const storySrc = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
+ok(/canStart: \(cw, i\) => \{ const ok = swapDone\(cw, i\); if \(ok\) anchorEarly\(cw, i\)/.test(storySrc) && /earlyAnchorFor\(\{/.test(storySrc), 'wired: story.js shows the anchor from the mission start hook');
+const runSrc = fs.readFileSync(new URL('../game/js/recapcardrun.js', import.meta.url), 'utf8');
+ok(/who: whoIsWho\(step\)/.test(runSrc) && /buildRecap\(/.test(runSrc), 'wired: the recap card gets "Wie is wie" from buildRecap');
 
 const dAll = diaryEntries({ steps: STEPS, done: STEPS.map((s) => s.id) });
 ok(dAll.length === STEPS.filter((s) => s.lead).length && dAll.length > 40, 'real diary has an entry per step with a lead', dAll.length);

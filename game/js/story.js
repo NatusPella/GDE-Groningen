@@ -100,7 +100,8 @@ import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR
 import { playerBusy } from './busy.js';
 import { freeSwapBlock, otherOfDuo, FREE_SWAP_KEY, FREE_SWAP_HINT, inSamenSessie } from './freeswap.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
-import { recapLinesFor } from './storyrecap.js';
+import { recapLinesFor, earlyAnchorFor } from './storyrecap.js';
+import { DOSSIERS } from './characterdossiers.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn, scaleIncome } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
@@ -1546,6 +1547,20 @@ function onPassed(w, i) {
   rt.cur = undefined;
 }
 
+// #1393: a story mission started before its step (its marker shows during the activity before it, or Te doen): one sentence
+// who and why, once per step per session, never a name the player has not met yet (storyrecap.js earlyAnchorFor).
+// Samen spelen: this is the story of the player in this game; a guest's own mission runs in its own chain (missions.js).
+function anchorEarly(w, i) {
+  const step = STEPS.find((s) => s.kind === 'mission' && missionIdx(s) === i);
+  if (!step || !w || !w.addMessage) return;
+  if (!rt.anchored) rt.anchored = new Set();
+  const counts = (s, k) => isDone(s, k) || !stepAvailable(s) || chainExempt(s.id);
+  const anchor = earlyAnchorFor({ step, steps: STEPS, isDone: counts, dossiers: DOSSIERS, why: WHY, shown: rt.anchored });
+  if (!anchor) return;
+  rt.anchored.add(step.id);
+  w.addMessage(anchor, 5, { key: 'verhaal-anker' });
+}
+
 function onFailed(w, i) {
   const step = rt.cur;
   if (!step || step.end || step.kind !== 'mission' || missionIdx(step) !== i) return;
@@ -1578,7 +1593,7 @@ export function initStory(w) {
   setVerhaalThuisBron(() => stepPlaysAtHome(currentStep())); // spawnbinnen.js: Doorgaan bij een stap die thuis speelt komt boven uit
   setValidityContext(validityNow);
   registerChainHost({ isDone: (id) => state.done.has(id), profile: () => careerChoiceProfile }); // loopbaanketens (#1393): ketenstappen van een niet-verdiepte loopbaan slaat de verhaallijn over (career_chains.js); `profile` kan de trigger aanleveren
-  setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: swapDone });
+  setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: (cw, i) => { const ok = swapDone(cw, i); if (ok) anchorEarly(cw, i); return ok; } });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
   Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({ getWorld: () => world, busy: busyNow, talking: talkActive, playLines: (id, from) => { if (playStepScene(world, from ? `${id}@${from}` : id, storyLines(id, { from }))) return; playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 }); } }));

@@ -11,7 +11,10 @@ import { isCinematicActive, sinceCinematic } from './cinematics.js';
 import { narrativeBusy } from './narrative.js';
 import { storyDataReady } from './storytext.js';
 import { currentStep, getStoryView, getStorySteps } from './storyquery.js';
-import { PARTS, WHY, partName } from './storyarc.js';
+import { PARTS, WHY, STEPS, partName } from './storyarc.js';
+import { buildRecap } from './storyrecap.js';
+import { dagboekInvoer } from './verhaaldagboek.js';
+import { DOSSIERS } from './characterdossiers.js';
 import { chapterLabel } from './storysteps.js';
 import { isMissionActive } from './missions.js';
 import { AUTOPLAY, STORY_TEST } from './devflags.js';
@@ -115,7 +118,17 @@ function contentInput(w) {
     // V4c: het hoofdstuk van de stap, niet de akte (die liepen door elkaar)
     partTitle: chapterLabel(step.id) || (PARTS[step.part] ? PARTS[step.part].title : partName(step.part)),
     why: WHY[step.part] || '',
+    who: whoIsWho(step),
   };
+}
+
+// #1393: "Wie is wie" from storyrecap.js, from the story state of this player (only who he has met; same input as the Dagboek).
+function whoIsWho(step) {
+  try {
+    const { done } = dagboekInvoer(STEPS, getStorySteps());
+    const recap = buildRecap({ steps: STEPS, done, dossiers: DOSSIERS, parts: PARTS, why: WHY, current: STEPS.find((s) => s.id === step.id) || undefined });
+    return recap ? recap.wie : [];
+  } catch (e) { return []; }
 }
 
 function snapshot(w, menuOpen) {
@@ -143,7 +156,7 @@ function snapshot(w, menuOpen) {
 
 function fill(card, withNowClass) {
   dlg.el.querySelector('.rk-deel').textContent = [card.wie ? `Je speelt als ${card.wie}` : '', card.part].filter(Boolean).join(' · ');
-  const IC = { 'Waar het om draait': 'verhaal', 'Laatst gedaan': 'vinkje', Nu: 'doel' };
+  const IC = { 'Waar het om draait': 'verhaal', 'Laatst gedaan': 'vinkje', Nu: 'doel', 'Wie is wie': 'spelers' };
   dlg.el.querySelector('.rk-rijen').innerHTML = recapRows(card)
     .map(([label, text]) => `<div class="sp-recap__rij${withNowClass && label === 'Nu' ? ' sp-recap__rij--nu' : ''}"><span class="sp-ikoon${label === 'Nu' ? ' sp-ikoon--geel' : ''}">${icoon(IC[label] || 'verhaal', { cls: 'sp-ic' })}</span><div><small>${esc(label)}</small><p>${esc(text)}</p></div></div>`).join('');
 }

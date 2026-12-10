@@ -13,6 +13,8 @@
 
 // At most this many words on the card (about 4 to 5 seconds of reading); a longer lead is cut to its first sentence.
 export const RECAP_MAX_WORDS = 48;
+// At most this many "Wie is wie" names on the card (the Dagboek in the menu shows up to five).
+export const RECAP_WHO_MAX = 2;
 // A card that is not dismissed closes itself after this many seconds (real time; the world stands still meanwhile).
 export const RECAP_CLOSE_S = 14;
 // Same step and less than this many milliseconds after the last card (a quick reload): no second card.
@@ -60,8 +62,13 @@ export function recapContent(input) {
   const s = input.step;
   const now = zonderSpreker(s.lead);
   if (!now) return null;
-  let card = { wie: String(input.wie || '').trim(), part: String(input.partTitle || '').trim(), why: String(input.why || '').trim(), last: String(input.last || '').trim(), now, stepId: s.id };
-  const size = (c) => countWords(c.why) + countWords(c.last) + countWords(c.now);
+  // #1393: "Wie is wie" (storyrecap.js buildRecap, only characters this player has met): at most RECAP_WHO_MAX names, and the
+  // first thing to go when the card is over its word budget (the goal always comes first).
+  const who = (Array.isArray(input.who) ? input.who : []).filter((w) => w && w.naam && w.regel).slice(0, RECAP_WHO_MAX)
+    .map((w) => `${String(w.naam).trim()}: ${String(w.regel).trim()}`).join(' ');
+  let card = { wie: String(input.wie || '').trim(), part: String(input.partTitle || '').trim(), why: String(input.why || '').trim(), last: String(input.last || '').trim(), now, who, stepId: s.id };
+  const size = (c) => countWords(c.why) + countWords(c.last) + countWords(c.now) + countWords(c.who);
+  if (size(card) > RECAP_MAX_WORDS) card = { ...card, who: '' };
   // too long: first cut the lead to its first sentence, then drop the "waar het om draait"
   if (size(card) > RECAP_MAX_WORDS) {
     // the goal comes first: keep the "waar het om draait" only when the goal does not lose a sentence for it
@@ -87,6 +94,7 @@ export function recapRows(card) {
   if (card.why) out.push(['Waar het om draait', card.why]);
   if (card.last) out.push(['Laatst gedaan', card.last]);
   out.push(['Nu', card.now]);
+  if (card.who) out.push(['Wie is wie', card.who]);
   return out;
 }
 
