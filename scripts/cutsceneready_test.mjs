@@ -1,10 +1,11 @@
 // De poort van een cutscene (game/js/cutsceneready.js, tileready.js, #1354): node scripts/cutsceneready_test.mjs
 // Een scène is niet klaar zolang een tegel of job op het shotpad openstaat, wordt zwart bij een voelbare wacht, en valt na de maximumtijd
 // terug (de film gaat door). Met een nepwereld: een eigen klok, een eigen frame-lus en tellers die we zelf leegmaken.
-import { ensureCutsceneReady, posesFromScene } from '../game/js/cutsceneready.js';
+import { ensureCutsceneReady, posesFromScene, gateCounts, START } from '../game/js/cutsceneready.js';
 import { CUT, emptyCounts, shotRegions } from '../game/js/tileready.js';
 import { collectReady, legacyPending, toReadinessQuery } from '../game/js/readysensors.js';
 import { readiness } from '../game/js/cutscenewarm.js';
+import { programsPending } from '../game/js/programwarm.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
@@ -36,19 +37,73 @@ const poses = [{ position: { x: 0, y: 0, z: 3 }, lookAt: { x: 30, y: 0, z: 1 }, 
   ok(r.waitedMs >= CUT.minMs, 'toch minstens minMs (de streams volgen het focus)');
 }
 
-// 2. een tegel op het pad is nog niet binnen: wachten, zwart na blackAfterMs, daarna klaar en het zwart weg
+// 2. een gebouw op het pad staat er nog niet: wachten, zwart na blackAfterMs, daarna klaar en het zwart weg
 {
-  const w = world((t) => (t < 1500 ? { ...emptyCounts(), data: 1 } : emptyCounts()));
+  const w = world((t) => (t < 1500 ? { ...emptyCounts(), geometry: 1 } : emptyCounts()));
   const g = ensureCutsceneReady(poses, { env: w.env });
   let r = null; g.promise.then((x) => { r = x; });
   w.run(200); await Promise.resolve();
-  ok(r === null && w.log.fade.length === 0, 'een tegel mist: nog niet klaar, nog geen zwart');
+  ok(r === null && w.log.fade.length === 0, 'een gebouw mist: nog niet klaar, nog geen zwart');
   w.run(300); await Promise.resolve();
   ok(r === null && w.log.fade.length === 1 && w.log.fade[0][0] === 1, 'te lang wachten: het beeld duikt naar zwart');
   ok(w.log.flags.includes(true), 'onder zwart krijgt het streamen het laadbudget');
   w.run(2500); await Promise.resolve();
   ok(r && r.ready && r.black, 'tegel binnen: klaar');
   ok(w.log.fade.length === 2 && w.log.fade[1][0] === 0 && w.log.flags[w.log.flags.length - 1] === false, 'het zwart gaat weg en de vlag gaat terug');
+}
+
+// F4b: mist de kaart zelf nog (een tegel of rij) bij de eerste meting, dan wordt het een echte wacht: de duik begint meteen, uit het laatste
+// beeld van het spel, en is een uitduik (nooit 0 ms: geen harde zwarte flits)
+{
+  const w = world((t) => (t < 1500 ? { ...emptyCounts(), data: 1 } : emptyCounts()));
+  const g = ensureCutsceneReady(poses, { env: w.env });
+  let r = null; g.promise.then((x) => { r = x; });
+  w.run(20); await Promise.resolve();
+  ok(r === null && w.log.fade.length === 1 && w.log.fade[0][0] === 1 && w.log.fade[0][1] >= 200, 'F4b: een tegel mist bij de eerste meting: meteen een zachte duik naar zwart', JSON.stringify(w.log.fade));
+  w.run(2500); await Promise.resolve();
+  ok(r && r.ready && w.log.fade[1][0] === 0 && w.log.fade[1][1] >= 200, 'F4b: en een zachte weg terug');
+}
+// F4b: klaar terwijl de duik nog loopt: eerst de duik afmaken en minBlackMs zwart, dan pas terug (een duik die halverwege omkeert is een flits)
+{
+  const w = world((t) => (t < 320 ? { ...emptyCounts(), gpu: 1 } : emptyCounts()));
+  const g = ensureCutsceneReady(poses, { env: w.env });
+  let r = null; g.promise.then((x) => { r = x; });
+  let tBlack = null, tBack = null;
+  for (let i = 0; i < 120 && !tBack; i++) { w.run(16); if (tBlack === null && w.log.fade.length >= 1) tBlack = w.now(); if (w.log.fade.length >= 2) tBack = w.now(); }
+  await Promise.resolve();
+  ok(tBlack !== null && tBack !== null && tBack - tBlack >= START.fadeOutMs + START.minBlackMs - 16, 'F4b: geen flits: het zwart blijft minstens de uitduik plus minBlackMs', `${tBlack} ${tBack}`);
+  ok(r && r.ready && r.black, 'F4b: daarna klaar, met zwart gemeld');
+}
+// F4b: voorgeladen (niets open): geen zwart en een stilstaand eerste beeld van hoogstens 300 ms
+{
+  const w = world(emptyCounts());
+  const g = ensureCutsceneReady(poses, { env: w.env });
+  let r = null; g.promise.then((x) => { r = x; });
+  let t = null;
+  for (let i = 0; i < 60 && r === null; i++) { w.run(16); await Promise.resolve(); if (r && t === null) t = w.now(); }
+  ok(r && r.ready && !r.black && w.log.fade.length === 0 && t <= 300, 'F4b: voorgeladen: geen zwart, de klok loopt binnen 0,3 s', String(t));
+}
+// F4b: de tellers van de poort (gateCounts): alleen de buurt, en binnen een kamerset niets van de straat
+{
+  const base = { data: 0, colliders: 0, geometry: 180, gpu: 0, lod: 2, population: 3, detail: { buildings: 120, roads: 60, buildingsNear: 0, roadsNear: 0, prewarm: 277, country: 0, water: 0 } };
+  const out = gateCounts(base, { prewarmNear: 0 });
+  ok(out.geometry === 0 && out.lod === 2 && out.population === 3, 'F4b: gebouwen en wegen buiten de nabije ring en de verre vooruit-warm houden de scène niet tegen', JSON.stringify(out));
+  ok(gateCounts({ ...base, detail: { ...base.detail, roadsNear: 4 } }, { prewarmNear: 3 }).geometry === 7, 'F4b: wat in de buurt mist telt wel (wegen en de nabije vooruit-warm)');
+  const ind = gateCounts({ ...base, gpu: 5, data: 1, detail: { ...base.detail, roadsNear: 4 } }, { indoor: true, prewarmNear: 9, extra: { data: 2, colliders: 1 } });
+  ok(ind.geometry === 0 && ind.lod === 0 && ind.population === 0 && ind.gpu === 5 && ind.data === 3 && ind.colliders === 1, 'F4b: kamerset: alleen de kaart en de shaders van de set tellen', JSON.stringify(ind));
+  ok(gateCounts({ geometry: 4 }).geometry === 4 && gateCounts(null).geometry === 0, 'F4b: zonder detail de oude geometrie; zonder meting niets');
+}
+
+// F4b: een programma dat nooit klaar meldt (een driver die een nooit getekend programma niet afmaakt) hield de scène 8 s onder zwart: met maxAgeMs
+// telt het na die tijd niet meer; zonder grens (het laadscherm) telt het wel
+{
+  const done = new Set();
+  const gl = { getExtension: () => ({ COMPLETION_STATUS_KHR: 1 }), getProgramParameter: (prog) => done.has(prog) };
+  const r = { info: { programs: [{ program: 'a' }, { program: 'b' }] }, getContext: () => gl };
+  ok(programsPending(r, 2500, 1000) === 2, 'F4b: twee nieuwe programmas linken nog');
+  done.add('a');
+  ok(programsPending(r, 2500, 2000) === 1, 'F4b: een gelinkt programma telt niet meer');
+  ok(programsPending(r, 2500, 4000) === 0 && programsPending(r, Infinity, 4000) === 1, 'F4b: een programma dat na maxAgeMs nog niet linkt, houdt de poort niet meer vast (zonder grens wel)');
 }
 
 // 3. elk niveau houdt de scène tegen (een job op het shotpad)

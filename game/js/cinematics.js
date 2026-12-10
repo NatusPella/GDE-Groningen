@@ -20,8 +20,8 @@ import { momentReason } from './cutgates.js';
 import { registerNarrative } from './narrative.js';
 import { beginCutMusic, clockCutMusic, endCutMusic } from './sfx/cutmusic.js';
 import { lineVoiceFor, lineVoicesFailed } from './linevoice.js';
-import { ensureCutsceneReady } from './cutsceneready.js'; // #1354: de strenge poort voor het begin van een scène (tileready.js)
-import { sumCounts, emptyCounts } from './tileready.js';
+import { ensureCutsceneReady, gateCounts } from './cutsceneready.js'; // #1354: de strenge poort voor het begin van een scène (tileready.js)
+import { emptyCounts, CUT } from './tileready.js';
 import { queueNear } from './benchsettle.js';
 import { perfOff } from './devflags.js';
 import { plannedVoiceLines } from './voicetiming.js';
@@ -456,12 +456,17 @@ function jumpCard(text) {
 // #1354: de poort aan het begin van een scène. Alle zes niveaus van tegel-klaar (tileready.js) rond het hele shotpad: de tegels en gebouwen van elk punt,
 // shaders en texturen, het verre LOD en de bevolking. Zonder camerastanden in de scènedata (spec.shotPoses of spec.prewarm) is er niets om op te wachten.
 const readyKeys = new Map();
-function readyEnv(secs) {
+// F4b: `indoor` (een gebouwde kamerset, cutscenehost.js) wacht niet op de straat buiten de wanden en warmt daar geen gebouwen vooruit; de geometrie
+// telt alleen in de buurt (cutsceneready.js gateCounts): de hele detailring liet voorgeladen scènes seconden zwart wachten.
+const START_PROGRAM_MAX_AGE_MS = 2500; // F4b: een programma dat langer niet linkt, houdt het begin van een scène niet onder zwart
+function readyEnv(secs, { indoor = false } = {}) {
   const map = () => (world && world.map && world.map.store ? world.map : null);
   return {
     now: cineNow,
     counts(regions) {
-      const base = links.readyCounts ? (links.readyCounts(world) || emptyCounts()) : emptyCounts();
+      const raw = links.readyCounts ? (links.readyCounts(world, { programMaxAgeMs: START_PROGRAM_MAX_AGE_MS }) || emptyCounts()) : emptyCounts();
+      const prewarmNear = indoor || !links.prewarmPending ? 0 : links.prewarmPending(CUT.nearM);
+      const base = gateCounts(raw, { indoor, prewarmNear });
       const m = map();
       if (!m) return base;
       let data = 0, colliders = 0;
@@ -473,11 +478,11 @@ function readyEnv(secs) {
         for (const t of m.store.missing(keys)) if (!seen.has(t)) { seen.add(t); data++; }
         if (m.tileQueue && m.tileQueue.items) colliders += queueNear(m.tileQueue.items, g, Math.min(400, g.r + 100));
       }
-      return sumCounts([base, { data, colliders }]);
+      return gateCounts(raw, { indoor, prewarmNear, extra: { data, colliders } });
     },
     warm(g) {
       const m = map();
-      try { links.prewarmStreamAt(g.x, g.y, secs, Math.min(g.r, 200)); } catch (e) { /* vooruitladen is een hulpmiddel */ }
+      if (!indoor) { try { links.prewarmStreamAt(g.x, g.y, secs, Math.min(g.r, 200)); } catch (e) { /* vooruitladen is een hulpmiddel */ } }
       try { if (m && m.warmPoint) m.warmPoint(g.x, g.y, { radius: Math.min(400, g.r + 250) }); } catch (e) { /* idem */ }
     },
     fade: (k, ms) => { try { links.respawnFade(k, ms); } catch (e) { /* geen DOM */ } },
@@ -489,7 +494,7 @@ function readyEnv(secs) {
 function startReadyGate(spec) {
   const poses = Array.isArray(spec.shotPoses) && spec.shotPoses.length ? spec.shotPoses : (spec.prewarm || []).filter(Boolean).map((p) => ({ position: p, lookAt: p }));
   if (!poses.length || spec.noReadyGate || !map_ok() || perfOff('cutpoort')) return null; // ?perfoff=cutpoort: de oude start zonder poort (A/B)
-  const env = readyEnv(30);
+  const env = readyEnv(30, { indoor: !!spec.indoorSet });
   // een gast (cutId) warmt wel maar wacht niet: zijn klok volgt de gastheer
   const g = ensureCutsceneReady(poses, { env, black: spec.cutId == null });
   if (spec.cutId != null) { g.cancel(); return null; }

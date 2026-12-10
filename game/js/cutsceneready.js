@@ -9,8 +9,37 @@
 // Puur op `env` na (geen DOM, geen three.js), zodat scripts/cutsceneready_test.mjs de poort met een nepwereld keurt:
 //   env.now() ms; env.counts(regions) -> tellers per niveau (readysensors.js collectReady, plus de tegels rond elk gebied); env.warm(region);
 //   env.fade(k, ms) naar zwart (1) of terug (0); env.flags({ loading }) geeft het streamen het laadbudget onder zwart; env.schedule(fn) = volgende frame.
-import { shotRegions, createCutsceneGate, CUT } from './tileready.js';
+import { shotRegions, createCutsceneGate, CUT, emptyCounts } from './tileready.js';
 import { devWarn } from './devwarn.js';
+
+// F4b (#1460): de overgang aan het begin. Gemeten (docs/kwaliteit-0.70/fase4/F4b): voorgeladen scènes bleven 1,5 tot 7,6 s zwart, niet door de
+// scène maar door wat de poort meetelde: alle gebouwen en wegen in de hele detailring (streamStat.b/r, ook buiten beeld en in Bourtange tientallen
+// zware wegen die per 0,25 s komen) en de vooruit-warm van 200 m rond elk punt (277 gebouwen voor een keuken waar je niet uit kijkt).
+//   fadeOutMs/fadeInMs: de duik naar zwart en terug (DS3-ritme, <= 300 ms); minBlackMs: eenmaal zwart blijft het minstens zo lang zwart na de
+//   uitduik (een duik die halverwege omkeert is een flits); earlyBlack: mist bij de eerste meting de kaart zelf nog (tegels of rijen), dan
+//   begint de duik meteen uit het laatste beeld van het spel in plaats van eerst blackAfterMs een half gebouwd eerste shot te tonen.
+//   finishDip: false is de poort van vóór F4b (scripts/cutzwart_test.mjs rekent die als 'oud' door).
+export const START = { fadeOutMs: 240, fadeInMs: 260, minBlackMs: 120, earlyBlack: true, finishDip: true };
+
+const nz = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
+// De tellers van de poort uit readyCounts (readysensors.js collectReady: niveaus plus detail). Puur.
+//   geometry telt alleen de buurt: gebouwen en wegen binnen NEAR_R van het focus (bNear/rNear), de vooruit-warm binnen de nabije straal
+//   (prewarmNear) en het platteland en water; wat verder ligt dekt het verre LOD en mag na de cut binnenkomen (tileready: nearM).
+//   indoor (een gebouwde kamerset: keuken, kantoor, loket, Oma's keuken, de kamers): de wereld buiten de wanden is niet te zien
+//   (interiorisolation.js), dus alleen de kaart (data, colliders) en de shaders van wat er staat (gpu) tellen; geen geometrie, verre laag of bevolking.
+//   extra: { data, colliders } van de gebieden van het shotpad (cinematics.js readyEnv).
+export function gateCounts(base, { indoor = false, prewarmNear = 0, extra = null } = {}) {
+  const out = emptyCounts();
+  const b = base || {}, d = b.detail || null;
+  out.data = nz(b.data) + nz(extra && extra.data);
+  out.colliders = nz(b.colliders) + nz(extra && extra.colliders);
+  out.gpu = nz(b.gpu);
+  if (indoor) return out;
+  out.geometry = d ? nz(d.buildingsNear) + nz(d.roadsNear) + nz(d.country) + nz(d.water) + nz(prewarmNear) : nz(b.geometry);
+  out.lod = nz(b.lod);
+  out.population = nz(b.population);
+  return out;
+}
 
 // De camerastanden en acteursplekken uit de bestaande scènedata (cutscript.js compileScene: .sample(t, anchor) -> { camera, actors }); één per seconde,
 // hoogstens maxN. Geen eigen scènedata nodig: dit leest alleen uit.
@@ -34,27 +63,43 @@ export function posesFromScene(scene, anchor, duration, { stepS = 1, maxN = 120 
   return out;
 }
 
-export function ensureCutsceneReady(poses, { env, shot = false, p = CUT, black = true, regions: given = null } = {}) {
+export function ensureCutsceneReady(poses, { env, shot = false, p = CUT, black = true, regions: given = null, start = START } = {}) {
   const regions = given || shotRegions(poses, p);
   const cg = createCutsceneGate({ shot, p });
-  let cancelled = false, blackOn = false, loadingOn = false, settled = false, res;
+  const fadeOutMs = start.fadeOutMs ?? p.fadeOutMs ?? 240, fadeInMs = start.fadeInMs ?? p.fadeInMs ?? 260;
+  let cancelled = false, blackOn = false, blackAt = 0, loadingOn = false, settled = false, first = true, res, pending = null;
   const promise = new Promise((r) => { res = r; });
   const setLoading = (on) => { if (loadingOn !== on) { loadingOn = on; try { env.flags && env.flags({ loading: on }); } catch (e) { devWarn('cutsceneready', e); /* alleen een vlag */ } } };
   const finish = (out) => {
     if (settled) return;
     settled = true;
     setLoading(false);
-    if (blackOn) { blackOn = false; try { env.fade && env.fade(0, p.fadeInMs ?? 260); } catch (e) { devWarn('cutsceneready', e); /* geen DOM */ } }
+    if (blackOn) { blackOn = false; try { env.fade && env.fade(0, fadeInMs); } catch (e) { devWarn('cutsceneready', e); /* geen DOM */ } }
     res(out);
   };
+  const goBlack = () => { blackOn = true; blackAt = env.now(); try { env.fade && env.fade(1, fadeOutMs); } catch (e) { devWarn('cutsceneready', e); /* geen DOM */ } };
   for (const g of regions) { try { env.warm && env.warm(g); } catch (e) { devWarn('cutsceneready', e); /* vooruit-warm is een hulpmiddel */ } }
   const tick = () => {
     if (cancelled || settled) return;
-    let r;
-    try { r = cg.tick(env.now(), env.counts(regions)); } catch (e) { finish({ ready: false, timedOut: true, waitedMs: 0, text: '', black: false, error: String(e && e.message || e) }); return; }
-    if (black && r.black && !blackOn && !r.done) { blackOn = true; try { env.fade && env.fade(1, p.fadeOutMs ?? 240); } catch (e) { devWarn('cutsceneready', e); /* geen DOM */ } }
-    if (r.black && !r.done) setLoading(true); // onder zwart wordt niet getekend: het streamen mag het laadbudget
-    if (r.done) { finish({ ready: r.phase === 'ready', timedOut: r.phase === 'timeout', waitedMs: r.waitedMs, text: r.text || '', black: blackOn || r.black }); return; }
+    // klaar onder zwart: eerst de uitduik afmaken en kort zwart houden, dan pas terug (geen flits)
+    if (pending) {
+      if (env.now() - blackAt >= fadeOutMs + (start.minBlackMs || 0)) finish(pending);
+      else env.schedule(tick);
+      return;
+    }
+    let r, c;
+    try { c = env.counts(regions); r = cg.tick(env.now(), c); } catch (e) { finish({ ready: false, timedOut: true, waitedMs: 0, text: '', black: false, error: String(e && e.message || e) }); return; }
+    // F4b: de kaart zelf ontbreekt nog bij de eerste meting: dat wordt een echte wacht, dus meteen uit het spel naar zwart
+    const early = first && start.earlyBlack && !r.done && (nz(c && c.data) + nz(c && c.colliders)) > 0;
+    first = false;
+    if (black && (r.black || early) && !blackOn && !r.done) goBlack();
+    if ((r.black || early) && !r.done) setLoading(true); // onder zwart wordt niet getekend: het streamen mag het laadbudget
+    if (r.done) {
+      const out = { ready: r.phase === 'ready', timedOut: r.phase === 'timeout', waitedMs: r.waitedMs, text: r.text || '', black: blackOn || r.black };
+      if (blackOn && start.finishDip !== false && env.now() - blackAt < fadeOutMs + (start.minBlackMs || 0)) { pending = out; setLoading(false); env.schedule(tick); return; }
+      finish(out);
+      return;
+    }
     env.schedule(tick);
   };
   env.schedule(tick);

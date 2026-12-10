@@ -23,7 +23,7 @@ import { spawnVehicleOnRoad, Vehicle, makeTwoWheeler, spawnHeroCarNear, attachTo
 import { placeOwnedVehicleNear, deliverOwnedVehicle } from './ownedvehicles.js';
 import { setGoal } from './goal.js';
 import { playMissionIntro, playMissionFailed, isCinematicActive, playCinematic, skipCinematic, setOpnieuwHaak, startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.js';
-import { playStoryIntro, playStoryOutro, playStoryFail, playVaultScene, playDuelJump, playCastScene, playEyeContact, playPigeonSwarm, playToast, storySpeakerName } from './missionstory.js';
+import { playStoryIntro, playStoryOutro, playStoryFail, playVaultScene, playDuelJump, playCastScene, playEyeContact, playPigeonSwarm, playToast, storySpeakerName, prepareStagedScene } from './missionstory.js';
 import { showTowerFlag, cutFlagRope, dropFlag, updateStoryProps, clearStoryProps, clearSkutsjeSail, hasTowerFlag, flagFocus, flagKnotsFocus } from './storyprops3d.js';
 import { RING_ROUTE, RING_CHECKPOINTS } from './ringroute.js';
 import { KEI_ROUTE, KEI_CHECKPOINTS } from './keiroute.js';
@@ -2594,6 +2594,7 @@ function enterStage(world, def, k) {
     S.target = fjordCrossing();
   }
   if (st.kind === 'scene' && st.dropFlag) dropFlag();
+  prepareNextScene(world, def, k, S.target || from); // F4b: de scène van de volgende stap alvast voorbereiden (set, cast, shaders)
   if (st.kind === 'chase' && st.race) S.finish = resolveTarget(world, st.finish, from);
   // #955: een race eindigt bij een finish met publiek: boog, pylonen, hekken en
   // toeschouwers, en bij de start het startdoek. Het decor gaat met de stap mee.
@@ -3358,6 +3359,17 @@ function modeOk(p, mode) {
 
 // The staging (cutscenes_akte*.js) of a stage scene: its one script scene ('M20.2'), or the slice of it that it plays ('M26.4#7-14').
 // The reveal of the case (M06.3) has a hand-made camera for the whole scene (shotAll below): its staging only brings the people.
+// F4b (#1460): begint de stap die naar een scène leidt, dan bouwt het spel de set en de cast van die scène alvast (buiten beeld) en linkt het
+// hun shaders, terwijl de speler er nog heen loopt (missionstory.js prepareStagedScene). Zo begint de scène zonder zwarte wacht op de GPU.
+// Alleen voor scènes met een regie (stagingKey); lokaal per speler, geen netwerkbericht: elke speler (ook een gast) speelt de scène zelf.
+function prepareNextScene(world, def, k, at) {
+  const nx = def && def.stages && def.stages[k + 1];
+  if (!nx || nx.kind !== 'scene' || !nx.script) return;
+  const key = stagingKey(nx);
+  if (!key) return;
+  try { prepareStagedScene(world, key, storyDataReady() ? storyLines(nx.script.ids, nx.script) : [], at); } catch (e) { /* voorbereiden is een hulpmiddel */ }
+}
+
 function stagingKey(st) {
   const sc = st.script;
   if (!sc || sc.ids.length !== 1) return null;

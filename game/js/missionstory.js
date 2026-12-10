@@ -22,7 +22,7 @@ import { storyFlag, markStoryFlag } from './storyquery.js';
 import { storyLines, storyDataReady, readingTime, storyDirRecording } from './storytext.js';
 import { AKTE5_STORY } from './missionstory_akte5.js';
 import { openBank } from './voicebank.js';
-import { playScript } from './cutscenehost.js';
+import { playScript, prepareScript } from './cutscenehost.js';
 import { missionScene, quickScene, sceneSpec, roadAlignment } from './cutscenes_akte1.js';
 import { STORY_AKTE4 } from './missionstory_akte4.js';
 import { STORY_AKTE2 } from './missionstory_akte2.js';
@@ -1932,6 +1932,18 @@ export function playVaultScene(w, { at, lines = [], landing = 'Moai! Oant sjen, 
 // the first `shotFor` seconds (the whole scene when 0), else the camera
 // follows the speaker. big: a card after the talk, over the same set.
 // lead: seconds before the first line (a silent beat for the shot).
+// F4b (#1460): de scène van een missiestap alvast voorbereiden (cutscenehost.js prepareScript: de set en de cast bouwen en hun shaders linken),
+// zodat hij bij de start niet onder zwart op de GPU wacht. lines: dezelfde [wie, tekst]-paren als playCastScene; at: waar hij ongeveer speelt.
+// Een scène zonder regie (geen staging) of een fout: niets, de scène speelt dan zoals eerst. Lokaal per speler.
+export function prepareStagedScene(w, key, lines = [], at = null) {
+  if (!w || !key) return false;
+  try {
+    const tl = timeline(lines || [], null, 0.6);
+    const def = missionScene(key, tl.lines.map((l) => ({ speaker: l.speaker, text: l.text, at: l.at, dur: l.dur })), { looks: NPC });
+    return !!def && prepareScript(w, def, { anchor: at ? { x: at.x, y: at.y, z: 0 } : null });
+  } catch (e) { return false; }
+}
+
 export function playCastScene(w, { at, facing = null, lines = [], cast = [], props = [], kicker = '', title = '', big = '', lead = 0.6, shot = null, shotFor = 0, shotLines = 0, shotAll = false, deck = null, lookTo = null, poses = null, update = null, solo = false, staging = null, tail = 0 } = {}) {
   if (run) return false;
   // the new story's stage scenes with a staging (cutscenes_akte1.js): the direction language; the rest below

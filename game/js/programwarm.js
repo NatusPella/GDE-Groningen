@@ -9,7 +9,9 @@ let linkExt;
 // Het aantal programma's dat nog niet gelinkt is (de niet-blokkerende COMPLETION_STATUS van KHR_parallel_shader_compile;
 // zonder de extensie isReady()). Zonder de 25 ms-rem van scene3d.js programLinked: dit loopt alleen op het laadscherm,
 // waar de vraag niets in beeld vertraagt. Een gelinkt programma krijgt `_linked`, zoals scene3d.js het onthoudt.
-export function programsPending(renderer) {
+// maxAgeMs (F4b): een programma dat al zo lang niet klaar meldt, telt niet meer (een driver die een nooit getekend programma niet afmaakt hield een
+// cutscene 8 s onder zwart, tot de time-out van de poort). `now` voor de test.
+export function programsPending(renderer, maxAgeMs = Infinity, now = (typeof performance !== 'undefined' ? performance.now() : Date.now())) {
   try {
     const list = renderer && renderer.info.programs ? renderer.info.programs : [];
     const gl = renderer.getContext();
@@ -19,7 +21,9 @@ export function programsPending(renderer) {
       if (p._linked) continue;
       let ready;
       try { ready = linkExt ? !!gl.getProgramParameter(p.program, linkExt.COMPLETION_STATUS_KHR) : p.isReady(); } catch (e) { ready = true; }
-      if (ready) p._linked = true; else n++;
+      if (ready) { p._linked = true; continue; }
+      if (p._seenAt === undefined) p._seenAt = now;
+      if (now - p._seenAt <= maxAgeMs) n++;
     }
     return n;
   } catch (e) { return 0; }

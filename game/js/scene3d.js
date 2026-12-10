@@ -2152,14 +2152,22 @@ function stepPrewarm(world) {
 // How many of the prewarmed buildings are still to be built. The boot screen
 // (main.js) waits for this and for streamPending() before it lets the player in,
 // so the first seconds in the start area have no mesh building on the main thread.
-export function prewarmPending() {
+// maxR (F4b): only the buildings within this distance of their spot (the cutscene gate waits for the near ring; the list is sorted nearest first,
+// so the near part is built first and the rest may come after the cut).
+export function prewarmPending(maxR = Infinity) {
   let n = 0;
   for (const s of prewarmSpots) {
     if (s.done) continue;
     if (!s.list) { n++; continue; } // the list is built on the next update3D
-    for (const [, b] of s.list) if (!buildingMeshes.has(b) && !prefetchedBuildings.has(b)) n++;
+    for (const [d, b] of s.list) { if (d > maxR) break; if (!buildingMeshes.has(b) && !prefetchedBuildings.has(b)) n++; }
   }
   return n;
+}
+// F4b (#1460): start compiling (in the background, dosed) the programs of an object that is not in the scene yet, e.g. the set and the cast of a
+// cutscene that is about to play (cutscenehost.js prepareScript) or that was just built under the gate. Its textures go in the upload queue too.
+export function warmProgramsOf(obj) {
+  if (!renderer || !obj) return false;
+  try { obj.updateMatrixWorld(true); precompile(obj); meshTexturesReady(obj); return true; } catch (e) { console.warn('programmas voorwarmen', e); return false; }
 }
 
 // Compile (and link) every shader program the scene uses now, while the boot
@@ -2455,7 +2463,8 @@ function syncRoads(world, px, py) {
       // één weg mag altijd. Een heavy weg (surfaces ontbreken of civiele werken hier) kost honderden ms: alleen op een verder
       // leeg frame, en met rust tussen twee heavy beurten (roadHeavyGate, roadbudget.js); anders schuift hij door (heavyDeferred).
       const heavy = !r._geoRoad || (r.z && r._geoStruct === undefined);
-      if (heavy && !coveredLoading && !roadHeavyGate.allowed(built, streamStat.r, performance.now())) { roadSyncStats.heavyDeferred++; deferred = true; continue; }
+      // F4b: onder het zwart van een cutscenepoort (jumpLoading) wordt evenmin getekend: dan ook geen rust tussen twee zware wegen (Bourtange: tientallen)
+      if (heavy && !coveredLoading && !jumpLoading && !roadHeavyGate.allowed(built, streamStat.r, performance.now())) { roadSyncStats.heavyDeferred++; deferred = true; continue; }
       if (!roadBuildAllowed(built, performance.now(), deadline, cap)) { roadSyncStats.deadlineStops++; break; }
       if (heavy) roadSyncStats.heavyBuilt++;
       coldRoads.delete(r);
@@ -3969,7 +3978,8 @@ function stepTextureWarm() {
 // de camera)? Het laadscherm, de wachtpoort van een sprong, de benchmark en de cutscenepoort wachten hierop; de probe leest het ook.
 const READY_TILE_R = 400, READY_POP_R = 70;
 let lastPedRange = 0;
-export function readyCounts(world) {
+// opts.programMaxAgeMs (F4b): de cutscenepoort telt een programma dat langer niet klaar meldt niet meer mee (programwarm.js programsPending)
+export function readyCounts(world, opts = null) {
   const m = world && world.map, pl = hoofdspeler(world), f = (world && world.streamFocus) || pl;
   const hasFocus = !!f && Number.isFinite(f.x) && Number.isFinite(f.y);   // early in the boot (or in a probe) there may be no player and no stream focus yet: nothing near it to wait for
   const fx = hasFocus ? f.x : 0, fy = hasFocus ? f.y : 0;
@@ -3977,7 +3987,7 @@ export function readyCounts(world) {
     tilesMissing: () => (hasFocus && m && m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(fx, fy, READY_TILE_R)).length : 0),
     tileQueue: () => (hasFocus && m && m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, { x: fx, y: fy }, READY_TILE_R) : 0),
     buildings: () => streamStat.b, roads: () => streamStat.r, prewarm: prewarmPending, countryside: countrysideQueued,
-    programs: () => programsPending(renderer), compileQueue: () => compileQueue.size, linkPending: () => linkPending.size, textures: () => texWarm.pending(),
+    programs: () => programsPending(renderer, opts && opts.programMaxAgeMs > 0 ? opts.programMaxAgeMs : Infinity), compileQueue: () => compileQueue.size, linkPending: () => linkPending.size, textures: () => texWarm.pending(),
     far: () => (farLod && farLod.stats ? farLod.stats.queued : 0),
     rigsWaiting: () => (modularWaiting() ? 1 : 0),
     peopleMissing: () => { let n = 0; if (hasFocus && lastPedRange > 0) for (const p of world.pedestrians || []) if (!pedMeshes.has(p) && !_pedFar.has(p) && Math.hypot(p.x - fx, p.y - fy) < Math.min(lastPedRange, READY_POP_R)) n++; return n; },

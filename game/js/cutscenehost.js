@@ -1,6 +1,6 @@
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { getScene } from './scene3d.js';
+import { getScene, warmProgramsOf } from './scene3d.js';
 import { buildPersonMesh, seatPose, seatedY, releasePersonGeometry, speakMouth, TAMMO_APPEARANCE, ANITA_APPEARANCE, PERSON_RIG } from './models3d_people.js';
 import { jawFromLevel, lipsyncStep, babbleEnvelope } from './actorlife.js';
 import { buildKitchen } from './introkitchen3d.js';
@@ -577,6 +577,51 @@ function vehicleHit(w, x, y, z) {
   return false;
 }
 
+// F4b (#1460): de set en de cast van een scène die er zo aankomt, alvast bouwen (buiten de scène) en hun shaders laten compileren en linken
+// terwijl de speler er nog heen loopt (missions.js: de stap vóór een scènestap). three bewaart een programma per sleutel: als de echte scène
+// dezelfde soort materialen bouwt, zijn ze al gelinkt en hoeft de poort (cutsceneready.js) niet onder zwart op de GPU te wachten (gemeten:
+// 14 tot 20 nieuwe programma's voor een kamerset, 1 tot 3 s zwart). Alleen beeld, lokaal per speler: geen netwerk, geen spelstaat.
+// Het voorbeeld blijft bestaan tot de scène voorbij is, een andere scène wordt voorbereid of PREPARE_KEEP_MS verstreken is.
+export const PREPARE_KEEP_MS = 120000;
+let prepared = null; // { id, group, kit, timer }
+function releasePrepared(id = null) {
+  if (!prepared || (id != null && prepared.id !== id)) return;
+  const pr = prepared;
+  prepared = null;
+  if (pr.timer) clearTimeout(pr.timer);
+  try { if (pr.kit && typeof pr.kit.dispose === 'function') pr.kit.dispose(); disposeTree(pr.group); } catch (e) { devWarn('cutscenehost', e); /* alleen een voorbeeld */ }
+}
+export function preparedScript() { return prepared ? prepared.id : null; }
+export function prepareScript(w, def, { anchor = null } = {}) {
+  if (!def || !def.id) return false;
+  if (prepared && prepared.id === def.id) return true;
+  releasePrepared();
+  const p = w ? hoofdspeler(w) : null;
+  const a = anchor || (p ? { x: p.x, y: p.y, z: 0 } : { x: 0, y: 0, z: 0 });
+  const group = new THREE.Group();
+  group.name = 'cutprep-' + def.id;
+  let kit = null;
+  try {
+    for (const ac of Object.values(def.actors || {})) group.add(makeActor(ac.look));
+    for (const pr of Object.values(def.props || {})) {
+      const src = propSource(pr.kind);
+      const m = src ? worldProp(src, w) : DECOR_MAKERS[pr.kind] ? DECOR_MAKERS[pr.kind]() : null;
+      if (m) group.add(m);
+    }
+    const z = a.z || 0;
+    kit = def.set === 'keuken' ? buildKitchen(a.x, a.y, z) : def.set === 'kantoor' ? buildOffice(a.x, a.y, z) : def.set === 'serverkamer' ? buildServerRoom(a.x, a.y, z)
+      : def.set === 'loket' ? buildLoket(a.x, a.y, z) : def.set === 'omakeuken' ? buildOmaKitchen(a.x, a.y, z) : isRoomKind(def.set) ? buildRoom(def.set, a.x, a.y, z) : null;
+    if (kit) group.add(kit.group);
+  } catch (e) {
+    devWarn('cutscenehost', e);
+    try { if (kit && typeof kit.dispose === 'function') kit.dispose(); disposeTree(group); } catch (er) { /* niets */ }
+    return false;
+  }
+  if (!warmProgramsOf(group)) { try { if (kit && typeof kit.dispose === 'function') kit.dispose(); disposeTree(group); } catch (er) { /* niets */ } return false; }
+  prepared = { id: def.id, group, kit, timer: setTimeout(() => releasePrepared(def.id), PREPARE_KEEP_MS) };
+  return true;
+}
+
 export function playScript(w, def, { lines, duration, anchor, cine = {}, env: envIn = null, fit = null, replay = false, voices = null, realSet = true } = {}) {
   if (current) return false;
   const root = getScene();
@@ -688,6 +733,7 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   const ok = playCinematic({
     priority: 4, pause: true, letterbox: true, skippable: true, hideHud: true, hidePlayers: true, mumble: true,
     prewarm, jumps, shotPoses: cine.shotPoses || posesFromScene(useScene, at, sceneDur), // #1354: de scène begint pas als de wereld rond het hele shotpad klaar is
+    indoorSet: indoors && !real, // F4b: een gebouwde kamerset wacht niet op de straat buiten de wanden (cinematics.js readyEnv)
     ...cine, id: cine.id || useDef.id, duration: sceneDur, lines: sceneLines,
     // de stand van de muziek onder deze scène (sfx/cutmix.js): muziek in de scène-data, anders de tabel van de regie (sfx/cutmuziek.js)
     sceneId: useDef.id, ...(cine.music || useDef.music ? { music: cine.music || useDef.music } : {}),
@@ -733,6 +779,7 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
     },
     onEnd(skipped, replaced) {
       if (run) { run.dispose(); run = null; }
+      releasePrepared(def.id); // F4b: het voorbeeld van deze scène is niet meer nodig
       if (real) real.release();
       current = null;
       if (cardNow) setNameCard(null);
