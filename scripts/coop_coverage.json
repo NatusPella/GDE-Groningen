@@ -2037,6 +2037,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "offstagerun",
+   "reden": "Tegenstanders op papier buiten de geladen wereld (F3v, 0.70): draait alleen bij wie het spel opende (de host rekent de AI), ver en dichtbij tellen vanaf de dichtstbijzijnde speler in de sessie; gasten zien de wagen via de snapshot. Geen eigen netwerkbericht of opslag."
+  },
+  {
    "glob": "channelemblems",
    "reden": "Beeldmerken van de radiozenders (F3q, 0.70): pure tekenfuncties voor de zenderkaart en het wiel op het eigen scherm. De zenderkeuze zelf gaat via de radio (de bestuurder kiest); dit bestand heeft geen spelstaat of netwerk."
   },

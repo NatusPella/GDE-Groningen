@@ -1087,3 +1087,8 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Een E of O van een gast binnen 1,5 s plus de eigen rtt na de vorige druk die iets omzette, telt als dezelfde druk: de gastheer doet dan niets.
 - Iets omzetten is: in- of uitstappen als bestuurder, meerijder of in de trein; een E-actie in een boerderijmachine; het laatste kaartje in de bus; de busdeuren (aparte soort). Bij meer wachtende reizigers telt elke E een kaartje.
 - Wegvallen wist de onthouden druk. Helper: `coopgast.js recenteDruk`. Test: `scripts/multiplayerdubbeldruk_test.mjs`.
+
+### Tegenstanders buiten de geladen wereld (F3v, #1460)
+
+- Een vluchter of racer met een doel rijdt op papier verder langs het wegennet zodra hij meer dan 400 m van elke speler in de sessie is, en komt binnen 300 m van een speler weer op de weg. De host rekent dit; gasten zien de wagen via de snapshot.
+- Valt iemand weg of sluit iemand later aan, dan rijdt de tegenstander gewoon verder; de afstand telt vanaf de dichtstbijzijnde speler.
