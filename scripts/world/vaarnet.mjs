@@ -24,6 +24,7 @@ import { worldToWgs } from '../../game/js/rdnew.js';
 import { createWaterIndex } from '../../game/js/waterindex.js';
 import { outsideDist } from '../../game/js/worldedge.js';
 import { laadHuizen } from '../lib/huizenindex.mjs';
+import { laadPaden } from '../lib/padenindex.mjs';
 import { worldDirUrl } from '../lib/worldlocator.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -31,6 +32,7 @@ export const CELL = 5;
 export const SEA_REACH = 250;
 const CS = 256; // cellen per brok
 export const HUIS_MARGE = 0.15; // m: ruimte tussen een ingevulde cel en de muur van een gebouw (afronding van de rechthoeken in vaarnet_fixes.json)
+export const PAD_MARGE = 1.5; // m: ruimte tussen een ingevulde cel en de middenlijn van een pad op maaiveld (de halve breedte van een fietspad plus wat)
 // de klasse en de boot waarmee ze worden gecontroleerd
 export const CLASS_KIND = { 1: 'kano', 2: 'sloep', 3: 'rondvaart', 4: 'binnenvaart' };
 
@@ -41,7 +43,7 @@ const NCX = Math.ceil(GW / CS), NCY = Math.ceil(GH / CS);
 // ------------------------------------------------------------------ raster
 
 export class Raster {
-  constructor() { this.chunks = new Array(NCX * NCY).fill(null); this.obs = new Map(); this.list = []; this.rings = new Map(); this.dammen = []; this.huizen = null; }
+  constructor() { this.chunks = new Array(NCX * NCY).fill(null); this.obs = new Map(); this.list = []; this.rings = new Map(); this.dammen = []; this.huizen = null; this.paden = null; }
   // ligt de cel op een dam (game/vaarnet_fixes.json `dammen`: [x, y, straal, naam]): land dat closeGaps niet tot water mag maken (#349)
   onDam(cx, cy) {
     if (!this.dammen.length) return false;
@@ -54,6 +56,17 @@ export class Raster {
     if (!this.huizen) return false;
     const [x, y] = cellXY(cx, cy), h = CELL / 2 + HUIS_MARGE;
     return this.huizen.raakt([[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]]);
+  }
+  // ligt (een rand van PAD_MARGE m rond) de cel op een fiets- of voetpad op maaiveld waar de kaart droog is: daar is een dam of een duiker,
+  // geen open water (F3y, #1460: het gat onder de Waddenweg in Delfzijl lag over het fietspad langs de Langelaan, en de auto viel erin)
+  opPad(cx, cy) {
+    if (!this.paden) return false;
+    const [x, y] = cellXY(cx, cy), h = CELL / 2 + PAD_MARGE;
+    return this.paden.raakt([[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]]);
+  }
+  // raakt de veelhoek van een waterstuk dat het vaarnet toevoegt een gebouw (#362) of (paden) een pad op maaiveld (F3y)
+  blokkeert(P, paden = true) {
+    return !!((this.huizen && this.huizen.raakt(P)) || (paden && this.paden && this.paden.raakt(P)));
   }
   chunk(cx, cy, make = false) {
     const k = (cy >> 8) * NCX + (cx >> 8);
@@ -80,6 +93,7 @@ export class Raster {
 export const cellOf = (x, y) => [Math.floor((x - X0) / CELL), Math.floor((y - Y0) / CELL)];
 export const cellXY = (cx, cy) => [X0 + (cx + 0.5) * CELL, Y0 + (cy + 0.5) * CELL];
 const id = (cx, cy) => cy * GW + cx;
+export const cellId = id; // (de sleutel van R.obs, voor tests)
 
 export function fillPolygon(R, pts, v) {
   let y0 = Infinity, y1 = -Infinity;
@@ -211,7 +225,9 @@ export async function buildRaster({ worldDir = worldDirUrl(), city = true, fixes
   const byName = new Map();
   for (const w of water) if (w.kind === 'meer' && w.name) byName.set(w.name, (byName.get(w.name) || 0) + polyArea(w.pts));
   const R = new Raster();
-  R.huizen = await laadHuizen(worldDir ? (typeof worldDir === 'string' ? worldDir : fileURLToPath(worldDir)) : fileURLToPath(new URL('../../game/world/', import.meta.url)));
+  const tegelDir = worldDir ? (typeof worldDir === 'string' ? worldDir : fileURLToPath(worldDir)) : fileURLToPath(new URL('../../game/world/', import.meta.url));
+  R.huizen = await laadHuizen(tegelDir);
+  R.paden = await laadPaden(tegelDir);
   const navPolys = []; // de polygonen van het raster, voor de lijn van een tak (vaarnet_graph.mjs dryAt)
   for (const w of water) {
     if (w.pts.length < 3) continue;
@@ -347,7 +363,7 @@ export function widenMainWaterways(R) {
           let dam = false;
           for (let q = 1; q < k && !dam; q++) dam = R.onDam(cx + dx * q, cy + dy * q);
           // (en geen gebouw: de route van een boot loopt niet door een huis, #362)
-          if (!dam) for (let q = 1; q < k; q++) if (!R.opHuis(cx + dx * q, cy + dy * q)) fill.push([cx + dx * q, cy + dy * q]);
+          if (!dam) for (let q = 1; q < k; q++) if (!R.opHuis(cx + dx * q, cy + dy * q) && !R.opPad(cx + dx * q, cy + dy * q)) fill.push([cx + dx * q, cy + dy * q]);
           break;
         }
       }
@@ -399,7 +415,7 @@ export function closeGaps(R) {
       for (let k = 1; k <= K && !b; k++) { const v = R.get(cx + dx * k, cy + dy * k); if ((v & 7) >= 2) b = v; }
       if (a && b) best = Math.max(best, Math.min(a & 7, b & 7));
     }
-    if (best > cur && !R.onDam(cx, cy) && !R.opHuis(cx, cy)) fill.push([cx, cy, best]);
+    if (best > cur && !R.onDam(cx, cy) && !R.opHuis(cx, cy) && !R.opPad(cx, cy)) fill.push([cx, cy, best]);
   };
   // rasterruis: één gesloten cel tussen twee open
   for (let ci = 0; ci < R.chunks.length; ci++) {
@@ -454,7 +470,7 @@ export function clusterGaps(R, minCells = 12) {
 // De rechthoek [x, y, lengte, breedte, hoek, nav] om een groep cellen, op hun hoofdrichting. Raakt hij een gebouw (de
 // rechthoek om een bocht of een schuin kanaal dekt veel land, #362), dan wordt de groep langs de lengte doormidden gedeeld,
 // tot elk stuk vrij is; een cel die dan nog een gebouw raakt valt weg (closeGaps vult zulke cellen niet meer in).
-function gatenVan(R, cells) {
+function gatenVan(R, cells, paden = true) {
   const P = cells.map(([cx, cy]) => cellXY(cx, cy));
   let mx = 0, my = 0;
   for (const p of P) { mx += p[0]; my += p[1]; }
@@ -468,10 +484,10 @@ function gatenVan(R, cells) {
   const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
   const r1 = (q) => Math.round(q * 10) / 10;
   const g = [r1(mx + cu * c - cv * s), r1(my + cu * s + cv * c), r1(u1 - u0 + CELL), r1(v1 - v0 + CELL), Math.round(ang * 1000) / 1000, Math.min(...cells.map((q) => q[2]))];
-  if (!R.huizen || !R.huizen.raakt(gatPolygon(g))) return [g];
+  if (!R.blokkeert(gatPolygon(g), paden)) return [g];
   if (cells.length === 1) return [];
   const order = cells.map((q, i) => i).sort((a, b) => U[a] - U[b] || a - b), half = order.length >> 1;
-  return [...gatenVan(R, order.slice(0, half).map((i) => cells[i])), ...gatenVan(R, order.slice(half).map((i) => cells[i]))];
+  return [...gatenVan(R, order.slice(0, half).map((i) => cells[i]), paden), ...gatenVan(R, order.slice(half).map((i) => cells[i]), paden)];
 }
 
 // ------------------------------------------------------------------ zee
@@ -821,13 +837,13 @@ export function zeeVerbinding(R, [x, y], q, lab) {
       queue.push([nx, ny]);
     }
   }
-  if (!goal) return vrijeStukken(R, g).map((p) => [...p, lab]);
+  if (!goal) return vrijeStukken(R, g, false).map((p) => [...p, lab]);
   const rd = Math.round(SEA_TONGUE.link / 2 / CELL), set = new Map();
   for (let k = at(goal[0], goal[1]); k >= 0; k = prev[k]) {
     const px = x0 + (k % w), py = y0 + Math.floor(k / w);
     for (let a = -rd; a <= rd; a++) for (let b = -rd; b <= rd; b++) if (a * a + b * b <= rd * rd && !blocked(px + a, py + b)) set.set(id(px + a, py + b), [px + a, py + b, 4]);
   }
-  return gatenVan(R, [...set.values()]).map((p) => [...p, lab]);
+  return gatenVan(R, [...set.values()], false).map((p) => [...p, lab]);
 }
 export function seaTongues({ R, P }) {
   const coast = coastIndex(P.edge), out = [];
@@ -991,11 +1007,11 @@ export function autoLinks(R, comp, cls, { minCells = 300, maxGap = 25, width = 8
 
 // De stukken van een rechthoek [x, y, lengte, breedte, hoek, nav] die geen gebouw raken: een rechthoek die er een raakt
 // wordt langs de lengte doormidden gedeeld (#362); wat bij een lengte van een cel nog raakt, valt weg.
-export function vrijeStukken(R, g) {
-  if (!R.huizen || !R.huizen.raakt(gatPolygon(g))) return [g];
+export function vrijeStukken(R, g, paden = true) {
+  if (!R.blokkeert(gatPolygon(g), paden)) return [g];
   if (g[2] <= CELL) return [];
   const [x, y, L, W, a, nav] = g, c = Math.cos(a), s = Math.sin(a), r1 = (q) => Math.round(q * 10) / 10;
-  return [-1, 1].flatMap((d) => vrijeStukken(R, [r1(x + d * L / 4 * c), r1(y + d * L / 4 * s), r1(L / 2), W, a, nav]));
+  return [-1, 1].flatMap((d) => vrijeStukken(R, [r1(x + d * L / 4 * c), r1(y + d * L / 4 * s), r1(L / 2), W, a, nav], paden));
 }
 
 if (process.argv[1] && process.argv[1].endsWith('vaarnet.mjs')) {
