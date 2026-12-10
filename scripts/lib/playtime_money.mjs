@@ -6,6 +6,7 @@
 import { START_MONEY } from '../../game/js/economy.js';
 import { BRONNEN, VERDELING, KOSTEN } from './economiesim.mjs';
 import { stepPay } from '../../game/js/story_pay.js';
+import { milestoneBonusFor } from '../../game/js/story_pace.js';
 
 // netto per vrij uur: de bronnen zonder verhaalmissies en revanches, gewogen naar de verdeling van economiesim.mjs, minus de kosten per uur
 export function sideRatePerHour() {
@@ -61,7 +62,8 @@ export function simulateMoney({ steps, rows, profile, wish, rewardKey = 'reward'
     const cost = s.cost || 0;
     // een missie betaalt zijn beloning, een activiteit zijn STEP_PAY (story_pay.js); een bijbaanstap verdient daarnaast zijn rondes (5,5 minuten per ronde tegen het vrije uurtarief)
     const jobPay = s.goal && s.goal.type === 'sideJob' ? Math.max(1, Math.floor(s.goal.rounds || 1)) * (5.5 / 60) * rate : 0;
-    const pay = s.kind === 'mission' ? (rewardKey === 'minReward' ? (s.minReward ?? s.reward ?? 0) : (s.reward ?? 0)) : stepPay(s) + jobPay;
+    // F3g (0.70): de mijlpaalbonus bij de hoofdstukkaart (story_pace.js MILESTONE_BONUS)
+    const pay = (s.kind === 'mission' ? (rewardKey === 'minReward' ? (s.minReward ?? s.reward ?? 0) : (s.reward ?? 0)) : stepPay(s) + jobPay) + milestoneBonusFor(s.id);
     const side = (free / 60) * rate;
     const living = ((mins + free) / 60) * COST_PER_HOUR;
     if (cost) low = Math.min(low, money - cost);
@@ -79,7 +81,7 @@ export function simulateMoney({ steps, rows, profile, wish, rewardKey = 'reward'
       if (x.cost && !x.optional) { reserveVerloop = Math.max(0, -tussen); break; } // alleen het tekort bovenop de kosten zelf (die zitten al in reserve)
       const fx = profile.side >= 1 ? 0 : (rx.typ * profile.side) / (1 - profile.side);
       const jp = x.goal && x.goal.type === 'sideJob' ? Math.max(1, Math.floor(x.goal.rounds || 1)) * (5.5 / 60) * rate : 0;
-      const px = x.kind === 'mission' ? (rewardKey === 'minReward' ? (x.minReward ?? x.reward ?? 0) : (x.reward ?? 0)) : stepPay(x) + jp;
+      const px = (x.kind === 'mission' ? (rewardKey === 'minReward' ? (x.minReward ?? x.reward ?? 0) : (x.reward ?? 0)) : stepPay(x) + jp) + milestoneBonusFor(x.id);
       tussen += px + (fx / 60) * rate - ((rx.typ + fx) / 60) * COST_PER_HOUR;
     }
     while (queue.length && money - queue[0].prijs >= reserve + reserveVerloop) {

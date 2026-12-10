@@ -57,7 +57,7 @@ import { getSideJobList } from './sidejobs.js';
 import { sideJobPlek } from './bijbaananker.js';
 import { applySwitchHook } from './karakterbonus.js';
 import { stepPay } from './story_pay.js';
-import { milestoneCard } from './story_pace.js';
+import { milestoneCard, MILESTONE_BONUS } from './story_pace.js';
 import { chapterOf as planChapterOf, CHAPTERS as PLAN_CHAPTERS, chapterLabel } from './storysteps.js';
 import { showBigMoment, rijdendVan } from './bigmoment.js';
 import { getGaragesForRender } from './garages.js';
@@ -474,7 +474,13 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   if (!quiet && !skipped) {
     const ch = planChapterOf(step.id);
     const card = milestoneCard(step.id, ch, (PLAN_CHAPTERS[ch] || {}).title || '');
-    if (card && !state.flags.has('mijlpaal:' + card.id)) { state.flags.add('mijlpaal:' + card.id); rt.milestonePending = card; }
+    if (card && !state.flags.has('mijlpaal:' + card.id)) {
+      state.flags.add('mijlpaal:' + card.id);
+      rt.milestonePending = card;
+      // F3g (0.70): de mijlpaal geeft echt iets, klein en op de eigen portemonnee (#1391); de vlag hierboven zorgt dat het één keer gebeurt
+      const bonus = scaleIncome(MILESTONE_BONUS);
+      if (bonus > 0) { world.money += bonus; world.addMessage(`Mijlpaal ${card.titel}: €${bonus}`, 4); }
+    }
   }
   if (!quiet && step.kind === 'activity' && step.done) {
     // "Even onderduiken": the scene and text of the option the player picked
