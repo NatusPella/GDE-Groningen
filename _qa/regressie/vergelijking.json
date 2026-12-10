@@ -1,0 +1,298 @@
+{
+ "datum": "2026-11-23 22:38",
+ "commit": "e24cbae81f",
+ "refBron": {
+  "datum": "2026-11-23",
+  "commit": "e24cbae81f",
+  "formaat": "1920x1080",
+  "punten": {
+   "filmpje-opening-a": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "filmpje-opening-b": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "stad": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "grote-markt": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "martinitoren": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "appartement": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "garage": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "kaart": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "hud-rijden": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   },
+   "minimap": {
+    "datum": "2026-11-23",
+    "commit": "e24cbae81f",
+    "uit": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\regressie"
+   }
+  }
+ },
+ "refDir": "C:\\Users\\abuis\\gde-beeldreferentie\\camerapunten\\1920x1080",
+ "rijen": [
+  {
+   "id": "filmpje-opening-a",
+   "titel": "Openingsfilmpje, 2 s",
+   "soort": "filmpje",
+   "drempel": {
+    "minSsim": 0.85,
+    "maxSlecht": 0.05,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "filmpje-opening-b",
+   "titel": "Openingsfilmpje, 7 s",
+   "soort": "filmpje",
+   "drempel": {
+    "minSsim": 0.85,
+    "maxSlecht": 0.05,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "stad",
+   "titel": "De stad van boven",
+   "soort": "wereld",
+   "drempel": {
+    "minSsim": 0.88,
+    "maxSlecht": 0.03,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "grote-markt",
+   "titel": "Grote Markt",
+   "soort": "wereld",
+   "drempel": {
+    "minSsim": 0.9,
+    "maxSlecht": 0.02,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "martinitoren",
+   "titel": "Martinitoren",
+   "soort": "wereld",
+   "drempel": {
+    "minSsim": 0.9,
+    "maxSlecht": 0.02,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "appartement",
+   "titel": "Appartement van Tammo en Tessa (House of Groningen, Paddepoel)",
+   "soort": "wereld",
+   "drempel": {
+    "minSsim": 0.9,
+    "maxSlecht": 0.02,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "garage",
+   "titel": "Garage (pauzemenu)",
+   "soort": "menu",
+   "drempel": {
+    "minSsim": 0.9,
+    "maxSlecht": 0.02,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "kaart",
+   "titel": "Kaart, zoom 3 rond de Martinitoren",
+   "soort": "kaart",
+   "drempel": {
+    "minSsim": 0.9,
+    "maxSlecht": 0.02,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "hud-rijden",
+   "titel": "HUD tijdens het rijden (Escapade, stilstaand)",
+   "soort": "rijden",
+   "drempel": {
+    "minSsim": 0.88,
+    "maxSlecht": 0.04,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": null,
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "minimap",
+   "titel": "Minikaart (uitsnede van de HUD)",
+   "soort": "rijden",
+   "drempel": {
+    "minSsim": 0.92,
+    "maxSlecht": 0.03,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "gelijk",
+   "ssim": 1,
+   "aandeelSlecht": 0,
+   "maxKleur": 0,
+   "redenen": [],
+   "regio": {
+    "x": 0.028125,
+    "y": 0.6711226851851851,
+    "w": 0.15625,
+    "h": 0.2777777777777778
+   },
+   "maat": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "laadscherm",
+   "titel": "Laadscherm (reizen naar de Martinitoren)",
+   "soort": "laadscherm",
+   "drempel": {
+    "minSsim": 0.9,
+    "maxSlecht": 0.02,
+    "blokSsim": 0.75,
+    "blokKleur": 24
+   },
+   "staat": "fout",
+   "redenen": [
+    "ls.done is not a function"
+   ]
+  }
+ ],
+ "afwijkend": 0,
+ "nieuw": 0,
+ "ontbreekt": 0,
+ "fouten": 1
+}

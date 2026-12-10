@@ -1,0 +1,12 @@
+[2026-11-23 23:00:10] modus lijst, 15 item(s), 1920x1080
+[2026-11-23 23:00:10] slot electron-1 genomen (hertest-lijst) na 0 s
+[2026-11-23 23:00:10] start electron.exe . --windowed --stil ... (limiet 30 min)
+[2026-11-23 23:01:10] hartslag 1.0 min: pid 8172, 6 regels, laatste: [renderer] [hertest-lijst] hartslag 53 (js/errorlog.js:159) | 1 beeld(en)
+[2026-11-23 23:02:10] hartslag 2.0 min: pid 8172, 15 regels, laatste: [renderer] [hertest-lijst] hartslag 113 (js/errorlog.js:159) | 5 beeld(en)
+[2026-11-23 23:03:10] hartslag 3.0 min: pid 8172, 25 regels, laatste: [renderer] [hertest-lijst] item 1189 duifprompt (js/errorlog.js:159) | 10 beeld(en)
+[2026-11-23 23:04:10] hartslag 4.0 min: pid 8172, 35 regels, laatste: [renderer] [hertest-lijst] item 882 taxirit (js/errorlog.js:159) | 15 beeld(en)
+[2026-11-23 23:05:10] hartslag 5.0 min: pid 8172, 42 regels, laatste: [renderer] [hertest-lijst] hartslag 293 (js/errorlog.js:159) | 21 beeld(en)
+[2026-11-23 23:05:33] klaar: exit 0 na 5.38 min
+[2026-11-23 23:05:33] slot electron-1 vrijgegeven
+[2026-11-23 23:05:34] pagina: verslag ontvangen; exit 0
+[2026-11-23 23:05:37] 21 beeld(en) naar jpg (kwaliteit ~85)

@@ -1,0 +1,24 @@
+
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+[smoke] {"ready":true,"canvas":true,"version":"v0.65.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"resume,exit,resume,resume,save,saves,menu,exit,restart,load,new,cancel,coop-load-go,coop-load-cancel,coop-new-go,coop-new-cancel","fullscreenToggle":true}
+[renderer] [hertest] scene 952 (js/errorlog.js:159)
+[renderer] [hertest] beat 46 (js/errorlog.js:159)
+[renderer] [hertest] beat 51 (js/errorlog.js:159)
+[renderer] [hertest] scene 1053 (js/errorlog.js:159)
+[renderer] [hertest] beat 56 (js/errorlog.js:159)
+[renderer] [hertest] beat 61 (js/errorlog.js:159)
+[renderer] [hertest] beat 66 (js/errorlog.js:159)
+[renderer] [hertest] scene 1075 (js/errorlog.js:159)
+[renderer] [hertest] beat 71 (js/errorlog.js:159)
+[renderer] [hertest] beat 76 (js/errorlog.js:159)
+[renderer] [hertest] beat 81 (js/errorlog.js:159)
+[renderer] [hertest] scene 1079 (js/errorlog.js:159)
+[renderer] [hertest] beat 86 (js/errorlog.js:159)
+[renderer] [hertest] beat 91 (js/errorlog.js:159)
+[renderer] [hertest] beat 96 (js/errorlog.js:159)
+[renderer] [hertest] scene 1141 (js/errorlog.js:159)
+[renderer] [hertest] beat 101 (js/errorlog.js:159)
+[renderer] [hertest] beat 106 (js/errorlog.js:159)
+[renderer] [hertest] beat 111 (js/errorlog.js:159)
+[renderer] [hertest] beat 116 (js/errorlog.js:159)
+[perf-script] undefined

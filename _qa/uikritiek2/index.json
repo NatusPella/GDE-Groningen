@@ -1,0 +1,8756 @@
+{
+ "gemaakt": "2026-11-24T03:51:53.365Z",
+ "uitMap": "C:\\Users\\abuis\\GIT\\GDE-Groningen\\.claude\\worktrees\\agent-ae18073f807d75715\\_qa\\uikritiek2",
+ "resoluties": [
+  {
+   "id": "720p",
+   "w": 1280,
+   "h": 720,
+   "uiScale": 1
+  },
+  {
+   "id": "1080p",
+   "w": 1920,
+   "h": 1080,
+   "uiScale": 1
+  },
+  {
+   "id": "ui15",
+   "w": 1920,
+   "h": 1080,
+   "uiScale": 1.5
+  }
+ ],
+ "schermen": [
+  {
+   "scherm": "pauze-spel",
+   "titel": "Pauzemenu: Spel",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-spel_720p.jpg",
+    "pauze-spel_1080p.jpg",
+    "pauze-spel_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 472,
+     "tekstmassaBoven": false,
+     "elementen": 163,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 530,
+     "tekstmassaBoven": false,
+     "elementen": 173,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1
+    },
+    "ui15": {
+     "tekens": 530,
+     "tekstmassaBoven": false,
+     "elementen": 173,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-todo",
+   "titel": "Pauzemenu: Activiteiten",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-todo_720p.jpg",
+    "pauze-todo_1080p.jpg",
+    "pauze-todo_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 1833,
+     "tekstmassaBoven": true,
+     "elementen": 353,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 8,
+       "voorbeelden": [
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "6"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "2"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "32"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "0"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "0"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "9"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "4"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "5"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 9
+    },
+    "1080p": {
+     "tekens": 1891,
+     "tekstmassaBoven": true,
+     "elementen": 363,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 8,
+       "voorbeelden": [
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "6"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "2"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "32"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "0"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "0"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "9"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "4"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "5"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 10
+    },
+    "ui15": {
+     "tekens": 1891,
+     "tekstmassaBoven": true,
+     "elementen": 363,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 8,
+       "voorbeelden": [
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "6"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "2"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "32"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "0"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "0"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "9"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "4"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.05,
+         "grens": 4.5,
+         "text": "5"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 10
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-loopbaan",
+   "titel": "Pauzemenu: Loopbanen",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-loopbaan_720p.jpg",
+    "pauze-loopbaan_1080p.jpg",
+    "pauze-loopbaan_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 973,
+     "tekstmassaBoven": false,
+     "elementen": 285,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 1049,
+     "tekstmassaBoven": false,
+     "elementen": 296,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "span.ds-z-balk__vul",
+         "w": 186,
+         "h": 16
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 2
+    },
+    "ui15": {
+     "tekens": 1049,
+     "tekstmassaBoven": false,
+     "elementen": 296,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "span.ds-z-balk__vul",
+         "w": 186,
+         "h": 16
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 2
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-visboek",
+   "titel": "Pauzemenu: Visboek",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-visboek_720p.jpg",
+    "pauze-visboek_1080p.jpg",
+    "pauze-visboek_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 2448,
+     "tekstmassaBoven": true,
+     "elementen": 327,
+     "soorten": {
+      "overlap": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "a": "b",
+         "b": "span.mut",
+         "px": 1105,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 21,
+       "voorbeelden": [
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 23
+    },
+    "1080p": {
+     "tekens": 2520,
+     "tekstmassaBoven": true,
+     "elementen": 338,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 21,
+       "voorbeelden": [
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 23
+    },
+    "ui15": {
+     "tekens": 2520,
+     "tekstmassaBoven": true,
+     "elementen": 338,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 21,
+       "voorbeelden": [
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z1",
+         "ratio": 3.67,
+         "grens": 4.5,
+         "text": "Gewoon"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z4",
+         "ratio": 1.3,
+         "grens": 4.5,
+         "text": "Legendarisch"
+        },
+        {
+         "sel": "span.z.z3",
+         "ratio": 1.25,
+         "grens": 4.5,
+         "text": "Zeldzaam"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 23
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-streken",
+   "titel": "Pauzemenu: Cheats",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-streken_720p.jpg",
+    "pauze-streken_1080p.jpg",
+    "pauze-streken_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 2103,
+     "tekstmassaBoven": true,
+     "elementen": 210,
+     "soorten": {
+      "overlap": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "a": "span.nm",
+         "b": "button.m-bg",
+         "px": 2278,
+         "fractie": 0.4
+        },
+        {
+         "a": "span.mut",
+         "b": "button.m-bg",
+         "px": 2062,
+         "fractie": 0.36
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 8,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 15
+    },
+    "1080p": {
+     "tekens": 2515,
+     "tekstmassaBoven": true,
+     "elementen": 226,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 8,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 14
+    },
+    "ui15": {
+     "tekens": 2515,
+     "tekstmassaBoven": true,
+     "elementen": 226,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 8,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 14
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-settings-video",
+   "titel": "Pauzemenu: Instellingen > video",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-settings-video_720p.jpg",
+    "pauze-settings-video_1080p.jpg",
+    "pauze-settings-video_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 1213,
+     "tekstmassaBoven": false,
+     "elementen": 204,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 3,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 7,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row.pm-rowfull",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 10
+    },
+    "1080p": {
+     "tekens": 1433,
+     "tekstmassaBoven": false,
+     "elementen": 220,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 3,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 7,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row.pm-rowfull",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 11
+    },
+    "ui15": {
+     "tekens": 1433,
+     "tekstmassaBoven": false,
+     "elementen": 220,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 3,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 7,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row.pm-rowfull",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 11
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-settings-sound",
+   "titel": "Pauzemenu: Instellingen > sound",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-settings-sound_720p.jpg",
+    "pauze-settings-sound_1080p.jpg",
+    "pauze-settings-sound_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 1822,
+     "tekstmassaBoven": true,
+     "elementen": 274,
+     "soorten": {
+      "overlap": {
+       "aantal": 3,
+       "voorbeelden": [
+        {
+         "a": "button.ds-z-rij.pm-channel.ds-z-rij--uit",
+         "b": "button.m-bg",
+         "px": 4295,
+         "fractie": 0.76
+        },
+        {
+         "a": "span.ds-z-rij__sub",
+         "b": "button.m-bg",
+         "px": 864,
+         "fractie": 0.15
+        },
+        {
+         "a": "span.ds-z-chip",
+         "b": "button.m-bg",
+         "px": 1258,
+         "fractie": 0.68
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 6,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 37,
+         "h": 21
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row.pm-afhankelijk",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 12
+    },
+    "1080p": {
+     "tekens": 2163,
+     "tekstmassaBoven": true,
+     "elementen": 292,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 6,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "span.pm-subtxt",
+         "ratio": 1,
+         "grens": 3,
+         "text": "Rustig an, rustig an."
+        },
+        {
+         "sel": "b",
+         "ratio": 2.61,
+         "grens": 3,
+         "text": "Tammo:"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row.pm-afhankelijk",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 12
+    },
+    "ui15": {
+     "tekens": 2163,
+     "tekstmassaBoven": true,
+     "elementen": 292,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 6,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        },
+        {
+         "sel": "input.m-sw",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "span.pm-subtxt",
+         "ratio": 1,
+         "grens": 3,
+         "text": "Rustig an, rustig an."
+        },
+        {
+         "sel": "b",
+         "ratio": 2.61,
+         "grens": 3,
+         "text": "Tammo:"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row.pm-afhankelijk",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 12
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-settings-moeilijkheid",
+   "titel": "Pauzemenu: Instellingen > moeilijkheid",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-settings-moeilijkheid_720p.jpg",
+    "pauze-settings-moeilijkheid_1080p.jpg",
+    "pauze-settings-moeilijkheid_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 2946,
+     "tekstmassaBoven": true,
+     "elementen": 339,
+     "soorten": {
+      "overlap": {
+       "aantal": 3,
+       "voorbeelden": [
+        {
+         "a": "div.m-li.pm-row",
+         "b": "button.m-bg",
+         "px": 2326,
+         "fractie": 0.41
+        },
+        {
+         "a": "output",
+         "b": "button.m-bg",
+         "px": 836,
+         "fractie": 0.32
+        },
+        {
+         "a": "button",
+         "b": "button.m-bg",
+         "px": 258,
+         "fractie": 0.36
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 18,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 22
+    },
+    "1080p": {
+     "tekens": 3391,
+     "tekstmassaBoven": true,
+     "elementen": 365,
+     "soorten": {
+      "overlap": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "a": "b",
+         "b": "span.mut",
+         "px": 2836,
+         "fractie": 1
+        },
+        {
+         "a": "b",
+         "b": "span.mut",
+         "px": 2393,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 18,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 22
+    },
+    "ui15": {
+     "tekens": 3391,
+     "tekstmassaBoven": true,
+     "elementen": 365,
+     "soorten": {
+      "overlap": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "a": "b",
+         "b": "span.mut",
+         "px": 2836,
+         "fractie": 1
+        },
+        {
+         "a": "b",
+         "b": "span.mut",
+         "px": 2393,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 18,
+       "voorbeelden": [
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        },
+        {
+         "sel": "div.m-li.pm-row",
+         "text": ""
+        }
+       ]
+      }
+     },
+     "totaal": 22
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-boerderij-overzicht",
+   "titel": "Pauzemenu: Land en bedrijf > overzicht",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-boerderij-overzicht_720p.jpg",
+    "pauze-boerderij-overzicht_1080p.jpg",
+    "pauze-boerderij-overzicht_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 397,
+     "tekstmassaBoven": false,
+     "elementen": 130,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "1080p": {
+     "tekens": 455,
+     "tekstmassaBoven": false,
+     "elementen": 140,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "ui15": {
+     "tekens": 455,
+     "tekstmassaBoven": false,
+     "elementen": 140,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-boerderij-boerderij",
+   "titel": "Pauzemenu: Land en bedrijf > boerderij",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-boerderij-boerderij_720p.jpg",
+    "pauze-boerderij-boerderij_1080p.jpg",
+    "pauze-boerderij-boerderij_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 1949,
+     "tekstmassaBoven": true,
+     "elementen": 336,
+     "soorten": {
+      "overlap": {
+       "aantal": 21,
+       "voorbeelden": [
+        {
+         "a": "svg",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 456,
+         "fractie": 1
+        },
+        {
+         "a": "svg",
+         "b": "svg",
+         "px": 179,
+         "fractie": 0.7
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 1186,
+         "fractie": 0.2
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "span",
+         "px": 894,
+         "fractie": 0.46
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 409,
+         "fractie": 0.9
+        },
+        {
+         "a": "svg",
+         "b": "b",
+         "px": 132,
+         "fractie": 0.29
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p",
+         "px": 4227,
+         "fractie": 0.65
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 456,
+         "fractie": 1
+        },
+        {
+         "a": "svg",
+         "b": "p.mut",
+         "px": 367,
+         "fractie": 0.8
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p",
+         "px": 4227,
+         "fractie": 0.65
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p.mut",
+         "px": 3553,
+         "fractie": 0.55
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 3841,
+         "fractie": 0.64
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "svg",
+         "px": 211,
+         "fractie": 0.82
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "span",
+         "px": 1969,
+         "fractie": 0.63
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "p",
+         "px": 1747,
+         "fractie": 0.29
+        },
+        {
+         "a": "li",
+         "b": "p",
+         "px": 8862,
+         "fractie": 0.68
+        },
+        {
+         "a": "li",
+         "b": "button.m-bt",
+         "px": 1161,
+         "fractie": 0.55
+        },
+        {
+         "a": "span.ds-z-chip.bd-chip",
+         "b": "p",
+         "px": 1827,
+         "fractie": 1
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 114,
+         "fractie": 1
+        },
+        {
+         "a": "p",
+         "b": "b",
+         "px": 1122,
+         "fractie": 1
+        },
+        {
+         "a": "p",
+         "b": "p.mut",
+         "px": 8044,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 22,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "1080p": {
+     "tekens": 1999,
+     "tekstmassaBoven": true,
+     "elementen": 346,
+     "soorten": {
+      "overlap": {
+       "aantal": 23,
+       "voorbeelden": [
+        {
+         "a": "svg",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 870,
+         "fractie": 0.85
+        },
+        {
+         "a": "svg",
+         "b": "svg",
+         "px": 235,
+         "fractie": 0.41
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 2675,
+         "fractie": 0.2
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "span",
+         "px": 1274,
+         "fractie": 0.29
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 742,
+         "fractie": 0.72
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p",
+         "px": 9493,
+         "fractie": 0.64
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 1024,
+         "fractie": 1
+        },
+        {
+         "a": "svg",
+         "b": "p.mut",
+         "px": 902,
+         "fractie": 0.88
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p",
+         "px": 9493,
+         "fractie": 0.64
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p.mut",
+         "px": 9493,
+         "fractie": 0.64
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 10387,
+         "fractie": 0.76
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "svg",
+         "px": 576,
+         "fractie": 1
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "span",
+         "px": 5729,
+         "fractie": 0.82
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "p",
+         "px": 2229,
+         "fractie": 0.16
+        },
+        {
+         "a": "li",
+         "b": "p",
+         "px": 19904,
+         "fractie": 0.66
+        },
+        {
+         "a": "li",
+         "b": "button.m-bt",
+         "px": 3228,
+         "fractie": 0.68
+        },
+        {
+         "a": "span.ds-z-chip.bd-chip",
+         "b": "p",
+         "px": 3674,
+         "fractie": 1
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 256,
+         "fractie": 1
+        },
+        {
+         "a": "li",
+         "b": "p",
+         "px": 10457,
+         "fractie": 0.35
+        },
+        {
+         "a": "span.ds-z-chip.bd-chip",
+         "b": "p",
+         "px": 1836,
+         "fractie": 0.53
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 141,
+         "fractie": 0.55
+        },
+        {
+         "a": "p",
+         "b": "b",
+         "px": 2696,
+         "fractie": 1
+        },
+        {
+         "a": "p",
+         "b": "p.mut",
+         "px": 18560,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 25,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "ui15": {
+     "tekens": 2007,
+     "tekstmassaBoven": true,
+     "elementen": 346,
+     "soorten": {
+      "overlap": {
+       "aantal": 23,
+       "voorbeelden": [
+        {
+         "a": "svg",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 870,
+         "fractie": 0.85
+        },
+        {
+         "a": "svg",
+         "b": "svg",
+         "px": 235,
+         "fractie": 0.41
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 2675,
+         "fractie": 0.2
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "span",
+         "px": 1274,
+         "fractie": 0.29
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 742,
+         "fractie": 0.72
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p",
+         "px": 9493,
+         "fractie": 0.64
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 1024,
+         "fractie": 1
+        },
+        {
+         "a": "svg",
+         "b": "p.mut",
+         "px": 902,
+         "fractie": 0.88
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p",
+         "px": 9493,
+         "fractie": 0.64
+        },
+        {
+         "a": "span.ds-uitleg__tekst",
+         "b": "p.mut",
+         "px": 9493,
+         "fractie": 0.64
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "summary.ds-z-knop.ds-z-knop--secundair.bd-meer__sum",
+         "px": 10387,
+         "fractie": 0.76
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "svg",
+         "px": 576,
+         "fractie": 1
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "span",
+         "px": 5729,
+         "fractie": 0.82
+        },
+        {
+         "a": "button.ds-z-knop.ds-z-knop--secundair.ds-uitleg__weg",
+         "b": "p",
+         "px": 2229,
+         "fractie": 0.16
+        },
+        {
+         "a": "li",
+         "b": "p",
+         "px": 19904,
+         "fractie": 0.66
+        },
+        {
+         "a": "li",
+         "b": "button.m-bt",
+         "px": 3228,
+         "fractie": 0.68
+        },
+        {
+         "a": "span.ds-z-chip.bd-chip",
+         "b": "p",
+         "px": 3674,
+         "fractie": 1
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 256,
+         "fractie": 1
+        },
+        {
+         "a": "li",
+         "b": "p",
+         "px": 10457,
+         "fractie": 0.35
+        },
+        {
+         "a": "span.ds-z-chip.bd-chip",
+         "b": "p",
+         "px": 1836,
+         "fractie": 0.53
+        },
+        {
+         "a": "svg",
+         "b": "p",
+         "px": 141,
+         "fractie": 0.55
+        },
+        {
+         "a": "p",
+         "b": "b",
+         "px": 2696,
+         "fractie": 1
+        },
+        {
+         "a": "p",
+         "b": "p.mut",
+         "px": 18560,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 25,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-boerderij-bedrijven",
+   "titel": "Pauzemenu: Land en bedrijf > bedrijven",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-boerderij-bedrijven_720p.jpg",
+    "pauze-boerderij-bedrijven_1080p.jpg",
+    "pauze-boerderij-bedrijven_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 649,
+     "tekstmassaBoven": false,
+     "elementen": 128,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "1080p": {
+     "tekens": 707,
+     "tekstmassaBoven": false,
+     "elementen": 138,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "ui15": {
+     "tekens": 707,
+     "tekstmassaBoven": false,
+     "elementen": 138,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-boerderij-tekoop",
+   "titel": "Pauzemenu: Land en bedrijf > tekoop",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-boerderij-tekoop_720p.jpg",
+    "pauze-boerderij-tekoop_1080p.jpg",
+    "pauze-boerderij-tekoop_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 511,
+     "tekstmassaBoven": false,
+     "elementen": 129,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "1080p": {
+     "tekens": 569,
+     "tekstmassaBoven": false,
+     "elementen": 139,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "ui15": {
+     "tekens": 569,
+     "tekstmassaBoven": false,
+     "elementen": 139,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-boerderij-snack",
+   "titel": "Pauzemenu: Land en bedrijf > snack",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-boerderij-snack_720p.jpg",
+    "pauze-boerderij-snack_1080p.jpg",
+    "pauze-boerderij-snack_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 2653,
+     "tekstmassaBoven": true,
+     "elementen": 365,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "1080p": {
+     "tekens": 2711,
+     "tekstmassaBoven": true,
+     "elementen": 375,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 2,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    },
+    "ui15": {
+     "tekens": 2711,
+     "tekstmassaBoven": true,
+     "elementen": 375,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 2,
+     "console": [
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "console.error: THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+     ]
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "pauze-controls-hulp",
+   "titel": "Pauzemenu: Besturing > hulp",
+   "module": "pausemenu.js",
+   "categorie": "menu",
+   "bestanden": [
+    "pauze-controls-hulp_720p.jpg",
+    "pauze-controls-hulp_1080p.jpg",
+    "pauze-controls-hulp_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 9110,
+     "tekstmassaBoven": true,
+     "elementen": 756,
+     "soorten": {
+      "overlap": {
+       "aantal": 11,
+       "voorbeelden": [
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 6889,
+         "fractie": 0.86
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 6889,
+         "fractie": 0.86
+        },
+        {
+         "a": "p",
+         "b": "span.ds-uitleg__tekst",
+         "px": 2430,
+         "fractie": 0.51
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 6889,
+         "fractie": 0.86
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 6889,
+         "fractie": 0.86
+        },
+        {
+         "a": "p",
+         "b": "span.ds-uitleg__tekst",
+         "px": 2735,
+         "fractie": 0.51
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 6889,
+         "fractie": 0.86
+        },
+        {
+         "a": "p",
+         "b": "span.ds-uitleg__tekst",
+         "px": 2735,
+         "fractie": 0.51
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 6889,
+         "fractie": 0.86
+        },
+        {
+         "a": "p",
+         "b": "h3",
+         "px": 8232,
+         "fractie": 1
+        },
+        {
+         "a": "p",
+         "b": "p.pm-hline",
+         "px": 15899,
+         "fractie": 0.96
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 12
+    },
+    "1080p": {
+     "tekens": 9168,
+     "tekstmassaBoven": true,
+     "elementen": 766,
+     "soorten": {
+      "overlap": {
+       "aantal": 7,
+       "voorbeelden": [
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.83
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "h3",
+         "px": 17806,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 9
+    },
+    "ui15": {
+     "tekens": 9168,
+     "tekstmassaBoven": true,
+     "elementen": 766,
+     "soorten": {
+      "overlap": {
+       "aantal": 7,
+       "voorbeelden": [
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.83
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "p.ds-uitleg__titel",
+         "px": 11781,
+         "fractie": 0.88
+        },
+        {
+         "a": "p",
+         "b": "h3",
+         "px": 17806,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b#pm-title.pm-sr",
+         "scrollW": 56,
+         "clientW": 1,
+         "text": "Pauze"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 1,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 9
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "legacy-save-kaart",
+   "titel": "Oude save: doorgaan of nieuw",
+   "module": "legacysavecardui.js",
+   "categorie": "menu",
+   "bestanden": [
+    "legacy-save-kaart_720p.jpg",
+    "legacy-save-kaart_1080p.jpg",
+    "legacy-save-kaart_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 153,
+     "tekstmassaBoven": false,
+     "elementen": 14,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 153,
+     "tekstmassaBoven": false,
+     "elementen": 14,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 153,
+     "tekstmassaBoven": false,
+     "elementen": 14,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "moeilijkheid-kaart",
+   "titel": "Moeilijkheid kiezen",
+   "module": "difficultyui.js",
+   "categorie": "menu",
+   "bestanden": [
+    "moeilijkheid-kaart_720p.jpg",
+    "moeilijkheid-kaart_1080p.jpg",
+    "moeilijkheid-kaart_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 428,
+     "tekstmassaBoven": false,
+     "elementen": 132,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 27,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 27
+    },
+    "1080p": {
+     "tekens": 428,
+     "tekstmassaBoven": false,
+     "elementen": 132,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 27,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 27
+    },
+    "ui15": {
+     "tekens": 428,
+     "tekstmassaBoven": false,
+     "elementen": 132,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 27,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        },
+        {
+         "sel": "i",
+         "w": 14,
+         "h": 14
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 27
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "toestemming-samen",
+   "titel": "Toestemming voor Samen spelen",
+   "module": "launchchoiceui.js",
+   "categorie": "menu",
+   "bestanden": [
+    "toestemming-samen_720p.jpg",
+    "toestemming-samen_1080p.jpg",
+    "toestemming-samen_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 389,
+     "tekstmassaBoven": false,
+     "elementen": 19,
+     "soorten": {
+      "overlap": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-doorgaan",
+         "px": 14044,
+         "fractie": 0.72
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-alleen",
+         "px": 8548,
+         "fractie": 0.9
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw.os-consent-vink",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 5
+    },
+    "1080p": {
+     "tekens": 389,
+     "tekstmassaBoven": false,
+     "elementen": 19,
+     "soorten": {
+      "overlap": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-doorgaan",
+         "px": 14044,
+         "fractie": 0.72
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-alleen",
+         "px": 8548,
+         "fractie": 0.9
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw.os-consent-vink",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 5
+    },
+    "ui15": {
+     "tekens": 389,
+     "tekstmassaBoven": false,
+     "elementen": 19,
+     "soorten": {
+      "overlap": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-doorgaan",
+         "px": 14044,
+         "fractie": 0.72
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-alleen",
+         "px": 8548,
+         "fractie": 0.9
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "input.m-sw.os-consent-vink",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 5
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "online-start",
+   "titel": "Samen spelen starten (naam en toestemming)",
+   "module": "onlineconsentui.js",
+   "categorie": "menu",
+   "bestanden": [
+    "online-start_720p.jpg",
+    "online-start_1080p.jpg",
+    "online-start_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 450,
+     "tekstmassaBoven": false,
+     "elementen": 19,
+     "soorten": {
+      "overlap": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-doorgaan",
+         "px": 8031,
+         "fractie": 0.67
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "input.os-naam",
+         "w": 560,
+         "h": 44
+        },
+        {
+         "sel": "input.m-sw.os-consent-vink",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 4
+    },
+    "1080p": {
+     "tekens": 450,
+     "tekstmassaBoven": false,
+     "elementen": 19,
+     "soorten": {
+      "overlap": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-doorgaan",
+         "px": 8031,
+         "fractie": 0.67
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "input.os-naam",
+         "w": 560,
+         "h": 44
+        },
+        {
+         "sel": "input.m-sw.os-consent-vink",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 4
+    },
+    "ui15": {
+     "tekens": 450,
+     "tekstmassaBoven": false,
+     "elementen": 19,
+     "soorten": {
+      "overlap": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "a": "p.os-info-tekst",
+         "b": "button.os-knop.os-doorgaan",
+         "px": 8031,
+         "fractie": 0.67
+        },
+        {
+         "a": "p.os-info-tekst",
+         "b": "span.pad-g.pad-kn.pad-key",
+         "px": 237,
+         "fractie": 1
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "input.os-naam",
+         "w": 560,
+         "h": 44
+        },
+        {
+         "sel": "input.m-sw.os-consent-vink",
+         "w": 56,
+         "h": 32
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 4
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "benchmark-keuze",
+   "titel": "Prestatietest: keuze",
+   "module": "benchmarkui.js",
+   "categorie": "menu",
+   "bestanden": [
+    "benchmark-keuze_720p.jpg",
+    "benchmark-keuze_1080p.jpg",
+    "benchmark-keuze_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 634,
+     "tekstmassaBoven": false,
+     "elementen": 40,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 634,
+     "tekstmassaBoven": false,
+     "elementen": 40,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 634,
+     "tekstmassaBoven": false,
+     "elementen": 40,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "samenhub",
+   "titel": "Samen spelen: hub (waar, hoe)",
+   "module": "samenhubui.js",
+   "categorie": "menu",
+   "bestanden": [
+    "samenhub_720p.jpg",
+    "samenhub_1080p.jpg",
+    "samenhub_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 569,
+     "tekstmassaBoven": false,
+     "elementen": 42,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "p#pm-hub-teller.pm-hub-teller.pm-sr",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Stap 1 van 3: Meedoen met een openbare s"
+        },
+        {
+         "sel": "p.pm-hub-veilig",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "gaat een stap terug en beëindigt nooit e"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 2
+    },
+    "1080p": {
+     "tekens": 569,
+     "tekstmassaBoven": false,
+     "elementen": 42,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "p#pm-hub-teller.pm-hub-teller.pm-sr",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Stap 1 van 3: Meedoen met een openbare s"
+        },
+        {
+         "sel": "p.pm-hub-veilig",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "gaat een stap terug en beëindigt nooit e"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 2
+    },
+    "ui15": {
+     "tekens": 569,
+     "tekstmassaBoven": false,
+     "elementen": 42,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 2,
+       "voorbeelden": [
+        {
+         "sel": "p#pm-hub-teller.pm-hub-teller.pm-sr",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Stap 1 van 3: Meedoen met een openbare s"
+        },
+        {
+         "sel": "p.pm-hub-veilig",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "gaat een stap terug en beëindigt nooit e"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 2
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "lobby",
+   "titel": "Samen spelen: lobby",
+   "module": "lobbyui.js",
+   "categorie": "menu",
+   "bestanden": [
+    "lobby_720p.jpg",
+    "lobby_1080p.jpg",
+    "lobby_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 492,
+     "tekstmassaBoven": false,
+     "elementen": 41,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "input.coop-profiel-naam",
+         "w": 268,
+         "h": 21
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "sel": "p",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Speel samen met een vriend in de open we"
+        },
+        {
+         "sel": "p",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Vul hieronder je online naam en kleur in"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Online naam"
+        },
+        {
+         "sel": "p.coop-profiel-hint",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Anderen zien je als je figuur (Blauw)."
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 5
+    },
+    "1080p": {
+     "tekens": 492,
+     "tekstmassaBoven": false,
+     "elementen": 41,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "input.coop-profiel-naam",
+         "w": 268,
+         "h": 21
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "sel": "p",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Speel samen met een vriend in de open we"
+        },
+        {
+         "sel": "p",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Vul hieronder je online naam en kleur in"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Online naam"
+        },
+        {
+         "sel": "p.coop-profiel-hint",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Anderen zien je als je figuur (Blauw)."
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 5
+    },
+    "ui15": {
+     "tekens": 492,
+     "tekstmassaBoven": false,
+     "elementen": 41,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "input.coop-profiel-naam",
+         "w": 268,
+         "h": 21
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 4,
+       "voorbeelden": [
+        {
+         "sel": "p",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Speel samen met een vriend in de open we"
+        },
+        {
+         "sel": "p",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Vul hieronder je online naam en kleur in"
+        },
+        {
+         "sel": "span",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Online naam"
+        },
+        {
+         "sel": "p.coop-profiel-hint",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Anderen zien je als je figuur (Blauw)."
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 5
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "reis-vraag",
+   "titel": "Reisvraag (trein of bus)",
+   "module": "reispanel.js",
+   "categorie": "menu",
+   "bestanden": [
+    "reis-vraag_720p.jpg",
+    "reis-vraag_1080p.jpg",
+    "reis-vraag_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 190,
+     "tekstmassaBoven": false,
+     "elementen": 37,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 190,
+     "tekstmassaBoven": false,
+     "elementen": 37,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 164,
+     "tekstmassaBoven": false,
+     "elementen": 36,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "kaart-tekoop",
+   "titel": "Te-koopkaart (land)",
+   "module": "forsalecard.js",
+   "categorie": "kaarten",
+   "bestanden": [
+    "kaart-tekoop_720p.jpg",
+    "kaart-tekoop_1080p.jpg",
+    "kaart-tekoop_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 166,
+     "tekstmassaBoven": false,
+     "elementen": 26,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "span.ds-z-balk__vul",
+         "w": 124,
+         "h": 16
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 12,
+       "voorbeelden": [
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Oppervlakte"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "12,4 ha"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Bodem"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "goed"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Verwacht"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "ongeveer 19.200 kg gras per oogst, €1.34"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Soort"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Weiland · gras en vee (weide)"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Ligging"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "aan een autoweg, bij Haren"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Verkoper"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Familie Wiersma"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 13
+    },
+    "1080p": {
+     "tekens": 166,
+     "tekstmassaBoven": false,
+     "elementen": 26,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "span.ds-z-balk__vul",
+         "w": 124,
+         "h": 16
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 12,
+       "voorbeelden": [
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Oppervlakte"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "12,4 ha"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Bodem"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "goed"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Verwacht"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "ongeveer 19.200 kg gras per oogst, €1.34"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Soort"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Weiland · gras en vee (weide)"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Ligging"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "aan een autoweg, bij Haren"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Verkoper"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Familie Wiersma"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 13
+    },
+    "ui15": {
+     "tekens": 166,
+     "tekstmassaBoven": false,
+     "elementen": 26,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "span.ds-z-balk__vul",
+         "w": 124,
+         "h": 16
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 12,
+       "voorbeelden": [
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Oppervlakte"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "12,4 ha"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Bodem"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "goed"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Verwacht"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "ongeveer 19.200 kg gras per oogst, €1.34"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Soort"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Weiland · gras en vee (weide)"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Ligging"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "aan een autoweg, bij Haren"
+        },
+        {
+         "sel": "dt",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Verkoper"
+        },
+        {
+         "sel": "dd",
+         "ratio": 4.34,
+         "grens": 4.5,
+         "text": "Familie Wiersma"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 13
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "kaart-bigmoment",
+   "titel": "Groot moment (missie geslaagd)",
+   "module": "bigmoment.js",
+   "categorie": "kaarten",
+   "bestanden": [
+    "kaart-bigmoment_720p.jpg",
+    "kaart-bigmoment_1080p.jpg",
+    "kaart-bigmoment_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 72,
+     "tekstmassaBoven": false,
+     "elementen": 12,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "b",
+         "ratio": 4.17,
+         "grens": 4.5,
+         "text": "Beloning"
+        }
+       ]
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1
+    },
+    "1080p": {
+     "tekens": 72,
+     "tekstmassaBoven": false,
+     "elementen": 12,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 72,
+     "tekstmassaBoven": false,
+     "elementen": 12,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "kaart-bigmoment-mislukt",
+   "titel": "Groot moment (mislukt)",
+   "module": "bigmoment.js",
+   "categorie": "kaarten",
+   "bestanden": [
+    "kaart-bigmoment-mislukt_720p.jpg",
+    "kaart-bigmoment-mislukt_1080p.jpg",
+    "kaart-bigmoment-mislukt_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 51,
+     "tekstmassaBoven": false,
+     "elementen": 7,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 51,
+     "tekstmassaBoven": false,
+     "elementen": 7,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 51,
+     "tekstmassaBoven": false,
+     "elementen": 7,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "kaart-bigmoment-opgepakt",
+   "titel": "Groot moment (opgepakt)",
+   "module": "bigmoment.js",
+   "categorie": "kaarten",
+   "bestanden": [
+    "kaart-bigmoment-opgepakt_720p.jpg",
+    "kaart-bigmoment-opgepakt_1080p.jpg",
+    "kaart-bigmoment-opgepakt_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 64,
+     "tekstmassaBoven": false,
+     "elementen": 11,
+     "soorten": {
+      "overlap": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "a": "b",
+         "b": "span.bm-teller",
+         "px": 9568,
+         "fractie": 0.39
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1
+    },
+    "1080p": {
+     "tekens": 64,
+     "tekstmassaBoven": false,
+     "elementen": 11,
+     "soorten": {
+      "overlap": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "a": "b",
+         "b": "span.bm-teller",
+         "px": 9568,
+         "fractie": 0.33
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1
+    },
+    "ui15": {
+     "tekens": 64,
+     "tekstmassaBoven": false,
+     "elementen": 11,
+     "soorten": {
+      "overlap": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "a": "b",
+         "b": "span.bm-teller",
+         "px": 9568,
+         "fractie": 0.33
+        }
+       ]
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 1
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "kaart-bigmoment-gebied",
+   "titel": "Groot moment (nieuw gebied)",
+   "module": "bigmoment.js",
+   "categorie": "kaarten",
+   "bestanden": [
+    "kaart-bigmoment-gebied_720p.jpg",
+    "kaart-bigmoment-gebied_1080p.jpg",
+    "kaart-bigmoment-gebied_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 40,
+     "tekstmassaBoven": false,
+     "elementen": 9,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 40,
+     "tekstmassaBoven": false,
+     "elementen": 9,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 40,
+     "tekstmassaBoven": false,
+     "elementen": 9,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "kaart-reispopup",
+   "titel": "Kaart: reis erheen",
+   "module": "kaartactieui.js",
+   "categorie": "kaarten",
+   "bestanden": [
+    "kaart-reispopup_720p.jpg",
+    "kaart-reispopup_1080p.jpg",
+    "kaart-reispopup_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 143,
+     "tekstmassaBoven": false,
+     "elementen": 43,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 143,
+     "tekstmassaBoven": false,
+     "elementen": 43,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 143,
+     "tekstmassaBoven": false,
+     "elementen": 43,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "winkel-snackbar",
+   "titel": "Winkel: snackbar",
+   "module": "shopui.js",
+   "categorie": "winkels",
+   "bestanden": [
+    "winkel-snackbar_720p.jpg",
+    "winkel-snackbar_1080p.jpg",
+    "winkel-snackbar_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 228,
+     "tekstmassaBoven": false,
+     "elementen": 102,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 228,
+     "tekstmassaBoven": false,
+     "elementen": 102,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 228,
+     "tekstmassaBoven": false,
+     "elementen": 102,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "winkel-kleding",
+   "titel": "Winkel: kleding",
+   "module": "shopui.js",
+   "categorie": "winkels",
+   "bestanden": [
+    "winkel-kleding_720p.jpg",
+    "winkel-kleding_1080p.jpg",
+    "winkel-kleding_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 728,
+     "tekstmassaBoven": false,
+     "elementen": 161,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 6,
+       "voorbeelden": [
+        {
+         "sel": "span.mut.one",
+         "scrollW": 316,
+         "clientW": 167,
+         "text": "Het vertrouwde jack en de oranje pet"
+        },
+        {
+         "sel": "span.mut.one",
+         "scrollW": 284,
+         "clientW": 249,
+         "text": "Voor op de tribune en daarbuiten"
+        },
+        {
+         "sel": "span.mut.one",
+         "scrollW": 374,
+         "clientW": 258,
+         "text": "Olijfgroen en bruin, klaar voor het Hogeland"
+        },
+        {
+         "sel": "span.mut.one",
+         "scrollW": 446,
+         "clientW": 257,
+         "text": "Oranje boven, ook buiten april (nog 2 van 4 stukken)"
+        },
+        {
+         "sel": "span.mut.one",
+         "scrollW": 299,
+         "clientW": 249,
+         "text": "Navy colbert, chino, pet van pappie"
+        },
+        {
+         "sel": "span.mut.one",
+         "scrollW": 372,
+         "clientW": 249,
+         "text": "Onopvallend: de politie raakt je sneller kwijt"
+        }
+       ]
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 6
+    },
+    "1080p": {
+     "tekens": 728,
+     "tekstmassaBoven": false,
+     "elementen": 161,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 24,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 24
+    },
+    "ui15": {
+     "tekens": 728,
+     "tekstmassaBoven": false,
+     "elementen": 161,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 24,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 12,
+         "h": 24
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 24
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "winkel-wapens",
+   "titel": "Winkel: wapens",
+   "module": "shopui.js",
+   "categorie": "winkels",
+   "bestanden": [
+    "winkel-wapens_720p.jpg",
+    "winkel-wapens_1080p.jpg",
+    "winkel-wapens_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 438,
+     "tekstmassaBoven": false,
+     "elementen": 123,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "1080p": {
+     "tekens": 438,
+     "tekstmassaBoven": false,
+     "elementen": 123,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    },
+    "ui15": {
+     "tekens": 438,
+     "tekstmassaBoven": false,
+     "elementen": 123,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "scrollbar": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 0
+    }
+   },
+   "status": "ok"
+  },
+  {
+   "scherm": "winkel-voertuigen",
+   "titel": "Winkel: voertuigen",
+   "module": "shopui.js",
+   "categorie": "winkels",
+   "bestanden": [
+    "winkel-voertuigen_720p.jpg",
+    "winkel-voertuigen_1080p.jpg",
+    "winkel-voertuigen_ui15.jpg"
+   ],
+   "tripwires": {
+    "720p": {
+     "tekens": 635,
+     "tekstmassaBoven": false,
+     "elementen": 262,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 15,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        },
+        {
+         "sel": "i",
+         "w": 16,
+         "h": 16
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "div.m-list.sm-list",
+         "scrollH": 880,
+         "clientH": 703,
+         "scrollW": 548,
+         "clientW": 548
+        }
+       ]
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 16
+    },
+    "1080p": {
+     "tekens": 635,
+     "tekstmassaBoven": false,
+     "elementen": 262,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 15,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "div.m-list.sm-list",
+         "scrollH": 873,
+         "clientH": 656,
+         "scrollW": 704,
+         "clientW": 704
+        }
+       ]
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 16
+    },
+    "ui15": {
+     "tekens": 635,
+     "tekstmassaBoven": false,
+     "elementen": 262,
+     "soorten": {
+      "overlap": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "afgekapt": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "tekstmassa": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "leeg": {
+       "aantal": 15,
+       "voorbeelden": [
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        },
+        {
+         "sel": "i",
+         "w": 24,
+         "h": 24
+        }
+       ]
+      },
+      "scrollbar": {
+       "aantal": 1,
+       "voorbeelden": [
+        {
+         "sel": "div.m-list.sm-list",
+         "scrollH": 873,
+         "clientH": 656,
+         "scrollW": 704,
+         "clientW": 704
+        }
+       ]
+      },
+      "klein": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "contrast": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "buitenKader": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "codeTekst": {
+       "aantal": 0,
+       "voorbeelden": []
+      },
+      "zonderFocus": {
+       "aantal": 0,
+       "voorbeelden": []
+      }
+     },
+     "totaal": 16
+    }
+   },
+   "status": "ok"
+  }
+ ],
+ "totalen": {
+  "gerenderd": 32,
+  "mislukt": 0,
+  "tripwires": {
+   "overlap": 126,
+   "afgekapt": 34,
+   "tekstmassa": 24,
+   "leeg": 242,
+   "scrollbar": 3,
+   "klein": 0,
+   "contrast": 146,
+   "buitenKader": 0,
+   "codeTekst": 0,
+   "zonderFocus": 93
+  }
+ }
+}

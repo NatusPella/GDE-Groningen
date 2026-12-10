@@ -1,0 +1,7 @@
+[2026-11-23 22:35:17] slot electron-1 genomen (beeldregressie) na 0 s
+[2026-11-23 22:35:17] start electron.exe . --smoke-test=C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ae18073f807d75715\_qa\regressie\_smoke.png --perf-script=C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ae18073f807d75715\_qa\regressie\_page.js ... (limiet 40 min)
+[2026-11-23 22:36:17] hartslag 1.0 min: pid 12780, 4 regels, laatste: [clip] filmpje-opening-b: {"ok":true,"ms":728} | 2 beeld(en)
+[2026-11-23 22:37:17] hartslag 2.0 min: pid 12780, 16 regels, laatste: [clip] kaart: {"ok":true,"ms":18661,"pending":0} | 8 beeld(en)
+[2026-11-23 22:37:41] klaar: exit 0 na 2.39 min
+[2026-11-23 22:37:41] slot electron-1 vrijgegeven
+[2026-11-23 22:37:41] pagina: {"punten":11,"mislukt":["laadscherm"]}

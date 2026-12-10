@@ -1,0 +1,257 @@
+{
+ "titel": "Beeldregressie 24-11: integratie-0.66 (f6d27d08c) tegen de referentie van 23-11",
+ "inleiding": "<p>Eén run van <code>scripts/kwaliteit/beeldregressie.mjs --run</code> op 1920x1080 met vaste seed, klok 13 uur en helder weer, gestaged met de prebuilt wereld. Per punt: referentie, nieuw beeld en diff, met een voorlopig oordeel. De referenties zijn NIET ververst. Het rapport van de machine zelf: <a href=\"../../_qa/regressie-24-11/rapport.html\">rapport.html</a>.</p>",
+ "soorten": {
+  "bedoeld": [
+   "ok",
+   "bedoelde verbetering"
+  ],
+  "ruis": [
+   "grijs",
+   "ruis"
+  ],
+  "regressie": [
+   "fout",
+   "regressie (fout)"
+  ],
+  "puntfout": [
+   "let",
+   "punt werkt niet"
+  ]
+ },
+ "items": [
+  {
+   "issue": "filmpje-opening-a",
+   "titel": "Openingsfilmpje, 2 s",
+   "vraag": "SSIM 0.3433, 93.7% slechte blokken (afwijking). SSIM 0.343 < 0.85; 93.7% slechte blokken > 5.0%",
+   "oordeel": "bedoeld",
+   "reden": "De opening is opnieuw opgebouwd: op 2 s staat nu een straatshot langs de gracht (letterbox, overslaanhint) in plaats van de titelkaart. Geen fout in het beeld; wel ververst de referentie hier pas als de opening vastligt. Let op: op 2 s en 7 s staat bijna hetzelfde shot, dus het punt op 7 s zegt weinig extra (kies een ander tijdstip).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/filmpje-opening-a.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/filmpje-opening-a.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/filmpje-opening-a.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "filmpje-opening-b",
+   "titel": "Openingsfilmpje, 7 s",
+   "vraag": "SSIM 0.3639, 88.3% slechte blokken (afwijking). SSIM 0.364 < 0.85; 88.3% slechte blokken > 5.0%",
+   "oordeel": "bedoeld",
+   "reden": "Zelfde oorzaak als op 2 s: de titelkaart staat niet meer op 7 s; nieuw is hetzelfde grachtshot als op 2 s. Geen kapot beeld.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/filmpje-opening-b.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/filmpje-opening-b.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/filmpje-opening-b.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "stad",
+   "titel": "De stad van boven",
+   "vraag": "SSIM 0.9512, 6.2% slechte blokken (afwijking). 6.2% slechte blokken > 3.0%",
+   "oordeel": "regressie",
+   "reden": "Bedoeld: de verre stad is nu gevuld (Hoog 350 m, LOD): achter de Martinitoren en rechts staan meer gebouwen. Maar: het ronde gebouw rechts (eerst lichte gevel met bogen) is nu een bakstenen cilinder met een dicht wit stippenpatroon, en veel verre bakstenen gevels krijgen hetzelfde witte stippelruis (moiré of billboardtextuur). Dat ziet eruit als een fout; laten bekijken door wie de LOD/billboards of de verweerde gevels bouwde.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/stad.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/stad.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/stad.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "grote-markt",
+   "titel": "Grote Markt",
+   "vraag": "SSIM 0.9359, 8.1% slechte blokken (afwijking). 8.1% slechte blokken > 2.0%",
+   "oordeel": "bedoeld",
+   "reden": "Zelfde camera; het verschil zit in de verre rand (meer gebouwen achter de toren en rechts, LOD op 350 m) en kleine verschuivingen in daken en bomen. De voorgrond is gelijk. De witte stippels op verre baksteen zijn hier ook te zien (zie stad).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/grote-markt.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/grote-markt.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/grote-markt.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "martinitoren",
+   "titel": "Martinitoren",
+   "vraag": "SSIM 0.9513, 34.5% slechte blokken (afwijking). 34.5% slechte blokken > 2.0%",
+   "oordeel": "ruis",
+   "reden": "Het grootste verschil is de kleur: de referentie had een rode zweem over lucht en gevels, het nieuwe beeld heeft een neutrale blauwe lucht. Gebouwen staan gelijk. Daarnaast verre stad gevuld, met enkele egale lichtgrijze blokken op de achtergrond (verre LOD). Waarschijnlijk een wijziging in kleur of zon (wereldkleur, wolken), geen fout; de rode zweem in de referentie was eerder de afwijking.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/martinitoren.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/martinitoren.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/martinitoren.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "appartement",
+   "titel": "Appartement (House of Groningen, Paddepoel)",
+   "vraag": "SSIM 0.9577, 5.0% slechte blokken (afwijking). 5.0% slechte blokken > 2.0%",
+   "oordeel": "bedoeld",
+   "reden": "Torens en voorgrond gelijk; nieuw zijn bomen en huizen aan de horizon (zichtafstand Hoog 350 m, LOD). Verbetering.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/appartement.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/appartement.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/appartement.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "garage",
+   "titel": "Garage (pauzemenu)",
+   "vraag": "SSIM 0.9942, 0.9% slechte blokken (gelijk). ",
+   "oordeel": "ruis",
+   "reden": "Binnen de drempel; alleen kleine verschillen in het 3D-voorbeeld.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/garage.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/garage.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/garage.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "kaart",
+   "titel": "Kaart, zoom 3",
+   "vraag": "SSIM 0.9979, 0.4% slechte blokken (gelijk). ",
+   "oordeel": "ruis",
+   "reden": "Binnen de drempel.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/kaart.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/kaart.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/kaart.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "hud-rijden",
+   "titel": "HUD tijdens het rijden",
+   "vraag": "SSIM 0.8811, 12.3% slechte blokken (afwijking). 12.3% slechte blokken > 4.0%",
+   "oordeel": "ruis",
+   "reden": "De wereld is gelijk. Het verschil zit in de HUD-inhoud: de tipkaart noemt nu de Martinikerk (1 van 349 kerken) in plaats van de toren, met een rode kop, en staat lager en meer naar binnen; de doelbalk heeft een tweede regel \"Volg de gele route naar de marker\". Geen fout in het beeld; wel even kijken of de tipkaart op die plek bedoeld is (hij staat nu naast in plaats van boven de doelbalk).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/hud-rijden.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/hud-rijden.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/hud-rijden.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "minimap",
+   "titel": "Minikaart",
+   "vraag": "SSIM 0.9748, 2.5% slechte blokken (gelijk). ",
+   "oordeel": "ruis",
+   "reden": "Binnen de drempel.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/ref/minimap.png",
+     "bijschrift": "referentie (23-11, e24cbae81)",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/minimap.png",
+     "bijschrift": "nieuw (24-11, f6d27d08c)"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/diff/minimap.png",
+     "bijschrift": "diff (rood: slecht blok, oranje: twijfel)"
+    }
+   ]
+  },
+  {
+   "issue": "laadscherm",
+   "titel": "Laadscherm (reizen naar de Martinitoren)",
+   "vraag": "Nieuw punt; nog geen referentie.",
+   "oordeel": "puntfout",
+   "reden": "Het punt draait nu zonder fout, maar het beeld toont de wereld bij de Grote Markt (Tammo, HUD) en geen laadscherm: het laadscherm staat niet in beeld als de foto valt (waarschijnlijk sluit het meteen omdat de plek al geladen is). Niet als referentie gebruiken; het punt in camerapunten.page.js moet het scherm vasthouden (zoals menufoto.page.js met een kopie).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie-24-11/nieuw/laadscherm.png",
+     "bijschrift": "nieuw: geen laadscherm in beeld"
+    }
+   ]
+  }
+ ]
+}

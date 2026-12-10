@@ -1,0 +1,19 @@
+{
+ "venster": [
+  1920,
+  1080,
+  1
+ ],
+ "punten": {
+  "filmpje-opening-b": {
+   "ok": true,
+   "ms": 18530
+  },
+  "laadscherm": {
+   "ok": true,
+   "ms": 12274
+  }
+ },
+ "start": "2026-11-24T02:47:04.889Z",
+ "einde": "2026-11-24T02:47:51.384Z"
+}

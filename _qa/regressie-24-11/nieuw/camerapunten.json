@@ -1,0 +1,79 @@
+{
+ "venster": [
+  1920,
+  1080,
+  1
+ ],
+ "punten": {
+  "filmpje-opening-a": {
+   "ok": true,
+   "ms": 9075
+  },
+  "filmpje-opening-b": {
+   "ok": true,
+   "ms": 1292
+  },
+  "stad": {
+   "ok": true,
+   "ms": 7636,
+   "doel": "absoluut",
+   "settle": 139,
+   "pending": 0
+  },
+  "grote-markt": {
+   "ok": true,
+   "ms": 4173,
+   "doel": "landmark",
+   "settle": 65,
+   "pending": 0
+  },
+  "martinitoren": {
+   "ok": true,
+   "ms": 3618,
+   "doel": "landmark",
+   "settle": 50,
+   "pending": 0
+  },
+  "appartement": {
+   "ok": true,
+   "ms": 6718,
+   "doel": "thuis",
+   "settle": 128,
+   "pending": 0
+  },
+  "garage": {
+   "ok": true,
+   "ms": 9204,
+   "pending": 0
+  },
+  "kaart": {
+   "ok": true,
+   "ms": 18392,
+   "pending": 0
+  },
+  "hud-rijden": {
+   "ok": true,
+   "ms": 11304,
+   "settle": 101,
+   "pending": 0
+  },
+  "minimap": {
+   "ok": true,
+   "ms": 4775,
+   "settle": 45,
+   "regio": {
+    "x": 0.028125,
+    "y": 0.6711226851851851,
+    "w": 0.15625,
+    "h": 0.2777777777777778
+   },
+   "pending": 0
+  },
+  "laadscherm": {
+   "ok": true,
+   "ms": 13139
+  }
+ },
+ "start": "2026-11-24T02:39:31.921Z",
+ "einde": "2026-11-24T02:41:14.922Z"
+}

@@ -1,0 +1,61 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Beeldregressie camerapunten</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;background:#16181b;color:#e8e8e8;margin:0;padding:24px 32px;max-width:1800px}
+h1{margin:0 0 6px}h2{margin:30px 0 8px;font-size:20px;border-bottom:1px solid #333;padding-bottom:4px}h3{margin:18px 0 6px;font-size:16px}
+.meta{color:#9aa}.badge{display:inline-block;padding:1px 9px;border-radius:9px;color:#fff;font-size:12px;margin-right:6px}
+table{border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px solid #2c2f33;padding:4px 10px;text-align:left;vertical-align:top}th{color:#9aa;font-weight:600}
+.drie{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 18px}.drie figure,.vel figure{margin:0}.drie img,.vel img{width:100%;border:1px solid #444;background:#000}
+figcaption{font-size:12px;color:#9aa}.vel{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}a{color:#8ab4f8}code{background:#23272b;padding:0 4px}
+.punt{border-top:1px solid #2c2f33;padding-top:8px}.klein{font-size:12px}
+</style></head><body>
+<h1>Beeldregressie camerapunten</h1>
+<p class="meta">2026-11-24 02:47 &middot; commit 060e63fc23 &middot; 1920x1080 &middot; seed 7, klok 13, weer helder &middot; referentie: <code>C:\Users\abuis\gde-beeldreferentie\camerapunten\1920x1080</code> (gemaakt 2026-11-23, commit e24cbae81f)</p>
+<p><span class="badge" style="background:#c62828">1 afwijkend</span> <span class="badge" style="background:#1565c0">1 zonder referentie</span> <span class="badge" style="background:#c62828">9 zonder beeld</span>  <span class="meta">Diff: rood = blok onder de blok-SSIM of boven het kleurverschil, oranje = twijfel, blauw = masker.</span></p>
+<table><tr><th>punt</th><th>staat</th><th>SSIM</th><th>slechte blokken</th><th>drempel</th><th>waarom</th></tr>
+<tr><td><a href="#filmpje-opening-a">filmpje-opening-a</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.85, &le; 5.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#filmpje-opening-b">filmpje-opening-b</a></td><td><span class="badge" style="background:#c62828">afwijking</span></td><td>0.9194</td><td>13.7%</td><td class="klein">SSIM &ge; 0.85, &le; 5.0%</td><td class="klein">13.7% slechte blokken &gt; 5.0%</td></tr>
+<tr><td><a href="#stad">stad</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.88, &le; 3.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#grote-markt">grote-markt</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.9, &le; 2.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#martinitoren">martinitoren</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.9, &le; 2.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#appartement">appartement</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.9, &le; 2.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#garage">garage</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.9, &le; 2.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#kaart">kaart</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.9, &le; 2.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#hud-rijden">hud-rijden</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.88, &le; 4.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#minimap">minimap</a></td><td><span class="badge" style="background:#c62828">geen beeld</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.92, &le; 3.0%</td><td class="klein">geen nieuw beeld</td></tr>
+<tr><td><a href="#laadscherm">laadscherm</a></td><td><span class="badge" style="background:#1565c0">geen referentie</span></td><td></td><td></td><td class="klein">SSIM &ge; 0.9, &le; 2.0%</td><td class="klein">nog geen referentie (--ververs na keuring)</td></tr>
+</table>
+<h2>Per punt</h2>
+<div class="punt" id="filmpje-opening-a"><h3>Openingsfilmpje, 2 s <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">filmpje-opening-a &middot; filmpje</p>
+<div class="drie"><figure><a href="ref/filmpje-opening-a.png"><img loading="lazy" src="ref/filmpje-opening-a.png" alt="referentie (voor) filmpje-opening-a"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="filmpje-opening-b"><h3>Openingsfilmpje, 13 s <span class="badge" style="background:#c62828">afwijking</span></h3>
+<p class="meta klein">filmpje-opening-b &middot; filmpje &middot; 1920x1080</p>
+<div class="drie"><figure><a href="ref/filmpje-opening-b.png"><img loading="lazy" src="ref/filmpje-opening-b.png" alt="referentie (voor) filmpje-opening-b"></a><figcaption>referentie (voor)</figcaption></figure><figure><a href="nieuw/filmpje-opening-b.png"><img loading="lazy" src="nieuw/filmpje-opening-b.png" alt="nieuw (na) filmpje-opening-b"></a><figcaption>nieuw (na)</figcaption></figure><figure><a href="diff/filmpje-opening-b.png"><img loading="lazy" src="diff/filmpje-opening-b.png" alt="diff filmpje-opening-b"></a><figcaption>diff</figcaption></figure></div></div>
+<div class="punt" id="stad"><h3>De stad van boven <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">stad &middot; wereld</p>
+<div class="drie"><figure><a href="ref/stad.png"><img loading="lazy" src="ref/stad.png" alt="referentie (voor) stad"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="grote-markt"><h3>Grote Markt <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">grote-markt &middot; wereld</p>
+<div class="drie"><figure><a href="ref/grote-markt.png"><img loading="lazy" src="ref/grote-markt.png" alt="referentie (voor) grote-markt"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="martinitoren"><h3>Martinitoren <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">martinitoren &middot; wereld</p>
+<div class="drie"><figure><a href="ref/martinitoren.png"><img loading="lazy" src="ref/martinitoren.png" alt="referentie (voor) martinitoren"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="appartement"><h3>Appartement van Tammo en Tessa (House of Groningen, Paddepoel) <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">appartement &middot; wereld</p>
+<div class="drie"><figure><a href="ref/appartement.png"><img loading="lazy" src="ref/appartement.png" alt="referentie (voor) appartement"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="garage"><h3>Garage (pauzemenu) <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">garage &middot; menu</p>
+<div class="drie"><figure><a href="ref/garage.png"><img loading="lazy" src="ref/garage.png" alt="referentie (voor) garage"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="kaart"><h3>Kaart, zoom 3 rond de Martinitoren <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">kaart &middot; kaart</p>
+<div class="drie"><figure><a href="ref/kaart.png"><img loading="lazy" src="ref/kaart.png" alt="referentie (voor) kaart"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="hud-rijden"><h3>HUD tijdens het rijden (Escapade, stilstaand) <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">hud-rijden &middot; rijden</p>
+<div class="drie"><figure><a href="ref/hud-rijden.png"><img loading="lazy" src="ref/hud-rijden.png" alt="referentie (voor) hud-rijden"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="minimap"><h3>Minikaart (uitsnede van de HUD) <span class="badge" style="background:#c62828">geen beeld</span></h3>
+<p class="meta klein">minimap &middot; rijden</p>
+<div class="drie"><figure><a href="ref/minimap.png"><img loading="lazy" src="ref/minimap.png" alt="referentie (voor) minimap"></a><figcaption>referentie (voor)</figcaption></figure><figure><figcaption>nieuw (na): geen beeld</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+<div class="punt" id="laadscherm"><h3>Laadscherm (reizen naar de Martinitoren) <span class="badge" style="background:#1565c0">geen referentie</span></h3>
+<p class="meta klein">laadscherm &middot; laadscherm</p>
+<div class="drie"><figure><figcaption>referentie (voor): geen beeld</figcaption></figure><figure><a href="nieuw/laadscherm.png"><img loading="lazy" src="nieuw/laadscherm.png" alt="nieuw (na) laadscherm"></a><figcaption>nieuw (na)</figcaption></figure><figure><figcaption>diff: geen beeld</figcaption></figure></div></div>
+</body></html>

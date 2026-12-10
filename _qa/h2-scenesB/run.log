@@ -1,0 +1,10 @@
+[2026-11-24 03:58:02] modus scenes, 7 id(s), 1920x1080
+[2026-11-24 03:58:02] slot electron-1 genomen (hertest-scenes) na 0 s
+[2026-11-24 03:58:02] start electron.exe . --windowed --stil ... (limiet 30 min)
+[2026-11-24 03:59:02] hartslag 1.0 min: pid 4840, 8 regels, laatste: [renderer] [hertest] beat 59 (js/errorlog.js:159) | 2 beeld(en)
+[2026-11-24 04:00:02] hartslag 2.0 min: pid 4840, 22 regels, laatste: [renderer] [hertest] beat 119 (js/errorlog.js:159) | 8 beeld(en)
+[2026-11-24 04:01:02] hartslag 3.0 min: pid 4840, 36 regels, laatste: [renderer] [hertest] beat 179 (js/errorlog.js:159) | 14 beeld(en)
+[2026-11-24 04:01:58] klaar: exit 0 na 3.92 min
+[2026-11-24 04:01:58] slot electron-1 vrijgegeven
+[2026-11-24 04:01:58] pagina: verslag ontvangen; exit 0
+[2026-11-24 04:02:00] 19 beeld(en) naar jpg (kwaliteit ~85)

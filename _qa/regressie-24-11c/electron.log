@@ -1,0 +1,6 @@
+
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+[smoke] {"ready":true,"canvas":true,"version":"v0.65.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"resume,exit,resume,resume,save,saves,menu,exit,restart,load,new,cancel,coop-load-go,coop-load-cancel,coop-new-go,coop-new-cancel","fullscreenToggle":true}
+[clip] settle laadscherm (wereld eronder): 104 beelden, 6.3 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] laadscherm: {"ok":true,"ms":10821}
+[perf-script] {"punten":1,"mislukt":[]}

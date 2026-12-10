@@ -1,0 +1,7 @@
+[2026-11-24 02:39:14] slot electron-1 genomen (beeldregressie) na 0 s
+[2026-11-24 02:39:14] start electron.exe . --smoke-test=C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ae18073f807d75715\_qa\regressie-24-11\_smoke.png --perf-script=C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ae18073f807d75715\_qa\regressie-24-11\_page.js ... (limiet 40 min)
+[2026-11-24 02:40:14] hartslag 1.0 min: pid 5788, 10 regels, laatste: [clip] martinitoren: {"ok":true,"ms":3618,"doel":"landmark","settle":50,"pending":0} | 5 beeld(en)
+[2026-11-24 02:41:14] hartslag 2.0 min: pid 5788, 21 regels, laatste: [clip] settle laadscherm (wereld eronder): 61 beelden, 4.8 s, nog 0 (b0 r0 t0 q0 g0) | 11 beeld(en)
+[2026-11-24 02:41:15] klaar: exit 0 na 2.01 min
+[2026-11-24 02:41:15] slot electron-1 vrijgegeven
+[2026-11-24 02:41:15] pagina: {"punten":11,"mislukt":[]}

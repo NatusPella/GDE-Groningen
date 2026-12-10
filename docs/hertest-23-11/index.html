@@ -1,0 +1,624 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Hertest in beeld, 23-11 (integratie-0.66)</title><style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1500px;padding:16px 24px;background:#f4efe2;color:#1d1d1b}
+h1{margin:.2em 0}h2{font-size:18px;margin:0 0 .3em}section{background:#fffdf7;border:1px solid #d8d0bb;border-radius:6px;padding:12px 16px;margin:14px 0}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;font-size:13px}.ok{background:#cdebd3;color:#145a26}.let{background:#fbe7b3;color:#6b4a00}
+.fout{background:#f6c9c4;color:#7a1a10}.grijs{background:#e3e3e3;color:#444}.beelden{display:flex;flex-wrap:wrap;gap:10px}
+figure{margin:0;width:470px}figure.voor{opacity:.8}figure img{width:100%;border:1px solid #bbb}figcaption{font-size:12px;color:#555}
+.vraag,.oordeel{margin:.25em 0}nav button{margin-right:6px}table{border-collapse:collapse}td{padding:2px 10px}a{color:#0c5a2c}
+</style></head><body><h1>Hertest in beeld, 23-11 (integratie-0.66)</h1><p><span class="b ok">lijkt opgelost: 38</span> <span class="b let">deels opgelost: 29</span> <span class="b fout">niet opgelost: 6</span> <span class="b grijs">niet te zien: 79</span> <span class="b grijs">totaal: 152</span></p>
+<div><p>Build: branch <code>hertest-23-11</code> = integratie-0.66 (e24cbae81), gestaged met de prebuilt wereld van de hoofdmap. Beelden uit één Electron per groep via
+<code>scripts/lib/electronrunner.cjs</code> (nieuw spel, wegwerpprofiel, klok 13-14 uur, helder weer tenzij anders vermeld), plus het UI-kritiekharnas (headless, nepdata) voor schermen die in een nieuw spel nog op slot zitten.
+Beelden met "voor (22-11)" komen uit de hertestronde of het UI-kritiekharnas van 22-11. Alle oordelen zijn voorlopig: de coördinator beslist en sluit.</p>
+<p>Issues met label <code>hertest</code>: 135. Opgenomen in deze pagina: 152 (ook enkele zonder label die in een comment op beeld wachtten).
+Beeldregressie (11 camerapunten, eerste referentieset): <a href="../../_qa/regressie/rapport.html">rapport</a> (in de worktree onder <code>_qa/regressie</code>).</p></div><ul><li>Issues met een comment "nog niet bekeken / wacht op beeld / hertest" sinds 20-11 maar zonder label en zonder oordeel hier (62): #1316, #1315, #1314, #1306, #1222, #1191, #1182, #1180, #1179, #1178, #1174, #1172, #1170, #1169, #1168, #1166, #1163, #1143, #1133, #1132, #1131, #1129, #1125, #1118, #1116, #1114, #1113, #1111, #1109, #1103, #1100, #1085, #1078, #1074, #1072, #1071, #1068, #1065, #1063, #1062, #1048, #1045, #1044, #1038, #1037, #1033, #1032, #1025, #1006, #998, #997, #996, #994, #993, #992, #959, #956, #955, #944, #922, #833, #57</li></ul>
+<nav>Toon: <button data-f="alle">alle</button><button data-f="opgelost">lijkt opgelost</button><button data-f="deels">deels opgelost</button><button data-f="niet">niet opgelost</button><button data-f="niet-te-zien">niet te zien</button></nav>
+<section id="i1277" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1277">#1277</a> Instellingen &gt; Geluid: zenderlijst als stippellijst, drie keer &quot;Binnenkort&quot; in kopformaat en lege voorbeeldkaart (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Instellingen &gt; Geluid rustiger: geen stippellijst-zenderlijst, geen drie keer &quot;Binnenkort&quot;, een gevulde voorbeeldkaart.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> De voorbeeldkaart toont nu een beeld met ondertitel; &quot;Binnenkort&quot; en de stippellijst staan niet meer in beeld. De zenderlijst zelf staat lager in het scherm en is niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1277-1277-instellingen-geluid.jpg"><img loading="lazy" src="beelden/1277-1277-instellingen-geluid.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1277-instellingen-geluid</figcaption></figure><figure><a href="beelden/1277-pauze-settings-sound_1080p.jpg"><img loading="lazy" src="beelden/1277-pauze-settings-sound_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-settings-sound</figcaption></figure><figure class="voor"><a href="beelden/1277-voor-pauze-settings-sound_1080p.jpg"><img loading="lazy" src="beelden/1277-voor-pauze-settings-sound_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-settings-sound</figcaption></figure></div></section>
+<section id="i1276" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1276">#1276</a> Instellingen: schakelaar en waarde passen niet bij de tekst (Bloed en ledematen, &quot;In de lucht&quot;) (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Schakelaar en waarde passen bij de tekst (Bloed en ledematen, &quot;In de lucht&quot;).</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Bloed en ledematen: de omschrijving zegt wat Aan en Uit doen; de minimapregel legt &quot;In de lucht&quot; uit. Het HUD-voorbeeldplaatje per stand (open volgens de comment) is er nog niet.</p>
+<div class="beelden"><figure><a href="beelden/1276-1276-instellingen-spelregels.jpg"><img loading="lazy" src="beelden/1276-1276-instellingen-spelregels.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1276-instellingen-spelregels</figcaption></figure><figure><a href="beelden/1276-1276-instellingen-interface.jpg"><img loading="lazy" src="beelden/1276-1276-instellingen-interface.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1276-instellingen-interface</figcaption></figure></div></section>
+<section id="i1275" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1275">#1275</a> Instellingen &gt; Moeilijkheid: tekstmuur, dubbele keuze en scheve linkerrand (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Instellingen &gt; Moeilijkheid: geen tekstmuur, één keuze, rechte linkerrand.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Eén kiezer (Standaard) links en rechts een korte uitleg van drie niveaus in één regel elk; geen dubbele keuze meer zichtbaar.</p>
+<div class="beelden"><figure><a href="beelden/1275-1275-instellingen-moeilijkheid.jpg"><img loading="lazy" src="beelden/1275-1275-instellingen-moeilijkheid.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1275-instellingen-moeilijkheid</figcaption></figure><figure class="voor"><a href="beelden/1275-voor-pauze-settings-moeilijkheid_1080p.jpg"><img loading="lazy" src="beelden/1275-voor-pauze-settings-moeilijkheid_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-settings-moeilijkheid</figcaption></figure></div></section>
+<section id="i1270" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1270">#1270</a> Visboek: negen keer hetzelfde visje, ongestijlde kop &quot;Per water&quot; en tekstmuur in het detail (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Visboek: eigen pictogram per water, gestijlde kop &quot;Per water&quot;, geen tekstmuur in het detail.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Elk water heeft nu een eigen pictogram. De kop &quot;Per water&quot; is nog kale kleine tekst en het detail rechts is nog een blok lopende tekst.</p>
+<div class="beelden"><figure><a href="beelden/1270-pauze-visboek_1080p.jpg"><img loading="lazy" src="beelden/1270-pauze-visboek_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-visboek</figcaption></figure><figure class="voor"><a href="beelden/1270-voor-pauze-visboek_1080p.jpg"><img loading="lazy" src="beelden/1270-voor-pauze-visboek_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-visboek</figcaption></figure></div></section>
+<section id="i1269" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1269">#1269</a> Veroverd: &quot;Alles wat meetelt is gedaan&quot; bij nul voortgang en lege kaartvlak (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Veroverd: geen &quot;Alles wat meetelt is gedaan&quot; bij nul voortgang, geen leeg kaartvlak.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Bij nul voortgang staat &quot;Nog niets veroverd&quot; met drie eerstvolgende taken; geen leeg kaartvlak. Het cijfer bij &quot;Gebieden&quot; staat in een vreemd zwart pilletje.</p>
+<div class="beelden"><figure><a href="beelden/1269-1269-veroverd.jpg"><img loading="lazy" src="beelden/1269-1269-veroverd.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1269-veroverd</figcaption></figure><figure class="voor"><a href="beelden/1269-voor-pauze-veroverd_1080p.jpg"><img loading="lazy" src="beelden/1269-voor-pauze-veroverd_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-veroverd</figcaption></figure></div></section>
+<section id="i1267" data-oordeel="niet"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1267">#1267</a> Activiteiten: &quot;Zet als doel&quot; op elke kaart én in het detail, wisselende werkwoorden en debugregel (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Activiteiten: &quot;Zet als doel&quot; niet op elke kaart én in het detail, vaste werkwoorden, geen debugregel.</p>
+<p class="oordeel"><span class="b fout">niet opgelost</span> Elke lijstkaart heeft nog &quot;Zet als doel&quot; + &quot;Op de kaart&quot; en het detail heeft dezelfde twee knoppen. Werkwoorden zijn wel gelijk getrokken.</p>
+<div class="beelden"><figure><a href="beelden/1267-1267-activiteiten.jpg"><img loading="lazy" src="beelden/1267-1267-activiteiten.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1267-activiteiten</figcaption></figure><figure class="voor"><a href="beelden/1267-voor-pauze-todo_1080p.jpg"><img loading="lazy" src="beelden/1267-voor-pauze-todo_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-todo</figcaption></figure></div></section>
+<section id="i1264" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1264">#1264</a> Loopbanen: dubbele kop, verkeerde iconen en drievoudig herhaalde tekst (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Loopbanen: geen dubbele kop, juiste iconen, tekst niet drie keer.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Nog steeds titel &quot;Loopbanen&quot; met daaronder &quot;JE LOOPBAAN · NOG GEEN VAK GEKOZEN&quot;; de uitleg over Klussen staat in de kop, de kaart en het blok eronder. Iconen per vak zien er logisch uit.</p>
+<div class="beelden"><figure><a href="beelden/1264-1264-loopbanen.jpg"><img loading="lazy" src="beelden/1264-1264-loopbanen.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1264-loopbanen</figcaption></figure><figure><a href="beelden/1264-h999-b.jpg"><img loading="lazy" src="beelden/1264-h999-b.jpg" alt=""></a><figcaption>hertestscene 999-b</figcaption></figure><figure class="voor"><a href="beelden/1264-voor-pauze-loopbaan_1080p.jpg"><img loading="lazy" src="beelden/1264-voor-pauze-loopbaan_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-loopbaan</figcaption></figure></div></section>
+<section id="i1259" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1259">#1259</a> Spel &gt; Overzicht: &quot;Stap 0 van 12&quot;, nullen en dubbele cijfers (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Spel &gt; Overzicht zonder &quot;Stap 0 van 12&quot;, nullen en dubbele cijfers.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Nu &quot;Stap 2 van 12&quot; en &quot;nog niets van 238/71&quot; in plaats van 0 van. De tegels tonen nog &quot;0/31 Missies klaar&quot; en &quot;0/38 Gevonden&quot;.</p>
+<div class="beelden"><figure><a href="beelden/1259-1259-spel-overzicht.jpg"><img loading="lazy" src="beelden/1259-1259-spel-overzicht.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1259-spel-overzicht</figcaption></figure><figure class="voor"><a href="beelden/1259-voor-pauze-spel_1080p.jpg"><img loading="lazy" src="beelden/1259-voor-pauze-spel_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-spel</figcaption></figure></div></section>
+<section id="i1254" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1254">#1254</a> Winkels: preview-kader leeg en klein, miniaturen overal hetzelfde icoon (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Winkels: preview op maat van het ding, eigen miniatuur per ding.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Het preview-kader is nog een breed stippelvlak met een klein pistool; lijstminiaturen zijn nog het categorie-icoon (zoals de comment zegt).</p>
+<div class="beelden"><figure><a href="beelden/1254-winkel-wapens_1080p.jpg"><img loading="lazy" src="beelden/1254-winkel-wapens_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: winkel-wapens</figcaption></figure><figure class="voor"><a href="beelden/1254-voor-winkel-wapens_1080p.jpg"><img loading="lazy" src="beelden/1254-voor-winkel-wapens_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: winkel-wapens</figcaption></figure><figure><a href="beelden/1254-winkel-voertuigen_1080p.jpg"><img loading="lazy" src="beelden/1254-winkel-voertuigen_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: winkel-voertuigen</figcaption></figure></div></section>
+<section id="i1253" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1253">#1253</a> Winkel: snackbar toont &quot;+8 gezondheid&quot; drie keer (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Snackbar: &quot;+8 gezondheid&quot; één keer.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> De winst staat alleen nog in de gezondheidsbalk; geen losse regel &quot;Gezondheid nu&quot;.</p>
+<div class="beelden"><figure><a href="beelden/1253-winkel-snackbar_1080p.jpg"><img loading="lazy" src="beelden/1253-winkel-snackbar_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: winkel-snackbar</figcaption></figure><figure class="voor"><a href="beelden/1253-voor-winkel-snackbar_1080p.jpg"><img loading="lazy" src="beelden/1253-voor-winkel-snackbar_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: winkel-snackbar</figcaption></figure></div></section>
+<section id="i1252" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1252">#1252</a> Winkels: KAN IK KOPEN en prijs drie tot vier keer per scherm (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Winkels: KAN IK KOPEN en de prijs niet drie tot vier keer.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Geen KAN IK KOPEN-pil meer per rij; de prijs staat op de rij en op de knop, de kaartkop is de afdeling.</p>
+<div class="beelden"><figure><a href="beelden/1252-winkel-kleding_1080p.jpg"><img loading="lazy" src="beelden/1252-winkel-kleding_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: winkel-kleding</figcaption></figure><figure class="voor"><a href="beelden/1252-voor-winkel-kleding_1080p.jpg"><img loading="lazy" src="beelden/1252-voor-winkel-kleding_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: winkel-kleding</figcaption></figure></div></section>
+<section id="i1251" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1251">#1251</a> Land en bedrijf &gt; Te koop: lege staat dubbelzinnig (&quot;geladen, of niets te koop&quot;) (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Te koop: lege staat niet dubbelzinnig.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Nu &quot;Niets te koop in de buurt&quot; met een zin; er is nog geen icoon en geen knop naar de kaartlaag Te koop.</p>
+<div class="beelden"><figure><a href="beelden/1251-pauze-boerderij-tekoop_1080p.jpg"><img loading="lazy" src="beelden/1251-pauze-boerderij-tekoop_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-tekoop</figcaption></figure><figure class="voor"><a href="beelden/1251-voor-pauze-boerderij-tekoop_1080p.jpg"><img loading="lazy" src="beelden/1251-voor-pauze-boerderij-tekoop_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-boerderij-tekoop</figcaption></figure></div></section>
+<section id="i1250" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1250">#1250</a> Land en bedrijf &gt; Bedrijven: sectie Snackwagen herhaalt de tab Snackwagen (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Bedrijven: sectie Snackwagen herhaalt het tabblad niet.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Bedrijven verwijst in één zin naar het tabblad Snackwagen; geen tweede Koop-knop.</p>
+<div class="beelden"><figure><a href="beelden/1250-pauze-boerderij-bedrijven_1080p.jpg"><img loading="lazy" src="beelden/1250-pauze-boerderij-bedrijven_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-bedrijven</figcaption></figure><figure class="voor"><a href="beelden/1250-voor-pauze-boerderij-bedrijven_1080p.jpg"><img loading="lazy" src="beelden/1250-voor-pauze-boerderij-bedrijven_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-boerderij-bedrijven</figcaption></figure></div></section>
+<section id="i1249" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1249">#1249</a> Snackwagen: drie alinea's uitleg, prijs dubbel, geen plaatje per standplaats (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Snackwagen: één regel uitleg, prijs één keer, plaatje per standplaats.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Prijs staat niet meer dubbel (knop &quot;Neem over&quot; + &quot;Op de kaart&quot;). Nog twee alinea's uitleg en geen plaatje of minikaart per standplaats.</p>
+<div class="beelden"><figure><a href="beelden/1249-pauze-boerderij-snack_1080p.jpg"><img loading="lazy" src="beelden/1249-pauze-boerderij-snack_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-snack</figcaption></figure><figure class="voor"><a href="beelden/1249-voor-pauze-boerderij-snack_1080p.jpg"><img loading="lazy" src="beelden/1249-voor-pauze-boerderij-snack_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-boerderij-snack</figcaption></figure></div></section>
+<section id="i1246" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1246">#1246</a> Land en bedrijf &gt; Overzicht: lappen uitleg voor lege secties, vette tekst als knoppen (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Land en bedrijf &gt; Overzicht: geen lappen uitleg bij lege secties, echte knoppen.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Lege secties hebben één korte zin en een DS3-kop; tegels met nullen zijn weg. Lege staat heeft nog geen icoon met knop (open volgens de comment).</p>
+<div class="beelden"><figure><a href="beelden/1246-pauze-boerderij-overzicht_1080p.jpg"><img loading="lazy" src="beelden/1246-pauze-boerderij-overzicht_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-overzicht</figcaption></figure><figure class="voor"><a href="beelden/1246-voor-pauze-boerderij-overzicht_1080p.jpg"><img loading="lazy" src="beelden/1246-voor-pauze-boerderij-overzicht_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-boerderij-overzicht</figcaption></figure></div></section>
+<section id="i1243" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1243">#1243</a> Land en bedrijf &gt; Boerderij: twee tabrijen en vier kopniveaus voor de hoofdactie (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Boerderij: niet twee tabrijen en vier kopniveaus voor de hoofdactie.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De kop &quot;Overzicht&quot; is weg en de hoofdactie staat hoger, maar er zijn nog steeds twee tabrijen in verschillende stijl.</p>
+<div class="beelden"><figure><a href="beelden/1243-pauze-boerderij-boerderij_1080p.jpg"><img loading="lazy" src="beelden/1243-pauze-boerderij-boerderij_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-boerderij</figcaption></figure><figure class="voor"><a href="beelden/1243-voor-pauze-boerderij-boerderij_1080p.jpg"><img loading="lazy" src="beelden/1243-voor-pauze-boerderij-boerderij_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-boerderij-boerderij</figcaption></figure></div></section>
+<section id="i1233" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1233">#1233</a> Te koop-kaart: bodem als blokletters en tabel zonder plaatje (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Te koop-kaart: DS3-meter, kaartplaatje, drie kernregels.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Het harnas rendert deze kaart zonder opmaak (kale tabel); er is wel een meter bij Bodem. In het echte spel niet vastgelegd (perceel aanklikken op de kaart).</p>
+<div class="beelden"><figure><a href="beelden/1233-kaart-tekoop_1080p.jpg"><img loading="lazy" src="beelden/1233-kaart-tekoop_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-tekoop</figcaption></figure><figure class="voor"><a href="beelden/1233-voor-kaart-tekoop_1080p.jpg"><img loading="lazy" src="beelden/1233-voor-kaart-tekoop_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: kaart-tekoop</figcaption></figure></div></section>
+<section id="i1230" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1230">#1230</a> Benchmark-keuze: Engelse titel, groepen zonder kop, ongelijke pillen (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Benchmarkkeuze: Nederlandse titel, groepskoppen, gelijke pillen.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Titel &quot;Prestatietest&quot;, groepskoppen ROUTE en LENGTE, gelijke pillen, één terugknop.</p>
+<div class="beelden"><figure><a href="beelden/1230-benchmark-keuze_1080p.jpg"><img loading="lazy" src="beelden/1230-benchmark-keuze_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: benchmark-keuze</figcaption></figure><figure class="voor"><a href="beelden/1230-voor-benchmark-keuze_1080p.jpg"><img loading="lazy" src="beelden/1230-voor-benchmark-keuze_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: benchmark-keuze</figcaption></figure><figure><a href="beelden/1230-h1173-a.jpg"><img loading="lazy" src="beelden/1230-h1173-a.jpg" alt=""></a><figcaption>hertestscene 1173-a</figcaption></figure></div></section>
+<section id="i1227" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1227">#1227</a> Moeilijkheidskaart: ESC standaard is onduidelijk, niveaus alleen tekst (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Moeilijkheidskaart: Esc duidelijk, niveaus met beeld.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Per niveau drie meters (tijd, politie, verkeer) met blokjes; de voetregel zegt &quot;Standaard kiezen&quot; bij Esc.</p>
+<div class="beelden"><figure><a href="beelden/1227-moeilijkheid-kaart_1080p.jpg"><img loading="lazy" src="beelden/1227-moeilijkheid-kaart_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: moeilijkheid-kaart</figcaption></figure><figure class="voor"><a href="beelden/1227-voor-moeilijkheid-kaart_1080p.jpg"><img loading="lazy" src="beelden/1227-voor-moeilijkheid-kaart_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: moeilijkheid-kaart</figcaption></figure></div></section>
+<section id="i1226" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1226">#1226</a> Oude-saves-kaart: vage uitleg en ongelijke toetsplaatjes (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Oude-saves-kaart: gevolg duidelijk, toets op beide knoppen.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> &quot;Je oude spel blijft bewaard&quot; staat erbij en Nieuw spel heeft de toets N.</p>
+<div class="beelden"><figure><a href="beelden/1226-legacy-save-kaart_1080p.jpg"><img loading="lazy" src="beelden/1226-legacy-save-kaart_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: legacy-save-kaart</figcaption></figure><figure class="voor"><a href="beelden/1226-voor-legacy-save-kaart_1080p.jpg"><img loading="lazy" src="beelden/1226-voor-legacy-save-kaart_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: legacy-save-kaart</figcaption></figure></div></section>
+<section id="i1219" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1219">#1219</a> Gebiedskaart: leeg stippelvierkant in plaats van een plaatje van de plek (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Gebiedskaart: plaatje van de plek in plaats van een leeg stippelvierkant.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Het zegel toont een plekicoon; in het echte spel ook (&quot;Grunn&quot;).</p>
+<div class="beelden"><figure><a href="beelden/1219-kaart-bigmoment-gebied_1080p.jpg"><img loading="lazy" src="beelden/1219-kaart-bigmoment-gebied_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-bigmoment-gebied</figcaption></figure><figure class="voor"><a href="beelden/1219-voor-kaart-bigmoment-gebied_1080p.jpg"><img loading="lazy" src="beelden/1219-voor-kaart-bigmoment-gebied_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: kaart-bigmoment-gebied</figcaption></figure><figure><a href="beelden/1219-h996-gebied.jpg"><img loading="lazy" src="beelden/1219-h996-gebied.jpg" alt=""></a><figcaption>hertestscene 996-gebied</figcaption></figure></div></section>
+<section id="i1218" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1218">#1218</a> Opgepakt-kaart: BOETE dubbel, bedrag klein, stempel over de rand (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Opgepakt-kaart: BOETE één keer, bedrag groot, stempel binnen het kader.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Label &quot;Staande gehouden&quot;, één keer &quot;Boete&quot; boven een groot bedrag, stempel binnen de kaart (harnas en echt spel).</p>
+<div class="beelden"><figure><a href="beelden/1218-kaart-bigmoment-opgepakt_1080p.jpg"><img loading="lazy" src="beelden/1218-kaart-bigmoment-opgepakt_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-bigmoment-opgepakt</figcaption></figure><figure class="voor"><a href="beelden/1218-voor-kaart-bigmoment-opgepakt_1080p.jpg"><img loading="lazy" src="beelden/1218-voor-kaart-bigmoment-opgepakt_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: kaart-bigmoment-opgepakt</figcaption></figure><figure><a href="beelden/1218-h996-opgepakt.jpg"><img loading="lazy" src="beelden/1218-h996-opgepakt.jpg" alt=""></a><figcaption>hertestscene 996-opgepakt</figcaption></figure></div></section>
+<section id="i1217" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1217">#1217</a> Missie geslaagd/mislukt: dubbel label, generieke titel, geen missienaam of beloning (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Missie-eindkaart: missienaam als titel, label de uitkomst, beloning groot.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> In het spel: chip &quot;Missie geslaagd&quot;, titel &quot;Gelukt!&quot;, beloning en tijd gestaffeld eronder; titel nu in inkt op geel. Met een echte missie (missienaam als titel) niet vastgelegd: de scene roept de kaart zonder missie aan.</p>
+<div class="beelden"><figure><a href="beelden/1217-h1081-b.jpg"><img loading="lazy" src="beelden/1217-h1081-b.jpg" alt=""></a><figcaption>hertestscene 1081-b</figcaption></figure><figure><a href="beelden/1217-h996-geslaagd.jpg"><img loading="lazy" src="beelden/1217-h996-geslaagd.jpg" alt=""></a><figcaption>hertestscene 996-geslaagd</figcaption></figure><figure><a href="beelden/1217-h996-mislukt.jpg"><img loading="lazy" src="beelden/1217-h996-mislukt.jpg" alt=""></a><figcaption>hertestscene 996-mislukt</figcaption></figure><figure><a href="beelden/1217-kaart-bigmoment_1080p.jpg"><img loading="lazy" src="beelden/1217-kaart-bigmoment_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-bigmoment</figcaption></figure></div></section>
+<section id="i1216" data-oordeel="niet"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1216">#1216</a> reisdialogen: twee verschillende componenten voor dezelfde keuze (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Reisdialogen: één component voor dezelfde keuze.</p>
+<p class="oordeel"><span class="b fout">niet opgelost</span> Reisvraag (HUD-kaart) en kaartpopup &quot;Reis erheen&quot; zijn nog twee verschillende componenten (zoals de comment zegt).</p>
+<div class="beelden"><figure><a href="beelden/1216-reis-vraag_1080p.jpg"><img loading="lazy" src="beelden/1216-reis-vraag_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: reis-vraag</figcaption></figure><figure><a href="beelden/1216-kaart-reispopup_1080p.jpg"><img loading="lazy" src="beelden/1216-kaart-reispopup_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-reispopup</figcaption></figure></div></section>
+<section id="i1210" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1210">#1210</a> kaart-foutmelding: ontwikkelaarsdetails voor de speler (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Foutmelding: geen ontwikkelaarsdetails voor de speler.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Korte zin, geen Details-knop, Kopieer foutrapport als gele hoofdactie.</p>
+<div class="beelden"><figure><a href="beelden/1210-kaart-foutmelding_1080p.jpg"><img loading="lazy" src="beelden/1210-kaart-foutmelding_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-foutmelding</figcaption></figure><figure class="voor"><a href="beelden/1210-voor-kaart-foutmelding_1080p.jpg"><img loading="lazy" src="beelden/1210-voor-kaart-foutmelding_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: kaart-foutmelding</figcaption></figure></div></section>
+<section id="i1208" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1208">#1208</a> kaart-bigmoment-opgepakt: Boete drie keer genoemd (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Opgepakt: boete niet drie keer.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Zie #1218: boete staat één keer als label boven het bedrag.</p>
+<div class="beelden"><figure><a href="beelden/1208-h996-opgepakt.jpg"><img loading="lazy" src="beelden/1208-h996-opgepakt.jpg" alt=""></a><figcaption>hertestscene 996-opgepakt</figcaption></figure></div></section>
+<section id="i1206" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1206">#1206</a> kaart-bigmoment: chip en titel zeggen hetzelfde (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Eindkaart: chip en titel zeggen niet hetzelfde.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> In het spel: chip &quot;Missie geslaagd&quot;, titel &quot;Gelukt!&quot; / &quot;Nou, nait best.&quot; Het harnas (nepdata) toont nog &quot;Missie geslaagd&quot; + &quot;Opdracht geslaagd&quot;.</p>
+<div class="beelden"><figure><a href="beelden/1206-h996-geslaagd.jpg"><img loading="lazy" src="beelden/1206-h996-geslaagd.jpg" alt=""></a><figcaption>hertestscene 996-geslaagd</figcaption></figure><figure><a href="beelden/1206-h996-mislukt.jpg"><img loading="lazy" src="beelden/1206-h996-mislukt.jpg" alt=""></a><figcaption>hertestscene 996-mislukt</figcaption></figure><figure><a href="beelden/1206-kaart-bigmoment-mislukt_1080p.jpg"><img loading="lazy" src="beelden/1206-kaart-bigmoment-mislukt_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-bigmoment-mislukt</figcaption></figure></div></section>
+<section id="i1203" data-oordeel="niet"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1203">#1203</a> Plein en gras: kale effen groene vlakken en een boomkruin die het halve beeld vult (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Plein Bourtange: geen kale effen grasvlakken, geen boomkruin die het halve beeld vult.</p>
+<p class="oordeel"><span class="b fout">niet opgelost</span> Zelfde beeld als 22-11: grote egaal groene vlakken, boomkruinen in de bovenhelft, gele looplijn over het gras.</p>
+<div class="beelden"><figure><a href="beelden/1203-h953-a.jpg"><img loading="lazy" src="beelden/1203-h953-a.jpg" alt=""></a><figcaption>hertestscene 953-a</figcaption></figure><figure class="voor"><a href="beelden/1203-voor-953_a_1.jpg"><img loading="lazy" src="beelden/1203-voor-953_a_1.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 953_a_1</figcaption></figure></div></section>
+<section id="i1192" data-oordeel="niet"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1192">#1192</a> Viaduct en brug: onderkant is een egaal donkerbruin/zwart vlak zonder textuur of licht (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Onderkant viaduct/brug niet egaal donker; landhoofd niet kaal grijs.</p>
+<p class="oordeel"><span class="b fout">niet opgelost</span> Rijksweg-brug: de bovenhelft van het beeld is nog een egaal donker vlak en de wand rechts een kaal grijs blok, gelijk aan 22-11.</p>
+<div class="beelden"><figure><a href="beelden/1192-h919-schuin.jpg"><img loading="lazy" src="beelden/1192-h919-schuin.jpg" alt=""></a><figcaption>hertestscene 919-schuin</figcaption></figure><figure><a href="beelden/1192-h919-onder.jpg"><img loading="lazy" src="beelden/1192-h919-onder.jpg" alt=""></a><figcaption>hertestscene 919-onder</figcaption></figure><figure class="voor"><a href="beelden/1192-voor-919_schuin_3.jpg"><img loading="lazy" src="beelden/1192-voor-919_schuin_3.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 919_schuin_3</figcaption></figure></div></section>
+<section id="i919" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/919">#919</a> Bruggen zijn volledig transparant</h2>
+<p class="vraag"><b>Vraagt:</b> Bruggen niet transparant.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Het brugdek en de wand bij de Rijksweg zijn dicht (niet doorzichtig). Andere bruggen niet bekeken.</p>
+<div class="beelden"><figure><a href="beelden/919-h919-dek.jpg"><img loading="lazy" src="beelden/919-h919-dek.jpg" alt=""></a><figcaption>hertestscene 919-dek</figcaption></figure><figure><a href="beelden/919-h919-schuin.jpg"><img loading="lazy" src="beelden/919-h919-schuin.jpg" alt=""></a><figcaption>hertestscene 919-schuin</figcaption></figure></div></section>
+<section id="i917" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/917">#917</a> Z-fighting op gebouwen</h2>
+<p class="vraag"><b>Vraagt:</b> Geen z-fighting op gebouwen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Flikkeren zie je niet op een stilstaand beeld; op de twee beelden is geen z-fighting te zien. Vraagt een video of zfight_meting.</p>
+<div class="beelden"><figure><a href="beelden/917-h917-a.jpg"><img loading="lazy" src="beelden/917-h917-a.jpg" alt=""></a><figcaption>hertestscene 917-a</figcaption></figure><figure><a href="beelden/917-h917-b.jpg"><img loading="lazy" src="beelden/917-h917-b.jpg" alt=""></a><figcaption>hertestscene 917-b</figcaption></figure></div></section>
+<section id="i1195" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1195">#1195</a> Duiven: blokkerig model met rooster op de rug en afgeplatte pose in de straatstenen (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Duiven: geen blokkerig model met rooster, niet plat in de straatstenen.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Het rooster op de rug is weg en het model is gladder. Duiven zijn groot (kniehoogte) en er ligt nog een duif plat op de stenen naast Tessa.</p>
+<div class="beelden"><figure><a href="beelden/1195-1195-duiven-dichtbij.jpg"><img loading="lazy" src="beelden/1195-1195-duiven-dichtbij.jpg" alt=""></a><figcaption>hertestlijst: 1195-duiven-dichtbij</figcaption></figure><figure><a href="beelden/1195-h917-a.jpg"><img loading="lazy" src="beelden/1195-h917-a.jpg" alt=""></a><figcaption>hertestscene 917-a</figcaption></figure><figure class="voor"><a href="beelden/1195-voor-917_a_1.jpg"><img loading="lazy" src="beelden/1195-voor-917_a_1.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 917_a_1</figcaption></figure></div></section>
+<section id="i1200" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1200">#1200</a> Instellingen: krappe tabbalk met focusrand, laag-contrast beschrijving en Hulp-kop zonder ruimte (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Instellingen: ruimere tabbalk zonder focusrand, leesbare beschrijving, Hulp-kop met ruimte.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De tien tabbladen staan nog krap en klein op één regel; beschrijvingen zijn goed leesbaar. De Hulp-kop (Besturing &gt; Hulp) is niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1200-1200-instellingen-beeld.jpg"><img loading="lazy" src="beelden/1200-1200-instellingen-beeld.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1200-instellingen-beeld</figcaption></figure><figure><a href="beelden/1200-1075-besturing-toetsen.jpg"><img loading="lazy" src="beelden/1200-1075-besturing-toetsen.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1075-besturing-toetsen</figcaption></figure></div></section>
+<section id="i1268" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1268">#1268</a> Cheats: debug-item zichtbaar in het speler-menu, lege koppen en vier keer &quot;CHEATS&quot; (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Cheats: geen debug-item, geen lege koppen, niet vier keer &quot;CHEATS&quot;.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> In het harnas: één kop &quot;Cheats&quot;, geen debug-item, maar de koppen ACTIES en CHEATS staan leeg boven één regel &quot;Nog 35 op slot&quot;. In het echte nieuwe spel opent het tabblad niet (nog niet vrijgespeeld; het beeld toont Instellingen).</p>
+<div class="beelden"><figure><a href="beelden/1268-pauze-streken_1080p.jpg"><img loading="lazy" src="beelden/1268-pauze-streken_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-streken</figcaption></figure><figure class="voor"><a href="beelden/1268-voor-pauze-streken_1080p.jpg"><img loading="lazy" src="beelden/1268-voor-pauze-streken_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: pauze-streken</figcaption></figure><figure><a href="beelden/1268-1268-cheats.jpg"><img loading="lazy" src="beelden/1268-1268-cheats.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1268-cheats</figcaption></figure></div></section>
+<section id="i1258" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1258">#1258</a> Winkels en pauzemenu: twee soorten toetsbalk (pijlen, Enter) en 12 px hint in de knop (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Winkels en pauzemenu: één soort toetsbalk, geen 12 px-hint in de knop.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De toetsbalk van de winkels gebruikt nu dezelfde toetsplaatjes als het pauzemenu. De kleine hint &quot;om te kopen&quot; staat nog in de gele knop.</p>
+<div class="beelden"><figure><a href="beelden/1258-winkel-wapens_1080p.jpg"><img loading="lazy" src="beelden/1258-winkel-wapens_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: winkel-wapens</figcaption></figure><figure class="voor"><a href="beelden/1258-voor-winkel-wapens_1080p.jpg"><img loading="lazy" src="beelden/1258-voor-winkel-wapens_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: winkel-wapens</figcaption></figure></div></section>
+<section id="i1237" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1237">#1237</a> winkel-kleding: hele pop als preview en overal hetzelfde shirt-icoon (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Winkel-kleding: niet de hele pop als preview, eigen icoon per stuk.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De preview toont nu de losse stukken naast het personage. De lijsticonen zijn nog overal hetzelfde shirt.</p>
+<div class="beelden"><figure><a href="beelden/1237-winkel-kleding_1080p.jpg"><img loading="lazy" src="beelden/1237-winkel-kleding_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: winkel-kleding</figcaption></figure><figure class="voor"><a href="beelden/1237-voor-winkel-kleding_1080p.jpg"><img loading="lazy" src="beelden/1237-voor-winkel-kleding_1080p.jpg" alt=""></a><figcaption><b>voor (22-11)</b> UI-kritiekharnas 22-11: winkel-kleding</figcaption></figure></div></section>
+<section id="i1228" data-oordeel="niet"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1228">#1228</a> Kaarten staan onderaan het scherm in plaats van gecentreerd (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Kaarten gecentreerd in plaats van onderaan het scherm.</p>
+<p class="oordeel"><span class="b fout">niet opgelost</span> De startkeuze (&quot;Hoe wil je spelen?&quot;), de afsluitvraag en de moeilijkheidskaart staan nog in de onderste helft van het scherm.</p>
+<div class="beelden"><figure><a href="beelden/1228-h1064-c.jpg"><img loading="lazy" src="beelden/1228-h1064-c.jpg" alt=""></a><figcaption>hertestscene 1064-c</figcaption></figure><figure><a href="beelden/1228-h1064-d.jpg"><img loading="lazy" src="beelden/1228-h1064-d.jpg" alt=""></a><figcaption>hertestscene 1064-d</figcaption></figure><figure><a href="beelden/1228-moeilijkheid-kaart_1080p.jpg"><img loading="lazy" src="beelden/1228-moeilijkheid-kaart_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: moeilijkheid-kaart</figcaption></figure></div></section>
+<section id="i1225" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1225">#1225</a> Toestemmingskaarten: standaard checkbox en geen toetsplaatjes (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Toestemmingskaarten: geen standaard checkbox, wel toetsplaatjes.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De naamkaart van Samen spelen heeft nu een schakelaar en een toets op Doorgaan; de kaart &quot;Mag het spel online verbinden?&quot; heeft nog een gewone checkbox en geen toetsplaatjes.</p>
+<div class="beelden"><figure><a href="beelden/1225-toestemming-samen_1080p.jpg"><img loading="lazy" src="beelden/1225-toestemming-samen_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: toestemming-samen</figcaption></figure><figure><a href="beelden/1225-online-start_1080p.jpg"><img loading="lazy" src="beelden/1225-online-start_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: online-start</figcaption></figure><figure><a href="beelden/1225-h1001-a.jpg"><img loading="lazy" src="beelden/1225-h1001-a.jpg" alt=""></a><figcaption>hertestscene 1001-a</figcaption></figure></div></section>
+<section id="i1207" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1207">#1207</a> kaart-bigmoment: titel noemt de missie niet (UI-kritiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Eindkaart: titel noemt de missie.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> De hertestscene roept de kaart zonder missie aan (titel &quot;Gelukt!&quot;); een echte missie afronden is niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1207-h996-geslaagd.jpg"><img loading="lazy" src="beelden/1207-h996-geslaagd.jpg" alt=""></a><figcaption>hertestscene 996-geslaagd</figcaption></figure></div></section>
+<section id="i1010" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1010">#1010</a> Escape-menu: UX per tab beter (playtest 0.64.0)</h2>
+<p class="vraag"><b>Vraagt:</b> Escape-menu: UX per tabblad beter.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Alle tabbladen staan in DS3 met kop, subtabs en toetsbalk; de punten per tab staan bij de losse UI-kritiekissues (#1259, #1264, #1267 deels open).</p>
+<div class="beelden"><figure><a href="beelden/1010-1259-spel-overzicht.jpg"><img loading="lazy" src="beelden/1010-1259-spel-overzicht.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1259-spel-overzicht</figcaption></figure><figure><a href="beelden/1010-1122-verhaal.jpg"><img loading="lazy" src="beelden/1010-1122-verhaal.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1122-verhaal</figcaption></figure><figure><a href="beelden/1010-1147-spullen.jpg"><img loading="lazy" src="beelden/1010-1147-spullen.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1147-spullen</figcaption></figure><figure><a href="beelden/1010-1269-veroverd.jpg"><img loading="lazy" src="beelden/1010-1269-veroverd.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1269-veroverd</figcaption></figure></div></section>
+<section id="i1064" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1064">#1064</a> Alle UI via Designsysteem 3</h2>
+<p class="vraag"><b>Vraagt:</b> Alle UI via Designsysteem 3.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Pauzemenu, instellingen, startkeuze en afsluitvraag staan in de zeefdrukstijl. Minigame-HUD (golf, farming) niet vastgelegd: het harnas rendert die zonder opmaak.</p>
+<div class="beelden"><figure><a href="beelden/1064-h1064-a.jpg"><img loading="lazy" src="beelden/1064-h1064-a.jpg" alt=""></a><figcaption>hertestscene 1064-a</figcaption></figure><figure><a href="beelden/1064-h1064-b.jpg"><img loading="lazy" src="beelden/1064-h1064-b.jpg" alt=""></a><figcaption>hertestscene 1064-b</figcaption></figure><figure><a href="beelden/1064-h1064-c.jpg"><img loading="lazy" src="beelden/1064-h1064-c.jpg" alt=""></a><figcaption>hertestscene 1064-c</figcaption></figure><figure><a href="beelden/1064-h1064-d.jpg"><img loading="lazy" src="beelden/1064-h1064-d.jpg" alt=""></a><figcaption>hertestscene 1064-d</figcaption></figure></div></section>
+<section id="i999" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/999">#999</a> Designsysteem v3: winkels, missies, loopbanen en andere v2-schermen</h2>
+<p class="vraag"><b>Vraagt:</b> Winkels, missies, loopbanen en andere v2-schermen in DS3.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Spel, Loopbanen en de winkels zijn zeefdruk; de inhoudelijke punten staan bij #1252-#1264.</p>
+<div class="beelden"><figure><a href="beelden/999-h999-a.jpg"><img loading="lazy" src="beelden/999-h999-a.jpg" alt=""></a><figcaption>hertestscene 999-a</figcaption></figure><figure><a href="beelden/999-h999-b.jpg"><img loading="lazy" src="beelden/999-h999-b.jpg" alt=""></a><figcaption>hertestscene 999-b</figcaption></figure><figure><a href="beelden/999-winkel-snackbar_1080p.jpg"><img loading="lazy" src="beelden/999-winkel-snackbar_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: winkel-snackbar</figcaption></figure></div></section>
+<section id="i1013" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1013">#1013</a> Boerderij- en Spullen-schermen in het menu visueel verfijnen</h2>
+<p class="vraag"><b>Vraagt:</b> Boerderij- en Spullen-schermen visueel verfijnd.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Spullen en Garage zien er verzorgd uit. Land en bedrijf opent in een nieuw spel niet (nog op slot; de scene gaf een fout) en is alleen in het harnas gezien, met nog twee tabrijen.</p>
+<div class="beelden"><figure><a href="beelden/1013-1147-spullen.jpg"><img loading="lazy" src="beelden/1013-1147-spullen.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1147-spullen</figcaption></figure><figure><a href="beelden/1013-1013-garage.jpg"><img loading="lazy" src="beelden/1013-1013-garage.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1013-garage</figcaption></figure><figure><a href="beelden/1013-pauze-boerderij-boerderij_1080p.jpg"><img loading="lazy" src="beelden/1013-pauze-boerderij-boerderij_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-boerderij</figcaption></figure></div></section>
+<section id="i1147" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1147">#1147</a> Spullen: galerij van 3D-plaatjes en een compact detail in plaats van iconen en een groot model</h2>
+<p class="vraag"><b>Vraagt:</b> Spullen: galerij van 3D-plaatjes en een compact detail.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Raster met 3D-renders per ding (net als de Garage) en een compact detail rechts.</p>
+<div class="beelden"><figure><a href="beelden/1147-1147-spullen.jpg"><img loading="lazy" src="beelden/1147-1147-spullen.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1147-spullen</figcaption></figure><figure><a href="beelden/1147-h1147-a.jpg"><img loading="lazy" src="beelden/1147-h1147-a.jpg" alt=""></a><figcaption>hertestscene 1147-a</figcaption></figure></div></section>
+<section id="i1086" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1086">#1086</a> Spullen: een 3D-model bij elk ding, net als bij voertuigen</h2>
+<p class="vraag"><b>Vraagt:</b> Spullen: een 3D-model bij elk ding.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Elk ding in Spullen heeft een 3D-render in het raster en in het detail.</p>
+<div class="beelden"><figure><a href="beelden/1086-h1147-a.jpg"><img loading="lazy" src="beelden/1086-h1147-a.jpg" alt=""></a><figcaption>hertestscene 1147-a</figcaption></figure></div></section>
+<section id="i1122" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1122">#1122</a> Verhaal WP-A: Aanwijzingen weg uit het pauzemenu en recapkaart Waar waren we? (gebouwd, wacht op beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Aanwijzingen weg uit het pauzemenu, recapkaart &quot;Waar waren we?&quot;.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Verhaal &gt; Opdrachten heeft een blok &quot;Waar je nu bent&quot; en onderaan &quot;Waar het om draait&quot;; geen Aanwijzingen-tab. De recapkaart bij het laden is niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1122-1122-verhaal.jpg"><img loading="lazy" src="beelden/1122-1122-verhaal.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1122-verhaal</figcaption></figure><figure><a href="beelden/1122-h1122-a.jpg"><img loading="lazy" src="beelden/1122-h1122-a.jpg" alt=""></a><figcaption>hertestscene 1122-a</figcaption></figure></div></section>
+<section id="i1001" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1001">#1001</a> Designsysteem v3: Samen spelen-schermen</h2>
+<p class="vraag"><b>Vraagt:</b> Samen spelen-schermen in DS3.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De naamkaart voor Samen spelen is DS3. De spelerslijst, Meedoen? J/N en de hostwissel vragen een tweede venster en zijn niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1001-h1001-a.jpg"><img loading="lazy" src="beelden/1001-h1001-a.jpg" alt=""></a><figcaption>hertestscene 1001-a</figcaption></figure></div></section>
+<section id="i1002" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1002">#1002</a> Designsysteem v3: laad- en bootscherm</h2>
+<p class="vraag"><b>Vraagt:</b> Laad- en bootscherm in DS3.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Laadscherm in papier en inkt met logo, render van de bestemming, één doorlopende balk en een statusregel in woorden.</p>
+<div class="beelden"><figure><a href="beelden/1002-h1002-a.jpg"><img loading="lazy" src="beelden/1002-h1002-a.jpg" alt=""></a><figcaption>hertestscene 1002-a</figcaption></figure></div></section>
+<section id="i1173" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1173">#1173</a> Benchmark: nieuwe keuze en rapportkaart in beeld controleren (epic #1170)</h2>
+<p class="vraag"><b>Vraagt:</b> Benchmark: nieuwe keuze en rapportkaart in beeld.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De keuzekaart (Prestatietest) is in orde. De rapportkaart komt pas na een echte meting en is niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1173-h1173-a.jpg"><img loading="lazy" src="beelden/1173-h1173-a.jpg" alt=""></a><figcaption>hertestscene 1173-a</figcaption></figure></div></section>
+<section id="i1177" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1177">#1177</a> Kaart: te veel restaurants op zoom 6 in het centrum (declutter per zoom)</h2>
+<p class="vraag"><b>Vraagt:</b> Kaart: niet te veel restaurants op zoom 6 in het centrum.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> In het centrum staan een handvol iconen met ruimte ertussen; geen overspoeling.</p>
+<div class="beelden"><figure><a href="beelden/1177-h1177-a.jpg"><img loading="lazy" src="beelden/1177-h1177-a.jpg" alt=""></a><figcaption>hertestscene 1177-a</figcaption></figure></div></section>
+<section id="i990" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/990">#990</a> Kaartontdekking werkt nog niet goed en mag veel visueler</h2>
+<p class="vraag"><b>Vraagt:</b> Kaartontdekking werkt en is visueler.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De kaart toont de teller &quot;0 van 8 streken ontdekt&quot; en een gearceerde onontdekte rand. Het onthullen zelf zie je niet op een stilstaand beeld.</p>
+<div class="beelden"><figure><a href="beelden/990-h990-a.jpg"><img loading="lazy" src="beelden/990-h990-a.jpg" alt=""></a><figcaption>hertestscene 990-a</figcaption></figure></div></section>
+<section id="i995" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/995">#995</a> Designsysteem v3: HUD die verschijnt bij behoefte, minimap en wanted</h2>
+<p class="vraag"><b>Vraagt:</b> HUD verschijnt bij behoefte, minimap en wanted.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Rustige HUD te voet (minimap, doel, plaats); bij gezocht verschijnen &quot;Pas op!&quot; en de sterren op de minimap.</p>
+<div class="beelden"><figure><a href="beelden/995-h995-a.jpg"><img loading="lazy" src="beelden/995-h995-a.jpg" alt=""></a><figcaption>hertestscene 995-a</figcaption></figure><figure><a href="beelden/995-h995-b.jpg"><img loading="lazy" src="beelden/995-h995-b.jpg" alt=""></a><figcaption>hertestscene 995-b</figcaption></figure></div></section>
+<section id="i1081" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1081">#1081</a> Eindkaart van missies met impact: gestaffelde animatie en geluid</h2>
+<p class="vraag"><b>Vraagt:</b> Eindkaart met gestaffelde animatie en geluid.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Twee momenten laten zien dat titel, regel en beloning/tijd na elkaar binnenkomen. Het geluid is niet beoordeeld.</p>
+<div class="beelden"><figure><a href="beelden/1081-h1081-a.jpg"><img loading="lazy" src="beelden/1081-h1081-a.jpg" alt=""></a><figcaption>hertestscene 1081-a</figcaption></figure><figure><a href="beelden/1081-h1081-b.jpg"><img loading="lazy" src="beelden/1081-h1081-b.jpg" alt=""></a><figcaption>hertestscene 1081-b</figcaption></figure></div></section>
+<section id="i1164" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1164">#1164</a> Interieurs pakket 8: geluid (binnen-ambience) en kaartlaag Betreedbaar</h2>
+<p class="vraag"><b>Vraagt:</b> Interieurs: binnen-ambience en kaartlaag Betreedbaar.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> De kaart staat open maar een laag Betreedbaar is op dit beeld niet te herkennen; geluid niet beoordeeld.</p>
+<div class="beelden"><figure><a href="beelden/1164-h1164-a.jpg"><img loading="lazy" src="beelden/1164-h1164-a.jpg" alt=""></a><figcaption>hertestscene 1164-a</figcaption></figure></div></section>
+<section id="i1102" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1102">#1102</a> Bezit 7: tak Bedrijven: panden, omzet, personeel, beheer en klanten</h2>
+<p class="vraag"><b>Vraagt:</b> Bezit: tak Bedrijven.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Land en bedrijf is in een nieuw spel nog op slot (de scene gaf &quot;sectionOf is not a function&quot;); alleen het harnasbeeld.</p>
+<div class="beelden"><figure><a href="beelden/1102-pauze-boerderij-bedrijven_1080p.jpg"><img loading="lazy" src="beelden/1102-pauze-boerderij-bedrijven_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-bedrijven</figcaption></figure></div></section>
+<section id="i1099" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1099">#1099</a> Bezit 4: menu Bezit (Land en bedrijf), start na akte 1 en Mijn bezit</h2>
+<p class="vraag"><b>Vraagt:</b> Menu Bezit (Land en bedrijf), start na akte 1.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> In een nieuw spel is het tabblad (terecht) op slot; de schermen zelf staan in het harnas (#1243-#1251).</p>
+<div class="beelden"><figure><a href="beelden/1099-pauze-boerderij-overzicht_1080p.jpg"><img loading="lazy" src="beelden/1099-pauze-boerderij-overzicht_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: pauze-boerderij-overzicht</figcaption></figure></div></section>
+<section id="i1098" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1098">#1098</a> Bezit 3: kaartlaag &quot;Te koop&quot;, perceelkaart en kopen</h2>
+<p class="vraag"><b>Vraagt:</b> Kaartlaag &quot;Te koop&quot;, perceelkaart en kopen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Perceelkaart alleen in het harnas en daar zonder opmaak; de kaartlaag zelf niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1098-kaart-tekoop_1080p.jpg"><img loading="lazy" src="beelden/1098-kaart-tekoop_1080p.jpg" alt=""></a><figcaption>UI-kritiekharnas nu: kaart-tekoop</figcaption></figure></div></section>
+<section id="i1110" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1110">#1110</a> Voetbalcarrière 4/12: carrière-opslag, Voetbal-scherm onder Loopbanen en de start (eerste slice)</h2>
+<p class="vraag"><b>Vraagt:</b> Voetbal-scherm onder Loopbanen en de start.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Het Voetbal-scherm staat er, maar de toast van Tessa ligt over de kop &quot;Sponsors uit seizoen&quot; (rode tekst half zichtbaar eronder).</p>
+<div class="beelden"><figure><a href="beelden/1110-h1110-a.jpg"><img loading="lazy" src="beelden/1110-h1110-a.jpg" alt=""></a><figcaption>hertestscene 1110-a</figcaption></figure><figure><a href="beelden/1110-h1110-b.jpg"><img loading="lazy" src="beelden/1110-h1110-b.jpg" alt=""></a><figcaption>hertestscene 1110-b</figcaption></figure></div></section>
+<section id="i1115" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1115">#1115</a> Voetbalcarrière 9/12: wereld, beeld en geluid (shirts, publiek, fluit, trainende teams)</h2>
+<p class="vraag"><b>Vraagt:</b> Voetbal: wereld, beeld en geluid (shirts, publiek, fluit).</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Wedstrijd in de Euroborg met shirts in twee kleuren, vlaggen langs het veld en HUD; publiek en geluid niet te beoordelen op dit beeld.</p>
+<div class="beelden"><figure><a href="beelden/1115-h1110-b.jpg"><img loading="lazy" src="beelden/1115-h1110-b.jpg" alt=""></a><figcaption>hertestscene 1110-b</figcaption></figure></div></section>
+<section id="i1117" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1117">#1117</a> Voetbalcarrière 11/12: voetbalvelden uit de kaart en lokale clubs (de start van de slice)</h2>
+<p class="vraag"><b>Vraagt:</b> Voetbalvelden uit de kaart en lokale clubs.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Op dit kaartbeeld zijn geen voetbalvelden te herkennen.</p>
+<div class="beelden"><figure><a href="beelden/1117-h1117-a.jpg"><img loading="lazy" src="beelden/1117-h1117-a.jpg" alt=""></a><figcaption>hertestscene 1117-a</figcaption></figure></div></section>
+<section id="i1197" data-oordeel="niet"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1197">#1197</a> Zebrapaden en wegmarkering: gaten en vlekkerige witte textuur (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Zebrapaden en wegmarkering zonder gaten en vlekken.</p>
+<p class="oordeel"><span class="b fout">niet opgelost</span> Kruising Hoornweg (Marum): de zebrastrepen hebben nog rafelige, gestippelde randen en gaten, net als op 22-11. Het wegdek zelf is rustiger.</p>
+<div class="beelden"><figure><a href="beelden/1197-h1077-a.jpg"><img loading="lazy" src="beelden/1197-h1077-a.jpg" alt=""></a><figcaption>hertestscene 1077-a</figcaption></figure><figure><a href="beelden/1197-h1030-a.jpg"><img loading="lazy" src="beelden/1197-h1030-a.jpg" alt=""></a><figcaption>hertestscene 1030-a</figcaption></figure><figure class="voor"><a href="beelden/1197-voor-1030_a_1.jpg"><img loading="lazy" src="beelden/1197-voor-1030_a_1.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 1030_a_1</figcaption></figure></div></section>
+<section id="i1193" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1193">#1193</a> Usquert en dorpen: groot kaal bruin grondvlak met schaduwbanding en kale gevels (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Usquert: geen kaal bruin grondvlak met banding, geen kale gevels.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Het bruine grondvlak met strepen is nu gras en de gevels in het midden hebben ramen. De kerkgevel links is nog egaal rood met zwarte bogen.</p>
+<div class="beelden"><figure><a href="beelden/1193-h1057-a.jpg"><img loading="lazy" src="beelden/1193-h1057-a.jpg" alt=""></a><figcaption>hertestscene 1057-a</figcaption></figure><figure class="voor"><a href="beelden/1193-voor-1057_a_3.jpg"><img loading="lazy" src="beelden/1193-voor-1057_a_3.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 1057_a_3</figcaption></figure></div></section>
+<section id="i1030" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1030">#1030</a> Parkkit in de streek zet bomen en heggen op het wegdek</h2>
+<p class="vraag"><b>Vraagt:</b> Parkkit in de streek zet geen bomen en heggen op het wegdek.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Op de hertestplek (Marum) staan geen bomen of heggen op de weg. Andere streekparken niet bekeken.</p>
+<div class="beelden"><figure><a href="beelden/1030-h1030-a.jpg"><img loading="lazy" src="beelden/1030-h1030-a.jpg" alt=""></a><figcaption>hertestscene 1030-a</figcaption></figure><figure><a href="beelden/1030-h1030-b.jpg"><img loading="lazy" src="beelden/1030-h1030-b.jpg" alt=""></a><figcaption>hertestscene 1030-b</figcaption></figure><figure class="voor"><a href="beelden/1030-voor-1030_a_1.jpg"><img loading="lazy" src="beelden/1030-voor-1030_a_1.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 1030_a_1</figcaption></figure></div></section>
+<section id="i1007" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1007">#1007</a> Textuur error ? alles rond dom de auto blijft zelfde textuur.</h2>
+<p class="vraag"><b>Vraagt:</b> Weg en fietspad rond de auto verdwijnen niet.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> In de auto in de stad en op de Rijksweg is het wegdek rond het voertuig gewoon te zien.</p>
+<div class="beelden"><figure><a href="beelden/1007-h1007-a.jpg"><img loading="lazy" src="beelden/1007-h1007-a.jpg" alt=""></a><figcaption>hertestscene 1007-a</figcaption></figure><figure><a href="beelden/1007-h1007-b.jpg"><img loading="lazy" src="beelden/1007-h1007-b.jpg" alt=""></a><figcaption>hertestscene 1007-b</figcaption></figure></div></section>
+<section id="i943" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/943">#943</a> First person: geen handen/wapens zichtbaar bij vechten</h2>
+<p class="vraag"><b>Vraagt:</b> First person: handen en wapens zichtbaar bij vechten.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> In de eerste persoon staan beide vuisten in beeld (nog blokkerig).</p>
+<div class="beelden"><figure><a href="beelden/943-h943-a.jpg"><img loading="lazy" src="beelden/943-h943-a.jpg" alt=""></a><figcaption>hertestscene 943-a</figcaption></figure><figure><a href="beelden/943-h1076-a.jpg"><img loading="lazy" src="beelden/943-h1076-a.jpg" alt=""></a><figcaption>hertestscene 1076-a</figcaption></figure></div></section>
+<section id="i1076" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1076">#1076</a> Nepinterieurs in de ramen verliezen hun perspectief op afstand in de eerste persoon (glas verliest van kozijnplaat)</h2>
+<p class="vraag"><b>Vraagt:</b> Nepinterieurs in de ramen houden hun perspectief op afstand (eerste persoon).</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> In de eerste persoon tonen de ramen van de gevel alleen donker glas; een nepinterieur is op deze beelden niet te herkennen, dus perspectief niet te beoordelen.</p>
+<div class="beelden"><figure><a href="beelden/1076-h1076-a.jpg"><img loading="lazy" src="beelden/1076-h1076-a.jpg" alt=""></a><figcaption>hertestscene 1076-a</figcaption></figure><figure><a href="beelden/1076-h1076-c.jpg"><img loading="lazy" src="beelden/1076-h1076-c.jpg" alt=""></a><figcaption>hertestscene 1076-c</figcaption></figure><figure><a href="beelden/1076-h1076-d.jpg"><img loading="lazy" src="beelden/1076-h1076-d.jpg" alt=""></a><figcaption>hertestscene 1076-d</figcaption></figure></div></section>
+<section id="i1080" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1080">#1080</a> Heli-pad boven de gebouwen</h2>
+<p class="vraag"><b>Vraagt:</b> Heli-pad boven de gebouwen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> De scene toont alleen de straat; een heli-route is niet in beeld gekomen.</p>
+<div class="beelden"><figure><a href="beelden/1080-h1080-a.jpg"><img loading="lazy" src="beelden/1080-h1080-a.jpg" alt=""></a><figcaption>hertestscene 1080-a</figcaption></figure></div></section>
+<section id="i1083" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1083">#1083</a> Boten spawnen op een random sloot of vijver: alleen op logische plekken (kade, steiger, haven, vaarweg)</h2>
+<p class="vraag"><b>Vraagt:</b> Boten alleen op logische plekken.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Kaartbeeld van het Westerkwartier; boten zijn er niet op te zien.</p>
+<div class="beelden"><figure><a href="beelden/1083-h1083-a.jpg"><img loading="lazy" src="beelden/1083-h1083-a.jpg" alt=""></a><figcaption>hertestscene 1083-a</figcaption></figure></div></section>
+<section id="i981" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/981">#981</a> Voetballen in de Euroborg (Voetbal Sim Light)</h2>
+<p class="vraag"><b>Vraagt:</b> Voetballen in de Euroborg.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Voetbal-scherm werkt, maar de toast van Tessa ligt over de kop eronder (zie #1110).</p>
+<div class="beelden"><figure><a href="beelden/981-h981-a.jpg"><img loading="lazy" src="beelden/981-h981-a.jpg" alt=""></a><figcaption>hertestscene 981-a</figcaption></figure><figure><a href="beelden/981-h1110-b.jpg"><img loading="lazy" src="beelden/981-h1110-b.jpg" alt=""></a><figcaption>hertestscene 1110-b</figcaption></figure></div></section>
+<section id="i1152" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1152">#1152</a> Kleding: pedestrians en winkeliers op rolpools aansluiten (opts.role)</h2>
+<p class="vraag"><b>Vraagt:</b> Voetgangers en winkeliers op rolpools.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Voetgangers staan te ver weg om kleding per rol te beoordelen.</p>
+<div class="beelden"><figure><a href="beelden/1152-h1152-a.jpg"><img loading="lazy" src="beelden/1152-h1152-a.jpg" alt=""></a><figcaption>hertestscene 1152-a</figcaption></figure></div></section>
+<section id="i1156" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1156">#1156</a> Kleding: de kapper als pakket (haar in de outfit, reactie, prestatie)</h2>
+<p class="vraag"><b>Vraagt:</b> De kapper als pakket.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> De scene opende het Pashokje (outfits bewaren), niet de kapper. Opvallend: vijf gelijke regels &quot;Bewaar als Stadjer classic / Een lege plek&quot; en twee rijen tabbladen.</p>
+<div class="beelden"><figure><a href="beelden/1156-h1156-a.jpg"><img loading="lazy" src="beelden/1156-h1156-a.jpg" alt=""></a><figcaption>hertestscene 1156-a</figcaption></figure></div></section>
+<section id="i1202" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1202">#1202</a> Dichte mist: de Martinitoren en de stad vervagen tot bijna niets (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Dichte mist: de Martinitoren blijft herkenbaar.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Met mist 0,9 staat de Martinitoren op 350 m en 140 m als duidelijk silhouet in beeld; de stad vervaagt pas verderop.</p>
+<div class="beelden"><figure><a href="beelden/1202-1202-mist-ver.jpg"><img loading="lazy" src="beelden/1202-1202-mist-ver.jpg" alt=""></a><figcaption>hertestlijst: 1202-mist-ver</figcaption></figure><figure><a href="beelden/1202-1202-mist-dichtbij.jpg"><img loading="lazy" src="beelden/1202-1202-mist-dichtbij.jpg" alt=""></a><figcaption>hertestlijst: 1202-mist-dichtbij</figcaption></figure><figure class="voor"><a href="beelden/1202-voor-1080_a_1.jpg"><img loading="lazy" src="beelden/1202-voor-1080_a_1.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 1080_a_1</figcaption></figure></div></section>
+<section id="i1189" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1189">#1189</a> HUD: &quot;Fluit een duif&quot;-prompt zit onder de doelbalk en missiekaart; duif-cirkel hangt in voertuig (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> &quot;Fluit een duif&quot; niet onder doelbalk of missiekaart; duif-cirkel niet in een voertuig.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> In de auto bij de duivenplek is de blauwe cirkel weg. Te voet staat &quot;Fluit een duif&quot; los van de doelbalk, maar op 1280x720 met gezocht raakt de prompt &quot;Duiven, loop erheen&quot; de onderrand van de doelkaart. Kleinigheid: bij de Vismarkt valt het taxibordje over de duivencirkel.</p>
+<div class="beelden"><figure><a href="beelden/1189-1189-te-voet-bij-duivenplek.jpg"><img loading="lazy" src="beelden/1189-1189-te-voet-bij-duivenplek.jpg" alt=""></a><figcaption>hertestlijst: 1189-te-voet-bij-duivenplek</figcaption></figure><figure><a href="beelden/1189-1189-in-auto-bij-duivenplek.jpg"><img loading="lazy" src="beelden/1189-1189-in-auto-bij-duivenplek.jpg" alt=""></a><figcaption>hertestlijst: 1189-in-auto-bij-duivenplek</figcaption></figure><figure><a href="beelden/1189-h995-a.jpg"><img loading="lazy" src="beelden/1189-h995-a.jpg" alt=""></a><figcaption>hertestscene 995-a</figcaption></figure><figure><a href="beelden/1189-h1079-b.jpg"><img loading="lazy" src="beelden/1189-h1079-b.jpg" alt=""></a><figcaption>hertestscene 1280x720 1079-b</figcaption></figure></div></section>
+<section id="i1198" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1198">#1198</a> Spraakbubbels: overlappen de nieuwskaart, worden afgesneden of zweven los van het hoofd (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Spraakbubbels overlappen de nieuwskaart niet, niet afgesneden, bij het hoofd.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Er liep op het moment van de foto geen voetganger binnen 25 m, dus er stond geen bubbel in beeld; de nieuwskaart zelf staat netjes linksboven.</p>
+<div class="beelden"><figure><a href="beelden/1198-1198-bubbels-en-nieuwskaart.jpg"><img loading="lazy" src="beelden/1198-1198-bubbels-en-nieuwskaart.jpg" alt=""></a><figcaption>hertestlijst: 1198-bubbels-en-nieuwskaart</figcaption></figure></div></section>
+<section id="i1181" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1181">#1181</a> Epic Wereld levend: dagelijkse evenementen en dierenleven per kalenderdag</h2>
+<p class="vraag"><b>Vraagt:</b> Wereld levend: evenementen per kalenderdag (markt op de Vismarkt).</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Op vrijdag 14 augustus om 11 uur staan er marktkramen op de Vismarkt. De rest van de epic (dierenleven, artiesten) is niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1181-1181-vismarkt-boven.jpg"><img loading="lazy" src="beelden/1181-1181-vismarkt-boven.jpg" alt=""></a><figcaption>hertestlijst: 1181-vismarkt-boven</figcaption></figure><figure><a href="beelden/1181-1181-speler.jpg"><img loading="lazy" src="beelden/1181-1181-speler.jpg" alt=""></a><figcaption>hertestlijst: 1181-speler</figcaption></figure></div></section>
+<section id="i1175" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1175">#1175</a> HUD-ronde 21-11: snelheidsmeter weer in beeld, doelbalk met werkwoord, wanted-sterren op de minimap, prestatietoast in DS3</h2>
+<p class="vraag"><b>Vraagt:</b> HUD-ronde: snelheidsmeter, doelbalk met werkwoord, wanted-sterren op de minimap.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Rijdend: snelheidsmeter rechtsonder, doelbalk &quot;Ontsnap aan de politie&quot; met afstand, sterren op de minimap. (Het neergezette busje reed tegen een gevel.)</p>
+<div class="beelden"><figure><a href="beelden/1175-1175-hud-rijden.jpg"><img loading="lazy" src="beelden/1175-1175-hud-rijden.jpg" alt=""></a><figcaption>hertestlijst: 1175-hud-rijden</figcaption></figure><figure><a href="beelden/1175-1175-hud-te-voet.jpg"><img loading="lazy" src="beelden/1175-1175-hud-te-voet.jpg" alt=""></a><figcaption>hertestlijst: 1175-hud-te-voet</figcaption></figure></div></section>
+<section id="i882" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/882">#882</a> Taxi: tijdens de rit is er geen taxi te zien, alleen een progressbar en skip-knop</h2>
+<p class="vraag"><b>Vraagt:</b> Taxi: tijdens de rit is de taxi te zien.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Echte rit vanuit de cabine met taximeter, daarna een tijdsprong &quot;Een kwartier later&quot;.</p>
+<div class="beelden"><figure><a href="beelden/882-882-taxirit-3s.jpg"><img loading="lazy" src="beelden/882-882-taxirit-3s.jpg" alt=""></a><figcaption>hertestlijst: 882-taxirit-3s</figcaption></figure><figure><a href="beelden/882-882-taxirit-7s.jpg"><img loading="lazy" src="beelden/882-882-taxirit-7s.jpg" alt=""></a><figcaption>hertestlijst: 882-taxirit-7s</figcaption></figure><figure><a href="beelden/882-882-taxirit-11s.jpg"><img loading="lazy" src="beelden/882-882-taxirit-11s.jpg" alt=""></a><figcaption>hertestlijst: 882-taxirit-11s</figcaption></figure></div></section>
+<section id="i926" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/926">#926</a> Treinreis toont geen trein of omgeving, alleen progressbalk en skip</h2>
+<p class="vraag"><b>Vraagt:</b> Treinreis toont trein en omgeving.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Beeld vanuit de trein met ramen en de stad buiten; daarna een overgang naar de aankomst.</p>
+<div class="beelden"><figure><a href="beelden/926-926-treinrit-4s.jpg"><img loading="lazy" src="beelden/926-926-treinrit-4s.jpg" alt=""></a><figcaption>hertestlijst: 926-treinrit-4s</figcaption></figure><figure><a href="beelden/926-926-treinrit-9s.jpg"><img loading="lazy" src="beelden/926-926-treinrit-9s.jpg" alt=""></a><figcaption>hertestlijst: 926-treinrit-9s</figcaption></figure><figure><a href="beelden/926-926-treinrit-14s.jpg"><img loading="lazy" src="beelden/926-926-treinrit-14s.jpg" alt=""></a><figcaption>hertestlijst: 926-treinrit-14s</figcaption></figure></div></section>
+<section id="i1019" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1019">#1019</a> Taxi als reisoptie verschijnt soms wel en soms niet (playtest 0.64.0)</h2>
+<p class="vraag"><b>Vraagt:</b> Taxi als reisoptie verschijnt altijd.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Gemeten (geen beeld): taxi staat erbij op 150 m, 400 m en 2 km; trein en bus pas vanaf 2 km.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1020" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1020">#1020</a> De taxi rijdt dwars door een gebouw heen (playtest 0.64.0)</h2>
+<p class="vraag"><b>Vraagt:</b> De taxi rijdt niet door een gebouw.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Op de drie ritbeelden rijdt de taxi op straat; door een gebouw rijden zie je pas in de hele rit.</p>
+<div class="beelden"><figure><a href="beelden/1020-882-taxirit-7s.jpg"><img loading="lazy" src="beelden/1020-882-taxirit-7s.jpg" alt=""></a><figcaption>hertestlijst: 882-taxirit-7s</figcaption></figure></div></section>
+<section id="i1291" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1291">#1291</a> Sfeer en kleur: vloeiende dag-nachtovergang en eigen lucht voor Waddenkust, Lauwersmeer en Veenkoloniën</h2>
+<p class="vraag"><b>Vraagt:</b> Vloeiende dag-nachtovergang en eigen lucht voor Waddenkust, Lauwersmeer en Veenkoloniën.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Om 21 uur verschilt de nevel per streek duidelijk (paarse mist aan de Waddenkust, helder bij Lauwersoog, nevel in Stadskanaal); de luchtkleur zelf is overal hetzelfde roze. Vloeiend is alleen in beweging te zien.</p>
+<div class="beelden"><figure><a href="beelden/1291-1291-waddenkust-avond.jpg"><img loading="lazy" src="beelden/1291-1291-waddenkust-avond.jpg" alt=""></a><figcaption>hertestlijst: 1291-waddenkust-avond</figcaption></figure><figure><a href="beelden/1291-1291-lauwersmeer-avond.jpg"><img loading="lazy" src="beelden/1291-1291-lauwersmeer-avond.jpg" alt=""></a><figcaption>hertestlijst: 1291-lauwersmeer-avond</figcaption></figure><figure><a href="beelden/1291-1291-veenkolonien-avond.jpg"><img loading="lazy" src="beelden/1291-1291-veenkolonien-avond.jpg" alt=""></a><figcaption>hertestlijst: 1291-veenkolonien-avond</figcaption></figure><figure><a href="beelden/1291-1291-stad-avond.jpg"><img loading="lazy" src="beelden/1291-1291-stad-avond.jpg" alt=""></a><figcaption>hertestlijst: 1291-stad-avond</figcaption></figure></div></section>
+<section id="i1079" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1079">#1079</a> HUD: de locatiekaart naast de minimap staat onderin en gaat alleen omhoog voor wat eronder komt; politiechip zonder 0/5</h2>
+<p class="vraag"><b>Vraagt:</b> Locatiekaart naast de minimap staat onderin en gaat alleen omhoog als er iets onder komt; politiechip zonder 0/5.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Op 1280x720 staat &quot;Binnenstad&quot; onderin naast de minimap, met en zonder gezocht; bij gezocht staan er sterren op de minimap zonder 0/5, zonder gezocht geen chip.</p>
+<div class="beelden"><figure><a href="beelden/1079-h1079-a.jpg"><img loading="lazy" src="beelden/1079-h1079-a.jpg" alt=""></a><figcaption>hertestscene 1280x720 1079-a</figcaption></figure><figure><a href="beelden/1079-h1079-b.jpg"><img loading="lazy" src="beelden/1079-h1079-b.jpg" alt=""></a><figcaption>hertestscene 1280x720 1079-b</figcaption></figure><figure class="voor"><a href="beelden/1079-voor-1079_b_2.jpg"><img loading="lazy" src="beelden/1079-voor-1079_b_2.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 1079_b_2</figcaption></figure></div></section>
+<section id="i1141" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1141">#1141</a> Minimap en kaart: je driehoekje en de kaart draaien niet mee als je iets anders bestuurt (duif, heli, trein)</h2>
+<p class="vraag"><b>Vraagt:</b> Minimap en kaart draaien mee als je iets anders bestuurt (duif).</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> In de duivenmodus wijst het driehoekje op de minimap mee met de duif en de kaart draait mee tussen de twee beelden (na een draai naar links).</p>
+<div class="beelden"><figure><a href="beelden/1141-h1141-a.jpg"><img loading="lazy" src="beelden/1141-h1141-a.jpg" alt=""></a><figcaption>hertestscene 1280x720 1141-a</figcaption></figure><figure><a href="beelden/1141-h1141-b.jpg"><img loading="lazy" src="beelden/1141-h1141-b.jpg" alt=""></a><figcaption>hertestscene 1280x720 1141-b</figcaption></figure></div></section>
+<section id="i1075" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1075">#1075</a> Toetsplaatjes en tekst: maat en uitlijning</h2>
+<p class="vraag"><b>Vraagt:</b> Toetsplaatjes en tekst: zelfde maat en uitlijning.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> In de toetsbalken, de instellingen en de HUD staan de toetsplaatjes op tekstgrootte in de regel. De openingshint is niet vastgelegd.</p>
+<div class="beelden"><figure><a href="beelden/1075-h1075-a.jpg"><img loading="lazy" src="beelden/1075-h1075-a.jpg" alt=""></a><figcaption>hertestscene 1280x720 1075-a</figcaption></figure><figure><a href="beelden/1075-h1075-b.jpg"><img loading="lazy" src="beelden/1075-h1075-b.jpg" alt=""></a><figcaption>hertestscene 1280x720 1075-b</figcaption></figure><figure><a href="beelden/1075-1075-besturing-toetsen.jpg"><img loading="lazy" src="beelden/1075-1075-besturing-toetsen.jpg" alt=""></a><figcaption>echt spel (nieuw spel, integratie-0.66): 1075-besturing-toetsen</figcaption></figure></div></section>
+<section id="i952" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/952">#952</a> Cijfers bij politie op de mini-map zijn onduidelijk</h2>
+<p class="vraag"><b>Vraagt:</b> Politie op de minimap zonder onduidelijke cijfers.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Sterren boven de minimap en politie als schildje op de kaart; geen losse cijfers.</p>
+<div class="beelden"><figure><a href="beelden/952-h952-a.jpg"><img loading="lazy" src="beelden/952-h952-a.jpg" alt=""></a><figcaption>hertestscene 1280x720 952-a</figcaption></figure></div></section>
+<section id="i1053" data-oordeel="opgelost"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1053">#1053</a> </h2>
+<p class="vraag"><b>Vraagt:</b> Duivenmodus: HUD-kaarten, naamplaten en toetsuitleg overlappen niet.</p>
+<p class="oordeel"><span class="b ok">lijkt opgelost</span> Op 1280x720 liggen duivenmelker-kaart, routekaart, prestatietoast, minimap en toetsuitleg los van elkaar.</p>
+<div class="beelden"><figure><a href="beelden/1053-h1053-a.jpg"><img loading="lazy" src="beelden/1053-h1053-a.jpg" alt=""></a><figcaption>hertestscene 1280x720 1053-a</figcaption></figure><figure><a href="beelden/1053-h1141-a.jpg"><img loading="lazy" src="beelden/1053-h1141-a.jpg" alt=""></a><figcaption>hertestscene 1280x720 1141-a</figcaption></figure></div></section>
+<section id="i1144" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1144">#1144</a> Cutscenes: spreker niet in beeld tijdens zijn regel (6 cutscenes)</h2>
+<p class="vraag"><b>Vraagt:</b> Cutscenes: de spreker is in beeld tijdens zijn regel (M04.outro, M05.intro, M06.0, M14.intro, M14.outro).</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> Eén still per shot van elke genoemde scène, opgebouwd op de Grote Markt. De scènes zijn sinds de lintvondst opnieuw geknipt (andere tijden). In M05 en M14 staan de sprekers meestal in beeld; in M04.outro shot 11 vult een romp zonder hoofd het beeld. Nieuw: het bord &quot;Fietsroute&quot; staat in meerdere shots in spiegelschrift (van achteren gezien). Zonder ondertitel per still is niet zeker wie op dat moment spreekt.</p>
+<div class="beelden"><figure><a href="beelden/1144-M04.outro-shot11-t42.3.jpg"><img loading="lazy" src="beelden/1144-M04.outro-shot11-t42.3.jpg" alt=""></a><figcaption>cutscene-still M04.outro-shot11-t42.3</figcaption></figure><figure><a href="beelden/1144-M14.outro-shot08-t26.1.jpg"><img loading="lazy" src="beelden/1144-M14.outro-shot08-t26.1.jpg" alt=""></a><figcaption>cutscene-still M14.outro-shot08-t26.1</figcaption></figure><figure><a href="beelden/1144-M14.outro-shot09-t28.6.jpg"><img loading="lazy" src="beelden/1144-M14.outro-shot09-t28.6.jpg" alt=""></a><figcaption>cutscene-still M14.outro-shot09-t28.6</figcaption></figure></div></section>
+<section id="i1145" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1145">#1145</a> Cutscenes: spreker staat niet in de scène (4 cutscenes)</h2>
+<p class="vraag"><b>Vraagt:</b> Cutscenes: wie praat staat ook in de scène (M15.outro, M19.intro, M23.intro, M26.intro).</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Stills van de vier scènes zijn gemaakt, maar Jelle, Douwe en Tinus zijn op de stills niet als persoon te herkennen en de stills hebben geen ondertitel; dit vraagt het afspelen met stem of de linter.</p>
+<div class="beelden"><figure><a href="beelden/1145-M15.outro-shot00-t0.2.jpg"><img loading="lazy" src="beelden/1145-M15.outro-shot00-t0.2.jpg" alt=""></a><figcaption>cutscene-still M15.outro-shot00-t0.2</figcaption></figure><figure><a href="beelden/1145-M19.intro-shot08-t29.5.jpg"><img loading="lazy" src="beelden/1145-M19.intro-shot08-t29.5.jpg" alt=""></a><figcaption>cutscene-still M19.intro-shot08-t29.5</figcaption></figure><figure><a href="beelden/1145-M23.intro-shot03-t13.0.jpg"><img loading="lazy" src="beelden/1145-M23.intro-shot03-t13.0.jpg" alt=""></a><figcaption>cutscene-still M23.intro-shot03-t13.0</figcaption></figure><figure><a href="beelden/1145-M26.intro-shot11-t42.8.jpg"><img loading="lazy" src="beelden/1145-M26.intro-shot11-t42.8.jpg" alt=""></a><figcaption>cutscene-still M26.intro-shot11-t42.8</figcaption></figure></div></section>
+<section id="i1171" data-oordeel="deels"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1171">#1171</a> Opening: filmstaging bouwen volgens OPENING-FILMSCRIPT-21-11 (epic #1170)</h2>
+<p class="vraag"><b>Vraagt:</b> Opening: filmstaging volgens het openingsscript.</p>
+<p class="oordeel"><span class="b let">deels opgelost</span> De opening is nieuw (titelkaart met slogan, radio in het raam met ondertitel). Maar op 3,5 s staat er een leeg grijs-groen beeld zonder onderwerp; dat lijkt een shot waarvan de wereld of het decor nog niet geladen is.</p>
+<div class="beelden"><figure><a href="beelden/1171-h1171-a.jpg"><img loading="lazy" src="beelden/1171-h1171-a.jpg" alt=""></a><figcaption>hertestscene 1171-a</figcaption></figure><figure><a href="beelden/1171-h1171-b.jpg"><img loading="lazy" src="beelden/1171-h1171-b.jpg" alt=""></a><figcaption>hertestscene 1171-b</figcaption></figure><figure><a href="beelden/1171-h1171-c.jpg"><img loading="lazy" src="beelden/1171-h1171-c.jpg" alt=""></a><figcaption>hertestscene 1171-c</figcaption></figure><figure><a href="beelden/1171-filmpje-opening-a.jpg"><img loading="lazy" src="beelden/1171-filmpje-opening-a.jpg" alt=""></a><figcaption>beeldregressie: filmpje-opening-a</figcaption></figure><figure class="voor"><a href="beelden/1171-voor-1171_a_1.jpg"><img loading="lazy" src="beelden/1171-voor-1171_a_1.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 1171_a_1</figcaption></figure></div></section>
+<section id="i1201" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1201">#1201</a> Cinematic met auto en trekker: de zwarte auto lijkt te zweven door kleine wielen (hertest-beeld)</h2>
+<p class="vraag"><b>Vraagt:</b> Cinematic met auto en trekker: de auto zweeft niet door te kleine wielen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Het shot met de zwarte auto en de groene trekker komt in de nieuwe opening niet meer voor op de vaste momenten (3,5, 9 en 16 s); de voertuigmodellen zijn daar dus niet te beoordelen.</p>
+<div class="beelden"><figure class="voor"><a href="beelden/1201-voor-1171_c_3.jpg"><img loading="lazy" src="beelden/1201-voor-1171_c_3.jpg" alt=""></a><figcaption><b>voor (22-11)</b> hertest 22-11: 1171_c_3</figcaption></figure><figure><a href="beelden/1201-h1171-c.jpg"><img loading="lazy" src="beelden/1201-h1171-c.jpg" alt=""></a><figcaption>hertestscene 1171-c</figcaption></figure></div></section>
+<section id="i1185" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1185">#1185</a> Spawn binnen in de woning (Paddepoel-flat en andere huizen)</h2>
+<p class="vraag"><b>Vraagt:</b> Spawn binnen in de woning (Paddepoel-flat).</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Spawnen bij laden van een save thuis is niet vastgelegd; de beeldregressie toont het appartementsgebouw alleen van buiten.</p>
+<div class="beelden"><figure><a href="beelden/1185-appartement.jpg"><img loading="lazy" src="beelden/1185-appartement.jpg" alt=""></a><figcaption>beeldregressie: appartement</figcaption></figure></div></section>
+<section id="i1299" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1299">#1299</a> Fable-ronde 22-11: wat niet af is (restlijst bij fable-alles-22-11)</h2>
+<p class="vraag"><b>Vraagt:</b> Restlijst van de fable-ronde 22-11 (verzamelissue).</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Verzamelissue zonder eigen beeld; de losse punten staan in de deelissues.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1298" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1298">#1298</a> Tests die niets bewijzen: bronregex in plaats van gedrag (opslag, politie, Samen spelen)</h2>
+<p class="vraag"><b>Vraagt:</b> Tests die echt gedrag toetsen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gaat over tests, niet over beeld.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1297" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1297">#1297</a> Foutenjacht tijd en invoer: omgezette toets hangt met Ctrl, tikstand rennen valt weg op snel scherm</h2>
+<p class="vraag"><b>Vraagt:</b> Omgezette toets met Ctrl en tikstand rennen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Invoergedrag; vraagt spelen met toetsenbord, geen beeld.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1296" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1296">#1296</a> Jacht 22-11: fouten in regels van geld, winkels, gezocht en politie</h2>
+<p class="vraag"><b>Vraagt:</b> Regels van geld, winkels, gezocht en politie.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Spelregels; geen beeld.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1295" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1295">#1295</a> Opslag en migratie: gezondheid 1 na sluiten op het doodscherm, missionModes weg bij overzetten (jacht 22-11)</h2>
+<p class="vraag"><b>Vraagt:</b> Opslag en migratie (gezondheid, missionModes).</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Opslaglogica; geen beeld.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1294" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1294">#1294</a> Missielogica: achtervolgd voertuig blijft hangen na mislukken, hervatpunt vergeet keuzes</h2>
+<p class="vraag"><b>Vraagt:</b> Missielogica (achtervolgd voertuig, hervatpunt).</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Missielogica; vraagt een mislukte missie, niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1293" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1293">#1293</a> Samen spelen: netcode-jacht 22-11 (terugkeer na hervatvenster bevriest de wereld)</h2>
+<p class="vraag"><b>Vraagt:</b> Netcode Samen spelen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt twee vensters en een wegvallende gast.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1292" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1292">#1292</a> Laadsysteem: wat gebeurt achter het laadscherm en wat erna (kaart en reparaties)</h2>
+<p class="vraag"><b>Vraagt:</b> Wat er achter het laadscherm gebeurt.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gedrag en volgorde; het laadscherm zelf staat bij #1002.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1290" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1290">#1290</a> Lopen en schieten: gewicht te voet, vaste hand per houding en raakbevestiging</h2>
+<p class="vraag"><b>Vraagt:</b> Gewicht te voet, vaste hand, raakbevestiging.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gevoel en animatie in beweging.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1289" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1289">#1289</a> Straat reageert op toeter en rijgedrag: verkeer gaat opzij of toetert terug, voetgangers stappen opzij</h2>
+<p class="vraag"><b>Vraagt:</b> Straat reageert op toeter en rijgedrag.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gedrag in beweging.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1288" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1288">#1288</a> Rijgevoel controller: analoog gas en rem op de triggers, stuurcurve op de stick</h2>
+<p class="vraag"><b>Vraagt:</b> Analoog gas en rem op de controller.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt een controller.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1287" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1287">#1287</a> Verspild werk per beeld in update-lussen (allocaties, dubbel zoekwerk)</h2>
+<p class="vraag"><b>Vraagt:</b> Verspild werk per beeld.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Prestatie, geen beeld.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1286" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1286">#1286</a> Bijbanen game feel: tempobonus, reeks overleeft pech, eindbord telt rondes</h2>
+<p class="vraag"><b>Vraagt:</b> Bijbanen game feel (tempobonus, reeks, eindbord).</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt een gespeelde bijbaan.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1285" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1285">#1285</a> Bugs en onlogica in spelcode: kogeltreffer hangt af van framerate, gast op hoogte onraakbaar</h2>
+<p class="vraag"><b>Vraagt:</b> Kogeltreffer en gast op hoogte.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Spellogica; geen beeld.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1184" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1184">#1184</a> Deterministische plaatsing van winkels, garages en horeca (id uit positie) zodat plaatsing per cluster/gebakken kan (perf #1052)</h2>
+<p class="vraag"><b>Vraagt:</b> Deterministische plaatsing van winkels en horeca.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Data en prestatie.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1162" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1162">#1162</a> Interieurs pakket 2 t/m 6: soorten (winkel, horeca, kantoor, woning, kerk, station, bibliotheek, garage, publiek)</h2>
+<p class="vraag"><b>Vraagt:</b> Interieurs: soorten.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Een pand binnengaan is niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1161" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1161">#1161</a> Interieurs pakket 1: verticale slice (deur, hal, collision, camera, lui bouwen)</h2>
+<p class="vraag"><b>Vraagt:</b> Interieurs: verticale slice.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Een pand binnengaan is niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1150" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1150">#1150</a> Epic Interieurs: veel panden echt te betreden, in het pand zelf (zoals Watch Dogs 2)</h2>
+<p class="vraag"><b>Vraagt:</b> Epic Interieurs.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Een pand binnengaan is niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1160" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1160">#1160</a> Samen spelen: berovingen alleen bij wie het spel opende; maak ze lokaal per speler</h2>
+<p class="vraag"><b>Vraagt:</b> Samen spelen: berovingen per speler.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt twee vensters.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1159" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1159">#1159</a> Samen spelen: ping op een gekozen kaartpunt en een waypoint delen (ook in de auto)</h2>
+<p class="vraag"><b>Vraagt:</b> Samen spelen: ping op kaartpunt en waypoint delen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt twee vensters.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1157" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1157">#1157</a> Voetbalcarrière: koppel voetbalsamen.js aan coopnet.js en registreerWedstrijd</h2>
+<p class="vraag"><b>Vraagt:</b> Voetbalcarrière gekoppeld aan het net.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt twee vensters.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1153" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1153">#1153</a> Kleding: outfit-wissel midden in een sessie naar medespelers (avatar-update-bericht)</h2>
+<p class="vraag"><b>Vraagt:</b> Outfit-wissel naar medespelers.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt twee vensters.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1155" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1155">#1155</a> Epic: Autotuning (Pimp my Ride)</h2>
+<p class="vraag"><b>Vraagt:</b> Epic Autotuning.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> De tuningwerkplaats is niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1154" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1154">#1154</a> Kleding: snelwisseltoets voor outfits en pashokje in de auto</h2>
+<p class="vraag"><b>Vraagt:</b> Snelwisseltoets outfits en pashokje in de auto.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt twee outfits en een toetsdruk; niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1151" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1151">#1151</a> Epic Kleding: losse kledingstukken, kast per personage, winkel, NPC-outfits</h2>
+<p class="vraag"><b>Vraagt:</b> Epic Kleding.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Alleen de kledingwinkel in het harnas (zie #1237).</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1146" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1146">#1146</a> Cutscenes: de 216 belangrijke linter-vondsten wegwerken (camera en dialoogvorm)</h2>
+<p class="vraag"><b>Vraagt:</b> Cutscenes: 216 linter-vondsten.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Te veel scènes voor deze ronde; zie de cutscenebeelden bij #1144/#1145.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1139" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1139">#1139</a> Verhaal WP16: Jelle als eindbaas (handlangers per akte, panden-plakje, bureaucratische ontknoping)</h2>
+<p class="vraag"><b>Vraagt:</b> Verhaal: Jelle als eindbaas.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt late akten; niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1138" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1138">#1138</a> Verhaal WP15: regie in de sleutelscenes (close-ups, gebaren, reactieshots)</h2>
+<p class="vraag"><b>Vraagt:</b> Regie in de sleutelscenes.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Zie de cutscenebeelden bij #1144 als die er zijn; emotie en ritme zie je alleen in beweging.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1134" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1134">#1134</a> Verhaal WP11: dialoogvorm met overlap, onderbreking en stilte (ov, cut, pause)</h2>
+<p class="vraag"><b>Vraagt:</b> Dialoogvorm met overlap en stilte.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Geluid en timing.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1128" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1128">#1128</a> Verhaal WP5: akte 4 (Jelle zichtbaar, Mem's aanloop, het bewijs, de vrienden als gesprek)</h2>
+<p class="vraag"><b>Vraagt:</b> Verhaal akte 4.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt de akte te spelen.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1127" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1127">#1127</a> Verhaal WP4: akte 3 (Jelle in persoon, aanloop Dijkstra en Geert, panden en ondernemen)</h2>
+<p class="vraag"><b>Vraagt:</b> Verhaal akte 3.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt de akte te spelen.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1126" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1126">#1126</a> Verhaal WP3: akte 2 (Oma's recept in drie beurten, Mem als stem, Tessa en de boerderij)</h2>
+<p class="vraag"><b>Vraagt:</b> Verhaal akte 2.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt de akte te spelen.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1124" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1124">#1124</a> Verhaal WP1: akte 1 laat het motief zien (opening, aanloop Rikus, Oma, Henk, een spelregel voor de bal)</h2>
+<p class="vraag"><b>Vraagt:</b> Verhaal akte 1: het motief in de opening.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Verhaal en tekst; de opening staat bij #1171.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1101" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1101">#1101</a> Bezit 6: tak Percelen: gebruik, schaal, AI-personeel, vee en beheerscherm</h2>
+<p class="vraag"><b>Vraagt:</b> Bezit: percelen, personeel, vee.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> In een nieuw spel op slot.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1084" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1084">#1084</a> Soms witte ruis in het spel (melding eigenaar 21-11)</h2>
+<p class="vraag"><b>Vraagt:</b> Witte ruis.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Geluid.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1021" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1021">#1021</a> Audio-glitches en ruisgeluid bij Nikky (0.64.0)</h2>
+<p class="vraag"><b>Vraagt:</b> Audio-glitches.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Geluid.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1070" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1070">#1070</a> Muziek van 192 kbps naar 128 kbps en WAV-barks naar ogg: -80 MB pakket</h2>
+<p class="vraag"><b>Vraagt:</b> Muziek op 128 kbps.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Geluid.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1073" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1073">#1073</a> Mislukte lading laat de wereld half geladen en autosave kan de vorige slot overschrijven</h2>
+<p class="vraag"><b>Vraagt:</b> Mislukte lading laat de wereld niet half geladen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt een kapotte save.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1061" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1061">#1061</a> Samen spelen in echte vensters: Fatbikes, penaltyserie, duivenspot, plaatsborden, filmpje-hostwissel en Besloten spelen nog niet bewezen</h2>
+<p class="vraag"><b>Vraagt:</b> Samen spelen in echte vensters.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt de testbank met vier vensters.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1052" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1052">#1052</a> Regressie opwarmfase sinds 0.58: stad wordt niet meer vastgepind en streamt in de eerste minuut (bisect)</h2>
+<p class="vraag"><b>Vraagt:</b> Opwarmfase stad.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Prestatiemeting.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1046" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1046">#1046</a> Spel starten: stilstand van 10 tot 57 s in de opening (shadercompilatie/GPU)</h2>
+<p class="vraag"><b>Vraagt:</b> Stilstand bij spel starten.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Prestatiemeting.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1040" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1040">#1040</a> Geheugen: JS-heappiek 3,1 GB en laadtijd (bisect 0.50 naar 0.63)</h2>
+<p class="vraag"><b>Vraagt:</b> Geheugen.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Prestatiemeting.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1039" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1039">#1039</a> Render/GPU-prestaties: drawcalls en frametijd omlaag in de stad (Hoog/Ultra, AMD)</h2>
+<p class="vraag"><b>Vraagt:</b> Drawcalls en frametijd.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Prestatiemeting.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1015" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1015">#1015</a> Benchmark heel laag op sterke pc (AMD RX 9070 XT, Ultra: advies Hoog = 24 fps)</h2>
+<p class="vraag"><b>Vraagt:</b> Benchmark op sterke AMD-pc.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Alleen op de pc van de melder.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1008" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1008">#1008</a> Lag en haperingen bij laden in de stad (playtest 0.64.0)</h2>
+<p class="vraag"><b>Vraagt:</b> Lag bij laden in de stad.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Prestatiemeting.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i804" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/804">#804</a> Frametijd-staart: streaming-hitches en frame pacing meten en dempen (punten 53 en 55 uit de UX-top100)</h2>
+<p class="vraag"><b>Vraagt:</b> Frametijd-staart.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Prestatiemeting.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1049" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1049">#1049</a> AI-auto's snijden hoeken bij kruispunten en schaven langs gevels (restpunt verkeersaudit)</h2>
+<p class="vraag"><b>Vraagt:</b> AI-auto's snijden hoeken.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gedrag in beweging; vraagt verkeer_wereld_test of video.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1047" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1047">#1047</a> AI-auto's rijden langs gevels, door doorgangen en naar de sloot (verkeersaudit op echte tegels)</h2>
+<p class="vraag"><b>Vraagt:</b> AI-auto's langs gevels en naar de sloot.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gedrag in beweging.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1027" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1027">#1027</a> Fatbikes ontwijken: de voorgestelde route loopt langs de fatbike-baan</h2>
+<p class="vraag"><b>Vraagt:</b> Fatbike-route.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt de missiestap.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1023" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1023">#1023</a> Op een rijdende auto met NPC-bestuurder word je niet meegevoerd</h2>
+<p class="vraag"><b>Vraagt:</b> Meerijden op een rijdende NPC-auto.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gedrag in beweging.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1018" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1018">#1018</a> Fiets uit stalling pakken lukt soms niet, en een omver geduwde fiets rijdt nog gewoon</h2>
+<p class="vraag"><b>Vraagt:</b> Fiets uit stalling en omver geduwde fiets.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gedrag; niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1016" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1016">#1016</a> Pop-in: gebouwen, bomen, props, voertuigen, voetgangers, wegen en gras verschijnen plotseling tijdens bewegen (Nikky, eigenaar)</h2>
+<p class="vraag"><b>Vraagt:</b> Pop-in.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Alleen in beweging (video-QA).</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1005" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1005">#1005</a> Farming: zichtbaar werk, veldstanden, HUD-strook en kaartstatus (audit en eerste bouw 20-11)</h2>
+<p class="vraag"><b>Vraagt:</b> Farming: zichtbaar werk, veldstanden, HUD.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Boerderij nog op slot in een nieuw spel; harnasbeelden bij #1243.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1004" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1004">#1004</a> Designsysteem v3: eigen identiteit per context, proefset golf en farming</h2>
+<p class="vraag"><b>Vraagt:</b> Eigen identiteit golf en farming.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Minigame-HUD niet vastgelegd (harnas rendert zonder opmaak).</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1003" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1003">#1003</a> Designsysteem v3: website, logo's, iconen en marketingbeeld</h2>
+<p class="vraag"><b>Vraagt:</b> Website, logo's en marketingbeeld.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Buiten het spel.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i1000" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/1000">#1000</a> Designsysteem v3: minigames</h2>
+<p class="vraag"><b>Vraagt:</b> Minigames in DS3.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Geen minigame gestart; harnas rendert zonder opmaak.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i989" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/989">#989</a> Uitleg met iconen en animaties i.p.v. tekst</h2>
+<p class="vraag"><b>Vraagt:</b> Uitleg met iconen en animaties.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt een missie met hulpaanbod.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i987" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/987">#987</a> Opening en eerste missies: zinnen onduidelijk en slechte geleidelijke onthulling</h2>
+<p class="vraag"><b>Vraagt:</b> Opening en eerste missies: zinnen en onthulling.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Tekst en verhaal; niet in een beeld te vatten.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i963" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/963">#963</a> In een cirkel wachten bij missies: animatie en passende props toevoegen</h2>
+<p class="vraag"><b>Vraagt:</b> Wachten in een cirkel: animatie en props.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt een missiestap met wachten.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i962" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/962">#962</a> Te veel storytelling via (te moeilijke) quicktime-events; meer in de wereld/cutscenes</h2>
+<p class="vraag"><b>Vraagt:</b> Minder storytelling via QTE.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Vraagt missies te spelen.</p>
+<p class="geen">Geen beeld.</p></section>
+<section id="i958" data-oordeel="niet-te-zien"><h2><a href="https://github.com/NatusPella/GDE-Groningen/issues/958">#958</a> Uit het water klimmen gaat door de kade heen</h2>
+<p class="vraag"><b>Vraagt:</b> Uit het water klimmen door de kade.</p>
+<p class="oordeel"><span class="b grijs">niet te zien</span> Gedrag; niet vastgelegd.</p>
+<p class="geen">Geen beeld.</p></section>
+<script>for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{for(const s of document.querySelectorAll('section'))s.hidden=b.dataset.f!=='alle'&&s.dataset.oordeel!==b.dataset.f;};</script>
+</body></html>

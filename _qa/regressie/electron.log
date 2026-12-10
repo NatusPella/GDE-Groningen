@@ -1,0 +1,24 @@
+
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+[smoke] {"ready":true,"canvas":true,"version":"v0.65.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"resume,exit,resume,resume,save,saves,menu,exit,restart,load,new,cancel,coop-load-go,coop-load-cancel,coop-new-go,coop-new-cancel","fullscreenToggle":true}
+[clip] filmpje-opening-a: {"ok":true,"ms":24845}
+[clip] filmpje-opening-b: {"ok":true,"ms":728}
+[clip] settle stad: 132 beelden, 8.1 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] stad: {"ok":true,"ms":10314,"doel":"absoluut","settle":132,"pending":0}
+[clip] settle grote-markt: 79 beelden, 4.0 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] grote-markt: {"ok":true,"ms":6266,"doel":"landmark","settle":79,"pending":0}
+[clip] settle martinitoren: 63 beelden, 3.0 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] martinitoren: {"ok":true,"ms":5223,"doel":"landmark","settle":63,"pending":0}
+[clip] settle appartement: 154 beelden, 7.3 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] appartement: {"ok":true,"ms":9819,"doel":"thuis","settle":154,"pending":0}
+[clip] settle garage (wereld eronder): 46 beelden, 2.5 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] garage: {"ok":true,"ms":10002,"pending":0}
+[clip] settle kaart (wereld eronder): 145 beelden, 8.1 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] kaart: {"ok":true,"ms":18661,"pending":0}
+[clip] settle hud-rijden: 105 beelden, 6.7 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] hud-rijden: {"ok":true,"ms":10027,"settle":105,"pending":0}
+[clip] settle minimap: 45 beelden, 2.5 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] minimap: {"ok":true,"ms":4596,"settle":45,"regio":{"x":0.028125,"y":0.6711226851851851,"w":0.15625,"h":0.2777777777777778},"pending":0}
+[clip] settle laadscherm (wereld eronder): 60 beelden, 3.8 s, nog 0 (b0 r0 t0 q0 g0)
+[clip] laadscherm: {"ok":false,"fout":"ls.done is not a function"}
+[perf-script] {"punten":11,"mislukt":["laadscherm"]}

@@ -1,0 +1,11 @@
+[2026-11-23 23:08:44] modus cutscene, 9 id(s), 1920x1080
+[2026-11-23 23:08:44] slot electron-1 genomen (hertest-cutscene) na 0 s
+[2026-11-23 23:08:44] start electron.exe . --windowed --stil ... (limiet 30 min)
+[2026-11-23 23:09:44] hartslag 1.0 min: pid 17352, 2 regels, laatste: [smoke] {"ready":true,"canvas":true,"version":"v0.65.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"r | 7 beeld(en)
+[2026-11-23 23:10:44] hartslag 2.0 min: pid 17352, 2 regels, laatste: [smoke] {"ready":true,"canvas":true,"version":"v0.65.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"r | 45 beeld(en)
+[2026-11-23 23:11:44] hartslag 3.0 min: pid 17352, 2 regels, laatste: [smoke] {"ready":true,"canvas":true,"version":"v0.65.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"r | 84 beeld(en)
+[2026-11-23 23:12:44] hartslag 4.0 min: pid 17352, 2 regels, laatste: [smoke] {"ready":true,"canvas":true,"version":"v0.65.0","font":true,"desktop":true,"fullscreen":false,"menu":"","started":true,"loading":false,"pauseButtons":"r | 125 beeld(en)
+[2026-11-23 23:13:15] klaar: exit 0 na 4.52 min
+[2026-11-23 23:13:15] slot electron-1 vrijgegeven
+[2026-11-23 23:13:15] pagina: verslag ontvangen; exit 0
+[2026-11-23 23:13:36] 144 beeld(en) naar jpg (kwaliteit ~85)

@@ -1,0 +1,9 @@
+[2026-11-24 03:49:00] modus lijst, 20 item(s), 1920x1080
+[2026-11-24 03:49:00] slot electron-1 genomen (hertest-lijst) na 0 s
+[2026-11-24 03:49:00] start electron.exe . --windowed --stil ... (limiet 20 min)
+[2026-11-24 03:50:00] hartslag 1.0 min: pid 3532, 12 regels, laatste: [renderer] [hertest-lijst] item 1013 spullen (js/errorlog.js:159) | 7 beeld(en)
+[2026-11-24 03:51:00] hartslag 2.0 min: pid 3532, 42 regels, laatste: [renderer] [hertest-lijst] item 1200 besturing-hulp (js/errorlog.js:159) | 18 beeld(en)
+[2026-11-24 03:51:10] klaar: exit 0 na 2.16 min
+[2026-11-24 03:51:10] slot electron-1 vrijgegeven
+[2026-11-24 03:51:10] pagina: verslag ontvangen; exit 0
+[2026-11-24 03:51:12] 20 beeld(en) naar jpg (kwaliteit ~85)

@@ -1,0 +1,1982 @@
+{
+ "titel": "Hertest in beeld, 23-11 (integratie-0.66)",
+ "inleiding": "<p>Build: branch <code>hertest-23-11</code> = integratie-0.66 (e24cbae81), gestaged met de prebuilt wereld van de hoofdmap. Beelden uit één Electron per groep via\n<code>scripts/lib/electronrunner.cjs</code> (nieuw spel, wegwerpprofiel, klok 13-14 uur, helder weer tenzij anders vermeld), plus het UI-kritiekharnas (headless, nepdata) voor schermen die in een nieuw spel nog op slot zitten.\nBeelden met \"voor (22-11)\" komen uit de hertestronde of het UI-kritiekharnas van 22-11. Alle oordelen zijn voorlopig: de coördinator beslist en sluit.</p>\n<p>Issues met label <code>hertest</code>: 135. Opgenomen in deze pagina: 152 (ook enkele zonder label die in een comment op beeld wachtten).\nBeeldregressie (11 camerapunten, eerste referentieset): <a href=\"../../_qa/regressie/rapport.html\">rapport</a> (in de worktree onder <code>_qa/regressie</code>).</p>",
+ "bronnen": [
+  "Issues met een comment \"nog niet bekeken / wacht op beeld / hertest\" sinds 20-11 maar zonder label en zonder oordeel hier (62): #1316, #1315, #1314, #1306, #1222, #1191, #1182, #1180, #1179, #1178, #1174, #1172, #1170, #1169, #1168, #1166, #1163, #1143, #1133, #1132, #1131, #1129, #1125, #1118, #1116, #1114, #1113, #1111, #1109, #1103, #1100, #1085, #1078, #1074, #1072, #1071, #1068, #1065, #1063, #1062, #1048, #1045, #1044, #1038, #1037, #1033, #1032, #1025, #1006, #998, #997, #996, #994, #993, #992, #959, #956, #955, #944, #922, #833, #57"
+ ],
+ "items": [
+  {
+   "issue": 1277,
+   "vraag": "Instellingen > Geluid rustiger: geen stippellijst-zenderlijst, geen drie keer \"Binnenkort\", een gevulde voorbeeldkaart.",
+   "oordeel": "opgelost",
+   "reden": "De voorbeeldkaart toont nu een beeld met ondertitel; \"Binnenkort\" en de stippellijst staan niet meer in beeld. De zenderlijst zelf staat lager in het scherm en is niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1277-instellingen-geluid.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1277-instellingen-geluid"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-settings-sound_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-settings-sound"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-settings-sound_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-settings-sound",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1276,
+   "vraag": "Schakelaar en waarde passen bij de tekst (Bloed en ledematen, \"In de lucht\").",
+   "oordeel": "opgelost",
+   "reden": "Bloed en ledematen: de omschrijving zegt wat Aan en Uit doen; de minimapregel legt \"In de lucht\" uit. Het HUD-voorbeeldplaatje per stand (open volgens de comment) is er nog niet.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1276-instellingen-spelregels.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1276-instellingen-spelregels"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1276-instellingen-interface.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1276-instellingen-interface"
+    }
+   ]
+  },
+  {
+   "issue": 1275,
+   "vraag": "Instellingen > Moeilijkheid: geen tekstmuur, één keuze, rechte linkerrand.",
+   "oordeel": "opgelost",
+   "reden": "Eén kiezer (Standaard) links en rechts een korte uitleg van drie niveaus in één regel elk; geen dubbele keuze meer zichtbaar.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1275-instellingen-moeilijkheid.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1275-instellingen-moeilijkheid"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-settings-moeilijkheid_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-settings-moeilijkheid",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1270,
+   "vraag": "Visboek: eigen pictogram per water, gestijlde kop \"Per water\", geen tekstmuur in het detail.",
+   "oordeel": "deels",
+   "reden": "Elk water heeft nu een eigen pictogram. De kop \"Per water\" is nog kale kleine tekst en het detail rechts is nog een blok lopende tekst.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-visboek_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-visboek"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-visboek_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-visboek",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1269,
+   "vraag": "Veroverd: geen \"Alles wat meetelt is gedaan\" bij nul voortgang, geen leeg kaartvlak.",
+   "oordeel": "opgelost",
+   "reden": "Bij nul voortgang staat \"Nog niets veroverd\" met drie eerstvolgende taken; geen leeg kaartvlak. Het cijfer bij \"Gebieden\" staat in een vreemd zwart pilletje.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1269-veroverd.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1269-veroverd"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-veroverd_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-veroverd",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1267,
+   "vraag": "Activiteiten: \"Zet als doel\" niet op elke kaart én in het detail, vaste werkwoorden, geen debugregel.",
+   "oordeel": "niet",
+   "reden": "Elke lijstkaart heeft nog \"Zet als doel\" + \"Op de kaart\" en het detail heeft dezelfde twee knoppen. Werkwoorden zijn wel gelijk getrokken.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1267-activiteiten.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1267-activiteiten"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-todo_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-todo",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1264,
+   "vraag": "Loopbanen: geen dubbele kop, juiste iconen, tekst niet drie keer.",
+   "oordeel": "deels",
+   "reden": "Nog steeds titel \"Loopbanen\" met daaronder \"JE LOOPBAAN · NOG GEEN VAK GEKOZEN\"; de uitleg over Klussen staat in de kop, de kaart en het blok eronder. Iconen per vak zien er logisch uit.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1264-loopbanen.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1264-loopbanen"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h999-b.jpg",
+     "bijschrift": "hertestscene 999-b"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-loopbaan_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-loopbaan",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1259,
+   "vraag": "Spel > Overzicht zonder \"Stap 0 van 12\", nullen en dubbele cijfers.",
+   "oordeel": "deels",
+   "reden": "Nu \"Stap 2 van 12\" en \"nog niets van 238/71\" in plaats van 0 van. De tegels tonen nog \"0/31 Missies klaar\" en \"0/38 Gevonden\".",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1259-spel-overzicht.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1259-spel-overzicht"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-spel_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-spel",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1254,
+   "vraag": "Winkels: preview op maat van het ding, eigen miniatuur per ding.",
+   "oordeel": "deels",
+   "reden": "Het preview-kader is nog een breed stippelvlak met een klein pistool; lijstminiaturen zijn nog het categorie-icoon (zoals de comment zegt).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/winkel-wapens_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: winkel-wapens"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/winkel-wapens_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: winkel-wapens",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/winkel-voertuigen_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: winkel-voertuigen"
+    }
+   ]
+  },
+  {
+   "issue": 1253,
+   "vraag": "Snackbar: \"+8 gezondheid\" één keer.",
+   "oordeel": "opgelost",
+   "reden": "De winst staat alleen nog in de gezondheidsbalk; geen losse regel \"Gezondheid nu\".",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/winkel-snackbar_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: winkel-snackbar"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/winkel-snackbar_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: winkel-snackbar",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1252,
+   "vraag": "Winkels: KAN IK KOPEN en de prijs niet drie tot vier keer.",
+   "oordeel": "opgelost",
+   "reden": "Geen KAN IK KOPEN-pil meer per rij; de prijs staat op de rij en op de knop, de kaartkop is de afdeling.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/winkel-kleding_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: winkel-kleding"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/winkel-kleding_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: winkel-kleding",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1251,
+   "vraag": "Te koop: lege staat niet dubbelzinnig.",
+   "oordeel": "deels",
+   "reden": "Nu \"Niets te koop in de buurt\" met een zin; er is nog geen icoon en geen knop naar de kaartlaag Te koop.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-tekoop_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-tekoop"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-boerderij-tekoop_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-boerderij-tekoop",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1250,
+   "vraag": "Bedrijven: sectie Snackwagen herhaalt het tabblad niet.",
+   "oordeel": "opgelost",
+   "reden": "Bedrijven verwijst in één zin naar het tabblad Snackwagen; geen tweede Koop-knop.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-bedrijven_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-bedrijven"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-boerderij-bedrijven_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-boerderij-bedrijven",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1249,
+   "vraag": "Snackwagen: één regel uitleg, prijs één keer, plaatje per standplaats.",
+   "oordeel": "deels",
+   "reden": "Prijs staat niet meer dubbel (knop \"Neem over\" + \"Op de kaart\"). Nog twee alinea's uitleg en geen plaatje of minikaart per standplaats.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-snack_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-snack"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-boerderij-snack_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-boerderij-snack",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1246,
+   "vraag": "Land en bedrijf > Overzicht: geen lappen uitleg bij lege secties, echte knoppen.",
+   "oordeel": "opgelost",
+   "reden": "Lege secties hebben één korte zin en een DS3-kop; tegels met nullen zijn weg. Lege staat heeft nog geen icoon met knop (open volgens de comment).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-overzicht_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-overzicht"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-boerderij-overzicht_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-boerderij-overzicht",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1243,
+   "vraag": "Boerderij: niet twee tabrijen en vier kopniveaus voor de hoofdactie.",
+   "oordeel": "deels",
+   "reden": "De kop \"Overzicht\" is weg en de hoofdactie staat hoger, maar er zijn nog steeds twee tabrijen in verschillende stijl.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-boerderij_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-boerderij"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-boerderij-boerderij_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-boerderij-boerderij",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1233,
+   "vraag": "Te koop-kaart: DS3-meter, kaartplaatje, drie kernregels.",
+   "oordeel": "niet-te-zien",
+   "reden": "Het harnas rendert deze kaart zonder opmaak (kale tabel); er is wel een meter bij Bodem. In het echte spel niet vastgelegd (perceel aanklikken op de kaart).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-tekoop_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-tekoop"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/kaart-tekoop_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: kaart-tekoop",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1230,
+   "vraag": "Benchmarkkeuze: Nederlandse titel, groepskoppen, gelijke pillen.",
+   "oordeel": "opgelost",
+   "reden": "Titel \"Prestatietest\", groepskoppen ROUTE en LENGTE, gelijke pillen, één terugknop.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/benchmark-keuze_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: benchmark-keuze"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/benchmark-keuze_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: benchmark-keuze",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1173-a.jpg",
+     "bijschrift": "hertestscene 1173-a"
+    }
+   ]
+  },
+  {
+   "issue": 1227,
+   "vraag": "Moeilijkheidskaart: Esc duidelijk, niveaus met beeld.",
+   "oordeel": "opgelost",
+   "reden": "Per niveau drie meters (tijd, politie, verkeer) met blokjes; de voetregel zegt \"Standaard kiezen\" bij Esc.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/moeilijkheid-kaart_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: moeilijkheid-kaart"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/moeilijkheid-kaart_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: moeilijkheid-kaart",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1226,
+   "vraag": "Oude-saves-kaart: gevolg duidelijk, toets op beide knoppen.",
+   "oordeel": "opgelost",
+   "reden": "\"Je oude spel blijft bewaard\" staat erbij en Nieuw spel heeft de toets N.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/legacy-save-kaart_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: legacy-save-kaart"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/legacy-save-kaart_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: legacy-save-kaart",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1219,
+   "vraag": "Gebiedskaart: plaatje van de plek in plaats van een leeg stippelvierkant.",
+   "oordeel": "opgelost",
+   "reden": "Het zegel toont een plekicoon; in het echte spel ook (\"Grunn\").",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-bigmoment-gebied_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-bigmoment-gebied"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/kaart-bigmoment-gebied_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: kaart-bigmoment-gebied",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-gebied.jpg",
+     "bijschrift": "hertestscene 996-gebied"
+    }
+   ]
+  },
+  {
+   "issue": 1218,
+   "vraag": "Opgepakt-kaart: BOETE één keer, bedrag groot, stempel binnen het kader.",
+   "oordeel": "opgelost",
+   "reden": "Label \"Staande gehouden\", één keer \"Boete\" boven een groot bedrag, stempel binnen de kaart (harnas en echt spel).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-bigmoment-opgepakt_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-bigmoment-opgepakt"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/kaart-bigmoment-opgepakt_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: kaart-bigmoment-opgepakt",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-opgepakt.jpg",
+     "bijschrift": "hertestscene 996-opgepakt"
+    }
+   ]
+  },
+  {
+   "issue": 1217,
+   "vraag": "Missie-eindkaart: missienaam als titel, label de uitkomst, beloning groot.",
+   "oordeel": "deels",
+   "reden": "In het spel: chip \"Missie geslaagd\", titel \"Gelukt!\", beloning en tijd gestaffeld eronder; titel nu in inkt op geel. Met een echte missie (missienaam als titel) niet vastgelegd: de scene roept de kaart zonder missie aan.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1081-b.jpg",
+     "bijschrift": "hertestscene 1081-b"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-geslaagd.jpg",
+     "bijschrift": "hertestscene 996-geslaagd"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-mislukt.jpg",
+     "bijschrift": "hertestscene 996-mislukt"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-bigmoment_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-bigmoment"
+    }
+   ]
+  },
+  {
+   "issue": 1216,
+   "vraag": "Reisdialogen: één component voor dezelfde keuze.",
+   "oordeel": "niet",
+   "reden": "Reisvraag (HUD-kaart) en kaartpopup \"Reis erheen\" zijn nog twee verschillende componenten (zoals de comment zegt).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/reis-vraag_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: reis-vraag"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-reispopup_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-reispopup"
+    }
+   ]
+  },
+  {
+   "issue": 1210,
+   "vraag": "Foutmelding: geen ontwikkelaarsdetails voor de speler.",
+   "oordeel": "opgelost",
+   "reden": "Korte zin, geen Details-knop, Kopieer foutrapport als gele hoofdactie.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-foutmelding_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-foutmelding"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/kaart-foutmelding_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: kaart-foutmelding",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1208,
+   "vraag": "Opgepakt: boete niet drie keer.",
+   "oordeel": "opgelost",
+   "reden": "Zie #1218: boete staat één keer als label boven het bedrag.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-opgepakt.jpg",
+     "bijschrift": "hertestscene 996-opgepakt"
+    }
+   ]
+  },
+  {
+   "issue": 1206,
+   "vraag": "Eindkaart: chip en titel zeggen niet hetzelfde.",
+   "oordeel": "opgelost",
+   "reden": "In het spel: chip \"Missie geslaagd\", titel \"Gelukt!\" / \"Nou, nait best.\" Het harnas (nepdata) toont nog \"Missie geslaagd\" + \"Opdracht geslaagd\".",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-geslaagd.jpg",
+     "bijschrift": "hertestscene 996-geslaagd"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-mislukt.jpg",
+     "bijschrift": "hertestscene 996-mislukt"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-bigmoment-mislukt_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-bigmoment-mislukt"
+    }
+   ]
+  },
+  {
+   "issue": 1203,
+   "vraag": "Plein Bourtange: geen kale effen grasvlakken, geen boomkruin die het halve beeld vult.",
+   "oordeel": "niet",
+   "reden": "Zelfde beeld als 22-11: grote egaal groene vlakken, boomkruinen in de bovenhelft, gele looplijn over het gras.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h953-a.jpg",
+     "bijschrift": "hertestscene 953-a"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/953_a_1.png",
+     "bijschrift": "hertest 22-11: 953_a_1",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1192,
+   "vraag": "Onderkant viaduct/brug niet egaal donker; landhoofd niet kaal grijs.",
+   "oordeel": "niet",
+   "reden": "Rijksweg-brug: de bovenhelft van het beeld is nog een egaal donker vlak en de wand rechts een kaal grijs blok, gelijk aan 22-11.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h919-schuin.jpg",
+     "bijschrift": "hertestscene 919-schuin"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h919-onder.jpg",
+     "bijschrift": "hertestscene 919-onder"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/919_schuin_3.png",
+     "bijschrift": "hertest 22-11: 919_schuin_3",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 919,
+   "vraag": "Bruggen niet transparant.",
+   "oordeel": "opgelost",
+   "reden": "Het brugdek en de wand bij de Rijksweg zijn dicht (niet doorzichtig). Andere bruggen niet bekeken.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h919-dek.jpg",
+     "bijschrift": "hertestscene 919-dek"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h919-schuin.jpg",
+     "bijschrift": "hertestscene 919-schuin"
+    }
+   ]
+  },
+  {
+   "issue": 917,
+   "vraag": "Geen z-fighting op gebouwen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Flikkeren zie je niet op een stilstaand beeld; op de twee beelden is geen z-fighting te zien. Vraagt een video of zfight_meting.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h917-a.jpg",
+     "bijschrift": "hertestscene 917-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h917-b.jpg",
+     "bijschrift": "hertestscene 917-b"
+    }
+   ]
+  },
+  {
+   "issue": 1195,
+   "vraag": "Duiven: geen blokkerig model met rooster, niet plat in de straatstenen.",
+   "oordeel": "deels",
+   "reden": "Het rooster op de rug is weg en het model is gladder. Duiven zijn groot (kniehoogte) en er ligt nog een duif plat op de stenen naast Tessa.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1195-duiven-dichtbij.jpg",
+     "bijschrift": "hertestlijst: 1195-duiven-dichtbij"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h917-a.jpg",
+     "bijschrift": "hertestscene 917-a"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/917_a_1.png",
+     "bijschrift": "hertest 22-11: 917_a_1",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1200,
+   "vraag": "Instellingen: ruimere tabbalk zonder focusrand, leesbare beschrijving, Hulp-kop met ruimte.",
+   "oordeel": "deels",
+   "reden": "De tien tabbladen staan nog krap en klein op één regel; beschrijvingen zijn goed leesbaar. De Hulp-kop (Besturing > Hulp) is niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1200-instellingen-beeld.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1200-instellingen-beeld"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1075-besturing-toetsen.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1075-besturing-toetsen"
+    }
+   ]
+  },
+  {
+   "issue": 1268,
+   "vraag": "Cheats: geen debug-item, geen lege koppen, niet vier keer \"CHEATS\".",
+   "oordeel": "deels",
+   "reden": "In het harnas: één kop \"Cheats\", geen debug-item, maar de koppen ACTIES en CHEATS staan leeg boven één regel \"Nog 35 op slot\". In het echte nieuwe spel opent het tabblad niet (nog niet vrijgespeeld; het beeld toont Instellingen).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-streken_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-streken"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/pauze-streken_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: pauze-streken",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1268-cheats.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1268-cheats"
+    }
+   ]
+  },
+  {
+   "issue": 1258,
+   "vraag": "Winkels en pauzemenu: één soort toetsbalk, geen 12 px-hint in de knop.",
+   "oordeel": "deels",
+   "reden": "De toetsbalk van de winkels gebruikt nu dezelfde toetsplaatjes als het pauzemenu. De kleine hint \"om te kopen\" staat nog in de gele knop.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/winkel-wapens_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: winkel-wapens"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/winkel-wapens_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: winkel-wapens",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1237,
+   "vraag": "Winkel-kleding: niet de hele pop als preview, eigen icoon per stuk.",
+   "oordeel": "deels",
+   "reden": "De preview toont nu de losse stukken naast het personage. De lijsticonen zijn nog overal hetzelfde shirt.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/winkel-kleding_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: winkel-kleding"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-ui-critic-22-11/winkel-kleding_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas 22-11: winkel-kleding",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1228,
+   "vraag": "Kaarten gecentreerd in plaats van onderaan het scherm.",
+   "oordeel": "niet",
+   "reden": "De startkeuze (\"Hoe wil je spelen?\"), de afsluitvraag en de moeilijkheidskaart staan nog in de onderste helft van het scherm.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1064-c.jpg",
+     "bijschrift": "hertestscene 1064-c"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1064-d.jpg",
+     "bijschrift": "hertestscene 1064-d"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/moeilijkheid-kaart_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: moeilijkheid-kaart"
+    }
+   ]
+  },
+  {
+   "issue": 1225,
+   "vraag": "Toestemmingskaarten: geen standaard checkbox, wel toetsplaatjes.",
+   "oordeel": "deels",
+   "reden": "De naamkaart van Samen spelen heeft nu een schakelaar en een toets op Doorgaan; de kaart \"Mag het spel online verbinden?\" heeft nog een gewone checkbox en geen toetsplaatjes.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/toestemming-samen_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: toestemming-samen"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/online-start_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: online-start"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1001-a.jpg",
+     "bijschrift": "hertestscene 1001-a"
+    }
+   ]
+  },
+  {
+   "issue": 1207,
+   "vraag": "Eindkaart: titel noemt de missie.",
+   "oordeel": "niet-te-zien",
+   "reden": "De hertestscene roept de kaart zonder missie aan (titel \"Gelukt!\"); een echte missie afronden is niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h996-geslaagd.jpg",
+     "bijschrift": "hertestscene 996-geslaagd"
+    }
+   ]
+  },
+  {
+   "issue": 1010,
+   "vraag": "Escape-menu: UX per tabblad beter.",
+   "oordeel": "opgelost",
+   "reden": "Alle tabbladen staan in DS3 met kop, subtabs en toetsbalk; de punten per tab staan bij de losse UI-kritiekissues (#1259, #1264, #1267 deels open).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1259-spel-overzicht.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1259-spel-overzicht"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1122-verhaal.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1122-verhaal"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1147-spullen.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1147-spullen"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1269-veroverd.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1269-veroverd"
+    }
+   ]
+  },
+  {
+   "issue": 1064,
+   "vraag": "Alle UI via Designsysteem 3.",
+   "oordeel": "opgelost",
+   "reden": "Pauzemenu, instellingen, startkeuze en afsluitvraag staan in de zeefdrukstijl. Minigame-HUD (golf, farming) niet vastgelegd: het harnas rendert die zonder opmaak.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1064-a.jpg",
+     "bijschrift": "hertestscene 1064-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1064-b.jpg",
+     "bijschrift": "hertestscene 1064-b"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1064-c.jpg",
+     "bijschrift": "hertestscene 1064-c"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1064-d.jpg",
+     "bijschrift": "hertestscene 1064-d"
+    }
+   ]
+  },
+  {
+   "issue": 999,
+   "vraag": "Winkels, missies, loopbanen en andere v2-schermen in DS3.",
+   "oordeel": "opgelost",
+   "reden": "Spel, Loopbanen en de winkels zijn zeefdruk; de inhoudelijke punten staan bij #1252-#1264.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h999-a.jpg",
+     "bijschrift": "hertestscene 999-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h999-b.jpg",
+     "bijschrift": "hertestscene 999-b"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/winkel-snackbar_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: winkel-snackbar"
+    }
+   ]
+  },
+  {
+   "issue": 1013,
+   "vraag": "Boerderij- en Spullen-schermen visueel verfijnd.",
+   "oordeel": "deels",
+   "reden": "Spullen en Garage zien er verzorgd uit. Land en bedrijf opent in een nieuw spel niet (nog op slot; de scene gaf een fout) en is alleen in het harnas gezien, met nog twee tabrijen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1147-spullen.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1147-spullen"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1013-garage.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1013-garage"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-boerderij_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-boerderij"
+    }
+   ]
+  },
+  {
+   "issue": 1147,
+   "vraag": "Spullen: galerij van 3D-plaatjes en een compact detail.",
+   "oordeel": "opgelost",
+   "reden": "Raster met 3D-renders per ding (net als de Garage) en een compact detail rechts.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1147-spullen.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1147-spullen"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1147-a.jpg",
+     "bijschrift": "hertestscene 1147-a"
+    }
+   ]
+  },
+  {
+   "issue": 1086,
+   "vraag": "Spullen: een 3D-model bij elk ding.",
+   "oordeel": "opgelost",
+   "reden": "Elk ding in Spullen heeft een 3D-render in het raster en in het detail.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1147-a.jpg",
+     "bijschrift": "hertestscene 1147-a"
+    }
+   ]
+  },
+  {
+   "issue": 1122,
+   "vraag": "Aanwijzingen weg uit het pauzemenu, recapkaart \"Waar waren we?\".",
+   "oordeel": "deels",
+   "reden": "Verhaal > Opdrachten heeft een blok \"Waar je nu bent\" en onderaan \"Waar het om draait\"; geen Aanwijzingen-tab. De recapkaart bij het laden is niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1122-verhaal.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1122-verhaal"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1122-a.jpg",
+     "bijschrift": "hertestscene 1122-a"
+    }
+   ]
+  },
+  {
+   "issue": 1001,
+   "vraag": "Samen spelen-schermen in DS3.",
+   "oordeel": "deels",
+   "reden": "De naamkaart voor Samen spelen is DS3. De spelerslijst, Meedoen? J/N en de hostwissel vragen een tweede venster en zijn niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1001-a.jpg",
+     "bijschrift": "hertestscene 1001-a"
+    }
+   ]
+  },
+  {
+   "issue": 1002,
+   "vraag": "Laad- en bootscherm in DS3.",
+   "oordeel": "opgelost",
+   "reden": "Laadscherm in papier en inkt met logo, render van de bestemming, één doorlopende balk en een statusregel in woorden.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1002-a.jpg",
+     "bijschrift": "hertestscene 1002-a"
+    }
+   ]
+  },
+  {
+   "issue": 1173,
+   "vraag": "Benchmark: nieuwe keuze en rapportkaart in beeld.",
+   "oordeel": "deels",
+   "reden": "De keuzekaart (Prestatietest) is in orde. De rapportkaart komt pas na een echte meting en is niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1173-a.jpg",
+     "bijschrift": "hertestscene 1173-a"
+    }
+   ]
+  },
+  {
+   "issue": 1177,
+   "vraag": "Kaart: niet te veel restaurants op zoom 6 in het centrum.",
+   "oordeel": "opgelost",
+   "reden": "In het centrum staan een handvol iconen met ruimte ertussen; geen overspoeling.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1177-a.jpg",
+     "bijschrift": "hertestscene 1177-a"
+    }
+   ]
+  },
+  {
+   "issue": 990,
+   "vraag": "Kaartontdekking werkt en is visueler.",
+   "oordeel": "deels",
+   "reden": "De kaart toont de teller \"0 van 8 streken ontdekt\" en een gearceerde onontdekte rand. Het onthullen zelf zie je niet op een stilstaand beeld.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h990-a.jpg",
+     "bijschrift": "hertestscene 990-a"
+    }
+   ]
+  },
+  {
+   "issue": 995,
+   "vraag": "HUD verschijnt bij behoefte, minimap en wanted.",
+   "oordeel": "opgelost",
+   "reden": "Rustige HUD te voet (minimap, doel, plaats); bij gezocht verschijnen \"Pas op!\" en de sterren op de minimap.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h995-a.jpg",
+     "bijschrift": "hertestscene 995-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h995-b.jpg",
+     "bijschrift": "hertestscene 995-b"
+    }
+   ]
+  },
+  {
+   "issue": 1081,
+   "vraag": "Eindkaart met gestaffelde animatie en geluid.",
+   "oordeel": "deels",
+   "reden": "Twee momenten laten zien dat titel, regel en beloning/tijd na elkaar binnenkomen. Het geluid is niet beoordeeld.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1081-a.jpg",
+     "bijschrift": "hertestscene 1081-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1081-b.jpg",
+     "bijschrift": "hertestscene 1081-b"
+    }
+   ]
+  },
+  {
+   "issue": 1164,
+   "vraag": "Interieurs: binnen-ambience en kaartlaag Betreedbaar.",
+   "oordeel": "niet-te-zien",
+   "reden": "De kaart staat open maar een laag Betreedbaar is op dit beeld niet te herkennen; geluid niet beoordeeld.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1164-a.jpg",
+     "bijschrift": "hertestscene 1164-a"
+    }
+   ]
+  },
+  {
+   "issue": 1102,
+   "vraag": "Bezit: tak Bedrijven.",
+   "oordeel": "niet-te-zien",
+   "reden": "Land en bedrijf is in een nieuw spel nog op slot (de scene gaf \"sectionOf is not a function\"); alleen het harnasbeeld.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-bedrijven_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-bedrijven"
+    }
+   ]
+  },
+  {
+   "issue": 1099,
+   "vraag": "Menu Bezit (Land en bedrijf), start na akte 1.",
+   "oordeel": "niet-te-zien",
+   "reden": "In een nieuw spel is het tabblad (terecht) op slot; de schermen zelf staan in het harnas (#1243-#1251).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/pauze-boerderij-overzicht_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: pauze-boerderij-overzicht"
+    }
+   ]
+  },
+  {
+   "issue": 1098,
+   "vraag": "Kaartlaag \"Te koop\", perceelkaart en kopen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Perceelkaart alleen in het harnas en daar zonder opmaak; de kaartlaag zelf niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/uikritiek/kaart-tekoop_1080p.jpg",
+     "bijschrift": "UI-kritiekharnas nu: kaart-tekoop"
+    }
+   ]
+  },
+  {
+   "issue": 1110,
+   "vraag": "Voetbal-scherm onder Loopbanen en de start.",
+   "oordeel": "deels",
+   "reden": "Het Voetbal-scherm staat er, maar de toast van Tessa ligt over de kop \"Sponsors uit seizoen\" (rode tekst half zichtbaar eronder).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1110-a.jpg",
+     "bijschrift": "hertestscene 1110-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1110-b.jpg",
+     "bijschrift": "hertestscene 1110-b"
+    }
+   ]
+  },
+  {
+   "issue": 1115,
+   "vraag": "Voetbal: wereld, beeld en geluid (shirts, publiek, fluit).",
+   "oordeel": "deels",
+   "reden": "Wedstrijd in de Euroborg met shirts in twee kleuren, vlaggen langs het veld en HUD; publiek en geluid niet te beoordelen op dit beeld.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1110-b.jpg",
+     "bijschrift": "hertestscene 1110-b"
+    }
+   ]
+  },
+  {
+   "issue": 1117,
+   "vraag": "Voetbalvelden uit de kaart en lokale clubs.",
+   "oordeel": "niet-te-zien",
+   "reden": "Op dit kaartbeeld zijn geen voetbalvelden te herkennen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1117-a.jpg",
+     "bijschrift": "hertestscene 1117-a"
+    }
+   ]
+  },
+  {
+   "issue": 1197,
+   "vraag": "Zebrapaden en wegmarkering zonder gaten en vlekken.",
+   "oordeel": "niet",
+   "reden": "Kruising Hoornweg (Marum): de zebrastrepen hebben nog rafelige, gestippelde randen en gaten, net als op 22-11. Het wegdek zelf is rustiger.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1077-a.jpg",
+     "bijschrift": "hertestscene 1077-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1030-a.jpg",
+     "bijschrift": "hertestscene 1030-a"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/1030_a_1.png",
+     "bijschrift": "hertest 22-11: 1030_a_1",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1193,
+   "vraag": "Usquert: geen kaal bruin grondvlak met banding, geen kale gevels.",
+   "oordeel": "deels",
+   "reden": "Het bruine grondvlak met strepen is nu gras en de gevels in het midden hebben ramen. De kerkgevel links is nog egaal rood met zwarte bogen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1057-a.jpg",
+     "bijschrift": "hertestscene 1057-a"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/1057_a_3.png",
+     "bijschrift": "hertest 22-11: 1057_a_3",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1030,
+   "vraag": "Parkkit in de streek zet geen bomen en heggen op het wegdek.",
+   "oordeel": "opgelost",
+   "reden": "Op de hertestplek (Marum) staan geen bomen of heggen op de weg. Andere streekparken niet bekeken.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1030-a.jpg",
+     "bijschrift": "hertestscene 1030-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1030-b.jpg",
+     "bijschrift": "hertestscene 1030-b"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/1030_a_1.png",
+     "bijschrift": "hertest 22-11: 1030_a_1",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1007,
+   "vraag": "Weg en fietspad rond de auto verdwijnen niet.",
+   "oordeel": "opgelost",
+   "reden": "In de auto in de stad en op de Rijksweg is het wegdek rond het voertuig gewoon te zien.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1007-a.jpg",
+     "bijschrift": "hertestscene 1007-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1007-b.jpg",
+     "bijschrift": "hertestscene 1007-b"
+    }
+   ]
+  },
+  {
+   "issue": 943,
+   "vraag": "First person: handen en wapens zichtbaar bij vechten.",
+   "oordeel": "opgelost",
+   "reden": "In de eerste persoon staan beide vuisten in beeld (nog blokkerig).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h943-a.jpg",
+     "bijschrift": "hertestscene 943-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1076-a.jpg",
+     "bijschrift": "hertestscene 1076-a"
+    }
+   ]
+  },
+  {
+   "issue": 1076,
+   "vraag": "Nepinterieurs in de ramen houden hun perspectief op afstand (eerste persoon).",
+   "oordeel": "niet-te-zien",
+   "reden": "In de eerste persoon tonen de ramen van de gevel alleen donker glas; een nepinterieur is op deze beelden niet te herkennen, dus perspectief niet te beoordelen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1076-a.jpg",
+     "bijschrift": "hertestscene 1076-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1076-c.jpg",
+     "bijschrift": "hertestscene 1076-c"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1076-d.jpg",
+     "bijschrift": "hertestscene 1076-d"
+    }
+   ]
+  },
+  {
+   "issue": 1080,
+   "vraag": "Heli-pad boven de gebouwen.",
+   "oordeel": "niet-te-zien",
+   "reden": "De scene toont alleen de straat; een heli-route is niet in beeld gekomen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1080-a.jpg",
+     "bijschrift": "hertestscene 1080-a"
+    }
+   ]
+  },
+  {
+   "issue": 1083,
+   "vraag": "Boten alleen op logische plekken.",
+   "oordeel": "niet-te-zien",
+   "reden": "Kaartbeeld van het Westerkwartier; boten zijn er niet op te zien.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1083-a.jpg",
+     "bijschrift": "hertestscene 1083-a"
+    }
+   ]
+  },
+  {
+   "issue": 981,
+   "vraag": "Voetballen in de Euroborg.",
+   "oordeel": "deels",
+   "reden": "Voetbal-scherm werkt, maar de toast van Tessa ligt over de kop eronder (zie #1110).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h981-a.jpg",
+     "bijschrift": "hertestscene 981-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h1110-b.jpg",
+     "bijschrift": "hertestscene 1110-b"
+    }
+   ]
+  },
+  {
+   "issue": 1152,
+   "vraag": "Voetgangers en winkeliers op rolpools.",
+   "oordeel": "niet-te-zien",
+   "reden": "Voetgangers staan te ver weg om kleding per rol te beoordelen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1152-a.jpg",
+     "bijschrift": "hertestscene 1152-a"
+    }
+   ]
+  },
+  {
+   "issue": 1156,
+   "vraag": "De kapper als pakket.",
+   "oordeel": "niet-te-zien",
+   "reden": "De scene opende het Pashokje (outfits bewaren), niet de kapper. Opvallend: vijf gelijke regels \"Bewaar als Stadjer classic / Een lege plek\" en twee rijen tabbladen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesB/jpg/h1156-a.jpg",
+     "bijschrift": "hertestscene 1156-a"
+    }
+   ]
+  },
+  {
+   "issue": 1202,
+   "vraag": "Dichte mist: de Martinitoren blijft herkenbaar.",
+   "oordeel": "opgelost",
+   "reden": "Met mist 0,9 staat de Martinitoren op 350 m en 140 m als duidelijk silhouet in beeld; de stad vervaagt pas verderop.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1202-mist-ver.jpg",
+     "bijschrift": "hertestlijst: 1202-mist-ver"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1202-mist-dichtbij.jpg",
+     "bijschrift": "hertestlijst: 1202-mist-dichtbij"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/1080_a_1.png",
+     "bijschrift": "hertest 22-11: 1080_a_1",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1189,
+   "vraag": "\"Fluit een duif\" niet onder doelbalk of missiekaart; duif-cirkel niet in een voertuig.",
+   "oordeel": "deels",
+   "reden": "In de auto bij de duivenplek is de blauwe cirkel weg. Te voet staat \"Fluit een duif\" los van de doelbalk, maar op 1280x720 met gezocht raakt de prompt \"Duiven, loop erheen\" de onderrand van de doelkaart. Kleinigheid: bij de Vismarkt valt het taxibordje over de duivencirkel.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1189-te-voet-bij-duivenplek.jpg",
+     "bijschrift": "hertestlijst: 1189-te-voet-bij-duivenplek"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1189-in-auto-bij-duivenplek.jpg",
+     "bijschrift": "hertestlijst: 1189-in-auto-bij-duivenplek"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesA/jpg/h995-a.jpg",
+     "bijschrift": "hertestscene 995-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1079-b.jpg",
+     "bijschrift": "hertestscene 1280x720 1079-b"
+    }
+   ]
+  },
+  {
+   "issue": 1198,
+   "vraag": "Spraakbubbels overlappen de nieuwskaart niet, niet afgesneden, bij het hoofd.",
+   "oordeel": "niet-te-zien",
+   "reden": "Er liep op het moment van de foto geen voetganger binnen 25 m, dus er stond geen bubbel in beeld; de nieuwskaart zelf staat netjes linksboven.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1198-bubbels-en-nieuwskaart.jpg",
+     "bijschrift": "hertestlijst: 1198-bubbels-en-nieuwskaart"
+    }
+   ]
+  },
+  {
+   "issue": 1181,
+   "vraag": "Wereld levend: evenementen per kalenderdag (markt op de Vismarkt).",
+   "oordeel": "deels",
+   "reden": "Op vrijdag 14 augustus om 11 uur staan er marktkramen op de Vismarkt. De rest van de epic (dierenleven, artiesten) is niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1181-vismarkt-boven.jpg",
+     "bijschrift": "hertestlijst: 1181-vismarkt-boven"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1181-speler.jpg",
+     "bijschrift": "hertestlijst: 1181-speler"
+    }
+   ]
+  },
+  {
+   "issue": 1175,
+   "vraag": "HUD-ronde: snelheidsmeter, doelbalk met werkwoord, wanted-sterren op de minimap.",
+   "oordeel": "opgelost",
+   "reden": "Rijdend: snelheidsmeter rechtsonder, doelbalk \"Ontsnap aan de politie\" met afstand, sterren op de minimap. (Het neergezette busje reed tegen een gevel.)",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1175-hud-rijden.jpg",
+     "bijschrift": "hertestlijst: 1175-hud-rijden"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1175-hud-te-voet.jpg",
+     "bijschrift": "hertestlijst: 1175-hud-te-voet"
+    }
+   ]
+  },
+  {
+   "issue": 882,
+   "vraag": "Taxi: tijdens de rit is de taxi te zien.",
+   "oordeel": "opgelost",
+   "reden": "Echte rit vanuit de cabine met taximeter, daarna een tijdsprong \"Een kwartier later\".",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/882-taxirit-3s.jpg",
+     "bijschrift": "hertestlijst: 882-taxirit-3s"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/882-taxirit-7s.jpg",
+     "bijschrift": "hertestlijst: 882-taxirit-7s"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/882-taxirit-11s.jpg",
+     "bijschrift": "hertestlijst: 882-taxirit-11s"
+    }
+   ]
+  },
+  {
+   "issue": 926,
+   "vraag": "Treinreis toont trein en omgeving.",
+   "oordeel": "opgelost",
+   "reden": "Beeld vanuit de trein met ramen en de stad buiten; daarna een overgang naar de aankomst.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/926-treinrit-4s.jpg",
+     "bijschrift": "hertestlijst: 926-treinrit-4s"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/926-treinrit-9s.jpg",
+     "bijschrift": "hertestlijst: 926-treinrit-9s"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/926-treinrit-14s.jpg",
+     "bijschrift": "hertestlijst: 926-treinrit-14s"
+    }
+   ]
+  },
+  {
+   "issue": 1019,
+   "vraag": "Taxi als reisoptie verschijnt altijd.",
+   "oordeel": "opgelost",
+   "reden": "Gemeten (geen beeld): taxi staat erbij op 150 m, 400 m en 2 km; trein en bus pas vanaf 2 km.",
+   "beelden": []
+  },
+  {
+   "issue": 1020,
+   "vraag": "De taxi rijdt niet door een gebouw.",
+   "oordeel": "niet-te-zien",
+   "reden": "Op de drie ritbeelden rijdt de taxi op straat; door een gebouw rijden zie je pas in de hele rit.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/882-taxirit-7s.jpg",
+     "bijschrift": "hertestlijst: 882-taxirit-7s"
+    }
+   ]
+  },
+  {
+   "issue": 1291,
+   "vraag": "Vloeiende dag-nachtovergang en eigen lucht voor Waddenkust, Lauwersmeer en Veenkoloniën.",
+   "oordeel": "deels",
+   "reden": "Om 21 uur verschilt de nevel per streek duidelijk (paarse mist aan de Waddenkust, helder bij Lauwersoog, nevel in Stadskanaal); de luchtkleur zelf is overal hetzelfde roze. Vloeiend is alleen in beweging te zien.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1291-waddenkust-avond.jpg",
+     "bijschrift": "hertestlijst: 1291-waddenkust-avond"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1291-lauwersmeer-avond.jpg",
+     "bijschrift": "hertestlijst: 1291-lauwersmeer-avond"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1291-veenkolonien-avond.jpg",
+     "bijschrift": "hertestlijst: 1291-veenkolonien-avond"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-wereld/jpg/1291-stad-avond.jpg",
+     "bijschrift": "hertestlijst: 1291-stad-avond"
+    }
+   ]
+  },
+  {
+   "issue": 1079,
+   "vraag": "Locatiekaart naast de minimap staat onderin en gaat alleen omhoog als er iets onder komt; politiechip zonder 0/5.",
+   "oordeel": "opgelost",
+   "reden": "Op 1280x720 staat \"Binnenstad\" onderin naast de minimap, met en zonder gezocht; bij gezocht staan er sterren op de minimap zonder 0/5, zonder gezocht geen chip.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1079-a.jpg",
+     "bijschrift": "hertestscene 1280x720 1079-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1079-b.jpg",
+     "bijschrift": "hertestscene 1280x720 1079-b"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/1079_b_2.png",
+     "bijschrift": "hertest 22-11: 1079_b_2",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1141,
+   "vraag": "Minimap en kaart draaien mee als je iets anders bestuurt (duif).",
+   "oordeel": "opgelost",
+   "reden": "In de duivenmodus wijst het driehoekje op de minimap mee met de duif en de kaart draait mee tussen de twee beelden (na een draai naar links).",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1141-a.jpg",
+     "bijschrift": "hertestscene 1280x720 1141-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1141-b.jpg",
+     "bijschrift": "hertestscene 1280x720 1141-b"
+    }
+   ]
+  },
+  {
+   "issue": 1075,
+   "vraag": "Toetsplaatjes en tekst: zelfde maat en uitlijning.",
+   "oordeel": "opgelost",
+   "reden": "In de toetsbalken, de instellingen en de HUD staan de toetsplaatjes op tekstgrootte in de regel. De openingshint is niet vastgelegd.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1075-a.jpg",
+     "bijschrift": "hertestscene 1280x720 1075-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1075-b.jpg",
+     "bijschrift": "hertestscene 1280x720 1075-b"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-menu/jpg/1075-besturing-toetsen.jpg",
+     "bijschrift": "echt spel (nieuw spel, integratie-0.66): 1075-besturing-toetsen"
+    }
+   ]
+  },
+  {
+   "issue": 952,
+   "vraag": "Politie op de minimap zonder onduidelijke cijfers.",
+   "oordeel": "opgelost",
+   "reden": "Sterren boven de minimap en politie als schildje op de kaart; geen losse cijfers.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h952-a.jpg",
+     "bijschrift": "hertestscene 1280x720 952-a"
+    }
+   ]
+  },
+  {
+   "issue": 1053,
+   "vraag": "Duivenmodus: HUD-kaarten, naamplaten en toetsuitleg overlappen niet.",
+   "oordeel": "opgelost",
+   "reden": "Op 1280x720 liggen duivenmelker-kaart, routekaart, prestatietoast, minimap en toetsuitleg los van elkaar.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1053-a.jpg",
+     "bijschrift": "hertestscene 1280x720 1053-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-sd/jpg/h1141-a.jpg",
+     "bijschrift": "hertestscene 1280x720 1141-a"
+    }
+   ]
+  },
+  {
+   "issue": 1144,
+   "vraag": "Cutscenes: de spreker is in beeld tijdens zijn regel (M04.outro, M05.intro, M06.0, M14.intro, M14.outro).",
+   "oordeel": "deels",
+   "reden": "Eén still per shot van elke genoemde scène, opgebouwd op de Grote Markt. De scènes zijn sinds de lintvondst opnieuw geknipt (andere tijden). In M05 en M14 staan de sprekers meestal in beeld; in M04.outro shot 11 vult een romp zonder hoofd het beeld. Nieuw: het bord \"Fietsroute\" staat in meerdere shots in spiegelschrift (van achteren gezien). Zonder ondertitel per still is niet zeker wie op dat moment spreekt.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-cutscene/jpg/M04.outro-shot11-t42.3.jpg",
+     "bijschrift": "cutscene-still M04.outro-shot11-t42.3"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-cutscene/jpg/M14.outro-shot08-t26.1.jpg",
+     "bijschrift": "cutscene-still M14.outro-shot08-t26.1"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-cutscene/jpg/M14.outro-shot09-t28.6.jpg",
+     "bijschrift": "cutscene-still M14.outro-shot09-t28.6"
+    }
+   ]
+  },
+  {
+   "issue": 1145,
+   "vraag": "Cutscenes: wie praat staat ook in de scène (M15.outro, M19.intro, M23.intro, M26.intro).",
+   "oordeel": "niet-te-zien",
+   "reden": "Stills van de vier scènes zijn gemaakt, maar Jelle, Douwe en Tinus zijn op de stills niet als persoon te herkennen en de stills hebben geen ondertitel; dit vraagt het afspelen met stem of de linter.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-cutscene/jpg/M15.outro-shot00-t0.2.jpg",
+     "bijschrift": "cutscene-still M15.outro-shot00-t0.2"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-cutscene/jpg/M19.intro-shot08-t29.5.jpg",
+     "bijschrift": "cutscene-still M19.intro-shot08-t29.5"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-cutscene/jpg/M23.intro-shot03-t13.0.jpg",
+     "bijschrift": "cutscene-still M23.intro-shot03-t13.0"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-cutscene/jpg/M26.intro-shot11-t42.8.jpg",
+     "bijschrift": "cutscene-still M26.intro-shot11-t42.8"
+    }
+   ]
+  },
+  {
+   "issue": 1171,
+   "vraag": "Opening: filmstaging volgens het openingsscript.",
+   "oordeel": "deels",
+   "reden": "De opening is nieuw (titelkaart met slogan, radio in het raam met ondertitel). Maar op 3,5 s staat er een leeg grijs-groen beeld zonder onderwerp; dat lijkt een shot waarvan de wereld of het decor nog niet geladen is.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesC/jpg/h1171-a.jpg",
+     "bijschrift": "hertestscene 1171-a"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesC/jpg/h1171-b.jpg",
+     "bijschrift": "hertestscene 1171-b"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesC/jpg/h1171-c.jpg",
+     "bijschrift": "hertestscene 1171-c"
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie/nieuw/filmpje-opening-a.png",
+     "bijschrift": "beeldregressie: filmpje-opening-a"
+    },
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/1171_a_1.png",
+     "bijschrift": "hertest 22-11: 1171_a_1",
+     "voor": true
+    }
+   ]
+  },
+  {
+   "issue": 1201,
+   "vraag": "Cinematic met auto en trekker: de auto zweeft niet door te kleine wielen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Het shot met de zwarte auto en de groene trekker komt in de nieuwe opening niet meer voor op de vaste momenten (3,5, 9 en 16 s); de voertuigmodellen zijn daar dus niet te beoordelen.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/gde-hertest-22-11/hertest-run/beelden/1171_c_3.png",
+     "bijschrift": "hertest 22-11: 1171_c_3",
+     "voor": true
+    },
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/hl-scenesC/jpg/h1171-c.jpg",
+     "bijschrift": "hertestscene 1171-c"
+    }
+   ]
+  },
+  {
+   "issue": 1185,
+   "vraag": "Spawn binnen in de woning (Paddepoel-flat).",
+   "oordeel": "niet-te-zien",
+   "reden": "Spawnen bij laden van een save thuis is niet vastgelegd; de beeldregressie toont het appartementsgebouw alleen van buiten.",
+   "beelden": [
+    {
+     "pad": "C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/agent-ae18073f807d75715/_qa/regressie/nieuw/appartement.png",
+     "bijschrift": "beeldregressie: appartement"
+    }
+   ]
+  },
+  {
+   "issue": 1299,
+   "vraag": "Restlijst van de fable-ronde 22-11 (verzamelissue).",
+   "oordeel": "niet-te-zien",
+   "reden": "Verzamelissue zonder eigen beeld; de losse punten staan in de deelissues.",
+   "beelden": []
+  },
+  {
+   "issue": 1298,
+   "vraag": "Tests die echt gedrag toetsen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gaat over tests, niet over beeld.",
+   "beelden": []
+  },
+  {
+   "issue": 1297,
+   "vraag": "Omgezette toets met Ctrl en tikstand rennen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Invoergedrag; vraagt spelen met toetsenbord, geen beeld.",
+   "beelden": []
+  },
+  {
+   "issue": 1296,
+   "vraag": "Regels van geld, winkels, gezocht en politie.",
+   "oordeel": "niet-te-zien",
+   "reden": "Spelregels; geen beeld.",
+   "beelden": []
+  },
+  {
+   "issue": 1295,
+   "vraag": "Opslag en migratie (gezondheid, missionModes).",
+   "oordeel": "niet-te-zien",
+   "reden": "Opslaglogica; geen beeld.",
+   "beelden": []
+  },
+  {
+   "issue": 1294,
+   "vraag": "Missielogica (achtervolgd voertuig, hervatpunt).",
+   "oordeel": "niet-te-zien",
+   "reden": "Missielogica; vraagt een mislukte missie, niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1293,
+   "vraag": "Netcode Samen spelen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt twee vensters en een wegvallende gast.",
+   "beelden": []
+  },
+  {
+   "issue": 1292,
+   "vraag": "Wat er achter het laadscherm gebeurt.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gedrag en volgorde; het laadscherm zelf staat bij #1002.",
+   "beelden": []
+  },
+  {
+   "issue": 1290,
+   "vraag": "Gewicht te voet, vaste hand, raakbevestiging.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gevoel en animatie in beweging.",
+   "beelden": []
+  },
+  {
+   "issue": 1289,
+   "vraag": "Straat reageert op toeter en rijgedrag.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gedrag in beweging.",
+   "beelden": []
+  },
+  {
+   "issue": 1288,
+   "vraag": "Analoog gas en rem op de controller.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt een controller.",
+   "beelden": []
+  },
+  {
+   "issue": 1287,
+   "vraag": "Verspild werk per beeld.",
+   "oordeel": "niet-te-zien",
+   "reden": "Prestatie, geen beeld.",
+   "beelden": []
+  },
+  {
+   "issue": 1286,
+   "vraag": "Bijbanen game feel (tempobonus, reeks, eindbord).",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt een gespeelde bijbaan.",
+   "beelden": []
+  },
+  {
+   "issue": 1285,
+   "vraag": "Kogeltreffer en gast op hoogte.",
+   "oordeel": "niet-te-zien",
+   "reden": "Spellogica; geen beeld.",
+   "beelden": []
+  },
+  {
+   "issue": 1184,
+   "vraag": "Deterministische plaatsing van winkels en horeca.",
+   "oordeel": "niet-te-zien",
+   "reden": "Data en prestatie.",
+   "beelden": []
+  },
+  {
+   "issue": 1162,
+   "vraag": "Interieurs: soorten.",
+   "oordeel": "niet-te-zien",
+   "reden": "Een pand binnengaan is niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1161,
+   "vraag": "Interieurs: verticale slice.",
+   "oordeel": "niet-te-zien",
+   "reden": "Een pand binnengaan is niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1150,
+   "vraag": "Epic Interieurs.",
+   "oordeel": "niet-te-zien",
+   "reden": "Een pand binnengaan is niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1160,
+   "vraag": "Samen spelen: berovingen per speler.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt twee vensters.",
+   "beelden": []
+  },
+  {
+   "issue": 1159,
+   "vraag": "Samen spelen: ping op kaartpunt en waypoint delen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt twee vensters.",
+   "beelden": []
+  },
+  {
+   "issue": 1157,
+   "vraag": "Voetbalcarrière gekoppeld aan het net.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt twee vensters.",
+   "beelden": []
+  },
+  {
+   "issue": 1153,
+   "vraag": "Outfit-wissel naar medespelers.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt twee vensters.",
+   "beelden": []
+  },
+  {
+   "issue": 1155,
+   "vraag": "Epic Autotuning.",
+   "oordeel": "niet-te-zien",
+   "reden": "De tuningwerkplaats is niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1154,
+   "vraag": "Snelwisseltoets outfits en pashokje in de auto.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt twee outfits en een toetsdruk; niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1151,
+   "vraag": "Epic Kleding.",
+   "oordeel": "niet-te-zien",
+   "reden": "Alleen de kledingwinkel in het harnas (zie #1237).",
+   "beelden": []
+  },
+  {
+   "issue": 1146,
+   "vraag": "Cutscenes: 216 linter-vondsten.",
+   "oordeel": "niet-te-zien",
+   "reden": "Te veel scènes voor deze ronde; zie de cutscenebeelden bij #1144/#1145.",
+   "beelden": []
+  },
+  {
+   "issue": 1139,
+   "vraag": "Verhaal: Jelle als eindbaas.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt late akten; niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1138,
+   "vraag": "Regie in de sleutelscenes.",
+   "oordeel": "niet-te-zien",
+   "reden": "Zie de cutscenebeelden bij #1144 als die er zijn; emotie en ritme zie je alleen in beweging.",
+   "beelden": []
+  },
+  {
+   "issue": 1134,
+   "vraag": "Dialoogvorm met overlap en stilte.",
+   "oordeel": "niet-te-zien",
+   "reden": "Geluid en timing.",
+   "beelden": []
+  },
+  {
+   "issue": 1128,
+   "vraag": "Verhaal akte 4.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt de akte te spelen.",
+   "beelden": []
+  },
+  {
+   "issue": 1127,
+   "vraag": "Verhaal akte 3.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt de akte te spelen.",
+   "beelden": []
+  },
+  {
+   "issue": 1126,
+   "vraag": "Verhaal akte 2.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt de akte te spelen.",
+   "beelden": []
+  },
+  {
+   "issue": 1124,
+   "vraag": "Verhaal akte 1: het motief in de opening.",
+   "oordeel": "niet-te-zien",
+   "reden": "Verhaal en tekst; de opening staat bij #1171.",
+   "beelden": []
+  },
+  {
+   "issue": 1101,
+   "vraag": "Bezit: percelen, personeel, vee.",
+   "oordeel": "niet-te-zien",
+   "reden": "In een nieuw spel op slot.",
+   "beelden": []
+  },
+  {
+   "issue": 1084,
+   "vraag": "Witte ruis.",
+   "oordeel": "niet-te-zien",
+   "reden": "Geluid.",
+   "beelden": []
+  },
+  {
+   "issue": 1021,
+   "vraag": "Audio-glitches.",
+   "oordeel": "niet-te-zien",
+   "reden": "Geluid.",
+   "beelden": []
+  },
+  {
+   "issue": 1070,
+   "vraag": "Muziek op 128 kbps.",
+   "oordeel": "niet-te-zien",
+   "reden": "Geluid.",
+   "beelden": []
+  },
+  {
+   "issue": 1073,
+   "vraag": "Mislukte lading laat de wereld niet half geladen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt een kapotte save.",
+   "beelden": []
+  },
+  {
+   "issue": 1061,
+   "vraag": "Samen spelen in echte vensters.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt de testbank met vier vensters.",
+   "beelden": []
+  },
+  {
+   "issue": 1052,
+   "vraag": "Opwarmfase stad.",
+   "oordeel": "niet-te-zien",
+   "reden": "Prestatiemeting.",
+   "beelden": []
+  },
+  {
+   "issue": 1046,
+   "vraag": "Stilstand bij spel starten.",
+   "oordeel": "niet-te-zien",
+   "reden": "Prestatiemeting.",
+   "beelden": []
+  },
+  {
+   "issue": 1040,
+   "vraag": "Geheugen.",
+   "oordeel": "niet-te-zien",
+   "reden": "Prestatiemeting.",
+   "beelden": []
+  },
+  {
+   "issue": 1039,
+   "vraag": "Drawcalls en frametijd.",
+   "oordeel": "niet-te-zien",
+   "reden": "Prestatiemeting.",
+   "beelden": []
+  },
+  {
+   "issue": 1015,
+   "vraag": "Benchmark op sterke AMD-pc.",
+   "oordeel": "niet-te-zien",
+   "reden": "Alleen op de pc van de melder.",
+   "beelden": []
+  },
+  {
+   "issue": 1008,
+   "vraag": "Lag bij laden in de stad.",
+   "oordeel": "niet-te-zien",
+   "reden": "Prestatiemeting.",
+   "beelden": []
+  },
+  {
+   "issue": 804,
+   "vraag": "Frametijd-staart.",
+   "oordeel": "niet-te-zien",
+   "reden": "Prestatiemeting.",
+   "beelden": []
+  },
+  {
+   "issue": 1049,
+   "vraag": "AI-auto's snijden hoeken.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gedrag in beweging; vraagt verkeer_wereld_test of video.",
+   "beelden": []
+  },
+  {
+   "issue": 1047,
+   "vraag": "AI-auto's langs gevels en naar de sloot.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gedrag in beweging.",
+   "beelden": []
+  },
+  {
+   "issue": 1027,
+   "vraag": "Fatbike-route.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt de missiestap.",
+   "beelden": []
+  },
+  {
+   "issue": 1023,
+   "vraag": "Meerijden op een rijdende NPC-auto.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gedrag in beweging.",
+   "beelden": []
+  },
+  {
+   "issue": 1018,
+   "vraag": "Fiets uit stalling en omver geduwde fiets.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gedrag; niet vastgelegd.",
+   "beelden": []
+  },
+  {
+   "issue": 1016,
+   "vraag": "Pop-in.",
+   "oordeel": "niet-te-zien",
+   "reden": "Alleen in beweging (video-QA).",
+   "beelden": []
+  },
+  {
+   "issue": 1005,
+   "vraag": "Farming: zichtbaar werk, veldstanden, HUD.",
+   "oordeel": "niet-te-zien",
+   "reden": "Boerderij nog op slot in een nieuw spel; harnasbeelden bij #1243.",
+   "beelden": []
+  },
+  {
+   "issue": 1004,
+   "vraag": "Eigen identiteit golf en farming.",
+   "oordeel": "niet-te-zien",
+   "reden": "Minigame-HUD niet vastgelegd (harnas rendert zonder opmaak).",
+   "beelden": []
+  },
+  {
+   "issue": 1003,
+   "vraag": "Website, logo's en marketingbeeld.",
+   "oordeel": "niet-te-zien",
+   "reden": "Buiten het spel.",
+   "beelden": []
+  },
+  {
+   "issue": 1000,
+   "vraag": "Minigames in DS3.",
+   "oordeel": "niet-te-zien",
+   "reden": "Geen minigame gestart; harnas rendert zonder opmaak.",
+   "beelden": []
+  },
+  {
+   "issue": 989,
+   "vraag": "Uitleg met iconen en animaties.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt een missie met hulpaanbod.",
+   "beelden": []
+  },
+  {
+   "issue": 987,
+   "vraag": "Opening en eerste missies: zinnen en onthulling.",
+   "oordeel": "niet-te-zien",
+   "reden": "Tekst en verhaal; niet in een beeld te vatten.",
+   "beelden": []
+  },
+  {
+   "issue": 963,
+   "vraag": "Wachten in een cirkel: animatie en props.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt een missiestap met wachten.",
+   "beelden": []
+  },
+  {
+   "issue": 962,
+   "vraag": "Minder storytelling via QTE.",
+   "oordeel": "niet-te-zien",
+   "reden": "Vraagt missies te spelen.",
+   "beelden": []
+  },
+  {
+   "issue": 958,
+   "vraag": "Uit het water klimmen door de kade.",
+   "oordeel": "niet-te-zien",
+   "reden": "Gedrag; niet vastgelegd.",
+   "beelden": []
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+[2026-11-23 23:05:37] modus scenes, 2 id(s), 1920x1080
+[2026-11-23 23:05:37] slot electron-1 genomen (hertest-scenes) na 0 s
+[2026-11-23 23:05:37] start electron.exe . --windowed --stil ... (limiet 15 min)
+[2026-11-23 23:06:37] hartslag 1.0 min: pid 10932, 3 regels, laatste: [renderer] [hertest] scene 1019 (js/errorlog.js:159) | 3 beeld(en)
+[2026-11-23 23:06:45] klaar: exit 0 na 1.13 min
+[2026-11-23 23:06:45] slot electron-1 vrijgegeven
+[2026-11-23 23:06:45] pagina: verslag ontvangen; exit 0
+[2026-11-23 23:06:46] 3 beeld(en) naar jpg (kwaliteit ~85)
+exit 0

@@ -1,0 +1,7 @@
+[2026-11-24 02:48:22] wacht op slot; bezet: electron-1: in gebruik door PID 8820 (beeldregressie); electron-2: in gebruik door PID 16732 (spelbot)
+[2026-11-24 02:49:07] slot electron-1 genomen (beeldregressie) na 45 s
+[2026-11-24 02:49:07] start electron.exe . --smoke-test=C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ae18073f807d75715\_qa\regressie-24-11c\_smoke.png --perf-script=C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ae18073f807d75715\_qa\regressie-24-11c\_page.js ... (limiet 40 min)
+[2026-11-24 02:50:07] hartslag 1.0 min: pid 8164, 3 regels, laatste: [clip] settle laadscherm (wereld eronder): 104 beelden, 6.3 s, nog 0 (b0 r0 t0 q0 g0) | 0 beeld(en)
+[2026-11-24 02:50:10] klaar: exit 0 na 1.79 min
+[2026-11-24 02:50:10] slot electron-1 vrijgegeven
+[2026-11-24 02:50:10] pagina: {"punten":1,"mislukt":[]}

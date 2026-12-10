@@ -1,0 +1,34 @@
+browser pid 18080 (C:/Program Files/Google/Chrome/Application/chrome.exe), server :57908, uit C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\agent-ae18073f807d75715\_qa\uikritiek2
+ok       pauze-spel
+ok       pauze-todo
+ok       pauze-loopbaan
+ok       pauze-visboek
+ok       pauze-streken
+ok       pauze-settings-video
+ok       pauze-settings-sound
+ok       pauze-settings-moeilijkheid
+ok       pauze-boerderij-overzicht
+ok       pauze-boerderij-boerderij
+ok       pauze-boerderij-bedrijven
+ok       pauze-boerderij-tekoop
+ok       pauze-boerderij-snack
+ok       pauze-controls-hulp
+ok       legacy-save-kaart
+ok       moeilijkheid-kaart
+ok       toestemming-samen
+ok       online-start
+ok       benchmark-keuze
+ok       samenhub
+ok       lobby
+ok       reis-vraag
+ok       kaart-tekoop
+ok       kaart-bigmoment
+ok       kaart-bigmoment-mislukt
+ok       kaart-bigmoment-opgepakt
+ok       kaart-bigmoment-gebied
+ok       kaart-reispopup
+ok       winkel-snackbar
+ok       winkel-kleding
+ok       winkel-wapens
+ok       winkel-voertuigen
+{"gerenderd":32,"mislukt":0,"tripwires":{"overlap":126,"afgekapt":34,"tekstmassa":24,"leeg":242,"scrollbar":3,"klein":0,"contrast":146,"buitenKader":0,"codeTekst":0,"zonderFocus":93}}

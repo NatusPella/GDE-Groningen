@@ -1,0 +1,79 @@
+{
+ "venster": [
+  1920,
+  1080,
+  1
+ ],
+ "punten": {
+  "filmpje-opening-a": {
+   "ok": true,
+   "ms": 24845
+  },
+  "filmpje-opening-b": {
+   "ok": true,
+   "ms": 728
+  },
+  "stad": {
+   "ok": true,
+   "ms": 10314,
+   "doel": "absoluut",
+   "settle": 132,
+   "pending": 0
+  },
+  "grote-markt": {
+   "ok": true,
+   "ms": 6266,
+   "doel": "landmark",
+   "settle": 79,
+   "pending": 0
+  },
+  "martinitoren": {
+   "ok": true,
+   "ms": 5223,
+   "doel": "landmark",
+   "settle": 63,
+   "pending": 0
+  },
+  "appartement": {
+   "ok": true,
+   "ms": 9819,
+   "doel": "thuis",
+   "settle": 154,
+   "pending": 0
+  },
+  "garage": {
+   "ok": true,
+   "ms": 10002,
+   "pending": 0
+  },
+  "kaart": {
+   "ok": true,
+   "ms": 18661,
+   "pending": 0
+  },
+  "hud-rijden": {
+   "ok": true,
+   "ms": 10027,
+   "settle": 105,
+   "pending": 0
+  },
+  "minimap": {
+   "ok": true,
+   "ms": 4596,
+   "settle": 45,
+   "regio": {
+    "x": 0.028125,
+    "y": 0.6711226851851851,
+    "w": 0.15625,
+    "h": 0.2777777777777778
+   },
+   "pending": 0
+  },
+  "laadscherm": {
+   "ok": false,
+   "fout": "ls.done is not a function"
+  }
+ },
+ "start": "2026-11-23T22:35:35.981Z",
+ "einde": "2026-11-23T22:37:40.689Z"
+}
