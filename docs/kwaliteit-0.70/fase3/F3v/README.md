@@ -52,6 +52,34 @@ de AI-route rijdt ruim (482 tegen 608 s). Een mens moet over de GPS gemiddeld bo
 als de limo had toen hij het hele stuk over geladen tegels reed (569 s), dus de moeilijkheid is niet veranderd, alleen eindelijk
 echt. Of dat voor een gewone speler te halen is, is niet in beeld bevestigd (zie hieronder).
 
+## Vervolg: het elastiek (besluit coördinator)
+
+18 m/s gemiddeld over de GPS was te zwaar. `pursuerpace.js` rivalShare/rivalCruise, elk beeld in `missions.js` updateChaseRace op
+`aiOpts.cruise` (dus in de AI en op papier). Voorsprong = jouw afstand tot de finish min de zijne (de voorste meespeler telt).
+
+| stand | voor of tot `back` achter | ver achter (2 x `back`) | back |
+|---|---|---|---|
+| Ontspannen | 0,48 x cruise | 1,0 | 200 m |
+| Normaal | 0,55 | 1,05 | 150 m |
+| Uitdagend | 0,65 | 1,12 | 100 m |
+
+Wie niets doet (gemiddeld onder 3 m/s, tijdconstante 4 s) krijgt geen elastiek: volle cruise, bij de sluis na 619 s, ruim voor de
+stilstand-stop van een opdracht. Het besluit noemde ~0,75: de verkeers-AI houdt op de dijk zijn cruise (22 m/s) vrijwel vast, en met
+0,75 reed de limo 15,5 m/s gemiddeld en verloor een speler met 13,4 m/s. 0,55 is ongeveer 12 m/s.
+
+Gemeten op de echte kaart (Normaal, speler langs de GPS zoals de spelbot, `aiopts_sim_test.mjs`):
+
+| speler (top) | speler gemiddeld | speler | limo | uitslag |
+|---|---|---|---|---|
+| doet niets | - | - | 619 s | verloren |
+| 12 m/s | 10,9 m/s | 985 s | 952 s | verloren |
+| 13 m/s | 11,8 m/s | 907 s | 914 s | gewonnen |
+| 14 m/s | 12,7 m/s | 842 s | 851 s | gewonnen |
+| 15,5 m/s | 14,1 m/s | 762 s | 773 s | gewonnen |
+
+De marge is klein (7 tot 11 s): wie sneller is dan het voor-tempo komt erlangs, en de limo blijft dan rond `back` m achter je
+hangen. Dat is de bedoeling (spannend tot de sluis); een grotere `back` geeft een ruimere marge.
+
 ## Samen spelen
 
 De race hoort bij wie het spel opende (de host rijdt de AI). "Ver weg" en "dichtbij" tellen vanaf de dichtstbijzijnde speler van de
