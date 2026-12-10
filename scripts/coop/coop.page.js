@@ -1919,8 +1919,12 @@ const PHASES = {
       log('gastrit-wiel-terug', { wielSlot: w.coopWielSlot ?? null, snelheid: v ? Math.round(v.speed * 10) / 10 : null });
       // de host rijdt zelf een stukje (het stuur is weer van hem)
       const q0 = v ? [v.x, v.y] : null;
-      B.stick(0, -1); await sleep(1800); B.stick(0, 0); B.down(' '); await sleep(1500); B.up(' '); await sleep(3300); // kort: een crash tegen een muur werpt de bestuurder uit het voertuig
-      log('gastrit-host-reed-zelf', { m: v && q0 ? Math.round(Math.hypot(v.x - q0[0], v.y - q0[1])) : null, snelheid: v ? Math.round(v.speed * 10) / 10 : null });
+      // F3b: de gast parkeert waar hij wil (rijden10: met de neus naar de walkant); de host rijdt vooruit en, als dat niet gaat, achteruit, zoals een speler doet
+      let zm = 0, zv = 0, richting = 'vooruit'; const meet = () => { if (v && q0) { zm = Math.max(zm, Math.hypot(v.x - q0[0], v.y - q0[1])); zv = Math.max(zv, Math.abs(v.speed || 0)); } };
+      const rijd = async (sy, ms) => { B.stick(0, sy); for (let t = 0; t < ms; t += 100) { meet(); await sleep(100); } B.stick(0, 0); };
+      await rijd(-1, 1800); if (zm < 3) { richting = 'achteruit'; await rijd(1, 1800); }
+      B.down(' '); await sleep(1500); B.up(' '); meet(); await sleep(1800); // kort: een crash tegen een muur werpt de bestuurder uit het voertuig
+      log('gastrit-host-reed-zelf', { m: Math.round(zm * 10) / 10, maxSnelheid: Math.round(zv * 10) / 10, richting, nogIn: !!v && w.player.inVehicle === v, wielSlot: w.coopWielSlot ?? null, snelheid: v ? Math.round(v.speed * 10) / 10 : null });
       await sleep(20000); // de gast probeert uit te stappen tijdens het rijden, stapt uit (E) bij stilstand en weer in (E)
       log('gastrit-eind-host', { host: !!w.player.inVehicle, tessa: !!w.companion.inVehicle, coopUit: !!w.companion.coopUit });
       await B.press('e', 150); await sleep(1500);
@@ -2292,7 +2296,7 @@ const PHASES = {
     const w = W(), tot = qaKlok(), B = window.__bot;
     const rijdt = (v) => Math.round(Math.hypot(v[0], v[1]) * 10) / 10;
     if (CFG.role === 'host') {
-      const V = await imp('vehicle'), K = await imp('sidejobkit'), p = w.player, g = qaGastFig();
+      const V = await imp('vehicle'), K = await imp('sidejobkit'), p = w.player, g = qaGastFig(); qaMsgs();
       if (!g || !B) { log('eigenauto-host', { geenGast: !g, geenBot: !B }); await tot(s); return; }
       if (window.__startPos) { p.x = window.__startPos.x; p.y = window.__startPos.y; p.vx = 0; p.vy = 0; }
       const model = V.TRAFFIC_MODELS().find((m) => m.name === 'sedan') || V.TRAFFIC_MODELS()[0];
@@ -2324,9 +2328,9 @@ const PHASES = {
       p.exitVehicle(w.map, w);
       await tot(40);
       const sterren = (w.coopWanted || {})[g.slot] | 0;
-      log('eigenauto-host-eind', { gastUit: !g.inVeh && !g.coopBestuurt, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null, gastSterren: sterren });
+      log('eigenauto-host-eind', { gastUit: !g.inVeh && !g.coopBestuurt, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null, gastSterren: sterren, hostSterren: w.wanted | 0, hostWaarom: (w.stats && w.stats.lastWantedWhy) || null, hostMeldingen: qaMsgs().filter((m) => /politie|ster|gezocht|aanrijd|dief/i.test(m)).slice(-4) });
       for (const v of [A, Bv]) { const i = w.vehicles.indexOf(v); if (i >= 0 && !v.driver && v.coopBestuurder == null) w.vehicles.splice(i, 1); } // de eigen auto's weg: anders stapt de gast in de volgende fase (gastrit) met E in zijn eigen auto in plaats van bij de host
-      try { (await imp('coopgezocht')).zetWantedVan(w, g.slot, 0); } catch (e) { if (w.coopWanted) w.coopWanted[g.slot] = 0; } // een geparkeerde auto van een ander meenemen is autodiefstal (coopbestuur.js stapIn): de ster hoort bij het spel, maar mag de volgende fase (gastrit) niet laten arresteren
+      try { const z = (await imp('coopgezocht')).zetWantedVan; z(w, g.slot, 0); z(w, 0, 0); } catch (e) { if (w.coopWanted) w.coopWanted[g.slot] = 0; w.wanted = 0; } w.wantedDecayTimer = 0; // F3b rijden11: ook de host (een aanrijding gaf hem een ster; in gastrit pakte de politie hem op en stond hij 1,4 km verderop) // een geparkeerde auto van een ander meenemen is autodiefstal (coopbestuur.js stapIn): de ster hoort bij het spel, maar mag de volgende fase (gastrit) niet laten arresteren
     } else {
       const msgs = qaMsgs();
       await tot(3);
