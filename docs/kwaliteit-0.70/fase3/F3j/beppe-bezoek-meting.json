@@ -1,0 +1,116 @@
+{
+ "uitleg": "scripts/qa/f3j_beeld.mjs --page=beppebezoek: nieuw spel, verhaal na M01, E bij de deur, elke regel tot de stem klaar is en dan E. voor = origin/main 2ba79ca28, na = met de fix.",
+ "voor": {
+  "regels": 19,
+  "metStem": 17,
+  "nietDoor": [],
+  "afgekapt": [],
+  "ondertitelVerhaalpraatTijdensGesprek": "900/915",
+  "teksten": [
+   "Tammo:De mosterd is van Oma.",
+   "Tessa:Dan nemen we die mee naar boven en houden we hem voor ",
+   "Tammo:Wat is dat voor kaartje?",
+   "Tessa:Van de Kiezelweek, vijf jaar geleden. Ik hang het aan ",
+   "Tammo:Een lamp of een bank?",
+   "Tessa:Eerst een lamp. Op een bank kun je zonder licht niet z",
+   "Tessa:Zes weken. Dan weten we of we hier blijven.",
+   "Tammo:We blijven."
+  ],
+  "stemmenTijdensGesprek": [
+   "31.1 lines/anita/dan_nemen_we_die_mee_naar_boven__7940acac.mp3",
+   "38.3 lines/tammo/wat_is_dat_voor_kaartje_3b172bc4.mp3",
+   "40.4 lines/anita/van_de_kiezelweek_vijf_jaar_gele_ac29148d.mp3",
+   "49.1 lines/beppe/daar_is_hij_mijn_jongen_kom_hier_ace1b95d.mp3",
+   "53.5 lines/anita/eerst_een_lamp_op_een_bank_kun_j_d53ac6f6.mp3",
+   "58.4 lines/tammo/dag_beppe_e4c60091.mp3",
+   "59.9 lines/beppe/dag_beppe_twee_woorden_dat_heeft_9cc6ff07.mp3",
+   "66.7 lines/beppe/en_wie_is_dit_kom_binnen_kind_je_6bd4b25c.mp3",
+   "70.4 lines/anita/het_luik_moet_aan_de_zijkant_dan_d46358ca.mp3",
+   "70.4 lines/anita/tessa_dag_mevrouw_a6675ade.mp3",
+   "70.9 lines/beppe/mevrouw_hoor_hem_tammo_ik_ben_be_f4c0b642.mp3",
+   "82.8 lines/tammo/welke_mensen_9cf67a78.mp3",
+   "83.3 lines/beppe/koeien_hoor_je_dat_tammo_een_mei_d05e2f4b.mp3",
+   "88.1 lines/anita/voor_schooltijd_elke_ochtend_een_3434b587.mp3",
+   "93.2 lines/anita/ik_heb_ook_een_lijst_gemaakt_op__11026c8b.mp3",
+   "93.4 lines/beppe/nee_een_koe_wacht_op_eten_wij_oo_98fe24d5.mp3",
+   "101.4 lines/tammo/staat_thee_erbij_2a02e5e9.mp3",
+   "103.3 lines/beppe/jullie_zijn_vrienden_dat_zie_ik__9eab3c80.mp3",
+   "110.5 lines/tammo/beppe_96cc59b2.mp3",
+   "112.5 lines/anita/ja_dat_zijn_we_f14793ef.mp3",
+   "114.4 lines/tammo/dat_is_beppe_mijn_friese_oma_f646015c.mp3",
+   "117.2 lines/beppe/jonge_hast_al_iten_5410cd93.mp3",
+   "118.5 lines/beppe/goed_dan_is_het_goed_er_is_soep__ecc9c908.mp3",
+   "123.9 lines/beppe/en_kom_terug_niet_pas_als_het_mo_30fcd736.mp3"
+  ],
+  "praatVoorDeur": {
+   "cur": {
+    "id": "reis:h1x-flat",
+    "i": 1,
+    "line": "De mosterd is van Oma."
+   },
+   "queued": [
+    "bridge:O1"
+   ]
+  },
+  "praatNa": {
+   "cur": {
+    "id": "bridge:O1",
+    "i": 13,
+    "line": "...Ja."
+   },
+   "queued": []
+  },
+  "eind": {
+   "gesprekOpen": false,
+   "paneel": false
+  }
+ },
+ "na": {
+  "regels": 19,
+  "metStem": 15,
+  "nietDoor": [],
+  "afgekapt": [],
+  "ondertitelVerhaalpraatTijdensGesprek": "0/949",
+  "teksten": [],
+  "stemmenTijdensGesprek": [
+   "52 lines/beppe/daar_is_hij_mijn_jongen_kom_hier_ace1b95d.mp3",
+   "60 lines/tammo/dag_beppe_e4c60091.mp3",
+   "61.3 lines/beppe/dag_beppe_twee_woorden_dat_heeft_9cc6ff07.mp3",
+   "68.1 lines/beppe/en_wie_is_dit_kom_binnen_kind_je_6bd4b25c.mp3",
+   "72 lines/anita/tessa_dag_mevrouw_a6675ade.mp3",
+   "74.7 lines/beppe/mevrouw_hoor_hem_tammo_ik_ben_be_f4c0b642.mp3",
+   "85.3 lines/beppe/koeien_hoor_je_dat_tammo_een_mei_d05e2f4b.mp3",
+   "89.7 lines/anita/voor_schooltijd_elke_ochtend_een_3434b587.mp3",
+   "94.8 lines/beppe/nee_een_koe_wacht_op_eten_wij_oo_98fe24d5.mp3",
+   "104.6 lines/beppe/jullie_zijn_vrienden_dat_zie_ik__9eab3c80.mp3",
+   "111.9 lines/tammo/beppe_96cc59b2.mp3",
+   "113.9 lines/anita/ja_dat_zijn_we_f14793ef.mp3",
+   "119.7 lines/beppe/goed_dan_is_het_goed_er_is_soep__ecc9c908.mp3",
+   "125.1 lines/beppe/en_kom_terug_niet_pas_als_het_mo_30fcd736.mp3"
+  ],
+  "praatVoorDeur": {
+   "cur": {
+    "id": "reis:h1x-flat",
+    "i": 1,
+    "line": "De mosterd is van Oma."
+   },
+   "queued": [
+    "bridge:O1"
+   ]
+  },
+  "praatNa": {
+   "cur": {
+    "id": "reis:h1x-flat",
+    "i": 0,
+    "line": "Eén matras, drie dozen en een pot mosterd. Dit is onze hele inboedel."
+   },
+   "queued": [
+    "bridge:O1"
+   ]
+  },
+  "eind": {
+   "gesprekOpen": false,
+   "paneel": false
+  }
+ }
+}

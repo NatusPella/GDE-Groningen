@@ -15,6 +15,7 @@ import { createRunner } from './beppe_boog_rules.js';
 import { NAME } from './beppe_boog_texts.js';
 import { lineVoiceFor } from './linevoice.js';
 import { playStoryVoice, stopStoryVoice } from './audio.js';
+import { holdTalkWhile } from './storytalk.js';
 
 // The voice of a beat: the bank calls Tessa 'Anita' (voicebank.js SPEAKER_ALIAS). Narration (who '') has none.
 export const voiceOfBeat = (b) => (b && !b.choice && NAME[b.who] ? lineVoiceFor(NAME[b.who], b.text) : null);
@@ -27,9 +28,13 @@ let canSkip = false;
 const ensure = () => panel || (panel = createChoicePanel('var(--ds-c-ink-geel, #e8c93a)'));
 
 export const gesprekActive = () => !!run;
+// F3j (0.70): while she talks, the story's own talk (a bridge scene, a remark) waits and picks up its line afterwards (storytalk.js).
+// Bound on the first conversation, not at load: no import order between the two modules to depend on.
+let talkHoldBound = false;
 
 export function openDialogue(w, script, { done = null, skippable = false } = {}) {
   if (run) return false;
+  if (!talkHoldBound) { talkHoldBound = true; holdTalkWhile(gesprekActive); }
   run = createRunner(script);
   onDone = done;
   canSkip = !!skippable;

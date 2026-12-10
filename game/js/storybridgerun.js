@@ -6,7 +6,7 @@
 import { isCinematicActive, sinceCinematic } from './cinematics.js';
 import { mayStart } from './narrative.js';
 import { storyDataReady, scene, talkLines } from './storytext.js';
-import { playTalk, stopTalk } from './storytalk.js';
+import { playTalk, stopTalk, talkHeld } from './storytalk.js';
 import { hoofdspeler } from './players.js';
 import { isMissionActive } from './missions.js';
 import { isRecapOpen } from './recapstate.js';
@@ -53,6 +53,7 @@ export function snapshot(w, view, menuOpen) {
     recapOpen: isRecapOpen(),
     dataReady: storyDataReady(),
     inVehicle: !!(p && p.inVehicle),
+    talkHeld: talkHeld(),
     step,
   };
 }
@@ -77,7 +78,7 @@ function bindKeys() {
   if (keyBound || typeof window === 'undefined') return;
   keyBound = true;
   window.addEventListener('keydown', (e) => {
-    if (!playing || choice || e.repeat) return;
+    if (!playing || choice || e.repeat || talkHeld()) return; // Backspace in Beppe's conversation skips her visit, not this scene
     if (e.key !== 'Backspace' && e.key !== 'Escape') return;
     const { id, flags } = playing;
     stopTalk();

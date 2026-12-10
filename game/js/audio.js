@@ -1424,9 +1424,16 @@ export function holdContactChannel(on, alive = null) {
 
 // Phone calls (phonefeed.js startCall): the call holds the channel and each
 // line plays through here; onEnd fires when the clip is done (or failed).
+// Returns the playing element (truthy) or null: storytalk.js stops its own line with it (stopVoiceEl).
 export function playCallVoice(src, onEnd) {
-  if (!ctx || muted) return false;
-  return !!playVoice(src, { cls: 'call', owner: 'call', dur: 3, onEnd });
+  if (!ctx || muted) return null;
+  return playVoice(src, { cls: 'call', owner: 'call', dur: 3, onEnd }) || null;
+}
+
+// Stop one clip that playVoice started (its 'ended' frees the channel, speakClip done).
+export function stopVoiceEl(el) {
+  if (!el || el.ended || typeof el.pause !== 'function') return;
+  try { el.pause(); el.dispatchEvent(new Event('ended')); } catch (e) { devWarn('audio', e); }
 }
 
 // Phone messages read aloud (phonefeed.js): the 'call' class under its own

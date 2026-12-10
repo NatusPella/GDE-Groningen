@@ -7,14 +7,17 @@
 //   playTalk(lines, { id, delay, onDone })   lines: storytext.js talkLines()
 //   stopTalk()                               drop everything (mission over)
 //   updateStoryTalk(dt, world)               story.js calls it every frame
+//   holdTalkWhile(fn)                        a conversation with a panel of its own (beppe_gesprek.js): the talk waits
+//                                            while fn() is true, and the line that was playing starts again afterwards
 import { createSubtitle } from './subtitleui.js';
-import { playCallVoice } from './audio.js';
+import { playCallVoice, stopVoiceEl } from './audio.js';
 import { isCinematicActive } from './cinematics.js';
 import { isCallActive } from './phonefeed.js';
 import { noteSpoken } from './characters.js';
 import { readingTime, talkLines } from './storytext.js';
 import { getSettings } from './settings.js';
 import { lineSchedule } from './dialogueform.js';
+import { createTalkHold, rewindHeldLine } from './talkhold.js';
 
 const LINE_GAP = 0.25;
 const TAIL = 0.35;
@@ -23,6 +26,11 @@ let queue = [];
 let cur = null;
 let subEl = null;
 let shown = null;
+
+// F3j (0.70): a conversation that has the screen and the voice itself (Beppe's kitchen table) holds the talk (talkhold.js)
+const hold = createTalkHold();
+export const holdTalkWhile = (fn) => hold.add(fn);
+export const talkHeld = () => hold.held();
 
 function element() {
   if (subEl) return subEl;
@@ -74,9 +82,11 @@ function nextLine(world) {
   }
   const l = cur.lines[cur.i];
   cur.t = 0;
+  cur.quiet = false;
   const v = l.voice && !l.textOnly ? l.voice : null; // ook Rikus op de radio (29-11): die opname viel eerst weg
   // a recording that cannot play (muted, the channel is taken) leaves the line as text
-  const played = !!(v && playCallVoice(v.src));
+  cur.el = v ? playCallVoice(v.src) : null;
+  const played = !!cur.el;
   // dialoogvorm (#1134): een regel met {ov}, {cut} of {pause} krijgt zijn eigen timing; zonder vorm blijft alles zoals het was
   const base = played ? Math.max(v.dur + TAIL, 1.4) : readingTime(l.text, getSettings().readingTime); // Leestijd ruim (Instellingen) rekt ook de autopraat op
   // een afkap (cut) werkt alleen op een regel zonder opname: een stem die al klinkt, wordt niet midden in een woord gestopt
@@ -93,6 +103,8 @@ export function updateStoryTalk(dt, world) {
   if (!cur && !queue.length) { if (shown) show(null); return; }
   // wait while something else has the screen or the phone
   const blocked = isCinematicActive() || isCallActive() || !!world.storyContact;
+  if (talkHeld()) { if (cur) rewindHeldLine(cur, stopVoiceEl, LINE_GAP); if (shown) show(null); return; }
+  if (cur) cur.rewound = false;
   if (blocked || world.paused || dt <= 0) { if (shown) show(null); return; }
   if (!cur) {
     cur = queue.shift();
@@ -101,7 +113,7 @@ export function updateStoryTalk(dt, world) {
     return;
   }
   const line = cur.shownLine || cur.lines[cur.i];
-  if (cur.i >= 0 && shown !== line) show(line);
+  if (cur.i >= 0 && !cur.quiet && shown !== line) show(line);
   cur.t += dt;
   if (cur.t >= cur.until) nextLine(world);
 }

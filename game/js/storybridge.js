@@ -50,6 +50,7 @@ export function bridgeBlockers(s) {
   if (s.sinceDeathS != null && s.sinceDeathS < 20) out.push('vlak na de dood');
   if (s.menuOpen) out.push('menu open');
   if (s.recapOpen) out.push('recapkaart open');
+  if (s.talkHeld) out.push('gesprek in beeld');
   if (!s.dataReady) out.push('verhaaldata nog niet geladen');
   return out;
 }
