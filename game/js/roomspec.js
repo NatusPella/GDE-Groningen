@@ -15,6 +15,7 @@
 // valt een kamer die nergens past terug op het spel in de open lucht (null).
 
 export const ROOM_KINDS = ['kroeg', 'woonkamer', 'garage', 'kruitkelder'];
+export const BLOCK_STEP = 0.8; // m: het raster waarop de voetafdruk van een kamer op gebouwen en water wordt getoetst
 export const ROOM_LIFT = 40; // m: een kamer hoog boven de straat, zoals de keuken van de opening
 
 export const ROOMS = {
@@ -147,6 +148,14 @@ export function roomBaseHeight(kind, layout, { groundAt, blockedAt = null, allow
     if (!isNum(g)) return null;
     top = Math.max(top, g);
     if (blockedAt && blockedAt(x, y)) blocked = true;
+  }
+  // F3t (#1485): ook binnen de voetafdruk, op een raster van hoogstens BLOCK_STEP: een huis dat tussen de hoeken de kamer in steekt (de gevel
+  // van een Bourtanger huis met deur en dakrand in de kruitkelder bij M20 deur 1) telt als bezet
+  if (blockedAt && !blocked) {
+    const nu = Math.ceil(spec.w / BLOCK_STEP), nv = Math.ceil(spec.d / BLOCK_STEP);
+    for (let i = 0; i <= nu && !blocked; i++) for (let j = 0; j <= nv && !blocked; j++) {
+      if (blockedAt(layout.x - hw + (spec.w * i) / nu, layout.y - hd + (spec.d * j) / nv)) blocked = true;
+    }
   }
   if (blocked) return allowLift ? { z: top + ROOM_LIFT, lifted: true } : null;
   return { z: top, lifted: false };

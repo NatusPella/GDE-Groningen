@@ -95,7 +95,9 @@ function realStage(world, kind, player, layout, people, deps = null) {
 
 // The room for this stage, or null when the scene or the map is not there. `targetScene` is
 // for the test: without a running game there is no scene to put the room in yet.
-// opts.gebouwOk (en altijd bij de kroeg en de kruitkelder): een kamer die een kroeg of een kelder voorstelt mag in een gebouw staan (de kroeg zit in dat gebouw, de kruitkelder onder de vesting); alleen water keurt hem af.
+// opts.gebouwOk (en altijd bij de kroeg): een kamer die een kroeg voorstelt mag in een gebouw staan (de kroeg zit in dat gebouw); alleen water keurt hem af.
+// F3t (#1485): de kruitkelder niet meer: de kamer staat op straathoogte, dus de gevel, de deur en de dakrand van een echt Bourtanger huis
+// staken de kelder in (M20 deur 1). Hij zoekt nu een vrije plek op de binnenplaats (findSetSpot) en de houdstap meet het verschoven doel mee.
 export function buildStageSet(world, kind, player, targetScene = null, opts = {}) {
   let layout = stageSetLayout(kind, player);
   const scene = targetScene || getScene();
@@ -112,7 +114,7 @@ export function buildStageSet(world, kind, player, targetScene = null, opts = {}
     const m = world && world.map;
     const fitAt = (lay) => roomBaseHeight(kind, lay, {
       groundAt: m && m.groundHeightAt ? (x, y) => m.groundHeightAt(x, y, 50) : () => 0,
-      blockedAt: m ? (x, y) => (!(opts.gebouwOk || kind === 'kroeg' || kind === 'kruitkelder') && typeof m.buildingsNear === 'function' && isInsideBuilding(m, x, y)) || isInWater(m, x, y) : null,
+      blockedAt: m ? (x, y) => (!(opts.gebouwOk || kind === 'kroeg') && typeof m.buildingsNear === 'function' && isInsideBuilding(m, x, y)) || isInWater(m, x, y) : null,
     });
     let fit = fitAt(layout);
     if (!fit) {

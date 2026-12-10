@@ -264,5 +264,29 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
   ok(sets === 3, 'M20 heeft drie deuren in de kruitkelder-set', String(sets));
 }
 
+// F3t (#1485): de kruitkelder-set van de drie deuren staat niet in een echt huis. Hij mocht in een gebouw (een kelder "onder de vesting"),
+// maar hij staat op straathoogte: bij deur 1 stak de gevel van een Bourtanger huis met deur en dakrand de kamer in. Nu zoekt de set een
+// vrije plek (findSetSpot) en is de hele voetafdruk (op een raster, niet alleen de hoeken) vrij van gebouwen.
+{
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const { buildStageSet, disposeStageSet } = await import('../game/js/stagesets.js');
+  const { ROOMS } = await import('../game/js/roomspec.js');
+  const { buildingAt } = await import('../game/js/tileplace.js'); // (niet isInsideBuilding: die telt ook het eigen binnenvolume van de set)
+  const R = ROOMS.kruitkelder;
+  for (const k of ['bourtangeKruit', 'bourtangeKruitB', 'bourtangeKruitC']) {
+    const [x, y] = wgsToWorld(...AKTE4[k]);
+    const set = buildStageSet({ map }, 'kruitkelder', { x, y, angle: 0 }, new THREE.Scene(), { noReal: true });
+    ok(!!set, `M20 ${k}: de kruitkelder-set wordt gebouwd`);
+    if (!set) continue;
+    const L = set.layout;
+    let inHuis = 0;
+    for (let u = -R.w / 2; u <= R.w / 2 + 1e-6; u += 0.25) for (let v = -R.d / 2; v <= R.d / 2 + 1e-6; v += 0.25) if (buildingAt(map, L.x + u, L.y + v)) inHuis++;
+    ok(inHuis === 0, `M20 ${k}: geen echt huis in de kruitkelder`, `${inHuis} rasterpunten in een gebouw, kamer op ${L.x.toFixed(1)},${L.y.toFixed(1)}`);
+    const sh = set.shift ? Math.hypot(set.shift.x, set.shift.y) : 0;
+    ok(sh <= 20, `M20 ${k}: de set ligt dicht bij de deur (${sh.toFixed(1)} m verschoven)`);
+    disposeStageSet(set);
+  }
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `bourtange_test: ok (${n} controles, ${reached} droge cellen bereikbaar)`);
 process.exit(bad ? 1 : 0);
