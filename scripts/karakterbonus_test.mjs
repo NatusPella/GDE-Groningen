@@ -178,5 +178,18 @@ t('saves blijven werken: de boerderij heeft geen nieuw opslagveld voor de bonus'
   assert.ok(B.normaliseer(j));
 });
 
+// V5e (kwaliteitsronde 0.70): Tammo is sterker in rijden en sleutelen; Tessa en onbekend niet. Begrensd en zonder NaN.
+const RP = await import('../game/js/reparatieprijs.js');
+t('Tammo rijdt en sleutelt: minder schade en een goedkopere reparatie, begrensd', () => {
+  assert.ok(K.rijSchade('tammo') < 1 && K.rijSchade('tammo') >= K.MIN_KORTING_FACTOR);
+  assert.ok(K.reparatieFactor('tammo') < 1 && K.reparatieFactor('tammo') >= K.MIN_KORTING_FACTOR);
+  for (const k of ['anita', 'rikus', undefined, null, '']) { assert.equal(K.rijSchade(k), 1); assert.equal(K.reparatieFactor(k), 1); assert.equal(K.explainLine(k, 'rijden'), ''); }
+  assert.match(K.explainLine('tammo', 'rijden'), /^Tammo: rijdt en sleutelt. 15% minder schade .* 15% goedkoper repareren.$/);
+  const v = { health: 40, model: { len: 4, wid: 2 } };
+  const gewoon = RP.repairPriceOf(v, false, 'anita'), tammo = RP.repairPriceOf(v, false, 'tammo');
+  assert.ok(gewoon > 0 && tammo < gewoon && tammo >= Math.floor(gewoon * K.MIN_KORTING_FACTOR), gewoon + ' / ' + tammo);
+  assert.equal(RP.repairPriceOf(v, false), gewoon, 'zonder personage geen korting');
+});
+
 console.log(fails ? `${fails} van ${n} mislukt` : `karakterbonus ok (${n} controles)`);
 process.exit(fails ? 1 : 0);
