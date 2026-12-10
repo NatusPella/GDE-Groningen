@@ -9,6 +9,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Mijlpalen geven nu echt iets: naast de hoofdstukkaart krijg je één keer een kleine bonus van €100 (met de inkomensfactor van je stand). Samen spelen: per speler, op je eigen portemonnee en bij je eigen voortgang.
+- "Een luik erin" (M22): Durk en Douwe moeten nu vijf tellen op je bumper zitten voordat de rijproef opnieuw begint (was drie, te streng in de modder). Op Ontspannen is het ruimer, op Uitdagend krapper; ook de limo van Jelle in M10 volgt je stand. Samen spelen: de stand van het apparaat dat de missie draait.
+- Een klok op één stap van een missie (de trein van M21, de bruggen in Veendam, de poort van Bourtange) volgt nu je stand en de hulp, net als de klok van de hele missie. In de verhaalmodus is er geen klok. Samen spelen: de stand van het apparaat dat de missie draait.
+- Vrij wisselen op de controller: houd Overzicht ingedrukt en kies "Wissel Tammo en Tessa" in het acties-wiel. Samen spelen: niet in een sessie, daar is B "bij de groep komen".
+- "Een gans op de picknick": de picknick en de vijverkant in het Noorderplantsoen liggen nu op het gras en aan het water; eerst stond de picknick in een gebouw. Samen spelen: ongewijzigd.
+- Speelt de oude opening (als de film niet kan starten), dan klinkt het gesprek over de wedstrijd om de standplaats niet nog een keer in de auto. Samen spelen: lokaal.
 - Varen: ligt je doel bij water dat niet aansluit op het water waar je vaart (een vijver, een slotgracht, een vaart achter een vaste lage brug), dan wijst de route nu naar de dichtstbijzijnde kade die je wel kunt bereiken, met een tip om daar aan te leggen en te voet verder te gaan, in plaats van "Geen vaarroute gevonden". Samen spelen: lokaal per speler, elke speler berekent de eigen route.
 - Samen spelen: een gast ziet nu ook de nieuwsregels van Kiekdoar Nieuws (een brug die opengaat, een achtervolging, een evenement dat begint). Samen spelen: elke speler heeft een eigen ticker op het eigen scherm, met de bruggen, sterren en evenementen van de gezamenlijke wereld; er gaat niets extra over het net.
 - Samen spelen: een gast kan nu ook de katten en honden in de wereld aaien. Samen spelen: lokaal bij de gast (zijn eigen houding, +5 gezondheid en de prestatie in zijn eigen spel); het dier en de stand bij wie het spel opende veranderen niet. De eigen huisdieren van wie het spel opende zien gasten nog niet.
