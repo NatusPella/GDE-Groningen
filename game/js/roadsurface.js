@@ -439,7 +439,8 @@ export function setRoadNetwork(map) {
 }
 
 function roadHash(r) {
-  const p = r.pts[0];
+  // sp: het beginpunt van de hele weg, op een stuk dat de wereldbouw bij een gevel afknipte (road_facades.mjs): één wegdek voor de straat
+  const p = r.sp || r.pts[0];
   const v = Math.sin(p[0] * 12.9898 + p[1] * 78.233) * 43758.5453;
   return v - Math.floor(v);
 }
