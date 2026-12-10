@@ -1103,3 +1103,7 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Trein: de gast stapt bij stilstand met E in de trein van de host, als conducteur of reiziger, rijdt mee en stapt uit met E.
 - Wachtkamer: alleen de host ziet Spel starten. Alleen in de wachtkamer draagt de grijze knop de uitleg als regel, tooltip en voor een schermlezer.
 - Test: testbank-suite ovgast (fixture `scripts/coop/fixtures/ovgast.json.gz`).
+
+### Overgang naar een binnenset en meldingen tijdens een scène (F4c, #1460)
+
+- Alleen beeld, lokaal per speler, niets over het net. De binnenset en de voorbereiding ervan horen bij de missie van wie het spel opende; een gast bouwt geen stapsets. Iedere speler heeft een eigen meldingenwachtrij.
