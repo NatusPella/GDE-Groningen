@@ -1,0 +1,36 @@
+{
+ "url": "http://localhost:8791/GDE-Groningen/",
+ "console": [],
+ "failed": [
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_CONNECTION_REFUSED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_CONNECTION_REFUSED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_ABORTED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_CONNECTION_REFUSED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_ABORTED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_CONNECTION_REFUSED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_ABORTED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_CONNECTION_REFUSED",
+  "FAILED http://localhost:8791/GDE-Groningen/ net::ERR_ABORTED"
+ ],
+ "requests": 4,
+ "external": {},
+ "bytes": 184841,
+ "byType": {
+  "html": 184841
+ },
+ "status": {
+  "200": 3
+ },
+ "marks": {
+  "nameQuestionMs": null,
+  "introSkippable": false,
+  "menuMs": null,
+  "menuBytes": 184841,
+  "loadMarks": "{}",
+  "menuItems": "",
+  "webFlags": "{\"desktop\":false,\"sw\":false,\"secure\":false,\"ls\":false,\"rtc\":\"function\"}",
+  "startToWorldMs": 1,
+  "debug": "geen __debug",
+  "totalMs": 353515
+ }
+}
