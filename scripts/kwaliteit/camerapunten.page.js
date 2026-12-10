@@ -1,5 +1,6 @@
 // Paginascript van de beeldregressie (scripts/kwaliteit/beeldregressie.mjs --run). Soorten: filmpje, wereld (verkeer: het plein
-// niet leegmaken), gezicht (Tammo of Tessa van dichtbij), binnenset (Loket, keuken), menu, kaart, rijden en laadscherm (borging, #1460). beeldregressie.mjs plakt hiervoor
+// niet leegmaken), gezicht (Tammo of Tessa van dichtbij, met een bevroren pose), binnenset (Loket, keuken), akker (het personeel van de
+// boerderij aan het werk), menu, kaart, rijden en laadscherm (borging, #1460). beeldregressie.mjs plakt hiervoor
 // window.__kp (de punten uit camerapunten.json) en scripts/trailer/lib/clip.page.js (vaste tijdstap, settle, cam, png),
 // en erachter `return await kpMain();`. Draait via de perf-script-haak van desktop/devtools.js in een --clip-run, dus elk
 // beeld is precies het gevraagde formaat (zonder vensterrand) en gaat als <out>/<id>.png naar schijf (gd.clip('png')).
@@ -13,6 +14,8 @@ async function kpMain() {
   const K = window.__kp || { punten: [] };
   const uit = { venster: [innerWidth, innerHeight, devicePixelRatio], punten: {}, start: new Date().toISOString() };
   const NA = K.naSettle || 30; // vaste beelden na een rustige wereld
+  // de rij van de verre laag (farlod.js); zie rustig hieronder
+  const verVol = () => { const fl = window.__scene3d && window.__scene3d.farLod; return fl && fl.stats ? fl.stats.queued : 0; };
   const want = (p) => !K.only || !K.only.length || K.only.includes(p.id);
   const punten = K.punten.filter(want);
   // 24-11: bij elk beeld de mist (near/far) en de adaptieve stand, zodat een beeld onder last met terugvalmist te herkennen is
@@ -23,6 +26,8 @@ async function kpMain() {
   const MV = await import('/js/mapview.js');
   let HOME = null; try { HOME = await import('/js/home.js'); } catch (e) { /* geen thuis */ }
   let RD = null; try { RD = await import('/js/rdnew.js'); } catch (e) { /* geen rd */ }
+  let DF = null; try { DF = await import('/js/devflags.js'); } catch (e) { /* geen herzaaien */ }
+  const AS = await import('/js/animstate.js');
 
   // ---- spel starten zoals de speler: Nieuw spel; het openingsfilmpje levert de filmpjesbeelden ----
   for (let i = 0; i < 40 && !window.__menuStart && !document.body.classList.contains('game-started'); i++) await sleep(500);
@@ -31,16 +36,27 @@ async function kpMain() {
   const filmpjes = punten.filter((p) => p.soort === 'filmpje').sort((a, b) => a.t - b.t);
   let film = false;
   if (filmpjes.length) for (let i = 0; i < 160 && !film; i++) { film = !!(M.cine.isCinematicActive && M.cine.isCinematicActive()); if (!film) await sleep(250); }
+  // de virtuele klok begint op de wandklok van nu: het spel kreeg tot hier echte beelden, zo is de eerste vaste stap geen negatieve dt.
+  // De film volgt vanaf hier die klok (cinematics.js cineNow), niet de wandklok; dat maakte de twee filmbeelden onstabiel (borging #1460).
+  if (!ST.virtual) ST.vnow = rt.now();
   installVirtualTime();
   window.__clip = clipApi;
   for (const p of filmpjes) {
     const t0 = rt.now();
     try {
       if (!film || !M.cine.isCinematicActive()) throw new Error('geen openingsfilmpje actief');
+      // eerst de tegels rond het filmshot laden: zonder dat ontbrak in één run van de vier de Martinitoren zelf (borging2)
+      // de filmtijd blijft daarbij op p.t (anders laadt hij rond een later shot); max. 1200 beelden
+      let bez = 0, kalm = 0;
+      for (; bez < 1200 && kalm < 30; bez++) { M.cine.setCinematicTime(p.t); await advance({ capture: false }); kalm = pending().total === 0 && verVol() === 0 ? kalm + 1 : 0; if (bez % 4 === 3) await sleep(8); }
+      logc('tegels ' + p.id + ': ' + bez + ' beelden, nog ' + pending().total);
+      // dan tijd en willekeur vast per beeld: wat er tot hier gebeurde (laden, het begin van de film op de wandklok) telt niet mee
+      if (DF && DF.reseedAutoplay) DF.reseedAutoplay();
       M.cine.setCinematicTime(p.t);
       for (let k = 0; k < (p.beelden || 20); k++) await advance({ capture: false });
+      if (!M.cine.isCinematicActive()) throw new Error('de openingsfilm was voorbij tijdens het laden (' + bez + ' beelden)');
       await png(p.id);
-      meld(p.id, { ok: true, ms: Math.round(rt.now() - t0) });
+      meld(p.id, { ok: true, ms: Math.round(rt.now() - t0), tegels: bez, pending: pending().total });
     } catch (e) { meld(p.id, { ok: false, fout: String(e && e.message || e) }); }
   }
   // de rest van de opening weg, en geen eigen filmpjes van het spel (landmark, wijk) die de camera overnemen
@@ -63,7 +79,10 @@ async function kpMain() {
     if (p.latlon && RD) { const [x, y] = RD.wgsToWorld(p.latlon[0], p.latlon[1]); return { x, y, bron: 'latlon' }; }
     throw new Error('geen doel voor ' + p.id);
   };
-  const rustig = async (label) => { const s = await settle({ frames: 45, max: 2400, label }); for (let k = 0; k < NA; k++) await advance({ capture: false }); return s; };
+  // De verre laag (farlod.js) bouwt zijn tegels binnen een budget per beeld op de wandklok en telt niet mee in pending(): op een drukke
+  // machine was de stad achter ~400 m na de settle nog een lege vlakte, in de ene run wel en in de andere niet (borging2). Dus ook die rij leeg.
+  const verWacht = async () => { let n = 0, kalm = 0; for (; n < 900 && kalm < 15; n++) { await advance({ capture: false }); kalm = verVol() === 0 && pending().total === 0 ? kalm + 1 : 0; if (n % 4 === 3) await sleep(8); } return n; };
+  const rustig = async (label) => { const s = await settle({ frames: 45, max: 2400, label }); s.ver = await verWacht(); for (let k = 0; k < NA; k++) await advance({ capture: false }); return s; };
   const regioVan = (sel) => {
     const el = sel ? document.querySelector(sel) : null;
     if (!el) return null;
@@ -72,25 +91,87 @@ async function kpMain() {
     return { x: r.left / innerWidth, y: r.top / innerHeight, w: r.width / innerWidth, h: r.height / innerHeight };
   };
 
+  // Het midden van de grootste open plek (zonder dak, camerapath.roofAt) binnen r m van x, y: een raster van 4 m, per open punt de afstand
+  // tot het dichtstbijzijnde dak; het punt met de grootste afstand wint (gelijk: het dichtst bij x, y). Vast voor dezelfde kaart.
+  const pleinMidden = (x, y, r) => {
+    const st = 4, dak = [], open = [];
+    for (let i = -r; i <= r; i += st) for (let j = -r; j <= r; j += st) {
+      const px = x + i, py = y + j;
+      if (M.camp.roofAt(world.map, px, py) > 0) dak.push([px, py]); else open.push([px, py]);
+    }
+    let best = { x, y, r: 0 }, bd = Infinity;
+    if (!dak.length) throw new Error('geen daken rond het plein (niet geladen)');
+    for (const [px, py] of open) {
+      let m = Infinity;
+      for (const [qx, qy] of dak) { const e = (qx - px) * (qx - px) + (qy - py) * (qy - py); if (e < m) m = e; }
+      m = Math.sqrt(m); const dd = Math.hypot(px - x, py - y);
+      if (m > best.r + 1e-6 || (Math.abs(m - best.r) <= 1e-6 && dd < bd)) { best = { x: px, y: py, r: m }; bd = dd; }
+    }
+    return best;
+  };
+  // Tijdelijke HUD-kaartjes (een Kiekdoar-melding, het voertuignaamkaartje na het instappen) komen en gaan op de wandklok: in de ene run
+  // stonden ze in hud-rijden en in de andere niet (borging2). Ze zijn uit beeld; de kaartjes zelf toetst scripts/ui/beeldregressie.mjs.
+  { const st = document.createElement('style'); st.id = 'camerapunten-stil'; st.textContent = '.hud-cards, .hud-vehname { visibility: hidden !important; }'; document.head.appendChild(st); }
+  // Geen uitleg-tip (onboarding.js) in een beeld: die komt na een vaste speeltijd en fadet op de wandklok, dus in de ene run
+  // staat hij vol in beeld en in de andere half weg (hud-rijden, borging2). Alleen het object in het geheugen, niets naar opslag.
+  try { const SET = await import('/js/settings.js'); SET.getSettings().onboardingTips = false; } catch (e) { /* oudere build */ }
+  // Geen filmpje en geen zwart vlak in een beeld (borging2): een verhaalscène die onderweg begint (bij het Loket in één run van de
+  // twee), wacht onder het zwarte vlak van respawn.js op zijn plek (cinematics.js readyEnv.fade). Die scène weg, het vlak weg.
+  let RSP = null; try { RSP = await import('/js/respawn.js'); } catch (e) { /* oudere build */ }
+  const stilFilm = async () => {
+    let n = 0;
+    for (; n < 240 && M.cine.isCinematicActive && M.cine.isCinematicActive(); n++) { M.cine.skipAllCinematics(); await advance({ capture: false }); }
+    if (RSP && RSP.respawnFade) RSP.respawnFade(0, 0);
+    return n;
+  };
+  // de modulaire mens (modularpeople.js, userData.qState) die het dichtst bij de camera staat: de figuur van een gezichtsbeeld
+  const dichtsteMens = () => {
+    const sc = window.__scene3d; if (!sc) return null;
+    const cp = sc.cam.position, v = new sc.THREE.Vector3();
+    let best = null, bd = 6;
+    sc.scene.traverse((o) => { if (o.userData && o.userData.qState && o.userData.qRig) { o.getWorldPosition(v); const d = v.distanceTo(cp); if (d < bd) { bd = d; best = o; } } });
+    return best;
+  };
+  // de animatieklok van die figuur op nul (modularpeople.js animateModular: qState, de state-machine qSM, stillT voor de idle-gebaren)
+  const bevries = (m) => {
+    const ud = m.userData, st = ud.qState;
+    st.t = 0; st.phase = 0; st.walk = 0; st.run = 0; st.gaze = 0; st.stateT = 0; st.prevT = 0; st.prevS = undefined; st.lastS = undefined;
+    ud.stillT = 0; ud.qSM = AS.createAnimState('idle'); ud.qBlendFrom = null;
+  };
+
   for (const p of punten) {
     if (p.soort === 'filmpje') continue;
     const t0 = rt.now();
     let opruimen = null;
     try {
       await resetUi();
+      await stilFilm();
       releaseCam();
       leave();
       weather(K.weer || 'helder'); clock(K.klok ?? 13);
       let extra = {};
       if (p.soort === 'wereld') {
-        const d = p.camAbs ? { x: 0, y: 0, bron: 'absoluut' } : doel(p);
-        const c = p.camAbs || [d.x + p.cam[0], d.y + p.cam[1], p.cam[2]];
-        const l = p.kijkAbs || [d.x + (p.kijk || [0, 0, 0])[0], d.y + (p.kijk || [0, 0, 0])[1], (p.kijk || [0, 0, 0])[2]];
+        let d = p.camAbs ? { x: 0, y: 0, bron: 'absoluut' } : doel(p);
+        let c = p.camAbs || [d.x + p.cam[0], d.y + p.cam[1], p.cam[2]];
+        let l = p.kijkAbs || [d.x + (p.kijk || [0, 0, 0])[0], d.y + (p.kijk || [0, 0, 0])[1], (p.kijk || [0, 0, 0])[2]];
+        if (p.plein) {
+          // borging2 (#1460): het plein zelf. Het landmark van de Grote Markt ligt op een bouwblok aan de rand; het midden van de grootste
+          // open plek (geen dak) in de buurt is het plein. De camera staat aan de kant tegenover p.plein.naar (de Martinitoren op de achtergrond).
+          placePlayer(d.x, d.y); hud(false); await rustig(p.id + ' (plein zoeken)'); // de daken van de buurt moeten geladen zijn
+          const m = pleinMidden(d.x, d.y, p.plein.zoek || 140);
+          const naar = p.plein.naar ? lm(p.plein.naar) : null;
+          let ux = -0.7, uy = 0.7;
+          if (naar) { const dx = m.x - naar.x, dy = m.y - naar.y, dl = Math.hypot(dx, dy) || 1; ux = dx / dl; uy = dy / dl; }
+          const af = p.plein.afstand || 45;
+          c = [m.x + ux * af, m.y + uy * af, p.plein.hoogte || 32];
+          l = [m.x - ux * (p.plein.voorbij || 0), m.y - uy * (p.plein.voorbij || 0), p.plein.kijkHoogte || 0];
+          d = { ...d, bron: d.bron + '+plein', plein: [Math.round(m.x), Math.round(m.y), Math.round(m.r)] };
+        }
         placePlayer(c[0], c[1]);
         if (!p.verkeer) clearArea(l[0], l[1], 260); // verkeer: het levende plein blijft staan (seed en vaste tijdstap houden het gelijk; ruimere drempel)
         hud(false);
         cam({ x: c[0], y: c[1], z: groundZ(c[0], c[1]) + c[2] }, { x: l[0], y: l[1], z: groundZ(l[0], l[1]) + l[2] }, p.fov || 55);
-        extra = { ...extra, doel: d.bron, settle: (await rustig(p.id)).frames };
+        extra = { ...extra, doel: d.bron, ...(d.plein ? { plein: d.plein } : {}), settle: (await rustig(p.id)).frames };
       } else if (p.soort === 'gezicht') {
         // borging (#1460): Tammo (wie: speler) of Tessa (wie: maat) van dichtbij, met hun eigen look (Tammo met pet). De figuur staat stil
         // op een vaste plek en kijkt in richting hoek; de camera staat afstand m voor het gezicht op ooghoogte.
@@ -101,14 +182,23 @@ async function kpMain() {
         await rustig(p.id + ' (plek)');
         const fig = p.wie === 'maat' ? world.companion : player;
         if (!fig) throw new Error('geen figuur voor ' + (p.wie || 'speler'));
-        const a = p.hoek ?? 0, fx = player.x + (p.wie === 'maat' ? 3 : 0), fy = player.y;
+        // de plek uit de kaart (findOpenSpawn, zoals placePlayer), niet player.x na het streamen: de speler kan in die beelden geduwd
+        // worden (Tessa loopt tegen hem aan), en dan stond de camera per run ergens anders (borging2)
+        const plek = (world.map.findOpenSpawn && world.map.findOpenSpawn(d.x, d.y, 40)) || d;
+        const a = p.hoek ?? 0, fx = plek.x + (p.wie === 'maat' ? 3 : 0), fy = plek.y;
         const ander = fig === player ? world.companion : player; // de ander buiten beeld (achter de camera opzij)
         const zet = () => { fig.x = fx; fig.y = fy; fig.vx = 0; fig.vy = 0; fig.angle = a; if (ander && ander !== player && !ander.inVehicle) { ander.x = fx - Math.sin(a) * 6; ander.y = fy + Math.cos(a) * 6; } };
         const z = groundZ(fx, fy), afst = p.afstand || 1.2, h = p.hoogte || 1.6;
         zet();
         cam({ x: fx + Math.cos(a) * afst, y: fy + Math.sin(a) * afst, z: z + h }, { x: fx, y: fy, z: z + h - 0.03 }, p.fov || 35);
-        for (let k = 0; k < NA + 30; k++) { zet(); await advance({ capture: false }); }
-        extra = { figuur: fig.character || p.wie || 'speler' };
+        await advance({ capture: false });
+        // De pose bevroren (borging #1460): de animatieklok van de figuur (ademen, knipperen, rondkijken, een idle-gebaar na 5 s stilstaan) liep
+        // door tijdens het variabele aantal beelden van het streamen, dus elk beeld had een andere pose. Hier staat die klok elk beeld op nul.
+        const mesh = dichtsteMens();
+        if (!mesh) throw new Error('geen modulaire figuur bij de camera');
+        for (let k = 0; k < NA + 30; k++) { zet(); bevries(mesh); await advance({ capture: false }); }
+        bevries(mesh); await advance({ capture: false });
+        extra = { figuur: fig.character || p.wie || 'speler', bevroren: true };
       } else if (p.soort === 'binnenset') {
         // borging (#1460): een binnenset van een missiestap (stagesets.js: het Loket van M03, de keuken van Oma) met zijn eigen kamercamera
         const d = doel(p);
@@ -127,6 +217,68 @@ async function kpMain() {
         cam(pose.position, pose.lookAt, pose.fov || 50);
         for (let k = 0; k < NA; k++) { SS.updateStageSet(set, 1 / 60); await advance({ capture: false }); }
         extra = { set: p.set, echt: !!set.real };
+      } else if (p.soort === 'akker') {
+        // borging (#1460): een akker met arbeiders. Hoeve Zeldenrust (de schenking van #1373) met personeel; alle percelen op 'personeel',
+        // één speldag verder zodat het dagschema van farmstaff.js werk heeft (staffDayTick via bezitlive.dayTick, zoals in het spel), en de
+        // boerderijklok vast midden in de eerste taak: de werkers van farmworkers3d.js rijden dan op hun trekker over de rijen.
+        const BL = await import('/js/bezitlive.js'), BLV = await import('/js/boerderijlive.js'), BB = await import('/js/boerderij.js');
+        const H = await import('/js/holdingsmodel.js'), FW = await import('/js/farmworkers.js');
+        const hoeve = BL.schenkHoeveCompleet();
+        if (!hoeve || hoeve.ok === false) throw new Error('hoeve niet geschonken: ' + JSON.stringify(hoeve).slice(0, 80));
+        world.money = Math.max(world.money || 0, 1e6);
+        for (let i = 0; i < (p.arbeiders || 2); i++) BL.huurArbeider(world, 2);
+        const bez = BL.getBezit(), farm = BLV.getBoerderij();
+        // de percelen van de boerderij staan als 'legacy' bezit in Bezit (bezit.syncLegacyParcels): alleen die kan het personeel bewerken (farmstaff.planStaffDay)
+        try { (await import('/js/bezit.js')).syncLegacyParcels(bez, farm.bedrijf); } catch (e) { /* oudere bezit.js */ }
+        const ids = Object.keys(bez.parcels).filter((id) => farm.bedrijf.percelen[id]);
+        const mode = H.bulkSetMode(bez, ids, 'staff');
+        BL.markeer();
+        for (let k = 0; k < 4; k++) await advance({ capture: false }); // de dagtik legt de dag van het bezit vast
+        // een vaste speldag (p.dag, standaard 3): de dag na de huidige hing af van hoeveel speltijd er tot hier verstreken was, en met de dag
+        // verschilden het werk, de gewasstand en de plek van de trekker (borging2); alleen later als het spel al verder is
+        const dag = Math.max(p.dag ?? 3, Math.floor(farm.uren / 24) + 1);
+        farm.uren = dag * 24 + 1;
+        for (let k = 0; k < 4; k++) await advance({ capture: false }); // de dagtik van het personeel (staffDayTick) voor de nieuwe dag
+        const worked = FW.staffWorkOf(dag);
+        if (!worked.length) throw new Error('het personeel heeft vandaag geen werk (' + ids.length + ' percelen: ' + ids.join(',').slice(0, 80) + ', ' + JSON.stringify(mode).slice(0, 80) + ')');
+        // naar de akker (percelen.js: lat/lon van het perceel): boerderijwereld.js legt het veld pas aan (en zijn veldpositie) als je dichtbij bent
+        const PCm = await import('/js/percelen.js');
+        const job = worked.find((j) => { const d = PCm.perceelDef(j.id); return d && d.soort === 'akker'; }) || worked[0];
+        const def = PCm.perceelDef(job.id);
+        if (def && RD && Number.isFinite(def.lat)) { const [ax, ay] = RD.wgsToWorld(def.lat, def.lon); placePlayer(ax, ay); hud(false); await rustig(p.id + ' (naar de akker)'); }
+        const pos = BB.veldPositie(farm, job.id);
+        if (!pos) throw new Error('geen veldpositie voor ' + job.id);
+        // midden in de eerste taak van dit perceel (farmstaff tasksOf: ploegen/zaaien of oogsten), de klok daar vast
+        const tk = (job.tasks && job.tasks[0]) || { t0: job.t0, t1: job.phase === 'rijp' || job.phase === 'geploegd' ? job.t1 : (job.t0 + job.t1) / 2 };
+        const frac = Number.isFinite(tk.t0) && Number.isFinite(tk.t1) ? tk.t0 + (tk.t1 - tk.t0) * (p.voortgang ?? 0.5) : 0.4;
+        const U = dag * 24 + frac * 24;
+        Object.defineProperty(farm, 'uren', { get: () => U, set: () => {}, configurable: true });
+        opruimen = () => { delete farm.uren; farm.uren = U; };
+        const plan = FW.planWorkerActors(worked, { x: pos.x, y: pos.y }, { posOf: (id) => BB.veldPositie(farm, id), dayFrac: FW.dayFraction(U) });
+        const doelW = plan.find((a) => a.parcelId === job.id) || plan[0];
+        if (!doelW) throw new Error('geen werker in beeld bij ' + job.id);
+        const [dx, dy, dz] = p.cam || [-26, 18, 9];
+        const c = [doelW.x + dx, doelW.y + dy, dz];
+        placePlayer(c[0], c[1]);
+        hud(false);
+        cam({ x: c[0], y: c[1], z: groundZ(c[0], c[1]) + c[2] }, { x: doelW.x, y: doelW.y, z: groundZ(doelW.x, doelW.y) + (p.kijkHoogte ?? 1.5) }, p.fov || 50);
+        const F3 = await import('/js/farmworkers3d.js');
+        const st = await rustig(p.id);
+        // de planning van de werkers loopt twee keer per seconde (farmworkers3d.js): wacht tot de werker er staat, dan nog vaste beelden
+        let w = 0;
+        for (; w < 180 && !F3.farmWorkerCount(); w++) await advance({ capture: false });
+        for (let k = 0; k < NA; k++) await advance({ capture: false });
+        extra = { settle: st.frames, wachtWerker: w, dag, perceel: job.id, taak: doelW.taak, werkers: plan.length, actoren: F3.farmWorkerCount() };
+        if (!extra.actoren) {
+          // waarom niet: het blok van main.js (dagtik, palen, werkers) stap voor stap, met de fout die het spel daar stil wegschrijft (devWarn)
+          const diag = [];
+          const stap = async (naam, fn) => { try { await fn(); diag.push(naam + ' ok'); } catch (e) { diag.push(naam + ' FOUT ' + String(e && e.stack || e).slice(0, 260)); } };
+          await stap('dayTick', () => BL.dayTick(world));
+          await stap('markers', async () => (await import('/js/bezitmarker3d.js')).updateBezitMarkers(world, 1 / 60));
+          await stap('werkers', () => F3.updateFarmWorkers(world, 0.6));
+          diag.push('daarna ' + F3.farmWorkerCount() + ' werker(s)');
+          throw new Error('geen werker gebouwd (' + JSON.stringify(extra) + '): ' + diag.join(' | '));
+        }
       } else if (p.soort === 'menu' || p.soort === 'kaart') {
         const d = p.soort === 'kaart' ? doel(p) : (p.plek === 'thuis' ? doel({ doel: 'thuis', terug: [101, 77] }) : { x: 101, y: 77 });
         placePlayer(d.x, d.y);
@@ -175,6 +327,8 @@ async function kpMain() {
         meld(p.id, { ok: true, ms: Math.round(rt.now() - t0) });
         continue;
       } else throw new Error('onbekende soort ' + p.soort);
+      const film = await stilFilm();
+      if (film) { extra.filmWeg = film; for (let k = 0; k < NA; k++) await advance({ capture: false }); }
       await png(p.id);
       meld(p.id, { ok: true, ms: Math.round(rt.now() - t0), ...extra, pending: pending().total });
     } catch (e) { meld(p.id, { ok: false, fout: String(e && e.message || e).slice(0, 300) }); }
