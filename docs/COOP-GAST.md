@@ -1069,3 +1069,8 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 
 - De plekken van M20 en M30, de dammen in het vaarnet en de poortklok (90 s op Normaal) horen bij de missie in de wereld van de host; iedereen ziet dezelfde.
 - De metgezel stapt achter een lopende speler als ze langer dan 1,2 s voor die speler staat; dat is de metgezel van wie het spel opende.
+
+### Doorgangen en kruitkelder (F3t, #1485)
+
+- De doorgangen (poorten, onderdoorgangen, doorritten) komen uit de kaart: elke speler krijgt dezelfde interieurs, zonder meubels in een doorgang.
+- De kruitkelder van M20 wordt door elke speler met dezelfde plaatsing gebouwd; de verplaatste houdcirkel bij de eerste deur werkt voor iedereen gelijk.
