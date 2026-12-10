@@ -760,6 +760,9 @@ function playOpening(b) {
   // three acts after each other: the trailer in the street, Tessa's kitchen (high above it), moving day.
   // Skipping (hold Space) ends the whole opening.
   const acts = openingActs(lines);
+  // the old opening (the fallback for the film) still plays the whole kitchen, the competition for the stand and "Dan rijd ik hem" (L16-L21)
+  // included; the film moved those lines to the first ride (openingfilm.js RIDE_LINES). Whoever heard them here does not hear them twice in the car.
+  const rideTalkHeard = () => { import('./banter.js').then((m) => m.markBanterHeard('opening-rit')).catch(() => { /* no car talk */ }); };
   const playAct = (i) => {
     const act = acts[i];
     return playScript(world, act.def, {
@@ -771,6 +774,7 @@ function playOpening(b) {
         id: 'story-opening',
         ...(i === 0 ? { kicker: partNumber('kop'), title: kop.name, cardFor: 3.2 } : {}),
         onEnd: (skipped, replaced) => {
+          if (act.def.set === 'keuken' && !skipped && !replaced) rideTalkHeard();
           if (i === 0) zetKlok(6.4);
           else if (i === 1) zetKlok(7.3);
           if (openingActEnd({ index: i, count: acts.length, skipped, replaced }) === 'klaar' || !playAct(i + 1)) openingKlaar();
@@ -808,7 +812,7 @@ function playOpening(b) {
       const a = 0.6 + t * 0.045;
       return { position: { x: x + Math.cos(a) * 15, y: y + Math.sin(a) * 15, z: 7 - u * 2.5 }, lookAt: { x, y, z: 3.5 }, fov: 46 };
     },
-    onEnd: () => { openingKlaar(); },
+    onEnd: (skipped) => { if (!skipped) rideTalkHeard(); openingKlaar(); },
   });
   return ok;
   };

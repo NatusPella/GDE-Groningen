@@ -34,6 +34,13 @@ ok(/indexPool\(\[\.\.\.banterExchanges\(\), \.\.\.PLEK_PRAAT, \.\.\.rideExchange
   ok(!film.RIDE_LINES.some((r) => film.LINES.some((l) => l.id === r.id || l.text === r.text)), 'een regel staat in de film of in de rit, niet in beide');
   ok(/if \(ex && ex\.soon\) \{ start\(ex, ex\.lines, 'story'\); return; \}/.test(bron) && bron.indexOf('ex.soon) { start') < bron.indexOf('if (since < GLOBAL_CD) return;'), 'het ritgesprek wacht niet op de algemene pauze');
   ok(/tk\.kind === 'after' \|\| \(tk\.ex && tk\.ex\.soon\)/.test(bron), 'een onderbroken ritgesprek komt terug');
+  // F3g (0.70): de oude opening (de terugval voor de film) speelt de hele keuken, L16-L21 erbij; wie die hoorde, hoort ze niet nog eens in de auto
+  const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
+  const keuken = script.scenes.find((sc) => sc.id === 'C00.2');
+  ok(film.RIDE_LINES.every((r) => keuken.lines.some((l) => l.text === r.text)), 'de oude keuken (C00.2) bevat de regels van het ritgesprek nog');
+  const story = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
+  ok(story.includes("m.markBanterHeard('opening-rit')") && story.includes("act.def.set === 'keuken' && !skipped && !replaced) rideTalkHeard()") && story.includes('onEnd: (skipped) => { if (!skipped) rideTalkHeard(); openingKlaar(); }'), 'na de oude keuken (of de oude baan) geldt het ritgesprek als gehoord');
+  ok(bron.includes('export function markBanterHeard(id)') && /const fresh = all\.filter\(\(ex\) => !heard\[ex\.id\]\);\n  if \(fresh\.length\) return [^\n]+\n  if \(!repeat\) return null;/.test(bron), 'een gehoord ritgesprek komt niet terug (pick zonder herhaling)');
 }
 
 // de route van de eerste rit: Paddepoel, via Selwerd of de Professorenbuurt en de Noorderplantsoenbuurt de binnenstad in, langs d'Olle Grieze
