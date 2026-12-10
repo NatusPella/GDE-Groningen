@@ -441,6 +441,9 @@ function doelPubliek(world, st) {
 
 // Elke frame bij de host (coopnet.js tickCoopNet): de uitnodiging telt af, wie niet antwoordt kijkt mee, het doel gaat naar de anderen.
 // Alle banen naast elkaar (#492): elke speler zijn eigen uitnodiging, doel en klok.
+// F3b (testbank samenbaan1): de host start de taxi, zijn uitlegkaart pauzeert iedereen ~10 s, de J van de gast valt in die pauze weg
+// (toets leest niet tijdens paused/uiPaused) en de uitnodiging liep intussen af: de gast keek mee in plaats van mee te doen.
+export const stilGezet = (world) => !!(world && (world.paused || world.uiPaused));
 export function bijbaanHostTik(world, dt) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !n.bijbanen) return false;
   // Eén toets, één baan: de host kan voor meerdere gastenbanen wachten, maar een J of N geldt voor de eerste
@@ -454,7 +457,7 @@ export function bijbaanHostTik(world, dt) {
     if (!actief(st)) continue;
     any = true;
     if (antwoord != null && st.keuze[0] === 'wacht') { bijbaanHostAntwoord(world, antwoord, st.owner); antwoord = null; }
-    for (const s of tikBijbaan(st, dt, verbondenSet(world))) n.hub.announce(afEvent(st.owner), s); // geen antwoord is nee
+    for (const s of tikBijbaan(st, stilGezet(world) ? 0 : dt, verbondenSet(world))) n.hub.announce(afEvent(st.owner), s); // geen antwoord is nee; tijdens een gedeelde pauze (de uitlegkaart van de baan) telt de uitnodiging niet af
     st.tDoel += dt;
     if (st.tDoel >= DOEL_S) {
       st.tDoel = 0;
@@ -645,7 +648,7 @@ export function bijbaanGastTik(world, dt) {
   const inp = world.input;
   const toets = (k) => !!(inp && inp.wasPressed && !world.paused && !world.uiPaused && inp.wasPressed(k));
   if (G.uitn) {
-    G.uitn.rest -= dt;
+    if (!stilGezet(world)) G.uitn.rest -= dt; // tijdens de pauze (de uitlegkaart van de host) leest J niet: dan telt de klok ook niet
     if (G.uitn.rest <= 0) G.uitn = null; // zonder antwoord kijk je mee; de host rekent dat zelf ook zo
     else if (toets('j')) bijbaanGastStuur(world, 'ja');
     else if (toets('n')) bijbaanGastStuur(world, 'nee');

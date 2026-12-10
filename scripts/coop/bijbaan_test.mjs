@@ -519,4 +519,15 @@ t('de haken in de bron: sidejobs.js, de drie banen, coopnet.js en het scherm van
   assert.match(bron('coopgastlokaal.js'), /bijbaanGastE\(world\)/); assert.match(bron('coopwedstrijd3d.js'), /bijbaanKaartModel\(world\)/);
 });
 
+t('F3b: tijdens een gedeelde pauze (uitlegkaart van de baan) telt de uitnodiging niet af, bij host en gast', () => {
+  const st = { id: 'taxi', keuze: { 0: 'ja', 1: 'wacht' }, gesloten: false, rest: 5 };
+  B.tikBijbaan(st, 0, new Set([1])); assert.equal(st.rest, 5); assert.equal(st.keuze[1], 'wacht');
+  assert.equal(B.stilGezet({ paused: true }), true); assert.equal(B.stilGezet({ uiPaused: true }), true); assert.equal(B.stilGezet({}), false);
+  const gw = { coopNet: { role: 'client' }, coopBijbaanGast: { uitn: { label: 'Grunn Taxi', rest: 3 } }, paused: true, input: { wasPressed: () => false } };
+  for (let i = 0; i < 600; i++) B.bijbaanGastTik(gw, 1 / 60);
+  assert.ok(gw.coopBijbaanGast.uitn && gw.coopBijbaanGast.uitn.rest === 3, 'de gast kan na de pauze nog J zeggen');
+  gw.paused = false; B.bijbaanGastTik(gw, 1); assert.equal(gw.coopBijbaanGast.uitn.rest, 2);
+  assert.ok(bron('coopbijbaan.js').includes('tikBijbaan(st, stilGezet(world) ? 0 : dt'), 'de host telt niet af tijdens de pauze');
+});
+
 console.log(`bijbaan_test: ${n} tests ok`);

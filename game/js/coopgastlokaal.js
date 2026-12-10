@@ -112,10 +112,14 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (gastPaneel(world, input)) { input.consume('e'); input.consume('f'); input.consume(' '); return true; }
   if (!e) { tryShopInteract(world); return false; } // R: lak en tuning (een melding)
   if (gastZitKeuze(world, true)) { input.consume('e'); input.consume('f'); return gastZit(world, 'op'); } // wie zit, staat op met E: de gastheer laat hem opstaan (#1400)
-  if (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world)) return true;
+  // in een voertuig van de gastheer is E uitstappen: geen winkel, horeca, activiteit, uitkijkpunt of bankje bij de stoeprand waar het voertuig
+  // stilstaat (F3b, testbank rijden8: de gast drukte E bij stilstand en bleef zonder melding zitten). Wedstrijd, bijbaan en opdracht blijven voorgaan.
+  const zitIn = !!world.coopInVoertuig;
+  if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
+  if (zitIn) { input.consume('e'); input.consume('f'); return gastGebruik(world); }
   if (tryActivityInteractGast(world)) { input.consume('e'); input.consume('f'); return true; } // een lokale activiteit start; de andere geven een melding
   if (tryAaien(world)) return true; // S15 (#1474): een kat of hond van wie het spel opende aaien; lokaal, het dier daar verandert niet
   if (tryViewpointInteract(world)) { input.consume('e'); input.consume('f'); return true; } // #825: een uitkijkpunt onthult de streek

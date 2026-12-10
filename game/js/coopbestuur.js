@@ -143,9 +143,12 @@ function maakProxy(world, slot, l, v) {
 // De gast drukte op E bij de host: stapt hij uit (bestuurt hij) of in bij een vrij voertuig. Geeft:
 //  { gedaan: true }  er is iets gebeurd (of een melding gegeven);
 //  { gedaan: false } niets bestuurbaar dichtbij: de aanroeper mag proberen als bijrijder in te stappen.
+// Een tweede E vlak na het instappen (een dubbeltik, of een E die door de vertraging van het net later binnenkwam) is geen uitstappen:
+// zonder deze rust stond de gast in de testbank (rijden7) na 2 m weer naast zijn auto. Seconden op de klok van de gastheer.
+export const INSTAP_RUST = 1.2;
 export function bestuurGebruik(world, slot) {
   const l = lichaamVan(world, slot); if (!l) return { gedaan: false };
-  if (bestuurt(l)) { bestuurUitstappen(world, slot); return { gedaan: true }; }
+  if (bestuurt(l)) { const r = rijders(world)[slot]; if (!(r && (world.time || 0) - (r.sinds || 0) < INSTAP_RUST)) bestuurUitstappen(world, slot); return { gedaan: true }; }
   if (l.inVehicle || l.inVeh || l.water || l.state === 'dead' || world.paused && !world.coopDoorloopNu || world.coopHold) return { gedaan: false };
   return bestuurInstappen(world, slot);
 }
@@ -210,7 +213,7 @@ function stapIn(world, slot, l, v) {
   v.speed = Math.abs(v.speed || 0) < 0.5 ? 0 : v.speed;
   l.inVeh = v; l.coopVoertuig = true; l.stoel = 0; // elke gast is een figuur (#502): ook plek 1 zit in inVeh
   l.coopBestuurt = true; l.vx = 0; l.vy = 0;
-  rijders(world)[slot] = { slot, v, proxy, buiten: 0 };
+  rijders(world)[slot] = { slot, v, proxy, buiten: 0, sinds: world.time || 0 };
   stoot(world, slot, BESTUUR_TEKST.in);
   if (geparkeerd && world.addMessage) world.addMessage(`${gastNaam(world, slot)} stapt in een geparkeerde auto.`, 4); // geen verrassing voor de gastheer
   if (auto && haken.misdaad) haken.misdaad(world, slot, 'autoDiefstal'); // gezien door een agent of een voetganger dichtbij: zijn eigen gezocht-niveau (coopgezocht.js)

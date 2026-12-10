@@ -122,6 +122,7 @@ let navVorig = null; // het doel dat vorig beeld actief was (navtarget.js HYSTER
 import { hudExpensiveDue, intervalDue } from './hudgate.js';
 import { isOverlayHeld } from './overlayhold.js';
 import { hoofdspeler } from './spelersregister.js';
+import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achter het stuur (F3b)
 import { getViewAnchor, easeAnchor, mapUpRotation } from './viewanchor.js'; // wat als jij telt: duif, heli, trein, voertuig of figuur (#1141)
 import { maakWidget, zetAankondiger } from './regelwidget.js'; // #987: regel als icoon en meter (eierrit)
 import { noticeBar } from './melding.js'; // #988: het aflopende balkje op de radiokaart
@@ -942,7 +943,7 @@ function updateVisibility(dt, world) {
   const b = document.body.classList;
   const now = nowS();
   const p = hoofdspeler(world);
-  const v = p.inVehicle || world.trainCam || null;
+  const v = p.inVehicle || world.trainCam || gastStuurVoertuig(world) || null; // een gast achter het stuur (F3b): de meter hoort zichtbaar te zijn
   const busy = isBusy(world);
   const dialogue = isDialogue();
   hudNow.busy = busy;
@@ -1459,7 +1460,7 @@ function fallbackEngine(v) {
 
 // Zone H: the speed big, the gear row over it and the revs in an arc.
 function updateSpeedo(world) {
-  const v = hoofdspeler(world).inVehicle || world.trainCam;
+  const v = hoofdspeler(world).inVehicle || world.trainCam || gastStuurVoertuig(world);
   const on = !!v && !(v.isHeli && document.body.classList.contains('heli-flying'));
   els.speedo.classList.toggle('visible', on);
   document.body.classList.toggle('hud-in-vehicle', !!v);

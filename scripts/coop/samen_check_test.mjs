@@ -1,0 +1,109 @@
+// Test van de keuring van de Samen-spelen-suites (F3b, #1474): een stille mislukking moet falen, een volledige run slagen.
+// Draaien: node scripts/coop/samen_check_test.mjs
+import assert from 'node:assert/strict';
+import { keurSuite, keurGroep, keurSamenQa, keurBijbaan, keurOvername, keurEigenAuto, keurSamenbaan, keurGastrit } from './samen_check.mjs';
+
+const heeft = (f, re) => f.some((m) => re.test(m));
+const fase = (name) => ({ type: 'fase', name, begin: true });
+
+// ---- samenqa: voorheen ALLES OK zonder één controle; een gast die na de warp 800 m verderop staat moet nu falen
+const qaGoed = {
+  host: [fase('qamensen'), fase('qawarp'), fase('qazit'),
+    { type: 'qa-mensen-host', gast: { char: 'rik' }, roster: [{ slot: 0 }, { slot: 1 }] },
+    { type: 'qa-warp-m11-host', gastVoor: 600, gastNa: 3.1, host: 0 }, { type: 'qa-warp-m20-host', n: 1, gastAfstand: 2.4 },
+    { type: 'qa-warp-m06-host', n: 1, hostInBoot: true, gast: { inBoot: true, stoel: 1 } }, { type: 'qa-warp-m06-uit-host', n: 1, gastUit: true, afstand: 2 },
+    { type: 'qa-zit-host', hostIn: true, gastIn: true }, { type: 'qa-zit-host-uit', gastUit: true, inVeh: false }],
+  gast: [fase('qamensen'), fase('qawarp'), fase('qazit'),
+    { type: 'qa-mensen-gast-host', companion: { opHost: 0.2 } }, { type: 'qa-mensen-gast', host: { afstand: 3.3 } },
+    { type: 'qa-warp-m11-gast', verplaatst: 600, afstandHost: 3 }, { type: 'qa-warp-m20-gast', afstandHost: 2.5 },
+    { type: 'qa-warp-m06-gast', inVoertuig: true, afstandHost: 1 }, { type: 'qa-warp-m06-uit-gast', inVoertuig: false, zwemt: false },
+    { type: 'qa-zit-gast', inVoertuig: true, zitters: [[0, 1, 0, true]] }, { type: 'qa-zit-gast-uit', inVoertuig: false }],
+};
+assert.deepEqual(keurSamenQa(qaGoed), []);
+const weg = { ...qaGoed, gast: qaGoed.gast.map((e) => (e.type === 'qa-warp-m11-gast' ? { ...e, afstandHost: 812 } : e)) };
+assert.ok(heeft(keurSamenQa(weg), /M11: de gast staat na de warp niet bij de host/), 'gast niet bij de groep na de warp faalt');
+const nietAanBoord = { ...qaGoed, host: qaGoed.host.map((e) => (e.type === 'qa-warp-m06-host' ? { ...e, gast: { inBoot: false } } : e)) };
+assert.ok(heeft(keurSamenQa(nietAanBoord), /niet mee aan boord/), 'gast niet mee aan boord faalt');
+assert.ok(heeft(keurSamenQa({ host: [fase('qadier')], gast: [] }), /wolf: de host logde niets/), 'een fase zonder logregels faalt');
+assert.ok(heeft(keurSamenQa({ host: [fase('qamensen'), { type: 'fase-fout', name: 'qamensen', msg: 'x' }], gast: [] }), /qamensen: host faalde/), 'een fase-fout faalt');
+assert.ok(heeft(keurSamenQa({ host: [], gast: [] }), /geen enkele fase/), 'niets gedraaid faalt');
+
+// ---- bij de groep met B
+const groepGoed = { host: [{ type: 'qa-groep-host-weg', verplaatst: 400 }, { type: 'qa-groep-host', gastAfstand: 4 }], gast: [{ type: 'qa-groep-gast', voor: 405, na: 4, druk: 1 }] };
+assert.deepEqual(keurGroep(groepGoed), []);
+assert.ok(heeft(keurGroep({ ...groepGoed, gast: [{ type: 'qa-groep-gast', voor: 405, na: 380, druk: 6 }] }), /na B niet bij de host/), 'B zonder effect faalt');
+assert.ok(heeft(keurGroep({ ...groepGoed, gast: [{ type: 'qa-groep-gast', voor: 3, na: 3, druk: 0 }] }), /bewijst dan niets/), 'een gast die al bij de host stond bewijst niets');
+
+// ---- rijden: elk een eigen auto
+const rijGoed = {
+  host: [{ type: 'eigenauto-host', autos: 2, hostIn: true }, { type: 'eigenauto-rijden', hostM: 18, gastM: 15, afstand: 20, gastBestuurder: true, hostBestuurder: true }],
+  gast: [{ type: 'eigenauto-gast-in', bestuurder: true, inVoertuig: true }, { type: 'eigenauto-gast-ziet', hostM: 17 }, { type: 'eigenauto-gast-uit', bestuurder: false, inVoertuig: false }],
+};
+assert.deepEqual(keurEigenAuto(rijGoed), []);
+const stilGast = { ...rijGoed, host: rijGoed.host.map((e) => (e.type === 'eigenauto-rijden' ? { ...e, gastM: 0.2 } : e)) };
+assert.ok(heeft(keurEigenAuto(stilGast), /auto van de gast reed niet/));
+assert.ok(heeft(keurEigenAuto({ ...rijGoed, gast: rijGoed.gast.map((e) => (e.type === 'eigenauto-gast-in' ? { ...e, bestuurder: false } : e)) }), /geen bestuurder/));
+assert.ok(heeft(keurEigenAuto({ host: [{ type: 'eigenauto-host', geenGast: true }], gast: [] }), /geen gast/));
+
+// ---- gastrit (meerijden met E en het stuur met Y)
+const ritGoed = {
+  host: [{ type: 'gastrit-host-in', host: true, tessa: true }, { type: 'gastrit-wiel-gegeven', wielSlot: 1 }, { type: 'gastrit-gereden-door-gast', m: 9 }, { type: 'gastrit-wiel-terug', wielSlot: null }, { type: 'gastrit-host-reed-zelf', m: 6 }],
+  gast: [{ type: 'gastrit-gast-in', inVoertuig: true }, { type: 'gastrit-gast-wiel', wiel: true, meldingen: ['Tammo geeft je het stuur.'] }, { type: 'gastrit-gast-wiel-terug', wiel: false }, { type: 'gastrit-gast-uit', inVoertuig: false }, { type: 'gastrit-gast-weer-in', inVoertuig: true }],
+};
+assert.deepEqual(keurGastrit(ritGoed), []);
+assert.ok(heeft(keurGastrit({ ...ritGoed, gast: ritGoed.gast.filter((e) => e.type !== 'gastrit-gast-weer-in') }), /niet weer in/));
+// de gast stapte in, maar in een ander voertuig dan dat van de host (rijden3)
+assert.ok(heeft(keurGastrit({ ...ritGoed, host: [...ritGoed.host, { type: 'gastrit-host-ziet-gast', zit: [], binnen: false }] }), /niet in zijn voertuig/));
+assert.deepEqual(keurGastrit({ ...ritGoed, host: [...ritGoed.host, { type: 'gastrit-host-ziet-gast', zit: [[1, 2]], binnen: false }] }), []);
+assert.deepEqual(keurSuite('rijden', { host: [...rijGoed.host, ...ritGoed.host], gast: [...rijGoed.gast, ...ritGoed.gast] }), []);
+
+// ---- samenbaan (taxi samen): J, instappen, rit, loon per meespeler
+const baanGoed = {
+  host: [{ type: 'samenbaan-start', gestart: true, via: 'E', voertuig: true }, { type: 'samenbaan-meedoen', ja: [1] }, { type: 'samenbaan-in', hostIn: true, gastIn: [1] },
+    { type: 'samenbaan-rit', opgehaald: true, rondes: 1, hostGeld: 61, deelBasis: 40 }],
+  gast: [{ type: 'samenbaan-j', uitn: 'Taxi' }, { type: 'samenbaan-gast-in', inVoertuig: true }, { type: 'samenbaan-gast-eind', geldWinst: 40, zagBaan: true }],
+};
+assert.deepEqual(keurSamenbaan(baanGoed), []);
+const geenLoon = { ...baanGoed, gast: baanGoed.gast.map((e) => (e.type === 'samenbaan-gast-eind' ? { ...e, geldWinst: 0 } : e)) };
+assert.ok(heeft(keurSamenbaan(geenLoon), /kreeg geen loon/), 'meerijden zonder loon faalt');
+const halfLoon = { ...baanGoed, gast: baanGoed.gast.map((e) => (e.type === 'samenbaan-gast-eind' ? { ...e, geldWinst: 20 } : e)) };
+assert.ok(heeft(keurSamenbaan(halfLoon), /minder dan het volle loon/), 'half loon faalt');
+assert.ok(heeft(keurSamenbaan({ ...baanGoed, gast: baanGoed.gast.filter((e) => e.type !== 'samenbaan-j') }), /geen Meedoen/));
+assert.ok(heeft(keurSamenbaan({ host: [{ type: 'samenbaan-start', gestart: false, reden: 'x' }], gast: [] }), /begon niet/));
+// met twee gasten: de tweede zei J maar staat niet bij de meespelers
+const tweeGasten = { ...baanGoed, gast2: [{ type: 'samenbaan-j' }, { type: 'samenbaan-gast-in', inVoertuig: true }, { type: 'samenbaan-gast-eind', geldWinst: 40, zagBaan: true }] };
+assert.ok(heeft(keurSamenbaan(tweeGasten), /gast2 zei J maar staat bij de host niet/));
+assert.ok(heeft(keurSamenbaan(tweeGasten), /host ziet gast2 niet in de taxi/));
+
+// ---- bijbaan door een gast: de oude keuring nam +1 euro voor lief en eiste niets van wie J zei
+const bijGoed = {
+  host: [{ type: 'gastbijbaan-begin', spot: [1, 2] }, { type: 'gastbijbaan-beloning', ok: true, ja: [1, 2], basis: 150, id: 'krantenwijk' }, { type: 'gastbijbaan-eind', geldWinst: 0 }],
+  gast: [{ type: 'gastbijbaan-eind', deelde: true, geldWinst: 173 }],
+  gast2: [{ type: 'gastbijbaan-j', uitn: 'Krantenwijk', baan: 'krantenwijk' }, { type: 'gastbijbaan-eind', deelde: true, geldWinst: 173 }],
+};
+assert.deepEqual(keurBijbaan(bijGoed, [['gast', 'krantenwijk', true]]), []);
+const ongelijk = { ...bijGoed, gast2: [bijGoed.gast2[0], { type: 'gastbijbaan-eind', deelde: true, geldWinst: 1 }] };
+assert.ok(heeft(keurBijbaan(ongelijk, [['gast', 'krantenwijk', true]]), /niet hetzelfde volle loon/), 'een meespeler met +1 faalt');
+const jNietMee = { ...bijGoed, host: bijGoed.host.map((e) => (e.type === 'gastbijbaan-beloning' ? { ...e, ja: [1] } : e)), gast2: [bijGoed.gast2[0], { type: 'gastbijbaan-eind', deelde: false, geldWinst: 0 }] };
+assert.ok(heeft(keurBijbaan(jNietMee, [['gast', 'krantenwijk', true]]), /gast2 zei J maar staat niet bij de meespelers/));
+const hostKreeg = { ...bijGoed, host: bijGoed.host.map((e) => (e.type === 'gastbijbaan-eind' ? { ...e, geldWinst: 173 } : e)) };
+assert.ok(heeft(keurBijbaan(hostKreeg, [['gast', 'krantenwijk', true]]), /host \(zonder J\) kreeg geld/));
+
+// ---- overname: precies één opvolger, iedereen bij hem, klok loopt, niemand in een wachtscherm
+const s = (clock, partners, extra = {}) => ({ type: 'sample', clock, partners, ...extra });
+const ovGoed = {
+  host: [],
+  gast: [{ type: 'gastbijbaan-stand', rol: 'client', geld: 500 }, { type: 'gastbijbaan-stand', rol: 'host', geld: 520 }, s(10, [[2, 'b']]), s(12, [[2, 'b']])],
+  gast2: [{ type: 'gastbijbaan-stand', rol: 'client', geld: 500 }, s(10, [[1, 'a']]), s(11, [[1, 'a']])],
+};
+assert.deepEqual(keurOvername(ovGoed), []);
+const tweeHosts = { ...ovGoed, gast2: [{ type: 'gastbijbaan-stand', rol: 'host', geld: 500 }, ...ovGoed.gast2.slice(1)] };
+assert.ok(heeft(keurOvername(tweeHosts), /precies één opvolger/));
+const stil = { ...ovGoed, gast: [...ovGoed.gast.slice(0, 2), s(10, [[2, 'b']]), s(10, [[2, 'b']])] };
+assert.ok(heeft(keurOvername(stil), /klok van de opvolger gast staat stil/));
+const hangt = { ...ovGoed, gast2: [...ovGoed.gast2, s(12, [[1, 'a']], { hold: true })] };
+assert.ok(heeft(keurOvername(hangt), /gast2 hangt aan het eind/));
+
+// ---- een onbekende suite keurt hier niets
+assert.deepEqual(keurSuite('basis', { host: [], gast: [] }), []);
+console.log('samen_check_test: ok');

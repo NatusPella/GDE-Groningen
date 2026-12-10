@@ -76,6 +76,7 @@ ok(!labels('heli').includes('Gas') && labels('heli').includes('Omhoog') && label
   ok(playPhoneVibration(8, { vibrate: (p) => { calls.push(p); return true; } }) === true && calls[0] === 8, 'playPhoneVibration roept navigator.vibrate aan');
   ok(playPhoneVibration(8, {}) === false && playPhoneVibration(8, null) === false && playPhoneVibration(0, { vibrate: () => true }) === false, 'zonder vibrate (iOS, desktop) gebeurt er niets');
   ok(playPhoneVibration(8, { vibrate: () => { throw new Error('x'); } }) === false, 'een fout van vibrate komt niet naar buiten');
+  ok(playPhoneVibration(8, { vibrate: () => true, userActivation: { hasBeenActive: false } }) === false && playPhoneVibration(8, { vibrate: () => true, userActivation: { hasBeenActive: true } }) === true, 'voor het eerste tikje trilt er niets (geen consolefout van Chromium)');
 }
 
 // --- schermtoetsenbord ---------------------------------------------------------------------------------
