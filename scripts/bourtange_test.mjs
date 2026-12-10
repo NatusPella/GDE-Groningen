@@ -214,6 +214,25 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
     const meters = walkM(W20(from), W20(to));
     ok(Number.isFinite(meters) && m && meters / Number(m[1]) <= 4, `M20 ${from} -> ${to}: ${Math.round(meters)} m lopen in ${m ? m[1] : '?'} s (hooguit 4 m/s nodig)`);
   }
+  // F3h (#1485): elk been van M20 met de loopregels van het spel (relingen, keerwanden, de vangrails op de kruin van een wal), een loper die
+  // het voetpad afloopt zoals de spelbot, en een GPS-route die tot bij het doel komt. De klokken over het voetpad, op Uitdagend (x0,85):
+  // hooguit 4 m/s (een stap die "Ren" heet; rennen is 6,8 m/s), en over de GPS-route hooguit 6 m/s (wie de gele lijn volgt, haalt het rennend).
+  {
+    const { walkRules } = await import('./lib/walkrules.mjs');
+    const WR = await walkRules(map);
+    const ORDER20 = ['bourtangeWal', 'bourtangeWalB', 'bourtangeGracht', 'bourtangeKruit', 'bourtangeKruitB', 'bourtangeKruitC', 'bourtangePoort'];
+    const RAD = { bourtangeWalB: 10, bourtangeGracht: 12, bourtangeKruit: 12, bourtangeKruitB: 6, bourtangeKruitC: 6, bourtangePoort: 9 };
+    for (let k = 1; k < ORDER20.length; k++) {
+      const from = ORDER20[k - 1], to = ORDER20[k];
+      const r = WR.leg(ok, `M20 ${from}`, to, W20(from), W20(to), RAD[to]);
+      const at = src.indexOf(`kind: 'goto'`, src.indexOf(`ll('${to}'`) - 120);
+      const m = at > 0 ? /limit: (\d+)/.exec(src.slice(at, src.indexOf('\n', at))) : null;
+      if (!m) continue;
+      const t = Number(m[1]) * 0.85;
+      ok(r.walk !== null && r.walk / t <= 4, `M20 ${to}: de klok (${m[1]} s) over het voetpad`, `${Math.round(r.walk)} m, ${(r.walk / t).toFixed(1)} m/s op Uitdagend`);
+      ok(r.gps !== null && r.gps / t <= 6, `M20 ${to}: de klok (${m[1]} s) over de GPS-route`, `${Math.round(r.gps)} m, ${(r.gps / t).toFixed(1)} m/s op Uitdagend`);
+    }
+  }
 }
 
 console.log(bad ? `${bad} van ${n} mislukt` : `bourtange_test: ok (${n} controles, ${reached} droge cellen bereikbaar)`);

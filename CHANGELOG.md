@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Vesting Bourtange: de vijf bolwerken van de ster zijn weer land, met hun wal en gras; ze stonden onder water. Samen spelen: de wereld is van wie het spel opende en is voor iedereen gelijk.
+- "Het proefbeleg" (M30): de drie vlaggen plant je nu op echte bolwerken van de vesting (noordoost, zuidoost, west), binnen de gracht. De GPS-lijn loopt tot bij elk bolwerk en de poortklok is 90 seconden. Samen spelen: de plekken en de klok zijn van de missie en voor iedereen gelijk, de vlag-posten blijven per speler.
+- "Het beleg van Bourtange" (M20): de gracht ligt op de ravelijn voor de Friesche Poort, de derde deur op de binnenplaats van de kruitkelder en Berends bakkie binnen de Munsterse Poort. De GPS-lijn komt overal tot bij het doel; het bakkie was 1,6 km lopen om de vesting heen. Samen spelen: de plekken zijn van de missie en voor iedereen gelijk.
 - Varen: ligt je doel bij water dat niet aansluit op het water waar je vaart (een vijver, een slotgracht, een vaart achter een vaste lage brug), dan wijst de route nu naar de dichtstbijzijnde kade die je wel kunt bereiken, met een tip om daar aan te leggen en te voet verder te gaan, in plaats van "Geen vaarroute gevonden". Samen spelen: lokaal per speler, elke speler berekent de eigen route.
 - Samen spelen: een gast ziet nu ook de nieuwsregels van Kiekdoar Nieuws (een brug die opengaat, een achtervolging, een evenement dat begint). Samen spelen: elke speler heeft een eigen ticker op het eigen scherm, met de bruggen, sterren en evenementen van de gezamenlijke wereld; er gaat niets extra over het net.
 - Samen spelen: een gast kan nu ook de katten en honden in de wereld aaien. Samen spelen: lokaal bij de gast (zijn eigen houding, +5 gezondheid en de prestatie in zijn eigen spel); het dier en de stand bij wie het spel opende veranderen niet. De eigen huisdieren van wie het spel opende zien gasten nog niet.
