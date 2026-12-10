@@ -170,7 +170,8 @@ ok(/zones\.occupy\('E', OWNER, P2\)/.test(ui) && /o\.owner !== OWNER\) \{ hideRa
 ok(/html\.reduce-motion #radio-kaart/.test(ui) && /var\(--ds-m-lang\)/.test(ui) && !/\d+ms/.test(ui.replace(/\/\/.*$/gm, '')), 'radiocardui.js: alleen de bewegingstokens, en Beweging beperken zet alles stil');
 ok(/zenderkaart: \{ files: \['radiocardui\.js'\]/.test(read('game/js/hudbus.js')), 'hudbus.js: de zenderkaart staat in SURFACES');
 const wheelUi = read('game/js/actionradialui.js');
-ok(/backdrop-filter: blur\(/.test(wheelUi) && /rw-open/.test(wheelUi) && /\.rw-vak > path/.test(wheelUi), 'actionradialui.js: vervaging, openstempel, en de vakstijl raakt de beeldmerken niet');
+// DS3 (ds3_ratel_test): geen glas achter het wiel (geen backdrop-filter of verloop), wel een vlak inktfilter dat de wereld dimt
+ok(!/backdrop-filter\s*:\s*(?!none)/.test(wheelUi) && /#radio-wiel \{[^}]*background: color-mix\(/.test(wheelUi) && /rw-open/.test(wheelUi) && /\.rw-vak > path/.test(wheelUi), 'actionradialui.js: gedimde wereld zonder glas, openstempel, en de vakstijl raakt de beeldmerken niet');
 
 console.log(fails ? `radiocard_test: ${fails} van ${n} mislukt` : `radiocard_test: ${n}/${n} ok`);
 process.exitCode = fails ? 1 : 0;
