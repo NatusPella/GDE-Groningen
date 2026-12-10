@@ -88,6 +88,9 @@ TESSA: Die rijdt nauwelijks. [BEHOUDEN]
 TAMMO: Dan rijdt hij nauwelijks voor jou. Een snackwagen die nauwelijks rijdt. Dat is een concept. [NIEUW]
 
 (regie: **c2-plan.** Shot/reverse per regel; op "Het is een tekening" eerst de tekening, dan een close-up op Tessa; op "Dan rijd ik hem" een close-up op Tammo.)
+
+> **Kwaliteitsronde 0.70 (V2, aanbeveling b):** c2-plan is uit de film. De zes regels van "Zonder bank blijft er één weg over" tot en met "Dan rijd ik hem. Tot je het weet." zijn het gesprek in de auto op de eerste rit naar de Vismarkt (openingfilm.js `RIDE_LINES`, gespeeld door banter.js met dezelfde opnames). "En tot die tijd? Hier past geen frietwagen." opent nu c2-thuis, in de tweeshot over de tafel. De keuken duurt zo ~74 s in plaats van ~104 s.
+
 TESSA: Zonder bank blijft er één weg over: een wedstrijd. Wie wint, krijgt de enige vrije standplaats van de Stad, een plek voor een wagen. [NIEUW]
 TAMMO: De prijs voor de beste eierbal. [NIEUW]
 TESSA: Wij winnen op 28 augustus, wij krijgen die standplaats, en dan zien we wel wat erop komt te staan. [NIEUW]

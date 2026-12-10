@@ -24,6 +24,7 @@ import { KEYS } from './storagekeys.js';
 import { districtAt, createDistrictTracker } from './districtat.js';
 import { banterExchanges, banterLineVoice, storyDataReady } from './storytext.js';
 import { openBank } from './voicebank.js';
+import { rideExchanges } from './openingfilm.js';
 
 const GLOBAL_CD = 75;
 const PLACE_CD = 600;
@@ -99,7 +100,7 @@ function saveHeard() {
 // --- story progress (read-only) --------------------------------------------------
 
 function refreshProgress() {
-  if (!poolReady && storyDataReady()) { poolReady = true; st.places = null; indexPool([...banterExchanges(), ...PLEK_PRAAT]); }
+  if (!poolReady && storyDataReady()) { poolReady = true; st.places = null; indexPool([...banterExchanges(), ...PLEK_PRAAT, ...rideExchanges()]); }
   let save = null;
   try { save = getStorySave(); } catch (e) { save = null; }
   const done = new Set([...(save ? save.done : []), ...(save ? save.skipped : [])]);
@@ -285,10 +286,10 @@ function end() {
   showSub(null);
 }
 
-// Cut the talk off. A nabespreking keeps the rest (from the cut line) for later.
+// Cut the talk off. A nabespreking (and the ride talk of the opening, `soon`) keeps the rest (from the cut line) for later.
 function interrupt(reaction) {
   const tk = st.talk;
-  if (tk && tk.kind === 'after' && tk.i < tk.lines.length && !tk.resumed) {
+  if (tk && (tk.kind === 'after' || (tk.ex && tk.ex.soon)) && tk.i < tk.lines.length && !tk.resumed) {
     st.rest = { ex: tk.ex, lines: tk.lines.slice(Math.max(0, tk.i)), at: world.time };
   }
   end();
@@ -318,6 +319,12 @@ function tryStart() {
     const p = st.pending.shift();
     const ex = pick(p.trigger, 'any');
     if (ex) { start(ex, ex.lines, 'after'); return; }
+  }
+  // V2 (0.70): the part of the kitchen talk that moved from the opening film to the first ride (openingfilm.js RIDE_LINES) starts as soon
+  // as they ride together, not after the general pause, so it is heard on the way to the Vismarkt and not only on arrival
+  if (since >= AFTER_GAP && st.step) {
+    const ex = pick('story:' + st.step, false);
+    if (ex && ex.soon) { start(ex, ex.lines, 'story'); return; }
   }
   if (since < GLOBAL_CD) return;
 

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import * as M from '../game/js/sfx/cutmix.js';
 import { speechDuckFactor } from '../game/js/sfx/mixplan.js';
 import { SCENE_MUSIC } from '../game/js/sfx/cutmuziek.js';
-import { timeline, SEQUENCE } from '../game/js/openingfilm.js';
+import { timeline, SEQUENCE, LINES } from '../game/js/openingfilm.js';
 import { loadUnits } from './lib/cutscene_data.mjs';
 
 let fails = 0, n = 0;
@@ -80,7 +80,8 @@ ok(rows.filter((x) => x.mode === 'uit').length >= units.length * 0.8, 'de dialoo
   const tl = timeline();
   const lines = tl.flatMap((r) => r.lines.map((l) => ({ at: r.t + l.at, dur: l.dur })));
   const total = tl[tl.length - 1].t + tl[tl.length - 1].dur;
-  ok(lines.length >= 25, 'de openingsfilm heeft de regels van C00.1 tot C00.3', String(lines.length));
+  // V2 (0.70): zes keukenregels zijn het gesprek in de eerste rit geworden (openingfilm.js RIDE_LINES); de film speelt elke regel van LINES
+  ok(lines.length === LINES.length && lines.length >= 19, 'de openingsfilm heeft de regels van C00.1 tot C00.3', String(lines.length));
   const sim = M.simulateMix(lines, total, 'vol', { opts: M.THEME_CUE, tail: 4 });
   ok(sim.inLineMax <= M.THEME_LINE_MAX_DB, 'openingsnummer: onder een regel hoogstens ' + M.THEME_LINE_MAX_DB + ' dB', sim.inLineMax.toFixed(1));
   ok(sim.pumps === 0, 'openingsnummer pompt niet tussen twee regels');

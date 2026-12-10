@@ -15,7 +15,26 @@ const kanSpelen = (ex) => ![].concat(ex.needs || []).some((id) => /^H\d+$/.test(
 
 const bron = fs.readFileSync(new URL('../game/js/banter.js', import.meta.url), 'utf8');
 ok(/export const PLEK_PRAAT = BANTER\.filter\(\(ex\) => \/\^\(place\|wijk\|situation\):\/\.test\(ex\.trigger\)\)/.test(bron), 'banter.js neemt plek-, wijk- en situatiepraat uit banterlines.js');
-ok(/indexPool\(\[\.\.\.banterExchanges\(\), \.\.\.PLEK_PRAAT\]\)/.test(bron), 'de pool is het script plus de plekpraat');
+ok(/indexPool\(\[\.\.\.banterExchanges\(\), \.\.\.PLEK_PRAAT, \.\.\.rideExchanges\(\)\]\)/.test(bron), 'de pool is het script plus de plekpraat plus het ritgesprek uit de opening');
+
+// V2 (kwaliteitsronde 0.70): het middendeel van het keukengesprek uit de openingsfilm is het gesprek onderweg naar de Vismarkt geworden.
+// Het speelt op de eerste rit (een van RIDE_STEPS is de volgende stap), meteen en niet pas na de pauze van 75 s, met de opnames van de film,
+// en een onderbroken ritgesprek komt terug zoals een nabespreking.
+{
+  const film = await import('../game/js/openingfilm.js');
+  const lines = JSON.parse(fs.readFileSync(new URL('../game/audio/voicelines/lines/manifest.json', import.meta.url), 'utf8'));
+  const { STEPS } = await import('../game/js/storyarc.js');
+  const ex = film.rideExchanges();
+  ok(ex.length === film.RIDE_STEPS.length && ex.every((e) => e.id === 'opening-rit' && e.soon), 'één ritgesprek (één id, dus één keer gehoord) op elke stap van de eerste rit');
+  ok(film.RIDE_STEPS[0] === 'h1-vismarkt' && film.RIDE_STEPS.every((id) => STEPS.some((s) => s.id === id)), 'de ritstappen bestaan en de eerste is de rit naar de Vismarkt', film.RIDE_STEPS.join(','));
+  const i0 = STEPS.findIndex((s) => s.id === 'M00'), iM01 = STEPS.findIndex((s) => s.id === 'M01'), iV = STEPS.findIndex((s) => s.id === 'h1-vismarkt');
+  ok(iV > i0 && iV < iM01, 'de rit naar de Vismarkt komt direct na de opening, voor M01');
+  ok(ex[0].lines.length >= 5 && ex[0].lines.every((l) => lines[l[4] + '|' + l[1]] && l[3] === 'lines'), 'elke regel van het ritgesprek heeft zijn opname uit de film', ex[0].lines.filter((l) => !lines[l[4] + '|' + l[1]]).map((l) => l[1]).join(' / '));
+  ok(ex[0].lines.every((l, k) => k === 0 || l[0] !== ex[0].lines[k - 1][0]), 'Tammo en Tessa wisselen elkaar af');
+  ok(!film.RIDE_LINES.some((r) => film.LINES.some((l) => l.id === r.id || l.text === r.text)), 'een regel staat in de film of in de rit, niet in beide');
+  ok(/if \(ex && ex\.soon\) \{ start\(ex, ex\.lines, 'story'\); return; \}/.test(bron) && bron.indexOf('ex.soon) { start') < bron.indexOf('if (since < GLOBAL_CD) return;'), 'het ritgesprek wacht niet op de algemene pauze');
+  ok(/tk\.kind === 'after' \|\| \(tk\.ex && tk\.ex\.soon\)/.test(bron), 'een onderbroken ritgesprek komt terug');
+}
 
 // de route van de eerste rit: Paddepoel, via Selwerd of de Professorenbuurt en de Noorderplantsoenbuurt de binnenstad in, langs d'Olle Grieze
 const ROUTE = ['wijk:Paddepoel', 'wijk:Selwerd', 'wijk:Noorderplantsoenbuurt', 'wijk:Binnenstad', 'place:Martinitoren'];
