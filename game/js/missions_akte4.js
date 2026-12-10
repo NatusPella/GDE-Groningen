@@ -48,7 +48,7 @@ export const PLACES = {
   bourtangeKruitC: [53.006824, 7.193372], // de derde deur, aan de oostwal
   bourtangeWal: [53.006402, 7.191], // de westwal: het zuidwestelijke bolwerk binnen de gracht
   bourtangeGracht: [53.008243, 7.19291], // de ravelijn ten noorden van de Batterijenstraat (7 m van het oude punt: de stapcirkel blijft op de oever)
-  bourtangeKruit: [53.007076, 7.192757], // de eerste deur van de kruitkelder
+  bourtangeKruit: [53.007127, 7.192677], // de eerste deur van de kruitkelder: op de binnenplaats voor het huis (F3c: 8 m verder lag de ring achter een walmuur, de spelbot stond 4 min op 11 m)
   bourtangePoort: [53.004995, 7.190689], // F3c: 3 m naar het land: de stapcirkel van het bakkie viel deels in de gracht
   zuidhornOverweg: [53.2486, 6.4087],
   tinusSchuur: [53.2506, 6.4110],   // the barn on the north edge of Zuidhorn (the same spot as SCHUUR in missions_akte5.js)
