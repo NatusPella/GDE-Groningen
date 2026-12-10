@@ -47,7 +47,9 @@ export const PLACES = {
   // wallen) en de GPS-route gemeten (scripts/bourtange_test.mjs): de gracht lag aan de overkant van een gracht (de GPS-lijn eindigde 43 m
   // ervoor), de derde deur op de buitenkant van de oostwal (alleen via de kruin, de spelbot bleef op de wal hangen) en het bakkie buiten de
   // buitengracht (1,6 km GPS-route om de vesting heen).
-  bourtangeWalB: [53.007075, 7.191028], // de noordwal: het noordwestelijke bolwerk, 74 m lopen van de westwal
+  // F3h: 13 m naar het oosten, aan de voet van de wal: wie vanaf het oude punt de GPS-lijn naar de gracht volgde, liep over de kruin en stond
+  // voor de vangrail (de lijn stapt daar van de kruin naar de straat); vanaf hier loopt de lijn over de straat (scripts/bourtange_test.mjs)
+  bourtangeWalB: [53.007126, 7.191209], // de noordwal: aan de voet van het noordwestelijke bolwerk
   bourtangeKruitB: [53.006798, 7.193051], // de tweede deur, 39 m lopen van de eerste
   bourtangeKruitC: [53.006977, 7.193058], // de derde deur, op de binnenplaats aan de kant van de oostwal (20 m lopen van de tweede)
   bourtangeWal: [53.006402, 7.191], // de westwal: het zuidwestelijke bolwerk binnen de gracht

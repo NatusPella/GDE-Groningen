@@ -677,7 +677,7 @@ function walkAlongside(c, p, dt, world) {
   // in de weg in een smalle doorgang (F3h, #1485): staat ze te lang vlak voor een speler die loopt, dan gaat ze achter hem staan
   f.inDeWegT = staatInDeWeg(c, p, p.vx, p.vy) ? (f.inDeWegT || 0) + dt : 0;
   if (f.inDeWegT > IN_DE_WEG_S) {
-    const q = plekAchter(p, p.vx, p.vy, (x, y) => !isInWater(map, x, y) && !blockedAt(world, x, y, RADIUS + 0.1, true) && !lineBlocked(map, p.x, p.y, x, y, true));
+    const q = plekAchter(p, p.vx, p.vy, (x, y) => !isInWater(map, x, y) && !blockedAt(world, x, y, RADIUS + 0.1, true) && !blockedAt(world, (p.x + x) / 2, (p.y + y) / 2, RADIUS, false)); // blockedAt kent de doorgangen (lineBlocked niet)
     f.inDeWegT = 0;
     if (q) { c.x = q.x; c.y = q.y; c.vx = 0; c.vy = 0; f.crumbs = [{ x: p.x, y: p.y }]; f.via = null; f.pathAt = 0; }
   }

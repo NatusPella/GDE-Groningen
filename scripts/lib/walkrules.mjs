@@ -15,9 +15,9 @@ export async function walkRules(map) {
   const resolve = (x, y, vx, vy, st) => { const z = st ? st.z : 0; const p = Co.resolveWalker(x, y, 0.4, map, vx, vy, WALK, z, 0); return isInWater(map, p[0], p[1], z) ? null : p; };
   const step = L.walkStep(resolve, surface, { lateral: 0.6 });
   const dry = (x, y) => !isInWater(map, x, y);
-  const footFree = (x, y) => { const [rx, ry] = Co.resolveWalker(x, y, 0.4, map, 0, 0, WALK, map.groundHeightAt(x, y, 0) || 0, 0); return Math.hypot(rx - x, ry - y) < 0.04; };
   // dezelfde cel als de spelbot (bot.page.js footCell): droog met 0,9 m speling en vrij voor een loper
-  const cell = (x, y) => dry(x, y) && dry(x + 0.9, y) && dry(x - 0.9, y) && dry(x, y + 0.9) && dry(x, y - 0.9) && footFree(x, y);
+  // (footFree hoort er niet bij: die toetst op straathoogte en keurde op de kruin van een wal elke cel af; step loopt elke zet op de goede hoogte)
+  const cell = (x, y) => dry(x, y) && dry(x + 0.9, y) && dry(x - 0.9, y) && dry(x, y + 0.9) && dry(x, y - 0.9);
   const footpath = (a, b, pad = 120) => L.gridPath({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, cell, { pad, maxCells: 2e6, step });
   // de loper: vast is 8 s zonder voortgang op het pad; { ok, t } of { ok: false, x, y, water }
   const walk = (a, pts, b, radius) => {
@@ -42,7 +42,7 @@ export async function walkRules(map) {
   };
   const lineLen = (q) => q.reduce((m, v, i) => (i ? m + Math.hypot(v[0] - q[i - 1][0], v[1] - q[i - 1][1]) : 0), 0);
   // de GPS-route te voet: { m, end } (end: hoe ver de lijn van het doel eindigt) of null
-  const gps = (a, b) => { const g = R.planLandRoute(map, 'walk', a, b); return g ? { m: lineLen(g.pts), end: Math.hypot(g.pts.at(-1)[0] - b[0], g.pts.at(-1)[1] - b[1]) } : null; };
+  const gps = (a, b) => { const g = R.planLandRoute(map, 'walk', a, b); return g ? { m: lineLen(g.pts), end: Math.hypot(g.pts.at(-1)[0] - b[0], g.pts.at(-1)[1] - b[1]), pts: g.pts } : null; };
   // één been: voetpad, loper en GPS; ok(c, m, info) is de teller van de test. Geeft { walk, gps } in meters (null: niet gevonden).
   const leg = (ok, from, to, a, b, radius) => {
     const out = { walk: null, gps: null };
@@ -56,6 +56,9 @@ export async function walkRules(map) {
     ok(r.ok, `${from} naar ${to}: een loper die het pad volgt komt aan`, r.ok ? `${r.t.toFixed(0)} s` : `${r.water ? 'in het water' : 'vast'} bij ${Math.round(r.x)},${Math.round(r.y)}`);
     const g = gps(a, b);
     ok(!!g && g.end <= 15, `${from} naar ${to}: de GPS-route komt tot bij het doel`, g ? `${Math.round(g.m)} m, eindigt ${Math.round(g.end)} m van het doel` : 'geen route');
+    // wie de gele lijn precies volgt komt aan (F3h: vanaf de oude noordwal liep de lijn over de kruin en stapte daar naar de straat, door de vangrail)
+    const gw = g ? walk(a, g.pts.map((q) => ({ x: q[0], y: q[1] })), b, radius) : { ok: false, x: NaN, y: NaN };
+    ok(gw.ok, `${from} naar ${to}: een loper die de GPS-lijn volgt komt aan`, gw.ok ? `${gw.t.toFixed(0)} s` : `vast bij ${Math.round(gw.x)},${Math.round(gw.y)}`);
     out.gps = g ? g.m : null;
     return out;
   };

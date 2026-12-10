@@ -172,7 +172,9 @@ function surroundings() {
   return out;
 }
 // a cell the footpath may use: dry with 0.9 m to spare (a walker that drifts half a metre off the line does not fall into the moat) and free
-const footCell = (x, y) => dry(x, y) && dry(x + 0.9, y) && dry(x - 0.9, y) && dry(x, y + 0.9) && dry(x, y - 0.9) && footFree(x, y);
+// footFree is not asked here: it tests at street level, and on the crown of a rampart (3 m up) every cell failed (F3h: the bot stood on the
+// noordwal of M20 and found no way down); footStep walks each move at the right height, buildings and props included
+const footCell = (x, y) => dry(x, y) && dry(x + 0.9, y) && dry(x - 0.9, y) && dry(x, y + 0.9) && dry(x, y - 0.9);
 
 // no water at the point (the canal beside a road, the pond north of the Grote Markt, #312)
 function dry(x, y) {

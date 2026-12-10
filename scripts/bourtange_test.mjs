@@ -222,6 +222,13 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
     const WR = await walkRules(map);
     const ORDER20 = ['bourtangeWal', 'bourtangeWalB', 'bourtangeGracht', 'bourtangeKruit', 'bourtangeKruitB', 'bourtangeKruitC', 'bourtangePoort'];
     const RAD = { bourtangeWalB: 10, bourtangeGracht: 12, bourtangeKruit: 6, bourtangeKruitB: 6, bourtangeKruitC: 6, bourtangePoort: 9 };
+    // de spelbot op de kruin van de noordwal (3 m hoog, run 10-12): het voetpad vindt de weg naar beneden (de cel toetst niet meer op straathoogte)
+    {
+      const st0 = { z: 3.07, ribbon: null, kind: 'ground' }; map.surfaceAt(42409.8, 22756.7, st0);
+      const L0 = await import('../game/js/botlogic.js');
+      const fp = L0.gridPath({ x: 42409.8, y: 22756.7, state: { z: st0.z, ribbon: st0.ribbon } }, { x: W20('bourtangeGracht')[0], y: W20('bourtangeGracht')[1] }, WR.cell, { pad: 120, maxCells: 400000, step: WR.step });
+      ok(st0.z > 2 && !!fp, 'M20: vanaf de kruin van de noordwal vindt het voetpad de weg naar de gracht', fp ? Math.round(fp.length) + ' m' : 'geen');
+    }
     for (let k = 1; k < ORDER20.length; k++) {
       const from = ORDER20[k - 1], to = ORDER20[k];
       const r = WR.leg(ok, `M20 ${from}`, to, W20(from), W20(to), RAD[to]);
