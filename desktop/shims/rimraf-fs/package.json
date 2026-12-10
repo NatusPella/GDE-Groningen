@@ -1,0 +1,8 @@
+{
+  "name": "rimraf",
+  "version": "2.6.3-fs.0",
+  "description": "Stand-in for rimraf 2 under temp (electron-winstaller): same callback and sync API on fs.rm, without the vulnerable glob 7",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "main": "index.js"
+}
