@@ -798,7 +798,7 @@ function settingsHtml() {
       ${slider('voiceVolume', 'Stemmen')}
       <p class="pm-note pm-silence" data-silence role="status" hidden></p>
       <label class="m-li pm-row pm-mute">${rowName('Geluid in één keer uit', 'Zet alle geluid uit, ook met {U}; de luidspreker linksboven zet het weer aan')}<input type="checkbox" class="m-sw" data-mute-switch></label>
-      <label class="m-li pm-row">${rowName('Radio', 'Aan of uit met {SHIFT}+{N}, te voet en in elk voertuig. {N} is de volgende zender, {N} vasthouden het zenderwiel. Zender kiezen met een controller: houd Overzicht en kies Zenders kiezen')}<input type="checkbox" class="m-sw" data-radio-switch></label>
+      <label class="m-li pm-row">${rowName('Radio', 'Aan of uit met {SHIFT}+{N}, te voet en in elk voertuig. {N} is de volgende zender, {N} vasthouden het zenderwiel. Zender kiezen met een controller: houd Overzicht en kies Zenders kiezen. Op een aanraakscherm: Meer › Zenders')}<input type="checkbox" class="m-sw" data-radio-switch></label>
       <div class="pm-channels-wrap" data-channels-wrap></div>
       ${disclosure('subs', 'Ondertitels', 'Filmpjes, gesprekken, telefoon, radio en naamkaarten', `
         ${toggle('showSubtitles', 'Ondertitels aan', 'Uit verbergt wat er gezegd wordt; geluiden beschrijven hieronder blijft dan gewoon werken')}

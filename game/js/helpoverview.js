@@ -71,6 +71,7 @@ export const HELP_TOPICS = [
     'Staat het geluid uit, dan staat linksboven in beeld een luidspreker met een streep erdoor, met de toets erbij. Druk op {U} om het weer aan te zetten.',
     'Zie je dat teken en hoor je niets, dan is er niets kapot: het geluid staat gewoon uit. Onder {ESC} › Instellingen › Geluid & ondertitels staan de volumeschuiven.',
     'Tik op {N} voor de volgende zender en houd {N} vast voor het radiowiel; met {SHIFT} erbij gaat de radio aan of uit. Het volume van muziek, effecten en stemmen stel je in onder {ESC} › Instellingen › Geluid & ondertitels.',
+    'Met een controller is de D-pad omhoog te voet de volgende zender (vasthouden: het radiowiel); in een voertuig staat de radio in het acties-wiel (houd Overzicht ingedrukt). Op een aanraakscherm staan Radio en Zenders achter Meer: in het zenderwiel tik je een zender of Uit.',
   ] },
 ];
 

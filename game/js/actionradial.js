@@ -15,6 +15,8 @@ export function setRadialRunner(fn) { runner = fn; }
 /** Een onderdeel met `action` (geen toets) doet iets in de code: radio.js zet hier 'radiowiel' (het zenderwiel openen). */
 const actions = {};
 export function setRadialAction(name, fn) { actions[name] = fn; }
+/** Zo'n actie zonder het wiel starten (de knop Zenders achter Meer op een aanraakscherm, touch.js): false als niemand hem zette. */
+export function runRadialAction(name) { const f = actions[name]; return f ? f() !== false : false; }
 
 export function onRadialChange(cb) { listeners.add(cb); return () => listeners.delete(cb); }
 const emit = () => { for (const cb of listeners) cb(radialModel()); };

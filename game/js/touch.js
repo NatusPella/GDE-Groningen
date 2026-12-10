@@ -17,6 +17,7 @@ import { createSituationFilter, ctxAlive } from './controlsituation.js';
 import { applyMobileProfile, applyMobileInput } from './gfxprofile.js';
 import { setVisibleInterval } from './visibletimer.js';
 import { touchSubtitleZone } from './promptplace.js';
+import { runRadialAction } from './actionradial.js';
 
 const CSS = `
 #touch-ui { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: none; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -289,6 +290,7 @@ export function initTouch(input, world, hooks = {}) {
     else if (a === '@fire') input.mouse.down = down;
     else if (a === '@aim') (input.setAim ? input.setAim(down) : (input.mouse.rightDown = down));
     else if (a.startsWith('@wheel')) { if (down) input.mouse.wheel += a === '@wheel+' ? 100 : -100; }
+    else if (a === '@radiowiel') { if (down) runRadialAction('radiowiel'); } // Zenders achter Meer: het zenderwiel (radio.js), tikken kiest
     else if (a === '@gas') hold('w', down);
     else if (a === '@brake') hold('s', down);
     else hold(a, down);

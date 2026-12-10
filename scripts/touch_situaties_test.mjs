@@ -246,5 +246,26 @@ ok(labelFor('trekker', 'x') === 'Ontkoppelen' && labelFor('pigeon', 'x') === 'Me
   ok(/--t-left-top[^;]*\/ var\(--ui/.test(touchSrc), 'de HUD-tekst schuift boven de strook, in HUD px (de zoom telt mee)');
 }
 
+// --- de radio met de vinger (F4o, kwaliteitsronde 0.70) ---------------------------------------------------------------------------
+// De controller heeft de radio in een voertuig alleen in het acties-wiel (Overzicht vasthouden); dat wiel bestaat op een aanraakscherm
+// niet, dus had de aanraakbediening in geen enkel voertuig een radio. Nu staan Radio (N: volgende zender, of aan) en Zenders (het
+// zenderwiel, met Uit) achter Meer in elke situatie met een radio, en nergens waar hij niet hoort.
+{
+  const { WHEEL_ITEMS } = await import('../game/js/controls.js');
+  const radioCtx = WHEEL_ITEMS.find((it) => it.id === 'zenderwiel').ctx;
+  for (const c of [...radioCtx, 'bike', 'motorbike']) {
+    const more = touchMore(c);
+    ok(more.filter((m) => m.action === 'n').length === 1 && more.some((m) => m.action === 'n' && m.label === 'Radio'), c + ': Radio (N) staat één keer achter Meer', more.map((m) => m.label));
+    ok(more.some((m) => m.action === '@radiowiel' && m.label === 'Zenders'), c + ': Zenders (het zenderwiel) staat achter Meer', more.map((m) => m.label));
+  }
+  for (const c of ['minigame', 'coopvraag', 'voetbal', 'menu', 'cutscene', 'klokken', 'pannenkoek']) ok(!touchMore(c).some((m) => m.action === '@radiowiel'), c + ': geen Zenders (daar is geen radio of is N iets anders)');
+  ok(touchMore('coopvraag').every((m) => m.action !== 'n'), 'coopvraag: N blijft Nee, niet ook de radio');
+  ok(touchSrc.includes("a === '@radiowiel') { if (down) runRadialAction('radiowiel'); }"), 'touch.js opent bij Zenders het zenderwiel (runRadialAction)');
+  const radialSrc = readFileSync(new URL('../game/js/actionradial.js', import.meta.url), 'utf8');
+  ok(radialSrc.includes('export function runRadialAction(name)'), 'actionradial.js kan een actie zonder het wiel starten');
+  const radioSrc = readFileSync(new URL('../game/js/radio.js', import.meta.url), 'utf8');
+  ok(radioSrc.includes("setRadialAction('radiowiel'"), 'radio.js zet de actie radiowiel (wat Zenders opent)');
+}
+
 if (fail) { console.log(`${fail} van ${n} controles gefaald`); process.exit(1); }
 console.log(`touch_situaties_test: ${n} controles ok`);
