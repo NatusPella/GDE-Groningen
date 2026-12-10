@@ -158,13 +158,14 @@ ok(/const act = tapAction\(nk, on\)/.test(radio) && /act === 'volgende'\) stepCh
 ok(/presentChannel\('speler'\); identSettle\.note\(id, world\.time\)/.test(radio), 'radio.js: een eigen keuze toont meteen de kaart en plant de ident');
 ok(/presentChannel\('bestuurder'\)/.test(radio), 'radio.js: een meerijder ziet de kaart als de bestuurder kiest');
 ok(/shareSettle\.note\(id/.test(radio) && /groupHook\.deel\(share\)/.test(radio) && !/groupHook\.deel\(id\)/.test(radio), 'radio.js: de keuze van de bestuurder gaat pas na het doortikken over het net');
+ok(!/playerBusy\(w, \['cinematic'\]\)\.busy\) hideRadioCard/.test(radio) && /contains\('cine-hide-hud'\)\) hideRadioCard\('film'\)/.test(radio), 'radio.js: alleen een film die de HUD verbergt neemt de kaart weg, een gesprek in de auto niet');
 ok(/w\.radioWheelSlow = wheelSlowStep\(/.test(radio) && /coopNet && !w\.coopSolo/.test(radio), 'radio.js: de vertraging achter het wiel, niet in een sessie');
 ok(/world\.radioWheelSlow \?\? 1/.test(read('game/js/main.js')), 'main.js: de speltijd volgt de vertraging');
 const audioRadio = read('game/js/audio/radio.js');
 ok(/playTune\(ctx, musicBus\)/.test(audioRadio) && /liveStart\(el\.gmusicTrack\)/.test(audioRadio), 'audio/radio.js: afstemgeluid door de muziekbus en een nummer dat al liep');
 ok(/announceSink\(pendingTrackAnnounce/.test(audioRadio), 'audio/radio.js: de titel gaat in de kaart als die nog staat');
 const ui = read('game/js/radiocardui.js');
-ok(/zones\.occupy\('E', OWNER, P2\)/.test(ui) && /o\.owner !== OWNER\) \{ hideRadioCard\(\)/.test(ui), 'radiocardui.js: de kaart neemt zone E alleen als die vrij is en wijkt voor een prestatie');
+ok(/zones\.occupy\('E', OWNER, P2\)/.test(ui) && /o\.owner !== OWNER\) \{ hideRadioCard\('zone:'/.test(ui), 'radiocardui.js: de kaart neemt zone E alleen als die vrij is en wijkt voor een prestatie');
 ok(/html\.reduce-motion #radio-kaart/.test(ui) && /var\(--ds-m-lang\)/.test(ui) && !/\d+ms/.test(ui.replace(/\/\/.*$/gm, '')), 'radiocardui.js: alleen de bewegingstokens, en Beweging beperken zet alles stil');
 ok(/zenderkaart: \{ files: \['radiocardui\.js'\]/.test(read('game/js/hudbus.js')), 'hudbus.js: de zenderkaart staat in SURFACES');
 const wheelUi = read('game/js/actionradialui.js');

@@ -132,10 +132,12 @@ export function showRadioCard(m) {
   return true;
 }
 
-export function hideRadioCard() {
+// why: a short word in data-weg for a test run (tijd, prestatie, wiel, film, uit), never shown to the player
+export function hideRadioCard(why = 'weg') {
   pending = null;
   if (!el || !visible) return;
   visible = false;
+  el.dataset.weg = why;
   el.classList.remove('on', 'rk-wissel');
   zones.vacate('E', OWNER);
 }
@@ -165,6 +167,6 @@ export function updateRadioCard(dt, { held = false } = {}) {
   if (!visible) return;
   // an achievement or a card took zone E after all: give way at once
   const o = zones.occupant('E');
-  if (o && o.owner !== OWNER) { hideRadioCard(); return; }
-  if (clock >= hideAt) hideRadioCard();
+  if (o && o.owner !== OWNER) { hideRadioCard('zone:' + o.owner); return; }
+  if (clock >= hideAt) hideRadioCard('tijd');
 }

@@ -183,7 +183,7 @@ function presentChannel(source = 'speler', w = world) {
 setRadioAnnounceSink((title, artist) => on && radioCardUp() && radioCardTrack(cardModel({ channelId, on, now: { kind: 'muziek', title, artist }, source: cardSource, list: channelList() })));
 // the wheel is open (actionradial.js): the game slows down behind it (radiocard.js wheelSlowStep), the card makes room
 let wheelOpen = false;
-onRadialChange((m) => { wheelOpen = !!(m && m.open && m.layout === 'wiel'); if (wheelOpen) hideRadioCard(); });
+onRadialChange((m) => { wheelOpen = !!(m && m.open && m.layout === 'wiel'); if (wheelOpen) hideRadioCard('wiel'); });
 
 // --- the radio in a vehicle (radiovehicle.js, #988) ---------------------------------------------------------------------
 // Getting in switches to the channel that fits the vehicle (or the one the player picked for that kind); getting out brings the world
@@ -400,8 +400,9 @@ export function updateRadio(dt, w) {
   // the card, the DJ ident once the player stays on a channel, and the driver's choice once he stops tapping (F3q)
   const slow = w.radioWheelSlow > 0 ? w.radioWheelSlow : 1;
   const realDt = dt / Math.max(0.05, slow);
-  const film = playerBusy(w, ['cinematic']).busy || (typeof document !== 'undefined' && document.body.classList.contains('cine-hide-hud'));
-  if (film) hideRadioCard();
+  // a film that hides the HUD takes the card away; a scene that keeps the HUD (a talk in the car) does not: the card is the answer to
+  // the player's own key, and the key itself is held during a real cutscene (radioKeyBlocked)
+  if (typeof document !== 'undefined' && document.body.classList.contains('cine-hide-hud')) hideRadioCard('film');
   updateRadioCard(realDt, { held: !!w.paused });
   const ident = identSettle.due(w.time);
   if (ident && ident === channelId && on && !w.paused) announceChannel(channelById(ident));
