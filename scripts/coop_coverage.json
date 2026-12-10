@@ -2037,6 +2037,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "freeswap",
+   "reden": "Vrij wisselen tussen Tammo en Tessa (V5f/F3g, 0.70): pure regel (freeSwapBlock, inSamenSessie) voor wie het eigen spel speelt. In een echte Samen-spelen-sessie staat het uit (ieder heeft een vast personage, coop.fixedChars; {B} is daar bij de groep komen); de solo-hub telt niet als sessie. Geen wereldstate en geen netwerkbericht; test: scripts/freeswap_test.mjs."
+  },
+  {
    "glob": "pedfade",
    "reden": "Fadestap van voorbijgangers (30-11, #1331): pure rekenstap op de echte beeldtijd voor het eigen scherm. Geen wereldstate, geen save en geen netwerkbericht; elke speler ziet zijn eigen beeld."
   },
