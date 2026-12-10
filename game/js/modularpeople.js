@@ -1122,6 +1122,11 @@ export const SEAT_TARGETS = {
   bike: { back: -0.3, knee: 2.7 },                      // 17 graden voorover, knie 155 graden onderaan de slag
   rail: { back: 0.0, knee: 1.48 },                      // achterop: rechtop, knie 85 graden, voeten hangend
 };
+// Duopassagier schrijlings (pose.arms 'hug': motor, brommer, fatbike, paard): de rug iets voorover naar de bestuurder (pose.recline,
+// - = voorover) en de handen om zijn middel. HUG_HANDS: de handpalm ten opzichte van het eigen heupbot (m, x voor, y op, z opzij),
+// pose.reach schuift ze verder naar voren (een paard: de bestuurder zit verder weg).
+export const HUG_HANDS = { x: 0.27, y: 0.2, z: 0.15 };
+export function hugBack(pose) { return Math.max(-0.35, Math.min(0.1, (pose && pose.recline) || 0)) - 0.12; }
 const _bv = new THREE.Vector3(), _bw = new THREE.Vector3(), _bx = new THREE.Vector3(), _bq = new THREE.Quaternion();
 // richt bot `bone` zo dat de wereldrichting van `from` naar `to` (twee botten) `dir` wordt (alleen zwaai, geen draaiing om de as)
 function aimBone(bone, from, to, dir) {
@@ -1162,9 +1167,11 @@ function seatIK(mesh, seat, ctx = null) {
     dirW(0, 0, 1, _ax2); _ax2.addScaledVector(_dir, -_ax2.dot(_dir)).normalize();
     if (_bx.lengthSq() > 0.5) { rotateWorld(B[I.body], _bq.setFromUnitVectors(_bx, _ax2)); mesh.updateMatrixWorld(true); }
   }
-  // 1. de rug onder de rughoek (+ = achterover) en het hoofd rechtop
-  if (!astride) {
-    dirW(-Math.sin(T.back), Math.cos(T.back), 0, _dir);
+  // 1. de rug onder de rughoek (+ = achterover) en het hoofd rechtop; een duopassagier (hug) leunt naar de bestuurder
+  const hug = astride && pose.arms === 'hug';
+  if (!astride || hug) {
+    const back = hug ? hugBack(pose) : T.back;
+    dirW(-Math.sin(back), Math.cos(back), 0, _dir);
     // de buik draait om zijn eigen oorsprong, niet om de heup: drie keer richten convergeert
     for (let it = 0; it < 3; it++) aimBone(bn('Abdomen'), bn('Hips'), bn('Neck'), _dir);
     // de schouders haaks (de draai van het bekken zat ook in de rug), dan het hoofd rechtop
@@ -1336,6 +1343,13 @@ function seatIK(mesh, seat, ctx = null) {
     return;
   }
   if (pose && (pose.arms === 'helm' || pose.arms === 'tiller' || pose.arms === 'paddle' || pose.arms === 'row')) return;
+  if (hug) {
+    // duopassagier: de armen om het middel van de bestuurder, de handen voor de heup naast elkaar (niet gespreid langs de dijen)
+    bn('Hips').getWorldPosition(_hp); mesh.worldToLocal(_hp);
+    const fwd = HUG_HANDS.x + (pose.reach || 0);
+    for (let k = 0; k < 2; k++) reach(k, toW(_hp.x + fwd / s, _hp.y + HUG_HANDS.y / s, _hp.z + (k ? HUG_HANDS.z : -HUG_HANDS.z) / s, _bx));
+    return;
+  }
   // passagier: de handen op de dijen, halverwege heup en knie
   for (let k = 0; k < 2; k++) {
     const up = B[k ? I.upR : I.upL], lo = B[k ? I.loR : I.loL];

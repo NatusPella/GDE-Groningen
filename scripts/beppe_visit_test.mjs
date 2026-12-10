@@ -12,6 +12,7 @@ import { BEATS, TIPS, INVITE, OPEN, SOUP } from '../game/js/beppe_visit_texts.js
 import {
   UNLOCK_STEP, ACT_ORDER, VISIT, soupKey, visitUnlocked, reachedAct, timeOfDay, isRaining, eligible, pickBeat, pickNote, pickTip,
   soupState, ROOM, SPOTS, SOLIDS, SPOT_R, nearestSpot, nearDoorOutside, keepInRoom, insideRoom, roomCamera, cameraInsideRoom, canEnter,
+  SOLID_BEPPE, BEPPE_AT, COMPANION, companionSpot,
 } from '../game/js/beppe_visit_rules.js';
 import { markerOf, tributeTodo, TODO_KEY } from '../game/js/beppe_rules.js';
 import { TODO } from '../game/js/beppe_texts.js';
@@ -238,6 +239,35 @@ ok(insideRoom(0, 0) && !insideRoom(5, 0) && !insideRoom(0, 4.5), 'binnen/buiten'
   ok(!/Visvliet/.test([INVITE.text, INVITE.card.body, OPEN.sub].join(' ')), 'de melding noemt geen Visvliet (dat is een andere plek dan het doel van N3)');
   ok(/westkant/.test(INVITE.text) && /west/.test(String(n3.lead && n3.lead[1])), 'melding en stapregel zeggen allebei: de westkant');
   ok(n3.goal.at[1] < 6.56, 'het doel van N3 ligt ten westen van het centrum (lon < 6.56)');
+}
+
+// --- F3k: de metgezel staat in de kamer, de kamercamera blijft binnen en de wanden zijn dicht -------------------------------------
+{
+  for (const phase of ['levend', 'herinnering']) {
+    const c = companionSpot(phase);
+    const q = keepInRoom(c.x, c.z, 0.32, phase === 'levend' ? [SOLID_BEPPE] : []);
+    ok(insideRoom(c.x, c.z, 0) && Math.hypot(q.lx - c.x, q.lz - c.z) < 1e-6, `metgezel (${phase}): op de vrije vloer, niet in meubels of in Beppe`, `${q.lx.toFixed(2)},${q.lz.toFixed(2)}`);
+    ok(Math.hypot(c.x - SPOTS.enter.x, c.z - SPOTS.enter.z) > 0.7, `metgezel (${phase}): niet op de plek van de speler`);
+    let d = Math.atan2(c.z - cam.pos.z, c.x - cam.pos.x) - cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    ok(Math.abs(d) < Math.atan(Math.tan(cam.fov * Math.PI / 360) * 16 / 9) - 0.1, `metgezel (${phase}): in beeld van de kamercamera`, `${(d * 57.3).toFixed(0)} graden`);
+    ok(Math.hypot(cam.pos.x - c.x, cam.pos.z - c.z) > 1.5, `metgezel (${phase}): niet vlak voor de lens`);
+  }
+  const a = companionSpot('levend');
+  ok(Math.abs(a.face - Math.atan2(BEPPE_AT.z - a.z, BEPPE_AT.x - a.x)) < 1e-9, 'metgezel: kijkt naar Beppe');
+  ok(Math.hypot(BEPPE_AT.x - a.x, BEPPE_AT.z - a.z) < 1.6, 'metgezel: op gespreksafstand van Beppe', `${Math.hypot(BEPPE_AT.x - a.x, BEPPE_AT.z - a.z).toFixed(2)} m`);
+  ok(Math.hypot(SOLID_BEPPE[0] / 2 + SOLID_BEPPE[2] / 2 - BEPPE_AT.x, SOLID_BEPPE[1] / 2 + SOLID_BEPPE[3] / 2 - BEPPE_AT.z) < 0.1, 'BEPPE_AT ligt in haar eigen botsvlak');
+  ok(!insideRoom(COMPANION.out.x, COMPANION.out.z, 0) && COMPANION.out.x > ROOM.hw && Math.hypot(COMPANION.out.x - SPOTS.out.x, COMPANION.out.z - SPOTS.out.z) < 1.5, 'metgezel: na afloop op de veranda naast de speler');
+  const bin = readFileSync(new URL('../game/js/beppe_binnen.js', import.meta.url), 'utf8');
+  ok(/fig\.position\.set\(BEPPE_AT\.x, 0\.06, BEPPE_AT\.z\)/.test(bin), 'Beppe staat waar BEPPE_AT zegt');
+  ok(/companionIn\(w, site\)/.test(bin) && /companionOut\(w, site\)/.test(bin) && /companionOut\(w, null\)/.test(bin), 'de metgezel komt mee naar binnen en weer naar buiten (ook bij wegvallen van de plek)');
+  ok(/w\.companionHold && w\.companionHold !== compHold/.test(bin) && /w\.companionHold === compHold/.test(bin), 'alleen de eigen companionHold wordt gezet en weer vrijgegeven (een missie-hold blijft)');
+  ok(/w\.coop && w\.coop\.remote/.test(bin), 'Samen spelen: een gast verplaatst de computermetgezel van de opener niet');
+  // de kamercamera als camerastand van cinematics.js: updateCinematics zet cameraOverride elk beeld (zonder stand: null) na deze tik
+  ok(/startCameraTake\(TAKE, \(\) => pose/.test(bin) && /stopCameraTake\(TAKE\)/.test(bin) && /cameraTakeActive\(TAKE\)/.test(bin), 'de kamercamera is een camerastand (blijft staan tot de render)');
+  ok(/interior: true/.test(bin), 'de kamercamera telt als binnencamera (geen lift over het dak)');
+  ok(/C\.wall, \{ side: THREE\.DoubleSide \}/.test(bin) && !/side: THREE\.BackSide/.test(bin), 'de wanden en het plafond zijn dicht (dubbelzijdig, zoals interiorbuild3d.js)');
+  const cine = readFileSync(new URL('../game/js/cinematics.js', import.meta.url), 'utf8');
+  ok(/w\.cameraOverride = pose;/.test(cine), 'cinematics.js zet cameraOverride elk beeld (de reden voor de camerastand)');
 }
 
 console.log(bad ? `beppe_visit_test: ${bad} van ${n} mislukt` : `beppe_visit_test: ${n} controles ok`);
