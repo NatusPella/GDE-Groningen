@@ -15,7 +15,12 @@ async function kpMain() {
   const uit = { venster: [innerWidth, innerHeight, devicePixelRatio], punten: {}, start: new Date().toISOString() };
   const NA = K.naSettle || 30; // vaste beelden na een rustige wereld
   // de rij van de verre laag (farlod.js); zie rustig hieronder
-  const verVol = () => { const fl = window.__scene3d && window.__scene3d.farLod; return fl && fl.stats ? fl.stats.queued : 0; };
+  // + wat scene3d.readyCounts nog meer telt en pending() niet: het platteland, water, shaders (zonder de bevolking: die komt en gaat steeds)
+  const verVol = () => {
+    const s3 = window.__scene3d; if (!s3) return 0;
+    if (s3.readyCounts) { try { const rc = s3.readyCounts(world); return (rc.data || 0) + (rc.colliders || 0) + (rc.geometry || 0) + (rc.gpu || 0) + (rc.lod || 0); } catch (e) { /* oudere build */ } }
+    const fl = s3.farLod; return fl && fl.stats ? fl.stats.queued : 0;
+  };
   const want = (p) => !K.only || !K.only.length || K.only.includes(p.id);
   const punten = K.punten.filter(want);
   // 24-11: bij elk beeld de mist (near/far) en de adaptieve stand, zodat een beeld onder last met terugvalmist te herkennen is
@@ -81,7 +86,7 @@ async function kpMain() {
   };
   // De verre laag (farlod.js) bouwt zijn tegels binnen een budget per beeld op de wandklok en telt niet mee in pending(): op een drukke
   // machine was de stad achter ~400 m na de settle nog een lege vlakte, in de ene run wel en in de andere niet (borging2). Dus ook die rij leeg.
-  const verWacht = async () => { let n = 0, kalm = 0; for (; n < 900 && kalm < 15; n++) { await advance({ capture: false }); kalm = verVol() === 0 && pending().total === 0 ? kalm + 1 : 0; if (n % 4 === 3) await sleep(8); } return n; };
+  const verWacht = async () => { let n = 0, kalm = 0; for (; n < 900 && kalm < 15; n++) { await advance({ capture: false }); kalm = verVol() === 0 && pending().total === 0 ? kalm + 1 : 0; if (n % 4 === 3) await sleep(8); } if (n > 15) logc('verre lagen: ' + n + ' beelden, nog ' + verVol()); return n; };
   const rustig = async (label) => { const s = await settle({ frames: 45, max: 2400, label }); s.ver = await verWacht(); for (let k = 0; k < NA; k++) await advance({ capture: false }); return s; };
   const regioVan = (sel) => {
     const el = sel ? document.querySelector(sel) : null;
@@ -146,6 +151,8 @@ async function kpMain() {
     try {
       await resetUi();
       await stilFilm();
+      // willekeur vast per scène: zo hangt een scène (de werkvoortgang op de akker, voetgangers) niet af van de scènes ervoor, ook niet bij --only
+      if (DF && DF.reseedAutoplay) DF.reseedAutoplay();
       releaseCam();
       leave();
       weather(K.weer || 'helder'); clock(K.klok ?? 13);
@@ -234,9 +241,10 @@ async function kpMain() {
         const mode = H.bulkSetMode(bez, ids, 'staff');
         BL.markeer();
         for (let k = 0; k < 4; k++) await advance({ capture: false }); // de dagtik legt de dag van het bezit vast
-        // een vaste speldag (p.dag, standaard 3): de dag na de huidige hing af van hoeveel speltijd er tot hier verstreken was, en met de dag
+        // een vaste speldag (p.dag, standaard 1: dan ploegt de trekker op de akker; op dag 2 werkt het personeel op de wei, op dag 3 is de akker rijp en komt er bij oogsten geen werker in beeld): de dag na de huidige hing af van hoeveel speltijd er tot hier verstreken was, en met de dag
         // verschilden het werk, de gewasstand en de plek van de trekker (borging2); alleen later als het spel al verder is
-        const dag = Math.max(p.dag ?? 3, Math.floor(farm.uren / 24) + 1);
+        const huidigeDag = Math.floor(farm.uren / 24);
+        const dag = Math.max(p.dag ?? 1, huidigeDag + 1);
         farm.uren = dag * 24 + 1;
         for (let k = 0; k < 4; k++) await advance({ capture: false }); // de dagtik van het personeel (staffDayTick) voor de nieuwe dag
         const worked = FW.staffWorkOf(dag);
@@ -245,6 +253,9 @@ async function kpMain() {
         const PCm = await import('/js/percelen.js');
         const job = worked.find((j) => { const d = PCm.perceelDef(j.id); return d && d.soort === 'akker'; }) || worked[0];
         const def = PCm.perceelDef(job.id);
+        // De plek van het veld zoekt het spel de eerste keer zelf (boerderijwereld.js: open land bij het perceel, met wat er dan geladen is) en
+        // bewaart hem; met een vers profiel lag het veld per run tot 260 m anders (borging2). Een vaste plek uit camerapunten.json (p.veld: x, y, hoek).
+        if (Array.isArray(p.veld)) BLV.zetVeldPositie(job.id, { x: p.veld[0], y: p.veld[1], a: p.veld[2] || 0 });
         if (def && RD && Number.isFinite(def.lat)) { const [ax, ay] = RD.wgsToWorld(def.lat, def.lon); placePlayer(ax, ay); hud(false); await rustig(p.id + ' (naar de akker)'); }
         const pos = BB.veldPositie(farm, job.id);
         if (!pos) throw new Error('geen veldpositie voor ' + job.id);
@@ -265,10 +276,15 @@ async function kpMain() {
         const F3 = await import('/js/farmworkers3d.js');
         const st = await rustig(p.id);
         // de planning van de werkers loopt twee keer per seconde (farmworkers3d.js): wacht tot de werker er staat, dan nog vaste beelden
-        let w = 0;
-        for (; w < 180 && !F3.farmWorkerCount(); w++) await advance({ capture: false });
-        for (let k = 0; k < NA; k++) await advance({ capture: false });
-        extra = { settle: st.frames, wachtWerker: w, dag, perceel: job.id, taak: doelW.taak, werkers: plan.length, actoren: F3.farmWorkerCount() };
+        // De werker komt alleen binnen 230 m van de speler (farmworkers.js SPAWN_R). In sommige runs stond de speler na de settle ~250 m verder
+        // (iets in het spel verplaatst hem; findOpenSpawn zoekt maar 40 m): dan zetten we hem terug op de camerapositie (borging2).
+        let w = 0, terug = 0;
+        const bijCamera = () => { if (Math.hypot(player.x - c[0], player.y - c[1]) > 50) { player.x = c[0]; player.y = c[1]; player.vx = 0; player.vy = 0; terug++; } };
+        bijCamera();
+        for (; w < 180 && !F3.farmWorkerCount(); w++) { bijCamera(); await advance({ capture: false }); }
+        for (let k = 0; k < NA; k++) { bijCamera(); await advance({ capture: false }); }
+        const r1 = (v) => Math.round(v * 10) / 10;
+        extra = { settle: st.frames, wachtWerker: w, terug, veld: [r1(pos.x), r1(pos.y), Math.round((pos.a || 0) * 1000) / 1000], doelW: [r1(doelW.x), r1(doelW.y), r1(doelW.heading), r1(doelW.progress ?? NaN)], dag, huidigeDag, perceel: job.id, taak: doelW.taak, werkers: plan.length, actoren: F3.farmWorkerCount() };
         if (!extra.actoren) {
           // waarom niet: het blok van main.js (dagtik, palen, werkers) stap voor stap, met de fout die het spel daar stil wegschrijft (devWarn)
           const diag = [];
@@ -277,6 +293,13 @@ async function kpMain() {
           await stap('markers', async () => (await import('/js/bezitmarker3d.js')).updateBezitMarkers(world, 1 / 60));
           await stap('werkers', () => F3.updateFarmWorkers(world, 0.6));
           diag.push('daarna ' + F3.farmWorkerCount() + ' werker(s)');
+          try {
+            const fb = BLV.getBoerderij(), pl = world.player, dg = Math.floor(fb.uren / 24), wk = FW.staffWorkOf(dg);
+            const pp = wk.length ? FW.planWorkerActors(wk, { x: pl.x, y: pl.y }, { posOf: (id) => BB.veldPositie(fb, id), dayFrac: FW.dayFraction(fb.uren) }) : [];
+            const vp = BB.veldPositie(fb, job.id);
+            diag.unshift('AFST speler-veld ' + (vp ? Math.round(Math.hypot(pl.x - vp.x, pl.y - vp.y)) : '?') + ' speler-doel ' + Math.round(Math.hypot(pl.x - doelW.x, pl.y - doelW.y)) + ' veld-doel ' + (vp ? Math.round(Math.hypot(vp.x - doelW.x, vp.y - doelW.y)) : '?'));
+            diag.push('zelfde boerderij ' + (fb === farm) + ', uren ' + Math.round(fb.uren * 10) / 10 + ', werk dag ' + dg + ': ' + wk.length + ', plan vanaf speler (' + Math.round(pl.x) + ',' + Math.round(pl.y) + '): ' + pp.length + ', veld ' + (vp ? Math.round(vp.x) + ',' + Math.round(vp.y) : 'geen') + ', doel ' + Math.round(doelW.x) + ',' + Math.round(doelW.y));
+          } catch (e) { diag.push('diag FOUT ' + String(e && e.message || e).slice(0, 160)); }
           throw new Error('geen werker gebouwd (' + JSON.stringify(extra) + '): ' + diag.join(' | '));
         }
       } else if (p.soort === 'menu' || p.soort === 'kaart') {

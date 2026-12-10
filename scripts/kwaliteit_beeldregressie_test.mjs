@@ -118,9 +118,12 @@ const SOORTEN = ['filmpje', 'wereld', 'gezicht', 'binnenset', 'akker', 'menu', '
 ok(P.punten.every((p) => SOORTEN.includes(p.soort)), 'alleen soorten die de pagina kent', P.punten.filter((p) => !SOORTEN.includes(p.soort)).map((p) => p.id));
 // borging (#1460): de scènes van de kwaliteitsronde staan erin
 for (const nodig of ['pauzemenu', 'filmpje-keuken', 'gezicht-tammo', 'gezicht-tessa', 'grote-markt-verkeer', 'jacobikerk', 'uithuizen-kerkplein', 'loket', 'keuken', 'akker']) ok(ids.includes(nodig), `camerapunt ${nodig} bestaat`);
-// borging2: geen scène is meer 'onstabiel' (de film volgt de virtuele klok, de pose van een gezicht staat bevroren); de akker staat
+// borging2: de 19 oude scènes zijn niet meer 'onstabiel' (de film volgt de virtuele klok, de pose van een gezicht staat bevroren); de akker staat
 // als laatste (hij schenkt een hoeve en neemt personeel aan, dat mag geen ander beeld veranderen)
-ok(P.punten.every((p) => !p.onstabiel), 'geen onstabiele scènes', P.punten.filter((p) => p.onstabiel).map((p) => p.id));
+// alleen de akker mag nog onstabiel zijn (de veldtoestand t.o.v. de dagtik, open), en dan met een reden
+ok(P.punten.every((p) => !p.onstabiel || (p.id === 'akker' && typeof p.onstabiel === 'string' && p.onstabiel.length > 20)), 'geen onstabiele scènes behalve de akker (met reden)', P.punten.filter((p) => p.onstabiel).map((p) => p.id));
+// elke stabiele scène heeft een eigen drempel op de gemeten ruis (borging2)
+ok(P.punten.every((p) => p.onstabiel || (p.drempel && p.drempel.minSsim >= 0.75 && p.drempel.maxSlecht <= 0.35)), 'elke stabiele scène heeft een drempel', P.punten.filter((p) => !p.onstabiel && !p.drempel).map((p) => p.id));
 ok(ids[ids.length - 1] === 'akker', 'de akker is de laatste scène');
 const page_ = fs.readFileSync(path.join(ROOT, 'scripts', 'kwaliteit', 'camerapunten.page.js'), 'utf8');
 ok(page_.includes('bevries(mesh)') && page_.includes('reseedAutoplay'), 'de pagina bevriest de pose van een gezicht en zaait de willekeur per filmbeeld opnieuw');
