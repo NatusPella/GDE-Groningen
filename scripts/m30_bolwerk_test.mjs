@@ -107,6 +107,14 @@ for (let s = 1; s < ORDER.length; s++) {
     const fp = W.footpath([42586.3, 22884.4], P.bolwerk3, 120, { z: s0.z, ribbon: s0.ribbon });
     ok(s0.z > 2 && !!fp, 'vanaf de kruin van het tweede bolwerk vindt het voetpad de weg naar het derde', fp ? Math.round(fp.length) + ' m' : 'geen');
   }
+  // de poort ligt aan de binnenkant van de Munsterse Poort, niet voorbij de doorgang: daar hielden het maatje, een stoel van het interieur
+  // van het poortgebouw en het walpad erboven de spelbot minutenlang vast (run 10-12)
+  {
+    const mp = map.buildingsNear(P.poort[0], P.poort[1], 40).find((b) => b.name === 'Munsterse Poort');
+    const [x0, y0, x1, y1] = mp ? mp.bounds : [0, 0, 0, 0];
+    const d = mp ? Math.hypot(Math.max(x0 - P.poort[0], 0, P.poort[0] - x1), Math.max(y0 - P.poort[1], 0, P.poort[1] - y1)) : NaN;
+    ok(!!mp && d >= 8, 'de poort ligt voor de doorgang van de Munsterse Poort, niet erin', mp ? Math.round(d) + ' m van het poortgebouw' : 'geen poortgebouw');
+  }
   // de poortklok: over de langste van looproute en GPS-route hooguit 3 m/s nodig (stevig doorlopen), ook op Uitdagend (x0,85)
   const at = src.indexOf("target: bourtangeAt('poort'"), lm = at > 0 ? /limit: (\d+)/.exec(src.slice(at, at + 200)) : null;
   ok(!!lm && meters.poort / (Number(lm[1]) * 0.85) <= 3, `de poortklok (${lm ? lm[1] : '?'} s) vraagt hooguit 3 m/s op Uitdagend`, `${Math.round(meters.poort)} m`);

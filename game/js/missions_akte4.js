@@ -42,14 +42,15 @@ export const PLACES = {
   // F3c (#1485): gemeten op de tegels MET de vaarnet-waterstukken die het spel erbij legt (vaarload.js): de westwal, de tweede en de
   // derde deur lagen in de binnengracht en de noordwal op de rand van een brug (de spelbot liep vast, een speler stond in het water).
   // Nu op droge grond binnen de vesting, met de hele stapcirkel beloopbaar en te voet bereikbaar vanaf het Marktplein
-  // (scripts/bourtange_test.mjs). Westwal en noordwal liggen 74 m lopen uit elkaar (klok 40 s; F3h: 55 s, de GPS-lijn is 164 m), de eerste en de tweede deur 39 m (klok 25 s), de derde 34 m verder.
+  // (scripts/bourtange_test.mjs). Westwal en noordwal liggen 74 m lopen uit elkaar (klok 40 s; F3h: de GPS-lijn is nu 100 m), de eerste en de tweede deur 39 m (klok 25 s), de derde 34 m verder.
   // F3h (#1485): de gracht, de derde deur en het bakkie opnieuw, nu met de loopregels van het spel (relingen, de keerwanden en vangrails van de
   // wallen) en de GPS-route gemeten (scripts/bourtange_test.mjs): de gracht lag aan de overkant van een gracht (de GPS-lijn eindigde 43 m
   // ervoor), de derde deur op de buitenkant van de oostwal (alleen via de kruin, de spelbot bleef op de wal hangen) en het bakkie buiten de
   // buitengracht (1,6 km GPS-route om de vesting heen).
-  // F3h: 13 m naar het oosten, aan de voet van de wal: wie vanaf het oude punt de GPS-lijn naar de gracht volgde, liep over de kruin en stond
-  // voor de vangrail (de lijn stapt daar van de kruin naar de straat); vanaf hier loopt de lijn over de straat (scripts/bourtange_test.mjs)
-  bourtangeWalB: [53.007126, 7.191209], // de noordwal: aan de voet van het noordwestelijke bolwerk
+  // F3h: aan de binnenkant van het noordwestelijke bolwerk, op het pad onder de wal: vanaf het oude punt liep de GPS-lijn naar de gracht
+  // over de kruin en stapte daar door de vangrail naar de straat, en een punt aan de oostvoet lag achter een huis (de laatste rechte
+  // GPS-lijn liep er dwars doorheen). Hier komen de GPS-lijn en de rechte aanloop vrij aan (scripts/bourtange_test.mjs)
+  bourtangeWalB: [53.006862, 7.190796], // de noordwal: de binnenkant van het noordwestelijke bolwerk, 100 m GPS-lijn van de westwal
   bourtangeKruitB: [53.006798, 7.193051], // de tweede deur, 39 m lopen van de eerste
   bourtangeKruitC: [53.006977, 7.193058], // de derde deur, op de binnenplaats aan de kant van de oostwal (20 m lopen van de tweede)
   bourtangeWal: [53.006402, 7.191], // de westwal: het zuidwestelijke bolwerk binnen de gracht
@@ -221,7 +222,7 @@ export function buildAkte4Defs() {
           label: 'Verdedig de westwal tegen het beleg', say: 'Blijf op de wal staan. De kartonnen kogels zijn confetti, maar ze duwen je wel om.',
         },
         // kwaliteitsronde 0.70 (#1485): een eigen klok, zoals de bruggen van M17 (74 m lopen, F3c: ruim op tijd, maar niet treuzelen; de klok volgt de moeilijkheid, missions.js stageLimit)
-        { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, limit: 55, late: 'het bisschopsleger stond eerder op de noordwal',
+        { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, limit: 40, late: 'het bisschopsleger stond eerder op de noordwal',
           label: 'Ren naar de noordwal: daar breekt Berends bisschopsleger door', say: 'Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal, voor het volgende schot.' },
         {
           kind: 'hold', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 12, time: 10, ticks: ['De wal houdt stand. Nog even.'],

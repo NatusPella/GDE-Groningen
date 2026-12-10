@@ -33,7 +33,9 @@ export const BOURTANGE = {
   bolwerk1: [42574, 22729],  // north-east bastion, on the grass inside the point (the rampart runs round it), 16 m from the water
   bolwerk2: [42580, 22889],  // south-east bastion, 18 m from the water
   bolwerk3: [42375, 22792],  // west bastion, the open grass behind its point, 21 m from the water
-  poort: [42498, 22892],     // the Munsterse Poort, where Berend rides in
+  // F3h (#1485): at the inner mouth of the Munsterse Poort, not out past the gate: in the gate passage the companion, a chair of the gate's
+  // interior and the rampart footway overhead held the bot for minutes, and the step circle (9 m) ended just inside the passage
+  poort: [42490, 22868],     // the Munsterse Poort, where Berend rides in
   plein: [42470, 22800],     // the Marktplein, where the snackwagen stands
 };
 export const CHURCH = [42416.8, 22773.3]; // Kerk van Bourtange (landmarkkit.js)
