@@ -85,11 +85,16 @@ try {
   const fake = { parcels: { inRect: (x0, y0, x1, y1) => parcels.inRect(x0, y0, x1, y1), shapeOf: (id) => shapes[id], hasShapes: () => true } };
   const owned = new Set(), added = [], removed = [];
   const scene = new THREE.Scene();
-  const amb = T.createAmbience({ scene, getIndex: () => fake, isOwned: (id) => owned.has(id), groundAt: () => 0, blocked: () => false, busy: () => false, reduced: () => true,
+  const warmed = [];
+  const amb = T.createAmbience({ scene, warm: (o) => warmed.push(o), getIndex: () => fake, isOwned: (id) => owned.has(id), groundAt: () => 0, blocked: () => false, busy: () => false, reduced: () => true,
     makeAnimal: (kind, v, x, y) => ({ kind, x, y }), addAnimals: (l) => { added.push(...l); return true; }, removeAnimals: (l) => { removed.push(...l); } });
   const view = { x: 1350, y: 2000, day: 5, clock: 12 };
   for (let i = 0; i < 4; i++) amb.update(3, view);
   const s1 = amb.stats();
+  // F4g (#1460): de laag ontstaat na de opwarm bij de start: de groep en elke latere plantmesh gaan meteen naar de opwarm
+  ok(warmed[0] === amb.group, 'de laag gaat bij het maken naar de opwarm (env.warm)');
+  const late = amb.group.children.filter((o) => o.isInstancedMesh).slice(4);
+  ok(late.every((m) => warmed.includes(m)), 'elke plantmesh die later bijkomt gaat ook naar de opwarm');
   drawn = s1;
   ok(s1.quads > 0 && s1.quads <= T.QUAD_CAP, 'kavels als stroken, begrensd');
   ok(s1.plants <= T.PLANT_CAP, 'planten begrensd');

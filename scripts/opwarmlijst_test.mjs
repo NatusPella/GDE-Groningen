@@ -141,6 +141,10 @@ const allJs = [];
   ok(h.includes('scene.fog = null') && h.includes('scene.fog = f') && h.includes('withLightRig(!isLightRigOn(), () => precompileNow(d))'), 'de schaduwvariant van een pool compileert zonder mist, in beide lichtstanden, en zet de mist terug');
 }
 
+// --- 5c. de landelijkheid (parcelambience3d.js) ontstaat na de start: haar programma's gaan meteen naar de opwarm ---
+ok(src('parcelambiencelive.js').includes('warm: warmProgramsOf'), 'de landelijkheid krijgt warmProgramsOf mee');
+ok(src('parcelambience3d.js').includes('if (env.warm) env.warm(group);') && src('parcelambience3d.js').includes('if (env.warm) env.warm(m);'), 'de groep en elke nieuwe plantmesh gaan naar de opwarm');
+
 // --- 5b. de treinen: de LOD-niveaus van elke wagen in de opwarmlijst ---
 {
   const R = await import('../game/js/railway3d.js');
