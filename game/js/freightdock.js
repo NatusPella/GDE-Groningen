@@ -134,7 +134,7 @@ export function dockHulp(tr, dock) {
   const ok = dist <= DOCK_REAR_R && Math.abs(wrap(tr.angle - dock.angle)) <= DOCK_ANGLE;
   let tip = 'Achteruit tegen de laaddeur';
   if (ok) tip = 'Stop: je staat tegen de laaddeur';
-  else if (achter < -DOCK_REAR_R) tip = 'Je bent er voorbij, rij naar voren';
+  else if (achter < -DOCK_REAR_R) tip = 'Te ver doorgereden: zet hem een stukje naar voren';
   else if (Math.abs(hoek) > DOCK_ANGLE * 57.3) tip = `Zet de oplegger recht (${Math.abs(hoek)} graden scheef)`;
   else if (Math.abs(opzij) > 1) tip = opzij > 0 ? 'De deur ligt links' : 'De deur ligt rechts';
   return { dist, achter, opzij, hoek, ok, tip };
