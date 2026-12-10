@@ -1068,4 +1068,4 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 ### Bourtange uitgespeeld (F3h, #1485)
 
 - De plekken van M20 en M30, de dammen in het vaarnet en de poortklok (90 s op Normaal) horen bij de missie in de wereld van de host; iedereen ziet dezelfde.
-- De metgezel stapt achter een lopende speler als ze langer dan 1,2 s voor hem staat; dat is de metgezel van wie het spel opende.
+- De metgezel stapt achter een lopende speler als ze langer dan 1,2 s voor die speler staat; dat is de metgezel van wie het spel opende.
