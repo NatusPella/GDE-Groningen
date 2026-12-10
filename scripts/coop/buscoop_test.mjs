@@ -222,4 +222,20 @@ function wereld() {
   bus.speed = 6; lijn.update(0.1, c);
   assert.strictEqual(bc2.vertrokken, true, 'de bus rijdt weg: het venster dicht');
 }
+// F3z (testbank ovgast): het hulpje opent de deuren bij een halte en drukt meteen E; de instappers tellen pas als de deuren open zijn
+{
+  const { w, bus } = wereld();
+  const bc = C.busCoopStart(w, bus, 0);
+  const ride = { phase: 'dwell', doorsOpened: false, pendingEx: { board: 3, alight: 1 } };
+  Object.defineProperty(bus.busBediend, 'ride', { value: ride, writable: true, configurable: true, enumerable: false });
+  bus.busBediend.doorWant = true; // O: de deuren draaien open
+  assert.strictEqual(C.busCoopValideerE(w, 2), true, 'E van het hulpje terwijl de deuren opengaan: geen uitstappen');
+  assert.ok(w.gmsgs.some(([s, t]) => s === 2 && /stappen zo in/.test(t)));
+  assert.strictEqual(C.busCoopValideerE(w, 3), false, 'een passagier zonder taak: E doet wat het altijd deed');
+  ride.doorsOpened = true; nieuweHalte(bc, 3); // de deuren zijn open: de instappers wachten op een kaartje
+  assert.strictEqual(C.busCoopValideerE(w, 2), true); assert.strictEqual(bc.gevalideerd, 1);
+  bus.busBediend.doorWant = false; ride.doorsOpened = true; bc.gevalideerd = bc.wacht; // dicht en klaar: E is weer uitstappen
+  assert.strictEqual(C.busCoopValideerE(w, 2), false);
+  assert.strictEqual(C.deurenGaanOpen(null), false);
+}
 console.log('buscoop_test ok');

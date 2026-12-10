@@ -16,6 +16,7 @@ export const BUSCOOP_TEKST = {
   deur: (open) => (open ? 'Deuren open.' : 'Deuren dicht.'),
   rijdt: 'Sta eerst stil voordat je de deuren opent.',
   niemand: 'Niemand wacht op een kaartje.',
+  instappers: 'De deuren gaan open: de reizigers stappen zo in.',
   gevalideerd: (n, rest) => (rest > 0 ? `Kaartje gevalideerd (${n}). Nog ${rest}.` : `Kaartje gevalideerd (${n}). Iedereen is klaar.`),
   overname: 'De chauffeur is weg: je neemt het stuur over.',
   rem: 'De chauffeur is weggevallen: de bus remt af.',
@@ -96,8 +97,17 @@ export function busCoopActie(world, slot, a) {
 // E van een medespeler: valideert als er kaartjes wachten en hij dat mag; anders false (dan stapt hij uit zoals altijd).
 export function busCoopValideerE(world, slot) {
   const bus = busVan(world, slot), bc = bus && bus.busBediend && bus.busBediend.coop;
+  // F3z (testbank ovgast): het hulpje zet de deuren open en drukt meteen E voor de kaartjes. De deuren draaien nog open, de instappers
+  // van deze halte tellen pas als ze open zijn (busride.js doorsopen): zonder dit was E dan uitstappen en stond het hulpje op de stoep.
+  if (bc && bc.begonnen && deurenGaanOpen(bus.busBediend) && magDeur(bc, slot) && rolVan(bc, slot) !== 'chauffeur') { meld(world, slot, BUSCOOP_TEKST.instappers); return true; }
   if (!bc || !bc.begonnen || !(wachtend(bc) > 0)) return false;
   return busCoopActie(world, slot, 'valideer');
+}
+
+// De deuren gaan open bij een halte en de instappers wachten nog op de open deur (busride.js pendingEx): E is dan geen uitstappen.
+export function deurenGaanOpen(bed) {
+  const r = bed && bed.ride;
+  return !!(bed && bed.doorWant && r && r.phase === 'dwell' && !r.doorsOpened && r.pendingEx && r.pendingEx.board > 0);
 }
 
 // Een halte is afgerond (de deuren zijn dicht en de bus vertrekt): de wereld verdient samen, het volle bedrag voor elke meespeler, zonder
