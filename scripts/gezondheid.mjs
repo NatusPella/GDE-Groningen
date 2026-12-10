@@ -114,7 +114,8 @@ export async function main(argv = process.argv.slice(2)) {
     const deel = Boolean(only);
     const v = G.vergelijk(baseline ? baseline.items : [], r.items, { deel });
     let bijgewerkt = false;
-    if (!flag('geen-baseline') && (flag('accepteer') || G.magBaselineWorden(v))) {
+    // zonder baseline is deze run de eerste meting: die wordt de baseline (het rood staat in het rapport en heet daarna 'blijft rood')
+    if (!flag('geen-baseline') && (flag('accepteer') || !baseline || G.magBaselineWorden(v))) {
       fs.writeFileSync(basePad, JSON.stringify(G.nieuweBaseline(baseline, r.items, { fase, datum, commit, deel })));
       bijgewerkt = true;
     }

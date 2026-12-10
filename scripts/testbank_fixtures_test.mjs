@@ -17,7 +17,8 @@ const bestanden = fs.existsSync(MAP) ? fs.readdirSync(MAP).filter((n) => n.endsW
 
 // schoonFixture haalt machinepaden weg (geen gebruikersnaam in git) en laat de rest staan
 {
-  const s = schoonFixture({ a: 'zie C:\\Users\\iemand\\gde\\x.png en /home/iemand/y', b: [1, 'ok'], c: { d: 'D:/werk/z' } });
+  // 'user' als naam: repo_thuispad_test laat die placeholder door, een echte gebruikersnaam niet
+  const s = schoonFixture({ a: 'zie C:\\Users\\user\\gde\\x.png en /home/user/y', b: [1, 'ok'], c: { d: 'D:/werk/z' } });
   assert.equal(s.a, 'zie <pad> en <pad>');
   assert.deepEqual(s.b, [1, 'ok']);
   assert.equal(s.c.d, '<pad>');
