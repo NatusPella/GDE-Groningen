@@ -163,7 +163,8 @@ export function keepBoatOffShore(map, v, px, py, pa) {
   const nx = v.x, ny = v.y, na = v.angle;
   if (ok(nx, ny, na)) return true;
   for (const [x, y, a] of [[nx, py, na], [px, ny, na], [nx, py, pa], [px, ny, pa], [px, py, na]]) {
-    if (ok(x, y, a)) { v.x = x; v.y = y; v.angle = a; v.speed *= 0.92; return x !== px || y !== py; }
+    // #1460: een draai op de plek (alleen de hoek verandert) is geen botsing; anders keerde drivePlayerBoat de snelheid om en stuiterde een boot langs de kade
+    if (ok(x, y, a)) { v.x = x; v.y = y; v.angle = a; v.speed *= 0.92; return x !== px || y !== py || a !== pa; }
   }
   v.x = px; v.y = py; v.angle = pa;
   return false;
