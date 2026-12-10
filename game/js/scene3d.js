@@ -213,6 +213,7 @@ import { lookBackActive, chaseFollowLerp } from './controls.js';
 import { cameraAspect, cameraVerticalFov, followCameraPose, cameraSnapNeeded, camPushRaysNeeded, pitchForMouse, DEFAULT_PITCH } from './cameraplan.js';
 import { gameBusy } from './busy.js';
 import { compileTarget } from './compiletarget.js';
+import { createLinkPoll } from './linkpoll.js';
 import { programWatch } from './programwatch.js';
 import { withBorrowedSetLightsHidden } from './setlights.js';
 import { withParkedMaterials } from './launchcompile.js';
@@ -1485,8 +1486,11 @@ function programSort(a, b) { return compareOpaque(a, b, progSortOn); }
 // COMPLETION_STATUS), and the guard asked for every draw of every material still linking: with a few dozen programs pending that was most of the
 // frame (66% of the main thread in a profile right after a pool was created). A linked program is remembered; while one is not linked, the
 // question is asked at most every LINK_POLL_MS for all of them, and the answer in between is 'not yet' (its draw waits a frame or two longer).
-const LINK_POLL_MS = 25;
-let linkPollAt = 0;
+// F3m (0.70): one question per LINK_POLL_MS for ALL programs together left a freshly built room invisible for seconds (the office set with ~30
+// new programs got one answer per frame at 4 fps and stood open to the street; F3k saw it in Beppe's room, where DoubleSide or another
+// renderOrder "helped" because that gave an already linked program or an earlier turn). Now a short run of different programs per poll
+// moment (linkpoll.js).
+const linkPollTurn = createLinkPoll();
 // #804: p.isReady() vraagt LINK_STATUS op en dat BLOKKEERT tot de link klaar is
 // (1,5 s gemeten in een draw op a7). KHR_parallel_shader_compile heeft een
 // niet-blokkerende COMPLETION_STATUS_KHR; die vragen we, zodat een draw nooit
@@ -1499,8 +1503,7 @@ function programLinked(p) {
   }
   if (perfOff('linkpoll') || !linkExt) return p.isReady();
   const now = performance.now();
-  if (now < linkPollAt) return false;
-  linkPollAt = now + LINK_POLL_MS;
+  if (!linkPollTurn(p, now)) return false;
   let ready = false;
   try { ready = !!renderer.getContext().getProgramParameter(p.program, linkExt.COMPLETION_STATUS_KHR); } catch (e) { ready = p.isReady(); }
   if (ready) { p._linked = true; return true; }
