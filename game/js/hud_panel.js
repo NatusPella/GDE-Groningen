@@ -1797,11 +1797,13 @@ function updateRegelwidgets(world, kind) {
     if (!limo && !zoek) els.objRegel.hidden = true;
     return;
   }
+  const vracht = egg.eggsVracht || { label: 'Eieren', icoon: 'ei' }; // V3c (#1460): M28 rijdt dozen
+  if (els.rwEggen && els.rwEggenLabel !== vracht.label) { els.rwEggen.verwijder(); els.rwEggen = null; els.rwC = undefined; }
   if (!els.rwEgg) {
     zetAankondiger(announce);
     els.rwEgg = maakWidget('limiet', els.objRegel, { marge: 2, eenheid: 'km/u', label: 'Snelheid', icoon: 'meter' });
-    els.rwEggen = maakWidget('voorraad', els.objRegel, { icoon: 'ei', label: 'Eieren' });
   }
+  if (!els.rwEggen) { els.rwEggen = maakWidget('voorraad', els.objRegel, { icoon: vracht.icoon, label: vracht.label }); els.rwEggenLabel = vracht.label; }
   const kmh = egg.eggKmh | 0, heel = egg.eggsHeel | 0;
   if (kmh === els.rwA && egg.eggLimit === els.rwB && heel === els.rwC && egg.eggsTotaal === els.rwD) return;
   els.rwA = kmh; els.rwB = egg.eggLimit; els.rwC = heel; els.rwD = egg.eggsTotaal;

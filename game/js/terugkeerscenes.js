@@ -6,8 +6,8 @@
 // een andere tak wordt later gewoon extra namen in die lijst.
 //
 // Canon (docs/verhaal/nieuw): Tammo en Tessa zijn verzonnen; de regels zijn droog en klein, nooit een echt merk of
-// echte persoon, nooit leed. Fase 1 ongemakkelijke huisgenoten, fase 2 plagen en een vonk (de kus en het dieptepunt
-// van akte 3 en 4 worden niet genoemd), fase 3 samen, fase 4 na het slot (de vijf woorden komen terug).
+// echte persoon, nooit leed. Fase 1 ongemakkelijke huisgenoten, fase 2 plagen en een vonk (de bijna-kus en het
+// dieptepunt van akte 3 en 4 worden niet genoemd), fase 3 samen (pas na de vijf woorden van M26), fase 4 na het slot (de vijf woorden komen terug).
 //
 // Samen spelen: de scène is van de gastheer; een gast speelt hem niet los (terugkeer.js).
 

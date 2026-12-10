@@ -3,8 +3,10 @@
 //   node scripts/story_pace_test.mjs
 import './node3d.mjs';
 import assert from 'node:assert/strict';
-import { PACE_MILESTONES, PACE_MAX_GAP_HOURS } from '../game/js/story_pace.js';
-import { AREAS } from '../game/js/storysteps.js';
+import { PACE_MILESTONES, PACE_MAX_GAP_HOURS, milestoneCard } from '../game/js/story_pace.js';
+import { AREAS, chapterOf, chapterLabel, CHAPTERS } from '../game/js/storysteps.js';
+import { bouwMoment, MAX_WOORDEN } from '../game/js/bigmoment.js';
+import { STEPS as ARC_STEPS } from '../game/js/storyarc.js';
 import { milestoneGaps, targetGaps, rowsWithoutChains } from './lib/playtime_model.mjs';
 import { CHAIN_STEPS } from '../game/js/career_chains_data.js';
 import { loadLive } from './lib/playtime_live.mjs';
@@ -63,6 +65,33 @@ t('elke mijlpaal heeft een unieke id, een naam en een beloning die het spel kent
     else assert.fail(`${m.id}: onbekende soort ${b.soort}`);
   }
   assert.ok(new Set(PACE_MILESTONES.map((m) => m.beloning.soort)).size === 5, 'alle vijf soorten beloning komen voor (rang, kaart, voertuig, perceel, vergunning)');
+});
+
+// V4c (kwaliteitsronde 0.70): een hoofdstukkaart per mijlpaal, met het hoofdstuk in plaats van een akte-nummer, en zonder beloofde beloning
+t('hoofdstukkaart per mijlpaal: naam, hoofdstuk, past op de kaart, geen akte en geen belofte', () => {
+  for (const m of PACE_MILESTONES) {
+    const ch = chapterOf(m.step);
+    const c = milestoneCard(m.step, ch, (CHAPTERS[ch] || {}).title);
+    assert.ok(c && c.titel === m.naam && c.klein === 'Mijlpaal', m.id);
+    assert.ok(ch == null || c.regelNl.startsWith(ch === 'nazomer' ? 'De nazomer' : `Hoofdstuk ${ch}: `), m.id + ': ' + c.regelNl);
+    assert.ok(!/akte|deel d/i.test(c.regelNl + c.titel), m.id + ' noemt een akte');
+    assert.ok(!c.regelNl.includes(m.beloning.tekst), m.id + ' belooft een beloning die het spel nog niet geeft');
+    const k = bouwMoment({ soort: 'mijlpaal', klein: c.klein, titel: c.titel, regelNl: c.regelNl });
+    assert.ok(k.soort === 'mijlpaal' && !k.schermvullend && k.regelNl.split(/s+/).length <= MAX_WOORDEN && !k.regelNl.endsWith('…'), m.id + ': ' + k.regelNl);
+  }
+  assert.equal(milestoneCard('bestaat-niet'), null);
+});
+t('elke stap heeft een hoofdstuklabel zonder akte-nummer, en de labels lopen op in de volgorde van het verhaal', () => {
+  let vorige = 0;
+  for (const s of ARC_STEPS) {
+    const l = chapterLabel(s.id);
+    assert.ok(l && !/akte|deel d/i.test(l), s.id + ': ' + l);
+    const ch = chapterOf(s.id), nr = ch === 'nazomer' ? 17 : ch;
+    // bekende uitzondering: de kermisrit A2 staat in het plan (storysteps.js) in H10, het verhaal speelt hem na M16 (H13)
+    if (s.id === 'A2') { assert.equal(ch, 10); continue; }
+    assert.ok(nr >= vorige, `${s.id}: hoofdstuk ${ch} na ${vorige}`);
+    vorige = nr;
+  }
 });
 
 console.log(`story_pace_test: ${n - fails}/${n} ok`);

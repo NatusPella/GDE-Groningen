@@ -6,7 +6,7 @@ import { assistTime } from './assistlive.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, scaleTarget, scaleTimeLimit, scaleIncome, storyModeOn } from './difficulty.js'; // #800: de stand schaalt missietijden en vensters
 import { missionStats, fmtTime, failureStats } from './missionstats.js';
-import { eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText } from './eggspeed.js';
+import { eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText, eggVracht } from './eggspeed.js';
 import { createMissionLanes } from './missionlanes.js';
 import { createMissionGates } from './missiongates.js';
 import { REQUIREMENTS, RACE_MIN_TOP, isRaceCar, isCarRide, rideOk, WRONG_RIDE } from './missionrequirements.js';
@@ -85,7 +85,7 @@ import { qteStandVan, bakeRegels } from './qte.js'; // #962: de quicktime-stand 
 import { buildWaitDressing, updateWaitDressing, disposeWaitDressing, tickWaitFigure } from './wachtprops.js';
 import { haakFx } from './sfx/haken.js'; // ronde 4: kleine geluidshaken van de missie-polish
 import { startKaart, toonRegelkaart, meldKaart } from './regelkaart.js'; // bouwsteen: de regelkaart per stap (step.kaart)
-import { maakKort, tikKort, kortPrompt } from './akte1_plan.js'; // M06: korte handelingen die nooit mislukken (step.kort)
+import { maakKort, tikKort, kortPrompt, kortVoorStand } from './akte1_plan.js'; // M06: korte handelingen die nooit mislukken (step.kort)
 import { stingen } from './sfx/stingen.js';
 import { playerOf, slotLines } from './fatbikedodge.js';
 import { slotRij } from './missionbeats.js'; // nasleep-rij op de uitslagkaart (AAA akte 1 en 2)
@@ -954,6 +954,7 @@ function syncPub(world) {
   // #987: het aantal heel gebleven eieren voor de regelwidget (de meter is een percentage; zonder eierental 100 stuks)
   pub.eggsTotaal = pub.eggLimit ? (def.eggs.count || 100) : null;
   pub.eggsHeel = pub.eggLimit && st.eggs != null ? Math.round(st.eggs / 100 * pub.eggsTotaal) : null;
+  pub.eggsVracht = pub.eggLimit ? eggVracht(def) : null; // V3c: M28 rijdt dozen, M09 eieren
   // AAA M10: hoever de achtervolgende limo achter je zit (de afstandsmeter van de HUD); null zonder limo
   const limoS = active && st.stage && st.stage.limo && !st.stage.lost && Number.isFinite(st.stage.limoD) ? st.stage : null;
   pub.limoAfstand = limoS ? Math.round(limoS.limoD) : null;
@@ -1210,6 +1211,17 @@ function juryTier() {
   return order[i];
 }
 
+// V3e (#1460): def.echoRows is een lijst groepen { tag: [label, tekst] }; per groep komt de eerste keuze die eerder in het
+// verhaal werd onthouden ('keuze:<tag>', def.remember) als regel op de uitslag. Geen geld en geen vertakking: de keuze klinkt alleen door.
+export function echoRows(def, on) {
+  const out = [];
+  for (const groep of (def && Array.isArray(def.echoRows) ? def.echoRows : [])) {
+    const hit = Object.keys(groep || {}).find((tag) => on(tag));
+    if (hit && Array.isArray(groep[hit])) out.push(groep[hit]);
+  }
+  return out;
+}
+
 // what a choice or the baking score added to the reward: { amount, text, rows }
 function consequenceAdjust(def) {
   let amount = 0;
@@ -1223,6 +1235,7 @@ function consequenceAdjust(def) {
     amount += (def.tagAdjust && def.tagAdjust[tag]) || 0;
     if (def.tagRows && def.tagRows[tag]) rows.push(def.tagRows[tag]);
   }
+  rows.push(...echoRows(def, choiceOn));
   return { amount, text: amount ? (amount > 0 ? ` en €${amount} bonus` : ` (€${-amount} ingehouden)`) : '', rows };
 }
 
@@ -2606,9 +2619,11 @@ function enterStage(world, def, k) {
   // licht op terwijl de klok loopt, zodat het wachten iets te zien geeft.
   // (#956) In een binnenset staat de kamer zelf al om de speler: geen kring op de vloer.
   // #1485: een timingstap met een wachtfiguur (de bewaker onder de kraankooi van M13) krijgt die figuur ook
-  if ((st.kind === 'hold' || (st.kind === 'timing' && st.wacht) || (st.kort && st.kort.ring)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
+  // V3a (#1460): op de quicktime-stand Normaal speelt M06 het volle tikspel, op Makkelijk en Overslaan de korte handeling (Houd E)
+  S.vol = !!st.kort && !kortVoorStand(st, qteStandVan(getSettings()));
+  if ((st.kind === 'hold' || (st.kind === 'timing' && st.wacht) || (st.kort && st.kort.ring && !S.vol)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
   // De regelkaart (step.kaart) is lokaal en alleen beeld; een stap zonder kaart krijgt niets (startKaart geeft null).
-  S.kaart = st.kaart ? startKaart(st, `${def.id || def.label || 'm'}:${k}`) : null;
+  S.kaart = st.kaart && !S.vol ? startKaart(st, `${def.id || def.label || 'm'}:${k}`) : null;
   if (st.openCam || st.beats) beatStart(world, st, S, st.dressingAt || S.target || S.here); // AAA akte 3 en 4: alleen beeld
   if (st.stars) { world.wanted = Math.max(world.wanted, st.stars); world.wantedDecayTimer = 0; }
   if (st.calm) { world.wanted = 0; world.wantedDecayTimer = 0; }
@@ -3223,8 +3238,8 @@ function updateFireworks(dt, world, def, st, S) {
 // --- H17: the egg meter, from the volkstuin to the stall: no hard braking --------
 // def.eggs.count (M09: sixty eggs): the meter reads as eggs still whole
 function eggText(def) {
-  const n = def.eggs.count;
-  return n ? `${Math.round(chainState().eggs / 100 * n)} van ${n} eieren heel` : `eiermeter ${Math.round(chainState().eggs)}%`;
+  const n = def.eggs.count, vr = eggVracht(def);
+  return n ? `${Math.round(chainState().eggs / 100 * n)} van ${n} ${vr.meervoud} heel` : `${vr.meter} ${Math.round(chainState().eggs)}%`;
 }
 
 function updateEggs(dt, world, def) {
@@ -3252,14 +3267,15 @@ function updateEggs(dt, world, def) {
   if (eggSpeedWarning(eggKmh, eggLimit)) {
     if (!chainState().eggFast) {
       chainState().eggFast = true;
-      world.addMessage(`Te snel: boven ${eggLimit} km/u breken de eieren. Rem rustig.`, 3.5, { kind: 'tip', missie: true, key: 'egg-speed' });
+      world.addMessage(`Te snel: boven ${eggLimit} km/u ${eggVracht(def).breekt}. Rem rustig.`, 3.5, { kind: 'tip', missie: true, key: 'egg-speed' });
     }
   } else if (eggKmh < eggLimit - 6) chainState().eggFast = false;
   // #663: twee waarschuwingen vóór de faalgrens (75, 60, 45; M09 faalt onder 38%)
   for (const lvl of [75, 60, 45]) {
     if (chainState().eggs < lvl && chainState().eggWarn > lvl) {
       chainState().eggWarn = lvl;
-      world.addMessage(lvl > 70 ? `Krak. Achterin breekt een ei. ${eggText(def)}` : lvl > 50 ? `Nog een krat omgegooid en het is omelet. ${eggText(def)}` : `Nog één stoot en de missie mislukt. ${eggText(def)}`, 2.8);
+      const vr = eggVracht(def);
+      world.addMessage(`${lvl > 70 ? vr.krak : lvl > 50 ? vr.nogeen : def.eggs.failAt != null ? 'Nog één stoot en de missie mislukt.' : vr.laatste} ${eggText(def)}`, 2.8);
     }
   }
   if (chainState().eggs <= def.eggs.failAt) fail(world, def, eggFailText(def, chainState().eggs));
@@ -3517,7 +3533,7 @@ function updateStages(dt, world, def) {
       if (rf === 'klaar') { nextStage(world, def); break; }
       if (rf === 'wacht') break;
       if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; }
-      if (st.kort) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
+      if (st.kort && !S.vol) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
       if (updateFuse(dt, world, S.target, world.input)) nextStage(world, def);
       break;
     }
@@ -3529,7 +3545,7 @@ function updateStages(dt, world, def) {
       if (r === 'klaar') { nextStage(world, def); break; }
       if (r === 'wacht') break;
       if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; }
-      if (st.kort) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
+      if (st.kort && !S.vol) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
       if (updateLock(dt, world, S.target)) nextStage(world, def);
       break;
     }
@@ -3551,7 +3567,7 @@ function updateStages(dt, world, def) {
       const r = heistRolStap(world, st, S); // Samen spelen (#438): de kluisrol draait de kluis open
       if (r === 'klaar') { nextStage(world, def); break; }
       if (r === 'wacht') break;
-      if (st.kort) { if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; } if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
+      if (st.kort && !S.vol) { if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; } if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
       if (updateCrack(dt, world, S.target)) nextStage(world, def);
       break;
     }

@@ -48,7 +48,7 @@ for (const key of ['bench', 'sign', 'house', 'gardenBench']) {
   ok(!!p && !(map.buildingsNear && map.buildingsNear(p.x, p.y, 5).length), `${key}: niet in een gebouw`);
   ok(!!p && !(map.onCarriageway && map.onCarriageway(p.x, p.y, 0.5)), `${key}: niet op de rijbaan`);
 }
-ok(!!site && REG.regionAt(site.bench.x, site.bench.y).id === 'groningen' && REG.regionAt(site.house.x, site.house.y).id === 'friesland', 'bankje in Grunn, huis in Friesland');
+ok(!!site && REG.regionAt(site.bench.x, site.bench.y).id === 'groningen' && REG.regionAt(site.house.x, site.house.y).id === 'groningen', 'bankje en huis in Grunn (V5c)');
 // #916/QA: de kaart-marker moet er ook zijn, en de plek wordt ook op het startscherm
 // opgezocht (daar staat world.time stil op 0, dus de herhaalpogingen hebben een echte klok nodig)
 const marker = R.markerOf(site);
@@ -96,7 +96,7 @@ ok(garden.includes('function siteClock()') && garden.includes('performance.now()
   ok(!!live && live.kind === 'beppe' && Math.abs(live.x - X) < 400 && Math.abs(live.y - Y) < 400, 'beppeMapSpot geeft een marker bij de westgrens', JSON.stringify(live && { x: Math.round(live.x), y: Math.round(live.y) }));
   const lp = Object.fromEntries(BG.beppeSpots().map((s) => [s.id, s]));
   ok(!!lp.bankje && REG.regionAt(lp.bankje.x, lp.bankje.y).id === 'groningen', 'de live-plek: bankje in Grunn');
-  ok(!!lp.huis && REG.regionAt(lp.huis.x, lp.huis.y).id === 'friesland', 'de live-plek: huis in Friesland');
+  ok(!!lp.huis && REG.regionAt(lp.huis.x, lp.huis.y).id === 'groningen', 'de live-plek: huis in Grunn (V5c)');
   // #review N355: de plek lag met bankje en Kollum-bord op de verhoogde weg (en
   // met het tuinbankje op het fietspad ernaast). Alle vier de plekken horen op
   // een droge berm te staan, niet op asfalt, helling, fietspad of in het water.

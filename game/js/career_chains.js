@@ -4,7 +4,7 @@
 // veld `ketens`, per speler en niet in de savegame); een oude save zonder profiel kent geen vlaggen, en wie al een ketenstap van een
 // loopbaan speelde (zo'n stap staat dan als gedaan in zijn verhaal) loopt die keten gewoon af.
 // Samen spelen: de vlag en de voortgang zijn per speler (#429); de gast kiest voor zichzelf, een host-wissel verandert niets.
-import { CHAIN_IDS, chainSteps, isChainStep, chainLoopbaanOf, chainEntry } from './career_chains_data.js';
+import { CHAIN_IDS, chainSteps, isChainStep, chainLoopbaanOf, chainEntry, chainFlagOnly } from './career_chains_data.js';
 import { setChainMode } from './storyarc.js';
 import { loadCareerChoiceProfile, saveCareerChoiceProfile } from './career_choice_save.js';
 
@@ -33,8 +33,10 @@ let lazy = null;
 const profileNow = () => (host.profile && host.profile()) || (lazy || (lazy = loadCareerChoiceProfile()));
 
 // Is de keten van deze loopbaan aan? De vlag, of een ketenstap ervan is al gespeeld (een speler die ermee bezig was, loopt hem af).
+// De klusjes van V1b (chainFlagOnly) alleen met de vlag: een save die ze speelde toen ze nog verplicht waren, krijgt de rest niet alsnog.
 export function chainActive(loopbaan) {
   if (chainOn(profileNow(), loopbaan)) return true;
+  if (chainFlagOnly(loopbaan)) return false;
   return chainSteps(loopbaan).some((id) => host.isDone(id));
 }
 // 'Dieper de loopbaan in' (de trigger en het Overzicht): zet de vlag en bewaar; geeft de eerste open ketenstap terug (of null)

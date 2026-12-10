@@ -744,8 +744,9 @@ function contextRows(world, primary) {
   // speler ze allang kent; de HUD noemt de limiet en waarschuwt op tijd.
   const egg = world.mission && world.mission.eggLimit ? world.mission : null;
   if (egg) {
-    rows.push({ id: 'egg-speed', keys: ['W', 'S'], label: `Eierrit · max ${egg.eggLimit} km/u`, desc: 'Vol gas tot de limiet; hard remmen of stoten breekt eieren.', permanent: true, kind: 'tut' });
-    rows.push({ id: 'egg-brake', keys: ['S'], label: 'Zacht remmen', desc: 'Rem vroeg en rustig; een klap kost eieren.', permanent: true, kind: 'tut' });
+    const vr = egg.eggsVracht || {}; // V3c (#1460): M28 rijdt dozen, M09 eieren
+    rows.push({ id: 'egg-speed', keys: ['W', 'S'], label: `${vr.rit || 'Eierrit'} · max ${egg.eggLimit} km/u`, desc: vr.ritUitleg || 'Vol gas tot de limiet; hard remmen of stoten breekt eieren.', permanent: true, kind: 'tut' });
+    rows.push({ id: 'egg-brake', keys: ['S'], label: 'Zacht remmen', desc: vr.remUitleg || 'Rem vroeg en rustig; een klap kost eieren.', permanent: true, kind: 'tut' });
   }
   const armed = isRangedWeapon(world.weapon);
   if (world.trainDriving) {

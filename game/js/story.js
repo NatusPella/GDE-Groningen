@@ -57,6 +57,9 @@ import { getSideJobList } from './sidejobs.js';
 import { sideJobPlek } from './bijbaananker.js';
 import { applySwitchHook } from './karakterbonus.js';
 import { stepPay } from './story_pay.js';
+import { milestoneCard } from './story_pace.js';
+import { chapterOf as planChapterOf, CHAPTERS as PLAN_CHAPTERS, chapterLabel } from './storysteps.js';
+import { showBigMoment, rijdendVan } from './bigmoment.js';
 import { getGaragesForRender } from './garages.js';
 import { inHomeFlat, getHomeForRender, flatStage, homeSpawnPoint, setVerhaalThuisBron, stepOutForCutscene, backUpAfterCutscene } from './home.js';
 import { stepPlaysAtHome } from './spawnbinnen.js';
@@ -95,6 +98,7 @@ import { isWaitKey, waitInfo } from './waitstep.js';
 import { groepAkkoord } from './coopgroep.js';
 import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
 import { playerBusy } from './busy.js';
+import { freeSwapBlock, otherOfDuo, FREE_SWAP_KEY, FREE_SWAP_HINT } from './freeswap.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
 import { recapLinesFor } from './storyrecap.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
@@ -162,7 +166,7 @@ function freshState() {
 }
 
 function freshRuntime() {
-  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null };
+  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, milestonePending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null };
 }
 
 const STORY_VALID = { ttl: 300, step: true };
@@ -466,6 +470,12 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   const stepEuro = scaleIncome(stepPay(step));
   if (!quiet && !skipped && stepEuro > 0) { world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
+  // V4c: de hoofdstukkaart bij een mijlpaal van story_pace.js, één keer per speler (vlag), niet bij overslaan of een migratie
+  if (!quiet && !skipped) {
+    const ch = planChapterOf(step.id);
+    const card = milestoneCard(step.id, ch, (PLAN_CHAPTERS[ch] || {}).title || '');
+    if (card && !state.flags.has('mijlpaal:' + card.id)) { state.flags.add('mijlpaal:' + card.id); rt.milestonePending = card; }
+  }
   if (!quiet && step.kind === 'activity' && step.done) {
     // "Even onderduiken": the scene and text of the option the player picked
     const shown = step.goal && step.goal.type === 'hideout' ? hideoutStep(step, rt.base) : step;
@@ -914,7 +924,8 @@ function playRecap(part) {
   const fallback = recapPlace((open.find(([p]) => p !== 'studio') || ['Grote Markt'])[0]);
   return playCinematic({
     id: 'story-recap', priority: 2, duration: at + 0.4, pause: true, letterbox: true, skippable: true, hideHud: true,
-    kicker: P.date ? partNumber(part) : `Eerder in ${SERIES}`, title: P.name || P.title, cardFor: 3.2,
+    // V4c: geen akte-nummer meer (de delen lopen sinds de hoofdstuklijn door elkaar: "Deel 4" kwam na "Akte 5")
+    kicker: `Eerder in ${SERIES}`, title: P.name || P.title, cardFor: 3.2,
     lines: lines.map(({ speaker, text, at: a, dur }) => ({ speaker, text, at: a, dur, radio: true })),
     onStart: () => { studio = openStudio(); },
     onEnd: () => { if (studio) studio.dispose(); studio = null; },
@@ -1231,6 +1242,25 @@ function swapCharacter(w, want) {
   if (p.character === want) return;
   if (c && c.character === want) c.character = p.character;
   p.character = want;
+}
+
+// V5f: vrij wisselen buiten missies ({B}), niet in Samen spelen (freeswap.js). De keuze blijft staan tot een stap met een
+// eigen personage (step.player) begint; aan het eind van het gebouwde verhaal geldt de laatste keuze (rt.lastPlayer).
+export function tryFreeSwap(w) {
+  const p = hoofdspeler(w);
+  if (!p || w.paused || isCinematicActive() || w.pendingRespawn) return false;
+  const step = rt.cur;
+  const b = playerBusy(w);
+  const why = freeSwapBlock({
+    coop: !!(w.coopRole || (w.coop && w.coop.fixedChars)), busy: b.busy || isMissionActive(), busyWhy: b.busy ? b.why : 'mission',
+    activity: !!w.activiteitKar, stepPlayer: step && !step.end ? step.player || null : null, current: p.character, ragdoll: !!p.ragdoll,
+  });
+  if (why) { w.addMessage(why, 2.5, { key: 'free-swap' }); return false; }
+  swapCharacter(w, otherOfDuo(p.character));
+  rt.lastPlayer = p.character;
+  flash();
+  w.addMessage(`${displayName(charName(p.character))} neemt het over`, 2.5, { key: 'free-swap' });
+  return true;
 }
 
 // The step's character, once nothing else is going on: the swap happens at
@@ -1600,6 +1630,11 @@ export function updateStory(dt, w) {
       const kiss = kissUnlockedNow();
       if (kiss && w.kissUnlocked === false) w.addMessage('Nieuw: geef elkaar een kusje met {K}', 4, { key: 'kiss-unlock' });
       w.kissUnlocked = kiss;
+      // V5f: één keer per spel, na de eerste missie, de uitleg van vrij wisselen (niet in Samen spelen, niet midden in iets)
+      if (!w.coopRole && state.done.has('M01') && !state.flags.has(FREE_SWAP_HINT) && !isMissionActive() && !isCinematicActive() && !playerBusy(w).busy) {
+        state.flags.add(FREE_SWAP_HINT);
+        w.addMessage('Nieuw: wissel buiten missies tussen Tammo en Tessa met {B}', 5, { key: 'free-swap-hint' });
+      }
     }
   }
   if (w.devInvuln) { w.health = 100; if (w.pendingRespawn && !w.pendingRespawn.busted) w.pendingRespawn = null; }
@@ -1623,6 +1658,7 @@ export function updateStory(dt, w) {
     maybeOfferHelp(w, o.id, state.fails[o.id] || 0);
   }
   updateCharacter(w);
+  if (w.input && w.input.wasPressed && w.input.wasPressed(FREE_SWAP_KEY) && !w.coopRole) tryFreeSwap(w);
   updateStoryTalk(dt, w);
   updateStoryFun(dt, w, step, rt.base);
   updateStoryEikea(dt, w, step, rt.base);
@@ -1638,6 +1674,12 @@ export function updateStory(dt, w) {
     const part = rt.recapPending;
     rt.recapPending = null;
     if (playRecap(part)) { state.flags.add('recap:' + part); rt.leadAt = w.time + LEAD_DELAY; }
+  }
+  // V4c: de hoofdstukkaart wacht tot het kalm is (na de missiebanner en de scène van de stap); alleen in het eigen spel (eigen: true)
+  if (rt.milestonePending && !isMissionActive() && !isCinematicActive() && !isBannerUp() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
+    const c = rt.milestonePending;
+    rt.milestonePending = null;
+    showBigMoment({ soort: 'mijlpaal', klein: c.klein, titel: c.titel, regelNl: c.regelNl, rijdend: rijdendVan(w), eigen: true });
   }
   // Loopbaan-keuzemomenten: toon de keuzekaart wanneer het kalm is (#1393)
   if (rt.careerChoicePending && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
@@ -2035,7 +2077,7 @@ export function getStoryView() {
     return { end: true, part: step ? step.end : 'kop', title, ending, done, total: avail.length };
   }
   return {
-    end: false, id: step.id, part: step.part, partTitle: PARTS[step.part].title, kind: step.kind, title: step.title,
+    end: false, id: step.id, part: step.part, partTitle: chapterLabel(step.id) || PARTS[step.part].title, kind: step.kind, title: step.title,
     lead: step.lead ? `${who(step.lead[0])}: ${step.lead[1]}` : '', canSkip: canSkipCurrent(), fails: state.fails[step.id] || 0,
     skipPlan: canSkipCurrent() ? getSkipPlan() : null,
     skipLabel: step.kind === 'mission' ? 'Sla deze missie over, verder met het verhaal' : 'Sla deze stap over, verder met het verhaal',

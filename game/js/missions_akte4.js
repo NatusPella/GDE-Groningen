@@ -47,6 +47,8 @@ export const PLACES = {
   bourtangeKruit: [53.00711, 7.1928],
   bourtangePoort: [53.005, 7.19065],
   zuidhornOverweg: [53.2486, 6.4087],
+  // V3b (#1460): de volgende overweg westwaarts (OSM-knoop 48276785, railway=level_crossing), ca. 320 m langs het spoor
+  zuidhornSpoorWest: [53.24901, 6.40399],
   tinusSchuur: [53.2506, 6.4110],   // the barn on the north edge of Zuidhorn (the same spot as SCHUUR in missions_akte5.js)
 };
 
@@ -94,6 +96,8 @@ export function buildAkte4Defs() {
       onFoot: true,
       costRow: ['Ontdekt', 'Jelle had de bal al op 12 augustus'],
       tagAdjust: { 'sluip-top': 100, argwaan1: -50, argwaan2: -100 },
+      // V3e (#1460): hoe de intake liep komt terug op de uitslag van de finale (M26 echoRows), zonder vertakking
+      remember: ['argwaan1', 'argwaan2'],
       tagRows: { 'sluip-top': ['Sluipen', 'Langs alle drie de camera\'s, zonder één piep'], argwaan1: ['Intake', 'De accountmanager twijfelde en liep mee'], argwaan2: ['Intake', 'Twee foute antwoorden: de beveiliging liep mee'] },
       start: spot('wiebelwerk'),
       say: 'Wiebelwerk, websites met karakter. Wij zijn klant.',
@@ -289,7 +293,8 @@ export function applyAkte4(list) {
   // #666: de wagonkeuze (auto of bal) blijft hangen als 'keuze:bal'; in de volgende missie (M22) staat
   // dan eerst de kras van de wagon op de Escapade, met een eigen doel en tekst. De andere keuze blijft
   // bewust smaak. De vlag reist mee met de save en met de gast (coopsave), zodat iedereen hetzelfde ziet.
-  fj.remember = ['bal'];
+  // V3e (#1460): beide antwoorden blijven hangen; de finale (M26 echoRows) noemt wat je koos, zonder vertakking
+  fj.remember = ['bal', 'auto'];
   const luik = list.find((d) => d.label === 'Een luik erin');
   if (luik && Array.isArray(luik.stages) && !luik.stages.some((q) => q.ifTag === 'bal')) {
     luik.stages.unshift({
@@ -301,6 +306,13 @@ export function applyAkte4(list) {
   fj.timeLimit = null;
   fj.stages = [
     { kind: 'goto', target: ll('zuidhornOverweg', { label: 'De overweg bij Zuidhorn' }), mode: 'any', radius: 30, label: 'Naar de overweg bij Zuidhorn: daar stopt de trein om middernacht', say: 'Mems appje: de trein met de rode auto stopt om middernacht bij de overweg in Zuidhorn.', talk: { ids: ['M21.2'], delay: 3 } },
+    // V3b (#1460, aanbeveling eigenaar): de speler haalt de Escapade nog in. De trein trekt op als je aankomt; ren of rij
+    // langs het spoor naar de volgende overweg, waar hij nog stapvoets gaat. Te laat = opnieuw vanaf de overweg.
+    {
+      kind: 'goto', target: ll('zuidhornSpoorWest', { label: 'De volgende overweg', snap: 'walk' }), mode: 'any', radius: 14, limit: 75,
+      late: 'de trein reed weg met de Escapade',
+      label: 'Haal de trein in: hij trekt al op', say: 'Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.',
+    },
     {
       // #962: over de wagons is een korte actie-QTE (drie rondes), geen verhaalpoort:
       // een misser kost de tag en wat tijd, niet de missie.

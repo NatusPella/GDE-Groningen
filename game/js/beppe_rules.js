@@ -6,13 +6,16 @@
 // The tribute stands on the western road out of Grunn, where it leaves the
 // province on its way to Kollum: the last bench of Grunn on the Groningen
 // verge (its plaque says "Goed ite!"), a direction sign to Kollum, and
-// Beppe's house with its garden just over the border in Friesland.
+// Beppe's house with its garden just inside the province, the last house of
+// Grunn before the border (V5c, kwaliteitsronde 0.70: the house lies within the
+// province, as the dossier decided on 28-11; until then it stood 22 m over the
+// border in Friesland).
 //
 // Anchor: the 'friesland' world end (worldends.js) sits where the western road
 // runs off the edge of the province's data. That data edge lies far into
 // Friesland; the edge guard lets the player cross the real provincial border up
 // to the buffer the data supports (worldedge.js borderByData: at least 200 m),
-// so the house 22 m over the border is inside the playable strip. The game
+// so the whole place is inside the playable strip. The game
 // walks the same road back from that world end to the real border and puts the
 // place there, so the player can reach it. Assumption documented for the issue:
 // the tiles around the spot are not built in this worktree (game/world is not
@@ -38,7 +41,7 @@ export const TRIBUTE = {
 export const TODO_KEY = TODO.key;
 
 // Metres and angles: the bench and the sign on the Groningen verge just before
-// the border, Beppe's house and garden a little over it. Everything is an
+// the border, Beppe's house and garden a little further inside (houseOut < 0). Everything is an
 // offset from the point where the road centre crosses the border (`out` is the
 // unit direction from Groningen into Friesland). The side offsets grow with
 // the road: a wide road keeps the bench off the asphalt.
@@ -57,7 +60,7 @@ export const LAYOUT = {
   signSide: 6.2,         // just off the asphalt: a sign on a bridge verge must stay on the verge
   arrivalR: 38,          // the arrival card when the player comes this close
   hintR: 160,            // the road-sign card: the player is on the way (from the border, #916)
-  houseOut: 22,          // Beppe's house: this far past the border
+  houseOut: -40,         // Beppe's house: this far inside the border (negative = Groningen side), behind the last bench
   houseSide: 15,         // ... and at least this far off the road
   gardenBenchIn: 5.6,    // the garden bench: this far in front of the house (towards the road)
   gardenBenchSide: 5.2,  // ... and this far to its side: in the front garden, not on a path
@@ -203,7 +206,7 @@ export function crossingAhead(at, dir, { regionOf, max = 5000, step = 4 } = {}) 
 // `houseShift` does the same for the house and its garden (default: the same
 // shift). The border itself stays the border. The N355 at Visvliet bridges the
 // Lauwers: the bench and the sign have to move inward to the Groningen bank,
-// while the house stays just over the border on the Frisian bank. `spread`
+// and so may the house (it is on the Groningen side too). `spread`
 // widens the side offsets (1 = the base verge), for a raised road whose slope
 // owns more than its asphalt. a is the facing angle in map coordinates for a
 // group whose local +x points that way (the same convention as
@@ -264,17 +267,17 @@ export function layoutTribute({ border, ux, uy, hw = 3, side = 0, dry = null, sh
 // bridge, a quay, a raised dyke or built up, so try a little along the road on
 // both sides and widen the verge a step at a time before giving up.
 // `free(x, y)` says whether a spot is clear (no water, no building, no
-// carriageway) and `regionOf(x, y)` which province it is in: bench and sign
-// stay in Groningen, house and garden in Friesland. `road(x, y)` (optional)
+// carriageway) and `regionOf(x, y)` which province it is in: the whole place
+// (bench, sign, house and garden) stays in Groningen. `road(x, y)` (optional)
 // says whether a spot is on the carriageway or its slope; a site with a spot on
 // the road is never chosen, not even as the fallback (the N355 at Visvliet left
 // the bench and the Kollum sign on the asphalt through the old fallback). The
 // bench and the sign may shift along the road independently of the house
 // (`shifts` vs `houseShifts`): at a border bridge the near pair moves inward to
-// the Groningen bank while the house stays just over the border. Pairs are
+// the Groningen bank, and the house finds its own dry spot behind it. Pairs are
 // tried from the smallest total shift, so a place only moves as far as needed.
 // The first fit wins; a shifted place keeps its own border, so the cards still
-// speak of "net over de grens". `clear(site)` (optional) judges the whole
+// speak of "vlak voor de grens". `clear(site)` (optional) judges the whole
 // place, e.g. the garden that reaches out from the house: a site that fails it
 // is skipped. When nothing fits, a dry off-road site is preferred over a wet
 // one (the place still never stands on the roadway). Returns null only without
@@ -306,8 +309,8 @@ export function chooseTributeSite({ border, ux, uy, hw = 3, dry = null, free = n
         if (free && !spots.every((p) => free(p.x, p.y))) continue;
         if (regionOf && !(regionOf(site.bench.x, site.bench.y) === 'groningen'
           && regionOf(site.sign.x, site.sign.y) === 'groningen'
-          && regionOf(site.house.x, site.house.y) === 'friesland'
-          && regionOf(site.gardenBench.x, site.gardenBench.y) === 'friesland')) continue;
+          && regionOf(site.house.x, site.house.y) === 'groningen'
+          && regionOf(site.gardenBench.x, site.gardenBench.y) === 'groningen')) continue;
         return site;
       }
     }

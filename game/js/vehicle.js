@@ -4,6 +4,7 @@ import { airSmokes, airBurns } from './aircraftdamage.js';
 import { minAfstand } from './coopfoci.js';
 import { project as projectOnLine, stepRunner, pointAt as linePointAt } from './busroutes.js';
 import { assistDamage } from './assistlive.js';
+import { rijSchade } from './karakterbonus.js';
 import { closestPointOnSegment, normalizeAngle, clamp, lerp, pointInPolygon, inMapWater, WATER_Y, keepBoatOffShore, frameDecay } from './util.js';
 import { waterClearance } from './waterindex.js';
 import { shallowWater, waterPolyAt, BRIDGE_DRY } from './waterlevels.js';
@@ -1250,6 +1251,9 @@ const HORSE_KNOCKED_HEALTH = 30;
 const HORSE_SOFT = 0.35; // een paard is zacht: de auto die het raakt krijgt zoveel van de schade
 const isMountHorse = (v) => v._mount === 'horse' && v.driver !== 'player';
 
+// Tammo rijdt (karakterbonus.js, V5e): zijn eigen voertuig krijgt minder klapschade. Het personage van dit apparaat; een klap
+// zonder wereld (landing, muur) gebruikt het laatst bekende personage.
+let rijKarakter = null;
 function applyImpactDamage(v, dmg, playerInvolved, world) {
   if (dmg <= 0 || v.wrecked) return;
   if (v.disabled) { v.burnLeft -= dmg * 0.06; return; }
@@ -1258,7 +1262,8 @@ function applyImpactDamage(v, dmg, playerInvolved, world) {
     if (dmg >= HORSE_KNOCK_DAMAGE) v.health = Math.min(v.health, HORSE_KNOCKED_HEALTH);
     return;
   }
-  if (v.driver === 'player') dmg = assistDamage(dmg) * vehicleDamageFactor() * PLAYER_CRASH_DAMAGE; // #1169: Schade aan je voertuig (Standaard: 1); x2 sinds 0.70
+  if (world) rijKarakter = (hoofdspeler(world) || {}).character || rijKarakter;
+  if (v.driver === 'player') dmg = assistDamage(dmg) * vehicleDamageFactor() * PLAYER_CRASH_DAMAGE * rijSchade(rijKarakter); // #1169: Schade aan je voertuig (Standaard: 1); x2 sinds 0.70
   if (valtOm(v, dmg)) valOm(v); // #1018: een fiets zonder rijder valt om en ligt tot hij rechtgezet wordt
   // een politicauto op vijf sterren heeft een pantser (#436): hij houdt meer
   // klappen voordat de speler hem stuk rijdt

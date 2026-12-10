@@ -59,8 +59,15 @@ export function buildAkte5Defs({ map, walk, drive }) {
           label: 'Rijproef: slalom door de modder, eerst links', say: 'Gas, sturen, niet vastlopen. Henk wil zien dat de achteras het houdt.',
         },
         {
+          // V3d (#1460, aanbeveling eigenaar): Durk en Douwe willen de Escapade nog een keer; ze rijden in Jelles trekker-limo
+          // achter je aan (de achtervolger van M10). Blijf voor: zitten ze drie tellen op je bumper, dan begint de proef opnieuw.
           kind: 'goto', target: { at: SLALOM[1], snap: 'drive', label: 'Tweede bocht' }, mode: 'vehicle', radius: 20, stop: 0, mud: true,
-          label: 'Rijproef: nu rechts, en niet vastlopen', say: 'Houd de snelheid erin. In de modder zakt hij weg als je stilstaat.',
+          label: 'Rijproef: nu rechts, en Durk en Douwe voorblijven', say: 'Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.',
+          pursuer: {
+            model: identityModel('jelle_limo'), name: 'Durk en Douwe', behind: 55, cruise: 11, caught: 6, caughtFor: 3, shake: 140, close: 20,
+            fail: 'Durk en Douwe staan naast de Escapade. Ze willen hem weer. Opnieuw, en blijf ze voor',
+            closeText: 'Durk en Douwe zitten op je bumper!', lostText: 'Durk en Douwe rijden zich vast in de berm.',
+          },
         },
         {
           kind: 'goto', target: { at: MODDER, snap: 'drive', label: 'De modder' }, mode: 'vehicle', radius: 24, stop: 0,
@@ -214,6 +221,11 @@ export function applyAkte5(list) {
     ontzet.bakeBonus = { top: 600, goed: 200, mager: 0 };
     ontzet.tagAdjust = { 'duiven-top': 200, 'straten-dicht': 150 };
     ontzet.tagRows = { 'duiven-top': ['Duiven', 'De wolk stond precies voor de voorruit'], 'straten-dicht': ['Colonne', 'De bus, de trekker en de scooter sloten de straten af'] };
+    // V3e (#1460): keuzes van eerder in het verhaal klinken door op de uitslag (zonder geld en zonder vertakking)
+    ontzet.echoRows = [
+      { argwaan2: ['Wiebelwerk', 'De beveiliging van Wiebelwerk staat in het publiek. Hij klapt niet.'], argwaan1: ['Wiebelwerk', 'De accountmanager staat in het publiek en noteert alles.'] },
+      { bal: ['De wagon', 'Berend telt de kras van de wagon nog steeds.'], auto: ['De wagon', 'Geen kras op de Escapade. Berend vond niets om te tellen.'] },
+    ];
     ontzet.bakeRows = { top: ['Jury', 'Vijf van de vijf: foutloos gebakken'], goed: ['Jury', 'Vier van de vijf'], mager: ['Jury', 'Drie van de vijf: rommelig gebakken'] };
     ontzet.start = { ...ontzet.start };
     fire.label = 'Houd de kraam heel tegen het vuurwerk van Durk en Douwe';
