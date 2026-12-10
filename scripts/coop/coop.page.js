@@ -2404,6 +2404,9 @@ const PHASES = {
       const rondes0 = c.round, geldVoorRit = w.money;
       let deelBasis = null; const oudDeel = w.coopBijbaanBeloning; if (typeof oudDeel === 'function') w.coopBijbaanBeloning = (id, basis, ...rest) => { if (id === 'taxi') deelBasis = Math.floor(basis); return oudDeel(id, basis, ...rest); }; // het volle loon dat elke meespeler krijgt (completeRound deelt het)
       let opgehaald = false;
+      // diagnose: wanneer en waarom zit de gast niet meer in de taxi (borging2: de gast bleef bij de sprong achter)
+      const gastSpoor = []; let wasIn = !!(g && g.inVeh === v);
+      const volg = setInterval(() => { const nu = !!(g && g.inVeh === v); if (nu !== wasIn && gastSpoor.length < 8) gastSpoor.push({ t: Math.round(performance.now()), in: nu, hostIn: p.inVehicle === v, gx: g ? Math.round(g.x) : null, vx: Math.round(v.x), neer: !!(g && g.neerTot != null), fase: d.phase }); wasIn = nu; }, 50);
       if (d.from && d.from.road) {
         for (let i = 0; i < 60 && d.phase === 'pickup'; i++) { zet(d.from.road); await sleep(250); }
         opgehaald = d.phase === 'ride';
@@ -2414,6 +2417,8 @@ const PHASES = {
         for (let i = 0; i < 60 && c.round === rondes0 && !c.ended; i++) { zet(d.to.road); await sleep(250); }
       }
       await sleep(1500);
+      clearInterval(volg);
+      log('samenbaan-gastspoor', { spoor: gastSpoor, gastInEind: !!(g && g.inVeh === v) });
       if (typeof oudDeel === 'function') w.coopBijbaanBeloning = oudDeel;
       log('samenbaan-rit', { opgehaald, rondes: c.round - rondes0, hostGeld: Math.round(w.money - geldVoorRit), hostGeldTotaal: Math.round(w.money - geld0), deelBasis, meldingen: msgs.slice(-4), fase: d.phase });
       qaKijk(v.x, v.y, 0.8); await sleep(400); shot('samenbaan-host-afgezet');
