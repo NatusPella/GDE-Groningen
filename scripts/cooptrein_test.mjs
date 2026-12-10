@@ -469,10 +469,16 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   pressed.add('c');
   C.gastTreinTik(gw, 1 / 60);
   ok(gw.trainCam.inside === true && gw.trainCam.eye, 'C nog eens: weer binnen');
-  // de tweede gast staat in de tweede wagen; een trein die achteruit rijdt kijkt de andere kant op
-  gw.coopNet.session.slot = 2; gt.cab = -1; gw.coopTreinKijk.yaw = 0; gw.coopTreinKijk.pitch = 0;
+  // de camera volgt de wagen waar de gastheer het lichaam neerzet (het snapshot): hier wagen 2
+  gw.coopTreinKijk.yaw = 0; gw.coopTreinKijk.pitch = 0;
+  const in2 = L.carPoint(gt.cars[1], 1, 0); gw.player.x = in2.x; gw.player.y = in2.y;
   C.gastTreinTik(gw, 1 / 60);
-  ok(gw.trainCam.car === 1 && TI.wantedCars(gw, gt).includes(1), 'gast 2 kijkt vanuit wagen 2');
+  ok(gw.trainCam.car === 1 && TI.wantedCars(gw, gt).includes(1), 'het lichaam staat in wagen 2: de gast kijkt vanuit wagen 2');
+  ok(C.gastWagen(gt, { x: gt.cars[0].x + 30, y: gt.cars[0].y + 30 }, 1) === C.staPlek(gt, 1).car, 'een lichaam naast de trein: de wagen uit zijn plek');
+  // een trein met de cabine achteraan (cab -1): de eerste gast staat in de cabinewagen en kijkt naar die kop
+  gt.cab = -1;
+  ok(C.staPlek(gt, 1).car === 1 && C.staPlek(gt, 2).car === 0, 'cabine achteraan: gast 1 in de laatste wagen, gast 2 ervoor');
+  C.gastTreinTik(gw, 1 / 60);
   const oog3 = lokaal(gt, 1, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y), kijk3 = lokaal(gt, 1, gw.trainCam.eye.lookAt.x, gw.trainCam.eye.lookAt.y);
   ok(Math.abs(oog3.lz) < L.AISLE && Math.abs(oog3.lx) < 17 / 2, 'ook binnen zijn eigen wagen');
   ok(kijk3.lx < oog3.lx - 9, 'met de kop aan de andere kant');

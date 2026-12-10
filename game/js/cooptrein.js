@@ -71,11 +71,18 @@ function plekOpTrein(t, slot) {
 // en staat geen reiziger, treinlayout.js passengers), met de hoogte van de vloer boven het spoor. Eerst stond het lichaam
 // in het midden van de wagen op de grond, onder de vloer: de gastheer zag de gast nooit in de trein en de volgcamera van
 // de gast werd door de romp tegen de buitenkant gedrukt. Een wagen zonder binnenste (goederentrein): het midden, op de grond.
-// Gastheer (treinTick) en gast (gastTreinCam) rekenen dezelfde plek uit, zonder extra veld in het trein-bericht.
+// De eerste gast staat in de wagen van de cabine (achter de wand van de machinist), de volgende in de wagens erachter.
+// De gast rekent dezelfde plek uit met de wagen waar de gastheer zijn lichaam neerzet (gastWagen), zonder extra veld in het
+// trein-bericht: de cabinekant van de trein van de gastheer kent de gast niet.
 export function staPlek(t, slot) {
   const cars = t && t.cars;
   if (!cars || !cars.length) return null;
-  const i = Math.max(0, (Number(slot) || 1) - 1) % cars.length;
+  const k = Math.max(0, (Number(slot) || 1) - 1) % cars.length;
+  return staPlekIn(t, t.cab < 0 ? cars.length - 1 - k : k);
+}
+export function staPlekIn(t, i) {
+  const cars = t && t.cars;
+  if (!cars || !cars[i]) return null;
   const cl = t.cfg && Array.isArray(t.cfg.segments) ? trainLayout(t.cfg)[i] : null;
   if (!cl) return { car: i, lx: 0, lz: 0, vloer: 0 };
   const lx = (cl.saloon[0] + cl.saloon[1]) / 2;
@@ -247,10 +254,28 @@ function zetGastCam(world, t, walk) {
 // dezelfde als de machinist bij de gastheer (traindrive.js syncRider zonder cabine). Puur: zet alleen world.trainCam.
 const kijkVan = (world) => world.coopTreinKijk || (world.coopTreinKijk = { yaw: 0, pitch: 0, buiten: false });
 const eigenSlot = (world) => { const n = world && world.coopNet; return (n && n.session && n.session.slot) || 1; };
+// De wagen van de gast: waar de gastheer zijn lichaam neerzet (het snapshot zet het eigen lichaam in die wagen). Nog geen
+// lichaam in een wagen (het eerste snapshot na het instappen): de wagen uit de plek, zoals bij de gastheer.
+export function gastWagen(t, body, slot = 1) {
+  const cars = t && t.cars;
+  if (!cars || !cars.length) return -1;
+  if (body && Number.isFinite(body.x) && Number.isFinite(body.y)) {
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < cars.length; i++) {
+      const car = cars[i]; if (!car || !Number.isFinite(car.x)) continue;
+      const a = car.angle || 0, dx = body.x - car.x, dy = body.y - car.y;
+      const langs = Math.abs(dx * Math.cos(a) + dy * Math.sin(a)), dwars = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
+      if (langs <= (car.len > 0 ? car.len : 17) / 2 + 0.5 && dwars <= TREIN_HALF_WID + 0.2 && Math.hypot(dx, dy) < bd) { bd = Math.hypot(dx, dy); best = i; }
+    }
+    if (best >= 0) return best;
+  }
+  const sta = staPlek(t, slot);
+  return sta ? sta.car : -1;
+}
 
 export function gastTreinCam(world, t, input = null, dt = 1 / 60) {
   if (!world) return null;
-  const sta = t && t.cars ? staPlek(t, eigenSlot(world)) : null;
+  const sta = t && t.cars ? staPlekIn(t, gastWagen(t, hoofdspeler(world), eigenSlot(world))) : null;
   const car = sta && t.cars[sta.car];
   if (!car || !Number.isFinite(car.x) || !Number.isFinite(car.y)) { world.trainCam = null; return null; }
   const k = kijkVan(world);

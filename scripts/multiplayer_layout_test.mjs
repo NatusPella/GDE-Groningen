@@ -88,6 +88,22 @@ t('#875: de wedstrijdkaart hangt onder de HUD-strook in plaats van op 18%', () =
   assert.match(wedstrijd, /font-size:14px;line-height:1\.35/);
 });
 
+t('F4e (#1460): het label van het wachtwoordveld loopt niet uit zijn vak, ook niet met grote tekst', () => {
+  const samenCss = lees('../game/js/samenspelen.css');
+  // het pauzemenu geeft .m-inp een inktrand met even zware specificiteit en wordt later geladen: Samen spelen zet hem
+  // met een zwaardere regel uit, ook bij focus, zodat het label niet over een rand zonder binnenruimte loopt
+  const geenKader = regel(samenCss, '#pause-menu.gm .pm-samen .m-inp, #pause-menu.gm .pm-samen .m-inp:focus-within');
+  const heeft = (r, d) => assert.ok(r.includes(d), `verwacht "${d}" in: ${r}`);
+  heeft(geenKader, 'box-shadow: none'); heeft(geenKader, 'background: none');
+  heeft(regel(pauseCss, '#pause-menu.gm .m-inp'), 'box-shadow: inset'); // de rand van het pauzemenu bestaat nog (anders is deze regel overbodig)
+  // het label staat op een eigen regel en breekt af; de invoer mag krimpen en heeft geen vaste minimale breedte meer van 13em
+  const label = regelMet(samenCss, ':is(#pause-menu .pm-samen, .coop-hold) .m-inp .ss-label', /flex:/);
+  for (const d of ['flex: 1 1 100%', 'overflow-wrap: anywhere', 'white-space: normal', 'min-width: 0']) heeft(label, d);
+  const invoer = regel(samenCss, ':is(#pause-menu .pm-samen, .coop-hold) .m-inp :is(.coop-wachtwoord, .coop-lijst-zoek)');
+  heeft(invoer, 'min-width: min(10em, 100%)'); heeft(invoer, 'width: auto');
+  assert.doesNotMatch(label + invoer, /nowrap|text-overflow/, 'geen afkappen');
+});
+
 // ----- de lobby getekend: klein scherm en groot scherm
 function fakeRoot() {
   const r = { innerHTML: '', listeners: {} };
