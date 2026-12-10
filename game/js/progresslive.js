@@ -9,7 +9,10 @@
 import { getStorySteps } from './story.js';
 import { getAchievementSummary } from './achievements.js';
 import { getOverzicht } from './gebiedenlive.js';
-import { combineProgress } from './progress.js';
+import { combineProgress, collectedCounts } from './progress.js';
+import { getSaveSet, uniqueCount, EIERBAL_TOTAL } from './achievements.js';
+import { FINDS, SET_VERZAMEL, SET_GEHEIM } from './regioleven.js';
+import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 
 export { progressText } from './progress.js';
 
@@ -24,7 +27,7 @@ function liveStoryCounts() {
   }
 }
 
-// De tellingen van alle vier de onderdelen.
+// De tellingen van alle vijf de onderdelen.
 function progressCounts() {
   const uit = { verhaal: liveStoryCounts() };
   try { const a = getAchievementSummary(); uit.prestaties = { done: a.done, total: a.total }; } catch (e) { /* nog niet geladen */ }
@@ -37,6 +40,15 @@ function progressCounts() {
       uit.gebieden = { done: klaar, total: totaal };
     }
   } catch (e) { /* de kaart laadt nog */ }
+  // #1460: wat je verzamelt (eierballen, streekvondsten, herkenningsalbum)
+  try {
+    const vondsten = new Set([...getSaveSet(SET_VERZAMEL), ...getSaveSet(SET_GEHEIM)]);
+    uit.verzameld = collectedCounts([
+      { done: getSaveSet('eierballen').size, total: EIERBAL_TOTAL },
+      { done: FINDS.filter((f) => vondsten.has(f.id)).length, total: FINDS.length },
+      { done: uniqueCount('herkenningspunten'), total: HERKENNINGSPUNTEN.length },
+    ]);
+  } catch (e) { /* nog niet geladen */ }
   return uit;
 }
 
