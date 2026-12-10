@@ -29,9 +29,11 @@ const foundIds = () => {
   return out;
 };
 
-export function updateRegioLeven(dt, w) {
+// De nieuwsticker (#202) op het eigen scherm. Ook bij een gast (S15, #1474): updateGameplay draait voor hem niet, maar de feiten van
+// de ticker zijn er wel (de sterren via de gedeelde stand, de bruggen via de extra wereld van wie het spel opende, de evenementen via
+// de kalender in de gastlus); coopgastlokaal.js roept dit elk beeld aan. Elke speler heeft zijn eigen rij en lezer.
+export function updateNieuws(dt, w) {
   if (!w || !hoofdspeler(w)) return;
-  updateExploration(dt, w); // #825: de streken die deze speler ontdekt (per speler, eigen profiel)
   nieuwsNow += dt;
   if (!nieuws) nieuws = createNieuwsLink(1 + Math.floor(Math.random() * 1e6));
   // kwaliteitsronde 0.70 (S6): de ticker haalt pas een regel uit de rij als hij hem kan tonen (tijdens een missie ging het nieuws
@@ -45,6 +47,12 @@ export function updateRegioLeven(dt, w) {
     const n = tikNieuws(nieuws, w, nieuwsNow, { regio, plaats: sk ? sk.name : 'Groningen' }, nieuwsEnv);
     if (n) showCard(w, { kind: 'tip', kicker: n.bron, title: n.item.lezer, body: n.item.tekst, duration: 9, key: 'nieuws-' + Math.round(nieuwsNow), voice: false });
   }
+}
+
+export function updateRegioLeven(dt, w) {
+  if (!w || !hoofdspeler(w)) return;
+  updateExploration(dt, w); // #825: de streken die deze speler ontdekt (per speler, eigen profiel)
+  updateNieuws(dt, w);
   // passers-by talk to each other in bubbles (straatpraat.js, #190): also during a mission or a job (it is
   // ambient), not in a cutscene, a minigame or a respawn, and not from a fast vehicle
   const pv = hoofdspeler(w).inVehicle;

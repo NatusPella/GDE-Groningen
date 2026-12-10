@@ -23,6 +23,8 @@ import { updateExploration, tryViewpointInteract } from './explorationlive.js';
 import { updateVerkenningGast } from './achievementtracker.js';
 import { updatePhoneFeed } from './phonefeed.js';
 import { updateSikkomFeed } from './sikkomfeed.js';
+import { updateNieuws } from './regiolevenrt.js';
+import { tryAaien, updateAaien } from './aaien.js';
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
@@ -78,11 +80,13 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (!world.pigeonMode && !world.heliRun && !world.balloonRide) { // zoals in updateGameplay
     try { updateSikkomFeed(dt, world); updatePhoneFeed(dt, world); } catch (e) { /* de telefoon is bijzaak: de gastlus loopt door */ }
   }
+  try { updateNieuws(dt, world); } catch (e) { /* het nieuws is bijzaak */ } // S15 (#1474): de nieuwsticker ook bij een gast, met de wereld van wie het spel opende
   const input = world.input;
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)
   if (!input || world.paused || isShopOpen()) { world.coopAanvalKnop = false; world.coopZichtKnop = false; world.scoped = false; return false; } // geen aanval vanuit een menu of winkel
   updateExploration(dt, world); // #825: een gast ontdekt op zijn eigen scherm, in zijn eigen profiel
+  try { updateAaien(dt, world); } catch (e) { /* aaien is bijzaak */ } // S15 (#1474): een aai bij een gast loopt op zijn eigen scherm
   try { updateVerkenningGast(dt, world); } catch (e) { /* verkennen is bijzaak: de rest van de gastlus moet doorlopen */ } // #1464: kaart, wijken, album
   const n0 = world.coopNet;
   gastWapenTik(world, dt, (ev) => { try { if (n0 && n0.role === 'client' && n0.session && n0.session.sendEvent) n0.session.sendEvent(ev); } catch (e) { /* de verbinding is er even niet */ } }); // je wapen en je aanvalsknop (#434)
@@ -113,6 +117,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
   if (tryActivityInteractGast(world)) { input.consume('e'); input.consume('f'); return true; } // een lokale activiteit start; de andere geven een melding
+  if (tryAaien(world)) return true; // S15 (#1474): een kat of hond van wie het spel opende aaien; lokaal, het dier daar verandert niet
   if (tryViewpointInteract(world)) { input.consume('e'); input.consume('f'); return true; } // #825: een uitkijkpunt onthult de streek
   const zit = gastZitKeuze(world); // een vrije zitplek dichtbij: de gastheer zet hem erop, als niemand er al zit (#1400)
   if (zit) { input.consume('e'); input.consume('f'); return gastZit(world, zit); }

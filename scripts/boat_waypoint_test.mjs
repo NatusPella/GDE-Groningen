@@ -52,6 +52,23 @@ ok(local && !local.net && local.pts.length >= 2 && local.length > 250, 'without 
 const hop = T.boatTrip(ctx, [100, 3], [180, -3], { net: planNet('sloep') });
 ok(hop && !hop.net && hop.length < 150, 'a short hop is the local search', hop && `${hop.length}`);
 
+// ---- S15 (#1486): a goal beside water the net does not join leads to the nearest point the boat can reach, not to "Geen vaarroute"
+{
+  // canal A along y = 0 (x 0..3000, a fixed 1.8 m bridge on its western half), and canal B along y = 400, not joined to A
+  const two = V.createVaarNet({
+    nodes: [[0, 0, 'haven', 'West'], [1500, 0, 'kruising', ''], [3000, 0, 'haven', 'Oost'], [0, 400, 'haven', 'Vijver'], [800, 400, 'kruising', '']],
+    edges: [[0, 1, 1500, 4, 18, [0, 0, 15000, 0]], [1, 2, 1500, 4, -1, [15000, 0, 15000, 0]], [3, 4, 800, 4, -1, [0, 4000, 8000, 0]]],
+    hubs: {},
+  });
+  const k = V.nearestReachable(two, [100, 3], [600, 380], 'sloep');
+  ok(k && Math.abs(k.y) < 0.01 && Math.abs(k.x - 600) < 1, 'nearestReachable: the point of the reachable canal nearest the goal, not the other canal', JSON.stringify(k));
+  const far = V.nearestReachable(two, [2800, 3], [200, 380], 'sloep');
+  ok(far && Math.abs(far.x - 200) < 1, 'a sloep reaches past the bridge', JSON.stringify(far));
+  const tall = V.nearestReachable(two, [2800, 3], [200, 380], 'skutsje');
+  ok(tall && Math.abs(tall.x - 1500) < 1, 'a skutsje (2.6 m) stops at the low bridge', JSON.stringify(tall));
+  ok(V.nearestReachable(two, [100, 3000], [600, 380], 'sloep') === null, 'off the net: null (the old message)');
+}
+
 // ---- the real net: from the inner city to places on water and beside it
 const real = V.createVaarNet(JSON.parse(fs.readFileSync(new URL('../game/vaarnet.json', import.meta.url), 'utf8')));
 const near = (x, y, r) => !!V.nearestOnNet(real, x, y, r);
@@ -92,6 +109,29 @@ ok(R.berthFor(map, 100000, 100000) === null, 'a goal on dry land has no berth');
 // ---- the planner exported to the GPS: without a net it is the local search, with one the net
 const trip = R.planBoatTrip(map, [A.x, A.y], [A.x + 60, A.y + 10], 'sloep');
 ok(trip === null || trip.pts.length >= 2, 'planBoatTrip on the city map answers (route or null)');
+
+// ---- S15 (#1486): on the city map, a goal at water the vaarnet does not join gets a route to the nearest quay the boat can reach
+{
+  V.setSharedNet(real);
+  let probe = null;
+  for (const w of map.water) {
+    if (!w.bounds || !w.pts || w.pts.length < 4) continue;
+    const cx = (w.bounds[0] + w.bounds[2]) / 2, cy = (w.bounds[1] + w.bounds[3]) / 2;
+    if (Math.hypot(cx - A.x, cy - A.y) > 3000 || !R.berthFor(map, cx, cy, 400)) continue;
+    if (V.nearestOnNet(real, cx, cy, 250)) continue; // on or beside the net: not the case
+    if (R.planBoatTrip(map, [A.x, A.y], [cx, cy], 'sloep')) continue;
+    probe = [cx, cy]; break;
+  }
+  ok(!!probe, 'the city has water the vaarnet does not join (a pond, a moat)');
+  if (probe) {
+    const k = R.planBoatToNearest(map, [A.x, A.y], probe, 'sloep');
+    ok(k && k.r && k.r.pts.length >= 2, 'planBoatToNearest: a boat route instead of none', probe.join(','));
+    ok(k && dist(k.r.pts[k.r.pts.length - 1], [k.at.x, k.at.y]) < 2 && k.at.d < dist([A.x, A.y], probe), 'it ends at the reachable point nearest the goal', k && JSON.stringify(k.at));
+    ok(k && /dichtstbijzijnde kade/.test(k.text) && !/Geen vaarroute/.test(k.text), 'with a hint, not the error', k && k.text);
+  }
+  ok(R.planBoatToNearest(map, [A.x, A.y], [A.x + 5, A.y + 5], 'sloep') === null, 'already at the nearest point: no detour (the old message)');
+  V.setSharedNet(null);
+}
 
 console.log(`${n} checks, ${fails} failed`);
 process.exit(fails ? 1 : 0);

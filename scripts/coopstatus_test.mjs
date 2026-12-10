@@ -186,10 +186,9 @@ t('#683: elke deels-activiteit heeft een bewuste keuze en het groeipad noemt ech
     // een volgende stap is pas geldig als er iets te bouwen is; host-only noemt wat er nu niet kan
     if (k.route === 'host-only') assert.ok(k.kandidaat && k.nodig, id + ': wat een volgende stap zou zijn');
   }
-  // S3 (#1474): telefoon en meldingen lopen lokaal bij een gast, de nieuwsticker nog niet
-  assert.equal(S.samenStatus('activiteit', 'telefoon'), 'deels');
-  assert.equal(S.deelsKeuzeVan('telefoon').route, 'lokaal');
-  assert.match(S.deelsKeuzeVan('telefoon').nodig, /ticker/);
+  // S3 (#1474): telefoon en meldingen lopen lokaal bij een gast; S15: de nieuwsticker ook (coopgastlokaal.js updateNieuws, nieuwslink_test)
+  assert.equal(S.samenStatus('activiteit', 'telefoon'), 'werkt');
+  assert.equal(S.deelsKeuzeVan('telefoon'), null, 'telefoon werkt: geen deels-keuze meer');
   assert.equal(S.deelsKeuzeVan('discgolf'), null, 'een werkende activiteit heeft geen deels-keuze');
   assert.equal(S.deelsKeuzeVan('bestaatniet'), null);
   assert.equal(S.deelsKeuzeVan(null), null);

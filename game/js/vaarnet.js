@@ -397,3 +397,35 @@ export function planVaarRoute(net, from, to, kind, { snapMax = 500, speed = 5 } 
   const length = Math.round(lenOf(pts, 0, pts.length - 1));
   return { pts: stableRoute(pts), length, wait, etaS: Math.round(length / speed + wait), nodes: ids };
 }
+
+// The point of the net nearest `to` that a boat kind can reach from `from` (S15, #1486). A goal beside water the net does not
+// join (a pond, a moat, a canal behind a fixed low bridge) gave "Geen vaarroute gevonden"; the GPS now leads to this point
+// (a quay of the water the player is on) and the player walks the last bit. Flood over the edges the kind can sail from the
+// edge nearest `from`; of every edge reached, the point nearest `to`. -> { x, y, d (to `to`) } or null (from is off the net).
+export function nearestReachable(net, from, to, kind, { snapMax = 500 } = {}) {
+  const s = snapOpen(net, from[0], from[1], kind, snapMax);
+  if (!s) return null;
+  const seen = new Uint8Array(net.nodes.length), edges = new Set([s.edge]), stack = [s.edge.a, s.edge.b];
+  while (stack.length) {
+    const u = stack.pop();
+    if (seen[u]) continue;
+    seen[u] = 1;
+    for (const e of net.nodes[u].edges) {
+      if (!edgeOpen(e, kind)) continue;
+      edges.add(e);
+      const v = e.a === u ? e.b : e.a;
+      if (!seen[v]) stack.push(v);
+    }
+  }
+  let best = null;
+  for (const e of edges) {
+    const P = e.pts || [[net.nodes[e.a].x, net.nodes[e.a].y], [net.nodes[e.b].x, net.nodes[e.b].y]];
+    for (let i = 0; i + 1 < P.length; i++) {
+      const ax = P[i][0], ay = P[i][1], dx = P[i + 1][0] - ax, dy = P[i + 1][1] - ay, L2 = dx * dx + dy * dy || 1e-9;
+      const t = Math.max(0, Math.min(1, ((to[0] - ax) * dx + (to[1] - ay) * dy) / L2)), px = ax + dx * t, py = ay + dy * t;
+      const d = Math.hypot(px - to[0], py - to[1]);
+      if (!best || d < best.d) best = { x: px, y: py, d };
+    }
+  }
+  return best;
+}
