@@ -379,5 +379,18 @@ t('kwaliteitsronde 0.70: zegt de host J op de bezorgbaan van een gast, dan telt 
   assert.equal(S.quitSideJob(1), true);
 });
 
+t('kwaliteitsronde 0.70: een ronde met reeks: false (de krantenstapel in de container) betaalt, maar de reeks begint opnieuw', () => {
+  const s = sessie(1); s.step(2); S.updateSideJobs(0, s.hw);
+  let c = null;
+  assert.equal(S.startSideJobVoorTest({ ...NEPBAAN, start: (cc) => { c = cc; return true; } }, 0), true);
+  S.rondSideJobVoorTest(0, { base: 60 }); S.rondSideJobVoorTest(0, { base: 60 });
+  assert.equal(c.streak, 2);
+  const voor = s.hw.money;
+  S.rondSideJobVoorTest(0, { base: 30, reeks: false });
+  assert.ok(s.hw.money > voor, 'de ronde betaalt');
+  assert.equal(c.streak, 0, 'de reeks begint opnieuw');
+  S.quitSideJob(0);
+});
+
 console.log(`sidejobcontext_test: ${n} tests ok`);
 

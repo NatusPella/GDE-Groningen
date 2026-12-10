@@ -272,7 +272,7 @@ export function initSideJobs(w) {
     stop: () => { const G = eigenGastBaan(w); if (G) return !!(w.coopBijbaanStop && w.coopBijbaanStop()); return quitSideJob(); },
     // samen spelen (#452, coopbijbaan.js): een gast vraagt een baan te starten, helpt in de baan, en ziet bij welk startpunt hij staat
     startVoor: (id, slot) => startOpVerzoek(id, slot),
-    helperActie: (slot, x, y, owner = 0) => helperActie(slot, x, y, owner),
+    helperActie: (slot, x, y, owner = 0, snelheid = 0) => helperActie(slot, x, y, owner, snelheid),
     spotBij: (x, y) => spotBij(x, y),
     // per speler (#492): heeft deze plek een eigen dienst, welk doel hoort erbij, en stoppen
     activeVoor: (slot) => !!contexts.van(slot),
@@ -378,10 +378,10 @@ function startOpVerzoek(id, slot) {
 }
 // Een hulpactie van een gast in een lopende baan (een krant gooien vanaf zijn plek); de baan beslist of dat kan.
 // De baan van de gast is zijn eigen context (#492); zonder owner is het de dienst van de host.
-function helperActie(slot, x, y, owner = 0) {
+function helperActie(slot, x, y, owner = 0, snelheid = 0) {
   const c = contextVan(owner);
   if (!c || c.ended || !c.job.helperActie) return false;
-  try { return !!c.job.helperActie(c, { slot, x, y }); } catch (e) { crash(e, c); return false; }
+  try { return !!c.job.helperActie(c, { slot, x, y, snelheid: Number.isFinite(snelheid) ? Math.abs(snelheid) : 0 }); } catch (e) { crash(e, c); return false; }
 }
 // Het startpunt waar iemand staat (voor een gast die E drukt), of null.
 function spotBij(x, y) {
@@ -520,6 +520,7 @@ function completeRound(c, res = {}) {
   c.earned += total;
   c.streak++;
   c.round++;
+  if (res.reeks === false) c.streak = reeksNaTegenslag(c.streak, 'lui'); // a round that does not count for the run (the newspaper stack in the container): the run starts over
   if (res.flawless === false) c.flawless = false;
   if (host) {
     const r = rec(c.job.id);

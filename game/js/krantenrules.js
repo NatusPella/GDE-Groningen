@@ -35,20 +35,29 @@ export const WORP_LOON = { bus: 4.5, mat: 2.7, gemist: 0 };
 export const RONDE_VAST = 8;
 
 // Het loon van een ronde: wat de worpen opleveren en de vaste vergoeding. `bus`, `mat` en `gemist` zijn aantallen.
-// De fooi is voor wie alles in de brievenbus kreeg.
-export function rondeLoon({ bus = 0, mat = 0, gemist = 0 }) {
+// `opnieuw` is het aantal worpen dat mis ging en met een reservekrant over is gedaan (kwaliteitsronde 0.70).
+// De fooi is voor wie alles in één keer in de brievenbus kreeg.
+export function rondeLoon({ bus = 0, mat = 0, gemist = 0, opnieuw = 0 }) {
   const huizen = bus + mat + gemist;
   const base = RONDE_VAST + bus * WORP_LOON.bus + mat * WORP_LOON.mat;
-  const tip = huizen >= 3 && bus === huizen ? 8 + huizen : 0;
-  return { base, tip, huizen, perfect: huizen > 0 && bus === huizen, schoon: gemist === 0 };
+  const perfect = huizen > 0 && bus === huizen && !(opnieuw > 0);
+  const tip = huizen >= 3 && perfect ? 8 + huizen : 0;
+  return { base, tip, huizen, perfect, schoon: gemist === 0 };
 }
 
+// Een worp in de border of op straat (kwaliteitsronde 0.70): met een reservekrant op de stapel mag die brievenbus opnieuw
+// ('opnieuw'); is de stapel op, dan blijft hij gemist ('gemist').
+export const naMis = (stapel) => (stapel > 0 ? 'opnieuw' : 'gemist');
+
 // De luie weg: de hele stapel in de papiercontainer bij de vijver. Betaalt iets minder dan een nette ronde met een paar
-// raak gegooide kranten, geen fooi, en telt niet als foutloos.
+// raak gegooide kranten, geen fooi, en telt niet als foutloos. Wat al bezorgd was (`worpen`, kwaliteitsronde 0.70) betaalt
+// zijn eigen worploon; alleen de rest van de wijk gaat tegen het luie tarief. Zonder worpen is het het oude bedrag.
 export const LUI_FACTOR = 0.55;
-export function luiLoon(huizen) {
-  const netjes = rondeLoon({ bus: Math.ceil(huizen / 2), mat: Math.floor(huizen / 2) }).base;
-  return { base: Math.max(1, Math.round(netjes * LUI_FACTOR)), tip: 0 };
+export function luiLoon(huizen, worpen = {}) {
+  const bus = worpen.bus || 0, mat = worpen.mat || 0, gemist = worpen.gemist || 0;
+  const rest = Math.max(0, huizen - bus - mat - gemist);
+  const lui = (RONDE_VAST + Math.ceil(rest / 2) * WORP_LOON.bus + Math.floor(rest / 2) * WORP_LOON.mat) * LUI_FACTOR;
+  return { base: Math.max(1, Math.round(lui + bus * WORP_LOON.bus + mat * WORP_LOON.mat)), tip: 0 };
 }
 
 // De dikte van de stapel: een ronde heeft huizen + een paar reserve.
@@ -101,6 +110,7 @@ export const MIS_LINES = ['In de border. De buurman vindt hem wel.', 'Over de he
 export const TE_VER = ['Nog te ver weg voor een worp.', 'Dichterbij. Verder dan achttien meter gooit niemand.'];
 export const KLAAR_NETJES = ['Alles bezorgd.', 'Wijk gedaan.', 'Elke bus gehad.'];
 export const GEEN_STAPEL = 'De stapel is op. Naar de volgende wijk.';
+export const NOG_EEN_KEER = 'Pak een reservekrant en probeer die bus nog eens.';
 
 export const pickFrom = (arr, rand = Math.random) => arr[Math.floor(rand() * arr.length) % arr.length];
 

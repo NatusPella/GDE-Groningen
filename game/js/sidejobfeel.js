@@ -32,7 +32,8 @@ export function tempoBonus(pay, timeLeft, budget) {
 export const tempoTekst = (t) => (t ? `${t.label} +€${t.bonus}` : '');
 
 // soort: 'pech' (the game had no round for you, or the round is paid another way): the streak stays;
-// 'aanrijding' (a pedestrian stepped in front of you): half is left; anything else (you walked away): gone.
+// 'aanrijding' (a pedestrian stepped in front of you): half is left; anything else (you walked away, or 'lui': a paid round
+// that does not count for the run, like the newspaper stack in the container): gone.
 export function reeksNaTegenslag(streak, soort) {
   const s = Math.max(0, Math.floor(streak) || 0);
   if (soort === 'pech') return s;
