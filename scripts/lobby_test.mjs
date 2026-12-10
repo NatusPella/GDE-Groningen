@@ -313,9 +313,17 @@ t('Spel starten: uit zolang je alleen bent, aan met minstens twee spelers; een g
   const GATE = { ...APP, startGate: true };
   const wacht = L.view(run(GATE, { t: 'kies', rol: 'host' }, { t: 'route', route: 'kamer' }, { t: 'akkoord' }, { t: 'code', code: 'ABC' }));
   const startWacht = wacht.buttons.find((b) => b.act === 'start-spel');
-  assert.ok(startWacht && startWacht.disabled, 'alleen jij: Spel starten staat uit'); assert.match(wacht.lines.join(' '), /minstens twee spelers/);
+  assert.ok(startWacht && startWacht.disabled, 'alleen jij: Spel starten staat uit');
+  // F3z (#1460): de uitleg staat bij de grijze knop (startInfo, de regel naast de knop) en op de knop zelf, niet alleen achter Meer info
+  assert.match((wacht.startInfo || {}).hint || '', /minstens twee spelers/, 'alleen jij: de regel bij de knop zegt waarom hij grijs is');
+  assert.match(startWacht.uitleg || '', /minstens twee spelers/, 'alleen jij: de grijze knop draagt zijn uitleg (tooltip en voorlezer)');
+  assert.ok(wacht.startInfo.hint.length <= 70, 'de hint past in het tekstbudget van de wizard (HINT_MAX)');
+  assert.equal(wacht.lines.filter((l) => /minstens twee spelers/.test(l)).length, 0, 'niet twee keer dezelfde uitleg');
+  assert.equal(L.view(run({ ...APP, startGate: false }, { t: 'kies', rol: 'host' }, { t: 'route', route: 'kamer' }, { t: 'akkoord' }, { t: 'code', code: 'ABC' })).startInfo, null, 'zonder starthek geen hint');
   const host = (n) => L.view(L.reduce(run(GATE, { t: 'kies', rol: 'host' }, { t: 'status', status: 'ok' }), { t: 'spelers', lijst: lijst(n), max: 8 }));
   assert.equal(host(1).buttons.find((b) => b.act === 'start-spel').disabled, true);
+  assert.match(host(1).buttons.find((b) => b.act === 'start-spel').uitleg, /minstens twee spelers/, 'ook in de wachtkamer met één speler zegt de knop waarom');
+  assert.equal(host(2).buttons.find((b) => b.act === 'start-spel').uitleg, '', 'een knop die aan staat heeft geen uitleg-tooltip');
   assert.equal(host(2).buttons.find((b) => b.act === 'start-spel').disabled, false);
   const verloren = L.view(L.reduce(run(GATE, { t: 'kies', rol: 'host' }, { t: 'status', status: 'ok' }), { t: 'spelers', lijst: lijst(2).map((p) => ({ ...p, verbinding: p.slot ? 'lost' : 'ok' })), max: 8 }));
   assert.equal(verloren.buttons.find((b) => b.act === 'start-spel').disabled, true, 'een weggevallen speler telt niet mee');

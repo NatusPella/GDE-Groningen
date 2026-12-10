@@ -309,4 +309,23 @@ t('HTML: de wachtkamer van wie het spel opende toont altijd of de sessie privé 
   assert.doesNotMatch(render(m), /sw-staat">(?:(?!<\/p>)[^])*Privé/, 'openbaar: niet meer als privé gemarkeerd');
 });
 
+t('F3z: alleen jij in de wachtkamer: de grijze Spel starten zegt waarom (regel bij de knop, tooltip, voorlezer), ook met een controller', () => {
+  const m = nieuw({ startGate: true }); lob(m, { t: 'kies', rol: ROLES.HOST }); wiz(m, { t: 'wie-klaar', naam: '' }); lob(m, { t: 'route', route: 'kamer' }); lob(m, { t: 'code', code: 'K3J9D-8F2MN' });
+  assert.equal(m.lobby.step, 'host-wacht');
+  const v = view(m.lobby);
+  assert.ok(v.startInfo && /minstens twee spelers/.test(v.startInfo.hint));
+  // de hint zoals lobbyui.js hem als stuk meegeeft (id coop-starthint)
+  const hint = `<p class="coop-starthint" id="coop-starthint" role="status">${v.startInfo.hint}</p>`;
+  const h = render(m, { stukken: { code: '', chips: '', startHint: hint, sessies: '', ww: '', toestemming: '', invoer: '', profielFout: '', uitleg: v.lines } });
+  assert.match(h, /Wachten op spelers/);
+  const body = h.slice(h.indexOf('sw-body'), h.indexOf('sw-voet'));
+  assert.match(body, /minstens twee spelers/, 'de uitleg staat zichtbaar in beeld (geen hover nodig: een controller kan een grijze knop niet focussen)');
+  const knop = (h.match(/<button[^>]*data-act="start-spel"[^>]*>/) || [''])[0];
+  assert.match(knop, /disabled/); assert.match(knop, /title="[^"]*minstens twee spelers/); assert.match(knop, /aria-describedby="coop-starthint"/);
+  // met twee spelers: geen uitleg op de knop
+  lob(m, { t: 'spelers', lijst: [{ slot: 0, naam: 'Sem' }, { slot: 1, naam: 'Iris' }], max: 4 });
+  const k2 = (render(m).match(/<button[^>]*data-act="start-spel"[^>]*>/) || [''])[0];
+  assert.ok(k2 && !/disabled/.test(k2) && !/title=/.test(k2), k2);
+});
+
 console.log(`multiplayerwizard_test: ${n} controles ok`);

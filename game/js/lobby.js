@@ -480,12 +480,13 @@ export function view(s) {
       const lines = [s.route === ROUTES.DIRECT ? 'Geef dit adres of deze code aan je medespeler. Zodra die verbindt, komt je medespeler naast je staan.' : 'Geef deze kamercode aan je medespeler. Zodra die hem invoert, komt je medespeler naast je staan.'];
       if (s.note) lines.push(s.note);
       if (s.lanCode && s.lanCode !== s.code) lines.push('Op hetzelfde netwerk werkt ook de lokale code: ' + s.lanCode);
-      if (s.caps.startGate) lines.push('Wacht op een medespeler: je kunt het spel starten zodra er minstens twee spelers zijn.');
+      // F3z (#1460): alleen jij in de wachtkamer: de grijze Spel starten zegt waarom, als regel bij de knop (startInfo) en op de knop zelf
+      const sk = s.caps.startGate ? startKnop({ rol: 'host', spelers: s.spelers || [] }) : null;
       if (s.openbaar) lines.push(openbaarRegel(s));
       lines.push(wachtwoordRegel());
       lines.push(SAMEN_KAN_REGEL); // (#684) wat kan samen, terwijl je wacht
       lines.push(GROEPSBONUS_KORT); // (#811) wat samen extra oplevert, vóór de start
-      return V({ title: 'Iemand uitnodigen', lines, code: s.code, wachtwoord: wachtwoordVeld(), buttons: [...(s.caps.startGate ? [{ act: 'start-spel', label: 'Spel starten', primary: true, disabled: true }] : []), { act: 'kopieer', label: 'Kopieer de code', primary: !s.caps.startGate }, ...openbaarKnop(s), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Stoppen' }] });
+      return V({ title: 'Iemand uitnodigen', lines, code: s.code, wachtwoord: wachtwoordVeld(), startInfo: sk ? { hint: sk.hint, busy: false } : null, buttons: [...(sk ? [{ act: 'start-spel', label: 'Spel starten', primary: true, disabled: true, uitleg: sk.hint }] : []), { act: 'kopieer', label: 'Kopieer de code', primary: !s.caps.startGate }, ...openbaarKnop(s), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Stoppen' }] });
     }
     case 'gast-typt':
       return V({
@@ -517,7 +518,7 @@ export function view(s) {
         const genoeg = lijst.filter((p) => p.verbinding !== 'lost').length >= MIN_SPELERS;
         const sk = startKnop({ rol: 'host', spelers: lijst, bezig: !!s.startBezig, bezigS: s.startS || 0 }); startInfo = { hint: sk.hint, busy: sk.busy };
         lines.push(genoeg ? "Het spel begint pas als jij op 'Spel starten' drukt: ook de openingsscène zien jullie samen." : 'Wacht op een medespeler: je kunt het spel starten zodra er minstens twee spelers zijn.');
-        buttons.push({ act: 'start-spel', label: sk.busy ? sk.label : 'Spel starten', primary: true, disabled: sk.disabled, busy: sk.busy });
+        buttons.push({ act: 'start-spel', label: sk.busy ? sk.label : 'Spel starten', primary: true, disabled: sk.disabled, busy: sk.busy, uitleg: sk.disabled ? sk.hint : '' });
       }
       if (host) {
         // #874: het beheer per speler (eruit zetten, het spel overdragen) staat op het tabblad
