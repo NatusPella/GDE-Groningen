@@ -14,7 +14,7 @@ import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_D
 import { classify, reaction } from '../trafficreact.js';
 import { bridgeSpeedLimit } from '../movablebridges.js';
 import { vehicleHooks } from '../vehiclehooks.js';
-import { hoofdspeler } from '../players.js';
+import { hoofdspeler, elkeSpeler } from '../players.js';
 import { motorRoadAllowed } from '../motortraffic.js';
 import { vehiclesNear } from '../vehicleindex.js';
 import { consumePathBudget } from '../pathbudget.js';
@@ -22,6 +22,7 @@ import { roadFitsBody } from './roadfit.js';
 import { isRoadClosed } from '../roadclosures.js';
 import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
+import { offstageTick, OFFSTAGE } from '../offstagerun.js';
 
 // Wat dit blok uit vehicle.js nodig heeft, komt van buiten: vehicle.js geeft het hier bij het laden
 // door met setTrafficHost. Zo importeert deze module niets terug en blijft de modulecyclus op 0.
@@ -1146,11 +1147,37 @@ function farGoalVia(v, goal, now) {
   return viaAlong(c.path, v.x, v.y);
 }
 
+// F3v: de wereldkant van offstagerun.js. De afstand tot de dichtstbijzijnde speler (alle spelers van de sessie: wie dichtbij is, ziet
+// hem), het wegennet van de provincie, en terug op een geladen weg die hij mag nemen, vlak onder zijn plek op papier.
+const _offHost = { nearestPlayer: null, snap: snapRoad, path: (a, b) => roadPath(a, b), netReady: roadNetReady, land: null, now: 0 };
+function nearestPlayerTo(world, x, y) {
+  let bd = Infinity;
+  for (const r of elkeSpeler(world)) { const d = Math.hypot(r.x - x, r.y - y); if (d < bd) bd = d; }
+  if (bd === Infinity && world.player) bd = Math.hypot(world.player.x - x, world.player.y - y);
+  return bd;
+}
+function offstageHost(v, map, world) {
+  _offHost.now = world.time || 0;
+  _offHost.nearestPlayer = (x, y) => nearestPlayerTo(world, x, y);
+  _offHost.land = (u) => {
+    const rp = usableRoadPoint(u, map, u.x, u.y, OFFSTAGE.landM);
+    if (!rp || !rp.road || !canUseRoad(u, rp.road) || Math.hypot(rp.x - u.x, rp.y - u.y) > OFFSTAGE.landM || !attachToNearestRoad) return false;
+    u.x = rp.x; u.y = rp.y;
+    if (attachToNearestRoad(u, map) && canUseRoad(u, u.road)) return true;
+    u.road = null;
+    return false;
+  };
+  return _offHost;
+}
+
 // opts.goal ({x, y}) steers junction choices toward a target; opts.chase
 // drives faster, tighter and ignores traffic lights (police pursuit).
 export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = null) {
   // Ommeland traffic placed by countrylife.js until someone takes it over
   if (v.wrecked || v.countryDrive) return;
+  // F3v (#1460): een tegenstander met een doel (aiOpts.offstage) rijdt ver van iedere speler op papier verder langs het wegennet van
+  // de provincie (offstagerun.js): buiten de geladen tegels houdt zijn weg op, en de racer van M14 reed daar heen en weer
+  if ((v.offstage || (v.aiOpts && v.aiOpts.offstage)) && offstageTick(v, dt, offstageHost(v, map, world))) return;
   if (!v.road) {
     // parked or abandoned: a shove from a collision rolls out against the
     // handbrake; a car bailed out of (or burning) rolls on freely

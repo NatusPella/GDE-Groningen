@@ -1370,8 +1370,8 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
       // wrecks are solid, heavy obstacles; two wrecks never interact
       // a boat and a car only ever share x/y with a bridge deck between them
       if (b.sinking || (a.wrecked && b.wrecked) || !a.isBoat !== !b.isBoat) continue;
-      // a film car or Jelle's scripted skutsje never touches the player (#964/#968)
-      if (a.ghost || b.ghost) continue;
+      // a film car or Jelle's scripted skutsje never touches the player (#964/#968); a racer on paper (offstagerun.js) touches nobody
+      if (a.ghost || b.ghost || a.offstage || b.offstage) continue;
       // two far cars the simulation worker drives keep their own gaps (simbridge.js)
       if (a._wid && b._wid) continue;
       // a helicopter in the air passes over everything
@@ -1690,7 +1690,8 @@ const _cp = { x: 0, y: 0 };
 const _bodyHits = [];
 export function resolveVehicleBuildingCollision(v, map, dt) {
   // a helicopter keeps its own height and walls (heliflight.js)
-  if (v.isHeli || (v.parked && !v.speed && !v.driftX && !v.driftY && !v.yawVel)) return false;
+  // (F3v: een tegenstander op papier, offstagerun.js, botst niet met gebouwen en heeft geen grond onder zich)
+  if (v.isHeli || v.offstage || (v.parked && !v.speed && !v.driftX && !v.driftY && !v.yawVel)) return false;
   settleVehicleHeight(v, map, dt);
   let hit = false, worst = 0, hx = 0, hy = 0;
   const light = v.isBike || v.isScooter;
@@ -2190,7 +2191,9 @@ export function vehicleWaterTestDue(v) {
 export function checkVehicleWater(v, map, world, wet = null) {
   tickSinkingVehicles(world);
   if (v.sinking && !v.wrecked) { v.x = v.sinking.x; v.y = v.sinking.y; v.speed = 0; return false; }
-  if (v.isBoat || v.wrecked || v.sinking || (v.parked && !v.speed)) return false;
+  // F3v (#1460): een tegenstander op papier (offstagerun.js) rijdt over het wegennet, ook over bruggen in tegels die niet geladen zijn:
+  // geen watertoets (de limo van M14 viel bij een brug in een kanaal, lag in de prak en de race was nooit meer te verliezen)
+  if (v.isBoat || v.wrecked || v.sinking || v.offstage || (v.parked && !v.speed)) return false;
   // a helicopter only goes in once it is down on the canal
   if (v.isHeli && (v.z || 0) > 0.2) return false;
   const player = v.driver === 'player';
