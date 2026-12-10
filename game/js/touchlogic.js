@@ -65,7 +65,7 @@ const LABELS = {
   // in de bus heten de bumpers Deuren (O) en Knielen (K), precies zoals de hint ze noemt
   e: { _: 'Gebruik', voetbal: 'Lange pass', pannenkoek: 'Appel', klokken: 'Volgend', plane: 'Roer rechts' }, f: { _: 'Instappen', voetbal: 'Pass' }, h: 'Toeter', l: 'Sirene', q: { _: 'Achterom', voetbal: 'Wissel', pannenkoek: 'Stroop', klokken: 'Vorig', plane: 'Roer links' }, n: { _: 'Radio', coopvraag: 'Nee' }, m: 'Kaart', o: { _: 'Overslaan', bus: 'Deuren', train: 'Deuren' }, k: { _: 'Kusje', bus: 'Knielen', train: 'Waak', plane: 'Kleppen' },
   // #495: de twee acties die het pad erbij kreeg, zodat de knop op aanraakbediening ook een naam heeft
-  i: { _: 'Hengelen', skutsje: 'Hengelen', vehicle: 'Hengelen' }, t: { _: 'Hef', train: 'Rondlopen' }, b: 'Bij de groep',
+  i: { _: 'Hengelen', skutsje: 'Hengelen', vehicle: 'Hengelen' }, t: { _: 'Hef', train: 'Rondlopen', vehicle: '', bike: '', motorbike: '' }, b: 'Bij de groep',
   // #151: dezelfde toets doet op de trekker iets anders dan op de grond, en J heet bij een vraag van Samen spelen geen
   // koppeling maar "Ja": de knop zegt wat hij daar doet, net als op het pad en in de hintregel van het spel
   x: { _: 'Mens', trekker: 'Ontkoppelen' }, g: { _: 'Dienst', trekker: 'Aftakas', plane: 'Gestel' }, j: { _: 'Koppeling', coopvraag: 'Ja' },
@@ -81,6 +81,7 @@ const LABELS = {
   '@fire': 'Vuur', '@aim': 'Richt', '@gas': 'Gas', '@brake': 'Rem', '@wheel+': 'Wapen', '@wheel-': 'Wapen',
 };
 
+// (t in een auto, op een fiets of een motor: leeg. T is daar alleen het zinnenwiel van Samen spelen; de hef hoort bij de trekker, F4o.)
 export function labelFor(ctx, action) {
   const l = LABELS[action];
   if (l && typeof l === 'object') return l[ctx] ?? l._ ?? '';

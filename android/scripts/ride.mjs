@@ -116,7 +116,7 @@ const screenshot = async (name) => fs.writeFileSync(path.join(DIR, name + '.png'
 
 // alleen tikken als het 'Tik om te beginnen'-scherm er nog is (anders raakt de tik een menuregel)
 async function tikOmTeBeginnen() {
-  if (await ev(`/Tik om te beginnen/.test(document.body.innerText) && !document.querySelector('.ss-item')`)) { await d.tap(60, 300); await sleep(1500); }
+  if (await ev(`/Tik om te beginnen/.test(document.body.innerText) && !document.querySelector('[data-hm]')`)) { await d.tap(60, 300); await sleep(1500); }
 }
 async function restartApp() {
   await sleep(8000); // WebView schrijft localStorage met vertraging naar schijf; direct force-stop verliest de laatste opslag
@@ -127,31 +127,31 @@ async function restartApp() {
   await sleep(8000);
   d = null;
   for (let i = 0; i < 60 && !d; i++) { try { d = await connect(); } catch (e) { await sleep(3000); } }
-  await waitFor(`/Tik om te beginnen/.test(document.body.innerText) || !!document.querySelector('.ss-item')`, 240000, 'laadscherm klaar na herstart');
+  await waitFor(`/Tik om te beginnen/.test(document.body.innerText) || !!document.querySelector('[data-hm]')`, 240000, 'laadscherm klaar na herstart');
   await tikOmTeBeginnen();
-  await waitFor(`!!document.querySelector('.ss-item')`, 60000, 'startmenu na herstart');
+  await waitFor(`!!document.querySelector('[data-hm]')`, 60000, 'startmenu na herstart');
   if (await ev(`!!document.querySelector('.ss-news:not([hidden])')`)) { await d.tapEl('.ss-news-close'); await sleep(1200); }
 }
 async function continueGame() {
-  await waitFor(`/Tik om te beginnen/.test(document.body.innerText) || !!document.querySelector('.ss-item')`, 240000, 'laadscherm klaar');
+  await waitFor(`/Tik om te beginnen/.test(document.body.innerText) || !!document.querySelector('[data-hm]')`, 240000, 'laadscherm klaar');
   await tikOmTeBeginnen();
   if (await ev(`!!document.querySelector('.ss-news:not([hidden])')`)) { await d.tapEl('.ss-news-close'); await sleep(1200); }
-  await waitFor(`!!document.querySelector('.ss-item[data-act="continue"]')`, 30000, 'Doorgaan in het menu');
-  for (let i = 0; i < 10 && !(await d.center('.ss-item[data-act="continue"]')); i++) await sleep(1500);
-  await d.tapEl('.ss-item[data-act="continue"]');
+  await waitFor(`!!document.querySelector('[data-hm="doorgaan"]')`, 30000, 'Doorgaan in het menu');
+  for (let i = 0; i < 10 && !(await d.center('[data-hm="doorgaan"]')); i++) await sleep(1500);
+  await d.tapEl('[data-hm="doorgaan"]');
   return waitFor(`document.body.classList.contains('game-started')`, 90000, 'Doorgaan start het spel');
 }
 let s;
 if (!HERVAT) {
 // --- 1. start en nieuw spel ---
 // eerst 'Tik om te beginnen' (start ook het geluid), dan het menu
-if (!(await waitFor(`/Tik om te beginnen/.test(document.body.innerText) || !!document.querySelector('.ss-item')`, 240000, 'laadscherm klaar'))) process.exit(1);
+if (!(await waitFor(`/Tik om te beginnen/.test(document.body.innerText) || !!document.querySelector('[data-hm]')`, 240000, 'laadscherm klaar'))) process.exit(1);
 await tikOmTeBeginnen();
-if (!(await waitFor(`!!document.querySelector('.ss-item')`, 60000, 'startmenu'))) process.exit(1);
+if (!(await waitFor(`!!document.querySelector('[data-hm]')`, 60000, 'startmenu'))) process.exit(1);
 log(true, 'startscherm met touch-UI');
 if (await ev(`!!document.querySelector('.ss-news:not([hidden])')`)) { await d.tapEl('.ss-news-close'); await sleep(1200); }
 await screenshot('1-startscherm');
-await d.tapEl('.ss-item[data-act="new"]');
+await d.tapEl('[data-hm="nieuw"]');
 if (!(await waitFor(`document.body.classList.contains('game-started')`, 60000, 'spel gestart na Nieuw spel'))) process.exit(1);
 log(true, 'Nieuw spel gestart met een tik');
 
