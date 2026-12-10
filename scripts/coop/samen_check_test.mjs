@@ -154,13 +154,23 @@ console.log('samen_check_test: wachtkamer ok');
   assert.ok(heeft(keurOvBus({ ...eindGoed, host: eindGoed.host.map((e) => (e.type === 'ovbus-halte2' ? { ...e, klaar: false } : e)) }), /niet afgerond/));
   assert.ok(heeft(keurOvBus({ ...eindGoed, gast: eindGoed.gast.map((e) => (e.type === 'ovbus-gast-eind' ? { ...e, geldWinst: 0 } : e)) }), /geen geld/));
   const treinGoed = {
-    host: [{ type: 'ovtrein-start', trein: true, ingestapt: true }, { type: 'ovtrein-in', rol: 'conducteur', opWagen: 2 }, { type: 'ovtrein-rit', station: true, gastM: 900, opWagen: 2, rolNu: 'conducteur' }, { type: 'ovtrein-uit', gastUit: true, naastWagen: 4, water: false }],
-    gast: [{ type: 'ovtrein-gast-in', aan: true, rol: 'conducteur' }, { type: 'ovtrein-gast-rit', maxM: 900, bleefIn: true }, { type: 'ovtrein-gast-uit', aan: false }],
+    host: [{ type: 'ovtrein-start', trein: true, ingestapt: true }, { type: 'ovtrein-in', rol: 'conducteur', opWagen: 2 }, { type: 'ovtrein-host-ziet', wagen: 0, cabineWagen: 0, z: 0.75, vloer: 0.75, gangpad: true, loopt: true, inBeeldGraden: 4 }, { type: 'ovtrein-rit', station: true, gastM: 900, opWagen: 2, rolNu: 'conducteur' }, { type: 'ovtrein-uit', gastUit: true, naastWagen: 4, water: false }],
+    gast: [{ type: 'ovtrein-gast-in', aan: true, rol: 'conducteur' }, { type: 'ovtrein-gast-cam', stand: 'binnen', cam: true, binnen: true, oog: true, lx: -3, lz: 0, boven: 1.6, half: 8.5 }, { type: 'ovtrein-gast-cam', stand: 'buiten', cam: true, binnen: false, oog: false }, { type: 'ovtrein-gast-cam', stand: 'terug', cam: true, binnen: true, oog: true, lx: -3, lz: 0, boven: 1.6, half: 8.5 }, { type: 'ovtrein-gast-cam', stand: 'rit', cam: true, binnen: true, oog: true, lx: -3, lz: 0, boven: 1.6, half: 8.5 }, { type: 'ovtrein-gast-rit', maxM: 900, bleefIn: true }, { type: 'ovtrein-gast-uit', aan: false }],
   };
   assert.deepEqual(keurOvTrein(treinGoed), []);
   assert.ok(heeft(keurOvTrein({ ...treinGoed, gast: [{ type: 'ovtrein-gast-in', aan: false }] }), /stapte niet met E in de trein/));
   assert.ok(heeft(keurOvTrein({ ...treinGoed, host: treinGoed.host.map((e) => (e.type === 'ovtrein-rit' ? { ...e, gastM: 0 } : e)) }), /reed bij de host niet mee/));
   assert.ok(heeft(keurOvTrein({ ...treinGoed, host: treinGoed.host.map((e) => (e.type === 'ovtrein-uit' ? { ...e, water: true } : e)) }), /niet naast de wagen/));
+  // F4e: de camera van de gast tegen de buitenkant, of zijn figuur op de grond onder de vloer, is rood
+  const camBuiten = { ...treinGoed, gast: treinGoed.gast.map((e) => (e.type === 'ovtrein-gast-cam' && e.stand === 'binnen' ? { ...e, binnen: false, oog: false } : e)) };
+  assert.ok(heeft(keurOvTrein(camBuiten), /geen camera binnen/));
+  const naastRomp = { ...treinGoed, gast: treinGoed.gast.map((e) => (e.type === 'ovtrein-gast-cam' && e.stand === 'binnen' ? { ...e, lz: 2.4 } : e)) };
+  assert.ok(heeft(keurOvTrein(naastRomp), /niet binnen de romp/));
+  const onderVloer = { ...treinGoed, host: treinGoed.host.map((e) => (e.type === 'ovtrein-host-ziet' ? { ...e, z: 0 } : e)) };
+  assert.ok(heeft(keurOvTrein(onderVloer), /niet op de vloer/));
+  const nietInBeeld = { ...treinGoed, host: treinGoed.host.map((e) => (e.type === 'ovtrein-host-ziet' ? { ...e, inBeeldGraden: 120 } : e)) };
+  assert.ok(heeft(keurOvTrein(nietInBeeld), /ziet de gast niet/));
+  assert.ok(heeft(keurOvTrein({ ...treinGoed, gast: treinGoed.gast.filter((e) => e.type !== 'ovtrein-gast-cam') }), /logde zijn camera/));
   // de grijze Spel starten met en zonder uitleg; een oude run zonder hint-veld keurt alleen de tekst
   assert.deepEqual(keurStartAlleen({ host: [{ type: 'start-alleen', knop: true, uit: true, hint: 'Wacht op een medespeler: starten kan met minstens twee spelers.' }] }), []);
   assert.ok(heeft(keurStartAlleen({ host: [{ type: 'start-alleen', knop: true, uit: true, hint: null, tekst: 'Wachten op spelers…' }] }), /zegt niet waarom/), 'de hub van voor F3z faalt');

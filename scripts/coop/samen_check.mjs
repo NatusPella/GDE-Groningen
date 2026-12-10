@@ -392,6 +392,35 @@ export function keurOvTrein(E) {
   const hu = eerste(E, 'host', 'ovtrein-uit'), gu = eerste(E, 'gast', 'ovtrein-gast-uit');
   if (!gu || gu.aan) f.push('trein: de gast stapte bij stilstand niet uit met E: ' + kort(gu));
   if (!hu || !hu.gastUit || !(hu.naastWagen < 12) || hu.water) f.push('trein: de gast staat na het uitstappen niet naast de wagen: ' + kort(hu));
+  f.push(...keurTreinBeeld(E));
+  return f;
+}
+
+// F4e (#1460): de camera van de gast in de trein en zijn figuur in de wagen. Eerst stond de camera van de gast tegen de
+// buitenkant van het rijtuig en was de gast nooit in de trein te zien (zijn lichaam stond op de grond onder de vloer).
+export function keurTreinBeeld(E) {
+  const f = [];
+  const cams = lijst(E, 'gast').filter((e) => e.type === 'ovtrein-gast-cam');
+  const binnen = cams.find((e) => e.stand === 'binnen');
+  if (!binnen) f.push('treinbeeld: de gast logde zijn camera in de trein niet');
+  else {
+    if (!binnen.cam || !binnen.binnen || !binnen.oog) f.push('treinbeeld: de gast heeft in de trein geen camera binnen: ' + kort(binnen));
+    else if (!(Math.abs(binnen.lz) < 1.0) || !(Math.abs(binnen.lx) < binnen.half)) f.push('treinbeeld: het oog van de gast staat niet binnen de romp: ' + kort(binnen));
+    else if (!(binnen.boven > 1.3 && binnen.boven < 2.0)) f.push('treinbeeld: het oog van de gast staat niet op ooghoogte boven de vloer: ' + kort(binnen));
+  }
+  const buiten = cams.find((e) => e.stand === 'buiten'), terug = cams.find((e) => e.stand === 'terug');
+  if (buiten && (!buiten.cam || buiten.binnen || buiten.oog)) f.push('treinbeeld: C geeft de gast geen camera van buiten: ' + kort(buiten));
+  if (terug && (!terug.binnen || !terug.oog)) f.push('treinbeeld: C nog eens zet de camera niet weer binnen: ' + kort(terug));
+  const rit = cams.find((e) => e.stand === 'rit');
+  if (rit && (!rit.binnen || !(Math.abs(rit.lz) < 1.0) || !(Math.abs(rit.lx) < rit.half))) f.push('treinbeeld: tijdens de rit staat de camera van de gast niet in de wagen: ' + kort(rit));
+  const ziet = eerste(E, 'host', 'ovtrein-host-ziet');
+  if (!ziet) f.push('treinbeeld: de host keek niet in de wagen');
+  else {
+    if (!ziet.gangpad) f.push('treinbeeld: de figuur van de gast staat bij de host niet in het gangpad: ' + kort(ziet));
+    if (!(Math.abs(ziet.z - ziet.vloer) < 0.2)) f.push('treinbeeld: de figuur van de gast staat bij de host niet op de vloer van de wagen: ' + kort(ziet));
+    if (ziet.wagen !== ziet.cabineWagen) f.push('treinbeeld: de eerste gast staat niet in de wagen van de cabine: ' + kort(ziet));
+    if (!ziet.loopt || !(ziet.inBeeldGraden <= 35)) f.push('treinbeeld: de host ziet de gast niet als hij in de wagen opstaat: ' + kort(ziet));
+  }
   return f;
 }
 

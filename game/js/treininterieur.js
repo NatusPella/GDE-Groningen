@@ -288,9 +288,10 @@ function showShell(group, st, hidden) {
 }
 
 // De wagens die binnen een bouwafstand van de speler liggen: de eigen wagen en de buren.
-function wantedCars(world, t) {
-  const walk = world.trainWalk;
-  const i = walk ? walk.car : (t.cab > 0 ? 0 : t.cars.length - 1);
+export function wantedCars(world, t) {
+  const walk = world.trainWalk, tc = world.trainCam;
+  // een gast die meerijdt kijkt vanaf zijn plek in zijn eigen wagen (cooptrein.js gastTreinCam, F4e)
+  const i = walk ? walk.car : tc && tc.gast && Number.isInteger(tc.car) ? tc.car : (t.cab > 0 ? 0 : t.cars.length - 1);
   return [i - 1, i, i + 1];
 }
 

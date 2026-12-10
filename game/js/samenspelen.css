@@ -45,6 +45,14 @@
 }
 :is(#pause-menu .pm-samen, .coop-hold) .m-inp:focus-within { box-shadow: none; }
 :is(#pause-menu .pm-samen, .coop-hold) .m-inp .ss-label { font-size: var(--ds-t-label); }
+/* F4e (#1460): een veld met een label (wachtwoord, zoeken) is in Samen spelen geen kader om label en invoer heen. Het
+   pauzemenu gaf elke .m-inp een inktrand (#pause-menu.gm .m-inp, even zwaar en later geladen), met padding 0: het label
+   "Wachtwoord voor deze sessie" liep over de rand en de invoer ernaast werd te smal voor de plaatshouder. Het label staat
+   op een eigen regel boven de invoer en breekt af als hij niet past (grote tekst, 1280x720); de invoer en de knop voor het
+   schermtoetsenbord delen de regel eronder. */
+#pause-menu.gm .pm-samen .m-inp, #pause-menu.gm .pm-samen .m-inp:focus-within { background: none; box-shadow: none; border-radius: 0; }
+:is(#pause-menu .pm-samen, .coop-hold) .m-inp .ss-label { flex: 1 1 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+:is(#pause-menu .pm-samen, .coop-hold) .m-inp :is(.coop-wachtwoord, .coop-lijst-zoek) { flex: 1 1 14em; min-width: min(10em, 100%); width: auto; }
 :is(#pause-menu .pm-samen, .coop-hold) .coop-consent { color: var(--ds-zeef-tx); font-size: var(--ds-t-body); }
 :is(#pause-menu .pm-samen, .coop-hold) .coop-consent input { accent-color: var(--ds-c-bord); width: var(--ds-s-5); height: var(--ds-s-5); }
 

@@ -757,7 +757,7 @@ export function updateCinematics(dt, w) {
   const lichaam = hoofdspeler(w);
   // C: eerste persoon aan of uit (#833), met een korte melding. De BINNENIN-filmcamera hangt
   // niet meer aan C maar blijft via V bereikbaar; in de duifstand is C nog het koeren.
-  if (started && !active && !w.pigeonMode && !w.trainDriving && w.input.wasPressed('c')) {
+  if (started && !active && !w.pigeonMode && !w.trainDriving && !(w.coopTrein && w.coopTrein.aan) && w.input.wasPressed('c')) { // in de trein van de gastheer is C binnen of buiten (cooptrein.js, F4e)
     const aan = toggleFirstPerson(w);
     if (aan && camMode) setCamMode(0); // de speelcamera gaat voor de filmcamera
     w.addMessage(aan ? 'Eerste persoon aan' : 'Eerste persoon uit', 2);

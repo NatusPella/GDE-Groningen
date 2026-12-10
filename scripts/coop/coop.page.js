@@ -2657,6 +2657,23 @@ const PHASES = {
       const opWagen = g ? (t.cars || []).reduce((m, k) => Math.min(m, Math.hypot(g.x - k.x, g.y - k.y)), 1e9) : null;
       log('ovtrein-in', { rol, wachtS: qaR((performance.now() - tIn) / 1000), opWagen: opWagen == null ? null : qaR(opWagen), crew: t.crew ? { m: t.crew.machinist, c: t.crew.conducteur, p: t.crew.passagiers } : null });
       w.camYaw = a + Math.PI * 0.6; await sleep(700); shot('ovtrein-host-in');
+      // F4e (#1460): de gast staat in het gangpad van de wagen achter de cabine, op de vloer. De host staat op (T): zijn blik
+      // begint bij de deur van de cabine en kijkt de coupé in, waar de gast staat. Daarna weer aan de knoppen (T).
+      if (rol && g) {
+        const L = await imp('treinlayout');
+        const lok = (k, x, y) => { const c = Math.cos(k.angle || 0), sn = Math.sin(k.angle || 0), dx = x - k.x, dy = y - k.y; return { lx: dx * c + dy * sn, lz: -dx * sn + dy * c }; };
+        await druk('t'); await sleep(1600);
+        const ci = t.cars.reduce((b, k, i) => (Math.hypot(g.x - k.x, g.y - k.y) < Math.hypot(g.x - t.cars[b].x, g.y - t.cars[b].y) ? i : b), 0);
+        const cl = L.trainLayout(t.cfg)[ci], lo = lok(t.cars[ci], g.x, g.y);
+        const cab = t.cab > 0 ? 0 : t.cars.length - 1;
+        const oog = w.trainCam && w.trainCam.eye, kijk = oog ? lok(t.cars[ci], oog.lookAt.x, oog.lookAt.y) : null, van = oog ? lok(t.cars[ci], oog.position.x, oog.position.y) : null;
+        // staat de gast in de kijkrichting van de host (binnen 35 graden), in dezelfde of de volgende wagen?
+        const hoek = oog ? Math.abs(Math.atan2(Math.sin(Math.atan2(lo.lz - van.lz, lo.lx - van.lx) - Math.atan2(kijk.lz - van.lz, kijk.lx - van.lx)), Math.cos(Math.atan2(lo.lz - van.lz, lo.lx - van.lx) - Math.atan2(kijk.lz - van.lz, kijk.lx - van.lx)))) : null;
+        log('ovtrein-host-ziet', { wagen: ci, cabineWagen: cab, lx: qaR(lo.lx), lz: qaR(lo.lz), z: qaR(g.z || 0), gz: qaR(g.gz || 0), carZ: qaR(t.cars[ci].z || 0), vloer: cl ? cl.floorY : null, gangpad: cl ? L.canStand(cl, lo.lx, lo.lz) : null,
+          loopt: !!w.trainWalk, binnen: !!(w.trainCam && w.trainCam.inside), inBeeldGraden: hoek == null ? null : Math.round(hoek * 180 / Math.PI), afstand: van ? qaR(Math.hypot(lo.lx - van.lx, lo.lz - van.lz)) : null });
+        shot('ovtrein-host-ziet-gast');
+        if (w.trainWalk) { await druk('t'); await sleep(800); }
+      }
       if (gekaapt) { await druk('g'); await sleep(1500); w.wanted = 0; } // een gekaapte trein: G maakt er een dienst van (de gast zit er al in)
       // één station verder: optrekken met W, dan de trein bij de volgende halte op de streep zetten en stilstaan
       const g0 = g ? { x: g.x, y: g.y } : null;
@@ -2697,10 +2714,29 @@ const PHASES = {
       await sleep(800);
       const ik0 = await me(), start = { x: ik0.x, y: ik0.y };
       log('ovtrein-gast-in', { aan: !!(w.coopTrein && w.coopTrein.aan), rol: w.coopTrein ? w.coopTrein.rol : null, drukken: druk1, diag, meldingen: msgs.slice(-3) });
-      await sleep(500); shot('ovtrein-gast-in');
+      // F4e (#1460): de camera van de gast staat binnen in zijn wagen (in het gangpad, op ooghoogte boven de vloer), niet
+      // tegen de buitenkant van de wagen; met C de volgcamera van buiten om de trein (zoals de machinist), met C weer binnen
+      const camStand = async () => {
+        const CT = await imp('cooptrein'), L = await imp('treinlayout');
+        const tc = w.trainCam, t2 = CT.gastTreinVan(w), oog = tc && tc.eye;
+        const k = t2 && Number.isInteger(tc && tc.car) ? t2.cars[tc.car] : null, cl = k && t2.cfg && Array.isArray(t2.cfg.segments) ? L.trainLayout(t2.cfg)[tc.car] : null;
+        let lx = null, lz = null, boven = null;
+        if (oog && k) { const c = Math.cos(k.angle || 0), sn = Math.sin(k.angle || 0), dx = oog.position.x - k.x, dy = oog.position.y - k.y; lx = qaR(dx * c + dy * sn); lz = qaR(-dx * sn + dy * c); boven = qaR(oog.position.z - (k.z || 0) - (cl ? cl.floorY : 0)); }
+        return { cam: !!tc, binnen: !!(tc && tc.inside), oog: !!oog, wagen: tc ? tc.car : null, lx, lz, boven, half: k ? qaR(k.len / 2) : null, trein: !!t2, eigenZ: qaR(((await qaIk()) || {}).z || 0) };
+      };
+      await sleep(1200);
+      log('ovtrein-gast-cam', { stand: 'binnen', ...(await camStand()) });
+      await sleep(300); shot('ovtrein-gast-in');
+      if (w.coopTrein && w.coopTrein.aan) {
+        await druk('c'); await sleep(1500);
+        log('ovtrein-gast-cam', { stand: 'buiten', ...(await camStand()) });
+        shot('ovtrein-gast-buiten');
+        await druk('c'); await sleep(1000);
+        log('ovtrein-gast-cam', { stand: 'terug', ...(await camStand()) });
+      }
       if (!(w.coopTrein && w.coopTrein.aan)) { await tot(s); return; }
       // meerijden tot de trein ver weg weer stilstaat
-      let maxM = 0, stilN = 0, vorige = { ...start }, bleefIn = true, vMax = 0; const spoor = [];
+      let maxM = 0, stilN = 0, vorige = { ...start }, bleefIn = true, vMax = 0, ritBeeld = false; const spoor = [];
       while (performance.now() < eind) {
         await sleep(250);
         const ik = await me(), m = Math.hypot(ik.x - start.x, ik.y - start.y), stap = Math.hypot(ik.x - vorige.x, ik.y - vorige.y);
@@ -2710,6 +2746,7 @@ const PHASES = {
         const vT = tr ? Math.abs(tr.v || 0) : null; spoor.push([qaR(m), qaR(stap), vT == null ? null : qaR(vT)]); if (spoor.length > 8) spoor.shift();
         // stil: de gast schuift nauwelijks (snapshot-ruis telt niet) of de trein van de host meldt stilstand
         stilN = m > 100 && (stap < 0.3 || (vT != null && vT < 0.3)) ? stilN + 1 : 0;
+        if (!ritBeeld && m > 30 && w.coopTrein && w.coopTrein.aan) { ritBeeld = true; log('ovtrein-gast-cam', { stand: 'rit', ...(await camStand()) }); shot('ovtrein-gast-rit'); }
         if (stilN >= 12) break;
       }
       for (let i = 0; i < 120 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500);
