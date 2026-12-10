@@ -3853,7 +3853,7 @@ function sinkInMud(world, dt, k) {
 // or at the stall: a guest at the stove counts too, and his ingredients count as the host's presses (#525).
 function updateBakeStage(dt, world, def, st, S) {
   const title = st.recipe === 'practice' ? "Oma's keuken: de oefenronde" : 'Gronings Ontzet: bak de eierbal';
-  if (!S.bake) S.bake = createBake({ order: st.recipe === 'practice' ? RECIPE_PRACTICE : RECIPE_CONTEST, ...bakeRegels(qteStandVan(getSettings()), st.rounds || 1) }); // #962: Normaal / Makkelijk / Overslaan
+  if (!S.bake) S.bake = createBake({ order: st.recipe === 'practice' ? RECIPE_PRACTICE : RECIPE_CONTEST, lastOrder: st.lastRecipe === 'contest' ? RECIPE_CONTEST : null, ...bakeRegels(qteStandVan(getSettings()), st.rounds || 1) }); // #962: Normaal / Makkelijk / Overslaan
   const stop = () => {
     hideBake(); S.shown = false;
     if (world.coopStagePanel) world.coopStagePanel = null;
@@ -3872,7 +3872,8 @@ function updateBakeStage(dt, world, def, st, S) {
   if (world.coopNet && world.coopNet.role === 'host') world.coopStagePanel = bakePanel(S.bake, title);
   const druk = neemBakeDruk(world, S.bake.seq);
   const res = updateBake(S.bake, world.input, title, druk[0] || null);
-  if (res === 'round') world.addMessage(`Eierbal ${S.bake.round} van ${S.bake.rounds} is goud. Door!`, 2);
+  if (res === 'round' && S.bake.switched && S.bake.round === S.bake.rounds - 1) world.addMessage(st.lastText || `Eierbal ${S.bake.round} van ${S.bake.rounds} is goud. Door!`, 4); // M25: de laatste bal zoals morgen
+  else if (res === 'round') world.addMessage(`Eierbal ${S.bake.round} van ${S.bake.rounds} is goud. Door!`, 2);
   else if (res === 'wrong' || res === 'redo') world.addMessage(S.bake.last, 3);
   if (res === 'done') {
     stop();

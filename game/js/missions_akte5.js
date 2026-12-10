@@ -206,7 +206,9 @@ export function applyAkte5(list) {
       {
         // #956: het oefenen en het bod spelen in Oma's keuken (omakeuken3d.js), niet op
         // een plek in de open lucht; de keuken houdt de speler bij het fornuis.
-        kind: 'bake', set: 'omakeuken', recipe: 'practice', rounds: 2, farHint: 'Terug naar het fornuis. De eierballen wachten niet.', target: keuken, radius: 40, mode: 'foot',
+        // eigenaar 10-12 (geen keuze in M25, wel meer bakspel): drie ballen; de laatste zoals morgen op het Ontzet, zonder
+        // de mosterd (die zit dan in de saus), zodat de speler het verschil hier oefent en niet pas bij de jury
+        kind: 'bake', set: 'omakeuken', recipe: 'practice', rounds: 3, lastRecipe: 'contest', lastText: 'Laatste bal zoals morgen op het Ontzet: zonder de mosterd, die gaat in de saus.', farHint: 'Terug naar het fornuis. De eierballen wachten niet.', target: keuken, radius: 40, mode: 'foot',
         label: 'Bak een oefenronde eierballen met alle vijf ingrediënten', say: 'Oma\'s volgorde: eerst het ei, dan het zout, dan het grove meel, het vet en de mosterd. Toetsen 1 tot en met 5.',
         talk: { ids: ['M25.2'], delay: 4 },
       },

@@ -50,6 +50,8 @@ for (const d of defs) {
     if (st.swarm && st.swarm.script) checkRange(st.swarm.script, where + ' swarm');
     if (st.kind === 'scene') ok(!!st.script || (st.lines && st.lines.length), `${where}: a scene says something`);
     if (st.kind === 'bake') ok(['practice', 'contest'].includes(st.recipe) && st.rounds >= 1, `${where}: a recipe and rounds`);
+    if (st.kind === 'bake' && st.recipe === 'practice') ok(st.rounds === 3 && st.lastRecipe === 'contest' && /mosterd/.test(st.lastText || ''), `${where}: M25 oefent drie ballen, de laatste zoals op het Ontzet (eigenaar 10-12)`);
+    if (st.kind === 'choice') ok(!/bod/i.test(st.kicker || ''), `${where}: M25 krijgt geen keuze over het bod (eigenaar 10-12)`);
   });
 }
 
