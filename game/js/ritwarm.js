@@ -6,6 +6,7 @@
 // auto loopt. Eén keer per doel; een nieuw doel vervangt het vorige (warmRoute heeft één route tegelijk).
 // Samen spelen: lokaal. Elke speler warmt zijn eigen spel voor zijn eigen gids; er gaat niets over het netwerk.
 // Puur op de planning na (createRitWarm krijgt de twee haken), zodat scripts/ritwarm_test.mjs elke regel zonder browser keurt.
+import { devWarn } from './devwarn.js';
 
 export const RIT_MIN_M = 250;       // dichterbij is lopen: niets te warmen
 export const RIT_STEP_M = 200;      // de afstand tussen twee punten van de lijn (warmRoute dunt zelf verder uit)
@@ -53,8 +54,8 @@ export function createRitWarm({ warmRoute, prewarmAt }) {
       if (!plan) return null;
       lastKey = plan.key; // ook een doel dat te dichtbij of te ver is: niet elke seconde opnieuw
       if (!plan.points) return null;
-      try { if (warmRoute) warmRoute(plan.points); } catch (e) { /* vooruitladen is een hulpmiddel */ }
-      for (const [x, y] of plan.prewarm) { try { if (prewarmAt) prewarmAt(x, y, RIT_PREWARM_S, RIT_PREWARM_R); } catch (e) { /* idem */ } }
+      try { if (warmRoute) warmRoute(plan.points); } catch (e) { /* vooruitladen is een hulpmiddel */ devWarn('ritwarm', e); }
+      for (const [x, y] of plan.prewarm) { try { if (prewarmAt) prewarmAt(x, y, RIT_PREWARM_S, RIT_PREWARM_R); } catch (e) { /* idem */ devWarn('ritwarm', e); } }
       done.push(plan.key);
       return plan;
     },

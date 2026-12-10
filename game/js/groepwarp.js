@@ -12,6 +12,7 @@
 
 import { meespelers } from './coopmeedoen.js';
 import { groepVan } from './coopmissie.js';
+import { devWarn } from './devwarn.js';
 
 const haken = { lichamen: null, los: null, inBoot: null };
 export function zetGroepWarpHaken(h) { Object.assign(haken, h || {}); }
@@ -58,7 +59,7 @@ export function warpGasten(world, dest, { meeVoertuig = null, alleen = null } = 
     if (alleen && !alleen(l)) continue;
     const m = gaatMee(world, slot);
     if (!m.mee) {
-      if (typeof world.coopMeld === 'function') { try { world.coopMeld(slot, m.reden === 'bezig' ? WARP_BEZIG : WARP_NIET_MEE); } catch (e) { /* melding is bijzaak */ } }
+      if (typeof world.coopMeld === 'function') { try { world.coopMeld(slot, m.reden === 'bezig' ? WARP_BEZIG : WARP_NIET_MEE); } catch (e) { /* melding is bijzaak */ devWarn('groepwarp', e); } }
       continue;
     }
     if (l.coopBestuurt && typeof haken.los === 'function') haken.los(world, slot);

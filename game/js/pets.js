@@ -19,6 +19,7 @@ import { KEYS } from './storagekeys.js';
 import { nieuwVolger, volgStap } from './petfollow.js';
 import { isInsideHome } from './home.js';
 import { insideInterior } from './interiors.js';
+import { devWarn } from './devwarn.js';
 
 const S = { dieren: new Map(), sig: '', t: 0, last: null, aaiDag: new Map() };
 const store = () => (typeof localStorage !== 'undefined' ? localStorage : null);
@@ -97,7 +98,7 @@ export function updatePets(w, dt) {
     e.mesh.position.set(e.v.x, ground(w, e.v.x, e.v.y), e.v.y);
     e.mesh.rotation.y = -e.v.ang;
     Object.assign(e.a, { speed: e.v.speed, stride: e.v.stride, state: e.v.state === 'zit' ? 'loer' : 'idle' });
-    try { animateWildlifeMesh3D(e.mesh, e.a, time); } catch (err) { /* een model dat nog laadt: volgende beeld */ }
+    try { animateWildlifeMesh3D(e.mesh, e.a, time); } catch (err) { /* een model dat nog laadt: volgende beeld */ devWarn('pets', err); }
   }
 }
 

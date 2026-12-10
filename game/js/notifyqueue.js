@@ -20,6 +20,7 @@
 // Test: scripts/notifyqueue_test.mjs.
 import { noticeDuration, makeTimer, precedence } from './noticetiming.js';
 import { createDirector, validLevel } from './notifydirector.js';
+import { devWarn } from './devwarn.js';
 
 export const MAX_AGE_S = 20;
 export const MAX_WAITING = 4;      // meer dan dit wacht niet: het laagste vouwt samen tot "en N meer"
@@ -223,7 +224,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
     const gone = waiting.filter(old);
     if (gone.length) { waiting = waiting.filter((it) => !gone.includes(it)); for (const it of gone) dropped(it, 'verlopen'); stat.rescoped += gone.length; }
     if (active && old(active.item)) {
-      if (typeof active.item.cut === 'function') { try { active.item.cut(active.item); } catch (e) { /* idem */ } }
+      if (typeof active.item.cut === 'function') { try { active.item.cut(active.item); } catch (e) { /* idem */ devWarn('notifyqueue', e); } }
       stat.rescoped++;
       release();
     }
