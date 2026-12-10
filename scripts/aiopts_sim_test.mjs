@@ -136,6 +136,9 @@ function stap(world, dt) {
     V.resolveVehicleBuildingCollision(v, map, dt);
   }
   V.resolveVehicleVehicleCollisions(world.vehicles, world);
+  // F3v: de watertoets van de spellus (main.js): een tegenstander op papier viel in het spel bij een brug in een niet geladen tegel in
+  // het kanaal en lag in de prak (zonder deze toets zag de simulatie dat niet)
+  if (world.watertoets) for (const v of world.vehicles) if (v.driver !== 'player' && !v.wrecked) V.checkVehicleWater(v, map, world);
 }
 
 // De meter per voertuig: beelden in een gebouw of in het water, de langste stilstand, de topsnelheid.
@@ -282,14 +285,18 @@ async function m14(spelerRijdt, cruiseSpeler, rond = false) {
   world.player.x = pv.x; world.player.y = pv.y;
   const rv = M.spawnChaseVehicle(world, def, st);
   assert.ok(rv, 'de racer staat er');
+  if (rond) world.watertoets = true;
   const fin = st.finish;
   const m = meter();
-  let rivaal = null, speler = null, papier = 0;
+  let rivaal = null, speler = null, papier = 0, natToets = null;
   for (let tt = 0; tt < 1500; tt += DT) {
     world.time = tt;
     rijSpeler(world, pv, DT, spelerRijdt ? { goal: { x: fin.x, y: fin.y }, chase: true, cruise: cruiseSpeler } : null);
     stap(world, DT);
     if (rv.offstage) papier += DT; // op papier (offstagerun.js): geen weg onder hem, gebouw en water tellen niet
+    // in het spel viel hij op papier bij een brug in een niet geladen tegel in het kanaal (de waterlaag is er, de weg niet): de
+    // watertoets van de spellus met "overal water" mag een wagen op papier niet laten zinken
+    if (rv.offstage && natToets == null) natToets = V.checkVehicleWater(rv, map, world, () => true) || !!rv.sinking;
     else meet(m, rv, DT);
     if (verbose && Math.round(tt / DT) % 900 === 0) log(`t=${tt.toFixed(0)} racer (${rv.x.toFixed(0)}, ${rv.y.toFixed(0)}) ${d2(rv, fin.x, fin.y).toFixed(0)} m van de sluis, ${rv.speed.toFixed(1)} m/s, weg ${rv.road ? rv.road.cat + ' ' + (rv.road.name || '') : '-'}, route ${rv.routeEnd ? "ja" : "nee"} plan ${rv.plan ? rv.plan.length : 0}; speler ${d2(pv, fin.x, fin.y).toFixed(0)} m`);
     if (rivaal == null && d2(rv, fin.x, fin.y) < (st.rivalRadius || 40)) rivaal = tt;
@@ -297,7 +304,7 @@ async function m14(spelerRijdt, cruiseSpeler, rond = false) {
     if (rivaal != null && (speler != null || !spelerRijdt)) break;
   }
   const len = weg.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - weg[i - 1][0], p[1] - weg[i - 1][1]) : 0), 0);
-  return { m, rivaal, speler, papier, len, top: V.speedCap ? V.speedCap(pv) : pv.model.maxSpeed, afstand: Math.hypot(fin.x - def.start.x, fin.y - def.start.y) };
+  return { m, rivaal, speler, papier, len, wrak: !!rv.wrecked || !!rv.sinking, natToets, top: V.speedCap ? V.speedCap(pv) : pv.model.maxSpeed, afstand: Math.hypot(fin.x - def.start.x, fin.y - def.start.y) };
 }
 // F3v: eerst (de tegels van de latere tests laden de hele weg): alleen de tegels rond de stilstaande speler. De racer gaat buiten
 // beeld op papier verder (offstagerun.js) en is in een echte tijd bij de sluis: gemiddeld 12 tot 24 m/s over de GPS-lengte (volledig
@@ -307,6 +314,8 @@ await t('m14rond', 'M14 De dijk, alleen de tegels rond de speler, speler doet ni
   const r = await m14(false, 0, true);
   const gem = r.rivaal ? r.len / r.rivaal : 0;
   log(`${fmtM(r.m)}; racer bij de sluis na ${r.rivaal == null ? '-' : r.rivaal.toFixed(0) + ' s'} (GPS ${(r.len / 1000).toFixed(1)} km, gemiddeld ${gem.toFixed(1)} m/s, ${r.papier.toFixed(0)} s op papier)`);
+  assert.ok(!r.wrak, 'de racer ligt niet in de prak (water of botsing op papier)');
+  assert.equal(r.natToets, false, 'op papier zinkt hij niet, ook niet boven water zonder geladen brug');
   assert.ok(r.rivaal != null, 'de racer komt aan, ook buiten de geladen tegels');
   assert.ok(gem >= 12 && gem <= 24, `een echte snelheid (${gem.toFixed(1)} m/s)`);
   assert.ok(r.papier > 60, 'buiten beeld reed hij op papier');
