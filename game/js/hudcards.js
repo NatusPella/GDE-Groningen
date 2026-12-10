@@ -136,6 +136,7 @@ export function initCards(w, root) {
   visible = [];
   queue = [];
   w.cardSink = (text, dur, opts) => fromMessage(text, dur, opts);
+  w.cardWithdraw = (key) => withdrawCard(key); // F3e: een kaart die niet meer klopt, gaat weg (de meerijtip als je al rijdt)
   // #801: een kaart die op 'geen timer' staat, sluit met een klik (zie mount)
   // of met Enter/Spatie/Escape; nooit terwijl de HUD bevroren is (menu, film).
   document.addEventListener('keydown', (e) => {
@@ -353,6 +354,17 @@ function refresh(up, c) {
   up.el.classList.toggle('ds-melding--waarschuwing', waarschuwing(up) !== '');
   up.el.classList.remove('bump');
   requestAnimationFrame(() => up.el.classList.add('bump'));
+}
+
+// Een kaart met deze sleutel gaat weg, of hij nu wacht of in beeld staat (F3e, #1474). Geeft true als er iets weg is.
+export function withdrawCard(key) {
+  if (key == null) return false;
+  const weg = noticeQueue.withdraw(key);
+  const voor = queue.length;
+  queue = queue.filter((q) => q.key !== key);
+  let ook = queue.length !== voor;
+  for (const c of visible) if (c.key === key && !c.leaving) { leave(c); ook = true; }
+  return weg || ook;
 }
 
 function dismissCard(c) {
