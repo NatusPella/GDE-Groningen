@@ -67,7 +67,8 @@ export function buildAkte2Defs({ models = {} } = {}) {
   const far = (x, y) => ({ x, y, road: null });
   // #663: de limo van Jelle jaagt over beide stukken van de wierdepaden-rit; de
   // missiestaat (S.limo) houdt hem tussen de stappen vast.
-  const LIMO = { model: identityModel('jelle_limo'), name: 'Trekker-limo van Jelle', behind: 40, cruise: 15, caught: 7, caughtFor: 3, shake: 170, close: 24, fail: 'de limo haalt je in. Jelle houdt de koffer zelf wel vast', closeText: 'De trekker-limo zit op je bumper!', lostText: 'De limo raakt je kwijt, achter een wierde.' };
+  // F3l: vijf tellen op je bumper (op Standaard; de stand schaalt het), zoals M22: nu de limo echt achtervolgt, waren drie tellen te krap
+  const LIMO = { model: identityModel('jelle_limo'), name: 'Trekker-limo van Jelle', behind: 40, cruise: 15, caught: 7, caughtFor: 5, shake: 170, close: 24, fail: 'de limo haalt je in. Jelle houdt de koffer zelf wel vast', closeText: 'De trekker-limo zit op je bumper!', lostText: 'De limo raakt je kwijt, achter een wierde.' };
   return [
     {
       // M09 Heel aankomen is ook een kunst (Hogeland): sixty eggs in Geesje's tractor, from the pastorie in Warffum to the

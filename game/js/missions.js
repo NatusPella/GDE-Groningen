@@ -19,7 +19,7 @@ import { waterPolyAt } from './waterlevels.js';
 import { isNight, setHomePlace, getHomePlace, registerMissionQueries } from './missionquery.js';
 import { refreshDayNight } from './daynight.js';
 import { PERFECT_VERDICT } from './flavourlines.js';
-import { spawnVehicleOnRoad, Vehicle, makeTwoWheeler, spawnHeroCarNear, attachToNearestRoad, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
+import { spawnVehicleOnRoad, Vehicle, makeTwoWheeler, spawnHeroCarNear, attachToNearestRoad, TRACTOR_MODEL, QUAD_MODEL, speedCap } from './vehicle.js';
 import { placeOwnedVehicleNear, deliverOwnedVehicle } from './ownedvehicles.js';
 import { setGoal } from './goal.js';
 import { playMissionIntro, playMissionFailed, isCinematicActive, playCinematic, skipCinematic, setOpnieuwHaak } from './cinematics.js';
@@ -79,6 +79,8 @@ import { buildZijDefs } from './missionsdata_zij.js';
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
 import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RECIPE_PRACTICE, RECIPE_CONTEST } from './bakeround.js';
 import { markChaser, roleOfModelName } from './chaserlook.js';
+import { pursuerCruise, pursuerFarStep, pursuerGiveUpAfter } from './pursuerpace.js';
+import { pursueGap } from './vehicle/pursuit.js';
 import { startConvoy, spawnLimo, updateConvoy, convoyStatus, disposeConvoy } from './convoy.js';
 import { enterChoice, updateChoice, closeChoice } from './stagechoice.js';
 import { enterRit, updateRit, leaveRit } from './stagerit.js';
@@ -2951,7 +2953,7 @@ function spawnPursuer(world, st, back = (st.pursuer.behind || 45), poging = 1) {
   v.missionCar = true;
   v.chaseDodge = true;
   v.label = P.name || '';
-  v.aiOpts = { goal: { x: ref.x, y: ref.y }, chase: true, cruise: P.cruise || 14 };
+  v.aiOpts = pursuerOpts(P, ref, Math.hypot(ref.x - v.x, ref.y - v.y));
   markChaser(v, 'limoAchter');
   return v;
 }
@@ -2967,6 +2969,14 @@ export const pursuerSpawnBack = (P, n) => { const b = (P && P.behind) || 45; ret
 
 // Hoe lang de achtervolger op je bumper mag zitten voor het "ingehaald" is: de stand schaalt het als een tijdvenster (Ontspannen ruimer, Uitdagend krapper).
 export const pursuerCaughtFor = (P, mode) => scaleTimeLimit((P && P.caughtFor) || 3, mode);
+
+// F3l: de chase-opties van de achtervolger: jouw plek als doel, recht op je af als je dichtbij bent (pursue: het voertuig of
+// lichaam waar hij op jaagt, traffic.js/pursuit.js) en een cruise die meeschaalt met jouw snelheid (pursuerpace.js).
+function pursuerOpts(P, ref, d) {
+  const top = ref.model ? speedCap(ref) : 0;
+  const cruise = pursuerCruise({ base: P.cruise || 14, refSpeed: ref.speed || Math.hypot(ref.vx || 0, ref.vy || 0), refTop: top, d, mode: cleanDifficulty(getSettings().difficulty) });
+  return { goal: { x: ref.x, y: ref.y }, chase: true, cruise, pursue: ref };
+}
 
 function updatePursuer(dt, world, def, st, S) {
   const P = st.pursuer;
@@ -2988,17 +2998,20 @@ function updatePursuer(dt, world, def, st, S) {
   S.limoD = d; // AAA M10: de afstandsmeter in de HUD (pub.limoAfstand), alleen beeld
   S.limoHoek = hoekTot(ref.angle || 0, Math.atan2(v.y - ref.y, v.x - ref.x));
   if ((S.goalT = (S.goalT || 0) - dt) <= 0) {
-    S.goalT = 0.8;
-    v.aiOpts = { goal: { x: ref.x, y: ref.y }, chase: true, cruise: P.cruise || 14 };
+    S.goalT = 0.4;
+    v.aiOpts = pursuerOpts(P, ref, d);
   }
-  S.caughtT = d < (P.caught || 7) ? (S.caughtT || 0) + dt : Math.max(0, (S.caughtT || 0) - dt * 0.7);
+  // F3l: "op je bumper" is ook raak als de bumpers elkaar net raken bij een lange auto (de limo is 5,6 m)
+  S.caughtT = d < Math.max(P.caught || 7, pursueGap(v, ref) + 1.2) ? (S.caughtT || 0) + dt : Math.max(0, (S.caughtT || 0) - dt * 0.7);
   if (d < (P.close || 22) && !S.warned) { S.warned = true; meldRegelkaart('limo'); world.addMessage(P.closeText || 'De limo zit op je bumper!', 2.6, { kind: 'gevaar', key: 'pursuer-close' }); }
   else if (d > (P.close || 22) * 2) S.warned = false;
   if (S.caughtT > pursuerCaughtFor(P, cleanDifficulty(getSettings().difficulty))) {
     fail(world, def, P.fail || 'de limo haalt je in');
     return true;
   }
-  if (d > (P.shake || 170)) {
+  // F3l: echt ontsnapt (ver weg, en dat een tijd lang): hij geeft op, ook als hij de grens van P.shake nog net niet haalt
+  S.farT = pursuerFarStep(S.farT || 0, d, P.shake || 170, dt);
+  if (d > (P.shake || 170) || S.farT > pursuerGiveUpAfter(getSettings().difficulty)) {
     S.lost = true;
     world.addMessage(P.lostText || 'De limo raakt je kwijt.', 3.2);
     const i = world.vehicles.indexOf(v);
