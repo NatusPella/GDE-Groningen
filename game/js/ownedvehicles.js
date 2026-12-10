@@ -72,6 +72,7 @@ import { VEHICLE_STOCK } from './shopdata.js';
 import { HERO_REPLACE_FEE } from './economy.js';
 import { getHomeForRender, getHomeMooringForRender, getHomePad, homeWhereLabel } from './home.js';
 import { eigenTruckHook, isVrachtTruck } from './vrachtkosten.js';
+import { eigenTaxiHook } from './taxistatus.js';
 import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
 import { storedLookOf, loadLooks } from './vehiclelookstore.js';
@@ -925,11 +926,20 @@ function homeSpot(world, kind) {
 // garage; staat er al een in de wereld, dan gaat die voor. Rijdt er iemand in, dan
 // blijft hij waar hij is en zoekt de baan een andere truck of de leen-truck.
 export function eigenVrachtTruck(world) {
+  return eigenJobVoertuig(world, (spec) => isVrachtTruck(spec.model));
+}
+
+// The own taxi for the taxi job (sidejob_taxi.js, via eigenTaxiHook): a bought taxi (flags.isTaxi), same rules as the truck.
+export function eigenTaxi(world) {
+  return eigenJobVoertuig(world, (spec) => !!(spec.flags && spec.flags.isTaxi));
+}
+
+function eigenJobVoertuig(world, past) {
   if (!world || !Array.isArray(world.vehicles)) return null;
   const inGebruik = hoofdspeler(world) && hoofdspeler(world).inVehicle;
   let leeg = null;
   for (const o of getOwnedEntries()) {
-    if (!o || o.lost || !o.spec || o.spec.kind !== 'car' || !isVrachtTruck(o.spec.model)) continue;
+    if (!o || o.lost || !o.spec || o.spec.kind !== 'car' || !past(o.spec)) continue;
     const v = o.v;
     if (v) {
       // kapot of bezet: die truck leent de baan niet (en wordt niet stiekem gemaakt)
@@ -948,8 +958,15 @@ export function eigenVrachtTruck(world) {
 // de garage staat wordt daar neergezet (spawnOwnedEntry, shops.js). Null als de
 // speler geen geschikte truck heeft; de baan pakt dan de leen-truck.
 export function eigenVrachtTruckBij(world, x, y, angle) {
+  return eigenJobVoertuigBij(world, eigenVrachtTruck(world), x, y, angle);
+}
+
+export function eigenTaxiBij(world, x, y, angle) {
+  return eigenJobVoertuigBij(world, eigenTaxi(world), x, y, angle);
+}
+
+function eigenJobVoertuigBij(world, e, x, y, angle) {
   if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(angle)) return null;
-  const e = eigenVrachtTruck(world);
   if (!e) return null;
   if (e.v) {
     parkAt(world, e.v, { x, y, angle });
@@ -961,6 +978,7 @@ export function eigenVrachtTruckBij(world, x, y, angle) {
 // De vrachtbijbaan (sidejob_vracht.js) leent de eigen truck via deze haak; een
 // vaste import zou een kring maken (ownedvehicles -> shops -> sidejobs -> vracht).
 eigenTruckHook.haal = (world, x, y, angle) => eigenVrachtTruckBij(world, x, y, angle);
+eigenTaxiHook.haal = (world, x, y, angle) => eigenTaxiBij(world, x, y, angle);
 
 export function locateOwnedVehicle(world, id) {
   const e = getGarageList(world).find((x) => x.id === id);

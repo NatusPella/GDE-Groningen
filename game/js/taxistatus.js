@@ -70,3 +70,33 @@ export function afzettenKlaar({ inTaxi, naastTaxi, snelheid, afstand }) {
 export function ritPop(tip) {
   return tip > 0 ? { tekst: `Fooi €${tip.toFixed(2).replace('.', ',')}`, geluid: 'ui_verzameld' } : { tekst: 'Rit afgerond', geluid: null };
 }
+
+// The ride clock (kwaliteitsronde 0.70): average speed the clock asks for, by customer. A careful customer has a 14 m/s limit
+// (sidejob_taxi.js), so the clock may not ask the 11 m/s of a normal fare (limit 22): driving neatly and being on time must fit.
+export const KLOK_SNELHEID = { gewoon: 11, haast: 14, voorzichtig: 7.5 };
+// fare: { rush, careful }; dist in m; streak and level make it tighter, but never below 35 s.
+export function ritTijd(fare, dist, streak = 0, level = 1) {
+  const f = fare || {};
+  const tight = (1 - 0.03 * Math.min(streak | 0, 8)) * (1 - 0.03 * (Math.max(1, level | 0) - 1));
+  const sp = f.rush ? KLOK_SNELHEID.haast : f.careful ? KLOK_SNELHEID.voorzichtig : KLOK_SNELHEID.gewoon;
+  const d = Number.isFinite(dist) ? Math.max(0, dist) : 0;
+  return Math.max(35, (d * 1.45 / sp + (f.rush ? 10 : 28)) * tight);
+}
+
+// A flawless ride (sidejobs.js complete, the flawless bonus and the stars): nobody threw up and the customer is satisfied (the big-tip line).
+export const COMFORT_FOUTLOOS = 80;
+export function ritFoutloos({ comfort, vomited }) {
+  return !vomited && Number.isFinite(comfort) && comfort >= COMFORT_FOUTLOOS;
+}
+
+// A destination on a tile that was not streamed in yet falls back to the place itself (#1299, kerbFor). Ask again every
+// HERKIES_S seconds until a road is there; true = time to retry this end of the ride.
+export const HERKIES_S = 1;
+export function opnieuwKiezen(eind, nu, laatst) {
+  return !!(eind && eind.fallback) && (!Number.isFinite(laatst) || nu - laatst >= HERKIES_S);
+}
+
+// The garage (ownedvehicles.js) fills this hook: it lends the player's own bought taxi and parks it at the start. A fixed import
+// would make a cycle (ownedvehicles -> shops -> sidejobs -> sidejob_taxi), like eigenTruckHook in vrachtkosten.js. Without an own
+// taxi the hook answers null and the job drives the company taxi.
+export const eigenTaxiHook = { haal: () => null };

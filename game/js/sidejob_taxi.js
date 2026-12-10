@@ -10,7 +10,8 @@ import {
   spawnPed, pedAlive, holdPed, freePed, walkPed, say, removePed, vehicleSpeed,
 } from './sidejobkit.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
-import { taxiHudModel, ritPop, UITLEG_ID, afzettenKlaar, AFSTAP_M } from './taxistatus.js';
+import { taxiHudModel, ritPop, UITLEG_ID, afzettenKlaar, AFSTAP_M, ritTijd, ritFoutloos, opnieuwKiezen, eigenTaxiHook } from './taxistatus.js';
+import { sfxEvent } from './sfx/haken.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
@@ -92,7 +93,7 @@ function roofSign() {
 export function kerbFor(map, place) {
   const rp = map.nearestRoadPoint(place.x, place.y, 250, true);
   // no road within 250 m (a tile not streamed in yet): the place itself, not null; round() read d.to.road and threw (#1299)
-  if (!rp || !rp.road || !rp.road.pts || rp.road.pts.length < 2) return { road: { x: place.x, y: place.y }, walk: { x: place.x, y: place.y } };
+  if (!rp || !rp.road || !rp.road.pts || rp.road.pts.length < 2) return { road: { x: place.x, y: place.y }, walk: { x: place.x, y: place.y }, fallback: true };
   const pts = rp.road.pts;
   let bi = 0, bd = Infinity;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -131,10 +132,16 @@ export default {
     const rp = map.nearestRoadPoint(c.spot.x, c.spot.y, 80, true);
     if (!rp) return 'Geen plek voor de taxi';
     const at = pointAlongRoad(rp.road, rp, 10);
-    const v = spawnJobVehicle(c.world, at.x, at.y, { model: TAXI_MODEL });
+    // own taxi (kwaliteitsronde 0.70): a bought taxi from the garage drives the shift, like the own truck of the freight job;
+    // only for the own shift (a guest's shift on the host's machine must not borrow the host's car)
+    let eigen = null;
+    if (!c.owner) { try { eigen = eigenTaxiHook.haal(c.world, at.x, at.y, at.angle); } catch (e) { console.error(e); } }
+    const v = eigen || spawnJobVehicle(c.world, at.x, at.y, { model: TAXI_MODEL });
     if (!v) return 'Geen taxi beschikbaar';
     taxiAan(c); // het dakbord ook bij de gasten van Samen spelen (taxibord.js, S4b)
     c.vehicle = v;
+    c.ownVehicle = !!eigen;
+    if (eigen) c.vehicleWord = 'je eigen taxi';
     c.data.lastFare = null;
     return true;
   },
@@ -171,9 +178,10 @@ export default {
   update(dt, c) {
     const { world } = c;
     const d = c.data, p = hoofdspeler(world), v = c.vehicle;
-    decorateVehicle(v, 'sign', roofSign);
+    if (!c.ownVehicle) decorateVehicle(v, 'sign', roofSign); // a bought taxi has its own roof sign; the job must not leave one on it
     const inTaxi = p.inVehicle === v;
     const speed = vehicleSpeed(v);
+    herkiesEind(c);
     zetTaxiStrook(c, inTaxi, speed);
 
     if (d.phase === 'pickup') {
@@ -199,9 +207,7 @@ export default {
           d.ped = null;
           d.walking = false;
           d.phase = 'ride';
-          const tight = (1 - 0.03 * Math.min(c.streak, 8)) * (1 - 0.03 * (c.level - 1));
-          const sp = d.fare.rush ? 14 : 11;
-          c.timeLeft = Math.max(35, (d.dist * 1.45 / sp + (d.fare.rush ? 10 : 28)) * tight);
+          c.timeLeft = ritTijd(d.fare, d.dist, c.streak, c.level); // a careful customer gets a slower clock (taxistatus.js)
           c.msg(`${d.fare.who}: "${d.fare.board.replace('{to}', d.to.name)}"`, 5);
         }
         return;
@@ -222,6 +228,7 @@ export default {
         const hit = d.fare.careful ? 25 : 14;
         d.comfort = Math.max(0, d.comfort - hit);
         c.msg(pick(['Au! "Rij je altijd zo, jongen?"', 'Boem. Achterin valt iets om.', '"Was dat een paaltje of een fietser?"']), 2.6);
+        sfxEvent(world, 'npc_gasp', v.x, v.y); // the customer in the back gasps
       }
       d.prevSpeed = v.speed;
       const limit = d.fare.careful ? 14 : d.fare.rush ? 30 : 22;
@@ -232,6 +239,7 @@ export default {
       if (d.fare.drunk && !d.vomited && d.comfort < 35) {
         d.vomited = true;
         c.msg('Oh nee. Thijs heeft de kapsalon teruggegeven. Op de achterbank. (-€25 schoonmaak)', 4);
+        sfxEvent(world, 'npc_cough', v.x, v.y);
         unlockAchievement(world, 'sj_kots');
       }
     } else d.prevSpeed = null;
@@ -244,7 +252,7 @@ export default {
       const tip = d.comfort >= 80 ? rand(8, 16) : d.comfort >= 50 ? rand(2, 6) : 0;
       const base = 12 + d.dist / 35 + (d.fare.rush ? 10 : 0) - (d.vomited ? 25 : 0);
       if (!c.owner) { const pp = ritPop(tip); simHudPop(pp.tekst, pp.geluid); } // #985
-      c.complete({ base: Math.max(5, base), tip, text: d.comfort >= 80 ? 'Tevreden klant!' : d.comfort < 40 ? 'Klant stapt bleek uit.' : 'Rit afgerond.' });
+      c.complete({ base: Math.max(5, base), tip, text: d.comfort >= 80 ? 'Tevreden klant!' : d.comfort < 40 ? 'Klant stapt bleek uit.' : 'Rit afgerond.', flawless: ritFoutloos(d) });
     }
   },
 
@@ -274,6 +282,25 @@ export default {
     if (d.kolom) { c.removeMesh(d.kolom); d.kolom = null; }
   },
 };
+
+// #1299: an end of the ride on a tile that was not streamed in yet is the place itself (kerbFor fallback). Ask again
+// until the road is there, so the customer waits at the kerb and the taxi stops on the road, not in the middle of a block.
+// d.dist (and with it the clock and the fare) stays as it was picked.
+export function herkiesEind(c) {
+  const d = c.data, map = c.world && c.world.map;
+  if (!d.fare || !map) return;
+  const nu = c.world.time || 0;
+  for (const k of d.phase === 'pickup' ? ['from', 'to'] : ['to']) {
+    const eind = d[k];
+    const at = 'herkies_' + k;
+    if (!opnieuwKiezen(eind, nu, d[at])) continue;
+    d[at] = nu;
+    const kerb = kerbFor(map, eind);
+    if (kerb.fallback) continue;
+    d[k] = { name: eind.name, x: eind.x, y: eind.y, ...kerb };
+    if (k === 'from' && d.ped && !d.walking) { removePed(c.world, d.ped); d.ped = null; } // the customer appears again at the real kerb
+  }
+}
 
 function groundAt(map, x, y) {
   return map.elev && map.elev.has ? map.groundHeightAt(x, y, 0) : 0;
