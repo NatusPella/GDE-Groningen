@@ -27,4 +27,6 @@ assert.ok(new RegExp(`g\\.t - g\\.comboT < ${REEKS_TIJD}`).test(baan), 'REEKS_TI
 assert.ok(/simHudTik\(0, kermisHudModel/.test(baan) && /simHudPop\(pp\.tekst, pp\.geluid\)/.test(baan) && /zetSimKolom\(built\.kolom/.test(baan), 'de kermis roept de strook, de pop en de lichtkolom aan');
 const html = simHudHtml(reeks);
 assert.ok(!/#[0-9a-f]{3,6}\b|rgb\(/i.test(html)); assert.match(html, /role="progressbar"/); assert.equal((html.match(/<li data-stand/g) || []).length, 3); assert.match(html, /sh-primair__badge/);
+// #1460: de onthulling speelt één keer per sessie, niet bij elke rit
+assert.ok(/if \(!revealed && !revealPlayed\) \{\s*revealPlayed = true;/.test(baan), 'de kermisonthulling heeft een "al getoond"');
 console.log('kermishud_test ok');
