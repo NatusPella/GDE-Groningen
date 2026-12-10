@@ -1401,34 +1401,13 @@ function buildShots(w, film = false) {
         sit(r, 0.04, 0, said(L, 3, t) ? -0.12 : 0);
         if (said(L, 0, t) && !said(L, 0, t, 1.4)) sitK(r.anita, KITCHEN.anitaSeat, 0, -0.3);
       },
+      // V2 (0.70): the two-shot over the table returns on "Die rijdt nauwelijks", so the kitchen is not one shot / reverse ping-pong
       cams: [
         [0, (u, t) => pose(K(lerp(-0.15, 0.1, u), -1.3, 1.3), K(0, 0, 1.0), 46, t, 0.005)],
         ['L0', camAnita(30)],
         ['L1', camTammo(30)],
-        ['L2', camAnita(30)],
+        ['L2', camTable],
         ['L3', camTammo(31, 26)],
-      ],
-    };
-    return self;
-  })();
-  // the competition and the plan: shot / reverse shot per line, a close-up on "Het is een tekening", a reaction on "Dan rijd ik hem"
-  const fPlan = (() => {
-    const self = {
-      ...base('c2-plan'), clock: 7.44, focus: home, kitchen: true,
-      enter: cupsOn,
-      tick(r, s, t) {
-        const L = self.timed;
-        sit(r, said(L, 4, t) && !said(L, 4, t, 2.6) ? -0.28 : 0.03, 0, said(L, 6, t) ? 0.25 : -0.04);
-      },
-      cams: [
-        [0, camTable],
-        ['L0', camAnita(30)],
-        ['L1', camTammo(30)],
-        ['L2', camAnita(30)],
-        ['L3', camTammo(30)],
-        ['L4', camAnita(34, 27)],
-        ['L5', camTammo(32, 27)],
-        ['L6', camTammo(30)],
       ],
     };
     return self;
@@ -1437,15 +1416,17 @@ function buildShots(w, film = false) {
     const self = {
       ...base('c2-thuis'), clock: 7.46, focus: home, kitchen: true,
       enter: cupsOn,
+      // V2 (0.70): "Hier past geen frietwagen" (L22, he looks up at the sloping roof) opens this shot in the two-shot; then Paddepoel and the promise
       tick(r, s, t) {
         const L = self.timed;
-        sit(r, said(L, 2, t) ? -0.04 : 0.05, 0, said(L, 1, t) ? 0.3 : -0.04);
+        sit(r, said(L, 3, t) ? -0.04 : 0.05, 0, said(L, 2, t) ? 0.3 : said(L, 0, t) && !said(L, 1, t) ? 0.25 : -0.04);
       },
       cams: [
-        [0, camAnita(32)],
-        ['L1', camTammo(32)],
-        ['L2', camAnita(34, 27)],
-        ['L2E', camTammo(30)],
+        [0, camTable],
+        ['L1', camAnita(32)],
+        ['L2', camTammo(32)],
+        ['L3', camAnita(34, 27)],
+        ['L3E', camTammo(30)],
       ],
     };
     return self;
@@ -1592,7 +1573,7 @@ function buildShots(w, film = false) {
   };
   const fSwoop = { ...swoop, ...base('c3-zweef'), film: true };
 
-  return [fBlack, fCrane, fRoofs, fPlein, fBikes, fGull, fTitle, fStreet, fShoulder, fDoor, fFacade, fBank, fCar, fPlan, fHome, fRent, fKiosk, fPhone, fMoveIn, fMoveMoney, fSwoop];
+  return [fBlack, fCrane, fRoofs, fPlein, fBikes, fGull, fTitle, fStreet, fShoulder, fDoor, fFacade, fBank, fCar, fHome, fRent, fKiosk, fPhone, fMoveIn, fMoveMoney, fSwoop];
 }
 
 // Speaker keys: T, A, V (Rikus, the narrator, always on the radio).

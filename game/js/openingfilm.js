@@ -56,12 +56,6 @@ export const LINES = [
   L('L13', 'T', 'Ik wel. De Escapade.', 'behouden', 'C00.2', { kind: 'line', emotion: 'joy', tag: 'droog, terloops' }),
   L('L14', 'A', 'Die rijdt nauwelijks.', 'behouden', 'C00.2', { kind: 'line', emotion: 'neutral', tag: 'droog, ongelovig' }),
   L('L15', 'T', 'Dan rijdt hij nauwelijks voor jou. Een snackwagen die nauwelijks rijdt. Dat is een concept.', 'nieuw', 'C00.2', { kind: 'line', emotion: 'tender', tag: 'warm, verlegen, droog, alsof het niks is' }),
-  L('L16', 'A', 'Zonder bank blijft er één weg over: een wedstrijd. Wie wint, krijgt de enige vrije standplaats van de Stad, een plek voor een wagen.', 'nieuw', 'C00.2', { kind: 'line', emotion: 'neutral', tag: 'nuchter, helder, legt uit' }),
-  L('L17', 'T', 'De prijs voor de beste eierbal.', 'nieuw', 'C00.2', { kind: 'line', emotion: 'neutral', tag: 'droog, hoopvol' }),
-  L('L18', 'A', 'Wij winnen op 28 augustus, wij krijgen die standplaats, en dan zien we wel wat erop komt te staan.', 'nieuw', 'C00.2', { kind: 'line', emotion: 'joy', tag: 'zelfverzekerd, snel' }),
-  L('L19', 'T', 'Is dat het plan? Een frietwagen?', 'nieuw', 'C00.2', { kind: 'question', emotion: 'neutral', tag: 'voorzichtig, vragend' }),
-  L('L20', 'A', 'Het is een tekening, Tammo. Ik weet nog niet wat ik wil. Dit heb ik tot nu toe.', 'nieuw', 'C00.2', { kind: 'confession', emotion: 'sad', tag: 'zacht, eerlijk, een beetje kwetsbaar' }),
-  L('L21', 'T', 'Dan rijd ik hem. Tot je het weet.', 'nieuw', 'C00.2', { kind: 'promise', emotion: 'tender', tag: 'warm, verlegen' }),
   L('L22', 'T', 'En tot die tijd? Hier past geen frietwagen.', 'nieuw', 'C00.2', { kind: 'line', emotion: 'neutral', tag: 'droog, kijkt naar het schuine dak' }),
   L('L23', 'A', 'Daarom. Paddepoel, elfde verdieping. Twee kamers en een garage, voor de Fjord.', 'behouden', 'C00.2', { kind: 'line', emotion: 'neutral', tag: 'zakelijk, snel, stiekem trots' }),
   L('L24', 'T', 'Paddepoel? Dat is buitenland.', 'behouden', 'C00.2', { kind: 'line', emotion: 'shock', tag: 'geschrokken, droog' }),
@@ -79,6 +73,23 @@ export const LINES = [
   L('L44', 'A', 'Een streamer betaalt honderdvijftig euro voor stunts. Alleen heeft de Escapade een lekke band.', 'nieuw', 'C00.3', { kind: 'line', emotion: 'neutral', tag: 'nuchter, een beetje moedeloos' }),
   L('L45', 'A', 'Dus we lenen een bakkie. Rijden, niet praten.', 'nieuw', 'C00.3', { kind: 'punch', emotion: 'neutral', humor: true, tag: 'beslist, snel' }),
 ];
+// V2 (quality round 0.70, recommendation b): the kitchen ran over a minute and a half in two angles. Its middle part (the competition for the stand,
+// "Is dat het plan?", "Dan rijd ik hem") is no longer film but the talk in the car on the first ride (banter.js, trigger story:<step>), with the
+// same recordings (bank 'lines', key "<speaker>|<text>"). What stays in the kitchen carries the film: the bank says no, the Escapade, no room for
+// a frietwagen, Paddepoel, the rent together, the Fries across the street. Moving day names the competition and the money.
+export const RIDE_LINES = [
+  L('L16', 'A', 'Zonder bank blijft er één weg over: een wedstrijd. Wie wint, krijgt de enige vrije standplaats van de Stad, een plek voor een wagen.', 'nieuw', 'C00.2r', { kind: 'line', emotion: 'neutral', tag: 'nuchter, helder, legt uit' }),
+  L('L17', 'T', 'De prijs voor de beste eierbal.', 'nieuw', 'C00.2r', { kind: 'line', emotion: 'neutral', tag: 'droog, hoopvol' }),
+  L('L18', 'A', 'Wij winnen op 28 augustus, wij krijgen die standplaats, en dan zien we wel wat erop komt te staan.', 'nieuw', 'C00.2r', { kind: 'line', emotion: 'joy', tag: 'zelfverzekerd, snel' }),
+  L('L19', 'T', 'Is dat het plan? Een frietwagen?', 'nieuw', 'C00.2r', { kind: 'question', emotion: 'neutral', tag: 'voorzichtig, vragend' }),
+  L('L20', 'A', 'Het is een tekening, Tammo. Ik weet nog niet wat ik wil. Dit heb ik tot nu toe.', 'nieuw', 'C00.2r', { kind: 'confession', emotion: 'sad', tag: 'zacht, eerlijk, een beetje kwetsbaar' }),
+  L('L21', 'T', 'Dan rijd ik hem. Tot je het weet.', 'nieuw', 'C00.2r', { kind: 'promise', emotion: 'tender', tag: 'warm, verlegen' }),
+];
+// The ride talk plays once, on the first shared ride while one of these steps is next (the ride to the Vismarkt; the bakkie ride and the one to
+// Sjabbe if the first was ridden alone). soon: it does not wait for the general 75 s pause between talks (banter.js GLOBAL_CD).
+export const RIDE_STEPS = ['h1-vismarkt', 'h1x-bakkie', 'N1'];
+const RIDE_WHO = { T: 'Tammo', A: 'Anita' };
+export const rideExchanges = () => RIDE_STEPS.map((step) => ({ id: 'opening-rit', trigger: 'story:' + step, soon: true, lines: RIDE_LINES.map((l) => [l.k, l.text, l.tag, 'lines', RIDE_WHO[l.k]]) }));
 const lineById = (id) => LINES.find((l) => l.id === id);
 export const linesOf = (scene = null) => LINES.filter((l) => !scene || l.scene === scene);
 // the recordings that live outside the story bank (the trailer voice): { 'Speaker|text': { src (under game/), dur (s) } }, read by intromontage.js voiceOf
@@ -104,11 +115,10 @@ export const SEQUENCE = [
   S('c1-schouder', 'C00.1', 'shoulder', 'medium', 40, ST, { minDur: 3.2, at: 'Oosterparkwijk, Korenbloemstraat', cam: 'een duif landt op zijn schouder; hij kijkt er niet naar', sfx: 'koffie-morsen' }),
   S('c1-deur', 'C00.1', 'door', 'medium', 34, ST, { minDur: 3.4, at: 'Zolderkeuken', cam: 'de voordeur door, de kamer in: hij houdt de deur open met zijn elleboog', cue: 'thema-zacht' }),
   // --- C00.2: the kitchen ---
-  S('c2-gevel', 'C00.2', 'facade', 'wide', 50, { kind: 'dolly', dist: 7 }, { minDur: 5.4, at: 'Oosterparkwijk, zolder', establishing: true, cam: 'van het zolderraam in de gevel naar de straat; een rode Escapade met een lekke band, een radio zingt zacht', clock: 'kamer-ochtend' }),
+  S('c2-gevel', 'C00.2', 'facade', 'wide', 50, { kind: 'dolly', dist: 7 }, { minDur: 4.4, at: 'Oosterparkwijk, zolder', establishing: true, cam: 'van het zolderraam in de gevel naar de straat; een rode Escapade met een lekke band, een radio zingt zacht', clock: 'kamer-ochtend' }),
   S('c2-bank', 'C00.2', 'kitchenBank', 'medium', 36, { kind: 'dolly', dist: 1.2 }, { lines: ['L10', 'L11'], lead: 1.1, minDur: 6, at: 'Zolderkeuken', cam: 'wide van de keuken; dan over de schouder op Tessa; reactie van Tammo', tag: { who: 'tessa', at: 1.0 }, cue: 'thema-onder' }),
-  S('c2-wagen', 'C00.2', 'kitchenCar', 'medium', 36, ST, { lines: ['L12', 'L13', 'L14', 'L15'], lead: 0.4, minDur: 6, at: 'Zolderkeuken', insert: true, cam: 'shot/reverse over de tafel; een insert op de tekening van de blauwe snackwagen (belettering TAM & TES, alleen hier in beeld, nooit in titel of slogan)' }),
-  S('c2-plan', 'C00.2', 'kitchenPlan', 'medium', 36, ST, { lines: ['L16', 'L17', 'L18', 'L19', 'L20', 'L21', 'L22'], lead: 0.4, minDur: 6, at: 'Zolderkeuken', cam: 'shot/reverse per regel; op "Het is een tekening" een close-up op Tessa; op "Dan rijd ik hem" een reactie' }),
-  S('c2-thuis', 'C00.2', 'kitchenHome', 'close', 30, ST, { lines: ['L23', 'L24', 'L25'], lead: 0.4, minDur: 6, at: 'Zolderkeuken', cam: 'de belofte: langzame zoom op Tessa; dan Tammo' }),
+  S('c2-wagen', 'C00.2', 'kitchenCar', 'medium', 36, ST, { lines: ['L12', 'L13', 'L14', 'L15'], lead: 0.4, minDur: 6, at: 'Zolderkeuken', insert: true, cam: 'tweeshot over de tafel, dan shot/reverse; op "Die rijdt nauwelijks" weer de tweeshot; de tekening van de blauwe snackwagen ligt op tafel (belettering TAM & TES, alleen hier in beeld, nooit in titel of slogan)' }),
+  S('c2-thuis', 'C00.2', 'kitchenHome', 'close', 30, ST, { lines: ['L22', 'L23', 'L24', 'L25'], lead: 0.4, minDur: 6, at: 'Zolderkeuken', cam: 'tweeshot: Tammo kijkt naar het schuine dak; Tessa; Tammo; de belofte: langzame zoom op Tessa; dan Tammo' }),
   S('c2-huur', 'C00.2', 'kitchenRent', 'close', 30, ST, { lines: ['L26', 'L27', 'L28'], lead: 0.4, gaps: { 1: 0.7, 2: 0.8 }, minDur: 6, at: 'Zolderkeuken', insert: true, cam: 'de bekentenis: langzame zoom op Tammo, stilte; een insert op het huurcontract; reactie' }),
   S('c2-raam', 'C00.2', 'kiosk', 'medium', 34, { kind: 'dolly', dist: 0.8 }, { lines: ['L29'], lead: 0.6, minDur: 6, at: 'Oosterparkwijk, kiosk', cam: 'van boven, door het zolderraam: aan de overkant plakt een man in een blauw colbert, van achteren, een stikker VERKOCHT op het frietkot; een duif kijkt mee', cue: 'jelle-hint', sfx: 'stikker' }),
   S('c2-kom', 'C00.2', 'phone', 'medium', 36, ST, { lines: ['L30'], lead: 0.5, minDur: 3.2, at: 'Zolderkeuken', cam: 'haar telefoon trilt op tafel; zij pakt hem; "Kom. Werk."', sfx: 'notify' }),
@@ -124,7 +134,7 @@ export const SFX_KOPPELING = { 'c1-schouder': 'npc_sigh', 'c2-raam': 'deed_stamp
 export const SFX_OPEN = { 'c1-duiven': 'duivenvleugels (een zwerm die opstijgt)', 'c3-geld': 'band-sissen (lucht uit een lekke band)' };
 
 // The camera setups per staged shot (the cuts inside it, intromontage.js cams): R-02 and R-03 are judged per camera segment, not per staged shot.
-const CAMS = { 'c2-bank': 3, 'c2-wagen': 5, 'c2-plan': 9, 'c2-thuis': 4, 'c2-huur': 5, 'c2-kom': 2, 'c3-geld': 5 };
+const CAMS = { 'c2-bank': 3, 'c2-wagen': 5, 'c2-thuis': 5, 'c2-huur': 5, 'c2-kom': 2, 'c3-geld': 5 };
 for (const s of SEQUENCE) s.cams = CAMS[s.id] || 1;
 
 // Name cards (R-13): the first appearance of each person, with ONE dry line. Rikus is a voice on the radio and Jelle a silhouette: no card.
