@@ -2917,9 +2917,9 @@ function warpPlayer(world, spec) {
 // It drives the road graph after you (the chase AI of vehicle.js, goal = where you are), so a quad that
 // cuts over a wierdepad or through a churchyard loses it. Caught = it stays right on you for `caughtFor` s.
 // pursuer { model, behind, cruise, caught, caughtFor, shake, name, fail, close, lostText }
-function spawnPursuer(world, st) {
+function spawnPursuer(world, st, back = (st.pursuer.behind || 45)) {
   const P = st.pursuer, eigen = hoofdspeler(world), ref = eigen.inVehicle || eigen;
-  const back = P.behind || 45, a = ref.angle || 0;
+  const a = ref.angle || 0;
   const spot = roadSpot(world.map, ref.x - Math.cos(a) * back, ref.y - Math.sin(a) * back, true);
   if (!spot.road) return null;
   let v = null;
@@ -2944,14 +2944,22 @@ export function stageLimit(st) {
   return scaleTimeLimit(assistTime(st.limit), cleanDifficulty(getSettings().difficulty)) || st.limit;
 }
 
+// Hoe ver achter je de achtervolger verschijnt bij poging n (1, 2, ...): eerst P.behind, daarna om en om dichterbij en op de plek zelf
+// (de dichtstbijzijnde weg), zodat een start zonder weg achter je hem niet voorgoed kwijt is.
+export const pursuerSpawnBack = (P, n) => { const b = (P && P.behind) || 45; return n <= 1 ? b : [b * 0.5, 0, b][(n - 2) % 3]; };
+
 // Hoe lang de achtervolger op je bumper mag zitten voor het "ingehaald" is: de stand schaalt het als een tijdvenster (Ontspannen ruimer, Uitdagend krapper).
 export const pursuerCaughtFor = (P, mode) => scaleTimeLimit((P && P.caughtFor) || 3, mode);
 
 function updatePursuer(dt, world, def, st, S) {
   const P = st.pursuer;
-  if (S.limo === undefined) {
-    S.limo = spawnPursuer(world, st);
+  // F3g (0.70): geen weg achter je (M22: midden in het weiland) gaf null en daarna nooit meer een poging: geen achtervolger
+  // en dus ook geen dreiging. Nu elke tel opnieuw, om en om achter je en bij je in de buurt (pursuerRetry).
+  if (S.limo === undefined || (S.limo === null && !S.lost && (S.limoRetry = (S.limoRetry || 0) - dt) <= 0)) {
+    S.limoTry = (S.limoTry || 0) + 1;
+    S.limo = spawnPursuer(world, st, pursuerSpawnBack(P, S.limoTry));
     if (S.limo) world.vehicles.push(S.limo);
+    else S.limoRetry = 1;
   }
   const v = S.limo;
   if (!v) return false;

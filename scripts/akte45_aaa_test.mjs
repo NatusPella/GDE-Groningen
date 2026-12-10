@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // AAA-upgrade van akte 4 en 5 (M17 tot M26, docs/missies/AAA-UPGRADEPLAN.md): gedrag, geen bronregex. De echte defs
 // (missions.js op een platte testkaart), de regelkaarten, de wachtfiguren, de aankleding en de stings, plus een loop door de
 // runner voor een paar stappen. Zelfde opzet als akte3_aaa_test.mjs.
@@ -209,6 +210,9 @@ t('V3d: in M22 zitten Durk en Douwe achter de Escapade aan in de slalom (de acht
   assert.equal(s.pursuer.caughtFor, 5, 'vijf tellen op je bumper op Standaard');
   assert.ok(M.pursuerCaughtFor(s.pursuer, 'ontspannen') > 5 && M.pursuerCaughtFor(s.pursuer, 'standaard') === 5 && M.pursuerCaughtFor(s.pursuer, 'uitdagend') >= 4, 'de stand schaalt de bumpertijd');
   assert.equal(M.pursuerCaughtFor({}, 'standaard'), 3, 'zonder eigen getal blijft het drie tellen (M10)');
+  // F3g: zonder weg achter je (midden in het weiland) probeert hij het elke tel opnieuw, dichterbij en op de plek zelf
+  assert.deepEqual([1, 2, 3, 4].map((k) => M.pursuerSpawnBack(s.pursuer, k)), [55, 27.5, 0, 55], 'eerst achter je, dan dichterbij, dan bij je');
+  assert.match(fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8'), /S\.limo === null && !S\.lost && \(S\.limoRetry/, 'een mislukte start wordt opnieuw geprobeerd');
   assert.ok(s.mode === 'vehicle' && s.mud, 'in de Escapade, door de modder');
 });
 t('V3e: de keuzes van M18 en M21 blijven hangen en komen terug op de uitslag van M26, zonder geld', () => {
