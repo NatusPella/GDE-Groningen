@@ -1197,9 +1197,10 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   if (Math.abs(alpha) > 1) vTarget = Math.min(vTarget, 3.5);
   if (v.waitTimer > 0) { v.waitTimer -= dt; vTarget = 0; }
   if (v.halteVmax != null && v.busRun) vTarget = Math.min(vTarget, v.halteVmax); // busstop.js: naar de halte toe remmen en er staan
-  // F3l: een achtervolger remt niet voor het eind van zijn route: dat eind is het wegpunt bij waar je net was (soms tientallen
-  // meters ervan af, M22: hij stond op 39 m stil); het laatste stuk rijdt hij recht op je af (pursueStep)
-  if (goal && v.routeEnd && !opts.pursue) {
+  // F3l: een achtervolger remt niet voor het eind van zijn route als jij doorrijdt (dat eind is waar je net was); sta je stil
+  // of rij je langzaam, dan rijdt hij het laatste stuk recht op je af (pursueStep, tot 45 m), en kan dat niet (een huis ertussen),
+  // dan wacht hij aan het eind van de weg in plaats van heen en weer te rijden
+  if (goal && v.routeEnd && !(opts.pursue && Math.abs(opts.pursue.speed || 0) > 3)) {
     const end = path.find((p) => p.r === v.routeEnd.road && p.i === v.routeEnd.idx);
     if (end) vTarget = Math.min(vTarget, Math.sqrt(2 * decel * Math.max(0, end.s - 3)));
   }
