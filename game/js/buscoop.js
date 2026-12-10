@@ -39,6 +39,17 @@ export function instapVoorVertrek(bc, aanboord = []) {
   return nieuw;
 }
 
+// Het eerste vertrek is het moment dat de bus echt wegrijdt (F3z, testbank ovgast): busride.js meldt 'depart' al na drie seconden stilstand
+// met dichte deuren, ook als de chauffeur nog naar de bus loopt. Daarmee sloot het instapvenster voordat een medespeler kon instappen: hij
+// reed mee als reiziger zonder rol, en zijn E voor een kaartje zette hem de bus uit. Elke tik: true op het moment dat de bus vertrekt.
+export const VERTREK_V = 3; // m/s: harder dan dit rijdt de bus weg (zoals busride.js)
+export function zieVertrek(bc, speed = 0) {
+  if (!bc || !bc.begonnen || bc.vertrokken) return false;
+  if (!(Math.abs(Number(speed) || 0) > VERTREK_V)) return false;
+  bc.vertrokken = true;
+  return true;
+}
+
 // De rol van een speler die in de bus zit: chauffeur, hulpje (laagste meedoende slot dat niet de chauffeur is), passagier (doet mee,
 // zonder taak) of 'kijkt mee' (later ingestapt). Hulpje is er alleen als er iemand anders dan de chauffeur meedoet.
 export function hulpjeSlot(bc) {

@@ -6,6 +6,7 @@ import assert from 'node:assert';
 import {
   maakBusCoop, startDienst, rolVan, magDeur, hulpjeSlot, wisselChauffeur, valtWeg, nieuweHalte, wachtend, valideer, haltebedrag, haltebeloning, LATE_INSTAP, doetMee, instapVoorVertrek,
 } from '../../game/js/buscoop.js';
+import * as B from '../../game/js/buscoop.js';
 import { busInterieur, bezetting, coopPlek, coopBezet } from '../../game/js/businterieur.js';
 import { makeBediening, toggleDeuren, stepBediening } from '../../game/js/busbestuur.js';
 
@@ -192,5 +193,49 @@ function wereld() {
   const euro = C.busCoopBetaal(w, bus, { board: 3, alight: 2 }, 90);
   assert.ok(euro > 0);
   assert.deepStrictEqual(w.deelden.at(-1)[1].slots, [3], 'alleen de gast die J zei krijgt de halte');
+}
+// F3z (testbank ovgast): het instapvenster sluit pas als de bus echt wegrijdt, niet bij de 'depart' van busride.js na drie seconden stilstand
+{
+  assert.strictEqual(B.zieVertrek(B.maakBusCoop(), 10), false, 'zonder dienst niets');
+  const bc = B.startDienst(B.maakBusCoop(), { chauffeur: 0, aanboord: [] });
+  assert.strictEqual(B.zieVertrek(bc, 0), false); assert.strictEqual(B.zieVertrek(bc, -2.5), false, 'stilstaan of manoeuvreren is geen vertrek');
+  assert.ok(!bc.vertrokken);
+  assert.deepStrictEqual(B.instapVoorVertrek(bc, [1]), [1], 'de gast stapt in terwijl de bus nog stilstaat');
+  assert.strictEqual(B.zieVertrek(bc, -4), true, 'achteruit wegrijden telt ook'); assert.strictEqual(B.zieVertrek(bc, 9), false, 'één keer');
+  assert.deepStrictEqual(B.instapVoorVertrek(bc, [2]), [], 'daarna geen late instap');
+  // de echte rit: de chauffeur loopt nog naar de bus, de rit meldt 'depart' bij stilstand; het venster blijft open tot de bus rijdt
+  const lijn = (await import('../../game/js/sidejob_lijn.js')).default;
+  const bus = { isBus: true, x: 0, y: 0, speed: 0, angle: 0, model: { name: 'bus', len: 11.5, wid: 2.55 }, busBediend: null };
+  const w = { player: { inVehicle: null }, coopFigures: {}, coopNet: { sessieId: 'x', bijbanen: { 0: { owner: 0, id: 'lijn', keuze: { 1: 'ja' } } } }, vehicles: [bus], addMessage() {}, coopMeld() {} };
+  const BR = await import('../../game/js/busride.js');
+  const line = { name: 'Lijn 1', stops: [{ s: 0, x: 0, y: 0, name: 'A' }, { s: 400, x: 400, y: 0, name: 'B' }, { s: 800, x: 800, y: 0, name: 'C' }], length: 800 };
+  const c = { world: w, vehicle: bus, data: { line }, msg() {}, complete() {}, fail() {} };
+  c.data.ride = BR.makeRide(line, { dir: 1, first: 0, max: 3 });
+  bus.busBediend = (await import('../../game/js/busbestuur.js')).makeBediening();
+  BR.startRide(c.data.ride); C.busCoopStart(w, bus, 2);
+  for (let i = 0; i < 60; i++) lijn.update(0.1, c); // zes seconden: de chauffeur loopt naar de bus, de deuren zijn dicht
+  const bc2 = bus.busBediend.coop;
+  assert.strictEqual(bc2.vertrokken, false, 'stilstaan is nog geen vertrek: het instapvenster staat open');
+  w.player.inVehicle = bus; w.coopFigures = { 1: { slot: 1, inVeh: bus, stoel: 1 } };
+  lijn.update(0.1, c);
+  assert.ok(bc2.deelnemers.includes(1) && B.rolVan(bc2, 1) === 'hulpje', 'de gast die nu instapt is hulpje');
+  bus.speed = 6; lijn.update(0.1, c);
+  assert.strictEqual(bc2.vertrokken, true, 'de bus rijdt weg: het venster dicht');
+}
+// F3z (testbank ovgast): het hulpje opent de deuren bij een halte en drukt meteen E; de instappers tellen pas als de deuren open zijn
+{
+  const { w, bus } = wereld();
+  const bc = C.busCoopStart(w, bus, 0);
+  const ride = { phase: 'dwell', doorsOpened: false, pendingEx: { board: 3, alight: 1 } };
+  Object.defineProperty(bus.busBediend, 'ride', { value: ride, writable: true, configurable: true, enumerable: false });
+  bus.busBediend.doorWant = true; // O: de deuren draaien open
+  assert.strictEqual(C.busCoopValideerE(w, 2), true, 'E van het hulpje terwijl de deuren opengaan: geen uitstappen');
+  assert.ok(w.gmsgs.some(([s, t]) => s === 2 && /stappen zo in/.test(t)));
+  assert.strictEqual(C.busCoopValideerE(w, 3), false, 'een passagier zonder taak: E doet wat het altijd deed');
+  ride.doorsOpened = true; nieuweHalte(bc, 3); // de deuren zijn open: de instappers wachten op een kaartje
+  assert.strictEqual(C.busCoopValideerE(w, 2), true); assert.strictEqual(bc.gevalideerd, 1);
+  bus.busBediend.doorWant = false; ride.doorsOpened = true; bc.gevalideerd = bc.wacht; // dicht en klaar: E is weer uitstappen
+  assert.strictEqual(C.busCoopValideerE(w, 2), false);
+  assert.strictEqual(C.deurenGaanOpen(null), false);
 }
 console.log('buscoop_test ok');

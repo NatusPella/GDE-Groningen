@@ -253,7 +253,7 @@ export function mountLobby(root, hooks, opts = {}) {
     if (chips && !chipsGeplaatst) regels.push(chips);
     const uitlegOpen = !!(root.querySelector && root.querySelector('.coop-uitleg[open]'));
     const uitlegHtml = uitleg.length ? `<details class="coop-uitleg"${uitlegOpen ? ' open' : ''}><summary>Meer uitleg</summary>${uitleg.map((l) => `<p>${esc(l)}</p>`).join('')}</details>` : '';
-    const startHint = v.startInfo && v.startInfo.hint ? `<p class="coop-starthint" role="status"${v.startInfo.busy ? ' aria-busy="true"' : ''}>${v.startInfo.busy ? icoon('zandloper', { maat: 's' }) + ' ' : ''}${esc(v.startInfo.hint)}</p>` : '';
+    const startHint = v.startInfo && v.startInfo.hint ? `<p class="coop-starthint" id="coop-starthint" role="status"${v.startInfo.busy ? ' aria-busy="true"' : ''}>${v.startInfo.busy ? icoon('zandloper', { maat: 's' }) + ' ' : ''}${esc(v.startInfo.hint)}</p>` : '';
     // (#874) eruit zetten en overdragen horen bij de speler op het tabblad Spelers; de
     // wachtkamer zegt waar je dat vindt in plaats van vijftien knoppen te tonen.
     const beheerHint = state.rol === ROLES.HOST && v.spelers && v.spelers.length > 1
@@ -278,7 +278,7 @@ export function mountLobby(root, hooks, opts = {}) {
       (klein ? '' : invoer) +
       (klein ? '' : wensen) +
       (v.error ? `<p class="coop-error" role="alert">${esc(v.error)}</p>` : '') +
-      `<div class="coop-btns">${v.buttons.map((b) => `<button type="button" class="ds-z-knop${b.primary ? '' : ' ds-z-knop--secundair'} coop-btn" data-act="${b.act}"${b.primary ? ' data-primary="1"' : ''}${b.disabled ? ' disabled aria-disabled="true"' : ''}${b.busy ? ' aria-busy="true"' : ''}><span class="ss-label">${b.busy ? icoon('zandloper', { maat: 's' }) + ' ' : ''}${esc(b.label)}${b.primary && !b.disabled ? ` <span class="coop-toets">${keyTextHtml('{ENTER}')}</span>` : ''}</span></button>`).join('')}</div>` +
+      `<div class="coop-btns">${v.buttons.map((b) => `<button type="button" class="ds-z-knop${b.primary ? '' : ' ds-z-knop--secundair'} coop-btn" data-act="${b.act}"${b.primary ? ' data-primary="1"' : ''}${b.disabled ? ' disabled aria-disabled="true"' : ''}${b.disabled && b.uitleg ? ` title="${esc(b.uitleg)}"${startHint ? ' aria-describedby="coop-starthint"' : ''}` : ''}${b.busy ? ' aria-busy="true"' : ''}><span class="ss-label">${b.busy ? icoon('zandloper', { maat: 's' }) + ' ' : ''}${esc(b.label)}${b.primary && !b.disabled ? ` <span class="coop-toets">${keyTextHtml('{ENTER}')}</span>` : ''}</span></button>`).join('')}</div>` +
       (klein ? wensen : '');
     // #1011: in het paneel Samen spelen tekent de wizard dezelfde stukken in stappen met een vaste voet
     const wzHtml = () => wizardHtml({

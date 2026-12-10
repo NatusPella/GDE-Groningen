@@ -245,8 +245,10 @@ t('lijn 3: een gast start hem niet zelf, krijgt wel de uitnodiging; loon alleen 
   assert.equal(B.leesGast({ k: 'bijbaangast', a: 'start', id: 'lijn' }), null, 'ook niet voor de lijndienst');
   lopers.start('bus'); s.step(1);
   assert.ok(g.coopBijbaanGast && g.coopBijbaanGast.uitn, 'de gast krijgt Meedoen?');
+  assert.equal(B.bijbaanGastE(g), false, 'F3z: de bus van de opener rijdt al: E bij het bord is instappen, geen melding');
   druk(g, 'j'); s.step(2);
   assert.ok(g.sideJob && g.sideJob.active && g.sideJob.id === 'bus', 'het doel staat op de kaart van de gast');
+  assert.equal(B.bijbaanGastE(g), false, 'F3z: ook als meedoener is E bij het bord instappen');
   let delen = 0; const oud = s.hw.coopDeel; s.hw.coopDeel = (...a) => { delen++; return oud(...a); };
   const voor = g.money;
   lopers.complete(60, 10, []); s.step(1);

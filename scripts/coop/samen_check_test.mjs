@@ -128,3 +128,43 @@ assert.ok(!WACHT_GAST.test('Spelers (2 van 8).\n\nSPEL VERLATEN'));
   for (const re of [/alleen jij/, /met twee spelers/, /de gast leest/]) assert.ok(heeft(stil, re), 'een wachtkamer zonder uitleg faalt: ' + re);
 }
 console.log('samen_check_test: wachtkamer ok');
+
+// ---- ovgast (F3z): bus en trein met een echte gast; een gast die als reiziger zonder rol meereed (de rode run 10-12) faalt
+{
+  const { keurOvBus, keurOvTrein, keurStartAlleen } = await import('./samen_check.mjs');
+  const busGoed = {
+    host: [{ type: 'ovbus-start', gestart: true, bus: true }, { type: 'ovbus-in', hostIn: true, gastIn: true, rol: 'hulpje', deelnemers: [0, 1] },
+      { type: 'ovbus-halte1', gevalideerd: 4, wacht: 0, deuren: [['open', 3], ['dicht', 5]] }, { type: 'ovbus-weg', snelheid: 4.2, gastIn: true },
+      { type: 'ovbus-halte2-aan', fase: 'dwell', gastIn: true }, { type: 'ovbus-halte2', fase: 'drive', deel: [{ bedrag: 9, slots: [1] }], deuren: [['open', 1], ['dicht', 4]] },
+      { type: 'ovbus-uit', gastUit: true, afstand: 3.1 }],
+    gast: [{ type: 'ovbus-j' }, { type: 'ovbus-gast-in', inVoertuig: true, rol: 'Je doet mee als hulpje: jij doet de deuren ({O}) en de kaartjes ({E}).' },
+      { type: 'ovbus-gast-halte1', valideer: ['Kaartje gevalideerd (1). Nog 3.', 'Kaartje gevalideerd (4). Iedereen is klaar.'], deuren: ['Deuren open.', 'Deuren dicht.'] },
+      { type: 'ovbus-gast-rit', maxM: 380, bleefIn: true }, { type: 'ovbus-gast-halte2', deuren: ['Deuren open.', 'Deuren dicht.'], haltePlus: 9 }, { type: 'ovbus-gast-uit', inVoertuig: false }],
+  };
+  assert.deepEqual(keurOvBus(busGoed), []);
+  const rood = { ...busGoed, host: busGoed.host.map((e) => (e.type === 'ovbus-in' ? { ...e, rol: 'kijkt mee', deelnemers: [0] } : e)) };
+  assert.ok(heeft(keurOvBus(rood), /niet mee als hulpje/), 'de gast zonder rol (vertrek na drie seconden stilstand) faalt');
+  assert.ok(heeft(keurOvBus({ ...busGoed, gast: busGoed.gast.filter((e) => e.type !== 'ovbus-gast-in') }), /stapte niet met E in de bus/));
+  assert.ok(heeft(keurOvBus({ ...busGoed, gast: busGoed.gast.map((e) => (e.type === 'ovbus-gast-halte2' ? { ...e, haltePlus: 0 } : e)) }), /geen geld/));
+  assert.ok(heeft(keurOvBus({ ...busGoed, gast: busGoed.gast.map((e) => (e.type === 'ovbus-gast-uit' ? { ...e, inVoertuig: true } : e)) }), /stapte niet uit/));
+  // een lijn met twee haltes: de tweede is de eindhalte (deuren open, de dienst betaalt, uitstappen; geen kaartjes en geen vertrek)
+  const eindGoed = { host: busGoed.host.map((e) => (e.type === 'ovbus-halte2' ? { ...e, eindhalte: true, klaar: true, fase: 'dwell' } : e)),
+    gast: [...busGoed.gast.map((e) => (e.type === 'ovbus-gast-halte2' ? { ...e, deuren: ['Deuren open.', null], haltePlus: 0, valideer: ['-'] } : e)), { type: 'ovbus-gast-eind', geldWinst: 370 }] };
+  assert.deepEqual(keurOvBus(eindGoed), []);
+  assert.ok(heeft(keurOvBus({ ...eindGoed, host: eindGoed.host.map((e) => (e.type === 'ovbus-halte2' ? { ...e, klaar: false } : e)) }), /niet afgerond/));
+  assert.ok(heeft(keurOvBus({ ...eindGoed, gast: eindGoed.gast.map((e) => (e.type === 'ovbus-gast-eind' ? { ...e, geldWinst: 0 } : e)) }), /geen geld/));
+  const treinGoed = {
+    host: [{ type: 'ovtrein-start', trein: true, ingestapt: true }, { type: 'ovtrein-in', rol: 'conducteur', opWagen: 2 }, { type: 'ovtrein-rit', station: true, gastM: 900, opWagen: 2, rolNu: 'conducteur' }, { type: 'ovtrein-uit', gastUit: true, naastWagen: 4, water: false }],
+    gast: [{ type: 'ovtrein-gast-in', aan: true, rol: 'conducteur' }, { type: 'ovtrein-gast-rit', maxM: 900, bleefIn: true }, { type: 'ovtrein-gast-uit', aan: false }],
+  };
+  assert.deepEqual(keurOvTrein(treinGoed), []);
+  assert.ok(heeft(keurOvTrein({ ...treinGoed, gast: [{ type: 'ovtrein-gast-in', aan: false }] }), /stapte niet met E in de trein/));
+  assert.ok(heeft(keurOvTrein({ ...treinGoed, host: treinGoed.host.map((e) => (e.type === 'ovtrein-rit' ? { ...e, gastM: 0 } : e)) }), /reed bij de host niet mee/));
+  assert.ok(heeft(keurOvTrein({ ...treinGoed, host: treinGoed.host.map((e) => (e.type === 'ovtrein-uit' ? { ...e, water: true } : e)) }), /niet naast de wagen/));
+  // de grijze Spel starten met en zonder uitleg; een oude run zonder hint-veld keurt alleen de tekst
+  assert.deepEqual(keurStartAlleen({ host: [{ type: 'start-alleen', knop: true, uit: true, hint: 'Wacht op een medespeler: starten kan met minstens twee spelers.' }] }), []);
+  assert.ok(heeft(keurStartAlleen({ host: [{ type: 'start-alleen', knop: true, uit: true, hint: null, tekst: 'Wachten op spelers…' }] }), /zegt niet waarom/), 'de hub van voor F3z faalt');
+  assert.deepEqual(keurStartAlleen({ host: [{ type: 'start-alleen', knop: true, uit: true, tekst: 'Wachten op spelers…' }] }), [], 'oude fixture zonder hint-veld');
+  assert.ok(keurSuite('ovgast', { host: [], gast: [] }).length > 0, 'ovgast zonder events faalt');
+  console.log('samen_check_test: ovgast ok');
+}

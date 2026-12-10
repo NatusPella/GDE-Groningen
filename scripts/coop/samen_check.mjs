@@ -306,6 +306,7 @@ export function keurGastacties(E) {
   const one = (n, t) => eerste(E, n, t);
   const alleen = one('host', 'start-alleen'), hw = one('host', 'wachtkamer'), hg = one('gast', 'hek-gast'), hgo = one('gast', 'hek-open-gast'), st0 = one('host', 'spel-gestart');
   if (!(alleen && alleen.knop && alleen.uit && WACHT_ALLEEN.test(alleen.tekst))) f.push('wachtkamer: alleen jij: Spel starten moet uit staan met uitleg: ' + kort(alleen));
+  else f.push(...keurStartAlleen(E)); // F3z: en de grijze knop zegt waarom (als de run de hint logde)
   if (!(hw && hw.gateKnop && !hw.gateKnopUit && /Spel starten/i.test(hw.tekst))) f.push('wachtkamer: met twee spelers staat Spel starten niet aan: ' + kort(hw && hw.tekst));
   if (!(hg && WACHT_GAST.test(hg.tekst) && !hg.cam)) f.push('wachtkamer: de gast leest niet dat hij wacht tot de opener start: ' + kort(hg && hg.tekst));
   if (!(hgo && st0 && hgo.wall >= st0.wall - 300 && !hgo.menu)) f.push('wachtkamer: het menu van de gast sluit niet op het moment van starten: ' + kort(hgo));
@@ -321,6 +322,79 @@ export function keurGastacties(E) {
   return f;
 }
 
+// ---------------------------------------------------------------- bus en trein met een echte gast (ovgast, F3z)
+// De wachtkamer met alleen de opener: de grijze Spel starten zegt waarom (de hint van playerstatus.startKnop staat in de hub, F3z).
+// Oudere runs logden de hint nog niet (veld ontbreekt): dan alleen de tekstcontrole van keurGastacties.
+export const START_HINT = /minstens twee spelers/;
+export function keurStartAlleen(E) {
+  const a = eerste(E, 'host', 'start-alleen');
+  if (!a) return ['wachtkamer: de host logde de wachtkamer met alleen hem niet'];
+  if (!(a.knop && a.uit)) return ['wachtkamer: alleen jij: Spel starten moet er grijs staan: ' + kort(a)];
+  if (a.hint === undefined) return [];
+  return START_HINT.test(a.hint || '') ? [] : ['wachtkamer: de grijze Spel starten zegt niet waarom (geen hint met minstens twee spelers): ' + kort({ hint: a.hint, tekst: a.tekst })];
+}
+
+// De lijnbus: de gast zegt J, stapt in, wordt hulpje, valideert de kaartjes (E) en doet de deuren (O) bij twee haltes, krijgt het haltegeld en stapt uit.
+const ovStap = (lijst, re) => Array.isArray(lijst) && lijst.some((m) => typeof m === 'string' && re.test(m));
+export function keurOvBus(E) {
+  const f = [];
+  const st = eerste(E, 'host', 'ovbus-start');
+  if (!st) return ['bus: de host logde geen start'];
+  if (!st.gestart || !st.bus) return ['bus: de Streekbus begon niet bij de host: ' + kort(st)];
+  const hi = eerste(E, 'host', 'ovbus-in'), gj = eerste(E, 'gast', 'ovbus-j'), gi = eerste(E, 'gast', 'ovbus-gast-in');
+  if (!gj) f.push('bus: de gast kreeg geen Meedoen? (geen J)');
+  if (!hi || !hi.hostIn) f.push('bus: de host zat niet in de bus: ' + kort(hi));
+  if (!gi || !gi.inVoertuig) return [...f, 'bus: de gast stapte niet met E in de bus: ' + kort(gi)];
+  if (!hi || !hi.gastIn) f.push('bus: de host ziet de gast niet in de bus: ' + kort(hi));
+  if (!hi || hi.rol !== 'hulpje' || !(hi.deelnemers || []).includes(1)) f.push('bus: de gast doet niet mee als hulpje (rol ' + (hi && hi.rol) + '): ' + kort(hi));
+  if (!/hulpje/.test(gi.rol || '')) f.push('bus: de gast las niet dat hij hulpje is: ' + kort(gi.meldingen));
+  const h1 = eerste(E, 'host', 'ovbus-halte1'), g1 = eerste(E, 'gast', 'ovbus-gast-halte1');
+  if (!g1 || !ovStap(g1.valideer, /Kaartje gevalideerd/)) f.push('bus: de gast valideerde bij de eerste halte geen kaartje met E: ' + kort(g1));
+  if (!h1 || !(h1.gevalideerd >= 1) || h1.wacht !== 0) f.push('bus: bij de host zijn de kaartjes van de eerste halte niet allemaal gevalideerd: ' + kort(h1));
+  if (!g1 || !/Deuren open/.test(g1.deuren[0] || '') || !/Deuren dicht/.test(g1.deuren[1] || '')) f.push('bus: de deuren gingen met O van de gast niet open en dicht: ' + kort(g1 && g1.deuren));
+  if (!h1 || !(h1.deuren || []).some((d) => d[0] === 'open')) f.push('bus: de host zag de deuren niet opengaan: ' + kort(h1 && h1.deuren));
+  const w = eerste(E, 'host', 'ovbus-weg');
+  if (!w || !(w.snelheid > 3) || !w.gastIn) f.push('bus: de bus reed niet weg met de gast erin: ' + kort(w));
+  const gr = eerste(E, 'gast', 'ovbus-gast-rit');
+  if (!gr || !gr.bleefIn || !(gr.maxM > 30)) f.push('bus: de gast reed niet mee naar de volgende halte: ' + kort(gr));
+  const h2a = eerste(E, 'host', 'ovbus-halte2-aan'), h2 = eerste(E, 'host', 'ovbus-halte2'), g2 = eerste(E, 'gast', 'ovbus-gast-halte2');
+  if (!h2a || h2a.fase !== 'dwell') f.push('bus: de bus stopte niet bij de volgende halte: ' + kort(h2a));
+  const eind = !!(h2 && h2.eindhalte); // een lijn met twee haltes: de tweede is de eindhalte (deuren open, iedereen eruit, de dienst betaalt)
+  if (!g2 || !/Deuren open/.test(g2.deuren[0] || '') || (!eind && !/Deuren dicht/.test(g2.deuren[1] || ''))) f.push('bus: bij de tweede halte gingen de deuren niet ' + (eind ? 'open' : 'open en dicht') + ' met O: ' + kort(g2 && g2.deuren));
+  if (!h2 || (eind ? !h2.klaar : h2.fase !== 'drive')) f.push('bus: ' + (eind ? 'de dienst werd bij de eindhalte niet afgerond: ' : 'de bus vertrok niet van de tweede halte: ') + kort(h2));
+  if (!h2 || !(h2.deel || []).some((d) => d.bedrag > 0 && (d.slots || []).includes(1))) f.push('bus: de halte betaalde de gast geen deel (coopDeel): ' + kort(h2 && h2.deel));
+  const ge = eerste(E, 'gast', 'ovbus-gast-eind');
+  if (!g2 || !(g2.haltePlus > 0 || (eind && ge && ge.geldWinst > 0))) f.push('bus: de gast kreeg bij de halte geen geld: ' + kort({ g2, eind: ge && ge.geldWinst }));
+  const hu = eerste(E, 'host', 'ovbus-uit'), gu = eerste(E, 'gast', 'ovbus-gast-uit');
+  if (!gu || gu.inVoertuig) f.push('bus: de gast stapte niet uit met E bij stilstand: ' + kort(gu));
+  if (!hu || !hu.gastUit || !(hu.afstand < 10)) f.push('bus: de host ziet de gast niet naast de bus staan: ' + kort(hu));
+  return f;
+}
+
+// De trein: de host is machinist, de gast stapt met E in (conducteur of passagier), rijdt één station mee en stapt daar bij stilstand uit.
+export function keurOvTrein(E) {
+  const f = [];
+  const st = eerste(E, 'host', 'ovtrein-start');
+  if (!st) return ['trein: de host logde geen start'];
+  if (!st.trein || !st.ingestapt) return ['trein: de host vond geen stilstaande trein of stapte niet in: ' + kort(st)];
+  const hi = eerste(E, 'host', 'ovtrein-in'), gi = eerste(E, 'gast', 'ovtrein-gast-in');
+  if (!gi || !gi.aan) return ['trein: de gast stapte niet met E in de trein van de host: ' + kort(gi)];
+  if (!hi || !['conducteur', 'passagier'].includes(hi.rol)) f.push('trein: de host heeft de gast niet in de crew: ' + kort(hi));
+  if (hi && !(hi.opWagen < 20)) f.push('trein: de host zet de gast niet op de wagen (' + hi.opWagen + ' m)');
+  if (!['conducteur', 'passagier'].includes(gi.rol)) f.push('trein: de gast kent zijn rol niet: ' + kort(gi));
+  const r = eerste(E, 'host', 'ovtrein-rit'), gr = eerste(E, 'gast', 'ovtrein-gast-rit');
+  if (!r || !r.station) f.push('trein: geen volgend station op de lijn: ' + kort(r));
+  else {
+    if (!(r.gastM > 100)) f.push('trein: de gast reed bij de host niet mee naar het volgende station (' + r.gastM + ' m)');
+    if (!(r.opWagen < 20) || !r.rolNu) f.push('trein: de gast staat bij het station niet meer op de wagen: ' + kort(r));
+  }
+  if (!gr || !gr.bleefIn || !(gr.maxM > 100)) f.push('trein: de gast reed in zijn eigen beeld niet mee: ' + kort(gr));
+  const hu = eerste(E, 'host', 'ovtrein-uit'), gu = eerste(E, 'gast', 'ovtrein-gast-uit');
+  if (!gu || gu.aan) f.push('trein: de gast stapte bij stilstand niet uit met E: ' + kort(gu));
+  if (!hu || !hu.gastUit || !(hu.naastWagen < 12) || hu.water) f.push('trein: de gast staat na het uitstappen niet naast de wagen: ' + kort(hu));
+  return f;
+}
+
 // ---------------------------------------------------------------- per suite (suites met een eigen keuring elders: boeren_check.mjs, vensterstappen_check.mjs, bezitstap_check.mjs)
 export const SAMEN_SUITES = {
   samenqa: keurSamenQa,
@@ -330,5 +404,6 @@ export const SAMEN_SUITES = {
   bijbaan: (E) => keurBijbaan(E, [['gast', 'krantenwijk', true], ['gast2', 'bezorger', true]].filter(([n]) => lijst(E, n).length)),
   vier: (E) => keurBijbaan(E, [['gast', 'krantenwijk', false]]),
   overname: keurOvername,
+  ovgast: (E) => [...keurStartAlleen(E), ...faseFouten(E, 'ovbus'), ...keurOvBus(E), ...faseFouten(E, 'ovtrein'), ...keurOvTrein(E)], // F3z: bus en trein met een echte gast
 };
 export const keurSuite = (suite, E) => (SAMEN_SUITES[suite] ? SAMEN_SUITES[suite](E) : []);

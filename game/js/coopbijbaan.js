@@ -615,6 +615,9 @@ export function bijbaanGastE(world) {
     import('./samenplan.js').then((m) => m.toonEigenPlan(world)).catch(() => {});
     return true;
   }
+  // F3z (testbank ovgast): de opener draait deze baan al (de uitnodiging of het meedoen gaat erover): E bij het bord is dan geen startverzoek
+  // maar instappen. De gast naast het bord en de bus kreeg drie keer 'start wie het spel opende' en kwam de bus niet in.
+  if (G && G.id === spot.id && (G.uitn || G.deelt) && !gastMagStarten(spot.id)) return false;
   if (!gastMagStarten(spot.id)) { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.alleenOpener(spot.name), 4); return true; } // S4b: bus, lijn, boerderij
   // Wie al meespeelt in een baan kan er geen tweede bij doen. Wie alleen een uitnodiging heeft of meekijkt (#492)
   // mag wel zijn eigen baan beginnen: hij laat die uitnodiging dan schieten.
