@@ -152,7 +152,7 @@ export function beleidPaneelHtml(geld = 0, melding = '') {
       `<div class="ds-z-kaart__tekst">${escHtml(b.tekst)}</div>${bonHtml}${onder}${knop}</div>`;
   }).join('');
   const meld = melding ? `<p class="vo-beleid-melding bw-melding" role="status">${escHtml(melding)}</p>` : '';
-  return `<section class="bw-beleid ds-zeef" aria-label="Beleidswinkel"><h3>Beleidswinkel</h3><p>Koop één keer een gemeentelijke maatregel die blijft: van lagere boetes tot een drukkere markt. Het is van jou, in je eigen opslag.</p>` +
+  return `<section class="bw-beleid ds-zeef" aria-label="Beleidswinkel"><h3>Beleidswinkel</h3><p>Koop één keer een gemeentelijke maatregel die blijft: van lagere boetes tot een drukkere markt. Het is van jou en geldt op dit apparaat, voor elk opgeslagen spel: ook een nieuw spel heeft hem al.</p>` +
     `<p class="bw-saldo">Je saldo: <b>${euro(geld)}</b></p>${meld}${rijen}</section>`;
 }
 // Koopt in de wereld: geld eraf en de stand erbij. De melding doet de aanroeper (het paneel), zodat
