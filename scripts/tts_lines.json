@@ -351,17 +351,56 @@
   "file": "tammo/dat_zei_je_ook_toen_ik_acht_was_5779cb7d.mp3"
  },
  {
-  "key": "Tante Aaltje|Er ligt ook een brief van Hindrik bij. Hij is kort: \"De koeien weten het al.\"",
-  "speaker": "Tante Aaltje",
-  "text": "Er ligt ook een brief van Hindrik bij. Hij is kort: \"De koeien weten het al.\"",
-  "area": "N5.2",
+  "key": "Kermisexploitant|Eruit! Hier wordt gebotst, niet gestaard! Wie wil er een lolly?",
+  "speaker": "Kermisexploitant",
+  "text": "Eruit! Hier wordt gebotst, niet gestaard! Wie wil er een lolly?",
+  "area": "M16.4",
   "out": "lines",
   "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "rustig, zorgzaam",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, zorgzaam.",
-  "file": "tante_aaltje/er_ligt_ook_een_brief_van_hindri_214ca6b8.mp3"
+  "voice": "Erinome",
+  "who": "kermisexploitant die over de kermis heen schreeuwt",
+  "tag": "vragend, nieuwsgierig",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kermisexploitant die over de kermis heen schreeuwt. Tone: vragend, nieuwsgierig.",
+  "file": "kermisexploitant/eruit_hier_wordt_gebotst_niet_ge_5062a604.mp3"
+ },
+ {
+  "key": "Anita|Wat wilde je zeggen?",
+  "speaker": "Anita",
+  "text": "Wat wilde je zeggen?",
+  "area": "M16.4",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Callirrhoe",
+  "who": "Nederlandse vrouw, lacherig en ad rem",
+  "tag": "ongelovig, vragend",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
+  "file": "anita/wat_wilde_je_zeggen_6b02f854.mp3"
+ },
+ {
+  "key": "Tammo|Niks. Jij?",
+  "speaker": "Tammo",
+  "text": "Niks. Jij?",
+  "area": "M16.4",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Orus",
+  "who": "dry, deadpan man in his thirties",
+  "tag": "verbaasd, vragend",
+  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+  "file": "tammo/niks_jij_0ffa2577.mp3"
+ },
+ {
+  "key": "Anita|Niks. Lolly?",
+  "speaker": "Anita",
+  "text": "Niks. Lolly?",
+  "area": "M16.4",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Callirrhoe",
+  "who": "Nederlandse vrouw, lacherig en ad rem",
+  "tag": "ongelovig, vragend",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
+  "file": "anita/niks_lolly_3498d21b.mp3"
  },
  {
   "key": "Femke|Het is toch een dubbele date, Rikus?",
@@ -390,19 +429,6 @@
   "file": "rikus/het_is_een_dubbele_friet_f641608a.mp3"
  },
  {
-  "key": "Anita|Eén matras, drie dozen en een pot mosterd. Dit is onze hele inboedel.",
-  "speaker": "Anita",
-  "text": "Eén matras, drie dozen en een pot mosterd. Dit is onze hele inboedel.",
-  "area": "h1x-flat",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/ee_n_matras_drie_dozen_en_een_po_5e60d70a.mp3"
- },
- {
   "key": "Tammo|De mosterd is van Oma.",
   "speaker": "Tammo",
   "text": "De mosterd is van Oma.",
@@ -414,19 +440,6 @@
   "tag": "droog, met een stille grijns",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
   "file": "tammo/de_mosterd_is_van_oma_a0bb8f9a.mp3"
- },
- {
-  "key": "Anita|Dan nemen we die mee naar boven en houden we hem voor haar vast.",
-  "speaker": "Anita",
-  "text": "Dan nemen we die mee naar boven en houden we hem voor haar vast.",
-  "area": "h1x-flat",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/dan_nemen_we_die_mee_naar_boven__7940acac.mp3"
  },
  {
   "key": "Tammo|Wat is dat voor kaartje?",
@@ -442,19 +455,6 @@
   "file": "tammo/wat_is_dat_voor_kaartje_3b172bc4.mp3"
  },
  {
-  "key": "Anita|Van de Kiezelweek, vijf jaar geleden. Ik hang het aan de koelkast, naast het niets dat daar nu hangt.",
-  "speaker": "Anita",
-  "text": "Van de Kiezelweek, vijf jaar geleden. Ik hang het aan de koelkast, naast het niets dat daar nu hangt.",
-  "area": "h1x-flat",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/van_de_kiezelweek_vijf_jaar_gele_ac29148d.mp3"
- },
- {
   "key": "Tammo|Een lamp of een bank?",
   "speaker": "Tammo",
   "text": "Een lamp of een bank?",
@@ -466,32 +466,6 @@
   "tag": "verbaasd, vragend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
   "file": "tammo/een_lamp_of_een_bank_92f5c2c0.mp3"
- },
- {
-  "key": "Anita|Eerst een lamp. Op een bank kun je zonder licht niet zitten.",
-  "speaker": "Anita",
-  "text": "Eerst een lamp. Op een bank kun je zonder licht niet zitten.",
-  "area": "h1x-flat",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/eerst_een_lamp_op_een_bank_kun_j_d53ac6f6.mp3"
- },
- {
-  "key": "Anita|Zes weken. Dan weten we of we hier blijven.",
-  "speaker": "Anita",
-  "text": "Zes weken. Dan weten we of we hier blijven.",
-  "area": "h1x-flat",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/zes_weken_dan_weten_we_of_we_hie_84e4303e.mp3"
  },
  {
   "key": "Tammo|We blijven.",
@@ -518,19 +492,6 @@
   "tag": "nors, stiekem trots",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Berend Bos, chagrijnige oude Stadjer uit de Schildersbuurt die al veertig jaar Bommen Berend speelt, nors en droog. Tone: nors, stiekem trots.",
   "file": "berend_bos/moi_het_bakkie_leeft_nog_geen_kr_01322e5c.mp3"
- },
- {
-  "key": "Anita|Dank u dat wij hem mochten lenen.",
-  "speaker": "Anita",
-  "text": "Dank u dat wij hem mochten lenen.",
-  "area": "h1x-bakkie",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/dank_u_dat_wij_hem_mochten_lenen_502f2766.mp3"
  },
  {
   "key": "Berend Bos|Ik leen hem niet. Ik wil dat jullie hem nog een keer rijden, zonder stopwatch.",
@@ -572,19 +533,6 @@
   "file": "berend_bos/omdat_je_pas_weet_hoe_een_bak_ri_f22843d3.mp3"
  },
  {
-  "key": "Anita|Wat moet erin?",
-  "speaker": "Anita",
-  "text": "Wat moet erin?",
-  "area": "h1x-bakkie",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wat_moet_erin_ad105b4d.mp3"
- },
- {
   "key": "Berend Bos|Een bank, twee stoelen en een kast. Studenten verhuizen in augustus. Niemand wil de trap op.",
   "speaker": "Berend Bos",
   "text": "Een bank, twee stoelen en een kast. Studenten verhuizen in augustus. Niemand wil de trap op.",
@@ -624,45 +572,6 @@
   "file": "tammo/dat_doen_wij_3637f344.mp3"
  },
  {
-  "key": "Hoofdagent Wolthuis|Uw bon is betaald. De auto is dus vrij.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Uw bon is betaald. De auto is dus vrij.",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "droog, ambtelijk",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: droog, ambtelijk.",
-  "file": "hoofdagent_wolthuis/uw_bon_is_betaald_de_auto_is_dus_58434820.mp3"
- },
- {
-  "key": "Anita|Dank u. Waarom staat u dan weer buiten?",
-  "speaker": "Anita",
-  "text": "Dank u. Waarom staat u dan weer buiten?",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/dank_u_waarom_staat_u_dan_weer_b_1b1e8749.mp3"
- },
- {
-  "key": "Hoofdagent Wolthuis|Omdat de wijkronde vandaag een stempelronde is. Vier stempels, vier plekken. Wie ze haalt, houdt de stad in orde.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Omdat de wijkronde vandaag een stempelronde is. Vier stempels, vier plekken. Wie ze haalt, houdt de stad in orde.",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "plechtig, droog",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: plechtig, droog.",
-  "file": "hoofdagent_wolthuis/omdat_de_wijkronde_vandaag_een_s_ef2c1792.mp3"
- },
- {
   "key": "Tammo|Wij?",
   "speaker": "Tammo",
   "text": "Wij?",
@@ -676,58 +585,6 @@
   "file": "tammo/wij_59a59bdc.mp3"
  },
  {
-  "key": "Hoofdagent Wolthuis|Jullie kennen de stad niet. Dat is de beste manier om hem te leren.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Jullie kennen de stad niet. Dat is de beste manier om hem te leren.",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "plechtig, droog",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: plechtig, droog.",
-  "file": "hoofdagent_wolthuis/jullie_kennen_de_stad_niet_dat_i_64aa8f8a.mp3"
- },
- {
-  "key": "Anita|Welke plekken?",
-  "speaker": "Anita",
-  "text": "Welke plekken?",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/welke_plekken_de7979a2.mp3"
- },
- {
-  "key": "Hoofdagent Wolthuis|Vier gebouwen die u al gezien hebt maar nooit bekeken. Kijk omhoog. De kerken, de toren en het kasteel staan er niet voor niets.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Vier gebouwen die u al gezien hebt maar nooit bekeken. Kijk omhoog. De kerken, de toren en het kasteel staan er niet voor niets.",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "plechtig, droog",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: plechtig, droog.",
-  "file": "hoofdagent_wolthuis/vier_gebouwen_die_u_al_gezien_he_69d73198.mp3"
- },
- {
-  "key": "Hoofdagent Wolthuis|Zes minuten. Daarna is de dag voorbij.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Zes minuten. Daarna is de dag voorbij.",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "droog, ambtelijk",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: droog, ambtelijk.",
-  "file": "hoofdagent_wolthuis/zes_minuten_daarna_is_de_dag_voo_7b213160.mp3"
- },
- {
   "key": "Tammo|Zes minuten?",
   "speaker": "Tammo",
   "text": "Zes minuten?",
@@ -739,32 +596,6 @@
   "tag": "verbaasd, vragend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
   "file": "tammo/zes_minuten_779ad003.mp3"
- },
- {
-  "key": "Hoofdagent Wolthuis|Dat is een grapje. Geloof ik.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Dat is een grapje. Geloof ik.",
-  "area": "h2x-stempel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "precies, plechtig",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: precies, plechtig.",
-  "file": "hoofdagent_wolthuis/dat_is_een_grapje_geloof_ik_d0df7f2d.mp3"
- },
- {
-  "key": "Anita|Goedenavond, meneer Veldkamp.",
-  "speaker": "Anita",
-  "text": "Goedenavond, meneer Veldkamp.",
-  "area": "h2x-duif",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/goedenavond_meneer_veldkamp_2a12dc5c.mp3"
  },
  {
   "key": "Meneer Veldkamp|Mijn duif is weer te laat. Ze maakt een ronde door Paddepoel en komt altijd langs dezelfde torens.",
@@ -806,19 +637,6 @@
   "file": "meneer_veldkamp/kijk_zelf_een_kerk_de_watertoren_84010eb2.mp3"
  },
  {
-  "key": "Anita|En die man met de scooter?",
-  "speaker": "Anita",
-  "text": "En die man met de scooter?",
-  "area": "h2x-duif",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_die_man_met_de_scooter_2c6044db.mp3"
- },
- {
   "key": "Meneer Veldkamp|Sander. Die heeft ook snacks en ook geen verstand van duiven. Let maar niet op hem.",
   "speaker": "Meneer Veldkamp",
   "text": "Sander. Die heeft ook snacks en ook geen verstand van duiven. Let maar niet op hem.",
@@ -830,19 +648,6 @@
   "tag": "stil, stiekem vriendelijk",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude buurman met duiven op de elfde verdieping, droog en kortaf, stiekem vriendelijk. Tone: stil, stiekem vriendelijk.",
   "file": "meneer_veldkamp/sander_die_heeft_ook_snacks_en_o_bf393ed5.mp3"
- },
- {
-  "key": "Tammo|Zo.",
-  "speaker": "Tammo",
-  "text": "Zo.",
-  "area": "h2x-duif",
-  "out": "lines",
-  "lang": "gro",
-  "voice": "Orus",
-  "who": "dry, deadpan man in his thirties",
-  "tag": "mompelend, stiekem trots",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
-  "file": "tammo/zo_59e36d85.mp3"
  },
  {
   "key": "Meneer Veldkamp|Dat zeg ik. Ga maar, de duif wacht niet.",
@@ -858,45 +663,6 @@
   "file": "meneer_veldkamp/dat_zeg_ik_ga_maar_de_duif_wacht_bdeeff03.mp3"
  },
  {
-  "key": "Jelle Terpstra|Volgende. Formulier veertien-B?",
-  "speaker": "Jelle Terpstra",
-  "text": "Volgende. Formulier veertien-B?",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Fenrir",
-  "who": "ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden",
-  "tag": "vragend, nieuwsgierig",
-  "style": "spoken in Dutch with a proud Frisian accent, the Frisian words said in Frisian (Frysk); ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden. Tone: vragend, nieuwsgierig.",
-  "file": "jelle_terpstra/volgende_formulier_veertien_b_431aa352.mp3"
- },
- {
-  "key": "Anita|Wij hebben een werkbewijs nodig, voor de gemeente.",
-  "speaker": "Anita",
-  "text": "Wij hebben een werkbewijs nodig, voor de gemeente.",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/wij_hebben_een_werkbewijs_nodig__feb4d3af.mp3"
- },
- {
-  "key": "Jelle Terpstra|Dan hebben jullie drie dingen nodig. Een stempel, nog een stempel en geduld.",
-  "speaker": "Jelle Terpstra",
-  "text": "Dan hebben jullie drie dingen nodig. Een stempel, nog een stempel en geduld.",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Fenrir",
-  "who": "ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden",
-  "tag": "charmant, opschepperig",
-  "style": "spoken in Dutch with a proud Frisian accent, the Frisian words said in Frisian (Frysk); ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden. Tone: charmant, opschepperig.",
-  "file": "jelle_terpstra/dan_hebben_jullie_drie_dingen_no_296e7dcc.mp3"
- },
- {
   "key": "Tammo|Hoeveel geduld?",
   "speaker": "Tammo",
   "text": "Hoeveel geduld?",
@@ -908,58 +674,6 @@
   "tag": "verbaasd, vragend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
   "file": "tammo/hoeveel_geduld_3e6ee3c1.mp3"
- },
- {
-  "key": "Jelle Terpstra|Zes weken. Dat is de regel. Ik heb hem niet bedacht.",
-  "speaker": "Jelle Terpstra",
-  "text": "Zes weken. Dat is de regel. Ik heb hem niet bedacht.",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Fenrir",
-  "who": "ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden",
-  "tag": "plechtig, overdreven trots",
-  "style": "spoken in Dutch with a proud Frisian accent, the Frisian words said in Frisian (Frysk); ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden. Tone: plechtig, overdreven trots.",
-  "file": "jelle_terpstra/zes_weken_dat_is_de_regel_ik_heb_e6b51385.mp3"
- },
- {
-  "key": "Anita|Wie dan wel?",
-  "speaker": "Anita",
-  "text": "Wie dan wel?",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wie_dan_wel_53331054.mp3"
- },
- {
-  "key": "Jelle Terpstra|Iemand die hier vroeger zat. Hij is vertrokken en de regel is gebleven.",
-  "speaker": "Jelle Terpstra",
-  "text": "Iemand die hier vroeger zat. Hij is vertrokken en de regel is gebleven.",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Fenrir",
-  "who": "ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden",
-  "tag": "charmant, opschepperig",
-  "style": "spoken in Dutch with a proud Frisian accent, the Frisian words said in Frisian (Frysk); ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden. Tone: charmant, opschepperig.",
-  "file": "jelle_terpstra/iemand_die_hier_vroeger_zat_hij__85499bce.mp3"
- },
- {
-  "key": "Jelle Terpstra|Tekenen jullie links of rechts, dat maakt mij niet uit. Maar voor de stempel moet je later terugkomen.",
-  "speaker": "Jelle Terpstra",
-  "text": "Tekenen jullie links of rechts, dat maakt mij niet uit. Maar voor de stempel moet je later terugkomen.",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Fenrir",
-  "who": "ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden",
-  "tag": "plechtig, overdreven trots",
-  "style": "spoken in Dutch with a proud Frisian accent, the Frisian words said in Frisian (Frysk); ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden. Tone: plechtig, overdreven trots.",
-  "file": "jelle_terpstra/tekenen_jullie_links_of_rechts_d_1756ea5e.mp3"
  },
  {
   "key": "Tammo|Later?",
@@ -975,19 +689,6 @@
   "file": "tammo/later_43dcfebc.mp3"
  },
  {
-  "key": "Jelle Terpstra|Of morgen. Ik ben hier altijd. Dat is mijn werk.",
-  "speaker": "Jelle Terpstra",
-  "text": "Of morgen. Ik ben hier altijd. Dat is mijn werk.",
-  "area": "h2x-loket",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Fenrir",
-  "who": "ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden",
-  "tag": "charmant, opschepperig",
-  "style": "spoken in Dutch with a proud Frisian accent, the Frisian words said in Frisian (Frysk); ijdele, charmante Friese ondernemer, spreekt Nederlands met Friese woorden. Tone: charmant, opschepperig.",
-  "file": "jelle_terpstra/of_morgen_ik_ben_hier_altijd_dat_8c60a3a2.mp3"
- },
- {
   "key": "Oom Hindrik|Zij kan het. Jij kijkt.",
   "speaker": "Oom Hindrik",
   "text": "Zij kan het. Jij kijkt.",
@@ -1001,19 +702,6 @@
   "file": "oom_hindrik/zij_kan_het_jij_kijkt_be628c1a.mp3"
  },
  {
-  "key": "Anita|Dat heb ik van thuis geleerd. Warm eerst je handen.",
-  "speaker": "Anita",
-  "text": "Dat heb ik van thuis geleerd. Warm eerst je handen.",
-  "area": "h4x-melken",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/dat_heb_ik_van_thuis_geleerd_war_a3fd5ccb.mp3"
- },
- {
   "key": "Tammo|Hoe doe je dat?",
   "speaker": "Tammo",
   "text": "Hoe doe je dat?",
@@ -1025,19 +713,6 @@
   "tag": "verbaasd, vragend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
   "file": "tammo/hoe_doe_je_dat_c8f3b921.mp3"
- },
- {
-  "key": "Anita|Zo. Niet trekken, knijpen.",
-  "speaker": "Anita",
-  "text": "Zo. Niet trekken, knijpen.",
-  "area": "h4x-melken",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/zo_niet_trekken_knijpen_8eed0a15.mp3"
  },
  {
   "key": "Tammo|Oh.",
@@ -1064,19 +739,6 @@
   "tag": "samenzweerderig, stellig",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse boer van 74, praat plat Gronings, stellig en serieus. Tone: samenzweerderig, stellig.",
   "file": "oom_hindrik/de_sloot_jongen_hij_ligt_er_sind_4b1f6fc3.mp3"
- },
- {
-  "key": "Anita|Gaat het?",
-  "speaker": "Anita",
-  "text": "Gaat het?",
-  "area": "h4x-melken",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/gaat_het_4698404f.mp3"
  },
  {
   "key": "Tammo|Nat.",
@@ -1116,19 +778,6 @@
   "tag": "samenzweerderig, stellig",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse boer van 74, praat plat Gronings, stellig en serieus. Tone: samenzweerderig, stellig.",
   "file": "oom_hindrik/hier_houdt_het_op_doar_achter_is_289ca69b.mp3"
- },
- {
-  "key": "Anita|Het Wad toch?",
-  "speaker": "Anita",
-  "text": "Het Wad toch?",
-  "area": "h4x-dijk",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/het_wad_toch_bc4d2852.mp3"
  },
  {
   "key": "Oom Hindrik|Het Wad is er wel. Maar mijn vader zei: wie hier staat, kan niet verder zonder iets achter te laten.",
@@ -1183,19 +832,6 @@
   "file": "oom_hindrik/die_bel_is_van_mijn_moeder_gewee_9e61f274.mp3"
  },
  {
-  "key": "Anita|Dat is mooi.",
-  "speaker": "Anita",
-  "text": "Dat is mooi.",
-  "area": "h4x-dijk",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/dat_is_mooi_15d6586f.mp3"
- },
- {
   "key": "Oom Hindrik|Het is een bel. Maar hij hoort bij het erf.",
   "speaker": "Oom Hindrik",
   "text": "Het is een bel. Maar hij hoort bij het erf.",
@@ -1220,19 +856,6 @@
   "tag": "stellig, serieus",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse boer van 74, praat plat Gronings, stellig en serieus. Tone: stellig, serieus.",
   "file": "oom_hindrik/jullie_gaan_weer_terug_naar_de_s_2c78d53a.mp3"
- },
- {
-  "key": "Anita|Wij komen terug. Elke zomer, dat beloof ik.",
-  "speaker": "Anita",
-  "text": "Wij komen terug. Elke zomer, dat beloof ik.",
-  "area": "h4x-bel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/wij_komen_terug_elke_zomer_dat_b_c947fd17.mp3"
  },
  {
   "key": "Oom Hindrik|Beloof niets wat je niet kunt houden. Maar neem dit mee.",
@@ -1272,32 +895,6 @@
   "tag": "stellig, serieus",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse boer van 74, praat plat Gronings, stellig en serieus. Tone: stellig, serieus.",
   "file": "oom_hindrik/als_je_ver_weg_bent_hoor_je_het__80683ec6.mp3"
- },
- {
-  "key": "Tante Aaltje|Dat is de eerste keer dat hij iets weggeeft. Let goed op.",
-  "speaker": "Tante Aaltje",
-  "text": "Dat is de eerste keer dat hij iets weggeeft. Let goed op.",
-  "area": "h4x-bel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "rustig, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
-  "file": "tante_aaltje/dat_is_de_eerste_keer_dat_hij_ie_1a32c0f7.mp3"
- },
- {
-  "key": "Anita|Dank u wel, Oom Hindrik.",
-  "speaker": "Anita",
-  "text": "Dank u wel, Oom Hindrik.",
-  "area": "h4x-bel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/dank_u_wel_oom_hindrik_b60c2c31.mp3"
  },
  {
   "key": "Oom Hindrik|Zeg het maar niet. Kom maar terug.",
@@ -1350,19 +947,6 @@
   "tag": "plagend, opgewekt",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; opgewekte oude Groningse vrouw in de bus, kletserig. Tone: plagend, opgewekt.",
   "file": "mevrouw_wassink/dan_moet_iemand_sneller_rijden_d_a1881073.mp3"
- },
- {
-  "key": "Anita|Wij rijden. Wat moet er gebeuren?",
-  "speaker": "Anita",
-  "text": "Wij rijden. Wat moet er gebeuren?",
-  "area": "d7x-wassink",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wij_rijden_wat_moet_er_gebeuren_90fdb3c8.mp3"
  },
  {
   "key": "Dries|Eerst de gewone lijn, daarna de omweg langs Baflo. Op tijd, zonder te schudden.",
@@ -1430,19 +1014,6 @@
   "file": "wiebe_hazenberg/hoort_u_mij_ja_u_hoort_mij_dat_i_b171ebf6.mp3"
  },
  {
-  "key": "Anita|Zit er iemand in de boot?",
-  "speaker": "Anita",
-  "text": "Zit er iemand in de boot?",
-  "area": "d7x-megafoon",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/zit_er_iemand_in_de_boot_505ad457.mp3"
- },
- {
   "key": "Wiebe Hazenberg|Ik praat tegen de brug. Die luistert beter dan mijn gasten.",
   "speaker": "Wiebe Hazenberg",
   "text": "Ik praat tegen de brug. Die luistert beter dan mijn gasten.",
@@ -1508,19 +1079,6 @@
   "file": "wiebe_hazenberg/niks_aan_de_hand_niemand_kijkt_4f40e41f.mp3"
  },
  {
-  "key": "Anita|Je zit op de grond.",
-  "speaker": "Anita",
-  "text": "Je zit op de grond.",
-  "area": "d7x-megafoon",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/je_zit_op_de_grond_2effa6af.mp3"
- },
- {
   "key": "Wiebe Hazenberg|Dat is een bewuste keuze. Mijn heup is het er niet mee eens.",
   "speaker": "Wiebe Hazenberg",
   "text": "Dat is een bewuste keuze. Mijn heup is het er niet mee eens.",
@@ -1532,84 +1090,6 @@
   "tag": "boos, luid",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse rondvaartschipper van 58, boos, luid en tegeltjeswijs. Tone: boos, luid.",
   "file": "wiebe_hazenberg/dat_is_een_bewuste_keuze_mijn_he_d248d816.mp3"
- },
- {
-  "key": "Annemarie|Dries rijdt de vroege, Dries rijdt de late, en Dries is maar één man.",
-  "speaker": "Annemarie",
-  "text": "Dries rijdt de vroege, Dries rijdt de late, en Dries is maar één man.",
-  "area": "d7x-rooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Despina",
-  "who": "korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk",
-  "tag": "zorgzaam, kortaf",
-  "style": "spoken in standard Dutch, clear, without a regional accent; korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk. Tone: zorgzaam, kortaf.",
-  "file": "annemarie/dries_rijdt_de_vroege_dries_rijd_56887274.mp3"
- },
- {
-  "key": "Anita|Geef het rooster maar. Ik maak het opnieuw.",
-  "speaker": "Anita",
-  "text": "Geef het rooster maar. Ik maak het opnieuw.",
-  "area": "d7x-rooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/geef_het_rooster_maar_ik_maak_he_545b8a24.mp3"
- },
- {
-  "key": "Annemarie|Doe je dat voor niets?",
-  "speaker": "Annemarie",
-  "text": "Doe je dat voor niets?",
-  "area": "d7x-rooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Despina",
-  "who": "korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk",
-  "tag": "vragend, nieuwsgierig",
-  "style": "spoken in standard Dutch, clear, without a regional accent; korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk. Tone: vragend, nieuwsgierig.",
-  "file": "annemarie/doe_je_dat_voor_niets_034e5c0d.mp3"
- },
- {
-  "key": "Anita|Voor een goed koppel op de lijn. Een rooster is een verhaal met tijden.",
-  "speaker": "Anita",
-  "text": "Voor een goed koppel op de lijn. Een rooster is een verhaal met tijden.",
-  "area": "d7x-rooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/voor_een_goed_koppel_op_de_lijn__5db4667f.mp3"
- },
- {
-  "key": "Anita|Dat is het noodnummer. Als de bus kapotgaat, bel je mij.",
-  "speaker": "Anita",
-  "text": "Dat is het noodnummer. Als de bus kapotgaat, bel je mij.",
-  "area": "d7x-rooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/dat_is_het_noodnummer_als_de_bus_dda6760d.mp3"
- },
- {
-  "key": "Annemarie|En als jullie niet opnemen?",
-  "speaker": "Annemarie",
-  "text": "En als jullie niet opnemen?",
-  "area": "d7x-rooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Despina",
-  "who": "korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk",
-  "tag": "vragend, nieuwsgierig",
-  "style": "spoken in standard Dutch, clear, without a regional accent; korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk. Tone: vragend, nieuwsgierig.",
-  "file": "annemarie/en_als_jullie_niet_opnemen_7217ee80.mp3"
  },
  {
   "key": "Tammo|Dan nemen we toch op.",
@@ -1625,19 +1105,6 @@
   "file": "tammo/dan_nemen_we_toch_op_5f7e8fd6.mp3"
  },
  {
-  "key": "Annemarie|Dat is nu het beste rooster dat ik ooit heb gehad.",
-  "speaker": "Annemarie",
-  "text": "Dat is nu het beste rooster dat ik ooit heb gehad.",
-  "area": "d7x-rooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Despina",
-  "who": "korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk",
-  "tag": "zakelijk, vriendelijk",
-  "style": "spoken in standard Dutch, clear, without a regional accent; korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk. Tone: zakelijk, vriendelijk.",
-  "file": "annemarie/dat_is_nu_het_beste_rooster_dat__70bf5ff2.mp3"
- },
- {
   "key": "Wiebe Hazenberg|Een schipper aan de wal is een boei die kan praten.",
   "speaker": "Wiebe Hazenberg",
   "text": "Een schipper aan de wal is een boei die kan praten.",
@@ -1649,19 +1116,6 @@
   "tag": "boos, luid",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse rondvaartschipper van 58, boos, luid en tegeltjeswijs. Tone: boos, luid.",
   "file": "wiebe_hazenberg/een_schipper_aan_de_wal_is_een_b_56d0fc9c.mp3"
- },
- {
-  "key": "Anita|Hoe gaat het met je heup?",
-  "speaker": "Anita",
-  "text": "Hoe gaat het met je heup?",
-  "area": "d8x-heup",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/hoe_gaat_het_met_je_heup_8e6ef909.mp3"
  },
  {
   "key": "Wiebe Hazenberg|Dat zegt de dokter niet. Dat zeg ik niet. Dat schreeuw ik ook niet.",
@@ -1703,19 +1157,6 @@
   "file": "wiebe_hazenberg/dat_is_een_gewoonte_geen_schreeu_790b4a54.mp3"
  },
  {
-  "key": "Anita|Goedemiddag. Dit is de rondvaart.",
-  "speaker": "Anita",
-  "text": "Goedemiddag. Dit is de rondvaart.",
-  "area": "d8x-heup",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/goedemiddag_dit_is_de_rondvaart_b34eb1f7.mp3"
- },
- {
   "key": "Wiebe Hazenberg|Hard genoeg. Met je buik, niet met je keel.",
   "speaker": "Wiebe Hazenberg",
   "text": "Hard genoeg. Met je buik, niet met je keel.",
@@ -1753,19 +1194,6 @@
   "tag": "droog, vertellend",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse schipper van een rondvaartbootje. Tone: droog, vertellend.",
   "file": "schipper_lammert/stap_maar_aan_boord_de_drie_zust_345d0bbb.mp3"
- },
- {
-  "key": "Anita|Hoe stuur je zoiets?",
-  "speaker": "Anita",
-  "text": "Hoe stuur je zoiets?",
-  "area": "d8x-eerstevaart",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/hoe_stuur_je_zoiets_d5bc0d77.mp3"
  },
  {
   "key": "Schipper Lammert|Zacht. Een binnenvaarder doet wat jij een minuut geleden dacht.",
@@ -1820,19 +1248,6 @@
   "file": "schipper_lammert/naar_de_sluis_bij_zoutkamp_en_da_f9ed9cef.mp3"
  },
  {
-  "key": "Anita|En als we te vroeg zijn?",
-  "speaker": "Anita",
-  "text": "En als we te vroeg zijn?",
-  "area": "d8x-eerstevaart",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_als_we_te_vroeg_zijn_2d53f3af.mp3"
- },
- {
   "key": "Schipper Lammert|Dan wachten we. Een goede schipper kan wachten.",
   "speaker": "Schipper Lammert",
   "text": "Dan wachten we. Een goede schipper kan wachten.",
@@ -1857,19 +1272,6 @@
   "tag": "nuchter, droog",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kalme, nuchtere Groningse sluiswachter van rond de veertig. Tone: nuchter, droog.",
   "file": "dina/kom_even_zitten_je_hebt_een_mooi_31d2f8d3.mp3"
- },
- {
-  "key": "Anita|Een touwtje?",
-  "speaker": "Anita",
-  "text": "Een touwtje?",
-  "area": "d8x-touwtje",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/een_touwtje_bbdc2667.mp3"
  },
  {
   "key": "Dina|Rood en blauw. Rood is het schip, blauw is het water. Wie ze samen draagt, vaart nooit alleen.",
@@ -1898,19 +1300,6 @@
   "file": "dina/niet_afdoen_tot_je_de_sluis_weer_771b8ba2.mp3"
  },
  {
-  "key": "Anita|En wat zegt Tammo?",
-  "speaker": "Anita",
-  "text": "En wat zegt Tammo?",
-  "area": "d8x-touwtje",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_wat_zegt_tammo_a59f3e0f.mp3"
- },
- {
   "key": "Dina|Die ziet het niet. Die kijkt naar zijn knoop.",
   "speaker": "Dina",
   "text": "Die ziet het niet. Die kijkt naar zijn knoop.",
@@ -1935,19 +1324,6 @@
   "tag": "sarcastisch, zuchtend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
   "file": "tammo/ik_zie_het_wel_eb8b06e2.mp3"
- },
- {
-  "key": "Anita|Ssst.",
-  "speaker": "Anita",
-  "text": "Ssst.",
-  "area": "d8x-touwtje",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/ssst_c54052c1.mp3"
  },
  {
   "key": "Sjabbe|Een horloge. Wie draagt zoiets nog?",
@@ -2067,19 +1443,6 @@
   "file": "henk/de_wagen_heeft_een_naam_nodig_an_bdeca304.mp3"
  },
  {
-  "key": "Anita|Wat staat er nu?",
-  "speaker": "Anita",
-  "text": "Wat staat er nu?",
-  "area": "d15x-tamtes",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wat_staat_er_nu_ad7c9a45.mp3"
- },
- {
   "key": "Henk|Tam. Dat is Tammo. Het blijft een rommelig begin.",
   "speaker": "Henk",
   "text": "Tam. Dat is Tammo. Het blijft een rommelig begin.",
@@ -2132,19 +1495,6 @@
   "file": "henk/ee_n_koekje_b925f1a0.mp3"
  },
  {
-  "key": "Anita|Wat bedoel je daarmee?",
-  "speaker": "Anita",
-  "text": "Wat bedoel je daarmee?",
-  "area": "d15x-tamtes",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wat_bedoel_je_daarmee_fecde3e8.mp3"
- },
- {
   "key": "Henk|Niks. Eén koekje. Ik schilder.",
   "speaker": "Henk",
   "text": "Niks. Eén koekje. Ik schilder.",
@@ -2169,19 +1519,6 @@
   "tag": "enthousiast",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; jonge Groningse man. Tone: enthousiast.",
   "file": "joost_ensing/sorry_sorry_agent_joost_ensing_f_8b75f3ea.mp3"
- },
- {
-  "key": "Anita|Welke mand?",
-  "speaker": "Anita",
-  "text": "Welke mand?",
-  "area": "h5d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/welke_mand_813565c4.mp3"
  },
  {
   "key": "Joost Ensing|Een mand met soep voor een portiek, zonder afzender. Een buurman noemde het verdacht.",
@@ -2262,19 +1599,6 @@
   "file": "joost_ensing/hij_kiest_u_dat_wordt_een_aantek_5e17b65d.mp3"
  },
  {
-  "key": "Anita|Kom morgen maar terug. Dan is er soep over.",
-  "speaker": "Anita",
-  "text": "Kom morgen maar terug. Dan is er soep over.",
-  "area": "h5d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/kom_morgen_maar_terug_dan_is_er__5056b4b0.mp3"
- },
- {
   "key": "Joost Ensing|Ik kom altijd een beetje te laat, maar ik kom.",
   "speaker": "Joost Ensing",
   "text": "Ik kom altijd een beetje te laat, maar ik kom.",
@@ -2299,19 +1623,6 @@
   "tag": "gemoedelijk, praktisch",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse buurboer, gemoedelijk en praktisch. Tone: gemoedelijk, praktisch.",
   "file": "ypie_boekema/moi_zes_uur_de_koeien_hebben_jul_a36997d4.mp3"
- },
- {
-  "key": "Anita|Waar beginnen we?",
-  "speaker": "Anita",
-  "text": "Waar beginnen we?",
-  "area": "h5d-melken",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/waar_beginnen_we_68b9fd95.mp3"
  },
  {
   "key": "Ypie Boekema|Drie rondes. Eerst de kalfjes, dan de hekken, dan het erf. Ik kijk mee en ik doe niks.",
@@ -2392,19 +1703,6 @@
   "file": "ypie_boekema/dan_zoek_je_straks_ook_een_nieuw_1ab0f932.mp3"
  },
  {
-  "key": "Anita|Tammo, kijk. Dit ei.",
-  "speaker": "Anita",
-  "text": "Tammo, kijk. Dit ei.",
-  "area": "h5d-melken.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/tammo_kijk_dit_ei_b8c0b3ec.mp3"
- },
- {
   "key": "Tammo|Het is een ei.",
   "speaker": "Tammo",
   "text": "Het is een ei.",
@@ -2418,19 +1716,6 @@
   "file": "tammo/het_is_een_ei_ba584355.mp3"
  },
  {
-  "key": "Anita|Dezelfde kleur en hetzelfde gewicht als die van Oma Trijntje. Ik heb ze als kind elke zomer gezien.",
-  "speaker": "Anita",
-  "text": "Dezelfde kleur en hetzelfde gewicht als die van Oma Trijntje. Ik heb ze als kind elke zomer gezien.",
-  "area": "h5d-melken.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/dezelfde_kleur_en_hetzelfde_gewi_0ef97e55.mp3"
- },
- {
   "key": "Ypie Boekema|Hindrik verkocht ze jarenlang aan een oude dame in Grunn. Ze kwam ze zelf halen, met de bus.",
   "speaker": "Ypie Boekema",
   "text": "Hindrik verkocht ze jarenlang aan een oude dame in Grunn. Ze kwam ze zelf halen, met de bus.",
@@ -2442,19 +1727,6 @@
   "tag": "gemoedelijk, praktisch",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse buurboer, gemoedelijk en praktisch. Tone: gemoedelijk, praktisch.",
   "file": "ypie_boekema/hindrik_verkocht_ze_jarenlang_aa_d3ea10f2.mp3"
- },
- {
-  "key": "Anita|Met de bus. Dat is Oma.",
-  "speaker": "Anita",
-  "text": "Met de bus. Dat is Oma.",
-  "area": "h5d-melken.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/met_de_bus_dat_is_oma_c657b196.mp3"
  },
  {
   "key": "Tammo|Dit zijn Oma's eieren.",
@@ -2483,32 +1755,6 @@
   "file": "ypie_boekema/dan_weten_jullie_meer_dan_ik_ik__0f989243.mp3"
  },
  {
-  "key": "Anita|Zeg niets tegen Geesje. Eerst moeten we weten waarom hij het nooit zei.",
-  "speaker": "Anita",
-  "text": "Zeg niets tegen Geesje. Eerst moeten we weten waarom hij het nooit zei.",
-  "area": "h5d-melken.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/zeg_niets_tegen_geesje_eerst_moe_f0205f80.mp3"
- },
- {
-  "key": "Anita|Je kijkt naar die sleutel alsof het een duif is.",
-  "speaker": "Anita",
-  "text": "Je kijkt naar die sleutel alsof het een duif is.",
-  "area": "h5d-sleutel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/je_kijkt_naar_die_sleutel_alsof__9e6780a1.mp3"
- },
- {
   "key": "Tammo|Hij rijdt nauwelijks. En hij is van mij.",
   "speaker": "Tammo",
   "text": "Hij rijdt nauwelijks. En hij is van mij.",
@@ -2520,19 +1766,6 @@
   "tag": "mompelend, stiekem trots",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
   "file": "tammo/hij_rijdt_nauwelijks_en_hij_is_v_7dcef214.mp3"
- },
- {
-  "key": "Anita|En de markt begint over een kwartier. Ik kan niet lopen met drie kratten.",
-  "speaker": "Anita",
-  "text": "En de markt begint over een kwartier. Ik kan niet lopen met drie kratten.",
-  "area": "h5d-sleutel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/en_de_markt_begint_over_een_kwar_70336f3f.mp3"
  },
  {
   "key": "Tammo|Niemand rijdt hem. Alleen ik.",
@@ -2561,19 +1794,6 @@
   "file": "tammo/eerste_versnelling_niet_tikken_b_412c8cfb.mp3"
  },
  {
-  "key": "Anita|Dat zeg je ook tegen de koe.",
-  "speaker": "Anita",
-  "text": "Dat zeg je ook tegen de koe.",
-  "area": "h5d-sleutel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/dat_zeg_je_ook_tegen_de_koe_b41af1d6.mp3"
- },
- {
   "key": "Tammo|Ik zeg dit alleen tegen jou.",
   "speaker": "Tammo",
   "text": "Ik zeg dit alleen tegen jou.",
@@ -2585,19 +1805,6 @@
   "tag": "droog, laconiek",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
   "file": "tammo/ik_zeg_dit_alleen_tegen_jou_51ba73b7.mp3"
- },
- {
-  "key": "Anita|Bedankt. Ik breng hem heel terug.",
-  "speaker": "Anita",
-  "text": "Bedankt. Ik breng hem heel terug.",
-  "area": "h5d-sleutel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/bedankt_ik_breng_hem_heel_terug_0532c305.mp3"
  },
  {
   "key": "Tammo|Ik weet het. Anders loop ik achter je aan.",
@@ -2624,19 +1831,6 @@
   "tag": "nuchter, kortaf",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse boer, nuchter en kortaf. Tone: nuchter, kortaf.",
   "file": "boer_foppe/bui_om_vier_uur_hooi_moet_er_voo_d034f3ac.mp3"
- },
- {
-  "key": "Anita|Hoe weet je dat?",
-  "speaker": "Anita",
-  "text": "Hoe weet je dat?",
-  "area": "h5d-hooi",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/hoe_weet_je_dat_7a89509c.mp3"
  },
  {
   "key": "Boer Foppe|De zwaluwen vliegen laag. De koeien liggen. Mijn knie doet het.",
@@ -2691,19 +1885,6 @@
   "file": "boer_foppe/wie_het_hooi_droog_houdt_mag_mee_f8635a2f.mp3"
  },
  {
-  "key": "Anita|Dan eten we mee.",
-  "speaker": "Anita",
-  "text": "Dan eten we mee.",
-  "area": "h5d-hooi",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/dan_eten_we_mee_3e07e4a8.mp3"
- },
- {
   "key": "Boer Foppe|Drie minuten voor vier. Dat is mijn beste uitslag van het jaar.",
   "speaker": "Boer Foppe",
   "text": "Drie minuten voor vier. Dat is mijn beste uitslag van het jaar.",
@@ -2741,19 +1922,6 @@
   "tag": "nuchter, kortaf",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse boer, nuchter en kortaf. Tone: nuchter, kortaf.",
   "file": "boer_foppe/de_bui_komt_altijd_het_gaat_erom_b513ae40.mp3"
- },
- {
-  "key": "Anita|Wat krijgen we?",
-  "speaker": "Anita",
-  "text": "Wat krijgen we?",
-  "area": "h5d-hooi.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wat_krijgen_we_b041b982.mp3"
  },
  {
   "key": "Boer Foppe|Een zak aardappelen. En een voorspelling: morgen is het droog. Zeker weten.",
@@ -2795,19 +1963,6 @@
   "file": "boer_foppe/behalve_in_de_middag_dan_niet_me_79b3c7ab.mp3"
  },
  {
-  "key": "Anita|Dan eten we morgen buiten. Tot de middag.",
-  "speaker": "Anita",
-  "text": "Dan eten we morgen buiten. Tot de middag.",
-  "area": "h5d-hooi.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/dan_eten_we_morgen_buiten_tot_de_5c3e2a27.mp3"
- },
- {
   "key": "Eppo Rozema|Dit klontje is de keeper. Dit de spits. Dit ben ik, een beetje links.",
   "speaker": "Eppo Rozema",
   "text": "Dit klontje is de keeper. Dit de spits. Dit ben ik, een beetje links.",
@@ -2819,19 +1974,6 @@
   "tag": "geduldig, uitleggend",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse voetbaltrainer van 68, geduldig, uitleggend en droog. Tone: geduldig, uitleggend.",
   "file": "eppo_rozema/dit_klontje_is_de_keeper_dit_de__af8e72fc.mp3"
- },
- {
-  "key": "Anita|En de koekenpan?",
-  "speaker": "Anita",
-  "text": "En de koekenpan?",
-  "area": "h6d-tactiek",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_de_koekenpan_129ecb06.mp3"
  },
  {
   "key": "Eppo Rozema|Dat is de verdediging. Zwaar, maar het blijft staan.",
@@ -2886,19 +2028,6 @@
   "file": "eppo_rozema/twee_trainingen_een_voor_het_sch_f67a2dec.mp3"
  },
  {
-  "key": "Anita|En als de bal niet komt?",
-  "speaker": "Anita",
-  "text": "En als de bal niet komt?",
-  "area": "h6d-tactiek",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_als_de_bal_niet_komt_e3e84262.mp3"
- },
- {
   "key": "Eppo Rozema|Dan loop je door. De bal komt altijd. Soms gewoon laat.",
   "speaker": "Eppo Rozema",
   "text": "Dan loop je door. De bal komt altijd. Soms gewoon laat.",
@@ -2923,19 +2052,6 @@
   "tag": "droog, uitleggend",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse voetbaltrainer van 68, geduldig, uitleggend en droog. Tone: droog, uitleggend.",
   "file": "eppo_rozema/twee_trainingen_en_je_liep_zonde_8c62c505.mp3"
- },
- {
-  "key": "Anita|Dat heb ik van jou.",
-  "speaker": "Anita",
-  "text": "Dat heb ik van jou.",
-  "area": "h6d-tactiek.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/dat_heb_ik_van_jou_79f76b1a.mp3"
  },
  {
   "key": "Eppo Rozema|Dat heb je van het klontje. Ik wijs alleen aan.",
@@ -2975,19 +2091,6 @@
   "tag": "droog, uitleggend",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse voetbaltrainer van 68, geduldig, uitleggend en droog. Tone: droog, uitleggend.",
   "file": "eppo_rozema/zondag_ligt_de_linksbuiten_eruit_f1d02383.mp3"
- },
- {
-  "key": "Anita|Ik wil.",
-  "speaker": "Anita",
-  "text": "Ik wil.",
-  "area": "h6d-tactiek.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/ik_wil_bed13f8c.mp3"
  },
  {
   "key": "Eppo Rozema|Dan heb ik een klontje voor je. De laatste, de beste. Hij zit in de kast.",
@@ -3040,19 +2143,6 @@
   "tag": "verontwaardigd, snel",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; energieke Groningse festivalmaker. Tone: verontwaardigd, snel.",
   "file": "femke/hoi_sorry_sorry_ik_was_er_gister_c817c2a7.mp3"
- },
- {
-  "key": "Anita|Femke. Van het dorpsteam.",
-  "speaker": "Anita",
-  "text": "Femke. Van het dorpsteam.",
-  "area": "h6d-invaller",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/femke_van_het_dorpsteam_ce93c969.mp3"
  },
  {
   "key": "Femke|Jij speelt links, ik sta achter je. Als het misgaat, schreeuw ik.",
@@ -3159,19 +2249,6 @@
   "file": "femke/twee_wedstrijden_ee_n_keer_gewon_e59db22f.mp3"
  },
  {
-  "key": "Anita|Ik was er niet bij met mijn hoofd.",
-  "speaker": "Anita",
-  "text": "Ik was er niet bij met mijn hoofd.",
-  "area": "h6d-invaller.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/ik_was_er_niet_bij_met_mijn_hoof_fd4161c9.mp3"
- },
- {
   "key": "Femke|Jawel. Je liep zonder bal. Dat deed je vroeger al op het dorpsplein.",
   "speaker": "Femke",
   "text": "Jawel. Je liep zonder bal. Dat deed je vroeger al op het dorpsplein.",
@@ -3211,19 +2288,6 @@
   "file": "eppo_rozema/het_klontje_de_laatste_de_beste_c1f68a6a.mp3"
  },
  {
-  "key": "Anita|Dank je, Eppo. Dit bewaar ik.",
-  "speaker": "Anita",
-  "text": "Dank je, Eppo. Dit bewaar ik.",
-  "area": "h6d-invaller.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/dank_je_eppo_dit_bewaar_ik_66b0ec9f.mp3"
- },
- {
   "key": "Tammo|Ik hou hem vast. In mijn jaszak.",
   "speaker": "Tammo",
   "text": "Ik hou hem vast. In mijn jaszak.",
@@ -3235,58 +2299,6 @@
   "tag": "sarcastisch, zuchtend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
   "file": "tammo/ik_hou_hem_vast_in_mijn_jaszak_3354c563.mp3"
- },
- {
-  "key": "Anita|Bij de handschoen.",
-  "speaker": "Anita",
-  "text": "Bij de handschoen.",
-  "area": "h6d-invaller.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/bij_de_handschoen_7fd6f048.mp3"
- },
- {
-  "key": "Hilbrand|Hilbrand, verslaggever. Ik schrijf over wat er gebeurt en soms over wat er had kunnen gebeuren.",
-  "speaker": "Hilbrand",
-  "text": "Hilbrand, verslaggever. Ik schrijf over wat er gebeurt en soms over wat er had kunnen gebeuren.",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "enthousiast, warm",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
-  "file": "hilbrand/hilbrand_verslaggever_ik_schrijf_9b1e53ba.mp3"
- },
- {
-  "key": "Anita|Wat schrijf je over ons?",
-  "speaker": "Anita",
-  "text": "Wat schrijf je over ons?",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wat_schrijf_je_over_ons_fdf10089.mp3"
- },
- {
-  "key": "Hilbrand|Dat De Hoekers een linksbuiten hebben die niet weet dat ze er een is.",
-  "speaker": "Hilbrand",
-  "text": "Dat De Hoekers een linksbuiten hebben die niet weet dat ze er een is.",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "verbaasd, juichend",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: verbaasd, juichend.",
-  "file": "hilbrand/dat_de_hoekers_een_linksbuiten_h_c2b3998b.mp3"
  },
  {
   "key": "Tammo|Dat klopt.",
@@ -3302,19 +2314,6 @@
   "file": "tammo/dat_klopt_65ca4fc6.mp3"
  },
  {
-  "key": "Hilbrand|Dat staat er ook. Tussen haakjes: de regelaar achter de spits, Tammo.",
-  "speaker": "Hilbrand",
-  "text": "Dat staat er ook. Tussen haakjes: de regelaar achter de spits, Tammo.",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "enthousiast, warm",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
-  "file": "hilbrand/dat_staat_er_ook_tussen_haakjes__1f1bd84b.mp3"
- },
- {
   "key": "Tammo|Dat is een functie.",
   "speaker": "Tammo",
   "text": "Dat is een functie.",
@@ -3326,58 +2325,6 @@
   "tag": "droog, laconiek",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
   "file": "tammo/dat_is_een_functie_7e5769e8.mp3"
- },
- {
-  "key": "Hilbrand|Het is een bijzin. Maar het klopt, en dat is genoeg voor een krant.",
-  "speaker": "Hilbrand",
-  "text": "Het is een bijzin. Maar het klopt, en dat is genoeg voor een krant.",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "enthousiast, warm",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
-  "file": "hilbrand/het_is_een_bijzin_maar_het_klopt_9a7cae26.mp3"
- },
- {
-  "key": "Anita|Schrijf er maar bij dat het koud was.",
-  "speaker": "Anita",
-  "text": "Schrijf er maar bij dat het koud was.",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/schrijf_er_maar_bij_dat_het_koud_bda26103.mp3"
- },
- {
-  "key": "Hilbrand|Het is tweeëntwintig graden.",
-  "speaker": "Hilbrand",
-  "text": "Het is tweeëntwintig graden.",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "verbaasd, juichend",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: verbaasd, juichend.",
-  "file": "hilbrand/het_is_tweee_ntwintig_graden_93d28d77.mp3"
- },
- {
-  "key": "Anita|Dan was het heet.",
-  "speaker": "Anita",
-  "text": "Dan was het heet.",
-  "area": "h6d-hilbrand",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/dan_was_het_heet_dad529aa.mp3"
  },
  {
   "key": "Femke|Daar zijn jullie. Sorry, ik ben een dag te laat. Dat is mijn tempo.",
@@ -3393,19 +2340,6 @@
   "file": "femke/daar_zijn_jullie_sorry_ik_ben_ee_eace0abb.mp3"
  },
  {
-  "key": "Anita|Femke, wat is dat met die handschoenen?",
-  "speaker": "Anita",
-  "text": "Femke, wat is dat met die handschoenen?",
-  "area": "h6d-handschoen",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/femke_wat_is_dat_met_die_handsch_c9007f1c.mp3"
- },
- {
   "key": "Femke|Dit paar is nieuw. Dit paar is van vroeger. En dit hier is er één, zonder partner.",
   "speaker": "Femke",
   "text": "Dit paar is nieuw. Dit paar is van vroeger. En dit hier is er één, zonder partner.",
@@ -3417,19 +2351,6 @@
   "tag": "verontwaardigd, snel",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; energieke Groningse festivalmaker. Tone: verontwaardigd, snel.",
   "file": "femke/dit_paar_is_nieuw_dit_paar_is_va_121231d0.mp3"
- },
- {
-  "key": "Anita|Die is van mij. Tammo heeft hem.",
-  "speaker": "Anita",
-  "text": "Die is van mij. Tammo heeft hem.",
-  "area": "h6d-handschoen",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/die_is_van_mij_tammo_heeft_hem_94452018.mp3"
  },
  {
   "key": "Tammo|Je liet hem bij het hek liggen. Ik wilde hem teruggeven.",
@@ -3484,19 +2405,6 @@
   "file": "femke/een_jaszak_is_een_prima_plek_voo_665eb12a.mp3"
  },
  {
-  "key": "Anita|Hou hem maar, Tammo. Tot ik hem nodig heb.",
-  "speaker": "Anita",
-  "text": "Hou hem maar, Tammo. Tot ik hem nodig heb.",
-  "area": "h6d-handschoen",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/hou_hem_maar_tammo_tot_ik_hem_no_56d6420f.mp3"
- },
- {
   "key": "Femke|Dat klinkt als een afspraak. Ik ben er niet bij geweest.",
   "speaker": "Femke",
   "text": "Dat klinkt als een afspraak. Ik ben er niet bij geweest.",
@@ -3508,19 +2416,6 @@
   "tag": "verontwaardigd, snel",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; energieke Groningse festivalmaker. Tone: verontwaardigd, snel.",
   "file": "femke/dat_klinkt_als_een_afspraak_ik_b_ad404373.mp3"
- },
- {
-  "key": "Hoofdagent Wolthuis|Agent Ensing. Het alarm van het museum ging drie minuten geleden af.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Agent Ensing. Het alarm van het museum ging drie minuten geleden af.",
-  "area": "h12d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "droog, ambtelijk",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: droog, ambtelijk.",
-  "file": "hoofdagent_wolthuis/agent_ensing_het_alarm_van_het_m_2e05e2fc.mp3"
  },
  {
   "key": "Joost Ensing|Sorry, sorry! Ik meen het alarm gehoord te hebben. Ik stond op de Vismarkt.",
@@ -3536,19 +2431,6 @@
   "file": "joost_ensing/sorry_sorry_ik_meen_het_alarm_ge_9ea739cd.mp3"
  },
  {
-  "key": "Hoofdagent Wolthuis|Het alarm gaat altijd drie minuten na de bewaker af. Dat staat in artikel twaalf.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Het alarm gaat altijd drie minuten na de bewaker af. Dat staat in artikel twaalf.",
-  "area": "h12d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "droog, ambtelijk",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: droog, ambtelijk.",
-  "file": "hoofdagent_wolthuis/het_alarm_gaat_altijd_drie_minut_1942348c.mp3"
- },
- {
   "key": "Tammo|Dat wisten wij ook.",
   "speaker": "Tammo",
   "text": "Dat wisten wij ook.",
@@ -3562,19 +2444,6 @@
   "file": "tammo/dat_wisten_wij_ook_4ae3ffc1.mp3"
  },
  {
-  "key": "Hoofdagent Wolthuis|Dat is geen reden om het op te schrijven.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Dat is geen reden om het op te schrijven.",
-  "area": "h12d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "precies, plechtig",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: precies, plechtig.",
-  "file": "hoofdagent_wolthuis/dat_is_geen_reden_om_het_op_te_s_b44983e7.mp3"
- },
- {
   "key": "Joost Ensing|Wilt u een koekje? Een van de bakkers geeft ze weg.",
   "speaker": "Joost Ensing",
   "text": "Wilt u een koekje? Een van de bakkers geeft ze weg.",
@@ -3586,45 +2455,6 @@
   "tag": "enthousiast",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; jonge Groningse man. Tone: enthousiast.",
   "file": "joost_ensing/wilt_u_een_koekje_een_van_de_bak_c17f5bb6.mp3"
- },
- {
-  "key": "Hoofdagent Wolthuis|Ik eet niet tijdens het werk. En u ook niet.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Ik eet niet tijdens het werk. En u ook niet.",
-  "area": "h12d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "plechtig, droog",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: plechtig, droog.",
-  "file": "hoofdagent_wolthuis/ik_eet_niet_tijdens_het_werk_en__779cfb9d.mp3"
- },
- {
-  "key": "Anita|Wij moeten naar het museum.",
-  "speaker": "Anita",
-  "text": "Wij moeten naar het museum.",
-  "area": "h12d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/wij_moeten_naar_het_museum_d9fd6df2.mp3"
- },
- {
-  "key": "Hoofdagent Wolthuis|Dat mag. Maar Joost komt mee. Hij is er toch altijd drie minuten later.",
-  "speaker": "Hoofdagent Wolthuis",
-  "text": "Dat mag. Maar Joost komt mee. Hij is er toch altijd drie minuten later.",
-  "area": "h12d-joost",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Kore",
-  "who": "precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers",
-  "tag": "plechtig, droog",
-  "style": "spoken in standard Dutch, clear, without a regional accent; precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers. Tone: plechtig, droog.",
-  "file": "hoofdagent_wolthuis/dat_mag_maar_joost_komt_mee_hij__b3252b88.mp3"
  },
  {
   "key": "Joost Ensing|Dat is een compliment. Geloof ik.",
@@ -3653,19 +2483,6 @@
   "file": "henk/dit_is_de_plattegrond_dit_is_de__563cf8d6.mp3"
  },
  {
-  "key": "Anita|De camera kijkt toch overal?",
-  "speaker": "Anita",
-  "text": "De camera kijkt toch overal?",
-  "area": "h12d-plattegrond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/de_camera_kijkt_toch_overal_05de7d32.mp3"
- },
- {
   "key": "Henk|De camera draait. Hij kijkt negen seconden naar links en negen naar rechts. Daartussen zit een gat.",
   "speaker": "Henk",
   "text": "De camera draait. Hij kijkt negen seconden naar links en negen naar rechts. Daartussen zit een gat.",
@@ -3690,19 +2507,6 @@
   "tag": "gemoedelijk, rustig",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse garagehouder. Tone: gemoedelijk, rustig.",
   "file": "henk/dat_weet_ik_jij_houdt_de_ladder__175ccd76.mp3"
- },
- {
-  "key": "Anita|Hier is de hoek. Daar de deur. Negen seconden.",
-  "speaker": "Anita",
-  "text": "Hier is de hoek. Daar de deur. Negen seconden.",
-  "area": "h12d-plattegrond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/hier_is_de_hoek_daar_de_deur_neg_50f6174d.mp3"
  },
  {
   "key": "Tammo|Ik tel mee.",
@@ -3731,19 +2535,6 @@
   "file": "henk/een_koekje_dat_is_voor_als_het_g_807d8383.mp3"
  },
  {
-  "key": "Anita|En als het niet goed gaat?",
-  "speaker": "Anita",
-  "text": "En als het niet goed gaat?",
-  "area": "h12d-plattegrond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_als_het_niet_goed_gaat_38c479c2.mp3"
- },
- {
   "key": "Henk|Dan ook een koekje. Maar dan zonder woorden.",
   "speaker": "Henk",
   "text": "Dan ook een koekje. Maar dan zonder woorden.",
@@ -3755,19 +2546,6 @@
   "tag": "gemoedelijk, rustig",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse garagehouder. Tone: gemoedelijk, rustig.",
   "file": "henk/dan_ook_een_koekje_maar_dan_zond_7b030a99.mp3"
- },
- {
-  "key": "Anita|Alles zit erin. Handschoen, plattegrond, koekjes.",
-  "speaker": "Anita",
-  "text": "Alles zit erin. Handschoen, plattegrond, koekjes.",
-  "area": "h12d-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/alles_zit_erin_handschoen_platte_d2f353b9.mp3"
  },
  {
   "key": "Tammo|De ladder past niet in de auto.",
@@ -3783,19 +2561,6 @@
   "file": "tammo/de_ladder_past_niet_in_de_auto_469cb583.mp3"
  },
  {
-  "key": "Anita|Dan loop je met hem.",
-  "speaker": "Anita",
-  "text": "Dan loop je met hem.",
-  "area": "h12d-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/dan_loop_je_met_hem_0192f188.mp3"
- },
- {
   "key": "Tammo|Ik heb nog nooit een ladder gedragen.",
   "speaker": "Tammo",
   "text": "Ik heb nog nooit een ladder gedragen.",
@@ -3807,32 +2572,6 @@
   "tag": "droog, met een stille grijns",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
   "file": "tammo/ik_heb_nog_nooit_een_ladder_gedr_86508d3b.mp3"
- },
- {
-  "key": "Anita|Je houdt hem. Dat is hetzelfde.",
-  "speaker": "Anita",
-  "text": "Je houdt hem. Dat is hetzelfde.",
-  "area": "h12d-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/je_houdt_hem_dat_is_hetzelfde_7cae500e.mp3"
- },
- {
-  "key": "Anita|Als het misgaat, dan is dit de eerste plek waar we heen gaan.",
-  "speaker": "Anita",
-  "text": "Als het misgaat, dan is dit de eerste plek waar we heen gaan.",
-  "area": "h12d-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/als_het_misgaat_dan_is_dit_de_ee_4e3ef1e7.mp3"
  },
  {
   "key": "Tammo|Het gaat niet mis.",
@@ -3874,19 +2613,6 @@
   "file": "wijkagent_bolhuis/moi_bolhuis_wijkagent_van_paddep_531b12ac.mp3"
  },
  {
-  "key": "Tammo|Moi.",
-  "speaker": "Tammo",
-  "text": "Moi.",
-  "area": "d10x-tjeerd",
-  "out": "lines",
-  "lang": "gro",
-  "voice": "Orus",
-  "who": "dry, deadpan man in his thirties",
-  "tag": "deadpan, licht verbaasd",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
-  "file": "tammo/moi_72f38cea.mp3"
- },
- {
   "key": "Wijkagent Bolhuis|Ze waren bij een dijk, zegt de meldkamer. Ver weg van hier.",
   "speaker": "Wijkagent Bolhuis",
   "text": "Ze waren bij een dijk, zegt de meldkamer. Ver weg van hier.",
@@ -3898,19 +2624,6 @@
   "tag": "zakelijk",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse wijkagent. Tone: zakelijk.",
   "file": "wijkagent_bolhuis/ze_waren_bij_een_dijk_zegt_de_me_9b68d574.mp3"
- },
- {
-  "key": "Anita|Dat klinkt vervelend.",
-  "speaker": "Anita",
-  "text": "Dat klinkt vervelend.",
-  "area": "d10x-tjeerd",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/dat_klinkt_vervelend_595cf8aa.mp3"
  },
  {
   "key": "Wijkagent Bolhuis|Het is rustig geweest. Ik heb niks gezien.",
@@ -3937,19 +2650,6 @@
   "tag": "zakelijk",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse wijkagent. Tone: zakelijk.",
   "file": "wijkagent_bolhuis/ik_zag_het_wel_maar_ik_heb_niks__727b26df.mp3"
- },
- {
-  "key": "Anita|En wat gaat u nu doen?",
-  "speaker": "Anita",
-  "text": "En wat gaat u nu doen?",
-  "area": "d10x-tjeerd",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_wat_gaat_u_nu_doen_0a7bbdc6.mp3"
  },
  {
   "key": "Wijkagent Bolhuis|Niks. Mijn wijk is rustig, mijn koffie is warm en ik heb een rapport dat ik niet wil schrijven.",
@@ -4002,19 +2702,6 @@
   "tag": "zakelijk",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse wijkagent. Tone: zakelijk.",
   "file": "wijkagent_bolhuis/willen_jullie_weten_hoe_een_wijk_c3d2617c.mp3"
- },
- {
-  "key": "Anita|Dat doen we.",
-  "speaker": "Anita",
-  "text": "Dat doen we.",
-  "area": "d10x-tjeerd",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/dat_doen_we_3489d503.mp3"
  },
  {
   "key": "Wijkagent Bolhuis|Dit is een hesje. Daarmee schrijf je wat ik niet wil schrijven.",
@@ -4082,19 +2769,6 @@
   "file": "wijkagent_bolhuis/drie_rondes_ik_zit_in_de_auto_en_9f441931.mp3"
  },
  {
-  "key": "Anita|Dat zeg je steeds.",
-  "speaker": "Anita",
-  "text": "Dat zeg je steeds.",
-  "area": "d10x-wijkronde",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/dat_zeg_je_steeds_911ab1e0.mp3"
- },
- {
   "key": "Wijkagent Bolhuis|Dat is mijn werk.",
   "speaker": "Wijkagent Bolhuis",
   "text": "Dat is mijn werk.",
@@ -4106,32 +2780,6 @@
   "tag": "zakelijk",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse wijkagent. Tone: zakelijk.",
   "file": "wijkagent_bolhuis/dat_is_mijn_werk_68a4b213.mp3"
- },
- {
-  "key": "Anita|Ik heb een kolom bij gemaakt.",
-  "speaker": "Anita",
-  "text": "Ik heb een kolom bij gemaakt.",
-  "area": "d10x-koelkast",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/ik_heb_een_kolom_bij_gemaakt_b6d5777d.mp3"
- },
- {
-  "key": "Anita|Wie kan wat. Jij kunt rijden en ik kan voetballen.",
-  "speaker": "Anita",
-  "text": "Wie kan wat. Jij kunt rijden en ik kan voetballen.",
-  "area": "d10x-koelkast",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/wie_kan_wat_jij_kunt_rijden_en_i_8e35da8d.mp3"
  },
  {
   "key": "Tammo|En samen?",
@@ -4147,19 +2795,6 @@
   "file": "tammo/en_samen_acb8d612.mp3"
  },
  {
-  "key": "Anita|Samen kunnen we nog niks. Dat is de bedoeling.",
-  "speaker": "Anita",
-  "text": "Samen kunnen we nog niks. Dat is de bedoeling.",
-  "area": "d10x-koelkast",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/samen_kunnen_we_nog_niks_dat_is__ede7360a.mp3"
- },
- {
   "key": "Tammo|Dan beginnen we met niks.",
   "speaker": "Tammo",
   "text": "Dan beginnen we met niks.",
@@ -4171,19 +2806,6 @@
   "tag": "sarcastisch, zuchtend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
   "file": "tammo/dan_beginnen_we_met_niks_a2a3c30b.mp3"
- },
- {
-  "key": "Anita|Het kaartje van de Kiezelweek blijft hangen. Daar begon het mee.",
-  "speaker": "Anita",
-  "text": "Het kaartje van de Kiezelweek blijft hangen. Daar begon het mee.",
-  "area": "d10x-koelkast",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/het_kaartje_van_de_kiezelweek_bl_56764f83.mp3"
  },
  {
   "key": "Tammo|De mosterd ook?",
@@ -4199,32 +2821,6 @@
   "file": "tammo/de_mosterd_ook_b8216b1d.mp3"
  },
  {
-  "key": "Anita|De mosterd ook.",
-  "speaker": "Anita",
-  "text": "De mosterd ook.",
-  "area": "d10x-koelkast",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/de_mosterd_ook_faf38574.mp3"
- },
- {
-  "key": "Anita|Je hebt het verkeerd gespeld.",
-  "speaker": "Anita",
-  "text": "Je hebt het verkeerd gespeld.",
-  "area": "d10x-koelkast",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/je_hebt_het_verkeerd_gespeld_73bb5ceb.mp3"
- },
- {
   "key": "Tammo|Het is Gronings.",
   "speaker": "Tammo",
   "text": "Het is Gronings.",
@@ -4236,19 +2832,6 @@
   "tag": "droog, met een stille grijns",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
   "file": "tammo/het_is_gronings_72dfc014.mp3"
- },
- {
-  "key": "Hilbrand|Je staat op links. Dat zeg ik alleen, ik schrijf het pas na afloop.",
-  "speaker": "Hilbrand",
-  "text": "Je staat op links. Dat zeg ik alleen, ik schrijf het pas na afloop.",
-  "area": "d10x-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "verbaasd, juichend",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: verbaasd, juichend.",
-  "file": "hilbrand/je_staat_op_links_dat_zeg_ik_all_fe5a7cf8.mp3"
  },
  {
   "key": "Tammo|Water. Jassen. Een plek voor u.",
@@ -4264,19 +2847,6 @@
   "file": "tammo/water_jassen_een_plek_voor_u_a327ca5c.mp3"
  },
  {
-  "key": "Hilbrand|Een plek voor mij? Dat is nieuw.",
-  "speaker": "Hilbrand",
-  "text": "Een plek voor mij? Dat is nieuw.",
-  "area": "d10x-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "opgewonden, snel",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: opgewonden, snel.",
-  "file": "hilbrand/een_plek_voor_mij_dat_is_nieuw_7bfbfa0c.mp3"
- },
- {
   "key": "Tammo|Op de eerste rij, naast de coach.",
   "speaker": "Tammo",
   "text": "Op de eerste rij, naast de coach.",
@@ -4288,45 +2858,6 @@
   "tag": "deadpan, licht verbaasd",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
   "file": "tammo/op_de_eerste_rij_naast_de_coach_2e149a52.mp3"
- },
- {
-  "key": "Hilbrand|De Martinikerk is altijd vijf minuten later dan de klok van het stadion.",
-  "speaker": "Hilbrand",
-  "text": "De Martinikerk is altijd vijf minuten later dan de klok van het stadion.",
-  "area": "d10x-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Sadachbia",
-  "who": "Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur",
-  "tag": "opgewonden, snel",
-  "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: opgewonden, snel.",
-  "file": "hilbrand/de_martinikerk_is_altijd_vijf_mi_e87ec533.mp3"
- },
- {
-  "key": "Anita|Dan zijn we dus al te laat.",
-  "speaker": "Anita",
-  "text": "Dan zijn we dus al te laat.",
-  "area": "d10x-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/dan_zijn_we_dus_al_te_laat_0f66d97e.mp3"
- },
- {
-  "key": "Anita|Je hoeft niet te rennen. Ik speel.",
-  "speaker": "Anita",
-  "text": "Je hoeft niet te rennen. Ik speel.",
-  "area": "d10x-avond",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/je_hoeft_niet_te_rennen_ik_speel_b707f4a8.mp3"
  },
  {
   "key": "Tammo|Ik regel.",
@@ -4353,19 +2884,6 @@
   "tag": "warm, ontspannen, als radiopresentatrice",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse radiopresentatrice van praatzender Radio Proat, warm en droog. Tone: warm, ontspannen, als radiopresentatrice.",
   "file": "geesje/daar_zijn_jullie_het_eerste_ding_9619d8e6.mp3"
- },
- {
-  "key": "Anita|De eieren van Geesje.",
-  "speaker": "Anita",
-  "text": "De eieren van Geesje.",
-  "area": "d11x-eieren",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/de_eieren_van_geesje_9e5f77bf.mp3"
  },
  {
   "key": "Geesje|Kratten van dertig. De klanten in de stad willen ze vers, drie rondes. Niet breken.",
@@ -4407,19 +2925,6 @@
   "file": "geesje/de_vorige_keer_kwamen_ze_heel_aa_c9d7ffe3.mp3"
  },
  {
-  "key": "Anita|We doen ons best.",
-  "speaker": "Anita",
-  "text": "We doen ons best.",
-  "area": "d11x-eieren",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/we_doen_ons_best_9fa71316.mp3"
- },
- {
   "key": "Geesje|Geen best. Heel.",
   "speaker": "Geesje",
   "text": "Geen best. Heel.",
@@ -4444,19 +2949,6 @@
   "tag": "stellig, liefdevol",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse oma, warm en stellig. Tone: stellig, liefdevol.",
   "file": "oma_trijntje/alles_is_binnen_ga_zitten_039e7bc9.mp3"
- },
- {
-  "key": "Anita|Vijf dingen, vijf vrienden.",
-  "speaker": "Anita",
-  "text": "Vijf dingen, vijf vrienden.",
-  "area": "d11x-lijn",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/vijf_dingen_vijf_vrienden_15ec2b68.mp3"
  },
  {
   "key": "Oma Trijntje|En één lege pan. Weten jullie waarom die erbij staat?",
@@ -4498,19 +2990,6 @@
   "file": "oma_trijntje/dat_ook_maar_hij_staat_er_omdat__943b76e8.mp3"
  },
  {
-  "key": "Anita|Van wie dan?",
-  "speaker": "Anita",
-  "text": "Van wie dan?",
-  "area": "d11x-lijn",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/van_wie_dan_88ca37ac.mp3"
- },
- {
   "key": "Oma Trijntje|Van wie het bakt. Mijn moeder gaf het aan mij, met een pan. Ik geef het aan jullie, met een pan. Zo gaat de lijn.",
   "speaker": "Oma Trijntje",
   "text": "Van wie het bakt. Mijn moeder gaf het aan mij, met een pan. Ik geef het aan jullie, met een pan. Zo gaat de lijn.",
@@ -4535,19 +3014,6 @@
   "tag": "stellig, liefdevol",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse oma, warm en stellig. Tone: stellig, liefdevol.",
   "file": "oma_trijntje/wie_het_recept_krijgt_moet_het_d_2ba21081.mp3"
- },
- {
-  "key": "Anita|En als wij het verkeerd bakken?",
-  "speaker": "Anita",
-  "text": "En als wij het verkeerd bakken?",
-  "area": "d11x-lijn",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_als_wij_het_verkeerd_bakken_5918fb81.mp3"
  },
  {
   "key": "Oma Trijntje|Dan bakken jullie het de volgende keer goed. Zo leer je het. Maar je moet de pan wel aannemen.",
@@ -4600,19 +3066,6 @@
   "tag": "zakelijk",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse wijkagent. Tone: zakelijk.",
   "file": "wijkagent_bolhuis/moi_ik_houd_de_route_vrij_van_ti_9aab0828.mp3"
- },
- {
-  "key": "Anita|Dank u wel.",
-  "speaker": "Anita",
-  "text": "Dank u wel.",
-  "area": "d16x-route",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/dank_u_wel_b3d83ad7.mp3"
  },
  {
   "key": "Wijkagent Bolhuis|Ik heb niks gedaan. Ik heb het niet gezien.",
@@ -4732,19 +3185,6 @@
   "file": "oom_hindrik/moi_tessa_moi_tammo_heb_je_de_be_e74d65b4.mp3"
  },
  {
-  "key": "Anita|Altijd bij me.",
-  "speaker": "Anita",
-  "text": "Altijd bij me.",
-  "area": "d16x-hindrik",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/altijd_bij_me_c28f55bb.mp3"
- },
- {
   "key": "Oom Hindrik|Hij hing aan de beste koe van Zeldenrust. Vijftien jaar. Ze heette Greet.",
   "speaker": "Oom Hindrik",
   "text": "Hij hing aan de beste koe van Zeldenrust. Vijftien jaar. Ze heette Greet.",
@@ -4758,19 +3198,6 @@
   "file": "oom_hindrik/hij_hing_aan_de_beste_koe_van_ze_107e7adf.mp3"
  },
  {
-  "key": "Tante Aaltje|Hij wilde mee naar het Ontzet. Ik zei dat de koe niet mee kon.",
-  "speaker": "Tante Aaltje",
-  "text": "Hij wilde mee naar het Ontzet. Ik zei dat de koe niet mee kon.",
-  "area": "d16x-hindrik",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "rustig, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
-  "file": "tante_aaltje/hij_wilde_mee_naar_het_ontzet_ik_ad47f86b.mp3"
- },
- {
   "key": "Oom Hindrik|Rinkel hem straks. Dan weten ze dat Zeldenrust er is.",
   "speaker": "Oom Hindrik",
   "text": "Rinkel hem straks. Dan weten ze dat Zeldenrust er is.",
@@ -4782,32 +3209,6 @@
   "tag": "stellig, serieus",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse boer van 74, praat plat Gronings, stellig en serieus. Tone: stellig, serieus.",
   "file": "oom_hindrik/rinkel_hem_straks_dan_weten_ze_d_7c1f5fde.mp3"
- },
- {
-  "key": "Tante Aaltje|Luid, en iedereen kijkt.",
-  "speaker": "Tante Aaltje",
-  "text": "Luid, en iedereen kijkt.",
-  "area": "d16x-hindrik",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "zorgzaam, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-  "file": "tante_aaltje/luid_en_iedereen_kijkt_03e7946c.mp3"
- },
- {
-  "key": "Anita|Komt u kijken?",
-  "speaker": "Anita",
-  "text": "Komt u kijken?",
-  "area": "d16x-hindrik",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/komt_u_kijken_ad586e9d.mp3"
  },
  {
   "key": "Oom Hindrik|Aaltje heeft een stoel. Ik zit achteraan en ik zie alles.",
@@ -4834,19 +3235,6 @@
   "tag": "droog, vertellend",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse ballonvaarder, rustig en bedachtzaam. Tone: droog, vertellend.",
   "file": "gerlof_hamminga/daar_zijn_jullie_welkom_bij_de_w_475da1eb.mp3"
- },
- {
-  "key": "Anita|Dijkstra zei dat u mensen leert vliegen.",
-  "speaker": "Anita",
-  "text": "Dijkstra zei dat u mensen leert vliegen.",
-  "area": "dlx-windwijzer",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/dijkstra_zei_dat_u_mensen_leert__475cfcfe.mp3"
  },
  {
   "key": "Gerlof Hamminga|Ik leer ze luisteren. Het vliegen komt vanzelf.",
@@ -4901,19 +3289,6 @@
   "file": "gerlof_hamminga/het_brevet_gaat_in_stappen_eerst_46da336c.mp3"
  },
  {
-  "key": "Anita|En wie van ons gaat dat doen?",
-  "speaker": "Anita",
-  "text": "En wie van ons gaat dat doen?",
-  "area": "dlx-windwijzer",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_wie_van_ons_gaat_dat_doen_4b0a1c19.mp3"
- },
- {
   "key": "Gerlof Hamminga|Wie het wil. De lucht is van wie het leert.",
   "speaker": "Gerlof Hamminga",
   "text": "Wie het wil. De lucht is van wie het leert.",
@@ -4938,19 +3313,6 @@
   "tag": "rustig, bedachtzaam",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse ballonvaarder, rustig en bedachtzaam. Tone: rustig, bedachtzaam.",
   "file": "gerlof_hamminga/ik_heb_jullie_gezien_zacht_gelan_2aa17de0.mp3"
- },
- {
-  "key": "Anita|Dijkstra zei dat ik dat nooit zou kunnen.",
-  "speaker": "Anita",
-  "text": "Dijkstra zei dat ik dat nooit zou kunnen.",
-  "area": "dlx-brevet",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/dijkstra_zei_dat_ik_dat_nooit_zo_e9dadcfa.mp3"
  },
  {
   "key": "Gerlof Hamminga|Dijkstra zegt veel. Dit zegt de wind.",
@@ -6071,19 +4433,6 @@
   "file": "berend_bos/wij_gaan_met_de_bus_stap_in_nul__660a9486.mp3"
  },
  {
-  "key": "Tante Aaltje|Dat alles per gram moet. Op de gram nauwkeurig, met een stempel erbij.",
-  "speaker": "Tante Aaltje",
-  "text": "Dat alles per gram moet. Op de gram nauwkeurig, met een stempel erbij.",
-  "area": "h4y-markt",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "rustig, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
-  "file": "tante_aaltje/dat_alles_per_gram_moet_op_de_gr_b33e79fc.mp3"
- },
- {
   "key": "Tammo|Dat kan toch?",
   "speaker": "Tammo",
   "text": "Dat kan toch?",
@@ -6095,19 +4444,6 @@
   "tag": "verbaasd, vragend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
   "file": "tammo/dat_kan_toch_54f95ee3.mp3"
- },
- {
-  "key": "Tante Aaltje|Kaas, aardappelen, bessen. Netjes, niet te veel.",
-  "speaker": "Tante Aaltje",
-  "text": "Kaas, aardappelen, bessen. Netjes, niet te veel.",
-  "area": "h4y-markt",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "rustig, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
-  "file": "tante_aaltje/kaas_aardappelen_bessen_netjes_n_4b5f4c0b.mp3"
  },
  {
   "key": "Geesje|Moi. Ik zeg het meteen: jullie komen niet voor mijn kippen. Jullie komen voor mijn eieren.",
@@ -6277,19 +4613,6 @@
   "tag": "warm, ontroerd",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse oma, warm en stellig. Tone: warm, ontroerd.",
   "file": "oma_trijntje/en_ik_schrijf_op_nummer_e_e_n_fed60e24.mp3"
- },
- {
-  "key": "Beppe|Te zout. Dat is van Tammo.",
-  "speaker": "Beppe",
-  "text": "Te zout. Dat is van Tammo.",
-  "area": "h11y-proef",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Aoede",
-  "who": "Tammo's Friese beppe (oma), warm, zacht en nuchter, spreekt Fries",
-  "tag": "plagend, liefdevol",
-  "style": "spoken in Frisian (Frysk), a warm old Frisian grandmother, slowly and kindly; Tammo's Friese beppe (oma), warm, zacht en nuchter, spreekt Fries. Tone: plagend, liefdevol.",
-  "file": "beppe/te_zout_dat_is_van_tammo_8ed7f99d.mp3"
  },
  {
   "key": "Tammo|Dat weet je niet.",
@@ -6708,19 +5031,6 @@
   "file": "sjabbe/wat_de_klant_geeft_rij_rustig_de_eb24ee56.mp3"
  },
  {
-  "key": "Beppe|Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand.",
-  "speaker": "Beppe",
-  "text": "Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand.",
-  "area": "h3x-soep",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Aoede",
-  "who": "Tammo's Friese beppe (oma), warm, zacht en nuchter, spreekt Fries",
-  "tag": "plagend, liefdevol",
-  "style": "spoken in Frisian (Frysk), a warm old Frisian grandmother, slowly and kindly; Tammo's Friese beppe (oma), warm, zacht en nuchter, spreekt Fries. Tone: plagend, liefdevol.",
-  "file": "beppe/vandaag_niet_er_is_een_soepkeuke_462f58ab.mp3"
- },
- {
   "key": "Tammo|Soep op een fiets knoeit.",
   "speaker": "Tammo",
   "text": "Soep op een fiets knoeit.",
@@ -6994,32 +5304,6 @@
   "file": "mevrouw_boelens/een_bedankje_het_affiche_komt_da_bf1918f7.mp3"
  },
  {
-  "key": "Floris Veltman|In Kamerkoning is het al een week veertig graden.",
-  "speaker": "Floris Veltman",
-  "text": "In Kamerkoning is het al een week veertig graden.",
-  "area": "h3x-kamerkoning",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Schedar",
-  "who": "student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk",
-  "tag": "plechtig, bestuurlijk",
-  "style": "spoken in standard Dutch, clear, without a regional accent; student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk. Tone: plechtig, bestuurlijk.",
-  "file": "floris_veltman/in_kamerkoning_is_het_al_een_wee_b10a1ef6.mp3"
- },
- {
-  "key": "Floris Veltman|Binnen is het ook augustus. De verwarming blijft op zomer hangen.",
-  "speaker": "Floris Veltman",
-  "text": "Binnen is het ook augustus. De verwarming blijft op zomer hangen.",
-  "area": "h3x-kamerkoning",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Schedar",
-  "who": "student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk",
-  "tag": "plechtig, bestuurlijk",
-  "style": "spoken in standard Dutch, clear, without a regional accent; student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk. Tone: plechtig, bestuurlijk.",
-  "file": "floris_veltman/binnen_is_het_ook_augustus_de_ve_27bd6d04.mp3"
- },
- {
   "key": "Tammo|Kunnen wij dat oplossen?",
   "speaker": "Tammo",
   "text": "Kunnen wij dat oplossen?",
@@ -7109,19 +5393,6 @@
   "tag": "geduldig, uitleggend",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse voetbaltrainer van 68, geduldig, uitleggend en droog. Tone: geduldig, uitleggend.",
   "file": "eppo_rozema/drie_trainingen_eerst_de_basis_d_ac5878ea.mp3"
- },
- {
-  "key": "Anita|Het plezier mag ook eerst.",
-  "speaker": "Anita",
-  "text": "Het plezier mag ook eerst.",
-  "area": "h6x-training",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/het_plezier_mag_ook_eerst_db379bae.mp3"
  },
  {
   "key": "Eppo Rozema|Het plezier komt vanzelf, als je bal niet in de sloot ligt.",
@@ -7356,19 +5627,6 @@
   "tag": "geduldig, uitleggend",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse voetbaltrainer van 68, geduldig, uitleggend en droog. Tone: geduldig, uitleggend.",
   "file": "eppo_rozema/opstelling_tessa_links_dat_is_al_149f747e.mp3"
- },
- {
-  "key": "Anita|Wat schrijf je dan?",
-  "speaker": "Anita",
-  "text": "Wat schrijf je dan?",
-  "area": "h6x-oefenduel",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wat_schrijf_je_dan_d9979c6b.mp3"
  },
  {
   "key": "Tammo|Succes. Ik sta bij de bidons.",
@@ -7618,19 +5876,6 @@
   "file": "dries/je_mag_mijn_stoel_hij_weet_de_we_e541e476.mp3"
  },
  {
-  "key": "Anita|En als het druk is?",
-  "speaker": "Anita",
-  "text": "En als het druk is?",
-  "area": "h7x-lijn",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/en_als_het_druk_is_232b0c12.mp3"
- },
- {
   "key": "Dries|Dan zeg je goedemorgen tegen iedereen. Dat helpt altijd.",
   "speaker": "Dries",
   "text": "Dan zeg je goedemorgen tegen iedereen. Dat helpt altijd.",
@@ -7694,19 +5939,6 @@
   "tag": "gemoedelijk, joviaal",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend. Tone: gemoedelijk, joviaal.",
   "file": "dries/bijna_is_bij_de_bus_een_groot_wo_ced64688.mp3"
- },
- {
-  "key": "Anita|Staat dat ergens?",
-  "speaker": "Anita",
-  "text": "Staat dat ergens?",
-  "area": "h7x-lijn.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/staat_dat_ergens_b6d0c75f.mp3"
  },
  {
   "key": "Tammo|Ik draag de rugzakken.",
@@ -7800,19 +6032,6 @@
   "file": "tammo/dat_klinkt_als_een_film_f962269a.mp3"
  },
  {
-  "key": "Anita|Wat moet ik zien?",
-  "speaker": "Anita",
-  "text": "Wat moet ik zien?",
-  "area": "h7x-spoor",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/wat_moet_ik_zien_785f99a8.mp3"
- },
- {
   "key": "Tammo|Wij weten het zelf niet altijd.",
   "speaker": "Tammo",
   "text": "Wij weten het zelf niet altijd.",
@@ -7850,19 +6069,6 @@
   "tag": "gemoedelijk, joviaal",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend. Tone: gemoedelijk, joviaal.",
   "file": "dries/ik_loop_weer_ik_loop_nog_niet_ve_17be7e7c.mp3"
- },
- {
-  "key": "Annemarie|Vier ritten, de laatste van de week. Dan is de kantine van de dienst aan jullie.",
-  "speaker": "Annemarie",
-  "text": "Vier ritten, de laatste van de week. Dan is de kantine van de dienst aan jullie.",
-  "area": "h7x-dienstrooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Despina",
-  "who": "korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk",
-  "tag": "zorgzaam, kortaf",
-  "style": "spoken in standard Dutch, clear, without a regional accent; korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk. Tone: zorgzaam, kortaf.",
-  "file": "annemarie/vier_ritten_de_laatste_van_de_we_e6ce70d2.mp3"
  },
  {
   "key": "Dries|Hij is van de kantine. Er staat een koffieautomaat die ik zelf heb neergezet.",
@@ -7904,19 +6110,6 @@
   "file": "dries/hij_is_wat_hij_is_zo_ben_ik_ook_bc998878.mp3"
  },
  {
-  "key": "Annemarie|Het rooster hangt klaar. Wie zet ik als noodnummer?",
-  "speaker": "Annemarie",
-  "text": "Het rooster hangt klaar. Wie zet ik als noodnummer?",
-  "area": "h7x-dienstrooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Despina",
-  "who": "korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk",
-  "tag": "vragend, nieuwsgierig",
-  "style": "spoken in standard Dutch, clear, without a regional accent; korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk. Tone: vragend, nieuwsgierig.",
-  "file": "annemarie/het_rooster_hangt_klaar_wie_zet__14daec4e.mp3"
- },
- {
   "key": "Tammo|Tessa.",
   "speaker": "Tammo",
   "text": "Tessa.",
@@ -7928,19 +6121,6 @@
   "tag": "deadpan, licht verbaasd",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
   "file": "tammo/tessa_914f0a80.mp3"
- },
- {
-  "key": "Anita|Ik heb niks gezegd.",
-  "speaker": "Anita",
-  "text": "Ik heb niks gezegd.",
-  "area": "h7x-dienstrooster",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/ik_heb_niks_gezegd_3e64328d.mp3"
  },
  {
   "key": "Dries|Vier ritten, nul klachten. Dat heb ik in dertig jaar twee keer gehaald.",
@@ -8060,19 +6240,6 @@
   "file": "wiebe_hazenberg/dat_is_genoeg_om_te_zeggen_dat_j_919e9757.mp3"
  },
  {
-  "key": "Anita|Hoeveel bruggen zijn het?",
-  "speaker": "Anita",
-  "text": "Hoeveel bruggen zijn het?",
-  "area": "h8x-tour",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/hoeveel_bruggen_zijn_het_2d761e95.mp3"
- },
- {
   "key": "Tammo|Hoe weet je dat?",
   "speaker": "Tammo",
   "text": "Hoe weet je dat?",
@@ -8084,19 +6251,6 @@
   "tag": "verbaasd, vragend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
   "file": "tammo/hoe_weet_je_dat_7c858478.mp3"
- },
- {
-  "key": "Anita|Dan sturen wij er omheen.",
-  "speaker": "Anita",
-  "text": "Dan sturen wij er omheen.",
-  "area": "h8x-tour",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/dan_sturen_wij_er_omheen_fec91267.mp3"
  },
  {
   "key": "Tammo|Ze gaf een fooi.",
@@ -8242,32 +6396,6 @@
   "file": "kapitein_klaas/dit_schip_is_groter_dan_de_rubbe_5544ea19.mp3"
  },
  {
-  "key": "De loods|Loods voor de Lauwerszee. Wie vaart er?",
-  "speaker": "De loods",
-  "text": "Loods voor de Lauwerszee. Wie vaart er?",
-  "area": "h8x-wad",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achird",
-  "who": "loods van Lauwersoog die over de marifoon praat, rustig en zakelijk",
-  "tag": "vragend, nieuwsgierig",
-  "style": "spoken in standard Dutch, clear, without a regional accent; loods van Lauwersoog die over de marifoon praat, rustig en zakelijk. Tone: vragend, nieuwsgierig.",
-  "file": "de_loods/loods_voor_de_lauwerszee_wie_vaa_d4325098.mp3"
- },
- {
-  "key": "De loods|Dan zeg ik het kort. Houd je aan het vaarwater.",
-  "speaker": "De loods",
-  "text": "Dan zeg ik het kort. Houd je aan het vaarwater.",
-  "area": "h8x-wad",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achird",
-  "who": "loods van Lauwersoog die over de marifoon praat, rustig en zakelijk",
-  "tag": "zakelijk, door de marifoon",
-  "style": "spoken in standard Dutch, clear, without a regional accent; loods van Lauwersoog die over de marifoon praat, rustig en zakelijk. Tone: zakelijk, door de marifoon.",
-  "file": "de_loods/dan_zeg_ik_het_kort_houd_je_aan__ea46ea9f.mp3"
- },
- {
   "key": "Tammo|Dat is kort.",
   "speaker": "Tammo",
   "text": "Dat is kort.",
@@ -8305,19 +6433,6 @@
   "tag": "vragend, nieuwsgierig",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse schipper, schor. Tone: vragend, nieuwsgierig.",
   "file": "kapitein_klaas/dat_is_een_kapitein_hoor_je_dat_1d3d3531.mp3"
- },
- {
-  "key": "Anita|Hij zei het niet zo.",
-  "speaker": "Anita",
-  "text": "Hij zei het niet zo.",
-  "area": "h8x-wad.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/hij_zei_het_niet_zo_13c2552d.mp3"
  },
  {
   "key": "Kapitein Klaas|Hij zei het met zijn stem. Dat is hetzelfde.",
@@ -8502,19 +6617,6 @@
   "file": "tammo/wat_is_mijn_werk_62527a8a.mp3"
  },
  {
-  "key": "Tante Aaltje|Je pakt thee. Je zet hem neer. Je drinkt hem op.",
-  "speaker": "Tante Aaltje",
-  "text": "Je pakt thee. Je zet hem neer. Je drinkt hem op.",
-  "area": "h10x-bieten",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "zorgzaam, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-  "file": "tante_aaltje/je_pakt_thee_je_zet_hem_neer_je__e87867f2.mp3"
- },
- {
   "key": "Tammo|De thee is op.",
   "speaker": "Tammo",
   "text": "De thee is op.",
@@ -8526,32 +6628,6 @@
   "tag": "sarcastisch, zuchtend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
   "file": "tammo/de_thee_is_op_bd234a9e.mp3"
- },
- {
-  "key": "Tante Aaltje|Dan heb je goed gewerkt. Dat noem ik boer.",
-  "speaker": "Tante Aaltje",
-  "text": "Dan heb je goed gewerkt. Dat noem ik boer.",
-  "area": "h10x-bieten.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "rustig, zorgzaam",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, zorgzaam.",
-  "file": "tante_aaltje/dan_heb_je_goed_gewerkt_dat_noem_7aae8fda.mp3"
- },
- {
-  "key": "Anita|Het regent niet.",
-  "speaker": "Anita",
-  "text": "Het regent niet.",
-  "area": "h10x-balen",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "enthousiast, snel",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-  "file": "anita/het_regent_niet_80b5c81c.mp3"
  },
  {
   "key": "Tammo|Hoe zwaar zijn die balen?",
@@ -8567,19 +6643,6 @@
   "file": "tammo/hoe_zwaar_zijn_die_balen_9103bd02.mp3"
  },
  {
-  "key": "Tante Aaltje|Dan hebben we mazzel gehad. En een trekker.",
-  "speaker": "Tante Aaltje",
-  "text": "Dan hebben we mazzel gehad. En een trekker.",
-  "area": "h10x-balen.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "zorgzaam, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-  "file": "tante_aaltje/dan_hebben_we_mazzel_gehad_en_ee_1127078e.mp3"
- },
- {
   "key": "Tammo|Ik heb stro in mijn schoenen.",
   "speaker": "Tammo",
   "text": "Ik heb stro in mijn schoenen.",
@@ -8591,32 +6654,6 @@
   "tag": "deadpan, licht verbaasd",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
   "file": "tammo/ik_heb_stro_in_mijn_schoenen_756f0e9b.mp3"
- },
- {
-  "key": "Tante Aaltje|Dat is de bedoeling. Dan weet je dat je er was.",
-  "speaker": "Tante Aaltje",
-  "text": "Dat is de bedoeling. Dan weet je dat je er was.",
-  "area": "h10x-balen.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "zorgzaam, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-  "file": "tante_aaltje/dat_is_de_bedoeling_dan_weet_je__08d848ef.mp3"
- },
- {
-  "key": "Tante Aaltje|Je moeder wil zien wat jij kunt op het erf.",
-  "speaker": "Tante Aaltje",
-  "text": "Je moeder wil zien wat jij kunt op het erf.",
-  "area": "h10x-boerderij",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "rustig, zorgzaam",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, zorgzaam.",
-  "file": "tante_aaltje/je_moeder_wil_zien_wat_jij_kunt__25fcfd4f.mp3"
  },
  {
   "key": "Tammo|Wat moeten we doen?",
@@ -8632,32 +6669,6 @@
   "file": "tammo/wat_moeten_we_doen_afd55a05.mp3"
  },
  {
-  "key": "Anita|Ik heb het met de ogen dicht gedaan. Als kind.",
-  "speaker": "Anita",
-  "text": "Ik heb het met de ogen dicht gedaan. Als kind.",
-  "area": "h10x-boerderij",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/ik_heb_het_met_de_ogen_dicht_ged_e8de5d27.mp3"
- },
- {
-  "key": "Tante Aaltje|Je moeder knikte. Dat is meer dan bij je vader.",
-  "speaker": "Tante Aaltje",
-  "text": "Je moeder knikte. Dat is meer dan bij je vader.",
-  "area": "h10x-boerderij.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "zorgzaam, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-  "file": "tante_aaltje/je_moeder_knikte_dat_is_meer_dan_00e9061a.mp3"
- },
- {
   "key": "Tammo|Naar mij?",
   "speaker": "Tammo",
   "text": "Naar mij?",
@@ -8669,19 +6680,6 @@
   "tag": "verbaasd, vragend",
   "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
   "file": "tammo/naar_mij_de5c799a.mp3"
- },
- {
-  "key": "Tante Aaltje|Naar de emmer die je droeg. Maar dat telt ook.",
-  "speaker": "Tante Aaltje",
-  "text": "Naar de emmer die je droeg. Maar dat telt ook.",
-  "area": "h10x-boerderij.2",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Achernar",
-  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
-  "tag": "zorgzaam, administratief",
-  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-  "file": "tante_aaltje/naar_de_emmer_die_je_droeg_maar__976cb5f8.mp3"
  },
  {
   "key": "Tammo|Dan maken we de rij korter.",
@@ -9334,19 +7332,6 @@
   "file": "sipke/goedemorgen_sipke_wadgids_volgen_22dd2ba0.mp3"
  },
  {
-  "key": "Anita|Wij zijn gestuurd door Menno van de reddingspost.",
-  "speaker": "Anita",
-  "text": "Wij zijn gestuurd door Menno van de reddingspost.",
-  "area": "h9-wadgids",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongeduldig, bazig",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-  "file": "anita/wij_zijn_gestuurd_door_menno_van_0b0764e1.mp3"
- },
- {
   "key": "Sipke|Volgens mij heeft hij gelijk gehad. Hij heeft altijd gelijk.",
   "speaker": "Sipke",
   "text": "Volgens mij heeft hij gelijk gehad. Hij heeft altijd gelijk.",
@@ -9501,19 +7486,6 @@
   "tag": "gemoedelijk",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse man, joviaal. Tone: gemoedelijk.",
   "file": "sipke/volgens_mij_is_dat_het_slimste_w_0766a9c9.mp3"
- },
- {
-  "key": "Anita|Wat een rust. Je kunt het bijna horen.",
-  "speaker": "Anita",
-  "text": "Wat een rust. Je kunt het bijna horen.",
-  "area": "h9-zeehonden",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "lacherig, ad rem",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-  "file": "anita/wat_een_rust_je_kunt_het_bijna_h_8bf9c91f.mp3"
  },
  {
   "key": "Sipke|Het is eb. Volgens mij is dat het geluid.",
@@ -9672,19 +7644,6 @@
   "file": "hettie/moi_stamgast_ook_aan_het_wachten_18cc2b93.mp3"
  },
  {
-  "key": "Anita|Wij wachten alleen. Jij zei dat dat hier hoort.",
-  "speaker": "Anita",
-  "text": "Wij wachten alleen. Jij zei dat dat hier hoort.",
-  "area": "h9-veer",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "plagend, zelfverzekerd",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-  "file": "anita/wij_wachten_alleen_jij_zei_dat_d_0ecdaef3.mp3"
- },
- {
   "key": "Hettie|Wachten is een vak. Je moet het doen zonder ongeduld.",
   "speaker": "Hettie",
   "text": "Wachten is een vak. Je moet het doen zonder ongeduld.",
@@ -9737,19 +7696,6 @@
   "file": "hettie/sinds_lauwersoog_dat_is_veertig__4059cd14.mp3"
  },
  {
-  "key": "Anita|Mag ik op de kade gaan zitten?",
-  "speaker": "Anita",
-  "text": "Mag ik op de kade gaan zitten?",
-  "area": "h9-veer",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "ongelovig, vragend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-  "file": "anita/mag_ik_op_de_kade_gaan_zitten_64774641.mp3"
- },
- {
   "key": "Hettie|Zitten mag. Een stamgast zit altijd.",
   "speaker": "Hettie",
   "text": "Zitten mag. Een stamgast zit altijd.",
@@ -9800,19 +7746,6 @@
   "tag": "plagend, laconiek",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Rikus, Groningse nacht-dj en verteller, jeugdvriend van Tammo, warm en droog. Tone: plagend, laconiek.",
   "file": "rikus/moi_nachtstreek_aan_de_rand_van__69dc906d.mp3"
- },
- {
-  "key": "Anita|Kijk. De Melkweg.",
-  "speaker": "Anita",
-  "text": "Kijk. De Melkweg.",
-  "area": "h9-vogelhut",
-  "out": "lines",
-  "lang": "own",
-  "voice": "Callirrhoe",
-  "who": "Nederlandse vrouw, lacherig en ad rem",
-  "tag": "warm, grinnikend",
-  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-  "file": "anita/kijk_de_melkweg_05c8f784.mp3"
  },
  {
   "key": "Tammo|Negen.",

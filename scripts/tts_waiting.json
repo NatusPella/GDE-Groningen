@@ -163,6 +163,18 @@
  },
  {
   "reason": "spreektekst",
+  "speaker": "Kermisexploitant",
+  "text": "Eruit! Hier wordt gebotst, niet gestaard! Wie wil er een lolly?",
+  "scene": "M16.4"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Niks. Jij?",
+  "scene": "M16.4"
+ },
+ {
+  "reason": "spreektekst",
   "speaker": "Femke",
   "text": "Het is toch een dubbele date, Rikus?",
   "scene": "J4"
