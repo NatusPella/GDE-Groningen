@@ -17,6 +17,18 @@ const MOOR_R = 14;
 const END_SLACK = 30; // m short of the route's end that counts as round
 const DOT_STEP = 40;
 
+// The pay of one round (kwaliteitsronde 0.70): a calm round (joy >= 85) gets a tip of 40 to 60, so a round of ~11 minutes is worth
+// more than a coffee; it stays an outing (kicker 'Uitje'), well below a side job per hour. pr: rondvaartProgress() ({ told, joy }).
+export function tourLoon(pr) {
+  const joy = Math.round(Number.isFinite(pr && pr.joy) ? pr.joy : 0);
+  const told = Math.max(0, (pr && pr.told) | 0);
+  const tip = joy >= 85 ? 40 + Math.round((Math.min(100, joy) - 85) * 1.33) : joy >= 55 ? 15 : 0;
+  return {
+    base: 30 + Math.round(told / 2), tip, flawless: joy >= 85,
+    text: joy >= 85 ? 'Applaus aan boord!' : joy >= 55 ? 'De toeristen stappen tevreden uit.' : 'De toeristen stappen wat bleekjes uit.',
+  };
+}
+
 let berth = null;
 const berthOf = (map) => berth || (berth = rondvaartBerth(map));
 
@@ -82,10 +94,8 @@ export default {
     if (!d.moor || d.paid || pr.talking) return;
     const b = berthOf(world.map).boat;
     if (onBoat && vehicleSpeed(v) < 1 && Math.hypot(v.x - b.x, v.y - b.y) < MOOR_R) {
-      const joy = Math.round(pr.joy);
-      const tip = joy >= 85 ? 20 + Math.round((joy - 85) * 0.6) : joy >= 55 ? 8 : 0;
       d.paid = true;
-      c.complete({ base: 30 + Math.round(pr.told / 2), tip, text: joy >= 85 ? 'Applaus aan boord!' : joy >= 55 ? 'De toeristen stappen tevreden uit.' : 'De toeristen stappen wat bleekjes uit.', flawless: joy >= 85 });
+      c.complete(tourLoon(pr));
     }
   },
 
