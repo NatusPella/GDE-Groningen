@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { buildingLodStyle, ownBuildingModel } from './models3d_buildings.js';
 import { namedSilhouette } from './landmarks3d.js';
 import { perfOff } from './devflags.js';
@@ -290,6 +291,8 @@ const MATS = {
   water: groundMaterial(0.3, true),
   waterStream: waterStreamMaterial(),
 };
+// F3s: de vlakke LOD-grond (het groen en het water van een gestroomde tegel liggen tot bij de speler) niet door de vloer van een binnenset
+for (const k of ['green', 'path', 'road', 'greenNear', 'water', 'waterStream']) applyInteriorCut(MATS[k], { street: true });
 const WATER_FLAT = [44, 74, 78];
 
 const _c = new THREE.Color();

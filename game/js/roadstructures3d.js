@@ -5,6 +5,7 @@
 // cross an open cutting. Built per road, cached on it, streamed with the
 // road meshes (buildRoadGroup).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { WATER_Y, closestPointOnSegment } from './util.js';
 import { gridItems } from './spatialgrid.js';
 import {
@@ -41,7 +42,8 @@ function mat(name) {
   // the slope's foot runs out flat into the terrain (-0.05) and the green
   // fills (grass.js, up to -1.31 / -7.3): it wins there, under the sidewalks (-2 / -8)
   const off = name === 'grass' ? { polygonOffset: true, polygonOffsetFactor: -1.75, polygonOffsetUnits: -7.9 } : {};
-  mats[name] = new THREE.MeshStandardMaterial({ ...spec, ...off, flatShading: true, side: THREE.DoubleSide });
+  // F3s: geen talud, beton of keerwand van een ophoging (de wallen van Bourtange) door de vloer van een binnenset
+  mats[name] = applyInteriorCut(new THREE.MeshStandardMaterial({ ...spec, ...off, flatShading: true, side: THREE.DoubleSide }), { street: true });
   return mats[name];
 }
 

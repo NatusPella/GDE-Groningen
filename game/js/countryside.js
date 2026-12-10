@@ -1,6 +1,7 @@
 import { hoofdspeler } from './players.js';
 import { markInstancesDirty } from './util.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { createTerrainMaterial } from './terrain3d.js';
 import {
   BLOCK, PW, PL, ROAD_IN, ROAD_W,
@@ -707,6 +708,7 @@ function init(scene) {
   const propMat = markShared(vcMaterial({ roughness: 0.9 }));
   const reedMat = markShared(vcMaterial({ roughness: 0.9, side: THREE.DoubleSide }));
   const pavingMat = markShared(vcMaterial({ roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  for (const m of [propMat, reedMat, pavingMat]) applyInteriorCut(m, { street: true }); // F3s: geen verharding, riet of hek door de vloer van een binnenset
   // geometries are made on first use (or one per frame ahead of need)
   S = {
     group, geos: {}, chunks: new Map(), gen: null, groundKey: '', blobs: null, propMat, reedMat, pavingMat,
