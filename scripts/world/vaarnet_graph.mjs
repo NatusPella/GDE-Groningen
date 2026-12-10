@@ -110,6 +110,52 @@ function leafCells(R, cls, comp, minCells) {
   return out;
 }
 
+// Lussen in het water (F4d, #1460). Een boom van kortste routes heeft geen kringen: waar twee takken elkaar raken (een
+// kanaal dat van twee kanten bereikt wordt, water rond een eiland) knipt hij het water door en vaart een boot om. Zo
+// gaf het Boven Oosterdiep bij Veendam 13,3 km voor 1,2 km (M17, #955: toen met de hand een tak in vaarnet.json gezet,
+// die bij de volgende bouw weer weg was). Een sluitende tak komt tussen twee buurcellen (4-buren, beide bereikt) waarvan
+// elk zijn ouder van de ander af heeft en waarvan de takken binnen `reach` cellen naar boven niet samenkomen (de omweg
+// door de boom is dan minstens 2 x reach cellen). Per blok van BLOCK_NARROW cellen hooguit een, zoals de bladeren.
+// -> [[u, v], ...] met u en v als [cx, cy].
+export const LOOP_REACH = 60;
+export function loopClosures(R, cls, res, comp, minCells, reach = LOOP_REACH) {
+  const out = new Map();
+  const meets = (a, b) => {
+    const seen = new Set();
+    let c = a;
+    for (let i = 0; c && i <= reach; i++) { seen.add(id(c[0], c[1])); c = res.parent(c[0], c[1]); }
+    c = b;
+    for (let i = 0; c && i <= reach; i++) { if (seen.has(id(c[0], c[1]))) return true; c = res.parent(c[0], c[1]); }
+    return false;
+  };
+  for (let ci = 0; ci < R.chunks.length; ci++) {
+    const ch = R.chunks[ci];
+    if (!ch) continue;
+    const bx = (ci % NCX) * 256, by = Math.floor(ci / NCX) * 256;
+    for (let i = 0; i < ch.length; i++) {
+      if ((ch[i] & 7) < cls) continue;
+      const cx = bx + (i & 255), cy = by + (i >> 8);
+      if (comp.sizes[comp.label(cx, cy)] < minCells || !(res.cost(cx, cy) < Infinity)) continue;
+      const pu = res.parent(cx, cy);
+      if (!pu) continue;
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        const vx = cx + dx, vy = cy + dy;
+        if (R.nav(vx, vy) < cls || !(res.cost(vx, vy) < Infinity)) continue;
+        const pv = res.parent(vx, vy);
+        if (!pv) continue;
+        // geen van beide wijst met zijn ouder naar de ander, en minstens een ervan ervan af (in een hoek staat de ander
+        // er haaks op): hier komen twee takken tegen elkaar; naast elkaar lopende takken (beide haaks) tellen niet
+        const du = (pu[0] - cx) * dx + (pu[1] - cy) * dy, dv = (pv[0] - vx) * -dx + (pv[1] - vy) * -dy;
+        if (du > 0 || dv > 0 || (du === 0 && dv === 0)) continue;
+        const kb = Math.floor(cy / BLOCK_NARROW) * 100003 + Math.floor(cx / BLOCK_NARROW);
+        if (out.has(kb) || meets([cx, cy], [vx, vy])) continue;
+        out.set(kb, [[cx, cy], [vx, vy]]);
+      }
+    }
+  }
+  return [...out.values()];
+}
+
 export function buildGraph(built, { eps = 14, log = () => {} } = {}) {
   const { R, P } = built;
   const hubs = hubList(built);
@@ -165,6 +211,10 @@ export function buildGraph(built, { eps = 14, log = () => {} } = {}) {
       const cx = k % GW, cy = (k - cx) / GW;
       if (res.cost(cx, cy) < Infinity) targets.push({ name: '', type: 'kruising', cx, cy });
     }
+    // de sluitende takken: beide cellen in de boom en een knoop, daarna een korte tak ertussen
+    const closures = loopClosures(R, cls, res, comp, MIN_COMP_CELLS);
+    const forced = new Set();
+    for (const pr of closures) for (const [cx, cy] of pr) { targets.push({ name: '', type: 'kruising', cx, cy }); forced.add(id(cx, cy)); }
     // de boom: elke cel van een blad terug naar de wortel, één keer
     const tp = new Map(), kids = new Map(), named = new Map();
     for (const t of targets) {
@@ -182,7 +232,7 @@ export function buildGraph(built, { eps = 14, log = () => {} } = {}) {
     // knopen: wortels, splitsingen, uiteinden, doelen met een naam, de eerste cel in een sluis of beweegbare brug
     const isNode = (k) => {
       const p = tp.get(k);
-      if (p === -1 || named.has(k)) return true;
+      if (p === -1 || named.has(k) || forced.has(k)) return true;
       const n = kids.get(k) || 0;
       if (n !== 1) return true;
       const o = R.obs.get(k);
@@ -211,7 +261,13 @@ export function buildGraph(built, { eps = 14, log = () => {} } = {}) {
       }
       edges.push({ a: na, b: nb, len: Math.round(len), cls: edgeClass(navs), clear, pts: simplify(cells.map(([cx, cy]) => cellXY(cx, cy)), eps, dryAt) });
     }
-    log('klasse ' + cls + ': ' + comp.sizes.slice(1).filter((n) => n >= MIN_COMP_CELLS).length + ' waterstukken, ' + targets.length + ' bladeren, ' + tp.size + ' boomcellen, ' + edges.length + ' takken');
+    for (const [u, v] of closures) {
+      const na = node(u[0], u[1], 'kruising', ''), nb = node(v[0], v[1], 'kruising', '');
+      if (na === nb) continue;
+      const vast = [u, v].some(([cx, cy]) => { const o = R.obs.get(id(cx, cy)); return o !== undefined && R.list[o].kind === 'vast'; });
+      edges.push({ a: na, b: nb, len: Math.max(1, Math.round(Math.hypot(v[0] - u[0], v[1] - u[1]) * CELL)), cls: edgeClass([R.nav(u[0], u[1]), R.nav(v[0], v[1])]), clear: vast ? STREET_CLEAR : Infinity, pts: [cellXY(u[0], u[1]), cellXY(v[0], v[1])] });
+    }
+    log('klasse ' + cls + ': ' + comp.sizes.slice(1).filter((n) => n >= MIN_COMP_CELLS).length + ' waterstukken, ' + targets.length + ' bladeren, ' + tp.size + ' boomcellen, ' + edges.length + ' takken, ' + closures.length + ' lussen gesloten');
   }
   // dezelfde tak uit meer bomen (dezelfde cellen) één keer
   const legKey = (e) => e.a + ':' + e.b + ':' + e.cls + ':' + e.clear + ':' + Math.round(e.len / 20);
