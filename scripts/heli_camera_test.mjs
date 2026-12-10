@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chaseStep, chaseTarget, introShot, cruiseShot, resultShot, HELI_CAM } from '../game/js/helicam.js';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let n = 0;
 const ok = (c, m) => { n++; assert.ok(c, m); };
@@ -148,7 +149,7 @@ ok(results.bocht180.minDist > 15, `bocht 180: kleinste afstand tot de heli ${res
 }
 
 // ---- echte kaart: de vaste plekken van de heli-missies ----
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log(`heli_camera_test: ${n} controles gehaald (kaartdeel SKIP: geen game/world met de provincie)`);
   process.exit(0);

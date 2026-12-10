@@ -7,6 +7,7 @@ import { REGIO_EVENTS } from '../game/js/regioleven.js';
 import { day, LAST_SUMMER_DAY, ONTZET_DAY, weekdayOf } from '../game/js/calendar.js';
 import { BASE_KEYS } from '../game/js/storagekeys.js';
 import { edgeRule } from '../game/js/worldedge.js';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let bad = 0, n = 0;
 const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAIL', name, info); } };
@@ -130,7 +131,7 @@ check('opslagsleutel geregistreerd', BASE_KEYS.eventsSeen === V.SEEN_KEY);
 
 // elk middelpunt ligt binnen de rand van de wereld (#345: de kermis lag 2,6 km buiten de Drentse grens)
 {
-  const idx = new URL('../game/world/index-provincie.json', import.meta.url);
+  const idx = new URL('index-provincie.json', worldDirUrl());
   if (!fs.existsSync(idx)) console.log('SKIP randcheck: geen game/world');
   else {
     const edge = JSON.parse(fs.readFileSync(idx, 'utf8')).global?.edge;

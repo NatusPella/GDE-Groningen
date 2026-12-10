@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { compileScene, fitAnchor } from '../game/js/cutscript.js';
 import { missionScene, sceneSpec } from '../game/js/cutscenes_akte1.js';
 import { treeBlocksPoint, treeDims } from '../game/js/greenery.js';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let n = 0, fails = 0;
@@ -71,7 +72,7 @@ const tree = [100, 200, 1, 200];
 
 // --- 4. de echte wereld (M02.intro bij het Boterdiep) -------------------------
 {
-  const world = path.join(ROOT, 'game', 'world');
+  const world = worldDir();
   if (!fs.existsSync(path.join(world, 'index.json'))) {
     console.log('SKIP het werelddeel: game/world ontbreekt (stage eerst)');
   } else {

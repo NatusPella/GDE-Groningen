@@ -140,6 +140,9 @@ ok(beschrijfPlan(null).length === STAGES.length, 'planbeschrijving werkt ook zon
   const bron = (await import('node:fs')).readFileSync(new URL('./release_gate.mjs', import.meta.url), 'utf8');
   const regel = bron.split(/\r?\n/).find((l) => l.includes("runStep('verhaal_keten_audit'")) || '';
   ok(regel.includes('GAME_WORLD: wereldMap()'), 'de gate geeft de wereld mee aan verhaal_keten_audit');
+  // F4d: ook run_tests krijgt de wereld mee en draait met --gate (een SKIP om de wereld is dan rood).
+  const rt = bron.split(/\r?\n/).find((l) => l.includes("runStep('run_tests'")) || '';
+  ok(rt.includes("'--gate'") && rt.includes('GAME_WORLD: wereldMap()'), 'de gate draait run_tests met --gate en de gevonden wereld');
 }
 
 console.log(fails ? `${fails} FAIL` : 'release_gate_test ok');

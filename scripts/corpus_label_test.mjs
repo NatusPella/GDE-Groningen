@@ -5,11 +5,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { worldDir } from './lib/worldlocator.mjs';
 import { setWorldPlaces, worldPlaceAt, worldPlaceNamed } from '../game/js/worldplaces.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const file = path.join(ROOT, 'game', 'world', 'index-provincie.json');
-if (!fs.existsSync(file)) { console.log('skip: game/world/index-provincie.json ontbreekt (wereld nog niet gebouwd)'); process.exit(0); }
+const file = path.join(worldDir(), 'index-provincie.json');
+if (!fs.existsSync(file)) { console.log('SKIP corpus_label_test: game/world/index-provincie.json ontbreekt (wereld nog niet gebouwd)'); process.exit(0); }
 setWorldPlaces(JSON.parse(fs.readFileSync(file, 'utf8')).global.places);
 
 let n = 0, fails = 0;

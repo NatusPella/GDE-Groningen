@@ -5,6 +5,7 @@
 //   node scripts/passage_kerk_test.mjs
 import fs from 'node:fs';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const { passagesOf, isChurchBuilding } = await import('../game/js/passages.js');
 const { resolveWalker } = await import('../game/js/collision.js');
 const { pointInPolygon } = await import('../game/js/util.js');
@@ -44,7 +45,7 @@ for (const [naam, extra] of [['naam Petrus en Pauluskerk', { name: 'Petrus en Pa
 ok(!isChurchBuilding({ type: 'yes', name: 'Gildehuis' }) && !isChurchBuilding({ type: 'yes' }), 'geen kerk zonder kerknaam of -type');
 
 // de echte tegel van Usquert
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log(`${n - fails}/${n} checks passed (SKIP het echte-wereld-deel: geen game/world met de provincie)`);
   process.exit(fails ? 1 : 0);

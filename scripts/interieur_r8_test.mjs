@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import './node3d.mjs';
+import { worldDir } from './lib/worldlocator.mjs';
 const { generateLayout, validateLayout, rectOf } = await import('../game/js/interiorlayout.js');
 const { fillBigHall, isBigHall, BIG_HALL, FILL_KINDS } = await import('../game/js/interiorfill.js');
 const { planInterior } = await import('../game/js/interiorrules.js');
@@ -126,9 +127,9 @@ const solidArea = (L) => L.items.filter((i) => i.solid).reduce((s, it) => { cons
 
 // --- op de echte tegels (alleen met game/world) ---
 {
-  const dirs = [process.env.GDE_WORLD_DIR, path.join(ROOT, 'game/world'), path.join(ROOT, '../../../game/world')].filter(Boolean);
+  const dirs = [process.env.GDE_WORLD_DIR, worldDir(), path.join(ROOT, '../../../game/world')].filter(Boolean);
   const dir = dirs.find((c) => fs.existsSync(path.join(c, 'index.json')));
-  if (!dir) console.log('  SKIP echte tegels: geen game/world');
+  if (!dir) console.log('SKIP echte tegels: geen game/world');
   else {
     const { loadTiles } = await import('./world/prop_conflict_audit.mjs');
     const { buildBuildingMesh } = await import('../game/js/models3d_buildings.js');

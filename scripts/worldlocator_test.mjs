@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
-import { worldCandidates, findWorld, isWorldSkip, worldPhaseVerdict, worldDir, worldDirUrl } from './lib/worldlocator.mjs';
+import { worldCandidates, findWorld, isWorldSkip, isWorldSkipText, worldPhaseVerdict, worldDir, worldDirUrl } from './lib/worldlocator.mjs';
 
 const root = path.resolve('/repo');
 const idx = (d) => path.join(d, 'index-provincie.json');
@@ -46,6 +46,21 @@ fs.rmSync(tmp, { recursive: true, force: true });
 for (const f of ['scripts/world/world_audit.mjs', 'scripts/world_misplaced_test.mjs', 'scripts/bridge_support_test.mjs', 'scripts/interior_audit.mjs', 'scripts/world/prop_conflict_audit.mjs', 'scripts/hull_route_audit.mjs']) {
   const src = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   ok(/worldlocator\.mjs/.test(src) && !/new URL\('\.\.\/game\/world\/'/.test(src), `${f} gebruikt worldDir`);
+}
+
+// F4d (#1460): elke test zoekt de wereld via worldlocator (worldDir/worldDirUrl), niet via een vaste game/world;
+// een releasebouw heeft alleen desktop/build/game/world en anders stond de test daar stil op SKIP.
+{
+  const VAST = [/new URL\('\.\.\/game\/world\//, /path\.join\(ROOT, ?'game', ?'world'/, /path\.join\(ROOT, 'game\/world'\)/, /URL\('world\/[^']+', root\)/];
+  const dir = new URL('./', import.meta.url);
+  const vast = fs.readdirSync(dir).filter((f) => /_test\.mjs$/.test(f) && f !== 'worldlocator_test.mjs')
+    .filter((f) => { const src = fs.readFileSync(new URL(f, dir), 'utf8').split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l)).join('\n'); return VAST.some((re) => re.test(src)); });
+  ok(vast.length === 0, `geen test met een vaste game/world${vast.length ? ': ' + vast.join(', ') : ''}`);
+  for (const f of ['scripts/worldload.mjs', 'scripts/lib/stadtegels.mjs', 'scripts/lib/stationkaart.mjs', 'scripts/lib/bootwereld.mjs']) {
+    const src = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    ok(/worldlocator\.mjs/.test(src), `${f} (gedeelde lader van de wereldtests) gebruikt worldlocator`);
+  }
+  ok(isWorldSkipText('SKIP underpass_audit: geen gebouwde wereld in C:/x') && !isWorldSkipText('SKIP needs-three'), 'isWorldSkipText herkent de wereld en niets anders');
 }
 
 console.log(`worldlocator_test: ${n} ok`);

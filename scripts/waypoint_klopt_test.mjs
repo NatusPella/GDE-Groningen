@@ -17,6 +17,7 @@ import zlib from 'node:zlib';
 import { loadCityWorld } from './lib/loadworld.mjs';
 import { pointInPolygon } from '../game/js/util.js';
 import { roadGraphVersion } from '../game/js/roadgraph.js';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL', m); } };
@@ -28,7 +29,7 @@ const RG = await import('../game/js/roadgraph.js');
 // Dezelfde wereld als in het spel: de stadskaart plus het provincienet (de weg
 // naar Eelde loopt daarover). Zonder dat net kan een doel buiten de stad geen
 // route krijgen en zegt deze test niets over het vliegveld.
-const roadFile = new URL('../game/world/provincie-roads.json.gz', import.meta.url);
+const roadFile = new URL('provincie-roads.json.gz', worldDirUrl());
 const net = fs.existsSync(roadFile) ? RG.decodeRoadNet(JSON.parse(zlib.gunzipSync(fs.readFileSync(roadFile)).toString('utf8'))) : null;
 if (net) RG.setRoadNet(net);
 

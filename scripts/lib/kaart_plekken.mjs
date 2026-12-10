@@ -7,12 +7,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import '../node3d.mjs';
+import { worldDir } from './worldlocator.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HIER, '..', '..');
 
 export function wereldMap() {
-  const kandidaten = [process.env.GDE_WORLD, path.join(ROOT, 'game', 'world'), path.resolve(ROOT, '..', '..', '..', 'game', 'world')].filter(Boolean);
+  const kandidaten = [process.env.GDE_WORLD, worldDir(), path.resolve(ROOT, '..', '..', '..', 'game', 'world')].filter(Boolean);
   return kandidaten.find((p) => fs.existsSync(path.join(p, 'index-provincie.json'))) || null;
 }
 

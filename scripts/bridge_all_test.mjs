@@ -10,8 +10,9 @@
 //   node scripts/bridge_all_test.mjs --steekproef=40   alleen de eerste 40 bruggen
 import fs from 'node:fs';
 import '../scripts/node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log('SKIP bridge_all_test: geen game/world met de provincie'); process.exit(0); }
 
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? Number(a.slice(k.length + 3)) : d; };

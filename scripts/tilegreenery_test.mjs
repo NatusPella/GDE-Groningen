@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SpatialGrid } from '../game/js/spatialgrid.js';
 import { trimTileGreenery, trimHedgeRow, hedgeLines } from '../game/js/tilegreenery.js';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const hw = (r) => (r.width || 4) / 2;
 const distTo = (r, x, y) => {
@@ -114,7 +115,7 @@ console.log('tilegreenery_test: ok (kleine kaart: boom op de rijbaan, boom in de
 
 // --- de gebouwde wereld: dezelfde opruiming als bij het laden, over alle tegels
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dir = path.resolve(process.env.GAME_WORLD || path.join(ROOT, 'game', 'world'));
+const dir = worldDir();
 const { heeftTegels, leesTegelRijen, wegRaster, greeneryMap } = await import('./lib/tegelrijen.mjs');
 if (!heeftTegels(dir)) { console.log('tilegreenery_test: geen wereld in ' + dir + ', alleen de kleine kaart'); process.exit(0); }
 const { clearTreesFromRoads } = await import('../game/js/treeclear.js');

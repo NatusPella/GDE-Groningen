@@ -10,10 +10,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const file = path.join(ROOT, 'game', 'world', 'index-provincie.json');
-const stadium = path.join(ROOT, 'game', 'world', 'index.json');
+const file = path.join(worldDir(), 'index-provincie.json');
+const stadium = path.join(worldDir(), 'index.json');
 
 if (!fs.existsSync(file)) {
   console.log('SKIP world_versie_test: geen game/world (cd desktop && npm run stage)');
@@ -62,7 +63,7 @@ if (fs.existsSync(stadium)) {
   for (const [k, t] of Object.entries(stad.tiles || {})) {
     const pack = stad.packs[t.pack];
     if (!pack) continue;
-    if (!blobs.has(pack.file)) blobs.set(pack.file, fs.openSync(path.join(ROOT, 'game', 'world', pack.file), 'r'));
+    if (!blobs.has(pack.file)) blobs.set(pack.file, fs.openSync(path.join(worldDir(), pack.file), 'r'));
     const buf = Buffer.alloc(t.len);
     fs.readSync(blobs.get(pack.file), buf, 0, t.len, t.off);
     const blob = G.decodeBlob(new Uint8Array(zlib.inflateRawSync(buf)));

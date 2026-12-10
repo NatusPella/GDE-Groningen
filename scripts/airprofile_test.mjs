@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import './node3d.mjs';
 import assert from 'node:assert/strict';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const P = await import('../game/js/airprofile.js');
 const GP = await import('../game/js/airguide.js');
@@ -150,7 +151,7 @@ const A = { x: 0, y: 0 }, B = { x: 1200, y: 0 };
 }
 
 // --- de echte wereld ---------------------------------------------------------------------------------------------
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log(`airprofile_test: ${n} controles gehaald (SKIP het echte-wereld-deel: geen game/world met de provincie)`);
   process.exit(0);

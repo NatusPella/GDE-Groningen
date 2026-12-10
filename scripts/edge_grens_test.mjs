@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { edgeRule, outsideDist, borderByData } from '../game/js/worldedge.js';
 import { createEdgeWatch, stepEdgeWatch, cancelEdgeWatch, chooseBackSpot, COOL_S } from '../game/js/edgescene.js';
+import { worldDir } from './lib/worldlocator.mjs';
 
 let n = 0, bad = 0;
 const ok = (name, c, extra = '') => { n++; if (!c) { bad++; console.log('FAIL', name, extra); } };
@@ -87,7 +88,7 @@ cancelEdgeWatch(w2);
 ok('geannuleerd: geen scène en even stil', w2.phase === 'idle' && w2.cool > 0 && w2.cool < COOL_S);
 
 // 8. de echte provinciedata (alleen als hij lokaal staat)
-const dirs = [process.env.GDE_WORLD_DIR, new URL('../game/world/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), new URL('../desktop/build/game/world/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')].filter(Boolean);
+const dirs = [process.env.GDE_WORLD_DIR, worldDir()].filter(Boolean);
 const dir = dirs.map((d) => (d.endsWith('/') ? d : d + '/')).find((d) => fs.existsSync(d + 'index-provincie.json') && fs.existsSync(d + 'index.json'));
 if (!dir) console.log('SKIP echte data: geen game/world met index-provincie.json (niet gemeten)');
 else {

@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { inventory, checkTable, stageUses, render } from './cutscene_sets_audit.mjs';
 import { REAL_SETS, PLAYED_SETS, isRealSet } from '../game/js/realsets.js';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const { STAGE_SETS } = await import('../game/js/stagesets.js');
 
 let n = 0, bad = 0;
@@ -42,7 +43,7 @@ const out = execFileSync(process.execPath, [new URL('./cutscene_sets_audit.mjs',
 const j = JSON.parse(out);
 ok(Array.isArray(j.inventaris) && j.inventaris.length === inv.length && j.fouten.length === 0, '--json geeft de inventaris en --strict slaagt zonder wereld');
 // de wereldstand is niet in git: de test van de pandkeuze op echte tegels draait alleen als er een wereld staat
-const hasWorld = (() => { try { return readdirSync(new URL('../game/world/', import.meta.url)).includes('index.json'); } catch (e) { return false; } })();
+const hasWorld = (() => { try { return readdirSync(worldDirUrl()).includes('index.json'); } catch (e) { return false; } })();
 console.log(hasWorld ? '  game/world aanwezig: draai scripts/cutscene_sets_audit.mjs --world voor de pandkeuze op de echte tegels' : '  SKIP de pandkeuze op echte tegels (geen game/world in deze werkboom; draai de audit met --world=<map>)');
 
 console.log(`cutscene_sets_audit_test: ${n - bad}/${n} controles ok`);

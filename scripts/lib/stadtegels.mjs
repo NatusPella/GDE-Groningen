@@ -5,9 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../node3d.mjs';
+import { worldDir } from './worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const wereldMap = (env = process.env) => path.resolve(env.GAME_WORLD || path.join(ROOT, 'game', 'world'));
+export const wereldMap = (env = process.env) => worldDir(env);
 export const heeftWereld = (dir = wereldMap()) => fs.existsSync(path.join(dir, 'index.json'));
 
 export async function laadStadTegels(dir = wereldMap()) {

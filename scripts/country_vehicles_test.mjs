@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 
 const root = new URL('../game/', import.meta.url);
+const { worldDirUrl } = await import('./lib/worldlocator.mjs');
 const { GameMap, applyMapExtras } = await import('../game/js/mapdata.js');
 await import('../game/js/player.js');
 // the city's own map for what needs no tiles (water rule, meadow drag, police) and
@@ -148,7 +149,7 @@ console.log('parked near the spots', JSON.stringify(total));
 const V = await import('../game/js/vehicle.js');
 const E = await import('../game/js/countryedge.js');
 const RG = await import('../game/js/roadgraph.js');
-RG.setRoadNet(RG.decodeRoadNet(JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('world/provincie-roads.json.gz', root))).toString('utf8'))));
+RG.setRoadNet(RG.decodeRoadNet(JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('provincie-roads.json.gz', worldDirUrl()))).toString('utf8'))));
 V.setGroundMap(map); // as main.js does: the tile world knows the roads, water and fields of the Ommeland
 const SEDAN = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 50, accel: 10, brake: 24, turnRate: 2.6, color: '#444' };
 

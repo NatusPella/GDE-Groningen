@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 // DOM-stub voor de reisscène (fade-element) van stationtravel.js
 const noop = () => {};
@@ -109,7 +110,7 @@ t('op de perronvloer kun je staan, ook vanaf de grond', () => {
 });
 
 // De echte wereld: de tegels rond Zuidhorn, Warffum en Usquert (SKIP zonder game/world).
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (fs.existsSync(new URL('index-provincie.json', root))) {
   const S = await import('../game/js/tilestore.js');
   const TW = await import('../game/js/tileworld.js');

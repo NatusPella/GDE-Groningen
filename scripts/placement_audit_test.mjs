@@ -10,6 +10,7 @@
 import './node3d.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { worldDir, worldDirUrl } from './lib/worldlocator.mjs';
 
 const A = await import('./world/placement_audit.mjs');
 const { cutIslands } = await import('./world/build_corridor.mjs');
@@ -166,10 +167,10 @@ const bld = (pts, o = {}) => ({ pts, type: 'house', ...o });
   const bank = { pts: rect(0, 0, 100, 100) };
   const rep = A.auditPlacement({ water: [bank], green: [g, { pts: rect(150, 10, 20, 20), kind: 'grass' }, { pts: rect(90, 10, 30, 20), kind: 'park' }] });
   assert.equal(rep.greenInWater.length, 1, 'only the outline wholly in the lake counts');
-  if (fs.existsSync(new URL('../game/world/index-provincie.json', import.meta.url))) {
+  if (fs.existsSync(new URL('index-provincie.json', worldDirUrl()))) {
     const PA = await import('./world/prop_water_audit.mjs');
-    const out = fs.readFileSync(new URL('../game/world/index-provincie.json', import.meta.url), 'utf8');
-    const r = PA.auditSpot(new URL('../game/world', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), JSON.parse(out), PA.SPOTS[0]);
+    const out = fs.readFileSync(new URL('index-provincie.json', worldDirUrl()), 'utf8');
+    const r = PA.auditSpot(worldDir(), JSON.parse(out), PA.SPOTS[0]);
     assert.ok(r.inWater <= PA.MAX_IN_WATER, `props in the Reitdiep water at Electra: ${JSON.stringify(r.counts)}`);
   } else console.log('SKIP no province tiles for the prop audit');
 }

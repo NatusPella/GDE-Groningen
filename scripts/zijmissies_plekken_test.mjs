@@ -5,9 +5,9 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
-const env = process.env.GDE_PREBUILT_WORLD;
-const root = env ? pathToFileURL(env.replace(/[\\/]*$/, '/')) : new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log('SKIP zijmissies_plekken_test: geen game/world met de provincie (of zet GDE_PREBUILT_WORLD)'); process.exit(0); }
 const S = await import('../game/js/tilestore.js');
 const TW = await import('../game/js/tileworld.js');

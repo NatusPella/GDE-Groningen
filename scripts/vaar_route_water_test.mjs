@@ -4,10 +4,11 @@
 //   node scripts/vaar_route_water_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 globalThis.requestAnimationFrame = (f) => setImmediate(f);
 const full = (d) => fs.existsSync(new URL('index.json', d)) && fs.existsSync(new URL('index-provincie.json', d));
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!full(root)) { console.log('SKIP vaar_route_water_test: geen game/world met de provincie'); process.exit(0); }
 const G = await import('../game/js/gdt.js');
 const S = await import('../game/js/tilestore.js');

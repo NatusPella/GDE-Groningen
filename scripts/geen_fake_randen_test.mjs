@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let n = 0, bad = 0;
@@ -193,7 +194,7 @@ ok(!/push\(tile, kind, x, y/.test(cs) && !/genBridges|REED_R/.test(cs), 'country
 
 // ---- (d) de tegelrijen van een echte wereld hebben een bron-id --------------------------------------------------------
 {
-  const dir = process.env.GDE_WORLD || path.join(ROOT, 'game/world');
+  const dir = process.env.GDE_WORLD || worldDir();
   const ix = path.join(dir, 'index-provincie.json');
   if (!fs.existsSync(ix)) console.log('SKIP tegelcontrole: geen index-provincie.json (zet GDE_WORLD)');
   else {

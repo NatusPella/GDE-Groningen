@@ -8,6 +8,7 @@ import { setBridgeFixes, applyBridgeFix, bridgeFixFor } from '../game/js/bridgef
 import { ridesOnSpan } from '../game/js/movablebridges.js';
 import { gradeLimit, GRADE_TOL } from '../game/js/roadprofile.js';
 import { bridgeGradeFindings } from './world/bridge_grade_audit.mjs';
+import { worldDirUrl, worldDir } from './lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let bad = 0;
@@ -53,7 +54,7 @@ ok('every entry has gid, n, reason and source', file.fixes.length > 0 && file.fi
 ok('no gid twice', new Set(file.fixes.map((f) => f.gid)).size === file.fixes.length);
 
 // --- on the real tiles (the Van Ketwich Verschuurlaan lift bridge and the whole world) ---------------------------------------------
-const world = path.join(ROOT, 'game', 'world');
+const world = worldDir();
 if (!fs.existsSync(path.join(world, 'index.json'))) console.log('SKIP wereldcontroles: geen game/world');
 else {
   const { loadBridgeRoads } = await import('./world/bridge_world_lib.mjs');
@@ -79,7 +80,7 @@ else {
   // the game's own loader (tileworld.js attachProfiles): the roads that come in with the city tiles carry the corrected profile
   const S = await import('../game/js/tilestore.js');
   const TW = await import('../game/js/tileworld.js');
-  const root = new URL('../game/world/', import.meta.url);
+  const root = worldDirUrl();
   const files = new Proxy({}, { get: (o, f) => (typeof f === 'string' ? (o[f] || (o[f] = new Uint8Array(fs.readFileSync(new URL(f, root))))) : undefined) });
   const T = await TW.loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, extra: ['index-provincie.json'] });
   const spans = T.world.roadsNear(-90, 2980, 30).filter((r) => r.bridge && /Ketwich|Corpus/.test(r.name || ''));

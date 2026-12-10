@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const verbose = process.argv.includes('--verbose');
 let seed = 4242;
@@ -61,8 +62,7 @@ t('rechtop-af: dichten tot de bumpers raken, dan je snelheid', () => {
 });
 
 // --- de simulatie op de echte kaart ---------------------------------------------------------------------------
-const env = process.env.GDE_PREBUILT_WORLD;
-const root = env ? pathToFileURL(env.replace(/[\/]*$/, '/')) : new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log(`SKIP de simulatie: geen game/world met de provincie (of zet GDE_PREBUILT_WORLD); pursuer_sim_test: ${n} puur`);
   process.exit(0);

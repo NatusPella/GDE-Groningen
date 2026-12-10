@@ -7,8 +7,9 @@ import './node3d.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import assert from 'node:assert/strict';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
-const roadFile = new URL('../game/world/provincie-roads.json.gz', import.meta.url);
+const roadFile = new URL('provincie-roads.json.gz', worldDirUrl());
 if (!fs.existsSync(roadFile)) { console.log('SKIP geen game/world met het provincienet (scripts/world/build_province.mjs)'); process.exit(0); }
 const { loadCityWorld } = await import('./lib/loadworld.mjs');
 const R = await import('../game/js/routing.js');

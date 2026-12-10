@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clearPackTrees } from './world/tegel_schoon.mjs';
 import { heeftTegels, leesTegelRijen, wegRaster } from './lib/tegelrijen.mjs';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const road = { kind: 'roads', row: { cat: 'normal', width: 6.5, pts: [[-50, 0], [50, 0]] } };
 const viaduct = { kind: 'roads', row: { cat: 'major', width: 8, pts: [[-50, 20], [50, 20]], bridge: true, z: [5, 5] } };
@@ -26,7 +27,7 @@ assert.equal(out.filter((f) => f.kind !== 'trees').length, 3, 'de andere feature
 assert.equal(clearPackTrees([road], st).length, 1, 'zonder bomen verandert er niets');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dir = path.resolve(process.env.GAME_WORLD || path.join(ROOT, 'game', 'world'));
+const dir = worldDir();
 if (!heeftTegels(dir)) { console.log('tegel_schoon_test: ok (alleen de kleine kaart; geen wereld in ' + dir + ')'); process.exit(0); }
 const rows = await leesTegelRijen(dir);
 const before = wegRaster(rows.roads);

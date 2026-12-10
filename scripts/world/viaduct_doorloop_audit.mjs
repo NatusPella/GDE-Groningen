@@ -11,9 +11,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../node3d.mjs';
 import { fillRailValleys, kaartHindernis, zetKuilVulling, spoorKetens, DECK_Z, MAX_KUIL } from '../../game/js/railvalley.js';
+import { worldDir } from '../lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const dir = path.resolve(process.env.GAME_WORLD || path.join(ROOT, 'game', 'world'));
+const dir = worldDir();
 export const heeftProvincie = () => fs.existsSync(path.join(dir, 'index-provincie.json'));
 
 // Laadt stad en provincie en geeft { map, rails } (de rijen met z). De pass staat tijdens het laden uit: het profiel is dat van de wereldbouw.

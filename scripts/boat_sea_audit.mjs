@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const G = await import('../game/js/gdt.js');
@@ -23,7 +24,7 @@ const { outsideDist, coastKinds } = await import('../game/js/worldedge.js');
 const { patchRows } = await import('../game/js/vaarnet.js');
 
 export function findWorld(arg) {
-  const cands = [arg, path.join(ROOT, 'game/world')];
+  const cands = [arg, worldDir()];
   // a worktree has no game/world: the main checkout's (read only)
   const m = ROOT.split(/[\\/]\.claude[\\/]worktrees[\\/]/)[0];
   if (m !== ROOT) cands.push(path.join(m, 'game/world'));

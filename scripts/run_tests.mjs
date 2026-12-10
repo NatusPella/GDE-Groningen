@@ -6,6 +6,10 @@
 //   --list           toon wat er zou draaien
 //   --jobs=<n>       tests tegelijk (standaard 2; tests in SERIE en de losse poorten draaien altijd één voor één)
 //   --json=<bestand> schrijf de uitkomst per test als JSON (voor het testrapport en de behoeftenmeting)
+//   --gate           releasegate (F4d, #1460): een SKIP omdat de wereld ontbreekt telt als FAIL. Zonder --gate blijft
+//                    zo'n SKIP gewoon SKIP. De wereld zoekt run_tests zoals test_all (scripts/lib/worldlocator.mjs:
+//                    GDE_GAME_DIR, GDE_PREBUILT_WORLD, GAME_WORLD, game/world, desktop/build/game/world) en geeft hem als
+//                    GAME_WORLD aan elke test mee; de wereldtests lezen hem met worldDir()/worldDirUrl() uit dezelfde helper.
 // Een test die langer dan de tijdslimiet duurt, krijgt TIMEOUT met de limiet in de melding; elke 30 s staat er een
 // regel "nog bezig: ..." zodat een lange test geen minuten stilte geeft. Bekende flakes (KNOWN_FLAKES in
 // scripts/lib/testloop.mjs, nu country_vehicles_test #1094) krijgen één herkansing; die staat als FLAKY in de uitvoer
@@ -30,7 +34,8 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSyntax } from './lib/syntaxcheck.mjs';
 import { foutUittreksel } from './lib/testrapport.mjs';
-import { SERIE, KNOWN_FLAKES, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, wereldAanwezig, dataCacheAanwezig } from './lib/testloop.mjs';
+import { SERIE, KNOWN_FLAKES, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, dataCacheAanwezig } from './lib/testloop.mjs';
+import { findWorld, isWorldSkipText } from './lib/worldlocator.mjs';
 import { heeftVendorCache } from './lib/vendorcache.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,6 +47,7 @@ const timeoutMs = (Number(opt('timeout')) || (quick ? 30 : 120)) * 1000;
 const only = opt('only');
 const jobs = Math.max(1, Number(opt('jobs')) || 2);
 const jsonOut = opt('json');
+const gate = flag('gate');
 
 // Nooit in de standaardrun: hebben de provinciedata of minuten nodig.
 // scripts/perf en scripts/ui en scripts/weer zijn CDP-snippets (top-level await/return): die
@@ -107,6 +113,18 @@ export function classify(res) {
   return 'FAIL';
 }
 
+// In de releasegate (--gate) is een test die om de wereld werd overgeslagen niet gedraaid, en een release met niet-gedraaide
+// wereldtests is niet groen (F4d, #1460): de needs-world-reden van de runner, een SKIP-regel van de test zelf over de
+// wereld of een ontbrekend bestand in game/world wordt dan FAIL. Een SKIP om iets anders (data/cache, three.js) blijft SKIP.
+export function gateStatus(status, res = {}, detail = '', isGate = gate) {
+  if (!isGate || status !== 'SKIP') return status;
+  if (isWorldSkipText(detail)) return 'FAIL';
+  const out = String(res.out || '');
+  if (res.code === 0) return (out.match(/^SKIP\b.*$/gm) || []).some(isWorldSkipText) ? 'FAIL' : status;
+  const m = out.match(MISSING_DATA);
+  return m && /game[\\/]+world/i.test(m[0]) ? 'FAIL' : status;
+}
+
 function tail(s, n = 25) { return s.split(/\r?\n/).filter(Boolean).slice(-n).join('\n'); }
 
 // De dode-code-drempel (#646): wees-modules en ongebruikte exports mogen niet groeien.
@@ -169,7 +187,11 @@ async function draai(naam, cmdArgs, hartslag, ms = timeoutMs) {
 async function main() {
   const results = [];
   const hartslag = maakHartslag();
-  const wereld = wereldAanwezig(ROOT);
+  // Eén wereld voor alle tests (zoals test_all): een releasebouw heeft alleen desktop/build/game/world.
+  const wereldMap = findWorld(ROOT);
+  const wereld = Boolean(wereldMap);
+  if (wereldMap && !process.env.GAME_WORLD) process.env.GAME_WORLD = wereldMap;
+  console.log(wereld ? `wereld: ${wereldMap}` : `wereld: geen (wereldtests ${gate ? 'FALEN in de gate' : 'worden SKIP'})`);
   const behoeften = laadBehoeften(ROOT);
   const omgeving = { wereld, three: heeftVendorCache(ROOT), data: dataCacheAanwezig(ROOT) };
   const note = (name, res, status, extra = '') => {
@@ -263,11 +285,12 @@ async function main() {
   // De tests zelf: parallel (jobs) behalve de tijdgevoelige uit SERIE, die na de pool één voor één draaien (#519).
   const eenTest = async (t, alleen) => {
     const reden = skipReden(t, behoeften, omgeving);
-    if (reden) { note(t, { secs: 0, out: '' }, 'SKIP', reden); return; }
+    if (reden) { note(t, { secs: 0, out: '' }, gateStatus('SKIP', {}, reden), reden); return; }
     // trage tests krijgen een veelvoud van de limiet, zoals in test_all (coop_licht_test start alle coop-tests als eigen processen)
     const r = await draai(t, [join('scripts', t)], hartslag, SLOW.has(t) ? timeoutMs * 4 : timeoutMs);
-    const st = classify(r.res);
-    const melding = flakeMelding(r);
+    const st0 = classify(r.res);
+    const st = gateStatus(st0, r.res);
+    const melding = st !== st0 ? 'gate: wereldtest niet gedraaid (SKIP om de wereld)' : flakeMelding(r);
     note(t + (alleen ? ' (alleen)' : ''), r.res, st, melding);
   };
   await pool(tests.filter((t) => !SERIE.has(t)).map((t) => () => eenTest(t, false)), jobs);
@@ -280,7 +303,7 @@ async function main() {
   console.log(`\nSamenvatting${quick ? ' (--quick)' : ''}: ${count('PASS')} geslaagd, ${count('FAIL')} mislukt, ${count('TIMEOUT')} timeout, ${count('SKIP')} overgeslagen`);
   if (flaky.length) console.log('FLAKY (bij herkansing geslaagd, zie KNOWN_FLAKES in scripts/lib/testloop.mjs): ' + flaky.join(', '));
   if (skipped.length) console.log('SKIP (wereld- of cachedata nodig): ' + skipped.join(', '));
-  if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ wereld, three: omgeving.three, resultaten: results.map((r) => ({ name: r.name, status: r.status, secs: Math.round(r.secs * 10) / 10, flaky: r.flaky, detail: r.detail, out: r.status === 'PASS' ? '' : String(r.out).slice(-1500) })) }, null, 1));
+  if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ wereld, wereldMap: wereldMap || undefined, gate: gate || undefined, three: omgeving.three, resultaten: results.map((r) => ({ name: r.name, status: r.status, secs: Math.round(r.secs * 10) / 10, flaky: r.flaky, detail: r.detail, out: r.status === 'PASS' ? '' : String(r.out).slice(-1500) })) }, null, 1));
   return count('FAIL') + count('TIMEOUT') ? 1 : 0;
 }
 

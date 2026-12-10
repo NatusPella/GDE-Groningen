@@ -2,6 +2,7 @@
 //   node scripts/seatiles_test.mjs        (met game/world de echte kust; anders alleen het knippen)
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const { clipRing, seaTileRow, ensureSeaRows } = await import('../game/js/seatiles.js');
 const { setRegionData, seaAt } = await import('../game/js/regions.js');
@@ -20,7 +21,7 @@ ok(Math.abs(areaOf(c) - 500) < 1e-6, 'and the right one (500 m2)', String(areaOf
 ok(clipRing(U, 100, 100, 200, 200).length === 0, 'a window beside the ring gives nothing');
 ok(areaOf(clipRing(U, -5, -5, 40, 40)) === areaOf(U), 'a window round the ring gives the ring');
 
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log(fails ? `${fails} of ${n} FAILED` : `${n} sea tile checks passed (no game/world: the real coast skipped)`); process.exit(fails ? 1 : 0); }
 const idx = JSON.parse(fs.readFileSync(new URL('index-provincie.json', root), 'utf8'));
 setRegionData(idx.global);

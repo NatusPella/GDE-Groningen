@@ -2,6 +2,7 @@
 //   node scripts/bus_lines_test.mjs
 import * as B from '../game/js/busroutes.js';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const fails = [];
 const ok = (c, m) => { if (!c) fails.push(m); };
@@ -47,7 +48,7 @@ ok(B.nearestLine([line, lus], 600, 40) === line && B.nearestLine([line], 600, 90
 ok(B.linesNear([line, lus], 600, 40, 5000).length === 2 && B.linesNear([line, lus], 600, 40, 5000)[0] === line && B.linesNear([line], 600, 900, 100).length === 0, 'linesNear: alle lijnen in bereik, dichtstbij eerst');
 
 // de echte provincielijnen (alleen als de wereld gebouwd is)
-const real = new URL('../game/world/provincie-bus.json', import.meta.url);
+const real = new URL('provincie-bus.json', worldDirUrl());
 if (fs.existsSync(real)) {
   const j = JSON.parse(fs.readFileSync(real, 'utf8'));
   const all = B.prepareLines(j.bus);

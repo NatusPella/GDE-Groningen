@@ -12,6 +12,7 @@ import './node3d.mjs';
 import { planInterior, passageBlocker, WALL_T } from '../game/js/interiorrules.js';
 import { toWorld } from '../game/js/interiorframe.js';
 import { rectOf } from '../game/js/interiorlayout.js';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let n = 0, bad = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${m}${info ? ' (' + info + ')' : ''}`); } };
@@ -83,7 +84,7 @@ export function inPassages(plan, passages) {
 }
 
 // --- de echte tegels ---------------------------------------------------------------------------------------------------------
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log(`${n - bad}/${n} checks passed (SKIP het echte-wereld-deel: geen game/world met de provincie)`);
   process.exit(bad ? 1 : 0);
