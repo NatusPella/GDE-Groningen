@@ -629,6 +629,11 @@ const WAKE = [
   ['nacht', 'Tot diep in de nacht', 'Om één uur, als heel Grunn slaapt', 1, 'Eén uur \'s nachts. Heel Grunn slaapt, behalve jullie'],
 ];
 
+// #1460: het gewone bed thuis vraagt overdag ook hoe laat je wakker wilt worden (om 14:00 slapen kostte de rest van de dag);
+// 's avonds en 's nachts slaap je meteen door tot de ochtend. hour: het klokuur.
+export const bedVraagtWekker = (hour) => Number.isFinite(hour) && hour >= 9 && hour < 19;
+export function openSleepMenu(w, api) { openShopMenu(w, sleepMenu(w, api)); }
+
 function sleepMenu(w, api) {
   return {
     name: 'Sloapstee', type: 'eikea', color: '#1d4fa3', tagline: 'Welterusten. De wekker staat waar jij wilt',
