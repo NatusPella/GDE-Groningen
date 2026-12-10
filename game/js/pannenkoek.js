@@ -74,7 +74,9 @@ function eindeOnline(w, g, quit, extern, res) {
     w.addMessage('Pannenkoeken bakken gestopt', 2.5);
     return;
   }
-  // je eigen record, je dienst en je prestatie tellen gewoon mee
+  // je eigen record, je dienst en je prestatie tellen gewoon mee. #1460 nagegaan: de dienstpremie (€20 via pannenkoekShifts,
+  // alleen als je iemand bediende) komt bewust bovenop het prijzengeld per plek: de premie is het loon van de dienst, net als
+  // solo, de plek is de wedstrijd. Ieder krijgt beide op zijn eigen apparaat; wie niet meebakt krijgt niets.
   const mode = cleanDifficulty(getSettings().difficulty);
   recordChallengeResult(w, difficultyRecordKey(mode, 'pannenkoek'), { value: g.s.points, medal: pannenkoekMedal(g.s.points, mode) });
   if (g.s.served > 0) recordStat(w, 'pannenkoekShifts');
