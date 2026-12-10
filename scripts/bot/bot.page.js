@@ -140,6 +140,27 @@ function footFree(x, y) {
   } catch (e) { return true; }
 }
 
+// gridPath's move test on the player's own rules (F3h, #1485): the walker collision for someone at that height (a railing between two dry
+// cells, the barrier that holds a walker on the crown of a rampart, a retaining wall) and the deck or rampart it keeps to (map.surfaceAt).
+// The state is { z, ribbon }; water ends the move. 0.6 m to either side must pass too (botlogic.walkStep lateral).
+const _gst = { z: 0, ribbon: null, kind: 'ground' };
+const footStep = L.walkStep(
+  (x, y, vx, vy, st) => {
+    const z = st ? st.z : 0;
+    try {
+      const p = Co.resolveWalker(x, y, player.radius || 0.4, world.map, vx, vy, WALK_OPTS, z, 0);
+      return Un.isInWater(world.map, p[0], p[1], z) ? null : p;
+    } catch (e) { return [x, y]; }
+  },
+  (x, y, st) => {
+    _gst.z = st ? st.z : 0; _gst.ribbon = st ? st.ribbon : null;
+    try { if (world.map.surfaceAt) world.map.surfaceAt(x, y, _gst); else _gst.z = world.map.groundHeightAt(x, y, _gst.z) || 0; } catch (e) { /* flat */ }
+    return { z: _gst.z, ribbon: _gst.ribbon };
+  },
+  { lateral: 0.6 });
+// a cell the footpath may use: dry with 0.9 m to spare (a walker that drifts half a metre off the line does not fall into the moat) and free
+const footCell = (x, y) => dry(x, y) && dry(x + 0.9, y) && dry(x - 0.9, y) && dry(x, y + 0.9) && dry(x, y - 0.9) && footFree(x, y);
+
 // no water at the point (the canal beside a road, the pond north of the Grote Markt, #312)
 function dry(x, y) {
   try { return !Un.isInWater(world.map, x, y); } catch (e) { return true; }
@@ -564,13 +585,19 @@ async function rescue(s, stepKey, info) {
     await B.press('e'); detector.acknowledge(s.t); ladder[sid]--; return;
   }
   // F3c (#1485): on foot near a goal the road graph does not reach (a bastion behind the moat in Bourtange): a footpath over dry, walkable
-  // cells, once per step, before the sidesteps (the bot stood eight times at the bridge 62 m from the first bastion of M30, 250 m walk round)
+  // cells before the sidesteps (the bot stood eight times at the bridge 62 m from the first bastion of M30, 250 m walk round).
+  // F3h (#1485): every move between two cells is walked with the player's own collision and height (footStep), from where the bot stands and on
+  // the deck or rampart it is on; the corners are kept (a cut corner walks into the railing end the path went round). Up to three times per
+  // goal, each from the spot where the last one stuck.
   const gk = stepKey + ':' + (s.target ? Math.round(s.target.x) + ',' + Math.round(s.target.y) : '');
-  if (!s.player.vehicle && s.target && s.target.distance < 400 && !s.blocking.cinematic && !(mem.gridTried = mem.gridTried || {})[gk]) {
-    mem.gridTried[gk] = true;
-    const gp = L.gridPath({ x: s.player.x, y: s.player.y }, s.target, (x, y) => dry(x, y) && footFree(x, y));
-    B.log('voetpad', { step: stepKey, gevonden: !!gp, meter: gp ? Math.round(gp.length) : null, punten: gp ? gp.pts.length : 0 });
-    if (gp) { follower = new L.PathFollower(gp.pts, { reach: 2.5 }); planAt = s.t + 600; detector.acknowledge(s.t); ladder[sid]--; return; }
+  mem.gridTried = mem.gridTried || {};
+  if (!s.player.vehicle && s.target && s.target.distance < 400 && !s.blocking.cinematic && (mem.gridTried[gk] || 0) < 3) {
+    mem.gridTried[gk] = (mem.gridTried[gk] || 0) + 1;
+    const surf = player.surf;
+    const from = { x: s.player.x, y: s.player.y, state: { z: (player.gz || 0) + (player.z || 0), ribbon: surf ? surf.ribbon : null } };
+    const gp = L.gridPath(from, s.target, footCell, { pad: 120, maxCells: 400000, step: footStep });
+    B.log('voetpad', { step: stepKey, poging: mem.gridTried[gk], gevonden: !!gp, meter: gp ? Math.round(gp.length) : null, punten: gp ? gp.pts.length : 0 });
+    if (gp) { follower = new L.PathFollower(gp.pts, { reach: 0.9, cut: false }); planAt = s.t + 600; detector.acknowledge(s.t); ladder[sid]--; return; }
   }
   if (rung === 'nudge') { await nudge(s); detector.acknowledge(s.t); return; }
   if (s.player.vehicle && !s.player.vehicle.plane && !s.player.vehicle.heli && !s.blocking.cinematic && (vdetours[stepKey] = (vdetours[stepKey] || 0) + 1) <= 4) { await vdetour(s, vdetours[stepKey]); detector.acknowledge(s.t); ladder[sid]--; return; }

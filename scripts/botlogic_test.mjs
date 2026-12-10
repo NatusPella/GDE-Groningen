@@ -813,7 +813,44 @@ ok(L.decide({ ...b(), mission: { active: true, stage: 'hold' }, target: { x: 8, 
   ok(open && open.pts.length === 2 && Math.abs(open.length - 30) < 1.5, 'gridPath: vrij veld is een rechte lijn van twee punten');
   const src = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'bot', 'bot.page.js'), 'utf8');
   ok(src.includes('L.dismountWhenStuck(s.player.vehicle') && src.includes('mem.onFootUntil = s.t + 120'), 'de pagina stapt af in rescue() en blijft de rest van de stap te voet');
-  ok(src.includes('L.gridPath({ x: s.player.x, y: s.player.y }, s.target') && src.includes('mem.gridTried[gk] = true'), 'de pagina zoekt te voet eenmaal per doel een voetpad over droge cellen');
+  ok(src.includes('L.gridPath(from, s.target, footCell') && src.includes('step: footStep') && src.includes('(mem.gridTried[gk] || 0) < 3'), 'de pagina zoekt te voet een voetpad met de stap-toets van het spel, tot drie keer per doel');
+  ok(src.includes("new L.PathFollower(gp.pts, { reach: 0.9, cut: false })"), 'de pagina volgt het voetpad zonder hoeken af te snijden');
+}
+
+// F3h (#1485): gridPath toetst elke stap tussen twee cellen (een reling tussen twee droge cellen, de hoogte van een wal)
+{
+  // een dunne reling op x = 20 van y 0 tot 40: elke cel is vrij, alleen de stap eroverheen niet
+  const vrij = () => true;
+  const reling = (ax, ay, sa, bx, by) => ((ax < 20) !== (bx < 20) && Math.min(ay, by) < 40 ? null : sa);
+  const zonder = L.gridPath({ x: 10, y: 10 }, { x: 30, y: 10 }, vrij, { cell: 1, pad: 40 });
+  ok(zonder && zonder.length < 22, 'gridPath zonder stap-toets: recht door de reling (de oude fout)', zonder && Math.round(zonder.length));
+  const met = L.gridPath({ x: 10, y: 10 }, { x: 30, y: 10 }, vrij, { cell: 1, pad: 40, step: reling });
+  ok(met && met.length > 60 && met.pts.some((p) => p.y >= 40), 'gridPath met stap-toets: om het eind van de reling heen', met && Math.round(met.length));
+  // hoogte: een wal van 3 m die je alleen bij de oprit (y > 30) op kunt; de stap draagt de hoogte mee
+  const hoog = (x, y) => (x >= 20 && x < 25 ? 3 : 0);
+  const wal = (ax, ay, za, bx, by) => { const zb = hoog(bx, by); return Math.abs(zb - za) > 1.1 && by < 30 ? null : zb; };
+  const op = L.gridPath({ x: 10, y: 10 }, { x: 22, y: 10 }, vrij, { cell: 1, pad: 30, step: wal });
+  ok(op && op.pts.some((p) => p.y >= 30), 'gridPath: op de wal via de oprit, niet tegen de walmuur op', op && Math.round(op.length));
+  const af = L.gridPath({ x: 22, y: 10, state: 3 }, { x: 10, y: 10 }, vrij, { cell: 1, pad: 30, step: wal });
+  ok(af && af.pts.some((p) => p.y >= 30), 'gridPath: de starthoogte (a.state) telt: van de wal af ook via de oprit');
+  ok(L.gridPath({ x: 10, y: 10 }, { x: 30, y: 10 }, vrij, { cell: 1, pad: 10, step: reling }) === null, 'gridPath: geen weg om de reling binnen het vak is eerlijk null');
+  // walkStep: de botsing van het spel per deelstap; een muur bij x = 5 houdt de loper tegen, water is null
+  const muur = (x, y) => [Math.min(x, 4.6), y];
+  const stap = L.walkStep(muur, (x, y, st) => st);
+  ok(stap(0, 0, 0, 3, 0) === 0, 'walkStep: een vrije stap geeft de toestand terug');
+  ok(stap(3, 0, 0, 6, 0) === null, 'walkStep: tegen de muur blijft de loper staan: geblokt');
+  const nat = L.walkStep((x, y) => (x > 2 ? null : [x, y]), (x, y, st) => st);
+  ok(nat(0, 0, 0, 4, 0) === null, 'walkStep: een deelstap in het water blokt');
+  const paal = (x, y) => (y > 0.3 && x > 1 && x < 2 ? [1, y] : [x, y]);   // een paal naast de lijn: houdt de loper bij x = 1 tegen
+  const zij = L.walkStep(paal, (x, y, st) => st, { lateral: 0.6 });
+  ok(L.walkStep(paal, (x, y, st) => st)(0, 0, 0, 3, 0) === 0 && zij(0, 0, 0, 3, 0) === null, 'walkStep lateral: een muur vlak naast de lijn blokt de stap ook');
+  const hoogte = L.walkStep((x, y) => [x, y], (x, y, st) => (x > 1 ? 2 : st));
+  ok(hoogte(0, 0, 0, 3, 0) === 2, 'walkStep: de toestand (hoogte) loopt mee met de deelstappen');
+  // PathFollower: cut false laat geen hoek vallen
+  const hoek = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
+  const fc = new L.PathFollower(hoek, { reach: 2 }), fk = new L.PathFollower(hoek, { reach: 2, cut: false });
+  fc.next({ x: 0, y: 0 }); fk.next({ x: 0, y: 0 });
+  ok(fc.next({ x: 8, y: 6 }) === fc.pts[2] && fk.next({ x: 8, y: 6 }) === fk.pts[1], 'PathFollower cut: false houdt de hoek, de gewone snijdt hem af');
 }
 
 console.log(`${n - fails}/${n} ok`);
