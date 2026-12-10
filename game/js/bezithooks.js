@@ -17,11 +17,11 @@ export function areaPrice(gewas, kg, dag, veld, base) {
   try { const p = priceFn(gewas, kg, dag, veld, base); return Number.isFinite(p) && p > 0 ? p : base; } catch (e) { return base; }
 }
 
-// { mult: 0.6..1, text } voor een perceel op een speldag van de boerderij; zonder haak { mult: 1, text: '' }.
+// { mult: 0.6..1, text, tip } voor een perceel op een speldag van de boerderij; zonder haak { mult: 1, text: '' }.
 export function yieldInfo(veld, dag) {
   if (!yieldFn) return { mult: 1, text: '' };
   try {
     const r = yieldFn(veld, dag);
-    return r && Number.isFinite(r.mult) && r.mult > 0 ? { mult: Math.min(1, r.mult), text: String(r.text || '') } : { mult: 1, text: '' };
+    return r && Number.isFinite(r.mult) && r.mult > 0 ? { mult: Math.min(1, r.mult), text: String(r.text || ''), tip: String(r.tip || '') } : { mult: 1, text: '' };
   } catch (e) { return { mult: 1, text: '' }; }
 }

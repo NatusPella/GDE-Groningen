@@ -498,7 +498,9 @@ function lossMult(id, cd) {
   const rec = getBezit().parcels[id];
   return rec ? NW.lossOfParcel({ id, kind: rec.k, region: ctxOf().region(id) }, cd, { insured: PC.isInsured(rec, cd), treated: PC.treatedOf(rec, cd) }) : { mult: 1, text: '' };
 }
-const yieldHook = (veld, farmDay) => { const r = lossMult(veld, calOf(farmDay)); return { mult: r.mult, text: r.text }; };
+// tip: een stortbui op een onverzekerd perceel wijst naar de verzekering (audit landbouw 0.70: de speler zag niet waarom hij zou verzekeren)
+export const STORM_TIP = 'Tip: een stortbuiverzekering dekt 80% (Land en bedrijf › Velden).';
+const yieldHook = (veld, farmDay) => { const r = lossMult(veld, calOf(farmDay)); const tip = (r.causes || []).some((c) => c.id === 'stortbui' && c.loss >= EV.STORM_LOSS) ? STORM_TIP : ''; return { mult: r.mult, text: r.text, tip }; };
 
 // Het nieuws (bezit.x.news): één keer genormaliseerd; het zaad (voor de persoonlijke gebeurtenissen) komt uit je eerste perceel.
 const newsDone = new WeakSet();
