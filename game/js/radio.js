@@ -1,5 +1,6 @@
-// The radio: one station, G-Music, for the whole game, the same on foot
-// (Tammo's earbuds) and in any vehicle. A tap on N is the next channel (and
+// The radio: eight channels (radiochannels.js; G-Music first, Ruisradio is the
+// secret one) for the whole game, the same on foot (Tammo's earbuds) and in any
+// vehicle. A tap on N is the next channel (and
 // turns a radio that is off back on), holding N opens the channel wheel,
 // Shift+N (or Instellingen > Geluid, or Radio aan of uit in the controller's
 // actions wheel) turns it on or off; that is kept in the save. Every own
