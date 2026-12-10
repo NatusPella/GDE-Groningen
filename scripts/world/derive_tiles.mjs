@@ -17,6 +17,9 @@
 //               under quays) slides at most 25 m to dry land (beyond 12 m clear of roads and rails), as the houseboats
 //               slide onto water; what cannot slide and is a small low
 //               shed wholly in the water floats on as a houseboat; the rest stays and the audit counts it
+//   facades     a car road of guessed width (no width tag) narrowed where a
+//               footprint stands on its carriageway, cut into pieces with a
+//               stepped taper (road_facades.mjs, #1460 F4a)
 //   clipped     footways and cycleways through a solid block end at its
 //               facade (passages.js clipWaysInBuildings)
 //
@@ -27,6 +30,7 @@ import { clipWaysInBuildings } from '../../game/js/passages.js';
 import { polygonBounds } from '../../game/js/util.js';
 import { repairRibbonRing } from '../../game/js/waterlevels.js';
 import { clearFootprints } from './building_clearance.mjs';
+import { narrowRoadsAtFacades } from './road_facades.mjs';
 import { waterIndex, wetFraction, isLandingStage as landingStage, WET_FRAC } from './placement_audit.mjs';
 
 const MIN_HW = 1.5; // a trimmed waterway stays 3 m wide
@@ -423,12 +427,12 @@ export function cutDitches(feats) {
 // feats: [{ kind, row }] of a pack (build_corridor.mjs features()) ->
 // { feats, stats }: the buildings are the derived ones, canopies come as
 // { kind: 'canopies', row }, cut footways replace the way they came from.
-export function deriveFeatures(feats, { clear = true, clip = true } = {}) {
+export function deriveFeatures(feats, { clear = true, clip = true, facades = true } = {}) {
   const of = (kind) => feats.filter((f) => f.kind === kind);
   const bFeats = of('buildings'), rFeats = of('roads');
   const buildings = bFeats.map((f) => f.row);
   const roads = rFeats.map((f) => f.row);
-  const stats = { buildings: buildings.length, moved: 0, merged: 0, canopies: 0, lifted: 0, clipped: 0, trimmed: 0, afloat: 0, floated: 0, wetRescued: 0, wetDropped: 0 };
+  const stats = { buildings: buildings.length, moved: 0, merged: 0, canopies: 0, lifted: 0, clipped: 0, trimmed: 0, afloat: 0, floated: 0, wetRescued: 0, wetDropped: 0, narrowed: 0, narrowPieces: 0 };
   // (before the clearance: the footprints settle on dry land first, then keep off the roads)
   stats.trimmed = trimWaterways(feats);
   Object.assign(stats, { ditchCut: 0, ditchJoined: 0, ditchDropped: 0 });
@@ -475,8 +479,19 @@ export function deriveFeatures(feats, { clear = true, clip = true } = {}) {
   for (const b of kept) { b.bounds = polygonBounds(b.pts); grid.insert(b, b.bounds); }
   liftNestedRoofs(kept, grid);
   stats.lifted = kept.filter((b) => b.lift).length;
+  // carriageways of guessed width narrowed where a facade stands on them (the footprints as they will be drawn)
+  let baseFeats = rFeats;
+  if (facades && kept.length && roads.length) {
+    const n = narrowRoadsAtFacades(roads, kept);
+    stats.narrowed = n.narrowed;
+    stats.narrowPieces = n.pieces;
+    if (n.narrowed) {
+      const featOf = new Map(rFeats.map((f) => [f.row, f]));
+      baseFeats = roads.map((r) => featOf.get(r) || { kind: 'roads', row: r });
+    }
+  }
   // ways through a solid block
-  let roadFeats = rFeats;
+  let roadFeats = baseFeats;
   if (clip && kept.length && roads.length) {
     const roadGrid = new SpatialGrid(80);
     for (const r of roads) { r.bounds = polygonBounds(r.pts); roadGrid.insert(r, r.bounds); }
@@ -487,7 +502,7 @@ export function deriveFeatures(feats, { clear = true, clip = true } = {}) {
     const cut = clipWaysInBuildings(map, map);
     stats.clipped = cut.length;
     if (cut.length) {
-      const was = new Map(rFeats.map((f) => [f.row, f]));
+      const was = new Map(baseFeats.map((f) => [f.row, f]));
       roadFeats = map.roads.map((r) => was.get(r) || { kind: 'roads', row: r });
     }
     for (const r of roadFeats) delete r.row.bounds;
