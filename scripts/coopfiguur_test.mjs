@@ -4,9 +4,10 @@
 //   node scripts/coopfiguur_test.mjs
 import './node3d.mjs';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 const { moveFigure, figuurVrij } = await import('../game/js/companion.js');
-const { bandFiguren, stepFigures, figGebruik, FIGUUR_BAND, FIGUUR_TERUG_S } = await import('../game/js/coopnet.js');
+const { bandFiguren, stepFigures, figGebruik, meerijdenVoorgaat, FIGUUR_BAND, FIGUUR_TERUG_S } = await import('../game/js/coopnet.js');
 const { maakRegister, zetPlek, bouwFoci } = await import('../game/js/coopfoci.js');
 const { isInWater } = await import('../game/js/util.js');
 
@@ -181,6 +182,23 @@ t('wie tegen een muur of de waterkant staat zit niet vast en wordt niet teruggez
   const f = { slot: 2, x: 10 - 0.35, y: 0, vx: 0, vy: 0 }, g = { slot: 3, x: 30 - 0.35, y: 8, vx: 0, vy: 0 };
   const w = mkHost(mkMap(), { 2: f, 3: g });
   stap(w, 20); assert.deepEqual([f.x, f.y, g.x, g.y], [10 - 0.35, 0, 30 - 0.35, 8]); assert.deepEqual(w.messages, []);
+});
+
+t('F3i: naast de auto van de gastheer is E meerijden, ook met een vrije auto in bereik (testbank rijden)', () => {
+  const hv = { x: 0, y: 0, angle: 0, speed: 0, halfWid: 1, halfLen: 2.3 }; // de auto van de gastheer, 8,9 m achteruit gereden en stil
+  const f = { slot: 1, x: 0, y: 2.4, vx: 0, vy: 0, radius: 0.4 }; // net uitgestapt, naast het portier
+  const w = mkHost(mkMap(), { 1: f }); w.player.inVehicle = hv;
+  assert.equal(meerijdenVoorgaat(w, 1), true, 'naast het portier');
+  f.x = 3.6; f.y = 0.5; assert.equal(meerijdenVoorgaat(w, 1), true, 'voor de bumper');
+  f.x = 0; f.y = 5.5; assert.equal(meerijdenVoorgaat(w, 1), false, 'een paar meter verder: dan beslist de gewone instapregel');
+  f.x = 0; f.y = 2.4; f.inVeh = hv; assert.equal(meerijdenVoorgaat(w, 1), false, 'wie al zit, stapt uit (figGebruik)');
+  f.inVeh = null; w.coopFigures = { 1: f, 2: { slot: 2, inVeh: hv }, 3: { slot: 3, inVeh: hv }, 4: { slot: 4, inVeh: hv } };
+  assert.equal(meerijdenVoorgaat(w, 1), false, 'vol: dan mag een vrije auto');
+  w.coopFigures = { 1: f }; w.player.inVehicle = null;
+  assert.equal(meerijdenVoorgaat(w, 1), false, 'de gastheer loopt');
+  const bron = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
+  const g = bron.slice(bron.indexOf('function gebruikGast('));
+  assert.ok(g.indexOf('meerijdenVoorgaat(world, van)') >= 0 && g.indexOf('meerijdenVoorgaat(world, van)') < g.indexOf('bestuurGebruik(world, van)'), 'gebruikGast vraagt het vóór bestuurGebruik');
 });
 
 console.log(`${n} tests groen`);

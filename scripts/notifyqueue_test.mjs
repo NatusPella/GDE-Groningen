@@ -413,7 +413,7 @@ ok(/enqueueNotice\('reveal'/.test(mv) && /ignore: \['screen'\]/.test(mv), 'de ka
 }
 const hc = read('game/js/hudcards.js');
 ok(/enqueueNotice\(kindForCard\(/.test(hc) && /placeCard\(card\)/.test(hc), 'HUD-kaarten lopen via de wachtrij');
-ok(/noticeHeld\(\['screen', 'cutscene', 'dialogue', 'mission', 'intensity']\)/.test(hc), 'HUD-kaarten wachten op laadscherm en opstart (de interne bevriezing)');
+ok(/noticeHeld\(\['screen', 'cutscene', 'dialogue', 'mission', 'intensity', MISSIE_HOLD]\)/.test(hc), 'HUD-kaarten wachten op laadscherm en opstart (de interne bevriezing), maar niet op de rust tijdens een missie (F3i: dan bevroor de stapel de hele missie)');
 sink('game/js/achievements.js', /enqueueNotice\('achievement'/, 'de prestatietoast loopt via de wachtrij');
 sink('game/js/phonefeed.js', /enqueueNotice\('phone'/, 'telefoonmeldingen lopen via de wachtrij');
 sink('game/js/namecard.js', /enqueueNotice\('namecard'/, 'de naamkaart loopt via de wachtrij');

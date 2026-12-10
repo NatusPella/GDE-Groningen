@@ -26,10 +26,10 @@ import { CARD_LINES } from './cardlines.js';
 import { cardSpoken, hintVoiceFor } from './smsvoice.js';
 import { CARD_PRIORITY, mayShowTip, noteTip } from './attention.js';
 import { mayStart, noteToast, heldBack } from './narrative.js';
-import { noticeHeld, enqueueNotice, noticeQueue, kindForCard, moreLabel, MISSIE_HOLD, setNoticeLevelSource } from './notifyqueue.js'; // alle kaarten langs de ene meldingenwachtrij: een tegelijk, nooit tijdens laden of film (22-11)
+import { noticeHeld, enqueueNotice, noticeQueue, kindForCard, moreLabel, MISSIE_HOLD, setNoticeLevelSource, noticeScope } from './notifyqueue.js'; // alle kaarten langs de ene meldingenwachtrij: een tegelijk, nooit tijdens laden of film (22-11)
 import { missionIconInner } from './missionicons.js';
 import { zones, mayShow, cardPrio, cardZone, hudNow } from './hudrules.js';
-import { enqueueCard, leftColumnFits, LINE_PX, throttledRead, COLUMN_OPTS_MS } from './hudbus.js';
+import { enqueueCard, leftColumnFits, LINE_PX, throttledRead, COLUMN_OPTS_MS, missieKaartWeg } from './hudbus.js';
 import { getUiScale } from './uiscale.js';
 import { CAL_ICONS } from './calendar.js';
 import { menuMelding } from './menumelding.js';
@@ -263,6 +263,7 @@ function buildCard(spec) {
   const secs = cardDuration({ textSeconds: readingSeconds(all), duration: spec.duration || 0, mode });
   const icon = spec.icon || (kind === 'missie' ? missionCardIcon(world, `${title} ${body} ${spec.kicker || ''}`) : null);
   const card = { spec: { ...spec, kind, title, body, icon }, secs, key: spec.key || all, at: world ? world.time : 0, age: 0, text: spec.text || all };
+  card.scope = noticeScope(); // F3i: de missie waarin de kaart ontstond (-1: geen); zie missieWissel
   card.important = kind === 'tip' && (!!spec.important || teaches(all));
   card.sticky = stickyCard(mode, card.important);
   card.rank = CARD_KINDS[card.spec.kind].rank;
@@ -454,15 +455,35 @@ function hudHidden() {
   return !(b.contains('game-started') || b.contains('trailer-hud')) || b.contains('cine-hide-hud');
 }
 
+// F3i (#1460): de kaarten van een missie horen bij die missie (hudbus.js missieKaartWeg). Draait elk beeld, ook als de stapel stilstaat.
+let lastScope = -1;
+function dropNow(c) {
+  if (c.el) c.el.remove();
+  const i = visible.indexOf(c); if (i >= 0) visible.splice(i, 1);
+  if (!visible.some((v) => zoneOf(v) === zoneOf(c))) zones.vacate(zoneOf(c), 'card');
+}
+export function missieWissel(nu) {
+  if (nu === lastScope) return 0;
+  const vorige = lastScope; lastScope = nu;
+  const weg = (c) => missieKaartWeg(c, nu, vorige);
+  let n = 0;
+  for (const c of [...visible]) if (weg(c)) { dropNow(c); n++; }
+  const voor = queue.length; queue = queue.filter((q) => !weg(q)); n += voor - queue.length;
+  return n;
+}
+
 export function updateCards(dt, w) {
   if (!stackEl) return;
   world = w;
+  missieWissel(noticeScope());
   if (countT > 0 && (countT -= dt) <= 0) countEl.classList.remove('on');
   // narrative.js: cards wait out every cutscene, not only the ones that hide the HUD
   // and a card that is up steps aside while a story call or a subtitle shows (not a danger or a mission's own card)
   const held = heldBack() && !visible.some((c) => !c.leaving && pressing(c, w)) && !(queue.length && pressing(queue[0], w));
   stackEl.classList.toggle('hc-held', held);
-  const frozen = hudHidden() || w.paused || w.uiPaused || held || noticeHeld(['screen', 'cutscene', 'dialogue', 'mission', 'intensity']) || !mayStart('card', { urgent: true });
+  // F3i: de rust tijdens een missie (MISSIE_HOLD) houdt in notifyqueue.js de meldingen tegen die niet bij de missie horen; hier bevroor hij
+  // de hele stapel: tijdens elke missie kwam er geen kaart bij en ging er geen weg (een gevaarkaart van M22 stond nog in M27).
+  const frozen = hudHidden() || w.paused || w.uiPaused || held || noticeHeld(['screen', 'cutscene', 'dialogue', 'mission', 'intensity', MISSIE_HOLD]) || !mayStart('card', { urgent: true });
   stackEl.classList.toggle('paused', !!frozen);
   if (stackE) stackE.classList.toggle('paused', !!frozen); // het balkje van een E-kaart staat dan ook stil
   document.body.classList.toggle('hud-card-on', visible.some((c) => !c.leaving));
@@ -511,7 +532,7 @@ export function updateCards(dt, w) {
     mount(next);
     // an A card never waits for an E card: an E card it would run into steps aside and comes back after it
     if (zoneOf(next) === 'A') for (const e of up) if (zoneOf(e) === 'E' && !leftColumnFits(next.spec, e.spec, columnOpts())) {
-      queue = enqueueCard(queue, { spec: { ...e.spec, noLog: true }, secs: e.secs, key: e.key, at: e.at, age: 0, text: e.text, important: e.important, sticky: e.sticky, rank: e.rank }, MAX_QUEUE);
+      queue = enqueueCard(queue, { spec: { ...e.spec, noLog: true }, secs: e.secs, key: e.key, at: e.at, age: 0, text: e.text, important: e.important, sticky: e.sticky, rank: e.rank, scope: e.scope }, MAX_QUEUE);
       leave(e);
     }
     return;

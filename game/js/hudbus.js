@@ -369,3 +369,13 @@ export function mayShowSurface(id, ctx = {}, only = null) {
   }));
 }
 
+
+// F3i (#1460): moet een kaart weg bij een missiewissel? scope: de missie waarin hij ontstond (-1: geen); nu: de missie die nu loopt (-1: geen);
+// vorige: die ervoor. Begint er een andere missie, dan gaan de kaarten van een eerdere missie weg; eindigt een missie, dan alleen haar
+// gevaarkaarten (het einde, de uitslag en het geld blijven staan). Prestaties horen bij de speler en blijven altijd. Puur (hudcards.js).
+export function missieKaartWeg(card, nu, vorige) {
+  if (!card || !Number.isFinite(card.scope) || card.scope < 0 || card.scope === nu) return false;
+  const kind = card.spec && card.spec.kind;
+  if (kind === 'prestatie') return false;
+  return nu >= 0 || (card.scope === vorige && kind === 'gevaar');
+}

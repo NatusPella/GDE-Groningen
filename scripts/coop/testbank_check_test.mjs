@@ -65,6 +65,13 @@ t('verhaal: de host haalt M08 en de gasten zien de opdrachten', () => {
   assert.ok(heeft(K.keurTestbank('verhaal', { ...E, gast: metType(E.gast, 'sample', (s) => ({ ...s, hm: '-' })) }, ctx), /te weinig opdrachtmeldingen/));
 });
 
+t('F3i: na een overdracht is de gastheer zelf gast; hoe hij zijn gast zag, telt van vóór de wissel', () => {
+  const E = basisE();
+  E.host.push(...Array.from({ length: 4 }, (_, i) => smp('client', 20 + i, { slot: 1, partners: [[0, 'Sanne', 'voet', 0, 0]] }))); // na de wissel: plek 0 is de nieuwe host
+  assert.ok(!heeft(K.keurTestbank('basis', E, ctxVan()), /ziet de gast als zichzelf/), 'de stand van vóór de wissel telt');
+  assert.ok(heeft(K.keurTestbank('basis', { ...E, host: metType(E.host, 'sample', (q) => (q.role === 'host' ? { ...q, partners: [[1, 'Tessa', 'voet', 0, 0]] } : q)) }, ctxVan()), /ziet de gast als zichzelf/), 'de gast als Tessa faalt nog steeds');
+});
+
 t('overdracht: de gast wordt host, de oude host gast, iedereen ziet iedereen; alleen meespelende gasten tellen', () => {
   const E = basisE();
   E.host.push({ type: 'overdracht-bod', r: { ok: true } }, { type: 'gastbijbaan-stand', rol: 'host' }, { type: 'gastbijbaan-stand', rol: 'client' });
