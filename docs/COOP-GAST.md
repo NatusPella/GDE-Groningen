@@ -1002,6 +1002,8 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Vrij wisselen (B) en het item in het actiewiel werken alleen buiten een echte sessie; het eigen spel telt niet als sessie.
 - De klok van een missiestap en de bumpertijd van een achtervolger volgen de stand van het apparaat dat de missie draait (de wereld van de host).
 - Gebouwhoogtes, de pet op het hoofd en het wegsnijden van borden in interieurs zijn wereld- en figuurdata: iedereen ziet hetzelfde.
+- De snede van binnensets en de lensregel voor rekwisieten zijn lokaal per speler, met de eigen camera; er gaat niets over het net.
+- De openingsfilm en het ritgesprek zijn lokaal; een gast zonder eigen metgezel hoort het ritgesprek niet.
 
 ### Overdracht, terug-instappen en missiekaarten (F3i, #1474)
 
@@ -1037,6 +1039,11 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Een E of O van een gast binnen 1,5 s plus de eigen rtt na de vorige druk die iets omzette, telt als dezelfde druk: de gastheer doet dan niets.
 - Iets omzetten is: in- of uitstappen als bestuurder, meerijder of in de trein; een E-actie in een boerderijmachine; het laatste kaartje in de bus; de busdeuren (aparte soort). Bij meer wachtende reizigers telt elke E een kaartje.
 - Wegvallen wist de onthouden druk. Helper: `coopgast.js recenteDruk`. Test: `scripts/multiplayerdubbeldruk_test.mjs`.
+
+### Achtervolger, vluchtauto's en colonne (F3l, F3n, F3r, #1460)
+
+- De missie-achtervolger (M10, M22) jaagt op de hoofdspeler van wie het spel opende; gasten zien hem via de snapshot, en een gast die later aansluit ziet de lopende achtervolging. Ongewijzigd door F3l.
+- De vluchtauto, de racer en de colonne horen bij wie het spel opende; de colonne volgt wie in de missieauto rijdt. Een gast ziet ze via de snapshot. De getallen (tussendoel, colonne, elastiek) staan in `.specs-fire/standards/mechanica.md`.
 
 ### Tegenstanders buiten de geladen wereld (F3v, #1460)
 
