@@ -21,7 +21,8 @@ const text = (el) => (el ? String(el.textContent || '').replace(/\s+/g, ' ').tri
 // De host: wat staat er nu op het scherm? { filmpje, regel: {wie, tekst}|null, keuze: {tekst, opties}|null, kaart }
 export function readHostScene(world) {
   const cine = document.getElementById('cine');
-  const filmpje = !!(world && world.cameraOverride) || isCinematicActive();
+  // F4j: een kamercamera (interior: Beppe's kamer, het gangpad van de trein) is spelen, geen filmpje: de gast liep anders vast achter twee balken
+  const filmpje = !!(world && world.cameraOverride && !world.cameraOverride.interior) || isCinematicActive();
   let regel = null;
   let kaart = null;
   if (cine && cine.classList.contains('has-sub')) regel = { wie: text(cine.querySelector('.cine-speaker')), tekst: text(cine.querySelector('.cine-line')) };
