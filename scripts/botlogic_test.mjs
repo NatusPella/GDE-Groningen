@@ -813,7 +813,7 @@ ok(L.decide({ ...b(), mission: { active: true, stage: 'hold' }, target: { x: 8, 
   ok(open && open.pts.length === 2 && Math.abs(open.length - 30) < 1.5, 'gridPath: vrij veld is een rechte lijn van twee punten');
   const src = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'bot', 'bot.page.js'), 'utf8');
   ok(src.includes('L.dismountWhenStuck(s.player.vehicle') && src.includes('mem.onFootUntil = s.t + 120'), 'de pagina stapt af in rescue() en blijft de rest van de stap te voet');
-  ok(src.includes('L.gridPath(from, s.target, footCell') && src.includes('step: footStep') && src.includes('(mem.gridTried[gk] || 0) < 3'), 'de pagina zoekt te voet een voetpad met de stap-toets van het spel, tot drie keer per doel');
+  ok(src.includes('L.gridPath(from, s.target, footCell') && src.includes('const footSteps = [0.6, 0.3, 0]') && src.includes('(mem.gridTried[gk] || 0) < 3'), 'de pagina zoekt te voet een voetpad met de stap-toets van het spel, tot drie keer per doel');
   ok(src.includes("new L.PathFollower(gp.pts, { reach: 0.9, cut: false })"), 'de pagina volgt het voetpad zonder hoeken af te snijden');
 }
 

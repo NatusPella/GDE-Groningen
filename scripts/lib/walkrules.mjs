@@ -13,12 +13,14 @@ export async function walkRules(map) {
   const _st = { z: 0, ribbon: null, kind: 'ground' };
   const surface = (x, y, st) => { _st.z = st ? st.z : 0; _st.ribbon = st ? st.ribbon : null; map.surfaceAt(x, y, _st); return { z: _st.z, ribbon: _st.ribbon }; };
   const resolve = (x, y, vx, vy, st) => { const z = st ? st.z : 0; const p = Co.resolveWalker(x, y, 0.4, map, vx, vy, WALK, z, 0); return isInWater(map, p[0], p[1], z) ? null : p; };
-  const step = L.walkStep(resolve, surface, { lateral: 0.6 });
+  // 0,6 m speling eerst, dan smaller (de kruin van een wal is een voetpad van 1,8 m breed), zoals de spelbot (bot.page.js footSteps)
+  const steps = [0.6, 0.3, 0].map((lateral) => L.walkStep(resolve, surface, { lateral }));
+  const step = steps[0];
   const dry = (x, y) => !isInWater(map, x, y);
   // dezelfde cel als de spelbot (bot.page.js footCell): droog met 0,9 m speling en vrij voor een loper
   // (footFree hoort er niet bij: die toetst op straathoogte en keurde op de kruin van een wal elke cel af; step loopt elke zet op de goede hoogte)
   const cell = (x, y) => dry(x, y) && dry(x + 0.9, y) && dry(x - 0.9, y) && dry(x, y + 0.9) && dry(x, y - 0.9);
-  const footpath = (a, b, pad = 120) => L.gridPath({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, cell, { pad, maxCells: 2e6, step });
+  const footpath = (a, b, pad = 120, state = null) => { for (const st of steps) { const gp = L.gridPath({ x: a[0], y: a[1], state }, { x: b[0], y: b[1] }, cell, { pad, maxCells: 2e6, step: st }); if (gp) return gp; } return null; };
   // de loper: vast is 8 s zonder voortgang op het pad; { ok, t } of { ok: false, x, y, water }
   const walk = (a, pts, b, radius) => {
     const p = { x: a[0], y: a[1], st: { z: 0, ribbon: null, kind: 'ground' } };
@@ -62,5 +64,5 @@ export async function walkRules(map) {
     out.gps = g ? g.m : null;
     return out;
   };
-  return { footpath, walk, gps, leg, cell, step };
+  return { footpath, walk, gps, leg, cell, step, steps };
 }

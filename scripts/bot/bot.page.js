@@ -144,7 +144,7 @@ function footFree(x, y) {
 // cells, the barrier that holds a walker on the crown of a rampart, a retaining wall) and the deck or rampart it keeps to (map.surfaceAt).
 // The state is { z, ribbon }; water ends the move. 0.6 m to either side must pass too (botlogic.walkStep lateral).
 const _gst = { z: 0, ribbon: null, kind: 'ground' };
-const footStep = L.walkStep(
+const footStepAt = (lateral) => L.walkStep(
   (x, y, vx, vy, st) => {
     const z = st ? st.z : 0;
     try {
@@ -157,7 +157,10 @@ const footStep = L.walkStep(
     try { if (world.map.surfaceAt) world.map.surfaceAt(x, y, _gst); else _gst.z = world.map.groundHeightAt(x, y, _gst.z) || 0; } catch (e) { /* flat */ }
     return { z: _gst.z, ribbon: _gst.ribbon };
   },
-  { lateral: 0.6 });
+  { lateral });
+// 0.6 m to spare first; the crown of a rampart is a footway of 1.8 m, so a narrower margin next (F3h: on the south-east bastion of M30 the
+// bot found no way off the crown with 0.6 m)
+const footSteps = [0.6, 0.3, 0].map(footStepAt);
 // what stands around a stuck walker (F3h, #1485): its height and deck, the companion and people within 3 m, and which of eight 1 m steps
 // the walker collision lets through (the bot was wedged in the Munsterse Poort and the tiles alone did not show why)
 function surroundings() {
@@ -610,7 +613,8 @@ async function rescue(s, stepKey, info) {
     mem.gridTried[gk] = (mem.gridTried[gk] || 0) + 1;
     const surf = player.surf;
     const from = { x: s.player.x, y: s.player.y, state: { z: (player.gz || 0) + (player.z || 0), ribbon: surf ? surf.ribbon : null } };
-    const gp = L.gridPath(from, s.target, footCell, { pad: 120, maxCells: 400000, step: footStep });
+    let gp = null;
+    for (const step of footSteps) { gp = L.gridPath(from, s.target, footCell, { pad: 120, maxCells: 400000, step }); if (gp) break; }
     B.log('voetpad', { step: stepKey, poging: mem.gridTried[gk], gevonden: !!gp, meter: gp ? Math.round(gp.length) : null, punten: gp ? gp.pts.length : 0 });
     if (gp) { follower = new L.PathFollower(gp.pts, { reach: 0.9, cut: false }); planAt = s.t + 600; detector.acknowledge(s.t); ladder[sid]--; return; }
   }

@@ -100,6 +100,13 @@ for (let s = 1; s < ORDER.length; s++) {
     const r = W.leg(ok, ORDER[k - 1], ORDER[k], P[ORDER[k - 1]], P[ORDER[k]], RAD[ORDER[k]]);
     meters[ORDER[k]] = Math.max(r.walk || 0, r.gps || 0) || NaN;
   }
+  // vanaf de kruin van het zuidoostelijke bolwerk (3 m hoog, waar de spelbot na de vlag stond, run 10-12) vindt het voetpad de weg naar het
+  // derde bolwerk: de kruin is 1,8 m breed, dus de speling zakt van 0,6 naar 0,3 m (scripts/lib/walkrules.mjs)
+  {
+    const s0 = { z: 3.14, ribbon: null, kind: 'ground' }; map.surfaceAt(42586.3, 22884.4, s0);
+    const fp = W.footpath([42586.3, 22884.4], P.bolwerk3, 120, { z: s0.z, ribbon: s0.ribbon });
+    ok(s0.z > 2 && !!fp, 'vanaf de kruin van het tweede bolwerk vindt het voetpad de weg naar het derde', fp ? Math.round(fp.length) + ' m' : 'geen');
+  }
   // de poortklok: over de langste van looproute en GPS-route hooguit 3 m/s nodig (stevig doorlopen), ook op Uitdagend (x0,85)
   const at = src.indexOf("target: bourtangeAt('poort'"), lm = at > 0 ? /limit: (\d+)/.exec(src.slice(at, at + 200)) : null;
   ok(!!lm && meters.poort / (Number(lm[1]) * 0.85) <= 3, `de poortklok (${lm ? lm[1] : '?'} s) vraagt hooguit 3 m/s op Uitdagend`, `${Math.round(meters.poort)} m`);
