@@ -794,5 +794,27 @@ ok(L.decide({ ...b(), mission: { active: true, stage: 'hold' }, target: { x: 8, 
   ok(Bd.pickStageVehicle({ ...s, t: 10 }, { name: 'quad' }, mem).vehicle === null, 'board-stage: een overgeslagen voertuig telt niet');
 }
 
+// F3c (#1485): vast op de fiets vlak bij het doel (een reling naast de brug in Bourtange): afstappen en lopen
+{
+  ok(L.dismountWhenStuck({ kind: 'fiets' }, 41) === true, 'vast op de fiets 41 m van het doel: afstappen');
+  ok(L.dismountWhenStuck({ kind: 'car' }, 60) === true, 'vast in de auto 60 m van het doel: uitstappen');
+  ok(L.dismountWhenStuck({ kind: 'fiets' }, 300) === false, 'ver van het doel: blijven zitten (de omweg-ladder)');
+  ok(L.dismountWhenStuck({ kind: 'sloep', boat: true }, 20) === false, 'een boot: niet in het water stappen');
+  ok(L.dismountWhenStuck({ kind: 'vliegtuig', plane: true }, 20) === false && L.dismountWhenStuck(null, 20) === false, 'vliegtuig en te voet: niets');
+  // gridPath: een gracht tussen de brug en het bolwerk, de enige droge doorgang om de punt van de gracht heen (zoals M30 in Bourtange)
+  const gracht = (x, y) => !(x > 20 && x < 30 && y < 50);            // water van x 20 tot 30, van boven tot y 50; daaronder land
+  const gp = L.gridPath({ x: 10, y: 10 }, { x: 40, y: 10 }, gracht, { cell: 1, pad: 50 });
+  ok(gp && gp.length > 85 && gp.length < 110, 'gridPath: om de punt van de gracht heen (ca. 95 m, hemelsbreed 30)', gp && Math.round(gp.length));
+  ok(gp && gp.pts.every((p) => gracht(p.x, p.y)), 'gridPath: elk punt van het pad ligt droog');
+  ok(gp && gp.pts.some((p) => p.y > 50), 'gridPath: het pad gaat onder de gracht door');
+  ok(L.gridPath({ x: 10, y: 10 }, { x: 40, y: 10 }, (x) => !(x > 20 && x < 30), { cell: 1, pad: 20 }) === null, 'gridPath: geen doorgang is eerlijk null');
+  ok(L.gridPath({ x: 0, y: 0 }, { x: 5000, y: 0 }, () => true) === null, 'gridPath: een te groot gebied rekent niet (maxCells)');
+  const open = L.gridPath({ x: 0, y: 0 }, { x: 30, y: 0 }, () => true, { cell: 1 });
+  ok(open && open.pts.length === 2 && Math.abs(open.length - 30) < 1.5, 'gridPath: vrij veld is een rechte lijn van twee punten');
+  const src = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'bot', 'bot.page.js'), 'utf8');
+  ok(src.includes('L.dismountWhenStuck(s.player.vehicle') && src.includes('mem.onFootUntil = s.t + 120'), 'de pagina stapt af in rescue() en blijft de rest van de stap te voet');
+  ok(src.includes('L.gridPath({ x: s.player.x, y: s.player.y }, s.target') && src.includes('mem.gridTried[gk] = true'), 'de pagina zoekt te voet eenmaal per doel een voetpad over droge cellen');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
