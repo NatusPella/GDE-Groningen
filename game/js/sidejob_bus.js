@@ -123,6 +123,38 @@ function depart(c) {
   return true;
 }
 
+// The front door on the kerb side of the bus (where passengers get in and out).
+function busDoor(v) {
+  return { x: v.x + Math.cos(v.angle) * (v.model.len / 2 - 1.2) - Math.sin(v.angle) * 1.6, y: v.y + Math.sin(v.angle) * (v.model.len / 2 - 1.2) + Math.cos(v.angle) * 1.6 };
+}
+
+// Kwaliteitsronde 0.70: the first round starts at the Hoofdstation with an empty bus. A few travellers wait at the first halte
+// and get in before you leave, so the first leg is not empty. Only when the bus is at that halte; true = there are some now.
+export const START_INSTAP_R = 40;
+export function startInstappers(c, rnd = Math.random) {
+  const d = c.data, v = c.vehicle, s = d.stops && d.stops[0];
+  d.startInstap = [];
+  if (!v || !s || !s.kerb || Math.hypot(v.x - s.x, v.y - s.y) > START_INSTAP_R) return false;
+  const n = 2 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2;
+    d.startInstap.push(c.track(spawnPed(c.world, s.kerb.x + Math.cos(a) * 1.2, s.kerb.y + Math.sin(a) * 1.2, 0)));
+  }
+  return true;
+}
+// Walks the waiting travellers of the first halte to the door while the bus stands; once it drives they are on board.
+export function stapStartIn(c, dt, inBus, speed) {
+  const d = c.data, world = c.world;
+  if (!d.startInstap || !d.startInstap.length) return;
+  if (inBus && speed > 1.5) { for (const ped of d.startInstap) removePed(world, ped); d.startInstap = []; return; }
+  const door = busDoor(c.vehicle);
+  d.startInstap = d.startInstap.filter((ped) => {
+    if (!pedAlive(world, ped)) return false;
+    if (walkPed(world, ped, door.x, door.y, 2.6, dt, 0.7)) { removePed(world, ped); return false; }
+    return true;
+  });
+}
+
 // De medespelers (plek 1 en hoger) die in deze bus zitten (coopFigures van coopnet.js; zonder samen spelen een lege lijst).
 export function aanBoordGasten(world, bus) {
   if (!world || !bus) return [];
@@ -181,7 +213,8 @@ export default {
     d.due = d.stops.map((s, i) => (i === 0 ? 0 : (t += legSeconds(map, d.stops[i - 1]) * slack)));
     d.dueEnd = t + legSeconds(map, d.stops[d.stops.length - 1]) * slack;
     c.timeLeft = null;
-    c.msg(c.streak ? `Nieuw rondje lijn 3. Volgende halte: ${d.stops[1].name}.` : `Lijn 3 vertrekt. Eerste halte: ${d.stops[1].name}.`, 3.2);
+    const instap = !c.streak && startInstappers(c); // the first round: travellers get in at the Hoofdstation
+    c.msg(c.streak ? `Nieuw rondje lijn 3. Volgende halte: ${d.stops[1].name}.` : `Lijn 3 vertrekt${instap ? `: bij ${d.stops[0].name} stappen reizigers in` : ''}. Eerste halte: ${d.stops[1].name}.`, 3.2);
   },
 
   needsVehicle: () => true,
@@ -196,6 +229,7 @@ export default {
     const due = d.next >= d.stops.length ? d.dueEnd : d.due[d.next];
     const late = d.clock - due;
     zetBusStrook(c, stop, late, vehicleSpeed(v));
+    stapStartIn(c, dt, inBus, vehicleSpeed(v));
 
     if (inBus) {
       if (d.prevSpeed != null && d.prevSpeed - v.speed > 3 && d.prevSpeed > 3 && world.time - d.hitAt > 1.2) {
@@ -244,7 +278,7 @@ export default {
       if (late <= LATE_OK) d.onTime++;
       if (!c.owner) { const pp = haltePop(stop.name, late); simHudPop(pp.tekst, pp.geluid); zetUitlegGezien(UITLEG_ID); } // #985
       c.msg(`${stop.line}${late > LATE_OK ? ` (${Math.round(late)} s te laat)` : ''}`, 3.6);
-      const door = { x: v.x + Math.cos(v.angle) * (v.model.len / 2 - 1.2) - Math.sin(v.angle) * 1.6, y: v.y + Math.sin(v.angle) * (v.model.len / 2 - 1.2) + Math.cos(v.angle) * 1.6 };
+      const door = busDoor(v);
       d.door = door;
       const out = Math.floor(Math.random() * 3);
       for (let i = 0; i < out; i++) {
@@ -320,6 +354,7 @@ export default {
 
   stop(c) {
     for (const ped of c.data.waiting || []) freePed(ped);
+    for (const ped of c.data.startInstap || []) freePed(ped);
     if (!c.owner) simHudTik(0, null);
     if (c.data.kolom) { c.removeMesh(c.data.kolom); c.data.kolom = null; }
   },

@@ -238,4 +238,21 @@ function wereld() {
   assert.strictEqual(C.busCoopValideerE(w, 2), false);
   assert.strictEqual(C.deurenGaanOpen(null), false);
 }
+// kwaliteitsronde 0.70: te vroeg weg betaalt de halte niet samen, en iedereen hoort waarom
+{
+  const { w, bus } = wereld();
+  const bc = C.busCoopStart(w, bus, 3);
+  bc.laatste = { board: 3, alight: 1 };
+  const geld0 = w.money;
+  assert.strictEqual(C.busCoopTeVroeg(w, bus), true);
+  assert.strictEqual(bc.laatste, null, 'de halte valt weg, de volgende betaalt hem niet');
+  assert.strictEqual(w.money, geld0); assert.strictEqual(w.deelden.length, 0, 'geen loon');
+  assert.ok(w.msgs.includes(C.BUSCOOP_TEKST.teVroeg), 'de chauffeur hoort het');
+  assert.deepStrictEqual(w.gmsgs.filter(([, t]) => t === C.BUSCOOP_TEKST.teVroeg).map(([sl]) => sl).sort(), [2, 3], 'de meespelers ook');
+  assert.strictEqual(C.busCoopTeVroeg(w, bus), false, 'niets te melden zonder openstaande halte');
+  const s = wereld(); s.w.coopFigures = {}; const solo = C.busCoopStart(s.w, s.bus, 2); solo.laatste = { board: 1, alight: 0 };
+  assert.strictEqual(C.busCoopTeVroeg(s.w, s.bus), false, 'solo: stil'); assert.strictEqual(s.w.msgs.length, 0);
+  const lijn = (await import('node:fs')).readFileSync(new URL('../../game/js/sidejob_lijn.js', import.meta.url), 'utf8');
+  assert.match(lijn, /e\.type === 'early'\) \{[^}]*busCoopTeVroeg\(c\.world, v\)/, 'de lijndienst meldt het bij een te vroeg vertrek');
+}
 console.log('buscoop_test ok');
