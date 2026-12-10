@@ -120,6 +120,7 @@ export const ACHIEVEMENTS = [
   { id: 'lopen_5', cat: 'tevoet', title: 'Wandelen op de Diepenring', desc: 'Loop in totaal 5 km', stat: 'walked', goal: 5000, unit: 'm' },
   { id: 'zwemmen', cat: 'tevoet', title: 'Kanaalzwemmer', desc: 'Zwem in totaal 250 meter', stat: 'swum', goal: 250, unit: 'm' },
   { id: 'kade_klim', cat: 'tevoet', title: 'Kadeklimmer', desc: 'Klim uit de Diepenring de kade op' },
+  { id: 'zelfverdediging', cat: 'tevoet', title: 'Zelfverdediging', desc: 'Win een ruzie op straat zonder dat er iemand doodgaat' },
 
   { id: 'ster_3', cat: 'politie', title: 'Bekend bij de politie', desc: 'Haal drie sterren', stat: 'maxWanted', goal: 3 },
   { id: 'ster_5', cat: 'politie', title: 'Heel Grunn zoekt je', desc: 'Haal vijf sterren', stat: 'maxWanted', goal: 5 },
