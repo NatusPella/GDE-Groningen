@@ -1409,6 +1409,7 @@ function hudStandVoor(v) {
     taak: set && set.taak ? set.taak : null, veldId, veld: PC.perceelDef(veldId) ? PC.perceelDef(veldId).naam : '',
     bezig: !!werk, voortgang: werk ? Math.min(1, werk.gedaan / (WT.KLAAR_AANDEEL * WT.totaalCellen(werk))) : 0, netjes: werk ? WT.fractieWerk(werk) : 0,
     snelheid: Math.abs(v.speed), band: band ? { ...band, vMax: band.vMax * farmSpeed(characterForActivity('farm')) } : null, bonus: shortLine(characterForActivity('farm'), 'farm'), diesel: M.brandstofPct(m), slijtage: m.slijtage || 0,
+    grond: set && set.taak === 'zaaien' ? B.vruchtbaarheid(getBoerderij(), veldId) : null,   // vruchtbaarheid in de strook bij het zaaien (audit landbouw 0.70)
     nodig: set ? WT.ontbreekt(set, rig, TOETS) : [], hef: rig.hef, pto: !!rig.pto, werktuig: !!rig.werktuig, lading, laadMax: imp && WT.WERKTUIG[imp.type] && WT.WERKTUIG[imp.type].vervoer ? 8000 : 0,
   };
 }

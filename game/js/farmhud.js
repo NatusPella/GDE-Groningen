@@ -54,7 +54,8 @@ export function hudModel(s) {
   }
   let nu;
   if (s.nodig && s.nodig.length) nu = `Nog nodig: ${s.nodig.join(' en ')}`;
-  else if (s.taak && !s.bezig) nu = `Rij het veld op en begin: ${naam.toLowerCase()}${s.bonus ? ' · ' + s.bonus : ''}`;
+  // de vruchtbaarheid van de grond bij het zaaien (audit landbouw 0.70: stond alleen in het paneel); onder 100% een ander gewas kiezen of bemesten
+  else if (s.taak && !s.bezig) nu = `Rij het veld op en begin: ${naam.toLowerCase()}${Number.isFinite(s.grond) ? ` · grond ${s.grond}%` : ''}${s.bonus ? ' · ' + s.bonus : ''}`;
   else if (s.taak) nu = staat === 'te' ? 'Gas terug: te hard werkt slordig' : staat === 'lang' ? 'Iets sneller: te langzaam werkt niet' : 'Goed bezig: blijf in de rij';
   else nu = s.lading ? 'Rij rustig naar de afnemer' : s.laadMax > 0 ? 'Lege aanhanger: laad de oogst bij je erf met {E}' : s.werktuig ? 'Rij naar een veld dat dit werk nodig heeft' : 'Koppel een werktuig met {E}';
   return {
@@ -70,7 +71,7 @@ export function hudModel(s) {
 // bleef 'Koppel een werktuig met E' staan nadat de aanhanger al gekoppeld was (de rest van de stand veranderde niet).
 export function hudSig(stand) {
   const band = stand.band;
-  return `${stand.taak || ''}|${stand.veld || ''}|${Math.round((stand.voortgang || 0) * 100)}|${stand.bezig ? 1 : 0}|${Math.round((stand.diesel || 0) * 100)}|${(stand.diesel || 0) <= 0.15 ? 1 : 0}|${Math.round((stand.snelheid || 0) * 3.6)}|${band ? `${band.vMin}-${band.vMax}` : ''}|${stand.lading ? Math.round(stand.lading.kg) : -1}|${stand.bonus || ''}|${stand.nodig ? stand.nodig.join(',') : ''}|${stand.laadMax > 0 ? 1 : 0}|${stand.werktuig ? 1 : 0}`;
+  return `${stand.taak || ''}|${stand.veld || ''}|${Math.round((stand.voortgang || 0) * 100)}|${stand.bezig ? 1 : 0}|${Math.round((stand.diesel || 0) * 100)}|${(stand.diesel || 0) <= 0.15 ? 1 : 0}|${Math.round((stand.snelheid || 0) * 3.6)}|${band ? `${band.vMin}-${band.vMax}` : ''}|${stand.lading ? Math.round(stand.lading.kg) : -1}|${stand.bonus || ''}|${stand.nodig ? stand.nodig.join(',') : ''}|${stand.laadMax > 0 ? 1 : 0}|${stand.werktuig ? 1 : 0}|${Number.isFinite(stand.grond) ? stand.grond : ''}`;
 }
 let rawSig = '';
 // Elk beeld (boerderijwereld.js): toont of verbergt de strook en schrijft alleen bij een verschil.
