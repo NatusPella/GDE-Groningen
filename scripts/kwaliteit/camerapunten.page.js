@@ -40,21 +40,30 @@ async function kpMain() {
   for (let i = 0; i < 60 && !document.body.classList.contains('game-started'); i++) await sleep(500);
   const filmpjes = punten.filter((p) => p.soort === 'filmpje').sort((a, b) => a.t - b.t);
   let film = false;
-  if (filmpjes.length) for (let i = 0; i < 160 && !film; i++) { film = !!(M.cine.isCinematicActive && M.cine.isCinematicActive()); if (!film) await sleep(250); }
+  let filmWacht = 0;
+  if (filmpjes.length) for (; filmWacht < 720 && !film; filmWacht++) { film = !!(M.cine.isCinematicActive && M.cine.isCinematicActive()); if (!film) await sleep(250); }
+  const filmStaat = () => JSON.stringify({ wacht: filmWacht, gezien: film, actief: !!(M.cine.isCinematicActive && M.cine.isCinematicActive()), gestart: window.__openingFilmGestart || 0, stap: window.__story && window.__story.current() });
   // de virtuele klok begint op de wandklok van nu: het spel kreeg tot hier echte beelden, zo is de eerste vaste stap geen negatieve dt.
   // De film volgt vanaf hier die klok (cinematics.js cineNow), niet de wandklok; dat maakte de twee filmbeelden onstabiel (borging #1460).
   if (!ST.virtual) ST.vnow = rt.now();
   installVirtualTime();
   window.__clip = clipApi;
+  // De wolken drijven met de som van alle dt sinds de start (cloud3d.js u.wind, u.angle), dus met het aantal beelden dat het laden en de settles
+  // kostten: onder last stonden ze in elke run anders (filmpje-opening-a, stad; F4f #1460). Vast op een stand: alleen het object in het geheugen.
+  try {
+    const wl = window.__scene3d && window.__scene3d.scene.getObjectByName('wolken');
+    if (wl) for (const [k, v] of [['wind', 0.25], ['angle', 0]]) Object.defineProperty(wl.userData, k, { get: () => v, set: () => {}, configurable: true });
+    else logc('let op: geen wolkenlaag gevonden');
+  } catch (e) { logc('wolken niet vast: ' + e.message); }
   for (const p of filmpjes) {
     const t0 = rt.now();
     try {
-      if (!film || !M.cine.isCinematicActive()) throw new Error('geen openingsfilmpje actief');
+      if (!film || !M.cine.isCinematicActive()) throw new Error('geen openingsfilmpje actief ' + filmStaat());
       // eerst de tegels rond het filmshot laden: zonder dat ontbrak in één run van de vier de Martinitoren zelf (borging2)
       // de filmtijd blijft daarbij op p.t (anders laadt hij rond een later shot); max. 1200 beelden
       let bez = 0, kalm = 0;
       for (; bez < 1200 && kalm < 30; bez++) { M.cine.setCinematicTime(p.t); await advance({ capture: false }); kalm = pending().total === 0 && verVol() === 0 ? kalm + 1 : 0; if (bez % 4 === 3) await sleep(8); }
-      logc('tegels ' + p.id + ': ' + bez + ' beelden, nog ' + pending().total);
+      logc('tegels ' + p.id + ': ' + bez + ' beelden, nog ' + pending().total + ', film ' + filmStaat());
       // dan tijd en willekeur vast per beeld: wat er tot hier gebeurde (laden, het begin van de film op de wandklok) telt niet mee
       if (DF && DF.reseedAutoplay) DF.reseedAutoplay();
       M.cine.setCinematicTime(p.t);
@@ -144,6 +153,26 @@ async function kpMain() {
     ud.stillT = 0; ud.qSM = AS.createAnimState('idle'); ud.qBlendFrom = null;
   };
 
+  // De verhaalstand vast (F4f, #1460): na de opening zijn "De flat is nog kaal" (h1x-flat) en "Rij naar de Vismarkt" (h1-vismarkt) reizen,
+  // af zodra de speler er is en het aankomstgesprek klaar is. Dat gesprek loopt op de wandklok (storyreis.js talking), dus onder last was
+  // de stap bij het pauzemenu in de ene run al af (volgende stap M01, een andere route op de minikaart) en in de andere nog niet. Daarom
+  // ronden we die stappen hier af zoals het verhaalpaneel doet (storyApi.complete, zonder sprong of klok) tot K.verhaalTot de huidige is:
+  // een missie, die rondt niet vanzelf af. Dan tonen het pauzemenu, de kaart en de minikaart elke run hetzelfde doel.
+  if (K.verhaalTot && window.__story) {
+    const nu = () => { const c = window.__story.current(); return c && c.id ? c : null; };
+    const gedaan = [];
+    for (let i = 0; i < 12; i++) {
+      const c = nu();
+      if (!c || c.id === K.verhaalTot || c.kind === 'mission') break;
+      if (!window.__story.complete()) break;
+      gedaan.push(c.id);
+      for (let k = 0; k < 6; k++) await advance({ capture: false });
+    }
+    uit.verhaal = { tot: K.verhaalTot, stap: nu() && nu().id, afgerond: gedaan };
+    logc('verhaal: ' + JSON.stringify(uit.verhaal));
+    if (!nu() || nu().id !== K.verhaalTot) logc('let op: het verhaal kwam niet bij ' + K.verhaalTot);
+  }
+
   for (const p of punten) {
     if (p.soort === 'filmpje') continue;
     const t0 = rt.now();
@@ -212,6 +241,18 @@ async function kpMain() {
         placePlayer(d.x, d.y, 0);
         hud(false);
         await rustig(p.id + ' (plek)');
+        // F4f (#1460): de losse kit op een plek zonder pand in zijn voetafdruk. Op de terugvalplek stond een echt pand: zijn gevel stond in de
+        // ene run midden in het Loket en in de andere niet (wanneer de wereld hem wegliet hing van het streamen af). De regressie toetst de set.
+        const BS = await import('/js/binnenset.js'), PG = await import('/js/pedgeom.js');
+        const dm = BS.SET_DIMS[p.set];
+        let verschoven = 0;
+        if (dm) {
+          const R = Math.hypot(dm.w / 2, dm.d / 2) + 2;
+          const vrij = (x, y) => { for (let i = -R; i <= R; i += 1.5) for (let j = -R; j <= R; j += 1.5) if (i * i + j * j <= R * R && PG.isInsideBuilding(world.map, x + i, y + j)) return false; return true; };
+          const plek = vrij(d.x, d.y) ? null : BS.findSetSpot(d.x, d.y, vrij);
+          if (!vrij(d.x, d.y) && !plek) throw new Error('geen vrije plek voor de set ' + p.set + ' bij de terugvalplek');
+          if (plek) { verschoven = Math.round(plek.moved); placePlayer(plek.x, plek.y, 0); await rustig(p.id + ' (vrije plek)'); }
+        }
         const SS = await import('/js/stagesets.js');
         // de losse kit (noReal): het echte pand eromheen tekent zijn gevel over de kamercamera heen; de kit is overal gelijk
         const set = SS.buildStageSet(world, p.set, player, null, { noReal: p.echt !== true });
@@ -222,8 +263,19 @@ async function kpMain() {
         const pose = SS.stageSetCamera(set);
         if (!pose) throw new Error('set ' + p.set + ' heeft geen kamercamera');
         cam(pose.position, pose.lookAt, pose.fov || 50);
-        for (let k = 0; k < NA; k++) { SS.updateStageSet(set, 1 / 60); await advance({ capture: false }); }
-        extra = { set: p.set, echt: !!set.real };
+        // F4f: Tessa (de metgezel) liep in de ene run in de rij en stond in de andere bij het loket: ze volgt de speler op de wandklok van de
+        // settle. Zij staat buiten de kamer (de wanden houden haar uit beeld); de mensen van de set zelf lopen op set.t en zijn vast.
+        const maat = world.companion;
+        const weg = () => { if (maat && !maat.inVehicle) { maat.x = player.x + 60; maat.y = player.y + 60; maat.vx = 0; maat.vy = 0; } };
+        // en de speler zelf (in deze sets Tessa, rood shirt) op de plek van de set (layout.hold) met een bevroren pose: zijn hoek en zijn
+        // idle-gebaar hingen af van hoe lang de settle duurde (de ene run met de rug naar de camera, de andere naar het loket)
+        const h = set.layout && set.layout.hold;
+        const vast = () => { if (h) { player.x = h.x; player.y = h.y; player.angle = h.angle || 0; player.vx = 0; player.vy = 0; } };
+        vast(); await advance({ capture: false });
+        const zelf = (() => { const sc = window.__scene3d; if (!sc) return null; const v = new sc.THREE.Vector3(); let best = null, bd = 1.5; sc.scene.traverse((o) => { if (o.userData && o.userData.qState && o.userData.qRig) { o.getWorldPosition(v); const dd = Math.hypot(v.x - player.x, v.z - player.y); /* three: x = x, z = y van de kaart, y = hoogte */ if (dd < bd) { bd = dd; best = o; } } }); return best; })();
+        for (let k = 0; k < NA; k++) { weg(); vast(); if (zelf) bevries(zelf); SS.updateStageSet(set, 1 / 60); await advance({ capture: false }); }
+        weg(); vast(); if (zelf) bevries(zelf); await advance({ capture: false });
+        extra = { set: p.set, echt: !!set.real, verschoven };
       } else if (p.soort === 'akker') {
         // borging (#1460): een akker met arbeiders. Hoeve Zeldenrust (de schenking van #1373) met personeel; alle percelen op 'personeel',
         // één speldag verder zodat het dagschema van farmstaff.js werk heeft (staffDayTick via bezitlive.dayTick, zoals in het spel), en de

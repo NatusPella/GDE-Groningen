@@ -134,7 +134,7 @@ async function main(argv) {
     if (!fs.existsSync(path.join(gameDir, 'index.html'))) { log(`geen gestagede game in ${gameDir} (--game-dir= of GDE_GAME_DIR)`); return 2; }
     let electron;
     try { electron = R.findElectron(ROOT); } catch (e) { log(e.message); return 4; }
-    const kp = { punten: cfg.punten, only, klok: cfg.klok, weer: cfg.weer, dag: cfg.dag, naSettle: cfg.naSettle };
+    const kp = { punten: cfg.punten, only, klok: cfg.klok, weer: cfg.weer, dag: cfg.dag, naSettle: cfg.naSettle, verhaalTot: cfg.verhaalTot || null };
     const lib = fs.readFileSync(path.join(ROOT, 'scripts', 'trailer', 'lib', 'clip.page.js'), 'utf8');
     const page = fs.readFileSync(path.join(HERE, 'camerapunten.page.js'), 'utf8');
     const script = path.join(out, '_page.js');
