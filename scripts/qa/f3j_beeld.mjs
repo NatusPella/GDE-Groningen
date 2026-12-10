@@ -4,6 +4,7 @@
 //   motorschaduw: de motor op 200+ km/u; per beeld de afstand van blob, schaduwkaartpas en zonnecentrum tot de motor (alles in meters)
 //   beppebezoek:  een volledig eerste bezoek aan Beppe via de deur (E), elke regel tot zijn stem klaar is, dan E
 //   eersterit:    de opening zonder overslaan, daarna samen in de auto: speelt het ritgesprek (L16-L21) wel of niet
+//                 (--url-flags=oudeopening: de oude opening, die L16-L21 al in de keuken speelt)
 // Omgeving: GDE_GAME_DIR=<gestagede game-map>, ELECTRON_EXE=<pad>. Zet --out binnen de eigen worktree (sandbox). Neemt een slot uit
 // ~/gde-locks (electron-1..3) en ruimt het altijd op.
 import fs from 'node:fs';
@@ -45,6 +46,7 @@ const flags = ['.', '--no-sandbox', '--in-process-gpu', '--windowed', '--stil', 
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
   `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`];
 if (PAGE !== 'motorschaduw') flags.push('--audio-graph'); // de stemmen lopen door de geluidsgraaf (gedempte uitgang)
+if (arg('url-flags')) flags.push(`--url-flags=${arg('url-flags')}`); // bv. oudeopening: de terugval voor de film
 const r = spawnSync(electron, flags, { cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: Number(arg('minutes', 15)) * 60 * 1000, killSignal: 'SIGKILL' });
 if (r.error) console.error('Electron starten mislukt:', r.error.message);
 fs.writeFileSync(path.join(OUT, 'run.log'), `${r.stdout || ''}\n${r.stderr || ''}`);

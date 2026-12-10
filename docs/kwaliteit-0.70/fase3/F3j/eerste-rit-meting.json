@@ -1,0 +1,89 @@
+{
+ "oudeOpening": {
+  "opening": {
+   "film": 0,
+   "duurS": 146,
+   "ritRegelsGehoord": "6/6",
+   "subs": 28,
+   "stemmen": 29
+  },
+  "rit": {
+   "heard": [
+    "opening-rit"
+   ],
+   "stapNaOpening": {
+    "id": "h1x-flat",
+    "kind": "activity",
+    "title": "De flat is nog kaal"
+   },
+   "stap": {
+    "id": "h1-vismarkt",
+    "kind": "activity",
+    "title": "Langs de Vismarkt"
+   },
+   "eligible": [
+    "opening-rit"
+   ],
+   "tessaIn": true,
+   "ikIn": true,
+   "weerIn": 1,
+   "samen": true,
+   "quiet": false,
+   "ride": 3.4,
+   "regels": [],
+   "ritgesprekGespeeld": false,
+   "ritRegelsInAuto": "0/6",
+   "eligibleNa": [
+    "opening-rit"
+   ],
+   "heardNa": [
+    "opening-rit"
+   ]
+  },
+  "stemmenTotaal": 39
+ },
+ "film": {
+  "opening": {
+   "film": 1,
+   "duurS": 128,
+   "ritRegelsGehoord": "0/6",
+   "subs": 0,
+   "stemmen": 25
+  },
+  "rit": {
+   "heard": [],
+   "stapNaOpening": {
+    "id": "h1x-flat",
+    "kind": "activity",
+    "title": "De flat is nog kaal"
+   },
+   "stap": {
+    "id": "h1-vismarkt",
+    "kind": "activity",
+    "title": "Langs de Vismarkt"
+   },
+   "eligible": [
+    "opening-rit"
+   ],
+   "tessaIn": true,
+   "ikIn": true,
+   "weerIn": 1,
+   "samen": true,
+   "quiet": true,
+   "ride": 13.1,
+   "regels": [
+    "opening-rit: Zonder bank blijft er één weg over: een wedstrijd."
+   ],
+   "ritgesprekGespeeld": true,
+   "ritRegelsInAuto": "1/6",
+   "eligibleNa": [
+    "opening-rit"
+   ],
+   "heardNa": [
+    "opening-rit"
+   ]
+  },
+  "stemmenTotaal": 37
+ },
+ "conclusie": "Oude opening markeert opening-rit als gehoord (6/6 in de keuken), eerste rit speelt 0/6. Na de film is niets gehoord en speelt de rit het gesprek af, daarna gehoord. Geen bug."
+}
