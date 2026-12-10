@@ -15,7 +15,11 @@
 //
 // The layout (stageSetLayout) is pure and tested; drawing needs three.js and the scene.
 import * as THREE from 'three';
-import { getScene } from './scene3d.js';
+import { getScene, warmProgramsOf, objectGpuReady } from './scene3d.js';
+import { START } from './cutsceneready.js';
+import { registerNoticeHold } from './notifyqueue.js';
+import { registerNarrative } from './narrative.js';
+import { devWarn } from './devwarn.js';
 import { buildOffice, buildServerRoom } from './office3d.js';
 import { buildLoket, LOKET } from './loket3d.js';
 import { loketRij, loketRijAnim } from './akte1_plan.js';
@@ -52,6 +56,44 @@ export function stageSetLayout(kind, player) {
   if (kind === 'loket') return { kind, x: x + 0.8, y, hold: { x, y, angle: 0 }, facing: 0 };
   if (kind === 'omakeuken') return { kind, x: x + 0.6, y, hold: { x, y, angle: 0 }, facing: 0 };
   return { kind, x, y, hold: null, facing: 0 };
+}
+
+// F4c (#1460): de figuren van een set (puur bouwwerk, nog niet in de scène). Gedeeld door buildStageSet en prepareStageSet.
+function setPeople(kind, variant = null) {
+  const people = [];
+  if (kind === 'kantoor') {
+    // the account manager behind the desk (local 3.25 / -0.4), a colleague at work
+    people.push({ mesh: buildPerson('accountmanager', [3.25, -0.4], Math.PI), anim: () => 'talk', gaze: 0 });
+    people.push({ mesh: buildPerson('student', [1.2, 2.4], 250 * Math.PI / 180), anim: (t) => (Math.sin(t * 0.8) > 0 ? 'phone' : 'look'), gaze: 0 });
+  } else if (kind === 'loket') {
+    // the clerk behind the middle window, and one person still in the queue
+    people.push({ mesh: buildPerson('loketbediende', [LOKET.clerkU, 0], Math.PI), anim: () => 'talk', gaze: 0 });
+    people.push({ mesh: buildPerson('student', [-2.7, 2.5], 0.4), anim: (t) => (Math.sin(t * 0.6) > 0 ? 'phone' : 'idle'), gaze: 0 });
+    // AAA akte 1 (M03): de rij zelf, zes mensen die wachten (akte1_plan.js loketRij): vier voor je, twee achter je
+    for (const q of loketRij()) {
+      const m = buildPersonMesh(q.shirt, q.skin, { seed: q.seed, variant: q.variant });
+      m.position.set(q.u, 0, q.v);
+      m.rotation.y = -q.face;
+      people.push({ mesh: m, anim: (t) => loketRijAnim(q, t), gaze: 0 });
+    }
+  } else if (kind === 'omakeuken') {
+    // Oma at the stove (she keeps an eye on the pan), Mem at the table
+    people.push({ mesh: buildPerson('trijntje', [OMA_KEUKEN.stoveU - 0.85, 0.5], 0), anim: () => 'talk', gaze: 0 });
+    people.push({ mesh: buildPerson('mem', [OMA_KEUKEN.tableU + 0.2, -1.75], -0.7), anim: (t) => (Math.sin(t * 0.7) > 0.2 ? 'talk' : 'idle'), gaze: 0 });
+  }
+  if (isRoomKind(kind)) {
+    // figuren op hun plek in de kamer (roomspec.js houdt ze uit het meubilair)
+    ((variant && ROOMS[kind].varianten && ROOMS[kind].varianten[variant]) || ROOMS[kind].npcs).forEach((q, i) => people.push({ mesh: buildPerson(q.key, [q.u, q.v], q.face), anim: (t) => (i === 0 ? 'talk' : (Math.sin(t * 0.7 + i) > 0.2 ? 'talk' : 'idle')), gaze: 0 }));
+  }
+  return people;
+}
+
+// De losse kamer van een set op `layout`, op vloerhoogte `base`.
+function setKit(kind, layout, base) {
+  return isRoomKind(kind) ? buildRoom(kind, layout.x, layout.y, base) : kind === 'kantoor' ? buildOffice(layout.x, layout.y, base)
+    : kind === 'serverkamer' ? buildServerRoom(layout.x, layout.y, base)
+      : kind === 'loket' ? buildLoket(layout.x, layout.y, base)
+        : buildOmaKitchen(layout.x, layout.y, base);
 }
 
 function buildPerson(key, at, face) {
@@ -133,58 +175,51 @@ export function buildStageSet(world, kind, player, targetScene = null, opts = {}
     }
     if (fit) base = fit.z;
   }
-  const people = [];
-  if (kind === 'kantoor') {
-    // the account manager behind the desk (local 3.25 / -0.4), a colleague at work
-    people.push({ mesh: buildPerson('accountmanager', [3.25, -0.4], Math.PI), anim: () => 'talk', gaze: 0 });
-    people.push({ mesh: buildPerson('student', [1.2, 2.4], 250 * Math.PI / 180), anim: (t) => (Math.sin(t * 0.8) > 0 ? 'phone' : 'look'), gaze: 0 });
-  } else if (kind === 'loket') {
-    // the clerk behind the middle window, and one person still in the queue
-    people.push({ mesh: buildPerson('loketbediende', [LOKET.clerkU, 0], Math.PI), anim: () => 'talk', gaze: 0 });
-    people.push({ mesh: buildPerson('student', [-2.7, 2.5], 0.4), anim: (t) => (Math.sin(t * 0.6) > 0 ? 'phone' : 'idle'), gaze: 0 });
-    // AAA akte 1 (M03): de rij zelf, zes mensen die wachten (akte1_plan.js loketRij): vier voor je, twee achter je
-    for (const q of loketRij()) {
-      const m = buildPersonMesh(q.shirt, q.skin, { seed: q.seed, variant: q.variant });
-      m.position.set(q.u, 0, q.v);
-      m.rotation.y = -q.face;
-      people.push({ mesh: m, anim: (t) => loketRijAnim(q, t), gaze: 0 });
-    }
-  } else if (kind === 'omakeuken') {
-    // Oma at the stove (she keeps an eye on the pan), Mem at the table
-    people.push({ mesh: buildPerson('trijntje', [OMA_KEUKEN.stoveU - 0.85, 0.5], 0), anim: () => 'talk', gaze: 0 });
-    people.push({ mesh: buildPerson('mem', [OMA_KEUKEN.tableU + 0.2, -1.75], -0.7), anim: (t) => (Math.sin(t * 0.7) > 0.2 ? 'talk' : 'idle'), gaze: 0 });
-  }
-  if (isRoomKind(kind)) {
-    // figuren op hun plek in de kamer (roomspec.js houdt ze uit het meubilair)
-    ((opts.variant && ROOMS[kind].varianten && ROOMS[kind].varianten[opts.variant]) || ROOMS[kind].npcs).forEach((q, i) => people.push({ mesh: buildPerson(q.key, [q.u, q.v], q.face), anim: (t) => (i === 0 ? 'talk' : (Math.sin(t * 0.7 + i) > 0.2 ? 'talk' : 'idle')), gaze: 0 }));
-  }
+  const people = setPeople(kind, opts.variant || null);
   // echte-wereld-set (realsets.js): een kamer in een ECHT pand bij de speler, met de figuren van deze stap erin, en de speler daarheen; past er
   // geen pand of is er geen interieur (of een testscène zonder wereld), dan de losse kamer hieronder, met een logregel
   const real = (!targetScene || opts.real === true) && !opts.noReal && isRealSet(kind) ? realStage(world, kind, player, layout, people, opts.realDeps || null) : null;
   if (!real && noKit) { for (const p of people) disposePerson(p.mesh); return null; }
-  const kit = real ? { group: real.kitGroup } : isRoomKind(kind) ? buildRoom(kind, layout.x, layout.y, base) : kind === 'kantoor' ? buildOffice(layout.x, layout.y, base)
-    : kind === 'serverkamer' ? buildServerRoom(layout.x, layout.y, base)
-      : kind === 'loket' ? buildLoket(layout.x, layout.y, base)
-        : buildOmaKitchen(layout.x, layout.y, base);
+  const kit = real ? { group: real.kitGroup } : setKit(kind, layout, base);
   const group = new THREE.Group();
   group.add(kit.group);
   for (const p of people) kit.group.add(p.mesh);
-  if (real) {
-    scene.add(group);
-    fadeIntoSet();
-    return { kind, layout: real.layout, base: real.base, variant: opts.variant || null, group, kit, people, t: 0, hold: real.layout.hold, shift: real.shift, zone: false, real: real.handle };
-  }
-  scene.add(group);
-  fadeIntoSet();
-  // echt binnen: de wereld blijft buiten de kamer (voetgangers, verkeer en losse props wijken; de sweep ruimt ze op)
-  const zone = setClearZone(kind, layout);
-  if (zone) addClearZone(zone.id, zone.pts, zone.r, zone.closed);
-  // en de vaste wereldlagen (meubilair, bomen, stadsprops, lantaarns) tekenen niets binnen de kamer (interiorisolation.js)
-  const fp = setFootprint(kind, layout), dim = SET_DIMS[kind];
-  // floor (F3p): de kamer heeft een eigen vloer op `base`; de straatlagen eronder (wegdek, stoep, markering) snijden zich ook weg
-  if (fp) openInteriorVolume('binnenset', { ...volumeOfRoom(fp.cx, fp.cy, fp.hw, fp.hd, 0, base + CUT_FLOOR, base + dim.h + 0.4), floor: base });
-  return { kind, layout, base, variant: opts.variant || null, group, kit, people, t: 0, hold: layout.hold, shift, zone: !!zone };
+  const set = real
+    ? { kind, layout: real.layout, base: real.base, variant: opts.variant || null, group, kit, people, t: 0, hold: real.layout.hold, shift: real.shift, zone: false, real: real.handle }
+    : { kind, layout, base, variant: opts.variant || null, group, kit, people, t: 0, hold: layout.hold, shift, zone: false };
+  set.scene = scene;
+  set.onShow = typeof opts.onShow === 'function' ? opts.onShow : null;
+  set.shown = false;
+  // F4c: de overgang naar binnen (fadeIntoSet). Zonder DOM (test), met een eigen scène of op verzoek (opts.fade: false, de toast van M16 die zelf een
+  // cutscene start met een eigen poort) staat de set er meteen.
+  if (opts.fade !== false && !targetScene && fadeIntoSet(set)) return set;
+  showSet(set);
+  return set;
 }
+
+// De set neerzetten: in de scène, en voor de losse kamer de lege zone en het binnenvolume (de wereld wijkt en tekent niets in de kamer).
+// Bij de overgang gebeurt dit pas onder volledig zwart, zodat je de kamer niet tijdens de duik ziet verschijnen.
+function showSet(set) {
+  if (!set || set.shown || !set.kit) return;
+  set.shown = true;
+  set.scene.add(set.group);
+  if (!set.real) {
+    const { kind, layout, base } = set;
+    // echt binnen: de wereld blijft buiten de kamer (voetgangers, verkeer en losse props wijken; de sweep ruimt ze op)
+    const zone = setClearZone(kind, layout);
+    if (zone) addClearZone(zone.id, zone.pts, zone.r, zone.closed);
+    set.zone = !!zone;
+    // en de vaste wereldlagen (meubilair, bomen, stadsprops, lantaarns) tekenen niets binnen de kamer (interiorisolation.js)
+    const fp = setFootprint(kind, layout), dim = SET_DIMS[kind];
+    // floor (F3p): de kamer heeft een eigen vloer op `base`; de straatlagen eronder (wegdek, stoep, markering) snijden zich ook weg
+    if (fp) openInteriorVolume('binnenset', { ...volumeOfRoom(fp.cx, fp.cy, fp.hw, fp.hd, 0, base + CUT_FLOOR, base + dim.h + 0.4), floor: base });
+  }
+  if (set.onShow) { try { set.onShow(set); } catch (e) { devWarn('stagesets', e); } }
+}
+
+// Staat de set er (en mag de missie de speler erin houden en de kamercamera nemen)? Tijdens de duik naar zwart nog niet: de speler blijft
+// tot het zwart staat waar hij was, anders zag je hem tijdens de duik naar de stoel springen.
+export function stageSetShown(set) { return !!(set && set.shown); }
 
 // Every frame: the server room's leds and the people in the room live.
 export function updateStageSet(set, dt) {
@@ -236,6 +271,7 @@ export function stageSetBinnen(set) {
 
 export function disposeStageSet(set) {
   if (!set) return;
+  endSetFade(set);
   if (set.zone) { removeClearZone('binnenset'); set.zone = false; }
   if (set.real) {
     // echt pand: de speler komt terug op zijn beginplek (of vlak buiten de deur) en het pand valt onder de gewone afstandsregels
@@ -253,7 +289,7 @@ export function disposeStageSet(set) {
     h.release();
     set.real = null;
   }
-  closeInteriorVolume('binnenset');
+  if (set.shown) closeInteriorVolume('binnenset'); // een set die nooit stond (weg tijdens de duik) heeft geen volume geopend
   if (set.kit && typeof set.kit.dispose === 'function') set.kit.dispose();
   for (const p of set.people) disposePerson(p.mesh);
   set.group.removeFromParent();
@@ -261,24 +297,132 @@ export function disposeStageSet(set) {
   set.kit = null;
 }
 
-// #955: the transition indoors: a short fade from black into the room, under the HUD
-// (z-index 12, the choice panel sits at 15). Without a DOM (test) nothing happens.
+// #955: the transition indoors, under the HUD (z-index 12, the choice panel sits at 15). Without a DOM (test) nothing happens.
+// F4c (#1460): eerst sprong het beeld hard naar zwart en vervaagde dan (0,45 s). Nu dezelfde regel als het begin van een cutscene (cutsceneready.js
+// START): een duik uit het laatste spelbeeld (fadeOutMs), onder volledig zwart komt de set neer en de speler op zijn plek, het zwart blijft
+// minstens minBlackMs en tot de shaders en texturen van de set klaar zijn (scene3d.js objectGpuReady; hoogstens maxBlackMs), dan terug (fadeInMs).
+// Nooit een duik die halverwege omkeert (flits). Is de set in de stap ervoor voorbereid (prepareStageSet), dan is hij meteen klaar: kort zwart.
+// De set komt pas neer als het zwart ook echt dicht is (k, de gemeten dekking van de laag): de CSS-overgang begint pas bij het volgende beeld en
+// een traag beeld rekt hem op (gemeten in Electron: op de klok alleen stond de kamer er al bij 76 % zwart). maxOutLagMs: hoogstens zoveel later toch.
+export const SET_FADE = Object.freeze({ fadeOutMs: START.fadeOutMs, fadeInMs: START.fadeInMs, minBlackMs: START.minBlackMs, maxBlackMs: 3000, closedK: 0.98, maxOutLagMs: 400 });
+export function setFadeStart(now) { return { phase: 'out', t0: now, blackAt: 0, inAt: 0 }; }
+// Puur: een stap van de overgang. ready: de set staat en zijn shaders zijn klaar; k: de dekking van de zwarte laag nu (0-1; zonder meting 1).
+// Geeft 'show' (zet de set neer: het beeld is net helemaal zwart), 'in' (begin terug uit zwart), 'done' (klaar) of null (niets te doen).
+export function setFadeStep(f, now, ready, p = SET_FADE, k = 1) {
+  if (!f) return null;
+  if (f.phase === 'out') {
+    const t = now - f.t0;
+    if (t < p.fadeOutMs || (!(k >= p.closedK) && t < p.fadeOutMs + p.maxOutLagMs)) return null;
+    f.phase = 'black'; f.blackAt = now;
+    return 'show';
+  }
+  if (f.phase === 'black') {
+    const held = now - f.blackAt;
+    if (!((ready && held >= p.minBlackMs) || held >= p.maxBlackMs)) return null;
+    f.phase = 'in'; f.inAt = now;
+    return 'in';
+  }
+  if (f.phase === 'in' && now - f.inAt >= p.fadeInMs) { f.phase = 'done'; return 'done'; }
+  return null;
+}
+
 let fadeEl = null;
-function fadeIntoSet() {
-  if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return;
+let fading = null; // de set waarvan de overgang nu loopt
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const hasDom = () => typeof document !== 'undefined' && !!document.body && typeof document.createElement === 'function' && typeof requestAnimationFrame === 'function';
+function fadeTo(k, ms) {
   try {
     if (!fadeEl) {
       fadeEl = document.createElement('div');
       fadeEl.id = 'stage-set-fade';
       fadeEl.style.cssText = 'position:fixed;inset:0;z-index:12;background:var(--ds-c-glas);opacity:0;pointer-events:none';
       document.body.appendChild(fadeEl);
+      void getComputedStyle(fadeEl).opacity; // eerst de begintoestand (0) vastleggen: anders sprong de allereerste duik zonder overgang naar zwart
     }
-    fadeEl.style.transition = 'none';
-    fadeEl.style.opacity = '1';
-    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f) => setTimeout(f, 16);
-    raf(() => {
-      fadeEl.style.transition = 'opacity .45s';
-      fadeEl.style.opacity = '0';
-    });
-  } catch (e) { /* no DOM: the room works without the transition too */ }
+    // linear: een ease-curve gaf in een traag beeld (47 ms) een stap van bijna de helft naar zwart
+    fadeEl.style.transition = `opacity ${Math.max(0, ms)}ms linear`;
+    fadeEl.style.opacity = String(k);
+  } catch (e) { devWarn('stagesets', e); /* zonder DOM werkt de kamer ook */ }
+}
+const fadeLevel = () => { try { return fadeEl ? Number(getComputedStyle(fadeEl).opacity) : 1; } catch (e) { return 1; } };
+// Begint de overgang; false zonder DOM (dan zet de aanroeper de set meteen neer).
+function fadeIntoSet(set) {
+  if (!hasDom()) return false;
+  // de shaders van de set alvast (buiten de scène) laten compileren en linken, tijdens de duik
+  try { warmProgramsOf(set.group); } catch (e) { devWarn('stagesets', e); }
+  if (fading && fading !== set) endSetFade(fading, false);
+  fading = set;
+  set.fade = setFadeStart(nowMs());
+  fadeTo(1, SET_FADE.fadeOutMs);
+  const tick = () => {
+    if (fading !== set || !set.fade || !set.kit) return;
+    let r = null;
+    try { r = setFadeStep(set.fade, nowMs(), set.shown && objectGpuReady(set.group), SET_FADE, set.fade.phase === 'out' ? fadeLevel() : 1); } catch (e) {
+      // een fout in de meting: de set staat er toch en het beeld komt terug (nooit zwart blijven hangen)
+      devWarn('stagesets', e); showSet(set); endSetFade(set); releasePreparedSet(); return;
+    }
+    if (r === 'show') showSet(set);
+    if (r === 'in') fadeTo(0, SET_FADE.fadeInMs);
+    if (r === 'done') { fading = null; releasePreparedSet(); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return true;
+}
+// De overgang stopt (de set gaat weg, of een nieuwe set neemt hem over): het zwart gaat terug, tenzij een volgende set het overneemt.
+function endSetFade(set, back = true) {
+  if (!set || fading !== set) return;
+  fading = null;
+  set.fade = null;
+  if (back) fadeTo(0, SET_FADE.fadeInMs);
+}
+// Loopt er een overgang naar binnen? Meldingen die niet bij de scène horen wachten zolang (notifyqueue.js hold 'binnenset'), en een kaart die
+// al staat stapt opzij (narrative.js heldBack, kind 'set').
+export const stageSetFading = () => !!fading;
+registerNoticeHold('binnenset', stageSetFading);
+registerNarrative('set', { active: stageSetFading });
+
+// F4c: de set van de VOLGENDE stap alvast voorbereiden, zoals cutscenehost.js prepareScript voor een cutscene (F4b): de kamer en de figuren
+// worden buiten de scène gebouwd en hun shaders gelinkt terwijl de speler er nog heen loopt. De kopie blijft tot de overgang klaar is (dan
+// houdt de echte set de programma's vast) of hoogstens PREPARE_KEEP_MS. Lokaal per speler, alleen beeld.
+export const PREPARE_KEEP_MS = 120000;
+let preparedSet = null; // { key, group, kit, people, timer }
+export const preparedStageSet = () => (preparedSet ? preparedSet.key : null);
+function releasePreparedSet() {
+  const pr = preparedSet;
+  if (!pr) return;
+  preparedSet = null;
+  if (pr.timer) clearTimeout(pr.timer);
+  try {
+    if (pr.kit && typeof pr.kit.dispose === 'function') pr.kit.dispose();
+    for (const p of pr.people) disposePerson(p.mesh);
+    pr.group.removeFromParent();
+  } catch (e) { devWarn('stagesets', e); }
+}
+export function prepareStageSet(kind, at, { variant = null } = {}) {
+  if (!STAGE_SETS.includes(kind) || !at || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return false;
+  const key = kind + (variant ? ':' + variant : '');
+  if (preparedSet && preparedSet.key === key) return true;
+  if (fading) return false; // een overgang loopt en heeft de vorige kopie nog nodig
+  releasePreparedSet();
+  const layout = stageSetLayout(kind, { x: at.x, y: at.y, angle: 0 });
+  if (!layout) return false;
+  let kit = null, people = [];
+  const group = new THREE.Group();
+  group.name = 'setprep-' + key;
+  try {
+    people = setPeople(kind, variant);
+    kit = setKit(kind, layout, 0);
+    group.add(kit.group);
+    for (const p of people) kit.group.add(p.mesh);
+  } catch (e) {
+    devWarn('stagesets', e);
+    try { if (kit && kit.dispose) kit.dispose(); for (const p of people) disposePerson(p.mesh); } catch (er) { devWarn('stagesets', er); }
+    return false;
+  }
+  let ok = false;
+  try { ok = warmProgramsOf(group); } catch (e) { devWarn('stagesets', e); }
+  if (!ok) { try { if (kit.dispose) kit.dispose(); for (const p of people) disposePerson(p.mesh); } catch (e) { devWarn('stagesets', e); } return false; }
+  preparedSet = { key, group, kit, people, timer: typeof setTimeout === 'function' ? setTimeout(releasePreparedSet, PREPARE_KEEP_MS) : null };
+  return true;
 }
