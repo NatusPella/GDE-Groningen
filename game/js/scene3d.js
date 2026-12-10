@@ -71,7 +71,7 @@ import { getCombatEffect } from './combateffect.js';
 import { scopeEye } from './scopeaim.js';
 import { alignPlayerFlash } from './gunfx3d.js';
 import { sharedWaterMaterial, updateWaterMaterial, buildWaterGeometry, auditWaterMeshes } from './water3d.js';
-import { syncBoatWakes3D } from './boatwake3d.js';
+import { syncBoatWakes3D, buildWakeWarmup } from './boatwake3d.js';
 import { animateBoat } from './scene3d/boatbuoy3d.js';
 import { buildPolyGeometry } from './scene3d/shapegeo3d.js';
 import { buildKissHeartMesh, buildHighFiveStarMesh } from './scene3d/kissheart3d.js';
@@ -89,7 +89,7 @@ import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
 import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop, swimMeshPose } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
-import { propsNearInto } from './breakables.js';
+import { propsNearInto, buildBreakablesWarmup } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
@@ -4136,6 +4136,7 @@ function queueWarmup(world) {
     critter('seagull'), critter('duck', { variant: 'drake' }), critter('pigeon'), critter('cat'), critter('dog'), critter('cow'), critter('sheep'),
     buildVehicleImpactSparkMesh3D, buildVehicleFireMesh3D, buildVehicleExplosionMesh3D, buildSplashMesh3D, buildKissHeartMesh,
     buildPoliceHeliMesh3D, buildMissionMarker3D, buildWaypointDotMesh3D, buildBalloonWarmup,
+    buildWakeWarmup, buildBreakablesWarmup, // F4c: boeggolf en vonken linkten anders pas bij hun eerste beeld (in een cutscene)
   ];
 }
 

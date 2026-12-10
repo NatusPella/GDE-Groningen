@@ -302,16 +302,17 @@ export function disposeStageSet(set) {
 // START): een duik uit het laatste spelbeeld (fadeOutMs), onder volledig zwart komt de set neer en de speler op zijn plek, het zwart blijft
 // minstens minBlackMs en tot de shaders en texturen van de set klaar zijn (scene3d.js objectGpuReady; hoogstens maxBlackMs), dan terug (fadeInMs).
 // Nooit een duik die halverwege omkeert (flits). Is de set in de stap ervoor voorbereid (prepareStageSet), dan is hij meteen klaar: kort zwart.
-// settleMs: de set komt pas zoveel na het einde van de duik neer (de CSS-overgang loopt een beeld achter op de klok van het spel; gemeten in
-// Electron stond de kamer er anders al bij 94 % zwart).
-export const SET_FADE = Object.freeze({ fadeOutMs: START.fadeOutMs, fadeInMs: START.fadeInMs, minBlackMs: START.minBlackMs, maxBlackMs: 3000, settleMs: 40 });
+// De set komt pas neer als het zwart ook echt dicht is (k, de gemeten dekking van de laag): de CSS-overgang begint pas bij het volgende beeld en
+// een traag beeld rekt hem op (gemeten in Electron: op de klok alleen stond de kamer er al bij 76 % zwart). maxOutLagMs: hoogstens zoveel later toch.
+export const SET_FADE = Object.freeze({ fadeOutMs: START.fadeOutMs, fadeInMs: START.fadeInMs, minBlackMs: START.minBlackMs, maxBlackMs: 3000, closedK: 0.98, maxOutLagMs: 400 });
 export function setFadeStart(now) { return { phase: 'out', t0: now, blackAt: 0, inAt: 0 }; }
-// Puur: een stap van de overgang. ready: de set staat en zijn shaders zijn klaar. Geeft 'show' (zet de set neer: het beeld is net helemaal zwart),
-// 'in' (begin terug uit zwart), 'done' (klaar) of null (niets te doen).
-export function setFadeStep(f, now, ready, p = SET_FADE) {
+// Puur: een stap van de overgang. ready: de set staat en zijn shaders zijn klaar; k: de dekking van de zwarte laag nu (0-1; zonder meting 1).
+// Geeft 'show' (zet de set neer: het beeld is net helemaal zwart), 'in' (begin terug uit zwart), 'done' (klaar) of null (niets te doen).
+export function setFadeStep(f, now, ready, p = SET_FADE, k = 1) {
   if (!f) return null;
   if (f.phase === 'out') {
-    if (now - f.t0 < p.fadeOutMs + (p.settleMs || 0)) return null;
+    const t = now - f.t0;
+    if (t < p.fadeOutMs || (!(k >= p.closedK) && t < p.fadeOutMs + p.maxOutLagMs)) return null;
     f.phase = 'black'; f.blackAt = now;
     return 'show';
   }
@@ -343,6 +344,7 @@ function fadeTo(k, ms) {
     fadeEl.style.opacity = String(k);
   } catch (e) { devWarn('stagesets', e); /* zonder DOM werkt de kamer ook */ }
 }
+const fadeLevel = () => { try { return fadeEl ? Number(getComputedStyle(fadeEl).opacity) : 1; } catch (e) { return 1; } };
 // Begint de overgang; false zonder DOM (dan zet de aanroeper de set meteen neer).
 function fadeIntoSet(set) {
   if (!hasDom()) return false;
@@ -355,7 +357,7 @@ function fadeIntoSet(set) {
   const tick = () => {
     if (fading !== set || !set.fade || !set.kit) return;
     let r = null;
-    try { r = setFadeStep(set.fade, nowMs(), set.shown && objectGpuReady(set.group)); } catch (e) {
+    try { r = setFadeStep(set.fade, nowMs(), set.shown && objectGpuReady(set.group), SET_FADE, set.fade.phase === 'out' ? fadeLevel() : 1); } catch (e) {
       // een fout in de meting: de set staat er toch en het beeld komt terug (nooit zwart blijven hangen)
       devWarn('stagesets', e); showSet(set); endSetFade(set); releasePreparedSet(); return;
     }

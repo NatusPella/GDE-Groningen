@@ -64,6 +64,10 @@ function foamMaterial() {
   return new THREE.MeshBasicMaterial({
     map: foamTexture(), vertexColors: true, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, side: THREE.DoubleSide,
+    // F4c (#1460): een doorzichtig dubbelzijdig materiaal tekent three anders in twee passen (achterkant, dan voorkant), met twee eigen
+    // programma's; de opwarm bij de start maakte alleen de voorkant en de achterkant linkte bij de eerste boot die voer (de kruitkelder M20.3).
+    // Het schuim is een plat lint: één pas is genoeg, en het ene programma warmt de start wel mee (buildWakeWarmup).
+    forceSinglePass: true,
   });
 }
 
@@ -172,6 +176,10 @@ function hullFoamMask(v, wx, wy) {
   const m = v.model;
   return foamMask((x) => boatHullHalfWidth(m.kind, m.len, m.wid, x), m.len / 2, lx, lz);
 }
+
+// F4c (#1460): het schuim van een boeggolf of kielzog kreeg zijn shader pas bij de eerste boot die vaart (de gracht van Bourtange, bij het begin
+// van de kruitkelderscène M20.3): een synchrone link midden in beeld. scene3d.js warmt dit schuim bij de start mee (zelfde foamMaterial).
+export function buildWakeWarmup() { return buildTrailMesh(); }
 
 const wakes = new Map();
 

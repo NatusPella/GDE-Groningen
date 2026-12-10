@@ -43,8 +43,7 @@ function run(ready, { dt = 16, maxMs = 8000 } = {}) {
   const { ev, ks } = run(() => true);
   const at = Object.fromEntries(ev.map(([r, t]) => [r, t]));
   ok(ev.map((e) => e[0]).join(',') === 'show,in,done', 'voorbereid: neerzetten, terug, klaar (in die volgorde)', JSON.stringify(ev));
-  ok(at.show >= SET_FADE.fadeOutMs + SET_FADE.settleMs && at.show < SET_FADE.fadeOutMs + SET_FADE.settleMs + 20, 'de set komt pas neer als de duik helemaal zwart is (plus een beeld marge)', String(at.show));
-  ok(SET_FADE.settleMs > 0 && SET_FADE.settleMs <= 60, 'de marge na de duik is hooguit een paar beelden');
+  ok(at.show >= SET_FADE.fadeOutMs && at.show < SET_FADE.fadeOutMs + 20, 'de set komt pas neer als de duik helemaal zwart is', String(at.show));
   ok(at.in - at.show >= SET_FADE.minBlackMs && at.in - at.show < SET_FADE.minBlackMs + 20, 'voorbereid: kort zwart (minBlackMs), niet langer', String(at.in - at.show));
   ok(at.done - at.in >= SET_FADE.fadeInMs, 'de terugkeer loopt helemaal uit');
   ok(ks[0] < 0.2, 'het begint uit het spelbeeld, niet met een harde sprong naar zwart (de oude fadeIntoSet zette meteen 1)', String(ks[0]));
@@ -74,6 +73,13 @@ function run(ready, { dt = 16, maxMs = 8000 } = {}) {
   ok(SET_FADE.maxBlackMs <= 3000, 'de bovengrens van het zwart is kort');
 }
 {
+  // de CSS-laag loopt achter (een traag beeld): de set wacht tot de laag echt dicht is, hoogstens maxOutLagMs langer
+  const g = setFadeStart(0);
+  ok(setFadeStep(g, SET_FADE.fadeOutMs + 10, true, SET_FADE, 0.76) === null, 'bij 76 % zwart komt de set nog niet neer (gemeten in Electron)');
+  ok(setFadeStep(g, SET_FADE.fadeOutMs + 60, true, SET_FADE, 0.99) === 'show', 'als de laag dicht is wel');
+  const h = setFadeStart(0);
+  ok(setFadeStep(h, SET_FADE.fadeOutMs + SET_FADE.maxOutLagMs, true, SET_FADE, 0.5) === 'show', 'meldt de laag nooit dicht (geen stijl), dan toch na maxOutLagMs');
+  ok(SET_FADE.maxOutLagMs <= 500, 'die wacht is kort');
   // ready vóór het neerzetten telt niet (er staat nog niets): de duik loopt altijd uit
   const f = setFadeStart(0);
   ok(setFadeStep(f, 100, true) === null && f.phase === 'out', 'klaar tijdens de duik: de duik loopt door (geen omkeer halverwege)');
@@ -105,6 +111,26 @@ function run(ready, { dt = 16, maxMs = 8000 } = {}) {
   const s = src('stagesets.js');
   ok(!/style\.opacity = '1';\s*\n\s*const raf/.test(s), 'de oude harde sprong naar zwart is weg');
   ok(/objectGpuReady\(set\.group\)/.test(s) && /warmProgramsOf\(set\.group\)/.test(s), 'de overgang warmt de set en wacht op zijn shaders');
+}
+
+// --- 2. de kruitkelder: geen shaders die pas bij het eerste beeld van de scène linken ---
+{
+  // in Electron (scripts/qa/binnenset_overgang.mjs --cases=f4b,kruit) ontstonden bij het begin van M20.3 de programma's van de boeggolf (een boot in
+  // de gracht) en van de vonken van de breekbare props pas bij hun eerste beeld: synchroon gelinkt. Nu warmt de start een tweeling mee.
+  const s3 = src('scene3d.js');
+  const list = s3.slice(s3.indexOf('warmupQueue = ['), s3.indexOf('];', s3.indexOf('warmupQueue = [')));
+  ok(/buildWakeWarmup/.test(list) && /buildBreakablesWarmup/.test(list), 'de opwarmlijst van de start bevat het bootschuim en de deeltjespools');
+  const { buildBreakablesWarmup } = await import('../game/js/breakables.js');
+  const g = buildBreakablesWarmup();
+  const meshes = []; g.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const basic = meshes.find((m) => m.material.isMeshBasicMaterial), lambert = meshes.find((m) => m.material.isMeshLambertMaterial);
+  ok(basic && basic.isInstancedMesh && basic.instanceColor && basic.material.fog === false, 'de vonkentweeling: instanced met kleur per deeltje, zonder mist (zoals de echte pool)');
+  ok(lambert && lambert.isInstancedMesh && lambert.instanceColor, 'de brokstukkentweeling: instanced met kleur per deeltje');
+  const b = src('breakables.js');
+  ok(/debris = makePool\(debrisMaterial\(\), PART_MAX\)/.test(b) && /sparks = makePool\(sparksMaterial\(\), 120\)/.test(b), 'de echte pools gebruiken dezelfde makers als de tweeling (dezelfde programmasleutel)');
+  const w = src('boatwake3d.js');
+  ok(/forceSinglePass: true/.test(w.slice(w.indexOf('function foamMaterial'), w.indexOf('function buildTrailMesh'))), 'het schuim tekent in één pas (één programma, geen achterkantpas die pas bij het eerste beeld linkt)');
+  ok(/export function buildWakeWarmup\(\) \{ return buildTrailMesh\(\); \}/.test(w) && (w.match(/new THREE\.Mesh\(g, foamMaterial\(\)\)/g) || []).length === 2, 'het bootschuim (kielzog en boeggolf) en zijn tweeling delen foamMaterial');
 }
 
 // --- 3. meldingen tijdens een scène ---

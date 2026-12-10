@@ -717,6 +717,16 @@ function makePool(material, max) {
 }
 
 let debris = null, sparks = null;
+// De materialen van de twee deeltjespools (brokstukken en vonken). F4c (#1460): hun shaders ontstonden pas bij de eerste vonk (een actor die in
+// een cutscene tegen een prop loopt, de kruitkelder M20.3): een synchrone link midden in beeld. scene3d.js warmt een tweeling van de pools bij de
+// start (buildBreakablesWarmup); dezelfde maker houdt de programmasleutel gelijk.
+const debrisMaterial = () => new THREE.MeshLambertMaterial({ color: 0xffffff });
+const sparksMaterial = () => new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+export function buildBreakablesWarmup() {
+  const g = new THREE.Group();
+  g.add(makePool(debrisMaterial(), 1).mesh, makePool(sparksMaterial(), 1).mesh);
+  return g;
+}
 const _m = new THREE.Matrix4();
 const _e = new THREE.Euler();
 const _s = new THREE.Vector3();
@@ -881,8 +891,8 @@ export function updateBreakables(dt, w, sc) {
     root = new THREE.Group();
     root.name = 'breakables';
     scene.add(root);
-    debris = makePool(new THREE.MeshLambertMaterial({ color: 0xffffff }), PART_MAX);
-    sparks = makePool(new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), 120);
+    debris = makePool(debrisMaterial(), PART_MAX);
+    sparks = makePool(sparksMaterial(), 120);
     sparks.mesh.material.color.setScalar(3);
     root.add(debris.mesh, sparks.mesh);
   }

@@ -63,7 +63,42 @@ const shot = (name) => { if (CFG.shots) console.log('[capture] jpg:' + name + '@
 // de openingsfilm of een plaatsbanner na een sprong: eerst weg, anders meet je de film en niet de overgang
 const clearFilms = async () => { for (let i = 0; i < 12 && cine.isCinematicActive(); i++) { cine.skipCinematic(); await sleep(600); } };
 await clearFilms();
-const results = { cases: {}, errs };
+// wie maakt een nieuw programma aan? renderBufferDirect en compile onthouden het object en het materiaal; de push in info.programs leest dat
+const born = new Map();
+let phase = 'start';
+let curObj = null, curMat = null, curVia = '';
+function hookBirths() {
+  if (!renderer || renderer.__f4cHook) return;
+  renderer.__f4cHook = true;
+  const rbd = renderer.renderBufferDirect;
+  renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) { const o = curObj, m = curMat, v = curVia; curObj = object; curMat = material; curVia = scene ? (scene.isScene && scene === SP.getScene() ? 'draw' : 'draw:' + (scene.name || scene.type)) : 'draw:null'; try { return rbd.apply(this, arguments); } finally { curObj = o; curMat = m; curVia = v; } };
+  const cmp = renderer.compile;
+  renderer.compile = function (root) { const v = curVia; curVia = 'compile:' + (root && (root.name || root.type)); try { return cmp.apply(this, arguments); } finally { curVia = v; } };
+  const arr = renderer.info.programs;
+  const push0 = arr.push;
+  arr.push = function (...ps) {
+    for (const q of ps) {
+      const chain = []; for (let a = curObj; a && chain.length < 7; a = a.parent) chain.push(a.name || a.type);
+      const m = curMat;
+      const o = curObj, tx = m && m.map;
+      const extra = o ? { geo: o.geometry ? o.geometry.type + ':' + (o.geometry.attributes && o.geometry.attributes.position ? o.geometry.attributes.position.count : 0) : '', oname: o.name || '', ro: o.renderOrder, inst: !!o.isInstancedMesh, sprite: !!o.isSprite, oud: Object.keys(o.userData || {}).slice(0, 6), pos: o.position ? [o.position.x, o.position.y, o.position.z].map((v) => Math.round(v)) : null, scale: o.scale ? +o.scale.x.toFixed(2) : null, tex: tx ? (tx.name || '') + ' ' + (tx.image ? (tx.image.width + 'x' + tx.image.height + ' ' + (tx.image.src ? String(tx.image.src).slice(-60) : tx.image.tagName || tx.image.constructor.name)) : '') : '', blending: m ? m.blending : null, side: m ? m.side : null, matName: m ? m.name : '' } : {};
+      born.set(q, { ...extra, fase: phase, via: curVia, obj: chain.join(' < '), mat: m ? m.type : '', color: m && m.color ? m.color.getHexString() : '', fog: m ? m.fog : null, transparent: m ? !!m.transparent : null, depthWrite: m ? m.depthWrite : null, map: m ? !!m.map : null, ud: m ? Object.keys(m.userData || {}).slice(0, 6) : [], at: Math.round(performance.now()) });
+    }
+    return push0.apply(this, ps);
+  };
+}
+hookBirths();
+// welke programma's van een MeshBasicMaterial met texture en kleur per hoekpunt (het bootschuim) bestaan er na de start?
+const foamKeys = async () => { const PW = await imp('programwatch'); return progs().filter((q) => String(q.cacheKey).startsWith('basic,')).map((q) => ({ id: q.id, k: PW.parseKey(q.cacheKey) })).filter((x) => x.k && x.k.params[4] === 'uv' && (x.k.mask1 & 2048)).map((x) => ({ id: x.id, m2: x.k.mask2, fog: x.k.params[28] })); };
+const foamAtStart = await foamKeys();
+let wakeProbe = null;
+try { const BW = await imp('boatwake3d'); const t = BW.buildWakeWarmup(); const props = renderer.properties.get(t.material); wakeProbe = { ok: true, side: t.material.side, transparent: t.material.transparent }; t.geometry.dispose(); t.material.dispose(); } catch (e) { wakeProbe = { fout: e.message }; }
+// na de openingsfilm laadt de hele stad nog: eerst rustig laten worden, anders meet de eerste koude set de laadtijd van de stad
+teleport(CITY[0][0], CITY[0][1]);
+await sleep(2000);
+const settleMs = await waitQuiet(40000);
+await clearFilms();
+const results = { cases: {}, errs, settleMs };
 const cases = String(CFG.cases || 'set,kruit,melding').split(',');
 
 // --- set: de overgang naar een binnenset ---
@@ -78,6 +113,7 @@ if (cases.includes('set')) {
         const quiet = await waitQuiet(15000);
         await clearFilms();
         let prepared = null;
+        phase = key;
         if (mode === 'voor') { prepared = STG.prepareStageSet(kind, { x: p.x, y: p.y }); await sleep(2000); }
         const n0 = progs().length;
         const series = []; let shownAt = null, doneAt = null, maxStep = 0, blackMs = 0, last = 0, shots = 0, worstDt = 0;
@@ -161,13 +197,44 @@ function usersOf(fresh) {
   return out;
 }
 
+
+// zoals F4b: eerst de koude scènes (onder meer de treinrit), dan de kruitkelder voorbereid
+if (cases.includes('f4b')) {
+  phase = 'f4b-koud';
+  try {
+    const ST = await imp('stationtravel');
+    const sts = ST.getStationsForRender().filter((s) => s && s.name && Number.isFinite(s.x));
+    const from = sts.find((s) => /^Groningen$/.test(s.name)) || sts[0];
+    teleport(from.x, from.y);
+    await sleep(2000);
+    for (const s of sts) { if (s === from) continue; if (ST.startRideBetween(w, from.name, s.name)) break; }
+    await sleep(2500);
+    for (const id of ['M30.3', 'M18.intro', 'M01.intro', 'M25.intro']) {
+      await clearFilms();
+      const e = cat.find((x) => x.id === id);
+      const spot = id === 'M30.3' ? [42505, 22712] : CITY[0];
+      teleport(spot[0], spot[1]);
+      await sleep(2000);
+      CH.playScript(w, e.def, { lines: e.lines, duration: e.duration, anchor: { x: spot[0], y: spot[1], facing: 0.3, z: p.gz || 0 }, cine: { id: 'f4b-' + id } });
+      await sleep(2500);
+    }
+    await clearFilms();
+  } catch (er) { errs.push('f4b ' + String(er && er.message || er)); }
+}
+
 if (cases.includes('kruit')) {
   try {
+    phase = 'kruit-koud';
+    await playKruit(); // eerst eens spelen (koud), dan zoals F4b: voorbereid
+    if (cine.isCinematicActive()) cine.skipCinematic();
+    await sleep(1500);
+    phase = 'kruit-voor';
     const r = await playKruit();
     results.cases['kruit-programmas'] = {
       ok: r.ok, quietMs: r.quiet, prepared: r.prepared, startedMs: r.startedMs, newProgs: r.fresh.length,
       progs: r.fresh.map((q) => ({ id: q.id, name: q.name, key: String(q.cacheKey || '').slice(0, 600) })),
       users: usersOf(r.fresh),
+      born: r.fresh.map((q) => ({ id: q.id, ...(born.get(q) || {}) })),
     };
   } catch (er) { results.cases['kruit-programmas'] = { fout: String(er && er.stack || er).slice(0, 400) }; }
   if (cine.isCinematicActive()) cine.skipCinematic();
@@ -176,6 +243,7 @@ if (cases.includes('kruit')) {
 
 // --- melding: een prestatie die al staat als de scène begint ---
 if (cases.includes('melding')) {
+  phase = 'melding';
   const toast = () => document.querySelector('#hud .ach-toast');
   const toastState = () => { const el = toast(); if (!el) return null; const cs = getComputedStyle(el); return { on: el.classList.contains('on'), held: el.classList.contains('ach-held'), visibility: cs.visibility, opacity: +Number(cs.opacity).toFixed(2), title: (el.querySelector('.ach-title') || {}).textContent || '' }; };
   try {
@@ -183,7 +251,8 @@ if (cases.includes('melding')) {
     const r = await playKruit({
       before: async () => {
         unlocked = ACH.unlockAchievement(w, 'trein_1');
-        for (let i = 0; i < 40; i++) { await sleep(100); const s = toastState(); if (s && s.on) break; }
+        // het ritme van de meldingen (notifydirector.js: 20 s tussen twee informatieve) kan hem even laten wachten
+        for (let i = 0; i < 320; i++) { await sleep(100); const s = toastState(); if (s && s.on && s.opacity > 0.9 && /Instappen/.test(s.title)) break; }
         voor = toastState();
         shot('melding-a-voor');
       },
@@ -197,7 +266,26 @@ if (cases.includes('melding')) {
     for (let i = 0; i < 30; i++) { await sleep(100); na = toastState(); if (na && na.on && !na.held && na.visibility === 'visible') break; }
     await sleep(300);
     shot('melding-c-na');
+    phase = 'na';
     results.cases.melding = { ok: r.ok, unlocked, startedMs: r.startedMs, voor, inScene, inScene2, na };
   } catch (er) { results.cases.melding = { fout: String(er && er.stack || er).slice(0, 400) }; }
 }
+// elk programma van een MeshBasicMaterial dat na het opstarten nog ontstond (F4b zag er twee bij de kruitkelder): waar en tijdens welk deel
+results.lateBasic = [...born.entries()].filter(([, b]) => /Basic/.test(b.mat || '')).map(([q, b]) => ({ id: q.id, ...b }));
+// per programma dat pas bij het tekenen ontstond: het dichtstbijzijnde programma van hetzelfde soort en het verschil (programwatch.js diffKeys)
+try {
+  const PW = await imp('programwatch');
+  const all = progs();
+  for (const b of results.lateBasic) {
+    const q = all.find((x) => x.id === b.id);
+    if (!q) continue;
+    const cands = [];
+    for (const o of all) { if (o === q || o.name !== q.name) continue; cands.push(PW.diffKeys(o.cacheKey, q.cacheKey)); }
+    cands.sort((x, y) => x.length - y.length);
+    b.diff = cands.slice(0, 4);
+    b.key = String(q.cacheKey).slice(0, 400);
+  }
+} catch (e) { errs.push('diff ' + e.message); }
+results.foamAtStart = foamAtStart; results.foamAtEnd = await foamKeys(); results.wakeProbe = wakeProbe;
+results.lateAll = [...born.values()].reduce((a, b) => { const k = b.fase + ' ' + (b.mat || b.via); a[k] = (a[k] || 0) + 1; return a; }, {});
 return JSON.stringify(results);
