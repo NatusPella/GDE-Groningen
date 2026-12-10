@@ -208,12 +208,13 @@ function updateGame(w, dt) {
   const evs = stepHengel(g.s, { cast }, dt);
   try { if (g.anim === undefined) g.anim = maakHengelAnim(); if (g.anim) g.anim.update(dt, w, g.s, evs, at); } catch (e) { g.anim = null; }
   for (const e of evs) {
-    if (e.type === 'cast') { zetUitlegGezien(UITLEG_ID); if (g.mode === 'vrij') { const tt = getTuig(); g.castAas = tt.aas ? tt.aas.id : null; gebruikAas(); } pushAudioEvent(w, { kind: 'fx', name: 'hengel_uitwerp', x: at.x, y: at.y }); }
+    if (e.type === 'cast') { zetUitlegGezien(UITLEG_ID); if (g.mode === 'vrij') { const tt = getTuig(); g.castAas = tt.aas ? tt.aas.id : null; } pushAudioEvent(w, { kind: 'fx', name: 'hengel_uitwerp', x: at.x, y: at.y }); }
     else if (e.type === 'early') { g.flash = { text: 'Te vroeg! De vis schrikt', bad: true, t: 0 }; say(w, 'early'); pushAudioEvent(w, { kind: 'fx', name: 'hengel_los', x: at.x, y: at.y, gain: 0.6 }); }
     else if (e.type === 'bite') { hapticEvent('bite'); g.beetTotaal = Math.max(0.2, g.s.bite || 0); g.flash = { text: 'BEET! Nu {SPACE}!', bad: false, t: 0 }; pushAudioEvent(w, { kind: 'fx', name: 'hengel_beet', x: at.x, y: at.y }); }
     else if (e.type === 'catch') {
       const s = soortVan(e.fish) || FISH.find((x) => x.id === e.fish);
       const r = verwerkVangst(w, g, e);
+      if (g.mode === 'vrij' && g.castAas) gebruikAas(); // #1460: het aas gaat pas op bij een vangst, niet bij elke worp (te vroeg of ontsnapt kostte ook aas)
       pushAudioEvent(w, { kind: 'fx', name: 'hengel_vangst', x: at.x, y: at.y });
       haakFx(w, 'dobber_plons', at.x, at.y);
       g.haalT = 0.9; // de ruk is voorbij: even binnenhalen voordat je weer klaarstaat

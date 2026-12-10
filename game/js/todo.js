@@ -27,6 +27,8 @@ import { LES_IDS, LESSEN } from './vliegschoolrules.js';
 import { isPostgameOpen, CHALLENGES } from './postgame.js';
 import { VARIANTEN, variantOpen, variantTekst } from './activiteitvariant.js'; // #673: variant met eigen record
 import { getBoek } from './visboeklive.js'; // #675: het prestige-bord telt de vissen
+import { voortgang as visVoortgang } from './visboek.js'; // #1460: de visboekstand op de rij Hengelen
+import { MEDAL_AT as HENGEL_MEDAL_AT } from './hengelrules.js';
 import { SOORT_IDS } from './visdata.js';
 import { prestigeStand } from './prestige.js'; // #675: Grunn is van jou
 import { SET_DONE, SET_EGGS } from './dorpsuitjes.js';
@@ -263,6 +265,14 @@ function minigameItems(world, acts = activityMapIcons(world)) {
   }
   mg('ringrace', 'mg:ringrace', 'ringrace', 'Ringrace', 'ringweg · één rondje · gratis', 'ringrace', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · de ringweg',
     'Eén rondje over de ringweg van 17,5 km tegen vier tegenstanders, met de eerlijke racewagen van de baan. Winnen is goud, tweede zilver, derde brons. Met medespelers rijd je tegen elkaar.', [[1, 'derde'], [2, 'tweede'], [3, 'eerste']]);
+  // #1460: hengelen had geen eigen rij (alleen de eerste klus van de loopbaan): de wedstrijd in Meerstad met record, en de stand van het visboek
+  mg('hengelen', 'mg:hengelen', 'hengelen', 'Hengelen', 'Meerstad · negentig seconden · gratis', 'hengelen', (v) => `Record ${v.toFixed(1).replace('.', ',')} kg`, 'Minigame · Meerstad',
+    'De zwaarste vangst in negentig seconden aan het meer in Meerstad. Gooi uit met {SPATIE} en sla aan als de dobber zakt. Overal aan het water kun je vrij hengelen met {I}; elke nieuwe soort komt in je visboek.',
+    HENGEL_MEDAL_AT.map((kg, i) => [i + 1, `${String(kg).replace('.', ',')} kg`]));
+  {
+    const rij = out[out.length - 1];
+    if (rij && rij.key === 'mg:hengelen') { const vb = visVoortgang(getBoek()); rij.meta += ` · visboek ${vb.gevangen} van ${vb.totaal}`; }
+  }
   mg('zwembad', 'mg:zwembad', 'zwembad', 'Zwembad Het Natte Papier', 'Papiermolenlaan · 100 meter · gratis', 'zwembad', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · Papiermolenlaan',
     'Vier banen van vijfentwintig meter. Duik vanaf het blok en zwem met {A} en {D} om en om in een rustig ritme; een keerpunt vlak voor de muur met {SPATIE} is sneller.', [[1, 'binnen 1:40'], [2, 'binnen 1:16'], [3, 'binnen 1:04']]);
   mg('klimtoren', 'mg:klimtoren', 'klimtoren', 'Klimtoren Zernike', 'Zernike · twaalf meter · gratis', 'klimtoren', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · Zernike',
