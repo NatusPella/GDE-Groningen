@@ -8,7 +8,7 @@ Uitwerking van de ideeën die de eigenaar uit [VERHAAL-INSPIRATIE-21-11.md](VERH
 - **Samen spelen:** de scènes zijn van wie het spel opende (de wereld); een gast ziet ze mee in de scène, en er zit geen voortgang in (geen beloning, geen flag, geen stap). Appjes en autogesprekken zijn lokaal per speler, net als de bestaande. De overgangsscènes spelen alleen voor de host (storybridge.js: een gast en een lopende sessie spelen ze niet); wat daar bijgeschaafd is (O1, O3, O12) is dus een sfeerlaag, nooit nodig om door te kunnen. Een nieuwe figuur (buurman, ouders, nichtje) is voor een gast een gewone NPC in de scène van de host. Geen test nodig buiten de bestaande: de scènes schrijven niets in de voortgang (storybridge_test).
 - **Nieuwe komische beats** (de punchline-regel) staan in `game/storydata/humor.inspiratie.json` (HI-01 tot en met HI-18), met drie varianten en een neutrale terugval; `chosen` is 0 en `panel` is leeg tot het paneel heeft gekozen. Appjes kunnen geen beat dragen (de tooling vindt alleen gesproken regels); hun grappen zijn kort en staan niet in het paneel.
 - **Geen opnames:** alle nieuwe regels zijn `[NIEUW]` en alleen tekst; niets is ingesproken en er is niets met een stem gegenereerd.
-- **Beppe:** Beppe heeft geen stem en overlijdt na M04 tot M08 (BEPPE-HUIS-21-11.md). Daarom is de logeerkamer-regel (C17) met Oma Trijntje gebouwd in plaats van met Beppe.
+- **Beppe:** Beppe heeft geen stem en overlijdt pas na het slot, bij de stap h16-oudwoude (#1397, BEPPE-HUIS-21-11.md; de oude regel "na M04 tot M08" is vervallen). De logeerkamer-regel (C17) is met Oma Trijntje gebouwd omdat Beppe geen stem heeft.
 
 ## Doseringstabel
 
@@ -104,7 +104,7 @@ Tessa's vader komt als figurant zonder tekst in M25.6 (rol boer). Alle sprekers 
 
 ## Veto-lijst (zelf beslist)
 
-1. Logeerkamer met Oma Trijntje in plaats van Beppe (Beppe is dan al overleden en heeft geen stem).
+1. Logeerkamer met Oma Trijntje in plaats van Beppe (Beppe heeft geen stem; ze leeft tot na het slot, #1397).
 2. Veldkamp komt in M06.0 binnen in plaats van in de verhuisdag (C00.3 is regel voor regel geregisseerd).
 3. Het nummer "Elfde Verdieping" van De Fietstunnels is verzonnen; geen songtekst.
 4. In M25.6 komen twee nieuwe figuren tegelijk (Anneke en Lieke), tegen de regel van één nieuw personage per scène; beide hebben een aankondiging en een naamkaart.

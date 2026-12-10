@@ -236,7 +236,7 @@ Loopbaan (negentien vakken, zes niveaus) staat in [LOOPBAAN.md](LOOPBAAN.md); he
 | Muziek (dag en nacht, stings) | Per scène; M28: Rikus draait één nummer zonder praatje | Rikus | B | bestaat; vervolg in MUZIEK-TE-VRAGEN |
 | Prestaties | Per missie een kaart; M26 "Vijf woorden" | het spel | B | bestaat |
 | Foto's, fotomodus, geheimen, verzamelen | Los | **voorstel:** Tessa fotografeert de menukaart voor de wagen | A | bestaat; verhaalplek **voorstel** |
-| Beppe-huis | Na M01 uitnodiging, eerste bezoek (Tessa ontmoet Beppe), overlijden na M06 of terugval M08, echo's M09, M16, M24 | Tammo | B: "jullie zijn vrienden" | bestaat (BEPPE-HUIS-21-11) |
+| Beppe-huis | Na M01 uitnodiging, eerste bezoek (Tessa ontmoet Beppe), overlijden pas na het slot (stap h16-oudwoude, #1397), echo's M09, M16, M24 | Tammo | B: "jullie zijn vrienden" | bestaat (BEPPE-HUIS-21-11) |
 
 ### 3.11 Stemmen en personages
 
@@ -302,7 +302,7 @@ Met bijbanen, reizen en zijwerk komt een gemengde speler eerder uit op ongeveer 
 
 **Vrijheid.** De open wereld blijft altijd open: rijden, kaart, winkels, bijbanen die al open zijn. Een **nieuw spel** begint met gesloten werelden (loopbanen, boerderij, Bezit, voetbal) die het verhaal opent in de akte die het personage noemt; een gesloten wereld geeft een zachte hint van dat personage, geen harde muur. **Bestaande saves houden alles** wat al open was (migratieregel: een save zonder poortveld leest als "alles open"). Is het verhaal uit, dan staat alles open. De kalender hangt aan de verhaalstap tot de finale en loopt daarna vrij; het blijft altijd zomer.
 
-**Tussendoor kan altijd:** bijbanen en loopbanen die al open zijn, de Beppe-bezoeken (zolang ze leeft, na M01 tot ze overlijdt na M06 of M08), hengelen, padel, kart, de kermis, het wandelen door de provincie, en de samen-uitjes (voorstel). **Wacht met** wat het verhaal pas later opent: Bezit tot akte 3, voetbal tot akte 4.
+**Tussendoor kan altijd:** bijbanen en loopbanen die al open zijn, de Beppe-bezoeken (zolang ze leeft: na M01 tot en met hoofdstuk 15; ze overlijdt pas na het slot, #1397), hengelen, padel, kart, de kermis, het wandelen door de provincie, en de samen-uitjes (voorstel). **Wacht met** wat het verhaal pas later opent: Bezit tot akte 3, voetbal tot akte 4.
 
 ## 6. Open punten en risico's (waar de verhaal-lead nog bouwt)
 
