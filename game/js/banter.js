@@ -97,6 +97,14 @@ function saveHeard() {
   try { localStorage.setItem(HEARD_KEY, JSON.stringify(heard)); } catch (e) { /* ignore */ }
 }
 
+// A talk that was already heard elsewhere (story.js: the old opening plays the whole kitchen, the ride talk 'opening-rit' included) does not
+// play again in the car (F3g, 0.70: in the fallback opening L16-L21 were heard twice).
+export function markBanterHeard(id) {
+  if (!id || heard[id]) return;
+  heard[id] = Date.now();
+  saveHeard();
+}
+
 // --- story progress (read-only) --------------------------------------------------
 
 function refreshProgress() {

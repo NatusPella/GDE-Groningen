@@ -485,6 +485,9 @@ export const WHEEL_ITEMS = Object.freeze([
   { id: 'overslaan', key: 'o', label: 'Verhaalstap overslaan', group: 'spelen', ctx: [...WV, 'vehicle', 'vehicleManual', 'trekker'] },
   { id: 'garage', key: 'r', label: 'Lak of garagemenu', group: 'spelen', ctx: [...WV, 'vehicle', 'vehicleManual'] },
   { id: 'kusje', key: 'k', label: 'Kusje', group: 'spelen', ctx: WV },
+  // vrij wisselen (V5f, freeswap.js): B op het toetsenbord. Te voet heeft elke knop al een taak en in Samen spelen is B "bij de groep komen"
+  // (PAD_COOP foot: D-pad omhoog), dus op de controller staat het hier, alleen buiten een sessie (solo).
+  { id: 'wisselen', key: 'b', label: 'Wissel Tammo en Tessa', group: 'spelen', ctx: WV, solo: true },
   { id: 'busdienst', key: 'g', label: 'Busdienst overnemen', group: 'spelen', ctx: ['bus'] },
   // de kadedienst (activities.js, kwaliteitsronde 0.70 S11): alleen in een rondvaartboot (opts.rondvaartboot), niet in elke auto
   { id: 'kadedienst', key: 'g', label: 'Kadedienst starten', group: 'spelen', ctx: ['vehicle'], rondvaartboot: true },
@@ -511,7 +514,7 @@ export function wheelItemsFor(ctx, { samen = false, tap = false, rondvaartboot =
   if (!WHEEL_CTX.includes(ctx)) return [];
   const pages = [];
   for (const [g, title] of Object.entries(WHEEL_GROUPS)) {
-    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (!it.rondvaartboot || rondvaartboot) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
+    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (!it.solo || !samen) && (!it.rondvaartboot || rondvaartboot) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
     if (items.length) pages.push({ id: g, title, items });
   }
   return pages;
@@ -520,5 +523,7 @@ export function wheelItemsFor(ctx, { samen = false, tap = false, rondvaartboot =
 export function padWheelFor(token, ctx) {
   const k = tokenKey(token);
   for (const p of wheelItemsFor(ctx, { samen: true, rondvaartboot: true })) for (const it of p.items) if (it.key === k && !it.shift) return it;
+  // een onderdeel dat alleen buiten een sessie in het wiel staat (vrij wisselen met B)
+  for (const p of wheelItemsFor(ctx, { samen: false })) for (const it of p.items) if (it.solo && it.key === k && !it.shift) return it;
   return null;
 }

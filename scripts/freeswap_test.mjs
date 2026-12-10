@@ -42,9 +42,35 @@ t('B is geen herbindbare actie (een oude radiobinding op B blijft weg) en botst 
 });
 t('story.js: de toets en de eenmalige uitleg zijn bedraad, de gast (coopRole) wisselt niet', () => {
   const s = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
-  assert.match(s, /wasPressed\(FREE_SWAP_KEY\) && !w\.coopRole\) tryFreeSwap\(w\)/);
+  assert.match(s, /wasPressed\(FREE_SWAP_KEY\) && !inSamenSessie\(w\)\) tryFreeSwap\(w\)/);
   assert.match(s, /state\.flags\.add\(FREE_SWAP_HINT\)/);
-  assert.match(s, /coop: !!\(w\.coopRole \|\| \(w\.coop && w\.coop\.fixedChars\)\)/);
+  assert.match(s, /coop: !!\(inSamenSessie\(w\) \|\| \(w\.coop && w\.coop\.fixedChars\)\)/);
+  assert.ok(!/!w\.coopRole/.test(s.slice(s.indexOf('export function tryFreeSwap'), s.indexOf('export function tryFreeSwap') + 1200)), 'tryFreeSwap kijkt niet naar coopRole alleen');
+});
+
+// F3g (0.70): op de controller staat vrij wisselen in het acties-wiel (houd Overzicht), te voet en alleen buiten een sessie;
+// in Samen spelen is B "bij de groep komen" (D-pad omhoog) en staat wisselen er niet
+t('controller: wisselen in het acties-wiel, solo te voet, niet in Samen spelen en geen tweede knop', () => {
+  const ids = (ctx, samen) => C.wheelItemsFor(ctx, { samen }).flatMap((pg) => pg.items.map((it) => it.id));
+  assert.ok(ids('foot', false).includes('wisselen') && ids('hengelen', false).includes('wisselen'), 'te voet en aan de waterkant in het wiel');
+  assert.ok(!ids('foot', true).includes('wisselen'), 'niet in Samen spelen');
+  assert.ok(!ids('vehicle', false).includes('wisselen'), 'niet in een voertuig');
+  const it = C.WHEEL_ITEMS.find((x) => x.id === 'wisselen');
+  assert.equal(it.key, F.FREE_SWAP_KEY, 'het wiel stuurt dezelfde toets als het toetsenbord');
+  assert.ok(!C.PAD_BUTTONS.some((b) => C.PAD_MAPS.foot[b] === F.FREE_SWAP_KEY), 'geen eigen knop te voet: geen botsing met het knoppenschema');
+  const h = C.padWheelFor('B', 'foot');
+  assert.ok(h && h.id === 'wisselen', 'de hint {B} wijst op de controller naar het wiel');
+});
+
+// F3g (0.70): een gewoon spel draait een solo-hub (coopRole 'host', coopSolo): dat is geen Samen spelen, dus wisselen mag
+t('solo-hub is geen sessie; een echte sessie en een gast wel', () => {
+  assert.equal(F.inSamenSessie({}), false, 'zonder net');
+  assert.equal(F.inSamenSessie({ coopRole: 'host', coopNet: {}, coopSolo: true }), false, 'de solo-hub van een gewoon spel');
+  assert.equal(F.inSamenSessie({ coopRole: 'host', coopNet: {}, coopSolo: false }), true, 'gastheer van een echte sessie');
+  assert.equal(F.inSamenSessie({ coopRole: 'client', coopNet: {} }), true, 'een gast');
+  assert.equal(C.isSamenSessie({ coopNet: {}, coopSolo: true }), F.inSamenSessie({ coopRole: 'host', coopNet: {}, coopSolo: true }), 'dezelfde grens als het knoppenschema (controls.js)');
+  const s = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
+  assert.ok(/!inSamenSessie\(w\) && state\.done\.has\('M01'\)/.test(s), 'de uitleg na M01 komt ook in een gewoon spel');
 });
 
 console.log(fails ? `${fails} van ${n} mislukt` : `freeswap_test: ${n}/${n} ok`);

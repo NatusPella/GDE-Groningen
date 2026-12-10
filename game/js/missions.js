@@ -2502,7 +2502,8 @@ function stageProgressBase(world, def) {
   }
   if (st.kind === 'boatchase' && S.boat) return S.hold > 0 ? `${st.label} · aan boord ${Math.min(100, Math.round(S.hold / (st.boardTime || 2.5) * 100))}%` : `${st.label} · ${Math.round(afstandMeespeler(world, S.boat.v.x, S.boat.v.y))} m`;
   if (st.light && chainState().light) return `${st.label} · gezien ${Math.round(chainState().light.exposure * 100)}%${Number.isFinite(chainState().timeLeft) ? ` · het water komt over ${fmtTime(chainState().timeLeft)}` : ''}`;
-  if (st.kind === 'goto' && st.limit) return `${st.label} · ${fmtTime(stageLimit(st) - S.t)}`;
+  const lim = stageLimit(st);
+  if (st.kind === 'goto' && lim > 0 && Number.isFinite(lim)) return `${st.label} · ${fmtTime(lim - S.t)}`;
   if (st.kind === 'train' && fjordTrainState()) {
     const ft = fjordTrainState();
     return `${st.label} · trein nog ${Math.max(0, Math.round(ft.cross.s - ft.t.c - ft.t.halfLen))} m`;
@@ -2931,10 +2932,13 @@ function warpPlayer(world, spec) {
 // It drives the road graph after you (the chase AI of vehicle.js, goal = where you are), so a quad that
 // cuts over a wierdepad or through a churchyard loses it. Caught = it stays right on you for `caughtFor` s.
 // pursuer { model, behind, cruise, caught, caughtFor, shake, name, fail, close, lostText }
-function spawnPursuer(world, st) {
+function spawnPursuer(world, st, back = (st.pursuer.behind || 45)) {
   const P = st.pursuer, eigen = hoofdspeler(world), ref = eigen.inVehicle || eigen;
-  const back = P.behind || 45, a = ref.angle || 0;
-  const spot = roadSpot(world.map, ref.x - Math.cos(a) * back, ref.y - Math.sin(a) * back, true);
+  const a = ref.angle || 0;
+  const sx = ref.x - Math.cos(a) * back, sy = ref.y - Math.sin(a) * back;
+  // F3g: roadSpot kiest bij een bezette plek (parkeerterrein, berm) een open plek zonder weg; dan het wegpunt zelf
+  let spot = roadSpot(world.map, sx, sy, true);
+  if (!spot.road && world.map.nearestRoadPoint) spot = world.map.nearestRoadPoint(sx, sy, 160, true) || spot;
   if (!spot.road) return null;
   let v = null;
   for (const pick of [0.1, 0.9]) {
@@ -2950,11 +2954,22 @@ function spawnPursuer(world, st) {
   return v;
 }
 
+// Hoe ver achter je de achtervolger verschijnt bij poging n (1, 2, ...): eerst P.behind, daarna om en om dichterbij en op de plek zelf
+// (de dichtstbijzijnde weg), zodat een start zonder weg achter je hem niet voorgoed kwijt is.
+export const pursuerSpawnBack = (P, n) => { const b = (P && P.behind) || 45; return n <= 1 ? b : [b * 0.5, 0, b][(n - 2) % 3]; };
+
+// Hoe lang de achtervolger op je bumper mag zitten voor het "ingehaald" is: de stand schaalt het als een tijdvenster (Ontspannen ruimer, Uitdagend krapper).
+export const pursuerCaughtFor = (P, mode) => scaleTimeLimit((P && P.caughtFor) || 3, mode);
+
 function updatePursuer(dt, world, def, st, S) {
   const P = st.pursuer;
-  if (S.limo === undefined) {
-    S.limo = spawnPursuer(world, st);
+  // F3g (0.70): geen weg achter je (M22: midden in het weiland) gaf null en daarna nooit meer een poging: geen achtervolger
+  // en dus ook geen dreiging. Nu elke tel opnieuw, om en om achter je en bij je in de buurt (pursuerRetry).
+  if (S.limo === undefined || (S.limo === null && !S.lost && (S.limoRetry = (S.limoRetry || 0) - dt) <= 0)) {
+    S.limoTry = (S.limoTry || 0) + 1;
+    S.limo = spawnPursuer(world, st, pursuerSpawnBack(P, S.limoTry));
     if (S.limo) world.vehicles.push(S.limo);
+    else S.limoRetry = 1;
   }
   const v = S.limo;
   if (!v) return false;
@@ -2972,7 +2987,7 @@ function updatePursuer(dt, world, def, st, S) {
   S.caughtT = d < (P.caught || 7) ? (S.caughtT || 0) + dt : Math.max(0, (S.caughtT || 0) - dt * 0.7);
   if (d < (P.close || 22) && !S.warned) { S.warned = true; meldRegelkaart('limo'); world.addMessage(P.closeText || 'De limo zit op je bumper!', 2.6, { kind: 'gevaar', key: 'pursuer-close' }); }
   else if (d > (P.close || 22) * 2) S.warned = false;
-  if (S.caughtT > (P.caughtFor || 3)) {
+  if (S.caughtT > pursuerCaughtFor(P, cleanDifficulty(getSettings().difficulty))) {
     fail(world, def, P.fail || 'de limo haalt je in');
     return true;
   }

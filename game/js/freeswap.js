@@ -10,6 +10,7 @@
 //   - on a story step that names its own character (step.player): that step is theirs and story.js would swap back.
 // {B} is not in controls.js KEY_ACTIONS (like the session's "bij de groep"): B was once a radio key, and a saved bind for it
 // must stay dropped (controls_test). The hint comes once per save after M01 (story.js, flag FREE_SWAP_HINT).
+// Controller: the action wheel (hold View), item 'wisselen' in controls.js WHEEL_ITEMS, on foot and outside a session only.
 export const FREE_SWAP_KEY = 'b';
 export const FREE_SWAP_HINT = 'hint:vrijwisselen';
 
@@ -22,6 +23,11 @@ export function freeSwapBlock({ coop = false, busy = false, busyWhy = null, acti
   if (stepPlayer) return `Deze stap doet ${stepPlayer === 'anita' ? 'Tessa' : 'Tammo'} zelf.`;
   return '';
 }
+
+// F3g (0.70): is this a real Samen-spelen session? A solo game also runs a hub as host (coopsolo.js: coopRole 'host' with coopSolo),
+// so friends can join; with !w.coopRole {B} did nothing in an ordinary game and the hint never came. A session is coopNet without
+// coopSolo (controls.js isSamenSessie), or a guest.
+export const inSamenSessie = (w) => !!(w && ((w.coopNet && !w.coopSolo) || w.coopRole === 'client'));
 
 // The other one of the duo; an unknown character becomes Tammo.
 export const otherOfDuo = (character) => (character === 'tammo' ? 'anita' : 'tammo');

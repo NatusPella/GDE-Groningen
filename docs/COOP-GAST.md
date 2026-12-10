@@ -1045,3 +1045,10 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - De hond en kat van de host gaan mee in de gedeelde dierenlijst; aaien is lokaal. Een oudere gast ziet een gewone hond.
 - Elke testbank-suite wordt gekeurd door een pure functie in `scripts/coop/testbank_check.mjs`, met eigen test.
 - Open: de overdracht faalt met één gast (beide sessies vallen weg na J), en een gast komt niet terug in de auto van de host als die achteruit is gereden.
+
+### Beeldcontrole en S16 in beeld (F3f, F3g, #1460)
+
+- De mijlpaalbonus (€100, geschaald met het inkomen) is per speler.
+- Vrij wisselen (B) en het item in het actiewiel werken alleen buiten een echte sessie; het eigen spel telt niet als sessie.
+- De klok van een missiestap en de bumpertijd van een achtervolger volgen de stand van het apparaat dat de missie draait (de wereld van de host).
+- Gebouwhoogtes, de pet op het hoofd en het wegsnijden van borden in interieurs zijn wereld- en figuurdata: iedereen ziet hetzelfde.
