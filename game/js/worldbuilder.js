@@ -273,8 +273,9 @@ export function heightFields(bag3d, osm, levels, hasRoof = false) {
     if (bag3d.h50 !== undefined) f.h50 = bag3d.h50;
     if (bag3d.roof && !hasRoof) f.roof = bag3d.roof;
     f.hsrc = '3dbag';
-    // the walls and the roof the renderer draws (buildingheights.js)
+    // the walls and the roof the renderer draws (buildingheights.js); a big low bulk under a small tall part has its top at the median
     const hh = heightOf(osm && osm.roof ? osm : null, bag3d, levels);
+    f.hm = Math.min(f.hm, hh.hm);
     f.eave = hh.eave;
     if (hh.roof) f.rk = hh.roof;
     return f;

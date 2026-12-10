@@ -284,10 +284,11 @@ export function capFrame(face, kind) {
   const eyeY = (e0.c[1] + e1.c[1]) / 2, zc = (e0.c[2] + e1.c[2]) / 2, front = Math.max(e0.x, e1.x);
   return { cx: front - 0.1, cy: eyeY + 0.035, zc, rx: 0.128, ry: kind === 'beanie' ? 0.15 : 0.13, rz: 0.122 };
 }
-// De rand van de pet: voor 2 cm onder cy (zoals hij altijd stond), achter 3 cm (achter lager dan voor, zoals het commentaar van
-// capGeometry al zei; het teken stond om, waardoor de rand achter 2 cm boven cy zat en er een kale band onder bleef, #1461).
-// Hoogte van de rand t.o.v. cy op de plek (dx, dz) rond de koepel; capGeometry en squashHair gebruiken dezelfde lijn.
-const CAP_RIM_MID = -0.025, CAP_TILT = 0.005;
+// De rand van de pet: voor 2 cm boven cy (5,5 cm boven het oog, ook boven verbaasd opgetrokken wenkbrauwen), achter 3 cm onder cy (achter lager dan voor,
+// zoals een pet op het hoofd staat). Eerst stond de rand voor 2 cm onder cy, op de wenkbrauwen: in beeld (F3f, 10-12) viel de rand
+// over de brauwen van Tammo en elke pet of muts leek over de ogen getrokken. Achter stond hij eerst 2 cm boven cy (teken om, kale band, #1461).
+// Hoogte van de rand t.o.v. cy op de plek (dx, dz) rond de koepel; capGeometry, de klep en squashHair gebruiken dezelfde lijn.
+const CAP_RIM_MID = -0.005, CAP_TILT = 0.025;
 export const capRimDy = (f, dx, dz) => { const h = Math.hypot(dx / f.rx, dz / f.rz) || 1; return CAP_RIM_MID + CAP_TILT * (dx / f.rx) / h; };
 // Binnen deze straal (in koepelmaten) ligt alles onder de stof: de koepel is een veelvlak van CAP_SEG x CAP_RINGS, dus tussen de punten
 // ligt het vlak tot ~8% binnen de ellips. Haar en hoofdhuid boven de rand gaan daarbinnen (#1461: de schedel stak als ruitjes door de
@@ -405,9 +406,9 @@ function capGeometry(face, kind, P, C, SI, SW, I, v0, i0, col, headBone) {
     tri(a, c, b); tri(b, c, d);
   }
   for (let s = 0; s < CAP_SEG; s++) tri(base + (CAP_RINGS - 1) * CAP_SEG + s, top, base + (CAP_RINGS - 1) * CAP_SEG + ((s + 1) % CAP_SEG));
-  // klep (alleen een pet): een plat vlak naar voren, iets omlaag
+  // klep (alleen een pet): een plat vlak naar voren, iets omlaag, 8 mm boven de rand voor (zoals vroeger: rand -0,02, klep -0,012)
   // klep: een pet krijgt een lange, een platte pet een korte brede klep, een muts geen (zonder breedte was het een draadvlak: een spits puntje)
-  const k0 = v0, y = cy - 0.012, w = kind === 'cap' || kind === 'tammo' || kind === 'police' ? 0.085 : kind === 'flatcap' ? 0.075 : 0, ext = kind === 'flatcap' ? 0.035 : 0.075;
+  const k0 = v0, y = cy + CAP_RIM_MID + CAP_TILT + 0.008, w = kind === 'cap' || kind === 'tammo' || kind === 'police' ? 0.085 : kind === 'flatcap' ? 0.075 : 0, ext = kind === 'flatcap' ? 0.035 : 0.075;
   put(cx + rx * 0.85, y, zc - w); put(cx + rx * 0.85, y, zc + w); put(cx + rx + ext, y - 0.02 * (w > 0 ? 1 : 0), zc + w * 0.8); put(cx + rx + ext, y - 0.02 * (w > 0 ? 1 : 0), zc - w * 0.8);
   if (w > 0) { tri(k0, k0 + 1, k0 + 2); tri(k0, k0 + 2, k0 + 3); }
   return { v: v0, i: i0 };

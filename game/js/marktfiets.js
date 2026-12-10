@@ -7,6 +7,7 @@ import { isInWater } from './util.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { MARKT, isMarktFietsRoad } from './roadaccess.js';
 import { lensActive, lensPaal, lensVersion } from './cinelens.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 
 // "Fietsroute, stapvoets" signs at the entrances of the bike route over the
 // Grote Markt (rules and the painted lanes: roadaccess.js, roadsurface.js).
@@ -84,8 +85,10 @@ export function updateMarktSigns(dt, w) {
   if (!scene) { built = false; return; }
   group = new THREE.Group();
   const tex = plateTexture();
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0x4a4e52, metalness: 0.5, roughness: 0.6 });
-  const faceMat = plainBack(new THREE.MeshBasicMaterial({ map: tex })); // hertest 24-11: de achterkant is een effen bordrug, geen spiegelschrift (canvastex.js plainBack)
+  // F3f: een binnenset of de hal van een pand (interiorisolation.js) snijdt ook deze borden weg, net als het straatmeubilair: in de
+  // cutscenesets van het Loket, het kantoor, de serverkamer en de woonkamer stond een fietsroutebord midden in de kamer
+  const poleMat = applyInteriorCut(new THREE.MeshStandardMaterial({ color: 0x4a4e52, metalness: 0.5, roughness: 0.6 }));
+  const faceMat = plainBack(applyInteriorCut(new THREE.MeshBasicMaterial({ map: tex }))); // hertest 24-11: de achterkant is een effen bordrug, geen spiegelschrift (canvastex.js plainBack)
   for (const s of signSpots(w.map)) {
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.5, 6), poleMat);

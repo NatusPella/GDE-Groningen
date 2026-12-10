@@ -112,6 +112,14 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
   const kin = { position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 3.6, y: 0, z: 1.4 } };
   ok(L.setPropBlocksLens(B(2.0, 2.5, -1.2, 1.2, 1.75, 2.65), kin), 'set: een kastje voor het hoofd gaat weg, ook als de lijn naar de kin vrij is');
   ok(!L.setPropBlocksLens(B(2.0, 2.5, -1.2, 1.2, 2.3, 2.65), kin), 'set: een kastje ruim boven het hoofd blijft staan');
+  // F3f: vlak voor de lens, naast de zichtlijn (M25.intro k14: een pot en een hangende pan over het hoofd van wie op de voorgrond staat)
+  ok(L.setPropBlocksLens(B(0.3, 0.48, 0.25, 0.43, 1.45, 1.67), pose), 'set: een pot vlak voor de lens, naast de zichtlijn, gaat weg (F3f)');
+  ok(L.setPropBlocksLens(B(0.2, 0.58, -0.6, -0.22, 1.48, 2.05), pose), 'set: een hangende pan met haak vlak voor de lens gaat weg (F3f)');
+  ok(!L.setPropBlocksLens(B(-0.6, -0.3, 0.2, 0.4, 1.4, 1.7), pose), 'set: een pot achter de camera blijft staan');
+  ok(!L.setPropBlocksLens(B(0.2, 0.7, 0.4, 2.8, 0, 2.6), pose), 'set: een grote kast of wand naast de lens blijft staan (de kamer)');
+  ok(!L.setPropBlocksLens(B(1.5, 1.7, 0.6, 0.8, 1.4, 1.7), pose), 'set: een pot op een meter opzij en verder weg blijft staan');
+  ok(L.setPropBlocksLens(B(1.0, 1.18, 0.5, 0.68, 1.45, 1.67), pose), 'set: een pot 1,1 m schuin voor de lens gaat weg (M25.intro: 0,7 tot 1,3 m)');
+  ok(!L.setPropBlocksLens(B(0.3, 0.48, 1.0, 1.18, 1.45, 1.67), pose), 'set: een pot vlak naast de camera, buiten beeld, blijft staan');
   const host = read('game/js/cutscenehost.js');
   ok(/import \{ setPropBlocksLens \} from '\.\/cinelens\.js';/.test(host) && /if \(setLens\.length\) lensSet\(s\.camera\);/.test(host), 'cutscenehost: elke frame van een set-scène de lens over de rekwisieten');
   ok(/minY: bb\.min\.z, maxY: bb\.max\.z, minZ: bb\.min\.y, maxZ: bb\.max\.y/.test(host), 'cutscenehost: three-z is kaart-y, three-y is de hoogte');

@@ -67,6 +67,13 @@ export const SET_LENS = Object.freeze({
   // m boven het kijkpunt: een kader mikt vaak op borst of kin, het hoofd zit erboven (F3: de bovenkastjes sneden Tessa's hoofd af (kruin ~0,35 m boven het kijkpunt) terwijl
   // de lijn naar haar kin vrij was). Beide lijnen moeten vrij zijn.
   hoofd: 0.35,
+  // F3f (fase 3): een rekwisiet vlak voor de lens vult een deel van het beeld, ook naast de zichtlijn (M25.intro, F3: een hangende pan
+  // en een voorraadpot van Oma Trijntje over het hoofd van Sjabbe, 0,7 tot 1,3 m voor de lens). Binnen zo ver voor de camera en in
+  // de beeldhoek (kegel om de kijkrichting) gaat het weg, tenzij het groot is
+  // (een wand, een kast of een balie hoort bij de kamer; zonder die zie je de buitenkant van de set).
+  voorLens: 1.4,
+  kegel: 0.6, // cos van de halve kegel om de kijkrichting (~53 graden: de breedte van een 16:9-beeld bij fov 40 plus wat rand)
+  groot: 1.2,
 });
 
 const binnen = (b, p, m) => p.x >= b.minX - m && p.x <= b.maxX + m && p.y >= b.minY - m && p.y <= b.maxY + m && p.z >= b.minZ - m && p.z <= b.maxZ + m;
@@ -94,6 +101,13 @@ export function setPropBlocksLens(box, pose) {
   if (klein && Math.hypot((box.minX + box.maxX) / 2 - c.x, (box.minY + box.maxY) / 2 - c.y, (box.minZ + box.maxZ) / 2 - c.z) > SET_LENS.kleinDichtbij) return false;
   if (binnen(box, k, 0)) return false; // de kamer, of iets waar het onderwerp in staat
   if (binnen(box, c, SET_LENS.marge)) return true; // de camera staat erin: het beeld is dicht
+  if (Math.max(box.maxX - box.minX, box.maxY - box.minY, box.maxZ - box.minZ) < SET_LENS.groot) {
+    // het dichtste punt van het blok bij de lens: ligt het binnen voorLens en voor de camera, dan vult het een deel van het beeld
+    const q = { x: Math.min(Math.max(c.x, box.minX), box.maxX), y: Math.min(Math.max(c.y, box.minY), box.maxY), z: Math.min(Math.max(c.z, box.minZ), box.maxZ) };
+    const v = { x: q.x - c.x, y: q.y - c.y, z: q.z - c.z }, n = Math.hypot(v.x, v.y, v.z);
+    const kx = k.x - c.x, ky = k.y - c.y, kz = k.z - c.z, kl = Math.hypot(kx, ky, kz) || 1;
+    if (n < SET_LENS.voorLens && (n < 0.05 || (v.x * kx + v.y * ky + v.z * kz) / (kl * n) > SET_LENS.kegel)) return true;
+  }
   for (const dz of [0, SET_LENS.hoofd]) {
     const d = { x: k.x - c.x, y: k.y - c.y, z: k.z + dz - c.z };
     const L = Math.hypot(d.x, d.y, d.z);
