@@ -47,7 +47,10 @@ export function keurBorging({ events = [], result = {}, runLog = '', grenzen = G
   for (const e of events) if (e && e.type === 'step' && e.event === 'end' && g.missies.includes(e.id)) missies[e.id] = e.outcome;
   const gehaald = g.missies.filter((id) => missies[id] === 'klaar').length;
   for (const id of g.missies) if (missies[id] !== 'klaar') redenen.push(`${id} niet gehaald (${missies[id] || 'niet begonnen'})`);
-  const begonnen = events.some((e) => e && e.type === 'step' && e.event === 'begin' && e.id === g.tot);
+  // run.mjs --until stopt zodra de stap aan de beurt is, vóór zijn begin-event: dan zegt het einde-event "tot stap <tot>" (run 10-12)
+  const totEinde = (e) => e && e.type === 'einde' && e.result === 'KLAAR' && e.reason === 'tot stap ' + g.tot;
+  const begonnen = events.some((e) => (e && e.type === 'step' && e.event === 'begin' && e.id === g.tot) || totEinde(e))
+    || (result.result === 'KLAAR' && result.reason === 'tot stap ' + g.tot);
   if (!begonnen) redenen.push(`stap ${g.tot} niet bereikt (run stopte met ${result.result || '?'}${result.reason ? ': ' + result.reason : ''})`);
   const einde = events.filter((e) => e && e.type === 'einde').pop() || {};
   const gameS = Math.round(Number(einde.gameS ?? result.gameSeconds) || 0);

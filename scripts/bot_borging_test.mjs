@@ -51,7 +51,7 @@ t('elke grens geeft NEE met een reden', () => {
   const zonder = (pred) => goed().filter((e) => !pred(e));
   const reden = (events, r = res, log = '') => keurBorging({ events, result: r, runLog: log }).redenen.join(' | ');
   assert.match(reden(goed().map((e) => (e.id === 'M01' && e.event === 'end' ? { ...e, outcome: 'tijd op' } : e))), /M01 niet gehaald \(tijd op\)/);
-  assert.match(reden(zonder((e) => e.id === GRENZEN.tot)), /stap N1 niet bereikt/);
+  assert.match(reden(zonder((e) => e.id === GRENZEN.tot), { ...res, result: 'TIMEOUT', reason: 'echte tijd op' }), /stap N1 niet bereikt \(run stopte met TIMEOUT/);
   assert.match(reden(goed(), { ...res, wallSeconds: GRENZEN.maxWallS + 1 }), /wandtijd/);
   assert.match(reden(goed().map((e) => (e.type === 'einde' ? { ...e, gameS: GRENZEN.maxGameS + 5 } : e))), /speltijd/);
   assert.match(reden(zonder((e) => e.type === 'fps-hist')), /geen frametijden/);
@@ -99,6 +99,15 @@ t('paginascript: meter, bot.page.js als functielichaam, de bijbaanronde en vrij 
   assert.match(p, /B\.time\(\) - g0 < 120 /);
   const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
   assert.doesNotThrow(() => new AsyncFunction(p), 'het paginascript moet als async functielichaam compileren (zoals --perf-script het draait)');
+});
+
+t('de run stopt op "tot stap N1" vóór het begin-event van N1: dat telt als bereikt (run 10-12)', () => {
+  const ev = goed().filter((e) => e.id !== GRENZEN.tot).map((e) => (e.type === 'einde' ? { ...e, reason: 'tot stap ' + GRENZEN.tot } : e));
+  assert.ok(!keurBorging({ events: ev, result: res }).redenen.some((r) => /niet bereikt/.test(r)));
+  assert.ok(!keurBorging({ events: ev, result: {} }).redenen.some((r) => /niet bereikt/.test(r)), 'ook alleen uit het einde-event');
+  // M01 die de regie na een mislukte poging doorzette (outcome 'laatste') is niet gehaald
+  const doorgezet = goed().map((e) => (e.id === 'M01' && e.event === 'end' ? { ...e, outcome: 'laatste' } : e));
+  assert.match(keurBorging({ events: doorgezet, result: res }).redenen.join(' | '), /M01 niet gehaald \(laatste\)/);
 });
 
 console.log(`bot_borging_test: ${n} groepen OK`);
