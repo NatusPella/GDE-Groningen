@@ -10,7 +10,7 @@
 // also carries a copy of the unlocked ids so a save restores them if the
 // lifetime key was ever cleared.
 import { dualHtml } from './subtitles.js';
-import { mayStart, noteToast } from './narrative.js';
+import { mayStart, noteToast, heldBack } from './narrative.js';
 import { MISSION_IDS, RETIRED_MISSIONS } from './storyarc_basis.js';
 import { HOUSE_ARRIVAL } from './beppe_texts.js';
 import { KEYS } from './storagekeys.js';
@@ -788,6 +788,9 @@ const CSS = `
   box-shadow: var(--ds-schaduw-hard); overflow: hidden; transform-origin: left center;
   opacity: 0; --ds-mi-x: -8px; pointer-events: none; } /* ds-motion.css (.ds-mi-in): 8 px vanaf de linkerrand, 200 ms in en uit */
 #hud .ach-toast.on { opacity: 1; }
+/* F4c (#1460): een kaart die al stond stapt opzij tijdens een scène (narrative.js heldBack), net als de telefoon (pf-held) en de HUD-kaarten
+   (hc-held). visibility, niet opacity: de animatie van het moment (ds-moment-stempel, fill both) hield de dekking op 1 en de kaart bleef in de film. */
+#hud .ach-toast.ach-held { visibility: hidden; }
 #hud .ach-toast.ds-m-inkt--inkt { --ach-rand: var(--ds-c-ink-inkt); --ach-vul: var(--ds-c-ink-inkt); }
 /* Tijdens een minigame staat het bord met de toetshulp bovenaan rechts: de prestatiekaart zakt dan naar
    de onderkant in plaats van eroverheen te vallen (#504). */
@@ -946,7 +949,8 @@ function showNextToast() {
   toastMeld = runNoticeTimer(el, {
     duur: toClass(verblijfS(toastDuur(samen ? samen.titel : a.title, tekst), stap.variant)),
     hover: true,
-    staat: () => !!(world && (world.paused || world.uiPaused)),
+    // de klok staat stil bij pauze, en ook zolang de kaart opzij staat voor een scène: na de scène komt hij terug met de rest van zijn tijd
+    staat: () => toastAside(el) || !!(world && (world.paused || world.uiPaused)),
     onKlaar: () => {
       wisMomentTimers();
       el.classList.remove('on', 'ds-moment-stempel');
@@ -955,6 +959,15 @@ function showNextToast() {
       toastTimer = setTimeout(() => { if (!toastQueue.length) toastBurst = 0; showNextToast(); }, 450);
     },
   });
+}
+
+// F4c (#1460): een prestatie hoort niet bij een cutscene, de overgang naar een binnenset, een verhaalgesprek of een ondertitel. Stond de kaart al
+// (de scène begon terwijl hij liep), dan stapt hij opzij en wacht hij met zijn klok stil; daarna komt hij terug (dezelfde regel als
+// phonefeed.js en hudcards.js, via narrative.js heldBack). Nieuwe prestaties wachten al in de wachtrij (toastBlocked, notifyqueue.js holds).
+function toastAside(el) {
+  const aside = heldBack();
+  el.classList.toggle('ach-held', aside);
+  return aside;
 }
 
 // De timers van het moment (geluid, balk, teller, glans): bij een nieuwe kaart of het vertrek allemaal weg.

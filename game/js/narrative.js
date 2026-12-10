@@ -17,6 +17,8 @@
 //   card     HUD cards (hudcards.js; dangers and the police are let through)
 //   sub-*    a subtitle on screen (sub-cine: a cutscene's line, sub-banter: car talk);
 //            only watched, toasts wait for it
+//   set      the transition into a mission's indoor set (stagesets.js, F4c); only watched,
+//            cards and toasts that are up step aside like for a scene (heldBack)
 //
 // Rules:
 // - Nothing starts while a scene plays. Talk (contact, call, say, banter) waits
@@ -120,7 +122,7 @@ export function storyWaiting() {
 // Cards already on screen hide (and wait) while a cutscene, a story call or a subtitle is up.
 export function heldBack() {
   updateNarrative();
-  return isOn('scene') || isOn('contact') || isOn('call') || subtitleOn();
+  return isOn('scene') || isOn('set') || isOn('contact') || isOn('call') || subtitleOn();
 }
 
 export function noteToast() { lastToast = clock(); }
