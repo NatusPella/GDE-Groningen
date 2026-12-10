@@ -150,7 +150,7 @@ const losSprekers = new Map(); // naam|tekst -> { x, y, h, female, speechName, s
 // ----------------------------------------------------------- dieren
 const dieren = new Map(); // id -> { mesh, a }
 function dierData(d) {
-  const a = { kind: d.soort, x: d.x, y: d.y, z: 0, angle: d.hoek, speed: d.speed, stride: 0, bobSeed: d.bob, flapSeed: d.bob, dead: d.dood, state: 'walk' };
+  const a = { kind: d.soort, x: d.x, y: d.y, z: 0, angle: d.hoek, speed: d.speed, stride: 0, bobSeed: d.bob, flapSeed: d.bob, dead: d.dood, state: 'walk', gast: true };
   if (VOGEL_HOOGTE.has(d.soort)) a.lift = (Number(d.aux) || 0) / 10; // de echte hoogte van de host (dieren-aux, coopextra.js): een vliegende vogel of een duif op een dak (#428)
   if (d.soort === 'cow' && d.var === 1) a.variant = 'red';
   else if (d.soort === 'duck') a.variant = EEND[d.var] || 'hen';
@@ -202,6 +202,10 @@ export function syncGastDieren(world, dt) {
   for (const [id, e] of dieren) {
     if (!vers || !stand.dieren.has(id)) { verwijder(scene, e.mesh); dieren.delete(id); }
   }
+  // de katten en honden die de gast ziet, om te aaien (aaien.js aaiDieren; S15, #1474): lokaal, de stand van de host blijft
+  const aai = world.gastDieren || (world.gastDieren = []);
+  aai.length = 0;
+  for (const e of dieren.values()) if (e.a.kind === 'cat' || e.a.kind === 'dog') aai.push(e.a);
   return dieren.size;
 }
 

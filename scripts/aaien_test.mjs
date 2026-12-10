@@ -1,5 +1,6 @@
 // Katten en honden aaien (#437): wie mag, de toetstip, de aai zelf, de beloning, afbreken en de prestatie.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 const mem = new Map();
 globalThis.localStorage = { getItem: () => null, setItem: (k) => { mem.set(k, 1); }, removeItem() {}, clear() {} };
 const { aaibaar, zoekAaibaar, aaiPrompt, startAaien, tryAaien, updateAaien, magAaien, AAI_M, AAI_S, AAI_HP, AAI_PAUZE_S } = await import('../game/js/aaien.js');
@@ -92,5 +93,30 @@ const eind = aaienStand(1, { ...newStand(), pelvisDrop: 0 });
 ok(Object.values(mid).every((v) => typeof v === 'number' ? Number.isFinite(v) : Object.values(v).every(Number.isFinite)), 'houding eindig');
 ok(mid.pelvisDrop > 0.2 && begin.pelvisDrop === 0 && eind.pelvisDrop === 0, 'zakt door de knieën en staat weer op');
 ok(mid.armR.z > 1 && Math.abs(aaienStand(0.4, newStand()).armR.z - aaienStand(0.45, newStand()).armR.z) > 0, 'rechterhand strijkt');
+
+// S15 (#1474): een gast aait de katten en honden van wie het spel opende zoals hij ze ziet (world.gastDieren), lokaal
+{
+  const kopie = (o = {}) => ({ kind: 'cat', x: 1, y: 0, speed: 0, state: 'walk', gast: true, ...o }); // coopextra3d.js dierData: geen tam
+  ok(aaibaar(kopie()), 'gast: een stilstaande kat van de host telt als tam');
+  ok(!aaibaar(kopie({ speed: 3 })), 'gast: een rennende kat niet');
+  ok(!aaibaar({ kind: 'cat', x: 0, y: 0, speed: 0 }), 'zonder gastkopie blijft tam nodig');
+  ok(aaibaar(kopie({ kind: 'dog', speed: 1.4 })), 'gast: een hond die met zijn baasje loopt');
+  const host = kopie();
+  const g = maakWereld([]);
+  g.coopRole = 'client';
+  g.gastDieren = [host];
+  ok(aaiPrompt(g) && aaiPrompt(g).label === 'Aaien', 'gast: de toetstip komt (de eigen dierenwereld is leeg)');
+  ok(tryAaien(g) && g.player.aaien && g.player.aaien.dier === host, 'gast: E begint de aai op zijn eigen scherm');
+  for (let i = 0; i < 200; i++) updateAaien(1 / 60, g);
+  ok(g.health === 50 + AAI_HP && g.msgs.length === 1, 'gast: de beloning komt in zijn eigen spel');
+  const solo = maakWereld([]);
+  solo.gastDieren = [kopie()];
+  ok(aaiPrompt(solo) === null, 'wie geen gast is aait alleen de eigen dierenwereld');
+  const gl = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
+  const lus = gl.slice(gl.indexOf('export function updateGastLokaal'));
+  ok(lus.includes('updateAaien(dt, world)') && lus.includes('if (tryAaien(world)) return true;') && lus.indexOf('tryAaien(world)') < lus.indexOf('return gastGebruik(world)'), 'de gastlus draait de aai, vóór E naar de host gaat');
+  const ex = fs.readFileSync(new URL('../game/js/coopextra3d.js', import.meta.url), 'utf8');
+  ok(ex.includes('gast: true') && ex.includes("world.gastDieren || (world.gastDieren = [])"), 'coopextra3d.js zet de kopieën van de katten en honden klaar');
+}
 
 console.log(`aaien_test: ${n}/${n} ok`);
