@@ -244,7 +244,8 @@ export function buildAkte4Defs() {
           script: { ids: ['M20.2'] }, cast: [{ key: 'durk', pose: 'arms', at: [3.2, 1.0] }, { key: 'douwe', pose: 'arms', at: [3.2, -1.4] }],
         },
         {
-          kind: 'goto', target: ll('bourtangeKruit', { label: 'De kruitkelder' }), mode: 'foot', radius: 12, label: 'Naar de kruitkelder', say: 'Mem en Oma Trijntje zitten in de kruitkelder. Jelle heeft de bal in een koffer.',
+          // F3h (#1485): de kruitkelder-set komt om de speler heen waar deze stap hem loslaat; met 12 m stond hij buiten de houdcirkel (7 m)
+          kind: 'goto', target: ll('bourtangeKruit', { label: 'De kruitkelder' }), mode: 'foot', radius: 6, label: 'Naar de kruitkelder', say: 'Mem en Oma Trijntje zitten in de kruitkelder. Jelle heeft de bal in een koffer.',
         },
         {
           kind: 'scene', target: ll('bourtangeKruit', { label: 'De kruitkelder' }), label: 'Luister naar Mem in de kruitkelder', kicker: 'De kruitkelder',

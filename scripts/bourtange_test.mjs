@@ -221,7 +221,7 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
     const { walkRules } = await import('./lib/walkrules.mjs');
     const WR = await walkRules(map);
     const ORDER20 = ['bourtangeWal', 'bourtangeWalB', 'bourtangeGracht', 'bourtangeKruit', 'bourtangeKruitB', 'bourtangeKruitC', 'bourtangePoort'];
-    const RAD = { bourtangeWalB: 10, bourtangeGracht: 12, bourtangeKruit: 12, bourtangeKruitB: 6, bourtangeKruitC: 6, bourtangePoort: 9 };
+    const RAD = { bourtangeWalB: 10, bourtangeGracht: 12, bourtangeKruit: 6, bourtangeKruitB: 6, bourtangeKruitC: 6, bourtangePoort: 9 };
     for (let k = 1; k < ORDER20.length; k++) {
       const from = ORDER20[k - 1], to = ORDER20[k];
       const r = WR.leg(ok, `M20 ${from}`, to, W20(from), W20(to), RAD[to]);
@@ -233,6 +233,28 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
       ok(r.gps !== null && r.gps / t <= 6, `M20 ${to}: de klok (${m[1]} s) over de GPS-route`, `${Math.round(r.gps)} m, ${(r.gps / t).toFixed(1)} m/s op Uitdagend`);
     }
   }
+}
+
+// F3h (#1485): een binnenset (de kruitkelder) wordt om de speler heen gezet waar de goto-stap hem loslaat. Lag de stapcirkel van de goto
+// (12 m) ruimer dan de houdcirkel (7 m), dan stond de kamer om een speler 11,7 m van het doel: de muren hielden hem buiten de houdcirkel
+// en de deur ging nooit dicht (de spelbot gaf het na 5 minuten op). Elke goto vlak voor een hold met een set op hetzelfde doel stopt
+// binnen de houdcirkel.
+{
+  const { buildAkte4Defs, applyAkte4 } = await import('../game/js/missions_akte4.js');
+  const { applyAkte45 } = await import('../game/js/missions_akte45.js');
+  const defs = buildAkte4Defs(); applyAkte4(defs); applyAkte45(defs);
+  const m20 = defs.find((d) => d.label === 'Het beleg van Bourtange');
+  ok(!!m20, 'M20 staat in de defs');
+  const st = (m20 && m20.stages) || [];
+  let sets = 0;
+  for (let i = 0; i < st.length; i++) {
+    if (st[i].kind !== 'hold' || !st[i].set) continue;
+    sets++;
+    let j = i - 1; while (j >= 0 && st[j].kind === 'scene') j--;
+    const g = st[j], same = g && g.kind === 'goto' && g.target && st[i].target && JSON.stringify(g.target.ll || [g.target.x, g.target.y]) === JSON.stringify(st[i].target.ll || [st[i].target.x, st[i].target.y]);
+    ok(!same || g.radius <= st[i].radius, `M20 "${st[i].label}": de goto ervoor stopt binnen de houdcirkel`, same ? `goto ${g.radius} m, hold ${st[i].radius} m` : 'geen goto op hetzelfde doel');
+  }
+  ok(sets === 3, 'M20 heeft drie deuren in de kruitkelder-set', String(sets));
 }
 
 console.log(bad ? `${bad} van ${n} mislukt` : `bourtange_test: ok (${n} controles, ${reached} droge cellen bereikbaar)`);
