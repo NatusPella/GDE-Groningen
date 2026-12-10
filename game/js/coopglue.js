@@ -8,7 +8,8 @@ import { lichaamVan } from './coopbestuur.js';
 import { hoofdspeler } from './spelersregister.js';
 import { verzoekBlok, leesVerzoek, verzoekEvent, startReden, beginVerzoek, opdrachtId, GROEP_RADIUS, MISSIE_TEKST, gastheerVraag } from './coopmissie.js';
 import { beginGast as meedoenGast } from './coopmeedoen.js';
-import { stapVanMissie } from './coopverhaal.js';
+import { stapVanMissie, verhaalStatus } from './coopverhaal.js';
+import { getStorySave } from './storyquery.js';
 
 export function bindCoop(world, input) {
   world.coop = { input, devices: null };
@@ -83,6 +84,24 @@ export function missieGastE(world) {
   return true;
 }
 
+// verhaal.md (d), #1460: de keten van de host blijft staan als een gast zijn eigen opdracht start (#492); alleen met zijn eigen J telt
+// die in zijn verhaal, en dan springt zijn verhaal mee (onPassed in story.js). Net als een gast (coopverhaal.js statusTekst) hoort
+// hij dat vooraf: is de opdracht in zijn eigen verhaal nog niet aan de beurt, dan is de vraag een spoilerwaarschuwing.
+// `status`: coopverhaal.js verhaalStatus van de host ('gedaan', 'normaal', 'vooruit' of null voor een zijmissie).
+export function hostStartTekst(naam, label, status) {
+  if (status === 'vooruit') return MISSIE_TEKST.hostStartVooruit(naam, label);
+  if (status === 'gedaan') return MISSIE_TEKST.hostStartGedaan(naam, label);
+  return MISSIE_TEKST.hostStart(naam, label);
+}
+// De stand van de opdracht in het eigen verhaal van de host (de lopende verhaalstand, niet de save op schijf).
+function hostVerhaalStatus(stap) {
+  if (!stap) return null;
+  try {
+    const completed = getMissionList().filter((m) => m.done).map((m) => m.index);
+    return verhaalStatus({ story: getStorySave(), missions: { completed } }, stap);
+  } catch (e) { return null; }
+}
+
 // Een verzoek van een gast bij wie het spel opende: controleren, beginnen en de anderen uitnodigen. Geeft true als het lukte.
 export function missieGastVerzoek(world, body, van) {
   const n = world && world.coopNet;
@@ -110,7 +129,7 @@ export function missieGastVerzoek(world, body, van) {
     n.hub.announce({ k: 'meedoen', label, verplicht: u.verplicht, sec: u.sec, stap, id }, u.slot);
   }
   const rij = n.hub.roster.spelers.find((s) => s.slot === van);
-  if (world.addMessage) world.addMessage(MISSIE_TEKST.hostStart((rij && rij.naam) || 'De ander', label), 5);
+  if (world.addMessage) world.addMessage(hostStartTekst((rij && rij.naam) || 'De ander', label, hostVerhaalStatus(stap)), 8);
   meld(MISSIE_TEKST.gestart(label));
   return true;
 }

@@ -1553,6 +1553,7 @@ function onPassed(w, i) {
 function anchorEarly(w, i) {
   const step = STEPS.find((s) => s.kind === 'mission' && missionIdx(s) === i);
   if (!step || !w || !w.addMessage) return;
+  if (typeof w.coopGroepSleutel === 'string' && w.coopGroepSleutel.startsWith('groep:')) return; // a guest's own mission is not this story
   if (!rt.anchored) rt.anchored = new Set();
   const counts = (s, k) => isDone(s, k) || !stepAvailable(s) || chainExempt(s.id);
   const anchor = earlyAnchorFor({ step, steps: STEPS, isDone: counts, dossiers: DOSSIERS, why: WHY, shown: rt.anchored });
