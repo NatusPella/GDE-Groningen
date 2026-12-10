@@ -25,7 +25,8 @@ export const START_TEKST = {
 };
 
 // De stappen van een missie (missions.js, stage.kind). Wat alleen bij wie het spel opende staat (rekwisieten, voertuigen, kluis) is 'deels';
-// vliegen, de trein en de duivenmodus doen gasten nog niet ('nee').
+// de trein besturen doet een gast nog niet ('nee'). Vliegen (plane, airgates, landplane, heli) en de duif werken sinds #525: een gast
+// bestuurt een vrij toestel zelf of stuurt de duif mee (zie VOERTUIG en docs/COOP-GAST.md).
 // choice staat op 'werkt' sinds #525 en is sinds #686 een keuze van de groep: een gast leest de vraag en de
 // opties mee (coopscene.js, "Jullie kiezen samen"), zijn cijfertoets gaat als 'paneel'-bericht naar de
 // gastheer en telt daar als stem (coopgast.js paneelIndrukken). De host telt de stemmen (coopgroep.js
@@ -99,6 +100,10 @@ const ACTIVITEIT = {
   pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
   voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
   telefoon: WERKT, // S3 (#1474): telefoon, meldingen en Kiekdoar lopen lokaal in de gastlus (#1473); S15: de nieuwsticker ook (updateNieuws, eigen rij per speler)
+  // F3q (#1460): de radio. Zenderkaart en wissel zijn lokaal; in een gedeeld voertuig kiest de bestuurder en gaat zijn keuze 1,6 s na de
+  // laatste tik over het net (radiogroup.js), de meerijder hoort die zender en ziet de kaart met "de bestuurder kiest" (zijn N wisselt niet).
+  // Aan of uit is per speler; achter het zenderwiel vertraagt de wereld niet in een sessie.
+  radio: WERKT,
   wrakduik: NEE, hogelandrit: NEE,
   carbid: NEE, kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
 };
@@ -121,6 +126,9 @@ const VOERTUIG = {
   trekker: WERKT, trein: DEELS, heli: WERKT,
 };
 
+// Alleen beeld, lokaal per speler en zonder netwerkbericht; daarom geen status hier (wel een regel in docs/COOP-GAST.md):
+// het begin van cutscenes en het voorbereiden van de volgende scène (F4b), de overgang naar een binnenset en meldingen tijdens een
+// scène (F4c: de set hoort bij de missie van wie het spel opende, een gast bouwt geen stapsets) en het opwarmen van shaders (F4g).
 export const REGISTER = {
   stap: STAP, missie: MISSIE_SOORT, bijbaan: BIJBAAN, activiteit: ACTIVITEIT, minigame: MINIGAME, voertuig: VOERTUIG,
 };
