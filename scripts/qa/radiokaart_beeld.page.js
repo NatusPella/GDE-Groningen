@@ -52,6 +52,8 @@ async function wissel(label) {
     const el = curEl();
     if (tNummer == null && el && el !== elWas && !el.paused && el.currentTime > 0.05) tNummer = performance.now() - t0;
     if (tKaart != null && tNummer != null) break;
+    // de kaart staat: nog even op het nummer wachten, dan door (anders loopt de kaart al uit voor de foto)
+    if (tKaart != null && performance.now() - t0 > tKaart + 400) break;
     await sleep(16);
   }
   const r = { label, van: was, naar: window.__radio ? window.__radio.station() : null, kaartMs: tKaart == null ? null : Math.round(tKaart), nummerMs: tNummer == null ? null : Math.round(tNummer) };
@@ -98,5 +100,6 @@ key('keyup', 'n', 'KeyN');
 await sleep(300);
 out.naLoslaten = window.__radio ? window.__radio.station() : null;
 await shot('7-na-loslaten', 300);
+out.radio = audioMod && audioMod.radioState ? audioMod.radioState() : null; // tunes: het aantal afstemzwiepen; started: of de muziek liep (--stil)
 clearInterval(skipper);
 return JSON.stringify(out);

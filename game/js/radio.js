@@ -402,7 +402,8 @@ export function updateRadio(dt, w) {
   const realDt = dt / Math.max(0.05, slow);
   // a film that hides the HUD takes the card away; a scene that keeps the HUD (a talk in the car) does not: the card is the answer to
   // the player's own key, and the key itself is held during a real cutscene (radioKeyBlocked)
-  if (typeof document !== 'undefined' && document.body.classList.contains('cine-hide-hud')) hideRadioCard('film');
+  const film = typeof document !== 'undefined' && document.body.classList.contains('cine-hide-hud');
+  if (film) hideRadioCard('film');
   updateRadioCard(realDt, { held: !!w.paused });
   const ident = identSettle.due(w.time);
   if (ident && ident === channelId && on && !w.paused) announceChannel(channelById(ident));

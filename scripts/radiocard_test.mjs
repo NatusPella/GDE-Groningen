@@ -158,7 +158,7 @@ ok(/const act = tapAction\(nk, on\)/.test(radio) && /act === 'volgende'\) stepCh
 ok(/presentChannel\('speler'\); identSettle\.note\(id, world\.time\)/.test(radio), 'radio.js: een eigen keuze toont meteen de kaart en plant de ident');
 ok(/presentChannel\('bestuurder'\)/.test(radio), 'radio.js: een meerijder ziet de kaart als de bestuurder kiest');
 ok(/shareSettle\.note\(id/.test(radio) && /groupHook\.deel\(share\)/.test(radio) && !/groupHook\.deel\(id\)/.test(radio), 'radio.js: de keuze van de bestuurder gaat pas na het doortikken over het net');
-ok(!/playerBusy\(w, \['cinematic'\]\)\.busy\) hideRadioCard/.test(radio) && /contains\('cine-hide-hud'\)\) hideRadioCard\('film'\)/.test(radio), 'radio.js: alleen een film die de HUD verbergt neemt de kaart weg, een gesprek in de auto niet');
+ok(!/playerBusy\(w, \['cinematic'\]\)\.busy\) hideRadioCard/.test(radio) && /const film = typeof document[^;]*contains\('cine-hide-hud'\);\s*if \(film\) hideRadioCard\('film'\)/.test(radio), 'radio.js: alleen een film die de HUD verbergt neemt de kaart weg, een gesprek in de auto niet');
 ok(/w\.radioWheelSlow = wheelSlowStep\(/.test(radio) && /coopNet && !w\.coopSolo/.test(radio), 'radio.js: de vertraging achter het wiel, niet in een sessie');
 ok(/world\.radioWheelSlow \?\? 1/.test(read('game/js/main.js')), 'main.js: de speltijd volgt de vertraging');
 const audioRadio = read('game/js/audio/radio.js');
