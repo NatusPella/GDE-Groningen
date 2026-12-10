@@ -146,8 +146,13 @@ md.push('## 5. Verschil met #735');
 md.push('');
 md.push(`Het issue telt 670 regels/671 clips (67 klaar + 604 wachtend, plus de laadhint van 2 clips). De huidige bronnen geven ${all.length} regels/clips: ${ready.length} klaar + ${waiting.length} wachtend. Dat verschil komt doordat \`script.json\`, \`gronings_spoken.json\` en de opnames sinds 6-11 zijn bijgewerkt; deze lijst volgt de code, niet het issue.`);
 md.push('');
-fs.mkdirSync(path.dirname(OUT_MD), { recursive: true });
-fs.writeFileSync(OUT_MD, md.join('\n'));
+const CHECK = process.argv.includes('--check');
+// G2 (#1460): --check schreef de lijst eerst en vergeleek daarna met wat hij net schreef (altijd "actueel"), en zette zo bij elke
+// lichte testrun (tts_opnamelijst_test) de .jsonl met LF terug terwijl de werkboom CRLF had. Nu schrijft alleen de gewone run.
+if (!CHECK) {
+  fs.mkdirSync(path.dirname(OUT_MD), { recursive: true });
+  fs.writeFileSync(OUT_MD, md.join('\n'));
+}
 
 // --- jsonl: one line per clip, the exact command included for the ready ones --------------------
 const lines = all.map((r) => JSON.stringify({
@@ -155,12 +160,13 @@ const lines = all.map((r) => JSON.stringify({
   speaker: r.speaker, voice: r.voice, manifest: r.manifest, file: r.file, text: r.text, say: r.say, style: r.style,
   reason: r.reden, endpoint: ENDPOINT, model: MODEL, curl: r.curl || undefined,
 }));
-fs.writeFileSync(OUT_JSONL, lines.join('\n') + '\n');
+if (!CHECK) fs.writeFileSync(OUT_JSONL, lines.join('\n') + '\n');
 
 const samenvatting = `${all.length} regels/clips in de lijst: ${ready.length} klaar om op te nemen, ${waiting.length} wachtend (${waiting.filter((w) => w.reden === 'stemkeuze').length} stemkeuze, ${waiting.filter((w) => w.reden === 'spreektekst').length} spreektekst).`;
-if (process.argv.includes('--check')) {
-  const cur = fs.existsSync(OUT_MD) ? fs.readFileSync(OUT_MD, 'utf8') : '';
-  const curJsonl = fs.existsSync(OUT_JSONL) ? fs.readFileSync(OUT_JSONL, 'utf8') : '';
+if (CHECK) {
+  const lees = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : ''); // regeleinde van de werkboom telt niet
+  const cur = lees(OUT_MD);
+  const curJsonl = lees(OUT_JSONL);
   if (cur !== md.join('\n') || curJsonl !== lines.join('\n') + '\n') {
     console.log('TTS-OPNAMELIJST-735 loopt achter: draai node scripts/tts_opnamelijst.mjs');
     process.exitCode = 1;

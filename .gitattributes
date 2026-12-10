@@ -8,3 +8,5 @@ scripts/windows/*.txt text eol=crlf
 game/stad.json text eol=lf
 # gegenereerde cheatsheet: controller_ingame_test vergelijkt hem byte voor byte met de bron (LF), ook op Windows
 docs/CONTROLLER-CHEATSHEET-*.html text eol=lf
+# gegenereerde regellijsten (tts_opnamelijst.mjs schrijft LF): ook op Windows LF in de werkboom, anders staat het bestand na elke run als gewijzigd (#1460)
+*.jsonl text eol=lf
