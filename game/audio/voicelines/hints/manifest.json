@@ -187,6 +187,10 @@
 "src": "anita/de_kat_wil_nergens_in_blijf_bij__92e13d56.mp3",
 "dur": 3.86
 },
+"Anita|De kat wil nergens in. Wacht tot hij even stilzit, en dan het deurtje dicht.": {
+"src": "anita/de_kat_wil_nergens_in_wacht_tot__76eaea4c.mp3",
+"dur": 4.5
+},
 "Anita|De kras van de wagon zit op de Escapade. Tinus schudt zijn hoofd: \"Die tel ik niet mee.\"": {
 "src": "anita/de_kras_van_de_wagon_zit_op_de_e_57099ad9.mp3",
 "dur": 5.17
@@ -266,6 +270,10 @@
 "Anita|Durk en Douwe houden je bezig. Naar de gracht.": {
 "src": "anita/durk_en_douwe_houden_je_bezig_na_1f297e34.mp3",
 "dur": 2.72
+},
+"Anita|Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.": {
+"src": "anita/durk_en_douwe_in_jelles_limo_hou_925b648b.mp3",
+"dur": 5.01
 },
 "Anita|Durk en Douwe springen mee. Aanloop, polsstok, klimmen: druk telkens op spatie voor de volgende stap.": {
 "src": "anita/durk_en_douwe_springen_mee_aanlo_ea108637.mp3",
@@ -446,6 +454,10 @@
 "Anita|Hij staat stil. Instappen, het vet is van ons. Van Grunn, bedoel ik.": {
 "src": "anita/hij_staat_stil_instappen_het_vet_61c1d3e8.mp3",
 "dur": 4.22
+},
+"Anita|Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
+"src": "anita/hij_trekt_al_op_langs_het_spoor__3386bcb8.mp3",
+"dur": 5.97
 },
 "Anita|Hij valt!": {
 "src": "anita/hij_valt_b75cdc3a.mp3",
@@ -1107,6 +1119,10 @@
 "src": "tammo/de_kat_wil_nergens_in_blijf_bij__68e4842a.mp3",
 "dur": 3.55
 },
+"Tammo|De kat wil nergens in. Wacht tot hij even stilzit, en dan het deurtje dicht.": {
+"src": "tammo/de_kat_wil_nergens_in_wacht_tot__ff6cf3bc.mp3",
+"dur": 4.45
+},
 "Tammo|De kras van de wagon zit op de Escapade. Tinus schudt zijn hoofd: \"Die tel ik niet mee.\"": {
 "src": "tammo/de_kras_van_de_wagon_zit_op_de_e_947f02ce.mp3",
 "dur": 4.96
@@ -1182,6 +1198,10 @@
 "Tammo|Durk en Douwe houden je bezig. Naar de gracht.": {
 "src": "tammo/durk_en_douwe_houden_je_bezig_na_34ed86d4.mp3",
 "dur": 3.36
+},
+"Tammo|Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.": {
+"src": "tammo/durk_en_douwe_in_jelles_limo_hou_48a47a30.mp3",
+"dur": 4.73
 },
 "Tammo|Durk en Douwe springen mee. Aanloop, polsstok, klimmen: druk telkens op spatie voor de volgende stap.": {
 "src": "tammo/durk_en_douwe_springen_mee_aanlo_12c36149.mp3",
@@ -1362,6 +1382,10 @@
 "Tammo|Hij staat stil. Instappen, het vet is van ons. Van Grunn, bedoel ik.": {
 "src": "tammo/hij_staat_stil_instappen_het_vet_49c22d8f.mp3",
 "dur": 4.06
+},
+"Tammo|Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
+"src": "tammo/hij_trekt_al_op_langs_het_spoor__b4f28ea7.mp3",
+"dur": 4.76
 },
 "Tammo|Hij valt!": {
 "src": "tammo/hij_valt_08839a4c.mp3",
