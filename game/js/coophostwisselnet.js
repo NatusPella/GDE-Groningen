@@ -585,6 +585,16 @@ export function wisselEvent(world, body, van = 0) {
   return true;
 }
 
+// F3i (#1474): wie het spel opende stopt zijn hub zodra hw-draait binnen is en zegt dan iedereen 'weg' (spel gestopt). Voor de speler die het
+// spel overneemt is dat het verwachte einde van de oude sessie, niet een reden om zelf te stoppen: hij wordt nu host. Geeft true als het
+// bericht daarmee is afgehandeld (coopnet.js 'weg').
+export function wisselVangtWeg(world) {
+  const w = world.coopWissel, n = world.coopNet;
+  if (!w || !n || n.role !== 'client' || !w.overname || w.overname.fase !== 'draait' || !w.nieuw || w.nieuw.fase !== 'host') return false;
+  schakelNaarHost(world);
+  return true;
+}
+
 export function wisselTik(world, dt) {
   const w = world.coopWissel; if (!w) return;
   w.nu += dt;
