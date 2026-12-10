@@ -85,14 +85,23 @@ export function curveCap(pts, from, car, { look = 60, aLat = 7, brake = 8, floor
   return cap;
 }
 
-// The speed that keeps a convoy together (M23, game/js/convoyrules.js: warning at 120 m, apart after 12 s beyond 170 m): the leader waits for the one
-// furthest behind. gaps: metres from the leader to each member. The line itself is about 100 m long behind a steady leader (every member aims at a
-// trail point two places further back), so only a gap beyond that counts: full `top` up to 105 m, easing down to 3 m/s at 150 m, standing still from 160 m.
-export function convoyPace(gaps, top = 11) {
-  const worst = Math.max(0, ...(gaps || []).filter(Number.isFinite));
-  if (worst >= 160) return 0;
-  if (worst <= 105) return top;
-  return Math.max(3, top - (top - 3) * (worst - 105) / 45);
+// The links of a convoy (M23): the members in order of distance to the leader, and per member the metres to the one in front of it (the first: to
+// the leader). F3r (#1460): the rules of game/js/convoyrules.js are per link (warning at 100 m, apart after 12 s beyond 160 m), not to the leader.
+// A member that carries its link from the game (v.convoyLink, measured along the leader's trail) gives that one.
+export function convoyLinks(lead, members) {
+  if ((members || []).length && members.every((m) => Number.isFinite(m.convoyLink))) return members.map((m) => m.convoyLink);
+  const ds = (members || []).map((m) => ({ m, d: Math.hypot(m.x - lead.x, m.y - lead.y) })).sort((a, b) => a.d - b.d);
+  let px = lead.x, py = lead.y;
+  return ds.map(({ m }) => { const g = Math.hypot(m.x - px, m.y - py); px = m.x; py = m.y; return g; });
+}
+
+// The speed that keeps a convoy together: the leader waits when a link stretches. links: convoyLinks(). The friends close a link by themselves
+// (a rubber band, convoy.js), so only a long one counts: full `top` up to 85 m, easing down to 3 m/s at 105 m (just past the warning), standing still from 120 m.
+export function convoyPace(links, top = 11) {
+  const worst = Math.max(0, ...(links || []).filter(Number.isFinite));
+  if (worst >= 120) return 0;
+  if (worst <= 85) return top;
+  return Math.max(3, top - (top - 3) * (worst - 85) / 20);
 }
 
 // Steering and pedals for a car at `car` ({x, y, angle, speed}) heading for `target`.

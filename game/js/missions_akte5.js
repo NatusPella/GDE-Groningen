@@ -22,7 +22,10 @@ const MODDER = [ZUIDHORN[0] + 430, ZUIDHORN[1] - 240];
 // de straat achter de eerste bocht (DURK_VAN). Gemeten op de echte kaart: scripts/m22_slalom_test.mjs.
 const SLALOM = [[SCHUUR[0] + 79, SCHUUR[1] - 0], [SCHUUR[0] + 138, SCHUUR[1] - 66]];
 const DURK_VAN = [SCHUUR[0] + 119, SCHUUR[1] + 32];
-const HOOGKERK = wgsToWorld(53.2106, 6.4930);   // the bridge on the way to the city: Wubbo's moment
+// the bridge on the way to the city: Wubbo's moment. F3r (#1460): de beweegbare brug in de Zuiderweg over het Hoendiep, midden in
+// Hoogkerk en op de weg van Aduard naar de stad (de noordkant). Het oude punt (53.2106, 6.4930) lag 1,2 km westelijk naast de route:
+// de tweede etappe reed er heen en de derde weer terug (GPS 7,6 + 7,2 km, nu 6,4 + 6,1 km)
+const HOOGKERK = wgsToWorld(53.2161, 6.5006);
 const ADUARD = wgsToWorld(53.256, 6.460);   // the village node (it was an estimate 1.6 km off)
 const MARKT = { landmark: 'Grote Markt', off: [20, -5], snap: 'walk' };
 // Oma Trijntje's kitchen at the Noorderhaven (the end of the old H12 lane)

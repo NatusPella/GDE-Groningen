@@ -37,12 +37,15 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 
 // --- colonne (M23): de leider wacht op de laatste ------------------------------------
 {
-  ok(L.convoyPace([10, 20, 30], 11) === 11, 'colonne: bij elkaar, volle snelheid');
+  // F3r: per schakel (tot wie er voor rijdt), niet tot de leider
+  ok(L.convoyPace([20, 30, 60], 11) === 11, 'colonne: bij elkaar, volle snelheid');
   ok(L.convoyPace([], 11) === 11, 'colonne: zonder leden volle snelheid');
-  ok(L.convoyPace([10, 100], 11) === 11, 'colonne: de rij zelf is ongeveer 100 m lang, dat is geen achterstand');
-  ok(L.convoyPace([10, 130], 11) < 11 && L.convoyPace([10, 130], 11) >= 3, 'colonne: 130 m achter, rustig aan');
-  ok(L.convoyPace([10, 165], 11) === 0, 'colonne: ver achter, stilstaan');
-  ok(L.convoyPace([110], 11) > L.convoyPace([140], 11), 'colonne: hoe verder achter, hoe trager');
+  ok(L.convoyPace([30, 30, 30, 30, 30, 30], 11) === 11, 'colonne: een lange rij (180 m) met korte schakels is geen achterstand');
+  ok(L.convoyPace([20, 95], 11) < 11 && L.convoyPace([20, 95], 11) >= 3, 'colonne: een schakel van 95 m, rustig aan');
+  ok(L.convoyPace([20, 125], 11) === 0, 'colonne: een gat van 125 m, stilstaan');
+  ok(L.convoyPace([90], 11) > L.convoyPace([100], 11), 'colonne: hoe groter het gat, hoe trager');
+  const links = L.convoyLinks({ x: 0, y: 0 }, [{ x: 70, y: 0 }, { x: 20, y: 0 }, { x: 45, y: 0 }]);
+  ok(links.join() === '20,25,25', 'colonne: schakels in volgorde van afstand tot de leider');
 }
 
 // --- voetstick: inverse van player.js cameraRelativeMove ----------------------------

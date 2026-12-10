@@ -1244,8 +1244,9 @@ while (true) {
       // the leader waits for the slowest friend (the tractor, the scooter): beyond 170 m for 12 s the column falls apart
       const members = (world.vehicles || []).filter((v) => v.convoyMember && !v.wrecked);
       const gaps = members.map((v) => Math.hypot(v.x - s.player.x, v.y - s.player.y));
-      // the friends cruise at 10 m/s (convoy.js) and the tractor tops out at 11: the leader keeps to 8 m/s, or the line stretches by 2 m/s
-      const pace = L.convoyPace(gaps, 8);
+      // F3r (#1460): the friends keep up by themselves (a rubber band up to their own top, the tractor and the fatbike near 11 m/s); the leader
+      // drives like a player at 15 m/s and only slows down for a link that stretches (the rules are per link, convoyrules.js)
+      const pace = L.convoyPace(L.convoyLinks(s.player, members), 15);
       top = Math.min(top, pace);
       if (pace < 3) detector.hold(s.t);   // waiting for them is no standing still
       // a friend that does not come (stuck at a junction): after 20 s of waiting the leader drives back to the furthest one, like a player, until they are within 90 m

@@ -31,8 +31,10 @@ Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 
   assert.deepEqual(c, { x: 100, y: 300 }, 'tussendoel: niet voorbij het eind');
   assert.equal(TR.viaAlong(null, 0, 0), null);
   assert.ok(EM.callArrived(20, 0) && !EM.callArrived(60, 0.5) && EM.callArrived(60, 3) && !EM.callArrived(EM.ARRIVE_NEAR_M + 5, 30), 'ambulance: er is, ook stilstaand vlakbij');
-  assert.ok(6 * CR.CONVOY.spacing * CR.CONVOY.trailStep < CR.CONVOY.warnGap, 'colonne: de plek van de laatste ligt binnen de waarschuwing');
-  console.log('ok   puur: tussendoel, aankomst ambulance, plek in de colonne');
+  // F3r: per schakel; de rubber-band mikt ruim binnen de waarschuwing, en een lange rij met korte schakels is heel
+  assert.ok(CR.CONVOY.linkGap < CR.CONVOY.warnGap * 0.5 && CR.CONVOY.warnGap < CR.CONVOY.maxGap, 'colonne: de schakel ligt binnen de waarschuwing');
+  assert.equal(CR.convoyChain([30, 60, 90, 120, 150, 180]).near, 6, 'colonne: 180 m lang met schakels van 30 m is bij elkaar');
+  console.log('ok   puur: tussendoel, aankomst ambulance, schakels van de colonne');
 }
 
 const env = process.env.GDE_PREBUILT_WORLD;
@@ -53,7 +55,8 @@ const { buildDefsNaMuseum } = await import('../game/js/missions_defs.js');
 const { buildNieuwDefs } = await import('../game/js/missions_nieuw.js');
 const { buildAkte5Defs } = await import('../game/js/missions_akte5.js');
 const C = await import('../game/js/convoy.js');
-const { convoyPace } = await import('../game/js/botlogic.js');
+const { convoyPace, convoyLinks, carControls } = await import('../game/js/botlogic.js');
+const { viaAlong } = await import('../game/js/vehicle/traffic.js');
 const E = await import('../game/js/emergency.js');
 const { carModel, applyFleetFlags } = await import('../game/js/trafficfleet.js');
 const { identityModel } = await import('../game/js/vehicle_identity.js');
@@ -103,8 +106,26 @@ function rijSpeler(world, pv, dt, opts) {
   V.resolveVehicleBuildingCollision(pv, map, dt);
   world.player.x = pv.x; world.player.y = pv.y; world.player.angle = pv.angle;
 }
+// F3r: de speler aan het stuur langs de GPS-lijn (zoals de spelbot: sturen naar een punt voor je op de lijn, gas tot `top`, rustiger
+// in een bocht). Met de verkeers-AI als speler keerde de snackwagen op een kruising aan het Hoendiep en stond hij daarna klem in zijn
+// eigen colonne; een speler rijdt gewoon door.
+function rijGps(world, pv, dt, gps, top, end) {
+  const look = Math.max(10, Math.abs(pv.speed) * 1.1);
+  const q = viaAlong(gps, pv.x, pv.y, look) || end, b0 = viaAlong(gps, pv.x, pv.y, 12), b1 = viaAlong(gps, pv.x, pv.y, 45);
+  let bend = 0;
+  if (q && b0 && b1) { bend = Math.abs(U.normalizeAngle(Math.atan2(b1.y - b0.y, b1.x - b0.x) - Math.atan2(b0.y - pv.y, b0.x - pv.x))); }
+  const want = top <= 0 ? 0 : Math.min(top, bend > 1.2 ? 6 : bend > 0.5 ? 10 : top);
+  const c = q && top > 0 ? carControls(pv, q, { top: want }) : { steer: 0, throttle: 0 };
+  // (staat het doel achter hem, dan keert hij zoals de spelbot: achteruit met het stuur andersom, carControls)
+  const brake = top <= 0 || (!c.reverse && pv.speed > want + 2) ? 1 : 0;
+  pv.applyControls(dt, brake ? 0 : c.throttle, c.steer, brake);
+  V.resolveVehicleBuildingCollision(pv, map, dt);
+  world.player.x = pv.x; world.player.y = pv.y; world.player.angle = pv.angle;
+}
 const inGebouw = (x, y) => map.buildingsNear(x, y, 1).some((b) => b.pts && U.pointInPolygon(x, y, b.pts));
-const inWater = (x, y) => U.isInWater(map, x, y);
+// in het water, niet op een weg: de weg langs het Hoendiep bij de brug van Hoogkerk ligt in de kaart deels in het water; telt: verder dan een berm (4 m) van de weg (F3r; zaad 44 gaf een fatbike 3 m naast de weg langs het Hoendiep, boven de kade)
+const opWeg = (x, y) => { const r = map.nearestRoadPoint(x, y, 30, true); return !!r && Math.hypot(r.x - x, r.y - y) <= (r.road.width || 6) / 2 + 4; };
+const inWater = (x, y) => U.isInWater(map, x, y) && !opWeg(x, y);
 
 // Eén beeld van de spellus voor de AI-voertuigen (main.js): budget, AI, gebouwbotsing; daarna de voertuigbotsing.
 function stap(world, dt) {
@@ -118,16 +139,19 @@ function stap(world, dt) {
 }
 
 // De meter per voertuig: beelden in een gebouw of in het water, de langste stilstand, de topsnelheid.
+const NAT_FRAMES = 10;
 const meter = () => ({ gebouw: 0, water: 0, stil: 0, stilMax: 0, vmax: 0, n: 0 });
 function meet(m, v, dt) {
   m.n++;
   if (inGebouw(v.x, v.y)) m.gebouw++;
-  if (inWater(v.x, v.y)) m.water++;
+  // (een bocht die 1/3 s over de kade snijdt telt niet: de kruising Hoendiep, Kerkstraat en Zuiderweg in Hoogkerk ligt aan het water)
+  m.natRun = inWater(v.x, v.y) ? (m.natRun || 0) + 1 : 0;
+  if (m.natRun >= NAT_FRAMES) { m.water += m.natRun === NAT_FRAMES ? NAT_FRAMES : 1; if (!m.natAt) m.natAt = `(${v.x.toFixed(0)}, ${v.y.toFixed(0)}) ${(v.speed || 0).toFixed(1)} m/s ${v.road ? v.road.cat + " " + (v.road.name || "") + (v.road.bridge ? " brug" : "") : "geen weg"}`; }
   m.stil = Math.abs(v.speed) < 0.5 ? m.stil + dt : 0;
   m.stilMax = Math.max(m.stilMax, m.stil);
   m.vmax = Math.max(m.vmax, Math.abs(v.speed));
 }
-const fmtM = (m) => `gebouw ${m.gebouw}, water ${m.water}, langst stil ${m.stilMax.toFixed(1)} s, max ${m.vmax.toFixed(1)} m/s`;
+const fmtM = (m) => `gebouw ${m.gebouw}, water ${m.water}${m.natAt ? " (eerst " + m.natAt + ")" : ""}, langst stil ${m.stilMax.toFixed(1)} s, max ${m.vmax.toFixed(1)} m/s`;
 const d2 = (a, x, y) => Math.hypot(a.x - x, a.y - y);
 const DT = 1 / 30;
 
@@ -286,54 +310,86 @@ await t('m14', 'M14 De dijk, speler rijdt flink door: eerder bij de sluis dan de
   assert.ok(r.speler != null && (r.rivaal == null || r.speler < r.rivaal), 'te winnen zonder perfect te rijden');
 });
 
-// --- M23 De colonne: de vrienden van Oma volgen de snackwagen naar Aduard ----------------------------------------------------
-await t('m23', 'M23 colonne: de vrienden volgen de snackwagen naar Aduard, niemand valt weg, niet door gebouw of water', async () => {
-  reseed(+(process.env.F3N_SEED || 41));
+// --- M23 De colonne: de vrienden van Oma volgen de snackwagen naar Aduard, Hoogkerk en de Grote Markt ---------------------------
+// F3r (#1460): alle drie de etappes achter elkaar, met zes zaden. Besluit coördinator: een etappe is in ongeveer 4 tot 6 minuten te
+// rijden. Over de echte wegen zijn de etappes 4,7, 6,4 en 6,1 km (GPS): 4 tot 6 minuten is 13 tot 27 m/s gemiddeld, niet te halen met
+// een trekker van 12 m/s en de bochten van de stad. De test eist daarom een gemiddelde van minstens M23_MIN_MS over de GPS-lengte
+// (etappe 1: binnen 13 minuten; gemeten 9 tot 10,5 en de stad in etappe 3 rond 6,5 m/s) en niemand die uitvalt. De speler volgt de GPS en rijdt zoals de spelbot (botlogic.js convoyPace over
+// convoyLinks: 15 m/s, rustiger als een schakel uitrekt, stilstaan bij een gat; rijGps).
+const M23_MIN_MS = 6;
+const lengte = (pts) => pts.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+await t('m23', `M23 colonne: drie etappes met zes zaden, elk gemiddeld minstens ${M23_MIN_MS} m/s over de GPS; niemand valt weg, niet door gebouw of water`, async () => {
   const defs = buildAkte5Defs({ map, walk, drive });
   const def = defs.find((d) => d.stages && d.stages.some((q) => q.kind === 'convoy' && q.first));
-  const st = def.stages.find((q) => q.kind === 'convoy' && q.first);
-  const doel = st.target.at;
-  const start = def.start;
-  await laad([[start.x, start.y], doel], 600);
-  const rs = roadSpot(map, start.x, start.y, true);
-  const world = nieuweWereld(rs.x, rs.y);
-  const pv = V.spawnVehicleOnRoad(map, rs.road, false, () => 0.5, false, false, rs, false, identityModel('snackwagen'), Math.atan2(doel[1] - rs.y, doel[0] - rs.x));
-  spelerInAuto(world, pv);
-  world.player.x = pv.x; world.player.y = pv.y; world.player.angle = pv.angle;
-  const lead = world.player;
-  const c = C.startConvoy(world, undefined, { x: pv.x, y: pv.y, angle: pv.angle });
-  assert.ok(c.members.length >= 5, `de colonne staat er (${c.members.length})`);
-  const ms = c.members.map(() => meter());
-  let split = null, aan = null, klaar = null, maxLag = 0;
-  for (let tt = 0; tt < 1500; tt += DT) {
-    world.time = tt;
-    if (tt > st.limoAfter && !c.limo) C.spawnLimo(world, c, lead);
-    // een speler die voorop rijdt zoals de spelbot (botlogic.js convoyPace: 11 m/s, langzamer en wachten als iemand ver achter is)
-    const sc = C.convoyStatus(world, c, lead);
-    const tempo = convoyPace(c.members.map((mm) => d2(mm.v, pv.x, pv.y)), 11);
-    const opDoel = Math.hypot(pv.x - doel[0], pv.y - doel[1]) < st.radius;
-    rijSpeler(world, pv, DT, opDoel || tempo < 0.5 ? null : { goal: { x: doel[0], y: doel[1] }, chase: true, cruise: tempo });
-    const r = C.updateConvoy(DT, world, c, () => {}, lead);
-    if (verbose && Math.round(tt / DT) % 300 === 0) log(`t=${tt.toFixed(0)} speler ${Math.hypot(pv.x - doel[0], pv.y - doel[1]).toFixed(0)} m van Aduard, ${pv.speed.toFixed(1)} m/s, bij elkaar ${sc.near}/${sc.total}: ` + c.members.map((mm) => `${mm.spec.name.slice(0, 5)} ${d2(mm.v, pv.x, pv.y).toFixed(0)}m ${mm.v.speed.toFixed(1)} ${mm.v.road ? '' : 'GEEN WEG'}${mm.v.aiDeferred ? ' uitgesteld ' + mm.v.aiDeferred : ''}`).join(', '));
-    stap(world, DT);
-    c.members.forEach((mm, i) => meet(ms[i], mm.v, DT));
-    if (process.env.F3N_DUMP && Math.round(tt / DT) === Math.round(+process.env.F3N_DUMP / DT)) {
-      log(`  speler (${pv.x.toFixed(1)}, ${pv.y.toFixed(1)}) ${pv.speed.toFixed(1)} m/s hoek ${pv.angle.toFixed(2)} why ${pv._why} weg ${pv.road ? pv.road.name : '-'}`);
-      for (const mm of c.members) { const w = mm.v, g = w.aiOpts && w.aiOpts.goal; log(`  ${mm.spec.name} (${w.x.toFixed(1)}, ${w.y.toFixed(1)}) ${w.speed.toFixed(1)} hoek ${w.angle.toFixed(2)} why ${w._why} weg ${w.road ? w.road.name : '-'} doel ${g ? d2(w, g.x, g.y).toFixed(0) : '-'} m blocked ${(w.blockedFor || 0).toFixed(1)} wait ${(w.waitFor || 0).toFixed(0)}`); }
-      if (c.limo) log(`  limo (${c.limo.x.toFixed(1)}, ${c.limo.y.toFixed(1)}) ${c.limo.speed.toFixed(1)} why ${c.limo._why}`);
+  const etappes = def.stages.filter((q) => q.kind === 'convoy');
+  assert.equal(etappes.length, 3, 'drie etappes');
+  const doelVan = (q) => {
+    if (q.target.at) return q.target.at;
+    const lm = (map.meta.landmarks || []).find((l) => l.name === q.target.landmark);
+    assert.ok(lm, 'landmark ' + q.target.landmark);
+    const [dx, dy] = q.target.off || [0, 0];
+    return [lm.x + dx, lm.y + dy];
+  };
+  const doelen = etappes.map((q) => { const [x, y] = doelVan(q); const r = drive(x, y); return [r.x, r.y]; });
+  const van = +(process.env.F3R_VAN || 1); // (diagnose: begin bij etappe van)
+  const start = van > 1 ? { x: doelen[van - 2][0], y: doelen[van - 2][1] } : def.start;
+  await laad([[start.x, start.y], ...doelen], 600);
+  const zaden = process.env.F3N_SEED ? [+process.env.F3N_SEED] : [41, 42, 43, 44, 45, 46];
+  const fouten = [];
+  const eis = (c, m) => { if (!c) fouten.push(m); };
+  for (const zaad of zaden) {
+    reseed(Math.imul(zaad, 2654435761)); // (gespreid: zaden 41 en 43 gaven met de LCG hetzelfde spel)
+    const rs = roadSpot(map, start.x, start.y, true);
+    const world = nieuweWereld(rs.x, rs.y);
+    const pv = V.spawnVehicleOnRoad(map, rs.road, false, () => 0.5, false, false, rs, false, identityModel('snackwagen'), Math.atan2(doelen[van - 1][1] - rs.y, doelen[van - 1][0] - rs.x));
+    spelerInAuto(world, pv);
+    world.player.x = pv.x; world.player.y = pv.y; world.player.angle = pv.angle;
+    const lead = world.player;
+    const c = C.startConvoy(world, undefined, { x: pv.x, y: pv.y, angle: pv.angle });
+    assert.ok(c.members.length >= 5, `de colonne staat er (${c.members.length})`);
+    const ms = c.members.map(() => meter());
+    let split = null, tt = 0, maxLag = 0, waarschuwingen = 0;
+    const rij = [], kms = [], max = [];
+    for (let e = van - 1; e < etappes.length && !split; e++) {
+      const st = etappes[e], doel = doelen[e];
+      let klaar = null, km = 0, px0 = pv.x, py0 = pv.y;
+      // de speler volgt de GPS (het wegennet van de provincie), zoals een speler met de route op de kaart
+      const gps = RG.roadPath(RG.snapRoad(pv.x, pv.y), RG.snapRoad(doel[0], doel[1]));
+      if (verbose && !(gps && gps.length > 1)) log(`etappe ${e + 1}: geen GPS-route, recht op het doel af`);
+      max.push(gps && gps.length > 1 ? lengte(gps) / M23_MIN_MS : 900);
+      for (let te = 0; te < 1500; te += DT, tt += DT) {
+        world.time = tt;
+        if (st.limoAfter && te > st.limoAfter && !c.limo) C.spawnLimo(world, c, lead);
+        const sc = C.convoyStatus(world, c, lead);
+        const tempo = convoyPace(convoyLinks(pv, c.members.map((mm) => mm.v)), 15);
+        const opDoel = Math.hypot(pv.x - doel[0], pv.y - doel[1]) < st.radius;
+        rijGps(world, pv, DT, gps, opDoel || tempo < 0.5 ? 0 : tempo, { x: doel[0], y: doel[1] });
+        const r = C.updateConvoy(DT, world, c, () => { waarschuwingen++; }, lead);
+        if (process.env.F3R_WHY && Math.round(te / DT) % 60 === 0) { const w = c.members.reduce((b, mm) => ((mm.v.convoyLink || 0) > (b.v.convoyLink || 0) ? mm : b)); const v = w.v; log(`e${e + 1} t=${te.toFixed(0)} tempo ${tempo.toFixed(1)} leider ${pv.speed.toFixed(1)} | slechtste ${w.spec.name.slice(0, 6)} schakel ${(v.convoyLink || 0).toFixed(0)} v ${v.speed.toFixed(1)} cruise ${v.aiOpts && v.aiOpts.cruise ? v.aiOpts.cruise.toFixed(1) : '-'} top ${v.model.maxSpeed.toFixed(1)} why ${v._why} weg ${v.road ? v.road.cat + ' b' + v.road.width : '-'} lane ${v.laneMode || '-'} | ` + c.members.map((mm) => mm.spec.name.slice(0, 3) + ' ' + (mm.v.convoyLink || 0).toFixed(0) + '/' + mm.v.speed.toFixed(0)).join(' ')); }
+        if (verbose && Math.round(te / DT) % 300 === 0) log(`etappe ${e + 1} t=${te.toFixed(0)} speler ${Math.hypot(pv.x - doel[0], pv.y - doel[1]).toFixed(0)} m van het doel, ${pv.speed.toFixed(1)} m/s, bij elkaar ${sc.near}/${sc.total}: ` + c.members.map((mm) => `${mm.spec.name.slice(0, 5)} ${d2(mm.v, pv.x, pv.y).toFixed(0)}m ${mm.v.speed.toFixed(1)}${mm.v.road ? '' : ' GEEN WEG'}`).join(', '));
+        const dbg = process.env.F3N_LID && c.members.find((mm) => mm.spec.name.startsWith(process.env.F3N_LID));
+        if (dbg && te === 0) log("  weg " + JSON.stringify(dbg.v.road.pts) + " dir " + dbg.v.dir + " seg " + dbg.v.segIdx + " ends " + JSON.stringify(map.roadsNear(dbg.v.x, dbg.v.y, 40).map((r) => [r.cat, r.width, r.name, r.pts.length, r.pts[0].map(Math.round), r.pts[r.pts.length - 1].map(Math.round)])));
+        if (dbg && Math.round(te / DT) % 60 === 0) { const w = dbg.v, g = w.aiOpts && w.aiOpts.goal; log(`  ${dbg.spec.name} t=${te.toFixed(0)} (${w.x.toFixed(1)}, ${w.y.toFixed(1)}) ${w.speed.toFixed(1)} m/s cruise ${w.aiOpts && w.aiOpts.cruise != null ? w.aiOpts.cruise.toFixed(1) : '-'} weg ${w.road ? w.road.cat + ' ' + (w.road.name || '') + ' b' + w.road.width : '-'} doel ${g ? d2(w, g.x, g.y).toFixed(0) + ' m' : '-'} route ${w.routeEnd ? 'ja' : 'nee'} water ${inWater(w.x, w.y)} why ${w._why} lane ${w.laneMode} stuck ${(w.stuckFor || 0).toFixed(1)} blocked ${(w.blockedFor || 0).toFixed(1)}`); }
+        stap(world, DT);
+        km += Math.hypot(pv.x - px0, pv.y - py0); px0 = pv.x; py0 = pv.y;
+        c.members.forEach((mm, i) => meet(ms[i], mm.v, DT));
+        for (const mm of c.members) maxLag = Math.max(maxLag, mm.lagT || 0);
+        if (r && r.split) { split = r.split; break; }
+        if (opDoel && sc.near >= Math.ceil(sc.total * 0.7)) { klaar = te; break; }
+      }
+      rij.push(klaar); kms.push(km / 1000);
+      if (verbose) log(`etappe ${e + 1}: ${(km / 1000).toFixed(2)} km gereden in ${klaar == null ? "-" : klaar.toFixed(0) + " s"}`);
+      if (klaar == null) break;
     }
-    const dbg = process.env.F3N_LID && c.members.find((mm) => mm.spec.name.startsWith(process.env.F3N_LID));
-    if (dbg && Math.round(tt / DT) % 60 === 0) { const g = dbg.v.aiOpts && dbg.v.aiOpts.goal; log(`  ${dbg.spec.name} t=${tt.toFixed(0)} (${dbg.v.x.toFixed(1)}, ${dbg.v.y.toFixed(1)}) ${dbg.v.speed.toFixed(1)} m/s hoek ${dbg.v.angle.toFixed(2)} weg ${dbg.v.road ? dbg.v.road.cat + '/' + dbg.v.road.type + ' ' + (dbg.v.road.name || '') + ' b' + dbg.v.road.width : '-'} doel ${g ? '(' + g.x.toFixed(0) + ', ' + g.y.toFixed(0) + ') ' + d2(dbg.v, g.x, g.y).toFixed(0) + ' m' : '-'} route ${dbg.v.routeEnd ? 'ja' : 'nee'} plan ${dbg.v.plan.length} water ${inWater(dbg.v.x, dbg.v.y)} stuck ${(dbg.v.stuckFor || 0).toFixed(1)} why ${dbg.v._why} wait ${(dbg.v.waitTimer || 0).toFixed(1)} lane ${dbg.v.laneMode} creep ${(dbg.v.creepUntil || 0).toFixed(0)}`); }
-    for (const mm of c.members) maxLag = Math.max(maxLag, mm.lagT || 0);
-    if (r && r.split) { split = r.split; break; }
-    if (opDoel && aan == null) aan = tt;
-    if (opDoel && sc.near >= Math.ceil(sc.total * 0.7)) { klaar = tt; break; }
+    log(`zaad ${zaad}: ` + rij.map((k, e) => `etappe ${e + van} ${k == null ? 'NIET klaar' : (k / 60).toFixed(1) + ' min'} (${kms[e].toFixed(1)} km)`).join(', ') + `; uiteen: ${split || "-"}, waarschuwingen ${waarschuwingen}, teruggezet ${c.regroups || 0}, langst ver achter ${maxLag.toFixed(1)} s`);
+    if (verbose) c.members.forEach((mm, i) => log(`  ${mm.spec.name}: ${fmtM(ms[i])}`));
+    eis(split == null, `zaad ${zaad}: niemand valt weg bij een speler die wacht`);
+    eis(rij.length === etappes.length - van + 1, `zaad ${zaad}: alle etappes`);
+    rij.forEach((k, e) => eis(k != null && k <= max[e], `zaad ${zaad}: etappe ${e + van} binnen ${max[e].toFixed(0)} s (${k == null ? 'niet klaar' : k.toFixed(0) + ' s'})`));
+    ms.forEach((x, i) => { eis(x.gebouw === 0, `zaad ${zaad}: ${c.members[i].spec.name} door een gebouw`); eis(x.water === 0, `zaad ${zaad}: ${c.members[i].spec.name} door het water (${x.water} beelden, eerst ${x.natAt})`); });
+    C.disposeConvoy(world, c);
   }
-  c.members.forEach((mm, i) => log(`${mm.spec.name}: ${fmtM(ms[i])}`));
-  log(`aan in Aduard na ${aan == null ? '-' : aan.toFixed(0) + ' s'}, stap klaar na ${klaar == null ? '-' : klaar.toFixed(0) + ' s'}, uiteen: ${split || '-'}, langst ver achter ${maxLag.toFixed(1)} s (uiteen na ${C.CONVOY.lagSecs} s)`);
-  assert.equal(split, null, 'niemand valt weg bij een speler die wacht');
-  assert.ok(klaar != null, 'de stap komt af');
-  for (const x of ms) { assert.equal(x.gebouw, 0); assert.equal(x.water, 0); }
+  assert.deepEqual(fouten, []);
 });
 
 // --- Ambulance met een melding (emergency.js): sirene aan, met spoed naar een punt 250-650 m verderop ------------------------

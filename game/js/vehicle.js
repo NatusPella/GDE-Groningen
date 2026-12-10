@@ -987,7 +987,7 @@ export function manageBikePopulation(world, { target = 16, spawnMin = 40, spawnM
   const player = focus || (world.cameraOverride && world.streamFocus ? world.streamFocus : hoofdspeler(world)); // in a cutscene the traffic fills round the camera's view (#157)
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
-    if (!v.isBike || v.driver === 'player') continue;
+    if (!v.isBike || v.driver === 'player' || v.missionCar) continue; // F3r: Durk en Douwe van de colonne (M23) zijn geen gewoon verkeer
     if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
   }
 
@@ -1018,7 +1018,7 @@ export function manageScooterPopulation(world, { target = 10, spawnMin = 40, spa
   const player = focus || hoofdspeler(world);
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
-    if (!v.isScooter || v.isMotor || v.driver === 'player') continue;
+    if (!v.isScooter || v.isMotor || v.driver === 'player' || v.missionCar) continue; // F3r: Geesjes scooter in de colonne (M23)
     if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
   }
 
@@ -1046,7 +1046,7 @@ export function manageMotorPopulation(world, { target = null, spawnMin = 50, spa
   const player = focus || hoofdspeler(world);
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
-    if (!v.isMotor || v.driver === 'player') continue;
+    if (!v.isMotor || v.driver === 'player' || v.missionCar) continue;
     if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
   }
   const prof = wijkProfileAt(map, player.x, player.y).key;
