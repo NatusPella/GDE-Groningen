@@ -229,7 +229,8 @@ export function verkoopPerceel(w, id) {
   if (herd > 0) { r.refund += herd; delete herdsOf(b)[id]; }
   PF.syncFarmWithBezit(getBoerderij(), b, ctxOf(), 0);
   noteMoney('Verkoop'); w.money += r.refund;
-  B.boek(getBoerderij(), { omzet: r.refund });
+  B.boek(getBoerderij(), { verkocht: r.refund });   // kasstroom, geen omzet (boerderij.boek)
+  sfxEvent(w, 'shop_sell_bills');
   claimSend({ id, action: 'release' });
   markeer();
   return { ok: true, refund: r.refund, herd, text: herd > 0 ? `Verkocht voor ${euro(r.refund)}, de kudde (${euro(herd)}) inbegrepen.` : `Verkocht voor ${euro(r.refund)}.` };
@@ -303,6 +304,7 @@ export function koopPand(w, osm) {
   const r = BZ.buyBusiness(getBezit(), o.row, o.kind, o.town, Math.floor(farm.uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: buyFailText(r) };
   noteMoney('Bezit'); w.money -= r.cost;
+  B.boek(farm, { kosten: r.cost, post: 'aankoop' });   // zoals een perceel: de aankoop staat in het kasboek
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal)
   markeer();
   try { unlockAchievement(w, 'bz_winkel'); } catch (e) { devWarn('bezitlive', e); }
@@ -312,7 +314,10 @@ export function verkoopPand(w, osm) {
   const r = Z.sellBuilding(getBezit(), osm);
   if (!r.ok) return { ...r, text: 'Dit pand is niet van jou.' };
   CH.pruneBindings(getBezit(), refInfo);
-  noteMoney('Verkoop'); w.money += r.refund; markeer();
+  noteMoney('Verkoop'); w.money += r.refund;
+  B.boek(getBoerderij(), { verkocht: r.refund });   // de verkoop staat in het kasboek, als kasstroom (audit bezit 0.70)
+  sfxEvent(w, 'shop_sell_bills');   // dezelfde biljetten als bij Pand & Poen (per speler: lokaal)
+  markeer();
   return { ok: true, refund: r.refund, text: `Verkocht voor ${euro(r.refund)}.` };
 }
 // De bedrijven van de speler voor het menu: { osm, biz, kind, row, place } met de gegevens uit de pandindex als die er is.
@@ -603,7 +608,9 @@ export function verkoopMobiel(w, id) {
   const r = BZ.sellMobile(getBezit(), id);
   if (!r.ok) return { ...r, text: 'Deze wagen is niet van jou.' };
   CH.pruneBindings(getBezit(), refInfo);
-  noteMoney('Verkoop'); w.money += r.refund; markeer();
+  noteMoney('Verkoop'); w.money += r.refund;
+  sfxEvent(w, 'shop_sell_bills');
+  markeer();
   return { ok: true, refund: r.refund, text: `Verkocht voor ${euro(r.refund)}.` };
 }
 export function setPitch(id, spot) {
@@ -876,7 +883,7 @@ export function releaseLostClaim(w, id) {
   PF.syncFarmWithBezit(getBoerderij(), b, ctxOf(), 0);
   b.totals.earned += refund;
   noteMoney('Verkoop'); w.money += refund;
-  B.boek(getBoerderij(), { omzet: refund });
+  B.boek(getBoerderij(), { verkocht: refund });
   markeer();
   return { ok: true, refund, text: 'Een medespeler was net eerder: je geld is terug.' };
 }
