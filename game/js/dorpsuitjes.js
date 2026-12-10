@@ -20,6 +20,7 @@ import { speak, duoSpeaker } from './ommelandtalk.js';
 import { VILLAGES, QUIZ, DUO } from './ommelandlines.js';
 import { gateWhy } from './playergate.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
+import { noteMoney } from './finance.js'; // #1460: de posten van de dorpsuitjes in het kasboek
 
 // Dorpsuitjes: a reason to take the train out to each countryside station
 // (map.countryStations, stationtravel.js halts). Per village one thing
@@ -352,8 +353,10 @@ function heal(w, hp, armour = 0) {
   if (armour) w.armor = Math.min(100, (w.armor || 0) + armour);
 }
 
-function pay(w, price) {
+// #1460: elke betaling staat met een eigen post in het kasboek (finance.js noteMoney), niet als "Overige uitgaven"
+function pay(w, price, cat = 'Vrije tijd') {
   if (w.money < price) return false;
+  noteMoney(cat);
   w.money -= price;
   recordStat(w, 'purchases');
   recordStat(w, 'spent', price);
@@ -401,7 +404,7 @@ function shopMenu(w, a, stock, { type, color, tagline }) {
         id, label, desc, price, swatch: [color],
         disabled: w.money < price ? 'Te weinig geld' : null,
         buy() {
-          if (!pay(w, price)) return null;
+          if (!pay(w, price, 'Eten en drinken')) return null;
           heal(w, hp, ar);
           if (who && a.def.lines && a.def.lines[1]) setTimeout(() => say(w, a, a.def.lines[1]), 400);
           return 'Smakelijk!';
@@ -419,15 +422,16 @@ function rentBike(w, a) {
       id: 'huurfiets', label: 'Huurfiets', desc: 'Stevig, zwaar en met een bel', price: RENT_PRICE, verb: 'Huren voor', swatch: ['#2f6fb0'],
       disabled: w.money < RENT_PRICE ? 'Te weinig geld' : null,
       buy() {
-        if (!pay(w, RENT_PRICE)) return null;
+        if (!pay(w, RENT_PRICE, 'Reizen')) return null;
         closeShopMenu();
         const [bx, by] = toWorld(a, 2.4, 1.6);
         const bike = makeTwoWheeler('bike', bx, by, a.a + Math.PI / 2, 0x2f6fb0);
         bike.missionCar = true;
         bike.rental = true;
         w.vehicles.push(bike);
-        w.player.x = bx; w.player.y = by;
-        hoofdspeler(w).enterVehicle(bike, w);
+        const p = hoofdspeler(w); // de speler van dit apparaat, niet w.player (#500, #1460)
+        p.x = bx; p.y = by;
+        p.enterVehicle(bike, w);
         return 'Veel plezier!';
       },
     }] }],
@@ -440,9 +444,9 @@ function cafe(w, a) {
     tagline: 'Kovvie, bier en proatjes',
     sections: () => [{ title: 'Aan de bar', items: [
       { id: 'kovvie', label: 'Kovvie met kouk', desc: 'Koffie met koek, +30 gezondheid', price: CAFE_PRICE, swatch: ['#6a4a2a'], disabled: w.money < CAFE_PRICE ? 'Te weinig geld' : null,
-        buy() { if (!pay(w, CAFE_PRICE)) return null; heal(w, 30); recordUnique(w, 'horeca', a.def.name); setTimeout(() => say(w, a, a.def.lines[1]), 400); return 'Smakelijk!'; } },
+        buy() { if (!pay(w, CAFE_PRICE, 'Eten en drinken')) return null; heal(w, 30); recordUnique(w, 'horeca', a.def.name); setTimeout(() => say(w, a, a.def.lines[1]), 400); return 'Smakelijk!'; } },
       { id: 'bier', label: 'Een biertje', desc: 'Eentje dan, +15 gezondheid', price: 4, swatch: ['#d8a83a'], disabled: w.money < 4 ? 'Te weinig geld' : null,
-        buy() { if (!pay(w, 4)) return null; heal(w, 15); recordUnique(w, 'horeca', a.def.name); return 'Proost!'; } },
+        buy() { if (!pay(w, 4, 'Eten en drinken')) return null; heal(w, 15); recordUnique(w, 'horeca', a.def.name); return 'Proost!'; } },
     ] }],
   });
 }
@@ -475,7 +479,7 @@ function quiz(w, a) {
         id: 'q' + i, label: ans.t, desc: '', price: 0, plain: true, verb: 'Dit is het', tag: 'ABC'[i], swatch: ['#3a5a3a'],
         buy() {
           closeShopMenu();
-          if (ans.ok) { right++; if (betaalt) w.money += 10; }
+          if (ans.ok) { right++; if (betaalt) { noteMoney('Vrije tijd'); w.money += 10; } }
           say(w, a, ans.ok ? L.right : L.wrong);
           k++;
           quizBusy = true;
@@ -483,7 +487,7 @@ function quiz(w, a) {
           else setTimeout(() => {
             stop();
             if ((w.loadCount || 0) !== load0) return;
-            if (right === 3) { if (betaalt) w.money += 25; say(w, a, L.all); }
+            if (right === 3) { if (betaalt) { noteMoney('Vrije tijd'); w.money += 25; } say(w, a, L.all); }
             w.addMessage(`Dorpsquiz: ${right} van 3 goed${betaalt ? ` · +€${right * 10 + (right === 3 ? 25 : 0)}` : ''}`, 4, betaalt ? { kind: 'geld' } : undefined);
             doneSpecial(w, a);
           }, 2600);
@@ -549,7 +553,7 @@ function updateTennis(dt, w) {
 
 // the ride: out from the jetty, along the canal, back again (a cutscene)
 function boatTrip(w, a) {
-  if (!pay(w, BOAT_PRICE)) { w.addMessage('Te weinig geld: het rondvaartje kost €6', 2.5); return; }
+  if (w.money < BOAT_PRICE) { w.addMessage('Te weinig geld: het rondvaartje kost €6', 2.5); return; }
   const wp = a.water;
   const dir = canalDir(w.map, wp.x, wp.y);
   const [sx, sy] = toWorld(a, 5, 2.2);
@@ -560,7 +564,8 @@ function boatTrip(w, a) {
     const s = u * 2, i = Math.min(1, Math.floor(s)), f = s - i;
     return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f, Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0])];
   };
-  scene(w, a, {
+  // #1460: betalen pas als de scène echt start; weigerde playCinematic (een andere scène liep), dan was de €6 weg
+  const started = scene(w, a, {
     id: 'dorp-boot', title: a.def.name, duration: 14, hide: true,
     lines: (a.def.lines || []).map((t) => [a.def.who, t]),
     shot(u) {
@@ -575,6 +580,8 @@ function boatTrip(w, a) {
       doneSpecial(w, a);
     },
   });
+  if (started) pay(w, BOAT_PRICE, 'Vrije tijd');
+  else w.addMessage('Het rondvaartje kan nu even niet', 2.5);
 }
 
 function millView(w, a) {
@@ -819,6 +826,7 @@ export function updateVillages(dt, w) {
           recordUnique(w, SET_EGGS, e.id);
           dropEgg(e);
           const n = Object.keys(VILLAGES).filter((k) => hasUnique(SET_EGGS, k)).length;
+          noteMoney('Vrije tijd');
           w.money += EGG_PAY;
           heal(w, 100);
           w.addMessage(`Ommelander eierbal gevonden! ${n}/${Object.keys(VILLAGES).length} · +€${EGG_PAY}, volle gezondheid`, 3.5);
