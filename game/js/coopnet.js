@@ -49,6 +49,7 @@ import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted } from './coopgezocht.js';
+import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { bustFineIn } from './economy.js'; import { noteMoney } from './finance.js';
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js'; // beloningen per gebeurtenis, één keer toegekend (#448)
@@ -1650,6 +1651,8 @@ export function handleEvent(world, body, van = 0) {
     }
     case 'bus': return !!n && n.role === 'host' && van >= 1 && (body.a === 'deur' || body.a === 'valideer') && busCoopActie(world, van, body.a); // O en E van een medespeler in de bus (#444)
     case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
+    case 'reis': return !!n && n.role === 'host' && van >= 1 && reisHost(world, van, body).ok; // een gast reist via de kaart: de host zet zijn lichaam op de landingsplek (G4, multiplayerreis.js)
+    case 'reisok': return !!n && n.role === 'client' && (reisOk(world, body), true); // de host zette je neer: nu betaal je de rit
     case 'bezorg': return !!n && n.role === 'host' && van >= 1 && bezorgHost(world, van, body); // een gast brengt zijn eigen voertuig mee (#449)
     case 'startverzoek': { // #642: een gast wil de wachtkamer starten (alleen de host luistert)
       if (!n || n.role !== 'host' || van < 1) return false;

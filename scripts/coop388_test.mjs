@@ -204,9 +204,9 @@ t('de gastheer stapt in: de gast gaat niet vanzelf mee en leest wat hij moet doe
   assert.match(bron('coopnet.js'), /return figGebruik\(world, van\)/, 'E van een gast gaat naar zijn eigen figuur');
 });
 
-t('een gast kan op de kaart geen ritje of teleport doen', () => {
+t('een gast kan op de kaart geen teleport doen; een ritje wel (G4, 10-12: multiplayerreis.js)', () => {
   const m = bron('mapview.js');
-  assert.equal((m.match(/world\.coopRole === 'client' && world\.coopNet\) \{ world\.addMessage\(ALLEEN_EIGEN_SPEL/g) || []).length, 2, 'ritje en teleport');
+  assert.equal((m.match(/world\.coopRole === 'client' && world\.coopNet\) \{ world\.addMessage\(ALLEEN_EIGEN_SPEL/g) || []).length, 1, 'alleen de teleport');
 });
 
 console.log(`coop388_test: ${n}/${n} ok`);

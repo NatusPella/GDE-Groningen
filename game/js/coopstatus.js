@@ -100,13 +100,14 @@ const ACTIVITEIT = {
   voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
   telefoon: WERKT, // S3 (#1474): telefoon, meldingen en Kiekdoar lopen lokaal in de gastlus (#1473); S15: de nieuwsticker ook (updateNieuws, eigen rij per speler)
   wrakduik: NEE, hogelandrit: NEE,
-  carbid: NEE, kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
+  carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
+  kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
 };
 
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
 const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
-  racers: NEE, pg_bruggenrace: WERKT, carbid: NEE, kermis: NEE, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
+  racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: NEE, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
   heli: NEE, duif: NEE,
 };
 
@@ -207,6 +208,7 @@ export const EIGEN_PLAN = [
   ['pannenkoeken bakken', 'op het pannenkoekenschip'],
   ['de beiaard', 'bij de Martinitoren'],
   ['boeren', 'op je eigen akker bij Hoogkerk'],
+  ['carbid schieten', 'op het erf van boer Roelf'],   // G4 (10-12)
 ];
 export const EIGEN_PLAN_TEKST = 'Doe intussen je eigen ding: ' + EIGEN_PLAN.map(([naam, waar]) => `${naam} ${waar}`).join(', ') + '.';
 

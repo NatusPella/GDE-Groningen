@@ -406,7 +406,7 @@
     "pg_*"
    ],
    "eigenaar": "wedstrijd",
-   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal.",
+   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal. Carbid schieten doet iedereen lokaal (G4, 10-12); de regel per open activiteit (doel, stand, wegvallen) staat in COOP-GAST.md \"Open activiteiten: de Samen-regel per stuk\".",
    "beloning": "Per plek (races, golf) of per speler (hengelen, pannenkoeken); record en medaille per speler.",
    "wegval": "Wie wegvalt telt niet mee; niet halverwege aansluiten (uitnodiging vooraf).",
    "test": [
@@ -416,7 +416,8 @@
     "scripts/coopstatus_test.mjs",
     "scripts/simhud_layout_test.mjs",
     "scripts/standtabel_test.mjs",
-    "scripts/meedoenvorm_test.mjs"
+    "scripts/meedoenvorm_test.mjs",
+    "scripts/multiplayer_activiteiten_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -576,7 +577,8 @@
     "scripts/bezitnet_test.mjs",
     "scripts/parcelcare_test.mjs",
     "scripts/bezitzorg_test.mjs",
-    "scripts/bezit_perf_test.mjs"
+    "scripts/bezit_perf_test.mjs",
+    "scripts/multiplayer_pandclaim_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1009,10 +1011,11 @@
     "districtat",
     "pathribbonwatch",
     "pathgraphbuild",
-    "goalreach"
+    "goalreach",
+    "multiplayerreis"
    ],
    "eigenaar": "speler",
-   "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world).",
+   "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world). Reis erheen kan ook een gast (G4, 10-12): hij speelt de korte scène in zijn eigen spel, wie het spel opende zet zijn lichaam neer (bericht reis/reisok, multiplayerreis.js) en pas dan betaalt hij; de klok springt niet.",
    "beloning": "Geen; ontdekking is per speler.",
    "wegval": "Niets te herstellen.",
    "test": [
@@ -1021,7 +1024,8 @@
     "scripts/minimap_pijlen_test.mjs",
     "scripts/localmap_test.mjs",
     "scripts/navtarget_test.mjs",
-    "scripts/loadwait_test.mjs"
+    "scripts/loadwait_test.mjs",
+    "scripts/multiplayer_reis_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1759,7 +1763,8 @@
     "scripts/coophostwissel_test.mjs",
     "scripts/coophostwisselwereld_test.mjs",
     "scripts/coop/hostwissel_test.mjs",
-    "scripts/coop/viersp_hostwissel_test.mjs"
+    "scripts/coop/viersp_hostwissel_test.mjs",
+    "scripts/multiplayer_hostwissel_trekker_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

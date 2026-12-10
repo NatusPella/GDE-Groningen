@@ -52,6 +52,7 @@ export function maakMomentopname(inv = {}) {
       uiterlijk: v.uiterlijk && typeof v.uiterlijk === 'object' ? {
         naam: tekst(v.uiterlijk.naam, 20), kleur: tekst(v.uiterlijk.kleur, 20), streep: tekst(v.uiterlijk.streep, 20), accent: tekst(v.uiterlijk.accent, 20), kajuit: tekst(v.uiterlijk.kajuit, 20),
       } : null,
+      boer: v.boer == null || v.boer === '' ? null : tekst(String(v.boer), 40), // een machine van de boerderij: het uid in die boerderij (G4, coophostwisselwereld.js)
     })),
   };
 }

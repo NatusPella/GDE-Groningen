@@ -5,11 +5,12 @@
 // Bezit is per speler (#429): de claims zijn een zachte laag, er verandert niets in andermans opslag. Geen THREE, geen DOM (scripts/bezitnet_test.mjs).
 
 import { attachCoop, setCoopEnsure } from './bezitlive.js';
-import { encodeIds, decodeIds, ID_RE, SPOT_RE, PER_PLAYER_PARCELS } from './bezitcoop.js';
+import { encodeIds, decodeIds, ID_RE, SPOT_RE, PER_PLAYER_PARCELS, encodeBuildings, decodeBuildings } from './bezitcoop.js';
 
 export const RATE_BURST = 40;                        // bezit-berichten die een gast achter elkaar mag sturen (review 22-11, B3) ...
 export const RATE_PER_S = 8;                         // ... en daarna per seconde (token bucket per slot, aan de kant van de host)
 export const SYNC_CHUNK = 150;                       // ID's per bericht: 150 x 8 tekens blijft ruim onder MAX_JSON (2048)
+export const PD_CHUNK = 100;                         // pandnummers per bericht (G4): 100 x 17 tekens blijft ook onder MAX_JSON
 const slotId = (slot) => `s${slot}`;
 const nameOf = (world, slot) => {
   const r = Array.isArray(world.coopRoster) ? world.coopRoster.find((s) => s && s.slot === slot) : null;
@@ -35,6 +36,7 @@ export function ensureBezitNet(world, transport) {
   if (!isHost) {
     o.hello = true; transport.toHost({ k: 'bezit', a: 'hello', ids: net.snapshot() });
     for (const spot of net.claims.mineSpots().slice(0, 16)) transport.toHost({ k: 'bezit', a: 'claim', id: 'sp:' + spot });       // de eigen standplaatsen
+    for (const c of pdChunks(net.claims.mineBuildings())) transport.toHost({ k: 'bezit', a: 'pd-hello', ids: encodeBuildings(c) });     // de eigen panden (G4)
   }
   return o;
 }
@@ -76,6 +78,7 @@ function handleSnackWork(world, body, van, o, transport) {
   workHandler({ ...m, from: Number.isInteger(body.from) ? body.from : 0 }, world);
 }
 
+const pdChunks = (list) => { const out = []; for (let i = 0; i < list.length; i += PD_CHUNK) out.push(list.slice(i, i + PD_CHUNK)); return out; };
 const chunks = (ids) => { const out = []; for (let i = 0; i < ids.length; i += SYNC_CHUNK) out.push(ids.slice(i, i + SYNC_CHUNK)); return out; };
 
 // Een 'bezit'-bericht uit handleEvent. van: het slot van de afzender (0 = de host zelf). Geeft true als het bericht van ons is (ook als het niets deed).
@@ -100,10 +103,19 @@ export function handleBezit(world, body, van, transport) {
       for (const c of chunks(decodeIds(own))) transport.toGuest(van, { k: 'bezit', a: 'sync', from: slotId(0), name: nameOf(world, 0), color: null, ids: encodeIds(c) });
       for (const [fromId, grp] of byOwner(net.claims, from)) for (const c of chunks(grp.ids)) transport.toGuest(van, { k: 'bezit', a: 'sync', from: fromId, name: grp.name, color: grp.color, ids: encodeIds(c) });
       for (const c of net.claims.listAll()) if (SPOT_RE.test(c.id) && c.from !== from) transport.toGuest(van, { k: 'bezit', a: 'claim', id: c.id, from: c.from, name: c.name, color: c.color, t: c.t });   // de standplaatsen van de anderen
+      for (const [fromId, grp] of net.claims.buildingsByOwner(from)) for (const c of pdChunks(grp.ids)) transport.toGuest(van, { k: 'bezit', a: 'pd-sync', from: fromId, name: grp.name, color: grp.color, ids: encodeBuildings(c) });   // de panden van de anderen (G4)
       void known;
       return true;
     }
     if (body.a === 'snack-work') { handleSnackWork(world, body, van, o, transport); return true; }
+    if (body.a === 'pd-hello') {
+      // de panden die een gast al had (G4): de host stempelt de tijd; alleen wat echt van hem werd gaat door naar de anderen (het quotum PER_PLAYER_BUILDINGS geldt)
+      const t = stamp(o), list = decodeBuildings(body.ids, PD_CHUNK);
+      net.claims.adoptBuildings(from, name, color, encodeBuildings(list), t);
+      const taken = list.filter((osm) => net.claims.ownerOf('pd:' + osm) === from);
+      if (taken.length) for (const s of transport.guests()) if (s !== van) transport.toGuest(s, { k: 'bezit', a: 'pd-sync', from, name, color, ids: encodeBuildings(taken) });
+      return true;
+    }
     if (body.a !== 'claim' && body.a !== 'release') return true;
     if (typeof body.id !== 'string' || !ID_RE.test(body.id)) return true;
     const msg = { id: body.id, action: body.a, from, name, color, t: stamp(o) };
@@ -116,6 +128,7 @@ export function handleBezit(world, body, van, transport) {
   }
   // client: een bericht van de host
   if (body.a === 'sync') { if (typeof body.from === 'string') net.claims.adopt(body.from, String(body.name || 'Medespeler'), body.color || null, body.ids, 0); return true; }
+  if (body.a === 'pd-sync') { if (typeof body.from === 'string') net.claims.adoptBuildings(body.from, String(body.name || 'Medespeler'), body.color || null, body.ids, 0); return true; }
   if (body.a === 'drop') { if (typeof body.from === 'string') net.claims.drop(body.from); return true; }
   if (body.a === 'snack-work') { handleSnackWork(world, body, 0, o, transport); return true; }
   if (body.a !== 'claim' && body.a !== 'release') return true;

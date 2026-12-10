@@ -3,8 +3,8 @@
 // Puur: geen DOM, geen wereld, geen opslag. De dunne laag (ovhintlive.js) leest de wereld, bewaart de stand per apparaat en
 // toont de kaart. De bewuste keuze via de kaart (Reis erheen) blijft het enige echte aanbod. Tests: scripts/ovhint_test.mjs.
 //
-// Samen spelen: de hint is lokaal en per speler. Een gast kan niet reizen (de wereld is van wie het spel opende, kaartactie
-// GAST_REIS_MELDING), dus krijgt hij geen hint. Er hangt geen beloning of voortgang aan.
+// Samen spelen: de hint is lokaal en per speler. Een gast krijgt geen hint (de echte rit is van wie het spel opende; een gast reist
+// alleen via de kaart, multiplayerreis.js). Er hangt geen beloning of voortgang aan.
 import { OV_HINT_LINES } from './ovhintlines.js';
 
 export const FAR_M = 4000;                  // m hemelsbreed: pas daarboven is het doel echt ver

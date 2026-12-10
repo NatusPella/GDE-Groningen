@@ -7,9 +7,17 @@
 export const CLAIM_MAX = 5000;                     // hoeveel claims van anderen we onthouden (een bovengrens tegen een vol netwerk)
 export const PER_PLAYER_PARCELS = 500;             // hoeveel percelen één andere speler in de map mag claimen (review 22-11, B3): één gast vult de laag niet voor iedereen
 export const PER_PLAYER_SPOTS = 16;                // en hoeveel standplaatsen (dezelfde 16 als snapshotSpots)
+export const PER_PLAYER_BUILDINGS = 200;           // en hoeveel panden (G4, 10-12): wie meer heeft, meldt bij aansluiten de eerste 200; een nieuwe koop telt altijd mee tot het quotum
 export const PARCEL_RE = /^p[0-9a-f]{12}$/;
 export const SPOT_RE = /^sp:[a-z]{2,12}$/;                // een standplaats van de snackwagen (pitch.js claimKey)
-export const ID_RE = /^(p[0-9a-f]{12}|sp:[a-z]{2,12})$/;
+export const BUILDING_RE = /^pd:[1-9][0-9]{0,15}$/;      // een pand (bedrijfspand of gesynthetiseerde woning, housing.js): 'pd:<osm>' (G4, 10-12)
+export const ID_RE = /^(p[0-9a-f]{12}|sp:[a-z]{2,12}|pd:[1-9][0-9]{0,15})$/;
+// De claimsleutel van een pand en terug (null als het geen pandsleutel is).
+export const buildingKey = (osm) => 'pd:' + osm;
+export const buildingOfClaim = (key) => { if (typeof key !== 'string' || !BUILDING_RE.test(key)) return null; const n = Number(key.slice(3)); return Number.isSafeInteger(n) ? n : null; };
+// Een lijst panden als kommatekst voor het netwerk ('1,2,3'); alleen geldige pandnummers, hoogstens max stuks.
+export const encodeBuildings = (list, max = PER_PLAYER_BUILDINGS) => [...new Set(list)].filter((o) => Number.isSafeInteger(o) && o > 0).slice(0, max).join(',');
+export const decodeBuildings = (str, max = PER_PLAYER_BUILDINGS) => (typeof str === 'string' ? str : '').split(',').slice(0, max).map((x) => buildingOfClaim('pd:' + x)).filter((o) => o !== null);
 
 // De ID-verzameling als 6 byte per perceel in base64 (het netwerk stuurt dit, nooit polygonen).
 export function encodeIds(ids) {
@@ -35,11 +43,12 @@ export function decodeIds(str, max = CLAIM_MAX) {
 export function createClaims(selfId) {
   const claims = new Map();
   const wins = (a, b) => (a.t < b.t || (a.t === b.t && String(a.from) < String(b.from)));   // a wint van b
-  // het aantal claims per andere speler, bijgehouden bij elke wijziging (adopt doet er tot 5000 achter elkaar): { p: percelen, s: standplaatsen }
+  // het aantal claims per andere speler, bijgehouden bij elke wijziging (adopt doet er tot 5000 achter elkaar): { p: percelen, s: standplaatsen, b: panden }
   const counts = new Map();
-  const kindOf = (id) => (SPOT_RE.test(id) ? 's' : 'p');
-  const bump = (from, id, d) => { let c = counts.get(from); if (!c) counts.set(from, (c = { p: 0, s: 0 })); c[kindOf(id)] += d; };
-  const exceedsQuota = (from, id) => { if (from === selfId) return false; const c = counts.get(from); return !!c && c[kindOf(id)] >= (kindOf(id) === 's' ? PER_PLAYER_SPOTS : PER_PLAYER_PARCELS); };
+  const kindOf = (id) => (SPOT_RE.test(id) ? 's' : BUILDING_RE.test(id) ? 'b' : 'p');
+  const QUOTA = { p: PER_PLAYER_PARCELS, s: PER_PLAYER_SPOTS, b: PER_PLAYER_BUILDINGS };
+  const bump = (from, id, d) => { let c = counts.get(from); if (!c) counts.set(from, (c = { p: 0, s: 0, b: 0 })); c[kindOf(id)] += d; };
+  const exceedsQuota = (from, id) => { if (from === selfId) return false; const c = counts.get(from); return !!c && c[kindOf(id)] >= QUOTA[kindOf(id)]; };
   const put = (id, c) => { const oud = claims.get(id); if (oud) bump(oud.from, id, -1); claims.set(id, c); bump(c.from, id, 1); };
   const del = (id) => { const oud = claims.get(id); if (oud) { bump(oud.from, id, -1); claims.delete(id); } };
   const api = {
@@ -83,6 +92,10 @@ export function createClaims(selfId) {
     // De standplaatsen van anderen als { spot, name, color } (alleen sp:-claims); mine(): de eigen.
     listSpots() { const out = []; for (const [id, c] of claims) if (c.from !== selfId && SPOT_RE.test(id)) out.push({ spot: id.slice(3), name: c.name, color: c.color }); return out; },
     mineSpots() { const out = []; for (const [id, c] of claims) if (c.from === selfId && SPOT_RE.test(id)) out.push(id.slice(3)); return out; },
+    // Panden ('pd:<osm>'): de eigen pandnummers, en per andere speler zijn panden (voor het doorgeven aan een gast die aansluit).
+    mineBuildings() { const out = []; for (const [id, c] of claims) if (c.from === selfId && BUILDING_RE.test(id)) out.push(buildingOfClaim(id)); return out; },
+    buildingsByOwner(exceptFrom) { const per = new Map(); for (const [id, c] of claims) { if (!BUILDING_RE.test(id) || c.from === exceptFrom) continue; let g = per.get(c.from); if (!g) per.set(c.from, (g = { name: c.name, color: c.color, ids: [] })); g.ids.push(buildingOfClaim(id)); } return per; },
+    adoptBuildings(playerId, name, color, str, t = 0) { let k = 0; for (const o of decodeBuildings(str)) if (api.apply({ id: buildingKey(o), action: 'claim', from: playerId, name, color, t }).ok) k++; return k; },
     // Aansluiten: wat wij sturen (onze eigen claims als verzameling) en wat we terugkrijgen (de verzameling van een ander, als claims van hem).
     snapshot() { const mine = []; for (const [id, c] of claims) if (c.from === selfId && PARCEL_RE.test(id)) mine.push(id); return encodeIds(mine); },
     // Aansluiten voor standplaatsen: een kommalijst van de eigen sp:-claims (hoogstens 16) en wat we van een ander overnemen.

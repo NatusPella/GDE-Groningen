@@ -2698,7 +2698,7 @@ function showCard(world, h, sx, sy) {
   state.reis = null;
   let gekozen = null;
   if (stap === 'reis') {
-    const rijen = reisKeuzes(opts, d, { gast });
+    const rijen = reisKeuzes(opts, d);
     const keep0 = keep ? keep.gekozen : null;
     // de keuze die je had, anders de aanbevolen rij, anders de eerste die een route heeft (een rij zonder route is niet te kiezen)
     gekozen = (rijen.find((r) => r.id === keep0 && !r.geenRoute) || rijen.find((r) => r.aanbevolen) || rijen.find((r) => !r.geenRoute) || {}).id || null;
@@ -2707,13 +2707,12 @@ function showCard(world, h, sx, sy) {
     const sel = opts.find((o) => o.id === gekozen);
     const reisBlok = sel && sel.ride ? blockedReason(world, { reis: true }) : ''; // niet tijdens een missie of filmpje, met de politie achter je, vanaf het water of in een heli (zoals de sprong, cheats.js)
     const prijs = sel ? (sel.price > 0 ? `€${sel.price}` : 'gratis') : '';
-    const melding = gast ? GAST_REIS_MELDING
-      : !gekozen ? 'Er gaat geen vervoer naar deze plek. Zet een routepunt om er zelf heen te gaan.'
+    const melding = !gekozen ? 'Er gaat geen vervoer naar deze plek. Zet een routepunt om er zelf heen te gaan.'
       : reisBlok ? reisBlok
       : sel && !sel.afford ? (sel.blokkade || 'Je hebt te weinig geld voor deze rit.')
-      : (afzetpunt(world.map, { x: h.x, y: h.y }) || {}).melding || ''; // ligt de dichtstbijzijnde straat ver weg, dan zie je dat vooraf (mapgoal.js)
+      : (afzetpunt(world.map, { x: h.x, y: h.y }) || {}).melding || (gast ? GAST_REIS_MELDING : ''); // ligt de dichtstbijzijnde straat ver weg, dan zie je dat vooraf (mapgoal.js); een gast leest dat alleen hij reist (G4)
     popup = { naam: it ? it.title : h.name, afstand: formatDistance(d), rijen, gekozen, kleur, gast, melding,
-      reis: gekozen && sel && !gast ? { label: `Reis nu · ${prijs} · ${sel.eta || ''}`.trim(), uitgeschakeld: !sel.afford || !!reisBlok } : null };
+      reis: gekozen && sel ? { label: `Reis nu · ${prijs} · ${sel.eta || ''}`.trim(), uitgeschakeld: !sel.afford || !!reisBlok } : null };
     state.reis = { opts, gekozen, lagen: lijnLagen(opts, gekozen), dest: { x: h.x, y: h.y, name: h.name } };
   } else if (stap === 'info') {
     stapHtml = infoHtml(infoRegels({ spot: { x: h.x, y: h.y, name: it ? it.title : h.name }, sub: it ? it.meta : h.sub, afstand: d, fmt: formatDistance }));
@@ -3022,7 +3021,7 @@ function cardAction(world, act) {
     if (!o.afford) { if (o.blokkade && world.addMessage) world.addMessage(o.blokkade, 3); return; } // uitgeschakeld met een reden (ovopties.js taxiBlokkade)
     const blok = blockedReason(world, { reis: true });
     if (blok) { world.addMessage(blok, 3); return; }
-    if (world.coopRole === 'client' && world.coopNet) { world.addMessage(ALLEEN_EIGEN_SPEL, 3); return; } // een rit verplaatst alleen zijn eigen figuur, de wereld is van de ander (#388)
+    // een gast reist ook (G4, 10-12): hij speelt de korte scène in zijn eigen spel en wie het spel opende zet zijn lichaam neer (multiplayerreis.js)
     if (closeHandler) closeHandler();
     else closeMap();
     startMeerijden(world, o, dest);

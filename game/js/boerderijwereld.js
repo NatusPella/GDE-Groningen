@@ -247,6 +247,19 @@ function zetWerktuigPose(w, imp, omlaag) {
   W3.zetHef(imp.group, omlaag);
 }
 
+// Hostwissel (G4, 10-12): een machine van de boerderij uit de momentopname van de vorige gastheer. Is hij van jouw eigen boerderij, dan staat hij weer op die
+// plek en hangt zijn werktuig er nog aan (de rig en S.pose blijven in deze module; syncWereld bouwt trekker en werktuig daar op). Is hij van een ander, dan hoort
+// hij bij diens boerderij (bezit per speler, #429) en komt hij hier niet als kale auto terug: 'ander'. Geeft 'eigen' of 'ander'.
+export function machineUitOverdracht(uid, x, y, hoek = 0) {
+  const bd = getBedrijf();
+  const m = bd && bd.machinepark ? [...bd.machinepark.machines, ...bd.machinepark.werktuigen].find((q) => String(q.uid) === String(uid)) : null;
+  if (!m || !Number.isFinite(x) || !Number.isFinite(y)) return 'ander';
+  S.pose.set(m.uid, { x, y, angle: Number.isFinite(hoek) ? hoek : 0 });
+  const v = S.voertuigen.get(m.uid);
+  if (v && !v.driver) { v.x = x; v.y = y; v.angle = Number.isFinite(hoek) ? hoek : v.angle; v.speed = 0; }
+  return 'eigen';
+}
+
 // Wie het werktuig nu meeneemt (een rig) of null.
 const rigVan = (uid) => { for (const r of S.rigs.values()) if (r.werktuig === uid) return r; return null; };
 

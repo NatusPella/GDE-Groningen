@@ -16,18 +16,18 @@ let n = 0, fails = 0;
 const ok = (fn, name) => { n++; try { fn(); } catch (e) { fails++; console.log(`FAIL ${name}: ${e.message}`); } };
 
 ok(() => {
-  assert.deepEqual(S.EIGEN_PLAN.map(([naam]) => naam), ['hengelen', 'pannenkoeken bakken', 'de beiaard', 'boeren']);
+  assert.deepEqual(S.EIGEN_PLAN.map(([naam]) => naam), ['hengelen', 'pannenkoeken bakken', 'de beiaard', 'boeren', 'carbid schieten']);
   // De vier dingen op de kaart zijn precies de lokale activiteiten van een gast (#429, #434).
-  assert.deepEqual([...GAST_ACTIVITEITEN].sort(), ['boeren', 'carillon', 'hengelen', 'pannenkoek']);
+  assert.deepEqual([...GAST_ACTIVITEITEN].sort(), ['boeren', 'carbid', 'carillon', 'hengelen', 'pannenkoek']);
   for (const [, waar] of S.EIGEN_PLAN) assert.ok(waar && typeof waar === 'string', 'elke activiteit noemt waar');
-}, 'de eigen-plan-lijst noemt de vier lokale activiteiten met hun plek');
+}, 'de eigen-plan-lijst noemt de vijf lokale activiteiten met hun plek');
 
 ok(() => {
   for (const [naam, waar] of S.EIGEN_PLAN) { assert.ok(S.EIGEN_PLAN_TEKST.includes(naam), naam); assert.ok(S.EIGEN_PLAN_TEKST.includes(waar), waar); }
   assert.match(S.EIGEN_PLAN_TEKST, /^Doe intussen je eigen ding: /);
   assert.ok(woorden(S.EIGEN_PLAN_TEKST) <= 40, 'de kaart blijft kort: ' + woorden(S.EIGEN_PLAN_TEKST));
   assert.equal(S.EIGEN_PLAN_TITEL, 'Doe intussen je eigen ding');
-}, 'de eigen-plan-kaart is één korte Nederlandse zin met alle vier de plekken');
+}, 'de eigen-plan-kaart is één korte Nederlandse zin met alle vijf de plekken');
 
 ok(() => {
   assert.match(S.SAMEN_KAN_REGEL, /^Samen kan nu: /);

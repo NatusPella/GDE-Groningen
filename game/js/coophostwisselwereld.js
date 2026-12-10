@@ -9,6 +9,7 @@ import { spawnVehicleOnRoad, TRAFFIC_MODELS, POLICE_MODEL, HERO_CAR_MODEL, TRACT
 import { figures } from './coopclient.js';
 import { tilesIn, withTiles } from './tileplace.js';
 import { verplaatsStil } from './cheats.js';
+import { machineUitOverdracht } from './boerderijwereld.js';
 
 const KAPOT_POGINGEN = 12;   // een kapot ding kan pas kapot als de prop is ingeladen: elke 3 s opnieuw, hoogstens zo vaak
 const KAPOT_WACHT_MS = 3000;
@@ -96,6 +97,7 @@ export function leesVoertuigen(world) {
       id: String(v.id ?? 'v'), soort: (v.model && v.model.name) || v.type || 'auto', x: v.x, y: v.y, z: v.z || 0, hoek: v.angle || 0,
       schade: Number.isFinite(v.health) ? Math.max(0, Math.min(1, 1 - v.health / 100)) : Math.max(0, Math.min(1, v.damage || 0)),
       uiterlijk: uiterlijkVan(v.model),
+      ...(v.farm != null ? { boer: String(v.farm) } : null),               // een machine van de boerderij (G4): die hoort bij een boerderij, niet bij het verkeer
     });
     if (uit.length >= MAX_VOERTUIGEN) break;
   }
@@ -103,10 +105,16 @@ export function leesVoertuigen(world) {
 }
 
 // De voertuigen waar spelers in zaten (de standaardlezing van coophostwisselnet.js doet dat al); hier alleen het zetten.
-export function zetVoertuigen(world, lijst) {
+// Een machine van de boerderij (G4, 10-12): eerst kwam een trekker hier terug als kale auto met missionCar die nooit werd opgeruimd, zonder werktuig en zonder
+// veld. Nu: is hij van de eigen boerderij van de nieuwe host, dan staat hij met zijn werktuig weer op die plek; is hij van een ander, dan hoort hij bij
+// diens boerderij (bezit per speler) en komt hij niet; wie erin zat staat ernaast en leest waarom (MACHINE_ANDER_TEKST).
+export const MACHINE_ANDER_TEKST = 'De trekker hoort bij de boerderij van de vorige speler en rijdt hier niet mee.';
+export function zetVoertuigen(world, lijst, { machine = machineUitOverdracht } = {}) {
   const map = world.map; if (!map || !Array.isArray(lijst)) return false;
+  let ander = 0;
   for (const v of lijst.slice(0, MAX_VOERTUIGEN)) {
     if (!Number.isFinite(v.x) || !Number.isFinite(v.y)) continue;
+    if (v.boer) { if (machine(v.boer, v.x, v.y, v.hoek || 0) !== 'eigen') ander++; continue; }
     if ((world.vehicles || []).some((q) => Math.hypot(q.x - v.x, q.y - v.y) < 3)) continue; // staat er al
     const zet = () => {
       const soort = String(v.soort || '') + ' ' + String((v.uiterlijk && v.uiterlijk.naam) || '');
@@ -121,6 +129,7 @@ export function zetVoertuigen(world, lijst) {
     if (tilesIn(map, [[v.x, v.y]], 160)) zet();
     else withTiles(map, [[v.x, v.y]], zet, { radius: 160, token: 'overdracht-voertuig', urgent: true }).catch(() => {});
   }
+  if (ander && typeof world.addMessage === 'function') world.addMessage(MACHINE_ANDER_TEKST, 6);
   return true;
 }
 
