@@ -24,6 +24,7 @@ export const MARGES = {
   gameS: { richting: 'omhoog', rel: 0.3, min: 60 },
   wallS: { richting: 'omhoog', rel: 0.5, min: 120 },
   vast: { richting: 'omhoog', abs: 0 },
+  vrijRijdenM: { richting: 'omlaag', rel: 0.4, min: 100 }, // meters in de twee minuten vrij rijden van de spelbot-borging: het verkeer verschilt per run
 };
 export const STANDAARD = { richting: 'beide', rel: 0.1, min: 0 };
 
