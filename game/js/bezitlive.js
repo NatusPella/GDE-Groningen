@@ -8,7 +8,7 @@ import { KEYS } from './storagekeys.js';
 import { sfxEvent } from './sfx/haken.js';
 import { noteMoney } from './finance.js';
 import { euro } from './geldtekst.js';
-import { getBoerderij, schenkHoeve as schenkHoeveBoerderij } from './boerderijlive.js';
+import { getBoerderij, schenkHoeve as schenkHoeveBoerderij, legVast as legBoerderijVast } from './boerderijlive.js';
 import { loopbaanTel } from './loopbaanlive.js';
 import { zetHoeveKudde, doeKlus, klusAanbod, KLUSSEN, HOEVE_WEI } from './herdchores.js';
 import { setVoorLaadHaak } from './boerderijlive.js';
@@ -91,6 +91,10 @@ export function markeer() {
   vuil = true;
   if (!timer && typeof setTimeout === 'function') { timer = setTimeout(schrijfNu, SCHRIJF_VERTRAGING_MS); if (timer && timer.unref) timer.unref(); }
 }
+// Een aankoop of verkoop van bezit staat meteen vast: Bezit naar de opslag, dan de boerderij (het kasboek) en de save (boerderijlive.legVast).
+// Bezit staat naast de save in de opslag (savescope.js): zonder dit hield wie in het pauzemenu een perceel kocht en daarna dezelfde save
+// laadde het perceel én het geld (audit bezit 0.70).
+function legVast(w) { markeer(); schrijfNu(); legBoerderijVast(w); }
 // Voor de boerderij: voor het laden de gekochte percelen in het register zetten, anders kent normaliseer hun id's niet.
 export function initBezit({ opslag: st } = {}) {
   if (vuil) schrijfNu();
@@ -218,6 +222,7 @@ export function koopPerceel(w, id) {
   markeer();
   try { achieve(w); } catch (e) { devWarn('bezitlive', e); }
   try { deliverLine(w, onParcelBought(getBezit(), o.region, Math.floor(farm.uren / 24))); } catch (e) { devWarn('bezitlive', e); }   // Tessa bij het eerste perceel per streek
+  legVast(w);
   return { ok: true, cost: o.price, name: o.name, text: `${o.name} is van jou voor ${euro(o.price)}.` };
 }
 export function verkoopPerceel(w, id) {
@@ -233,6 +238,7 @@ export function verkoopPerceel(w, id) {
   sfxEvent(w, 'shop_sell_bills');
   claimSend({ id, action: 'release' });
   markeer();
+  legVast(w);
   return { ok: true, refund: r.refund, herd, text: herd > 0 ? `Verkocht voor ${euro(r.refund)}, de kudde (${euro(herd)}) inbegrepen.` : `Verkocht voor ${euro(r.refund)}.` };
 }
 
@@ -308,6 +314,7 @@ export function koopPand(w, osm) {
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal)
   markeer();
   try { unlockAchievement(w, 'bz_winkel'); } catch (e) { devWarn('bezitlive', e); }
+  legVast(w);
   return { ok: true, cost: r.cost, text: `Pand gekocht voor ${euro(r.cost)}.` };
 }
 export function verkoopPand(w, osm) {
@@ -318,6 +325,7 @@ export function verkoopPand(w, osm) {
   B.boek(getBoerderij(), { verkocht: r.refund });   // de verkoop staat in het kasboek, als kasstroom (audit bezit 0.70)
   sfxEvent(w, 'shop_sell_bills');   // dezelfde biljetten als bij Pand & Poen (per speler: lokaal)
   markeer();
+  legVast(w);
   return { ok: true, refund: r.refund, text: `Verkocht voor ${euro(r.refund)}.` };
 }
 // De bedrijven van de speler voor het menu: { osm, biz, kind, row, place } met de gegevens uit de pandindex als die er is.
@@ -393,6 +401,7 @@ export function koopVee(w, id, sp) {
   const r = buyHerd(getBezit(), id, sp, Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ok: false, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'al-vee' ? 'Op dit perceel loopt al vee.' : r.why === 'niet-van-jou' ? 'Dit perceel is niet van jou.' : 'Dit vee past niet op dit perceel.' };
   noteMoney('Bezit'); w.money -= r.cost; markeer();
+  legVast(w);
   return { ok: true, n: r.n, text: `${r.n} ${SPECIES[sp].naam.toLowerCase()} gekocht voor ${euro(r.cost)}.` };
 }
 // De schenking van hoeve Zeldenrust (#1373) in zijn geheel: erf en percelen in de boerderij (boerderijlive.schenkHoeve), de percelen als eigen bezit en twaalf koeien op de weide
@@ -456,6 +465,7 @@ export function verkoopVee(w, id) {
   const r = sellHerd(getBezit(), id);
   if (!r.ok) return { ok: false, text: 'Hier loopt geen vee.' };
   noteMoney('Verkoop'); w.money += r.value; markeer();
+  legVast(w);
   return { ok: true, text: `Je kudde is verkocht voor ${euro(r.value)}.` };
 }
 
@@ -572,6 +582,7 @@ export function koopMobiel(w, id) {
   const r = BZ.buyMobile(getBezit(), id, Math.floor(getBoerderij().uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'al-van-jou' ? 'Deze wagen is al van jou.' : 'Kopen lukt nu niet.' };
   noteMoney('Bezit'); w.money -= r.cost; markeer();
+  legVast(w);
   return { ok: true, cost: r.cost, text: `De ${BZ.MOBILE_TYPES[id].label.toLowerCase()} is van jou voor ${euro(r.cost)}.` };
 }
 // De wagen als cadeau (de verhaal-epic: Tessa en Tammo beginnen met een frietwagen): zonder kosten en zonder prijs te raken. Slaagt niet als je hem al hebt.
@@ -611,6 +622,7 @@ export function verkoopMobiel(w, id) {
   noteMoney('Verkoop'); w.money += r.refund;
   sfxEvent(w, 'shop_sell_bills');
   markeer();
+  legVast(w);
   return { ok: true, refund: r.refund, text: `Verkocht voor ${euro(r.refund)}.` };
 }
 export function setPitch(id, spot) {

@@ -11,6 +11,7 @@
 
 import { devWarn } from './devwarn.js';
 import { KEYS } from './storagekeys.js';
+import { saveGame } from './savehook.js';
 import { noteMoney } from './finance.js';
 import { euro } from './geldtekst.js';
 import { loopbaanVerdien, loopbaanTel, getProfiel as getLoopbaanProfiel } from './loopbaanlive.js';
@@ -79,6 +80,15 @@ export function schrijfNu() {
 function markeer() {
   vuil = true;
   if (!timer && typeof setTimeout === 'function') { timer = setTimeout(schrijfNu, SCHRIJF_VERTRAGING_MS); if (timer && timer.unref) timer.unref(); }
+}
+
+// Een aankoop, verkoop of lening die geld verschuift staat meteen vast: eerst de boerderij naar de opslag, dan de save (zoals een
+// winkelaankoop, shopui.js). De boerderij staat naast de save in de opslag (savescope.js): zonder dit kon wie in het pauzemenu een machine
+// kocht en daarna dezelfde save laadde, de machine én het geld houden. Een gast bewaart zijn eigen save niet zo (saveGuestEarnings).
+export function bewaarBoerderijNu() { markeer(); schrijfNu(); }
+export function legVast(w) {
+  bewaarBoerderijNu();
+  if (w && w.coopRole !== 'client') { try { saveGame(w, { toast: false }); } catch (e) { devWarn('boerderijlive', e); } }
 }
 
 export function initBoerderij({ opslag: st } = {}) {
@@ -296,6 +306,7 @@ export function huurTik(w) {
   return mh.uitgave ? { uitgave: r.uitgave + mh.uitgave, events } : r;
 }
 
+const vastNa = (w, r) => { if (r && r.ok) legVast(w); return r; };
 function bedrijfActie(r) {
   if (r.ok) { B.syncVeld(getBoerderij()); markeer(); }
   return r;
@@ -319,7 +330,7 @@ export function koopPerceel(w, soort, id) {
   const dicht = slotRegel(soort, id); if (dicht) return dicht;
   const r = PC.koop(getBedrijf(), soort, id, w.money || 0);
   if (r.ok) { noteMoney('Winkels'); w.money -= r.prijs; B.boek(getBoerderij(), { kosten: r.prijs, post: 'aankoop' }); }
-  return bedrijfActie(r);
+  return vastNa(w, bedrijfActie(r));
 }
 
 export function huurPerceel(w, soort, id, betaling) {
@@ -334,7 +345,7 @@ export function zegOpPerceel(soort, id) { return bedrijfActie(PC.zegOp(getBedrij
 export function verkoopPerceel(w, soort, id) {
   const r = PC.verkoop(getBedrijf(), soort, id);
   if (r.ok) { noteMoney('Verkoop'); w.money += r.opbrengst; B.boek(getBoerderij(), { verkocht: r.opbrengst }); }
-  return bedrijfActie(r);
+  return vastNa(w, bedrijfActie(r));
 }
 
 export function betaalSchuldPerceel(w, soort, id) {
@@ -412,7 +423,7 @@ export function koopMachineCat(w, type, erfId) {
   const dicht = slotRegel('machine', type); if (dicht) return dicht;
   const r = M.koopUitCatalogus(getBedrijf(), type, erfId, w.money || 0);
   if (r.ok) { noteMoney('Winkels'); w.money -= r.prijs; B.boek(getBoerderij(), { kosten: r.prijs, post: 'aankoop' }); }
-  return bedrijfActie(r);
+  return vastNa(w, bedrijfActie(r));
 }
 
 export function huurMachineCat(w, type, erfId) {
@@ -426,7 +437,7 @@ export function huurMachineCat(w, type, erfId) {
 export function verkoopMachineCat(w, uid) {
   const r = M.terugOfVerkoop(getBedrijf(), uid);
   if (r.ok && r.bedrag > 0) { noteMoney('Verkoop'); w.money += r.bedrag; B.boek(getBoerderij(), { verkocht: r.bedrag }); }
-  return bedrijfActie(r);
+  return vastNa(w, bedrijfActie(r));
 }
 
 // Diesel bijtanken: op het erf (dieselvat) of bij een pomp. maxLiter beperkt wat erin gaat (leeg is genoeg voor de klus).
@@ -503,13 +514,13 @@ export function leverLading(w, vracht, kwaliteit = 1, { groepsn = 1 } = {}) {
 // De bank (Boerenbank Noordhoek, verzonnen): een kleine lening en aflossen.
 export function leenGeld(w, bedrag) {
   const r = B.leen(getBoerderij(), bedrag);
-  if (r.ok) { noteMoney('Lening'); w.money += r.bedrag; markeer(); }
+  if (r.ok) { noteMoney('Lening'); w.money += r.bedrag; legVast(w); }
   return r;
 }
 
 export function losAf(w, bedrag) {
   const r = B.los(getBoerderij(), bedrag, w.money || 0);
-  if (r.ok) { noteMoney('Overige uitgaven'); w.money -= r.bedrag; markeer(); }
+  if (r.ok) { noteMoney('Overige uitgaven'); w.money -= r.bedrag; legVast(w); }
   return r;
 }
 
