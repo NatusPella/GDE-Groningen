@@ -2037,6 +2037,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "linkpoll",
+   "reden": "Linkwacht van de renderer (F3m, 0.70): welke shaderprogramma's per beeld gevraagd worden. Puur lokaal beeldwerk op het eigen scherm; geen spelstaat of netwerk."
+  },
+  {
    "glob": "talkhold",
    "reden": "Pauzeregel voor verhaalpraat tijdens een gesprek dat zelf scherm en stem heeft (F3j, 0.70): pure lokale regel per speler. Het bezoek en de praat zijn van wie binnen is; geen netwerkstaat."
   },
