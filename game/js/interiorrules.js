@@ -22,8 +22,29 @@ export const SYNTH_KINDS = new Set(['kerk', 'publiek', 'garage', 'station']);
 // bijgebouw may have a short front (a 2.2 m edge), a garage box has its door in the short gable.
 export const WHY = {
   none: 'geen gebouw', nodoor: 'geen voordeur in de gevel', type: 'geen betreedbaar soort gebouw', small: 'hal te klein (binnenmaat onder 3 x 3 m)',
-  low: 'te laag', layout: 'geen indeling', landmark: 'eigen interieur',
+  low: 'te laag', layout: 'geen indeling', landmark: 'eigen interieur', passage: 'de hal zou in een doorgang staan (poort, onderdoorgang, doorrit)',
 };
+
+// Passages through the building (passages.js passagesOf: { pts, hw } corridors of a gate, an underpass, a drive-through or a hall between
+// two doors) stay open: the hall, its walls and its furniture keep PASSAGE_CLEAR (the wall and a little air) beyond the corridor's half-width.
+// F3t (#1485): the gatehouse of the Munsterse Poort (Bourtange) had its shed hall right over the gate, a chair stood in the passage.
+export const PASSAGE_CLEAR = WALL_T + 0.2;
+export function passageBlocker(passages) {
+  const list = (passages || []).filter((p) => p && p.pts && p.pts.length > 1 && p.hw > 0);
+  if (!list.length) return null;
+  return (x, y) => {
+    for (const p of list) {
+      const r = p.hw + PASSAGE_CLEAR, P = p.pts;
+      for (let i = 0; i < P.length - 1; i++) {
+        const ax = P[i][0], ay = P[i][1], dx = P[i + 1][0] - ax, dy = P[i + 1][1] - ay, L2 = dx * dx + dy * dy;
+        const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)) : 0;
+        const ex = ax + dx * t - x, ey = ay + dy * t - y;
+        if (ex * ex + ey * ey < r * r) return true;
+      }
+    }
+    return false;
+  };
+}
 
 // stable seed (0..2^32) of a building: the same on every client and in every session (b.sd is the centre of the
 // building in the frame it was first made in, scripts/world/rebase_data.py)
@@ -43,19 +64,22 @@ export function ceilingOf(kind, entrance, sub = null) {
 }
 
 // opts.spot: the kindOfFacility result of the place in this building; opts.owned: the player owns or rents it
+// opts.passages: the passages through the building (passages.js passagesOf; the game always gives them, interiors.js planOf): the hall stays out of them
 export function planInterior(b, opts = {}) {
   if (!b || !b.pts) return { ok: false, why: 'none' };
   if (b.rooms || b.interior || (b.landmark && !allowsLandmark(b))) return { ok: false, why: 'landmark' };
   const ks = kindOfBuilding(b, opts.spot || null);
   if (!ks) return { ok: false, why: 'type' };
   const first = planKind(b, ks, opts);
-  if (first.ok || !['small', 'low', 'nodoor'].includes(first.why) || opts.spot) return first;
+  if (first.ok || !['small', 'low', 'nodoor', 'passage'].includes(first.why) || opts.spot) return first;
   // r7: the hall of the main kind is too small: a small building without a fitting kind becomes a shed or a garage box (deterministic from the building)
+  let gate = null;
   for (const fk of fallbackKinds(b, ks)) {
     const alt = planKind(b, fk, opts);
     if (alt.ok) return alt;
+    if (alt.why === 'passage' && !gate) gate = alt;
   }
-  return first;
+  return gate || first; // (a shed that would fit but for the passage: the building is a gate, not too small)
 }
 
 function planKind(b, ks, opts) {
@@ -72,8 +96,11 @@ function planKind(b, ks, opts) {
   // r6: a house of a known type may be small (2.6 x 3.2 m); an untyped building ('yes') is mostly a shed or a garden house and keeps the old size (3.4 x 4.5 m)
   const small = ks.kind === 'woning' && (b.type || 'yes') === 'yes';
   const min = hallMinOf(ks.kind, sub);
-  const hall = findHall(b.pts, frame, { minW: small ? HOME_UNTYPED_MIN.w : min.w, minD: small ? HOME_UNTYPED_MIN.d : min.d, doorClear: DOOR_CLEAR });
-  if (!hall) return { ok: false, why: 'small', kind: ks.kind };
+  const hallOpts = { minW: small ? HOME_UNTYPED_MIN.w : min.w, minD: small ? HOME_UNTYPED_MIN.d : min.d, doorClear: DOOR_CLEAR };
+  const blocked = passageBlocker(opts.passages);
+  const hall = findHall(b.pts, frame, blocked ? { ...hallOpts, blocked } : hallOpts);
+  // (a hall that only fails because of a passage says so: the building is a gate or a drive-through, not too small)
+  if (!hall) return { ok: false, why: blocked && findHall(b.pts, frame, hallOpts) ? 'passage' : 'small', kind: ks.kind };
   const seed = interiorSeed(b);
   const openPlan = !!STORY_BUILDINGS[b.gid];
   const info = infoFor(b, ks.kind, sub, seed); // 28-11: the text of the info board of a church, a town hall, a borg, a museum or a mill

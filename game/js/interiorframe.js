@@ -38,15 +38,17 @@ export function openRing(pts) {
 
 // The hall behind a door: { u0, u1, v0, v1 } in the door frame (v0 = WALL_T), or null when the
 // footprint offers less than min.w x min.d behind it or the door would sit in a corner.
-// A point counts as free when it lies inside the footprint with INSET to every edge.
+// A point counts as free when it lies inside the footprint with INSET to every edge, and outside opts.blocked(x, y) (the passages
+// through the building, passages.js: a hall over a gate or an underpass put its walls and furniture in the way, F3t #1485).
 export function findHall(ring, f, opts = {}) {
   const minW = opts.minW ?? 3, minD = opts.minD ?? 3, maxW = opts.maxW ?? MAX_HALL_W, maxD = opts.maxD ?? MAX_HALL_D;
   const doorClear = opts.doorClear ?? 0.9;
   const R = openRing(ring);
   if (R.length < 3) return null;
+  const blocked = opts.blocked || null;
   const free = (u, v) => {
     const [x, y] = toWorld(f, u, v);
-    return pointInPolygon(x, y, R) && distToRing(x, y, R) >= INSET - 1e-6;
+    return pointInPolygon(x, y, R) && distToRing(x, y, R) >= INSET - 1e-6 && !(blocked && blocked(x, y));
   };
   const colFree = (u, d) => {
     for (let v = WALL_T; v < d - 1e-6; v += HALL_STEP) if (!free(u, v + 0.01)) return false;

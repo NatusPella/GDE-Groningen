@@ -19,6 +19,7 @@ import { planInterior, doorState, planReady } from './interiorrules.js';
 import { chooseLive } from './interiorplanner.js';
 import { makeSpotIndex, spotFor } from './interiorspots.js';
 import { markNotEnterable } from './interiormap.js';
+import { passagesOf } from './passages.js';
 import { buildInteriorGeometry, buildLeafGeometry, solidMaterial, lampMaterial, glassMaterial, leafMaterial } from './interiorbuild3d.js';
 import { makeWalk } from './interiorwalk.js';
 import { makeStage, makeActor, stepActor, STAFF_ROLES } from './interioractivity.js';
@@ -208,9 +209,13 @@ function planOf(b) {
     const spot = spotFor(spotIndex(), b.pts, b.entrance || null);
     let style = null;
     try { style = S.hooks.homeStyle(b); } catch (e) { style = null; }
-    const plan = planInterior(b, { spot, style });
+    // the passages through the pand (a gate, an underpass, a drive-through) stay free of the hall and its furniture (F3t, #1485); the same
+    // corridors on every client (they come from the map), so host and guest keep the same room
+    let passages = null;
+    try { passages = S.world && S.world.map && S.world.map.roadsNear ? passagesOf(S.world.map, b) : null; } catch (e) { devWarn('interiors.passages', e); passages = null; }
+    const plan = planInterior(b, { spot, style, passages });
     rec = { ok: plan.ok, why: plan.why, plan, b, epoch: hookEpoch() }; // scan, build en pinInterior lezen rec.plan (het platte plan van interiorrules.js zat er niet in)
-    if (!rec.ok && spot && (rec.why === 'small' || rec.why === 'low')) markNotEnterable(spot.x, spot.y); // the map layer stops promising it
+    if (!rec.ok && spot && (rec.why === 'small' || rec.why === 'low' || rec.why === 'passage')) markNotEnterable(spot.x, spot.y); // the map layer stops promising it
     S.plans.set(b, rec);
   }
   return rec;
