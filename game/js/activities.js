@@ -534,7 +534,7 @@ export function tryActivityInteractGast(w) {
   const input = w.input;
   if (!input || current() || isShopOpen() || isCinematicActive() || w.coopInVoertuig) return false;
   for (const a of LIST) {
-    if (!a.interact) continue;
+    if (!a.interact || !activityVisible(a.id)) continue;
     if (GAST_ACTIVITEITEN.has(a.id)) { if (a.interact(w)) return true; continue; }
     let dichtbij = false;
     try { dichtbij = !!(a.prompt && a.prompt(w)); } catch (e) { dichtbij = false; }
@@ -567,6 +567,7 @@ export function activityCamera(w) {
 export function activityPrompt(w) {
   if (current()) return null;
   for (const a of relevantActivities(LIST, hoofdspeler(w))) {
+    if (!activityVisible(a.id)) continue;   // audit bezit 0.70: wat het verhaal nog niet opende (Kroketkoning vóór akte 5) heeft ook geen prompt
     const p = a.prompt && a.prompt(w);
     if (p) return p;
   }
@@ -585,6 +586,7 @@ export function tryActivityInteract(w) {
   if (!input || current() || isShopOpen() || isCinematicActive()) return false;
   if (!(input.wasPressed('e') || input.wasPressed('f'))) return false;
   for (const a of LIST) {
+    if (!activityVisible(a.id)) continue;   // en geen E: één E kocht vóór akte 5 al een snackbar
     if (a.interact && a.interact(w)) {
       waarschuwVoorStart(w, 'activiteit', a.id); // samen spelen: een melding als dit nog niet (helemaal) samen werkt; de start gaat door
       input.consume('e');

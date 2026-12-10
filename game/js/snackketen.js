@@ -129,6 +129,15 @@ function glyph(ctx) {
   ctx.fillRect(-1.2, -3, 2.4, 1.6);
 }
 
+// De plekken voor de Te doen-rij: met vestigingen de volste kassa eerst, zonder de dichtstbijzijnde snackbar die je kunt kopen.
+export function todoSpots(w, n = outletCount(chain), lijst = spots, outlets = chain.outlets) {
+  const p = w ? hoofdspeler(w) : null;
+  const naam = (s) => (outlets[s.id] ? `${CHAIN_NAME} vestiging` : 'Snackbar te koop');
+  const kies = n ? lijst.filter((s) => outlets[s.id]).sort((a, b) => (outlets[b.id].till || 0) - (outlets[a.id].till || 0))
+    : lijst.filter((s) => !outlets[s.id]).sort((a, b) => (p ? Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y) : 0));
+  return kies.slice(0, 1).map((s) => ({ id: s.id, name: naam(s), x: s.x, y: s.y }));
+}
+
 // S12 (#1482): de volgende snackbar als spaardoel in Te doen (spaardoel.js). Elke bar is 1,4 keer duurder dan de vorige, dus er
 // blijft lang iets om voor te sparen. null als de keten vol is.
 export function snackSpaardoel(c = chain) {
@@ -152,6 +161,16 @@ export const SNACKKETEN = {
       spots: () => spots.map((s) => ({ id: s.id, x: s.x, y: s.y })),
       reset: () => { chain = newChain(); },
       income: () => totalIncomePerMin(chain),
+    };
+  },
+  // Te doen (audit bezit 0.70): zonder vestiging stond Kroketkoning nergens (de kaart toont alleen eigen vestigingen). Nu één rij met de dichtstbijzijnde
+  // snackbar als doel: zonder vestiging een die je kunt kopen, daarna je eigen vestiging met de volste kassa. Per speler (de keten zit in zijn eigen opslag).
+  todo: (w) => {
+    const n = outletCount(chain);
+    return {
+      key: 'act:snackketen', title: n ? `${CHAIN_NAME}: leeg je kassa's` : `${CHAIN_NAME}: koop je eerste snackbar`, meta: `${n} van ${SNACK.maxOutlets} vestigingen`, kicker: CHAIN_NAME,
+      text: n ? `Je snackbars vullen hun kassa terwijl je speelt: nu ${euro(tillTotal(chain))}. Loop naar de toonbank om hem te legen.` : 'Koop een snackbar aan de toonbank: eerst de vraag, dan de koop. Hij verdient terwijl je speelt.',
+      spots: (world) => todoSpots(world, n),
     };
   },
   // op de kaart alleen je eigen vestigingen; de spotcheck (all) en de bot krijgen elke snackbar
