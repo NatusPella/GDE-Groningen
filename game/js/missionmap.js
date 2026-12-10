@@ -91,9 +91,11 @@ export function layerKindOf(s) {
 
 const MODE_OF = { duif: 'lucht', kart: 'auto', race: 'auto', achtervolging: 'auto', boot: 'boot', heli: 'lucht', trein: 'ov', bus: 'auto', algemeen: 'auto' };
 
+// F3i: een eigen id (chaser0, marker) is het hele id. Voorheen kwam de y-coördinaat er altijd achter, dus kreeg een rijdende achtervolger
+// elke meter een nieuwe sleutel en een nieuwe gevaarkaart (layerNotices onthoudt wat al gezegd is per sleutel).
 function item(role, p, extra = {}) {
   const r = ROLES[role];
-  return { id: `${role}:${extra.id ?? Math.round(p.x)},${Math.round(p.y)}`, role, kind: extra.kind || r.kind, x: p.x, y: p.y, label: extra.label || '', sub: extra.sub || '', pri: r.pri + (extra.bonus || 0), mini: extra.mini !== false, focus: !!extra.focus, state: extra.state || null, drawn: !!extra.drawn };
+  return { id: `${role}:${extra.id ?? `${Math.round(p.x)},${Math.round(p.y)}`}`, role, kind: extra.kind || r.kind, x: p.x, y: p.y, label: extra.label || '', sub: extra.sub || '', pri: r.pri + (extra.bonus || 0), mini: extra.mini !== false, focus: !!extra.focus, state: extra.state || null, drawn: !!extra.drawn };
 }
 
 function line(id, role, pts, style) {

@@ -101,6 +101,8 @@ export const moreLabel = (n) => (n > MAX_MORE ? 'en nog meer' : `en ${n} meer`);
 // van de vorige weg. De bron (story.js) zegt welke missie loopt; zonder bron is alles scope -1 en valt er niets weg.
 let scopeSource = () => -1;
 export const setNoticeScopeSource = (fn) => { if (typeof fn === 'function') scopeSource = fn; };
+// F3i: de missie die nu loopt (-1: geen), voor wie zijn eigen kaarten per missie bijhoudt (hudcards.js)
+export const noticeScope = () => { try { const v = scopeSource(); return Number.isFinite(v) ? v : -1; } catch (e) { return -1; } };
 const currentScope = (src) => { try { const v = src(); return Number.isFinite(v) ? v : -1; } catch (e) { return -1; } };
 
 // 23-11 (akte 1 op eindniveau, beelden M01-M06): bij de start van M01 stond een tip over de voetbalclub naast de doelbalk. Zolang er een
