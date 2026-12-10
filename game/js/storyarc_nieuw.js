@@ -306,8 +306,9 @@ export const BRIDGES = [
   { id: 'O9', after: 'M21', via: 'phone', scene: 'O9' },  // apart: "Ik heb de auto"
   { id: 'O10', after: 'M24', via: 'flat', scene: 'O10' }, // Jelles rekening voor de colonne
   { id: 'O11', after: 'M28', via: 'phone', scene: 'O11' }, // Jelle bestelt een eierbal voor zijn oma
-  // wat nu: de wagen groeit, de wereld staat open; een eerdere keuze (storyromance.js) geeft een extra openingsregel
-  { id: 'O12', after: 'M30', via: 'flat', scene: 'O12', extra: [{ if: 'romantiek:kaartje-hangt', line: ['Tessa', 'Het kaartje hangt er nog.'] }, { if: 'romantiek:kaartje-zak', line: ['Tammo', 'Het kaartje zit nog in mijn zak.'] }] },
+  // wat nu: de wagen groeit, de wereld staat open; het kaartje van O1 hangt nog op de koelkast (de regie van O12, voor
+  // iedereen hetzelfde: geen keuzes, eigenaar 10-12)
+  { id: 'O12', after: 'M30', via: 'flat', scene: 'O12' },
 ];
 
 // steps that stood in front of the H4 to H6 block in the old order but stand behind it once their chapters (H11, H12) are built: they say nothing about an old save passing the block (storyarc.js stepDone, mootNot)

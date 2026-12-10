@@ -435,9 +435,9 @@ Aanbeveling: b.
 **V3. Spel in missies binnen de canon.**
 - 3a) M06: vol tikspel op Normaal, "Houd E" op Makkelijk? Aanbeveling: ja.
 - 3b) M21: de Escapade inhalen als stap, of staat de speler al op de wagon? Aanbeveling: inhalen.
-- 3c) Deel 4: licht spel of bewust stil? Aanbeveling: M27 en M28 licht spel, M29 stil.
+- 3c) Deel 4: licht spel of bewust stil? Aanbeveling: M27 en M28 licht spel, M29 stil. Besluit eigenaar 10-12: M29 krijgt de tafelkeuze zonder gevolg, M25 meer bakspel (G8).
 - 3d) M22: achtervolger a) Durk en Douwe, b) politie, c) niemand. Aanbeveling: a.
-- 3e) Keuzes: a) zo laten, b) keuzes later laten terugkomen zonder vertakking, c) aanpakkeuze met dezelfde uitkomst. Aanbeveling: b; de romantiekkeuzes blijven.
+- 3e) Keuzes: a) zo laten, b) keuzes later laten terugkomen zonder vertakking, c) aanpakkeuze met dezelfde uitkomst. Aanbeveling: b; de romantiekkeuzes blijven. Besluit eigenaar 10-12: geen keuzes; de romantiekkeuzes zijn eruit, alleen de M29-tafel (G8).
 - 3f) Zijmissies in de freeze: a) alleen afmaken, b) 2-3 nieuwe data-only. Aanbeveling: b.
 
 **V4. Akte-indeling en recaps.** Delen lopen door elkaar; "Deel 4" staat na "Akte 5".

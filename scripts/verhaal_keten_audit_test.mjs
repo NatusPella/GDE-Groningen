@@ -49,7 +49,7 @@ const stepsCopy = () => G.A.STEPS.map((s) => ({ ...s }));
 }
 {
   const bridges = clone(G.A.BRIDGES); bridges.find((b) => b.id === 'O1').extra = [{ if: 'romantiek:weg-hand', line: ['Tessa', 'x'] }];
-  ok(codes(ketenControles({ ...base, bridges })).has('K4'), 'een brug die een latere vlag leest valt op (K4)');
+  ok(codes(ketenControles({ ...base, bridges })).has('K4'), 'een brug met een extra regel per vlag (een keuze) valt op (K4)');
 }
 {
   const scenesById = new Map(base.scenesById); scenesById.delete('N1');

@@ -299,7 +299,7 @@ Een nieuwe overtreding faalt; een bekende schuld staat in een lijst die alleen k
 
 ## 4. De verhaallijn in hoofdstukken
 
-**Structuur [canon].** Eén doorlopend, logisch verhaal: **geen aktes, geen keuzes, geen vertakkingen**. De hele wereld is vanaf het begin open; het verhaal bepaalt waarheen je gaat. De verdeling is een richtlijn voor gewicht: ongeveer **25% kennismaking, 40% loopbanen, 35% snackwagen en slot**. Een **mijlpaal elke 2 tot 3 uur**.
+**Structuur [canon].** Eén doorlopend, logisch verhaal: **geen aktes, geen keuzes, geen vertakkingen** (eigenaar 10-12: ook geen kleine romantiekkeuzes; de enige keuze is de M29-tafel, zonder gevolg, zie §5 regel 1). De hele wereld is vanaf het begin open; het verhaal bepaalt waarheen je gaat. De verdeling is een richtlijn voor gewicht: ongeveer **25% kennismaking, 40% loopbanen, 35% snackwagen en slot**. Een **mijlpaal elke 2 tot 3 uur**.
 
 **Lengte.** De hoofdlijn is bij ontspannen spelen **ongeveer 40 uur**: 16 hoofdstukken van gemiddeld 2,5 uur (kennismaking 10 uur, loopbanen 16 uur, snackwagen en slot 14 uur). De 40 tot 80 uur komt uit wat de speler zelf toevoegt: **loopbanen zijn eindeloos**, elk met een eigen game-gevoel (voetbal met teams, transfers en seizoenen; boeren met gewassen, machines en markt; vervoer met roosters en lijnen; water met vaarten; horeca met een groeiende wagen), plus bijbanen, minigames en evenementen. Wie alleen de hoofdlijn speelt haalt ongeveer 40 uur, wie in een loopbaan blijft 80 en meer. Loopbanen zijn altijd beschikbaar zodra je meedoet, ook voor gasten, en blijven los speelbaar; ze verweven via leveringen, gedeelde personages en gezamenlijke evenementen.
 
@@ -469,7 +469,7 @@ Emotioneel én grappig tegelijk, na de epiloog en Beppe's afscheid.
 **Grondlijn [canon].** Ze beginnen als **beste vrienden die vaak plagen**. Het middenconflict is **geen ruzie**: ze weten allebei niet wat ze willen, zijn verschillend, willen elkaar niet missen en willen **stiekem allebei meer**, zonder dat van elkaar te weten of toe te durven. **Anderen zien het al.** Het verhaal laat het zien via veelbetekenende opmerkingen, rollen die bijfiguren hen toekennen, taken die vertrouwen vragen en voorwerpen in de wereld. Het slot is in de snackwagen: eerst actie, dan feest in de stad met Jelles bureaucratische ontknoping, dan een stille scène. Twee bogen lopen mee: Tessa wordt de slimme leider, Tammo vindt zijn eigen plek.
 
 **Regels voor elke relatiescène.**
-1. Nooit een keuze van de speler die het verloop verandert; geen vertakking (canon). Stille flags (`romantiek:*`) mogen, alleen toevoegen.
+1. Geen keuzes van de speler in het verhaal en geen vertakking (canon; eigenaar 10-12). De relatieboog heeft geen keuzemomenten: de overgangsscènes (O1, O4, O7, O12) spelen voor iedereen hetzelfde, zonder vlag `romantiek:*` (een oude save laat die bij het laden vallen). De enige uitzondering in het hele verhaal is de **M29-tafel** in Loppersum: waar de lange tafel op het erf komt, Willemien reageert kort, verder verandert er niets (geen vlag, geen ander verloop).
 2. Nooit een bekentenis voor het slot. Hooguit een **bijna** (er wordt iets niet gezegd; een derde onderbreekt, een schaap, een bel, een kruising).
 3. Een signaal is altijd **subtiel en tweezijdig**: als Tammo iets doet, doet Tessa binnen twee hoofdstukken iets gelijks.
 4. De speler weet vóór de personages dat het wederzijds is (dramatische ironie), maar de scène blijft luchtig.
@@ -509,7 +509,7 @@ Emotioneel én grappig tegelijk, na de epiloog en Beppe's afscheid.
 5. Het kasboek van de wagen, het bonnetje en de sleutel van het luik (H15): hij beheert het luik, zij het geld.
 
 **Voorwerpen in de wereld:**
-- Het **kaartje van de eerste Kiezelweek** (`romantiek:kaartje-hangt` en `kaartje-zak`, bestaand): het hangt in de flat, een tweede zit in zijn zak.
+- Het **kaartje van de eerste Kiezelweek**: het hangt in de flat (O1) en hangt er na het slot nog steeds, naast de koelkastlijst (regie van O12). Voor iedereen hetzelfde, geen keuze (eigenaar 10-12).
 - Haar **keepers- of spitshandschoen** in zijn jaszak (H6) en die in de stille scène teruggegeven.
 - Een **rood-blauw touwtje** om haar pols na de kade (H8): ze draagt het mee op het feest.
 - De **koeienbel** van Oom Hindrik die hij haar geeft (H4); in de stille scène hangt hij aan het luik.
@@ -633,7 +633,7 @@ Per bestaande stap een advies: **behouden** (zelfde inhoud, hooguit een kleine a
 | Politie en misdaad (`politie`, wanted-systeem, de kraak) | Behouden als komische bijrol | Drie vaste agenten (Wolthuis, Ensing, Bolhuis) met een eigen blad (§2.2); satirisch en licht, nooit getoond geweld (constitution 6): de agenten bekeuren, melden, drinken thee en komen te laat |
 | Carrière-tour, reputatie, thuis (`careertour.js`, `reputation.js`, `homebase.js`) | Behouden, aanpassen | Koppelen aan de nieuwe loopbaan-aanleidingen en de groei (§4) |
 | Wagen-flags `wagen:*` | Behouden | Het recept en de wagen zijn kleine grapjes in H1 tot H11 (`wagen:idee`), de naam in H15 (`wagen:naam`) |
-| Romantiek-flags `romantiek:*` | Behouden | Alleen toevoegen; de stille scène krijgt een eigen flag |
+| Romantiek-flags `romantiek:*` | Vervallen (eigenaar 10-12) | De vier kleine keuzes na O1, O4, O7 en O12 zijn eruit; een oude save laat de vlaggen bij het laden vallen (`storyarc.js` `keepSavedFlag`) |
 
 ### 6.4 Oma Trijntje is Tessa's oma: wat moet worden aangepast [canon, eigenaar 28-11]
 

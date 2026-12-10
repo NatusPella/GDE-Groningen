@@ -27,7 +27,7 @@ Melding van de eigenaar: "Je kunt ook iets te vroeg kusjes geven tussen Tammo & 
 | De lange blik | M11.6 | H13 | te lang aankijken, haar telefoon trilt | signaal |
 | Eerste voorzichtige flirt | M14 | H13 | "Tammo. Je bent rood." | flirt, na de flirtgrens M13 |
 | Snelle zinnen en emotes (Samen spelen) | `multiplayerphrases.js` | altijd | zwaaien, duim, lachen, klappen, schouders, buigen | geen romantische emote; geen wijziging nodig |
-| Overgangskeuzes `romantiek:*` | `storyromance.js` | na M01, M08, M16, M30 | kaartje, jas, "Welke zaterdag?", hand pakken na het slot | alleen toon, ver genoeg uit elkaar; geen wijziging |
+| Overgangskeuzes `romantiek:*` (vervallen 10-12) | - | na M01, M08, M16, M30 | de scènes zelf (kaartje, jas, "Welke zaterdag?", wat nu) | de keuzes zijn eruit (eigenaar 10-12); de scènes spelen zonder keuzemoment |
 | Tammo's bio | `storyarc_nieuw.js` CHARACTERS | vanaf het begin | "al sinds de studie verliefd ... Hij zegt het nooit." | dramatische ironie (bijbel §5 regel 4); blijft |
 | Kus-/knuffelanimaties | `missionstory.js` poses `kissT`/`kissA`, `models3d_people.js` arms `hug` | n.v.t. | de kuspose wordt door geen enkele stap gebruikt (`s.kiss` staat nergens aan); `hug` is een zit- of scooterhouding | niets te vervangen; de cutscene-animatielijst heeft geen kus of knuffel |
 

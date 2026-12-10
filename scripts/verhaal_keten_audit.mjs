@@ -28,7 +28,7 @@ export const ROOT = path.resolve(HERE, '..');
 
 // --- zuivere controles: alles wat een lijst stappen en wat gegevens nodig heeft; getest met kapotte voorbeeldketens ---------------
 // i = { steps, parts, nextStep(doneId, passed, cardSeen, skip), missionIndexOf, goalTypes: Set, bridges, reisbeats, stepDay: Map,
-//       milestones, romance, flagReads: Set, flagFamilies: [prefix], scenesById: Map, unitOfScene: (id)=>kind|null, defs: Map(missionId->def)|null,
+//       milestones, flagReads: Set, flagFamilies: [prefix], scenesById: Map, unitOfScene: (id)=>kind|null, defs: Map(missionId->def)|null,
 //       finalePart, dayOf }
 export function ketenControles(i) {
   const f = [];
@@ -109,17 +109,12 @@ export function ketenControles(i) {
   const addW = (flag, stepId) => { const k = pos.has(stepId) ? pos.get(stepId) : -1; if (!writers.has(flag) || writers.get(flag) > k) writers.set(flag, k); };
   for (const s of steps) if (s.unlocks) addW(s.unlocks, s.id);
   for (const m of i.milestones) addW(m.flag, m.step);
-  for (const r of i.romance) for (const fl of r.flags) { const br = i.bridges.find((b) => b.id === r.bridge); addW(fl, br ? br.after : '?'); }
   for (const fl of i.flagReads) {
     if (i.flagFamilies.some((p) => fl.startsWith(p))) continue;
     if (!writers.has(fl) || writers.get(fl) < 0) bad('K4', fl, `vlag ${fl} wordt gelezen maar door geen stap gezet`);
   }
-  for (const b of i.bridges) for (const e of b.extra || []) {
-    const w = writers.get(e.if);
-    if (w === undefined || w < 0) bad('K4', b.id, `brug ${b.id} leest ${e.if}, maar niets zet die vlag`);
-    else if (w >= pos.get(b.after)) bad('K4', b.id, `brug ${b.id} leest ${e.if} voordat die gezet is`);
-  }
-  for (const r of i.romance) if (!i.bridges.some((b) => b.id === r.bridge)) bad('K4', r.id, `keuze hangt aan brug ${r.bridge} die niet bestaat`);
+  // geen keuzes (eigenaar 10-12, #1385): een brug speelt voor iedereen dezelfde regels, zonder extra regel per vlag
+  for (const b of i.bridges) if (b.extra) bad('K4', b.id, `brug ${b.id} heeft een extra regel per vlag; het verhaal heeft geen keuzes`);
 
   // 5 poorten
   const seenVak = new Map();
@@ -200,7 +195,6 @@ export async function leesGegevens() {
   const N = await import('../game/js/storyarc_nieuw.js');
   const CAL = await import('../game/js/calendar.js');
   const MS = await import('../game/js/storymilestones.js');
-  const RO = await import('../game/js/storyromance.js');
   const GATE = await import('../game/js/unlockgate.js');
   const { REISBEATS } = await import('../game/js/reisbeats.js');
   const FUN = await import('../game/js/storyfun.js');
@@ -226,16 +220,16 @@ export async function leesGegevens() {
   // de requirements die een missie kan eisen en hoe de speler ze haalt (missionrequirements.js): kopen of de wereld zelf
   const obtainable = new Set(['night', 'boat', 'heist', 'bike', 'car', 'racecar', 'weapon']);
   return {
-    A, N, CAL, MS, RO, GATE, REISBEATS, goalTypes, scenesById, flagReads, obtainable,
+    A, N, CAL, MS, GATE, REISBEATS, goalTypes, scenesById, flagReads, obtainable,
     unitOfScene: (id) => kindOf.get(id) || null,
   };
 }
 
 export function ketenInvoer(G, defs = null, klusloon = null) {
-  const { A, CAL, MS, RO, GATE, REISBEATS } = G;
+  const { A, CAL, MS, GATE, REISBEATS } = G;
   return {
     steps: A.STEPS, parts: A.PARTS, nextStep: A.nextStoryStep, missionIndexOf: A.missionIndexOf, goalTypes: G.goalTypes,
-    bridges: A.BRIDGES, reisbeats: REISBEATS, stepDay: CAL.STEP_DAY, milestones: MS.VAN_MILESTONES, romance: RO.ROMANCE_CHOICES,
+    bridges: A.BRIDGES, reisbeats: REISBEATS, stepDay: CAL.STEP_DAY, milestones: MS.VAN_MILESTONES,
     flagReads: G.flagReads, flagFamilies: ['keuze:', 'bridge:', 'recap:', 'met:', 'onderduik:', 'credits', 'aftiteling'],
     scenesById: G.scenesById, unitOfScene: G.unitOfScene, defs, finalePart: A.FINALE_PART, gateWorlds: GATE.gateWorlds(),
     reqObtainable: G.obtainable, klusloon,

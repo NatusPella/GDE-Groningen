@@ -13,6 +13,10 @@ import { isChainStep, chainLoopbaanOf } from './career_chains_data.js';
 // The flag of a save that was made with the chapter line (28-11): its steps are in the order of STEPS. A save without it comes from the
 // release before; chapterLineMigrate reads that one in the old order once (scripts/storymigratie_h11h16_test.mjs). New games start with the flag.
 export const CHAPTER_LINE_FLAG = 'hoofdstuklijn';
+// Flag families the story no longer sets or reads: an old save that has them drops them on load (story.js loadStory). 'romantiek:' were the
+// four small romance choices after O1, O4, O7 and O12; the story has no choices (owner, 10-12, #1385).
+export const RETIRED_FLAG_PREFIXES = ['romantiek:'];
+export const keepSavedFlag = (k) => typeof k === 'string' && !RETIRED_FLAG_PREFIXES.some((p) => k.startsWith(p));
 
 // kept for the modules that ask which story a save or a handshake belongs to (there is only one now)
 export const ARC_ID = 'nieuw';

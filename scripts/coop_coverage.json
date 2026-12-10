@@ -168,7 +168,6 @@
    "modules": [
     "storybridge*",
     "storymilestones",
-    "storyromance",
     "romancepace",
     "unlockgate"
    ],
@@ -180,6 +179,7 @@
     "scripts/unlockgate_test.mjs",
     "scripts/storybridge_test.mjs",
     "scripts/romance_pace_test.mjs",
+    "scripts/verhaal_geen_keuzes_test.mjs",
     "scripts/samen_sweep_test.mjs"
    ],
    "regel": {
