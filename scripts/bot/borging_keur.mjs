@@ -52,7 +52,9 @@ export function keurBorging({ events = [], result = {}, runLog = '', grenzen = G
   if (fps.n === 0) redenen.push('geen frametijden gemeten (fps-hist ontbreekt)');
   else if (fps.fpsP5 < g.minFpsP5) redenen.push(`fps p5 ${fps.fpsP5} < ${g.minFpsP5}`);
   const consoleRegels = events.filter((e) => e && e.type === 'console').map((e) => e.msg || '').join('\n');
-  const vondsten = scanLog(String(runLog || '') + '\n' + consoleRegels);
+  // de eigen regels van de bot ([bot-log] met een missie-'fail', [capture]) zijn geen rendererfouten (eerste echte run, 10-12)
+  const eigen = (r) => r.includes('[bot-log]') || r.includes('[capture]');
+  const vondsten = scanLog((String(runLog || '') + '\n' + consoleRegels).split('\n').filter((r) => !eigen(r)).join('\n'));
   const nan = vondsten.filter((v) => v.soort === 'nan').length;
   if (nan > g.maxNan) redenen.push(`${nan} NaN-waarschuwing(en) in geometrie`);
   const consoleFouten = events.filter((e) => e && e.type === 'console' && e.level === 'error').length;
