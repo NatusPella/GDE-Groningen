@@ -3,6 +3,7 @@
 // Geen nieuwe shaders of lichten: MeshLambertMaterial met vertexColors. De vormen zijn laag-poly (30 tot 60 driehoeken) en zomers.
 // De rij- en celindeling en de status komen van boerderijwereld.js en farmstatus.js; dit bestand maakt alleen geometrie en materiaal.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { STADIA } from './farmstatus.js';
 
 const cache = new Map();
@@ -131,4 +132,4 @@ const LAYOUT = {
 };
 export const plantLayout = (id) => LAYOUT[id] || { lijnen: [-2.2, 0, 2.2], stap: 2.5, schaal: 1 };
 
-export const plantMateriaal = () => new THREE.MeshLambertMaterial({ vertexColors: true });
+export const plantMateriaal = () => applyInteriorCut(new THREE.MeshLambertMaterial({ vertexColors: true }), { street: true }); // F3s: geen gewas door de vloer van een binnenset

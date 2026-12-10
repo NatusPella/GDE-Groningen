@@ -3,13 +3,14 @@
 // vrachtwagen in de trailer en de benchmark). Een plas ligt altijd op de grond: de hoogte komt van de aanroeper (groundHeightAt),
 // met een kleine marge en polygonOffset tegen z-fighting. Eén InstancedMesh, één drawcall, geen werk per frame als er niets bijkomt.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 
 const TRAIL_MAX = 160;
 const TRAIL_LIFT = 0.015; // m boven het wegdek
 
 export function buildFatTrail() {
   const geo = new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2);
-  const mat = new THREE.MeshStandardMaterial({ color: 0x6f5219, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const mat = applyInteriorCut(new THREE.MeshStandardMaterial({ color: 0x6f5219, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { street: true }); // F3s
   const m = new THREE.InstancedMesh(geo, mat, TRAIL_MAX);
   m.frustumCulled = false;
   m.renderOrder = 1;
