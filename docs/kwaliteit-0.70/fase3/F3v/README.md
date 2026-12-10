@@ -80,6 +80,11 @@ Gemeten op de echte kaart (Normaal, speler langs de GPS zoals de spelbot, `aiopt
 De marge is klein (7 tot 11 s): wie sneller is dan het voor-tempo komt erlangs, en de limo blijft dan rond `back` m achter je
 hangen. Dat is de bedoeling (spannend tot de sluis); een grotere `back` geeft een ruimere marge.
 
+Spelbot met het elastiek (`--mode=missions --only=M14`, Electron): de bot lag na 556 s chase op 1,85 km van de sluis nog in de race
+(de limo was er nog niet), maar reed toen, net als in de eerste run, vast tegen **de kade bij (22813, -13624)** ("De kade houdt je
+tegen"), en na 100 s duwen viel de auto erin ("Plons! Je auto zinkt"). Uitslag dus niet gezien. Die plek ligt op de route van de bot,
+ca. 350 m naast de GPS-lijn van de simulatie; niet uitgezocht of het de botroute of de kaart is.
+
 ## Samen spelen
 
 De race hoort bij wie het spel opende (de host rijdt de AI). "Ver weg" en "dichtbij" tellen vanaf de dichtstbijzijnde speler van de
