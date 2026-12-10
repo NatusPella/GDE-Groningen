@@ -1,6 +1,7 @@
 // De live-laag van de voetbalcarrière (#1110, ADR 0042): houdt het profiel van deze speler bij in de eigen opslag (gde-voetbalcarriere-v1, los van elke savegame), telt nachten op het signaal
 // van calendarday.js (de klok die meer dan vier uur terugspringt) en betaalt geld uit via loopbaanVerdien (nooit world.money +=). Geen DOM en geen THREE: scripts/voetbal_carrierelive_test.mjs.
 // Samen spelen: de carrière is van de speler zelf (nooit gedeeld); een gast betaalt zijn eigen uitslag uit zijn eigen profiel (zie voetbalsamen.js). Zonder profiel (nog niet gestart) doet dit bestand niets.
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import { noteWedstrijd, noteTraining } from './football_count.js';
 import { KEYS } from './storagekeys.js';
@@ -262,7 +263,7 @@ export function sellShare(w, clubId) {
   const r = C.sellClubShare(getCareer(), clubId);
   if (!r.ok) return r;
   career = r.career; mark();
-  if (w && r.price > 0) { w.money += r.price; if (w.addMessage) w.addMessage(`Aandeel verkocht: ${euro(r.price)}`, 4, { kind: 'geld', key: 'voetbal-aandeel' }); }
+  if (w && r.price > 0) { noteMoney('Verkoop'); w.money += r.price; if (w.addMessage) w.addMessage(`Aandeel verkocht: ${euro(r.price)}`, 4, { kind: 'geld', key: 'voetbal-aandeel' }); }
   return r;
 }
 export { beatText };

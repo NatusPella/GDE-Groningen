@@ -6,6 +6,7 @@
 // pedestrians created by the cityprops.js slots (kinds seller, beggar, bernard,
 // magnet); this module dresses them, gives them lines and the E prompt.
 // Text only: no recordings, no voice. All names are invented.
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { dist, isInWater } from './util.js';
 import { makeTick } from './tickbudget.js';
 import { naasteSpeler, hoofdspeler } from './spelersregister.js';
@@ -137,6 +138,7 @@ export function streetLifePrompt(world) {
 
 function giveCoin(world, ped) {
   if ((world.money || 0) < COIN) return false;
+  noteMoney('Cadeaus');
   world.money -= COIN;
   state.coins++;
   return true;
@@ -148,6 +150,7 @@ export function useStreetLife(world, rng = Math.random) {
   if (rep) {
     state.grenade = false;
     state.reported++;
+    noteMoney('Vondsten');
     world.money = (world.money || 0) + GRENADE_REWARD;
     world.addMessage(`${GRENADE_REPORTED} +€${GRENADE_REWARD}`, 5, { kind: 'politie', key: 'granaat' });
     if (rep.ped) say(rep.ped, world, 'Goed gedaan. Wij nemen het over.', 3.5);
@@ -160,6 +163,7 @@ export function useStreetLife(world, rng = Math.random) {
   readyAt = world.time + (k === 'magnet' ? MAGNET_PAUSE_S : 1.5);
   if (k === 'seller') {
     if ((world.money || 0) < PAPER_PRICE) { world.addMessage(`${NAMES.paper} kost €${PAPER_PRICE}. Zoveel heb je niet.`, 3); return true; }
+    noteMoney('Winkels');
     world.money -= PAPER_PRICE;
     state.papers++;
     world.addMessage(`${pick(SELLER_BUY, rng)} -€${PAPER_PRICE}`, 4.5);
@@ -184,6 +188,7 @@ export function useStreetLife(world, rng = Math.random) {
       world.addMessage(GRENADE_FOUND, 6, { kind: 'politie', key: 'granaat-gevonden' });
     } else {
       state.junk++;
+      noteMoney('Vondsten');
       world.money = (world.money || 0) + got.value;
       say(ped, world, `Kijk, ${got.name}!`, 3);
       world.addMessage(`Magneetvissen: ${got.name}${got.value ? `, schroot goed voor €${got.value}` : ''}.`, 3.5);

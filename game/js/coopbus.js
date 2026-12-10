@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 // Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit,
 // laat een medespeler de deuren (O) bedienen en de kaartjes valideren (E), betaalt elke halte het volle bedrag aan elke meespeler uit
@@ -121,6 +122,7 @@ export function busCoopBetaal(world, bus, uitw, sat) {
   const boord = aanBoord(world, bus).filter((s) => doetMee(bc, s) && magMee(world, s));
   const slots = bc.deelnemers.filter((s) => s === 0 || boord.includes(s) || s === bc.chauffeur);
   if (slots.length < 2) return 0;
+  noteMoney('Bus');
   world.money = (world.money || 0) + bedrag; // de gastheer krijgt eerst alles; coopDeel geeft elke meespelende gast hetzelfde bedrag
   world.coopDeel(bedrag, { ...loopbaanDeel('bus', bedrag, 1), slots: slots.filter((s) => s !== 0) });
   if (world.addMessage) world.addMessage(BUSCOOP_TEKST.halte(bedrag), 2.4);

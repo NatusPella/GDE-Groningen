@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import { getShopsForRender } from './shops.js';
 import { unlockAchievement, setStatMax } from './achievements.js';
@@ -97,12 +98,14 @@ function interactAt(w, s) {
     confirmId = null;
     const r = buy(chain, s.id, w.money);
     if (!r.ok) { w.addMessage(r.why + (r.cost ? ` (${euro(r.cost)})` : ''), 2.8); return; }
+    noteMoney('Bezit');
     w.money -= r.cost;
     toonUitje(w, 'snackketen', { regel: `Snackbar gekocht voor ${euro(r.cost)}: nu ${outletCount(chain)} ${outletCount(chain) === 1 ? 'vestiging' : 'vestigingen'}`, hint: 'Kom later terug om de kassa te legen', secs: 4 });
     unlockAchievement(w, 'snackketen_eerste');
     ding(w, s);
   } else if (o.till >= 1) {
     const euros = collect(chain, s.id);
+    noteMoney('Snackketen');
     w.money += euros;
     toonUitje(w, 'snackketen', { regel: `Kassa geleegd: ${euro(euros)}`, hint: '[E] verbouwen', secs: 3 });
     ding(w, s);
@@ -110,6 +113,7 @@ function interactAt(w, s) {
   } else if (o.level < SNACK.maxLevel) {
     const r = upgrade(chain, s.id, w.money);
     if (!r.ok) { w.addMessage(r.why + (r.cost ? ` (${euro(r.cost)})` : ''), 2.8); return; }
+    noteMoney('Bezit');
     w.money -= r.cost;
     toonUitje(w, 'snackketen', { regel: `Verbouwd tot ${LEVEL_NAMES[o.level].toLowerCase()} voor ${euro(r.cost)}`, hint: '[E] volgende', secs: 3 });
   } else {

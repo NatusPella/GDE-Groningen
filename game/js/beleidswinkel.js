@@ -11,6 +11,7 @@
 import { icoon } from './icons.js';
 import { KEYS } from './storagekeys.js';
 import { betaal } from './economy.js';
+import { noteMoney } from './finance.js';
 import { euro } from './geldtekst.js';
 import { escapeHtml as escHtml } from './htmlescape.js';
 
@@ -162,6 +163,7 @@ export function koopBeleid(world, id) {
   const st = getBeleid();
   if (heeftBeleid(st, id)) return 'Dat heb je al';
   if (!world || (world.money || 0) < b.prijs) return `Te weinig geld: ${euro(b.prijs)}`;
+  noteMoney('Beleid'); // #1460: een eigen post in het kasboek (betaal boekt alleen als het kan; anders vervalt het label dit beeld)
   if (!betaal(world, b.prijs)) return `Te weinig geld: ${euro(b.prijs)}`;
   staat = koopBeleidRegel(st, id).staat;
   bewaar();

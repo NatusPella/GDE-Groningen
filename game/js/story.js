@@ -7,6 +7,7 @@
 // Tammo and Tessa trade places at its start, behind a short fade. After the
 // built story the last step's character stays.
 
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
 import { ontvang } from './economy.js';
@@ -469,7 +470,7 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   // een activiteit met betaling (story_pay.js STEP_PAY of `pay`) betaalt één keer bij het afronden; per speler (eigen voortgang), een overgeslagen stap betaalt niet
   // met de inkomensfactor van de stand, zoals een missiebeloning (difficulty.js scaleIncome, #1475)
   const stepEuro = scaleIncome(stepPay(step));
-  if (!quiet && !skipped && stepEuro > 0) { world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
+  if (!quiet && !skipped && stepEuro > 0) { noteMoney('Missies'); world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
   // V4c: de hoofdstukkaart bij een mijlpaal van story_pace.js, één keer per speler (vlag), niet bij overslaan of een migratie
   if (!quiet && !skipped) {
@@ -480,7 +481,7 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
       rt.milestonePending = card;
       // F3g (0.70): de mijlpaal geeft echt iets, klein en op de eigen portemonnee (#1391); de vlag hierboven zorgt dat het één keer gebeurt
       const bonus = scaleIncome(MILESTONE_BONUS);
-      if (bonus > 0) { world.money += bonus; world.addMessage(`Mijlpaal ${card.titel}: €${bonus}`, 4); }
+      if (bonus > 0) { noteMoney('Missies'); world.money += bonus; world.addMessage(`Mijlpaal ${card.titel}: €${bonus}`, 4); }
     }
   }
   if (!quiet && step.kind === 'activity' && step.done) {
@@ -632,6 +633,7 @@ function checkVoorschot(step) {
   if (step.goal && step.goal.type === 'require' && requirementMet(world, step.goal.req)) return;
   if (world.money >= step.cost) return;
   const gift = Math.ceil((step.cost - world.money + 25) / 5) * 5;
+  noteMoney('Cadeaus');
   world.money += gift;
   state.voorschot.add(step.id);
   rt.gifts[step.id] = gift;
@@ -1442,6 +1444,7 @@ export function skipCurrent({ force = false, confirmed = false } = {}) {
     const def = getMissionDefs()[i];
     const won = isMissionCompleted(i) && !state.skipped.has(step.id);
     const pay = scaleIncome(skipPay((def && def.reward) || step.reward || 0, won)); // overslaan schaalt als de volle beloning (#1475)
+    noteMoney('Missies');
     world.money += pay;
     markMissionCompleted(world, i);
     world.addMessage(`${step.id} overgeslagen. Verder met het verhaal${pay ? ` (+€${pay})` : ''}`, 4);
@@ -1854,7 +1857,7 @@ function lendGate(step) {
     world.addMessage(SOFTLOCK_TEXT.lend, 7);
   }
   if (step.cost && world.money < step.cost) {
-    ontvang(world, Math.ceil((step.cost - world.money + 25) / 5) * 5);
+    noteMoney('Cadeaus'); ontvang(world, Math.ceil((step.cost - world.money + 25) / 5) * 5);
     world.addMessage(SOFTLOCK_TEXT.lendMoney, 7);
   }
   refreshGuide();
