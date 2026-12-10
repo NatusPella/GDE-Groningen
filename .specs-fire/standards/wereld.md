@@ -137,3 +137,7 @@ verhaal wijst er een richting mee, niets sluit het gebied af. Bron: `docs/verhaa
 ## Akkers en water (#1486)
 
 Een vaste akker houdt voorbij het einde van een rij minstens 14 m vrij van water, zodat een trekker op de wendakker kan keren zonder in de sloot te rijden (`KEER_RUIMTE` in `game/js/fieldsite.js:16`). Controle op de echte kaart: `node scripts/world/wendakker_audit.mjs`.
+
+## Laden achter het laadscherm (#1487)
+
+Achter het dekkende laadscherm tekent het spel hoogstens om de 250 ms een beeld; het streamingbudget per frame is max(20, 0,5 × frametijd) ms, tot 80 ms. Zo komt de omgeving ook op een drukke computer binnen ongeveer 15 s klaar. Meten: `scripts/qa/laadtijd_meet.mjs`; test: `scripts/laadtijd_test.mjs`.
