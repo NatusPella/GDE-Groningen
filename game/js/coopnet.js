@@ -636,6 +636,18 @@ export function gastZit(world, a) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
   return n.session.sendEvent({ k: 'zit', a: a === 'op' ? 'op' : 'zit' });
 }
+// F3i (#1474, testbank rijden): staat een gast naast het voertuig van de gastheer (binnen de instapzone van de romp) en is er plek, dan
+// stapt hij daar in, niet in een vrije auto die toevallig ook in bereik staat. Zo kwam de gast niet terug in de auto van de gastheer
+// nadat die een eind achteruit was gereden en naast een geparkeerde auto stilstond: bestuurGebruik nam de geparkeerde auto eerst.
+export const MEERIJ_VOORRANG = 2.3 + 0.7; // m van de romp: de instapzone (vehicle/enter.js ENTER_REACH) en een halve pas
+export function meerijdenVoorgaat(world, slot) {
+  const fig = figures(world)[slot], v = world.player && world.player.inVehicle;
+  if (!fig || fig.inVeh || fig.inVehicle || !v || v.wrecked) return false;
+  const plekken = figuurPlekken(v); if (!plekken) return false;
+  if (Object.values(figures(world)).filter((f) => f.inVeh === v).length >= plekken) return false;
+  const romp = Math.hypot(fig.x - v.x, fig.y - v.y) - Math.max(v.halfWid || 1, Math.min(v.halfLen || 2.4, Math.abs((fig.x - v.x) * Math.cos(v.angle || 0) + (fig.y - v.y) * Math.sin(v.angle || 0))));
+  return romp <= MEERIJ_VOORRANG;
+}
 export function figGebruik(world, slot) {
   const fig = figures(world)[slot]; if (!fig) return false;
   const meld = (t) => { if (world.coopMeld) world.coopMeld(slot, t); };
@@ -2003,6 +2015,7 @@ function gebruikGast(world, van) {
   if (busCoopValideerE(world, van)) return true; // het hulpje in de bus valideert een kaartje (#444)
   if (treinGebruik(world, van).gedaan) return true; // als passagier in- of uitstappen bij de trein van de gastheer (#492)
   if (typeof world.coopMachineGebruik === 'function' && world.coopMachineGebruik(van)) return true; // in een machine van de boerderij: laden, lossen, tanken of losmaken (boerderijwereld.js, #1476)
+  if (meerijdenVoorgaat(world, van) && figGebruik(world, van)) return true; // F3i: naast het voertuig van de gastheer is E meerijden, ook als er een vrije auto vlakbij staat
   if (bestuurGebruik(world, van).gedaan) return true; // een vrij voertuig bij de gast: hij stapt in als bestuurder, of uit (#434)
   return figGebruik(world, van); // meerijden bij de gastheer, of uitstappen (#372)
 }
