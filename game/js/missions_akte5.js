@@ -63,7 +63,7 @@ export function buildAkte5Defs({ map, walk, drive }) {
           // achter je aan (de achtervolger van M10). Blijf voor: zitten ze vijf tellen op je bumper (op Standaard; de stand schaalt het,
           // missions.js pursuerCaughtFor), dan begint de proef opnieuw. F3g: drie tellen was in de modder te streng (je zakt weg en remt in de bocht).
           kind: 'goto', target: { at: SLALOM[1], snap: 'drive', label: 'Tweede bocht' }, mode: 'vehicle', radius: 20, stop: 0, mud: true,
-          label: 'Rijproef: nu rechts, en Durk en Douwe voorblijven', say: 'Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.',
+          label: 'Rijproef: rechtsaf en houd Durk en Douwe achter je', say: 'Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.',
           pursuer: {
             model: identityModel('jelle_limo'), name: 'Durk en Douwe', behind: 55, cruise: 11, caught: 6, caughtFor: 5, shake: 140, close: 20,
             fail: 'Durk en Douwe staan naast de Escapade. Ze willen hem weer. Opnieuw, en blijf ze voor',

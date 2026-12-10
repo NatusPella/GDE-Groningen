@@ -23,7 +23,7 @@ export function milestoneCard(stepId, ch = null, chapterTitle = '') {
   const m = PACE_MILESTONES.find((x) => x.step === stepId);
   if (!m) return null;
   const hst = ch === 'nazomer' ? 'De nazomer' : ch != null ? `Hoofdstuk ${ch}` : '';
-  const regelNl = hst && chapterTitle && ch !== 'nazomer' ? `${hst}: ${chapterTitle}` : hst || 'Een nieuw stuk van de zomer.';
+  const regelNl = hst && chapterTitle && ch !== 'nazomer' ? `${hst}: ${chapterTitle}` : hst || ''; // leeg: bigmoment.js vult de standaardregel van de mijlpaalkaart (één bron)
   return { id: m.id, klein: 'Mijlpaal', titel: m.naam, regelNl };
 }
 export const PACE_MAX_GAP_HOURS = 3.5;      // grootste toegestane gat tussen twee mijlpalen (uren)

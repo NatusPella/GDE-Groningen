@@ -1,6 +1,7 @@
 import { icoon } from './icons.js';
 import { vehicleVerb } from './vehicleverb.js';
 import { toggleChoice } from './difficulty.js'; // #1169
+import { EI_VRACHT } from './eggspeed.js'; // de standaardvracht (M09): één bron voor de uitleg
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getCamera, getScene } from './scene3d.js';
 import { updateEnterMarker } from './vehicle/entermarker.js';
@@ -746,9 +747,9 @@ function contextRows(world, primary) {
   // speler ze allang kent; de HUD noemt de limiet en waarschuwt op tijd.
   const egg = world.mission && world.mission.eggLimit ? world.mission : null;
   if (egg) {
-    const vr = egg.eggsVracht || {}; // V3c (#1460): M28 rijdt dozen, M09 eieren
-    rows.push({ id: 'egg-speed', keys: ['W', 'S'], label: `${vr.rit || 'Eierrit'} · max ${egg.eggLimit} km/u`, desc: vr.ritUitleg || 'Vol gas tot de limiet; hard remmen of stoten breekt eieren.', permanent: true, kind: 'tut' });
-    rows.push({ id: 'egg-brake', keys: ['S'], label: 'Zacht remmen', desc: vr.remUitleg || 'Rem vroeg en rustig; een klap kost eieren.', permanent: true, kind: 'tut' });
+    const vr = egg.eggsVracht || EI_VRACHT; // V3c (#1460): M28 rijdt dozen, M09 eieren
+    rows.push({ id: 'egg-speed', keys: ['W', 'S'], label: `${vr.rit || EI_VRACHT.rit} · max ${egg.eggLimit} km/u`, desc: vr.ritUitleg || EI_VRACHT.ritUitleg, permanent: true, kind: 'tut' });
+    rows.push({ id: 'egg-brake', keys: ['S'], label: 'Zacht remmen', desc: vr.remUitleg || EI_VRACHT.remUitleg, permanent: true, kind: 'tut' });
   }
   const armed = isRangedWeapon(world.weapon);
   if (world.trainDriving) {
