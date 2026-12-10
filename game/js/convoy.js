@@ -5,12 +5,13 @@ import { hoofdspeler } from './players.js';
 // Valt iemand te lang te ver achter, dan valt de colonne uiteen. Jelles limo probeert een
 // bondgenoot af te snijden; wie geraakt wordt, verliest vaart en moet inhalen.
 // De afstandsregels staan in convoyrules.js (puur, scripts/convoy_test.mjs).
-import { spawnVehicleOnRoad, TRACTOR_MODEL, MOPED_MODEL } from './vehicle.js';
+import { spawnVehicleOnRoad, usableRoadPoint, TRACTOR_MODEL, MOPED_MODEL } from './vehicle.js';
 import { dist } from './util.js';
 import { CONVOY, pushTrail, trailGoal, lagStep } from './convoyrules.js';
 import { markChaser, roleSpec } from './chaserlook.js';
 
 export { CONVOY };
+const LIMO_UNSTICK_S = 4;
 
 // The vehicles of Oma's friends: name for the messages, kind and model for the spawn.
 // (a function: vehicle.js is part of an import cycle with the missions, so its models are not there yet when this module loads)
@@ -20,18 +21,29 @@ const colonneMembers = () => [
   { name: 'Tinus', kind: 'car', model: { ...TRACTOR_MODEL, color: '#2f5fa8' } },
   { name: 'Kapitein Klaas', kind: 'car', model: { name: 'truck', len: 7.2, wid: 2.0, maxSpeed: 17, accel: 4.5, brake: 10, turnRate: 1.6, color: '#7a5a3a' } },
   { name: 'Berend', kind: 'car', model: { name: 'wagon', len: 4.8, wid: 1.9, maxSpeed: 26, accel: 6, brake: 14, turnRate: 2.4, color: '#c9b18a' } },
-  { name: 'Durk en Douwe', kind: 'bike' },
+  // F3n (#1460): allebei op één e-fatbike (zoals overal in het verhaal), opgevoerd tot het tempo van de trekker. Een willekeurige
+  // gewone fiets haalde 5,5 m/s: bij elke leider die harder reed dan fietstempo viel de colonne na een paar honderd meter uiteen
+  { name: 'Durk en Douwe', kind: 'bike', model: { name: 'bike', fat: true, len: 1.95, wid: 0.62, maxSpeed: 11, accel: 4.6, brake: 6.5, turnRate: 3.8, color: '#20221f', rider: '#8a3a1f' } },
 ];
 
 function spawnMember(world, spec, near, angle, back) {
   const map = world.map;
   const rp = map.nearestRoadPoint(near.x - Math.cos(angle) * back, near.y - Math.sin(angle) * back, 80, true);
   if (!rp || !rp.road) return null;
-  const v = spawnVehicleOnRoad(map, rp.road, false, Math.random, spec.kind === 'bike', spec.kind === 'bus', rp, spec.kind === 'scooter', spec.model || null);
+  // F3n (#1460): in de rijrichting van de leider. Een willekeurige kant op reed de helft eerst weg naar de volgende kruising om te
+  // keren (100 m achterop in de eerste tien tellen: "raakt achterop" bij de start, en bij 170 m viel de colonne al uiteen)
+  const make = (at) => spawnVehicleOnRoad(map, at.road, false, Math.random, spec.kind === 'bike', spec.kind === 'bus', at, spec.kind === 'scooter', spec.model || null, angle);
+  let v = make(rp);
   v.missionCar = true;
+  // F3n: op een weg waar hij mag rijden. De vrachtwagen van Kapitein Klaas stond op het erfpad (4 m) bij Tinus' schuur, vond
+  // nergens een route heen en draaide daar rondjes op de plaats
+  const ok = usableRoadPoint(v, map, rp.x, rp.y, 80);
+  if (ok && ok.road !== rp.road) { v = make(ok); v.missionCar = true; }
   v.convoyMember = true;
   v.label = spec.name;
-  v.aiOpts = { chase: true, cruise: 10 };
+  // F3n (#1460): de vrienden rijden mee, ze jagen niet: geen chase (die slaat voorrang, lichten en het oplossen van een patstelling
+  // over, en dan stonden de bus, Berend en de fatbike elkaar in de Atlasstraat voorgoed in de weg), wel hun eigen tempo
+  v.aiOpts = { cruise: 10 };
   world.vehicles.push(v);
   return v;
 }
@@ -77,7 +89,7 @@ export function updateConvoy(dt, world, state, say = () => {}, leadActor = null)
     const g = trailGoal(state.trail, i);
     if (g && world.time - (m.goalAt || 0) > 1.2) {
       m.goalAt = world.time;
-      v.aiOpts = { goal: { x: g.x, y: g.y }, chase: true, cruise: Math.max(8, Math.min(speed * 1.08 + 2, v.model.maxSpeed * 0.9)) };
+      v.aiOpts = { goal: { x: g.x, y: g.y }, cruise: Math.max(8, Math.min(speed * 1.08 + 2, v.model.maxSpeed * 0.9)) };
     }
     const r = lagStep(m, dist(v.x, v.y, lead.x, lead.y), dt);
     if (r.warn) say(`${m.spec.name} raakt achterop. Even wachten.`);
@@ -86,6 +98,14 @@ export function updateConvoy(dt, world, state, say = () => {}, leadActor = null)
   if (state.limo && world.vehicles.includes(state.limo)) {
     const mid = state.members[Math.floor(state.members.length / 2)];
     if (mid) state.limo.aiOpts = { goal: { x: mid.v.x, y: mid.v.y }, chase: true, cruise: 17 };
+    // F3n (#1460): de limo en een lid naast elkaar, allebei wachtend op de ander (de limo jaagt en lost geen patstelling op): na
+    // LIMO_UNSTICK_S laten ze elkaar even voorgaan. Zonder dit stond de hele colonne daarna voorgoed stil (de leider wacht op wie achter is)
+    for (const m of state.members) {
+      const a = m.v, b = state.limo;
+      if (dist(a.x, a.y, b.x, b.y) > 10 || (a.stillFor || 0) < LIMO_UNSTICK_S || (b.stillFor || 0) < LIMO_UNSTICK_S) continue;
+      a.ignoreId = b.id; a.ignoreUntil = world.time + 3;
+      b.ignoreId = a.id; b.ignoreUntil = world.time + 3;
+    }
     state.cutT -= dt;
     for (const m of state.members) {
       if (state.cutT > 0) break;

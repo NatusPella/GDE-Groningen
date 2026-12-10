@@ -85,7 +85,7 @@ export function curveCap(pts, from, car, { look = 60, aLat = 7, brake = 8, floor
   return cap;
 }
 
-// The speed that keeps a convoy together (M23, game/js/convoyrules.js: warning at 90 m, apart after 12 s beyond 170 m): the leader waits for the one
+// The speed that keeps a convoy together (M23, game/js/convoyrules.js: warning at 120 m, apart after 12 s beyond 170 m): the leader waits for the one
 // furthest behind. gaps: metres from the leader to each member. The line itself is about 100 m long behind a steady leader (every member aims at a
 // trail point two places further back), so only a gap beyond that counts: full `top` up to 105 m, easing down to 3 m/s at 150 m, standing still from 160 m.
 export function convoyPace(gaps, top = 11) {
