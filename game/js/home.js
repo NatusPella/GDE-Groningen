@@ -65,7 +65,7 @@ import { chooseSpawn, chooseFlatSpawn, binnenOpslag, readIndoorSave, makeIndoorW
 import { homeOf, DEFAULT_HOME } from './homebase.js';
 import { getSettings } from './settings.js';
 import { eierbalPlan } from './eierbal_rules.js';
-import { deliverFurniture, furnitureSkip, attachFurniture3D, leaveFurniture, furnitureSolids, furnitureStockSolids, furnitureBedUses, furnitureUses, furnitureFocus, furniturePrompt, useFurniture, updateFurniture, updateFurnitureInside, companionSeat, furnitureSlept, fridgeCooldown, fridgePerk, fridgeArmorPlan } from './furniture.js';
+import { deliverFurniture, furnitureSkip, attachFurniture3D, leaveFurniture, furnitureSolids, furnitureStockSolids, furnitureBedUses, furnitureUses, furnitureFocus, furniturePrompt, useFurniture, updateFurniture, updateFurnitureInside, companionSeat, furnitureSlept, fridgeCooldown, fridgePerk, fridgeArmorPlan, bedVraagtWekker, openSleepMenu } from './furniture.js';
 import { playerBusy } from './busy.js';
 import { lobbyRadiusFor, doorGoesFirst } from './lobby_door.js';
 import { groepAkkoord } from './coopgroep.js';
@@ -1249,7 +1249,7 @@ const BED_OF = { bed: 'Tammo', bed2: 'Tessa' };
 const ownBed = (w) => (hoofdspeler(w).character === 'anita' ? 'bed2' : 'bed');
 
 const FLAT_PROMPTS = {
-  bed: ['Slapen', 'In je eigen bed tot de ochtend, en het spel wordt opgeslagen'],
+  bed: ['Slapen', 'In je eigen bed, en het spel wordt opgeslagen'],
   wardrobe: ['Kledingkast', 'Trek iets anders aan'],
   fridge: ['Eierbal pakken', 'Uit de vriezer, even door de frituur: gezondheid vol'],
   fryer: ['Eierbal pakken', 'De frituurpan staat al warm'],
@@ -1343,7 +1343,10 @@ export function tryHomeInteract(w) {
   else if (pr.id === 'home-otherbed') w.addMessage(hoofdspeler(w).character === 'anita' ? 'Dat is het bed van Tammo. Daar slaap jij niet' : 'Dat is het bed van Tessa. Daar slaap jij niet', 3);
   else if (useFurniture(w, pr.id.slice(5), { sleep: (hour, msg) => sleep(w, hour, msg) })) {
     // an EIKEA piece (furniture.js)
-  } else if (pr.id === 'home-bed') sleep(w);
+  } else if (pr.id === 'home-bed') {
+    const api = { sleep: (hour, msg) => sleep(w, hour, msg) };
+    if (bedVraagtWekker(((w.clock % 24) + 24) % 24)) openSleepMenu(w, api); else sleep(w); // #1460: overdag de keuze, ook tot de avond
+  }
   else if (pr.id === 'home-wardrobe') openShopMenu(w, wardrobeMenu(w));
   else if (pr.id === 'home-fridge' || pr.id === 'home-fryer') eatEierbal(w);
   else if (pr.id === 'home-door') leaveFlat(w);
