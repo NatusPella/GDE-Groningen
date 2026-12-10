@@ -16,7 +16,12 @@ const ZUIDHORN = [-10732.8, -3017.02];
 const SCHUUR = [ZUIDHORN[0] + 250, ZUIDHORN[1] - 150];
 const MODDER = [ZUIDHORN[0] + 430, ZUIDHORN[1] - 240];
 // the drive test: a slalom through the mud, left of the straight line and then right of it
-const SLALOM = [[SCHUUR[0] + 79, SCHUUR[1] - 0], [SCHUUR[0] + 110, SCHUUR[1] - 94]];
+// F3i (kwaliteitsronde 0.70, besluit coördinator): de tweede bocht ligt aan de weg. De achtervolger rijdt alleen over wegen; met een
+// tweede bocht midden in het weiland reed hij om, verscheen hij 100 tot 140 m verderop en raakte hij je na een paar tellen kwijt. Nu
+// loopt het stuk met Durk en Douwe over de straat langs het weiland (eerste bocht -> zijstraat -> de doorgaande weg) en komen ze uit
+// de straat achter de eerste bocht (DURK_VAN). Gemeten op de echte kaart: scripts/m22_slalom_test.mjs.
+const SLALOM = [[SCHUUR[0] + 79, SCHUUR[1] - 0], [SCHUUR[0] + 138, SCHUUR[1] - 66]];
+const DURK_VAN = [SCHUUR[0] + 119, SCHUUR[1] + 32];
 const HOOGKERK = wgsToWorld(53.2106, 6.4930);   // the bridge on the way to the city: Wubbo's moment
 const ADUARD = wgsToWorld(53.256, 6.460);   // the village node (it was an estimate 1.6 km off)
 const MARKT = { landmark: 'Grote Markt', off: [20, -5], snap: 'walk' };
@@ -63,9 +68,9 @@ export function buildAkte5Defs({ map, walk, drive }) {
           // achter je aan (de achtervolger van M10). Blijf voor: zitten ze vijf tellen op je bumper (op Standaard; de stand schaalt het,
           // missions.js pursuerCaughtFor), dan begint de proef opnieuw. F3g: drie tellen was in de modder te streng (je zakt weg en remt in de bocht).
           kind: 'goto', target: { at: SLALOM[1], snap: 'drive', label: 'Tweede bocht' }, mode: 'vehicle', radius: 20, stop: 0, mud: true,
-          label: 'Rijproef: nu rechts, en Durk en Douwe voorblijven', say: 'Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.',
+          label: 'Rijproef: de straat af, en Durk en Douwe voorblijven', say: 'Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.',
           pursuer: {
-            model: identityModel('jelle_limo'), name: 'Durk en Douwe', behind: 55, cruise: 11, caught: 6, caughtFor: 5, shake: 140, close: 20,
+            model: identityModel('jelle_limo'), name: 'Durk en Douwe', from: DURK_VAN, behind: 35, cruise: 13, caught: 6, caughtFor: 5, shake: 140, close: 20,
             fail: 'Durk en Douwe staan naast de Escapade. Ze willen hem weer. Opnieuw, en blijf ze voor',
             closeText: 'Durk en Douwe zitten op je bumper!', lostText: 'Durk en Douwe rijden zich vast in de berm.',
           },

@@ -211,7 +211,7 @@ t('V3d: in M22 zitten Durk en Douwe achter de Escapade aan in de slalom (de acht
   assert.ok(M.pursuerCaughtFor(s.pursuer, 'ontspannen') > 5 && M.pursuerCaughtFor(s.pursuer, 'standaard') === 5 && M.pursuerCaughtFor(s.pursuer, 'uitdagend') >= 4, 'de stand schaalt de bumpertijd');
   assert.equal(M.pursuerCaughtFor({}, 'standaard'), 3, 'zonder eigen getal blijft het drie tellen (M10)');
   // F3g: zonder weg achter je (midden in het weiland) probeert hij het elke tel opnieuw, dichterbij en op de plek zelf
-  assert.deepEqual([1, 2, 3, 4].map((k) => M.pursuerSpawnBack(s.pursuer, k)), [55, 27.5, 0, 55], 'eerst achter je, dan dichterbij, dan bij je');
+  assert.deepEqual([1, 2, 3, 4].map((k) => M.pursuerSpawnBack(s.pursuer, k)), [35, 17.5, 0, 35], 'eerst achter je, dan dichterbij, dan bij je');
   assert.match(fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8'), /S\.limo === null && !S\.lost && \(S\.limoRetry/, 'een mislukte start wordt opnieuw geprobeerd');
   assert.match(fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8'), /if \(!spot\.road && world\.map\.nearestRoadPoint\) spot = world\.map\.nearestRoadPoint/, 'een open plek zonder weg valt terug op het wegpunt zelf');
   assert.ok(s.mode === 'vehicle' && s.mud, 'in de Escapade, door de modder');
