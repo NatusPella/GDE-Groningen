@@ -192,6 +192,13 @@ t('ketens: schakels met balk, eigen en niet eigen, zwakste schakel, koppelkiezer
   assert.match(h, /10\.000 van 20\.000 kg/); assert.match(h, /1\.200 m naar de volgende/);
   assert.equal(U.chainsHtml([], 0), ''); assert.equal(U.chainsHtml(null), '');
 });
+t('ketens: een negatieve dag wordt uitgelegd, de uitbreidprijs komt uit bezitlive (audit bezit 0.70)', () => {
+  assert.match(U.chainsHtml([VIEW], 5000), /laatste dag € ?12 extra/);
+  const min = U.chainsHtml([{ ...VIEW, last: { net: -40 } }], 5000);
+  assert.match(min, /laatste dag € ?40 verlies: de streekprijs was laag/); assert.ok(!/laatste dag [^<]*(-|−)/.test(min));
+  assert.equal(L.UPGRADE_COST, 800); assert.match(U.chainsHtml([VIEW], 5000), /Uitbreiden €\s?800/);
+  assert.ok(!/euro\(800\)|missReason\(money, 800\)/.test(fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8')));
+});
 t('prijzen: een tabel per streek met de beste bovenaan en een productkiezer', () => {
   const board = { product: 'graan', best: { region: 'hogeland' }, auction: { text: 'Veilingdag: graan brengt vandaag 25% meer op.' }, rows: [{ region: 'hogeland', factor: 1.2, price: 0.18, trend: 'op' }, { region: 'oldambt', factor: 0.9, price: 0.13, trend: 'neer' }] };
   const h = U.marketHtml(board, ['graan', 'melk']);

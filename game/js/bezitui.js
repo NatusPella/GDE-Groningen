@@ -173,7 +173,7 @@ export function chainsHtml(chains, money = 0) {
   if (chains.every((c) => !c.sourceKg && !c.links.some((l) => l.owned || (l.options && l.options.length)))) return sectionCard('ketens', 'fabriek', 'Ketens', emptyState('fabriek', 'Nog geen keten', 'Een eigen verwerker of verkooppunt geeft extra marge.', ['boerderij:bedrijven', 'Naar Bedrijven'], 'ketens'));
   const body = chains.map((c) => {
     const meta = [`Bron: ${nl(c.sourceKg)} kg per speldag${c.sourceCount ? ` uit ${c.sourceCount} ${c.sourceCount === 1 ? 'perceel of kudde' : 'percelen of kuddes'}` : ' (nog niets op Personeel of in de stal)'}`,
-      `extra marge ${Math.round(c.margin * 100)}%`, c.last ? `laatste dag ${euro(c.last.net)} extra` : '', c.closedDays ? `gesloten keten: ${c.closedDays} ${c.closedDays === 1 ? 'dag' : 'dagen'}` : ''].filter(Boolean).join(' · ');
+      `extra marge ${Math.round(c.margin * 100)}%`, c.last ? (c.last.net < 0 ? `laatste dag ${euro(-c.last.net)} verlies: de streekprijs was laag en wagens en diesel kostten meer dan de marge` : `laatste dag ${euro(c.last.net)} extra`) : '', c.closedDays ? `gesloten keten: ${c.closedDays} ${c.closedDays === 1 ? 'dag' : 'dagen'}` : ''].filter(Boolean).join(' · ');
     const links = c.links.map((l, i) => {
       const last = i === c.links.length - 1;
       const bound = l.ref !== null && l.ref !== undefined;
@@ -181,7 +181,7 @@ export function chainsHtml(chains, money = 0) {
       const pick = !l.ownable ? '' : !l.options.length ? '<small class="mut">Geen passend pand van jou</small>'
         : `${bindChip(c.id, l)}${bound ? ' ' + btn('keten-los', 'Los', ` data-chain="${esc(c.id)}" data-link="${esc(l.id)}"`) : ''}`;
       const trucks = !last ? `${btn('wagen-plus', 'Wagen erbij', ` data-chain="${esc(c.id)}" data-link="${esc(l.id)}"`)} ${l.trucks ? btn('wagen-min', 'Wagen weg', ` data-chain="${esc(c.id)}" data-link="${esc(l.id)}"`) : ''}` : '';
-      const up = l.owned ? askOr('keten-uit', `${c.id}|${l.id}`, `Uitbreiden ${euro(800)}`, `Voor ${euro(800)}? Doorvoer en buffer +25%.`, ` data-chain="${esc(c.id)}" data-link="${esc(l.id)}"`, missReason(money, 800) || false) : '';
+      const up = l.owned ? askOr('keten-uit', `${c.id}|${l.id}`, `Uitbreiden ${euro(L.UPGRADE_COST)}`, `Voor ${euro(L.UPGRADE_COST)}? Doorvoer en buffer +25%.`, ` data-chain="${esc(c.id)}" data-link="${esc(l.id)}"`, missReason(money, L.UPGRADE_COST) || false) : '';
       const src = i === 0 && c.sources && c.sources.length ? `<details><summary>Bronnen kiezen (${c.picked ? `${c.picked} gekozen` : 'alles wat past'})</summary>${c.sources.map((s) => `<div>${btn('keten-bron', `${s.picked ? 'Uit: ' : 'Kies: '}${esc(s.name)} (${nl(s.kg)} kg)`, ` data-chain="${esc(c.id)}" data-id="${esc(s.id)}"`)}</div>`).join('')}</details>` : '';
       return `<div class="bz-schakel" data-link="${esc(l.id)}" data-own="${l.owned ? 1 : 0}"><b>${esc(l.label)}</b><small>${ROLE_NAME[l.role]} · ${l.owned ? 'van jou' : l.ownable ? 'niet van jou' : 'vast'}${l.trucks ? ` · ${l.trucks} ${l.trucks === 1 ? 'wagen' : 'wagens'} (${euro(l.wage)} per dag)` : ''}</small>` +
         `<div class="bz-balk" role="img" aria-label="Voorraad ${Math.round(l.fill * 100)}%"${l.fill >= 0.9 ? ' data-vol="1"' : ''}><i style="width:${Math.round(l.fill * 100)}%"></i></div>` +
