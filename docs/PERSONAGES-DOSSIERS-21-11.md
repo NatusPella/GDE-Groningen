@@ -95,7 +95,7 @@ Niets hiervan is in de speltekst aangepast; de dossiers hebben een keuze gemaakt
 8. **Het telefooncontact "Mam"** (`phone.js`) is één contact met een Groningse weersregel, terwijl `karakterbonus.js` er Tessa's moeder van maakt (met Pa). Het dossier heeft Tessa's mam en pa (canon) en Tammo's ouders (voorstel); het contact zou per speler moeten wisselen.
 9. **Dijkstra**: de naamkaart zegt stap M11, de synopsis M12; het script heeft hem vanaf M11.
 10. **`characters.js` `missions`** gebruikt nog oude H-codes (`H3`, `H4`, ...). De chips onder "Samen in" in Verhaal › Personages zoeken die in de nieuwe stappen (M01 tot M30) en vinden dus niets. Voorstel: laat de chips de dossier-stappen of `STEP_ALIAS` gebruiken. Niet aangepast.
-11. **Dirk of Durk**: in de code en docs heet de handlanger Durk. De dossiers volgen de code. Het bedrijf heet in de code Us Mem Snacks (niet Usmem).
+11. **Durk, nooit Dirk** (canon, eigenaar 10-12): de handlanger heet Durk (Durk en Douwe Oosting), zoals in de code en de opnames. Het bedrijf heet Us Mem Snacks (twee woorden, nooit Usmem).
 12. **Kandidaten uit de inspiratielijst** (buurman met duivenhok Auke Veldkamp, Tessa's nichtje Lieke, de frituurmentor Sietske Postma, dorpsteamvriendin Marit, plus Tammo's en Tessa's ouders) staan als `status: 'candidate'` of `mentioned` en zijn volledig voorstel; ze doen niet mee in het spel tot de eigenaar ja zegt.
 
 ## 7. Overzicht (ruwe tabel)

@@ -448,7 +448,7 @@ Aanbeveling: c.
 - a) Dossiers noemen nog de frietwagen als vroege droom: gelijktrekken met de canon (snackwagen pas laat)? Aanbeveling: ja.
 - b) Relatie op de personagekaart laten meegroeien? Aanbeveling: ja.
 - c) Huis van Beppe: over de grens in Friesland of binnen de provincie? Aanbeveling: binnen de provincie.
-- d) "Us Mem" en "Durk en Douwe" (code) of "Usmem" en "Douwe en Dirk" (notitie)? Aanbeveling: code houden.
+- d) "Us Mem" en "Durk en Douwe" (code) of "Usmem" en "Douwe en Dirk" (notitie)? Aanbeveling: code houden. Besluit eigenaar 10-12: Us Mem Snacks en Durk (G8 zette de docs recht).
 - e) Waar is Tammo sterker in? a) rijden en sleutelen, b) handel, c) niets. Aanbeveling: a.
 - f) Vrij wisselen tussen Tammo en Tessa buiten missies? Aanbeveling: ja, niet in Samen spelen.
 - g) Terugkeerscène fase 3 begint bij M23, terwijl ze pas na M26 een stel zijn. Aanbeveling: na M26.
