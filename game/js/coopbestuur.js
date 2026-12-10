@@ -136,7 +136,7 @@ const PROXY_BASIS = Object.freeze({
 function maakProxy(world, slot, l, v) {
   return Object.assign(Object.create(PROXY_BASIS), {
     coopSlot: slot, x: v.x, y: v.y, angle: v.angle || 0, vx: 0, vy: 0, z: 0, vz: 0, gz: l.gz || 0, radius: l.radius || 0.4, inVehicle: null,
-    water: null, swimming: false, swimTilt: 0, waterTime: 0, crouching: false, climb: null, climbSpot: null, climbScanAt: 0,
+    water: null, swimming: false, swimTilt: 0, waterTime: 0, crouching: false, climb: null, climbSpot: null, climbScanAt: 0, canClimbOut: false,
   });
 }
 
