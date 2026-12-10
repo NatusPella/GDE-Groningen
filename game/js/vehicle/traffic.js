@@ -21,6 +21,7 @@ import { consumePathBudget } from '../pathbudget.js';
 import { roadFitsBody } from './roadfit.js';
 import { isRoadClosed } from '../roadclosures.js';
 import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
+import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 
 // Wat dit blok uit vehicle.js nodig heeft, komt van buiten: vehicle.js geeft het hier bij het laden
 // door met setTrafficHost. Zo importeert deze module niets terug en blijft de modulecyclus op 0.
@@ -236,7 +237,9 @@ export function canUseRoad(v, r, map = fitMap, depth = 4) {
   if (r.cat === 'cycle' && !small) return false;
   if (v.isMotor && !motorRoadAllowed(v.model, r)) return false; // brommers and motors keep off the fietspad
   if (r.busOnly && !busLaneUser(v)) return false;
-  if (v.isBus && !busMagWeg(r, v.busRun ? v.busRun.line : null, v.model.wid)) return false;   // #322: een bus blijft op zijn lijn of het busnet
+  // #322: een bus blijft op zijn lijn of het busnet. F3n: niet de bus van een missie (Wubbo in de colonne van M23): die volgt de
+  // speler over elke weg waar hij past (de regels voor een auto hieronder), anders reed hij rondjes op het busnet naast de colonne
+  if (v.isBus && !v.missionCar && !busMagWeg(r, v.busRun ? v.busRun.line : null, v.model.wid)) return false;
   if (small) return true;
   // #1047: een straat waar de gevel op minder dan een halve autobreedte van de hartlijn staat (of die door open water loopt) is niets voor een auto
   if (r.width < v.model.wid + 1.1 || !roadFitsBody(map, r, v.model.wid)) return false;
@@ -330,13 +333,32 @@ function nextTurn(v, map, rng, goal, k, road, at, dir) {
   return t;
 }
 
+// F3n (#1460): het dichtstbijzijnde punt bij (gx, gy) op een weg die dit voertuig mag nemen. Lag het doel aan een steeg die te smal
+// is voor de ambulance of de tankwagen, dan vond findRoute geen route en reed hij rondjes om het doel (de wegkeuze per kruising).
+const USABLE_NEAR_M = 120;
+const _cpU = { x: 0, y: 0, t: 0, dist2: 0 };
+export function usableRoadPoint(v, map, gx, gy, reach = 300) {
+  const near = map.nearestRoadPoint(gx, gy, reach, true);
+  if (!near || canUseRoad(v, near.road)) return near;
+  let best = null, bd = Infinity;
+  for (const r of map.roadsNear(gx, gy, USABLE_NEAR_M)) {
+    if (r === near.road || r.cat === 'foot' || r.cat === 'cycle' || !canUseRoad(v, r)) continue;
+    const P = r.pts;
+    for (let i = 0; i < P.length - 1; i++) {
+      const c = closestPointOnSegment(gx, gy, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], _cpU);
+      if (c.dist2 < bd) { bd = c.dist2; best = { x: c.x, y: c.y, road: r }; }
+    }
+  }
+  return best || near;
+}
+
 // A* over the junction graph to the drivable point nearest (gx, gy); the
 // result replaces v.plan with one entry per junction along the route.
 const ROUTE_MAX_EXPANSIONS = 6000;
 
 function findRoute(v, map, gx, gy) {
   // een bus mikt op de dichtstbijzijnde weg waar hij mag rijden, niet op het parallelle straatje naast zijn lijn (#322)
-  const target = (v.isBus && busSpawnPoint(map, v.busRun ? v.busRun.line : null, gx, gy, 60)) || map.nearestRoadPoint(gx, gy, 300, true);
+  const target = (v.isBus && busSpawnPoint(map, v.busRun ? v.busRun.line : null, gx, gy, 60)) || usableRoadPoint(v, map, gx, gy);
   if (!target || !canUseRoad(v, target.road)) return false;
   const tp = target.road.pts;
   let ti = 0, tBest = Infinity;
@@ -416,7 +438,7 @@ function findRoute(v, map, gx, gy) {
     arrRoad = st.road; arrIdx = st.idx;
   }
   v.plan = plan;
-  v.routeEnd = { road: target.road, idx: ti };
+  v.routeEnd = { road: target.road, idx: ti, x: target.x, y: target.y };
   return true;
 }
 
@@ -473,6 +495,8 @@ const PATH_STATS = { builds: 0, newPoints: 0 };
 export function trafficPathStats() { return { ...PATH_STATS }; }
 const _la = [0, 0], _lb = [0, 0], _lc = [0, 0], _ld = [0, 0];
 const _cpA = { x: 0, y: 0, t: 0, dist2: 0 }, _cpB = { x: 0, y: 0, t: 0, dist2: 0 }, _cpP = { x: 0, y: 0, t: 0, dist2: 0 };
+const ROUTE_END_LAT = 6; // m: het doel ligt op (of naast) het pad voor de wagen
+const _prE = { s: 0, lat: 0, tx: 0, ty: 0 };
 const _prA = { s: 0, lat: 0, tx: 0, ty: 0 }, _prB = { s: 0, lat: 0, tx: 0, ty: 0 }, _prC = { s: 0, lat: 0, tx: 0, ty: 0 }, _prD = { s: 0, lat: 0, tx: 0, ty: 0 };
 
 // Lane-offset polyline ahead of the vehicle, following its planned turns.
@@ -1087,6 +1111,41 @@ function pursueStep(v, dt, map, world, opts) {
   return true;
 }
 
+// F3n (#1460): een tussendoel op weg naar een ver doel. De kruispuntgraaf van de AI kent alleen de geladen wegen; een vluchtauto
+// of racer met een doel kilometers verderop (M14 naar de sluis van Delfzijl, M07 naar Friesland) vond daar geen route. Het wegennet
+// van de provincie (roadgraph.js, het net van de GPS) kent de hele weg: het punt FAR_VIA_LEAD m verderop langs die weg is het
+// tussendoel. De weg wordt om de FAR_VIA_REPLAN s opnieuw gezocht (roadPath bewaart de kosten per doel, dus dat is goedkoop).
+export const FAR_VIA_LEAD = 220;
+const FAR_VIA_REPLAN = 4;
+const FAR_VIA_SNAP = 80;
+export function viaAlong(path, x, y, lead = FAR_VIA_LEAD) {
+  if (!path || path.length < 2) return null;
+  let bi = 0, bd = Infinity, bt = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    const ax = path[i][0], ay = path[i][1], dx = path[i + 1][0] - ax, dy = path[i + 1][1] - ay, l2 = dx * dx + dy * dy || 1;
+    const t = clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1);
+    const d = Math.hypot(ax + dx * t - x, ay + dy * t - y);
+    if (d < bd) { bd = d; bi = i; bt = t; }
+  }
+  let left = lead + bt * Math.hypot(path[bi + 1][0] - path[bi][0], path[bi + 1][1] - path[bi][1]);
+  for (let i = bi; i < path.length - 1; i++) {
+    const ax = path[i][0], ay = path[i][1], L = Math.hypot(path[i + 1][0] - ax, path[i + 1][1] - ay);
+    if (left <= L) return { x: ax + (path[i + 1][0] - ax) * left / (L || 1), y: ay + (path[i + 1][1] - ay) * left / (L || 1) };
+    left -= L;
+  }
+  const e = path[path.length - 1];
+  return { x: e[0], y: e[1] };
+}
+function farGoalVia(v, goal, now) {
+  if (!roadNetReady()) return null;
+  let c = v._far;
+  if (!c || c.gx !== goal.x || c.gy !== goal.y || now - c.at > FAR_VIA_REPLAN) {
+    const from = snapRoad(v.x, v.y, FAR_VIA_SNAP), to = snapRoad(goal.x, goal.y, 600);
+    c = v._far = { at: now, gx: goal.x, gy: goal.y, path: from && to ? roadPath(from, to) : null };
+  }
+  return viaAlong(c.path, v.x, v.y);
+}
+
 // opts.goal ({x, y}) steers junction choices toward a target; opts.chase
 // drives faster, tighter and ignores traffic lights (police pursuit).
 export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = null) {
@@ -1149,7 +1208,13 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   // (een achtervolger plant vaker: zijn doel rijdt weg)
   if (goal && world.time - (v.planAt || 0) > (opts.pursue ? 0.6 : 1.5)) {
     v.planAt = world.time;
-    if (!findRoute(v, map, goal.x, goal.y)) { v.plan.length = Math.min(v.plan.length, 1); v.routeEnd = null; }
+    if (!findRoute(v, map, goal.x, goal.y)) {
+      // F3n: een ver doel buiten de geladen tegels (of verder dan de zoektocht reikt): een tussendoel over het wegennet van de
+      // provincie; zonder dat koos hij per kruising de kant van het doel en reed hij rondjes (de racer van M14 op de Bredeweg)
+      const via = farGoalVia(v, goal, world.time);
+      if (via && findRoute(v, map, via.x, via.y)) v.routeEnd = null; // geen remmen voor het tussendoel: daar gaat het verder
+      else { v.plan.length = Math.min(v.plan.length, 1); v.routeEnd = null; }
+    } else if (v._far) v._far = null;
   }
 
   advanceAlongRoad(v, map, rng, goal);
@@ -1172,6 +1237,8 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   const aLat = chase ? lateralGrip(m) * 0.6 : small ? 2.2 : v.isBus ? 1.6 : 3;
   let cruise = (v.road.speed || (small ? m.maxSpeed : 8)) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
+  // F3n: een eigen tempo zonder jacht (de colonne van M23): wel voorrang, lichten en het oplossen van een patstelling
+  else if (opts && opts.cruise) cruise = opts.cruise;
   cruise = Math.min(cruise, m.maxSpeed * (small ? 0.9 : 0.95));
 
   // (a bochtboog under the car now, or less than 2,5 s ago: buildPathInto sets _onArc)
@@ -1202,7 +1269,19 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   // dan wacht hij aan het eind van de weg in plaats van heen en weer te rijden
   if (goal && v.routeEnd && !(opts.pursue && Math.abs(opts.pursue.speed || 0) > 3)) {
     const end = path.find((p) => p.r === v.routeEnd.road && p.i === v.routeEnd.idx);
-    if (end) vTarget = Math.min(vTarget, Math.sqrt(2 * decel * Math.max(0, end.s - 3)));
+    let endS = end ? end.s : Infinity;
+    // F3n (#1460): het doelpunt zelf, niet alleen het dichtstbijzijnde hoekpunt van zijn weg. Op een lange rechte weg (weinig
+    // hoekpunten) lag dat hoekpunt tientallen meters voorbij het doel: een lid van de colonne reed zijn plek voorbij, stond daarna
+    // stil met zijn doel achter zich en hield de rest van de colonne op (M23). Lijnbussen houden hun eigen haltegedrag.
+    // Het hoekpunt telt dan niet meer: dat stond soms vlak onder de wagen terwijl het doel 80 m verderop lag (stilstand op de
+    // Provincialeweg bij Zuidhorn). Verder weg dan het pad lang is: nog niet remmen.
+    if (v.routeEnd.x != null && !v.busRun) {
+      const pathEnd = path[path.length - 1].s;
+      const pr = projectOnPathInto(path, v.routeEnd.x, v.routeEnd.y, _prE);
+      if (Math.hypot(v.routeEnd.x - v.x, v.routeEnd.y - v.y) > pathEnd + 2) endS = Infinity;
+      else if (pr && pr.lat < ROUTE_END_LAT) endS = pr.s;
+    }
+    if (endS < Infinity) vTarget = Math.min(vTarget, Math.sqrt(2 * decel * Math.max(0, endS - 3)));
   }
   if (creeping) vTarget = Math.min(vTarget, 2.5);
   if (v.laneMode === 'pass') vTarget = Math.min(vTarget, 4);

@@ -16,6 +16,10 @@ ok(trailGoal(trail, 1).x === 60, 'the second one further back');
 ok(trailGoal(trail, 50).x === 0, 'the goal never runs off the start of the trail');
 ok(trailGoal([], 0) === null, 'no trail, no goal');
 
+// F3n (#1460): de plek van de laatste in de colonne (zes vrienden) ligt binnen de waarschuwingsafstand, met ruimte
+ok(6 * CONVOY.spacing * CONVOY.trailStep < CONVOY.warnGap * 0.85, 'the place of the last member in the line is well inside warnGap (no warning while in place)');
+ok(CONVOY.warnGap < CONVOY.maxGap, 'the warning comes before the split');
+
 const m = {};
 let r = lagStep(m, CONVOY.warnGap + 1, 1);
 ok(r.warn && !r.split, 'a warning when a member falls behind');

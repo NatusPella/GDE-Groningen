@@ -2,7 +2,9 @@
 
 export const CONVOY = {
   trailStep: 8,      // m between the trail points of the leader
-  warnGap: 90,       // m behind: "wacht even"
+  // m behind: "wacht even". F3n (#1460): voorbij de plek van de laatste in de rij (6 x spacing x trailStep = 96 m langs je spoor);
+  // op 90 m kreeg de laatste (Durk en Douwe) zijn waarschuwing al op zijn eigen plek, en telde hij nooit als "bij elkaar"
+  warnGap: 120,
   maxGap: 170,       // m behind for lagSecs: the column falls apart
   lagSecs: 12,
   spacing: 2,        // trail points between two members

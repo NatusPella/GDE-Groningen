@@ -2294,7 +2294,7 @@ const RESPRAY_COLORS = ['#1e9e56', '#2e5f9e', '#d9b21b', '#6a2e8a', '#e8e6e0'];
 
 // The fleeing vehicle of a chase stage: on the start road, `lead` metres on
 // from the mission start, pointing away from the player where the road allows.
-function spawnChaseVehicle(world, def, st) {
+export function spawnChaseVehicle(world, def, st) { // (export: scripts/aiopts_sim_test.mjs)
   const from = st.from ? roadSpot(world.map, st.from[0], st.from[1], true) : null;
   const base = from && from.road ? from : def.start;
   const road = base.road;
@@ -2340,7 +2340,7 @@ function chaseTime(st) {
 
 // A chase `route` ({ at, radio }): the fleeing vehicle drives from point to point;
 // reaching one puts its radio report on air, after the last it heads for `flee`.
-function updateChaseRoute(world, st, S, t, dt = 0) {
+export function updateChaseRoute(world, st, S, t, dt = 0) { // (export: scripts/aiopts_sim_test.mjs)
   const leg = S.leg || 0;
   const wp = st.route[leg];
   if (!wp) return;
