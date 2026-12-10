@@ -25,6 +25,9 @@ export const CHAIN_LOOPBANEN = Object.freeze([
   { id: 'overig', naam: 'Overige bijbanen', soort: 'loopbaan', vakken: ['kantoor', 'handhaving', 'podium', 'kermis', 'klus'] },
   { id: 'bedrijven', naam: 'Bedrijven', soort: 'rubriek', vakken: [] },
   { id: 'bezig', naam: 'Bezig', soort: 'rubriek', vakken: ['padel', 'golf', 'hengelen', 'race', 'buiten'] },
+  // kwaliteitsronde 0.70 (V1b, tempo): klusjes en ommetjes in het eerste uur en het middenstuk die de hoofdlijn niet meer tegenhouden.
+  // alleenVlag: alleen de vlag zet deze keten aan, niet een eerder gespeelde stap (wie de eerste dagen al speelde, kreeg ze verplicht).
+  { id: 'klusjes', naam: 'Klusjes en ommetjes', soort: 'rubriek', vakken: [], alleenVlag: true },
 ]);
 export const CHAIN_IDS = Object.freeze(CHAIN_LOOPBANEN.map((l) => l.id));
 // loopbanen met rangen (streefrang per ketenstap); de rubrieken en 'overig' hebben geen rang
@@ -142,6 +145,27 @@ const ROWS = [
   ['vervoer', 'h15y-nachttaxi', K, 'terug van het feest: nachttaxi'],
   ['boer', 'h16y-suiker', K, 'de laatste bieten: landbouw'],
   ['vervoer', 'h16y-school', K, 'alle kinderen naar het Ontzet: schoolrit'],
+  // V1b (kwaliteitsronde 0.70, tempo van het verhaal): de klusjes tussen M01 en M02 en de klus- en verkenstappen tussen M05 en M12 zijn
+  // een vrije keuze. De bijbaan, de dienst of de verkenning zelf staat gewoon op de kaart en in Te doen; de verhaalstap eromheen houdt
+  // de hoofdlijn niet meer tegen. Een reisscène die alleen de klus aankondigt gaat mee (bakkie, stempelkaart, Wassink). Scènes die het
+  // verhaal of een personage dragen (Sjabbe, de melkscène, de megafoon, het rooster) blijven hoofdlijn.
+  ['klusjes', 'h1x-bakkie', K, 'kondigt alleen de verhuisrit met het bakkie aan'],
+  ['klusjes', 'h1x-bakkierit', K, 'verhuisrondes: een bijbaan, geen verhaal'],
+  ['klusjes', 'h1x-kopieer', K, 'bezorgrondes voor Sjabbe na de kopieermachine (N1 blijft)'],
+  ['klusjes', 'h1x-verken', K, 'vrije verkenning rond Beppe'],
+  ['klusjes', 'h2x-slalom', K, 'fietsen opruimen bij het depot: een bijbaan'],
+  ['klusjes', 'h2x-stempel', K, 'kondigt alleen de stempelroute aan'],
+  ['klusjes', 'h2x-route', K, 'vrije verkenning langs kerken en torens'],
+  ['klusjes', 'h4x-melkwerk', K, 'twee rondes boerenwerk (de melkscène blijft)'],
+  ['klusjes', 'h4x-dorpen', K, 'vrije verkenning van Warffum en Usquert'],
+  ['klusjes', 'h5d-rond', K, 'vrije verkenning rond het erf'],
+  ['klusjes', 'h6d-baflo', K, 'vrije verkenning rond Baflo'],
+  ['klusjes', 'd7x-wassink', K, 'kondigt alleen de busritten voor mevrouw Wassink aan'],
+  ['klusjes', 'd7x-wassinkrit', K, 'busritten: een bijbaan'],
+  ['klusjes', 'd7x-koffie', K, 'bezorgrondes met de koffiekan: een bijbaan'],
+  ['klusjes', 'd7x-noodlijn', K, 'twee busritten volgens het nieuwe rooster (het rooster blijft)'],
+  ['klusjes', 'd8x-vaart', K, 'twee vrachten door de sluis: een bijbaan'],
+  ['klusjes', 'd8x-reitdiep', K, 'vrije verkenning langs het Reitdiep'],
 ];
 
 const byLoopbaan = {};
@@ -170,6 +194,10 @@ export const chainLoopbaanOf = (id) => (CHAIN_STEPS[id] ? CHAIN_STEPS[id].loopba
 export function chainSteps(loopbaan, { alles = false } = {}) {
   return Object.values(CHAIN_STEPS).filter((e) => e.loopbaan === loopbaan && (alles || e.rol === K)).sort((a, b) => a.volgorde - b.volgorde).map((e) => e.id);
 }
+// de klusjes van V1b: geen loopbaan, geen voorvoegsel; de test legt ze naast de u40-stappen
+export const TEMPO_OPTIONAL = Object.freeze(ROWS.filter((r) => r[0] === 'klusjes').map((r) => r[1]));
+// zet alleen de vlag deze keten aan (en niet een eerder gespeelde stap)?
+export const chainFlagOnly = (loopbaan) => !!(CHAIN_LOOPBANEN.find((l) => l.id === loopbaan) || {}).alleenVlag;
 // welke ketenloopbaan hoort bij een vak (loopbaan.js VAKKEN) of bij 'voetbal'; een onbekend vak is overig
 export function chainOfVak(vak) {
   if (vak === 'voetbal') return 'voetbal';
