@@ -283,7 +283,9 @@ export function keurAlgemeen(E, ctx) {
   // van zijn eigen verhaal. De computermetgezel van de gastheer blijft Tessa zolang er geen tweede mens is.
   const gMe = [...gs].reverse().find((q) => q.role === 'client' && q.me);
   r.check(gMe && !!gMe.me.char, `gast heeft een eigen personage (${gMe && gMe.me.char})`);
-  const hLevend = levend(E, 'host');
+  // F3i: de laatste stand waarin de gastheer nog host was. Na een overdracht (suite overdracht) is hij zelf gast: dan is plek 0 de nieuwe host
+  // en ziet hij geen andere medespeler meer op een plek > 0, terwijl dit gaat over hoe de gastheer zijn gast zag.
+  const hLevend = [...hs].reverse().find((q) => q.role === 'host' && q.roster && q.roster.length) || levend(E, 'host');
   const hRij = hLevend && (hLevend.roster || []).find((x) => x[0] === 1);
   r.check(!!hRij && !/^(tammo|anita)$/i.test(String(hRij[1] || '').trim()), `de gastheer ziet de gast als eigen figuur (${hRij && hRij[1]})`);
   const gZien = hLevend && hLevend.partners && hLevend.partners.find((p) => p[0] !== 0);

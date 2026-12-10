@@ -2932,10 +2932,12 @@ function warpPlayer(world, spec) {
 // It drives the road graph after you (the chase AI of vehicle.js, goal = where you are), so a quad that
 // cuts over a wierdepad or through a churchyard loses it. Caught = it stays right on you for `caughtFor` s.
 // pursuer { model, behind, cruise, caught, caughtFor, shake, name, fail, close, lostText }
-function spawnPursuer(world, st, back = (st.pursuer.behind || 45)) {
+function spawnPursuer(world, st, back = (st.pursuer.behind || 45), poging = 1) {
   const P = st.pursuer, eigen = hoofdspeler(world), ref = eigen.inVehicle || eigen;
   const a = ref.angle || 0;
-  const sx = ref.x - Math.cos(a) * back, sy = ref.y - Math.sin(a) * back;
+  // F3i: een eigen beginplek (P.from, M22: de straat achter de eerste bocht) bij de eerste poging, als die niet ver weg ligt
+  const van = poging === 1 ? pursuerFrom(P, ref) : null;
+  const sx = van ? van[0] : ref.x - Math.cos(a) * back, sy = van ? van[1] : ref.y - Math.sin(a) * back;
   // F3g: roadSpot kiest bij een bezette plek (parkeerterrein, berm) een open plek zonder weg; dan het wegpunt zelf
   let spot = roadSpot(world.map, sx, sy, true);
   if (!spot.road && world.map.nearestRoadPoint) spot = world.map.nearestRoadPoint(sx, sy, 160, true) || spot;
@@ -2956,6 +2958,11 @@ function spawnPursuer(world, st, back = (st.pursuer.behind || 45)) {
 
 // Hoe ver achter je de achtervolger verschijnt bij poging n (1, 2, ...): eerst P.behind, daarna om en om dichterbij en op de plek zelf
 // (de dichtstbijzijnde weg), zodat een start zonder weg achter je hem niet voorgoed kwijt is.
+// F3i: de eigen beginplek van de achtervolger (P.from: [x, y]), alleen als je er niet te ver vandaan bent (dan was je een andere kant
+// op en geldt gewoon "achter je"). Puur, voor de test.
+export const PURSUER_FROM_MAX = 90;
+export const pursuerFrom = (P, ref) => (P && Array.isArray(P.from) && ref && Math.hypot(P.from[0] - ref.x, P.from[1] - ref.y) <= PURSUER_FROM_MAX ? P.from : null);
+
 export const pursuerSpawnBack = (P, n) => { const b = (P && P.behind) || 45; return n <= 1 ? b : [b * 0.5, 0, b][(n - 2) % 3]; };
 
 // Hoe lang de achtervolger op je bumper mag zitten voor het "ingehaald" is: de stand schaalt het als een tijdvenster (Ontspannen ruimer, Uitdagend krapper).
@@ -2967,7 +2974,7 @@ function updatePursuer(dt, world, def, st, S) {
   // en dus ook geen dreiging. Nu elke tel opnieuw, om en om achter je en bij je in de buurt (pursuerRetry).
   if (S.limo === undefined || (S.limo === null && !S.lost && (S.limoRetry = (S.limoRetry || 0) - dt) <= 0)) {
     S.limoTry = (S.limoTry || 0) + 1;
-    S.limo = spawnPursuer(world, st, pursuerSpawnBack(P, S.limoTry));
+    S.limo = spawnPursuer(world, st, pursuerSpawnBack(P, S.limoTry), S.limoTry);
     if (S.limo) world.vehicles.push(S.limo);
     else S.limoRetry = 1;
   }
