@@ -7,8 +7,9 @@
 //   vult aan, en een keer per dag aaien (stil naast je dier staan) geeft er 10 bij.
 // - Hoogstens twee dieren volgen je (de eerste kat en de eerste hond); in een voertuig, je flat of een binnenruimte wachten ze en daarna
 //   springen ze weer naar je toe.
-// Samen spelen: per speler en lokaal (eigen opslag gde-dieren-v1); een medespeler ziet je huisdier niet, een gast tekent het niet
-// (zoals het vee, herdview.herdsVisible). Regel voor coopstatus: huisdieren LOKAAL.
+// Samen spelen: per speler (eigen opslag gde-dieren-v1). F3e (#1474): de huisdieren van wie het spel opende gaan mee in de dierenlijst van de
+// snapshot (world.hostHuisdieren, coopextra.js): elke gast ziet de hond of kat lopen en kan hem aaien (lokaal bij de gast, aaien.js; de
+// verzorging blijft van de eigenaar). Een gast tekent zijn eigen huisdieren tijdens het samen spelen niet.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
 import { hoofdspeler } from './players.js';
@@ -47,6 +48,19 @@ function weg(uid) {
 }
 export function clearPets() { for (const uid of [...S.dieren.keys()]) weg(uid); S.sig = ''; }
 
+// F3e (#1474): wat een gast van je huisdieren ziet. Per dier één vast object (de dierenlijst van coopextra.js houdt er een vast id bij), met
+// plek, hoek en snelheid; alleen als het dier buiten met je meeloopt. Binnen, in een voertuig of zwemmend wacht het dier en ziet niemand het.
+function netDier(e) {
+  const n = e.net || (e.net = { kind: e.x.id === 'hond' ? 'dog' : 'cat', huisdier: true, bobSeed: e.a.bobSeed, variant: Math.abs(hash(e.x.uid)) % 4, x: 0, y: 0, angle: 0, speed: 0 });
+  n.x = e.v.x; n.y = e.v.y; n.angle = e.v.ang; n.speed = e.v.speed || 0;
+  return n;
+}
+function deelHuisdieren(w, lijst) {
+  if (!w) return;
+  if (!lijst.length && !(w.hostHuisdieren && w.hostHuisdieren.length)) return;
+  w.hostHuisdieren = lijst;
+}
+
 // Wie volgt er nu: de eerste kat en de eerste hond die goed verzorgd zijn.
 export function volgers(bezit) {
   const out = [];
@@ -56,7 +70,7 @@ export function volgers(bezit) {
 
 // main.js, elk beeld (na het vee). Een gast tekent niets.
 export function updatePets(w, dt) {
-  if (!w || !w.map || !(dt > 0) || w.coopRole === 'client') { if (S.dieren.size) clearPets(); return; }
+  if (!w || !w.map || !(dt > 0) || w.coopRole === 'client') { if (S.dieren.size) clearPets(); deelHuisdieren(w, []); return; }
   const sc = getScene(), p = hoofdspeler(w);
   if (!sc || !p) return;
   // eens per seconde: de opslag lezen (de dierenhoek kan net iets gekocht of verzorgd hebben) en de dag afboeken
@@ -84,8 +98,9 @@ export function updatePets(w, dt) {
       S.sig = sig;
     } else for (const e of S.dieren.values()) e.x = nu.find((x) => x.uid === e.x.uid) || e.x;
   }
-  if (!S.dieren.size) return;
+  if (!S.dieren.size) { deelHuisdieren(w, []); return; }
   const binnen = isInsideHome() || !!insideInterior();
+  const gedeeld = [];
   const ps = S.last ? Math.hypot(p.x - S.last.x, p.y - S.last.y) / dt : 0;
   S.last = { x: p.x, y: p.y };
   const time = w.time || 0;
@@ -94,12 +109,14 @@ export function updatePets(w, dt) {
     e.mesh.visible = !verborgen;
     const r = volgStap(e.v, { x: p.x, y: p.y, angle: p.angle, inVehicle: verborgen, speed: ps }, Math.min(dt, 0.1), { side: e.side, getraind: e.x.upgrades.includes('trainen') });
     if (verborgen) continue;
+    gedeeld.push(netDier(e));
     if (r.aai) aaiMoment(w, e);
     e.mesh.position.set(e.v.x, ground(w, e.v.x, e.v.y), e.v.y);
     e.mesh.rotation.y = -e.v.ang;
     Object.assign(e.a, { speed: e.v.speed, stride: e.v.stride, state: e.v.state === 'zit' ? 'loer' : 'idle' });
     try { animateWildlifeMesh3D(e.mesh, e.a, time); } catch (err) { /* een model dat nog laadt: volgende beeld */ devWarn('pets', err); }
   }
+  deelHuisdieren(w, gedeeld); // Samen spelen (F3e): de gasten zien ze via de dierenlijst van coopextra.js en kunnen ze aaien (lokaal, aaien.js)
 }
 
 // Aaien: één keer per dag per dier wat verzorging erbij, met een korte melding.

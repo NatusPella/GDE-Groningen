@@ -8,9 +8,10 @@ import { buildPersonMesh, animatePersonWalk, waveOverlay, juichOverlay, setHeldW
 import { attachCarry, carryPose } from './streetlife3d.js';
 import { juichHoek } from './vrijgezellen.js';
 import { buildWildlifeMesh3D, animateWildlifeMesh3D } from './wildlife.js';
+import { buildAnimalModel } from './animalmodels.js';
 import { getTrafficControllers, updateTrafficLights } from './trafficlights.js';
 import { breakPropByKey, restorePropByKey, isPropBroken } from './breakables.js';
-import { DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger } from './coopextra.js';
+import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger } from './coopextra.js';
 import { buildAtmTrailer } from './introkitchen3d.js';
 import { SPIKE_SPAN, SPIKE_DEPTH } from './roadshards.js';
 import { getMovableBridges, BRIDGE_TIMING } from './movablebridges.js';
@@ -169,7 +170,7 @@ export function syncGastDieren(world, dt) {
     if (!e || e.a.kind !== d.soort) {
       if (e) verwijder(scene, e.mesh);
       if (veiligeDierSchaal(d.soort, 1) == null) continue; // onbekende soort: niet tekenen
-      const a = dierData(d); let m = null; try { m = buildWildlifeMesh3D(a); } catch (er) { m = null; }
+      const a = dierData(d); let m = null; try { m = isHuisdierHond(d) ? buildAnimalModel('hond') : buildWildlifeMesh3D(a); } catch (er) { m = null; } // F3e: de hond van wie het spel opende is zijn eigen model (pets.js)
       if (!m) continue;
       m.userData.dierSchaal = veiligeDierSchaal(d.soort, m.scale.x); m.scale.setScalar(m.userData.dierSchaal);
       m.traverse((o) => { if (o.isMesh) o.castShadow = true; });

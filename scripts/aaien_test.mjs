@@ -114,7 +114,7 @@ ok(mid.armR.z > 1 && Math.abs(aaienStand(0.4, newStand()).armR.z - aaienStand(0.
   ok(aaiPrompt(solo) === null, 'wie geen gast is aait alleen de eigen dierenwereld');
   const gl = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
   const lus = gl.slice(gl.indexOf('export function updateGastLokaal'));
-  ok(lus.includes('updateAaien(dt, world)') && lus.includes('if (tryAaien(world)) return true;') && lus.indexOf('tryAaien(world)') < lus.indexOf('return gastGebruik(world)'), 'de gastlus draait de aai, vóór E naar de host gaat');
+  ok(lus.includes('updateAaien(dt, world)') && lus.includes('if (tryAaien(world)) return true;') && lus.indexOf('tryAaien(world)') < lus.lastIndexOf('return gastGebruik(world)'), 'de gastlus draait de aai, vóór E naar de host gaat (in een voertuig is E eerst uitstappen, F3b)');
   const ex = fs.readFileSync(new URL('../game/js/coopextra3d.js', import.meta.url), 'utf8');
   ok(ex.includes('gast: true') && ex.includes("world.gastDieren || (world.gastDieren = [])"), 'coopextra3d.js zet de kopieën van de katten en honden klaar');
 }
