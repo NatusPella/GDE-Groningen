@@ -452,7 +452,7 @@ shot('mini-discgolf', async () => {
   await liveShot('mini-discgolf-aim', 500);
   G.throwAt(0.85); await sleep(2200); await liveShot('mini-discgolf-worp', 100);
   await sleep(3500); await liveShot('mini-discgolf-na', 100);
-  G.skip && G.skip(); await sleep(500);
+  G.quit(); await sleep(800); // skip zette alleen de baan op klaar: het spel bleef lopen en de volgende beelden toonden de discgolfbaan (releasegate-proef 10-12)
 });
 shot('mini-pitchputt', async () => {
   const G = window.__pitchputt;
