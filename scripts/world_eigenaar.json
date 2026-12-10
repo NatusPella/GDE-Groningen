@@ -184,13 +184,6 @@
     },
     {
       "veld": "armor",
-      "bestand": "game/js/coopnet.js",
-      "max": 1,
-      "reden": "past het pantser aan buiten de spelersmodule om",
-      "issue": "#498"
-    },
-    {
-      "veld": "armor",
       "bestand": "game/js/multiplayerpvpwereld.js",
       "max": 4,
       "reden": "past het pantser aan buiten de spelersmodule om",
@@ -507,8 +500,8 @@
     {
       "veld": "clock",
       "bestand": "game/js/missions.js",
-      "max": 2,
-      "reden": "zet de klok of een dag/nacht-timer",
+      "max": 3,
+      "reden": "zet de klok of een dag/nacht-timer; een missie met night (M13, F3c) zet de klok bij de start op de nacht",
       "issue": "#498"
     },
     {
@@ -613,13 +606,6 @@
       "veld": "health",
       "bestand": "game/js/combat.js",
       "max": 2,
-      "reden": "past de gezondheid aan buiten de spelersmodule om",
-      "issue": "#498"
-    },
-    {
-      "veld": "health",
-      "bestand": "game/js/coopnet.js",
-      "max": 1,
       "reden": "past de gezondheid aan buiten de spelersmodule om",
       "issue": "#498"
     },
@@ -871,8 +857,8 @@
     {
       "veld": "money",
       "bestand": "game/js/story.js",
-      "max": 5,
-      "reden": "past het saldo aan buiten economy.js om",
+      "max": 6,
+      "reden": "past het saldo aan buiten economy.js om; ook de mijlpaalbonus per hoofdstuk (F3g, 0.70)",
       "issue": "#498"
     },
     {
