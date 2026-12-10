@@ -47,6 +47,7 @@ function chain(roads) {
   ok(at.widthSrc === 'facade' && rs[0].widthSrc === 'class', 'het gesmalde stuk zegt waarom');
   ok(overOf(roads, b.pts) <= 15, 'daarna staat de gevel niet meer op de rijbaan (meer dan 15 m2)', overOf(roads, b.pts));
   ok(rs.every((r) => r.name === 'Nieuwstad' && r.lanesFwd === 1 && r.laneW === 2.75), 'elk stuk houdt de velden van de weg');
+  ok(rs.every((r) => (r.sp || r.pts[0])[0] === 0 && (r.sp || r.pts[0])[1] === 0), 'elk stuk kiest het wegdek bij het beginpunt van de straat (geen lappendeken van klinkers en asfalt)', JSON.stringify(rs.map((r) => r.sp || r.pts[0])));
   ok(rs.filter((r) => r.width < 6.5).every((r) => r.pts[0][0] >= 50 - FACADE.PAD - 4 * FACADE.TAPER_L - 1e-6 && r.pts[r.pts.length - 1][0] <= 62 + FACADE.PAD + 4 * FACADE.TAPER_L + 1e-6), 'de versmalling blijft bij het huis');
 }
 // 2. the free distance decides: a facade at 2.5 m gives a street of 4.8 m, a service road never below 3 m

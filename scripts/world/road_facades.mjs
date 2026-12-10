@@ -10,7 +10,9 @@
 //   - the width climbs back by at most STEP m per TAPER_L m (no kerb step above STEP: road_seams.mjs widthJump),
 //     also into the next way of a through street (same class and level, end to end)
 //   - a way that narrows only in part is cut into pieces at those points (the way OSM splits a way where its
-//     width changes); the pieces share their end points exactly and keep every field of the way
+//     width changes); the pieces share their end points exactly and keep every field of the way, and the
+//     pieces after the first carry sp, the way's first point: roadsurface.js picks the paving by that point,
+//     so a brick street stays brick from end to end
 // Width tags, bridges, tunnels, layers, roundabouts, tracks and roads with a height profile stay as they are.
 import { SpatialGrid } from '../../game/js/spatialgrid.js';
 import { polygonBounds } from '../../game/js/util.js';
@@ -215,6 +217,7 @@ export function narrowRoadsAtFacades(roads, buildings, F = FACADE) {
     const rows = parts.map((q) => {
       const row = { ...r, pts: parts.length === 1 ? r.pts : slice(A, q.s0, q.s1), width: q.w };
       if (q.w < r.width - 0.005) row.widthSrc = 'facade';
+      if (parts.length > 1 && q.s0 > 0) row.sp = r.sp || r.pts[0];
       if (r._tags) Object.defineProperty(row, '_tags', { value: r._tags, enumerable: false, writable: true });
       return row;
     });
