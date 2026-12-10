@@ -17,7 +17,7 @@ export const STAGES = Object.keys(STAGE_FLAGS);
 export const STAGE_HINTS = {
   menu: 'Het menu stel je later zelf samen: het verhaal geeft je eerst iets om mee te bakken.',
   stek: 'Standplaatsen kun je later kopen: eerst het verhaal verder, dan staan er plekken voor je open.',
-  team: 'Medewerkers neem je later aan: eerst het verhaal verder.',
+  team: 'Medewerkers neem je later aan: eerst staat je eigen wagen op een standplaats, verderop in het verhaal.',
   naam: 'Je wagen krijgt later een eigen naam: dat gebeurt vanzelf in het verhaal.',
   standplaats: 'Je wagen zelf op een standplaats zetten kan later: eerst het verhaal verder.',
   keten: 'Een tweede wagen en het opnemen tegen de concurrent komen aan het eind van de zomer.',
@@ -43,12 +43,16 @@ export function flagsFrom(progress) {
 }
 const current = () => { try { return flagsFrom(provider ? provider() : null); } catch (e) { return null; } };
 
+// Een fase die pas na een andere kan: medewerkers-wagens (wagen:team, M20) pas als je eigen wagen een standplaats heeft (wagen:standplaats, M26);
+// eerder kon je een medewerker achter een wagen zetten voordat je zelf ergens stond (audit bezit 0.70).
+export const STAGE_NEEDS = { team: 'standplaats' };
 // Staat deze fase open?
 export function stageOpen(stage) {
   const f = STAGE_FLAGS[stage];
   if (!f) return true;
   const flags = current();
-  return flags === null || has(flags, f);
+  if (flags === null) return true;
+  return has(flags, f) && (!STAGE_NEEDS[stage] || has(flags, STAGE_FLAGS[STAGE_NEEDS[stage]]));
 }
 // De hint voor een dichte fase, anders null.
 export const stageHint = (stage) => (stageOpen(stage) ? null : STAGE_HINTS[stage] || 'Dat komt later in het verhaal.');

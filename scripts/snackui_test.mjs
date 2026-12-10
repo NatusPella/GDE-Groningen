@@ -62,6 +62,14 @@ t('de vloot, een prijzenoorlog en tekst-ontsnapping', () => {
   assert.match(h, /data-wagon="w1"/); assert.match(h, /30% van de winst/); assert.match(h, /&lt;b&gt;Marit/); assert.ok(!/<b>Marit<\/b>/.test(h));
   assert.match(h, /Prijzenoorlog tot dag 105/); assert.match(h, /jij prijst mee/);
 });
+t('een medewerkers-wagen zonder standplaats krijgt een knop naar een eigen lege plek, en die verhuist hem (audit bezit 0.70)', () => {
+  reset(); const w = wereld(); SL.koopVergunning(w, 'park'); SL.koopVloot(w, 'park'); SL.koopVergunning(w, 'dorp');
+  const S = L.snackState(); S.fleet[0].spot = null;   // vergunning verlopen of plek overgenomen
+  const h = U.snackHtml(SL.snackView(w));
+  assert.match(h, /data-sn="zet-vloot" data-id="dorp" data-wagen="w1"|data-sn="zet-vloot"[^>]*data-id="dorp"[^>]*data-wagen="w1"/);
+  const r = SL.moveFleet(w, 'w1', 'dorp'); assert.equal(r.ok, true, r.text); assert.equal(S.fleet[0].spot, 'dorp');
+  assert.ok(!/data-sn="zet-vloot"/.test(U.snackHtml(SL.snackView(w))), 'daarna geen knop meer');
+});
 t('de knoppen: renderSnackPanel bindt een klik en doet de actie (met een nepelement)', () => {
   reset(); const w = wereld(); SL.buyVan(w);
   let handler = null; const el = { innerHTML: '', addEventListener(ev, fn) { if (ev === 'click') handler = fn; } };
