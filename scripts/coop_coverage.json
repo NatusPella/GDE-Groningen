@@ -406,7 +406,7 @@
     "pg_*"
    ],
    "eigenaar": "wedstrijd",
-   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal.",
+   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal. Carbid schieten doet iedereen lokaal (G4, 10-12); de regel per open activiteit (doel, stand, wegvallen) staat in COOP-GAST.md \"Open activiteiten: de Samen-regel per stuk\".",
    "beloning": "Per plek (races, golf) of per speler (hengelen, pannenkoeken); record en medaille per speler.",
    "wegval": "Wie wegvalt telt niet mee; niet halverwege aansluiten (uitnodiging vooraf).",
    "test": [
@@ -416,7 +416,8 @@
     "scripts/coopstatus_test.mjs",
     "scripts/simhud_layout_test.mjs",
     "scripts/standtabel_test.mjs",
-    "scripts/meedoenvorm_test.mjs"
+    "scripts/meedoenvorm_test.mjs",
+    "scripts/multiplayer_activiteiten_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

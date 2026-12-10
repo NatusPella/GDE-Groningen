@@ -24,6 +24,7 @@ import { CARBID_LINES } from './funlines.js';
 import { ROELF_LOOK, HILJE_LOOK } from './storycast.js';
 import { rand } from './rng.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
+import { klokSprongMag } from './coopgroep.js';
 import { carbidPrize, CARBID_PRIZE } from './economy.js';
 import { quotumNeem } from './finance.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
@@ -260,7 +261,8 @@ function start(w, { revealed = false } = {}) {
   if (p.inVehicle) p.exitVehicle(w.map, w);
   // carbid is shot at dusk: by day the farmers wait for it
   const h = ((w.clock % 24) + 24) % 24;
-  if (h >= 8 && h < DUSK) {
+  // Samen spelen (G4): de klok is van iedereen; met meer spelers springt hij niet (je schiet dan bij daglicht), alleen spring je er niet om
+  if (h >= 8 && h < DUSK && klokSprongMag(w)) {
     w.clock = DUSK;
     refreshDayNight(w);
     // De klok sprong acht uur vooruit zonder dat de speler het wist (de oude `waited`-vlag werd
