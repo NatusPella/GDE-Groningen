@@ -58,6 +58,12 @@ ok(TOTAL_CLIPS === SFX_CLIP_KEYS.length, 'the list and the map count the same cl
 // -- files, manifest, licence ---------------------------------------------------------------------
 let bytes = 0;
 const rows = [];
+// De detectoren lezen het gedecodeerde bestand via ffmpeg. De GitHub-runners hebben geen ffmpeg (CI, 10-12): dan vallen alleen
+// die decodeercontroles weg, met een melding; de rest van de test (manifest, licentie, niveau uit het manifest, tabellen, pool,
+// cool-down, Samen spelen) draait gewoon. Lokaal en in de releasegate is ffmpeg er wel en lopen ze mee.
+let hasFfmpeg = true;
+try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); } catch { hasFfmpeg = false; }
+if (!hasFfmpeg) console.log('let op: ffmpeg ontbreekt, de decodeercontroles (DC, klik, pop, ruisburst) zijn overgeslagen');
 for (const c of SFX_CLIP_KEYS) {
   const m = man[c];
   ok(m, `${c}: manifest entry`);
@@ -74,6 +80,7 @@ for (const c of SFX_CLIP_KEYS) {
   ok(m.niveau && m.niveau.rms_db >= -40 && m.niveau.rms_db <= -14, `${c}: level between -40 and -14 dB RMS`, m.niveau && String(m.niveau.rms_db));
   ok(m.loop === false, `${c}: no loop`);
   ok(SAMPLE_INFO[c] && SAMPLE_KEYS.includes(c), `${c}: in SAMPLE_INFO`);
+  if (!hasFfmpeg) { rows.push([c, m.duur_s]); continue; }
   // decode and run the detectors of the white-noise round
   const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-ac', '1', '-ar', '44100', '-f', 'f32le', '-'], { maxBuffer: 1 << 26 });
   const x = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
