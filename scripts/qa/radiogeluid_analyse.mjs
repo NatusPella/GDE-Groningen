@@ -13,7 +13,7 @@
 //   ident     : de DJ-ident komt 1,1 s na de laatste tik (0,8 tot 2,0 s) en nooit tijdens het doortikken
 //   volume-0  : muziekvolume 0 geeft een stil muziekpad, ook bij een wissel (de zwiep loopt door de muziekbus)
 // Schrijft <map>/radiogeluid/<segment>.wav (16 bit stereo, de uitgang) en <segment>-muziekpad.wav, keuring.json en golfvorm.svg (golfvorm, muziekpad, zwiep en klikken per
-// segment). Exit 1 als een keuring faalt. Gebruik: node scripts/qa/radiogeluid_analyse.mjs --in=<map> [--svg=<pad>] [--wav=0]
+// segment). Exit 1 als een keuring faalt, exit 3 als het spel te traag liep om te keuren (mediaan < minFps beelden per seconde). Gebruik: node scripts/qa/radiogeluid_analyse.mjs --in=<map> [--svg=<pad>] [--wav=0]
 // De rekenregels zijn puur en geëxporteerd; scripts/radiogeluid_analyse_test.mjs bewijst ze op synthetische signalen.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +34,7 @@ export const DREMPELS = Object.freeze({
   hardeStopGain: 0.05,
   sprongMax: 0.15,
   identMinS: 0.8, identMaxS: 2.0,
+  minFps: 4,             // daaronder is de run te traag om te keuren (exit 3, niet 1): opnieuw draaien als de machine rustig is
 });
 
 // ---- signaal ----------------------------------------------------------------------------------------------------------------------
@@ -244,7 +245,10 @@ export function judgeSegment(seg, { rustKlikken = null, muziekRms = 0, busGain =
     const firstN = markTimes(seg, 'N')[0];
     const tijdensTikken = mumbles.filter((t) => t >= firstN && t < blijf + 0.5).length;
     const na = mumbles.filter((t) => t >= blijf);
-    const delay = na.length ? Math.round((na[0] - blijf) * 1000) / 1000 : null;
+    // in speltijd als die er is (de ident telt world.time; een traag beeld rekt de echte tijd op), anders in audiotijd
+    const wtMumbles = (seg.mumbles || []).filter((m) => Number.isFinite(m.wt) && m.t >= blijf);
+    const delay = Number.isFinite(seg.blijfWt) && wtMumbles.length ? Math.round((wtMumbles[0].wt - seg.blijfWt) * 1000) / 1000
+      : na.length ? Math.round((na[0] - blijf) * 1000) / 1000 : null;
     // de laatste tik is vlak voor 'blijf' (loslaten): de wachttijd telt vanaf daar
     // geen ident terwijl de radio niet mocht praten (er liep een stem: speech.js radioMayTalk) is goed gedrag, geen fout; dan telt alleen
     // dat hij niet tijdens het tikken kwam
@@ -356,9 +360,15 @@ export function judgeRun(r) {
   }
   if (levels.length) muziekRms = [...levels].sort((a, b) => a - b)[levels.length >> 1];
   const busGain = r.start && r.start.audio && Number.isFinite(r.start.audio.musicBus) ? r.start.audio.musicBus : 1;
-  for (const s of segs) { const p = (r.segmenten || []).find((x) => x.name === s.name); if (p && p.magPraten) s.magPraten = p.magPraten; }
-  const judged = segs.map((s) => judgeSegment(s, { rustKlikken, muziekRms, busGain }));
-  return { segs, judged, rustKlikkenPerS: rustKlikken, muziekRms, busGain, ok: judged.length > 0 && judged.every((j) => j.ok) };
+  for (const s of segs) {
+    const p = (r.segmenten || []).find((x) => x.name === s.name);
+    if (p) { if (p.magPraten) s.magPraten = p.magPraten; if (Number.isFinite(p.blijfWt)) s.blijfWt = p.blijfWt; s.fps = p.fps; }
+  }
+  const judged = segs.map((s) => { const j = judgeSegment(s, { rustKlikken, muziekRms, busGain }); j.info.fps = s.fps; return j; });
+  // onder last (andere Electron-runs op dezelfde machine) loopt het spel op een paar beelden per seconde: dan zegt de keuring weinig
+  const fpsList = segs.map((s) => s.fps).filter(Number.isFinite).sort((a, b) => a - b);
+  const traag = fpsList.length && fpsList[fpsList.length >> 1] < DREMPELS.minFps;
+  return { traag, fpsMediaan: fpsList.length ? fpsList[fpsList.length >> 1] : null, segs, judged, rustKlikkenPerS: rustKlikken, muziekRms, busGain, ok: judged.length > 0 && judged.every((j) => j.ok) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -367,7 +377,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const raw = JSON.parse(fs.readFileSync(path.join(IN, 'result.json'), 'utf8'));
   const r = raw.results ? raw.results.radiogeluid : raw;
   if (!r || !r.segs) { console.error('geen radiogeluid-segmenten in', IN, r && r.fout ? r.fout : ''); process.exit(2); }
-  const { segs, judged, rustKlikkenPerS, muziekRms, busGain, ok } = judgeRun(r);
+  const { segs, judged, rustKlikkenPerS, muziekRms, busGain, ok, traag, fpsMediaan } = judgeRun(r);
   const OUT = path.join(IN, 'radiogeluid');
   fs.mkdirSync(OUT, { recursive: true });
   if (arg('wav', '1') !== '0') {
@@ -376,7 +386,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (s.Mf) fs.writeFileSync(path.join(OUT, `${s.name}-muziekpad.wav`), wavStereo16(s.Mf, s.Mf, s.sr));
     }
   }
-  const report = { ok, drempels: DREMPELS, rustKlikkenPerS, muziekRms, busGain, start: r.start, tunes: r.tunes, segmenten: judged, pagina: r.segmenten, fouten: r.fouten };
+  const report = { ok, traag, fpsMediaan, drempels: DREMPELS, rustKlikkenPerS, muziekRms, busGain, start: r.start, tunes: r.tunes, segmenten: judged, pagina: r.segmenten, fouten: r.fouten };
   fs.writeFileSync(path.join(OUT, 'keuring.json'), JSON.stringify(report, null, 1));
   fs.writeFileSync(arg('svg', path.join(OUT, 'golfvorm.svg')), svgChart(segs, judged));
   for (const j of judged) {
@@ -384,5 +394,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`${j.ok ? 'OK  ' : 'FOUT'} ${j.naam.padEnd(11)} ${bad.length ? bad.map(([k, c]) => `${k} ${JSON.stringify(c)}`).join(' | ') : Object.keys(j.checks).join(', ')}`);
   }
   console.log(`rust: ${rustKlikkenPerS === null ? '-' : rustKlikkenPerS.toFixed(2)} klik/s, muziek RMS ${muziekRms.toFixed(4)}, bus ${busGain}; uitvoer ${OUT}`);
+  if (traag) { console.log(`TE TRAAG: mediaan ${fpsMediaan} beelden per seconde (< ${DREMPELS.minFps}); de keuring is niet betrouwbaar, draai opnieuw op een rustige machine`); process.exit(3); }
   process.exit(ok ? 0 : 1);
 }

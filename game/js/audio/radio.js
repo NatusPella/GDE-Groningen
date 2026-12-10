@@ -125,6 +125,8 @@ function applyStaleChannel() {
 }
 // stop every record that is still fading out (the tab goes to the background: no fade needed, the context stops too)
 function endSwitchMix() {
+  for (const old of silentStop) { if (old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { devWarn('radio', e); } } }
+  silentStop.clear();
   for (const old of switchMix.leaving()) { if (old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { /* al weg */ devWarn('radio', e); } } }
   switchMix.abort();
 }
@@ -170,7 +172,16 @@ function tickSwitchMix() {
   if (!r) return;
   for (const [el, g] of r.gains) if (el !== gmusicCurrentEl) setElGain(el, g);
   setElGain(gmusicCurrentEl, r.next);
-  for (const el of r.stop) if (el !== gmusicCurrentEl) { try { if (!el.paused) el.pause(); } catch (e) { /* al weg */ devWarn('radio', e); } }
+  for (const el of r.stop) if (el !== gmusicCurrentEl) silentStop.add(el);
+}
+// F4i: pauzeer pas als de gain in de graaf echt stil is. Bij een heel traag beeld (gemeten bij 1 tot 2 beelden per seconde onder last)
+// liep de audiograaf achter op de klok van de menger en werd een nummer op 0,1 gepauzeerd; nu wacht het tot de ramp beneden is
+const silentStop = new Set();
+function tickSilentStop() {
+  for (const el of silentStop) {
+    if (el === gmusicCurrentEl || el.paused || !el.gmusicGain) { silentStop.delete(el); continue; }
+    if (el.gmusicGain.gain.value <= 0.01) { silentStop.delete(el); try { el.pause(); } catch (e) { /* al weg */ devWarn('radio', e); } } else setElGain(el, 0);
+  }
 }
 export function onRadioBreak(fn) {
   radioBreak = fn;
@@ -620,6 +631,7 @@ export function updateGMusic(dt, world) {
   }
   applyStaleChannel();
   tickSwitchMix();
+  tickSilentStop();
 }
 
 // De tab gaat naar de achtergrond of komt terug (visibilitychange in audio.js):

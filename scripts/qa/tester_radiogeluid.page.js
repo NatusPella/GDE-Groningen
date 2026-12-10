@@ -85,7 +85,7 @@ AudioParam.prototype.setValueAtTime = function (v, t) { try { lastSet.set(this, 
 const mumbles = [];
 const ostart0 = OscillatorNode.prototype.start;
 OscillatorNode.prototype.start = function (...a) {
-  try { const f = lastSet.has(this.frequency) ? lastSet.get(this.frequency) : this.frequency.value; if (this.type === 'triangle' && f > 170 && f < 250) mumbles.push({ t: now(), seg: T.cur ? T.cur.name : null }); } catch (e) { /* meting */ }
+  try { const f = lastSet.has(this.frequency) ? lastSet.get(this.frequency) : this.frequency.value; if (this.type === 'triangle' && f > 170 && f < 250) mumbles.push({ t: now(), wt: w.time, seg: T.cur ? T.cur.name : null }); } catch (e) { /* meting */ }
   return ostart0.apply(this, a);
 };
 
@@ -101,14 +101,19 @@ for (let i = 0; i < 120; i++) {
 out.start = { state: RA.radioState(), audio: window.__audio.state(), taps: T.taps, sr: T.sr, recorder: T.ready, recorderFout: T.err, zender: window.__radio.station(), zenders: window.__radio.stations() };
 await sleep(2500); // the first fade-in of the station is over
 
+// beelden per seconde in een segment: onder last (andere Electron-runs) zegt een meting bij 1 tot 2 beelden per seconde weinig
+let frameCount = 0;
+(function countFrames() { frameCount++; requestAnimationFrame(countFrames); })();
 async function seg(name, fn, tailMs = 3000) {
   markEls();
+  const f0 = frameCount, p0 = performance.now();
   T.start(name);
   await sleep(600); // a little of what was before
   const info = { name, zenderVoor: window.__radio.station() };
   try { await fn(info); } catch (e) { info.fout = String(e && e.message || e).slice(0, 200); }
   await sleep(tailMs);
   T.stop();
+  info.fps = Math.round(((frameCount - f0) / Math.max(0.001, (performance.now() - p0) / 1000)) * 10) / 10;
   info.zenderNa = window.__radio.station();
   info.radioState = RA.radioState();
   out.segmenten.push(info);
@@ -138,6 +143,7 @@ await seg('ident', async (info) => {
   for (let i = 0; i < 3; i++) { mark('N'); await tapN({ holdMs: 40 }); if (i < 2) await sleep(450); }
   mark('blijf');
   info.blijfAt = now();
+  info.blijfWt = w.time; // de ident wacht in speltijd (world.time): bij een traag beeld loopt die achter op de klok
   // mag de radio praten (speech.js radioMayTalk)? Een stem die loopt houdt de ident tegen (bewust: nooit over een stem heen)
   info.magPraten = [];
   for (let i = 0; i < 30; i++) { info.magPraten.push([Math.round((now() - info.blijfAt) * 100) / 100, !!SPEECH.radioMayTalk()]); await sleep(150); }
