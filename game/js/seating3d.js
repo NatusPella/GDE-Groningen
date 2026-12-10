@@ -271,7 +271,7 @@ export function instapVoor(v, x, y) {
 // thighs splayed round the barrel, lower legs hanging along its flanks.
 const HORSE_SADDLE_TOP = 1.72;
 const HORSE_POSE = { recline: -0.06, footX: 0.12, footY: -0.74, splay: 0.55, arms: 'helm' };
-const HORSE_BUDDY_POSE = { recline: -0.1, footX: 0.08, footY: -0.72, splay: 0.6, arms: 'hug' };
+const HORSE_BUDDY_POSE = { recline: -0.1, footX: 0.08, footY: -0.72, splay: 0.6, arms: 'hug', reach: 0.1 };   // reach: de bestuurder zit verder naar voren (modularpeople.js HUG_HANDS)
 
 // The rider's own figure: origin (feet) height, not a seat top.
 function bikeRiderSeat(v) {
