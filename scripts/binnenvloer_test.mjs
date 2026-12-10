@@ -110,7 +110,7 @@ for (const [gname, gfn] of Object.entries(grounds)) {
   ok(/applyWetGround\(m, SURF_SHADER\);[\s\S]{0,200}applyInteriorCut\(m, \{ street: true \}\);[\s\S]{0,40}PAVED_MATS\.push\(m\)/.test(rs), 'roadsurface.js: elke straatlaag (wegdek, stoep, markering) draagt de straatsnede, na de natte-grondshader');
   ok(/sidewalk\.position\.y = STREET_LIFT\.sidewalk/.test(rs) && /road\.position\.y = STREET_LIFT\.road/.test(rs) && /mark\.position\.y = STREET_LIFT\.marking/.test(rs), 'roadsurface.js tekent op de hoogtes die deze test toetst (STREET_LIFT)');
   const rr = readFileSync(new URL('../game/js/scene3d/routeribbon3d.js', import.meta.url), 'utf8');
-  ok(/routeRibbonMesh = new THREE\.Mesh\(new THREE\.BufferGeometry\(\), applyInteriorCut\(/.test(rr) && /\}\), \{ street: true \}\)\);/.test(rr) && /routeRibbonMesh\.position\.y = 0\.045;/.test(rr), 'het routelint van de navigatie (op 0,045 m) draagt de straatsnede');
+  ok(/routeRibbonMesh = new THREE\.Mesh\(emptyRibbonGeometry\(\), applyInteriorCut\(/.test(rr) && /\}\), \{ street: true \}\)\);/.test(rr) && /routeRibbonMesh\.position\.y = 0\.045;/.test(rr), 'het routelint van de navigatie (op 0,045 m) draagt de straatsnede');
   ok(/openInteriorVolume\('binnenset', \{ \.\.\.volumeOfRoom\([^\n]*floor: base \}\)/.test(lees('stagesets.js')), 'stagesets.js meldt de vloer van de binnenset aan');
   ok(/openInteriorVolume\(setVolume, \{ \.\.\.volumeOfRoom\([^\n]*floor: setBox\.z0 \}\)/.test(lees('cutscenehost.js')), 'cutscenehost.js meldt de vloer van een cutsceneset aan');
   ok(/openInteriorVolume\('beppe-huis', \{ \.\.\.volumeOfRoom\([^\n]*floor: base \}\)/.test(lees('beppe_binnen.js')), "beppe_binnen.js meldt de vloer van Beppe's kamer aan");

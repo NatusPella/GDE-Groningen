@@ -89,7 +89,7 @@ import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
 import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop, swimMeshPose } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
-import { propsNearInto, buildBreakablesWarmup } from './breakables.js';
+import { propsNearInto, buildBreakablesWarmup, setBodyWarmer } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
@@ -1091,6 +1091,8 @@ export function init3D(map) {
 
   postfx = createPostFX(renderer, scene, cam);
   bindPrewarmHost({ scene, renderer, cam, postfx, sun, gpuBusy: () => programsThisFrame > 0 || compileQueue.size > 0, linked: (p) => programLinked(p) });
+  // F4g (#1460): de losse kopie van een omvergereden prop (breakables.js) per soort voorwarmen, in beide lichtstanden; ?perfoff=omvalwarm = het oude gedrag
+  if (!perfOff('omvalwarm')) setBodyWarmer((obj) => { obj.updateMatrixWorld(true); scanForPrewarm(obj, !isLightRigOn(), true); });
   bindCullHost({ scene, cam, vehicleMeshes, pedMeshes, wildlifeMeshes, sunDir });
   zetVrachtStencilProbe(() => postfx.hasStencil);
   initNightLights(scene);
@@ -2167,7 +2169,8 @@ export function prewarmPending(maxR = Infinity) {
 // cutscene that is about to play (cutscenehost.js prepareScript) or that was just built under the gate. Its textures go in the upload queue too.
 export function warmProgramsOf(obj) {
   if (!renderer || !obj) return false;
-  try { obj.updateMatrixWorld(true); precompile(obj); meshTexturesReady(obj); return true; } catch (e) { console.warn('programmas voorwarmen', e); return false; }
+  // F4g: ook de andere lichtstand (een set leent de nachtrig: de kantoorkamer van M18.intro linkte overdag voorbereid toch bij zijn eerste beeld)
+  try { obj.updateMatrixWorld(true); precompile(obj); if (!perfOff('setwarmlicht')) scanForPrewarm(obj, !isLightRigOn()); meshTexturesReady(obj); return true; } catch (e) { console.warn('programmas voorwarmen', e); return false; }
 }
 // F4c (#1460): zijn de programma's (gecompileerd en gelinkt) en de texturen van dit object klaar? De overgang naar een binnenset (stagesets.js) wacht hierop.
 // Alleen wat zichtbaar is telt (renderer.compile slaat het onzichtbare over, dat kreeg nooit een programma).

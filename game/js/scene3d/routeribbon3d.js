@@ -98,6 +98,20 @@ function routeLift(map, x, y) {
   return onKerb ? 0.14 : 0;
 }
 
+// F4g (#1460): de strook bestaat al vanaf de start, nog zonder route. Met een lege geometrie (zonder kleur) compileerde de opwarm hem zonder
+// vertexAlphas, en de eerste echte strook (kleur met alpha, hieronder) linkte zijn shader pas bij het tekenen: de enige hapering bij het
+// eerste beeld van een nieuw spel in de rondrit (scripts/qa/opwarm_rondrit.mjs). Dezelfde attributen als buildRouteRibbonGeometry, één
+// ontaarde driehoek: zelfde programmasleutel, niets in beeld.
+export function emptyRibbonGeometry() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12), 4));
+  g.setIndex([0, 1, 2]);
+  g.userData.maxAlpha = 0; // de waakhond (pathribbonwatch.js) ziet een strook die nog leeg is als onzichtbaar en herstelt hem
+  return g;
+}
+
 function buildRouteRibbonGeometry(pts, along0, map = null, z0 = 0) {
   if (pts.length >= 2) pts = resamplePath(pts);
   const n = pts.length;
@@ -244,7 +258,7 @@ export function updateRouteRibbon3D(dt, world) {
   } catch (e) { reportRibbonError('luchtlijn', e); }
   if (!routeRibbonMesh) {
     // F3p: het lint ligt op de straat en valt, net als de straat, weg in een kamer met een eigen vloer (een binnenset)
-    routeRibbonMesh = new THREE.Mesh(new THREE.BufferGeometry(), applyInteriorCut(new THREE.MeshBasicMaterial({
+    routeRibbonMesh = new THREE.Mesh(emptyRibbonGeometry(), applyInteriorCut(new THREE.MeshBasicMaterial({
       map: buildChevronTexture(), vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -36,
     }), { street: true }));
