@@ -131,6 +131,7 @@ t('het paneel toont saldo met duizendscheiding, een uitgezette knop met het teko
   assert.match(rijk, /€12\.500/);
   assert.doesNotMatch(rijk, /disabled/);
   assert.doesNotMatch(rijk, /vo-beleid-melding/);
+  assert.match(rijk, /geldt op dit apparaat, voor elk opgeslagen spel/, '#1460: het scherm zegt dat het beleid per apparaat is');
 });
 
 t('de bon toont het gevolg vóór de keuze: prijs, saldo en saldo erna, of wat er mist', () => {
