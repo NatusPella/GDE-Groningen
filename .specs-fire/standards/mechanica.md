@@ -258,6 +258,8 @@ Ruisradio). G-Music, de eerste, heeft vier programmablokken
 komt niet terug (`:87`), in 60% van de overgangen zit een jingle (`:118`). Stings zijn procedureel
 (`game/js/stings.js`): nooit twee tegelijk, 0,6 s afkoeling (`:10`), en de radio gaat er 45% zachter
 van (`game/js/audio/scenario.js:129`).
+Het zenderwiel sluit bij een klik of tik alleen als die op het wiel begon; een klik die ernaast begon (of een
+touch die doorloopt) laat het open (F4o, #1460).
 
 Nieuw geluid koppel je via de centrale tabel `game/js/sfx/sfxmap.js` (gebeurtenis-sleutel naar opnames, bus, niveau, afkoeltijd en Samen-spelen-beleid) en `sfxEvent(world, sleutel, x, y)` uit `sfx/haken.js`; nooit dezelfde variant twee keer achter elkaar, lokale geluiden (UI, eigen handen, eigen voortgang) alleen op de eigen machine, wereldgeluiden van een medespeler alleen dichtbij en spaarzaam. Zie [SFX-DEKKING-21-11.md](../../docs/SFX-DEKKING-21-11.md).
 

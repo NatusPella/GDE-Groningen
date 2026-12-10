@@ -339,6 +339,10 @@ Elke HUD-kaart (tip, muziekkaart, telefoon- en nieuwskaart, prestatietoast, acti
 
 N kort: volgende zender (of de radio aan als hij uit staat). Shift+N: radio aan of uit. Alt+N: vorige zender. N vasthouden: het zenderwiel. Bij elke wissel een zenderkaart (beeldmerk, frequentie, dj, naam, genre, "Nu op") in zone E, linksboven de minikaart. Snel doortikken geeft één kaart die meeschuift; een prestatie in zone E gaat voor. In Samen spelen ziet een meerijder dezelfde kaart met "de bestuurder kiest" en wisselt zijn eigen N niet.
 
+Touch (F4o): een touchknop die in de situatie van dat moment niets doet (bijvoorbeeld de radio buiten een voertuig) wordt niet getoond,
+in plaats van grijs of zonder reactie. De touch-radio volgt dezelfde regel als N: lokaal per speler; in een gedeeld voertuig kiest de
+bestuurder de zender en volgt de passagier.
+
 ## Wachtkamer: alleen wachten (F3z, 0.70)
 
 Alleen de host ziet Spel starten. Staat hij alleen in de wachtkamer, dan is de knop grijs en draagt hij de uitleg "Wacht op een medespeler: starten kan met minstens twee spelers." als regel onder de knop, als tooltip en via `aria-describedby`, zodat ook een controller- of schermlezergebruiker weet waarom. Gecontroleerd in `scripts/lobby_test.mjs` en `scripts/multiplayerwizard_test.mjs`.

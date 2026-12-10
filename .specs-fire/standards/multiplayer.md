@@ -213,7 +213,7 @@ snelreizen via de kaart (het safehouse-anker wel), de tijd verzetten, cheats of
 testmenu, en de hostrol.
 
 Een "nee" is geen dood spoor (#684): de melding noemt wat wél kan ("Dit kan alleen in je
-eigen spel; samen kan hengelen en boeren."), de wachtkamer en het samen-scherm tonen de
+eigen spel; samen kan hengelen, boeren en de beiaard."), de wachtkamer en het samen-scherm tonen de
 volledige positieve lijst uit het register (`coopstatus.js` `SAMEN_KAN_REGEL`), naast de
 eerste "Meedoen?" komt één keer een korte kaart (`samenplan.js` `meldSamenKan`) en bij een
 host-only-activiteit krijgt de gast eenmalig de "eigen plan"-kaart met de vier lokale

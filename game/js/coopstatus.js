@@ -15,7 +15,7 @@ export const STATUSSEN = [WERKT, DEELS, NEE];
 // De meldingen (meldingenbudget: 14 woorden). Sinds #684 noemt een 'nee' ook wat wél kan, in plaats
 // van alleen "dit werkt niet": een gast die alleen "kan niet" leest, weet niet wat hij zelf kan doen.
 export const SAMEN_TEKST = {
-  [NEE]: 'Dit kan alleen in je eigen spel; samen kan hengelen en boeren.',
+  [NEE]: 'Dit kan alleen in je eigen spel; samen kan hengelen, boeren en de beiaard.',
   [DEELS]: 'Dit werkt nog maar deels samen.',
 };
 // Vóór de start: de speler mag toch doorgaan
@@ -103,7 +103,7 @@ const ACTIVITEIT = {
   // F3q (#1460): de radio. Zenderkaart en wissel zijn lokaal; in een gedeeld voertuig kiest de bestuurder en gaat zijn keuze 1,6 s na de
   // laatste tik over het net (radiogroup.js), de meerijder hoort die zender en ziet de kaart met "de bestuurder kiest" (zijn N wisselt niet).
   // Aan of uit is per speler; achter het zenderwiel vertraagt de wereld niet in een sessie.
-  radio: WERKT,
+  radio: WERKT, // F4o: de touch-radio volgt dezelfde regel (lokaal; in een gedeeld voertuig kiest de bestuurder, de passagier volgt)
   wrakduik: NEE, hogelandrit: NEE,
   carbid: NEE, kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
 };
@@ -112,7 +112,10 @@ const ACTIVITEIT = {
 const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
   racers: NEE, pg_bruggenrace: WERKT, carbid: NEE, kermis: NEE, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
-  heli: NEE, duif: NEE,
+  heli: NEE,
+  // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
+  // camera blijven bij de eigenaar. Dat is deels, geen nee (de pigeon-stap van een missie werkt; G2, #1460).
+  duif: DEELS,
 };
 
 // Voertuigen en loopbanen (cooproles.js, registerCoop('voertuig')): wat een meespeler als bestuurder of bijrijder nog niet kan
