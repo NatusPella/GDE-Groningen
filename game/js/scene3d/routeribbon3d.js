@@ -18,6 +18,7 @@ import { buildWorldMarker3D, updateWorldMarker3D } from '../worldmarker3d.js';
 import { markerBaseY } from '../beacon_base.js';
 import { updateWaymarkers3D, routeColor } from '../waymarkers3d.js';
 import { isAirCraft } from '../airguide.js';
+import { applyInteriorCut } from '../interiorcut3d.js';
 import { keepRight, resamplePath } from '../pathlane.js';
 import { updateAirLine3D, hideAirLine3D } from './airline3d.js';
 import { updateVaarlijn3D, hideVaarlijn3D } from './sailline3d.js';
@@ -242,10 +243,11 @@ export function updateRouteRibbon3D(dt, world) {
     updateAirLine3D(scene, dt, flying, route, flying && pl0 ? { x: v0 ? v0.x : pl0.x, y: v0 ? v0.y : pl0.y, z: v0 ? v0.z || 0 : pl0.gz || 0, angle: v0 ? v0.angle : pl0.angle, speed: v0 ? v0.speed : 0, plane: !!(v0 && v0.isPlane) } : null, world.map);
   } catch (e) { reportRibbonError('luchtlijn', e); }
   if (!routeRibbonMesh) {
-    routeRibbonMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
+    // F3p: het lint ligt op de straat en valt, net als de straat, weg in een kamer met een eigen vloer (een binnenset)
+    routeRibbonMesh = new THREE.Mesh(new THREE.BufferGeometry(), applyInteriorCut(new THREE.MeshBasicMaterial({
       map: buildChevronTexture(), vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -36,
-    }));
+    }), { street: true }));
     routeRibbonMesh.position.y = 0.045;
     routeRibbonMesh.renderOrder = 1;
     routeRibbonMesh.frustumCulled = false;

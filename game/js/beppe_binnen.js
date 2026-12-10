@@ -177,7 +177,7 @@ function applyRoom(ctx, on, w = null) {
   const site = ctx.site && ctx.site();
   if (on && site && site.house) {
     const a = site.house.a, base = (w && w.map && w.map.groundHeightAt ? w.map.groundHeightAt(site.house.x, site.house.y, 60) : 0) || 0;
-    openInteriorVolume('beppe-huis', volumeOfRoom(site.house.x, site.house.y, ROOM.hw, ROOM.hd, a, base + CUT_FLOOR, base + ROOM.h + 0.4));
+    openInteriorVolume('beppe-huis', { ...volumeOfRoom(site.house.x, site.house.y, ROOM.hw, ROOM.hd, a, base + CUT_FLOOR, base + ROOM.h + 0.4), floor: base }); // floor: F3p
   } else closeInteriorVolume('beppe-huis');
 }
 

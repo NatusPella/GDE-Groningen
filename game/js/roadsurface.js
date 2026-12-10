@@ -19,6 +19,7 @@ import { isMarktFietsRoad, marktFietsSpans, MARKT } from './roadaccess.js';
 import { verfBovenWater } from './waterlevels.js';
 import { geoJobExpired } from './roadbudget.js'; // #1007
 import { monumentRoadSurface } from './heritagearea.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 
 // Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the
 // shared wet-ground shader, mitred ribbons carrying road-space coordinates,
@@ -26,6 +27,9 @@ import { monumentRoadSurface } from './heritagearea.js';
 
 export const GROUND_LAYER = { green: 1, sidewalk: 2, foot: 3, cycle: 4, minor: 5, normal: 6, major: 7, marking: 8 };
 export const SIDEWALK_EXTRA = 1.8;
+// F3p: hoe hoog de straatlagen boven het maaiveld getekend worden (roadGroup; de stoeprand komt daar nog bij, kerbInto). Een kamer met een
+// eigen vloer op het maaiveld (een binnenset) snijdt ze weg (interiorcutshader.js streetCutFrom; scripts/binnenvloer_test.mjs).
+export const STREET_LIFT = { sidewalk: 0.02, road: 0.03, marking: 0.035 };
 export const PAVED_MATS = [];
 
 const CITY_CENTRE = [100.63, 76.18];
@@ -34,6 +38,7 @@ const SIDEWALK_CATS = new Set(['major', 'normal', 'minor']);
 const CARRIAGE = new Set(['major', 'normal', 'minor']);
 const JUNCTION_DIP = -0.004;
 const KERB_H = 0.13;
+export const KERB_TOP_LIFT = 0.005 + KERB_H; // de bovenkant van de stoeprand boven de stoepmesh (kerbInto)
 // a sidewalk at the quay ends this far before the water, under the coping
 const SHORE_INSET = 0.4;
 
@@ -280,6 +285,8 @@ function makeMaterial(color, layer, roughness, defines, extra = {}, rank = 0) {
   m.defines = { ...defines };
   if (detail && defines.SURF_MARKING === undefined) m.defines.SURF_BUMP = '';
   applyWetGround(m, SURF_SHADER);
+  // F3p: geen straat of stoep door de vloer van een binnenset (alleen in een kamer met een eigen vloer, interiorcutshader.js)
+  applyInteriorCut(m, { street: true });
   PAVED_MATS.push(m);
   return m;
 }
@@ -1725,14 +1732,14 @@ function roadGroup(r) {
   if (SIDEWALK_CATS.has(r.cat)) {
     if (!r._geoSidewalk) r._geoSidewalk = sidewalkGeometry(r);
     const sidewalk = new THREE.Mesh(r._geoSidewalk, surfaceMaterial('sidewalk', 'tiles'));
-    sidewalk.position.y = 0.02;
+    sidewalk.position.y = STREET_LIFT.sidewalk;
     group.add(sidewalk);
   }
 
   if (!r._geoRoad) r._geoRoad = ribbonGeometry(r, r.width / 2, surf === 'tiles' || surf === 'gravel' ? 0 : r.width);
   const layer = GROUND_LAYER[r.cat] ? r.cat : 'normal';
   const road = new THREE.Mesh(r._geoRoad, surfaceMaterial(layer, surf));
-  road.position.y = 0.03;
+  road.position.y = STREET_LIFT.road;
   group.add(road);
 
   if (r._geoMarkQ !== qualityVersion) {
@@ -1742,7 +1749,7 @@ function roadGroup(r) {
   }
   if (r._geoMark) {
     const mark = new THREE.Mesh(r._geoMark, getMarkingMaterial());
-    mark.position.y = 0.035;
+    mark.position.y = STREET_LIFT.marking;
     group.add(mark);
   }
   for (const m of group.children) m.receiveShadow = true;

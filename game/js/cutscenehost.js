@@ -279,7 +279,8 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
     }
   };
   const setVolume = setBox ? 'cutset:' + def.id : null;
-  if (setBox) openInteriorVolume(setVolume, volumeOfRoom(setBox.cx, setBox.cy, setBox.hw, setBox.hd, 0, setBox.z0 + CUT_FLOOR, setBox.z1));
+  // floor (F3p): de set heeft een eigen vloer op z0; ook de straatlagen eronder snijden zich weg (interiorcutshader.js)
+  if (setBox) openInteriorVolume(setVolume, { ...volumeOfRoom(setBox.cx, setBox.cy, setBox.hw, setBox.hd, 0, setBox.z0 + CUT_FLOOR, setBox.z1), floor: setBox.z0 });
   // het publiek (def.crowd): een per sleutel per apparaat (een gast die de scène naspeelt krijgt het niet dubbel), nooit binnen,
   // en uit de buurt van het pad van de voertuigen (dat is hier al op de echte weg gezet, roadPathDef)
   const crowds = [];

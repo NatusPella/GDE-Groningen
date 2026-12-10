@@ -1,6 +1,6 @@
 // F3m (kwaliteitsronde 0.70): binnenwanden en kamercamera in beeld. Zelfde runner als f3j_beeld.mjs, met het page-script
 // scripts/qa/f3m_<naam>.page.js, beelden bij elke '[capture] <naam>' en het resultaat van het page-script.
-//   node scripts/qa/f3m_beeld.mjs --page=binnenwanden --out=<map> [--cfg={"motor":false}] [--minutes=15]
+//   node scripts/qa/f3m_beeld.mjs --page=binnenwanden --out=<map> [--cfg={"motor":false}] [--minutes=15] [--squad=f3p: scripts/qa/f3p_<naam>.page.js]
 // Omgeving: GDE_GAME_DIR=<gestagede game-map>, ELECTRON_EXE=<pad>. Zet --out binnen de eigen worktree (sandbox). Neemt een slot uit
 // ~/gde-locks (electron-1..3) en ruimt het altijd op.
 import fs from 'node:fs';
@@ -31,7 +31,7 @@ if (fs.existsSync(LOCKS)) {
 }
 const profile = path.join(OUT, `profiel-${process.pid}`);
 const script = path.join(OUT, '_page.js');
-fs.writeFileSync(script, `window.__f3j = ${arg('cfg', '{}')};\n` + fs.readFileSync(path.join(HERE, `f3m_${PAGE}.page.js`), 'utf8'));
+fs.writeFileSync(script, `window.__f3j = ${arg('cfg', '{}')};\n` + fs.readFileSync(path.join(HERE, `${arg('squad', 'f3m')}_${PAGE}.page.js`), 'utf8'));
 const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'Electron');
 fs.mkdirSync(profile, { recursive: true });
 const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_NO_THROTTLE: '1' };
