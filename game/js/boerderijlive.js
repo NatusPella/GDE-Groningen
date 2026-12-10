@@ -333,7 +333,7 @@ export function zegOpPerceel(soort, id) { return bedrijfActie(PC.zegOp(getBedrij
 
 export function verkoopPerceel(w, soort, id) {
   const r = PC.verkoop(getBedrijf(), soort, id);
-  if (r.ok) { noteMoney('Verkoop'); w.money += r.opbrengst; B.boek(getBoerderij(), { omzet: r.opbrengst }); }
+  if (r.ok) { noteMoney('Verkoop'); w.money += r.opbrengst; B.boek(getBoerderij(), { verkocht: r.opbrengst }); }
   return bedrijfActie(r);
 }
 
@@ -425,7 +425,7 @@ export function huurMachineCat(w, type, erfId) {
 // Een gehuurde machine terugbrengen of een gekochte verkopen.
 export function verkoopMachineCat(w, uid) {
   const r = M.terugOfVerkoop(getBedrijf(), uid);
-  if (r.ok && r.bedrag > 0) { noteMoney('Verkoop'); w.money += r.bedrag; B.boek(getBoerderij(), { omzet: r.bedrag }); }
+  if (r.ok && r.bedrag > 0) { noteMoney('Verkoop'); w.money += r.bedrag; B.boek(getBoerderij(), { verkocht: r.bedrag }); }
   return bedrijfActie(r);
 }
 

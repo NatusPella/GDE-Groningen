@@ -360,7 +360,7 @@ function kas(b) {
   const jaren = Object.keys(b.boek.jaren).map(Number).sort((x, y) => y - x).slice(0, 4).map((j) => {
     const r = b.boek.jaren[j];
     const posten = Object.entries(r.posten).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(POST_NAAM[k] || k)} ${euro(v)}`).join(' · ');
-    return `<p><b>Boekjaar ${j}${j === B.boekjaar(b) ? ' (loopt)' : ''}</b>: omzet ${euro(r.omzet)}, kosten ${euro(r.kosten)}, resultaat <b class="${r.omzet - r.kosten >= 0 ? 'g' : ''}">${euro(r.omzet - r.kosten)}</b><br><span class="mut">${posten || 'Nog geen kosten.'}</span></p>`;
+    return `<p><b>Boekjaar ${j}${j === B.boekjaar(b) ? ' (loopt)' : ''}</b>: omzet ${euro(r.omzet)}, kosten ${euro(r.kosten)}, resultaat <b class="${r.omzet - r.kosten >= 0 ? 'g' : ''}">${euro(r.omzet - r.kosten)}</b>${r.verkocht > 0 ? `, verkocht (geen omzet) ${euro(r.verkocht)}` : ''}<br><span class="mut">${posten || 'Nog geen kosten.'}</span></p>`;
   }).join('');
   const sb = b.boek.lening.schuld;
   return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('kas', 'pa-ico big')}Kasboek</h2></div>` +

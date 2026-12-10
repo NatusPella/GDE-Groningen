@@ -249,6 +249,9 @@ t('de haken: tanken, onderhoud, draaien en de machinehuur lopen via het geld van
   Live.huurTik(w);
   assert.equal(w.money, voor - 90);
   const vk = Live.verkoopMachineCat(w, k.uid); assert.ok(vk.ok && vk.bedrag > 0);
+  // #1460: de verkoop is kasstroom, geen omzet; hij blijft bewaard na laden
+  assert.equal(b.boek.jaren[1].omzet, 0); assert.equal(b.boek.jaren[1].verkocht, vk.bedrag);
+  assert.equal(B.normaliseer(JSON.parse(JSON.stringify(b))).boek.jaren[1].verkocht, vk.bedrag);
 });
 
 t('opslag: versie blijft 1; machines met brandstof en slijtage en het kasboek blijven bewaard; oude opslag migreert; kapotte opslag geeft een geldige boerderij', () => {
