@@ -542,6 +542,9 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M06.intro'] = {
     // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
     coverage: 'ots',
+    // fase 3 (akte1_regie_test): de lange regel van Tessa (het plan) gaf twee gelijke wijde ots-shots (een jump cut, CS-C07) en de
+    // ondertitel over haar gezicht (CS-R04); nu eerst wat wijder (de regel ervoor is al dichtbij), dan weer dichtbij
+    shotFix: [{ t: 'L2', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: -0.8, fov: 38 }, { t: 'L2+4.05', shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: -0.55, fov: 34 }],
     cast: {},
     props: { radio: { kind: 'radio', at: [-2.4, -2.6, 0.5], face: 40 }, escapade: { kind: 'auto', at: [-4.4, -4.8, 0], face: 80 } },
     open: [{ prop: 'radio', bob: 0.01 }, { actor: 'tammo', anim: 'look' }, { actor: 'tessa', anim: 'idle' }],
