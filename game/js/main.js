@@ -1299,7 +1299,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       triggerDip(feelDip, nowS, { strength: imp && imp !== dipSeen.imp ? imp.strength : 0, melee: !!(mh && mh !== dipSeen.mh) }, effectsFor({ reduceMotion: reducedMotion() || getSettings().speedFeel === false, shake: getSettings().screenShake }));
       dipSeen.imp = imp; dipSeen.mh = mh;
     }
-    const gameDt = dt * Math.max(0, Math.min(1, world.timeScale ?? 1)) * MODS.slow * dipScale(feelDip, nowS);
+    // world.radioWheelSlow: de vertraging achter het radiowiel (radio.js, radiocard.js wheelSlowStep; 1 buiten het wiel en in Samen spelen)
+    const gameDt = dt * Math.max(0, Math.min(1, world.timeScale ?? 1)) * MODS.slow * dipScale(feelDip, nowS) * Math.max(0.05, Math.min(1, world.radioWheelSlow ?? 1));
     // dev mode time scale (storydev.js): whole extra gameplay steps per frame
     const reps = world.devTimeScale > 1 ? Math.min(8, Math.round(world.devTimeScale)) : 1;
     const doorloop = world.paused && coopWereldDoorloop(world, isMapOpen() || isPauseMenuOpen() || isShopOpen());

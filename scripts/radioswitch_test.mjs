@@ -36,7 +36,7 @@ globalThis.Audio = FakeAudio;
 const manifestPath = new URL('../game/audio/gmusic/manifest.json', import.meta.url);
 globalThis.fetch = async () => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(manifestPath, 'utf8')) });
 
-const { pickChannelTrack, createSwitchFade, SWITCH_FADE_S, SWITCH_WAIT_MAX_S, SWITCH_BUDGET_S } = await import('../game/js/radioswitch.js');
+const { pickChannelTrack, createSwitchFade, liveStart, SWITCH_FADE_S, SWITCH_WAIT_MAX_S, SWITCH_BUDGET_S, SWITCH_DUCK, SWITCH_DUCK_S, LIVE_MIN_S } = await import('../game/js/radioswitch.js');
 const { CHANNELS, channelById, channelTracks } = await import('../game/js/radiochannels.js');
 const { tracksFromManifest } = await import('../game/js/radiomanifest.js');
 const radio = await import('../game/js/audio/radio.js');
@@ -78,11 +78,16 @@ ok(pickChannelTrack({ channelId: 'gmusic', tracks: [], rng }) === null, 'geen nu
   const f = createSwitchFade();
   ok(f.step(0) === null && !f.active(), 'zonder wissel geen fade');
   f.begin(10);
-  let r = f.step(10.5);
-  ok(r.old === 1 && r.next === 0 && !r.done, 'het oude nummer blijft tot het nieuwe speelt');
+  let r = f.step(10);
+  ok(r.old === 1 && r.next === 0 && !r.done, 'op het moment van de wissel speelt het oude nummer nog vol');
+  r = f.step(10 + SWITCH_DUCK_S / 2);
+  ok(r.old < 1 && r.old > SWITCH_DUCK && r.next === 0, 'het oude nummer zakt meteen weg (geen harde knip)', r);
+  r = f.step(10.5);
+  ok(Math.abs(r.old - SWITCH_DUCK) < 1e-9 && r.next === 0 && !r.done, 'het oude nummer wacht zacht (onder het afstemgeluid) tot het nieuwe speelt', r);
+  ok(SWITCH_DUCK > 0 && SWITCH_DUCK <= 0.3 && SWITCH_DUCK_S <= 0.15, 'het zakken is kort en niet tot stilte', { SWITCH_DUCK, SWITCH_DUCK_S });
   f.newPlaying(10.6);
   r = f.step(10.6 + SWITCH_FADE_S / 2);
-  ok(r.old > 0.6 && r.old < 0.8 && r.next > 0.6 && r.next < 0.8 && !r.done, 'halverwege zijn beide hoorbaar (gelijk vermogen)', r);
+  ok(r.old > SWITCH_DUCK * 0.6 && r.old < SWITCH_DUCK * 0.8 && r.next > 0.6 && r.next < 0.8 && !r.done, 'halverwege komt het nieuwe op en loopt het oude verder weg (gelijk vermogen)', r);
   r = f.step(10.6 + SWITCH_FADE_S + 0.01);
   ok(r.done && r.old < 1e-9 && r.next > 0.999 && !f.active(), 'na de fade is het oude nummer weg');
   f.begin(20);
@@ -92,6 +97,23 @@ ok(pickChannelTrack({ channelId: 'gmusic', tracks: [], rng }) === null, 'geen nu
   ok(r.done && r.old < 1e-9, 'een nieuw nummer dat niet op gang komt laat het oude niet doorspelen');
 }
 ok(SWITCH_FADE_S <= SWITCH_BUDGET_S, 'de crossfade past binnen de grens van 300 ms');
+// het nieuwe element speelt al vóór het zakken klaar is: de crossfade begint vanaf waar het oude nummer toen stond (geen sprong omhoog)
+{
+  const f = createSwitchFade();
+  f.begin(0); f.newPlaying(SWITCH_DUCK_S / 2);
+  const r = f.step(SWITCH_DUCK_S / 2 + 1e-6);
+  ok(r.old <= 1 && r.old > SWITCH_DUCK && r.next < 0.05, 'een snel nieuw nummer: het oude gaat vanaf zijn niveau verder weg', r);
+}
+// --- b2. een zender die al liep: het nummer begint ergens in het eerste deel (F3q) ----------------------------------------------------
+{
+  const t = { start: 2, end: 180 };
+  ok(liveStart(t, () => 0) === 8 && liveStart(t, () => 1) <= 2 + 6 + (180 - 2) * 0.55 + 0.1, 'liveStart blijft in het eerste deel van het nummer', [liveStart(t, () => 0), liveStart(t, () => 1)]);
+  const vals = Array.from({ length: 50 }, (_, i) => liveStart(t, () => i / 49));
+  ok(vals.every((v) => v >= 2 && v < 180 - 60), 'nooit in de laatste minuut (dan zou het nummer meteen eindigen)', Math.max(...vals));
+  ok(liveStart({ start: 1.5, end: LIVE_MIN_S - 1 }, () => 0.9) === 1.5, 'een kort nummer begint vooraan');
+  ok(liveStart({ start: 0, end: 0 }, () => 0.9) === 0 && liveStart(null) === 0, 'zonder einde of nummer: vooraan, nooit een fout');
+  ok(liveStart(t, () => NaN) > 2, 'een kapotte toevalsbron geeft een geldige plek');
+}
 
 // --- c. de audiolaag --------------------------------------------------------------------------------------------------
 const mkGain = () => ({ gain: { value: 1 }, connect() {}, disconnect() {} });

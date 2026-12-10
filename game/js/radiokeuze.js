@@ -1,7 +1,8 @@
 // The channel picker in Instellingen > Geluid (21-11, ADR 0046): one row per channel in the design system (ds-z-rij), the choice inside it.
 // Pure: strings in, string out; pausemenu.js puts it in the panel and hands the click to radio.js selectChannel.
 // Keys: arrow up/down (D-pad) walk the rows, left/right (D-pad) go to the previous or next channel, Enter or A picks.
-// In the game itself Shift+N is the next channel; the button below shows that key inside the button (key-in-button, DS3).
+// In the game itself N is the next channel (kwaliteitsronde 0.70, F3q; Shift+N turns the radio on or off); the button below shows that
+// key inside the button (key-in-button, DS3).
 import { glyphHtml } from './keycap.js';
 import { shortcutName } from './dsbutton.js';
 import { icoon } from './icons.js';
@@ -9,7 +10,6 @@ import { escapeHtml as esc } from './htmlescape.js';
 
 
 // row: radio.js channelList(): { id, name, sub, dj, tracks, status: 'open' | 'soon', active }
-const ARIA_SHIFT = 'Shift'; // naam van de wijzigertoets in aria-keyshortcuts (geen spelertekst)
 function channelRowHtml(row) {
   const soon = row.status === 'soon';
   const value = row.active ? 'Aan' : soon ? 'Binnenkort' : '';
@@ -20,11 +20,11 @@ function channelRowHtml(row) {
     + `<span class="ds-z-rij__waarde">${soon ? `<span class="ds-z-chip">${esc(value)}</span>` : esc(value)}</span></button>`;
 }
 
-// The "Volgende zender" button with Shift+N inside (two glyphs in one button; data-gk sits on each of them).
+// The "Volgende zender" button with N inside (data-gk sits on the glyph).
 function nextButtonHtml() {
-  return `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-z-knop--toets" data-channel-next data-key="N" aria-keyshortcuts="${esc(ARIA_SHIFT + '+' + shortcutName('N'))}">` // keywords-ok: ARIA-syntaxis, geen spelertekst
+  return `<button type="button" class="ds-z-knop ds-z-knop--secundair ds-z-knop--toets" data-channel-next data-key="N" aria-keyshortcuts="${esc(shortcutName('N'))}">`
     + `<span class="ds-z-knop__label">Volgende zender</span>`
-    + `<span class="ds-z-knop__toets" aria-hidden="true">${glyphHtml('SHIFT')}${glyphHtml('N')}</span></button>`;
+    + `<span class="ds-z-knop__toets" aria-hidden="true">${glyphHtml('N')}</span></button>`;
 }
 
 export function channelPickerHtml(rows) {

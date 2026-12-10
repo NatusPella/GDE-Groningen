@@ -120,6 +120,7 @@ export function radioNotice(chan, track = null) {
     title: clip(has ? track.title : chan.sub, NOTICE_MAX.title),
     artist: has ? clip(track.artist || '', NOTICE_MAX.artist) : '',
     kind: 'zender',
+    channel: chan.id || null, // F3q: het beeldmerk van de zender in de melding (channelemblems.js)
   };
 }
 

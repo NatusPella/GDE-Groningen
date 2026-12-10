@@ -46,7 +46,7 @@ export const KEY_ACTIONS = [
   ['5', 'Routepunt naar je eigen doel (nog eens: weg)', 'menu'],
   ['m', 'Kaart', 'menu'],
   ['o', 'Verhaalstap overslaan', 'menu'],
-  ['n', 'Radio aan of uit (ook te voet); met Shift ingedrukt: de volgende zender, met Alt: de vorige; vasthouden: het zenderwiel', 'menu'],
+  ['n', 'Volgende zender (ook te voet; staat de radio uit, dan gaat hij aan); vasthouden: het zenderwiel; met Shift ingedrukt: radio aan of uit, met Alt: de vorige zender', 'menu'],
   ['u', 'Geluid aan of uit', 'menu'],
   ['backspace', 'Minigame stoppen', 'menu'],
 ];
@@ -473,8 +473,8 @@ export const WHEEL_GROUPS = Object.freeze({ spelen: 'Spelen', radio: 'Radio', wa
 // id, de toets die het spel kent (shift: Shift erbij), het label, de groep, de situaties; samen: alleen in een echte Samen-spelen-sessie
 export const WHEEL_ITEMS = Object.freeze([
   { id: 'kaart', key: 'm', label: 'Kaart', group: 'spelen', ctx: [], tapOnly: true },
-  { id: 'radio', key: 'n', label: 'Radio aan of uit', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
-  { id: 'zender', key: 'n', shift: true, label: 'Volgende zender', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
+  { id: 'radio', key: 'n', shift: true, label: 'Radio aan of uit', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
+  { id: 'zender', key: 'n', label: 'Volgende zender', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
   { id: 'vorige-zender', key: 'n', alt: true, label: 'Vorige zender', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
   { id: 'zenderwiel', action: 'radiowiel', label: 'Zenders kiezen', group: 'radio', ctx: [...WV, ...WRIJ, ...WLUCHT, 'pigeon', 'train'] },
   { id: 'kleren', key: '6', label: 'Andere kleren', group: 'spelen', ctx: [...WV, ...WRIJ] },

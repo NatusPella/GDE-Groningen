@@ -11,7 +11,8 @@ import { isThemeActive } from '../theme.js';
 import { KEYS } from '../storagekeys.js';
 import { MIN_TRACK_S, normalizeTrack, pushHistory, pickJingle, STATION_NAME } from '../musicpick.js';
 import { channelById, pushLog } from '../radiochannels.js';
-import { pickChannelTrack, createSwitchFade } from '../radioswitch.js';
+import { pickChannelTrack, createSwitchFade, liveStart } from '../radioswitch.js';
+import { playTune } from '../sfx/radiotune.js';
 import { createMusicWatch } from '../musicwatch.js';
 import * as speech from '../speech.js';
 import { tickCutMusic, cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
@@ -60,9 +61,13 @@ let breakId = 0;
 let inBreak = false;
 let recordsSinceBreak = 0;
 const radioHolds = () => !radioOn;
+// F3q: wie de radio zelf aan- of uitzet hoort dat meteen (0,3 tot 0,5 s), niet de trage scènefade van anderhalve seconde
+const QUICK_FADE_S = 1.2;
+let quickFadeUntil = -1;
 export function setRadioOn(on) {
   const was = radioOn;
   radioOn = !!on;
+  if (radioOn !== was) quickFadeUntil = nowSec() + QUICK_FADE_S;
   if (radioOn && !was) freshPick = true;
   // off ends a break without the music; back on goes on with the next record
   if (!radioOn) { inBreak = false; breakId++; } else if (!was && gmusicStarted && !gmusicHeld && gmusicCurrentEl && gmusicCurrentEl.ended && !channelStale) advanceGmusicQueue();
@@ -124,8 +129,11 @@ function switchChannelNow() {
   gmusicAnnounceOnPlay = true;
   gmusicRetryAt = 0;
   el.gmusicCut = false;
-  try { el.currentTime = trackStart(el); } catch (e) { /* not seekable yet */ devWarn('radio', e); }
+  // F3q: de nieuwe zender liep al: het nummer begint ergens in het eerste deel, niet steeds bij de intro (radioswitch.js liveStart)
+  try { el.currentTime = el.gmusicTrack ? liveStart(el.gmusicTrack) : trackStart(el); } catch (e) { /* not seekable yet */ devWarn('radio', e); }
   if (fade) {
+    // F3q: een korte afstemzwiep (sfx/radiotune.js) over de wissel, door de muziekbus (volume, dempen en duck gelden)
+    if (playTune(ctx, musicBus)) tuneCount++;
     switchOldEl = prev;
     setElGain(el, 0);
     switchFade.begin(nowSec());
@@ -137,6 +145,7 @@ function switchChannelNow() {
   armGmusicQueue();
   playGmusicCurrent();
 }
+let tuneCount = 0;
 // each frame: the old record fades out while the new one fades in; then the old element stops
 function tickSwitchFade() {
   if (!switchFade.active()) return;
@@ -547,13 +556,19 @@ export function updateGMusic(dt, world) {
     cutAtMusicEnd(el);
   }
 
+  // F3q: staat de zenderkaart nog (radiocardui.js), dan komt de titel daarin en volgt er geen losse melding
+  if (pendingTrackAnnounce && announceSink) {
+    let taken = false;
+    try { taken = !!announceSink(pendingTrackAnnounce, trackArtist(pendingTrackAnnounce)); } catch (e) { devWarn('radio.announceSink', e); }
+    if (taken) pendingTrackAnnounce = null;
+  }
   if (pendingTrackAnnounce) {
     const night = radioProg.music === 'nachtstreek' && (!radioProg.channel || radioProg.channel === 'gmusic' || radioProg.channel === 'nachtstreek');
     // a channel notice (radiovehicle.js: 'channel · DJ' on getting in or switching) that is still up keeps its channel line: only the title and artist arrive
     const np0 = world.nowPlaying;
     const keep = np0 && np0.kind === 'zender' && world.time - np0.at < 12;
     world.nowPlaying = keep
-      ? { title: pendingTrackAnnounce, artist: trackArtist(pendingTrackAnnounce), station: np0.station, programme: '', kind: 'zender', at: world.time }
+      ? { title: pendingTrackAnnounce, artist: trackArtist(pendingTrackAnnounce), station: np0.station, programme: '', kind: 'zender', channel: np0.channel || radioChannelId, at: world.time }
       : { title: pendingTrackAnnounce, artist: (night ? 'Rikus draait: ' : '') + trackArtist(pendingTrackAnnounce), station: radioProg.stationName || STATION_NAME, programme: radioProg.name, at: world.time };
     pendingTrackAnnounce = null;
   }
@@ -567,7 +582,8 @@ export function updateGMusic(dt, world) {
   const duck = cutMusicActive() ? 0 : speech.musicDuck(); // in een cutscene stuurt de cutscenemix, niet de gespreksdemping erbij
   const ducked = duck > 0;
   const targetGain = scene ? 0 : GMUSIC_VOLUME + (GMUSIC_DUCK_VOLUME - GMUSIC_VOLUME) * duck;
-  const lerpRate = scene ? dt * 1.8 : gmusicFadingIn || gmusicHeld ? dt * 0.8 : dt * (ducked ? 1.5 : 0.8);
+  const quick = nowSec() < quickFadeUntil && !scenarioPlaying();
+  const lerpRate = quick ? dt * 6 : scene ? dt * 1.8 : gmusicFadingIn || gmusicHeld ? dt * 0.8 : dt * (ducked ? 1.5 : 0.8);
   musicState.gain += (targetGain - musicState.gain) * Math.min(1, lerpRate);
   if (!Number.isFinite(musicState.gain)) musicState.gain = targetGain;
   musicBus.gain.value = musicBusGain(getSettings(), musicState.gain) * stingDuckMul(dt) * cutMusicGain();
@@ -653,7 +669,7 @@ export function radioState() {
     started: gmusicStarted, held: gmusicHeld, suspended: gmusicSuspended, pending: gmusicPendingSince !== null,
     current: gmusicCurrentEl ? (gmusicCurrentEl.gmusicTitle || gmusicCurrentEl.gmusicJingleKey || '?') : null,
     paused: gmusicCurrentEl ? gmusicCurrentEl.paused : null, error: !!(gmusicCurrentEl && gmusicCurrentEl.error),
-    tracks: gmusicTracks.length, queue: gmusicQueue.length, history: gmusicHistory.slice(-8),
+    tracks: gmusicTracks.length, queue: gmusicQueue.length, history: gmusicHistory.slice(-8), tunes: tuneCount,
   };
 }
 
@@ -671,3 +687,6 @@ export function radioNowTrack() {
 export function radioCurrentTrackEl() {
   return gmusicCurrentEl;
 }
+// F3q: radio.js zet hier de zenderkaart neer; (title, artist) => true als de kaart de titel opnam (dan geen losse radiomelding)
+let announceSink = null;
+export function setRadioAnnounceSink(fn) { announceSink = typeof fn === 'function' ? fn : null; }

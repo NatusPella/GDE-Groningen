@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>F3q radio: voor en na</title>
+<style>
+body{font:15px/1.4 system-ui,sans-serif;margin:24px;background:#f4ecd8;color:#1d1b17}
+h1{margin:0 0 4px}p{max-width:70ch}
+table{border-collapse:collapse;margin:16px 0}td,th{border:2px solid #1d1b17;padding:4px 10px;text-align:left}
+.rij{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.rij img{width:100%;border:2px solid #1d1b17;display:block}
+h2{margin:28px 0 4px;font-size:17px}figcaption{font-size:13px;margin-top:4px}
+</style></head><body>
+<h1>F3q: zender wisselen (kwaliteitsronde 0.70, #1460)</h1>
+<p>Electron, 1600x900, stil, dezelfde auto en plek. Links de oude bouw (origin/main d66019d1b, wisselen met Shift+N), rechts branch fase3-radio (N kort). Gemeten door scripts/qa/radiokaart_beeld.mjs.</p>
+<table><tr><th>Meting</th><th>Voor</th><th>Na</th></tr>
+<tr><td>Kaart in beeld na de wissel</td><td>nooit (4 van 4 wissels: de melding wachtte op de dialoog)</td><td>4 van 4 wissels, 143 tot 329 ms na het begin van de tik</td></tr>
+<tr><td>Snel drie keer doortikken</td><td>geen kaart, drie idents</td><td>één kaart die meeschuift, één ident als je blijft</td></tr>
+<tr><td>Radiowiel</td><td>platte vakken, één icoon, geen vervaging</td><td>beeldmerken, vervaging, vertraging, gekozen vak schuift uit</td></tr>
+</table>
+<h2>Zender gewisseld (direct)</h2><div class="rij"><figure><img src="voor-2-kaart-direct.jpg" alt="voor: alleen het chipje bij de snelheidsmeter verandert; de melding wacht op het gesprek"><figcaption>Voor: alleen het chipje bij de snelheidsmeter verandert; de melding wacht op het gesprek</figcaption></figure><figure><img src="na-2-kaart-direct.jpg" alt="na: de zenderkaart staat er binnen 0,15 tot 0,33 s (incl. de tik)"><figcaption>Na: de zenderkaart staat er binnen 0,15 tot 0,33 s (incl. de tik)</figcaption></figure></div>
+<h2>Uitvergroot</h2><div class="rij"><figure><img src="voor-chip-zoom.jpg" alt="voor: het chipje (14 px, één muzieknoot voor elke zender)"><figcaption>Voor: het chipje (14 px, één muzieknoot voor elke zender)</figcaption></figure><figure><img src="na-kaart-zoom.jpg" alt="na: beeldmerk, frequentie en dj, naam, genre, de dj-regel en de schaal met naald"><figcaption>Na: beeldmerk, frequentie en dj, naam, genre, de dj-regel en de schaal met naald</figcaption></figure></div>
+<h2>Drie keer snel doorgetikt</h2><div class="rij"><figure><img src="voor-4-snel-doorgetikt.jpg" alt="voor: geen kaart"><figcaption>Voor: geen kaart</figcaption></figure><figure><img src="na-4-snel-doorgetikt.jpg" alt="na: één kaart die meeschuift naar de laatste zender"><figcaption>Na: één kaart die meeschuift naar de laatste zender</figcaption></figure></div>
+<h2>N vasthouden: het radiowiel</h2><div class="rij"><figure><img src="voor-5-wiel-open.jpg" alt="voor: platte vakken met hetzelfde icoon, wereld scherp"><figcaption>Voor: platte vakken met hetzelfde icoon, wereld scherp</figcaption></figure><figure><img src="na-5-wiel-open.jpg" alt="na: beeldmerken, vervaagde en vertraagde wereld, gekleurde ring om het midden"><figcaption>Na: beeldmerken, vervaagde en vertraagde wereld, gekleurde ring om het midden</figcaption></figure></div>
+<h2>Wiel: met de muis gemikt</h2><div class="rij"><figure><img src="voor-6-wiel-gemikt.jpg" alt="voor: vak kleurt geel"><figcaption>Voor: vak kleurt geel</figcaption></figure><figure><img src="na-6-wiel-gemikt.jpg" alt="na: vak kleurt geel en schuift naar buiten, het midden toont de zender"><figcaption>Na: vak kleurt geel en schuift naar buiten, het midden toont de zender</figcaption></figure></div>
+<p>Niet gemeten: het geluid (afstemzwiep, crossfade, nummer midden in het nummer). De run draait met --stil, dan start de muziek niet; de geluidsregels zijn met radioswitch_test en radiocard_test gedekt maar niet beluisterd.</p>
+</body></html>

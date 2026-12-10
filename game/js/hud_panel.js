@@ -3,6 +3,7 @@ import { setVisibleInterval } from './visibletimer.js';
 import { toggleChoice } from './difficulty.js';
 import { probe } from './hitchprobe.js';
 import { iconInner, icoon } from './icons.js';
+import { emblemSvg } from './channelemblems.js';
 import { wantedPhase, wantedStatus, wantedAnnounce } from './wantedstate.js';
 import { levelOf, cooldownOf, zoekBalkVulling, zoekTeller } from './wantedlevels.js';
 import { telStap, bewegingUit, MI } from './microinteractions.js';
@@ -1953,6 +1954,10 @@ function updateNowPlaying(dt, world) {
     els.nowPlaying.classList.remove('on');
     const prog = np.programme && np.programme !== np.title ? ' · ' + np.programme : '';
     setText(els.npStation, (np.station || 'G-Music') + prog);
+    // F3q: de melding (instappen, een nieuw nummer) draagt het beeldmerk van de zender, net als de zenderkaart en het wiel
+    const npIc = els.nowPlaying.querySelector('.np-ic');
+    const zb = np.channel ? 'zb:' + np.channel : 'muziek';
+    if (npIc && npIc.dataset.ic !== zb) { npIc.dataset.ic = zb; npIc.classList.toggle('np-ic--zb', !!np.channel); npIc.innerHTML = np.channel ? emblemSvg(np.channel, { size: 47 }) : icoon('muziek'); }
     setText(els.npTitle, np.title || '');
     setText(els.npArtist, np.artist || '');
   }
@@ -1999,11 +2004,12 @@ function updateChannelChip(dt, world) {
     setText(els.channelText, naam);
     els.channelChip.hidden = !naam;
   }
-  const ic = (r && r.icon) || 'muziek';
+  // F3q: het beeldmerk van de zender (channelemblems.js) als dat er is, anders het icoon
+  const ic = r && r.channel ? 'zb:' + r.channel : (r && r.icon) || 'muziek';
   if (ic !== els.channelIcon) {
     els.channelIcon = ic;
     const old = els.channelChip.querySelector('svg');
-    if (old) old.outerHTML = icoon(ic, { maat: 14 });
+    if (old) old.outerHTML = ic.startsWith('zb:') ? emblemSvg(r.channel, { size: 18 }) : icoon(ic, { maat: 14 });
   }
   if (r && naam && r.at !== els.channelAt) {
     els.channelAt = r.at;

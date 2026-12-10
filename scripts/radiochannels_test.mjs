@@ -186,13 +186,13 @@ const rows = listChannels(tracks, { found: [] }).map((s, i) => ({ ...s, active: 
 const html = channelPickerHtml(rows);
 ok((html.match(/data-channel="/g) || []).length === rows.length, 'elke zender in de lijst heeft een rij');
 ok(controleerToetsInKnop(html).length === 0, 'de knop Volgende zender heeft zijn toets in de knop');
-ok(/data-key="N"/.test(html) && (html.match(/data-gk="/g) || []).length >= 2, 'de knop toont Shift en N als glyphs');
+ok(/data-key="N"/.test(html) && (html.match(/data-gk="/g) || []).length >= 1 && !/glyphHtml\('SHIFT'\)/.test(read('game/js/radiokeuze.js')), 'de knop toont N als glyph (F3q: N is de volgende zender)');
 ok(!/Binnenkort/.test(html) && !/aria-disabled="true"/.test(html), 'de lijst heeft geen Binnenkort-rij: alleen zenders die er echt zijn');
 ok(!/ruis/.test(html), 'de geheime zender staat nog niet in de lijst');
 
 // 8. de bronnen: het spel gebruikt dit echt
 const radio = read('game/js/radio.js'); const audioRadio = read('game/js/audio/radio.js'); const pm = read('game/js/pausemenu.js');
-ok(/nk === 'next'\) stepChannel\(1\)/.test(radio) && /shift: w\.input\.isDown\('shift'\)/.test(radio), 'Shift+N kiest de volgende zender (radiocontrol.js createNKey)');
+ok(/act === 'volgende'\) stepChannel\(1\)/.test(radio) && /tapAction\(nk, on\)/.test(radio) && /shift: w\.input\.isDown\('shift'\)/.test(radio), 'N kort kiest de volgende zender, Shift+N zet aan of uit (radiocontrol.js createNKey, radiocard.js tapAction)');
 ok(/radioChannel: 'gde-radio-zender'/.test(read('game/js/storagekeys.js')), 'de keuze heeft een eigen opslagsleutel');
 const switchSrc = read('game/js/radioswitch.js');
 ok(/pickChannelTrack\(\{ channelId: radioChannelId/.test(audioRadio) && /log: gmusicLog/.test(audioRadio) && /channelTracks\(z, tracks\)/.test(switchSrc) && /recentIds\(log/.test(switchSrc), 'audio/radio.js draait uit de pool van de zender met de minutenregel (radioswitch.js)');

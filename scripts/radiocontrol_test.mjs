@@ -87,38 +87,38 @@ ok(JSON.stringify(W.itemKeys({ key: 'n', shift: true })) === JSON.stringify({ do
 // --- 3. kort en lang drukken op N ---------------------------------------------------------------------------------------------------------
 {
   const k = createNKey();
-  // kort: de radio gaat bij het loslaten om, één keer
+  // kort: bij het loslaten de volgende zender, één keer (F3q; daarvoor was kort aan of uit)
   const uit = [];
   uit.push(k.step({ pressed: true, down: true, dt: 0.016 }));
   for (let i = 0; i < 5; i++) uit.push(k.step({ down: true, dt: 0.016 }));
   uit.push(k.step({ down: false, dt: 0.016 }));
-  ok(uit.filter(Boolean).join() === 'toggle' && uit[uit.length - 1] === 'toggle', 'een korte druk is één keer aan of uit, bij het loslaten', uit);
+  ok(uit.filter(Boolean).join() === 'next' && uit[uit.length - 1] === 'next', 'een korte druk is één keer de volgende zender, bij het loslaten', uit);
   // lang: het wiel, één keer, en loslaten zet de radio niet om
   const lang = [];
   lang.push(k.step({ pressed: true, down: true, dt: 0.016 }));
   for (let i = 0; i < 60; i++) lang.push(k.step({ down: true, dt: 0.016 }));
   lang.push(k.step({ down: false, dt: 0.016 }));
   lang.push(k.step({ down: false, dt: 0.016 }));
-  ok(lang.filter(Boolean).join() === 'wheel', 'een lange druk opent het wiel één keer en zet de radio niet om', lang.filter(Boolean));
+  ok(lang.filter(Boolean).join() === 'wheel', 'een lange druk opent het wiel één keer en gaat niet ook een zender verder', lang.filter(Boolean));
   // net onder de houdtijd is nog kort
   const grens = [];
   grens.push(k.step({ pressed: true, down: true, dt: 0.016 }));
   for (let i = 0; i < 20; i++) grens.push(k.step({ down: true, dt: 0.016 }));
   grens.push(k.step({ down: false, dt: 0.016 }));
-  ok(grens.filter(Boolean).join() === 'toggle', 'onder de houdtijd (0,4 s) is het nog een korte druk', grens.filter(Boolean));
+  ok(grens.filter(Boolean).join() === 'next', 'onder de houdtijd (0,4 s) is het nog een korte druk', grens.filter(Boolean));
   ok(Math.abs(C.WHEEL_HOLD_MS - 400) < 1, 'de houdtijd is die van het acties-wiel (400 ms)');
   // Shift en Alt: meteen, ook bij vasthouden maar één keer
   const sh = [k.step({ pressed: true, down: true, shift: true, dt: 0.016 })];
   for (let i = 0; i < 60; i++) sh.push(k.step({ down: true, shift: true, dt: 0.016 }));
   sh.push(k.step({ down: false, shift: true, dt: 0.016 }));
-  ok(sh.filter(Boolean).join() === 'next', 'Shift+N is meteen de volgende zender, één keer', sh.filter(Boolean));
+  ok(sh.filter(Boolean).join() === 'toggle', 'Shift+N zet de radio meteen aan of uit, één keer', sh.filter(Boolean));
   ok(k.step({ pressed: true, down: true, alt: true, dt: 0.016 }) === 'prev', 'Alt+N is meteen de vorige zender');
   k.step({ down: false });
   // een menu houdt de toets tegen en wist wat er liep
   k.step({ pressed: true, down: true, dt: 0.016 });
   ok(k.step({ down: true, blocked: true, dt: 1 }) === null && k.step({ down: false, dt: 0.016 }) === null, 'een geblokkeerde toets (menu, filmpje) doet niets bij het loslaten');
   // een pad dat de toets in één beeld indrukt en loslaat (de D-pad-tik van het acties-wiel, 90 ms): kort
-  ok(k.step({ pressed: true, down: false, dt: 0.016 }) === 'toggle', 'een druk die in hetzelfde beeld los is, is kort');
+  ok(k.step({ pressed: true, down: false, dt: 0.016 }) === 'next', 'een druk die in hetzelfde beeld los is, is kort');
 }
 
 // --- 4. Samen spelen: de bestuurder kiest, een passagier volgt -----------------------------------------------------------------------------
@@ -143,11 +143,11 @@ const SOORTEN = ['foot', 'hengelen', 'vehicle', 'vehicleManual', 'bus', 'skutsje
 for (const ctx of SOORTEN) for (const samen of [false, true]) {
   const r = radioPaths(ctx, samen);
   ok(r && r.toggle, `${ctx}${samen ? ' (Samen)' : ''}: radio aan of uit is op het pad te bereiken`, r);
-  ok(r && r.next === 'acties-wiel', `${ctx}${samen ? ' (Samen)' : ''}: de volgende zender is op het pad te bereiken`, r);
+  ok(r && (r.next === 'acties-wiel' || r.next === 'up'), `${ctx}${samen ? ' (Samen)' : ''}: de volgende zender is op het pad te bereiken`, r);
   ok(r && r.prev === 'acties-wiel', `${ctx}${samen ? ' (Samen)' : ''}: de vorige zender is op het pad te bereiken`, r);
   ok(r && r.dial.length > 0, `${ctx}${samen ? ' (Samen)' : ''}: het zenderwiel is op het pad te bereiken`, r);
 }
-ok(radioPaths('foot').toggle === 'up' && radioPaths('foot').dial.includes('houd up'), 'te voet: D-pad omhoog is de radio, vasthouden het wiel');
+ok(radioPaths('foot').next === 'up' && radioPaths('foot').dial.includes('houd up') && radioPaths('foot').toggle === 'acties-wiel', 'te voet: D-pad omhoog is de volgende zender, vasthouden het wiel; aan of uit in het acties-wiel');
 ok(radioPaths('foot', true).toggle === 'acties-wiel', 'te voet in een sessie is D-pad omhoog bij de groep: de radio zit dan in het wiel');
 ok(radioPaths('vehicle').toggle === 'acties-wiel' && radioPaths('vehicle').dial.join() === 'acties-wiel', 'in een auto: alles via het acties-wiel (er is geen vrije knop, #495)');
 ok(radioPaths('menu') === null || radioPaths('menu').next === null, 'in een menu is er geen wiel (de zenderlijst staat in Instellingen > Geluid)');
