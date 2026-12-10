@@ -24,5 +24,10 @@ export function freeSwapBlock({ coop = false, busy = false, busyWhy = null, acti
   return '';
 }
 
+// F3g (0.70): is this a real Samen-spelen session? A solo game also runs a hub as host (coopsolo.js: coopRole 'host' with coopSolo),
+// so friends can join; with !w.coopRole {B} did nothing in an ordinary game and the hint never came. A session is coopNet without
+// coopSolo (controls.js isSamenSessie), or a guest.
+export const inSamenSessie = (w) => !!(w && ((w.coopNet && !w.coopSolo) || w.coopRole === 'client'));
+
 // The other one of the duo; an unknown character becomes Tammo.
 export const otherOfDuo = (character) => (character === 'tammo' ? 'anita' : 'tammo');
