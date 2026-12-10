@@ -284,9 +284,11 @@ export function buildingOffer(osm) {
   const kind = BZ.classifyBuilding(row, null);
   const town = townOf(row.x, row.y);
   const mine = Z.ownsBuilding(getBezit(), osm);
-  const ex = mine ? null : FX.excluded(row, exclusionContext());
+  const claim = mine ? null : claimLookup(buildingKey(osm));             // Samen spelen (G4): een medespeler kocht dit pand in deze sessie
+  const ex = mine || claim ? null : FX.excluded(row, exclusionContext());
   const price = mine ? 0 : BZ.businessPrice(row, kind, town, Z.ownedCount(getBezit()));
-  return { osm, row, kind, town, price, mine, forSale: !mine && !ex && price > 0, reason: mine ? 'Van jou' : ex ? ex.reason : price > 0 ? '' : 'Geen prijs bekend voor dit pand.' };
+  return { osm, row, kind, town, price, mine, claim, forSale: !mine && !claim && !ex && price > 0,
+    reason: mine ? 'Van jou' : claim ? `Verkocht aan ${claim.name}` : ex ? ex.reason : price > 0 ? '' : 'Geen prijs bekend voor dit pand.' };
 }
 // De panden dichtbij een punt, met aanbod (voor het tabblad Bedrijven).
 export function buildingsNear(x, y, r = 250, max = 12) {
@@ -294,23 +296,28 @@ export function buildingsNear(x, y, r = 250, max = 12) {
   return index.buildings.near(x, y, r).map((b) => ({ b, d: Math.hypot(b.x - x, b.y - y) })).sort((a, c) => a.d - c.d).slice(0, max).map((e) => ({ ...buildingOffer(e.b.osm), dist: Math.round(e.d) }));
 }
 export function koopPand(w, osm) {
+  if (coopEnsure) { try { coopEnsure(w); } catch (e) { devWarn('bezitlive', e); } }   // Samen spelen: het transport van de claims staat klaar voor de koop
   if (!branchOpen('business')) return { ok: false, why: 'dicht', text: branchClosedText('business') };
   const o = buildingOffer(osm);
   if (!o) return { ok: false, why: 'onbekend', text: 'Dit pand is niet gevonden.' };
+  if (o.claim) return { ok: false, why: 'geclaimd', text: o.reason };
   if (!o.forSale) return { ok: false, why: 'niet-te-koop', text: o.reason || 'Dit pand is niet te koop.' };
   const farm = getBoerderij();
   const r = BZ.buyBusiness(getBezit(), o.row, o.kind, o.town, Math.floor(farm.uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: buyFailText(r) };
   noteMoney('Bezit'); w.money -= r.cost;
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal)
+  claimSend({ id: buildingKey(osm), action: 'claim' });                  // Samen spelen: wie eerst bij de host is, heeft het pand (bezitcoop.js)
   markeer();
   try { unlockAchievement(w, 'bz_winkel'); } catch (e) { devWarn('bezitlive', e); }
   return { ok: true, cost: r.cost, text: `Pand gekocht voor ${euro(r.cost)}.` };
 }
 export function verkoopPand(w, osm) {
+  if (coopEnsure) { try { coopEnsure(w); } catch (e) { devWarn('bezitlive', e); } }
   const r = Z.sellBuilding(getBezit(), osm);
   if (!r.ok) return { ...r, text: 'Dit pand is niet van jou.' };
   CH.pruneBindings(getBezit(), refInfo);
+  claimSend({ id: buildingKey(osm), action: 'release' });
   noteMoney('Verkoop'); w.money += r.refund; markeer();
   return { ok: true, refund: r.refund, text: `Verkocht voor ${euro(r.refund)}.` };
 }
@@ -877,6 +884,18 @@ export function releaseLostClaim(w, id) {
   return { ok: true, refund, text: 'Een medespeler was net eerder: je geld is terug.' };
 }
 
+// Samen spelen (G4): een medespeler kocht hetzelfde pand net eerder (claim 'pd:<osm>'). Het pand gaat terug en je krijgt de volle koopprijs terug, niet de verkoopwaarde; nooit verlies.
+export function releaseLostBuilding(w, key) {
+  const osm = buildingOfClaim(key), b = getBezit();
+  if (osm === null || !Z.ownsBuilding(b, osm)) return { ok: false };
+  const refund = Math.max(0, Math.round((b.bstate[osm] && b.bstate[osm].p) || 0));
+  b.buildings.delete(osm); delete b.bstate[osm];
+  b.totals.earned += refund;
+  CH.pruneBindings(b, refInfo);
+  noteMoney('Verkoop'); w.money += refund; markeer();
+  return { ok: true, refund, text: 'Een medespeler kocht dit pand net eerder: je geld is terug.' };
+}
+
 // Een standplaats waar een medespeler net eerder was (claim 'sp:<plek>'): je vergunning gaat terug, je wagen staat weer thuis en je krijgt wat je betaalde terug; nooit verlies.
 export function releaseLostSpot(w, key) {
   const spot = SPT.spotOfClaim(key), S = snackState();
@@ -891,7 +910,7 @@ export function releaseLostSpot(w, key) {
 
 // Samen spelen aanzetten voor deze sessie: claims bijhouden en doorsturen via send(msg) (het transport staat in de netlaag, nog te koppelen aan een EXTRA-bericht).
 // Geeft { receive(w, msg), snapshot(), drop(id), stop() }; zonder sessie blijft alles in je eigen spel.
-import { createClaims, PARCEL_RE } from './bezitcoop.js';
+import { createClaims, PARCEL_RE, PER_PLAYER_BUILDINGS, buildingKey, buildingOfClaim } from './bezitcoop.js';
 import { devWarn } from './devwarn.js';
 export function attachCoop(w, selfId, name, color, send) {
   const claims = createClaims(selfId);
@@ -902,6 +921,8 @@ export function attachCoop(w, selfId, name, color, send) {
   try {
     for (const id of Z.parcelIds(getBezit())) { const p = getBezit().parcels[id]; if (p && !p.lg && PARCEL_RE.test(id)) { claims.apply({ id, action: 'claim', from: selfId, name, color, t: 0 }); preowned.add(id); } }
     for (const spot of SPT.heldIds(snackState().permits, calToday())) { const key = SPT.claimKey(spot); claims.apply({ id: key, action: 'claim', from: selfId, name, color, t: 0 }); preowned.add(key); }
+    // je panden en woningen (G4): de eerste PER_PLAYER_BUILDINGS, zoals een medespeler ze bij aansluiten van je aanneemt
+    for (const osm of [...getBezit().buildings].slice(0, PER_PLAYER_BUILDINGS)) { const key = buildingKey(osm); if (claims.apply({ id: key, action: 'claim', from: selfId, name, color, t: 0 }).ok) preowned.add(key); }
   } catch (e) { devWarn('bezitlive', e); }
   setClaimLookup((id) => claims.lookup(id));
   const announce = (m, t = Date.now()) => { const full = { ...m, from: selfId, name, color, t }; claims.apply(full); if (m.action === 'release') preowned.delete(m.id); if (typeof send === 'function') send(full); return full; };
@@ -910,7 +931,7 @@ export function attachCoop(w, selfId, name, color, send) {
   return {
     claims,
     announce,                                                              // een claim of loslating van deze speler melden (met een eigen tijd voor tests)
-    receive(world, msg) { const r = claims.apply(msg); if (r.lost && preowned.has(msg.id)) r.lost = false; if (r.lost) { const b = SPT.spotOfClaim(msg.id) ? releaseLostSpot(world, msg.id) : releaseLostClaim(world, msg.id); if (b.ok && world.addMessage) world.addMessage(b.text, 4); } return r; },
+    receive(world, msg) { const r = claims.apply(msg); if (r.lost && preowned.has(msg.id)) r.lost = false; if (r.lost) { const b = SPT.spotOfClaim(msg.id) ? releaseLostSpot(world, msg.id) : buildingOfClaim(msg.id) !== null ? releaseLostBuilding(world, msg.id) : releaseLostClaim(world, msg.id); if (b.ok && world.addMessage) world.addMessage(b.text, 4); } return r; },
     snapshot: () => claims.snapshot(),
     drop: (id) => claims.drop(id),
     stop() { setClaimLookup(null); setClaimSend(null); claims.clear(); if (w) w.bezitClaims = null; },
