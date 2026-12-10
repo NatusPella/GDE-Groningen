@@ -122,7 +122,9 @@ function faseStatisch(ctx) {
 
   // De ketenaudit van het verhaal (#1121): elke stap bereikbaar vanaf een nieuw spel, een uitgang, vlaggen eerder gezet, scenes aanwezig; de wereldcontrole slaat over zonder wereld.
   {
-    const ka = runStep('verhaal_keten_audit', process.execPath, ['scripts/verhaal_keten_audit.mjs', `--json=${path.join(d, 'verhaal-keten.json')}`], { ms: 10 * 60e3, logDir: d });
+    // De wereldcontroles (plekken op de kaart) lezen GAME_WORLD of game/world; een release heeft alleen de gestagede wereld
+    // (desktop/build/game/world, geen game/world-koppeling: zie RELEASEN.md), dus geef de gevonden wereld mee (proef 10-12, #1460).
+    const ka = runStep('verhaal_keten_audit', process.execPath, ['scripts/verhaal_keten_audit.mjs', `--json=${path.join(d, 'verhaal-keten.json')}`], { ms: 10 * 60e3, logDir: d, env: wereldMap() ? { GAME_WORLD: wereldMap() } : {} });
     items.push({ naam: 'ketenaudit van het verhaal (opening tot aftitels)', status: ka.code === 0 ? 'PASS' : 'FAIL', code: ka.code === 0 ? 0 : 1, secs: ka.secs, detail: ka.code === 0 ? '' : (ka.out.split(/\r?\n/).filter((l) => /^FAIL/.test(l)).slice(0, 3).join(' | ') || MELDING(ka)) });
   }
 

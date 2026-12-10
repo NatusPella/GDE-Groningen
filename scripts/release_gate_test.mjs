@@ -134,5 +134,13 @@ for (const stuk of ['# Releasegate', 'Uitslag', 'Plan', 'Wat nu', 'Bewijs', STAG
 ok(beschrijfPlan(planUi).some((r) => /^static: nodig/.test(r)), 'planbeschrijving noemt static nodig');
 ok(beschrijfPlan(null).length === STAGES.length, 'planbeschrijving werkt ook zonder plan');
 
+// De ketenaudit van het verhaal krijgt in de gate de gevonden wereld mee (GAME_WORLD): een release heeft alleen
+// desktop/build/game/world, en zonder die variabele sloeg de wereldcontrole stil over (proef 10-12, #1460).
+{
+  const bron = (await import('node:fs')).readFileSync(new URL('./release_gate.mjs', import.meta.url), 'utf8');
+  const regel = bron.split(/\r?\n/).find((l) => l.includes("runStep('verhaal_keten_audit'")) || '';
+  ok(regel.includes('GAME_WORLD: wereldMap()'), 'de gate geeft de wereld mee aan verhaal_keten_audit');
+}
+
 console.log(fails ? `${fails} FAIL` : 'release_gate_test ok');
 process.exit(fails ? 1 : 0);
