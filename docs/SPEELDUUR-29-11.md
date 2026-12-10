@@ -242,7 +242,7 @@ Alle voertuigen met een prijs samen: 67315 euro; de twaalf vaste percelen samen:
 | Alle 66 buurten bezoeken (wijkintocht) | 0,6 / 1,2 / 1,9 | 1,7 / 3,3 / 5,5 | wijkintocht.js; 3 min per buurt incl. rijden |
 | Herkenningsalbum (574 punten) | 0,5 / 1 / 1,8 | 3,8 / 8,6 / 15,3 | herkenningspunten.js; per punt rijden of lopen, kijken en vastleggen |
 | Alle 29 vissoorten vangen | 0,6 / 1,2 / 2,2 | 1,9 / 3,9 / 7,3 | visdata.js; zeldzame soorten wachten op weer, water en tijd van de dag |
-| Prestaties die niet bij de blokken hierboven horen | 0,8 / 1,6 / 3,2 | 2 / 4 / 8 | achievements.js: 253 prestaties, de meeste overlappen met de blokken hierboven; dit is de rest (wapens, politie, sociaal, stunts) |
+| Prestaties die niet bij de blokken hierboven horen | 0,8 / 1,6 / 3,2 | 2 / 4 / 8 | achievements.js: 254 prestaties, de meeste overlappen met de blokken hierboven; dit is de rest (wapens, politie, sociaal, stunts) |
 | **Totaal** | **22,5 / 34,3 / 56,4** | **129,1 / 191,6 / 303,7** | |
 
 ### Totalen (uren)

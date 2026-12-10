@@ -13,6 +13,7 @@
 import { deathFine } from './economy.js';
 import { scaleFine } from './difficulty.js';
 import { noteMoney } from './finance.js';
+import { devWarn } from './devwarn.js';
 
 export const NEER_S = 4;              // s dat een neergegane gast ligt voor hij bij de groep opstaat
 export const TERUGVAL_S = 10;         // s: hoort de gast niets van de host, dan staat hij zelf op (oude host)
@@ -118,7 +119,7 @@ export function gastSchade(world, n, stuur) {
   world.health = 0;
   world.coopNeer = { t: world.time || 0 };
   if (world.addMessage) world.addMessage('DOOD', 3.5);
-  try { if (stuur) stuur({ k: 'neer' }); } catch (e) { /* de verbinding is er even niet: de terugval zet hem overeind */ }
+  try { if (stuur) stuur({ k: 'neer' }); } catch (e) { /* de verbinding is er even niet: de terugval zet hem overeind */ devWarn('coopgastneer', e); }
   return true;
 }
 

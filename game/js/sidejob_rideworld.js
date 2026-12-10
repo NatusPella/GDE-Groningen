@@ -21,6 +21,7 @@ import { buildingStops, farmChain, nearestOfType, FARM_TYPES, SCHOOL_TYPES, FACT
 import { animatePersonWalk } from './models3d_people.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
+import { devWarn } from './devwarn.js';
 
 const grond = (map, x, y) => { try { return (map.groundHeightAt && map.groundHeightAt(x, y, 0)) || 0; } catch (e) { return 0; } };
 function zet(c, mesh, x, y, hoek = 0, z = 0) {
@@ -343,7 +344,7 @@ export function ritUit(c) {
   taxiUit(c);
   const d = c.data || {};
   const W = RIT_WERELD[c.job && c.job.id];
-  if (W && W.stop) { try { W.stop(c, d); } catch (e) { /* tidy-up only */ } }
+  if (W && W.stop) { try { W.stop(c, d); } catch (e) { /* tidy-up only */ devWarn('sidejob_rideworld', e); } }
   for (const k of d.kinderen || []) releaseRideProp(k.mesh);
   for (const g of [...(d.bussen || []), ...(d.gevallen || [])]) releaseRideProp(g);
 }
@@ -355,7 +356,7 @@ export function ritRekwisieten() {
     const W = RIT_WERELD[c.job && c.job.id];
     if (!W || !W.rekwisieten) continue;
     // ids per player: two players on the same ride do not share a prop
-    try { for (const r of W.rekwisieten(c)) uit.push({ ...r, id: ((r.id | 0) + (c.owner | 0) * 4096) & 0xffff }); } catch (e) { /* a prop list never stops the ride */ }
+    try { for (const r of W.rekwisieten(c)) uit.push({ ...r, id: ((r.id | 0) + (c.owner | 0) * 4096) & 0xffff }); } catch (e) { /* a prop list never stops the ride */ devWarn('sidejob_rideworld', e); }
   }
   return uit;
 }

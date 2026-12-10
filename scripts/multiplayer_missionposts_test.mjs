@@ -62,6 +62,9 @@ const gast = (slot, [x, y]) => ({ slot, x, y, status: 'voet', zichtbaar: true })
 // start de opdracht in de eerste bolwerkstap (zoals een hervatting)
 function begin(w) {
   assert.ok(index() >= 0, 'het proefbeleg bestaat');
+  // Sinds 8f7e9a19c (#1485) gooien meel, duiven en karton op de bolwerken (fireworks: een treffer kost 2 s, op een willekeurig
+  // moment). Deze test meet de verdeling over de spelers, niet het ontwijken: zonder die worpen is de vlagtijd vast (8 s).
+  for (const s of stappen()) if (s.posten === 'bolwerken') delete s.fireworks;
   assert.equal(M.missionDebug.hervat(w, index(), eerste()), true);
   assert.equal(M.missionDebug.state().stage, eerste());
 }
@@ -85,12 +88,12 @@ t('alleen: de oude volgorde, elk bolwerk na elkaar', () => {
   zet(w.player, BW[0]);
   tikt(w, 3);
   assert.equal(stap(), eerste() + 1, 'bij het eerste bolwerk wacht de vlag');
-  tikt(w, 4);
-  assert.equal(stap(), eerste() + 2, 'na 6 s staat de eerste vlag, het tweede bolwerk is nog niet bereikt');
+  tikt(w, 6);
+  assert.equal(stap(), eerste() + 2, 'na 8 s staat de eerste vlag, het tweede bolwerk is nog niet bereikt');
   tikt(w, 5);
   assert.equal(stap(), eerste() + 2, 'zonder te lopen gaat er niets verder');
   zet(w.player, BW[1]);
-  tikt(w, 8);
+  tikt(w, 10);
   assert.equal(stap(), eerste() + 4);
   assert.ok(!w.meldingen.some((m) => /Jij neemt/.test(m)), 'alleen: geen rollen');
 });
@@ -108,11 +111,11 @@ t('twee spelers: de twee bolwerken gaan tegelijk, in ongeveer de tijd van een vl
   const w = wereld({ gasten: [g1], meedoen: [1] });
   begin(w);
   zet(w.player, BW[0]);
-  tikt(w, 8); // een vlag duurt 6 s
-  assert.ok(stap() >= eerste() + 4, `beide eerste vlaggen staan na ~7 s (stap ${stap() - eerste()})`);
+  tikt(w, 10); // een vlag duurt 8 s (8f7e9a19c, #1485)
+  assert.ok(stap() >= eerste() + 4, `beide eerste vlaggen staan na ~9 s (stap ${stap() - eerste()})`);
   assert.equal(stap(), eerste() + 4, 'nu wacht het derde bolwerk');
   zet(w.player, BW[2]);
-  tikt(w, 9);
+  tikt(w, 11);
   assert.ok(stap() > eerste() + 5, 'het derde bolwerk is klaar en het verhaal gaat door naar de poort');
   assert.equal(M.missionDebug.state().phase, 'active');
 });
@@ -121,15 +124,15 @@ t('drie spelers: alle drie de bolwerken in ongeveer een vlag', () => {
   const w = wereld({ gasten: [gast(1, BW[1]), gast(2, BW[2])], meedoen: [1, 2] });
   begin(w);
   zet(w.player, BW[0]);
-  tikt(w, 10);
-  assert.ok(stap() >= naarPoort(), `na ~10 s staat iedereen bij de poortstap (stap ${stap() - eerste()} van ${naarPoort() - eerste()})`);
+  tikt(w, 12);
+  assert.ok(stap() >= naarPoort(), `na ~12 s staat iedereen bij de poortstap (stap ${stap() - eerste()} van ${naarPoort() - eerste()})`);
 });
 
 t('vier spelers: de vierde helpt bij een bolwerk en niemand blokkeert', () => {
   const w = wereld({ gasten: [gast(1, BW[1]), gast(2, BW[2]), gast(3, BW[0])], meedoen: [1, 2, 3] });
   begin(w);
   zet(w.player, BW[0]);
-  tikt(w, 10);
+  tikt(w, 12);
   assert.ok(stap() >= naarPoort());
 });
 
@@ -154,13 +157,13 @@ t('wegvallen: de overblijver maakt de bolwerken af, zonder te hangen', () => {
   tikt(w, 3); // alle drie 3 s
   w.coopMeespelers = () => []; // beide gasten vallen weg
   w.coopPartners.length = 0; ververs(w, 0);
-  tikt(w, 4); // het eerste bolwerk is klaar, de gastheer staat er nog
+  tikt(w, 6); // het eerste bolwerk is klaar (8 s), de gastheer staat er nog
   assert.ok(stap() >= eerste() + 2, 'de eerste vlag staat');
   zet(w.player, BW[1]);
-  tikt(w, 10);
+  tikt(w, 12);
   assert.ok(stap() >= eerste() + 4, 'het tweede bolwerk gaat ook');
   zet(w.player, BW[2]);
-  tikt(w, 12);
+  tikt(w, 14);
   assert.ok(stap() >= naarPoort(), 'en het derde: de opdracht loopt door');
   assert.equal(M.missionDebug.state().phase, 'active');
 });
@@ -169,7 +172,7 @@ t('een nieuwe poging begint zonder de posten van de vorige', () => {
   const w = wereld({ gasten: [gast(1, BW[1])], meedoen: [1] });
   begin(w);
   zet(w.player, BW[0]);
-  tikt(w, 8);
+  tikt(w, 10);
   assert.equal(stap(), eerste() + 4);
   M.missionDebug.lose(w);
   assert.notEqual(M.missionDebug.state().phase, 'active');

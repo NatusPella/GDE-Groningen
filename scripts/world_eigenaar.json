@@ -157,6 +157,14 @@
     "ambientAircraft": {
       "eigenaar": "game/js/ambientaircraftrun.js",
       "notitie": "ambientaircraftrun.js rekent elk beeld uit welke toestellen er zijn en zet ze in de lijst; ambientaircraft3d.js en sfx/aircraft.js lezen alleen (alleen lokaal, niets over het net)."
+    },
+    "bootWarming": {
+      "eigenaar": "game/js/main.js",
+      "notitie": "main.js zet hem tijdens het opstartscherm aan en uit (S9, kwaliteitsronde 0.70); scene3d.js en parkedcars.js lezen hem."
+    },
+    "coopNeer": {
+      "eigenaar": "game/js/coopgastneer.js",
+      "notitie": "coopgastneer.js legt de gast neer en zet hem weer overeind (#1486)."
     }
   },
   "uitzonderingen": [
@@ -1832,6 +1840,41 @@
       "max": 1,
       "reden": "de waarschuwingsbel van een fatbike die aankomt: meldt een geluidsevent in de lijst die audio.js leegt (de lijst heeft geen eigen API, zoals de andere sfx-haken)",
       "issue": "#1155"
+    },
+    {
+      "veld": "armor",
+      "bestand": "game/js/coopgastneer.js",
+      "max": 2,
+      "reden": "de gast loopt schade van de host in zijn eigen spel af (eerst het pantser) en staat met 0 pantser weer op; player.js draait bij een gast niet voor schade van de host",
+      "issue": "#1486"
+    },
+    {
+      "veld": "health",
+      "bestand": "game/js/coopgastneer.js",
+      "max": 4,
+      "reden": "de gast loopt schade van de host af tot 0 en staat met volle gezondheid weer op (ook de terugval na 10 s)",
+      "issue": "#1486"
+    },
+    {
+      "veld": "money",
+      "bestand": "game/js/coopgastneer.js",
+      "max": 1,
+      "reden": "past het saldo aan buiten economy.js om: de boete bij neergaan met sterren in het eigen spel van de gast (deathFine, S1)",
+      "issue": "#1486"
+    },
+    {
+      "veld": "money",
+      "bestand": "game/js/dierenhoek.js",
+      "max": 1,
+      "reden": "past het saldo aan buiten economy.js om: de opbrengst van een verkocht dier uit de dierenhoek",
+      "issue": "#1463"
+    },
+    {
+      "veld": "camYaw",
+      "bestand": "game/js/explorationlive.js",
+      "max": 2,
+      "reden": "zet de camerahoek: de korte rondblik bij een uitkijkpunt en terug naar de beginhoek",
+      "issue": "#498"
     }
   ]
 }

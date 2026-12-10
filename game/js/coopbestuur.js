@@ -127,7 +127,7 @@ const PROXY_BASIS = Object.freeze({
   enterVehicle(v, world) { return haken.enter ? haken.enter(this, v, world) : undefined; },
   exitVehicle(map, world, thrown) { return haken.exit ? haken.exit(this, map, world, thrown) : undefined; }, // een motor die zijn rijder afgooit
   driveVehicle(dt, input, map, world) { return haken.drive ? haken.drive(this, dt, input, map, world) : undefined; },
-  diveOut() {}, ejectIntoWater() {}, enterSwim() {}, blownOut() {}, // de eigen tuimeling, plons en zwem van de gast: zijn eigen spel
+  diveOut() {}, ejectIntoWater() {}, enterSwim() {}, leaveWater() {}, blownOut() {}, // de eigen tuimeling, plons en zwem van de gast: zijn eigen spel
 });
 
 // De toestand die player.js op het lichaam dat hij bestuurt leest of schrijft: dezelfde velden en dezelfde beginwaarden
@@ -136,7 +136,7 @@ const PROXY_BASIS = Object.freeze({
 function maakProxy(world, slot, l, v) {
   return Object.assign(Object.create(PROXY_BASIS), {
     coopSlot: slot, x: v.x, y: v.y, angle: v.angle || 0, vx: 0, vy: 0, z: 0, vz: 0, gz: l.gz || 0, radius: l.radius || 0.4, inVehicle: null,
-    water: null, swimming: false, swimTilt: 0, waterTime: 0, crouching: false, climb: null, climbSpot: null, climbScanAt: 0,
+    water: null, swimming: false, swimTilt: 0, waterTime: 0, crouching: false, climb: null, climbSpot: null, climbScanAt: 0, canClimbOut: false,
   });
 }
 

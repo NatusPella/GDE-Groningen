@@ -153,7 +153,7 @@ t('laat(): een gast die al koos wordt niet nogmaals gevraagd; een verplichte rol
   const st = M.maakMeedoen();
   assert.equal(M.laat(st, 2), null, 'zonder opdracht');
   M.begin(st, 'x', [1]);
-  assert.deepEqual(M.laat(st, 2), { slot: 2, verplicht: false, sec: 10 }); assert.equal(st.keuze[2], 'wacht');
+  assert.deepEqual(M.laat(st, 2), { slot: 2, verplicht: false, sec: 20 }); // 20 s sinds ce774fa0c assert.equal(st.keuze[2], 'wacht');
   M.antwoord(st, 2, true); assert.equal(M.laat(st, 2), null);
   assert.equal(M.laat(st, 1) !== null, true, 'wie nog wacht krijgt de uitnodiging opnieuw (bijvoorbeeld na opnieuw aansluiten)');
   const v = M.laat(st, 1, { presence: 'beide' }); assert.equal(v.verplicht, true); assert.equal(st.keuze[1], 'verplicht'); assert.equal(M.laat(st, 1), null);

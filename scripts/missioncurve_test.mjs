@@ -56,7 +56,7 @@ t('de uitschieters hebben een rustpunt of kortere houd-momenten', () => {
   assert.match(a4, /time: 12, ticks: \['Het eerste kanon/);
   assert.match(defs, /radius: 9, time: 22, mode: 'foot'/, 'M26: de vuurwerkhold is 22 s');
   const holds = [...a6.matchAll(/kind: 'hold'[^}]*time: (\d+)/g)].map((m) => Number(m[1]));
-  assert.deepEqual(holds.slice(-3), [6, 6, 6], 'M30: drie bolwerken van 6 s');
+  assert.deepEqual(holds.slice(-3), [8, 8, 8], 'M30: drie bolwerken van 8 s (sinds 8f7e9a19c: meel, duiven en karton maken de vlag een spel, #1485)');
 });
 
 console.log(`missioncurve_test: ${n}/${n} ok`);

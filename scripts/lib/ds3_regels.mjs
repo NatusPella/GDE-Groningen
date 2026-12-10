@@ -273,8 +273,10 @@ export function telBestand(f, src) {
     if (/backdrop-filter\s*:\s*(?!none)/.test(k)) glas++;
     // een zacht verloop (glans of schaduwvlak); een rasterstip, een streeppatroon (repeating-) en een mask (alleen alfa) zijn geen glas
     if (/(?:radial|linear|conic)-gradient\(/.test(k) && stijl && !/repeating-|mask|--ds-raster|1\.1px/.test(k)) glas++;
-    // het donkere glas (.gm); .gm-zeef is de zeefdrukvariant daarvan
-    if (/(?:^|[\s"'`{,.>+~(])\.gm(?![\w-])|class\s*=\s*["'`][^"'`]*\bgm\b|classList\.(?:add|toggle)\(\s*['"]gm['"]/.test(k) && !/gm-zeef/.test(k)) glas++;
+    // het donkere glas (.gm); .gm-zeef is de zeefdrukvariant daarvan. Een CSS-regel die binnen .gm alleen een token zet
+    // (`.gm { --ds-kc-floor: 24px; }`, ds-keycap.css) tekent geen glas: dat is een bereik, geen paneel.
+    const alleenToken = css && /\{\s*(?:--[\w-]+\s*:[^;{}]*;\s*)+\}\s*$/.test(k);
+    if (/(?:^|[\s"'`{,.>+~(])\.gm(?![\w-])|class\s*=\s*["'`][^"'`]*\bgm\b|classList\.(?:add|toggle)\(\s*['"]gm['"]/.test(k) && !/gm-zeef/.test(k) && !alleenToken) glas++;
     let oud = 0;
     if (/(?<![\w-])ds-(?:kaart|knop|chip|papier|glas|streep)\b/.test(k)) oud++; // een eigenschap (--ds-kaart-rand) is een token, geen oude klasse
     let font = 0;

@@ -1014,3 +1014,11 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Katten en honden aaien: ja. Lokaal bij de gast (eigen houding, gezondheid, prestatie); het dier en de stand bij wie het spel opende veranderen niet. De eigen huisdieren van de host (`pets.js`) gaan niet over het net; een gast ziet en aait die niet.
 - Nieuwsticker: ja. Elke speler heeft een eigen ticker met de bruggen, sterren en evenementen van de gezamenlijke wereld; er gaat niets extra over het net.
 - Vaarroute naar de dichtstbijzijnde bereikbare kade als het doel aan los water ligt: lokaal per speler.
+
+### Samen spelen live (F3b, #1474)
+
+- De meerijcamera is per speler (`multiplayermeerijcam.js`).
+- Een gast-bestuurder krijgt de HUD (ook de snelheidsmeter) en de rijknoppen.
+- E in het voertuig van de host is uitstappen. Na het instappen staat er 1,2 s rust (`INSTAP_RUST`, op de klok van de host), zodat een tweede E de bestuurder er niet meteen weer uitzet.
+- De uitnodiging voor een bijbaan pauzeert tijdens een gezamenlijke pauze.
+- In een eigen voertuig verschijnt geen meerijtip.

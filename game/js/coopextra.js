@@ -18,6 +18,7 @@
 import { pedId, kiesVoetgangers, voertuigId } from './coopworld.js';
 import { doorsFor } from './vehicledoors.js';
 import { DIER_MAX_SCHAAL, veiligeDierSchaal } from './dierschaal.js';
+import { devWarn } from './devwarn.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
 export const EXTRA_VERSIE = 1;
@@ -762,7 +763,7 @@ export const MAX_WERKTUIGEN = 12, WERKTUIG_BYTES = 14, WERKTUIG_RADIUS = 260;
 export function verzamelWerktuigen(bij) {
   const uit = [];
   for (const fn of werktuigBronnen.values()) {
-    try { for (const q of fn(bij) || []) if (q && Number.isFinite(q.x) && Number.isFinite(q.y) && WERKTUIG_SOORTEN.includes(q.soort)) { const d = dichtbij(bij, q.x, q.y); if (d <= WERKTUIG_RADIUS) uit.push({ d, q }); } } catch (e) { /* een bron die faalt telt niet mee */ }
+    try { for (const q of fn(bij) || []) if (q && Number.isFinite(q.x) && Number.isFinite(q.y) && WERKTUIG_SOORTEN.includes(q.soort)) { const d = dichtbij(bij, q.x, q.y); if (d <= WERKTUIG_RADIUS) uit.push({ d, q }); } } catch (e) { /* een bron die faalt telt niet mee */ devWarn('coopextra', e); }
   }
   uit.sort((a, b) => a.d - b.d);
   return uit.slice(0, MAX_WERKTUIGEN).map((x) => x.q);
@@ -798,7 +799,7 @@ export const MAX_RIGS = 6, RIG_BYTES = 28, RIG_VELD_MAX = 32;
 export const R_OMLAAG = 1, R_PTO = 2, R_BEZIG = 4, R_WERKTUIG = 8, R_AANHANGER = 16;
 export function verzamelRigs() {
   const uit = [];
-  for (const fn of rigBronnen.values()) { try { for (const r of fn() || []) if (r && r.slot >= 1 && r.slot <= 255) uit.push(r); } catch (e) { /* een bron die faalt telt niet mee */ } }
+  for (const fn of rigBronnen.values()) { try { for (const r of fn() || []) if (r && r.slot >= 1 && r.slot <= 255) uit.push(r); } catch (e) { /* een bron die faalt telt niet mee */ devWarn('coopextra', e); } }
   return uit.slice(0, MAX_RIGS);
 }
 const tienden = (x) => Math.max(0, Math.min(255, Math.round((Number(x) || 0) * 10)));

@@ -107,7 +107,7 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | limo | voertuig (wereld) | 9040 |  |  | 5.84 x 2.667 x 2.24 | 7 |
 | politie | voertuig (wereld) |  |  |  | 4.8 x 1.95 x 1.75 | 1 |
 | schaap | dier (wereld) |  |  |  |  | 3 |
-| snackwagen | voertuig (wereld) | 8976 |  |  | 5.719 x 2.964 x 3.268 | 5 |
+| snackwagen | voertuig (wereld) | 8968 |  |  | 5.719 x 2.964 x 3.268 | 5 |
 | streekbus | voertuig (wereld) |  |  |  | 8.4 x 2.3 x 3 | 5 |
 | tankwagen | voertuig (wereld) | 5350 |  |  | 8.667 x 3.28 x 3.11 | 2 |
 | trekker | voertuig (wereld) |  |  |  | 4.5 x 2.4 x 3 | 5 |

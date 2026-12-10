@@ -238,7 +238,8 @@
    "groep": "Verhaal",
    "modules": [
     "recapcard*",
-    "recapstate"
+    "recapstate",
+    "verhaaldagboek"
    ],
    "eigenaar": "lokaal",
    "gast": "Bestaat alleen bij Doorgaan in een sessie van een; een gast of lopende sessie slaat hem over.",
@@ -318,7 +319,12 @@
     "vaarvracht",
     "deliveryteam",
     "krantenrules",
-    "krantenstatus"
+    "krantenstatus",
+    "freightdock",
+    "kadedienst",
+    "lijnloon",
+    "ridespots",
+    "taxibord"
    ],
    "eigenaar": "wereld",
    "gast": "Start bij het startpunt: de host draait de baan met het lichaam van de gast (world.lokaalLichaam); de anderen krijgen Meedoen? J of N.",
@@ -813,7 +819,8 @@
     "vehiclelook*",
     "showroomplan",
     "kapperkeuze",
-    "garageknown"
+    "garageknown",
+    "reparatieprijs"
    ],
    "eigenaar": "speler",
    "gast": "Eigen voertuigen en panden komen mee in de wereld van een ander (bezorgen en delen, #449): kleur, upgrades, deuken en lekke band reizen mee. Garage-ontdekking (22-11): per speler lokaal (gde-garage-ontdekt-v1); een gast kent het winkelmodel van een voertuig van de opener niet.",
@@ -1001,7 +1008,8 @@
     "loadwait",
     "districtat",
     "pathribbonwatch",
-    "pathgraphbuild"
+    "pathgraphbuild",
+    "goalreach"
    ],
    "eigenaar": "speler",
    "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world).",
@@ -1042,7 +1050,8 @@
     "contexthints",
     "hintkit",
     "uitleg*",
-    "coophud"
+    "coophud",
+    "promptplace"
    ],
    "eigenaar": "lokaal",
    "gast": "Meldingen en hints zijn lokaal per speler en per apparaat; meldingen over medespelers komen uit de spelerslijst.",
@@ -1322,7 +1331,8 @@
     "trafficfleet",
     "parkedcars",
     "crowd*",
-    "swimmers3d"
+    "swimmers3d",
+    "ritwarm"
    ],
    "eigenaar": "wereld",
    "gast": "De wereld wordt geladen en gesimuleerd rond elke groep spelers (foci); een gast ziet dezelfde NPC's uit de snapshots.",
@@ -1570,7 +1580,9 @@
     "fotomodus*",
     "radio*",
     "picnicpeople",
-    "evenementen*"
+    "evenementen*",
+    "pets",
+    "petfollow"
    ],
    "eigenaar": "speler",
    "gast": "De duif wordt in de duifmodus door de gast mee bestuurd; dieren, fotomodus en radio zijn lokaal (ook de zender die bij een voertuig hoort, #988: de bestuurder bepaalt de zender van een gedeeld voertuig en een passagier volgt); evenementen zijn van de wereld en worden bij de gast getoond.",
@@ -1606,7 +1618,8 @@
     "music*",
     "scenariomusic",
     "stings",
-    "narration"
+    "narration",
+    "scenariolevels"
    ],
    "eigenaar": "lokaal",
    "gast": "Opgenomen stemmen en geluid worden op elk apparaat zelf afgespeeld; geluidsevents van anderen komen via coopgeluid.",
@@ -1787,7 +1800,8 @@
     "samenpanel",
     "samenplan",
     "samenspelen",
-    "multiplayerlaunchtiming"
+    "multiplayerlaunchtiming",
+    "coopgastneer"
    ],
    "eigenaar": "gesynct",
    "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen.",
@@ -1800,7 +1814,8 @@
     "scripts/net_lifecycle_test.mjs",
     "scripts/net_protocol_test.mjs",
     "scripts/net_rejoin_test.mjs",
-    "scripts/samen_sweep_test.mjs"
+    "scripts/samen_sweep_test.mjs",
+    "scripts/coop/gastneer_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1865,7 +1880,8 @@
     "streekaudit",
     "cityprops",
     "wildlife*",
-    "decorrules"
+    "decorrules",
+    "woonwarenhuis"
    ],
    "eigenaar": "lokaal",
    "gast": "Beeld en techniek zonder eigen spelregel: elke client bouwt zijn eigen beeld uit dezelfde data.",

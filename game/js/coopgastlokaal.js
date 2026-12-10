@@ -25,6 +25,7 @@ import { updatePhoneFeed } from './phonefeed.js';
 import { updateSikkomFeed } from './sikkomfeed.js';
 import { updateNieuws } from './regiolevenrt.js';
 import { tryAaien, updateAaien } from './aaien.js';
+import { devWarn } from './devwarn.js';
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
@@ -78,7 +79,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   gastZonderOpeningWacht();
   gastTelefoonMeldingen(world);
   if (!world.pigeonMode && !world.heliRun && !world.balloonRide) { // zoals in updateGameplay
-    try { updateSikkomFeed(dt, world); updatePhoneFeed(dt, world); } catch (e) { /* de telefoon is bijzaak: de gastlus loopt door */ }
+    try { updateSikkomFeed(dt, world); updatePhoneFeed(dt, world); } catch (e) { /* de telefoon is bijzaak: de gastlus loopt door */ devWarn('coopgastlokaal', e); }
   }
   try { updateNieuws(dt, world); } catch (e) { /* het nieuws is bijzaak */ } // S15 (#1474): de nieuwsticker ook bij een gast, met de wereld van wie het spel opende
   const input = world.input;
@@ -86,8 +87,8 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)
   if (!input || world.paused || isShopOpen()) { world.coopAanvalKnop = false; world.coopZichtKnop = false; world.scoped = false; return false; } // geen aanval vanuit een menu of winkel
   updateExploration(dt, world); // #825: een gast ontdekt op zijn eigen scherm, in zijn eigen profiel
-  try { updateAaien(dt, world); } catch (e) { /* aaien is bijzaak */ } // S15 (#1474): een aai bij een gast loopt op zijn eigen scherm
-  try { updateVerkenningGast(dt, world); } catch (e) { /* verkennen is bijzaak: de rest van de gastlus moet doorlopen */ } // #1464: kaart, wijken, album
+  try { updateAaien(dt, world); } catch (e) { /* aaien is bijzaak */ devWarn('coopgastlokaal', e); } // S15 (#1474): een aai bij een gast loopt op zijn eigen scherm
+  try { updateVerkenningGast(dt, world); } catch (e) { /* verkennen is bijzaak: de rest van de gastlus moet doorlopen */ devWarn('coopgastlokaal', e); } // #1464: kaart, wijken, album
   const n0 = world.coopNet;
   gastWapenTik(world, dt, (ev) => { try { if (n0 && n0.role === 'client' && n0.session && n0.session.sendEvent) n0.session.sendEvent(ev); } catch (e) { /* de verbinding is er even niet */ } }); // je wapen en je aanvalsknop (#434)
   // de muis draait de camera (player.js doet dat niet voor een gast, #388); niet tijdens een filmpje met een eigen camera
