@@ -84,7 +84,7 @@ const map = { meta: { landmarks: [] } };
 const all = buildNieuwDefs({ map, walk: (x, y) => ({ x, y, road: null }), drive: (x, y) => ({ x, y, road: null }) });
 ok(all.length === NEW_MISSION_IDS.length, 'buildNieuwDefs returns one def per new mission id', `${all.length}/${NEW_MISSION_IDS.length}`);
 ok(all[base].label === 'Inpakken' && all[base + 3].label === 'Het proefbeleg', 'the defs are in the order of the ids');
-const KINDS = new Set(['board', 'goto', 'hold', 'scene']);
+const KINDS = new Set(['board', 'goto', 'hold', 'scene', 'timing']); // V3c (#1460): de kat van M27 is een timing zonder afloop
 const src = fs.readFileSync(new URL('js/missions.js', root), 'utf8') + fs.readFileSync(new URL('js/missions_defs.js', root), 'utf8');
 mine.forEach((d, k) => {
   ok(Number.isFinite(d.start.x) && Number.isFinite(d.start.y), `${d.label}: start`);
@@ -99,7 +99,7 @@ mine.forEach((d, k) => {
     ok(vlaggen.length === 3 && vlaggen.every((q) => q.fireworks && q.fireworks.cost <= 2 && q.time >= q.fireworks.cost * 3), `${d.label}: every flag has cardboard bangs that only cost a little time`);
     const poort = d.stages.find((q) => q.kind === 'goto' && /poort/.test(q.label));
     ok(poort && poort.limit >= 90 && poort.late, `${d.label}: the gate has a generous clock and says why it is late`);
-  } else ok(d.timeLimit === null && !d.stages.some((q) => q.fireworks || q.limit || q.light || q.pursuer), `${d.label}: no timer, no bangs, nobody chases (the series cannot fail)`);
+  } else ok(d.timeLimit === null && !d.stages.some((q) => q.fireworks || q.limit || q.light || q.pursuer || q.failAt != null) && !(d.eggs && d.eggs.failAt != null), `${d.label}: no timer, no bangs, nobody chases (the series cannot fail)`);
   for (const q of d.stages) if (q.script) for (const id of q.script.ids) ok(scenes.has(id), `${d.label}: scene ${id} exists`);
   for (const q of d.stages) if (q.talk) {
     for (const id of q.talk.ids) ok(scenes.has(id), `${d.label}: talk scene ${id} exists`);
@@ -108,7 +108,10 @@ mine.forEach((d, k) => {
   }
   for (const q of d.stages) ok(new RegExp(`case '${q.kind}'`).test(src) || q.kind === 'board', `${d.label}: missions.js handles ${q.kind}`);
 });
-ok(mine[0].stages.map((q) => q.kind).join() === 'hold,hold,scene,hold,goto' && mine[0].onFoot, 'inpakken: books, china, the photo, the cat, the van, on foot');
+// V3c (#1460): licht spel in Deel 4, zonder afloop: de kat is een timing zonder failAt, de dozen van M28 een meter zonder failAt
+ok(mine[0].stages.map((q) => q.kind).join() === 'hold,hold,scene,timing,goto' && mine[0].onFoot, 'inpakken: books, china, the photo, the cat (timing), the van, on foot');
+ok(mine[0].stages[3].rounds.length === 3 && mine[0].stages[3].failAt === undefined && mine[0].tagRows['kat-mand'] && mine[0].tagRows['kat-rondje'], 'inpakken: the cat is three rounds that cannot fail, both outcomes have a row');
+ok(mine[1].eggs && mine[1].eggs.from === 1 && mine[1].eggs.failAt === undefined && mine[1].eggs.vracht.label === 'Dozen' && mine[1].eggs.count === 6, 'wisselwoning: six boxes on the egg meter, nothing fails');
 ok(mine[1].vehicle === 'car' && mine[1].lazyStart && mine[1].stages[0].kind === 'board' && mine[1].vehicleModel.name === 'van', 'wisselwoning: a removal van to board and drive');
 ok(mine[2].stages.map((q) => q.kind).join() === 'hold,scene,goto', 'terug: the tables, the party, the hallway');
 ok(mine[3].stages.filter((q) => q.kind === 'hold').length === 3 && mine[3].stages.filter((q) => q.kind === 'scene').length === 3, 'proefbeleg: three bastions held, three scenes (moat, bridge, gate)');

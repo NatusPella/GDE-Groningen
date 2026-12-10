@@ -60,7 +60,7 @@ const stap = (sleutel, soort, re, nr = 0) => { const s = def(NAMEN[sleutel]).sta
 
 // ---- de canon blijft: stapsoorten, aantal, beloning (saves) ------------------------------------------------------------------
 t('de canon van M27 tot M30 is ongewijzigd: stapsoorten en beloning', () => {
-  assert.deepEqual(def(NAMEN.M27).stages.map((s) => s.kind), ['hold', 'hold', 'scene', 'hold', 'goto']);
+  assert.deepEqual(def(NAMEN.M27).stages.map((s) => s.kind), ['hold', 'hold', 'scene', 'timing', 'goto']); // V3c (#1460): de kat is een timing
   assert.equal(def(NAMEN.M27).reward, 400);
   assert.deepEqual(def(NAMEN.M28).stages.map((s) => s.kind), ['board', 'goto']);
   assert.equal(def(NAMEN.M28).reward, 400);

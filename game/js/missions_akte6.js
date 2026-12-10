@@ -56,6 +56,7 @@ export function buildAkte6Defs() {
       timeLimit: null,
       reward: 400,
       costRow: ['Gevonden', 'Een foto uit 1953: Trijntje en Willemiens oma op een fiets'],
+      tagRows: { 'kat-mand': ['De kat', 'In één keer in de mand'], 'kat-rondje': ['De kat', 'Pas na een rondje door het huis in de mand'] },
       onFoot: true,
       start: spotOf(LOPPERSUM, 'huis'),
       say: 'Willemiens huis in Loppersum. Boeken in kleine dozen, breekbaar in de krant, en de kat is het moeilijkst.',
@@ -63,7 +64,17 @@ export function buildAkte6Defs() {
         { kind: 'hold', target: loppersumAt('huis', 'De boekenkast'), mode: 'foot', radius: 16, time: 9, ticks: ['Boeken in kleine dozen, anders krijg je ze niet getild.', 'De laatste plank.'], label: 'Pak de boeken in kleine dozen', say: 'Boeken in kleine dozen. Blijf bij de kast staan tot hij leeg is.' },
         { kind: 'hold', target: loppersumAt('huis', 'De keuken'), mode: 'foot', radius: 16, time: 9, ticks: ['Het servies in de krant.', 'De laatste kop.'], label: 'Pak het servies in de krant', say: 'Breekbaar in de krant. Blijf in de keuken staan tot de kasten leeg zijn.' },
         { kind: 'scene', target: loppersumAt('huis', 'De la'), label: 'Een foto in de la', kicker: 'Loppersum', script: { ids: ['M27.2'] }, cast: [{ key: 'willemien', pose: 'hips', at: [2.4, 0.8] }] },
-        { kind: 'hold', target: loppersumAt('huis', 'De kat'), mode: 'foot', radius: 16, time: 7, ticks: ['De kat wil niet. Nog een keer.', 'Bijna. Eén staart nog.'], label: 'Zet de kat in de mand', say: 'De kat wil nergens in. Blijf bij hem staan tot de mand dicht is.' },
+        // V3c (#1460, aanbeveling eigenaar): licht spel in Deel 4. De kat is drie rondes op de maat; een misser kost alleen
+        // een regel op de uitslag (geen failAt), het verhaal gaat altijd door.
+        {
+          kind: 'timing', kicker: 'De kat', help: 'druk als hij even stilzit', goodAt: 2, tagGood: 'kat-mand', tagLow: 'kat-rondje',
+          label: 'Zet de kat in de mand', say: 'De kat wil nergens in. Wacht tot hij even stilzit, en dan het deurtje dicht.',
+          rounds: [
+            { text: 'Hij zit op de vensterbank en kijkt naar buiten.', speed: 0.7, zone: [0.36, 0.64], ok: 'Je hebt hem. Hij weet het nog niet.', bad: 'Hij springt over de bank.' },
+            { text: 'De mand staat open. Hij snuffelt eraan.', speed: 0.8, zone: [0.38, 0.62], ok: 'Voorpoten erin.', bad: 'Hij loopt achteruit de gang in.' },
+            { text: 'Nog één staart.', speed: 0.9, zone: [0.4, 0.6], ok: 'Deurtje dicht. Hij miauwt één keer, beledigd.', bad: 'Willemien lokt hem met een stukje kaas. Deurtje dicht.' },
+          ],
+        },
         { kind: 'goto', target: loppersumAt('bus', 'De verhuisbus'), mode: 'foot', radius: 8, stop: 0.6, label: 'Draag de laatste doos naar de verhuisbus', say: 'De dozen staan klaar. Naar de verhuisbus voor het huis.' },
       ],
     },
@@ -76,6 +87,14 @@ export function buildAkte6Defs() {
       timeLimit: null,
       reward: 400,
       costRow: ['Gebracht', 'Zes dozen en een plantje, naar de wisselwoning'],
+      // V3c (#1460, aanbeveling eigenaar): licht spel in Deel 4. De meter van de eierrit (M09) met de dozen van Willemien:
+      // hard remmen, stoten of boven 30 km/u schuift er iets achterin. Geen failAt: het kost niets, je ziet het alleen.
+      eggs: { from: 1, count: 6, rough: { speed: 8.4, per: 0.45 }, vracht: {
+        meervoud: 'dozen', meter: 'dozenmeter', breekt: 'schuiven de dozen achterin',
+        krak: 'Achterin schuift een doos. Willemien kijkt even om.', nogeen: 'Rinkel. Dat was het servies in de krant.', laatste: 'Willemien zegt niks. De kat ook niet.',
+        label: 'Dozen', icoon: 'pakje', rit: 'Verhuisrit',
+        ritUitleg: 'Rustig rijden; hard remmen of stoten laat de dozen schuiven.', remUitleg: 'Rem vroeg en rustig; een klap schuift de dozen.',
+      } },
       vehicle: 'car',
       vehicleName: 'de verhuisbus',
       vehicleModel: VAN,
@@ -169,15 +188,15 @@ export const KAARTEN_AKTE6 = {
       regels: [stappen('Inpakken', 0, INPAKKEN, { na: 5, duur: 9 }), teller('Boeken', 9, { na: 16, duur: 6 })] },
     servies: { doel: 'Pak het servies in de krant', afloop: 'niets gaat stuk, de krant doet het werk',
       regels: [stappen('Inpakken', 1, INPAKKEN, { na: 4, duur: 8 }), teller('Servies', 9, { na: 14, duur: 6 })] },
-    kat: { doel: 'Zet de kat in de mand', afloop: 'de kat wil niet: blijf staan, dan lukt het vanzelf',
-      regels: [stappen('Inpakken', 2, INPAKKEN, { na: 4, duur: 8 }), teller('De kat', 7, { na: 12, duur: 6 })] },
     bus: { doel: 'Draag de laatste doos naar de verhuisbus', afloop: 'dit is het laatste stuk, er volgt geen straf',
       regels: [wijzer('De verhuisbus', 36, 'De bus staat vlak voor het huis.', { na: 4, duur: 8 })] },
   },
   M28: {
     rit: { doel: 'Rij de verhuisbus rustig naar de wisselwoning', afloop: 'wordt de bus afgeschreven of laat je hem staan, dan begin je de rit opnieuw',
       regels: [stappen('De rit', 0, [stap('hand', 'Instappen'), stap('hart', 'Rustig rijden: voor Willemien'), stap('pijl', 'De wisselwoning')], { na: 5, duur: 9 }),
-        wijzer('De wisselwoning', 320, 'De wisselwoning ligt aan de rand van het dorp.', { na: 16, duur: 8 })] },
+        wijzer('De wisselwoning', 320, 'De wisselwoning ligt aan de rand van het dorp.', { na: 16, duur: 8 }),
+        // V3c (#1460): de dozen achterin (de meter van de eierrit); de regel komt bij de eerste stoot
+        { type: 'voorraad', inv: { heel: 6, totaal: 6, icoon: 'pakje', label: 'Dozen' }, bij: 'eierstoot', duur: 8 }] },
   },
   M29: {
     erf: { doel: 'Zet de tafels op het erf', afloop: 'er is geen tijd en niets te verliezen: het is een feest',
@@ -302,12 +321,12 @@ export function applyAkte6(list) {
     m27.aaa = true;
     zet(vind(m27, 'hold', /boeken in kleine dozen/), { kaart: K.M27.boeken, wacht: { ...W.M27.boeken }, set: 'woonkamer', setVariant: 'inpakken' });
     zet(vind(m27, 'hold', /servies in de krant/), { kaart: K.M27.servies, wacht: { ...W.M27.servies }, set: 'woonkamer', setVariant: 'inpakken' });
-    zet(vind(m27, 'hold', /kat in de mand/), { kaart: K.M27.kat, wacht: { ...W.M27.kat }, set: 'woonkamer', setVariant: 'inpakken' });
+    // V3c (#1460): de kat is een timing (eigen paneel, geen regelkaart), in dezelfde kamer en met dezelfde wachtfiguur
+    zet(vind(m27, 'timing', /kat in de mand/), { wacht: { ...W.M27.kat }, set: 'woonkamer', setVariant: 'inpakken' });
     zet(vind(m27, 'goto', /verhuisbus/), { kaart: K.M27.bus });
     // AAA (binnenmissies): een korte beat in elke inpakstap en een nasleep; alleen beeld, geen invloed op klok of beloning
     zet(vind(m27, 'hold', /boeken in kleine dozen/), { beats: [{ na: 3, tekst: 'Willemien: Dit boek heb ik nooit gelezen. Het gaat toch mee.', sting: 'stap' }] });
     zet(vind(m27, 'hold', /servies in de krant/), { beats: [{ na: 3, tekst: 'Een kop valt niet kapot. Willemien kijkt je dankbaar aan.', sting: 'stap' }] });
-    zet(vind(m27, 'hold', /kat in de mand/), { beats: [{ na: 2.5, tekst: 'De kat zit al in de mand. Ze kijkt alsof jij gaat verhuizen.', sting: 'bijna' }] });
     m27.nasleep = ['De dozen staan in de bus. Willemien telt ze twee keer, de kat een keer.'];
   }
 

@@ -2,7 +2,7 @@
 // breekregel ligt daarboven en de HUD waarschuwt twee km/u eerder.
 //   node scripts/eggspeed_test.mjs
 import { readFileSync } from 'node:fs';
-import { EGG_KMH, eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText } from '../game/js/eggspeed.js';
+import { EGG_KMH, eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText, eggVracht, EI_VRACHT } from '../game/js/eggspeed.js';
 
 let fails = 0;
 const ok = (c, name, extra) => { if (!c) { fails++; console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra) : ''); } };
@@ -35,6 +35,15 @@ const mi = readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf
 ok(/eggSpeedWarning/.test(mi) && /eggKmh/.test(mi) && /rem rustig/.test(mi), 'de missie-HUD waarschuwt en noemt de snelheid');
 const pr = readFileSync(new URL('../game/js/prompts.js', import.meta.url), 'utf8');
 ok(/egg-speed/.test(pr) && /permanent: true/.test(pr), 'de rij- en remhint blijven permanent zichtbaar');
+
+// V3c (#1460): een andere vracht (M28: dozen) vervangt alleen de woorden; zonder vracht blijven het eieren
+{
+  ok(eggVracht({ eggs: { from: 1 } }) === EI_VRACHT && eggVracht(null) === EI_VRACHT, 'zonder vracht: eieren');
+  const v = eggVracht({ eggs: { vracht: { meervoud: 'dozen', label: 'Dozen', icoon: 'pakje' } } });
+  ok(v.meervoud === 'dozen' && v.label === 'Dozen' && v.icoon === 'pakje' && v.rit === EI_VRACHT.rit, 'een eigen vracht vult aan op de eieren');
+  const m = readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8');
+  ok(m.includes('eggVracht(def).breekt') && m.includes('pub.eggsVracht'), 'missions.js leest de woorden van de vracht');
+}
 
 console.log(fails ? `${fails} FAIL` : 'eggspeed_test ok');
 process.exit(fails ? 1 : 0);
