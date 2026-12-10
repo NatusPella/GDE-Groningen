@@ -1697,7 +1697,8 @@ const PHASES = {
       lijst.sort((a, b) => Math.hypot(a.x - w.player.x, a.y - w.player.y) - Math.hypot(b.x - w.player.x, b.y - w.player.y));
       const sh = lijst[0];
       if (!sh) { log('winkel-host', { naam, fout: 'geen winkel van dit soort', types }); return null; }
-      w.player.x = sh.x; w.player.y = sh.y + 1.2; w.companion.x = sh.x + 0.8; w.companion.y = sh.y + 1.2; // Tessa (de gast) ernaast
+      w.player.x = sh.x; w.player.y = sh.y + 1.2; w.companion.x = sh.x + 0.8; w.companion.y = sh.y + 1.2;
+      { const g = qaGastFig(); if (g) { g.x = sh.x + 0.8; g.y = sh.y + 1.2; g.vx = 0; g.vy = 0; } } // F3x: de gast is een figuur (coopFigures), niet meer de metgezel: zonder dit bleef hij bij het beginpunt en vond hij geen winkel
       log('winkel-host', { naam, winkel: sh.name, soort: sh.type, n: lijst.length });
       return sh;
     };
@@ -1736,6 +1737,10 @@ const PHASES = {
     await sleep(16000 - 0);
     // de wapenwinkel: een melding, geen menu
     await sleep(2000);
+    // F3x: de sprong naar de tweede winkel laadt een andere buurt; tijdens dat laadscherm doet E niets (testbank 10-12: de E viel erin en er
+    // kwam geen melding). Wacht tot het spel weer loopt en de verboden winkel dichtbij is (max. 30 s).
+    for (let i = 0; i < 150; i++) { const n2 = S.nearestShop(w); if (!w.paused && !w.uiPaused && n2 && ['wapens', 'auto', 'fietsen', 'pand'].includes(n2.type)) break; await sleep(200); }
+    await sleep(500);
     const near2 = S.nearestShop(w); window.__gastMsgs.length = 0;
     await B.press('e', 150); await sleep(1200);
     log('winkel-gast-verboden', { near: near2 ? near2.name + ':' + near2.type : null, open: SH.isShopOpen(), meldingen: window.__gastMsgs.slice(-4) });
@@ -1908,6 +1913,9 @@ const PHASES = {
       log('gastrit-host-in', { via, host: !!w.player.inVehicle, tessa: !!w.companion.inVehicle, voertuigen: [v0, (w.vehicles || []).length] });
       shot('gastrit-host-in');
       await sleep(4000);
+      // F3x: wacht tot de gast echt zit (max. 16 s extra). Een vaste wachttijd keurde rood als de host even haperde (rijden 10-12: 0-3 fps
+      // gedurende 8 s, de spelklok liep 0,3 s): de E van de gast kwam pas daarna aan, en het stuur ging dan naar niemand.
+      for (let i = 0; i < 80 && w.player.inVehicle && !Object.values(w.coopFigures || {}).some((f) => f && f.inVeh === w.player.inVehicle); i++) await sleep(200);
       { // samen-qa 24-11: hoe zit de gast erin, gezien door de gastheer (zitpose op het modulaire model)
         const vv = w.player.inVehicle, zit = Object.values(w.coopFigures || {}).filter((f) => f && f.inVeh && f.inVeh === vv).map((f) => [f.slot, f.stoel]);
         log('gastrit-host-ziet-gast', { zit, binnen: !!w.firstPerson }); if (vv) { w.camYaw = (vv.angle || 0) + Math.PI * 0.75; await sleep(700); } shot('gastrit-host-ziet-gast');

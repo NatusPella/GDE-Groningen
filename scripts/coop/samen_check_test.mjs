@@ -1,6 +1,7 @@
 // Test van de keuring van de Samen-spelen-suites (F3b, #1474): een stille mislukking moet falen, een volledige run slagen.
 // Draaien: node scripts/coop/samen_check_test.mjs
 import assert from 'node:assert/strict';
+import { WACHT_ALLEEN, WACHT_GAST } from './samen_check.mjs';
 import { keurSuite, keurGroep, keurSamenQa, keurBijbaan, keurOvername, keurEigenAuto, keurSamenbaan, keurGastrit } from './samen_check.mjs';
 
 const heeft = (f, re) => f.some((m) => re.test(m));
@@ -111,3 +112,19 @@ assert.ok(heeft(keurOvername(hangt), /gast2 hangt aan het eind/));
 // ---- een onbekende suite keurt hier niets
 assert.deepEqual(keurSuite('basis', { host: [], gast: [] }), []);
 console.log('samen_check_test: ok');
+
+// ---- gastacties, de wachtkamer (F3x): de teksten van de huidige hub (testbank 10-12) tellen; zonder wachtregel faalt het
+assert.ok(WACHT_ALLEEN.test('Open je spel\n\nGeef de kamercode aan je medespeler.\n\nWachten op spelers…\n\nSPEL STARTEN'));
+assert.ok(WACHT_ALLEEN.test('Wacht op een medespeler: starten kan met minstens twee spelers.'));
+assert.ok(!WACHT_ALLEEN.test('Open je spel\n\nGeef de kamercode aan je medespeler.\n\nSPEL STARTEN'));
+assert.ok(WACHT_GAST.test('Spelers (2 van 8).\n\nWachten tot Bouwer het spel start.\n\nSPEL VERLATEN'));
+assert.ok(WACHT_GAST.test('Wacht tot Tammo het spel start.'));
+assert.ok(!WACHT_GAST.test('Spelers (2 van 8).\n\nSPEL VERLATEN'));
+{
+  const G = (alleen, wacht, gast) => keurSuite('gastacties', { host: [{ type: 'start-alleen', knop: true, uit: true, tekst: alleen }, { type: 'wachtkamer', gateKnop: true, gateKnopUit: false, tekst: wacht }], gast: [{ type: 'hek-gast', tekst: gast, cam: false }] });
+  const nu = G('Wachten op spelers…\nSPEL STARTEN', 'Alle 2 spelers zijn er.\nSPEL STARTEN', 'Wachten tot Bouwer het spel start.');
+  assert.ok(!heeft(nu, /wachtkamer: (alleen jij|met twee spelers|de gast leest)/), 'de huidige hub keurt de wachtkamer groen: ' + nu.filter((m) => /wachtkamer/.test(m)).join(' | '));
+  const stil = G('SPEL STARTEN', 'IEDEREEN STOPPEN', 'SPEL VERLATEN');
+  for (const re of [/alleen jij/, /met twee spelers/, /de gast leest/]) assert.ok(heeft(stil, re), 'een wachtkamer zonder uitleg faalt: ' + re);
+}
+console.log('samen_check_test: wachtkamer ok');
