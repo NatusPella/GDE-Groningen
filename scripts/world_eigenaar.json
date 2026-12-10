@@ -464,13 +464,6 @@
     },
     {
       "veld": "cameraOverride",
-      "bestand": "game/js/missions.js",
-      "max": 1,
-      "reden": "zet de camera van een binnenset (kantoor, serverkamer, woonkamer) zolang de missie er speelt en geeft hem weer vrij; de binnenset zelf (stagesets.js) levert alleen de camerapositie",
-      "issue": "#956"
-    },
-    {
-      "veld": "cameraOverride",
       "bestand": "game/js/samenpanel.js",
       "max": 1,
       "reden": "neemt de camera over",
@@ -1144,8 +1137,8 @@
     {
       "veld": "vehicles",
       "bestand": "game/js/convoy.js",
-      "max": 3,
-      "reden": "maakt of verwijdert een voertuig in de gedeelde lijst; de lijst heeft nog geen API",
+      "max": 4,
+      "reden": "maakt of verwijdert een voertuig in de gedeelde lijst (spawn van lid en limo, opruimen, en een verloren lid dat achter in de rij terugkomt, F3r); de lijst heeft nog geen API",
       "issue": "#498"
     },
     {

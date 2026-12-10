@@ -21,7 +21,8 @@ ok(!vehicleKnocksPed({ speed: 30, driver: 'cine' }), 'ook op 30 m/s');
 const rit = readFileSync(new URL('../game/js/reisrit3d.js', import.meta.url), 'utf8');
 ok(/driver: 'cine'[^}]*ghost: true/.test(rit), 'reisrit3d.js zet de taxi van de rit op driver cine en ghost');
 const veh = readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8');
-ok(/if \(a\.ghost \|\| b\.ghost\) continue;/.test(veh), 'vehicle.js slaat een ghost over bij botsingen tussen voertuigen');
+// (de regel mag meer overslaan, zoals een tegenstander op papier van F3v: a.offstage || b.offstage)
+ok(/if \(a\.ghost \|\| b\.ghost(?: \|\| [\w.| ]+)?\) continue;/.test(veh), 'vehicle.js slaat een ghost over bij botsingen tussen voertuigen');
 const peds = readFileSync(new URL('../game/js/pedestrians.js', import.meta.url), 'utf8');
 ok(/if \(!vehicleKnocksPed\(v\)\)/.test(peds), 'checkVehicleImpact gebruikt vehicleKnocksPed');
 

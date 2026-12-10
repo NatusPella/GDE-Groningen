@@ -62,8 +62,8 @@ export const NARRATIVE = {
   TOAST_GAP: 1.5,
   TALK: ['contact', 'call', 'say', 'banter'],
   TOASTS: ['text', 'phone', 'award', 'card'],
-  // every kind a module may ask for or report (scene is only watched; sub-* are subtitles)
-  KINDS: ['scene', 'contact', 'call', 'say', 'banter', 'text', 'phone', 'award', 'card', 'sub-cine', 'sub-banter'],
+  // every kind a module may ask for or report (scene and set are only watched: set is the fade into an interior set, stagesets.js; sub-* are subtitles)
+  KINDS: ['scene', 'set', 'contact', 'call', 'say', 'banter', 'text', 'phone', 'award', 'card', 'sub-cine', 'sub-banter'],
 };
 
 // May an item of `kind` start? view describes the moment:
@@ -336,7 +336,9 @@ export const SURFACES = {
   radiowielhint: { files: ['radiowielhint.js'], own: 'de kleine toetshint voor het radiowiel (houd N vast): hij hoort bij het voertuig en de radio, verdwijnt zodra de speler het wiel gebruikt en is uit te zetten bij de toetshints; geen melding en geen HUD-kaart' },
   zenderkaart: { files: ['radiocardui.js'], zone: 'E', own: 'het directe antwoord op de eigen radiotoets van de speler (N, ook met een aanpastoets, of het radiowiel) of op de zenderkeuze van de bestuurder bij Samen spelen: geen melding uit de wachtrij maar terugkoppeling op een handeling, dus meteen; hij neemt zone E alleen als die vrij is (een prestatie gaat voor) en verdwijnt bij een filmpje' },
   actieswiel: { files: ['actionradialui.js'], own: 'het acties-wiel: de speler opent het zelf met een toets of de controller, kiest en het sluit weer; geen melding en geen HUD-kaart' },
-  binnenset: { files: ['stagesets.js'], own: 'de korte fade en de binnenset (kantoor/serverkamer) die een missie zelf opent en weer opruimt (#955/#956)' },
+  // de korte fade en de binnenset (kantoor/serverkamer) die een missie zelf opent en weer opruimt (#955/#956); de fade meldt zich als
+  // narrative-soort 'set' (F4c), zodat kaarten die al staan opzij stappen (narrative.js heldBack), net als bij een scène
+  binnenset: { files: ['stagesets.js'], gates: [['narrative', 'set']] },
   duikscene: { files: ['wrakduikenlive.js'], zone: 'G', p: P3, own: 'de korte duikscène die de speler zelf start bij een wrak (E) en die vanzelf weer weggaat' },
   toetsen: { files: ['prompts.js', 'hudtext.js'], zone: 'H', p: P2, own: 'de toetstips tellen mee in decideHud (keys); gameBusy houdt ze weg' },
   activiteit: { files: ['stunthud.js', 'heistui.js', 'casework.js', 'bakeround.js', 'carbid.js', 'dorpsuitjes.js', 'kermis.js', 'padel.js', 'pigeonmode.js', 'pigeonguide.js', 'postgame.js', 'uitjepaneel.js', 'reuzenrad.js', 'rondvaartchase.js', 'stationtravel.js'], zone: 'C', p: P1, own: 'het paneel van de activiteit zelf; de activiteit bepaalt wanneer, playerBusy houdt de rest weg' },

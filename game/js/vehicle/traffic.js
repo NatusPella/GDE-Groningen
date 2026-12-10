@@ -1153,7 +1153,8 @@ const _offHost = { nearestPlayer: null, snap: snapRoad, path: (a, b) => roadPath
 function nearestPlayerTo(world, x, y) {
   let bd = Infinity;
   for (const r of elkeSpeler(world)) { const d = Math.hypot(r.x - x, r.y - y); if (d < bd) bd = d; }
-  if (bd === Infinity && world.player) bd = Math.hypot(world.player.x - x, world.player.y - y);
+  const eigen = bd === Infinity ? hoofdspeler(world) : null;
+  if (eigen) bd = Math.hypot(eigen.x - x, eigen.y - y);
   return bd;
 }
 function offstageHost(v, map, world) {

@@ -43,8 +43,18 @@ for (const f of new Set([...allFiles, ...gameFiles])) srcOf.set(f, fs.readFileSy
 // uses: module -> Map(consumer -> Set(names) | '*')
 const uses = new Map(gameFiles.map((f) => [f, new Map()]));
 const edges = new Map(); // consumer -> Set(game modules) (alle soorten)
+// Modules in submappen van game/js (vehicle/, audio/, scene3d/, ...) krijgen geen eigen rapportregel, maar
+// tellen wel mee in de grafiek: anders is een module die alleen via vehicle/traffic.js in het spel komt
+// (offstagerun.js, busstop.js) ten onrechte 'bouw-only' en valt hij uit de build.
+const gameSubFiles = new Set(walk(GAMEJS).filter((f) => f.endsWith('.js')));
 function note(consumer, target, names) {
-  if (!gameSet.has(target) || target === consumer) return;
+  if (target === consumer) return;
+  if (!gameSet.has(target)) {
+    if (!gameSubFiles.has(target)) return;
+    if (!edges.has(consumer)) edges.set(consumer, new Set());
+    edges.get(consumer).add(target);
+    return;
+  }
   const m = uses.get(target);
   const cur = m.get(consumer);
   if (names === '*' || cur === '*') m.set(consumer, '*');
