@@ -7,13 +7,20 @@ import { startRonde, stapRonde, rondeResultaat, bijbaanById, veerOverkant } from
 import { LINE } from './sidejob_rondvaart.js';
 import { spawnJobBoat, vehicleSpeed } from './sidejobkit.js';
 import { accentVan } from './sidejobprofiel.js';
+import { bootStoot } from './bootstoot.js';
+import { hoofdspeler } from './players.js';
+import { simHudTik, uitlegGezien, zetUitlegGezien } from './simhud.js';
+import { veerHudModel, UITLEG_ID } from './veerstatus.js';
+import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
+import { reducedMotion } from './motion.js';
+import { WATER_Y } from './util.js';
 
 const BOAT = { name: 'boat', len: 7.2, wid: 2.4, maxSpeed: 4.8, accel: 1.5, brake: 2.2, turnRate: 1.0, color: '#2f6a4f', cabin: '#f2ede0' };
 const VAN = 34, NAAR = 55, HAVEN_R = 30;
 const LAND = [797.92, 420.06];
 const STEIGERS = [{ i: VAN, naam: 'de steiger Oosterhaven' }, { i: NAAR, naam: 'de steiger Poelestraat' }];
 
-const MELDING = { harbourSpeed: 'In de haven stapvoets!' };
+const MELDING = { harbourSpeed: 'In de haven stapvoets!', stoot: 'Bonk! De passagiers houden zich vast.' };
 
 const regel = bijbaanById('veerdienst');
 const doelVan = (c) => STEIGERS[c.data.doel] || STEIGERS[1];
@@ -41,6 +48,7 @@ export const veerdienst = {
     c.data.doel = v ? veerOverkant(STEIGERS.map((s) => LINE[s.i]), v.x, v.y) : 1;
     c.data.ronde = startRonde('veerdienst', c.level);
     c.data.prev = null;
+    c.data.stoot = {};
     c.timeLeft = null;
     c.msg(c.round > 0 ? `${regel.bedrijf}: nieuwe passagiers aan boord. Op naar ${doelVan(c).naam}.` : `${regel.bedrijf}: ${regel.intro[0]}`, 3.5);
   },
@@ -51,7 +59,11 @@ export const veerdienst = {
     const [tx, ty] = LINE[doelVan(c).i];
     const dist = Math.hypot(tx - v.x, ty - v.y);
     const speed = vehicleSpeed(v);
-    const input = { speed, dist, harbour: dist < HAVEN_R, bump: 0 };
+    // kwaliteitsronde 0.70: a bump against the quay counts (it was always 0, so the 20 tip was always in)
+    const bump = bootStoot(d.stoot || (d.stoot = {}), v.speed, c.world.time || 0, hoofdspeler(c.world).inVehicle === v);
+    if (bump) c.msg(MELDING.stoot, 2.2);
+    const input = { speed, dist, harbour: dist < HAVEN_R, bump };
+    zetVeerStrook(c, dist, speed, input.harbour);
     for (const e of stapRonde(d.ronde, input, dt)) {
       if (MELDING[e.type] && (d.melding || 0) <= 0) { c.msg(MELDING[e.type], 2); d.melding = 4; }
       if (e.type === 'fail') { c.fail(e.why); return; }
@@ -77,5 +89,22 @@ export const veerdienst = {
     };
   },
 
-  stop() {},
+  stop(c) {
+    if (!c.owner) { simHudTik(0, null); zetUitlegGezien(UITLEG_ID); }
+    if (c.data.kolom) { c.removeMesh(c.data.kolom); c.data.kolom = null; }
+  },
 };
+
+// De strook onderin en de lichtkolom boven de steiger aan de overkant (kwaliteitsronde 0.70): de stand van de overtocht naar het pure model
+// (veerstatus.js), zoals de rondvaartgids. Alleen voor de eigen dienst: de baan van een gast raakt de strook van de eigenaar niet.
+function zetVeerStrook(c, dist, speed, haven) {
+  const d = c.data;
+  if (c.owner) { if (d.kolom) d.kolom.visible = false; return; }
+  const doel = doelVan(c), [tx, ty] = LINE[doel.i];
+  if (!d.kolom && c.addMesh) d.kolom = c.addMesh(maakSimKolom('veerkolom'));
+  if (d.kolom) zetSimKolom(d.kolom, { x: tx, y: ty }, WATER_Y, c.world.time || 0, reducedMotion());
+  const s = d.ronde && d.ronde.s;
+  simHudTik(0, veerHudModel({
+    naar: doel.naam, afstand: dist, haven, snelheid: speed, limiet: s ? s.limit : null, tijd: s ? s.budget - s.t : null, stoten: s ? Math.round(s.bumps) : 0, uitleg: !uitlegGezien(UITLEG_ID),
+  }));
+}

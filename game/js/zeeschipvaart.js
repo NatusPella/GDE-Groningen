@@ -14,6 +14,10 @@ export const HAVENS = [
   {
     id: 'zeeschipwad', haven: 'Lauwersoog', bedrijf: 'Loodswezen Wadden', kleur: '#2d6a8f',
     kade: { x: -23882, y: -19952 }, boei: { x: -24157, y: -20142 },
+    // kwaliteitsronde 0.70: the round changes buoy (boeiVan). The two extra buoys lie on open water at the same distance from the quay,
+    // 58 and 173 m from the first one, with at least 40 m from any shore on the way from the first buoy (waterClearance on the province
+    // world, 11-12). The Eemshaven has one: its buoy has 6 m of clearance and there is no second spot with room to turn.
+    boeien: [{ x: -24186, y: -20091 }, { x: -24215, y: -19979 }],
     intro: ['Loodswezen Wadden: een kustvaarder wacht aan de kade van Lauwersoog.', 'Breng hem de haven uit naar de boei, keer rustig en leg weer aan. In de haven vaar je stapvoets.'],
   },
   {
@@ -33,21 +37,32 @@ export const VAART = {
   budget: 260,    // seconden voor de hele ronde op niveau 1
   perNiveau: 10,  // zoveel seconden gaat er per niveau af; bij 25 was niveau 4 en 5 zelfs foutloos niet te halen (#1460)
   tehardMax: 8,   // zoveel seconden te hard en de klus mislukt
+  extraV: 4,      // m/s: an other buoy gets extra time for twice its distance to the first one at this speed (out and back)
 };
+
+// The buoy of round `ronde` (0, 1, 2, ...): the first one, then the extra ones of the port in turn.
+export function boeiVan(h, ronde = 0) {
+  if (!h) return null;
+  const alle = [h.boei, ...(h.boeien || [])];
+  return alle[Math.abs(Math.floor(Number.isFinite(ronde) ? ronde : 0)) % alle.length];
+}
 
 export const havenById = (id) => HAVENS.find((h) => h.id === id) || null;
 
 const clampNiveau = (level) => Math.max(1, Math.min(5, Math.round(Number.isFinite(level) ? level : 1)));
 
 // Een schone ronde; null bij een onbekende haven.
-export function maakVaart(id, level = 1) {
+export function maakVaart(id, level = 1, ronde = 0) {
   const h = havenById(id);
   if (!h) return null;
+  const boei = boeiVan(h, ronde);
+  const extra = Math.round((2 * Math.hypot(boei.x - h.boei.x, boei.y - h.boei.y)) / VAART.extraV);
   return {
     id: h.id, haven: h.haven, fase: 'uit', t: 0,
-    budget: VAART.budget - (clampNiveau(level) - 1) * VAART.perNiveau,
+    budget: VAART.budget - (clampNiveau(level) - 1) * VAART.perNiveau + extra,
     tehard: 0, stoten: 0, klaar: false, mislukt: false, uitkijk: false, trossen: false,
-    koers: Math.atan2(h.boei.y - h.kade.y, h.boei.x - h.kade.x),
+    boei: { x: boei.x, y: boei.y },
+    koers: Math.atan2(h.boei.y - h.kade.y, h.boei.x - h.kade.x), // the ship lies along the harbour channel (towards the first buoy)
   };
 }
 
@@ -56,7 +71,7 @@ export function doelVan(s) {
   const h = havenById(s && s.id);
   if (!h) return null;
   return s.fase === 'uit'
-    ? { x: h.boei.x, y: h.boei.y, label: `de boei bij ${h.haven}` }
+    ? { x: (s.boei || h.boei).x, y: (s.boei || h.boei).y, label: `de boei bij ${h.haven}` }
     : { x: h.kade.x, y: h.kade.y, label: `de kade van ${h.haven}` };
 }
 
