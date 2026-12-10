@@ -1046,8 +1046,11 @@ function workshopSections(world, shop, twoWheel) {
   const list = upgradeListFor(v);
   const have = new Set(v.upgrades || []);
   const name = v.isHeroCar ? 'Escapade' : vehicleName(v);
+  const notOwn = !v.playerOwned && !v.isHeroCar;
   const items = list.map((u) => ({
     id: 'u-' + u.id, label: u.label, desc: u.desc, price: u.price,
+    // audit rijden 0.70: op een gejatte of geleende wagen ben je het geld kwijt zodra je uitstapt; eerst vragen
+    ...(notOwn ? { confirmText: `${u.label} voor ${euro(u.price)} op een wagen die niet van jou is: weg zodra je hem kwijt bent. Druk nog een keer om te kopen` } : {}),
     tag: have.has(u.id) ? 'Zit erop' : '', ...upgradeLook(v, u, have),
     disabled: have.has(u.id) ? 'Al gedaan' : broke(world, u.price),
     buy() {

@@ -80,5 +80,11 @@ t('een leenwagen van een bijbaan is niet gejat en niet te verkopen bij Pand & Po
   assert.match(src, /!pv\.missionCar && !pv\.sideJob && !pv\.jobLoan\) pv\.stolenByPlayer = true/, 'rijden in een baanwagen is geen diefstal');
 });
 
+t('upgrade op een wagen die niet van jou is vraagt eerst om bevestiging (audit rijden 0.70)', () => {
+  const ws = src.slice(src.indexOf('function workshopSections'), src.indexOf('function workshopSections') + 1400);
+  assert.match(ws, /const notOwn = !v\.playerOwned && !v\.isHeroCar/);
+  assert.match(ws, /notOwn \? \{ confirmText:/);
+});
+
 console.log(fails ? `${fails} van ${n} mislukt` : `pandinruil_test: ${n} van ${n} goed`);
 process.exit(fails ? 1 : 0);
