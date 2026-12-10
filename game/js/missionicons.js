@@ -59,6 +59,9 @@ MISSION_ICONS.wierde = MISSION_ICONS.berend;
 const ZIJ_ICONS = {
   // Klassiek in de Herenstraat: een speaker die een wals laat horen
   snackbaroverlast: { fill: 'M3 9h4l5-4v14l-5-4H3z', stroke: 'M16 8.5a4.5 4.5 0 0 1 0 7M18.8 6a8 8 0 0 1 0 12' },
+  // V3f (#1460): een gans op de picknick (kop, hals en lijf) en een trouwfoto (een camera)
+  picknickgans: { stroke: 'M7 6a2 2 0 1 1 3 1.7V12c0 2 1.5 3 4 3h3a3 3 0 0 1-3 3H9a4 4 0 0 1-4-4M5 6.5H3.5' },
+  trouwfoto: { fill: 'M4 7h3l1.5-2h7L17 7h3v12H4z', stroke: 'M12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6' },
 };
 const ZIJ_IDS = Object.keys(ZIJ_ICONS);
 function missionIcon(i) {
