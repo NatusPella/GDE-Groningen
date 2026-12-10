@@ -424,6 +424,107 @@ export function keurTreinBeeld(E) {
   return f;
 }
 
+// ---------------------------------------------------------------- een echte treinrit met gasten (treinrit, F4n)
+// De host rijdt als machinist echt van Groningen naar Zuidhorn (geen verplaatsing langs het spoor zoals in ovgast). Gast 1 staat in
+// het cabinerijtuig, gast 2 in het rijtuig erachter (geen motorwagen); beide blijven de hele rit in hun wagen, zonder sprongen van
+// de figuur of de camera; het vertrekbord van het perron ligt niet over hun beeld; in Zuidhorn stappen ze bij stilstand uit.
+export const TREINRIT_MIN_M = 9000;   // m: Groningen - Zuidhorn is ruim 10 km over het spoor
+export const TREINRIT_PERRON_M = 40;  // m: zo dicht bij de halte staat de trein stil
+export const TREINRIT_DRIFT_M = 0.25; // m: zoveel mag een figuur of oog per beeld in zijn wagen verschuiven (snapshot-ruis); meer is een schok
+export const TREINRIT_SPRONG_MAX = 3; // beelden waarin de camera verder sprong dan de trein kon rijden (een laadhaper telt soms één keer)
+export function keurTreinRit(E) {
+  const f = [];
+  const st = eerste(E, 'host', 'treinrit-start');
+  if (!st) return ['treinrit: de host logde geen start'];
+  if (!st.trein || !st.ingestapt) return ['treinrit: geen trein van ' + (st.van || 'Groningen') + ' naar ' + (st.naar || 'Zuidhorn') + ' of de host stapte niet in: ' + kort(st)];
+  if (!st.dienst) f.push('treinrit: de host rijdt geen dienst (zoals het stationsmenu): ' + kort(st));
+  if (!(st.afstand >= TREINRIT_MIN_M)) f.push('treinrit: de lijn is korter dan een echte rit naar Zuidhorn: ' + kort(st));
+  const gs = gasten(E);
+  if (!gs.length) return [...f, 'treinrit: geen gast in de run'];
+  const hi = eerste(E, 'host', 'treinrit-in');
+  if (!hi) return [...f, 'treinrit: de host logde de instap niet'];
+  const wagenVan = {};
+  for (const n of gs) {
+    const slot = SLOT[n], gi = eerste(E, n, 'treinrit-gast-in');
+    if (!gi || !gi.aan) { f.push(`treinrit: ${n} stapte niet met E in de trein van de host: ` + kort(gi)); continue; }
+    if (gi.bord) f.push(`treinrit: ${n} heeft in de trein het vertrekbord van het perron over zijn beeld`);
+    const fig = (hi.figuren || []).find((x) => x.slot === slot);
+    if (!fig || !fig.rol) { f.push(`treinrit: de host heeft ${n} niet in de crew: ` + kort(fig)); continue; }
+    if (fig.soortWagen !== 'car' || !fig.gangpad) f.push(`treinrit: ${n} staat bij de host niet in het gangpad van een rijtuig: ` + kort(fig));
+    if (!(Math.abs(fig.z - fig.vloer) < 0.2)) f.push(`treinrit: ${n} staat bij de host niet op de vloer van zijn wagen: ` + kort(fig));
+    wagenVan[n] = fig.wagen;
+    if (slot === 1 && fig.wagen !== hi.cabineWagen) f.push('treinrit: gast 1 staat niet in het cabinerijtuig: ' + kort(fig));
+    if (gi.cam && (!gi.cam.binnen || gi.cam.wagen !== fig.wagen)) f.push(`treinrit: de camera van ${n} staat niet binnen in zijn eigen wagen: ` + kort({ cam: gi.cam, wagen: fig.wagen }));
+  }
+  if (wagenVan.gast != null && wagenVan.gast2 != null && wagenVan.gast === wagenVan.gast2) f.push('treinrit: gast 2 staat in dezelfde wagen als gast 1 (hoort in het rijtuig erachter)');
+  const ziet = eerste(E, 'host', 'treinrit-host-ziet');
+  for (const n of gs) {
+    const z = ziet && (ziet.zie || []).find((x) => x.slot === SLOT[n]);
+    if (!z) { f.push(`treinrit: de host keek ${n} niet aan in de wagen`); continue; }
+    if (!z.loopt || !(z.inBeeldGraden <= 35) || !(z.afstand < 12)) f.push(`treinrit: de host ziet ${n} niet in zijn wagen als hij erheen loopt: ` + kort(z));
+  }
+  const r = eerste(E, 'host', 'treinrit-rit');
+  if (!r) return [...f, 'treinrit: de host logde de rit niet'];
+  if (!(r.meters >= TREINRIT_MIN_M)) f.push('treinrit: de trein reed geen echte rit naar Zuidhorn (' + r.meters + ' m)');
+  if (!r.stil || !(Math.abs(r.totPerron) <= TREINRIT_PERRON_M)) f.push('treinrit: de trein stond niet stil bij het perron van Zuidhorn: ' + kort({ stil: r.stil, totPerron: r.totPerron }));
+  if (!(r.vMax > 10)) f.push('treinrit: de trein reed niet op snelheid (' + r.vMax + ' m/s)');
+  if (r.bordRit > 0) f.push('treinrit: de host had tijdens de rit het vertrekbord in beeld (' + r.bordRit + ' keer)');
+  for (const n of gs) {
+    const fs = (r.figuren || {})['s' + SLOT[n]];
+    if (!fs) { f.push(`treinrit: de host volgde de figuur van ${n} niet tijdens de rit`); continue; }
+    if (fs.uit > 0) f.push(`treinrit: ${n} viel tijdens de rit uit de crew (${fs.uit} keer)`);
+    if (fs.wagens.length !== 1) f.push(`treinrit: de figuur van ${n} wisselde tijdens de rit van wagen bij de host: ` + kort(fs.wagens));
+    if (!(fs.maxDrift <= TREINRIT_DRIFT_M)) f.push(`treinrit: de figuur van ${n} schokt bij de host in zijn wagen (${fs.maxDrift} m in één stap)`);
+    if (!(fs.maxZ < 0.2)) f.push(`treinrit: de figuur van ${n} staat bij de host niet op de vloer tijdens de rit (${fs.maxZ} m)`);
+  }
+  for (const n of gs) {
+    const slot = SLOT[n], gr = eerste(E, n, 'treinrit-gast-rit');
+    if (!gr) { f.push(`treinrit: ${n} logde de rit niet`); continue; }
+    if (!gr.bleefIn || gr.meting.uitTrein > 0) f.push(`treinrit: ${n} bleef niet de hele rit in de trein: ` + kort({ bleefIn: gr.bleefIn, uitTrein: gr.meting.uitTrein }));
+    if (!(gr.maxM >= TREINRIT_MIN_M - 1500)) f.push(`treinrit: ${n} reed in zijn eigen beeld niet mee naar Zuidhorn (${gr.maxM} m)`);
+    const m = gr.meting || {};
+    if (!(m.n > 100)) f.push(`treinrit: ${n} mat te weinig beelden tijdens de rit: ` + kort(m));
+    if (m.geenCam > 0) f.push(`treinrit: ${n} had tijdens de rit ${m.geenCam} beelden zonder treincamera`);
+    if (m.buitenRomp > 0) f.push(`treinrit: de camera van ${n} stond binnen ${m.buitenRomp} beelden buiten de romp`);
+    if (!(m.maxOogDrift <= 0.05)) f.push(`treinrit: het oog van ${n} verschoof in zijn wagen (${m.maxOogDrift} m in één beeld)`);
+    if (!(m.maxLijfDrift <= TREINRIT_DRIFT_M)) f.push(`treinrit: de eigen figuur van ${n} schokt in zijn wagen (${m.maxLijfDrift} m in één beeld)`);
+    if (!(m.maxCamDrift <= TREINRIT_DRIFT_M)) f.push(`treinrit: de camera binnen van ${n} schokt in de wagen (${m.maxCamDrift} m in één beeld)`);
+    if (m.sprongen > TREINRIT_SPRONG_MAX) f.push(`treinrit: de camera van ${n} sprong ${m.sprongen} keer verder dan de trein reed (max ${m.maxSprong} m)`);
+    if (m.wagenWissel > 2) f.push(`treinrit: de camera van ${n} wisselde ${m.wagenWissel} keer van wagen`); // C buiten en terug: twee wissels van stand
+    const cams = alle(E, n, 'treinrit-gast-cam');
+    const bp = cams.find((e) => e.stand === 'buiten-perron'), br = cams.find((e) => e.stand === 'buiten-rit'), tg = cams.find((e) => e.stand === 'terug');
+    if (!bp || !bp.cam || bp.binnen || bp.oog) f.push(`treinrit: C op het perron geeft ${n} geen camera van buiten: ` + kort(bp));
+    else if (bp.bord) f.push(`treinrit: het vertrekbord ligt over de buitencamera (C) van ${n} op het perron`);
+    if (br && (!br.cam || br.binnen)) f.push(`treinrit: C tijdens de rit geeft ${n} geen camera van buiten: ` + kort(br));
+    if (tg && (!tg.binnen || !tg.oog)) f.push(`treinrit: C nog eens zet de camera van ${n} niet weer binnen: ` + kort(tg));
+    const ritCam = cams.find((e) => e.stand === 'rit');
+    if (ritCam && (!ritCam.binnen || !(Math.abs(ritCam.lz) < 1.0) || !(ritCam.boven > 1.3 && ritCam.boven < 2.0))) f.push(`treinrit: tijdens de rit staat het oog van ${n} niet in het gangpad op ooghoogte: ` + kort(ritCam));
+    const gu = eerste(E, n, 'treinrit-gast-uit');
+    if (!gu || gu.aan) f.push(`treinrit: ${n} stapte in Zuidhorn niet uit met E: ` + kort(gu));
+    else if (!(gu.totZuidhorn < 150) || gu.water) f.push(`treinrit: ${n} staat na het uitstappen niet op het perron van Zuidhorn: ` + kort(gu));
+    void slot;
+  }
+  const hu = eerste(E, 'host', 'treinrit-uit');
+  for (const n of gs) {
+    const u = hu && (hu.gasten || []).find((x) => x.slot === SLOT[n]);
+    if (!u || !u.uit || !(u.naastWagen < 12) || u.water) f.push(`treinrit: de host ziet ${n} na het uitstappen niet naast de trein: ` + kort(u));
+  }
+  return f;
+}
+
+// De wachtkamer op 1920x1080 (F4n): bij scrollen schoof de regel "Spelers (3 van 8)" naast en onder de plakkende kamercode door.
+// De host scrolt de wachtkamer en kijkt (elementFromPoint) of de regel op de hoogte van de code nog te zien is. Oudere runs: niets.
+export function keurWachtkamerScroll(E) {
+  const w = eerste(E, 'host', 'wachtkamer-scroll');
+  if (!w) return [];
+  if (!w.gevonden || !w.gevonden.code || !w.gevonden.regel) return ['wachtkamer: de code of de regel Spelers (n van m) niet gevonden: ' + kort(w.gevonden)];
+  const f = [];
+  if (!(w.max > 0)) f.push('wachtkamer: de wachtkamer scrolde niet (de test bewijst dan niets): ' + kort({ venster: w.venster, max: w.max }));
+  const door = (w.res || []).filter((x) => x.door > 0);
+  if (door.length) f.push('wachtkamer: bij scrollen staat de regel Spelers (n van m) naast of onder de plakkende kamercode: ' + kort(door));
+  return f;
+}
+
 // ---------------------------------------------------------------- per suite (suites met een eigen keuring elders: boeren_check.mjs, vensterstappen_check.mjs, bezitstap_check.mjs)
 export const SAMEN_SUITES = {
   samenqa: keurSamenQa,
@@ -434,5 +535,6 @@ export const SAMEN_SUITES = {
   vier: (E) => keurBijbaan(E, [['gast', 'krantenwijk', false]]),
   overname: keurOvername,
   ovgast: (E) => [...keurStartAlleen(E), ...faseFouten(E, 'ovbus'), ...keurOvBus(E), ...faseFouten(E, 'ovtrein'), ...keurOvTrein(E)], // F3z: bus en trein met een echte gast
+  treinrit: (E) => [...keurWachtkamerScroll(E), ...faseFouten(E, 'treinrit'), ...keurTreinRit(E)], // F4n: een echte rit Groningen - Zuidhorn met een of twee gasten, en de wachtkamer op 1920x1080
 };
 export const keurSuite = (suite, E) => (SAMEN_SUITES[suite] ? SAMEN_SUITES[suite](E) : []);

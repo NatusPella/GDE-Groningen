@@ -126,6 +126,30 @@ const closeMenu = async () => {
   log('menu-dicht', { paused: !!(W() || {}).paused, startScherm: !!document.querySelector('#start-screen.visible'), pauzemenu: !!document.querySelector('#pause-menu.visible'), body: document.body.className });
 };
 
+// F4n (#1460): scrol de wachtkamer en kijk of de regel "Spelers (n van m)" op de hoogte van de plakkende kamercode nog te zien is
+// (elementFromPoint: wat ligt er bovenop). Met de dichte strook om de code is daar alleen de strook; eerst stond de regel ernaast en eronder.
+async function meetWachtkamer() {
+  const vind = () => { const inner = document.querySelector('#pause-menu .pm-samen-inner'), code = inner && inner.querySelector('.coop-code'), regel = inner && [...inner.querySelectorAll('p')].find((p) => /^Spelers (d+ van d+)/.test((p.textContent || '').trim())); return { inner, code, regel }; };
+  const v0 = vind();
+  const gevonden = { inner: !!v0.inner, code: !!v0.code, regel: !!v0.regel, band: !!(v0.code && v0.code.closest('.coop-code-band')) };
+  if (!v0.inner || !v0.code || !v0.regel) { log('wachtkamer-scroll', { gevonden }); return; }
+  const max = v0.inner.scrollHeight - v0.inner.clientHeight, res = [];
+  for (const y of [0, 30, 60, 100, 160, max]) {
+    const { inner, code, regel } = vind(); if (!inner || !code || !regel) continue;
+    inner.scrollTop = Math.min(max, y); await sleep(300);
+    const cr = code.getBoundingClientRect(), rr = regel.getBoundingClientRect(), ir = inner.getBoundingClientRect();
+    let door = 0, punten = 0;
+    for (let py = Math.max(rr.top, ir.top) + 1; py < Math.min(rr.bottom, ir.bottom); py += 3) {
+      if (py < cr.top || py > cr.bottom + 10) continue;
+      for (let px = rr.left + 2; px < Math.min(rr.right, ir.right - 16); px += 12) { punten++; const el = document.elementFromPoint(px, py); if (el && (el === regel || regel.contains(el))) door++; }
+    }
+    res.push({ y: Math.round(inner.scrollTop), door, punten, code: [Math.round(cr.top), Math.round(cr.bottom)], regel: [Math.round(rr.top), Math.round(rr.bottom)] });
+    if (y === 60) { shot('wachtkamer-scroll'); await sleep(900); }
+  }
+  log('wachtkamer-scroll', { gevonden, venster: [innerWidth, innerHeight], max, res });
+  const { inner } = vind(); if (inner) inner.scrollTop = 0;
+}
+
 // ---- wat deze instantie ziet (elke seconde)
 let state = { allIn: false, phase: '' };
 // beeldsnelheid van deze pagina: frames per seconde en de langste tussentijd van de laatste seconde
@@ -342,6 +366,10 @@ async function connect() {
     await until(() => !W().coopHek, 600000, 'de ander start het spel');
     log('hek-open-gast', { paused: !!W().paused, menu: !!document.querySelector('#pause-menu.visible') });
     await sleep(1500);
+  }
+  if (CFG.role === 'host' && CFG.wachtkamerMeet) { // F4n: de wachtkamer met alle spelers erin, scrollen (1920x1080)
+    await until(() => (W().coopRoster || []).length >= (CFG.expect || 2), 120000, 'alle spelers in de wachtkamer').catch(() => null);
+    await sleep(1500); await meetWachtkamer();
   }
   if (CFG.watchOpening && CFG.role === 'host') return; // de fase 'opening' drukt zelf op Spel starten
   if (gateKnop) { // een nieuw spel: de gastheer start het (zoals een speler); de opening begint daarna, de anderen kijken mee (of de gastheer slaat over)
@@ -2757,6 +2785,232 @@ const PHASES = {
       const ik = await me();
       log('ovtrein-gast-uit', { aan: !!(w.coopTrein && w.coopTrein.aan), m: qaR(Math.hypot(ik.x - start.x, ik.y - start.y)), meldingen: msgs.slice(-3) });
       await sleep(600); shot('ovtrein-gast-uit');
+    }
+    await tot(s);
+  },
+  // F4n (#1460): een echte treinrit met gasten aan boord (suite treinrit). De suite ovgast zette de trein langs het spoor naar het
+  // volgende station; hier rijdt de host als machinist echt van Groningen naar Zuidhorn (ongeveer 11 km) met de hendel (W/S) en
+  // de waakzaamheid (K), zoals een speler. De host start de dienst zoals het menu van het station (treindienststart.js: de trein
+  // van de lijn staat klaar op het perron), de gasten stappen met E in (gast 1 in het cabinerijtuig, gast 2 in het rijtuig
+  // erachter), blijven de hele rit in hun wagen en stappen in Zuidhorn bij stilstand uit met E. Elke beeld meet de gast of zijn
+  // figuur en zijn camera in de wagen blijven (geen sprongen of schokken), en de host meet de figuren van de gasten in zijn trein.
+  // Keuring: samen_check.mjs keurTreinRit.
+  async treinrit({ s = 900, van = 'Groningen Hoofdstation', naar = 'Zuidhorn' }) {
+    const w = W(), tot = qaKlok(), B = window.__bot;
+    const laad = async () => { await sleep(1200); for (let i = 0; i < 120 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500); await sleep(1500); };
+    const druk = async (k, ms = 150) => { if (B) await B.press(k, ms); else key(k, 'Key' + k.toUpperCase()); };
+    const RW = await imp('railway'), L = await imp('treinlayout'), CT = await imp('cooptrein');
+    const lok = (k, x, y) => { const c = Math.cos(k.angle || 0), sn = Math.sin(k.angle || 0), dx = x - k.x, dy = y - k.y; return { lx: dx * c + dy * sn, lz: -dx * sn + dy * c }; };
+    const routes = RW.getRoutes();
+    const route = routes.find((r) => r.stops.some((q) => q.name === van && !q.offmap) && r.stops.some((q) => q.name === naar && !q.offmap)) || null;
+    const ri = route ? routes.indexOf(route) : -1;
+    const sVan = route ? route.stops.find((q) => q.name === van).s : null, sNaar = route ? route.stops.find((q) => q.name === naar).s : null;
+    const bordOpen = () => [...document.querySelectorAll('.mg-board')].some((b) => !b.hidden && /vertrekbord/i.test(b.textContent || ''));
+    if (CFG.role === 'host') {
+      const p = w.player, TD = await imp('traindrive'), MC = await imp('machinist'), OV = await imp('ovmissie');
+      const figs = () => Object.values(w.coopFigures || {}).filter((f) => f && f.slot >= 1).sort((a, b) => a.slot - b.slot);
+      if (p.inVehicle) p.exitVehicle(w.map, w);
+      if (w.trainDriving) TD.quitTrainDrive(w);
+      w.devInvuln = true;
+      if (!route) { log('treinrit-start', { trein: false, reden: 'geen lijn ' + van + ' - ' + naar, lijnen: routes.map((r) => r.name) }); await tot(s); return; }
+      // naar het perron van Groningen, met de gasten
+      const [vx, vy] = RW.routePoint(route, sVan);
+      p.x = vx + 7; p.y = vy + 7; p.vx = 0; p.vy = 0;
+      figs().forEach((g, i) => { g.x = vx + 9 + i * 2; g.y = vy + 7; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0; });
+      await laad();
+      // de dienst starten zoals het stationsmenu (Zelf de trein besturen): de trein van de lijn klaar op het perron, de host in de cabine
+      const richting = Math.sign(sNaar - sVan);
+      const station = { name: van, stops: [{ route, train: RW.getTrains().find((q) => q.route === route && q.state !== 'mission') || null, idx: route.stops.findIndex((q) => q.name === van), s: sVan }] };
+      const optie = OV.stationOpties(station).find((o) => o.route === route && o.dir === richting) || null;
+      const t = optie && optie.trein;
+      let dienst = false, fout = null;
+      if (t) {
+        try {
+          const pl = OV.treinPlek(optie);
+          Object.assign(t, { c: pl.c, dir: pl.cab, target: optie.idx, v: 0, pv: 0 });
+          RW.parkTrain(t); RW.placeTrain(t); RW.clearTrackFor(t, optie.s - 200, optie.s + 200, w, 900);
+          TD.board(w, { t, cab: pl.cab });
+          dienst = MC.startDienst(w, t, null) !== false;
+        } catch (e) { fout = String(e && e.message || e); }
+      }
+      log('treinrit-start', { trein: !!t, lijn: route.name, ri, van, naar, afstand: Math.round(Math.abs(sNaar - sVan)), richting, volgende: optie ? optie.volgende : null, ingestapt: !!(t && w.trainDriving === t), dienst, fout, wagens: t ? t.cars.length : 0, soort: t && t.cfg ? t.cfg.front : null, wanted: w.wanted || 0 });
+      if (!t || w.trainDriving !== t) { await tot(s); return; }
+      for (let i = 0; i < 30 && (w.cameraOverride || w.uiPaused); i++) { if (B) { B.down(' '); await sleep(600); B.up(' '); } await sleep(400); } // de regelkaart: doorklikken
+      // de gasten naast hun rijtuig (binnen de instapzone); zij drukken zelf E
+      const plekNaast = (slot) => { const sta = CT.staPlek(t, slot), k = t.cars[sta.car], a = k.angle || 0; return { x: k.x - Math.sin(a) * 3.4, y: k.y + Math.cos(a) * 3.4 }; };
+      figs().forEach((g) => { const q = plekNaast(g.slot); g.x = q.x; g.y = q.y; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0; });
+      const inCrew = (slot) => !!(t.crew && (t.crew.conducteur === slot || (t.crew.passagiers || []).includes(slot)));
+      const tIn = performance.now(), aantal = figs().length;
+      for (let i = 0; i < 240 && !figs().every((g) => inCrew(g.slot)); i++) await sleep(250); // hooguit 60 s
+      await sleep(1500);
+      const lay = L.trainLayout(t.cfg), cab = t.cab > 0 ? 0 : t.cars.length - 1;
+      const figStand = (g) => {
+        const ci = t.cars.reduce((b, k, i) => (Math.hypot(g.x - k.x, g.y - k.y) < Math.hypot(g.x - t.cars[b].x, g.y - t.cars[b].y) ? i : b), 0);
+        const cl = lay[ci], lo = lok(t.cars[ci], g.x, g.y);
+        return { slot: g.slot, wagen: ci, soortWagen: cl ? cl.kind : null, lx: qaR(lo.lx), lz: qaR(lo.lz), z: qaR(g.z || 0), vloer: cl ? cl.floorY : null, gangpad: cl ? L.canStand(cl, lo.lx, lo.lz) : null, rol: t.crew ? (t.crew.conducteur === g.slot ? 'conducteur' : (t.crew.passagiers || []).includes(g.slot) ? 'passagier' : null) : null };
+      };
+      log('treinrit-in', { gasten: aantal, wachtS: qaR((performance.now() - tIn) / 1000), cabineWagen: cab, figuren: figs().map(figStand), crew: t.crew ? { m: t.crew.machinist, c: t.crew.conducteur, p: t.crew.passagiers } : null, bord: bordOpen() });
+      // de host staat op (T) en kijkt elke gast in zijn wagen aan: de figuur staat in het gangpad, op de vloer, en is in beeld
+      const zie = [];
+      await druk('t'); await sleep(1500);
+      for (const g of figs()) {
+        const st = figStand(g), cl = lay[st.wagen];
+        if (w.trainWalk && cl) {
+          // een stap voor de gast in het gangpad, met de blik naar hem toe (de host loopt in een echte rit door de trein naar hem toe)
+          const lx = Math.max(cl.saloon[0] + 0.5, Math.min(cl.saloon[1] - 0.5, st.lx + (st.lx > 0 ? -4 : 4)));
+          Object.assign(w.trainWalk, { car: st.wagen, lx, lz: 0, yaw: st.lx > lx ? 0 : Math.PI, pitch: 0 });
+          await sleep(1200);
+        }
+        const oog = w.trainCam && w.trainCam.eye, k = t.cars[st.wagen];
+        const van2 = oog ? lok(k, oog.position.x, oog.position.y) : null, kijk = oog ? lok(k, oog.lookAt.x, oog.lookAt.y) : null;
+        const hoek = oog ? Math.abs(Math.atan2(Math.sin(Math.atan2(st.lz - van2.lz, st.lx - van2.lx) - Math.atan2(kijk.lz - van2.lz, kijk.lx - van2.lx)), Math.cos(Math.atan2(st.lz - van2.lz, st.lx - van2.lx) - Math.atan2(kijk.lz - van2.lz, kijk.lx - van2.lx)))) : null;
+        zie.push({ ...st, loopt: !!w.trainWalk, binnen: !!(w.trainCam && w.trainCam.inside), inBeeldGraden: hoek == null ? null : Math.round(hoek * 180 / Math.PI), afstand: van2 ? qaR(Math.hypot(st.lx - van2.lx, st.lz - van2.lz)) : null });
+        shot('treinrit-host-ziet-gast' + g.slot);
+      }
+      log('treinrit-host-ziet', { zie });
+      if (w.trainWalk) { const cl = lay[cab]; Object.assign(w.trainWalk, { car: cab, lx: cl.bulkhead - (t.cab > 0 ? 0.8 : -0.8), lz: 0, yaw: t.cab > 0 ? 0 : Math.PI }); await sleep(600); await druk('t'); await sleep(800); }
+      log('treinrit-aan-knoppen', { loopt: !!w.trainWalk });
+      // de rit: de hendel volgt een remcurve naar het perron van Zuidhorn (afremmen met hooguit 1 m/s2), K voor de waakzaamheid
+      const vKruis = Math.min(t.cfg.vmax || 22, 24), REM = 0.9;
+      const c0 = t.c, tRit = performance.now(), spoor = [], figSpoor = {};
+      let vMax = 0, kAt = performance.now(), laatsteHendel = 0, stilBij = null, gastBuiten = 0, n = 0, bordRit = 0, sprongFig = 0;
+      const figVorig = {};
+      const einde = performance.now() + (s - 90) * 1000;
+      let buitenShot = false;
+      while (performance.now() < einde) {
+        const v = t.v, d = (sNaar - t.c) * t.cab; vMax = Math.max(vMax, v);
+        const vDoel = Math.min(vKruis, Math.sqrt(2 * REM * Math.max(0, d - 1.5)));
+        const cab0 = TD.getCab(), lev = cab0 ? cab0.lever : 0;
+        let doel;
+        if (d < 1.5 || (d < 6 && v < 1)) doel = -3;
+        else { const err = v - vDoel; doel = err > 1.2 ? -3 : err > 0.4 ? -2 : err > -0.6 ? (vDoel < 4 ? -1 : 0) : err > -3 ? 2 : 4; }
+        if (doel !== lev) { await druk(doel > lev ? 'w' : 's', 120); laatsteHendel = performance.now(); kAt = performance.now(); }
+        else if (performance.now() - kAt > 20000) { await druk('k', 120); kAt = performance.now(); }
+        // de figuren van de gasten in de trein: elke stap in hun wagen, op de vloer
+        for (const g of figs()) {
+          const st = figStand(g), key0 = 's' + g.slot, f = figSpoor[key0] || (figSpoor[key0] = { n: 0, uit: 0, maxDrift: 0, maxZ: 0, wagens: [] });
+          f.n++;
+          if (!st.rol) f.uit++;
+          const vo = figVorig[key0];
+          if (vo && vo.wagen === st.wagen) f.maxDrift = Math.max(f.maxDrift, Math.hypot(st.lx - vo.lx, st.lz - vo.lz));
+          f.maxZ = Math.max(f.maxZ, Math.abs((st.z || 0) - (st.vloer || 0)));
+          if (!f.wagens.includes(st.wagen)) f.wagens.push(st.wagen);
+          figVorig[key0] = st;
+        }
+        if (bordOpen()) bordRit++;
+        if (++n % 20 === 0 && spoor.length < 80) spoor.push([qaR((performance.now() - tRit) / 1000), Math.round(Math.abs(t.c - c0)), qaR(v), lev, Math.round(d)]);
+        if (!buitenShot && Math.abs(t.c - c0) > 3000) { buitenShot = true; shot('treinrit-host-rit'); }
+        if (v < 0.05 && d < 40 && Math.abs(t.c - c0) > 100) { stilBij = d; break; }
+        await sleep(200);
+      }
+      for (let i = 0; i < 10; i++) { if ((TD.getCab() || {}).lever > -3) await druk('s', 120); await sleep(150); }
+      const duurS = qaR((performance.now() - tRit) / 1000);
+      log('treinrit-rit', { meters: Math.round(Math.abs(t.c - c0)), duurS, vMax: qaR(vMax), stil: stilBij != null, totPerron: stilBij == null ? Math.round((sNaar - t.c) * t.cab) : qaR(stilBij), spoor, figuren: figSpoor, bordRit, figuurNu: figs().map(figStand), dienst: !!MC.getServiceMapState && !!MC.getServiceMapState(w) });
+      await sleep(800); shot('treinrit-host-zuidhorn');
+      // deuren open (O, de dienst), dan stilstaan tot de gasten zijn uitgestapt (hooguit 60 s)
+      await druk('o'); await sleep(1500);
+      for (let i = 0; i < 240 && figs().some((g) => inCrew(g.slot)); i++) { await sleep(250); }
+      const naast = figs().map((g) => ({ slot: g.slot, uit: !inCrew(g.slot), naastWagen: qaR(t.cars.reduce((m, k) => Math.min(m, Math.hypot(g.x - k.x, g.y - k.y)), 1e9)), water: !!g.water, z: qaR(g.z || 0) }));
+      log('treinrit-uit', { gasten: naast });
+      // van buiten naar de trein kijken: de ramen van de bereden trein zijn niet leeg (LOD-interieur, F4n)
+      await sleep(1000);
+      await tot(s - 8);
+      if (w.trainDriving) TD.quitTrainDrive(w, true);
+      w.devInvuln = false; w.wanted = 0;
+    } else {
+      const msgs = qaMsgs(), t0 = performance.now(), eind = t0 + (s - 6) * 1000;
+      const slot = (w.coopNet && w.coopNet.session && w.coopNet.session.slot) || 1;
+      const S3 = await imp('scene3d'), SR = await imp('spelersregister');
+      const me = async () => qaIk();
+      const trein = async () => { const ik = await me(); return ((w.coopHost && w.coopHost.treinen) || []).map((x) => ({ ...x, d: Math.hypot(x.x - ik.x, x.y - ik.y) })).sort((a, b) => a.d - b.d)[0] || null; };
+      await sleep(4000);
+      for (let i = 0; i < 160 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500);
+      // instappen: E zodra er een stilstaande trein vlakbij staat en de host aan de knoppen zit
+      let druk1 = 0, diag = null;
+      while (performance.now() < eind && !(w.coopTrein && w.coopTrein.aan)) {
+        const tr = await trein();
+        const h = qaHost(), ik = await me(), hostBij = h && tr && Math.hypot(h.x - tr.x, h.y - tr.y) < (tr.halfLen || 40) + 15;
+        diag = { treinen: ((w.coopHost && w.coopHost.treinen) || []).length, trD: tr ? Math.round(tr.d) : null, v: tr ? qaR(tr.v || 0) : null, hostBij: !!hostBij };
+        if (tr && hostBij && tr.d < 30 + (tr.halfLen || 0) && Math.abs(tr.v || 0) < 0.3 && !w.coopInVoertuig && performance.now() - t0 > 15000) { await druk('e'); druk1++; await sleep(2200); }
+        await sleep(300);
+      }
+      await sleep(1500);
+      const camStand = () => {
+        const tc = w.trainCam, t2 = CT.gastTreinVan(w), oog = tc && tc.eye;
+        const k = t2 && Number.isInteger(tc && tc.car) ? t2.cars[tc.car] : null, cl = k && t2.cfg && Array.isArray(t2.cfg.segments) ? L.trainLayout(t2.cfg)[tc.car] : null;
+        let lx = null, lz = null, boven = null;
+        if (oog && k) { const o = lok(k, oog.position.x, oog.position.y); lx = qaR(o.lx); lz = qaR(o.lz); boven = qaR(oog.position.z - (k.z || 0) - (cl ? cl.floorY : 0)); }
+        return { cam: !!tc, binnen: !!(tc && tc.inside), oog: !!oog, wagen: tc ? tc.car : null, soortWagen: cl ? cl.kind : null, lx, lz, boven, half: k ? qaR(k.len / 2) : null, trein: !!t2 };
+      };
+      const ik0 = await me(), start = { x: ik0.x, y: ik0.y };
+      log('treinrit-gast-in', { slot, aan: !!(w.coopTrein && w.coopTrein.aan), rol: w.coopTrein ? w.coopTrein.rol : null, drukken: druk1, diag, cam: camStand(), bord: bordOpen(), meldingen: msgs.slice(-3) });
+      shot('treinrit-gast' + slot + '-in');
+      if (!(w.coopTrein && w.coopTrein.aan)) { await tot(s); return; }
+      // C op het perron: de volgcamera van buiten, zonder het vertrekbord over het beeld
+      await druk('c'); await sleep(1800);
+      log('treinrit-gast-cam', { slot, stand: 'buiten-perron', ...camStand(), bord: bordOpen() });
+      shot('treinrit-gast' + slot + '-buiten-perron');
+      await druk('c'); await sleep(1000);
+      // elke beeld (requestAnimationFrame): blijven het lichaam en het oog op hun plek in de wagen, en springt de camera nergens heen?
+      const m = { n: 0, buitenRomp: 0, maxOogDrift: 0, maxLijfDrift: 0, maxCamDrift: 0, maxSprong: 0, sprongen: 0, wagenWissel: 0, geenCam: 0, hapering: 0, maxGapMs: 0, uitTrein: 0 };
+      let vorig = null, loopt = true, tPrev = performance.now();
+      const tik = () => {
+        if (!loopt) return;
+        const nu = performance.now(), dt = (nu - tPrev) / 1000; tPrev = nu;
+        m.maxGapMs = Math.max(m.maxGapMs, Math.round(dt * 1000)); if (dt > 0.1) m.hapering++;
+        const tc = w.trainCam, t2 = CT.gastTreinVan(w), cam = S3.getCamera ? S3.getCamera() : null;
+        if (!(w.coopTrein && w.coopTrein.aan)) m.uitTrein++;
+        if (!tc || !t2 || !Number.isInteger(tc.car) || !t2.cars[tc.car]) { m.geenCam++; vorig = null; requestAnimationFrame(tik); return; }
+        const k = t2.cars[tc.car], p = SR.hoofdspeler(w);
+        const oog = tc.eye ? lok(k, tc.eye.position.x, tc.eye.position.y) : null, lijf = p ? lok(k, p.x, p.y) : null;
+        const cp = cam ? lok(k, cam.position.x, cam.position.z) : null, ch = cam ? cam.position.y - (k.z || 0) : null;
+        m.n++;
+        if (tc.inside && cp && (Math.abs(cp.lz) > 1.45 || Math.abs(cp.lx) > k.len / 2 || ch < 0.5 || ch > 3.6)) m.buitenRomp++;
+        if (vorig && vorig.car === tc.car && vorig.inside === tc.inside) {
+          if (oog && vorig.oog) m.maxOogDrift = Math.max(m.maxOogDrift, Math.hypot(oog.lx - vorig.oog.lx, oog.lz - vorig.oog.lz));
+          if (lijf && vorig.lijf) m.maxLijfDrift = Math.max(m.maxLijfDrift, Math.hypot(lijf.lx - vorig.lijf.lx, lijf.lz - vorig.lijf.lz));
+          if (cp && vorig.cp && tc.inside) m.maxCamDrift = Math.max(m.maxCamDrift, Math.hypot(cp.lx - vorig.cp.lx, cp.lz - vorig.cp.lz));
+          if (cam && vorig.w) { // de echte camera in de wereld: verder dan de trein in dit beeld kan rijden is een sprong
+            const stap = Math.hypot(cam.position.x - vorig.w[0], cam.position.z - vorig.w[1]), mag = Math.abs(t2.v || 0) * dt * 1.6 + 0.35;
+            if (stap > mag) { m.sprongen++; m.maxSprong = Math.max(m.maxSprong, qaR(stap - mag)); }
+          }
+        } else if (vorig) m.wagenWissel++;
+        vorig = { car: tc.car, inside: tc.inside, oog, lijf, cp, w: cam ? [cam.position.x, cam.position.z] : null };
+        requestAnimationFrame(tik);
+      };
+      requestAnimationFrame(tik);
+      // meerijden tot de trein ver weg weer stilstaat
+      let maxM = 0, stilN = 0, bleefIn = true, vMax = 0, beeld = 0, buitenRit = false; const spoor = [];
+      while (performance.now() < eind) {
+        await sleep(250);
+        const ik = await me(), afst = Math.hypot(ik.x - start.x, ik.y - start.y); maxM = Math.max(maxM, afst);
+        const tr = await trein(); const vT = tr ? Math.abs(tr.v || 0) : null; if (vT != null) vMax = Math.max(vMax, vT);
+        if (!(w.coopTrein && w.coopTrein.aan)) { bleefIn = false; break; }
+        if (++beeld % 40 === 0 && spoor.length < 60) spoor.push([qaR((performance.now() - t0) / 1000), Math.round(afst), vT == null ? null : qaR(vT), m.sprongen, m.buitenRomp]);
+        if (beeld === 60) { log('treinrit-gast-cam', { slot, stand: 'rit', ...camStand(), bord: bordOpen() }); shot('treinrit-gast' + slot + '-rit-binnen'); }
+        if (!buitenRit && afst > 4000) { // halverwege even naar buiten (C) en weer terug
+          buitenRit = true; await druk('c'); await sleep(2500);
+          log('treinrit-gast-cam', { slot, stand: 'buiten-rit', ...camStand() }); shot('treinrit-gast' + slot + '-rit-buiten');
+          await druk('c'); await sleep(1500);
+          log('treinrit-gast-cam', { slot, stand: 'terug', ...camStand() });
+        }
+        stilN = afst > 5000 && vT != null && vT < 0.1 ? stilN + 1 : 0;
+        if (stilN >= 8) break;
+      }
+      loopt = false;
+      const ik1 = await me();
+      const [zx, zy] = route ? RW.routePoint(route, sNaar) : [NaN, NaN];
+      log('treinrit-gast-rit', { slot, maxM: Math.round(maxM), vMax: qaR(vMax), bleefIn, stil: stilN >= 8, spoor, meting: { ...m, maxOogDrift: qaR(m.maxOogDrift * 100) / 100, maxLijfDrift: qaR(m.maxLijfDrift * 100) / 100, maxCamDrift: qaR(m.maxCamDrift * 100) / 100 }, totZuidhorn: Math.round(Math.hypot(ik1.x - zx, ik1.y - zy)), aan: !!(w.coopTrein && w.coopTrein.aan) });
+      shot('treinrit-gast' + slot + '-zuidhorn');
+      // uitstappen bij stilstand (gast 2 iets later, zoals twee spelers die niet tegelijk drukken)
+      await sleep(1500 + (slot - 1) * 2500);
+      for (let i = 0; i < 8 && w.coopTrein && w.coopTrein.aan; i++) { await druk('e'); await sleep(1600); }
+      await sleep(800);
+      const ik = await me(), t2 = (w.coopHost && w.coopHost.treinen || []).find((x) => x.route === ri) || (await trein());
+      log('treinrit-gast-uit', { slot, aan: !!(w.coopTrein && w.coopTrein.aan), totZuidhorn: Math.round(Math.hypot(ik.x - zx, ik.y - zy)), naastTrein: t2 ? Math.round(Math.hypot(ik.x - t2.x, ik.y - t2.y)) : null, water: !!ik.water, meldingen: msgs.slice(-3) });
+      // vanaf het perron naar de trein kijken: van buiten zijn de ramen niet leeg
+      if (t2) { qaKijk(t2.x, t2.y, 0.35); await sleep(1500); }
+      shot('treinrit-gast' + slot + '-perron-trein');
     }
     await tot(s);
   },

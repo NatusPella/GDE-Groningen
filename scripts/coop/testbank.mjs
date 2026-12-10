@@ -11,6 +11,8 @@
 //           rijden (F3b: host en gast elk een eigen auto in hetzelfde gebied, daarna de gast als passagier met het stuur; host + 1 gast)
 //           samenbaan (F3b: de taxi samen: de host rijdt, de gast zegt J en rijdt mee, de rit betaalt elke meespeler het volle loon; host + 1 of 2 gasten)
 //           ovgast (F3z: bus en trein met een echte gast: de Streekbus met J, E-kaartjes en O-deuren, één halte mee en uit; de trein in, één station mee en uit; host + 1 gast)
+//           treinrit (F4n: de host rijdt echt van Groningen naar Zuidhorn als machinist, de gasten rijden mee in hun wagen en stappen uit; host + 2 gasten, --gasten=1 kan;
+//           met GDE_COOP_WINDOW=1920x1080 meet de host ook de wachtkamer bij scrollen)
 //           langweg (#1293: de gast komt terug na het hervatvenster van 120 s; host + 1 gast, route direct)
 //           fatbikes, penaltyserie, duivenspot, plaatsbord, filmpjewissel (route kamer), besloten, venster (alles na elkaar) (#1061: vensterstappen_check.mjs)
 //   keuring: puur per suite in testbank_check.mjs (F3e), samen_check.mjs, vensterstappen_check.mjs en boeren_check.mjs; elk met een eigen test
@@ -42,7 +44,7 @@ if (!STAGE || !fs.existsSync(path.join(STAGE, 'index.html'))) { console.error('-
 const SUITE = arg('suite', 'basis');
 const DURATION = Number(arg('duration', 20));
 const MENU = flag('menu') || SUITE !== 'basis';
-const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
+const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' || SUITE === 'treinrit' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
 const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 'figuren' || SUITE === 'uitelkaar' ? 3 : SUITE === 'bestuur' || SUITE === 'wedstrijd' ? 2 : SUITE === 'meerijden' ? 1 : SUITE === 'net' ? (GASTEN > 1 ? 1 : GASTEN === 1 ? 2 : 3) : GASTEN === 0 ? 1 : 0)) || 0); // vier spelers: host + Electron-gasten + headless gasten
 const SECOND = GASTEN > 1 ? 'gast2' : 'gast'; // wie in de suite 'net' een slecht netwerk krijgt en later vertrekt
 const TEGELIJK = flag('tegelijk'); // alle gasten starten meteen na de host en voeren de code tegelijk in (zoals vrienden in een groepsapp), niet één voor één
@@ -142,6 +144,8 @@ const P = {
   samenbaan: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'samenbaan', { s: 110 }], ...(me === 'host' ? [[124, 'stopHost', {}]] : [])]])),
   // F3z (#1460): bus en trein met een echte gast-E (keuring: samen_check.mjs keurOvBus en keurOvTrein, plus de hint bij de grijze Spel starten)
   ovgast: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'ovbus', { s: 180 }], [192, 'ovtrein', { s: 170 }], ...(me === 'host' ? [[368, 'stopHost', {}]] : [])]])),
+  // F4n (#1460): een echte treinrit van Groningen naar Zuidhorn met de gasten aan boord (keuring: samen_check.mjs keurTreinRit)
+  treinrit: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'treinrit', { s: Number(arg('treinrit-s', 900)) }], ...(me === 'host' ? [[8 + Number(arg('treinrit-s', 900)) + 4, 'stopHost', {}]] : [])]])),
   touch: { host: [[0, 'kijk', { s: 16 }]], gast: [[0, 'touch', { s: 12 }]], gast2: [[0, 'wacht', { s: 16 }]] },
   // #1061: wat tot nu toe alleen puur of over TCP bewezen was, in echte vensters (keuring: vensterstappen_check.mjs). Elke suite los, of alles na elkaar in `venster` (host + 1 of 2 gasten, route direct)
   fatbikes: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'fatbikes', { s: 270 }], ...(me === 'host' ? [[282, 'stopHost', {}]] : [])]])), // F3b: 270 s, zodat de groep de baan echt uitloopt en de beloning ziet. Fatbikes ontwijken (M08): de groep loopt de baan, tellers per speler
@@ -187,7 +191,7 @@ function start(name, cfg, seed, extraArgs = []) {
   const dir = path.join(OUT, name); fs.mkdirSync(dir, { recursive: true });
   const events = path.join(dir, 'events.jsonl'); fs.writeFileSync(events, '');
   const script = path.join(dir, '_page.js');
-  const pcfg = { ...cfg, name, route: ROUTE, preSave: SUITE === 'net' || SUITE === 'basis' || (SUITE === 'opening' && flag('host-save')), durationS: DURATION, viaMenu: MENU, expect: EXPECT, maxSpelers: EXPECT > 8 ? 16 : 0, trackerPort, mqttPort, lijst: LIJST, program: P[name] || [], invuln: flag('invuln'), watchOpening: SUITE === 'opening' && !flag('host-save'), tekstTest: SUITE === 'opening', hostSave: flag('host-save'), gateWachtMs: SUITE === 'gastacties' ? 7000 : 0 };
+  const pcfg = { ...cfg, name, route: ROUTE, preSave: SUITE === 'net' || SUITE === 'basis' || (SUITE === 'opening' && flag('host-save')), durationS: DURATION, viaMenu: MENU, expect: EXPECT, maxSpelers: EXPECT > 8 ? 16 : 0, trackerPort, mqttPort, lijst: LIJST, program: P[name] || [], invuln: flag('invuln'), watchOpening: SUITE === 'opening' && !flag('host-save'), tekstTest: SUITE === 'opening', hostSave: flag('host-save'), gateWachtMs: SUITE === 'gastacties' ? 7000 : 0, wachtkamerMeet: SUITE === 'treinrit' };
   // de spelbot (bot.page.js) als functie, voor de host die het verhaal speelt
   const bot = `window.__botMain = async () => {\n${botCode}\n};\n`;
   fs.writeFileSync(script, `window.__coopCfg = ${JSON.stringify(pcfg)};\n${bot}` + fs.readFileSync(path.join(HERE, 'coop.page.js'), 'utf8'));
