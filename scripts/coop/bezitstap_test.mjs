@@ -82,7 +82,7 @@ await t('de pagina-script is syntactisch een geldige asynchrone body en de stap 
   assert.ok(!/Object\.keys\(B\)\.slice/.test(page), 'de stap logt niet meer alleen exports');
 });
 await t('de testbank plant de langere stap in en keurt hem met keurBezitStap', () => {
-  assert.match(bank, /stap: 'bezit', s: 14/); assert.match(bank, /import \{ keurBezitStap \} from '\.\/bezitstap_check\.mjs'/); assert.match(bank, /keurBezitStap\(E3\)/);
+  assert.match(bank, /stap: 'bezit', s: 14/); const keur = fs.readFileSync(new URL('./testbank_check.mjs', import.meta.url), 'utf8'); assert.match(keur, /import \{ keurBezitStap \} from '\.\/bezitstap_check\.mjs'/); assert.match(keur, /keurBezitStap\(E3\)/);
   // de volgende stappen staan achter de bezitstap: 40 + 14 + marge
   assert.match(bank, /\[58, 'gastwinkel'/);
 });

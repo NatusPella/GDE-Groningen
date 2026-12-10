@@ -1036,3 +1036,12 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Bij de start van een missie worden de verhaalkaarten lokaal per speler opgeruimd.
 - De klok van een stap volgt de moeilijkheid van de wereld van de host; gasten delen die klok.
 - De plekken van M20 en M30 en de poortklok horen bij de missie; iedereen ziet dezelfde.
+
+### Samen spelen netjes (F3e, #1474)
+
+- De andere speler draagt het eigen lobbyfiguur en de eigen kleren (de startkleding van Tammo of Tessa telt niet als eigen kleding); een oudere gast valt terug zoals voorheen.
+- Het naamlabel boven een speler blijft 15 tot 21 px op het scherm, dichtbij en veraf.
+- De meerijtip verdwijnt zodra je instapt en komt niet als je al zit.
+- De hond en kat van de host gaan mee in de gedeelde dierenlijst; aaien is lokaal. Een oudere gast ziet een gewone hond.
+- Elke testbank-suite wordt gekeurd door een pure functie in `scripts/coop/testbank_check.mjs`, met eigen test.
+- Open: de overdracht faalt met één gast (beide sessies vallen weg na J), en een gast komt niet terug in de auto van de host als die achteruit is gereden.
