@@ -2920,7 +2920,10 @@ function warpPlayer(world, spec) {
 function spawnPursuer(world, st, back = (st.pursuer.behind || 45)) {
   const P = st.pursuer, eigen = hoofdspeler(world), ref = eigen.inVehicle || eigen;
   const a = ref.angle || 0;
-  const spot = roadSpot(world.map, ref.x - Math.cos(a) * back, ref.y - Math.sin(a) * back, true);
+  const sx = ref.x - Math.cos(a) * back, sy = ref.y - Math.sin(a) * back;
+  // F3g: roadSpot kiest bij een bezette plek (parkeerterrein, berm) een open plek zonder weg; dan het wegpunt zelf
+  let spot = roadSpot(world.map, sx, sy, true);
+  if (!spot.road && world.map.nearestRoadPoint) spot = world.map.nearestRoadPoint(sx, sy, 160, true) || spot;
   if (!spot.road) return null;
   let v = null;
   for (const pick of [0.1, 0.9]) {
