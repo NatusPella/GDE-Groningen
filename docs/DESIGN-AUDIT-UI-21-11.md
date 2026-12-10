@@ -89,11 +89,11 @@ Deze lijst komt uit dezelfde telling als de ratel en `node scripts/ds3_dekkingli
 
 <!-- ds3-dekkinglijst:begin -->
 
-Totaal nog te doen: kleur 5, glas 115, oud 0, font 15, klein 1, lus 0, lang 0, emoji 0, svg 31 in 57 bestanden (bewust buiten de telling: 21).
+Totaal nog te doen: kleur 5, glas 111, oud 0, font 15, klein 1, lus 0, lang 0, emoji 0, svg 31 in 56 bestanden (bewust buiten de telling: 21).
 
 | bestand | kleur | glas | oud | font | klein | lus | lang | emoji | svg |
 |---|---|---|---|---|---|---|---|---|---|
-| `game/js/menu.css` |  | 36 |  |  |  |  |  |  |  |
+| `game/js/menu.css` |  | 34 |  |  |  |  |  |  |  |
 | `game/js/pausemenu.css` |  | 18 |  |  |  |  |  |  |  |
 | `game/js/hud_panel.css` |  | 11 |  |  |  |  |  |  |  |
 | `game/index.html` | 1 | 5 |  |  |  |  |  |  |  |
@@ -108,7 +108,6 @@ Totaal nog te doen: kleur 5, glas 115, oud 0, font 15, klein 1, lus 0, lang 0, e
 | `game/js/onlineconsent.css` |  | 3 |  |  |  |  |  |  |  |
 | `game/js/startscreen.css` |  | 3 |  |  |  |  |  |  |  |
 | `game/js/storycontact.js` |  | 2 |  | 1 |  |  |  |  |  |
-| `game/js/ds-keycap.css` |  | 2 |  |  |  |  |  |  |  |
 | `game/js/loopbaanui.js` |  |  |  |  |  |  |  |  | 2 |
 | `game/js/lowhealth.js` |  | 2 |  |  |  |  |  |  |  |
 | `game/js/main.js` | 2 |  |  |  |  |  |  |  |  |
