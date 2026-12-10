@@ -18,8 +18,8 @@ export const ICONEN = { waypoint: 'plek', haalweg: 'kruis', reis: 'auto', info: 
 // De cijfertoets van een actie op de plekkaart (1 tot 3): een snelkeuze, in de knop zelf getoond. In de reispopup krijgt elke vervoersrij zijn cijfer (1 tot 9).
 export const ACTIE_TOETSEN = Object.freeze({ waypoint: '1', haalweg: '1', story: '1', reis: '2', info: '3' });
 
-export const GAST_REIS_MELDING = 'Reizen kan alleen in je eigen spel: je gaat niet mee naar de plek van wie het spel opende. Zet wel een routepunt en ga zelf.';
-export const GAST_REIS_KORT = 'Alleen in je eigen spel';
+export const GAST_REIS_MELDING = 'Alleen jij reist: de anderen blijven waar ze zijn. Je betaalt als je er bent.';
+export const GAST_REIS_KORT = 'alleen jij';
 
 // De vervoerswijzen van Reis erheen, in vaste volgorde. status 'actief': het spel kan dit echt (ovopties.js rekent de route, reisrit.js speelt de rit).
 // status 'gepland': nog niet gebouwd (Bezit en de uitbreidingen staan in docs/KAART-POPUPS-21-11.md). Een gepland vervoer staat nooit in de lijst:
@@ -57,7 +57,7 @@ export function klikActie(waypoint, spot) {
 
 // spot: { x, y, name }, speler: { x, y }, waypoint: het huidige waypoint of null,
 // opts: reisOptiesVoor()-uitvoer, fmt: afstandsopmaak (formatDistance), gast: speelt mee als gast
-// (reizen verplaatst alleen je eigen figuur, de wereld is van wie het spel opende, #388).
+// (reizen verplaatst alleen je eigen figuur; sinds G4 (10-12) mag een gast dat ook: multiplayerreis.js laat wie het spel opende zijn lichaam neerzetten).
 // verhaal: de plek is het verhaaldoel (dan is de eerste actie terug naar het verhaal).
 export function actieModel({ spot, speler, waypoint, opts = [], fmt = (m) => `${Math.round(m)} m`, gast = false, verhaal = false }) {
   const afstand = Math.hypot(spot.x - speler.x, spot.y - speler.y);
@@ -70,7 +70,7 @@ export function actieModel({ spot, speler, waypoint, opts = [], fmt = (m) => `${
   // geen betaalbaar vervoer: de plekkaart zegt waarom (de popup legt het per vervoerswijze uit), en Zet routepunt blijft de weg
   const geen = rit ? '' : (reisKeuzes(opts, afstand).map((r) => r.disabled).find(Boolean) || '');
   const reis = { id: 'reis', icoon: ICONEN.reis, label: 'Reis erheen', sub: rit ? `Trein, bus, taxi of boot · ${euro(rit.price)} · ${rit.eta || `± ${duurTekst(rit.etaS)}`}` : (geen || 'Geen vervoer hierheen') };
-  if (gast) { reis.disabled = true; reis.reden = GAST_REIS_MELDING; reis.sub = GAST_REIS_KORT; }
+  if (gast && rit) reis.sub += ` · ${GAST_REIS_KORT}`;               // reizen is geen hostrecht (G4): alleen jij gaat, de anderen blijven waar ze zijn
   acties.push(reis);
   acties.push({ id: 'info', icoon: ICONEN.info, label: 'Info', sub: `${fmt(afstand)} van je vandaan` });
   for (const a of acties) a.toets = ACTIE_TOETSEN[a.id];
@@ -99,15 +99,15 @@ function ritUitleg(o) {
 
 // De reiskeuze: een rij per ACTIEF vervoer (trein, bus, taxi, boot), met een zin, de kosten, de duur, aanbevolen en, als het niet kan, de reden.
 // Beschikbaar eerst (aanbevolen bovenaan, dan de snelste), daarna wat te duur of geblokkeerd is, daarna wat er niet is, elk in vaste volgorde.
-// Zelf gaan is geen rij: dat is Zet routepunt. Een gast ziet dezelfde rijen, uitgeschakeld. De cijfertoets (1 tot 9) volgt de volgorde van de rijen.
-export function reisKeuzes(opts, afstandM, { gast = false } = {}) {
+// Zelf gaan is geen rij: dat is Zet routepunt. Een gast ziet dezelfde rijen en kiest net zo (G4, 10-12). De cijfertoets (1 tot 9) volgt de volgorde van de rijen.
+export function reisKeuzes(opts, afstandM) {
   const rit = besteRit(opts);
   const lijst = REIS_MODI.filter((m) => m.status === 'actief').map((m, i) => {
     const o = (opts || []).find((x) => x.id === m.id && x.ride);
     const basis = { id: m.id, icoon: m.icoon, label: MODE_LABEL[m.id] || m.id, order: i };
-    if (!o) return { ...basis, uitleg: '', kosten: '', duur: '', etaS: 0, aanbevolen: false, beschikbaar: false, disabled: gast ? GAST_REIS_KORT : geenRoute(m.id, afstandM), geenRoute: true };
-    const reden = gast ? GAST_REIS_KORT : (o.afford ? null : (o.blokkade || 'Te weinig geld'));
-    return { ...basis, uitleg: ritUitleg(o), kosten: euro(o.price), duur: o.eta || `± ${duurTekst(o.etaS)}`, etaS: o.etaS, aanbevolen: !gast && !!rit && rit.id === o.id, beschikbaar: !reden, disabled: reden, geenRoute: false };
+    if (!o) return { ...basis, uitleg: '', kosten: '', duur: '', etaS: 0, aanbevolen: false, beschikbaar: false, disabled: geenRoute(m.id, afstandM), geenRoute: true };
+    const reden = o.afford ? null : (o.blokkade || 'Te weinig geld');
+    return { ...basis, uitleg: ritUitleg(o), kosten: euro(o.price), duur: o.eta || `± ${duurTekst(o.etaS)}`, etaS: o.etaS, aanbevolen: !!rit && rit.id === o.id, beschikbaar: !reden, disabled: reden, geenRoute: false };
   });
   const rang = (r) => (r.beschikbaar ? (r.aanbevolen ? 0 : 1) : r.geenRoute ? 3 : 2);
   lijst.sort((p, q) => rang(p) - rang(q) || p.etaS - q.etaS || p.order - q.order);
@@ -130,8 +130,8 @@ export const KAART_UITLEG = [
   'De legenda achter Lagen legt elk icoon en elke lijn uit; zet lagen daar aan of uit.',
   'Op de minikaart staat het doel dat je volgt als rond icoon tegen de rand, met de afstand erbij: geel is de route van het verhaal, paars is jouw eigen doel. Een klein rond icoon wacht even.',
 ];
-// Alleen voor een gast in Samen spelen: waypoint kan, reizen niet.
-export const GAST_UITLEG = 'In Samen spelen kun je wel een routepunt zetten en zelf gaan, maar niet reizen met trein, bus, taxi of boot: dat kan alleen in je eigen spel.';
+// Alleen voor een gast in Samen spelen: reizen kan, maar alleen jij gaat (G4, 10-12).
+export const GAST_UITLEG = 'In Samen spelen reis je alleen zelf: de anderen blijven waar ze zijn en de klok springt niet.';
 
 // De legenda bovenaan het luik Lagen (#445): wat een klik doet, en dat er één
 // waypoint met een lijn en de afstand is. Een gast leest erbij wat wel kan.
@@ -139,7 +139,7 @@ export const LEGENDA_UITLEG = [
   'Klik op een icoon of een plek: Zet routepunt, Reis erheen (met kosten en duur) of Info.',
   'Eén routepunt tegelijk, met een lijn en de afstand; nog een klik erop haalt het weg.',
 ];
-export const GAST_LEGENDA = 'Als gast kun je een routepunt zetten en zelf gaan; reizen met trein, bus, taxi of boot kan alleen in je eigen spel.';
+export const GAST_LEGENDA = 'Als gast reis je alleen zelf; de anderen blijven waar ze zijn.';
 export function legendaRegels({ gast = false } = {}) {
   return gast ? [...LEGENDA_UITLEG, GAST_LEGENDA] : LEGENDA_UITLEG.slice();
 }

@@ -40,12 +40,12 @@ vijf = { x: spot.x, y: spot.y };
 ok(K.klikActie(vijf, spot) === 'weg', 'vijf seconden: de tweede klik wist het waypoint');
 ok(K.klikActie({ x: 1, y: 1 }, spot) === 'vervang', 'vijf seconden: een klik elders vervangt het ene waypoint');
 
-// 3. gast: waypoint kan, reizen niet (alleen in je eigen spel)
+// 3. gast: waypoint kan, en reizen ook (G4, 10-12: reizen voor jezelf is geen hostrecht; alleen jij gaat)
 const gast = K.actieModel({ spot, speler, waypoint: null, opts, gast: true });
 ok(gast.acties[0].id === 'waypoint' && !gast.acties[0].disabled, 'een gast kan een waypoint zetten');
-ok(gast.acties[1].disabled && gast.acties[1].reden === K.GAST_REIS_MELDING && /eigen spel/.test(K.GAST_REIS_MELDING), 'een gast krijgt een duidelijke melding bij Reis erheen');
-const gk = K.reisKeuzes(opts, 3200, { gast: true });
-ok(gk.every((r) => r.disabled === K.GAST_REIS_KORT && !r.aanbevolen) && !gk.some((r) => r.id === 'zelf'), 'gast: elk vervoer uit met de reden, niets aanbevolen, en geen Zelf gaan');
+ok(!gast.acties[1].disabled && gast.acties[1].sub.includes(K.GAST_REIS_KORT) && /alleen jij/i.test(K.GAST_REIS_MELDING), 'een gast kan reizen en leest dat alleen hij gaat');
+const gk = K.reisKeuzes(opts, 3200);
+ok(JSON.stringify(gk) === JSON.stringify(K.reisKeuzes(opts, 3200)) && gk.some((r) => r.beschikbaar) && !gk.some((r) => r.id === 'zelf'), 'gast: dezelfde rijen als iedereen, en geen Zelf gaan');
 
 // 4. de reiskeuze: een zin per keuze, kosten, duur en één aanbevolen
 const keuzes = K.reisKeuzes(opts, 3200);
@@ -66,7 +66,7 @@ ok(/Je staat hier/.test(UI.hierHtml('Vismarkt')) && UI.hierHtml('Vismarkt').incl
 ok(K.KAART_UITLEG.some((l) => /legenda/.test(l)) && UI.uitlegHtml().includes('Lagen'), 'de eerste-keer-uitleg noemt de legenda (de regels) en de knop Lagen (de rijen)');
 const leg = UI.legendaHintHtml();
 ok(/Zet routepunt/.test(leg) && /Reis erheen/.test(leg) && /kosten en duur/.test(leg), 'legenda: wat een klik doet, met kosten en duur bij reizen', leg);
-ok(!leg.includes('Als gast') && UI.legendaHintHtml({ gast: true }).includes('eigen spel'), 'legenda: alleen een gast leest de Samen spelen-regel');
+ok(!leg.includes('Als gast') && UI.legendaHintHtml({ gast: true }).includes('alleen zelf'), 'legenda: alleen een gast leest de Samen spelen-regel');
 ok(K.legendaRegels({ gast: true }).length === K.legendaRegels().length + 1, 'legendaRegels: één regel extra voor een gast');
 
 // 5. het keuzevenster bij een verhaalrit: Snel reizen, Zelf gaan, Overslaan, uitgelegd en met aanbevolen
@@ -88,7 +88,7 @@ const st = read('game/js/stationtravel.js');
 ok(st.includes("'Als passagier meegaan'") && st.includes("'Zelf de trein besturen'") && !st.includes("title: 'Vertrekken'") && !st.includes("title: 'Als passagier meerijden'"), 'station: Zelf de trein besturen of Als passagier meegaan, geen vertrekken of meerijden');
 const mv = read('game/js/mapview.js');
 ok(mv.includes("act === 'reis' || act === 'info'") && mv.includes("act === 'haalweg'") && mv.includes("name: name || 'Plek op de kaart'"), 'kaart: een klik op een plek opent de actiebalk (geen direct waypoint)');
-ok(mv.includes('GAST_REIS_MELDING') && mv.includes('ALLEEN_EIGEN_SPEL'), 'kaart: een gast krijgt een melding bij reizen');
+ok(mv.includes('GAST_REIS_MELDING') && !mv.includes('een rit verplaatst alleen zijn eigen figuur'), 'kaart: een gast leest dat alleen hij reist en wordt niet meer tegengehouden');
 ok(mv.includes("h && h.isGoal") && mv.includes("klikActie(getUserWaypoint()"), 'kaart: een klik op het waypoint zelf haalt hem weg (tweede klik)');
 ok(mv.includes('{ self: true, hier }') && mv.includes('syncKaartUitleg(world)'), 'kaart: een hint bij je eigen plek en de uitleg volgt je rol');
 ok(mv.includes('legendaHintHtml') && mv.includes('legendaHintHtml({ gast })'), 'kaart: de legenda volgt je rol (gast)');

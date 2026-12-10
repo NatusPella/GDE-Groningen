@@ -35,8 +35,8 @@ ok(!/mv-help-toets|ds-toetsregel/.test(h), 'geen losse toetshint naast een knop 
 ok(/Vismarkt<\/b> · 3,2 km/.test(h), 'de plek en de afstand staan bovenaan');
 
 // 2. reizen kan niet: een duidelijke reden, en geen knop die Enter kan afvuren
-const gast = reisPopupHtml({ ...basis, gast: true, melding: K.GAST_REIS_MELDING, reis: null });
-ok(gast.includes(K.GAST_REIS_MELDING) && /role="status"/.test(gast) && !/data-card="rij"/.test(gast) && /data-card="reis-sluit"/.test(gast), 'een gast leest waarom snel reizen niet kan, kan alleen Zelf gaan of terug');
+const gast = reisPopupHtml({ ...basis, gast: true, melding: K.GAST_REIS_MELDING });
+ok(gast.includes(K.GAST_REIS_MELDING) && /role="status"/.test(gast) && /data-card="rij"/.test(gast) && /data-card="reis-sluit"/.test(gast), 'een gast leest dat alleen hij reist en kan Reis nu kiezen (G4)');
 const arm = reisPopupHtml({ ...basis, melding: 'Je hebt te weinig geld voor deze rit.', reis: { label: 'Reis nu · € 400 · 4 min', uitgeschakeld: true } });
 ok(/mv-reispop-ok[^>]*data-card="rij" disabled/.test(arm) && /te weinig geld/.test(arm) && !/mv-reispop-ok[^>]*data-key/.test(arm), 'te weinig geld: Reis nu is uit, de reden staat er en er is geen Enter-toets in de knop');
 const kaal = reisPopupHtml({ ...basis, rijen: K.reisKeuzes([], 3200, {}), gekozen: null, melding: 'Er gaat geen vervoer naar deze plek. Zet een routepunt om er zelf heen te gaan.', reis: null });

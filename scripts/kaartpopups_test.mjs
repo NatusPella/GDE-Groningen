@@ -36,9 +36,9 @@ ok(ra.every((r) => !r.beschikbaar) && ra.filter((r) => !r.geenRoute).every((r) =
 ok(ra.findIndex((r) => r.geenRoute) > ra.findLastIndex((r) => !r.geenRoute), 'wat te duur is staat boven wat er niet is');
 const actie = K.actieModel({ spot: { x: 3000, y: 0 }, speler: { x: 0, y: 0 }, waypoint: null, opts: arm });
 ok(/te weinig/i.test(actie.acties[1].sub), 'de plekkaart zegt bij Reis erheen waarom reizen nu niet kan', actie.acties[1].sub);
-const rastGast = K.reisKeuzes(ver, 2560, { gast: true });
-ok(rastGast.every((r) => r.disabled === K.GAST_REIS_KORT && !r.aanbevolen && !r.beschikbaar), 'gast: dezelfde vier rijen, uitgeschakeld met de reden, niets aanbevolen');
-ok(K.actieModel({ spot: { x: 3000, y: 0 }, speler: { x: 0, y: 0 }, waypoint: null, opts: ver, gast: true }).acties[1].sub === K.GAST_REIS_KORT, 'gast: de plekkaart zegt "Alleen in je eigen spel"');
+// G4 (10-12): een gast reist ook; hij ziet dezelfde rijen en de plekkaart zegt dat alleen hij gaat
+const gastActie = K.actieModel({ spot: { x: 3000, y: 0 }, speler: { x: 0, y: 0 }, waypoint: null, opts: ver, gast: true }).acties[1];
+ok(!gastActie.disabled && gastActie.sub.endsWith(K.GAST_REIS_KORT), 'gast: Reis erheen kan, de plekkaart zegt "alleen jij"', gastActie.sub);
 // uitbreidbaar: Bezit en later (vlucht, eigen voertuig, fiets) staan klaar maar zijn nog geen rij
 ok(K.REIS_MODI.filter((m) => m.status === 'gepland').map((m) => m.id).join() === 'vlucht,eigen,fiets', 'gepland: vlucht, eigen voertuig en fiets staan klaar in REIS_MODI');
 ok(rv.every((r) => K.REIS_MODI.find((m) => m.id === r.id).status === 'actief'), 'een gepland vervoer komt nooit in de lijst');

@@ -12,6 +12,7 @@ import { start3dRit } from './reisrit3d.js';
 import { perronZAt } from './perrons.js';
 import { noteOvGebruikt } from './ovhintlive.js';
 import { setLoadHold } from './loadlogic.js';
+import { gastReist, reisVerzoek } from './multiplayerreis.js';
 
 let active = null;
 
@@ -258,7 +259,8 @@ export function drawTrein(canvas, plan, rit) {
 // De landing na een rit (de echte of de oude scène): betalen, de klok, en de speler op de landingsplek bij het doel.
 // perron: de plek op het perron van het aankomststation (reisrit3d.js, treinrit): { x, y, z, rail: [x, y] }; dan staat de speler daar.
 function landNaRit(world, rit, a, perron = null) {
-  world.money -= a.prijs;
+  const gast = gastReist(world);
+  if (!gast) world.money -= a.prijs;                                   // een gast betaalt pas als hij er echt staat (multiplayerreis.js reisOk)
   if (typeof world.clock === 'number' && klokSprongMag(world)) world.clock = (world.clock + a.klokMinuten / 60) % 24; // met meer spelers springt de klok niet: de tijd is van iedereen (#452)
   // #932: de bestemming is het doel, niet een weg honderden meters verderop. Eerst de
   // open grond bij het doel zelf (openSpotNear), dan pas een straat binnen de korte
@@ -274,6 +276,8 @@ function landNaRit(world, rit, a, perron = null) {
   // 29-11: ligt de dichtstbijzijnde straat ver van het doel, dan zet de taxi je daar af (de plek die het reisvenster vooraf noemde, mapgoal.js), niet midden in het veld
   const straat = !perron && !boot ? afzetStraat(afzetpunt(world.map, a)) : null;
   const spot = perron ? { x: perron.x, y: perron.y } : straat || landingsplek(a, kandidaten, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M) || { x: a.x, y: a.y };
+  // een gast: wie het spel opende zet zijn lichaam neer en dan pas betaalt hij (G4); de snapshot brengt hem daarna op de plek
+  if (gast) { reisVerzoek(world, spot, a.prijs); return; }
   const p = hoofdspeler(world);
   if (p.inVehicle) { p.inVehicle.speed = 0; p.inVehicle.x = spot.x; p.inVehicle.y = spot.y; }
   p.x = spot.x; p.y = spot.y;
@@ -302,7 +306,8 @@ export function startMeerijden(world, optie, dest) {
     return Promise.resolve({ aangekomen: false });
   }
   if (plan.mode === 'taxi' || plan.mode === 'trein' || plan.mode === 'bus') noteOvGebruikt(); // de lichte hint (#1091) zwijgt voor wie het OV of de taxi al pakt
-  if (plan.mode === 'taxi' || plan.mode === 'trein' || plan.mode === 'bus') {
+  // een gast in Samen spelen: alleen de korte scène in zijn eigen spel; de echte rit rijdt met voertuigen van wie het spel opende (G4)
+  if (!gastReist(world) && (plan.mode === 'taxi' || plan.mode === 'trein' || plan.mode === 'bus')) {
     const laadTeller = world.loadCount || 0;
     let echt = null;
     try { echt = start3dRit(world, optie, plan, dest); } catch (e) { console.warn('reisrit: echte rit', e); }
