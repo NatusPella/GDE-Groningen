@@ -272,6 +272,8 @@ Wens van de eigenaar (21-11): sommige HUD-onderdelen hebben een balkje dat leegl
 - **Wachtrij.** Hooguit een kaart tegelijk in de HUD; de rest wacht op precedence (kritiek, prio, oudste); bij twee of meer wachtenden is de duur kort.
 - **Ontdekmeldingen (#1415):** een nieuwe buurt, streek, woonplaats, uitkijkpunt, bezienswaardigheid, dorp of voertuig komt als een regel tekst bovenin beeld, zonder kader, via `game/js/sightingnotice.js` en de ene wachtrij (soort `sighted`): een rij, 4,6 tot 7 s, ontdubbeld, niet tijdens cutscene, gesprek, laadscherm of open menu, onder de doelbalk (zone B). Geen eigen kaart of stempel per soort; zie `docs/MELDINGEN-21-11.md`.
 - **Uitzonderingen** staan met een reden in `NOTICE_TYPES`: de foutkaart, de eindkaart en grote momenten, banners en films, de ontdekmelding (tekst bovenin beeld zonder balkje: de fade is de klok), ondertitels, het Opgeslagen-vinkje, het laadscherm en de stuntuitleg. `scripts/ds3_dekking_test.mjs` keurt een nieuw bestand dat een element op een timer laat verdwijnen zonder register.
+- **Een kaart hoort bij een missie (F3i, 0.70).** Een HUD-kaart onthoudt in welke missie hij ontstond (`hudcards.js` `card.scope`); een missiewissel ruimt de kaarten van de vorige missie op (`missieWissel`). Prestaties blijven staan.
+- **Tijdens een scène (F4c, 0.70).** De wachtrij houdt nieuwe meldingen vast; telefoon, HUD-kaarten en de prestatiekaart stappen opzij (verborgen, klok stil) en komen na de scène terug (`narrative.js` `heldBack`). De overgang naar een binnenset telt als scène.
 - **Samen spelen.** Meldingen zijn lokaal per speler; niets wordt gesynchroniseerd.
 - **Gecontroleerd.** `scripts/meldingtijd_test.mjs` en `scripts/ds3_dekking_test.mjs`; niets hiervan is in beeld bekeken (zie het issue).
 
@@ -335,4 +337,8 @@ Elke HUD-kaart (tip, muziekkaart, telefoon- en nieuwskaart, prestatietoast, acti
 
 ## Radio-bediening (F3q, 0.70)
 
-N kort: volgende zender (of de radio aan als hij uit staat). Shift+N: radio aan of uit. Alt+N: vorige zender. N vasthouden: het zenderwiel. Bij elke wissel een zenderkaart (beeldmerk, frequentie, dj, naam, genre, "Nu op") in zone E, linksboven de minikaart.
+N kort: volgende zender (of de radio aan als hij uit staat). Shift+N: radio aan of uit. Alt+N: vorige zender. N vasthouden: het zenderwiel. Bij elke wissel een zenderkaart (beeldmerk, frequentie, dj, naam, genre, "Nu op") in zone E, linksboven de minikaart. Snel doortikken geeft één kaart die meeschuift; een prestatie in zone E gaat voor. In Samen spelen ziet een meerijder dezelfde kaart met "de bestuurder kiest" en wisselt zijn eigen N niet.
+
+## Wachtkamer: alleen wachten (F3z, 0.70)
+
+Alleen de host ziet Spel starten. Staat hij alleen in de wachtkamer, dan is de knop grijs en draagt hij de uitleg "Wacht op een medespeler: starten kan met minstens twee spelers." als regel onder de knop, als tooltip en via `aria-describedby`, zodat ook een controller- of schermlezergebruiker weet waarom. Gecontroleerd in `scripts/lobby_test.mjs` en `scripts/multiplayerwizard_test.mjs`.

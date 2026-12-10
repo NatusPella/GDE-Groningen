@@ -184,6 +184,23 @@ en rigs gaan als EXTRA-tags 14 en 15 over het net; de veldmaat (rijen en cellen 
 de ervaring gaat naar wie de klus deed. Een gast tikt de activityhub-kinds met `gastTick`
 (`tickActivityKindsGast`) en komt bij het erf met B (bij de groep).
 
+**Radio (F3q, #1460).** De radio blijft per speler. In een gedeeld voertuig kiest de
+bestuurder de zender; zijn keuze gaat 1,6 s na de laatste tik over het net (na de rate
+limit van 1,5 s), zodat de meerijder niet op een tussenzender blijft hangen (`radiogroup.js`).
+De meerijder hoort dezelfde zender en ziet de zenderkaart met "de bestuurder kiest"; zijn
+eigen N geeft "De bestuurder kiest de zender." Wie later instapt krijgt de keuze van de
+bestuurder. Aan of uit is per speler, en achter het zenderwiel vertraagt de wereld in een
+sessie niet. Register: `coopstatus.js` activiteit `radio` (werkt). Tests: `radiocard_test`,
+`radiogroup_test`.
+
+**Dubbele druk bij vertraging (F3u, F3w, #1460).** Een E of O van een gast binnen 1,5 s plus
+zijn rtt na zijn vorige druk die iets omzette, telt als dezelfde druk; de gastheer doet dan
+niets (`coopgast.js` `recenteDruk`, `INSTAP_DEMPING_S`). Dat geldt voor in- en uitstappen
+als bestuurder, meerijder of in de trein, een E-actie in een boerderijmachine, het laatste
+kaartje in de bus en de busdeuren. Een sprong van het voertuig neemt elke meerijder mee
+(`stepFigures`), en het loon van een passagiersbaan gaat naar wie bij het afzetten aan boord
+zit (`loonSlots`). Tests: `multiplayerdubbeldruk_test`, `coopmeerijsprong_test`.
+
 De snapshot stuurt per speler echte gezondheid en een `down`-vlag (ragdoll) naast
 `alive` (dood of gepakt). Tab-lijst, marker en figuur lezen die, zodat een
 neergeslagen gastheer of Tessa overal zichtbaar is (#369); `down` laat een opdracht
