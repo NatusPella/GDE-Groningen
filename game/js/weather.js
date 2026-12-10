@@ -7,6 +7,7 @@ import { regenDruppels } from './weerlook.js';
 import { streekZonHoogte } from './weerdag.js';
 import { easeTo, rainFade, flashGain } from './weersmooth.js';
 import { updateSummerFlies } from './summerflies3d.js';
+import { applyInteriorCut } from './interiorcut3d.js'; // F4m: geen regen binnen een binnenset of hal
 import { updateWorldLife } from './worldlife3d.js'; // wereld levend (21-11): dagelijkse evenementen en dieren, 3 instanced meshes
 import { summerLayer, combineSummer, rainbowStrength } from './summerday.js'; // zomervariatie per kalenderdag (21-11)
 import { createWeatherState, stepWeather, regionWeather, regionAt } from './weatherstate.js';
@@ -59,9 +60,12 @@ function buildRain() {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RAIN_COUNT * 12), 3));
   geo.setIndex(new THREE.BufferAttribute(index, 1));
-  const mat = new THREE.MeshBasicMaterial({
+  // F4m (#1460): de regendoos hangt om de speler en gaat door elk dak heen; in de kruitkelder, het Loket en elke andere binnenruimte
+  // vielen de strepen dwars door de kamer. Dezelfde snede als het meubilair (interiorcut3d.js): wat binnen een actief binnenvolume valt,
+  // tekent de regen niet. Buiten de kamer (door een open deur, vanaf de straat) regent het gewoon.
+  const mat = applyInteriorCut(new THREE.MeshBasicMaterial({
     color: RAIN_COLOR, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
-  });
+  }));
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   mesh.renderOrder = 3;

@@ -2737,6 +2737,9 @@ function nextStage(world, def) {
     const short = amt < cur.pay ? (cur.payShort || ` Oma Trijntje legt de laatste €${cur.pay - amt} bij.`) : '';
     world.addMessage(`Gekocht! ${cur.paid || 'Afgerekend'}, -€${amt}.${short}`, 4, { kind: 'missie', key: 'stage-paid' });
   }
+  // F4m (#1460): een timingstap die niet via zijn eigen afloop eindigt (Doel voltooien in het verhaalpaneel, een overgeslagen stap) liet zijn
+  // paneel staan: in M20 hing het fierljeppaneel van stap 5 nog boven alle drie de deuren van de kruitkelder. Wie de stap verlaat, sluit het.
+  if (cur && cur.kind === 'timing') closeTiming();
   enterStage(world, def, chainState().stageIndex + 1);
 }
 
