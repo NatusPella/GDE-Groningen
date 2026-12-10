@@ -57,6 +57,9 @@ import { getSideJobList } from './sidejobs.js';
 import { sideJobPlek } from './bijbaananker.js';
 import { applySwitchHook } from './karakterbonus.js';
 import { stepPay } from './story_pay.js';
+import { milestoneCard } from './story_pace.js';
+import { chapterOf as planChapterOf, CHAPTERS as PLAN_CHAPTERS, chapterLabel } from './storysteps.js';
+import { showBigMoment, rijdendVan } from './bigmoment.js';
 import { getGaragesForRender } from './garages.js';
 import { inHomeFlat, getHomeForRender, flatStage, homeSpawnPoint, setVerhaalThuisBron, stepOutForCutscene, backUpAfterCutscene } from './home.js';
 import { stepPlaysAtHome } from './spawnbinnen.js';
@@ -162,7 +165,7 @@ function freshState() {
 }
 
 function freshRuntime() {
-  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null };
+  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, milestonePending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null };
 }
 
 const STORY_VALID = { ttl: 300, step: true };
@@ -466,6 +469,12 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   const stepEuro = scaleIncome(stepPay(step));
   if (!quiet && !skipped && stepEuro > 0) { world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
+  // V4c: de hoofdstukkaart bij een mijlpaal van story_pace.js, één keer per speler (vlag), niet bij overslaan of een migratie
+  if (!quiet && !skipped) {
+    const ch = planChapterOf(step.id);
+    const card = milestoneCard(step.id, ch, (PLAN_CHAPTERS[ch] || {}).title || '');
+    if (card && !state.flags.has('mijlpaal:' + card.id)) { state.flags.add('mijlpaal:' + card.id); rt.milestonePending = card; }
+  }
   if (!quiet && step.kind === 'activity' && step.done) {
     // "Even onderduiken": the scene and text of the option the player picked
     const shown = step.goal && step.goal.type === 'hideout' ? hideoutStep(step, rt.base) : step;
@@ -914,7 +923,8 @@ function playRecap(part) {
   const fallback = recapPlace((open.find(([p]) => p !== 'studio') || ['Grote Markt'])[0]);
   return playCinematic({
     id: 'story-recap', priority: 2, duration: at + 0.4, pause: true, letterbox: true, skippable: true, hideHud: true,
-    kicker: P.date ? partNumber(part) : `Eerder in ${SERIES}`, title: P.name || P.title, cardFor: 3.2,
+    // V4c: geen akte-nummer meer (de delen lopen sinds de hoofdstuklijn door elkaar: "Deel 4" kwam na "Akte 5")
+    kicker: `Eerder in ${SERIES}`, title: P.name || P.title, cardFor: 3.2,
     lines: lines.map(({ speaker, text, at: a, dur }) => ({ speaker, text, at: a, dur, radio: true })),
     onStart: () => { studio = openStudio(); },
     onEnd: () => { if (studio) studio.dispose(); studio = null; },
@@ -1639,6 +1649,12 @@ export function updateStory(dt, w) {
     rt.recapPending = null;
     if (playRecap(part)) { state.flags.add('recap:' + part); rt.leadAt = w.time + LEAD_DELAY; }
   }
+  // V4c: de hoofdstukkaart wacht tot het kalm is (na de missiebanner en de scène van de stap); alleen in het eigen spel (eigen: true)
+  if (rt.milestonePending && !isMissionActive() && !isCinematicActive() && !isBannerUp() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
+    const c = rt.milestonePending;
+    rt.milestonePending = null;
+    showBigMoment({ soort: 'mijlpaal', klein: c.klein, titel: c.titel, regelNl: c.regelNl, rijdend: rijdendVan(w), eigen: true });
+  }
   // Loopbaan-keuzemomenten: toon de keuzekaart wanneer het kalm is (#1393)
   if (rt.careerChoicePending && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
     const moment = rt.careerChoicePending;
@@ -2035,7 +2051,7 @@ export function getStoryView() {
     return { end: true, part: step ? step.end : 'kop', title, ending, done, total: avail.length };
   }
   return {
-    end: false, id: step.id, part: step.part, partTitle: PARTS[step.part].title, kind: step.kind, title: step.title,
+    end: false, id: step.id, part: step.part, partTitle: chapterLabel(step.id) || PARTS[step.part].title, kind: step.kind, title: step.title,
     lead: step.lead ? `${who(step.lead[0])}: ${step.lead[1]}` : '', canSkip: canSkipCurrent(), fails: state.fails[step.id] || 0,
     skipPlan: canSkipCurrent() ? getSkipPlan() : null,
     skipLabel: step.kind === 'mission' ? 'Sla deze missie over, verder met het verhaal' : 'Sla deze stap over, verder met het verhaal',

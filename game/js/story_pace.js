@@ -11,6 +11,16 @@
 // Een mijlpaal met `keten: '<loopbaan>'` ligt op een ketenstap (career_chains_data.js): hij valt alleen voor wie die loopbaan verdiept; de rest hoort bij de hoofdlijn.
 // De test bewaakt het gat van 3,5 uur voor beide kanten: de hoofdlijn (zonder de keten-mijlpalen) en alles samen.
 // Samen spelen: een mijlpaal hoort bij de voortgang van elke speler apart (#429); wie later aansluit krijgt hem op zijn eigen stap. Er wordt niets aan een ander gegeven.
+// Hoofdstukkaart (kwaliteitsronde 0.70, V4c): bij elke mijlpaal een korte kaart (bigmoment.js, soort 'mijlpaal') met de naam van de mijlpaal en het
+// hoofdstuk waarin hij valt. Ze vervangt de akte-nummers, die sinds de hoofdstuklijn door elkaar liepen ("Deel 4" na "Akte 5"). De kaart belooft geen
+// beloning: die wordt nog nergens uitgedeeld (#1391), dus de tekst van `beloning` staat er niet op. ch: het hoofdstuk (storysteps.js chapterOf).
+export function milestoneCard(stepId, ch = null, chapterTitle = '') {
+  const m = PACE_MILESTONES.find((x) => x.step === stepId);
+  if (!m) return null;
+  const hst = ch === 'nazomer' ? 'De nazomer' : ch != null ? `Hoofdstuk ${ch}` : '';
+  const regelNl = hst && chapterTitle && ch !== 'nazomer' ? `${hst}: ${chapterTitle}` : hst || 'Een nieuw stuk van de zomer.';
+  return { id: m.id, klein: 'Mijlpaal', titel: m.naam, regelNl };
+}
 export const PACE_MAX_GAP_HOURS = 3.5;      // grootste toegestane gat tussen twee mijlpalen (uren)
 export const PACE_MILESTONES = [
   { id: 'eerste-klus', step: 'M01', uur: 0.5, naam: 'De eerste klus', beloning: { soort: 'rang', id: 'bezorg', rang: 1, tekst: 'Je eerste vak, rang 1: bezorger.' } },

@@ -77,6 +77,9 @@
 /* Compact (rijdend, bigmoment.js isRijdend): zo'n 40% kleiner, boven in beeld uit de weg van doelkaart, minimap en stuur;
    dezelfde woorden, dezelfde landing (ds-mi, 250 ms), een kortere verblijftijd (in JS). */
 .bm-gebied.bm-compact { bottom: auto; top: 15vh; }
+/* de hoofdstukkaart bij een mijlpaal (V4c): dezelfde plek als een nieuw gebied */
+.bm-mijlpaal { left: 50%; top: 24vh; transform: translateX(-50%); }
+.bm-mijlpaal.bm-compact { bottom: auto; top: 15vh; }
 .bm-compact .bm-kaart { min-width: min(384px, 52vw); max-width: 56vw; gap: 6px; padding: 12px 20px 14px; --ds-mi-y: calc(var(--ds-mi-versch) * -1); }
 .bm-compact .bm-kaart .bm-kop { font-size: clamp(29px, 4.2vw, 66px); }
 .bm-compact .bm-klein { font-size: clamp(13px, 1vw, 16px); padding: 1px 8px; }

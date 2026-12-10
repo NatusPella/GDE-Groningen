@@ -12,7 +12,7 @@
 // Samen spelen (#429): a big moment is local to the player it is about (every player sees their
 // own mission result, fine or area); nothing here is sent over the network.
 
-export const SOORTEN = ['geslaagd', 'mislukt', 'opgepakt', 'gebied', 'wanted', 'dienst'];
+export const SOORTEN = ['geslaagd', 'mislukt', 'opgepakt', 'gebied', 'wanted', 'dienst', 'mijlpaal'];
 export const MAX_WOORDEN = 14;   // the 14-word budget of ui-taal.md
 export const MAX_FLITS_PER_S = 3; // no flash above three a second (photosensitivity)
 export const MAX_WACHTRIJ = 3;
@@ -29,6 +29,8 @@ export const STANDAARD = {
   wanted: { vorm: 'rand', schermvullend: false, klein: 'Gezocht', kop: 'Pas op!', regelNl: 'De politie let op je.', ms: 1800 },
   // kwaliteitsronde 0.70 (S6): het einde van een bijbaandienst is geen missie; een lichtere kaart, nooit de band "Missie mislukt"
   dienst: { vorm: 'plaats', schermvullend: false, klein: 'Bijbaan', kop: 'Dienst voorbij', regelNl: 'Je dienst zit erop.', ms: 3600 },
+  // kwaliteitsronde 0.70 (V4c): de hoofdstukkaart bij een mijlpaal van story_pace.js, op de plek van een nieuw gebied, nooit schermvullend
+  mijlpaal: { vorm: 'plaats', schermvullend: false, klein: 'Mijlpaal', kop: 'Verder', regelNl: 'Een nieuw stuk van de zomer.', ms: 4600 },
 };
 
 const cut = (s, max) => {

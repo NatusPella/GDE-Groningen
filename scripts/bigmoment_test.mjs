@@ -11,7 +11,7 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 const woorden = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
 // the six kinds and their forms (dienst: kwaliteitsronde 0.70, S6)
-ok(SOORTEN.length === 6 && SOORTEN.every((s) => STANDAARD[s]), 'six kinds, each with defaults');
+ok(SOORTEN.length === 7 && SOORTEN.every((s) => STANDAARD[s]), 'seven kinds (V4c: mijlpaal), each with defaults');
 const vorm = (s) => bouwMoment({ soort: s }).vorm;
 ok(vorm('geslaagd') === 'band' && vorm('mislukt') === 'band', 'passed and failed are the full-screen band');
 ok(vorm('opgepakt') === 'stempel' && vorm('gebied') === 'plaats' && vorm('wanted') === 'rand', 'busted is a stamp, area a place stamp, wanted an edge tag');
