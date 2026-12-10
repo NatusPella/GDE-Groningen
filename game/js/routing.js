@@ -10,7 +10,7 @@ import { getGoal, setGoal, clearGoal, goalTarget, missionOnMap, stageNavPoint } 
 import { roadAllowed, oneWayFor } from './roadaccess.js';
 import { airArrival } from './airguide.js';
 import { boatRoute, boatTrip, trainTrip, airRoute, etaSeconds, polyLength } from './travelroute.js';
-import { getSharedNet, planVaarRoute, airOfKind } from './vaarnet.js';
+import { getSharedNet, planVaarRoute, airOfKind, nearestReachable } from './vaarnet.js';
 import { getWaterIndex, waterClearance } from './waterindex.js';
 import { roadZAt } from './elevation.js';
 import { isInWater, WATER_Y } from './util.js';
@@ -898,6 +898,25 @@ export function boatNoRouteText(map, target) {
   return opLand ? 'Je doel ligt op het land: leg aan en ga te voet verder.' : 'Geen vaarroute gevonden';
 }
 
+// Geen vaarroute naar het doel, wel water dat je kunt bereiken (S15, #1486): een doel vlak bij water dat niet op het vaarnet aansluit
+// (een vijver, een slotgracht, een vaart achter een vaste lage brug) gaf "Geen vaarroute gevonden". Nu wijst de route naar het punt van
+// het bereikbare vaarnet dat het dichtst bij het doel ligt (de kade waar je aanlegt); het laatste stuk ga je te voet. Alleen als dat punt
+// de speler echt verder brengt (BOAT_NEAREST_MIN_M); anders blijft het de oude melding. -> { r (de boottocht), at, text } of null.
+export const BOAT_NEAREST_MIN_M = 25;
+export function planBoatToNearest(map, a, b, kind = 'sloep', net = getSharedNet()) {
+  if (!net) return null;
+  let at = null;
+  try { at = nearestReachable(net, a, b, kind); } catch (e) { at = null; }
+  if (!at || Math.hypot(at.x - a[0], at.y - a[1]) < BOAT_NEAREST_MIN_M || !(at.d < Math.hypot(b[0] - a[0], b[1] - a[1]))) return null;
+  const r = planBoatTrip(map, a, [at.x, at.y], kind);
+  if (!r) return null;
+  const opLand = /op het land/.test(boatNoRouteText(map, b));
+  const text = opLand ? 'Je doel ligt op het land: de route gaat naar de dichtstbijzijnde kade, ga daar te voet verder.'
+    : 'Dit water sluit niet aan op je doel: de route gaat naar de dichtstbijzijnde kade, ga daar te voet verder.';
+  return { r, at, text };
+}
+let boatNearestSaid = '';
+
 function computeRoute(world, target, mode, start = hoofdspeler(world)) {
   const t0 = performance.now();
   const map = world.map;
@@ -912,8 +931,18 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
     pts = r ? r.pts : [[p.x, p.y], [target.x, target.y]];
     if (r) extra = { etaS: r.etaS, dock: r.dock, net: !!r.net };
     else {
-      extra = { noRoute: true };
-      if (world.addMessage) world.addMessage(boatNoRouteText(map, target), 4, { kind: 'gevaar', key: 'geen-vaarroute' });
+      // het doel ligt niet aan bereikbaar water: naar de dichtstbijzijnde kade die je wel bereikt (S15, #1486), anders de oude melding
+      const k = planBoatToNearest(map, [p.x, p.y], [target.x, target.y], pv && pv.isBoat ? pv : 'sloep');
+      if (k) {
+        pts = k.r.pts;
+        extra = { etaS: k.r.etaS, dock: [k.at.x, k.at.y], net: !!k.r.net, nearest: true };
+        const key = `${Math.round(target.x)}:${Math.round(target.y)}`;
+        if (key !== boatNearestSaid && world.addMessage) world.addMessage(k.text, 5, { kind: 'tip', key: 'vaarroute-kade' });
+        boatNearestSaid = key;
+      } else {
+        extra = { noRoute: true };
+        if (world.addMessage) world.addMessage(boatNoRouteText(map, target), 4, { kind: 'gevaar', key: 'geen-vaarroute' });
+      }
     }
   } else if (mode === 'fly') {
     const plane = !!(hoofdspeler(world).inVehicle && hoofdspeler(world).inVehicle.isPlane);
