@@ -36,6 +36,14 @@ export function makeHolds(seed = 7) {
   }
   return out.sort((a, b) => a.h - b.h || a.x - b.x);
 }
+// #1460: een dagroute in plaats van altijd dezelfde wand (seed 7). Alleen wanden die de testbot schoon beklimt, in 18,7 tot 21,9 s
+// (seed 7: 19,4 s), dus de medailletijden en het record blijven eerlijk. Online klimt iedereen dezelfde wand: de vaste seed 7.
+export const KLIM_ROUTES = [7, 8, 10, 13, 23, 28, 43, 47];
+export function routeSeedFor(day, online = false) {
+  if (online || !Number.isFinite(day)) return KLIM_ROUTES[0];
+  const n = KLIM_ROUTES.length;
+  return KLIM_ROUTES[(((Math.floor(day) - 1) % n) + n) % n];
+}
 export const TOP_HOLD = { h: WALL.height, x: 0, big: true, color: 0xffd23f, top: true };
 
 export function createClimb(holds = makeHolds()) {
