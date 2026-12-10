@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 // Hooks the travel beats (reisbeats.js, reiskeuze.js) into the story director (#97).
 // Behind ?reizen and only in the new arc. story.js calls tickStoryTravel() once a
@@ -96,7 +97,7 @@ export function tickStoryTravel(ctx) {
   if (pend && g) {
     const d = Math.hypot(g.x - hoofdspeler(w).x, g.y - hoofdspeler(w).y);
     const m = selfArrivalMoney(pend, d);
-    if (m) { w.money += m; w.addMessage(`Zelf gereden: €${m}`, 3, { kind: 'geld' }); pendingSelf.delete(step.id); }
+    if (m) { noteMoney('Reizen'); w.money += m; w.addMessage(`Zelf gereden: €${m}`, 3, { kind: 'geld' }); pendingSelf.delete(step.id); }
   }
   if (asking || !beat || !g) return;
   const dist = Math.hypot(g.x - hoofdspeler(w).x, g.y - hoofdspeler(w).y);

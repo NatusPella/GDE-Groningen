@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 // De reisscène bij meerijden (#97): een korte, overslaanbare rit in plaats van een
 // leeg wachtscherm. Dunne DOM-laag; de opbouw, de tijd en het skippen met spatie
@@ -258,6 +259,7 @@ export function drawTrein(canvas, plan, rit) {
 // De landing na een rit (de echte of de oude scène): betalen, de klok, en de speler op de landingsplek bij het doel.
 // perron: de plek op het perron van het aankomststation (reisrit3d.js, treinrit): { x, y, z, rail: [x, y] }; dan staat de speler daar.
 function landNaRit(world, rit, a, perron = null) {
+  noteMoney('Reizen');
   world.money -= a.prijs;
   if (typeof world.clock === 'number' && klokSprongMag(world)) world.clock = (world.clock + a.klokMinuten / 60) % 24; // met meer spelers springt de klok niet: de tijd is van iedereen (#452)
   // #932: de bestemming is het doel, niet een weg honderden meters verderop. Eerst de

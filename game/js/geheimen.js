@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { canvasTex, signBothSides } from './canvastex.js';
@@ -74,7 +75,7 @@ function discover(w, id, body) {
   if (!addToSaveSet(w, 'geheimen', id)) return false;
   const e = EGGS[id];
   const n = getSaveSet('geheimen').size;
-  if (e.reward) w.money += e.reward;
+  if (e.reward) { noteMoney('Vondsten'); w.money += e.reward; }
   showCard(w, { kind: 'prestatie', kicker: `Geheimpje ${n}/${SECRETS_TOTAL}`, title: e.title, body: `${body}${e.reward ? ` (+€${e.reward})` : ''}`, duration: 7, key: 'geheim-' + id, voice: false });
   pushAudioEvent(w, { kind: 'prestatie' });
   return true;
@@ -410,7 +411,7 @@ function updateDucks(w, dt) {
       const bet = race.bet;
       if (bet || nearP(w, { x: (DUCKS.x0 + DUCKS.x1) / 2, y: DUCKS.y }, 70)) {
         const mine = bet && bet === win.name;
-        if (mine) w.money += 10;
+        if (mine) { noteMoney('Vrije tijd'); w.money += 10; }
         showCard(w, { kind: mine ? 'geld' : 'tip', kicker: 'Badeendjesrace', title: `De ${win.name}e eend wint!`, body: bet ? (mine ? 'Jouw eend! +€10' : `Jij had de ${bet}e. Volgende race beter.`) : 'Zet bij het bordje €2 in op de volgende race.', duration: 5, key: 'eendjes', voice: false });
       }
       race.phase = 'break';
@@ -498,6 +499,7 @@ function interact(w) {
   if (id === 'kamer') { enterRoom(w); return true; }
   if (id === 'automaat') {
     if (w.money < 2) { w.addMessage('Te weinig geld: een eierbal kost €2', 2.5); return true; }
+    noteMoney('Eten en drinken');
     w.money -= 2;
     w.health = Math.min(100, w.health + 35);
     pushAudioEvent(w, { kind: 'door_open', x: VENDING.x, y: VENDING.y });
@@ -516,6 +518,7 @@ function interact(w) {
     const first = discover(w, 'eendjes', 'In de vijver van het Noorderplantsoen racen badeendjes. Er wordt flink op gegokt.');
     if (!race || race.phase === 'race' || race.bet) { if (!first) w.addMessage(race && race.bet ? `Je hebt al ingezet op de ${race.bet}e eend` : 'Er is al een race bezig: wacht op de volgende', 2.5); return true; }
     if (w.money < 2) { if (!first) w.addMessage('Te weinig geld: de inleg is €2', 2.5); return true; }
+    noteMoney('Vrije tijd');
     w.money -= 2;
     race.bet = DUCK_COLORS[Math.floor(Math.random() * DUCK_COLORS.length)][0];
     if (!first) w.addMessage(`Ingezet: de ${race.bet}e eend`, 3);

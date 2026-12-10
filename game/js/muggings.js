@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler, isGast } from './players.js';
 import { Pedestrian, isSpawnHidden } from './pedestrians.js';
 import { isInsideBuilding } from './pedgeom.js';
@@ -116,6 +117,7 @@ function start(w, force = false) {
 function snatch(w) {
   const lost = stolenAmount(w.money);
   if (!(lost > 0)) { abort(w); return; }
+  noteMoney('Beroofd');
   w.money -= lost;
   w.walletInFlight = lost; // a save during the chase keeps this money (savegame.js): closing the game is not an escape (#1296)
   S.lost = lost;
@@ -147,7 +149,7 @@ function warn(w, wijk, hour, own, level, time) {
 export function updateMuggings(dt, w) {
   if (!dt || w.paused || !hoofdspeler(w) || !w.map) return;
   world = w;
-  if (G.spot) { w.money += G.lost; G.spot = null; w.muggerChase = null; w.walletInFlight = 0; } // a guest who became the opener (host change) gets his wallet back
+  if (G.spot) { noteMoney('Beroofd'); w.money += G.lost; G.spot = null; w.muggerChase = null; w.walletInFlight = 0; } // a guest who became the opener (host change) gets his wallet back
   S.since += dt;
   const p = hoofdspeler(w);
   const hour = hourOf(w);
@@ -171,6 +173,7 @@ export function updateMuggings(dt, w) {
     w.muggerChase = { x: ped.x, y: ped.y };
     const d = dist(p, ped);
     if (ped.state === 'dead' || caught(d, S.t)) {
+      noteMoney('Beroofd');
       w.money += S.lost;
       w.addMessage(MUG_TEXT.back(S.lost), 5, { kind: 'geld', key: 'beroving-terug' });
       ped.walletThiefUntil = w.time + 1; // the blow that stopped him is seen a frame later (pedestrians.js)
@@ -201,6 +204,7 @@ function snatchGuest(w) {
     const a = Math.random() * Math.PI * 2, r = MUG.guestSpot[0] + Math.random() * (MUG.guestSpot[1] - MUG.guestSpot[0]);
     const [x, y] = map.escapeBuilding(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 0.4);
     if (isInsideBuilding(map, x, y) || isInWater(map, x, y) || dist({ x, y }, p) < 6) continue;
+    noteMoney('Beroofd');
     w.money -= lost;
     w.walletInFlight = lost; // see snatch
     G.spot = { x, y }; G.lost = lost; G.t = 0;
@@ -227,6 +231,7 @@ export function updateMuggingsGast(dt, w) {
     G.t += dt;
     w.muggerChase = { x: G.spot.x, y: G.spot.y };
     if (lootReached(dist(p, G.spot))) {
+      noteMoney('Beroofd');
       w.money += G.lost;
       w.addMessage(MUG_TEXT.guestBack(G.lost), 5, { kind: 'geld', key: 'beroving-terug' });
       G.spot = null; w.muggerChase = null; w.walletInFlight = 0; S.since = 0;

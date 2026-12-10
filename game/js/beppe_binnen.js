@@ -19,6 +19,7 @@
 //
 // All text is in beppe_visit_texts.js (text-only, nothing voiced).
 
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import * as THREE from 'three';
 import { hoofdspeler } from './players.js';
 import { showCard } from './hudcards.js';
@@ -345,7 +346,7 @@ function eatSoup(w) {
   }
   markLifetime(VISIT.set, soupKey(dayOf(w)));
   if (st.heal) w.health = Math.min(100, (w.health || 0) + st.heal);
-  if (st.money) w.money = (w.money || 0) + st.money;
+  if (st.money) { noteMoney('Cadeaus'); w.money = (w.money || 0) + st.money; }
   const parts = [visitStatus().phase === 'herinnering' ? MEMORY_UI.stove : (st.heal ? STOVE.eat : STOVE.eatFull)];
   if (st.money) parts.push(STOVE.cookie);
   showCard(w, { kind: st.money ? 'geld' : 'tip', kicker: CARD.kicker, title: STOVE.title, body: parts.join(' '), duration: 7, key: 'beppe-soep', voice: false });

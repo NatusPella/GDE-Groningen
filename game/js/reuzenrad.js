@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import { toonStartkaart } from './startkaart.js';
 import { pushAudioEvent } from './pedgeom.js';
@@ -78,6 +79,7 @@ function start(w, index) {
   pushAudioEvent(w, { kind: 'fx', name: 'bridge_clunk', x: LOAD.x, y: LOAD.y, gain: 0.35 });
   pushAudioEvent(w, { kind: 'bell', x: LOAD.x, y: LOAD.y });
   const rot = kermisWheel().rot;
+  noteMoney('Vrije tijd');
   w.money -= W.PRICE;
   ride = { plan: W.ridePlan(rot, index), look: { yaw: Math.PI / 2, pitch: -0.12 }, aim: null, seat: null, exitReq: false, t: 0 };
   w.cinematicHidePlayers = true;
