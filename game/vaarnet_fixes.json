@@ -3823,7 +3823,12 @@
     [42441,22701,42,"Bourtange: noordwestelijk bolwerk, land (F3h, #1485)"],
     [42363,22805,42,"Bourtange: westelijk bolwerk, land (F3h, #1485)"],
     [42434,22915,40,"Bourtange: zuidwestelijk bolwerk, land (F3h, #1485)"],
-    [42565,22870,30,"Bourtange: zuidoostelijk bolwerk, land; de vaarroute loopt door de gracht eromheen (F3h, #1485)"]
+    [42565,22870,30,"Bourtange: zuidoostelijk bolwerk, land; de vaarroute loopt door de gracht eromheen (F3h, #1485)"],
+    [42560,22895,45,"Bourtange: zuidoostelijk bolwerk en zijn flanken, land (F3h, #1485)"],
+    [42509,22676,24,"Bourtange: ravelijn voor de Friesche Poort, land (F3h, #1485)"],
+    [42508,22929,12,"Bourtange: zuidelijke ravelijn, land (F3h, #1485)"],
+    [42587,22961,14,"Bourtange: buitenwerk ten zuiden van de vesting, land (F3h, #1485)"],
+    [42742,22976,18,"Bourtange: buitenwerk ten oosten van de vesting, land (F3h, #1485)"]
   ],
   "zeeUitleg": "zee: verbinding en tong zee bij een zeetoegang zonder water aan de zeekant, [x, y, lengte, breedte, hoek (rad), nav, naam]; de tong loopt tot voorbij de omkeerlijn van het eind van de wereld (worldedge.js). Nog niet in beeld bekeken.",
   "zee": [
