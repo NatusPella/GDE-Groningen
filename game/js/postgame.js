@@ -27,7 +27,7 @@ import { SKUTSJE } from './pg_skutsje.js';
 import { FJORD, fjordSave, applyFjordSave, fjordUpgradeOffers, fjordPassief } from './pg_foodtruck.js';
 import { KOE } from './pg_koe.js';
 import { setPostgameHost } from './pghost.js';
-import { FJORD_DAY_HOUR, revanchePrize } from './economy.js';
+import { FJORD_DAY_HOUR, fjordPayDue, revanchePrize } from './economy.js';
 import { getOwnedEntries, spawnOwnedEntry } from './shops.js';
 import { findParkingSpot } from './ownedvehicles.js';
 import { Vehicle } from './vehicle.js';
@@ -572,13 +572,18 @@ const INVITE_CALL = [
 // The snackwagen keeps earning while you're away: a daily wage each morning, but only once the truck
 // is open (revealed and parked in the world) and only a share of the day's turnover — the rest is the
 // active investment loop (#675). Upgrades raise the day's turnover in pg_foodtruck.js.
-let lastClock = null;
+// Per kalenderdag (economy.fjordPayDue), zodat een nacht slapen de ochtend niet overslaat; zonder kalender de oude klokregel.
+let lastClock = null, lastPayDay = null;
 function dayWage(w) {
   const c = w.clock;
   if (!Number.isFinite(c)) return;
   const prev = lastClock;
   lastClock = c;
-  if (!open || !state.revealed || prev == null || !(prev < FJORD_DAY_HOUR && c >= FJORD_DAY_HOUR && c - prev < 1)) return;
+  const day = w.calendar && w.calendar.day;
+  let due;
+  if (Number.isFinite(day)) { const r = fjordPayDue(lastPayDay, day, c); lastPayDay = r.lastDay; due = r.pay; }
+  else due = prev != null && prev < FJORD_DAY_HOUR && c >= FJORD_DAY_HOUR && c - prev < 1;
+  if (!open || !state.revealed || !due) return;
   if (!ownTruck(w)) return; // zonder wagen in de wereld geen omzet
   const pay = fjordPassief(fjordSave().upgrades, { open: true });
   if (pay <= 0) return;
