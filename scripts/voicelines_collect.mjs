@@ -8,6 +8,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { withEllipsisAliases, voiceSpeaker } from '../game/js/voicebank.js';
 import { VIGNETTEN } from '../game/js/terugkeerscenes.js';
+import { FIRST_VISIT, GREETING, GOODBYE, FAREWELL_SCENE } from '../game/js/beppe_boog_texts.js';
+import { BEATS as BEPPE_BEATS, TIPS as BEPPE_TIPS } from '../game/js/beppe_visit_texts.js';
 import { DEBUT_LINES } from '../game/js/careerdebut.js';
 import { JELLE, JELLE_LINES, INTROS, FJORD_BUBBLES, FJORD_DUO } from '../game/js/pg_lines.js';
 import { CARD_LINES, COMPANION_CARDS } from '../game/js/cardlines.js';
@@ -441,6 +443,16 @@ export function collect() {
   // --- de terugkeerscène (terugkeerscenes.js): de flatvignetten van Tammo en Tessa; de scène zegt 'Tessa', de bank
   // heeft haar opnames onder 'Anita' (SPEAKER_ALIAS)
   for (const v of VIGNETTEN) for (const [who, t] of v.regels) add('Terugkeer (vignetten)', 'lines', [who === 'tammo' ? 'Tammo' : 'Anita'], t);
+
+  // --- de gesprekken bij Beppe thuis (beppe_gesprek.js, V7b kwaliteitsronde 0.70, #1397): Beppe, Tammo en Tessa ('Anita' in de
+  // bank) spreken; de vertelregels (who '') en de briefjes (MEMORY, papier) blijven tekst
+  const BEPPE_WHO = { beppe: 'Beppe', tammo: 'Tammo', tessa: 'Anita' };
+  const beppeBeat = (b) => {
+    if (b && b.choice) { for (const c of b.choice) for (const r of c.reply || []) beppeBeat(r); return; }
+    if (b && BEPPE_WHO[b.who]) add('Beppe (gesprekken thuis)', 'lines', [BEPPE_WHO[b.who]], b.text);
+  };
+  for (const b of [...FIRST_VISIT, ...FAREWELL_SCENE]) beppeBeat(b);
+  for (const t of [...Object.values(GREETING).flat(), ...GOODBYE, ...BEPPE_BEATS.map((x) => x.text), ...BEPPE_TIPS.map((x) => x.text)]) add('Beppe (gesprekken thuis)', 'lines', ['Beppe'], t);
 
   // --- de begincutscenes van de carrières (careerdebut.js, 22-11): voetbal en Bezit; Tessa heet in de bank 'Anita'
   for (const r of DEBUT_LINES) add('Carrièrescènes (begin voetbal en Bezit)', 'lines', [r.speaker], r.text);

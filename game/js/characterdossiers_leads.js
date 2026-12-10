@@ -234,7 +234,7 @@ export const LEADS = [
     dialect: "Fries-getint Nederlands (Fries-getint, niveau twee): kort en zacht, hooguit één Friese zin per scène, altijd ondertiteld",
     rhythm: "kleine, zachte zinnen; vraagt meer dan ze vertelt, herhaalt wat de ander zei als troost",
     phrases: ["Goed ite!", "Jullie zijn vrienden.", "Jonge, hast al iten?", "Dan meitsje ik sop.", "Ik ben achtentachtig, ik heb tijd."],
-    voice: NA, voiceTag: "nieuwe stem nog te kiezen: zacht, oud, Fries-getint (bijbel 28-11; de afspraak #832 'geen stem' vervalt)",
+    voice: 'Aoede', voiceTag: "zacht, oud, Fries-getint (stemkaart beppe, scripts/stemkaarten.json; ook de gesprekken thuis, V7b)",
     look: "klein, wit haar, schort en vest, soeplepel",
     outfitRole: 'n.v.t.', outfitByAct: { all: "n.v.t. (geen model in het verhaal; huisbezoek)" },
     arc: { 1: "H1 de soeprit: ziet Tessa meteen, \"Jullie zijn vrienden\"; hint 1 alleen tegen Tammo", 2: "H4, H7, H10, H13: hints in de tuin, bij de auto, aan de telefoon (Tessa hoort ze nooit)", 3: "H15: \"Ik heb een jas gekocht. Voor een feest.\"", 4: "H16: op het Gronings Ontzet in haar zondagse blouse; ontmoet Oma Trijntje (Soep en eierbal)", 5: "overlijdt rustig in de nacht na het Ontzet; begrafenis in Oudwoude (alleen cutscene): Tammo en Tessa houden elkaars hand vast", 6: "de aftiteling eindigt met in-herinnering-kaarten; haar huis blijft als herinnering (kaars, foto, lege stoel)" },
