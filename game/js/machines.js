@@ -98,6 +98,7 @@ function neem(bd, type, erfId, geld, huur, nu) {
   const c = MACHINE_CATALOGUS[type];
   if (!c) return { ok: false, reden: 'Dat staat niet in de catalogus.' };
   if (!SPEC[type] && c.soort === 'machine') return { ok: false, reden: 'Dat is nog niet te koop.' };
+  if (c.nietTeKoop) return { ok: false, reden: c.nietTeKoop };
   const prijs = huur ? c.huurDag : c.koop;
   if (!(geld >= prijs)) return { ok: false, reden: `Je hebt ${euro(prijs)} nodig.` };
   const r = stal(bd, type, erfId);

@@ -282,5 +282,11 @@ t('opslag: versie blijft 1; machines met brandstof en slijtage en het kasboek bl
   assert.ok(mm.bezit === 'gekocht' && mm.slijtage === 0 && mm.brandstof <= 600);
 });
 
+t('de balenpers is niet te koop en niet te huur, met de reden (audit 0.70: hij deed niets)', () => {
+  const bd = nieuw().bedrijf;
+  for (const r of [M.koopUitCatalogus(bd, 'balenpers', PC.START_ERF, 1e6), M.huurUitCatalogus(bd, 'balenpers', PC.START_ERF, 0, 1e6)]) { assert.equal(r.ok, false); assert.match(r.reden, /balenpers is nog niet te koop/); }
+  assert.ok(!bd.machinepark.werktuigen.some((m) => m.type === 'balenpers'));
+});
+
 console.log(`machines_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

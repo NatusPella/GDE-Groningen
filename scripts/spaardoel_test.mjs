@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { kiesSpaardoel, eigenTypen, teKoop } from '../game/js/spaardoel.js';
 import { MACHINE_CATALOGUS } from '../game/js/percelen.js';
 import { SPEC } from '../game/js/machines.js';
+import { WERKTUIG_TYPES as WT_TYPES } from '../game/js/werktuigen.js';
 import { STEPS, computeMoneyTimeline, START_MONEY } from '../game/js/storyarc.js';
 
 let n = 0, fout = 0;
@@ -20,6 +21,10 @@ for (const geld of [0, 500, 1499, 1500, 2100, 5000, 9000, 20000, 37999]) {
   ok(d.nog === d.prijs - geld && d.pct >= 0 && d.pct <= 99, `bij €${geld}: nog en procent kloppen`);
   ok(!ids.some((id) => MACHINE_CATALOGUS[id].koop > geld && MACHINE_CATALOGUS[id].koop < d.prijs), `bij €${geld}: het goedkoopste doel boven je saldo`);
 }
+// audit 0.70: de balenpers doet nog niets; hij is niet te koop, ook niet als spaardoel, en kopen of huren zegt waarom
+ok(!teKoop('balenpers') && !ids.includes('balenpers'), 'de balenpers is geen spaardoel');
+ok(kiesSpaardoel({ geld: 3000 }).id !== 'balenpers', 'bij €3.000 wijst het spaardoel niet naar de balenpers');
+for (const id of Object.keys(MACHINE_CATALOGUS)) if (MACHINE_CATALOGUS[id].soort === 'werktuig' && id !== 'aanhanger') ok(teKoop(id) === WT_TYPES.includes(id), `${id}: te koop als spaardoel alleen als het werktuig bestaat (werktuigen.WERKTUIG)`);
 ok(kiesSpaardoel({ geld: 1000, open: false }) === null, 'de boerderij nog dicht: geen spaardoel');
 ok(kiesSpaardoel({ geld: NaN }) === null, 'rommel geeft niets');
 ok(kiesSpaardoel({ geld: 1e9 }) === null, 'wie alles kan betalen krijgt geen rij');
