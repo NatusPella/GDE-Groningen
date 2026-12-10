@@ -42,7 +42,8 @@
       "out": "beelden/camerapunten",
       "beelden": "nieuw",
       "nodig": ["wereld", "electron"],
-      "timeoutS": 2700
+      "timeoutS": 2700,
+      "streng": true
     }
   ]
 }

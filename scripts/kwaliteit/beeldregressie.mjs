@@ -8,13 +8,13 @@
 //   node scripts/kwaliteit/beeldregressie.mjs --vergelijk --out=<map> [--ref=<map>] [--streng]
 //   node scripts/kwaliteit/beeldregressie.mjs --ververs --out=<map> [--only=a,b] [--ref=<map>]
 //
-// Referenties: --ref, anders GDE_BEELDREF, anders ~/gde-beeldreferentie/camerapunten/<formaat>/ (nooit in git: 19 PNG's van
+// Referenties: --ref, anders GDE_BEELDREF, anders ~/gde-beeldreferentie/camerapunten/<formaat>/ (nooit in git: 20 PNG's van
 // 1920x1080 zijn samen ~55 MB per ververs). Alleen --ververs schrijft daar, met bron.json (datum, commit, punten). Welke referentie
 // goedgekeurd is, staat WEL in git: scripts/kwaliteit/referenties.json (sha256 per punt, borging #1460). Een referentie op deze machine
 // met een andere hash is een fout ('niet de goedgekeurde referentie'), zodat niemand per ongeluk tegen een verouderde map vergelijkt.
 // Na --run of --vergelijk: afwijkingen.html (alleen de punten boven de drempel, zonder referentie of met een fout) naast rapport.html.
 // Uitvoer van een run in <out>: nieuw/<id>.png (+ camerapunten.json van de pagina), ref/<id>.png (kopie voor het rapport),
-// diff/<id>.png, vergelijking.json en rapport.html. Electron via scripts/lib/electronrunner.cjs (slot, hartslag, --no-sandbox).
+// diff/<id>.png, vergelijking.json en rapport.html. Electron via scripts/lib/electronrunner.cjs (slot, hartslag, --no-sandbox) met --in-process-gpu.
 // Exitcodes: 0 alles binnen de drempel, 1 afwijking of fout, 2 verkeerd gebruik, 3 geen slot, 4 Electron niet te starten.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -139,7 +139,10 @@ async function main(argv) {
     const page = fs.readFileSync(path.join(HERE, 'camerapunten.page.js'), 'utf8');
     const script = path.join(out, '_page.js');
     fs.writeFileSync(script, `window.__kp = ${JSON.stringify(kp)};\n${lib}\n${page}\nreturn await kpMain();\n`);
-    const args = ['.', `--smoke-test=${path.join(out, '_smoke.png')}`, `--perf-script=${script}`, `--autoplay=${cfg.seed || 7}`, '--stil',
+    // --in-process-gpu: op deze machine start Electron sinds 10-12 alleen zo (anders exit 0x80000003, ook bij --version; borging #1460);
+    // GDE_ELECTRON_FLAGS geeft er nog vlaggen bij, net als scripts/bot/run.mjs
+    const extraVlaggen = ['--in-process-gpu', ...(process.env.GDE_ELECTRON_FLAGS || '').split(' ').filter(Boolean)].filter((v, i, a) => a.indexOf(v) === i);
+    const args = ['.', ...extraVlaggen, `--smoke-test=${path.join(out, '_smoke.png')}`, `--perf-script=${script}`, `--autoplay=${cfg.seed || 7}`, '--stil',
       '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion',
       `--clip=${nieuwMap}`, `--clip-size=${cfg.formaat || '1920x1080'}`, `--preset=${cfg.preset}`, `--url-flags=${['dynvast', 'openingfilm', ...(opt('url-flags') ? [opt('url-flags')] : [])].join(',')}`]; // dynvast: geen terugvalmist onder last (24-11); openingfilm: de echte geënsceneerde opening (--autoplay zet hem anders uit, devflags.js; borging #1460)
     const env = R.electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir, extra: { GDE_NIEUW_VERHAAL: '1' } });

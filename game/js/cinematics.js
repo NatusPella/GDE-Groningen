@@ -408,7 +408,7 @@ const jumpKeys = new Map();
 function jumpEnv() {
   const map = () => (world && world.map && world.map.store ? world.map : null);
   return {
-    now: () => performance.now(),
+    now: cineNow,
     warm(j) {
       const m = map();
       try { links.prewarmStreamAt(j.to.x, j.to.y, WARM.lifeS, WARM.radiusM); } catch (e) { /* vooruitladen is een hulpmiddel */ }
@@ -459,7 +459,7 @@ const readyKeys = new Map();
 function readyEnv(secs) {
   const map = () => (world && world.map && world.map.store ? world.map : null);
   return {
-    now: () => performance.now(),
+    now: cineNow,
     counts(regions) {
       const base = links.readyCounts ? (links.readyCounts(world) || emptyCounts()) : emptyCounts();
       const m = map();
@@ -674,10 +674,15 @@ function updateSubtitles() {
 // is capped at 50 ms, so below 20 fps they would drift behind the audio and
 // hold every subtitle far longer than its line.
 let wallLast = 0;
+// A fixed-timestep capture (scripts/trailer/lib/clip.page.js: the trailer and the image regression of #1460) steps the world frame by frame on a
+// virtual clock (window.__clipState.vnow). The wall clock then says how slow the machine is, not how far the film is: the film, its jump and ready
+// gates and the hang watch follow the virtual clock, so the same frame number is the same picture in every run.
+const clipNow = () => (typeof window !== 'undefined' && window.__clipState && window.__clipState.virtual && Number.isFinite(window.__clipState.vnow) ? window.__clipState.vnow : null);
+const cineNow = () => { const v = clipNow(); return v === null ? performance.now() : v; };
 
 export function updateCinematics(dt, w) {
   world = w;
-  const now = performance.now();
+  const now = cineNow();
   // realtime (the opening film): the clock of the film is the WALL clock. max(dt, wallDt) ran the film ~12% fast (two jittering measurements of the same frame, the larger one
   // wins every frame), so the next line cut the voice of the one before it (29-11). wallDt alone is exact (capped at 0.25 s).
   const wallDt = wallLast ? Math.min(0.25, Math.max(0, (now - wallLast) / 1000)) : dt;
