@@ -42,7 +42,15 @@ async function kpMain() {
   let film = false;
   let filmWacht = 0;
   if (filmpjes.length) for (; filmWacht < 720 && !film; filmWacht++) { film = !!(M.cine.isCinematicActive && M.cine.isCinematicActive()); if (!film) await sleep(250); }
-  const filmStaat = () => JSON.stringify({ wacht: filmWacht, gezien: film, actief: !!(M.cine.isCinematicActive && M.cine.isCinematicActive()), gestart: window.__openingFilmGestart || 0, stap: window.__story && window.__story.current() });
+  // F4f (#1460): de film begint bij de spelstart, vóór dit script (dat pas na de rooktest draait). Onder last was hij soms al voorbij
+  // voordat we keken (gestart 1, nooit actief gezien, de opening al af): dan de opening opnieuw, zoals Verhaal > Personages dat doet (#986)
+  let opnieuw = '';
+  if (filmpjes.length && !film && (window.__openingFilmGestart || 0) > 0) {
+    try { const SY = await import('/js/story.js'); opnieuw = SY.replayOpening ? (SY.replayOpening() || 'ok') : 'geen replayOpening'; } catch (e) { opnieuw = 'fout ' + e.message; }
+    for (let i = 0; i < 480 && !film; i++) { film = !!(M.cine.isCinematicActive && M.cine.isCinematicActive()); if (!film) await sleep(250); }
+    logc('opening opnieuw: ' + opnieuw + ', film ' + film);
+  }
+  const filmStaat = () => JSON.stringify({ wacht: filmWacht, gezien: film, actief: !!(M.cine.isCinematicActive && M.cine.isCinematicActive()), gestart: window.__openingFilmGestart || 0, opnieuw, stap: window.__story && window.__story.current() });
   // de virtuele klok begint op de wandklok van nu: het spel kreeg tot hier echte beelden, zo is de eerste vaste stap geen negatieve dt.
   // De film volgt vanaf hier die klok (cinematics.js cineNow), niet de wandklok; dat maakte de twee filmbeelden onstabiel (borging #1460).
   if (!ST.virtual) ST.vnow = rt.now();
@@ -333,10 +341,15 @@ async function kpMain() {
         let w = 0, terug = 0;
         const bijCamera = () => { if (Math.hypot(player.x - c[0], player.y - c[1]) > 50) { player.x = c[0]; player.y = c[1]; player.vx = 0; player.vy = 0; terug++; } };
         bijCamera();
+        // F4f (#1460): het veld zelf (voren en gewas, boerderijwereld.js) bouwt de wereld pas in zijn sync van elke 0,5 s speltijd als de speler
+        // dichtbij is; in de ene run stond de trekker op gras en in de andere op het geploegde veld. Wacht tot het veld van dit perceel er is.
+        const BW = await import('/js/boerderijwereld.js');
+        let veldW = 0;
+        for (; veldW < 600 && !(BW._staat().velden && BW._staat().velden.has(job.id)); veldW++) { bijCamera(); await advance({ capture: false }); }
         for (; w < 180 && !F3.farmWorkerCount(); w++) { bijCamera(); await advance({ capture: false }); }
         for (let k = 0; k < NA; k++) { bijCamera(); await advance({ capture: false }); }
         const r1 = (v) => Math.round(v * 10) / 10;
-        extra = { settle: st.frames, wachtWerker: w, terug, veld: [r1(pos.x), r1(pos.y), Math.round((pos.a || 0) * 1000) / 1000], doelW: [r1(doelW.x), r1(doelW.y), r1(doelW.heading), r1(doelW.progress ?? NaN)], dag, huidigeDag, perceel: job.id, taak: doelW.taak, werkers: plan.length, actoren: F3.farmWorkerCount() };
+        extra = { settle: st.frames, wachtVeld: veldW, veld3d: !!(BW._staat().velden && BW._staat().velden.has(job.id)), wachtWerker: w, terug, veld: [r1(pos.x), r1(pos.y), Math.round((pos.a || 0) * 1000) / 1000], doelW: [r1(doelW.x), r1(doelW.y), r1(doelW.heading), r1(doelW.progress ?? NaN)], dag, huidigeDag, perceel: job.id, taak: doelW.taak, werkers: plan.length, actoren: F3.farmWorkerCount() };
         if (!extra.actoren) {
           // waarom niet: het blok van main.js (dagtik, palen, werkers) stap voor stap, met de fout die het spel daar stil wegschrijft (devWarn)
           const diag = [];
