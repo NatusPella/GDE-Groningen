@@ -38,6 +38,7 @@ const KEEP = {
   'radioswitch.js': 'wordt via game/js/audio/radio.js gebruikt sinds de splitsing (#497); de grafiek ziet audio/ niet als spelpad',
   'modelquality.js': 'kwaliteitsnorm voor modellen (29-11): de audit (animal_quality_audit.mjs, propquality_test.mjs) en marketprops.js lezen hem; het spel zelf laadt hem niet',
   'radiolevel.js': 'het niveau en de eindtijd per radionummer (01-12): audio/radio.js laadt hem in het spel; dead_code telt een gebruiker in game/js/audio/ nog niet als spel',
+  'scenariolevels.js': 'het gemeten niveau per scenarioloop (09-12, 62c18c1d6): audio/scenario.js laadt hem in het spel; dead_code telt een gebruiker in game/js/audio/ nog niet als spel (zie radiolevel.js)',
   'chaptermilestones.js': 'mijlpaal per hoofdstuk als data (bijbel 28-11, 29-11): docs en tests lezen hem; de koppeling met het hoofdstukscherm volgt',
   'story_pace.js': 'mijlpaalritme van het 40-uurverhaal (#1391, 29-11): data voor de speelduurmodellen en tests; de koppeling met het spel volgt',
   'hintregistry.js': 'hintregistratie per scherm (29-11, controllerhints): de tests dekken hem; de koppeling met de hintlaag volgt',
