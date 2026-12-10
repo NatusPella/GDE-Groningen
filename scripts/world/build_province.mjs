@@ -31,7 +31,7 @@ import { Raster, paint, writePyramid, FINE_M } from './province_map.mjs';
 import { bakeCityRoutes, railLines } from './cityroutes.mjs';
 import { collectFarNodes, finishFarProps } from './farprops.mjs';
 import { loadProvinceBag, bagMatcher } from './bag3d.mjs';
-import { deriveFeatures } from './derive_tiles.mjs';
+import { deriveFeatures, dropStaleBoxes } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
 import { profileFeats, cutZ, cutZt } from './province_profile.mjs';
@@ -322,6 +322,9 @@ function fillOldExtent({ root, fill, gid, stats, blobs, roadNet, roadSeen, railR
     }
   }
   WB.applyDuals(feats.filter((f) => f.kind === 'roads').map((f) => f.row));
+  // De dozen van de oude data zijn ouder dan haar straten: een doos waar een autoweg doorheen loopt, of met meer dan 15 m2 op de rijbaan,
+  // valt hier al bij de bouw weg (de oude suikerfabriek in Hoogkerk over De Losplaats, 10-12), niet pas bij het laden van de tegel.
+  stats.derived.staleBoxes = (stats.derived.staleBoxes || 0) + dropStaleBoxes(feats);
   // De bomen van de oude data gingen nergens langs de boomopruiming (#508): alleen de pakketten doen dat
   // (tegel_schoon.mjs), en deze 27 tegels worden hier gebouwd. Zo bleven er bomen op de rijbaan staan.
   if (process.env.GDE_TREEDBG) {
@@ -783,7 +786,7 @@ async function main() {
   console.log(`  ${Object.keys(index.packs).length} packs ${(size / 1e6).toFixed(1)} MB (${(raw / 1e6).toFixed(1)} MB raw, ${Math.round(size / Math.max(1, s.tiles))} B/tile), index ${(idxSize / 1e6).toFixed(2)} MB; source ${s.sourceMB.toFixed(1)} MB gzip in ${s.packs} packs`);
   console.log(`  ${s.buildings} buildings (height ${Object.entries(s.hsrc).map(([k, v]) => `${k} ${v}`).join(', ')}), ${s.roads} road pieces, ${s.water} water, ${s.green} green, ${s.rails} rail pieces, ${s.trees} trees, ${s.furniture} furniture`);
   if (s.junctions) console.log(`  junction model: ${s.junctions} junction rows, ${s.signals} traffic lights from OSM snapped onto their road, ${s.autoSignals} more by the city's rule for busy crossings`);
-  if (s.derived) console.log(`  derived like the city: ${s.derived.moved} footprints pushed 1.5 m off a road, ${s.derived.merged} doubled or bridge-part footprints dropped, ${s.derived.canopies} canopies, ${s.derived.lifted} roof steps, ${s.derived.clipped} ways cut at a wall, ${s.derived.trimmed} waterways of guessed width narrowed at a footprint, ${s.derived.ditchCut} ditch crossings of the track or a road cut (${s.derived.ditchDropped} short pieces dropped), ${s.derived.ditchJoined} ditch ends joined to water, ${s.derived.drowned} green outlines in open water dropped, ${s.derived.wetDropped} buildings out of the water (dropped), ${s.derived.wetRescued} slid to dry land`);
+  if (s.derived) console.log(`  derived like the city: ${s.derived.moved} footprints pushed 1.5 m off a road, ${s.derived.merged} doubled or bridge-part footprints dropped, ${s.derived.canopies} canopies, ${s.derived.lifted} roof steps, ${s.derived.clipped} ways cut at a wall, ${s.derived.trimmed} waterways of guessed width narrowed at a footprint, ${s.derived.ditchCut} ditch crossings of the track or a road cut (${s.derived.ditchDropped} short pieces dropped), ${s.derived.ditchJoined} ditch ends joined to water, ${s.derived.drowned} green outlines in open water dropped, ${s.derived.wetDropped} buildings out of the water (dropped), ${s.derived.wetRescued} slid to dry land, ${s.derived.staleBoxes || 0} old boxes on a car road dropped`);
   if (s.bag) console.log(`  3D BAG: ${s.bag.id} buildings by BAG id, ${s.bag.centre} by centre and area, ${s.bag.none} without a match; ${((100 * (s.hsrc['3dbag'] || 0)) / Math.max(1, s.buildings)).toFixed(1)} % of the buildings have a measured height`);
   console.log(`  ${g.places.length} places, ${g.stations.length} stations, ${g.routes.length} train lines (${g.routes.filter((r) => r.reached).length} complete), ${g.bus.length} bus lines, ${g.edge.coast.length} coast pieces, ${g.edge.border.length} border lines`);
   if (s.mapMB !== undefined) console.log(`  base map: ${g.map ? '' : ''}${s.mapMB} MB of PNG tiles (z0-z3, ${index.global.map.levels.map((L) => `${L.m} m/px ${L.tiles.length}`).join(', ')})`);
