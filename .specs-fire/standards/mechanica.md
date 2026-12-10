@@ -371,3 +371,11 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 ## Moeilijkheid per save (#1169)
 
 **Regels.** Elke save heeft een niveau (ontspannen, standaard, uitdagend) en opties die ervan afwijken: één profiel `{ level, custom }` in het savegame-veld `moeilijkheid`, één bron in `game/js/difficulty.js`. De gameplay leest `opt(sleutel)` of een koppelfunctie; nooit een eigen getal. Op Standaard is elke optie neutraal (exact het oude gedrag, regressietest). Elke optie heeft vaste stappen binnen een veilige band; prijzen zijn geen optie en de beloningsfactor blijft binnen 0,75 en 1,25. Niets blokkeert de verhaalvoortgang; Verhaalmodus haalt de tijdsdruk weg. Samen spelen: politie en verkeer volgen wie het spel opende, al het andere is per speler. Naslag: [docs/MOEILIJKHEID-21-11.md](../../docs/MOEILIJKHEID-21-11.md).
+
+## Missie-achtervolgers (F3l, #1460)
+
+- De eigen `aiOpts` van een voertuig (doel, chase, cruise) gaan voor op het budget-object van de spellus. Sinds #804 werden ze genegeerd, waardoor achtervolgers, vluchtauto's, konvooien en hulpdiensten als gewoon verkeer reden.
+- Een missie-achtervolger past zijn snelheid aan de speler aan: jouw snelheid plus een marge die wegvalt als hij vlak achter je zit, nooit trager dan zijn cruise en nooit sneller dan een deel van jouw topsnelheid, zodat je met vol gas wegkomt (`game/js/pursuerpace.js`).
+- Dichtbij, als je stilstaat, langzaam rijdt of van de weg bent, rijdt hij recht op je af, nooit door een gebouw of water (`game/js/vehicle/pursuit.js`).
+- Hij geeft op als je lang genoeg ver weg bent: 8 s op Ontspannen, 12 s op Standaard, 16 s op Uitdagend. De bumpertijd is 5 s op Standaard en schaalt met de stand.
+- Samen spelen: de achtervolger jaagt op de hoofdspeler van wie het spel opende; gasten zien hem via de snapshot.
