@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const imp = (f) => import(pathToFileURL(path.resolve('game/js', f)).href);
+const prev = await imp('cutpreview.js');
+const script = JSON.parse(fs.readFileSync('game/storydata/script.json', 'utf8'));
+const src = fs.readFileSync('game/js/missionstory.js', 'utf8');
+const cat = prev.buildCatalog({ script, npcSource: src });
+const e = cat.find((x) => x.id === 'M12.outro');
+console.log('dur', e.duration.toFixed(2));
+for (const l of e.lines) console.log('  line', l.at.toFixed(2), '+', l.dur.toFixed(2), '->', (l.at + l.dur).toFixed(2), '|', String(l.text).slice(0, 90));
+for (const s of e.scene.shots) console.log('  SHOT', s.t.toFixed(2), JSON.stringify(s));
