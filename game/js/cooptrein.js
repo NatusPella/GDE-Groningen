@@ -18,6 +18,7 @@ import { beginControle, controleer, reset } from './treincontrole.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { isInWater } from './util.js';
 import { hoofdspeler } from './spelersregister.js';
+import { onthoudDruk } from './coopgast.js'; // een tweede E vlak na de in- of uitstap is dezelfde druk (F3w, coopnet.js gebruikGast)
 
 export const TREIN_INSTAP_M = 7;   // m: van het lichaam tot de zijkant van een wagen
 export const TREIN_STIL_V = 0.5;   // m/s: harder dan dit stapt niemand in of uit (zoals DOOR_STAND_V in traindrive.js)
@@ -352,6 +353,7 @@ export function treinGebruik(world, slot) {
     if (t.v >= TREIN_STIL_V) { stoot(world, slot, TREIN_TEKST.wacht); return { gedaan: true }; }
     const rol = roleOf(crew, slot);
     treinUit(world, slot, t);
+    onthoudDruk(world, slot);
     stoot(world, slot, TREIN_TEKST.uit);
     return { gedaan: true, rol };
   }
@@ -368,6 +370,7 @@ export function treinGebruik(world, slot) {
   if (!eigen.ok) { stoot(world, slot, TREIN_TEKST.dienst); return { gedaan: true }; } // late instap: board() weigert
   const plek = plekOpTrein(t, slot);
   if (plek) zetOpWagen(l, plek);
+  onthoudDruk(world, slot);
   meld(world, slot, true, eigen.role);
   stoot(world, slot, eigen.role === 'conducteur' ? TREIN_TEKST.conducteur : TREIN_TEKST.in);
   return { gedaan: true, rol: eigen.role };

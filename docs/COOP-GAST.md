@@ -1074,3 +1074,16 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 
 - De doorgangen (poorten, onderdoorgangen, doorritten) komen uit de kaart: elke speler krijgt dezelfde interieurs, zonder meubels in een doorgang.
 - De kruitkelder van M20 wordt door elke speler met dezelfde plaatsing gebouwd; de verplaatste houdcirkel bij de eerste deur werkt voor iedereen gelijk.
+
+### Meerijden en dubbele E (F3u, #1460)
+
+- Een tweede E van een gast binnen 1,5 s plus de rondgang na de eigen instap telt als dezelfde druk (vertraging): de gast blijft zitten. Daarna stapt een gast gewoon uit met E.
+- Een sprong van het voertuig neemt elke meerijder mee (`stepFigures`).
+- Het loon van een passagiersbaan gaat naar wie bij het afzetten in het voertuig zit (`loonSlots`, per speler, #429).
+- Tests: `scripts/coopmeerijsprong_test.mjs` en de testbank-suite samenbaan (fixture `scripts/coop/fixtures/samenbaan.json.gz`).
+
+### Dubbele druk bij vertraging (F3w, #1460)
+
+- Een E of O van een gast binnen 1,5 s plus de eigen rtt na de vorige druk die iets omzette, telt als dezelfde druk: de gastheer doet dan niets.
+- Iets omzetten is: in- of uitstappen als bestuurder, meerijder of in de trein; een E-actie in een boerderijmachine; het laatste kaartje in de bus; de busdeuren (aparte soort). Bij meer wachtende reizigers telt elke E een kaartje.
+- Wegvallen wist de onthouden druk. Helper: `coopgast.js recenteDruk`. Test: `scripts/multiplayerdubbeldruk_test.mjs`.

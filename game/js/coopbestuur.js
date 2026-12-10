@@ -6,7 +6,7 @@ import { hoofdspeler } from './players.js';
 // Pure logica zonder three.js: de dingen van player.js en vehicle.js komen binnen als haken (zetBestuurHaken), zodat dit in Node te testen is.
 // Schade, politie en diefstalgevolgen horen bij de gast: voertuig.coopBestuurder is zijn plek (coopgezocht.js).
 import { figures } from './coopclient.js';
-import { kanUitstappen, wielInvoer } from './coopgast.js';
+import { kanUitstappen, wielInvoer, recenteDruk, onthoudDruk, vergeetDruk } from './coopgast.js';
 import { seatedOf } from './occupants.js'; // wie er op de stoelen zit (AI-passagiers)
 import { isPassief } from './cooppvp.js'; // een medespeler eruit trekken kan alleen buiten de passieve stand (#447)
 import { trekKandidaat, openDeurVoor, openDeurVoorRol, trekPunt, deurNaam } from './vehicledoors.js'; // deur, bereik en stilstand (#459)
@@ -144,12 +144,14 @@ function maakProxy(world, slot, l, v) {
 //  { gedaan: true }  er is iets gebeurd (of een melding gegeven);
 //  { gedaan: false } niets bestuurbaar dichtbij: de aanroeper mag proberen als bijrijder in te stappen.
 // Een tweede E vlak na het instappen (een dubbeltik, of een E die door de vertraging van het net later binnenkwam) is geen uitstappen:
-// zonder deze rust stond de gast in de testbank (rijden7) na 2 m weer naast zijn auto. Seconden op de klok van de gastheer.
-export const INSTAP_RUST = 1.2;
+// zonder deze demping stond de gast in de testbank (rijden7) na 2 m weer naast zijn auto. En een tweede E vlak na het uitstappen zet
+// hem er niet meteen weer in (F3w). Dezelfde demping als bij meerijden: coopgast.js recenteDruk (1,5 s plus de rtt van de gast).
+export { INSTAP_DEMPING_S } from './coopgast.js';
 export function bestuurGebruik(world, slot) {
   const l = lichaamVan(world, slot); if (!l) return { gedaan: false };
-  if (bestuurt(l)) { const r = rijders(world)[slot]; if (!(r && (world.time || 0) - (r.sinds || 0) < INSTAP_RUST)) bestuurUitstappen(world, slot); return { gedaan: true }; }
+  if (bestuurt(l)) { if (!recenteDruk(world, slot) && bestuurUitstappen(world, slot)) onthoudDruk(world, slot); return { gedaan: true }; }
   if (l.inVehicle || l.inVeh || l.water || l.state === 'dead' || world.paused && !world.coopDoorloopNu || world.coopHold) return { gedaan: false };
+  if (recenteDruk(world, slot)) return { gedaan: true }; // de herhaalde E van het uitstappen: niet meteen weer in
   return bestuurInstappen(world, slot);
 }
 
@@ -214,6 +216,7 @@ function stapIn(world, slot, l, v) {
   l.inVeh = v; l.coopVoertuig = true; l.stoel = 0; // elke gast is een figuur (#502): ook plek 1 zit in inVeh
   l.coopBestuurt = true; l.vx = 0; l.vy = 0;
   rijders(world)[slot] = { slot, v, proxy, buiten: 0, sinds: world.time || 0 };
+  onthoudDruk(world, slot); // een tweede E vlak hierna is dezelfde druk (F3w)
   stoot(world, slot, BESTUUR_TEKST.in);
   if (geparkeerd && world.addMessage) world.addMessage(`${gastNaam(world, slot)} stapt in een geparkeerde auto.`, 4); // geen verrassing voor de gastheer
   if (auto && haken.misdaad) haken.misdaad(world, slot, 'autoDiefstal'); // gezien door een agent of een voetganger dichtbij: zijn eigen gezocht-niveau (coopgezocht.js)
@@ -251,6 +254,7 @@ export function bestuurLos(world, slot) {
   zetStil(r.v);
   if (haken.exit && r.proxy.inVehicle === r.v) haken.exit(r.proxy, world.map, world);
   klaar(world, slot, r, l);
+  vergeetDruk(world, slot); // niet zijn E zette hem eruit: zijn volgende E is een nieuwe
   return true;
 }
 export function bestuurAllesLos(world) { for (const s of Object.keys(rijders(world))) bestuurLos(world, +s); }

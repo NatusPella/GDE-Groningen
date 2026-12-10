@@ -234,6 +234,7 @@ t('een gast rijdt mee als passagier in de auto van de gastheer en stapt weer uit
   assert.ok(!s.rijders()[1], 'een passagier is geen bestuurder: geen rijdersregel');
   assert.equal(v.driver, 'player', 'de gastheer rijdt');
   eindig(s, 'tijdens het meerijden');
+  s.step(N.INSTAP_DEMPING_S); // een E vlak na het instappen is de herhaalde instap-E (F3u); dit is een bewuste E later
   // uitstappen: E, de auto staat stil
   assert.doesNotThrow(() => s.druk('e'), 'uitstappen als passagier mag niet gooien');
   s.step(0.4);
