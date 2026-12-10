@@ -77,6 +77,15 @@ function chain(roads) {
   narrowRoadsAtFacades(lm, [house(rect(40, 1.5, 20, 8), { landmark: 'kerk' })]);
   ok(lm.length === 1, 'een landmark telt niet mee (die staat met zijn eigen kit)');
 }
+// 3b. a way over the edge of its 8 km pack (x = 8330 in the world frame) stays whole: the next pack holds it too
+{
+  const roads = [street([[8280, 0], [8380, 0]])];
+  narrowRoadsAtFacades(roads, [house(rect(8290, 1.5, 20, 8))]);
+  ok(roads.length === 1 && roads[0].width === 6.5, 'een weg over de rand van zijn pak blijft heel (geen twee verschillend geknipte kopieën)');
+  const inside = [street([[8400, 0], [8500, 0]])];
+  narrowRoadsAtFacades(inside, [house(rect(8440, 1.5, 20, 8))]);
+  ok(inside.length > 1, 'net binnen het volgende pak wel');
+}
 // 4. a house at the end of a way: the taper runs on into the next way of the street, no step at the joint
 {
   const roads = [street([[0, 0], [50, 0]]), street([[50, 0], [120, 0]])];

@@ -13,11 +13,23 @@
 //     width changes); the pieces share their end points exactly and keep every field of the way, and the
 //     pieces after the first carry sp, the way's first point: roadsurface.js picks the paving by that point,
 //     so a brick street stays brick from end to end
-// Width tags, bridges, tunnels, layers, roundabouts, tracks and roads with a height profile stay as they are.
+// Width tags, bridges, tunnels, layers, roundabouts, tracks and roads with a height profile stay as they are, and so
+// does a way that reaches over the edge of its 8 km pack: the next pack holds the same way with other footprints
+// beside it, and two copies cut in two ways lie over each other (road_seams.mjs overlap); one pack sees it whole.
 import { SpatialGrid } from '../../game/js/spatialgrid.js';
 import { polygonBounds } from '../../game/js/util.js';
 import { ringArea } from '../../game/js/buildingcap.js';
+import { tileIndexX, tileIndexY } from '../../game/js/gdt.js';
 
+// a pack is 8 x 8 tiles (extract_province.py PACK); a way is in every pack its box touches (with PACK_MARGIN m to spare:
+// the extract boxes the way in lat/lon)
+const PACK = 8, PACK_MARGIN = 25;
+export function onePack(P) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const m = PACK_MARGIN, px = (x) => Math.floor(tileIndexX(x) / PACK), py = (y) => Math.floor(tileIndexY(y) / PACK);
+  return px(x0 - m) === px(x1 + m) && py(y0 - m) === py(y1 + m);
+}
 export const FACADE = { OVER_M2: 8, SHARE: 0.2, MARGIN: 0.1, MIN_W: 3.5, MIN_W_MINOR: 3, HARD_LANE_W: 2.6, PAD: 1, STEP: 1.4, TAPER_L: 4, MIN_PIECE: 0.5 };
 const CAR = new Set(['major', 'normal', 'minor']);
 const SKIP_TYPES = new Set(['roof', 'houseboat']);
@@ -34,7 +46,7 @@ const laneCount = (r) => Math.max(1, (r.lanesFwd || 0) + (r.lanesBwd || 0) + (r.
 
 // may this road be narrowed? (a width from its class or its lanes, on the ground, not a roundabout or a track)
 export const narrowable = (r) => CAR.has(r.cat) && r.widthSrc !== 'tag' && r.type !== 'track' && !r.bridge && !r.tunnel && !r.layer
-  && !r.roundabout && !r.z && r.pts && r.pts.length > 1 && r.width > 0;
+  && !r.roundabout && !r.z && r.pts && r.pts.length > 1 && r.width > 0 && onePack(r.pts);
 // the narrowest a road gets: MIN_W, or the lanes of a main road
 export const floorOf = (r, F = FACADE) => Math.min(r.width, r.cat === 'major' ? Math.max(F.MIN_W, laneCount(r) * F.HARD_LANE_W + 0.4) : r.cat === 'minor' ? F.MIN_W_MINOR : F.MIN_W);
 
