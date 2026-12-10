@@ -40,16 +40,26 @@ const src = fs.readFileSync(new URL('js/missions.js', root), 'utf8') + fs.readFi
 const first = STEPS.findIndex((s) => s.id === 'M07');
 const story = STEPS.slice(first);
 ok(first > 0 && story.filter((s) => s.kind === 'mission').at(-1).id === 'M30' && story.at(-1).id === 'F6', 'M07 to M30 are the last missions of the arc, the closing step F6 follows (Deel 4 follows E)');
-ok(story.map((s) => s.id).join() === 'M07,M08,h11-mem,h11-inschrijving,h12-hoving,M04,h12-henk,M06,M11,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2,M17,M18,J5,M19,h14-perron,T4,M20,M21,F1,M22,h15-horloge,h15-jas,h15-brief,F2,M23,M24,M25,M26,F3,F4,F5,h16-oudwoude,E,M27,M28,M29,T5,M30,F6', 'acts 2 to 5 and Deel 4 in story order (28-11: volgorde van de hoofdstukkenlijn H11 tot en met H16)');
+// 10-12 (F3o): de kernstappen houden de volgorde van de hoofdstukkenlijn; sinds 29-11 (40-uurbrief: u40 H4/H9/H11/H12, verdieping
+// H5/H6/H10-H16, loopbaan Lucht) staan er speelbare stappen tussen. Een tussengevoegde stap moet `added` zijn (migratie: een oude save
+// voorbij de invoegplek telt hem als gedaan, storyarc.js stepDone), zodat een oude save er niet op vastloopt.
+const CORE_ORDER = 'M07,M08,h11-mem,h11-inschrijving,h12-hoving,M04,h12-henk,M06,M11,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2,M17,M18,J5,M19,h14-perron,T4,M20,M21,F1,M22,h15-horloge,h15-jas,h15-brief,F2,M23,M24,M25,M26,F3,F4,F5,h16-oudwoude,E,M27,M28,M29,T5,M30,F6'.split(',');
+const coreSet = new Set(CORE_ORDER);
+ok(story.filter((s) => coreSet.has(s.id)).map((s) => s.id).join() === CORE_ORDER.join(), 'acts 2 to 5 and Deel 4 in story order (28-11: volgorde van de hoofdstukkenlijn H11 tot en met H16)');
+const inserted = story.filter((s) => !coreSet.has(s.id));
+ok(inserted.every((s) => s.added === true), 'every step between the core steps is an added step (migration for old saves)', inserted.filter((s) => !s.added).map((s) => s.id).join());
 ok(new Set(STEPS.map((s) => s.id)).size === STEPS.length, 'step ids are unique');
 const partOrder = ['kop', 'romp', 'staart', 'zuid', 'ontzet', 'nazomer'];
 let pi = 0;
 // 28-11: de hoofdstukkenlijn H11 tot en met H16 zette M04, M06, M07, M08, M11 en de h11/h12-stappen achter de loopbanen (storylegacy.js LEGACY_MOVED), N12 sprong vooruit (lateMove): alleen die mogen een deel terug
+// 10-12: een toegevoegde stap (added) binnen zo'n verplaatst hoofdstuk (h11y-, d11x-, h12y-, h12d-) draagt het deel van zijn hoofdstuk: hij houdt het deel van de stap ervoor
 const { LEGACY_MOVED } = await import('../game/js/storylegacy.js');
+let prevStep = null;
 for (const s of STEPS) {
   const k = partOrder.indexOf(s.part);
-  ok(k >= pi || LEGACY_MOVED.has(s.id) || s.lateMove === true, `${s.id}: parts never go back`, s.part);
+  ok(k >= pi || LEGACY_MOVED.has(s.id) || s.lateMove === true || (s.added === true && !!prevStep && prevStep.part === s.part), `${s.id}: parts never go back`, s.part);
   pi = Math.max(pi, k);
+  prevStep = s;
   ok(s.built === true, `${s.id}: built (an unbuilt step stops the story)`);
   ok(PARTS[s.part] && PARTS[s.part].open, `${s.id}: its part is open`);
   ok(typeof s.title === 'string' && s.title.length > 3, `${s.id}: a title`);
@@ -170,14 +180,49 @@ for (const id of ['traumaduif', 'kroegentocht', 'fjord', 'vlag', 'skutsje']) {
 
 // --- travel
 const TOWN = { Winsum: [53.3301, 6.5203], Warffum: [53.3845, 6.5612], Zoutkamp: [53.3377, 6.2986], Lauwersoog: [53.4063, 6.2053], Eemshaven: [53.4410, 6.8350], Winschoten: [53.1444, 7.0356], Veendam: [53.1058, 6.8756], Stadskanaal: [52.9889, 6.95], 'Ter Apel': [52.8780, 7.0600], Bourtange: [53.0069, 7.1914], Zuidhorn: [53.2481, 6.405], Loppersum: [53.3306, 6.7494] };
+// De weide naast het vliegveld van Eelde (vehicle_balloon.js EELDE_SITE): in Drenthe, buiten de grove omtrek, maar in de gebouwde wereld
+// (tegel 235_572; de Drentse grens heeft daar 2200 m buffer uit de data, dus geen terugzetting). L1 en sinds 29-11 dlx-windwijzer en
+// dlx-brevet spelen daar. De uitzondering geldt de plek, niet een stap-id; het wereldgedeelte hieronder toetst haar op de echte data.
+const EELDE_WEIDE = wgsToWorld(53.1345, 6.59);
+const outsideGoals = [];
 for (const st of STEPS.filter((s) => s.goal && s.goal.type === 'reis')) {
   const [x, y] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
-  // 28-11: L1 (de weide bij Eelde) ligt net buiten de grove omtrek maar in de gebouwde wereld (tegel 235_572, scripts/heli_spots_world_test.mjs)
-  ok(insideOutline(FALLBACK.outline, x, y) || st.id === 'L1', `${st.id}: the travel goal is inside the province`);
-  // 28-11: stappen die bewust op dezelfde plek als de stap ervoor spelen (H4 tot en met H6) hebben een kleine straal; de rest 200 tot 800 m
-  ok(st.goal.r >= (['h4-beheer', 'h4-aaltje', 'h6-bord'].includes(st.id) ? 150 : 200) && st.goal.r <= 800, `${st.id}: a sensible arrival radius`, st.goal.r);
+  const outside = !insideOutline(FALLBACK.outline, x, y);
+  if (outside) outsideGoals.push({ id: st.id, x, y });
+  ok(!outside || Math.hypot(x - EELDE_WEIDE[0], y - EELDE_WEIDE[1]) < 100, `${st.id}: the travel goal is inside the province (or on the field at Eelde)`, `${x.toFixed(0)},${y.toFixed(0)}`);
+  // 28-11: H4 tot en met H6 kregen een kleine straal (dezelfde plek als de stap ervoor); sinds 29-11 ook de precieze plekken van H4, H5, H6
+  // en H9 (een steiger, een kijkpunt, een pastorie: 46 tot 490 m van de stap ervoor of erna). 150 m is de ondergrens, 800 m de bovengrens;
+  // dat de plek droog en bereikbaar is, toetst scripts/water_waypoints_audit.mjs op de echte kaart.
+  ok(st.goal.r >= 150 && st.goal.r <= 800, `${st.id}: a sensible arrival radius`, st.goal.r);
   // 28-11: de stappen van H1 tot en met H16 en de loopbaanstappen (D, Z, L, h*-) spelen hun scène bij aankomst (goal.scene), net als N, J, F, K en W
   if (st.goal.scene || /^[NJFKW][0-9]+$/.test(st.id)) ok(!!st.goal.scene, `${st.id}: a new step plays its scene on arrival`); else if (/^V[0-9]+$/.test(st.id)) ok(!!st.lead && !!st.done, `${st.id}: a between-step has its lead and done lines (phone, silent)`); else ok(!!REISBEATS[st.id], `${st.id}: a travel step has its beat`);
+}
+// de echte wereld (als die er is, GDE_PREBUILT_WORLD of game/world): een reisdoel buiten de grove omtrek ligt op een tegel en de rand zet
+// je er te voet en met de auto niet terug (worldedge.js edgeRule over de randlaag van index-provincie.json, zoals het spel hem bouwt)
+{
+  const { findWorld } = await import('./lib/worldlocator.mjs');
+  const dir = findWorld((await import('node:url')).fileURLToPath(new URL('..', import.meta.url)));
+  if (!dir) console.log('SKIP reisdoelen buiten de omtrek op de echte rand: geen gebouwde wereld (niet gemeten)');
+  else {
+    const G = await import('../game/js/gdt.js');
+    const RG = await import('../game/js/regions.js');
+    const { edgeRule } = await import('../game/js/worldedge.js');
+    const ip = JSON.parse(fs.readFileSync(dir + '/index-provincie.json', 'utf8'));
+    const ix = fs.existsSync(dir + '/index.json') ? JSON.parse(fs.readFileSync(dir + '/index.json', 'utf8')) : { tiles: {} };
+    const tiles = { ...ix.tiles, ...ip.tiles };
+    const tileHas = (x, y) => !!tiles[G.tileKey(...G.tileIndexOf(x, y))];
+    RG.setRegionData(ip.global, tileHas);
+    const edge = RG.regionEdgeLayer();
+    ok(!!edge, 'the built world has an edge layer');
+    for (const g of outsideGoals) {
+      ok(tileHas(g.x, g.y), `${g.id}: the travel goal outside the outline lies on a built tile`);
+      for (const mode of ['foot', 'car']) {
+        const r = edgeRule(g.x, g.y, edge, { mode });
+        ok(!r || r.action !== 'back', `${g.id}: the edge does not turn you back at the goal (${mode})`, r && r.edge);
+      }
+    }
+    RG.setRegionData(null);
+  }
 }
 for (const [id, b] of Object.entries(REISBEATS)) {
   const st = STEPS.find((s) => s.id === id);
