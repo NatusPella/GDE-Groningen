@@ -271,7 +271,8 @@ const next = () => new Promise((r) => setTimeout(r, 0));
   ok(!M.handleDifficultyClick({ closest: () => null }), 'een andere klik wordt niet afgehandeld');
   const pm = read('game/js/pausemenu.js');
   ok(/pk\.dataset\.diffopt\) \{ changeWithGroup\(world, \{ type: 'option'.*stepDifficultyPicker\(pk, dir\)/.test(pm) && /syncDifficultyTab\(root\)/.test(pm) && /handleDifficultyClick\(t\)/.test(pm), 'pausemenu.js bedient de kiezers, de reset en de weergave');
-  ok(/data-goto-sub="settings:moeilijkheid"/.test(pm), 'Instellingen > Spelregels verwijst naar het tabblad');
+  // #1460: Spelregels had een eigen knop naar Moeilijkheid naast het tabblad zelf (twee ingangen); de tekst wijst nu naar het tabblad
+  ok(!/data-goto-sub="settings:moeilijkheid"/.test(pm) && /staat op het tabblad Moeilijkheid ernaast/.test(pm), 'Instellingen > Spelregels heeft geen tweede ingang naar Moeilijkheid');
 }
 
 // #1227, tekstdieet 29-11: de toetsregel is weg; Esc kiest nog steeds Standaard (de kaart heeft geen stap terug)

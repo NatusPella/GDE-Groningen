@@ -18,7 +18,7 @@ import { isRecapOpen } from './recapstate.js';
 import { loadHeld } from './loadlogic.js';
 import { zachtePauze } from './coopgroep.js';
 import { checkPhoneWhileMoving } from './trafficlaw.js';
-import { isPauseMenuOpen, isPhoneOpen, openPauseMenu, closePauseMenu } from './pausestate.js';
+import { isPauseMenuOpen, isPhoneOpen, isPhoneInHand, openPauseMenu, closePauseMenu } from './pausestate.js';
 export { isPhoneOpen };
 import { setUserWaypoint } from './routing.js';
 import { storyFlag } from './storyquery.js';
@@ -372,7 +372,7 @@ function refreshPause() {
 let phoneWasOpen = false;
 export function updatePhone(dt, w) {
   world = w;
-  const open = isPhoneOpen();
+  const open = isPhoneInHand(); // #1460: alleen Personages, niet de opdrachtenlijst of het dagboek
   if (open && !phoneWasOpen) checkPhoneWhileMoving(w);
   phoneWasOpen = open;
   updateCinematics(dt, w);

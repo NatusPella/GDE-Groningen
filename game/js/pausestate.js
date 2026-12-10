@@ -18,6 +18,12 @@ let tabName = null;
 export function setPauseMenuTabState(name) { tabName = name; }
 export const getPauseMenuTab = () => tabName;
 export function isPhoneOpen() { return open && tabName === 'verhaal'; }
+// #1460: alleen Verhaal › Personages (de berichten en de telefoontjes) is de telefoon in de hand voor de boete onderweg
+// (trafficlaw.js checkPhoneWhileMoving); de opdrachtenlijst of het dagboek openen telde ook. pausemenu.js geeft de subtab.
+let subGetter = null;
+export function setPauseMenuSubGetter(fn) { subGetter = typeof fn === 'function' ? fn : null; }
+export const phoneInHandFor = (open, tab, sub) => !!open && tab === 'verhaal' && sub === 'personages';
+export function isPhoneInHand() { return phoneInHandFor(open, tabName, subGetter ? subGetter() : 'personages'); }
 // Open and close the menu from a module the menu itself imports (the phone): pausemenu.js registers
 // its openPauseMenu and closePauseMenu here when it loads.
 const controls = { openPauseMenu: () => {}, closePauseMenu: () => {} };

@@ -24,7 +24,6 @@ import { getStadSave, loadStadSave } from './citystate.js'; // #1371: stadsstand
 import { getDagenSave, loadDagenSave } from './dayroutine.js'; // #1370: gewone dagen en flashbacks per speler
 import { getCalendarSave, applyCalendarSave } from './calendarday.js';
 import { getDifficultyProfile, setActiveDifficulty, profileFromSave } from './difficulty.js'; // #1169: moeilijkheid per save
-import { legacyDifficultyLevel } from './settings.js';
 import { migrateSave, SAVE_VERSION, savedArc, plausiblePos } from './savemigrate.js';
 import { getCheatSave, applyCheatSave } from './cheats.js';
 import { laadMetTerugval, BEWAREN_UIT_TEKST } from './loadrollback.js'; // #1073
@@ -398,7 +397,7 @@ export function saveGame(w = world, { toast = true, manual = false } = {}) {
   retryHadSave = false;
   lastSig = stateSignature(w);
   keepThumb(saveTarget(), manual);
-  if (toast) showToast();
+  if (toast) showToast(manual);
   return true;
 }
 
@@ -741,8 +740,9 @@ function applySaveRaw(w, d) {
     applyRadioSave(d.radio);
     applyCheatSave(d.streken, d);
     applyCalendarSave(w, d.kalender);
-    // #1169: de moeilijkheid hoort bij de save; een oude save zonder veld krijgt het niveau dat dit apparaat al had (Standaard), zonder aanpassingen
-    setActiveDifficulty(profileFromSave(d.moeilijkheid, legacyDifficultyLevel));
+    // #1169: de moeilijkheid hoort bij de save; een oude save zonder veld krijgt Standaard, zonder aanpassingen. #1460: niet meer
+    // legacyDifficultyLevel: dat is de spiegel van de vorige save die dit apparaat speelde, dus een oude save erfde diens niveau
+    setActiveDifficulty(profileFromSave(d.moeilijkheid));
     applyHomeOnLoad(w, d);
     // de beloningen die al in deze save staan (#429): wie later weer aansluit telt ze niet nog eens
     const coopIds = gebeurtenissenVan(d);
@@ -786,12 +786,14 @@ export function loadBootSave(w = world) {
 
 const DISK_SVG = icoon('opslaan', { maat: 18 }); // F6: Phosphor via icons.js
 
-function showToast() {
+// #1460: de chip zei bij elke opslag "Opgeslagen"; wat de speler zelf bewaart heet zo, de rest is de autosave
+export const saveToastText = (manual) => (manual ? 'Opgeslagen' : 'Automatisch opgeslagen');
+function showToast(manual = false) {
   if (!toastEl) return;
   // Een geslaagde save haalt de storingsstand weg (#985 punt 8).
   saveBroken = false;
   toastEl.classList.remove('hud-saved-broken');
-  toastEl.innerHTML = DISK_SVG + '<span>Opgeslagen</span>';
+  toastEl.innerHTML = DISK_SVG + `<span>${saveToastText(manual)}</span>`;
   toastEl.classList.add('visible');
   toastTimer = TOAST_S;
 }

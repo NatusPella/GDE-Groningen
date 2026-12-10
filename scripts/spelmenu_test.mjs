@@ -338,5 +338,16 @@ ok(/data-ov-verder/.test(todoSrc) && /chooseTodo\(world, it, null\)/.test(todoSr
 ok(/-webkit-mask-image: linear-gradient\(180deg, transparent 0, (?:#000|var\(--ds-c-ink-inkt\)) 14px\)/.test(pmcss), 'wat wegscrolt vervaagt, in plaats van midden in een regel af te knippen (#965)');
 ok(/\.ov-scroll'\)\) n\.scrollTop = 0/.test(pm), 'bij het openen begint het Overzicht weer bovenaan (#965)');
 
+// #1460: alleen Verhaal › Personages is de telefoon in de hand (boete onderweg), niet de opdrachtenlijst of het dagboek
+{
+  const PS = await import('../game/js/pausestate.js');
+  ok(PS.phoneInHandFor(true, 'verhaal', 'personages') && !PS.phoneInHandFor(true, 'verhaal', 'opdrachten') && !PS.phoneInHandFor(true, 'verhaal', 'dagboek') && !PS.phoneInHandFor(false, 'verhaal', 'personages') && !PS.phoneInHandFor(true, 'kaart', 'personages'), 'de telefoon in de hand is alleen Verhaal › Personages');
+  ok(/const open = isPhoneInHand\(\);/.test(read('game/js/phone.js')), 'de boetecontrole leest isPhoneInHand');
+  ok(/setPauseMenuSubGetter\(\(\) => pref\.sub\.verhaal\)/.test(read('game/js/pausemenu.js')), 'het menu geeft de subtab door');
+  // de chip na een opslag: Opgeslagen als je zelf bewaart, anders Automatisch opgeslagen
+  const sg = read('game/js/savegame.js');
+  ok(/export const saveToastText = \(manual\) => \(manual \? 'Opgeslagen' : 'Automatisch opgeslagen'\)/.test(sg) && /if \(toast\) showToast\(manual\);/.test(sg), 'de opslagchip zegt of het de autosave was');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
