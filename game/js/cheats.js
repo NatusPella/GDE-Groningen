@@ -84,6 +84,12 @@ export function achievementsBlocked() {
   return false;
 }
 
+// #1460: a cheat froze the prestaties silently outside the cheats menu. When the gate flips, the player hears it once.
+export function achievementGateText(before, after) {
+  if (before === after) return null;
+  return after ? 'Prestaties staan uit zolang deze cheat aan staat' : 'Prestaties tellen weer mee';
+}
+
 // Missions, cutscenes and the like, where only the cosmetic streken run.
 export function cheatsBusy(w = world) {
   if (!w) return true;
@@ -100,10 +106,13 @@ export function setCheat(id, value) {
     if (!groepAkkoord(world, 'cheats', null, () => { world.coopCheatsOk = true; klaar(); setCheat(id, true); }, klaar)) { klaar(); if (world.addMessage) world.addMessage(CHEATS_UIT_TEKST, 4); }
     return false;
   }
+  const before = achievementsBlocked();
   if (value) {
     if (c.group) for (const o of CHEATS) if (o.group === c.group) on.delete(o.id);
     on.add(id);
   } else on.delete(id);
+  const msg = achievementGateText(before, achievementsBlocked());
+  if (msg && world && world.addMessage) world.addMessage(msg, 4, { key: 'cheat-prestaties' });
   return true;
 }
 

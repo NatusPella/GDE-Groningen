@@ -3,7 +3,7 @@
 import './node3d.mjs';
 await import('../game/js/mapdata.js');
 await import('../game/js/player.js');
-const { initCheats, setCheat, updateCheats, applyCheatSave, getCheatSave, isCheatOn, achievementsBlocked, blockedReason } = await import('../game/js/cheats.js');
+const { initCheats, setCheat, updateCheats, applyCheatSave, getCheatSave, isCheatOn, achievementsBlocked, blockedReason, achievementGateText } = await import('../game/js/cheats.js');
 const { MODS } = await import('../game/js/cheatmods.js');
 
 let n = 0, fails = 0;
@@ -51,6 +51,23 @@ const bootw = { ...w, player: { inVehicle: { isBoat: true }, x: 0, y: 0 }, wante
 ok(/water/.test(blockedReason(bootw)), 'een boot gaat niet zomaar met de kaart mee', blockedReason(bootw));
 ok(blockedReason(bootw, { bootOk: true }) === '', 'met water bij het doel mag de boot mee', blockedReason(bootw, { bootOk: true }));
 ok(blockedReason({ ...bootw, player: { inVehicle: { isBoat: false, isBike: false, isScooter: false }, x: 0, y: 0 } }) === '', 'een auto houdt de gewone regel');
+
+// #1460: een cheat zet de prestaties niet meer stil uit: de speler krijgt een melding als het slot omslaat
+{
+  ok(achievementGateText(false, false) === null && achievementGateText(true, true) === null, 'geen melding zonder omslag');
+  ok(/uit/.test(achievementGateText(false, true)) && /weer mee/.test(achievementGateText(true, false)), 'een melding bij aan en bij uit');
+  applyCheatSave({ v: 1, open: true, unlocked: [], on: [], used: [] }, {});
+  const msgs = [];
+  w.addMessage = (m) => msgs.push(m);
+  setCheat('grotekoppen', true);
+  ok(msgs.length === 0, 'een uiterlijk-cheat zegt niets over prestaties', msgs.join('|'));
+  setCheat('zwaartekracht', true);
+  ok(msgs.length === 1 && /Prestaties staan uit/.test(msgs[0]), 'een gameplay-cheat meldt dat prestaties uit staan', msgs.join('|'));
+  setCheat('zwaartekracht', false);
+  ok(msgs.length === 2 && /weer mee/.test(msgs[1]), 'uitzetten meldt dat ze weer meetellen', msgs.join('|'));
+  setCheat('grotekoppen', false);
+  w.addMessage = () => {};
+}
 
 console.log(`${n - fails}/${n} checks passed`);
 process.exit(fails ? 1 : 0);
