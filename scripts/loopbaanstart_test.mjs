@@ -24,6 +24,12 @@ t('elk vak heeft een eerste klus en een eigen startplek', () => {
   assert.equal(Object.keys(L.START).length, L.VAK_IDS.length, 'geen eerste klus voor een onbekend vak');
 });
 
+t('kwaliteitsronde 0.70: de eerste klus past bij de baan (bezorger is maaltijden op een fiets)', () => {
+  const b = L.startVan('bezorg');
+  assert.ok(!/bus|pakje/i.test(b.plek + ' ' + b.klus), `bezorg: ${b.plek} / ${b.klus}`);
+  assert.match(b.klus, /maaltijd/);
+});
+
 t('een eerste klus met een baan is een baan van datzelfde vak', () => {
   for (const id of L.VAK_IDS) {
     const b = L.startVan(id).baan;

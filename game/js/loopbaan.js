@@ -131,7 +131,7 @@ export const START = {
   trein: { baan: null, plek: 'Station Groningen', klus: 'Reis één keer met de trein, rijd een dienst als machinist (stap bij de cabine in, druk E en dan G) en controleer vanaf niveau 3 kaartjes op het perron.' },
   bus: { baan: 'lijn', plek: 'Bij de streekbus', klus: 'Eén dienst op de lijn: instappen en de route rijden.' },
   taxi: { baan: 'taxi', plek: 'Bij de taxistandplaats', klus: 'Eén rit met een klant van A naar B.' },
-  bezorg: { baan: 'bezorger', plek: 'Bij de bezorgbus', klus: 'Eén ronde pakjes rondbrengen.' },
+  bezorg: { baan: 'bezorger', plek: 'Bij de bezorgfiets', klus: 'Eén ronde maaltijden rondbrengen.' },
   vracht: { baan: 'vracht', plek: 'Bij de vrachtwagen', klus: 'Eén vrachtrit over de weg.' },
   water: { baan: 'rondvaart', plek: 'Bij de rondvaartboot', klus: 'Eén rondvaart met gasten aan boord.' },
   lucht: { baan: null, plek: 'Vliegschool De Windwijzer op Eelde', klus: 'Volg je eerste vliegles, met het vliegtuig of de helikopter.' },

@@ -362,5 +362,22 @@ t('kwaliteitsronde 0.70: een gast is geen helper van zijn eigen baan (anders kre
   assert.equal(S.quitSideJob(1), true);
 });
 
+t('kwaliteitsronde 0.70: zegt de host J op de bezorgbaan van een gast, dan telt zijn plek bij het ophalen en afgeven', () => {
+  const s = sessie(1); s.step(2); S.updateSideJobs(0, s.hw);
+  let cw = null;
+  const BEZORG = { ...NEPBAAN, id: 'bezorger', name: 'Hap & Rap', start: (c) => { cw = c.world; return true; } };
+  assert.equal(S.startSideJobVoorTest(BEZORG, 1), true);
+  s.step(0.5);
+  assert.ok(!cw.coopHelpers().some((h) => h.slot === 0), 'zonder antwoord is de host geen helper');
+  assert.equal(B.bijbaanHostAntwoord(s.hw, true, 1), true, 'de host zegt J');
+  const hulp = cw.coopHelpers();
+  const host = hulp.find((h) => h.slot === 0);
+  assert.ok(host, 'de host staat nu bij de helpers van de baan van de gast');
+  const hp = s.hw.player.inVehicle || s.hw.player;
+  assert.equal(host.x, hp.x); assert.equal(host.y, hp.y);
+  assert.ok(!s.hw.coopHelpers().some((h) => h.slot === 0), 'de eigen baan van de host noemt de host niet als helper');
+  assert.equal(S.quitSideJob(1), true);
+});
+
 console.log(`sidejobcontext_test: ${n} tests ok`);
 

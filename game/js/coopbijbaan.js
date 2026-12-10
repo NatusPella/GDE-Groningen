@@ -392,8 +392,11 @@ export function bijbaanHelpers(world, owner = 0) {
   const n = world.coopNet, st = staatVan(n, owner);
   if (!n || n.role !== 'host' || !actief(st) || !BIJBAAN_REGELS[st.id] || !BIJBAAN_REGELS[st.id].positie) return [];
   const uit = [];
-  for (const slot of deelnemers(st, verbondenSet(world))) {
-    const l = lichaamVan(world, slot); if (!l) continue;
+  // the job of a guest (owner >= 1): the host who said J helps too (plek 0 is no connected guest and has no guest body)
+  const verbonden = verbondenSet(world);
+  if (owner) verbonden.add(0);
+  for (const slot of deelnemers(st, verbonden)) {
+    const l = slot === 0 ? hoofdspeler(world) : lichaamVan(world, slot); if (!l) continue;
     const p = l.inVehicle && fin(l.inVehicle.x) && fin(l.inVehicle.y) ? l.inVehicle : l;
     if (fin(p.x) && fin(p.y)) uit.push({ slot, x: p.x, y: p.y });
   }
