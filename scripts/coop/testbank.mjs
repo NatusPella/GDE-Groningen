@@ -29,7 +29,7 @@ const SUITE = arg('suite', 'basis');
 const DURATION = Number(arg('duration', 20));
 const MENU = flag('menu') || SUITE !== 'basis';
 const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
-const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 'figuren' || SUITE === 'uitelkaar' ? 3 : SUITE === 'bestuur' || SUITE === 'wedstrijd' ? 2 : SUITE === 'meerijden' ? 1 : SUITE === 'net' ? (GASTEN > 1 ? 1 : GASTEN === 1 ? 2 : 3) : GASTEN === 0 ? 1 : 0)) || 0); // vier spelers: host + Electron-gasten + headless gasten
+const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 'figuren' || SUITE === 'uitelkaar' ? 3 : SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'samen' ? 2 : SUITE === 'meerijden' ? 1 : SUITE === 'net' ? (GASTEN > 1 ? 1 : GASTEN === 1 ? 2 : 3) : GASTEN === 0 ? 1 : 0)) || 0); // vier spelers: host + Electron-gasten + headless gasten
 const SECOND = GASTEN > 1 ? 'gast2' : 'gast'; // wie in de suite 'net' een slecht netwerk krijgt en later vertrekt
 const TEGELIJK = flag('tegelijk'); // alle gasten starten meteen na de host en voeren de code tegelijk in (zoals vrienden in een groepsapp), niet één voor één
 const PUBLIEK = flag('publiek'); // de kamercode-route over de echte openbare brokers en STUN-servers (alleen internet nodig, geen nep-tracker)
@@ -66,6 +66,7 @@ const P = {
   uitelkaar: { host: [[0, 'wacht', { s: 6 }], [8, 'uitelkaar', { s: 20 }], [150, 'stopHost', {}]] }, // #429: twee figuren los van de gastheer (500 m en Delfzijl) in dezelfde sessie
   bestuur: { host: [[0, 'wacht', { s: 6 }], [8, 'bestuur', { s: Number(arg('bestuur-s', 150)) }], [8 + Number(arg('bestuur-s', 150)) + 6, 'stopHost', {}]] }, // #434: twee headless gasten bestuurden een auto, misdaad en politie
   meerijden: { host: [[0, 'wacht', { s: 6 }], [8, 'meerijden', { s: Number(arg('meerijden-s', 55)) }], [8 + Number(arg('meerijden-s', 55)) + 6, 'stopHost', {}]] }, // #525: een headless gast stapt in bij de auto van de gastheer, rijdt en stapt naast de deur weer uit
+  samen: { host: [[0, 'wacht', { s: 6 }], [8, 'samenhost', { s: 200 }], [220, 'stopHost', {}]], gast: [[0, 'wacht', { s: 6 }], [8, 'samengast', { s: 200 }]] }, // #983: M30 met verdeelde bolwerken en de pannenkoekenwedstrijd, 1 Electron-gast en headless gasten
   wedstrijd: { host: [[0, 'wacht', { s: 6 }], [8, 'wedhost', { s: 260 }], [280, 'stopHost', {}]] }, // #443: de host rijdt een race tegen twee headless gasten (de een stopt halverwege), uitslag, beloning en rematch
   figuren: { host: [[0, 'wacht', { s: 6 }], [8, 'figuren', { s: 8 }], [70, 'stopHost', {}]] }, // #366: de host met drie headless gasten (vier spelers); de figuren van plek 2 en 3 lopen op de echte wereld
   ritreis: { host: [[0, 'wacht', { s: 8 }], [10, 'ritreis', { wie: 'host', soort: 'taxi', naar: 'Winsum', s: 100 }], [112, 'ritreis', { wie: 'gast', soort: 'taxi', naar: 'Winsum', s: 100 }], [214, 'stopHost', {}]], gast: [[0, 'wacht', { s: 8 }], [10, 'ritreis', { wie: 'host', soort: 'taxi', naar: 'Winsum', s: 100 }], [112, 'ritreis', { wie: 'gast', soort: 'taxi', naar: 'Winsum', s: 100 }]] }, // #983: een lokale taxirit van de host en daarna van een gast (de kaart weigert dat een gast; hier direct), host + gast + twee headless gasten
@@ -252,6 +253,20 @@ if (code && MOCK && ROUTE === 'direct') {
       return { mx: inv.steer, my: -inv.throttle, buttons: inv.drift ? 2 : 0, yaw: 0 };
     };
   };
+  // #983 (suite 'samen'): een headless gast die op elke uitnodiging J zegt en bij de pannenkoekenwedstrijd zijn punten meldt (gast 2 stopt halverwege)
+  const samenBot = (m, i) => {
+    const st = { idx: 0, meedoen: 0, uit: 0, start: 0, beloning: [] }; m.bot = st;
+    return (t) => {
+      for (; st.idx < m.log.events.length; st.idx++) {
+        const b = m.log.events[st.idx][1];
+        if (b && b.k === 'beloning') st.beloning.push({ geld: b.geld, vak: b.vak });
+        if (b && b.k === 'meedoen') { st.meedoen++; setTimeout(() => { try { m.session.sendEvent({ k: 'meedoenantwoord', ja: true }); } catch (e) { /* weg */ } }, 1500 + i * 900); }
+        if (b && b.k === 'wed' && b.f === 'uit') { st.uit++; setTimeout(() => { try { m.session.sendEvent({ k: 'wedgast', a: 'ja' }); } catch (e) { /* weg */ } }, 2000 + i * 900); }
+        if (b && b.k === 'wed' && b.f === 'start' && b.punt) { st.start++; setTimeout(() => { try { m.session.sendEvent(i === 1 ? { k: 'wedgast', a: 'weg' } : { k: 'wedgast', a: 'punt', b: 0, p: 220 }); } catch (e) { /* weg */ } }, 9000); }
+      }
+      return { mx: 0, my: 0, run: false, yaw: 0 };
+    };
+  };
   const spin = (i) => (t) => ({ mx: Math.cos(t / 3 + i), my: Math.sin(t / 3 + i), run: false, yaw: 0 });
   // een headless gast die achter Tammo aanloopt (camerahoek 0: wereld-x = -my, wereld-y = mx), zoals een speler die meespeelt
   const volg = (m) => () => {
@@ -266,7 +281,7 @@ if (code && MOCK && ROUTE === 'direct') {
     if (i === 1 && EXPECT > 8) await waitFor(host.events, 'max-knop', 90000); // de gastheer kiest "Tot 16 spelers" zodra de eerste gast er is; de rest komt pas daarna (anders is de TCP-kant vol bij 8)
     try {
       const m = await startMockGuest({ stage: STAGE, code: guestCode, wens: undefined, net: SUITE === 'net' && (GASTEN > 0 || i === MOCK - 1) ? { latency: 0.08, jitter: 0.03, loss: 0.05 } : {}, seed: 7 + i });
-      m.input = SUITE === 'verhaal' ? volg(m) : SUITE === 'bestuur' ? bestuurBot(m, i) : SUITE === 'meerijden' ? meerijdenBot(m) : SUITE === 'wedstrijd' ? wedBot(m, i) : spin(i); mocks.push(m); console.log('mockgast', i + 1, 'verbonden');
+      m.input = SUITE === 'verhaal' ? volg(m) : SUITE === 'bestuur' ? bestuurBot(m, i) : SUITE === 'meerijden' ? meerijdenBot(m) : SUITE === 'wedstrijd' ? wedBot(m, i) : SUITE === 'samen' ? samenBot(m, i) : spin(i); mocks.push(m); console.log('mockgast', i + 1, 'verbonden');
       setTimeout(() => console.log('mockgast', i + 1, 'plek', m.session.slot, 'status', m.session.status), 8000);
     } catch (e) { problems.push('mockgast: ' + e.message); }
   }

@@ -854,6 +854,58 @@ const PHASES = {
     log(naam, { max: Math.round(max), einde: Math.round(afstand()), verplaatst: Math.round(Math.hypot(w.player.x - p0[0], w.player.y - p0[1])), pauzeHost: !!(w.coopScene && w.coopScene.pauze) });
   },
   // spelen: de eigen figuur loopt een rondje met de stick; kijk of de host hem volgt
+  // #983 (suite 'samen'): samen missies. De host zet de gasten bij hun bolwerk (M30, twee tot vier spelers), daarna bakt iedereen pannenkoeken tegen elkaar.
+  // De Electron-gast zegt J op elke vraag en maakt schermafbeeldingen; de headless gasten antwoorden zelf (testbank.mjs samenBot).
+  async samenhost({ s = 200 }) {
+    if (CFG.role !== 'host') { await sleep(s * 1000); return; }
+    const w = W(), B = window.__bot, p = w.player;
+    const M = await import('./js/missions.js'), A = await import('./js/missions_akte6.js');
+    const t0 = performance.now(), sec = () => Math.round((performance.now() - t0) / 100) / 10;
+    const msgs = []; const am = w.addMessage; w.addMessage = function (t, ...r) { msgs.push(String(t).slice(0, 90)); return am.call(this, t, ...r); };
+    const bord = () => { const e = document.querySelector('.mg-board'); return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ').slice(0, 300) : ''; };
+    const kaart = () => { const e = document.querySelector('.wed-kaart'); return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ') : ''; };
+    await sleep(10000);
+    const slots = (w.coopRoster || []).filter((x) => x.slot > 0).map((x) => x.slot);
+    log('samen-start', { gasten: slots, t: sec() });
+    // M30: elke gast bij een eigen bolwerk, de host bij het eerste
+    const BW = [A.BOURTANGE.bolwerk1, A.BOURTANGE.bolwerk2, A.BOURTANGE.bolwerk3];
+    const hold = setInterval(() => { slots.forEach((sl, i) => { const f = w.coopFigures && w.coopFigures[sl]; if (f) { f.x = BW[(i + 1) % 3][0]; f.y = BW[(i + 1) % 3][1]; } }); }, 100);
+    p.x = BW[0][0]; p.y = BW[0][1]; p.vx = 0; p.vy = 0;
+    const defs = M.getMissionDefs(), idx = defs.findIndex((d) => d.label === 'Het proefbeleg'), eerste = defs[idx].stages.findIndex((x) => x.posten === 'bolwerken');
+    log('samen-m30-hervat', { ok: M.missionDebug.hervat(w, idx, eerste), idx, eerste, t: sec() });
+    await sleep(6000); shot('samen-m30-a'); // de uitnodiging staat nog; de gasten antwoorden
+    await sleep(9000); shot('samen-m30-b'); // de klok loopt per bolwerk
+    log('samen-m30-stand', { stap: M.missionDebug.state().stage - eerste, meespelers: (w.coopMeespelers ? w.coopMeespelers() : null), msgs: msgs.filter((m) => /Jij neemt|bolwerk/.test(m)).slice(-5), wp: (w.mission && w.mission.remainingWaypoints || []).length, t: sec() });
+    await sleep(8000); shot('samen-m30-c');
+    log('samen-m30-eind', { stap: M.missionDebug.state().stage - eerste, fase: M.missionDebug.state().phase, t: sec() });
+    clearInterval(hold);
+    M.missionDebug.lose(w); await sleep(3000);
+    // pannenkoeken: E bij de loopplank, iedereen J, de host bakt af met de testhaak, de uitslag en de beloning
+    const PK = window.__pannenkoek;
+    if (!PK) { log('samen-geen-pannenkoek'); await sleep(5000); return; }
+    const spot = PK.spot(); p.x = spot.x; p.y = spot.y + 1; p.vx = 0; p.vy = 0;
+    slots.forEach((sl) => { const f = w.coopFigures && w.coopFigures[sl]; if (f) { f.x = spot.x + 2; f.y = spot.y + 2; } });
+    await sleep(3000);
+    const geld0 = w.money || 0;
+    for (let i = 0; i < 4 && !(w.coopNet.wed && w.coopNet.wed.u); i++) { await B.press('e', 150); await sleep(900); }
+    await sleep(1500); log('samen-pk-uitnodiging', { kaart: kaart(), wed: !!(w.coopNet.wed && w.coopNet.wed.u), t: sec() }); shot('samen-pk-uitnodiging');
+    for (let i = 0; i < 160 && !PK.state(); i++) await sleep(150);
+    await sleep(2000); log('samen-pk-bezig', { bord: bord(), state: PK.state(), t: sec() }); shot('samen-pk-bord');
+    await sleep(6000); PK.finish(); await sleep(2500);
+    shot('samen-pk-klaar'); log('samen-pk-klaar', { kaart: kaart(), msgs: msgs.slice(-4), t: sec() });
+    await sleep(70000); // de anderen mogen 60 s afmaken
+    shot('samen-pk-uitslag'); log('samen-pk-uitslag', { kaart: kaart(), geld: (w.money || 0) - geld0, msgs: msgs.slice(-4), actief: !!PK.state(), t: sec() });
+    w.addMessage = am;
+  },
+  async samengast({ s = 200 }) {
+    if (CFG.role === 'host') { await sleep(s * 1000); return; }
+    const B = window.__bot, end = performance.now() + s * 1000; let k = 0, last = 0;
+    while (performance.now() < end) { // J op elke vraag; om de tien seconden een schermafbeelding van het gastzicht
+      if (B) await B.press('j', 120);
+      if (performance.now() - last > 10000) { last = performance.now(); shot('samengast-' + (k++)); }
+      await sleep(1500);
+    }
+  },
   async loop({ s = 12 }) {
     const B = window.__bot; if (!B) { await sleep(s * 1000); return; }
     const x0 = W().player.x, y0 = W().player.y;
