@@ -47,5 +47,19 @@ t('story.js: de toets en de eenmalige uitleg zijn bedraad, de gast (coopRole) wi
   assert.match(s, /coop: !!\(w\.coopRole \|\| \(w\.coop && w\.coop\.fixedChars\)\)/);
 });
 
+// F3g (0.70): op de controller staat vrij wisselen in het acties-wiel (houd Overzicht), te voet en alleen buiten een sessie;
+// in Samen spelen is B "bij de groep komen" (D-pad omhoog) en staat wisselen er niet
+t('controller: wisselen in het acties-wiel, solo te voet, niet in Samen spelen en geen tweede knop', () => {
+  const ids = (ctx, samen) => C.wheelItemsFor(ctx, { samen }).flatMap((pg) => pg.items.map((it) => it.id));
+  assert.ok(ids('foot', false).includes('wisselen') && ids('hengelen', false).includes('wisselen'), 'te voet en aan de waterkant in het wiel');
+  assert.ok(!ids('foot', true).includes('wisselen'), 'niet in Samen spelen');
+  assert.ok(!ids('vehicle', false).includes('wisselen'), 'niet in een voertuig');
+  const it = C.WHEEL_ITEMS.find((x) => x.id === 'wisselen');
+  assert.equal(it.key, F.FREE_SWAP_KEY, 'het wiel stuurt dezelfde toets als het toetsenbord');
+  assert.ok(!C.PAD_BUTTONS.some((b) => C.PAD_MAPS.foot[b] === F.FREE_SWAP_KEY), 'geen eigen knop te voet: geen botsing met het knoppenschema');
+  const h = C.padWheelFor('B', 'foot');
+  assert.ok(h && h.id === 'wisselen', 'de hint {B} wijst op de controller naar het wiel');
+});
+
 console.log(fails ? `${fails} van ${n} mislukt` : `freeswap_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

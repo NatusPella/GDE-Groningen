@@ -10,6 +10,7 @@
 //   - on a story step that names its own character (step.player): that step is theirs and story.js would swap back.
 // {B} is not in controls.js KEY_ACTIONS (like the session's "bij de groep"): B was once a radio key, and a saved bind for it
 // must stay dropped (controls_test). The hint comes once per save after M01 (story.js, flag FREE_SWAP_HINT).
+// Controller: the action wheel (hold View), item 'wisselen' in controls.js WHEEL_ITEMS, on foot and outside a session only.
 export const FREE_SWAP_KEY = 'b';
 export const FREE_SWAP_HINT = 'hint:vrijwisselen';
 
