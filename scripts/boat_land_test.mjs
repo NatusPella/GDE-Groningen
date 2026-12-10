@@ -34,6 +34,10 @@ const boat = (x, y) => ({ x, y, angle: 0, speed: 4, driftX: 0, driftY: 0, model:
   v.x = 1; v.y = 0;
   ok(keepBoatOffShore(map, v, -1, 0, 0) === false, 'een stap van het water het land op wordt geweigerd');
   ok(v.x === -1 && v.y === 0, 'de boot blijft op de waterplek staan', `${v.x},${v.y}`);
+  // #1460: tegen de kade draaien (de stap gaat het land op, de draai zelf mag) is geen botsing: geen omgekeerde snelheid
+  const d = boat(-3, 0);
+  d.x = 1; d.angle = 0.3;
+  ok(keepBoatOffShore(map, d, -3, 0, 0) === true && d.x === -3 && d.angle === 0.3 && d.speed > 0, 'een draai op de plek tegen de kade telt niet als botsing', `${d.x},${d.angle},${d.speed}`);
 }
 // --- rescueBoat -------------------------------------------------------------------------
 {
