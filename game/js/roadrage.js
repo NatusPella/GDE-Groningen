@@ -12,6 +12,7 @@ import { isActivityActive } from './activities.js';
 import { inHomeFlat } from './home.js';
 import { RAGE, RAGE_TEXT, levelOf, rageChance, mayRage, rollWeapon, hitDamage, yields, givesUp } from './roadragerules.js';
 import { playerBusy } from './busy.js';
+import { unlockAchievement } from './achievements.js';
 
 // Verkeersruzie (rules in roadragerules.js, issue #44): after a hard bump or
 // long honking an ordinary driver may get out, shout, and swing at you with
@@ -113,6 +114,7 @@ function yieldFight(w, f) {
   dropHeld(f);
   ped.attackFx = null;
   if (ped.state !== 'dead' && !ped.ragdoll) {
+    unlockAchievement(w, 'zelfverdediging'); // #1460: vechten leverde niets op; de ruziemaker geeft op en leeft nog
     say(ped, pick(RAGE_TEXT.yield));
     knockFx(w, ped.x, ped.y, { k: 0.5, gz: ped.gz });
     ped.koUntil = w.time + 0.1;

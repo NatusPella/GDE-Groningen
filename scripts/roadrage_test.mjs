@@ -46,5 +46,19 @@ check('tekst is gevuld', texts.every((t) => typeof t === 'string' && t.length > 
 check('geen bloed of leed in de tekst', texts.every((t) => !/bloed|dood|doden|steek|steken|\bschiet|schoot|pijn|gewond|\blijk/i.test(t)));
 check('geen echte merken of de Grunn', texts.every((t) => !/de Grunn/.test(t)));
 
+// #1460: een gewonnen ruzie geeft de prestatie Zelfverdediging, alleen als de ruziemaker nog leeft; een neergeslagen agent
+// laat geen wapen vallen (alleen de ruziemaker laat zijn eigen ding vallen)
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../game/js/roadrage.js', import.meta.url), 'utf8');
+  const yf = src.slice(src.indexOf('function yieldFight'), src.indexOf('function copNearby'));
+  check('de prestatie Zelfverdediging zit in de tak waar de ruziemaker nog leeft', /if \(ped\.state !== 'dead' && !ped\.ragdoll\) \{\s*unlockAchievement\(w, 'zelfverdediging'\)/.test(yf));
+  const ach = readFileSync(new URL('../game/js/achievements.js', import.meta.url), 'utf8');
+  check('de prestatie bestaat', /id: 'zelfverdediging'/.test(ach));
+  const drops = [];
+  for (const f of ['police.js', 'combat.js', 'pedestrians.js', 'roadrage.js']) { const t = readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8'); if (/dropWeapon\(/.test(t)) drops.push(f); }
+  check('alleen de ruziemaker laat een wapen vallen, geen agent', drops.join() === 'roadrage.js', drops.join());
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `ok: ${n} controles`);
 process.exit(bad ? 1 : 0);

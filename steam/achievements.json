@@ -378,6 +378,14 @@
       "steamApiNaam": ""
     },
     {
+      "id": "zelfverdediging",
+      "titel": "Zelfverdediging",
+      "omschrijving": "Win een ruzie op straat zonder dat er iemand doodgaat",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_ZELFVERDEDIGING",
+      "steamApiNaam": ""
+    },
+    {
       "id": "ster_3",
       "titel": "Bekend bij de politie",
       "omschrijving": "Haal drie sterren",
