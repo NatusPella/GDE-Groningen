@@ -1762,7 +1762,8 @@
     "scripts/coophostwissel_test.mjs",
     "scripts/coophostwisselwereld_test.mjs",
     "scripts/coop/hostwissel_test.mjs",
-    "scripts/coop/viersp_hostwissel_test.mjs"
+    "scripts/coop/viersp_hostwissel_test.mjs",
+    "scripts/multiplayer_hostwissel_trekker_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
