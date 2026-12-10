@@ -32,6 +32,10 @@ const KEY = KEYS.achievements;
 const WRITE_DELAY_MS = 2500;
 const TOAST_S = 4.2;
 export const EIERBAL_TOTAL = 30;
+// #1460: de mensen uit het verhaal die je kunt ontmoeten (characters.js CHARACTERS zonder de twee hoofdpersonen, die je altijd kent).
+// Een constante en geen import: characters.js leest de prestaties al (hasUnique), dus een import terug zou een kringloop zijn;
+// scripts/prestaties_test.mjs houdt het getal gelijk aan de lijst.
+export const PERSONAGES_TOTAL = 24;
 // De buurten van de stad (stad.json meta.neighbourhoodPoints): één bron voor de prestatie en
 // de teller in Prestaties, zodat het cijfer niet stil gaat liegen als de kaart groeit.
 export const WIJKEN_TOTAL = 66;
@@ -248,6 +252,10 @@ export const ACHIEVEMENTS = [
   { id: 'storm', cat: 'spoor', title: 'Code Rood', desc: 'Rij een halve minuut door een storm' },
   { id: 'onweer', cat: 'spoor', title: 'Donder en bliksem', desc: 'Maak een onweersbui mee' },
 
+  // #1460: Verhaal > Personages had geen doel; het ontmoeten (characters.js noteSpoken) telt de verzameling 'personages'
+  { id: 'personages_half', cat: 'sociaal', title: 'Bekende gezichten', desc: `Ontmoet ${Math.ceil(PERSONAGES_TOTAL / 2)} mensen uit het verhaal`, set: 'personages', goal: Math.ceil(PERSONAGES_TOTAL / 2) },
+  // niet "alle": of elk van de 24 in één spel iets tegen je zegt, is nog niet nagelopen (Hilly, Hilje en Boer Roelf staan niet in script.json)
+  { id: 'personages_20', cat: 'sociaal', title: 'Half Grunn kent je', desc: 'Ontmoet 20 mensen uit het verhaal', set: 'personages', goal: Math.min(20, PERSONAGES_TOTAL) },
   { id: 'kusje_1', cat: 'sociaal', title: 'Moi schat', desc: 'Geef Tammo of Tessa een kusje', stat: 'kisses', goal: 1, hidden: true },
   { id: 'kusje_25', cat: 'sociaal', title: 'Tortelduifjes', desc: 'Geef 25 kusjes', stat: 'kisses', goal: 25, hidden: true },
   { id: 'horeca_5', cat: 'sociaal', title: 'Kroegtijger', desc: 'Eet of drink iets bij 5 verschillende zaken', set: 'horeca', goal: 5 },

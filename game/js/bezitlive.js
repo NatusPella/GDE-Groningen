@@ -22,6 +22,7 @@ import { branchOpen, branchClosedText } from './bezitgate.js';
 import { unlockAchievement, setStatMax } from './achievements.js';
 import * as H from './holdingsmodel.js';
 import { onParcelBought, onWorkerHired, deliverLine } from './bezitworldhooks.js';
+import { jelleOfferPhone } from './jellebaas.js'; // #1460: de offerte per akte als appje
 import * as BZ from './business.js';
 import * as SN from './snackvan.js';
 import { currentStep, storyFlag } from './storyquery.js';
@@ -751,9 +752,12 @@ const snackCal = (cd) => ({ weekend: weekendDay(cd), kermisAt: (s) => { const d 
 const storyPartNow = () => { const c = currentStep(); if (c && c.end) return PARTS[c.end] ? c.end : null; const st = c ? STEPS.find((x) => x.id === c.id) : null; return st ? st.part : null; };
 // Een of meer dagen: geeft { own, passive, fixed, lines } (eigen wagen na compressOwn, medewerkers ruw voor de rem, vergunningen als min) en schrijft het onderhoud van de wagen terug.
 function tickSnack(w, S, from, last, money) {
-  const b = getBezit(), ownBiz = mobileBiz('frietwagen'), chainOwn = snackChainOwner(), had = Object.keys(S.permits);
+  const b = getBezit(), ownBiz = mobileBiz('frietwagen'), chainOwn = snackChainOwner(), had = Object.keys(S.permits), offerWas = S.offerPart;
   const res = SN.settleDays(S, from, last, (d) => { const cd = calOf(d); return { day: cd, part: storyPartNow(), ...snackCal(cd), money, ownWagon: !!ownBiz, ownQ: ownBiz ? ownBiz.q : 100, chainOwn, taken: (id) => !!claimLookup('sp:' + id) }; });
   if (ownBiz && res.sum.ownQ !== null) b.mobile.frietwagen.q = res.sum.ownQ;
+  // Jelles offerte van deze akte ook als appje van hem (#1139, #1460); het dagrapport houdt de regel. Per speler: bezit is eigen opslag.
+  const appje = jelleOfferPhone(offerWas, S.offerPart);
+  if (appje && w && w.phoneNotifications) w.phoneNotifications.push({ ...appje, duration: 8 });
   for (const id of had) if (!S.permits[id]) claimSend({ id: SPT.claimKey(id), action: 'release' });      // een vervallen vergunning geeft de plek in de sessie vrij
   for (const prod of ['friet', 'kaas']) {                  // het menuverbruik gaat van de voorraad van je eigen verwerker af (alleen als die van jou is en levert)
     const kg = res.sum.usage[prod], e = CH.chainsOf(b)[prod], link = e && e.chain.links.find((l) => l.role === 'processor');

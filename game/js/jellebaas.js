@@ -50,6 +50,9 @@ const actKey = (part) => (BOSS[part] ? part : 'kop');
 
 // De offerte van Jelle aan het begin van een akte.
 export const jelleOffer = (part) => BOSS[actKey(part)].offerte;
+// #1460: de offerte komt ook als appje van Jelle op de telefoon, niet alleen als regel in het dagrapport. `before` en `after` zijn
+// S.offerPart (snackvan.js) voor en na het afrekenen; alleen een nieuwe akte geeft een appje. Puur: { from, text } of null.
+export const jelleOfferPhone = (before, after) => (after && after !== before ? { from: 'Jelle Terpstra', text: jelleOffer(after) } : null);
 // Wie bij deze akte zijn handlanger is: { naam, wat }.
 export const henchmenOf = (part) => { const b = BOSS[actKey(part)]; return { naam: b.handlanger, wat: b.wat }; };
 // De zin met de handlanger bij een streek (storing, pech, recensie, oorlog, overkoop, vergunning); '' als er geen is.

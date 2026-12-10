@@ -77,4 +77,14 @@ for (const id of ['alle_missies', 'alle_zilver', 'alle_goud', 'alle_uitdagend'])
 }
 check('"Grunn is van jou" is geen prestatienaam (het is het prestigebord)', !ACHIEVEMENTS.some((a) => a.title === 'Grunn is van jou'));
 
+// #1460: "Iedereen ontmoet" telt precies de mensen die je in Verhaal > Personages kunt ontmoeten
+{
+  const { CHARACTERS } = await import('../game/js/characters.js');
+  const { PERSONAGES_TOTAL } = await import('../game/js/achievements.js');
+  const te = CHARACTERS.filter((c) => !c.always).length;
+  check('PERSONAGES_TOTAL is het aantal personages zonder de twee hoofdpersonen', PERSONAGES_TOTAL === te, `${PERSONAGES_TOTAL}/${te}`);
+  check('personages_20 telt de verzameling personages en is haalbaar', by.get('personages_20').set === 'personages' && by.get('personages_20').goal <= te);
+  check('personages_half is de helft', by.get('personages_half').goal === Math.ceil(te / 2));
+}
+
 process.exit(fail ? 1 : 0);
