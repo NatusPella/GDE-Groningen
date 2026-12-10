@@ -15,7 +15,7 @@ import { difficultyRecordKey, cleanDifficulty } from './difficulty.js';
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
 import { getStorySteps, storyMissionAhead } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
-import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMissionTime, getStat, isUnlocked, getSaveSet, uniqueCount, hasUnique, EIERBAL_TOTAL, getLifetimeStats } from './achievements.js';
+import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMissionTime, getStat, isUnlocked, getSaveSet, uniqueCount, hasUnique, EIERBAL_TOTAL, WIJKEN_TOTAL, getLifetimeStats } from './achievements.js';
 import { getSideJobOffers, getSideJobList } from './sidejobs.js';
 import { getPadelSpotsForRender } from './padel.js';
 import { getHeliSpotsForRender, HELI_MEDAL_SCORES } from './helirun.js';
@@ -631,7 +631,7 @@ function prestigeItem() {
   const vissen = SOORT_IDS.filter((id) => boek && boek.soorten && boek.soorten[id]).length;
   const stand = prestigeStand({
     missiesGoud: goud, missiesTotaal: missies.length,
-    buurten: stats.wijken, buurtenTotaal: 66,
+    buurten: stats.wijken, buurtenTotaal: WIJKEN_TOTAL, // #1460: dezelfde bron als de prestatie en de teller
     vissen, vissenTotaal: SOORT_IDS.length,
     eierballen: getSaveSet('eierballen').size, eierballenTotaal: EIERBAL_TOTAL,
   });

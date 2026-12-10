@@ -81,12 +81,20 @@ MISSION_GOALS.forEach((g, i) => {
   if (isRetiredMission(i)) for (let k = before; k < mdefs.length; k++) mdefs[k].retired = true;
 });
 
+// #1460: the medal missions the story still plays (MISSION_GOALS minus the retired ones). The "alle ..." goals count these and
+// their text and goal follow from this list, so they never say "acht" again while five of the eight are retired.
+export const LIVE_MEDAL_MISSIONS = MISSION_GOALS.map((g, i) => i).filter((i) => !isRetiredMission(i));
+const COUNT_WORDS = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
+const liveN = LIVE_MEDAL_MISSIONS.length;
+const liveWord = COUNT_WORDS[liveN] || String(liveN);
+
 export const ACHIEVEMENTS = [
   ...mdefs,
-  { id: 'alle_missies', cat: 'missies', title: 'Grunn is van jou', desc: 'Klaar alle acht missies', count: 'missionsDone', goal: 8 },
-  { id: 'alle_zilver', cat: 'missies', title: 'Zilveren Stadjer', desc: 'Minstens zilver op elke missie', count: 'silverPlus', goal: 8 },
-  { id: 'alle_goud', cat: 'missies', title: 'Gouden Eierbal', desc: 'Goud op alle acht missies', count: 'goldCount', goal: 8 },
-  { id: 'alle_uitdagend', cat: 'missies', title: 'Geen genade', desc: 'Speel alle acht missies uit op het niveau Uitdagend', count: 'uitdagendKlaar', goal: 8 }, // #1169
+  // de naam "Grunn is van jou" is van het laatste bord (prestige.js); deze prestatie heet anders (#1460)
+  { id: 'alle_missies', cat: 'missies', title: 'Medaillejager', desc: `Klaar alle ${liveWord} de missies met een medaille`, count: 'missionsDone', goal: liveN },
+  { id: 'alle_zilver', cat: 'missies', title: 'Zilveren Stadjer', desc: `Minstens zilver op alle ${liveWord} de missies met een medaille`, count: 'silverPlus', goal: liveN },
+  { id: 'alle_goud', cat: 'missies', title: 'Gouden Eierbal', desc: `Goud op alle ${liveWord} de missies met een medaille`, count: 'goldCount', goal: liveN },
+  { id: 'alle_uitdagend', cat: 'missies', title: 'Geen genade', desc: `Speel alle ${liveWord} de missies met een medaille uit op het niveau Uitdagend`, count: 'uitdagendKlaar', goal: liveN }, // #1169
 
   { id: 'snel_100', cat: 'rijden', title: 'Honderd op de teller', desc: 'Rij 100 km/u', stat: 'topSpeed', goal: 100, unit: 'km/u' },
   { id: 'snel_140', cat: 'rijden', title: 'Harder dan de flitspaal kan tellen', desc: 'Rij 140 km/u', stat: 'topSpeed', goal: 140, unit: 'km/u' },
@@ -513,13 +521,15 @@ function bestPerMission() {
 }
 
 function derived(key) {
-  if (key === 'missionsDone') return MISSION_GOALS.filter((g, i) => life.unlocked[`m${i + 1}_klaar`]).length;
+  // #1460: alleen de missies met een medaille die het verhaal nog speelt (LIVE_MEDAL_MISSIONS); een gepensioneerde telt niet mee
+  if (key === 'missionsDone') return LIVE_MEDAL_MISSIONS.filter((i) => life.unlocked[`m${i + 1}_klaar`]).length;
   // een missie telt één keer, met zijn beste medaille, niet één keer per stand
-  const recs = Object.values(bestPerMission());
+  const best = bestPerMission();
+  const recs = LIVE_MEDAL_MISSIONS.map((i) => best[i] || 0);
   if (key === 'silverPlus') return recs.filter((m) => m >= 2).length;
   if (key === 'goldCount') return recs.filter((m) => m >= 3).length;
   // #1169: een missie telt als uitgespeeld op Uitdagend zodra hij op dat niveau is afgerond (het record van die stand heeft een run)
-  if (key === 'uitdagendKlaar') return Object.values(life.missionModes.uitdagend || {}).filter((r) => r && (r.runs | 0) >= 1).length;
+  if (key === 'uitdagendKlaar') { const u = life.missionModes.uitdagend || {}; return LIVE_MEDAL_MISSIONS.filter((i) => u[i] && (u[i].runs | 0) >= 1).length; }
   return 0;
 }
 

@@ -17,6 +17,9 @@ const ach = lees('game/js/achievements.js');
 ok(/Ontdek alle \$\{WIJKEN_TOTAL\} buurten/.test(ach), 'de prestatie voor de 66 punten zegt "buurten"');
 ok(!/66 wijken/.test(ach) && !/Ontdek \d+ wijken/.test(ach), 'geen "wijken" meer voor de 66 punten');
 ok(/export const WIJKEN_TOTAL = 66/.test(ach), 'de 66 staat als één constante in achievements.js');
+// #1460: het prestigebord telt met dezelfde constante, en die klopt met de buurtpunten van stad.json
+ok(/buurtenTotaal: WIJKEN_TOTAL/.test(fs.readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8')), 'het prestigebord (todo.js) telt de buurten met WIJKEN_TOTAL, geen losse 66');
+ok(JSON.parse(fs.readFileSync(new URL('../game/stad.json', import.meta.url), 'utf8')).meta.neighbourhoodPoints.length === 66, 'stad.json heeft 66 buurtpunten, gelijk aan WIJKEN_TOTAL');
 ok(/Deelgebied-held/.test(ach), 'de CBS-buurtprestatie heet "deelgebied" (geen botsing met de 66 buurten)');
 
 const ui = lees('game/js/achievementsui.js');
