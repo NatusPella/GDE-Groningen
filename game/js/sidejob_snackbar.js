@@ -6,7 +6,7 @@ import { hoofdspeler } from './players.js';
 import { pick, kerbSide, nearestOnStreet, namedBuildingSpot, randomStreetPoint, spawnPed, pedAlive, holdPed, freePed, walkPed, say, euro } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
 import { SNACKBAR, MAX_POGINGEN, GROEP_AFSTAND, maakRonde, kies, rondeResultaat, voortgang, snackbarRol } from './missie_snackbar.js';
-import { eigenVestigingBij } from './snackketen.js';
+import { eigenVestigingBij } from './snackchain_owner.js';
 import { hulpTip } from './bijbaanhulp.js';
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';

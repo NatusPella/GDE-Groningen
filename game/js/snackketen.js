@@ -1,4 +1,5 @@
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
+import { setOwnedOutletQuery } from './snackchain_owner.js';
 import { hoofdspeler } from './players.js';
 import { getShopsForRender } from './shops.js';
 import { unlockAchievement, setStatMax } from './achievements.js';
@@ -144,6 +145,7 @@ export function todoSpots(w, n = outletCount(chain), lijst = spots, outlets = ch
 // Is er een eigen vestiging binnen r meter van (x, y)? De bijbaan "Overlast bij de snackbar" vraagt het voor de Kroketkoning in de
 // Herenstraat (missie_snackbar.js snackbarRol): was die van jou, dan bleef hij toch van Rinus (audit bezit 0.70).
 export const eigenVestigingBij = (x, y, r = 60) => vestigingBij(spots, chain.outlets, x, y, r);
+setOwnedOutletQuery(eigenVestigingBij);
 
 // S12 (#1482): de volgende snackbar als spaardoel in Te doen (spaardoel.js). Elke bar is 1,4 keer duurder dan de vorige, dus er
 // blijft lang iets om voor te sparen. null als de keten vol is.

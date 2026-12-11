@@ -98,12 +98,12 @@ import { noteStreamFocus, noteStreamView, streamAheadHere, streamRank, streamNea
 import { paceFor, aheadFor } from './lodpace.js'; // het bouwtempo per stand (29-11)
 import { applyCutMask, initCutMask, setCutMaskCenter } from './cutmask3d.js';
 import { updatePortals } from './portalcut3d.js';
-import { inPassage } from './passages.js';
+import { roofTopNear } from './cameraroof.js';
 import { buildRailDecks, disposeStructureGeometries } from './roadstructures3d.js';
 import { snapShadowCenter, shadowPassSkipped } from './shadowsnap.js';
 import { buildPoliceHeliMesh3D, updatePoliceHeliMesh3D } from './police.js';
 import { updateSkyProps3D, buildBalloonWarmup } from './skyprops3d.js';
-import { pointInPolygon, WATER_Y, isInWater } from './util.js';
+import { WATER_Y, isInWater } from './util.js';
 import { buildingAt } from './tileplace.js';
 import { preloadLandmarkModels, onLandmarkModelLoaded } from './landmarkmodels.js';
 import { onSettingsChange, getSettings, QUALITY_PRESETS } from './settings.js';
@@ -4215,30 +4215,13 @@ function guardRay(ox, oy, oz, dx, dy, dz, far, targets) {
   // dezelfde afstand als camRaycaster.intersectObjects(targets, true)[0], maar alleen de driehoeken waar de straal door een chunk-box gaat (camNearestHit)
   return camNearestHit(targets);
 }
-const GUARD_SAMPLES = [[0, 0]]; // only the camera point: walls beside it are handled by the push rays
-function roofTopNear(map, x, y) {
-  let top = 0;
-  for (const [dx, dy] of GUARD_SAMPLES) {
-    for (const b of map.buildingsNear(x + dx, y + dy, 1)) {
-      if (hiddenBuildings.has(b)) continue;
-      const [x0, y0, x1, y1] = b.bounds;
-      const px = x + dx, py = y + dy;
-      if (px < x0 || px > x1 || py < y0 || py > y1 || !pointInPolygon(px, py, b.pts)) continue;
-      // a passage or a room (the museum) is open inside
-      if (inPassage(map, b, px, py)) continue;
-      // pitched roofs rise up to ~7 m over the wall top: keep a safe margin
-      top = Math.max(top, (b.h || 3) * LEVEL_HEIGHT + (b.lift || 0) + (b.h <= 4 ? 7.5 : 2.5));
-    }
-  }
-  return top;
-}
 const _guardLast = new THREE.Vector3(1e9, 0, 0);
 function guardCinematicCamera(dt, world) {
   // F4n (#1460): binnen in de trein geen lift en geen duw (treininterieur.js binnenTreinOog); alleen de bodem blijft
   if (binnenTreinOog(world)) { guardLift = 0; _guardLast.copy(cam.position); if (cam.position.y < 0.4) cam.position.y = 0.4; return; }
   // a shot landing on the follow camera (override.follow) goes where play is, lift or not
   const landing = !!(world && world.cameraOverride && (world.cameraOverride.follow || world.cameraOverride.interior)); // interior: de camera staat in de hal van een echt pand (realsets.js): niet over het dak tillen
-  const need = world && world.map && !landing ? Math.max(0, roofTopNear(world.map, cam.position.x, cam.position.z) - cam.position.y) : 0;
+  const need = world && world.map && !landing ? Math.max(0, roofTopNear(world.map, cam.position.x, cam.position.z, hiddenBuildings, LEVEL_HEIGHT) - cam.position.y) : 0;
   // a cut to another place starts from its own need, not the old shot's lift
   if (_guardLast.distanceToSquared(cam.position) > 144) guardLift = need;
   _guardLast.copy(cam.position);
