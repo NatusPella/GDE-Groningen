@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 
 globalThis.requestAnimationFrame = (f) => setImmediate(f);
-const { dryIndices, dryPavedIndices, pavedTester, triangleOnPaved } = await import('../game/js/greenwater.js');
+const { dryIndices, dryPavedIndices, dryPavedSplit, pavedTester, triangleOnPaved } = await import('../game/js/greenwater.js');
 const { createWaterIndex } = await import('../game/js/waterindex.js');
 
 let n = 0, fails = 0;
@@ -28,6 +28,29 @@ ok(kept.length === 3 && kept[0] === 0, 'helper keeps the dry triangle, drops the
   const p3 = [-30, 0, 0, 30, 0, 0, 0, 0, 40];
   const cut = dryPavedIndices(p3, [0, 1, 2], null, on);
   ok(cut.length === 0, 'dryPavedIndices haalt de driehoek over de weg weg', String(cut));
+}
+
+// #1460 G10 (Essen, heli op 60 m): een weiland van honderden meters is een paar grote driehoeken. Een pad erdoor nam de
+// hele driehoek mee: een kale wig met een rechte naad. dryPavedSplit deelt hem en laat alleen de stukjes op het pad weg.
+{
+  const fake = { roadsNear: () => [{ pts: [[-400, 150], [400, 150]], width: 2 }] };
+  const on = pavedTester(fake, 0, 150, 500);
+  const big = [-300, 0, 0, 300, 0, 0, 0, 0, 400];
+  const A = (a) => { let s = 0; for (let i = 0; i < a.idx.length; i += 3) { const P = (k) => (k < 3 ? [big[k * 3], big[k * 3 + 2]] : [a.extra[(k - 3) * 3], a.extra[(k - 3) * 3 + 2]]); const [p, q, r] = [P(a.idx[i]), P(a.idx[i + 1]), P(a.idx[i + 2])]; s += Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1])) / 2; } return s; };
+  ok(dryPavedIndices(big, [0, 1, 2], null, on).length === 0, 'de oude toets liet het hele weiland weg');
+  const cut = dryPavedSplit(big, [0, 1, 2], null, on);
+  const full = 600 * 400 / 2, kept = A(cut);
+  ok(kept > full * 0.97, 'dryPavedSplit houdt het weiland groen', `${Math.round(kept)} van ${full} m2`);
+  let onRoad = 0;
+  for (let i = 0; i < cut.idx.length; i += 3) { const P = (k) => (k < 3 ? [big[k * 3], big[k * 3 + 2]] : [cut.extra[(k - 3) * 3], cut.extra[(k - 3) * 3 + 2]]); const [p, q, r] = [P(cut.idx[i]), P(cut.idx[i + 1]), P(cut.idx[i + 2])]; if (triangleOnPaved(on, p[0], p[1], q[0], q[1], r[0], r[1])) onRoad++; }
+  ok(onRoad === 0, 'geen driehoekje op het pad', String(onRoad));
+  ok(cut.idx.length / 3 < 4000, 'het delen blijft bij het pad', `${cut.idx.length / 3} driehoeken`);
+  // en een sloot door het zwaartepunt van het weiland (het water wint, #918)
+  const wcut = dryPavedSplit(big, [0, 1, 2], (x, z) => z > 130 && z < 136, null);
+  ok(A(wcut) > full * 0.97 && A(wcut) < full, 'een sloot neemt alleen zijn eigen strook mee', String(Math.round(A(wcut))));
+  // een driehoek die niets raakt blijft één driehoek
+  const free = dryPavedSplit([-30, 0, 0, 30, 0, 0, 0, 0, 10], [0, 1, 2], null, on);
+  ok(free.idx.length === 3 && free.extra.length === 0, 'een droge driehoek blijft heel');
 }
 
 const { loadCityData } = await import('./lib/loadworld.mjs');
