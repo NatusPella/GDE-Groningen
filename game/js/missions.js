@@ -85,6 +85,10 @@ import { markChaser, roleOfModelName } from './chaserlook.js';
 import { pursuerCruise, pursuerFarStep, pursuerGiveUpAfter, rivalCruise } from './pursuerpace.js';
 import { pursueGap } from './vehicle/pursuit.js';
 import { startConvoy, spawnLimo, updateConvoy, convoyStatus, disposeConvoy } from './convoy.js';
+import { pointBeforeEnd, skipAheadDue } from './convoyrules.js'; // de doorrit van M23 (besluit eigenaar 11-12)
+import { roadPath, snapRoad } from './roadgraph.js';
+import { withTiles, tilesIn } from './tileplace.js';
+import { resetVehicle } from './safety.js';
 import { enterChoice, updateChoice, closeChoice } from './stagechoice.js';
 import { enterRit, updateRit, leaveRit } from './stagerit.js';
 import { enterTiming, updateTiming, closeTiming, timingTag } from './stagetiming.js';
@@ -3892,6 +3896,41 @@ function updateBakeStage(dt, world, def, st, S) {
   return false;
 }
 
+// Besluit eigenaar 11-12 (M23 korter): de doorrit van een etappe (convoyrules.js pointBeforeEnd, skipAheadDue). Bij het begin het punt
+// skipAhead.keep meter voor het doel langs de weg (roadgraph) en de tegels daar alvast; na skipAhead.after seconden rijden, met de colonne
+// bij elkaar en de speler in de snackwagen, staat de snackwagen op dat punt (main.js toont het laadscherm van een sprong) en de colonne
+// er weer achter, de limo ook als die al kwam. Samen spelen: wie in de snackwagen zit gaat mee; de andere gasten die meedoen reizen mee
+// met de groep (groepwarp.js), wie niet meedoet blijft staan. Alleen als wie het spel opende zelf in de snackwagen zit. true: gedaan.
+function skipAhead(world, st, S, v, lead, c) {
+  const p = hoofdspeler(world), sk = st.skipAhead;
+  if (!v || !S.target || !world.map) { S.skipDone = true; return false; }
+  if (!S.skip) {
+    const path = roadPath(snapRoad(lead.x, lead.y), snapRoad(S.target.x, S.target.y));
+    const pt = pointBeforeEnd(path, sk.keep);
+    if (!pt) { S.skipDone = true; return false; }
+    S.skip = { ...pt, askedT: -Infinity };
+  }
+  // de tegels rond het punt: alvast opvragen (en opnieuw als ze intussen uit het geheugen gingen), springen pas als ze er zijn
+  const ready = tilesIn(world.map, [[S.skip.x, S.skip.y]], 400);
+  if (!ready && S.t - S.skip.askedT > 5) { S.skip.askedT = S.t; withTiles(world.map, [[S.skip.x, S.skip.y]], () => {}, { radius: 400, token: 'colonne' }).catch(() => {}); }
+  const sc = convoyStatus(world, c, lead);
+  if (!skipAheadDue({ t: S.t, after: sk.after, near: sc.near, total: sc.total, speed: v.speed, inCar: lead.inVehicle === v && p.inVehicle === v,
+    ready: ready && !isCinematicActive(), distLead: dist(lead.x, lead.y, S.target.x, S.target.y), distPoint: dist(S.skip.x, S.skip.y, S.target.x, S.target.y) })) return false;
+  S.skipDone = true;
+  const { x, y, angle } = S.skip;
+  const gz = world.map.groundHeightAt ? world.map.groundHeightAt(x, y, 0) || 0 : 0;
+  disposeConvoy(world, c);
+  resetVehicle(v, x, y, angle, gz);
+  v.road = null;
+  p.x = v.x; p.y = v.y; p.angle = angle; p.gz = gz;
+  warpGasten(world, { x: v.x, y: v.y }, { meeVoertuig: v });
+  const at = { x: v.x, y: v.y, angle };
+  chainState().convoy = startConvoy(world, undefined, at);
+  if (S.limoDone) spawnLimo(world, chainState().convoy, at);
+  world.addMessage(sk.text || 'De colonne rijdt door.', 4);
+  return true;
+}
+
 // Act 5 (M23): the column. The first convoy stage brings the friends (and Jelle's limo after limoAfter seconds);
 // each stage ends when the leader is at the target and most of the column is with him. 'fail' when it falls apart.
 function updateConvoyStage(dt, world, def, st, S) {
@@ -3906,6 +3945,7 @@ function updateConvoyStage(dt, world, def, st, S) {
   if (!S.limoDone && limoAfter && S.t > limoAfter) { S.limoDone = true; if (spawnLimo(world, c, lead)) world.addMessage('Jelles limo komt op de colonne af.', 3.5); }
   const r = updateConvoy(dt, world, c, (text) => world.addMessage(text, 2.5, { key: 'colonne-lag' }), lead);
   if (r && r.split) { world.addMessage(`${r.split} is te ver achter: de colonne valt uiteen.`, 3.5); return 'fail'; }
+  if (st.skipAhead && !S.skipDone && skipAhead(world, st, S, v, lead, c)) return null;
   if (v && lead.inVehicle !== v && dist(lead.x, lead.y, v.x, v.y) > 12) { hint(world, st.carHint || ''); return null; }
   if (!S.target || dist(lead.x, lead.y, S.target.x, S.target.y) >= (st.radius || STAGE_RADIUS)) return null;
   const sc = convoyStatus(world, c, lead);

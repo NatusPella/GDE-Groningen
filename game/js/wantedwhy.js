@@ -11,6 +11,7 @@ export const WANTED_WHY = {
   overlast: 'Te veel overlast: de politie komt',
   copAanval: 'Politie aangevallen: twee sterren',
   agentAangevallen: 'Een agent aangevallen: de politie komt',
+  politiewapen: 'Een politiewapen opgepakt: een ster erbij', // besluit eigenaar 11-12 (policedrop.js)
   fietspad: 'Auto op het fietspad: de politie zag het',
   voetpadAuto: 'Auto op het voetpad: de politie zag het',
   voetpadFiets: 'Fiets op het voetpad: de politie zag het',

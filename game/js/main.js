@@ -306,10 +306,10 @@ import { sweepNonFinite } from './finitesweep.js'; // #1065
 import { createFrameGuard } from './framesafe.js'; // #1065: één fout in een systeem legt de rest van het beeld niet stil
 setSimCarAttach(attachToNearestRoad);
 import { scaledTarget, simLevel, nextSimFrame, farAIDist, skipFar, takeDt, keepVehicle } from './simload.js';
-import { getSettings, magOnline } from './settings.js';
+import { getSettings, magOnline, onSettingsChange } from './settings.js';
 import { runWebCount } from './webcount.js';
 import { runAppCount } from './appcount.js';
-import { startUpdateControle, updateMelding } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
+import { startUpdateControle, updateMelding, updateInstelling } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
 import { isWebBuild } from './downloadlink.js';
 import { uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { VERSION as SPEL_VERSIE } from './version.js';
@@ -373,7 +373,14 @@ if (typeof window !== 'undefined') setTimeout(() => runWebCount(window, getSetti
 // Anonieme apptelling (appcount.js, ADR 0059): één opvraag per start van de gedownloade app (desktop, Android), zelfde schakelaar, niet in dev, trailer of de testruns
 if (typeof window !== 'undefined') setTimeout(() => runAppCount(window, getSettings(), { dev: DEV, trailer: FLAGS.trailer, web: isWebBuild(window) || SPEL_VERSIE === 'dev' }), 7000);
 // Nieuwe versie melden (updatecheck.js, ADR 0058): één leesopvraag naar update/latest.json op GitHub, alleen in de app (niet web, niet in de testruns, niet met de uitzetter uit)
-if (typeof window !== 'undefined') setTimeout(() => startUpdateControle({ huidig: SPEL_VERSIE, instelling: getSettings().updateControle, dev: DEV, trailer: FLAGS.trailer, web: isWebBuild(window) }).catch(() => {}), 6000);
+// De instelling wordt pas na ca. 6 s gelezen (niet bij het laden van deze module): wie hem in het startmenu uitzet, vraagt niets op. Uit tijdens
+// het spelen wist de melding; weer aan na de start doet de ene opvraag alsnog (updateInstelling, besluit eigenaar 11-12, constitution 4).
+const updateOpties = () => ({ huidig: SPEL_VERSIE, dev: DEV, trailer: FLAGS.trailer, web: isWebBuild(window) });
+let updateStartGeweest = false;
+if (typeof window !== 'undefined') {
+  setTimeout(() => { updateStartGeweest = true; startUpdateControle({ ...updateOpties(), instelling: getSettings().updateControle }).catch(() => {}); }, 6000);
+  onSettingsChange((s, key) => { if (key === 'updateControle') Promise.resolve(updateInstelling(s.updateControle, updateStartGeweest ? updateOpties() : null)).catch(() => {}); });
+}
 let updateMeldVolgende = 0;
 // De melding komt één keer per versie, rustig, pas na twee minuten spelen (nooit in de eerste minuten van het verhaal)
 function tikUpdateMelding(world) {

@@ -1,7 +1,8 @@
 // Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. Eerst kende missions.js één venster
 // (def.window, van na de stap `after` tot en met de stap `until`), en een venster dat bij de eerste stap begint kon niet: daarom had M24 geen
 // klok. Nu: def.window of een lijst def.windows; after: null is vanaf de eerste stap; while: een veld van de stapstand dat waar moet zijn
-// (M24: 'flying', de klok loopt alleen als je de duif bent, niet op weg naar de toren). Verhaalmodus kent geen klok (#1169).
+// (bijvoorbeeld 'flying': de klok loopt alleen als je de duif bent). Verhaalmodus kent geen klok (#1169). M24 zelf heeft sinds het
+// besluit van de eigenaar van 11-12 geen klok meer (missions_akte5.js, scripts/missionwindow_test.mjs).
 // Puur: geen DOM, geen THREE (scripts/missionwindow_test.mjs).
 //
 // Samen spelen: de klok loopt in het spel van wie de missie speelt (zijn chainState, per speler, #429); een gast die meekijkt ziet de stand

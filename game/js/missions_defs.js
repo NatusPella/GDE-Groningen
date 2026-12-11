@@ -206,7 +206,7 @@ export function buildDefsNaMuseum({ walk, drive }) {
       label: "Er hangt iets Fries aan d'Olle Grieze",
       intro: ['Jelle heeft een reuzenvlag aan de Martinitoren gehangen. Heel Grunn kijkt ernaar.', 'Fluit een duif bij de toren en pik de vijf touwen los. Pas op voor de Fryske meeuwen.'],
       outro: 'De vlag ligt op de keien. Heel Grunn klapte voor een duif.',
-      timeLimit: 240,
+      timeLimit: null, // besluit eigenaar 11-12: geen tijdsdruk in M24 (missions_akte5.js)
       reward: 600,
       // moved onto the Martinitoren pigeon spot once that exists (resolveSpotStarts)
       start: walk(205.43, 49.3),
