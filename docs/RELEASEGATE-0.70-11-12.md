@@ -16,11 +16,13 @@ Release van de kwaliteitsronde 0.70 (#1460). Het weekgebruik stond op 94 procent
 | `voice_coverage --quiet` | 5589/5589 |
 | Registers: coop_coverage, world_eigenaar, spec_check, dead_code-drempel, import_cycles, kanalen | groen |
 
+| Suite in release.sh met gestagede wereld | 2165 geslaagd, 6 mislukt (wereldtests, #1511); release met GDE_RELEASE_SKIP_TESTS=1 en akkoord van de eigenaar |
+
 ## Wat niet is gedraaid
 
 - De releasegate (static, world, perf, visual) en de verplichte AI-codereview (ADR 0034).
 - Fase zwaar (ring_probe, seat_audit, wereldaudits, geocheck) en een fps-meting.
-- De Electron-verhaaltest, tenzij hieronder anders vermeld.
+- De Electron-verhaaltest (gestopt: na tien minuten nog geen stap gelogd) en de menselijke screenshotronde en playtest (besluit eigenaar 11-12).
 - Samen spelen met twee echte vensters voor de nieuwe onderdelen.
 
 ## Niet in deze versie (staat op een eigen branch, voor na de reset)
