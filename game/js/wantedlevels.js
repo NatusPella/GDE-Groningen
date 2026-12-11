@@ -1,4 +1,5 @@
 import { policeEscapeFactor, policeRoadblockChoice, scaleUnits } from './difficulty.js'; // #1169: moeilijkheid per save
+import { policeTuning, nightDensity } from './police/pursuitrules.js'; // G40: zoekcirkel, getuigen en afsnijden per moeilijkheid
 // Wanted per star level (#43), pure data and rules. police.js reads the
 // search area, the cooldown and the units from here, so the five levels feel
 // different without scattering numbers over the chase code.
@@ -22,6 +23,8 @@ const LEVELS = [
 // #1169: de tijd uit het zicht en de afkoeltijd volgen Moeilijkheid > Politie kwijtraken (op Standaard factor 1).
 export const loseAfterOf = (lvl) => lvl.loseAfter * policeEscapeFactor();
 export const cooldownOf = (lvl) => lvl.cooldown * policeEscapeFactor();
+// G40: de begincirkel van het zoeken volgt de moeilijkheid (Ontspannen kleiner, Pittig groter; Standaard de tabel).
+export const searchRadiusOf = (lvl) => lvl.searchRadius * policeTuning().searchRadius;
 
 // 11-12 (besluit eigenaar): wegversperringen volgen Moeilijkheid > Wegversperringen. 'gewoon' (Normaal) is de tabel hierboven: vanaf drie
 // sterren. 'minder' (Ontspannen): pas bij vier sterren en minder vaak. 'meer' (Pittig): al bij twee sterren (met een eigen, rustiger ritme)
@@ -63,17 +66,18 @@ export function policeTarget(stars) {
 const COUNTRY_TARGET = [0, 1, 1, 2, 2, 3];
 const CITY_STAGGER = 1.4;      // s tussen twee eenheden in de stad
 const COUNTRY_STAGGER = 6;     // s tussen twee eenheden in het Ommeland
-export function policeDensity(stars, { country = false } = {}) {
+// G40: 's nachts (night) iets meer politie, vanaf twee sterren één eenheid extra (pursuitrules.js nightDensity).
+export function policeDensity(stars, { country = false, night = false } = {}) {
   const n = starsOf(stars);
   if (n === 0) return { target: 0, stagger: 0 };
   const target = scaleUnits(country ? COUNTRY_TARGET[n] : TARGET[n - 1]); // #1169: Politiemacht
   const stagger = country ? COUNTRY_STAGGER : CITY_STAGGER + (n <= 1 ? 1 : 0);
-  return { target, stagger };
+  return nightDensity({ target, stagger }, n, night);
 }
 // Mag er nu een patrouillewagen bij? (police.js trySpawnPolice) Nee zonder sterren, bij een volle bezetting of tijdens de aanlooptijd;
 // anders { target, stagger } van de dichtheid. Puur, zodat politie_dichtheid_test de koppeling als gedrag bewijst (#1298).
-export function policeSpawnAllowed(stars, alive, now, nextSpawnAt, { country = false } = {}) {
-  const density = policeDensity(stars, { country });
+export function policeSpawnAllowed(stars, alive, now, nextSpawnAt, { country = false, night = false } = {}) {
+  const density = policeDensity(stars, { country, night });
   if (!(stars >= 1) || density.target <= 0) return null;
   if (alive >= density.target || now < nextSpawnAt) return null;
   return density;
@@ -140,8 +144,10 @@ export function zoekBalkVulling(afstand, straal, timer, cooldown) {
 }
 
 // A unit sees the player (or the escalation still holds): the chase is on.
-export function markSeen(pol, w, px, py) {
+// heading (G40): de rijrichting op dat moment (pursuitrules.js headingOf); het zoeken kijkt daarna vooral die kant op.
+export function markSeen(pol, w, px, py, heading = null) {
   pol.lastSeen = { x: px, y: py };
+  if (Number.isFinite(heading)) pol.lastHeading = heading;
   pol.unseenFor = 0;
   pol.seenRecently = true;
   pol.searching = false;
@@ -162,7 +168,7 @@ export function stepUnseen(pol, w, dt, px, py, decay = 1) {
   if (!pol.searching) {
     pol.searching = true;
     pol.searchCenter = pol.lastSeen ? { ...pol.lastSeen } : { x: px, y: py };
-    pol.searchRadius = lvl.searchRadius;
+    pol.searchRadius = searchRadiusOf(lvl);
     w.wantedDecayTimer = 0;
   }
   pol.searchRadius = Math.max(SEARCH_MIN_RADIUS, pol.searchRadius - lvl.shrink * dt);

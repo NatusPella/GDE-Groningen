@@ -25,11 +25,16 @@ const mk = (extra = {}) => { const msgs = []; return { msgs, w: { time: 100, wan
   ok(w.wanted === 1, 'twee aanrijdingen in zicht: een ster');
   ok(msgs.length === 1 && msgs[0][0] === WANTED_WHY.pedHit && msgs[0][1] === 'politie', 'de kaart noemt de aanrijding', JSON.stringify(msgs));
 }
-// ongezien, maar de hitte loopt op: te veel overlast
+// ongezien, maar de hitte loopt op: te veel overlast, als er een voorbijganger bij staat (G40: een getuige moet het zien)
 {
   const { w, msgs } = mk();
   for (let i = 0; i < 6 && !w.wanted; i++) reportCrime(w, 'pedKill', { seen: false });
-  ok(w.wanted === 1 && msgs.length === 1 && msgs[0][0] === WANTED_WHY.overlast, 'ongezien opgebouwd: overlast', JSON.stringify(msgs));
+  ok(w.wanted === 0 && msgs.length === 0, 'ongezien en niemand in de buurt: geen ster, hoe hoog de hitte ook', JSON.stringify(msgs));
+}
+{
+  const { w, msgs } = mk({ pedestrians: [{ x: 6, y: 3, state: 'wander' }] });
+  for (let i = 0; i < 6 && !w.wanted; i++) reportCrime(w, 'pedKill', { seen: false });
+  ok(w.wanted === 1 && msgs.length === 1 && msgs[0][0] === WANTED_WHY.overlast, 'ongezien opgebouwd met een getuige: overlast', JSON.stringify(msgs));
 }
 // een geldwagen heeft een eigen kaart: geen tweede regel
 {

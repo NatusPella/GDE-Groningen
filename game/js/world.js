@@ -78,10 +78,11 @@ export function readingSeconds(text) {
 // OPGEPAKT slow-motion shot, which calls respawnPlayer when it ends.
 export function requestRespawn(world, opts = {}) {
   if (world.pendingRespawn) return;
-  // Neergaan met sterren kost dezelfde boete als opgepakt worden (besluit coördinator 09-12, S1 #1475); zonder sterren is het gratis.
+  // Neergaan met sterren kost dezelfde boete als opgepakt worden (besluit coördinator 09-12, S1 #1475); zonder sterren de
+  // ziekenhuisrekening (besluit eigenaar 11-12, G40: je mist een deel van je contant geld, spullen en wapens houd je).
   // Dood door een medespeler (PvP) loopt via multiplayerpvpwereld.js en komt hier niet langs.
   let moneyPenalty = opts.moneyPenalty;
-  if (!opts.busted && !(moneyPenalty > 0) && (world.wanted | 0) > 0) {
+  if (!opts.busted && !(moneyPenalty > 0)) {
     const p = hoofdspeler(world);
     moneyPenalty = scaleFine(deathFine(world.wanted, world.money, p && p.inVehicle));
   }
@@ -124,11 +125,13 @@ export function respawnPlayer(world, { busted = false, moneyPenalty = 0, announc
   if (pick.name && !at) world.spawnLandmarkName = pick.name;
   world.health = 100;
   world.armor = 0;
+  const hadStars = (world.wanted | 0) > 0;
   world.wanted = 0;
   world.wantedDecayTimer = 0;
   world.armorBag = 0;
   world.crimeHeat = null; // after DOOD or OPGEPAKT the heat of small offences starts clean too (crime.js, #1296)
-  if (moneyPenalty > 0) noteMoney('Boetes'); // het kasboek (finance.js) boekt de boete als Boetes, niet als Overige uitgaven
+  // het kasboek (finance.js) boekt de boete als Boetes, niet als Overige uitgaven; flauwgevallen zonder sterren is de ziekenhuisrekening (G40)
+  if (moneyPenalty > 0) noteMoney(busted || hadStars ? 'Boetes' : 'Ziekenhuis');
   world.money = Math.max(0, world.money - moneyPenalty);
   if (!announced) world.addMessage(busted ? 'OPGEPAKT' : 'DOOD', 3.5);
   if (pick.name) world.addMessage(at && at.message ? at.message : `Je respawnt bij ${pick.name}`, 4);

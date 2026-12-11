@@ -5,7 +5,8 @@
 //  - de host legt zijn lichaam neer (iedereen ziet het via de momentopname), zet na NEER_S seconden het lichaam bij de groep
 //    en zegt 'opgestaan' met het oude sterrenniveau van die gast;
 //  - de gast betaalt bij sterren dezelfde boete als de host (economy.js deathFine, S1 #1475), in zijn eigen spel; zonder sterren
-//    is het gratis, net als bij de host. Dood door een medespeler (PvP) loopt via multiplayerpvpwereld.js en kost niets.
+//    de rekening van de dokter, net als de ziekenhuisrekening van de host (G40, besluit eigenaar 11-12). Dood door een medespeler
+//    (PvP) loopt via multiplayerpvpwereld.js en kost niets.
 // Vallen en verdrinken: het lichaam van een gast loopt altijd op de grond en komt niet in het water (companion.js moveFigure);
 // in de mand, de heli of het vliegtuig stapt hij alleen aan de grond uit (coopgast.js kanUitstappen). Die paden bestaan voor een
 // gast dus niet. Zakt zijn voertuig weg, dan zet de band hem op het droge (coopnet.js bandFiguren).
@@ -25,6 +26,7 @@ export const NEER_TEKST = {
   host: (naam) => `${naam} is neergegaan.`,
   op: 'Je staat weer op bij de groep.',
   boete: (euro) => `Je staat weer op bij de groep. Boete (gezocht): €${euro.toLocaleString('nl-NL')}.`,
+  rekening: (euro) => `Je staat weer op bij de groep. Rekening van de dokter: €${euro.toLocaleString('nl-NL')}.`,
 };
 
 // De schade van een auto die op een lopende gast af komt (zelfde formule als player.js knockedByVehicle).
@@ -126,10 +128,10 @@ export function gastSchade(world, n, stuur) {
 // De host zet de gast weer overeind ('opgestaan'): volle gezondheid, en bij sterren de boete in zijn eigen spel.
 export function gastOpgestaan(world, body) {
   const sterren = Math.max(0, Math.min(5, (body && body.wanted) | 0));
-  const boete = sterren > 0 ? Math.max(0, Math.floor(scaleFine(deathFine(sterren, world.money || 0, null)))) : 0;
+  const boete = Math.max(0, Math.floor(scaleFine(deathFine(sterren, world.money || 0, null))));
   world.coopNeer = null; world.health = 100; world.armor = 0;
-  if (boete > 0) { noteMoney('Boetes'); world.money = Math.max(0, (world.money || 0) - boete); }
-  if (world.addMessage) world.addMessage(boete > 0 ? NEER_TEKST.boete(boete) : NEER_TEKST.op, 4);
+  if (boete > 0) { noteMoney(sterren > 0 ? 'Boetes' : 'Ziekenhuis'); world.money = Math.max(0, (world.money || 0) - boete); }
+  if (world.addMessage) world.addMessage(boete > 0 ? (sterren > 0 ? NEER_TEKST.boete : NEER_TEKST.rekening)(boete) : NEER_TEKST.op, 4);
   return boete;
 }
 

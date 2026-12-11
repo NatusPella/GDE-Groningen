@@ -31,10 +31,18 @@ export function bustFineIn(wanted, money, vehicle) {
   return isBorrowedMissionCar(vehicle) ? 0 : bustFine(wanted, money);
 }
 
-// Neergaan met sterren (besluit coördinator 09-12, S1 #1475): dezelfde boete als opgepakt worden, anders was doodgaan de goedkope
-// uitweg uit een achtervolging. Zonder sterren is het ziekenhuis gratis; dood door een medespeler (PvP) loopt hier niet langs.
+// Flauwgevallen (besluit eigenaar 11-12, G40): je wordt wakker in het ziekenhuis en mist een deel van je contant geld; spullen en
+// wapens houd je. Zonder sterren is dat de rekening van het ziekenhuis: een tiende van wat je bij je hebt, nooit meer dan €100.
+export const HOSPITAL_SHARE = 0.1;
+export const HOSPITAL_MAX = 100;
+export function hospitalBill(money) {
+  return Math.min(HOSPITAL_MAX, Math.floor(Math.max(0, Number(money) || 0) * HOSPITAL_SHARE));
+}
+
+// Neergaan met sterren (besluit coördinator 09-12, S1 #1475): dezelfde boete als opgepakt worden, anders was flauwvallen de goedkope
+// uitweg uit een achtervolging. Zonder sterren de ziekenhuisrekening (G40); dood door een medespeler (PvP) loopt hier niet langs en is gratis.
 export function deathFine(wanted, money, vehicle) {
-  return (wanted | 0) > 0 ? bustFineIn(wanted, money, vehicle) : 0;
+  return (wanted | 0) > 0 ? bustFineIn(wanted, money, vehicle) : hospitalBill(money);
 }
 
 // Overspuiten (S1, #1475): de lak kost een vast bedrag plus per ster; zo is wegkomen met vijf sterren geen koopje van €60 meer.

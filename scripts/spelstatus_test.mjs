@@ -73,15 +73,24 @@ b = uitslagBon({ busted: false, boete: 120, geld: 1000, zoekniveau: 2 });
 ok(b.regels.some((r) => r.label === 'Boete (gezocht)' && r.soort === 'min') && !b.regels.some((r) => r.label === 'Ziekenhuis'), 'neergaan met sterren: een boete in plaats van een gratis ziekenhuis');
 eq(b.over, '€880', 'de boete gaat van het geld af');
 b = uitslagBon({ busted: false, boete: 0, geld: 1000 });
-ok(b.regels.some((r) => r.label === 'Ziekenhuis' && r.waarde === 'gratis'), 'zonder sterren blijft het ziekenhuis gratis');
+ok(b.regels.some((r) => r.label === 'Ziekenhuis' && r.waarde === 'gratis'), 'zonder rekening (geen geld) staat het ziekenhuis als gratis');
+// G40 (besluit eigenaar 11-12): flauwgevallen zonder sterren kost de ziekenhuisrekening, en de bon noemt hem zo (niet "Boete (gezocht)")
+b = uitslagBon({ busted: false, boete: 80, geld: 800 });
+ok(b.regels.some((r) => r.label === 'Ziekenhuisrekening' && r.waarde === '−€80') && !b.regels.some((r) => r.label === 'Boete (gezocht)'), 'zonder sterren: de ziekenhuisrekening op de bon');
+eq(b.over, '€720', 'de rekening gaat van het geld af');
+// opgepakt: spullen en wapens houd je, de bon zegt het
+ok(uitslagBon({ busted: true, boete: 60, geld: 500 }).regels.some((r) => r.label === 'Spullen en wapens' && r.waarde === 'houd je'), 'opgepakt: de bon zegt dat je spullen en wapens houdt');
 {
   const { requestRespawn } = await import('../game/js/world.js');
-  const { bustFine } = await import('../game/js/economy.js');
+  const { bustFine, hospitalBill, HOSPITAL_MAX } = await import('../game/js/economy.js');
   const w = (wanted) => ({ wanted, money: 1000, player: { inVehicle: null }, pendingRespawn: null, addMessage() {} });
   const a = w(2); requestRespawn(a);
   eq(a.pendingRespawn.moneyPenalty, bustFine(2, 1000), 'requestRespawn: dood met twee sterren kost de arrestboete');
   const c = w(0); requestRespawn(c);
-  ok(!(c.pendingRespawn.moneyPenalty > 0), 'requestRespawn: dood zonder sterren is gratis');
+  eq(c.pendingRespawn.moneyPenalty, hospitalBill(1000), 'requestRespawn: flauwgevallen zonder sterren kost de ziekenhuisrekening (G40)');
+  eq([hospitalBill(1000), hospitalBill(50000), hospitalBill(0), hospitalBill(-5), hospitalBill(NaN)], [100, HOSPITAL_MAX, 0, 0, 0], 'ziekenhuisrekening: een tiende, hoogstens het plafond, nooit negatief');
+  const z = { wanted: 0, money: 0, player: { inVehicle: null }, pendingRespawn: null, addMessage() {} }; requestRespawn(z);
+  ok(!(z.pendingRespawn.moneyPenalty > 0), 'requestRespawn: zonder geld kost flauwvallen niets');
   const d = w(3); d.player.inVehicle = { missionCar: true }; requestRespawn(d);
   ok(!(d.pendingRespawn.moneyPenalty > 0), 'requestRespawn: in een geleende missieauto gratis, net als het arrest');
   const e = w(2); requestRespawn(e, { busted: true, moneyPenalty: 77 });
