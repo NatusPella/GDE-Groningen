@@ -50,7 +50,7 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 // ---- de Kiekdoar-ticker: regio van de speler, geen nieuws dat ongezien wegvalt; de politiestatus niet omgekeerd ----
 {
   const rl = read('game/js/regiolevenrt.js');
-  ok(rl.includes("if ((nieuwsT -= dt) <= 0 && !w.paused && !playerBusy(w).busy) {") && rl.includes('    if (n) showCard('), 'de ticker haalt pas een regel uit de rij als hij hem kan tonen');
+  ok(rl.includes("if ((nieuwsT -= dt) <= 0 && !w.paused && !playerBusy(w).busy) {") && rl.includes('if (n && getSettings().nieuwsInBeeld) showCard('), 'de ticker haalt pas een regel uit de rij als hij hem kan tonen');
   ok(!rl.includes("regio: 'groningen', plaats") && rl.includes('regionAt(hp.x, hp.y)'), 'de regio volgt de plek van de speler (Friesland, Drenthe)');
   const ws = read('game/js/wantedstate.js');
   ok(ws.includes("return phase === 'zoeken' ? 'Ze zoeken je' : 'Ze zien je';"), 'politiestatus: in de achtervolging zien ze je, bij het zoeken zoeken ze je');

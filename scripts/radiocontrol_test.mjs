@@ -167,7 +167,7 @@ ok(new Set(C.KEY_ACTIONS.map(([k]) => k)).size === C.KEY_ACTIONS.length, 'geen t
 // N herbonden naar B: de hele radiobediening (kort, vasthouden, Shift, Alt) volgt die ene toets
 const { binds } = C.bindKey({}, 'n', 'b');
 ok(C.physicalKey(binds, 'n') === 'b' && C.keyTranslation(binds).get('b') === 'n', 'N herbonden naar B: B is voor het spel weer N, en dus ook B vasthouden, Shift+B en Alt+B');
-ok(JSON.stringify(C.normalizeKeyBinds({ n: 'b', u: 'g' })) === JSON.stringify({ n: 'b', u: 'g' }), 'een oude herbinding van N blijft zoals hij was (opslag onveranderd)');
+{ const nb = C.normalizeKeyBinds({ n: 'b', u: 'g' }); ok(nb.n === 'b' && nb.u === 'g', 'een oude herbinding van N blijft zoals hij was (opslag onveranderd)'); } // 11-12 (G39): G is herbindbaar, de wissel g->u komt erbij
 ok(JSON.stringify(C.normalizeKeyBinds({ n: 'alt' })) === '{}', 'Alt kan geen herbinding worden (vast), zodat Alt+N niet kan botsen');
 // de controller: de knop blijft herbindbaar, het wiel volgt
 const padBinds = C.bindButton({}, 'up', 'left').binds;
