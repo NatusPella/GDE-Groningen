@@ -73,6 +73,13 @@ ok(dressingItem({ id: 'x', plek: 'nergens', prop: 'poster' }) === null && dressi
 {
   const d3 = fs.readFileSync(new URL('../game/js/citydressing3d.js', import.meta.url), 'utf8');
   ok(d3.includes('if (!openGround(w.map, x, y, { r: 1.6, road: 2 })) continue;'), 'terugval: vrij op het plein, weg van gevels en de rijbaan');
+  // G46 (in beeld gezien): de poster keek naar een bezet midden, met zijn zijkant naar de mensen; nu de open kant op
+  const D3 = await import('../game/js/citydressing3d.js');
+  ok(D3.openFacing(null, 0, 0, 0, () => true) === 0, 'het midden is vrij: daarheen');
+  const a = D3.openFacing(null, 0, 0, 0, (x) => x < -1);
+  ok(Math.cos(a) < -0.5, 'het midden is bezet: de dichtstbijzijnde open richting');
+  ok(D3.openFacing(null, 0, 0, 1.2, () => false) === 1.2, 'nergens vrij: zoals vroeger');
+  ok(/a: openFacing\(w\.map, x, y, Math\.atan2\(c\.y - y, c\.x - x\) \|\| 0\)/.test(d3), 'de terugval op het plein gebruikt openFacing');
 }
 console.log(fails ? `citydressing_test: ${fails} van ${n} FOUT` : `citydressing_test: ${n} controles ok`);
 process.exit(fails ? 1 : 0);

@@ -63,10 +63,9 @@ try {
     const po = hier.find((s) => s.id === 'poster_ontzet');
     check('poster van het ontzet gebouwd', po && po.built && po.spot, JSON.stringify(hier));
     if (po && po.spot) {
-      const [sx, sy] = po.spot;
-      // de speler staat 7 m van de poster, met de camera erachter: kijk recht naar de poster
-      // de speler 7 m van de poster en de blik er net naast (anders staat Tammo er in beeld voor)
-      const a = Math.PI * 0.25;
+      const [sx, sy, fa] = po.spot;
+      // de speler 7 m voor de poster (de kant waar hij naar kijkt, iets schuin) en de blik er net naast (anders staat Tammo er in beeld voor)
+      const a = (Number.isFinite(fa) ? fa : 0) + 0.35;
       await sta(sx + Math.cos(a) * 7, sy + Math.sin(a) * 7, kijkNaar(sx + Math.cos(a) * 7, sy + Math.sin(a) * 7, sx, sy) + 0.3, 2500);
       uit.tellingen.poster = { spot: po.spot, speler: [Math.round(p.x), Math.round(p.y)] };
       await shot('poster-grotemarkt');

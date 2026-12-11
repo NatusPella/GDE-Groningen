@@ -80,6 +80,18 @@ function sync(w) {
   for (const [id, s] of items) if (!keep.has(id)) { drop(s); items.delete(id); }
 }
 
+// G46 (in beeld gezien): de poster op de Grote Markt keek naar het midden van het plein, maar daar stond iets (daarom stond hij niet in het
+// midden) en hij stond met zijn zijkant naar de mensen. Nu kijkt hij de open kant op: naar het midden als daar 6 m vrij is, anders de
+// dichtstbijzijnde richting die wel vrij is. Alleen bij het zoeken van een plek, niet per beeld.
+const FACE_TURNS = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, 3 * Math.PI / 4, -3 * Math.PI / 4, Math.PI];
+export function openFacing(map, x, y, toward, isOpen = (px, py) => openGround(map, px, py, { r: 1.2, road: false })) {
+  for (const d of FACE_TURNS) {
+    const a = toward + d;
+    if (isOpen(x + Math.cos(a) * 6, y + Math.sin(a) * 6)) return a;
+  }
+  return toward;
+}
+
 function resolve(w, s, now, px, py) {
   if (now < s.nextTry) return;
   const c = plekCenter(s.it.plek, getShopsForRender());
@@ -100,7 +112,7 @@ function resolve(w, s, now, px, py) {
   for (const [x, y] of tries(c, s.n)) {
     if (!openGround(w.map, x, y, { r: 1.6, road: 2 })) continue;
     if (taken.some((t) => Math.hypot(t.x - x, t.y - y) < 6)) continue;
-    s.spot = { x, y, a: Math.atan2(c.y - y, c.x - x) || 0 };
+    s.spot = { x, y, a: openFacing(w.map, x, y, Math.atan2(c.y - y, c.x - x) || 0) };
     return;
   }
 }
@@ -131,4 +143,4 @@ export function dressingSolids(out) {
   return out;
 }
 
-export const cityDressingDebug = () => [...items.values()].map((s) => ({ id: s.it.id, plek: s.it.plek, build: s.it.build, spot: s.spot ? [Math.round(s.spot.x), Math.round(s.spot.y)] : null, built: !!s.prop }));
+export const cityDressingDebug = () => [...items.values()].map((s) => ({ id: s.it.id, plek: s.it.plek, build: s.it.build, spot: s.spot ? [Math.round(s.spot.x), Math.round(s.spot.y), +(s.spot.a || 0).toFixed(2)] : null, built: !!s.prop }));
