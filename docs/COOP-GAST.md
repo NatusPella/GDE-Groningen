@@ -1113,6 +1113,7 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 - Alleen beeld, lokaal per speler, niets over het net. De binnenset en de voorbereiding ervan horen bij de missie van wie het spel opende; een gast bouwt geen stapsets. Iedere speler heeft een eigen meldingenwachtrij.
 
 **Binnenset doorgespeeld (F4m, #1460).** Een houdstap in een kamer: ligt de houdplek buiten de straal van het doel, dan is de kamer zelf het doel (`kamerDoel`, `binnenset.js`), zodat de stap altijd afloopt. Lokaal bij wie de missie speelt; een gast ziet geen kamer en wacht zoals bij elke missiestap van een ander. In een kamer valt geen regen (`weather.js`), voor iedereen gelijk. Test: `binnenset_doorspeel_test`.
+**Verhaalradio en straatpraat (G6, #1389).** De muziekcues van het verhaal (`storyradio.js`) zetten een nummer op de eigen radio van iedere speler, alleen als die aan staat op een passende zender; er gaat geen bericht over het net. Straatpraat en de roep van agenten te voet (`barkbag.js`, `streetbarks.js`) rouleren per apparaat zonder herhaling; niets is gedeeld. Tests: `streetbarks_test`, `muziekdekking_test`.
 
 ### Gast in de trein (F4e, #1460)
 
