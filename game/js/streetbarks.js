@@ -43,7 +43,7 @@ export const AMBIENT_LINES = [
 ];
 
 export const AMBIENT_COOLDOWN = 240;   // s before the same street line comes back
-export const COP_COOLDOWN = 25;        // s before a cop repeats a shout
+const COP_COOLDOWN = 25;        // s before a cop repeats a shout
 
 // Does this line fit now? ctx = { wet, night }.
 export function ambientLineFits(line, { wet = false, night = false } = {}) {
