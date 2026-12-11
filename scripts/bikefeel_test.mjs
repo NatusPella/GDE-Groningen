@@ -83,7 +83,7 @@ for (const z of [...F.TEGENWIND_REGELS, ...F.WINDMEE_REGELS]) ok(z.length <= 80 
 // de stand van wie op dit apparaat fietst: een en dezelfde, en reset begint opnieuw
 { const a = F.localWindGag(); a.n = 3; ok(F.localWindGag() === a, 'een stand per apparaat'); ok(F.localWindGag({ reset: true }).n === 0, 'reset begint opnieuw'); }
 // player.js: alleen voor wie zelf fietst (een gastlichaam rijdt ook op de host)
-{ const src = fs.readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8'); ok(src.includes('world.player === this && typeof world.addMessage') && !src.includes('this._windGag'), 'de opmerking alleen voor de eigen speler, geen veld op het lichaam'); }
+{ const src = fs.readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8'); ok(src.includes('hoofdspeler(world) === this && typeof world.addMessage') && !src.includes('this._windGag'), 'de opmerking alleen voor de eigen speler, geen veld op het lichaam'); }
 
 console.log(fails ? `${fails} van ${n} mislukt` : `bikefeel_test: ${n} controles ok (0-20 km/u ${t20.toFixed(2)} s, bochtstraal ${straal.toFixed(2)} m, tegenwind ${tegen.toFixed(1)} km/u)`);
 process.exit(fails ? 1 : 0);
