@@ -1,11 +1,13 @@
 // #839: een duik bij een wrak is een korte, rustige scène: je ziet het wrak, je vindt één
 // voorwerp en dat komt in je album. Geen nieuwe opslagsleutel; de vondsten staan in de
 // bestaande prestatieset.
+// Samen spelen (G17, #1460): iedereen lokaal. Een gast duikt op zijn eigen scherm (coopgastlokaal.js roept tryWrakduikInteract aan):
+// de scène is een laag over zijn eigen beeld, de vondst gaat in zijn eigen prestaties en album, er verdwijnt niets uit de wereld van
+// wie het spel opende en er gaat niets over het net. Vanuit een boot (ook die van een ander, world.coopBoot) mag het ook.
 import { hoofdspeler } from './players.js';
 import { pushAudioEvent } from './pedgeom.js';
-import { ALLEEN_EIGEN_SPEL } from './coopgast.js';
 import { recordUnique, hasUnique, recordStat, getSaveSet } from './achievements.js';
-import { DUIK_R, WRAKVONDSTEN_SET, WRAKDUIKEN_STAT, duikplekken, duikplekBij, vondstId, duikStand } from './wrakduiken.js';
+import { DUIK_R, WRAKVONDSTEN_SET, WRAKDUIKEN_STAT, duikplekken, duikplekBij, vondstId, duikStand, kanDuiken } from './wrakduiken.js';
 
 let worldRef = null;
 
@@ -43,11 +45,9 @@ export function tryWrakduikInteract(world) {
   const p = hoofdspeler(world);
   // Ook vanaf een boot of zwemmend bij het wrak mag je duiken: het Lauwersmeerwrak
   // heeft geen droge oever binnen loopafstand (review 0.61.0).
-  if (!p || p.climb || (p.inVehicle && !p.inVehicle.isBoat)) return false;
+  if (!kanDuiken(world, p)) return false;
   const plek = duikplekBij(p.x, p.y);
   if (!plek) return false;
-  // De gastwaarschuwing pas bij een echte E-druk bij een wrak, niet elke frame.
-  if (world.coopRole === 'client') { inp.consume?.('e'); inp.consume?.('f'); world.addMessage?.(ALLEEN_EIGEN_SPEL, 3); return false; }
   const id = vondstId(plek);
   if (gedoken(id)) {
     world.addMessage('Hier heb je al gedoken; het wrak is leeg.', 2.4);
@@ -68,9 +68,9 @@ export function tryWrakduikInteract(world) {
 
 // Prompt voor de E-keten: bij een wrak dat je nog niet hebt gedoken.
 export function wrakduikPrompt(world) {
-  if (!world || world.coopRole === 'client') return null;
+  if (!world) return null;
   const p = hoofdspeler(world);
-  if (!p || p.climb || (p.inVehicle && !p.inVehicle.isBoat)) return null;
+  if (!kanDuiken(world, p)) return null;
   const plek = duikplekBij(p.x, p.y);
   if (!plek || gedoken(vondstId(plek))) return null;
   return { id: 'wrakduik-' + plek.id, x: plek.x, y: plek.y, h: 1.6, key: 'E', label: `Duiken naar ${plek.wrak.naam}`, sub: `${plek.water} · een vondst voor je album`, ring: true };

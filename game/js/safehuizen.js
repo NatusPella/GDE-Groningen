@@ -7,7 +7,9 @@
 // ook een binnenkant: E bij de deur zet je met de lift in de kamer erachter (bed, kast, keukenblok, de cutaway-stijl van het flat
 // van home.js); bij de deur binnen ga je weer naar buiten. Het is een activiteit van activities.js (prompt, E, kaart en minimap).
 // Per speler: wat je bezit staat in je eigen profiel (gebiedenlive.js); in Samen spelen ziet iedereen dezelfde huizen op dezelfde
-// plek en heeft zijn eigen sleutel. Niet door een mens in beeld bekeken.
+// plek en ziet aan het bord welke van hem zijn (zijn eigen sleutel, uit zijn eigen profiel). De deur gebruiken (kopen, de kamer,
+// slapen, kleren, voertuigen, onderduiken) doet alleen wie het spel opende: een gast krijgt bij E dat het deels samen werkt en doet
+// het in zijn eigen spel (coopstatus.js DEELS_KEUZE.safehuis, G17). Niet door een mens in beeld bekeken.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';
 import { getIndeling, getProfiel, koopHuisLive, heeftHuisLive } from './gebiedenlive.js';

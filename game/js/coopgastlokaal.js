@@ -11,7 +11,7 @@ import { gastGebruik, gastBus, gastTrein, gastZit } from './coopnet.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
 import { isShopOpen } from './shopui.js';
-import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets } from './coopgast.js';
+import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets, keuzePaneel } from './coopgast.js';
 import { gastWapenTik } from './coopwapen.js';
 import { openerNaam } from './coopplayers.js';
 import { updateActivitiesGast, tryActivityInteractGast } from './activities.js';
@@ -26,13 +26,15 @@ import { updateSikkomFeed } from './sikkomfeed.js';
 import { updateNieuws } from './regiolevenrt.js';
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryBeppeGardenInteract } from './beppe_garden.js';
+import { tryControle } from './kaartjescontrole.js';
+import { tryWrakduikInteract } from './wrakduikenlive.js';
 import { gesprekActive } from './beppe_gesprek.js';
 import { devWarn } from './devwarn.js';
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
 function gastPaneel(world, input) {
-  const paneel = world.coopScene && world.coopScene.paneel;
+  const paneel = (world.coopScene && world.coopScene.paneel) || keuzePaneel(world.coopKeuze, Number(world.time) || 0); // G17: ook een stemming van een meerkeuzebaan
   const k = paneelToets(input, paneel);
   const ev = k && paneelEvent(k, paneel);
   const n = world.coopNet;
@@ -120,7 +122,9 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   // stilstaat (F3b, testbank rijden8: de gast drukte E bij stilstand en bleef zonder melding zitten). Wedstrijd, bijbaan en opdracht blijven voorgaan.
   const zitIn = !!world.coopInVoertuig;
   if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;
-  if (!zitIn && tryBeppeGardenInteract(world)) return true; // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
+  if (!zitIn && tryBeppeGardenInteract(world)) return true;
+  if (!zitIn && tryControle(world)) return true; // G17 (#1460): de perronronde van een gast loopt op zijn eigen scherm, met zijn eigen loopbaan en geld (kaartjescontrole.js) // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
+  if (tryWrakduikInteract(world)) return true; // G17 (#1460): wrakduiken op je eigen scherm, ook vanuit de boot van een ander; de vondst is van jou
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)

@@ -92,7 +92,7 @@ Redenen dat een gemeten pand niet kan: hal te klein 13.581, te laag (minder dan 
 | Homebase / verhuizen | `assignInteriorHooks({ homeStyle(b) })` geeft wand, vloer en bekleding van een woning waar je woont; `owned` laat de deur open; de woning als eigen thuis en het verhuizen zelf zijn van epic verhaal |
 | Garage en tuning | een garage of werkplaats met een winkel van het spel erin (tuning, fietsenmaker, spuiterij) opent bij de balie zijn eigen menu; zonder die winkel een regel van de monteur |
 | Politie | gebouwd: zichtlijnen, `world.insideBuilding` |
-| Missies en verhaalbeats in een interieur | `interiorscene.js`: ankerpunten (`sceneAnchors`), camera's binnen de hal (`sceneCamera`), `pinInterior(b)` houdt het interieur in leven zolang de scène speelt, `onInteriorChange` meldt binnenkomen en vertrekken |
+| Missies en verhaalbeats in een interieur | `realsets.js` en `realsetrun.js` (echte-wereld-sets, 22-11): pand kiezen, de scène in de hal passen, camera binnen de muren; `interiors.js` `holdInterior` houdt de hal in leven. De eerste aanzet `interiorscene.js` werd nooit aangesloten en is in G17 (#1460) als dode code weggehaald. |
 | Geluid | gebouwd: binnen dempt het buitengeluid (de bestaande binnen-occlusie), kamertoon per soort en variant (`sfx/binnenklank.js`, ronde 5), de muziek door de muren per soort, deurgeluid, winkelbel, kassa, bar |
 | Kaartlaag "Betreedbaar" | gebouwd: laag `betreedbaar` in de volledige kaart (deurbadge, vanaf stadsniveau) (de badge is er alleen voor wat betreedbaar is; er zijn geen openingstijden en dus geen groen of rood bordje) |
 | Beppe-huis | bewust niet gemigreerd, zie hieronder |
@@ -141,7 +141,7 @@ De mensen in een eigen zaak kunnen later via `assignRoleOutfit` een eigen outfit
 
 ### Het Beppe-huis blijft zoals het is
 
-Beppes huis (`beppe_binnen.js`) is geen pand uit de tegels: het staat op een plek die uit de weg en de grens wordt afgeleid, heeft geen `b.entrance`, een eigen kamer met een vaste camera en een verhaalstand met scènes. Migreren naar het interieursysteem zou betekenen dat de kamer, de camera en de scènes opnieuw gebouwd moeten worden zonder winst en met kans op regressie (de verhaalboog is getest met 2.553 en 998 controles). Gekozen: niet migreren; wel consistent: terwijl je in het Beppe-huis bent telt `w.insideExternal` mee voor de politiezichtlijnen en het binnengeluid, en een volgende scène kan `interiorscene.js` gebruiken voor echte panden.
+Beppes huis (`beppe_binnen.js`) is geen pand uit de tegels: het staat op een plek die uit de weg en de grens wordt afgeleid, heeft geen `b.entrance`, een eigen kamer met een vaste camera en een verhaalstand met scènes. Migreren naar het interieursysteem zou betekenen dat de kamer, de camera en de scènes opnieuw gebouwd moeten worden zonder winst en met kans op regressie (de verhaalboog is getest met 2.553 en 998 controles). Gekozen: niet migreren; wel consistent: terwijl je in het Beppe-huis bent telt `w.insideExternal` mee voor de politiezichtlijnen en het binnengeluid, en een volgende scène kan een echt pand gebruiken via `realsets.js`.
 
 ### Samen spelen (regels)
 

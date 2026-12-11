@@ -8,6 +8,7 @@ import { namedBuildingSpot, randomStreetPoint, pick, euro } from './sidejobkit.j
 import { createChoicePanel, keycap } from './choicepanel.js';
 import { KEUZE_JOBS, KEUZE_NEXT_DIST, keuzeVisitSay, pickKeuzeRound, keuzePay } from './keuzewerk.js';
 import { hulpStap, hulpTip } from './bijbaanhulp.js';
+import { bijbaanStemStap, bijbaanStemStop } from './bijbaanstem.js';
 import { sidejobProfiel } from './sidejobprofiel.js';
 import { dist } from './util.js';
 import { wgsToWorld } from './rdnew.js';
@@ -110,21 +111,24 @@ function makeJob(spec) {
         return;
       }
       if (d.phase === 'ask') {
-        if (input.wasPressed('backspace')) { input.consume('backspace'); closePanel(c); c.skip('Je loopt weg. Het gesprek wordt later voortgezet.'); return; }
+        if (input.wasPressed('backspace')) { input.consume('backspace'); bijbaanStemStop(c); closePanel(c); c.skip('Je loopt weg. Het gesprek wordt later voortgezet.'); return; }
         const q = d.questions[d.qi];
-        for (let i = 0; i < q.options.length; i++) {
+        // Samen spelen (G17, #1460): wie J zei stemt mee over het antwoord (bijbaanstem.js); zonder meespelers kies je zelf, zoals altijd
+        const stem = bijbaanStemStap(c, `${c.round}|${d.qi}`, q.options.map((o) => o.text), q.q, dt);
+        let gekozen = stem.vote ? stem.index : null;
+        if (!stem.vote) for (let i = 0; i < q.options.length; i++) {
           const k = String(i + 1);
-          if (input.wasPressed(k)) {
-            input.consume(k);
-            d.picked = i;
-            if (q.options[i].ok) d.right++;
-            d.phase = 'answered';
-            d.resultT = 1.4;
-            paintQuestion(c);
-            return;
-          }
+          if (input.wasPressed(k)) { input.consume(k); gekozen = i; break; }
         }
-        if (dist(p.x, p.y, d.dest.x, d.dest.y) > ARRIVE_R + 12 || p.inVehicle) { closePanel(c); d.phase = 'carry'; }
+        if (gekozen != null) {
+          d.picked = gekozen;
+          if (q.options[gekozen].ok) d.right++;
+          d.phase = 'answered';
+          d.resultT = 1.4;
+          paintQuestion(c);
+          return;
+        }
+        if (dist(p.x, p.y, d.dest.x, d.dest.y) > ARRIVE_R + 12 || p.inVehicle) { bijbaanStemStop(c); closePanel(c); d.phase = 'carry'; }
         return;
       }
       if (d.phase === 'answered') {
@@ -177,6 +181,7 @@ function makeJob(spec) {
     },
 
     stop(c) {
+      bijbaanStemStop(c);
       closePanel(c);
       c.msg(spec.say.quit, 3);
     },

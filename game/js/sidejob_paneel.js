@@ -3,7 +3,7 @@
 // Zelfde familie als het cabaret: choicepanel bovenin, Backspace stopt, geen opnames, geen leed.
 
 import { hoofdspeler } from './players.js';
-import { startRonde, stapRonde, rondeResultaat, bijbaanById } from './bijbaanregels.js';
+import { startRonde, stapRonde, rondeResultaat, bijbaanById, hulpRonde, hulpMogelijk } from './bijbaanregels.js';
 import { STREKEN } from './regioleven.js';
 import { wgsToWorld } from './rdnew.js';
 import { spawnJobVehicle, randomStreetPoint, vehicleSpeed, euro } from './sidejobkit.js';
@@ -32,6 +32,20 @@ function basis(id, kleur, baas, glyph) {
     regel,
   };
 }
+
+// Samen spelen (G17, #1460): de hulp van een meespeler (BIJBAAN_REGELS in coopbijbaan.js), bij alle drie dezelfde weg. h = { slot, x, y };
+// stand(c, h) geeft de afstanden voor de regel in bijbaanregels.js (kanHelpen). De helper hoort de uitkomst ook op zijn eigen scherm.
+function paneelHulp(c, h, stand, naHulp) {
+  const d = c.data;
+  if (!d.ronde || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+  const r = hulpRonde(d.ronde, stand(c, h));
+  if (r.ok && naHulp) naHulp(c);
+  if (r.tekst) c.msg(r.tekst, r.ok ? 2.6 : 1.8);
+  if (r.tekst && h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, r.tekst);
+  return r.ok;
+}
+// Is er nu iets te helpen (view().help: dan claimt E van de meespeler de baan, coopbijbaan.js alleenBijHulp)? Zonder plek: alleen de stand.
+const hulpNu = (d) => !!d.ronde && hulpMogelijk(d.ronde, { naast: 0, doelDist: 0 });
 
 function afronden(d, c) {
   const r = rondeResultaat(d.ronde);
@@ -87,9 +101,14 @@ export const strandpost = {
     const left = s.active ? Math.ceil(s.active.left) : 0;
     return {
       marker: d.call ? { x: d.call.x, y: d.call.y } : null,
+      help: hulpNu(d), // samen spelen (G17): een tweede strandwacht kan bij de zwemmer fluiten
       progress: `${sb.regel.bedrijf} · ${s.answered}/${s.calls} geholpen${s.active ? ` · nog ${left} s` : ''}`,
       goal: { label: d.call ? 'Naar de zwemmer, {SPACE} = fluiten' : 'Patrouilleer langs het strand', desc: sb.regel.blurb },
     };
+  },
+  // Samen spelen (G17, #1460): de tweede strandwacht fluit met E als hij bij de zwemmer staat; de oproep telt dan als beantwoord.
+  helperActie(c, h) {
+    return paneelHulp(c, h, (cc, hh) => ({ doelDist: cc.data.call ? Math.hypot(cc.data.call.x - hh.x, cc.data.call.y - hh.y) : 99 }), (cc) => { cc.data.call = null; });
   },
   stop() {},
 };
@@ -145,9 +164,14 @@ function paneelBaan(id, kleur, baas, glyph, anker, teken, melding) {
       if (!d.home) return {};
       return {
         marker: null,
+        help: hulpNu(d), // samen spelen (G17): de tweede kassa of brugwachter kan nu helpen
         progress: `${b.regel.bedrijf}${c.earned ? ` · verdiend ${euro(c.earned)}` : ''}`,
         goal: { label: b.regel.naam, desc: '{SPACE} is je knop · {BACKSPACE} stopt' },
       };
+    },
+    // Samen spelen (G17, #1460): de tweede kassa (kermis) of de tweede brugwachter helpt met E, als hij bij de post staat.
+    helperActie(c, h) {
+      return paneelHulp(c, h, (cc, hh) => ({ naast: cc.data.home ? dist(hh.x, hh.y, cc.data.home.x, cc.data.home.y) : 99 }));
     },
     stop(c) { sluit(c); },
   };

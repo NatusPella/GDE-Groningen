@@ -217,6 +217,8 @@ export const BRUGGEN = {
     }
     d.elapsed += dt;
     for (const p of d.deeln) vaarDeelnemer(w, d, p);
+    // solo: onder de laatste brug door is de finish (sinds #443 telde vaarDeelnemer dat wel, maar niemand riep end en de race liep door tot de limiet; G17)
+    if (!d.online && mijn && mijn.klaar) { end(run); return; }
     // Jelle: steady pace, eases off when the player falls far behind, pushes when the player leads
     const ref = mijn || d.deeln.reduce((a, p) => (p.ps > a.ps ? p : a), d.deeln[0]);
     if (ref) {

@@ -7,8 +7,9 @@ import { SITUATIES, interieurType, chooseSpawn, binnenOpslag, readIndoorSave, ma
 import { makeFlatPlan } from '../game/js/flatplan.js';
 import { homes, homeOf, registerHome, resetHomes, DEFAULT_HOME } from '../game/js/homebase.js';
 import { planInterior } from '../game/js/interiorrules.js';
-import { inHall } from '../game/js/interiorscene.js';
 import { toLocal } from '../game/js/interiorframe.js';
+// een wereldpunt in de hal van het plan (vroeger interiorscene.js inHall, dat met die module weg is; G17)
+const inHall = (plan, x, y, m = 0) => { const [u, v] = toLocal(plan.frame, x, y); return u >= plan.hall.u0 + m && u <= plan.hall.u1 - m && v >= plan.hall.v0 + m && v <= plan.hall.v1 - m; };
 import { loadPending } from '../game/js/loadlogic.js';
 import { building } from './interior_fixtures.mjs';
 import { mulberry32 } from '../game/js/rng.js';

@@ -66,7 +66,8 @@ export const BIJBAAN_REGELS = {
   // baan zegt dat er nu iets te doen is (view().help), zodat E in de rit gewoon instappen blijft.
   // betaaltZelf: de baan geeft bij complete() zelf mee wie loon krijgt (coopSlots: wie echt aan boord zat); het rondeloon gaat één keer
   // via de regel en niet nog eens via coopDeel (geen dubbel loon).
-  bus: { rol: 'passagier', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: false, gastStart: false, betaaltZelf: true },
+  // G17 (#1460): lijn 3 heeft nu ook een taak voor de gast: bij een halte helpt hij de reizigers instappen (sidejob_bus.js helperActie).
+  bus: { rol: 'hulpje', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Bij een halte help je met {E} de reizigers instappen: de bus is sneller weg en er komt een fooi bij. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: true, gastStart: false, betaaltZelf: true },
   lijn: { rol: 'hulpje', hulp: 'Stap in de streekbus voordat hij vertrekt: jij doet de deuren met {O} en de kaartjes met {E}. Per halte en per rit krijg je het volle loon.', positie: false, actie: false, gastStart: false, betaaltZelf: true },
   boerderij: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Op de akker stel je met {E} de machine bij (een ruimere rij), bij het laden laad je met {E} mee. Je krijgt loonwerk per klus.', positie: false, actie: true, gastStart: false },
   suikerbieten: { rol: 'bijrijder', hulp: 'Rijd mee in de bietentruck. Bij de hoop laad je met {E} mee: de kar is twee keer zo snel vol en er gaat een zeil over de bieten.', positie: false, actie: true },
@@ -82,6 +83,11 @@ export const BIJBAAN_REGELS = {
   bernardrit: { rol: 'luisteraar', hulp: 'Rijd mee met het karretje. Bij elk bankje luister je met {E} mee met Bernhard: het verhaal is sneller verteld en hij geeft een fooi.', positie: false, actie: true },
   fietsdepot: { rol: 'tweede handhaver', hulp: 'Loop mee langs de fietsen. Komt er een boze eigenaar aan, ga dan bij hem staan en kalmeer hem met {E}: hij laat de fiets gaan en Ria geeft een fooi.', positie: true, actie: true, alleenBijHulp: true },
   boa: { rol: 'tweede BOA', hulp: 'Loop mee naar de overtreder. Ligt de zaak open, lees dan met {E} mee in het wetboek: het goede bedrag licht op en er komt een fooi bij.', positie: true, actie: true, alleenBijHulp: true },
+  // G17 (#1460): de paneelbanen van bijbaanregels.js. Een tweede strandwacht fluit bij de zwemmer, een tweede kassa helpt de rij naar binnen,
+  // een tweede brugwachter wijst de auto's een omweg (sidejob_paneel.js helperActie). E claimt de baan alleen als er nu iets te helpen is.
+  strandpost: { rol: 'tweede strandwacht', hulp: 'Kijk mee langs het strand. Bij een oproep ga je naar de zwemmer en fluit je met {E}: hij is geholpen en er komt een fooi bij.', positie: true, actie: true, alleenBijHulp: true },
+  kermisdraai: { rol: 'tweede kassa', hulp: 'Sta bij de attractie. Komt de volgende groep binnen, help de rij dan met {E} naar binnen: de rij is blijer en er komt een fooi bij.', positie: true, actie: true, alleenBijHulp: true },
+  brugdienst: { rol: 'tweede brugwachter', hulp: 'Sta bij de brug. Staat hij open en wacht er een lange rij auto\'s, wijs ze dan met {E} een omweg: minder klachten en een fooi.', positie: true, actie: true, alleenBijHulp: true },
   telefoonrave: { rol: 'tweede geluidsman', hulp: 'Loop mee naar de mengtafel in het Telefoonhuis. Staat het geluid te hard, praat dan met {E} de buren om: de klacht blijft uit en de organisator geeft een fooi.', positie: true, actie: true, alleenBijHulp: true },
   zeeschipeems: { rol: 'bootsman', hulp: 'Ga met {E} aan boord. Bij de boei meld je met {E} "boei vrij" (uitkijk), bij de kade gooi je met {E} de trossen vast (bootsman): korter aanleggen en een fooi.', positie: false, actie: true },
 };
@@ -410,6 +416,14 @@ export function bijbaanHelpers(world, owner = 0) {
     if (fin(p.x) && fin(p.y)) uit.push({ slot, x: p.x, y: p.y });
   }
   return uit;
+}
+
+// G17 (#1460): wie stemt mee bij een meerkeuzebaan? De verbonden gasten die J zeiden, zonder de eigenaar van de baan zelf (die stemt
+// met zijn eigen toetsen). Alleen bij de host; leeg zonder lopende baan.
+export function bijbaanStemmers(world, owner = 0) {
+  const n = world.coopNet, st = staatVan(n, owner);
+  if (!n || n.role !== 'host' || !actief(st)) return [];
+  return deelnemers(st, verbondenSet(world)).filter((s) => s >= 1 && s !== (owner | 0));
 }
 
 // De host antwoordt op Meedoen? bij een baan die een gast startte (J of N). Geeft true als het antwoord telde.

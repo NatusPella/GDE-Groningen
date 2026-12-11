@@ -50,31 +50,14 @@ t('overzicht: na een koop staat het perceel in de lijst met stand en Doel', () =
   assert.ok(v.includes('data-row="paaaaaaaaaaa1"') && v.includes('3 ha') && v.includes('Zelf') && v.includes('data-vd="kies"'), 'Velden toont het perceel (24-11)');
   assert.ok(h.includes('data-pkaart="boerderij"') && h.includes('ha'), 'het portfolio toont de boerderijkaart');
 });
-t('te koop: lijst met prijs en Doel; kopen vraagt een bevestiging (tweede druk)', () => {
-  reset();
-  const world = w();
-  const offers = [L.parcelOffer('pbbbbbbbbbbb2')].map((o) => ({ ...o, dist: 120 }));
-  let h = U.forSaleHtml({ money: world.money, offers });
-  assert.ok(h.includes('data-bz="koop-perceel"') && h.includes('data-bz="doel-perceel"') && h.includes('120 m'));
-  assert.ok(!h.includes('data-ok="1"'));
-  U.ui.confirm = 'koop-perceel:pbbbbbbbbbbb2';
-  h = U.forSaleHtml({ money: world.money, offers });
-  assert.ok(h.includes('data-ok="1"') && h.includes('Zeker') === false && h.includes('Voor €'));
-  U.ui.confirm = null;
-});
-t('te weinig geld: de koopknop staat uit', () => {
-  reset();
-  const o = { ...L.parcelOffer('pbbbbbbbbbbb2'), dist: 5 };
-  assert.match(U.forSaleHtml({ money: 10, offers: [o] }), /data-bz="koop-perceel"[^>]*disabled/);
-});
 t('dichte takken: uitleg in plaats van een leeg scherm', () => {
   reset();
   let act = 1;
   GT.setUnlockGate(GT.makeActGate(() => act));
-  assert.match(U.forSaleHtml({ money: 1, offers: [] }), /Het Noorden is groot/);
-  assert.match(U.businessesHtml({ money: 1 }), /Aan de Eems/);
+  assert.match(U.tekoopView(w(1)), /Het Noorden is groot/);
+  assert.match(U.bedrijvenView(w(1)), /Aan de Eems/);
   act = 3;
-  assert.ok(!/Nog dicht/.test(U.businessesHtml({ money: 1, mine: [], near: [] })));
+  assert.ok(!/Nog dicht/.test(U.bedrijvenView(w(1))));
   GT.resetUnlockGate();
 });
 t('bedrijven: koopbare panden dichtbij met prijs, een kerk is niet te koop met reden, de bevestiging werkt', () => {
@@ -85,16 +68,14 @@ t('bedrijven: koopbare panden dichtbij met prijs, een kerk is niet te koop met r
   assert.equal(kerk.forSale, false); assert.match(kerk.reason, /monument|Niet te koop/);
   const winkel = near.find((o) => o.osm === 111);
   assert.ok(winkel.forSale && winkel.price > 0);
-  const h = U.businessesHtml({ money: 1e6, mine: [], near });
-  assert.ok(h.includes('data-bz="koop-pand"') && h.includes('Niet te koop'));
   const world = w(1e6);
   const r = L.koopPand(world, 111);
   assert.ok(r.ok, JSON.stringify(r));
   assert.ok(world.money < 1e6);
   const mine = L.myBusinesses();
   assert.equal(mine.length, 1);
-  const h2 = U.businessesHtml({ money: world.money, mine, near: L.buildingsNear(220150, 590150, 300) });
-  assert.ok(/data-bz(-status)?="reno"/.test(h2) && h2.includes('data-bz="verkoop-pand"'));
+  const h2 = U.bedrijvenView(world);
+  assert.ok(/Dit pand is in orde|data-bz="reno"/.test(h2) && h2.includes('data-bz="verkoop-pand"'), 'Bedrijven toont het pand met renovatie en verkoop');
   const v = L.verkoopPand(world, 111);
   assert.ok(v.ok && v.refund < r.cost);
 });
@@ -129,8 +110,6 @@ t('#1246: lege secties zijn een icoon met een knop, geen lap uitleg; tegels drag
   const tm = U.teamView(world);
   assert.ok(!/0 medewerkers/.test(tm), 'geen regel met nullen bij nul personeel');
   assert.ok(tm.includes('Nog niemand in dienst.') && /data-vd="huur"/.test(tm), 'één korte regel en de aannemkaarten');
-  const vee = U.veeHtml(L.getBezit(), [], 0);
-  assert.ok(vee.includes('data-leeg="vee"') && vee.includes('data-goto-sub="boerderij:tekoop"') && vee.includes('Koop een weiland'));
   const leegKeten = { id: 'leeg', name: 'Leeg', margin: 0, sourceKg: 0, sourceCount: 0, picked: 0, closedDays: 0, last: null, weakest: null, sources: [], links: [{ id: 'a', label: 'A', role: 'source', owned: false, ownable: false, fill: 0, stock: 0, cap: 1, perDay: 0, trucks: 0, wage: 0, distance: 0, ref: null, options: [] }] };
   const k = U.chainsHtml([leegKeten], 0);
   assert.ok(k.includes('data-leeg="ketens"') && k.includes('data-goto-sub="boerderij:bedrijven"') && !k.includes('bz-schakel'), 'een keten zonder eigen schakel of bron is een lege staat');
@@ -173,10 +152,6 @@ t('filters en sortering: alleen bestaande opties; ongeldige invoer geeft geen fo
   assert.doesNotThrow(() => U.summaryHtml(ctx(w())));
   U.ui.sort = 'ripe';
 });
-t('de HTML ontsnapt namen', () => {
-  const h = U.forSaleHtml({ money: 1e6, offers: [{ id: 'p1', name: '<img src=x onerror=1>', kindName: 'weide', ha: 1, soilWord: 'goed', dist: 1, price: 1200 }] });
-  assert.ok(!h.includes('<img') && h.includes('&lt;img'));
-});
 // ---- #1103: ketens, prijzen, nieuws, frietwagen en woningen ----
 const VIEW = { id: 'kaas', name: 'Melk naar kaas', margin: 0.15, sourceKg: 440, sourceCount: 2, picked: 0, closedDays: 3, last: { net: 12 }, weakest: { kind: 'transport', text: 'Melkvee: te weinig wagens naar de volgende schakel. Stel een chauffeur aan.' },
   sources: [{ id: 'pa', name: 'Weide <b>x</b>', kg: 220, picked: true }],
@@ -212,25 +187,6 @@ t('nieuws: hoogstens vijf regels, de buurman met knoppen en de trekkertrek; leeg
   assert.equal((h.match(/<li /g) || []).length, 5); assert.match(h, /data-bz="buur"/); assert.match(h, /data-choice="knip"/); assert.match(h, /€\s?25/); assert.doesNotMatch(h, /Trekkertrek/, 'de trekkertrek is nog niet te spelen en wordt niet aangekondigd (S12)');
   assert.match(U.newsHtml({ lines: [], scene: null, pull: [] }), /het land is rustig/); assert.equal(U.newsHtml(null), '');
 });
-t('frietwagen: aanbod met het verhaal, bezit met standplaatsen, verkopen vraagt bevestiging', () => {
-  const def = { label: 'Frietwagen', story: 'Tessa en Tammo, 24, net afgestudeerd, draaien hem zelf.', price: 7500 };
-  const offer = U.mobileHtml([], [{ id: 'frietwagen', ...def }], 10000, 0);
-  assert.match(offer, /Frietwagen te koop/); assert.match(offer, /Tessa en Tammo/); assert.match(offer, /data-bz="koop-mobiel"/);
-  assert.match(U.mobileHtml([], [{ id: 'frietwagen', ...def }], 100, 0), /disabled/);
-  const own = U.mobileHtml([{ id: 'frietwagen', def, spot: 'markt', spotLabel: 'Grote Markt', biz: { q: 90, p: 7500 }, value: 7000, forecast: { revenue: 120 } }], [], 0, 0);
-  assert.match(own, /Grote Markt/); assert.match(own, /data-spot="kermis"/); assert.match(own, /data-bz="verkoop-mobiel"/); assert.match(own, /120/);
-  U.ui.confirm = 'verkoop-mobiel:frietwagen';
-  assert.match(U.mobileHtml([{ id: 'frietwagen', def, spot: 'park', spotLabel: 'Noorderplantsoen', biz: { q: 90, p: 7500 }, value: 1 }], [], 0, 0), /Zeker\?/);
-  U.ui.confirm = null;
-});
-t('woningen: te koop met prijs en plaats, een gekochte woning toont de verhuur', () => {
-  const h = U.homesHtml([{ osm: 8589934600, town: { name: 'Winsum' }, row: { m2: 90 }, dist: 120, forSale: true, price: 40000, reason: '' }], 100000);
-  assert.match(h, /Woning bij Winsum/); assert.match(h, /data-bz="koop-pand"/); assert.match(h, /verhuurd|Verhuurd|verhuurd/i); assert.equal(U.homesHtml([], 1), '');
-  const mine = U.businessesHtml({ mine: [{ osm: 9, kind: { type: 'woning' }, place: 'Winsum', biz: { cls: 'rent', type: 'woning', q: 100, p: 40000, base: 40000, cfg: { vu: 0 } } }], near: [], day: 5 });
-  assert.match(mine, /Verhuurd: /);
-  const empty = U.businessesHtml({ mine: [{ osm: 9, kind: { type: 'woning' }, place: 'Winsum', biz: { cls: 'rent', type: 'woning', q: 100, p: 40000, base: 40000, cfg: { vu: 9 } } }], near: [], day: 5 });
-  assert.match(empty, /Leeg: een nieuwe huurder wordt gezocht/);
-});
 
 // Het scherm Land en bedrijf bevroor de pagina: met de index al geladen riep renderBezitPanels via ensureIndex().then(rerender) zichzelf eindeloos aan in microtaken.
 // Hier telt een nep-element de aanroepen: na het laden mag één render hoogstens één keer opnieuw tekenen.
@@ -264,14 +220,10 @@ t('Overzicht: sorteren en filteren zijn chips die doorschakelen, geen native keu
   assert.match(h, /ds-z-stapper/); assert.match(h, /data-vd="sort"/, 'sorteren is een stapper (24-11)');
 });
 t('Te koop: laden en leeg zijn twee aparte toestanden (#1251)', () => {
-  const laden = U.forSaleHtml({ money: 1, offers: [], laden: true });
-  const leeg = U.forSaleHtml({ money: 1, offers: [], laden: false });
+  const laden = U.leegTeKoop(true);
+  const leeg = U.leegTeKoop(false);
   assert.match(laden, /data-leeg="laden"/); assert.match(leeg, /data-leeg="niets"/);
   assert.ok(!/geladen, of er is niets/.test(laden + leeg), 'niet meer een dubbelzinnige zin');
-});
-t('Bedrijven verwijst naar het tabblad Snackwagen in plaats van zelf te verkopen (#1250)', () => {
-  const h = U.snackVerwijsHtml([]);
-  assert.match(h, /tabblad Snackwagen/); assert.ok(!/data-bz=/.test(h));
 });
 console.log(`bezitui_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

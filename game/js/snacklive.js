@@ -9,6 +9,7 @@ import { euro } from './geldtekst.js';
 import * as L from './bezitlive.js';
 import * as SN from './snackvan.js';
 import * as SP from './pitch.js';
+import { hoofdspeler } from './players.js';
 import * as RV from './rival.js';
 import * as GW from './goodwill.js';
 import { snackShare } from './bezitcoop.js';
@@ -30,7 +31,7 @@ const earn = (w, n) => { if (n > 0) { noteMoney('Verkoop'); w.money += n; } };
 const WHY = {
   'te-weinig-geld': (r) => `Je mist nog ${euro(r.tekort || 0)}.`, 'al-van-jou': () => 'Dat is al van jou.', bezet: () => 'Die plek is bezet.', onbekend: () => 'Dat bestaat niet.',
   'geen-vergunning': () => 'Daarvoor heb je eerst een vergunning nodig.', vol: () => 'Het is vol.', 'niet-van-hem': () => 'Dat is niet van Us Mem Snacks.', 'al-het-grootst': () => 'Groter bestaat niet.',
-  'te-snel': (r) => `Dat heb je net gedaan: over ${r.wait || 1} dagen weer.`, 'geen-bondgenoten': () => 'Je hebt nog geen bondgenoten: help eerst de buurt.', 'geen-wagen': () => 'Daar staat geen wagen.', 'al-gedaan': () => 'Je hebt hier vandaag al meegewerkt.', 'geen-claim': () => 'Dat is niet van een medespeler.',
+  'te-snel': (r) => `Dat heb je net gedaan: over ${r.wait || 1} dagen weer.`, 'geen-bondgenoten': () => 'Je hebt nog geen bondgenoten: help eerst de buurt.', 'geen-wagen': () => 'Daar staat geen wagen.', 'al-gedaan': () => 'Je hebt hier vandaag al meegewerkt.', 'geen-claim': () => 'Dat is niet van een medespeler.', 'te-ver': () => 'Meewerken doe je achter het luik: ga eerst naar de wagen van je medespeler.',
   leeg: (r) => (r && r.goed ? 'Daar ligt niets van op het erf van je boerderij.' : 'Er moet minstens één product op het menu.'), dicht: () => 'Daarvoor heb je koeling nodig.',
   schuur: () => 'De schuur gaf niets af.', opslag: () => 'Het bewaren lukte niet: er is niets verplaatst.',
 };
@@ -192,6 +193,9 @@ export function helpNeighbourhood(w, spot, kind) {
 
 // Meewerken achter het luik van een medespeler (zijn plek staat als claim 'sp:<plek>'): jij krijgt uurloon uit nieuw geld (bezitcoop.snackShare), hij verkoopt die dag 8% meer.
 // Het netwerkbericht regelt de aanroeper met setSnackWorkSend(fn); fn krijgt { type: 'snack-work', spot, hours }. Hoogstens eenmaal per plek per speldag.
+// G17 (#1460): meewerken was een knop die van overal direct uurloon gaf. Nu moet je bij de wagen staan (MEEWERK_R van de plek);
+// eenmaal per plek per speldag blijft. De klok springt niet: tijd is een gezamenlijke keuze.
+export const MEEWERK_R = 30;
 let workSend = () => {};
 export const setSnackWorkSend = (fn) => { workSend = typeof fn === 'function' ? fn : () => {}; };
 export function workAlong(w, spot, hours = 6) {
@@ -199,6 +203,8 @@ export function workAlong(w, spot, hours = 6) {
   const S = L.snackState(), day = L.calToday();
   if (!SP.isSpot(spot) || !L.claimOfKey(SP.claimKey(spot))) return fail({ why: 'geen-claim' });
   if ((S.gw.work[spot] ?? -1) >= day) return fail({ why: 'al-gedaan' });
+  const p = w ? hoofdspeler(w) : null, xy = SP.spotXY(spot);
+  if (!p || !xy || Math.hypot(p.x - xy.x, p.y - xy.y) > MEEWERK_R) return fail({ why: 'te-ver' });
   const h = Math.max(1, Math.min(10, Math.round(Number(hours) || 6)));
   const share = snackShare({ net: 0, hours: h, mode: 'loon' });
   S.gw.work[spot] = day; earn(w, share.guest.wage); L.markeer();

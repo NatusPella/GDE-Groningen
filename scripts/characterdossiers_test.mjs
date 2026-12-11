@@ -302,6 +302,37 @@ t('personagekaart en naamkaart volgen het dossier (huisgenoot sinds dezelfde dag
   }
 });
 
+// G17 (#1460, #1365): de drie personagebronnen naast elkaar: de kaart in Verhaal (characters.js), de naamkaart (storyarc_nieuw.js) en
+// het dossier (characterdossiers.js). Wie in twee bronnen staat, heet daar hetzelfde, en een bio die met een leeftijd begint
+// ("Eenennegentig, uit Ljouwert.") noemt de leeftijd van het dossier. Een naamkaart zonder dossier staat expliciet in ZONDER_DOSSIER.
+const ZONDER_DOSSIER = new Set(['veldkamp', 'stien', 'anneke']);
+t('de drie personagebronnen (kaart, naamkaart, dossier) noemen dezelfde naam en leeftijd', () => {
+  const words = ['', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen'];
+  const tens = { twintig: 20, dertig: 30, veertig: 40, vijftig: 50, zestig: 60, zeventig: 70, tachtig: 80, negentig: 90 };
+  const leeftijdVooraan = (bio) => {
+    const m = String(bio || '').match(/^(?:(een|twee|drie|vier|vijf|zes|zeven|acht|negen)(?:en|ën|n))?(twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig)[.,]/i);
+    return m ? (m[1] ? words.indexOf(m[1].toLowerCase()) : 0) + tens[m[2].toLowerCase()] : null;
+  };
+  const woorden = (s) => String(s || '').toLowerCase().split(/[^a-zà-ÿ]+/).filter((w) => w.length > 2 && !['het', 'oma', 'mem', 'mevrouw', 'meneer', 'dokter', 'kapitein', 'duivenmelker'].includes(w));
+  let vergeleken = 0;
+  for (const [id, nk] of Object.entries(N.CHARACTERS)) {
+    const d = D.dossierOf(id), kaart = C.CHARACTERS.find((c) => c.id === id);
+    if (ZONDER_DOSSIER.has(id)) { assert.ok(!d, `${id} heeft nu een dossier: haal hem uit ZONDER_DOSSIER`); continue; }
+    assert.ok(d, `naamkaart ${id} heeft geen dossier (of zet hem met reden in ZONDER_DOSSIER)`);
+    const hay = `${d.name} ${d.nick || ''}`.toLowerCase();
+    assert.ok(woorden(nk.name).some((w) => hay.includes(w)) || hay.includes(String(nk.name).toLowerCase()), `${id}: naamkaart "${nk.name}" tegen dossier "${d.name}"`);
+    if (kaart) assert.ok(String(nk.name).toLowerCase().includes(String(kaart.name).toLowerCase()), `${id}: naamkaart "${nk.name}" tegen kaart "${kaart.name}"`);
+    for (const [waar, bio] of [['naamkaart', nk.bio], ['kaart', kaart && kaart.bio]]) {
+      const a = leeftijdVooraan(bio);
+      if (a === null) continue;
+      vergeleken++;
+      assert.equal(a, d.age, `${id} ${waar}: de bio begint met ${a}, het dossier zegt ${d.age}`);
+    }
+  }
+  for (const c of C.CHARACTERS) assert.ok(N.CHARACTERS[c.id] || D.dossierOf(c.id), `kaart ${c.id} staat in geen andere bron`);
+  assert.ok(vergeleken >= 3, `verwacht minstens drie bio's met een leeftijd vooraan, kreeg ${vergeleken}`);
+});
+
 // V5b (kwaliteitsronde 0.70): de regel van het duo groeit mee met het verhaal, alleen na een bestaande stap, zonder spoiler vooraf.
 const { STEPS: STAPPEN } = await import('../game/js/storyarc.js');
 t('de relatie van het duo groeit mee (M23, M26) en verklapt niets vooraf', () => {

@@ -14,7 +14,12 @@ t('de regels: elke actie een regel; winkels voor jezelf mogen, voertuigen en wap
   const acties = G.GAST_REGELS.map((r) => r.actie);
   assert.equal(new Set(acties).size, acties.length, 'geen dubbele acties');
   for (const r of G.GAST_REGELS) assert.ok(['ja', 'nee', 'deels'].includes(r.mag) && r.regel.length > 20, r.actie);
-  for (const k of ['lopen', 'winkelen', 'eten', 'bijrijden', 'sturen', 'voertuig-kopen', 'gesprekken', 'bijbanen']) assert.ok(acties.includes(k), k);
+  for (const k of ['lopen', 'winkelen', 'eten', 'bijrijden', 'sturen', 'voertuig-kopen', 'gesprekken', 'bijbanen', 'telefoon']) assert.ok(acties.includes(k), k);
+  // S15 en G17: de telefoon is geen deels meer; de regel in coopgast.js, het register en COOP-GAST zeggen hetzelfde
+  assert.equal(G.GAST_REGELS.find((r) => r.actie === 'telefoon').mag, 'ja');
+  const doc = fs.readFileSync(new URL('../docs/COOP-GAST.md', import.meta.url), 'utf8');
+  assert.match(doc, /\| Telefoon, meldingen, Kiekdoar en nieuws \(S15, G17\) \| ja \|/, 'COOP-GAST heeft de telefoonregel');
+  assert.match(doc, /de telefoon is geen deels meer/);
   for (const type of ['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea']) assert.equal(G.winkelMagVoorGast(type), true, type);
   for (const type of ['wapens', 'pand', 'fietsen', 'fietsenmaker', 'auto', 'tuning', 'boot', 'spuit', 'heli']) assert.equal(G.winkelMagVoorGast(type), false, type);
   for (const type of G.WINKELS_GAST) assert.ok(SHOP_TYPES[type], 'bestaat in shopdata: ' + type);

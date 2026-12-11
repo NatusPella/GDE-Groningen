@@ -311,16 +311,9 @@ export function stopBalloonRide(w, { force = false } = {}) {
   return true;
 }
 
-// Samen spelen: de piloot valt weg (afsluiten, netwerk). In de lucht blijft de gast aan boord en landt de ballon zacht; op de grond stapt iedereen uit.
-export function balloonPilotLeft(w) {
-  const r = w && w.balloonRide;
-  if (!r) return false;
-  VB.pilootWeg(r.craft);
-  if (r.craft.onGround) return stopBalloonRide(w, { force: true });
-  w.balloonRide = null; // de camera en het lichaam zijn weer van het gewone spel; de mand landt zelf (updateBalloonCrafts)
-  w.cinematicHidePlayers = r.prevHide;
-  if (w.cameraOverride && w.cameraOverride.bron === 'ballon') w.cameraOverride = null;
-  return true;
-}
+// Samen spelen (G17, #1460): balloonPilotLeft is weggehaald. Hij had geen aanroeper: de piloot is altijd wie het spel opende, en een gast
+// kan nog niet in een mand stappen (de manden staan in world.balloonCrafts, niet in world.vehicles waar coopbestuur.js zoekt). Valt de
+// opener weg, dan gaat zijn wereld en dus de ballon mee. De regel voor een mand zonder piloot blijft in het pure model (vehicle_balloon.js
+// pilootWeg en autoLandInvoer, scripts/ballonrit_test.mjs) voor als een gast later als passagier mee kan.
 
 export const BALLOON_CEILING = BALLOON_MODEL.ceiling;

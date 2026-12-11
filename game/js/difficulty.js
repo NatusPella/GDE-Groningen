@@ -1,7 +1,6 @@
 // #800/#1169: één bron voor de drie moeilijkheidsstanden, per save bewaard (savegame.js), te kiezen bij
 // een nieuw spel (startscreen.js) en in Instellingen > Moeilijkheid. Missies, activiteiten, politie,
 // verkeer en schade lezen hun factor hier. De standaardstand is exact het gedrag van vóór dit systeem.
-import { assistFactors } from './assist.js';
 
 export const DIFFICULTY_MODES = ['ontspannen', 'standaard', 'uitdagend'];
 export const DIFFICULTY_DEFAULT = 'standaard';
@@ -66,11 +65,6 @@ export function scaleTargetSignedRound(value, mode, lowerBetter = true) {
 export function difficultyRecordKey(mode, id) {
   const m = cleanDifficulty(mode);
   return m === DIFFICULTY_DEFAULT ? String(id) : `difficulty:${m}:${id}`;
-}
-
-// Hulp (#215) stapelt op de moeilijkheidsstand: meer tijd blijft meer tijd.
-export function combinedTimeFactor(mode, settings = {}) {
-  return difficultyFactors(mode).time * assistFactors(settings).time;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -38,11 +38,16 @@ check('texts are bubble-length', texts.every((t) => t.length > 1 && t.length < 2
 check('no winter in the text', !/sneeuw|winter|ijs\b/i.test(texts.join(' ')));
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const { loadCityData } = await import('./lib/loadworld.mjs');
-const map = await loadCityData({ extras: false });
-const ex = JSON.parse(fs.readFileSync(path.join(here, '../game/mapextras.json'), 'utf8'));
-const names = new Set([...map.buildings.map((b) => b.name), ...(ex.buildingPatches || []).map((p) => p.set && p.set.name)].filter(Boolean));
-for (const id of K.KEUZE_IDS) check(`${K.KEUZE_JOBS[id].building} exists on the city map`, names.has(K.KEUZE_JOBS[id].building));
+// De gebouwen op de stadskaart vragen de provincie; zonder provincie slaan we alleen dat deel over, de pure regels hierboven en de
+// lijst in sidejobs.js tellen gewoon mee (G17: eerder stopte loadCityData het hele script met exit 0, ook na een FAIL).
+const { haveProvince } = await import('./world/build_province.mjs');
+if (haveProvince()) {
+  const { loadCityData } = await import('./lib/loadworld.mjs');
+  const map = await loadCityData({ extras: false });
+  const ex = JSON.parse(fs.readFileSync(path.join(here, '../game/mapextras.json'), 'utf8'));
+  const names = new Set([...map.buildings.map((b) => b.name), ...(ex.buildingPatches || []).map((p) => p.set && p.set.name)].filter(Boolean));
+  for (const id of K.KEUZE_IDS) check(`${K.KEUZE_JOBS[id].building} exists on the city map`, names.has(K.KEUZE_JOBS[id].building));
+} else console.log('SKIP de gebouwen op de stadskaart: geen data/cache/province');
 const src = fs.readFileSync(path.join(here, '../game/js/sidejobs.js'), 'utf8');
 check('jobs are in the side-job list', K.KEUZE_IDS.every((id) => src.split('SIDE_JOBS = [')[1].split(']')[0].split(/[ ,]+/).includes(id)));
 check('pay guess for each job', K.KEUZE_IDS.every((id) => src.includes(`${id}: [`)));

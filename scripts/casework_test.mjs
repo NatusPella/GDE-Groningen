@@ -105,12 +105,17 @@ const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAI
   check('the BOA satire is about rules, not people', !/(neger|homo|moslim|jood)/i.test(all.join(' ')));
 
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const { loadCityData } = await import('./lib/loadworld.mjs');
-  const map = await loadCityData({ extras: false });
-  const ex = JSON.parse(fs.readFileSync(path.join(here, '../game/mapextras.json'), 'utf8'));
-  const names = new Set([...map.buildings.map((b) => b.name), ...(ex.buildingPatches || []).map((p) => p.set && p.set.name)].filter(Boolean));
-  for (const nm of ['Gerechtsgebouw', 'Stadsschouwburg', 'Stadhuis']) check(`${nm} exists on the city map`, names.has(nm));
-  check('the police station for the dossier exists', (map.meta.policeStations || []).some((s) => /Centrum/.test(s.name)));
+  // De plekken op de stadskaart vragen de provincie; zonder provincie slaan we alleen dat deel over, de pure regels tellen gewoon mee
+  // (G17: eerder stopte loadCityData het hele script met exit 0, ook na een FAIL in de regels).
+  const { haveProvince } = await import('./world/build_province.mjs');
+  if (haveProvince()) {
+    const { loadCityData } = await import('./lib/loadworld.mjs');
+    const map = await loadCityData({ extras: false });
+    const ex = JSON.parse(fs.readFileSync(path.join(here, '../game/mapextras.json'), 'utf8'));
+    const names = new Set([...map.buildings.map((b) => b.name), ...(ex.buildingPatches || []).map((p) => p.set && p.set.name)].filter(Boolean));
+    for (const nm of ['Gerechtsgebouw', 'Stadsschouwburg', 'Stadhuis']) check(`${nm} exists on the city map`, names.has(nm));
+    check('the police station for the dossier exists', (map.meta.policeStations || []).some((s) => /Centrum/.test(s.name)));
+  } else console.log('SKIP de plekken op de stadskaart: geen data/cache/province');
   const src = fs.readFileSync(path.join(here, '../game/js/sidejobs.js'), 'utf8');
   check('the three jobs are in the side-job list', /SIDE_JOBS = \[[^\]]*boa[^\]]*rechtbank[^\]]*cabaret/.test(src));
 }

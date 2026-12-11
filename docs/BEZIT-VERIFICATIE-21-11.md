@@ -250,7 +250,7 @@ Nog te doen: de interieurs-lead roept deze interface aan bij het betreden van ee
 
 ## Naam van de snackwagen (eigenaar 21-11)
 
-De eigen snackwagen heet **TAM & TES**: de standaardbelettering op de wagen (`snackvanplan.SIGNS.own`, aanpasbaar met `setOwnSign`) en de naam op de kaartlaag Standplaatsen ("TAM & TES staat er"). De naam Fjord Frituur is uit alle Bezit-code, -tests en -docs gehaald (in het verhaal zelf doet de verhaal-epic dat).
+De eigen snackwagen heet **TAM & TES**: de standaardbelettering op de wagen (`snackvanplan.SIGNS.own`, de naam op de wagen komt uit `snackstory.ownSignFor`; de setter `setOwnSign` is in G17, #1460, als dode code weggehaald) en de naam op de kaartlaag Standplaatsen ("TAM & TES staat er"). De naam Fjord Frituur is uit alle Bezit-code, -tests en -docs gehaald (in het verhaal zelf doet de verhaal-epic dat).
 
 ## Ronde 3A: verhaalvlaggen, balans, meewerken, ketenwagens (#1102, #1103)
 

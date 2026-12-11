@@ -43,6 +43,13 @@ export function paneelEvent(toets, paneel) {
   if (Number.isFinite(v)) ev.v = Math.max(0, Math.min(1, v));
   return ev;
 }
+// G17 (#1460): een keuze-stemming buiten een scène (een meerkeuzebaan) heeft geen paneel in het scènebericht. Zolang de gast nog niet
+// stemde en de stemming loopt, nemen de cijfertoetsen van de opties dan als stem: een paneel met alleen die toetsen. Anders null.
+export function keuzePaneel(keuze, nu = 0) {
+  if (!keuze || keuze.uitslag != null || keuze.eigen != null || !Array.isArray(keuze.opties) || !keuze.opties.length) return null;
+  if (Number.isFinite(keuze.tot) && Number.isFinite(nu) && nu > keuze.tot) return null; // een stemming die nooit een uitslag kreeg houdt de toetsen niet vast
+  return { soort: 'keuze', toetsen: keuze.opties.map((_, i) => String(i + 1)) };
+}
 // De eerste toets van het paneel die deze gast indrukte (dezelfde vorm als world.input, zonder DOM)
 export function paneelToets(input, paneel) {
   if (!input || !paneel || !Array.isArray(paneel.toetsen) || !input.wasPressed) return null;
@@ -150,6 +157,8 @@ export const missieMagVanuitMenu = (world) => !world || world.coopRole !== 'clie
 export const GAST_REGELS = [
   { actie: 'lopen', mag: 'ja', regel: 'Lopen en rennen zoals altijd.' },
   { actie: 'winkelen', mag: 'ja', regel: 'Winkels met spullen voor jezelf (kleding, kapper, tabak en loterij, avondwinkel, snackbar, woonwarenhuis) en automaten: op je eigen scherm, met je eigen geld; wat je koopt is van jou en gaat in je eigen opgeslagen spel.' },
+  // S15 en G17 (#1460): de telefoon is geen "deels" meer (register: activiteit telefoon werkt)
+  { actie: 'telefoon', mag: 'ja', regel: 'Je telefoon is van jezelf en loopt op je eigen scherm: berichten, meldingen, Kiekdoar en de nieuwsticker, met de wereld van wie het spel opende als nieuws (bruggen, sterren, evenementen). Wat je leest en tikt blijft in je eigen opslag; er gaat niets over het net. Een opdracht start je bij het startpunt (zie Missies).' },
   { actie: 'eten', mag: 'ja', regel: 'Eten en drinken bij een horecaplek en de muurkroket: met je eigen geld en je eigen gezondheid.' },
   { actie: 'voertuig-kopen', mag: 'nee', regel: 'Voertuigen, boten, helikopters, wapens, tuning en lak kopen kan alleen in je eigen spel: ze zouden in de wereld van de ander verschijnen.' },
   { actie: 'bijrijden', mag: 'ja', regel: 'De eerste gast (Tessa) stapt zelf in met E als wie het spel opende in een voertuig zit en dicht bij is (ze gaat niet vanzelf mee); met E stap je uit (als het voertuig bijna stilstaat). In een vliegtuig of helikopter rijd je als passagier mee, nooit als piloot; uitstappen kan daar alleen op de grond, bij bijna stilstand. Blijft ze te ver achter, dan rijdt ze na een paar seconden mee. De derde en vierde speler stappen ook met E in (auto: drie extra plekken, bus: zes) en zijn dan niet meer te zien; fietsen, scooters, vliegtuigen en helikopters hebben geen plek voor hen.' },
@@ -244,6 +253,25 @@ export function wielInvoer(r) {
       k === 'a' || k === 'arrowleft' ? mx < -0.3 : k === 'd' || k === 'arrowright' ? mx > 0.3 : false),
     wasPressed: () => false,
     consume: () => {},
+  };
+}
+
+// De duifmodus (#525) met meespelers (G17, #1460): de gasten sturen mee, maar nemen de duif niet over. Spatie (klapwiek) en Shift
+// (duik) tellen als de eigenaar OF een meesturende gast ze indrukt; de as is die van de eigenaar zodra hij stuurt, anders die van de
+// eerste meesturende gast. Een gast die in een voertuig zit of een eigen activiteit doet (coopBezigVan) stuurt niet mee: zijn toetsen
+// zijn dan van wat hij zelf doet. Eerst nam plek 1 de as, Spatie en Shift altijd over, ook als hij iets anders deed. host = world.input.
+const BEWEEGT = (a) => Array.isArray(a) && (Math.abs(a[0]) > 0.05 || Math.abs(a[1]) > 0.05);
+export function duifMeeInvoer(host, figs = {}, bezigVan = {}) {
+  const gasten = Object.values(figs || {}).filter((f) => f && f.slot >= 1 && f.input && !f.inVeh && !f.inVehicle && !(bezigVan && bezigVan[f.slot]))
+    .sort((a, b) => a.slot - b.slot).map((f) => wielInvoer(f.input));
+  if (!gasten.length || !host) return host;
+  return {
+    axis: () => { const h = host.axis ? host.axis() : [0, 0]; if (BEWEEGT(h)) return h; for (const g of gasten) { const a = g.axis(); if (BEWEEGT(a)) return a; } return h; },
+    isDown: (k) => (k === ' ' || k === 'shift' ? !!host.isDown(k) || gasten.some((g) => g.isDown(k)) : host.isDown(k)),
+    wasPressed: (k) => host.wasPressed(k),
+    consume: (k) => host.consume(k),
+    lookActive: () => (host.lookActive ? host.lookActive() : false),
+    look: (...a) => (host.look ? host.look(...a) : undefined),
   };
 }
 

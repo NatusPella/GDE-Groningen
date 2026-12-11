@@ -68,6 +68,9 @@ async function bezitAlles({ me, imp, sleep, W, wait = 5000 }) {
   await sleep(wait);                                                    // de claims reizen via de host naar iedereen
   if (me === 'gast2') {
     const geld = w.money;
+    // G17 (#1460): meewerken kan alleen bij de wagen; zet gast2 achter het luik op 'park' (pitch.spotXY)
+    const P = await imp('pitch'); const xy = P && P.spotXY ? P.spotXY('park') : null;
+    if (xy && w.player) { w.player.x = xy.x + 3; w.player.y = xy.y; }
     uit.werk = SL.workAlong(w, 'park', 6);
     uit.loon = Math.round(w.money - geld);
   }

@@ -59,7 +59,7 @@ t('lege staat Te koop: een echt Phosphor-icoon (bord), met maat', () => {
 t('elke svg in Overzicht (leeg en met bezit) en Te koop heeft width of een klasse naast "ic"', () => {
   const m = new Map(); const opslag = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
   L.initBezit({ opslag }); BL.initBoerderij({ opslag });
-  const hs = [U.summaryHtml({ bezit: L.getBezit(), farm: BL.getBoerderij(), money: 5, day: 0 }), U.forSaleHtml({ money: 1, offers: [] })];
+  const hs = [U.summaryHtml({ bezit: L.getBezit(), farm: BL.getBoerderij(), money: 5, day: 0 }), U.leegTeKoop(false)];
   for (const h of hs) for (const s of svgs(h)) assert.ok(/\bwidth="/.test(s) || /class="ic [^"]+"/.test(s), `svg zonder maat: ${s.slice(0, 80)}`);
 });
 t('farm.css: de lege-staat-klassen hebben een maat', () => {

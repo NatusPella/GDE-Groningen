@@ -102,4 +102,25 @@ ok(LL.getProfiel().vakken.trein.xp >= xp2 + 5 * K.CONTROLE_XP_PER + K.CONTROLE_X
 w.time += K.CONTROLE_BONUS_S + 1;
 ok(K.conducteursbonus(w, 'Kropswolde') === false, 'na de bonusperiode telt hij niet meer');
 
+// G17 (#1460): een gast doet zijn eigen perronronde op zijn eigen scherm. Zijn wereld heeft geen coopDeel (dat zet alleen wie het spel
+// opende), dus het loon gaat naar zijn eigen geld en niet over het net; de gastlus roept tryControle aan.
+K.resetControle();
+const gw = maakWereld(0);
+gw.coopRole = 'client'; gw.coopDeel = null; gw.time = 90000;
+const gGeld = gw.money;
+for (let i = 0; i < 5; i++) {
+  gw.player.x = plekken[i].x; gw.player.y = plekken[i].y;
+  gw.input = { wasPressed: (k) => k === 'e', consume() {} };
+  ok(K.tryControle(gw, cur(8)) === true, `gast: reiziger ${i + 1}`);
+}
+ok(gw.money > gGeld && gw.msgs.some((m) => /Perron gecontroleerd/.test(m)), 'gast: het loon van de ronde in zijn eigen geld');
+const fs = await import('node:fs');
+const lus = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
+ok(/import \{ tryControle \} from '\.\/kaartjescontrole\.js'/.test(lus) && /!zitIn && tryControle\(world\)/.test(lus), 'de gastlus start de perronronde met E (te voet)');
+// de twee tellers hebben een eigen naam: Perroncontrole (hier) en Treincontrole (cooptrein.js, een gast als conducteur in de trein)
+const ui = fs.readFileSync(new URL('../game/js/loopbaanui.js', import.meta.url), 'utf8');
+const trein = fs.readFileSync(new URL('../game/js/cooptrein.js', import.meta.url), 'utf8');
+ok(/Perroncontrole/.test(ui) && /Treincontrole/.test(ui) && !/Kaartjescontrole/.test(ui), 'het Loopbanen-scherm noemt Perroncontrole en Treincontrole apart');
+ok(/Treincontrole klaar/.test(trein) && !/Kaartjes gecontroleerd/.test(trein), 'de trein zegt Treincontrole');
+
 console.log(`kaartjescontrole_test: ${n}/${n} ok`);

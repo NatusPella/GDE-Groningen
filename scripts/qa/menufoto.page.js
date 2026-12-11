@@ -98,7 +98,7 @@ if (wil('samen')) {
     const hub = { roster: { max: 4, spelers: rooster }, cfg: {}, publiek: () => null, announce() {}, tick() {}, release() {}, zetOpenbaar: () => ({ ok: true }), on() {}, off() {} };
     w.coopSolo = false; w.coopRole = rol; w.coopPvp = { aan: true, passief: {} };
     w.coopRoster = rooster; w.coopSpelers = rijen(rol);
-    w.coopNet = rol === 'host' ? { role: 'host', hub, route: 'kamer', info: {}, removing: {} } : { role: 'client', route: 'kamer', session: { slot: 1, caps: ['pvp'], welcome: { max: 4, lijst: rooster }, sendEvent: () => true, setInput() {} }, info: {} };
+    w.coopNet = rol === 'host' ? { role: 'host', hub, route: 'kamer', info: {}, removing: {} } : { role: 'client', route: 'kamer', session: { slot: 1, caps: ['pvp'], welcome: { max: 4, lijst: rooster }, sendEvent: () => true, setInput() {}, tick() {}, world: () => null, joined: false, status: 'wacht' }, info: {}, klok: {}, lokaal: 0 }; // tick, klok en lokaal: tickCoopNet draait de gastlus ook in de nabootsing (G17; zonder tick viel hij om op s.tick)
   };
   const weg = () => { w.coopNet = null; w.coopRole = null; w.coopSpelers = []; };
   const esc2 = async () => { tap('Escape', 'Escape'); await sleep(400); tap('Escape', 'Escape'); await sleep(600); };
