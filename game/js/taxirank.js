@@ -16,7 +16,7 @@ import { rankSpot, RANK_PROMPT_R, RANK_SEE_R } from './fasttravel.js';
 
 const POOL = 8;
 const VERVERS_S = 0.7;
-const GEEL = '#f2b705';
+const GEEL = '#f9c80e'; // ds-tokens.css --ds-c-geel
 
 let paal = null, bord = null;
 let laatst = { x: 1e9, y: 1e9, t: 0 };
@@ -29,7 +29,7 @@ function bordTex() {
   c.width = 128; c.height = 64;
   const g = c.getContext('2d');
   g.fillStyle = GEEL; g.fillRect(0, 0, 128, 64);
-  g.fillStyle = '#1b1b1c'; g.fillRect(0, 0, 128, 6); g.fillRect(0, 58, 128, 6);
+  g.fillStyle = '#1d1b17'; g.fillRect(0, 0, 128, 6); g.fillRect(0, 58, 128, 6);
   g.font = 'bold 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('TAXI', 64, 34);
   const t = new THREE.CanvasTexture(c);

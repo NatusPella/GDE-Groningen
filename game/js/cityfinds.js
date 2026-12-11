@@ -46,7 +46,7 @@ export const CITY_EGGS = [
   E('l:Vesting Bourtange', 'Noordwest', 'Aan het zonnen', 'Op een grasveld in Selwerd ligt een eierbal te zonnen. Hij heeft zich ingesmeerd met mosterd, voor de zekerheid.', 'w:Selwerd'),
   E('w:Westerhaven', 'West', 'Wachten op een boot', 'Hij wacht op een boot die niet komt en vindt het wachten eigenlijk het leukste.'),
   E('w:Zeeheldenbuurt', 'West', 'Bijna een zeeheld', 'Deze eierbal wil naar een zeeheld vernoemd worden. Voorlopig heet hij Henk.'),
-  E('l:Suikerfabriek', 'West', 'Niet zoet', 'Op het oude fabrieksterrein, waar de suiker vandaan kwam. Hij is niet zoet, maar hij doet zijn best.'),
+  E('l:Suikerfabriek', 'West', 'Niet zoet', 'Op het oude fabrieksterrein, waar de suiker vandaan kwam. Zoet is hij niet. Hij doet wel zijn best.'),
 ];
 
 // De id van een eierbal: dezelfde hash als altijd (FNV-1a op de ankersleutel), zodat een save zijn vondsten houdt.
