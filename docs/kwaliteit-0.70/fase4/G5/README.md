@@ -23,3 +23,9 @@ kamers worden in het spel zelf gezet, dus een nieuwe `--world` is niet nodig; vo
 - **Verre gebouwen als grijze blokken in de mist.** De verre laag (`farlod.js`, `buildingLodStyle`) neemt de gevelkleur van het pand zelf; platte daken zijn grijs (0x68686a) en de mist maakt alles op afstand lichter. Een fix (kleur, dak of mist) vraagt een beeldvergelijking.
 - **Hertests in Electron:** #917 en #1076 in beweging, vallen door de wereld (auto, fiets, heli), #1444 (kale vlakte na een arrestatie).
 - **Woningen, hofwinkelkraam en de BOA-, zaal-, kermis-, brug- en strandmomenten** in de wereld: dat zijn nieuwe functies (M-L), geen fouten in de wereldbouw.
+
+## In beeld (Electron, één slot, 11-12)
+
+`na-spoordek-plataanlaan-pijlers.jpg`: het spoordek over de Plataanlaan van onderaf (`scripts/qa/brug_beeld.mjs` op de gestagede
+wereld van gateproef met deze branch): de rijbanen vrij, pijlers direct naast de weg. Een voor-beeld is niet gemaakt (slotgebrek);
+de voor-stand is de audit (63 m zonder pijlerplek).
