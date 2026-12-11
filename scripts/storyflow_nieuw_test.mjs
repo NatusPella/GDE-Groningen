@@ -40,10 +40,11 @@ const src = fs.readFileSync(new URL('js/missions.js', root), 'utf8') + fs.readFi
 const first = STEPS.findIndex((s) => s.id === 'M07');
 const story = STEPS.slice(first);
 ok(first > 0 && story.filter((s) => s.kind === 'mission').at(-1).id === 'M30' && story.at(-1).id === 'F6', 'M07 to M30 are the last missions of the arc, the closing step F6 follows (Deel 4 follows E)');
+// canon eigenaar 11-12: het afscheid in Oudwoude volgt M06, de speelbare epiloog (h16-vrijdag, h16-bankje) komt voor E.
 // 10-12 (F3o): de kernstappen houden de volgorde van de hoofdstukkenlijn; sinds 29-11 (40-uurbrief: u40 H4/H9/H11/H12, verdieping
 // H5/H6/H10-H16, loopbaan Lucht) staan er speelbare stappen tussen. Een tussengevoegde stap moet `added` zijn (migratie: een oude save
 // voorbij de invoegplek telt hem als gedaan, storyarc.js stepDone), zodat een oude save er niet op vastloopt.
-const CORE_ORDER = 'M07,M08,h11-mem,h11-inschrijving,h12-hoving,M04,h12-henk,M06,M11,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2,M17,M18,J5,M19,h14-perron,T4,M20,M21,F1,M22,h15-horloge,h15-jas,h15-brief,F2,M23,M24,M25,M26,F3,F4,F5,h16-oudwoude,E,M27,M28,M29,T5,M30,F6'.split(',');
+const CORE_ORDER = 'M07,M08,h11-mem,h11-inschrijving,h12-hoving,M04,h12-henk,M06,h16-oudwoude,M11,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2,M17,M18,J5,M19,h14-perron,T4,M20,M21,F1,M22,h15-horloge,h15-jas,h15-brief,F2,M23,M24,M25,M26,F3,F4,F5,h16-vrijdag,h16-bankje,E,M27,M28,M29,T5,M30,F6'.split(',');
 const coreSet = new Set(CORE_ORDER);
 ok(story.filter((s) => coreSet.has(s.id)).map((s) => s.id).join() === CORE_ORDER.join(), 'acts 2 to 5 and Deel 4 in story order (28-11: volgorde van de hoofdstukkenlijn H11 tot en met H16)');
 const inserted = story.filter((s) => !coreSet.has(s.id));

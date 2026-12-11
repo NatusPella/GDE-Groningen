@@ -226,6 +226,7 @@ export const STORY_STEPS = [
   s("h12y-route", 12, "stad", "Rij drie taxiritten om de route te oefenen.", "Speelblok: klanten veilig en vlot door de stad rijden (bijbaan Grunn Taxi).", null, "De route van het museum naar Haren is bekend.", {}),
   s("h12y-oogtv", 12, "stad", "Rij drie rondes voor Radio Noordkust.", "Speelblok: een camerabus naar drie plekken rijden en live in beeld komen (bijbaan Radio Noordkust).", null, "Tammo en Tessa antwoorden Jelle op de radio.", {}),
   s('M06', 12, 'stad', 'Kraak het museum.', 'De vitrine is al leeg: Tige tank! - J.; Joost komt drie minuten te laat voor het alarm.', 'Joost Ensing', 'Jelle heeft de bal echt.', move),
+  s('h16-oudwoude', 12, 'provincie', 'Neem afscheid van Beppe in Oudwoude.', "Beppe overlijdt in de nacht na de kraak (canon eigenaar 11-12); de begrafenis in Oudwoude is alleen een scène (geen speelbaar gebied); Tessa pakt zijn hand en hij laat niet los; na de aftiteling valt Jelles brief op de mat.", null, 'Houd elkaar vast.', { decision: 'rewrite', voice: 'silent', note: 'canon eigenaar 11-12: na M06 (was na het slot, 28-11, #1397); savemigratie via LEGACY_ANCHOR' }),
 
   // ---- H13 De provincie rond
   s('M11', 13, 'waddenkust', 'Achtervolg de skûtsje van de Friezen.', 'Geleend van de Friezen: de achtervolging past in de provincietour.', null, 'Jelle zit in een skûtsje.', move),
@@ -235,7 +236,7 @@ export const STORY_STEPS = [
   s('J2', 13, 'oldambt', 'Lever een envelop af in Appingedam.', 'Jelles papier.', null, 'Jelle koopt en betaalt met papier.', keep),
   s('h13y-balen', 13, 'oldambt', "Rij tien hooibalen voor Loonbedrijf Hooiland naar de wagen.", "Een bijbaan op de trekker in het Oldambt: twee ritten, de balen heel houden en wat benzinegeld verdienen.", null, "Een trekker rijdt rustig en betaalt voor de benzine.", {}),
   s('W2', 13, 'oldambt', 'Zoek het havenhuis voor later.', 'Een plek voor later in de haven.', null, 'Een havenhuis is een eigen plek.', keep),
-  s('h13-bankje', 13, 'westerkwartier', "Drink thee op Beppe's bankje.", 'Beppe, alleen tegen Tammo: Zeg het niet te laat, jonge. Licht, zonder drama.', null, 'Beppe wacht op iets wat Tammo nog niet zegt.', {}),
+  s('h13-bankje', 13, 'westerkwartier', "Drink thee op Beppe's bankje.", 'Na Oudwoude: thee uit haar pot, te sterk; Tammo weet nog wat ze zei: zeg het niet te laat. Licht, zonder drama.', null, 'Beppe wachtte op iets wat Tammo nog niet zei.', {}),
   s('T3', 13, 'oldambt', 'Neem de trein naar Winschoten.', 'Past bij de kermis.', null, 'Winschoten heeft een kermis.', move),
   s('h13y-kermis', 13, 'stad', "Draai de molen op de kermis drie ritten op het juiste moment.", "Een bijbaan als kermisexploitant: drie ritten voor Geerts tenten in Winschoten, op het juiste moment op de knop.", null, "Tammo en Tessa weten hoe een kermisattractie werkt.", {}),
   s('M16', 13, 'oldambt', 'Doe nog eentje dan op de kermis in Winschoten.', 'De kus in de botsauto wordt een bijna (de kermisexploitant stuurt hen eruit); Jelle haat hen niet maar bestudeert hen.', 'Geert', 'Jelle haat hen niet maar bestudeert hen.', rewrite),
@@ -260,7 +261,7 @@ export const STORY_STEPS = [
   s("d15x-pand", 15, "stad", "Pand het horloge van Tammo's opa bij Sjabbe.", "Tammo betaalt het luik met zijn opa's horloge; Sjabbe legt het zes weken in de la.", null, "Het luik kost ook een horloge.", {}),
   s('h15-horloge', 15, 'stad', "Koop het horloge van Tammo's opa terug.", "Tessa koopt het horloge stiekem terug bij Sjabbe (voorwerp 4); het ligt later in zijn pet.", null, 'Tessa zorgt voor wat Tammo opofferde.', {}),
   s("h15y-geld", 15, "stad", "Serveer drie rondes op een studentenfeest voor het luik.", "Henk wil een deel van het luik contant.", null, "Het luik kost ook gewoon geld.", {}),
-  s('h15-jas', 15, 'westerkwartier', 'Hoor Beppe over haar nieuwe jas.', 'Beppe, alleen tegen Tammo: een jas voor een feest (hint 7).', null, 'Beppe komt naar een feest.', {}),
+  s('h15-jas', 15, 'westerkwartier', "Haal Beppe's soeppan op bij Tante Aaltje.", 'Tante Aaltje ruimt het huis op en geeft Tammo de soeppan: hij komt op de plank boven het luik.', null, 'De pan van Beppe gaat mee in de wagen.', {}),
   s("h15y-stoelen", 15, "stad", "Verkoop drie rondes groenten voor de stoelen van Beppe.", "Beppe wil op het feest een stoel voor iedereen.", null, "Er komen stoelen voor iedereen.", {}),
   s('h15-brief', 15, 'stad', 'Lees de brief van de Commissie in de flat.', 'Jelle schrijft aan de heer en mevrouw Wierenga-Mulder: hij denkt dat ze getrouwd zijn; bezwaartermijn zes weken, helaas drie dagen.', null, 'Jelle denkt dat ze getrouwd zijn.', {}),
   s("d15x-tamtes", 15, "westerkwartier", "Ga naar de loods in Hoogkerk, waar Henk de naam schildert.", "Tam en Tes: Henk zegt niets en vraagt een koekje (de grap wordt nooit uitgelegd).", null, "De wagen heeft een naam.", {}),
@@ -279,10 +280,11 @@ export const STORY_STEPS = [
   s('M25', 16, 'stad', 'Doe de proefronde van het recept met alle vijf.', 'Het bod viel tegen; het recept wordt echt.', null, 'Het recept is compleet.', keep),
   s('h16y-school', 16, 'westerkwartier', "Breng de kinderen met de schoolbus langs alle haltes naar het Ontzet.", "Twee schoolritten door het Westerkwartier: alle kinderen willen bij het Ontzet staan.", null, "Ook de kinderen komen naar het Ontzet.", {}),
   s('M26', 16, 'stad', 'Bevrijd de stad bij het Gronings Ontzet.', 'Jelles ontknoping via zijn eigen verordening, voorgelezen door Hoofdagent Wolthuis; Oma Trijntje erkent Mem hardop; het publiek roept om een kus en Tessa lacht het weg.', null, 'Mem en Oma Trijntje krijgen samen de standplaats; De Gerda komt op de kaart.', rewrite),
-  s('F3', 16, 'stad', "Eet soep en eierbal bij de twee oma's.", "De twee oma's in één keuken; Beppe op het feest; De Gerda op de kaart.", null, 'De Gerda is de tweede eierbal.', keep),
-  s('F4', 16, 'stad', 'Sta achteraan in de rij.', 'Jelle in de rij, zonnebril af.', null, 'Jelle hoort erbij.', keep),
-  s('F5', 16, 'stad', 'Zit een avond voor twee aan de Noorderhaven.', 'De stille scène: het horloge in zijn pet, de handschoen terug, de vijf woorden, de koeienbel.', null, 'Ze zijn samen, en iedereen zag het al.', rewrite),
-  s('h16-oudwoude', 16, 'provincie', 'Neem afscheid van Beppe in Oudwoude.', "Beppe overlijdt in de nacht na het Ontzet; de begrafenis in Oudwoude is alleen een scène (geen speelbaar gebied); Tammo en Tessa houden elkaars hand vast; na de aftiteling valt Jelles brief op de mat.", null, 'Houd elkaar vast.', { decision: 'rewrite', voice: 'silent', note: "nieuw live (28-11, #1397): vervangt het overlijden na M06; savemigratie via LEGACY_ANCHOR" }),
+  s('F3', 16, 'stad', "Teken het recept bij Oma Trijntje.", "Oma Trijntje schrijft het recept van 1953 op en geeft het officieel door; de wagen wordt hun zaak; De Gerda op de kaart.", null, 'Tam & Tes is een zaak, met een recept op papier.', rewrite),
+  s('F4', 16, 'stad', 'Sta achteraan in de rij.', 'Jelle in de rij; Mem: het gaat om de snacks, niet om winnen; hij stempelt hun vergunning zelf en blijft een eerlijke concurrent.', null, 'Jelle hoort erbij, aan de overkant.', rewrite),
+  s('F5', 16, 'stad', 'Zit een avond voor twee aan de Noorderhaven.', 'De stille scène bij zonsondergang: de soeppan van Beppe in de wagen, het horloge in zijn pet, de handschoen terug, de vijf woorden, een korte kus; ze worden een stel.', null, 'Ze zijn een stel, en iedereen zag het al.', rewrite),
+  s('h16-vrijdag', 16, 'stad', 'Doe het luik open op de Vismarkt.', 'De speelbare epiloog: een gewone zomerdag, de wagen draait en bekende gezichten komen langs; Jelle staat aan de overkant.', null, 'De wagen draait.', {}),
+  s('h16-bankje', 16, 'westerkwartier', "Rij naar het laatste bankje bij Beppe's huis.", 'Tammo brengt Beppe twee eierballen op het laatste bankje van Grunn.', null, 'Beppe wist het al.', {}),
   s('E', 16, 'stad', 'Kijk naar de epiloog en de aftiteling.', 'De epiloog, de aftiteling met de cijfers van de speler en een korte muzikale finale; daarna loopt de wereld door.', null, 'Er is altijd nog iets te doen.', { decision: 'rewrite', voice: 'silent', note: 'de aftiteling rolt achter de epiloog (28-11)' }),
 
   // ---- Nazomer: vrije speeltijd na het slot

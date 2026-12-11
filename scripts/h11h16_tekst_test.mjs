@@ -81,7 +81,7 @@ for (const id of ['M26', 'F4', 'F6', 'T4', 'M18']) {
   ok(/Houd elkaar vast/.test(t) && /Dag, beppe\./.test(t), 'h16-oudwoude: het briefje en "Dag, beppe."');
   ok(sc.lines.filter((l) => l.speaker === 'Tammo').length === 1, 'h16-oudwoude: Tammo zegt alleen "Dag, beppe."');
   ok(!/\b(bloed|lijk|kist|stervend|doodstrijd|gore|ziekenhuis)\b/i.test(t + ' ' + (sc.regie || []).join(' ')), 'h16-oudwoude: geen getoond leed');
-  ok(/zonnebril/.test((sc.regie || []).join(' ')) && /hand/.test((sc.regie || []).join(' ')), 'h16-oudwoude: Jelle zet zijn zonnebril af, Tammo en Tessa houden elkaars hand vast');
+  ok(!/zonnebril|Jelle|Mem/.test((sc.regie || []).join(' ')) && /hand/.test((sc.regie || []).join(' ')), 'h16-oudwoude: Tessa pakt zijn hand; Mem en Jelle staan er niet meer (canon eigenaar 11-12)');
   ok(/Oudwoude/.test(t), 'h16-oudwoude: de plek wordt genoemd (Oudwoude)');
 }
 console.log(fails ? `${fails} van ${n} controles mislukt` : `h11h16_tekst_test: ${n} controles ok`);

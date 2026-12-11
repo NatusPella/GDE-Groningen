@@ -922,7 +922,7 @@ const TERUGBLIK = [
   ['Het horloge van opa', 'liep vijf minuten voor. De goede minuten'],
   ['Eén koekje', 'Henk zei niks'],
   ['Straks', 'met een vinkje'],
-  ['Soep met een eierbal', 'Grunn en Fryslân aan één tafel'],
+  ['Het recept van 1953', 'opgeschreven. Voor het eerst'],
   ['De duiven', 'stonden weer in de rij'],
   // de aftiteling van het slot (28-11): grappen uit het hele verhaal, elk met een herkomst in het script (scripts/akte5_slot_test.mjs)
   ['Goud', 'zei Berend. Trede twee van de ladder'],

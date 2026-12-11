@@ -52,8 +52,8 @@ export const U40_H15_A = [
     lead: ['T', 'Henk wil een deel van het luik contant. Een studentenfeest zoekt bediening: drie rondes serveren. Dit regelen we zelf.'] }),
 ];
 export const U40_H15_B = [
-  A('h15y-stoelen', 'ontzet', 'Stoelen voor Beppe', job('marktkraam', 3), {
-    lead: ['A', 'Beppe wil op het feest een stoel voor iedereen. Een marktkraam heeft werk over: drie rondes groenten verkopen voor de stoelenhuur.'] }),
+  A('h15y-stoelen', 'ontzet', 'Stoelen voor het feest', job('marktkraam', 3), {
+    lead: ['A', 'Oma Trijntje wil op het feest een stoel voor iedereen. Een marktkraam heeft werk over: drie rondes groenten verkopen voor de stoelenhuur.'] }),
 ];
 export const U40_H15_C = [
   A('h15y-loket', 'ontzet', 'Bezwaar bij het Loket', job('loket', 3), {
@@ -61,7 +61,7 @@ export const U40_H15_C = [
   A('h15y-zitting', 'ontzet', 'De bode van de rechtbank', job('rechtbank', 2), {
     lead: ['T', 'De stukken voor het bezwaar moeten naar de zitting, zegt Jelle. De rechtbank zoekt een bode: twee rondes, netjes en op tijd.'] }),
   A('h15y-uitnodigingen', 'ontzet', 'Uitnodigingen voor het feest', job('bezorger', 3), {
-    lead: ['A', 'Alle uitnodigingen voor het feest moeten vandaag rond: Beppe, Oma, Mem, Tante Aaltje. Drie rondes bezorgen, en geen een kwijt.'] }),
+    lead: ['A', 'Alle uitnodigingen voor het feest moeten vandaag rond: Oma, Tante Aaltje, Geesje, Tinus. Drie rondes bezorgen, en geen een kwijt.'] }),
   A('h15y-nachttaxi', 'ontzet', 'Terug van het feest', job('taxinacht', 3), {
     lead: ['T', 'Het feest eindigt laat en niemand mag rijden. Taxi Noordoost zoekt iemand voor de avond: drie ritten, en iedereen veilig thuis.'] }),
 ];
