@@ -376,7 +376,106 @@ export function buildWater(src) {
   return { pts: src.pts, name: src.name || null };
 }
 
+// The water bitten back at a junction of car roads at ground level (#1460 G10): where three or more road ends
+// meet (as scripts/world/kruising_water_audit.mjs counts them), no water lies within the junction's disk (half the
+// width of its widest road plus JUNCTION_BANK). The bank that runs through the disk is pushed out onto its circle
+// (the part of an edge inside it first cut into pieces of at most 0.5 m), so the water ends at the kerb. A junction
+// on a bridge or in a tunnel, and water that holds the junction's centre (a dry crossing: mapdata.js markDryRoad
+// lays a deck there), are left alone. roads, water: the rows of one build (water[].pts replaced) -> rows bitten.
+export const JUNCTION_BANK = 1;
+const JUNCTION_CATS = new Set(['major', 'normal', 'minor']);
+// a road end at ground level: no height profile, or its height there within the band mapdata.js markDryRoad calls
+// ground (an end on the ramp of a viaduct is no junction on the ground: the water under it is the water under a bridge)
+export const atGroundEnd = (r, end) => !r.z || !Number.isFinite(r.z[end]) || (r.z[end] >= -1 && r.z[end] <= 1.5);
+export function junctionDisks(roads) {
+  const ends = new Map();
+  for (const r of roads) {
+    if (!JUNCTION_CATS.has(r.cat) || !r.pts || r.pts.length < 2) continue;
+    for (const end of [0, r.pts.length - 1]) {
+      const p = r.pts[end], k = Math.round(p[0]) + ',' + Math.round(p[1]);
+      let e = ends.get(k);
+      if (!e) ends.set(k, (e = { x: p[0], y: p[1], n: 0, w: 0, raised: false }));
+      e.n++;
+      e.w = Math.max(e.w, r.width || 6);
+      if (r.bridge || r.tunnel || r.layer > 0 || !atGroundEnd(r, end)) e.raised = true;
+    }
+  }
+  const out = [];
+  for (const e of ends.values()) if (e.n >= 3 && !e.raised) out.push({ x: e.x, y: e.y, r: e.w / 2 + JUNCTION_BANK });
+  return out;
+}
+const inRingXY = (x, y, P) => {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, yi] = P[i], [xj, yj] = P[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+// a closed ring with the part inside disk d ({ x, y, r }) pushed onto its circle, or null when nothing lies inside
+export function biteRing(P, d) {
+  const out = [];
+  let moved = false, lastA = null;
+  // (pushed onto a circle a hair wider than the disk, with a point every 0.5 m along the arc: the chords stay outside the disk)
+  const rr = d.r + 0.02;
+  const push = (x, y) => { const p = [Math.round(x * 100) / 100, Math.round(y * 100) / 100], o = out[out.length - 1]; if (!o || o[0] !== p[0] || o[1] !== p[1]) out.push(p); };
+  const put = (x, y) => {
+    const dx = x - d.x, dy = y - d.y, l = Math.hypot(dx, dy);
+    if (l >= d.r) { lastA = null; push(x, y); return; }
+    moved = true;
+    const a = Math.atan2(dy, dx);
+    if (lastA !== null) {
+      let da = a - lastA;
+      if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      const n = Math.ceil((Math.abs(da) * rr) / 0.5);
+      for (let k = 1; k < n; k++) { const t = lastA + (da * k) / n; push(d.x + Math.cos(t) * rr, d.y + Math.sin(t) * rr); }
+    }
+    lastA = a;
+    push(d.x + Math.cos(a) * rr, d.y + Math.sin(a) * rr);
+  };
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i], b = P[i + 1];
+    if (segDist(d.x, d.y, a[0], a[1], b[0], b[1]) >= d.r) { lastA = null; push(a[0], a[1]); continue; }
+    put(a[0], a[1]);
+    // the stretch of the edge inside the circle: |a + t (b - a) - c| = r
+    const ex = b[0] - a[0], ey = b[1] - a[1], fx = a[0] - d.x, fy = a[1] - d.y;
+    const A = ex * ex + ey * ey, B = 2 * (fx * ex + fy * ey), C = fx * fx + fy * fy - d.r * d.r, D = B * B - 4 * A * C;
+    if (A < 1e-12 || D <= 0) continue;
+    const t0 = Math.max(0, (-B - Math.sqrt(D)) / (2 * A)), t1 = Math.min(1, (-B + Math.sqrt(D)) / (2 * A));
+    if (t1 <= t0) continue;
+    const n = Math.max(1, Math.ceil((Math.sqrt(A) * (t1 - t0)) / 0.5));
+    for (let k = 0; k <= n; k++) { const t = t0 + ((t1 - t0) * k) / n; if (t > 0 && t < 1) put(a[0] + ex * t, a[1] + ey * t); }
+  }
+  if (!moved) return null;
+  // (a ring that starts inside the disk: the arc from its last point back to its first)
+  const s = P[0], sl = Math.hypot(s[0] - d.x, s[1] - d.y);
+  if (lastA !== null && sl < d.r) put(s[0], s[1]);
+  const f = out[0], l = out[out.length - 1];
+  if (f[0] !== l[0] || f[1] !== l[1]) out.push([f[0], f[1]]);
+  return out.length >= 4 ? out : null;
+}
+export function clearJunctionWater(roads, water) {
+  const disks = junctionDisks(roads);
+  if (!disks.length || !water.length) return 0;
+  let bitten = 0;
+  for (const w of water) {
+    if (!w.pts || w.pts.length < 4) continue;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of w.pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    let hit = false;
+    for (const d of disks) {
+      if (d.x + d.r < x0 || d.x - d.r > x1 || d.y + d.r < y0 || d.y - d.r > y1) continue;
+      if (inRingXY(d.x, d.y, w.pts)) continue;
+      const P = biteRing(w.pts, d);
+      if (P) { w.pts = P; hit = true; }
+    }
+    if (hit) bitten++;
+  }
+  return bitten;
+}
+
 export function buildRail(src) {
+
   if (!src.pts || src.pts.length < 2) return null;
   return { pts: src.pts, service: src.service || null };
 }

@@ -418,7 +418,7 @@ function fillOldExtent({ root, fill, gid, stats, blobs, roadNet, roadSeen, railR
 
 // ------------------------------------------------------------- build
 
-export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(src), cityKeys = new Set(), buffer = BUFFER_M, onPack = null, map = true, cityCover = null, fillOld = false, bag = loadProvinceBag(), derive = true, junctions = true, terrain = null, only = null, profile = null, viaducts = false, collect = null } = {}) {
+export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(src), cityKeys = new Set(), buffer = BUFFER_M, onPack = null, map = true, cityCover = null, fillOld = false, bag = loadProvinceBag(), derive = true, junctions = true, terrain = null, only = null, profile = null, viaducts = false, collect = null, gidBase = GID0 } = {}) {
   const prov = gunzipJson(path.join(src, 'province.json.gz'));
   // the neighbours' strips: their places, stations and built-up cells join the province's
   const dirs = [src, ...extra];
@@ -467,8 +467,9 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     const [x0, y0] = G.tileOrigin(i0, j0);
     raster = new Raster(x0, y0, Math.ceil(((i1 - i0 + 1) * G.TILE_M) / FINE_M), Math.ceil(((j1 - j0 + 1) * G.TILE_M) / FINE_M), FINE_M);
   }
-  const gid = { buildings: GID0, roads: GID0, water: GID0, green: GID0, trees: GID0, rails: GID0, canopies: GID0, furniture: GID0, parcels: GID0 };
-  const stats = { tiles: 0, buildings: 0, roads: 0, water: 0, rails: 0, green: 0, trees: 0, furniture: 0, junctions: 0, signals: 0, autoSignals: 0, hsrc: {}, packs: 0, sourceMB: 0, bag: bag3d ? bag3d.stats : null, derived: { moved: 0, merged: 0, canopies: 0, lifted: 0, clipped: 0, trimmed: 0, afloat: 0, ditchCut: 0, ditchJoined: 0, ditchDropped: 0, drowned: 0, treesMoved: 0, treesRemoved: 0, wetRescued: 0, wetDropped: 0, narrowed: 0, narrowPieces: 0 } };
+  // (gidBase: a rebuild of some packs into a built world takes ids past the ones it has, rebuild_packs.mjs)
+  const gid = { buildings: gidBase, roads: gidBase, water: gidBase, green: gidBase, trees: gidBase, rails: gidBase, canopies: gidBase, furniture: gidBase, parcels: gidBase };
+  const stats = { tiles: 0, buildings: 0, roads: 0, water: 0, rails: 0, green: 0, trees: 0, furniture: 0, junctions: 0, signals: 0, autoSignals: 0, hsrc: {}, packs: 0, sourceMB: 0, bag: bag3d ? bag3d.stats : null, derived: { moved: 0, merged: 0, canopies: 0, lifted: 0, clipped: 0, trimmed: 0, afloat: 0, ditchCut: 0, ditchJoined: 0, ditchDropped: 0, drowned: 0, treesMoved: 0, treesRemoved: 0, wetRescued: 0, wetDropped: 0, narrowed: 0, narrowPieces: 0, junctionWater: 0 } };
   const blobs = new Map();
   const empty = [], noPack = [];
   const railRows = [];
@@ -594,6 +595,9 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
       const v = stats.viaducts;
       v.packs++; v.profiled += pr.profiled; v.densified += pr.densified; v.clearanceBefore += pr.before.clearance; v.clearanceAfter += pr.after.clearance;
     }
+    // no water in the disk of a junction at ground level (worldbuilder.js clearJunctionWater, #1460 G10): after the
+    // profiles, so a junction on a viaduct is known as one
+    stats.derived.junctionWater += WB.clearJunctionWater(feats.filter((f) => f.kind === 'roads').map((f) => f.row), feats.filter((f) => f.kind === 'water').map((f) => f.row));
     // the traffic lights snapped onto their roads, the city's junction model over the pack's roads
     // (junction_tiles.mjs: the nodes by the tile they lie in)
     const nodesIn = new Map();
@@ -743,7 +747,7 @@ async function cityKeysOf(arg) {
 }
 
 // the city map's data cover (citycover.mjs, the mask in stad.json), for the overlay tiles
-async function cityCoverOf(cityDir = null) {
+export async function cityCoverOf(cityDir = null) {
   await import('../node3d.mjs');
   const P = await import('./pack_tiles.mjs');
   const { cityCoverFromMask } = await import('./citycover.mjs');
@@ -817,7 +821,7 @@ async function main() {
   console.log(`  ${Object.keys(index.packs).length} packs ${(size / 1e6).toFixed(1)} MB (${(raw / 1e6).toFixed(1)} MB raw, ${Math.round(size / Math.max(1, s.tiles))} B/tile), index ${(idxSize / 1e6).toFixed(2)} MB; source ${s.sourceMB.toFixed(1)} MB gzip in ${s.packs} packs`);
   console.log(`  ${s.buildings} buildings (height ${Object.entries(s.hsrc).map(([k, v]) => `${k} ${v}`).join(', ')}), ${s.roads} road pieces, ${s.water} water, ${s.green} green, ${s.rails} rail pieces, ${s.trees} trees, ${s.furniture} furniture`);
   if (s.junctions) console.log(`  junction model: ${s.junctions} junction rows, ${s.signals} traffic lights from OSM snapped onto their road, ${s.autoSignals} more by the city's rule for busy crossings`);
-  if (s.derived) console.log(`  derived like the city: ${s.derived.moved} footprints pushed 1.5 m off a road, ${s.derived.merged} doubled or bridge-part footprints dropped, ${s.derived.canopies} canopies, ${s.derived.lifted} roof steps, ${s.derived.clipped} ways cut at a wall, ${s.derived.trimmed} waterways of guessed width narrowed at a footprint, ${s.derived.ditchCut} ditch crossings of the track or a road cut (${s.derived.ditchDropped} short pieces dropped), ${s.derived.ditchJoined} ditch ends joined to water, ${s.derived.drowned} green outlines in open water dropped, ${s.derived.wetDropped} buildings out of the water (dropped), ${s.derived.wetRescued} slid to dry land, ${s.derived.staleBoxes || 0} old boxes on a car road dropped, ${s.derived.narrowed} car roads narrowed at a facade (${s.derived.narrowPieces} pieces more)`);
+  if (s.derived) console.log(`  derived like the city: ${s.derived.moved} footprints pushed 1.5 m off a road, ${s.derived.merged} doubled or bridge-part footprints dropped, ${s.derived.canopies} canopies, ${s.derived.lifted} roof steps, ${s.derived.clipped} ways cut at a wall, ${s.derived.trimmed} waterways of guessed width narrowed at a footprint, ${s.derived.ditchCut} ditch crossings of the track or a road cut (${s.derived.ditchDropped} short pieces dropped), ${s.derived.ditchJoined} ditch ends joined to water, ${s.derived.drowned} green outlines in open water dropped, ${s.derived.wetDropped} buildings out of the water (dropped), ${s.derived.wetRescued} slid to dry land, ${s.derived.staleBoxes || 0} old boxes on a car road dropped, ${s.derived.narrowed} car roads narrowed at a facade (${s.derived.narrowPieces} pieces more), ${s.derived.junctionWater || 0} water rows bitten back at a junction`);
   if (s.edgePass) console.log(`  pack edges: ${s.edgePass.ways} roads over a pack edge narrowed alike in every pack (${s.edgePass.spans} spans), pass over all packs ${s.edgePass.s} s`);
   if (s.bag) console.log(`  3D BAG: ${s.bag.id} buildings by BAG id, ${s.bag.centre} by centre and area, ${s.bag.none} without a match; ${((100 * (s.hsrc['3dbag'] || 0)) / Math.max(1, s.buildings)).toFixed(1)} % of the buildings have a measured height`);
   console.log(`  ${g.places.length} places, ${g.stations.length} stations, ${g.routes.length} train lines (${g.routes.filter((r) => r.reached).length} complete), ${g.bus.length} bus lines, ${g.edge.coast.length} coast pieces, ${g.edge.border.length} border lines`);
