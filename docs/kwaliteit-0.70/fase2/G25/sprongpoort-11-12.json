@@ -1,0 +1,322 @@
+[
+ {
+  "plek": "Delfzijl",
+  "schermWegNaS": 17.3,
+  "piekTijdensScherm": {
+   "near": 223,
+   "data": 2,
+   "geometry": 382,
+   "gpu": 153,
+   "lod": 1,
+   "population": 0
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 19,
+   "lod": 4,
+   "population": 0
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 1,
+   "lod": 3,
+   "population": 5
+  }
+ },
+ {
+  "plek": "Uithuizen",
+  "schermWegNaS": 14.1,
+  "piekTijdensScherm": {
+   "near": 214,
+   "data": 1,
+   "geometry": 369,
+   "gpu": 4,
+   "lod": 2,
+   "population": 0
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 1,
+   "lod": 2,
+   "population": 0
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 3,
+   "roads": 3,
+   "buildings": 0,
+   "gpu": 4,
+   "lod": 3,
+   "population": 1
+  }
+ },
+ {
+  "plek": "Winschoten",
+  "schermWegNaS": 13.1,
+  "piekTijdensScherm": {
+   "near": 126,
+   "data": 1,
+   "geometry": 210,
+   "gpu": 10,
+   "lod": 15,
+   "population": 0
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 14,
+   "population": 0
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 10,
+   "population": 1
+  }
+ },
+ {
+  "plek": "Eemshaven",
+  "schermWegNaS": 3.1,
+  "piekTijdensScherm": {
+   "near": 4,
+   "data": 4,
+   "geometry": 4,
+   "gpu": 1,
+   "lod": 3,
+   "population": 0
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 2,
+   "lod": 0,
+   "population": 0
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 1,
+   "lod": 0,
+   "population": 1
+  }
+ },
+ {
+  "plek": "Stadskanaal",
+  "schermWegNaS": 12.2,
+  "piekTijdensScherm": {
+   "near": 27,
+   "data": 4,
+   "geometry": 26,
+   "gpu": 5,
+   "lod": 3,
+   "population": 0
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 0,
+   "population": 0
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 0,
+   "population": 0
+  }
+ },
+ {
+  "plek": "Warffum",
+  "schermWegNaS": 12.6,
+  "piekTijdensScherm": {
+   "near": 22,
+   "data": 3,
+   "geometry": 128,
+   "gpu": 0,
+   "lod": 9,
+   "population": 4
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 7,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 0,
+   "population": 0
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 0,
+   "population": 0
+  }
+ },
+ {
+  "plek": "Appingedam",
+  "schermWegNaS": 20.3,
+  "piekTijdensScherm": {
+   "near": 143,
+   "data": 1,
+   "geometry": 366,
+   "gpu": 0,
+   "lod": 14,
+   "population": 9
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 100,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 10,
+   "population": 0
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 10,
+   "population": 1
+  }
+ },
+ {
+  "plek": "Groningen",
+  "schermWegNaS": 12.9,
+  "piekTijdensScherm": {
+   "near": 107,
+   "data": 0,
+   "geometry": 194,
+   "gpu": 6,
+   "lod": 14,
+   "population": 5
+  },
+  "naScherm": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 0,
+   "population": 16
+  },
+  "na30s": {
+   "near": 0,
+   "groundNear": 0,
+   "roadsNear": 0,
+   "buildingsNear": 0,
+   "data": 0,
+   "colliders": 0,
+   "geometry": 0,
+   "roads": 0,
+   "buildings": 0,
+   "gpu": 0,
+   "lod": 0,
+   "population": 0
+  }
+ }
+]
