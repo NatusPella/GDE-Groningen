@@ -3,6 +3,7 @@
 // vertakking per fragment. Zoals portalcut3d.js: een eigen onBeforeCompile van het materiaal blijft werken (we hangen eraan).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { MAX_VOLUMES, NO_STREET_CUT, packVolumes, patchInteriorShader } from './interiorcutshader.js';
+import { perfOff } from './devflags.js';
 
 export const CUT_UNIFORMS = {
   uIntA: { value: Array.from({ length: MAX_VOLUMES }, () => new THREE.Vector4()) },
@@ -23,6 +24,8 @@ export function setInteriorCutVolumes(volumes, near = null) {
 // { street: true }: een straatlaag (wegdek, stoep, markering; F3p), alleen weg in een kamer met een eigen vloer (interiorcutshader.js).
 export function applyInteriorCut(mat, { street = false } = {}) {
   if (!mat || (mat.userData && mat.userData.interiorCut)) return mat;
+  // F4l (#1460): A/B-meting van wat de snede kost; ?perfoff=binnensnede laat hem overal weg, ?perfoff=straatsnede alleen op de straat- en grondlagen (F3p/F3s)
+  if (perfOff('binnensnede') || (street && perfOff('straatsnede'))) return mat;
   mat.userData = mat.userData || {};
   mat.userData.interiorCut = true;
   if (street) mat.userData.interiorCutStreet = true;

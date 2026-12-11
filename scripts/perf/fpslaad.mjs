@@ -23,7 +23,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const flag = (k) => process.argv.includes(`--${k}`);
-const variants = process.argv.filter((v) => v.startsWith('--variant=')).map((v) => { const s = v.slice(10), i = s.indexOf('='); return { name: s.slice(0, i), dir: path.resolve(s.slice(i + 1)) }; });
+// --variant=<naam>=<gamemap>[::<url-vlaggen>], bv. main-zonder=desktop/build/game::perfoff=binnensnede (dezelfde build met een ?perfoff-stap uit)
+const variants = process.argv.filter((v) => v.startsWith('--variant=')).map((v) => { const s = v.slice(10), i = s.indexOf('='), [dir, flags = ''] = s.slice(i + 1).split('::'); return { name: s.slice(0, i), dir: path.resolve(dir), flags }; });
 if (variants.length < 1) { console.error('gebruik: node scripts/perf/fpslaad.mjs --variant=<naam>=<gamemap> --variant=<naam>=<gamemap> [...]'); process.exit(2); }
 for (const v of variants) if (!fs.existsSync(path.join(v.dir, 'index.html'))) { console.error(`geen gestagede game in ${v.dir}`); process.exit(2); }
 const ROUNDS = Number(arg('rounds', 3));
@@ -93,7 +94,7 @@ for (let k = 0; k < ROUNDS; k++) {
     delete env.GDE_MENU_TEST;
     const args = ['.', '--windowed', '--stil', '--in-process-gpu', '--force-device-scale-factor=1', '--window-size=1920x1080',
       '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
-      '--url-flags=warm', `--preset=${PRESET}`, `--smoke-test=${path.join(dir, 'eind.png')}`, `--bench-eval=${hook}`, `--perf-script=${script}`];
+      `--url-flags=${['warm', v.flags].filter(Boolean).join(',')}`, `--preset=${PRESET}`, `--smoke-test=${path.join(dir, 'eind.png')}`, `--bench-eval=${hook}`, `--perf-script=${script}`];
     const before = { electron: electronCount(), cpu: await cpuBusy(), freeGB: +(os.freemem() / 2 ** 30).toFixed(1) };
     log(`ronde ${k + 1}/${ROUNDS}: ${v.name} (electron ${before.electron}, CPU ${before.cpu}%, vrij ${before.freeGB} GB)`);
     const t0 = Date.now();
