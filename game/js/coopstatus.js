@@ -110,8 +110,12 @@ const ACTIVITEIT = {
   // Aan of uit is per speler; achter het zenderwiel vertraagt de wereld niet in een sessie.
   radio: WERKT, // F4o: de touch-radio volgt dezelfde regel (lokaal; in een gedeeld voertuig kiest de bestuurder, de passagier volgt)
   wrakduik: WERKT, // G17 (#1460): iedereen lokaal: een gast duikt op zijn eigen scherm (coopgastlokaal.js), de vondst gaat in zijn eigen album
+  // G17 (#1460): blijft nee met reden (COOP-GAST, Open activiteiten): een rit met een eigen voertuig per speler vraagt dat een gast zelf
+  // een voertuig bestuurt met eigen physics; dat kan hij nog niet (hij draait updateGameplay niet). Doel: een wedstrijd via multiplayerwedstrijd.js.
   hogelandrit: NEE,
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
+  // G17 (#1460): kermis (botsauto's), drift en waterski blijven nee met reden: alle drie zetten een eigen voertuig met physics (botsauto,
+  // driftauto, de trekkende boot) in de wereld van wie het spel opende, en een gast bestuurt nog geen eigen voertuig (COOP-GAST).
   kermis: NEE, drift: NEE, skatepark: WERKT, waterski: NEE,
   // G11 (11-12): iedereen lokaal (GAST_ACTIVITEITEN, LICHAAM_LOKAAL): zwemmen en het reuzenrad op je eigen scherm, je eigen records en je eigen €2
   zwembad: WERKT, hoogvlieger: WERKT,
@@ -123,6 +127,9 @@ const ACTIVITEIT = {
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
 const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
+  // G17 (#1460): racers, kermis, heli en de duels van Jelle (fierljep, koe, skûtsje) blijven nee met reden (COOP-GAST, Open activiteiten):
+  // de racers en het skûtsje vragen een eigen voertuig per speler; fierljeppen, de koe en de heli-uitdaging draaien in postgame.js/heli op de
+  // wereld van wie het spel opende (Jelle, de koeien, de heli), en een gast heeft die hub niet. Klein genoeg voor lokaal was geen van alle.
   racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: NEE, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
   heli: NEE,
   // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
@@ -132,7 +139,8 @@ const MINIGAME = {
 
 // Voertuigen en loopbanen (cooproles.js, registerCoop('voertuig')): wat een meespeler als bestuurder of bijrijder nog niet kan
 const VOERTUIG = {
-  auto: WERKT, bakkie: WERKT, bus: WERKT, vrachtwagen: WERKT, politie: WERKT, taxi: WERKT, motor: WERKT, scooter: WERKT, boot: WERKT, fiets: WERKT, step: WERKT, skutsje: WERKT,
+  // G17 (#1460): politie deels: een gast rijdt mee, maar bestuurt geen politieauto (vehicleregister.js police; coopvoertuig_status_test)
+  auto: WERKT, bakkie: WERKT, bus: WERKT, vrachtwagen: WERKT, politie: DEELS, taxi: WERKT, motor: WERKT, scooter: WERKT, boot: WERKT, fiets: WERKT, step: WERKT, skutsje: WERKT,
   // trekker: een gast bestuurt de machines van de boerderij van wie het spel opende op diens akker; koppelen, hef en aftakas gaan
   // vanzelf en hij krijgt het loonwerkdeel (boerderijwereld.js autoBediening, #415 stap 3). Sinds S2 (#1476) laadt, lost, tankt en koppelt
   // een gast ook met E, ziet iedereen werktuigen en aanhangers (EXTRA-tags 14 en 15) en loopt het werk per perceel: werkt.
@@ -155,6 +163,7 @@ export const TOELICHTING = {
   'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
   'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
+  'voertuig/politie': 'Meerijden in de politieauto van de ander mag; zelf besturen niet.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
   'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
   'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',

@@ -35,10 +35,8 @@ const AFWIJKEND = {
   bus: { status: WERKT, reden: 'buscoop', klopt: () => REGISTER.bijbaan.bus === WERKT && REGISTER.bijbaan.lijn === WERKT },
 };
 // Nog open: het register wijkt af zonder geldige reden. De test meldt ze (geen fout) en faalt zodra de afwijking weg is, zodat de regel
-// hier dan ook weg moet. Registerregel voor de coördinator (G17): zet politie op deels met een TOELICHTING 'voertuig/politie'.
-const OPEN = {
-  politie: 'een gast bestuurt geen politieauto (vehicleregister.js police: bestuur nee), hij rijdt alleen mee',
-};
+// hier dan ook weg moet. Leeg sinds G17 (politie staat op deels, met TOELICHTING 'voertuig/politie').
+const OPEN = {};
 const afgeleid = (soort) => {
   const regels = MODELLEN[soort].map((m) => coopVoertuig(m));
   if (regels.some((r) => r && r.bestuur === 'gast')) return WERKT;
