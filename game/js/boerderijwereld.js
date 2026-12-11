@@ -912,16 +912,17 @@ function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   const pos = B.veldPositie(b, id), maat = maatVan(id);
   const rijen = rijenVan(pos, maat);
   const posRijen = rijen.map((r) => rijPositie(r, punt.x, punt.y));
-  const tol = (WT.BANDEN[set.taak] || { tol: 2.4 }).tol + 0.4;
+  const bonus = WT.machineBonus(m, impRec);   // meer pk en een breder werktuig: meer hectare per uur, per machine (ook die van een gast)
+  const tol = (WT.BANDEN[set.taak] || { tol: 2.4 }).tol + 0.4 + bonus.tol;
   const binnen = posRijen.some((q) => Math.abs(q.across) <= tol && q.along >= 0 && q.along <= maat.len);
   if (!binnen) return;
   v._werkVeld = id;
   // Het werk geldt voor het perceel waar de machine rijdt, niet voor het actieve perceel van het bedrijf: de host ploegt perceel A, een gast oogst
   // perceel B. Vroeger zette elke machine het actieve perceel om ("De boerderij werkt nu op ...") en kwam geen van beiden verder.
-  B.metVeld(b, id, () => werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot));
+  B.metVeld(b, id, () => werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot, bonus));
 }
 
-function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
+function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot, bonus = null) {
   const b = getBoerderij();
   const taak = set.taak;
   const mag = B.magTaak(b, taak, Infinity, { vrij: true });          // het geld voor het materiaal gaat bij het begin van het werk (neemTaak)
@@ -944,7 +945,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
     ws = { taak, id, werk: WT.nieuwWerk(taak, { eigen: true, snelheid: farmSpeed(kar), maat: maatVan(id) }), door: new Map(), betaald: new Map(), loon: new Map(), t: S.t };
     S.werk.set(id, ws);
     const k = nm.kosten;
-    bericht(w, `${cap(NAAM[taak])} begonnen${k.materiaal ? ` (${taak === 'zaaien' ? 'zaaigoed' : taak === 'spuiten' ? 'spuitmiddel' : 'mest'} €${k.materiaal})` : ''}. Rij de rijen netjes recht, niet te hard.`, 5);
+    bericht(w, `${cap(NAAM[taak])} begonnen${k.materiaal ? ` (${taak === 'zaaien' ? 'zaaigoed' : taak === 'spuiten' ? 'spuitmiddel' : 'mest'} €${k.materiaal})` : ''}. Rij de rijen netjes recht, niet te hard.${bonus && bonus.rijen > 1 ? ' Dit werktuig is breed: rij tussen twee rijen en je doet ze allebei.' : ''}`, 5);
     const persona = personaLine(Math.random() < 0.3 ? 'land' : 'farm', { nu: S.t });   // af en toe een regel over haar achtergrond (kans en cooldown), alleen tekst
     if (persona) bericht(w, persona, 5);
     const veld = S.velden.get(id);
@@ -952,7 +953,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
     return;
   }
   const werkS = ws.werk;
-  const ev = WT.werkStap(werkS, posRijen, speed, werkt, dt);
+  const ev = WT.werkStap(werkS, posRijen, speed, werkt, dt, bonus);
   const veld = S.velden.get(id);
   for (const e of ev) {
     if (e.type === 'cel') {
@@ -1458,7 +1459,7 @@ function hudStandVoor(v) {
     machine: PC.MACHINE_CATALOGUS[m.type] ? PC.MACHINE_CATALOGUS[m.type].naam : m.type,
     taak: set && set.taak ? set.taak : null, veldId, veld: PC.perceelDef(veldId) ? PC.perceelDef(veldId).naam : '',
     bezig: !!werk, voortgang: werk ? Math.min(1, werk.gedaan / (WT.KLAAR_AANDEEL * WT.totaalCellen(werk))) : 0, netjes: werk ? WT.fractieWerk(werk) : 0,
-    snelheid: Math.abs(v.speed), band: band ? { ...band, vMax: band.vMax * farmSpeed(characterForActivity('farm')) } : null, bonus: shortLine(characterForActivity('farm'), 'farm'), diesel: M.brandstofPct(m), slijtage: m.slijtage || 0,
+    snelheid: Math.abs(v.speed), band: band ? { ...band, vMax: band.vMax * farmSpeed(characterForActivity('farm')) * WT.machineBonus(m, impRec).snelheid } : null, bonus: shortLine(characterForActivity('farm'), 'farm'), diesel: M.brandstofPct(m), slijtage: m.slijtage || 0,
     grond: set && set.taak === 'zaaien' ? B.vruchtbaarheid(getBoerderij(), veldId) : null,   // vruchtbaarheid in de strook bij het zaaien (audit landbouw 0.70)
     nodig: set ? WT.ontbreekt(set, rig, TOETS) : [], hef: rig.hef, pto: !!rig.pto, werktuig: !!rig.werktuig, lading, laadMax: imp && WT.WERKTUIG[imp.type] && WT.WERKTUIG[imp.type].vervoer ? 8000 : 0,
   };

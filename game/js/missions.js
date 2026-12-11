@@ -78,6 +78,7 @@ import { cueStoryRadio } from './storyradio.js';
 import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
+import { actiefVenster, vensterSleutel } from './missionwindow.js'; // G3 B2: meer vensters, vanaf de eerste stap, alleen als (M24)
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
 import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RECIPE_PRACTICE, RECIPE_CONTEST } from './bakeround.js';
 import { markChaser, roleOfModelName } from './chaserlook.js';
@@ -1567,6 +1568,7 @@ function startMission(world, def) {
   chainState().run = { elapsed: 0, kills: killCount(world), hp: world.health + world.armor, hurt: 0, damage: 0, veh: null, vehHp: 100, vehDamage: 0, vehicleUsed: false };
   chainState().windowT = 0;
   chainState().windowExtended = false;
+  chainState().windowKey = -1;
   chainState().clockRate = 1;
   chainState().stuntPhase = false;
   chainState().beats = {};
@@ -2471,16 +2473,15 @@ function stageMarker(world, def) {
 }
 
 // H6's three minutes: the stages after `window.after` up to and including `window.until`.
-function inWindow(def) {
-  const W = def.window;
-  if (!W || !def.stages) return false;
-  const a = def.stages.findIndex((q) => q.kind === W.after), b = def.stages.findIndex((q) => q.kind === W.until);
-  return a >= 0 && b >= 0 && chainState().stageIndex > a && chainState().stageIndex <= b;
-}
+// Het venster dat nu loopt (missionwindow.js), of null.
+const inWindow = (def) => actiefVenster(def, chainState().stageIndex, chainState().stage, { verhaalmodus: storyModeOn() });
+// De tijd van een venster: dezelfde schaal voor de klok in beeld en voor de grens (eerst telde de grens zonder de stand, #800).
+const vensterSecs = (W) => scaleTimeLimit(assistTime(W.secs), cleanDifficulty(getSettings().difficulty));
 
 function stageProgressText(world, def) {
   const text = stageProgressBase(world, def);
-  return text && inWindow(def) ? `${text} · ${def.window.label} ${fmtTime(scaleTimeLimit(assistTime(def.window.secs), cleanDifficulty(getSettings().difficulty)) - chainState().windowT)}` : text;
+  const W = text ? inWindow(def) : null;
+  return W ? `${text} · ${W.label} ${fmtTime(vensterSecs(W) - chainState().windowT)}` : text;
 }
 
 function stageProgressBase(world, def) {
@@ -3539,10 +3540,12 @@ function updateStages(dt, world, def) {
   if (S.aaa34) beatTik(world, st, S, dt); // AAA akte 3 en 4: openingsbeeld en tussenbeats (alleen beeld)
   if (S.kaart) toonRegelkaart(world, S.kaart, dt); // alleen beeld: geen invloed op de stap, de beloning of de voortgang
   if (S.wait) tickWaitFigure(S.wait, dt); // de wachtfiguur (wacht.figuur): idle-animatie, ook alleen beeld
-  if (inWindow(def) && !isCinematicActive() && !(def.heist && heistSendingBack())) {
+  const W = inWindow(def);
+  if (W && !isCinematicActive() && !(def.heist && heistSendingBack())) {
+    const k = vensterSleutel(def, W);
+    if (chainState().windowKey !== k) { chainState().windowKey = k; chainState().windowT = 0; chainState().windowExtended = false; } // een volgend venster begint opnieuw
     chainState().windowT += dt;
-    const W = def.window;
-    const wSecs = assistTime(W.secs);
+    const wSecs = vensterSecs(W);
     // the first time it runs out the companion puts the cameras on repeat once more
     if (chainState().windowT > wSecs && W.extra && !chainState().windowExtended) {
       chainState().windowExtended = true;

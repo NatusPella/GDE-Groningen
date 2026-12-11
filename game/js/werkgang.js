@@ -15,6 +15,10 @@ export const HARD_REM = 3.4;
 export const HARD_BOCHT = 4;
 export const LAAD_AF = 9;
 export const EIGEN_RUIMTE = 0.4;     // m extra rij voor wie de machine zelf bezit
+// De karakterbonus op de bovengrens van de band: begrensd op MAX_SNELHEID. Vroeger viel een factor boven 1,25 terug op 1 (geen bonus), een klif;
+// nu telt hij tot de grens, en rommel (NaN, kleiner dan 1) is 1.
+export const MAX_SNELHEID = 1.25;
+export const snelheidsFactor = (s) => (Number.isFinite(s) && s > 1 ? Math.min(s, MAX_SNELHEID) : 1);
 
 // De maat van een akker naar zijn grootte (#1476 punt 7, S2c): een groot perceel is ook meer werk. De Zonnehoek (1,2 ha) heeft vier rijen van 100 m;
 // elke RIJ_HA hectare is 100 m rij erbij, met dezelfde grens als de opbrengst (boerderij.opbrengstKg: 0,5 tot 4 keer HA_REF). Eerst komen er rijen bij,
@@ -47,7 +51,7 @@ export function init(taak, { eigen = false, kwaliteit = 1, snelheid = 1, rijen =
   if (rij) {
     return {
       taak, soort: 'rijen', klaar: false, rij: 0, rijen, len, voortgang: 0, goed: 0, gemist: 0, tehard: 0,
-      vMin: rij.vMin, vMax: rij.vMax * (snelheid > 1 && snelheid <= 1.25 ? snelheid : 1), tol: rij.tol + (eigen ? EIGEN_RUIMTE : 0), time: 0, limit: 300, scheefT: 0,
+      vMin: rij.vMin, vMax: rij.vMax * snelheidsFactor(snelheid), tol: rij.tol + (eigen ? EIGEN_RUIMTE : 0), time: 0, limit: 300, scheefT: 0,
     };
   }
   return { taak, soort: 'rit', klaar: false, kwaliteit: clamp(kwaliteit, 0, 1), time: 0, limit: 240 };

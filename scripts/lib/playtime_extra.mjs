@@ -13,7 +13,7 @@ export const COUNTS = {
   eierballen: 30,        // achievements.js EIERBAL_TOTAL
   vissoorten: 29,        // visdata.js SOORT_IDS
   missies: 30,           // revanches (postgame.js): een per verhaalmissie
-  prestaties: 259,       // achievements.js ACHIEVEMENTS (incl. gepensioneerde)
+  prestaties: 261,       // achievements.js ACHIEVEMENTS (incl. gepensioneerde)
 };
 
 const h = (x) => Math.round((x / 60) * 10) / 10;

@@ -514,6 +514,9 @@ export function pasConducteur(keuze, optieId) {
 // De uitslag van de hele dienst in één medaille: op tijd, veilig en alle halten. Geen economiewijziging: de
 // bestaande payFor/MEDAL_AT blijven de beloning doen; dit is de samenvatting voor bord, melding en test.
 export const DIENST_MEDAILLES = ['Geen medaille', 'Brons', 'Zilver', 'Goud'];
+// De prestatie van de machinist (sj_machinist): een afgemaakte dienst (niet afgebroken) met de gouden dienstmedaille. Geeft het id of null.
+export const dienstPrestatie = (dm, afgebroken = false) => (!afgebroken && dm && dm.index === 3 ? 'sj_machinist' : null);
+
 export function dienstMedaille({ gemiddelde = 0, halten = 0, opTijd = 0, veilig = 0, fouten = 0 } = {}, mode = 'standaard') {
   const score = Math.max(0, Number(gemiddelde) || 0);
   const punten = Math.round(score * 0.5 + Math.min(100, opTijd || 0) * 0.25 + Math.min(100, veilig || 0) * 0.25 - (fouten | 0) * 5);

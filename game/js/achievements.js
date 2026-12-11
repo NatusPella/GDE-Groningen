@@ -257,7 +257,8 @@ export const ACHIEVEMENTS = [
 
   // #1460: Verhaal > Personages had geen doel; het ontmoeten (characters.js noteSpoken) telt de verzameling 'personages'
   { id: 'personages_half', cat: 'sociaal', title: 'Bekende gezichten', desc: `Ontmoet ${Math.ceil(PERSONAGES_TOTAL / 2)} mensen uit het verhaal`, set: 'personages', goal: Math.ceil(PERSONAGES_TOTAL / 2) },
-  // niet "alle": of elk van de 24 in één spel iets tegen je zegt, is nog niet nagelopen (Hilly, Hilje en Boer Roelf staan niet in script.json)
+  // niet "alle": Harm zegt nog nergens iets (scripts/personages_bereik_test.mjs; Hilly praat in M21, Roelf en Hilje in de carbid-intro). Als hij een
+  // ingesproken regel heeft, faalt die test en komt hier een prestatie voor alle personages bij.
   { id: 'personages_20', cat: 'sociaal', title: 'Half Grunn kent je', desc: 'Ontmoet 20 mensen uit het verhaal', set: 'personages', goal: Math.min(20, PERSONAGES_TOTAL) },
   { id: 'kusje_1', cat: 'sociaal', title: 'Moi schat', desc: 'Geef Tammo of Tessa een kusje', stat: 'kisses', goal: 1, hidden: true },
   { id: 'kusje_25', cat: 'sociaal', title: 'Tortelduifjes', desc: 'Geef 25 kusjes', stat: 'kisses', goal: 25, hidden: true },
@@ -310,6 +311,9 @@ export const ACHIEVEMENTS = [
   { id: 'sj_krantenwijk', cat: 'bijbaan', title: 'Elke bus raak', desc: 'Bezorg 4 wijken op rij in één dienst', stat: 'sj_krantenwijk_streak', goal: 4 },
   { id: 'sj_taxi', cat: 'bijbaan', title: 'Moi, waar mag het heen?', desc: 'Rijd 6 taxiritten op rij in één dienst', stat: 'sj_taxi_streak', goal: 6 },
   { id: 'sj_bus', cat: 'bijbaan', title: 'Keurig op tijd', desc: 'Rijd een hele buslijn zonder één keer te laat te zijn' },
+  // G3 C (kwaliteitsronde 0.70): de lijndienst en de machinist hadden geen prestatie. Van wie reed (de chauffeur, de machinist), in zijn eigen spel.
+  { id: 'sj_lijn', cat: 'bijbaan', title: 'Volgens de dienstregeling', desc: 'Rijd een perfecte rit op de lijndienst: op tijd bij elke halte' },
+  { id: 'sj_machinist', cat: 'bijbaan', title: 'Gouden dienst', desc: 'Rijd als machinist een treindienst met de gouden dienstmedaille' },
   { id: 'sj_rondvaart', cat: 'bijbaan', title: 'Links ziet u…', desc: 'Vaar een rondvaart zonder één stukje uitleg te missen' },
   { id: 'sj_fietsdepot', cat: 'bijbaan', title: 'Stationsplein leeg', desc: 'Ruim 5 rondes foutgeparkeerde fietsen op in één dienst', stat: 'sj_fietsdepot_streak', goal: 5 },
   { id: 'sj_verhuizing', cat: 'bijbaan', title: 'Niks gebroken', desc: 'Verhuis een student zonder dat er iets sneuvelt' },

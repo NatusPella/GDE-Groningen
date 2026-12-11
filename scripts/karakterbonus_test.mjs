@@ -67,7 +67,7 @@ t('de teksten: Nederlands, zonder echte merken of winter, en de prestatie hoort 
 t('werktuigen en werkgang: Tessa mag harder werken zonder slordig te zijn; Tammo niet', () => {
   assert.equal(WT.nieuwWerk('zaaien', {}).vMax, WT.BANDEN.zaaien.vMax);
   assert.ok(Math.abs(WT.nieuwWerk('zaaien', { snelheid: 1.15 }).vMax - WT.BANDEN.zaaien.vMax * 1.15) < 1e-9);
-  assert.equal(WT.nieuwWerk('zaaien', { snelheid: 9 }).vMax, WT.BANDEN.zaaien.vMax);
+  assert.ok(Math.abs(WT.nieuwWerk('zaaien', { snelheid: 9 }).vMax - WT.BANDEN.zaaien.vMax * 1.25) < 1e-9, 'begrensd op 1,25, niet terug op 1');
   assert.ok(WG.init('ploegen', { snelheid: 1.15 }).vMax > WG.init('ploegen', {}).vMax);
   assert.equal(WG.init('afleveren', { snelheid: 1.15 }).soort, 'rit');
 });

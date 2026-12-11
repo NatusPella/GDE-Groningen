@@ -8,7 +8,8 @@
 // omlaag en, als het werktuig dat vraagt, de aftakas aan; te hard werkt slordig (de helft telt), te langzaam of naast de rij niets.
 
 import { MACHINE_CATALOGUS } from './percelen.js';
-import { BAND, RIJEN, RIJ_LEN, VELD_CEL, HARD_REM, HARD_BOCHT, LAAD_AF, EIGEN_RUIMTE } from './werkgang.js';
+import { BAND, RIJEN, RIJ_LEN, VELD_CEL, HARD_REM, HARD_BOCHT, LAAD_AF, EIGEN_RUIMTE, snelheidsFactor } from './werkgang.js';
+import { RIJ_AFSTAND } from './bietenrules.js';
 
 // De snelheidsbanden van de werkgang hebben alleen de bijbaantaken; de vrije klussen (cultiveren, spuiten) krijgen hier hun eigen band.
 export const BANDEN = { ...BAND, cultiveren: { vMin: 2.0, vMax: 6.0, tol: 2.4 }, spuiten: { vMin: 3.0, vMax: 7.0, tol: 2.6 } };
@@ -116,8 +117,23 @@ export function nieuwWerk(taak, { eigen = true, snelheid = 1, maat = null } = {}
   const rijen = maat && maat.rijen > 0 ? maat.rijen : RIJEN, perRij = maat && maat.cellen > 0 ? maat.cellen : CELLEN;
   return {
     taak, rijen, perRij, cellen: Array.from({ length: rijen }, () => new Array(perRij).fill(0)), gedaan: 0, goed: 0, klaar: false, tehard: 0, scheefT: 0,
-    vMin: band.vMin, vMax: band.vMax * (snelheid > 1 && snelheid <= 1.25 ? snelheid : 1), tol: band.tol + (eigen ? EIGEN_RUIMTE : 0), laatste: Array.from({ length: rijen }, () => null),
+    vMin: band.vMin, vMax: band.vMax * snelheidsFactor(snelheid), tol: band.tol + (eigen ? EIGEN_RUIMTE : 0), laatste: Array.from({ length: rijen }, () => null),
   };
+}
+
+// Wat de machine zelf aan het werk toevoegt (G3 C, kwaliteitsronde 0.70): meer pk en een breder werktuig zijn meer hectare per uur.
+//  - pk: een zwaardere trekker trekt het werktuig sneller netjes door de grond: de bovengrens van de band gaat omhoog, van 1 (60 pk) tot
+//    1 + PK_MAX (140 pk en meer). Alleen trekkers: de maaidorser is er een en zijn band is al op hem gemaakt.
+//  - breedte: een werktuig breder dan BREED_VANAF (de spuit en de mestwaaier van 12 m) reikt tot de rij ernaast: wie tussen twee rijen rijdt,
+//    doet ze allebei in één gang. De rijen liggen RIJ_AFSTAND uit elkaar, dus de extra ruimte is de helft daarvan, net genoeg voor twee rijen.
+// Per stap en per machine (werkStap, bonus), niet per klus: in Samen spelen werkt elke speler met zijn eigen trekker op hetzelfde veld.
+export const PK_BASIS = 60, PK_MAX = 0.2, PK_SPAN = 400, BREED_VANAF = 6;
+export function machineBonus(machine, werktuig) {
+  const mc = machine && MACHINE_CATALOGUS[machine.type], wc = werktuig && MACHINE_CATALOGUS[werktuig.type];
+  const pk = mc && mc.type === 'trekker' && Number.isFinite(mc.pk) ? mc.pk : PK_BASIS;
+  const snelheid = 1 + Math.max(0, Math.min(PK_MAX, (pk - PK_BASIS) / PK_SPAN));
+  const breed = wc && Number.isFinite(wc.breedte) && wc.breedte >= BREED_VANAF;
+  return { snelheid, tol: breed ? RIJ_AFSTAND / 2 : 0, rijen: breed ? 2 : 1 };
 }
 
 // Alle cellen van een klus (w), of van een veld van 1,2 ha zonder w.
@@ -126,22 +142,23 @@ export const aandeelKlaar = (w) => w.gedaan / totaalCellen(w);
 export const fractieWerk = (w) => (w.gedaan === 0 ? 0 : w.goed / totaalCellen(w));
 
 // Eén stap: de plek van het werktuig langs elke rij (pos[i] = { along, across } of null), de snelheid (m/s), of de rig werkt en de tijd. Geeft gebeurtenissen:
-// { type: 'cel' } (er is iets bewerkt), 'tehard', 'scheef', 'klaar'.
-export function werkStap(w, pos, speed, werkt, dt) {
+// { type: 'cel' } (er is iets bewerkt), 'tehard', 'scheef', 'klaar'. bonus: machineBonus van de machine die nu rijdt (of niets).
+export function werkStap(w, pos, speed, werkt, dt, bonus = null) {
   const ev = [];
   if (w.klaar) return ev;
+  const vMax = w.vMax * (bonus && bonus.snelheid > 1 ? bonus.snelheid : 1), tol = w.tol + (bonus && bonus.tol > 0 ? bonus.tol : 0);
   let binnenAls = false;
   const rijen = w.rijen || RIJEN, len = (w.perRij || CELLEN) * CEL;
   for (let i = 0; i < rijen; i++) {
     const p = pos[i];
     if (!p) { w.laatste[i] = null; continue; }
-    const binnen = Math.abs(p.across) <= w.tol && p.along > -1 && p.along <= len + 3;
+    const binnen = Math.abs(p.across) <= tol && p.along > -1 && p.along <= len + 3;
     if (binnen) binnenAls = true;
     if (!binnen || !werkt || speed < w.vMin) { w.laatste[i] = null; continue; }
     const nu = Math.max(0, Math.min(len - 0.01, p.along));
     const van = w.laatste[i] == null || Math.abs(nu - w.laatste[i]) > 8 ? nu : Math.min(w.laatste[i], nu);
     w.laatste[i] = nu;
-    const hard = speed > w.vMax;
+    const hard = speed > vMax;
     for (let c = Math.floor(van / CEL); c <= Math.floor(nu / CEL); c++) {
       if (w.cellen[i][c]) continue;
       w.cellen[i][c] = hard ? 1 : 2;

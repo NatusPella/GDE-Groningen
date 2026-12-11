@@ -13,7 +13,8 @@ import { project, makeRunner } from './busroutes.js';
 import { busCoopStart, busCoopTik, busCoopBetaal, busCoopInstap, busCoopTeVroeg } from './coopbus.js';
 import { nieuweHalte, zieVertrek } from './buscoop.js';
 import { makeBediening, voorligger, kleeft, stoot, waardering, tevredenWoord, ritPunten, teVroegTekst } from './busbestuur.js';
-import { lijnBasis } from './lijnloon.js';
+import { lijnBasis, lijnPrestatie } from './lijnloon.js';
+import { unlockAchievement } from './achievements.js';
 
 const COACH = { name: 'bus', len: 11.5, wid: 2.55, maxSpeed: 22, accel: 2.6, brake: 9, turnRate: 1.1, color: '#2e8b6a' };
 
@@ -166,6 +167,7 @@ export default {
       else if (e.type === 'done') {
         const sat = d.ride.tevreden.sat;
         if (bc && bc.laatste) { busCoopBetaal(c.world, v, bc.laatste, sat); bc.laatste = null; } // de eindhalte heeft geen vertrek: ook die halte betalen
+        const pr = lijnPrestatie(e.score); if (pr) unlockAchievement(c.world, pr);   // van de chauffeur, in zijn eigen spel (meerijders niet)
         // loon per geplande minuut dienst plus de helft van de kaartjes (lijnloon.js, S1-norm, #1481); coopSlots: wie aan boord meedeed
         c.complete({ base: lijnBasis(e.score, d.ride.table), tip: e.score.perfect ? 15 : 0, text: `${e.score.perfect ? 'Perfecte rit!' : 'Rit gereden.'} ${tevredenWoord(sat)}.`, flawless: e.score.perfect, xp: ritPunten({ share: e.score.share, sat, haltes: d.ride.table.length }), coopSlots: bc ? bc.deelnemers.filter((s) => s !== 0) : null });
         return;

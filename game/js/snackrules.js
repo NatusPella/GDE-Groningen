@@ -23,6 +23,8 @@ export const SNACK = {
 
 export const newChain = () => ({ outlets: {}, earned: 0, spent: 0 });
 export const outletCount = (c) => Object.keys(c.outlets).length;
+// Een eigen vestiging (outlets) binnen r meter van (x, y), uit de plekken { id, x, y } (snackketen.js eigenVestigingBij).
+export const vestigingBij = (lijst, outlets, x, y, r = 60) => (lijst || []).some((s) => outlets && outlets[s.id] && Math.hypot(s.x - x, s.y - y) <= r);
 
 export const outletCost = (count) => Math.round(SNACK.baseCost * Math.pow(SNACK.costGrowth, count) / 10) * 10;
 export const upgradeCost = (level) => Math.round(SNACK.upgradeBase * Math.pow(SNACK.upgradeGrowth, level) / 10) * 10;
