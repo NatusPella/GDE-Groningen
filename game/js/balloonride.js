@@ -17,6 +17,7 @@ import { isInWater } from './util.js';
 import * as VB from './vehicle_balloon.js';
 import { driftHeading, BALLOON_MODEL } from './balloonflight.js';
 import { nearestClearSpot } from './missionplace.js';
+import { gastBallonPrompt } from './multiplayerballon.js'; // G19: een gast ziet de manden van de gastheer
 
 import { devWarn } from './devwarn.js';
 export const SPAWN_R = 450;      // m: een mand verschijnt als de speler zo dichtbij komt
@@ -121,6 +122,7 @@ export const nearestCraft = (w, x, y, r = Infinity) => {
 
 // Wat het spel toont als je bij een mand staat: { id, x, y, h, key, label, sub, ring, dim } (prompts.js), of null.
 export function balloonPrompt(w) {
+  if (w && w.coopRole === 'client') return gastBallonPrompt(w, hoofdspeler(w), PROMPT_R); // G19: de manden van wie het spel opende (multiplayerballon.js)
   if (!w || w.balloonRide || !w.balloonCrafts || !w.balloonCrafts.length) return null;
   const p = hoofdspeler(w);
   if (!p || p.inVehicle || p.swimming || p.water) return null;
@@ -311,9 +313,8 @@ export function stopBalloonRide(w, { force = false } = {}) {
   return true;
 }
 
-// Samen spelen (G17, #1460): balloonPilotLeft is weggehaald. Hij had geen aanroeper: de piloot is altijd wie het spel opende, en een gast
-// kan nog niet in een mand stappen (de manden staan in world.balloonCrafts, niet in world.vehicles waar coopbestuur.js zoekt). Valt de
-// opener weg, dan gaat zijn wereld en dus de ballon mee. De regel voor een mand zonder piloot blijft in het pure model (vehicle_balloon.js
-// pilootWeg en autoLandInvoer, scripts/ballonrit_test.mjs) voor als een gast later als passagier mee kan.
+// Samen spelen (G17, #1460): balloonPilotLeft is weggehaald. Hij had geen aanroeper: de piloot is altijd wie het spel opende. Valt de
+// opener weg, dan gaat zijn wereld en dus de ballon mee. Sinds G19 stapt een gast in als passagier (multiplayerballon.js, via coopbestuur.js
+// bestuurGebruik); stapt de piloot op de grond uit, dan stapt de gast mee uit (vehicle_balloon.js stapUit, multiplayerballon.js ballonFiguur).
 
 export const BALLOON_CEILING = BALLOON_MODEL.ceiling;

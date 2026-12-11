@@ -11,6 +11,7 @@ import { seatedOf } from './occupants.js'; // wie er op de stoelen zit (AI-passa
 import { isPassief } from './cooppvp.js'; // een medespeler eruit trekken kan alleen buiten de passieve stand (#447)
 import { trekKandidaat, openDeurVoor, openDeurVoorRol, trekPunt, deurNaam } from './vehicledoors.js'; // deur, bereik en stilstand (#459)
 import { coopVanModel } from './vehicleregister.js'; // de coöp-regel per voertuigmodel (#452, punt 14/23/24)
+import { ballonGebruik, ballonLos } from './multiplayerballon.js'; // de ballonmanden staan in world.balloonCrafts, niet in world.vehicles (G19)
 // De rechten op een eigen voertuig van een medespeler (#449) staan hier: coopbezit.js wijst naar dit bestand, niet
 // andersom, zodat er geen importkring ontstaat.
 export function magGebruiken(recht, slot, eigenaar) {
@@ -150,8 +151,15 @@ export { INSTAP_DEMPING_S } from './coopgast.js';
 export function bestuurGebruik(world, slot) {
   const l = lichaamVan(world, slot); if (!l) return { gedaan: false };
   if (bestuurt(l)) { if (!recenteDruk(world, slot) && bestuurUitstappen(world, slot)) onthoudDruk(world, slot); return { gedaan: true }; }
+  const meld = (t) => stoot(world, slot, t);
+  // G19 (#1460): in de ballonmand van wie het spel opende is E uitstappen (alleen op de grond, multiplayerballon.js)
+  if (l.inVeh && l.inVeh.isBalloon) { const u = recenteDruk(world, slot) ? { gedaan: true } : ballonGebruik(world, slot, l, meld); if (u.uit) onthoudDruk(world, slot); return u; }
   if (l.inVehicle || l.inVeh || l.water || l.state === 'dead' || world.paused && !world.coopDoorloopNu || world.coopHold) return { gedaan: false };
   if (recenteDruk(world, slot)) return { gedaan: true }; // de herhaalde E van het uitstappen: niet meteen weer in
+  // G19 (#1460): een mand vlakbij. De manden staan in world.balloonCrafts en niet in world.vehicles, dus bestuurInstappen vond er nooit
+  // een: de gast kon niet in de ballon. Hij stapt in als passagier; de brander blijft bij wie het spel opende (vehicle_balloon.js).
+  const ballon = ballonGebruik(world, slot, l, meld);
+  if (ballon.gedaan) { if (ballon.voertuig) onthoudDruk(world, slot); return ballon; }
   return bestuurInstappen(world, slot);
 }
 
@@ -187,8 +195,6 @@ export function bestuurInstappen(world, slot) {
   if (!v) {
     const vlieg = haken.vind(l.x, l.y, alle.filter((q) => (q.isHeli || q.isPlane) && !q.driver));
     if (vlieg) { stoot(world, slot, BESTUUR_TEKST.vlieg); return { gedaan: true }; }
-    const ballon = haken.vind(l.x, l.y, alle.filter((q) => q.isBalloon));
-    if (ballon) { stoot(world, slot, BESTUUR_TEKST.ballon); return { gedaan: true }; }
     // een eigen voertuig van een andere speler dat niet gedeeld is (#449)
     const gedeeld = haken.vind(l.x, l.y, alle.filter((q) => q.coopBezit && !magGebruiken(q.coopBezit.recht, slot, q.coopBezit.slot)));
     if (gedeeld) { stoot(world, slot, BESTUUR_TEKST.gedeeld); return { gedaan: true }; }
@@ -249,6 +255,7 @@ export function bestuurUitstappen(world, slot) {
 
 // De gast valt weg (verbinding kwijt, weggegaan, eruit gezet): het voertuig staat stil en de stoel is vrij.
 export function bestuurLos(world, slot) {
+  ballonLos(world, slot); // zijn plaats in een ballonmand komt vrij (G19)
   const r = rijders(world)[slot]; if (!r) return false;
   const l = lichaamVan(world, slot) || null; // geen terugval op de metgezel: die hoort bij geen plek (#502)
   zetStil(r.v);

@@ -147,6 +147,8 @@ const VOERTUIG = {
   // Medeboer bij de kudde werkt ook: E (voeren, melken) voor iedereen, de ervaring naar wie de klus deed, de bonus naar de boer.
   // heli: een vrije helikopter of een vliegtuig bestuurt een gast sinds #525 zelf (vehicleregister.js bestuur 'gast').
   trekker: WERKT, trein: DEELS, heli: WERKT,
+  // G19 (#1460): de ballon. Een gast stapt in als passagier in de mand van wie het spel opende (multiplayerballon.js); de brander blijft bij de opener.
+  ballon: DEELS,
 };
 
 // Alleen beeld, lokaal per speler en zonder netwerkbericht; daarom geen status hier (wel een regel in docs/COOP-GAST.md):
@@ -165,6 +167,7 @@ export const TOELICHTING = {
   'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
   'voertuig/politie': 'Meerijden in de politieauto van de ander mag; zelf besturen niet.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
+  'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
   'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
   'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',

@@ -19,6 +19,7 @@ import { pedId, kiesVoetgangers, voertuigId } from './coopworld.js';
 import { doorsFor } from './vehicledoors.js';
 import { DIER_MAX_SCHAAL, veiligeDierSchaal } from './dierschaal.js';
 import { devWarn } from './devwarn.js';
+import { verzamelBallonnen, codeerBallonnen, leesBallonnen } from './multiplayerballon.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
 export const EXTRA_VERSIE = 1;
@@ -71,6 +72,9 @@ export const MISC_WERKTUIGEN = 14, MISC_RIGS = 15;
 // #1476 (S2c): de maat van elk veld van tag 12 (rijen en cellen per rij, 2 bytes per veld, in dezelfde volgorde): een groot perceel heeft meer en langere
 // rijen. Nieuwe tag: een oudere gast slaat hem over en tekent vier rijen van 100 m; zonder dit stukje doet een nieuwe gast dat ook.
 export const MISC_VELDMAAT = 16;
+// G19 (#1460): de ballonmanden van de gastheer (world.balloonCrafts: plek, hoogte, brander, wie er aan boord is; multiplayerballon.js). Een gast
+// ziet de mand staan en vliegen en weet of hij zelf aan boord is. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_BALLON = 17;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -193,6 +197,9 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   st(MISC_WERKTUIGEN, codeerWerktuigen(wl), !wl.length);
   const rl = verzamelRigs();
   st(MISC_RIGS, codeerRigs(rl), !rl.length);
+  // de ballonmanden van de gastheer (G19): een leeg stukje ruimt ze bij de gast op
+  const bl = verzamelBallonnen(world, bij);
+  st(MISC_BALLON, codeerBallonnen(bl), !bl.length);
   geheugen.n++;
   return uit;
 }
@@ -888,6 +895,12 @@ export function standAanhanger(stand, nu) {
   const m = versStuk(stand, MISC_AANHANGER, nu);
   if (!m) return null;
   return m.aanhanger !== undefined ? m.aanhanger : (m.aanhanger = leesAanhanger(m.data));
+}
+// De ballonmanden van de gastheer (G19), of [] als er geen (meer) in de buurt zijn
+export function standBallonnen(stand, nu) {
+  const m = versStuk(stand, MISC_BALLON, nu);
+  if (!m) return [];
+  return m.ballonnen || (m.ballonnen = leesBallonnen(m.data));
 }
 // Alle doelen voor kaart en minimap van een gast; zonder doelenbericht (oudere host) het ene doel uit de snapshot
 export function gastDoelen(world) {

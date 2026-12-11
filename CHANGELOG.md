@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, de ballon: een medespeler stapt nu als passagier in je ballonmand als jij al in de mand staat. Hij ziet de ballon opstijgen en vliegen, zijn camera gaat mee omhoog en hij stapt met {E} uit zodra de ballon weer op de grond staat; stap jij uit, dan staat hij ook weer op de grond. Samen spelen: de brander bedient wie het spel opende; valt een passagier weg, dan komt zijn plaats vrij.
 - Samen spelen, flitspaal en omverrijden: rij je als medespeler zelf te hard langs een flitspaal, dan krijg je nu je eigen waarschuwing en daarna je eigen boete, uit je eigen geld. Wat je met je voertuig omver rijdt (een bak, een bankje) levert jou de paar euro op, niet meer wie het spel opende. Samen spelen: geldt voor ieder die zelf rijdt; wie meerijdt betaalt en krijgt niets; ieder heeft een eigen eerste waarschuwing en een eigen plafond.
 - Samen spelen, uitnodigen met het IP-adres: de wachtkamer toont je koppelcode niet meer, want je IP-adres staat erin. Kopieer de code met de knop en geef hem door; de lokale code staat achter Kopieer de lokale code. Een kamercode zie je gewoon. Samen spelen: alleen wie het spel opende ziet deze wachtkamer.
 - Samen spelen, filmpjes: lange scènes, zoals het einde van de botsautomissie op de kermis, komen nu ook bij je medespelers aan. Ze waren te groot voor de verbinding en vielen bij een medespeler weg. Samen spelen: geldt voor elke speler; de scène gaat kleiner en in grotere stukken over de lijn.

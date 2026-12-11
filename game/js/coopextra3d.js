@@ -11,7 +11,7 @@ import { buildWildlifeMesh3D, animateWildlifeMesh3D } from './wildlife.js';
 import { buildAnimalModel } from './animalmodels.js';
 import { getTrafficControllers, updateTrafficLights } from './trafficlights.js';
 import { breakPropByKey, restorePropByKey, isPropBroken } from './breakables.js';
-import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger } from './coopextra.js';
+import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger, standBallonnen } from './coopextra.js';
 import { buildAtmTrailer } from './introkitchen3d.js';
 import { SPIKE_SPAN, SPIKE_DEPTH } from './roadshards.js';
 import { getMovableBridges, BRIDGE_TIMING } from './movablebridges.js';
@@ -29,6 +29,7 @@ import { propGeometry } from './propmodels3d.js';
 import { buildHayWagon, setWagonBales, buildFallenBale, buildChurnGroup, buildSchoolKid, buildSoupPot, releaseRideProp } from './sidejobprops3d.js';
 import { hoofdspeler } from './spelersregister.js';
 import { devWarn } from './devwarn.js';
+import { gastBallonnenTik } from './multiplayerballon.js'; // de ballonmanden van de gastheer (G19)
 import { lieLift } from './ragdollrest.js';
 
 const EEND = ['drake', 'hen', 'swan', 'goose'];
@@ -516,6 +517,7 @@ export function syncExtra(world, dt) {
   const ns = syncGastStunt(world), np = syncGastPunten(world), nr = syncGastRekwisieten(world);
   const ng = syncGastDuif(world, dt);
   syncGastAanhanger(world, dt);
+  try { const st = world.coopExtra, nu = world.time || 0, n = world.coopNet; gastBallonnenTik(world, st && standVers(st, nu) ? standBallonnen(st, nu) : [], n && n.session ? n.session.slot : null, dt); } catch (e) { devWarn('coopextra3d', e); } // G19: de manden van de gastheer staan en vliegen ook bij de gast
   let doodDier = 0; for (const e of dieren.values()) if (e.a.dead) doodDier++;
   world.coopExtraDbg = { ligt: r.ligt, wapen: r.wapen, vecht: r.vecht, wereld: nw, sprekers: losSprekers.size, doodDier }; // voor de testbank
   world.coopExtraMeshes = [r.echt, nd, stand0(world), ns, np, kermisAan ? 1 : 0, nr, ng ? 1 : 0]; // voor de testbank: [voetgangers met hun echte uiterlijk, dieren, kapotte objecten, stuntdingen, punten, kermis, tijdelijke rekwisieten, de duif van de gastheer]

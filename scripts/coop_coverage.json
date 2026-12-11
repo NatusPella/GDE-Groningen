@@ -922,7 +922,8 @@
     "airguide*",
     "airprofile",
     "sailline",
-    "balloonride"
+    "balloonride",
+    "multiplayerballon"
    ],
    "eigenaar": "wereld",
    "gast": "E bij een vrij voertuig: je stapt in als bestuurder of bijrijder; Y geeft het stuur; schade en politie zijn van de bestuurder. De luchtroute-HUD (airguide, airguidecard) en de vaarlijn zijn lokaal per speler: elke speler ziet zijn eigen route, er gaat niets over het net. De radiozender in een gedeeld voertuig kiest de bestuurder (radiogroup.js).",
@@ -930,6 +931,7 @@
    "wegval": "De bestuurder valt weg: het voertuig wordt vrij of de bijrijder krijgt het stuur; niets blijft hangen.",
    "test": [
     "scripts/coopbestuur_test.mjs",
+    "scripts/multiplayerballon_test.mjs",
     "scripts/coopmeerijden_test.mjs",
     "scripts/coopboot_test.mjs",
     "scripts/coopvoertuigen_test.mjs",
