@@ -24,6 +24,7 @@
   const A = await import(root + 'game/js/actoranim.js');
   const G = await import(root + 'game/js/cutscenegrip.js');
   const { DECOR_MAKERS } = await import(root + 'game/js/storyprops.js');
+  const P = await import(root + 'game/js/models3d_people.js');
   await MP.loadModularPeople(root + 'game/models/mensen/');
 
   const sheetNaam = q.get('sheet') || 'klembord';
@@ -36,6 +37,10 @@
     voorwerpen: [C('briefje', 'briefje', 'idle'), C('briefje praten', 'briefje', 'talk'), C('koffer', 'koffer', 'idle'), C('koffer lopen', 'koffer', 'walk', { speed: 1.4 }),
       C('tas', 'tas', 'idle', { female: true }), C('theekop', 'theekop', 'idle'), C('theekop zitten', 'theekop', 'idle', { seated: true }), C('doos', 'doos', 'idle'),
       C('stempel', 'stempel', 'idle'), C('kaart', 'kaart', 'talk'), C('klembord dichtbij', 'klembord', 'talk', { view: 'close' }), C('briefje dichtbij', 'briefje', 'idle', { view: 'close' })],
+    // richten (bc6cf1950, scorekaart personages punt 6): de romp rechtop, de kolf aan de schouder; van opzij en schuin
+    richten: [C('pistool zij', null, 'aim', { weapon: 'pistol', view: 'side' }), C('shotgun zij', null, 'aim', { weapon: 'shotgun', view: 'side' }), C('jachtgeweer zij', null, 'aim', { weapon: 'jachtgeweer', view: 'side' }), C('jachtgeweer vrouw zij', null, 'aim', { weapon: 'jachtgeweer', view: 'side', female: true }),
+      C('pistool', null, 'aim', { weapon: 'pistol' }), C('shotgun', null, 'aim', { weapon: 'shotgun' }), C('jachtgeweer', null, 'aim', { weapon: 'jachtgeweer' }), C('shotgun vrouw', null, 'aim', { weapon: 'shotgun', female: true }),
+      C('shotgun schouder', null, 'aim', { weapon: 'shotgun', view: 'shoulder' }), C('jachtgeweer schouder', null, 'aim', { weapon: 'jachtgeweer', view: 'shoulder' }), C('shotgun vrouw schouder', null, 'aim', { weapon: 'shotgun', view: 'shoulder', female: true }), C('pistool van voren', null, 'aim', { weapon: 'pistol', view: 'front' })],
   };
   const CELLEN = SHEETS[sheetNaam];
   if (!CELLEN) throw new Error('onbekend blad ' + sheetNaam);
@@ -57,19 +62,24 @@
     const m = MP.buildModularPerson(o.seed || 1001 + i * 13, { female: !!o.female, nominal: true });
     if (o.left) m.userData.qLeft = true;
     sc.add(m);
-    const prop = DECOR_MAKERS[kind]();
-    sc.add(prop);
+    const prop = kind ? DECOR_MAKERS[kind]() : null;
+    if (prop) sc.add(prop);
     let plan = null;
-    for (let f = 0; f < 50; f++) {
+    if (o.weapon) {
+      for (let f = 0; f < 30; f++) P.animatePersonWalk(m, 0, 1 / 60);
+      P.setHeldWeapon(m, o.weapon);
+      for (let f = 0; f < 60; f++) { P.animatePersonWalk(m, 0, 1 / 60); P.applyAttackPose(m, null, 5, true); }
+    } else for (let f = 0; f < 50; f++) {
       const seated = !!o.seated;
       A.animateActor(m, { anim, speed: o.speed || 0, gaze: 0, t: f / 60, dt: 1 / 60, seated });
       m.updateMatrixWorld(true);
       plan = G.applyCarry(m, prop, kind, m.rotation.y, { seated });
     }
-    m.updateMatrixWorld(true); prop.updateMatrixWorld(true);
+    m.updateMatrixWorld(true); if (prop) prop.updateMatrixWorld(true);
     // de camera: schuin van voren rechts (de rechterhand), van opzij, recht van voren of dichtbij op de hand
     const hand = G.palmOf(m, plan && plan.hands[0] ? plan.hands[0].side : 'R');
-    const VIEWS = { q34: [2.1, 1.55, 1.5, 0, 1.0, 0], side: [0.2, 1.3, 2.6, 0.2, 1.0, 0], front: [2.6, 1.4, 0.1, 0, 1.0, 0], close: [hand.x + 0.75, hand.y + 0.3, hand.z + 0.6, hand.x, hand.y, hand.z] };
+    const sh = m.userData.qRig ? m.userData.qBones[m.userData.qIdxBy.UpperArmR].getWorldPosition(new THREE.Vector3()) : hand;
+    const VIEWS = { shoulder: [sh.x + 0.2, sh.y + 0.25, sh.z + 0.9, sh.x + 0.25, sh.y - 0.05, sh.z], q34: [2.1, 1.55, 1.5, 0, 1.0, 0], side: [0.2, 1.3, 2.6, 0.2, 1.0, 0], front: [2.6, 1.4, 0.1, 0, 1.0, 0], close: [hand.x + 0.75, hand.y + 0.3, hand.z + 0.6, hand.x, hand.y, hand.z] };
     const v = VIEWS[o.view || 'q34'];
     const cam = new THREE.PerspectiveCamera(o.view === 'close' ? 40 : 34, CW / CH, 0.05, 200);
     cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.updateProjectionMatrix();
@@ -78,7 +88,9 @@
     ctx.drawImage(renderer.domElement, px, py);
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(px, py, CW, 22);
     ctx.fillStyle = '#fff'; ctx.font = '15px monospace'; ctx.fillText(label + (plan ? ' (' + plan.style + ')' : ''), px + 6, py + 16);
-    rapport.push({ i, label, style: plan && plan.style, grip: m.userData.qGrip || false });
+    const lean = MP.modularLean ? MP.modularLean(m) : null;
+    if (lean) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(px, py + CH - 22, CW, 22); ctx.fillStyle = '#fff'; ctx.fillText(`romp ${lean.trunk.toFixed(1)} gr, hoofd ${lean.head.toFixed(1)} gr`, px + 6, py + CH - 6); }
+    rapport.push({ i, label, style: plan && plan.style, grip: m.userData.qGrip || false, lean });
   }
   window.rapport = rapport;
   window.neem = () => uit.toDataURL('image/png');
