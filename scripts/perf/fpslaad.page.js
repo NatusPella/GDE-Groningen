@@ -38,6 +38,7 @@ for (let i = 0; i < 60; i++) {
   await sleep(500);
 }
 let skipOn = true;
+let opwarmMs = null, opwarmRij = null; // G21: de wachttijd op de opwarmrij in de binnenfase
 const skipper = setInterval(() => { try { if (skipOn && cine.isCinematicActive()) cine.skipAllCinematics(); } catch (e) { /* geen film */ } }, 100);
 for (let i = 0; i < 25 && w.paused; i++) { tapKey(' ', 'Space'); await sleep(700); }
 const startScreen = document.getElementById('start-screen'); if (startScreen) startScreen.style.display = 'none';
@@ -193,6 +194,8 @@ await phase('binnen', 14, async () => {
     // de opwarm van de set laten aflopen, dan het filmpje starten en de overgang (zwart, kamer opbouwen) voorbij laten gaan
     const PW = await imp('scene3d/prewarm3d').catch(() => null);
     const t0 = performance.now(); while (PW && PW.prewarmQueued && PW.prewarmQueued() && performance.now() - t0 < 12000) await sleep(200);
+    // G21 (#1460): hoe lang de binnenfase op de opwarmrij wachtte (12000 = de rij liep niet leeg) en wat er nog in stond
+    opwarmMs = Math.round(performance.now() - t0); opwarmRij = PW && PW.prewarmStats ? PW.prewarmStats() : null;
     skipOn = false;
     c.CH.playScript(w, c.e.def, { lines: c.e.lines, duration: c.e.duration, anchor: c.anchor, cine: { id: 'fpslaad-binnen' } });
     for (let i = 0; i < 40 && !cine.isCinematicActive(); i++) await sleep(100);
@@ -202,7 +205,7 @@ await phase('binnen', 14, async () => {
     while (performance.now() - t1 < 12000) { try { rc = sc.readyCounts(w); } catch (er) { rc = null; } if (!rc || (rc.data || 0) + (rc.gpu || 0) + (rc.lod || 0) + (rc.near || 0) === 0) break; await sleep(200); }
     await sleep(1500);
   },
-  note: () => ({ cineActive: cine.isCinematicActive() }),
+  note: () => ({ cineActive: cine.isCinematicActive(), opwarmMs, opwarmRij }),
 });
 
 done = true; clearInterval(skipper);
