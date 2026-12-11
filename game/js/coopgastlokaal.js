@@ -11,7 +11,7 @@ import { gastGebruik, gastBus, gastTrein, gastZit } from './coopnet.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
 import { isShopOpen } from './shopui.js';
-import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets } from './coopgast.js';
+import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets, keuzePaneel } from './coopgast.js';
 import { gastWapenTik } from './coopwapen.js';
 import { openerNaam } from './coopplayers.js';
 import { updateActivitiesGast, tryActivityInteractGast } from './activities.js';
@@ -33,7 +33,7 @@ import { devWarn } from './devwarn.js';
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
 function gastPaneel(world, input) {
-  const paneel = world.coopScene && world.coopScene.paneel;
+  const paneel = (world.coopScene && world.coopScene.paneel) || keuzePaneel(world.coopKeuze, Number(world.time) || 0); // G17: ook een stemming van een meerkeuzebaan
   const k = paneelToets(input, paneel);
   const ev = k && paneelEvent(k, paneel);
   const n = world.coopNet;

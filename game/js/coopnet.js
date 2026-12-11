@@ -64,7 +64,7 @@ import { getSettings } from './settings.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } from './multiplayerwedstrijd.js';
 import { wedKaartTik } from './coopwedstrijd3d.js';
-import { bijbaanStart, bijbaanBeloning, bijbaanEind, bijbaanHelpers, bijbaanHostTik, bijbaanGastTik, bijbaanGastReset, bijbaanGastStop, bijbaanHandleGast, bijbaanHandleHost, bijbaanVoorNieuwe, bijbaanWeg, bijbaanHostMee, bijbaanAantal, zetBijbaanHaken } from './coopbijbaan.js';
+import { bijbaanStart, bijbaanBeloning, bijbaanEind, bijbaanHelpers, bijbaanStemmers, bijbaanHostTik, bijbaanGastTik, bijbaanGastReset, bijbaanGastStop, bijbaanHandleGast, bijbaanHandleHost, bijbaanVoorNieuwe, bijbaanWeg, bijbaanHostMee, bijbaanAantal, zetBijbaanHaken } from './coopbijbaan.js';
 import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent, passiefVanEvent, leesPassief, leesPassiefVan, pvpSchadeEvent, isPassief, pvpAanDeGang, PVP_TEKST } from './cooppvp.js'; // passieve stand en spelers tegen elkaar (#447)
 import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
@@ -285,7 +285,7 @@ function endCoop(world) {
   world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
-  world.coopMeld = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; // (#291, #434)
+  world.coopMeld = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopBijbaanStemmers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; // (#291, #434)
   world.coopTreinMeld = null; world.coopTrein = null; world.coopTreinDeur = false; world.coopTreinWaak = false; world.coopTreinWalk = null; world.coopTreinWalkMeld = null; // de treinpassagier-haak, -stand, de deuren/waak en de looppositie van de conducteur horen bij de sessie (#492)
   world.coopVraag = null; world.coopStem = null; world.coopStemBeantwoord = null; world.coopKeuze = null; world.coopMoeilijkheidVoorstel = null; world.coopVerzoek = null; world.coopCheatsOk = false; // gezamenlijke keuzes (#452, #686, #1169)
   world.coopBezit = null; world.coopBezitVraag = null; // eigen voertuigen meenemen en delen (#449)
@@ -425,10 +425,12 @@ export function startHost(world, info, opts = {}) {
   world.coopBijbaanAantal = (owner) => bijbaanAantal(world, owner); // met hoeveel spelers loopt de baan? Voor de groepsbonus (#492)
   world.coopHelpers = () => bijbaanHelpers(world); // waar de meespelers staan, voor ophalen en afgeven te voet
   world.coopBijbaanHelpers = (owner) => bijbaanHelpers(world, owner); // hetzelfde voor de eigen baan van een gast (#492)
+  world.coopBijbaanStemmers = (owner) => bijbaanStemmers(world, owner); // G17: wie bij een meerkeuzebaan meestemt (J gezegd, verbonden)
   world.coopVraag = (soort, tekst, naAkkoord, naNee) => stemStart(world, soort, tekst, naAkkoord, naNee); // een tijdsprong vraagt akkoord van alle anderen (#452)
   // #686: een verhaal-keuze is van de groep: de host opent de stemming en de gasten stemmen met hun cijfertoets
   // (paneel-bericht); de keuze van de meerderheid wint, gelijkspel beslist de stem van de opener.
-  world.coopKeuzeBegin = (opties, tekst, fallback = -1) => keuzeStemStart(world, opties, tekst, fallback);
+  // G17 (#1460): een bijbaan met meerkeuze laat alleen wie J zei meestemmen (opts.slots) en geeft meer tijd (opts.sec).
+  world.coopKeuzeBegin = (opties, tekst, fallback = -1, opts = null) => keuzeStemStart(world, opties, tekst, fallback, opts);
   world.coopKeuzeAntwoord = (index) => { const n0 = world.coopNet; return !!(n0 && n0.keuzeStem && stemKeuzeAntwoord(n0.keuzeStem, 0, index)); };
   world.coopKeuzeTik = (dt) => keuzeStemTikHost(world, dt);
   world.coopKeuzeStop = () => { const n0 = world.coopNet; if (n0) n0.keuzeStem = null; return true; };
@@ -1102,12 +1104,14 @@ function stemTikHost(world, n, dt) {
 // ---- een verhaal-keuze van de groep (#686): de host telt de stemmen van alle spelers; de meerderheid wint en
 // bij een gelijkspel beslist de stem van de opener (plek 0). Wie niet antwoordt telt niet mee; zonder stemmen
 // valt de keuze terug op de standaardkeuze van de ronde (stagechoice.js).
-function keuzeStemStart(world, opties, tekst, fallback = -1) {
+function keuzeStemStart(world, opties, tekst, fallback = -1, opts = null) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return null;
   if (n.keuzeStem) return null;
-  const gasten = verbondenGasten(n);
+  const alleen = opts && Array.isArray(opts.slots) ? new Set(opts.slots) : null; // G17: alleen de deelnemers van een bijbaan
+  const gasten = verbondenGasten(n).filter((s) => !alleen || alleen.has(s));
   if (!gasten.length) return null; // alleen: de keuze is gewoon van de opener, stagechoice kiest direct
-  const st = stemKeuzeBegin((n.keuzeTeller = (n.keuzeTeller | 0) + 1), opties, [0, ...gasten], { fallback, tekst });
+  const sec = opts && Number.isFinite(opts.sec) ? Math.max(1, Math.min(30, opts.sec)) : undefined;
+  const st = stemKeuzeBegin((n.keuzeTeller = (n.keuzeTeller | 0) + 1), opties, [0, ...gasten], { fallback, tekst, ...(sec ? { sec } : {}) });
   if (!st.opties.length) return null;
   n.keuzeStem = st;
   n.keuzeStemSinds = Number(world.time) || 0;
@@ -1528,9 +1532,11 @@ export function handleEvent(world, body, van = 0) {
       if (!n || n.role !== 'client') return false;
       const q = leesStemEvent(body); if (!q) return false;
       if (q.soort === 'keuze') { // #686: de gast ziet de opties en stemt met zijn cijfertoets
-        world.coopKeuze = { id: q.id, opties: q.opties, tekst: q.tekst, rest: q.rest, eigen: null, uitslag: null };
+        world.coopKeuze = { id: q.id, opties: q.opties, tekst: q.tekst, rest: q.rest, eigen: null, uitslag: null, tot: (Number(world.time) || 0) + q.rest + 2 };
         world.coopStem = null; world.coopUitnodiging = null;
-        if (world.addMessage) world.addMessage(KEUZE_TEKST.stem(openerNaam(world.coopRoster, true), q.opties), Math.min(8, q.rest));
+        // G17: buiten een scène (een meerkeuzebaan) staat de vraag nergens anders, dus komt hij voor de opties in de melding
+        const vraag = !world.coopScene && q.tekst ? `${q.tekst} ` : '';
+        if (world.addMessage) world.addMessage(vraag + KEUZE_TEKST.stem(openerNaam(world.coopRoster, true), q.opties), Math.min(vraag ? 12 : 8, q.rest));
         return true;
       }
       if (q.ik) { world.coopStem = null; world.coopStemBeantwoord = q.id; if (world.coopVerzoek) world.coopVerzoek.gezien = true; return true; } // mijn eigen voorstel: ik tel als ja

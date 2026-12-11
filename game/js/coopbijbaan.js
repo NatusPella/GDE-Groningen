@@ -418,6 +418,14 @@ export function bijbaanHelpers(world, owner = 0) {
   return uit;
 }
 
+// G17 (#1460): wie stemt mee bij een meerkeuzebaan? De verbonden gasten die J zeiden, zonder de eigenaar van de baan zelf (die stemt
+// met zijn eigen toetsen). Alleen bij de host; leeg zonder lopende baan.
+export function bijbaanStemmers(world, owner = 0) {
+  const n = world.coopNet, st = staatVan(n, owner);
+  if (!n || n.role !== 'host' || !actief(st)) return [];
+  return deelnemers(st, verbondenSet(world)).filter((s) => s >= 1 && s !== (owner | 0));
+}
+
 // De host antwoordt op Meedoen? bij een baan die een gast startte (J of N). Geeft true als het antwoord telde.
 export function bijbaanHostAntwoord(world, ja, owner = 0) {
   const n = world.coopNet, st = n && n.role === 'host' && staatVan(n, owner);

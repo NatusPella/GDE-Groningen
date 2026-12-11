@@ -43,6 +43,13 @@ export function paneelEvent(toets, paneel) {
   if (Number.isFinite(v)) ev.v = Math.max(0, Math.min(1, v));
   return ev;
 }
+// G17 (#1460): een keuze-stemming buiten een scène (een meerkeuzebaan) heeft geen paneel in het scènebericht. Zolang de gast nog niet
+// stemde en de stemming loopt, nemen de cijfertoetsen van de opties dan als stem: een paneel met alleen die toetsen. Anders null.
+export function keuzePaneel(keuze, nu = 0) {
+  if (!keuze || keuze.uitslag != null || keuze.eigen != null || !Array.isArray(keuze.opties) || !keuze.opties.length) return null;
+  if (Number.isFinite(keuze.tot) && Number.isFinite(nu) && nu > keuze.tot) return null; // een stemming die nooit een uitslag kreeg houdt de toetsen niet vast
+  return { soort: 'keuze', toetsen: keuze.opties.map((_, i) => String(i + 1)) };
+}
 // De eerste toets van het paneel die deze gast indrukte (dezelfde vorm als world.input, zonder DOM)
 export function paneelToets(input, paneel) {
   if (!input || !paneel || !Array.isArray(paneel.toetsen) || !input.wasPressed) return null;
