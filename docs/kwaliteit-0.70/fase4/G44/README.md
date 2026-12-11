@@ -28,6 +28,37 @@ tekstballonnen (geen nieuwe TTS), en alles schaalt terug bij lage fps.
 - Kroegmuziek: één stem tegelijk (een eigen element zoals de fietsspeaker), alleen binnen 55 m van een open kroeg.
 - Koeien: alleen een ander doel bij het kiezen van een nieuw doel; geen extra dieren of werk per beeld.
 
+## Gepaarde meting (fps)
+
+`node scripts/perf/run.mjs` met `PERF_ONLY=r46 PERF_R46='base;off:levendig'` (10 rondes van 6 s, één Electron, de varianten wisselen in
+hetzelfde proces; `?perfoff=levendig` zet herkenning, dressing, groepjes bij zaken, kroegmuziek en het verkeersritme uit). Wandeling door de
+binnenstad om 14.00 uur, preset hoog, machine belast (CPU 65% voor de run, een andere Electron draaide). Verschil = uit min aan, per ronde gepaard:
+
+| ms per beeld | aan (base) | uit | verschil | "lower in" (r46pair) |
+|---|---|---|---|---|
+| rAF-callback (cb) | 30,84 | 31,84 | +0,99 ± 1,62 | 4 van 10 |
+| hoofdthread (main) | 34,95 | 35,99 | +1,04 ± 1,87 | 3 van 10 |
+| beeldinterval (avg) | 46,90 | 47,23 | +0,33 ± 0,93 | 4 van 10 |
+| GPU (gpuq) | 30,25 | 29,65 | -0,60 ± 0,99 | 6 van 10 |
+
+Geen meetbare kosten: alle verschillen liggen binnen de spreiding. Niet gemeten: de nacht (kroegmuziek, groepjes bij kroegen) en het
+platteland. Een eerdere run (8 rondes) was ongeldig: `livingworld.js` miste de import van `perfOff` en gooide elk beeld een fout (gevonden in
+beeld, hersteld, `venuelife_test` toetst het nu).
+
+## In beeld (Electron, `node scripts/qa/levendig_beeld.mjs`)
+
+Alle controles van het script groen: dressing op de Grote Markt en de Vismarkt gebouwd, 4 mensen in groepjes bij kroegen op vrijdagnacht,
+5 bij een snackbar om 3.10 uur zaterdagnacht, een herkenningsregel. De stadsstand en de herkenningsballon zijn door het script gezet (de stad
+als na het hele verhaal, de ballon met de echte regels van `worldecho.js`); groepjes en verkeer komen van het spel zelf.
+
+- `herkenning-vismarkt.jpg`: een voorbijganger roept "Tammo! Wind tegen, beide kanten op, hè!".
+- `dressing-vismarkt-kraam-bord.jpg`: de soepkraam en het bord van de snackwagen op de Vismarkt.
+- `nacht-snackbar-na-sluitingstijd.jpg`: een groepje voor de frituur om 3.10 uur.
+- `nacht-groepjes-kroeg.jpg`: vrijdag 23.30 uur, mensen voor de zaken in de straat.
+
+Nog niet bekeken: de poster op de Grote Markt (gebouwd, niet goed in beeld), de kroegmuziek (niet gehoord), de koeien bij melktijd, de
+kerkgroepjes en wat een gast ziet.
+
 ## Samen spelen
 
 De wereld is van wie het spel opende (de gastheer).

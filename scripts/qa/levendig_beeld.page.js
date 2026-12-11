@@ -88,13 +88,15 @@ try {
     w.calendar.day = 2; uur = 3.15;
     const s = snacks[0];
     // met de rug naar de snackbar: een groepje verschijnt alleen buiten beeld (isSpawnHidden), daarna omdraaien
-    await sta(s.x + 35, s.y + 30, kijkNaar(s.x + 35, s.y + 30, s.x, s.y) + Math.PI, 1000);
+    const o = (map.findOpenSpawn && map.findOpenSpawn(s.x + 30, s.y + 20, 30)) || { x: s.x + 30, y: s.y + 20 };
+    await sta(o.x, o.y, kijkNaar(o.x, o.y, s.x, s.y) + Math.PI, 1000);
     let bij = 0;
     for (let i = 0; i < 40; i++) { bij = w.pedestrians.filter((q) => q.venueGroup && Math.hypot(q.x - s.x, q.y - s.y) < 16).length; if (bij >= 2) break; await sleep(500); }
     uit.tellingen.snack = bij;
     check('na sluitingstijd: volk bij de snackbar', bij >= 2, bij);
     const g = w.pedestrians.find((q) => q.venueGroup && Math.hypot(q.x - s.x, q.y - s.y) < 16);
-    if (g) await sta(g.x + 9, g.y + 7, kijkNaar(g.x + 9, g.y + 7, g.x, g.y), 1500);
+    const z = g ? (map.findOpenSpawn && map.findOpenSpawn(g.x + 8, g.y + 6, 12)) || { x: g.x + 8, y: g.y + 6 } : o;
+    await sta(z.x, z.y, kijkNaar(z.x, z.y, g ? g.x : s.x, g ? g.y : s.y), 1500);
     await shot('nacht-snackbar');
   }
   // --- de herkenning: een voorbijganger roept je na (de ballon met de echte regels, de stappen tot en met M06 gedaan) ---
@@ -117,6 +119,6 @@ try {
   uit.fouten.push('script: ' + (e && e.stack ? e.stack : e));
 }
 clearInterval(skipper);
-console.log('[perf-script] ' + JSON.stringify(uit));
+console.error('[perf-script] ' + JSON.stringify(uit)); // console.error: alleen die komt in het log van Electron
 await sleep(500);
 window.close();
