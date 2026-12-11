@@ -25,7 +25,7 @@ OMA TRIJNTJE (telefoon): Het is van vijf mensen. Ik hield alleen de pan vast. [N
 (regie: een tweede wagen op een tweede plek. Tammo kijkt vanaf de overkant toe hoe iemand anders het luik opendoet.)
 TAMMO: Iemand anders doet jouw luik open. Dat voelt vreemd. [NIEUW]
 TESSA: Het voelt als een bedrijf. [NIEUW]
-TAMMO: Valt mie nait of. [NIEUW]
+TAMMO: Valt me niet tegen. [NIEUW]
 
 ## [S75] Rang 6, Baas van het Snackimperium: vijf wagens – Stad – telefoon
 (regie: Jelle belt, niet appt, en doet alsof dat gewoon is. Tessa zet hem op de speaker.)

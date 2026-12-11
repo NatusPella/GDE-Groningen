@@ -61,7 +61,7 @@ TAMMO: Ik heb hem! [NIEUW]
 JELLE: Er zitten duiven op mijn mand. Mijn juristen hebben duiven niet voorzien. [NIEUW]
 JELLE: Dat boek is mijn plan: de haven, de bloem, de jury, de mosterd. Lezen mag. Stoppen niet. Foar mem. [NIEUW]
 TESSA: Dat gaan we proberen. [NIEUW]
-TAMMO: Doe bist schier. [BEHOUDEN]
+TAMMO: Jij bent mooi. [NIEUW]
 
 ## [M12.4] Het staat niet in het rooster: outro – Waddenkust, Eemshaven, helidek – helikopter
 (regie: de heli staat op het helidek van de Eemshaven. In de aktetas ligt een boek met acht bladzijden, elk met een plakje salami erop getekend. Bij elk plakje staat in de kantlijn "Foar mem", met een hartje.)

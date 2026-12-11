@@ -12686,11 +12686,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Doe bist schier.",
-     "tag": "BEHOUDEN",
+     "text": "Jij bent mooi.",
+     "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },
@@ -27608,11 +27607,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Valt mie nait of.",
+     "text": "Valt me niet tegen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },

@@ -10,7 +10,7 @@
 #   node scripts/tts_banter_lines.mjs && python3 scripts/tts_banter.py [max_lines] [budget_usd]
 import json, os, sys, subprocess, urllib.error, wave, time, threading
 from concurrent.futures import ThreadPoolExecutor
-from gemini_tts import usage, speak, tries, check, current, load_log, save_log, logged, say_of, SAMPLE_RATE
+from gemini_tts import usage, speak, tries, check, current, load_log, save_log, logged, say_of, SAMPLE_RATE, LANG
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(REPO, 'game', 'audio', 'voicelines', 'banter')
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12'
@@ -39,7 +39,8 @@ stop = threading.Event()
 
 def job(l):
     dst = f"{OUT}/{l['file']}"
-    if current(log, f"{l['speaker']}|{l['text']}", dst):
+    # the language is part of "current": Tammo's Gronings banter is re-recorded in Dutch (owner 11-12, #357)
+    if current(log, f"{l['speaker']}|{l['text']}", dst, l.get('lang', LANG)):
         return l, 'skip', duration(dst), None
     if stop.is_set():
         return l, 'SKIPPED (budget)', None, None
@@ -73,7 +74,7 @@ man = json.load(open(man_path, encoding='utf-8')) if os.path.exists(man_path) el
 log = load_log(OUT)
 u0 = usage()
 res = []
-todo = sum(1 for l in lines if not current(log, f"{l['speaker']}|{l['text']}", f"{OUT}/{l['file']}"))
+todo = sum(1 for l in lines if not current(log, f"{l['speaker']}|{l['text']}", f"{OUT}/{l['file']}", l.get('lang', LANG)))
 print(f'{len(lines)} lines, {todo} to record, budget ${budget:.2f}')
 done = 0
 with ThreadPoolExecutor(4) as ex:

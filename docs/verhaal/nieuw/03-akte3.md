@@ -47,7 +47,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte3
 | **Verloop** | 1) Dijkstra landt in Lauwersoog ("Dit stond niet in het rooster."). 2) Autopilot: UMCG, lunch afleveren op de H. 3) Autopilot oost naar de Dollard. 4) Tessa houdt de heli stil, Tammo hangt aan de lier naast de mand, stapt erin en snijdt de aktetas los. 5) Terugvliegen. **Falen:** te dicht bij de mand (valt weg): "Sikkom." met respawn op het platform. |
 | **Leuk-element / uitdaging** | de enige missie met een heli in dit deel; Tammo's hoogtevrees; precies stil houden |
 | **Reizen** | 80 km in totaal: autopilot en een scène; de heli is het reisalternatief |
-| **Romantiek (5/10)** | Tessa vraagt: "Wil je hangen?" Tammo: "…Ja. Dank je dat je het vraagt." Later zegt hij tegen de ballon: "Doe bist schier." |
+| **Romantiek (5/10)** | Tessa vraagt: "Wil je hangen?" Tammo: "…Ja. Dank je dat je het vraagt." Later zegt hij tegen de ballon: "Jij bent mooi." |
 | **Plot** | het koopboek: acht plakjes (standplaatsen, vet, eieren, zout, haven, bloem en jury, mosterd, de bewaarder); bij de laatste: "notaris, 28 augustus" |
 | **Gevolg / haak** | Dijkstra: "Die Fries is geland in een weiland bij Winschoten. Tussen de koeien." Het koopboek noemt container 4471 in de Eemshaven. |
 | **Behouden / nieuw** | scènes grotendeels BEHOUDEN; Dijkstra belt niet langer via de radio; Rotor Roelf belt per telefoon |

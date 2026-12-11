@@ -7,7 +7,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { BANTER, REACTIONS, SPEAKERS } from '../game/js/banterlines.js';
-import { DUO, styleOf } from './tts_cast.mjs';
+import { DUO, langOf, styleOf } from './tts_cast.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = [];
@@ -16,7 +16,7 @@ const add = (base, n, [s, text, tag = 'casual, conversational']) => {
   if (!speaker) throw new Error(`${base}: unknown speaker ${s}`);
   const hash = crypto.createHash('sha1').update(speaker + '|' + text).digest('hex').slice(0, 6);
   const c = DUO[speaker];
-  out.push({ file: `${base}_${n}_${s.toLowerCase()}_${hash}.mp3`, speaker, text, tag, voice: c.voice, who: c.who, style: styleOf(c.who, tag, c.accent) });
+  out.push({ file: `${base}_${n}_${s.toLowerCase()}_${hash}.mp3`, speaker, text, tag, voice: c.voice, who: c.who, lang: langOf(c.accent), style: styleOf(c.who, tag, c.accent) });
 };
 const ids = new Set();
 for (const ex of BANTER) {

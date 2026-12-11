@@ -14,9 +14,11 @@ export const TTS_LANG = 'gro';
 export const GRO_ACCENT = 'spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent';
 export const ACCENT = GRO_ACCENT;
 
-// Tammo's dialect style may swap a Dutch word for its Gronings one ("Mien droom"); that is wanted.
+// Tammo speaks plain Dutch (owner 11-12, #357): what he says is his written text (lang 'own'), with
+// no Gronings spoken text and no dialect accent; his Gronings sometimes came out sounding Frisian.
+export const TAMMO_ACCENT = 'spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent';
 export const DUO = {
-  Tammo: { voice: 'Orus', who: 'dry, deadpan man in his thirties', accent: 'spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark' },
+  Tammo: { voice: 'Orus', who: 'dry, deadpan man in his thirties', accent: TAMMO_ACCENT },
   Anita: { voice: 'Callirrhoe', who: 'Nederlandse vrouw, lacherig en ad rem', accent: 'spoken in standard Dutch, clear and light, without a regional accent' },
 };
 

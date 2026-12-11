@@ -27,7 +27,7 @@ export const SNACK_MOMENTS = [
   { id: 'snack-rang5-teambaas', rang: 5, regels: [
     ['T', 'Iemand anders doet jouw luik open. Dat voelt vreemd.'],
     ['A', 'Het voelt als een bedrijf.'],
-    ['T', 'Valt mie nait of.'],
+    ['T', 'Valt me niet tegen.'],
   ] },
   { id: 'snack-rang6-imperium', rang: 6, regels: [
     ['Jelle Terpstra', 'Vijf wagens. Dat is bijna een formulier.'],
