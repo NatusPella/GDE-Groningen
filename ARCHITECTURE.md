@@ -1863,7 +1863,7 @@ The vision in one place: `docs/MULTIPLAYER-VISIE.md`.
 
 ## Story
 
-The story "Alles voor één eierbal" (docs/verhaal/nieuw/00-OVERZICHT.md: one
+The story "Een zomer in Grunn" (#1399; STORY_TITLE in logo.js; docs/verhaal/nieuw/00-OVERZICHT.md: one
 Groningen summer, the last two weeks of August, epilogue in September) is
 data plus a director:
 

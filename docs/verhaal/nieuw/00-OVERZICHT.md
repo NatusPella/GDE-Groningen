@@ -1,4 +1,4 @@
-# Het nieuwe verhaal: "Alles voor één eierbal" (de provincietour)
+# Het nieuwe verhaal: "Een zomer in Grunn" (de provincietour)
 
 Voorstel voor issue [#93](https://github.com/NatusPella/GDE-Groningen/issues/93). Dit is **één verhaal in vijf akten**. Wat er in het oude spel bestaat (de oude delen en het oude plan voor een vervolg) bepaalt de structuur niet; oud materiaal komt alleen terug waar het past (de regels met de tag `[BEHOUDEN]`). Alleen documenten in `docs/verhaal/nieuw/`; het verhaal staat inmiddels wel in de code (`game/js/storyarc_nieuw.js` voor de vijf akten, `missions_nieuw.js` met `missions_akte2/4/5/6.js`, de cutscenes en Deel 4 in `missions_akte6.js`), maar de opnamen lopen achter op de tekst (zie `node scripts/voice_coverage.mjs --quiet`), en er is geen TTS of netwerk gebruikt. Alles wat ik niet in de repo heb kunnen controleren, staat als **AANNAME**. Alles wat niemand in beeld heeft gezien, is **nog niet bekeken**.
 
@@ -21,7 +21,7 @@ Deze versie verwerkt de besluiten na drie reviews door andere taalmodellen (twis
 
 ## 1. Titel, logline, doel en motief
 
-**Titel:** *Alles voor één eierbal* (bestaande arc-naam; het spel heet *GDE Groningen – Zomer vol misdaad*).
+**Titel:** *Een zomer in Grunn* (keuze eigenaar, #1399; de oude werktitel *Alles voor één eierbal* is vervallen; het spel heet *GDE Groningen – Zomer vol misdaad*; `ARC_ID` blijft `nieuw`).
 
 **Logline:** Twee net afgestudeerden zonder werk of geld willen een frietwagen laten staan op de enige standplaats van Grunn, en moeten daarvoor de Noordelijke Snackprijs winnen. Een Friese snackbaron koopt  de hele markt op om dat te voorkomen, en hij heeft de Gouden Eierbal echt uit het museum gehaald: vóór hen. Over de hele provincie, in twee weken, tegen een jury, een bal en een droge woordenwisseling in, tot zijn eigen moeder hem de bal afneemt en de beste eierbal wint.
 

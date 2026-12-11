@@ -15,7 +15,7 @@ import { reducedMotion } from './motion.js';
 import { retryBeschikbaar, herstartMissie, herstartBlokkade, getMissionDefs, isMissionCompleted } from './missions.js';   // #985 punt 16
 import { changeWithGroup } from './difficultyvote.js'; // moeilijkheid van de wereld is een gezamenlijke keuze
 import { difficultyTabHtml, difficultyPaneHtml, syncDifficultyTab, stepDifficultyPicker, handleDifficultyClick } from './difficultypanel.js'; // #1169: Instellingen > Moeilijkheid, per save
-import { logoHtml } from './logo.js';
+import { logoHtml, STORY_TITLE } from './logo.js';
 import { setPauseMenuOpen, setPauseMenuTabState, setPauseMenuControls, setPauseMenuSubGetter, PRESTART_SECTIONS, keuzekaartBlokkeertMenu } from './pausestate.js';
 import { uitlegBlok, zetUitlegGlyph, startUitleg, resetUitlegNietMeer } from './uitleg.js';
 import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, noteGfxChoiceByPlayer, getBenchResult, dismissBenchBanner, GEAR_SVG, measureAutoPreset, autoGfxNote, autoGfxLabel } from './gfxprofile.js';
@@ -45,7 +45,7 @@ import { missedNoticeLines } from './notifydirector.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { VERSION, BUILD_DEV } from './version.js';
 import { loadChangelogVersions, allVersionsHtml, overBodyHtml, newsOnStart, CREDITS_HTML, LICENSES_HTML } from './over.js';
-import { versionLabel } from './menumodels.js';
+import { versionLabel, ookPlekken } from './menumodels.js';
 import { todaySpecial } from './calendarday.js';
 import { isCinematicActive } from './cinematics.js';
 import { renderAchievementsPanel } from './achievementsui.js';
@@ -314,19 +314,25 @@ const TOUCH_CTX = [
   ['train', 'In de trein'],
   ['pigeon', 'Als duif'],
 ];
+// #1279: per situatie een schets van het scherm in plaats van een lijst met "rechtsonder" en "linksonder": links de stok met de knoppen
+// van de linkerkant erboven, rechts de knoppen van de rechterkant, Meer rechtsboven met wat erachter zit. Zelfde bron als de touchbalk.
 function touchOverviewHtml() {
-  const plaats = { left: 'linksonder', right: 'rechtsonder' };
   return TOUCH_CTX.map(([ctx, title]) => {
     const plan = touchPlan(ctx);
     const more = touchMore(ctx);
     if (!plan.length && !more.length) return '';
-    const rij = (label, waar) => `<div class="pm-crow" data-search="${esc((title + ' ' + label + ' ' + waar).toLowerCase())}">` +
-      `<span class="pm-ckeys"><span class="m-kc pm-touchcap">${esc(label)}</span></span><span class="pm-cdesc">${esc(waar)}</span></div>`;
-    return `<section class="pm-cgroup" data-cgroup="touch-${ctx}" tabindex="0" aria-label="${esc(title)}">` +
+    const knop = (b) => `<span class="pm-tknop">${esc(b.label)}</span>`;
+    const links = plan.filter((b) => b.side === 'left'), rechts = plan.filter((b) => b.side !== 'left');
+    const zeg = `${title}. Links: de stok om te lopen of te sturen${links.length ? ', daarboven ' + links.map((b) => b.label).join(', ') : ''}. Rechts: slepen om rond te kijken${rechts.length ? ', knoppen ' + rechts.map((b) => b.label).join(', ') : ''}.${more.length ? ' Achter Meer: ' + more.map((m) => m.label).join(', ') + '.' : ''}`;
+    return `<section class="pm-cgroup pm-touch" data-cgroup="touch-${ctx}" tabindex="0" aria-label="${esc(zeg)}">` +
       `<h3>${esc(title)}</h3>` +
-      '<div class="pm-crow"><span class="pm-ckeys"><span class="m-kc pm-touchcap">Stok</span></span><span class="pm-cdesc">Links: lopen of sturen; rechts: om je heen kijken</span></div>' +
-      plan.map((b) => rij(b.label, plaats[b.side] || 'op het scherm')).join('') +
-      (more.length ? `<div class="pm-crow"><span class="pm-ckeys"><span class="m-kc pm-touchcap">Meer</span></span><span class="pm-cdesc">${more.map((m) => esc(m.label)).join(', ')}</span></div>` : '') +
+      `<div class="pm-tscherm" aria-hidden="true">` +
+      (more.length ? '<span class="pm-tknop pm-tmeer">Meer</span>' : '') +
+      '<span class="pm-tkijk">slepen: rondkijken</span>' +
+      `<div class="pm-tkant pm-tkant--l">${links.map(knop).join('')}<span class="pm-tstok">Stok</span></div>` +
+      `<div class="pm-tkant pm-tkant--r">${rechts.map(knop).join('')}</div>` +
+      '</div>' +
+      (more.length ? `<p class="pm-tmeer-lijst"><b>Meer:</b> ${more.map((m) => esc(m.label)).join(', ')}</p>` : '') +
       '</section>';
   }).join('');
 }
@@ -338,7 +344,7 @@ function filterControls(q) {
   for (const g of panel.querySelectorAll('.pm-cgroup')) {
     const sub = g.closest('[data-sub]');
     const key = sub ? sub.dataset.sub : 'overzicht';
-    if (g.classList.contains('pm-help')) {
+    if (g.classList.contains('pm-help') || g.classList.contains('pm-touch')) {
       // de hulpblokken hebben geen toetsrijen: ze tellen mee op hun eigen tekst
       const hit = past(g.textContent, words);
       g.hidden = !hit;
@@ -1281,6 +1287,8 @@ export function initPauseMenu(w) {
     if (tab === 'verhaal' && p && pref.sub.verhaal === 'opdrachten') todoFocus(root.querySelector('[data-of="verhaal"][data-sub="opdrachten"]'), world, e.target);
     if (tab === 'spullen' && p) spullenFocus(p, e.target);
     if (tab === 'streken' && p) cheatsFocus(p, e.target);
+    const bk = e.target.closest && e.target.closest('[data-rebind-key]');
+    if (bk) bindOokFocus(bk);
   });
 
   const search = root.querySelector('[data-controls-search]');
@@ -1844,7 +1852,7 @@ function bindPane(kind, note, extra = '') {
   const titel = kind === 'keys' ? 'Toets wijzigen' : 'Knop wijzigen';
   const kop = kind === 'keys' ? 'Toetsenbord en muis' : 'Controller';
   return `<aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">${kop}</span><h2 class="m-h2 td-h2">${titel}</h2></div>` +
-    `<p>${braceKeysHtml(note)}</p><p class="pm-status pm-bindmsg g" role="status">${braceKeysHtml(esc(bindMsg))}</p><span class="m-grow"></span>` +
+    `<p>${braceKeysHtml(note)}</p>${kind === 'keys' ? '<div class="pm-bind-ook" data-bind-ook hidden><b class="pm-bind-ook-kop"></b><ul></ul></div>' : ''}<p class="pm-status pm-bindmsg g" role="status">${braceKeysHtml(esc(bindMsg))}</p><span class="m-grow"></span>` +
     `<div class="m-acts td-acts"><button type="button" class="m-bg" data-action="binds-reset-${kind === 'keys' ? 'keys' : 'pad'}">${icon('restart')}Standaard herstellen</button></div>${extra}</aside>`;
 }
 
@@ -1852,6 +1860,18 @@ function bindPane(kind, note, extra = '') {
 // ("Vooruit, gas geven; heli: vooruit; vliegtuig: gas"). Die varianten in dezelfde regel
 // proppen maakte de lijst onleesbaar (spelersfeedback 15-11), dus de hoofdactie staat
 // vooraan en de varianten staan compact op een tweede regel.
+// Rechts in Toets wijzigen: wat de gekozen toets nog meer doet, per plek een regel (de rij zelf noemt alleen de plekken)
+function bindOokFocus(row) {
+  const box = row.closest('[data-of="controls"]') && row.closest('[data-of="controls"]').querySelector('[data-bind-ook]');
+  if (!box) return;
+  const ook = row.dataset.ook ? row.dataset.ook.split('\n') : [];
+  box.hidden = !ook.length;
+  if (!ook.length) return;
+  const naam = row.querySelector('.nm .one');
+  box.querySelector('.pm-bind-ook-kop').textContent = (naam ? naam.textContent : '') + ', ook:';
+  box.querySelector('ul').innerHTML = ook.map((v) => `<li>${esc(v)}</li>`).join('');
+}
+
 function splitAction(desc) {
   const delen = String(desc).split(';').map((t) => t.trim()).filter(Boolean);
   const hoofd = delen.shift() || '';
@@ -1870,8 +1890,9 @@ function bindRowsKeys() {
     const phys = physicalKey(binds, k);
     const changed = phys !== defaultKey(k);
     const { hoofd, varianten } = splitAction(desc);
-    const ook = varianten.length ? `<span class="mut one pm-ook">Ook: ${esc(varianten.join(' · '))}</span>` : '';
-    return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}" aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
+    // #1279: in de rij alleen wáár de toets nog meer werkt (één korte regel); wat hij daar doet staat rechts bij de gekozen rij
+    const ook = varianten.length ? `<span class="mut one pm-ook">Ook in ${esc(ookPlekken(varianten))}</span>` : '';
+    return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}"${varianten.length ? ` data-ook="${esc(varianten.join('\n'))}"` : ''} aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
       `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(keyName(phys))}</span></button>`;
   }).join('')).join('');
   const note = `Kies een actie en druk op de nieuwe toets. Zit die toets al op iets anders, dan ruilen ze. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
@@ -2957,7 +2978,8 @@ function renderVerhaalPanel() {
       for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) sub.innerHTML = '';
       renderTodoStory(panel.querySelector('[data-sub="opdrachten"]'), world);
     } else renderVerhaal(panel, view, world);
-    if (tab === 'verhaal') sheetNote(view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary());
+    // #1399: de titel van het verhaal staat vooraan boven de kop Verhaal, op elk tabblad
+    if (tab === 'verhaal') sheetNote([STORY_TITLE, view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary()].filter(Boolean).join(' · '));
   } catch (err) { console.error('verhaal', err); }
   syncNavBadges();
 }

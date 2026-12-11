@@ -605,6 +605,11 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* de varianten van een actie (heli, vliegtuig, trein) staan op een tweede, stillere regel
    in plaats van in dezelfde zin; de hoofdactie blijft de grote regel */
 #pause-menu .pm-bind .pm-ook { font-size: max(14px, var(--menu-min)); color: var(--mut); }
+#pause-menu .pm-bind-ook { margin: var(--ds-s-3) 0 0; }
+#pause-menu .pm-bind-ook[hidden] { display: none; }
+#pause-menu .pm-bind-ook-kop { display: block; font-family: var(--ds-font-kop); font-size: var(--ds-t-label); letter-spacing: 0.04em; }
+#pause-menu .pm-bind-ook ul { margin: var(--ds-s-1) 0 0; padding-left: 1.2em; }
+#pause-menu .pm-bind-ook li { margin: 2px 0; }
 #pause-menu .pm-bind.pm-changed .m-kc { box-shadow: inset 0 0 0 1.5px var(--g); color: var(--g); }
 #pause-menu .pm-bind.pm-waiting { background: color-mix(in srgb, var(--ds-c-licht-groen) 18%, transparent); box-shadow: inset 4px 0 0 var(--g); }
 #pause-menu .pm-padcap { display: inline-flex; }
@@ -1016,8 +1021,20 @@ html.touch-device #pause-menu .sp-tabkey { display: none; }
 /* #605: het tabblad Aanraken toont de knoppen op het scherm in dezelfde capstijl als de rest;
    de lange uitleg in Hulp zet de korte actie vooraan, zodat elke regel te scannen blijft. */
 #pause-menu .pm-touchcap { min-width: 44px; height: 30px; padding: 0 10px; font-size: 16px; }
+/* #1279: Aanraken als schets van het scherm (16:9), knoppen als de ronde knoppen van de touchbalk */
+#pause-menu .pm-tscherm { position: relative; aspect-ratio: 16 / 9; max-width: 480px; margin-top: var(--ds-s-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-c-sel-vlak); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); overflow: hidden; }
+#pause-menu .pm-tknop { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 30px; padding: 0 var(--ds-s-2); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-family: var(--ds-font-kop); font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
+#pause-menu .pm-tkant { position: absolute; bottom: var(--ds-s-2); display: flex; flex-wrap: wrap; gap: 6px; max-width: 47%; }
+#pause-menu .pm-tkant--l { left: var(--ds-s-2); flex-direction: column; align-items: flex-start; }
+#pause-menu .pm-tkant--r { right: var(--ds-s-2); justify-content: flex-end; flex-direction: row-reverse; flex-wrap: wrap-reverse; }
+#pause-menu .pm-tstok { display: grid; place-items: center; width: 64px; height: 64px; border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); border-radius: 50%; background: var(--ds-c-ink-papier); font-family: var(--ds-font-kop); font-size: 15px; }
+#pause-menu .pm-tmeer { position: absolute; top: var(--ds-s-2); right: var(--ds-s-2); }
+#pause-menu .pm-tkijk { position: absolute; top: 34%; right: 14%; padding: 2px var(--ds-s-2); border-radius: var(--ds-r-pil); background: var(--ds-c-ink-papier); font-size: var(--ds-t-hulp); color: var(--ds-c-ink-inkt); }
+#pause-menu .pm-tmeer-lijst { margin: var(--ds-s-2) 0 0; font-size: var(--ds-t-hulp); }
 #pause-menu .pm-cdesc .one { display: block; color: var(--ink); font-size: 18px; margin-bottom: 2px; }
 #pause-menu .pm-cgroup.pm-help .pm-cdesc { font-size: 17px; line-height: 1.35; }
+#pause-menu .pm-cgroup.pm-help .ds-uitleg { margin-bottom: var(--ds-s-5); } /* #1279: "Meer uitleg" plakte tegen de kop van het volgende blok */
+#pause-menu .pm-cgroup.pm-help .ds-uitleg__meer > summary { padding: var(--ds-s-1) 0; }
 
 /* #634: wachtkamer-formulieren op de menu-set; kleuren uit coopidentiteit.js als klassen */
 .coop-wensen { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -1295,7 +1312,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .pm-bind > .nm { align-self: center; }
 #pause-menu .pm-bind > .m-kc, #pause-menu .pm-bind > .pm-padcap { flex: none; width: 112px; display: inline-flex; align-items: center; justify-content: flex-end; text-align: right; box-sizing: border-box; }
 #pause-menu .pm-bind > .m-kc { justify-content: center; }
-#pause-menu .pm-reset-voet { justify-content: flex-end; padding-top: var(--ds-s-3); } /* UX-audit 23-11: Standaard herstellen onderaan Instellingen */
+#pause-menu .pm-reset-voet { flex: none; justify-content: flex-end; padding: var(--ds-s-3) var(--pm-pad-x, var(--ds-s-6)) var(--pm-pad-y, var(--ds-s-4)); } /* UX-audit 23-11: Standaard herstellen onderaan Instellingen; #1279: binnen de rand van het blad (stond tegen en over de rechterrand) */
 /* UX-audit 23-11 (S10): Besturing > Controller in kolommen per context: knop, te voet, rijden, menu, glyph. Alleen tokens. */
 #pause-menu .pm-bind-pad { display: grid; grid-template-columns: minmax(8em, 1fr) repeat(3, minmax(0, 1.4fr)) 112px; align-items: center; gap: var(--ds-s-3); text-align: left; }
 #pause-menu .pm-bind-pad > .pm-ctx { font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); overflow-wrap: break-word; }

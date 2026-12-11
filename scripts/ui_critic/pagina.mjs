@@ -13,12 +13,20 @@ export function cssList(gameDir) {
   return [...new Set([...fromIndex, ...all])];
 }
 
+// De <style>-blokken in game/index.html zelf (o.a. het GDE-woordmerk .gde-logo): zonder die regels stond "GDE" in de rail
+// van het pauzemenu in een systeemletter, een harnasartefact dat als bevinding terugkwam (#1280).
+export function inlineStyles(gameDir) {
+  const html = readFileSync(join(gameDir, 'index.html'), 'utf8');
+  return [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => `<style>${m[1]}</style>`).join('\n');
+}
+
 // De pagina meet zichzelf niet: render.mjs wacht op window.__scherm (een promise) en draait daarna de verzamelaar.
 export function pageHtml(screen, { gameDir, prelude, uiScale = 1 }) {
   const css = cssList(gameDir).map((h) => `<link rel="stylesheet" href="/${h}">`).join('\n');
   return `<!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><title>${screen.id}</title>
 ${css}
+${inlineStyles(gameDir)}
 <style>html,body{margin:0;height:100%;background:${NEUTRAL_BG};overflow:hidden}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body class="${screen.bodyClass || ''}">

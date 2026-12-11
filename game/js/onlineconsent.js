@@ -54,6 +54,7 @@ export const EERSTE_START = {
   info: `${CONSENT_TEXT} Andere spelers zien je onder je naam. Je kunt je naam en je akkoord later aanpassen of intrekken bij Instellingen, Samen spelen.`,
   wieZietWat: 'Wie ziet wat?',
   wieZietWatKop: 'Wie ziet wat als je verbindt',
+  akkoordAl: 'Je akkoord voor online verbinden staat al aan. Intrekken kan bij Instellingen, Samen spelen.',
   doorgaan: 'Doorgaan',
   terug: 'Terug',
 };
@@ -64,8 +65,9 @@ export const ONLINE_INSTELLING = {
   naamLabel: 'Je naam voor Samen spelen',
   bewaar: 'Naam bewaren',
   bewaard: 'Naam bewaard.',
-  akkoordAan: 'Je akkoord staat aan: het spel mag online verbinden als je Samen spelen kiest. Wat er dan naar buiten gaat, staat hieronder.',
-  akkoordUit: 'Je akkoord staat uit: het spel maakt geen verbinding. Bij Samen spelen vraagt het spel er opnieuw om.',
+  akkoordKop: 'Online verbinden voor Samen spelen',
+  akkoordAan: 'Staat aan. Zet hem uit om je akkoord in te trekken. Wat er naar buiten gaat, staat hieronder.',
+  akkoordUit: 'Staat uit: het spel maakt geen verbinding. Kies je Samen spelen, dan vraagt het spel er één keer om.',
   intrekken: 'Akkoord intrekken',
   geven: 'Akkoord geven',
 };

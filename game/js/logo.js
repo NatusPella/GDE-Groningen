@@ -11,6 +11,8 @@ const PLACE = 'Groningen';
 export const SUBTITLE = 'Zomer vol misdaad';
 export const GAME_NAME = `${SERIES} ${PLACE}`;
 export const GAME_TITLE = `${GAME_NAME} – ${SUBTITLE}`;
+// #1399: de titel van het verhaal (keuze eigenaar), los van de spelnaam; de oude werktitel is vervallen. ARC_ID blijft 'nieuw'.
+export const STORY_TITLE = 'Een zomer in Grunn';
 
 // sub: the subtitle; meaning: "Grootste Diefstal Ever" in small caps;
 // decorative: hidden from screen readers (the name is said elsewhere)

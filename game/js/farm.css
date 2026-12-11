@@ -145,6 +145,8 @@
 #pause-menu .bd-pane .lb-sfeer-groot { font-size: var(--ds-s-6); }
 #pause-menu .bd-pane .lb-sfeer-ico { width: var(--ds-s-7); height: var(--ds-s-7); padding: var(--ds-s-2); }
 /* De kop in het paneel van de boerderij herhaalt de actieve tab (twee tabrijen, banner en vier koppen voor een knop, #1243): alleen nog voor schermlezers. */
+/* #1243: de tabrij zegt al Club; de eigen kop (eyebrow plus h2) blijft alleen voor schermlezers, zoals bij Boerderij */
+#pause-menu [data-sub="club"] .pm-pane-top,
 #pause-menu .bd-pane > .pm-pane-top { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* ---- Bezit: ketens, streekprijzen en nieuws (#1103) ---- */
 .bz-keten { margin: var(--ds-s-3) 0; padding: var(--ds-s-3) var(--ds-s-4); background: var(--ds-bg-2); border-radius: var(--ds-r); font-family: var(--ds-font-tekst); }
@@ -167,6 +169,12 @@
 #pause-menu .pm-vsub.pm-boerderij { display: flex; flex-direction: column; min-height: 0; }
 #pause-menu .pm-vsub.pm-boerderij > .bd-main { display: flex; flex: 1 1 auto; min-height: 0; }
 #pause-menu .pm-vsub.pm-boerderij > .bd-main > .bd-pane { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+/* #1274: de pane is een kolom die scrolt; zonder dit kromp elk blok erin (flex-shrink 1) tot een groene balk met een afgeknipte kop
+   ("Begin je boerderij", "Nu: Ploegen") en viel de knop van de veldkaart onder de rand. De blokken houden hun eigen hoogte; de pane scrolt. */
+#pause-menu .pm-vsub.pm-boerderij > .bd-main > .bd-pane > * { flex-shrink: 0; }
+/* #1243: de pane staat hier alleen (geen lijst ernaast): geen scheidingslijn en geen inspringing van 64 px, de kaarten lijnen uit met de segmentbalk */
+#pause-menu .pm-vsub.pm-boerderij > .bd-main { padding-left: 0; padding-right: 0; }
+#pause-menu .pm-vsub.pm-boerderij > .bd-main > .bd-pane { padding-left: 0; box-shadow: none; }
 
 /* de andere bladen van Land en bedrijf (Overzicht, Bedrijven, Te koop, Snackwagen, Club) scrollen zelf: zonder dit knipte het menublad een lange lijst af */
 #pause-menu .pm-vsub.pm-bezit-sub { min-height: 0; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 var(--ds-s-2) var(--ds-s-4) 0; }

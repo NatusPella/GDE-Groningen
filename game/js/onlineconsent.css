@@ -63,6 +63,14 @@
 .os-kaart .os-consent .m-sw:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
 .os-kaart .os-consent { align-items: center; }
 .os-hint { color: var(--ds-tx-zacht); }
+/* #1278: naam en akkoord in één kaart in Instellingen > Samen spelen */
+.os-inst-kaart { display: flex; flex-direction: column; gap: var(--ds-s-3); padding: var(--ds-s-4) var(--ds-s-5); margin-bottom: var(--ds-s-5); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg, transparent); }
+.os-inst-kaart .os-knoppen.os-inst-bewaar { margin-top: 0; }
+.os-inst-kaart .os-inst-bewaar .os-fout, .os-inst-kaart .os-inst-bewaar .os-hint { margin: 0; }
+.os-inst-akkoord { display: flex; align-items: flex-start; gap: var(--ds-s-3); padding-top: var(--ds-s-3); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
+.os-inst-akkoord b { display: block; font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.03em; }
+.os-inst-akkoord-uitleg { display: block; font-size: max(16px, var(--menu-min, 16px)); color: var(--ds-tx-zacht); }
+.os-inst-akkoord input:disabled { opacity: 0.55; cursor: not-allowed; }
 .os-fout { color: var(--ds-c-rood-tx); }
 .os-knop { font-family: var(--ds-font-zeef-kop); font-weight: 800; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); }
 .os-doorgaan, .os-meedoen { background: var(--ds-zeef-primair); color: var(--ds-primair-tx); }

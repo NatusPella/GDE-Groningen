@@ -55,12 +55,9 @@ export const HELP_TOPICS = [
   { id: 'vastgelopen', title: 'Vastgelopen?', lines: [
     '{ESC} › Spel › Overzicht heeft "Vastgelopen? Zet me vrij" en, tijdens een missie, "Missie stoppen" (je krijgt eerst een vraag).',
   ] },
+  // #1279: de uitleg over Samen spelen staat in het Samen-spelen-scherm zelf (SAMEN_HULP, samenpanel.js); hier alleen de weg erheen
   { id: 'samen', title: 'Samen spelen', lines: [
-    'Kies Samen spelen onder {ESC} › Spel › Samen spelen. Eén speler kiest Een spel openen en deelt de kamercode; de anderen kiezen Meedoen en typen of plakken die code.',
-    'Iedereen moet dezelfde versie van het spel hebben. Staat er "Andere versie", installeer dan allemaal de nieuwste.',
-    'Lukt het niet? Kies in dat scherm Verbinding testen: daar staat in gewone taal wat er mis is en wat je kunt doen. Met Foutrapport kopiëren kun je dat naar iemand sturen.',
-    'Windows vraagt de eerste keer of GDE Groningen het netwerk mag gebruiken. Kies Toestaan (privé netwerk).',
-    'Valt iemands verbinding weg, dan pauzeert het spel en komt het vanzelf terug zodra die weer verbonden is.',
+    'Alles over Samen spelen (een spel openen, meedoen met een kamercode, Verbinding testen) staat onder {ESC} › Spel › Samen spelen.',
   ] },
   { id: 'toetsen', title: 'Toetsen en controller', lines: [
     'Alles staat bij elkaar onder Instellingen › Besturing: muis en toetsenbord, controller en aanraken. Het Toetsenoverzicht zet de besturing per situatie bij elkaar: te voet, vervoer, vechten, duif, samen spelen en het menu.',
@@ -73,6 +70,15 @@ export const HELP_TOPICS = [
     'Tik op {N} voor de volgende zender en houd {N} vast voor het radiowiel; met {SHIFT} erbij gaat de radio aan of uit. Het volume van muziek, effecten en stemmen stel je in onder {ESC} › Instellingen › Geluid & ondertitels.',
     'Met een controller is de D-pad omhoog te voet de volgende zender (vasthouden: het radiowiel); in een voertuig staat de radio in het acties-wiel (houd Overzicht ingedrukt). Op een aanraakscherm staan Radio en Zenders achter Meer: in het zenderwiel tik je een zender of Uit.',
   ] },
+];
+
+// Zo werkt Samen spelen: de stappen in het Samen-spelen-scherm (samenpanel.js), voordat je een naam en akkoord hebt gegeven (#1278, #1279)
+export const SAMEN_HULP = [
+  'Eén speler kiest Een spel openen en deelt de kamercode; de anderen kiezen Meedoen en typen of plakken die code.',
+  'Iedereen heeft dezelfde versie van het spel nodig. Staat er "Andere versie", installeer dan allemaal de nieuwste.',
+  'Lukt het niet? Verbinding testen zegt in gewone taal wat er mis is en wat je kunt doen.',
+  'Windows vraagt de eerste keer of GDE Groningen het netwerk mag gebruiken. Kies Toestaan (privé netwerk).',
+  'Valt iemands verbinding weg, dan pauzeert het spel en gaat het vanzelf verder zodra die weer verbonden is.',
 ];
 
 const KEY_TOKEN = /\{(\w+)\}/g;

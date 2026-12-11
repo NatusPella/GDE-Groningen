@@ -5,6 +5,7 @@
 //   node scripts/besturing_overzicht_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { ookPlekken } from '../game/js/menumodels.js';
 
 const lees = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
 const pm = lees('pausemenu.js');
@@ -61,7 +62,17 @@ t('zoeken toont overal een lege-melding, niet alleen in het Toetsenoverzicht', (
   assert.ok(noten >= 5, `elke plek heeft een lege-melding (nu ${noten})`);
   assert.match(pm, /for \(const el of panel\.querySelectorAll\('\.pm-cempty'\)\) \{[\s\S]*?sub\.dataset\.sub[\s\S]*?el\.hidden/, 'de melding hoort bij het tabblad dat je ziet');
   assert.match(pm, /for \(const \[k, v\] of Object\.entries\(filterBinds\(words\)\)\) if \(v\) hits\[k\]/, 'de heringedeelde rijen tellen mee');
-  assert.match(pm, /if \(g\.classList\.contains\('pm-help'\)\) \{[\s\S]*?past\(g\.textContent, words\)/, 'de hulpblokken tellen mee op hun eigen tekst');
+  assert.match(pm, /if \(g\.classList\.contains\('pm-help'\) \|\| g\.classList\.contains\('pm-touch'\)\) \{[\s\S]*?past\(g\.textContent, words\)/, 'de hulpblokken en de aanraakschetsen tellen mee op hun eigen tekst');
+  // #1279: Aanraken is een schets per situatie (links stok en knoppen, rechts knoppen, Meer met de rest), geen lijst met "linksonder"
+  assert.match(pm, /function touchOverviewHtml\(\)[\s\S]*?pm-tscherm[\s\S]*?pm-tkant--l[\s\S]*?pm-tkant--r/, 'Aanraken tekent een schets van het scherm');
+  assert.doesNotMatch(pm.slice(pm.indexOf('function touchOverviewHtml'), pm.indexOf('function touchOverviewHtml') + 2500), /linksonder|rechtsonder/, 'geen plaatswoorden meer in Aanraken');
+  // #1279: de rij Toets wijzigen noemt alleen de plekken; wat de toets daar doet staat rechts bij de gekozen rij
+  {
+    assert.equal(ookPlekken(['heli vooruit', 'vliegtuig gas', 'trein gas']), 'heli, vliegtuig en trein');
+    assert.equal(ookPlekken(['heli draaien', 'heli omhoog', 'vliegtuig links rollen']), 'heli en vliegtuig');
+    assert.equal(ookPlekken(['duif pikken en landen']), 'duif');
+  }
+  assert.match(pm, /data-bind-ook/, 'het paneel Toets wijzigen heeft een plek voor de varianten van de gekozen rij');
 });
 
 t('de wachtstand bij het opnieuw indelen houdt de actienaam in beeld', () => {

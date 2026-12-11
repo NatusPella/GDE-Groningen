@@ -88,7 +88,7 @@ import { FUN_GOALS, initStoryFun, updateStoryFun, storyFunDone, storyFunBusy, hi
 import { EIKEA_GOALS, updateStoryEikea, waiveEikea, initStoryEikea } from './storyeikea.js';
 import { THIRD_PARTY_CARDS } from './credits.js';
 import { REMEMBRANCE } from './beppe_texts.js';
-import { SERIES, GAME_TITLE } from './logo.js';
+import { SERIES, GAME_TITLE, STORY_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
 import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes } from './storytext.js';
 import { openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
@@ -1030,7 +1030,7 @@ function playFinale(part) {
   const orbit = finaleShot(0);
   const ok = playCinematic({
     id: 'story-card', priority: 2, duration: at + 0.6, pause: true, letterbox: true, skippable: true, hideHud: true,
-    kicker: 'Epiloog', title: 'Alles voor één eierbal', cardFor: 3, lines,
+    kicker: 'Epiloog', title: STORY_TITLE, cardFor: 3, lines,
     onStart: () => { studio = openStudio(); },
     onEnd: () => { if (studio) studio.dispose(); studio = null; },
     // lines are timed to their recordings, so attachVoices keeps these times
@@ -1168,7 +1168,7 @@ registerMusicProbe('aftiteling', () => !!rt.creditsOn);
 
 function playCredits() {
   const q = (spec) => playCinematic({ id: 'story-credits', priority: 2, pause: true, letterbox: true, skippable: true, hideHud: true, queue: true, ...spec });
-  const ok = q({ duration: 5, big: 'Alles voor één eierbal', kicker: GAME_TITLE, shot: finaleShot(40), onStart: () => { rt.creditsOn = true; } });
+  const ok = q({ duration: 5, big: STORY_TITLE, kicker: GAME_TITLE, shot: finaleShot(40), onStart: () => { rt.creditsOn = true; } });
   if (!ok) return false;
   // de terugblik van het verhaal-eind (korte grappen), de cijfers van deze speler (alleen lokaal), dan de namen
   TERUGBLIK.forEach(([big, role], k) => q({ duration: 3.2, kicker: role, title: big, cardFor: 3.2, shot: creditShot(k + 2) }));
@@ -1251,7 +1251,7 @@ function updateCredits(dt, w) {
 function playEndCard(part) {
   if (PARTS[part] && PARTS[part].finale && currentStep().finale) return playFinale(part);
   const card = {
-    kicker: PARTS[part] ? PARTS[part].end : '', title: 'Alles voor één eierbal', cardFor: 2.4, big: (PARTS[part] && PARTS[part].big) || 'Wordt vervolgd…',
+    kicker: PARTS[part] ? PARTS[part].end : '', title: STORY_TITLE, cardFor: 2.4, big: (PARTS[part] && PARTS[part].big) || 'Wordt vervolgd…',
     lines: ((PARTS[part] && PARTS[part].card) || []).map(([speaker, text], k) => ({ speaker, text, at: 2.6 + k * 2, dur: 1.9 })),
   };
   const pl = hoofdspeler(world), vh = pl.inVehicle;
