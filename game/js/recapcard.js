@@ -14,7 +14,7 @@
 // At most this many words on the card (about 4 to 5 seconds of reading); a longer lead is cut to its first sentence.
 export const RECAP_MAX_WORDS = 48;
 // At most this many "Wie is wie" names on the card (the Dagboek in the menu shows up to five).
-export const RECAP_WHO_MAX = 2;
+const RECAP_WHO_MAX = 2;
 // A card that is not dismissed closes itself after this many seconds (real time; the world stands still meanwhile).
 export const RECAP_CLOSE_S = 14;
 // Same step and less than this many milliseconds after the last card (a quick reload): no second card.

@@ -52,7 +52,8 @@ const { ritRoute } = await import('../game/js/ridepath.js');
 {
   const rit = fs.readFileSync(new URL('../game/js/reisrit.js', import.meta.url), 'utf8');
   const r3d = fs.readFileSync(new URL('../game/js/reisrit3d.js', import.meta.url), 'utf8');
-  ok(/plan\.mode === 'taxi' \|\| plan\.mode === 'trein' \|\| plan\.mode === 'bus'\) \{\s*const laadTeller/.test(rit), 'startMeerijden probeert de echte rit ook voor de bus');
+  // G4: een gast krijgt alleen de korte scène in zijn eigen spel (de echte rit rijdt met de voertuigen van wie het spel opende)
+  ok(/!gastReist\(world\) && \(plan\.mode === 'taxi' \|\| plan\.mode === 'trein' \|\| plan\.mode === 'bus'\)\) \{\s*const laadTeller/.test(rit), 'startMeerijden probeert de echte rit ook voor de bus (niet voor een gast)');
   ok(/plan\.mode === 'bus' \? bouwBus/.test(r3d), 'start3dRit bouwt de busrit');
   ok(/echt = start3dRit\(/.test(rit) && /active = rit;/.test(rit), 'de reisstatus is een lopende rit (active) zolang de echte scène speelt');
 }

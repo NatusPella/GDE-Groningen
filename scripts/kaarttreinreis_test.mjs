@@ -50,7 +50,8 @@ assert.equal(A.getStat('trainTrips'), voor + 1);
 
 // de bron: kasboek, telling en korting zitten in de landing en de kaart
 const rr = readFileSync(new URL('../game/js/reisrit.js', import.meta.url), 'utf8');
-assert.match(rr, /if \(a\.prijs > 0\) noteMoney\('Reizen'\);[^\n]*\n\s*world\.money -= a\.prijs;\s*\n\s*telTreinReis\(world, rit\.plan && rit\.plan\.treinTel\);/, 'landNaRit boekt en telt');
+// G4: een gast betaalt pas bij reisOk (multiplayerreis.js), de telling loopt voor iedereen
+assert.match(rr, /if \(!gast\) \{ if \(a\.prijs > 0\) noteMoney\('Reizen'\); world\.money -= a\.prijs; \}[^\n]*\n\s*telTreinReis\(world, rit\.plan && rit\.plan\.treinTel\);/, 'landNaRit boekt en telt');
 const rk = readFileSync(new URL('../game/js/reiskaart.js', import.meta.url), 'utf8');
 assert.match(rk, /treinKorting: \(p\) => loopbaanPrijs\('trein', p\)/, 'de kaart gebruikt de korting van de automaat');
 // reizen T3: geen letterlijke toetsen meer bij de treindienst, maar plaatsaanduidingen die het toetsen-instellen volgen

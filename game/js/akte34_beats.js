@@ -341,7 +341,7 @@ export function applyAkte34(list) {
     const wal2 = vind(m20, 'hold', /noordwal/);
     if (wal2 && wal2.wacht) wal2.wacht = { ...wal2.wacht, prop: 'kaartspel' };
     beats(vind(m20, 'hold', /westwal/), BEATS.M20.wal1); beats(wal2, BEATS.M20.wal2);
-    beats(vind(m20, 'hold', /eerste deur/), BEATS.M20.deur1); beats(vind(m20, 'hold', /derde deur/), BEATS.M20.deur3);
+    beats(vind(m20, 'hold', /deur van de kruitkelder dicht/), BEATS.M20.deur1); beats(vind(m20, 'hold', /derde deur/), BEATS.M20.deur3);
   }
 
   // M21: de overweg met buurtbewoners (Tessa's deel), een beat als de trein wordt aangekondigd.

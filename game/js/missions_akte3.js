@@ -93,7 +93,7 @@ export const KAARTEN = {
   ],
   M14: [
     { doel: 'Stap in de auto naast de trekker-limo' },
-    { doel: 'Wees eerder bij de sluis dan de deurwaarder', afloop: 'is de limo eerst, dan is het beslag gelegd: opnieuw proberen',
+    { doel: 'Over de dijk naar de sluis, vóór de deurwaarder', afloop: 'is de limo eerst, dan is het beslag gelegd: opnieuw proberen',
       regels: [stappen('Zo win je', 0, [stap('auto', 'Over de dijk'), stap('pijl', 'Naar de sluis'), stap('hart', 'Eerst aan de sluis')], { na: 8, duur: 8 }),
         { type: 'wijzer', inv: { afstand: 8000, hoek: 0, label: 'Sluis van Delfzijl' }, tekst: 'De sluis van Delfzijl ligt acht kilometer vooruit, langs de dijk. Let op de schapen.', na: 18, duur: 8 }] },
   ],
@@ -108,7 +108,7 @@ export const KAARTEN = {
       regels: [stappen('Zo land je', 0, [stap('pijl', 'Gas terug, niet eraf'), stap('meter', 'Neus iets omlaag'), stap('hand', 'Rem met {SHIFT}')], { na: 6, duur: 9 })] },
   ],
   M12: [
-    { doel: 'Vlieg Dijkstra\'s lunch naar het UMCG', afloop: 'de ballon ontsnapt over de Dollard: opnieuw proberen',
+    { doel: 'Breng Dijkstra\'s lunch met de heli naar het UMCG', afloop: 'de ballon ontsnapt over de Dollard: opnieuw proberen',
       regels: [stappen('Het plan', 0, [stap('pakje', 'Lunch naar het UMCG'), stap('pijl', 'Achter de ballon aan'), stap('hand', 'Stil naast de mand')], { na: 8, duur: 8 }),
         { type: 'toets', inv: { label: 'Heli', toetsen: ['Spatie', 'W', 'A', 'D'], handeling: 'tik' }, tekst: '{SPACE} omhoog, {W} vooruit, {A} en {D} draaien. Dijkstra vliegt de lange stukken.', na: 17, duur: 8 }] },
   ],
