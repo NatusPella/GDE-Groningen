@@ -13,7 +13,7 @@ import { wasHelped } from './assistlive.js';
 import { getSettings } from './settings.js';
 import { difficultyRecordKey, cleanDifficulty } from './difficulty.js';
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
-import { getStorySteps, storyMissionAhead } from './story.js';
+import { getStorySteps, storyMissionAhead, getOpenElectives, getElectivePick, pickElective, clearElectivePick, storyMainTitle } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
 import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMissionTime, getStat, isUnlocked, getSaveSet, uniqueCount, hasUnique, EIERBAL_TOTAL, WIJKEN_TOTAL, getLifetimeStats } from './achievements.js';
 import { getSideJobOffers, getSideJobList } from './sidejobs.js';
@@ -717,6 +717,22 @@ function storyStepItem(world) {
   };
 }
 
+// Kan-stappen (G12, #1460): story steps the story went on without (storyarc_nieuw.js ELECTIVE_STEP_IDS). Choosing one makes it the story step
+// for now; once it is done, or with 'Terug naar het verhaal', the story goes on where it was. A picked one is the 'nu' item above.
+function electiveItems() {
+  let open = [];
+  try { open = getOpenElectives(); } catch (e) { return []; }
+  const out = open.filter((o) => !o.picked).map((o) => ({
+    key: 'kan:' + o.id, group: 'verhaal', icon: 'missionIdle', title: o.title, meta: 'Verhaal · kan', status: '',
+    medal: null, record: '', x: o.x, y: o.y, goal: { kind: 'elective', id: o.id, name: o.title },
+    detail: { kicker: 'Verhaal · kan', text: o.lead, rows: [['Hoeft niet', 'Het verhaal gaat ook zonder door'], ...(o.to ? [['Waar', o.to]] : [])] },
+  }));
+  const main = getElectivePick() ? storyMainTitle() : '';
+  if (main) out.push({ key: 'kan:terug', group: 'verhaal', icon: 'missionIdle', title: main, meta: 'Verhaal · terug', status: '', medal: null, record: '', x: null, y: null,
+    goal: { kind: 'storyMain', id: 'terug', name: main }, detail: { kicker: 'Verhaal · terug', text: 'Terug naar het verhaal, zonder deze stap.', rows: [] } });
+  return out;
+}
+
 let worldRef = null;
 
 // #813: de selectie staat puur in todobegin.js; hier alleen de bestaande
@@ -728,6 +744,7 @@ export function getTodoItems(world) {
   const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...eerstePerceelItems(), ...boerderijTodo(world), ...akkerItems(), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
   // #985: een onbekende streek lekt niet via Te doen (de kaart verbergt hem ook, #825)
   const items = hideUnknownAreas([...basis, ...loopbaanItems(world, basis, acts)], isAreaHidden);
+  items.push(...electiveItems());
   const st = storyStepItem(world);
   if (st) items.unshift(st);
   const goal = getGoal();
@@ -751,6 +768,14 @@ export function chooseTodo(world, it, after = null) {
     return true;
   }
   if (it.goal.kind === 'mission') return playMission(world, it.goal.id, after);
+  if (it.goal.kind === 'elective' || it.goal.kind === 'storyMain') {
+    const ok = it.goal.kind === 'elective' ? pickElective(it.goal.id) : clearElectivePick();
+    if (!ok) { world.addMessage(it.goal.kind === 'elective' ? 'Maak eerst je missie af' : 'Je bent al bij het verhaal', 3); return false; }
+    clearGoal({ quiet: true });
+    world.addMessage(`Route naar het verhaal: ${it.goal.name}`, 3, { kind: 'missie', key: 'goal' });
+    if (after) after();
+    return true;
+  }
   setGoal(it.goal);
   if (after) after();
   return true;

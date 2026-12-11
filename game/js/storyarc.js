@@ -82,10 +82,16 @@ export function setChainMode(mode) { chainMode = mode && typeof mode.active === 
 export const chainHeld = (step) => !!chainMode && !!step && isChainStep(step.id) && !chainMode.active(chainLoopbaanOf(step.id));
 export const chainExempt = (id) => !!chainMode && isChainStep(id);
 const mootFrom =(s) => { if (!s.mootAfter) return 0; const i = STEPS.findIndex((q) => q.id === s.mootAfter); return i < 0 ? 0 : i; };
-export function stepDone(k, doneId, missionPassed) {
+// Kan-stappen (G12, 11-12; storyarc_nieuw.js ELECTIVE_STEP_IDS): like chainMode, the game switches them on (story.js setElectiveMode(true)); without
+// that (tests, save tools) the arc reads as before and every step comes in turn. opts.legacy: read the arc as before for one call (electiveMigrate).
+let electiveMode = false;
+export function setElectiveMode(on) { electiveMode = !!on; }
+export const electiveModeOn = () => electiveMode;
+export function stepDone(k, doneId, missionPassed, opts = {}) {
   const passed = (s) => doneId(s.id) || (s.kind === 'mission' && missionIndexOf(s.mission) >= 0 && missionPassed(missionIndexOf(s.mission)));
   const step = STEPS[k];
   if (doneId(step.id)) return true;
+  if (step.elective && electiveMode && !opts.legacy) return false;   // a kan-stap is only done when it was played: a passed mission never makes it moot, it stays open in Te doen
   if (chainMode && isChainStep(step.id)) return false;   // a chain step is only done when it was played: a passed mission never makes it moot
   if (step.kind === 'mission') return passed(step);
   // de nieuwe stappen N1 tot en met N8 (ronde 4): een oude save die verder is, heeft ze nooit gezien en speelt ze niet meer (ADDED_STEPS hieronder)
@@ -130,19 +136,47 @@ const isContinuation = (s, lastPart) => s.part !== lastPart && !!PARTS[s.part] &
 // end card of the part it follows: cardSeen(part) tells whether that card has played; without it (a save
 // summary, the calendar of an old save) the continuation counts as open. `skip` holds step ids the caller's
 // save predates (a migration reads the story as it was before them, passedBetweenSteps below).
-export function nextStoryStep(doneId, missionPassed, cardSeen, skip = null) {
+// opts.pick: the id of a kan-stap the player picked (story.js pickElective): it is played where it stands, as long as the story has passed
+// its place; every other open kan-stap is passed over. opts.legacy: the arc as it was before the kan-stappen (electiveMigrate).
+export function nextStoryStep(doneId, missionPassed, cardSeen, skip = null, opts = {}) {
   let lastPart = 'kop';
+  const sd = (k) => stepDone(k, doneId, missionPassed, opts);
   for (let k = 0; k < STEPS.length; k++) {
     const s = STEPS[k];
     if (skip && skip.has(s.id)) continue;
-    if (chainHeld(s) && !stepDone(k, doneId, missionPassed)) continue;   // a chain step of a loopbaan the player did not deepen (career_chains.js)
-    if (cardSeen && isContinuation(s, lastPart) && !cardSeen(PARTS[s.part].after) && !stepDone(k, doneId, missionPassed)) return { end: PARTS[s.part].after, next: null, finale: true };
+    if (chainHeld(s) && !sd(k)) continue;   // a chain step of a loopbaan the player did not deepen (career_chains.js)
+    if (s.elective && electiveMode && !opts.legacy && s.id !== opts.pick && !sd(k)) continue;   // a kan-stap (storyarc_nieuw.js ELECTIVE_STEP_IDS): the story goes on without it
+    if (cardSeen && isContinuation(s, lastPart) && !cardSeen(PARTS[s.part].after) && !sd(k)) return { end: PARTS[s.part].after, next: null, finale: true };
     // a step that is not built blocks the story, unless the save has it done (a dev jump, or the acts built side by side)
-    if (!stepAvailable(s) && !stepDone(k, doneId, missionPassed)) return { end: lastPart, next: s };
+    if (!stepAvailable(s) && !sd(k)) return { end: lastPart, next: s };
     lastPart = s.part;
-    if (!stepDone(k, doneId, missionPassed)) return s;
+    if (!sd(k)) return s;
   }
   return { end: lastPart, next: null, finale: true };
+}
+
+// --- kan-stappen (G12, kwaliteitsronde 0.70, #1460) -------------------------------------------------------------------------
+// The kan-stappen the player can pick now: every elective the story has passed (it stands in front of the next step that is not a kan-stap)
+// and that was not played. In story order. Samen spelen: per speler (#429), from the player's own done set.
+export const ELECTIVE_FLAG = 'kanstappen';
+export function openElectives(doneId, missionPassed, cardSeen = null) {
+  if (!electiveMode) return [];
+  const nx = nextStoryStep(doneId, missionPassed, cardSeen);
+  const at = nx && nx.id ? STEPS.indexOf(nx) : nx && nx.next ? STEPS.indexOf(nx.next) : STEPS.length;
+  const until = at < 0 ? STEPS.length : at;
+  const out = [];
+  for (let k = 0; k < until; k++) if (STEPS[k].elective && stepAvailable(STEPS[k]) && !stepDone(k, doneId, missionPassed)) out.push(STEPS[k].id);
+  return out;
+}
+// A save from before the kan-stappen (without ELECTIVE_FLAG), once: a save that stood on a step that is now a kan-stap keeps playing it (pick),
+// so it never loses its place or gets stuck. Nothing is added to its done set: a kan-stap it passed without playing (missions played ahead) is
+// open in Te doen, and adding it would count as evidence for the steps in front of it (an added step is moot once a later activity is done).
+// Returns { pick: id or null }.
+export function electiveMigrate(done, flags, missionPassed = () => false, cardSeen = null) {
+  const has = (c, id) => (c instanceof Set ? c.has(id) : Array.isArray(c) && c.includes(id));
+  if (!electiveMode || has(flags, ELECTIVE_FLAG)) return { pick: null };
+  const old = nextStoryStep((id) => has(done, id), missionPassed, cardSeen, null, { legacy: true });
+  return { pick: old && old.elective ? old.id : null };
 }
 
 // An old save (without CHAPTER_LINE_FLAG) is read once in the order of the release before the chapter line (storylegacy.js): the moved and new

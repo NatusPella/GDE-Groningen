@@ -659,6 +659,21 @@ import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_DW } from './storyarc_depth_service_sh
 import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_CA } from './storyarc_depth_city_air.js';
 for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN_CA)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 
+// Kan-stappen (kwaliteitsronde 0.70, G12 #1460; #1357, #1359, #1360; besluit coördinator A2 optie a): in de twee gaten van het middenstuk (M10 tot M12
+// en M15 tot M07, docs/kwaliteit-0.70/systemen/verhaal-kern.md) zijn deze reis- en dienststappen niet meer verplicht. Het verhaal gaat zonder ze door
+// (storyarc.js nextStoryStep); ze blijven speelbaar via Te doen en Verhaal > Opdrachten en tellen mee als ze gespeeld zijn. Gekozen: stappen zonder
+// nieuw bijfiguur dat later terugkomt, zonder ontgrendeling, beat, loopbaan, aankoop of hoofdstukmijlpaal, die geen kennismaking van een loopbaan
+// zijn (career_chains_data.js rol H) en waar geen latere regel naar verwijst; de Jelle-ontmoetingen en de momenten van Tammo en Tessa blijven verplicht.
+// scripts/story_elective_test.mjs bewaakt die regels, de savemigratie en de pacing. Stapveld `elective` (alleen via deze lijst): zodra het verhaal
+// voorbij de plek is, staat de stap open in Te doen en Verhaal > Opdrachten; de speler kiest hem daar en dan telt hij als elke andere stap.
+export const ELECTIVE_STEP_IDS = Object.freeze([
+  // M10 tot M12: voetbal bij De Hoekers, de streekbus, de toren van Bedum, Wiebe en Lammert
+  'h6d-tactiek', 'h6d-invaller', 'h6d-hilbrand', 'N7', 'h7-toren', 'd7x-megafoon', 'd8x-heup', 'd8x-eerstevaart',
+  // M15 tot M07: de rondgang langs de Waddenkust, de wijkagent en de Euroborg-avond
+  'h9-kip', 'h9-afslag', 'h9-zeehonden', 'h9-dijkgraaf', 'h9-veer', 'd10x-tjeerd', 'd10x-wijkronde', 'd10x-avond',
+]);
+for (const s of STEPS) if (ELECTIVE_STEP_IDS.includes(s.id)) s.elective = true;
+
 // what Tammo and Tessa are after, per part ("Wat weten we?")
 export const WHY = {
   kop: 'Tammo en Tessa weten niet wat ze willen, maar wel dat ze elkaar niet kwijt willen. Eerst geld verdienen en werk vinden, voordat iemand anders alles opkoopt.',

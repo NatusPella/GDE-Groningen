@@ -52,13 +52,15 @@ export function ketenControles(i) {
     done.add(nx.id);
     if (nx.kind === 'mission') passed.add(i.missionIndexOf(nx.mission));
   }
-  if (walk.slice(0, -1).join() !== ids.join()) bad('K1', '-', `de wandeling vanaf een nieuw spel bezoekt niet elke stap in volgorde (${walk.length - 1}/${ids.length})`);
+  // een kan-stap (G12, storyarc_nieuw.js ELECTIVE_STEP_IDS) komt in het spel niet vanzelf aan de beurt: de wandeling slaat hem over, en hieronder is hij aan de beurt als de speler hem kiest
+  const vanzelf = steps.filter((s) => !(i.electiveOn && s.elective)).map((s) => s.id);
+  if (walk.slice(0, -1).join() !== vanzelf.join()) bad('K1', '-', `de wandeling vanaf een nieuw spel bezoekt niet elke stap in volgorde (${walk.length - 1}/${vanzelf.length})`);
   if (walk[walk.length - 1] !== 'FINALE') bad('K2', '-', 'de keten eindigt niet op de finale (aftitels)');
   // met alles ervoor gedaan is deze stap aan de beurt (de poort van Deel 4 gezien); een stap die niet aan de beurt komt is een vastloper
   for (let k = 0; k < steps.length; k++) {
     const dn = new Set(ids.slice(0, k));
     const ps = new Set(steps.slice(0, k).filter((s) => s.kind === 'mission').map((s) => i.missionIndexOf(s.mission)));
-    const nx = i.nextStep((id) => dn.has(id), (m) => ps.has(m), () => true);
+    const nx = i.nextStep((id) => dn.has(id), (m) => ps.has(m), () => true, null, i.electiveOn && steps[k].elective ? { pick: steps[k].id } : undefined);
     if (!nx || nx.id !== steps[k].id) bad('K1', steps[k].id, `met alles ervoor gedaan is dit niet de volgende stap (${nx && (nx.id || JSON.stringify(nx.end))})`);
   }
   // de poort: vóór de finalekaart van akte 5 stopt het verhaal op de kaart; erna loopt Deel 4 door
@@ -228,7 +230,7 @@ export async function leesGegevens() {
 export function ketenInvoer(G, defs = null, klusloon = null) {
   const { A, CAL, MS, GATE, REISBEATS } = G;
   return {
-    steps: A.STEPS, parts: A.PARTS, nextStep: A.nextStoryStep, missionIndexOf: A.missionIndexOf, goalTypes: G.goalTypes,
+    steps: A.STEPS, parts: A.PARTS, nextStep: A.nextStoryStep, electiveOn: A.electiveModeOn(), missionIndexOf: A.missionIndexOf, goalTypes: G.goalTypes,
     bridges: A.BRIDGES, reisbeats: REISBEATS, stepDay: CAL.STEP_DAY, milestones: MS.VAN_MILESTONES,
     flagReads: G.flagReads, flagFamilies: ['keuze:', 'bridge:', 'recap:', 'met:', 'onderduik:', 'credits', 'aftiteling'],
     scenesById: G.scenesById, unitOfScene: G.unitOfScene, defs, finalePart: A.FINALE_PART, gateWorlds: GATE.gateWorlds(),
