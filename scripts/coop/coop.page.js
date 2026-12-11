@@ -2728,7 +2728,7 @@ const PHASES = {
     } else {
       const msgs = qaMsgs(), t0 = performance.now(), eind = t0 + (s - 4) * 1000;
       const me = async () => qaIk();
-      const trein = async () => CT.gastTreinVan(w); // de trein van de host waar deze gast in zit (zijn snelheid: stilstand in Zuidhorn)
+      const trein = async () => { const ik = await me(); return ((w.coopHost && w.coopHost.treinen) || []).map((x) => ({ ...x, d: Math.hypot(x.x - ik.x, x.y - ik.y) })).sort((a, b) => a.d - b.d)[0] || null; };
       await sleep(4000);
       for (let i = 0; i < 120 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500);
       // instappen: E zodra er een stilstaande trein vlakbij staat en de host aan de knoppen zit (de trein is van wie hem bestuurt)
@@ -2923,6 +2923,9 @@ const PHASES = {
       log('treinrit-uit', { gasten: naast });
       // van buiten naar de trein kijken: de ramen van de bereden trein zijn niet leeg (LOD-interieur, F4n)
       await sleep(1000);
+      if (w.trainDriving) TD.quitTrainDrive(w, true);
+      await sleep(1500);
+      { const k = t.cars[Math.floor(t.cars.length / 2)], a = k.angle || 0; p.x = k.x - Math.sin(a) * 14; p.y = k.y + Math.cos(a) * 14; p.vx = 0; p.vy = 0; await sleep(800); qaKijk(k.x, k.y, 0); await sleep(1800); shot('treinrit-host-ramen-buiten'); }
       await tot(s - 8);
       if (w.trainDriving) TD.quitTrainDrive(w, true);
       w.devInvuln = false; w.wanted = 0;
@@ -2931,7 +2934,7 @@ const PHASES = {
       const slot = (w.coopNet && w.coopNet.session && w.coopNet.session.slot) || 1;
       const S3 = await imp('scene3d'), SR = await imp('spelersregister'), FO = await imp('floatingorigin');
       const me = async () => qaIk();
-      const trein = async () => { const ik = await me(); return ((w.coopHost && w.coopHost.treinen) || []).map((x) => ({ ...x, d: Math.hypot(x.x - ik.x, x.y - ik.y) })).sort((a, b) => a.d - b.d)[0] || null; };
+      const trein = async () => CT.gastTreinVan(w); // de trein van de host waar deze gast in zit (zijn snelheid: stilstand in Zuidhorn)
       await sleep(4000);
       for (let i = 0; i < 160 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500);
       // instappen: de gast loopt naar de deur van zijn eigen rijtuig (gast 1 het cabinerijtuig, gast 2 het rijtuig erachter) zodra de
