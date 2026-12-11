@@ -32,4 +32,5 @@ export const SCENARIO_LEVELS = {
   'wedstrijd_rustig.mp3': { lufs: -12, peak: 1.1 },
   'wedstrijd_tempo.mp3': { lufs: -12, peak: 0 },
   'moi_grunn_thema.mp3': { lufs: -12.3, peak: -0.6 },
+  'Geen_stoplicht_houdt_ons_tegen.mp3': { lufs: -15, peak: -1.4 },
 };

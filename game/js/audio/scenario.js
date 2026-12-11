@@ -6,7 +6,7 @@ import { sfeerTracks } from '../missiesfeer.js';
 import * as speech from '../speech.js';
 import { cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
 import { musicDuckGain, musicDuckStep } from '../sfx/mixplan.js';
-import { createScenarioDirector, activityMusicKey, createLoopScan } from '../scenariomusic.js';
+import { createScenarioDirector, activityMusicKey, createLoopScan, chaseMusicKey } from '../scenariomusic.js';
 import { FOOTBALL_TRACKS, footballMusicVolume, footballDucking } from '../footballmusic.js';
 import { scenarioTrim } from '../radiolevel.js';
 import { SCENARIO_LEVELS } from '../scenariolevels.js';
@@ -16,6 +16,7 @@ import { SCENARIO_LEVELS } from '../scenariolevels.js';
 const SCENARIO_TRACKS = {
   race: './audio/scenario/Burnout_Threshold.mp3',
   chase: './audio/scenario/Redline_Ascent.mp3',
+  chase_vlucht: './audio/gmusic/Geen_stoplicht_houdt_ons_tegen.mp3', // muzieklijst C53: de vlucht bij drie sterren of meer (scenariomusic.js chaseMusicKey)
   kart: './audio/scenario/kart_loop.mp3',
   padel: './audio/scenario/padel_loop.mp3',
   golf: './audio/scenario/golf_loop.mp3',
@@ -183,7 +184,7 @@ export function updateScenarioMusic(dt, world) {
   const m = world.mission;
   const race = !!(m && m.phase === 'active' && m.raceMusic);
   const chasing = world.wanted > 0 && !(world.police && world.police.searching) && !world.pendingRespawn;
-  let want = scenarioDirector.update(dt, { race, chasing, activity: activityMusicKey(world, host.getSettings()) });
+  let want = chaseMusicKey(scenarioDirector.update(dt, { race, chasing, activity: activityMusicKey(world, host.getSettings()) }), world.wanted);
   if (!scenarioKeyAllowed(want, host.radioOn())) want = null;
   if (want) loadScenarioBuffer(want);
   const cur = scenarioNow ? scenarioNow.key : null;

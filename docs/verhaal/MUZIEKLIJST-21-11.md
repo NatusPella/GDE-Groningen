@@ -13,6 +13,8 @@ Status:
 - **ontbreekt**: er is geen bestand; tot er een is, speelt de radio (of niets).
 - Koppeling `stilte:<scène>`: de scène zet de muziek uit (`game/js/sfx/cutmuziek.js`); alleen de plek klinkt. Bij C05 en C24 ontbreekt de ene noot of het ene akkoord daarna nog (09-12, #1483).
 
+Een `gmusic:`-nummer op een vast moment: C06 (O2, Rikus belt) en C28 (M28.2, de rit naar de wisselwoning) zet de radio op dat nummer als de radio aan staat op G-Music of Nachtstreek (`game/js/storyradio.js`, radio.js `cueGmusicTrack`; de rit van M28 is daarom radio, alleen het instappen houdt `missie_warm`); C53 is de achtervolgingsmuziek vanaf drie sterren (`chase_vlucht` in scenario.js, `chaseMusicKey` in scenariomusic.js). Kwaliteitsronde 0.70 (G6, #1460).
+
 Koppeling: `scenario:<sleutel>` (SCENARIO_TRACKS in `game/js/audio/scenario.js`), `sfeer:<sleutel>` (missiesfeer.js, via de missielijst), `gmusic:<bestand>` (radio, `game/audio/gmusic/`), `theme` (`game/audio/theme/`) of `-` (geen bestand). Lus: ja = naadloze loop, nee = eenmalig nummer of sting. Lengte is richting voor de opname.
 
 De test `scripts/muziekdekking_test.mjs` leest de tabellen hieronder en controleert: elke koppeling bij status "bestaat" bestaat echt (bestand op schijf, sleutel in de code, en de sleutel wordt gebruikt), elke scenario-sleutel en elke beschikbare missiesfeer staat in deze lijst, elke artiest en titel is verzonnen (geen bekende echte namen) en de zendernamen, artiesten, jingles en radioreclames bevatten geen echte merken.
@@ -31,7 +33,7 @@ De test `scripts/muziekdekking_test.mjs` leest de tabellen hieronder en controle
 
 | ID | Moment | Sfeer | Tempo | Instrumenten | Lengte | Lus | Artiest / titel | Status | Koppeling |
 |---|---|---|---|---|---|---|---|---|---|
-| C06 | akte 1: Rikus' nachtnummer zonder tekst | nachtelijk, streek | 70 bpm | synth, oude radioruis | 3 min | nee | Nachtbus Nino / Goud in de Nacht | te koppelen | gmusic:Goud_in_de_Nacht.mp3 |
+| C06 | akte 1: Rikus' nachtnummer zonder tekst | nachtelijk, streek | 70 bpm | synth, oude radioruis | 3 min | nee | Nachtbus Nino / Goud in de Nacht | bestaat | gmusic:Goud_in_de_Nacht.mp3 |
 | C07 | akte 1: kennismakingsmissies M01 tot M05 | lichtvoetig, quirky, jazzy | 110 bpm | contrabas, drums met bezem, vibrafoon | 3 min | ja | Het Muntjeskwartet / Kleingeld en Klompen | bestaat | sfeer:missie_komisch |
 | C08 | akte 2: Oma's keuken | huiselijk | 84 bpm | accordeon, huisharmonium | 2 min | ja | Oma Trijntje & de Stadjers / Thee Met Een Koekje | ontbreekt | - |
 | C09 | akte 2: de zandplaat onder de sterren | bijna stil, hoge zachte toon | 50 bpm | glasharmonica, wind | 2 min | ja | Wad en Wolk / Laagwater Om Middernacht | ontbreekt | - |
@@ -53,7 +55,7 @@ De test `scripts/muziekdekking_test.mjs` leest de tabellen hieronder en controle
 | C25 | akte 5: Oma en Beppe, M27 tot M29 | emotioneel, warm | 72 bpm | piano, cello, zachte gitaar | 3 min | ja | Het Beppekoor / Ochtendlicht Boven de Warf | bestaat | sfeer:missie_warm |
 | C26 | akte 5: het slot, M30 | groots, samen | 92 bpm | volle band, strijkers, koper | 3 min | ja | Het Slotkoor van Grunn / De Boomgaard Vol | bestaat | sfeer:missie_finale |
 | C27 | Deel 4: het erf, "Voor de grip" | dansmuziek, hoogzomer | 118 bpm | accordeon, gitaar, voetenstampen | 3 min | nee | De Erfdansers / Voor de Grip | ontbreekt | - |
-| C28 | Deel 4: Rikus' nummer zonder praatje | nachtelijk, warm | 70 bpm | synth, oude radioruis | 3 min | nee | Nachtbus Nino / Suikerbuiken in de Nacht | te koppelen | gmusic:Suikerbuiken_in_de_nacht.mp3 |
+| C28 | Deel 4: Rikus' nummer zonder praatje | nachtelijk, warm | 70 bpm | synth, oude radioruis | 3 min | nee | Nachtbus Nino / Suikerbuiken in de Nacht | bestaat | gmusic:Suikerbuiken_in_de_nacht.mp3 |
 
 ## Eigen nummers voor Tammo en Tessa
 
@@ -109,7 +111,7 @@ C36 is de loop van het safehouse-menu en de fotomodus; wie door zijn huis loopt 
 | C50 | vliegen (vliegschool en helikopter) | wijds, vrij | 88 bpm | strijkers, zachte synth | 3 min | ja | Lucht Boven Eelde / Hoge Wolken Hoge Rekening | bestaat | scenario:vlucht |
 | C51 | fiets en scooter | ontspannen, zomers | 102 bpm | gitaar, fluitje, belletje | 3 min | ja | De Tegenwindjes / Tegenwind Is Ook Wind | bestaat | scenario:fiets |
 | C52 | PvP-arena van Samen spelen | rauw, krachtig | 140 bpm | drums, vervormde gitaar | 3 min | ja | Arena Noord / Niemand Verliest Echt | bestaat | scenario:pvp |
-| C53 | vlucht uit de stad, opjagend | opjagend | 150 bpm | percussie, strijkers | 3 min | ja | De Ringweg Drillers / Geen Stoplicht Houdt Ons Tegen | te koppelen | gmusic:Geen_stoplicht_houdt_ons_tegen.mp3 |
+| C53 | vlucht uit de stad, opjagend | opjagend | 150 bpm | percussie, strijkers | 3 min | ja | De Ringweg Drillers / Geen Stoplicht Houdt Ons Tegen | bestaat | gmusic:Geen_stoplicht_houdt_ons_tegen.mp3 |
 | C54 | skatepark | sprongen, tikkend | 130 bpm | gitaar, drums | 2 min | ja | De Skatende Stoeptegels / Ollie Over de Gracht | ontbreekt | - |
 | C55 | botsauto's | kermis, bonkend | 126 bpm | orgel, trompet | 2 min | ja | Orgel Oosterhaven / Botsauto Boogie (kort) | ontbreekt | - |
 | C56 | waterski en rondvaart | zonnig, plonzend | 110 bpm | mandoline, ukelele | 2 min | ja | Rondvaart Rik / Onder de Brug Door | ontbreekt | - |

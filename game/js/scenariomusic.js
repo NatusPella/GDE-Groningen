@@ -85,6 +85,11 @@ export function activityMusicKey(world, settings = null) {
   return null;
 }
 
+// A heavy chase (three stars or more) is a flight out of the city: its own driving record instead of the
+// chase loop (muzieklijst C53, "vlucht uit de stad, opjagend"). Lighter chases keep the chase loop.
+export const CHASE_FLIGHT_STARS = 3;
+export const chaseMusicKey = (key, wanted) => (key === 'chase' && wanted >= CHASE_FLIGHT_STARS ? 'chase_vlucht' : key);
+
 export function createScenarioDirector() {
   let chaseOn = false;
   let chasingFor = 0;

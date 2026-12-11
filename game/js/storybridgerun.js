@@ -6,6 +6,7 @@
 import { isCinematicActive, sinceCinematic } from './cinematics.js';
 import { mayStart } from './narrative.js';
 import { storyDataReady, scene, talkLines } from './storytext.js';
+import { cueStoryRadio } from './storyradio.js';
 import { playTalk, stopTalk, talkHeld } from './storytalk.js';
 import { hoofdspeler } from './players.js';
 import { isMissionActive } from './missions.js';
@@ -96,6 +97,7 @@ function launchBridgeRun(w, view, b) {
   playing = { id: b.id, flags: flagStore(view) };
   waitingId = null;
   w.addMessage(`${KICKERS[b.via] || KICKERS.car}. {BACKSPACE} slaat over.`, 4);
+  cueStoryRadio(b.scene); // O2: Rikus draait zijn plaat (muzieklijst C06)
   playTalk([...extra, ...lines], { id: 'bridge:' + b.id, delay: 1.2, onDone: () => { if (playing && playing.id === b.id) afterTalk(b, view.flags); } });
 }
 

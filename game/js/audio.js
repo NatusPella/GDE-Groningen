@@ -1,4 +1,5 @@
 import { createBarkBag } from './barkbag.js';
+import { setStoryRadioCue } from './storyradio.js';
 import { clamp } from './util.js';
 import { FLAGS } from './devflags.js';
 import { getSettings, onSettingsChange } from './settings.js';
@@ -46,7 +47,7 @@ import { setVehicleVoices, buildEngineVoice, buildHeliVoice, buildEarlyReflectio
 import { setWaterHost, updateSailing, updatePaddling, noMotor, sailPowered } from './audio/water.js';
 // De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die
 // de rest van het spel hier importeert blijven dezelfde.
-import { setRadioDeps, loadGMusicManifest, updateGMusic, enqueueGmusicJingle, radioSleep, radioWake, radioUnlock, radioCtxStalled, radioWasSuspended, watchRadio, radioPoke, radioState, radioTrackEls, radioCurrentTrackEl, radioOn, radioProg } from './audio/radio.js';
+import { setRadioDeps, loadGMusicManifest, updateGMusic, enqueueGmusicJingle, cueGmusicTrack, radioSleep, radioWake, radioUnlock, radioCtxStalled, radioWasSuspended, watchRadio, radioPoke, radioState, radioTrackEls, radioCurrentTrackEl, radioOn, radioProg } from './audio/radio.js';
 import { devWarn } from './devwarn.js';
 export { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackEls as radioTrackList, radioNowTrack, onRadioBreak, radioInBreak, setRadioBreakWanted } from './audio/radio.js';
 
@@ -102,6 +103,9 @@ const ANITA_LINES = {
 // random so the same trigger doesn't sound identical every time.
 const NPC_PHRASE_AUDIO = Array.from({ length: 10 }, (_, i) =>
   [0, 1, 2].map((v) => `./audio/npc/phrase_${i}_v${v}.ogg`));
+
+// a story moment that asks for one record (storyradio.js, muzieklijst C06 and C28) cues it on the radio
+setStoryRadioCue(cueGmusicTrack);
 
 const POLICE_BARK_KEYS = ['stop_politie', 'zet_kant', 'verdachte_voertuig', 'handen_omhoog', 'achtervolging', 'aangehouden'];
 const POLICE_BARK_AUDIO = {};

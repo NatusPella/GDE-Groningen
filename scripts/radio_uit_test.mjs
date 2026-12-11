@@ -16,7 +16,7 @@
 //   node scripts/radio_uit_test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createScenarioDirector, activityMusicKey } from '../game/js/scenariomusic.js';
+import { createScenarioDirector, activityMusicKey, chaseMusicKey } from '../game/js/scenariomusic.js';
 import { registerBusyProbe, playerBusy } from '../game/js/busy.js';
 import { createAdState } from '../game/js/radioads.js';
 import { createFlow } from '../game/js/radioflow.js';
@@ -79,7 +79,7 @@ if (scenarioKeyAllowed) {
 // de AudioBufferSourceNodes aan. Geen ctx, geen fetch, geen decode.
 function loadScenarioMusic() {
   const body = extractFn(audioSrc, 'updateScenarioMusic');
-  const factory = new Function('createScenarioDirector', 'activityMusicKey', 'scenarioKeyAllowed', [
+  const factory = new Function('createScenarioDirector', 'activityMusicKey', 'scenarioKeyAllowed', 'chaseMusicKey', [
     'const scenarioBuffers = {};',
     'let scenarioNow = null;',
     'let stopped = 0;',
@@ -112,7 +112,7 @@ function loadScenarioMusic() {
     '  stopped: () => stopped,',
     '};',
   ].join('\n'));
-  return factory(createScenarioDirector, activityMusicKey, scenarioKeyAllowed);
+  return factory(createScenarioDirector, activityMusicKey, scenarioKeyAllowed, chaseMusicKey);
 }
 
 const scenario = loadScenarioMusic();

@@ -508,6 +508,22 @@ function advanceGmusicQueue() {
   playGmusicCurrent();
 }
 
+// A story moment asks for one record (storyradio.js; muzieklijst C06 and C28): it comes now, from
+// the top, without a jingle or an announcement in front (Rikus plays it "zonder praatje"). Only on
+// G-Music or Nachtstreek and with the radio on; off or on another channel it stays the player's radio.
+export function cueGmusicTrack(file) {
+  if (!radioOn || !gmusicStarted || gmusicHeld) return false;
+  if (radioChannelId !== 'gmusic' && radioChannelId !== 'nachtstreek') return false;
+  const el = gmusicTracks.find((x) => x.gmusicTrack && x.gmusicTrack.file === file);
+  if (!el || el.gmusicBad) return false;
+  if (el === gmusicCurrentEl) return true;
+  gmusicQueue = [el];
+  advanceGmusicQueue();
+  gmusicAnnounceOnPlay = false;
+  pushHistory(gmusicHistory, el.gmusicTrack.id);
+  return true;
+}
+
 // Queued rather than layered over the running track: it replaces the next
 // ambient jingle so music never overlaps.
 export function enqueueGmusicJingle(key) {

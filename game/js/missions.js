@@ -74,6 +74,7 @@ import { registerNoticeHold, MISSIE_HOLD } from './notifyqueue.js';
 import { startHierarchie } from './missiestart.js'; // 23-11: de visuele hiërarchie bij elke missiestart (klok en panelen pas na het instappen)
 import { storyLines, talkLines, storyDataReady, readingTime } from './storytext.js';
 import { playTalk, stopTalk } from './storytalk.js';
+import { cueStoryRadio } from './storyradio.js';
 import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
@@ -2662,7 +2663,7 @@ function enterStage(world, def, k) {
     const lines = storyLines(st.radioScript.ids, { from: st.radioScript.from, to: st.radioScript.to }).map(([who, text, o]) => [who === 'V' ? 'rikus' : who, text, { tag: o.tag, ...(who === 'jelle' ? { card: 'jelle' } : {}) }]);
     if (lines.length) contactMod.queueStoryContact(withValidity({ via: 'radio', from: 'rikus', mood: 'night', caller: st.radioScript.caller || '', lines }, MISSION_RADIO_VALID));
   }
-  if (st.talk && storyDataReady()) playTalk(talkLines(st.talk.ids, st.talk), { id: `${def.id || def.label}:${k}`, delay: st.talk.delay || 1 });
+  if (st.talk && storyDataReady()) { playTalk(talkLines(st.talk.ids, st.talk), { id: `${def.id || def.label}:${k}`, delay: st.talk.delay || 1 }); cueStoryRadio(st.talk.ids); } // M28.2: Rikus' plaat (muzieklijst C28)
   if (st.clock) { chainState().clockRate = st.clock; world.addMessage('De klok loopt harder: Jelle heeft de rij gekocht.', 4, { kind: 'gevaar', key: 'loket-klok' }); }
   if (st.posten) { try { postenBegin(world, def, k, chainState(), (t) => resolveTarget(world, t, from)); } catch (e) { chainState().posten = null; } } // Samen spelen (#983)
   saveCheckpoint(world, def, k);

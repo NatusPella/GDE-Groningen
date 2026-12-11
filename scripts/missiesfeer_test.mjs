@@ -57,7 +57,10 @@ for (const c of codes) if (!lijst.has(c)) { assert.equal(missieSfeer(c), null, c
 assert.ok(codes.filter((c) => !lijst.has(c)).length >= 5, 'de meeste missies houden de radio');
 for (const c of [null, undefined, '', 'M44', 'M15', 'X1']) assert.equal(missieMuziekKey(c), null, String(c));
 // een lijstmoment geeft zijn sleutel alleen als het bestand er is (anders de radio, geen 404)
-for (const e of MISSIE_EIGEN_MUZIEK) assert.equal(missieMuziekKey(e.code), sfeerBeschikbaar(e.sfeer) ? e.sfeer : null, e.code);
+for (const e of MISSIE_EIGEN_MUZIEK) assert.equal(missieMuziekKey(e.code, e.stap ? e.stap[0] : undefined), sfeerBeschikbaar(e.sfeer) ? e.sfeer : null, e.code);
+// M28 (G6, muzieklijst C28): warm bij het instappen, de rit zelf is de radio (Rikus draait zijn plaat, filmscript M28.2)
+assert.equal(missieMuziekKey('M28', 0), 'missie_warm');
+assert.equal(missieMuziekKey('M28', 1), null);
 assert.equal(missieMuziekKey('M01'), 'missie_komisch');
 assert.equal(missieMuziekKey('M06'), 'missie_sluipen', 'sluipen is goedgekeurd en beschikbaar');
 assert.equal(missieMuziekKey('M16'), 'missie_feest', 'feest is goedgekeurd en beschikbaar');

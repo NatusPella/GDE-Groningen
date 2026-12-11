@@ -10,6 +10,7 @@ import { SFEER_BESTAND, BESCHIKBARE_SFEREN, MISSIE_EIGEN_MUZIEK, BIJBAAN_EIGEN_M
 import { PROGRAMMES, STATION_NAME } from '../game/js/musicpick.js';
 import { RADIO_ADS } from '../game/js/radioads.js';
 import { SCENE_MUSIC } from '../game/js/sfx/cutmuziek.js';
+import { STORY_RADIO_TRACK, storyRadioTrack } from '../game/js/storyradio.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lees = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -74,6 +75,26 @@ const gekoppeld = new Set(cues.map((c) => c.koppeling));
 for (const k of BESCHIKBARE_SFEREN) ok(gekoppeld.has('sfeer:' + k), `sfeer ${k} staat in de muzieklijst`);
 // elke vaste scenariosleutel heeft een cue, behalve de spanningsloop (alleen op expliciet verzoek)
 for (const k of Object.keys(vast)) if (!['missie'].includes(k)) ok(gekoppeld.has('scenario:' + k), `scenario-sleutel ${k} heeft een cue`);
+
+// --- een vast nummer op een verhaalmoment (storyradio.js, C06 en C28) en de vlucht (C53) --------
+for (const [sc, file] of Object.entries(STORY_RADIO_TRACK)) {
+  ok(gmusicBestanden.includes(file) && bestaat('game/audio/gmusic/' + file), `verhaalradio ${sc}: ${file} staat in het manifest en op schijf`);
+  ok(cues.some((c) => c.status === 'bestaat' && c.koppeling === 'gmusic:' + file), `verhaalradio ${sc}: ${file} is een cue met status bestaat`);
+  ok(storyRadioTrack([sc]) === file && storyRadioTrack(['X', sc]) === file, `verhaalradio ${sc}: storyRadioTrack vindt hem`);
+}
+ok(storyRadioTrack(['M01.1']) === null && storyRadioTrack(null) === null, 'verhaalradio: een gewone scène vraagt geen nummer');
+ok(/cueStoryRadio\(b\.scene\)/.test(lees('game/js/storybridgerun.js')), 'verhaalradio: een overgangsscène (O2) zet zijn nummer op');
+ok(/cueStoryRadio\(st\.talk\.ids\)/.test(lees('game/js/missions.js')), 'verhaalradio: een missiestap met talk (M28.2) zet zijn nummer op');
+ok(/setStoryRadioCue\(cueGmusicTrack\)/.test(lees('game/js/audio.js')), 'verhaalradio: audio.js hangt de radio aan de haak');
+{
+  const m28 = MISSIE_EIGEN_MUZIEK.find((e) => e.code === 'M28');
+  ok(!m28 || (m28.stap && m28.stap[1] < 1), 'M28: de rit (stap 1, M28.2) is radio, zodat Rikus zijn plaat kan draaien');
+}
+{
+  const c53 = cues.find((c) => c.id === 'C53');
+  const doel = c53 && c53.koppeling.split(':')[1];
+  ok(c53 && c53.status === 'bestaat' && scenarioBron.includes(`chase_vlucht: './audio/gmusic/${doel}'`), 'C53: de vlucht speelt het nummer uit de lijst (scenario.js chase_vlucht)');
+}
 
 // --- verzonnen namen -------------------------------------------------------------------------
 // Een korte lijst van echte artiesten, zenders en merken die nooit in speltekst of lijst horen te staan (AGENTS.md constitution 2).
