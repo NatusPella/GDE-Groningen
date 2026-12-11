@@ -1,5 +1,5 @@
-// Het tijdvenster van een missie (G3 B2, #1460): meer vensters, vanaf de eerste stap, alleen als de stapstand iets is (M24: de duif vliegt),
-// en nooit in verhaalmodus (#1169). En M24 heeft nu zo'n klok.
+// Het tijdvenster van een missie (G3 B2, #1460): meer vensters, vanaf de eerste stap, alleen als de stapstand iets is (de duif vliegt),
+// en nooit in verhaalmodus (#1169). M24 heeft sinds het besluit van de eigenaar van 11-12 geen klok en geen tijdslimiet meer.
 //   node scripts/missionwindow_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,9 +33,33 @@ t('verhaalmodus en rommel: geen klok', () => {
   assert.equal(actiefVenster({ window: kraak.window }, 2), null);
   assert.equal(actiefVenster(null, 0), null);
 });
-t('M24 heeft een klok over de duifvlucht, met uitstel en alleen tekst; missions.js telt hem met de stand en per venster', () => {
-  const a5 = lees('game/js/missions_akte5.js');
-  assert.match(a5, /vlag\.window = \{ after: null, until: 'pigeon', while: 'flying', secs: \d+, extra: \d+/);
+// M24 zonder tijdsdruk (eigenaar 11-12): geen venster, geen tijdslimiet, in geen enkele stap en ook niet als de duif vliegt (async: een import)
+{
+  n++;
+  try {
+    const { applyAkte5 } = await import('../game/js/missions_akte5.js');
+    // de def zoals missions_defs.js hem maakt, met een oud venster en een oude limiet erop: applyAkte5 haalt ze weg
+    const vlag = {
+      label: "Er hangt iets Fries aan d'Olle Grieze", timeLimit: 240,
+      window: { after: null, until: 'pigeon', while: 'flying', secs: 120 },
+      stages: [{ kind: 'scene' }, { kind: 'pigeon', spot: 'martini' }, { kind: 'scene', dropFlag: true }],
+    };
+    applyAkte5([vlag]);
+    assert.equal(vlag.timeLimit, null, 'geen tijdslimiet');
+    assert.ok(!('window' in vlag) && !('windows' in vlag), 'geen venster');
+    assert.deepEqual(vensters(vlag), []);
+    for (let i = 0; i < vlag.stages.length; i++) for (const flying of [false, true]) assert.equal(actiefVenster(vlag, i, { flying }), null, `stap ${i}, vliegend ${flying}`);
+    // de oorspronkelijke def (missions_defs.js) heeft ook geen limiet meer, en er staat geen haast-tekst van de klok meer in
+    const defs = lees('game/js/missions_defs.js');
+    const blok = defs.slice(defs.indexOf("label: \"Er hangt iets Fries aan d'Olle Grieze\""), defs.indexOf("label: 'Geleend van de Friezen'"));
+    assert.match(blok, /timeLimit: null/);
+    const a5 = lees('game/js/missions_akte5.js');
+    assert.ok(!/vlag\.window\s*=|wind draait over|De wind gaat nog even liggen/.test(a5), 'het venster en zijn teksten zijn weg');
+    const tekst = [vlag.intro, vlag.outro, vlag.stages.map((s) => [s.label, s.say])].flat(3).filter(Boolean).join(' ');
+    assert.ok(!/snel|haast|opschieten|klok|seconde|minuut|op tijd/i.test(tekst), 'geen haast in de teksten: ' + tekst);
+  } catch (e) { fails++; console.log('FAIL M24 zonder tijdsdruk\n  ', String(e.stack || e.message).split('\n').slice(0, 3).join('\n  ')); }
+}
+t('missions.js telt een venster met de stand en per venster', () => {
   const m = lees('game/js/missions.js');
   assert.ok(m.includes("actiefVenster(def, chainState().stageIndex, chainState().stage, { verhaalmodus: storyModeOn() })"));
   assert.ok(m.includes('const wSecs = vensterSecs(W);') && m.includes('chainState().windowKey !== k'));

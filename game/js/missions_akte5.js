@@ -186,11 +186,11 @@ export function applyAkte5(list) {
     vlag.stages = [pig, drop];
     vlag.tagAdjust = { 'vlag-top': 100 };
     vlag.tagRows = { 'vlag-top': ['Wind', 'De vlag viel naast de kraam'] };
+    // besluit eigenaar 11-12: M24 heeft geen tijdsdruk. Geen tijdslimiet en geen venster (missionwindow.js): de duif zoekt in zijn eigen
+    // tempo de vijf touwen. Het venster van G3 B2 (de wind, twee minuten plus één uitstel) is eruit; scripts/missionwindow_test.mjs.
     vlag.timeLimit = null;
-    // G3 B2: een klok over de duifvlucht (missionwindow.js): alleen als je de duif bent, met één keer uitstel. De spelbot deed de stap in
-    // ~24 s; twee minuten plus één minuut uitstel laat ruimte om te zoeken. Alleen tekst, geen nieuwe spraak; verhaalmodus zonder klok.
-    vlag.window = { after: null, until: 'pigeon', while: 'flying', secs: 120, extra: 60, label: 'wind draait over',
-      extend: 'De wind gaat nog even liggen. Een minuut, dan trekt hij de vlag weer strak. Pikken!', late: 'de wind draaide en trok de touwen weer strak. Probeer het opnieuw' };
+    delete vlag.window;
+    delete vlag.windows;
     vlag.intro = ['Er hangt een reuzenvlag aan de Martinitoren, precies boven de plek van de snackwagen.', 'Doel: pik als duif de vijf touwen van de vlag door.'];
     vlag.outro = 'De vlag ligt op de keien. Heel Grunn klapte voor een duif.';
     vlag.costRow = ['Gevolg', 'Tammo is Stads held. Jelle zag het vanuit de menigte'];
