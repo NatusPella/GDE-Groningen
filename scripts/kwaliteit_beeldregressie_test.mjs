@@ -128,6 +128,11 @@ ok(ids[ids.length - 1] === 'akker', 'de akker is de laatste scène');
 const page_ = fs.readFileSync(path.join(ROOT, 'scripts', 'kwaliteit', 'camerapunten.page.js'), 'utf8');
 ok(page_.includes('bevries(mesh)') && page_.includes('reseedAutoplay'), 'de pagina bevriest de pose van een gezicht en zaait de willekeur per filmbeeld opnieuw');
 ok(P.punten.length >= 15 && P.punten.length <= 24, '15 tot 24 vaste scènes', P.punten.length);
+// F4f (#1460): wat onder last per run verschilde, staat vast: de verhaalstand (pauzemenu, kaart, minikaart), de wolken (filmbeelden, stad),
+// de speler en Tessa in een binnenset en een set op een plek zonder pand
+ok(typeof P.verhaalTot === 'string' && /^M[0-9]{2}$/.test(P.verhaalTot), 'de verhaalstand staat vast op een missie (verhaalTot)', P.verhaalTot);
+ok(/verhaalTot: cfg[.]verhaalTot/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'kwaliteit', 'beeldregressie.mjs'), 'utf8')), 'beeldregressie.mjs geeft verhaalTot aan de pagina');
+ok(page_.includes('window.__story.complete()') && page_.includes("getObjectByName('wolken')") && page_.includes('findSetSpot') && page_.includes('performance.now = () => t') && page_.includes('const pose = { x: v.x'), 'de pagina zet verhaal, wolken, setplek, garagedraaischijf en auto vast');
 ok(Number.isInteger(P.dag), 'de kalenderdag staat vast');
 ok(P.punten.filter((p) => p.soort === 'binnenset').every((p) => ['loket', 'omakeuken', 'kantoor', 'serverkamer', 'kroeg', 'woonkamer', 'garage'].includes(p.set)), 'binnensets bestaan in stagesets.js');
 const man = laadManifest();
