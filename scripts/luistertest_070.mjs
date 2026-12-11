@@ -303,7 +303,7 @@ async function muziekGroep() {
   const c = 'a90d28470';
   const voor = jsonAt(`${c}^`, 'game/audio/gmusic/manifest.json').tracks || [];
   const na = jsonAt(c, 'game/audio/gmusic/manifest.json').tracks || [];
-  const changed = git('show', '--name-only', '--format=', c).split('\n').filter((f) => /^game\/audio\/gmusic\/.*\.mp3$/.test(f));
+  const changed = git('show', '--name-only', '--format=', c).split('\n').filter((f) => /^game\/audio\/gmusic\/.*\.mp3$/.test(f) && fs.existsSync(path.join(ROOT, f))); // alleen wat nog in het spel zit
   const peakVoor = new Map(voor.map((t) => [t.file, t.peak ?? -99]));
   const ab = changed.map((f) => path.basename(f)).sort((a, b) => peakVoor.get(b) - peakVoor.get(a)).slice(0, 10);
   const dir = path.join(ASSETS, 'muziek-oud');
