@@ -11,6 +11,7 @@ import { nearestFacility, inDoorRange, poiLayerPlace } from './facilities.js';
 import { edgeDistance } from './countryfield.js';
 import { HERO_REPLACE_FEE } from './economy.js';
 import { noteMoney } from './finance.js';
+import { cinematicLinks as lateLinks } from './latehooks.js';
 
 // Genre-style respawn trips, played after the DOOD / OPGEPAKT shot, to the
 // nearest real facility (facilities.js), in town and out in the Ommelanden:
@@ -597,12 +598,15 @@ export function startRespawnScene(w, pending, opts) {
 // #1444: the arrival site can lie far from where the player was caught (the nearest police station), in tiles that were never
 // streamed in: the player then stood on bare paving to the horizon. Ask for the tiles round the site while the trip plays.
 export const ARRIVAL_PREFETCH_RADIUS = 350;
+export const ARRIVAL_WARM_S = 40, ARRIVAL_WARM_R = 150;
 export function prefetchArrival(w, site) {
   const map = w && w.map;
   if (!map || typeof map.prefetchPoints !== 'function' || !site || !Number.isFinite(site.x) || !Number.isFinite(site.y)) return false;
   try {
     const p = map.prefetchPoints([[site.x, site.y]], { radius: ARRIVAL_PREFETCH_RADIUS, token: 'respawn' });
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    // G24: met de tegels binnen ook de gebouwen rond de aankomst alvast bouwen (scene3d prewarmStreamAt), niet pas als de speler er staat
+    const warm = () => { try { lateLinks.prewarmStreamAt(site.x, site.y, ARRIVAL_WARM_S, ARRIVAL_WARM_R); } catch (e) { console.warn('respawn: vooruitbouwen bij de aankomst', e); } };
+    if (p && typeof p.then === 'function') p.then(warm, warm); else warm();
   } catch (e) { return false; }
   return true;
 }
@@ -611,16 +615,21 @@ export function prefetchArrival(w, site) {
 // and its ground, roads and buildings were not built yet: the player stood on bare paving (measured in Electron: 0 of 336 buildings
 // with a mesh right after a skip, 22 to 29 three seconds later). The fade now stays black after the trip until the near ring round
 // the arrival is in (readyCounts().near, cinematics.js nearPending), at most ARRIVAL_HOLD_MS. Pure: the next step for the cover.
-export const ARRIVAL_HOLD_MS = 6000;
-export function arrivalCover(nearMissing, waitedMs, maxMs = ARRIVAL_HOLD_MS) {
-  if (!(nearMissing > 0)) return 'open';
-  return waitedMs >= maxMs ? 'open' : 'hold';
+// De meting loopt een beeld achter op de sprong (scene3d telt pas bij het volgende beeld): pas na ARRIVAL_MIN_MS en ARRIVAL_CLEAR_STEPS keer
+// achter elkaar niets open gaat het zwart weg. clearSteps: hoe vaak de meting al achter elkaar 0 gaf.
+export const ARRIVAL_HOLD_MS = 6000, ARRIVAL_MIN_MS = 300, ARRIVAL_CLEAR_STEPS = 3;
+export function arrivalCover(nearMissing, waitedMs, maxMs = ARRIVAL_HOLD_MS, clearSteps = ARRIVAL_CLEAR_STEPS) {
+  if (waitedMs >= maxMs) return 'open';
+  if (nearMissing > 0 || waitedMs < ARRIVAL_MIN_MS) return 'hold';
+  return clearSteps >= ARRIVAL_CLEAR_STEPS ? 'open' : 'hold';
 }
 function holdUntilArrived(w, skipped) {
   const t0 = performance.now();
-  let cover = false;
+  let cover = false, clear = 0;
   const step = () => {
-    const verdict = arrivalCover(nearPending(w), performance.now() - t0);
+    const missing = nearPending(w);
+    clear = missing > 0 ? 0 : clear + 1;
+    const verdict = arrivalCover(missing, performance.now() - t0, ARRIVAL_HOLD_MS, clear);
     if (verdict === 'hold') {
       if (!cover) { cover = true; setFade(1, skipped ? 0 : 200); }
       setTimeout(step, 100);
