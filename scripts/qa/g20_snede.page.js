@@ -96,7 +96,7 @@ if (wl) {
   p.x = wl.x; p.y = wl.y; p.vx = p.vy = 0; p.angle = 0;
   await sleep(12000);
   out.opwarmA = await opwarmKlaar();
-  for (const kind of CFG.kinds || ['kroeg']) {
+  for (const kind of CFG.kinds || ['kroeg', 'kantoor']) {
     const K = out.kamers['weiland-' + kind] = {};
     const pre = new Set(r.info.programs);
     K.voor = stand(null);
@@ -104,8 +104,9 @@ if (wl) {
     await sleep(800);
     const fr = frames(2500);
     let set = null;
-    try { set = SS.buildStageSet(w, kind, { x: wl.x, y: wl.y, angle: 0 }, null, { noReal: true, gebouwOk: true, noSearch: true }); } catch (e) { K.fout = String(e && e.message); continue; }
+    try { set = SS.buildStageSet(w, kind, { x: wl.x, y: wl.y, angle: 0 }, null, { noReal: true, gebouwOk: true }); } catch (e) { K.fout = String(e && e.message); continue; }
     if (!set) { K.fout = 'geen set'; continue; }
+    K.plek = [Math.round(set.hold ? set.hold.x : wl.x), Math.round(set.hold ? set.hold.y : wl.y)];
     if (set.hold) { p.x = set.hold.x; p.y = set.hold.y; p.angle = set.hold.angle || 0; }
     const camTimer = setInterval(() => { SS.updateStageSet(set, 0.05); SS.holdStageSetCamera(set, TAKES); }, 16);
     K.wissel = await fr;

@@ -17,7 +17,7 @@ const _A = [], _B = [], _S = [];
 // kostte 5 tot 8 ms per beeld op het water, ook zonder één volume (F4l): de `discard` in de shader, niet de lus. Zo'n materiaal
 // (applyInteriorCut met onDemand) heeft daarom twee programma's: zonder snede, en met snede zolang er een kamer met een eigen vloer open
 // is (een binnenset, de set van een cutscene, Beppe's kamer). Beide worden bij het laden opgewarmd via een tweeling met de snede altijd
-// aan (cutTwinOf, prewarm3d.js) en blijven vastgezet (scene3d.js pinShaderPrograms): de wissel linkt niets in beeld.
+// aan (cutTwinOf, scene3d.js drawHub.onPool) en blijven vastgezet (scene3d.js pinShaderPrograms): de wissel linkt niets in beeld.
 const ON_DEMAND = new Set();
 let floorOpen = false; // staat er een kamer met een eigen vloer in de snede?
 let forced = 0; // > 0: de tweeling compileert (cutTwinOf), de snede telt als aan
@@ -72,8 +72,8 @@ export function applyInteriorCut(mat, { street = false, onDemand = false } = {})
 }
 
 // De tweeling van een onDemand-materiaal (of van zijn kopie in een pool, multidraw3d.js: die neemt userData mee): dezelfde instellingen,
-// met de snede altijd aan. Zelfde programmasleutel als het materiaal met een open kamer, dus three deelt het programma: wat de opwarm
-// (prewarm3d.js queuePrewarm) voor de tweeling linkt, is het programma dat het echte materiaal bij de wissel pakt. null: geen onDemand.
+// met de snede altijd aan. Zelfde programmasleutel als het materiaal met een open kamer, dus three deelt het programma: wat scene3d.js
+// (drawHub.onPool, bij het ontstaan van de pool) voor de tweeling linkt, is het programma dat het echte materiaal bij de wissel pakt. null: geen onDemand.
 const twins = new WeakMap();
 export function cutTwinOf(m) {
   if (!m || !m.userData || !m.userData.interiorCutOnDemand || m.userData.interiorCutTwin) return null;

@@ -120,7 +120,7 @@ import { adaptedShadowLevel } from './shadowlevel.js';
 import { treeSyncDue } from './treesync.js';
 import { roadBuildAllowed, createHeavyRoadGate, ROAD_BUILD_MAX_PER_FRAME } from './roadbudget.js';
 import { applyEdgeFade, edgeFadeClone } from './edgefade3d.js';
-import { applyInteriorCut } from './interiorcut3d.js';
+import { applyInteriorCut, cutTwinOf } from './interiorcut3d.js';
 import { streamPlanner } from './streamplanner.js';
 import { selectRing, createRingSmoother, hystVisible, facadeBand, facadeSpeedScale, ringSpeedScale, RING_KEEP_MAX, boundsDist, facadeFloor, buildRank, nearUrgent, ringFloor } from './lodstable.js';
 import { glassMaterial } from './interiorglass.js';
@@ -1063,6 +1063,19 @@ export function init3D(map) {
     precompileNow(p);
     const both = !perfOff('beidelicht');
     if (both) scanForPrewarm(p, !isLightRigOn()); // F4g (#1460): ook de andere lichtstand (de nachtrig gaat ook overdag aan: tien pools linkten tegelijk)
+    // G20 (#1460): de verre grond met de straatsnede op afroep (interiorcut3d.js onDemand): ook het programma met de snede, via de tweeling
+    // (zelfde programmasleutel), meteen en in beide lichtstanden. Niet via de opwarmrij: die raakt na het laadscherm niet leeg (duizenden
+    // stand-ins), en daar was de tweeling bij de eerste kamer nog niet aan de beurt (de wissel linkte dan 5 programma's in beeld)
+    const twin = cutTwinOf(p.material);
+    if (twin) {
+      const t = new THREE.Mesh(p.geometry, twin);
+      t.isBatchedMesh = true;
+      t._matricesTexture = p._matricesTexture;
+      t.receiveShadow = p.receiveShadow;
+      t.frustumCulled = false;
+      precompileNow(t);
+      if (both) withLightRig(!isLightRigOn(), () => precompileNow(t));
+    }
     if (p.customDepthMaterial) {
       const d = new THREE.Mesh(p.geometry, p.customDepthMaterial);
       d.isBatchedMesh = true;

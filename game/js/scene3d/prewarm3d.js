@@ -10,7 +10,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { isLightRigOn, setLightRigVisible } from '../nightlights3d.js';
 import { perfOff } from '../devflags.js';
 import { catalogProxies } from './variantcatalog3d.js';
-import { cutTwinOf } from '../interiorcut3d.js';
 
 const host = { scene: null, renderer: null, cam: null, postfx: null, sun: null, gpuBusy: () => false, linked: null };
 export function bindPrewarmHost(h) { Object.assign(host, h); }
@@ -131,18 +130,6 @@ function queuePrewarm(o, variant) {
       done.add(key);
       prewarmQueue.push({ proxy: makePrewarmProxy(o, m), variant });
       prewarmFound++;
-    }
-    // G20 (#1460): een grondmateriaal met de straatsnede op afroep (interiorcut3d.js onDemand) heeft ook het programma met de snede, voor
-    // als er een kamer met een eigen vloer opengaat: de tweeling in BEIDE lichtstanden, zodat de wissel bij het binnengaan niets in beeld linkt
-    const twin = cutTwinOf(m);
-    if (twin) {
-      const tkey = 'T' + twin.id + '|' + kind + (o.receiveShadow ? 'r' : '');
-      for (const v of [variant, !variant]) {
-        if (prewarmed[v].has(tkey)) continue;
-        prewarmed[v].add(tkey);
-        prewarmQueue.push({ proxy: makePrewarmProxy(o, twin), variant: v });
-        prewarmFound++;
-      }
     }
     // no depth programs while the preset has shadows off ('laag'): compiling
     // them only competes with the ones that will be drawn

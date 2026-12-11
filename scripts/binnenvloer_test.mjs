@@ -237,9 +237,12 @@ for (const [gname, gfn] of Object.entries(grounds)) {
   ok(!CUT.floorCutLive() && m.customProgramCacheKey() === uitKey && /-uit\|/.test(pc.customProgramCacheKey()) && !gesneden(bouw(pc)), 'een hal zonder eigen vloer: de snede op afroep staat uit (ook in de pool-kopie)');
   ok(m.version > v1,'terug naar buiten geeft weer een nieuwe versie (three pakt het programma zonder snede terug)');
   CUT.setInteriorCutVolumes([]);
-  // de opwarm (prewarm3d.js queuePrewarm) warmt de tweeling in beide lichtstanden, naast het gewone materiaal
-  const pw = readFileSync(new URL('../game/js/scene3d/prewarm3d.js', import.meta.url), 'utf8');
-  ok(/const twin = cutTwinOf\(m\);[\s\S]{0,200}for \(const v of \[variant, !variant\]\)[\s\S]{0,200}makePrewarmProxy\(o, twin\)/.test(pw), 'prewarm3d.js: de tweeling gaat in beide lichtstanden de opwarm in');
+  // scene3d.js drawHub.onPool compileert de tweeling meteen bij het ontstaan van de pool, in beide lichtstanden (niet via de opwarmrij:
+  // die raakt na het laadscherm niet leeg, en de tweeling was dan bij de eerste kamer nog niet aan de beurt)
+  const s3 = lees('scene3d.js');
+  ok(/drawHub\.onPool = \(p\) => \{[\s\S]{0,1200}const twin = cutTwinOf\(p\.material\);[\s\S]{0,300}precompileNow\(t\);\s*if \(both\) withLightRig\(!isLightRigOn\(\), \(\) => precompileNow\(t\)\);/.test(s3), 'scene3d.js: de tweeling van een nieuwe pool wordt meteen gecompileerd, in beide lichtstanden');
+  ok(/t\.isBatchedMesh = true;[\s\S]{0,120}t\.receiveShadow = p\.receiveShadow;/.test(s3), 'scene3d.js: de tweeling compileert als pool (batching, schaduwontvangst van de pool): zelfde programmaparameters');
+  ok(!/cutTwinOf/.test(readFileSync(new URL('../game/js/scene3d/prewarm3d.js', import.meta.url), 'utf8')), 'prewarm3d.js: geen tweelingen in de opwarmrij');
 }
 
 console.log(`${n} checks, ${fails} mislukt`);
