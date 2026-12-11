@@ -2,6 +2,8 @@
 // --js-flags=--expose-gc voor een GC voor elke meting) en beoordeelt de trend. Daarna: JSON in <PERF_OUT>/soak.json en een oordeel.
 //   node scripts/perf/leak_soak.mjs [--min=12]           draaien (zelfde omgeving als run.mjs: GDE_GAME_DIR, ELECTRON_EXE, PERF_LOCKS, PERF_OUT)
 //   node scripts/perf/leak_soak.mjs --judge=<soak.json>   alleen beoordelen
+// Met PERF_DIAG=1 telt de route ook de levende geometrieen buiten de scene per maakplek (#1065): een cache die volloopt (gebouwdelen tot 800,
+// koude wegen tot 700) groeit eerst en staat dan vlak; een lek blijft op dezelfde plek groeien. Die tabel staat onder het oordeel.
 // Per cyclus van 60 s: lopen, auto, helikopter, pauzemenu 5x, kaart 5x, missie starten en stoppen, samen-spelen-sessie met een proefgast.
 // Oordeel: na het opwarmen (2 metingen) mag de heap hooguit +2% per 10 minuten stijgen en mogen de tellers (geometrieen, texturen, programma's,
 // DOM-knopen, luisteraars, timers, scene-knopen, materialen, tegels) niet stijgen (hoogstens +2% per 10 minuten, en minder dan 3 stuks absoluut).
@@ -41,4 +43,11 @@ if ((r.counts.missionFail || 0) + (r.counts.coopFail || 0) > 0) console.log('act
 console.log('levende timers (bij het eind):', JSON.stringify(r.liveTimersBy.slice(0, 8)));
 console.log('luisteraars die netto groeiden:', JSON.stringify(r.listenersByType.slice(0, 10)));
 console.log('frames: gem', r.avg, 'p99', r.p99, 'max', r.max);
+if (r.census && r.census.length) {
+  const first = r.census[Math.min(r.warm || 0, r.census.length - 1)], last = r.census[r.census.length - 1];
+  const was = new Map(first.topGpu || []);
+  console.log(`geometrieen buiten de scene op de GPU, per maakplek (meting ${first.cycle} -> ${last.cycle}; totaal ${first.gpu} -> ${last.gpu}):`);
+  for (const [site, n] of (last.topGpu || []).slice(0, 10)) console.log(String(was.get(site) ?? '-').padStart(6) + ' -> ' + String(n).padStart(5) + '  ' + site.slice(0, 150));
+  if (last.parts) console.log('gebouwdelen-cache:', JSON.stringify(last.parts));
+}
 process.exit(bad ? 1 : 0);
