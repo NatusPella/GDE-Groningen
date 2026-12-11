@@ -16,7 +16,7 @@
 //           samenradio (F4j: de radio in een gedeeld voertuig: de bestuurder kiest, de meerijder volgt na 1,6 s, aan/uit per speler, bestuurderswissel, uitstappen; host + 1 gast)
 //           samenbeppe (F4j: Beppe's huis met twee spelers: de host binnen, de gast niet opgedrongen, de gast door de deur, soep per speler, gesprek alleen bij de gast; host + 1 gast)
 //           langweg (#1293: de gast komt terug na het hervatvenster van 120 s; host + 1 gast, route direct)
-//           fatbikes, penaltyserie, duivenspot, plaatsbord, filmpjewissel (route kamer), besloten, venster (alles na elkaar) (#1061: vensterstappen_check.mjs)
+//           fatbikes, penaltyserie, duivenspot, aanhanger (#1342), plaatsbord, filmpjewissel (route kamer), besloten, venster (alles na elkaar) (#1061: vensterstappen_check.mjs)
 //   keuring: puur per suite in testbank_check.mjs (F3e), samen_check.mjs, vensterstappen_check.mjs en boeren_check.mjs; elk met een eigen test
 //   --bewaar-fixture[=<pad>]: een groene run als fixture (events, context, uitslag) naar scripts/coop/fixtures/<suite>.json.gz; de keuring
 //           draait daarop zonder Electron opnieuw in scripts/testbank_fixtures_test.mjs (borging, #1460). Elke run schrijft ook ctx.json.
@@ -156,6 +156,7 @@ const P = {
   fatbikes: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'fatbikes', { s: 270 }], ...(me === 'host' ? [[282, 'stopHost', {}]] : [])]])), // F3b: 270 s, zodat de groep de baan echt uitloopt en de beloning ziet. Fatbikes ontwijken (M08): de groep loopt de baan, tellers per speler
   penaltyserie: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'penaltyserie', { s: 100 }], ...(me === 'host' ? [[112, 'stopHost', {}]] : [])]])), // Penaltyserie Euroborg (#981): punt-wedstrijd, ranglijst via de host
   duivenspot: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'duivenspot', { s: 40 }], ...(me === 'host' ? [[52, 'stopHost', {}]] : [])]])), // alleen de host heeft de gids
+  aanhanger: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'aanhanger', { s: 50 }], ...(me === 'host' ? [[66, 'stopHost', {}]] : [])]])), // #1342: de aanhanger van de host bij de gast
   plaatsbord: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'plaatsbord', { s: 24 }], ...(me === 'host' ? [[36, 'stopHost', {}]] : [])]])), // een echt plaatsbord of wegwijzer omver
   filmpjewissel: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'filmpjewissel', { s: 12 }], [70, 'wacht', { s: 8 }]]])), // hostwissel tijdens een filmpje (route kamer)
   besloten: { host: [[0, 'wacht', { s: 6 }], [8, 'stopHost', {}], [20, 'besloten', {}], [34, 'wacht', { s: 2 }]], gast: [[0, 'wacht', { s: 36 }]], gast2: [[0, 'wacht', { s: 36 }]] }, // het keuzescherm Besloten spelen buiten een sessie

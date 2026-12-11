@@ -660,6 +660,43 @@ const PHASES = {
       shot('duif-gast-' + CFG.name); await sleep((s - 16) * 1000);
     }
   },
+  // #1342 (G24): de aanhanger met de pinautomaat van 'Even pinnen' in een echte sessie. De host hangt hem achter een auto bij zich (towtrailer.js
+  // attachTow, zoals missions.js bij M02) en rijdt een stukje; de gast zoekt de mesh 'aanhanger-pinautomaat' in zijn eigen scène, vergelijkt de plek met
+  // die van de host (coopExtra) en kijkt er vanaf 9 m naar. Daarna haalt de host hem weg: bij de gast hoort hij dan ook weg te zijn.
+  async aanhanger({ s = 50 }) {
+    const w = W(); const T = await imp('towtrailer');
+    const mesh = () => window.__scene3d && window.__scene3d.scene.getObjectByName('aanhanger-pinautomaat');
+    if (CFG.role === 'host') {
+      const p = w.player;
+      const v = w.vehicles.filter((q) => q && !q.driver && !q.isBoat && !q.isBike && !q.train && !q.heli).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      if (!v) { log('aanhanger-geen-auto'); await sleep(s * 1000); return; }
+      v.x = p.x + 6; v.y = p.y + 4; v.speed = 0;
+      T.attachTow(v);
+      await sleep(3000);
+      const t0 = T.towState();
+      log('aanhanger-host', { stand: t0 && { x: Math.round(t0.x * 10) / 10, y: Math.round(t0.y * 10) / 10, hoek: Math.round(t0.angle * 100) / 100 }, mesh: !!mesh() });
+      shot('aanhanger-host');
+      // de auto een stukje verschuiven en draaien: de aanhanger zwenkt mee en de gast moet de nieuwe stand krijgen
+      for (let i = 0; i < 40; i++) { v.x += Math.cos(v.angle || 0) * 0.4; v.y += Math.sin(v.angle || 0) * 0.4; v.angle = (v.angle || 0) + 0.02; await sleep(100); }
+      await sleep(Math.max(1, s - 26) * 1000);
+      const t1 = T.towState();
+      log('aanhanger-host-later', { stand: t1 && { x: Math.round(t1.x * 10) / 10, y: Math.round(t1.y * 10) / 10 } });
+      T.removeTow();
+      await sleep(8000);
+      log('aanhanger-host-weg', { mesh: !!mesh() });
+    } else {
+      await sleep(12000);
+      const m = mesh(); const ik = w.player;
+      const gezien = m ? { x: Math.round(m.position.x * 10) / 10, y: Math.round(m.position.z * 10) / 10, z: Math.round(m.position.y * 100) / 100 } : null;
+      if (m) { ik.x = m.position.x - 9; ik.y = m.position.z - 4; ik.vx = 0; ik.vy = 0; const a = Math.atan2(m.position.z - ik.y, m.position.x - ik.x); ik.angle = a; w.camYaw = a; }
+      await sleep(2500);
+      log('aanhanger-gast', { mesh: !!m, plek: gezien, gastAfstand: m ? Math.round(Math.hypot(m.position.x - ik.x, m.position.z - ik.y)) : null });
+      shot('aanhanger-gast-' + CFG.name);
+      await sleep(Math.max(1, s - 16) * 1000);
+      log('aanhanger-gast-weg', { mesh: !!mesh() });
+      shot('aanhanger-gast-weg-' + CFG.name);
+    }
+  },
   // #1061: een echt plaatsbord of een wegwijzer omver (de testbank brak eerder alleen lampen, die in dezelfde kapot-lijst staan). De host zoekt het dichtstbijzijnde bord, loopt erheen,
   // breekt het; de gasten melden of dezelfde sleutel bij hen kapot staat.
   async plaatsbord({ s = 24 }) {
