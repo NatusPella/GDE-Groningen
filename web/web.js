@@ -10,9 +10,13 @@
   const SIZES = __GDE_SIZES__;
   const BASE = new URL('./', document.baseURI).href;
   const probe = document.createElement('audio');
-  const OPUS = !/[?&]mp3\b/.test(location.search) && probe.canPlayType('audio/webm; codecs="opus"') === 'probably';
   // #1427: the Pages build has only Opus clips (ADR 0048); a browser without Opus-in-WebM stays silent, so it gets a notice
   const OPUS_ONLY = __GDE_SILENT__;
+  const CAN_OPUS = probe.canPlayType('audio/webm; codecs="opus"');
+  // A browser that answers 'maybe' (older Safari builds, some embedded views) still tries Opus in an Opus-only build:
+  // there is nothing else to play, so a try beats certain silence. If it cannot decode, the notice comes then.
+  const OPUS_GUESS = OPUS_ONLY && CAN_OPUS === 'maybe';
+  const OPUS = !/[?&]mp3\b/.test(location.search) && (CAN_OPUS === 'probably' || OPUS_GUESS);
   const nativeFetch = window.fetch.bind(window);
   // home: where the choice page with the downloads is, relative to this page ('../' on Pages, where the game lives under play/; '' = none, so no Downloaden items)
   // counter: the site code of the anonymous page count (js/webcount.js, ADR 0055); '' = no counting
@@ -120,7 +124,10 @@
       if (this.gteKey !== key) throw new DOMException('source changed', 'AbortError');
       if (this.gteSet !== key) { this.gteSet = key; srcDesc.set.call(this, url); }
       if (this.gteHold) throw new DOMException('paused before it loaded', 'AbortError');
-      return nativePlay.call(this);
+      const p = nativePlay.call(this);
+      // the guess was wrong: this browser cannot decode the Opus clips after all, so say so (once)
+      if (OPUS_GUESS && p && p.catch) p.catch((e) => { if (e && e.name === 'NotSupportedError') soundNotice(); });
+      return p;
     });
   };
   const NativeAudio = window.Audio;
@@ -211,6 +218,7 @@
   // #1427: a small, clickable notice (once per visit) that this browser cannot play the game's sound
   const SOUND_MESSAGE = 'Geluid werkt niet in deze browser. Werk je browser bij of probeer een andere browser.';
   function soundNotice() {
+    if (window.__gteWeb.soundNotice) return;   // once per visit
     const b = document.createElement('div');
     b.id = 'gde-sound-notice';
     b.setAttribute('role', 'status');
