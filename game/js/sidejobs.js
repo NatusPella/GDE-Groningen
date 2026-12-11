@@ -751,7 +751,7 @@ function forgiveAccident(c, w) {
   w.money -= fine;
   w.wanted = 0;
   w.addMessage(`Aanrijding! De baas sust het met de politie${reeksVoor > 0 ? `, maar ${aanrijdingReeksTekst(reeksVoor, c.streak)}` : ''}${fine ? ` en het kost je €${fine}` : ''}.`, 4);
-  if (w.phoneNotifications) w.phoneNotifications.push({ text: ACCIDENT_LINES[(c.accidents - 1) % ACCIDENT_LINES.length], duration: 4 });
+  if (w.phoneNotifications) w.phoneNotifications.push({ text: ACCIDENT_LINES[(c.accidents - 1) % ACCIDENT_LINES.length], duration: 4, direct: true }); // G41: de baas reageert meteen
   return true;
 }
 

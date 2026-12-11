@@ -72,7 +72,7 @@ export function createMissionGates({ state, hooks, requirements, shops, homePlac
     const place = requirementPlace(w, key);
     const text = requirements[key].text(place ? place.name : chainName(requirements[key]));
     w.addMessage(text, 5);
-    if (w.phoneNotifications) w.phoneNotifications.push({ from: 'GDE', text: `${def.label}: ${text}${place ? ' Staat op je kaart.' : ''}`, duration: 6, say: SMS_SAY.gate.lines[0] });
+    if (w.phoneNotifications) w.phoneNotifications.push({ from: 'GDE', text: `${def.label}: ${text}${place ? ' Staat op je kaart.' : ''}`, duration: 6, say: SMS_SAY.gate.lines[0], direct: true }); // G41: het antwoord op de start, geen vrij-spelappje
     hooks.gated(w, state().index, key);
     return false;
   }
