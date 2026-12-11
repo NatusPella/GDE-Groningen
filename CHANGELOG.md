@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bezit: wat vanzelf binnenkomt (pacht, personeel, winkels, de medewerkers in je snackwagens) groeit nu tot hoogstens de helft van wat een uur zelf spelen oplevert, ongeveer € 400 per speldag. Eerst kon een groot bezit drie keer zoveel opleveren als spelen, en hoefde je niets meer te doen. Een eerste perceel verdien je nog steeds binnen acht uur terug; je eigen snackwagen levert hetzelfde als eerst. Samen spelen: per speler; ieder heeft een eigen bezit en een eigen plafond.
 - Samen met de trein: rijden twee medespelers mee, dan staat de tweede in het gangpad van het rijtuig erachter, niet meer in de korte motorwagen tussen de rijtuigen. Een derde staat in hetzelfde gangpad als de eerste, een stuk verder. Samen spelen: wie het spel opende zet de figuren in de wagens; elke gast kijkt vanaf zijn eigen plek en ziet de anderen staan.
 - Samen met de trein: het vertrekbord van het perron ligt niet meer over je beeld als je bij een medespeler in de trein zit, ook niet met de camera van buiten ({C}). Samen spelen: geldt voor elke gast in de trein, zoals al voor de machinist.
 - Treinen: de trein die je zelf rijdt of waarin je meerijdt, is van buiten niet meer leeg achter de ramen. Je ziet banken, bagagerekken en het licht van de coupé, net als bij de andere treinen: dichtbij met meer, verder weg eenvoudiger. Samen spelen: elke speler ziet het in het eigen beeld, ook bij de trein van een medespeler.

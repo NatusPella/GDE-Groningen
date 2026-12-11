@@ -23,19 +23,23 @@ t('de rem: de eigen wagen blijft onder twee maal wat actief werk per speldag opl
   for (const v of Object.values(quiet)) assert.ok(v.ownVsActive <= 2.0, JSON.stringify(v));
   assert.ok(quiet.best.ownC < SN.OWN_CAP_DAY);
 });
-t('de rem: wat de medewerkers verdienen blijft onder het plafond van drie maal actief (compressPassive), het imperium onder vier en een kwart', () => {
+t('de rem: wat de medewerkers verdienen blijft onder het plafond van de helft van actief (compressPassive), het imperium onder twee keer actief', () => {
   assert.ok(quiet.imperium.passiveC < P.PASSIVE_CAP_DAY);
-  assert.ok(quiet.imperium.vsActive < 4.25, String(quiet.imperium.vsActive));
+  assert.ok(quiet.imperium.vsActive < 2, String(quiet.imperium.vsActive));
   assert.ok(quiet.imperium.fleetDay > quiet.imperium.passiveC);        // de rem knijpt echt
 });
-t('besluit eigenaar 21-11: de eigen snackwagen levert ongeveer 2x actief werk (1,8 tot 2,2), een groot imperium ongeveer 4x (3,8 tot 4,2), op standaard', () => {
-  assert.ok(quiet.best.ownVsActive >= 1.8 && quiet.best.ownVsActive <= 2.2, `eigen wagen ${quiet.best.ownVsActive}`);
-  assert.ok(quiet.imperium.vsActive >= 3.8 && quiet.imperium.vsActive <= 4.2, `imperium ${quiet.imperium.vsActive}`);
+// Besluit eigenaar 21-11 was: eigen wagen ~2x en imperium ~4x actief, gemeten tegen de oude maat van 440 per speldag. Sinds de geldnorm (moneynorm.js, 800 per
+// speldag; G12 #1460, besluit coördinator A1b) is de eigen wagen in euro's gelijk gebleven (~870 per speldag = ~1,1x de norm, actief spel binnen 1.500-2.500
+// per uur) en zijn de medewerkers geremd op de helft van actief: het imperium is ~1,6x de norm (~2,9x de oude maat).
+t('de eigen snackwagen levert actief werk volgens de norm (1,0 tot 1,2x, ~870 per speldag), een groot imperium daarbovenop hoogstens de helft van actief (1,4 tot 1,7x), op standaard', () => {
+  assert.ok(quiet.best.ownVsActive >= 1.0 && quiet.best.ownVsActive <= 1.2, `eigen wagen ${quiet.best.ownVsActive}`);
+  assert.ok(quiet.best.ownC >= 792 && quiet.best.ownC <= 968, `eigen wagen ${quiet.best.ownC} per speldag (2x de oude 440)`);
+  assert.ok(quiet.imperium.vsActive >= 1.4 && quiet.imperium.vsActive <= 1.7, `imperium ${quiet.imperium.vsActive}`);
   assert.ok(Sim.ACTIVE_PER_HOUR > 0);
 });
-t('de 3x-grens geldt voor het passieve inkomen buiten de snackwagen: wat medewerkers verdienen, na de rem, blijft binnen 3x actief', () => {
+t('de grens van de helft van actief geldt voor alle passieve inkomsten: wat medewerkers verdienen en wat 1.000 percelen opleveren, na de rem', () => {
   assert.ok(quiet.imperium.passiveC <= P.PASSIVE_CAP_DAY + 1);
-  assert.ok(Sim.passivePerHourAt(1000) <= 3 * Sim.ACTIVE_PER_HOUR + 1);
+  assert.ok(Sim.passivePerHourAt(1000) <= P.PASSIVE_CAP_DAY / Sim.HOURS_PER_DAY + 1);
 });
 t('een medewerker-wagen levert minder dan jijzelf op dezelfde plek (zonder jou 85% en 15% aanvoerkosten, plus loon)', () => {
   const day = (own) => {

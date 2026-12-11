@@ -57,6 +57,10 @@ t('een Bezit-perceel van 1 ha of meer is in elke streek binnen 8 uur terug, met 
 t('nooit sneller dan een half uur terug (anders is kopen een geldlus): de ondergrens is 2,5 uur', () => {
   for (const r of [...vast, ...raster]) assert.ok(r.eigen.uur >= 2.5, `${r.id || r.kind + ' ' + r.streek} ${r.ha} ha: ${r.eigen.uur.toFixed(1)} uur`);
 });
+t('de rem op passief inkomen (400 per speldag uit de geldnorm, G12 #1460) knijpt het eerste perceel niet: verpacht houdt het meer dan 95% van zijn pacht', () => {
+  const eerste = [...vast].sort((a, b) => a.prijs - b.prijs)[0], pacht = P.leaseOutPerDay(eerste.prijs);
+  assert.ok(P.compressPassive(pacht) >= pacht * 0.95, `${pacht} per speldag wordt ${P.compressPassive(pacht)} (plafond ${P.PASSIVE_CAP_DAY})`);
+});
 t('verpachten is geen route naar 5-8 uur: tientallen uren (passief hoogstens de helft van actief, S1-norm)', () => {
   for (const r of [...vast, ...raster]) assert.ok(r.pacht > 40, `${r.prijs}: ${r.pacht.toFixed(0)} uur`);
 });

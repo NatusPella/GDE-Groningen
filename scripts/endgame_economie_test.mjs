@@ -5,9 +5,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PG_PRIZE, FJORD_DAY_PAY, FJORD_SHIFT_BONUS, FJORD_DAY_HOUR, fjordPayDue } from '../game/js/economy.js';
-import { FJORD_DAG_BASIS, FJORD_PASSIEF_DEEL, fjordDagomzet, fjordPassief } from '../game/js/fjordcijfers.js';
+import { FJORD_DAG_BASIS, FJORD_PASSIEF_DEEL, FJORD_UPGRADE_DAG, fjordDagomzet, fjordPassief } from '../game/js/fjordcijfers.js';
 import { PRESTIGE, prestigeStand, prestigeTekst } from '../game/js/prestige.js';
 import * as S from '../game/js/coopstatus.js';
+import { compressPassive, PASSIVE_CAP_DAY } from '../game/js/bezitprijs.js';
+import { MONEY_NORM, ACTIVE_PER_HOUR, GAME_DAY_HOURS } from '../game/js/moneynorm.js';
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); console.log('ok   ' + naam); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + e.message.split('\n')[0]); } };
@@ -80,6 +82,14 @@ t('Fjord-dagomzet: één keer per kalenderdag, ook na een nacht slapen (klok spr
   r = fjordPayDue(30, 25, 9); assert.equal(r.pay, false); assert.equal(r.lastDay, 25); // oudere save: terug, zonder betaling
   for (const x of [[5, NaN, 8], [5, 6, NaN]]) assert.equal(fjordPayDue(...x).pay, false);
   assert.match(read('postgame.js'), /fjordPayDue\(lastPayDay, day, c\)/);
+});
+
+t('G12 (#1460): in het eindspel leveren de Fjord-dagomzet en het Bezit-plafond elk hoogstens de helft van actief werk (moneynorm.js)', () => {
+  const half = ACTIVE_PER_HOUR * MONEY_NORM.passiveShare;
+  const fjordUur = fjordPassief(Object.keys(FJORD_UPGRADE_DAG), { open: true }) / GAME_DAY_HOURS;
+  assert.ok(fjordUur <= half, `Fjord €${Math.round(fjordUur)} per uur`);
+  assert.ok(compressPassive(1e9) / GAME_DAY_HOURS <= half, `Bezit €${Math.round(compressPassive(1e9) / GAME_DAY_HOURS)} per uur`);
+  assert.ok(PG_PRIZE[3] > PASSIVE_CAP_DAY, 'één revanche-goud is meer dan een hele speldag op het passieve plafond');
 });
 
 console.log(`${n - fails}/${n} ok`);

@@ -44,17 +44,17 @@ t('geen exploit: kopen en direct verkopen blijft verlies bij elke stand', () => 
     assert.ok(b.cost - s.refund >= 0.39 * b.cost, m);
   }
 });
-t('bezit_sim: eerste perceel ongeveer twee uur, schaal hoogstens drie maal actief, snackwagen binnen de marges, bij makkelijk en zwaar', () => {
+t('bezit_sim: eerste perceel ongeveer twee uur, passief hoogstens de helft van actief, snackwagen binnen de marges, bij makkelijk en zwaar', () => {
   const out = {};
   for (const m of D.BEZIT_MODES) {
     D.setBezitDifficultyMode(m);
     const r = Sim.simulate({ days: 30 }), sp = Sim.snackProfile({ days: 40, quiet: true });
     out[m] = { firstHours: r.firstParcelHours, passive1000: Sim.passivePerHourAt(1000), best: sp.best.ownVsActive, imperium: sp.imperium.vsActive };
     assert.ok(r.firstParcelHours > 1.2 && r.firstParcelHours < 3, `${m} eerste perceel ${r.firstParcelHours}`);
-    assert.ok(Sim.passivePerHourAt(1000) <= 3 * Sim.ACTIVE_PER_HOUR + 1, m);
-    assert.ok(sp.best.ownVsActive <= 2.3, `${m} eigen wagen ${sp.best.ownVsActive}`);
-    assert.ok(sp.imperium.vsActive <= 4.7, `${m} imperium ${sp.imperium.vsActive}`);
-    if (m === 'standaard') { assert.ok(sp.best.ownVsActive >= 1.8 && sp.best.ownVsActive <= 2.2, `standaard eigen wagen ${sp.best.ownVsActive}`); assert.ok(sp.imperium.vsActive >= 3.8 && sp.imperium.vsActive <= 4.2, `standaard imperium ${sp.imperium.vsActive}`); }   // besluit eigenaar 21-11: eigen wagen ~2x, imperium ~4x
+    assert.ok(Sim.passivePerHourAt(1000) <= P.PASSIVE_CAP_DAY / Sim.HOURS_PER_DAY + 1, m);
+    assert.ok(sp.best.ownVsActive <= 1.3, `${m} eigen wagen ${sp.best.ownVsActive}`);
+    assert.ok(sp.imperium.vsActive <= 1.9, `${m} imperium ${sp.imperium.vsActive}`);
+    if (m === 'standaard') { assert.ok(sp.best.ownVsActive >= 1.0 && sp.best.ownVsActive <= 1.2, `standaard eigen wagen ${sp.best.ownVsActive}`); assert.ok(sp.imperium.vsActive >= 1.4 && sp.imperium.vsActive <= 1.7, `standaard imperium ${sp.imperium.vsActive}`); }   // tegen de geldnorm van 800 per speldag (moneynorm.js); eigen wagen in euro's als besluit eigenaar 21-11 (2x de oude 440), imperium geremd (G12 #1460)
   }
   assert.ok(out.ontspannen.firstHours <= out.standaard.firstHours && out.standaard.firstHours <= out.uitdagend.firstHours);
   assert.ok(out.ontspannen.imperium >= out.standaard.imperium && out.standaard.imperium >= out.uitdagend.imperium);

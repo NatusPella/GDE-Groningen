@@ -16,7 +16,7 @@ import * as BZ from '../game/js/business.js';
 import * as SN from '../game/js/snackvan.js';
 import * as SP from '../game/js/pitch.js';
 
-export const ACTIVE_PER_HOUR = 1100;          // netto per speluur, actief werk (BALANS-21-11)
+export const ACTIVE_PER_HOUR = 1100;          // netto per speluur, actief werk na kosten (BALANS-21-11): het tempo van de sim, niet de geldnorm (die staat in moneynorm.js, bruto 2.000)
 export const START_MONEY = 0;                 // de Duizendpoot-bonus komt na ongeveer twee uur en zit in het actieve tempo
 export const HOURS_PER_DAY = 0.4;             // een speldag is 24 minuten
 export const SELL_FACTOR = 0.75;

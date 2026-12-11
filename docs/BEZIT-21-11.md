@@ -656,6 +656,10 @@ Ter vergelijking: pacht 0,9%, huur 1,2%, winkel ongeveer 0,55% per speldag. Met 
 
 * **De eigen wagen** heeft een eigen zacht plafond (`compressOwn`, 1.800 per speldag): in de praktijk hoogstens 2x wat actief werk per speldag oplevert (440). Dat is meer dan de rem op passief; de
   reden is dat hij voorraad en aandacht vraagt (besluit 8).
+* **Herijking 11-12 (kwaliteitsronde 0.70, G12 #1460, besluit coördinator A1b):** het plafond van `compressPassive` komt nu uit de geldnorm in `game/js/moneynorm.js` (één bron met
+  `scripts/lib/economiesim.mjs`): actief werk 2.000 per uur x 0,4 uur per speldag = 800 per speldag (`ACTIVE_PER_DAY`), passief hoogstens de helft = 400 per speldag of 1.000 per uur
+  (`PASSIVE_CAP_DAY`, was 3 x 440 = 1.320). De eigen wagen bleef in euro's gelijk (~870 per speldag, nu 1,09x de norm); een groot imperium is ~1.260 per speldag (1,57x de norm,
+  ~2,9x de oude 440). De banden in `snackbalans_test` en `bezitdifficulty_test` volgen de nieuwe norm. Wat hieronder over 3x en 4x staat, is de stand van 21-11.
 * **Wat medewerkers verdienen** gaat vóór de bestaande rem `compressPassive` (plafond 3x actief, gedeeld met al het andere passieve inkomen): passief blijft binnen 3x.
 * **Totaal** van een groot imperium (eigen wagen + zes wagens) is ongeveer 4x actief (getest tot 4,25x). Dat is bewust hoger dan de 3x passief omdat de eigen wagen actief werk is; stel bij door
   `OWN_CAP_DAY`, `STAFF_UNATTENDED` of `FLEET_PRICE` in `snackvan.js`.

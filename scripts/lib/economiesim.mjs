@@ -95,10 +95,12 @@ import { revanchePrize, FJORD_SHIFT_BONUS, carbidPrize, cashVanLoot, CASHVAN_PER
 import { VLUCHT_LOON } from '../../game/js/luchtverkeer.js';
 import { fjordPassief, FJORD_UPGRADE_DAG } from '../../game/js/fjordcijfers.js';
 import { PASSIVE_CAP_DAY } from '../../game/js/bezitprijs.js';
+import { MONEY_NORM, GAME_DAY_S } from '../../game/js/moneynorm.js';
 import { SNACK, totalIncomePerMin } from '../../game/js/snackrules.js';
 
-export const NORM = { actief: [1500, 2500], plafond: 3000, bijbaanMin: 800, passiefDeel: 0.5 };
-export const DAG_S = 1440;
+// De norm zelf staat in game/js/moneynorm.js (één bron, ook voor de rem op passief inkomen in bezitprijs.js); hier alleen met de namen van de sim.
+export const NORM = { actief: [...MONEY_NORM.active], plafond: MONEY_NORM.cap, bijbaanMin: MONEY_NORM.sidejobMin, passiefDeel: MONEY_NORM.passiveShare };
+export const DAG_S = GAME_DAY_S;
 const SPRINT = 6.4, OMWEG = 1.3, VOLGENDE_RONDE_S = 1.6;
 const loopS = (m) => (m * OMWEG) / SPRINT;
 const gem = (r) => (r[0] + r[1]) / 2;
@@ -147,8 +149,8 @@ export const BRON_NORM = {
   waterski: { naam: 'waterskiën (premie)', soort: 'actief', bron: 'waterski.js, loopbaan.js STAT_VAK', loon: 10, ronde: 60, nul: SKI_PREMIE_NUL },
   kroketkoning: { naam: 'Kroketkoning, de hele keten', soort: 'passief', bron: 'snackrules.js', perUurVast: totalIncomePerMin(volleKeten()) * 60, nul: 0 },
   fjordpassief: { naam: 'Fjord-dagomzet (alle upgrades)', soort: 'passief', bron: 'fjordcijfers.js', perUurVast: fjordPassief(Object.keys(FJORD_UPGRADE_DAG), { open: true }) * (3600 / DAG_S), nul: 0 },
-  // open (S1 #1475): bezitprijs.js is van squad S2 (OVERZICHT S2 punt 8, "passief plafond"); de bronnentest meldt het tot S2 het verlaagt
-  bezit: { naam: 'Bezit: pacht en panden (plafond)', soort: 'passief', bron: 'bezitprijs.js PASSIVE_CAP_DAY', perUurVast: PASSIVE_CAP_DAY * (3600 / DAG_S), nul: 0, openBij: 'S2' },
+  // het plafond van de rem (bezitprijs.js PASSIVE_CAP_DAY) komt uit dezelfde norm (moneynorm.js): de helft van actief werk (G12, #1460)
+  bezit: { naam: 'Bezit: pacht en panden (plafond)', soort: 'passief', bron: 'bezitprijs.js PASSIVE_CAP_DAY', perUurVast: PASSIVE_CAP_DAY * (3600 / DAG_S), nul: 0 },
 };
 
 // Euro per uur van een bron uit BRON_NORM, met de limiet per speldag.
