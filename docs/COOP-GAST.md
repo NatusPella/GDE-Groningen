@@ -1129,3 +1129,21 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 ### Opwarmen van shaders (F4g, #1460)
 
 - Alleen beeld, lokaal per speler; een gast warmt dezelfde lijst op en er gaat niets over het net.
+
+### Registerregels G15 en G16 (G19, #1460)
+
+**Werktempo op de boerderij (G15, `werktuigen.js`, `werkgang.js`, `boerderijwereld.js`).** Pk en werkbreedte tellen per machine: elke speler, ook een gast die een machine van de boerderij bestuurt, werkt met de bonus van zijn eigen trekker en zijn eigen werktuig. Het loon per strook blijft bij wie die strook reed. Tests: `scripts/werktuigen_test.mjs`, `scripts/karakterbonus_test.mjs`.
+
+**Prestaties lijndienst en machinist (G15, `sj_lijn` en `sj_machinist`, `achievements.js`).** Ze gaan naar de bestuurder, in zijn eigen spel en zijn eigen prestaties. Passagiers en de conducteur krijgen ze niet. Test: `scripts/bijbaan_prestaties_test.mjs`.
+
+**De klok van M24 (G15, `missionwindow.js`).** De klok over de duifvlucht loopt in het spel van wie de missie speelt. Een gast heeft geen eigen klok; hij ziet de missie van de ander. Test: `scripts/missionwindow_test.mjs`.
+
+**Kroketkoning in de Herenstraat (G15, `sidejob_snackbar.js`, `snackketen.js`).** Of de bijbaan Overlast bij de snackbar "jouw zaak" zegt, hangt af van de keten van de speler die de bijbaan doet (zijn eigen opslag). De keten van een medespeler telt niet. Test: `scripts/missie_snackbar_test.mjs`.
+
+**Evenementen gezien (G16, `evenementen.js`, `savegame.js`, `coopsave.js`).** Welke evenementen je zag, staat per speler in zijn eigen save, niet meer per apparaat. Een gast krijgt wat hij in een sessie zag via `applyGuestChanges` samengevoegd in zijn eigen save. Test: `scripts/evenementen_gezien_save_test.mjs`.
+
+**Vliegbrevet en korting (G16, `vliegschool.js`, `shops.js`).** Het brevet en de korting van 25% op een eigen helikopter horen bij het eigen profiel van de speler. Wie het brevet niet heeft, krijgt geen korting door een medespeler. Test: `scripts/vliegschool_test.mjs`.
+
+**Verkeersruzie (G16, `roadrage.js`).** De ruzie (en de bumper die een ruziemaker betaalt) draait alleen bij wie het spel opende: het verkeer is van zijn wereld. Een gast ziet de auto's via het snapshot. Test: `scripts/roadrage_test.mjs`.
+
+**Lokaal per speler (G16).** Deze dingen gaan niet over het net en zijn van elke speler zelf: records met de markering "aangepast" (`achievements.js`, `difficulty.js`), de kleding als beloning (`achievementsmilestones.js`), de knoppen in Te doen (`todo.js`, `todoui.js`), de rij "Nieuwe versie" in het hoofdmenu (`hoofdmenu.js`) en vrijkomen met de claxon als je vastzit (`vastlopen.js`). Tests: `scripts/record_aangepast_test.mjs`, `scripts/achievementsmilestones_test.mjs`, `scripts/todo_ui_test.mjs`, `scripts/hoofdmenu_test.mjs`, `scripts/vastlopen_test.mjs`.
