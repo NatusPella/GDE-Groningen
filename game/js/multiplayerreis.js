@@ -5,6 +5,7 @@
 // pas dan betaalt de gast de rit van zijn eigen geld. Weigert hij, dan krijgt de gast een melding en betaalt hij niets (nooit verlies).
 // Een oude gastheer kent 'reis' niet en negeert het: de gast blijft staan en betaalt niets. Geen DOM, geen THREE (scripts/multiplayer_reis_test.mjs).
 import { figures } from './coopclient.js';
+import { betaal } from './economy.js';
 
 export const REIS_WACHT_S = 5;                      // s tussen twee reisverzoeken van dezelfde gast (de gastheer telt)
 export const REIS_MAX_PRIJS = 500;                  // een rit kost nooit meer dan dit (een taxi door de hele provincie blijft eronder)
@@ -52,13 +53,13 @@ export function reisHost(world, slot, body, now = Date.now() / 1000, { antwoord,
   return { ok: true, reden: 'ok' };
 }
 
-// De gast: de gastheer zette ons neer. Nu pas betaalt de gast de rit (zijn eigen geld, in zijn eigen spel). Geeft het betaalde bedrag.
+// De gast: de gastheer zette ons neer. Nu pas betaalt de gast de rit (het eigen geld, in het eigen spel). Geeft het betaalde bedrag.
 export function reisOk(world, body) {
   const n = world && world.coopNet;
   if (!n || n.role !== 'client' || !n.reisWacht) return 0;
   const prijs = Math.min(n.reisWacht.prijs, prijsVan(body && body.prijs), Math.max(0, Math.floor(Number(world.money) || 0)));
   n.reisWacht = null;
-  world.money = (Number(world.money) || 0) - prijs;
+  betaal(world, prijs);
   if (typeof world.addMessage === 'function') world.addMessage(REIS_TEKST.ok, 2);
   return prijs;
 }

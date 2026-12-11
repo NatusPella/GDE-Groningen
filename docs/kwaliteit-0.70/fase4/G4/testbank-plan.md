@@ -9,7 +9,7 @@ de vorm van de bestaande suites), wat de keuring (`testbank_check.mjs`, `samen_c
 het bewijs zijn. Een groene run gaat met `--bewaar-fixture` naar `scripts/coop/fixtures/<suite>.json.gz`, zodat `scripts/testbank_fixtures_test.mjs`
 de keuring daarna zonder Electron opnieuw draait.
 
-Sloten: host + gasten samen hoogstens drie Electron-vensters (`electron-1..3` in `C:\Users\abuis\gde-locks`); een vierde speler is een headless gast
+Sloten: host + gasten samen hoogstens drie Electron-vensters (`electron-1..3` in `%USERPROFILE%\gde-locks`); een vierde speler is een headless gast
 (`--mock=1`). Profielen en uitvoer altijd onder `.scr/` van de eigen worktree; Electron met `--no-sandbox --in-process-gpu` (de testbank geeft die mee).
 
 ## 1. G4-werk in beeld (nieuw, eerst)
