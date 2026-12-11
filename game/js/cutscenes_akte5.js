@@ -83,85 +83,113 @@ S.F2 = {
   wide: WIDE([-1.2, 2.6, 2.4], [0.4, 1.8, 2.0], 'mid:tammo,tessa@1.2'),
 };
 
-// --- F3 Soep en eierbal: Oma Trijntje en Beppe in een keuken (de verzoening van Groningers en Friezen) ---
+// --- F3 Het recept op papier (canon eigenaar 11-12): Oma Trijntje schrijft het recept van 1953 op en geeft het officieel door; Mem aan tafel, Durk en Douwe in de deur ---
 S.F3 = {
   set: 'omakeuken',
+  coverage: 'ots',
   cast: {
-    beppe: { key: 'beppe', at: [2.3, -0.9], face: 175, anim: 'idle', gest: ['talk', 'nod', 'point'] },
     trijntje: { key: 'trijntje', at: [2.5, 1.0], face: 185, anim: 'idle', gest: ['talk', 'hips', 'point'] },
-    mem: { key: 'mem', at: [3.2, -2.2], face: 160, anim: 'idle', gest: ['talk', 'shrug', 'nod'] },
+    mem: { key: 'mem', at: [2.3, -0.9], face: 175, anim: 'idle', gest: ['talk', 'shrug', 'nod'] },
     durk: { key: 'durk', at: [4.0, 2.7], face: 200, anim: 'idle', gest: ['talk', 'shrug'] },
     douwe: { key: 'douwe', at: [4.0, 1.9], face: 195, anim: 'idle', gest: ['talk', 'shrug'] },
   },
-  props: { ketel: { kind: 'soepketel', at: [2.55, -0.45, 0.95] } },
-  open: [{ actor: 'tessa', face: 'actor:beppe' }, { actor: 'tammo', face: 'actor:trijntje' }],
+  // het schrift met de bruine kaft (een map uit het register), de oude stempel en de pot mosterd van Mem op het aanrecht
+  props: {
+    schrift: { kind: 'map', at: [2.55, -0.2, 0.95], face: 90 },
+    stempel: { kind: 'stempel', at: [2.6, 0.35, 0.95], face: 0, hidden: true },
+    pot: { kind: 'mosterdpot', at: [2.5, -0.75, 0.95] },
+  },
+  open: [{ actor: 'tessa', face: 'actor:trijntje' }, { actor: 'tammo', face: 'actor:trijntje' }],
   beats: [
-    { on: 0, dt: 0.4, actor: 'mem', walk: [[2.8, -1.8]], speed: 0.8 },
     { on: 'Dit is mijn keuken', actor: 'trijntje', anim: 'hips' },
-    { on: 'Ytst dan mar earst', actor: 'beppe', anim: 'point' },
-    { on: 'Wat zegt ze', actor: 'trijntje', anim: 'shrug' },
-    { on: 'Oma Trijntje, Beppe', actor: 'tammo', anim: 'point' },
-    { on: 'Hij is Gronings', actor: 'tessa', anim: 'point' },
-    { on: 'Ik ben het niemandsland', actor: 'tammo', anim: 'shrug' },
+    { on: 'Ga zitten', actor: 'trijntje', anim: 'point' },
+    { on: 'Oma, wat is dat voor schrift', actor: 'tessa', face: 'prop:schrift' },
+    { on: 'Het recept van 1953', actor: 'trijntje', anim: 'point' },
+    { on: 'Het stond nergens', actor: 'tammo', anim: 'shrug' },
+    { on: 'Het stond in mijn hoofd', actor: 'trijntje', anim: 'talk' },
+    { on: 'Ze heeft het drie keer', actor: 'mem', anim: 'nod' },
+    { on: 'Vet, eieren, zout', actor: 'trijntje', anim: 'point' },
+    { on: 'Hier tekenen', actor: 'trijntje', anim: 'point' },
+    { on: 'Een recept hoeft niet', actor: 'tessa', anim: 'hips' },
+    { on: 'Bij mij wel', actor: 'trijntje', anim: 'hips' },
     { on: 'Mogen wij ook soep', actor: 'douwe', anim: 'shrug' },
     { on: 'Dan eet je in de gang', actor: 'mem', anim: 'point' },
-    { on: 'It smakket', actor: 'beppe', anim: 'nod' },
-    { on: 'Moi. Het is soep', actor: 'trijntje', anim: 'nod' },
-    { on: 'Dat is het menu', actor: 'tessa', anim: 'laugh' },
+    { on: 'Mogen wij dan getuige', actor: 'durk', anim: 'talk' },
+    { on: 'Ze mogen', actor: 'mem', anim: 'nod' },
+    { on: 'Ze mogen', dt: 0.6, actor: 'tessa', face: 'prop:schrift' },
+    { on: 'Ze mogen', dt: 0.9, actor: 'tammo', face: 'prop:schrift' },
+    { on: 'Ze mogen', dt: 1.4, prop: 'stempel', show: true },
+    { on: 'Dus de wagen is nu een zaak', actor: 'tammo', face: 'actor:trijntje' },
+    { on: 'De wagen is van jullie', actor: 'trijntje', anim: 'nod' },
     { on: 'En een tweede eierbal', actor: 'tessa', anim: 'point' },
     { on: 'Dat heb ik jou geleerd', actor: 'mem', anim: 'nod' },
     { on: 'Naast de mijne', actor: 'trijntje', anim: 'hips' },
   ],
-  shots: [CLOSE('Ik ben het niemandsland', 'tammo', { dist: 1.2 }), CLOSE('It smakket', 'beppe', { dist: 1.3 })],
-  wide: WIDE([-3.8, 2.4, 2.6], [-2.2, 1.6, 2.1], 'mid:beppe,trijntje@1.2'),
+  shots: [],
+  wide: WIDE([-3.8, 2.4, 2.6], [-2.2, 1.6, 2.1], 'mid:mem,trijntje@1.2'),
 };
 
-// --- F4 Foar mem, achteraan de rij: Jelle zonder limo achteraan, Mem aan zijn arm; de doorslag is zijn oma ---
+// --- F4 Foar mem, achteraan de rij: Jelle zonder limo achteraan, Mem aan zijn arm; "het gaat om de snacks, niet om winnen" (canon eigenaar 11-12);
+// zijn goedmaker is de vergunning, zelf gestempeld; daarna staat hij aan de overkant, eerlijk ---
 S.F4 = {
-  // CS-C13: de spreker van voren, niet op zijn achterhoofd
-  shotFix: [{ t: 'L9', shot: 'cut', at: [4.1, -0.7, 1.6], look: 'jelle@1.55', fov: 34 }],
+  coverage: 'ots',
+  closeGap: 1.3,
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd (Jelle staat na zijn stap naar voren tussen het duo en Mem)
+  shotFix: [
+    ...['L9', 'L11', 'L12'].map((t) => ({ t, shot: 'cut', at: [4.1, -0.7, 1.6], look: 'jelle@1.55', fov: 34 })),
+    // regel 6: Tammo over Jelles schouder; regel 7 zegt Jelle tegen Mem achter hem, maar hij blijft naar het luik kijken (hij durft haar niet aan te kijken)
+    { t: 'L6', shot: 'cut', at: [4.4, 4.6, 1.7], look: 'tammo@1.55', fov: 30 },
+    { t: 'L7', shot: 'cut', at: [4.1, -0.7, 1.6], look: 'jelle@1.55', fov: 34 },
+    // regel 8: Mem van voren, over Jelles schouder
+    { t: 'L8', shot: 'cut', at: [3.9, 0.2, 1.7], look: 'mem@1.5', fov: 32 },
+    { t: 'L13', shot: 'cut', at: [3.3, 1.4, 1.6], look: 'tammo@1.55', fov: 34 },
+  ],
   duo: { tammo: { at: [5.2, -1.3], face: 90, anim: 'idle' }, tessa: { at: [5.2, -0.1], face: 90, anim: 'idle' } },
   cast: {
     ...queue(5, 4.6, 0.7, 0.6),
-    jelle: { key: 'jelle', at: [4.6, 4.0], face: 270, anim: 'idle', gest: ['hips', 'shrug', 'shake', 'talk'] },
+    // noauto: Jelle draait niet heen en weer tussen Mem (achter hem) en het luik; hij praat naar het luik, de beats geven zijn gebaren (geen as-sprong)
+    jelle: { key: 'jelle', at: [4.6, 4.0], face: 270, anim: 'idle', gest: ['hips', 'shrug', 'shake', 'talk'], noauto: true },
     mem: { key: 'mem', at: [4.6, 4.7], face: 270, anim: 'idle', gest: ['hips', 'talk', 'shake'] },
     durk: { key: 'durk', at: [2.8, 2.0], face: 180, anim: 'idle', gest: ['point', 'talk'] },
     douwe: { key: 'douwe', at: [2.8, 2.8], face: 180, anim: 'idle', gest: ['shrug', 'talk'] },
   },
-  // #1146 (CS-C12): de wagen stond 1,5 m achter het duo en vulde elk shot vanaf de rij als een muur; nu schuin achter hen (zoals F5). De pot
-  // stond op zijn toonbank: Jelle brengt hem nu zelf mee (Mems mosterd, Zij zegt dat jullie hem mogen hebben)
-  props: { wagen: { kind: 'snackwagen', at: [8.6, -5.4, 0], face: 300 }, pot: { kind: 'mosterdpot', at: [4.6, 4.0, 1.0], hidden: true } },
+  // #1146 (CS-C12): de wagen schuin achter het duo (zoals F5). Jelle brengt de gestempelde vergunning zelf mee
+  props: {
+    wagen: { kind: 'snackwagen', at: [8.6, -5.4, 0], face: 300 },
+    vergunning: { kind: 'briefje', at: [4.6, 4.0, 1.0], hidden: true },
+  },
   open: [{ actor: 'tessa', face: 'actor:jelle' }, { actor: 'tammo', face: 'actor:jelle' }],
   beats: [
     { on: 'Eén eierbal', actor: 'jelle', anim: 'point' },
     { on: 'Je staat achteraan', actor: 'tessa', anim: 'hips' },
     { on: 'Ik had een vergunning', actor: 'jelle', anim: 'shrug' },
     { on: 'Gewoon in de rij', actor: 'durk', anim: 'point' },
-    { on: 'Het werkt', actor: 'douwe', anim: 'nod' },
     { on: 'Je mag hem één klap', actor: 'tessa', anim: 'point' },
-    { on: 'Ik heb erover nagedacht', actor: 'tammo', anim: 'look' },
     { on: 'Dat staat niet in de vergunning', actor: 'jelle', anim: 'shake' },
     { on: 'Ik heb ook geen vergunning', actor: 'tammo', anim: 'shrug' },
     { on: 'Ik heb ook geen vergunning', dt: 0.8, actor: 'jelle', walk: [[3.7, 3.9], [3.6, 0.9]], speed: 1.6 },
     { on: 'Ik heb ook geen vergunning', dt: 0.8, actor: 'mem', walk: [[3.7, 4.6], [3.6, 1.7]], speed: 1.6 },
-    { on: 'Mems mosterd', actor: 'jelle', carry: 'pot' },
-    { on: 'Mems mosterd', prop: 'pot', show: true },
-    { on: 'Mems mosterd', dt: 0.3, actor: 'jelle', face: 'actor:tessa' },
-    { on: 'Ik zei niet mogen', actor: 'mem', anim: 'hips' },
+    { on: 'Ik wilde winnen', dt: 0.2, actor: 'jelle', anim: 'shrug' },
+    { on: 'Het gaat om de snacks', actor: 'mem', anim: 'talk' },
+    { on: 'En uw vergunning', actor: 'jelle', carry: 'vergunning' },
+    { on: 'En uw vergunning', dt: 0.3, prop: 'vergunning', show: true },
     { on: 'Een euro vijftig', actor: 'tessa', anim: 'point' },
     { on: '...Ik heb nog nooit', actor: 'jelle', anim: 'shrug' },
+    { on: 'Volgende zomer sta ik daar', actor: 'jelle', anim: 'point' },
+    { on: 'Volgende zomer sta ik daar', dt: 0.6, actor: 'mem', anim: 'nod' },
+    { on: 'Dan bakken wij harder', actor: 'tammo', anim: 'nod' },
   ],
-  shots: [CLOSE('Ik heb ook geen vergunning', 'tammo', { dist: 1.3 }), CLOSE('Ik zei niet mogen', 'mem', { dist: 1.3 }), CLOSE('Een euro vijftig', 'tessa', { dist: 1.25, dt: 0 })] /* CS-R03: de snee op het begin van Tessa's regel */,
+  shots: [CLOSE('Een euro vijftig', 'tessa', { dist: 1.25, dt: 0 })] /* CS-R03: de snee op het begin van Tessa's regel */,
   crowd: { shape: 'line', pts: [[12, -8], [12, 10]], count: 12, side: 3, spread: 2.5, seed: 2130, key: 'cut:slot4' },
   wide: { from: [-0.4, 1.4, 2.8], to: [1.0, 0.8, 2.4], look: 'mid:tessa,jelle@1.3', fov: 62, until: 1 },
 };
 
-// --- F5 Een avond voor twee: de stille scène (28-11): het horloge in zijn pet, de handschoen terug, de vijf woorden, de koeienbel; twee kratten aan de kade, de duif draait rondjes ---
+// --- F5 Een avond voor twee: de stille scène bij zonsondergang (canon eigenaar 11-12): de soeppan van Beppe op de plank in de wagen, het horloge in zijn pet,
+// de handschoen terug, de vijf woorden, een korte kus: ze worden een stel. Twee kratten aan de kade, de duif draait rondjes en landt op de wagen ---
 S.F5 = {
-  // regieronde #1325: ze zitten naast elkaar met de rug naar de wagen; elke camera staat aan hun voorkant (de oude dekking stond tussen
-  // hen en de wagen: achterhoofden en een wagen die het kader vulde). Avondlicht, warmer vanaf "Zijn we nu een stel".
+  // regieronde #1325: ze zitten naast elkaar met de rug naar de wagen; elke camera staat aan hun voorkant. Zonsondergang (gouden uur), warmer vanaf de vijf woorden
   coverage: 'front', front: { f: 1.5, h: 1.15, lookH: 1.1, fov: 30 },
-  light: 'avond-buiten',
+  light: 'gouden-uur',
   lights: [{ on: 'Ik wil bij jou blijven', light: 'warm-intiem' }],
   duo: { tammo: { at: [3.4, -0.3], face: 180, anim: 'idle', sit: 0.4 }, tessa: { at: [3.4, 0.6], face: 180, anim: 'idle', sit: 0.4 } },
   cast: {},
@@ -171,6 +199,8 @@ S.F5 = {
     krat2: { kind: 'doos', at: [3.4, 0.6, 0], face: 0 },
     deken: { kind: 'deken', at: [3.0, 0.15, 0], face: 0 },
     duif: { kind: 'duif', at: [7.4, -4.6, 3.0], face: 0 },
+    // de soeppan van Beppe (h15-jas) op de plank boven het luik, aan de kant van de kade
+    pan: { kind: 'soepketel', at: [6.6, -3.5, 1.55], face: 60 },
     // regie H11 tot H16 (28-11): de voorwerpen van de stille scène: het horloge van zijn opa, de handschoen en de koeienbel van de wagen
     horloge: { kind: 'zakhorloge', at: [3.4, 0.1, 0.45] },
     handschoen: { kind: 'handschoen', at: [3.3, -0.3, 0.45] },
@@ -178,26 +208,107 @@ S.F5 = {
   },
   open: [{ actor: 'tammo', carry: 'horloge' }, { actor: 'tessa', face: 'actor:tammo' }],
   beats: [
-    { on: 'Is dit een afspraak', actor: 'tessa', anim: 'look' },
+    { on: 'Beppe\'s pan staat', actor: 'tammo', face: 'prop:pan' },
     { on: 'Het loopt vijf minuten voor', dt: 0.6, actor: 'tammo', drop: 'horloge' },
-    { on: 'Het is een gelegenheid', actor: 'tammo', anim: 'shrug' },
     { on: 'Het loopt vijf minuten voor', actor: 'tessa', anim: 'point' },
     { on: 'De goede minuten', actor: 'tammo', anim: 'nod' },
     { on: 'Je handschoen', actor: 'tammo', anim: 'point' },
     { on: 'Die zat al een zomer', dt: 0.3, actor: 'tessa', carry: 'handschoen' },
-    { on: 'Mien jong', dt: 0.2, prop: 'koeienbel', show: true },
     { on: 'Die zat al een zomer', actor: 'tessa', anim: 'nod' },
     { on: 'Ik wil bij jou blijven', actor: 'tammo', anim: 'nod' },
     { on: 'Vijf woorden', actor: 'tessa', anim: 'laugh' },
+    // de kus: kort, ze buigen naar elkaar toe; de duif landt op het dak van de wagen en de koeienbel komt in beeld
+    { on: 'Dus.', actor: 'tessa', anim: 'lean' },
+    { on: 'Dus.', actor: 'tammo', anim: 'lean' },
+    { on: 'Dus.', dt: 0.2, prop: 'koeienbel', show: true },
+    { on: 'Zijn we nu een stel', actor: 'tammo', face: 'actor:tessa' },
+    { on: 'Een stel met een wagen', actor: 'tessa', anim: 'laugh' },
     { on: 'Kon veel minder', actor: 'tessa', anim: 'lean' },
   ],
   shots: [
+    { on: 'Beppe\'s pan staat', dt: 0.1, shot: 'insert', target: 'prop:pan', dist: 1.4, fov: 32 },
     { on: 'Ik wil bij jou blijven', dt: 0.1, shot: 'dolly', from: [-0.6, 2.2, 1.4], to: [0.6, 1.6, 1.3], look: 'mid:tammo,tessa@0.95', fov: 34 },
     // ze zitten (kop op ca. 1,1 m): een gewone close mikt te hoog, dus eigen standpunten met een kijkhoogte
     { on: 'Vijf woorden', dt: 0.2, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 38 },
+    { on: 'Zijn we nu een stel', dt: 0, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 34 },
     { on: 'Kon veel minder', dt: -0.2, shot: 'cut', at: [1.9, 1.0, 1.15], look: 'tessa@1.1', fov: 30 },
   ],
   wide: WIDE([-0.8, 0.4, 1.9], [0.4, 0.2, 1.5], 'mid:tammo,tessa@0.9'),
+};
+
+// --- h16-vrijdag Een gewone vrijdag (de speelbare epiloog, canon eigenaar 11-12): de wagen draait op de Vismarkt; Berend, Henk, Veldkamp en
+// Hoofdagent Wolthuis komen langs; Jelle opent zijn kraam aan de overkant. Duo achter het luik (de speler en de metgezel), de rij ervoor ---
+S['h16-vrijdag'] = {
+  coverage: 'ots',
+  light: 'ochtend',
+  duo: { tammo: { at: [5.2, -1.3], face: 90, anim: 'idle' }, tessa: { at: [5.2, -0.1], face: 90, anim: 'idle' } },
+  cast: {
+    berend: { key: 'berend', at: [4.4, 1.3], face: 270, anim: 'idle', gest: ['talk', 'nod', 'point'] },
+    henk: { key: 'henk', at: [3.6, 2.3], face: 270, anim: 'idle', gest: ['talk', 'shrug', 'point'] },
+    veldkamp: { key: 'veldkamp', at: [2.6, -2.8], face: 30, anim: 'idle', gest: ['talk', 'nod'] },
+    hilda: { key: 'hilda', at: [3.4, -0.9], face: 300, anim: 'idle', gest: ['talk', 'point', 'nod'] },
+    jelle: { key: 'jelle', at: [-6.5, 4.5], face: 330, anim: 'idle', gest: ['wave', 'point', 'hips'] },
+    durk: { key: 'durk', at: [-7.2, 3.4], face: 330, anim: 'idle', bg: true },
+    douwe: { key: 'douwe', at: [-7.4, 5.6], face: 330, anim: 'idle', bg: true },
+    ...queue(3, 2.6, 3.2, 0.7),
+  },
+  props: {
+    wagen: { kind: 'snackwagen', at: [8.6, -5.4, 0], face: 300 },
+    pan: { kind: 'soepketel', at: [7.6, -4.2, 1.55], face: 300 },
+    duif: { kind: 'duif', at: [2.6, -2.6, 1.6], hidden: true },
+  },
+  open: [{ actor: 'tessa', face: 'actor:berend' }, { actor: 'tammo', face: 'actor:berend' }],
+  beats: [
+    { on: 'Elf uur', actor: 'tessa', anim: 'point' },
+    { on: 'Het was al open', actor: 'tammo', anim: 'shrug' },
+    { on: 'Eén. Met mosterd', actor: 'berend', anim: 'point' },
+    { on: 'Het luik piept', actor: 'henk', anim: 'point' },
+    { on: 'Hij piept al een week', actor: 'tammo', anim: 'shrug' },
+    { on: 'Dan is hij ingereden', actor: 'henk', anim: 'shrug' },
+    { on: 'Weer naar jou', dt: -0.6, prop: 'duif', show: true },
+    { on: 'Weer naar jou', actor: 'veldkamp', anim: 'talk' },
+    { on: 'Hij is gewoon populair', actor: 'tessa', anim: 'laugh' },
+    { on: 'Gestempeld, gedateerd', actor: 'hilda', anim: 'point' },
+    { on: 'Ik neem er twee', actor: 'hilda', anim: 'nod' },
+    { on: 'Goedemorgen, buren', actor: 'jelle', anim: 'wave' },
+    { on: 'Goedemorgen, buren', dt: 0.3, actor: 'tessa', face: 'actor:jelle' },
+    { on: 'Goedemorgen, buren', dt: 0.3, actor: 'tammo', face: 'actor:jelle' },
+    { on: 'Dat is tegen de regels', actor: 'tessa', anim: 'hips' },
+    { on: 'Ik heb het nagekeken', actor: 'jelle', anim: 'point' },
+    { on: 'Dan wordt het een mooie zomer', actor: 'tammo', anim: 'nod' },
+  ],
+  shots: [CLOSE('Eén. Met mosterd', 'berend', { dist: 1.3 }), CLOSE('Het luik piept', 'henk', { dist: 1.3 }), { on: 'Goedemorgen, buren', dt: 0, shot: 'cut', at: [-2.4, 2.4, 1.7], look: 'jelle@1.55', fov: 34 }, { on: 'Dan wordt het een mooie zomer', dt: 0, shot: 'cut', at: [3.6, -2.4, 1.6], look: 'tammo@1.55', fov: 34 }],
+  // de laatste regel blijft op Tammo's close (geen kraanshot dat hem uit beeld haalt, CS-R03)
+  noEnd: true,
+  crowd: { shape: 'line', pts: [[12, -8], [12, 10]], count: 10, side: 3, spread: 2.5, seed: 1611, key: 'cut:epiloog' },
+  wide: { from: [-0.4, 1.4, 2.8], to: [1.0, 0.8, 2.4], look: 'mid:tessa,berend@1.3', fov: 60, until: 1 },
+};
+
+// --- h16-bankje Het laatste bankje (de speelbare epiloog, canon eigenaar 11-12): Tammo alleen op het laatste bankje van Grunn bij Beppe's huis, met twee eierballen ---
+S['h16-bankje'] = {
+  // Tessa is bij de wagen gebleven: Tammo alleen, zij verborgen en zonder dekking (spec.solo, zoals Tessa alleen in M21)
+  solo: 'tammo',
+  light: 'gouden-uur',
+  // het laatste bankje (beppe_garden.js beppeSpots 'bankje'); zonder die plek speelt de scène bij Beppe's huis
+  place: { spot: 'bankje', at: [53.24027, 6.49470], facing: 180 },
+  lead: 1.2,
+  tail: 2.0,
+  duo: { tammo: { at: [0.0, 0.0], face: 0, anim: 'idle', sit: 0.46 }, tessa: { at: [-6, -6], face: 0, anim: 'idle' } },
+  cast: {},
+  props: {
+    bakje: { kind: 'dienblad', at: [0.0, 0.55, 0.48], face: 0 },
+    duif: { kind: 'duif', at: [0.0, -0.75, 0.95], face: 90, hidden: true },
+  },
+  open: [{ actor: 'tammo', face: 0 }],
+  beats: [
+    { on: 'Dag, beppe', dt: -0.8, prop: 'duif', show: true },
+    { on: 'Dag, beppe', actor: 'tammo', anim: 'nod' },
+    { on: 'Dag, beppe', dt: 1.4, actor: 'tammo', anim: 'point' },
+    { on: 'We zijn samen', actor: 'tammo', face: 'prop:duif' },
+    { on: 'We zijn samen', dt: 1.6, actor: 'tammo', anim: 'shrug' },
+  ],
+  shots: [CLOSE('We zijn samen', 'tammo', { dist: 1.3, fov: 28 })],
+  wide: WIDE([5.6, 3.6, 2.2], [4.8, 2.8, 1.9], 'tammo@1.0'),
 };
 
 // --- F6 De kaart op het luik: eenenveertig rode stippen tegen een blauwe; de overgang naar het eindspel ---

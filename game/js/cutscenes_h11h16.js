@@ -148,45 +148,37 @@ S['h12-henk'] = {
   wide: WIDE([-3.4, 2.4, 2.6], [-1.8, 1.8, 2.3], 'mid:henk,bord@1.2'),
 };
 
-// --- h13-bankje: Beppe's tuinbankje (de echte bank van de tuin), thee en de duiven; Tessa loopt naar de duiventil en komt terug met een duif ---
-// Het anker is het tuinbankje van de wereld (storyfun.js scenePlace, spot tuinbankje), +f kijkt de weg op; het huis staat achter Beppe, de duiventil van de tuin ligt op
+// --- h13-bankje: Beppe's tuinbankje (de echte bank van de tuin), na Oudwoude (canon eigenaar 11-12): thee uit haar pot, te sterk; Tammo zit op de bank,
+// Tessa komt van de duiventil terug en gaat naast hem zitten ---
+// Het anker is het tuinbankje van de wereld (storyfun.js scenePlace, spot tuinbankje), +f kijkt de weg op; het huis staat achter de bank, de duiventil van de tuin ligt op
 // ongeveer (3,8; -7,8) (beppe_rules.js housePoint 9,4; -2,6).
 const BEPPE_TUIN = { spot: 'tuinbankje', at: [53.24027, 6.49470], facing: 180 }; // spot: het spel bepaalt de plek zelf; at en facing gelden zonder die plek
 S['h13-bankje'] = {
   coverage: 'ots',
   light: 'gouden-uur',
-  lights: [{ on: 'Zeg het niet te laat', light: 'warm-intiem' }],
+  lights: [{ on: 'Ze zei: zeg het niet te laat', light: 'warm-intiem' }],
   place: BEPPE_TUIN,
   lead: 1.0,
   tail: 1.6,
-  duo: { tammo: { at: [1.9, 0.5], face: 180, anim: 'idle' }, tessa: { at: [2.3, -1.2], face: 250, anim: 'idle' } },
-  cast: {
-    beppe: { key: 'beppe', at: [0.0, 0.0], face: 0, anim: 'idle', sit: 0.46, gest: ['talk', 'hips', 'point'], carry: 'thee' },
-  },
+  duo: { tammo: { at: [0.0, 0.0], face: 0, anim: 'idle', sit: 0.46 }, tessa: { at: [3.2, -7.2], face: 90, anim: 'idle' } },
+  cast: {},
   props: {
-    thee: { kind: 'theekop', at: [0.0, 0.0, 0.7] },
-    duif: { kind: 'duif', at: [3.4, -7.4, 1.0], hidden: true },
+    thee: { kind: 'theekop', at: [0.0, 0.55, 0.48] },
+    duif: { kind: 'duif', at: [0.6, -0.9, 0.05], face: 90 },
   },
-  open: [{ actor: 'beppe', carry: 'thee' }, { actor: 'tessa', face: 'actor:beppe' }],
+  open: [{ actor: 'tessa', walk: [[0.4, -0.9]], speed: 1.0 }],
   beats: [
-    { on: 0, actor: 'tessa', walk: [[3.2, -7.2]], speed: 1.15 },
-    { on: 'Ga zitten, jonge', actor: 'beppe', anim: 'talk' },
-    { on: 'Hoe gaat het, beppe', actor: 'tammo', anim: 'nod' },
-    { on: 'Goed. Ik word oud', actor: 'beppe', anim: 'shrug' },
-    { on: 'Kijk naar haar', actor: 'beppe', gaze: 'actor:tessa' },
-    { on: 'Kijk naar haar', dt: 0.3, actor: 'tammo', face: 'actor:tessa' },
-    { on: 'Kijk naar haar', dt: 0.3, actor: 'tessa', anim: 'talk' },
-    { on: 'Dat doet ze vaker', actor: 'tammo', anim: 'laugh' },
-    { on: 'Zeg het niet te laat', actor: 'beppe', gaze: 'actor:tammo' },
-    { on: 'Zeg het niet te laat', dt: 0.2, actor: 'tammo', face: 'actor:beppe' },
-    { on: 'Wat moet ik zeggen', actor: 'tammo', anim: 'look' },
-    { on: 'Dat weet je zelf', actor: 'beppe', anim: 'drinken' },
-    { on: 'Dat weet je zelf', dt: 0.2, prop: 'duif', show: true },
-    { on: 'Dat weet je zelf', dt: 0.4, actor: 'tessa', carry: 'duif' },
-    { on: 'Dat weet je zelf', dt: 0.5, actor: 'tessa', walk: [[2.6, -1.6]], speed: 1.0 },
+    { on: 'Ik heb thee gezet', actor: 'tessa', anim: 'point' },
+    { on: 'Ze zette hem altijd', actor: 'tammo', face: 'prop:thee' },
+    { on: 'Hij is te sterk', actor: 'tessa', anim: 'laugh' },
+    { on: 'Dan klopt hij', actor: 'tammo', anim: 'nod' },
+    { on: 'Dan klopt hij', dt: 0.8, actor: 'tessa', walk: [[0.0, -0.6]], speed: 0.8 },
+    { on: 'Ze zei: zeg het niet te laat', actor: 'tammo', face: 'actor:tessa' },
+    { on: 'Wat?', actor: 'tessa', anim: 'look' },
+    { on: 'Dat zei ze er niet bij', actor: 'tammo', anim: 'shrug' },
   ],
-  shots: [CLOSE('Zeg het niet te laat', 'beppe', { dist: 1.2, fov: 26 }), CLOSE('Wat moet ik zeggen', 'tammo', { dist: 1.2, fov: 26, side: -0.25 })],
-  wide: WIDE([6.4, 4.4, 2.6], [5.6, 3.4, 2.2], 'mid:beppe,tammo@1.2'),
+  shots: [CLOSE('Ze zei: zeg het niet te laat', 'tammo', { dist: 1.2, fov: 26, side: -0.25 }), CLOSE('Wat?', 'tessa', { dist: 1.25, fov: 28 })],
+  wide: WIDE([6.4, 4.4, 2.6], [5.6, 3.4, 2.2], 'mid:tammo,tessa@1.1'),
 };
 
 // --- h14-perron: Station Veendam, bijna zonder woorden: een kaartje van een koe, een hand tegen het raam, een minuut te laat ---
@@ -262,7 +254,7 @@ S['h15-horloge'] = {
   wide: WIDE([-2.8, -2.4, 2.2], [-1.6, -1.8, 1.9], 'mid:tessa,sjabbe@1.2'),
 };
 
-// --- h15-jas: Beppe in haar nieuwe jas voor een feest, Tessa buiten gehoor bij de duiven ---
+// --- h15-jas: Beppe's soeppan (canon eigenaar 11-12): Tante Aaltje ruimt het huis op en geeft Tammo de pan; Tessa komt van de duiven en tilt het deksel op ---
 S['h15-jas'] = {
   coverage: 'ots',
   light: 'gouden-uur',
@@ -271,26 +263,26 @@ S['h15-jas'] = {
   tail: 1.2,
   duo: { tammo: { at: [2.4, 0.0], face: 180, anim: 'idle' }, tessa: { at: [3.6, -7.4], face: 90, anim: 'idle' } },
   cast: {
-    beppe: { key: 'beppe', at: [3.8, 0.4], face: 180, anim: 'idle', gest: ['talk', 'hips', 'point'] },
+    aaltje: { key: 'tante_aaltje', at: [3.8, 0.4], face: 180, anim: 'idle', gest: ['talk', 'nod', 'point'], carry: 'pan' },
   },
-  props: {},
-  open: [{ actor: 'tammo', face: 'actor:beppe' }, { actor: 'beppe', face: 'actor:tammo' }, { actor: 'tessa', anim: 'talk' }],
+  props: { pan: { kind: 'soepketel', at: [3.8, 0.4, 1.0] } },
+  open: [{ actor: 'tammo', face: 'actor:aaltje' }, { actor: 'aaltje', face: 'actor:tammo' }, { actor: 'tessa', anim: 'talk' }],
   beats: [
-    { on: 'Ik heb een jas gekocht', actor: 'beppe', anim: 'point' },
-    // ze draait er langzaam in rond, een volle slag met de jas aan
-    { on: 'Ik heb een jas gekocht', dt: 0.5, actor: 'beppe', face: 100 },
-    { on: 'Ik heb een jas gekocht', dt: 1.3, actor: 'beppe', face: 20 },
-    { on: 'Ik heb een jas gekocht', dt: 2.1, actor: 'beppe', face: 270 },
-    { on: 'Ik heb een jas gekocht', dt: 2.9, actor: 'beppe', face: 'actor:tammo' },
-    { on: 'Staat mooi', actor: 'tammo', anim: 'nod' },
-    { on: 'Dat zeg ik niet', actor: 'beppe', anim: 'hips' },
-    { on: 'Waar is het feest', actor: 'tammo', anim: 'shrug' },
-    { on: 'Waar jullie zijn', actor: 'beppe', anim: 'nod' },
-    { on: 'Waar jullie zijn', dt: 1.5, actor: 'tessa', anim: 'wave' },
-    { on: 'Waar jullie zijn', dt: 1.5, actor: 'beppe', gaze: 'actor:tessa' },
+    { on: 'Ik ruim haar keuken op', actor: 'aaltje', anim: 'nod' },
+    { on: 'Haar soeppan', actor: 'tammo', face: 'prop:pan' },
+    { on: 'Ze zei het vorige zomer al', actor: 'aaltje', anim: 'talk' },
+    { on: 'Ik kook nergens', actor: 'tammo', anim: 'shrug' },
+    { on: 'Jullie bouwen een wagen', actor: 'aaltje', anim: 'point' },
+    { on: 'Daar zit een friteuse in', actor: 'tammo', anim: 'shrug' },
+    { on: 'Dan zet je de pan ernaast', actor: 'aaltje', anim: 'nod' },
+    { on: 'Dan zet je de pan ernaast', dt: 1.6, actor: 'aaltje', drop: 'pan' },
+    { on: 'Dan zet je de pan ernaast', dt: 1.2, actor: 'tessa', walk: [[3.0, -1.0]], speed: 1.3 },
+    { on: 'Hij past op de plank', actor: 'tessa', face: 'prop:pan' },
+    { on: 'Hij past op de plank', dt: 0.3, actor: 'tessa', anim: 'point' },
   ],
-  shots: [CLOSE('Waar jullie zijn', 'beppe', { dist: 1.2, fov: 26 })],
-  wide: WIDE([6.6, 4.2, 2.6], [5.8, 3.4, 2.2], 'mid:beppe,tammo@1.2'),
+  shots: [CLOSE('Haar soeppan', 'tammo', { dist: 1.2, fov: 26 }), CLOSE('Dan zet je de pan ernaast', 'aaltje', { dist: 1.25, fov: 26 })],
+  // van opzij (CS-C13): Tante Aaltje en Tammo staan tegenover elkaar, de camera ziet ze allebei en profil
+  wide: WIDE([3.4, 4.6, 2.2], [3.2, 3.6, 1.9], 'mid:aaltje,tammo@1.3'),
 };
 
 // --- de reisstappen van H13 en H14 die al bestonden en nog als kale ondertitels speelden (regie 28-11): K3, J2, W2 en J5 ---

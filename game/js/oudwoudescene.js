@@ -23,8 +23,7 @@ export const CAST = {
   anita: { look: 'anita', x: 0.34, y: -1.7, face: 90 },
   tante_aaltje: { look: 'tante_aaltje', x: -2.4, y: -1.3, face: 80 },
   trijntje: { look: 'trijntje', x: 2.0, y: -1.1, face: 100 },
-  mem: { look: 'mem', x: 3.2, y: -1.6, face: 110 },
-  jelle: { look: 'jelle', x: -6.1, y: 2.4, face: 0 },       // voor de kerk: hij blijft staan, zonnebril in zijn hand
+  // canon eigenaar 11-12: het afscheid volgt M06; Mem is dan nog niet in beeld geweest en Jelle hoort er niet bij (ze stonden er tot 11-12)
 };
 export const HANDS = { x: 0, y: -1.7, z: 0.86 };           // waar hun handen elkaar raken
 
