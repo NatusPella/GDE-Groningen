@@ -12,7 +12,8 @@
 // gaan als een eigen stukje mee in het EXTRA-bericht (coopextra.js, MISC_BALLON): plek, hoogte, brander en wie er aan boord is.
 // Gast: gastBallonnenTik (coopextra3d.js syncExtra) tekent de manden van de host via world.balloons (skyprops3d.js) en zet
 // world.coopGastBallon als hij zelf aan boord is; de camera (multiplayermeerijcam.js) en de prompt (balloonride.js) lezen dat.
-import { INSTAP_AFSTAND, stapIn, stapUit } from './vehicle_balloon.js';
+import { INSTAP_AFSTAND, stapIn, stapUit, BALLON_MELDING } from './vehicle_balloon.js';
+import { hoofdspeler } from './players.js';
 
 export const BALLON_GAST_TEKST = Object.freeze({
   in: 'Je staat in de mand. Met {E} stap je uit als de ballon op de grond staat.',
@@ -35,7 +36,7 @@ function dichtsteMand(world, x, y, r = INSTAP_AFSTAND) {
 
 // Het lichaam van de gast naast de mand. Op het water (de grondploeg haalde de mand op) bij wie het spel opende: die staat al aan de kant.
 function zetNaastMand(world, l, c) {
-  const p = world.player;
+  const p = hoofdspeler(world); // wie het spel opende: hij staat al aan de kant
   const opWater = !!c.opWater || !manden(world).includes(c);
   const zijde = l.slot % 2 ? 1 : -1;
   if (opWater && p && Number.isFinite(p.x)) { l.x = p.x + 1.4 * zijde; l.y = p.y + 0.8; l.gz = p.gz || 0; }
@@ -181,6 +182,6 @@ export function gastBallonPrompt(world, p, r = 14) {
   for (const b of world.coopGastManden || []) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d <= bd) { best = b; bd = d; } }
   if (!best) return null;
   const piloot = (best.mee & 1) !== 0; // plek 0 is wie het spel opende: die bedient de brander
-  const sub = !best.grond ? 'De ballon is al in de lucht.' : piloot ? 'Stap in als passagier' : 'Wacht tot wie het spel opende in de mand staat';
+  const sub = !best.grond ? BALLON_MELDING.lucht : piloot ? 'Stap in als passagier' : 'Wacht tot wie het spel opende in de mand staat';
   return { id: 'ballon-gast-' + best.id, x: best.x, y: best.y, h: 2.4, key: 'E', label: 'Ballon', sub, ring: true, dim: !best.grond || !piloot };
 }

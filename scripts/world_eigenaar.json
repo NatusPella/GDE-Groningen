@@ -169,6 +169,13 @@
   },
   "uitzonderingen": [
     {
+      "veld": "balloons",
+      "bestand": "game/js/multiplayerballon.js",
+      "max": 1,
+      "reden": "bij een gast tekent skyprops3d.js de ballonmanden van wie het spel opende via dezelfde lijst; een gast draait skyprops.js niet (geen updateGameplay), dus maakt hij de lijst zelf aan als die er nog niet is (G19).",
+      "issue": "#1460"
+    },
+    {
       "veld": "vehicles",
       "bestand": "game/js/onderdelenlive.js",
       "max": 2,
