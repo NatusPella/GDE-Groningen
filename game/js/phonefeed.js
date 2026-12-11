@@ -14,12 +14,13 @@ import { mayVoiceText, noteVoiceText } from './attention.js';
 import { hold as holdChannel, release as releaseChannel } from './speech.js';
 import { registerNarrative, mayStart, noteToast, heldBack } from './narrative.js';
 import { zones, P1, P2, hudNow } from './hudrules.js';
-import { appForNote, senderForNote, senderOf, appNaam } from './phoneapp.js';
+import { appForNote, senderForNote, senderOf, appNaam, newsHidden } from './phoneapp.js';
 import { opschuiven } from './microinteractions.js';
 import { toClass } from './noticetiming.js'; // 6 / 9 / 10 s, zoals alle meldingen
 import { enqueueNotice, noticeQueue } from './notifyqueue.js'; // de volgende tekst loopt via de ene meldingenwachtrij (22-11)
 import { adjustRemaining } from './melding.js'; // het aflopende balkje loopt mee als de stem de tijd rekt
 import { escapeHtml as esc } from './htmlescape.js';
+import { getSettings } from './settings.js';
 
 // The folded phone (the Pixie Vouw 11's cover screen) on the HUD, bottom
 // left above the street name: notification cards and incoming calls. Both slide up out of the bottom like a phone
@@ -161,6 +162,8 @@ function showNote(w, n) {
   remember(w, p.from && p.from !== 'Kiekdoar' ? `${p.from}: ${n.text}` : n.text, p.from || 'Kiekdoar', p.from === 'Kiekdoar' ? p.volledig : n.text); // #1012: de geschiedenis bewaart de volle tekst, niet de ingekorte kaart
   noticeFrom(p.from || 'Kiekdoar');
   if (alreadyShown(w, n.text)) return;
+  // besluit eigenaar 11-12 (#995): nieuws (de Kiekdoar-app) staat alleen in de geschiedenis, tenzij Nieuws in beeld aan staat; verhaal blijft een kaart
+  if (newsHidden(p, n, getSettings())) return;
   const el = document.createElement('div');
   el.className = 'pf-card ds-zeef ds-z-kaart ds-mi-in ds-melding';
   el.dataset.app = p.app;

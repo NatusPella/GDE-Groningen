@@ -78,6 +78,10 @@ const BASE_DEFAULTS = {
   touchControls: 'auto',
   // HUD: 'slim' (default: only what matters now), 'alles', 'minimaal' (hudrules.js)
   hudMode: 'slim',
+  // Nieuws in beeld (besluit eigenaar 11-12, #995): Kiekdoar-koppen (de nieuwsticker en de nieuwsberichten van de telefoon) als kaart in de HUD.
+  // Standaard uit: het nieuws hoor je op de radio (die noemt wat jij deed) en het staat in Telefoon > Berichten > Kiekdoar. Missie-, verhaal- en
+  // uitlegmeldingen blijven altijd. Lokaal per speler. Een oud bestand zonder de sleutel valt op deze standaard terug.
+  nieuwsInBeeld: false,
   // minimap: zoom factor and north-up ('nooit', 'lucht' only flying, 'altijd')
   minimapZoom: 1,
   minimapNorth: 'lucht',
