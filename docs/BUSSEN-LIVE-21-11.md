@@ -9,11 +9,11 @@
 | Onderdeel | Stand |
 |---|---|
 | Bron | open GTFS-Realtime-feed van OVapi (`https://gtfs.ovapi.nl/nl/vehiclePositions.pb`), alleen GET, protobuf, ca. 0,5 MB, het gebied rond Groningen |
-| Opvraag | `haalLiveBussen`: vaste url, `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, geen cookies, geen id, geen querystring; time-out 8 s, maximaal 3 MB, hooguit 300 voertuigen; faalt zacht (netwerk, time-out, status, te-groot, ongeldig, leeg) |
+| Opvraag | `haalLiveBussen`: vaste url, `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, geen cookies, geen id, geen querystring; time-out 6 s (was 8 s), maximaal 3 MB, hooguit 300 voertuigen; faalt zacht (netwerk, time-out, status, te-groot, ongeldig, leeg) |
 | Electron | het main-proces doet de opvraag (`desktop/livebussen.cjs`, `gde:live-bussen`, zonder argumenten); het web doet hem direct |
-| Ritme | één opvraag per minuut, bij fouten verdubbelend tot 10 minuten; een lege feed is geen fout |
+| Ritme | één opvraag per 90 s (was per minuut: de bron weigerde dan met 429), bij fouten verdubbelend tot 10 minuten |
 | Uitzetter | Instellingen, `liveBussen`, standaard aan; uit of een test-/devrun betekent geen opvraag |
-| Koppelen | een voertuig wordt aan een eigen lijn gekoppeld op plek en rijrichting; de lijnnummers van de feed komen niet in beeld, wel de verzonnen lijnnaam van het spel |
+| Koppelen | tot 11-12: op plek en rijrichting (werkte niet met de echte feed, zie hieronder); sinds 11-12 op lijnnummer |
 | Wereld | een live bus vervangt een dienstbus binnen bereik (`vehicle/buspop.js`); stapt de speler in, dan raakt hij los van de live data; geen willekeurige bussen meer zonder dienst |
 | Kaart | alleen live bussen (`liveBusMarks`) met lijn en "Live bus" |
 
@@ -35,11 +35,20 @@
 5. **Privacy.** Er gaat niets van de speler mee: geen id, naam, opslagsleutel, cookie, account, taal of browsergegevens; alleen de vaste url en neutrale kopregels. `busbron_test`
    controleert de opvraagopties en dat de bronbestanden niets van de speler lezen. De uitzetter in Instellingen vermeldt nu ook dat de terugval als Rooster gemarkeerd staat.
 
+## Wat er nu bij is (11-12, kwaliteitsronde 0.70, G34)
+
+Een opgenomen antwoord van de bron (`scripts/fixtures/livebussen/vp-1..3.pb`, 11-12, ingekort tot het gebied) liet zien waarom er bijna nooit een live bus reed: de feed heeft per voertuig geen voertuig-id, geen richting en geen snelheid, alleen een rit-id (`datum:VERVOERDER:planlijn:rit`) met een plek en een tijd. De oude koppeling las het id uit een leeg veld en had een richting nodig.
+
+1. **Lijnnummer uit het rit-id.** `g510` is stadslijn 10 (planlijn 501..599 = stadslijn), `g171` is lijn 171. Een voertuig telt alleen op een lijn van het spel met hetzelfde nummer binnen 35 m. In de opname: 121 van 121 op de juiste lijn. Het bord toont het nummer en de bestemming van die lijn; de naam van de vervoerder komt nergens in beeld.
+2. **Richting en snelheid uit twee plekken** van dezelfde rit; de relatie waarop de bus vooruit rijdt wint, zodat de haltes kloppen. Een nieuwe rit leert de richting van een andere rit van dezelfde lijn met dezelfde `direction_id`.
+3. **Vloeiend, nooit achteruit:** de bus rijdt zijn baan vanaf de laatste plek (gemiddelde snelheid, hooguit 150 s); een nieuwe plek wordt met begrensd inhalen gevolgd. Geen sprong.
+4. **Terugval meteen:** bij fout, time-out, leeg of geblokkeerd vervallen alle live gegevens en rijdt elke bus zijn eigen dienst verder vanaf waar hij is. Een 429 houdt de gegevens en wacht langer; een 503 wacht 10 minuten. Bij herstel neemt een live bus een dienstbus van dezelfde lijn en richting binnen 300 m over (`overTeNemen`), zodat er niets verdwijnt of verschijnt.
+5. **Knippen in het main-proces** (`desktop/livebussen.cjs` `knipFeed`): 494 kB wordt ca. 25 kB voor de renderer. Koppelen kost 1 tot 4 ms per opvraag, per beeld 0,03 tot 0,06 ms (gemeten in `livebussen_test` op de echte lijnen).
+6. **Testbronnen:** `?livebus=echt|opname|blok|traag` (`buslive.js` `testBron`) voor beeldruns: `scripts/qa/livebussen_beeld.mjs`.
+
 ## Samen spelen
 
-Elke speler heeft zijn eigen opvraag en zijn eigen kaart; de wereld van de host rekent de bussen in de wereld (zoals eerst: de host bezit de verkeerspopulatie). Een gast ziet op zijn
-kaart de live bussen uit zijn eigen opvraag. De Rooster-markers lezen de dienst van een bus (`busRun`) en die zit niet in de snapshot van de host, dus een gast ziet die waarschijnlijk niet (niet nagekeken). De melding bij de eerste live bus is per apparaat. Valt iemand weg,
-dan verandert er niets voor de anderen. Niet gezien met twee instanties.
+Sinds 11-12: alleen wie het spel opende vraagt op; de bussen in de wereld gaan met de snapshot naar iedereen, en de kaart van een gast krijgt per bus de lijn, richting en live of rooster via `MISC_BUSSEN` in het EXTRA-bericht (`multiplayerbussen.js`). Zo ziet iedereen dezelfde bussen, ook een gast zonder netwerk naar de bron. De melding bij de eerste live bus is per apparaat. Test: `scripts/multiplayerbussen_test.mjs`; niet gezien met twee instanties.
 
 ## Niet gedaan
 
@@ -53,5 +62,5 @@ dan verandert er niets voor de anderen. Niet gezien met twee instanties.
 
 ## Tests
 
-`node scripts/busbron_test.mjs` (stand, labels, melder, privacy, markers en tekenaar), `node scripts/livebussen_test.mjs` (opvraag, backoff, spreiding, 429),
+`node scripts/livebussen_test.mjs` (met `GAME_WORLD` ook op de echte lijnen), `node scripts/multiplayerbussen_test.mjs`, `node scripts/busspawn_test.mjs`, `node scripts/busbron_test.mjs` (stand, labels, melder, privacy, markers en tekenaar), `node scripts/livebussen_test.mjs` (opvraag, backoff, spreiding, 429),
 `node scripts/livebus_map_test.mjs` (alleen met gevendorde three).

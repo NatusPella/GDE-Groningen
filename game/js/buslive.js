@@ -230,18 +230,20 @@ export function maakLiveBussen({ fetchFn, nu = () => Date.now(), opts = {} } = {
 // Alleen voor test- en beeldruns (?livebus=..., devflags.js; in een gewone run staat de vlag er niet en geldt kiesFetch):
 //   echt    de echte bron, ook in een devrun (een beeldrun met echte bussen);
 //   opname  het opgenomen antwoord van de bron, opname-1.pb, opname-2.pb, ... uit de map livebus/ naast het spel (de beeldrun zet
-//           ze daar neer), één per opvraag in het ritme van de opname (120 s), daarna steeds de laatste;
+//           ze daar neer), één per opvraag in het ritme van de opname (180 s), daarna steeds de laatste;
 //   blok    de bron is geblokkeerd (zoals CORS in de webversie of een firewall): elke opvraag faalt meteen;
 //   traag   de bron antwoordt nooit: elke opvraag loopt op de time-out.
 // Geeft { fetchFn, opts } of null (onbekende waarde: geen bron).
-export const OPNAME_INTERVAL = 120000;
-export function testBron(waarde, omgeving = globalThis, aantal = 4) {
+export const OPNAME_INTERVAL = 180000;   // de opname in scripts/fixtures/livebussen (vp-2, vp-3) is 180 s na elkaar gemaakt
+export function testBron(waarde, omgeving = globalThis, aantal = 99) {
   if (waarde === 'echt') return { fetchFn: kiesFetch(omgeving), opts: {} };
   if (waarde === 'blok') return { fetchFn: async () => { throw new TypeError('Failed to fetch'); }, opts: {} };
   if (waarde === 'traag') return { fetchFn: () => new Promise(() => {}), opts: {} };
   if (waarde === 'opname' && omgeving && typeof omgeving.fetch === 'function') {
     let n = 0;
-    return { fetchFn: () => { n = Math.min(aantal, n + 1); return omgeving.fetch(`livebus/opname-${n}.pb`, { cache: 'no-store' }); }, opts: { interval: OPNAME_INTERVAL, spreiding: 0 } };
+    const haal = (i) => omgeving.fetch(`livebus/opname-${i}.pb`, { cache: 'no-store' });
+    // na het laatste bestand (404) blijft hij het laatste afspelen
+    return { fetchFn: async () => { n = Math.min(aantal, n + 1); const r = await haal(n); if (r && r.ok || n <= 1) return r; aantal = n = n - 1; return haal(n); }, opts: { interval: OPNAME_INTERVAL, spreiding: 0 } };
   }
   return null;
 }

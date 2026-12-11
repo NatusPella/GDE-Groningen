@@ -344,11 +344,15 @@ const fx = [1, 2, 3].map((i) => new Uint8Array(fs.readFileSync(new URL(`fixtures
 // --- testbronnen voor beeldruns (?livebus=...): opname, blok, traag; een onbekende waarde geeft geen bron ---
 {
   const gevraagd = [];
-  const omg = { fetch: async (u) => { gevraagd.push(u); return respons(fx[Math.min(gevraagd.length, 3) - 1]); } };
-  const op = testBron('opname', omg, 2);
+  // twee bestanden naast het spel; een derde bestaat niet (404)
+  const omg = { fetch: async (u) => { gevraagd.push(u); const i = Number(/opname-(\d+)/.exec(u)[1]); return i <= 2 ? respons(fx[i]) : respons(new Uint8Array(0), { ok: false, status: 404 }); } };
+  const op = testBron('opname', omg);
   assert.strictEqual(op.opts.interval, OPNAME_INTERVAL);
-  for (let i = 0; i < 3; i++) await op.fetchFn();
-  assert.deepStrictEqual(gevraagd, ['livebus/opname-1.pb', 'livebus/opname-2.pb', 'livebus/opname-2.pb'], 'de opname in volgorde, daarna de laatste; nooit een url naar buiten');
+  const kop = [];
+  for (let i = 0; i < 4; i++) { const r = await op.fetchFn(); kop.push(leesFeed(new Uint8Array(await r.arrayBuffer())).kopTs); }
+  assert.deepStrictEqual(gevraagd, ['livebus/opname-1.pb', 'livebus/opname-2.pb', 'livebus/opname-3.pb', 'livebus/opname-2.pb', 'livebus/opname-2.pb'], 'de opname in volgorde, daarna de laatste; nooit een url naar buiten');
+  assert.ok(kop[0] < kop[1] && kop[1] === kop[2] && kop[2] === kop[3], 'na het laatste bestand steeds het laatste');
+  assert.strictEqual((leesFeed(fx[2]).kopTs - leesFeed(fx[1]).kopTs) * 1000, OPNAME_INTERVAL, 'het ritme van de afspeelbron is dat van de opname (vp-2 en vp-3)');
   assert.strictEqual((await haalLiveBussen({ fetchFn: testBron('blok').fetchFn })).reden, 'netwerk', 'geblokkeerd');
   assert.strictEqual((await haalLiveBussen({ fetchFn: testBron('traag').fetchFn, timeout: 20 })).reden, 'time-out', 'traag');
   assert.strictEqual(testBron('iets'), null);

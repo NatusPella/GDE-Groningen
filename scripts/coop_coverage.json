@@ -1138,6 +1138,7 @@
     "departuretimeline*",
     "livetrains",
     "livebussen",
+    "multiplayerbussen",
     "reis*",
     "kaartteleport",
     "stationtravel",
@@ -3258,7 +3259,8 @@
     ],
     "tests": [
      "scripts/coop/treincoop_test.mjs",
-     "scripts/livebussen_test.mjs"
+     "scripts/livebussen_test.mjs",
+     "scripts/multiplayerbussen_test.mjs"
     ]
    }
   ],
