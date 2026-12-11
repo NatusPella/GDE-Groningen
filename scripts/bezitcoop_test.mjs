@@ -79,11 +79,8 @@ t('begrensd: niet meer claims dan CLAIM_MAX', () => {
   for (let i = 0; i < C.CLAIM_MAX + 50; i++) c.apply(claim(ID(i + 1), 'x' + (i % 20), 1)); // over 20 spelers verdeeld: elk blijft onder het quotum per speler
   assert.equal(c.size(), C.CLAIM_MAX);
 });
-t('meewerken: de eigenaar krijgt oogst en voortgang, de gast loon, punten en gewerkte hectares', () => {
-  const s = C.workShare({ ha: 2.4, wagePerHa: 85, harvestKg: 3120.4 });
-  assert.equal(s.owner.harvestKg, 3120); assert.equal(s.owner.progress, true);
-  assert.equal(s.guest.wage, 204); assert.equal(s.guest.hectares, 2.4); assert.ok(s.guest.points > 0);
-  assert.equal(C.workShare({ ha: -1 }).guest.wage, 0);
+t('meewerken op een perceel loopt via het loon per strook (boerderijwereld), niet via een tweede rekenregel hier (G11)', () => {
+  assert.equal(C.workShare, undefined, 'workShare is weg: boerderijwereld_test en multiplayer_boerloon_hostwissel_test dekken het loon');
 });
 
 // ---- de koppeling met het live bezit ----

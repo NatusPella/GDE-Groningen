@@ -108,15 +108,10 @@ export function createClaims(selfId) {
   return api;
 }
 
-// Meewerken op andermans perceel (5.5): de verdeling van wat een klus oplevert. De eigenaar krijgt de oogst en de voortgang (veldtoestand, prestatie, Landbouw-punten),
-// de gast krijgt loon: het loonwerktarief van het perceel (nieuw geld, niet van de eigenaar af) en zijn eigen punten en teller "gewerkte hectares".
-export function workShare({ ha, wagePerHa = 85, harvestKg = 0 }) {
-  const h = Math.max(0, Number(ha) || 0);
-  return {
-    owner: { harvestKg: Math.max(0, Math.round(harvestKg)), progress: true },
-    guest: { wage: Math.round(h * Math.max(0, wagePerHa)), hectares: Math.round(h * 100) / 100, points: Math.round(h * 5) },
-  };
-}
+// Meewerken op andermans perceel (5.5) staat niet hier maar in boerderijwereld.js (loon per strook, #1476): de eigenaar houdt de oogst en de voortgang
+// (de cellen zijn zijn veldtoestand), de gast krijgt per strook het loonwerktarief van die klus (machines.loonwerkKosten, nieuw geld) en Landbouw-punten via
+// coopDeel; de halve strook bij een hostwissel ook (G11). De oude rekenregel workShare (vast 85 per hectare, een teller "gewerkte hectares" die nergens
+// bestond) had geen aanroeper en is weggehaald (G11, 11-12): één regel voor het loon, niet twee die uit elkaar lopen.
 
 // Meewerken in de snackwagen (Snackimperium, #1102): de eigenaar houdt de winst van zijn wagen en zijn voortgang; een gast achter het luik krijgt loon per uur
 // (nieuw geld, niet van de eigenaar af) of, bij een wagen op aandeel, een kwart van de dagwinst naar rato van zijn uren; de gast telt zijn eigen verkochte porties.
