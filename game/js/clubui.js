@@ -110,7 +110,8 @@ function sponsorsHtml(c) {
 // De kaarten van het tabblad Club (zonder kop): zonder carrière een uitleg, anders tenue, wapen, stadion, aandeel en sponsors.
 export function clubBodyHtml(view) {
   const c = view && view.career, getClub = (view && view.getClub) || (() => null), money = Math.max(0, Math.floor((view && view.money) || 0));
-  if (!C.hasCareer(c)) return '<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Nog geen voetbalcarrière</p><p class="ds-z-leeg__tekst">Zodra je bij een club speelt en genoeg verdiend hebt, kun je hier een aandeel in een club kopen. Begin klein: het eerste aandeel komt na je eerste verdiensten uit het voetbal.</p></div>';
+  // #1243: dezelfde lege staat als Bedrijven en Te koop (beeld, kop, één zin, een knop naar waar je begint) in plaats van een kale tekstkaart
+  if (!C.hasCareer(c)) return `<div class="ds-z-leeg ds-zeef bz-leeg" data-leeg="club"><span class="ds-z-leeg__beeld bz-leeg-beeld">${icoon('schild', { maat: 'xl', cls: 'bz-leeg-ic' })}</span><h3 class="ds-z-leeg__kop">Nog geen voetbalcarrière</h3><p class="ds-z-leeg__tekst">Speel je bij een club en heb je genoeg verdiend, dan koop je hier een aandeel in een club.</p><button type="button" class="ds-z-knop" data-goto="voetbal">Naar Voetbal</button></div>`;
   const msg = (view && view.msg) || '';
   return `${msg ? `<p class="vb-tip" role="status">${esc(msg)}</p>` : ''}<div class="vb-clubraster">${kitHtml(view && view.kit, getClub(c.club))}<div class="vb-kolom" style="gap:var(--ds-s-5)">${profielHtml(c, getClub)}${aandeelHtml(c, money, getClub)}</div>${sponsorsHtml(c)}</div>`;
 }

@@ -52,4 +52,20 @@ await t('#1279: Standaard herstellen staat binnen de rand van het blad', async (
   assert.match(css, /\.pm-reset-voet \{[^}]*padding: var\(--ds-s-3\) var\(--pm-pad-x/);
 });
 
+await t('#1274/#1243: Land en bedrijf houdt koppen heel, één gele knop, Club met een echte lege staat', async () => {
+  const css = lees('game/js/farm.css');
+  // de blokken in de scrollende pane krimpen niet (anders een groene balk met afgeknipte kop)
+  assert.match(css, /\.pm-boerderij > \.bd-main > \.bd-pane > \* \{ flex-shrink: 0; \}/);
+  assert.match(css, /\.pm-boerderij > \.bd-main > \.bd-pane \{ padding-left: 0; box-shadow: none; \}/);
+  assert.match(css, /\[data-sub="club"\] \.pm-pane-top,/);
+  const bd = lees('game/js/boerderijui.js');
+  assert.match(bd, /bd-begin[\s\S]*?class="ds-z-knop ds-z-knop--secundair" data-bd-weg="1">Zet de akker op de kaart/, 'Begin je boerderij is secundair; de gele knop zit in de kaart Nu');
+  const { clubBodyHtml } = await import('../game/js/clubui.js');
+  const leeg = clubBodyHtml({ career: null, money: 0 });
+  assert.match(leeg, /ds-z-leeg ds-zeef bz-leeg/);
+  assert.match(leeg, /<svg class="ic/);
+  assert.match(leeg, /data-goto="voetbal"/);
+  assert.equal((leeg.match(/<p /g) || []).length, 1, 'één zin');
+});
+
 console.log(`ui_afwerking_test: ${n} controles ok`);
