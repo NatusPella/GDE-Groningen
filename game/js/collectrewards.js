@@ -32,11 +32,11 @@ export const SOUVENIRS = {
 };
 export const SOUVENIR_IDS = Object.keys(SOUVENIRS);
 
-// De lakken die alleen te vinden zijn (shops.js PAINTS, met reward: true).
+// De lakken die alleen te vinden zijn (shops.js PAINTS, met reward: true), in kleuren uit de tokens (ds-tokens.css).
 export const REWARD_PAINTS = [
-  { id: 'eierbalgoud', label: 'Eierbalgoud', color: '#c8962a' },
-  { id: 'wierdegroen', label: 'Wierdegroen', color: '#4f6b2e' },
-  { id: 'wadgrijs', label: 'Wadgrijs', color: '#8fa3a6' },
+  { id: 'eierbalgoud', label: 'Eierbalgoud', color: '#f2b134' },
+  { id: 'wierdegroen', label: 'Wierdegroen', color: '#14582f' },
+  { id: 'wadgrijs', label: 'Wadgrijs', color: '#a9a69b' },
 ];
 
 // kind: kleding (piece), sticker (field + value uit vehiclelook.OPTIONS), lak (paint), souvenir (souvenir).

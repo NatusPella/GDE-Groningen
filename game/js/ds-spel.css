@@ -66,7 +66,7 @@
 .sp-voortgang__pct b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 56px; line-height: 0.9; text-shadow: var(--ds-misdruk); }
 .sp-voortgang__pct span { font-size: max(17px, var(--menu-min, 17px)); color: var(--ds-c-inkt-zacht); }
 .sp-reputatie__lijst { margin: 6px 0 0; padding-left: 1.1em; display: grid; gap: 2px; }
-.sp-reputatie .sp-hulp, .sp-reputatie__lijst li { font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
+.sp-reputatie .sp-hulp, .sp-reputatie__lijst li { font-size: max(17px, var(--menu-min, 17px)); line-height: 1.35; color: var(--ds-c-inkt-zacht); }
 .sp-reputatie > p.sp-hulp { margin: 6px 0 0; }
 .sp-regels { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: baseline; font-size: max(17px, var(--menu-min, 17px)); }
 .sp-regels dd { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(19px, var(--menu-min, 19px)); text-align: right; font-variant-numeric: tabular-nums; }
