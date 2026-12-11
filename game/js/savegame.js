@@ -445,7 +445,7 @@ function ringPunt(ls, force) {
   if (metPlaatje) ringPlaatjeAt = now;
   const plaatje = metPlaatje ? maakPlaatje(THUMB_W, THUMB_H) : Promise.resolve('');
   ringKetting = ringKetting.then(() => plaatje).then((thumb) => store.autoPunt({ ...o, thumb }, { force }))
-    .then((r) => { if (r && !r.ok) logError('warn', 'Automatische save niet bewaard: ' + r.why); }, (e) => logError('warn', 'Automatische save niet bewaard: ' + ((e && e.message) || e)));
+    .then((r) => { if (r && !r.ok) logError('warn', 'Automatische savegame niet bewaard: ' + r.why); }, (e) => logError('warn', 'Automatische savegame niet bewaard: ' + ((e && e.message) || e)));
 }
 // Wacht tot de automatische saves die al onderweg zijn in de store staan (voor de lijst en voor laden).
 export const wachtOpAutosaves = () => ringKetting;
@@ -960,7 +960,7 @@ export function initSaveGame(w) {
       const gelukt = saveGame(world, { toast: true, manual: true });
       if (gelukt && world.addMessage) world.addMessage('Snel opgeslagen', 2, { key: 'snelopslaan' });
       // 11-12: de snelle save staat ook bij Laden (één per spel, elke F5 overschrijft hem); een gast bewaart alleen zijn verdiensten
-      if (gelukt && world.coopRole !== 'client') bewaarStand(world, { snel: true }).then((r) => { if (!r.ok && r.why !== 'geen-store') logError('warn', 'Snelle save niet bewaard: ' + r.why); });
+      if (gelukt && world.coopRole !== 'client') bewaarStand(world, { snel: true }).then((r) => { if (!r.ok && r.why !== 'geen-store') logError('warn', 'Snelle savegame niet bewaard: ' + r.why); });
     });
   }
   // a phone kills a backgrounded app without warning: save when the page goes to the background (#227)

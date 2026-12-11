@@ -134,9 +134,9 @@ const LEVEL_INDEX = { ontspannen: 0, standaard: 1, uitdagend: 2 };
 
 // De uitleg per niveau voor de kaart "Hoe pittig moet het zijn?" (spelertekst, Nederlands).
 export const LEVEL_TEXT = Object.freeze({
-  ontspannen: { naam: 'Ontspannen', uitleg: 'Meer tijd, en de politie raak je makkelijk kwijt. Voor het verhaal.', kort: 'Meer tijd, politie makkelijk kwijt' },
-  standaard: { naam: 'Normaal', uitleg: 'Zoals bedoeld. De politie is er niet meteen, maar laat je niet snel los.', kort: 'Zoals bedoeld' },
-  uitdagend: { naam: 'Pittig', uitleg: 'Minder tijd, wegversperringen al bij twee sterren, druk verkeer.', kort: 'Krap, met wegversperringen' },
+  ontspannen: { naam: 'Ontspannen', uitleg: 'Meer tijd, politie raak je snel kwijt.', kort: 'Meer tijd, rustige politie' },
+  standaard: { naam: 'Normaal', uitleg: 'Zoals bedoeld. Goed om mee te beginnen.', kort: 'Zoals bedoeld' },
+  uitdagend: { naam: 'Pittig', uitleg: 'Minder tijd, wegversperringen, druk verkeer.', kort: 'Krap, met wegversperringen' },
 });
 
 export const optionDef = (key) => DEF_BY_KEY[key] || null;

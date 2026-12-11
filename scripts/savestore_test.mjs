@@ -34,7 +34,7 @@ ok(ST.geldigSpelId(id1) && id1.startsWith('sp-'), 'een spel-id heeft een vaste v
 ok(ST.nieuwSpelId() !== ST.nieuwSpelId(), 'twee nieuwe spellen krijgen een ander id');
 ok(!ST.geldigSpelId('') && !ST.geldigSpelId('sp-<x>') && !ST.geldigSpelId(42), 'rommel is geen spel-id');
 ok(ST.voorgesteldeNaam('Vismarkt', new Date(2026, 11, 11, 14, 32)) === 'Vismarkt 14:32', 'een eigen save heet naar de plek en het uur', ST.voorgesteldeNaam('Vismarkt', new Date(2026, 11, 11, 14, 32)));
-ok(/^Save van 11 dec/.test(ST.voorgesteldeNaam('', new Date(2026, 11, 11, 9, 5))), 'zonder plek: de datum', ST.voorgesteldeNaam('', new Date(2026, 11, 11, 9, 5)));
+ok(/^Savegame van 11 dec/.test(ST.voorgesteldeNaam('', new Date(2026, 11, 11, 9, 5))), 'zonder plek: de datum', ST.voorgesteldeNaam('', new Date(2026, 11, 11, 9, 5)));
 ok(ST.schoneNaam('  <b>x</b>  ') === 'b x /b' && ST.schoneNaam('y'.repeat(99)).length === ST.NAAM_MAX, 'namen zonder opmaak en begrensd');
 
 // --- de drie automatische saves ---

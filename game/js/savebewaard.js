@@ -60,15 +60,15 @@ export async function verwijderSpelSaves(store, spelId) {
 // Spelertekst bij een mislukte actie (Nederlands, kort).
 export function bewaardFoutTekst(why) {
   switch (why) {
-    case 'samen': return 'Tijdens Samen spelen laad je geen andere save. Stop eerst de sessie.';
-    case 'weg': return 'Deze save bestaat niet meer.';
-    case 'nieuwer': return 'Deze save komt uit een nieuwere versie van het spel.';
-    case 'ander-verhaal': return 'Deze save hoort bij het andere verhaal.';
-    case 'vol': return 'De opslag is vol. Verwijder eerst een paar oude saves.';
-    case 'geen-store': return 'Saves met een naam kunnen hier niet worden bewaard (de browser staat het niet toe). Het spel bewaart wel vanzelf.';
+    case 'samen': return 'Tijdens Samen spelen laad je geen andere savegame. Stop eerst de sessie.';
+    case 'weg': return 'Deze savegame bestaat niet meer.';
+    case 'nieuwer': return 'Deze savegame komt uit een nieuwere versie van het spel.';
+    case 'ander-verhaal': return 'Deze savegame hoort bij het andere verhaal.';
+    case 'vol': return 'De opslag is vol. Verwijder eerst een paar oude savegames.';
+    case 'geen-store': return 'Savegames met een naam kunnen hier niet worden bewaard (de browser staat het niet toe). Het spel bewaart wel vanzelf.';
     case 'gast': return 'Een gast bewaart alleen zijn eigen verdiensten, in zijn eigen spel.';
     case 'duif': return 'Je bent een duif. Stop de duif-modus om op te slaan.';
     case 'opslag': return 'Opslaan mislukt. Probeer het nog eens.';
-    default: return 'Deze save is kapot en kan niet geladen worden.';
+    default: return 'Deze savegame is kapot en kan niet geladen worden.';
   }
 }

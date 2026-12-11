@@ -33,16 +33,16 @@ export function schoneNaam(s, fallback = '') {
 }
 export const isPlaatje = (t) => typeof t === 'string' && t.length > 64 && t.length <= THUMB_MAX && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);
 
-// De naam die een nieuwe eigen save voorstelt: de plek en het uur ("Vismarkt 14:32"), anders "Save van 11 dec 14:32".
+// De naam die een nieuwe eigen save voorstelt: de plek en het uur ("Vismarkt 14:32"), anders "Savegame van 11 dec 14:32".
 export function voorgesteldeNaam(plek = '', now = new Date()) {
   const d = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
   const uur = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
   const p = schoneNaam(plek);
   if (p) return schoneNaam(`${p} ${uur}`);
-  return schoneNaam(`Save van ${d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }).replace(/\.$/, '')} ${uur}`);
+  return schoneNaam(`Savegame van ${d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }).replace(/\.$/, '')} ${uur}`);
 }
 
-export const SOORT_LABEL = Object.freeze({ auto: 'Automatisch', eigen: 'Eigen save', snel: 'Snelle save' });
+export const SOORT_LABEL = Object.freeze({ auto: 'Automatisch', eigen: 'Eigen savegame', snel: 'Snelle savegame' });
 
 // --- een backend in het geheugen (tests, en de terugval als er geen IndexedDB is maar wel een test wil draaien) ---
 export function memoryBackend({ quota = Infinity } = {}) {
@@ -149,7 +149,7 @@ export function makeSaveStore(backend) {
     return opRij(async () => {
       if (!geldig(o)) return { ok: false, why: 'kapot' };
       try {
-        const m = { ...basis(o, 'snel', `snel-${o.spelId}`), naam: 'Snelle save' };
+        const m = { ...basis(o, 'snel', `snel-${o.spelId}`), naam: 'Snelle savegame' };
         await backend.put(m, o.text);
         return { ok: true, id: m.id };
       } catch (e) { return { ok: false, why: waaromMislukt(e) }; }
