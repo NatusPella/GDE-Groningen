@@ -55,7 +55,7 @@ t('de kaart noemt doel, medailles, beloning en samen; het record komt erbij als 
 });
 
 t('de samen-status komt uit het register van coopstatus.js', () => {
-  assert.match(startkaartRegels('hoogvlieger').join(' | '), /Samen: nog niet samen/);
+  assert.match(startkaartRegels('vliegschool').join(' | '), /Samen: nog niet samen/);
   assert.match(startkaartRegels('discgolf').join(' | '), /Samen: ja, met de groep/);
   assert.match(startkaartRegels('discgolf').join(' | '), /1\+1=3: elke extra speler geeft iedereen 50% meer loon, tot 3×/, 'de startkaart noemt de groepsbonus (#811)');
   for (const id of ['discgolf', 'pitchputt', 'kartbaan']) assert.match(startkaartRegels(id).join(' | '), /1\+1=3/, id + ': startkaart noemt 1+1=3');
