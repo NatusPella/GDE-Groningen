@@ -145,6 +145,40 @@ export function regroupStep(m, x, y, now, dt, link, dLead, behindMember, leadSpe
 // The metres behind the leader where a member goes back on the trail: behind the one in front, out of sight.
 export const regroupAlong = (aheadAlong) => Math.max(aheadAlong + CONVOY.linkGap, CONVOY.regroupView + 10);
 
+// Besluit eigenaar 11-12: een etappe van de colonne (M23) duurt 4 tot 6 minuten, met hetzelfde verhaal en dezelfde scènes. Over de echte
+// wegen (4,6, 6,4 en 6,0 km) haalt een colonne met een trekker van 12 m/s dat niet: 9 tot 16 minuten (F3r). Daarom een doorrit: na
+// `after` seconden rijden met de colonne bij elkaar springt het beeld (het laadscherm van een sprong) naar een punt `keep` meter voor het
+// doel langs de weg, en de colonne staat daar weer achter de snackwagen (missions.js skipAhead, de etappes in missions_akte5.js).
+// minRest: verder dan dit voor dat punt moet de leider nog zijn, anders is er niets in te korten; minSpeed: alleen onderweg, niet stilstaand.
+export const SKIP_AHEAD = { minRest: 500, minSpeed: 2, together: 0.7 };
+
+// The point `keep` metres before the end of a road path ([[x, y], ...]), heading along the path: { x, y, angle, along }, or null when
+// the path is shorter than keep + minRest (nothing worth skipping).
+export function pointBeforeEnd(path, keep) {
+  if (!Array.isArray(path) || path.length < 2 || !(keep > 0)) return null;
+  let total = 0;
+  for (let i = 1; i < path.length; i++) total += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+  if (!(total >= keep + SKIP_AHEAD.minRest)) return null;
+  let rest = keep;
+  for (let i = path.length - 1; i > 0; i--) {
+    const a = path[i - 1], b = path[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len >= rest && len > 0) {
+      const f = (len - rest) / len;
+      return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, angle: Math.atan2(b[1] - a[1], b[0] - a[0]), along: total - keep };
+    }
+    rest -= len;
+  }
+  return null;
+}
+
+// Is it time for the skip? s = { t, after, near, total, speed, inCar, ready, distLead, distPoint }: after `after` s, with the column
+// together (as much as the end of a stage asks), the leader driving in the mission car, the tiles at the point in, and the leader still
+// well before the point (nobody is sent back).
+export function skipAheadDue(s) {
+  return !!s && !!s.ready && !!s.inCar && s.t >= s.after && s.total > 0 && s.near >= Math.ceil(s.total * SKIP_AHEAD.together) &&
+    Math.abs(s.speed || 0) >= SKIP_AHEAD.minSpeed && s.distLead > s.distPoint + SKIP_AHEAD.minRest;
+}
+
 // Lag bookkeeping: seconds a member has been further than maxGap behind the one in front, and the warnings on the way.
 export function lagStep(m, gap, dt) {
   m.lagT = gap > CONVOY.maxGap ? (m.lagT || 0) + dt : Math.max(0, (m.lagT || 0) - dt * 2);

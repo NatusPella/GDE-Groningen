@@ -139,7 +139,10 @@ export function buildAkte5Defs({ map, walk, drive }) {
         },
         { kind: 'board', label: 'Stap in de snackwagen', say: 'Instappen. Tessa zei: wij voorop.' },
         {
+          // besluit eigenaar 11-12: een etappe in 4 tot 6 minuten. Na skipAhead.after seconden rijden springt de colonne naar keep meter voor
+          // het doel (missions.js skipAhead); gemeten met scripts/aiopts_sim_test.mjs (m23) op de echte kaart
           kind: 'convoy', first: true, carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', limoAfter: 30, limoAfterIf: { 'bond-bus': 60, 'bond-scooter': 45 }, target: { at: ADUARD, snap: 'drive', label: 'Aduard' }, radius: 45, mode: 'vehicle',
+          skipAhead: { after: 75, keep: 1800, text: 'De colonne rijdt door. Aduard komt in zicht.' },
           label: 'Rij voorop naar Aduard, houd de colonne bijeen', say: 'Rij voorop naar Aduard. Wie te ver achterblijft, valt weg: wacht op ze.',
           talk: { ids: ['M23.2'], delay: 6 }, lost: 'de colonne is uiteengevallen',
         },
@@ -149,10 +152,12 @@ export function buildAkte5Defs({ map, walk, drive }) {
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { at: HOOGKERK, snap: 'drive', label: 'Hoogkerk' }, radius: 45, mode: 'vehicle',
+          skipAhead: { after: 75, keep: 2000, text: 'De colonne rijdt door. De brug bij Hoogkerk komt in zicht.' },
           label: 'Rij met de colonne naar de brug bij Hoogkerk', say: 'Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.', lost: 'de colonne is uiteengevallen',
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { landmark: 'Grote Markt', off: [20, -5], snap: 'drive' }, radius: 30, mode: 'vehicle',
+          skipAhead: { after: 75, keep: 1400, text: 'De colonne rijdt door. De Grote Markt komt in zicht.' },
           label: 'Rij met de colonne de Grote Markt op', say: 'Nog vijf kilometer. De hele colonne, de Grote Markt op.', lost: 'de colonne is uiteengevallen',
         },
       ],

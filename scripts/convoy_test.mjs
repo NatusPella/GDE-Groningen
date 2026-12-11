@@ -1,6 +1,7 @@
 // Test of the pure parts of the act 5 convoy (game/js/convoyrules.js): the leader's trail, the goals and the lag rule.
 import './node3d.mjs'; // convoy.js laadt de voertuigmodellen via three (net als het spel)
-import { CONVOY, pushTrail, trailAlong, trailPointAt, convoyChain, memberCruise, memberTop, regroupStep, regroupAlong, behindAlong, lagStep } from '../game/js/convoyrules.js';
+import { CONVOY, pushTrail, trailAlong, trailPointAt, convoyChain, memberCruise, memberTop, regroupStep, regroupAlong, behindAlong, lagStep, pointBeforeEnd, skipAheadDue, SKIP_AHEAD } from '../game/js/convoyrules.js';
+import fs from 'node:fs';
 
 let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL ' + m); } };
@@ -92,6 +93,32 @@ const host = convoyStatus(w, state);
 ok(host.total === 3 && host.near === 2, 'vanaf de hoofdspeler tellen de twee dichtbij');
 const guest = { x: 200, y: 0, inVehicle: null };
 ok(convoyStatus(w, state, guest).near === 1, 'vanaf een gast in de missieauto telt de colonne bij hem');
+
+// Besluit eigenaar 11-12 (M23 korter): de doorrit. Het punt keep meter voor het eind van de route, met de rijrichting; zonder genoeg route niets.
+{
+  const pad = [[0, 0], [1000, 0], [1000, 3000]];
+  const p = pointBeforeEnd(pad, 1800);
+  ok(p && Math.abs(p.x - 1000) < 1e-6 && Math.abs(p.y - 1200) < 1e-6 && Math.abs(p.angle - Math.PI / 2) < 1e-9 && p.along === 2200, 'doorrit: 1800 m voor het eind, in de rijrichting');
+  const q = pointBeforeEnd(pad, 3500);
+  ok(q && Math.abs(q.x - 500) < 1e-6 && q.y === 0 && q.angle === 0, 'doorrit: om de hoek terug');
+  ok(pointBeforeEnd(pad, 4000 - SKIP_AHEAD.minRest + 1) === null, 'doorrit: een te korte route wordt niet ingekort');
+  ok(pointBeforeEnd(null, 100) === null && pointBeforeEnd([[0, 0]], 100) === null && pointBeforeEnd(pad, 0) === null, 'doorrit: zonder route niets');
+  const s = { t: 80, after: 75, near: 5, total: 6, speed: 9, inCar: true, ready: true, distLead: 3000, distPoint: 1500 };
+  ok(skipAheadDue(s), 'doorrit: na de tijd, bij elkaar, onderweg, tegels er, nog ver voor het punt');
+  ok(!skipAheadDue({ ...s, t: 60 }), 'doorrit: niet voor after');
+  ok(!skipAheadDue({ ...s, near: 3 }), 'doorrit: niet als de colonne uit elkaar ligt');
+  ok(!skipAheadDue({ ...s, speed: 0.5 }), 'doorrit: niet stilstaand');
+  ok(!skipAheadDue({ ...s, inCar: false }), 'doorrit: alleen in de snackwagen');
+  ok(!skipAheadDue({ ...s, ready: false }), 'doorrit: pas als de tegels er zijn');
+  ok(!skipAheadDue({ ...s, distLead: 1800 }), 'doorrit: niemand wordt teruggezet (de leider is al bijna bij het punt)');
+  ok(!skipAheadDue(null), 'doorrit: zonder stand niets');
+  // de drie etappes van M23 hebben een doorrit, en missions.js gebruikt hem
+  const a5 = fs.readFileSync(new URL('../game/js/missions_akte5.js', import.meta.url), 'utf8');
+  ok((a5.match(/skipAhead: \{ after: \d+, keep: \d+, text: 'De colonne rijdt door\./g) || []).length === 3, 'M23: elke etappe een doorrit');
+  const m = fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8');
+  ok(/if \(st\.skipAhead && !S\.skipDone && skipAhead\(world, st, S, v, lead, c\)\) return null;/.test(m), 'missions.js: de etappe doet de doorrit');
+  ok(/warpGasten\(world, \{ x: v\.x, y: v\.y \}, \{ meeVoertuig: v \}\)/.test(m.slice(m.indexOf('function skipAhead('))), 'Samen spelen: de gasten reizen mee');
+}
 
 console.log(`${n - bad}/${n} convoy checks passed`);
 process.exit(bad ? 1 : 0);
