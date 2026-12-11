@@ -92,17 +92,18 @@ export const ERF_IDS = ERVEN.map((e) => e.id);
 export const erfDef = (id) => ERVEN.find((e) => e.id === id) || SCHENK_ERVEN.find((e) => e.id === id) || null;
 
 // De catalogus van machines en werktuigen (stap 2): alleen gegevens. Verzonnen namen en vormen, geen echte merken.
+// pk (trekkers) en breedte (werktuigen, m) tellen mee in het werktempo: werktuigen.machineBonus.
 export const MACHINE_CATALOGUS = {
   'trekker-klein': { naam: 'Wierdetrekker W60', soort: 'machine', type: 'trekker', pk: 60, koop: 9000, huurDag: 60 },
   'trekker-groot': { naam: 'Kleibijter K140', soort: 'machine', type: 'trekker', pk: 140, koop: 22000, huurDag: 130 },
   maaidorser: { naam: 'Korenwolf M3', soort: 'machine', type: 'maaidorser', pk: 220, koop: 38000, huurDag: 220 },
   laadmachine: { naam: 'Laadkabouter L45', soort: 'machine', type: 'laadmachine', pk: 45, koop: 14000, huurDag: 90 },
-  'ploeg-3': { naam: 'Ploegbaas 3-schaar', soort: 'werktuig', type: 'ploeg', koop: 1800, huurDag: 20 },
-  cultivator: { naam: 'Egaliseur 3m', soort: 'werktuig', type: 'cultivator', koop: 1500, huurDag: 15 },
-  zaaimachine: { naam: 'Zaaiwagen Zaadhoek', soort: 'werktuig', type: 'zaaimachine', koop: 2200, huurDag: 20 },
-  mestwaaier: { naam: 'Mestwaaier Stroomsel', soort: 'werktuig', type: 'mestverspreider', koop: 1700, huurDag: 15 },
-  spuit: { naam: 'Veldspuit Nevelaar 12m', soort: 'werktuig', type: 'spuit', koop: 2600, huurDag: 25 },
-  maaier: { naam: 'Maaibalk Zeisnel', soort: 'werktuig', type: 'maaier', koop: 2400, huurDag: 20 },
+  'ploeg-3': { naam: 'Ploegbaas 3-schaar', soort: 'werktuig', type: 'ploeg', breedte: 1.2, koop: 1800, huurDag: 20 },
+  cultivator: { naam: 'Egaliseur 3m', soort: 'werktuig', type: 'cultivator', breedte: 3, koop: 1500, huurDag: 15 },
+  zaaimachine: { naam: 'Zaaiwagen Zaadhoek', soort: 'werktuig', type: 'zaaimachine', breedte: 3, koop: 2200, huurDag: 20 },
+  mestwaaier: { naam: 'Mestwaaier Stroomsel', soort: 'werktuig', type: 'mestverspreider', breedte: 12, koop: 1700, huurDag: 15 },
+  spuit: { naam: 'Veldspuit Nevelaar 12m', soort: 'werktuig', type: 'spuit', breedte: 12, koop: 2600, huurDag: 25 },
+  maaier: { naam: 'Maaibalk Zeisnel', soort: 'werktuig', type: 'maaier', breedte: 3, koop: 2400, huurDag: 20 },
   // nog niet te koop (audit landbouw en bijsystemen 0.70): persen bestaat nog niet in de wereld, dus de pers deed voor €3.800 niets. Het id blijft
   // (rangslot, oude opslag); kopen, huren en het spaardoel slaan hem over tot het werktuig er is (maaien, persen, balen naar de Hooimarkt).
   balenpers: { naam: 'Balenpers Rolrond', soort: 'werktuig', type: 'balenpers', koop: 3800, huurDag: 30, nietTeKoop: 'De balenpers is nog niet te koop: balen persen kan nog niet.' },

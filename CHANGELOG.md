@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Boerderij: een zwaardere trekker en een breder werktuig maken het veldwerk sneller. Met de Kleibijter K140 mag je harder rijden voordat het werk slordig wordt, en met de spuit of de mestwaaier van 12 meter doe je twee rijen in één gang als je ertussen rijdt. Samen spelen: het geldt per machine, dus elke speler werkt met de pk en de breedte van zijn eigen trekker en werktuig, ook op hetzelfde veld; het loon per strook blijft van wie reed.
 - Kruisingen langs een vaart of sloot liggen niet meer met een hoek in het water: bij het bouwen van de wereld wijkt de oever tot net buiten het kruisingsvlak, zodat de stoeprand op het droge ligt en een auto die de bocht afsnijdt niet boven het water komt. Samen spelen: de wereld is voor iedereen dezelfde.
 - Vanuit de heli of van ver lag een weiland soms kaal, met een rechte naad door het gras (bij Essen): waar een pad of sloot door een groot grasvlak liep, verdween een hele punt gras. Nu gaat alleen het stukje op het pad of in het water weg. Samen spelen: ieder ziet het in het eigen beeld.
 - Gebouwen in de verte zijn geen grijze blokken meer: ze hebben de kleuren van dichtbij, ook de platte daken, en lopen zonder kleursprong over in het gedetailleerde gebouw. Samen spelen: ieder ziet het in het eigen beeld.

@@ -87,14 +87,14 @@ t('de maaidorser oogst zelf (aftakas en maaitafel), maar geen gras; de maaier is
 
 // een trekker die de vier rijen netjes rijdt: de plek van het werktuig langs elke rij
 const rij = (rijen, x, y) => rijen.map((r) => rijPositie(r, x, y));
-function rijdAlles(w, { speed = 4, across = 0, dt = 0.1, werkt = true, rijenOverslaan = [], maat = null } = {}) {
+function rijdAlles(w, { speed = 4, across = 0, dt = 0.1, werkt = true, rijenOverslaan = [], maat = null, bonus = null } = {}) {
   const rijen = akkerRijen({ x: 0, y: 0 }, 0.3, maat ? { rijen: maat.rijen, len: maat.len } : {});
   const ev = [];
   rijen.forEach((r, i) => {
     if (rijenOverslaan.includes(i)) return;
     for (let along = -3; along <= r.len + 3; along += speed * dt) {
       const x = r.ax + r.ux * along - r.uy * across, y = r.ay + r.uy * along + r.ux * across;
-      ev.push(...W.werkStap(w, rij(rijen, x, y), speed, werkt, dt));
+      ev.push(...W.werkStap(w, rij(rijen, x, y), speed, werkt, dt, bonus));
     }
   });
   return ev;
@@ -158,6 +158,40 @@ t('de aanhanger: laden uit de schuur (hooguit zijn capaciteit), hard remmen en t
   assert.ok(W.laad(W.nieuweRig('x'), rest).ok); assert.equal(rest.kg, 20000 - 2 * W.AANHANGER_KG);
   const klein = { gewas: 'bieten', kg: 100, kwaliteit: 1, veld: null };
   W.laad(W.nieuweRig('y'), klein); assert.equal(klein.kg, 0); assert.equal(klein.gewas, null);
+});
+
+t('de karakterbonus op de band wordt begrensd, niet teruggezet: boven 1,25 blijft 1,25 (was 1, een klif)', () => {
+  const v = W.BANDEN.zaaien.vMax;
+  assert.ok(Math.abs(W.nieuwWerk('zaaien', { snelheid: 1.3 }).vMax - v * 1.25) < 1e-9);
+  assert.ok(Math.abs(W.nieuwWerk('zaaien', { snelheid: 1.25 }).vMax - v * 1.25) < 1e-9);
+  for (const rommel of [NaN, undefined, 0.5, -2, Infinity]) assert.equal(W.nieuwWerk('zaaien', { snelheid: rommel }).vMax, v, String(rommel));
+});
+
+t('machines (G3 C): meer pk en een breder werktuig zijn meer hectare per uur; per machine, ook die van een gast (#429)', () => {
+  const { id } = park();
+  const klein = id('trekker-klein'), groot = id('trekker-groot'), dorser = id('maaidorser'), ploeg = id('ploeg-3'), spuit = id('spuit'), mest = id('mestwaaier');
+  const bk = W.machineBonus(klein, ploeg), bg = W.machineBonus(groot, ploeg);
+  assert.equal(bk.snelheid, 1, '60 pk is de basis');
+  assert.ok(bg.snelheid > 1.15 && bg.snelheid <= 1 + W.PK_MAX, String(bg.snelheid));
+  assert.equal(W.machineBonus(dorser, null).snelheid, 1, 'de maaidorser houdt zijn eigen band');
+  assert.equal(W.machineBonus(null, null).snelheid, 1);
+  assert.equal(bk.rijen, 1); assert.equal(W.machineBonus(klein, spuit).rijen, 2); assert.equal(W.machineBonus(klein, mest).rijen, 2);
+  // pk: net boven de band is slordig met 60 pk en netjes met 140 pk: dezelfde rijen in minder tijd
+  const v = W.BANDEN.ploegen.vMax + 0.5;
+  const a = W.nieuwWerk('ploegen'); rijdAlles(a, { speed: v, bonus: bk });
+  const b = W.nieuwWerk('ploegen'); rijdAlles(b, { speed: v, bonus: bg });
+  assert.ok(a.klaar && b.klaar && W.fractieWerk(a) < 0.55 && W.fractieWerk(b) > 0.95, `${W.fractieWerk(a)} ${W.fractieWerk(b)}`);
+  // breedte (half een rijafstand opzij, naar de buurrij): tussen twee rijen rijden doet ze allebei met de spuit van 12 m, met de cultivator geen van beide
+  const tussen = (w, bonus) => { const rijen = akkerRijen({ x: 0, y: 0 }, 0.3, {}); for (const [i, j] of [[0, 1], [2, 3]]) { const r = rijen[i], q = rijen[j]; const d = rijPositie(r, q.ax, q.ay).across / 2, ox = -r.uy * d, oy = r.ux * d; for (let al = -3; al <= r.len + 3; al += 0.4) W.werkStap(w, rij(rijen, r.ax + ox + r.ux * al, r.ay + oy + r.uy * al), 4, true, 0.1, bonus); } return w; };
+  const breed = tussen(W.nieuwWerk('spuiten'), W.machineBonus(klein, spuit));
+  assert.ok(breed.klaar && W.fractieWerk(breed) > 0.95, 'twee gangen voor vier rijen: ' + W.fractieWerk(breed));
+  const smal = tussen(W.nieuwWerk('cultiveren'), W.machineBonus(klein, id('cultivator')));
+  assert.equal(smal.gedaan, 0, 'een smal werktuig tussen de rijen raakt niets');
+  // op de rij zelf blijft het een rij per gang, ook met de brede spuit (de volgende rij ligt 7 m verder)
+  const een = W.nieuwWerk('spuiten'); rijdAlles(een, { speed: 4, rijenOverslaan: [1, 2, 3], bonus: W.machineBonus(klein, spuit) });
+  assert.ok(Math.abs(W.aandeelKlaar(een) - 0.25) < 0.03, String(W.aandeelKlaar(een)));
+  // de catalogus: elk werktuig dat werkt heeft een breedte
+  for (const type of W.WERKTUIG_TYPES) { const c = PC.MACHINE_CATALOGUS[type]; if (W.WERKTUIG[c.type].taak) assert.ok(c.breedte > 0, type); }
 });
 
 t('een groot perceel (#1476): het werk heeft de rijen en cellen van zijn maat; vier rijen rijden is dan niet genoeg', () => {
