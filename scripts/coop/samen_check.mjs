@@ -521,7 +521,8 @@ export function keurWachtkamerScroll(E) {
   const gemeten = ms.filter((w) => w.gevonden && w.gevonden.code && w.gevonden.regel);
   if (!gemeten.length) return ['wachtkamer: in geen enkele meting de code en de regel Spelers (n van m) gevonden: ' + kort(ms.map((w) => [w.waar, w.gevonden, w.fout]))];
   for (const w of gemeten) {
-    if (!(w.max > 0)) { f.push(`wachtkamer (${w.waar || '?'}): scrolde niet (de meting bewijst dan niets): ` + kort({ venster: w.venster, max: w.max })); continue; }
+    // een code die niet plakt (de stappen van de wizard: position static, de wachtkamer past zonder scrollen) kan niet over de regel schuiven
+    if (!(w.max > 0) && w.gevonden.plakt === 'sticky') { f.push(`wachtkamer (${w.waar || '?'}): scrolde niet (de meting bewijst dan niets): ` + kort({ venster: w.venster, max: w.max })); continue; }
     const door = (w.res || []).filter((x) => x.door > 0);
     if (door.length) f.push(`wachtkamer (${w.waar || '?'}): bij scrollen staat de regel Spelers (n van m) naast of onder de plakkende kamercode: ` + kort(door));
   }

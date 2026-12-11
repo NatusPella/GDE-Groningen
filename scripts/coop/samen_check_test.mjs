@@ -195,7 +195,7 @@ console.log('samen_check_test: wachtkamer ok');
   const fig = (slot, wagen) => ({ slot, wagen, soortWagen: 'car', gangpad: true, z: 0.75, vloer: 0.75, rol: slot === 1 ? 'conducteur' : 'passagier' });
   const goed = {
     host: [fase('treinrit'),
-      { type: 'wachtkamer-scroll', gevonden: { inner: true, code: true, regel: true, band: true }, venster: [1920, 1080], max: 220, res: [{ y: 0, door: 0, punten: 0 }, { y: 60, door: 0, punten: 40 }] },
+      { type: 'wachtkamer-scroll', waar: 'wachtkamer', gevonden: { inner: true, code: true, regel: true, band: true, plakt: 'sticky' }, venster: [1920, 1080], max: 220, res: [{ y: 0, door: 0, punten: 0 }, { y: 60, door: 0, punten: 40 }] },
       { type: 'treinrit-start', trein: true, ingestapt: true, dienst: true, afstand: 10450, van: 'Groningen Hoofdstation', naar: 'Zuidhorn' },
       { type: 'treinrit-in', cabineWagen: 0, figuren: [fig(1, 0), fig(2, 2)] },
       { type: 'treinrit-host-ziet', zie: [{ slot: 1, loopt: true, inBeeldGraden: 3, afstand: 4 }, { slot: 2, loopt: true, inBeeldGraden: 2, afstand: 4 }] },
@@ -228,5 +228,8 @@ console.log('samen_check_test: wachtkamer ok');
   assert.ok(heeft(keurWachtkamerScroll(zet(goed, 'host', 'wachtkamer-scroll', (e) => ({ ...e, res: [{ y: 60, door: 18, punten: 40 }] }))), /naast of onder de plakkende kamercode/));
   assert.ok(heeft(keurWachtkamerScroll(zet(goed, 'host', 'wachtkamer-scroll', (e) => ({ ...e, max: 0 }))), /scrolde niet/));
   assert.deepEqual(keurWachtkamerScroll({ host: [] }), [], 'een oude run zonder meting');
+  // de wizard (run 11-12, 1904x993): de code plakt niet en er valt niets te scrollen: goed
+  assert.deepEqual(keurWachtkamerScroll({ host: [{ type: 'wachtkamer-scroll', waar: 'wachtkamer', gevonden: { inner: true, code: true, regel: true, band: false, wizard: true, plakt: 'static' }, max: 0, res: [{ y: 0, door: 0, punten: 0 }] }] }), []);
+  assert.ok(heeft(keurWachtkamerScroll({ host: [{ type: 'wachtkamer-scroll', waar: 'wachtkamer', gevonden: { inner: true, code: true, regel: false } }] }), /in geen enkele meting/));
   console.log('samen_check_test: treinrit ok');
 }

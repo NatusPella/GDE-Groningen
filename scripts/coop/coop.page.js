@@ -2806,15 +2806,13 @@ const PHASES = {
     const route = routes.find((r) => r.stops.some((q) => q.name === van && !q.offmap) && r.stops.some((q) => q.name === naar && !q.offmap)) || null;
     const ri = route ? routes.indexOf(route) : -1;
     const sVan = route ? route.stops.find((q) => q.name === van).s : null, sNaar = route ? route.stops.find((q) => q.name === naar).s : null;
-    const bordOpen = () => [...document.querySelectorAll('.mg-board')].some((b) => !b.hidden && /vertrekbord/i.test(b.textContent || ''));
+    const bordOpen = () => [...document.querySelectorAll('.mg-board[data-mg="station"], .mg-board[data-sfeer="station"]')].some((b) => !b.hidden && b.offsetParent !== null); // het vertrekbord van het station (stationlife.js), niet het cabinebord
     if (CFG.role === 'host') {
       const p = w.player, TD = await imp('traindrive'), MC = await imp('machinist'), OV = await imp('ovmissie');
       const figs = () => Object.values(w.coopFigures || {}).filter((f) => f && f.slot >= 1).sort((a, b) => a.slot - b.slot);
       if (p.inVehicle) p.exitVehicle(w.map, w);
       if (w.trainDriving) TD.quitTrainDrive(w);
       w.devInvuln = true;
-      try { await openSamen(); await sleep(1500); await meetWachtkamer('spel'); } catch (e) { log('wachtkamer-scroll', { waar: 'spel', fout: String(e && e.message || e) }); }
-      try { await closeMenu(); } catch (e) { /* al dicht */ }
       if (!route) { log('treinrit-start', { trein: false, reden: 'geen lijn ' + van + ' - ' + naar, lijnen: routes.map((r) => r.name) }); await tot(s); return; }
       // naar het perron van Groningen, met de gasten
       const [vx, vy] = RW.routePoint(route, sVan);
@@ -2928,13 +2926,23 @@ const PHASES = {
       const trein = async () => { const ik = await me(); return ((w.coopHost && w.coopHost.treinen) || []).map((x) => ({ ...x, d: Math.hypot(x.x - ik.x, x.y - ik.y) })).sort((a, b) => a.d - b.d)[0] || null; };
       await sleep(4000);
       for (let i = 0; i < 160 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500);
-      // instappen: E zodra er een stilstaande trein vlakbij staat en de host aan de knoppen zit
-      let druk1 = 0, diag = null;
+      // instappen: de gast loopt naar de deur van zijn eigen rijtuig (gast 1 het cabinerijtuig, gast 2 het rijtuig erachter) zodra de
+      // trein van de lijn stilstaat en de host aan de knoppen zit, en drukt E. Zijn plek is van hemzelf: de host kan hem niet verzetten.
+      let druk1 = 0, diag = null, n0 = 0;
       while (performance.now() < eind && !(w.coopTrein && w.coopTrein.aan)) {
-        const tr = await trein();
-        const h = qaHost(), ik = await me(), hostBij = h && tr && Math.hypot(h.x - tr.x, h.y - tr.y) < (tr.halfLen || 40) + 15;
-        diag = { treinen: ((w.coopHost && w.coopHost.treinen) || []).length, trD: tr ? Math.round(tr.d) : null, v: tr ? qaR(tr.v || 0) : null, hostBij: !!hostBij };
-        if (tr && hostBij && tr.d < 30 + (tr.halfLen || 0) && Math.abs(tr.v || 0) < 0.3 && !w.coopInVoertuig && performance.now() - t0 > 15000) { await druk('e'); druk1++; await sleep(2200); }
+        const ik = await me(), h = qaHost();
+        const t2 = RW.getTrains().filter((q) => q.route === route && q.cars && q.cars.length && q.state !== 'mission').sort((a, b) => Math.hypot(a.cars[0].x - ik.x, a.cars[0].y - ik.y) - Math.hypot(b.cars[0].x - ik.x, b.cars[0].y - ik.y))[0] || null;
+        const hostBij = !!(h && t2 && t2.cars.some((k) => Math.hypot(h.x - k.x, h.y - k.y) < 25));
+        const v = t2 ? Math.abs(t2.v || 0) : null;
+        diag = { treinen: RW.getTrains().length, trein: !!t2, v: v == null ? null : qaR(v), hostBij, host: h ? [Math.round(h.x), Math.round(h.y)] : null, ik: [Math.round(ik.x), Math.round(ik.y)], wacht: Math.round((performance.now() - t0) / 1000) };
+        if (++n0 % 20 === 1) log('treinrit-gast-wacht', { slot, ...diag, meldingen: msgs.slice(-2) });
+        if (t2 && hostBij && v < 0.3 && !w.coopInVoertuig && performance.now() - t0 > 12000) {
+          const sta = CT.staPlek(t2, slot), k = t2.cars[sta.car], a = k.angle || 0, at = L.carPoint(k, sta.lx, 0);
+          const zij = [1, -1].map((z) => ({ x: at.x - Math.sin(a) * 3.2 * z, y: at.y + Math.cos(a) * 3.2 * z })).sort((p, q) => Math.hypot(p.x - ik.x, p.y - ik.y) - Math.hypot(q.x - ik.x, q.y - ik.y))[0];
+          ik.x = zij.x; ik.y = zij.y; ik.vx = 0; ik.vy = 0;
+          await sleep(900);
+          await druk('e'); druk1++; await sleep(2200);
+        }
         await sleep(300);
       }
       await sleep(1500);
