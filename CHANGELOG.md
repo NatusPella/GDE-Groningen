@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- M24 (de vlag aan d'Olle Grieze) heeft nu een klok: als duif heb je twee minuten om de vijf touwen door te pikken voordat de wind draait, met één keer een minuut uitstel. De klok loopt pas als je de duif bent, schaalt met de moeilijkheid en staat uit in verhaalmodus. Ook de klok van de kraak telt nu met dezelfde tijd als hij laat zien. Samen spelen: de klok loopt in het spel van wie de missie speelt; een gast die meekijkt heeft geen eigen klok.
 - Overlast bij de snackbar: bezit je zelf de Kroketkoning in de Herenstraat, dan zegt de bijbaan nu dat het jouw zaak is en dat Rinus er voor jou achter de toonbank staat. Samen spelen: de keten is per speler, dus dit hangt af van wat de speler die de bijbaan doet zelf bezit.
 - Twee nieuwe prestaties bij de bijbanen: "Volgens de dienstregeling" voor een perfecte rit op de lijndienst en "Gouden dienst" voor een treindienst met de gouden dienstmedaille. Samen spelen: de prestatie is van wie reed (de chauffeur of de machinist), in zijn eigen spel; meerijders en de conducteur krijgen hem niet.
 - Boerderij: een zwaardere trekker en een breder werktuig maken het veldwerk sneller. Met de Kleibijter K140 mag je harder rijden voordat het werk slordig wordt, en met de spuit of de mestwaaier van 12 meter doe je twee rijen in één gang als je ertussen rijdt. Samen spelen: het geldt per machine, dus elke speler werkt met de pk en de breedte van zijn eigen trekker en werktuig, ook op hetzelfde veld; het loon per strook blijft van wie reed.
