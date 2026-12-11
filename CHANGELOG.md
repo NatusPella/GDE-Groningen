@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Na een arrestatie of ziekenhuisopname sta je niet meer op een kale vlakte, ook niet als je de rit overslaat: de straat rond de aankomst wordt tijdens de rit al gebouwd, en het scherm blijft even zwart tot hij er staat (hoogstens zes seconden). Samen spelen: geldt voor elke speler in het eigen spel; dood door een medespeler verandert niets.
 - Kaart: een nieuw ontdekte streek heeft een zachte rand. Waar twee streken elkaar raken stond een harde rechte snede door het onthulde stuk; nu loopt de mist daar geleidelijk op. Samen spelen: de ontdekking is per speler; elke speler ziet de eigen kaart.
 - Op het water loopt het beeld iets soepeler: de verre grond en het verre water rekenen de vloer van een binnenkamer alleen nog mee als er zo'n kamer open is. Binnen blijft er niets van de straat of het gras door de vloer steken. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
 - Samen spelen, meestemmen in bijbanen: bij de rechtbank, BOA voor een dag, Overlast bij de snackbar, het studentenfeest en de toeristengids stemt wie J zei nu mee over elk antwoord, met zijn cijfertoets, net als bij de kantoorklussen. De meerderheid wint, bij gelijkspel beslist wie de baan draait. Aan de bar en bij de gids sluit de stemming voor het geduld van de gast of de groep op is. Samen spelen: alleen wie J zei stemt mee; wie wegvalt telt niet mee; loon en voortgang blijven per speler.
