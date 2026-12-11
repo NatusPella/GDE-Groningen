@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- In de hal van het Loket kijkt de camera niet meer door een deuropening. Hij stond achter een tussenmuur, waardoor de helft van het beeld muur was; nu staat hij in de hal zelf, voor die muur. Samen spelen: alleen beeld, in ieders eigen spel.
 - Het regent niet meer binnen. In de kruitkelder van Bourtange, de hal van het Loket en de andere kamers van een missie vielen bij een bui regenstrepen dwars door de kamer; nu regent het alleen buiten. Samen spelen: alleen beeld, in ieders eigen spel.
 - De overgang naar een kamer van een missie springt niet meer naar binnen als het spel even hapert. Bij een koude hal (het Loket, de eerste keer) stond de kamer er eerst al voordat het beeld zwart was; nu wacht de kamer altijd tot het beeld echt zwart is. Samen spelen: alleen beeld, in ieders eigen spel.
 - Een overgeslagen tikspel blijft niet meer in beeld hangen. Wie in Bourtange het fierljepduel oversloeg, zag het paneel daarvan nog boven alle drie de deuren van de kruitkelder. Samen spelen: alleen bij wie de missie speelt; er gaat niets over het net.
