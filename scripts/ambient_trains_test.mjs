@@ -31,7 +31,8 @@ for (const dt of [1 / 240, 1 / 60, 1 / 30, 0.1, 0.25, 1]) {
   ok(maxGeo <= V_MAX * 1.02, `dt ${dt.toFixed(4)}: verplaatsing per echte seconde ${maxGeo.toFixed(2)} m/s onder ${V_MAX}`);
 }
 // de klok: een speldag is 1440 s, een spelminuut een echte seconde
-ok(Math.abs(klokNaSeconden(1) - 60) < 1e-9 && klokNaSeconden(24) === 0 && Math.abs(klokNaSeconden(23.999) - 1439.94) < 0.01, 'klokNaSeconden: 1 uur = 60 s');
+// G44: de klok loopt 's nachts sneller (clockpace.js), de dagseconde niet: 1 nachtuur is 24 s, de dag loopt rond op 1440 s
+ok(Math.abs(klokNaSeconden(1) - 24) < 1e-9 && klokNaSeconden(24) === 0 && klokNaSeconden(23.999) > 1439.9 && klokNaSeconden(23.999) < 1440, 'klokNaSeconden: dagseconden, rond op 1440 s');
 // geen sprong bij het rondlopen van de klok en bij elke periode
 for (const tr of plan.treinen) {
   const a = ambientStand(plan, tr, DAG_S - 0.01), b = ambientStand(plan, tr, 0), c = ambientStand(plan, tr, 123.4), d = ambientStand(plan, tr, 123.4 + DAG_S);

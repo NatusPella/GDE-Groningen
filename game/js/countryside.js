@@ -30,6 +30,7 @@ import { glowMaterial, poolGeometry } from './countryglow.js';
 import { updateTileWater, tileWaterStats } from './tilewatermask.js';
 import { waterAt } from './waterlevels.js';
 import { propRadius } from './viewdist.js';
+import { milkingPull } from './parcelambience.js'; // G44: melktijd, de koeien naar het hek
 
 // Endless Ommelanden past the real map: a ground ring that follows the
 // player (same terrain shader, so the feathered edge in terrain3d continues
@@ -995,8 +996,16 @@ const spotClearFor = (kind) => (kind === 'duck' ? duckSpotClear : animalSpotClea
 // The next wander target: within the grazing radius and the pasture, but never on
 // the road, the track or in the ditch. Null keeps the current target when four
 // tries all land badly. `clear` is there for the test.
-export function animalTarget(a, rnd = Math.random, clear = null) {
+export function animalTarget(a, rnd = Math.random, clear = null, pull = 0) {
   const ok = clear || spotClearFor(a.kind);
+  // melktijd (G44): koeien met een hek lopen er een voor een heen en wachten daar (parcelambience.js milkingPull, herdGate)
+  if (a.gate && pull > 0 && rnd() < pull) {
+    for (let k = 0; k < 3; k++) {
+      const tx = Math.min(a.rect[2], Math.max(a.rect[0], a.gate[0] + (rnd() - 0.5) * 5));
+      const ty = Math.min(a.rect[3], Math.max(a.rect[1], a.gate[1] + (rnd() - 0.5) * 5));
+      if (ok(tx, ty)) return [tx, ty];
+    }
+  }
   for (let k = 0; k < 4; k++) {
     const ang = rnd() * Math.PI * 2, rad = rnd() * (a.spread || 10);
     const tx = Math.min(a.rect[2], Math.max(a.rect[0], a.hx + Math.cos(ang) * rad));
@@ -1078,7 +1087,7 @@ export function simAnimal(a, dt, th, time, world) {
           const tx = tr[0] + (Math.random() - 0.5) * 2.4, ty = tr[1] + (Math.random() - 0.5) * 2.4;
           if (tx >= a.rect[0] && tx <= a.rect[2] && ty >= a.rect[1] && ty <= a.rect[3] && clear(tx, ty)) { a.tx = tx; a.ty = ty; a.timer = 8 + Math.random() * 8; }
         } else {
-          const t = animalTarget(a, Math.random, clear);
+          const t = animalTarget(a, Math.random, clear, a.gate ? milkingPull(world && world.dayNight ? world.dayNight.hour : 12) : 0);
           if (t) { a.tx = t[0]; a.ty = t[1]; }
           a.timer = 4 + Math.random() * 10;
         }

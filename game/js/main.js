@@ -113,6 +113,7 @@ import { tryStreekuitdaging, updateStreekuitdaging } from './streekuitdaginglive
 import { updateStreetLife, tryStreetLifeInteract } from './streetlife.js';
 import { bikeBoost, hourOf } from './streetlifedata.js';
 import { wijkProfileAt } from './trafficfleet.js';
+import { carTargetFactor, bikeTargetFactor, CENTRE_BIKE_EXTRA } from './trafficrhythm.js'; // G44: verkeer waar het hoort, 's nachts rustig
 import { motorTarget } from './motortraffic.js';
 import { updateParkingLots3D } from './parkinglots3d.js';
 import { updateMarinas3D } from './marinas3d.js';
@@ -179,6 +180,7 @@ import { requestOpenSamen } from './samenpanel.js';
 import { gateOn, setGate } from './coopgate.js';
 import { updateGastLokaal } from './coopgastlokaal.js';
 import { initDayNight, updateDayNight, refreshDayNight, DAY_LENGTH_S } from './daynight.js';
+import { paceAt } from './clockpace.js'; // G44: de klok loopt niet overal even snel; het vertrekbord rekent met het tempo van nu
 import { initCalendar, updateCalendar, today as calendarToday } from './calendarday.js';
 import { initCityDay, updateCityDay, updateCityDayGast } from './cityday.js'; // gewone dagen, flashbacks en stadsreacties (#1370, #1371)
 import { homeMatchToday as voetbalThuisVandaag, formOfCareer as voetbalVorm } from './voetbalcarriere.js';
@@ -322,6 +324,7 @@ import { initCheats, updateCheats } from './cheats.js';
 import { installGpuDiag, isTechInfoOpen } from './gpudiag.js'; // 0.64.1: Technische info (Ctrl+Shift+G)
 import { initScrollAanwijzing } from './dsscroll.js'; // 22-11: DS3-scrollbalk, vervaging waar meer inhoud staat
 import { updateRegioLeven, setNieuwsBronnen } from './regiolevenrt.js';
+import { updateLivingWorld } from './livingworld.js'; // G44: herkenning op straat, radionieuws over wat je deed
 import { syncLedger, getLedger } from './finance.js';
 import { devWarn } from './devwarn.js';
 
@@ -1474,7 +1477,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   // samen spelen, spelers uit elkaar (#429): verkeer rond een losse groep spelers, met zijn deel van het totaalbudget (coopfoci.js)
   function verkeerRondFocus(world, f, fa) {
     const key = wijkProfileAt(world.map, f.x, f.y).key;
-    manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa), focus: f });
+    const fc = Math.hypot(f.x - CITY_CENTRE.x, f.y - CITY_CENTRE.y) < CITY_CENTRE.r;
+    manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa * carTargetFactor(hourOf(world), key, world.weather && world.weather.wet, fc)), focus: f, inCentre: fc });
     manageBikePopulation(world, { target: Math.round(scaledTarget(16) * MODS.bikes * trafficFactor() * fa), focus: f });
     manageScooterPopulation(world, { target: Math.round(scaledTarget(10) * MODS.scooters * trafficFactor() * fa), focus: f });
     manageMotorPopulation(world, { target: Math.round(scaledTarget(motorTarget(key, hourOf(world))) * MODS.motors * fa), focus: f });
@@ -1483,7 +1487,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   function updateGameplay(dt) {
     world.time += dt;
     // samen spelen (#95): een gast draait de wereld van de host niet zelf; die komt via het net (coopnet.js, coopworld.js)
-    if (world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal(world, dt); try { updateRadio(dt, world); } catch (e) { devWarn('main', e); } /* F4j: de radio van een gast (N, Shift+N, Alt+N, het wiel, de zenderkaart en de zender van de bestuurder bij meerijden); de rest van updateGameplay draait voor een gast niet */ try { updateCityDayGast(dt, world); } catch (e) { devWarn('main', e); } /* #1460: de flashbacks en dagdelen van zijn eigen verhaal */ try { updateMuggingsGast(dt, world); } catch (e) { devWarn('main', e); } try { if (world.coopBoerNet !== world.coopNet) { world.coopBoerNet = world.coopNet; boerderijKlokNul(); } boerderijTijd(world); } catch (e) { devWarn('main', e); } updateWeather(dt, world); refreshDayNight(world); try { updateEvenementen(dt, world, Number.isInteger(world.coopDag) ? world.coopDag : calendarToday(world)); } catch (e) { devWarn('main', e); } try { updateHomeExterior(dt, world); } catch (e) { devWarn('main', e); } try { updateGarages(dt, world, true); tickActivitiesGast(dt, world); tickActivityKindsGast(dt, world); /* de kinds met gastTick: de boerderij van de host (#1476) */ busHalteKind.tick(dt, world); /* de haltepalen en de lijst haltes in beeld: zonder die lijst zag een gast geen paal, geen wachtenden en geen in- of uitstappers bij de bussen van de host (samen-host 24-11) */ updateStationLife(dt, world, { routes: getRoutes(), point: routePoint, day: calendarToday(world), createBoard: createStationBoard, trains: getTrains().filter((t) => !t.gastWeg), schaal: 86400 / DAY_LENGTH_S, driving: gastRijdtMee(world) /* F4n: in de trein van de gastheer geen vertrekbord over het beeld */, ...treinBord(world) }); } catch (e) { console.error('gast: gebouwen', e); } return; } // een gast ziet ook de garages en safehouses waar zijn lichaam tegenaan botst (#434) // het weer en de dagstand volgen de gastheer (#378) // winkelen en in- of uitstappen (#291)
+    if (world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal(world, dt); try { updateRadio(dt, world); } catch (e) { devWarn('main', e); } /* F4j: de radio van een gast (N, Shift+N, Alt+N, het wiel, de zenderkaart en de zender van de bestuurder bij meerijden); de rest van updateGameplay draait voor een gast niet */ try { updateCityDayGast(dt, world); } catch (e) { devWarn('main', e); } /* #1460: de flashbacks en dagdelen van zijn eigen verhaal */ try { updateMuggingsGast(dt, world); } catch (e) { devWarn('main', e); } try { if (world.coopBoerNet !== world.coopNet) { world.coopBoerNet = world.coopNet; boerderijKlokNul(); } boerderijTijd(world); } catch (e) { devWarn('main', e); } updateWeather(dt, world); refreshDayNight(world); try { updateEvenementen(dt, world, Number.isInteger(world.coopDag) ? world.coopDag : calendarToday(world)); } catch (e) { devWarn('main', e); } try { updateHomeExterior(dt, world); } catch (e) { devWarn('main', e); } try { updateGarages(dt, world, true); tickActivitiesGast(dt, world); tickActivityKindsGast(dt, world); /* de kinds met gastTick: de boerderij van de host (#1476) */ busHalteKind.tick(dt, world); /* de haltepalen en de lijst haltes in beeld: zonder die lijst zag een gast geen paal, geen wachtenden en geen in- of uitstappers bij de bussen van de host (samen-host 24-11) */ updateStationLife(dt, world, { routes: getRoutes(), point: routePoint, day: calendarToday(world), createBoard: createStationBoard, trains: getTrains().filter((t) => !t.gastWeg), schaal: (86400 / DAY_LENGTH_S) * paceAt(world.clock), driving: gastRijdtMee(world) /* F4n: in de trein van de gastheer geen vertrekbord over het beeld */, ...treinBord(world) }); } catch (e) { console.error('gast: gebouwen', e); } return; } // een gast ziet ook de garages en safehouses waar zijn lichaam tegenaan botst (#434) // het weer en de dagstand volgen de gastheer (#378) // winkelen en in- of uitstappen (#291)
     // money must stay a number: a NaN from any price or reward is undone
     if (Number.isFinite(world.money)) world._goodMoney = world.money;
     else {
@@ -1506,13 +1510,17 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       }
       const fociN = world.coopFoci && world.coopFoci.length > 1 ? world.coopFoci.length : 1, fa = aandeel(fociN); // spelers uit elkaar (#429): de foci delen het budget
       if (slot === 'cars') {
-        manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa) });
+        // G44 (#1499): het uur en de binnenstad (trafficrhythm.js, nooit boven het oude doel); lage fps schaalt verder terug (scaledTarget)
+        const hp0 = hoofdspeler(world), inCentre0 = Math.hypot(hp0.x - CITY_CENTRE.x, hp0.y - CITY_CENTRE.y) < CITY_CENTRE.r;
+        const rf = carTargetFactor(hourOf(world), wijkProfileAt(world.map, hp0.x, hp0.y).key, world.weather && world.weather.wet, inCentre0);
+        manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa * rf), inCentre: inCentre0 });
         probe.mark('pop-traffic');
       } else if (slot === 'bikes') {
         // the centre is full of bikes: eight more cyclists while you are in it
         const inCentre = Math.hypot(hoofdspeler(world).x - CITY_CENTRE.x, hoofdspeler(world).y - CITY_CENTRE.y) < CITY_CENTRE.r;
         const rush = bikeBoost(wijkProfileAt(world.map, hoofdspeler(world).x, hoofdspeler(world).y).key, Math.hypot(hoofdspeler(world).x - CITY_CENTRE.x, hoofdspeler(world).y - CITY_CENTRE.y), hourOf(world));
-        manageBikePopulation(world, { target: Math.round((scaledTarget(16) + (inCentre ? scaledTarget(8) : 0) + (rush ? scaledTarget(rush) : 0)) * MODS.bikes * fa) });
+        const bf = bikeTargetFactor(hourOf(world), wijkProfileAt(world.map, hoofdspeler(world).x, hoofdspeler(world).y).key, world.weather && world.weather.wet); // G44: de binnenstad vol fietsers, 's nachts minder
+        manageBikePopulation(world, { target: Math.round((scaledTarget(16) * bf + (inCentre ? scaledTarget(CENTRE_BIKE_EXTRA) * bf : 0) + (rush ? scaledTarget(rush) : 0)) * MODS.bikes * fa) });
         probe.mark('pop-bikes');
         // live bussen (#395): hooguit één opvraag per minuut, alleen met de instelling aan, nooit in de geautomatiseerde runs (buslive.js)
         busLive.tick(getBusLines());
@@ -1638,7 +1646,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       setRouteClosures(routeSigDone ? (x, y) => routePenalty(x, y, n, hour) : null, routeSigDone || '');
     }
     updateZeilvaren(dt, world, calendarToday(world));
-    updateStationLife(dt, world, { routes: getRoutes(), point: routePoint, day: calendarToday(world), createBoard: createStationBoard, trains: getTrains(), schaal: 86400 / DAY_LENGTH_S, driving: getTrains().some((t) => t.state === 'player'), ...treinBord(world) });
+    updateStationLife(dt, world, { routes: getRoutes(), point: routePoint, day: calendarToday(world), createBoard: createStationBoard, trains: getTrains(), schaal: (86400 / DAY_LENGTH_S) * paceAt(world.clock), driving: getTrains().some((t) => t.state === 'player'), ...treinBord(world) });
     updateMovableBridges(dt, world);
     updateSluizen(dt, world);
     // a ship against a bridge deck: the crash sound of a car contact, by how hard the deck was hit (audio.js updateContactAudio)
@@ -1713,6 +1721,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateVoetbalBeats(dt, world);
     updateCheats(dt, world);
     updateRegioLeven(dt, world);
+    frameGuard.run('livingworld', updateLivingWorld, dt, world); // G44: voorbijgangers herkennen je, je daden op de radio
     updateAchievementTracker(dt, world);
     updateRadio(dt, world);
     updateRadioVehicle(world); // de zender van het voertuig bij het instappen, de wereldradio bij het uitstappen (#988)

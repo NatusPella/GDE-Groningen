@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 59 systemen: 55 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 60 systemen: 55 OK, 0 gat, 4 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -112,12 +112,15 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Softlock-vangnet (01-12) | per speler | Het vangnet werkt op het eigen lichaam en het eigen verhaal van wie het doet: een gast zet zichzelf bij het doel of slaat een eigen stap over; in de missie van wie het spel opende stapt hij eerst uit. Er gaat niets over het net. | Geen beloning; de voortgang blijft per speler (#429), een overgeslagen stap geeft de stapbeloning niet. | Niets te herstellen: de stilstandsteller en de stapstand zijn lokaal; wie later aansluit begint met een schone teller, de savestructuur is ongewijzigd. | nee | `softlock_coop_test`, `softlock_net_test` | OK |
 | **Instellingen** | | | | | | | |
 | Nieuwe versie melden (ADR 0058) | lokaal per apparaat | Elke speler controleert voor zichzelf en ziet zijn eigen melding; wie het spel opende en een gast kunnen verschillende versies hebben (de spelversie-controle van Samen spelen blijft apart). Er gaat niets over het net naar medespelers. | Geen. | Niets te herstellen: de melding wordt één keer per start getoond en staat niet in de save. | nee | `updatecheck_test` | OK |
+| **Wereld en sfeer** | | | | | | | |
+| Levende wereld (herkenning, stadsdressing, nachtleven, verkeersritme, melktijd) | wereld (wie het spel opende) | Herkenning, radionieuws en buurtkrantje rekent de gast zelf uit zijn eigen verhaal (livingworld in coopgastlokaal.js, ballon boven de voetgangers van de gastheer). Verkeer en groepjes bij zaken ziet hij via de snapshot; de klok volgt hij via speelklok. De stadsdressing ziet hij nog niet (niet in de snapshot). | Geen. | Niets te herstellen: alles volgt uit de klok, het verhaal per speler en de wereld van de gastheer. | nee | `worldecho_test`, `citydressing_test`, `clockpace_test`, `venuelife_test`, `trafficrhythm_test` | **deels**, laag, #1499 |
 
 ### Gaten
 
 - **Samen in een club of op een erf, en handel** (hoog, #1380): Samen in een club of op een erf draait over de echte netcode (pure test), maar is nog niet gekoppeld aan het clubhuis en het erf in de wereld (geen E-prompt, geen eigen HUD voor de vraag, de clubkas zit nog niet in de clubrekening) en is niet met twee echte instanties bekeken; handel is alleen pure logica.
 - **Bezit: percelen, panden, productieketen (epic Bezit)** (hoog, lead Bezit): Pure en geheugentests zijn groen (claims, aansluiten, wegvallen, hostwissel, rate limit in bezitnet_test, verzekering en bestrijding per speler). Alleen met echte vensters te bewijzen: een gast die op andermans perceel meewerkt met een echte trekker, wat een gast na een hostwissel in beeld ziet, en een late aansluiter die de bestaande percelen op de kaart ziet (nog niet bekeken).
 - **Voetbalcarrière (team, tegenstanders, rollen)** (middel, #1157): Ratings van een gast reizen mee en worden geklemd, de gastbeloning is per speler (voetbal_samen_test, samenwedstrijd_tcp_test). Open: sponsorpanden wachten op Bezit, uitwedstrijd als reis is niet gebouwd (geen Samen-regel nodig tot dan) en de gastbeloning is niet in een venster bekeken.
+- **Levende wereld (herkenning, stadsdressing, nachtleven, verkeersritme, melktijd)** (laag, #1499): De stadsdressing (poster, bord, kraam, bankje, bloembakken, buurtfeest van citydressing3d.js) staat niet in de snapshot: een gast ziet die props nog niet.
 
 ### Gefixt in deze ronde
 

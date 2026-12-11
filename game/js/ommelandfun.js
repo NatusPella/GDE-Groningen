@@ -9,6 +9,7 @@ import { prepareCountryStations } from './stationtravel.js';
 import { prepareShopDoors } from './shops.js';
 import { setExtraSolids } from './countryplan.js';
 import { updateStadsleven, townSolids, townDebug } from './stadsleven.js';
+import { updateCityDressing, dressingSolids, cityDressingDebug } from './citydressing3d.js'; // G44: de stad verandert zichtbaar (citystate)
 
 // The Ommeland extras in one place for main.js, prompts.js and spotcheck.js:
 // the wereldeinden (worldends.js), the dorpsuitjes (dorpsuitjes.js), the street
@@ -42,7 +43,7 @@ export function initOmmelandFun(w) {
     window.__ommeland = {
       prepare: () => prepareOmmeland(world, { koe: true }),
       ends: () => worldEndDebug(), endsFound: () => worldEndCount(),
-      towns: () => townDebug(), villages: () => villageDebug(), use: (name, role) => villageUse(name, role),
+      towns: () => townDebug(), dressing: () => cityDressingDebug(), villages: () => villageDebug(), use: (name, role) => villageUse(name, role),
       koe: () => { const s = getKoeSites(world.map); return s ? { farm: [Math.round(s.farm.x), Math.round(s.farm.y)], hide: [Math.round(s.hide.x), Math.round(s.hide.y)], dist: Math.round(s.dist) } : null; },
       koeCow: (x, y) => koeCowTo(x, y),
       go: (x, y) => { const p = hoofdspeler(world); if (p.inVehicle) p.exitVehicle(world.map, world); p.x = x; p.y = y; return true; },
@@ -57,6 +58,7 @@ function refreshSolids() {
   worldEndSolids(solids);
   villageSolids(solids);
   townSolids(solids);
+  dressingSolids(solids);
 }
 
 // #794: een prop die net gebouwd of gestroomd is, moet meteen botsbaar zijn.
@@ -72,6 +74,7 @@ export function updateOmmelandFun(dt, w) {
   updateVillages(dt, w);
   updateTalk(w);
   updateStadsleven(dt, w);
+  updateCityDressing(dt, w);
   updateEdgeGuard(dt, w);
   refreshSolids();
 }
