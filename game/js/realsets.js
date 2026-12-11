@@ -329,6 +329,20 @@ export function sightBlocked(plan, x0, y0, x1, y1) {
 
 // Zoals binnenset.js roomCameraPose, maar langs de assen van de hal van het echte pand: achter de speler (hold, kijkrichting `facing`),
 // een schouder opzij, onder het plafond, binnen de muren (WALL_MARGIN), een harde snee en een lichte inzoom. layout: { hold: { x, y }, facing }
+// Snijdt het lijnstuk (u0, v0)-(u1, v1) de doos b ({ u0, u1, v0, v1 })? (slab-toets)
+function segHitsBox(u0, v0, u1, v1, b) {
+  let t0 = 0, t1 = 1;
+  for (const [p, d, lo, hi] of [[u0, u1 - u0, b.u0, b.u1], [v0, v1 - v0, b.v0, b.v1]]) {
+    if (Math.abs(d) < 1e-12) { if (p < lo || p > hi) return false; continue; }
+    let a = (lo - p) / d, c = (hi - p) / d;
+    if (a > c) [a, c] = [c, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, c);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+const CAM_WALL_GAP = 0.25; // m: zo ver blijft de kamercamera van een tussenmuur
+const CAM_MIN_FRAC = 0.35; // hoe dicht de camera hoogstens naar de speler schuift (deel van zijn afstand)
 export function hallCameraPose(plan, layout, base = 0, t = 0) {
   if (!plan || !layout || !layout.hold || !num(layout.hold.x) || !num(layout.hold.y) || !num(base)) return null;
   const H = plan.hall, cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -337,7 +351,24 @@ export function hallCameraPose(plan, layout, base = 0, t = 0) {
   const [fu, fv] = toLocal({ ...plan.frame, ox: 0, oy: 0 }, fx, fy);
   const lu = -fv, lv = fu; // links van de kijkrichting
   const m = WALL_MARGIN;
-  const pu = cl(hu - fu * CAM_BACK + lu * 0.7, H.u0 + m, H.u1 - m), pv = cl(hv - fv * CAM_BACK + lv * 0.7, H.v0 + m, H.v1 - m);
+  let pu = cl(hu - fu * CAM_BACK + lu * 0.7, H.u0 + m, H.u1 - m), pv = cl(hv - fv * CAM_BACK + lv * 0.7, H.v0 + m, H.v1 - m);
+  // F4m (#1460): in de hal van het Loket (M03, doorgespeeld) stond de camera achter een tussenmuur van het plan en keek door de deuropening:
+  // de helft van het beeld was muur. Staat er een tussenmuur in of tussen de camera en de speler, dan schuift de camera naar de speler toe
+  // tot de lijn vrij is (hoogstens tot CAM_MIN_FRAC van de afstand); lukt dat niet, dan blijft hij waar hij was.
+  const walls = (plan.layout && plan.layout.walls) || [];
+  if (walls.length) {
+    const inWall = (u, v) => walls.some((b) => u >= b.u0 - CAM_WALL_GAP && u <= b.u1 + CAM_WALL_GAP && v >= b.v0 - CAM_WALL_GAP && v <= b.v1 + CAM_WALL_GAP);
+    // een echte snijtoets lijn-doos: een tussenmuur is 0,12 m dik, wallBetween bemonstert om de 0,2 m en kan hem missen
+    const blocked = (u, v) => inWall(u, v) || walls.some((b) => segHitsBox(u, v, hu, hv, b));
+    if (blocked(pu, pv)) {
+      for (let k = 1; k <= 13; k++) {
+        const f = 1 - k * 0.05; // 0,95 .. 0,35
+        const qu = hu + (pu - hu) * f, qv = hv + (pv - hv) * f;
+        if (f < CAM_MIN_FRAC - 1e-9) break;
+        if (!blocked(qu, qv)) { pu = qu; pv = qv; break; }
+      }
+    }
+  }
   const qu = cl(hu + fu * 3, H.u0 + m, H.u1 - m), qv = cl(hv + fv * 3, H.v0 + m, H.v1 - m);
   const [px, py] = toWorld(plan.frame, pu, pv), [qx, qy] = toWorld(plan.frame, qu, qv);
   const k = Math.min(1, Math.max(0, t / CAM_ZOOM_S));

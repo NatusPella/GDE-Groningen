@@ -203,6 +203,21 @@ const planOfFor = (list) => {
   ok(R.hallCameraPose(plan, { hold: null }, 0, 0) === null && R.hallCameraPose(null, { hold: { x: 0, y: 0 } }, 0, 0) === null, 'de kamercamera zonder hold of plan is null');
   const c0 = R.hallCameraPose(plan, { hold: { x: fr.ox, y: fr.oy }, facing: 0 }, 0, 0), c1 = R.hallCameraPose(plan, { hold: { x: fr.ox, y: fr.oy }, facing: 0 }, 40, 40);
   ok(c0.fov > c1.fov && c1.fov === 56, 'de camera zoomt een beetje in');
+  // F4m: een tussenmuur tussen de camera en de speler (de hal van het Loket): de camera schuift naar de speler toe tot de lijn vrij is
+  {
+    const H = plan.hall, hu = (H.u0 + H.u1) / 2, hv = (H.v0 + H.v1) / 2;
+    const hx = fr.ox + fr.tx * hu - fr.nx * hv, hy = fr.oy + fr.ty * hu - fr.ny * hv;
+    const lay = { hold: { x: hx, y: hy }, facing: Math.atan2(fr.ty, fr.tx) }; // kijkt langs +u
+    const vrij = R.hallCameraPose({ ...plan, layout: { ...plan.layout, walls: [] } }, lay, 0, 0);
+    const loc = (p) => { const dx = p.x - fr.ox, dy = p.y - fr.oy; return [dx * fr.tx + dy * fr.ty, -(dx * fr.nx + dy * fr.ny)]; };
+    const [vu] = loc(vrij.position);
+    const muur = { u0: (vu + hu) / 2 - 0.06, u1: (vu + hu) / 2 + 0.06, v0: H.v0, v1: H.v1, h: 3 };
+    const met = R.hallCameraPose({ ...plan, layout: { ...plan.layout, walls: [muur] } }, lay, 0, 0);
+    const [mu] = loc(met.position);
+    ok(mu > muur.u1 && mu < hu, 'een tussenmuur tussen camera en speler: de camera schuift voor de muur', [vu, mu, muur.u0, hu].map((x) => x.toFixed(2)).join(' '));
+    const zonder = R.hallCameraPose({ ...plan, layout: { ...plan.layout, walls: [{ u0: H.u1 - 0.3, u1: H.u1, v0: H.v0, v1: H.v1, h: 3 }] } }, lay, 0, 0);
+    ok(Math.abs(loc(zonder.position)[0] - vu) < 1e-6, 'een muur elders laat de camera staan');
+  }
 }
 
 // --- de speler terugzetten ---------------------------------------------------------------------------------------------------------------
