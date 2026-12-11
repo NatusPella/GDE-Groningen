@@ -88,7 +88,7 @@ ok(O('Escape', 3).terug === true && O('Backspace', N).terug === true, 'Escape ga
   ok(/data-aanpassen[^>]*aria-keyshortcuts="4"/.test(html) && !/Kies zelf per onderdeel/.test(html), 'Aanpassen is een kleine knop met alleen de toets 4');
   const opt = UI.optionsViewHtml({ level: 'standaard', custom: { income: 1.25 } });
   ok(D.OPTION_DEFS.every((d) => opt.includes(`data-optie="${d.key}"`)), 'de opties-weergave toont elke optie');
-  ok(/data-optie="income"[^>]*data-custom/.test(opt) && /Standaard · aangepast/.test(opt), 'een afwijkende optie en de samenvatting staan erin');
+  ok(/data-optie="income"[^>]*data-custom/.test(opt) && /Normaal · aangepast/.test(opt), 'een afwijkende optie en de samenvatting staan erin');
   ok(/data-klaar/.test(opt) && /Klaar, start het spel/.test(opt), 'onderaan staat Klaar');
   const alles = html + opt;
   ok(!/\b(Easy|Hard|Normal|difficulty|Save|Continue)\b/.test(alles), 'alleen Nederlands in wat de speler ziet');
@@ -131,7 +131,7 @@ const next = () => new Promise((r) => setTimeout(r, 0));
   d.toets('Enter');
   ok(JSON.stringify(await b) === JSON.stringify({ level: 'standaard', custom: {} }) && d.weg && luisteraars.length === 0, 'Enter kiest Standaard, de kaart en de toetsluisteraar zijn weg');
   d = nepDom(); b = UI.openDifficultyCard(); d.toets('3');
-  ok((await b).level === 'uitdagend', '3 kiest Uitdagend');
+  ok((await b).level === 'uitdagend', '3 kiest Pittig');
   d = nepDom(); b = UI.openDifficultyCard(); d.toets('ArrowLeft'); d.toets('Enter');
   ok((await b).level === 'ontspannen', 'pijl links en Enter kiest Ontspannen');
   d = nepDom(); b = UI.openDifficultyCard(); d.toets('Escape');
@@ -144,7 +144,7 @@ const next = () => new Promise((r) => setTimeout(r, 0));
   ok(/dk-opties/.test(d.el.html) && d.items.length === N + 1, 'Aanpassen toont de opties en Klaar');
   ok(document.activeElement === d.items[0], 'de focus staat op de eerste optie');
   d.toets('ArrowRight'); // policeEscape: Gewoon -> Langer
-  ok(/Standaard · aangepast/.test(d.el.html), 'na een wijziging staat er "aangepast"');
+  ok(/Normaal · aangepast/.test(d.el.html), 'na een wijziging staat er "aangepast"');
   d.toets('ArrowDown'); d.toets('Enter'); // policeUnits: volgende waarde
   d.toets('ArrowUp'); d.toets('ArrowUp'); // terug naar boven en rond naar Klaar
   ok(document.activeElement === d.items[N], 'omhoog vanaf de eerste optie gaat rond naar Klaar');

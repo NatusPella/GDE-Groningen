@@ -146,7 +146,7 @@ ok(/ssl-modal/.test(ui.slice(ui.indexOf('const legacyAsk'), ui.indexOf('const ca
 ok((ss.match(/const continueGame = \(\) => legacyCardFirst\(continueNow, startNew\);/g) || []).length === 2 && /const continueGame = \(\) => \(afterBench && !afterBench\.legacyCard \? continueNow\(\) : legacyCardFirst\(continueNow, startNew\)\);/.test(ss), 'de Doorgaan-paden van het startscherm gaan langs de kaart, behalve terug uit een benchmark (benchmarkreturn.js)');
 ok(/const testmodus = !!\(AUTO \|\| FLAGS\.autoplay \|\| FLAGS\.menutest\);\s*if \(!sm \|\| !sm\.legacyCard \|\| testmodus\)/.test(ss), 'een testrun slaat de kaart over');
 ok(/legacyCard: legacyCardNeeded\(d\)/.test(sg) && /\.\.\.\(legacyCardSeen \? \{ legacyCardSeen: true \} : \{\}\)/.test(sg), 'de vlag reist mee in elke volgende save');
-ok(/legacyCardSeen = false;\s*bindSlot\(\);/.test(sg), 'een nieuw spel begint zonder vlag');
+ok(/legacyCardSeen = false;(?:\s*\w+ = nieuwSpelId\(\);)*\s*bindSlot\(\);/.test(sg), 'een nieuw spel begint zonder vlag'); // 11-12 (G37): spel-id en speelbeurt staan ertussen
 ok(!/fetch|XMLHttpRequest|WebSocket|RTCPeer/.test(src('game/js/legacysave.js') + src('game/js/legacysavecardui.js')), 'lokaal: geen netwerk (Samen spelen)');
 ok(!/removeItem|deleteSlot/.test(src('game/js/legacysave.js') + src('game/js/legacysavecardui.js')), 'de kaart wist nooit iets');
 ok(/legacyStory: isLegacyStorySave\(d\)/.test(sl), 'de samenvatting kent de oude versie');

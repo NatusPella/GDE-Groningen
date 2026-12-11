@@ -42,7 +42,10 @@ import { getRenderer, afterNextFrame } from './scene3d.js';
 import { plekNaam } from './saveplek.js';
 import { ommelandArea } from './ommelandplace.js';
 import { areaNameAt } from './regions.js';
-import { saveFailText, newSlotName, takenNames, readSlot, writeSlotRaw, writeThumb, activeSlot, setActive, createSlot, deleteSlot, nameOf, pickActive, pickLatest, repairSlot, writeBackupOnce, isFresh, clearFresh, newerVersionOf, markLegacyCardSeen as markSlotLegacyCardSeen, markStay, clearStay } from './saveslots.js';
+import { getSaveStore, vraagBlijvendeOpslag } from './savestoreidb.js'; // 11-12: 3 automatische saves en eigen saves per spel
+import { nieuwSpelId, geldigSpelId, voorgesteldeNaam, THUMB_W, THUMB_H } from './savestore.js';
+import { plaatsBewaard } from './savebewaard.js';
+import { summarize, saveFailText, newSlotName, takenNames, readSlot, writeSlotRaw, writeThumb, activeSlot, setActive, createSlot, deleteSlot, nameOf, pickActive, pickLatest, repairSlot, writeBackupOnce, isFresh, clearFresh, newerVersionOf, markLegacyCardSeen as markSlotLegacyCardSeen, markStay, clearStay } from './saveslots.js';
 import { readOwner as readScopeOwner } from './savescope.js'; // 22-11: voortgang per save
 import { isLegacyStorySave, legacyCardNeeded } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { logError } from './errorlog.js';
@@ -98,6 +101,16 @@ let restoredMoney = -1;
 let playSeconds = 0;
 // 22-11: de kaart "Nieuw verhaal" is bij deze save al getoond (legacysave.js); de vlag reist mee in elke volgende save
 let legacyCardSeen = false;
+// 11-12: het id van dit spel (savestore.js; reist mee in de save) en de speelbeurt (na elke lading of nieuw spel een nieuwe): de nieuwste
+// automatische save wordt alleen bijgewerkt binnen dezelfde beurt, zodat laden van een oudere stand nooit de stand van daarvoor overschrijft.
+let spelId = '';
+let speelbeurt = nieuwSpelId();
+const zorgSpelId = () => (geldigSpelId(spelId) ? spelId : (spelId = nieuwSpelId()));
+// "Opslaan als nieuw spel" (saveslotsui.js): het lopende spel gaat verder als een ander spel, met eigen bewaarde saves. Geeft het oude id terug.
+export function forkSpelId() { const oud = spelId; spelId = nieuwSpelId(); speelbeurt = nieuwSpelId(); return oud; }
+export function herstelSpelId(oud) { spelId = geldigSpelId(oud) ? oud : ''; }
+// de laatste geslaagde save van deze tab: { data, text } (voor een eigen of snelle save direct daarna)
+let laatsteSave = null;
 
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -215,6 +228,8 @@ export function startNewSlot(name) {
   // #1295: de laatste goede velden horen bij het vorige spel; een struikelend onderdeel mag die niet in dit spel zetten
   clearSafe();
   legacyCardSeen = false;
+  spelId = nieuwSpelId();
+  speelbeurt = nieuwSpelId();
   bindSlot();
   return true;
 }
@@ -304,6 +319,8 @@ function serialize(w) {
   return {
     v: VERSION,
     arc: ARC_ID,
+    // 11-12: welk spel dit is (savestore.js): de automatische en eigen saves horen erbij; een oude save krijgt er een bij de eerste save
+    spelId: zorgSpelId(),
     savedAt: Date.now(),
     speeltijd: Math.round(playSeconds),
     // walletInFlight: a thief still running with your wallet (muggings.js); the save keeps it, closing the game is no escape (#1296)
@@ -364,8 +381,9 @@ export function saveGameEchtBewaard(w = world) {
   return !!saveGame(w, { toast: false });
 }
 
-export function saveGame(w = world, { toast = true, manual = false } = {}) {
+export function saveGame(w = world, { toast = true, manual = false, autoPunt = false } = {}) {
   if (!w) return false;
+  laatsteSave = null;
   // #1073: na een mislukte lading met een kapotte terugval bewaart niets; de vorige slot blijft heel
   if (bewarenUit) {
     if (manual && w.addMessage) w.addMessage(BEWAREN_UIT_TEKST, 8, { key: 'laden-mislukt' });
@@ -383,7 +401,10 @@ export function saveGame(w = world, { toast = true, manual = false } = {}) {
   // retry opgeven wanneer een andere tab de plek intussen heeft gewist (retryGiveUp).
   const hadSave = slotHasSave(localStorage, target);
   try {
-    if (!writeSlotRaw(null, target, JSON.stringify(serialize(w)))) throw new Error('write failed');
+    const data = serialize(w);
+    const text = JSON.stringify(data);
+    if (!writeSlotRaw(null, target, text)) throw new Error('write failed');
+    laatsteSave = { data, text, n: target };
   } catch (e) {
     // #590: log it (Foutrapport) and try the same state again later; without the retry the pending
     // autosave was dropped while the state really was not on disk.
@@ -401,8 +422,78 @@ export function saveGame(w = world, { toast = true, manual = false } = {}) {
   retryHadSave = false;
   lastSig = stateSignature(w);
   keepThumb(saveTarget(), manual);
+  // 11-12: elke automatische save houdt ook de rollende drie bij (savestore.js); een eigen save doet dat via bewaarStand
+  if (!manual && laatsteSave) ringPunt(laatsteSave, !!autoPunt);
   if (toast) showToast(manual);
   return true;
+}
+
+// --- 11-12: de drie automatische saves en de eigen saves (savestore.js, IndexedDB) --------------------------------------
+// De schrijfacties naar de store lopen in volgorde van de autosaves, ook als er voor een plaatje eerst een beeld moet komen.
+let ringKetting = Promise.resolve();
+let ringPlaatjeAt = 0;
+function standVan(ls, data, text, n) {
+  return { spelId: data.spelId, spelNaam: nameOf(ls, n), text, speeltijd: data.speeltijd, summary: summarize(data), at: data.savedAt, run: speelbeurt };
+}
+function ringPunt(ls, force) {
+  const store = getSaveStore();
+  if (!store || !ls || !ls.data) return;
+  const o = standVan(null, ls.data, ls.text, ls.n);
+  const now = Date.now();
+  const metPlaatje = force || now - ringPlaatjeAt >= THUMB_EVERY_MS;
+  if (metPlaatje) ringPlaatjeAt = now;
+  const plaatje = metPlaatje ? maakPlaatje(THUMB_W, THUMB_H) : Promise.resolve('');
+  ringKetting = ringKetting.then(() => plaatje).then((thumb) => store.autoPunt({ ...o, thumb }, { force }))
+    .then((r) => { if (r && !r.ok) logError('warn', 'Automatische savegame niet bewaard: ' + r.why); }, (e) => logError('warn', 'Automatische savegame niet bewaard: ' + ((e && e.message) || e)));
+}
+// Wacht tot de automatische saves die al onderweg zijn in de store staan (voor de lijst en voor laden).
+export const wachtOpAutosaves = () => ringKetting;
+
+// Een eigen save (naam, plaatje) of de snelle save van de stand die net is bewaard. Eerst saveGame (de lopende save), dan dit.
+// Geeft { ok, id } of { ok: false, why } (why: zie savebewaard.js bewaardFoutTekst).
+export async function bewaarStand(w = world, { naam = '', id = '', snel = false } = {}) {
+  if (!w) return { ok: false, why: 'opslag' };
+  if (w.coopRole === 'client') return { ok: false, why: 'gast' };
+  if (w.pigeonMode) return { ok: false, why: 'duif' };
+  if (w.ritBezig) return { ok: false, why: 'rit' };
+  const ls = laatsteSave;
+  if (!ls) return { ok: false, why: 'opslag' };
+  const store = getSaveStore();
+  if (!store) return { ok: false, why: 'geen-store' };
+  vraagBlijvendeOpslag();
+  const thumb = await maakPlaatje(THUMB_W, THUMB_H);
+  const o = { ...standVan(null, ls.data, ls.text, ls.n), naam: naam || voorgesteldeNaam(ls.data.plek), thumb };
+  await ringKetting; // eerst de automatische saves die al onderweg waren
+  return snel ? store.snelOpslaan(o) : store.eigenOpslaan(o, { id });
+}
+// Opslaan met een naam (pauzemenu, Opgeslagen spellen): de lopende save en een eigen save in één.
+export async function bewaarEigen(w = world, opts = {}) {
+  if (!w) return { ok: false, why: 'opslag' };
+  if (w.coopRole === 'client') { saveGame(w, { toast: false, manual: true }); return { ok: false, why: 'gast' }; }
+  if (w.pigeonMode) return { ok: false, why: 'duif' };
+  if (w.ritBezig) return { ok: false, why: 'rit' };
+  if (!saveGame(w, { toast: false, manual: true })) return { ok: false, why: 'opslag' };
+  return bewaarStand(w, opts);
+}
+
+// Een bewaarde stand laden (automatisch, eigen of snel): hij gaat in de plek van zijn spel (savebewaard.js) en wordt daar geladen.
+// opslaan: eerst de lopende stand bewaren (de UI vraagt het als er iets weg zou gaan). In het hoofdmenu (geen lopend spel) zet dit
+// alleen de plek klaar; de aanroeper opent dan het spel zoals bij Doorgaan.
+export async function laadBewaard(w, id, { opslaan = true } = {}) {
+  if (coopSessieLoopt(w)) return { ok: false, why: 'samen' };
+  const loopt = !!w && typeof document !== 'undefined' && document.body.classList.contains('game-started');
+  const huidig = saveTarget();
+  if (loopt && opslaan && !saveGame(w, { toast: false })) return { ok: false, why: 'opslag' };
+  await ringKetting;
+  let r;
+  try { r = await plaatsBewaard(localStorage, getSaveStore(), id); } catch (e) { r = { ok: false, why: 'opslag' }; }
+  if (!r.ok) return r;
+  if (!loopt) { setActive(null, r.n); return r; }
+  if (r.n === huidig) {
+    if (!applySave(w, r.data)) return { ok: false, why: 'kapot' };
+    return r;
+  }
+  return loadSlot(w, r.n) ? r : { ok: false, why: 'kapot' };
 }
 
 // #590: after a failed write the same state is tried again by the autosave, in 20 s. A mission save
@@ -460,34 +551,44 @@ function keepThumb(n, force) {
   const now = Date.now();
   if (!thumbDue(force, now)) return;
   thumbAt = now;
-  // the canvas holds a frame only right after it was drawn: take the picture then
-  afterNextFrame(() => {
-    const r = getRenderer();
-    const src = r && r.domElement;
-    if (!src || !src.width || !src.height) return;
-    const c = document.createElement('canvas');
-    c.width = 224; c.height = 126;
-    const g = c.getContext('2d', { willReadFrequently: true }); // getImageData hieronder: software-canvas, geen GPU-readback
-    // cover-crop to 16:9
-    const sw = src.width, sh = src.height, want = 16 / 9;
-    let cw = sw, ch = sw / want;
-    if (ch > sh) { ch = sh; cw = sh * want; }
-    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, c.width, c.height);
-    // a blank buffer gives a flat picture: not worth keeping
-    const px = g.getImageData(0, 0, c.width, c.height).data;
-    let sum = 0, sum2 = 0, cnt = 0;
-    for (let i = 0; i < px.length; i += 160) { const v = px[i] + px[i + 1] + px[i + 2]; sum += v; sum2 += v * v; cnt++; }
-    if (!cnt || sum2 / cnt - (sum / cnt) ** 2 < 40) return;
-    // #985 punt 11: een nachtbeeld of een donkere hoek gaf een zwart kaartje. Is het gemiddelde te laag,
-    // dan tekenen we het kaartje lichter, zodat je ziet waar je was.
-    const lift = thumbLift(sum / cnt / 3);
-    if (lift > 1 && 'filter' in g) {
-      g.filter = `brightness(${lift.toFixed(2)})`;
-      g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, c.width, c.height);
-      g.filter = 'none';
-    }
-    if (writeThumb(null, n, c.toDataURL('image/jpeg', 0.6)) && thumbListener) thumbListener(n);
+  maakPlaatje(224, 126).then((url) => { if (url && writeThumb(null, n, url) && thumbListener) thumbListener(n); });
+}
+// Een klein JPEG-plaatje van het laatst getekende beeld ('' als er geen beeld is of het vlak is). 11-12: ook voor de automatische en
+// eigen saves (160x90). Komt er binnen anderhalve seconde geen beeld (tabblad op de achtergrond), dan zonder plaatje.
+export function maakPlaatje(width, height, quality = 0.6) {
+  return new Promise((resolve) => {
+    let klaar = false;
+    const af = (url) => { if (!klaar) { klaar = true; resolve(url || ''); } };
+    setTimeout(() => af(''), 1500);
+    try { afterNextFrame(() => { try { af(tekenPlaatje(width, height, quality)); } catch (e) { af(''); } }); } catch (e) { af(''); }
   });
+}
+function tekenPlaatje(width, height, quality) {
+  const r = getRenderer();
+  const src = r && r.domElement;
+  if (!src || !src.width || !src.height) return '';
+  const c = document.createElement('canvas');
+  c.width = width; c.height = height;
+  const g = c.getContext('2d', { willReadFrequently: true }); // getImageData hieronder: software-canvas, geen GPU-readback
+  // cover-crop to 16:9
+  const sw = src.width, sh = src.height, want = 16 / 9;
+  let cw = sw, ch = sw / want;
+  if (ch > sh) { ch = sh; cw = sh * want; }
+  g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, c.width, c.height);
+  // a blank buffer gives a flat picture: not worth keeping
+  const px = g.getImageData(0, 0, c.width, c.height).data;
+  let sum = 0, sum2 = 0, cnt = 0;
+  for (let i = 0; i < px.length; i += 160) { const v = px[i] + px[i + 1] + px[i + 2]; sum += v; sum2 += v * v; cnt++; }
+  if (!cnt || sum2 / cnt - (sum / cnt) ** 2 < 40) return '';
+  // #985 punt 11: een nachtbeeld of een donkere hoek gaf een zwart kaartje. Is het gemiddelde te laag,
+  // dan tekenen we het kaartje lichter, zodat je ziet waar je was.
+  const lift = thumbLift(sum / cnt / 3);
+  if (lift > 1 && 'filter' in g) {
+    g.filter = `brightness(${lift.toFixed(2)})`;
+    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, c.width, c.height);
+    g.filter = 'none';
+  }
+  return c.toDataURL('image/jpeg', quality);
 }
 
 // Een gast: de verdiende beloningen erbij in de actieve slot, de rest van die save blijft zoals hij was.
@@ -754,6 +855,9 @@ function applySaveRaw(w, d) {
     w.coopBoek = coopIds.length ? maakBoekhouding(coopIds) : null;
     playSeconds = Math.max(0, num(d.speeltijd, 0));
     legacyCardSeen = d.legacyCardSeen === true;
+    // 11-12: het spel van deze save (een oude save krijgt nu een id, dat met de volgende save meegaat) en een nieuwe speelbeurt
+    spelId = geldigSpelId(d.spelId) ? d.spelId : nieuwSpelId();
+    speelbeurt = nieuwSpelId();
     w.loadedFromSave = true;
     w.loadCount = (w.loadCount || 0) + 1;
     // a save of the first version of the story (savemigrate.js, migration 9): say what stayed and what starts over
@@ -854,6 +958,8 @@ export function initSaveGame(w) {
       e.stopPropagation();
       const gelukt = saveGame(world, { toast: true, manual: true });
       if (gelukt && world.addMessage) world.addMessage('Snel opgeslagen', 2, { key: 'snelopslaan' });
+      // 11-12: de snelle save staat ook bij Laden (één per spel, elke F5 overschrijft hem); een gast bewaart alleen zijn verdiensten
+      if (gelukt && world.coopRole !== 'client') bewaarStand(world, { snel: true }).then((r) => { if (!r.ok && r.why !== 'geen-store') logError('warn', 'Snelle savegame niet bewaard: ' + r.why); });
     });
   }
   // a phone kills a backgrounded app without warning: save when the page goes to the background (#227)
@@ -922,7 +1028,8 @@ export function updateSaveGame(dt, w) {
   }
   if (missionSaveIn >= 0) {
     missionSaveIn -= dt;
-    if (missionSaveIn < 0 && !busy) { if (!retryGiveUp(localStorage) && !saveGame(w)) noteSaveFailed(); }
+    // 11-12: na een missie komt er een nieuwe automatische save bij (autoPunt), niet alleen een bijgewerkte
+    if (missionSaveIn < 0 && !busy) { if (!retryGiveUp(localStorage) && !saveGame(w, { autoPunt: true })) noteSaveFailed(); }
     else if (missionSaveIn < 0) missionSaveIn = 0.5;
   }
 

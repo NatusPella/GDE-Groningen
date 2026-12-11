@@ -33,7 +33,7 @@ import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.j
 import { partName, STEPS as STORY_STEPS, PARTS as STORY_PARTS, WHY as STORY_WHY } from './storyarc.js';
 import { DOSSIERS } from './characterdossiers.js';
 import { dagboekHtml, DAGBOEK_CSS } from './verhaaldagboek.js';
-import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason } from './savegame.js';
+import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason, bewaarStand } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
 import { stopCoopNet, genoegSpelers } from './coopnet.js';
 import { groepAkkoord, meerSpelers } from './coopgroep.js';
@@ -960,8 +960,8 @@ function saveFactsInner() {
   const pigeon = !!(world && world.pigeonMode);
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
-    '<span class="sp-hulp">Het spel bewaart ook vanzelf, een paar tellen na elke aankoop, missie of beloning.</span>' +
-    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' disabled' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
+    '<span class="sp-hulp">Nu opslaan maakt een eigen savegame. Het spel bewaart ook vanzelf; de laatste drie automatische savegames staan bij Savegames.</span>' +
+    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' disabled' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
 }
 function saveFactsHtml() {
   return '';
@@ -1605,6 +1605,7 @@ function bouwFindRegels() {
   if (!prestart) {
     regels.push(maakRegel({ id: 'a-resume', soort: 'actie', label: 'Doorgaan', plek: 'Terug naar het spel', zoek: 'verder spelen sluiten', ic: 'resume', act: 'resume' }));
     regels.push(maakRegel({ id: 'a-save', soort: 'actie', label: 'Spel opslaan', plek: 'Bewaart je voortgang', zoek: 'bewaren', ic: 'save', act: 'save' }));
+    regels.push(maakRegel({ id: 'a-saveslijst', soort: 'actie', label: 'Savegames', plek: 'Laden, automatisch en eigen', zoek: 'laden autosave savegame naam snelle', ic: 'load', act: 'saves-lijst' }));
     regels.push(maakRegel({ id: 'a-saves', soort: 'actie', label: 'Opgeslagen spellen', plek: 'Laden of verwijderen', zoek: 'kiezen hernoemen exporteren savegame', ic: 'load', act: 'saves' }));
   }
   if (!prestart && sectionVisible('boerderij')) regels.push(maakRegel({ id: 'a-farm', soort: 'actie', label: 'Naar mijn boerderij', plek: 'Je akker en gewassen', zoek: 'akker perceel gewas landbouw', ic: 'boerderij', act: 'farm' }));
@@ -2222,6 +2223,8 @@ function runAction(a) {
     else if (inBoot(world)) status(`Opgeslagen om ${nu()} · je boot blijft aan de steiger`);
     else status(`Opgeslagen om ${nu()}`);
     if (ok) syncSaveFacts();
+    // 11-12: Nu opslaan is ook een eigen save (naam: de plek en het uur, te hernoemen bij Saves); een gast bewaart alleen zijn verdiensten
+    if (ok && world && world.coopRole !== 'client' && !inBoot(world)) bewaarStand(world).then((r) => { if (r.ok) status(`Opgeslagen om ${nu()} · staat bij Savegames`); });
   }
   else if (a === 'load') {
     if (coopSessieLoopt(world)) {
@@ -2271,6 +2274,10 @@ function runAction(a) {
       },
     });
     if (!res.ok) status(COOP_ACTIE_FAIL[res.reason] || 'Er is niets begonnen.');
+  } else if (a === 'saves-lijst') {
+    // 11-12: de saves van dit spel: een nieuwe save met een naam, de drie automatische, de snelle en de eigen saves laden
+    if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om savegames te gebruiken.'); return; }
+    openSaveSlots({ mode: 'game', world, lijstVan: currentSlot(), naamFocus: true, onLoad: () => setOpen(false), onClose: () => { syncSaveButtons(); const b = root.querySelector('[data-panel="spel"] [data-action="saves-lijst"]'); if (b) b.focus(); } });
   } else if (a === 'saves') {
     if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om savegames te gebruiken.'); return; }
     openSaveSlots({ mode: 'game', world, onLoad: () => setOpen(false), onClose: () => { syncSaveButtons(); const b = root.querySelector('[data-panel="spel"] [data-action="saves"]'); if (b) b.focus(); } });
@@ -2996,7 +3003,7 @@ function syncSaveButtons() {
 
 function syncRail() {
   const pigeon = !!(world && world.pigeonMode);
-  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"]')) b.disabled = pigeon;
+  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"], [data-panel="spel"] [data-action="saves-lijst"]')) b.disabled = pigeon;
   root.querySelector('[data-restart-confirm]').hidden = true;
   root.querySelector('[data-coop-load-confirm]').hidden = true;
   root.querySelector('[data-coop-new-confirm]').hidden = true;

@@ -1115,7 +1115,7 @@ function sleepNu(w, wake, wakeMsg) {
     noteSleep(w, hour, w.clock); // a nap until the next morning moves the date too (calendarday.js, #1299)
     clearDrunk(w);
     recordStat(w, 'slept');
-    saveGame(w, { toast: true });
+    saveGame(w, { toast: true, autoPunt: true }); // 11-12: slapen maakt een nieuwe automatische save (een van de drie bij Laden)
     if (wakeMsg) w.addMessage(wakeMsg, 4, { kind: 'tip' });
     else w.addMessage(needNight && !isNight(w) ? 'Uitgeslapen tot de avond. Tijd voor actie' : hour > MORNING && hour < 20 ? 'Middagdutje tot de volgende ochtend. Goeiemorgen, Grunn!' : 'Goeiemorgen, Grunn! Uitgeslapen en opgeslagen', 4, { kind: 'tip' });
   }, 900);

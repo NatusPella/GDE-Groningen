@@ -12,7 +12,7 @@ let n = 0, fails = 0;
 const ok = (c, name, info) => { n++; if (!c) { fails++; console.log('FAIL', name, info !== undefined ? JSON.stringify(info) : ''); } };
 const std = { level: 'standaard', custom: {} };
 
-ok(V.WORLD_OPTIONS.join() === 'policeEscape,policeUnits,trafficDensity', 'de wereldopties zijn politie en verkeer', V.WORLD_OPTIONS);
+ok(V.WORLD_OPTIONS.join() === 'policeEscape,policeUnits,policeRoadblocks,trafficDensity', 'de wereldopties zijn politie en verkeer', V.WORLD_OPTIONS);
 ok(G.STEM_SOORTEN.includes('moeilijkheid') && typeof G.STEM_TEKST.moeilijkheid === 'function', 'de stemming kent de soort moeilijkheid');
 ok(/moeilijkheid van de wereld/.test(G.STEM_TEKST.moeilijkheid('Tessa')) && /Tessa/.test(G.STEM_TEKST.moeilijkheid('Tessa')), 'de vraag noemt wie het vraagt en wat er verandert');
 ok(/aangepast/.test(G.stemUitslagTekst(true, '', 'moeilijkheid')) && /blijft/.test(G.stemUitslagTekst(false, '', 'moeilijkheid')) && /antwoord/.test(G.stemUitslagTekst(false, 'geen antwoord', 'moeilijkheid')), 'de uitslag zegt wat er gebeurde');

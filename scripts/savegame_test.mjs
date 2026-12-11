@@ -187,7 +187,7 @@ ok(() => {
 }, 'een mislukte save plant een nieuwe poging');
 ok(() => {
   assert.match(sg, /function noteSaveFailed\(hadSave = null\) \{[\s\S]{0,200}retrySlot = saveTarget\(\);/, 'noteSaveFailed onthoudt de plek van de mislukte poging');
-  assert.equal((sg.match(/if \(!retryGiveUp\(localStorage\) && !saveGame\(w\)\) noteSaveFailed\(\);/g) || []).length, 2, 'beide autosave-paden proberen opnieuw na een fout');
+  assert.equal((sg.match(/if \(!retryGiveUp\(localStorage\) && !saveGame\(w(, \{ autoPunt: true \})?\)\) noteSaveFailed\(\);/g) || []).length, 2, 'beide autosave-paden proberen opnieuw na een fout');
 }, 'de autosave-retry hangt in beide paden');
 ok(() => assert.match(sg, /logError\('warn', 'Opslaan mislukt: '/), 'een mislukte save gaat naar het foutrapport');
 
@@ -267,7 +267,7 @@ ok(() => {
   assert.equal(thumbDue(false, 50000 + 45000), true, 'na 45 s mag de autosave weer');
 }, 'de 45-seconden-throttle is echt');
 ok(() => {
-  assert.match(sg, /export function saveGame\(w = world, \{ toast = true, manual = false \} = \{\}\)/, 'saveGame kent een manual-vlag');
+  assert.match(sg, /export function saveGame\(w = world, \{ toast = true, manual = false, autoPunt = false \} = \{\}\)/, 'saveGame kent een manual-vlag');
   assert.match(sg, /keepThumb\(saveTarget\(\), manual\)/, 'de thumbnail forceert alleen bij een handmatige save');
   assert.match(src('pausemenu.js'), /saveGame\(world, \{ manual: true \}\)/, 'Spel opslaan is handmatig');
   const ui = src('saveslotsui.js');
@@ -282,16 +282,18 @@ const startNewSlot = (scope) => new Function('scope', `with (scope) {
 
 ok(() => {
   const calls = [];
-  const scope = { newSlotName: () => 'Spel van 19 nov', takenNames: () => [], createSlot: (ls, name, want, fresh) => { calls.push(['create', ls, want, fresh]); return 4; }, bindSlot: () => calls.push(['bind']), clearSafe: () => calls.push(['clear']), legacyCardSeen: false };
+  const scope = { newSlotName: () => 'Spel van 19 nov', takenNames: () => [], createSlot: (ls, name, want, fresh) => { calls.push(['create', ls, want, fresh]); return 4; }, bindSlot: () => calls.push(['bind']), clearSafe: () => calls.push(['clear']), legacyCardSeen: false, spelId: '', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
   assert.equal(startNewSlot(scope)(), true);
   assert.deepEqual(calls, [['create', null, 0, true], ['clear'], ['bind']], 'een nieuw spel maakt een lege plek, leegt laatsteGoed en bindt die');
+  assert.equal(scope.spelId, 'sp-nieuw01', '11-12: een nieuw spel krijgt een eigen spel-id (eigen automatische en eigen saves)');
 }, 'nieuw spel: lege plek met de vlag');
 
 ok(() => {
   const calls = [];
-  const scope = { newSlotName: () => 'x', takenNames: () => [], createSlot: () => { calls.push('create'); return 0; }, bindSlot: () => calls.push('bind'), clearSafe: () => {}, legacyCardSeen: false };
+  const scope = { newSlotName: () => 'x', takenNames: () => [], createSlot: () => { calls.push('create'); return 0; }, bindSlot: () => calls.push('bind'), clearSafe: () => {}, legacyCardSeen: false, spelId: 'sp-oud0001', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
   assert.equal(startNewSlot(scope)(), false);
   assert.deepEqual(calls, ['create'], 'zonder vrije plek wordt er niets gewist en niets gebonden');
+  assert.equal(scope.spelId, 'sp-oud0001', 'zonder vrije plek blijft het spel-id van het lopende spel');
   assert.doesNotMatch(sg, /localStorage\.removeItem\(slotKey\(saveTarget\(\)\)\)/, 'de save van het spel dat je speelt wordt niet meer stil gewist');
 }, 'nieuw spel: volle opslag wist niets');
 
