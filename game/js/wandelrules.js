@@ -4,8 +4,9 @@
 // stamp posts in a fixed order, each collected by walking within STAMP_R of it.
 // Walking is the point: running is allowed but medals go by the average pace
 // (a stroll is bronze, a brisk walk silver, a sprint gold), plus a bonus for
-// every extra stop (a bench with a view). The coordinates are approximate
-// and meant to be checked against the map before the route goes in the game.
+// every extra stop (a bench with a view). The posts stand on the tiles (G5, #1460): each on a path or street next to what
+// it is named after (Winsum station, the mill De Vriendschap, the quay of the Winsumerdiep, De Ploeg along the water, the
+// Jeneverbrug); scripts/wandelposten_test.mjs checks them against the built world. The old guesses lay 400 to 800 m off.
 import { geo, medalFrom } from './minigamekit.js';
 import { scaleTarget } from './difficulty.js'; // #800
 
@@ -14,11 +15,11 @@ export const MAX_STEP = 40; // a jump longer than this in one frame (a teleport 
 export const WALK_VMAX = 8;
 
 export const STAMPS = [
-  { id: 'station', name: 'Station Winsum', lat: 53.33455, lon: 6.51385 },
-  { id: 'molen', name: 'De molen', lat: 53.33672, lon: 6.52241 },
-  { id: 'dijk', name: 'Op de dijk', lat: 53.34012, lon: 6.52905 },
-  { id: 'bankje', name: 'Bankje met uitzicht', lat: 53.34331, lon: 6.52172 },
-  { id: 'terug', name: 'Terug bij de brug', lat: 53.33624, lon: 6.51484 },
+  { id: 'station', name: 'Station Winsum', lat: 53.33002, lon: 6.52033 },
+  { id: 'molen', name: 'De molen', lat: 53.33081, lon: 6.51622 },
+  { id: 'dijk', name: 'Op de dijk', lat: 53.33209, lon: 6.51234 },
+  { id: 'bankje', name: 'Bankje met uitzicht', lat: 53.33274, lon: 6.52615 },
+  { id: 'terug', name: 'Terug bij de brug', lat: 53.33202, lon: 6.51745 },
 ];
 export const PACE_MEDAL_AT = [1.6, 2.6, 3.6]; // m/s average
 // #800: de stand schaalt de pacelimieten; Standaard geeft exact de oude waarden.
