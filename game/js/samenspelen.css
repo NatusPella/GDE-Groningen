@@ -414,3 +414,12 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 #pause-menu .m-tab[hidden] { display: none; }
 .ss-tabel .ds-z-tabel td, .ss-tabel .ds-z-tabel th { padding-inline: var(--ds-s-2); }
 .sb-kaart { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-body); }
+/* #1278: Samen spelen zonder naam of akkoord: een lege staat met beeld, één zin, de hoofdknop en de stappen */
+.cs-leeg { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); max-width: 640px; margin: var(--ds-s-6) auto; text-align: center; font-family: var(--ds-font-zeef-tekst); color: var(--ds-tx, var(--ds-c-inkt)); }
+.cs-leeg-beeld { display: grid; place-items: center; width: var(--ds-s-8); height: var(--ds-s-8); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil); background: var(--ds-c-sel-vlak); }
+.cs-leeg-ic { width: var(--ds-s-6); height: var(--ds-s-6); }
+.cs-leeg-kop { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); }
+.cs-leeg-tekst { margin: 0; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
+.cs-leeg-hulp { align-self: stretch; margin-top: var(--ds-s-4); padding-top: var(--ds-s-4); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); text-align: left; }
+.cs-leeg-hulp-kop { font-family: var(--ds-font-kop); font-size: var(--ds-t-label); letter-spacing: 0.06em; text-transform: uppercase; }
+.cs-leeg-hulp ol { margin: var(--ds-s-2) 0 0; padding-left: 1.4em; display: grid; gap: var(--ds-s-2); list-style: decimal; font-size: max(17px, var(--menu-min, 17px)); line-height: var(--ds-lh-tekst); }
