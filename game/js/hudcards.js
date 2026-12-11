@@ -74,7 +74,7 @@ const CARD_KINDS = {
 // cards, the start location (HUD), the mute icon, the route chip, the
 // now-playing card.
 const DROP = [
-  /^(DOOD|OPGEPAKT)$/,
+  /^(Flauwgevallen|OPGEPAKT)$/,
   / geklaard! \+€/,
   /^Missie mislukt: /,
   /^(?!Opslaan ).+ mislukt((?: —|:) .*)?$/,

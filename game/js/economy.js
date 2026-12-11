@@ -33,6 +33,10 @@ export function bustFineIn(wanted, money, vehicle) {
 
 // Flauwgevallen (besluit eigenaar 11-12, G40): je wordt wakker in het ziekenhuis en mist een deel van je contant geld; spullen en
 // wapens houd je. Zonder sterren is dat de rekening van het ziekenhuis: een tiende van wat je bij je hebt, nooit meer dan €100.
+// Wat in beeld staat als je neergaat (constitutie 6: satire, geen leed): je valt flauw, je gaat niet dood. De melding en de titel
+// van het moment; de grote kaart (bigmoment.js) zegt "Buiten westen". PvP houdt zijn eigen "neergeslagen" (cooppvp.js PVP_TEKST).
+export const NEER_MELDING = 'Flauwgevallen';
+export const NEER_TITEL = 'FLAUWGEVALLEN';
 export const HOSPITAL_SHARE = 0.1;
 export const HOSPITAL_MAX = 100;
 export function hospitalBill(money) {

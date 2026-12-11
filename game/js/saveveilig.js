@@ -40,7 +40,7 @@ export function healthForSave(health, down = false) {
   return Math.max(1, Math.min(100, h));
 }
 
-// The money a save stores while a respawn is pending (#1295): the fine of DOOD or OPGEPAKT (respawnPlayer takes it
+// The money a save stores while a respawn is pending (#1295): the fine of flauwvallen or OPGEPAKT (respawnPlayer takes it
 // only after the scene) is taken here too, so closing the game on that screen no longer skips the fine.
 export function moneyForSave(money, pending = null) {
   const m = typeof money === 'number' && Number.isFinite(money) ? money : 0;
