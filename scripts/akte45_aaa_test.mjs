@@ -108,11 +108,11 @@ t('de kaarten hangen aan de stappen waar het plan ze voorschrijft (goto, hold, r
     for (const q of def(NAMEN[s]).stages) if (q.kaart) assert.ok(!['timing', 'choice', 'scene'].includes(q.kind), `${s}: geen kaart op ${q.kind}`);
   }
   for (const [i, s] of def(NAMEN.M17).stages.entries()) assert.equal(!!s.kaart, i > 0, `M17 stap ${i}`);
-  assert.ok(kaartVan(stap('M19', 'rit', /museumtrein/)).regels.some((r) => r.type === 'toets'), 'de bediening staat op de kaart');
+  assert.ok(kaartVan(stap('M19', 'rit', /volgende perron/)).regels.some((r) => r.type === 'toets'), 'de bediening staat op de kaart');
   assert.ok(kaartVan(stap('M23', 'convoy', /Aduard/)).doel, 'de colonne heeft een kaart');
   assert.ok(kaartVan(stap('M26', 'chase', /dwars/)).druk, 'de achtervolging noemt de tijd');
   assert.equal(kaartVan(stap('M25', 'bake', /oefenronde/)).regels.length, 2);
-  assert.ok(kaartVan(stap('M20', 'hold', /eerste deur/)).doel);
+  assert.ok(kaartVan(stap('M20', 'hold', /deur van de kruitkelder dicht/)).doel);
   assert.equal(kaartVan(stap('M20', 'goto', /Ren naar de tweede deur/)), null, 'een stap zonder kaart blijft ongewijzigd');
 });
 
@@ -126,7 +126,7 @@ t('M17: de kaart van de eerste brug toont het doel en daarna een regel tegelijk'
 });
 
 t('twee spelers delen geen kaartstaat (Samen spelen: lokaal beeld)', () => {
-  const stp = stap('M19', 'rit', /museumtrein/);
+  const stp = stap('M19', 'rit', /volgende perron/);
   const a = startKaart(stp, 'a'), b = startKaart(stp, 'b');
   tikKaart(a, 20);
   assert.ok(tikKaart(b, 0.02), 'de tweede speler begint zijn eigen kaart');
@@ -157,7 +157,7 @@ t('M19 en M26: het perron en het plein bestaan als plan en zijn aangezet', () =>
   assert.equal(stap('M19', 'rit', /./).dressing, 'perron', 'het perron blijft staan tijdens de instapstap (de eerste stap is meteen klaar)');
   assert.ok(dressingPlan('perron').crowd, 'reizigers op het perron');
   const m26 = def(NAMEN.M26);
-  assert.equal(stap('M26', 'bake', /eierbal/).dressing, 'plein');
+  assert.equal(stap('M26', 'bake', /drie rondes/).dressing, 'plein');
   assert.equal(stap('M26', 'hold', /kraam heel/).dressing, 'plein');
   for (const l of ['De jury', 'De stemming', 'De uitslag']) assert.equal(m26.stages.find((s) => s.kind === 'scene' && s.label === l).dressing, 'plein', l);
   assert.ok(dressingPlan('plein').crowd.count >= 14, 'het plein heeft publiek');

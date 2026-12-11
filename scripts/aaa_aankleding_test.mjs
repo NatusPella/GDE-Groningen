@@ -149,7 +149,7 @@ t('M20: de drie deurstappen spelen in de kruitkelder, de wal en de scène niet',
   const lijst = [{ label: 'Het beleg van Bourtange', stages: [
     { kind: 'goto', label: 'Naar de wallen van de vesting' },
     { kind: 'hold', label: 'Verdedig de westwal tegen het beleg' },
-    { kind: 'hold', label: 'Houd de eerste deur tegen Jelles mannen' },
+    { kind: 'hold', label: 'Houd de deur van de kruitkelder dicht' },
     { kind: 'hold', label: 'Houd de tweede deur tegen' },
     { kind: 'goto', label: 'Ren naar de derde deur: de laatste' },
     { kind: 'hold', label: 'Houd de derde deur tegen' },

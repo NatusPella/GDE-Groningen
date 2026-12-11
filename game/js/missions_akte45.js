@@ -177,7 +177,7 @@ export function applyAkte45(list) {
     zet(vind(m20, 'hold', /westwal/), { kaart: KAARTEN.M20.wal1, wacht: { ...WACHT.M20.wal1 } });
     zet(vind(m20, 'hold', /noordwal/), { kaart: KAARTEN.M20.wal2, wacht: { ...WACHT.M20.wal2 } });
     zet(vind(m20, 'goto', /Naar de kruitkelder/), { kaart: KAARTEN.M20.kruit });
-    zet(vind(m20, 'hold', /eerste deur/), { kaart: KAARTEN.M20.deur1, wacht: { ...WACHT.M20.deur1 }, set: 'kruitkelder' });
+    zet(vind(m20, 'hold', /deur van de kruitkelder dicht/), { kaart: KAARTEN.M20.deur1, wacht: { ...WACHT.M20.deur1 }, set: 'kruitkelder' });
     zet(vind(m20, 'hold', /tweede deur/), { kaart: KAARTEN.M20.deur2, wacht: { ...WACHT.M20.deur2 }, set: 'kruitkelder' });
     zet(vind(m20, 'hold', /derde deur/), { kaart: KAARTEN.M20.deur3, wacht: { ...WACHT.M20.deur3 }, set: 'kruitkelder' });
     zet(vind(m20, 'goto', /bakkie bij de poort/), { kaart: KAARTEN.M20.poort });
@@ -230,7 +230,7 @@ export function applyAkte45(list) {
     m26.aaa = true;
     m26.slotSting = 'geslaagd_groot'; // de finale van het ontzet: een groot slotakkoord en een nasleep na de afloop (missions.js)
     m26.nasleep = ['Het plein ruimt op. De vlaggen gaan in de doos, de laatste eierbal gaat rond.'];
-    zet(vind(m26, 'bake', /eierbal: drie rondes/), { kaart: KAARTEN.M26.bakken, dressing: 'plein' });
+    zet(vind(m26, 'bake', /drie rondes/), { kaart: KAARTEN.M26.bakken, dressing: 'plein' });
     zet(vind(m26, 'hold', /kraam heel/), { kaart: KAARTEN.M26.vuurwerk, wacht: { ...WACHT.M26.vuurwerk }, dressing: 'plein' });
     zet(vind(m26, 'chase', /dwars voor Jelles limo/), { kaart: KAARTEN.M26.limo });
     for (const re of [/^De jury$/, /^De stemming$/, /^De uitslag$/]) zet(vind(m26, 'scene', re), { dressing: 'plein' });

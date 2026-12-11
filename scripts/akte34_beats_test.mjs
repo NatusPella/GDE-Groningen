@@ -99,6 +99,11 @@ for (const k of ['kaartspel', 'radio', 'landkaart']) {
 const m13 = by('Het containerlabyrint'), m20 = by('Het beleg van Bourtange');
 // #1485: de kooi is een timingstap met de bewaker eronder (radio); bij de papieren (het tikspel) staat niemand
 ok('M13 wacht bij de kooi met een radio, de papieren zijn een tikspel zonder wachtfiguur', m13.stages[1].kind === 'timing' && m13.stages[1].wacht.prop === 'radio' && m13.stages[3].kind === 'fuse' && !m13.stages[3].wacht);
+// een korter HUD-label (doellabels_test) mag een beat niet stil laten wegvallen: elke beat van M20 hangt aan zijn stap
+for (const [sleutel, re] of [['wal1', /westwal/], ['wal2', /noordwal/], ['deur1', /kruitkelder/], ['deur3', /derde deur/]]) {
+  const h = m20.stages.find((s) => s.kind === 'hold' && re.test(s.label));
+  ok(`M20 ${sleutel}: de beat hangt aan de houd-stap`, !!h && JSON.stringify(h.beats) === JSON.stringify(B.BEATS.M20[sleutel]));
+}
 ok('M20 houdt de noordwal met een kaartspel', m20.stages.find((s) => s.kind === 'hold' && /noordwal/.test(s.label)).wacht.prop === 'kaartspel');
 
 // 6b. M15 (Kist Kees-lijn): opening bij het toestel, radio in de lucht, sleutelmoment, landing en een tweede nasleepregel
