@@ -438,11 +438,12 @@ export function visitTick(dt, w, ctx) {
   // a guest (F4j): his body comes in with the opener's next snapshot; until then he is not "outside", and without it the room closes
   if (inside.remote && remote(w) && !inside.seenIn) {
     if (p && insideRoom(lx, lz, 0.6)) inside.seenIn = true;
-    else { inside.t += dt; if (inside.t > GUEST_IN_WAIT_S) leave(w, ctx, true); return; }
+    else { inside.t += dt; if (inside.t > GUEST_IN_WAIT_S) { lastLeave = 'gast-wacht'; leave(w, ctx, true); } return; }
   }
   // a respawn, a vehicle, a teleport or a cutscene takes the player out of the room
   if (!p || p.inVehicle || w.pigeonMode || w.pendingRespawn || !insideRoom(lx, lz, 0.6) || p.dead
     || (w.cameraOverride && w.cameraOverride.bron !== BRON)) {
+    lastLeave = !p ? 'geen-speler' : p.inVehicle ? 'voertuig' : w.pigeonMode ? 'duif' : w.pendingRespawn ? 'respawn' : p.dead ? 'dood' : !insideRoom(lx, lz, 0.6) ? 'buiten-kamer' : 'camera:' + String(w.cameraOverride.bron || '?');
     leave(w, ctx, true);
     return;
   }
@@ -463,4 +464,5 @@ export function visitTick(dt, w, ctx) {
 
 export function resetVisit() { inside = null; busyFade = false; compHold = null; stopCameraTake(TAKE); stopGesprek(null); resetArc(); }
 
-export const visitDebug = () => ({ inside: !!inside, remote: !!(inside && inside.remote), seenIn: !!(inside && inside.seenIn), status: visitStatus() });
+let lastLeave = ''; // why the room closed by itself (visitDebug; testbank samenbeppe)
+export const visitDebug = () => ({ lastLeave, inside: !!inside, remote: !!(inside && inside.remote), seenIn: !!(inside && inside.seenIn), status: visitStatus() });

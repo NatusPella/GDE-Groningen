@@ -2883,6 +2883,9 @@ const PHASES = {
       for (let i = 0; i < 90 && !(site() && !site().provisional && gebouwd()); i++) { if (window.__beppe) window.__beppe.place(); await sleep(1000); }
     }
     log('beppe-plek', { site: !!site(), ...(site() ? stand() : {}) });
+    // de monitor: elke wissel van binnen, gezien, camera en de reden waarom de kamer dichtging (beppe_binnen.js visitDebug)
+    let bLoopt = true, bVorig = ''; (async () => { while (bLoopt) { try { const d = BB.visitDebug(), p = me(), q = site() && p ? frame(p.x, p.y) : null, x = { binnen: d.inside, seenIn: d.seenIn, waarom: d.lastLeave, cam: w.cameraOverride ? (w.cameraOverride.bron || 'ander') : null, lx: q ? Math.round(q.lx * 10) / 10 : null, lz: q ? Math.round(q.lz * 10) / 10 : null }, k = JSON.stringify(x); if (k !== bVorig) { bVorig = k; log('beppe-st', x); } } catch (e) { /* alleen meten */ } await sleep(100); } })();
+    if (host && typeof w.beppeDeurGast === 'function' && !w.__beppeDeurLog) { const o = w.beppeDeurGast; w.beppeDeurGast = (fig, a) => { const r = o(fig, a); log('beppe-deurvraag', { a, ok: r, fig: fig && site() ? frame(fig.x, fig.y) : null }); return r; }; w.__beppeDeurLog = true; }
     // de tijdlijn loopt op de wandklok, 45 s na het begin van de fase: de gast laadt de plek trager dan de host (in de eerste run 20 s)
     const T0 = wall0 + 45000, op = async (sec) => { const rest = T0 + sec * 1000 - Date.now(); if (rest > 0) await sleep(rest); };
     if (Date.now() > T0) log('beppe-laat', { s: Math.round((Date.now() - T0) / 100) / 10 });
@@ -2910,19 +2913,20 @@ const PHASES = {
       // 66: de gast gaat naar buiten (de host zet zijn lichaam bij de deur binnen)
       await op(66); { const gg = qaGastFig(); if (gg) zet(gg, VR.SPOTS.door.x, VR.SPOTS.door.z, null); }
       await op(74); stap('gast-buiten');
-      await tot(s); clearInterval(hold); log('beppe-eind', stand());
+      await tot(s); clearInterval(hold); bLoopt = false; log('beppe-eind', stand());
       return;
     }
     // de gast
     await op(8); for (let i = 0; i < 15 && !G.beppePrompt(w); i++) await sleep(200); stap('bij-de-deur'); shot('samenbeppe-gast-deur');
     await op(14); stap('host-binnen-gast-buiten'); shot('samenbeppe-gast-buiten');
-    await op(16); { const p0 = stand().prompt; await E(); for (let i = 0; i < 20 && !(BB.visitDebug().seenIn); i++) await sleep(250); stap('gast-binnen', { promptVoor: p0 }); }
+    // opnieuw alleen als hij na 4 s niet (meer) binnen is: een E bij de deur binnen is naar buiten
+    await op(16); { const p0 = stand().prompt; let pogingen = 0; for (; pogingen < 2 && !BB.visitDebug().seenIn; pogingen++) { if (pogingen) log('beppe-gast-opnieuw', { poging: pogingen, ...stand() }); await E(); for (let i = 0; i < 40; i++) { const d = BB.visitDebug(); if (d.seenIn || (!d.inside && i >= 16)) break; await sleep(250); } } stap('gast-binnen', { promptVoor: p0, pogingen }); }
     await op(28); shot('samenbeppe-gast-kamer');
     await op(33); { const p0 = stand(); await E(); await sleep(600); stap('gast-soep', { voor: { soep: p0.soep, prompt: p0.prompt } }); }
     await op(47); { const p0 = stand().prompt; await E(); await sleep(1500); stap('gast-gesprek', { promptVoor: p0 }); shot('samenbeppe-gast-gesprek'); for (let k = 0; k < 40 && BG.gesprekActive(); k++) { await B.press('e', 100); await B.press('1', 100); await sleep(300); } stap('gast-gesprek-klaar'); }
     await op(62); stap('host-buiten-gast-binnen');
     await op(69); { const p0 = stand().prompt; await E(); await sleep(1500); stap('gast-buiten', { promptVoor: p0 }); shot('samenbeppe-gast-weer-buiten'); }
-    await tot(s); clearInterval(hold); log('beppe-eind', stand());
+    await tot(s); clearInterval(hold); bLoopt = false; log('beppe-eind', stand());
   },
   // de spelbot speelt het verhaal (alleen de host); de gasten lopen mee
   async verhaal({ s = 1500, until = 'T1', speed = 1 }) {

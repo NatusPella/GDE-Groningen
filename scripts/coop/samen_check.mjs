@@ -461,7 +461,9 @@ export function keurSamenRadio(E) {
     if (!radioKaartBinnen(G, s.wall, RADIO_VOLG_MAX_S + 2)) f.push(`radio ${naam}: de meerijder zag geen zenderkaart met "de bestuurder kiest"`);
     if (naam === 'doortikken') {
       const tussen = (s.tussen || []).slice(0, -1).filter((id) => id !== s.st);
-      const gezien = [...new Set(G.filter((e) => e.wall >= s.wall - 2500 && e.wall <= s.wall + RADIO_VOLG_MAX_S * 1000).map((e) => e.st))].filter((id) => id !== s.voor && id !== s.st);
+      // tot de volgende stap van de host (Alt+N): wat de meerijder daarna hoort, is die keuze (samenradio radio6), geen tussenzender
+      const na = eerste(E, 'host', 'radio-stap', (e) => e.wall > s.wall), eind = Math.min(s.wall + RADIO_VOLG_MAX_S * 1000, na ? na.wall : Infinity);
+      const gezien = [...new Set(G.filter((e) => e.wall >= s.wall - 2500 && e.wall <= eind).map((e) => e.st))].filter((id) => id !== s.voor && id !== s.st);
       const hing = gezien.filter((id) => tussen.includes(id));
       if (hing.length) f.push('radio doortikken: de meerijder kreeg een tussenzender: ' + kort(hing));
     }
@@ -539,9 +541,11 @@ export function keurSamenBeppe(E) {
   const f = [];
   const hp = eerste(E, 'host', 'beppe-plek'), gp = eerste(E, 'gast', 'beppe-plek');
   if (!hp) return ['beppe: de host logde niets'];
-  if (!hp.site || !hp.gebouwd) return ['beppe: de plek staat niet bij de host: ' + kort(hp)];
+  // gebouwd: bij het eerste log of uiterlijk bij de voordeur (de host bouwt het huis een paar tellen na aankomst; samenbeppe beppe3)
+  const gebouwdBij = (n, p) => !!(p && p.gebouwd) || !!(beppeStap(E, n, 'bij-de-deur') || {}).gebouwd;
+  if (!hp.site || !gebouwdBij('host', hp)) return ['beppe: de plek staat niet bij de host: ' + kort(hp)];
   if (!gp) return ['beppe: de gast logde niets'];
-  if (!gp.gebouwd) f.push('beppe: de gast ziet het huis van Beppe niet (de plek is niet gebouwd in zijn beeld): ' + kort(gp));
+  if (!gebouwdBij('gast', gp)) f.push('beppe: de gast ziet het huis van Beppe niet (de plek is niet gebouwd in zijn beeld): ' + kort(gp));
   if (!hp.open || !gp.open) f.push('beppe: de deur is niet open in het eigen verhaal (na M01): ' + kort({ host: hp.open, gast: gp.open }));
   const hd = beppeStap(E, 'host', 'bij-de-deur'), gd = beppeStap(E, 'gast', 'bij-de-deur');
   if (!hd || hd.prompt !== 'beppe-deur') f.push('beppe: de host krijgt bij de voordeur geen E-prompt: ' + kort(hd && hd.prompt));
