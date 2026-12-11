@@ -9,6 +9,66 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kleine spelfouten in het verhaal en de voortgang zijn opgelost (G3):
+  - De doelregels in beeld zijn korter, en M12 vraagt één taak tegelijk.
+  - Kom je te vroeg aan bij een missie, dan krijg je een ankerzin, en de recapkaart toont "Wie is wie".
+  - Jelles offerte komt per akte ook als appje.
+  - Er zijn twee nieuwe prestaties voor wie 12 of 20 personages heeft ontmoet.
+  - De prestaties tellen de missies goed.
+  - "Samen in" zet de akten op volgorde.
+  - De ambulance komt in de stad altijd bij zijn melding aan.
+  - De kaart zegt wat een stempel oplevert: 10% sneller reizen.
+  - De voortgang heeft een onderdeel "Verzameld".
+  - Een cheat meldt dat de prestaties uit staan.
+  - Een vondst telt in het Ommeland-paspoort voor hooguit twee dorpen.
+  - De 644 kaartgebieden heten overal "deelgebied".
+  - Samen spelen: alles is per speler. Een gast krijgt de flashbacks en gewone dagen van zijn eigen verhaal; de stad blijft van wie het spel opende. Start een gast een eigen opdracht, dan hoort wie het spel opende vooraf of zijn verhaal meespringt, en zijn keten loopt pas mee na zijn eigen ja. De ambulance is van de wereld van wie het spel opende; een gast ziet hem via de snapshot.
+- Bijbanen zijn eerlijker (G3):
+  - Taxi: een foutloze rit telt ook comfort en kotsen, voorzichtige klanten geven meer tijd, je gekochte taxi rijdt de dienst, en een klap of kotsen is te horen.
+  - Krantenwijk: een gemiste brievenbus mag je opnieuw proberen.
+  - Lijn 3: bij het Hoofdstation stappen reizigers in.
+  - Een treinreis via de kaart telt voor Forens, de stations en je loopbaan.
+  - Rondvaart: de rondvaart volgt de steigers, en een rustige, ontspannen rondvaart geeft 40 tot 60 euro fooi.
+  - Pont, zeeschip en binnenvaart: een stoot kost je de fooi. De pont heeft een eigen strook, en het zeeschip vaart bij Lauwersoog naar wisselende boeien.
+  - De bon van een bijbaan laat zien hoe je loon is opgebouwd.
+  - De Vaarkaart belooft geen schip dat er niet is.
+  - Samen spelen:
+    - de eigen taxi rijdt alleen bij je eigen dienst;
+    - wie het spel opende en J zegt op de bezorgbaan van een gast telt mee bij ophalen en afgeven;
+    - een helper in de krantenwijk gooit met zijn eigen snelheid;
+    - te vroeg vertrekken bij Lijn 3 zegt nu dat die halte niets oplevert;
+    - alleen de schipper aan het roer telt stoten;
+    - elke speler ziet de eigen bon;
+    - een treinreis via de kaart is lokaal (gasten reizen niet via de kaart).
+- Bezit en boerderij (G3):
+  - Een aankoop, verkoop of lening wordt meteen bewaard.
+  - De verkoop van een perceel, pand of machine telt niet meer als omzet, en verkopen staat in het kasboek met geluid.
+  - Te doen heeft "Koop je eerste perceel" en een rij voor Kroketkoning.
+  - De Fjord betaalt één keer per dag, ook na slapen.
+  - Pand & Poen koopt geen bijbaanwagen, en een upgrade op een wagen die niet van jou is, vraagt eerst om bevestiging.
+  - Snackwagen: medewerkers komen pas na je eigen standplaats, en een wagen kun je verhuizen.
+  - De balenpers is uit de winkel tot hij iets doet.
+  - Te koop noemt de speldagen met de uren spelen erbij.
+  - Bij het zaaien zie je de vruchtbaarheid, er is een tip over de stortbuiverzekering, en de loonwerker en de Hoeve worden uitgelegd.
+  - Samen spelen: alles per speler; een gast bewaart zijn verdiensten zoals voorheen (`saveGuestEarnings`), en Kroketkoning doet hij niet mee.
+- Vrije tijd en minigames (G3):
+  - Overdag vraagt je eigen bed hoe laat je wakker wilt worden, ook "tot de avond".
+  - Ringrace: de achterblijvers halen minder hard in, en er zijn twee nieuwe prestaties. Regattabots varen naar hun niveau. Driften begint pas bij een echte slip.
+  - Hengelen: het aas gaat alleen op bij een vangst, wedstrijdvissen hebben een eigen gewicht, en er is een rij in Te doen.
+  - Carbid betaalt in het goede vak. De kermisonthulling speelt één keer, en een beiaardronde zonder aanslag telt niet.
+  - Dorpsuitjes en uitstapjes staan in het kasboek, en het rondvaartje rekent pas af als het begint. Een evenement zegt pas "nu" als het bezig is.
+  - Een gezakte vliegles telt niet als klus. De fotomodus zegt pas "Opgeslagen" als de foto er is.
+  - Een pilsje maakt een beetje dronken. Eten bij volle gezondheid kost niets.
+  - Een gewonnen ruzie geeft de prestatie "zelfverdediging".
+  - Bij de autosave zegt de chip "Automatisch opgeslagen". De opdrachtenlijst openen tijdens het rijden geeft geen boete meer. Een oud opgeslagen spel begint op Standaard.
+  - Het kasboek boekt veel minder op "Overig". De beleidswinkel zegt dat een maatregel per apparaat geldt.
+  - De bus doet bij een halte de deuren open, en de bushalte belooft geen meerijden meer. Een boot die tegen de kade draait, telt niet als botsing.
+  - De klimtoren heeft elke dag een andere wand.
+  - Samen spelen:
+    - slapen blijft een gezamenlijke keuze;
+    - online krijgt alleen wie het spel opende de ringrace-prestaties (de gast nog niet);
+    - zelfverdediging, kasboek en fotomodus zijn per speler;
+    - online klimt iedereen dezelfde vaste wand.
 - Minder haperingen of ontbrekende stukjes beeld als je iets voor het eerst ziet. Het spel bereidt bij het laden nu ook voor wat pas later in beeld komt: de routelijn, de schaduwen van geparkeerde auto's, treinen op afstand, een omvallend paaltje of fietsenrek 's nachts, de kamer van een missie bij nacht en de weilanden met hun stroken en struiken. Op een vaste rondrit door stad, platteland, water, nacht, tussenfilmpjes en treinrit ontstonden na het startscherm eerst tien nieuwe shaders bij het eerste beeld, nu nog hoogstens een paar. Het laden duurt niet langer. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
 - Een missiestap die binnen speelt (het Loket, het kantoor van Wiebelwerk, Oma's keuken, de kruitkelder, de kroeg en de andere kamers) begint met een rustige overgang. Het beeld sprong eerst hard naar zwart en vervaagde dan; nu zakt het rustig uit het spelbeeld naar zwart, staat de kamer klaar en komt het beeld weer op. Het zwart duurt alleen langer als de kamer nog niet klaar is, en loop je naar zo'n stap toe, dan zet het spel de kamer onderweg al klaar. Samen spelen: alleen beeld, in ieders eigen spel; de kamer hoort bij de missie van wie het spel opende en er gaat niets over het net.
 - Meldingen die niet bij een filmpje horen, wachten tot het filmpje voorbij is. Een prestatie die al in beeld stond als een filmpje begon, bleef midden in de scène staan (in de kruitkelder van Bourtange); nu stapt hij opzij, staat zijn tijd stil en komt hij na het filmpje terug, net als de telefoon en de andere kaarten. Dat geldt ook voor de overgang naar een kamer van een missie. Samen spelen: lokaal per speler; ieder heeft zijn eigen meldingen en er gaat niets over het net.
