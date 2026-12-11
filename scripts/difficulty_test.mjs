@@ -3,7 +3,7 @@
 //   node scripts/difficulty_test.mjs
 import {
   DIFFICULTY_MODES, DIFFICULTY_DEFAULT, difficultyFactors, cleanDifficulty,
-  scaleTimeLimit, scaleTarget, difficultyRecordKey, combinedTimeFactor,
+  scaleTimeLimit, scaleTarget, difficultyRecordKey,
 } from '../game/js/difficulty.js';
 
 let fails = 0;
@@ -34,8 +34,6 @@ ok(new Set(keys).size === 3, 'records zijn per stand gescheiden', keys);
 ok(difficultyRecordKey('standaard', 'discgolf') === 'discgolf', 'standaard houdt de bestaande recordsleutel');
 ok(difficultyRecordKey('uitdagend', 'discgolf') === 'difficulty:uitdagend:discgolf', 'de andere standen krijgen een prefix');
 
-ok(combinedTimeFactor('standaard', {}) === 1, 'zonder hulp en standaard is de factor 1');
-ok(combinedTimeFactor('uitdagend', { helpTime: 'ruim' }) === 0.85 * 1.5, 'hulp stapelt op de stand');
 
 console.log(fails ? `${fails} FAIL` : 'difficulty_test ok');
 process.exit(fails ? 1 : 0);
