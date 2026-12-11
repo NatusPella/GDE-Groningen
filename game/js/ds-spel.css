@@ -68,6 +68,9 @@
 .sp-reputatie__lijst { margin: 6px 0 0; padding-left: 1.1em; display: grid; gap: 2px; }
 .sp-reputatie .sp-hulp, .sp-reputatie__lijst li { font-size: max(17px, var(--menu-min, 17px)); line-height: 1.35; color: var(--ds-c-inkt-zacht); }
 .sp-reputatie > p.sp-hulp { margin: 6px 0 0; }
+/* G45: tot 900 px hoog krijgt elke alinea van het menu de vloer max(18px, --menu-min) (pausemenu.css, ronde 20-11); de opsomming van de
+   reputatie stond daardoor kleiner dan de zin eronder. Dezelfde regel met dezelfde sterkte voor de opsomming. */
+@media (max-height: 900px) { #pause-menu.gm.gm.gm.gm.gm .sp-reputatie__lijst li { font-size: max(18px, var(--menu-min)); } }
 .sp-regels { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: baseline; font-size: max(17px, var(--menu-min, 17px)); }
 .sp-regels dd { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(19px, var(--menu-min, 19px)); text-align: right; font-variant-numeric: tabular-nums; }
 .sp-regels dd small { font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: max(14px, var(--menu-min, 14px)); color: var(--ds-c-inkt-zacht); margin-left: 6px; }

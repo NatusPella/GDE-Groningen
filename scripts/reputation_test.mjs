@@ -142,6 +142,13 @@ ok(!/world\.player/.test(src), 'geen enkelspeler-aanname (geen world.player)');
   const { reputatieBlokHtml } = await import('../game/js/todoui.js');
   const h = reputatieBlokHtml(reputationEffects(85));
   ok(/sp-reputatie/.test(h) && /85/.test(h) && /Geliefd/.test(h) && /korting/.test(h) && !/NaN|undefined/.test(h), 'het blok toont score, trede en gevolgen', h.slice(0, 200));
+  // G45: de opsomming in het blok heeft dezelfde tekstmaat als de alinea's van het menu (ook onder de 900 px hoog, pausemenu.css)
+  const spel = fs.readFileSync(new URL('../game/js/ds-spel.css', import.meta.url), 'utf8');
+  const pm = fs.readFileSync(new URL('../game/js/pausemenu.css', import.meta.url), 'utf8');
+  const alinea = pm.match(/@media \(max-height: 900px\) \{ #pause-menu\.gm\.gm\.gm\.gm\.gm :is\(p,[^)]*\) \{ font-size: ([^;]+); \} \}/);
+  const lijst = spel.match(/@media \(max-height: 900px\) \{ #pause-menu\.gm\.gm\.gm\.gm\.gm \.sp-reputatie__lijst li \{ font-size: ([^;]+); \} \}/);
+  ok(!!alinea && !!lijst && alinea[1] === lijst[1], 'opsomming even groot als de menualinea', JSON.stringify([alinea && alinea[1], lijst && lijst[1]]));
+  ok(spel.includes('.sp-reputatie .sp-hulp, .sp-reputatie__lijst li { font-size: max(17px, var(--menu-min, 17px))'), 'boven de 900 px: opsomming en uitleg gelijk, met de 13 px-vloer (--menu-min)');
   const ui = fs.readFileSync(new URL('../game/js/snackui.js', import.meta.url), 'utf8');
   ok(!/reputatie\.queue|reputatie\.price/.test(ui), 'snackscherm belooft geen rij of prijs');
   const van = fs.readFileSync(new URL('../game/js/snackvan.js', import.meta.url), 'utf8');
