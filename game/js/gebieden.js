@@ -301,8 +301,15 @@ export function bezoekRoute(p, ind, van, x, y, stap = 60, max = 400) {
 }
 
 // #990: wat er door nieuwe buurten op de kaart verschijnt, voor een rustige melding (geen melding per buurt: dat zijn er
-// honderden). Het hoogste NIEUWE gebied tussen gemeente en woonplaats, of null. `voor` is de bezoeklijst van vóór de
+// honderden). Het hoogste NIEUWE gebied: gemeente, dan woonplaats (een dorp), dan wijk (besluit eigenaar 11-12: een melding
+// bij een nieuwe wijk of een nieuw dorp), of null. Een wijk telt alleen met een echte naam (wijkMeldbaar): "Wijk 13 (Feerwerd)",
+// "Buitengebied ..." of "Tussengebied" zijn CBS-vakken, geen plek die een speler herkent. `voor` is de bezoeklijst van vóór de
 // nieuwe buurten, `nieuw` de id's die erbij kwamen.
+const MELD_RANG = { gemeente: 3, woonplaats: 2, wijk: 1 };
+export function wijkMeldbaar(g) {
+  const naam = String((g && g.naam) || '');
+  return !!naam && !/^(Wijk \d|Buitengebied|Tussengebied)/i.test(naam);
+}
 export function nieuwGebied(ind, voor, nieuw) {
   if (!ind || !ind.gebied || !Array.isArray(voor) || !Array.isArray(nieuw) || !nieuw.length) return null;
   const boven = (ids) => { // de bezochte buurten met al hun ouders (zoals zichtbareGebieden in gebiedtoestand.js)
@@ -316,8 +323,8 @@ export function nieuwGebied(ind, voor, nieuw) {
   for (const id of nu) {
     if (was.has(id)) continue;
     const g = ind.gebied.get(id);
-    if (!g || (g.niveau !== 'gemeente' && g.niveau !== 'woonplaats')) continue;
-    if (!beste || (g.niveau === 'gemeente' && beste.niveau !== 'gemeente')) beste = g;
+    if (!g || !MELD_RANG[g.niveau] || (g.niveau === 'wijk' && !wijkMeldbaar(g))) continue;
+    if (!beste || MELD_RANG[g.niveau] > MELD_RANG[beste.niveau]) beste = g;
   }
   return beste;
 }

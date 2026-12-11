@@ -275,11 +275,15 @@ t('bezoekRoute (#990): een snelle auto slaat geen buurt meer over; een sprong te
   assert.deepEqual(G.bezoekRoute(r, i, { x: 1, y: 1 }, NaN, 5), [], 'een ongeldige plek telt niet');
   assert.deepEqual(G.bezoekRoute(r, null, null, 5, 5), [], 'zonder indeling niets');
 });
-t('nieuwGebied (#990): één melding voor een nieuwe woonplaats of gemeente, geen melding per buurt', () => {
+t('nieuwGebied (#990): één melding voor een nieuwe gemeente, woonplaats of wijk, geen melding per buurt', () => {
   const i = ind();
   const eerste = G.nieuwGebied(i, [], ['bu:BU001']);
   assert.ok(eerste && (eerste.niveau === 'gemeente' || eerste.niveau === 'woonplaats'), 'de eerste buurt maakt zijn woonplaats of gemeente zichtbaar');
-  assert.equal(G.nieuwGebied(i, ['bu:BU001'], ['bu:BU002']), null, 'een tweede buurt in dezelfde gemeente meldt niets');
+  assert.equal(G.nieuwGebied(i, ['bu:BU001'], ['bu:BU002']), null, 'een tweede buurt in dezelfde wijk meldt niets');
+  // besluit eigenaar 11-12: ook een nieuwe wijk krijgt een melding (Oosterpoort), maar een dorp of gemeente gaat voor
+  const wk = G.nieuwGebied(i, ['bu:BU001'], ['bu:BU003']);
+  assert.ok(wk && wk.niveau === 'wijk' && wk.naam === 'Oosterpoort', 'een nieuwe wijk meldt zich: ' + (wk && wk.naam));
+  assert.ok(G.wijkMeldbaar({ naam: 'Oud-Zuid' }) && !G.wijkMeldbaar({ naam: 'Wijk 13 (Feerwerd)' }) && !G.wijkMeldbaar({ naam: 'Buitengebied Noord-Bierum' }) && !G.wijkMeldbaar({ naam: 'Tussengebied' }) && !G.wijkMeldbaar(null), 'een CBS-vak zonder echte naam meldt zich niet');
   assert.equal(G.nieuwGebied(i, [], []), null);
   assert.equal(G.nieuwGebied(null, [], ['bu:BU001']), null);
 });

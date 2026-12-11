@@ -877,6 +877,7 @@ export function updateHud(dt, world) {
 const S = {
   lastInput: 0, wantedOff: -Infinity, moneyAt: -Infinity, moneySign: 0, moneyHeld: null,
   weaponAt: -Infinity, hpAt: -Infinity, stAt: -Infinity, vehAt: -Infinity, hurtAt: -Infinity, fightAt: -Infinity,
+  wantedAt: -Infinity, peekAt: -Infinity, wasMap: false,
   nearShop: false, shopT: 0, wasPause: false, lastHp: null, lastSt: null, lastVeh: null, now: 0,
 };
 const nowS = () => performance.now() / 1000;
@@ -898,6 +899,7 @@ function sense(dt, world) {
   const pause = isPauseMenuOpen();
   if (pause !== S.wasPause) {
     S.wasPause = pause; S.lastInput = now;
+    S.peekAt = now; // #995: openen of sluiten van het pauzemenu laat geld en wanted even zien
     // #985 punt 18: Slim toont geld alleen vlak na een transactie; na het sluiten van het menu
     // (waar je Overzicht en je saldo bekeek) blijft het saldo even staan, ook zonder transactie
     if (!pause) S.moneyAt = now;
@@ -927,7 +929,7 @@ const VIS_ELS = () => [
   ['gps', els.gps, (v) => v.gps || v.timer],
   ['place', els.place, (v) => v.place],
   ['stars', els.wanted, (v) => v.stars],
-  ['search', els.search, (v) => v.stars],
+  ['search', els.search, (v) => v.search],
   ['money', els.moneyRow, (v) => v.money],
   ['weapon', els.weapon, (v) => v.weapon],
   ['clock', els.clock, (v) => v.clock],
@@ -957,6 +959,7 @@ function updateVisibility(dt, world) {
   const st = staminaOf(world);
   const vehHp = v && Number.isFinite(v.health) ? v.health : null;
   const mapOpen = !!document.querySelector('.mapview-overlay.open');
+  if (mapOpen !== S.wasMap) { S.wasMap = mapOpen; S.peekAt = now; } // #995: ook bij de grote kaart
   const sub = document.getElementById('banter-sub');
   const card = zones.occupant('A');
   const cardE = zones.occupant('E');
@@ -969,7 +972,7 @@ function updateVisibility(dt, world) {
     banner: isBannerUp(),
     busy, dialogue,
     idle: now - S.lastInput,
-    wanted: world.wanted,
+    wanted: world.wanted, wantedAgo: now - S.wantedAt, peekAgo: now - S.peekAt,
     moneyAgo: now - S.moneyAt, moneySign: S.moneySign, nearShop: S.nearShop, moneyHeld: S.moneyHeld != null,
     armed: !!world.weapon && world.weapon !== 'fists', fighting: now - S.fightAt < 5, weaponAgo: now - S.weaponAt,
     hpFull: hp >= 99.5 && !(world.armor > 0 && world.armor < 100), hpAgo: now - S.hpAt, hpLow: hp < 30,
@@ -1375,6 +1378,7 @@ function updateWanted(world) {
   els.mmWrap.classList.toggle('chase', ster > 0 && !searching); // #1080: de rand pulseert rustig, alleen tijdens de achtervolging
   if (key === wantedKey) return;
   wantedKey = key;
+  S.wantedAt = nowS(); // #995: bij behoefte komt de wantedkaart bij elke verandering even in beeld
   const wasSter = wantedShown;
   if (!els.wantedStars.children.length) els.wantedStars.innerHTML = STAR.repeat(5);
   const stars = [...els.wantedStars.children];

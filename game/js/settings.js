@@ -78,6 +78,10 @@ const BASE_DEFAULTS = {
   touchControls: 'auto',
   // HUD: 'slim' (default: only what matters now), 'alles', 'minimaal' (hudrules.js)
   hudMode: 'slim',
+  // Nieuws in beeld (besluit eigenaar 11-12, #995): Kiekdoar-koppen (de nieuwsticker en de nieuwsberichten van de telefoon) als kaart in de HUD.
+  // Standaard uit: het nieuws hoor je op de radio (die noemt wat jij deed) en het staat in Telefoon > Berichten > Kiekdoar. Missie-, verhaal- en
+  // uitlegmeldingen blijven altijd. Lokaal per speler. Een oud bestand zonder de sleutel valt op deze standaard terug.
+  nieuwsInBeeld: false,
   // minimap: zoom factor and north-up ('nooit', 'lucht' only flying, 'altijd')
   minimapZoom: 1,
   minimapNorth: 'lucht',
@@ -217,7 +221,8 @@ const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'padBind
 const SHIFT_CHOICES = ['auto', 'manual', 'clutch'];
 // eigen sleutels, geen in-operator: "toString" of "constructor" uit een met de hand bewerkt bestand is geen keuze (review 22-11)
 const hasKey = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
-export const SUBTITLE_SIZES = { klein: 0.85, normaal: 1, groot: 1.25, extragroot: 1.5 };
+// 11-12 (besluit eigenaar, toegankelijkheid): Reuzegroot erbij voor wie verder van het scherm zit of slechter ziet
+export const SUBTITLE_SIZES = { klein: 0.85, normaal: 1, groot: 1.25, extragroot: 1.5, reuze: 1.8 };
 export const COLOR_BLIND_MODES = ['uit', 'deuteranopie', 'protanopie', 'tritanopie'];
 const PAD_LAYOUT_CHOICES = ['auto', 'xbox', 'ps', 'switch', 'deck'];
 const HINT_SOURCE_CHOICES = ['auto', 'keys', 'pad'];

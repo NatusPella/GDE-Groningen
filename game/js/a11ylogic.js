@@ -138,15 +138,21 @@ export function textScale(size) {
 }
 
 // What the two comfort settings turn off. `reduceMotion` also covers the OS setting (passed in by the caller).
+// Minder beweging (besluit eigenaar 11-12) zet camera-schudden, de zwaai, de bewegingsonscherpte (de snelheidsstrepen, landfeel.js
+// streakAmount volgt cameraSway) en de schermflitsen uit; Flitsen beperken blijft daarnaast voor wie alleen de flitsen weg wil.
 export function effectsFor({ reduceMotion = false, reduceFlash = false, shake = SHAKE_STANDAARD } = {}) {
+  const geenFlits = reduceFlash || reduceMotion;
   return {
     cameraShake: reduceMotion ? 0 : shakeFactor(shake),
     cameraSway: reduceMotion ? 0 : 1,
-    screenFlash: reduceFlash ? 0 : 1,
+    screenFlash: geenFlits ? 0 : 1,
     // a flash that cannot go away must at least stay slow and dim (WCAG 2.3.1: no more than three flashes a second)
-    flashMaxPerSecond: reduceFlash ? 0 : 3,
+    flashMaxPerSecond: geenFlits ? 0 : 3,
   };
 }
+
+// Staan de flitsen uit? Flitsen beperken, of Minder beweging (ook als het systeem om minder beweging vraagt: osMotion).
+export const flitsenUit = (s, osMotion = false) => !!(osMotion || (s && (s.reduceFlash || s.reduceMotion)));
 
 // Camera shake amplitude after the setting (cutscripts shake, crashes, sprint bobbing)
 export const shakeAmount = (amount, opts) => amount * effectsFor(opts).cameraShake;

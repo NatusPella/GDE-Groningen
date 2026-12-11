@@ -12,6 +12,13 @@ export function appForNote({ app = '', from = '', text = '' } = {}) {
   return KIEKDOAR.test(String(text || '')) || /kiekdoar/i.test(String(from || '')) ? 'sikkom' : 'bericht';
 }
 
+// Nieuws uit de HUD (besluit eigenaar 11-12, #995): een Kiekdoar-bericht zonder verhaal komt niet als kaart in beeld, alleen in
+// Telefoon > Berichten (phonefeed.js bewaart het daar eerst), tenzij de speler Nieuws in beeld aanzet. p: de geparste melding ({ app }),
+// n: de melding zelf ({ story }), settings: de instellingen.
+export function newsHidden(p, n, settings) {
+  return !!p && p.app === 'sikkom' && !(n && n.story) && !(settings && settings.nieuwsInBeeld);
+}
+
 export function senderForNote({ app = '', from = '', text = '' } = {}) {
   const f = String(from || '').trim();
   if (f) return f;

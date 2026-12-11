@@ -11,7 +11,7 @@ export const TAB_KEYS = {
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'startBinnen', 'webTelling', 'updateControle'],
   besturing: ['mouseSensitivity', 'invertY', 'padLayout', 'padLookSensitivity', 'rumble', 'rumbleStrength', 'touchControls', 'steerSensitivity'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
-  display: ['hudMode', 'showMinimap', 'minimapZoom', 'minimapNorth', 'showFog'],
+  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'showFog'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
   a11y: ['colorBlind', 'markerVormen', 'uiScale', 'textSize', 'subtitleContrast', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
@@ -56,9 +56,11 @@ export function dependency(key, s) {
       if (s.subtitleContrast === 'hoog') return { why: 'Bij Contrast ondertitels Hoog is het vlak altijd vol' };
       return null;
     case 'screenShake':
-      return s.reduceMotion ? { why: 'Beweging beperken staat aan: het beeld schudt niet' } : null;
+      return s.reduceMotion ? { why: 'Minder beweging staat aan: het beeld schudt niet' } : null;
     case 'rumbleStrength':
-      return s.rumble ? (s.reduceMotion ? { why: 'Beweging beperken staat aan: het trilt niet' } : null) : { why: 'Trillen staat uit' };
+      return s.rumble ? (s.reduceMotion ? { why: 'Minder beweging staat aan: het trilt niet' } : null) : { why: 'Trillen staat uit' };
+    case 'reduceFlash':
+      return s.reduceMotion ? { why: 'Minder beweging staat aan: er flitst niets' } : null;
     case 'minimapZoom':
     case 'minimapNorth':
       return s.showMinimap ? null : { why: 'De minimap staat uit' };
@@ -74,7 +76,7 @@ export function dependency(key, s) {
 // Every key with a dependency right now: { key: why }
 export function dependencies(s) {
   const out = {};
-  for (const key of ['subtitleVlak', 'screenShake', 'rumbleStrength', 'minimapZoom', 'minimapNorth', 'hintSource', 'markerVormen']) {
+  for (const key of ['subtitleVlak', 'screenShake', 'rumbleStrength', 'minimapZoom', 'minimapNorth', 'hintSource', 'markerVormen', 'reduceFlash']) {
     const d = dependency(key, s);
     if (d) out[key] = d.why;
   }
