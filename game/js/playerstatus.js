@@ -91,7 +91,7 @@ export function foutUitleg(reden, { versie = '', andereVersie = '' } = {}) {
 }
 
 // ---- de kamercode groot en kopieerbaar
-export const KOPIEER = { knop: 'Kopieer de code', klaar: 'Gekopieerd', mislukt: 'Kopiëren lukte niet: selecteer de code en kopieer hem zelf.', rapportKlaar: 'Het rapport is gekopieerd. Plak het in een bericht.', rapportMislukt: 'Kopiëren lukte niet. Maak een schermafbeelding van deze uitslag en stuur die mee.' };
+export const KOPIEER = { knop: 'Kopieer de code', klaar: 'Gekopieerd', mislukt: 'Kopiëren lukte niet: selecteer de code en kopieer hem zelf.', misluktDirect: 'Kopiëren lukte niet. Probeer het nog eens, of nodig uit met een kamercode.', rapportKlaar: 'Het rapport is gekopieerd. Plak het in een bericht.', rapportMislukt: 'Kopiëren lukte niet. Maak een schermafbeelding van deze uitslag en stuur die mee.' };
 
 // ---- de compacte regel van de Tab-lijst: naam, kleur, ping, afstand en richting, klaar
 // r: een rij uit spelersRijen; ctx: { wachtkamer }

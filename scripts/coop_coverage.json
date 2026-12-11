@@ -1101,14 +1101,15 @@
     "meleecrime"
    ],
    "eigenaar": "wereld",
-   "gast": "Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau.",
-   "beloning": "Geen.",
+   "gast": "Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau. De flitspalen staan bij wie het spel opende; rijdt een gast zelf te hard, dan krijgt hij zijn eigen waarschuwing en boete (flitspaalrules.js flitsGastenTik, bericht 'flits', G14).",
+   "beloning": "Geen; een flitsboete en omverrijgeld (bericht 'omver') zijn van de speler die rijdt, in zijn eigen geld (#429, G14).",
    "wegval": "Het niveau van een weggevallen speler vervalt; het heatcooldown-pad blijft werken.",
    "test": [
     "scripts/wanted_een_test.mjs",
     "scripts/wanted_flow_test.mjs",
     "scripts/coopbestuur_test.mjs",
-    "scripts/cashvan_dader_test.mjs"
+    "scripts/cashvan_dader_test.mjs",
+    "scripts/coop_flits_omver_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

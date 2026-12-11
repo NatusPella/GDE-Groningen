@@ -138,7 +138,7 @@ export function stapMetWie({ sessie = null, gasten = 0, laatsteCode = '', beslot
   if (sessie) {
     rijen.push({ soort: 'rol', tekst: sessie.rol === 'host' ? 'Jij opende deze sessie.' : 'Je speelt mee in het spel van een ander.' });
     rijen.push({ soort: 'spelers', tekst: `${sessie.spelers}${sessie.max ? ` van ${sessie.max}` : ''} ${sessie.spelers === 1 ? 'speler' : 'spelers'} in deze sessie.` });
-    if (sessie.code) rijen.push({ soort: 'code', tekst: `De kamercode is ${sessie.code}: wie die invoert, komt erbij.` });
+    if (sessie.code) rijen.push({ soort: 'code', tekst: /^s*GDE2/i.test(sessie.code) ? 'Je speelt via een koppelcode met je IP-adres; die tonen we niet. Kopieer hem in de wachtkamer.' : `De kamercode is ${sessie.code}: wie die invoert, komt erbij.` }); // constitutie 10: een koppelcode van de directe route draagt het IP-adres
     rijen.push(sessie.openbaar
       ? { soort: 'openbaar', tekst: `Deze sessie staat als "${sessie.naam}" in de openbare lijst.` }
       : { soort: 'besloten', tekst: 'Deze sessie staat niet in een lijst: alleen wie de code kent, komt erbij.' });

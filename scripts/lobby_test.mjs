@@ -122,6 +122,25 @@ t('host-pad (IP-adres): zonder UPnP de melding en de lokale code in beeld, niet 
   const lines = L.view(s).lines.join(' ');
   assert.match(lines, /router antwoordt niet/); assert.doesNotMatch(lines, /lokale code:/);
 });
+t('constitutie 10 (G14): de gastheer van de directe route ziet nooit een IP-adres, ook niet in de wachtkamer; kopiëren kan wel', () => {
+  const IP = /d{1,3}(?:.d{1,3}){3}/;
+  const s = run(APP, { t: 'kies', rol: 'host' }, { t: 'route', route: 'direct' }, { t: 'akkoord' },
+    { t: 'code', code: 'GDE2-84.12.34.56:41000-ABCDEFGH-3C4D', lanCode: 'GDE2-192.168.1.5:41000-ABCDEFGH-9F9F', note: '' });
+  const v = L.view(s);
+  assert.equal(s.step, 'host-wacht');
+  assert.equal(s.code, 'GDE2-84.12.34.56:41000-ABCDEFGH-3C4D', 'de echte code blijft in de staat, voor het klembord');
+  assert.doesNotMatch(String(v.code), IP, 'de code op het scherm draagt geen adres');
+  assert.equal(v.code, L.IP_VERBORGEN);
+  assert.doesNotMatch(v.lines.join(' '), IP, 'geen regel noemt het adres, ook de lokale code niet');
+  assert.ok(v.buttons.some((b) => b.act === 'kopieer') && v.buttons.some((b) => b.act === 'kopieer-lan'), 'de code en de lokale code gaan via een knop');
+  const w = L.reduce(s, { t: 'spelers', lijst: [{ slot: 0, naam: 'Jij' }, { slot: 1, naam: 'Gast' }], max: 8 });
+  assert.equal(w.step, 'verbonden'); assert.ok(L.view(w).code, 'er is nog plek: de (afgeschermde) code staat er');
+  const vw = L.view(w);
+  assert.doesNotMatch(JSON.stringify(vw), IP, 'ook verbonden: nergens een adres in beeld');
+  const k = run(APP, { t: 'kies', rol: 'host' }, { t: 'route', route: 'kamer' }, { t: 'akkoord' }, { t: 'code', code: 'K3J9D-8F2MN' });
+  assert.equal(L.view(k).code, 'K3J9D-8F2MN', 'een kamercode staat gewoon in beeld');
+  assert.equal(L.codeOpScherm('K3J9D-8F2MN'), 'K3J9D-8F2MN'); assert.equal(L.codeOpScherm('gde2-1.2.3.4:1-AAAAAAAA-0000'), L.IP_VERBORGEN); assert.equal(L.codeOpScherm(''), '');
+});
 t('gast typt: kamercode of koppelcode wordt herkend, rommel krijgt een Nederlandse melding', () => {
   assert.deepEqual(L.classifyInput('k3j9d-8f2mn'), { ok: true, route: 'kamer', room: 'K3J9D8F2MN' });
   assert.equal(L.classifyInput(DIRECT_CODE).route, 'direct');

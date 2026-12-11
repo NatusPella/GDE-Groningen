@@ -1,5 +1,5 @@
 import { gridItems } from './spatialgrid.js';
-import { speedOutcome, SPEED_MARGIN_KMH, FINE_COOLDOWN } from './flitspaalrules.js';
+import { speedOutcome, SPEED_MARGIN_KMH, FINE_COOLDOWN, FLITS_TEKST, FLITS_TRIGGER_RADIUS, FLITS_LIMIET_ZONDER_BORD, flitsGastenTik } from './flitspaalrules.js';
 import { dist } from './util.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, vcMaterial } from './pixelart3d.js';
@@ -14,8 +14,8 @@ import { euro } from './geldtekst.js';
 const TARGET_COUNT = 12;
 const MIN_COUNT = 8;
 const MIN_SEPARATION = 150; // meters, keeps cameras spread across the map
-const TRIGGER_RADIUS = 6;
-const FLAT_LIMIT_KMH = 60; // fallback when a road has no usable speed field
+const TRIGGER_RADIUS = FLITS_TRIGGER_RADIUS; // dezelfde maat voor de gastheer en de gasten (flitspaalrules.js)
+const FLAT_LIMIT_KMH = FLITS_LIMIET_ZONDER_BORD; // fallback when a road has no usable speed field
 const PROP_RADIUS = 70;
 
 function pickPoint(road) {
@@ -89,6 +89,7 @@ export function initFlitspaal(world) {
 export function updateFlitspaal(dt, world) {
   const cams = world.flitspaalen;
   if (!cams || !cams.length) return;
+  flitsGastenTik(world); // Samen spelen (G14): een gast die zelf rijdt, krijgt zijn eigen waarschuwing en boete (flitspaalrules.js)
   const v = hoofdspeler(world).inVehicle;
   // dezelfde vrijstelling als de andere verkeersboetes (trafficlaw.js): missie, bijbaan, zwaailicht, politie, bus
   if (!v || v.wrecked || v.isHeli || exempt(world, v)) return;
@@ -104,10 +105,7 @@ export function updateFlitspaal(dt, world) {
     cam.lastFine = world.time;
     if (outcome.kind === 'warning') {
       cam.warned = true;
-      world.addMessage(
-        `Flitspaal: je reed ${Math.round(speedKmh)} km/u, toegestaan is ${Math.round(limitKmh)}. Dit is een waarschuwing; volgende keer een boete.`,
-        4
-      );
+      world.addMessage(FLITS_TEKST.waarschuwing(speedKmh, limitKmh), 4);
       continue;
     }
     cam.warned = true;
@@ -115,10 +113,7 @@ export function updateFlitspaal(dt, world) {
     const fine = Math.max(1, Math.round(outcome.fine * (1 - beleidBoetekorting())));
     noteMoney('Boetes');
     world.money = Math.max(0, world.money - fine);
-    world.addMessage(
-      `Geflitst! Boete: ${euro(fine)} (je reed ${Math.round(speedKmh)} km/u, toegestaan is ${Math.round(limitKmh)})`,
-      4
-    );
+    world.addMessage(FLITS_TEKST.boete(euro(fine), speedKmh, limitKmh), 4);
   }
 }
 

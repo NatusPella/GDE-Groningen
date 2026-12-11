@@ -1,7 +1,7 @@
 // Samen spelen (#95): cutscenes samen bekijken (coopcut.js): de scène gaat in stukjes naar de gasten en komt heel aan.
 import './node3d.mjs'; // three uit de vendor-cache, zodat de test ook de echte gastheer (cutscenehost.js) kan aanroepen
 import assert from 'node:assert/strict';
-import { gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS } from '../game/js/coopcut.js';
+import { gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
 import { openingActs, END_CARD } from '../game/js/cutscenes.js';
 import { encodeJson, decodeJson, T } from '../game/js/net/codec.js';
 import { Reliable } from '../game/js/net/protocol.js';
@@ -311,6 +311,22 @@ for (const [i, act] of acts.entries()) {
   ok(dik.film && dik.film.regels.length <= 10 && JSON.stringify(dik.film).length <= 1700, 'film: compact genoeg voor één bericht');
   ok(!schoonScene({ filmpje: true, film: { duur: 0, regels: [] } }).film, 'film: zonder duur geen film');
   ok(!schoonScene({ filmpje: true, film: { duur: 30, regels: [] } }).film, 'film: zonder regels en kaart geen film');
+}
+
+// G14 (#1460): de scène gaat compact over de draad, zonder verlies, en elk stuk blijft in bytes onder één bericht (ook met é, ë en …)
+{
+  const def = { id: 'x', cues: [{ t: 0, actor: 'tessa', face: 'actor:durk' }, { t: 'L1', actor: 'durk', anim: 'talk' }, { t: 'L1+0.2', actor: 'tammo', anim: 'idle', weg: undefined }, { t: 2, actor: 'durk', walk: [[1, 2], [3, 4]], speed: 1.2 }, { t: 3, actor: 'tessa', face: 'actor:durk' }], shots: [{ t: 0, shot: 'wide' }], leeg: [], diep: [[{ a: 1 }, { a: 2 }, { a: 3 }, { b: { c: [{ d: 1 }, { d: 2 }, { d: 3 }, { d: 4 }] } }]] };
+  const p = pakDef(def);
+  ok(p.cues['~t'] && p.cues['~t'][0].length === 3, 'cues als tabel met drie sleutelsets (undefined telt niet)');
+  ok(JSON.stringify(ontpakDef(JSON.parse(JSON.stringify(p)))) === JSON.stringify(def), 'pakken en ontpakken geeft dezelfde scène (ook genest, zonder undefined)');
+  ok(JSON.stringify(ontpakDef(def)) === JSON.stringify(def), 'een scène zonder tabel blijft gelijk');
+  ok(ontpakDef({ '~t': [[['a']], [[5, 1], 'kapot']] }).length === 2, 'een kapotte tabel breekt niets');
+  const accenten = { def: { id: 'é', lang: 'Één ëëë … “zo” '.repeat(1500) }, lines: [], duration: 3, anchor: null, cine: {} };
+  const st = cutStukken(3, accenten);
+  ok(st.length > 0 && st.length <= CUT_MAX_CHUNKS, `tekst met accenten past in ${st.length} stukjes`);
+  ok(st.every((x) => new TextEncoder().encode(JSON.stringify(x)).length <= CUT_BYTES), 'elk stukbericht blijft onder CUT_BYTES bytes');
+  const v = nieuwCutVerzamelaar(); let uit = null; for (const x of st) uit = v.voegToe(decodeJson(encodeJson(T.EVENT, 1, 0, 0, x)).body) || uit;
+  ok(uit && uit.def.lang === accenten.def.lang, 'en komt heel aan door de echte codec');
 }
 
 console.log(`coopcut_test: ${n} ok`);

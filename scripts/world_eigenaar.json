@@ -766,8 +766,8 @@
     {
       "veld": "money",
       "bestand": "game/js/coopnet.js",
-      "max": 3,
-      "reden": "past het saldo aan buiten economy.js om; G11 (#1460): de gast boekt zelf het open akkerloon als wie het spel opende wegvalt (boerOpenZelf)",
+      "max": 5,
+      "reden": "past het saldo aan buiten economy.js om; G11 (#1460): de gast boekt zelf het open akkerloon als wie het spel opende wegvalt (boerOpenZelf); G14 (#1460): de gast boekt zijn eigen flitsboete en omverrijgeld (berichten flits en omver, #429)",
       "issue": "#498"
     },
     {

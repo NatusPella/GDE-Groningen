@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, flitspaal en omverrijden: rij je als medespeler zelf te hard langs een flitspaal, dan krijg je nu je eigen waarschuwing en daarna je eigen boete, uit je eigen geld. Wat je met je voertuig omver rijdt (een bak, een bankje) levert jou de paar euro op, niet meer wie het spel opende. Samen spelen: geldt voor ieder die zelf rijdt; wie meerijdt betaalt en krijgt niets; ieder heeft een eigen eerste waarschuwing en een eigen plafond.
+- Samen spelen, uitnodigen met het IP-adres: de wachtkamer toont je koppelcode niet meer, want je IP-adres staat erin. Kopieer de code met de knop en geef hem door; de lokale code staat achter Kopieer de lokale code. Een kamercode zie je gewoon. Samen spelen: alleen wie het spel opende ziet deze wachtkamer.
+- Samen spelen, filmpjes: lange scènes, zoals het einde van de botsautomissie op de kermis, komen nu ook bij je medespelers aan. Ze waren te groot voor de verbinding en vielen bij een medespeler weg. Samen spelen: geldt voor elke speler; de scène gaat kleiner en in grotere stukken over de lijn.
 - Kruisingen langs een vaart of sloot liggen niet meer met een hoek in het water: bij het bouwen van de wereld wijkt de oever tot net buiten het kruisingsvlak, zodat de stoeprand op het droge ligt en een auto die de bocht afsnijdt niet boven het water komt. Samen spelen: de wereld is voor iedereen dezelfde.
 - Vanuit de heli of van ver lag een weiland soms kaal, met een rechte naad door het gras (bij Essen): waar een pad of sloot door een groot grasvlak liep, verdween een hele punt gras. Nu gaat alleen het stukje op het pad of in het water weg. Samen spelen: ieder ziet het in het eigen beeld.
 - Gebouwen in de verte zijn geen grijze blokken meer: ze hebben de kleuren van dichtbij, ook de platte daken, en lopen zonder kleursprong over in het gedetailleerde gebouw. Samen spelen: ieder ziet het in het eigen beeld.

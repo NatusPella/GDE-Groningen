@@ -424,6 +424,7 @@ function breakByVehicle(v, p, hit, vx, vy, vn) {
     nx, ny,
     byPlayer: mine,
     heavy: mc,
+    gast: mine && v.coopBestuurder > 0 ? v.coopBestuurder : 0, // Samen spelen (G14): een gast bestuurt het (coopbestuur.js); het omverrijgeld is van hem
   });
 }
 

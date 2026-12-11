@@ -8,9 +8,17 @@ import { hoofdspeler } from './players.js';
 // camerabaan) blijven de laag "De gastheer kijkt een filmpje" (coopscene.js). Puur: alleen data en een lui geladen speler.
 import { isVerhaalrol, eigenVerhaalrol, andereVerhaalrol } from './cooproles.js';
 
-export const CUT_CHUNK = 800;      // tekens per stukje (met aanhalingstekens erbij ruim onder MAX_JSON)
-export const CUT_MAX_CHUNKS = 44;   // 40 tot 29-11; M16.outro kwam na de bijna-kus (+beats, +4,8 kB poseclips) op 33,7 kB, en de regiebaseline (cutscene_lint) laat zijn cues niet inkorten
-export const CUT_MAX_CHARS = CUT_CHUNK * CUT_MAX_CHUNKS;
+// G14 (#1460): een stukje is zo groot als één betrouwbaar bericht toelaat, gemeten in bytes van het bericht zelf (net/codec.js
+// MAX_JSON 2048; de aanhalingstekens in d tellen dubbel, een é telt twee). Tot 11-12 was het 800 tekens per stukje met
+// hooguit 44 stukjes, maar de betrouwbare wachtrij van een gast houdt er maar 32 vast (net/protocol.js Reliable maxPending): M16.outro
+// (43 stukjes) kwam zo nooit aan. Nu: hooguit CUT_MAX_CHUNKS stukjes, met CUT_RIJ_RUIMTE plekken in de rij over voor de rest
+// (geld, meldingen), en de scène gaat compact over de draad (pakDef: een lijst van gelijke objecten als tabel, zonder verlies).
+export const CUT_BYTES = 1900;     // bytes van één stukbericht (JSON, UTF-8), onder MAX_JSON
+export const CUT_CHUNK = CUT_BYTES; // tekens per stukje: hooguit één byte per teken
+export const CUT_RIJ = 32;          // de betrouwbare wachtrij van een gast (net/protocol.js Reliable maxPending)
+export const CUT_RIJ_RUIMTE = 8;    // zoveel plekken blijven vrij voor andere berichten terwijl een scène binnenkomt
+export const CUT_MAX_CHUNKS = CUT_RIJ - CUT_RIJ_RUIMTE;
+export const CUT_MAX_CHARS = CUT_CHUNK * CUT_MAX_CHUNKS; // bovengrens in tekens; of een pakket past, zegt cutPakketMaat (in stukjes)
 
 const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const tekst = (v, max = 240) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -42,16 +50,64 @@ export function cutPakket({ def, lines, duration, anchor, cine, rol, voices = nu
 // (#715) Te groot is geen stil einde: de maat is apart te vragen, zodat de gastheer het kan melden in zijn spoor en
 // hooguit één keer in de console waarschuwt in plaats van de gasten zonder uitleg niets te sturen.
 export function cutPakketMaat(pakket) {
-  let tekens = 0;
-  try { tekens = JSON.stringify(pakket).length; } catch (e) { return { tekens: Infinity, max: CUT_MAX_CHARS, past: false }; }
-  return { tekens, max: CUT_MAX_CHARS, past: tekens <= CUT_MAX_CHARS };
+  let tekens = 0, stukken = 0;
+  try { const s = draadTekst(pakket); tekens = s.length; stukken = tekens > CUT_MAX_CHARS ? Infinity : snij(s).length; } catch (e) { return { tekens: Infinity, stukken: Infinity, max: CUT_MAX_CHARS, maxStukken: CUT_MAX_CHUNKS, past: false }; }
+  return { tekens, stukken, max: CUT_MAX_CHARS, maxStukken: CUT_MAX_CHUNKS, past: stukken <= CUT_MAX_CHUNKS };
+}
+
+// --- de scène compact over de draad (G14): een lijst van minstens vier gewone objecten (de cues, de shots) wordt een tabel
+// { '~t': [sleutelsets, rijen] } met per rij [nummer van de sleutelset, waarden...]. Zonder verlies: ontpak(pak(x)) is x.
+const gewoon = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const sleutels = (o) => Object.keys(o).filter((k) => o[k] !== undefined && typeof o[k] !== 'function' && typeof o[k] !== 'symbol'); // wat JSON ook weglaat
+export function pakDef(v) {
+  if (Array.isArray(v)) {
+    if (v.length >= 4 && v.every(gewoon)) {
+      const sets = [], idx = new Map();
+      const rijen = v.map((o) => { const k = sleutels(o), sig = k.join(''); let i = idx.get(sig); if (i == null) { i = sets.length; sets.push(k); idx.set(sig, i); } return [i, ...k.map((x) => pakDef(o[x]))]; });
+      return { '~t': [sets, rijen] };
+    }
+    return v.map(pakDef);
+  }
+  if (gewoon(v)) { if (typeof v.toJSON === 'function') return v; const o = {}; for (const k of sleutels(v)) o[k] = pakDef(v[k]); return o; }
+  return v;
+}
+export function ontpakDef(v, diepte = 0) {
+  if (diepte > 40) return null;
+  if (Array.isArray(v)) return v.map((x) => ontpakDef(x, diepte + 1));
+  if (!gewoon(v)) return v;
+  const t = v['~t'];
+  if (Array.isArray(t) && t.length === 2 && Array.isArray(t[0]) && Array.isArray(t[1]) && Object.keys(v).length === 1) {
+    const [sets, rijen] = t;
+    return rijen.map((r) => { const o = {}; const k = Array.isArray(r) && Array.isArray(sets[r[0]]) ? sets[r[0]] : []; k.forEach((x, j) => { if (typeof x === 'string') o[x] = ontpakDef(r[j + 1], diepte + 1); }); return o; });
+  }
+  const o = {}; for (const k of Object.keys(v)) o[k] = ontpakDef(v[k], diepte + 1); return o;
+}
+const draadTekst = (pakket) => JSON.stringify(pakket && gewoon(pakket.def) ? { ...pakket, def: pakDef(pakket.def) } : pakket);
+const utf8 = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+const bytes = (str) => (utf8 ? utf8.encode(str).length : unescape(encodeURIComponent(str)).length);
+// Snij de tekst in stukken die elk als bericht { k, id, n, i, d } binnen CUT_BYTES blijven (id, n en i met ruimte voor vijf cijfers).
+function snij(s) {
+  const kop = bytes(JSON.stringify({ k: 'cut', id: 99999, n: 99999, i: 99999, d: '' }));
+  const ruimte = CUT_BYTES - kop, uit = [];
+  let pos = 0;
+  while (pos < s.length) {
+    let lo = 1, hi = Math.min(s.length - pos, CUT_CHUNK);
+    if (bytes(JSON.stringify(s.slice(pos, pos + hi))) - 2 > ruimte) { // binair zoeken naar het langste stuk dat past
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (bytes(JSON.stringify(s.slice(pos, pos + mid))) - 2 <= ruimte) lo = mid; else hi = mid - 1; }
+      hi = lo;
+    }
+    uit.push(s.slice(pos, pos + hi)); pos += hi;
+    if (uit.length > CUT_MAX_CHUNKS) break;
+  }
+  return uit;
 }
 export function cutStukken(id, pakket) {
-  const s = JSON.stringify(pakket);
+  const s = draadTekst(pakket);
   if (s.length > CUT_MAX_CHARS) return [];
-  const n = Math.ceil(s.length / CUT_CHUNK), out = [];
-  for (let i = 0; i < n; i++) out.push({ k: 'cut', id, n, i, d: s.slice(i * CUT_CHUNK, (i + 1) * CUT_CHUNK) });
-  return out;
+  const delen = snij(s);
+  if (delen.length > CUT_MAX_CHUNKS) return [];
+  const n = delen.length;
+  return delen.map((d, i) => ({ k: 'cut', id, n, i, d }));
 }
 export const cutEinde = (id, overgeslagen) => ({ k: 'cutend', id, skip: !!overgeslagen });
 // Een scène loopt op de tijd van elke speler zelf (per beeld een stukje); een zware wereld loopt achter. Daarom stuurt de gastheer
@@ -81,7 +137,7 @@ export function leesCutPakket(p, id) {
   const duration = num(p.duration, 0); if (!(duration > 0 && duration < 600)) return null;
   const a = p.anchor && typeof p.anchor === 'object' ? { x: num(p.anchor.x), y: num(p.anchor.y), facing: num(p.anchor.facing), z: num(p.anchor.z) } : null;
   const lines = p.lines.map((l) => ({ speaker: tekst(l && l.speaker, 60), text: tekst(l && l.text, 400), at: num(l && l.at), dur: num(l && l.dur, 2), ...(l && typeof l.voice === 'string' ? { voice: tekst(l.voice, 200) } : {}), ...(l && l.radio ? { radio: true } : {}), ...(l && l.own ? { own: true } : {}), ...(l && l.clue ? { clue: true } : {}), ...(l && typeof l.card === 'string' && l.card ? { card: tekst(l.card, 80) } : {}) }));
-  return { id, def: p.def, duration, anchor: a, lines, cine: kaart(p.cine && typeof p.cine === 'object' ? p.cine : {}), ...(isVerhaalrol(p.rol) ? { rol: p.rol } : {}) };
+  return { id, def: ontpakDef(p.def), duration, anchor: a, lines, cine: kaart(p.cine && typeof p.cine === 'object' ? p.cine : {}), ...(isVerhaalrol(p.rol) ? { rol: p.rol } : {}) };
 }
 
 // De gast: stukjes verzamelen tot de scène compleet is. Geeft het pakket (en vergeet het) zodra alles binnen is.

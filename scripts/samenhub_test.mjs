@@ -80,6 +80,8 @@ await t('stap 2: de kamercode en de spelers staan er; zonder sessie zegt de stap
   const tekst = met.rijen.map((r) => r.tekst).join(' | ');
   assert.match(tekst, /K7/);
   assert.match(tekst, /2 van 8 spelers/);
+  const direct = stapMetWie({ sessie: sessieVan({ role: 'host', code: 'GDE2-84.12.34.56:41000-ABCDEFGH-3C4D', hub: { roster: { spelers: [1], max: 8 } } }) }).rijen.map((r) => r.tekst).join(' ');
+  assert.doesNotMatch(direct, /d{1,3}(?:.d{1,3}){3}/, 'constitutie 10 (G14): een koppelcode met IP-adres staat niet in de stap');
   assert.match(tekst, /niet in een lijst/, 'een besloten sessie zegt dat er niets in een lijst staat');
   assert.ok(met.knoppen.some((k) => k.act === 'volgende'), 'verder naar Start');
   const leeg = stapMetWie({});
