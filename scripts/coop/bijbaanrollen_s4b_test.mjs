@@ -19,7 +19,8 @@ const t = (naam, fn) => { n++; try { fn(); } catch (e) { fout++; console.log('FA
 // ------------------------------------------------------------------ museumbus: de rondleider
 t('museumbus: de rondleider helpt alleen bij een stop met een stilstaande bus; de foto is twee keer zo snel klaar en er komt een fooi bij', () => {
   assert.ok(stadKentHulp('museumbus') && stadKentHulp('suikerbieten'));
-  assert.equal(stadKentHulp('oogtv'), false, 'een rit zonder regel heeft geen hulp');
+  assert.equal(stadKentHulp('oogtv'), true, 'sinds G11 heeft elke stadsrit een hulp');
+  assert.equal(stadKentHulp('bestaatniet'), false, 'een onbekende rit heeft geen hulp');
   const zonder = startStadRonde('museumbus', 1), met = startStadRonde('museumbus', 1);
   assert.equal(stadHulpMogelijk(met, { speed: 5, doelDist: 2 }), false, 'rijdend: niet');
   assert.equal(stadHulpMogelijk(met, { speed: 0, doelDist: 40 }), false, 'ver van de stop: niet');

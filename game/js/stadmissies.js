@@ -49,6 +49,13 @@ const museumbus = {
   helpen(s) { s.verteld = s.at; s.hulpTip += STAD_HULP_FOOI; return 'De rondleider vertelt over de bus: de foto is sneller klaar en de conservator geeft een fooi.'; },
 };
 export const STAD_HULP_FOOI = 6;
+// Samen spelen (G11, #1460): dezelfde stophulp als de museumbus voor de andere ritten die bij een stop stilstaan. Een meespeler doet met E zijn deel
+// en de stop is in de helft van de tijd klaar, met een fooi; één keer per stop. tekst: wat de hulp is (de melding bij de bestuurder en de helper).
+const stopHulp = (klaar, tekst) => ({
+  kanHelpen: (s, h) => (s.at >= s.stops ? klaar : s.verteld === s.at ? 'Je helpt hier al.' : !((h.doelDist ?? 99) < 8) || (h.speed || 0) > 0.6 ? 'Help bij een stop, als het voertuig stilstaat.' : null),
+  helpen(s) { s.verteld = s.at; s.hulpTip = (s.hulpTip || 0) + STAD_HULP_FOOI; return tekst; },
+});
+const stopWacht = (s, n) => (s.verteld === s.at ? n / 2 : n);
 
 // 2. Suikerbieten: met de vrachtwagen en bietenoplegger laden bij de hoop en naar de fabriek
 // rijden zonder dat de lading van de kar valt (#976: geen bestelbusje meer).
@@ -89,7 +96,7 @@ const herstelploeg = {
   blurb: 'Een ploeg met stutmateriaal langs drie dorpen brengen',
   tagline: 'Geen wraak, geen ruzie: luister, help en drink een kop koffie.',
   intro: ['Stichting Dorpshuis Noord stuurt vandaag een herstelploeg langs drie dorpshuizen die een opknapbeurt krijgen.', 'Rijd zacht door de dorpen. Sta bij elk huis even stil en luister: dat is het werk.'],
-  init: (level) => ({ stops: 3, at: 0, wait: 0, trust: 100, limit: 15 - lvlK(level) * 2 }),
+  init: (level) => ({ stops: 3, at: 0, wait: 0, trust: 100, limit: 15 - lvlK(level) * 2, verteld: -1, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     if ((i.speed || 0) > s.limit) { s.trust = Math.max(0, s.trust - dt * 3); ev.push({ type: 'tehard' }); }
@@ -97,13 +104,15 @@ const herstelploeg = {
     if (s.trust <= 0) { ev.push({ type: 'fail', why: 'het dorp wil even niemand meer zien' }); return ev; }
     if (AT(i, 5, 0.5)) {
       s.wait += dt;
-      if (s.wait >= 4) { s.wait = 0; s.at++; ev.push({ type: 'gehoord', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
+      if (s.wait >= stopWacht(s, 4)) { s.wait = 0; s.at++; ev.push({ type: 'gehoord', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
     } else s.wait = 0;
     return ev;
   },
   result: (s) => s.at >= s.stops
-    ? pay(30 + s.stops * 12, s.trust > 85 ? 22 : s.trust > 60 ? 8 : 0, s.trust > 95, s.trust > 95 ? 'Drie dorpen, drie koppen koffie en geen klacht.' : 'De ploeg is overal geweest.')
+    ? pay(30 + s.stops * 12, (s.trust > 85 ? 22 : s.trust > 60 ? 8 : 0) + (s.hulpTip || 0), s.trust > 95, s.trust > 95 ? 'Drie dorpen, drie koppen koffie en geen klacht.' : 'De ploeg is overal geweest.')
     : pay(0, 0, false, 'De dorpen wachten nog.', true),
+  // Samen spelen (G11): een tweede ploeglid schenkt koffie en luistert mee
+  ...stopHulp('De dorpen zijn allemaal bezocht.', 'Het tweede ploeglid schenkt koffie en luistert mee: het dorp is sneller gerust en de voorman geeft een fooi.'),
 };
 
 // 4. Live bij Radio Noordkust: drie plekken, per plek een kort live-venster waarin de camerabus stil moet staan voor een scherp beeld.
@@ -113,14 +122,14 @@ const oogtv = {
   blurb: 'Een camerabus naar drie plekken rijden en live in beeld komen',
   tagline: 'Op de plek, stilstaan, en de verslaggever doet de rest.',
   intro: ['Radio Noordkust heeft een camerabus en een verslaggever zonder rijbewijs. Dat ben jij dus.', 'Op elke plek heb je een kort live-venster. Sta stil binnen de ring tot het beeld scherp is, en haal het venster.'],
-  init: (level) => ({ spots: 3, at: 0, focus: 0, window: 50 - lvlK(level) * 15, left: null, missed: 0, rig: 0 }),
+  init: (level) => ({ spots: 3, at: 0, focus: 0, window: 50 - lvlK(level) * 15, left: null, missed: 0, rig: 0, gericht: -1, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     if (s.left == null) s.left = s.window + 25;
     s.left -= dt;
     if (AT(i, 6, 0.4)) {
       s.focus += dt;
-      if (s.focus >= 3) {
+      if (s.focus >= (s.gericht === s.at ? 1.5 : 3)) {
         s.at++; s.focus = 0; s.left = null;
         ev.push({ type: 'live', n: s.at });
         if (s.at + s.missed >= s.spots) ev.push({ type: 'done' });
@@ -136,7 +145,10 @@ const oogtv = {
     return ev;
   },
   result: (s) => s.missed >= 2 ? pay(0, 0, false, 'Geen beeld, wel een lange bus.', true)
-    : pay(18 + s.at * 17, s.missed === 0 ? 24 : 0, s.missed === 0, s.missed === 0 ? 'Drie keer live, de verslaggever straalt.' : 'Twee keer live, één plek ging in de ruis.'),
+    : pay(18 + s.at * 17, (s.missed === 0 ? 24 : 0) + (s.hulpTip || 0), s.missed === 0, s.missed === 0 ? 'Drie keer live, de verslaggever straalt.' : 'Twee keer live, één plek ging in de ruis.'),
+  // Samen spelen (G11): een camerahulp richt op de plek mee; het beeld is in de helft van de tijd scherp
+  kanHelpen: (s, h) => (s.at + s.missed >= s.spots ? 'De uitzending is klaar.' : s.gericht === s.at ? 'De camera staat hier al goed.' : !((h.doelDist ?? 99) < 8) || (h.speed || 0) > 0.6 ? 'Richt de camera als de bus op de plek stilstaat.' : null),
+  helpen(s) { s.gericht = s.at; s.hulpTip = (s.hulpTip || 0) + STAD_HULP_FOOI; return 'De camerahulp richt mee: het beeld is sneller scherp en de verslaggever geeft een fooi.'; },
 };
 
 // 6. Kliniek Van der Meden: de zachte missie. Een verzonnen rusthuis voor overspannen influencers krijgt
@@ -147,7 +159,7 @@ const vandermeden = {
   blurb: 'Kussens en thee zo zacht naar de kliniek rijden dat niets rammelt',
   tagline: 'Alles wat rammelt, belandt in de klachtenbrief van de kliniek.',
   intro: ['Kliniek Van der Meden is een rusthuis voor overspannen influencers. Elke harde knal kost daar een weekend aan rust.', 'Rijd zacht en rem langzaam. Bij elke poort even stilstaan tot de portier knikt.'],
-  init: (level) => ({ stops: 2, at: 0, wait: 0, rust: 100, limit: 12 - lvlK(level) * 2 }),
+  init: (level) => ({ stops: 2, at: 0, wait: 0, rust: 100, limit: 12 - lvlK(level) * 2, verteld: -1, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     if ((i.speed || 0) > s.limit) { s.rust = Math.max(0, s.rust - dt * 3); ev.push({ type: 'rammel' }); }
@@ -156,13 +168,15 @@ const vandermeden = {
     if (s.rust <= 0) { ev.push({ type: 'fail', why: 'de kliniek stuurt de bus terug: te veel geluid' }); return ev; }
     if (AT(i, 5, 0.4)) {
       s.wait += dt;
-      if (s.wait >= 3) { s.wait = 0; s.at++; ev.push({ type: 'knik', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
+      if (s.wait >= stopWacht(s, 3)) { s.wait = 0; s.at++; ev.push({ type: 'knik', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
     } else s.wait = 0;
     return ev;
   },
   result: (s) => s.at >= s.stops
-    ? pay(32 + s.stops * 12, s.rust > 85 ? 22 : s.rust > 60 ? 8 : 0, s.rust > 95, s.rust > 95 ? 'Muisstil afgeleverd, de portier knikt twee keer.' : 'Afgeleverd, met wat rammel.')
+    ? pay(32 + s.stops * 12, (s.rust > 85 ? 22 : s.rust > 60 ? 8 : 0) + (s.hulpTip || 0), s.rust > 95, s.rust > 95 ? 'Muisstil afgeleverd, de portier knikt twee keer.' : 'Afgeleverd, met wat rammel.')
     : pay(0, 0, false, 'De pakketten staan nog in de bus.', true),
+  // Samen spelen (G11): een sjouwer draagt de pakketten zacht naar de poort
+  ...stopHulp('Alles is afgeleverd.', 'De sjouwer draagt de kussens zacht naar binnen: de portier knikt sneller en de kliniek geeft een fooi.'),
 };
 
 // 7. Cabaretgeluid bij de Schouwburg: een geluidswagen langs drie hoeken van het plein, waar de Friese cabaretier
@@ -173,7 +187,7 @@ const schouwburg = {
   blurb: 'Een geluidswagen op drie plekken rond de Schouwburg laten klinken',
   tagline: 'Een Friese grap moet je laten landen: stilstaan, wachten en dan pas het volume.',
   intro: ['Cabaret Noordhoek wil dat de Friese avond in de Schouwburg al op het plein te horen is. Jij rijdt de geluidswagen.', 'Sta bij elke hoek even stil tot de grap geland is. Rij rustig: de portier kijkt mee en noteert elke klacht.'],
-  init: (level) => ({ stops: 3, at: 0, wait: 0, klacht: 0, hard: 0, limit: 13 - lvlK(level) * 2 }),
+  init: (level) => ({ stops: 3, at: 0, wait: 0, klacht: 0, hard: 0, limit: 13 - lvlK(level) * 2, verteld: -1, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     if ((i.speed || 0) > s.limit) {
@@ -183,13 +197,15 @@ const schouwburg = {
     if (s.klacht >= 3) { ev.push({ type: 'fail', why: 'drie klachten van de portier: de wagen mag niet meer op het plein' }); return ev; }
     if (AT(i, 5, 0.5)) {
       s.wait += dt;
-      if (s.wait >= 3) { s.wait = 0; s.at++; ev.push({ type: 'grap', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
+      if (s.wait >= stopWacht(s, 3)) { s.wait = 0; s.at++; ev.push({ type: 'grap', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
     } else s.wait = 0;
     return ev;
   },
   result: (s) => s.at >= s.stops
-    ? pay(30 + s.stops * 13, s.klacht === 0 ? 22 : 0, s.klacht === 0, s.klacht === 0 ? 'Drie keer raak, de portier lacht mee.' : `Drie grappen geland, ${s.klacht} klacht${s.klacht > 1 ? 'en' : ''} van de portier.`)
+    ? pay(30 + s.stops * 13, (s.klacht === 0 ? 22 : 0) + (s.hulpTip || 0), s.klacht === 0, s.klacht === 0 ? 'Drie keer raak, de portier lacht mee.' : `Drie grappen geland, ${s.klacht} klacht${s.klacht > 1 ? 'en' : ''} van de portier.`)
     : pay(0, 0, false, 'Het plein bleef stil.', true),
+  // Samen spelen (G11): een geluidsman zet het geluid bij elke hoek goed
+  ...stopHulp('Alle grappen zijn geland.', 'De geluidsman zet het geluid goed: de grap landt sneller en de cabaretier geeft een fooi.'),
 };
 
 // 8. Bernhards karretje: Bernhard (verzonnen, zie keuzewerk.js) laat zijn karretje met verhalen naar twee bankjes rijden.
@@ -200,7 +216,7 @@ const bernardrit = {
   blurb: 'Bernhards karretje met verhalen rustig naar twee bankjes rijden',
   tagline: 'Een karretje vol verhalen: wie te hard rijdt, mist de helft.',
   intro: ['Bernhard, de verzonnen man met het karretje en de ene grote paraplu, heeft een lift nodig naar twee bankjes in de schaduw.', 'Rij zacht, de verhalen vallen er zo af. Bij elk bankje even blijven staan en luisteren.'],
-  init: (level) => ({ stops: 2, at: 0, wait: 0, verhalen: 100, limit: 10 - lvlK(level) * 2 }),
+  init: (level) => ({ stops: 2, at: 0, wait: 0, verhalen: 100, limit: 10 - lvlK(level) * 2, verteld: -1, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     if ((i.speed || 0) > s.limit) { s.verhalen = Math.max(0, s.verhalen - dt * 3); ev.push({ type: 'verhaal' }); }
@@ -208,13 +224,15 @@ const bernardrit = {
     if (s.verhalen <= 0) { ev.push({ type: 'fail', why: 'alle verhalen vielen van het karretje' }); return ev; }
     if (AT(i, 5, 0.4)) {
       s.wait += dt;
-      if (s.wait >= 4) { s.wait = 0; s.at++; ev.push({ type: 'luister', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
+      if (s.wait >= stopWacht(s, 4)) { s.wait = 0; s.at++; ev.push({ type: 'luister', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
     } else s.wait = 0;
     return ev;
   },
   result: (s) => s.at >= s.stops
-    ? pay(28 + s.stops * 12, s.verhalen > 85 ? 20 : s.verhalen > 60 ? 8 : 0, s.verhalen > 95, s.verhalen > 95 ? 'Alle verhalen heelhuids aangekomen, de paraplu gaat open.' : 'Bij de bankjes, met een paar verhalen minder.')
+    ? pay(28 + s.stops * 12, (s.verhalen > 85 ? 20 : s.verhalen > 60 ? 8 : 0) + (s.hulpTip || 0), s.verhalen > 95, s.verhalen > 95 ? 'Alle verhalen heelhuids aangekomen, de paraplu gaat open.' : 'Bij de bankjes, met een paar verhalen minder.')
     : pay(0, 0, false, 'Het karretje staat nog bij de gracht.', true),
+  // Samen spelen (G11): een luisteraar luistert bij elk bankje mee met Bernhard
+  ...stopHulp('Bernhard heeft alles verteld.', 'De luisteraar luistert mee met Bernhard: het verhaal is sneller verteld en hij geeft een fooi.'),
 };
 
 // 5. Rave in het Telefoonhuis: te voet het volume regelen. Te zacht en de zaal loopt leeg, te hard en de buren bellen.
@@ -236,7 +254,7 @@ const telefoonrave = {
   blurb: 'Het geluid regelen van een rave in een oud kantoor',
   tagline: 'Niet te zacht, niet te hard: de zaal en de buren hebben allebei een mening.',
   intro: ['In het oude Telefoonhuis is een rave. De geluidsman is ziek, dus jij staat aan de knoppen.', 'Pijl omhoog of 3 is harder, pijl omlaag of 1 zachter. Blijf in de groene band van het moment: de zaal wil volume, de buren willen slapen.'],
-  init: () => ({ t: 0, vol: 5, mood: 100, annoy: 0, complaints: 0, inBand: 0, over: 0 }),
+  init: () => ({ t: 0, vol: 5, mood: 100, annoy: 0, complaints: 0, inBand: 0, over: 0, gesust: 0, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     s.t += dt;
@@ -253,8 +271,12 @@ const telefoonrave = {
     return ev;
   },
   result: (s) => (s.mood <= 0 || s.complaints >= 3) ? pay(0, 0, false, 'De avond is geen succes.', true)
-    : pay(20 + s.inBand * 0.7, s.complaints === 0 && s.mood > 70 ? 24 : 0, s.complaints === 0 && s.mood > 85, s.complaints === 0 ? 'Het geluid zat goed, de buren sliepen door.' : `Feest gered, ${s.complaints} klacht${s.complaints > 1 ? 'en' : ''} van de buren.`),
+    : pay(20 + s.inBand * 0.7, (s.complaints === 0 && s.mood > 70 ? 24 : 0) + (s.hulpTip || 0), s.complaints === 0 && s.mood > 85, s.complaints === 0 ? 'Het geluid zat goed, de buren sliepen door.' : `Feest gered, ${s.complaints} klacht${s.complaints > 1 ? 'en' : ''} van de buren.`),
+  // Samen spelen (G11): een tweede geluidsman praat de buren om als het te hard staat; twee keer per avond
+  kanHelpen: (s) => (s.gesust >= RAVE_SUSSEN ? 'De buren zijn al twee keer gerustgesteld.' : s.vol <= raveBand(s.t).hi ? 'Het geluid zit goed: de buren slapen.' : null),
+  helpen(s) { s.annoy = 0; s.gesust++; s.hulpTip = (s.hulpTip || 0) + STAD_HULP_FOOI; return 'De tweede geluidsman praat de buren om: de klacht blijft uit en de organisator geeft een fooi.'; },
 };
+export const RAVE_SUSSEN = 2;
 
 export const STAD_MISSIES = [museumbus, suikerbieten, herstelploeg, oogtv, telefoonrave, vandermeden, schouwburg, bernardrit];
 export const STAD_MISSIE_IDS = STAD_MISSIES.map((m) => m.id);

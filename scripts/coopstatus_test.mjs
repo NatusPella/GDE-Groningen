@@ -67,7 +67,7 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen werken, de busse
   // #492: de vrachtbijbaan werkt samen met een bijrijder; de status volgt de regel in coopbijbaan.js
   assert.equal(BIJBAAN_REGELS.vracht.rol, 'bijrijder');
   assert.equal(S.samenStatus('bijbaan', 'vracht'), 'werkt');
-  for (const id of ['boa']) assert.equal(S.samenStatus('bijbaan', id), 'nee', id);
+  for (const id of ['boa', 'fietsdepot', 'herstelploeg', 'oogtv', 'telefoonrave']) assert.equal(S.samenStatus('bijbaan', id), 'werkt', id + ' (G11)');
   // #819: de ontspannen rondvaart is een passagiersrol en werkt samen
   assert.equal(S.samenStatus('bijbaan', 'rondvaarttour'), 'werkt');
   assert.equal(BIJBAAN_REGELS.rondvaarttour.rol, 'passagier');
@@ -224,7 +224,7 @@ t('twee of meer spelers: nee grijs, deels met markering, werkt niets; de start m
     for (const [soort, id] of [['activiteit', 'discgolf'], ['bijbaan', 'taxi'], ['stap', 'goto'], ['minigame', 'padel']]) assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
   }
   const w = samen();
-  const r = S.waarschuwVoorStart(w, 'bijbaan', 'boa');
+  const r = S.waarschuwVoorStart(w, 'bijbaan', 'bestaatniet');
   assert.equal(r.status, 'nee');
   assert.deepEqual(w.meldingen, ['Dit kan alleen in je eigen spel; samen kan hengelen, boeren of pannenkoeken bakken.']);
   assert.equal(S.waarschuwVoorStart(w, 'bijbaan', 'taxi'), null);

@@ -309,7 +309,7 @@
   },
   {
    "id": "bijbanen",
-   "naam": "Bijbanen (taxi, bezorgen, krantenwijk, vracht, rondvaart, veer, rechtbank)",
+   "naam": "Bijbanen (taxi, bezorgen, krantenwijk, vracht, rondvaart, veer, rechtbank, stadsritten, fietsdepot, BOA)",
    "groep": "Werk en vermaak",
    "modules": [
     "sidejob*",
@@ -340,7 +340,8 @@
     "scripts/sidejobpack_test.mjs",
     "scripts/sidejobfeel_test.mjs",
     "scripts/coop/deliveryteam_test.mjs",
-    "scripts/coopmeedoen_test.mjs"
+    "scripts/coopmeedoen_test.mjs",
+    "scripts/multiplayer_stadsrollen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

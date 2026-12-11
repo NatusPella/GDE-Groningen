@@ -84,7 +84,10 @@ const BIJBAAN = {
   balenrit: WERKT, melkrit: WERKT, schoolrit: WERKT, berging: WERKT, taxinacht: WERKT, fietssoep: WERKT,
   binnenvaart: WERKT, // #1376: De Drie Zusters; een gast is bemanning (dekhulp aan de kade, gids onder het varen)
   rondvaarttour: WERKT, // #819: de ontspannen tour is een passagiersrol; de fooi wordt gedeeld
-  boa: NEE, fietsdepot: NEE,
+  // G11 (#1460): een tweede BOA leest mee (E bij de overtreder), een tweede handhaver kalmeert een boze fietseigenaar (E); elk met een fooi
+  boa: WERKT, fietsdepot: WERKT,
+  // G11 (#1460): de stadsritten uit stadmissies.js met een stophulp (tweede ploeglid, camerahulp, sjouwer, geluidsman, luisteraar) en de rave (tweede geluidsman)
+  herstelploeg: WERKT, oogtv: WERKT, vandermeden: WERKT, schouwburg: WERKT, bernardrit: WERKT, telefoonrave: WERKT,
   // S4b (#1481): elk met een eigen rol voor een gast (tweede sjouwer, bijrijder die meelaadt, rondleider, uitkijk en bootsman, collega bij de bezoeker)
   verhuizing: WERKT, suikerbieten: WERKT, museumbus: WERKT, zeeschipwad: WERKT, zeeschipeems: WERKT,
   studiestaat: WERKT, vigilantia: WERKT, promotie: WERKT, kamerkoning: WERKT, wolkenhal: WERKT, helix: WERKT, niemeyer: WERKT, bernard: WERKT, energielabel: WERKT,
