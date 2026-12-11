@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { decodePng, encodePng, vergelijk } from './lib/pngdiff.mjs';
 import os from 'node:os';
-import { GROEPEN, SCHERMEN, FORMATEN, MODI, ROOT, REFERENTIEMAP, MANIFEST_BESTAND, laadManifest, sha256, bestandsnaam, ontleed, zetRustigNaast, vergelijkMappen, ververs } from './ui/beeldregressie.mjs';
+import { GROEPEN, SCHERMEN, FORMATEN, MODI, ROOT, REFERENTIEMAP, MANIFEST_BESTAND, laadManifest, sha256, bestandsnaam, ontleed, zetRustigNaast, vergelijkMappen, ververs, ssimDrempel, STANDAARD_SSIM } from './ui/beeldregressie.mjs';
 
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const beeld = (w, h, f) => { const data = Buffer.alloc(w * h * 4); for (let i = 0; i < w * h; i++) { const [r, g, b] = f(i % w, Math.floor(i / w)); data[i * 4] = r; data[i * 4 + 1] = g; data[i * 4 + 2] = b; data[i * 4 + 3] = 255; } return { w, h, data }; };
@@ -116,4 +116,22 @@ const sets = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/release/visual-
 const set = sets.find((x) => x.naam === 'beeldregressie');
 ok(set && set.streng === true && set.script === 'scripts/ui/beeldregressie.mjs' && set.args.some((x) => x.includes('3840x2160')) && set.args.some((x) => x.includes('rustig')), 'visual-sets.json draait de beeldregressie streng in drie formaten en beide standen');
 ok(/set\.streng/.test(fs.readFileSync(path.join(ROOT, 'scripts/release_gate.mjs'), 'utf8')), 'release_gate laat een strenge set bij afwijking falen');
+// perceptueel oordeel (F4f #1460): SSIM met de drempel van de groep, zoals de camerapunten
+ok(ssimDrempel('menu-garage').minSsim === 0.98 && ssimDrempel('moment-wanted').minSsim === 0.95 && ssimDrempel('hud-voet') === STANDAARD_SSIM, 'een SSIM-drempel per groep, anders de standaard');
+{
+  const t2 = path.join(ROOT, '.beeldregressie', 'test-ssim-' + process.pid), u = path.join(t2, 'uit'), r = path.join(t2, 'ref');
+  try {
+    const groot = (f) => beeld(256, 160, f);
+    const basis = groot((x, y) => [(x * 3) & 255, (y * 5) & 255, ((x ^ y) * 7) & 255]);
+    schrijf(r, '1280x800-menu-garage.png', basis); schrijf(u, '1280x800-menu-garage.png', groot((x, y) => [((x * 3) & 255) + (x % 2), (y * 5) & 255, ((x ^ y) * 7) & 255]));
+    schrijf(r, '1280x800-menu-todo.png', basis); schrijf(u, '1280x800-menu-todo.png', groot((x, y) => (x < 128 ? [255, 255, 255] : [(x * 3) & 255, (y * 5) & 255, ((x ^ y) * 7) & 255])));
+    const pr = vergelijkMappen(u, r, { perceptueel: true, diffMap: path.join(t2, 'diff') });
+    const rij = (n) => pr.rijen.find((x) => x.bestand.includes(n));
+    ok(rij('menu-garage').staat === 'gelijk' && rij('menu-garage').ssim > 0.98, 'een klein ruisverschil valt binnen de SSIM-drempel');
+    ok(rij('menu-todo').staat === 'afwijking' && /SSIM/.test(rij('menu-todo').reden) && fs.existsSync(path.join(t2, 'diff', '1280x800-menu-todo.png')), 'een half wit scherm is een afwijking, met reden en diffbeeld');
+  } finally { fs.rmSync(t2, { recursive: true, force: true }); }
+}
+ok(fs.readFileSync(path.join(ROOT, 'scripts/ui/beeldregressie.mjs'), 'utf8').includes("perceptueel: !vlag('pixel')"), 'de opdrachtregel oordeelt standaard perceptueel, --pixel zoals vroeger');
+const sc = fs.readFileSync(path.join(ROOT, 'scripts/ui/beeldregressie_scenes.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'scripts/ui/beeldregressie_momenten_scenes.js'), 'utf8');
+ok(sc.split('const houd = await vastZet()').length === 3 && (sc.match(/homeSpawnPoint/g) || []).length === 2 && (sc.match(/'cameraOverride'/g) || []).length === 2, 'beide scenebestanden bevriezen de wereld: vaste plek thuis, klok, camera');
 console.log(`beeldregressie_test: ${n} controles ok`);

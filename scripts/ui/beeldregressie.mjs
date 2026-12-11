@@ -5,6 +5,7 @@
 //   node scripts/ui/beeldregressie.mjs --ververs [--only=a,b]        zet de beelden uit de uitvoermap als nieuwe referentie
 // Opties: --uit=<map> (standaard .beeldregressie/uit), --tolerantie=<0..255 per kanaal, standaard 8>,
 //   --drempel=<aandeel afwijkende pixels, standaard 0.005>, --streng (een ontbrekende referentie telt als fout).
+//   Standaard is het oordeel perceptueel (SSIM en slechte blokken, drempel per groep: ssimDrempel); --pixel gebruikt tolerantie en drempel.
 // Referenties staan als <formaat>-<scherm>.png (vol) en <formaat>-<scherm>--rustig.png (Rustig drukwerk) BUITEN git, net als de
 // camerapunten (scripts/kwaliteit/beeldregressie.mjs): --ref=<map>, anders GDE_BEELDREF_SCHERMEN, anders ~/gde-beeldreferentie/schermen/
 // (60 PNG's, waarvan 20 in 4K: te groot voor een publieke repo). Welke referentie goedgekeurd is, staat WEL in git:
@@ -20,6 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePng, encodePng, vergelijk } from '../lib/pngdiff.mjs';
+import { vergelijkPerceptueel, oordeel, diffBeeld } from '../kwaliteit/perceptdiff.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..', '..');
@@ -35,14 +37,19 @@ export const RUSTIG_ACHTERVOEGSEL = '--rustig';
 // Elke groep is een scenebestand dat per scherm een [capture] <naam> maakt (ui_shots.mjs noemt het bestand <formaat>-<naam>.png).
 // De eerste set is klein (vijf schermen); de rest staat klaar zodat de lijst met een vlag kan groeien.
 export const GROEPEN = [
-  { id: 'eerste-set', scenes: 'scripts/ui/beeldregressie_scenes.js', schermen: ['menu-garage', 'menu-todo', 'menu-verhaal', 'menu-telefoon', 'samen-hub'], eerste: true },
-  { id: 'momenten', scenes: 'scripts/ui/beeldregressie_momenten_scenes.js', schermen: ['moment-geslaagd', 'moment-mislukt', 'moment-opgepakt', 'moment-gebied', 'moment-wanted'] },
+  { id: 'eerste-set', scenes: 'scripts/ui/beeldregressie_scenes.js', schermen: ['menu-garage', 'menu-todo', 'menu-verhaal', 'menu-telefoon', 'samen-hub'], eerste: true, ssim: { minSsim: 0.98, maxSlecht: 0.03 } },
+  { id: 'momenten', scenes: 'scripts/ui/beeldregressie_momenten_scenes.js', schermen: ['moment-geslaagd', 'moment-mislukt', 'moment-opgepakt', 'moment-gebied', 'moment-wanted'], ssim: { minSsim: 0.95, maxSlecht: 0.06 } },
   { id: 'afronding', scenes: 'scripts/ui/ds_afronding_scenes.js', schermen: ['spullen', 'loopbaan', 'veroverd', 'controls', 'samenkeuze', 'samen-starten-consent', 'telefoon-bericht', 'telefoon-nieuws', 'bord-discgolf', 'bord-kartbaan', 'bord-skatepark', 'bord-stopvenster', 'winkel', 'laadscherm'] },
   { id: 'hud', scenes: 'scripts/ui/shots_scenes.js', schermen: ['hud-voet', 'hud-gezocht', 'hud-trein'] },
   { id: 'kaart', scenes: 'scripts/ui/menukaart_scenes.js', schermen: ['kaart-uitleg', 'kaart-na'] },
   { id: 'samen-gast', scenes: 'scripts/ui/spelers_scenes.js', schermen: ['wachtkamer-host', 'wachtkamer-gast', 'spelers-tab-gast', 'tab-lijst'] },
 ];
 export const SCHERMEN = GROEPEN.flatMap((g) => g.schermen.map((naam) => ({ naam, groep: g.id, scenes: g.scenes })));
+// Perceptuele drempel per scherm (F4f #1460), zoals de camerapunten (scripts/kwaliteit/perceptdiff.mjs): SSIM en het aandeel slechte blokken.
+// Gemeten ruis tussen twee runs op 1920x1080: menu's SSIM >= 0,993 en <= 1% slechte blokken, momenten >= 0,975 en <= 3% (de grondpijl
+// pulseert en de stempel dimt de wereld op de wandklok). De drempels laten daar ongeveer de helft marge boven.
+export const STANDAARD_SSIM = Object.freeze({ minSsim: 0.97, maxSlecht: 0.03 });
+export const ssimDrempel = (scherm) => { const s = SCHERMEN.find((x) => x.naam === scherm); const g = s && GROEPEN.find((x) => x.id === s.groep); return (g && g.ssim) || STANDAARD_SSIM; };
 
 export const bestandsnaam = (formaat, scherm, modus = 'vol') => `${formaat}-${scherm}${modus === 'rustig' ? RUSTIG_ACHTERVOEGSEL : ''}.png`;
 
@@ -55,7 +62,7 @@ export function ontleed(f) {
 /** Vergelijkt alle bestanden <formaat>-<scherm>.png in `uit` met `ref`. Geeft { rijen, afwijkend, ontbreekt, nieuw, fouten }.
  * manifest (beeldreferenties.json): een referentie met een andere sha256 dan de goedgekeurde is een fout; ontbreekt een goedgekeurde
  * referentie op deze machine, dan zegt de rij dat (staat geen-referentie, met reden). */
-export function vergelijkMappen(uit, ref, { tolerantie = 8, drempel = 0.005, diffMap = null, alleen = null, manifest = null } = {}) {
+export function vergelijkMappen(uit, ref, { tolerantie = 8, drempel = 0.005, diffMap = null, alleen = null, manifest = null, perceptueel = false } = {}) {
   const rijen = [];
   const namen = fs.existsSync(uit) ? fs.readdirSync(uit).filter((f) => ontleed(f)) : [];
   for (const f of namen.sort()) {
@@ -66,6 +73,14 @@ export function vergelijkMappen(uit, ref, { tolerantie = 8, drempel = 0.005, dif
     if (!fs.existsSync(refPad)) { rijen.push({ bestand: f, staat: 'geen-referentie', ...(goed ? { reden: `de goedgekeurde referentie (${goed.datum}, sha256 ${goed.sha256.slice(0, 10)}) ontbreekt op deze machine` } : {}) }); continue; }
     const refBuf = fs.readFileSync(refPad);
     if (goed && goed.sha256 !== sha256(refBuf)) { rijen.push({ bestand: f, staat: 'fout', reden: `de referentie is niet de goedgekeurde (sha256 wijkt af van beeldreferenties.json, ${goed.datum})` }); continue; }
+    if (perceptueel) { // SSIM per blok (perceptdiff.mjs) met de drempel van het scherm, zoals de camerapunten
+      const nieuwImg = decodePng(fs.readFileSync(path.join(uit, f)));
+      const pr = vergelijkPerceptueel(decodePng(refBuf), nieuwImg);
+      const o = oordeel(pr, ssimDrempel(scherm));
+      if (!o.ok && diffMap && pr.kaart) { fs.mkdirSync(diffMap, { recursive: true }); fs.writeFileSync(path.join(diffMap, f), encodePng(diffBeeld(nieuwImg, pr))); }
+      rijen.push({ bestand: f, staat: o.ok ? 'gelijk' : 'afwijking', ssim: +pr.ssim.toFixed(4), aandeelSlecht: +pr.aandeelSlecht.toFixed(4), gelijkMaat: pr.gelijkMaat, ...(o.ok ? {} : { reden: o.redenen.join('; ') }) });
+      continue;
+    }
     const r = vergelijk(decodePng(refBuf), decodePng(fs.readFileSync(path.join(uit, f))), { tolerantie, maakDiff: !!diffMap });
     const slecht = r.aandeel > drempel;
     if (slecht && r.diff && diffMap) { fs.mkdirSync(diffMap, { recursive: true }); fs.writeFileSync(path.join(diffMap, f), encodePng(r.diff)); }
@@ -154,8 +169,9 @@ function main() {
     return gezet.length ? 0 : 1;
   }
   if (vlag('vergelijk') || vlag('run')) {
-    const res = vergelijkMappen(uit, refMap, { tolerantie, drempel, diffMap: uit + '-diff', alleen, manifest: laadManifest() });
-    for (const r of res.rijen) console.log(`${r.staat === 'gelijk' ? 'ok      ' : r.staat === 'afwijking' ? 'AFWIJKT ' : r.staat === 'fout' ? 'FOUT    ' : 'nieuw    '} ${r.bestand}${r.aandeel !== undefined ? ` (${(r.aandeel * 100).toFixed(2)}% van de pixels${r.gelijkMaat === false ? ', ander formaat' : ''})` : ` (${r.reden || 'geen referentie; maak er een met --ververs'})`}`);
+    // standaard perceptueel (SSIM, drempel per groep); --pixel vergelijkt zoals vroeger per pixel (--tolerantie, --drempel)
+    const res = vergelijkMappen(uit, refMap, { tolerantie, drempel, diffMap: uit + '-diff', alleen, manifest: laadManifest(), perceptueel: !vlag('pixel') });
+    for (const r of res.rijen) console.log(`${r.staat === 'gelijk' ? 'ok      ' : r.staat === 'afwijking' ? 'AFWIJKT ' : r.staat === 'fout' ? 'FOUT    ' : 'nieuw    '} ${r.bestand}${r.ssim !== undefined ? ` (SSIM ${r.ssim}, ${(r.aandeelSlecht * 100).toFixed(1)}% slechte blokken${r.reden ? ': ' + r.reden : ''})` : ''}${r.aandeel !== undefined ? ` (${(r.aandeel * 100).toFixed(2)}% van de pixels${r.gelijkMaat === false ? ', ander formaat' : ''})` : ` (${r.reden || 'geen referentie; maak er een met --ververs'})`}`);
     for (const f of res.ontbreekt) console.log('ONTBREEKT ' + f + ' (referentie zonder nieuw beeld)');
     console.log(`${res.rijen.length} beelden, ${res.afwijkend} afwijkend, ${res.fouten} fout, ${res.nieuw} zonder referentie, ${res.ontbreekt.length} ontbrekend (referenties: ${refMap})`);
     return res.afwijkend || res.fouten || res.ontbreekt.length || (vlag('streng') && res.nieuw) ? 1 : 0;
