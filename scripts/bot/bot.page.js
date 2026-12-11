@@ -277,7 +277,22 @@ function plan(s, mode, tgt) {
 function rivalInfo(s) {
   const r = (world.vehicles || []).find((v) => v.chaseTarget && !v.wrecked);
   if (!r) return null;
-  return { d: Math.round(Math.hypot(r.x - s.player.x, r.y - s.player.y)), doel: s.target ? Math.round(Math.hypot(r.x - s.target.x, r.y - s.target.y)) : null, v: Math.round(Math.abs(r.speed || 0) * 10) / 10, cruise: r.aiOpts ? Math.round((r.aiOpts.cruise || 0) * 10) / 10 : null, papier: !!r.offstage };
+  return { d: Math.round(Math.hypot(r.x - s.player.x, r.y - s.player.y)), doel: s.target ? Math.round(Math.hypot(r.x - s.target.x, r.y - s.target.y)) : null, v: Math.round(Math.abs(r.speed || 0) * 10) / 10, cruise: r.aiOpts ? Math.round((r.aiOpts.cruise || 0) * 10) / 10 : null, papier: !!r.offstage,
+    // why the AI holds it (traffic.js v._why: queue, light, walker, yield), its road and what drives in front of it
+    ...(r.offstage ? {} : { waarom: r._why || null, weg: r.road ? (r.road.name || r.road.type) + ' ' + (r.road.width || '?') + ' m' : null, plan: r.plan ? r.plan.length : null, kruip: (world.time || 0) < (r.creepUntil || 0), voor: leaderOf(r) }) };
+}
+
+// the nearest vehicle or walker within 20 m in front of v (for the log of the rival)
+function leaderOf(v) {
+  const c = Math.cos(v.angle), s = Math.sin(v.angle);
+  let best = null;
+  for (const q of [...(world.vehicles || []), ...(world.pedestrians || [])]) {
+    if (q === v || q.wrecked || q.state === 'dead') continue;
+    const dx = q.x - v.x, dy = q.y - v.y, f = dx * c + dy * s, l = -dx * s + dy * c;
+    if (f < 0 || f > 20 || Math.abs(l) > 3) continue;
+    if (!best || f < best.f) best = { f: Math.round(f), l: Math.round(l * 10) / 10, k: q.driver === 'player' ? 'speler' : q.kind || (q.model && q.model.name) || (world.pedestrians.includes(q) ? 'voetganger' : 'voertuig'), v: Math.round(Math.abs(q.speed || 0) * 10) / 10, geparkeerd: !!q.parked };
+  }
+  return best;
 }
 
 // what stands in the lane of a car at `me` that is chasing `tgt`: walkers, cyclists and moving traffic within 30 m (not the car it chases)
@@ -396,10 +411,12 @@ function steerTowards(s, mode, tgt, stopAt, top = 24, stopR = null, direct0 = fa
       const own = player.inVehicle;
       const vs = (world.vehicles || []).filter((v) => v !== own && !v.wrecked && !v.sinking && !(v.parked && !(Math.abs(v.speed || 0) > 0.5)) && Math.hypot(v.x - me.x, v.y - me.y) < 130);
       pass = L.passAim(car, aim, vs, { want: top, dry, keep: mem.passV || null });
+      const nieuw = pass.passing && pass.passing !== mem.passV;
       mem.passV = pass.passing;
       if (pass.passing) aim = pass.aim;
       const pk = pass.passing ? 'inhalen' : pass.blocked || '';
-      if (pk !== (mem.passK || '')) { mem.passK = pk; if (pk) B.log('inhalen', { wat: pk, rivaal: !!(pass.passing && pass.passing.chaseTarget), v: Math.round((car.speed || 0) * 10) / 10, x: Math.round(me.x), y: Math.round(me.y) }); }
+      // one line per vehicle passed or per new reason to wait (not per frame)
+      if (nieuw || (pk !== (mem.passK || '') && pk !== 'inhalen')) { mem.passK = pk; if (pk) B.log('inhalen', { wat: pk, rivaal: !!(pass.passing && pass.passing.chaseTarget), v: Math.round((car.speed || 0) * 10) / 10, x: Math.round(me.x), y: Math.round(me.y) }); }
     }
     const curve = avoid && follower ? L.curveCap(follower.pts, follower.i, car) : null;
     const water = mode === 'drive' && !s.player.vehicle.boat && !CFG.zonderWater ? waterAhead(car) : [];

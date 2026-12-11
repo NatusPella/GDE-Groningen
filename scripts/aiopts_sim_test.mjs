@@ -5,7 +5,7 @@
 // echte spawn van de missie, en kijkt per geval: komt hij bij zijn doel, rijdt hij niet door een gebouw of door het water, blijft hij
 // niet hangen, en eindigt de stap (ook als de speler niets doet).
 //   node scripts/aiopts_sim_test.mjs                       (zonder game/world met de provincie: SKIP)
-//   GDE_PREBUILT_WORLD=<map met index-provincie.json> node scripts/aiopts_sim_test.mjs [--verbose] [--alleen=m07,h18,m14rond,m14,m14stevig,m14traag,m23,amb]
+//   GDE_PREBUILT_WORLD=<map met index-provincie.json> node scripts/aiopts_sim_test.mjs [--verbose] [--alleen=m07,h18,m14rond,m14,m14stevig,m14traag,m14blok,m23,amb]
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
@@ -360,6 +360,45 @@ await t('m14traag', 'M14 De dijk, Normaal, speler rijdt traag (rond 10 m/s gemid
   const gem = r.speler ? r.len / r.speler : 0;
   log(`${fmtM(r.m)}; speler ${tijd(r.speler)} (gemiddeld ${gem.toFixed(1)} m/s, top ${M14_TRAAG_TOP}), racer ${tijd(r.rivaal)}, elastiek gemiddeld ${r.deel.toFixed(2)}`);
   assert.ok(r.rivaal != null && (r.speler == null || r.rivaal < r.speler), 'wie traag rijdt verliest: het elastiek maakt hem geen slak');
+});
+
+// F4k (#1460): in Electron bleef de trekker-limo op de Bredeweg voor altijd achter een stilstaande auto in zijn baan staan (een
+// aangereden of achtergelaten auto zonder weg), op 200 m van een speler die niets deed: dichtbij gaat hij niet op papier, en een
+// voertuig van een missie (chase) liet resolveDeadlocks over, dus haalde het een obstakel nooit in. Wie niets deed, verloor nooit.
+await t('m14blok', 'M14 De dijk, een stilstaande auto in de baan van de limo, speler doet niets dichtbij: de limo haalt hem in', async () => {
+  reseed(34);
+  const defs = buildNieuwDefs({ map, walk, drive });
+  const def = defs.find((d) => d.label === 'De dijk');
+  const st = def.stages.find((q) => q.kind === 'chase' && q.race);
+  await laad([[def.start.x, def.start.y]], 900);
+  def.start = { ...roadSpot(map, def.start.x, def.start.y, true) };
+  const world = nieuweWereld(def.start.x, def.start.y);
+  const pv = V.spawnVehicleOnRoad(map, def.start.road, false, () => 0.5, false, false, def.start, false, null);
+  spelerInAuto(world, pv);
+  world.player.x = pv.x; world.player.y = pv.y;
+  const rv = M.spawnChaseVehicle(world, def, st);
+  assert.ok(rv, 'de racer staat er');
+  // eerst een paar seconden rijden: dan ligt zijn weg vast
+  for (let tt = 0; tt < 4; tt += DT) { world.time = tt; rijSpeler(world, pv, DT, null); stap(world, DT); }
+  const a = rv.angle, ahead = map.nearestRoadPoint(rv.x + Math.cos(a) * 70, rv.y + Math.sin(a) * 70, 30, true);
+  assert.ok(ahead && ahead.road, 'een weg voor de limo');
+  const blok = V.spawnVehicleOnRoad(map, ahead.road, false, () => 0.5, false, false, { ...ahead, angle: a }, false, null);
+  // in de rechterbaan (zoals de auto die in Electron voor de limo stond, 1,5 tot 2,8 m rechts van hem)
+  blok.x = ahead.x - Math.sin(a) * 1.5; blok.y = ahead.y + Math.cos(a) * 1.5; blok.angle = a; blok.road = null; blok.speed = 0; blok.plan = []; // achtergelaten, dwars noch weg
+  world.vehicles.push(blok);
+  const f0 = d2(rv, st.finish.x, st.finish.y);
+  let voorbij = null;
+  for (let tt = 4; tt < 120; tt += DT) {
+    world.time = tt;
+    rijSpeler(world, pv, DT, null);
+    stap(world, DT);
+    const fwd = (rv.x - blok.x) * Math.cos(a) + (rv.y - blok.y) * Math.sin(a);
+    if (voorbij == null && fwd > 8) voorbij = tt;
+  }
+  const winst = f0 - d2(rv, st.finish.x, st.finish.y);
+  log(`limo voorbij de stilstaande auto na ${voorbij == null ? '-' : voorbij.toFixed(0) + ' s'}; ${winst.toFixed(0)} m dichter bij de sluis, ${d2(rv, pv.x, pv.y).toFixed(0)} m van de speler, ${rv.offstage ? 'op papier' : 'op de weg'}`);
+  assert.ok(voorbij != null, 'de limo komt langs de stilstaande auto');
+  assert.ok(winst > 300, 'en rijdt door naar de sluis');
 });
 
 // --- M23 De colonne: de vrienden van Oma volgen de snackwagen naar Aduard, Hoogkerk en de Grote Markt ---------------------------
