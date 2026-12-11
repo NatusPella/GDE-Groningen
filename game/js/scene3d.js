@@ -218,6 +218,7 @@ import { createLinkPoll } from './linkpoll.js';
 import { programWatch } from './programwatch.js';
 import { withBorrowedSetLightsHidden } from './setlights.js';
 import { withParkedMaterials } from './launchcompile.js';
+import { waitCircleAt, playerWaits } from './wachtkring.js';
 
 // A genuine WebGL 3D view of the exact same world state the 2D canvas game
 // draws - same x/y meters, same b.h building heights, same vehicle/pedestrian
@@ -3521,6 +3522,7 @@ export function update3D(dt, world) {
       }
       playerMesh.userData.air = player.vault ? player.airPose || 0 : !player.perch && !player.swimming && player.z > 0.25 ? 0.45 : 0;
       playerMesh.userData.shadow.position.y = 0.02 - (player.z || 0) / playerMesh.scale.y;
+      playerMesh.userData.qWaitFid = playerWaits(waitCircleAt(), player); // #963: in een wachtkring wacht de speler zichtbaar (horloge, rondkijken)
       animatePersonWalk(playerMesh, Math.hypot(player.vx, player.vy), animDt); shareFeet(player, playerMesh.userData, world.time); // gait.js: the heel contact for sfx/foley.js
       if (!player.swimming && !player.vault && !player.perch && !(player.z > 0.02) && !player.wade) groundFeet(playerMesh, player, world); // voeten op de grond (actorlife.js)
       if (player.vault && Number.isFinite(player.vaultU)) vaultPose(playerMesh, player.vaultU, !!player.vault.climb, world.time);

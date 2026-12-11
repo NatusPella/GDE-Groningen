@@ -96,5 +96,30 @@ ok(/export function buildWaitDressing/.test(wp) && /export function disposeWaitD
 
 ok(wp.includes('Math.min(WAIT_RING_MAX, Math.max(2.2, radius') && wp.includes('WAIT_RING_MAX = 7'), 'de getekende kring blijft klein bij een grote hold-straal (M27: 16 m)');
 
+// #963: de eigen speler in de wachtkring wacht zichtbaar (wachtkring.js, scene3d.js, models3d_people.js)
+const WK = await import('../game/js/wachtkring.js');
+const kring = { group: {}, x: 10, y: 20, r: 4 };
+ok(WK.waitCircleAt() === null, 'zonder stap geen wachtkring');
+WK.setWaitCircle(kring);
+ok(WK.waitCircleAt() === kring, 'de kring van de stap staat');
+ok(WK.playerWaits(kring, { x: 12, y: 21 }), 'te voet in de kring: de speler wacht');
+ok(!WK.playerWaits(kring, { x: 15, y: 20 }), 'buiten de straal van de stap: niet');
+ok(!WK.playerWaits(kring, { x: 10, y: 20, inVehicle: {} }) && !WK.playerWaits(kring, { x: 10, y: 20, swimming: true }), 'in een voertuig of zwemmend: niet');
+ok(!WK.playerWaits(null, { x: 10, y: 20 }) && !WK.playerWaits(kring, null) && !WK.playerWaits(kring, { x: NaN, y: 0 }), 'zonder kring of speler: niet, zonder fout');
+WK.clearWaitCircle({});
+ok(WK.waitCircleAt() === kring, 'een andere groep wist de kring niet');
+WK.clearWaitCircle(kring.group);
+ok(WK.waitCircleAt() === null, 'opruimen van de stap wist de kring');
+ok(wp.includes('setWaitCircle({ group, x: target.x, y: target.y, r:') && wp.includes('clearWaitCircle(group)'), 'wachtprops zet en wist de kring bij bouwen en opruimen');
+const s3 = fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');
+ok(s3.includes('playerMesh.userData.qWaitFid = playerWaits(waitCircleAt(), player)'), 'scene3d zet qWaitFid op de speler elk beeld');
+const mp = fs.readFileSync(new URL('../game/js/models3d_people.js', import.meta.url), 'utf8');
+ok(mp.includes('(ud.qFidget || ud.qWaitFid)') && mp.includes('(ud.qParams && !ud.qWaitFid)'), 'de speler krijgt de gebaren alleen in de kring (zijn state-machine gaat anders voor)');
+const wf = mp.match(/const WAIT_FIDGETS = (\[.*\]);/);
+ok(wf && !/phone/.test(wf[1]) && /horloge/.test(wf[1]), 'in de kring: horloge en rondkijken, geen telefoon (die prop heeft de speler niet)');
+ok(mp.includes('WAIT_FIDGET_FIRST = 1.5'), 'het eerste gebaar komt na 1,5 s, niet pas na 6 tot 22 s');
+const wkSrc = fs.readFileSync(new URL('../game/js/wachtkring.js', import.meta.url), 'utf8');
+ok(!/^import /m.test(wkSrc), 'wachtkring.js heeft geen imports (geen cyclus scene3d <-> wachtprops)');
+
 console.log(`${n - fails}/${n} wachtprops`);
 process.exit(fails ? 1 : 0);

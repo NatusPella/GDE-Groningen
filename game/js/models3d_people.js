@@ -2634,17 +2634,22 @@ function modularPoseArms(mesh, ud, pose, k) {
 // zachtjes erin en eruit (0,4 s), alleen dichtbij (LOD 0) en zonder vaste houding of eigen parameters van een beller.
 const frac = (x) => ((x % 1) + 1) % 1;
 const FIDGETS = [['phone', 6.5, 3], ['horloge', 2.6, 2], ['krabben', 2.2, 2], ['rond', 3.2, 3]];
+// #963: de eigen speler in een wachtkring (ud.qWaitFid, scene3d.js) kijkt op zijn horloge en om zich heen, al na een paar tellen; geen
+// telefoon (die prop hangt alleen aan gewone figuren). Buiten de kring doet de speler dit nooit: zijn state-machine (qParams) gaat voor.
+const WAIT_FIDGETS = [['horloge', 2.6, 2], ['rond', 3.2, 3], ['horloge', 2.6, 2], ['krabben', 2.2, 2]];
+export const WAIT_FIDGET_FIRST = 1.5;
 function modularFidget(mesh, ud, speed, dt) {
   const f = ud.qFid || (ud.qFid = { still: 0, next: 6 + 16 * frac(Math.sin((ud.lookSeed || 0) * 12.9898 + 91.7) * 43758.5453), name: null, t: 0, dur: 0, k: 0 });
-  if (speed > 0.15 || ud.qLod > 0 || ud.qParams || ud.qPosed || ud.qInSeat) {
+  if (speed > 0.15 || ud.qLod > 0 || (ud.qParams && !ud.qWaitFid) || ud.qPosed || ud.qInSeat) {
     if (f.name) { f.name = null; f.k = 0; if (ud.qProps && ud.qProps.phone) ud.qProps.phone.visible = false; }
     f.still = 0;
     return;
   }
   f.still += dt;
   if (!f.name) {
-    if (f.still < f.next) return;
-    const pick = FIDGETS[Math.floor(frac(Math.sin(f.still * 7.31 + (ud.lookSeed || 0) * 3.7) * 43758.5453) * FIDGETS.length) % FIDGETS.length];
+    if (f.still < (ud.qWaitFid ? Math.min(f.next, WAIT_FIDGET_FIRST) : f.next)) return;
+    const lijst = ud.qWaitFid ? WAIT_FIDGETS : FIDGETS;
+    const pick = lijst[Math.floor(frac(Math.sin(f.still * 7.31 + (ud.lookSeed || 0) * 3.7) * 43758.5453) * lijst.length) % lijst.length];
     f.name = pick[0]; f.dur = pick[1]; f.t = 0;
   }
   f.t += dt;
@@ -2679,7 +2684,7 @@ export function animatePersonWalk(mesh, speed, dt) {
       // rondkijken: de blik van een wachtende (hieronder), bovenop de blik naar de speler (gait.js glanceAt)
       if (ud.qFidGaze) { if (!(ud.gazeT === ud.gazeT) || ud.gazeT === undefined) ud.gazeT = ud.qFidGaze; ud.qFidGaze = 0; }
       animateModular(mesh, speed, dt);
-      if (ud.qFidget && (ud.qLod === 0 && speed < 0.15 || (ud.qFid && ud.qFid.name))) modularFidget(mesh, ud, speed, dt);
+      if ((ud.qFidget || ud.qWaitFid) && (ud.qLod === 0 && speed < 0.15 || (ud.qFid && ud.qFid.name))) modularFidget(mesh, ud, speed, dt);
     }
     return;
   }
