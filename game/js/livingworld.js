@@ -56,7 +56,9 @@ function storyCtx() {
 // Het verhaal (en de loopbaan) eens per vijf seconden: wat is er nieuw, en welke echo's gelden nu?
 function refreshCtx(w) {
   S.ctx = storyCtx();
-  S.echoes = activeEchoes(S.ctx);
+  // de zinnen die de stad over je vertelt (citystate.js stadZinnen, gezet door cityday.js) zeggen voorbijgangers ook, het minst vaak
+  const zinnen = Array.isArray(w.stadZinnen) ? w.stadZinnen.filter((z) => z && z.tekst).map((z) => ({ id: 'zin-' + z.id, roep: [String(z.tekst)] })) : [];
+  S.echoes = [...zinnen, ...activeEchoes(S.ctx)];
   const fresh = newEchoNews(S.known, S.ctx, !S.primed);
   S.primed = true;
   for (const n of fresh) {
@@ -71,7 +73,6 @@ function refreshCtx(w) {
       for (const t of items) notifyPhone(w2, { from: 'Het buurtkrantje', text: t });
     });
   }
-  void w;
 }
 
 // De speler zoals de herkenning hem ziet: plek en snelheid (te voet, op de fiets of in een voertuig).
