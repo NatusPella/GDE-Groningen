@@ -58,7 +58,7 @@ import { animateSkutsjeRig } from './models3d_vehicles.js';
 import { setMuseumCaseStolen } from './museum3d.js';
 import {
   startHeist, guardRoute, placeHeistProps, updateHeist, updateFuse, closeFuse, camerasOff, vitrineSpot, vitrineStand, disposeHeist, heistEnterStage, heistLeaveStage,
-  heistApproach, heistSendingBack, updatePlanStage, updateLock, updatePickpocket, updateLasers, updateCrack, updateGetaway, heistSkipGetaway, heistBoat, playEndingShot, heistRevealUpdate, openHeistDoor, REVEAL, heistRolStap, heistBuit,
+  heistApproach, heistSendingBack, updatePlanStage, updateLock, updatePickpocket, updateLasers, updateCrack, updateGetaway, heistSkipGetaway, heistBoat, playEndingShot, heistRevealUpdate, openHeistDoor, REVEAL, heistRolStap, heistBuit, heistResumeState, restoreHeistState,
 } from './heist.js';
 import { m13Waypoint } from './containerplan.js'; // #1485: de marker in het containerlabyrint wijst naar het volgende gat
 import { buitDelen } from './heistrollen.js';
@@ -126,7 +126,7 @@ import { neemBakeDruk, neemVaultDruk, vergeetBakeDruk } from './coopgast.js'; //
 const MISSION_RADIO_VALID = { ttl: 600 };
 import { registerBusyProbe } from './busy.js';
 import {
-  isCheckpointStage, makeCheckpoint, applyCheckpointProgress, recordCheckpoint, createGrace, stepGrace,
+  isCheckpointStage, checkpointUsable, makeCheckpoint, applyCheckpointProgress, recordCheckpoint, createGrace, stepGrace,
   createRetryOffer, retryOfferLive, retryOverzichtLive, RETRY_KEYS,
 } from './missioncheckpoint.js';
 import { placeParty } from './storytravel.js';
@@ -1636,7 +1636,7 @@ function startMission(world, def) {
     chainState().stagePending = true;
     // #213: a retry picks up at the last checkpoint stage, not at stage 0
     const cp = chainState().checkpoints.get(chainState().index);
-    chainState().resume = cp && !chainState().completed.has(chainState().index) && isCheckpointStage(def, cp.stageIndex) ? cp : null;
+    chainState().resume = cp && !chainState().completed.has(chainState().index) && checkpointUsable(def, cp) ? cp : null;
     if (!chainState().resume) chainState().checkpoints.delete(chainState().index);
   } else if (def.race === 'ring') {
     // the full ringweg is ~17.5 km: tuned-up race cars keep a lap near six minutes
@@ -1646,6 +1646,12 @@ function startMission(world, def) {
     if (def.ownBike) companionOwnBike(world);
   }
   if (def.crowds) lanes.spawnCrowds(world, def);
+  // G41: a tocht and M01's drive pick up at their last step too (resumeRunFromCheckpoint, once the intro is gone)
+  if (def.type !== 'stages') {
+    const cp = chainState().checkpoints.get(chainState().index);
+    chainState().resume = cp && !chainState().completed.has(chainState().index) && checkpointUsable(def, cp) ? cp : null;
+    if (!chainState().resume) chainState().checkpoints.delete(chainState().index);
+  }
   aaaStart(world, def); // aankleding en regelkaart van een missie zonder stappen (lokaal beeld)
   const i = chainState().index;
   const code = missionCode(i);
@@ -1796,6 +1802,7 @@ function updateStuntPhase(dt, world, def) {
     meldRegelkaart('stuntklaar');
     if (storyDataReady() && !isCinematicActive()) playStageScene(world, { script: { ids: ['M01.5'] }, kicker: 'Grote Markt', cast: [{ key: 'jelmer', pose: 'cheer', at: [3.2, 1.2] }, { key: 'terras', pose: 'cheer', at: [3.6, -1.4] }] }, { target: null });
     world.addMessage('Punten binnen. Nu het bakkie heel naar het Boterdiep.', 4.5, { kind: 'missie' });
+    saveCheckpoint(world, def, 1, 'deliver'); // G41: a failed drive starts again here, not with the stunt
   }
 }
 
@@ -1833,6 +1840,8 @@ function reachCheckpoint(world, def, k = chainState().wpIndex) {
   const wp = def.waypoints[chainState().wpIndex];
   chainState().wpIndex++;
   if (!wp.via) chainState().timeLeft += wp.bonus ?? def.checkpointBonus;
+  // G41: every point reached is a step to pick up from (not in a race: that starts again at the line)
+  if (!chainState().race && chainState().wpIndex < def.waypoints.length) saveCheckpoint(world, def, chainState().wpIndex, 'wp');
   aaaCheckpoint(world, def, wp, { last: chainState().wpIndex >= def.waypoints.length, plek: chainState().race ? raceStandings(chainState().race).position : 0 });
   if (def.drunk && wp.name) addDrunk(world, def.drunk);
   meldRegelkaart('punt' + chainState().wpIndex); // de kaart van een tocht telt de tenten mee (AAA akte 3)
@@ -2142,6 +2151,7 @@ function updateMissionKern(dt, world) {
   }
 
   tikToastSet(dt);
+  if (chainState().resume && def.type !== 'stages' && !isCinematicActive()) resumeRunFromCheckpoint(world, def);
   aaaTik(world, def, dt, { race: chainState().race, timeLeft: def.type === 'stages' ? null : chainState().timeLeft, stunt: !!chainState().stuntPhase || def.type === 'stunt', stageIndex: chainState().stageIndex, wpIndex: chainState().wpIndex });
   if (def.type === 'deliver' && chainState().stuntPhase) {
     updateStuntPhase(dt, world, def);
@@ -2677,15 +2687,34 @@ function enterStage(world, def, k) {
 }
 
 // #213: remember this stage as the place a new attempt starts from (see missioncheckpoint.js for which stages count)
-function saveCheckpoint(world, def, k) {
-  if (!chainState().checkpoints || chainState().phase !== 'active' || !isCheckpointStage(def, k)) return;
+// G41 (besluit eigenaar 11-12): elke missiestap is een hervatpunt (missioncheckpoint.js isCheckpointStage); `step` zegt wat voor stap:
+// een stage, een bereikt punt van een tocht ('wp', reachCheckpoint) of de rit na de stunt van M01 ('deliver', updateStuntPhase).
+function saveCheckpoint(world, def, k, step = 'stage') {
+  if (!chainState().checkpoints || chainState().phase !== 'active') return;
+  if (step === 'stage' && !isCheckpointStage(def, k)) return;
   const p = hoofdspeler(world), v = chainState().vehicle;
   const usable = v && world.vehicles.includes(v) && !v.wrecked && !v.disabled;
   recordCheckpoint(chainState().checkpoints, makeCheckpoint({
-    missionIndex: chainState().index, stageIndex: k, timeLeft: chainState().timeLeft, chain: chainState(),
+    missionIndex: chainState().index, stageIndex: k, step, timeLeft: chainState().timeLeft, chain: chainState(),
     player: { x: p.x, y: p.y, angle: p.angle },
     vehicle: usable ? { x: v.x, y: v.y, angle: v.angle, inside: p.inVehicle === v } : null,
+    heist: def.heist ? heistResumeState() : null,
   }));
+}
+
+// Zonder lange rit terug (G41): stond het missievoertuig bij het hervatpunt niet klaar (kapot, weg of nog niet bereikt), dan komt
+// het nieuwe exemplaar van de start op de weg naast het hervatpunt, niet op de startplek kilometers verderop.
+function vehicleToCheckpoint(world, v, cp) {
+  if (!v || !cp) return;
+  if (cp.vehicle) { v.x = cp.vehicle.x; v.y = cp.vehicle.y; v.angle = cp.vehicle.angle; }
+  else if (cp.player) {
+    const rs = roadSpot(world.map, cp.player.x, cp.player.y, true);
+    const at = rs && rs.road && Number.isFinite(rs.x) && Math.hypot(rs.x - cp.player.x, rs.y - cp.player.y) < 60 ? rs : null;
+    v.x = at ? at.x : cp.player.x + Math.cos((cp.player.angle || 0) + Math.PI / 2) * 4;
+    v.y = at ? at.y : cp.player.y + Math.sin((cp.player.angle || 0) + Math.PI / 2) * 4;
+    if (at && Number.isFinite(at.angle)) v.angle = at.angle;
+  }
+  v.speed = 0; v.vx = 0; v.vy = 0;
 }
 
 // A new attempt at a mission that failed after a checkpoint: back to that stage with the time, progress and vehicle of the moment.
@@ -2695,20 +2724,52 @@ function resumeFromCheckpoint(world, def) {
   if (!cp) return;
   const p = hoofdspeler(world), v = chainState().vehicle;
   if (cp.player) placeParty(world, cp.player);
-  if (v && cp.vehicle && !(def.heist && !cp.vehicle.inside)) {
-    v.x = cp.vehicle.x; v.y = cp.vehicle.y; v.angle = cp.vehicle.angle; v.speed = 0; v.vx = 0; v.vy = 0;
-    if (cp.vehicle.inside && !p.inVehicle && typeof p.enterVehicle === 'function') p.enterVehicle(v, world);
+  if (v && !(def.heist && !(cp.vehicle && cp.vehicle.inside))) {
+    vehicleToCheckpoint(world, v, cp);
+    if (cp.vehicle && cp.vehicle.inside && !p.inVehicle && typeof p.enterVehicle === 'function') p.enterVehicle(v, world);
   }
   // the choices of before the checkpoint first: entering a stage reads them (ifTag, timeIf, scriptIf)
   if (cp.progress && cp.progress.tags) chainState().tags = new Set(cp.progress.tags);
   if (def.heist || def.fjordTrain) enterStage(world, def, 0);
-  // a heist retried at the getaway: the doors you came through stand open
-  if (def.heist) for (const id of ['achterdeur', 'glasdeur']) openHeistDoor(id);
+  if (def.heist) {
+    // the approach, the mode and the role points of the run so far, and every door a stage before the checkpoint opened
+    restoreHeistState(cp.heist);
+    for (let j = 0; j < cp.stageIndex; j++) {
+      const q = def.stages[j];
+      if (q && q.opens && (!q.only || q.only === heistApproach())) openHeistDoor(q.opens);
+    }
+    // a checkpoint of before this rule (the getaway) knew no approach: the doors of both ways stand open, as before
+    if (!cp.heist) for (const id of ['achterdeur', 'glasdeur']) openHeistDoor(id);
+  }
   if (chainState().phase !== 'active') return;
   enterStage(world, def, cp.stageIndex);
   applyCheckpointProgress(cp, chainState());
   chainState().boarded = chainState().boarded || !!(cp.vehicle && cp.vehicle.inside);
-  world.addMessage('Je begint opnieuw bij het laatste hervatpunt.', 3.5);
+  world.addMessage('Je begint opnieuw bij je laatste stap.', 3.5);
+}
+
+// G41: a tocht (checkpoint run without a race) picks up at the last point it reached, M01 at the drive after the stunt.
+function resumeRunFromCheckpoint(world, def) {
+  const cp = chainState().resume;
+  chainState().resume = null;
+  if (!cp) return false;
+  const p = hoofdspeler(world), v = chainState().vehicle;
+  if (cp.player) placeParty(world, cp.player);
+  if (v) {
+    vehicleToCheckpoint(world, v, cp);
+    if (cp.vehicle && cp.vehicle.inside && !p.inVehicle && typeof p.enterVehicle === 'function') p.enterVehicle(v, world);
+  }
+  if (cp.step === 'wp') {
+    chainState().wpIndex = cp.stageIndex;
+    if (def.moment && cp.stageIndex >= def.moment.at) chainState().momentDone = true;
+  } else if (cp.step === 'deliver' && chainState().stuntPhase) {
+    stopStunt(world);
+    chainState().stuntPhase = false;
+    aaaStuntKlaar(world);
+  }
+  applyCheckpointProgress(cp, chainState());
+  world.addMessage(cp.step === 'wp' ? 'Je begint opnieuw bij het laatste punt dat je haalde.' : 'De stunt staat erin: je begint opnieuw bij de rit.', 3.5);
+  return true;
 }
 
 // M06 (AAA akte 1, #962): stroomkast, slot en vitrine als korte handeling. Houd E ingedrukt bij de prop; de voortgang
@@ -4010,6 +4071,8 @@ export const missionDebug = {
     stageInfo: chainState().stage ? { t: Math.round(chainState().stage.t * 10) / 10, flying: chainState().stage.flying, target: chainState().stage.target && { x: Math.round(chainState().stage.target.x), y: Math.round(chainState().stage.target.y) } } : null,
     player: worldRef && { x: Math.round(worldRef.player.x), y: Math.round(worldRef.player.y), inVehicle: !!worldRef.player.inVehicle },
   } : null),
+  // G41: the checkpoint the next attempt of the current mission would pick up from (scripts/missiecheckpoint_audit_test.mjs)
+  checkpoint: () => (chainState() ? chainState().checkpoints.get(chainState().index) || null : null),
   // starts mission i right here, requirements and the trigger ring aside
   start(world, i) {
     if (!chainState() || !chainState().defs[i] || chainState().phase === 'active') return false;
@@ -4118,6 +4181,7 @@ export const missionDebug = {
       // the stunt part counts as done: on to the delivery
       stopStunt(world);
       chainState().stuntPhase = false;
+      saveCheckpoint(world, def, 1, 'deliver'); // G41: zoals updateStuntPhase
     } else if (def.type === 'deliver' && nextStop(def)) {
       chainState().stopIndex++;
     } else succeed(world, def);

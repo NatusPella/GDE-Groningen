@@ -5,6 +5,8 @@ import { noteMoney } from './finance.js';
 import { START_MONEY, deathFine } from './economy.js';
 import { scaleFine } from './difficulty.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
+import { isMissionActive } from './missionquery.js';
+import { missionFailFine } from './missioncheckpoint.js';
 
 export const STAT_DEFAULTS = { kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0 };
 
@@ -85,7 +87,11 @@ export function requestRespawn(world, opts = {}) {
     const p = hoofdspeler(world);
     moneyPenalty = scaleFine(deathFine(world.wanted, world.money, p && p.inVehicle));
   }
-  world.pendingRespawn = { ...opts, ...(moneyPenalty > 0 ? { moneyPenalty } : null), announced: true };
+  // G41 (besluit eigenaar 11-12): falen tijdens een missie kost niets; de missie begint opnieuw bij de laatste stap
+  const rest = { ...opts };
+  delete rest.moneyPenalty;
+  moneyPenalty = missionFailFine(moneyPenalty, isMissionActive());
+  world.pendingRespawn = { ...rest, ...(moneyPenalty > 0 ? { moneyPenalty } : null), announced: true };
   world.addMessage(opts.busted ? 'OPGEPAKT' : 'DOOD', 3.5);
 }
 

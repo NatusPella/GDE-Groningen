@@ -2,33 +2,76 @@
 // Opnieuw-aanbod na falen (#213, #214). Pure regels, geen THREE, geen wereld: missions.js
 // geeft de stand en past de uitkomst toe. Scripts/missioncheckpoint_test.mjs test ze.
 //
-// Checkpoint: een momentopname bij het begin van een stage die na een rustpunt komt. Bij
-// falen begint de volgende poging bij die stage, met de resterende tijd, de voortgang
-// (eieren, klokstand) en het missievoertuig op de plek waar het toen stond.
+// Checkpoint: een momentopname bij het begin van een missiestap. Bij falen begint de volgende
+// poging bij die stap, met de resterende tijd, de voortgang (eieren, klokstand) en het
+// missievoertuig op de plek waar het toen stond.
 
-// Na deze stages is de speler even op adem; de stage erna is een goed hervatpunt.
-// Verfijning 22-11: ook na een gehaalde achtervolging of timingproef (chase, boatchase, timing) is de speler even op adem;
-// zonder dat begon een mislukking in de laatste stage weer bij de start van de hele missie.
+// Besluit eigenaar 11-12 (G41): een mislukte missie begint opnieuw bij de laatste stap, zonder kosten en zonder lange rit terug.
+// Elke stap is daarom een hervatpunt, behalve een stap die zijn wereld niet zelf kan opbouwen: die hervat bij de stap ervoor.
+// Vroeger was alleen de stap na een rustpunt (scène, wachten, achtervolging ...) een hervatpunt; die soorten blijven hier staan
+// voor wie ze leest, maar bepalen niets meer.
 export const CHECKPOINT_KINDS = ['scene', 'board', 'hold', 'bake', 'chase', 'boatchase', 'timing'];
 
-// Stages waarvan de eigen toestand (planscherm, keuze, menu's) niet opnieuw op te bouwen is.
-const NEVER = ['plan', 'choice'];
+// Stappen waarvan de eigen toestand niet koud op te bouwen is; een mislukking daarin hervat bij de stap ervoor:
+//   plan, choice   het planscherm en een keuzemenu bouwen hun eigen staat (missions.js hervat() slaat ze ook over);
+//   airgates,      de vlucht van M22 (planestage.js): het vliegtuig staat alleen klaar in de stap 'plane', dus de ringen en de
+//   landplane      landing beginnen weer bij het opstijgen;
+//   escape, shot   de vlucht over het water van M06: de boot ligt er pas na de stap 'getaway'.
+export const RESUME_BEFORE = ['plan', 'choice', 'airgates', 'landplane', 'escape', 'shot'];
 
-// Mag een nieuwe poging bij stage k beginnen? `checkpoint: true` op de stage forceert het,
-// `checkpoint: false` verbiedt het; `def.checkpoints === false` zet het voor de missie uit.
-// Inbraakmissies (def.heist) bewaren alleen op een stage die het zelf vraagt, want hun
-// deuren, lampen en bewakers zijn eigen toestand.
+// Mag een nieuwe poging bij stage k beginnen? Elke stap na de eerste, behalve RESUME_BEFORE; `checkpoint: false` op de stage
+// verbiedt het en `def.checkpoints === false` zet het voor de missie uit (geen missie doet dat nu: de audit houdt het zo).
+// `checkpoint: true` blijft geldig, maar is niet meer nodig. Inbraken (def.heist) hervatten ook per stap: missions.js zet de
+// gekozen aanpak, de rolpunten en de deuren die al open waren terug (resumeFromCheckpoint).
 export function isCheckpointStage(def, k) {
   if (!def || !def.stages || def.checkpoints === false) return false;
   const st = def.stages[k];
   if (!st || k <= 0) return false;
   if (st.checkpoint === false) return false;
-  if (NEVER.includes(st.kind)) return false;
-  if (st.checkpoint === true) return true;
-  if (def.heist) return false;
-  const prev = def.stages[k - 1];
-  return !!prev && CHECKPOINT_KINDS.includes(prev.kind);
+  return !RESUME_BEFORE.includes(st.kind);
 }
+
+// Waar een mislukking in stage k hervat: k zelf als dat een hervatpunt is, anders het dichtstbijzijnde hervatpunt ervoor;
+// 0 betekent het begin van de missie (de startplek, waar Opnieuw de groep ook neerzet).
+export function resumeStageFor(def, k) {
+  for (let j = Math.floor(Number(k) || 0); j > 0; j--) if (isCheckpointStage(def, j)) return j;
+  return 0;
+}
+
+// Welke soort hervatpunt een missie bewaart: 'stage', 'wp' (elk bereikt punt van een tocht), 'deliver' (de rit na de stunt
+// van M01) of null (alleen de startplek: een race tegen anderen begint opnieuw bij de startstreep, net als de fatbike-baan).
+export function checkpointStepKind(def) {
+  if (!def) return null;
+  if (def.type === 'stages') return def.checkpoints === false ? null : 'stage';
+  if ((def.type === 'checkpoint' || def.type === 'boat') && !def.race && Array.isArray(def.waypoints) && def.waypoints.length) return 'wp';
+  if (def.type === 'deliver' && def.stunt) return 'deliver';
+  return null;
+}
+
+// De stappen van een missie zoals de speler ze beleeft, met waar een mislukking in elke stap hervat (de audit leest dit).
+// Een stap is een stage, een punt van een tocht (index = het aantal gehaalde punten), de stunt en de rit van M01, of de
+// hele missie (een race, een baan). Geeft [{ step, index, resumeAt }].
+export function missionSteps(def) {
+  const kind = checkpointStepKind(def);
+  if (kind === 'stage') return (def.stages || []).map((_, k) => ({ step: 'stage', index: k, resumeAt: resumeStageFor(def, k) }));
+  if (kind === 'wp') return def.waypoints.map((_, k) => ({ step: 'wp', index: k, resumeAt: k }));
+  if (kind === 'deliver') return [{ step: 'stunt', index: 0, resumeAt: 0 }, { step: 'deliver', index: 1, resumeAt: 1 }];
+  return def ? [{ step: 'start', index: 0, resumeAt: 0 }] : [];
+}
+
+// Mag dit bewaarde hervatpunt de volgende poging van deze missie dragen? (missions.js startMission)
+export function checkpointUsable(def, cp) {
+  if (!def || !cp) return false;
+  const kind = cp.step || 'stage';
+  if (kind !== checkpointStepKind(def)) return false;
+  if (kind === 'stage') return isCheckpointStage(def, cp.stageIndex);
+  if (kind === 'wp') return cp.stageIndex > 0 && cp.stageIndex < def.waypoints.length;
+  return cp.stageIndex === 1;
+}
+
+// Falen tijdens een missie kost niets (besluit eigenaar 11-12): geen boete bij opgepakt of neergaan, ook niet met sterren.
+// Buiten een missie blijft de boete van economy.js gelden. world.js (requestRespawn) en police.js vragen het hier.
+export const missionFailFine = (fine, missionActive) => (missionActive ? 0 : Math.max(0, Number(fine) || 0));
 
 // De velden van de missiestand (chain) die een hervatting terugzet.
 // bakeTier and heistSkip: what the run before the checkpoint earned or gave up (startMission clears them on every attempt).
@@ -45,6 +88,8 @@ export function makeCheckpoint(snap) {
   const elapsed = snap.chain && snap.chain.run && Number.isFinite(snap.chain.run.elapsed) ? snap.chain.run.elapsed : null;
   return {
     elapsed,
+    step: snap.step || 'stage', // 'stage', 'wp' of 'deliver' (checkpointStepKind)
+    heist: snap.heist || null, // inbraak: { approach, punten } op het moment van de stap (missions.js zet ze terug)
     missionIndex: snap.missionIndex,
     stageIndex: snap.stageIndex,
     timeLeft: Number.isFinite(snap.timeLeft) ? snap.timeLeft : null,
