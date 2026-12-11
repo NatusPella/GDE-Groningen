@@ -26,6 +26,9 @@ for (const f of FILES) {
 // de beleidswinkel betaalt via economy.betaal: de post staat er vlak voor
 const bw = fs.readFileSync(new URL('../game/js/beleidswinkel.js', import.meta.url), 'utf8');
 n++; if (!/noteMoney\('Beleid'\);[^\n]*\n\s*if \(!betaal\(world, b\.prijs\)\)/.test(bw)) { bad++; console.log('FAIL beleidswinkel: noteMoney(\'Beleid\') vlak voor betaal'); }
+// de rit van een gast in Samen spelen (G4) betaalt bij reisOk via economy.betaal: ook dat is een post Reizen
+const mr = fs.readFileSync(new URL('../game/js/multiplayerreis.js', import.meta.url), 'utf8');
+n++; if (!/noteMoney\('Reizen'\);[^\n]*\n\s*betaal\(world, prijs\)/.test(mr)) { bad++; console.log('FAIL multiplayerreis: noteMoney(\'Reizen\') vlak voor betaal'); }
 // story.js: de beloningen van het verhaal heten Missies
 const st = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
 n++; if ((st.match(/noteMoney\('Missies'\)/g) || []).length < 3) { bad++; console.log('FAIL story.js: de verhaalbeloningen boeken als Missies'); }

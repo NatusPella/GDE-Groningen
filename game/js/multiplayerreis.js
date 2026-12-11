@@ -6,6 +6,7 @@
 // Een oude gastheer kent 'reis' niet en negeert het: de gast blijft staan en betaalt niets. Geen DOM, geen THREE (scripts/multiplayer_reis_test.mjs).
 import { figures } from './coopclient.js';
 import { betaal } from './economy.js';
+import { noteMoney } from './finance.js';
 import { devWarn } from './devwarn.js';
 
 export const REIS_WACHT_S = 5;                      // s tussen twee reisverzoeken van dezelfde gast (de gastheer telt)
@@ -60,6 +61,7 @@ export function reisOk(world, body) {
   if (!n || n.role !== 'client' || !n.reisWacht) return 0;
   const prijs = Math.min(n.reisWacht.prijs, prijsVan(body && body.prijs), Math.max(0, Math.floor(Number(world.money) || 0)));
   n.reisWacht = null;
+  if (prijs > 0) noteMoney('Reizen'); // het kasboek: de rit van de gast is een post Reizen, net als landNaRit in reisrit.js
   betaal(world, prijs);
   if (typeof world.addMessage === 'function') world.addMessage(REIS_TEKST.ok, 2);
   return prijs;
