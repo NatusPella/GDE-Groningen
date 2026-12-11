@@ -3009,7 +3009,7 @@ const PHASES = {
           if (oog && vorig.oog) m.maxOogDrift = Math.max(m.maxOogDrift, Math.hypot(oog.lx - vorig.oog.lx, oog.lz - vorig.oog.lz));
           if (lijf && vorig.lijf) m.maxLijfDrift = Math.max(m.maxLijfDrift, Math.hypot(lijf.lx - vorig.lijf.lx, lijf.lz - vorig.lijf.lz));
           if (cp && vorig.cp && tc.inside) m.maxCamDrift = Math.max(m.maxCamDrift, Math.hypot(cp.lx - vorig.cp.lx, cp.lz - vorig.cp.lz));
-          if (cam && vorig.w && vorig.k) { // de echte camera in de wereld tegenover zijn wagen: wat hij meer beweegt dan de wagen is een sprong (het bijschuiven van de trein zelf telt niet)
+          if (cam && vorig.w && vorig.k && tc.inside) { // binnen: de echte camera in de wereld tegenover zijn wagen; wat hij meer beweegt dan de wagen is een sprong (het bijschuiven van de trein zelf telt niet). Buiten (C) loopt de volgcamera bewust zacht achter de trein aan
             const stap = Math.hypot((cam.position.x - vorig.w[0]) - (k.x - vorig.k[0]), (cam.position.z - vorig.w[1]) - (k.y - vorig.k[1])), mag = 0.5;
             if (stap > mag) { m.sprongen++; m.maxSprong = Math.max(m.maxSprong, qaR(stap - mag)); }
           }
