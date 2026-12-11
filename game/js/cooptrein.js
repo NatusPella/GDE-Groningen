@@ -209,6 +209,7 @@ export function gastTreinTik(world, dt = 1 / 60) {
   const walk = world.trainWalk;
   if (!walk) {
     if (input.wasPressed('c')) { input.consume('c'); const k = kijkVan(world); k.buiten = !k.buiten; } // C: binnen of buiten, zoals de machinist (traindrive.js)
+    zetGastOpPlek(world, t);
     gastTreinCam(world, t, input, dt);
     return false; // E blijft uitstappen (coopgastlokaal.js gastGebruik)
   }
@@ -244,6 +245,20 @@ function loopGast(dt, world, t, walk, input) {
     p.x = at.x; p.y = at.y; p.angle = (car.angle || 0) + walk.yaw;
     p.vx = 0; p.vy = 0; p.z = layout[walk.car].floorY; p.vz = 0; p.gz = car.z || 0;
   }
+}
+
+// F4n (#1460): wie meerijdt zonder te lopen, staat elke frame op zijn eigen plek in de wagen (staPlek, waar de gastheer zijn
+// figuur ook zet), net als lopend (loopGast). Anders volgde het eigen lichaam het snapshot, dat ~0,4 s achter de trein loopt:
+// bij 77 km/u lag het tot 10 m achter zijn plek, soms in de motorwagen, en sprong de camera (gastWagen) mee van wagen.
+function zetGastOpPlek(world, t) {
+  const p = hoofdspeler(world), sta = t && t.cars ? staPlek(t, eigenSlot(world)) : null;
+  const car = sta && t.cars[sta.car];
+  if (!p || p.inVehicle || !car || !Number.isFinite(car.x) || !Number.isFinite(car.y)) return false;
+  const cl = t.cfg && Array.isArray(t.cfg.segments) ? trainLayout(t.cfg)[sta.car] : null;
+  const at = carPoint(car, sta.lx, sta.lz);
+  p.x = at.x; p.y = at.y; p.vx = 0; p.vy = 0;
+  p.z = cl ? cl.floorY : (p.z || 0); p.vz = 0; p.gz = car.z || 0;
+  return true;
 }
 
 // Dezelfde binnencamera als traindrive.js eyePose: de ogen van de conducteur tussen de stoelen.

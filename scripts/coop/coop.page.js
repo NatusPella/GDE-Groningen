@@ -2994,12 +2994,12 @@ const PHASES = {
           if (oog && vorig.oog) m.maxOogDrift = Math.max(m.maxOogDrift, Math.hypot(oog.lx - vorig.oog.lx, oog.lz - vorig.oog.lz));
           if (lijf && vorig.lijf) m.maxLijfDrift = Math.max(m.maxLijfDrift, Math.hypot(lijf.lx - vorig.lijf.lx, lijf.lz - vorig.lijf.lz));
           if (cp && vorig.cp && tc.inside) m.maxCamDrift = Math.max(m.maxCamDrift, Math.hypot(cp.lx - vorig.cp.lx, cp.lz - vorig.cp.lz));
-          if (cam && vorig.w) { // de echte camera in de wereld: verder dan de trein in dit beeld kan rijden is een sprong
-            const stap = Math.hypot(cam.position.x - vorig.w[0], cam.position.z - vorig.w[1]), mag = Math.abs(t2.v || 0) * dt * 1.6 + 0.35;
+          if (cam && vorig.w && vorig.k) { // de echte camera in de wereld tegenover zijn wagen: wat hij meer beweegt dan de wagen is een sprong (het bijschuiven van de trein zelf telt niet)
+            const stap = Math.hypot((cam.position.x - vorig.w[0]) - (k.x - vorig.k[0]), (cam.position.z - vorig.w[1]) - (k.y - vorig.k[1])), mag = 0.5;
             if (stap > mag) { m.sprongen++; m.maxSprong = Math.max(m.maxSprong, qaR(stap - mag)); }
           }
         } else if (vorig) m.wagenWissel++;
-        vorig = { car: tc.car, inside: tc.inside, oog, lijf, cp, w: cam ? [cam.position.x, cam.position.z] : null };
+        vorig = { car: tc.car, inside: tc.inside, oog, lijf, cp, w: cam ? [cam.position.x, cam.position.z] : null, k: [k.x, k.y] };
         requestAnimationFrame(tik);
       };
       requestAnimationFrame(tik);
