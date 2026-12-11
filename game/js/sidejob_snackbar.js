@@ -10,6 +10,7 @@ import { eigenVestigingBij } from './snackchain_owner.js';
 import { hulpTip } from './bijbaanhulp.js';
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';
+import { bijbaanStemStap, bijbaanStemStop } from './bijbaanstem.js';
 
 const REACH = 4.2;
 const FAR = GROEP_AFSTAND[1] + 60; // verder dan de volgende groep ooit staat: dan ben je echt weggelopen
@@ -25,6 +26,7 @@ const ensurePanel = () => panel || (panel = createChoicePanel(accentVan('snackov
 function closePanel(c) {
   if (panel) panel.hide();
   c.data.open = false;
+  bijbaanStemStop(c); // G19: weglopen, Backspace of stoppen sluit een lopende stemming
 }
 
 // S1 (#1468): de eerste groep hangt voor de snackbar; daarna fietst hij door naar een straat 150-260 m verderop.
@@ -124,9 +126,14 @@ export default {
     world.minigameUntil = world.time + 0.25;
     const input = world.input;
     if (d.phase === 'actie') {
-      const keys = ['1', '2', '3'];
-      for (let i = 0; i < d.ronde.acties.length; i++) {
-        if (input.wasPressed(keys[i])) { input.consume(keys[i]); keuze(c, i, lead); return; }
+      // Samen spelen (G19, #1460): de mede-handhaver (wie J zei) stemt mee over elke actie (bijbaanstem.js); alleen kies je zelf
+      const stem = bijbaanStemStap(c, `${c.round}|${d.ronde.poging}`, d.ronde.acties.map((a) => a.label), 'Hoe stuur je de groep weg?', dt);
+      if (stem.vote) { if (stem.index != null) { keuze(c, stem.index, lead); return; } }
+      else {
+        const keys = ['1', '2', '3'];
+        for (let i = 0; i < d.ronde.acties.length; i++) {
+          if (input.wasPressed(keys[i])) { input.consume(keys[i]); keuze(c, i, lead); return; }
+        }
       }
       if (input.wasPressed('backspace') || input.wasPressed('0')) {
         input.consume('backspace'); input.consume('0');

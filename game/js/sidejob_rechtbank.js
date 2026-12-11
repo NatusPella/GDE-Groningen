@@ -11,6 +11,7 @@ import { pickDossier, dossierQuestions, verklaringPay, juryGenade, COURT_SAY } f
 import { dist } from './util.js';
 import { poiLayerPlaces } from './facilities.js';
 import { accentVan } from './sidejobprofiel.js';
+import { bijbaanStemStap, bijbaanStemStop } from './bijbaanstem.js';
 
 const ARRIVE_R = 5.5;
 const READ_MIN_S = 2;
@@ -38,6 +39,7 @@ function destFor(c) {
 function closePanel(c) {
   if (panel) panel.hide();
   if (c) c.data.open = false;
+  if (c) bijbaanStemStop(c); // G19: weglopen, Backspace of stoppen sluit een lopende stemming
 }
 
 export default {
@@ -123,18 +125,21 @@ export default {
         return;
       }
       const q = d.questions[d.qi];
-      for (let i = 0; i < q.options.length; i++) {
+      // Samen spelen (G19, #1460): het tweede jurylid (wie J zei) stemt mee over elk antwoord (bijbaanstem.js); alleen kies je zelf
+      const stem = bijbaanStemStap(c, `${c.round}|${d.qi}`, q.options.map((o) => o.text), q.q, dt);
+      let gekozen = stem.vote ? stem.index : null;
+      if (!stem.vote) for (let i = 0; i < q.options.length; i++) {
         const k = String(i + 1);
-        if (input.wasPressed(k)) {
-          input.consume(k);
-          d.picked = i;
-          if (q.options[i].ok) d.right++;
-          else d.wrong++;
-          d.phase = 'answered';
-          d.resultT = 1.4;
-          paintQuestion(c);
-          return;
-        }
+        if (input.wasPressed(k)) { input.consume(k); gekozen = i; break; }
+      }
+      if (gekozen != null) {
+        d.picked = gekozen;
+        if (q.options[gekozen].ok) d.right++;
+        else d.wrong++;
+        d.phase = 'answered';
+        d.resultT = 1.4;
+        paintQuestion(c);
+        return;
       }
       if (dist(p.x, p.y, d.dest.x, d.dest.y) > ARRIVE_R + 12 || p.inVehicle) { closePanel(c); d.phase = 'carry'; }
       return;
