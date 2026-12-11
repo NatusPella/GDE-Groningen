@@ -1,7 +1,9 @@
 // QoL (#985): klem zitten met het gas ingedrukt geeft na zes seconden een hint en met Backspace vasthouden kom je vrij.
 //   node scripts/vastlopen_test.mjs
 import assert from 'node:assert/strict';
-import { nieuwVast, stapVast, VAST_STIL_S, VAST_HOUD_S, VAST_HINT } from '../game/js/vastlopen.js';
+import { nieuwVast, stapVast, VAST_STIL_S, VAST_HOUD_S, VAST_HINT, VAST_HINT_PAD, VAST_TOETSEN, vastHint } from '../game/js/vastlopen.js';
+import { PAD_MAPS } from '../game/js/controls.js';
+import fs from 'node:fs';
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); console.log('ok   ' + naam); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + e.message.split('\n')[0]); } };
@@ -43,6 +45,24 @@ t('Backspace vasthouden komt pas vrij als je echt vastzit en lang genoeg vasthou
   loop(st, 0.1, { ...klem, houdt: false }); // loslaten zet het vasthouden terug
   assert.equal(loop(st, VAST_HOUD_S - 0.4, { ...klem, houdt: true }).vrijen, 0, 'opnieuw beginnen na loslaten');
   assert.equal(loop(st, 1, { ...klem, houdt: true }).vrijen, 1, 'vrij na anderhalve seconde');
+});
+
+t('met een controller: de claxon vasthouden zet je ook vrij, en de hint noemt die knop (menu-meta 0.70)', () => {
+  assert.deepEqual(VAST_TOETSEN, ['backspace', 'h']);
+  // elke padindeling van een gewoon voertuig heeft de claxon (H) op een knop; Backspace staat er niet op
+  for (const ctx of ['vehicle', 'bus', 'vehicleManual']) {
+    const knoppen = Object.values(PAD_MAPS[ctx]);
+    assert.ok(VAST_TOETSEN.some((k) => knoppen.includes(k)), `${ctx} heeft een vrijzetknop`);
+    assert.ok(knoppen.includes('h'), `${ctx}: de claxon zit op de pad`);
+  }
+  assert.equal(vastHint('pad'), VAST_HINT_PAD);
+  assert.match(VAST_HINT_PAD, /{H}/);
+  assert.ok(!/BACKSPACE/.test(VAST_HINT_PAD), 'de padhint noemt geen toets die de pad niet heeft');
+  assert.equal(vastHint('keyboard'), VAST_HINT);
+  assert.equal(vastHint('touch'), VAST_HINT);
+  const safety = fs.readFileSync(new URL('../game/js/safety.js', import.meta.url), 'utf8');
+  assert.match(safety, /houdt: !!inp && VAST_TOETSEN\.some\(\(k\) => inp\.isDown\(k\)\)/, 'safety.js leest beide toetsen');
+  assert.match(safety, /addMessage\(vastHint\(getDevice\(\)\), 7\)/, 'de hint volgt het apparaat');
 });
 
 console.log(`${n - fails}/${n} ok`);

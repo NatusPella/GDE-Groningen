@@ -1,5 +1,5 @@
 // QoL (#985): een voertuig dat klem zit (tussen muren, op een helling) met het gas ingedrukt. Na een paar
-// seconden stilstaan zegt een hint hoe je jezelf vrijzet, en met Backspace ingedrukt (anderhalve seconde)
+// seconden stilstaan zegt een hint hoe je jezelf vrijzet, en met Backspace of de claxon ingedrukt (anderhalve seconde)
 // doet het hetzelfde als Esc > Spel > Overzicht > "Vastgelopen? Zet me vrij". Pure regels, geen DOM;
 // safety.js voedt ze elke frame en voert de vrijzetting uit.
 export const VAST_STIL_S = 6;      // zo lang stilstaan met gas voordat de hint komt
@@ -9,6 +9,11 @@ const VAST_SNELHEID = 0.4;  // m/s: daaronder staat het voertuig stil
 export const nieuwVast = () => ({ stil: 0, houd: 0, hint: false });
 
 export const VAST_HINT = 'Zit je vast? Houd {BACKSPACE} ingedrukt om jezelf vrij te zetten, of kies {ESC}, Spel, Overzicht, Vastgelopen.';
+// Menu-meta 0.70: de padindelingen van voertuigen hebben geen Backspace. Daar telt de claxon (H, op de pad X) vasthouden ook,
+// en de hint noemt per apparaat de knop die er echt is (glyphs.js zet {H} in een voertuig om naar de padknop).
+export const VAST_HINT_PAD = 'Zit je vast? Houd {H} ingedrukt om jezelf vrij te zetten, of kies {ESC}, Spel, Overzicht, Vastgelopen.';
+export const VAST_TOETSEN = ['backspace', 'h'];
+export const vastHint = (apparaat) => (apparaat === 'pad' ? VAST_HINT_PAD : VAST_HINT);
 
 // Eén frame. invoer: { inVoertuig, gas (gas of rem ingedrukt), snelheid, bezig (een scène, menu of minigame), houdt (Backspace) }.
 // Geeft { vast, hint, vrij } terug en werkt `st` bij: hint één keer per vastzit-periode, vrij zodra de toets lang genoeg is vastgehouden.

@@ -14,7 +14,8 @@ import { respawnFade } from './respawn.js';
 import { playerBusy } from './busy.js';
 import { REST_S, hangendeTeken, restMelding, telRest } from './scenerest.js';
 import { cinematicLimit } from './cinelimit.js';
-import { nieuwVast, stapVast, VAST_HINT } from './vastlopen.js';
+import { nieuwVast, stapVast, vastHint, VAST_TOETSEN } from './vastlopen.js';
+import { getDevice } from './inputdevice.js';
 import { abortHeliRun } from './helirun.js';
 import { quitPadel } from './padel.js';
 import { stopVillageMini } from './dorpsuitjes.js';
@@ -284,15 +285,15 @@ function watchPlayer(dt, w) {
     p.inVehicle = null;
     resetWalker(p, p.x, p.y, p.gz || 0);
   }
-  // klem in een voertuig met het gas ingedrukt: eerst een hint, dan met Backspace vrijzetten
+  // klem in een voertuig met het gas ingedrukt: eerst een hint, dan met Backspace of de claxon vrijzetten
   const inp = w.input;
   const stap = stapVast(vast, dt, {
     inVoertuig: !!v && !v.isBoat && !v.isHeli && !v.isTrain, snelheid: v ? v.speed : 0,
     gas: !!inp && (inp.isDown('w') || inp.isDown('arrowup')), // alleen vooruit: wie bij rood licht op S staat, zit niet vast
     bezig: isCinematicActive() || isShopOpen() || isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || playerBusy(w, ['padel', 'activityGame', 'heliRun', 'challenge']).busy,
-    houdt: !!inp && inp.isDown('backspace'),
+    houdt: !!inp && VAST_TOETSEN.some((k) => inp.isDown(k)), // Backspace of de claxon (op de pad X): menu-meta 0.70
   });
-  if (stap.hint) w.addMessage(VAST_HINT, 7);
+  if (stap.hint) w.addMessage(vastHint(getDevice()), 7);
   if (stap.vrij) { unstuck(w); return; }
   safeScanT -= dt;
   if (safeScanT <= 0) {
