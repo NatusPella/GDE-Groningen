@@ -4,7 +4,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { applyWetGround, WET_UNIFORMS } from './terrain3d.js';
 import { applyCutMask } from './cutmask3d.js';
 import { applyInteriorCut } from './interiorcut3d.js';
-import { perfOff } from './devflags.js';
 import { onSettingsChange, QUALITY_PRESETS } from './settings.js';
 import { pointInPolygon, markInstancesDirty } from './util.js';
 import { dryPavedIndices, pavedTester, waterTester } from './greenwater.js';
@@ -285,7 +284,7 @@ function withUniforms(m, surf, own) {
   };
   m.userData.shared = true;
   applyCutMask(m, 'vWetXZ');
-  if (!perfOff('snedegras')) applyInteriorCut(m, { street: true }); // F3s: geen grasvulling of randstrook door de vloer van een binnenset
+  applyInteriorCut(m, { street: true }); // F3s: geen grasvulling of randstrook door de vloer van een binnenset
   GRASS_MATS.push(m);
   return m;
 }
@@ -621,7 +620,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   };
   m.customProgramCacheKey = () => 'grasstuft1';
   applyCutMask(m);
-  if (!perfOff('snedegras')) applyInteriorCut(m, { street: true }); // F3s: geen sprieten, bloemen, struiken of heg door de vloer van een binnenset
+  applyInteriorCut(m, { street: true }); // F3s: geen sprieten, bloemen, struiken of heg door de vloer van een binnenset
   return m;
 }
 

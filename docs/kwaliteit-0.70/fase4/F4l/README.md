@@ -74,7 +74,7 @@ Volgens de drempel van de opdracht is er **geen verslechtering**. Toch is op het
 ## 2. De oorzaak: de straatsnede op grote grondvlakken
 
 Met `?perfoff=` in hetzelfde gestagede main zijn varianten gemeten. Nieuw: `binnensnede` en `straatsnede` in `interiorcut3d.js`,
-`snedever` in `farlod.js` en `snedegras` in `grass.js`. Data in `meting-snede.json`, `meting-fix.json` en `meting-welke.json`.
+`snedever` in `farlod.js`. Voor de meting `welke` was er ook `snedegras` in `grass.js`; die schakelaar is na de meting weer weggehaald, omdat het gras de oorzaak niet was en `binnenvloer_test` de volgorde daar keurt. Data in `meting-snede.json`, `meting-fix.json` en `meting-welke.json`.
 
 Water, main tegenover een variant (hoofdthread in ms per beeld; positief = main kost meer):
 
