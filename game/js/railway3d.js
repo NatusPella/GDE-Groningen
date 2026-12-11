@@ -8,6 +8,7 @@ import { syncTreinInterieur, syncTreinLodInterieur, TREIN_LOD_BUILD_BUDGET } fro
 import { gastTreinVan } from './cooptrein.js';
 import { raamband } from './treinlayout.js';
 import { buildCarGeometry } from './vehicle_train.js';
+import { pierSpots } from './railvalley.js';
 import { gridItems } from './spatialgrid.js'; // de trein van de gastheer waarin een gast conducteur is (#492)
 import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
 import { WATER_Y } from './util.js';
@@ -321,20 +322,15 @@ function onCarRoad(x, y) {
   return false;
 }
 
-// Piers every ~15 m under the deck, never standing in a road.
+// Piers every ~15 m under the deck, never standing in a road; where the deck crosses a road an abutment pier stands on both sides (railvalley pierSpots).
 function deckPiers(list) {
   const out = [];
   for (const run of list) {
-    let acc = 7;
-    for (let i = 1; i < run.length; i++) {
-      const a = run[i - 1], b = run[i];
-      acc += Math.hypot(b.x - a.x, b.y - a.y);
-      if (acc < 15) continue;
-      const bottom = b.z - (b.water && b.z < DECK_Z ? WATER_DECK_DEPTH : DECK_DEPTH);
-      const y0 = b.water ? WATER_Y - 0.1 : 0;
-      if (bottom - y0 < 0.4 || onCarRoad(b.x, b.y)) continue;
-      acc = 0;
-      out.push({ x: b.x, y: b.y, angle: Math.atan2(b.sy, b.sx), y0, h: bottom - y0 });
+    const y0Of = (b) => (b.water ? WATER_Y - 0.1 : 0);
+    const spots = pierSpots(run, { low: (i) => deckBottom(run[i]) - y0Of(run[i]) < 0.4, blocked: (i) => onCarRoad(run[i].x, run[i].y) });
+    for (const i of spots) {
+      const b = run[i], y0 = y0Of(b);
+      out.push({ x: b.x, y: b.y, angle: Math.atan2(b.sy, b.sx), y0, h: deckBottom(b) - y0 });
     }
   }
   return out;

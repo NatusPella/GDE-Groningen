@@ -1,6 +1,6 @@
 // Doorlopend viaduct (#1339): fillRailValleys vult een kuil tussen twee dekken; geen onderbreking, sprong, object of pijlerloos stuk na de pass.
 //   node scripts/viaduct_doorloop_test.mjs   (het deel op de echte kaart: zonder game/world met de provincie: SKIP)
-import { fillRailValleys, spoorKetens, DECK_Z, MAX_KUIL } from '../game/js/railvalley.js';
+import { fillRailValleys, spoorKetens, pierSpots, DECK_Z, MAX_KUIL } from '../game/js/railvalley.js';
 import { heeftProvincie } from './world/viaduct_doorloop_audit.mjs';
 
 let n = 0, bad = 0;
@@ -60,6 +60,21 @@ const dekMeters = (r) => { let m = 0; for (let i = 1; i < r.z.length; i++) if (r
 }
 ok(spoorKetens([spoor(0, 100, () => 0)]).length === 1, 'een rij is een keten');
 
+// pijlers (railway3d deckPiers): om de 15 m, niet op een weg, en een landhoofdpijler aan beide kanten van een weg (de Plataanlaan, G5: 63 m zonder pijler)
+{
+  const dek = []; for (let x = 0; x <= 300; x += 8.7) dek.push({ x, y: 0 });
+  const wegVan = 106, wegTot = 150;   // 44 m weg schuin onder het dek, net na een gewone pijlerplek
+  const p = pierSpots(dek, { blocked: (i) => dek[i].x > wegVan && dek[i].x < wegTot });
+  ok(p.every((i) => !(dek[i].x > wegVan && dek[i].x < wegTot)), 'geen pijler op de weg');
+  const xs = [0, ...p.map((i) => dek[i].x), 300];
+  let span = 0; for (let i = 1; i < xs.length; i++) span = Math.max(span, xs[i] - xs[i - 1]);
+  ok(span <= 44 + 2 * 8.7 + 0.01, 'de overspanning boven de weg is de weg plus hooguit een puntafstand aan elke kant', span.toFixed(1));
+  ok(p.some((i) => dek[i].x <= wegVan && dek[i].x > wegVan - 8.8) && p.some((i) => dek[i].x >= wegTot && dek[i].x < wegTot + 8.8), 'een landhoofdpijler voor en na de weg', JSON.stringify(xs));
+  const vrij = pierSpots(dek);
+  ok(vrij.length >= 16 && vrij.every((i, k) => !k || dek[i].x - dek[vrij[k - 1]].x >= 15), 'zonder weg een pijler om de 15 m of meer', String(vrij.length));
+  ok(pierSpots(dek, { low: () => true }).length === 0, 'een te laag dek krijgt geen pijlers');
+}
+
 // de echte kaart: stad en provincie
 if (!heeftProvincie()) {
   console.log('SKIP viaduct_doorloop_test (echte kaart): geen game/world met de provincie');
@@ -78,7 +93,8 @@ if (!heeftProvincie()) {
   const slecht = A.auditDek(kop, map, PF);
   const nieuw = (soort) => slecht.filter((b) => b.soort === soort);
   for (const soort of ['onderbreking', 'hoogtesprong', 'object-in-dek', 'vrije-hoogte']) ok(nieuw(soort).length === 0, `geen ${soort} in het hele spoornet na de pass`, JSON.stringify(nieuw(soort).slice(0, 3)));
-  // een dek zonder pijlerplek bestond al in de wereldbouw en wordt door de pass niet erger
+  ok(nieuw('dek-zonder-pijlers').length === 0, 'geen dek zonder pijlers: een weg onder het dek krijgt landhoofden (Plataanlaan, -444/-2062)', JSON.stringify(nieuw('dek-zonder-pijlers').slice(0, 3)));
+  // de pass maakt ook geen dek zonder pijlers erbij
   const voorBad = A.auditDek(A.kopie(rails), map, PF).filter((b) => b.soort === 'dek-zonder-pijlers').length;
   ok(nieuw('dek-zonder-pijlers').length <= voorBad, 'de pass maakt geen dek zonder pijlers erbij', `${nieuw('dek-zonder-pijlers').length} tegen ${voorBad}`);
   ok(rep.geblokkeerd.every((g) => g.reden), 'elke kuil die blijft heeft een reden');

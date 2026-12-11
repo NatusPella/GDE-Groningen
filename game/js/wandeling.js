@@ -23,8 +23,7 @@ import { STAMPS, routePoints, routeLength, createWalk, stepWalk, averagePace, wa
 // post and the distance. Time runs, distance on foot counts for the average
 // pace that decides the medal; in a vehicle nothing counts, so stepping out
 // is part of the walk. Backspace stops. Free. Rules: wandelrules.js.
-// `window.__wandeling` debug. The stamp coordinates are approximate and not
-// yet checked against the tiles round Winsum.
+// `window.__wandeling` debug. The posts are checked against the tiles round Winsum (scripts/wandelposten_test.mjs).
 const ACCENT = mgThema('wandeling').accent; // één bron voor het HUD-thema: minigamekit.js (#453)
 const USE_RADIUS = 3;
 const PTS = routePoints();

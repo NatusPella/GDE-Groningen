@@ -168,3 +168,26 @@ export function kaartHindernis(map, { onGroundRoad, inBuildingAt }) {
   for (const row of map.perrons || []) (row.p || []).forEach((p, i) => { if (p[3] < 2 ? i % 4 === 0 : i % 2 === 0) pins.push([p[0], p[1], p[3] < 2 ? 220 : 12]); });
   return { obstacle, pins };
 }
+
+// Pijlers onder een dek (railway3d deckPiers en viaduct_doorloop_audit gebruiken dezelfde regel). pts: [{ x, y }] van een doorlopend dekstuk.
+// Om de SPACING m een pijler, niet op een weg (blocked(i)) en niet waar het dek te laag is (low(i)). Waar het dek een weg op gaat, komt er een
+// landhoofdpijler op het laatste vrije punt ervoor, en na de weg op het eerste vrije punt erna, zodat de overspanning de weg is en niet de weg plus
+// een halve pijlerafstand aan beide kanten (de Plataanlaan: 63 m zonder pijler). Geeft de indexen van de pijlerpunten.
+export const PIER_SPACING = 15;
+const PIER_ABUT = 4;            // m: een landhoofdpijler alleen als de vorige pijler minstens zo ver weg staat
+export function pierSpots(pts, { blocked = () => false, low = () => false, start = 7 } = {}) {
+  const out = [];
+  let acc = start, vrij = -1, accVrij = 0, opWeg = false;
+  for (let i = 1; i < pts.length; i++) {
+    acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    if (low(i)) { vrij = -1; opWeg = false; continue; }
+    if (blocked(i)) {
+      if (!opWeg && vrij >= 0 && accVrij >= PIER_ABUT && out[out.length - 1] !== vrij) { out.push(vrij); acc -= accVrij; }
+      opWeg = true; vrij = -1;
+      continue;
+    }
+    if (acc >= PIER_SPACING || (opWeg && acc >= PIER_ABUT)) { out.push(i); acc = 0; }
+    opWeg = false; vrij = i; accVrij = acc;
+  }
+  return out;
+}

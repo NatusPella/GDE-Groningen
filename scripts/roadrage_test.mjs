@@ -60,5 +60,19 @@ check('geen echte merken of de Grunn', texts.every((t) => !/de Grunn/.test(t)));
   check('alleen de ruziemaker laat een wapen vallen, geen agent', drops.join() === 'roadrage.js', drops.join());
 }
 
+// G5 (#1460): de auto van een opgepakte ruziemaker blijft staan, leeg. Na de arrestatie zet roadrage.js releaseCar(f, false) de auto zonder weg
+// (road = null, driverOut = false, geen bestuurder): het verkeer rijdt hem niet weg en er zit niemand meer achter het stuur.
+{
+  await import('./node3d.mjs');
+  const { Vehicle } = await import('../game/js/vehicle.js');
+  const { updateTrafficAI } = await import('../game/js/vehicle/traffic.js');
+  const { occupancyOf } = await import('../game/js/occupants.js');
+  const v = new Vehicle(10, 20, 0.3, { name: 'auto', len: 4.2, wid: 1.8, maxSpeed: 14, accel: 6, brake: 12, turnRate: 2 });
+  v.id = 7; v.road = null; v.driverOut = false; v.waitTimer = 0; v.speed = 0;   // de stand na releaseCar(f, false)
+  const world = { map: { roadsNear: () => [] }, vehicles: [v], pedestrians: [], time: 0, player: { x: 0, y: 0 }, addMessage() {} };
+  for (let i = 0; i < 300; i++) { world.time += 0.1; updateTrafficAI(v, 0.1, world.map, world); }
+  check('na de arrestatie: de auto staat na 30 s nog op zijn plek', Math.hypot(v.x - 10, v.y - 20) < 0.01 && v.speed === 0, `(${v.x.toFixed(2)}, ${v.y.toFixed(2)}) ${v.speed}`);
+  check('na de arrestatie: niemand achter het stuur', occupancyOf(v).driver === null);
+}
 console.log(bad ? `${bad} van ${n} mislukt` : `ok: ${n} controles`);
 process.exit(bad ? 1 : 0);
