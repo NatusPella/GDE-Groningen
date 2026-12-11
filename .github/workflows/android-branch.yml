@@ -86,9 +86,14 @@ jobs:
       - name: Opus-cache herstellen (alleen lezen; gevuld door Pages-deploy op main)
         uses: actions/cache/restore@v4
         with:
-          path: web/.cache/opus
+          path: ~/.cache/gde-pages
           key: opus-${{ inputs.ref }}
           restore-keys: opus-
+
+      - name: Opus-cache naar werkmap kopiëren
+        run: |
+          mkdir -p web/.cache/opus
+          [ -d ~/.cache/gde-pages/opus ] && cp -a ~/.cache/gde-pages/opus/. web/.cache/opus/ || true
 
       - name: De gestagede wereld van een release
         env:

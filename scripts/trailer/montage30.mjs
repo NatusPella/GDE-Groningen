@@ -75,7 +75,7 @@ if (warn.length) console.log('let op:\n' + warn.join('\n'));
 if (args.includes('--no-final')) process.exit(0);
 
 // 2. bijschriften (drawtext) en geluid
-const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, '’').replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/%/g, '\\%').replace(/,/g, '\\,');
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, '’').replace(/:/g, '\\:').replace(/%/g, '\\%').replace(/,/g, '\\,');
 const filters = [];
 for (const e of E) {
   if (!e.cap && !e.kicker) continue;

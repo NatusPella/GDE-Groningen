@@ -39,8 +39,14 @@ export function createAtc() {
   };
 }
 
-// Default random source: crypto-backed, so the flow never leans on Math.random (not security relevant, only variety).
-const defaultRng = () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+// Default random source for ATC voice-line variety (not security relevant).
+let rngState = (Date.now() ^ 0x9e3779b9) >>> 0;
+const defaultRng = () => {
+  rngState = (rngState + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 const between = (r, [a, b]) => a + r() * (b - a);
 
 // --- the choice of a variant ----------------------------------------------------------------------------------------------------------

@@ -26,21 +26,32 @@ app.setPath('userData', fs.mkdtempSync(path.join(arg('tmp') ? path.resolve(arg('
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 
+function serveStatic(rsp, root, rel) {
+  const safeRoot = path.resolve(root);
+  const target = path.resolve(safeRoot, rel);
+  if (!target.startsWith(safeRoot + path.sep)) return false;
+  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) return false;
+  rsp.writeHead(200, { 'content-type': MIME[path.extname(target)] || 'application/octet-stream' });
+  fs.createReadStream(target).pipe(rsp);
+  return true;
+}
+
 function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, rsp) => {
       const url = decodeURIComponent(req.url.split('?')[0]);
-      let file = null;
-      if (url === '/' || url === '/page') file = PAGE;
-      else if (url.startsWith('/game/')) file = path.join(GAME, url.slice(6));
-      else if (url.startsWith('/vendor/')) file = path.join(VENDOR, url.slice(8));
-      // Resolve once and require the result to stay inside its base directory.
-      const base = path.resolve(url.startsWith('/vendor/') ? VENDOR : url.startsWith('/game/') ? GAME : PAGE);
-      if (file) file = path.resolve(file);
-      const ok = file && (file === base || file.startsWith(base + path.sep)) && fs.existsSync(file) && fs.statSync(file).isFile();
-      if (!ok) { rsp.writeHead(404); rsp.end('niet gevonden ' + url); return; }
-      rsp.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
-      fs.createReadStream(file).pipe(rsp);
+      if (url === '/' || url === '/page') {
+        if (fs.existsSync(PAGE) && fs.statSync(PAGE).isFile()) {
+          rsp.writeHead(200, { 'content-type': MIME[path.extname(PAGE)] || 'application/octet-stream' });
+          fs.createReadStream(PAGE).pipe(rsp);
+          return;
+        }
+      } else if (url.startsWith('/game/') && serveStatic(rsp, GAME, url.slice(6))) {
+        return;
+      } else if (url.startsWith('/vendor/') && serveStatic(rsp, VENDOR, url.slice(8))) {
+        return;
+      }
+      rsp.writeHead(404); rsp.end('niet gevonden ' + url);
     });
     srv.listen(0, '127.0.0.1', () => res(srv));
   });

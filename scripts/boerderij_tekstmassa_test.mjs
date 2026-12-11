@@ -25,10 +25,10 @@ const klik = (data) => handlers.click({ target: { closest: (sel) => {
 } } });
 const koop = (d) => { klik(d); klik(d); };
 
-export const zichtbaar = (html) => html.replace(/<details[\s\S]*?<\/details\s*>/g, ' ').replace(/<script[\s\S]*?<\/script\s*>/g, ' ').replace(/<style[\s\S]*?<\/style\s*>/g, ' ')
+export const zichtbaar = (html) => html.replace(/<details\b[\s\S]*?<\/details[^>]*>/gi, ' ').replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, ' ').replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, ' ')
   .replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // Losse tekstblokken: de inhoud van p, h-kopjes en spans zonder kinderen, voor de lijst "lappen".
-const blokken = (html) => (html.replace(/<details[\s\S]*?<\/details\s*>/g, ' ').match(/<(p|span|small|li|h\d)\b[^>]*>[^<]*(?:<(?:b|em|strong)>[^<]*<\/(?:b|em|strong)>[^<]*)*<\/\1>/g) || [])
+const blokken = (html) => (html.replace(/<details\b[\s\S]*?<\/details[^>]*>/gi, ' ').match(/<(p|span|small|li|h\d)\b[^>]*>[^<]*(?:<(?:b|em|strong)>[^<]*<\/(?:b|em|strong)>[^<]*)*<\/\1>/g) || [])
   .map((x) => zichtbaar(x)).filter(Boolean);
 
 // Een gevulde boerderij: extra percelen en erven, machines en werktuigen, een lening, wat opslag.

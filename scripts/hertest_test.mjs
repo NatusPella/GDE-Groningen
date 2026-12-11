@@ -86,7 +86,7 @@ try {
   ok(pagina.includes('href="https://github.com/eigenaar/naam/issues/1177"'), '--repo maakt het nummer een link');
   ok(/Alleen een mens kan dit beoordelen/.test(pagina) && /Geen scene/.test(pagina), 'vragen zonder scene zijn als zodanig gemarkeerd');
   ok(/De scene is mislukt|De scene gaf een fout/.test(pagina), 'een mislukte scene wordt eerlijk gemeld');
-  const js = pagina.match(/<script>([\s\S]*)<\/script\s*>/)[1];
+  const js = pagina.match(/<script\b[^>]*>([\s\S]*)<\/script[^>]*>/i)[1];
   let syntaxOk = true; try { new vm.Script(js); } catch (e) { syntaxOk = false; }
   ok(syntaxOk, 'het script in de pagina is geldig JavaScript');
   // het resultaat van de paginascript: draai het met een minimale nep-DOM en controleer het JSON dat eruit komt

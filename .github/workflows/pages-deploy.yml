@@ -95,31 +95,41 @@ jobs:
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libopus
 
-      # Cache poisoning (CodeQL actions/cache-poisoning): ref is een invoer van de gebruiker. Daarom alleen
-      # herstellen; opslaan doet de stap 'Opus-cache opslaan' na de bouw, alleen voor ref=main.
+      # Cache poisoning (CodeQL actions/cache-poisoning): ref is een invoer van de gebruiker. Daarom bewaren
+      # we de cache buiten de werkmap (~/.cache/gde-pages), herstellen alleen en slaan pas op voor ref=main.
       - name: Opus-cache herstellen
         id: opus-cache
         uses: actions/cache/restore@v4
         with:
-          path: |
-            web/.cache/opus
-            desktop/vendor-cache
+          path: ~/.cache/gde-pages
           key: opus-${{ hashFiles('game/audio/**', 'web/build.mjs') }}
           restore-keys: |
             opus-
+
+      - name: Opus-cache naar werkmap kopiëren
+        run: |
+          mkdir -p web/.cache/opus desktop/vendor-cache
+          [ -d ~/.cache/gde-pages/opus ] && cp -a ~/.cache/gde-pages/opus/. web/.cache/opus/ || true
+          [ -d ~/.cache/gde-pages/vendor-cache ] && cp -a ~/.cache/gde-pages/vendor-cache/. desktop/vendor-cache/ || true
 
       - name: Webversie bouwen
         env:
           GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
         run: node web/build.mjs
 
+      - name: Opus-cache klaarzetten voor opslag (alleen ref=main)
+        if: ${{ inputs.ref == 'main' && steps.opus-cache.outputs.cache-hit != 'true' }}
+        run: |
+          rm -rf ~/.cache/gde-pages
+          mkdir -p ~/.cache/gde-pages/opus ~/.cache/gde-pages/vendor-cache
+          [ -d web/.cache/opus ] && cp -a web/.cache/opus/. ~/.cache/gde-pages/opus/ || true
+          [ -d desktop/vendor-cache ] && cp -a desktop/vendor-cache/. ~/.cache/gde-pages/vendor-cache/ || true
+
       - name: Opus-cache opslaan (alleen ref=main)
         if: ${{ inputs.ref == 'main' && steps.opus-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
-          path: |
-            web/.cache/opus
-            desktop/vendor-cache
+          path: ~/.cache/gde-pages
           key: opus-${{ hashFiles('game/audio/**', 'web/build.mjs') }}
 
       - name: Webversie controleren
