@@ -22,6 +22,9 @@
 // cards, the achievement and the gift are the local player's own
 // (recordUnique/hasUnique/unlockAchievement, own save). A guest does not run
 // this world update and gets no conversation with characters (multiplayer.md).
+// F4j (#1460): the place is scenery of the shared world. The opener builds it, with its walls, as soon as ANY player is near (a
+// guest who walks up alone bumps into the walls he sees), and a guest builds the same place on his own screen (BEPPE_KIND gastTick)
+// and can use the door: the opener puts his body through it (beppe_binnen.js moveGuestThroughDoor), the room is local and his own.
 //
 // All player-facing text comes from beppe_texts.js. Debug: window.__beppe.
 
@@ -51,7 +54,7 @@ import { WEAPON_STOCK } from './shops.js';
 import { quotumNeem } from './finance.js';
 import { BEPPE_WEAPONS_PER_DAY } from './economy.js';
 import { addStaticCollider } from './breakables.js';
-import { buildBeppeRoom, visitPrompt, visitInteract, visitTick, dropInside, resetVisit, visitDebug, visitStatus } from './beppe_binnen.js'; // #1063: the inside
+import { buildBeppeRoom, visitPrompt, visitInteract, visitTick, dropInside, resetVisit, visitDebug, visitStatus, moveGuestThroughDoor } from './beppe_binnen.js'; // #1063: the inside
 import { escapeHtml as esc } from './htmlescape.js';
 
 const BUILD_R = 340, DROP_R = 520, ANIM_R = 160;
@@ -708,18 +711,41 @@ export function tryBeppeGardenInteract(w) {
   return true;
 }
 
+// How far a body (the own player, or a guest's figure on the opener's side) is from the place.
+const distOf = (b) => { if (!b || !site) return Infinity; const v = b.inVehicle && b.inVehicle.x !== undefined ? b.inVehicle : null; const x = v ? v.x : b.x, y = v ? v.y : b.y; return Number.isFinite(x) && Number.isFinite(y) ? Math.hypot(x - site.border.x, y - site.border.y) : Infinity; };
+// The nearest player in the session: the place stands (and its walls hold) for everyone who is near, not only for the opener (F4j).
+export function nearestPlayerDist(w, dist = distOf) {
+  let d = dist(hoofdspeler(w));
+  for (const f of Object.values((w && w.coopFigures) || {})) d = Math.min(d, dist(f));
+  return d;
+}
+
+// A guest (F4j): the place round his own body, the pigeons and the door and room (local, his own story and profile).
+function updateBeppeGardenGast(dt, w) {
+  world = w;
+  ensureSite();
+  if (!site || site.provisional) return;
+  const d = distOf(hoofdspeler(w));
+  if (!built && d < BUILD_R) build();
+  else if (built && d > DROP_R) { drop(); return; }
+  if (!built) return;
+  visitTick(dt, w, visitCtx);
+  if (birds && d < ANIM_R) updateBirds(birds, dt, w.time);
+  if (d < LAYOUT.arrivalR) showArrivalCard(w); // the card and the hidden achievement are the guest's own (own profile)
+}
+
 export function updateBeppeGarden(dt, w) {
   if (!w || !w.map || !w.map.store) return;
+  if (w.coopRole === 'client') { updateBeppeGardenGast(dt, w); return; }
   world = w;
   visitTick(dt, w, visitCtx); // the invitation once the house is open, and the room while inside (#1063)
   ensureSite();
   if (!site || site.provisional) return; // the tiles round the place are not in yet (#916)
   const p = hoofdspeler(w);
-  const v = p.inVehicle;
-  const x = v ? v.x : p.x, y = v ? v.y : p.y;
-  const d = Math.hypot(x - site.border.x, y - site.border.y);
-  if (!built && d < BUILD_R) build();
-  else if (built && d > DROP_R) { drop(); return; }
+  const d = distOf(p);
+  const dAny = nearestPlayerDist(w);
+  if (!built && dAny < BUILD_R) build();
+  else if (built && dAny > DROP_R) { drop(); return; }
   if (!built) return;
   // the pigeons
   if (birds && d < ANIM_R) updateBirds(birds, dt, w.time);
@@ -760,6 +786,8 @@ export function initBeppeGarden(w) {
   resetVisit();
   // dying or being arrested puts the player elsewhere: out of the room, without a walk to the door
   if (Array.isArray(w.onRespawn)) w.onRespawn.push((ww) => dropInside(ww, visitCtx));
+  // Samen spelen (F4j): a guest asks to go through the front door (coopnet.js 'beppe'); only the opener moves bodies
+  w.beppeDeurGast = (fig, a) => !!built && moveGuestThroughDoor(world || w, visitCtx, fig, a);
   // The post-game guided route (postgame.js) asks this: point at the place
   // until the remembrance there has been read. A closure, so the site may
   // still be computed later; no import from postgame here (no cycle).
@@ -818,6 +846,7 @@ export const BEPPE_KIND = {
   id: 'beppe',
   init: initBeppeGarden,
   slot: 'uitje',
+  gastTick: true, // F4j: a guest builds the place and uses the door (updateBeppeGardenGast); the opener moves his body (beppeDeurGast)
   interact: tryBeppeGardenInteract,
   tickPhase: 'late',
   tick: updateBeppeGarden,

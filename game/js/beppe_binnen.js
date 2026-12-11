@@ -35,7 +35,7 @@ import { volumeOfRoom, CUT_FLOOR } from './interiorvolume.js';
 import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js';
 import {
   VISIT, ROOM, SPOTS, SOLID_BEPPE, soupKey, soupState, timeOfDay, isRaining,
-  pickTip, nearestSpot, nearDoorOutside, keepInRoom, insideRoom, roomCamera, canEnter, BEPPE_AT, COMPANION, companionSpot,
+  pickTip, nearestSpot, nearDoorOutside, keepInRoom, insideRoom, roomCamera, canEnter, BEPPE_AT, COMPANION, companionSpot, guestDoorSpot,
 } from './beppe_visit_rules.js';
 import { DOOR, STOVE, TABLE, BOARD, SOUP, CARD } from './beppe_visit_texts.js';
 import { MARK, sceneOnEnter, nextVisitMark, visitsDone, aliveVisit, pickMemory } from './beppe_boog_rules.js';
@@ -145,6 +145,29 @@ const local = (site, p) => {
   return { lx: dx * c + dy * s, lz: -dx * s + dy * c };
 };
 
+// Samen spelen (F4j): a guest's body is moved by the opener's game (the snapshot puts it back every frame). So a guest who uses the
+// door asks the opener to put his body through it ({ k: 'beppe', a: 'in' | 'uit' }, a new message: an older opener ignores it); the
+// room, the camera, the soup and the talk stay local on the guest's own screen, from his own story and profile (#429).
+const remote = (w) => !!(w && w.coopRole === 'client' && w.coopNet && w.coopNet.joined);
+function askDoor(w, a) {
+  const s = w.coopNet && w.coopNet.session;
+  try { return !!(s && s.sendEvent && s.sendEvent({ k: 'beppe', a }) !== false); } catch (e) { return false; }
+}
+export const GUEST_IN_WAIT_S = 4;    // the opener did not put the guest's body inside within this: the room closes again
+// The opener's side: put a guest's figure (coopFigures) through the front door. 'in' only from the front step, 'uit' only from inside
+// the room; the house walls (beppe_garden.js colliders, built while any player is near) keep him in. Returns true when moved.
+export function moveGuestThroughDoor(w, ctx, fig, a) {
+  const site = ctx.site();
+  if (!w || !site || !fig || fig.inVeh || fig.inVehicle || !Number.isFinite(fig.x)) return false;
+  const { lx, lz } = local(site, fig);
+  const spot = guestDoorSpot(lx, lz, a); // beppe_visit_rules.js: 'in' from the front step, 'uit' from inside the room
+  if (!spot) return false;
+  const q = housePoint(site, spot.x, spot.z);
+  fig.x = q.x; fig.y = q.y; fig.vx = 0; fig.vy = 0;
+  fig.angle = site.house.a + (a === 'in' ? Math.PI : 0);
+  return true;
+}
+
 function putPlayer(w, site, spot, faceIn) {
   const p = hoofdspeler(w), q = housePoint(site, spot.x, spot.z);
   if (p.water && p.leaveWater) p.leaveWater();
@@ -189,7 +212,7 @@ function applyRoom(ctx, on, w = null) {
 let compHold = null;
 function companionIn(w, site) {
   const c = w.companion;
-  if (!c || c.inVehicle || c.water || c.state === 'dead' || (w.coop && w.coop.remote) || (w.companionHold && w.companionHold !== compHold)) return;
+  if (!c || c.inVehicle || c.water || c.state === 'dead' || (w.coop && w.coop.remote) || remote(w) || (w.companionHold && w.companionHold !== compHold)) return;
   const s = companionSpot(visitStatus().phase), q = housePoint(site, s.x, s.z), face = site.house.a + s.face;
   c.x = q.x; c.y = q.y; c.vx = 0; c.vy = 0; c.angle = face;
   compHold = { x: q.x, y: q.y, face };
@@ -215,8 +238,10 @@ function clearCamera(w) {
 function enter(w, ctx) {
   const site = ctx.site();
   if (!site || inside) return false;
+  const guest = remote(w);
+  if (guest && !askDoor(w, 'in')) return false;
   return fade(() => {
-    inside = { t: 0, last: { note: '', tip: '' }, pin: null };
+    inside = { t: 0, last: { note: '', tip: '' }, pin: null, remote: guest, seenIn: false };
     applyRoom(ctx, true, w);
     putPlayer(w, site, SPOTS.enter, true);
     companionIn(w, site);
@@ -248,6 +273,7 @@ function playScene(w, ctx, script, markId, soupAfter) {
 export function leave(w, ctx, silent = false) {
   if (!inside) return false;
   const site = ctx.site();
+  if (inside.remote && !silent) askDoor(w, 'uit'); // the opener puts the guest's body back on the veranda
   const out = () => {
     stopGesprek(w);
     inside = null;
@@ -410,19 +436,27 @@ export function visitTick(dt, w, ctx) {
   if (!site) { dropInside(w, ctx); return; }
   const p = hoofdspeler(w);
   const { lx, lz } = local(site, p);
+  // a guest (F4j): his body comes in with the opener's next snapshot; until then he is not "outside", and without it the room closes
+  if (inside.remote && remote(w) && !inside.seenIn) {
+    if (p && insideRoom(lx, lz, 0.6)) inside.seenIn = true;
+    else { inside.t += dt; if (inside.t > GUEST_IN_WAIT_S) { lastLeave = 'gast-wacht'; leave(w, ctx, true); } return; }
+  }
   // a respawn, a vehicle, a teleport or a cutscene takes the player out of the room
   if (!p || p.inVehicle || w.pigeonMode || w.pendingRespawn || !insideRoom(lx, lz, 0.6) || p.dead
     || (w.cameraOverride && w.cameraOverride.bron !== BRON)) {
+    lastLeave = !p ? 'geen-speler' : p.inVehicle ? 'voertuig' : w.pigeonMode ? 'duif' : w.pendingRespawn ? 'respawn' : p.dead ? 'dood' : !insideRoom(lx, lz, 0.6) ? 'buiten-kamer' : 'camera:' + String(w.cameraOverride.bron || '?');
     leave(w, ctx, true);
     return;
   }
   inside.t += dt;
   tickGesprek(w);
   const alive = visitStatus().phase === 'levend';
-  const k = keepInRoom(lx, lz, 0.32, alive ? [SOLID_BEPPE] : []);
-  const q = housePoint(site, k.lx, k.lz);
-  p.x = q.x; p.y = q.y;
-  if (gesprekActive() && inside.pin) { p.x = inside.pin.x; p.y = inside.pin.y; p.vx = 0; p.vy = 0; }
+  if (!(inside.remote && remote(w))) { // a guest's body is the opener's to move: the house walls keep it in there
+    const k = keepInRoom(lx, lz, 0.32, alive ? [SOLID_BEPPE] : []);
+    const q = housePoint(site, k.lx, k.lz);
+    p.x = q.x; p.y = q.y;
+    if (gesprekActive() && inside.pin) { p.x = inside.pin.x; p.y = inside.pin.y; p.vx = 0; p.vy = 0; }
+  }
   w.camYaw = site.house.a + roomCamera().yaw;
   if (!w.cameraOverride || w.cameraOverride.bron !== BRON || !cameraTakeActive(TAKE)) cameraNow(w, site);
   const fig = ctx.room && ctx.room.userData && ctx.room.userData.figure;
@@ -431,4 +465,5 @@ export function visitTick(dt, w, ctx) {
 
 export function resetVisit() { inside = null; busyFade = false; compHold = null; stopCameraTake(TAKE); stopGesprek(null); resetArc(); }
 
-export const visitDebug = () => ({ inside: !!inside, status: visitStatus() });
+let lastLeave = ''; // why the room closed by itself (visitDebug; testbank samenbeppe)
+export const visitDebug = () => ({ lastLeave, inside: !!inside, remote: !!(inside && inside.remote), seenIn: !!(inside && inside.seenIn), status: visitStatus() });

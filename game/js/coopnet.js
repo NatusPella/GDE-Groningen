@@ -1650,6 +1650,7 @@ export function handleEvent(world, body, van = 0) {
       return figureSit(world, fig, body.a === 'op' ? 'op' : 'zit', { isFree: (x, y) => (typeof world.zitVrij === 'function' ? world.zitVrij(x, y, fig) : true), meld: (t) => { if (world.coopMeld) world.coopMeld(van, t); } });
     }
     case 'bus': return !!n && n.role === 'host' && van >= 1 && (body.a === 'deur' || body.a === 'valideer') && busCoopActie(world, van, body.a); // O en E van een medespeler in de bus (#444)
+    case 'beppe': return !!n && n.role === 'host' && van >= 1 && (body.a === 'in' || body.a === 'uit') && typeof world.beppeDeurGast === 'function' && world.beppeDeurGast(figures(world)[van], body.a); // F4j: een gast gaat door de voordeur van Beppe; de kamer is lokaal bij hem, de gastheer zet alleen het lichaam (beppe_binnen.js); een nieuw bericht, een oude gastheer negeert het
     case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
     case 'reis': return !!n && n.role === 'host' && van >= 1 && reisHost(world, van, body).ok; // een gast reist via de kaart: de host zet zijn lichaam op de landingsplek (G4, multiplayerreis.js)
     case 'reisok': return !!n && n.role === 'client' && (reisOk(world, body), true); // de host zette je neer: nu betaal je de rit
@@ -1962,7 +1963,8 @@ function receiveTuneLocally(world, z, van) {
   const a = pingSender(van, world.coopRoster, mijnSlot(n));
   const mij = myOccupancy(world, n).find((b) => b.slot === mijnSlot(n));
   const r = receiveTune(radioGroupStateOf(world), { k: 'zender', id: z.id, stem: z.stem }, a, now(world), { mag: zinMag(phraseStateOf(world), a, 'zender'), aan: phrasesEnabled(), voertuig: mij ? mij.voertuig : null });
-  if (!r.toon) return false;
+  if (r.gevolgd) world.radioGroepNu = true; // F4j: radio.js kijkt bij de volgende tik (niet pas na zijn seconde)
+  if (!r.toon) return !!r.gevolgd; // F4j: de zender van de bestuurder geldt ook zonder de opt-in van de zinnen; alleen de regel blijft weg
   if (world.addMessage) world.addMessage(r.regel, 3);
   return true;
 }

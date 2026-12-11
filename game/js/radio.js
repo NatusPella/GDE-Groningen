@@ -145,13 +145,13 @@ function announceChannel(z) {
 export function selectChannel(id, { announce: show = true, auto = false, groep = false } = {}) {
   if (!openChannelIds().includes(id)) return false;
   // Samen spelen: de bestuurder kiest, een passagier volgt (radiocontrol.js radioPassenger)
-  if (!auto && isPassenger()) { if (world && world.addMessage) world.addMessage(PASSENGER_TEXT, 3); return false; }
+  if (!auto && !groep && isPassenger()) { if (world && world.addMessage) world.addMessage(PASSENGER_TEXT, 3); return false; } // F4j: de zender van de bestuurder (groep) volgt de meerijder wel
   const z = channelById(id);
   const was = channelId;
   channelId = id;
   if (!auto && !groep) { // de zender van het voertuig (Samen spelen) en de automatische wissel overschrijven je eigen keuze niet
     if (vehState.kind) rememberVehicle(id);
-    else { wanted = id; saveChannel(); }
+    else if (!inOthersVehicle()) { wanted = id; saveChannel(); } // F4j: aan het stuur van de auto van de gastheer is het de zender van dat voertuig, niet je wereldradio
   }
   if (!on && !auto && !groep) setRadio(true, { announce: false });
   if (was !== id) {
@@ -241,8 +241,12 @@ export function updateRadioVehicle(w) {
 const groupHook = { bron: null, deel: null };
 export function setRadioGroup(h) { groupHook.bron = h && typeof h.bron === 'function' ? h.bron : null; groupHook.deel = h && typeof h.deel === 'function' ? h.deel : null; }
 let groupActive = false, groupAt = 0;
+// F4j: een gast zit in een voertuig van de gastheer (zijn eigen lichaam heeft dan geen inVehicle: de host rijdt het)
+const inOthersVehicle = () => !!(world && world.coopRole === 'client' && world.coopInVoertuig);
+const inSharedVehicle = (w) => { const p = hoofdspeler(w); return !!(p && p.inVehicle) || !!w.coopInVoertuig; };
 function checkGroupChannel(w) {
-  if (!groupHook.bron || w.time < groupAt) return;
+  if (!groupHook.bron || (w.time < groupAt && !w.radioGroepNu)) return; // radioGroepNu: de keuze van de bestuurder kwam net binnen (het net zet het, F4j)
+  w.radioGroepNu = false;
   groupAt = w.time + 1;
   const open = openChannelIds();
   const g = groupHook.bron(open);
@@ -251,6 +255,9 @@ function checkGroupChannel(w) {
     if (g !== channelId && on) { groupActive = true; selectChannel(g, { announce: false, groep: true }); presentChannel('bestuurder'); }
   } else if (groupActive) {
     groupActive = false;
+    // F4j: wie het stuur overneemt, houdt de zender van het voertuig (die draait al: "het voertuig houdt zijn zender") en deelt hem met
+    // wie meerijdt; zonder dit sprong de nieuwe bestuurder naar zijn wereldradio en hoorden de meerijders nog de vorige keuze
+    if (inSharedVehicle(w)) { if (groupHook.deel && !isPassenger()) shareSettle.note(channelId, w.time); return; } // alleen de bestuurder deelt; een meerijder die deelde, stemde (en volgde daarna niet meer)
     const eigen = validChannel(wanted, open);
     if (eigen !== channelId) selectChannel(eigen, { announce: false, groep: true });
   }
@@ -263,7 +270,8 @@ export function stepChannel(dir = 1) {
 // A real radio wheel (radiowiel.js, 30-11): a circle with a segment per channel you can pick (icon, name, frequency), the current one marked,
 // the picked one and what plays now in the middle, and Uit. Secret channels that are not found and channels that are not open are not listed.
 // The game keeps running (no pause): the vehicle rolls on. Local per player: nothing goes over the net.
-const isPassenger = () => { const p = world && hoofdspeler(world); return radioPassenger(world, p && p.inVehicle); };
+// F4j: een gast in het voertuig van de gastheer heeft zelf geen inVehicle (de gastheer rijdt het); coopInVoertuig zegt dat hij erin zit
+const isPassenger = () => { const p = world && hoofdspeler(world); return radioPassenger(world, (p && p.inVehicle) || !!(world && world.coopInVoertuig)); };
 // What plays now, for the middle of the wheel: { kind: 'uit' | 'praatje' | 'reclame' | 'muziek' | 'stil', title, artist } (radiowiel.js nowLabel).
 export function radioNowInfo() {
   if (!on) return { kind: 'uit' };
@@ -306,7 +314,8 @@ function checkNewChannels(w) {
     saveChannel();
     for (const id of added) w.addMessage(`Nieuwe zender: ${channelById(id).name}. Tik {N} of houd {N} vast voor het wiel.`, 6);
   }
-  const target = !vehState.kind && channelId === DEFAULT_CHANNEL && wanted !== DEFAULT_CHANNEL && open.includes(wanted) ? wanted : validChannel(channelId, open);
+  // F4j: niet terwijl een meerijder de bestuurder volgt (G-Music van de bestuurder is dan geen "nog niet geladen eigen keuze")
+  const target = !vehState.kind && !groupActive && !inOthersVehicle() && channelId === DEFAULT_CHANNEL && wanted !== DEFAULT_CHANNEL && open.includes(wanted) ? wanted : validChannel(channelId, open);
   if (target !== channelId) {
     channelId = target;
     prog = programmeFor(channelById(channelId), w.clock);
@@ -380,7 +389,14 @@ const busy = (w) => w.paused || playerBusy(w, ['activityGame', 'padel', 'heliRun
 // daar uit kunnen zetten; alleen het pauzemenu houdt de toets nog tegen (#502).
 export function radioKeyBlocked(w) {
   return !!w.paused || playerBusy(w, ['cinematic']).busy
-    || (typeof document !== 'undefined' && document.body.classList.contains('cine-hide-hud'));
+    || (typeof document !== 'undefined' && document.body.classList.contains('cine-hide-hud'))
+    || !!w.radioJnBlock || jnOpen(w);
+}
+// Samen spelen (F4j): staat er een J/N-vraag open (Meedoen?, een stemming, een gedeeld doel, overnemen, de PvP-arena), dan is N het
+// antwoord "nee" en geen zenderwissel. Een gast hoort het radiogeluid nu ook zelf te bedienen (main.js), dus dit geldt voor iedereen.
+export function jnOpen(w) {
+  return !!(w && (w.coopStem || w.coopUitnodiging || w.coopDoelVraag || (w.coopWisselUi && w.coopWisselUi.vraag)
+    || (w.pvpArenaUitn && w.pvpArenaUitn.keuze && w.pvpArenaUitn.keuze[0] === 'wacht')));
 }
 
 const nKey = createNKey();

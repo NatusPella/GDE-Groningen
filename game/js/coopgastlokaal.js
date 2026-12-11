@@ -25,6 +25,8 @@ import { updatePhoneFeed } from './phonefeed.js';
 import { updateSikkomFeed } from './sikkomfeed.js';
 import { updateNieuws } from './regiolevenrt.js';
 import { tryAaien, updateAaien } from './aaien.js';
+import { tryBeppeGardenInteract } from './beppe_garden.js';
+import { gesprekActive } from './beppe_gesprek.js';
 import { devWarn } from './devwarn.js';
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
@@ -107,6 +109,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   const bezig = updateActivitiesGast(dt, world); // hengelen, pannenkoeken bakken, de beiaard: op je eigen scherm (#429)
   meldBezig(world, bezig);
   if (bezig) return true;
+  if (gesprekActive()) return true; // F4j: een gesprek met Beppe loopt (E, Enter, 1-3: beppe_gesprek.js tickGesprek, uit Beppe's tik); de E hoort bij het gesprek, niet bij instappen
   const e = input.wasPressed('e') || input.wasPressed('f');
   // meedrukken op de keuze of timing van de gastheer (#525): vóór E, want bij een timing is E een van de
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen
@@ -117,6 +120,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   // stilstaat (F3b, testbank rijden8: de gast drukte E bij stilstand en bleef zonder melding zitten). Wedstrijd, bijbaan en opdracht blijven voorgaan.
   const zitIn = !!world.coopInVoertuig;
   if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;
+  if (!zitIn && tryBeppeGardenInteract(world)) return true; // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)

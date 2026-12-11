@@ -1060,6 +1060,10 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - De meerijder hoort de zender van de bestuurder en ziet dezelfde zenderkaart met "de bestuurder kiest"; de eigen N van de meerijder wisselt niet.
 - Radio aan of uit is per speler. De zenderkaart is lokaal; achter het zenderwiel vertraagt de wereld niet in een sessie.
 
+**Radio en Beppe's huis met een echte gast (F4j, #1460).** In een gedeeld voertuig kiest de bestuurder de zender voor iedereen, ook zonder de opt-in van de snelle zinnen (alleen de chatregel blijft opt-in). Een meerijder volgt na 1,6 s met de zenderkaart "de bestuurder kiest"; de eigen N, Alt+N en het wiel wisselen dan niets. Aan of uit is per speler. Een nieuwe bestuurder houdt en deelt de zender van de wagen; na het uitstappen heeft elke speler weer de eigen radio. Een gast draait de radio zelf in de eigen gastlus. Test: testbank `samenradio`.
+
+Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast gebruikt de deur met E; wie het spel opende verplaatst alleen het lichaam (bericht `beppe`, in en uit). Kamer, camera, soep en het gesprek met Beppe lopen lokaal uit het eigen verhaal en de eigen voortgang (open na M01; #429, #1063); naar binnen of buiten gaan neemt de ander niet mee. De kamercamera van een ander is voor een gast geen filmpje (geen balken, geen bevroren invoer). Tests: testbank `samenbeppe`, `beppe_samen_test`.
+
 ### Bourtange uitgespeeld (F3h, #1485)
 
 - De plekken van M20 en M30, de dammen in het vaarnet en de poortklok (90 s op Normaal) horen bij de missie in de wereld van de host; iedereen ziet dezelfde.

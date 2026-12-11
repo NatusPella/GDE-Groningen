@@ -37,12 +37,15 @@ export function tunePace(staat, slot, nu) {
 }
 
 // Neem een bericht op. afz: { slot, naam }; mag: de afzender is niet gedempt of geblokkeerd; aan: de ontvanger heeft de zinnen aan.
+// De keuze van de bestuurder is geen zin maar de zender van het voertuig (F4j, #1460): die geldt ook zonder de opt-in van de zinnen
+// (`samenZinnen`, standaard uit; daarvoor volgde een meerijder de bestuurder nooit). Alleen de regel "X zet Y op." en een stem zijn opt-in.
+// Gegeven: { toon, regel?, reden?, gevolgd? }: gevolgd = de zender van het voertuig is bijgewerkt (ook als er geen regel komt).
 export function receiveTune(staat, body, afz, nu, { mag = true, aan = true, voertuig = null } = {}) {
   const z = readTune(body);
   if (!z) return { toon: false, reden: 'onbekend' };
-  if (!aan) return { toon: false, reden: 'uit' };
   if (!mag) return { toon: false, reden: 'geblokkeerd' };
   if (!afz || !Number.isInteger(afz.slot)) return { toon: false, reden: 'onbekend' };
+  if (z.stem && !aan) return { toon: false, reden: 'uit' };
   if (!tunePace(staat, 'in' + afz.slot, nu)) return { toon: false, reden: 'te-snel' };
   const name = afz.naam || 'Een speler';
   const z2 = channelById(z.id);
@@ -52,7 +55,8 @@ export function receiveTune(staat, body, afz, nu, { mag = true, aan = true, voer
   }
   staat.bestuurder = { slot: afz.slot, id: z.id, voertuig, at: nu };
   staat.votes = {}; // een nieuwe keuze van de bestuurder maakt de oude stemmen af
-  return { toon: true, regel: `${name} zet ${z2.name} op.` };
+  if (!aan) return { toon: false, reden: 'uit', gevolgd: true };
+  return { toon: true, regel: `${name} zet ${z2.name} op.`, gevolgd: true };
 }
 
 // Wie uitstapt of wegvalt: zijn stem gaat mee; het voertuig houdt zijn zender (staat.bestuurder blijft staan tot een nieuwe

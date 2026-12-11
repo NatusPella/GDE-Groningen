@@ -210,6 +210,18 @@ export function roomCamera() {
 }
 export const cameraInsideRoom = (c) => !!c && Math.abs(c.pos.x) <= ROOM.hw - ROOM.wallMargin + 1e-9 && Math.abs(c.pos.z) <= ROOM.hd - ROOM.wallMargin + 1e-9 && c.pos.h <= ROOM.h - ROOM.ceilMargin + 1e-9 && c.pos.h > 0.3;
 
+// Samen spelen (F4j): where the opener puts a guest's body when the guest uses the door (house frame), or null when it may not:
+// 'in' only from the front step (DOOR_R plus a slack: the guest's E left his screen a snapshot ago), 'uit' only from inside the room.
+export const GUEST_DOOR_SLACK = 1.2;
+// a guest comes in half a metre beside the entry spot: the opener may stand on it (testbank samenbeppe: two bodies on one spot)
+export const GUEST_ENTER = { x: SPOTS.enter.x, z: SPOTS.enter.z + 0.55 };
+export function guestDoorSpot(lx, lz, a) {
+  if (!Number.isFinite(lx) || !Number.isFinite(lz)) return null;
+  if (a === 'in') return !insideRoom(lx, lz, 0) && Math.hypot(lx - SPOTS.doorOutside.x, lz - SPOTS.doorOutside.z) <= DOOR_R + GUEST_DOOR_SLACK ? GUEST_ENTER : null;
+  if (a === 'uit') return insideRoom(lx, lz, 0.6) ? SPOTS.out : null;
+  return null;
+}
+
 // Can the player come in now? (walking, nothing else in charge, no police)
 export function canEnter({ onFoot = true, busy = false, wanted = 0, unlocked = false, near = false, cinematic = false } = {}) {
   return !!unlocked && !!near && !!onFoot && !busy && !(wanted > 0) && !cinematic;
