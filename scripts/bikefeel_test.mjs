@@ -3,6 +3,7 @@
 // sneller, en de tegenwind-opmerking komt af en toe, nooit bij het opstappen en niet tijdens een missie.
 //   node scripts/bikefeel_test.mjs
 import './node3d.mjs';
+import fs from 'node:fs';
 const { Vehicle } = await import('../game/js/vehicle.js');
 const { playerTune } = await import('../game/js/vehicle/tuning.js');
 const F = await import('../game/js/bikefeel.js');
@@ -78,6 +79,11 @@ const meeAltijd = rit(10 * 60, { along: 0.5, rng: () => 0 }), meeNooit = rit(10 
 ok(meeAltijd.zinnen.length >= 1 && F.WINDMEE_REGELS.includes(meeAltijd.zinnen[0].z), 'wind mee: soms een opmerking');
 ok(meeNooit.zinnen.length === 0, 'wind mee is zeldzamer dan tegenwind (kans)');
 for (const z of [...F.TEGENWIND_REGELS, ...F.WINDMEE_REGELS]) ok(z.length <= 80 && !/[—–]/.test(z), 'kort en zonder gedachtestreep', z);
+
+// de stand van wie op dit apparaat fietst: een en dezelfde, en reset begint opnieuw
+{ const a = F.localWindGag(); a.n = 3; ok(F.localWindGag() === a, 'een stand per apparaat'); ok(F.localWindGag({ reset: true }).n === 0, 'reset begint opnieuw'); }
+// player.js: alleen voor wie zelf fietst (een gastlichaam rijdt ook op de host)
+{ const src = fs.readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8'); ok(src.includes('world.player === this && typeof world.addMessage') && !src.includes('this._windGag'), 'de opmerking alleen voor de eigen speler, geen veld op het lichaam'); }
 
 console.log(fails ? `${fails} van ${n} mislukt` : `bikefeel_test: ${n} controles ok (0-20 km/u ${t20.toFixed(2)} s, bochtstraal ${straal.toFixed(2)} m, tegenwind ${tegen.toFixed(1)} km/u)`);
 process.exit(fails ? 1 : 0);

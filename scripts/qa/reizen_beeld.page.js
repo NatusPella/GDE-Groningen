@@ -24,6 +24,7 @@ const RR = await imp('reisrit');
 const AT = await imp('achievementtracker');
 const CF = await imp('cityfinds');
 const MQ = await imp('missionquery');
+const BF = await imp('bikefeel');
 
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 const tik = (k, code) => { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: k, code, bubbles: true })); } };
@@ -115,16 +116,16 @@ try {
     teleport(best.a[0] + Math.cos(ang) * 5, best.a[1] + Math.sin(ang) * 5, ang);
     fiets = V.makeTwoWheeler('bike', p.x + Math.cos(ang) * 1.2, p.y + Math.sin(ang) * 1.2, ang, null, () => 0.1);
     w.vehicles.push(fiets); p.enterVehicle(fiets, w);
-    p._windGag = { riding: 60, hold: 0, holdMee: 0, last: -1e9, n: 0, nMee: 0 };
+    const gag = BF.localWindGag({ reset: true }); gag.riding = 60;
     wind(ang + Math.PI, 0.9);
     await sleep(500);
     neer('w', 'KeyW');
     const tg = w.time; const diag = [];
-    for (let i = 0; i < 800 && w.time - tg < 14 && p._windGag.n < 1; i++) { await sleep(50); if (i % 20 === 0) diag.push(`${(w.time - tg).toFixed(1)}s ${(fiets.speed * 3.6).toFixed(0)}km/u hold ${p._windGag.hold.toFixed(1)} along ${(fiets.windAlong || 0).toFixed(2)} ui ${!!w.uiPaused}`); }
+    for (let i = 0; i < 800 && w.time - tg < 14 && gag.n < 1; i++) { await sleep(50); if (i % 20 === 0) diag.push(`${(w.time - tg).toFixed(1)}s ${(fiets.speed * 3.6).toFixed(0)}km/u hold ${gag.hold.toFixed(1)} along ${(fiets.windAlong || 0).toFixed(2)} ui ${!!w.uiPaused}`); }
     uit.metingen.gag = diag;
     await shot('fiets-tegenwind-opmerking', 900);
-    if (MQ.isMissionActive()) check('tijdens een missie blijft de tegenwind stil (bedoeld)', p._windGag.n === 0 && p._windGag.hold > 0, `n ${p._windGag.n}, hold ${p._windGag.hold.toFixed(1)}`);
-    else check('de tegenwind-opmerking staat in beeld', p._windGag.n >= 1, p._windGag.n);
+    if (MQ.isMissionActive()) check('tijdens een missie blijft de tegenwind stil (bedoeld)', gag.n === 0 && gag.hold > 0, `n ${gag.n}, hold ${gag.hold.toFixed(1)}`);
+    else check('de tegenwind-opmerking staat in beeld', gag.n >= 1, gag.n);
     op('w', 'KeyW');
     await sleep(400);
     p.exitVehicle(map, w);

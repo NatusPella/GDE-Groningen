@@ -72,6 +72,12 @@ export const GAG_FIRST_S = 45;       // de eerste pas na wat fietsen, niet bij h
 export const MEE_KANS = 0.25;        // een enkele keer is het wind mee
 
 export const createWindGag = () => ({ riding: 0, hold: 0, holdMee: 0, last: -Infinity, n: 0, nMee: 0 });
+// De ene stand van wie op dit apparaat fietst (player.js); `reset` begint opnieuw (tests, beeldscript).
+let local = null;
+export function localWindGag({ reset = false } = {}) {
+  if (!local || reset) local = createWindGag();
+  return local;
+}
 
 // Eén beeld fietsen. in: { along, speed, dt, time, pedal (de speler trapt), quiet (missie of film: niets zeggen), rng }.
 // Geeft de tekst van een opmerking of null; st wordt bijgewerkt.
