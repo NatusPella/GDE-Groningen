@@ -204,7 +204,7 @@ minimap's edge arrows carry a ring, a dot or a square.
   puts out burning cars; a thrown or placed carbidbus with a big boom and
   firework rockets, all sold at Pang & Zo), wanted level with
   police cars, foot cops, boats and a helicopter, 13 missions in a guided
-  story ("Alles voor één eierbal": the Kop and the Romp are playable, the
+  story ("Een zomer in Grunn": the Kop and the Romp are playable, the
   Staart follows; the story decides whether you play Tammo or Tessa, the
   route always points to the next step, and every step can be skipped from
   the pause menu, after a failed mission also with O; Jelle Terpstra and the

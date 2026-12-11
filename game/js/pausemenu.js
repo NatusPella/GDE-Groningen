@@ -15,7 +15,7 @@ import { reducedMotion } from './motion.js';
 import { retryBeschikbaar, herstartMissie, herstartBlokkade, getMissionDefs, isMissionCompleted } from './missions.js';   // #985 punt 16
 import { changeWithGroup } from './difficultyvote.js'; // moeilijkheid van de wereld is een gezamenlijke keuze
 import { difficultyTabHtml, difficultyPaneHtml, syncDifficultyTab, stepDifficultyPicker, handleDifficultyClick } from './difficultypanel.js'; // #1169: Instellingen > Moeilijkheid, per save
-import { logoHtml } from './logo.js';
+import { logoHtml, STORY_TITLE } from './logo.js';
 import { setPauseMenuOpen, setPauseMenuTabState, setPauseMenuControls, setPauseMenuSubGetter, PRESTART_SECTIONS, keuzekaartBlokkeertMenu } from './pausestate.js';
 import { uitlegBlok, zetUitlegGlyph, startUitleg, resetUitlegNietMeer } from './uitleg.js';
 import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, noteGfxChoiceByPlayer, getBenchResult, dismissBenchBanner, GEAR_SVG, measureAutoPreset, autoGfxNote, autoGfxLabel } from './gfxprofile.js';
@@ -2978,7 +2978,8 @@ function renderVerhaalPanel() {
       for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) sub.innerHTML = '';
       renderTodoStory(panel.querySelector('[data-sub="opdrachten"]'), world);
     } else renderVerhaal(panel, view, world);
-    if (tab === 'verhaal') sheetNote(view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary());
+    // #1399: de titel van het verhaal staat vooraan boven de kop Verhaal, op elk tabblad
+    if (tab === 'verhaal') sheetNote([STORY_TITLE, view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary()].filter(Boolean).join(' · '));
   } catch (err) { console.error('verhaal', err); }
   syncNavBadges();
 }

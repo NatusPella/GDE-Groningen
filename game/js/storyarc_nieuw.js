@@ -1,4 +1,4 @@
-// The story "Alles voor één eierbal" in five acts plus Deel 4 "Nazomer"
+// The story "Een zomer in Grunn" (#1399) in five acts plus Deel 4 "Nazomer"
 // (docs/verhaal/nieuw, 00-OVERZICHT, 08-IMPLEMENTATIE and DEEL4): 30 missions
 // (M01-M30), five travel beats (T1-T5), the opening (M00), two between-steps
 // (A1-A2, the side activities of #845) and the epilogue (E).

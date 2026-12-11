@@ -1,4 +1,4 @@
-# Trailerscript v2: "Alles voor één eierbal" (concept, zonder spoilers)
+# Trailerscript v2: "Een zomer in Grunn" (concept, zonder spoilers)
 
 > **Status:** concept voor #63, niet leidend. De leidende trailer staat in [../E-trailer.md](../E-trailer.md); dit script is een alternatief met open `[CHECK: …]`-punten.
 
@@ -54,7 +54,7 @@ Voor issue #63. Herzien na de beoordelingen van Gemini, Copilot en ChatGPT. Twee
 Stuwend in de teaser, tikkende snare, één stilte voor de blik. Eigen game-muziek (CC BY-NC-SA, zie `docs/MUZIEK.md`). **Controleer vóór publicatie** of promotioneel gebruik onder de niet-commerciële voorwaarde valt en welke naamsvermelding nodig is (zet die in de videobeschrijving). Verticale versie: bijsnijden op Tessa en Tammo, grotere tekstkaarten.
 
 ## Titels
-Gametitel in beeld: **GDE Groningen – Zomer vol misdaad**. Campagnetitel/slagzin: *Alles voor één eierbal* of *Heel Groningen. Voor één eierbal.* Houd dit consequent: eerst de gametitel op de kaart, de slagzin eronder.
+Gametitel in beeld: **GDE Groningen – Zomer vol misdaad**. Verhaaltitel: *Een zomer in Grunn*; slagzin: *Een zomer in Grunn. Kon minder.* (#1399; de oude werktitel *Alles voor één eierbal* is vervallen). Houd dit consequent: eerst de gametitel op de kaart, de slagzin eronder.
 
 ## Open voordat we opnemen
 1. Één vaste formulering van het doel in teaser en hoofdtrailer (hier: "Een frietwagen. Eén standplaats.").

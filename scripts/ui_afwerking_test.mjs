@@ -68,4 +68,20 @@ await t('#1274/#1243: Land en bedrijf houdt koppen heel, één gele knop, Club m
   assert.equal((leeg.match(/<p /g) || []).length, 1, 'één zin');
 });
 
+await t('#1399: de verhaaltitel Een zomer in Grunn staat in credits, titelkaarten en het menu; de oude werktitel niet meer in speltekst', async () => {
+  const { STORY_TITLE, GAME_TITLE } = await import('../game/js/logo.js');
+  assert.equal(STORY_TITLE, 'Een zomer in Grunn');
+  assert.equal(GAME_TITLE, 'GDE Groningen – Zomer vol misdaad', 'de spelnaam blijft los');
+  const { CREDITS_HTML } = await import('../game/js/credits.js');
+  assert.match(CREDITS_HTML, /Het verhaal: Een zomer in Grunn\./);
+  const story = lees('game/js/story.js');
+  assert.equal((story.match(/title: STORY_TITLE/g) || []).length, 2, 'epiloog- en deelkaart');
+  assert.match(story, /big: STORY_TITLE, kicker: GAME_TITLE/, 'de aftiteling');
+  assert.match(lees('game/js/pausemenu.js'), /if \(tab === 'verhaal'\) sheetNote\(\[STORY_TITLE, /);
+  for (const f of ['story.js', 'storyarc_nieuw.js', 'credits.js', 'openingfilm.js', 'pausemenu.js', 'logo.js']) {
+    assert.doesNotMatch(lees('game/js/' + f).replace(/de oude werktitel is vervallen/, ''), /Alles voor één eierbal/, f);
+  }
+  assert.match(lees('game/js/storyarc.js'), /ARC_ID = 'nieuw'/, 'ARC_ID blijft nieuw');
+});
+
 console.log(`ui_afwerking_test: ${n} controles ok`);
