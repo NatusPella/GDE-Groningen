@@ -120,7 +120,7 @@ t('loon per uur binnen de norm (rustig, gewoon druk en feest), en het wordt echt
 });
 
 t('de adapter: snackwagen in SIDE_JOBS, startplek, Backspace laat de klant voor wat hij is (geen mislukking), geen c.fail', () => {
-  const src = fs.readFileSync(new URL('../game/js/sidejob_snackwagen.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../game/js/sidejob_fryer.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /c\.fail\(/, 'het bakspel laat de dienst nooit mislukken');
   assert.match(src, /createShift\(/);
   assert.match(src, /rushNow\(/);

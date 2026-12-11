@@ -170,12 +170,12 @@ export const STARTKAART_EXTRA = {
   skatefiets: {
     titel: 'Fietsronde', doel: 'Een minuut wheelies, sprongetjes en stoppies in het skatepark',
     medailles: ['150 punten', '350 punten', '650 punten'], beloning: 'je record en loopbaanpunten',
-    kern: 'Wheelie, sprongetje of stoppie · [Backspace] stopt',
+    kern: 'Wheelie, sprongetje of stoppie · {BACKSPACE} stopt',
   },
   hogelandrit: {
     titel: 'Hogelandrit', doel: 'Met een voertuig van Warffum via Usquert naar Uithuizen',
     medailles: ['binnen 5:30', 'binnen 4:00', 'binnen 3:00'], beloning: '€100, €150 of €200 per medaille, plus loopbaanpunten',
-    kern: 'Volg de vlag op de kaart · [Backspace] stopt',
+    kern: 'Volg de vlag op de kaart · {BACKSPACE} stopt',
   },
 };
 const kaart = (id) => STARTKAART[id] || STARTKAART_EXTRA[id] || null;

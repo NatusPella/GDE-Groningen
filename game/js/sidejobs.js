@@ -54,7 +54,7 @@ import { STAD_JOBS } from './sidejob_stad.js';
 import bietenoogst from './sidejob_bieten.js';
 import boerderij from './sidejob_boerderij.js';
 import snackoverlast from './sidejob_snackbar.js';
-import snackwagen from './sidejob_snackwagen.js'; // G42 (#1460): achter het luik van de snackwagen, het bakspel (snackfryrules.js)
+import snackwagen from './sidejob_fryer.js'; // G42 (#1460): achter het luik van de snackwagen, het bakspel (snackfryrules.js)
 import { PACK_SIDE_JOBS } from './sidejob_pack.js'; // het bijbanenpakket van 22-11: vismarktkoerier, studentenfeest, marktkraam, toeristengids
 import { FARM_CHORE_JOBS } from './sidejob_farmchores.js'; // bijbanen op het land (besluit eigenaar 11-12): hooien, melken, fruit plukken
 import { SIDEJOB_PAY_MULT, SIDEJOB_LEVEL_BONUS, SIDEJOB_ACCIDENT_FINE } from './economy.js';

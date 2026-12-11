@@ -363,7 +363,7 @@ const milkJob = {
       marker: d.open ? null : { x: koe.x, y: koe.y },
       help: open && s.help < HULP_MAX,
       progress: `Melken · koe ${Math.min(s.i + 1, s.cows.length)}/${s.cows.length} · ${Math.round(s.liters)} liter${c.earned ? ` · verdiend ${euro(c.earned)}` : ''}`,
-      goal: { label: d.open ? 'Trek op het gele vak' : 'Naar de koe', desc: d.open ? '1 trekt, Backspace laat de koe met rust' : 'Loop naar de koe, tot 2 meter' },
+      goal: { label: d.open ? 'Trek op het gele vak' : 'Naar de koe', desc: d.open ? '1 trekt, op het gele vak' : 'Loop naar de koe, tot 2 meter' },
     };
   },
   stop(c) { sluitPaneel(c); ruim(c); c.msg(FARM_JOBS.melken.bossStop, 3); },

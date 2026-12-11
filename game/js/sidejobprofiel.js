@@ -17,7 +17,7 @@ export const KANTOORKLUS = new Set([
   'loket', 'studiestaat', 'vigilantia', 'promotie', 'kamerkoning', 'wolkenhal', 'helix', 'niemeyer', 'bernard', 'energielabel',
   'strandpost', 'kermisdraai', 'brugdienst',
   'rechtbank', 'cabaret', 'boa', 'snackoverlast',
-  'snackwagen', // G42: het bakspel achter het luik (sidejob_snackwagen.js)
+  'snackwagen', // G42: het bakspel achter het luik (sidejob_fryer.js)
   'studentenfeest', 'marktkraam', 'toeristengids', // het bijbanenpakket van 22-11 (sidejob_pack.js); de vismarktkoerier is een dienst
   'melken', // bijbanen op het land (sidejob_farmchores.js): melken is een paneelklus; hooien en fruit plukken zijn diensten
 ]);

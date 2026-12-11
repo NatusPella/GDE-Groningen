@@ -16,7 +16,7 @@ import { buildVehicleMesh } from './models3d_vehicles.js';
 import { spawnPed, pedAlive, holdPed, freePed, walkPed, euro } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
 import { hulpStap, hulpTip } from './bijbaanhulp.js';
-import { accentVan } from './sidejobprofiel.js';
+import { accentVan, accentVast } from './sidejobprofiel.js';
 import { sfxEvent } from './sfx/haken.js';
 import { centreOf } from './evenementen.js';
 import { live as arenaLive } from './arenalive.js';
@@ -55,7 +55,7 @@ const hatchOf = (d) => ({ x: d.wagon.x + HATCH.x, y: d.wagon.y + HATCH.y });
 const queueSpot = (d, k) => ({ x: d.wagon.x + HATCH.x + (k % 2 ? 0.35 : -0.15), y: d.wagon.y + HATCH.y + QUEUE_START - 0.9 + Math.max(0, k) * QUEUE_STEP });
 
 function buildWagon(c, at) {
-  const v = new Vehicle(at.x, at.y, 0, { name: 'foodtruck', len: 5.4, wid: 2.1, maxSpeed: 0, accel: 0, brake: 0, turnRate: 0, color: '#d8a31c' });
+  const v = new Vehicle(at.x, at.y, 0, { name: 'foodtruck', len: 5.4, wid: 2.1, maxSpeed: 0, accel: 0, brake: 0, turnRate: 0, color: accentVast('snackwagen') }); // de sfeerkleur van het vak (horeca), geen losse hex
   const g = buildVehicleMesh(v);
   const ground = c.world.map && c.world.map.groundHeightAt ? c.world.map.groundHeightAt(at.x, at.y, 0) || 0 : 0;
   g.position.set(at.x, ground + 0.02, at.y);
