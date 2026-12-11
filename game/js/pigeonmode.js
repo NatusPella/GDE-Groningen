@@ -1,6 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { districtAt } from './districtat.js';
-import { wielInvoer } from './coopgast.js';
+import { duifMeeInvoer } from './coopgast.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
 import { buildBuildingMesh } from './models3d_buildings.js';
@@ -63,21 +63,10 @@ const INTRO_S = 1.9;
 const CAM_BLEND_S = 0.7;
 const OUTRO_S = 2.6;
 
-// Samen spelen (#525): in de duifmodus bestuurt een gast de duif (as, spatie, shift);
-// kijken, stoppen en de camera blijven van de gastheer, zodat niemand vastzit.
+// Samen spelen (#525): in de duifmodus stuurt een gast de duif mee (as, spatie, shift); kijken, stoppen en de camera blijven van de
+// eigenaar, zodat niemand vastzit. G17 (#1460): meesturen, niet overnemen; een gast die iets anders doet stuurt niet mee (coopgast.js duifMeeInvoer).
 function duifInvoer(w) {
-  const f = w.coopFigures && w.coopFigures[1];
-  const g = f && f.input ? wielInvoer(f.input) : null;
-  if (!g) return w.input;
-  const host = w.input;
-  return {
-    axis: () => g.axis(),
-    isDown: (k) => (k === ' ' || k === 'shift' ? g.isDown(k) : host.isDown(k)),
-    wasPressed: (k) => host.wasPressed(k),
-    consume: (k) => host.consume(k),
-    lookActive: () => host.lookActive(),
-    look: (...a) => host.look(...a),
-  };
+  return duifMeeInvoer(w.input, w.coopFigures, w.coopBezigVan);
 }
 
 let world = null;

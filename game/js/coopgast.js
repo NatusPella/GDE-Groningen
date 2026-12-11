@@ -254,6 +254,25 @@ export function wielInvoer(r) {
   };
 }
 
+// De duifmodus (#525) met meespelers (G17, #1460): de gasten sturen mee, maar nemen de duif niet over. Spatie (klapwiek) en Shift
+// (duik) tellen als de eigenaar OF een meesturende gast ze indrukt; de as is die van de eigenaar zodra hij stuurt, anders die van de
+// eerste meesturende gast. Een gast die in een voertuig zit of een eigen activiteit doet (coopBezigVan) stuurt niet mee: zijn toetsen
+// zijn dan van wat hij zelf doet. Eerst nam plek 1 de as, Spatie en Shift altijd over, ook als hij iets anders deed. host = world.input.
+const BEWEEGT = (a) => Array.isArray(a) && (Math.abs(a[0]) > 0.05 || Math.abs(a[1]) > 0.05);
+export function duifMeeInvoer(host, figs = {}, bezigVan = {}) {
+  const gasten = Object.values(figs || {}).filter((f) => f && f.slot >= 1 && f.input && !f.inVeh && !f.inVehicle && !(bezigVan && bezigVan[f.slot]))
+    .sort((a, b) => a.slot - b.slot).map((f) => wielInvoer(f.input));
+  if (!gasten.length || !host) return host;
+  return {
+    axis: () => { const h = host.axis ? host.axis() : [0, 0]; if (BEWEEGT(h)) return h; for (const g of gasten) { const a = g.axis(); if (BEWEEGT(a)) return a; } return h; },
+    isDown: (k) => (k === ' ' || k === 'shift' ? !!host.isDown(k) || gasten.some((g) => g.isDown(k)) : host.isDown(k)),
+    wasPressed: (k) => host.wasPressed(k),
+    consume: (k) => host.consume(k),
+    lookActive: () => (host.lookActive ? host.lookActive() : false),
+    look: (...a) => (host.look ? host.look(...a) : undefined),
+  };
+}
+
 // De invoer voor het voertuig dat een gast bestuurt: het stuur dat hij kreeg, of (bij een
 // vliegtuig of heli) zijn eigen plek in dat voertuig; anders de invoer van de gastheer.
 // world.coopFigures is een object per plek ({ slot: figuur }, coopclient.js), geen array: alleen
