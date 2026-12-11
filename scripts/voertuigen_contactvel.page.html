@@ -123,6 +123,9 @@
   SHEETS['motor-verkeer'] = ['motorsport', 'motornaked', 'motoroud', 'schakelbrommer', 'bromfiets'].flatMap((k) => ['q34', 'side'].map((w) => A(k + ' ' + w + ' verkeer', k, w, { zoom: 0.7, sync: true })))
     .concat([A('motorsport front verkeer', 'motorsport', 'front', { zoom: 0.7, sync: true }), A('bromfiets front verkeer', 'bromfiets', 'front', { zoom: 0.7, sync: true })]);
   SHEETS['motor-helm'] = ['motorsport', 'motornaked', 'motoroud', 'schakelbrommer'].flatMap((k) => [A(k + ' verkeer', k, 'q34', { zoom: 0.75, dy: 0.45, sync: true }), A(k + ' verkeer', k, 'side', { zoom: 0.75, dy: 0.45, sync: true }), A(k + ' speler', k, 'q34', { zoom: 0.75, dy: 0.45, speler: true })]);
+  // #1416: niveau 1 (70 m) van bestelbus, ambulance, stationwagen en foodtruck naast het volle model, en van opzij
+  SHEETS['lod-1416'] = ['van', 'ambulance', 'wagon', 'foodtruck'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 })])
+    .concat(['van', 'ambulance', 'wagon', 'foodtruck'].map((k) => A(k + ' L1 zij', k, 'side', { lod: 70 })));
   SHEETS['wielen'] = ['hatch', 'sedan', 'suv', 'van', 'truck', 'bus', 'tractor', 'escapade', 'fiets', 'bromfiets', 'quad', 'maaidorser'].map((k) => A(k + ' wielen', k, 'wheel', { wielen: true }));
   // nacht en schade
   SHEETS['nacht'] = ['hatch', 'sedan', 'suv', 'van', 'taxi', 'police', 'ambulance', 'truck', 'bus', 'escapade', 'foodtruck', 'tractor'].map((k) => A(k + ' nacht', k, 'q34', { nacht: true, occ: 1 }));

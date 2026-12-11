@@ -677,7 +677,7 @@ function assembleCar(type, L, W, paint, { police = false, ambulance = false, wre
   addRealDoors(group, body, geo.userData.gaten || [], doorName, L, W, color, P, type);
   if (geo.userData.knip) koppelDeurgaten(group, body, geo);
   voegInterieurToe(group, body, geo);
-  if (P.van) group.userData.lodMax = ambulance ? 2600 : doorName === 'foodtruck' ? 1500 : 2600; // niveau 1 (vehiclelod3d.js): bovengrens, het model is zwaar
+  if (P.van) group.userData.lodMax = 2600; // niveau 1 (vehiclelod3d.js): bovengrens, het model is zwaar; ook de foodtruck (bij 1500 was de neus bij het voorwiel uitgehold, #1416)
   const wW = P.van ? 0.27 : WHEEL_W; // de bus (24-11): een dikker wiel met bolle flank, velg en spaken (vehicle_kit.js)
   const wgeo = P.van ? cached(`wheel2|${wheelR}|${wW}`, () => richWheelGeometry(wheelR, wW, VAN_K)) : carWheelGeometry(wheelR, wW);
   const wheels = [];

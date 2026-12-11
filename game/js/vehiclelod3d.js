@@ -5,7 +5,8 @@
 //
 // Wat hier voertuigspecifiek is, is de geometrie per niveau (models3d_vehicles.js buildVehicleMesh roept attachVehicleLods aan):
 //   niveau 0  het volle model (romp, deuren met naden en interieur, losse delen, wielen met spaken)
-//   niveau 1  romp + dichte deuren + eenvoudige wielen in één mesh, zonder naden, interieur, losse delen en kleine driehoekjes
+//   niveau 1  romp + dichte deuren + eenvoudige wielen in één mesh, zonder naden, interieur, losse delen en kleine driehoekjes; elke
+//             driehoek houdt zijn eigen kleur (lodsimplify faceColor), zodat een geblokte streep niet tot een roze veeg vervaagt (#1416)
 //   niveau 2  het silhouet van opzij in de hoofdkleur met vier wielblokken
 // De niveaus hangen onder de romp, dus ze hellen en veren mee. De delen van niveau 0 met een gedeeld materiaal (naden, interieur,
 // wieldoppen) worden per object geschakeld (VoertuigLOD); de rest via de materialen per voertuig (DitherLOD).
@@ -116,7 +117,7 @@ export function lod1Bron(ud) {
 }
 // doel: simplifyToTarget (kleine stappen in de celgrootte, silhouet bewaakt)
 function totDoel(l1, doel) {
-  const r = simplifyToTarget(l1.attributes.position.array, l1.attributes.color.array, l1.groups, doel);
+  const r = simplifyToTarget(l1.attributes.position.array, l1.attributes.color.array, l1.groups, doel, 0.9, true);
   if (!r) return null;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(r.geom.position, 3));
@@ -131,7 +132,7 @@ function totMax(l1, max) {
   const P0 = l1.attributes.position.array, C0 = l1.attributes.color.array;
   let best = null;
   for (const f of [0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06, 0.07, 0.085, 0.1, 0.12, 0.14]) {
-    const { levels } = buildLodChainGroups({ position: P0, color: C0, index: null }, l1.groups, { minCut: [0.01], cells: [[f]] });
+    const { levels } = buildLodChainGroups({ position: P0, color: C0, index: null }, l1.groups, { minCut: [0.01], cells: [[f]], faceColor: true });
     const lv = levels[1];
     if (!lv) continue;
     const g = new THREE.BufferGeometry();
@@ -151,7 +152,7 @@ function genoegMinder(l1, t0, doel = 0, max = 0) {
   const need = Math.max(LOD_KINDS.vehicle.minCut[0], doel ? 1 - doel / Math.max(1, triCount(l1)) : 0);
   if (1 - triCount(l1) / t0 >= need && (!doel || triCount(l1) <= doel)) return l1;
   const P = l1.attributes.position.array, C = l1.attributes.color.array;
-  const { levels } = buildLodChainGroups({ position: P, color: C, index: null }, l1.groups, { minCut: [need, Math.max(LOD_KINDS.vehicle.minCut[1], need)] });
+  const { levels } = buildLodChainGroups({ position: P, color: C, index: null }, l1.groups, { minCut: [need, Math.max(LOD_KINDS.vehicle.minCut[1], need)], faceColor: true });
   for (const lv of levels.slice(1)) {
     const flat = lv.geom;
     const g = new THREE.BufferGeometry();
