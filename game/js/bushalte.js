@@ -23,6 +23,7 @@ import { zetHalteBron } from './boarding.js';
 import { haltePlek, rijbaanSpeling } from './haltepos.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { isInWater } from './util.js';
+import { fastTravelSection } from './fasttravellive.js'; // G49: meerijden naar een bestemming vanaf de halte
 
 const POOL = 48;            // palen tegelijk in beeld
 const VERVERS_S = 0.6;      // s tussen twee verversingen van de pool
@@ -164,31 +165,40 @@ function halteBijSpeler(world) {
   return dichtsteHalte(lines, p.x, p.y, 9);
 }
 
+// G49: bij de halte kun je ook meerijden (snelreizen): de prompt zegt beide; loopt er een missie of dienst, dan de reden (playergate.js).
 export function bushaltePrompt(world) {
   const h = halteBijSpeler(world);
   if (!h) return null;
-  const pr = haltePrompt(h, busShiftBlock(world));
-  if (pr) { const pl = plaats(h); pr.x = pl.x; pr.y = pl.y; }
+  const bezig = gateCheck(world, 'ov');
+  const pr = haltePrompt(h, bezig.ok ? null : bezig.reden);
+  if (pr) {
+    const pl = plaats(h); pr.x = pl.x; pr.y = pl.y;
+    if (bezig.ok) pr.sub = 'Meerijden naar een bestemming, of zelf een busdienst rijden';
+  }
   return pr;
 }
 
 function menuVoor(world, h) {
   const opties = halteOpties(h);
+  const kleur = accentVan('lijn') || KLEUR;
+  let reis = null; // één keer per menu uitgerekend: de bus rekent per bestemming zijn lijnen
   return {
-    type: 'station', icon: shopIconUrl('station', 92), color: accentVan('lijn') || KLEUR,
+    type: 'station', icon: shopIconUrl('station', 92), color: kleur,
     name: `Halte ${h.naam}`,
-    tagline: 'Rij zelf een busdienst vanaf deze halte. Meerijden: kies een plek op de kaart en dan Reis erheen.', // #1460: de oude tekst beloofde meerijden met een bus die hier niet komt; dat heeft de halte niet
+    tagline: 'Rij mee naar een bestemming, of rij zelf een busdienst vanaf deze halte.',
     sections() {
-      return [{
+      const rijden = busShiftBlock(world);
+      reis = reis || fastTravelSection(world, 'bus', { title: 'Meerijden', color: KLEUR, note: 'Kies waar je heen wilt: een korte rit met de bus, je betaalt bij aankomst.' });
+      return [reis, {
         title: 'Een busdienst rijden',
         note: 'Een bus staat bij de halte klaar. Je rijdt de lijn halte na halte: halteren, de deuren met {O}, op de tijd wachten, niet te vroeg weg. Betaald per rit.',
         items: opties.map((o) => ({
           id: 'bus-' + o.key, label: o.tekst,
           desc: `Eerst ${o.volgende} · nog ${o.haltes} halte${o.haltes === 1 ? '' : 's'} tot de eindhalte`,
-          cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: [KLEUR],
+          cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: [KLEUR], disabled: rijden || undefined,
           buy() { closeShopMenu(); startBusDienstBijHalte(world, o); return 'De bus staat klaar'; },
         })),
-      }];
+      }].filter((s) => s.items.length);
     },
   };
 }
@@ -205,7 +215,9 @@ function interact(world) {
   if (!opties.length) return;
   input.consume('e');
   input.consume('f');
-  const why = busShiftBlock(world);
+  // G49: alleen een lopende missie, dienst of activiteit houdt het menu dicht; een dienst die nog op slot zit of sterren laten
+  // het menu open (de rij zegt dan waarom), zodat meerijden blijft kunnen
+  const why = gateCheck(world, 'ov').ok ? null : busShiftBlock(world);
   if (why) {
     // playergate.js: loopt er een dienst of activiteit, dan stopt een tweede E binnen 4 s die en gaat het menu open; een missie niet
     const b = gateCheck(world, 'ov');

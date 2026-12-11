@@ -286,6 +286,7 @@ import { aircraftDamageKind } from './aircrafthud.js';
 import { aircraftLightKind } from './aircraftlightctl.js';
 import { busBoardKind } from './busboard3d.js';
 import { busHalteKind } from './bushalte.js';
+import { taxiRankKind } from './taxirank.js'; // G49: snelreizen met de taxi vanaf een standplaats
 import { treinDienstKind } from './treindienststart.js';
 import { busBestuurKind } from './busbestuurhud.js';
 import { busInterieurKind } from './businterieur3d.js';
@@ -345,6 +346,7 @@ registerActivityKind(aircraftLightKind); // landingslicht (L) en lampjes van hel
 registerActivityKind(BOERDERIJ_WERELD_KIND); // je eigen erf, machines en werktuigen in de wereld (#415)
 registerActivityKind(busBoardKind);
 registerActivityKind(busHalteKind);
+registerActivityKind(taxiRankKind);
 registerActivityKind(treinDienstKind);
 registerActivityKind(busBestuurKind);
 registerActivityKind(busInterieurKind);
