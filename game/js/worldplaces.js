@@ -38,6 +38,18 @@ export function inBebouwdeKom(x, y) {
   return false;
 }
 
+// De soort plaats waarvan de bebouwde kom (x, y) bevat (G46, simlagen.js streekVoor): de kleinste kom wint (een dorp tegen een stad aan
+// is een dorp). 'industrial' binnen INDUSTRIE_M van een industriegebied buiten elke kom, '' op open land, null zonder provinciedata.
+const INDUSTRIE_M = 1500;
+export function komSoortAt(x, y) {
+  if (!PLACES.towns.length) return null;
+  let best = null, br = Infinity;
+  for (const t of PLACES.towns) if (t.r && t.r < br && Math.hypot(t.x - x, t.y - y) < t.r) { best = t; br = t.r; }
+  if (best) return best.kind;
+  for (const p of PLACES.seats) if (p.kind === 'industrial' && Math.hypot(p.x - x, p.y - y) < INDUSTRIE_M) return 'industrial';
+  return '';
+}
+
 export function setWorldPlaces(list) {
   // een plaats met een ankerpunt (ankerpunten.js, #422) staat met label en bord op het winkelmidden; wijken blijven staan
   PLACES.list = Array.isArray(list) ? list.map((p) => { const k = p && !p.of ? ankerVan(p.name) : null; return k ? { ...p, x: k[0], y: k[1] } : p; }) : [];

@@ -45,7 +45,7 @@ import { dayState } from './daynight.js';
 import { FLAGS, perfOff } from './devflags.js';
 import { voetgangerOpties, stapSlaOver, AbstractPool } from './simlagen.js';
 import { getSimBridge } from './simbridge.js';
-import { wijkProfileAt } from './trafficfleet.js';
+import { streekAt } from './streekat.js'; // G46: de streek van de plek (dorp, platteland) voor het aantal wandelaars
 import { hourOf } from './streetlifedata.js';
 import { buildingAt } from './tileplace.js';
 import { groupSpot, crowdPedCap } from './evenementenlive.js';
@@ -1172,7 +1172,9 @@ function managePopulation(world, focus = null, n = 1) {
     if (p.dayGroup) dayGroup++;
   }
   // simlagen (issue #18): doel per streek en tijd van de dag uit simlagen.js
-  const desired = Math.round(aandeel(n) * scaledTarget(FLAGS.simlagen ? voetgangerOpties(wijkProfileAt(world.map, player.x, player.y).key, hourOf(world), world.weather && world.weather.wet).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
+  // G46: buiten de stad de streek van de plek (streekat.js): een dorp of de polder heeft minder wandelaars dan een woonwijk
+  const sa = FLAGS.simlagen ? streekAt(world.map, player.x, player.y) : null;
+  const desired = Math.round(aandeel(n) * scaledTarget(sa ? voetgangerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, perfOff('levendig') ? null : sa.streek).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
   spawnBudget = Math.max(0, desired - walkers);
 
   if (walkers > desired + 3) {

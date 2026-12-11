@@ -36,6 +36,27 @@ const PROFIEL_STREEK = {
 };
 export const streekVanProfiel = (key) => PROFIEL_STREEK[key] || 'stad';
 
+// G46 (#1499): de streek buiten de stad. Het wijkprofiel (trafficfleet.js) kent alleen de stad: elders gaf het 'standaard', dus 'stad', en
+// stond er in een polder evenveel volk als in een woonwijk. kom: de soort plaats waarvan de bebouwde kom de plek bevat (worldplaces.js
+// komSoortAt: 'city', 'town', 'village', 'hamlet'), 'industrial' bij een industriegebied, '' op open land, null zonder provinciedata (dan
+// blijft het wijkprofiel, zoals in de stad en in de tests). inStad: de plek ligt in een stadswijk (districtat.js).
+export function streekVoor(profielKey, kom, inStad = false) {
+  if (kom == null || inStad || kom === 'city') return streekVanProfiel(profielKey);
+  if (kom === 'town') return 'stad';
+  if (kom === 'village' || kom === 'hamlet') return 'dorp';
+  if (kom === 'industrial') return 'industrie';
+  return 'platteland';
+}
+
+// De autodichtheid van een dorp of het platteland ten opzichte van de stad: het doel van main.js rekent in auto's voor de stad. Nooit boven
+// 1 en met een bodem, zodat een provinciale weg door de polder niet leeg is (de auto's komen op de grote wegen: trafficrhythm.js weegt ze
+// zwaarder). De stad, het centrum en de industrie houden hun doel.
+export const AUTO_BODEM = 0.15;
+export function autoStreekFactor(streek) {
+  if (streek !== 'dorp' && streek !== 'platteland') return 1;
+  return Math.max(AUTO_BODEM, Math.min(1, DICHTHEID[streek].auto / DICHTHEID.stad.auto));
+}
+
 // 's Nachts rustiger, behalve voor voetgangers in het centrum. Auto's: spits ('s ochtends 7 tot 9, 's middags 16 tot 18,30) drukker in
 // stad, centrum en industrie, de avond rustiger, de nacht leeg; regen (nat 0..1, world.weather.wet) haalt tot 15% van het verkeer en
 // de helft van de voetgangers van straat (in het centrum minder: terrassen en winkels). (#1047)
@@ -157,8 +178,8 @@ export class AbstractPool {
 
 // Dunne koppeling voor vehicle.js: opties voor
 // manageTrafficPopulation({ target, spawnMin, spawnMax, despawnDist }).
-export function verkeerOpties(profielKey, uur, nat = 0) {
-  const doel = doelPerLaag('auto', streekVanProfiel(profielKey), uur, nat);
+export function verkeerOpties(profielKey, uur, nat = 0, streek = null) {
+  const doel = doelPerLaag('auto', streek || streekVanProfiel(profielKey), uur, nat);
   const ring = spawnRing('auto');
   return { target: doel.vol + doel.vereenvoudigd, spawnMin: ring.min, spawnMax: ring.max, despawnDist: despawnAfstand('auto') };
 }
@@ -166,8 +187,9 @@ export function verkeerOpties(profielKey, uur, nat = 0) {
 // Voetgangers: dezelfde koppeling als verkeerOpties. De vol-laag blijft de
 // echte kring; de vereenvoudigde laag telt mee voor het doel maar denkt
 // minder vaak (zie stapSlaOver).
-export function voetgangerOpties(profielKey, uur, nat = 0) {
-  const doel = doelPerLaag('voetganger', streekVanProfiel(profielKey), uur, nat);
+// streek: de streek van de plek (streekat.js), anders die van het wijkprofiel.
+export function voetgangerOpties(profielKey, uur, nat = 0, streek = null) {
+  const doel = doelPerLaag('voetganger', streek || streekVanProfiel(profielKey), uur, nat);
   return { target: doel.vol + doel.vereenvoudigd, volTarget: doel.vol, despawnDist: despawnAfstand('voetganger'), ring: spawnRing('voetganger') };
 }
 
