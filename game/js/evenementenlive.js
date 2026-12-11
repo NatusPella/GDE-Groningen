@@ -1,12 +1,12 @@
 import { hoofdspeler } from './players.js';
 // Evenementen in de wereld (#203): de agenda van evenementen.js aan de spelwereld gehangen.
-// Per ~1,5 s: wat hier te doen is (melding, eenmaal per evenement, onthouden onder
-// gde-evenementen-v1), wat het geluid van het evenement is (world.eventSound, gelezen door
+// Per ~1,5 s: wat hier te doen is (melding, eenmaal per evenement, onthouden in de save,
+// evenementen.js seenStore), wat het geluid van het evenement is (world.eventSound, gelezen door
 // sfx/ambience.js), en het autoverkeer dat in een afgesloten gebied staat (weg, buiten beeld).
 // Het deel dat geen wereld nodig heeft staat in evenementen.js (scripts/evenementen_test.mjs);
 // de regels hier in scripts/evenementenlive_test.mjs.
 import { toonUitje } from './uitjepaneel.js';
-import { eventHere, soundAt, trafficFactor, loadSeen, markSeen, activeEvents, centreOf, KINDS, routePenalty } from './evenementen.js';
+import { eventHere, soundAt, trafficFactor, loadSeen, markSeen, seenStore, activeEvents, centreOf, KINDS, routePenalty } from './evenementen.js';
 
 export const TICK_S = 1.5;
 export const CLEAR_MIN_PLAYER_D = 40; // m: wat dichterbij staat, laten we staan (geen pop-in)
@@ -90,7 +90,6 @@ export const crowdPedCap = (ev) => Math.round(KINDS[ev.kind].crowd * 24);
 export const crowdCount = (ev) => Math.round(KINDS[ev.kind].crowd * MAX_CROWD);
 
 let timer = 0;
-let seen = null;
 const told = new Set();
 
 export function updateEvenementen(dt, world, n) {
@@ -107,13 +106,12 @@ export function updateEvenementen(dt, world, n) {
   const here = eventHere(p.x, p.y, n, hour, 0);
   if (here && here.live && !told.has(here.ev.id)) {
     told.add(here.ev.id);
-    let st = null;
-    try { st = typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { st = null; }
-    if (!seen) seen = loadSeen(st);
+    // G16: "gezien" staat in de save (evenementen.js seenStore), elke keer vers gelezen: na het laden van een ander spel klopt hij meteen
+    const seen = loadSeen(seenStore);
     // Geen "[E] meedoen": een evenement is een plek om te zijn, er is geen actie aan E
     // (evenementenact.js interact geeft altijd false). De hint beloofde iets dat niet gebeurde.
     if (!seen.includes(here.ev.id)) toonUitje(world, 'evenementen', { regel: arrivalText(here.ev), hint: 'Je bent erbij · blijf even staan voor de sfeer', secs: 5 });
-    seen = markSeen(st, seen, here.ev.id);
+    markSeen(seenStore, seen, here.ev.id);
   }
   if (world.coopRole !== 'client' && world.eventsNow.length && Array.isArray(world.vehicles)) { // een gast ruimt niets op: zijn voertuigen komen uit het snapshot (#452)
     for (const v of vehiclesToClear(world.vehicles, p, n, hour)) {

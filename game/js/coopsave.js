@@ -89,6 +89,13 @@ export function applyGuestChanges(data, mine, earned = 0, ids = []) {
   }
   next.money = Math.max(0, Math.floor(Number(next.money) || 0));
   next.moneyBackup = next.money;
+  // G16: de evenementen die de gast meemaakte, samen met die in zijn eigen save (nooit minder: begon hij de sessie zonder zijn
+  // eigen lijst, dan gaat er niets verloren)
+  if (isObj(mine) && Array.isArray(mine.evenementen)) {
+    const oud = Array.isArray(data.evenementen) ? data.evenementen : [];
+    const samen = [...new Set([...oud, ...mine.evenementen].filter((id) => typeof id === 'string' && id))];
+    if (samen.length !== oud.length) next.evenementen = samen;
+  }
   if (Array.isArray(ids) && ids.length) next = voegGebeurtenissenToe(next, ids) || next;
   return JSON.stringify(next) === JSON.stringify(data) ? null : next;
 }

@@ -34,7 +34,7 @@ import { prestigeStand } from './prestige.js'; // #675: Grunn is van jou
 import { SET_DONE, SET_EGGS } from './dorpsuitjes.js';
 import { VILLAGES, WORLD_END_TOTAL } from './ommelandlines.js';
 import { SET_VERZAMEL, SET_GEHEIM } from './regioleven.js';
-import { loadSeen, agendaOn, centreOf, isActive } from './evenementen.js'; // #844: het evenement van vandaag als rij
+import { loadSeen, seenStore, agendaOn, centreOf, isActive } from './evenementen.js'; // #844: het evenement van vandaag als rij
 import { today as calendarDay } from './calendarday.js';
 import { getRoutes as getRailRoutes } from './railway.js';
 import { paspoort, hint80, treinPlan } from './ommelandpaspoort.js';
@@ -405,14 +405,12 @@ function loopbaanItems(world, basis, acts) {
 
 // #681: het paspoort leest de eigen sets van deze speler en de kalender van de groep.
 function ommelandData(world) {
-  let storage = null;
-  try { storage = typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { storage = null; }
   const vondsten = new Set([...getSaveSet(SET_VERZAMEL), ...getSaveSet(SET_GEHEIM)]);
   let routes = [];
   try { routes = getRailRoutes() || []; } catch (e) { routes = []; }
   return {
     uitjes: getSaveSet(SET_DONE), eieren: getSaveSet(SET_EGGS), vondsten,
-    gezien: loadSeen(storage), dag: calendarDay(world),
+    gezien: loadSeen(seenStore), dag: calendarDay(world),
     uur: Number.isFinite(world && world.clock) ? ((world.clock % 24) + 24) % 24 : 12, routes,
   };
 }

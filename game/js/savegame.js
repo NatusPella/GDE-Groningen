@@ -5,6 +5,7 @@ import { getMissionProgress, setMissionProgress, getMissionDefs } from './missio
 import { spawnHeroCarNear } from './vehicle.js';
 import { WEAPONS } from './combat.js';
 import { isCinematicActive, skipAllCinematics, getWijkenSeen, applyWijkenSeen } from './cinematics.js';
+import { getEventsSeenSave, applyEventsSeenSave, onSeenChange } from './evenementen.js'; // G16: gezien-evenementen per save
 import { getShopSave, applyShopSave } from './shops.js';
 import { getAchievementSaveData, applyAchievementSaveData, getChallengeRecord, EIERBAL_TOTAL, missieKlaarId } from './achievements.js';
 import { PG_PRIZE, EIERBAL_FIND_PAY, EIERBAL_ALL_BONUS, START_MONEY } from './economy.js';
@@ -327,6 +328,8 @@ function serialize(w) {
     visitedLandmarks: [...(w.visitedLandmarks instanceof Set ? w.visitedLandmarks : [])],
     // the wijk cards this save already showed (#726): per save, so a new game does not reset them
     wijken: veilig('wijken', () => getWijkenSeen()),
+    // de evenementen die deze speler meemaakte (G16, 0.70); een save zonder veld neemt de oude lijst van het apparaat over
+    evenementen: veilig('evenementen', () => getEventsSeenSave()),
     shops: veilig('shops', () => getShopSave()),
     prestaties: veilig('prestaties', () => getAchievementSaveData()),
     duif: veilig('duif', () => getPigeonSaveData()),
@@ -728,6 +731,7 @@ function applySaveRaw(w, d) {
     w.visitedLandmarks = new Set(Array.isArray(d.visitedLandmarks) ? d.visitedLandmarks.filter((s) => typeof s === 'string') : []);
     // the wijk cards of this save (#726); an old save without the field takes the device list
     applyWijkenSeen(d.wijken);
+    applyEventsSeenSave(d.evenementen);
     applyShopSave(w, d.shops);
     applyAchievementSaveData(d.prestaties);
     applyPigeonSaveData(d.duif);
@@ -940,3 +944,4 @@ export function updateSaveGame(dt, w) {
 
 registerSaveGame(saveGame);
 registerSaveTimers(markDirty, saveSoon);
+onSeenChange(() => markDirty()); // G16: een nieuw gezien evenement komt mee met de volgende autosave
