@@ -59,6 +59,18 @@ t('zonder haak (geen bezit gestart) blijft de dagprijs; met de haak volgt de lev
   assert.ok(r.prijs > 0.1 && r.bedrag === Math.round(1000 * r.prijs));
 });
 
+t('de gewasprijs reageert op wat je zelf levert (open punten 11-12, landbouw): een tweede grote vracht op dezelfde dag krijgt minder per kilo', () => {
+  reset();
+  const w = wereld(); L.koopPerceel(w, 'paaaaaaaaaaa1');
+  const farm = BL.getBoerderij();
+  const een = B.leverVracht(farm, { gewas: 'uien', kg: 8000, kwaliteit: 1, veld: 'paaaaaaaaaaa1' }, 1);
+  const twee = B.leverVracht(farm, { gewas: 'uien', kg: 8000, kwaliteit: 1, veld: 'paaaaaaaaaaa1' }, 1);
+  assert.ok(twee.prijs < een.prijs - 0.005, `${een.prijs} -> ${twee.prijs}`);
+  farm.uren += 24 * 4;   // vier speldagen later: de verzadiging is grotendeels hersteld
+  const later = B.leverVracht(farm, { gewas: 'uien', kg: 8000, kwaliteit: 1, veld: 'paaaaaaaaaaa1' }, 1);
+  assert.ok(later.prijs > twee.prijs, `herstel: ${twee.prijs} -> ${later.prijs}`);
+});
+
 t('opbrengstverlies: een droogte of stortbui op een dag drukt de oogst van het personeel en de pacht (haak)', () => {
   reset();
   const w = wereld(); L.koopPerceel(w, 'pbbbbbbbbbbb2');
