@@ -17,7 +17,6 @@ import { PART_ORDER, GATE_VERSION, gateWorlds, gateWorld, worldOpen, progressFro
 import { VAN_MILESTONES, VAN_FLAGS, milestoneFlagsFor, milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import { BEZIT_BRANCHES, GATE_WORLD, makeActGate } from '../game/js/bezitgate.js';
 import { STAGE_FLAGS, STAGES, flagsFrom } from '../game/js/snackstory.js';
-import { ROMANCE_CHOICES, ROMANCE_FLAGS } from '../game/js/storyromance.js';
 import { BOSS, ACTS as BOSS_ACTS } from '../game/js/jellebaas.js';
 import { VAK_IDS } from '../game/js/loopbaan.js';
 
@@ -160,8 +159,8 @@ ok(VAN_MILESTONES.every((m, i) => i === 0 || idxOf(m.step) >= idxOf(VAN_MILESTON
   ok(VAN_MILESTONES.every((m) => milestoneFlagsFor(m.step).includes(m.flag)), 'D8 milestoneFlagsFor geeft de vlag van elke mijlpaal');
 }
 {
-  const settable = new Set([...unlocks.map((u) => u.flag), ...VAN_FLAGS, ...ROMANCE_FLAGS, 'credits', 'aftiteling']);
-  const prefixes = ['met:', 'recap:', 'bridge:', 'keuze:', 'onderduik:', 'reis:', 'romantiek:'];
+  const settable = new Set([...unlocks.map((u) => u.flag), ...VAN_FLAGS, 'credits', 'aftiteling']);
+  const prefixes = ['met:', 'recap:', 'bridge:', 'keuze:', 'onderduik:', 'reis:'];
   const dir = path.join(ROOT, 'game', 'js');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
   const reads = [];
@@ -174,12 +173,10 @@ ok(VAN_MILESTONES.every((m, i) => i === 0 || idxOf(m.step) >= idxOf(VAN_MILESTON
   const readSet = new Set(reads.map((r) => r.flag));
   const unread = unlocks.filter((u) => !readSet.has(u.flag));
   if (unread.length) info('D10 stille vlaggen die alleen gezet worden', unread.map((u) => u.flag).join(','));
-  ok(ROMANCE_CHOICES.every((c) => BRIDGES.some((b) => b.id === c.bridge)), 'D11 elke romantiekkeuze hangt aan een bestaande overgangsscène');
-  const extraFlags = BRIDGES.flatMap((b) => (b.extra || []).map((e) => e.if));
-  ok(extraFlags.every((f) => ROMANCE_FLAGS.includes(f)), 'D12 elke vlag waar een scène op wacht kan door een keuze gezet worden', extraFlags.filter((f) => !ROMANCE_FLAGS.includes(f)).join(','));
-  const bridgeIdx = (id) => idxOf(BRIDGES.find((b) => b.id === id).after);
-  const late = BRIDGES.filter((b) => (b.extra || []).some((e) => bridgeIdx(ROMANCE_CHOICES.find((c) => c.flags.includes(e.if)).bridge) >= idxOf(b.after))).map((b) => b.id);
-  ok(late.length === 0, 'D13 een keuze valt altijd voor de scène die erop wacht', late.join(','));
+  // geen keuzes in het verhaal (eigenaar 10-12, #1385): geen overgangsscène hangt een regel aan een eerdere keuze, en geen code zet of leest romantiek:*
+  ok(BRIDGES.every((b) => !b.extra), 'D11 geen overgangsscène heeft een extra regel per vlag', BRIDGES.filter((b) => b.extra).map((b) => b.id).join(','));
+  const romantiek = files.filter((f) => /['`]romantiek:[a-z]/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+  ok(romantiek.length === 0, 'D12 geen spelcode zet of leest een romantiek:-vlag (alleen het laden laat ze vallen)', romantiek.join(','));
 }
 
 // ---------- E: beloning ----------

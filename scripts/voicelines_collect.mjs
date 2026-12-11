@@ -427,6 +427,8 @@ export function collect() {
   // spreker 'Tessa', 'Berend' of 'Jelle' staat in de bank onder de stemnaam, zie SPEAKER_ALIAS in voicebank.js).
   const SAY_RE = /\bsay(?:Hijacked)?: ('(?:[^'\\]|\\.)*')|\.say = ('(?:[^'\\]|\\.)*')/g;
   const ASK_RE = /\bwho: ('(?:[^'\\]|\\.)*'), text: ('(?:[^'\\]|\\.)*')/;
+  // een gesproken antwoord op een keuze (stagechoice.js `replyWho`, de tafel van M29): ook lines-bank, onder de stemnaam
+  const REPLY_RE = /\breplyWho: ('(?:[^'\\]|\\.)*'), reply: ('(?:[^'\\]|\\.)*')/g;
   for (const f of fs.readdirSync(JS).filter((q) => /^missions_(nieuw|akte\d)\.js$/.test(q)).sort()) {
     const seen = new Set();
     for (const ln of src(f).split(/\r?\n/)) {
@@ -438,6 +440,7 @@ export function collect() {
       }
       const q = ASK_RE.exec(ln);
       if (q) add('Keuzegesprekken', 'lines', [voiceSpeaker(evalLit(q[1]))], evalLit(q[2]));
+      for (const r of ln.matchAll(REPLY_RE)) add('Keuzegesprekken', 'lines', [voiceSpeaker(evalLit(r[1]))], evalLit(r[2]));
     }
   }
   // --- de terugkeerscène (terugkeerscenes.js): de flatvignetten van Tammo en Tessa; de scène zegt 'Tessa', de bank

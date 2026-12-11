@@ -8,7 +8,7 @@
 // built story the last step's character stays.
 
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
-import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
+import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, keepSavedFlag, FINALE_PART } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
 import { ontvang } from './economy.js';
 import { makeTick } from './tickbudget.js';
@@ -2000,7 +2000,7 @@ export function applyStorySave(d) {
   state.voorschot = new Set(ids(d.voorschot));
   state.waived = new Set((Array.isArray(d.waived) ? d.waived : []).filter((k) => typeof k === 'string'));
   state.cards = new Set((Array.isArray(d.cards) ? d.cards : []).filter((k) => PARTS[k]));
-  state.flags = new Set((Array.isArray(d.flags) ? d.flags : []).filter((k) => typeof k === 'string'));
+  state.flags = new Set((Array.isArray(d.flags) ? d.flags : []).filter(keepSavedFlag)); // an old save's romantiek:* flags fall away (10-12)
   state.flags.add(CHAPTER_LINE_FLAG);
   // an old save that already got through a day's last mission heard the day closing line there: it does not come again (missionduo.js)
   if (!state.flags.has(DAY_CLOSE_FLAG) && [...state.done].some((id) => isLastMissionOfDay(id) && STEP_BY_ID.get(id).kind === 'mission')) state.flags.add(DAY_CLOSE_FLAG);

@@ -203,7 +203,7 @@ BEREND: Nog een proefbeleg? Ik win nog steeds niet graag. Doe maar. [NIEUW]
 
 ## [O12] Wat nu – Stad, Paddepoel – flat
 (regie: avond, de flat. Op het prikbord hangen de vijf vrienden van Oma, het plakjesbord van Jelle en een briefje in Tessa's hand: snackwagen, wat nu? Beneden staat de Escapade met het luik open.)
-(regie: op de koelkast hangt de lijst. In de kolom "wij vinden" staat één regel, in twee handschriften: de snackwagen.)
+(regie: op de koelkast hangt de lijst, en ernaast nog steeds het kaartje van de eerste Kiezelweek. In de kolom "wij vinden" staat één regel, in twee handschriften: de snackwagen.)
 TESSA: Wat nu? [NIEUW]
 TAMMO: Rijden. [NIEUW]
 TESSA: Waarheen? [NIEUW]

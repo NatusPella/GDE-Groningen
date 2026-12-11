@@ -64,7 +64,7 @@ t('de canon van M27 tot M30 is ongewijzigd: stapsoorten en beloning', () => {
   assert.equal(def(NAMEN.M27).reward, 400);
   assert.deepEqual(def(NAMEN.M28).stages.map((s) => s.kind), ['board', 'goto']);
   assert.equal(def(NAMEN.M28).reward, 400);
-  assert.deepEqual(def(NAMEN.M29).stages.map((s) => s.kind), ['hold', 'scene', 'goto']);
+  assert.deepEqual(def(NAMEN.M29).stages.map((s) => s.kind), ['hold', 'choice', 'scene', 'goto']); // eigenaar 10-12: de lange tafel (keuze zonder gevolg)
   assert.equal(def(NAMEN.M29).reward, 500);
   assert.equal(def(NAMEN.M30).stages.length, 13);
   assert.equal(def(NAMEN.M30).stages.filter((s) => s.kind === 'hold').length, 3);

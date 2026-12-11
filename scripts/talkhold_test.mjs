@@ -59,7 +59,7 @@ ok(/cur\.el = v \? playCallVoice\(v\.src\) : null;/.test(talk) && /!cur\.quiet &
 ok(/return playVoice\(src, \{ cls: 'call', owner: 'call', dur: 3, onEnd \}\) \|\| null;/.test(audio) && /export function stopVoiceEl\(el\)/.test(audio), 'audio.js: playCallVoice geeft het element, stopVoiceEl stopt het');
 ok(/holdTalkWhile\(gesprekActive\)/.test(gesprek) && gesprek.indexOf('holdTalkWhile(gesprekActive)') < gesprek.indexOf('run = createRunner(script)'), 'beppe_gesprek.js meldt het gesprek aan voor het eerste opent');
 ok(/talkHeld: talkHeld\(\)/.test(run), 'storybridgerun.js geeft het gesprek mee aan de blokkades');
-ok(/!playing \|\| choice \|\| e\.repeat \|\| talkHeld\(\)/.test(run), 'Backspace in het gesprek slaat Beppe over, niet de wachtende scène');
+ok(/!playing \|\| e\.repeat \|\| talkHeld\(\)/.test(run), 'Backspace in het gesprek slaat Beppe over, niet de wachtende scène');
 
 console.log(`${n - bad}/${n} talkhold`);
 process.exit(bad ? 1 : 0);

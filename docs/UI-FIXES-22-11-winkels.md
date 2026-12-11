@@ -21,7 +21,7 @@ Naslag bij de issues #1232 tot en met #1261 (UI-kritiek, rapport `docs/UI-KRITIE
 | #1244 Vandaag dubbel | de regel hoeft het woord niet te herhalen (`replace(/^Vandaag: /, '')`) | `boerderijdag_test` |
 | #1245 vier native selects | `cycleChip` en `nextOption` in `bezitui.js`: chips die doorschakelen; ook Product. De keuze van een pand per keten blijft een `select` (lange lijst) | `bezitui_test`, harnasbeeld pauze-boerderij-overzicht |
 | #1246 uitleg en kopjes | kopjes in de DS3-kopletter, personeelsregel in een zin, de huurknoppen zijn echte knoppen (geel) | harnasbeeld |
-| #1247 Naam toont 50 | tegel heet Reputatie (ook die van Usmem) | `snackui_test` |
+| #1247 Naam toont 50 | tegel heet Reputatie (ook die van Us Mem) | `snackui_test` |
 | #1248 knoppen lijken uitgeschakeld | `m-bt[data-bz]` en `[data-sn]` als DS3-knop: omlijnd, hoofdacties geel, uitgeschakeld gestippeld met volle kleur; de tripwire contrast gaat van 51 naar 0 in de pauzebladen | harnas-index: contrast 0 |
 | #1249 uitleg en dubbele prijs | de prijs staat niet meer als feit naast de knop, Doel heet Route, de uitleg bij Standplaatsen is een zin | `snackui_test` |
 | #1250 Snackwagen herhaald | Bedrijven toont `snackVerwijsHtml`; kopen en beheren alleen op het tabblad Snackwagen | `bezitui_test`, `bezitlive_keten_test` |

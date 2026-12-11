@@ -607,10 +607,10 @@ Deze besluiten vervangen of verduidelijken de open vragen van hoofdstuk 11 en wa
    geweigerde toegang. Het rapportveld `open` betekent: draait het bedrijf vandaag een omzet. Nachtwerking mag hooguit cosmetisch zijn (licht, drukte). Bewaakt door `scripts/bezitopen_test.mjs`
    (de rekenmodules kennen geen toegangsbegrip; `hr` 0 is omzet nul en niets anders).
 
-## 15. Snackwagen en Usmem Snacks (eindgame, #1102; canon-update van de eigenaar 21-11)
+## 15. Snackwagen en Us Mem Snacks (eindgame, #1102; canon-update van de eigenaar 21-11)
 
 De **snackwagen** is het eind-voertuig van Bezit en een bedrijf-light-sim als endgame: een mobiel bedrijf dat per speldag veel meer oplevert dan een winkel of perceel, maar actief beheerd
-wordt (menu, plek, voorraad) en tegen een concurrent opboxt: **Usmem Snacks** van Jelle Terpstra (verzonnen; Jelle is een verhaalpersonage, vriendelijk-venijnig). De id `frietwagen` blijft in
+wordt (menu, plek, voorraad) en tegen een concurrent opboxt: **Us Mem Snacks** van Jelle Terpstra (verzonnen; Jelle is een verhaalpersonage, vriendelijk-venijnig). De id `frietwagen` blijft in
 de opslag (compatibiliteit met bestaande saves en de verhaal-vlaggen); wat de speler leest heet Snackwagen.
 
 ### 15.1 Besluiten
@@ -624,10 +624,10 @@ de opslag (compatibiliteit met bestaande saves en de verhaal-vlaggen); wat de sp
 3. **Standplaatsen** (`pitch.js`, puur): zestien plekken met verzonnen namen bij echte plaatsen (Hoek van de Grote Markt, Martinikerkhof, Stationsplein, Oosterpoort, Reitdiephaven,
    Noorderplantsoen, voetbalstadion, kermisterrein, Haren, Winsum, Leek, Veendam, Delfzijl, Zoutkamp, Lauwersoog, Eemshaven), ligging uit lat/lon via `wgsToWorld`. Vraag per dag =
    `260 x druk x weekeffect x gebeurtenis x uurvenster x winkeldichtheid x ruis`. Het uurvenster volgt een profiel per soort plek (dag, spits, avond, haven, club, event); de kermis en de
-   thuiswedstrijd (elke 14 dagen op zaterdag) tellen alleen op de dag zelf. Concurrentie per plek (vast) en 3% per Usmem-plek in hetzelfde cluster (max 15%); een goede naam drukt het.
+   thuiswedstrijd (elke 14 dagen op zaterdag) tellen alleen op de dag zelf. Concurrentie per plek (vast) en 3% per Us Mem-plek in hetzelfde cluster (max 15%); een goede naam drukt het.
    **Vergunning:** `6.000 x druk^1,6` (markt ca. 12.700, dorp ca. 1.700), 40 speldagen geldig, vanzelf verlengd voor 25% zolang er geld is (anders vervalt de plek), 15% duurder per vergunning die je
    al hebt (max x3).
-4. **Het beste plekje is het eerste doel, en het is van Usmem.** Hij begint met markt, station, Oosterpoort en stadion. Jij pakt eerst vrije plekken en neemt daarna over (vraagprijs
+4. **Het beste plekje is het eerste doel, en het is van Us Mem.** Hij begint met markt, station, Oosterpoort en stadion. Jij pakt eerst vrije plekken en neemt daarna over (vraagprijs
    2,4x tot 1,6x de vergunning, naar je naam). Overnemen maakt hem gemener (stemming +25, meer kans op sabotage). Hij breidt elke 9 tot 14 speldagen uit tot ongeveer 40% van de plekken en
    komt elke 18 tot 25 dagen met een bod op je beste plek (1,8x tot 2,2x); verkopen mag, weigeren geeft een goede naam.
 5. **Sabotage is satire** (constitution 6): storing aan de frituurpan, pechdag, valse recensie, prijzenoorlog, een verkoper die hij wegkoopt. Nooit geweld. Het standaardgevolg treedt meteen in
@@ -638,12 +638,12 @@ de opslag (compatibiliteit met bestaande saves en de verhaal-vlaggen); wat de sp
 8. **Voorraad = actief beheer.** De wagen die je zelf runt verkoopt alleen als er voorraad is (vul aan voor 5 dagen, 40 euro per rit); zonder voorraad 15% van de capaciteit en een slechte naam.
 9. **Medewerkers-wagens** (extra wagens, 12.000 + 10% per wagen, max 11): loon (90 + 0,6 x vaardigheid per dag) of 30% aandeel; zonder jou op 85% en 15% aanvoerkosten; ze kiezen zelf het
    beste uurvenster. Zichtbaar in de wereld (`snackvans3d.js`).
-10. **Eindscore Snackimperium** (0 tot 100): aandeel plekken tegenover Usmem (60), wagens (15), eigen ketens (10), naam (10), het beste plekje (5); elf doelen; prestaties `bz_snack_eerste`,
+10. **Eindscore Snackimperium** (0 tot 100): aandeel plekken tegenover Us Mem (60), wagens (15), eigen ketens (10), naam (10), het beste plekje (5); elf doelen; prestaties `bz_snack_eerste`,
     `bz_snack_tien` (tien standplaatsen tegelijk) en `bz_usmem` (acht plekken en 75% aandeel).
 
 ### 15.2 Balans (afspraak; `node scripts/bezit_sim.mjs`, `snackbalans_test`)
 
-De snackwagen mag **meer geven dan winkels en percelen** omdat het actief beheerd werk is, maar blijft begrensd. Gemeten met de echte modules (40 speldagen, zonder Usmem):
+De snackwagen mag **meer geven dan winkels en percelen** omdat het actief beheerd werk is, maar blijft begrensd. Gemeten met de echte modules (40 speldagen, zonder Us Mem):
 
 | profiel | winst per speldag | investering | rendement per speldag |
 |---|---|---|---|
@@ -652,7 +652,7 @@ De snackwagen mag **meer geven dan winkels en percelen** omdat het actief beheer
 | best: groot, alle upgrades, zes producten op de markt | 854 (1,94x) | 50.250 | 1,7% |
 | imperium: best + zes medewerkers-wagens | 1.752 (3,98x) | 165.400 | 1,06% |
 
-Ter vergelijking: pacht 0,9%, huur 1,2%, winkel ongeveer 0,55% per speldag. Met Usmem en sabotage (de speler geeft het goedkoopste antwoord) zakt de opbrengst met 3% tot 6%.
+Ter vergelijking: pacht 0,9%, huur 1,2%, winkel ongeveer 0,55% per speldag. Met Us Mem en sabotage (de speler geeft het goedkoopste antwoord) zakt de opbrengst met 3% tot 6%.
 
 * **De eigen wagen** heeft een eigen zacht plafond (`compressOwn`, 1.800 per speldag): in de praktijk hoogstens 2x wat actief werk per speldag oplevert (440). Dat is meer dan de rem op passief; de
   reden is dat hij voorraad en aandacht vraagt (besluit 8).
@@ -667,7 +667,7 @@ Ter vergelijking: pacht 0,9%, huur 1,2%, winkel ongeveer 0,55% per speldag. Met 
 
 ### 15.3 Samen spelen
 
-Regel (ook in `COOP-GAST.md`): **elke speler heeft zijn eigen imperium, zijn eigen Usmem en zijn eigen voortgang (#429); niets hiervan zit in een savegame of snapshot.** Alleen de claims op
+Regel (ook in `COOP-GAST.md`): **elke speler heeft zijn eigen imperium, zijn eigen Us Mem en zijn eigen voortgang (#429); niets hiervan zit in een savegame of snapshot.** Alleen de claims op
 standplaatsen zijn gedeeld: `bezitcoop.createClaims` kent naast `p<12 hex>` ook `sp:<plek>` (`SPOT_RE`); wat een medespeler in deze sessie heeft is voor jou niet te koop of over te nemen, en
 je ziet het op de kaartlaag Standplaatsen als "van <naam>" in zijn kleur. Conflict: de laagste (tijd, speler-id) wint, zoals bij percelen. Wegvallen: zijn claims verdwijnen (`drop`), zijn eigen
 bezit blijft van hem. Aansluiten: `snapshotSpots` en `adoptSpots` (kommalijst). Meewerken: een gast achter het luik krijgt via `bezitcoop.snackShare` uurloon (14 per uur) of een kwart van de
@@ -686,7 +686,7 @@ dagwinst (aandeel) naar rato van zijn uren; de eigenaar houdt zijn winst en voor
 
 ### 15.5 De strijd om standplaatsen (eigenaar-besluit): bureaucratie en omkoping tegen oprechte interesse
 
-Jelle (Usmem Snacks) speelt met bureaucratie, omkoping, slimmigheid en sabotage; Tammo en Tessa winnen met oprechte interesse, behulpzaamheid en liefde. Alles satire (constitution 6): de enveloppe gaat
+Jelle (Us Mem Snacks) speelt met bureaucratie, omkoping, slimmigheid en sabotage; Tammo en Tessa winnen met oprechte interesse, behulpzaamheid en liefde. Alles satire (constitution 6): de enveloppe gaat
 naar de verzonnen **Gemeentelijke Vergunningsdienst Noord** (nooit een echte instantie of persoon), er is nooit geweld.
 
 * **Jelle's trucs** (`rival.js`): vergunningsgedoe (een extra formulier of een vergunning "ter beoordeling", deadline 5 dagen, in die tijd 70% verkoop), een enveloppe (een derde van de geschillen),
@@ -703,7 +703,7 @@ naar de verzonnen **Gemeentelijke Vergunningsdienst Noord** (nooit een echte ins
   naam (goedkoper over te nemen: tot -20% op de vraagprijs, en minder kans op sabotage). Verliezen kost 300 leges en drie dagen halve verkoop; de plek blijft van jou. Nooit fataal.
 * **Balans** (`scripts/goodwill_test.mjs`, 500 dagen met een Jelle die steeds boos is, drie plekken): zonder hefbomen 0 geschillen gewonnen en 6 verloren, netto 397.575; met hefbomen 6 gewonnen en
   0 verloren, 2 mislukte omkopingen, netto 423.765 na 19.350 aan hulp (+6,6%), Jelle's naam 0 tegen 72. Elk blok van 50 dagen blijft winstgevend en alle vergunningen en wagens blijven van jou.
-* **UI** (`snackui.js`): het blok "Buurt en klanten" (tevredenheid, goodwill, geschillen, naam van Usmem, bondgenoten, vaste klanten per plek met hulpknoppen met bevestiging, Meewerken); het geschil
+* **UI** (`snackui.js`): het blok "Buurt en klanten" (tevredenheid, goodwill, geschillen, naam van Us Mem, bondgenoten, vaste klanten per plek met hulpknoppen met bevestiging, Meewerken); het geschil
   staat als gebeurtenis bovenaan met de antwoorden Bondgenoten om steun vragen, In beroep gaan en De leges betalen.
 
 ### 15.6 Moeilijkheid
@@ -729,7 +729,7 @@ hij al deed (`milestoneFlagsForDone`). Alleen het kopen en instellen van wat nie
 | team | `wagen:team` | medewerkers-wagens (de eerste) | Berend, Tinus en Wubbo |
 | naam | `wagen:naam` | de belettering 'TAM & TES' op de wagens in beeld (daarvoor 'SNACKWAGEN') | (geen hint nodig) |
 | standplaats | `wagen:standplaats` | je eigen wagen op een standplaats zetten | Tessa (de Vismarkt) |
-| keten | `wagen:keten` | een tweede medewerkers-wagen en plekken van Usmem overnemen | einde zomer |
+| keten | `wagen:keten` | een tweede medewerkers-wagen en plekken van Us Mem overnemen | einde zomer |
 
 De poort van het tabblad zelf blijft `registerGateWorld({ id: 'snackwagen', part: 'ontzet' })` (akte 5): de fasen komen daarbinnen, de laatste (`keten`) pas in de nazomer. Een dichte stap geeft een hint
 (`v.stages` in `snackView`, `data-stage` in `snackui.js`) en de knop staat uit; de tab is dus nooit leeg. **Uitleg van de brief:** "standplaatsen kopen na stek" en "de eerste vergunning/standplaats na

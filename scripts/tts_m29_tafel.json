@@ -1,0 +1,58 @@
+[
+ {
+  "key": "Willemien|De lange tafel nog. Waar moet die staan?",
+  "speaker": "Willemien",
+  "text": "De lange tafel nog. Waar moet die staan?",
+  "area": "Keuzegesprekken",
+  "out": "lines",
+  "lang": "gro",
+  "say": "De lange tafel nog. Waar moet die staan?",
+  "file": "willemien/de_lange_tafel_nog_waar_moet_die_b5ed39bf.mp3",
+  "voice": "Aoede",
+  "who": "gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk",
+  "tag": "vragend, nieuwsgierig",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: vragend, nieuwsgierig."
+ },
+ {
+  "key": "Willemien|Voor het huis. Dan zien ze dat het er weer staat.",
+  "speaker": "Willemien",
+  "text": "Voor het huis. Dan zien ze dat het er weer staat.",
+  "area": "Keuzegesprekken",
+  "out": "lines",
+  "lang": "gro",
+  "say": "Voor het huis. Dan zien ze dat het er weer staat.",
+  "file": "willemien/voor_het_huis_dan_zien_ze_dat_he_177e8e41.mp3",
+  "voice": "Aoede",
+  "who": "gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk",
+  "tag": "warm, berustend",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: warm, berustend."
+ },
+ {
+  "key": "Willemien|Onder de boom. Daar zaten we vroeger ook altijd.",
+  "speaker": "Willemien",
+  "text": "Onder de boom. Daar zaten we vroeger ook altijd.",
+  "area": "Keuzegesprekken",
+  "out": "lines",
+  "lang": "gro",
+  "say": "Onder de boom. Daar zaten we vroeger ook altijd.",
+  "file": "willemien/onder_de_boom_daar_zaten_we_vroe_a27b3c65.mp3",
+  "voice": "Aoede",
+  "who": "gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk",
+  "tag": "warm, berustend",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: warm, berustend."
+ },
+ {
+  "key": "Willemien|Midden op het erf. Dan hoeft niemand te roepen.",
+  "speaker": "Willemien",
+  "text": "Midden op het erf. Dan hoeft niemand te roepen.",
+  "area": "Keuzegesprekken",
+  "out": "lines",
+  "lang": "gro",
+  "say": "Midden op het erf. Dan hoeft niemand te roepen.",
+  "file": "willemien/midden_op_het_erf_dan_hoeft_niem_180524fd.mp3",
+  "voice": "Aoede",
+  "who": "gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk",
+  "tag": "hartelijk, nuchter",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: hartelijk, nuchter."
+ }
+]

@@ -8,7 +8,7 @@ Branch `fix-gameplay-22-11`, bron: `docs/reviews/CODE-REVIEW-22-11-gameplay.md` 
 |---|---|---|
 | gameplay 1: vergunningen verlengen met een vast saldo (`snackvan.js` settleDays) | na elke dag gaat de uitgave aan vergunningen van het saldo af | `scripts/snackreviewfix_test.mjs` |
 | gameplay 4: `schenkMobiel` als geldbron | cadeauwagen krijgt `gift: true` (bewaard in `bezit.js`), `sellMobile` geeft 0 | idem |
-| gameplay 5: bod van Usmem na vervallen vergunning | `answerEvent` geeft `onbekend` en laat het aanbod staan | idem |
+| gameplay 5: bod van Us Mem na vervallen vergunning | `answerEvent` geeft `onbekend` en laat het aanbod staan | idem |
 | ui 3: `loopbaanstart_test` rood op V1/V2 | zie hieronder: niet de test maar `passedBetweenSteps` was fout | `scripts/loopbaanstart_test.mjs` (ongewijzigd, nu groen) |
 | ui 1: `ds3_dekkinglijst_test` rood | `--write` (alleen het blok in `docs/DESIGN-AUDIT-UI-21-11.md`) | `scripts/ds3_dekkinglijst_test.mjs` |
 | ui 4: `hud_kleuren_test` verouderde mg-stand-check | al opgelost op `origin/main` (c052583d4, 67bda8332): de test controleert `standTabel(`; draait groen | `scripts/hud_kleuren_test.mjs` |

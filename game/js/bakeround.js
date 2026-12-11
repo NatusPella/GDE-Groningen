@@ -20,10 +20,12 @@ const INGREDIENTS = [
 export const RECIPE_PRACTICE = ['ei', 'zout', 'meel', 'vet', 'mosterd'];
 export const RECIPE_CONTEST = ['ei', 'zout', 'meel', 'vet'];
 
-export function createBake({ order = RECIPE_CONTEST, rounds = 3, maxMisses = 3 } = {}) {
+// lastOrder (M25, eigenaar 10-12): de laatste bal gaat in een andere volgorde, zoals morgen op het Ontzet (zonder de mosterd).
+// Alleen bij twee of meer rondes; opnieuw beginnen zet de eerste volgorde terug.
+export function createBake({ order = RECIPE_CONTEST, rounds = 3, maxMisses = 3, lastOrder = null } = {}) {
   // seq telt elke poging: een gast die meedrukt, stuurt het nummer mee van de stand die hij zag (#525),
   // zodat een druk uit een oudere stand niet op een volgende ronde landt.
-  return { order: [...order], rounds, maxMisses, round: 0, step: 0, misses: 0, wrongs: 0, redos: 0, done: false, last: '', seq: 1 };
+  return { order: [...order], firstOrder: [...order], lastOrder: lastOrder && rounds >= 2 ? [...lastOrder] : null, switched: false, rounds, maxMisses, round: 0, step: 0, misses: 0, wrongs: 0, redos: 0, done: false, last: '', seq: 1 };
 }
 
 // Een ingrediënt toevoegen. Geeft 'ok' (goed ingrediënt), 'round' (een bal klaar), 'done' (alle rondes
@@ -38,6 +40,7 @@ export function bakeAdd(b, id) {
     b.last = id === 'bloem' ? 'Fijne bloem? Dat is Fries. Een gladde bal, geen eierbal van hier.' : 'Mis. Dat was de verkeerde volgorde: die bal is mislukt.';
     if (b.misses >= b.maxMisses) {
       b.round = 0; b.misses = 0; b.redos++;
+      if (b.switched && b.firstOrder) { b.order = [...b.firstOrder]; b.switched = false; }
       b.last = 'Te veel mislukte eierballen. Opnieuw bakken, vanaf de eerste.';
       return 'redo';
     }
@@ -49,6 +52,7 @@ export function bakeAdd(b, id) {
   b.step = 0;
   b.round++;
   if (b.round >= b.rounds) { b.done = true; return 'done'; }
+  if (b.lastOrder && !b.switched && b.round === b.rounds - 1) { b.order = [...b.lastOrder]; b.switched = true; }
   return 'round';
 }
 

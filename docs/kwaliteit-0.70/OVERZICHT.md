@@ -435,9 +435,9 @@ Aanbeveling: b.
 **V3. Spel in missies binnen de canon.**
 - 3a) M06: vol tikspel op Normaal, "Houd E" op Makkelijk? Aanbeveling: ja.
 - 3b) M21: de Escapade inhalen als stap, of staat de speler al op de wagon? Aanbeveling: inhalen.
-- 3c) Deel 4: licht spel of bewust stil? Aanbeveling: M27 en M28 licht spel, M29 stil.
+- 3c) Deel 4: licht spel of bewust stil? Aanbeveling: M27 en M28 licht spel, M29 stil. Besluit eigenaar 10-12: M29 krijgt de tafelkeuze zonder gevolg, M25 meer bakspel (G8).
 - 3d) M22: achtervolger a) Durk en Douwe, b) politie, c) niemand. Aanbeveling: a.
-- 3e) Keuzes: a) zo laten, b) keuzes later laten terugkomen zonder vertakking, c) aanpakkeuze met dezelfde uitkomst. Aanbeveling: b; de romantiekkeuzes blijven.
+- 3e) Keuzes: a) zo laten, b) keuzes later laten terugkomen zonder vertakking, c) aanpakkeuze met dezelfde uitkomst. Aanbeveling: b; de romantiekkeuzes blijven. Besluit eigenaar 10-12: geen keuzes; de romantiekkeuzes zijn eruit, alleen de M29-tafel (G8).
 - 3f) Zijmissies in de freeze: a) alleen afmaken, b) 2-3 nieuwe data-only. Aanbeveling: b.
 
 **V4. Akte-indeling en recaps.** Delen lopen door elkaar; "Deel 4" staat na "Akte 5".
@@ -448,7 +448,7 @@ Aanbeveling: c.
 - a) Dossiers noemen nog de frietwagen als vroege droom: gelijktrekken met de canon (snackwagen pas laat)? Aanbeveling: ja.
 - b) Relatie op de personagekaart laten meegroeien? Aanbeveling: ja.
 - c) Huis van Beppe: over de grens in Friesland of binnen de provincie? Aanbeveling: binnen de provincie.
-- d) "Us Mem" en "Durk en Douwe" (code) of "Usmem" en "Douwe en Dirk" (notitie)? Aanbeveling: code houden.
+- d) "Us Mem" en "Durk en Douwe" (code) of "Usmem" en "Douwe en Dirk" (notitie)? Aanbeveling: code houden. Besluit eigenaar 10-12: Us Mem Snacks en Durk (G8 zette de docs recht).
 - e) Waar is Tammo sterker in? a) rijden en sleutelen, b) handel, c) niets. Aanbeveling: a.
 - f) Vrij wisselen tussen Tammo en Tessa buiten missies? Aanbeveling: ja, niet in Samen spelen.
 - g) Terugkeerscène fase 3 begint bij M23, terwijl ze pas na M26 een stel zijn. Aanbeveling: na M26.

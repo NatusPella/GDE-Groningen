@@ -52951,6 +52951,18 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-22"
 },
+"Willemien|De lange tafel nog. Waar moet die staan?": {
+"src": "willemien/de_lange_tafel_nog_waar_moet_die_b5ed39bf.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Aoede",
+"input": "De lange tafel nog. Waar moet die staan?",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: vragend, nieuwsgierig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-11",
+"dialect-nog-te-doen": "standaard-Nederlands ingesproken"
+},
 "Willemien|Die wist het al die tijd.": {
 "src": "willemien/die_wist_het_al_die_tijd_aaf05a7e.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -53116,6 +53128,18 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-07"
 },
+"Willemien|Midden op het erf. Dan hoeft niemand te roepen.": {
+"src": "willemien/midden_op_het_erf_dan_hoeft_niem_180524fd.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Aoede",
+"input": "Midden op het erf. Dan hoeft niemand te roepen.",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: hartelijk, nuchter.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-11",
+"dialect-nog-te-doen": "standaard-Nederlands ingesproken"
+},
 "Willemien|Mijn oma. En Trijntje. Negentienhonderddrieënvijftig. Ze fietsten naar Stad, voor de prijs.": {
 "src": "willemien/mijn_oma_en_trijntje_negentienho_b4becdf2.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -53149,6 +53173,18 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-07"
 },
+"Willemien|Onder de boom. Daar zaten we vroeger ook altijd.": {
+"src": "willemien/onder_de_boom_daar_zaten_we_vroe_a27b3c65.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Aoede",
+"input": "Onder de boom. Daar zaten we vroeger ook altijd.",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: warm, berustend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-11",
+"dialect-nog-te-doen": "standaard-Nederlands ingesproken"
+},
 "Willemien|Rustig rijden. Niet om de spullen. Om mij.": {
 "src": "willemien/rustig_rijden_niet_om_de_spullen_d1d162b5.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -53181,6 +53217,18 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: gastvrij, droog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-22"
+},
+"Willemien|Voor het huis. Dan zien ze dat het er weer staat.": {
+"src": "willemien/voor_het_huis_dan_zien_ze_dat_he_177e8e41.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Aoede",
+"input": "Voor het huis. Dan zien ze dat het er weer staat.",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: warm, berustend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-11",
+"dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "Willemien|Zeg tegen Trijntje: ik ben thuis.": {
 "src": "willemien/zeg_tegen_trijntje_ik_ben_thuis_05c70697.mp3",

@@ -59,5 +59,28 @@ const bron = readFileSync(new URL('../game/js/bakeround.js', import.meta.url), '
 ok(!/style\.cssText|#[0-9a-f]{6}/i.test(bron.replace(/\/\/.*$/gm, '')), 'het paneel heeft geen eigen kleuren of inline stijl meer');
 ok(/id = 'bakeround'/.test(bron), 'het element heet nog #bakeround (de speelbot zoekt het)');
 
+// M25 (eigenaar 10-12, meer bakspel): de laatste bal gaat zoals morgen op het Ontzet, zonder de mosterd
+{
+  const bake = (x, ids) => ids.map((id) => bakeAdd(x, id));
+  const p = createBake({ order: RECIPE_PRACTICE, rounds: 3, lastOrder: RECIPE_CONTEST });
+  bake(p, RECIPE_PRACTICE);
+  ok(p.round === 1 && !p.switched && p.order.length === 5, 'M25: de eerste bal met alle vijf');
+  ok(bake(p, RECIPE_PRACTICE).pop() === 'round' && p.switched && p.order.join() === RECIPE_CONTEST.join(), 'M25: na de tweede bal is de volgorde die van het Ontzet');
+  ok(bakeAdd(p, 'ei') === 'ok' && bakeAdd(p, 'zout') === 'ok' && bakeAdd(p, 'meel') === 'ok' && bakeAdd(p, 'mosterd') === 'wrong', 'M25: de mosterd in de laatste bal is een mis (die zit in de saus)');
+  ok(bake(p, RECIPE_CONTEST).pop() === 'done' && p.done, 'M25: de laatste bal zonder mosterd maakt de ronde af');
+  ok(bakePanel(p).ronde.length <= 24, 'M25: de paneelstand past');
+  // te veel missers in de laatste bal: opnieuw vanaf de eerste, met de eerste volgorde
+  const r = createBake({ order: RECIPE_PRACTICE, rounds: 3, lastOrder: RECIPE_CONTEST, maxMisses: 2 });
+  bake(r, RECIPE_PRACTICE); bake(r, RECIPE_PRACTICE);
+  bakeAdd(r, 'bloem');
+  ok(bakeAdd(r, 'bloem') === 'redo' && r.round === 0 && r.order.join() === RECIPE_PRACTICE.join() && !r.switched, 'M25: opnieuw beginnen zet de eerste volgorde terug');
+  // Overslaan (één ronde) en zonder lastOrder: niets wisselt
+  const o = createBake({ order: RECIPE_PRACTICE, rounds: 1, lastOrder: RECIPE_CONTEST });
+  ok(bake(o, RECIPE_PRACTICE).pop() === 'done' && !o.switched, 'M25 op Overslaan: één bal, geen wissel');
+  const q = createBake({ order: RECIPE_CONTEST, rounds: 3 });
+  bake(q, RECIPE_CONTEST); bake(q, RECIPE_CONTEST);
+  ok(!q.switched && q.order.join() === RECIPE_CONTEST.join(), 'zonder lastOrder blijft de volgorde gelijk (M26)');
+}
+
 console.log(`${n - bad}/${n} bakeround checks passed`);
 process.exit(bad ? 1 : 0);
