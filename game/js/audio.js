@@ -29,7 +29,7 @@ import { bouwSireneVoice, maakHoornWave } from './audiosirene.js';
 import { createParamMemo } from './audio/paramwrite.js';
 import { audioDiag, kiesLatencyHint, leesVorige } from './audiodiag.js';
 import { createNoiseRegistry } from './audio/ruisbronnen.js';
-import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
+import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, listenerPos, listenerVel, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
 import { MIN_TRACK_S } from './musicpick.js';
 import * as speech from './speech.js';
 import { drunkLevel } from './drunk.js';
@@ -356,8 +356,7 @@ function buildEngine() {
 // --- 3D positioning -------------------------------------------------------
 // World (x, y) maps to three/WebAudio (x, z); the listener follows the 3D
 // camera, so the same right-handed frame is shared by picture and sound.
-const listenerPos = { x: 0, y: 0, z: 0 };
-const listenerVel = { x: 0, y: 0 };
+// listenerPos and listenerVel live in audio/spatial.js (updateListener moves them).
 
 // NL/EU two-tone "hi-lo" wail, one pooled voice per nearby police unit.
 function buildSirenVoice() {
@@ -3474,6 +3473,8 @@ function audioState() {
     ambDuck: r3(duckState.level), musicDuck: speech.musicDuck(), cutMix: cutMusicState(),
     gmusic: radioState(),
     bikeSpeakers: bikeSpeakers.voices.map((q) => { const d = distToListener(q.v.x, q.v.y, 1.2); return { track: q.track, d: +d.toFixed(1), rate: +q.el.playbackRate.toFixed(3), level: +q.level.toFixed(3), vol: +(q.level * pannerGain(d, SPEAKER_REF, SPEAKER_ROLLOFF)).toFixed(3), ending: q.ending, paused: q.el.paused, lis: [+listenerPos.x.toFixed(1), +listenerPos.z.toFixed(1), +listenerVel.x.toFixed(1), +listenerVel.y.toFixed(1)] }; }),
+    // G46: de kroegmuziek (venuelife.js) voor de beeldtest: wat er gekozen is, of er een stem speelt en hoe hard
+    barMusic: { pick: !!barVoice.pick, playing: !!barVoice.el && !barVoice.el.paused, level: r3(barVoice.level), d: barVoice.venue ? +distToListener(barVoice.venue.x, barVoice.venue.y, 1.6).toFixed(1) : null, venue: barVoice.venue ? [Math.round(barVoice.venue.x), Math.round(barVoice.venue.y)] : null },
     scenario: scenarioKey(), storyScene, sceneLive: storyProbe ? !!storyProbe() : null, voiceEls: liveVoiceEls, activeVoices, capGeweigerd: stemTeller.stats.geweigerd,
     diag: audioDiag.snapshot(), synth: !!synth.player, speech: speech.speechState(), watchdog: { ...watch }, log: audioLog.slice(-12),
   };

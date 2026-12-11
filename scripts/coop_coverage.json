@@ -2063,7 +2063,7 @@
   },
   {
    "id": "levendewereld",
-   "naam": "Levende wereld (herkenning, stadsdressing, nachtleven, verkeersritme, melktijd)",
+   "naam": "Levende wereld (herkenning, stadsdressing, nachtleven, verkeersritme, dorp en platteland, melktijd)",
    "groep": "Wereld en sfeer",
    "modules": [
     "worldecho",
@@ -2071,27 +2071,31 @@
     "citydressing*",
     "clockpace",
     "venuelife",
-    "trafficrhythm"
+    "trafficrhythm",
+    "multiplayerdressing",
+    "streekat"
    ],
    "eigenaar": "wereld",
-   "gast": "Herkenning, radionieuws en buurtkrantje rekent de gast zelf uit zijn eigen verhaal (livingworld in coopgastlokaal.js, ballon boven de voetgangers van de gastheer). Verkeer en groepjes bij zaken ziet hij via de snapshot; de klok volgt hij via speelklok. De stadsdressing ziet hij nog niet (niet in de snapshot).",
+   "gast": "Herkenning, radionieuws en buurtkrantje rekent de gast zelf uit zijn eigen verhaal (livingworld in coopgastlokaal.js, ballon boven de voetgangers van de gastheer). De stadsdressing van de gastheer (posters, borden, kraam, bloembakken, buurtfeest) krijgt hij als bitmasker in het EXTRA-bericht (MISC_DRESSING, multiplayerdressing.js) en bouwt hij zelf op dezelfde plekken (citydressing3d.js in coopgastlokaal.js), ook na later aansluiten. Verkeer, voetgangers (ook de dichtheid van dorp en platteland) en groepjes bij zaken ziet hij via de snapshot; de klok volgt hij via speelklok.",
    "beloning": "Geen.",
-   "wegval": "Niets te herstellen: alles volgt uit de klok, het verhaal per speler en de wereld van de gastheer.",
+   "wegval": "Niets te herstellen: alles volgt uit de klok, het verhaal per speler en de wereld van de gastheer. Een gast die later aansluit krijgt de dressing in zijn eerste EXTRA-bericht; een verloren bericht laat de props staan.",
    "test": [
     "scripts/worldecho_test.mjs",
     "scripts/citydressing_test.mjs",
     "scripts/clockpace_test.mjs",
     "scripts/venuelife_test.mjs",
-    "scripts/trafficrhythm_test.mjs"
+    "scripts/trafficrhythm_test.mjs",
+    "scripts/multiplayerdressing_test.mjs",
+    "scripts/streekat_test.mjs",
+    "scripts/milking_test.mjs"
    ],
    "regel": {
-    "doc": "docs/kwaliteit-0.70/fase4/G44/README.md",
-    "zoek": "## Samen spelen"
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "**Levende wereld (G44, G46, #1499).**"
    },
-   "status": "deels",
-   "prio": "laag",
-   "issue": "#1499",
-   "gat": "De stadsdressing (poster, bord, kraam, bankje, bloembakken, buurtfeest van citydressing3d.js) staat niet in de snapshot: een gast ziet die props nog niet."
+   "status": "OK",
+   "prio": "-",
+   "issue": "#1499"
   }
  ],
  "nietCoopRelevant": [

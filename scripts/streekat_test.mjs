@@ -70,6 +70,9 @@ const ok = (c, naam) => { n++; assert.ok(c, naam); };
   ok(/simStreekAt\(world\.map, player\.x, player\.y\)/.test(ped) && /voetgangerOpties\(sa\.key, [^;]*sa\.streek\)/.test(ped), 'pedestrians.js: de streek van de plek');
   ok((main.match(/carTargetFactor\([^;]*sa0?\.streek\)/g) || []).length === 2, 'main.js: beide autodoelen (speler en losse groep) met de streek');
   ok(/scaledTarget\(30\) \* MODS\.cars \* trafficFactor\(\) \* fa \* rf/.test(main), 'het autodoel blijft via scaledTarget (lage fps schaalt terug)');
+  // in beeld gezien (G46): na een sprong naar de polder vulde vehicle.js het verkeer met de stadsdichtheid (16 auto's binnen 260 m)
+  const veh = fs.readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8');
+  ok(/simStreekAt\(map, player\.x, player\.y\)/.test(veh) && /verkeerOpties\(sa\.key, [^;]*sa\.streek\)/.test(veh), 'vehicle.js: het vullen na een sprong met de streek van de plek');
 }
 
 // 5. de echte provincie (als de wereld er is)

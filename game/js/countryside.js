@@ -996,13 +996,19 @@ const spotClearFor = (kind) => (kind === 'duck' ? duckSpotClear : animalSpotClea
 // The next wander target: within the grazing radius and the pasture, but never on
 // the road, the track or in the ditch. Null keeps the current target when four
 // tries all land badly. `clear` is there for the test.
+const GATE_INWARD = [0, 0, 0, 0.2, 0.35, 0.5];   // eerst bij het hek zelf, dan steeds verder naar binnen
 export function animalTarget(a, rnd = Math.random, clear = null, pull = 0) {
   const ok = clear || spotClearFor(a.kind);
   // melktijd (G44): koeien met een hek lopen er een voor een heen en wachten daar (parcelambience.js milkingPull, herdGate)
+  // G46 (in beeld gezien): de hoek van de graasrechthoek ligt bij een schuin kavel vaak al in de sloot of op de strook ernaast; dan vielen alle
+  // pogingen af en graasde de koe gewoon verder (in een minuut melktijd kwam de kudde 3 m dichterbij). Nu schuift de plek dan over de lijn
+  // van het hek naar het midden van de kudde naar binnen: de koe loopt nog steeds die kant op, nooit de sloot in.
   if (a.gate && pull > 0 && rnd() < pull) {
-    for (let k = 0; k < 3; k++) {
-      const tx = Math.min(a.rect[2], Math.max(a.rect[0], a.gate[0] + (rnd() - 0.5) * 5));
-      const ty = Math.min(a.rect[3], Math.max(a.rect[1], a.gate[1] + (rnd() - 0.5) * 5));
+    const cx = Number.isFinite(a.hx) ? a.hx : (a.rect[0] + a.rect[2]) / 2, cy = Number.isFinite(a.hy) ? a.hy : (a.rect[1] + a.rect[3]) / 2;
+    for (const t of GATE_INWARD) {
+      const bx = a.gate[0] + (cx - a.gate[0]) * t, by = a.gate[1] + (cy - a.gate[1]) * t;
+      const tx = Math.min(a.rect[2], Math.max(a.rect[0], bx + (rnd() - 0.5) * 5));
+      const ty = Math.min(a.rect[3], Math.max(a.rect[1], by + (rnd() - 0.5) * 5));
       if (ok(tx, ty)) return [tx, ty];
     }
   }
@@ -1361,9 +1367,12 @@ export function countrysideStats() {
   for (const ch of S.chunks.values()) for (const [k, m] of ch.meshes) { pools[k] = (pools[k] || 0) + m.count; meshes++; }
   let herd = 0;
   for (const m of S.herdPools.values()) herd += m.count;
+  // G46: de koeien met een hek (melktijd, parcelambience.js): hoeveel en hoe ver gemiddeld van hun hek (de beeldtest kijkt of ze erheen lopen)
+  let gateCows = 0, gateSum = 0, gate0 = null;
+  for (const a of S.animals) if (a.gate && !a.dead) { gateCows++; gateSum += Math.hypot(a.x - a.gate[0], a.y - a.gate[1]); if (!gate0) gate0 = [Math.round(a.gate[0]), Math.round(a.gate[1])]; }
   return {
     ms: +(S.ms || 0).toFixed(3), maxMs: +(S.maxMs || 0).toFixed(2), genMax: +S.genMax.toFixed(2), tiles: S.tiles.size, queue: S.queue.length, chunks: S.chunks.size, meshes,
-    animals: S.animals.length, skinned: S.skinned.size, herd, farms: S.farmCount, flocks: S.flocks.length, pools,
+    animals: S.animals.length, skinned: S.skinned.size, herd, farms: S.farmCount, flocks: S.flocks.length, pools, gateCows, gateDist: gateCows ? +(gateSum / gateCows).toFixed(1) : null, gate0,
     farprops: farPropsStats(), life: lifeStats(), water: tileWaterStats(),
   };
 }
