@@ -101,7 +101,7 @@ const ACTIVITEIT = {
   dijkrace: WERKT, // de straatrace van M14 (De dijk): iedereen dezelfde auto, één gezamenlijke start (#443)
   vluchtdienst: DEELS, // de rondvlucht is host-only; als passagier meerijden mag (#492)
   vaardienst: DEELS, // #1460: de rondvaart langs drie kades (activities.js) is host-only; een gast vaart mee als passagier (voertuig boot)
-  safehuis: DEELS, geheimen: DEELS, wandeling: DEELS, snackketen: DEELS, evenementen: DEELS,
+  safehuis: DEELS, thuis: DEELS, geheimen: DEELS, wandeling: DEELS, snackketen: DEELS, evenementen: DEELS,
   pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
   voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
   telefoon: WERKT, // S3 (#1474): telefoon, meldingen en Kiekdoar lopen lokaal in de gastlus (#1473); S15: de nieuwsticker ook (updateNieuws, eigen rij per speler)
@@ -169,7 +169,12 @@ export const DEELS_ROUTES = ['lokaal', 'wedstrijd', 'host-only'];
 export const DEELS_KEUZE = {
   vluchtdienst: { route: 'host-only', rol: 'passagier', reden: 'De rondvlucht is van wie het spel opende; als passagier meerijden mag, besturen niet.', kandidaat: 'wedstrijd', nodig: 'Een gedeelde rondvlucht met een eigen toestel per speler.' },
   vaardienst: { route: 'host-only', rol: 'passagier', reden: 'De rondvaart langs de kades draait op het bord van wie het spel opende; een gast vaart mee als passagier.', kandidaat: 'lokaal', nodig: 'Een eigen dienst per speler met een eigen boot en bord, zoals hengelen.' },
-  safehuis: { route: 'host-only', rol: 'eigen deur', reden: 'Het huisje staat in de wereld van wie het spel opende en de deur gaat alleen voor de eigenaar open.', kandidaat: 'lokaal', nodig: 'Een eigen huisje per speler, ook voor een gast, met eigen inrichting.' },
+  // G17 (#1460): gelijkgetrokken met de kop van safehuizen.js. Elke speler ziet aan het bord zijn eigen huizen (eigen profiel, eigen sleutel),
+  // maar de deur (kopen, de kamer, slapen, voertuigen, onderduiken) gebruikt alleen wie het spel opende.
+  safehuis: { route: 'host-only', rol: 'eigen sleutel', reden: 'Je ziet aan het bord welke huizen van jou zijn, maar de deur, de kamer en het menu zijn er alleen voor wie het spel opende; je eigen huis gebruik je in je eigen spel.', kandidaat: 'lokaal', nodig: 'De kamer en het menu op het eigen scherm van een gast, zonder voertuigen of onderduiken in de wereld van de ander; op bezoek bij een medespeler.' },
+  // G17 (#1460): thuis (home.js, de flat in Paddepoel) had geen regel. Je flat en je binnenspawn zijn van je eigen spel; in een sessie staat
+  // een gast buiten naast wie het spel opende en komt hij niet in diens flat (home.js coopVrij).
+  thuis: { route: 'lokaal', rol: 'eigen huis', reden: 'Je flat en je binnenspawn zijn van je eigen spel; in een sessie start je buiten naast wie het spel opende en de flat van de ander is van hem.', kandidaat: 'lokaal', nodig: 'Op bezoek in de flat van een medespeler.' },
   geheimen: { route: 'host-only', rol: 'vinder', reden: 'De vondsten en geheimen zijn voorwerpen in de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Eigen vondsten per speler laten tellen, zonder de wereldstaat te delen.' },
   wandeling: { route: 'host-only', rol: 'wandelaar', reden: 'De wandeling zet je lichaam en de camera in de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen wandeling op het eigen scherm, zoals hengelen.' },
   snackketen: { route: 'host-only', rol: 'klant', reden: 'De snackketen draait op de voorraad en de keten van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen ketenstand per speler in de eigen opslag.' },
