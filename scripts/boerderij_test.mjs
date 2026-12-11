@@ -361,6 +361,10 @@ t('verkopen: met de loonfactor van Landbouw, de gasten krijgen hun deel, en mach
   assert.equal(r.bedrag, 480); assert.equal(r.betaald, 624, 'niveau 6 betaalt 30% meer'); assert.equal(w.money, 624);
   assert.equal(w.gedeeld.length, 1); assert.equal(w.gedeeld[0].i.vak, 'landbouw'); assert.equal(w.gedeeld[0].i.basis, 480);
   assert.equal(Live.leverAf(w, 1).betaald, 0, 'de schuur is leeg');
+  // G29 (#1460): met twee spelers in de bijbaan geldt de groepsbonus, net als bij leverLading
+  b.schuur = { gewas: 'bieten', kg: 4000, kwaliteit: 1 }; w.money = 0;
+  const samen = Live.leverAf(w, 1, { groepsn: 2 });
+  assert.equal(samen.betaald, Math.round(624 * 1.5), 'twee spelers: x1,5'); assert.equal(w.gedeeld[1].i.basis, 720);
   w.money = 700; assert.equal(Live.koopMachine(w, 'rooier').ok, true); assert.equal(w.money, 100);
   assert.equal(Live.koopMachine(w, 'rooier').ok, false);
   Live.zetBoerderijVoorTest(null, null); LL.zetProfielVoorTest(null, null);

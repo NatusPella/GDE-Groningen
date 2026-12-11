@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Boerderij samen: breng je in de boerderijbijbaan de oogst uit de schuur naar de afnemer terwijl een medespeler meedoet, dan geldt nu ook daar de groepsbonus (1+1=3), net als bij een lading van de aanhanger. Samen spelen: de oogst is van wie het spel opende; de bonus telt mee voor iedereen die J zei, en de gasten krijgen hun deel zoals bij elke verkoop.
 - Samen spelen, flitspaal slopen: rijdt een medespeler een flitspaal of een verkeerslicht omver terwijl de politie het ziet, dan krijgt hij zelf de ster en niet wie het spel opende. Samen spelen: het gezocht-niveau is per speler; de melding gaat naar wie sloopte, en zonder agent in de buurt krijgt niemand een ster.
 - Op het water loopt het beeld iets soepeler: de verre grond en het verre water rekenen de vloer van een binnenkamer alleen nog mee als er zo'n kamer open is. Binnen blijft er niets van de straat of het gras door de vloer steken. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
 - Samen spelen, meestemmen in bijbanen: bij de rechtbank, BOA voor een dag, Overlast bij de snackbar, het studentenfeest en de toeristengids stemt wie J zei nu mee over elk antwoord, met zijn cijfertoets, net als bij de kantoorklussen. De meerderheid wint, bij gelijkspel beslist wie de baan draait. Aan de bar en bij de gids sluit de stemming voor het geduld van de gast of de groep op is. Samen spelen: alleen wie J zei stemt mee; wie wegvalt telt niet mee; loon en voortgang blijven per speler.
