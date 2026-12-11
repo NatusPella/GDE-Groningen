@@ -63,6 +63,7 @@ import { slipAngle } from './drift.js';
 import { pickMotor, motorRoadAllowed, motorTarget } from './motortraffic.js';
 import { FLAGS } from './devflags.js';
 import { verkeerOpties } from './simlagen.js';
+import { roadSpawnWeight, pickWeighted } from './trafficrhythm.js'; // G44: de ring en de uitvalswegen druk, de binnenstad rustig
 import { SMOKE_HEALTH, kapRookt, schadeSnelheidFactor, valtOm, valOm, OMVAL_ROL } from './vehicledamage.js';
 import { rideFiets, rideMotorbike } from './vehicle/twowheeler.js';
 import { hoofdspeler } from './players.js';
@@ -895,6 +896,7 @@ const BUS_VERDWAALD_M = 200; // m van zijn lijn: de bus is de weg kwijt
 // Tijdens het streamen mag de bevolking maar een paar voertuigen per beurt
 // bijmaken; daarna weer onbeperkt (tests en rustige frames). (#804)
 let spawnBudgetPerCall = Infinity;
+let spawnWeights = new Float64Array(256); // G44: de gewichten van de spawnwegen, hergebruikt (geen allocatie per beurt)
 export function setSpawnBudget(n) { spawnBudgetPerCall = Number.isFinite(n) && n >= 0 ? n : Infinity; }
 export function manageTrafficPopulation(world, opts = {}) {
   const { map, vehicles } = world;
@@ -926,6 +928,11 @@ export function manageTrafficPopulation(world, opts = {}) {
   for (const v of vehicles) if (!v.wrecked && !v.isPolice && !v.isHeroCar && !v.isBike && !v.isBus && !v.isScooter && !v.isBoat && !v.parked && v.driver !== 'player' && lokaalTelt(world, v, player, despawnDist)) count++;
 
   const candidates = map.roadsNear(player.x, player.y, spawnMax).filter((r) => r.cat !== 'foot' && r.cat !== 'cycle' && r.width >= 3 && !r.busOnly);
+  // G44 (#1499, trafficrhythm.js): een weg weegt naar zijn soort en lengte (de ring trekt meer dan een steegje), in de binnenstad de straten de helft
+  if (spawnWeights.length < candidates.length) spawnWeights = new Float64Array(Math.max(64, candidates.length * 2));
+  let weightSum = 0;
+  for (let i = 0; i < candidates.length; i++) { const wgt = roadSpawnWeight(candidates[i], !!opts.inCentre); spawnWeights[i] = wgt; weightSum += wgt; }
+  const spawnWeightView = spawnWeights.subarray(0, candidates.length);
   // a hamlet with two short roads takes fewer cars than a city street grid (#265): the target follows the road length in range
   const target = opts.target !== undefined ? targetOpt : roadCapacityTarget(roadLengthWithin(candidates, player.x, player.y, spawnMax), targetOpt);
   // ambulances, taxis and a cash-transport van are part of the everyday
@@ -937,7 +944,7 @@ export function manageTrafficPopulation(world, opts = {}) {
   let spawned = 0;
   const tunedBudget = tunedCount(vehicles);
   while (count < target && candidates.length && guard++ < target * 4 && spawned < spawnBudgetPerCall) {
-    const road = candidates[Math.floor(Math.random() * candidates.length)];
+    const road = candidates[pickWeighted(spawnWeightView, Math.random(), weightSum)];
     const mid = road.pts[Math.floor(road.pts.length / 2)];
     let pick = pickTrafficCar(map, mid[0], mid[1], Math.random, { hour: hourOf(world) });
     for (const k of ['ambulance', 'taxi', 'cashvan', 'newsvan']) {
