@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GRID_CONVERGENCE } from './rdnew.js';
 import { dsWereld } from './worldpalette.js';
+import { advanceClock } from './clockpace.js';
 import { setSunDeclination, sunElevationDeg, nightFactor, nightAtHour, smoothstep, hourAngle, wrapHour, solarHour } from './sunrules.js';
 
 // the sun and the night live in sunrules.js (one definition of night, #107);
@@ -25,8 +26,8 @@ export function initDayNight(world) {
 
 export function updateDayNight(dt, world) {
   if (typeof world.clock !== 'number' || !isFinite(world.clock)) world.clock = START_HOUR;
-  const next = world.clock + dt * 24 / DAY_LENGTH_S;
-  world.clock = next % 24;
+  // lange dagen, korte nachten (G44, clockpace.js): 's nachts sneller, overdag iets trager; een speldag blijft DAY_LENGTH_S
+  world.clock = advanceClock(world.clock, dt);
   refreshDayNight(world);
 }
 

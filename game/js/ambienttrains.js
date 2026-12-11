@@ -6,6 +6,7 @@
 // dezelfde trein op dezelfde plek zien. Een trein is alleen in de wereld (railway.js) binnen ZICHT_M van de speler; verder wordt hij niet gesimuleerd.
 // De wereldtijd is de spelklok teruggerekend naar echte seconden (klokNaSeconden) en loopt rond na een speldag (1440 s): de cyclus van elke
 // trein is daarom een deler van 1440 s, zodat er geen sprong zit in het rondlopen van de klok.
+import { clockToDayS } from './clockpace.js';
 
 export const DAG_S = 1440;            // een speldag in echte seconden (daynight.js DAY_LENGTH_S)
 export const ZICHT_M = 800;           // m: binnen deze afstand van de speler bestaat de trein
@@ -14,7 +15,8 @@ const VERSNELLING = 0.8;       // m/s2 optrekken en remmen
 export const HALTE_MIN = 30, HALTE_MAX = 60;   // s stilstaan op een halte
 
 // de spelklok (uren) in echte seconden binnen de dag
-export const klokNaSeconden = (uren) => ((((uren || 0) * 3600) / 60) % DAG_S + DAG_S) % DAG_S;
+// G44: de klok loopt 's nachts sneller (clockpace.js); de dagseconde niet, dus een trein rijdt 's nachts niet harder en de dag loopt rond
+export const klokNaSeconden = (uren) => clockToDayS(uren);
 
 // kleine, vaste hasj (FNV-1a) naar [0, 1)
 function hasj01(tekst) {
