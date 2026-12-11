@@ -5,7 +5,7 @@
 // Opbouw van elk scherm (.sw): de stappenindicator bovenaan, een titel, de inhoud (.sw-body, past zonder scrollen),
 // en onderaan een vaste voetzone (.sw-voet) met de knoppen: secundair links, de hoofdactie (geel, met Enter) rechts.
 // Geen alinea's: één korte regel; de rest staat achter "Meer info".
-import { WSTEP, WSTEPS, WIZ_TEKST, SHORT_PER_SCREEN, CONTENT_SCREENS, SCROLL_SCREENS, wizStep, indicator, isStatusCard, splitHint, footerOrder, progressLine, SESSION_NAME_MAX, HINT_MAX } from './multiplayerwizard.js';
+import { WSTEP, WSTEPS, WIZ_TEKST, SHORT_PER_SCREEN, CONTENT_SCREENS, SCROLL_SCREENS, wizStep, indicator, isStatusCard, splitHint, footerOrder, progressLine, SESSION_NAME_MAX } from './multiplayerwizard.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
 
@@ -157,4 +157,3 @@ function hostKiezenHtml(ctx) {
   return `<div class="sw-kaarten sw-kaarten--${cards.length}" role="group" aria-label="Wie mag meedoen">${cards.join('')}</div><div class="sw-paneel${wz.openbaar ? ' sw-paneel--2' : ''}">${ww}${openbaar}</div>`;
 }
 
-export { HINT_MAX };

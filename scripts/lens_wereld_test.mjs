@@ -33,7 +33,7 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
 // --- de straatnaam op het wegdek ---
 {
   const src = read('game/js/streetsigns.js');
-  const m = /export const roadNameShown = (\([^\n]+);/.exec(src);
+  const m = /\bconst roadNameShown = (\([^\n]+);/.exec(src);
   ok(!!m, 'streetsigns.js heeft roadNameShown');
   const roadNameShown = m ? (0, eval)(m[1]) : () => true;
   ok(roadNameShown({ kind: 'road' }) && roadNameShown({ kind: 'road' }, { cinematic: false }), 'buiten een film staat de naam op het wegdek');

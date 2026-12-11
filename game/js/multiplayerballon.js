@@ -27,7 +27,7 @@ const aanBoord = (c, slot) => !!c && ((c.driver && c.driver.slot === slot) || (c
 export const ballonVan = (world, slot) => manden(world).find((c) => aanBoord(c, slot)) || null;
 
 // De dichtstbijzijnde mand binnen de instapafstand.
-export function dichtsteMand(world, x, y, r = INSTAP_AFSTAND) {
+function dichtsteMand(world, x, y, r = INSTAP_AFSTAND) {
   let best = null, bd = r;
   for (const c of manden(world)) { const d = Math.hypot(c.x - x, c.y - y); if (d <= bd) { best = c; bd = d; } }
   return best;
