@@ -167,6 +167,11 @@ t('meewerken bij een medespeler: alleen op zijn claim, uurloon uit nieuw geld, e
   reset(); const w = wereld(1000), sent = [];
   L.setClaimLookup((id) => (id === 'sp:leek' ? { name: 'lotte', color: '#c0c', playerId: 'B' } : null)); SL.setSnackWorkSend((m) => sent.push(m));
   assert.equal(SL.workAlong(w, 'dorp', 6).why, 'geen-claim');
+  // G17 (#1460): alleen bij de wagen, niet van overal
+  assert.equal(SL.workAlong(w, 'leek', 6).why, 'te-ver', 'zonder lichaam bij de wagen geen loon');
+  const xy = SP.spotXY('leek'); w.player = { x: xy.x + SL.MEEWERK_R + 5, y: xy.y };
+  const ver = SL.workAlong(w, 'leek', 6); assert.ok(ver.why === 'te-ver' && /achter het luik/.test(ver.text) && w.money === 1000 && sent.length === 0, 'te ver: geen loon, geen bericht');
+  w.player.x = xy.x + 4;
   const r = SL.workAlong(w, 'leek', 6); assert.ok(r.ok && r.wage === 84 && w.money === 1084 && sent.length === 1 && sent[0].type === 'snack-work' && sent[0].spot === 'leek');
   assert.equal(SL.workAlong(w, 'leek', 6).why, 'al-gedaan');
   assert.equal(SL.snackView(w).gw.helpers[0].done, true);
