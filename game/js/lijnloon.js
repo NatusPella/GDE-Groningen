@@ -9,6 +9,9 @@ const LIJN_START = 0;        // euro per rit (een vast bedrag maakte de korte st
 const LIJN_PER_S = 0.2;      // euro per geplande seconde dienstregeling, bij een perfecte rit
 const LIJN_KAARTJES = 0.2;   // deel van de kaartjes (tripScore.pay) dat in het loon zit
 
+// De prestatie van de lijndienst (sj_lijn): een perfecte rit (busride tripScore.perfect: op tijd bij elke halte). Geeft het id of null.
+export const lijnPrestatie = (score) => (score && score.perfect === true ? 'sj_lijn' : null);
+
 // De geplande duur van een rit in seconden: van de eerste tot de laatste halte volgens de dienstregeling.
 export function geplandeDuur(table) {
   if (!Array.isArray(table) || table.length < 2) return 0;

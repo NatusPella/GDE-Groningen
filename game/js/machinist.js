@@ -14,10 +14,11 @@ import { registerMusicProbe } from './scenariomusic.js';
 import { pushAudioEvent } from './pedgeom.js';
 import {
   startService, stepService, abandonService, boardView, doorsOpen, MEDAL_NAMES, STOPPED_V, payFor, wantedNaDienst,
-  pressDoors, deadmanFault, dienstMedaille, conducteurKeuze, pasConducteur,
+  pressDoors, deadmanFault, dienstMedaille, dienstPrestatie, conducteurKeuze, pasConducteur,
 } from './machinistrules.js';
 import { createCabHud, cabView } from './treincabine.js';
 import { getSettings } from './settings.js';
+import { unlockAchievement } from './achievements.js';
 import { cleanDifficulty } from './difficulty.js'; // #800: de dienst volgt de stand van deze speler
 
 const PIEP_S = 2.4; // zo lang is het waarschuwingssignaal van de deuren (trein_deur_piep)
@@ -237,6 +238,7 @@ export function updateMachinist(dt, world, t, cab) {
       // #670: de uitslag van de dienst in één medaille (op tijd, veilig, alle halten), naast de bestaande beloning.
       const dm = dienstMedaille({ gemiddelde: r.score, halten: r.stops, opTijd: r.punct, veilig: r.veilig, fouten: r.faults }, svc.mode);
       r.dienstMedaille = dm.naam;
+      const pr = dienstPrestatie(dm, svc.abandoned); if (pr) unlockAchievement(world, pr);   // van de machinist, in zijn eigen spel; de crew niet
       const betaald = dienstBeloning(world, pay, pay > 0 ? Math.round(r.made * 4 + r.medal * 8) : 0); // samen spelen (#365), loopbaan (#381), elk crewlid (#492)
       t.service = false; if (t.crew) t.crew.service = false; // de dienst is klaar: een gast mag weer instappen (#492); ook de crew, anders weigert board() hem voor altijd
       svc.pay = betaald;
