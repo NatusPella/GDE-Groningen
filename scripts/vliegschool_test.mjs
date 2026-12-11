@@ -400,5 +400,17 @@ function KISTMARGE() { return R.KIST.vliegtuig.halveSpan; }
   }
 }
 
+// --- G16 (0.70): het brevet ontgrendelt korting op een eigen helikopter ---------------------------------------
+check('brevet: 25% korting op een helikopter, afgerond op 50', R.brevetPrijs(5500, 'heli', true) === 4150, R.brevetPrijs(5500, 'heli', true));
+check('brevet: zonder brevet de gewone prijs', R.brevetPrijs(5500, 'heli', false) === 5500);
+check('brevet: geen korting op auto\'s of boten', R.brevetPrijs(1800, 'boat', true) === 1800 && R.brevetPrijs(900, 'car', true) === 900);
+check('brevet: een rare prijs blijft wat hij was', Number.isNaN(R.brevetPrijs(NaN, 'heli', true)) && R.brevetPrijs(0, 'heli', true) === 0);
+{
+  const shops = fs.readFileSync(path.join(ROOT, 'game/js/shops.js'), 'utf8');
+  const school = fs.readFileSync(path.join(ROOT, 'game/js/vliegschool.js'), 'utf8');
+  check('brevet: de winkel rekent en betaalt met de brevetprijs', /const prijs = brevetPrijs\(sp\.price, sp\.kind, isUnlocked\('vlieg_brevet'\)\)/.test(shops) && /!pay\(world, prijs\)/.test(shops) && /world\.money \+= prijs;/.test(shops));
+  check('brevet: de speler hoort het één keer, als het brevet nieuw is', /unlockAchievement\(w, 'vlieg_brevet'\)\) w\.addMessage\(R\.BREVET_MELDING/.test(school) && /25% korting/.test(R.BREVET_MELDING));
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `vliegschool_test: alles goed (${n} controles)`);
 process.exit(bad ? 1 : 0);

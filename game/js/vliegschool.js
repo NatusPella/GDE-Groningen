@@ -463,7 +463,8 @@ function eindig(w, { afgebroken = false } = {}) {
       geld = loopbaanVerdien(w, 'lucht', b.geld, { xp: b.xp, n: 1, uniek: 'vliegschool-' + les.id, rubriek: 'Overig inkomsten' });
       unlockAchievement(w, 'vlieg_geslaagd');
       if (uit.medaille === 3) unlockAchievement(w, 'vlieg_goud');
-      if (R.LES_IDS.every((x) => x === les.id ? true : besteMedaille(x) > 0)) unlockAchievement(w, 'vlieg_brevet');
+      // G16: het brevet ontgrendelt korting op een eigen helikopter (shops.js); dat zeggen we één keer, als het brevet nieuw is
+      if (R.LES_IDS.every((x) => x === les.id ? true : besteMedaille(x) > 0) && unlockAchievement(w, 'vlieg_brevet')) w.addMessage(R.BREVET_MELDING, 8, { kind: 'tip', key: 'vlieg-brevet' });
     } else loopbaanTel(w, 'lucht', { n: 0, xp: 2 }); // #1460: een gezakte les geeft een beetje ervaring, maar telt niet als klus (Duizendpoot)
   }
   opruimen(w);

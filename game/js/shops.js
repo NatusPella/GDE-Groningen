@@ -29,6 +29,7 @@ import { voegEtenToe, etenVol, ETEN_MAX } from './eten.js';
 import { isCinematicActive } from './cinematics.js';
 import { bakeBezig } from './bakeround.js';
 import { recordStat, recordUnique, isUnlocked } from './achievements.js';
+import { brevetPrijs } from './vliegschoolrules.js'; // G16: het vliegbrevet geeft korting op een helikopter
 import { cleanBase, baselineNow, earnedThisSave } from './unlockbase.js'; // prestatie-voertuigen tellen per save, niet per profiel
 import { isMissionCompleted, missionIndexById } from './missionquery.js';
 import { registerShopIcon } from './shopicon.js';
@@ -1585,13 +1586,16 @@ function stockItem(world, key, sp, shop) {
       },
     };
   }
+  // G16: met het vliegbrevet (alle lessen van De Windwijzer) is een helikopter goedkoper (vliegschoolrules.js brevetPrijs)
+  const prijs = brevetPrijs(sp.price, sp.kind, isUnlocked('vlieg_brevet'));
+  const korting = !owned && prijs < sp.price ? ' · met je brevet 25% korting' : '';
   return {
-    id: 'v-' + key, label: sp.label, desc: owned ? `${sp.desc} · staat in je garage, bestel hem via je telefoon` : `${sp.desc} · ${sp.kind === 'boat' ? 'ligt klaar aan de steiger' : sp.kind === 'heli' ? 'staat klaar op het platform' : 'wordt voor de deur gezet'}`, price: sp.price,
-    swatch: [sp.color], tag: owned ? 'Van jou' : '', disabled: owned ? 'Heb je al' : broke(world, sp.price), preview, stats,
+    id: 'v-' + key, label: sp.label, desc: owned ? `${sp.desc} · staat in je garage, bestel hem via je telefoon` : `${sp.desc} · ${sp.kind === 'boat' ? 'ligt klaar aan de steiger' : sp.kind === 'heli' ? 'staat klaar op het platform' : 'wordt voor de deur gezet'}${korting}`, price: prijs,
+    swatch: [sp.color], tag: owned ? 'Van jou' : korting ? 'Brevetkorting' : '', disabled: owned ? 'Heb je al' : broke(world, prijs), preview, stats,
     buy() {
-      if (state.vehicles.some((o) => o.key === key) || !pay(world, sp.price)) return null;
+      if (state.vehicles.some((o) => o.key === key) || !pay(world, prijs)) return null;
       const v = deliver(world, key, sp.color, shop);
-      if (!v) { world.money += sp.price; return 'Bezorging mislukt, geld terug'; }
+      if (!v) { world.money += prijs; return 'Bezorging mislukt, geld terug'; }
       if (sp.kind === 'heli') return `${sp.label} staat op het platform achter de kiosk. Stap in en vlieg hem naar het helidek op jullie flat`;
       return `${sp.label} ${sp.kind === 'boat' ? 'ligt aan de steiger' : 'staat voor de deur'}. Van jou, voorgoed: via je telefoon laat je hem overal afleveren`;
     },
