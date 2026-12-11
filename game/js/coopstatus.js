@@ -86,6 +86,8 @@ const BIJBAAN = {
   rondvaarttour: WERKT, // #819: de ontspannen tour is een passagiersrol; de fooi wordt gedeeld
   // G11 (#1460): een tweede BOA leest mee (E bij de overtreder), een tweede handhaver kalmeert een boze fietseigenaar (E); elk met een fooi
   boa: WERKT, fietsdepot: WERKT,
+  // G17 (#1460): de paneelbanen met een helper bij de post (tweede strandwacht, tweede kassa, tweede brugwachter), elk met een fooi
+  strandpost: WERKT, kermisdraai: WERKT, brugdienst: WERKT,
   // G11 (#1460): de stadsritten uit stadmissies.js met een stophulp (tweede ploeglid, camerahulp, sjouwer, geluidsman, luisteraar) en de rave (tweede geluidsman)
   herstelploeg: WERKT, oogtv: WERKT, vandermeden: WERKT, schouwburg: WERKT, bernardrit: WERKT, telefoonrave: WERKT,
   // S4b (#1481): elk met een eigen rol voor een gast (tweede sjouwer, bijrijder die meelaadt, rondleider, uitkijk en bootsman, collega bij de bezoeker)

@@ -83,6 +83,11 @@ export const BIJBAAN_REGELS = {
   bernardrit: { rol: 'luisteraar', hulp: 'Rijd mee met het karretje. Bij elk bankje luister je met {E} mee met Bernhard: het verhaal is sneller verteld en hij geeft een fooi.', positie: false, actie: true },
   fietsdepot: { rol: 'tweede handhaver', hulp: 'Loop mee langs de fietsen. Komt er een boze eigenaar aan, ga dan bij hem staan en kalmeer hem met {E}: hij laat de fiets gaan en Ria geeft een fooi.', positie: true, actie: true, alleenBijHulp: true },
   boa: { rol: 'tweede BOA', hulp: 'Loop mee naar de overtreder. Ligt de zaak open, lees dan met {E} mee in het wetboek: het goede bedrag licht op en er komt een fooi bij.', positie: true, actie: true, alleenBijHulp: true },
+  // G17 (#1460): de paneelbanen van bijbaanregels.js. Een tweede strandwacht fluit bij de zwemmer, een tweede kassa helpt de rij naar binnen,
+  // een tweede brugwachter wijst de auto's een omweg (sidejob_paneel.js helperActie). E claimt de baan alleen als er nu iets te helpen is.
+  strandpost: { rol: 'tweede strandwacht', hulp: 'Kijk mee langs het strand. Bij een oproep ga je naar de zwemmer en fluit je met {E}: hij is geholpen en er komt een fooi bij.', positie: true, actie: true, alleenBijHulp: true },
+  kermisdraai: { rol: 'tweede kassa', hulp: 'Sta bij de attractie. Komt de volgende groep binnen, help de rij dan met {E} naar binnen: de rij is blijer en er komt een fooi bij.', positie: true, actie: true, alleenBijHulp: true },
+  brugdienst: { rol: 'tweede brugwachter', hulp: 'Sta bij de brug. Staat hij open en wacht er een lange rij auto\'s, wijs ze dan met {E} een omweg: minder klachten en een fooi.', positie: true, actie: true, alleenBijHulp: true },
   telefoonrave: { rol: 'tweede geluidsman', hulp: 'Loop mee naar de mengtafel in het Telefoonhuis. Staat het geluid te hard, praat dan met {E} de buren om: de klacht blijft uit en de organisator geeft een fooi.', positie: true, actie: true, alleenBijHulp: true },
   zeeschipeems: { rol: 'bootsman', hulp: 'Ga met {E} aan boord. Bij de boei meld je met {E} "boei vrij" (uitkijk), bij de kade gooi je met {E} de trossen vast (bootsman): korter aanleggen en een fooi.', positie: false, actie: true },
 };

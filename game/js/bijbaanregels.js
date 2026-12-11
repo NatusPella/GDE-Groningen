@@ -159,7 +159,10 @@ const kermisexploitant = {
     if (s.happy <= 0.05) ev.push({ type: 'fail', why: 'de rij loopt weg' });
     return ev;
   },
-  result: (s) => s.rides >= s.target ? pay(15 + s.rides * 12, s.happy * 20, s.happy > 0.9, 'De kermis draait weer!') : pay(0, 0, false, 'De rij is naar de botsauto\'s.', true),
+  result: (s) => s.rides >= s.target ? pay(15 + s.rides * 12, s.happy * 20 + (s.hulpTip || 0), s.happy > 0.9, 'De kermis draait weer!') : pay(0, 0, false, 'De rij is naar de botsauto\'s.', true),
+  // Samen spelen (G17, #1460): de tweede kassa helpt bij het instappen de rij naar binnen, één keer per rit. h.naast = m van de helper tot de post.
+  kanHelpen: (s, h) => (!((h.naast ?? 99) <= PAAL_HULP_R) ? 'Kom bij de attractie staan om te helpen.' : s.phase !== 'laden' ? 'Help bij het instappen, als de volgende groep binnenkomt.' : s.kassaRit === s.rides ? 'Deze groep is al binnen.' : null),
+  helpen(s) { s.kassaRit = s.rides; s.happy = clamp(s.happy + 0.1, 0, 1); hulpFooi(s); return 'De tweede kassa helpt de rij naar binnen: de rij is blijer en er komt een fooi bij.'; },
 };
 
 // 6. Bergingsdienst: eerst stil bij het wrak blijven om aan te haken, dan slepen onder een snelheidslimiet.
@@ -209,7 +212,11 @@ const strandwacht = {
     else if (s.answered + s.missed >= s.calls && !s.active) ev.push({ type: 'done' });
     return ev;
   },
-  result: (s) => s.missed >= 2 ? pay(0, 0, false, 'Te veel oproepen gemist.', true) : pay(10 + s.answered * 14, s.missed === 0 ? 18 : 0, s.missed === 0, s.missed === 0 ? 'Alle oproepen beantwoord!' : 'Dienst gedraaid, een oproep gemist.'),
+  result: (s) => s.missed >= 2 ? pay(0, 0, false, 'Te veel oproepen gemist.', true) : pay(10 + s.answered * 14, (s.missed === 0 ? 18 : 0) + (s.hulpTip || 0), s.missed === 0, s.missed === 0 ? 'Alle oproepen beantwoord!' : 'Dienst gedraaid, een oproep gemist.'),
+  // Samen spelen (G17, #1460): de tweede strandwacht is uitkijk te voet; staat hij bij de zwemmer, dan fluit hij met E en telt de oproep als
+  // beantwoord. h.doelDist = m van de helper tot de zwemmer.
+  kanHelpen: (s, h) => (!s.active ? 'Er is nu geen oproep.' : !((h.doelDist ?? 99) < 4) ? 'Ga naar de zwemmer om te fluiten.' : null),
+  helpen(s) { s.answered++; s.active = null; s.gap = 6 + s.rng() * 6; hulpFooi(s); return 'De tweede strandwacht fluit: de zwemmer is geholpen en er komt een fooi bij.'; },
 };
 
 // 8. Schoolbus: haltes in volgorde, nooit te hard, nooit een halte overslaan; zacht optrekken en remmen.
@@ -237,6 +244,10 @@ const schoolbus = {
   helpen(s) { s.begeleid = s.at; s.hulpTip += HULP_FOOI; return 'De begeleider helpt de kinderen instappen: sneller weg en een extra fooi.'; },
 };
 export const INSTAP_S = 3, HULP_FOOI = 4;
+// G17 (#1460): de paneelbanen (kermisdraai, brugdienst) en de strandpost: een helper bij de post (binnen PAAL_HULP_R m) en een fooi per hulp,
+// hooguit HULP_KEER keer per ronde (zoals bijbaanhulp.js HULP_MAX).
+export const PAAL_HULP_R = 12, HULP_KEER = 3;
+function hulpFooi(s) { s.hulp = (s.hulp | 0) + 1; if (s.hulp <= HULP_KEER) s.hulpTip = (s.hulpTip || 0) + HULP_FOOI; }
 
 // 9. Melkrijder: melk warmt op tijdens de rit; de rit moet af voordat de tank te warm wordt, en elke boerderij vult de tank aan.
 // Kwaliteitsronde 0.70: de opwarming was 0,04 tot 0,07 graad per seconde; vanaf niveau 2 was de rit dan niet te halen (meer dan
@@ -295,8 +306,13 @@ const brugwachter = {
     if (s.shift >= s.length) ev.push({ type: 'done' });
     return ev;
   },
-  result: (s) => s.complaints >= 4 ? pay(0, 0, false, 'De gemeente wil een gesprek.', true) : !s.passed ? pay(0, 0, false, 'Geen enkel schip doorgelaten. De schippers bellen de gemeente.', true) : pay(12 + s.passed * 12, Math.max(0, 20 - s.complaints * 8 - s.wait), s.complaints === 0, s.complaints === 0 ? 'Geen klachten, wel veel schepen.' : `Dienst gedraaid, ${s.complaints} klachten.`),
+  result: (s) => s.complaints >= 4 ? pay(0, 0, false, 'De gemeente wil een gesprek.', true) : !s.passed ? pay(0, 0, false, 'Geen enkel schip doorgelaten. De schippers bellen de gemeente.', true) : pay(12 + s.passed * 12, Math.max(0, 20 - s.complaints * 8 - s.wait) + (s.hulpTip || 0), s.complaints === 0, s.complaints === 0 ? 'Geen klachten, wel veel schepen.' : `Dienst gedraaid, ${s.complaints} klachten.`),
+  // Samen spelen (G17, #1460): de tweede brugwachter regelt het verkeer. Staat de brug open en de autorij lang, dan wijst hij met E de auto's
+  // een omweg: vier minder in de rij en de klachtenteller begint opnieuw. Hooguit eens per BRUG_REGEL_S. h.naast = m van de helper tot de post.
+  kanHelpen: (s, h) => (!((h.naast ?? 99) <= PAAL_HULP_R) ? 'Kom bij de brug staan om te helpen.' : !s.open ? 'De brug ligt dicht: het verkeer rijdt al.' : s.cars < 4 ? 'Er staat nu geen rij auto\'s.' : s.shift - (s.regelT ?? -99) < BRUG_REGEL_S ? 'Je wees het verkeer net een omweg.' : null),
+  helpen(s) { s.cars = Math.max(0, s.cars - 4); s.klachtT = 0; s.regelT = s.shift; hulpFooi(s); return 'De tweede brugwachter wijst de auto\'s een omweg: de rij wordt korter en er komt een fooi bij.'; },
 };
+export const BRUG_REGEL_S = 10;
 
 export const BIJBANEN = [fietsbezorger, taxichauffeur, veerboot, trekkertransport, kermisexploitant, bergingsdienst, strandwacht, schoolbus, melkrijder, brugwachter];
 export const BIJBAAN_IDS = BIJBANEN.map((b) => b.id);
