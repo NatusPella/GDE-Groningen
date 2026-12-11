@@ -1,6 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { euro } from './geldtekst.js';
-import { playCinematic, roofAt, respawnFromScene, setCinematicLinks } from './cinematics.js';
+import { playCinematic, roofAt, respawnFromScene, setCinematicLinks, nearPending } from './cinematics.js';
 import { spawnHeroCarNear, spawnVehicleOnRoad, manageTrafficPopulation, manageBikePopulation } from './vehicle.js';
 import { slotFits, propBlocked, sleepingParkedCars } from './parkedcars.js';
 import { spawnPedestriansNear } from './pedestrians.js';
@@ -607,6 +607,32 @@ export function prefetchArrival(w, site) {
   return true;
 }
 
+// #1444 (G24): the prefetch alone was not enough. A skipped trip ends 1 to 2 s after the arrest, the arrival lies up to 6 km away
+// and its ground, roads and buildings were not built yet: the player stood on bare paving (measured in Electron: 0 of 336 buildings
+// with a mesh right after a skip, 22 to 29 three seconds later). The fade now stays black after the trip until the near ring round
+// the arrival is in (readyCounts().near, cinematics.js nearPending), at most ARRIVAL_HOLD_MS. Pure: the next step for the cover.
+export const ARRIVAL_HOLD_MS = 6000;
+export function arrivalCover(nearMissing, waitedMs, maxMs = ARRIVAL_HOLD_MS) {
+  if (!(nearMissing > 0)) return 'open';
+  return waitedMs >= maxMs ? 'open' : 'hold';
+}
+function holdUntilArrived(w, skipped) {
+  const t0 = performance.now();
+  let cover = false;
+  const step = () => {
+    const verdict = arrivalCover(nearPending(w), performance.now() - t0);
+    if (verdict === 'hold') {
+      if (!cover) { cover = true; setFade(1, skipped ? 0 : 200); }
+      setTimeout(step, 100);
+      return;
+    }
+    if (cover || skipped) setFade(0, cover ? 500 : 600);
+    else setFade(0, 250);
+  };
+  if (skipped) setFade(1);
+  requestAnimationFrame(step);
+}
+
 function begin(w, pending, opts) {
   const p = hoofdspeler(w);
   const fromX = p.inVehicle ? p.inVehicle.x : p.x, fromY = p.inVehicle ? p.inVehicle.y : p.y;
@@ -667,10 +693,7 @@ function begin(w, pending, opts) {
     onEnd(skipped) {
       if (!state.done) respawnNow(state);
       finishScene(state);
-      if (skipped) {
-        setFade(1);
-        requestAnimationFrame(() => setFade(0, 600));
-      } else setFade(0, 250);
+      holdUntilArrived(w, skipped);
     },
   });
   if (!ok) {

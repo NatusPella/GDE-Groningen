@@ -30,6 +30,10 @@ import { plannedVoiceLines } from './voicetiming.js';
 // (respawn.js and main.js call it), so it imports neither (#108).
 import { cinematicLinks as links } from './latehooks.js';
 export function setCinematicLinks(l) { Object.assign(links, l); }
+// #1444: hoeveel er in de nabije ring rond de speler nog ontbreekt (grond, wegen, gebouwen; scene3d.js readyCounts().near); 0 zonder scène
+export function nearPending(w) {
+  try { const rc = links.readyCounts ? links.readyCounts(w) : null; return rc ? (rc.near || 0) : 0; } catch (e) { return 0; }
+}
 import { KEYS } from './storagekeys.js';
 import { registerBusyProbe } from './busy.js';
 import { registerNoticeHold } from './notifyqueue.js';
