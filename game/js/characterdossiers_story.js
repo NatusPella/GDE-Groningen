@@ -277,7 +277,7 @@ export const STORY = [
   }),
   card({
     id: 'wubbo', speakerKey: 'wubbo', status: 'canon', tier: 'supporting',
-    name: "Wubbo Zijlstra", nick: "de brugwachter", age: 61, pronoun: 'hij',
+    name: "Edzo Zijlstra", nick: "de brugwachter", age: 61, pronoun: 'hij',
     homePlace: "Veendam, Veenkoloniën", homeAddress: "het brugwachtershuisje aan het Oosterdiep in Veendam, naast de elfde brug",
     household: "alleen, met een fanfaremap", homeByAct: stays("altijd het brugwachtershuisje in Veendam"),
     origin: "Veenkoloniën", education: "geen", work: "brugwachter in Veendam: elf bruggen, gek op de fanfare", employer: "de gemeente (verzonnen dienst)",

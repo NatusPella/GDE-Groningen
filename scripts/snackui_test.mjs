@@ -18,7 +18,7 @@ const reset = () => { const s = nep(); L.initBezit({ opslag: s }); BL.initBoerde
 t('dicht: neutrale uitleg, geen namen, geen lege pagina en geen knoppen', () => {
   reset(); GT.setGateProgress(() => progressFrom({ stepId: 'M01', gate: newGate() }));
   const h = U.snackHtml(SL.snackView(wereld()));
-  assert.match(h, /Nog dicht/); assert.ok(!/data-sn=/.test(h)); assert.ok(!/Tessa|Tammo|Oma|Trijntje|Berend|Tinus|Wubbo|Mem|Jelle|Lammert|Vismarkt|wagen/i.test(h.replace(/<[^>]*>/g, ' ')), 'de dichte tak verklapt niets');
+  assert.match(h, /Nog dicht/); assert.ok(!/data-sn=/.test(h)); assert.ok(!/Tessa|Tammo|Oma|Trijntje|Berend|Tinus|Edzo|Mem|Jelle|Lammert|Vismarkt|wagen/i.test(h.replace(/<[^>]*>/g, ' ')), 'de dichte tak verklapt niets');
   GT.setGateProgress(null);
 });
 t('open zonder wagen: aanbod van een snackwagen met bevestiging, de zestien plekken, Us Mem en de doelen', () => {

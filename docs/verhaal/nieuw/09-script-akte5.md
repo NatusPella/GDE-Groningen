@@ -80,7 +80,7 @@ HENK: Het luik zit er al. Een deuk meer kan geen kwaad. [NIEUW]
 MEM (telefoon): Famke. Trijntje en ik hebben ze gebeld. Ze komen. [NIEUW]
 TESSA: Jelle huurt morgen de hele Markt. Vandaag staan wij er eerst. Wij voorop, de rest erachter, en niemand valt weg. [NIEUW]
 GEESJE: Ik rij op mijn scooter. Een bedevaart op twee wielen. Hij is sneller dan hij lijkt. {ov=0.3} [NIEUW]
-WUBBO: Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. {ov=0.3} [NIEUW]
+EDZO: Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. {ov=0.3} [NIEUW]
 TINUS: Ik de trekker. Wat Jelle ook neerzet, ik trek het weg. {ov=0.3} [NIEUW]
 KAPITEIN KLAAS: Ik heb mijn rubberboot terug, op een aanhanger. De oma van Jelle belde de deurwaarder. Ik praat tegen hem. {ov=0.3} [NIEUW]
 BEREND: Ik achteraan. Vijftien kanonnen en een doos vuurwerk voor het Ontzet. Dan zie ik alles. [NIEUW]
@@ -88,11 +88,11 @@ TESSA: Eén van jullie rijdt vlak naast ons en houdt Jelle bezig. Wie dat is, ki
 TESSA: Rijden. Niet praten. [NIEUW]
 
 ## [M23.2] De colonne: onderweg – Westerkwartier, Zuidhorn naar Aduard – snackwagen
-LAMMERT (telefoon): Ik zit achterin bij Wubbo in de bus. Dit is de mooiste optocht van de provincie. [NIEUW]
+LAMMERT (telefoon): Ik zit achterin bij Edzo in de bus. Dit is de mooiste optocht van de provincie. [NIEUW]
 ROELFIEN (telefoon): Ik vlieg boven jullie. Mijn vergunning is ingetrokken, maar ze kunnen me niet vinden. [NIEUW]
 JELLE (telefoon): Mevrouw. Elke brug op uw route heeft vandaag een vergunning van mij voor een evenement. Veel plezier. [NIEUW]
 TESSA: Jelle probeert ons te splitsen. Blijf bij elkaar. [NIEUW]
-WUBBO (telefoon): Brug open. Ga maar. [NIEUW]
+EDZO (telefoon): Brug open. Ga maar. [NIEUW]
 TINUS: Ik trek hem weg. [NIEUW]
 
 ## [B5] Autogesprek in de colonne (donderdag 27 augustus, onderweg van Zuidhorn naar Stad; samen, zonder het dieptepunt te herhalen) – Westerkwartier, Stad – snackwagen
@@ -117,12 +117,12 @@ DURK: Van alle mems. [NIEUW]
 DURK: En hier is je jas. Met een strikje. [NIEUW]
 
 ## [M23.6] De colonne: de bus rijdt naast jullie – Westerkwartier, Tinus' schuur, vertrek – bus
-(regie: afloop van de keuze voor Wubbo. De bus rijdt naast de snackwagen. Wubbo hangt uit het raam.)
-WUBBO: Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil. [NIEUW]
+(regie: afloop van de keuze voor Edzo. De bus rijdt naast de snackwagen. Edzo hangt uit het raam.)
+EDZO: Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil. [NIEUW]
 TESSA: En de bruggen? [NIEUW]
-WUBBO: Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei. [NIEUW]
+EDZO: Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei. [NIEUW]
 TAMMO: En Jelle? [NIEUW]
-WUBBO: Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet. [NIEUW]
+EDZO: Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet. [NIEUW]
 
 ## [M23.7] De colonne: de trekker rijdt naast jullie – Westerkwartier, Tinus' schuur, vertrek – trekker
 (regie: afloop van de keuze voor Tinus. De trekker ratelt naast de snackwagen.)
@@ -207,7 +207,7 @@ APP TESSA→TAMMO (stil): Ik wacht. [NIEUW]
 ## [M25.1] Het bod viel tegen: intro – Stad, Oma's keuken aan de Noorderhaven – snackwagen
 (regie: donderdagnacht. Oma's keuken met deeg, mosterd, eieren, zout, grof meel en een pan met vet. Gameplay: een oefenronde eierballen bakken met alle vijf ingrediënten, daarna Jelles bod afwijzen.)
 TESSA: Morgen is het Ontzet. Vannacht bakken we een proefronde, met alle vijf de ingrediënten van Oma's recept. [NIEUW]
-OMA TRIJNTJE: Mosterd van Wubbo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger. [NIEUW]
+OMA TRIJNTJE: Mosterd van Edzo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger. [NIEUW]
 TAMMO: Oma… hoe zei opa het eigenlijk? Tegen jou. [BEHOUDEN]
 OMA TRIJNTJE: Niet. Hij zei: "Woist ja wel." [BEHOUDEN]
 TAMMO: En wist je het? [BEHOUDEN]
@@ -346,10 +346,10 @@ TAMMO: Hij is consistent. [NIEUW]
 TORENWACHTER (telefoon): Tammo. De klok staat op drie uur. De limo staat vast. Ik meld niet alleen. Ik klap. [NIEUW]
 
 ## [M26.14] Ontzet, net als in 1672: de straten dicht, de bus – Stad, rond de Oude Boteringestraat – snackwagen
-(regie: de colonne van donderdag komt terug. Wubbo zet de bus dwars; over de portofoon klinkt hij door de snackwagen.)
-WUBBO (telefoon): Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer. [NIEUW]
-TESSA: Dank je, Wubbo. [NIEUW]
-WUBBO (telefoon): Open of dicht, Tessa. Vandaag allebei. [NIEUW]
+(regie: de colonne van donderdag komt terug. Edzo zet de bus dwars; over de portofoon klinkt hij door de snackwagen.)
+EDZO (telefoon): Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer. [NIEUW]
+TESSA: Dank je, Edzo. [NIEUW]
+EDZO (telefoon): Open of dicht, Tessa. Vandaag allebei. [NIEUW]
 TESSA: Dat mag niet. [NIEUW]
 TAMMO: Zijn bus, zijn regels. [NIEUW]
 

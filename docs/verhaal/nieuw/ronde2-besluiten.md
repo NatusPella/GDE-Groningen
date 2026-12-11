@@ -14,7 +14,7 @@ M15 (Midwolda), M09/M10/T1 (Warffum en Usquert), T2 (overstap in Winsum, uitstap
 - B3: geen Loppersum-gasregel meer (constitution regel 6), wel Appingedam met de hangende keukens.
 - B1: de Forum-bijnaam is *Kiekdeuse*, niet *Apenrots*; Tammo zegt de sneer over Tessa, niet zij zelf.
 - B2: fietsknooppunten 89 en 90 bij Zoutkamp. M11.1: het Leugenbankje. M13.1: de Borkum-veerboot en het datacenter. M20.1: de fierljepvereniging van Grijpskerk (Berend). M23.7: de houtwallen van het Westerkwartier (Tinus).
-- Replay-regels per persoon: Geesje, Accountmanager, Durk, Berend, Henk, Tessa (M23), Jelle (M14.4). Binnenkomsten van Geesje, Klaas, Wubbo en Lammert zonder *Ik ben X, beroep. Oma belde*.
+- Replay-regels per persoon: Geesje, Accountmanager, Durk, Berend, Henk, Tessa (M23), Jelle (M14.4). Binnenkomsten van Geesje, Klaas, Edzo en Lammert zonder *Ik ben X, beroep. Oma belde*.
 - M07.1: de plakje-boekhouding eruit (*salamitactiek* blijft). M11.6: gaat verder dan M07.4. M20.2: Durk antwoordt Douwe, in plaats van dezelfde regel.
 - E2: de Krolbrug staat open (de payoff van *Niemand merkt verschil*).
 
@@ -31,7 +31,7 @@ M15 (Midwolda), M09/M10/T1 (Warffum en Usquert), T2 (overstap in Winsum, uitstap
 
 ## Gebouwd in ronde 2
 
-- **M23 bondgenoot kiezen (#217):** wie rijdt naast de snackwagen? Wubbo's bus, Tinus' trekker of Geesjes scooter. De keuze telt in M23 (hoe lang Jelles limo wegblijft), wordt bewaard (`keuze:bond-...`, in de save) en keert terug in M26 (breder groen bij zijn straat, meer tijd bij de limo, eigen scène).
+- **M23 bondgenoot kiezen (#217):** wie rijdt naast de snackwagen? Edzo's bus, Tinus' trekker of Geesjes scooter. De keuze telt in M23 (hoe lang Jelles limo wegblijft), wordt bewaard (`keuze:bond-...`, in de save) en keert terug in M26 (breder groen bij zijn straat, meer tijd bij de limo, eigen scène).
 - **M18 bluf-intake:** drie vragen, elk fout antwoord maakt de accountmanager argwanender (argwaan1 en argwaan2). Eén fout: hij loopt mee en de camerahal is sneller en smaller. Twee fouten: de beveiliging loopt mee en de beloning kost geld. Drie fouten: de missie mislukt.
 - **M26 afwisselend:** voor de limojacht sluit de colonne van M23 de straten af (bus, trekker en scooter, als timing), met een scène per bondgenoot. Daarna pas de jacht, met de extra tijd van je bondgenoot.
 

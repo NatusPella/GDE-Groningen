@@ -70,7 +70,7 @@ if (want('combo')) {
   info.push('zonder paneel ' + JSON.stringify(ov()) + ' raakt ' + JSON.stringify(hits()));
   await shot('combo-kaarten', 400);
   const panel = CP.createChoicePanel('#d9a441');
-  panel.set({ kicker: 'DE COLONNE', text: 'Tessa: alle vrienden rijden mee, maar één rijdt naast ons. Wie neemt Jelles limo voor zijn rekening?', options: [{ key: '1', label: 'Wubbo, met de bus.', cls: 'pick' }, { key: '2', label: 'Tinus, met de trekker.' }, { key: '3', label: 'Geesje, met de scooter.' }], help: '' });
+  panel.set({ kicker: 'DE COLONNE', text: 'Tessa: alle vrienden rijden mee, maar één rijdt naast ons. Wie neemt Jelles limo voor zijn rekening?', options: [{ key: '1', label: 'Edzo, met de bus.', cls: 'pick' }, { key: '2', label: 'Tinus, met de trekker.' }, { key: '3', label: 'Geesje, met de scooter.' }], help: '' });
   panel.show();
   await sleep(1800);
   info.push('met paneel ' + JSON.stringify(ov()) + ' raakt ' + JSON.stringify(hits()));

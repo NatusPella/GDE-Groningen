@@ -323,7 +323,7 @@
         "type": "fout",
         "category": "dialoogFlow",
         "title": "Zes mensen, elk één regel: rollenlijst, geen gesprek",
-        "description": "Tammo belt zes vrienden (Bert, Dijkstra, Geesje, Klaas, Roelfien, Wubbo), elk levert één slecht nieuwsbericht af. Totaal 7 regels, 7 sprekers, geen dialoog.",
+        "description": "Tammo belt zes vrienden (Bert, Dijkstra, Geesje, Klaas, Roelfien, Edzo), elk levert één slecht nieuwsbericht af. Totaal 7 regels, 7 sprekers, geen dialoog.",
         "waaromFout": "Te veel sprekers (>3, R-20), geen dialoog (R-22). Voelt als opsomming, niet gesprek. Speler onthoudt niemand.",
         "rules": ["R-20", "R-22"],
         "scores": {

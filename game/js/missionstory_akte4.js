@@ -3,13 +3,13 @@
 // placeholders: the new arc plays the script's text (storyarc_nieuw.js `story`, entryFor in
 // missionstory.js); what stays is the NPC, the pose and the fail lines. Plain data, no imports.
 export const STORY_AKTE4 = {
-  // M17 Open, dicht: Wubbo, the bridge keeper
+  // M17 Open, dicht: Edzo, the bridge keeper
   bruggen: {
     npc: 'wubbo', outroPose: 'hips', ask: 3, textOnly: true,
-    intro: [['N', 'Ik ben Wubbo, brugwachter. Open of dicht. Nooit allebei.']],
+    intro: [['N', 'Ik ben Edzo, brugwachter. Open of dicht. Nooit allebei.']],
     outro: [['N', 'Die brug draait niet voor een limo.']],
     replay: [['N', 'Weer elf bruggen? Mijn bruggen zeggen dank.']],
-    fail: [['A', 'De brug ging te laat open.'], ['T', 'Wubbo zegt dat de maat telt.']],
+    fail: [['A', 'De brug ging te laat open.'], ['T', 'Edzo zegt dat de maat telt.']],
   },
   // M18 Wie draaide de camera's uit?: the account manager of Wiebelwerk
   wiebelwerk: {

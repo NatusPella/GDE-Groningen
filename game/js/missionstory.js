@@ -108,7 +108,7 @@ export const NPC = {
   geesje: { name: 'Geesje', shirt: 0x7a8a5a, skin: SKIN.woodLight, variant: 'female', seed: 6103, hairStyle: 'bun' },
   lammert: { name: 'Lammert', shirt: 0x2f4a66, skin: SKIN.woodMid, variant: 'male', seed: 6104 },
   roelfien: { name: 'Roelfien', shirt: 0xc2793a, skin: SKIN.woodLight, variant: 'female', seed: 6105, hairStyle: 'curly' },
-  wubbo: { name: 'Wubbo', shirt: 0x4a6a4a, skin: SKIN.woodLight, variant: 'male', seed: 6106 },
+  wubbo: { name: 'Edzo', shirt: 0x4a6a4a, skin: SKIN.woodLight, variant: 'male', seed: 6106 },
   tinus: { name: 'Tinus', shirt: 0x8a5a2a, skin: SKIN.woodMid, variant: 'male', seed: 6107 },
   accountmanager: { name: 'Accountmanager', shirt: 0x39414e, skin: SKIN.woodLight, variant: 'male', seed: 6108 },
   jurylid: { name: 'Jurylid', shirt: 0x6e3b3b, skin: SKIN.woodLight, variant: 'female', seed: 6109, hairStyle: 'bob' },

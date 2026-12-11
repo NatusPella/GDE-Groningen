@@ -127,7 +127,7 @@ t('oude saves en tests zonder provider: niets is dicht (snacklive blijft werken 
   assert.equal(SL.snackView(w).stages.keten.open, true);
 });
 t('geen spoilers (#1378): geen hint van de snackwagen noemt een naam of plek die de speler nog niet kent, en de dichte tak zegt niet wat er komt', () => {
-  const NAMEN = /Tessa|Tammo|Oma|Trijntje|Berend|Tinus|Wubbo|Mem\b|Jelle|Lammert|Vismarkt|Gerda|Terpstra/;
+  const NAMEN = /Tessa|Tammo|Oma|Trijntje|Berend|Tinus|Edzo|Mem\b|Jelle|Lammert|Vismarkt|Gerda|Terpstra/;
   for (const [stage, hint] of Object.entries(SS.STAGE_HINTS)) assert.ok(!NAMEN.test(hint), stage + ': ' + hint);
   for (const s of SS.STAGES) assert.ok(SS.STAGE_HINTS[s], s);
   reset(); GT.setGateProgress(() => progressFrom({ stepId: 'M01', gate: newGate() }));

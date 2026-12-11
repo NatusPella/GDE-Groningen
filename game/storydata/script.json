@@ -102,7 +102,7 @@
    "voice": "Roelfien"
   },
   "wubbo": {
-   "name": "Wubbo",
+   "name": "Edzo",
    "voice": "Wubbo"
   },
   "tinus": {
@@ -16547,12 +16547,12 @@
    "kind": "intro",
    "gameplay": "met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.",
    "regie": [
-    "maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: WUBBO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.",
-    "Wubbo loopt naar zijn brug. Tammo kijkt naar Tessa, Tessa naar het water. Geen van beiden zegt iets."
+    "maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: EDZO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.",
+    "Edzo loopt naar zijn brug. Tammo kijkt naar Tessa, Tessa naar het water. Geen van beiden zegt iets."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Open of dicht.",
      "tag": "NIEUW",
@@ -16561,16 +16561,18 @@
      "form": {
       "pause": 0.5
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Nooit allebei.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16582,13 +16584,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16601,13 +16604,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Vaar jij voor zijn schip uit, dan sluit ik de bruggen achter je. Dan zit zijn schip vast.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16619,13 +16623,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16637,7 +16642,7 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Dan wacht je. Open of dicht.",
      "tag": "NIEUW",
@@ -16646,25 +16651,28 @@
      "form": {
       "pause": 0.6
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Onder brug elf staat Stien met haar frituur. Haar friet is de beste van Veendam. Kom daarna even langs.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Mijn brug is op tijd. Laat je boot dat ook zijn.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -16681,13 +16689,14 @@
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "De fanfare is vertrokken. Iemand heeft ze een contract gegeven voor een optocht.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Jelle Terpstra",
@@ -16699,13 +16708,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik fluit. Eén keer fluiten is open. Twee keer is dicht.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16727,13 +16737,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Op brug acht zit een duif. Hij kijkt naar jou.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16746,13 +16757,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Brug acht. Open. Nu.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16784,13 +16796,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Brug negen. Dicht. Nog niet.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16802,13 +16815,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Nu pas.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -16834,13 +16848,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Die brug draait niet voor een limo.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Jelle Terpstra",
@@ -16852,23 +16867,25 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Open of dicht. Nooit allebei. Vandaag dicht.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
      "humor": "H4-03",
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Het schip zit vast. De mosterd is van jullie. Grove mosterd, niet dat zoete spul.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16881,13 +16898,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Er is een webbureau in Veendam dat alles om middernacht bijwerkt. Ook mijn bruggen.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16935,11 +16953,10 @@
     {
      "speaker": "Stien",
      "key": "stien",
-     "text": "Wubbo zei dat jullie kwamen. Eén friet, op mijn kosten.",
+     "text": "Edzo zei dat jullie kwamen. Eén friet, op mijn kosten.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -17011,13 +17028,14 @@
    "regie": [],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Weer elf bruggen? Open. Dicht. Ik heb het al geleerd.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -20023,7 +20041,7 @@
    "regie": [
     "woensdag 26 augustus, vroege ochtend, bij Tinus' schuur in Zuidhorn. Tammo is 's nachts met Tinus en Henk uit Bourtange gekomen. Oma heeft alle vrienden met hun ingrediënten naar de schuur geroepen. Gameplay: zijn deel: de vrienden bij elkaar houden terwijl Jelles advocaten ze een voor een terugroepen.",
     "Geesje en Klaas kijken hem aan. Hij zoekt zijn woorden en vindt ze niet.",
-    "Geesje en Klaas lopen ruziënd het erf af. Lammert, Wubbo en Roelfien volgen met hun telefoon aan het oor."
+    "Geesje en Klaas lopen ruziënd het erf af. Lammert, Edzo en Roelfien volgen met hun telefoon aan het oor."
    ],
    "lines": [
     {
@@ -21293,7 +21311,7 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht.",
      "tag": "NIEUW",
@@ -21302,7 +21320,8 @@
      "form": {
       "ov": 0.3
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tinus",
@@ -21372,11 +21391,10 @@
     {
      "speaker": "Lammert",
      "key": "lammert",
-     "text": "Ik zit achterin bij Wubbo in de bus. Dit is de mooiste optocht van de provincie.",
+     "text": "Ik zit achterin bij Edzo in de bus. Dit is de mooiste optocht van de provincie.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Roelfien",
@@ -21407,13 +21425,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Brug open. Ga maar.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tinus",
@@ -21611,17 +21630,18 @@
    "step": "M23",
    "kind": "key",
    "regie": [
-    "afloop van de keuze voor Wubbo. De bus rijdt naast de snackwagen. Wubbo hangt uit het raam."
+    "afloop van de keuze voor Edzo. De bus rijdt naast de snackwagen. Edzo hangt uit het raam."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -21634,13 +21654,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -21652,13 +21673,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -22322,11 +22344,10 @@
     {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
-     "text": "Mosterd van Wubbo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger.",
+     "text": "Mosterd van Edzo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -23448,36 +23469,37 @@
    "step": "M26",
    "kind": "key",
    "regie": [
-    "de colonne van donderdag komt terug. Wubbo zet de bus dwars; over de portofoon klinkt hij door de snackwagen."
+    "de colonne van donderdag komt terug. Edzo zet de bus dwars; over de portofoon klinkt hij door de snackwagen."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dank je, Wubbo.",
+     "text": "Dank je, Edzo.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Open of dicht, Tessa. Vandaag allebei.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -26626,7 +26648,7 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg.",
      "tag": "NIEUW",
@@ -26635,7 +26657,8 @@
      "form": {
       "ov": 0.3
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tinus",
@@ -26847,17 +26870,18 @@
    "step": "M30",
    "kind": "key",
    "regie": [
-    "de ophaalbrug aan de noordkant. Wubbo bij de lier, Berend op een paard van karton met een bisschopsmijter."
+    "de ophaalbrug aan de noordkant. Edzo bij de lier, Berend op een paard van karton met een bisschopsmijter."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Lier. Nu. Een tel te vroeg. Het is gelukt.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -26870,13 +26894,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Te vroeg. Dat is ook een soort op tijd. Het is mijn beste dag.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Berend Bos",

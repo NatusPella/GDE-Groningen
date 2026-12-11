@@ -168,7 +168,7 @@ export const STEP_DOEL = Object.freeze({
   M16: 'Zoek Durk en Douwe op de kermis',
   A2: "Ga naar de botsauto's op de Grote Markt",
   J3: 'Ga naar het erf bij Siddeburen',
-  M17: 'Praat met Wubbo in Veendam',
+  M17: 'Praat met Edzo in Veendam',
   J4: 'Ga naar het terras aan het Oosterdiep',
   M18: 'Ga naar Wiebelwerk in de Stad',
   N9: 'Ga naar de dijk bij de Dollard',

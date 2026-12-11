@@ -70,7 +70,7 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
   const line = near[0] || null;
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
-    // F3r (#1460): een missiebus (Wubbo in de colonne van M23) is geen lijnbus; hij verdween zodra hij 63 m van je af reed bij een buslijn
+    // F3r (#1460): een missiebus (Edzo in de colonne van M23) is geen lijnbus; hij verdween zodra hij 63 m van je af reed bij een buslijn
     if (!v.isBus || v.driver === 'player' || v.missionCar) continue;
     // buses spawned before the line data had loaded (or before the player came near a line) have no line:
     // out of sight they make room for the line's own buses (#160), else they fill the quota for ever

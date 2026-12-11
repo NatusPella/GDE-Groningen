@@ -92,7 +92,7 @@ const SAMPLES = {
   'Dat is een X, geen Y': ['Dat is een regel, geen brug.', 'Dat is een graantje.'],
   'Mijn Y zeggen dank': ['Weer een tank? Mijn pannen zeggen dank.', 'Dank u wel.'],
   'Weer een X? ...': ['Weer een spoedje? Ik zet het in het rooster.', 'Weer rijden? Kom maar.'],
-  'Ik ben X, beroep. Oma belde': ['Ik ben Wubbo, brugwachter. Oma Trijntje belde.', 'Wubbo, dat ben ik.'],
+  'Ik ben X, beroep. Oma belde': ['Ik ben Edzo, brugwachter. Oma Trijntje belde.', 'Edzo, dat ben ik.'],
   'Oma belde': ['Oma Trijntje belde.', 'Ik belde oma.'],
   'Dat zeg je altijd / zo vaak': ['Dat zeg je altijd.', 'Zeg dat maar vaker.'],
 };

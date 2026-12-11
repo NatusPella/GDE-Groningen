@@ -498,7 +498,7 @@ S['story-M30.2'] = { amb: 'water', cues: [] };
 S['story-M30.3'] = {
   amb: 'dorp',
   cues: [
-    // "Lier. Nu.": Wubbo turns the winch (the pawl ratchets, the reel winds, the bridge comes down, #1327)
+    // "Lier. Nu.": Edzo turns the winch (the pawl ratchets, the reel winds, the bridge comes down, #1327)
     { on: 0, dt: 0.4, id: 'sfx:wrench_ratchet', gain: 0.8, at: [1, 0.5] },
     { on: 0, dt: 0.8, id: 'fx:hengel_vangst', gain: 0.8, at: [1, 0.5] },
     { on: 'Hij is open', dt: -0.4, id: 'fx:bridge_clunk', gain: 0.6, at: [5, 0] },

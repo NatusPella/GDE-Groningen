@@ -10,7 +10,7 @@ Dit document is de index en de werkwijze. De bron van waarheid is de data zelf: 
 |---|---|
 | Schema, hulpfuncties, regels (puur) | `game/js/characterdossiers_base.js` |
 | Hoofdpersonen en de kern eromheen (Tammo, Tessa, Rikus, Jelle, Oma Trijntje, Mem, Beppe) | `game/js/characterdossiers_leads.js` |
-| Bijrollen van het verhaal (Berend, Durk, Douwe, Bert, Sjabbe, Hoving, Henk, Sjoerd, Jelmer, Geesje, Klaas, Dijkstra, Lammert, Roelfien, Wubbo, Tinus, Willemien, Geert, de torenwachter) | `game/js/characterdossiers_story.js` |
+| Bijrollen van het verhaal (Berend, Durk, Douwe, Bert, Sjabbe, Hoving, Henk, Sjoerd, Jelmer, Geesje, Klaas, Dijkstra, Lammert, Roelfien, Edzo, Tinus, Willemien, Geert, de torenwachter) | `game/js/characterdossiers_story.js` |
 | Kleine rollen, rolfiguren uit het script, het Ommeland, radio en media, groepen, familie buiten beeld, kandidaten uit de inspiratielijst | `game/js/characterdossiers_minor.js` |
 | Relaties (één keer verklaard, per kant afgeleid) | `game/js/characterdossiers_relations.js` |
 | Samengevoegd met opzoekfuncties en `cardFacts()` voor de kaart | `game/js/characterdossiers.js` |
@@ -127,7 +127,7 @@ Gegenereerd met `node scripts/characterdossiers_export.mjs --matrix`. Het volled
 | dijkstra | Dokter Pieter Dijkstra | bijrol | 52 | Grunn, UMCG-kant | M11 | M12 | canon |
 | lammert | Lammert Visser | bijrol | 66 | Eemshaven en Delfzijl | M13 | M30 | canon |
 | roelfien | Roelfien Hofman | bijrol | 58 | Oldambt | M15 | M30 | canon |
-| wubbo | Wubbo Zijlstra | bijrol | 61 | Veendam, Veenkoloniën | M17 | M30 | canon |
+| wubbo | Edzo Zijlstra | bijrol | 61 | Veendam, Veenkoloniën | M17 | M30 | canon |
 | tinus | Tinus Kloosterman | bijrol | 64 | Westerkwartier | T4 | M30 | canon |
 | willemien | Willemien Bolt | bijrol | 67 | Loppersum, Appingedam-kant | M27 | M29 | canon |
 | geert | Geert Hulshof | bijrol | 55 | Poelestraat, Grunn | M16 | M16 | canon |
@@ -214,7 +214,7 @@ Gegenereerd met `node scripts/characterdossiers_export.mjs --matrix`. Het volled
 | Dokter Pieter Dijkstra | · | 3 | 9 | · | · | · |
 | Lammert Visser | · | · | 15 | 1 | 1 | 2 |
 | Roelfien Hofman | · | · | 10 | 1 | 1 | 2 |
-| Wubbo Zijlstra | · | · | · | 14 | 7 | 3 |
+| Edzo Zijlstra | · | · | · | 14 | 7 | 3 |
 | Tinus Kloosterman | · | · | · | 3 | 13 | 2 |
 | Willemien Bolt | · | · | · | · | · | 24 |
 | Geert Hulshof | · | · | 3 | · | · | · |

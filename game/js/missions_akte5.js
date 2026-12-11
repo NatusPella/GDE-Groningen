@@ -22,7 +22,7 @@ const MODDER = [ZUIDHORN[0] + 430, ZUIDHORN[1] - 240];
 // de straat achter de eerste bocht (DURK_VAN). Gemeten op de echte kaart: scripts/m22_slalom_test.mjs.
 const SLALOM = [[SCHUUR[0] + 79, SCHUUR[1] - 0], [SCHUUR[0] + 138, SCHUUR[1] - 66]];
 const DURK_VAN = [SCHUUR[0] + 119, SCHUUR[1] + 32];
-// the bridge on the way to the city: Wubbo's moment. F3r (#1460): de beweegbare brug in de Zuiderweg over het Hoendiep, midden in
+// the bridge on the way to the city: Edzo's moment. F3r (#1460): de beweegbare brug in de Zuiderweg over het Hoendiep, midden in
 // Hoogkerk en op de weg van Aduard naar de stad (de noordkant). Het oude punt (53.2106, 6.4930) lag 1,2 km westelijk naast de route:
 // de tweede etappe reed er heen en de derde weer terug (GPS 7,6 + 7,2 km, nu 6,4 + 6,1 km)
 const HOOGKERK = wgsToWorld(53.2161, 6.5006);
@@ -120,13 +120,13 @@ export function buildAkte5Defs({ map, walk, drive }) {
       // the ally you ride next to decides how Jelle's limo gets held up here and which street closes in M26 (remembered: 'keuze:bond-...')
       remember: ['bond-bus', 'bond-trekker', 'bond-scooter'],
       tagAdjust: { 'bond-trekker': 100 },
-      tagRows: { 'bond-bus': ['Bondgenoot', 'Wubbo\'s bus: de limo komt een minuut later'], 'bond-trekker': ['Bondgenoot', 'Tinus\' trekker: de zwaarste straatafsluiting van het Ontzet'], 'bond-scooter': ['Bondgenoot', 'Geesjes scooter: de limo mist de steegjes'] },
+      tagRows: { 'bond-bus': ['Bondgenoot', 'Edzo\'s bus: de limo komt een minuut later'], 'bond-trekker': ['Bondgenoot', 'Tinus\' trekker: de zwaarste straatafsluiting van het Ontzet'], 'bond-scooter': ['Bondgenoot', 'Geesjes scooter: de limo mist de steegjes'] },
       stages: [
         {
           kind: 'choice', kicker: 'De colonne', label: 'Kies wie naast de snackwagen rijdt', say: 'Eén vriend rijdt vlak naast jullie en houdt Jelle bezig. Wie? 1 tot en met 3.',
           rounds: [
             { who: 'Tessa', text: 'Alle vrienden rijden mee, maar één rijdt naast ons. Wie neemt Jelles limo voor zijn rekening?', options: [
-              { label: 'Wubbo, met de bus.', tag: 'bond-bus', reply: 'Wubbo: "Een bus is breed. Ik zet hem dwars als het moet."' },
+              { label: 'Edzo, met de bus.', tag: 'bond-bus', reply: 'Edzo: "Een bus is breed. Ik zet hem dwars als het moet."' },
               { label: 'Tinus, met de trekker.', tag: 'bond-trekker', reply: 'Tinus: "Ik trek hem weg." Hij zegt altijd hetzelfde, maar het klopt.' },
               { label: 'Geesje, met de scooter.', tag: 'bond-scooter', reply: 'Geesje: "Ik ken elk steegje. Hij is sneller dan hij lijkt, hè, mijn scooter."' },
             ] },
@@ -149,7 +149,7 @@ export function buildAkte5Defs({ map, walk, drive }) {
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { at: HOOGKERK, snap: 'drive', label: 'Hoogkerk' }, radius: 45, mode: 'vehicle',
-          label: 'Rij met de colonne naar de brug bij Hoogkerk', say: 'Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.', lost: 'de colonne is uiteengevallen',
+          label: 'Rij met de colonne naar de brug bij Hoogkerk', say: 'Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.', lost: 'de colonne is uiteengevallen',
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { landmark: 'Grote Markt', off: [20, -5], snap: 'drive' }, radius: 30, mode: 'vehicle',

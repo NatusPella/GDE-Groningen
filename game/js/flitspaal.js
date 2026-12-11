@@ -10,6 +10,7 @@ import { hoofdspeler } from './players.js';
 import { exempt } from './trafficlaw.js';
 import { beleidBoetekorting } from './beleidswinkel.js';
 import { euro } from './geldtekst.js';
+import { hash3 } from './rng.js';
 
 const TARGET_COUNT = 12;
 const MIN_COUNT = 8;
@@ -18,9 +19,13 @@ const TRIGGER_RADIUS = FLITS_TRIGGER_RADIUS; // dezelfde maat voor de gastheer e
 const FLAT_LIMIT_KMH = FLITS_LIMIET_ZONDER_BORD; // fallback when a road has no usable speed field
 const PROP_RADIUS = 70;
 
+// G29 (#1460): de plek hangt aan de weg zelf (zijn eerste punt), niet aan Math.random: elke sessie staan de flitspalen op
+// dezelfde plekken, en bij Samen spelen ziet iedereen dezelfde palen.
+const roadHash = (road, k) => hash3(road.pts[0][0], road.pts[0][1], k + road.pts.length);
+
 function pickPoint(road) {
   if (!road.pts || road.pts.length < 3) return null;
-  const i = 1 + Math.floor(Math.random() * (road.pts.length - 2));
+  const i = 1 + Math.min(road.pts.length - 3, Math.floor(roadHash(road, 7) * (road.pts.length - 2)));
   const [x, y] = road.pts[i];
   const [px, py] = road.pts[i - 1];
   const [nx, ny] = road.pts[i + 1];
@@ -31,9 +36,9 @@ function makeCamera(road, p) {
   return { x: p.x, y: p.y, angle: p.angle, limitKmh: road.speed ? road.speed * 3.6 : null, lastFine: -Infinity, warned: false };
 }
 
-export function initFlitspaal(world) {
-  const roads = gridItems(world.map.roadGrid).filter((r) => (r.cat === 'major' || r.cat === 'normal') && !r.z && r.pts && r.pts.length >= 5);
-  const shuffled = roads.slice().sort(() => Math.random() - 0.5);
+// De keuze van de wegen en de punten (zonder de stoeprand): pure functie van de wegen, getest in scripts/flitspaal_plek_test.mjs.
+export function kiesFlitspunten(roads) {
+  const shuffled = roads.map((r) => ({ r, h: roadHash(r, 3) })).sort((a, b) => a.h - b.h || a.r.pts[0][0] - b.r.pts[0][0] || a.r.pts[0][1] - b.r.pts[0][1]).map((e) => e.r);
   const cams = [];
   const used = new Set();
 
@@ -53,6 +58,12 @@ export function initFlitspaal(world) {
     if (!p) continue;
     cams.push(makeCamera(road, p));
   }
+  return cams;
+}
+
+export function initFlitspaal(world) {
+  const roads = gridItems(world.map.roadGrid).filter((r) => (r.cat === 'major' || r.cat === 'normal') && !r.z && r.pts && r.pts.length >= 5);
+  const cams = kiesFlitspunten(roads);
 
   // the pole stands on the right-hand kerb; cam.x/y stays the road trigger point.
   // Never in a lane (a dual carriageway's other half, a slip road): then the
