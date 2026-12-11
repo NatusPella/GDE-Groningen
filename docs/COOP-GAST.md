@@ -1114,6 +1114,7 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 
 **Binnenset doorgespeeld (F4m, #1460).** Een houdstap in een kamer: ligt de houdplek buiten de straal van het doel, dan is de kamer zelf het doel (`kamerDoel`, `binnenset.js`), zodat de stap altijd afloopt. Lokaal bij wie de missie speelt; een gast ziet geen kamer en wacht zoals bij elke missiestap van een ander. In een kamer valt geen regen (`weather.js`), voor iedereen gelijk. Test: `binnenset_doorspeel_test`.
 **Verhaalradio en straatpraat (G6, #1389).** De muziekcues van het verhaal (`storyradio.js`) zetten een nummer op de eigen radio van iedere speler, alleen als die aan staat op een passende zender; er gaat geen bericht over het net. Straatpraat en de roep van agenten te voet (`barkbag.js`, `streetbarks.js`) rouleren per apparaat zonder herhaling; niets is gedeeld. Tests: `streetbarks_test`, `muziekdekking_test`.
+**Kan-stappen en het passieve plafond (G12, #1357, #1475).** Een optionele stap (Kan) in het verhaal is per speler (#429): een gast ziet de Kan-stappen van wie het spel opende niet en slaat er bij het aansluiten ook geen over. Het plafond op passief bezit (`moneynorm.js`, ca. € 400 per speldag) geldt per speler, voor het eigen bezit. Tests: `story_elective_test`, `eerste_perceel_test`.
 
 ### Gast in de trein (F4e, #1460)
 
