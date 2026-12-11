@@ -24,7 +24,6 @@ let run = null;
 let uitleg = false;
 let flash = { tekst: '', t: 0 };
 
-export const skatefietsBezig = () => !!run;
 
 function invoer(w) {
   const p = hoofdspeler(w);

@@ -7,7 +7,7 @@
 export const SHIFT_MIN_S = 180;
 export const SHIFT_MAX_S = 360;
 export const SHIFT_GRACE_S = 90;           // the last round may run this much past the shift time
-export const SHIFT_BY_FAMILY = { dienst: 300, kantoorklus: 240 }; // rides need driving time; panel jobs are quicker per round
+const SHIFT_BY_FAMILY = { dienst: 300, kantoorklus: 240 }; // rides need driving time; panel jobs are quicker per round
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 

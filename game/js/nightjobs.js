@@ -7,13 +7,13 @@
 // Samen spelen: the game hour is the hour of whoever opened the game (time is a shared choice, never a host right), so the gate is
 // the same for every player; a guest gets the same reason when he asks to start a night job by day.
 
-export const NIGHT_FROM = 22;   // 22:00
-export const NIGHT_TO = 5;      // until 05:00
+const NIGHT_FROM = 22;   // 22:00
+const NIGHT_TO = 5;      // until 05:00
 export const NIGHT_BONUS = 1.25; // nachttoeslag: a quarter more per round
 export const NIGHT_ONLY = Object.freeze(['taxinacht', 'nachtbezorger']);
 const SET = new Set(NIGHT_ONLY);
 
-export const isNightJob = (id) => SET.has(id);
+const isNightJob = (id) => SET.has(id);
 const wrap = (h) => ((Number(h) % 24) + 24) % 24;
 
 // Is it night work time at this game hour (22:00 to 05:00, through midnight)?

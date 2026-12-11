@@ -328,7 +328,8 @@
     "bootstoot",
     "veerstatus",
     "shiftlength",
-    "nightjobs"
+    "nightjobs",
+    "snackfryrules"
    ],
    "eigenaar": "wereld",
    "gast": "Start bij het startpunt: de host draait de baan met het lichaam van de gast (world.lokaalLichaam); de anderen krijgen Meedoen? J of N.",
@@ -343,6 +344,7 @@
     "scripts/farmchores_test.mjs",
     "scripts/shiftlength_test.mjs",
     "scripts/nightjobs_test.mjs",
+    "scripts/snackfry_test.mjs",
     "scripts/sidejobfeel_test.mjs",
     "scripts/coop/deliveryteam_test.mjs",
     "scripts/coopmeedoen_test.mjs",

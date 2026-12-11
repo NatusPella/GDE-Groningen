@@ -38,7 +38,6 @@ export function tryStreekuitdaging(world) {
   return true;
 }
 
-export const streekuitdagingBezig = () => !!run;
 
 function stopRit(world, tekst) {
   run = null;

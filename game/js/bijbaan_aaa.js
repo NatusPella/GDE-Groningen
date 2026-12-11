@@ -40,6 +40,8 @@ export const BIJBAAN_KAARTEN = {
     regels: [toets('Op het groen', ['Spatie'], 'tik', { na: 6, duur: 8 })] },
   fietsdepot: { doel: 'Haal de foutgeparkeerde fietsen weg bij het station', afloop: 'boze eigenaren: pas op',
     regels: [stappen('Een fiets', [stap('hand', 'Oranje label'), stap('pijl', 'Naar het depot'), stap('hart', 'Eigenaar sussen')], { na: 6, duur: 9 })] },
+  snackwagen: { doel: 'Bak wat de klant vraagt en schep het eruit als het goudbruin is', afloop: 'te vroeg, te laat of te veel kost fooi; de dienst mislukt nooit',
+    regels: [stappen('Een klant', [stap('hand', 'Erin met de toets'), stap('meter', 'Wachten op goudbruin'), stap('pakje', 'Eruit en uitgeven')], { na: 6, duur: 9 })] },
   snackoverlast: { doel: 'Stuur de fatbikers weg bij de snackbar', afloop: 'overslaan mag altijd',
     regels: [stappen('Een grap', [stap('pijl', 'Naar de fatbikers'), stap('hand', 'Kies een actie'), stap('hart', 'Ze fietsen weg')], { na: 6, duur: 9 })] },
   vismarktkoerier: { doel: 'Breng de verse vis van de Vismarkt naar de restaurants', afloop: 'rustig rijden: de kist wordt warm en schudden kost koeling',

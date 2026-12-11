@@ -16,6 +16,7 @@ const PH_JOB_EXTRA = {
   krantenwijk: 'krant', rondvaarttour: 'boot', lijn: 'bus', fietssoep: 'kookpot', taxinacht: 'taxi', balenrit: 'tractor', berging: 'auto', schoolrit: 'bus',
   melkrit: 'koe', veerdienst: 'boot', zeeschipwad: 'boot', zeeschipeems: 'boot', binnenvaart: 'boot', strandpost: 'tent', kermisdraai: 'reuzenrad', brugdienst: 'anker',
   vismarktkoerier: 'vis', studentenfeest: 'bier', marktkraam: 'mand', toeristengids: 'kaart', bietenoogst: 'gewas', boerderij: 'boerderij', snackoverlast: 'burger',
+  snackwagen: 'burger', nachtbezorger: 'pakket', // G42: het bakspel achter het luik en de nachtbezorging
   hooien: 'tractor', melken: 'koe', fruitplukken: 'boom', // bijbanen op het land (sidejob_farmchores.js)
 };
 const PH_ACT_EXTRA = {

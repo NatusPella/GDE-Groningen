@@ -19,7 +19,7 @@ export default {
   intro: [
     'Nachtdienst bij Hap & Rap. De kroegen gaan dicht en de telefoon gaat open.',
     'Zelfde werk als overdag: ophalen, trappen, bezorgen voor het koud is. Maar met nachttoeslag.',
-    'Rij rustig langs de kroegen. Er staat altijd iemand op straat die denkt dat hij een fiets is.',
+    "Rij rustig langs de kroegen. Om twee uur 's nachts loopt de halve stad midden op het fietspad.",
   ],
   sikkom: (c) => `Nachtbezorger fietst ${c.streak} bestellingen op rij warm door de nacht, studenten in tranen`,
   anchor(map) {

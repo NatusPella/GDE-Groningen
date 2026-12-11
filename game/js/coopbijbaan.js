@@ -51,6 +51,7 @@ export const BIJBAAN_REGELS = {
   tjalke: { rol: 'bemanning', hulp: 'Zit naast de chauffeur en help met {E} met de kaart en de route; elke hulp maakt de rit meer waard.', positie: false, actie: true },
   // het bijbanenpakket van 22-11: drie banen te voet met een E-hulp (extra fooi, bijbaanhulp.js); de vismarktkoerier blijft in het eigen spel
   studentenfeest: { rol: 'tweede barkeeper', hulp: 'Loop mee naar de bar en help met {E}: je schenkt mee en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
+  snackwagen: { rol: 'tweede frituurder', hulp: 'Sta naast het luik. Is er een snack goudbruin die de klant nog nodig heeft, schep hem dan met {E} uit het vet: sneller klaar en een extra fooi voor jullie beiden.', positie: true, actie: true, alleenBijHulp: true }, // G42
   marktkraam: { rol: 'kraamhulp', hulp: 'Loop mee naar de kraam en help met {E}: je pakt de zakjes aan en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
   toeristengids: { rol: 'mede-gids', hulp: 'Loop mee met de groep en help met {E}: je vult het verhaal aan en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
   bietenoogst: { rol: 'helper', hulp: 'Help met {E} op de akker: je trekt bieten los en laadt mee; elke hulp geeft extra loon.', positie: true, actie: true },

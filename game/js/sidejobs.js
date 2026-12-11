@@ -54,6 +54,7 @@ import { STAD_JOBS } from './sidejob_stad.js';
 import bietenoogst from './sidejob_bieten.js';
 import boerderij from './sidejob_boerderij.js';
 import snackoverlast from './sidejob_snackbar.js';
+import snackwagen from './sidejob_snackwagen.js'; // G42 (#1460): achter het luik van de snackwagen, het bakspel (snackfryrules.js)
 import { PACK_SIDE_JOBS } from './sidejob_pack.js'; // het bijbanenpakket van 22-11: vismarktkoerier, studentenfeest, marktkraam, toeristengids
 import { FARM_CHORE_JOBS } from './sidejob_farmchores.js'; // bijbanen op het land (besluit eigenaar 11-12): hooien, melken, fruit plukken
 import { SIDEJOB_PAY_MULT, SIDEJOB_LEVEL_BONUS, SIDEJOB_ACCIDENT_FINE } from './economy.js';
@@ -79,7 +80,7 @@ import { tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst } from '
 import { hoofdspeler } from './spelersregister.js';
 import { shiftLengthFor, shiftState, shiftTail } from './shiftlength.js'; // G42 (#1460): een dienst duurt 3-6 minuten, stoppen mag altijd, verdiend blijft verdiend // de speler achter dit scherm doet de dienst (#446); een gast heeft zijn eigen wereldstaat (contexts, #492) en ziet die via coopbijbaan.js
 
-export const SIDE_JOBS = [bezorger, nachtbezorger, krantenwijk, taxi, bus, rondvaart, fietsdepot, verhuizing, rondvaarttour, boa, rechtbank, cabaret, vracht, loket, studiestaat, vigilantia, promotie, kamerkoning, wolkenhal, helix, niemeyer, bernard, energielabel, tjalke, lijn, ...BIJBAAN_JOBS, veerdienst, zeeschipLauwersoog, zeeschipEemshaven, binnenvaart, ...PANEEL_JOBS, ...STAD_JOBS, ...PACK_SIDE_JOBS, ...FARM_CHORE_JOBS, bietenoogst, boerderij, snackoverlast];
+export const SIDE_JOBS = [bezorger, nachtbezorger, snackwagen, krantenwijk, taxi, bus, rondvaart, fietsdepot, verhuizing, rondvaarttour, boa, rechtbank, cabaret, vracht, loket, studiestaat, vigilantia, promotie, kamerkoning, wolkenhal, helix, niemeyer, bernard, energielabel, tjalke, lijn, ...BIJBAAN_JOBS, veerdienst, zeeschipLauwersoog, zeeschipEemshaven, binnenvaart, ...PANEEL_JOBS, ...STAD_JOBS, ...PACK_SIDE_JOBS, ...FARM_CHORE_JOBS, bietenoogst, boerderij, snackoverlast];
 const BY_ID = new Map(SIDE_JOBS.map((j) => [j.id, j]));
 // The unlock gate per start spot (#1131): only for the player behind this screen (owner 0); a guest on the host is never closed.
 const STORY_GATE = { open: storyWorldOpen, begun: isLoopbaanGestart, hint: storyGateHint };
@@ -192,7 +193,7 @@ export function getSideJobList() {
 // Rough pay per round for the phone's job app until the player has own figures.
 // S1 (#1468): de paneelbanen (balie, snackbar, BOA, cabaret) betalen sinds de kwaliteitsronde per ronde een tiende van vroeger, met een
 // eigen plek per ronde; hun schatting hier volgt dat (economie_bronnen_test.mjs rekent het per uur na).
-const PAY_GUESS = { lijn: [60, 120], bezorger: [27, 55], nachtbezorger: [34, 69], krantenwijk: [24, 46], taxi: [25, 60], bus: [90, 140], rondvaart: [55, 105], rondvaarttour: [40, 80], fietsdepot: [45, 90], verhuizing: [80, 180], boa: [5, 30], rechtbank: [60, 105], cabaret: [3, 26], vracht: [70, 130], loket: [6, 30], studiestaat: [8, 32], vigilantia: [6, 30], promotie: [8, 32], kamerkoning: [6, 30], wolkenhal: [8, 32], helix: [6, 30], niemeyer: [6, 31], bernard: [6, 28], energielabel: [6, 30], tjalke: [300, 400], binnenvaart: [90, 200], museumbus: [48, 86], suikerbieten: [50, 90], bietenoogst: [70, 110], boerderij: [40, 250], herstelploeg: [66, 96], oogtv: [69, 93], telefoonrave: [40, 85], vandermeden: [56, 90], schouwburg: [56, 92], bernardrit: [52, 84], snackoverlast: [8, 27], vismarktkoerier: [36, 66], studentenfeest: [16, 42], marktkraam: [46, 90], toeristengids: [50, 90], hooien: [18, 36], melken: [14, 30], fruitplukken: [8, 23] };
+const PAY_GUESS = { lijn: [60, 120], bezorger: [27, 55], nachtbezorger: [34, 69], snackwagen: [5, 9], krantenwijk: [24, 46], taxi: [25, 60], bus: [90, 140], rondvaart: [55, 105], rondvaarttour: [40, 80], fietsdepot: [45, 90], verhuizing: [80, 180], boa: [5, 30], rechtbank: [60, 105], cabaret: [3, 26], vracht: [70, 130], loket: [6, 30], studiestaat: [8, 32], vigilantia: [6, 30], promotie: [8, 32], kamerkoning: [6, 30], wolkenhal: [8, 32], helix: [6, 30], niemeyer: [6, 31], bernard: [6, 28], energielabel: [6, 30], tjalke: [300, 400], binnenvaart: [90, 200], museumbus: [48, 86], suikerbieten: [50, 90], bietenoogst: [70, 110], boerderij: [40, 250], herstelploeg: [66, 96], oogtv: [69, 93], telefoonrave: [40, 85], vandermeden: [56, 90], schouwburg: [56, 92], bernardrit: [52, 84], snackoverlast: [8, 27], vismarktkoerier: [36, 66], studentenfeest: [16, 42], marktkraam: [46, 90], toeristengids: [50, 90], hooien: [18, 36], melken: [14, 30], fruitplukken: [8, 23] };
 
 // Phone job app: every job with pay, distance and why it can't start now.
 export function getSideJobOffers(w) {
