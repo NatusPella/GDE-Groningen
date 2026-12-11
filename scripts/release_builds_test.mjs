@@ -9,7 +9,7 @@ import { notesFor, applyBlock, billable, expectedAssets, planRuns, main, BLOCK_S
 let n = 0, fails = 0;
 const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL ' + name); } };
 const V = '0.39.0';
-const all = [`GDE-Groningen-${V}-mac.dmg`, `GDE-Groningen-${V}-linux.AppImage`, `GDE-Groningen-${V}-linux.tar.gz`, `GDE-Groningen-${V}-android-debug.apk`, 'gde-world.tgz'];
+const all = [`GDE-Groningen-${V}-mac.dmg`, `GDE-Groningen-${V}-x86_64.AppImage`, `GDE-Groningen-${V}-linux.tar.gz`, `GDE-Groningen-${V}-android-debug.apk`, 'gde-world.tgz'];
 
 ok(notesFor(V, ['gde-world.tgz']).length === 0, 'zonder bijlagen geen regels');
 ok(notesFor(V, all).length === 3, 'drie regels met alle bijlagen');
@@ -35,7 +35,7 @@ const b = billable([j('2026-10-21T10:00:00Z', '2026-10-21T10:04:10Z'), j('2026-1
 ok(b.minutes === 6 && b.free === 60 && b.seconds === 270, 'minuten per job omhoog afgerond');
 ok(BUILDS.windows.factor === 2 && BUILDS.windows.arm && BUILDS.linux.arm && !BUILDS.mac.arm && !BUILDS.android.arm, 'Windows 2x; ARM-optie alleen Windows en Linux');
 ok(notesFor(V, all).length === 3, 'ARM-regels staan er niet zolang de bijlagen ontbreken');
-const arm = notesFor(V, [...all, `GDE-Groningen-${V}-windows-arm64-portable.exe`, `GDE-Groningen-${V}-linux-arm64.AppImage`, `GDE-Groningen-${V}-linux-arm64.tar.gz`]);
+const arm = notesFor(V, [...all, `GDE-Groningen-${V}-windows-arm64-portable.exe`, `GDE-Groningen-${V}-aarch64.AppImage`, `GDE-Groningen-${V}-linux-arm64.tar.gz`]);
 ok(arm.length === 5 && arm.every((x) => !/ARM/.test(x) || /niet op echte ARM-hardware getest/.test(x)), 'ARM-regels met de eerlijke kanttekening');
 ok(BUILDS.mac.factor === 10 && BUILDS.linux.factor === 1 && BUILDS.android.factor === 1, 'factoren');
 
@@ -53,7 +53,7 @@ ok(planRuns({ only: ['mac'], explicit: 'mac', names: [W, `GDE-Groningen-${V}-mac
 ok(expectedAssets('windows', V).join(',') === `GDE-Groningen-${V}-windows-setup.exe,GDE-Groningen-${V}-windows.zip,GDE-Groningen-${V}-windows-portable.exe`, 'Windows: installer, zip en portable (ADR 0061)');
 ok(expectedAssets('windows', V, true).includes(`GDE-Groningen-${V}-windows-arm64-portable.exe`), 'Windows-ARM alleen als portable');
 ok(planRuns({ only: alle, explicit: null, names: [W, `GDE-Groningen-${V}-windows-setup.exe`], version: V }).skipped.join(',') === 'windows', 'de lokale installer telt als: Windows staat er al');
-ok(expectedAssets('linux', V).length === 2 && expectedAssets('linux', V, true).length === 4 && expectedAssets('mac', V).length === 1, 'droog noemt ook de linux-tar.gz en de ARM-bijlagen');
+ok(expectedAssets('linux', V).length === 3 && expectedAssets('linux', V, true).length === 5 && expectedAssets('mac', V).length === 1, 'droog noemt ook de linux-tar.gz en de ARM-bijlagen');
 
 // --- --droog via main(), met een nep-gh: bewijst dat er geen workflow run langskomt ---
 const releaseJson = (assets) => JSON.stringify({ assets: assets.map((name) => ({ name })), body: '## x\n', isPrerelease: false });

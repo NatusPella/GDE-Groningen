@@ -23,7 +23,7 @@ export function platformVanBijlage(naam) {
   if (/-windows\.zip$/.test(naam)) return 'windows-zip';
   if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';
   if (/-mac\.dmg$/.test(naam)) return 'mac';
-  if (/-linux\.AppImage$/.test(naam)) return 'linux';
+  if (/-(?:x86_64|linux)\.AppImage$/.test(naam)) return 'linux'; // -x86_64 sinds 0.70 (AppImage-catalogus), -linux daarvoor
   if (/-android-debug\.apk$/.test(naam)) return 'android';
   return null;
 }

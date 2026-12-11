@@ -163,7 +163,7 @@ ondertekend, dus je systeem waarschuwt de eerste keer; wat je dan doet staat op 
 - **Windows** — `GDE-Groningen-<versie>-windows-setup.exe` (installer, aanbevolen), `…-windows.zip` (uitpakken en
   `GDE Groningen.exe` starten) of `…-windows-portable.exe` (één bestand, maar elke start pakt hij zich opnieuw uit en dat duurt minuten).
 - **macOS** — `GDE-Groningen-<versie>-mac.dmg` voor Apple Silicon en Intel.
-- **Linux en Steam Deck** — `GDE-Groningen-<versie>-linux.AppImage` of `.tar.gz`.
+- **Linux en Steam Deck** — `GDE-Groningen-<versie>-x86_64.AppImage` of `.tar.gz`.
 - **Android** — `GDE-Groningen-<versie>-android-debug.apk` (debug, om te proberen).
 
 Niet elke release heeft elk platform; kijk in de release zelf wat erbij zit. Sinds v0.60.1

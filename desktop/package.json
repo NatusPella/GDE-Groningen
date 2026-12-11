@@ -133,6 +133,9 @@
       "artifactName": "GDE-Groningen-${version}-linux.${ext}",
       "syncDesktopName": true
     },
+    "appImage": {
+      "artifactName": "GDE-Groningen-${version}-x86_64.${ext}"
+    },
     "toolsets": {
       "nsis": "1.2.1",
       "appimage": "1.0.3"
