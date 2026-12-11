@@ -699,8 +699,13 @@ shot('markt-kraam', async () => {
   const sp = SJ.spots().find((q) => q.job.id === 'marktkraam');
   env = { clock: 11.8, weather: null, fix: true }; fixWorld(); skipCine = true; kaartenWeg = true;
   await arrive(sp.x, sp.y - 3, 6000); hold = null;
+  // F4f (#1460): de klus van een eerder beeld (de akker van boeren-trekker) liep nog, en met een lopende klus begint er geen tweede
+  // (sidejobs.js startJob): het beeld stond dan in de Stalstraat zonder kraam. Eerst die klus stoppen.
+  const voor = (SJ.contexts ? SJ.contexts() : []).map((c) => c && c.job && c.job.id);
+  for (let i = 0; i < 4 && SJ.ctx(); i++) { SJ.quit(); await sleep(800); }
   const ok = SJ.start('marktkraam'); await sleep(6000);
-  console.error('[kraam] start ' + ok + ' ctx ' + !!SJ.ctx());
+  console.error('[kraam] start ' + ok + ' ctx ' + !!SJ.ctx() + ' liep al ' + JSON.stringify(voor) + (ok ? '' : ' melding ' + JSON.stringify(((w.messages || []).slice(-2)).map((m) => m && (m.text || m)))));
+  if (!ok) throw new Error('de kraam begon niet');
   await liveShot('kraam-live-a', 100);
   const g = (x, y) => gh(x, y);
   const cam = (dx, dy, h) => () => ({ position: { x: p.x + dx, y: p.y + dy, z: g(p.x + dx, p.y + dy) + h }, lookAt: { x: p.x, y: p.y, z: g(p.x, p.y) + 1.3 }, cut: true });

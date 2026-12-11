@@ -1,0 +1,246 @@
+{
+ "schema": 1,
+ "beschrijving": "Goedgekeurde referentiebeelden van de beeldregressie per scherm (scripts/ui/beeldregressie.mjs): sha256 per bestand. De beelden zelf staan buiten git (~/gde-beeldreferentie/schermen/); --ververs werkt dit bestand bij.",
+ "bestanden": {
+  "1280x800-menu-garage--rustig.png": {
+   "sha256": "65c3741362a93091ebd361814909030f1d0484331020cbaec94463795d744d49",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-menu-garage.png": {
+   "sha256": "3d5405728ce520ec3ae251d48b58bd3939d288aa261488efa0bfc950da95fa80",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-menu-telefoon--rustig.png": {
+   "sha256": "5005e87792033437c00198e9c56a4a3cb8c563e3d59a40bde04803bbe2ade196",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-menu-telefoon.png": {
+   "sha256": "e52106b7c9589963f57218692b2a35e4dfbea43c3d5ae49626854ee6ce141e25",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-menu-todo--rustig.png": {
+   "sha256": "bbb30e87db108517ef29615b1fb05f3d859b017b237f07b604bb2bcc8501cc7b",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-menu-todo.png": {
+   "sha256": "96602f602eaddccdd022ce03e24d4c647ab5bb372aac7d80ddfbb3f4f6654ca5",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-menu-verhaal--rustig.png": {
+   "sha256": "fd1f4f74e0b4557b6382d30c2c017a82c6255dabbb685129961fadd84245dbd5",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-menu-verhaal.png": {
+   "sha256": "e1e1c21fd40a5da40365c528e2dd4e7eba21898b6b5d48a398eb0f6166c7653c",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-moment-geslaagd--rustig.png": {
+   "sha256": "d5690b2a1fcd9e6109b8131fbd5973b1a35565f8f1fe60388ec6c15f763c6785",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-moment-geslaagd.png": {
+   "sha256": "44b0ceb31d79765cec377a3c31368641f8a94f6acc39eeba405c6b3cf4dd9469",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-moment-mislukt--rustig.png": {
+   "sha256": "12c093d827fc6c0f3a055109e475c3b545a1e263a39a78c622576cb0de26ca97",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-moment-mislukt.png": {
+   "sha256": "7ab20a1c0b31310ce9d44f0c40aa280f718b3c4042e0619e0fc16ee44c25d3e4",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-moment-opgepakt--rustig.png": {
+   "sha256": "3dfcfd2e88acf303d3e11f4e781b7357c0a1ac21ac0fbd6d89e6c94598feec12",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-moment-opgepakt.png": {
+   "sha256": "5eee6c4c4e2e69c5218e31c16e78124d4342803023fd4607e18ace24c9becb88",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-samen-hub--rustig.png": {
+   "sha256": "a09fecc462254ebb0ee46a7c83e730495f9986f8b384bf692b2245c9d703c88d",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1280x800-samen-hub.png": {
+   "sha256": "da92d5e47822cb7836a5312f4c40e19ce8b1b598fe283cfa9ee7e4e164887638",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-garage--rustig.png": {
+   "sha256": "4c257ed56731fc5ad67ed8f7aee45a72e9ec0b1e7657008e94614d58604ecd63",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-garage.png": {
+   "sha256": "c0eca083050e92ad73a196e848ceda6e93a0b2a4dbee8fec26d9fe6226f614d5",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-telefoon--rustig.png": {
+   "sha256": "29ff3a454aa79e7aaaee32c3244ba16dfe5cfed0bf1d617858e17e396debb7ed",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-telefoon.png": {
+   "sha256": "f32370f210cef3ed17adff4f6420422a1c9a5da3e57f4a89cbb970ea747dd43c",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-todo--rustig.png": {
+   "sha256": "689ed0ddadf3953b316acb90df5e3d684cc79ebbdb813aefb6f4fe1ddb80edc5",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-todo.png": {
+   "sha256": "b5c5c3554f35041931bf0ee9c3209f508ae8a16d5718bcaf5e8a0f3516df6744",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-verhaal--rustig.png": {
+   "sha256": "3deb899a03aba229a17e3ca5c6e85e53dd9d9fc43e62c76e0f64c5cccb4c8f64",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-menu-verhaal.png": {
+   "sha256": "80264bbae1d1f2fa32520d01c2f5ee61ebcc4dae8bb5b43208a3436fd1a6ce89",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-moment-geslaagd--rustig.png": {
+   "sha256": "85771bf076b3224096b90dda850392c7effbbedab712314e1afcfbfa3dbe1b2b",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-moment-geslaagd.png": {
+   "sha256": "80a911bb83075fd22d75cb2ed6d6623b32081fc3b1fd289d4176a62413228dd2",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-moment-mislukt--rustig.png": {
+   "sha256": "66f16b83fedc0d1527168fa29f54905b1838320286d0ed38220bce86e62cc793",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-moment-mislukt.png": {
+   "sha256": "319acfae92800583b03bb2214579d6bcf89af5a9edb0f078f21d97025cd87152",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-moment-opgepakt--rustig.png": {
+   "sha256": "bd4dfee02b3a2a722bb953902ecf6cf8c7833d89c5ec0d08c44ba89bda8534a6",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-moment-opgepakt.png": {
+   "sha256": "a6c3b7d252b12ad7fa65707bfb2921176131bf91b51826e608e12046e2619167",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-samen-hub--rustig.png": {
+   "sha256": "a210bb76f92052290cbf2d92d7e6b5206813099c9f2b43658f07876290e33d15",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "1920x1080-samen-hub.png": {
+   "sha256": "2deb2443794b0f7dac4d47e064ede50648e9f1db58d4ef46f599a44678ca3462",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-garage--rustig.png": {
+   "sha256": "267844348c3df2e064cad2d06df50ea514e0ee35852a91d583540a3771f278c1",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-garage.png": {
+   "sha256": "14cfff866710bcd3ad72c2b8bc89359d1f673fb4cb5764befc25ed7b88c6c38b",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-telefoon--rustig.png": {
+   "sha256": "6967380eb0f0430f67eda9182b220860132b3d5be1fc5df7fd5bc5a0ac88a5d6",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-telefoon.png": {
+   "sha256": "93a8f59174e26056f04b7460be8fba195025230c3354ff412751eae3a22a463f",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-todo--rustig.png": {
+   "sha256": "b0f9ed8c0d609c467330ee03098a9dd824462dbb12b96b88e1e6778da415154f",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-todo.png": {
+   "sha256": "4afb13e6e24bee8f78f4c3ac73eb560b98df1401f0e750630a315fe4c153a020",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-verhaal--rustig.png": {
+   "sha256": "8335232b789f8afecd708f2eb759aea4d590bcb8034e17a7f9e4c466433e9919",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-menu-verhaal.png": {
+   "sha256": "2506a69e3aa9e4a6b86510fcad86118c128dd1244c3358344b0b4d34b550a9c7",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-moment-geslaagd--rustig.png": {
+   "sha256": "c9f022b503af29b4d4e9e2e3447592452bddcb5476ada0b7aa9cfda1f62f3e83",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-moment-geslaagd.png": {
+   "sha256": "743bf2f6cc3412842a5ba72056cc1ac35868bff267ffb3ea208ac57a0af43a4f",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-moment-mislukt--rustig.png": {
+   "sha256": "6021abba772b15131ada388d9491c9427417018ff6973ac9759e74d5c8146971",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-moment-mislukt.png": {
+   "sha256": "0fee7956cd3f4278c5a81a8ff53c0b0c1e0ef622ba5d9a1ce8c974f08d594281",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-moment-opgepakt--rustig.png": {
+   "sha256": "443e844f9ce887284adf2804ffc2cc9b4822d797ade146b1dbbff9b04e4a2105",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-moment-opgepakt.png": {
+   "sha256": "060ceddb2aea50005d62274479e272bd94dee28d721cf9b9f9ab98af01e5a77b",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-samen-hub--rustig.png": {
+   "sha256": "597e777c5c69ee7ea0afd036d9d3713da1317b94d733336841e0e790e01b50c0",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  },
+  "3840x2160-samen-hub.png": {
+   "sha256": "d82aae39b2f96b14a2079f3a961531e1fa091efe068936bfa5fd30980ba05dac",
+   "datum": "2026-12-11",
+   "commit": "2f369dceda"
+  }
+ }
+}

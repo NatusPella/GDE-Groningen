@@ -32,10 +32,19 @@ const vastZet = async () => {
   const zet = () => {
     p.x = plek.x; p.y = plek.y; p.angle = plek.a; if ('vx' in p) { p.vx = 0; p.vy = 0; }
     if (c && !c.inVehicle) { c.x = plek.x - Math.cos(plek.a) * 1.2 + Math.sin(plek.a) * 1.6; c.y = plek.y - Math.sin(plek.a) * 1.2 - Math.cos(plek.a) * 1.6; c.angle = plek.a; if ('vx' in c) { c.vx = 0; c.vy = 0; } }
-    if (w.pedestrians) w.pedestrians = w.pedestrians.filter((e) => e === c || Math.hypot(e.x - plek.x, e.y - plek.y) > 150);
     if (w.vehicles) w.vehicles = w.vehicles.filter((v) => v.driver !== 'ai' || Math.hypot(v.x - plek.x, v.y - plek.y) > 150);
     w.camYaw = plek.a;
   };
+  // Geen voetgangers in de buurt: ook niet een die net verschijnt tussen twee keer zet() (in een run liep er een door het 4K-beeld).
+  // De lijst blijft hetzelfde object; bij elke lezing gaat wat binnen 150 m staat eruit. En vast helder weer (in een run regende het).
+  const peds = w.pedestrians || [];
+  const zonderBuren = () => { for (let i = peds.length - 1; i >= 0; i--) { const e = peds[i]; if (e !== c && Math.hypot(e.x - plek.x, e.y - plek.y) < 150) peds.splice(i, 1); } return peds; };
+  Object.defineProperty(w, 'pedestrians', { configurable: true, enumerable: true, get: zonderBuren, set: () => {} });
+  // ook de dieren (wildlife.js): een hond aan de lijn liep met zijn baas door het beeld
+  const dieren = w.wildlife || [];
+  Object.defineProperty(w, 'wildlife', { configurable: true, enumerable: true, get: () => { for (let i = dieren.length - 1; i >= 0; i--) if (Math.hypot(dieren[i].x - plek.x, dieren[i].y - plek.y) < 150) dieren.splice(i, 1); return dieren; }, set: () => {} });
+  const helder = { active: false, timer: 1e9, kind: 'helder', peak: 0, intensity: 0, wet: 0, overcast: 0, mist: 0, windAngle: 0.9, elapsed: 0, duration: Infinity };
+  Object.defineProperty(w, 'weather', { configurable: true, enumerable: true, get: () => helder, set: () => {} });
   zet();
   const open = () => { try { const r = window.__scene3d.readyCounts(w); return (r.total || 0) - (r.population || 0); } catch (e) { return 0; } };
   let kalm = 0;
@@ -61,8 +70,12 @@ const wil = (n) => !only.length || only.includes(n);
 w.money = 5000;
 const tab = async (naam, tabId, opts = {}, wacht = 1800) => {
   if (!wil(naam)) return;
+  // de draaischijf van de garage (vehiclepreview.js) draait op performance.now: tijdens dit beeld staat die klok stil (F4f #1460)
+  const echt = performance.now, t0 = echt.call(performance);
+  if (tabId === 'garage') performance.now = () => t0;
   try { PM.openPauseMenu(tabId, opts); await sleep(wacht); await shot(naam, 600); PM.closePauseMenu(); await sleep(500); }
   catch (e) { done.push(naam + ' FOUT ' + (e && e.message)); try { PM.closePauseMenu(); } catch (e2) { /* niet open */ } }
+  finally { performance.now = echt; }
 };
 await tab('menu-garage', 'garage', {}, 9000);
 await tab('menu-todo', 'todo', {}, 1800);

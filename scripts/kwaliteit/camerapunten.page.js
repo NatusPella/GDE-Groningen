@@ -13,6 +13,9 @@
 async function kpMain() {
   const K = window.__kp || { punten: [] };
   const uit = { venster: [innerWidth, innerHeight, devicePixelRatio], punten: {}, start: new Date().toISOString() };
+  // F4f (#1460): clearArea (clip.page.js) haalt ook de eigen auto's uit de wereld; dan stond de Escapade in het garagebeeld als Afgeschreven.
+  // De eigen voertuigen (Escapade, gekocht) blijven staan.
+  const ruim = (x, y, r, keep = []) => clearArea(x, y, r, [...keep, ...world.vehicles.filter((v) => v.isHeroCar || v.playerOwned)]);
   const NA = K.naSettle || 30; // vaste beelden na een rustige wereld
   // de rij van de verre laag (farlod.js); zie rustig hieronder
   // + wat scene3d.readyCounts nog meer telt en pending() niet: het platteland, water, shaders (zonder de bevolking: die komt en gaat steeds)
@@ -219,7 +222,7 @@ async function kpMain() {
           d = { ...d, bron: d.bron + '+plein', plein: [Math.round(m.x), Math.round(m.y), Math.round(m.r)] };
         }
         placePlayer(c[0], c[1]);
-        if (!p.verkeer) clearArea(l[0], l[1], 260); // verkeer: het levende plein blijft staan (seed en vaste tijdstap houden het gelijk; ruimere drempel)
+        if (!p.verkeer) ruim(l[0], l[1], 260); // verkeer: het levende plein blijft staan (seed en vaste tijdstap houden het gelijk; ruimere drempel)
         hud(false);
         cam({ x: c[0], y: c[1], z: groundZ(c[0], c[1]) + c[2] }, { x: l[0], y: l[1], z: groundZ(l[0], l[1]) + l[2] }, p.fov || 55);
         extra = { ...extra, doel: d.bron, ...(d.plein ? { plein: d.plein } : {}), settle: (await rustig(p.id)).frames };
@@ -229,7 +232,7 @@ async function kpMain() {
         const d = doel(p);
         placePlayer(d.x, d.y, p.hoek ?? 0);
         hud(false);
-        clearArea(d.x, d.y, 80);
+        ruim(d.x, d.y, 80);
         await rustig(p.id + ' (plek)');
         const fig = p.wie === 'maat' ? world.companion : player;
         if (!fig) throw new Error('geen figuur voor ' + (p.wie || 'speler'));
@@ -248,7 +251,7 @@ async function kpMain() {
         const mesh = dichtsteMens();
         if (!mesh) throw new Error('geen modulaire figuur bij de camera');
         // F4f (#1460): een voorbijganger liep in de ene run door de achtergrond (gezicht-tessa); verkeer en voetgangers blijven weg tot de foto
-        for (let k = 0; k < NA + 30; k++) { zet(); bevries(mesh); if (k % 5 === 0) { clearArea(fx, fy, 80); if (world.pedestrians) world.pedestrians = world.pedestrians.filter((e) => e === fig || e === ander || Math.hypot(e.x - fx, e.y - fy) > 60); } await advance({ capture: false }); }
+        for (let k = 0; k < NA + 30; k++) { zet(); bevries(mesh); if (k % 5 === 0) { ruim(fx, fy, 80); if (world.pedestrians) world.pedestrians = world.pedestrians.filter((e) => e === fig || e === ander || Math.hypot(e.x - fx, e.y - fy) > 60); } await advance({ capture: false }); }
         bevries(mesh); await advance({ capture: false });
         extra = { figuur: fig.character || p.wie || 'speler', bevroren: true };
       } else if (p.soort === 'binnenset') {
@@ -401,7 +404,7 @@ async function kpMain() {
         const st = await rustig(p.id + ' (plek)');
         // geen voetganger op de plek waar de auto verschijnt (in een run lag er een omver en stond de auto gedraaid); de auto staat stil op zijn plek
         let v = null;
-        const weg = (x, y) => { clearArea(x, y, 120, [v, player.inVehicle].filter(Boolean)); if (world.pedestrians) world.pedestrians = world.pedestrians.filter((e) => Math.hypot(e.x - x, e.y - y) > 45); };
+        const weg = (x, y) => { ruim(x, y, 120, [v, player.inVehicle].filter(Boolean)); if (world.pedestrians) world.pedestrians = world.pedestrians.filter((e) => Math.hypot(e.x - x, e.y - y) > 45); };
         weg(player.x, player.y);
         v = spawn('hero', p.spawn[0], p.spawn[1]);
         const pose = { x: v.x, y: v.y, a: v.angle };
