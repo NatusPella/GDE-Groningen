@@ -8,7 +8,7 @@
 // built story the last step's character stays.
 
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
-import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, keepSavedFlag, FINALE_PART } from './storyarc.js';
+import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, keepSavedFlag, FINALE_PART, ELECTIVE_FLAG, electiveMigrate, openElectives, setElectiveMode } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
 import { ontvang } from './economy.js';
 import { makeTick } from './tickbudget.js';
@@ -164,11 +164,11 @@ const careerChains = {};  // Actieve loopbaanketens per loopbaan (stub voor #139
 function freshState() {
   // gate: de ontgrendelpoort (unlockgate.js, #1131); undefined = een oude save, alles open (migratieregel)
   // flags: a new game is made with the chapter line (storyarc.js CHAPTER_LINE_FLAG); only an older save lacks it and is read in the old order once
-  return { done: new Set(), skipped: new Set(), fails: {}, waived: new Set(), voorschot: new Set(), cards: new Set(), flags: new Set([CHAPTER_LINE_FLAG]), gate: undefined };
+  return { done: new Set(), skipped: new Set(), fails: {}, waived: new Set(), voorschot: new Set(), cards: new Set(), flags: new Set([CHAPTER_LINE_FLAG, ELECTIVE_FLAG]), gate: undefined, pick: null }; // pick: the kan-stap picked in Te doen (G12), null = the story itself
 }
 
 function freshRuntime() {
-  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, milestonePending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null };
+  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, milestonePending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null, bases: new Map(), led: new Set() }; // G12: a step keeps its progress across a kan-stap (bases), its lead comes once (led)
 }
 
 const STORY_VALID = { ttl: 300, step: true };
@@ -232,8 +232,38 @@ function isDone(step, k) {
 
 // The next step to play, or { end: part } where the built story stops. Deel 4 (PARTS.*.after) starts once the finale card has played.
 export function currentStep() {
+  return nextStoryStep(doneId, isMissionCompleted, (part) => state.cards.has(part), null, { pick: state.pick });
+}
+// The step of the story itself, without a picked kan-stap: the unlock gate, playing ahead and the early careers follow the story, not a side step.
+function mainStep() {
   return nextStoryStep(doneId, isMissionCompleted, (part) => state.cards.has(part));
 }
+
+// --- kan-stappen (G12, kwaliteitsronde 0.70, #1460) ----------------------------------------------------------------------------
+// A kan-stap (storyarc_nieuw.js ELECTIVE_STEP_IDS) is not needed for the story. Once the story has passed it, it is open in Te doen; picking it
+// makes it the step the story plays now (with its lead, scene and reward), and the story goes on where it was when it is done or when the player
+// goes back (clearElectivePick). Samen spelen: per speler, in the player's own story and save (#429).
+const openElectiveIds = () => openElectives(doneId, isMissionCompleted, (part) => state.cards.has(part));
+export function getOpenElectives() {
+  return openElectiveIds().map((id) => {
+    const s = STEP_BY_ID.get(id), at = s.goal && Array.isArray(s.goal.at) ? wgsToWorld(s.goal.at[0], s.goal.at[1]) : null;
+    return { id, title: s.title, part: s.part, lead: s.lead ? s.lead[1] : '', to: (s.goal && s.goal.to) || '', type: s.goal ? s.goal.type : null, x: at ? at[0] : null, y: at ? at[1] : null, picked: state.pick === id };
+  });
+}
+export const getElectivePick = () => state.pick || null;
+export function pickElective(id) {
+  if (isMissionActive() || !openElectiveIds().includes(id)) return false;
+  state.pick = id;
+  curCache = null;
+  return true;
+}
+export function clearElectivePick() {
+  if (!state.pick) return false;
+  state.pick = null;
+  curCache = null;
+  return true;
+}
+export const storyMainTitle = () => { const s = mainStep(); return s && !s.end ? s.title : ''; };
 
 // --- goals of activity steps --------------------------------------------------------
 
@@ -418,7 +448,8 @@ function enter(step) {
   rt.rescuedAt = -1;
   rt.skipForced = false;
   rt.remindN = 0;
-  rt.base = {};
+  const kept = step && !step.end ? rt.bases.get(step.id) : null;   // back from a kan-stap (or to it): the step goes on where it was
+  rt.base = kept || {};
   rt.guideT = 0;
   rt.nightWait = false;
   rt.flatSince = -1;
@@ -435,13 +466,14 @@ function enter(step) {
   }
   // een nieuw spel (de opening staat voor de boeg, niets gedaan) begint met een dichte poort (#1131)
   if (step.id === 'M00' && !state.gate && state.done.size === 0) state.gate = newGate();
-  rt.leadAt = world.time + LEAD_DELAY;
+  rt.leadAt = rt.led.has(step.id) ? -1 : world.time + LEAD_DELAY;   // the lead (and its say, script and contacts) once per step per session
   rt.sayAt = -1;
   // the first step of a later part opens with an "Eerder in GDE" recap
   const first = STEPS.find((s) => s.part === step.part && stepAvailable(s));
   if (first === step && PARTS[step.part].recap && !state.flags.has('recap:' + step.part)) rt.recapPending = step.part;
   updateCharacter(world);
-  if (step.kind === 'activity' && GOALS[step.goal.type] && GOALS[step.goal.type].begin) GOALS[step.goal.type].begin(step, rt.base);
+  if (step.kind === 'activity' && !kept && GOALS[step.goal.type] && GOALS[step.goal.type].begin) GOALS[step.goal.type].begin(step, rt.base);
+  if (step.kind === 'activity') rt.bases.set(step.id, rt.base);
   pointMissionChain(step);
   refreshGuide();
   // #846: the one-time career card of a step that names a loopbaan (loopbaankaarten.js); once per step change.
@@ -462,6 +494,8 @@ function pointMissionChain(step) {
 
 function markDone(step, { skipped = false, quiet = false } = {}) {
   state.done.add(step.id);
+  if (state.pick === step.id) state.pick = null;   // a picked kan-stap is done: the story goes on where it was
+  rt.bases.delete(step.id);
   if (skipped) state.skipped.add(step.id);
   delete state.fails[step.id];
   if (!skipped) noteStepCleared(step.id);
@@ -1542,7 +1576,7 @@ function onPassed(w, i) {
   const k = STEPS.findIndex((s) => s.kind === 'mission' && missionIdx(s) === i);
   for (let j = 0; j < k; j++) {
     const s = STEPS[j];
-    if (s.kind === 'activity' && stepAvailable(s) && !state.done.has(s.id) && !chainExempt(s.id)) markDone(s, { quiet: true });
+    if (s.kind === 'activity' && stepAvailable(s) && !state.done.has(s.id) && !chainExempt(s.id) && !s.elective) markDone(s, { quiet: true });   // a kan-stap stays open
   }
   for (const s of STEPS) {
     if (s.kind === 'mission' && missionIdx(s) === i && !state.done.has(s.id)) markDone(s);
@@ -1558,7 +1592,7 @@ function anchorEarly(w, i) {
   if (!step || !w || !w.addMessage) return;
   if (typeof w.coopGroepSleutel === 'string' && w.coopGroepSleutel.startsWith('groep:')) return; // a guest's own mission is not this story
   if (!rt.anchored) rt.anchored = new Set();
-  const counts = (s, k) => isDone(s, k) || !stepAvailable(s) || chainExempt(s.id);
+  const counts = (s, k) => isDone(s, k) || !stepAvailable(s) || chainExempt(s.id) || !!s.elective;
   const anchor = earlyAnchorFor({ step, steps: STEPS, isDone: counts, dossiers: DOSSIERS, why: WHY, shown: rt.anchored });
   if (!anchor) return;
   rt.anchored.add(step.id);
@@ -1745,6 +1779,7 @@ export function updateStory(dt, w) {
   // S8c (#1484): ook niet tijdens een missie: de Kletsmaar-melding van de verhuizing kwam midden in de stunt van M01
   if (rt.leadAt >= 0 && w.time >= rt.leadAt && !isCinematicActive() && sinceCinematic() > LEAD_AFTER_SCENE && !storyFunBusy() && !handoverDue && !isMissionActive()) {
     rt.leadAt = -1;
+    rt.led.add(step.id);
     if (step.lead) phone(who(step.lead[0]), step.lead[1], 7, undefined, !!step.silent);
     sendScript(step, 'start');
     const buy = isPurchase(step) && (world.storyGuide && world.storyGuide.buy ? world.storyGuide.name : storyBuyLabel(world));
@@ -1930,12 +1965,13 @@ export function getStorySave() {
     v: 2, done: [...done], skipped: [...state.skipped], fails: { ...state.fails },
     waived: [...state.waived], voorschot: [...state.voorschot], cards: [...state.cards], flags: [...state.flags],
     ...(state.gate ? { gate: stampGate(state.gate, storyGateProgress()) } : {}),
+    ...(state.pick ? { pick: state.pick } : {}),
   };
 }
 
 // De stand voor de gedeelde poort (unlockgate.js): alleen de eigen voortgang van deze speler. Een gast heeft zijn eigen.
 export function storyGateProgress() {
-  const c = currentStep();
+  const c = mainStep();
   // een verhaal waar nog niets in gedaan is, is een nieuw spel: alles dicht tot het verhaal het opent (besluit eigenaar: het verhaal opent alles).
   // Zonder dit gold 'geen poort = oude save = alles open' ook in de eerste seconden van een nieuw spel en bij een gast zonder eigen opening (24-11: de voetbaltip in akte 1).
   // (alleen in akte 1: een oude save van voor 0.5.0 zonder verhaaldata leidt zijn stap af uit de missies en houdt daar zijn 'alles open'; wat een speler al begon, blijft open via begun)
@@ -1953,7 +1989,7 @@ function earlyCtx() {
   const p = storyGateProgress();
   const begun = (id) => isLoopbaanGestart(id) || (id === 'voetbal' && (getVoetbalTelling().wedstrijd + getVoetbalTelling().training) > 0);
   const natural = (o) => o.worlds.every((wd) => worldOpen(wd, { ...p, begun })) && !p.dev;   // het verhaal (of een oude save) had de wereld al open: geen vroege start nodig
-  const c = currentStep();
+  const c = mainStep();
   return { done: state.done, flags: state.flags, currentId: c && !c.end ? c.id : null, partNow: p.partNow, profiel: careerChoiceProfile, begun, open: (id) => natural(earlyOffer(id)) };
 }
 // Het keuzeprofiel van deze speler (één object: de trigger, het Overzicht en de vroege start schrijven allemaal in hetzelfde, geen verouderde kopie).
@@ -1995,6 +2031,8 @@ export function applyStorySave(d) {
   if (d.v === 1) done.push(...passedBetweenSteps(done, isMissionCompleted));
   // a save from before the chapter line (28-11) is read in the old order once: the moved and new steps it had passed count as done
   done.push(...chapterLineMigrate(done, d.flags, isMissionCompleted));
+  // a save from before the kan-stappen (G12, 11-12) that stood on a step that is now a kan-stap keeps playing it (state.pick below)
+  const ex = electiveMigrate(done, d.flags, isMissionCompleted, (part) => Array.isArray(d.cards) && d.cards.includes(part));
   state.done = new Set(done);
   state.skipped = new Set(ids(d.skipped));
   state.voorschot = new Set(ids(d.voorschot));
@@ -2002,6 +2040,9 @@ export function applyStorySave(d) {
   state.cards = new Set((Array.isArray(d.cards) ? d.cards : []).filter((k) => PARTS[k]));
   state.flags = new Set((Array.isArray(d.flags) ? d.flags : []).filter(keepSavedFlag)); // an old save's romantiek:* flags fall away (10-12)
   state.flags.add(CHAPTER_LINE_FLAG);
+  state.flags.add(ELECTIVE_FLAG);
+  const savedPick = typeof d.pick === 'string' && STEP_BY_ID.has(d.pick) && STEP_BY_ID.get(d.pick).elective && !state.done.has(d.pick) ? d.pick : null;
+  state.pick = ex.pick || savedPick;
   // an old save that already got through a day's last mission heard the day closing line there: it does not come again (missionduo.js)
   if (!state.flags.has(DAY_CLOSE_FLAG) && [...state.done].some((id) => isLastMissionOfDay(id) && STEP_BY_ID.get(id).kind === 'mission')) state.flags.add(DAY_CLOSE_FLAG);
   for (const fl of milestoneFlagsForDone(state.done)) state.flags.add(fl);   // een oude save krijgt de mijlpalen van wat hij al deed (#1136)
@@ -2076,7 +2117,9 @@ export function markCluesSeen() {
 export function getStorySteps() {
   const step = rt.cur || currentStep();
   const cur = step && !step.end ? step.id : null;
+  const open = new Set(openElectiveIds()), main = state.pick ? mainStep() : null;
   return STEPS.map((s, k) => ({
+    elective: !!s.elective, open: open.has(s.id) && s.id !== cur, main: !!main && main === s,
     id: s.id, part: s.part, kind: s.kind, title: s.title, mission: missionIdx(s), player: s.player || null,
     reward: s.reward || 0, cost: s.cost || 0, goal: s.goal || null, lead: s.lead ? s.lead[1] : '',
     done: isDone(s, k), skipped: state.skipped.has(s.id), current: s.id === cur, available: stepAvailable(s),
@@ -2088,7 +2131,7 @@ export function getStorySteps() {
 export function storyMissionAhead(i) {
   const k = STEPS.findIndex((s) => s.kind === 'mission' && missionIdx(s) === i);
   if (k < 0 || isDone(STEPS[k], k)) return null;
-  const step = rt.cur || currentStep();
+  const step = mainStep();   // a picked kan-stap stands earlier in the arc: the story mission after it is not ahead
   if (!step || step.end) return null;
   const c = STEPS.indexOf(step);
   if (c < 0 || k <= c) return null;
@@ -2255,3 +2298,5 @@ export const storyApi = {
 
 
 
+// de kan-stappen van het middenstuk (G12, storyarc.js): in het spel aan, in de pure tests en savetools alleen als ze het vragen
+setElectiveMode(true);

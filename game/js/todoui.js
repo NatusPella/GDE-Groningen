@@ -374,9 +374,11 @@ function stepRow(s) {
   const meta = [ACT_META[s.goal && s.goal.type] || 'Verhaal', s.cost ? `€${s.cost}` : '', s.done && wasHelped(s.id) ? 'met hulp' : ''].filter(Boolean).join(' · ');
   const st = s.done ? 'klaar' : s.current ? 'nu' : 'later';
   // S7 (#1479): de huidige stap krijgt de chip "Nu" (zoals "Kan nu"), geen los woord met het selectievinkje erachter: dat las als "klaar"
-  const end = st === 'klaar' ? svg(ICON.check) : st === 'nu' ? chip('primair', 'kan', 'Nu') : '<span class="t">Later</span>';
-  const inner = `<span class="nm"><span class="one">${esc(s.title)}</span><span class="mut one">${esc(meta)}</span></span>${end}`;
-  return s.current ? `<button type="button" class="m-li" data-st="${st}" data-todo="st:${esc(s.id)}"${ui.sel === 'st:' + s.id ? ' aria-current="true"' : ''}>${inner}</button>`
+  // G12 (#1460): een kan-stap die het verhaal al voorbij is, krijgt de chip "Kan" en is te kiezen; met een gekozen kan-stap is de stap van het verhaal zelf "Terug"
+  const key = s.current ? 'st:' + s.id : s.open ? 'kan:' + s.id : s.main ? 'kan:terug' : null;
+  const end = st === 'klaar' ? svg(ICON.check) : st === 'nu' ? chip('primair', 'kan', 'Nu') : s.open ? chip('selectie', 'kan', 'Kan') : s.main ? chip('selectie', 'kan', 'Terug') : '<span class="t">Later</span>';
+  const inner = `<span class="nm"><span class="one">${esc(s.title)}</span><span class="mut one">${esc(s.open ? meta + ' · hoeft niet' : meta)}</span></span>${end}`;
+  return key && byKey.has(key) ? `<button type="button" class="m-li" data-st="${st}" data-todo="${esc(key)}"${ui.sel === key ? ' aria-current="true"' : ''}>${inner}</button>`
     : `<div class="m-li off" data-st="${st}">${inner}</div>`;
 }
 

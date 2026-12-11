@@ -69,5 +69,12 @@ t('voetbalcarrière (#1116): zelf spelen levert ongeveer 800 euro per actief uur
   assert.ok(S.BRONNEN.voetbal.perUur < r.netPerUur, 'voetbal is nooit de snelste bron');
 });
 
+t('passief plafond (G12 #1460, besluit A1b): de rem van Bezit komt uit dezelfde norm als de sim en is de helft van het midden van actief werk', () => {
+  const actief = (S.NORM.actief[0] + S.NORM.actief[1]) / 2, bezit = S.bronPerUur(S.BRON_NORM.bezit);
+  assert.equal(Math.round(bezit), Math.round(actief * S.NORM.passiefDeel), `bezit €${Math.round(bezit)} per uur`);
+  assert.ok(bezit < r.netPerUur * 2, 'passief op het plafond is minder dan twee keer het netto tempo van de sessie');
+  assert.equal(S.BRON_NORM.bezit.openBij, undefined, 'het passieve plafond is geen open punt meer');
+});
+
 console.log(`economie_sim_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

@@ -15,8 +15,9 @@ const sum = summarizeStory(table);
 const totals = chapterTotals(table);
 const { PACE_MILESTONES: paceMilestones } = await import('../game/js/story_pace.js');
 const gaps = milestoneGaps(table, paceMilestones);
-const tracks = summarizeTracks(table, CHAIN_STEPS);
-const gapsHoofd = milestoneGaps(rowsWithoutChains(table, CHAIN_STEPS), paceMilestones.filter((m) => !m.keten));
+const { ELECTIVE_STEP_IDS } = await import('../game/js/storyarc_nieuw.js');
+const tracks = summarizeTracks(table, CHAIN_STEPS, ELECTIVE_STEP_IDS);
+const gapsHoofd = milestoneGaps(rowsWithoutChains(table, CHAIN_STEPS, ELECTIVE_STEP_IDS), paceMilestones.filter((m) => !m.keten));
 
 if (process.argv.includes('--json')) { console.log(JSON.stringify({ ...sum, tracks, chapters: totals, gaps: gaps && { max: gaps.maxGap, list: gaps.gaps } }, null, 1)); process.exit(0); }
 
@@ -32,7 +33,8 @@ lines.push(`| Nazomer | ${sum.nazomer.steps} | ${f(sum.nazomer.min)} | ${f(sum.n
 lines.push(`| Totaal met nazomer | ${sum.main.steps + sum.nazomer.steps} | ${f(sum.all.min)} | ${f(sum.all.typ)} | ${f(sum.all.max)} |`, '');
 lines.push('Hoofdlijn, loopbaanverdieping en totaal (de speler kiest zelf hoe diep hij de loopbanen in gaat; zie docs/LOOPBAAN-KEUZE.md):', '');
 lines.push('| Spoor | Stappen | Min | Typisch | Max |', '|---|---|---|---|---|');
-lines.push(`| Hoofdlijn (verhaal zonder 'dieper', zonder nazomer) | ${tracks.hoofdlijn.steps} | ${f(tracks.hoofdlijn.min)} | ${f(tracks.hoofdlijn.typ)} | ${f(tracks.hoofdlijn.max)} |`);
+lines.push(`| Hoofdlijn (verhaal zonder 'dieper' en zonder kan-stappen, zonder nazomer) | ${tracks.hoofdlijn.steps} | ${f(tracks.hoofdlijn.min)} | ${f(tracks.hoofdlijn.typ)} | ${f(tracks.hoofdlijn.max)} |`);
+lines.push(`| Kan-stappen (optioneel, middenstuk M10-M12 en M15-M07) | ${tracks.kan.steps} | ${f(tracks.kan.min)} | ${f(tracks.kan.typ)} | ${f(tracks.kan.max)} |`);
 lines.push(`| Loopbaanverdieping (optioneel, alle ketens) | ${tracks.verdieping.steps} | ${f(tracks.verdieping.min)} | ${f(tracks.verdieping.typ)} | ${f(tracks.verdieping.max)} |`);
 for (const l of CHAIN_LOOPBANEN) { const v = tracks.perLoopbaan[l.id]; lines.push(`|   waarvan ${l.soort === 'rubriek' ? 'rubriek ' : ''}${l.id} (${l.naam}) | ${v ? v.steps : 0} | ${f(v ? v.min : 0)} | ${f(v ? v.typ : 0)} | ${f(v ? v.max : 0)} |`); }
 lines.push(`| Totaal, alles samen | ${tracks.totaal.steps} | ${f(tracks.totaal.min)} | ${f(tracks.totaal.typ)} | ${f(tracks.totaal.max)} |`, '');

@@ -4,6 +4,7 @@
 
 import { bodemFactor, VERKOOP_FACTOR } from './percelen.js';
 import { rawDifficulty } from './bezitdifficulty.js';
+import { ACTIVE_PER_GAME_DAY, PASSIVE_CAP_PER_GAME_DAY } from './moneynorm.js';
 
 export { bodemFactor, VERKOOP_FACTOR };
 
@@ -76,8 +77,10 @@ export const soilWord = (q) => (q < 0.45 ? 'zwak' : q < 0.65 ? 'matig' : q < 0.8
 export const soilYieldFactor = (q) => bodemFactor(q);
 
 // ---- de rem op passief inkomen (balans, #1105) ----
-// Wat je zonder werk verdient (pacht, personeel, winkels) loopt per speldag (24 minuten) en wordt zacht afgevlakt naar een plafond van drie keer wat actief werk per
-// speldag oplevert (1.100 per uur x 0,4 uur x 3): bij weinig bezit nauwelijks merkbaar, bij duizend percelen nooit meer dan een factor 3 van de actieve speler.
-export const ACTIVE_PER_DAY = 440;
-export const PASSIVE_CAP_DAY = ACTIVE_PER_DAY * 3;
+// Wat je zonder werk verdient (pacht, personeel, winkels, medewerkers van de snackwagen) loopt per speldag (24 minuten) en wordt zacht afgevlakt naar een plafond
+// uit de geldnorm (moneynorm.js, één bron met de economiesim): de helft van actief werk, 2.000 per uur x 0,4 uur x 0,5 = 400 per speldag of 1.000 per uur
+// (kwaliteitsronde 0.70, G12 #1460, #1476; was drie keer 440). Bij weinig bezit nauwelijks merkbaar, bij duizend percelen nooit meer dan de helft van wie
+// actief speelt. Samen spelen: per speler (#429), elke speler remt zijn eigen bezit.
+export const ACTIVE_PER_DAY = ACTIVE_PER_GAME_DAY;
+export const PASSIVE_CAP_DAY = PASSIVE_CAP_PER_GAME_DAY;
 export const compressPassive = (perDay) => (perDay > 0 ? Math.round(PASSIVE_CAP_DAY * (1 - Math.exp(-perDay / PASSIVE_CAP_DAY))) : Number.isNaN(Number(perDay)) ? 0 : perDay);

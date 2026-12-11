@@ -15,7 +15,7 @@ const codes = (r) => new Set(blok(r).map((f) => f.code));
 // de echte keten
 const echt = ketenControles(base);
 ok(blok(echt).length === 0, 'de echte keten heeft geen blokkerende vondst', JSON.stringify(blok(echt).slice(0, 3)));
-ok(echt.walk.length === G.A.STEPS.length + 1 && echt.walk.at(-1) === 'FINALE', 'de wandeling bezoekt alle stappen en eindigt op de finale', String(echt.walk.length));
+ok(echt.walk.length === G.A.STEPS.filter((s) => !(G.A.electiveModeOn() && s.elective)).length + 1 && echt.walk.at(-1) === 'FINALE', 'de wandeling bezoekt alle stappen (behalve de kan-stappen, G12) en eindigt op de finale', String(echt.walk.length));
 ok(echt.walk[0] === 'M00' && G.A.STEPS.at(-1).id === 'F6', 'de keten begint bij de opening (M00) en eindigt bij F6');
 ok(G.A.STEPS.some((s) => s.goal && s.goal.type === 'epilogue'), 'de epiloog (E) zit in de keten');
 ok(echt.sceneRows.get('E') && echt.sceneRows.get('E').length > 0, 'de epiloog heeft scenes met regels');

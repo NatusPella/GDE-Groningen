@@ -34,6 +34,8 @@ Hoofdlijn (zonder ketens) 34,3 uur typisch, met alle ketens 58,8 uur. Missies op
 | 17,6 tot 25 | M12, M15, M07, M08, M04; M15 naar M07 4,1 uur (21 reisstappen) |
 | 25 tot 34,3 | **20 van de 30 missies**, vaak zonder één stap ertussen (M11, M13, M18, M21, M24, M25, M28, M29) |
 
+**Stand na G12 (11-12, besluit coördinator A2 optie a, #1460):** zestien reis- en dienststappen in de twee gaten zijn een kan-stap (`storyarc_nieuw.js` `ELECTIVE_STEP_IDS`; het verhaal gaat zonder ze door, ze staan als "Kan" in Verhaal > Opdrachten en Te doen). Verplicht, zonder ketens, typisch (`scripts/story_elective_test.mjs`, `playtime_table.json`): M10 naar M12 van 35 stappen en 4,8 uur naar 27 stappen en 3,5 uur; M15 naar M07 van 26 stappen en 3,9 uur naar 18 stappen en 2,6 uur. Hoofdlijn (`playtime_report`) 29,6 naar 27,1 uur, kan-stappen 2,4 uur, alles samen ongewijzigd 58 uur (binnen 40-80).
+
 Met ketens wordt het gat M10 naar M12 12,8 uur (59 stappen). Per deel (hoofdlijn): Moi, Grunn 24%, Het Noorden is groot 39%, Aan de Eems 17%, Zuidwaarts 6% (5 missies in 2 uur), Ontzet 12%, Nazomer 2%. De 25/40/35 van de eigenaar klopt dus op gewicht, maar de missies zitten bijna allemaal in de laatste 35%. Voor de referentie (een hoofdlijn met een missie per 30 tot 60 minuten, met de bijzaken als vrije keuze op de kaart) is het middenstuk een lange reeks verplichte reis- en klusstappen.
 
 ### 2. Recap "Eerder in GDE" spoilert (nieuw: #1472)

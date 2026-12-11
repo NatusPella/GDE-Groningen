@@ -49,7 +49,7 @@ import { makeSafe, healthForSave, moneyForSave } from './saveveilig.js';
 import { maakCheckpoint } from './coopcheckpoint.js';
 import { registerSaveGame, registerSaveTimers, registerGastVerhaal, registerGastBoek } from './savehook.js';
 import { karakterVoorSave, clearActivity } from './karakterbonus.js';
-import { STEPS, PARTS, stepDone, stepAvailable, nextStoryStep, chapterLineMigrate, ARC_ID } from './storyarc.js';
+import { STEPS, PARTS, stepDone, stepAvailable, nextStoryStep, chapterLineMigrate, electiveMigrate, ARC_ID } from './storyarc.js';
 
 // Several saves (saveslots.js): slot 1 is the old single save under its old key, the version inside
 // the save is what counts (savemigrate.js). All reads and writes here go to the active slot.
@@ -176,8 +176,9 @@ export function storySummary(d) {
     const passed = new Set(d.missions && Array.isArray(d.missions.completed) ? d.missions.completed : []);
     const isPassed = (i) => passed.has(i);
     for (const id of chapterLineMigrate(done, d.story && d.story.flags, isPassed)) done.add(id); // een save van vóór de hoofdstuklijn (28-11)
+    const ex = electiveMigrate(done, d.story && d.story.flags, isPassed);   // kan-stappen (G12): zoals story.js applyStorySave
     const isDone = (id) => done.has(id);
-    const nx = nextStoryStep(isDone, isPassed);
+    const nx = nextStoryStep(isDone, isPassed, null, null, { pick: ex.pick || (d.story && d.story.pick) });
     // nextStoryStep gives the step itself, or { end, next } (next: null at the end)
     const step = nx.part ? nx : nx.next || null;
     const part = step ? step.part : nx.end;

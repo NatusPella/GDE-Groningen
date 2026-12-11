@@ -2051,6 +2051,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "moneynorm",
+   "reden": "De geldnorm (G12, 0.70): pure constanten zonder spelstaat, opslag of netwerk. Wie hem leest (de rem op passief inkomen in bezitprijs.js) rekent per speler met het eigen bezit (#429)."
+  },
+  {
    "glob": "barkbag",
    "reden": "Schudzak voor herhaalde zinnen (G6, 0.70): pure keuzehulp zonder spelstaat, opslag of netwerk. Wie hem gebruikt (straatpraat en politieroepen) speelt lokaal in het eigen spel van iedere speler."
   },
