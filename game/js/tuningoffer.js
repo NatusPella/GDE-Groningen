@@ -8,6 +8,7 @@
 // - De streek geeft een kleur aan het aanbod: in de stad (centrum) staan show-onderdelen vooraan, op het
 //   platteland (polder, Veenkoloniën) de rally-onderdelen. Alleen volgorde en de dagaanbiedingen, geen prijzen.
 import { seedOf, OPTIONS, fieldsFor, fieldPrice } from './vehiclelook.js';
+import { collectHook } from './latehooks.js'; // G38: een sticker of afwerking die je eerst moet vinden (collectrewards.js)
 
 export const DEAL_COUNT = 3;
 export const DEAL_DISCOUNT = 0.25;
@@ -64,6 +65,9 @@ export function offerState(site, field, value) {
   const level = garageLevel(site);
   if (value == null || (OPTIONS[field] && OPTIONS[field][0].id === value)) return { ok: true, tier: 0, level };
   const tier = OPTIONS[field] ? tierOf(field, value) : 0;
+  let found = '';
+  try { found = collectHook.lookLock(field, value) || ''; } catch (e) { found = ''; }
+  if (found) return { ok: false, tier, level, reason: found };
   return tier + 1 <= level ? { ok: true, tier, level } : { ok: false, tier, level, reason: tier >= 2 ? 'Alleen bij een grote garage' : 'Alleen bij een garage met meer gereedschap' };
 }
 
