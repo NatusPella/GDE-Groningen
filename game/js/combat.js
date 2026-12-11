@@ -8,7 +8,11 @@ export { wallOnPath, wreckVehicle };
 import { knockDown } from './ragdoll.js';
 import { bloodSpray, bleedPed } from './gore3d.js';
 import { DEAD_DURATION } from './pedconst.js';
-import { WEAPONS, WEAPON_KEYS, SLOTS, isMeleeWeapon, isRangedWeapon, isGunWeapon } from './weapons.js';
+import { WEAPONS, WEAPON_KEYS, SLOTS, isMeleeWeapon, isRangedWeapon, isGunWeapon, shotCooldown } from './weapons.js';
+import { gunfireCounts, gunfireDue, gunfireSeverity, GUNFIRE } from './gunfirerules.js'; // G47: guns bring stars faster
+import { activeStage } from './missionquery.js';
+import { weaponShop } from './weapons.js';
+import { SHOP_TYPES } from './shopdata.js'; // G47: where an empty weapon's rounds are sold
 import { setCombatEffect, getCombatEffect } from './combateffect.js';
 export { getCombatEffect };
 import { propOnBulletPath, shootProp } from './breakables.js';
@@ -109,7 +113,7 @@ export function updateCombat(dt, world) {
       const gelukt = selectWeaponSlot(world, i);
       const leeg = gelukt && !hasAmmo(world, world.weapon);
       if (gelukt && world.weapon !== vorig) sfxEvent(world, 'ui_item_equip');
-      const tekst = slotMessage(i, gelukt, leeg && world.weapon !== vorig);
+      const tekst = slotMessage(i, gelukt, leeg && world.weapon !== vorig, (SHOP_TYPES[weaponShop(world.weapon)] || SHOP_TYPES.wapens).chain);
       if (tekst && world.addMessage) world.addMessage(tekst, 2);
     }
   }
@@ -144,7 +148,7 @@ export function updateCombat(dt, world) {
   // aim = current facing: on foot player.js turns the body to the camera
   // heading while the mouse button is held; driving, the car's heading
   let angle = p.inVehicle ? p.inVehicle.angle : p.angle;
-  fireTimer = weapon.cooldown;
+  fireTimer = shotCooldown(world, world.weapon); // G47: the dubbelloops reloads after its second barrel
 
   if (weapon.kind === 'melee') {
     meleeAttack(world, angle, weapon);
@@ -307,7 +311,20 @@ function meleeHit(world, angle, weapon, key, ctx = null) {
 const SHOT_JITTER = 0.0267;
 
 // Camera recoil per shot: pitch up (rad), sideways jitter, FOV punch (deg).
-const KICK = { pistol: [0.022, 0.008, 1.6], uzi: [0.009, 0.006, 0.6], shotgun: [0.05, 0.014, 3.5], jachtgeweer: [0.075, 0.01, 2.2] };
+// G47: the revolver jumps, the karabijn climbs a little per shot, the mitrailleur shakes and the dubbelloops shoves.
+const KICK = { pistol: [0.022, 0.008, 1.6], uzi: [0.009, 0.006, 0.6], shotgun: [0.05, 0.014, 3.5], jachtgeweer: [0.075, 0.01, 2.2],
+  revolver: [0.05, 0.012, 2.6], karabijn: [0.014, 0.007, 0.9], mitrailleur: [0.011, 0.013, 0.8], dubbelloops: [0.062, 0.016, 4] };
+
+// G47: a burst is an offence of its own (gunfirerules.js), once per shooter per GUNFIRE.every seconds. slot 0 = this player,
+// a guest's slot counts for that guest (crime.js gastMisdaad). Not in the PvP arena and not during a mission.
+function reportGunfire(world, weapon, slot) {
+  let inMission = false;
+  try { inMission = !!activeStage(); } catch (e) { inMission = false; }
+  if (!gunfireCounts(world, weapon, { inMission })) return false;
+  if (!gunfireDue(world.gunfireAt || (world.gunfireAt = {}), slot, world.time || 0)) return false;
+  reportCrime(world, 'gunfire', { dader: slot, severity: gunfireSeverity(weapon), maxStars: GUNFIRE.maxStars });
+  return true;
+}
 
 function fireGun(world, angle, weapon, scoped = false, ctx = null, key = world.weapon) {
   if (!ctx) setCombatEffect({ type: 'muzzle', angle, until: world.time + 0.06, start: world.time, weapon: world.weapon });
@@ -344,9 +361,11 @@ function fireGun(world, angle, weapon, scoped = false, ctx = null, key = world.w
   // the shot is its own audio event: a bullet that hits on its first step
   // (a wall in front, a near target) is gone before audio.js sees it
   weaponSound(world, { sub: 'shot', weapon: key, x: p.x, y: p.y });
-  gunShotFx({ x: p.x + Math.cos(angle) * 0.7 + rx, y: p.y + Math.sin(angle) * 0.7 + ry, z: muzzleZ, angle, weapon: key, owner: 'player', casing: !v });
+  // a revolver keeps its casings in the cylinder; the dubbelloops drops its two when it is broken open (sfx/foley.js)
+  gunShotFx({ x: p.x + Math.cos(angle) * 0.7 + rx, y: p.y + Math.sin(angle) * 0.7 + ry, z: muzzleZ, angle, weapon: key, owner: 'player', casing: !v && key !== 'revolver' && key !== 'dubbelloops' });
+  reportGunfire(world, weapon, ctx ? ctx.dader | 0 : 0);
   if (ctx) return; // een gast: de camera van wie het spel opende schudt niet
-  const [kp, ky, kf] = KICK[world.weapon] || KICK.pistol;
+  const [kp, ky, kf] = KICK[key] || KICK.pistol;
   const kick = world.camKick || (world.camKick = { pitch: 0, yaw: 0, fov: 0 });
   const kf2 = kickFactor(steady); // crouched and still: a calmer view; sprinting: a little wilder
   kick.pitch = Math.min(0.12, kick.pitch + kp * kf2 * (0.85 + Math.random() * 0.3));
