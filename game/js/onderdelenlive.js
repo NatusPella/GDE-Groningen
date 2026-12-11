@@ -51,7 +51,7 @@ export function tryOnderdeelInteract(world) {
 }
 
 // De garage roept dit aan zodra de speler alle onderdelen heeft. Zonder garagehaak
-// zet de auto een bestaand model (Knutselwagen op basis van de wervelwind) bij de speler.
+// zet de auto een bestaand model (Knutselwagen op basis van ONDERDEEL_AUTO.basis, nu de Mug) bij de speler.
 function maakAuto(world) {
   const spec = VEHICLE_STOCK[ONDERDEEL_AUTO.basis] || VEHICLE_STOCK.mug;
   if (!spec) return null;
