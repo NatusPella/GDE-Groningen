@@ -73,7 +73,7 @@ Een passieve stap krijgt spanning met bestaande middelen, niet met een nieuwe so
 de `late`-zin); `fireworks` op een hold laat iets op de speler vallen (`every`, `hit`, `cost`,
 `hitText`) zodat hij even ligt en de hold opnieuw moet; een fuse kan een eigen paneel met titel
 krijgen (M13, container 4471). Een klok werkt per stap; `def.window` dekt alleen de eerste stap van
-een soort, dus een klok op een latere stap van M24 vraagt een wijziging in de engine (open). De
+een soort; M24 heeft sinds 11-12 bewust geen klok (besluit eigenaar). De
 verdeling per missie staat in `verhaal.md` (sectie Kwaliteitsronde 0.70). Samen spelen: de klok en de
 fireworks gelden per speler die de stap doet; wie de heistrol heeft doet de zegels van de fuse.
 

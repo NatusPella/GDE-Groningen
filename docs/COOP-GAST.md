@@ -1137,7 +1137,11 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 
 **Prestaties lijndienst en machinist (G15, `sj_lijn` en `sj_machinist`, `achievements.js`).** Ze gaan naar de bestuurder, in zijn eigen spel en zijn eigen prestaties. Passagiers en de conducteur krijgen ze niet. Test: `scripts/bijbaan_prestaties_test.mjs`.
 
-**De klok van M24 (G15, `missionwindow.js`).** De klok over de duifvlucht loopt in het spel van wie de missie speelt. Een gast heeft geen eigen klok; hij ziet de missie van de ander. Test: `scripts/missionwindow_test.mjs`.
+**M24 zonder klok (G33, besluit eigenaar 11-12).** M24 heeft geen tijdsdruk meer; de klok over de duifvlucht van G15 is weg. Wie de missie speelt, vliegt in zijn eigen spel; een gast ziet de missie van de ander.
+
+**Doorrit in M23 (G33, `missions_akte5.js` `skipAhead`).** Na 75 s rijden met de colonne bij elkaar springt de snackwagen naar een punt vóór het doel, achter een kort laadscherm. Alleen als de host in de snackwagen zit; wie in de wagen zit gaat mee, spelers die meedoen reizen met de groep mee, wie niet meedoet blijft staan. Test: `scripts/aiopts_sim_test.mjs` (etappeduur op de echte kaart).
+
+**Politiewapen oppakken (G33, `policedrop.js`).** Een neergeslagen agent laat één keer zijn dienstpistool vallen (niet in een scène of missie). Iedereen ziet het pistool en elke speler mag het oppakken, ook een gast (berichten `oppak` en `wapenop`); wie het pakt krijgt het wapen en een extra wanted-ster in zijn eigen spel, en het verdwijnt bij de anderen. Valt een speler weg, dan blijft het pistool liggen tot het na 2 minuten verloopt. Test: `scripts/policedrop_test.mjs`.
 
 **Kroketkoning in de Herenstraat (G15, `sidejob_snackbar.js`, `snackketen.js`).** Of de bijbaan Overlast bij de snackbar "jouw zaak" zegt, hangt af van de keten van de speler die de bijbaan doet (zijn eigen opslag). De keten van een medespeler telt niet. Test: `scripts/missie_snackbar_test.mjs`.
 

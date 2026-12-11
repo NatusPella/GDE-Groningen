@@ -88,7 +88,9 @@ import { startConvoy, spawnLimo, updateConvoy, convoyStatus, disposeConvoy } fro
 import { pointBeforeEnd, skipAheadDue } from './convoyrules.js'; // de doorrit van M23 (besluit eigenaar 11-12)
 import { roadPath, snapRoad } from './roadgraph.js';
 import { withTiles, tilesIn } from './tileplace.js';
-import { resetVehicle } from './safety.js';
+// resetVehicle komt van safety.js (die importeert missions.js zelf; zo geen importcyclus)
+let resetVehicle = () => {};
+export function setVehicleResetter(fn) { if (typeof fn === 'function') resetVehicle = fn; }
 import { enterChoice, updateChoice, closeChoice } from './stagechoice.js';
 import { enterRit, updateRit, leaveRit } from './stagerit.js';
 import { enterTiming, updateTiming, closeTiming, timingTag } from './stagetiming.js';
