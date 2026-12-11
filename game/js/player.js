@@ -52,6 +52,7 @@ import { isPassief } from './cooppvp.js';
 import { noteSeated } from './garageknown.js'; // instappen telt als ontdekt voor de garage (22-11)
 import { makeSputter, sputterStep } from './enginesputter.js'; // een beschadigde motor sputtert (22-11)
 import { stepWalkVelocity } from './footfeel.js'; // on-foot weight: ease into and out of the pace
+import { hoofdspeler } from './players.js'; // G49: de windopmerking alleen voor wie hier zelf fietst
 export { resolveBuildingCollisions };
 
 const BIKE_SPRINT_S = 2.5;
@@ -1184,7 +1185,7 @@ export class Player {
       const wt = world && world.weather;
       v.windAlong = wt ? windAlong(wt.windAngle, wt.windStrength, v.angle) : 0;
       // alleen voor wie hier zelf fietst: het lichaam van een gast (coopbestuur.js) rijdt ook hier, maar zijn opmerking hoort niet op dit scherm
-      if (world && world.player === this && typeof world.addMessage === 'function') {
+      if (world && hoofdspeler(world) === this && typeof world.addMessage === 'function') {
         const gag = localWindGag();
         const zin = stepWindGag(gag, { along: v.windAlong, speed: v.speed, dt, time: world.time, pedal: throttle > 0, quiet: !!world.uiPaused || isMissionActive() });
         if (zin) world.addMessage(zin, 4, { kind: 'reis', kicker: v.windAlong < 0 ? 'Tegenwind' : 'Wind mee', key: 'fietswind' });
