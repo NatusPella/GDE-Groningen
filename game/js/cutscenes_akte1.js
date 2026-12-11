@@ -14,7 +14,7 @@
 //   wide    a first establishing shot { from, to, look, fov, until: <line index> }
 //   earlyTurn seconds before a line the listeners already turn to its speaker (an over-the-shoulder camera stands behind the listener's facing: no drift over the axis)
 //   closeGap seconds the shot before the closing frame lasts at least (standard 1.0; 1.25 keeps it above the 1.2 s of CS-C14)
-//   solo    true: Tessa on her own (Tammo is elsewhere): he is hidden and gets no coverage (M21)
+//   solo    true: Tessa on her own (Tammo is elsewhere): he is hidden and gets no coverage (M21); 'tammo': Tammo on his own, Tessa hidden (h16-bankje)
 //   manual  true: no automatic coverage after the forced `shots` (a camera that follows a moving car)
 //   otsSplit true: a long line of a voice that is not in the scene is split in a tight and a wide over-the-shoulder of the same pair (no cut in front of the pair)
 //   noEnd   true: no closing crane shot on the last line (a short last line would leave the shot before it 1 s in view, CS-C14)
@@ -716,7 +716,7 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
   }
   const props = spec.props || {};
   const cues = [];
-  if (spec.solo) { cues.push({ t: 0, actor: 'tammo', hide: true }); meta.tammo.noauto = true; }
+  if (spec.solo) { const away = spec.solo === 'tammo' ? 'tessa' : 'tammo'; cues.push({ t: 0, actor: away, hide: true }); meta[away].noauto = true; }
   for (const o of spec.open || []) cues.push({ t: 0, ...o });
   for (const [id, c] of Object.entries(spec.cast || {})) if (c.carry) cues.push({ t: 0, actor: id, carry: c.carry });
 

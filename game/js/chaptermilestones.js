@@ -24,7 +24,7 @@ export const CHAPTER_MILESTONES = {
   13: { step: 'M11', text: 'Jelles koopboek in handen.' },
   14: { step: 'M20', text: 'De bal terug in Bourtange.' },
   15: { step: 'F2', text: 'Het luik zit erin: Tam & Tes.' },
-  16: { step: 'F5', text: 'De rij tot de Korenbeurs; de stille avond.' },
+  16: { step: 'F5', text: 'Het recept is van hen; de stille avond aan de kade.' },
 };
 
 // Hoogstens zoveel typische uren tussen twee opeenvolgende mijlpalen (bijbel: een mijlpaal per 2 tot 3 uur).

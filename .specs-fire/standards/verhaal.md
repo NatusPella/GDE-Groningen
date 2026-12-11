@@ -31,7 +31,7 @@ zomer en in de stem van de vaste cast; tekst is data (canon, script, build, spel
 4. **Spel**: `game/js/storytext.js` leest `game/storydata/script.json`;
    `game/js/storyarc.js` is de enige facade voor de rest van het spel (`:7`, `:16`).
 
-De data: 446 scènes, 3.653 regels in act 1 tot en met 6; 62 zijn stille appjes en 66 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de
+De data: 448 scènes, 3.678 regels in act 1 tot en met 6; 64 zijn stille appjes en 124 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
 1.390 andere gesproken regels hebben een opname, stand 21-11). Een regel zonder opname toont
 het spel als ondertitel met leestijd (`game/js/storytext.js:53`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
 letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 0019,
@@ -204,7 +204,7 @@ De kern (eigenaar, 21-11): twee net afgestudeerde vrienden zoeken een plekje in 
 - **Dialoogvorm** (`dialogueform.js`; `dialoogvorm_test`): `{ov}`, `{cut}`, `{pause}` per regel; zonder tag verandert niets.
 - **Toetsen op de tekst** (`dialogue_rhythm_test`, `introduction_test`, `story_spine_test`): ritme, introducties en de ruggengraat; de allowlists worden alleen korter.
 - **Reputatie, thuis en carrière-tour** (`reputation.js`, `homebase.js`, `careertour.js`): zuivere modellen met tests; de koppeling aan de wereld staat in [docs/VERHAAL-VERIFICATIE-21-11.md](../../docs/VERHAAL-VERIFICATIE-21-11.md).
-- **Beppe** (`beppe_boog.js`, `beppe_visit_rules.js`, `beppe_binnen.js`; `beppe_boog_test`, `beppe_visit_test`): haar huis is open na M01, ze overlijdt na M06 en de herinnering blijft; afgeleid uit de verhaalstand, geen migratie, binnen met een vaste kamercamera. Zie docs/BEPPE-HUIS-21-11.md.
+- **Beppe** (`beppe_boog.js`, `beppe_visit_rules.js`, `beppe_binnen.js`; `beppe_boog_test`, `beppe_visit_test`): haar huis is open na M01, ze overlijdt na M06 (het afscheid in Oudwoude, stap `h16-oudwoude`, staat direct na M06; canon eigenaar 11-12) en de herinnering blijft; afgeleid uit de verhaalstand, geen migratie, binnen met een vaste kamercamera. Zie docs/BEPPE-HUIS-21-11.md.
 - **Samen spelen:** iedereen is lokaal de hoofdpersoon die de stap nodig heeft en ziet de ander als partner-NPC; alles hierboven is per speler lokaal of scènetekst (zie docs/COOP-GAST.md).
 
 ## Kwaliteitsronde 0.70 (09-12, #1460)
@@ -231,7 +231,7 @@ De kern (eigenaar, 21-11): twee net afgestudeerde vrienden zoeken een plekje in 
 |---|---|
 | `docs/verhaal/nieuw/00-OVERZICHT.md:118` | T1 heet daar "Station Groningen → Winsum", met een losse rit naar Warffum erna (`:119`); `docs/verhaal/nieuw/09-script-akte2.md:225` en `game/js/storyarc_nieuw.js:338` zeggen allebei dat T1 naar Warffum gaat. |
 | `docs/verhaal/nieuw/00-OVERZICHT.md:80` | De totaalrij zegt nog "26 missies, 4 reisbeats" (het plan van vóór Deel 4, `:82`); de code heeft er 30 en 5 door Deel 4 (`docs/verhaal/nieuw/DEEL4.md:21-25`). |
-| `docs/verhaal/nieuw/07-TTS-RAMING.md:24` | 172 scènes en 1.164 uitingen voor de vijf akten; `game/storydata/script.json` telt er 446 en 3653 |
+| `docs/verhaal/nieuw/07-TTS-RAMING.md:24` | 172 scènes en 1.164 uitingen voor de vijf akten; `game/storydata/script.json` telt er 448 en 3678 |
 
 Opgelost op 25-10: de dubbele kermisdatum, "KEI-week" op vier plekken, Tessa's
 stemprofiel, en de verouderde `built`-comment.
@@ -241,3 +241,14 @@ stemprofiel, en de verouderde `built`-comment.
 - Klus- en verkenstappen die geen verhaal dragen zijn een vrije keuze (17 stappen); scènes die verhaal dragen blijven verplicht. Hoofdlijn ongeveer 30 uur, totaal ongeveer 58 uur.
 - Elke mijlpaal krijgt een hoofdstukkaart; recapkaart en verhaalstand tonen het hoofdstuk, niet de akte.
 - De terugkeerscène van fase 3 komt pas na M26.
+
+## Het slot en de epiloog (canon eigenaar 11-12, G43, #1460)
+
+Deze canon wint van oudere afspraken (zoals het bijna van 29-11 als enige moment).
+
+- **Beppe** overlijdt na M06: `h16-oudwoude` staat direct na M06 (`storyarc_nieuw.js`; `LEGACY` in `storylegacy.js` zet hem op M06). Mem en Jelle staan niet meer in Oudwoude. Daarna is ze een herinnering: thee uit haar pot (`h13-bankje`), Tante Aaltje geeft Tammo haar soeppan (`h15-jas`), en die pan staat in het slot op de plank boven het luik (F5, `h16-vrijdag`). Een save die al voorbij M06 is, telt het afscheid als gepasseerd (geen migratie).
+- **Het slot** blijft M26 (feest en ontknoping), gevolgd door drie reisstappen als speelbare tussenstukken: F3 *Het recept op papier* (Oma Trijntje schrijft het recept van 1953 op en geeft het officieel door; de wagen Tam & Tes is hun zaak), F4 *Foar mem, achteraan de rij* (Mem: het gaat om de snacks, niet om winnen; Jelles goedmaker is de vergunning, die hij zelf heeft gestempeld; hij blijft een eerlijke concurrent) en F5 *Een avond voor twee* (bij de wagen bij zonsondergang: een korte kus, ze worden een stel, droog). Geen keuzes.
+- **Romantiek:** de vrije kus (K) opent na F5 (`romancepace.js`: `kus-vrij`, `kus-stel`); de hand in Oudwoude is troost tussen vrienden. Test: `romance_pace_test`.
+- **De speelbare epiloog** (dag 29): `h16-vrijdag` (een gewone vrijdag op de Vismarkt met Berend, Henk, Veldkamp en Hoofdagent Wolthuis; Jelle opent zijn kraam aan de overkant) en `h16-bankje` (Tammo alleen op het laatste bankje bij Beppe's huis). Daarna E (finalekaart, aftiteling, vrij spel).
+- **Opnames:** de nieuwe regels staan als tekst zonder opname (`textOnly`) in `docs/verhaal/OPNAMELIJST.md`; de lijst per spreker staat in [docs/verhaal/TTS-NIEUW-11-12-einde.md](../../docs/verhaal/TTS-NIEUW-11-12-einde.md).
+- **Samen spelen:** de verhaalstappen zijn per speler (#429). F3 tot en met F5 en de epiloogstappen zijn reisstappen met een scène: ze spelen lokaal bij wie de stap speelt, en een gast ziet geen verhaalgesprek van een ander. Oudwoude, de finalekaart en de aftiteling blijven zoals ze waren (zie docs/COOP-GAST.md).

@@ -19,9 +19,9 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 const idx = (id) => STEPS.findIndex((s) => s.id === id);
 const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
 
-const NIEUW = ['h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude'];
-const LIJN = ['M07', 'M08', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'M04', 'h12-henk', 'M06', 'M11', 'M13', 'K3', 'M14', 'J2', 'W2', 'h13-bankje', 'T3', 'M16', 'A2', 'M17', 'M18', 'J5', 'M19', 'h14-perron', 'T4', 'M20', 'M21',
-  'F1', 'M22', 'h15-horloge', 'h15-jas', 'h15-brief', 'F2', 'M23', 'M24', 'M25', 'M26', 'F3', 'F4', 'F5', 'h16-oudwoude', 'E'];
+const NIEUW = ['h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude', 'h16-vrijdag', 'h16-bankje'];
+const LIJN = ['M07', 'M08', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'M04', 'h12-henk', 'M06', 'h16-oudwoude', 'M11', 'M13', 'K3', 'M14', 'J2', 'W2', 'h13-bankje', 'T3', 'M16', 'A2', 'M17', 'M18', 'J5', 'M19', 'h14-perron', 'T4', 'M20', 'M21',
+  'F1', 'M22', 'h15-horloge', 'h15-jas', 'h15-brief', 'F2', 'M23', 'M24', 'M25', 'M26', 'F3', 'F4', 'F5', 'h16-vrijdag', 'h16-bankje', 'E']; // canon eigenaar 11-12: Oudwoude volgt M06, de speelbare epiloog staat voor E
 
 // --- de volgorde van de lijn
 {
@@ -101,8 +101,8 @@ ok(mist === 0, 'de nieuwe stappen tellen als gedaan als de oude save er al voorb
 // --- vaste standen
 const migreert = (laatste) => chapterLineMigrate(stand(OUD.indexOf(laatste) + 1).done, [], stand(OUD.indexOf(laatste) + 1).mp).sort().join();
 ok(migreert('M03') === '', 'een oude save na M03 heeft van de lijn nog niets voorbij');
-ok(migreert('M06') === 'h12-henk,h12-hoving', 'na M06 (de kraak) tellen het plan bij Henk en het bezoek aan mevrouw Hoving als gedaan: ze waren al voorbij');
-ok(migreert('M08') === 'h12-henk,h12-hoving', 'na M08 zijn de inschrijving en de appjes van Mem nog niet voorbij (de eerste stap erna is nog niet gedaan)');
+ok(migreert('M06') === 'h12-henk,h12-hoving', 'na M06 (de kraak) tellen het plan bij Henk en het bezoek aan mevrouw Hoving als gedaan: ze waren al voorbij; het afscheid in Oudwoude (canon 11-12) komt nu');
+ok(migreert('M08') === 'h12-henk,h12-hoving,h16-oudwoude', 'na M08 zijn de inschrijving en de appjes van Mem nog niet voorbij (de eerste stap erna is nog niet gedaan)');
 ok(migreert('N10').includes('h11-mem') && migreert('N10').includes('h11-inschrijving'), 'na N10 (een stap na M08 in de oude volgorde) zijn de appjes van Mem en de inschrijving voorbij');
 ok(!migreert('M13').includes('K3') && !migreert('M14').includes('h13-bankje') && migreert('T3').includes('h13-bankje'), 'een activiteit blijft open tot een latere stap uit de oude volgorde gedaan is (K3 na M13, het bankje na T3)');
 {
@@ -112,7 +112,8 @@ ok(!migreert('M13').includes('K3') && !migreert('M14').includes('h13-bankje') &&
   ok(stepDone(idx('K3'), (x) => st.done.has(x), st.mp), 'een missie die vooruit gespeeld is maakt de activiteit ervoor moot (K3 na een vooruit gespeelde M14)');
 }
 ok(migreert('E').includes('h16-oudwoude') && migreert('E').includes('h15-brief'), 'een oude save aan het einde van het slot slaat het afscheid en de brief over (de oude herinnering geldt)');
-ok(!migreert('F5').includes('h16-oudwoude'), 'een oude save na de stille scène (F5) krijgt het afscheid in Oudwoude nog te spelen');
+ok(!migreert('M04').includes('h16-oudwoude') && migreert('F5').includes('h16-oudwoude'), 'het afscheid in Oudwoude volgt M06 (canon 11-12): een oude save voor M06 krijgt het nog, een save na het slot niet meer');
+ok(!migreert('F5').includes('h16-vrijdag') && migreert('E').includes('h16-vrijdag') && migreert('E').includes('h16-bankje'), 'de speelbare epiloog: een oude save na F5 speelt hem nog, een save na E slaat hem over');
 {
   const st = lezen(stand(OUD.indexOf('M12') + 1));
   const nx = volgende(st);

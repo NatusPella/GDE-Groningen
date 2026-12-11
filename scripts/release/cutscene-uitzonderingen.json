@@ -130,14 +130,14 @@
     {
       "cutscene": "F3",
       "regel": "CS-T04",
-      "reden": "Zeven sprekers: de soep in de keuken van Oma Trijntje brengt de twee families samen (Oma Trijntje en Beppe, Mem, Durk en Douwe met het duo); de verzoening van Groningers en Friezen is de scène zelf, ieder krijgt er één of twee korte regels. Terugbrengen naar drie zou een familie uit de keuken schrappen.",
-      "akkoord": "coördinator-voorstel G6 (#1460), nog niet door de eigenaar gezien"
+      "reden": "Zes sprekers: Oma Trijntje geeft het recept officieel door en Mem, Durk en Douwe zijn getuige; dat beide families aan tafel zitten als het recept van het duo wordt, is de inhoud van de scène (canon 11-12). Ieder krijgt één of twee korte regels.",
+      "akkoord": "G43 verhaaleinde (#1460, voorstel van de agent op de canon van de eigenaar van 11-12; verhaal-lead kan hem intrekken)"
     },
     {
       "cutscene": "h16-oudwoude",
       "regel": "CS-T04",
-      "reden": "Zeven sprekers: het afscheid van de moeder van Tante Aaltje in Oudwoude, waar de hele familielijn (Tante Aaltje, Oma Trijntje, Mem, Jelle, Beppe) samen staat en ieder één herinnering of zin zegt; het samenkomen van de familie is de inhoud. Iemand weglaten zou iemand van het afscheid uitsluiten.",
-      "akkoord": "coördinator-voorstel G6 (#1460), nog niet door de eigenaar gezien"
+      "reden": "Vijf stemmen: het afscheid in Oudwoude met Tante Aaltje, Oma Trijntje, het duo en Beppe als herinnering (montage). Mem en Jelle staan er sinds de canon van 11-12 niet meer; wie overblijft is de familie, en iemand weglaten zou iemand van het afscheid uitsluiten.",
+      "akkoord": "G43 verhaaleinde (#1460, voorstel van de agent op de canon van de eigenaar van 11-12; verhaal-lead kan hem intrekken)"
     },
     {
       "cutscene": "M26.outro",
@@ -180,6 +180,18 @@
       "regel": "CS-T03",
       "reden": "Radio-uitzending van Rikus: een presentator leest achter elkaar korte berichten voor, er is geen gesprekspartner die kan reageren; Tammo en Tessa luisteren en reageren tussen de blokken.",
       "akkoord": "G28 kwaliteitsronde 0.70 (#1146, voorstel van de agent; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "F4",
+      "regel": "CS-T04",
+      "reden": "Vijf sprekers: Jelle achteraan de rij met Mem, Durk en het duo. Mem brengt Jelle bij (canon 11-12) en de tweeling hoort bij hem; de scène is de verzoening van de hele familie Terpstra met Tam & Tes.",
+      "akkoord": "G43 verhaaleinde (#1460, voorstel van de agent op de canon van de eigenaar van 11-12; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "h16-vrijdag",
+      "regel": "CS-T04",
+      "reden": "Zeven sprekers: de speelbare epiloog is een gewone vrijdag aan het luik, waar bekende gezichten één voor één langskomen voor een eierbal (canon 11-12). Elke klant zegt één of twee korte regels; de rij is de inhoud.",
+      "akkoord": "G43 verhaaleinde (#1460, voorstel van de agent op de canon van de eigenaar van 11-12; verhaal-lead kan hem intrekken)"
     }
   ]
 }

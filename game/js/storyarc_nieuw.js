@@ -520,6 +520,11 @@ export const STEPS = [
     homeScene: { id: 'M06.0', big: 'Wachten tot middernacht…' },
     story: { intro: ['M06.1'], outro: null, replay: ['M06.4'] }, scenes: ['M06.0', 'M06.1', 'M06.2', 'M06.3', 'M06.4'],
     lead: ['A', 'Vannacht om twaalf uur: de bal pakken. Tot die tijd wachten we thuis.'] }),
+  // the farewell (#1397; canon eigenaar 11-12): Beppe passes away in the night after M06; the funeral in Oudwoude is a cutscene only (oudwoude.js).
+  // From here on her house is a memory (beppe_boog_rules.js STEP.death); h13-bankje and h15-jas play in that memory phase. The scene after the
+  // credits (h16-oudwoude.2, Jelle's letter) keeps its place behind the epilogue (story.js queueNaCredits).
+  A('h16-oudwoude', 'kop', 'Afscheid van Beppe', { type: 'afscheid', scene: 'h16-oudwoude' }, { built: true, added: true, scenes: ['h16-oudwoude', 'h16-oudwoude.2'],
+    lead: ['T', 'Tante Aaltje belde. Beppe is vannacht rustig ingeslapen, er lag een briefje op haar tafel. We gaan naar Oudwoude.'] }),
   M('M11', 'romp', 'Geleend van de Friezen', 'skutsje', { built: true, reward: 1300, loopbanen: ['water'],
     // the def of the old arc is replaced by the coast mission (missions_nieuw.js kustDef); the scenes M11.2-M11.7 are stages of it
     story: {
@@ -543,8 +548,8 @@ export const STEPS = [
     lead: ['A', "Loonbedrijf Hooiland in het Oldambt zoekt een chauffeur voor de trekker: tien hooibalen op een wagen, door de bochten zonder er één te verliezen. Twee ritten, en het levert wat benzinegeld op."],
     done: ['T', "Alle balen heel gebleven. Ik had niet verwacht dat een trekker zo rustig kan voelen."] }),
   A('W2', 'staart', 'Verkocht, zegt het bord', { type: 'reis', to: 'het havenhuis in Delfzijl', at: [53.3330, 6.9180], r: 400, scene: 'W2' }, { built: true, added: true, scenes: ['W2'], lead: ['A', 'Aan de kade in Delfzijl staat een havenhuis te koop. Durk hangt er een nieuw bord op. Wie een pand wil beheren, moet eerst lezen wat er op het papier staat.'] }),
-  // Beppe's bench (hint 6, #1397): light, no drama; she lives until the slot
-  A('h13-bankje', 'staart', "Beppe's bankje", { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h13-bankje' }, { built: true, added: true, scenes: ['h13-bankje'], lead: ['T', 'Beppe belde: of we langskomen voor thee. Het is rustig in de tuin, zegt ze.'] }),
+  // Beppe's bench (#1397, canon 11-12): after Oudwoude; tea from her pot, too strong, and the hint she left behind
+  A('h13-bankje', 'staart', "Beppe's bankje", { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h13-bankje' }, { built: true, added: true, scenes: ['h13-bankje'], lead: ['A', "Ik wil even naar Beppe's tuin. Thee zetten, uit haar pot. Jij hoeft niks te zeggen."] }),
   A('T3', 'staart', 'De trein naar Winschoten', { type: 'reis', to: 'Winschoten', at: [53.1444, 7.0356], r: 400, scene: 'T3', from: 4 }, { built: true, scenes: ['T3'],
     lead: ['A', 'Van Delfzijl met de trein naar Winschoten. Jelle geeft de juryleden daar op de kermis een proeverij.'] }),
   A('h13y-kermis', 'staart', 'De draaimolen draait door', { type: 'sideJob', job: 'kermisdraai', rounds: 3 }, { built: true, added: true,
@@ -587,7 +592,8 @@ export const STEPS = [
   M('M21', 'zuid', 'Iedereen heeft een rode auto gezien', 'fjord', { built: true, reward: 1100, player: 'anita', solo: true,
     story: { intro: ['M21.1'], outro: null, replay: ['M21.5'] }, scenes: ['M21.1', 'M21.2', 'M21.3', 'M21.4', 'M21.5', 'M21.6'],
     lead: ['A', 'De Escapade staat op een goederentrein richting Ljouwert. Ik haal hem terug. Alleen.'] }),
-  // het slot (verhaal-eind, 21-11): de wagen ontdekken en samen bouwen (F1, F2), de verzoening, Jelle achteraan de rij en de eerste avond als stel (F3 tot en met F5), de kaart (F6, na M30);
+  // het slot (verhaal-eind, 21-11; canon eigenaar 11-12): de wagen ontdekken en samen bouwen (F1, F2), Oma's recept op papier (F3), Jelle en Mem achteraan de rij (F4),
+  // het stel bij de wagen bij zonsondergang (F5), de speelbare epiloog (h16-vrijdag, h16-bankje), de kaart (F6, na M30);
   // activiteiten zonder beloning, met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS)
   A('F1', 'ontzet', 'Een wagen langs de weg', { type: 'reis', to: 'een zandweg bij Zuidhorn', at: [53.2490, 6.4150], r: 500, scene: 'F1' }, { built: true, added: true, scenes: ['F1'], lead: ['A', 'Langs een zandweg bij Zuidhorn staat een aanhanger met een luik en een bordje: te koop. Ik wil hem zien. Even.'] }),
   M('M22', 'ontzet', 'Een luik erin', 'luik', { built: true, reward: 500, loopbanen: ['race'],
@@ -597,7 +603,7 @@ export const STEPS = [
   A('h15-horloge', 'ontzet', 'Een horloge terug', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'h15-horloge' }, { built: true, added: true, player: 'anita', scenes: ['h15-horloge'], lead: ['T', 'Ik ben even bij Henk. Ik heb het luik betaald met iets van mijn opa. Zeg het niet.'] }),
   // u40 (29-11): H15 speelbaar gemaakt met bijbaanrondes (storyarc_u40_h5h9h15.js)
   ...U40_H15_A,
-  A('h15-jas', 'ontzet', 'Een nieuwe jas', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h15-jas' }, { built: true, added: true, scenes: ['h15-jas'], lead: ['A', 'Ik ga mee naar Beppe, maar zij wil jou even alleen spreken. Ik blijf zolang bij de duiven.'] }),
+  A('h15-jas', 'ontzet', "Beppe's soeppan", { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h15-jas' }, { built: true, added: true, scenes: ['h15-jas'], lead: ['A', "Tante Aaltje ruimt Beppe's huis op. Ze vroeg naar jou. Ik ga mee en blijf bij de duiven."] }),
   ...U40_H15_B,
   A('h15-brief', 'ontzet', 'Post voor de heer en mevrouw', { type: 'home' }, { built: true, added: true, scenes: ['h15-brief'], lead: ['A', 'Er ligt post van de Commissie op de mat. Aan jullie allebei, staat er. Even naar huis.'], homeScene: { id: 'h15-brief', big: 'Post voor de heer en mevrouw', clock: 19.5, variant: 'brief' } }),
   ...U40_H15_C,
@@ -620,12 +626,15 @@ export const STEPS = [
   M('M26', 'ontzet', 'Ontzet, net als in 1672', 'ontzet', { built: true, reward: 4000,
     story: { intro: ['M26.1', 'M26.2'], outro: ['M26.18', 'M26.7', 'M26.17', 'M26.8'], replay: ['M26.9'] }, scenes: ['M26.1', 'M26.2', 'M26.3', 'M26.14', 'M26.15', 'M26.16', 'M26.4', 'M26.5', 'M26.6', 'M26.10', 'M26.11', 'M26.12', 'M26.13', 'M26.18', 'M26.7', 'M26.17', 'M26.8', 'M26.9'],
     lead: ['A', 'De Grote Markt, het Gronings Ontzet. Win met de beste eierbal, hou de kraam heel en houd Jelle voor drie uur bij de notaris vandaan.'] }),
-  A('F3', 'ontzet', 'Soep en eierbal', { type: 'reis', to: 'de Noorderhaven', at: [53.2250, 6.5610], r: 250, scene: 'F3' }, { built: true, added: true, scenes: ['F3'], lead: ['T', 'Oma Trijntje en Beppe in één keuken aan de Noorderhaven, met Mem erbij. Neem brood mee en blijf kalm.'] }),
+  A('F3', 'ontzet', 'Het recept op papier', { type: 'reis', to: 'de Noorderhaven', at: [53.2250, 6.5610], r: 250, scene: 'F3' }, { built: true, added: true, scenes: ['F3'], lead: ['A', 'Oma belde. Of we naar haar keuken komen, allebei, met een pen. Mem is er ook.'] }),
   A('F4', 'ontzet', 'Foar mem, achteraan de rij', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F4' }, { built: true, added: true, scenes: ['F4'], lead: ['A', 'Ochtend bij de Vismarkt: het luik is open, de rij staat er al. En achteraan staat iemand die we kennen.'] }),
   A('F5', 'ontzet', 'Een avond voor twee', { type: 'reis', to: 'de kade aan de Noorderhaven', at: [53.2268, 6.5590], r: 250, scene: 'F5' }, { built: true, added: true, scenes: ['F5'], lead: ['T', 'Vanavond aan de Noorderhaven. Ik heb een deken en twee eierballen. Zeg maar niks.'] }),
-  // the farewell (#1397): Beppe passes away after the slot; the funeral in Oudwoude is a cutscene only (oudwoude.js), the credits roll behind the epilogue
-  A('h16-oudwoude', 'ontzet', 'Afscheid van Beppe', { type: 'afscheid', scene: 'h16-oudwoude' }, { built: true, added: true, scenes: ['h16-oudwoude', 'h16-oudwoude.2'],
-    lead: ['T', 'Tante Aaltje belde. Beppe is vannacht rustig ingeslapen, er lag een briefje op haar tafel. We gaan naar Oudwoude.'] }),
+  // the playable epilogue (canon eigenaar 11-12): an ordinary summer day two weeks later. The van is open on the Vismarkt and people the player knows come by
+  // (h16-vrijdag); then Tammo drives to the last bench of Grunn at Beppe's house (h16-bankje). E then plays the finale card and the credits; after that the world is free.
+  A('h16-vrijdag', 'ontzet', 'Een gewone vrijdag', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'h16-vrijdag' }, { built: true, added: true, scenes: ['h16-vrijdag'],
+    lead: ['A', 'Gewone vrijdag. Het luik moet om elf uur open op de Vismarkt, en jij hebt de sleutel.'] }),
+  A('h16-bankje', 'ontzet', 'Het laatste bankje', { type: 'reis', to: "het bankje bij Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h16-bankje' }, { built: true, added: true, player: 'tammo', scenes: ['h16-bankje'],
+    lead: ['T', "Ik rij nog even naar de westgrens, naar het bankje van Beppe. Voor het donker ben ik terug."] }),
   A('E', 'ontzet', 'Epiloog en slot', { type: 'epilogue' }, { built: true, scenes: ['E1', 'E2', 'E3'] }),
 
   // --- Deel 4: Nazomer (Loppersum en Bourtange, ma 14 - za 19 september), after the finale card ------------------
@@ -758,19 +767,21 @@ export const CLUES = [
   { step: 'h11-inschrijving', kind: 'clue', title: 'Ingeschreven', text: 'Jelle stempelde hun inschrijving voor de Snackprijs zelf, met een kleine zucht. Zonder wagen vervalt de inschrijving.' },
   { step: 'h12-hoving', kind: 'clue', title: 'Onder het doek', text: 'De Gouden Eierbal staat onder een doek in het museum. Mevrouw Hoving gaat met Jelles trein op reis. Wie de bal bewaart, tekent de uitslag.' },
   { step: 'h12-henk', kind: 'hart', title: 'De ladder en de plattegrond', text: 'Henk Pol, de zwager van Berend, bouwt het plan. Tammo houdt de ladder, Tessa leest de plattegrond. Eén koekje.' },
-  { step: 'h13-bankje', kind: 'hart', title: 'Zeg het niet te laat', text: 'Beppe op haar bankje, alleen tegen Tammo: "Zeg het niet te laat, jonge. Ik heb tijd, maar niet eindeloos."' },
+  { step: 'h13-bankje', kind: 'hart', title: 'Zeg het niet te laat', text: "Thee uit de pot van Beppe op haar bankje, te sterk, zoals zij hem zette. Tammo weet nog wat ze zei: \"Zeg het niet te laat.\" Wat, zei ze er niet bij." },
   { step: 'h14-perron', kind: 'hart', title: 'Een minuut te laat', text: 'Op het perron van Veendam hield ze een kaartje van een koe tegen het raam: "Waar ben je?" Hij kwam een minuut te laat. Ze appten: hier, en: morgen.' },
   { step: 'h15-horloge', kind: 'hart', title: 'Een horloge terug', text: 'Tessa kocht het horloge van Tammo\'s opa stiekem terug bij Sjabbe. Ze zei dat hij het niet moest horen.' },
-  { step: 'h15-jas', kind: 'hart', title: 'Een jas voor een feest', text: 'Beppe kocht een jas voor een feest. Ze zei: zeg het maar niet. Tessa mocht het niet horen.' },
+  { step: 'h15-jas', kind: 'hart', title: 'De soeppan', text: "Tante Aaltje gaf Tammo de soeppan van Beppe: \"als hij ergens kookt\". Tessa zegt dat hij past op de plank boven het luik." },
   { step: 'h15-brief', kind: 'clue', title: 'De heer en mevrouw Wierenga-Mulder', text: 'Jelle stuurde een brief aan "de heer en mevrouw Wierenga-Mulder": hij denkt dat ze getrouwd zijn. Bezwaartermijn: zes weken, helaas drie dagen.' },
-  { step: 'h16-oudwoude', kind: 'hart', title: 'Houd elkaar vast', text: 'In Oudwoude stonden ze bij Beppe\'s graf en hielden elkaars hand vast. Op haar tafel lag een briefje: "Houd elkaar vast. – B." Tammo zei: "Dag, beppe."' },
+  { step: 'h16-oudwoude', kind: 'hart', title: 'Houd elkaar vast', text: "Beppe ging 's nachts, rustig. In Oudwoude pakte Tessa zijn hand en hij liet niet los. Op haar tafel lag een briefje: \"Houd elkaar vast. – B.\" Tammo zei: \"Dag, beppe.\"" },
   // het slot (F1 tot en met F6): wat het logboek erbij weet; de wagen heeft hier nog geen naam (die staat pas op het luik van M22)
   { step: 'F1', kind: 'hart', title: 'Een bierviltje met een luik', text: 'Tessa tekende twaalf dagen geleden een snackwagen op een bierviltje en zei dat het een tekening was. Langs een zandweg bij Zuidhorn stond het luik, aan een hek. Het komt in de Escapade.' },
   { step: 'F2', kind: 'hart', title: 'Smaken en rijden', text: 'Tessa kan de eierbal laten smaken, Tammo kan de wagen laten rijden. Alleen kunnen ze het allebei niet. Dus blijven ze bij elkaar.' },
-  { step: 'F3', kind: 'clue', title: 'Soep met een eierbal', text: 'Oma Trijntje (Gronings) en Beppe (Fries) stonden in één keuken, met Mem, Durk en Douwe erbij. Het menu is soep met een eierbal: één kom, twee oma\'s. Grunn en Fryslân zijn verzoend. Op de kaart van de wagen staan nu twee eierballen: Oma\'s recept en De Gerda, naar Mem.' },
-  { step: 'F4', kind: 'clue', title: 'Achteraan de rij', text: 'Jelle stond zonder limo achteraan de rij en trok zijn eigen vergunning in. Mem zei: "Ik zei niet mogen. Ik zei: ik heb er genoeg." De mosterd van 1953 kost een euro vijftig.' },
-  { step: 'F5', kind: 'hart', title: 'Een avond voor twee', text: 'Opa\'s horloge lag in zijn pet, haar handschoen weer in haar zak. De koeienbel hing aan het luik en de duif draaide rondjes. Meer woorden waren er niet.' },
-  { step: 'F5', kind: 'hart', title: 'Vijf woorden', text: '"Ik wil bij jou blijven." "Dat bedoelde ik ook." Het duurde vijf jaar. Kon minder. Kon veel minder.' },
+  { step: 'F3', kind: 'clue', title: 'Het recept op papier', text: "Oma Trijntje schreef het recept van 1953 voor het eerst op en liet Tammo en Tessa allebei tekenen, met Durk en Douwe als getuigen. De wagen en het recept zijn van hen: Tam & Tes is een zaak. Op de kaart staan twee eierballen: het recept van Oma en De Gerda, naar Mem." },
+  { step: 'F4', kind: 'clue', title: 'Achteraan de rij', text: "Jelle stond zonder limo achteraan de rij. Mem zei: \"Het gaat om de snacks, jonge. Niet om winnen.\" Hij bracht haar mosterd van 1953 en hun vergunning voor de Vismarkt, zelf gestempeld, zonder bezwaartermijn. Volgende zomer staat hij aan de overkant. Eerlijk." },
+  { step: 'F5', kind: 'hart', title: 'Een avond voor twee', text: "Zonsondergang aan de kade. De soeppan van Beppe op de plank boven het luik, het horloge van opa in zijn pet, haar handschoen weer in haar zak. De koeienbel hing aan het luik en de duif draaide rondjes." },
+  { step: 'F5', kind: 'hart', title: 'Vijf woorden', text: "\"Ik wil bij jou blijven.\" \"Dat bedoelde ik ook.\" Een kus, kort. \"Zijn we nu een stel?\" \"Een stel met een wagen.\" Kon minder. Kon veel minder." },
+  { step: 'h16-vrijdag', kind: 'clue', title: 'Een gewone vrijdag', text: "Twee weken later. Het luik gaat om elf uur open. Berend eet in plaats van te proeven, Henk hoort het luik piepen en Hoofdagent Wolthuis vindt de vergunning in orde. Aan de overkant is Jelle twintig cent goedkoper." },
+  { step: 'h16-bankje', kind: 'hart', title: 'Het laatste bankje', text: "Tammo bracht Beppe twee eierballen, op het laatste bankje van Grunn. \"We zijn samen. Je wist het al.\" De duif mocht er een." },
   { step: 'F6', kind: 'clue', title: 'Eenenveertig tegen één', text: 'Op de kaart van de provincie staan eenenveertig rode stippen voor Us Mem Snacks en één blauwe voor de Vismarkt. Jelle belde: wedstrijd. Alles blijft open.' },
 ];
 // the u40 steps (29-11) of H5, H9 and H15; an import is hoisted, so it sits down here and does not shift the line references of the specs

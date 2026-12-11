@@ -25,10 +25,10 @@ const set = (...ids) => new Set(ids);
 const visits = (k) => Array.from({ length: k }, (_, i) => MARK.visit(i + 1));
 
 // --- de plekken in de verhaalketen -------------------------------------------------------------------
-// 28-11 (#1397): Beppe leeft door tot het slot; het overlijden valt op de stap h16-oudwoude (de begrafenis in Oudwoude, alleen een scène)
+// canon eigenaar 11-12: Beppe is na M06 overleden; het overlijden valt op de stap h16-oudwoude (de begrafenis in Oudwoude, alleen een scène), direct na M06
 ok(idx(STEP.unlock) >= 0 && idx(STEP.nudge1) > idx(STEP.unlock) && idx(STEP.nudge2) > idx(STEP.nudge1) && idx(STEP.death) > idx(STEP.nudge2), 'ontgrendelen < wenk < tweede wenk < overlijden, in de volgorde van het verhaal');
-ok(STEP.death === 'h16-oudwoude' && STEPS[idx(STEP.death)].goal.type === 'afscheid' && STEPS[idx(STEP.death) - 1].id === 'F5' && STEPS[idx(STEP.death) + 1].id === 'E', 'het overlijden valt na de stille scène (F5) en voor de epiloog (E), niet meer na M06');
-ok(STEPS[idx(STEP.death)].part === 'ontzet', 'het overlijden hoort bij het slot');
+ok(STEP.death === 'h16-oudwoude' && STEPS[idx(STEP.death)].goal.type === 'afscheid' && STEPS[idx(STEP.death) - 1].id === 'M06', 'het overlijden valt direct na M06 (canon eigenaar 11-12), niet meer na het slot');
+ok(STEPS[idx(STEP.death)].part === STEPS[idx('M06')].part && idx(STEP.death) < idx('F3') && idx(STEP.death) < idx('h13-bankje') && idx(STEP.death) < idx('h15-jas'), 'het overlijden staat bij M06, vóór het bankje, de soeppan en het slot');
 ok(ECHOES.every((e) => idx(e.step) > idx(STEP.death)), 'de echo\'s komen na het overlijden in het verhaal');
 
 ok(MAX_ALIVE_VISITS === 3, 'het aantal bezoekmerken dat voor de begroeting telt is ongewijzigd (ze is er nu tot het slot, niet meer voor twee of drie bezoeken)');
@@ -40,9 +40,9 @@ ok(MAX_ALIVE_VISITS === 3, 'het aantal bezoekmerken dat voor de begroeting telt 
   ok(arcPhase(snapTo('M01'), set()) === 'levend', 'na M01: Beppe leeft, het huis is open');
   ok(arcPhase(snapTo('M05'), set()) === 'levend', 'M05: levend');
   ok(arcPhase(snapTo('M06'), set()) === 'levend', 'M06 klaar maar nooit bij haar geweest: ze leeft nog');
-  ok(arcPhase(snapTo('M06'), set(MARK.first, ...visits(2))) === 'levend', 'M06 klaar, kennismaking en twee bezoeken: ze leeft nog (het overlijden is naar het slot verhuisd)');
+  ok(arcPhase(snapTo('M06'), set(MARK.first, ...visits(2))) === 'levend', 'M06 klaar, kennismaking en twee bezoeken: ze leeft nog tot het afscheid in Oudwoude gespeeld is');
   ok(arcPhase(snapTo('M04'), set(MARK.first, ...visits(MAX_VISIT_MARKS))) === 'levend', 'hoe vaak je ook komt: nog levend');
-  ok(arcPhase(snapTo('M20'), set(MARK.first, ...visits(3))) === 'levend' && arcPhase(snapTo('M26'), set()) === 'levend' && arcPhase(snapTo('F5'), set()) === 'levend', 'tot en met de stille scène (F5) leeft ze, wat er ook gebeurde');
+  ok(arcPhase(snapTo('M20'), set(MARK.first, ...visits(3))) === 'herinnering' && arcPhase(snapTo('M26'), set()) === 'herinnering' && arcPhase(snapTo('F5'), set()) === 'herinnering', 'na Oudwoude (M06) is ze een herinnering, in het slot ook: de soeppan staat in de wagen');
   ok(arcPhase(snapTo('h16-oudwoude'), set()) === 'herinnering', 'na het afscheid in Oudwoude: de herinnering');
   ok(arcPhase(snapTo('E'), set()) === 'herinnering' && arcPhase(snapTo('M27'), set()) === 'herinnering', 'in de epiloog en de nazomer: de herinnering');
   // een oude save: geen merken, ver voorbij het overlijden
