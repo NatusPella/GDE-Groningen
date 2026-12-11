@@ -18,11 +18,10 @@ import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
 import { hoofdspeler } from './players.js';
 import { districtName } from './bezitnews.js';
-import { MOBILE_SPOTS, renovationCost } from './business.js';
+import { renovationCost } from './business.js';
 import { lastReportLine } from './holdingreport.js';
 import { renderSnackPanel } from './snackui.js';
 import { renderClubPanel } from './clubui.js';   // het tabblad Club: clubaandelen en sponsors van de voetbalcarrière (#1113)
-import { SPECIES, herdOffers, herdSellValue, herdsOf } from './livestock.js';
 import { icoon } from './icons.js';
 import { setLayer } from './mapfilters.js';
 import { sectionCard, missReason, holdingButton, statusChip } from './holdingcards.js';
@@ -139,23 +138,6 @@ export function summaryHtml({ bezit, farm, money = 0, day = 0, news = null, chai
     chainsHtml(chains, money) + marketHtml(board, products) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
 }
 
-// ---- Vee (#1101): kuddes op je weilanden, een kudde kopen (past op de grootte van het perceel) of verkopen; per speler (#429) ----
-const MAX_VEE_ROWS = 12;
-export function veeHtml(bezit, rows, money = 0) {
-  const weiden = rows.filter((r) => r.kind === 'w' && !((bezit.parcels[r.id] || {}).lg));
-  const kuddes = weiden.filter((r) => r.herd);
-  const vrij = weiden.filter((r) => !r.herd && herdOffers(bezit, r.id).length);
-  const herds = herdsOf(bezit);
-  const kudde = kuddes.map((r) => `<div class="bd-rij" data-vee="${esc(r.id)}"><span class="bd-naam"><b>${esc(r.name)}</b><span class="bd-feiten"><span>${SPECIES[r.herd.sp].naam}</span><span>${r.herd.n} ${r.herd.n === 1 ? 'dier' : 'dieren'}</span>${r.herd.sick > 0 ? '<span class="bz-zwak">Ziek: dierenarts nodig</span>' : '<span>Gezond</span>'}</span></span>` +
-    `<span class="bd-acties">${askOr('verkoop-vee', r.id, `Verkopen · ${euro(herdSellValue(herds[r.id]))}`, 'Zeker?')}</span></div>`).join('');
-  const aanbod = vrij.slice(0, MAX_VEE_ROWS).map((r) => `<div class="bd-rij" data-vee-vrij="${esc(r.id)}"><span class="bd-naam"><b>${esc(r.name)}</b><span class="bd-feiten"><span>${ha(r.ha)} ha weiland</span><span>nog geen vee</span></span></span><span class="bd-acties">` +
-    herdOffers(bezit, r.id, money).map((o) => buyAsk('koop-vee', `${r.id}|${o.sp}`, `${o.naam} · ${o.n} · ${euro(o.cost)}`, o.cost, money, ` data-sp="${o.sp}"`)).join(' ') + '</span></div>').join('');
-  const leeg = !weiden.length ? emptyState('koe', 'Nog geen vee', 'Vee loopt op een weiland van jou.', ['boerderij:tekoop', 'Koop een weiland'], 'vee')
-    : !kuddes.length && !vrij.length ? '<p class="mut">Je weilanden zijn te klein voor vee.</p>' : '';
-  const meer = vrij.length > MAX_VEE_ROWS ? `<p class="mut">En nog ${vrij.length - MAX_VEE_ROWS} weilanden zonder vee.</p>` : '';
-  return sectionCard('vee', 'koe', 'Vee', `${leeg}${kudde}${aanbod}${meer}`, { count: kuddes.length || null });
-}
-
 // ---- Nieuws van het land (bezitnews.js): hoogstens vijf regels, de buurman met een keuze en de trekkertrek ----
 export function newsHtml(news) {
   if (!news) return '';
@@ -214,41 +196,6 @@ export function marketHtml(board, products = []) {
     { info: 'Wat je levert drukt de prijs in die streek (3% per 1.000 kg, herstel 25% per dag): spreid je leveringen.' });
 }
 
-// ---- Bedrijven ----
-export function businessesHtml({ money = 0, mine = [], near = [], day = 0, mobile = [], mobileOffers = [], homes = [] } = {}) {
-  if (!branchOpen('business')) return locked('business');
-  const mineHtml = mine.length ? mine.map((m) => {
-    const b = m.biz;
-    return `<div class="bd-rij" data-osm="${m.osm}"><span class="bd-naam"><b>${esc(m.kind.type)} bij ${esc(m.place)}</b><span class="bd-feiten"><span>onderhoud ${Math.round(b.q)}%</span><span>waarde ${euro(Math.round(b.p))}</span>${b.cls === 'rent' && b.type === 'woning' ? `<span>${esc((L.rentView(b, day) || {}).text || '')}</span>` : ''}</span></span>` +
-      `<span class="bd-acties">${renoBtn('reno', m.osm, b, money)} ${askOr('verkoop-pand', m.osm, `Verkoop ${euro(P.sellValue(b.p))}`, 'Zeker?')}</span></div>`;
-  }).join('') : '<p class="mut">Nog geen bedrijf. Koop hieronder een pand in de buurt.</p>';
-  const nearHtml = near.length ? near.map((o) => `<div class="bd-rij" data-osm="${o.osm}"><span class="bd-naam"><b>${esc(o.kind.type)} bij ${esc(o.town.name)}</b><span class="bd-feiten"><span>${Math.round(o.row.m2)} m2</span><span>${o.dist} m</span>${o.forSale ? `<span>${euro(o.price)}</span>` : `<span>${esc(o.reason)}</span>`}</span></span>` +
-    `<span class="bd-acties">${o.mine ? '' : o.forSale ? buyAsk('koop-pand', o.osm, `Koop ${euro(o.price)}`, o.price, money) : ''}</span></div>`).join('') : '<p class="mut">Er staan geen koopbare bedrijfspanden binnen 250 meter van je.</p>';
-  return sectionCard('bedrijven', 'winkel', 'Jouw bedrijven', mineHtml, { count: mine.length, info: 'Een winkel levert elke speldag omzet, ook als je er niet bent. Monumenten, ziekenhuizen, politie en verhaalgebouwen blijven van de wereld.' }) +
-    snackVerwijsHtml(mobile) + sectionCard('buurt', 'gebouw', 'In de buurt', nearHtml, { count: near.length || null }) + homesHtml(homes, money) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
-}
-
-// ---- de snackwagen (id frietwagen; business.js, mobiel bedrijf): kopen, standplaats kiezen, verkopen ----
-export function mobileHtml(mobile = [], offers = [], money = 0, day = 0) {
-  const own = mobile.map((m) => `<div class="bd-rij" data-mobile="${esc(m.id)}"><span class="bd-naam"><b>${esc(m.def.label)}</b><span class="bd-feiten"><span>${esc(m.spotLabel)}</span><span>onderhoud ${Math.round(m.biz.q)}%</span><span>waarde ${euro(m.value)}</span>${m.forecast ? `<span>ongeveer ${euro(m.forecast.revenue)} omzet per dag</span>` : ''}</span><small class="mut">${esc(m.def.story)}</small></span>` +
-    `<span class="bd-acties">${Object.keys(MOBILE_SPOTS).map((k) => (k === m.spot ? statusChip(MOBILE_SPOTS[k].label, ` data-spot="${esc(k)}" aria-current="true"`) : btn('plek', esc(MOBILE_SPOTS[k].label), ` data-id="${esc(m.id)}" data-spot="${esc(k)}"`))).join(' ')} ${renoBtn('reno-mobiel', m.id, m.biz, money)} ${askOr('verkoop-mobiel', m.id, `Verkoop ${euro(Math.round((m.biz.p * 0.75) / 5) * 5)}`, 'Zeker?')}</span></div>`).join('');
-  const shop = offers.map((o) => `<div class="bd-rij" data-offer="${esc(o.id)}"><span class="bd-naam"><b>${esc(o.label)} te koop</b><span class="bd-feiten"><span>${euro(o.price)}</span><span>geen pand nodig: je kiest zelf de standplaats</span></span><small class="mut">${esc(o.story)}</small></span><span class="bd-acties">${askOr('koop-mobiel', o.id, `Koop ${euro(o.price)}`, `Voor ${euro(o.price)}?`, '', missReason(money, o.price) || false)}</span></div>`).join('');
-  return sectionCard('snack', 'burger', 'Snackwagen', `${own}${shop}`);
-}
-
-// De snackwagen koop en beheer je op het tabblad Snackwagen; hier alleen een verwijzing, zodat dezelfde Koop-knop niet op twee plekken staat (#1250).
-export function snackVerwijsHtml(mobile = []) {
-  return sectionCard('snack', 'burger', 'Snackwagen', `<p class="mut" data-verwijs="snack">${mobile.length ? 'Je snackwagen draait.' : 'Je hebt nog geen snackwagen.'} Kopen, standplaats en menu staan op het tabblad Snackwagen.</p>`);
-}
-
-// ---- woningen in de buurt (housing.js): kopen, verhuren (automatisch) en verkopen ----
-export function homesHtml(homes = [], money = 0) {
-  if (!homes.length) return '';
-  const rows = homes.map((o) => `<div class="bd-rij" data-osm="${o.osm}" data-home="1"><span class="bd-naam"><b>Woning bij ${esc(o.town.name)}</b><span class="bd-feiten"><span>${Math.round(o.row.m2)} m2 grondvlak</span><span>${o.dist} m</span><span>${o.forSale ? euro(o.price) : esc(o.reason)}</span></span></span>` +
-    `<span class="bd-acties">${o.forSale ? buyAsk('koop-pand', o.osm, `Koop ${euro(o.price)}`, o.price, money) : ''}</span></div>`).join('');
-  return sectionCard('woningen', 'thuis', 'Woningen in de buurt', rows, { count: homes.length, info: 'Een gekochte woning wordt verhuurd: elke speldag huur, tenzij de huurder verhuist (dan staat hij even leeg).' });
-}
-
 // Twee lege toestanden die niet door elkaar mogen lopen: de lijst laadt nog, of er is hier niets te koop (#1251).
 export function leegTeKoop(laden) {
   return laden
@@ -256,14 +203,6 @@ export function leegTeKoop(laden) {
     // #1251 (hertest 24-11): met een icoon en een knop naar de kaart met de laag Te koop aan, in plaats van alleen een zin
     : `<div class="ds-z-leeg ds-zeef bz-leeg" data-leeg="niets"><span class="ds-z-leeg__beeld bz-leeg-beeld">${icoon('bord', LEEG_IC)}</span><h3 class="ds-z-leeg__kop">Niets te koop in de buurt</h3><p class="ds-z-leeg__tekst">Op de kaart zie je alle percelen die te koop zijn, ook verder weg.</p>` +
       '<button type="button" class="ds-z-knop" data-bz="kaart-tekoop" data-goto="map">Toon op de kaart</button></div>';
-}
-
-// ---- Te koop ----
-export function forSaleHtml({ money = 0, offers = [], loading = false, laden = false } = {}) {
-  if (!branchOpen('land')) return locked('land');
-  const rows = offers.length ? offers.map((o) => `<div class="bd-rij" data-id="${esc(o.id)}"><span class="bd-naam"><b>${esc(o.name)}</b><span class="bd-feiten"><span>${esc(o.kindName)}</span><span>${ha(o.ha)} ha</span><span>bodem ${esc(o.soilWord)}</span><span>${o.dist} m</span><span>${euro(o.price)}</span></span></span>` +
-    `<span class="bd-acties">${btn('doel-perceel', 'Route', ` data-id="${esc(o.id)}"`)} ${buyAsk('koop-perceel', o.id, `Koop ${euro(o.price)}`, o.price, money)}</span></div>`).join('') : leegTeKoop(loading || laden);
-  return sectionCard('tekoop', 'kaart', 'Dichtbij', rows, { count: offers.length || null, info: 'Op de kaart zie je alle percelen met de laag Te koop. Wie veel land heeft, betaalt meer voor het volgende perceel.' }) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
 }
 
 // ---- de koppeling met de wereld ----

@@ -57,7 +57,9 @@ const GT = await import('../game/js/bezitgate.js');
 const FILE = { v: 1, kinds: ['w', 'a', 'b'], access: ['weg', 'pad', 'wegNabij', 'padNabij', 'geen'], places: [['Winsum', 220000, 590000]],
   rows: [['paaaaaaaaaaa1', 220100, 590100, 300, 0, 0, 220090, 590090], ['pbbbbbbbbbbb2', 220900, 590500, 1500, 1, 1, 220890, 590490]] };
 const BFILE = { v: 1, types: ['retail', 'church', 'industrial'], rows: [[111, 220150, 590150, 400, 0, 6, 0], [222, 220160, 590160, 900, 1, 12, 1], [333, 220170, 590170, 2000, 2, 8, 0]] };
-export const BEZIT_LIMIET = { overzicht: 1200, bedrijven: 700, tekoop: 500 };
+// bedrijven en tekoop meten sinds G17 (#1460) de echte schermen (bedrijvenView, tekoopView); de 700 van bedrijven gold voor het dode
+// businessesHtml. Het echte Bedrijven met één pand en zijn beheer telde 782 tekens; 800 laat dat toe zonder ruimte voor meer lappen.
+export const BEZIT_LIMIET = { overzicht: 1200, bedrijven: 800, tekoop: 500 };
 export const meetBezit = () => {
   const op = nepOpslag();
   L.initBezit({ opslag: op }); Live.initBoerderij({ opslag: op }); L.setIndexForTest(FILE, BFILE); L.setClaimLookup(null); GT.resetUnlockGate();
@@ -65,7 +67,7 @@ export const meetBezit = () => {
   L.koopPerceel(w2, 'paaaaaaaaaaa1'); L.koopPand(w2, 111);
   const ctx = { bezit: L.getBezit(), farm: Live.getBoerderij(), money: w2.money, day: 0 };
   const offers = [{ ...L.parcelOffer('pbbbbbbbbbbb2'), dist: 120 }];
-  const htmls = { overzicht: U.summaryHtml(ctx), bedrijven: U.businessesHtml({ money: w2.money, mine: L.myBusinesses(), near: L.buildingsNear(220150, 590150, 300) }), tekoop: U.forSaleHtml({ money: w2.money, offers }) };
+  const htmls = { overzicht: U.summaryHtml(ctx), bedrijven: U.bedrijvenView(w2), tekoop: U.tekoopView(w2) };
   return Object.fromEntries(Object.entries(htmls).map(([k, h]) => [k, { tekens: zichtbaar(h).length, lappen: blokken(h).filter((x) => x.length > LAP) }]));
 };
 const m = meet();

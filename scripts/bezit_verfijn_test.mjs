@@ -60,7 +60,7 @@ t('meldingen onder het tabblad verlopen na twintig seconden en hangen niet eeuwi
   assert.equal(U.msgNow(), 'Gekocht.');
   U.ui.msgAt = Date.now() - 1000; assert.equal(U.msgNow(), 'Gekocht.');
   U.ui.msgAt = Date.now() - U.MSG_TTL_MS - 5; assert.equal(U.msgNow(), '');
-  assert.ok(!U.forSaleHtml({ money: 1, offers: [] }).includes('Gekocht.'));
+  assert.ok(!U.leegTeKoop(false).includes('Gekocht.'));
   U.ui.msg = ''; U.ui.msgAt = 0;
 });
 
@@ -134,7 +134,7 @@ t('bulk met kosten: de schatting volgt uit bulkCost; bulk zonder kosten is grati
   assert.equal(U.bulkCost('bulk-oogst', rows.bezit, own), 0);
   assert.match(U.bulkText('bulk-mieren', { ok: true }) || 'ok', /./);
 });
-t('ketenuitbreiding vraagt een tweede druk; renovatie toont de prijs en vraagt een tweede druk', () => {
+t('ketenuitbreiding vraagt een tweede druk', () => {
   const VIEW = { id: 'kaas', name: 'Melk naar kaas', margin: 0.15, sourceKg: 440, sourceCount: 2, picked: 0, closedDays: 0, last: null, weakest: null, sources: [], links: [
     { id: 'kaasmakerij', label: 'Kaasmakerij', role: 'processor', owned: true, ownable: true, fill: 0.5, stock: 10, cap: 100, perDay: 50, trucks: 0, wage: 0, distance: 0, ref: 111, options: [] },
     { id: 'verkoop', label: 'Markt', role: 'outlet', owned: false, ownable: false, fill: 0, stock: 0, cap: 1500, perDay: 400, trucks: 0, wage: 0, distance: 0, ref: null, options: [] }] };
@@ -144,22 +144,13 @@ t('ketenuitbreiding vraagt een tweede druk; renovatie toont de prijs en vraagt e
   const h = U.chainsHtml([VIEW], 5000);
   assert.match(h, /bd-zeker/); assert.match(h, /\+25%/); assert.match(h, /data-ok="1"/);
   U.ui.confirm = null;
-  const mine = (q) => [{ osm: 111, kind: { type: 'winkel' }, place: 'Winsum', biz: { q, p: 20000, cls: 'shop', type: 'winkel' } }];
-  let b = U.businessesHtml({ money: 5000, mine: mine(40) });
-  assert.match(b, /data-bz="reno"[^>]*>Renovatie €[\d.]+</);
-  assert.match(b, /Verkoop €/);
-  b = U.businessesHtml({ money: 5000, mine: mine(100) });
-  assert.match(b, /class="ds-z-chip bz-status" data-bz-status="reno"[^>]*>.*In orde</, 'een pand in orde is een status, geen grijze knop (#1272)');
-  U.ui.confirm = 'reno:111';
-  assert.match(U.businessesHtml({ money: 5000, mine: mine(40) }), /bd-zeker[^>]*>Voor €[\d.]+\? Je houdt/);
-  U.ui.confirm = null;
 });
 t('te koop: laden en leeg zijn twee verschillende zinnen', () => {
   reset();
-  assert.match(U.forSaleHtml({ money: 1, offers: [], loading: true }), /data-leeg="laden"/);
-  assert.match(U.forSaleHtml({ money: 1, offers: [] }), /data-leeg="niets"[^>]*>(?:<span[^>]*>.*?<\/span>)?(?:<h3[^>]*>)?Niets te koop/);
+  assert.match(U.leegTeKoop(true), /data-leeg="laden"/);
+  assert.match(U.leegTeKoop(false), /data-leeg="niets"[^>]*>(?:<span[^>]*>.*?<\/span>)?(?:<h3[^>]*>)?Niets te koop/);
   // #1251 (hertest 24-11): de lege staat heeft een icoon en een knop naar de kaartlaag Te koop
-  assert.match(U.forSaleHtml({ money: 1, offers: [] }), /bz-leeg-ic[\s\S]*data-bz="kaart-tekoop" data-goto="map"/);
+  assert.match(U.leegTeKoop(false), /bz-leeg-ic[\s\S]*data-bz="kaart-tekoop" data-goto="map"/);
 });
 t('team: met personeel staat het loon per dag erbij', () => {
   reset(); const world = w(80000);
