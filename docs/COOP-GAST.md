@@ -1122,6 +1122,7 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 - De gast kijkt binnen vanaf de eigen plek (C: de volgcamera van buiten, zoals de machinist) en leidt de eigen wagen af uit waar het lichaam staat, zonder extra netwerkveld.
 - Test: `cooptrein_test`, testbank ovgast (`keurTreinBeeld`).
 
+**Echte rit met gasten (F4n, #1460).** Gast 1 zit in de stuurwagen, gast 2 in de volgende wagen met stoelen; verdere gasten staan 1,6 m verder in hetzelfde gangpad. Het lichaam van een zittende gast staat elk beeld op zijn plek, na de snapshot. De gast volgt de trein die wie het spel opende bestuurt, niet een andere trein op dezelfde lijn. In de trein geen vertrekbord. Instappen kan alleen voor de dienst begint (#492). Test: de testbankstap `treinrit` (Groningen naar Zuidhorn, twee gasten), `cooptrein_test`.
 ### Opwarmen van shaders (F4g, #1460)
 
 - Alleen beeld, lokaal per speler; een gast warmt dezelfde lijst op en er gaat niets over het net.
