@@ -471,6 +471,13 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
     ok(Math.hypot(lijf.x - at.x, lijf.y - at.y) < 1e-6 && Math.abs(lijf.z - lay[sta.car].floorY) < 1e-9, 'zittend staat het eigen lichaam elke frame op zijn plek in de wagen', `${(lijf.x - at.x).toFixed(2)},${(lijf.y - at.y).toFixed(2)}`);
     const oog3 = lokaal(gt, 0, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y);
     ok(gw.trainCam.car === 0 && Math.hypot(oog3.lx - oog.lx, oog3.lz - oog.lz) < 1e-6, 'en de camera springt niet mee naar de wagen erachter');
+    // daarna in dezelfde frame: het snapshot zet het lichaam terug en de trein rijdt nog 0,4 m; gastTreinNaNet zet beide op de getekende wagen
+    lijf.x -= Math.cos(hoek) * 10; lijf.y -= Math.sin(hoek) * 10;
+    for (const car of gt.cars) { car.x += Math.cos(hoek) * 0.4; car.y += Math.sin(hoek) * 0.4; }
+    ok(C.gastTreinNaNet(gw) === true, 'na het snapshot loopt de correctie');
+    const at2 = L.carPoint(gt.cars[sta.car], sta.lx, sta.lz), oog4 = lokaal(gt, 0, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y);
+    ok(Math.hypot(lijf.x - at2.x, lijf.y - at2.y) < 1e-6 && Math.hypot(oog4.lx - oog.lx, oog4.lz - oog.lz) < 1e-6, 'lichaam en oog staan op de wagen zoals hij getekend wordt', `${(lijf.x - at2.x).toFixed(2)} ${(oog4.lx - oog.lx).toFixed(2)}`);
+    ok(C.gastTreinNaNet({ coopTrein: null }) === false, 'zonder trein doet de correctie niets');
   }
   // C: de volgcamera van buiten, zoals de machinist; nog eens C: weer binnen
   pressed.add('c');

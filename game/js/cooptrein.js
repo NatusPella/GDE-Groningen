@@ -261,6 +261,23 @@ function zetGastOpPlek(world, t) {
   return true;
 }
 
+// F4n (#1460): elke frame NA het snapshot en de stap van de treinen (main.js, na syncExtra). updateGameplay (gastTreinTik)
+// draait bij een gast vóór tickCoopNet: het snapshot zette het eigen lichaam daarna weer ~10 m achter de trein, en de trein
+// reed na de camera nog een stap (het oog bleef v·dt achter). Hier staan lichaam en oog op de wagen zoals hij getekend wordt.
+export function gastTreinNaNet(world) {
+  const c = world && world.coopTrein;
+  if (!c || !c.aan) return false;
+  const t = gastTreinVan(world);
+  if (!t || !t.cars) return false;
+  const walk = world.trainWalk;
+  if (!walk) { zetGastOpPlek(world, t); gastTreinCam(world, t, null); return true; }
+  const car = t.cars[walk.car], cl = trainLayout(t.cfg)[walk.car], p = hoofdspeler(world);
+  if (!car || !cl) return false;
+  if (p && !p.inVehicle) { const at = carPoint(car, walk.lx, walk.lz); p.x = at.x; p.y = at.y; p.vx = 0; p.vy = 0; p.z = cl.floorY; p.vz = 0; p.gz = car.z || 0; }
+  zetGastCam(world, t, walk);
+  return true;
+}
+
 // Dezelfde binnencamera als traindrive.js eyePose: de ogen van de conducteur tussen de stoelen.
 function zetGastCam(world, t, walk) {
   const layout = trainLayout(t.cfg), cl = layout[walk.car];

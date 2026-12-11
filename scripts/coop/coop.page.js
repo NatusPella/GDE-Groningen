@@ -2925,7 +2925,17 @@ const PHASES = {
       await sleep(1000);
       if (w.trainDriving) TD.quitTrainDrive(w, true);
       await sleep(1500);
-      { const k = t.cars[Math.floor(t.cars.length / 2)], a = k.angle || 0; p.x = k.x - Math.sin(a) * 14; p.y = k.y + Math.cos(a) * 14; p.vx = 0; p.vy = 0; await sleep(800); qaKijk(k.x, k.y, 0); await sleep(1800); shot('treinrit-host-ramen-buiten'); }
+      { const k = t.cars[Math.floor(t.cars.length / 2)], a = k.angle || 0; p.x = k.x - Math.sin(a) * 14; p.y = k.y + Math.cos(a) * 14; p.vx = 0; p.vy = 0; await sleep(800); qaKijk(k.x, k.y, 0); await sleep(1800); shot('treinrit-host-ramen-buiten');
+        // wat staat er achter de ramen: per wagengroep in de buurt de donkere vuller, het LOD-interieur en het volle interieur
+        try {
+          const S3h = await imp('scene3d'), R3 = await imp('railway3d'), sc = S3h.getScene(), cm = S3h.getCamera(), wagens = [];
+          sc.traverse((o) => { if (!o.userData || !o.userData.interiorFiller) return; const v = new o.position.constructor(); o.getWorldPosition(v); const d = Math.hypot(v.x - cm.position.x, v.z - cm.position.z); if (d > 40) return;
+            const lod = o.children.find((c) => c.userData && c.userData.treinLod), vol = o.children.find((c) => c.userData && c.userData.interieur);
+            let zicht = true; for (let q = o; q; q = q.parent) if (!q.visible) { zicht = false; break; }
+            wagens.push({ d: qaR(d), zicht, vuller: o.userData.interiorFiller.visible, lod: lod ? lod.visible : null, lodDrie: lod && lod.geometry && lod.geometry.index ? lod.geometry.index.count / 3 : lod && lod.geometry && lod.geometry.attributes.position ? lod.geometry.attributes.position.count / 3 : null, vol: vol ? vol.visible : null, kinderen: o.children.length }); });
+          log('treinrit-ramen', { modus: R3.treinInterieurModus ? R3.treinInterieurModus(t, w, null) : null, rijdt: !!w.trainDriving, wagens: wagens.sort((x, y) => x.d - y.d).slice(0, 8) });
+        } catch (e) { log('treinrit-ramen', { fout: String(e && e.message || e) }); }
+      }
       await tot(s - 8);
       if (w.trainDriving) TD.quitTrainDrive(w, true);
       w.devInvuln = false; w.wanted = 0;
