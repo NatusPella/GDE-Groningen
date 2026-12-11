@@ -43,6 +43,7 @@ import { playerBusy } from './busy.js';
 import { hoofdspeler, isGast } from './players.js';
 import { districtAt } from './districtat.js';
 import { keyTextHtml } from './keycap.js';
+import { NEER_TITEL } from './economy.js'; // de titel bij neergaan: flauwgevallen, niet dood (constitutie 6)
 import { setEindkaartGeluid, showBigMoment, momentVanBanner, momentVanWanted, momentVanOpgepakt, rijdendVan } from './bigmoment.js';
 import { announceSighting } from './sightingnotice.js'; // the one discovery notice at the top of the screen (#1415)
 import { LANDMARK_LINES } from './placelines.js';
@@ -216,7 +217,7 @@ export function initCinematics(w) {
     const moment = showBigMoment({ ...momentVanOpgepakt({ busted }), gast: isGast(wd), eigen: true });
     playCinematic({
       id: 'respawn-card', priority: 4, duration: 1.8, letterbox: false, skippable: true,
-      tint: busted ? 'bust' : 'death', big: moment ? '' : busted ? 'OPGEPAKT' : 'DOOD', hideHud: false,
+      tint: busted ? 'bust' : 'death', big: moment ? '' : busted ? 'OPGEPAKT' : NEER_TITEL, hideHud: false,
     });
   });
 
@@ -1358,7 +1359,7 @@ function playDeath(w, pending) {
   const moment = showBigMoment({ ...momentVanOpgepakt({ busted: opts.busted, geld: opts.moneyPenalty, money: w.money, missie: (w.mission && w.mission.label) || '', wanted: w.wanted || 0 }), gast: isGast(w), eigen: true });
   playCinematic({
     id: 'death', priority: 5, duration: DUR, letterbox: true, timeScale: 0.25, skippable: true,
-    tint: opts.busted ? 'bust' : 'death', big: moment ? '' : opts.busted ? 'OPGEPAKT' : 'DOOD',
+    tint: opts.busted ? 'bust' : 'death', big: moment ? '' : opts.busted ? 'OPGEPAKT' : NEER_TITEL,
     shot: cameraFit(w, (u, t) => {
       if (t > DUR - 0.45) links.respawnFade(Math.min(1, (t - (DUR - 0.45)) / 0.4));
       return shot(u);

@@ -11,7 +11,9 @@ import { pimpEntryItem, openShopFromInterior } from './shops.js';
 import { areaFromProfile } from './tuningoffer.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import './tuningworkshopui.js'; // meldt zijn opener aan bij shops.js (epic Autotuning, #1155)
-import { vehicleUpgradeItems, paintItems, getOwnedEntries, spawnOwnedEntry, replacementFee, getHeroLook, vehiclePreviewOf } from './shops.js';
+import { vehicleUpgradeItems, paintItems, getOwnedEntries, spawnOwnedEntry, replacementFee, getHeroLook, vehiclePreviewOf, PAINTS, repaintVehicle } from './shops.js';
+import { setPaintHooks, nextPaintColor } from './multiplayerwanted.js'; // G45: een gast laat zijn wagen overspuiten
+import { policeSees } from './crime.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { sfxEvent } from './sfx/haken.js';
 import { platesCost, HERO_REPLACE_FEE } from './economy.js';
@@ -308,7 +310,26 @@ export function loketShop(site) {
   return { id: 'loket-' + Math.round(site.x) + '-' + Math.round(site.y), type: 'auto', name: `Ome Harm Occasions ${site.wijk || ''}`.trim(), tagline: 'Nait zeuren, gewoon rijden', x: l.fx, y: l.fy, street: site.road && site.road.name || '', wijk: site.wijk };
 }
 
+// G45: een gast rijdt zelf (bij de host) en staat in de werkplaats van een garage? Zijn plek komt uit de snapshot.
+export function guestGarageAt(w) {
+  const p = w && w.coopRole === 'client' && w.coopInVoertuig ? hoofdspeler(w) : null;
+  if (!p || !Number.isFinite(p.x)) return null;
+  for (const s of sites) if (Math.abs(s.x - p.x) <= 10 && Math.abs(s.y - p.y) <= 10 && insideBay(s, p)) return s;
+  return null;
+}
+
+// De host spuit de wagen van een gast over (multiplayerwanted.js hostPaint): dezelfde werkplaats, dezelfde kleuren als het eigen menu.
+setPaintHooks({
+  inBay: (v) => !!garageInside(null, { inVehicle: v }),
+  sees: (w, slot) => policeSees(w, slot),
+  repaint: (w, v) => { const c = nextPaintColor(PAINTS, v.model && v.model.color); if (c) repaintVehicle(w, v, c); pushAudioEvent(w, { kind: 'whoosh', x: v.x, y: v.y, strength: 0.7 }); },
+});
+
 export function garagePrompt(w) {
+  const gs = guestGarageAt(w);
+  if (gs) return w.coopBestuurder
+    ? { id: 'gar-' + gs.name, x: gs.x, y: gs.y, h: 2.8, key: 'R', label: 'Overspuiten', sub: 'Spuit & Klaar: nieuwe lak, de politie kwijt', ring: true }
+    : { id: 'gar-' + gs.name, x: gs.x, y: gs.y, h: 2.8, key: 'R', label: 'Overspuiten', sub: 'Alleen wie rijdt', ring: true, dim: true };
   const s = garageInside(w);
   if (!s) {
     const lk = loketAt(w);

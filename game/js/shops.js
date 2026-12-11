@@ -1544,6 +1544,8 @@ export function openClothingCounter(world, key, name = 'Kledingwinkel') {
 }
 
 function shakeWanted(world, stars) {
+  // Samen spelen (G45): de sterren van een gast staan bij de host (coopgezocht.js); hij vraagt het daar, de host beslist met dezelfde regels
+  if (world.coopRole === 'client') return typeof world.coopVermom === 'function' ? !!world.coopVermom(stars) : false;
   if (world.wanted <= 0 || policeWatching(world) || cooldownBusy(world.time, state.lastStealthAt, OUTFIT_WANTED_COOLDOWN)) return false;
   state.lastStealthAt = world.time;
   world.wanted = Math.max(0, world.wanted - stars);

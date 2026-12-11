@@ -2,7 +2,7 @@
 // police, missions, hud) receives this same object and reads/writes the
 // arrays and fields it owns. See ARCHITECTURE.md for the full contract.
 import { noteMoney } from './finance.js';
-import { START_MONEY, deathFine } from './economy.js';
+import { START_MONEY, deathFine, NEER_MELDING } from './economy.js';
 import { scaleFine } from './difficulty.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { isMissionActive } from './missionquery.js';
@@ -76,7 +76,7 @@ export function readingSeconds(text) {
 // Shared "player died / got busted" recovery flow — used by combat.js (health
 // hits 0) and police.js (busted while wanted). Lives here (not in either
 // module) so neither has to import the other.
-// Death/arrest: announce it now and let cinematics.js play the DOOD /
+// Death/arrest: announce it now and let cinematics.js play the FLAUWGEVALLEN /
 // OPGEPAKT slow-motion shot, which calls respawnPlayer when it ends.
 export function requestRespawn(world, opts = {}) {
   if (world.pendingRespawn) return;
@@ -93,7 +93,7 @@ export function requestRespawn(world, opts = {}) {
   delete rest.moneyPenalty;
   moneyPenalty = missionFailFine(moneyPenalty, isMissionActive());
   world.pendingRespawn = { ...rest, ...(moneyPenalty > 0 ? { moneyPenalty } : null), announced: true };
-  world.addMessage(opts.busted ? 'OPGEPAKT' : 'DOOD', 3.5);
+  world.addMessage(opts.busted ? 'OPGEPAKT' : NEER_MELDING, 3.5);
 }
 
 // spot: {x, y, angle?, name?} chosen by respawn.js (hospital / police
@@ -135,11 +135,11 @@ export function respawnPlayer(world, { busted = false, moneyPenalty = 0, announc
   world.wanted = 0;
   world.wantedDecayTimer = 0;
   world.armorBag = 0;
-  world.crimeHeat = null; // after DOOD or OPGEPAKT the heat of small offences starts clean too (crime.js, #1296)
+  world.crimeHeat = null; // after flauwvallen or OPGEPAKT the heat of small offences starts clean too (crime.js, #1296)
   // het kasboek (finance.js) boekt de boete als Boetes, niet als Overige uitgaven; flauwgevallen zonder sterren is de ziekenhuisrekening (G40)
   if (moneyPenalty > 0) noteMoney(busted || hadStars ? 'Boetes' : 'Ziekenhuis');
   world.money = Math.max(0, world.money - moneyPenalty);
-  if (!announced) world.addMessage(busted ? 'OPGEPAKT' : 'DOOD', 3.5);
+  if (!announced) world.addMessage(busted ? 'OPGEPAKT' : NEER_MELDING, 3.5);
   if (pick.name) world.addMessage(at && at.message ? at.message : `Je respawnt bij ${pick.name}`, 4);
   for (const fn of world.onRespawn) fn(world, { busted });
 }

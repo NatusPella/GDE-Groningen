@@ -1,4 +1,5 @@
 import { createBarkBag } from './barkbag.js';
+import { NEER_MELDING } from './economy.js'; // de melding bij neergaan (flauwgevallen) start de sting
 import { setStoryRadioCue } from './storyradio.js';
 import { clamp } from './util.js';
 import { FLAGS, perfOff } from './devflags.js';
@@ -3303,7 +3304,7 @@ function updateWorldAudio(dt, world) {
   for (const m of world.messages) {
     if (seenMessages.has(m)) continue;
     seenMessages.add(m);
-    if (m.text === 'DOOD' || m.text === 'OPGEPAKT') {
+    if (m.text === NEER_MELDING || m.text === 'OPGEPAKT') {
       lastDeathAt = world.time;
       playDeathSting();
       if (m.text === 'OPGEPAKT') {

@@ -13,6 +13,7 @@ import { noteWantedWhy, WANTED_OWN_CARD } from './wantedwhy.js';
 import { devWarn } from './devwarn.js';
 import { plekVan, wantedVan, zetWantedVan, getuigeDichtbij } from './coopgezocht.js';
 import { heatFactorNow, recordStar } from './reputationlive.js'; // G38: met een slechte naam let de politie beter op
+import { guestPressure } from './multiplayerwanted.js'; // G45: een gast neemt de politiedruk van zijn eigen reputatie mee
 
 // G40 (besluit eigenaar 11-12, niet te snel politie): de drempel lag op 100, zodat één geziene botsing met een politiewagen
 // (60 x 2) al een ster gaf. Nu is één geziene kleine overtreding nog een waarschuwing en de tweede binnen de afkoeltijd een ster.
@@ -28,7 +29,7 @@ const SEVERITY = { pedHit: 45, pedKill: 130, copBump: 60, copHit: 100, drunkDriv
 const ownHeat = (world, now) => world.crimeHeat || (world.crimeHeat = { heat: 0, at: now });
 const cool = (h, now) => { h.heat = Math.max(0, h.heat - Math.max(0, now - h.at) * COOL_PER_S); h.at = now; };
 
-function policeSees(world, slot = 0) {
+export function policeSees(world, slot = 0) {
   const p = (slot > 0 && plekVan(world, slot)) || hoofdspeler(world);
   for (const v of world.vehicles) {
     if (!v.isPolice || v.hijacked || v.wrecked || v.disabled || v.driver === 'player') continue;
@@ -46,7 +47,8 @@ function gastMisdaad(world, slot, kind, opts) {
   const now = world.time || 0, heten = world.coopHeat || (world.coopHeat = {}), h = heten[slot] || (heten[slot] = { heat: 0, at: now });
   cool(h, now);
   const seen = opts.seen ?? policeSees(world, slot);
-  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1);
+  // G38/G45: zijn eigen reputatie telt mee (tot x1,5 onder 40); de score blijft op zijn apparaat, alleen de factor komt hier (multiplayerwanted.js)
+  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1) * guestPressure(world, slot);
   const serious = h.heat >= STAR_HEAT;
   const q = plekVan(world, slot);
   const getuige = !seen && serious && q && getuigeDichtbij(world, q.x, q.y);
@@ -64,8 +66,8 @@ export function reportCrime(world, kind, opts = {}) {
   const h = ownHeat(world, now);
   cool(h, now);
   const seen = opts.seen ?? policeSees(world);
-  // G38: onder een reputatie van 40 telt hetzelfde vergrijp zwaarder (tot x1,5): de politie kent je en let beter op. Alleen de eigen
-  // speler: de warmte van een gast (gastMisdaad) volgt zijn eigen reputatie in zijn eigen spel niet, die blijft zoals hij was.
+  // G38: onder een reputatie van 40 telt hetzelfde vergrijp zwaarder (tot x1,5): de politie kent je en let beter op. Een gast
+  // (gastMisdaad) telt met de factor van zijn eigen reputatie, die hij zelf meldt (G45).
   let watch = 1;
   try { watch = heatFactorNow(); } catch (e) { watch = 1; }
   h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1) * watch;

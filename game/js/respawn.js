@@ -13,7 +13,7 @@ import { HERO_REPLACE_FEE } from './economy.js';
 import { noteMoney } from './finance.js';
 import { cinematicLinks as lateLinks } from './latehooks.js';
 
-// Genre-style respawn trips, played after the DOOD / OPGEPAKT shot, to the
+// Genre-style respawn trips, played after the FLAUWGEVALLEN / OPGEPAKT shot, to the
 // nearest real facility (facilities.js), in town and out in the Ommelanden:
 //  - dead: a hospital with an emergency department or a huisartsenpost
 //    nearby, else the nearest doctor or ambulance post; the trauma

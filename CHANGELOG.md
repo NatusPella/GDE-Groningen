@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Neergaan heet nu "Flauwgevallen" in plaats van "DOOD": je valt flauw en wordt wakker in het ziekenhuis. Bij Samen spelen zegt een medespeler bewust "neergeslagen". Samen spelen: lokaal per speler, ook een gast ziet "Flauwgevallen".
+- Samen spelen: wie meedoet aan een missie betaalt niets als hij flauwvalt of wordt opgepakt, ook als gast. Andere kleren en overspuiten bij een garage (R in de werkplaats, stilstaan) halen ook bij een gast de eigen sterren weg, met de regels van wie het spel opende; de lak betaal je uit je eigen geld. Met een slechte naam (reputatie onder 40) let de politie ook bij een gast beter op. Van wie: de sterren zijn per speler en wie het spel opende beslist; de reputatie blijft op je eigen apparaat en alleen de politiefactor gaat naar wie het spel opende.
+
 - De kaart is eerst wazig en zonder kleur, en kleurt in waar je geweest bent: de mist trekt weg zodra je er rijdt of loopt. Een nieuwe wijk met een echte naam krijgt nu ook een melding, net als een nieuw dorp. Wat je ontdekte zit in je opgeslagen spel (een bestaand spel houdt wat het al had). Samen spelen: per speler, ieder ontdekt op de eigen kaart.
 - HUD bij behoefte (standaard): geld en de wantedkaart komen alleen bij een verandering en even als je de kaart of het pauzemenu opent; de minimap met de sterren blijft altijd. In Instellingen > Interface kies je HUD: Bij behoefte, Altijd of Minimaal. Samen spelen: lokaal per speler.
 - Nieuws uit beeld: de Kiekdoar-koppen komen niet meer als kaartje in de HUD. Je hoort het nieuws op de radio (die noemt wat jij deed) en leest het terug in Telefoon > Berichten. Wie ze toch in beeld wil, zet Instellingen > Interface > Nieuws in beeld aan. Verhaal-, missie- en uitlegmeldingen blijven. Samen spelen: lokaal per speler.
