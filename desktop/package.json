@@ -161,7 +161,7 @@
     "afterPack": "scripts/adhoc-sign.cjs"
   },
   "devDependencies": {
-    "electron": "45.3.3",
+    "electron": "45.6.1",
     "electron-builder": "^26.18.1",
     "rimraf": "file:./shims/rimraf-fs"
   },
