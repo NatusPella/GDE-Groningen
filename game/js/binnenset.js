@@ -131,6 +131,17 @@ export function verschoveDoel(target, shift) {
   return { ...target, x: target.x + shift.x, y: target.y + shift.y };
 }
 
+// F4m (#1460): het doel van een houdstap in een kamer. De kamer staat om de speler en de hold houdt hem op de houdplek; stond hij bij het
+// begin van de stap niet bij het doel (een overgeslagen loopstap, een checkpoint, laden), dan stond de kamer ver van het doel en kon hij er
+// nooit komen: de klok liep nooit (M20 tweede deur, 135 m, doorgespeeld). Ligt de houdplek buiten de straal van het (meeverschoven) doel,
+// dan is de kamer zelf het doel. Zonder houdplek (de serverkamer) of zonder kamer het gewone doel.
+export function kamerDoel(target, set, radius) {
+  const doel = verschoveDoel(target, set && set.shift);
+  const h = set && set.hold;
+  if (!doel || !h || !num(h.x) || !num(h.y) || !num(doel.x) || !num(doel.y)) return doel;
+  return Math.hypot(h.x - doel.x, h.y - doel.y) <= (num(radius) ? radius : 0) ? doel : { ...doel, x: h.x, y: h.y };
+}
+
 // De plek 'binnen' voor missiestaat en save: de kamer en waar de speler stond (JSON-veilig, alleen getallen en tekst).
 export function binnenStaat(kind, variant, layout) {
   if (!isSetKind(kind) || !layout || !layout.hold || !num(layout.hold.x) || !num(layout.hold.y)) return null;

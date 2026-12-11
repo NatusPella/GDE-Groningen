@@ -140,6 +140,10 @@ function realStage(world, kind, player, layout, people, deps = null) {
 // opts.gebouwOk (en altijd bij de kroeg): een kamer die een kroeg voorstelt mag in een gebouw staan (de kroeg zit in dat gebouw); alleen water keurt hem af.
 // F3t (#1485): de kruitkelder niet meer: de kamer staat op straathoogte, dus de gevel, de deur en de dakrand van een echt Bourtanger huis
 // staken de kelder in (M20 deur 1). Hij zoekt nu een vrije plek op de binnenplaats (findSetSpot) en de houdstap meet het verschoven doel mee.
+// F4m (#1460): de laatst gebouwde set zolang hij staat; alleen lezen, voor de doorspeeltest (scripts/qa/binnenset_doorspeel.mjs) die de overgang,
+// de kamercamera en de houdplek in een echte missie meet.
+let lastSet = null;
+export const currentStageSet = () => lastSet;
 export function buildStageSet(world, kind, player, targetScene = null, opts = {}) {
   let layout = stageSetLayout(kind, player);
   const scene = targetScene || getScene();
@@ -190,6 +194,7 @@ export function buildStageSet(world, kind, player, targetScene = null, opts = {}
   set.scene = scene;
   set.onShow = typeof opts.onShow === 'function' ? opts.onShow : null;
   set.shown = false;
+  lastSet = set; // F4m: de laatst gebouwde set (alleen lezen, currentStageSet)
   // F4c: de overgang naar binnen (fadeIntoSet). Zonder DOM (test), met een eigen scène of op verzoek (opts.fade: false, de toast van M16 die zelf een
   // cutscene start met een eigen poort) staat de set er meteen.
   if (opts.fade !== false && !targetScene && fadeIntoSet(set)) return set;
@@ -271,6 +276,7 @@ export function stageSetBinnen(set) {
 
 export function disposeStageSet(set) {
   if (!set) return;
+  if (lastSet === set) lastSet = null;
   endSetFade(set);
   if (set.zone) { removeClearZone('binnenset'); set.zone = false; }
   if (set.real) {
@@ -308,9 +314,17 @@ export const SET_FADE = Object.freeze({ fadeOutMs: START.fadeOutMs, fadeInMs: ST
 export function setFadeStart(now) { return { phase: 'out', t0: now, blackAt: 0, inAt: 0 }; }
 // Puur: een stap van de overgang. ready: de set staat en zijn shaders zijn klaar; k: de dekking van de zwarte laag nu (0-1; zonder meting 1).
 // Geeft 'show' (zet de set neer: het beeld is net helemaal zwart), 'in' (begin terug uit zwart), 'done' (klaar) of null (niets te doen).
+const MOVED_K = 0.02; // de laag beweegt: de duik is echt begonnen
 export function setFadeStep(f, now, ready, p = SET_FADE, k = 1) {
   if (!f) return null;
   if (f.phase === 'out') {
+    // F4m (#1460): de laag is nog niet begonnen (k nog 0). In een doorgespeelde M03 kwam het eerste beeld na de start van de duik pas 1,9 s
+    // later (een koude echte hal); de klok was toen al voorbij fadeOutMs + maxOutLagMs en de set kwam neer bij 0 % zwart: een harde sprong naar
+    // binnen. Zolang de laag niet beweegt, begint de duik pas nu (hoogstens maxBlackMs na de echte start; daarna de oude regel).
+    if (!(k > MOVED_K) && !f.moved) {
+      if (f.start === undefined) f.start = f.t0;
+      if (now - f.start < p.maxBlackMs) { f.t0 = now; return null; }
+    } else f.moved = true;
     const t = now - f.t0;
     if (t < p.fadeOutMs || (!(k >= p.closedK) && t < p.fadeOutMs + p.maxOutLagMs)) return null;
     f.phase = 'black'; f.blackAt = now;

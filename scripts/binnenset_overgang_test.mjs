@@ -80,6 +80,15 @@ function run(ready, { dt = 16, maxMs = 8000 } = {}) {
   const h = setFadeStart(0);
   ok(setFadeStep(h, SET_FADE.fadeOutMs + SET_FADE.maxOutLagMs, true, SET_FADE, 0.5) === 'show', 'meldt de laag nooit dicht (geen stijl), dan toch na maxOutLagMs');
   ok(SET_FADE.maxOutLagMs <= 500, 'die wacht is kort');
+  // F4m: het eerste beeld na de start komt pas 1,9 s later (koude echte hal, M03 doorgespeeld) en de laag is nog niet begonnen (0 %):
+  // geen set bij 0 % zwart, de duik begint pas nu en loopt dan zijn eigen tijd
+  const s4 = setFadeStart(0);
+  ok(setFadeStep(s4, 1875, true, SET_FADE, 0) === null && s4.phase === 'out', 'na een haper van 1,9 s bij 0 % zwart komt de set nog niet neer');
+  ok(setFadeStep(s4, 1875 + 120, true, SET_FADE, 0.5) === null, 'de duik loopt vanaf het beeld waarin de laag begon');
+  ok(setFadeStep(s4, 1875 + SET_FADE.fadeOutMs + 20, true, SET_FADE, 0.99) === 'show', 'en dan onder zwart');
+  // beweegt de laag nooit (geen stijl), dan hoogstens maxBlackMs na de echte start de oude regel: nooit een missie die blijft hangen
+  const s5 = setFadeStart(0);
+  ok(setFadeStep(s5, SET_FADE.maxBlackMs + SET_FADE.fadeOutMs + SET_FADE.maxOutLagMs, true, SET_FADE, 0) === 'show', 'een laag die nooit beweegt houdt de set niet tegen');
   // ready vóór het neerzetten telt niet (er staat nog niets): de duik loopt altijd uit
   const f = setFadeStart(0);
   ok(setFadeStep(f, 100, true) === null && f.phase === 'out', 'klaar tijdens de duik: de duik loopt door (geen omkeer halverwege)');
