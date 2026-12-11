@@ -2842,7 +2842,7 @@ const PHASES = {
       figs().forEach((g) => { const q = plekNaast(g.slot); g.x = q.x; g.y = q.y; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0; });
       const inCrew = (slot) => !!(t.crew && (t.crew.conducteur === slot || (t.crew.passagiers || []).includes(slot)));
       const tIn = performance.now(), aantal = figs().length;
-      for (let i = 0; i < 240 && !figs().every((g) => inCrew(g.slot)); i++) await sleep(250); // hooguit 60 s
+      for (let i = 0; i < 480 && !figs().every((g) => inCrew(g.slot)); i++) await sleep(250); // hooguit 120 s (de gasten laden eerst het perron)
       await sleep(1500);
       const lay = L.trainLayout(t.cfg), cab = t.cab > 0 ? 0 : t.cars.length - 1;
       const figStand = (g) => {
