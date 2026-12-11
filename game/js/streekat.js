@@ -16,7 +16,7 @@ const cache = new Map();
 let stempel = '';
 
 // -> { key: het wijkprofiel, streek }
-export function streekAt(map, x, y) {
+export function simStreekAt(map, x, y) {
   const s = `${worldPlaceList().length}|${districtBoundsLoaded() ? 1 : 0}`;
   if (s !== stempel) { stempel = s; cache.clear(); }
   const k = Math.floor(x / CEL) + ',' + Math.floor(y / CEL);

@@ -187,7 +187,7 @@ export function verkeerOpties(profielKey, uur, nat = 0, streek = null) {
 // Voetgangers: dezelfde koppeling als verkeerOpties. De vol-laag blijft de
 // echte kring; de vereenvoudigde laag telt mee voor het doel maar denkt
 // minder vaak (zie stapSlaOver).
-// streek: de streek van de plek (streekat.js), anders die van het wijkprofiel.
+// streek: de streek van de plek (streekat.js simStreekAt), anders die van het wijkprofiel.
 export function voetgangerOpties(profielKey, uur, nat = 0, streek = null) {
   const doel = doelPerLaag('voetganger', streek || streekVanProfiel(profielKey), uur, nat);
   return { target: doel.vol + doel.vereenvoudigd, volTarget: doel.vol, despawnDist: despawnAfstand('voetganger'), ring: spawnRing('voetganger') };

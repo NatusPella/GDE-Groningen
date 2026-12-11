@@ -10,7 +10,7 @@ import { wgsToWorld } from '../game/js/rdnew.js';
 
 const S = await import('../game/js/simlagen.js');
 const { setWorldPlaces, komSoortAt } = await import('../game/js/worldplaces.js');
-const { streekAt } = await import('../game/js/streekat.js');
+const { simStreekAt } = await import('../game/js/streekat.js');
 const R = await import('../game/js/trafficrhythm.js');
 
 let n = 0;
@@ -42,12 +42,12 @@ const ok = (c, naam) => { n++; assert.ok(c, naam); };
   ok(R.carTargetFactor(12, 'standaard', 0, false) === R.carTargetFactor(12, 'standaard', 0, false, null), 'zonder streek: zoals vroeger');
 }
 
-// 3. komSoortAt en streekAt met een kleine provincie; de cache gaat leeg als de plaatsen binnenkomen
+// 3. komSoortAt en simStreekAt met een kleine provincie; de cache gaat leeg als de plaatsen binnenkomen
 {
   const map = { meta: { neighbourhoodPoints: [{ name: 'Binnenstad', x: 0, y: 0 }] } };
   setWorldPlaces([]);
   ok(komSoortAt(9000, 0) === null, 'zonder plaatsen: null');
-  ok(streekAt(map, 9000, 0).streek === 'stad', 'zonder plaatsen: het wijkprofiel (standaard = stad)');
+  ok(simStreekAt(map, 9000, 0).streek === 'stad', 'zonder plaatsen: het wijkprofiel (standaard = stad)');
   setWorldPlaces([
     { name: 'Stad', kind: 'city', x: 0, y: 0, pop: 200000 },
     { name: 'Dorp', kind: 'village', x: 9000, y: 0, pop: 1500 },
@@ -58,16 +58,16 @@ const ok = (c, naam) => { n++; assert.ok(c, naam); };
   ok(komSoortAt(9000, 50) === 'village' && komSoortAt(12000, 0) === 'hamlet', 'in de kom van een dorp en een gehucht');
   ok(komSoortAt(2900, 0) === 'village', 'een dorp tegen de stad aan: de kleinste kom wint');
   ok(komSoortAt(15500, 0) === '' && komSoortAt(20500, 0) === 'industrial', 'open land en een industriegebied');
-  ok(streekAt(map, 9000, 0).streek === 'dorp', 'de cache ging leeg toen de plaatsen kwamen');
-  ok(streekAt(map, 15500, 0).streek === 'platteland' && streekAt(map, 100, 100).streek === 'centrum', 'polder, en in de stad het wijkprofiel');
-  ok(streekAt(map, 15500, 0) === streekAt(map, 15510, 10), 'één antwoord per cel (bewaard)');
+  ok(simStreekAt(map, 9000, 0).streek === 'dorp', 'de cache ging leeg toen de plaatsen kwamen');
+  ok(simStreekAt(map, 15500, 0).streek === 'platteland' && simStreekAt(map, 100, 100).streek === 'centrum', 'polder, en in de stad het wijkprofiel');
+  ok(simStreekAt(map, 15500, 0) === simStreekAt(map, 15510, 10), 'één antwoord per cel (bewaard)');
 }
 
 // 4. de bedrading: voetgangers en auto's vragen de streek van de plek
 {
   const ped = fs.readFileSync(new URL('../game/js/pedestrians.js', import.meta.url), 'utf8');
   const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
-  ok(/streekAt\(world\.map, player\.x, player\.y\)/.test(ped) && /voetgangerOpties\(sa\.key, [^;]*sa\.streek\)/.test(ped), 'pedestrians.js: de streek van de plek');
+  ok(/simStreekAt\(world\.map, player\.x, player\.y\)/.test(ped) && /voetgangerOpties\(sa\.key, [^;]*sa\.streek\)/.test(ped), 'pedestrians.js: de streek van de plek');
   ok((main.match(/carTargetFactor\([^;]*sa0?\.streek\)/g) || []).length === 2, 'main.js: beide autodoelen (speler en losse groep) met de streek');
   ok(/scaledTarget\(30\) \* MODS\.cars \* trafficFactor\(\) \* fa \* rf/.test(main), 'het autodoel blijft via scaledTarget (lage fps schaalt terug)');
 }
