@@ -322,7 +322,7 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   }
   ok(gw.money === loon, 'na vijf reizigers volgt het loon in zijn eigen geld', `${gw.money} / ${loon}`);
   ok(gw.trainControle.rondes === 1, 'de ronde is geteld');
-  ok(gb.some((m) => /^Kaartjes gecontroleerd: €/.test(m.tekst)), 'met een melding van het loon');
+  ok(gb.some((m) => /^Treincontrole klaar: €/.test(m.tekst)), 'met een melding van het loon');
   // een zesde reiziger betaalt niet meteen opnieuw: eerst de rust
   gw.trainWalk.lx = pax[5].x; gw.trainWalk.lz = pax[5].z;
   gw.input.pressed.add('e');

@@ -66,7 +66,8 @@ export const BIJBAAN_REGELS = {
   // baan zegt dat er nu iets te doen is (view().help), zodat E in de rit gewoon instappen blijft.
   // betaaltZelf: de baan geeft bij complete() zelf mee wie loon krijgt (coopSlots: wie echt aan boord zat); het rondeloon gaat één keer
   // via de regel en niet nog eens via coopDeel (geen dubbel loon).
-  bus: { rol: 'passagier', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: false, gastStart: false, betaaltZelf: true },
+  // G17 (#1460): lijn 3 heeft nu ook een taak voor de gast: bij een halte helpt hij de reizigers instappen (sidejob_bus.js helperActie).
+  bus: { rol: 'hulpje', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Bij een halte help je met {E} de reizigers instappen: de bus is sneller weg en er komt een fooi bij. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: true, gastStart: false, betaaltZelf: true },
   lijn: { rol: 'hulpje', hulp: 'Stap in de streekbus voordat hij vertrekt: jij doet de deuren met {O} en de kaartjes met {E}. Per halte en per rit krijg je het volle loon.', positie: false, actie: false, gastStart: false, betaaltZelf: true },
   boerderij: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Op de akker stel je met {E} de machine bij (een ruimere rij), bij het laden laad je met {E} mee. Je krijgt loonwerk per klus.', positie: false, actie: true, gastStart: false },
   suikerbieten: { rol: 'bijrijder', hulp: 'Rijd mee in de bietentruck. Bij de hoop laad je met {E} mee: de kar is twee keer zo snel vol en er gaat een zeil over de bieten.', positie: false, actie: true },

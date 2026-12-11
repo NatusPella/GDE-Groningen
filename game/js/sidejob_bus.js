@@ -16,6 +16,7 @@ import { busHudModel, haltePop, UITLEG_ID } from './busstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
 import { sfxEvent } from './sfx/haken.js';
+import { lijnHulpWaarom, hulpTip } from './bijbaanhulp.js';
 
 const STOP_R = 9;
 const STOP_SPEED = 0.8;
@@ -119,7 +120,7 @@ function depart(c) {
   const tip = d.comfort >= 80 ? 15 : d.comfort >= 50 ? 5 : 0;
   const early = d.earlyDeps ? `, ${d.earlyDeps}× te vroeg weg` : '';
   // Samen spelen (S4b, #1481): wie meedoet (Meedoen? J, BIJBAAN_REGELS.bus) en aan boord zit, krijgt het rondeloon; wie ergens anders staat niet
-  c.complete({ base, tip, text: allOn ? 'Rondje keurig op tijd!' : `Rondje gereden (${d.onTime}/${n} op tijd${early}).`, flawless: allOn, coopSlots: aanBoordGasten(c.world, c.vehicle) });
+  c.complete({ base, tip: tip + hulpTip('instap', d.help | 0), text: allOn ? 'Rondje keurig op tijd!' : `Rondje gereden (${d.onTime}/${n} op tijd${early}).`, flawless: allOn, coopSlots: aanBoordGasten(c.world, c.vehicle) });
   return true;
 }
 
@@ -208,6 +209,7 @@ export default {
     d.alighting = [];
     d.prevSpeed = null;
     d.hitAt = -Infinity;
+    d.help = 0; d.hulpHalte = -1; // samen spelen (G17): hoe vaak het hulpje bij een halte hielp, en bij welke halte het laatst
     const slack = Math.max(1, 1.15 - 0.02 * Math.min(c.streak, 5) - 0.02 * (c.level - 1));
     let t = 0;
     d.due = d.stops.map((s, i) => (i === 0 ? 0 : (t += legSeconds(map, d.stops[i - 1]) * slack)));
@@ -347,9 +349,30 @@ export default {
       dots,
       // de haltenaam staat in het kopje (goal.label), dus de regel eronder telt alleen de halten en de tijd:
       // geen tweede keer dezelfde naam over dezelfde regel (#502)
+      // samen spelen (G17, #1460): E van het hulpje in de bus gaat naar de baan zolang er bij de halte reizigers wachten (coopbijbaan.js bijbaanGastE)
+      help: !lijnHulpWaarom(hulpStand(c, null)),
       progress: d.dwell ? `Deuren open · nog ${Math.max(1, Math.ceil(d.dwell))} s` : `${Math.min(d.next, n)}/${n} gehaald · ${sched}`,
       goal: { label: `Volgende halte: ${stop.name}`, desc: d.dwell ? 'Passagiers stappen in en uit; wacht tot de deuren dicht zijn' : 'Stop bij de halte en laat mensen instappen' },
     };
+  },
+
+  // Samen spelen (G17, #1460): het hulpje (BIJBAAN_REGELS.bus) helpt bij een halte de reizigers instappen. Ze zijn meteen binnen, de bus
+  // kan weg en er komt een fooi bij. Eén keer per halte; de regel staat in bijbaanhulp.js (lijnHulpWaarom).
+  helperActie(c, h) {
+    const d = c.data;
+    if (!h || !Number.isFinite(h.x) || !Number.isFinite(h.y) || !c.vehicle) return false;
+    const waarom = lijnHulpWaarom(hulpStand(c, h));
+    if (waarom) { if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, waarom); return false; }
+    for (const ped of d.waiting) removePed(c.world, ped); // het hulpje helpt ze de bus in
+    d.waiting = [];
+    d.dwellT = Math.max(d.dwellT || 0, DWELL_MIN);
+    d.hulpHalte = d.next;
+    d.help = (d.help | 0) + 1;
+    const fooi = hulpTip('instap', d.help) - hulpTip('instap', d.help - 1);
+    const tekst = fooi > 0 ? `Het hulpje helpt de reizigers instappen. Extra fooi: €${fooi}.` : 'Het hulpje helpt de reizigers instappen.';
+    c.msg(tekst, 2.6);
+    if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, tekst);
+    return true;
   },
 
   stop(c) {
@@ -359,6 +382,14 @@ export default {
     if (c.data.kolom) { c.removeMesh(c.data.kolom); c.data.kolom = null; }
   },
 };
+
+// De stand voor de regel van het hulpje (bijbaanhulp.js lijnHulpWaarom). h = waar het hulpje is (null: alleen de stand van de halte, voor view().help).
+export function hulpStand(c, h) {
+  const d = c.data, v = c.vehicle;
+  const wachtend = (d.waiting || []).filter((ped) => pedAlive(c.world, ped)).length;
+  const naast = h && v ? Math.hypot(h.x - v.x, h.y - v.y) : 0;
+  return { naast, halte: !!d.dwell, gedaan: d.hulpHalte === d.next, wachtend };
+}
 
 function groundAt(map, x, y) {
   return map.elev && map.elev.has ? map.groundHeightAt(x, y, 0) : 0;

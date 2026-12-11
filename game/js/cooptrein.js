@@ -376,7 +376,7 @@ export function gastControleer(world) {
   stoot(world, 1, r.tekst);
   if (r.klaar && r.beloning) {
     const betaald = loopbaanVerdien(world, 'trein', r.beloning.euro, { xp: r.beloning.xp, deel: false, rubriek: 'Overig inkomsten' });
-    stoot(world, 1, `Kaartjes gecontroleerd: €${betaald}. De volgende ronde begint zo.`);
+    stoot(world, 1, `Treincontrole klaar: €${betaald}. De volgende ronde begint zo.`); // G17: een eigen naam naast de Perroncontrole op het perron (kaartjescontrole.js)
   }
   return true;
 }

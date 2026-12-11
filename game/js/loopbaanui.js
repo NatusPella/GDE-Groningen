@@ -315,12 +315,12 @@ function kaartjesHtml(id, niveau) {
   const s = controleStand();
   const sessie = s.reizigers > 0 ? ` Deze sessie: ${s.rondes} ${s.rondes === 1 ? 'ronde' : 'rondes'}, ${s.reizigers} reizigers.` : '';
   if (s.station && s.gedaan > 0) {
-    return `<p class="lb-kan"><b>Kaartjescontrole:</b> reiziger ${s.gedaan} van ${s.doel} op het perron van ${esc(s.station)}.${sessie}</p>`;
+    return `<p class="lb-kan"><b>Perroncontrole:</b> reiziger ${s.gedaan} van ${s.doel} op het perron van ${esc(s.station)}.${sessie}</p>`;
   }
   if (s.laatste) {
-    return `<p class="mut">Laatste ronde: ${s.laatste.reizigers} reizigers in ${esc(s.laatste.station)}, €${s.laatste.betaald}${s.laatste.bonus ? ' met conducteursbonus' : ''}.${sessie}</p>`;
+    return `<p class="mut">Laatste perronronde: ${s.laatste.reizigers} reizigers in ${esc(s.laatste.station)}, €${s.laatste.betaald}${s.laatste.bonus ? ' met conducteursbonus' : ''}.${sessie}</p>`;
   }
-  return `<p class="mut">Kaartjescontrole: nog geen ronde gedaan; loop op een perron naar een reiziger en druk E.${sessie}</p>`;
+  return `<p class="mut">Perroncontrole: nog geen ronde gedaan; loop op een perron naar een reiziger en druk E.${sessie} Rijd je als conducteur mee in de trein van een ander, dan telt dat apart als Treincontrole.</p>`;
 }
 
 // De volledige dienst als machinist (#437): zonder lopende dienst zegt de regel waar je hem begint, met een dienst

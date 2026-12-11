@@ -25,7 +25,7 @@ export function hulpStap(help) {
 
 // De extra fooi per hulpje, bovenop de gewone rondebeloning. De gast krijgt die via de gedeelde beloning;
 // de host ziet hem in zijn eigen loon terug omdat de basis met dezelfde tip omhoog gaat (sidejobs.js).
-const HULP_TIP = { kabaret: 0, balie: 10, handhaver: 15, bemanning: 10, oogst: 12, bar: 8, kraam: 8, gids: 10 }; // bar, kraam en gids: het bijbanenpakket van 22-11 (sidejob_pack.js)
+const HULP_TIP = { kabaret: 0, balie: 10, handhaver: 15, bemanning: 10, oogst: 12, bar: 8, kraam: 8, gids: 10, instap: 5 }; // bar, kraam en gids: het bijbanenpakket van 22-11 (sidejob_pack.js)
 
 // Samen spelen op de eigen boerderij (S4b, #1481, sidejob_boerderij.js): een bijrijder op de trekker stelt één keer per klus de machine
 // bij (de rij wordt BOER_HULP.rijRuimte m ruimer) of laadt mee bij het perceel (laden twee keer zo snel). De opbrengst van het land is
@@ -48,4 +48,17 @@ export function hulpTip(soort, help) {
   const n = Math.min(HULP_MAX, Math.max(0, help | 0));
   if (soort === 'handhaver') return n > 0 ? HULP_TIP.handhaver : 0;
   return n * (HULP_TIP[soort] || 0);
+}
+
+// Samen spelen in stadsbus lijn 3 (G17, #1460): het hulpje rijdt mee en helpt bij een halte met E de wachtende reizigers instappen. Dan
+// is de bus meteen klaar om te vertrekken en komt er een fooi bij (hulpTip 'instap', hooguit HULP_MAX keer per rondje). Eén keer per
+// halte. st = { naast: m van het hulpje tot de bus, halte: de deuren staan open bij een halte, gedaan: deze halte al geholpen,
+// wachtend: hoeveel reizigers er nog instappen }. Geeft waarom het nu niet kan (tekst), of null.
+export const LIJN_HULP_R = 12;
+export function lijnHulpWaarom(st = {}) {
+  if (!((st.naast ?? 99) <= LIJN_HULP_R)) return 'Rijd mee in de bus om te helpen.';
+  if (!st.halte) return 'Help bij een halte, als de deuren open zijn.';
+  if (st.gedaan) return 'Je helpt bij deze halte al.';
+  if (!((st.wachtend | 0) > 0)) return 'Er wacht niemand meer op de bus.';
+  return null;
 }

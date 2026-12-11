@@ -69,10 +69,10 @@ const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt:
 // Bijbanen (sidejobs.js, job.id): taxi, bezorger, krantenwijk en vracht (coopbijbaan.js) zijn samen te doen.
 // Kwaliteitsronde 0.70: de buscoöp (buscoop.js, coopbus.js: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus
 // (lijn), niet aan stadsbus lijn 3 (bus). Sinds S4b (#1481) werken beide: Meedoen?, het doel op de kaart van de gast en het rondeloon
-// voor wie J zei en aan boord zat. Alleen wie het spel opende start de dienst. Lijn 3 heeft nog geen eigen taak voor de gast (passagier);
-// de streekbus wel, als hij instapt voor het eerste vertrek.
+// voor wie J zei en aan boord zat. Alleen wie het spel opende start de dienst. Sinds G17 heeft lijn 3 ook een taak voor de gast (hulpje:
+// bij een halte met E de reizigers instappen helpen, sidejob_bus.js helperActie); de streekbus had die al (deuren en kaartjes).
 const BIJBAAN = {
-  taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: WERKT, lijn: WERKT, // S4b (#1481): Meedoen?, doel op de kaart en loon voor wie J zei; lijn 3 nog zonder eigen taak voor de gast (zie toelichting)
+  taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: WERKT, lijn: WERKT, // S4b (#1481): Meedoen?, doel op de kaart en loon voor wie J zei; G17: het hulpje van lijn 3 helpt bij de halte instappen
   // #683: drie herhaalbare banen met een helper-rol (passagier op de boot, tweede jurylid in de rechtbank).
   rondvaart: WERKT, veerdienst: WERKT, rechtbank: WERKT,
   // #683: de vijf banen uit het groeipad, elk met een eigen E-hulp (mede-optreder, tweede balie, handhaver, bemanning, helper).
@@ -153,7 +153,7 @@ export const TOELICHTING = {
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
   'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
-  'bijbaan/bus': 'Wie het spel opende start de dienst; een gast krijgt de vraag om mee te doen en rijdt mee voor het loon, zonder eigen taak.',
+  'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
   'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
 };

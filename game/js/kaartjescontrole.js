@@ -6,8 +6,11 @@ import { hoofdspeler } from './players.js';
 // Zet je je eigen trein stil bij dat perron (perronStop, door traindrive.js), dan is het een conducteursronde met bonus:
 // de handeling hangt zo aan het rijden van de trein en niet alleen aan een statistiek. De ronde telt mee in het vak Spoor
 // (punten, het station in de lijst met stations en de uitslag in het Loopbanen-scherm).
-// Samen spelen: de ronde is van de speler (de gastheer) die hem doet; het loon gaat via loopbaanVerdien (coopDeel)
-// naar de gasten mee. Een gast kan zelf nog geen ronde starten: dat staat als open punt bij #437.
+// Samen spelen: de ronde is van de speler die hem doet. Bij wie het spel opende gaat het loon via loopbaanVerdien (coopDeel) naar de
+// gasten mee. Sinds G17 (#1460) doet een gast zijn eigen ronde op zijn eigen scherm (coopgastlokaal.js): de reizigers op het perron
+// tekent hij zelf (stationlife.js loopt ook bij een gast), zijn loopbaan en geld zijn van hem en er gaat niets over het net.
+// Naam: dit is de Perroncontrole. De Treincontrole is iets anders: een gast die als conducteur in de trein van een ander meerijdt
+// (cooptrein.js, treincontrole.js), met een eigen teller.
 // Pure regels met de stationstoestand als parameter (scripts/kaartjescontrole_test.mjs).
 import { currentStation, reizigerPlekken } from './stationlife.js';
 import { getProfiel, loopbaanTel, loopbaanVerdien } from './loopbaanlive.js';
