@@ -317,11 +317,13 @@ const KICK = { pistol: [0.022, 0.008, 1.6], uzi: [0.009, 0.006, 0.6], shotgun: [
 
 // G47: a burst is an offence of its own (gunfirerules.js), once per shooter per GUNFIRE.every seconds. slot 0 = this player,
 // a guest's slot counts for that guest (crime.js gastMisdaad). Not in the PvP arena and not during a mission.
+// last gunfire report per shooter slot (module state, not a world key)
+const GUNFIRE_AT = {};
 function reportGunfire(world, weapon, slot) {
   let inMission = false;
   try { inMission = !!activeStage(); } catch (e) { inMission = false; }
   if (!gunfireCounts(world, weapon, { inMission })) return false;
-  if (!gunfireDue(world.gunfireAt || (world.gunfireAt = {}), slot, world.time || 0)) return false;
+  if (!gunfireDue(GUNFIRE_AT, slot, world.time || 0)) return false;
   reportCrime(world, 'gunfire', { dader: slot, severity: gunfireSeverity(weapon), maxStars: GUNFIRE.maxStars });
   return true;
 }
