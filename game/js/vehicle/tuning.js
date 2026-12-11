@@ -5,6 +5,7 @@ import { MODS } from '../cheatmods.js';
 import { MOPED_LEGAL_SPEED } from '../motomodels.js';
 import { setSpeedCap } from '../breakables.js';
 import { heavyLoad } from './heavyload.js';
+import { driveMultipliers } from '../tuningplan.js';
 
 // Two-wheelers and boats are tuned for the player separately from the AI
 // fleet's cruising speeds (m/s): a bike does a brisk 25 km/h (Shift: ~33),
@@ -19,7 +20,16 @@ const HERO_PUNCH = 1.4; // extra optrekkracht van de eerste auto (hero_aantrekke
 const BOAT_CANAL_TOP = 14; // m/s: what a fast boat may do in a narrow canal
 const MAX_CAR_SPEED = 76; // m/s (~275 km/h): even a turbo-tuned sports car stops here
 
+// G38 (besluit eigenaar 11-12): de onderdelen van de werkplaats (v.tuning, tuningplan.js) veranderen het rijden merkbaar: trek en gewicht
+// het optrekken, banden het remmen. De bochten (banden en vering) zitten in maxYawRate. Boten, bussen en het paard hebben geen onderdelen.
 export function playerTune(v) {
+  const t = basePlayerTune(v);
+  if (!v.tuning || v.isBoat || v.isBus || v._mount === 'horse') return t;
+  const d = driveMultipliers(v.tuning);
+  return d.accel === 1 && d.brake === 1 ? t : { ...t, accel: t.accel * d.accel, brake: t.brake * d.brake };
+}
+
+function basePlayerTune(v) {
   const m = v.model;
   // v.sailTop: a sailing boat's top speed from the wind (postgame skûtsje-sprint)
   if (v.isBoat && v.sailTop != null) return { top: v.sailTop, accel: m.accel, brake: m.brake };
@@ -114,7 +124,7 @@ export function maxYawRate(v, speed = v.speed) {
   if (s < 1e-3) return 0;
   const player = v.driver === 'player';
   const radius = minTurnRadius(v.model, player) * (v.tightTurn && !player ? 0.45 : 1);
-  const grip = lateralGrip(v.model, player) * (player ? 0.45 + 0.55 * (v.gripK ?? 1) : 1) * (player && v.tuning && v.tuning.draai ? v.tuning.draai : 1) * // ophanging (tuningplan.js, #1155)
+  const grip = lateralGrip(v.model, player) * (player ? 0.45 + 0.55 * (v.gripK ?? 1) : 1) * (player && v.tuning ? driveMultipliers(v.tuning).corner : 1) * // banden en ophanging (tuningplan.js, #1155, G38)
      (player && v.model.motorbike && v.bikeAssist === false ? 0.78 : 1);
   return Math.min(s / radius, v.model.turnRate, grip / s);
 }

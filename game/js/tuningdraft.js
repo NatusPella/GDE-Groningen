@@ -131,8 +131,9 @@ export function groupsFor(tab, st, inst, ctx = {}, money = Infinity) {
 
 // Wat het concept met de eigenschappen doet: voor en na, voor de balkjes in de UI (alleen dingen die echt veranderen).
 const FX_ROWS = [
-  { key: 'grip', label: 'Grip', unit: '%', note: 'op nat wegdek' },
+  { key: 'grip', label: 'Grip', unit: '%', note: 'in de bocht en bij het remmen, ook nat' },
   { key: 'draai', label: 'Bochten', unit: '%', note: 'hoe scherp je kunt sturen' },
+  { key: 'kracht', label: 'Trek', unit: '%', note: 'hoe hard je optrekt' },
   { key: 'comfort', label: 'Comfort', unit: '%', note: 'hoe zacht het rijdt' },
   { key: 'zicht', label: 'Zicht', unit: '%', note: "'s nachts" },
   { key: 'geluid', label: 'Geluid', unit: '%', note: 'van de uitlaat' },
