@@ -88,7 +88,7 @@ ok(/recap: 'gde-recap-v1'/.test(read('game/js/storagekeys.js')), 'the key is in 
 ok(/getStorySteps/.test(read('game/js/storyquery.js')), 'storyquery.js gives the steps read-only');
 
 // #1393: "Wie is wie" on the card: at most two names, after "Nu", and the first row to go over the word budget
-const whoIn = [{ naam: 'Geesje', regel: 'boerin met kippen.' }, { naam: 'Klaas', regel: 'schipper.' }, { naam: 'Wubbo', regel: 'brugwachter.' }];
+const whoIn = [{ naam: 'Geesje', regel: 'boerin met kippen.' }, { naam: 'Klaas', regel: 'schipper.' }, { naam: 'Edzo', regel: 'brugwachter.' }];
 const kWho = recapContent({ step, ended: false, last: '', partTitle: 'x', why: '', who: whoIn });
 ok(recapRows(kWho).map((r) => r[0]).join() === 'Nu,Wie is wie' && kWho.who === 'Geesje: boerin met kippen. Klaas: schipper.', 'who-is-who: two names after Nu', kWho.who);
 const longWho = [{ naam: 'Geesje', regel: Array(50).fill('woord').join(' ') }];

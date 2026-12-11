@@ -44,11 +44,14 @@ export const LEGACY_ANCHOR = {
   'h15-horloge': ['M22', 0.5],
   'h15-jas': ['M22', 0.6],
   'h15-brief': ['M22', 0.7],
-  'h16-oudwoude': ['F5', 0.5],
+  'h16-oudwoude': ['M06', 0.5], // canon eigenaar 11-12: het afscheid volgt M06 (was F5)
+  // the playable epilogue (canon eigenaar 11-12): after the quiet scene, before E
+  'h16-vrijdag': ['F5', 0.5],
+  'h16-bankje': ['F5', 0.6],
 };
 
 // the new steps of H11 to H16 and the slot
-export const LEGACY_SCAN = new Set(['h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude']);
+export const LEGACY_SCAN = new Set(['h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude', 'h16-vrijdag', 'h16-bankje']);
 
 export const LEGACY_MOVED = new Set([...LEGACY_SCAN, 'K3', 'J2', 'W2', 'T3', 'A2', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5', 'M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'E']);
 

@@ -11,7 +11,7 @@ Besluit eigenaar: dialoog is korte beurten met overlappende reacties, meer emoti
 ## Uitkomst
 
 - 29 beats in 15 scènes; A won 18, B won 11; 13 unaniem (3-0), 16 met 2-1.
-- Ontwerplessen die de beoordelaars bevestigden: een stilte (`pause`) na de pointe werkt beter dan een uitlegzin erachter; een korte vraag van de ander (Tammo: "En de kat?") maakt van een monoloog een gesprek; een kernzin laten terugkomen (Wubbo: "Dan wacht je. Open of dicht.") landt beter dan hem herhalen; bij emotie liever een naam of een stilte (Oma: "Gerda.") dan een zin extra.
+- Ontwerplessen die de beoordelaars bevestigden: een stilte (`pause`) na de pointe werkt beter dan een uitlegzin erachter; een korte vraag van de ander (Tammo: "En de kat?") maakt van een monoloog een gesprek; een kernzin laten terugkomen (Edzo: "Dan wacht je. Open of dicht.") landt beter dan hem herhalen; bij emotie liever een naam of een stilte (Oma: "Gerda.") dan een zin extra.
 
 ## Per beat
 
@@ -165,8 +165,8 @@ Besluit eigenaar: dialoog is korte beurten met overlappende reacties, meer emoti
 
 | Variant | Tekst |
 | --- | --- |
-| B (in het spel) | WUBBO: Open of dicht. {pause=0.5} Nooit allebei.<br>TAMMO: Is dat een regel?<br>WUBBO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter.<br>TESSA: Jelle haalt vandaag in Veendam de mosterd, zegt Durk. Zijn mosterdschip moet door elf van jouw bruggen. De bal reist met hem mee. |
-| A (alternatief) | WUBBO: Open of dicht. Nooit allebei. {pause=0.6}<br>WUBBO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter.<br>TESSA: Jelle haalt vandaag in Veendam de mosterd, zegt Durk. {ov=0.3}<br>TAMMO: Zijn mosterdschip moet door elf van jouw bruggen.<br>TESSA: De bal reist met hem mee. |
+| B (in het spel) | EDZO: Open of dicht. {pause=0.5} Nooit allebei.<br>TAMMO: Is dat een regel?<br>EDZO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter.<br>TESSA: Jelle haalt vandaag in Veendam de mosterd, zegt Durk. Zijn mosterdschip moet door elf van jouw bruggen. De bal reist met hem mee. |
+| A (alternatief) | EDZO: Open of dicht. Nooit allebei. {pause=0.6}<br>EDZO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter.<br>TESSA: Jelle haalt vandaag in Veendam de mosterd, zegt Durk. {ov=0.3}<br>TAMMO: Zijn mosterdschip moet door elf van jouw bruggen.<br>TESSA: De bal reist met hem mee. |
 
 ### D18 · M17.1
 
@@ -174,8 +174,8 @@ Besluit eigenaar: dialoog is korte beurten met overlappende reacties, meer emoti
 
 | Variant | Tekst |
 | --- | --- |
-| A (in het spel) | WUBBO: Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare.<br>TAMMO: En als we de maat missen?<br>WUBBO: Dan wacht je. {pause=0.6}<br>WUBBO: Open of dicht. |
-| B (alternatief) | WUBBO: Elf bruggen. Toeter bij een gesloten brug. {pause=0.4}<br>WUBBO: Dan open ik, op het ritme van de fanfare. Mis je de maat, dan wacht je. |
+| A (in het spel) | EDZO: Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare.<br>TAMMO: En als we de maat missen?<br>EDZO: Dan wacht je. {pause=0.6}<br>EDZO: Open of dicht. |
+| B (alternatief) | EDZO: Elf bruggen. Toeter bij een gesloten brug. {pause=0.4}<br>EDZO: Dan open ik, op het ritme van de fanfare. Mis je de maat, dan wacht je. |
 
 ### D19 · M20.3
 
@@ -210,8 +210,8 @@ Besluit eigenaar: dialoog is korte beurten met overlappende reacties, meer emoti
 
 | Variant | Tekst |
 | --- | --- |
-| A (in het spel) | GEESJE: Ik rij op mijn scooter. Een bedevaart op twee wielen. Hij is sneller dan hij lijkt. {ov=0.3}<br>WUBBO: Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. {ov=0.3}<br>TINUS: Ik de trekker. Wat Jelle ook neerzet, ik trek het weg. {ov=0.3}<br>KAPITEIN KLAAS: Ik heb mijn rubberboot terug, op een aanhanger. De oma van Jelle belde de deurwaarder. Ik praat tegen hem. {ov=0.3}<br>BEREND: Ik achteraan. Vijftien kanonnen en een doos vuurwerk voor het Ontzet. Dan zie ik alles. |
-| B (alternatief) | TESSA: Geesje?<br>GEESJE: Scooter. Een bedevaart op twee wielen. Sneller dan hij lijkt.<br>TESSA: Wubbo?<br>WUBBO: De bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht.<br>TINUS: Ik de trekker. Wat Jelle ook neerzet, ik trek het weg. {ov=0.3}<br>KAPITEIN KLAAS: Ik heb mijn rubberboot terug. De oma van Jelle belde de deurwaarder. De boot ligt op een aanhanger en ik praat tegen hem.<br>BEREND: Ik rij achteraan, met vijftien kanonnen en een doos vuurwerk voor het Ontzet. Dan zie ik alles. |
+| A (in het spel) | GEESJE: Ik rij op mijn scooter. Een bedevaart op twee wielen. Hij is sneller dan hij lijkt. {ov=0.3}<br>EDZO: Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. {ov=0.3}<br>TINUS: Ik de trekker. Wat Jelle ook neerzet, ik trek het weg. {ov=0.3}<br>KAPITEIN KLAAS: Ik heb mijn rubberboot terug, op een aanhanger. De oma van Jelle belde de deurwaarder. Ik praat tegen hem. {ov=0.3}<br>BEREND: Ik achteraan. Vijftien kanonnen en een doos vuurwerk voor het Ontzet. Dan zie ik alles. |
+| B (alternatief) | TESSA: Geesje?<br>GEESJE: Scooter. Een bedevaart op twee wielen. Sneller dan hij lijkt.<br>TESSA: Edzo?<br>EDZO: De bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht.<br>TINUS: Ik de trekker. Wat Jelle ook neerzet, ik trek het weg. {ov=0.3}<br>KAPITEIN KLAAS: Ik heb mijn rubberboot terug. De oma van Jelle belde de deurwaarder. De boot ligt op een aanhanger en ik praat tegen hem.<br>BEREND: Ik rij achteraan, met vijftien kanonnen en een doos vuurwerk voor het Ontzet. Dan zie ik alles. |
 
 ### D23 · M26.2
 
@@ -264,8 +264,8 @@ Besluit eigenaar: dialoog is korte beurten met overlappende reacties, meer emoti
 
 | Variant | Tekst |
 | --- | --- |
-| A (in het spel) | LAMMERT: Ik heb de sleutel van de sluis. Vrij genomen. {ov=0.3}<br>KAPITEIN KLAAS: Een gracht is ook water. Ik vaar ze allemaal. Behalve de zee. Die is te groot voor mijn geduld. {ov=0.3}<br>ROELFIEN: Ik vlieg boven. Zes zakken meel. Eén keer wit. Daarna sta ik stil.<br>WUBBO: Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. {ov=0.3}<br>TINUS: De trekker heeft een toren. Zonder motor ging het niet. Met motor wel.<br>GEESJE: Ik zie alles vanaf mijn toren. Dit is geen toren. Het is een hooiberg. Ik zie alles toch. {ov=0.3}<br>BERT: Veertig duiven. Ze luisteren naar niemand. Behalve naar die jongen. Tammo, kom maar. |
-| B (alternatief) | LAMMERT: Water. Ik heb de sleutel van de sluis. Vrij genomen. Mijn neef houdt de sluis in Delfzijl. Hij meldt alleen.<br>KAPITEIN KLAAS: Een gracht is ook water. Ik vaar ze allemaal. Behalve de zee. Die is te groot voor mijn geduld. {ov=0.3}<br>TESSA: Lucht?<br>ROELFIEN: Ik vlieg boven. Meel. Zes zakken. Eén keer wit. Daarna sta ik stil.<br>TESSA: Brug?<br>WUBBO: Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. Ik oefen het al vanochtend.<br>TESSA: En land?<br>TINUS: Trekker heeft een toren. Hij trekt hem. Zonder motor ging het niet. Met motor wel.<br>GEESJE: Ik zie alles vanaf mijn toren. Dit is geen toren. Het is een hooiberg. Ik zie alles toch. {ov=0.3}<br>BERT: Veertig duiven. Ze luisteren naar niemand. Behalve naar die jongen. Tammo, kom maar. |
+| A (in het spel) | LAMMERT: Ik heb de sleutel van de sluis. Vrij genomen. {ov=0.3}<br>KAPITEIN KLAAS: Een gracht is ook water. Ik vaar ze allemaal. Behalve de zee. Die is te groot voor mijn geduld. {ov=0.3}<br>ROELFIEN: Ik vlieg boven. Zes zakken meel. Eén keer wit. Daarna sta ik stil.<br>EDZO: Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. {ov=0.3}<br>TINUS: De trekker heeft een toren. Zonder motor ging het niet. Met motor wel.<br>GEESJE: Ik zie alles vanaf mijn toren. Dit is geen toren. Het is een hooiberg. Ik zie alles toch. {ov=0.3}<br>BERT: Veertig duiven. Ze luisteren naar niemand. Behalve naar die jongen. Tammo, kom maar. |
+| B (alternatief) | LAMMERT: Water. Ik heb de sleutel van de sluis. Vrij genomen. Mijn neef houdt de sluis in Delfzijl. Hij meldt alleen.<br>KAPITEIN KLAAS: Een gracht is ook water. Ik vaar ze allemaal. Behalve de zee. Die is te groot voor mijn geduld. {ov=0.3}<br>TESSA: Lucht?<br>ROELFIEN: Ik vlieg boven. Meel. Zes zakken. Eén keer wit. Daarna sta ik stil.<br>TESSA: Brug?<br>EDZO: Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. Ik oefen het al vanochtend.<br>TESSA: En land?<br>TINUS: Trekker heeft een toren. Hij trekt hem. Zonder motor ging het niet. Met motor wel.<br>GEESJE: Ik zie alles vanaf mijn toren. Dit is geen toren. Het is een hooiberg. Ik zie alles toch. {ov=0.3}<br>BERT: Veertig duiven. Ze luisteren naar niemand. Behalve naar die jongen. Tammo, kom maar. |
 
 ### D29 · M30.1
 
@@ -290,7 +290,7 @@ Je hoeft niets te doen. Wil je een andere variant, zet de regels van het alterna
 - **D12** (M09.1): gekozen A met 2-1. Alternatief: GEESJE: Jelles oma, Gerda, belt Trijntje elk jaar op haar verjaardag. / TAMMO: En dan? / GEESJE: Dan zeggen ze allebei niks.
 - **D13** (M10.1): gekozen A met 2-1. Alternatief: JELLE: U bent in het museum geweest. Mijn bewaker heeft beelden. / TAMMO: Welke beelden? / JELLE: Ik stel een overeenkomst voor: u verlaat Grunn en de Snackprijs, en de beelden verdwijnen.
 - **D14** (M11.1): gekozen B met 2-1. Alternatief: KAPITEIN KLAAS: Het havenkantoor meldt een skûtsje van Jelle. Gouden bal in de kist. Hij vaart naar Lauwersoog, voor de pers. / TESSA: Dat klinkt als een val. / KAPITEIN KLAAS: Het is een val.
-- **D17** (M17.1): gekozen B met 2-1. Alternatief: WUBBO: Open of dicht. Nooit allebei. / WUBBO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter. / TESSA: Jelle haalt vandaag in Veendam de mosterd, zegt Durk.
+- **D17** (M17.1): gekozen B met 2-1. Alternatief: EDZO: Open of dicht. Nooit allebei. / EDZO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter. / TESSA: Jelle haalt vandaag in Veendam de mosterd, zegt Durk.
 - **D19** (M20.3): gekozen A met 2-1. Alternatief: JELLE: Mem. Dit is een overtreding van onze overeenkomst. / MEM: Er is geen overeenkomst, jonge. Er is een oma.
 - **D21** (M20.3): gekozen B met 2-1. Alternatief: TESSA: Waarom doet u dit, mevrouw Terpstra? / MEM: Omdat mijn kleinzoon gekke dingen doet om iets voor mij te winnen. / MEM: Wat ik niet meer hoef.
 - **D23** (M26.2): gekozen B met 2-1. Alternatief: BEREND: Regel twee: zonder bewaarder zit het oudste jurylid voor. / BEREND: Dat ben ik. / BEREND: Ik heb nog nooit iets gewonnen. Nu moet ik oordelen.

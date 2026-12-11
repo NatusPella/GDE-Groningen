@@ -12,7 +12,7 @@ import { getSettings } from './settings.js';
 import { cleanDifficulty, difficultyRecordKey, scaleTargetSignedRound } from './difficulty.js'; // #800
 import { showCard } from './hudcards.js';
 import { activityBlock, iconDisc } from './activitykit.js';
-import { loopbaanVerdien } from './loopbaanlive.js';
+import { loopbaanVerdien, premieVanLaatste } from './loopbaanlive.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, clamp, makeRng } from './minigamekit.js';
 import { PUTT_LINES } from './minigamelines.js';
 import { WOLFIE, SIR, newEtiquette, beginHole as etqBegin, step as etqStep, holeDone as etqHoleDone, misser as etqMisser, einde as etqEinde, hallo as etqHallo, plan as etqPlan, aanDeBeurt as etqBeurt } from './golfetiquette.js';
@@ -564,7 +564,9 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const stand = cleanDifficulty(getSettings().difficulty);
   const medal = courseMedal(t.rel, stand);
   const rec = recordChallengeResult(w, difficultyRecordKey(stand, 'pitchputt'), { value: t.rel, medal, lower: true });
+  premieVanLaatste('pitchputtRounds');
   recordStat(w, 'pitchputtRounds');
+  const premie = premieVanLaatste('pitchputtRounds'); // G42: de premie zichtbaar in de uitslag (zoals discgolf, S1)
   unlockAchievement(w, 'putt_klaar');
   if (medal >= 3) unlockAchievement(w, 'putt_goud');
   const stats = [['Slagen', String(t.strokes)], ['Par', String(t.par)], ['Score', relText(t.rel)]];
@@ -572,7 +574,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   volgendeTredeRij(stats, MEDAL_REL.map((v) => scaleTargetSignedRound(v, stand, true)), t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'ONDER PAR OP DE CONCOURSLAAN' : medal ? 'NETTE RONDE' : 'DE GREEN WON', reason: medal ? `${relText(t.rel)} t.o.v. par over zes banen` : 'Probeer het nog eens: lees de pijltjes op de green', reward: 0, stats });
+  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'ONDER PAR OP DE CONCOURSLAAN' : medal ? 'NETTE RONDE' : 'DE GREEN WON', reason: medal ? `${relText(t.rel)} t.o.v. par over zes banen` : 'Probeer het nog eens: lees de pijltjes op de green', reward: premie, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
   etqSay(w, etqEinde(g.etq, medal >= 2));
 }

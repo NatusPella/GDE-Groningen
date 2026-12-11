@@ -23,7 +23,8 @@
  "wereldSleutels": [
   "save",
   "saveBackup",
-  "saveSlots"
+  "saveSlots",
+  "saveStore"
  ],
  "inSavegameToegestaan": [],
  "docNvt": {
@@ -326,7 +327,10 @@
     "ridespots",
     "taxibord",
     "bootstoot",
-    "veerstatus"
+    "veerstatus",
+    "shiftlength",
+    "nightjobs",
+    "snackfryrules"
    ],
    "eigenaar": "wereld",
    "gast": "Start bij het startpunt: de host draait de baan met het lichaam van de gast (world.lokaalLichaam); de anderen krijgen Meedoen? J of N.",
@@ -338,6 +342,10 @@
     "scripts/coop/bijbaanparallel_test.mjs",
     "scripts/coop/binnenvaartcrew_test.mjs",
     "scripts/sidejobpack_test.mjs",
+    "scripts/farmchores_test.mjs",
+    "scripts/shiftlength_test.mjs",
+    "scripts/nightjobs_test.mjs",
+    "scripts/snackfry_test.mjs",
     "scripts/sidejobfeel_test.mjs",
     "scripts/coop/deliveryteam_test.mjs",
     "scripts/coopmeedoen_test.mjs",
@@ -728,6 +736,7 @@
     "snackrules",
     "snackautomaat",
     "eten",
+    "hunger*",
     "horeca",
     "marktgebouwen",
     "beleid*",
@@ -757,6 +766,8 @@
    "groep": "Bezit en geld",
    "modules": [
     "achievements*",
+    "collectrewards*",
+    "progressionwire",
     "achievementicons",
     "achievementgeluid",
     "achievementunlock",
@@ -1013,6 +1024,7 @@
     "snelwaypoint",
     "waymarkers3d",
     "routeribbon",
+    "turnarrows*",
     "routing",
     "gebieden*",
     "verkenpunten",
@@ -1055,6 +1067,7 @@
     "noticetiming",
     "menumelding",
     "phonefeed",
+    "banterpacing",
     "namecard",
     "soundcaptions",
     "subtitles",
@@ -1094,6 +1107,7 @@
     "policemounts",
     "motorpolice",
     "coopgezocht",
+    "multiplayerwanted",
     "heatcooldown",
     "offences",
     "flitspaal*",
@@ -1103,7 +1117,7 @@
     "meleecrime"
    ],
    "eigenaar": "wereld",
-   "gast": "Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau. De flitspalen staan bij wie het spel opende; rijdt een gast zelf te hard, dan krijgt hij zijn eigen waarschuwing en boete (flitspaalrules.js flitsGastenTik, bericht 'flits', G14).",
+   "gast": "Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau. De flitspalen staan bij wie het spel opende; rijdt een gast zelf te hard, dan krijgt hij zijn eigen waarschuwing en boete (flitspaalrules.js flitsGastenTik, bericht 'flits', G14). Andere kleren (bericht 'vermom') en overspuiten in de werkplaats (bericht 'overspuit', antwoord 'overspoten') halen de eigen sterren van een gast weg met de regels van de opener; de politiedruk van zijn eigen reputatie gaat als factor mee (bericht 'politiedruk'), G45 (multiplayerwanted.js).",
    "beloning": "Geen; een flitsboete en omverrijgeld (bericht 'omver') zijn van de speler die rijdt, in zijn eigen geld (#429, G14).",
    "wegval": "Het niveau van een weggevallen speler vervalt; het heatcooldown-pad blijft werken.",
    "test": [
@@ -1111,7 +1125,8 @@
     "scripts/wanted_flow_test.mjs",
     "scripts/coopbestuur_test.mjs",
     "scripts/cashvan_dader_test.mjs",
-    "scripts/coop_flits_omver_test.mjs"
+    "scripts/coop_flits_omver_test.mjs",
+    "scripts/multiplayerwanted_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1138,6 +1153,7 @@
     "departuretimeline*",
     "livetrains",
     "livebussen",
+    "multiplayerbussen",
     "reis*",
     "kaartteleport",
     "stationtravel",
@@ -1529,6 +1545,7 @@
     "phonefeed",
     "smsvoice",
     "sikkomfeed",
+    "freeplayphone",
     "telefoon*"
    ],
    "eigenaar": "lokaal",
@@ -1737,6 +1754,8 @@
     "storagekeys",
     "coopstate",
     "savescope*",
+    "savestore*",
+    "savebewaard",
     "unlockbase"
    ],
    "eigenaar": "gesynct",
@@ -2050,6 +2069,42 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "levendewereld",
+   "naam": "Levende wereld (herkenning, stadsdressing, nachtleven, verkeersritme, dorp en platteland, melktijd)",
+   "groep": "Wereld en sfeer",
+   "modules": [
+    "worldecho",
+    "livingworld",
+    "citydressing*",
+    "clockpace",
+    "venuelife",
+    "trafficrhythm",
+    "multiplayerdressing",
+    "streekat"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Herkenning, radionieuws en buurtkrantje rekent de gast zelf uit zijn eigen verhaal (livingworld in coopgastlokaal.js, ballon boven de voetgangers van de gastheer). De stadsdressing van de gastheer (posters, borden, kraam, bloembakken, buurtfeest) krijgt hij als bitmasker in het EXTRA-bericht (MISC_DRESSING, multiplayerdressing.js) en bouwt hij zelf op dezelfde plekken (citydressing3d.js in coopgastlokaal.js), ook na later aansluiten. Verkeer, voetgangers (ook de dichtheid van dorp en platteland) en groepjes bij zaken ziet hij via de snapshot; de klok volgt hij via speelklok.",
+   "beloning": "Geen.",
+   "wegval": "Niets te herstellen: alles volgt uit de klok, het verhaal per speler en de wereld van de gastheer. Een gast die later aansluit krijgt de dressing in zijn eerste EXTRA-bericht; een verloren bericht laat de props staan.",
+   "test": [
+    "scripts/worldecho_test.mjs",
+    "scripts/citydressing_test.mjs",
+    "scripts/clockpace_test.mjs",
+    "scripts/venuelife_test.mjs",
+    "scripts/trafficrhythm_test.mjs",
+    "scripts/multiplayerdressing_test.mjs",
+    "scripts/streekat_test.mjs",
+    "scripts/milking_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "**Levende wereld (G44, G46, #1499).**"
+   },
+   "status": "OK",
+   "prio": "-",
+   "issue": "#1499"
   }
  ],
  "nietCoopRelevant": [
@@ -2696,6 +2751,18 @@
   {
    "glob": "itemthumbblank",
    "reden": "Controle of het 3D-plaatje van een ding leeg blijft (01-12): alleen beeld in het eigen menu, geen state en geen net."
+  },
+  {
+   "glob": "camprops",
+   "reden": "camera-botsing van de volgcamera met bomen en props: puur beeld, lokaal per speler"
+  },
+  {
+   "glob": "dprwatch",
+   "reden": "Volgt de devicePixelRatio van het beeldscherm voor de renderschaal (#1459): puur beeld, lokaal per speler."
+  },
+  {
+   "glob": "wachtkring",
+   "reden": "Kleine wachtgebaren van de speler in een missiecirkel (#963, G28): puur beeld, lokaal per speler."
   }
  ],
  "opslag": {
@@ -2958,6 +3025,10 @@
   "garageOntdekt": {
    "scope": "speler",
    "reden": "Welke voertuigen deze speler kent voor de garage (22-11); per speler (#429), nooit in een savegame, niet gedeeld."
+  },
+  "saveStore": {
+   "scope": "wereld",
+   "reden": "De drie automatische, de snelle en de eigen savegames per spel (IndexedDB, savestore.js): van het spel van wie het opende, zoals de savegame zelf; een gast maakt er in een sessie geen (hij bewaart alleen zijn verdiensten) en laden kan niet tijdens Samen spelen."
   },
   "saveScope": {
    "scope": "speler",
@@ -3258,7 +3329,8 @@
     ],
     "tests": [
      "scripts/coop/treincoop_test.mjs",
-     "scripts/livebussen_test.mjs"
+     "scripts/livebussen_test.mjs",
+     "scripts/multiplayerbussen_test.mjs"
     ]
    }
   ],

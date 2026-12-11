@@ -55,6 +55,8 @@ export const FAMILIES = [
   ['livebus', 'roosterbus'], ['sj-taxi', 'sj-taxinacht'], ['sj-bus', 'sj-lijn', 'sj-schoolrit', 'sj-museumbus'],
   ['sj-rondvaart', 'sj-rondvaarttour', 'sj-tjalke', 'sj-veerdienst', 'sj-zeeschipwad', 'sj-zeeschipeems', 'sj-binnenvaart'],
   ['sj-helix', 'sj-niemeyer', 'sj-vandermeden'], ['sj-bernard', 'sj-berging', 'sj-bernardrit'], ['sj-suikerbieten', 'sj-bietenoogst'],
+  // G42 (#1460): de nachtvariant en de landklussen horen bij hun dagbaan of rit, net als taxi en nachttaxi
+  ['sj-bezorger', 'sj-nachtbezorger'], ['sj-snackwagen', 'sj-snackoverlast'], ['sj-balenrit', 'sj-hooien'], ['sj-melkrit', 'sj-melken'],
 ];
 
 // De kinds die geen kaartmarker zijn maar wel op de kaart staan: lagen, lijnen en teksten.

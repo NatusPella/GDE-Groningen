@@ -177,3 +177,16 @@ html.reduce-motion #saveslots .ssl-card, html.reduce-motion #saveslots .ssl-more
 #saveslots .sp-slot .sp-slot__acties .ds-z-knop { padding: 0 10px; min-width: 0; }
 @media (max-width: 1100px) { #saveslots .ssl-grid.sp-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #saveslots .sp-slot--leeg .ssl-main { flex: none; width: auto; min-width: 60%; }
+
+/* 11-12: de saves van één spel (drie automatische, de snelle en de eigen saves): koppen tussen de rasters, de rij voor een nieuwe save
+   bovenaan, en een rustige regel als een rij nog leeg is. Vier knoppen op een eigen save lopen door naar een tweede regel. */
+#saveslots .ssl-lijst .ssl-kop { margin: 22px 0 12px; }
+#saveslots .ssl-lijst .ssl-kop:first-child { margin-top: 4px; }
+#saveslots .ssl-lijst .ssl-leeg { margin: 0 0 8px; font-size: 20px; }
+#saveslots .ssl-lijst .sp-slot__acties { flex-wrap: wrap; }
+#saveslots .ssl-nieuwsave { flex-direction: row; align-items: flex-end; gap: 14px; padding: 16px 18px; margin-bottom: 6px; }
+#saveslots .ssl-nieuwsave .ssl-lbl { flex: 1; min-width: 0; }
+#saveslots .ssl-nieuwsave > .ds-z-knop { flex: none; min-height: 48px; padding: 0 24px; }
+/* Laden over de hele breedte, de andere knoppen eronder naast elkaar: vier knoppen pasten niet op één regel van een kaart */
+#saveslots .ssl-lijst .sp-slot__acties .ssl-main { flex: 1 1 100%; }
+#saveslots .ssl-lijst .sp-slot__acties .ds-z-knop:not(.ssl-main) { flex: 1 1 auto; min-width: max-content; }

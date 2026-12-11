@@ -31,7 +31,7 @@
 #shop-menu .sm-story b { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); letter-spacing: var(--ds-ls-label); }
 #shop-menu .sm-story small { flex-basis: 100%; font-size: var(--ds-t-hulp); }
 #shop-menu .sm-story.done { background: var(--ds-c-groen-vlak); color: var(--ds-c-groen-tx); }
-#shop-menu .sm-stage { display: none; position: relative; flex: 1 1 0; min-height: 96px; max-height: 260px; background-image: var(--ds-raster); background-size: var(--ds-raster-maat); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
+#shop-menu .sm-stage { display: none; position: relative; flex: 1 1 0; min-height: clamp(120px, 17vh, 190px); max-height: 260px; background-image: var(--ds-raster); background-size: var(--ds-raster-maat); border: var(--ds-lijn-dik) dashed var(--ds-c-ink-inkt); }
 #shop-menu .sm-stage.on { display: block; }
 #shop-menu .sm-preview, #shop-menu .sm-scratch { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; opacity: 0; transition: opacity 0.25s; }
 #shop-menu .sm-preview.on { opacity: 1; }
@@ -43,7 +43,7 @@
 /* #1462: de koopknop blijft in beeld. De kaart knipte met overflow: hidden en was daarmee zelf de scrollhouder, zodat de plakkende
    knoprij nergens aan bleef plakken; clip knipt hetzelfde zonder scrollhouder te zijn, dus de rij plakt onderaan het rechterdeel. */
 #shop-menu .sm-detail { overflow: clip; }
-#shop-menu .sm-stage.compact { flex: none; height: clamp(80px, 10vh, 110px); }
+#shop-menu .sm-stage.compact { flex: none; height: clamp(140px, 19vh, 200px); } /* #1254: het wapen was 70 px in een vak van 100; de bon past er op 720p nog onder */
 #shop-menu .sm-detail[hidden], #shop-menu .sm-callout[hidden], #shop-menu .sm-risico[hidden] { display: none; }
 #shop-menu .sm-detail .mut { color: var(--ds-c-inkt-zacht); }
 #shop-menu .sm-dname { overflow-wrap: anywhere; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); }
@@ -101,6 +101,8 @@
 #shop-menu .sm-list .m-li { gap: var(--ds-s-4); }
 #shop-menu .sm-ico { flex: none; display: grid; place-items: center; width: var(--ds-s-7); height: var(--ds-s-7); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); color: var(--ds-zeef-tx); background: var(--ds-zeef-bg); }
 #shop-menu .sm-ic { width: var(--ds-s-6); height: var(--ds-s-6); }
+#shop-menu .sm-ico.sm-thumb { background: var(--ds-c-papier-2); overflow: hidden; } /* #1254: het eigen plaatje van het ding */
+#shop-menu .sm-ico.sm-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 #shop-menu .sm-item[aria-disabled="true"] .sm-ico { border-style: dashed; }
 #shop-menu .sm-st { flex: none; min-width: 92px; justify-content: center; }
 @media (max-width: 1100px), (pointer: coarse) {

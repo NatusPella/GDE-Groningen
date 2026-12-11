@@ -117,7 +117,8 @@ for (const id of F) {
   ok(d2 && validateScene(d2, { lines: edited, duration: total }).length === 0, id + ' valideert ook met bewerkte regels');
 }
 // F3 is de verzoeningsscène met Beppe; F4 heeft de rij en Mem als doorslag; F5 is het zoete hoogtepunt
-ok(SPECS.F3.set === 'omakeuken' && SPECS.F3.cast.beppe && SPECS.F3.cast.trijntje && SPECS.F3.cast.mem, 'F3: Oma Trijntje, Beppe en Mem in één keuken');
+// canon eigenaar 11-12: Beppe is na M06 overleden; in F3 geeft Oma Trijntje het recept door, met Mem als getuige
+ok(SPECS.F3.set === 'omakeuken' && !SPECS.F3.cast.beppe && SPECS.F3.cast.trijntje && SPECS.F3.cast.mem, 'F3: Oma Trijntje en Mem in de keuken, Beppe niet meer');
 ok(Object.keys(SPECS.F4.cast).filter((k) => /^rij\d/.test(k)).length >= 5 && SPECS.F4.cast.mem && SPECS.F4.cast.jelle, 'F4: een rij met Jelle achteraan en Mem aan zijn arm');
 ok(Object.values(SPECS.F5.duo).every((d) => d.sit > 0) && Object.values(SPECS.F5.props).some((p) => p.kind === 'deken'), 'F5: ze zitten naast elkaar, met een deken');
 ok(Object.values(SPECS.F6.props).some((p) => p.kind === 'kaart') && Object.values(SPECS.F6.props).some((p) => p.kind === 'snackwagen'), 'F6: de kaart ligt op het luik van de snackwagen');
@@ -157,9 +158,9 @@ ok(wordsOf('Ik wil bij jou blijven') === 5 && /Ik wil bij jou blijven\./.test(te
   ok(f5.length <= 16 && f5.filter((l) => l.speaker === 'Tammo').every((l) => wordsOf(l.text) <= 8), 'F5: de stille scène is kort en Tammo zegt hoogstens acht woorden per beurt');
   ok(/vijf minuten voor/i.test(textOf('F5')) && /handschoen/i.test(textOf('F5')), 'F5: het horloge (dat vijf minuten voorloopt) en de handschoen terug');
 }
-ok(/Gerda Terpstra/.test(textOf('M26.13')) && /Mem/.test(textOf('F4')) && /1953/.test(textOf('F4')), 'Jelle: de doorslag is zijn oma Mem (M26.13, F4), nooit geweld');
+ok(/Gerda Terpstra/.test(textOf('M26.13')) && scene('F4').lines.some((l) => l.speaker === 'Mem Terpstra' && /snacks/.test(l.text) && /1953/.test(l.text)), 'Jelle: de doorslag is zijn oma Mem (M26.13, F4), nooit geweld');
 ok(!slot.some((id) => /\b(slaan|slaat|sloeg|bloed)\b/i.test(textOf(id))), 'satire zonder leed: geen geweld in het slot');
-ok(/Hij is Gronings, ik ben een beetje Fries/.test(textOf('F3')) && /It smakket/.test(textOf('F3')), 'F3: Groningers en Friezen verzoend (Beppe, Oma Trijntje, Mem)');
+ok(/Het recept van 1953/.test(textOf('F3')) && /Hier tekenen\. Allebei\. Dan is het van jullie\./.test(textOf('F3')) && /De wagen is van jullie/.test(textOf('F3')), 'F3: Oma Trijntje geeft het recept officieel door, de wagen is van Tammo en Tessa (canon 11-12)');
 ok(textOf('F6').includes('Alles blijft open') && /Hereweg/.test(textOf('F6')), 'F6: niets stopt, de overgang naar het eindspel');
 ok(/eenenveertig/i.test(textOf('E2')) && /Eenenveertig tegen één/.test(textOf('F6')), 'de 41 snackbars kloppen tussen F6 en E2');
 
@@ -169,7 +170,7 @@ const tb = /const TERUGBLIK = \[([\s\S]*?)\n\];/.exec(story);
 ok(tb, 'TERUGBLIK staat in story.js');
 const pairs = tb ? [...tb[1].matchAll(/\[\x27([^\x27]+)\x27, \x27([^\x27]+)\x27\]/g)].map((m) => [m[1], m[2]]) : [];
 ok(pairs.length === 11, 'elf terugblikgrappen (acht van het slot, drie van de aftiteling van 28-11)', String(pairs.length));
-const TRACE = [['F1', 'viltje'], [null, 'stoep met een overeenkomst'], ['E2', 'Krolbrug'], ['M22.2', 'vijf minuten voor'], ['M22.2', 'Eén koekje'], ['E1', 'met een vinkje'], ['F3', 'soep met een eierbal'], ['E1', 'duiven staan weer in de rij'], ['M01.6', 'Goud'], ['M03.4', 'Helaas drie dagen'], ['M06.0', 'Hij wil naar Tammo']];
+const TRACE = [['F1', 'viltje'], [null, 'stoep met een overeenkomst'], ['E2', 'Krolbrug'], ['M22.2', 'vijf minuten voor'], ['M22.2', 'Eén koekje'], ['E1', 'met een vinkje'], ['F4', 'om de snacks'], ['E1', 'duiven staan weer in de rij'], ['M01.6', 'Goud'], ['M03.4', 'Helaas drie dagen'], ['M06.0', 'Hij wil naar Tammo']];
 ok(pairs.length === TRACE.length, 'elke terugblikgrap heeft een herkomst in het script');
 TRACE.forEach(([sid, frag], k) => {
   const t = (sid ? textOf(sid) : data.scenes.map(blob).join(' ')).toLowerCase();

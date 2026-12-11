@@ -151,7 +151,7 @@ t('de teksten: Nederlands, verzonnen, vriendelijk voor het water', () => {
 t('de baan is overal aangemeld: SIDE_JOBS, Bezorgen, pictogram, prestatie, prijsschatting', () => {
   const sj = bron('sidejobs.js');
   assert.match(sj, /import krantenwijk from '\.\/sidejob_krantenwijk\.js'/, 'geïmporteerd');
-  assert.match(sj, /export const SIDE_JOBS = \[bezorger, krantenwijk,/, 'in SIDE_JOBS');
+  assert.match(sj, /export const SIDE_JOBS = \[bezorger, (?:nachtbezorger, )?(?:snackwagen, )?krantenwijk,/, 'in SIDE_JOBS');
   assert.match(sj, /case 'krant':/, 'een pictogram in drawJobGlyph');
   assert.match(sj, /krantenwijk: \[\d+, \d+\]/, 'een prijsschatting');
   assert.match(bron('loopbaan.js'), /krantenwijk: 'bezorg'/, 'het vak Bezorgen (loopbaan, #381)');

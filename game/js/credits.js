@@ -2,7 +2,7 @@
 // old start screen (QA/trailer) and after the ending. NOTICE.md in the repo root is the full
 // list; keep the two in line. The Over screen folds credits and licences separately (#612), so
 // the two halves are also available on their own; ABOUT_HTML is both together.
-import { GAME_TITLE, SERIES, SERIES_MEANING } from './logo.js';
+import { GAME_TITLE, SERIES, SERIES_MEANING, STORY_TITLE } from './logo.js';
 import { AUDIO_CREDITS } from './sfx/audiocredits.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
@@ -77,6 +77,7 @@ export const THIRD_PARTY_CARDS = [
 
 export const CREDITS_HTML = `
 <h3>${GAME_TITLE}</h3>
+<p class="cr-verhaal">Het verhaal: ${STORY_TITLE}.</p>
 <p>Een gratis, niet-commercieel fanproject uit Groningen. ${SERIES} staat voor ${SERIES_MEANING}. ${DISCLAIMER}</p>
 <h4>Met dank aan</h4>
 <p>In volgorde van bijdrage, van groot naar klein. Zonder hen was dit er niet.</p>

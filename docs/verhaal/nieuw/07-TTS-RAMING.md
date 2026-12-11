@@ -39,7 +39,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Geen TTS gedraaid, geen netwerk ge
 | Oma Trijntje | 18 | 20 | 1.131 | |
 | Durk, Douwe | 16 | 29 | 696 | |
 | Mem Terpstra | 2 | 19 | 853 | Nederlands in de finale, Fries-getint in appjes en M20/M21; ondertitels nodig |
-| Nieuwe en kleine sprekers (Klaas, Sjabbe-telefoon, Wubbo, Geesje, Lammert, Tinus, Roelfien, de Bewaarder, Loketbediende, Accountmanager, Jurylid, Buschauffeur, Kustwachter, Kermisexploitant, Boer, Deurwaarder) | | 125 | 7.883 | nieuwe stemmen en naamkaarten nodig (pas bij een latere opnameronde) |
+| Nieuwe en kleine sprekers (Klaas, Sjabbe-telefoon, Edzo, Geesje, Lammert, Tinus, Roelfien, de Bewaarder, Loketbediende, Accountmanager, Jurylid, Buschauffeur, Kustwachter, Kermisexploitant, Boer, Deurwaarder) | | 125 | 7.883 | nieuwe stemmen en naamkaarten nodig (pas bij een latere opnameronde) |
 
 ## 4. Kostenraming (alleen informatie: nog niet opnemen)
 

@@ -6,8 +6,10 @@
 // bij Spuit & Klaar. Bestaande keuzes worden alleen aangevuld, nooit hernoemd.
 //
 // Een keuze is { part, id }; per onderdeel zit er maar één tegelijk op een voertuig.
-// De effecten zijn vermenigvuldigers rond 1 (grip, comfort, zicht, geluid, gewicht)
+// De effecten zijn vermenigvuldigers rond 1 (grip, comfort, zicht, geluid, gewicht, kracht, draai)
 // en een `opvallend`-getal: hoe graag de politie ernaar kijkt (alleen uitlaat en geluid).
+// G38 (besluit eigenaar 11-12): onderdelen veranderen het rijgedrag merkbaar (banden: grip in de bocht en bij het remmen, ook droog;
+// vering: bochtensnelheid tot 15%; uitlaat: trek; gewicht: optrekken), zie driveMultipliers; en ze kosten iets om voor te sparen.
 
 export const PARTS = ['banden', 'uitlaat', 'stoel', 'verlichting', 'geluid', 'ophanging'];
 export const PART_LABELS = { banden: 'Banden', uitlaat: 'Uitlaat', stoel: 'Stoel', verlichting: 'Verlichting', geluid: 'Geluid', ophanging: 'Ophanging' };
@@ -16,30 +18,30 @@ export const PART_LABELS = { banden: 'Banden', uitlaat: 'Uitlaat', stoel: 'Stoel
 const O = (part, id, label, price, kinds, fx, desc) => ({ part, id, label, price, kinds, fx, desc });
 const TW = ['tweewieler'], CAR = ['auto'], BOTH = ['tweewieler', 'auto'];
 
-export const DRAAI_MIN = 0.9, DRAAI_MAX = 1.08, GRIP_MAX = 1.25;
+export const DRAAI_MIN = 0.9, DRAAI_MAX = 1.15, GRIP_MAX = 1.25, KRACHT_MAX = 1.12;
 export const OPTIONS = [
-  O('banden', 'b-stad', 'Stadsbanden Klinkerhaai', 18, BOTH, { grip: 1.05, gewicht: 1 }, 'Rollen soepel over klinkers'),
-  O('banden', 'b-terrein', 'Veenpad-banden', 34, BOTH, { grip: 1.12, gewicht: 1.03 }, 'Grip op grind, gras en veen'),
-  O('banden', 'b-race', 'Slick Zuidlaren', 60, BOTH, { grip: 1.2, gewicht: 0.98 }, 'Veel grip op droog asfalt, glad in de plassen'),
-  O('uitlaat', 'u-zacht', 'Fluisterpijp Hoogkerk', 22, BOTH, { geluid: 0.8, opvallend: 0 }, 'Je hoort hem pas als hij weg is'),
-  O('uitlaat', 'u-sport', 'Sportdemper Haren', 45, TW, { geluid: 1.2, opvallend: 0.2 }, 'Een goed hoorbare brom'),
-  O('uitlaat', 'u-sport-auto', 'Sportuitlaat Haren', 70, CAR, { geluid: 1.25, opvallend: 0.2 }, 'Een goed hoorbare brom'),
-  O('uitlaat', 'u-knal', 'Knalpijp Appingedam', 55, BOTH, { geluid: 1.5, opvallend: 0.5 }, 'Iedereen draait zich om. De politie ook'),
-  O('stoel', 's-plat', 'Zachte zadelhoes Eelde', 14, TW, { comfort: 1.1 }, 'Dikke vulling, minder trillen'),
-  O('stoel', 's-sport', 'Sportzadel Noordlaren', 26, TW, { comfort: 0.95, gewicht: 0.98 }, 'Smal en licht'),
-  O('stoel', 's-leer', 'Leren bekleding Zernike', 48, CAR, { comfort: 1.15 }, 'Ruikt naar een nieuwe boekenkast'),
-  O('stoel', 's-kuip', 'Kuipstoelen Roden', 72, CAR, { comfort: 1.0, grip: 1.02 }, 'Je blijft zitten in de bocht'),
-  O('verlichting', 'l-led', 'Heldere koplamp Delfzijl', 24, BOTH, { zicht: 1.2 }, 'Wit licht, ver vooruit'),
-  O('verlichting', 'l-warm', 'Warme koplamp Winsum', 16, BOTH, { zicht: 1.08 }, 'Geel licht, zacht voor de ogen'),
-  O('verlichting', 'l-fel', 'Zoeklicht Ten Boer', 42, BOTH, { zicht: 1.45, opvallend: 0.1 }, 'Schijnt tot de volgende wijk'),
+  O('banden', 'b-stad', 'Stadsbanden Klinkerhaai', 90, BOTH, { grip: 1.05, gewicht: 1 }, 'Rollen soepel over klinkers'),
+  O('banden', 'b-terrein', 'Veenpad-banden', 170, BOTH, { grip: 1.12, gewicht: 1.03 }, 'Grip op grind, gras en veen'),
+  O('banden', 'b-race', 'Slick Zuidlaren', 300, BOTH, { grip: 1.2, gewicht: 0.98 }, 'Veel grip op droog asfalt, glad in de plassen'),
+  O('uitlaat', 'u-zacht', 'Fluisterpijp Hoogkerk', 110, BOTH, { geluid: 0.8, opvallend: 0 }, 'Je hoort hem pas als hij weg is'),
+  O('uitlaat', 'u-sport', 'Sportdemper Haren', 225, TW, { geluid: 1.2, opvallend: 0.2, kracht: 1.06 }, 'Een goed hoorbare brom, en net wat meer trek'),
+  O('uitlaat', 'u-sport-auto', 'Sportuitlaat Haren', 350, CAR, { geluid: 1.25, opvallend: 0.2, kracht: 1.06 }, 'Een goed hoorbare brom, en net wat meer trek'),
+  O('uitlaat', 'u-knal', 'Knalpijp Appingedam', 275, BOTH, { geluid: 1.5, opvallend: 0.5, kracht: 1.09 }, 'Meer trek, en iedereen draait zich om. De politie ook'),
+  O('stoel', 's-plat', 'Zachte zadelhoes Eelde', 70, TW, { comfort: 1.1 }, 'Dikke vulling, minder trillen'),
+  O('stoel', 's-sport', 'Sportzadel Noordlaren', 130, TW, { comfort: 0.95, gewicht: 0.98 }, 'Smal en licht'),
+  O('stoel', 's-leer', 'Leren bekleding Zernike', 240, CAR, { comfort: 1.15 }, 'Ruikt naar een nieuwe boekenkast'),
+  O('stoel', 's-kuip', 'Kuipstoelen Roden', 360, CAR, { comfort: 1.0, grip: 1.02 }, 'Je blijft zitten in de bocht'),
+  O('verlichting', 'l-led', 'Heldere koplamp Delfzijl', 120, BOTH, { zicht: 1.2 }, 'Wit licht, ver vooruit'),
+  O('verlichting', 'l-warm', 'Warme koplamp Winsum', 80, BOTH, { zicht: 1.08 }, 'Geel licht, zacht voor de ogen'),
+  O('verlichting', 'l-fel', 'Zoeklicht Ten Boer', 210, BOTH, { zicht: 1.45, opvallend: 0.1 }, 'Schijnt tot de volgende wijk'),
   // ophanging (epic Autotuning #1155): ruilt comfort tegen bochtensnelheid; 'draai' wint nooit meer dan 8% (zie tuningEffects)
-  O('ophanging', 'h-zacht', 'Zachte vering Ten Boer', 30, BOTH, { comfort: 1.15, draai: 0.97 }, 'Dobbert over alles, een beetje wijd in de bocht'),
-  O('ophanging', 'h-sport', 'Sportvering Zuidhorn', 55, BOTH, { comfort: 0.9, draai: 1.04 }, 'Strak door de bocht, je voelt elke klinker'),
-  O('ophanging', 'h-laag', 'Verlaagd onderstel Delfzijl', 80, CAR, { comfort: 0.8, draai: 1.07, gewicht: 0.99 }, 'Laag en scherp: elke drempel is een gebeurtenis'),
-  O('ophanging', 'h-veen', 'Veenpadvering Gieten', 45, CAR, { comfort: 0.97, draai: 1.02 }, 'Houdt het midden tussen stoer en gezellig'),
-  O('geluid', 'g-bel', 'Dubbele bel Pieterburen', 9, TW, { claxon: 'bel2' }, 'Twee tonen: kring-kring'),
-  O('geluid', 'g-toeter', 'Toeter De Marne', 12, BOTH, { claxon: 'toeter' }, 'Een vrolijke toeter'),
-  O('geluid', 'g-melodie', 'Melodietoeter Vlagtwedde', 38, BOTH, { claxon: 'melodie', opvallend: 0.1 }, 'Speelt drie noten van een bekend deuntje (verzonnen)'),
+  O('ophanging', 'h-zacht', 'Zachte vering Ten Boer', 150, BOTH, { comfort: 1.15, draai: 0.95 }, 'Dobbert over alles, een beetje wijd in de bocht'),
+  O('ophanging', 'h-sport', 'Sportvering Zuidhorn', 275, BOTH, { comfort: 0.9, draai: 1.08 }, 'Strak door de bocht, je voelt elke klinker'),
+  O('ophanging', 'h-laag', 'Verlaagd onderstel Delfzijl', 400, CAR, { comfort: 0.8, draai: 1.12, gewicht: 0.97 }, 'Laag en scherp: elke drempel is een gebeurtenis'),
+  O('ophanging', 'h-veen', 'Veenpadvering Gieten', 225, CAR, { comfort: 0.97, draai: 1.04 }, 'Houdt het midden tussen stoer en gezellig'),
+  O('geluid', 'g-bel', 'Dubbele bel Pieterburen', 45, TW, { claxon: 'bel2' }, 'Twee tonen: kring-kring'),
+  O('geluid', 'g-toeter', 'Toeter De Marne', 60, BOTH, { claxon: 'toeter' }, 'Een vrolijke toeter'),
+  O('geluid', 'g-melodie', 'Melodietoeter Vlagtwedde', 190, BOTH, { claxon: 'melodie', opvallend: 0.1 }, 'Speelt drie noten van een bekend deuntje (verzonnen)'),
 ];
 export const optionById = (id) => OPTIONS.find((o) => o.id === id) || null;
 
@@ -62,7 +64,7 @@ export function sanitizeTuning(t, kind = null) {
 
 // De som van wat erop zit. Alles is een vermenigvuldiger (1 = niets veranderd) behalve claxon en opvallend.
 export function tuningEffects(t) {
-  const fx = { grip: 1, comfort: 1, zicht: 1, geluid: 1, gewicht: 1, draai: 1, opvallend: 0, claxon: null };
+  const fx = { grip: 1, comfort: 1, zicht: 1, geluid: 1, gewicht: 1, draai: 1, kracht: 1, opvallend: 0, claxon: null };
   for (const id of Object.values(sanitizeTuning(t))) {
     const e = optionById(id).fx;
     for (const [k, val] of Object.entries(e)) {
@@ -72,9 +74,38 @@ export function tuningEffects(t) {
     }
   }
   fx.opvallend = Math.min(1, fx.opvallend);
-  fx.draai = Math.max(DRAAI_MIN, Math.min(DRAAI_MAX, fx.draai)); // geen exploit: hoogstens 8% scherper en 10% trager door de bocht
+  fx.draai = Math.max(DRAAI_MIN, Math.min(DRAAI_MAX, fx.draai)); // geen exploit: hoogstens 15% scherper en 10% trager door de bocht
+  fx.kracht = Math.min(KRACHT_MAX, fx.kracht);
   fx.grip = Math.min(GRIP_MAX, fx.grip);
   return fx;
+}
+
+// G38: wat de onderdelen met het rijden doen, als vermenigvuldigers voor vehicle/tuning.js (1 = af fabriek).
+// Banden geven ook droog grip in de bocht (60% van hun grip) en remkracht (80%); de vering stuurt de bochtensnelheid; uitlaat en gewicht het optrekken.
+// Samen nooit meer dan 25% scherper door de bocht (CORNER_MAX): merkbaar, geen racewagen.
+export const CORNER_MAX = 1.25;
+export function driveMultipliers(fx) {
+  const f = fx && typeof fx === 'object' ? fx : {};
+  const num = (x) => (Number.isFinite(x) && x > 0 ? x : 1);
+  const grip = num(f.grip), draai = num(f.draai), kracht = num(f.kracht), gewicht = num(f.gewicht);
+  const r = (x) => Math.round(x * 1000) / 1000;
+  return {
+    accel: r(kracht / gewicht),
+    brake: r(1 + (grip - 1) * 0.8),
+    corner: r(Math.min(CORNER_MAX, draai * (1 + (grip - 1) * 0.6))),
+  };
+}
+// Hoeveel prestatie-onderdelen een voertuig heeft (banden, vering, een uitlaat met trek, en de opvoer-upgrades van de werkplaats).
+// Voor races die een getunede auto vragen (tuningpurpose.js). fx = v.tuning (tuningEffects), upgrades = v.upgrades (shops.js).
+export const PERFORMANCE_UPGRADES = ['motor', 'remmen', 'grip', 'turbo', 'sperdiff', 'uitlaat', 'schijven', 'plakbanden'];
+export function tuneLevel(fx, upgrades = []) {
+  const f = fx && typeof fx === 'object' ? fx : {};
+  let n = 0;
+  if (Number.isFinite(f.grip) && f.grip >= 1.04) n++;   // banden; een kuipstoel (1,02) is geen prestatie
+  if (Number.isFinite(f.draai) && f.draai > 1) n++;   // een zachtere vering is comfort, geen tuning
+  if (Number.isFinite(f.kracht) && f.kracht > 1) n++;
+  for (const id of Array.isArray(upgrades) ? upgrades : []) if (PERFORMANCE_UPGRADES.includes(id)) n++;
+  return n;
 }
 
 // Wat het kost om part op te bouwen: de prijs van de nieuwe keuze minus de helft van de oude (inruil).

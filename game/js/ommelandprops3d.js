@@ -709,6 +709,42 @@ const TOWN_BUILD = {
 export const TOWN_PROP_KINDS = Object.keys(TOWN_BUILD);
 Object.assign(BUILD, TOWN_BUILD);
 
+// G44 (#1499): de stadsdressing van citystate.js (citydressing3d.js). Een poster op een standaard, een marktkraam met luifel en een
+// buurtfeest (tafels, slingers, een paar buren): data uit het verhaal, low-poly, een handvol meshes per stuk. Geen profielprops
+// (stadsplan.js kiest ze niet); het bord, de bank en de bloembak van de dressing zijn de gewone stad_bord, stad_bank en stad_bloembak.
+const DRESSING_BUILD = {
+  stad_poster(k, o, def) {
+    k.sign(0, 0, [def.name || 'Poster', def.sub || ''], { w: 1.2, h: 1.6, y: 1.5, ry: Math.PI / 2, style: { big: 0.16, small: 0.12 } });
+    k.solid(0, 0, 0.4);
+  },
+  stad_kraam(k, o, def) {
+    k.box(0.6, 0.85, 0, 1.0, 0.06, 2.4, WOOD);
+    for (const z of [-1.1, 1.1]) k.box(0.6, 0.42, z, 0.9, 0.84, 0.06, WOOD);
+    for (let i = 0; i < 3; i++) k.box(0.6, 1.0, -0.8 + i * 0.8, 0.6, 0.24, 0.6, [0xd98a2a, 0xe8d8a0, 0x3a7a3a][i]);
+    for (const z of [-1.2, 1.2]) for (const x of [0.15, 1.05]) k.post(x, z, 2.2, WOOD, 0.04);
+    for (let i = 0; i < 5; i++) k.box(0.6, 2.25, -1.2 + i * 0.6, 1.3, 0.05, 0.6, i % 2 ? WHITE : RED, 0, 0, -0.12);
+    k.sign(-0.3, 0, [def.name || 'Kraam', def.sub || ''], { w: 1.7, h: 0.6, y: 1.45, ry: Math.PI / 2, posts: false, style: { big: 0.26, small: 0.18 } });
+    k.person('geesje', 1.5, 0.2, Math.PI);
+    k.solid(0.6, 0, 1.3);
+  },
+  stad_buurtfeest(k, o, def) {
+    for (const z of [-1.6, 1.6]) {
+      k.box(0.8, 0.74, z, 0.9, 0.05, 2.0, WOOD);
+      for (const dz of [-0.8, 0.8]) k.box(0.8, 0.37, z + dz, 0.8, 0.74, 0.05, WOOD);
+      k.solid(0.8, z, 1.1);
+    }
+    for (const z of [-3, 3]) k.post(0.8, z, 2.8, WHITE, 0.04);
+    for (let i = 0; i < 9; i++) k.box(0.8, 2.55 - Math.sin((i / 8) * Math.PI) * 0.35, -2.8 + i * 0.7, 0.03, 0.3, 0.3, [RED, WHITE, 0x1d4f9c][i % 3]);
+    k.sign(-0.8, 0, [def.name || 'Buurtfeest', def.sub || ''], { w: 1.6, h: 0.7, y: 1.4, ry: Math.PI / 2, style: { big: 0.26, small: 0.18 } });
+    k.person('oma', 1.9, -1.4, Math.PI);
+    k.person('menno', 1.9, 1.5, Math.PI * 1.1);
+    k.person('tineke', -0.1, 2.2, 0.2);
+    k.solid(-0.8, 0, 0.4);
+  },
+};
+export const DRESSING_PROP_KINDS = Object.keys(DRESSING_BUILD);
+Object.assign(BUILD, DRESSING_BUILD);
+
 // kind: a WORLD_ENDS prop or a village/mission prop; def: its text entry.
 export function buildProp(kind, opts = {}, def = {}) {
   const k = new Kit();

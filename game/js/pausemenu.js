@@ -15,7 +15,7 @@ import { reducedMotion } from './motion.js';
 import { retryBeschikbaar, herstartMissie, herstartBlokkade, getMissionDefs, isMissionCompleted } from './missions.js';   // #985 punt 16
 import { changeWithGroup } from './difficultyvote.js'; // moeilijkheid van de wereld is een gezamenlijke keuze
 import { difficultyTabHtml, difficultyPaneHtml, syncDifficultyTab, stepDifficultyPicker, handleDifficultyClick } from './difficultypanel.js'; // #1169: Instellingen > Moeilijkheid, per save
-import { logoHtml } from './logo.js';
+import { logoHtml, STORY_TITLE } from './logo.js';
 import { setPauseMenuOpen, setPauseMenuTabState, setPauseMenuControls, setPauseMenuSubGetter, PRESTART_SECTIONS, keuzekaartBlokkeertMenu } from './pausestate.js';
 import { uitlegBlok, zetUitlegGlyph, startUitleg, resetUitlegNietMeer } from './uitleg.js';
 import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, noteGfxChoiceByPlayer, getBenchResult, dismissBenchBanner, GEAR_SVG, measureAutoPreset, autoGfxNote, autoGfxLabel } from './gfxprofile.js';
@@ -33,7 +33,7 @@ import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.j
 import { partName, STEPS as STORY_STEPS, PARTS as STORY_PARTS, WHY as STORY_WHY } from './storyarc.js';
 import { DOSSIERS } from './characterdossiers.js';
 import { dagboekHtml, DAGBOEK_CSS } from './verhaaldagboek.js';
-import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason } from './savegame.js';
+import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason, bewaarStand } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
 import { stopCoopNet, genoegSpelers } from './coopnet.js';
 import { groepAkkoord, meerSpelers } from './coopgroep.js';
@@ -45,7 +45,7 @@ import { missedNoticeLines } from './notifydirector.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { VERSION, BUILD_DEV } from './version.js';
 import { loadChangelogVersions, allVersionsHtml, overBodyHtml, newsOnStart, CREDITS_HTML, LICENSES_HTML } from './over.js';
-import { versionLabel } from './menumodels.js';
+import { versionLines, ookPlekken } from './menumodels.js';
 import { todaySpecial } from './calendarday.js';
 import { isCinematicActive } from './cinematics.js';
 import { renderAchievementsPanel } from './achievementsui.js';
@@ -314,19 +314,25 @@ const TOUCH_CTX = [
   ['train', 'In de trein'],
   ['pigeon', 'Als duif'],
 ];
+// #1279: per situatie een schets van het scherm in plaats van een lijst met "rechtsonder" en "linksonder": links de stok met de knoppen
+// van de linkerkant erboven, rechts de knoppen van de rechterkant, Meer rechtsboven met wat erachter zit. Zelfde bron als de touchbalk.
 function touchOverviewHtml() {
-  const plaats = { left: 'linksonder', right: 'rechtsonder' };
   return TOUCH_CTX.map(([ctx, title]) => {
     const plan = touchPlan(ctx);
     const more = touchMore(ctx);
     if (!plan.length && !more.length) return '';
-    const rij = (label, waar) => `<div class="pm-crow" data-search="${esc((title + ' ' + label + ' ' + waar).toLowerCase())}">` +
-      `<span class="pm-ckeys"><span class="m-kc pm-touchcap">${esc(label)}</span></span><span class="pm-cdesc">${esc(waar)}</span></div>`;
-    return `<section class="pm-cgroup" data-cgroup="touch-${ctx}" tabindex="0" aria-label="${esc(title)}">` +
+    const knop = (b) => `<span class="pm-tknop">${esc(b.label)}</span>`;
+    const links = plan.filter((b) => b.side === 'left'), rechts = plan.filter((b) => b.side !== 'left');
+    const zeg = `${title}. Links: de stok om te lopen of te sturen${links.length ? ', daarboven ' + links.map((b) => b.label).join(', ') : ''}. Rechts: slepen om rond te kijken${rechts.length ? ', knoppen ' + rechts.map((b) => b.label).join(', ') : ''}.${more.length ? ' Achter Meer: ' + more.map((m) => m.label).join(', ') + '.' : ''}`;
+    return `<section class="pm-cgroup pm-touch" data-cgroup="touch-${ctx}" tabindex="0" aria-label="${esc(zeg)}">` +
       `<h3>${esc(title)}</h3>` +
-      '<div class="pm-crow"><span class="pm-ckeys"><span class="m-kc pm-touchcap">Stok</span></span><span class="pm-cdesc">Links: lopen of sturen; rechts: om je heen kijken</span></div>' +
-      plan.map((b) => rij(b.label, plaats[b.side] || 'op het scherm')).join('') +
-      (more.length ? `<div class="pm-crow"><span class="pm-ckeys"><span class="m-kc pm-touchcap">Meer</span></span><span class="pm-cdesc">${more.map((m) => esc(m.label)).join(', ')}</span></div>` : '') +
+      `<div class="pm-tscherm" aria-hidden="true">` +
+      (more.length ? '<span class="pm-tknop pm-tmeer">Meer</span>' : '') +
+      '<span class="pm-tkijk">slepen: rondkijken</span>' +
+      `<div class="pm-tkant pm-tkant--l">${links.map(knop).join('')}<span class="pm-tstok">Stok</span></div>` +
+      `<div class="pm-tkant pm-tkant--r">${rechts.map(knop).join('')}</div>` +
+      '</div>' +
+      (more.length ? `<p class="pm-tmeer-lijst"><b>Meer:</b> ${more.map((m) => esc(m.label)).join(', ')}</p>` : '') +
       '</section>';
   }).join('');
 }
@@ -338,7 +344,7 @@ function filterControls(q) {
   for (const g of panel.querySelectorAll('.pm-cgroup')) {
     const sub = g.closest('[data-sub]');
     const key = sub ? sub.dataset.sub : 'overzicht';
-    if (g.classList.contains('pm-help')) {
+    if (g.classList.contains('pm-help') || g.classList.contains('pm-touch')) {
       // de hulpblokken hebben geen toetsrijen: ze tellen mee op hun eigen tekst
       const hit = past(g.textContent, words);
       g.hidden = !hit;
@@ -802,8 +808,8 @@ function settingsHtml() {
       <div class="pm-channels-wrap" data-channels-wrap></div>
       ${disclosure('subs', 'Ondertitels', 'Filmpjes, gesprekken, telefoon, radio en naamkaarten', `
         ${toggle('showSubtitles', 'Ondertitels aan', 'Uit verbergt wat er gezegd wordt; geluiden beschrijven hieronder blijft dan gewoon werken')}
-        ${picker('subtitleSize', 'Grootte', [['klein', 'Klein'], ['normaal', 'Normaal'], ['groot', 'Groot'], ['extragroot', 'Extra groot']])}
-        ${toggle('subtitleBox', 'Donker vlak erachter', 'Een donker vlak maakt ze makkelijker te lezen')}
+        ${picker('subtitleSize', 'Grootte', [['klein', 'Klein'], ['normaal', 'Normaal'], ['groot', 'Groot'], ['extragroot', 'Extra groot'], ['reuze', 'Reuzegroot']])}
+        ${toggle('subtitleBox', 'Donker vlak erachter', 'Een donkere balk met lichte letters maakt ze makkelijker te lezen, ook op een licht beeld')}
         ${picker('subtitleVlak', 'Dichtheid van het vlak', [['vol', 'Vol'], ['zacht', 'Zacht'], ['licht', 'Licht']], 'Hoe goed je er doorheen kijkt; bij Contrast ondertitels Hoog is het vlak altijd vol')}
         ${toggle('soundCaptions', 'Geluiden beschrijven', 'Een korte tekst als [sirene] of [claxon] bij belangrijke geluiden')}`, true)}`, `
       <aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">Zo ziet het eruit</span></div>
@@ -869,13 +875,16 @@ ${keyReuseHtml()}
       ${toggle('cinematicMoments', 'Filmische momenten', 'Bij bezienswaardigheden, crashes en vijf sterren; intro’s, missies en de filmcamera (V) staan altijd aan')}
       ${toggle('terugkeerScene', 'Terugkeerscène', 'Een terugblik (Waar waren we?) en een korte scène in de flat als je een opgeslagen spel laadt')}`, `${pane('Camera & richten', 'Zicht', '<p>Te voet en in elk voertuig. Eerste persoon zet de camera op de ogen van je figuur; je lichaam en zijn schaduw zie je dan niet.</p>')}`)}
     ${tab('display', `
-      ${picker('hudMode', 'HUD', [['slim', 'Slim'], ['alles', 'Altijd tonen'], ['minimaal', 'Minimaal']], 'Slim toont geld, gezondheid, wapen en sterren alleen als het telt')}
+      ${picker('hudMode', 'HUD', [['slim', 'Bij behoefte'], ['alles', 'Altijd'], ['minimaal', 'Minimaal']], 'Bij behoefte: geld en sterren komen alleen bij een verandering en even als je de kaart of dit menu opent; de minimap blijft')}
+      ${toggle('nieuwsInBeeld', 'Nieuws in beeld', 'Kiekdoar-koppen als kaartje in beeld. Uit: je hoort het nieuws op de radio en leest het in Telefoon, Berichten')}
       ${toggle('showMinimap', 'Minimap')}
       ${slider('minimapZoom', 'Inzoomen op het kaartje', 0.6, 1.6, 0.05)}
+      ${toggle('minimapRoute', 'Routelijn op de minimap', 'De weg naar je doel als lijn op het kaartje')}
+      ${toggle('routeArrows', 'Routepijlen bij afslagen', 'Kleine pijlen in de wereld bij de volgende afslag van je route')}
       ${picker('minimapNorth', 'Minimap met noord boven', [['nooit', 'Nooit'], ['lucht', 'In de lucht'], ['altijd', 'Altijd']], 'Op de grond draait de kaart mee. Bij "In de lucht" staat noord boven in een vliegtuig of helikopter')}
       ${toggle('showFog', 'Verkende gebieden op de kaart')}
       <div class="m-gh"><span>Over het spel</span></div>
-      <div class="m-li pm-row">${rowName('Over GDE', 'Versie, wat er nieuw is, credits en licenties')}<button type="button" class="m-bg" data-goto="over">Openen</button></div>`, `${pane('Interface', 'Wat je ziet', '<p>Slim toont alleen wat nu telt; Altijd alles houdt alles in beeld; Minimaal laat alleen sterren, doel, ondertitels, de kaart en de snelheidsmeter over.</p><p class="mut">Over GDE met de versie, de wijzigingen en de credits staat onderaan dit tabblad.</p>')}`)}
+      <div class="m-li pm-row">${rowName('Over GDE', 'Versie, wat er nieuw is, credits en licenties')}<button type="button" class="m-bg" data-goto="over">Openen</button></div>`, `${pane('Interface', 'Wat je ziet', '<p>Bij behoefte toont alleen wat nu telt; Altijd houdt alles in beeld; Minimaal laat alleen sterren, doel, ondertitels, de kaart en de snelheidsmeter over.</p><p class="mut">Over GDE met de versie, de wijzigingen en de credits staat onderaan dit tabblad.</p>')}`)}
     ${tab('hints', `
       ${hintsNowHtml()}
       <div class="m-gh"><span>In beeld</span></div>
@@ -899,7 +908,7 @@ ${keyReuseHtml()}
       ${slider('uiScale', 'Grootte interface', 0.8, 1.5, 0.05)}
       ${picker('textSize', 'Tekstgrootte', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extragroot', 'Extra groot']], 'Groter voor meldingen, toetshints en berichten')}
       ${picker('subtitleContrast', 'Contrast ondertitels', [['normaal', 'Normaal'], ['hoog', 'Hoog']], 'Hoog: wit op bijna zwart, met zwaardere letters')}
-      ${toggle('reduceMotion', 'Beweging beperken', 'Staat ook aan als je systeem om minder beweging vraagt')}
+      ${toggle('reduceMotion', 'Minder beweging', 'Geen camera-schudden, schermflitsen of bewegingsonscherpte bij snelheid. Staat ook aan als je systeem om minder beweging vraagt')}
       ${picker('screenShake', 'Schermschudden', [['aan', 'Aan'], ['minder', 'Minder'], ['uit', 'Uit']], 'Het schudden van het beeld bij klappen, botsingen en aardbevingen; bij Beweging beperken staat het uit')}
       ${toggle('rustigDrukwerk', 'Rustig drukwerk', 'Geen schuine kaarten, dubbele randen of rasters, en scherper contrast in tekst')}
       ${toggle('stapAnimatie', 'Instap- en uitstapanimatie', 'Uit: je staat meteen op je stoel, zonder deur open en dicht')}
@@ -953,8 +962,8 @@ function saveFactsInner() {
   const pigeon = !!(world && world.pigeonMode);
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
-    '<span class="sp-hulp">Het spel bewaart ook vanzelf, een paar tellen na elke aankoop, missie of beloning.</span>' +
-    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' disabled' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
+    '<span class="sp-hulp">Nu opslaan maakt een eigen savegame. Het spel bewaart ook vanzelf; de laatste drie automatische savegames staan bij Savegames.</span>' +
+    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' disabled' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
 }
 function saveFactsHtml() {
   return '';
@@ -1084,7 +1093,7 @@ export function initPauseMenu(w) {
           <span class="pm-rail-gap"></span>
           ${DESKTOP ? `<button type="button" class="ra pm-exit" data-action="exit" title="Vraagt eerst of je het zeker weet; je voortgang wordt opgeslagen">${icon('exit', 'pm-ic ra-ic')}<span class="ra-t">Afsluiten</span></button>` : ''}
           <button type="button" class="ra pm-back" data-action="resume">Terug</button>
-          <p class="pm-ver">${versionLabel(VERSION, BUILD_DEV)}</p>
+          <p class="pm-ver">${versionLines(VERSION, BUILD_DEV).map((l) => `<span>${esc(l)}</span>`).join('')}</p>
         </div>
       </nav>
       <section class="pm-sheet m-panel" aria-labelledby="pm-sheet-title">
@@ -1281,6 +1290,8 @@ export function initPauseMenu(w) {
     if (tab === 'verhaal' && p && pref.sub.verhaal === 'opdrachten') todoFocus(root.querySelector('[data-of="verhaal"][data-sub="opdrachten"]'), world, e.target);
     if (tab === 'spullen' && p) spullenFocus(p, e.target);
     if (tab === 'streken' && p) cheatsFocus(p, e.target);
+    const bk = e.target.closest && e.target.closest('[data-rebind-key]');
+    if (bk) bindOokFocus(bk);
   });
 
   const search = root.querySelector('[data-controls-search]');
@@ -1596,6 +1607,7 @@ function bouwFindRegels() {
   if (!prestart) {
     regels.push(maakRegel({ id: 'a-resume', soort: 'actie', label: 'Doorgaan', plek: 'Terug naar het spel', zoek: 'verder spelen sluiten', ic: 'resume', act: 'resume' }));
     regels.push(maakRegel({ id: 'a-save', soort: 'actie', label: 'Spel opslaan', plek: 'Bewaart je voortgang', zoek: 'bewaren', ic: 'save', act: 'save' }));
+    regels.push(maakRegel({ id: 'a-saveslijst', soort: 'actie', label: 'Savegames', plek: 'Laden, automatisch en eigen', zoek: 'laden autosave savegame naam snelle', ic: 'load', act: 'saves-lijst' }));
     regels.push(maakRegel({ id: 'a-saves', soort: 'actie', label: 'Opgeslagen spellen', plek: 'Laden of verwijderen', zoek: 'kiezen hernoemen exporteren savegame', ic: 'load', act: 'saves' }));
   }
   if (!prestart && sectionVisible('boerderij')) regels.push(maakRegel({ id: 'a-farm', soort: 'actie', label: 'Naar mijn boerderij', plek: 'Je akker en gewassen', zoek: 'akker perceel gewas landbouw', ic: 'boerderij', act: 'farm' }));
@@ -1844,7 +1856,7 @@ function bindPane(kind, note, extra = '') {
   const titel = kind === 'keys' ? 'Toets wijzigen' : 'Knop wijzigen';
   const kop = kind === 'keys' ? 'Toetsenbord en muis' : 'Controller';
   return `<aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">${kop}</span><h2 class="m-h2 td-h2">${titel}</h2></div>` +
-    `<p>${braceKeysHtml(note)}</p><p class="pm-status pm-bindmsg g" role="status">${braceKeysHtml(esc(bindMsg))}</p><span class="m-grow"></span>` +
+    `<p>${braceKeysHtml(note)}</p>${kind === 'keys' ? '<div class="pm-bind-ook" data-bind-ook hidden><b class="pm-bind-ook-kop"></b><ul></ul></div>' : ''}<p class="pm-status pm-bindmsg g" role="status">${braceKeysHtml(esc(bindMsg))}</p><span class="m-grow"></span>` +
     `<div class="m-acts td-acts"><button type="button" class="m-bg" data-action="binds-reset-${kind === 'keys' ? 'keys' : 'pad'}">${icon('restart')}Standaard herstellen</button></div>${extra}</aside>`;
 }
 
@@ -1852,6 +1864,18 @@ function bindPane(kind, note, extra = '') {
 // ("Vooruit, gas geven; heli: vooruit; vliegtuig: gas"). Die varianten in dezelfde regel
 // proppen maakte de lijst onleesbaar (spelersfeedback 15-11), dus de hoofdactie staat
 // vooraan en de varianten staan compact op een tweede regel.
+// Rechts in Toets wijzigen: wat de gekozen toets nog meer doet, per plek een regel (de rij zelf noemt alleen de plekken)
+function bindOokFocus(row) {
+  const box = row.closest('[data-of="controls"]') && row.closest('[data-of="controls"]').querySelector('[data-bind-ook]');
+  if (!box) return;
+  const ook = row.dataset.ook ? row.dataset.ook.split('\n') : [];
+  box.hidden = !ook.length;
+  if (!ook.length) return;
+  const naam = row.querySelector('.nm .one');
+  box.querySelector('.pm-bind-ook-kop').textContent = (naam ? naam.textContent : '') + ', ook:';
+  box.querySelector('ul').innerHTML = ook.map((v) => `<li>${esc(v)}</li>`).join('');
+}
+
 function splitAction(desc) {
   const delen = String(desc).split(';').map((t) => t.trim()).filter(Boolean);
   const hoofd = delen.shift() || '';
@@ -1870,8 +1894,9 @@ function bindRowsKeys() {
     const phys = physicalKey(binds, k);
     const changed = phys !== defaultKey(k);
     const { hoofd, varianten } = splitAction(desc);
-    const ook = varianten.length ? `<span class="mut one pm-ook">Ook: ${esc(varianten.join(' · '))}</span>` : '';
-    return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}" aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
+    // #1279: in de rij alleen wáár de toets nog meer werkt (één korte regel); wat hij daar doet staat rechts bij de gekozen rij
+    const ook = varianten.length ? `<span class="mut one pm-ook">Ook in ${esc(ookPlekken(varianten))}</span>` : '';
+    return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}"${varianten.length ? ` data-ook="${esc(varianten.join('\n'))}"` : ''} aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
       `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(keyName(phys))}</span></button>`;
   }).join('')).join('');
   const note = `Kies een actie en druk op de nieuwe toets. Zit die toets al op iets anders, dan ruilen ze. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
@@ -2200,6 +2225,8 @@ function runAction(a) {
     else if (inBoot(world)) status(`Opgeslagen om ${nu()} · je boot blijft aan de steiger`);
     else status(`Opgeslagen om ${nu()}`);
     if (ok) syncSaveFacts();
+    // 11-12: Nu opslaan is ook een eigen save (naam: de plek en het uur, te hernoemen bij Saves); een gast bewaart alleen zijn verdiensten
+    if (ok && world && world.coopRole !== 'client' && !inBoot(world)) bewaarStand(world).then((r) => { if (r.ok) status(`Opgeslagen om ${nu()} · staat bij Savegames`); });
   }
   else if (a === 'load') {
     if (coopSessieLoopt(world)) {
@@ -2249,6 +2276,10 @@ function runAction(a) {
       },
     });
     if (!res.ok) status(COOP_ACTIE_FAIL[res.reason] || 'Er is niets begonnen.');
+  } else if (a === 'saves-lijst') {
+    // 11-12: de saves van dit spel: een nieuwe save met een naam, de drie automatische, de snelle en de eigen saves laden
+    if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om savegames te gebruiken.'); return; }
+    openSaveSlots({ mode: 'game', world, lijstVan: currentSlot(), naamFocus: true, onLoad: () => setOpen(false), onClose: () => { syncSaveButtons(); const b = root.querySelector('[data-panel="spel"] [data-action="saves-lijst"]'); if (b) b.focus(); } });
   } else if (a === 'saves') {
     if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om savegames te gebruiken.'); return; }
     openSaveSlots({ mode: 'game', world, onLoad: () => setOpen(false), onClose: () => { syncSaveButtons(); const b = root.querySelector('[data-panel="spel"] [data-action="saves"]'); if (b) b.focus(); } });
@@ -2717,7 +2748,7 @@ function syncSettingsExtras(st) {
     el.title = n ? `${n} ${n === 1 ? 'instelling wijkt' : 'instellingen wijken'} af van de standaard` : '';
   }
   const dep = dependencies(st);
-  for (const key of ['subtitleVlak', 'screenShake', 'rumbleStrength', 'minimapZoom', 'minimapNorth', 'hintSource', 'markerVormen']) {
+  for (const key of ['subtitleVlak', 'screenShake', 'rumbleStrength', 'minimapZoom', 'minimapNorth', 'hintSource', 'markerVormen', 'reduceFlash']) {
     const el = root.querySelector(`[data-setting="${key}"]`);
     const rij = el && el.closest('.pm-row');
     if (!rij) continue;
@@ -2957,7 +2988,8 @@ function renderVerhaalPanel() {
       for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) sub.innerHTML = '';
       renderTodoStory(panel.querySelector('[data-sub="opdrachten"]'), world);
     } else renderVerhaal(panel, view, world);
-    if (tab === 'verhaal') sheetNote(view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary());
+    // #1399: de titel van het verhaal staat vooraan boven de kop Verhaal, op elk tabblad
+    if (tab === 'verhaal') sheetNote([STORY_TITLE, view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary()].filter(Boolean).join(' · '));
   } catch (err) { console.error('verhaal', err); }
   syncNavBadges();
 }
@@ -2973,7 +3005,7 @@ function syncSaveButtons() {
 
 function syncRail() {
   const pigeon = !!(world && world.pigeonMode);
-  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"]')) b.disabled = pigeon;
+  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"], [data-panel="spel"] [data-action="saves-lijst"]')) b.disabled = pigeon;
   root.querySelector('[data-restart-confirm]').hidden = true;
   root.querySelector('[data-coop-load-confirm]').hidden = true;
   root.querySelector('[data-coop-new-confirm]').hidden = true;

@@ -7,7 +7,10 @@ import { hoofdspeler } from './players.js';
 import { tryShopInteract } from './shops.js';
 import { tryMachineInteract } from './snackautomaat.js';
 import { tryHorecaInteract } from './horeca.js';
-import { gastGebruik, gastBus, gastTrein, gastZit } from './coopnet.js';
+import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak, gastOverspuit } from './coopnet.js';
+import { guestGarageAt } from './garages.js';
+import { guestDropNear } from './weapondrops.js';
+import { pickupPlan } from './roadragerules.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
 import { isShopOpen } from './shopui.js';
@@ -24,6 +27,8 @@ import { updateVerkenningGast } from './achievementtracker.js';
 import { updatePhoneFeed } from './phonefeed.js';
 import { updateSikkomFeed } from './sikkomfeed.js';
 import { updateNieuws } from './regiolevenrt.js';
+import { updateLivingWorld } from './livingworld.js';
+import { updateCityDressing } from './citydressing3d.js';
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryBeppeGardenInteract } from './beppe_garden.js';
 import { tryControle } from './kaartjescontrole.js';
@@ -50,6 +55,16 @@ function gastPaneel(world, input) {
 }
 
 // meld de host (alleen bij een wisseling) dat deze gast een activiteit speelt: hij staat dan stil. Een host zonder dit bericht negeert het.
+// Een drop bij je figuur (een wapen van een ruziemaker, het dienstpistool van een agent): eerst je eigen spel nakijken (heb je hem al, zit
+// de voorraad vol, dan de melding en geen verzoek), anders het verzoek aan de host. Het wapen komt terug met het bericht 'wapenop'.
+function gastDropE(world) {
+  const d = guestDropNear(world);
+  if (!d) return false;
+  const plan = pickupPlan(d.key, (world.ammo && world.ammo[d.key]) || 0);
+  if (!plan.ok) { if (world.addMessage && plan.msg) world.addMessage(plan.msg, 3); return true; }
+  return gastOppak(world) !== false;
+}
+
 function meldBezig(world, id) {
   const nu = id || null;
   if ((world.coopBezig || null) === nu) return;
@@ -86,6 +101,8 @@ export function updateGastLokaal(world, dt = 1 / 60) {
     try { updateSikkomFeed(dt, world); updatePhoneFeed(dt, world); } catch (e) { /* de telefoon is bijzaak: de gastlus loopt door */ devWarn('coopgastlokaal', e); }
   }
   try { updateNieuws(dt, world); } catch (e) { /* het nieuws is bijzaak */ } // S15 (#1474): de nieuwsticker ook bij een gast, met de wereld van wie het spel opende
+  try { updateLivingWorld(dt, world); } catch (e) { devWarn('coopgastlokaal.livingworld', e); } // G44: herkend worden naar je eigen verhaal, je eigen radionieuws
+  try { updateCityDressing(dt, world); } catch (e) { devWarn('coopgastlokaal.dressing', e); } // G46: de posters, borden en kramen van de stad van de gastheer
   const input = world.input;
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)
@@ -116,6 +133,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   // meedrukken op de keuze of timing van de gastheer (#525): vóór E, want bij een timing is E een van de
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen
   if (gastPaneel(world, input)) { input.consume('e'); input.consume('f'); input.consume(' '); return true; }
+  if (input.wasPressed('r') && guestGarageAt(world)) { input.consume('r'); gastOverspuit(world); return true; } // G45: overspuiten in de werkplaats van een garage (de host beslist)
   if (!e) { tryShopInteract(world); return false; } // R: lak en tuning (een melding)
   if (gastZitKeuze(world, true)) { input.consume('e'); input.consume('f'); return gastZit(world, 'op'); } // wie zit, staat op met E: de gastheer laat hem opstaan (#1400)
   // in een voertuig van de gastheer is E uitstappen: geen winkel, horeca, activiteit, uitkijkpunt of bankje bij de stoeprand waar het voertuig
@@ -128,6 +146,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
+  if (!zitIn && gastDropE(world)) { input.consume('e'); input.consume('f'); return true; } // een drop van de host oppakken (policedrop.js, eigenaar 11-12)
   if (zitIn) { input.consume('e'); input.consume('f'); return gastGebruik(world); }
   if (tryActivityInteractGast(world)) { input.consume('e'); input.consume('f'); return true; } // een lokale activiteit start; de andere geven een melding
   if (tryAaien(world)) return true; // S15 (#1474): een kat of hond van wie het spel opende aaien; lokaal, het dier daar verandert niet

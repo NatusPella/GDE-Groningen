@@ -11,7 +11,7 @@
    - de **benchmark** (realtime, met een fps-teller en daarna het advies met "Toepassen");
    - de **YouTube-video** (vaste stap van 1/60 s, zonder teller, geëxporteerd als MP4);
    - de basis voor de **opening van *Nieuw spel*** (dezelfde naamkaarten en dezelfde toon).
-3. **Geen themesong in het menu.** Nu loopt *Miles Past the City Square* eindeloos op het startscherm, en dat gaat vervelen.
+3. **Geen themesong in het menu.** Toen liep het oude titelthema eindeloos op het startscherm (sinds 30-11 is Moi Grunn de themesong), en dat gaat vervelen.
    - **Startscherm en escape-menu:** het geluid van de stad zelf, gedempt. Verkeer, meeuwen, fietsbellen, een tram in de verte en wind. 's Avonds hoor je terrassen. Er is geen muziek, behalve wat er op dat moment op de radio van een geparkeerde auto speelt.
    - **Nieuw spel:** de themesong begint met de opening (de trailer-opening met naamkaarten) en speelt één keer uit de game in. Daarna neemt G-Music het over, zoals nu.
    - **Doorgaan:** de themesong start bij het laden van je save en speelt één keer uit. Je hoort hem dus alleen als je echt gaat spelen.

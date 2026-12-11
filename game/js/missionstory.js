@@ -108,7 +108,7 @@ export const NPC = {
   geesje: { name: 'Geesje', shirt: 0x7a8a5a, skin: SKIN.woodLight, variant: 'female', seed: 6103, hairStyle: 'bun' },
   lammert: { name: 'Lammert', shirt: 0x2f4a66, skin: SKIN.woodMid, variant: 'male', seed: 6104 },
   roelfien: { name: 'Roelfien', shirt: 0xc2793a, skin: SKIN.woodLight, variant: 'female', seed: 6105, hairStyle: 'curly' },
-  wubbo: { name: 'Wubbo', shirt: 0x4a6a4a, skin: SKIN.woodLight, variant: 'male', seed: 6106 },
+  wubbo: { name: 'Edzo', shirt: 0x4a6a4a, skin: SKIN.woodLight, variant: 'male', seed: 6106 },
   tinus: { name: 'Tinus', shirt: 0x8a5a2a, skin: SKIN.woodMid, variant: 'male', seed: 6107 },
   accountmanager: { name: 'Accountmanager', shirt: 0x39414e, skin: SKIN.woodLight, variant: 'male', seed: 6108 },
   jurylid: { name: 'Jurylid', shirt: 0x6e3b3b, skin: SKIN.woodLight, variant: 'female', seed: 6109, hairStyle: 'bob' },
@@ -1546,9 +1546,10 @@ function playStoryIntroNow(w, i, { stage = i, short = false, kicker = '', title 
     if (playStaged(w, stagedKey(i, 'intro'), stagedTl, { anchor, facing, kicker, title, cardFor: 3.6 })) return true;
   }
   // the repeat of the question (`short`) and the pair on a boat's deck have no spec of their own: a quick scene from the lines (#352)
-  if (short || onDeck) {
+  // G41: een herhaling van een missie zonder ingelezen intro (de tekst komt pas met de verhaaldata) gooide hier en brak Opnieuw af
+  if ((short && s.intro && s.intro[s.ask]) || onDeck) {
     const npcKey = onDeck || s.introNpc === false ? null : s.npc;
-    const qlines = short ? [s.intro[s.ask]] : stageLines(i, stage, 'intro', s).filter((l) => !(l[0] === 'V' && w.introTold && w.introTold.includes(l[1])));
+    const qlines = short && s.intro && s.intro[s.ask] ? [s.intro[s.ask]] : stageLines(i, stage, 'intro', s).filter((l) => !(l[0] === 'V' && w.introTold && w.introTold.includes(l[1])));
     const tlQ = timeline(qlines, npcKey ? NPC[npcKey] : null, short ? 0.4 : 0.6);
     if (playStaged(w, null, tlQ, { anchor, facing, kicker, title, cardFor: short ? tlQ.total : 3.6, z: onDeck ? deck.h : 0, def: (ls) => quickScene(ls, { npc: npcKey ? { key: npcKey, look: NPC[npcKey] } : null, deck: onDeck ? deck.quick : false, plan: onDeck ? deck.plan : null }) })) return true;
   }

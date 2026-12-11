@@ -33,7 +33,8 @@ const CSS = `${GEBIEDEN_CSS}
 /* #980 fase 3: twee tabbladen (Gebieden, Beleidswinkel). De Beleidswinkel stond onder een gebiedenpaneel van 5000 px en was op 900p niet
    te bereiken; nu heeft hij een eigen tabblad dat zelf scrolt. Gebieden is één scrolvlak: kop, taken, uitleg en dan de lijst. */
 .vo-tabs { flex: none; margin: 24px 24px 12px; }
-.vo-tabs .ds-z-tab small { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); letter-spacing: 0; text-transform: none; }
+#pause-menu .pm-inner > .m-tabs.vo-tabs { margin-bottom: var(--ds-s-4); }
+.vo-tabs .m-tab small { font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); letter-spacing: 0; text-transform: none; }
 .vo-gebieden { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-bottom: 24px; }
 .vo-gebieden[hidden], .vo-beleidtab[hidden] { display: none; }
 .vo-gebieden > .m-main { flex: none; height: clamp(360px, 62vh, 640px); padding: 0 24px; }
@@ -146,14 +147,15 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     // zodat de taken altijd in beeld beginnen (en op 720p niet onder de vouw verdwijnen).
     // #980 fase 3: Gebieden en de Beleidswinkel zijn twee tabbladen (Q en E wisselen ze, net als elders in het menu).
     const aangenomen = getBeleid().gekocht.length;
-    const tabKnop = (id, label, extra = '') => `<button type="button" role="tab" class="ds-z-tab" data-vo-tab="${id}" aria-selected="${tab === id}">${label}${extra}</button>`;
+    // #1280: dezelfde onderstreepte tabrij als Verhaal, Prestaties en de rest van het menu (was een rij pillen, .ds-z-tabs)
+    const tabKnop = (id, label, extra = '') => `<button type="button" role="tab" class="m-tab" data-vo-tab="${id}" aria-selected="${tab === id}">${label}${extra}</button>`;
     // #1269: zonder geladen gebieden geen leeg kaartvlak (een lege lijst met een scheidingslijn en nog eens "wordt nog
     // ingeladen"): de regel bij de eerstvolgende taken zegt al wat er komt
     const kaartVlak = g.lijst
       ? `<div class="m-main"><div class="m-list pa-list lb-list">${g.lijst}</div><aside class="m-pane pa-pane lb-pane gb-pane" aria-live="polite">${g.pane}</aside></div>`
       : '';
     const restore = keepFocus(el); // een maatregel kopen tekent het paneel opnieuw: de focus blijft op dezelfde knop (22-11)
-    el.innerHTML = `<div class="vo-tabs ds-z-tabs ds-zeef" role="tablist" aria-label="Veroverd">${tabKnop('gebieden', 'Gebieden')}${tabKnop('beleid', 'Beleidswinkel', aangenomen ? ` <small>${aangenomen} aangenomen</small>` : '')}</div>` +
+    el.innerHTML = `<div class="m-tabs vo-tabs"><nav class="m-tablist" role="tablist" aria-label="Veroverd">${tabKnop('gebieden', 'Gebieden')}${tabKnop('beleid', 'Beleidswinkel', aangenomen ? `<small>${aangenomen} aangenomen</small>` : '')}</nav></div>` +
       `<div class="vo-gebieden" data-vo-body="gebieden"${tab === 'gebieden' ? '' : ' hidden'}><div class="vo-top">${hero}${stats}${volgende}${regel}</div>` +
       `${kaartVlak}</div>` +
       `<div class="vo-beleidtab" data-vo-body="beleid"${tab === 'beleid' ? '' : ' hidden'}>${beleidHtml()}</div>`;

@@ -43,8 +43,30 @@ export function createFlow() {
     lastFirm: null,
     spots: 0, bulletins: 0,
     lastKind: null,            // wat de vorige praatpauze bracht
+    dynamic: [],               // nieuws over wat de speler net deed (G44): { id, text, at, until }
+    lastBulletinAt: -Infinity, // wanneer het vorige bulletin klonk (welke zender ook)
   };
 }
+
+// --- nieuws over wat de speler net deed (G44, #1499) -----------------------------------------------------------------------------------
+// Een overval, een achtervolging, een brug die opengaat, een missie die af is: de glue (livingworld.js) meldt het hier, en het volgende
+// bulletin van de zender noemt het als eerste. Zulke regels hebben geen opname (de tekst volgt de speler): de radio toont ze als ondertitel
+// met een zacht gemurmel, zoals elke regel zonder stem. Een melding blijft DYNAMIC_KEEP_S spelseconden geldig; daarna is het oud nieuws.
+export const DYNAMIC_KEEP_S = 900;
+export const DYNAMIC_MAX = 6;
+export const DYNAMIC_PER_BULLETIN = 2;
+export const DYNAMIC_EARLY_S = 75; // zo snel na het vorige bulletin mag vers nieuws een extra bulletin vervroegen
+
+// item: { id (stabiel per gebeurtenis), text }. Dezelfde id telt één keer; de oudste valt weg bij een volle lijst.
+export function noteDynamicNews(flow, item, now) {
+  if (!flow || !item || !item.id || !item.text) return false;
+  if (!flow.dynamic) flow.dynamic = [];
+  if (flow.dynamic.some((d) => d.id === item.id) || flow.heard.has(item.id)) return false;
+  flow.dynamic.push({ id: String(item.id), text: String(item.text), at: now, until: now + DYNAMIC_KEEP_S });
+  while (flow.dynamic.length > DYNAMIC_MAX) flow.dynamic.shift();
+  return true;
+}
+const liveDynamic = (flow, now) => (flow.dynamic || []).filter((d) => now <= d.until && now >= d.at - 1);
 
 // De radio meldt hoeveel nummers er sinds de vorige praatpauze zijn gedraaid (radio.js: de `every` van het programma).
 export function noteRecords(flow, n) {
@@ -65,7 +87,9 @@ export function planNews(flow, ctx, rng = Math.random) {
   const profile = profileOf(ctx.channel);
   const every = NEWS_EVERY_S[profile] || NEWS_EVERY_S.stad;
   if (flow.newsDue[ctx.channel] === undefined) flow.newsDue[ctx.channel] = ctx.now + between(rng, every) / 2;
-  if (ctx.now < flow.newsDue[ctx.channel]) return null;
+  const dyn = liveDynamic(flow, ctx.now);
+  const early = dyn.length > 0 && ctx.now - (flow.lastBulletinAt ?? -Infinity) >= DYNAMIC_EARLY_S;
+  if (ctx.now < flow.newsDue[ctx.channel] && !early) return null;
 
   const fresh = (l) => !(flow.heard.has(l.id) && ctx.now - flow.heard.get(l.id) < NEWS_NO_REPEAT_S);
   const own = NEWS_LINES.filter((l) => l.profile === profile);
@@ -84,12 +108,18 @@ export function planNews(flow, ctx, rng = Math.random) {
     items.push(l); cats.add(l.cat);
   };
   // een regel over wat de speler deed gaat voor (hij heeft hem nog niet gehoord), hooguit één per bulletin
+  // vers nieuws over de speler zelf gaat voor alles (de oudste eerst), hooguit DYNAMIC_PER_BULLETIN per bulletin
+  for (const d of dyn.slice(0, DYNAMIC_PER_BULLETIN)) {
+    items.push({ id: d.id, cat: 'jij', text: d.text }); cats.add('jij');
+    flow.dynamic = flow.dynamic.filter((x) => x.id !== d.id);
+  }
   const storyFresh = story.filter(fresh);
-  if (storyFresh.length && rng() < 0.6) take(storyFresh);
+  if (storyFresh.length && items.length < n && rng() < 0.6) take(storyFresh);
   while (items.length < n) take(own);
   if (!items.length) return null;
   for (const l of items) flow.heard.set(l.id, ctx.now);
   flow.newsDue[ctx.channel] = ctx.now + between(rng, every);
+  flow.lastBulletinAt = ctx.now;
   flow.bulletins++;
   const p = NEWS_PROFILES[profile];
   return { profile, reader: p.reader, tone: p.tone, items: items.map((l) => ({ id: l.id, cat: l.cat, text: l.text })) };
@@ -98,7 +128,8 @@ export function planNews(flow, ctx, rng = Math.random) {
 // Is er nu een bulletin aan de beurt voor deze zender? (zonder iets te verbruiken; radio.js laat dan het nummer dat afloopt door een pauze volgen)
 export function newsDueNow(flow, ctx) {
   const due = flow.newsDue[ctx.channel];
-  return due !== undefined && ctx.now >= due;
+  if (due !== undefined && ctx.now >= due) return true;
+  return liveDynamic(flow, ctx.now).length > 0 && ctx.now - (flow.lastBulletinAt ?? -Infinity) >= DYNAMIC_EARLY_S;
 }
 
 // --- reclame ---------------------------------------------------------------------------------------------------------------------------

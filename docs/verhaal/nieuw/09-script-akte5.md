@@ -80,7 +80,7 @@ HENK: Het luik zit er al. Een deuk meer kan geen kwaad. [NIEUW]
 MEM (telefoon): Famke. Trijntje en ik hebben ze gebeld. Ze komen. [NIEUW]
 TESSA: Jelle huurt morgen de hele Markt. Vandaag staan wij er eerst. Wij voorop, de rest erachter, en niemand valt weg. [NIEUW]
 GEESJE: Ik rij op mijn scooter. Een bedevaart op twee wielen. Hij is sneller dan hij lijkt. {ov=0.3} [NIEUW]
-WUBBO: Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. {ov=0.3} [NIEUW]
+EDZO: Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. {ov=0.3} [NIEUW]
 TINUS: Ik de trekker. Wat Jelle ook neerzet, ik trek het weg. {ov=0.3} [NIEUW]
 KAPITEIN KLAAS: Ik heb mijn rubberboot terug, op een aanhanger. De oma van Jelle belde de deurwaarder. Ik praat tegen hem. {ov=0.3} [NIEUW]
 BEREND: Ik achteraan. Vijftien kanonnen en een doos vuurwerk voor het Ontzet. Dan zie ik alles. [NIEUW]
@@ -88,11 +88,11 @@ TESSA: Eén van jullie rijdt vlak naast ons en houdt Jelle bezig. Wie dat is, ki
 TESSA: Rijden. Niet praten. [NIEUW]
 
 ## [M23.2] De colonne: onderweg – Westerkwartier, Zuidhorn naar Aduard – snackwagen
-LAMMERT (telefoon): Ik zit achterin bij Wubbo in de bus. Dit is de mooiste optocht van de provincie. [NIEUW]
+LAMMERT (telefoon): Ik zit achterin bij Edzo in de bus. Dit is de mooiste optocht van de provincie. [NIEUW]
 ROELFIEN (telefoon): Ik vlieg boven jullie. Mijn vergunning is ingetrokken, maar ze kunnen me niet vinden. [NIEUW]
 JELLE (telefoon): Mevrouw. Elke brug op uw route heeft vandaag een vergunning van mij voor een evenement. Veel plezier. [NIEUW]
 TESSA: Jelle probeert ons te splitsen. Blijf bij elkaar. [NIEUW]
-WUBBO (telefoon): Brug open. Ga maar. [NIEUW]
+EDZO (telefoon): Brug open. Ga maar. [NIEUW]
 TINUS: Ik trek hem weg. [NIEUW]
 
 ## [B5] Autogesprek in de colonne (donderdag 27 augustus, onderweg van Zuidhorn naar Stad; samen, zonder het dieptepunt te herhalen) – Westerkwartier, Stad – snackwagen
@@ -117,12 +117,12 @@ DURK: Van alle mems. [NIEUW]
 DURK: En hier is je jas. Met een strikje. [NIEUW]
 
 ## [M23.6] De colonne: de bus rijdt naast jullie – Westerkwartier, Tinus' schuur, vertrek – bus
-(regie: afloop van de keuze voor Wubbo. De bus rijdt naast de snackwagen. Wubbo hangt uit het raam.)
-WUBBO: Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil. [NIEUW]
+(regie: afloop van de keuze voor Edzo. De bus rijdt naast de snackwagen. Edzo hangt uit het raam.)
+EDZO: Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil. [NIEUW]
 TESSA: En de bruggen? [NIEUW]
-WUBBO: Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei. [NIEUW]
+EDZO: Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei. [NIEUW]
 TAMMO: En Jelle? [NIEUW]
-WUBBO: Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet. [NIEUW]
+EDZO: Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet. [NIEUW]
 
 ## [M23.7] De colonne: de trekker rijdt naast jullie – Westerkwartier, Tinus' schuur, vertrek – trekker
 (regie: afloop van de keuze voor Tinus. De trekker ratelt naast de snackwagen.)
@@ -207,7 +207,7 @@ APP TESSA→TAMMO (stil): Ik wacht. [NIEUW]
 ## [M25.1] Het bod viel tegen: intro – Stad, Oma's keuken aan de Noorderhaven – snackwagen
 (regie: donderdagnacht. Oma's keuken met deeg, mosterd, eieren, zout, grof meel en een pan met vet. Gameplay: een oefenronde eierballen bakken met alle vijf ingrediënten, daarna Jelles bod afwijzen.)
 TESSA: Morgen is het Ontzet. Vannacht bakken we een proefronde, met alle vijf de ingrediënten van Oma's recept. [NIEUW]
-OMA TRIJNTJE: Mosterd van Wubbo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger. [NIEUW]
+OMA TRIJNTJE: Mosterd van Edzo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger. [NIEUW]
 TAMMO: Oma… hoe zei opa het eigenlijk? Tegen jou. [BEHOUDEN]
 OMA TRIJNTJE: Niet. Hij zei: "Woist ja wel." [BEHOUDEN]
 TAMMO: En wist je het? [BEHOUDEN]
@@ -346,10 +346,10 @@ TAMMO: Hij is consistent. [NIEUW]
 TORENWACHTER (telefoon): Tammo. De klok staat op drie uur. De limo staat vast. Ik meld niet alleen. Ik klap. [NIEUW]
 
 ## [M26.14] Ontzet, net als in 1672: de straten dicht, de bus – Stad, rond de Oude Boteringestraat – snackwagen
-(regie: de colonne van donderdag komt terug. Wubbo zet de bus dwars; over de portofoon klinkt hij door de snackwagen.)
-WUBBO (telefoon): Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer. [NIEUW]
-TESSA: Dank je, Wubbo. [NIEUW]
-WUBBO (telefoon): Open of dicht, Tessa. Vandaag allebei. [NIEUW]
+(regie: de colonne van donderdag komt terug. Edzo zet de bus dwars; over de portofoon klinkt hij door de snackwagen.)
+EDZO (telefoon): Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer. [NIEUW]
+TESSA: Dank je, Edzo. [NIEUW]
+EDZO (telefoon): Open of dicht, Tessa. Vandaag allebei. [NIEUW]
 TESSA: Dat mag niet. [NIEUW]
 TAMMO: Zijn bus, zijn regels. [NIEUW]
 
@@ -572,60 +572,72 @@ TAMMO: Dat was mijn plan al. [NIEUW]
 TESSA: Sinds wanneer? [NIEUW]
 TAMMO: Sinds de Escapade. [NIEUW]
 
-## [F3] Soep en eierbal – Stad, Noorderhaven, Oma's keuken – te voet
-(regie: middag, de dag na het Ontzet. Oma's keuken is te klein voor zes mensen en een pan soep. Beppe staat bij het fornuis in haar zondagse blouse, Oma Trijntje bij de friteuse, en ze kijken elkaar aan alsof het een grensgeschil is. Durk en Douwe staan in de deuropening en passen er net niet in.)
-OMA TRIJNTJE: Dit is mijn keuken. [NIEUW]
-BEPPE: Ytst dan mar earst, dan prate wy. [NIEUW]
-OMA TRIJNTJE: Wat zegt ze? [NIEUW]
-MEM: Dat ze eerst wil eten. Ze is een verstandige vrouw. [NIEUW]
-TAMMO: Oma Trijntje, Beppe. Beppe, Oma Trijntje. [NIEUW]
-TESSA: Hij is Gronings, ik ben een beetje Fries. Wij zijn de verzoening. [NIEUW]
-TAMMO: Ik ben het compromis. [NIEUW]
-DOUWE: Mogen wij ook soep? [NIEUW]
-DURK: Wij passen er niet in. [NIEUW]
-MEM: Dan eet je in de gang. Op een Friese mat. [NIEUW]
-(regie: Beppe schept soep. Oma legt een eierbal in de kom. Het wordt even heel stil in de keuken. Beppe knipoogt naar Tessa.)
-BEPPE: It smakket. [NIEUW]
-OMA TRIJNTJE: Moi. Het is soep met een eierbal. Daar kan niemand wat van zeggen. [NIEUW]
-TESSA: Dat is het menu. Eén kom, twee oma's. [NIEUW]
-TESSA: En een tweede eierbal op de kaart van de wagen: De Gerda, naar Mem Terpstra. [NIEUW]
-MEM: Dat heb ik jou geleerd, famke. In Ljouwert, naast mijn fornuis. [NIEUW]
-OMA TRIJNTJE: Naast de mijne. Dat mag. [NIEUW]
+## [F3] Het recept op papier – Stad, Noorderhaven, Oma's keuken – te voet
+(regie: middag, de dag na het Ontzet. Oma's keuken aan de Noorderhaven. Op tafel ligt een schrift met een kaft van bruin pakpapier, een pen en een oude stempel. Mem zit aan tafel met een kop koffie en de pot mosterd. Durk en Douwe staan in de deuropening en passen er net niet in.)
+OMA TRIJNTJE: Dit is mijn keuken. [BEHOUDEN]
+OMA TRIJNTJE: Ga zitten. Vandaag gaat het officieel. [NIEUW]
+TESSA: Oma, wat is dat voor schrift? [NIEUW]
+OMA TRIJNTJE: Het recept van 1953. Ik heb het opgeschreven. Voor het eerst. [NIEUW]
+TAMMO: Het stond nergens? [NIEUW]
+OMA TRIJNTJE: Het stond in mijn hoofd. Dat wordt ook oud. [NIEUW]
+MEM: Ze heeft het drie keer overgeschreven. Ik heb gekeken of het klopte. [NIEUW]
+OMA TRIJNTJE: Vet, eieren, zout, grof meel, mosterd. En geduld. Dat staat er niet bij. [NIEUW]
+(regie: Oma schuift het schrift over de tafel naar Tessa en Tammo. Onderaan de laatste bladzijde staan twee lege regels.)
+OMA TRIJNTJE: Hier tekenen. Allebei. Dan is het van jullie. [NIEUW]
+TESSA: Een recept hoeft niet getekend te worden. [NIEUW]
+OMA TRIJNTJE: Bij mij wel. Ik schrijf het één keer op. Dan is het waar. [NIEUW]
+DOUWE: Mogen wij ook soep? [BEHOUDEN]
+DURK: Wij passen er niet in. [BEHOUDEN]
+MEM: Dan eet je in de gang. Op een Friese mat. [BEHOUDEN]
+DURK: Mogen wij dan getuige zijn? [NIEUW]
+MEM: Ze mogen. Ze schrijven netjes. [NIEUW]
+(regie: Tessa tekent. Tammo tekent eronder, iets te groot. Durk en Douwe zetten hun naam in de kantlijn. Oma drukt er een oude stempel naast: een eierbal met een kroontje.)
+TAMMO: Dus de wagen is nu een zaak. [NIEUW]
+OMA TRIJNTJE: De wagen is van jullie. Het recept ook. Mijn pan blijft hier. [NIEUW]
+TESSA: En een tweede eierbal op de kaart van de wagen: De Gerda, naar Mem Terpstra. [BEHOUDEN]
+MEM: Dat heb ik jou geleerd, famke. In Ljouwert, naast mijn fornuis. [BEHOUDEN]
+OMA TRIJNTJE: Naast de mijne. Dat mag. [BEHOUDEN]
 
 ## [F4] Foar mem, achteraan de rij – Stad, Vismarkt – snackwagen
 (regie: ochtend. Bij de Vismarkt staat de snackwagen met TAM & TES op het luik en een rij van veertig mensen. Achteraan staat Jelle, in een gewone jas, zonder limo, met Mem aan zijn arm. Durk en Douwe houden de rij in orde. De rij schuift een plek op, alsof hij besmettelijk is. Op het luik hangt een nieuw bord met twee eierballen: Oma's recept en De Gerda.)
-JELLE: Eén eierbal. Met mosterd. [NIEUW]
-TESSA: Je staat achteraan. [NIEUW]
-JELLE: Ik had een vergunning om voor te dringen. Ik heb hem ingetrokken. [NIEUW]
-DURK: Gewoon in de rij, baas. [NIEUW]
-DOUWE: Het werkt, hè. [NIEUW]
+JELLE: Eén eierbal. Met mosterd. [BEHOUDEN]
+TESSA: Je staat achteraan. [BEHOUDEN]
+JELLE: Ik had een vergunning om voor te dringen. Ik heb hem ingetrokken. [BEHOUDEN]
+DURK: Gewoon in de rij, baas. [BEHOUDEN]
 (regie: Tessa kijkt naar Tammo. Tammo ballt zijn vuist, kijkt ernaar, en opent hem weer.)
-TESSA: Je mag hem één klap geven. [NIEUW]
-TAMMO: Ik heb erover nagedacht. [NIEUW]
-JELLE: Dat staat niet in de vergunning. [NIEUW]
-TAMMO: Ik heb ook geen vergunning. [NIEUW]
-(regie: Jelle zet een pot op het luik, met een lap erom. Mem kijkt de andere kant op.)
-JELLE: Mems mosterd. Van 1953. Zij zegt dat jullie hem mogen hebben. [NIEUW]
-MEM: Ik zei niet mogen. Ik zei: ik heb er genoeg. [NIEUW]
-TESSA: Een euro vijftig. Dat is de prijs. [NIEUW]
-JELLE: ...Ik heb nog nooit de vraagprijs betaald. [NIEUW]
+TESSA: Je mag hem één klap geven. [BEHOUDEN]
+JELLE: Dat staat niet in de vergunning. [BEHOUDEN]
+TAMMO: Ik heb ook geen vergunning. [BEHOUDEN]
+(regie: Tessa geeft Jelle een eierbal door het luik. Hij bijt en kauwt langer dan nodig. Hij kijkt naar Mem, niet naar de bal.)
+JELLE: Ik wilde winnen. Voor u. [NIEUW]
+MEM: Het gaat om de snacks, jonge. Niet om winnen. In 1953 ook niet. [NIEUW]
+(regie: Jelle zet zijn zonnebril af, kijkt ernaar en houdt hem in zijn hand. Dan haalt hij een papier met een stempel uit zijn jaszak en legt het op het luik.)
+JELLE: En uw vergunning voor de Vismarkt. Ik heb hem zelf gestempeld. [NIEUW]
+TESSA: Een euro vijftig. Dat is de prijs. [BEHOUDEN]
+JELLE: ...Ik heb nog nooit de vraagprijs betaald. [BEHOUDEN]
+(regie: hij betaalt toch, gepast. Dan wijst hij naar de overkant van de Vismarkt, waar Durk en Douwe een kraam van Us Mem Snacks opzetten. Mem knikt naar Tammo: dat is mijn kleinzoon.)
+JELLE: Volgende zomer sta ik daar. Met een betere bal. Eerlijk. [NIEUW]
+TAMMO: Dan bakken wij harder. [NIEUW]
 
 ## [F5] Een avond voor twee – Stad, Noorderhaven, de kade – te voet
-(regie: avond, de stille scène. De wagen staat gesloten aan de kade. Aan het luik hangt de koeienbel van Oom Hindrik. Tessa en Tammo zitten op twee kratten, met een deken. Boven hen draait een duif rondjes. Het is windstil. Nauwelijks tekst.)
-TESSA: Is dit een afspraak? [NIEUW]
-TAMMO: Het is een gelegenheid. [NIEUW]
-(regie: Tessa haalt iets uit haar jaszak en legt het in zijn pet: het horloge van zijn opa. Zij kocht het stiekem terug.)
-TESSA: Het loopt vijf minuten voor. [NIEUW]
-TAMMO: De goede minuten. [NIEUW]
+(regie: de avond van dezelfde dag, zonsondergang, de stille scène. De wagen staat gesloten aan de kade, het luik half open. Op de plank boven het luik staat de soeppan van Beppe, schoon, met het deksel erop. Aan het luik hangt de koeienbel van Oom Hindrik. Tessa en Tammo zitten op twee kratten, met een deken. Boven hen draait een duif rondjes. Het is windstil. Nauwelijks tekst.)
+(regie: Tammo kijkt naar de plank boven het luik, naar de pan.)
+TAMMO: Beppe's pan staat op de goede plek. [NIEUW]
+(regie: Tessa knikt. Ze haalt iets uit haar jaszak en legt het in zijn pet: het horloge van zijn opa. Zij kocht het stiekem terug.)
+TESSA: Het loopt vijf minuten voor. [BEHOUDEN]
+TAMMO: De goede minuten. [BEHOUDEN]
 (regie: hij haalt haar handschoen uit zijn jaszak en geeft hem terug. Dan zet hij zijn pet af.)
-TAMMO: Je handschoen. [NIEUW]
-TESSA: Die zat al een zomer in je zak. [NIEUW]
+TAMMO: Je handschoen. [BEHOUDEN]
+TESSA: Die zat al een zomer in je zak. [BEHOUDEN]
 (regie: stilte. Boven hen draait de duif. Tammo kijkt haar aan.)
 TAMMO: Ik wil bij jou blijven. [BEHOUDEN]
-TESSA: Dat bedoelde ik ook. [NIEUW]
+TESSA: Dat bedoelde ik ook. [BEHOUDEN]
 TESSA: Vijf woorden. [BEHOUDEN]
-TAMMO: Ik had er meer. Die waren minder goed. [BEHOUDEN]
-TESSA: Mien jong. Dat duurde vijf jaar. [NIEUW]
+(regie: Tessa buigt naar hem toe en kust hem. Kort. De duif landt op het dak van de wagen.)
+TAMMO: Dus. [NIEUW]
+TESSA: Dat duurde vijf jaar. [NIEUW]
+TAMMO: Zijn we nu een stel? [NIEUW]
+TESSA: Een stel met een wagen. Dat is een zaak. [NIEUW]
 TAMMO: Kon minder. [BEHOUDEN]
 TESSA: Kon veel minder. [BEHOUDEN]
-(regie: de camera blijft op de koeienbel. Hij beweegt even in de wind. Geen woorden meer.)
+(regie: de camera blijft op de koeienbel. Hij beweegt even in de wind. De zon zakt achter de pakhuizen. Geen woorden meer.)

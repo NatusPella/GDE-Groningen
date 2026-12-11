@@ -1,6 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { euro } from './geldtekst.js';
-import { playCinematic, roofAt, respawnFromScene, setCinematicLinks } from './cinematics.js';
+import { playCinematic, roofAt, respawnFromScene, setCinematicLinks, nearPending } from './cinematics.js';
 import { spawnHeroCarNear, spawnVehicleOnRoad, manageTrafficPopulation, manageBikePopulation } from './vehicle.js';
 import { slotFits, propBlocked, sleepingParkedCars } from './parkedcars.js';
 import { spawnPedestriansNear } from './pedestrians.js';
@@ -11,8 +11,9 @@ import { nearestFacility, inDoorRange, poiLayerPlace } from './facilities.js';
 import { edgeDistance } from './countryfield.js';
 import { HERO_REPLACE_FEE } from './economy.js';
 import { noteMoney } from './finance.js';
+import { cinematicLinks as lateLinks } from './latehooks.js';
 
-// Genre-style respawn trips, played after the DOOD / OPGEPAKT shot, to the
+// Genre-style respawn trips, played after the FLAUWGEVALLEN / OPGEPAKT shot, to the
 // nearest real facility (facilities.js), in town and out in the Ommelanden:
 //  - dead: a hospital with an emergency department or a huisartsenpost
 //    nearby, else the nearest doctor or ambulance post; the trauma
@@ -597,14 +598,48 @@ export function startRespawnScene(w, pending, opts) {
 // #1444: the arrival site can lie far from where the player was caught (the nearest police station), in tiles that were never
 // streamed in: the player then stood on bare paving to the horizon. Ask for the tiles round the site while the trip plays.
 export const ARRIVAL_PREFETCH_RADIUS = 350;
+export const ARRIVAL_WARM_S = 40, ARRIVAL_WARM_R = 150;
 export function prefetchArrival(w, site) {
   const map = w && w.map;
   if (!map || typeof map.prefetchPoints !== 'function' || !site || !Number.isFinite(site.x) || !Number.isFinite(site.y)) return false;
   try {
     const p = map.prefetchPoints([[site.x, site.y]], { radius: ARRIVAL_PREFETCH_RADIUS, token: 'respawn' });
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    // G24: met de tegels binnen ook de gebouwen rond de aankomst alvast bouwen (scene3d prewarmStreamAt), niet pas als de speler er staat
+    const warm = () => { try { lateLinks.prewarmStreamAt(site.x, site.y, ARRIVAL_WARM_S, ARRIVAL_WARM_R); } catch (e) { console.warn('respawn: vooruitbouwen bij de aankomst', e); } };
+    if (p && typeof p.then === 'function') p.then(warm, warm); else warm();
   } catch (e) { return false; }
   return true;
+}
+
+// #1444 (G24): the prefetch alone was not enough. A skipped trip ends 1 to 2 s after the arrest, the arrival lies up to 6 km away
+// and its ground, roads and buildings were not built yet: the player stood on bare paving (measured in Electron: 0 of 336 buildings
+// with a mesh right after a skip, 22 to 29 three seconds later). The fade now stays black after the trip until the near ring round
+// the arrival is in (readyCounts().near, cinematics.js nearPending), at most ARRIVAL_HOLD_MS. Pure: the next step for the cover.
+// De meting loopt een beeld achter op de sprong (scene3d telt pas bij het volgende beeld): pas na ARRIVAL_MIN_MS en ARRIVAL_CLEAR_STEPS keer
+// achter elkaar niets open gaat het zwart weg. clearSteps: hoe vaak de meting al achter elkaar 0 gaf.
+export const ARRIVAL_HOLD_MS = 6000, ARRIVAL_MIN_MS = 300, ARRIVAL_CLEAR_STEPS = 3;
+export function arrivalCover(nearMissing, waitedMs, maxMs = ARRIVAL_HOLD_MS, clearSteps = ARRIVAL_CLEAR_STEPS) {
+  if (waitedMs >= maxMs) return 'open';
+  if (nearMissing > 0 || waitedMs < ARRIVAL_MIN_MS) return 'hold';
+  return clearSteps >= ARRIVAL_CLEAR_STEPS ? 'open' : 'hold';
+}
+function holdUntilArrived(w, skipped) {
+  const t0 = performance.now();
+  let cover = false, clear = 0;
+  const step = () => {
+    const missing = nearPending(w);
+    clear = missing > 0 ? 0 : clear + 1;
+    const verdict = arrivalCover(missing, performance.now() - t0, ARRIVAL_HOLD_MS, clear);
+    if (verdict === 'hold') {
+      if (!cover) { cover = true; setFade(1, skipped ? 0 : 200); }
+      setTimeout(step, 100);
+      return;
+    }
+    if (cover || skipped) setFade(0, cover ? 500 : 600);
+    else setFade(0, 250);
+  };
+  if (skipped) setFade(1);
+  requestAnimationFrame(step);
 }
 
 function begin(w, pending, opts) {
@@ -667,10 +702,7 @@ function begin(w, pending, opts) {
     onEnd(skipped) {
       if (!state.done) respawnNow(state);
       finishScene(state);
-      if (skipped) {
-        setFade(1);
-        requestAnimationFrame(() => setFade(0, 600));
-      } else setFade(0, 250);
+      holdUntilArrived(w, skipped);
     },
   });
   if (!ok) {

@@ -9,12 +9,13 @@ Bron van alle stukken hieronder: **Google Flow Music, door de eigenaar gemaakt e
 - Eigenaar 30-11: de tekst van de Hete Eierbal Polka (aardgas, trillende grond) en Groninger Storm (breek het ijs) is goedgekeurd als satire voor de radio. (Eerst waren ze achtergehouden wegens constitutie 3 en 6; dat vervalt hiermee. De tekst bevat dus bewust gaswinning en natuurijs, alleen als satire op de radio en met de zorg die constitutie 6 vraagt.)
 - Eigenaar 30-11: geen radiozenders met "Binnenkort". Een zender staat of in het spel of niet. Daarom geeft `listChannels` (radiochannels.js) alleen zenders terug die echt te kiezen zijn (genoeg nummers, en een geheime zender alleen als hij gevonden is); een te kleine pool is status `closed`. Zie ADR 0046 (aangepast) en RADIOZENDERS-21-11.md.
 - Welk nummer bij welke zender hoort, volgt het voorstel van de eigenaar; de genres zijn afgeleid van titel en opdracht, niet van luisteren.
+- Eigenaar 11-12: de Moi Grunn-nummers uit Flow Music waren bedoeld ter vervanging van de oude themesong, niet voor de radio. Take 4 (`theme/moi_grunn_thema.mp3`) blijft de themesong (titel en menu, trailer, openingsmontage, aftiteling); de vier andere takes (`Moi_Grunn_Stoere_Versie`, `Moi_Grunn_Zanghaak`, `Moi_Grunn_Motief`, `Moi_Grunn_Trailerversie`) zijn van de radio gehaald en uit de repo verwijderd (ca. 11 MB). G-Music houdt 56 nummers, Tokkie Beats 15; elke zender haalt nog `MIN_POOL` (6). Squad G35, #1460.
 
 ## Wat waar staat
 
 | Stuk | Bestand in de repo | Gebruik |
 |---|---|---|
-| Moi Grunn (Instrumental Cool), take 4 | `game/audio/theme/moi_grunn_thema.mp3` (vervangt `miles_past_the_city_square.mp3`) | themesong: `theme.js`, `trailer.js`, openingsmontage, credits (C40 in MUZIEKLIJST-21-11) |
+| Moi Grunn (Instrumental Cool), take 4 | `game/audio/theme/moi_grunn_thema.mp3` (vervangt het oude titelthema) | themesong: `theme.js`, `trailer.js`, openingsmontage, credits (C40 in MUZIEKLIJST-21-11) |
 | Moi Grunn Ambient Menu Loop | `game/audio/scenario/menu_loop.mp3` | sleutel `menu` in `scenario.js` |
 | 90s Trailer Edit | `game/audio/trailer/trailer_gameplay.mp3` | klaar voor de nieuwe gameplaytrailer; nog nergens aan gekoppeld (die wordt apart gebouwd). Eigen map, zodat `muziek_telling_test` (één titelnummer in `theme/`) klopt |
 | Hete Eierbal Polka (2 versies) | `game/audio/gmusic/Hete_Eierbal_Polka.mp3`, `..._Tweede_Versie.mp3` | Wierde Radio (stijl `volks`) en G-Music |
@@ -23,7 +24,7 @@ Bron van alle stukken hieronder: **Google Flow Music, door de eigenaar gemaakt e
 | Tegenwind (deep house, 2 versies) | `Tegenwind.mp3`, `Tegenwind_Tweede_Versie.mp3` | Nachtjazz Radio (`rustig`), Nachtstreek (`ballad`), Radio Noordkust (`kust`, vanwege de wind) en G-Music met `time: night` |
 | Groninger Storm (thrash, 2 versies) | `Groninger_Storm.mp3`, `Groninger_Storm_Tweede_Versie.mp3` | Veenvuur FM (`metal`), alleen daar (station `veenvuur`, zoals de andere metal) |
 
-Tweede ronde (30-11, "alle muziek mag erin"): zie de sectie "Tweede ronde" hieronder. Alleen themetake 4 is nog de themesong; de andere takes staan nu als G-Music-nummers op de radio.
+Tweede ronde (30-11, "alle muziek mag erin"): zie de sectie "Tweede ronde" hieronder. Alleen themetake 4 is de themesong; de andere takes stonden van 30-11 tot 11-12 als G-Music-nummers op de radio en zijn daarna verwijderd (zie Besluiten).
 
 Artiesten (verzonnen, uit het manifest: veld `artist`; `radio.js` bleef onaangeroerd omdat een ander werkpakket de radio bouwt): Kapel De Hete Eierbal, Gabber Gerrit, Hakkie Hardcore, Fluweel Fiete, Stormvloed Sjoerd en de Dijkbrekers. De titel op de HUD komt uit de bestandsnaam (bijvoorbeeld "Hete Eierbal Polka Tweede Versie"); mooier met de Nederlandse hoofdletterregel kan later via `GMUSIC_TITLES` in `radio.js`.
 
@@ -80,12 +81,10 @@ Bron ook hier: Google Flow Music, door de eigenaar gemaakt (30-11). Omzetting na
 | Windkracht zeven (`Windkracht_zeven`) | Radio Noordkust en G-Music | Wadwind Wouter en de Slikkers | pop-rock | -13,8 | -0,9 |
 | Slik en zonnebril (`Slik_en_zonnebril`) | Radio Noordkust en G-Music | Zoutkamp Zomer | tropical house | -15,8 | -0,5 |
 | Zomer op het wad (`Zomer_op_het_wad`) | Radio Noordkust en G-Music | Zoutkamp Zomer | kustpop | -15,7 | -1,2 |
-| Moi Grunn (stoere versie) (`Moi_Grunn_Stoere_Versie`, themetake 3) | G-Music en Tokkie Beats (hiphop) | MC Moi Moi en de Stoere Stadjers | hiphop met zang | -15,7 | -0,9 |
-| Moi Grunn (zangversie) (`Moi_Grunn_Zanghaak`, themetake 1) | G-Music | Moi Moi Mieke | pop met zanghaak | -15,4 | -1,1 |
-| Moi Grunn (motief) (`Moi_Grunn_Motief`, themetake 2) | G-Music | Het Moi Grunn Motiefkwartet | instrumentaal | -16,3 | -1,3 |
-| Moi Grunn (trailerversie) (`Moi_Grunn_Trailerversie`, de eerste Trailer Version) | G-Music | Trailer Tammo | pop | -15,5 | -1,9 |
 
-Radio Noordkust haalt `MIN_POOL` (6) nu met 7 eigen nummers: de drie bestaande kustnummers (Laagwater om middernacht, Zunneschien op 't wad, Hooge lucht) en de vier nieuwe. Hij leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. Het kwetsbaarst blijft Noordkust met 7 (een nummer minder en hij is 6; twee minder en hij bestaat niet). De nieuwe nummers zijn 1,5 tot 4,5 LU stiller dan de oudste G-Music (rond -12), vergelijkbaar met de eerste ronde (-13 tot -15); de motief-take zit het laagst. Wie dat hoort, kan ze met `loudnorm` opschroeven. Titels voor de HUD en het radiowiel staan in `GMUSIC_TITLES` (radio.js). Repo-groei: ca. 22,7 MB.
+De vier Moi Grunn-takes uit deze ronde (themetakes 1 tot 3 en de eerste Trailer Version) stonden hier ook, als G-Music; sinds 11-12 staan ze niet meer op de radio en zijn de bestanden weg (zie Besluiten).
+
+Radio Noordkust haalt `MIN_POOL` (6) nu met 7 eigen nummers: de drie bestaande kustnummers (Laagwater om middernacht, Zunneschien op 't wad, Hooge lucht) en de vier nieuwe. Hij leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. Het kwetsbaarst blijft Noordkust met 7 (een nummer minder en hij is 6; twee minder en hij bestaat niet). De nieuwe nummers zijn 1,5 tot 4,5 LU stiller dan de oudste G-Music (rond -12), vergelijkbaar met de eerste ronde (-13 tot -15); wie dat hoort, kan ze met `loudnorm` opschroeven. Titels voor de HUD en het radiowiel staan in `GMUSIC_TITLES` (radio.js). Repo-groei: ca. 22,7 MB, waarvan ca. 11 MB (de Moi Grunn-takes) op 11-12 weer verwijderd is.
 
 ## Repo-groei
 

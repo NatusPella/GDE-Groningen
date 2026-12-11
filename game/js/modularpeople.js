@@ -43,6 +43,16 @@ export function registerModularRig(name, man, buf) {
   };
   // grijphand (quaternius_import.mjs gripPositions): per verschoven vertex de index en de plek met gekrulde vingers
   rig.grip = man.grip > 0 ? { idx: new Uint32Array(ab, o.gripIdx, man.grip), pos: new Int16Array(ab, o.gripPos, man.grip * 3) } : null;
+  // per verschoven vertex de kant ('R' of 'L', uit het zwaarste bot): zo kan één hand dicht en de andere open (een voorwerp in een film, #1403)
+  if (rig.grip) {
+    const side = rig.grip.side = new Array(man.grip);
+    for (let k = 0; k < man.grip; k++) {
+      const v = rig.grip.idx[k];
+      let best = 0, bw = -1;
+      for (let j = 0; j < 4; j++) if (rig.sw[v * 4 + j] > bw) { bw = rig.sw[v * 4 + j]; best = rig.si[v * 4 + j]; }
+      side[k] = /L$/.test((man.bones[best] && man.bones[best].name) || '') ? 'L' : 'R';
+    }
+  }
   for (const s of MODULAR_SLOTS) rig.slots[s] = man.parts.filter((p) => p.slot === s);
   // per deel: welk materiaal (niet huid, haar, ogen) het meeste vertices heeft; dat krijgt de kledingkleur van dit zaad
   for (const p of man.parts) {
@@ -538,13 +548,15 @@ const GEO_CACHE_MAX = 120;
 const GEO_BUILD_MS = 3;
 let geoBuildSpent = 0, geoBudgetOn = false; // aan zodra de spellus het budget per beeld terugzet (tests en losse bouw: geen budget)
 export function resetModularGeoBudget() { geoBuildSpent = 0; geoBudgetOn = true; }
-function geoCached(rig, look, lod, grip) { return !!rig.geoCache.get(geoKey(look, lod, !!(grip && lod === 0 && rig.grip))); }
+// de grijphand: false (open), true (beide handen dicht) of 'L' / 'R' (alleen die hand); de LOD's houden een open hand (vanaf 25 m zie je geen vingers)
+const gripOf = (rig, lod, grip) => (lod === 0 && rig.grip && grip ? (grip === 'L' || grip === 'R' ? grip : true) : false);
+function geoCached(rig, look, lod, grip) { return !!rig.geoCache.get(geoKey(look, lod, gripOf(rig, lod, grip))); }
 function geoKey(look, lod, grip) {
   const wearIds = look.wear && look.wear.length && lod < 2 ? look.wear : null;
-  return `${lod}${grip ? 'g' : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
+  return `${lod}${grip ? 'g' + (grip === true ? '' : grip) : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
 }
 function geometryFor(rig, look, lod = 0, grip = false) {
-  grip = !!(grip && lod === 0 && rig.grip);   // de LOD's houden een open hand (vanaf 25 m zie je geen vingers)
+  grip = gripOf(rig, lod, grip);
   const wearIds = look.wear && look.wear.length && lod < 2 ? look.wear : null;   // kledingdelen (modularwear.js); op LOD 2 niet
   const key = geoKey(look, lod, grip); // dezelfde sleutel als geoCached
   let g = rig.geoCache.get(key);
@@ -573,6 +585,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
     if (p.slot === 'hoofd' && face && look.cap) squashHair(rig, p, P, v0, face, look.cap);
     // grijphand: de vertices van de vingers op hun gekrulde plek (om een stang van ~3,5 cm)
     if (grip && p.gCount) for (let k = p.gStart; k < p.gStart + p.gCount; k++) {
+      if (grip !== true && rig.grip.side[k] !== grip) continue;   // alleen de gevraagde hand
       const d = (v0 + rig.grip.idx[k] - p.vStart) * 3;
       P[d] = rig.grip.pos[k * 3] * rig.man.posQ; P[d + 1] = rig.grip.pos[k * 3 + 1] * rig.man.posQ; P[d + 2] = rig.grip.pos[k * 3 + 2] * rig.man.posQ;
     }
@@ -700,10 +713,12 @@ export function setModularLod(mesh, lod) {
 }
 // Gesloten handen (eis coördinator 23-11): aan het stuur of de stuurgreep krullen de vingers om de stang (de grijpvariant uit de
 // import, zelfde vertices en huid, alleen de vingers op een andere plek). Wisselt alleen als het verandert; LOD 1 en 2 houden een open hand.
+// on: false, true (beide handen) of 'L' / 'R' (alleen die hand, #1403).
 export function setModularGrip(mesh, on) {
   const ud = mesh && mesh.userData;
-  if (!ud || !ud.qRig || !!ud.qGrip === !!on) return false;
-  ud.qGrip = !!on;
+  const g = on === 'L' || on === 'R' ? on : !!on;
+  if (!ud || !ud.qRig || (ud.qGrip || false) === g) return false;
+  ud.qGrip = g;
   swapGeometry(ud);
   return true;
 }
@@ -952,7 +967,7 @@ function writeBones(ud, rig) {
 }
 
 export function animateModular(mesh, speed, dt) {
-  if (mesh && mesh.userData.qGrip && !mesh.userData.qInSeat && !mesh.userData.gunKey) setModularGrip(mesh, false);   // uitgestapt (en geen wapen): handen weer open
+  if (mesh && mesh.userData.qGrip && !mesh.userData.qInSeat && !mesh.userData.gunKey && !mesh.userData.qCarryGrip) setModularGrip(mesh, false);   // uitgestapt (en geen wapen of voorwerp in de hand, cutscenegrip.js): handen weer open
   const ud = mesh.userData, rig = ud.qRig, st = ud.qState;
   if (!rig) return;
   const s = Number.isFinite(speed) ? Math.max(0, speed) : 0;
@@ -1284,6 +1299,7 @@ function seatIK(mesh, seat, ctx = null) {
     shinEnd(rig, lo, k ? 'R' : 'L', s, _ft);
     ikTo(up, lo, _ft, _tg);
     if (astride) kneeOut(mesh, up, lo, _tg, side);
+    else if (rider && seat.kneeOut) poleTo(mesh, up, lo, _tg, 1, 0.3, side * seat.kneeOut);   // een motorrijder: de knieen naar voren en om de tank (#1418)
     else poleTo(mesh, up, lo, _tg, 0, 1, 0);
     foot.parent.worldToLocal(_ft.copy(_tg)); foot.position.copy(_ft);
     // de voet plat (zijn rusthouding ten opzichte van de wortel)
@@ -1462,7 +1478,7 @@ export function seatModular(mesh, seat, t, ctx = null) {
   animateModular(mesh, 0, dt);
   ud.qInSeat = false;
   // vuisten om het stuur (met de echte stuurpositie) of de stuurgreep van de fiets
-  setModularGrip(mesh, rider || arms === 'wheel' || !!(seat && seat.stand && seat.grip));
+  setModularGrip(mesh, rider || arms === 'wheel' || !!(seat && seat.stand && seat.grip) || ud.qCarryGrip || false);   // qCarryGrip: een zittende met een voorwerp in de hand (cutscenegrip.js)
   if (!(ud.qLod > 0)) seatIK(mesh, seat, ctx);
   return true;
 }

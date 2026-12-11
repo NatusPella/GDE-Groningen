@@ -2,7 +2,7 @@
 // Het verhaal zet stille vlaggen `wagen:*` (idee, menu, stek, team, naam, standplaats, keten); de snackwagen leest ze hier en opent in fasen:
 //   menu        -> je menu samenstellen            (wagen:menu, Oma Trijntjes recept)
 //   stek        -> vergunningen op standplaatsen   (wagen:stek, Lammerts kade en de kermis)
-//   team        -> medewerkers-wagens              (wagen:team, Berend, Tinus en Wubbo)
+//   team        -> medewerkers-wagens              (wagen:team, Berend, Tinus en Edzo)
 //   naam        -> de wagenbelettering 'TAM & TES' (wagen:naam)
 //   standplaats -> je wagen zelf op een plek zetten (wagen:standplaats, de Vismarkt)
 //   keten       -> een tweede medewerkers-wagen en het opnemen tegen Us Mem (overnemen) (wagen:keten)

@@ -9,7 +9,8 @@
 const NEAR_SYNC = 45; // m: zoals het gewone verkeer (scene3d.js)
 
 export function needsRiderSync(v, dist) {
-  if (!v || !v.isBike) return false;
+  // een motor of brommer in het verkeer ook (#1418): zijn modulaire rijder zit anders met de benen door tank en zadel
+  if (!v || !(v.isBike || (v.isScooter && v.model && (v.model.motorbike || v.model.moped)))) return false;
   return !!v.missionFatbike || dist < NEAR_SYNC;
 }
 

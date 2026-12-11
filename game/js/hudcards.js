@@ -74,7 +74,7 @@ const CARD_KINDS = {
 // cards, the start location (HUD), the mute icon, the route chip, the
 // now-playing card.
 const DROP = [
-  /^(DOOD|OPGEPAKT)$/,
+  /^(Flauwgevallen|OPGEPAKT)$/,
   / geklaard! \+€/,
   /^Missie mislukt: /,
   /^(?!Opslaan ).+ mislukt((?: —|:) .*)?$/,
@@ -199,7 +199,7 @@ function fromMessage(text, dur, opts = {}) {
   const c = classify(text, opts);
   if (!c) return;
   if (!opts.exact && menuMelding(text)) return; // pauzemenu of kaart open: de melding staat direct in beeld, niet pas na Escape (#435)
-  showCard(world, { ...c, text, duration: dur, key: opts.key || text, say: opts.say, kicker: opts.kicker, important: opts.important, missie: opts.missie, category: opts.category });
+  showCard(world, { ...c, text, duration: dur, key: opts.key || text, say: opts.say, kicker: opts.kicker, important: opts.important, missie: opts.missie, category: opts.category, eigen: !!opts.eigen });
 }
 
 // spec: { kind, title, body | text, bodyHtml, duration, key, icon, kicker, voice: false }
@@ -323,6 +323,7 @@ function mount(c) {
   const el = document.createElement('div');
   el.className = 'hud-card ds-mi-in ds-m-overshoot ds-melding' + waarschuwing(c); // ds-motion.css: inschuiven, staan, uitfaden; ds-micro.css: met een lichte overshoot (DS3)
   el.dataset.kind = c.spec.kind;
+  if (c.spec.eigen) el.dataset.eigen = ''; // #1078: een eigen doel draagt de paarse kleur van zijn route
   el.innerHTML = cardHtml(c);
   if (!c.sticky) el.style.setProperty('--ds-melding-duur', `${c.secs}s`);
   if (c.sticky) el.classList.add('sticky');
@@ -349,6 +350,7 @@ function refresh(up, c) {
   up.sticky = c.sticky;
   up.left = c.sticky ? Infinity : c.secs;
   up.el.dataset.kind = c.spec.kind;
+  up.el.toggleAttribute('data-eigen', !!c.spec.eigen);
   up.el.innerHTML = cardHtml(up);
   if (c.sticky) up.el.classList.add('sticky');
   else { up.el.classList.remove('sticky'); up.el.style.setProperty('--ds-melding-duur', `${c.secs}s`); }

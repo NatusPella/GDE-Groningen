@@ -77,12 +77,14 @@ const STEP_DATES = {
 // stap in STEPS heette nog O…, dus de tabel deed niets meer (#477).
 export const NAZOMER_STEP_DAYS = { M27: day(9, 14), M28: day(9, 15), M29: day(9, 17), T5: day(9, 19), M30: day(9, 19) };
 
+// the playable epilogue (canon eigenaar 11-12): an ordinary summer day two weeks after the Ontzet, the day of E
+const EPILOGUE_STEPS = ['h16-vrijdag', 'h16-bankje'];
 export const STEP_DAY = new Map();
 {
   let last = 1;
   for (const s of STEPS) {
     if (STEP_DATES[s.id] != null) last = day(8, STEP_DATES[s.id]);
-    else if (s.id === 'E') last = EPILOGUE_DAY;
+    else if (s.id === 'E' || EPILOGUE_STEPS.includes(s.id)) last = EPILOGUE_DAY;
     else if (NAZOMER_STEP_DAYS[s.id] != null) last = NAZOMER_STEP_DAYS[s.id];
     STEP_DAY.set(s.id, last);
   }

@@ -133,6 +133,9 @@
       "artifactName": "GDE-Groningen-${version}-linux.${ext}",
       "syncDesktopName": true
     },
+    "appImage": {
+      "artifactName": "GDE-Groningen-${version}-x86_64.${ext}"
+    },
     "toolsets": {
       "nsis": "1.2.1",
       "appimage": "1.0.3"
@@ -158,7 +161,7 @@
     "afterPack": "scripts/adhoc-sign.cjs"
   },
   "devDependencies": {
-    "electron": "45.3.3",
+    "electron": "45.6.1",
     "electron-builder": "^26.18.1",
     "rimraf": "file:./shims/rimraf-fs"
   },

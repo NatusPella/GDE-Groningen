@@ -291,8 +291,9 @@ const MATS = {
   water: groundMaterial(0.3, true),
   waterStream: waterStreamMaterial(),
 };
-// F3s: de vlakke LOD-grond (het groen en het water van een gestroomde tegel liggen tot bij de speler) niet door de vloer van een binnenset
-for (const k of ['green', 'path', 'road', 'greenNear', 'water', 'waterStream']) applyInteriorCut(MATS[k], { street: true });
+// F3s: de vlakke LOD-grond (het groen en het water van een gestroomde tegel liggen tot bij de speler) niet door de vloer van een binnenset.
+// G20 (#1460): op afroep (onDemand): de snede staat alleen in het programma zolang een kamer met een eigen vloer open is (F4l: 5-8 ms per beeld op het water)
+if (!perfOff('snedever')) for (const k of ['green', 'path', 'road', 'greenNear', 'water', 'waterStream']) applyInteriorCut(MATS[k], { street: true, onDemand: true });
 const WATER_FLAT = [44, 74, 78];
 
 const _c = new THREE.Color();

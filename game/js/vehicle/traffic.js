@@ -238,7 +238,7 @@ export function canUseRoad(v, r, map = fitMap, depth = 4) {
   if (r.cat === 'cycle' && !small) return false;
   if (v.isMotor && !motorRoadAllowed(v.model, r)) return false; // brommers and motors keep off the fietspad
   if (r.busOnly && !busLaneUser(v)) return false;
-  // #322: een bus blijft op zijn lijn of het busnet. F3n: niet de bus van een missie (Wubbo in de colonne van M23): die volgt de
+  // #322: een bus blijft op zijn lijn of het busnet. F3n: niet de bus van een missie (Edzo in de colonne van M23): die volgt de
   // speler over elke weg waar hij past (de regels voor een auto hieronder), anders reed hij rondjes op het busnet naast de colonne
   if (v.isBus && !v.missionCar && !busMagWeg(r, v.busRun ? v.busRun.line : null, v.model.wid)) return false;
   if (small) return true;

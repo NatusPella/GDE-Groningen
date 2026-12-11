@@ -31,7 +31,7 @@ const keyOf = (l) => (l.voice || l.speaker) + '|' + l.text;
 
 t('#924 data: elke opgenomen verhaalregel resolvet in zijn eigen manifest', () => {
   const recorded = data.scenes.flatMap((s) => s.lines).filter((l) => l.channel !== 'app-stil' && !l.textOnly);
-  assert.equal(recorded.length, 3591); // 30-11 (rode tests 0.67): de verhaaldiepte van 29-11 (H1 tot en met H16, loopbanen, voetbal, lucht) voegde 1022 verhaalregels toe, allemaal met rec en opname. 28-11 (gate 0.67): stemronde 28-11 nam 563 verhaalregels op (eerder 2006). 28-11 (releasecheck 0.67): 2064 in v0.66.0; de nieuwe hoofdstukken en de koude-lezerronde herschreven opgenomen regels, die nu tekst met ondertitel zijn tot de volgende opnameronde (de test controleert dat wat nog opgenomen heet ook resolvet) // 28-11 (bouw-eerste-uur, H1 tot H3): zeven opgenomen regels herschreven (M03 werkbewijs en zonder Bert-telefoon, O2 Kiezelweek) en een nieuwe regel die al een opname had (eerder 2064). 24-11 (regie-23-11): twee regels minder in akte 5 (eerder 2066). 23-11 (integratie 0.66): Berend in M01.1 weer één beurt (3 regels werden 1, eerder 2068). TTS-ronde 23-11 en de 11 geknipte beurten opgenomen, verhaaldata opnieuw gebouwd (eerder 1993). 23-11: 4 regels minder door het knippen van te lange beurten (M01.1, M22.3, M25.1, R1.3), wachten op een nieuwe opname; 22-11: tts-ronde3 nam 412 clips op (eerder 1560). 21-11 epic Verhaal: veel regels herschreven, die wachten nu op een nieuwe opname; eerder 1390. 4 regels minder sinds de verhaalcanon van 21-11 (vierentwintig, vijf jaar): wachten op een nieuwe opname; 22-11: 8 regels minder door de Stad-regel (docs/TAALREGEL-STAD-OMMELAND-22-11.md)
+  assert.equal(recorded.length, 3554); // 11-12 (G43, canon eigenaar 11-12): het slot en de epiloog herschreven; Beppe is na M06 overleden, dus haar opgenomen regels in F3, h13-bankje en h15-jas vervallen en de nieuwe regels wachten als tekst; F4 en F5 zijn ingekort tot veertien regels (docs/verhaal/TTS-NIEUW-11-12-einde.md; eerder 3587). 11-12 (G29): vier regels die de brugwachter Wubbo noemden heten nu Edzo en wachten als tekst op hun nieuwe opname (G31 zet ze terug op 3591). 30-11 (rode tests 0.67): de verhaaldiepte van 29-11 (H1 tot en met H16, loopbanen, voetbal, lucht) voegde 1022 verhaalregels toe, allemaal met rec en opname. 28-11 (gate 0.67): stemronde 28-11 nam 563 verhaalregels op (eerder 2006). 28-11 (releasecheck 0.67): 2064 in v0.66.0; de nieuwe hoofdstukken en de koude-lezerronde herschreven opgenomen regels, die nu tekst met ondertitel zijn tot de volgende opnameronde (de test controleert dat wat nog opgenomen heet ook resolvet) // 28-11 (bouw-eerste-uur, H1 tot H3): zeven opgenomen regels herschreven (M03 werkbewijs en zonder Bert-telefoon, O2 Kiezelweek) en een nieuwe regel die al een opname had (eerder 2064). 24-11 (regie-23-11): twee regels minder in akte 5 (eerder 2066). 23-11 (integratie 0.66): Berend in M01.1 weer één beurt (3 regels werden 1, eerder 2068). TTS-ronde 23-11 en de 11 geknipte beurten opgenomen, verhaaldata opnieuw gebouwd (eerder 1993). 23-11: 4 regels minder door het knippen van te lange beurten (M01.1, M22.3, M25.1, R1.3), wachten op een nieuwe opname; 22-11: tts-ronde3 nam 412 clips op (eerder 1560). 21-11 epic Verhaal: veel regels herschreven, die wachten nu op een nieuwe opname; eerder 1390. 4 regels minder sinds de verhaalcanon van 21-11 (vierentwintig, vijf jaar): wachten op een nieuwe opname; 22-11: 8 regels minder door de Stad-regel (docs/TAALREGEL-STAD-OMMELAND-22-11.md)
   for (const l of recorded) {
     assert.ok(['story', 'lines', 'banter'].includes(l.rec), `${l.text.slice(0, 40)}: rec`);
     assert.ok(manifests[l.rec][keyOf(l)], `${l.text.slice(0, 40)}: opname in ${l.rec}`);
@@ -79,6 +79,43 @@ t('#924 code: de runtime-lookups lezen de bank waar de opname staat', () => {
   // Het verhaal zelf: het manifest dat de regel noemt, niet een vaste bank.
   assert.match(game('storytext.js'), /manifests\[l\.rec\]/);
 });
+
+{
+  // Bron: atc.js en radio.js (radioLine) vragen lineVoiceFor; die las alleen 'lines', dus 515 opnames zwegen.
+  const lv = game('linevoice.js');
+  t('#1071 code: atc en radio staan achter lines in lineVoiceFor', () => {
+    assert.match(lv, /export const EXTRA_LINE_BANKS = \['atc', 'radio'\]/);
+    assert.match(lv, /for \(const \[d, b\] of extraBanks\)/);
+    assert.match(game('atc.js'), /lineVoiceFor\(l\.speaker, l\.text\)/);
+    assert.match(game('radio.js'), /voice: \(\) => lineVoiceFor\(speaker, text\)/);
+  });
+  const extraSrc = (dir, src) => (src.startsWith(dir + '/') ? src.slice(dir.length + 1) : src);
+  const bank = (d) => json(`game/audio/voicelines/${d}/manifest.json`);
+  const banks = { atc: bank('atc'), radio: bank('radio') };
+  const resolve = (speaker, text) => {
+    const k = speaker + '|' + text;
+    if (manifests.lines[k]) return path.join(ROOT, 'game/audio/voicelines/lines', manifests.lines[k].src);
+    for (const d of ['atc', 'radio']) if (banks[d][k]) return path.join(ROOT, 'game/audio/voicelines', d, extraSrc(d, banks[d][k].src));
+    return null;
+  };
+  t('#1071 data: elke regel in atc en radio wijst naar een bestaand bestand', () => {
+    const kapot = [];
+    for (const d of ['atc', 'radio']) for (const [k, v] of Object.entries(banks[d])) {
+      if (!fs.existsSync(path.join(ROOT, 'game/audio/voicelines', d, extraSrc(d, v.src)))) kapot.push(`${d}: ${k}`);
+    }
+    assert.deepEqual(kapot, []);
+    assert.ok(Object.keys(banks.atc).length >= 150 && Object.keys(banks.radio).length >= 350, 'beide banken zijn gevuld');
+  });
+  const { ATC_LINES } = await import('../game/js/atcdata.js');
+  const { SPOTS } = await import('../game/js/radiospotsdata.js');
+  t('#1071 data: de torenregels en de radiospots die het spel zegt, hebben een opname', () => {
+    const atcStil = ATC_LINES.filter((l) => !resolve(l.speaker, l.text));
+    const spotStil = SPOTS.filter((s) => !resolve(s.voice, s.text));
+    // 11-12: 1 van de 156 torenregels is nooit ingesproken (TTS ATC: 155 van 156); geen spot zonder stem
+    assert.ok(atcStil.length <= 1, `${atcStil.length} torenregels zonder opname: ${atcStil.map((l) => l.id).join(', ')}`);
+    assert.deepEqual(spotStil.map((s) => s.id), []);
+  });
+}
 
 console.log(bad ? `voice_lookup_audit_test: ${n - bad}/${n} ok` : `voice_lookup_audit_test: ${n}/${n} ok`);
 process.exitCode = bad ? 1 : 0;

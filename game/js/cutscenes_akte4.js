@@ -8,7 +8,7 @@ import { MORE_SPECS as S } from './cutscenes_akte1.js';
 
 const WIDE = (from, to, look) => ({ from, to, look, fov: 50, until: 1 });
 
-// --- M17 Open, dicht: Wubbo at the bridge, the fanfare tempo ---
+// --- M17 Open, dicht: Edzo at the bridge, the fanfare tempo ---
 S['M17.intro'] = {
   // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
   coverage: 'ots',
@@ -31,7 +31,7 @@ S['M17.intro'] = {
 S['M17.outro'] = {
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); het wereldlicht bij de brug, avond onder brug elf
   coverage: 'ots',
-  lights: [{ on: 'Wubbo zei dat jullie kwamen', light: 'avond-buiten' }],
+  lights: [{ on: 'Edzo zei dat jullie kwamen', light: 'avond-buiten' }],
   cast: {
     wubbo: { key: 'wubbo', at: [3, 0.2], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips'] },
     // inspiratiepakket: Stien, de frituurhoudster onder brug elf (M17.5)
@@ -42,7 +42,7 @@ S['M17.outro'] = {
   beats: [
     { on: 0, dt: 0.4, actor: 'wubbo', walk: [[2, 0.2]], speed: 0.8 },
     { on: 'Die brug draait niet', actor: 'wubbo', anim: 'shake' },
-    // Jelle belt vanuit zijn limo aan de overkant; Wubbo antwoordt met zijn werkfilosofie
+    // Jelle belt vanuit zijn limo aan de overkant; Edzo antwoordt met zijn werkfilosofie
     { on: 'Mevrouw Tessa. Mijn schip', actor: 'tessa', anim: 'phone' },
     { on: 'Open of dicht. Nooit allebei', actor: 'wubbo', anim: 'hips' },
     { on: 'De mosterd is gered', actor: 'tessa', anim: 'nod' },
@@ -50,15 +50,15 @@ S['M17.outro'] = {
     { on: 'Om middernacht. Net als', actor: 'tammo', anim: 'point' },
     { on: 'Dat is toeval', actor: 'tessa', anim: 'shrug' },
     { on: 'Toeval heeft ook een server', actor: 'tammo', anim: 'nod' },
-    { on: 'Wubbo zei dat jullie kwamen', actor: 'stien', walk: [[2.8, -0.9]], speed: 0.8 },
-    { on: 'Wubbo zei dat jullie kwamen', dt: 0.2, actor: 'stien', face: 'actor:tessa' },
+    { on: 'Edzo zei dat jullie kwamen', actor: 'stien', walk: [[2.8, -0.9]], speed: 0.8 },
+    { on: 'Edzo zei dat jullie kwamen', dt: 0.2, actor: 'stien', face: 'actor:tessa' },
     { on: 'Ik kijk alleen', actor: 'tessa', anim: 'shrug' },
     { on: 'Ik kijk alleen', dt: 2.4, actor: 'stien', anim: 'point' },
     { on: 'Die komen op de geur', actor: 'stien', anim: 'talk' },
     { on: 'Nee. Maar het is een begin', actor: 'stien', anim: 'shrug' },
   ],
   shots: [],
-  // #1325: de opening van opzij (het paar kijkt naar Wubbo): Tammo's eerste regel van voren, niet zijn rug
+  // #1325: de opening van opzij (het paar kijkt naar Edzo): Tammo's eerste regel van voren, niet zijn rug
   wide: WIDE([2.5, 5.5, 3.0], [1.8, 4.0, 2.4], 'mid:wubbo,tammo@1'),
 };
 
@@ -285,7 +285,7 @@ S['M23.intro'] = {
     wubbo: { key: 'wubbo', at: [6.2, -2.2], face: 185, anim: 'idle', bg: true, gest: ['point', 'talk'] },
     klaas: { key: 'klaas', at: [7.4, 1], face: 185, anim: 'idle', bg: true, gest: ['talk', 'shrug'] },
     berend: { key: 'berend', at: [8.6, -1], face: 180, anim: 'idle', bg: true, gest: ['hips', 'point'] },
-    // CS-V01: Tinus praat in deze scène, dus hij staat er ook (bij zijn trekker, tussen Wubbo en Klaas)
+    // CS-V01: Tinus praat in deze scène, dus hij staat er ook (bij zijn trekker, tussen Edzo en Klaas)
     tinus: { key: 'tinus', at: [6.8, -0.2], face: 185, anim: 'idle', bg: true, gest: ['point', 'talk'] },
   },
   props: {},
@@ -366,7 +366,7 @@ S['M25.intro'] = {
   open: [{ actor: 'tessa', face: 'actor:trijntje' }, { actor: 'tammo', face: 'actor:trijntje' }],
   beats: [
     { on: 0, dt: 0.4, actor: 'mem', walk: [[2.2, -1.2]], speed: 0.8 },
-    { on: 'Mosterd van Wubbo', actor: 'trijntje', anim: 'point' },
+    { on: 'Mosterd van Edzo', actor: 'trijntje', anim: 'point' },
     { on: 'Oma… hoe zei opa', actor: 'tammo', anim: 'look' },
     { on: 'Niet. Hij zei', actor: 'trijntje', anim: 'talk' },
     { on: 'Ik zit hier ook, Trijntje', actor: 'mem', anim: 'hips' },
@@ -650,7 +650,8 @@ S['M22.4'] = {
   // #861: Tinus liep dwars door de geparkeerde trekker; hij start nu verder weg en loopt er met een
   // boog omheen (t 0-6,25 s zat hij in de voetafdruk van de trekker).
   cast: { tinus: { key: 'tinus', at: [11.6, 4.4], face: 200, anim: 'idle', bg: true, gest: ['look', 'nod'] } },
-  props: { escapade: { kind: 'auto', at: [4.2, 0.2, 0], face: 90 }, trekker: { kind: 'trekker', at: [7.5, 3.2, 0], face: 150 } },
+  // #1146 (CS-C12): de Escapade stond pal achter Tessa en vulde haar close-ups voor 80-90% als achtergrond; nu schuin achter het duo
+  props: { escapade: { kind: 'auto', at: [4.8, 2.4, 0], face: 90 }, trekker: { kind: 'trekker', at: [7.5, 3.2, 0], face: 150 } },
   open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }, { t: 0, actor: 'tinus', walk: [[11.4, 0.0], [7.0, 0.6]], speed: 0.7 }],
   beats: [
     { on: 'We hebben een wagen', actor: 'tessa', walk: [[2.6, -0.9]], speed: 0.8 },
@@ -683,7 +684,7 @@ S['M22.4'] = {
     { on: 'Sorry. Dat ik nooit', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.3, side: 0.25, fov: 28 },
     { on: 'Ik moet je iets vertellen', dt: 0.2, shot: 'close', target: 'tessa', dist: 1.3, side: 0.2, fov: 28 },
     { on: 'Mem zegt elke zomer jas', dt: 0.3, shot: 'close', target: 'tessa', dist: 1.2, side: 0.3, fov: 26 },
-    { on: 'Je bleef nergens', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: 0.2, fov: 28 },
+    { on: 'Je bleef nergens', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: -0.5, fov: 28 }, // #1146: Tessa kijkt nu schuin naar de verplaatste Escapade; deze kant houdt de as
     { on: 'Ik ben gebleven', dt: 0.3, shot: 'dolly', from: [-3.4, 1.9, 1.3], to: [-2.2, 1.0, 1.45], look: 'mid:tammo,tessa@1.4', fov: 38 },
   ],
   wide: WIDE([-4.6, 3.6, 3], [-2.6, 2.8, 2.2], 'mid:tammo,tessa@1.2'),
@@ -934,7 +935,7 @@ S['M18.7'] = {
   wide: WIDE([-4.5, 4, 3], [-2.5, 2.8, 2.3], 'mid:accountmanager,tessa@1'),
 };
 
-// --- M23 who rides next to the snackwagen (M23.6 Wubbo, M23.7 Tinus, M23.8 Geesje) and M26 the streets they close (M26.14-16) ---
+// --- M23 who rides next to the snackwagen (M23.6 Edzo, M23.7 Tinus, M23.8 Geesje) and M26 the streets they close (M26.14-16) ---
 const FRIEND = (key, x, gest) => ({ [key]: { key, at: [x, 0.3], face: 180, anim: 'idle', gest } });
 const friendOpen = (key) => [{ actor: 'tessa', face: `actor:${key}` }, { actor: 'tammo', face: `actor:${key}` }];
 const friendWide = (key) => WIDE([-5, 4, 3.2], [-3, 3, 2.4], `mid:${key},tessa@1`);
@@ -974,7 +975,7 @@ const streets = (key, x, beats) => ({
 });
 S['M26.14'] = { ...streets('wubbo', 5.0, [
   { on: 'Poelestraat dicht', actor: 'wubbo', anim: 'point' },
-  { on: 'Dank je, Wubbo', actor: 'tessa', anim: 'nod' },
+  { on: 'Dank je, Edzo', actor: 'tessa', anim: 'nod' },
   { on: 'Dat mag niet', actor: 'tessa', anim: 'shake' },
   { on: 'Zijn bus, zijn regels', actor: 'tammo', anim: 'shrug' },
 ]),
@@ -1150,8 +1151,8 @@ S['M18.3'] = {
   ],
   shots: [
     { on: 'De update. Altijd om middernacht', dt: 0.2, shot: 'dolly', from: [-2.2, 2.6, 1.7], to: [-0.8, 1.6, 1.55], look: 'tessa@1.3', fov: 36 },
-    { on: 'En kijk', dt: 0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.05, side: 0.5, fov: 36 },
-    { on: 'De toegangspas', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: 0.2, fov: 28 },
+    { on: 'En kijk', dt: 0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.05, side: -0.5, fov: 36 }, // #1146 (CS-C06): aan dezelfde kant als de andere ots vanaf Tammo (-0,55)
+    { on: 'De toegangspas', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: -0.5, fov: 28 }, // #1146 (CS-C06): de close-up aan de kant van de ots-shots
     { on: 'Dus wij kraakten', dt: 0.2, shot: 'cut', at: [-1.2, -2.2, 1.6], look: 'tammo@1.3', fov: 34 },
     { on: 'Ik print dit', dt: 0, shot: 'close', target: 'tessa', dist: 1.25, side: 0.2, fov: 27 },
   ],

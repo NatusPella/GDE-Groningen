@@ -51,7 +51,9 @@ ok(L.textScale('onzin') === 1, 'unknown size is 1');
 // comfort settings
 const base = L.effectsFor();
 ok(base.cameraShake === 1 && base.screenFlash === 1, 'nothing reduced by default');
-ok(L.effectsFor({ reduceMotion: true }).cameraShake === 0 && L.effectsFor({ reduceMotion: true }).screenFlash === 1, 'reduceMotion stops shake, not flashes');
+// Minder beweging (besluit eigenaar 11-12): schudden, zwaai (en daarmee de bewegingsonscherpte) en de flitsen uit
+ok(L.effectsFor({ reduceMotion: true }).cameraShake === 0 && L.effectsFor({ reduceMotion: true }).cameraSway === 0 && L.effectsFor({ reduceMotion: true }).screenFlash === 0 && L.effectsFor({ reduceMotion: true }).flashMaxPerSecond === 0, 'Minder beweging stopt schudden, zwaai en flitsen');
+ok(L.flitsenUit({ reduceMotion: true }) && L.flitsenUit({ reduceFlash: true }) && L.flitsenUit({}, true) && !L.flitsenUit({}) && !L.flitsenUit(null), 'flitsen uit bij Flitsen beperken, Minder beweging of de systeemstand');
 ok(L.effectsFor({ reduceFlash: true }).screenFlash === 0 && L.effectsFor({ reduceFlash: true }).cameraShake === 1, 'reduceFlash stops flashes only');
 ok(base.flashMaxPerSecond <= 3, 'at most three flashes a second');
 ok(L.shakeAmount(0.03, { reduceMotion: true }) === 0 && L.shakeAmount(0.03, {}) === 0.03, 'shake amount follows the setting');
@@ -76,14 +78,15 @@ function extractFn(src, name) {
 }
 const postfx = readFileSync(new URL('../game/js/postfx3d.js', import.meta.url), 'utf8');
 const flashSrc = extractFn(postfx, 'flashScreen');
-function flashWith(settings, { pass = true } = {}) {
-  const doc = { body: { classList: { contains: (c) => pass && c === 'gpu-screenfx' } } };
-  const factory = new Function('document', 'effectsFor', 'getSettings', 'performance',
+function flashWith(settings, { pass = true, os = false } = {}) {
+  const doc = { body: { classList: { contains: (c) => pass && c === 'gpu-screenfx' } }, documentElement: { classList: { contains: (c) => os && c === 'reduce-motion' } } };
+  const factory = new Function('document', 'effectsFor', 'flitsenUit', 'getSettings', 'performance',
     'let flashAt = 0, flashBig = false;\n' + flashSrc + '\nreturn flashScreen;');
-  return factory(doc, L.effectsFor, () => settings, { now: () => 1000 });
+  return factory(doc, L.effectsFor, L.flitsenUit, () => settings, { now: () => 1000 });
 }
 ok(flashWith({ reduceFlash: true })(true) === false, 'Flitsen beperken: de postfx-scermflits gaat niet af');
 ok(flashWith({ reduceFlash: false })(true) === true, 'zonder de instelling flitst de pass zoals altijd');
+ok(flashWith({ reduceFlash: false, reduceMotion: true })(true) === false && flashWith({}, { os: true })(true) === false, 'Minder beweging (of de systeemstand) zet de postfx-flits ook uit (11-12)');
 ok(flashWith({ reduceFlash: true })(false) === false, 'ook de kleine flits valt onder de instelling');
 ok(flashWith({ reduceFlash: false }, { pass: false })(true) === false, 'zonder pass geeft hij false, zodat de trailer zijn DOM-flits gebruikt');
 const css = readFileSync(new URL('../game/js/a11y.css', import.meta.url), 'utf8');
@@ -143,7 +146,15 @@ ok(/toggle\('showSubtitles', 'Ondertitels aan'/.test(pmSrc), 'de schakelaar staa
   }
   ok(L.vormenAan({ markerVormen: true, colorBlind: 'uit' }) && L.vormenAan({ markerVormen: false, colorBlind: 'deuteranopie' }) && !L.vormenAan({ markerVormen: false, colorBlind: 'uit' }) && !L.vormenAan(null), 'vormen bij kleur: de schakelaar of elke kleurenblindmodus');
   ok(L.sterTeken(3, { vormen: true }) === '3' && L.sterTeken(0, { vormen: true }) === '' && L.sterTeken(3) === '' && L.sterTeken(9, { vormen: true }) === '5' && L.sterTeken(NaN, { vormen: true }) === '', 'het sterrencijfer: 1 tot 5, leeg bij 0');
-  ok(/geenFlits = !!getSettings\(\)\.reduceFlash/.test(readFileSync(new URL('../game/js/lowhealth.js', import.meta.url), 'utf8')), 'Flitsen beperken raakt ook de rode klapflits en de kloppende rand');
+  { // G39 (11-12): de gevulde wantedster in een kleurenstand is de gevarenkleur, nooit de missiekleur (in Tritanopie crème op een crème plaatje)
+    const ac = readFileSync(new URL('../game/js/a11y.css', import.meta.url), 'utf8');
+    ok(/cb-tritanopie\) #hud \.hud-mm-sterren svg\.on \{ fill: var\(--mk-danger\)/.test(ac) && L.contrastRatio && L.contrastRatio('#d55e00', '#f3ead3') >= 3, 'wantedster in een kleurenstand: gevarenkleur, leesbaar op crème');
+    ok(/hud-mm-sterren::after \{[^}]*color: var\(--ds-c-ink-inkt\)/.test(ac), 'het sterrencijfer is inkt op het crème plaatje');
+    const sc = readFileSync(new URL('../game/js/subtitle.css', import.meta.url), 'utf8');
+    ok(/html:is\(\.sub-groot, \.sub-extragroot, \.sub-reuze\) \.ds-sub:not\(#cine \.ds-sub, #intro-montage \.ds-sub, #trailer \.ds-sub\) \{ bottom: max\(var\(--ds-sub-bottom\), calc\(310px/.test(sc), 'een grote ondertitel staat boven de minimap en de snelheidsmeter, de films houden hun plek');
+    ok(/html\.sub-box \.ds-sub \{ background: color-mix\(in srgb, var\(--ds-c-ink-inkt\)[^}]*color: var\(--ds-c-creme\)/.test(sc) && L.contrastRatio('#f0ede4', '#1d1b17') >= 7, 'Donker vlak: lichte letters op een donkere balk, minstens 7:1');
+  }
+  ok(/geenFlits = flitsenUit\(getSettings\(\), /.test(readFileSync(new URL('../game/js/lowhealth.js', import.meta.url), 'utf8')), 'Flitsen beperken (en Minder beweging) raakt ook de rode klapflits en de kloppende rand');
   ok(/html\.reduce-flash #heist-ui \.hx-flash \{ display: none/.test(a11yCss), 'en de rode flits van de inbraakbalk');
   ok(/html\.vormen-extra #hud \.hud-mm-sterren::after \{ content: attr\(data-n\)/.test(a11yCss), 'vormen bij kleur: het cijfer bij de sterren staat in de css');
   ok(/subtitleVlak/.test(pmSrc) && /screenShake/.test(pmSrc) && /markerVormen/.test(pmSrc) && /tikStand/.test(pmSrc), 'de vier opties staan in het pauzemenu');

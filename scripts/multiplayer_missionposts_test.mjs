@@ -149,6 +149,26 @@ t('de rollen komen per speler: de gastheer in de melding, de gasten via coopMeld
   assert.equal(w.gastMeldingen.length, 2, 'de rollen komen één keer');
 });
 
+t('een J die later binnenkomt (de groep staat al aan) krijgt alsnog een eigen rol, één keer (G22)', () => {
+  // Over het net komen de J's niet in hetzelfde beeld binnen: de groep gaat aan bij de gastheer en de eerste gast.
+  const meedoen = [1];
+  const w = wereld({ gasten: [gast(1, BW[1]), gast(2, BW[2]), gast(3, BW[0])], meedoen });
+  begin(w);
+  zet(w.player, BW[0]);
+  tikt(w, 0.3);
+  assert.deepEqual(w.gastMeldingen.map(([s]) => s), [1], 'de groep staat aan met de gastheer en gast 1');
+  meedoen.push(2); tikt(w, 0.3);
+  meedoen.push(3); tikt(w, 0.3);
+  const per = Object.fromEntries(w.gastMeldingen);
+  assert.match(per[1] || '', /tweede bolwerk/);
+  assert.match(per[2] || '', /derde bolwerk/, 'de nakomer krijgt het vrije bolwerk waar hij staat');
+  assert.match(per[3] || '', /eerste bolwerk/, 'alles bezet: hij helpt bij het dichtstbijzijnde');
+  tikt(w, 1);
+  assert.equal(w.gastMeldingen.length, 3, 'elke rol komt één keer');
+  tikt(w, 10);
+  assert.ok(stap() >= naarPoort(), 'en de drie bolwerken gaan tegelijk');
+});
+
 t('wegvallen: de overblijver maakt de bolwerken af, zonder te hangen', () => {
   const g1 = gast(1, BW[1]), g2 = gast(2, BW[2]);
   const w = wereld({ gasten: [g1, g2], meedoen: [1, 2] });

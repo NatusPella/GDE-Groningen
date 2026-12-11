@@ -54,11 +54,36 @@ async function networkFirst(req) {
   }
 }
 
+// #1428: the map parts (.gdp) are read in byte ranges (tilestore.js HttpSource). A 206 cannot go into the Cache API,
+// so every range came from the network again, also on a second visit (7 MB for the city before the menu). The slice is
+// kept as a 200 of exactly that length under its own key; tilestore takes a 200 of the asked length as the slice.
+// The ranges of a build never change (a new build has a new cache), so a hit is always the right bytes.
+const RANGE = /^bytes=(\d+)-(\d+)$/;
+async function rangeCached(req, range) {
+  const cache = await caches.open(CACHE);
+  const key = req.url.split('#')[0] + (req.url.includes('?') ? '&' : '?') + 'gde-range=' + range[1] + '-' + range[2];
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const res = await fetch(req);
+  const len = +range[2] - +range[1] + 1;
+  if (res.status === 206 && res.type === 'basic') {
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength === len) cache.put(key, new Response(buf, { status: 200, headers: { 'content-type': 'application/octet-stream' } })).catch(() => {});
+    return new Response(buf, { status: 206, statusText: res.statusText, headers: res.headers });
+  }
+  return res;
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(SCOPE)) return;
   const path = req.url.slice(SCOPE.length).split(/[?#]/)[0];
   if (req.mode === 'navigate') { if (path === '' || path === 'index.html') e.respondWith(networkFirst(req)); return; }
-  if (req.headers.has('range') || path.endsWith('.pack') || path === 'sw.js') return;
+  if (req.headers.has('range')) {
+    const range = path.endsWith('.gdp') && RANGE.exec(req.headers.get('range'));
+    if (range) e.respondWith(rangeCached(req, range));
+    return;
+  }
+  if (path.endsWith('.pack') || path === 'sw.js') return;
   e.respondWith(cacheFirst(req));
 });

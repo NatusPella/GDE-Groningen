@@ -716,6 +716,20 @@
     },
     {
       "veld": "minigameUntil",
+      "bestand": "game/js/sidejob_fryer.js",
+      "max": 1,
+      "reden": "zet de blokkade voor de volgende minigame (G42: eigen paneel van de bijbaan)",
+      "issue": "#498"
+    },
+    {
+      "veld": "minigameUntil",
+      "bestand": "game/js/sidejob_farmchores.js",
+      "max": 1,
+      "reden": "zet de blokkade voor de volgende minigame (G42: eigen paneel van de bijbaan)",
+      "issue": "#498"
+    },
+    {
+      "veld": "minigameUntil",
       "bestand": "game/js/sidejob_cabaret.js",
       "max": 1,
       "reden": "zet de blokkade voor de volgende minigame",
@@ -773,7 +787,7 @@
     {
       "veld": "money",
       "bestand": "game/js/coopnet.js",
-      "max": 5,
+      "max": 4,
       "reden": "past het saldo aan buiten economy.js om; G11 (#1460): de gast boekt zelf het open akkerloon als wie het spel opende wegvalt (boerOpenZelf); G14 (#1460): de gast boekt zijn eigen flitsboete en omverrijgeld (berichten flits en omver, #429)",
       "issue": "#498"
     },
@@ -1535,9 +1549,9 @@
     },
     {
       "veld": "weapon",
-      "bestand": "game/js/weapondrops.js",
+      "bestand": "game/js/policedrop.js",
       "max": 1,
-      "reden": "wisselt het wapen",
+      "reden": "wisselt het wapen bij het oppakken van een drop (applyPickup, ook voor weapondrops.js; besluit eigenaar 11-12)",
       "issue": "#498"
     },
     {
@@ -1844,8 +1858,8 @@
     {
       "veld": "money",
       "bestand": "game/js/coopgastneer.js",
-      "max": 1,
-      "reden": "past het saldo aan buiten economy.js om: de boete bij neergaan met sterren in het eigen spel van de gast (deathFine, S1)",
+      "max": 2,
+      "reden": "past het saldo aan buiten economy.js om: de boete bij neergaan met sterren in het eigen spel van de gast (deathFine, S1) en de boete als de politie hem pakt (gastGepaktBoete, G45: uit coopnet.js hierheen, met geen kosten tijdens een missie)",
       "issue": "#1486"
     },
     {

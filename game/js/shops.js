@@ -33,9 +33,12 @@ import { brevetPrijs } from './vliegschoolrules.js'; // G16: het vliegbrevet gee
 import { cleanBase, baselineNow, earnedThisSave } from './unlockbase.js'; // prestatie-voertuigen tellen per save, niet per profiel
 import { isMissionCompleted, missionIndexById } from './missionquery.js';
 import { registerShopIcon } from './shopicon.js';
-import { furnitureShopHook as furnitureShop } from './latehooks.js';
+import { furnitureShopHook as furnitureShop, collectHook } from './latehooks.js';
 import { prepareStoryShop, currentStep } from './storyquery.js';
 import { markStoryItems, noteStoryPurchase } from './storyshop.js';
+import { discountedNow, shopFactorNow } from './reputationlive.js'; // G38: korting voor een goede naam
+import { REWARD_PAINTS } from './collectrewards.js'; // G38: lakken die je met verzamelen vindt
+import { isPeckish, hungerAte } from './hungerlive.js'; // G38: licht honger: eten zet de maag op nul, met trek eet je meteen
 import { jobLevel } from './sidejobs.js';
 import { WEAPONS } from './combat.js';
 import { productKey } from './shopmodels3d.js';
@@ -161,6 +164,8 @@ export const PAINTS = [
   { id: 'oranje', label: 'Oranje', color: '#d8641c' },
   { id: 'blauw', label: 'Reitdiepblauw', color: '#2e5f9e' },
   { id: 'paars', label: 'Paars-pimp', color: '#6a2e8a' },
+  // G38: drie lakken die je alleen met verzamelen krijgt (collectrewards.js REWARD_PAINTS); tot dan staan ze dicht met waar je ze vindt
+  ...REWARD_PAINTS.map((p) => ({ ...p, reward: true })),
 ];
 // S1 (#1475): de lak kost €60 plus €40 per ster (economy.js paintCost) en kan niet zolang de politie je ziet
 
@@ -199,17 +204,18 @@ export function upgradeListForStock(spec) {
 
 // Motorbikes and the geared moped. On the moped the exhaust lifts it past the legal 45 km/h: the police notice.
 export const MOTO_UPGRADES = [
-  { id: 'uitlaat', label: 'Sportuitlaat', desc: 'Harder en rapper: +10% top, +15% trekkracht. Een brommer boven de 45 km/u is illegaal', price: 280, mult: { maxSpeed: 1.1, accel: 1.15 } },
-  { id: 'schijven', label: 'Grote remschijven', desc: 'Stopt waar je wil: +30% remkracht', price: 140, mult: { brake: 1.3 } },
-  { id: 'plakbanden', label: 'Plakkende banden', desc: 'Scherper door de bocht', price: 150, mult: { turnRate: 1.15 } },
+  { id: 'uitlaat', label: 'Sportuitlaat', desc: 'Harder en rapper: +10% top, +15% trekkracht. Een brommer boven de 45 km/u is illegaal', price: 560, mult: { maxSpeed: 1.1, accel: 1.15 } },
+  { id: 'schijven', label: 'Grote remschijven', desc: 'Stopt waar je wil: +30% remkracht', price: 280, mult: { brake: 1.3 } },
+  { id: 'plakbanden', label: 'Plakkende banden', desc: 'Scherper door de bocht', price: 300, mult: { turnRate: 1.15 } },
 ];
 
+// G38 (besluit eigenaar 11-12): opvoeren is iets om voor te sparen (eerst 1.585 euro voor alles, nu 4.755); motor en turbo zijn de motor van de tuning
 export const CAR_UPGRADES = [
-  { id: 'motor', label: 'Opgevoerde motor', desc: 'Chip erin, filter eruit: +12% top, +20% trekkracht', price: 300, mult: { maxSpeed: 1.12, accel: 1.2 } },
-  { id: 'remmen', label: 'Sportremmen', desc: 'Staat stil voor je het weet', price: 150, mult: { brake: 1.35 } },
-  { id: 'grip', label: 'Brede banden', desc: 'Scherper door de bocht', price: 175, mult: { turnRate: 1.15 } },
-  { id: 'turbo', label: 'Turbo "Tinus"', desc: 'Pssssjoew! +22% top, +35% trekkracht', price: 700, mult: { maxSpeed: 1.22, accel: 1.35 } },
-  { id: 'sperdiff', label: 'Sperdifferentieel', desc: 'Houdt beide achterwielen bij de les: een slip blijft veel langer staan', price: 260, mult: {} },
+  { id: 'motor', label: 'Opgevoerde motor', desc: 'Chip erin, filter eruit: +12% top, +20% trekkracht', price: 900, mult: { maxSpeed: 1.12, accel: 1.2 } },
+  { id: 'remmen', label: 'Sportremmen', desc: 'Staat stil voor je het weet', price: 450, mult: { brake: 1.35 } },
+  { id: 'grip', label: 'Brede banden', desc: 'Scherper door de bocht', price: 525, mult: { turnRate: 1.15 } },
+  { id: 'turbo', label: 'Turbo "Tinus"', desc: 'Pssssjoew! +22% top, +35% trekkracht', price: 2100, mult: { maxSpeed: 1.22, accel: 1.35 } },
+  { id: 'sperdiff', label: 'Sperdifferentieel', desc: 'Houdt beide achterwielen bij de les: een slip blijft veel langer staan', price: 780, mult: {} },
 ];
 
 const SUPER_ITEMS = [
@@ -761,8 +767,12 @@ export function openShopFromInterior(world, s) {
 
 // --- menus ---------------------------------------------------------------------
 
-function pay(world, price) {
-  if (!Number.isFinite(price) || price < 0) { console.warn('prijs zonder waarde', price); return false; }
+// G38: de winkelprijs met de korting van je reputatie (reputation.js: vanaf 60 tot 10%). Het menu toont dezelfde prijs (shopMenu view),
+// dus wat er staat is wat je betaalt. Elke speler zijn eigen naam (#429): een gast betaalt in zijn eigen spel met zijn eigen korting.
+const naamPrijs = (price) => { try { return discountedNow(price); } catch (e) { return price; } };
+function pay(world, listPrice) {
+  if (!Number.isFinite(listPrice) || listPrice < 0) { console.warn('prijs zonder waarde', listPrice); return false; }
+  const price = naamPrijs(listPrice);
   if (world.money < price) return false;
   noteMoney('Winkels');
   world.money -= price;
@@ -778,7 +788,15 @@ function pay(world, price) {
 function verkoopGeluid(world) { sfxEvent(world, 'shop_sell_bills'); }
 
 const hexCss = (n) => '#' + n.toString(16).padStart(6, '0');
-const broke = (world, price) => world.money < price ? 'Te weinig geld' : '';
+const broke = (world, price) => world.money < naamPrijs(price) ? 'Te weinig geld' : '';
+// De prijzen in een menu zoals je ze betaalt (G38); een item zonder prijs of met prijs 0 blijft zoals het is.
+function metNaamKorting(sections) {
+  let f = 1;
+  try { f = shopFactorNow(); } catch (e) { f = 1; }
+  if (f >= 1 || !Array.isArray(sections)) return sections;
+  return sections.map((s) => (s && Array.isArray(s.items) ? { ...s, items: s.items.map((it) => (it && Number.isFinite(it.price) && it.price > 0 ? ({ ...it, price: naamPrijs(it.price), listPrice: it.price }) : it)) } : s));
+}
+const naamKortingRegel = () => { let f = 1; try { f = shopFactorNow(); } catch (e) { f = 1; } return f < 1 ? ` · ${Math.round((1 - f) * 100)}% korting voor je goede naam` : ''; };
 
 // --- preview + stats for the shop menu (shopui.js) -------------------------------
 // preview: a vehiclepreview.js spec; stats: [{ label, v, to, text }] with v/to
@@ -866,8 +884,8 @@ function shopMenu(world, s, werf = false) {
     pand: (w) => pandSections(w, s), boot: (w) => (werf ? workshopSections(w, s, 'boat') : [...bootSections(w, s), ...hengelSections(w)]), eikea: eikeaSections,
     heli: (w) => vehicleSections(w, 'heli', s),
   }[s.type];
-  const view = () => markStoryItems(world, s.type, build(world));
-  return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: werf ? 'Sneller over het water' : s.tagline, color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id) };
+  const view = () => markStoryItems(world, s.type, metNaamKorting(build(world)));
+  return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: (werf ? 'Sneller over het water' : s.tagline) + naamKortingRegel(), color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id) };
 }
 
 // The menu of a shop of the game (or of a counter that stands for one, garages.js): tests and the garage dealer ask it here.
@@ -945,19 +963,22 @@ export function hengelSections(world) {
 
 // Food heals; at full health it is still for sale, to take away.
 function foodItem(world, id, label, desc, price, hp, product, eaten) {
-  const full = world.health >= 100;
+  const full = world.health >= 100 && !isPeckish(world);   // G38: met trek eet je het op, ook met volle gezondheid
   return {
     id, label, desc, price, keepFocus: true,
     preview: productPreview(product), stats: [healthStat(world, hp)], effect: full ? 'Je zit vol: om mee te nemen' : '', // de gezondheidsbalk toont de winst; geen tweede keer in tekst (#1253)
     // S1 (#1475): vol en al ETEN_MAX van deze in je tas: dan verkoopt de toonbank er geen meer
     disabled: full && etenVol(world, String(id).replace(/^f-/, '')) ? `Je hebt er al ${ETEN_MAX} bij je` : broke(world, price),
     buy() {
-      if (world.health >= 100 && etenVol(world, String(id).replace(/^f-/, ''))) return null;
+      // G38: met trek (hungerlive.js) eet je het meteen op, ook met volle gezondheid
+      const trek = isPeckish(world);
+      if (world.health >= 100 && !trek && etenVol(world, String(id).replace(/^f-/, ''))) return null;
       if (!pay(world, price)) return null;
       // vol: het eten gaat mee in de voorraad (Spullen > Eten), anders was het geld weg zonder iets.
       // Het winkel-id draagt een 'f-' voor de preview; de voorraad kent alleen het echte id.
-      if (world.health >= 100) { voegEtenToe(world, String(id).replace(/^f-/, ''), 1); return `${label} ingepakt, voor straks`; }
+      if (world.health >= 100 && !trek) { voegEtenToe(world, String(id).replace(/^f-/, ''), 1); return `${label} ingepakt, voor straks`; }
       world.health = Math.min(100, world.health + hp);
+      hungerAte(world, id);
       return eaten(label);
     },
   };
@@ -1523,6 +1544,8 @@ export function openClothingCounter(world, key, name = 'Kledingwinkel') {
 }
 
 function shakeWanted(world, stars) {
+  // Samen spelen (G45): de sterren van een gast staan bij de host (coopgezocht.js); hij vraagt het daar, de host beslist met dezelfde regels
+  if (world.coopRole === 'client') return typeof world.coopVermom === 'function' ? !!world.coopVermom(stars) : false;
   if (world.wanted <= 0 || policeWatching(world) || cooldownBusy(world.time, state.lastStealthAt, OUTFIT_WANTED_COOLDOWN)) return false;
   state.lastStealthAt = world.time;
   world.wanted = Math.max(0, world.wanted - stars);
@@ -1806,9 +1829,9 @@ function paintShop(world) {
           swatch: [p.color], tag: cur === p.color ? 'Nu' : '',
           // selecting a colour shows your own vehicle in it before you pay
           preview: vehiclePreviewOf(v, p.color),
-          disabled: cur === p.color ? 'Heeft deze kleur al' : kijkt ? 'Niet met de politie erbij' : koel > 0 ? `Even wachten: ${Math.ceil(koel)} s` : broke(world, PAINT_PRICE),
+          disabled: (p.reward && collectHook.paintLock(p.id)) || (cur === p.color ? 'Heeft deze kleur al' : kijkt ? 'Niet met de politie erbij' : koel > 0 ? `Even wachten: ${Math.ceil(koel)} s` : broke(world, PAINT_PRICE)),
           buy() {
-            if (policeWatching(world) || !pay(world, PAINT_PRICE)) return null;
+            if ((p.reward && collectHook.paintLock(p.id)) || policeWatching(world) || !pay(world, PAINT_PRICE)) return null;
             repaint(world, v, p.color);
             if (world.wanted > 0) { world.wanted = 0; world.wantedDecayTimer = 0; markWantedCleared(world); }
             return `${p.label}: als nieuw!`;

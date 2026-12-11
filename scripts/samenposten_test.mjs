@@ -2,7 +2,7 @@
 //   node scripts/samenposten_test.mjs
 // Puur: geen wereld, geen netwerk. De koppeling met de echte stappen staat in scripts/multiplayer_missionposts_test.mjs.
 import assert from 'node:assert/strict';
-import { maakPosten, tik, verdeel, activeer, rolTekst, minimaleTijd, aantalKlaar, nogOpen, voortgangVan, POST_AFNAME } from '../game/js/samenposten.js';
+import { maakPosten, tik, verdeel, activeer, voegToe, rolTekst, minimaleTijd, aantalKlaar, nogOpen, voortgangVan, POST_AFNAME } from '../game/js/samenposten.js';
 
 let n = 0;
 const t = (naam, f) => { n++; try { f(); console.log('ok  ', naam); } catch (e) { process.exitCode = 1; console.log('FAIL', naam, '\n    ' + (e.message || e)); } };
@@ -134,6 +134,23 @@ t('schaalbaarheid: de minimale tijd daalt met het aantal spelers tot het aantal 
   assert.equal(minimaleTijd(st, 3), 6);
   assert.equal(minimaleTijd(st, 4), 6);
   assert.equal(minimaleTijd(st, 0), 18, 'nul telt als een');
+});
+
+t('voegToe: een nakomer krijgt een vrije post, anders helpt hij; niet twee keer; een weggevallen rol houdt niets bezet (G22)', () => {
+  const st = DRIE();
+  assert.equal(voegToe(st, { slot: 2, x: 200, y: 0 }), null, 'zolang de groep niet aan staat: niets');
+  activeer(st, [{ slot: 0, x: 0, y: 0 }, { slot: 1, x: 100, y: 0 }]);
+  assert.deepEqual(voegToe(st, { slot: 2, x: 0, y: 0 }, [0, 1, 2]), { slot: 2, post: 2 }, 'de enige vrije post, ook al staat hij bij een andere');
+  assert.equal(voegToe(st, { slot: 2, x: 0, y: 0 }, [0, 1, 2]), null, 'een tweede keer geeft geen nieuwe rol');
+  assert.deepEqual(voegToe(st, { slot: 3, x: 95, y: 0 }, [0, 1, 2, 3]), { slot: 3, post: 1 }, 'alles bezet: de dichtstbijzijnde open post');
+  assert.deepEqual(st.rollen.map((r) => r.slot), [0, 1, 2, 3], 'de rollen blijven op volgorde van plek');
+  const st2 = DRIE();
+  activeer(st2, [{ slot: 0, x: 0, y: 0 }, { slot: 1, x: 100, y: 0 }]);
+  assert.deepEqual(voegToe(st2, { slot: 2, x: 101, y: 0 }, [0, 2]), { slot: 2, post: 1 }, 'slot 1 viel weg: zijn post is weer vrij');
+  st2.posten[2].klaar = true;
+  assert.deepEqual(voegToe(st2, { slot: 3, x: 200, y: 0 }, [0, 2, 3]), { slot: 3, post: 1 }, 'een klare post krijgt niemand: hij helpt bij de dichtstbijzijnde open post');
+  st2.posten.forEach((p) => { p.klaar = true; });
+  assert.equal(voegToe(st2, { slot: 4, x: 0, y: 0 }), null, 'alles klaar: geen rol');
 });
 
 console.log(`\n${n} tests`);

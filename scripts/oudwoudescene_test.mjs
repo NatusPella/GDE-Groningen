@@ -30,7 +30,7 @@ ok(poseOf('bestaatniet', 0.5).fov === poseOf('wide', 0.5).fov, 'een onbekende st
 
 // --- de regels en hun stand
 const names = shotNames(lines);
-ok(lines.length >= 10 && names.length === lines.length && names.every((x) => SHOTS[x]), 'elke regel krijgt een bestaande stand', names.join());
+ok(lines.length >= 8 && names.length === lines.length && names.every((x) => SHOTS[x]), 'elke regel krijgt een bestaande stand', names.join());
 const memory = lines.map((l, k) => [l, names[k]]).filter(([l]) => /Beppe/.test(l.speaker)).map(([, s]) => s);
 ok(memory.join() === 'tree,sign,hands', 'de drie herinneringen van Beppe lopen als montage: boom, bordje, handen', memory.join());
 ok(names[0] === 'wide', 'de scène opent wijd');
@@ -43,9 +43,8 @@ const gap = Math.hypot(t.x - a.x, t.y - a.y);
 ok(gap >= 0.55 && gap <= 0.8, 'Tammo en Tessa staan schouder aan schouder: hun handen raken elkaar', gap.toFixed(2));
 ok(Math.abs((t.x + a.x) / 2 - HANDS.x) < 0.01 && Math.abs(t.y - HANDS.y) < 0.01 && t.face === a.face, 'de handen raken elkaar tussen hen in en ze kijken beiden naar het graf');
 ok(Object.entries(CAST).every(([k, c]) => Math.abs(c.x) < 8 && c.y > -7 && c.y < 8 && !insideBlock({ x: c.x, y: c.y, z: 0.5 }, blocks.filter((b) => !b.id.startsWith('figuur:'))) , 'iedereen staat binnen de muur en niet in een blok'));
-const jelle = CAST.jelle, kerk = SET.church;
-ok(jelle.x > kerk.x + kerk.w / 2 && Math.hypot(jelle.x - (kerk.x + kerk.w / 2), jelle.y - kerk.y) < 5, 'Jelle staat voor de kerk, apart van de kring');
-ok(Math.hypot(jelle.x - t.x, jelle.y - t.y) > 4, 'Jelle blijft op afstand van het graf');
+// canon eigenaar 11-12: het afscheid volgt M06; Mem is dan nog niet in beeld geweest en Jelle hoort er niet bij
+ok(!CAST.mem && !CAST.jelle, 'Mem en Jelle staan niet in Oudwoude (het afscheid volgt M06)');
 
 // --- de scène zelf: huisregels
 const who = (l) => l.speaker;
@@ -60,7 +59,8 @@ ok(!/\b(bloed|dood|lijk|kist|stierf)\b/i.test(alle), 'geen getoond leed: geen ki
 ok(/\bOudwoude\b/.test(lines[0].text), 'de plek wordt in de eerste regel genoemd en uitgelegd');
 const mem = lines.filter((l) => /Beppe/.test(l.speaker));
 ok(mem.length === 3 && mem.every((l) => l.manner === 'herinnering'), 'de hints van Beppe zijn herinneringen (manner herinnering)');
-ok(['Tante Aaltje', 'Oma Trijntje', 'Mem Terpstra', 'Jelle Terpstra', 'Tammo', 'Tessa', 'Beppe'].every((s) => lines.some((l) => l.speaker === s)) || console.log(lines.map((l) => l.speaker).join('|')), 'iedereen die komt, praat (Aaltje, Oma Trijntje, Mem, Jelle, Tessa, Tammo) en Beppe klinkt als herinnering');
+ok(['Tante Aaltje', 'Oma Trijntje', 'Tammo', 'Tessa', 'Beppe'].every((s) => lines.some((l) => l.speaker === s)) || console.log(lines.map((l) => l.speaker).join('|')), 'iedereen die komt, praat (Aaltje, Oma Trijntje, Tessa, Tammo) en Beppe klinkt als herinnering');
+ok(!lines.some((l) => /Mem|Jelle/.test(l.speaker)), 'Mem en Jelle spreken niet in Oudwoude');
 
 // --- na de aftiteling
 const na = script.scenes.find((s) => s.id === 'h16-oudwoude.2');

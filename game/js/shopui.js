@@ -4,7 +4,8 @@ import { saveGame } from './savehook.js';
 import { keyTextHtml, plainKeyText, hintCapHtml } from './keycap.js';
 import { navIndex, rijCijfer } from './listnav.js';
 import { euro } from './geldtekst.js';
-import { createVehiclePreview } from './vehiclepreview.js';
+import { createVehiclePreview, renderSnapshot, cancelSnapshots } from './vehiclepreview.js';
+import { whenThumbBlank } from './itemthumbblank.js';
 import { shopIconUrl } from './shopicon.js';
 import { hudPixelRatio } from './uiscale.js';
 import { isPadActive, onPadChange } from './gamepad.js';
@@ -15,7 +16,7 @@ import { bonRegels, probleemVan, risicoVan } from './shopbon.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import {
   itemIcon, itemStatus, refusalMessage, needsConfirm as needsConfirmFor, buyLabel as buyLabelFor, shopTabs, tabSections, stepTab, keepTab,
-  flatItems, keepItem, shortPerk, toonStatus, bevestigRegel, escActie, bevestigGeldig,
+  flatItems, keepItem, shortPerk, toonStatus, bevestigRegel, escActie, bevestigGeldig, thumbSpec,
 } from './shoplist.js';
 
 let root = null;
@@ -140,6 +141,7 @@ export function closeShopMenu({ save = true } = {}) {
   open = false;
   finishScratch(true);
   setPreview(null);
+  cancelSnapshots(THUMB_GROUP); // wat nog niet getekend is vervalt; de klare plaatjes blijven in de cache voor de volgende keer
   root.classList.remove('visible');
   document.body.classList.remove('shop-open');
   if (world && world.input) world.input.reset();
@@ -198,6 +200,7 @@ function render() {
     <div class="m-gh"><span>${esc(sec.title)}</span></div>
     ${sec.note ? `<p class="sm-note">${sec.keys ? keyTextHtml(esc(sec.note)) : esc(sec.note)}</p>` : ''}
     ${sec.items.map((it) => rowHtml(it, sec.title)).join('')}`).join('');
+  fillThumbs(list, flatItems(sections));
   if (focusedId) {
     const el = list.querySelector(`[data-id="${CSS.escape(focusedId)}"]`);
     if (el) el.focus({ preventScroll: true });
@@ -211,13 +214,36 @@ function rowHtml(it, secTitle) {
   const st = itemStatus(it, world.money);
   // een voertuig heeft zijn omschrijving in het detail (met balken): de regel houdt ruimte voor de volledige naam (#1232)
   const perk = it.desc && !(it.stats && it.stats.length) ? plainKeyText(shortPerk({ desc: it.desc }, 70)) : '';
+  const thumb = !!thumbSpec(it.preview);
   return `
       <button type="button" class="m-li sm-item st-${st.id}${it.story ? ' story-' + it.story : ''}" data-id="${esc(it.id)}" aria-disabled="${it.disabled ? 'true' : 'false'}">
-        <span class="sm-ico">${shopIconSvg(itemIcon(it, shop.type, secTitle))}</span>
-        ${swatchHtml(it)}
+        <span class="sm-ico"${thumb ? ' data-thumb' : ''}>${shopIconSvg(itemIcon(it, shop.type, secTitle))}</span>
+        ${thumb && it.swatch && it.swatch.length < 2 ? '' : swatchHtml(it)}
         <span class="nm"><span class="sm-naam">${esc(it.label)}</span>${perk ? `<span class="mut one">${esc(perk)}</span>` : ''}</span>
         ${(it.cols || []).map((c) => `<span class="v">${esc(c)}</span>`).join('')}${it.plain ? '' : priceOnly(it)}${rijChip(it, st)}
       </button>`;
+}
+
+// #1254, #1237: each row with a model gets its own still picture (same shared renderer as the preview and the Spullen tiles, rendered in
+// idle time and cached for the session); until it is there, or without WebGL, the row keeps its category icon. A vehicle's single colour
+// dot goes (the picture shows the colour); the colour bars of a clothing set stay.
+const THUMB_GROUP = 'winkellijst';
+const THUMB_PX = 96; // 2x the 48 px square
+const THUMB_VIEW = { weapon: { angle: 0, zoom: 0.8 } }; // a weapon in profile and closer (it is long and thin); the rest at the preview's three-quarter view
+function fillThumbs(list, items) {
+  for (const ico of list.querySelectorAll('.sm-ico[data-thumb]')) {
+    const id = ico.parentElement && ico.parentElement.dataset.id;
+    const it = items.find((x) => x.id === id);
+    const spec = thumbSpec(it && it.preview);
+    if (!spec) continue;
+    const icon = ico.innerHTML;
+    renderSnapshot(spec, THUMB_PX, THUMB_PX, (url) => {
+      if (!url || !ico.isConnected) return;
+      ico.innerHTML = `<img alt="" draggable="false" src="${esc(url)}">`;
+      ico.classList.add('sm-thumb');
+      whenThumbBlank(url, () => { if (ico.isConnected) { ico.innerHTML = icon; ico.classList.remove('sm-thumb'); } });
+    }, { group: THUMB_GROUP, angle: 0.6, ...THUMB_VIEW[spec.kind] });
+  }
 }
 
 function priceOnly(it) {

@@ -65,6 +65,7 @@ import { chooseSpawn, chooseFlatSpawn, binnenOpslag, readIndoorSave, makeIndoorW
 import { homeOf, DEFAULT_HOME } from './homebase.js';
 import { getSettings } from './settings.js';
 import { eierbalPlan } from './eierbal_rules.js';
+import { hungerAte, hungerSlept, isPeckish } from './hungerlive.js'; // G38: eten en slapen zetten de maag op nul
 import { deliverFurniture, furnitureSkip, attachFurniture3D, leaveFurniture, furnitureSolids, furnitureStockSolids, furnitureBedUses, furnitureUses, furnitureFocus, furniturePrompt, useFurniture, updateFurniture, updateFurnitureInside, companionSeat, furnitureSlept, fridgeCooldown, fridgePerk, fridgeArmorPlan, bedVraagtWekker, openSleepMenu } from './furniture.js';
 import { playerBusy } from './busy.js';
 import { lobbyRadiusFor, doorGoesFirst } from './lobby_door.js';
@@ -1111,11 +1112,12 @@ function sleepNu(w, wake, wakeMsg) {
     w.clock = wake != null ? wake : needNight && !isNight(w) ? EVENING : MORNING;
     refreshDayNight(w);
     w.health = 100;
+    hungerSlept(w);
     furnitureSlept(w, hour, w.clock);
     noteSleep(w, hour, w.clock); // a nap until the next morning moves the date too (calendarday.js, #1299)
     clearDrunk(w);
     recordStat(w, 'slept');
-    saveGame(w, { toast: true });
+    saveGame(w, { toast: true, autoPunt: true }); // 11-12: slapen maakt een nieuwe automatische save (een van de drie bij Laden)
     if (wakeMsg) w.addMessage(wakeMsg, 4, { kind: 'tip' });
     else w.addMessage(needNight && !isNight(w) ? 'Uitgeslapen tot de avond. Tijd voor actie' : hour > MORNING && hour < 20 ? 'Middagdutje tot de volgende ochtend. Goeiemorgen, Grunn!' : 'Goeiemorgen, Grunn! Uitgeslapen en opgeslagen', 4, { kind: 'tip' });
   }, 900);
@@ -1124,9 +1126,12 @@ function sleepNu(w, wake, wakeMsg) {
 function eatEierbal(w) {
   const perk = fridgeArmorPlan();
   const plan = eierbalPlan({ health: w.health, armor: w.armor || 0, now: w.time, lastAt: fridgeAt, cooldown: fridgeCooldown(FRIDGE_COOLDOWN), perkArmor: perk.add, armorCap: perk.cap });
+  // G38: met trek eet je hem ook als je gezondheid al vol is (de wachttijd van de koelkast blijft)
+  if (!plan.eat && isPeckish(w) && !/Nog vol/.test(plan.msg)) { fridgeAt = w.time; hungerAte(w, 'eierbal'); w.addMessage('Eierbal uit de koelkast: de trek is weg.', 3.5, { kind: 'tip' }); return; }
   if (!plan.eat) { w.addMessage(plan.msg, 3); return; }
   fridgeAt = w.time;
   w.health = 100;
+  hungerAte(w, 'eierbal');
   fridgePerk(w);
   w.addMessage(plan.msg, 3.5, { kind: 'tip' });
 }

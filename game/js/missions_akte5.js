@@ -22,7 +22,7 @@ const MODDER = [ZUIDHORN[0] + 430, ZUIDHORN[1] - 240];
 // de straat achter de eerste bocht (DURK_VAN). Gemeten op de echte kaart: scripts/m22_slalom_test.mjs.
 const SLALOM = [[SCHUUR[0] + 79, SCHUUR[1] - 0], [SCHUUR[0] + 138, SCHUUR[1] - 66]];
 const DURK_VAN = [SCHUUR[0] + 119, SCHUUR[1] + 32];
-// the bridge on the way to the city: Wubbo's moment. F3r (#1460): de beweegbare brug in de Zuiderweg over het Hoendiep, midden in
+// the bridge on the way to the city: Edzo's moment. F3r (#1460): de beweegbare brug in de Zuiderweg over het Hoendiep, midden in
 // Hoogkerk en op de weg van Aduard naar de stad (de noordkant). Het oude punt (53.2106, 6.4930) lag 1,2 km westelijk naast de route:
 // de tweede etappe reed er heen en de derde weer terug (GPS 7,6 + 7,2 km, nu 6,4 + 6,1 km)
 const HOOGKERK = wgsToWorld(53.2161, 6.5006);
@@ -120,13 +120,13 @@ export function buildAkte5Defs({ map, walk, drive }) {
       // the ally you ride next to decides how Jelle's limo gets held up here and which street closes in M26 (remembered: 'keuze:bond-...')
       remember: ['bond-bus', 'bond-trekker', 'bond-scooter'],
       tagAdjust: { 'bond-trekker': 100 },
-      tagRows: { 'bond-bus': ['Bondgenoot', 'Wubbo\'s bus: de limo komt een minuut later'], 'bond-trekker': ['Bondgenoot', 'Tinus\' trekker: de zwaarste straatafsluiting van het Ontzet'], 'bond-scooter': ['Bondgenoot', 'Geesjes scooter: de limo mist de steegjes'] },
+      tagRows: { 'bond-bus': ['Bondgenoot', 'Edzo\'s bus: de limo komt een minuut later'], 'bond-trekker': ['Bondgenoot', 'Tinus\' trekker: de zwaarste straatafsluiting van het Ontzet'], 'bond-scooter': ['Bondgenoot', 'Geesjes scooter: de limo mist de steegjes'] },
       stages: [
         {
           kind: 'choice', kicker: 'De colonne', label: 'Kies wie naast de snackwagen rijdt', say: 'Eén vriend rijdt vlak naast jullie en houdt Jelle bezig. Wie? 1 tot en met 3.',
           rounds: [
             { who: 'Tessa', text: 'Alle vrienden rijden mee, maar één rijdt naast ons. Wie neemt Jelles limo voor zijn rekening?', options: [
-              { label: 'Wubbo, met de bus.', tag: 'bond-bus', reply: 'Wubbo: "Een bus is breed. Ik zet hem dwars als het moet."' },
+              { label: 'Edzo, met de bus.', tag: 'bond-bus', reply: 'Edzo: "Een bus is breed. Ik zet hem dwars als het moet."' },
               { label: 'Tinus, met de trekker.', tag: 'bond-trekker', reply: 'Tinus: "Ik trek hem weg." Hij zegt altijd hetzelfde, maar het klopt.' },
               { label: 'Geesje, met de scooter.', tag: 'bond-scooter', reply: 'Geesje: "Ik ken elk steegje. Hij is sneller dan hij lijkt, hè, mijn scooter."' },
             ] },
@@ -139,7 +139,10 @@ export function buildAkte5Defs({ map, walk, drive }) {
         },
         { kind: 'board', label: 'Stap in de snackwagen', say: 'Instappen. Tessa zei: wij voorop.' },
         {
+          // besluit eigenaar 11-12: een etappe in 4 tot 6 minuten. Na skipAhead.after seconden rijden springt de colonne naar keep meter voor
+          // het doel (missions.js skipAhead); gemeten met scripts/aiopts_sim_test.mjs (m23) op de echte kaart
           kind: 'convoy', first: true, carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', limoAfter: 30, limoAfterIf: { 'bond-bus': 60, 'bond-scooter': 45 }, target: { at: ADUARD, snap: 'drive', label: 'Aduard' }, radius: 45, mode: 'vehicle',
+          skipAhead: { after: 75, keep: 1800, text: 'De colonne rijdt door. Aduard komt in zicht.' },
           label: 'Rij voorop naar Aduard, houd de colonne bijeen', say: 'Rij voorop naar Aduard. Wie te ver achterblijft, valt weg: wacht op ze.',
           talk: { ids: ['M23.2'], delay: 6 }, lost: 'de colonne is uiteengevallen',
         },
@@ -149,10 +152,12 @@ export function buildAkte5Defs({ map, walk, drive }) {
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { at: HOOGKERK, snap: 'drive', label: 'Hoogkerk' }, radius: 45, mode: 'vehicle',
-          label: 'Rij met de colonne naar de brug bij Hoogkerk', say: 'Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.', lost: 'de colonne is uiteengevallen',
+          skipAhead: { after: 75, keep: 2000, text: 'De colonne rijdt door. De brug bij Hoogkerk komt in zicht.' },
+          label: 'Rij met de colonne naar de brug bij Hoogkerk', say: 'Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.', lost: 'de colonne is uiteengevallen',
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { landmark: 'Grote Markt', off: [20, -5], snap: 'drive' }, radius: 30, mode: 'vehicle',
+          skipAhead: { after: 75, keep: 1400, text: 'De colonne rijdt door. De Grote Markt komt in zicht.' },
           label: 'Rij met de colonne de Grote Markt op', say: 'Nog vijf kilometer. De hele colonne, de Grote Markt op.', lost: 'de colonne is uiteengevallen',
         },
       ],
@@ -186,11 +191,11 @@ export function applyAkte5(list) {
     vlag.stages = [pig, drop];
     vlag.tagAdjust = { 'vlag-top': 100 };
     vlag.tagRows = { 'vlag-top': ['Wind', 'De vlag viel naast de kraam'] };
+    // besluit eigenaar 11-12: M24 heeft geen tijdsdruk. Geen tijdslimiet en geen venster (missionwindow.js): de duif zoekt in zijn eigen
+    // tempo de vijf touwen. Het venster van G3 B2 (de wind, twee minuten plus één uitstel) is eruit; scripts/missionwindow_test.mjs.
     vlag.timeLimit = null;
-    // G3 B2: een klok over de duifvlucht (missionwindow.js): alleen als je de duif bent, met één keer uitstel. De spelbot deed de stap in
-    // ~24 s; twee minuten plus één minuut uitstel laat ruimte om te zoeken. Alleen tekst, geen nieuwe spraak; verhaalmodus zonder klok.
-    vlag.window = { after: null, until: 'pigeon', while: 'flying', secs: 120, extra: 60, label: 'wind draait over',
-      extend: 'De wind gaat nog even liggen. Een minuut, dan trekt hij de vlag weer strak. Pikken!', late: 'de wind draaide en trok de touwen weer strak. Probeer het opnieuw' };
+    delete vlag.window;
+    delete vlag.windows;
     vlag.intro = ['Er hangt een reuzenvlag aan de Martinitoren, precies boven de plek van de snackwagen.', 'Doel: pik als duif de vijf touwen van de vlag door.'];
     vlag.outro = 'De vlag ligt op de keien. Heel Grunn klapte voor een duif.';
     vlag.costRow = ['Gevolg', 'Tammo is Stads held. Jelle zag het vanuit de menigte'];

@@ -20,7 +20,7 @@ Branch `ux-d-01-12`. Niemand heeft dit **beluisterd**: alles is gemeten met ffmp
 
 - `shop_bell` (winkel openen): klinkt hij elke keer even hard? Meting: 0,43, 0,03, 0,74, 0,04, 0,02 in vijf keer (`game/audio/sfx/winkelbel_deur.ogg`, `shop_door_chime_0..2.ogg`).
 - `door_house_open` (huisdeur): 0,05 tot 0,5 in vijf keer; mogelijk te zacht in een gesprek.
-- Radio: de eerste overgang tussen twee nummers (geen gat meer); de jingles op -15 LUFS; het nieuwe niveau van `Moi_Grunn_Motief.mp3` (zachtste nummer) tegenover `Hete_Eierbal_Polka_Tweede_Versie.mp3`.
+- Radio: de eerste overgang tussen twee nummers (geen gat meer); de jingles op -15 LUFS; het nieuwe niveau van `Slik_en_zonnebril.mp3` (zachtste nummer; `Moi_Grunn_Motief` staat sinds 11-12 niet meer op de radio) tegenover `Hete_Eierbal_Polka_Tweede_Versie.mp3`.
 - Het einde van elk nummer: wordt een uitloop of galm afgekapt (`end` is het begin van de stilte plus 0,3 s)?
 - Menu-lus `scenario/menu_loop.mp3` in het pauzemenu: nu 3 dB luider.
 - De getrimde UI-tikjes (`ui_button_hover_*`, `ui_slider_tick_*`, `ui_tick_soft_*`) en stappen op nat (`stap_wet_*`) en zand: te hard geworden?

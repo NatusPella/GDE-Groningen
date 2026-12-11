@@ -15,6 +15,7 @@
 // Everything a job spawns that the core should tidy goes through ctx.
 
 import { SMS_SAY } from './smsvoice.js';
+import { devWarn } from './devwarn.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, addNavBadgeHider } from './scene3d.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from './worldmarker3d.js';
@@ -29,6 +30,8 @@ import { jobVoiceFor, sayJobLine, sayDuoJobLine } from './sidejobvoice.js';
 import { metGroepsbonus, groepsbonus, GROEPSBONUS_UITLEG } from './groepsbonus.js';
 import { beleidBijbaanfactor } from './beleidswinkel.js'; // #492: de bijbaansubsidie van deze speler (lokaal)
 import bezorger from './sidejob_bezorger.js';
+import nachtbezorger from './sidejob_nightdelivery.js'; // G42 (#1460): de nachtdienst van Hap & Rap, alleen 's nachts (nightjobs.js)
+import { nightGate, nightBonus, hourOfWorld } from './nightjobs.js'; // G42: nachtklussen (taxi na sluitingstijd, nachtbezorging)
 import krantenwijk from './sidejob_krantenwijk.js';
 import taxi from './sidejob_taxi.js';
 import bus from './sidejob_bus.js';
@@ -52,8 +55,11 @@ import { STAD_JOBS } from './sidejob_stad.js';
 import bietenoogst from './sidejob_bieten.js';
 import boerderij from './sidejob_boerderij.js';
 import snackoverlast from './sidejob_snackbar.js';
+import snackwagen from './sidejob_fryer.js'; // G42 (#1460): achter het luik van de snackwagen, het bakspel (snackfryrules.js)
 import { PACK_SIDE_JOBS } from './sidejob_pack.js'; // het bijbanenpakket van 22-11: vismarktkoerier, studentenfeest, marktkraam, toeristengids
+import { FARM_CHORE_JOBS } from './sidejob_farmchores.js'; // bijbanen op het land (besluit eigenaar 11-12): hooien, melken, fruit plukken
 import { SIDEJOB_PAY_MULT, SIDEJOB_LEVEL_BONUS, SIDEJOB_ACCIDENT_FINE } from './economy.js';
+import { jobFactorNow, recordJobDone } from './reputationlive.js'; // G38: je reputatie maakt klussen beter (of minder) betaald
 import { registerBusyProbe } from './busy.js';
 import { gateWhy, registerGateStop } from './playergate.js';
 import { lichaamVan, invoerVan, bestuurLos } from './coopbestuur.js';
@@ -73,13 +79,15 @@ import { sfeerVan } from './carrieresfeer.js'; // #631: de sfeer van het vak bij
 import { jobLevel as niveauVanRondes, titelVanNiveau, rondeWaarde, sidejobProfiel, accentVast } from './sidejobprofiel.js'; // #631/#667/#668
 import { bewaakGastWereld, spelerBeeld } from './sidejobwereld.js';
 import { tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst } from './sidejobfeel.js'; // game feel 22-11: tempo bonus and a streak that survives bad luck
-import { hoofdspeler } from './spelersregister.js'; // de speler achter dit scherm doet de dienst (#446); een gast heeft zijn eigen wereldstaat (contexts, #492) en ziet die via coopbijbaan.js
+import { hoofdspeler } from './spelersregister.js';
+import { shiftLengthFor, shiftState, shiftTail } from './shiftlength.js'; // G42 (#1460): een dienst duurt 3-6 minuten, stoppen mag altijd, verdiend blijft verdiend // de speler achter dit scherm doet de dienst (#446); een gast heeft zijn eigen wereldstaat (contexts, #492) en ziet die via coopbijbaan.js
 
-export const SIDE_JOBS = [bezorger, krantenwijk, taxi, bus, rondvaart, fietsdepot, verhuizing, rondvaarttour, boa, rechtbank, cabaret, vracht, loket, studiestaat, vigilantia, promotie, kamerkoning, wolkenhal, helix, niemeyer, bernard, energielabel, tjalke, lijn, ...BIJBAAN_JOBS, veerdienst, zeeschipLauwersoog, zeeschipEemshaven, binnenvaart, ...PANEEL_JOBS, ...STAD_JOBS, ...PACK_SIDE_JOBS, bietenoogst, boerderij, snackoverlast];
+export const SIDE_JOBS = [bezorger, nachtbezorger, snackwagen, krantenwijk, taxi, bus, rondvaart, fietsdepot, verhuizing, rondvaarttour, boa, rechtbank, cabaret, vracht, loket, studiestaat, vigilantia, promotie, kamerkoning, wolkenhal, helix, niemeyer, bernard, energielabel, tjalke, lijn, ...BIJBAAN_JOBS, veerdienst, zeeschipLauwersoog, zeeschipEemshaven, binnenvaart, ...PANEEL_JOBS, ...STAD_JOBS, ...PACK_SIDE_JOBS, ...FARM_CHORE_JOBS, bietenoogst, boerderij, snackoverlast];
 const BY_ID = new Map(SIDE_JOBS.map((j) => [j.id, j]));
 // The unlock gate per start spot (#1131): only for the player behind this screen (owner 0); a guest on the host is never closed.
 const STORY_GATE = { open: storyWorldOpen, begun: isLoopbaanGestart, hint: storyGateHint };
-const gateReason = (job, owner = 0) => sideJobGate(job.id, STORY_GATE, { owner, played: rec(job.id).rounds > 0 });
+// G42 (#1460): een nachtklus (nightjobs.js) is overdag dicht, voor iedereen (de klok is van de wereld); daarna de poort van het verhaal
+const gateReason = (job, owner = 0) => nightGate(job.id, hourOfWorld(world)) || sideJobGate(job.id, STORY_GATE, { owner, played: rec(job.id).rounds > 0 });
 // For the map (mapview.js): the character's line while this side job is still closed, else null.
 export function sideJobGateHint(id) { const job = BY_ID.get(id); return job ? gateReason(job) : null; }
 
@@ -187,7 +195,7 @@ export function getSideJobList() {
 // Rough pay per round for the phone's job app until the player has own figures.
 // S1 (#1468): de paneelbanen (balie, snackbar, BOA, cabaret) betalen sinds de kwaliteitsronde per ronde een tiende van vroeger, met een
 // eigen plek per ronde; hun schatting hier volgt dat (economie_bronnen_test.mjs rekent het per uur na).
-const PAY_GUESS = { lijn: [60, 120], bezorger: [27, 55], krantenwijk: [24, 46], taxi: [25, 60], bus: [90, 140], rondvaart: [55, 105], rondvaarttour: [40, 80], fietsdepot: [45, 90], verhuizing: [80, 180], boa: [5, 30], rechtbank: [60, 105], cabaret: [3, 26], vracht: [70, 130], loket: [6, 30], studiestaat: [8, 32], vigilantia: [6, 30], promotie: [8, 32], kamerkoning: [6, 30], wolkenhal: [8, 32], helix: [6, 30], niemeyer: [6, 31], bernard: [6, 28], energielabel: [6, 30], tjalke: [300, 400], binnenvaart: [90, 200], museumbus: [48, 86], suikerbieten: [50, 90], bietenoogst: [70, 110], boerderij: [40, 250], herstelploeg: [66, 96], oogtv: [69, 93], telefoonrave: [40, 85], vandermeden: [56, 90], schouwburg: [56, 92], bernardrit: [52, 84], snackoverlast: [8, 27], vismarktkoerier: [36, 66], studentenfeest: [16, 42], marktkraam: [46, 90], toeristengids: [50, 90] };
+const PAY_GUESS = { lijn: [60, 120], bezorger: [27, 55], nachtbezorger: [34, 69], snackwagen: [5, 9], krantenwijk: [24, 46], taxi: [25, 60], bus: [90, 140], rondvaart: [55, 105], rondvaarttour: [40, 80], fietsdepot: [45, 90], verhuizing: [80, 180], boa: [5, 30], rechtbank: [60, 105], cabaret: [3, 26], vracht: [70, 130], loket: [6, 30], studiestaat: [8, 32], vigilantia: [6, 30], promotie: [8, 32], kamerkoning: [6, 30], wolkenhal: [8, 32], helix: [6, 30], niemeyer: [6, 31], bernard: [6, 28], energielabel: [6, 30], tjalke: [300, 400], binnenvaart: [90, 200], museumbus: [48, 86], suikerbieten: [50, 90], bietenoogst: [70, 110], boerderij: [40, 250], herstelploeg: [66, 96], oogtv: [69, 93], telefoonrave: [40, 85], vandermeden: [56, 90], schouwburg: [56, 92], bernardrit: [52, 84], snackoverlast: [8, 27], vismarktkoerier: [36, 66], studentenfeest: [16, 42], marktkraam: [46, 90], toeristengids: [50, 90], hooien: [18, 36], melken: [14, 30], fruitplukken: [8, 23] };
 
 // Phone job app: every job with pay, distance and why it can't start now.
 export function getSideJobOffers(w) {
@@ -346,6 +354,7 @@ function makeCtx(job, spot, owner = 0, cw = null) {
     timeLeft: null, vehicle: null, vehicleWord: job.vehicleWord || 'je voertuig',
     data: {}, peds: [], meshes: [], vehicles: [], pub: null,
     nextRoundAt: 0, awayFor: 0, carrying: null, ended: false, flawless: true,
+    shiftLen: shiftLengthFor(job, sidejobProfiel(job.id).familie), shiftTime: 0, // G42: de dienstklok (shiftlength.js)
     msg: (text, s = 3) => w.addMessage(text, s),
     complete: (res) => completeRound(c, res),
     fail: (reason) => endShift('fail', reason, c),
@@ -369,7 +378,7 @@ function startOpVerzoek(id, slot) {
   const job = BY_ID.get(id);
   if (!job || !world) return { ok: false, reden: 'Die bijbaan kennen we niet.' };
   if (!(slot >= 1)) return { ok: false, reden: 'Alleen een gast kan een eigen baan starten.' };
-  const why = blockReason(world, slot);
+  const why = blockReason(world, slot) || nightGate(job.id, hourOfWorld(world));
   if (why) return { ok: false, reden: why };
   verzoekVan = slot;
   let ok = false;
@@ -480,13 +489,16 @@ function introLines(job) {
 // --- rounds -----------------------------------------------------------------
 
 // Het loon voor de ronde voor de loopbaan (#381): wat de bijbaan zelf betaalt, en dat keer de factor van het vak.
-function basisFor(c, base) {
+// eigen = false: the base for the fellow players, without the reputation of this player (each player's reputation is his own, #429).
+function basisFor(c, base, eigen = true) {
   const f = loonFactoren(c);
-  return Math.max(1, Math.round(base * SIDEJOB_PAY_MULT * f.niveau * f.reeks * f.extra));
+  return Math.max(1, Math.round(base * SIDEJOB_PAY_MULT * f.niveau * f.reeks * f.extra * (eigen ? f.reputatie : 1)));
 }
 // The factors of basisFor, apart, for the build-up on the receipt (loonOpbouw in sidejobbeats.js).
 function loonFactoren(c) {
-  return { niveau: 1 + SIDEJOB_LEVEL_BONUS * (c.level - 1), reeks: 1 + 0.06 * Math.min(c.streak, 10), extra: jobBonusHook.get() * beleidBijbaanfactor() };
+  let reputatie = 1;
+  try { reputatie = jobFactorNow(); } catch (e) { reputatie = 1; }
+  return { niveau: 1 + SIDEJOB_LEVEL_BONUS * (c.level - 1), reeks: 1 + 0.06 * Math.min(c.streak, 10), extra: jobBonusHook.get() * beleidBijbaanfactor() * nightBonus(c.job.id), reputatie }; // nightBonus: nachttoeslag voor een nachtklus (G42)
 }
 function payFor(c, base) {
   return Math.max(1, loopbaanLoon(vakVanBaan(c.job.id), basisFor(c, base)));
@@ -500,7 +512,7 @@ function completeRound(c, res = {}) {
   const pay = payFor(c, base);
   // kwaliteitsronde 0.70 (#1460): the build-up of the pay for the receipt, with the streak as it was for this round (before c.streak++)
   const fac = loonFactoren(c), zonderVak = basisFor(c, base);
-  const opbouw = loonOpbouw({ klus: base * SIDEJOB_PAY_MULT, niveau: fac.niveau, reeks: fac.reeks, vak: zonderVak > 0 ? pay / zonderVak : 1, extra: fac.extra });
+  const opbouw = loonOpbouw({ klus: base * SIDEJOB_PAY_MULT, niveau: fac.niveau, reeks: fac.reeks, vak: zonderVak > 0 ? pay / zonderVak : 1, extra: fac.extra, reputatie: fac.reputatie });
   // game feel 22-11: a round finished well within the time pays a tempo bonus; it counts as tip, so every participant gets it like the tip
   const tempo = c.job.tempo === false ? null : tempoBonus(pay, c.timeLeft, c.timeBudget); // job.tempo false: a timetable job, being early is no virtue
   c.timeBudget = 0;
@@ -518,11 +530,12 @@ function completeRound(c, res = {}) {
   if (hostMee) { noteMoney('Bijbaantjes'); world.money += total; }
   // samen spelen: een baan met samen-regels (coopbijbaan.js) betaalt elke meespeler het volle bedrag (#452); een andere baan deelt zoals eerst (#365).
   // De gast verdient volgens zijn eigen niveau (#381): hij krijgt de basis en past zijn eigen loonfactor toe. De groepsbonus zit in de basis.
-  const deelBasis = metGroepsbonus(basisFor(c, base) + tip, aantal);
+  const deelBasis = metGroepsbonus(basisFor(c, base, false) + tip, aantal);
   // res.coopSlots (bus en lijn): wie echt aan boord zat; een regel met betaaltZelf betaalt alleen die meespelers (S4b, #1481)
   const gedeeld = world.coopBijbaanBeloning ? world.coopBijbaanBeloning(c.job.id, deelBasis, vak, xp, c.round, owner, Array.isArray(res.coopSlots) ? res.coopSlots : null) : false;
   if (!gedeeld && host && world.coopDeel) world.coopDeel(total, Array.isArray(res.coopSlots) ? { ...loopbaanDeel(vak, deelBasis, xp), slots: res.coopSlots } : loopbaanDeel(vak, deelBasis, xp));
   if (hostMee) loopbaanTel(world, vak, { n: 1, xp, uniek: c.job.id });
+  if (hostMee) { try { recordJobDone(world); } catch (e) { devWarn('g38', e); /* de naam is bonus: het loon staat al */ } }
   c.earned += total;
   c.streak++;
   c.round++;
@@ -630,19 +643,19 @@ function endShift(kind, reason = '', c2 = null) {
   if (owner === 0) {
     const best = rec(job.id).bestStreak;
     if (kind !== 'dead') {
-      const title = kind === 'fail' ? 'KLUS MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : 'DIENST VOORBIJ';
+      const title = kind === 'fail' ? 'KLUS MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : kind === 'done' ? 'DIENST ZIT EROP' : 'DIENST VOORBIJ';
       const stats = [['Klussen', String(c.round)], ['Verdiend', euro(c.earned)], ['Beste reeks', String(best)]];
       const slot = eindregel(job.id, { kind, streak: c.streak, rondes: c.round }); // AAA bijbanen: een slotregel die bij de lijn past
-      showBanner({ kind: kind === 'quit' ? 'pass' : 'fail', title, reason: `${job.name}: ${pretty}${slot ? `. ${slot}` : ''}`, reward: 0, stats, dienst: true }); // een lichte kaart, niet "Missie mislukt" (bigmoment.js)
+      showBanner({ kind: kind === 'quit' || kind === 'done' ? 'pass' : 'fail', title, reason: `${job.name}: ${pretty}${slot ? `. ${slot}` : ''}`, reward: 0, stats, dienst: true }); // een lichte kaart, niet "Missie mislukt" (bigmoment.js)
     } else if (reason) {
       world.addMessage(reason, 3);
     }
     if (c.streak > 0 && c.streak === best && best >= 3) world.addMessage(`Nieuw record bij ${job.name}: ${best} klussen op rij!`, 4);
     if (kind === 'fail' || kind === 'wanted') sayJobLine(job, 'fail');
-    else if (kind === 'quit' && c.streak > 0) sayDuoJobLine(hoofdspeler(world).character, 'end');
+    else if ((kind === 'quit' || kind === 'done') && c.streak > 0) sayDuoJobLine(hoofdspeler(world).character, 'end');
   } else {
     // de eigen dienst van een gast: het einde gaat als melding naar hem, zonder bord of stem van de host (#492)
-    const title = kind === 'fail' ? 'Klus mislukt' : kind === 'wanted' ? 'Dienst gestaakt' : 'Dienst voorbij';
+    const title = kind === 'fail' ? 'Klus mislukt' : kind === 'wanted' ? 'Dienst gestaakt' : kind === 'done' ? 'Dienst zit erop' : 'Dienst voorbij';
     c.world.addMessage(`${title}: ${job.name}${pretty ? `. ${pretty}` : ''}`, 4);
   }
   try { job.stop(c); } catch (e) { console.error(e); }
@@ -720,6 +733,9 @@ function updateContext(dt, w, c) {
       }
     }
     if (c.aaaKaart && !isCinematicActive()) toonRegelkaart(w, c.aaaKaart, dt); // na het intro, nooit eroverheen
+    // G42 (#1460): de dienstklok loopt niet tijdens een scène; is de tijd op, dan eindigt de dienst na de lopende klus (verdiend blijft verdiend)
+    if (c.shiftLen && !isCinematicActive()) c.shiftTime += dt;
+    if (shiftState(c.shiftTime, c.shiftLen, c.betweenRounds).end) { endShift('done', `de dienst zit erop: ${c.round} ${c.round === 1 ? 'klus' : 'klussen'} gedaan`, c); return; }
     if (c.betweenRounds) {
       if (w.time >= c.nextRoundAt) { c.betweenRounds = false; c.job.round(c); }
     } else {
@@ -751,7 +767,7 @@ function forgiveAccident(c, w) {
   w.money -= fine;
   w.wanted = 0;
   w.addMessage(`Aanrijding! De baas sust het met de politie${reeksVoor > 0 ? `, maar ${aanrijdingReeksTekst(reeksVoor, c.streak)}` : ''}${fine ? ` en het kost je €${fine}` : ''}.`, 4);
-  if (w.phoneNotifications) w.phoneNotifications.push({ text: ACCIDENT_LINES[(c.accidents - 1) % ACCIDENT_LINES.length], duration: 4 });
+  if (w.phoneNotifications) w.phoneNotifications.push({ text: ACCIDENT_LINES[(c.accidents - 1) % ACCIDENT_LINES.length], duration: 4, direct: true }); // G41: de baas reageert meteen
   return true;
 }
 
@@ -941,7 +957,7 @@ function publish() {
 function vulStand(p, c) {
   p.active = !!c;
   if (!c) {
-    p.id = null; p.label = ''; p.marker = null; p.dots = []; p.progress = ''; p.timeLeft = null; p.goal = null; p.bus = null; p.help = false;
+    p.id = null; p.label = ''; p.marker = null; p.dots = []; p.progress = ''; p.timeLeft = null; p.goal = null; p.bus = null; p.help = false; p.shiftLeft = null;
     return;
   }
   let v = {};
@@ -962,10 +978,15 @@ function vulStand(p, c) {
   p.goal = v.goal || null;
   p.bus = v.bus || null;
   p.help = !!v.help;
+  // G42: hoe lang de dienst nog duurt, achter de voortgang ("dienst nog 3:20", daarna "laatste klus")
+  const st = shiftState(c.shiftTime, c.shiftLen, false);
+  p.shiftLeft = st.left;
+  const staart = shiftTail(st);
+  if (staart) p.progress = p.progress ? `${p.progress} · ${staart}` : staart;
   if (c.betweenRounds) {
     p.marker = null;
     p.dots = [];
-    p.progress = `Klus ${c.round} klaar · reeks ${c.streak}`;
+    p.progress = `Klus ${c.round} klaar · reeks ${c.streak}${staart ? ` · ${staart}` : ''}`;
     p.goal = { label: 'Even wachten', desc: 'De volgende klus komt eraan' };
     return;
   }

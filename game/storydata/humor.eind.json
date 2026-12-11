@@ -58,33 +58,6 @@
   {
    "label": "humor-review",
    "sensitive": false,
-   "chosen": 2,
-   "id": "HE-03",
-   "scene": "F3",
-   "speaker": "TAMMO",
-   "context": "Oma's keuken, Oma Trijntje (Gronings) en Beppe (Fries) kijken elkaar aan als een grensgeschil. Tessa noemt Tammo, die van beide oma's is, de verzoening.",
-   "shot": "totaal van de keuken, dan inzet op Tammo tussen de twee fornuizen",
-   "variants": [
-    "Ik ben het compromis.",
-    "Ik ben de onderhandeling. Ze zijn nog bezig.",
-    "Ik ben het niemandsland. Met soep.",
-    "Ik ben waar ze elkaar ontmoeten. Dat is een goede plek."
-   ],
-   "neutral": "Ik ben van allebei.",
-   "panel": {
-    "votes": [
-     1,
-     2,
-     3
-    ],
-    "reason": "Niemandsland met soep: een grens met een pan.",
-    "certainty": "laag",
-    "tiebreak": 2
-   }
-  },
-  {
-   "label": "humor-review",
-   "sensitive": false,
    "chosen": 0,
    "id": "HE-04",
    "scene": "F4",

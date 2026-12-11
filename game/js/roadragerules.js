@@ -54,12 +54,15 @@ export const RAGE_WEAPONS = [
   { key: 'waterpistool', weight: 2 },
 ];
 
-// Hoe een gevallen ding heet en wat het geeft bij het oppakken.
+// Hoe een gevallen ding heet en wat het geeft bij het oppakken. Achteraan toevoegen: de volgorde is het nummer in Samen spelen (policedrop.js).
+// unit: wat er bij komt; full: hoe de voorraad heet als hij vol zit (het dienstpistool vult de patronen van elk pistool).
 export const DROP_INFO = {
   klomp: { name: 'klomp', melee: true },
   bezem: { name: 'bezem', melee: true },
   fietspomp: { name: 'fietspomp', melee: true },
-  waterpistool: { name: 'waterpistool', melee: false, ammo: 30, cap: 600 },
+  waterpistool: { name: 'waterpistool', melee: false, ammo: 30, cap: 600, unit: 'water' },
+  // besluit eigenaar 11-12: een neergeslagen agent laat zijn dienstpistool vallen (policedrop.js); oppakken kost een ster
+  pistol: { name: 'dienstpistool', melee: false, ammo: 12, cap: 250, unit: 'patronen', full: 'pistool', slot: 2 },
 };
 
 export const levelOf = (name) => (name in RAGE_LEVELS ? RAGE_LEVELS[name] : RAGE_LEVELS.normaal);
@@ -126,9 +129,9 @@ export function pickupPlan(key, owned = 0) {
     if (owned > 0) return { ok: false, ammo: owned, msg: `Een ${info.name} heb je al.` };
     return { ok: true, ammo: 1, msg: `Je pakt de ${info.name} op. Toets 1 om te wisselen.` };
   }
-  if (owned >= info.cap) return { ok: false, ammo: owned, msg: `Je ${info.name} zit al vol.` };
+  if (owned >= info.cap) return { ok: false, ammo: owned, msg: `Je ${info.full || info.name} zit al vol.` };
   const ammo = Math.min(info.cap, owned + info.ammo);
-  return { ok: true, ammo, msg: owned > 0 ? `Je pakt een ${info.name} op: +${ammo - owned} water.` : `Je pakt een ${info.name} op. Toets 2 om te wisselen.` };
+  return { ok: true, ammo, msg: owned > 0 ? `Je pakt een ${info.name} op: +${ammo - owned} ${info.unit || 'erbij'}.` : `Je pakt een ${info.name} op. Toets ${info.slot || 2} om te wisselen.` };
 }
 
 export const dropLabel = (key) => (DROP_INFO[key] ? `${DROP_INFO[key].name[0].toUpperCase()}${DROP_INFO[key].name.slice(1)} oppakken` : 'Oppakken');

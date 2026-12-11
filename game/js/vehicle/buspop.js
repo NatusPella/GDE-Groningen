@@ -22,6 +22,21 @@ let liveBussen = null;
 export function setLiveBussen(src) { liveBussen = src || null; }
 export function getLiveBussen() { return liveBussen; }
 const LIVE_HOEK_MAX = Math.PI / 2;
+const LIVE_NABIJ_MAX = 6;          // live bussen per beurt rond de speler (overnemen of verschijnen)
+export const OVERNEEM_M = 300;     // m langs de lijn: zo ver mag een bus van de eigen dienst van de echte bus af staan om hem over te nemen
+
+// Een bus van de eigen dienst die deze echte bus kan worden: zelfde lijn, zelfde richting, niet al live, niet van de speler of
+// een missie, binnen OVERNEEM_M langs de lijn. De dichtstbijzijnde, of null. Puur (ook voor de test).
+export function overTeNemen(vehicles, lb, maxM = OVERNEEM_M) {
+  let best = null, bestD = maxM;
+  for (const q of vehicles) {
+    if (!q.isBus || q.wrecked || q.driver === 'player' || q.missionCar || q.liveId != null || !q.busRun) continue;
+    if (q.busRun.line !== lb.line || q.busRun.dir !== lb.dir || q.rideLine) continue;
+    const d = Math.abs(projectOnLine(lb.line, q.x, q.y).s - lb.s);
+    if (d < bestD) { bestD = d; best = q; }
+  }
+  return best;
+}
 
 // Het dichtstbijzijnde punt op een weg waar de bus van deze lijn mag rijden (#322), of null.
 // nearestRoadPoint pakt de dichtstbijzijnde weg, en dat is naast een lijn vaak een smal parallel straatje.
@@ -70,7 +85,7 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
   const line = near[0] || null;
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
-    // F3r (#1460): een missiebus (Wubbo in de colonne van M23) is geen lijnbus; hij verdween zodra hij 63 m van je af reed bij een buslijn
+    // F3r (#1460): een missiebus (Edzo in de colonne van M23) is geen lijnbus; hij verdween zodra hij 63 m van je af reed bij een buslijn
     if (!v.isBus || v.driver === 'player' || v.missionCar) continue;
     // buses spawned before the line data had loaded (or before the player came near a line) have no line:
     // out of sight they make room for the line's own buses (#160), else they fill the quota for ever
@@ -83,20 +98,27 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
   let count = 0;
   for (const v of vehicles) if (v.isBus && !v.wrecked && v.driver !== 'player' && (!line || v.busRun)) count++;
 
-  // live bussen (#395): een echte bus op een eigen lijn, binnen bereik van de speler en nog niet in de wereld, rijdt mee
+  // live bussen (#395, #922): een echte bus op een eigen lijn, binnen bereik van de speler en nog niet in de wereld, rijdt mee.
+  // Eerst overnemen: rijdt er al een bus van de eigen dienst op dezelfde lijn en in dezelfde richting in de buurt van de echte
+  // bus, dan wordt die de live bus (hij haalt de echte plek vloeiend in, vehicle/traffic.js). Zo verschijnt of verdwijnt er
+  // niets in beeld als de bron terugkomt. Anders verschijnt hij buiten beeld in de ring [spawnMin, spawnMax].
   if (line && liveBussen) {
-    for (const lb of liveBussen.kandidaten(player.x, player.y, spawnMin, spawnMax)) {
-      if (count >= target + 2 || vehicles.some((q) => q.liveId === lb.id)) continue;
+    for (const lb of liveBussen.kandidaten(player.x, player.y, 0, despawnDist, LIVE_NABIJ_MAX)) {
+      if (vehicles.some((q) => q.liveId === lb.id)) continue;
+      const over = overTeNemen(vehicles, lb);
+      if (over) { over.liveId = lb.id; continue; }
+      if (lb.d < spawnMin || lb.d > spawnMax || count >= target + 2) continue;
       const rp = busSpawnPoint(map, lb.line, lb.x, lb.y);
       if (!rp) continue;
-      // De echte bus is de waarheid: staat er een bus van de eigen dienst op dezelfde plek, dan gaat die
-      // weg in plaats van de live bus. Anders komt een live bus nooit in beeld als er net een dienstbus
-      // staat — dat gebeurde in de test de helft van de tijd (#332).
+      // De echte bus is de waarheid: staat er een bus van de eigen dienst (een andere lijn of zonder lijn) op dezelfde plek,
+      // dan gaat die weg in plaats van de live bus, maar alleen buiten beeld (nooit een bus die voor je ogen verdwijnt).
+      // Anders kwam een live bus nooit in beeld als er net een dienstbus stond (#332).
       let spotBus = null;
       for (const q of vehicles) {
         if (!q.isBus || q.wrecked || q.driver === 'player' || q.liveId != null) continue;
         if (Math.hypot(q.x - lb.x, q.y - lb.y) < 24 && (!spotBus || Math.hypot(q.x - lb.x, q.y - lb.y) < Math.hypot(spotBus.x - lb.x, spotBus.y - lb.y))) spotBus = q;
       }
+      if (spotBus && host.spawnWouldPop(world, spotBus)) continue;
       // al een andere bus van deze lijn hier: geen live bus, en de dienstbus blijft staan (eerst controleren, daarna pas weghalen)
       if (lijnBezet(vehicles.filter((q) => q !== spotBus), lb.line, projectOnLine(lb.line, rp.x, rp.y).s, lb.dir)) continue;
       if (spotBus) { vehicles.splice(vehicles.indexOf(spotBus), 1); count = Math.max(0, count - 1); }

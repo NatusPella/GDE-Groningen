@@ -594,6 +594,14 @@ export function kaderVulling(c, p, foot, { aspect = 16 / 9, achtergrond = false 
 }
 // Een shot dat bewust op een prop staat (insert, of zijn look/target noemt de prop)
 const shotOpProp = (sh, pid) => !!sh && (sh.shot === 'insert' || [sh.look, sh.target, sh.at].some((v) => typeof v === 'string' && new RegExp(`(^|[:,])${pid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[,@])`).test(v)));
+// Een shot op een figuur die verborgen in een voertuig-prop meerijdt (cast/duo met `road: <prop>`, bv. de stemmen in de cabine van
+// Berends bakkie in M21.intro; in de gecompileerde def staan cast en duo samen onder actors): de prop is dan het onderwerp zelf, niet
+// iets dat ervoor staat (#1146)
+const shotOpInzittende = (unit, sh, pid) => {
+  if (!sh || typeof sh.target !== 'string') return false;
+  const actor = ((unit.def || {}).actors || {})[sh.target];
+  return !!actor && actor.road === pid;
+};
 
 export function checkRegie(unit) {
   const out = [];
@@ -653,7 +661,7 @@ export function checkRegie(unit) {
         const f = p.visible !== false && foot(p.kind);
         if (!f || gemeld.has(`${sh.idx}|${pid}`)) continue;
         if (inDoos(p, f, c.position.x, c.position.y, c.position.z, 0.02)) { gemeld.add(`${sh.idx}|${pid}`); out.push(vondst(unit, 'CS-C12', `de camera staat in ${pid} (${p.kind}) in shot ${sh.idx}`, { t: sh.t0 })); continue; }
-        if (shotOpProp(defShots[sh.idx], pid)) continue;
+        if (shotOpProp(defShots[sh.idx], pid) || shotOpInzittende(unit, (unit.scene.shots || [])[sh.idx], pid)) continue;
         const vul = kaderVulling(c, p, f), achter = vul > D.objectVulling ? 0 : kaderVulling(c, p, f, { achtergrond: true });
         if (vul > D.objectVulling) { gemeld.add(`${sh.idx}|${pid}`); out.push(vondst(unit, 'CS-C12', `${pid} (${p.kind}) staat voor het onderwerp en vult ${Math.round(Math.min(1, vul) * 100)}% van het kader in shot ${sh.idx} (de camera staat erachter of ertegenaan)`, { t: sh.t0 })); }
         else if (achter > D.achtergrondVulling) { gemeld.add(`${sh.idx}|${pid}`); out.push(vondst(unit, 'CS-C12', `${pid} (${p.kind}) vult als achtergrond ${Math.round(achter * 100)}% van het kader in shot ${sh.idx} (een muur van ${p.kind}: kies een ander standpunt)`, { t: sh.t0 })); }

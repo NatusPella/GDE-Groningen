@@ -61,6 +61,11 @@ export const MONEY_SHOW = 4;
 export const BAR_SHOW = 4;
 export const WEAPON_SHOW = 4;
 export const PLACE_SHOW = 4;
+// #995 (besluit eigenaar 11-12, "HUD bij behoefte"): de wantedkaart rechtsboven komt bij een verandering (een ster erbij of
+// eraf, achtervolging of zoeken) en staat dan WANTED_SHOW s; de sterren op de minimap blijven er zolang je gezocht wordt.
+// Opent of sluit je de kaart of het pauzemenu, dan staan geld en wanted PEEK_SHOW s in beeld (even kijken hoe je ervoor staat).
+export const WANTED_SHOW = 5;
+export const PEEK_SHOW = 4;
 // #975: een radiomelding met titel, artiest en zender was na vier seconden weg; te kort om
 // te lezen. De leestijd groeit mee met de tekst en heeft een ruime ondergrens.
 export const NP_MIN = 6.5;
@@ -227,7 +232,7 @@ export function bubbleTransform(x, y) {
 
 // What shows now. s: the situation (all optional):
 //   mode, hidden, banner, busy, dialogue, idle, wake,
-//   wanted, wantedAgo, moneyAgo, moneySign (+1/-1), nearShop, moneyHeld,
+//   wanted, wantedAgo, peekAgo, moneyAgo, moneySign (+1/-1), nearShop, moneyHeld,
 //   armed, fighting, weaponAgo, hpFull, hpAgo, hpLow, stamFull, stamAgo,
 //   inVehicle, vehFull, vehAgo,
 //   timer, gps, place, specialDay, timeGoal,
@@ -237,13 +242,15 @@ export function decideHud(s = {}) {
   const mode = HUD_MODES.includes(s.mode) ? s.mode : 'slim';
   const show = {
     cardA: false, timer: false, gps: false, place: false, stars: false, money: false, weapon: false, clock: false,
-    cardE: false, minimap: false, street: false, bars: false, vehicle: false, keys: false, objective: false, subtitle: false,
+    cardE: false, minimap: false, street: false, bars: false, vehicle: false, keys: false, objective: false, subtitle: false, search: false,
   };
   const out = { show, big: { clock: false }, dimObjective: false, dimAll: !!s.banner, count: 0, mode };
   if (s.hidden) return out;
   const wanted = (s.wanted | 0) > 0;
   const busy = !!s.busy;
   const p0Card = s.cardA != null && s.cardA <= P0;
+  // #995: de zoekbalk (hoe ver je uit het zoekgebied bent) hoort bij de minimapsterren: hij staat er zolang je gezocht wordt
+  show.search = wanted;
 
   if (mode === 'minimaal') {
     show.stars = wanted;
@@ -276,10 +283,12 @@ export function decideHud(s = {}) {
   // the place name: only when B has nothing else, never under a mission timer, not while busy
   show.place = !!s.place && !show.timer && !show.gps && !busy;
   // #1080: één wanted-weergave; de sterren staan er alleen bij 1 ster of meer, ook in Alles (geen lege rij bij 0)
-  show.stars = wanted;
+  // #995: bij behoefte alleen vlak na een verandering of bij het openen of sluiten van de kaart of het pauzemenu; de minimap houdt de sterren
+  const peek = (s.peekAgo ?? Infinity) < PEEK_SHOW;
+  show.stars = wanted && (all || (s.wantedAgo ?? Infinity) < WANTED_SHOW || peek);
   const moneyRecent = (s.moneyAgo ?? Infinity) < MONEY_SHOW;
   // money coming in is P3: it waits out a busy moment (the caller holds it)
-  show.money = all || ((moneyRecent || !!s.nearShop) && !busy && !s.moneyHeld);
+  show.money = all || ((moneyRecent || peek || !!s.nearShop) && !busy && !s.moneyHeld);
   // het wapen komt bij een wissel of nieuwe munitie, en zolang je de vuurknop vasthoudt (fighting)
   show.weapon = all || (s.weaponAgo ?? Infinity) < WEAPON_SHOW || !!s.fighting;
   show.clock = all || !busy;

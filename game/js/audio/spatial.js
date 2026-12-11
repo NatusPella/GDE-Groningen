@@ -13,8 +13,10 @@ export function setSpatialHost(h) { host = h; }
 
 // World (x, y) maps to three/WebAudio (x, z); the listener follows the 3D
 // camera, so the same right-handed frame is shared by picture and sound.
-const listenerPos = { x: 0, y: 0, z: 0 };
-const listenerVel = { x: 0, y: 0 };
+// Eén luisteraar voor alles: audio.js leest dezelfde objecten (G46: audio.js had sinds #497 een eigen kopie die nooit bewoog, waardoor de
+// kroegmuziek, de fietsspeakers en de Doppler van sirenes rekenden alsof de luisteraar in de oorsprong stond).
+export const listenerPos = { x: 0, y: 0, z: 0 };
+export const listenerVel = { x: 0, y: 0 };
 
 export function makePanner({ ref = 5, rolloff = 1, model = 'HRTF', maxDist = MAX_DISTANCE } = {}) {
   const p = host.ctx().createPanner();

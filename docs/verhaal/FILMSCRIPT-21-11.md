@@ -31,7 +31,7 @@ De hoofdstukken zijn de indeling van het verhaal (bijbel 28-11): geen aktes, gee
 | H11 Het recept | Oma Trijntjes kamer aan de Noorderhaven: een foto uit 1953 en een lijstje met vijf namen. | Wat draag je al de hele zomer zonder het te weten? | Het vet van Grunn en het recept van Oma: "Wat jullie de hele zomer droegen, is mijn recept." | Mem appt Tessa voor het eerst en Tessa houdt het voor zich; Jelle stempelt de inschrijving voor de Snackprijs met een kleine zucht. | Ze zijn ingeschreven; zonder wagen vervalt het. | M07, M08, h11-mem, h11-inschrijving |
 | H12 De bal | Het museum: de Gouden Eierbal onder een doek, mevrouw Hoving met haar koffer. | Mag je iets pakken om het te beschermen? | Wie de bal bewaart, tekent de uitslag; Henk bouwt het plan, Tammo houdt de ladder en Tessa de plattegrond. | De kraak: de vitrine is al leeg, "Tige tank! – J." | Ze staan op de camera en Jelle heeft de bal echt. | h12-hoving, M04, h12-henk, M06 |
 | H13 De provincie rond | Het skûtsje van Jelle op het Reitdiep, daarna de haven en de dijk. | Wat doe je tegen iemand die alles met papier regelt? | Containers, een deurwaarder en een envelop: Jelles papier in actie. | De kermis in Winschoten: de kus in de botsauto wordt onderbroken, Jelle komt met een brief in drievoud. | Beppe's bankje: "Zeg het niet te laat, jonge." | M11, M13, K3, M14, J2, W2, h13-bankje, T3, M16 |
-| H14 Zuidwaarts | Wubbo en elf bruggen, één ritme. | Wat doe je met bewijs dat niemand wil horen? | Het logboek van Wiebelwerk: Jelle had de bal al voor de kraak. | Het Beleg van Bourtange: Mem neemt de bal van Jelle af, "Ja, mem." | Het perron in Veendam: een minuut te laat, een kaartje van een koe, een raamgebaar, geen ruzie. | M17, M18, J5, M19, h14-perron, T4, M20, M21 |
+| H14 Zuidwaarts | Edzo en elf bruggen, één ritme. | Wat doe je met bewijs dat niemand wil horen? | Het logboek van Wiebelwerk: Jelle had de bal al voor de kraak. | Het Beleg van Bourtange: Mem neemt de bal van Jelle af, "Ja, mem." | Het perron in Veendam: een minuut te laat, een kaartje van een koe, een raamgebaar, geen ruzie. | M17, M18, J5, M19, h14-perron, T4, M20, M21 |
 | H15 De wagen | Een wagen langs een zandweg bij Zuidhorn. | Durf je te bouwen wat je niet durft te zeggen? | Het luik in de Escapade: Tam & Tes, "Eén koekje". | Tessa koopt het horloge van opa stiekem terug; Jelle schrijft aan de heer en mevrouw Wierenga-Mulder. | De eerste bak in Hoogkerk; Beppe heeft een jas gekocht voor een feest. | F1, M22, h15-horloge, h15-jas, h15-brief, F2 |
 | H16 Het Ontzet | De colonne rijdt naar de Grote Markt, met iedereen die ze hielpen. | Wie krijgt de eer voor een recept van zeventig jaar geleden? | Het bod viel tegen, Jelles vlag hangt aan d'Olle Grieze en de proefronde met alle vijf. | Jelles eigen Verordening Eerste Aanvraag: Oma Trijntje erkent Mem hardop, zijn zonnebril gaat af en de standplaats is van de twee oma's; De Gerda komt op de kaart. | De stille scène aan de Noorderhaven (het horloge, de handschoen, de vijf woorden, de koeienbel), het afscheid van Beppe in Oudwoude, de aftiteling en een brief op de mat. | M23, M24, M25, M26, F3, F4, F5, h16-oudwoude, E |
 
@@ -44,7 +44,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Akte 1: Moi, Grunn | D'Olle Grieze bij zonsopgang; een keukentafel met een bierviltje en een huurbrief. | Wat doe je met je leven als je net bent afgestudeerd, en raak je elkaar kwijt? | De bank zegt nee; een wedstrijd en een standplaats zijn de enige weg. | Het Loket: Jelle koopt de rij en de standplaatsen. | Ze besluiten de Gouden Eierbal eerst te pakken, "dan liever wij". | De vitrine is leeg: "Tige tank! – J." | De kraak in het museum (drie minuten zonder camera). | De lege vitrine op het kussen; Jelle is een stap voor. |
 | Akte 2: Het Noorden is groot | Oma Trijntjes keuken aan de Noorderhaven. | Hoe win je eerlijk als de ander alles opkoopt? | Oma Trijntje: het recept van 1953 met vijf ingrediënten van vijf vrienden. | Tessa de boerendochter: haar kennis haalt het recept binnen. | De zandplaat onder de sterren: een lange blik. | Jelle koopt de eieren, het zout en het vet; het recept lijkt verloren. | De sloot: Jelle laat zijn hart zien ("Mem wil niks. Daarom doe ik het"). | Dijkstra's belletje: het koopboek is de haak. |
 | Akte 3: Aan de Eems | Jelle legt zijn koopboek zelf uit (radio, ballon). | Kun je een tegenstander stoppen die alles koopt? | Het koopboek: acht plakjes, "Foar mem" met een hartje. | Lammerts havenkantoor: hun eerste eigen stek. | De dijk: een race, een "Moi... Moi". | De jury lijkt gekocht. | De kermis en de kus in de botsauto, daarna alsof er niets was. | Durk verklapt dat Jelle met de bal naar Veendam rijdt. |
-| Akte 4: Zuidwaarts | Wubbo en elf bruggen, één ritme. | Wat doe je als je bewijs hebt dat niemand wil horen? | Het logboek: Jelle had de bal vier dagen voor de kraak al. | Berend legt de juryregel uit; de vrienden van Oma twijfelen. | Mem neemt de bal van Jelle af in de kruitkelder (de beste onthulling van het spel) | Een misverstand tussen de twee: hij zwijgt, zij zwijgt (zoet, geen drama), de auto staat op een trein. | De auto terughalen, solo, en de vrienden bijeenhouden. | Beiden onderweg naar Tinus' schuur: weer samen. |
+| Akte 4: Zuidwaarts | Edzo en elf bruggen, één ritme. | Wat doe je als je bewijs hebt dat niemand wil horen? | Het logboek: Jelle had de bal vier dagen voor de kraak al. | Berend legt de juryregel uit; de vrienden van Oma twijfelen. | Mem neemt de bal van Jelle af in de kruitkelder (de beste onthulling van het spel) | Een misverstand tussen de twee: hij zwijgt, zij zwijgt (zoet, geen drama), de auto staat op een trein. | De auto terughalen, solo, en de vrienden bijeenhouden. | Beiden onderweg naar Tinus' schuur: weer samen. |
 | Akte 5: Ontzet | De schuur van Tinus: de knuffel en het luik in de Escapade. | Durf je te zeggen wat je wilt? | Het luik zit erin: dit is de snackwagen. | De colonne van Oma's vrienden rijdt mee. | De rekening van Jelle: hij is bang. | Jelle laat zich bij de notaris inschrijven. | Het Ontzet: de beste eierbal, Jelles eigen vergunning, de vijf woorden en de kus. | De rij loopt tot de Korenbeurs; een foto, een bord. |
 | Deel 4: Nazomer | Willemien in Loppersum. | Wat doe je met wat je hebt? | Willemien is vaste klant en vraagt hulp bij haar verbouwing. | Het proefbeleg in Bourtange: Berend wint en vindt dat verkeerd. | Dansen op het erf: "Voor de grip". | n.v.t. (warm en stil) | De uitnodiging voor de open wereld (M30). | Wat nu: de wagen groeit, de wereld staat open. |
 
@@ -528,6 +528,15 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **O3** BUITEN – STAD, RINGWEG – NACHT · Eerlijk winnen · overgangsscène (BRIDGES)
   - laat in de nacht. De Escapade rijdt zonder haast door een lege straat. Tammo stuurt, Tessa kijkt voor zich uit.
   - praat: Tessa, Tammo
+
+**Sequentie h16-oudwoude: Afscheid van Beppe** (activiteit; speler-protagonist Tammo)
+
+- **h16-oudwoude** BUITEN – OUDWOUDE, DE BEGRAAFPLAATS – MIDDAG · Afscheid van Beppe · cutscene of gespeeld in de missie
+  - alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen 
+  - praat: Tante Aaltje, Oma Trijntje, Beppe, Tessa, Tammo
+- **h16-oudwoude.2** BINNEN – STAD, PADDEPOEL, DE FLAT – AVOND · Na de aftiteling: post · cutscene of gespeeld in de missie
+  - scène na de aftiteling. De flat in Paddepoel, avond. Een brief valt op de mat. Tammo en Tessa staan er al, de duif zit op de galerij voor de deur.
+  - praat: Jelle Terpstra, Mem Terpstra, Tessa, Tammo
 
 ### Akte 2: Het Noorden is groot
 
@@ -1566,8 +1575,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h13-bankje: Beppe's bankje** (activiteit; speler-protagonist Tammo)
 
 - **h13-bankje** BUITEN – WESTERKWARTIER, BEPPE'S TUIN – MIDDAG · Beppe's bankje · cutscene of gespeeld in de missie
-  - late middag in Beppe's tuin aan de westrand. Op een houten bankje onder de appelboom zit Beppe met een kop thee. Tessa loopt naar de duiventil. Tammo blijft bij de bank staan.
-  - praat: Beppe, Tammo
+  - late middag in Beppe's tuin aan de westrand, een paar dagen na Oudwoude. Op het houten bankje onder de appelboom staat een kop thee die Tessa heeft gezet, uit Beppe's pot. Tammo zit op het bankje. Tessa loopt naar de dui
+  - praat: Tessa, Tammo
 
 **Sequentie T3: De trein naar Winschoten** (activiteit; speler-protagonist Tammo)
 
@@ -1625,19 +1634,19 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie M17: Open, dicht** (missie bruggen; speler-protagonist Tammo)
 
 - **M17.1** BUITEN – VEENKOLONIËN, VEENDAM, OOSTERDIEP – OCHTEND · Open, dicht: intro · cutscene of gespeeld in de missie
-  - maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: WUBBO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.
-  - praat: Wubbo, Tammo, Tessa
+  - maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: EDZO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.
+  - praat: Edzo, Tammo, Tessa
 - **M17.2** BUITEN – VEENKOLONIËN, OOSTERDIEP – DAG · Open, dicht: de fanfare weg · cutscene of gespeeld in de missie
   - halverwege valt de muziek weg. Op de oever loopt de fanfare in optocht naar een zwarte trekker-limo.
-  - praat: Wubbo, Jelle Terpstra, Tessa, Tammo
+  - praat: Edzo, Jelle Terpstra, Tessa, Tammo
 - **M17.3** BUITEN – VEENKOLONIËN, VEENDAM, BRUG ELF – DAG · Open, dicht: outro · cutscene of gespeeld in de missie
   - aan de overkant van brug elf staat de limo. De brug is dicht. Op de achterbank staat een gouden koffer.
-  - praat: Tammo, Wubbo, Jelle Terpstra, Tessa
+  - praat: Tammo, Edzo, Jelle Terpstra, Tessa
 - **M17.5** BINNEN – VEENKOLONIËN, VEENDAM, BRUG ELF – DAG · Open, dicht: de frituur onder brug elf · cutscene of gespeeld in de missie
   - onder brug elf staat een kleine frituurwagen met een luik. Een vrouw van zeventig in een schort schept friet in een puntzak. Naamkaart: STIEN.
   - praat: Stien, Tessa, Tammo
 - **M17.4** BUITEN – VEENKOLONIËN, VEENDAM – DAG · Open, dicht: herhaling · replay
-  - praat: Wubbo
+  - praat: Edzo
 
 **Sequentie h14y-brug: Een dienst aan het Damsterdiep** (activiteit; speler-protagonist Tammo)
 
@@ -1813,13 +1822,13 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h15y-geld: Geld voor Henk** (activiteit; speler-protagonist Tammo)
 
 
-**Sequentie h15-jas: Een nieuwe jas** (activiteit; speler-protagonist Tammo)
+**Sequentie h15-jas: Beppe's soeppan** (activiteit; speler-protagonist Tammo)
 
-- **h15-jas** BUITEN – WESTERKWARTIER, BEPPE'S TUIN – MIDDAG · Een nieuwe jas · cutscene of gespeeld in de missie
-  - middag in Beppe's tuin. Tessa staat verderop bij de duiven, buiten gehoor. Beppe draagt een donkerblauwe jas met een knoopje te veel. Ze draait er langzaam in rond.
-  - praat: Beppe, Tammo
+- **h15-jas** BINNEN – WESTERKWARTIER, BEPPE'S TUIN – MIDDAG · Beppe's soeppan · cutscene of gespeeld in de missie
+  - middag in Beppe's tuin. Tante Aaltje ruimt het huis op; in haar armen draagt ze de grote soeppan van Beppe, met het deksel erop. Tessa staat verderop bij de duiven, buiten gehoor.
+  - praat: Tante Aaltje, Tammo, Tessa
 
-**Sequentie h15y-stoelen: Stoelen voor Beppe** (activiteit; speler-protagonist Tammo)
+**Sequentie h15y-stoelen: Stoelen voor het feest** (activiteit; speler-protagonist Tammo)
 
 
 **Sequentie h15-brief: Post voor de heer en mevrouw** (activiteit; speler-protagonist Tammo)
@@ -1868,17 +1877,17 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 - **M23.1** BINNEN – WESTERKWARTIER, TINUS' SCHUUR, VERTREK – OCHTEND · De colonne: intro · cutscene of gespeeld in de missie
   - donderdag 27 augustus, ochtend. Alle vrienden van Oma staan met hun voertuigen: een scooter, een bus, een trekker, een bakkie, een aanhanger met een rubberboot. Gameplay: één colonne naar de Grote Markt; de groep bij elk
-  - praat: Mem Terpstra, Tessa, Geesje, Wubbo, Tinus, Kapitein Klaas, Berend Bos
+  - praat: Mem Terpstra, Tessa, Geesje, Edzo, Tinus, Kapitein Klaas, Berend Bos
 - **M23.2** BINNEN – WESTERKWARTIER, ZUIDHORN NAAR ADUARD – DAG · De colonne: onderweg · cutscene of gespeeld in de missie
-  - praat: Lammert, Roelfien, Jelle Terpstra, Tessa, Wubbo, Tinus
+  - praat: Lammert, Roelfien, Jelle Terpstra, Tessa, Edzo, Tinus
 - **B5** BINNEN – WESTERKWARTIER, STAD – DAG · Autogesprek in de colonne (donderdag 27 augustus, onderweg van Zuidhorn naar Stad; samen, zonder het dieptepunt te herhalen) · autogesprek
   - praat: Tessa, Tammo
 - **M23.3** BUITEN – WESTERKWARTIER, ADUARD – DAG · De colonne: Durk en Douwe lopen over · cutscene of gespeeld in de missie
   - Durk en Douwe op één fatbike, naast de colonne.
   - praat: Durk, Douwe, Tammo
 - **M23.6** BINNEN – WESTERKWARTIER, TINUS' SCHUUR, VERTREK – DAG · De colonne: de bus rijdt naast jullie · cutscene of gespeeld in de missie
-  - afloop van de keuze voor Wubbo. De bus rijdt naast de snackwagen. Wubbo hangt uit het raam.
-  - praat: Wubbo, Tessa, Tammo
+  - afloop van de keuze voor Edzo. De bus rijdt naast de snackwagen. Edzo hangt uit het raam.
+  - praat: Edzo, Tessa, Tammo
 - **M23.7** BINNEN – WESTERKWARTIER, TINUS' SCHUUR, VERTREK – DAG · De colonne: de trekker rijdt naast jullie · cutscene of gespeeld in de missie
   - afloop van de keuze voor Tinus. De trekker ratelt naast de snackwagen.
   - praat: Tinus, Tessa, Tammo
@@ -1960,8 +1969,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - kwart voor drie. De limo rijdt weg naar de notaris. Gameplay: Tessa rijdt de snackwagen de straat in en zet hem dwars voor de limo, terwijl Tammo Berts duiven opfluit die het zicht van de chauffeur ontnemen, en de vriend
   - praat: Torenwachter, Tammo, Tessa, Duivenmelker Bert, Durk, Douwe, Jelle Terpstra
 - **M26.14** BINNEN – STAD, ROND DE OUDE BOTERINGESTRAAT – DAG · Ontzet, net als in 1672: de straten dicht, de bus · cutscene of gespeeld in de missie
-  - de colonne van donderdag komt terug. Wubbo zet de bus dwars; over de portofoon klinkt hij door de snackwagen.
-  - praat: Wubbo, Tessa, Tammo
+  - de colonne van donderdag komt terug. Edzo zet de bus dwars; over de portofoon klinkt hij door de snackwagen.
+  - praat: Edzo, Tessa, Tammo
 - **M26.15** BUITEN – STAD, ROND DE OUDE BOTERINGESTRAAT – DAG · Ontzet, net als in 1672: de straten dicht, de trekker · cutscene of gespeeld in de missie
   - Tinus trekt zijn trekker dwars voor de Gelkingestraat, midden tussen de fietsen.
   - praat: Tinus, Tessa, Tammo
@@ -2001,32 +2010,35 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - praat: Berend Bos
 - **A5.2** BUITEN – STAD – DAG · Appjes zaterdag 29 augustus (stil, geen stem) · appjes
 
-**Sequentie F3: Soep en eierbal** (activiteit; speler-protagonist Tammo)
+**Sequentie F3: Het recept op papier** (activiteit; speler-protagonist Tammo)
 
-- **F3** BINNEN – STAD, NOORDERHAVEN, OMA'S KEUKEN – MIDDAG · Soep en eierbal · cutscene of gespeeld in de missie
-  - middag, de dag na het Ontzet. Oma's keuken is te klein voor zes mensen en een pan soep. Beppe staat bij het fornuis in haar zondagse blouse, Oma Trijntje bij de friteuse, en ze kijken elkaar aan alsof het een grensgeschi
-  - praat: Oma Trijntje, Beppe, Mem Terpstra, Tammo, Tessa, Douwe, Durk
+- **F3** BUITEN – STAD, NOORDERHAVEN, OMA'S KEUKEN – MIDDAG · Het recept op papier · cutscene of gespeeld in de missie
+  - middag, de dag na het Ontzet. Oma's keuken aan de Noorderhaven. Op tafel ligt een schrift met een kaft van bruin pakpapier, een pen en een oude stempel. Mem zit aan tafel met een kop koffie en de pot mosterd. Durk en Dou
+  - praat: Oma Trijntje, Tessa, Tammo, Mem Terpstra, Douwe, Durk
 
 **Sequentie F4: Foar mem, achteraan de rij** (activiteit; speler-protagonist Tammo)
 
 - **F4** BUITEN – STAD, VISMARKT – OCHTEND · Foar mem, achteraan de rij · cutscene of gespeeld in de missie
   - ochtend. Bij de Vismarkt staat de snackwagen met TAM & TES op het luik en een rij van veertig mensen. Achteraan staat Jelle, in een gewone jas, zonder limo, met Mem aan zijn arm. Durk en Douwe houden de rij in orde. De r
-  - praat: Jelle Terpstra, Tessa, Durk, Douwe, Tammo, Mem Terpstra
+  - praat: Jelle Terpstra, Tessa, Durk, Tammo, Mem Terpstra
 
 **Sequentie F5: Een avond voor twee** (activiteit; speler-protagonist Tammo)
 
-- **F5** BUITEN – STAD, NOORDERHAVEN, DE KADE – AVOND · Een avond voor twee · cutscene of gespeeld in de missie
-  - avond, de stille scène. De wagen staat gesloten aan de kade. Aan het luik hangt de koeienbel van Oom Hindrik. Tessa en Tammo zitten op twee kratten, met een deken. Boven hen draait een duif rondjes. Het is windstil. Nauw
-  - praat: Tessa, Tammo
+- **F5** BINNEN – STAD, NOORDERHAVEN, DE KADE – AVOND · Een avond voor twee · cutscene of gespeeld in de missie
+  - de avond van dezelfde dag, zonsondergang, de stille scène. De wagen staat gesloten aan de kade, het luik half open. Op de plank boven het luik staat de soeppan van Beppe, schoon, met het deksel erop. Aan het luik hangt d
+  - praat: Tammo, Tessa
 
-**Sequentie h16-oudwoude: Afscheid van Beppe** (activiteit; speler-protagonist Tammo)
+**Sequentie h16-vrijdag: Een gewone vrijdag** (activiteit; speler-protagonist Tammo)
 
-- **h16-oudwoude** BUITEN – OUDWOUDE, DE BEGRAAFPLAATS – MIDDAG · Afscheid van Beppe · cutscene of gespeeld in de missie
-  - alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen 
-  - praat: Tante Aaltje, Oma Trijntje, Mem Terpstra, Jelle Terpstra, Beppe, Tessa, Tammo
-- **h16-oudwoude.2** BINNEN – STAD, PADDEPOEL, DE FLAT – AVOND · Na de aftiteling: post · cutscene of gespeeld in de missie
-  - scène na de aftiteling. De flat in Paddepoel, avond. Een brief valt op de mat. Tammo en Tessa staan er al, de duif zit op de galerij voor de deur.
-  - praat: Jelle Terpstra, Mem Terpstra, Tessa, Tammo
+- **h16-vrijdag** BINNEN – STAD, VISMARKT – OCHTEND · Een gewone vrijdag · cutscene of gespeeld in de missie
+  - de epiloog, een gewone zomerdag, twee weken na het Ontzet. Ochtend op de Vismarkt. De snackwagen staat op zijn plek met het luik open; op de plank boven het luik staat de soeppan van Beppe. Op het bord: Oma's recept en D
+  - praat: Tessa, Tammo, Berend Bos, Henk, Meneer Veldkamp, Hoofdagent Wolthuis, Jelle Terpstra
+
+**Sequentie h16-bankje: Het laatste bankje** (activiteit; speler-protagonist Tammo)
+
+- **h16-bankje** BUITEN – WESTERKWARTIER, DE WESTGRENS BIJ BEPPE'S HUIS – MIDDAG · Het laatste bankje · cutscene of gespeeld in de missie
+  - de late middag van dezelfde dag. Het laatste bankje van Grunn, met het koperen plaatje. Tammo zit alleen, met een bakje eierballen naast zich. Een duif landt op de leuning.
+  - praat: Tammo
 
 **Sequentie E: Epiloog en slot** (activiteit; speler-protagonist Tammo)
 
@@ -2102,13 +2114,13 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 - **M30.1** BUITEN – WESTERWOLDE, BOURTANGE, DE HOOIBERG – MIDDAG · Het proefbeleg: het krijgsberaad · cutscene of gespeeld in de missie
   - zaterdag 19 september, middag. Een hooiberg op de heide, een grote kaart op een hooikar met bierviltjes. De camera maakt een trage cirkel om de tafel terwijl de vrienden van Oma één voor één in beeld komen: een boot op e
-  - praat: Berend Bos, Tessa, Lammert, Kapitein Klaas, Roelfien, Wubbo, Tinus, Geesje, Duivenmelker Bert, Durk, Douwe
+  - praat: Berend Bos, Tessa, Lammert, Kapitein Klaas, Roelfien, Edzo, Tinus, Geesje, Duivenmelker Bert, Durk, Douwe
 - **M30.2** BUITEN – WESTERWOLDE, BOURTANGE, DE GRACHT – DAG · Het proefbeleg: de gracht · cutscene of gespeeld in de missie
   - de gracht van de vesting, een sluis die wordt opengezet, een boot onder de brug. Jelle staat met zijn polsstok aan de rand.
   - praat: Lammert, Kapitein Klaas, Jelle Terpstra, Tessa, Tammo
 - **M30.3** BUITEN – WESTERWOLDE, BOURTANGE, DE POORT – DAG · Het proefbeleg: de ophaalbrug · cutscene of gespeeld in de missie
-  - de ophaalbrug aan de noordkant. Wubbo bij de lier, Berend op een paard van karton met een bisschopsmijter.
-  - praat: Wubbo, Tessa, Berend Bos
+  - de ophaalbrug aan de noordkant. Edzo bij de lier, Berend op een paard van karton met een bisschopsmijter.
+  - praat: Edzo, Tessa, Berend Bos
 - **M30.4** BUITEN – WESTERWOLDE, BOURTANGE, DE BOLWERKEN – DAG · Het proefbeleg: de bolwerken · cutscene of gespeeld in de missie
   - drie bolwerken met kartonnen vlaggen. Meel dwarrelt, duiven zitten op hoeden, een houten toren leunt. Gameplay: plant op elk bolwerk de vlag.
   - praat: Roelfien, Tammo, Durk, Douwe, Tinus, Geesje, Tessa
@@ -2149,31 +2161,31 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 74 | 140 | 44 | 35 | 45 | 21 |
-| Tammo | 74 | 135 | 45 | 34 | 38 | 23 |
+| Tessa | 74 | 140 | 45 | 35 | 47 | 21 |
+| Tammo | 74 | 135 | 45 | 34 | 40 | 23 |
 | Jelle Terpstra | 7 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
-| Berend Bos | 5 |  |  | 15 | 11 | 8 |
+| Berend Bos | 5 |  |  | 15 | 12 | 8 |
 | Oma Trijntje | 1 | 7 | 1 | 5 | 10 | 1 |
-| Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
-| Mem Terpstra |  | 2 |  | 6 | 12 |  |
+| Douwe | 1 | 2 | 6 | 5 | 4 | 2 |
+| Mem Terpstra |  | 2 |  | 6 | 11 |  |
 | Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
 | Sjabbe | 8 |  | 1 | 1 | 4 | 1 |
 | Geesje |  | 8 |  | 1 | 3 | 3 |
 | Albert Teuben |  | 11 |  |  |  | 4 |
 | Eppo Rozema |  | 12 |  |  |  | 3 |
-| Tante Aaltje |  | 12 |  |  | 1 |  |
+| Tante Aaltje |  | 12 |  |  | 2 |  |
+| Henk | 4 |  |  | 3 | 5 |  |
 | Willemien |  |  |  |  |  | 12 |
-| Beppe | 3 | 3 | 1 | 1 | 3 |  |
-| Henk | 4 |  |  | 3 | 4 |  |
-| Meneer Veldkamp | 6 | 3 |  |  |  | 1 |
+| Meneer Veldkamp | 6 | 3 |  |  | 1 | 1 |
 | Hilbrand |  | 9 |  |  |  | 1 |
 | Annemarie |  | 10 |  |  |  |  |
-| Wubbo |  |  |  | 4 | 4 | 2 |
+| Edzo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Lammert |  |  | 6 |  | 1 | 2 |
+| Beppe | 3 | 3 |  | 1 | 1 |  |
 | Femke |  | 4 |  | 1 |  | 2 |
 | Dries |  | 7 |  |  |  |  |
 | Jurylid |  | 1 | 1 | 2 | 3 |  |
@@ -2182,6 +2194,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Accountmanager |  |  |  | 6 |  |  |
+| Hoofdagent Wolthuis | 3 |  |  |  | 2 |  |
 | Hayo Prins | 1 | 3 |  |  | 1 |  |
 | Oom Hindrik |  | 5 |  |  |  |  |
 | Mevrouw Wassink |  | 5 |  |  |  |  |
@@ -2190,7 +2203,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Dina |  | 4 | 1 |  |  |  |
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
-| Hoofdagent Wolthuis | 3 |  |  |  | 1 |  |
 | Mevrouw Hoving | 2 | 1 |  | 1 |  |  |
 | Sjoerd | 4 |  |  |  |  |  |
 | Schipper Lammert |  | 4 |  |  |  |  |

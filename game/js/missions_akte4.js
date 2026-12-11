@@ -74,8 +74,8 @@ export function buildAkte4Defs() {
       // M17 Open, dicht: eleven bridges on the Oosterdiep in a sloep, ahead of Jelle's mustard ship. The horn opens a bridge (movablebridges.js).
       type: 'stages',
       label: 'Open, dicht',
-      intro: ['Wubbo bedient elf bruggen in Veendam, op het ritme van de fanfare. Jelles mosterdschip moet er ook door.', 'Vaar door alle elf de bruggen, vóór het mosterdschip uit. Toeter bij een gesloten brug; dan opent Wubbo hem.'],
-      outro: 'Het mosterdschip zit vast. De grove mosterd is van Oma, niet van Jelle. Wubbo kent een webbureau dat elke nacht om middernacht bijwerkt.',
+      intro: ['Edzo bedient elf bruggen in Veendam, op het ritme van de fanfare. Jelles mosterdschip moet er ook door.', 'Vaar door alle elf de bruggen, vóór het mosterdschip uit. Toeter bij een gesloten brug; dan opent Edzo hem.'],
+      outro: 'Het mosterdschip zit vast. De grove mosterd is van Oma, niet van Jelle. Edzo kent een webbureau dat elke nacht om middernacht bijwerkt.',
       timeLimit: 1000, // haalbaarheidsaudit; 1-12: etappelimieten 220/150/140/100 (scripts/bruggen_limiet_test.mjs: een sloep op 9 m/s gemiddeld haalt ze met 35% marge). Haalbaarheidsaudit 22-11: het foutloze minimum is ca. 550 s, het hoofdpad krijgt ruim 1,8 x; #955: de sloep vaart 11 m/s, de eerste etappe is 1,2 km (107 s zonder één brug) en elke brug wacht op zijn opening
       timeUp: 'tijd op. Jelles mosterdschip is al door alle elf de bruggen',
       costRow: ['Gered', 'Plakje zeven: de grove mosterd gaat naar Oma'],
@@ -85,11 +85,11 @@ export function buildAkte4Defs() {
       start: spot('veendamKade'),
       say: 'Een sloep op het Oosterdiep, elf bruggen en Jelles mosterdschip erachteraan.',
       stages: [
-        { kind: 'board', label: 'Stap in de sloep', say: 'Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug.' },
+        { kind: 'board', label: 'Stap in de sloep', say: 'Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.' },
         { kind: 'goto', target: ll('veendamA', { label: 'Brug 1 tot en met 4' }), mode: 'boat', radius: 45, limit: 220, late: 'de bruggen draaiden te laat open. Het mosterdschip was eerder',
-          label: 'Vaar door de eerste vier bruggen', say: 'Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare.' },
+          label: 'Vaar door de eerste vier bruggen', say: 'Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.' },
         { kind: 'goto', target: ll('veendamB', { label: 'Brug 5 tot en met 7' }), mode: 'boat', radius: 45, limit: 150, late: 'zonder fanfare miste je de maat. Het mosterdschip was eerder',
-          label: 'Vaar door brug 5, 6 en 7 op de fluit van Wubbo', say: 'De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twee keer is dicht.',
+          label: 'Vaar door brug 5, 6 en 7 op de fluit van Edzo', say: 'De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.',
           talk: { ids: ['M17.2'], delay: 1.5 } },
         { kind: 'goto', target: ll('veendamC', { label: 'Brug 8 tot en met 10' }), mode: 'boat', radius: 45, limit: 140, late: 'brug negen bleef dicht. Het mosterdschip was eerder',
           label: 'Vaar door brug 8, 9 en 10', say: 'Brug acht, negen en tien. Niet te vroeg: een dichte brug is dicht.' },

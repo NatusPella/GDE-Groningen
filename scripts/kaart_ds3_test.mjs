@@ -37,7 +37,7 @@ for (const f of ['mapview', 'hud_panel', 'mapicons', 'mapmarkers', 'navpijl', 'f
   if (fs.existsSync(new URL('../game/js/' + f + '.js', import.meta.url))) ok(hexen('game/js/' + f + '.js') === 0, `${f}.js heeft geen ruwe hex (kleuren komen uit mapstyle.js en kaartkleuren.js)`);
 }
 ok(hexen('game/js/mapglyphs.js') <= 1, 'mapglyphs.js: één crème-constante');
-ok(hexen('game/js/mapstyle.js') <= 51, 'mapstyle.js: ruwe hexen alleen in de ene INK-tabel (' + hexen('game/js/mapstyle.js') + ', de grens daalt alleen)');
+ok(hexen('game/js/mapstyle.js') <= 52, 'mapstyle.js: ruwe hexen alleen in de ene INK-tabel (' + hexen('game/js/mapstyle.js') + ', de grens daalt alleen)'); // 11-12: 52, +1 waasGrijs (#990, G39) in de INK-tabel zelf
 {
   const kk = src('game/js/kaartkleuren.js');
   const land = kk.slice(kk.indexOf('export function kaartLand'), kk.indexOf('export function kaartLabel'));

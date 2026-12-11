@@ -6,7 +6,7 @@ import { isInWater } from './util.js';
 import { cinematicState, skipCinematic, skipAllCinematics, isCinematicActive } from './cinematics.js';
 import { isShopOpen, closeShopMenu } from './shopui.js';
 import { isPhoneOpen, isPauseMenuOpen, isMapOpen } from './pausestate.js';
-import { failActiveMission, cancelActiveMission } from './missions.js';
+import { failActiveMission, cancelActiveMission, setVehicleResetter } from './missions.js';
 import { isMissionActive } from './missionquery.js';
 import { respawnPlayer } from './world.js';
 import { stopBalloonRide } from './balloonride.js';
@@ -114,6 +114,8 @@ export function placeCompanion(w, x, y, angle) {
   resetWalker(c, at[0], at[1], 0);
   c.angle = angle;
 }
+
+setVehicleResetter((...a) => resetVehicle(...a)); // de doorrit van M23 (missions.js) zet het voertuig hiermee neer
 
 export function resetVehicle(v, x, y, angle, gz) {
   v.x = x; v.y = y; v.angle = angle;

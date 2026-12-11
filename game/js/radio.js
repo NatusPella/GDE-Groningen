@@ -37,7 +37,7 @@ import { showRadioSub, hideRadioSub } from './radiosub.js';
 import { kiesVers, leesPraatStaat, schrijfPraatStaat } from './radiopraat.js';
 import { KEYS } from './storagekeys.js';
 import { createManifestStore } from './radiomanifest.js';
-import { createFlow, noteRecords, planBreak, planSpot, speakSeconds, newsDueNow } from './radioflow.js';
+import { createFlow, noteRecords, planBreak, planSpot, speakSeconds, newsDueNow, noteDynamicNews } from './radioflow.js';
 import { getStadSave } from './citystate.js';
 
 // the recorded Kiekdoar headlines in audio/nieuws (text from its tts.json)
@@ -88,6 +88,13 @@ function saveTalkState() {
 
 export function radioIsOn() {
   return on;
+}
+
+// Nieuws over wat de speler net deed (G44, #1499): livingworld.js meldt het, het volgende bulletin (op elke zender) noemt het eerst.
+// Ook met de radio uit wordt het onthouden: wie hem aanzet, hoort het nog zolang het vers is (radioflow.js DYNAMIC_KEEP_S).
+export function queueRadioNews(item) {
+  if (!world) return false;
+  return noteDynamicNews(FLOW, item, Number(world.time) || 0);
 }
 
 export function setRadioFound(fn) {

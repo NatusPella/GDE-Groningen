@@ -73,7 +73,7 @@ Een passieve stap krijgt spanning met bestaande middelen, niet met een nieuwe so
 de `late`-zin); `fireworks` op een hold laat iets op de speler vallen (`every`, `hit`, `cost`,
 `hitText`) zodat hij even ligt en de hold opnieuw moet; een fuse kan een eigen paneel met titel
 krijgen (M13, container 4471). Een klok werkt per stap; `def.window` dekt alleen de eerste stap van
-een soort, dus een klok op een latere stap van M24 vraagt een wijziging in de engine (open). De
+een soort; M24 heeft sinds 11-12 bewust geen klok (besluit eigenaar). De
 verdeling per missie staat in `verhaal.md` (sectie Kwaliteitsronde 0.70). Samen spelen: de klok en de
 fireworks gelden per speler die de stap doet; wie de heistrol heeft doet de zegels van de fuse.
 
@@ -131,7 +131,7 @@ afleveren.
 (`game/js/boerderij.js:24`); de verkoopprijs per gewas is een dagprijs uit `game/js/gewasmarkt.js`
 (binnen twintig procent van de basis, dag nul is de basis, per speler uit zijn eigen `b.uren`), en
 `leverVracht` verkoopt daartegen. Elk perceel heeft een eigen teeltplan (`b.plan`); oude opslag
-met alleen `keuze` migreert naar het actieve perceel. Een speldag is 24 minuten (`game/js/daynight.js:14`). Groei telt in
+met alleen `keuze` migreert naar het actieve perceel. Een speldag is 24 minuten (`game/js/daynight.js:15`). Groei telt in
 speluren uit `world.clock` (`game/js/boerderijlive.js:74`). Machines huur je per keer of koop je
 (`:34`); een ronde levert ongeveer €300 tot €350 winst op, en de verkoop loopt via
 `loopbaanVerdien`. Opslag `gde-boerderij-v1` (`storagekeys.js:81`). Samen spelen: een gast werkt op
@@ -423,6 +423,12 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 
 **Tests.** `busbestuur_test.mjs`, `coop/buscoop_test.mjs`, `coop/bijbaan_test.mjs`.
 
+## Reputatie (G38, #1500)
+
+Eén score van 0 tot 100 (de vier oude meters zijn één keer omgerekend), per speler en per apparaat, niet in de save. Gevolgen: korting in winkels vanaf 60 (tot 10 %), bijbanen betalen tot 15 % meer, of tot 10 % minder onder 30; onder 40 politiedruk tot 1,5x, onder 30 kijken voorbijgangers je na in plaats van te groeten. Een mooie eigen auto geeft meer fooi en wat reputatie bij taxi en vracht. Afgewezen: vier losse meters houden (ze maten hetzelfde en deden niets), reputatie in de save (dan verschilt hij per spel), een prijsopslag bij een lage naam (straf zonder speelwaarde).
+
+**Honger (G38).** Na 12 speluren zonder eten tot 12 % trager te voet; een snack geeft even 8 % extra; uit op Ontspannen.
+
 ## Politie en misdaad
 
 **Doel.** Gezocht worden is spannend en kost iets, zonder getoond geweld of blijvend verlies (constitutie 6).
@@ -430,6 +436,10 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 **Regels.** Vijf niveaus met elk een eigen zoekcirkel, afkoeltijd en eenheden: patrouille, agenten te voet, boten, wegblokkades vanaf 3 sterren (met spijkermatten vanaf 4), motoren, bereden politie en een helikopter (`wantedlevels.js`). Een signalement koelt sneller af met een ander voertuig of overspuiten (`signalement.js`), en elke ster noemt zijn reden (`wantedwhy.js`). Opgepakt worden kost €60 per ster, hoogstens 20% van je geld (`economy.js` `bustFine`); in een geleende missieauto is het gratis. Neergaan met sterren kost hetzelfde (`deathFine`); zonder sterren is het ziekenhuis gratis. Een beroving neemt 20% van je geld, in stappen van 5 (`muggingrules.js`); de dief slaan tijdens de achtervolging is zelfverdediging (`meleecrime.js`). De geldwagen geeft €150 plus €100 per ster, hoogstens 3 zakken per speldag per speler (`cashVanLoot`, `CASHVAN_PER_DAY`).
 
 **Samen spelen.** Elke speler heeft zijn eigen niveau; de politie jaagt op wie het hoogste heeft. De buit van de geldwagen is van wie de zak pakt. Verkeersruzie draait alleen bij wie het spel opende (`roadrage.js`, `hoofdspeler`).
+
+**Niet te snel, wel lastig (G40, besluit eigenaar 11-12, `police/pursuitrules.js`).** Een getuige belt alleen als hij het zag: een schot of ontploffing binnen 45 m met vrij zicht, een stille misdaad binnen 30 m als hij die kant op kijkt (`WITNESS`). De drempel in `crime.js` is 130: één geziene kleine overtreding is nog geen ster, de tweede kort daarna wel; overlast zonder getuige geeft geen ster. Achtervolgers mikken op waar je straks bent (`LEAD`), elke tweede wagen snijdt je af vanaf 2 sterren (`CUTOFF`), en het zoeken richt zich voor 65 % op je laatste rijrichting. 's Nachts vanaf 2 sterren één wagen extra, sneller achter elkaar (`NIGHT`). Per niveau (`POLICE_TUNING`): Ontspannen zoekcirkel 0,85x, getuigen 0,85x, afsnijden vanaf 3 sterren; Normaal 1x en vanaf 2; Pittig 1,15x, getuigen 1,1x, vanaf 2. Wegversperringen volgen de optie van de moeilijkheid (Ontspannen vanaf 4 sterren, Normaal 3, Pittig 2).
+
+**Kwijtraken en straf.** Uit het zicht blijven tot de zoekcirkel weg is; omkleden of overspuiten bij Spuit & Klaar; buiten het zicht van voertuig wisselen kost meteen één ster (één keer per voertuig, de volgende wissel na 60 s). Afkopen bij een loket bestaat niet (besluit eigenaar 11-12). Opgepakt: de boete van een arrest. Flauwgevallen zonder sterren: een ziekenhuisrekening van 10 % van je contant geld, hoogstens het maximum in `economy.js hospitalBill`; met sterren dezelfde boete als opgepakt. Spullen en wapens houd je. PvP blijft gratis.
 
 **Bestanden.** `police.js`, `wantedlevels.js`, `wantedstate.js`, `crime.js`, `signalement.js`, `muggings.js`, `muggingrules.js`, `cashvan.js`, `roadrage.js`, `economy.js`.
 

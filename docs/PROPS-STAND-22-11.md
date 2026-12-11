@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/verhaal_props_audit.mjs --write` (#1121). De audit haalt uit alle scène- en missiedata (cutscene-specs, aankleding, wachtstappen, sets, cast) de gebruikte soorten en controleert dat elk bestaat in de modelbouwers, binnen zijn polygoonbudget valt (2 tot 6 materialen, geen NaN, op de grond, niet dubbel), dat de verwijzingen kloppen en dat geen figuur aan het begin in een voertuig of groot voorwerp staat. Alle modellen zijn procedureel laag-poly (`game/js/storyprops.js`); voertuigen en dieren komen uit de wereld. Niets is in beeld gezien: dat blijft "nog niet bekeken" tot de Electron-sweep van de coördinator.
 
-Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
+Telling: 276 scènes, 581 props, 87 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
 
 ## Decor (storyprops.js)
 
@@ -19,7 +19,7 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | boerenhuisje | decor | 336 | 800 | 8 | 4.854 x 4.7 x 6.2 | 1 |
 | bord | decor | 36 | 400 | 3 | 0.74 x 1.545 x 0.05 | 42 |
 | botsauto | decor | 48 | 300 | 4 | 1.74 x 0.95 x 1.04 | 2 |
-| briefje | decor | 24 | 400 | 2 | 0.21 x 0.016 x 0.15 | 19 |
+| briefje | decor | 24 | 400 | 2 | 0.21 x 0.016 x 0.15 | 20 |
 | broodtrommel | decor | 36 | 400 | 3 | 0.29 x 0.145 x 0.195 | 3 |
 | busdeksel | decor | 340 | 420 | 1 | 0.23 x 0.111 x 0.236 | 0 |
 | bushokje | decor | 514 | 900 | 1 | 4.14 x 2.76 x 1.76 | 2 |
@@ -27,7 +27,7 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | carbidspul | decor | 514 | 650 | 1 | 0.526 x 0.425 x 0.324 | 0 |
 | container | decor | 204 | 600 | 4 | 3.1 x 2.72 x 2.5 | 6 |
 | deken | decor | 48 | 400 | 2 | 1.3 x 0.032 x 0.9 | 4 |
-| dienblad | decor | 240 | 400 | 3 | 0.4 x 0.129 x 0.41 | 1 |
+| dienblad | decor | 240 | 400 | 3 | 0.4 x 0.129 x 0.41 | 2 |
 | doos | decor | 24 | 400 | 2 | 0.52 x 0.4 x 0.4 | 24 |
 | duiventil | decor | 108 | 400 | 4 | 1.6 x 2.12 x 1 | 3 |
 | fietsenrek | decor | 370 | 560 | 1 | 0.126 x 0.472 x 2.9 | 2 |
@@ -58,7 +58,7 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | ladder | decor | 108 | 400 | 2 | 0.573 x 2.353 x 0.49 | 2 |
 | lontstok | decor | 164 | 260 | 1 | 2.055 x 0.072 x 0.07 | 0 |
 | luchtballon | decor | 520 | 600 | 6 | 8.8 x 12.768 x 8.8 | 2 |
-| map | decor | 48 | 400 | 4 | 0.326 x 0.032 x 0.27 | 18 |
+| map | decor | 48 | 400 | 4 | 0.326 x 0.032 x 0.27 | 19 |
 | marktkraam | decor | 292 | 400 | 8 | 1.294 x 2.215 x 2 | 7 |
 | matras | decor | 48 | 300 | 4 | 1.94 x 0.3 x 1.04 | 5 |
 | melkbus | decor | 824 | 1000 | 1 | 0.68 x 0.372 x 0.336 | 4 |
@@ -74,10 +74,10 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | radio | decor | 36 | 400 | 3 | 0.4 x 0.5 x 0.16 | 12 |
 | scherm | decor | 60 | 400 | 4 | 0.3 x 1.61 x 0.9 | 3 |
 | scooter | decor | 140 | 400 | 5 | 1.229 x 1.065 x 0.46 | 7 |
-| soepketel | decor | 120 | 400 | 3 | 0.56 x 0.355 x 0.46 | 3 |
+| soepketel | decor | 120 | 400 | 3 | 0.56 x 0.355 x 0.46 | 5 |
 | standplaatsbord | decor | 50 | 400 | 5 | 0.07 x 2.2 x 1.06 | 1 |
 | statief | decor | 200 | 400 | 4 | 0.524 x 1.541 x 0.6 | 1 |
-| stempel | decor | 168 | 400 | 4 | 0.18 x 0.19 x 0.26 | 12 |
+| stempel | decor | 168 | 400 | 4 | 0.18 x 0.19 x 0.26 | 13 |
 | sticker | decor | 14 | 400 | 2 | 1.56 x 0.62 x 0.006 | 0 |
 | stoptrein | decor | 252 | 500 | 7 | 18.1 x 3.57 x 3.02 | 1 |
 | tablet | decor | 24 | 400 | 2 | 0.17 x 0.013 x 0.24 | 1 |
@@ -100,14 +100,14 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | auto | voertuig (wereld) |  |  |  | 4.7 x 1.95 x 1.75 | 22 |
 | bakkie | voertuig (wereld) |  |  |  | 5.4 x 2.1 x 2.5 | 4 |
 | bestelbus | voertuig (wereld) |  |  |  | 5.4 x 2.1 x 2.5 | 6 |
-| duif | dier (wereld) |  |  |  |  | 22 |
+| duif | dier (wereld) |  |  |  |  | 24 |
 | fiets | voertuig (wereld) |  |  |  | 1.9 x 0.7 x 1.15 | 22 |
 | kat | dier (wereld) |  |  |  |  | 4 |
 | koe | dier (wereld) |  |  |  |  | 9 |
 | limo | voertuig (wereld) | 9040 |  |  | 5.84 x 2.667 x 2.24 | 7 |
 | politie | voertuig (wereld) |  |  |  | 4.8 x 1.95 x 1.75 | 1 |
 | schaap | dier (wereld) |  |  |  |  | 3 |
-| snackwagen | voertuig (wereld) | 8968 |  |  | 5.719 x 2.964 x 3.268 | 5 |
+| snackwagen | voertuig (wereld) | 10360 |  |  | 5.719 x 2.964 x 3.268 | 6 |
 | streekbus | voertuig (wereld) |  |  |  | 8.4 x 2.3 x 3 | 5 |
 | tankwagen | voertuig (wereld) | 5350 |  |  | 8.667 x 3.28 x 3.11 | 2 |
 | trekker | voertuig (wereld) |  |  |  | 4.5 x 2.4 x 3 | 5 |

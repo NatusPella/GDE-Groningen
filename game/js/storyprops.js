@@ -285,7 +285,7 @@ export const DECOR_MAKERS = {
   friteuse: () => { const g = new THREE.Group(); g.add(box(0.8, 0.9, 0.6, 0x9aa1a8, 0.45), box(0.3, 0.12, 0.4, 0x2a2d31, 0.95, -0.18, 0), box(0.3, 0.12, 0.4, 0x2a2d31, 0.95, 0.18, 0), box(0.5, 0.1, 0.02, 0xd8d2c0, 0.7, 0, 0.31), box(0.06, 0.06, 0.02, 0xc4402c, 0.7, 0.18, 0.32)); return g; },
   // F5: een deken om op de rand van het luik te zitten
   deken: () => { const g = new THREE.Group(); g.add(box(1.3, 0.03, 0.9, 0xc4402c, 0.02), box(1.3, 0.032, 0.12, 0xf2efe4, 0.021, 0, 0.2), box(1.3, 0.032, 0.12, 0xf2efe4, 0.021, 0, -0.2), box(0.12, 0.032, 0.9, 0xf2efe4, 0.021, 0.3, 0)); return g; },
-  // F3: de soepketel van Beppe
+  // de soeppan van Beppe (h15-jas; canon eigenaar 11-12: in het slot op de plank boven het luik, F5 en h16-vrijdag)
   soepketel: () => { const g = new THREE.Group(); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.3, 12), mat(0x9aa1a8)); p.position.y = 0.15; p.castShadow = true; const l = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.03, 12), mat(0x7e858c)); l.position.y = 0.32; g.add(p, l, box(0.1, 0.03, 0.03, 0x3a3128, 0.34), box(0.12, 0.04, 0.04, 0x3a3128, 0.2, 0.27, 0)); return g; },
   // F4: de pot mosterd van 1953, met een lap eromheen
   mosterdpot: () => { const g = new THREE.Group(); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 10), mat(0xe2b93b)); p.position.y = 0.07; p.castShadow = true; const l = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 10), mat(0x7a5a2a)); l.position.y = 0.155; g.add(p, l, box(0.2, 0.01, 0.2, 0xe8e2d0, 0.17)); return g; },

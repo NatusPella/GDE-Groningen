@@ -30,7 +30,7 @@ export function placeOf(name, fallback = '') {
 
 // LED-tekst: hoofdletters, zonder accenten, op de breedte van het bord
 export function ledText(s, cols = BOARD_COLS) {
-  const t = String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 .\-/']/g, '').replace(/\s+/g, ' ').trim();
+  const t = String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 .\-/'+]/g, '').replace(/\s+/g, ' ').trim();
   return t.length > cols ? t.slice(0, cols - 1).trimEnd() + '.' : t;
 }
 
@@ -41,10 +41,17 @@ export function lineEnds(line, dir = 1) {
   return dir < 0 ? { from: b, to: a } : { from: a, to: b };
 }
 
-// Wat er op het bord staat. Een ronde lijn heeft geen richting: "RONDRIT".
+// Het deel na de plaats: "Groningen, P+R Hoogkerk A7" -> "P+R Hoogkerk A7" ('' zonder komma)
+export function stopPartOf(name) {
+  return String(name || '').split(',').slice(1).join(',').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Wat er op het bord staat. Een ronde lijn heeft geen richting: "RONDRIT". Een stadslijn begint en eindigt in dezelfde
+// plaats ("Groningen, Hoofdstation" naar "Groningen, P+R Hoogkerk A7"): dan staat de eindhalte op het bord, niet de stad (#922).
 export function boardText(line, dir = 1) {
-  const { to } = lineEnds(line, dir);
-  const dest = line.loop && !line.to ? 'Rondrit' : to;
+  const { from, to } = lineEnds(line, dir);
+  const eind = stopPartOf(dir < 0 ? line.from : line.to);
+  const dest = line.loop && !line.to ? 'Rondrit' : (from && from === to && eind ? eind : to);
   const ref = String(line.ref || '').slice(0, 4) || '--';
   return { ref: ledText(ref, 4), dest: ledText(dest), color: lineColor(line.ref), key: `${ref}|${dest}` };
 }

@@ -219,7 +219,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
   const plan = audioPlan(def, scene.lines, scene.duration);
   const planned = plan.map((p) => ({ t: p.t, t0: p.t, fx: 'sfx', kind: p.kind, name: p.name, plan: p }));
   // the ambience bed of the scene (cutscenesfx.js): sfx/ambience.js reads world.cutsceneAmb while the scene runs (binnen: the room tone)
-  const amb = sceneAmbience(def.id);
+  const amb = sceneAmbience(def.id, def.set); // #1327: zonder eigen regel de kamertoon van de eigen binnenset
   const warm = warmKeys(plan);
   if (w && warm.length) (w.audioEvents || (w.audioEvents = [])).push({ kind: 'warm', keys: warm, x: anchor.x, y: anchor.y });
   const fx = [...authored, ...planned].sort((a, b) => a.t0 - b.t0);
@@ -345,6 +345,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
         const st = s.actors[id];
         if (!st) { m.visible = false; continue; } // een acteur die de scène niet kent: niet tekenen in plaats van de hele scène te laten vallen
         if (verberg.has(id)) { m.visible = false; continue; } // (#434) een dubbele kopie van een rol danst niet mee
+        if (!st.carrying && m.userData.qCarryGrip) m.userData.qCarryGrip = null;   // #1403: neergelegd: animateModular doet de hand weer open
         m.visible = st.visible !== false;
         m.position.set(st.x, st.h + (st.anim === 'ride' ? 0.4 : 0), st.y);
         m.rotation.set(0, -st.a, 0);

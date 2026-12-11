@@ -9,7 +9,8 @@ import { playStoryVoice, stopStoryVoice } from './audio.js';
 import { requestSearchlight } from './nightlights3d.js';
 import { setUserWaypoint, formatDistance } from './routing.js';
 import { getShopsForRender } from './shops.js';
-import { furnitureShopHook, jobBonusHook, furnitureNightHook } from './latehooks.js';
+import { furnitureShopHook, jobBonusHook, furnitureNightHook, collectHook } from './latehooks.js';
+import { SOUVENIRS, SOUVENIR_IDS } from './collectrewards.js'; // G38: souvenirs van verzamelen op een plank in de woonkamer
 import { SHOP_TYPES } from './shopdata.js';
 import { getSideJobSpotsForRender } from './sidejobs.js';
 import { getGaragesForRender } from './garages.js';
@@ -282,6 +283,8 @@ function buildGroup(flat) {
     const twin = !packed && f.at2 && pieceMesh(f.id, f.at2);
     if (twin) g.add(twin);
   }
+  const shelf = souvenirShelf();
+  if (shelf) g.add(shelf);
   uses = FURNITURE.filter((f) => f.use && state.owned.has(f.id)).map((f0) => {
     const f = eff(f0);
     const [x, y] = flat.fl(f.use.x, f.use.z);
@@ -289,6 +292,35 @@ function buildGroup(flat) {
   });
   return g;
 }
+
+// G38: the souvenirs from collecting (collectrewards.js) on a low sideboard behind the sofa (living room side of the wall at z = 5.2,
+// flatplan.js). Low on purpose: the cutaway drops that wall to hip height (home3d.js CUT_H 1.05) and a plank on it would float. Each souvenir has its own place on the plank, so a new one never moves the others. The models are the shop products
+// (shopmodels3d.js); a tint gets its own material, the shared flat materials stay untouched. Nothing is built without a souvenir.
+const SHELF = { x0: 3.75, x1: 5.95, z: 5.06, y: 0.8, depth: 0.26 };
+const SOUVENIR_FIT = { mok: { fit: 'h', size: 0.11 }, plant: { fit: 'h', size: 0.32 }, eierbal: { fit: 'h', size: 0.1 }, krant: { fit: 'h', size: 0.1 }, kaart: { fit: 'w', size: 0.16 }, strip: { fit: 'h', size: 0.2 } };
+let shelfMat = null;
+function souvenirShelf() {
+  let ids = [];
+  try { ids = (collectHook.souvenirs() || []).filter((id) => SOUVENIRS[id]); } catch (e) { ids = []; }
+  if (!ids.length) return null;
+  const g = new THREE.Group();
+  g.name = 'souvenirs';
+  shelfMat = shelfMat || Object.assign(new THREE.MeshLambertMaterial({ color: 0x8a6a48 }), { userData: { shared: true } });
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(SHELF.x1 - SHELF.x0, SHELF.y, SHELF.depth), shelfMat);
+  plank.position.set((SHELF.x0 + SHELF.x1) / 2, SHELF.y / 2, SHELF.z);
+  g.add(plank);
+  const step = (SHELF.x1 - SHELF.x0) / SOUVENIR_IDS.length;
+  for (const id of ids) {
+    const s = SOUVENIRS[id], fit = SOUVENIR_FIT[s.mesh] || { fit: 'h', size: 0.15 };
+    const m = pieceMesh(s.mesh, { x: SHELF.x0 + step * (SOUVENIR_IDS.indexOf(id) + 0.5), y: SHELF.y, z: SHELF.z, rot: Math.PI, ...fit });
+    if (!m) continue;
+    if (s.tint != null) m.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material)) { o.material = o.material.clone(); o.material.userData = {}; o.material.color.setHex(s.tint); } });
+    m.userData.souvenir = id;
+    g.add(m);
+  }
+  return g;
+}
+collectHook.souvenirsChanged = () => refresh3D();
 
 // home.js enterFlat: the owned pieces into the flat's group (its local frame).
 export function attachFurniture3D(flatMesh, flat) {

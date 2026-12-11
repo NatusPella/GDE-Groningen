@@ -80,6 +80,9 @@ for (const kind of [...kinds].sort()) {
         worst = Math.max(worst, d);
         ok(d < 0.05, `${tag} (${plan.style}): de ${h.side}-handpalm is ${(d * 100).toFixed(1)} cm van het voorwerp`);
       }
+      // #1403: de hand om het voorwerp is dicht (alleen die hand), twee handen tegen een doos blijven open
+      const wantGrip = plan.style === 'two' ? false : plan.hands[0].side;
+      ok((m.userData.qGrip || false) === wantGrip, `${tag}: grijphand ${m.userData.qGrip} in plaats van ${wantGrip}`);
       ok(plan.style !== 'two' || G.palmOf(m, 'R').distanceTo(G.palmOf(m, 'L')) > 0.1, `${tag}: de handen raken elkaar`);
       // niet in de vloer, niet in de romp (in de eigen assen van het voorwerp: de wereldbox van een gedraaid voorwerp liegt)
       const bb = G.propBounds(prop, kind);
@@ -93,6 +96,29 @@ for (const kind of [...kinds].sort()) {
       }
     }
   }
+}
+// #1403: één hand dicht verschuift alleen de vingers van die hand; na het neerleggen (geen qCarryGrip) gaat hij weer open
+{
+  const m = M.buildModularPerson(1001, {});
+  const P0 = m.userData.body.geometry.attributes.position.array.slice();
+  M.setModularGrip(m, 'R');
+  const PR = m.userData.body.geometry.attributes.position.array;
+  const ud = m.userData, si = m.userData.body.geometry.attributes.skinIndex, sw = m.userData.body.geometry.attributes.skinWeight;
+  let rechts = 0, links = 0;
+  for (let v = 0; v < PR.length / 3; v++) {
+    if (Math.abs(PR[v * 3] - P0[v * 3]) + Math.abs(PR[v * 3 + 1] - P0[v * 3 + 1]) + Math.abs(PR[v * 3 + 2] - P0[v * 3 + 2]) < 1e-6) continue;
+    let best = 0, bw = -1;
+    for (let j = 0; j < 4; j++) if (sw.getComponent(v, j) > bw) { bw = sw.getComponent(v, j); best = si.getComponent(v, j); }
+    const nm = ud.qRig.man.bones[best].name;
+    if (/L$/.test(nm)) links++; else rechts++;
+  }
+  ok(rechts > 100 && links === 0, `alleen de rechterhand dicht (rechts ${rechts}, links ${links} vertices verschoven)`);
+  ud.qCarryGrip = 'R';
+  A.animateActor(m, { anim: 'idle', speed: 0, gaze: 0, t: 0, dt: 1 / 60 });
+  ok(ud.qGrip === 'R', 'met een voorwerp in de hand blijft de hand dicht na de animatie');
+  ud.qCarryGrip = null;
+  A.animateActor(m, { anim: 'idle', speed: 0, gaze: 0, t: 0.1, dt: 1 / 60 });
+  ok(!ud.qGrip, 'neergelegd: de hand gaat weer open');
 }
 console.log(`slechtste handafstand ${(worst * 100).toFixed(1)} cm`);
 console.log(fails ? `${fails} van ${n} mislukt` : `ok: ${n} controles`);

@@ -19,7 +19,7 @@ const ok = (n, c, x = '') => { if (!c) fail++; console.log(`${c ? 'ok  ' : 'FAIL
 // 1. de keuzepagina zelf
 const page = read('web/start/index.html');
 ok('Nederlandse pagina', /<html lang="nl">/.test(page));
-for (const [naam, bestand] of [['Windows', 'windows-setup.exe'], ['macOS', 'mac.dmg'], ['Linux', 'linux.AppImage'], ['Android', 'android-debug.apk']]) {
+for (const [naam, bestand] of [['Windows', 'windows-setup.exe'], ['macOS', 'mac.dmg'], ['Linux', 'x86_64.AppImage'], ['Android', 'android-debug.apk']]) {
   const knop = new RegExp(`<a class="dl-knop" href="([^"]+)"[^>]*>${naam}</a>`).exec(page);
   ok(`knop ${naam} wijst naar de nieuwste release`, !!knop && knop[1] === RELEASES_LATEST);
   ok(`bestandsnaam ${bestand} staat erbij`, page.includes(bestand));

@@ -42,7 +42,7 @@ import { herdsOf, infect, SPECIES, buyHerd, sellHerd, herdSellValue, cure, capac
 import { setKuddeKoper } from './dierenhoek.js';
 import { MACHINE_CATALOGUS } from './percelen.js';
 import { setAreaPrice, setYieldInfo } from './bezithooks.js';
-import { recordService } from './reputationlive.js';
+import { mirrorSnack, recordNewsChoice } from './reputationlive.js';   // G38: de wagennaam en het nieuws tellen in de ene reputatie
 import * as CT from './chaintrucks.js'; // fillLinkPositions: een schakel zonder plek krijgt een terugvalplek
 import * as PC from './parcelcare.js';  // stortbuiverzekering en bestrijding van mieren en wespen
 
@@ -762,6 +762,8 @@ const snackDone = new WeakSet();
 export function snackState() {
   const b = getBezit();
   if (!b.x.snack || !snackDone.has(b.x.snack)) { b.x.snack = SN.normalizeSnack(b.x.snack); snackDone.add(b.x.snack); }
+  // G38: de wagennaam (S.rep) is de ene reputatie van deze speler; wat de wagen sinds de vorige keer verdiende telt daarin mee
+  try { mirrorSnack(b.x.snack); } catch (e) { devWarn('bezitlive', e); }
   return b.x.snack;
 }
 // Hoeveel van wat in het menu zit uit je eigen keten komt (0 tot 1): friet en kaas als de verwerker van jou is en de bron levert (elk de helft), melk uit de bron van de kaasketen.
@@ -792,7 +794,7 @@ function tickSnack(w, S, from, last, money) {
     if (kg > 0 && link && link.owned && link.stock > 0) link.stock = Math.max(0, link.stock - kg);
   }
   const inc = SN.incomeOf(res.sum);
-  try { recordService({ days: res.sum.days, served: res.sum.ownNet > 0 || res.sum.fleetNet > 0, sat: S.gw.sat }); } catch (e) { devWarn('bezitlive', e); }
+
   const held = SPT.heldIds(S.permits, calToday()).length;
   try {
     if (S.own.spot && ownBiz) unlockAchievement(w, 'bz_snack_eerste');
@@ -815,6 +817,7 @@ export function kiesBuur(w, choiceId) {
   const news = newsOf(), r = NW.chooseNeighbor(news, choiceId, Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : 'Daar is niets meer over te zeggen.' };
   if (r.cost > 0) { noteMoney('Overige uitgaven'); w.money -= r.cost; }
+  try { if (r.goodwill) recordNewsChoice(r.goodwill, w); } catch (e) { devWarn('bezitlive', e); }   // G38: hoe je met de buren omgaat telt in je reputatie
   markeer();
   return r;
 }

@@ -1,0 +1,992 @@
+{
+ "datum": "2026-12-11T07:43:46.155Z",
+ "varianten": [
+  {
+   "name": "na",
+   "dir": "<repo>/desktop/build/game",
+   "flags": ""
+  },
+  {
+   "name": "oud",
+   "dir": "<repo>/desktop/build/game",
+   "flags": "perfoff=snedewissel"
+  }
+ ],
+ "rounds": 4,
+ "dur": 15000,
+ "preset": "quality:hoog,autoResolution:false",
+ "machine": {
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11700KF @ 3.60GHz",
+  "cpus": 16,
+  "memGB": 16
+ },
+ "summary": {
+  "ref": "na",
+  "byVar": {
+   "na": {
+    "runs": 4,
+    "bootMs": 31423,
+    "bootAll": [
+     32710,
+     31448,
+     31185,
+     31398
+    ],
+    "phases": {
+     "water": {
+      "n": 4,
+      "fps": 18,
+      "p5": 12,
+      "p1": 6.7,
+      "maxMs": 308.3,
+      "over50": 107,
+      "cpuAvg": 25.8,
+      "cpuP95": 49.7
+     },
+     "binnen": {
+      "n": 4,
+      "fps": 19.7,
+      "p5": 15,
+      "p1": 11,
+      "maxMs": 100,
+      "over50": 35,
+      "cpuAvg": 14.7,
+      "cpuP95": 21.8
+     }
+    }
+   },
+   "oud": {
+    "runs": 4,
+    "bootMs": 31641,
+    "bootAll": [
+     31723,
+     32427,
+     31471,
+     31559
+    ],
+    "phases": {
+     "water": {
+      "n": 4,
+      "fps": 17.6,
+      "p5": 10.3,
+      "p1": 5.9,
+      "maxMs": 358.3,
+      "over50": 112.5,
+      "cpuAvg": 27.1,
+      "cpuP95": 51.3
+     },
+     "binnen": {
+      "n": 4,
+      "fps": 19.7,
+      "p5": 15,
+      "p1": 13.5,
+      "maxMs": 100.1,
+      "over50": 32.5,
+      "cpuAvg": 14.6,
+      "cpuP95": 19.7
+     }
+    }
+   }
+  },
+  "paired": {
+   "oud": {
+    "boot": {
+     "n": 4,
+     "meanMs": -110,
+     "seMs": 407
+    },
+    "phases": {
+     "water": {
+      "n": 4,
+      "p5": {
+       "mean": 15.8,
+       "se": 14.3
+      },
+      "fps": {
+       "mean": 4.2,
+       "se": 2
+      },
+      "p1": {
+       "mean": 52.2,
+       "se": 46
+      },
+      "cpuAvg": {
+       "mean": 1.7,
+       "se": 0.4
+      }
+     },
+     "binnen": {
+      "n": 4,
+      "p5": {
+       "mean": 0,
+       "se": 0
+      },
+      "fps": {
+       "mean": -0.4,
+       "se": 2.1
+      },
+      "p1": {
+       "mean": -24.9,
+       "se": 6
+      },
+      "cpuAvg": {
+       "mean": -0.8,
+       "se": 1.2
+      }
+     }
+    }
+   }
+  }
+ },
+ "regressions": [],
+ "runs": [
+  {
+   "round": 0,
+   "variant": "na",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 87,
+   "before": {
+    "electron": 0,
+    "cpu": 3,
+    "freeGB": 7.2
+   },
+   "after": {
+    "cpu": 1
+   },
+   "exit": 0,
+   "bootMs": 32710,
+   "sinceNav": 85893,
+   "marks": {
+    "boot": 1343,
+    "roadsPreloaded": 6287,
+    "map": 6503,
+    "ommeland": 6936,
+    "prepared": 7001,
+    "terrainBaked": 7294,
+    "init3D": 8004,
+    "countryEdge": 8153,
+    "world": 10045,
+    "systems": 10252,
+    "terrain": 10252,
+    "title": 10252,
+    "roadsRequested": 10759,
+    "roadsReady": 12111,
+    "countryMaps": 12410,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10092,
+    "compileRest": 0,
+    "filmLicht": 8767,
+    "variantlijst": 872,
+    "shaders": 2182,
+    "warmWorstFrame": 1805,
+    "warmFrames": 51,
+    "stappenKlaar": 32315,
+    "gameStart": 32710
+   },
+   "programs": 451,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 266,
+     "avg": 56.26,
+     "p50": 50,
+     "p95": 83.4,
+     "p99": 133.3,
+     "max": 250,
+     "over50": 110,
+     "over100": 6,
+     "cpuAvg": 26.25,
+     "cpuP50": 23.1,
+     "cpuP95": 48.2,
+     "cpuP99": 116.2,
+     "longTasks": 15,
+     "longMax": 124,
+     "programsAdded": 2,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13723
+     ]
+    },
+    "binnen": {
+     "frames": 137,
+     "avg": 50.73,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 83.4,
+     "max": 100,
+     "over50": 38,
+     "over100": 0,
+     "cpuAvg": 14.73,
+     "cpuP50": 14.1,
+     "cpuP95": 23.2,
+     "cpuP99": 83.5,
+     "longTasks": 2,
+     "longMax": 98,
+     "programsAdded": 6,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 1,
+     "at": [
+      122,
+      194
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  },
+  {
+   "round": 0,
+   "variant": "oud",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 89,
+   "before": {
+    "electron": 0,
+    "cpu": 11,
+    "freeGB": 6.2
+   },
+   "after": {
+    "cpu": 2
+   },
+   "exit": 0,
+   "bootMs": 31723,
+   "sinceNav": 87331,
+   "marks": {
+    "boot": 1264,
+    "roadsPreloaded": 5969,
+    "map": 6136,
+    "ommeland": 6539,
+    "prepared": 6641,
+    "terrainBaked": 6966,
+    "init3D": 7560,
+    "countryEdge": 7659,
+    "world": 9327,
+    "systems": 9555,
+    "terrain": 9556,
+    "title": 9556,
+    "roadsRequested": 10032,
+    "roadsReady": 11454,
+    "countryMaps": 11743,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10005,
+    "compileRest": 0,
+    "filmLicht": 7750,
+    "variantlijst": 1939,
+    "shaders": 1987,
+    "warmWorstFrame": 1840,
+    "warmFrames": 47,
+    "stappenKlaar": 31337,
+    "gameStart": 31723
+   },
+   "programs": 451,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 266,
+     "avg": 56.2,
+     "p50": 50,
+     "p95": 116.6,
+     "p99": 333.4,
+     "max": 683.3,
+     "over50": 78,
+     "over100": 14,
+     "cpuAvg": 27.28,
+     "cpuP50": 18.7,
+     "cpuP95": 54.6,
+     "cpuP99": 342.1,
+     "longTasks": 18,
+     "longMax": 661,
+     "programsAdded": 18,
+     "calls": 1,
+     "settleMs": 212,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13723
+     ]
+    },
+    "binnen": {
+     "frames": 137,
+     "avg": 50.73,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 66.7,
+     "max": 83.4,
+     "over50": 32,
+     "over100": 0,
+     "cpuAvg": 14.08,
+     "cpuP50": 14.3,
+     "cpuP95": 19,
+     "cpuP99": 24.9,
+     "longTasks": 0,
+     "longMax": 0,
+     "programsAdded": 0,
+     "calls": 1,
+     "settleMs": 2708,
+     "cutVolumes": 1,
+     "at": [
+      123,
+      195
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  },
+  {
+   "round": 1,
+   "variant": "oud",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 89,
+   "before": {
+    "electron": 0,
+    "cpu": 4,
+    "freeGB": 6.3
+   },
+   "after": {
+    "cpu": 4
+   },
+   "exit": 0,
+   "bootMs": 32427,
+   "sinceNav": 88021,
+   "marks": {
+    "boot": 1292,
+    "roadsPreloaded": 5851,
+    "map": 6017,
+    "ommeland": 6407,
+    "prepared": 6525,
+    "terrainBaked": 6978,
+    "init3D": 7583,
+    "countryEdge": 7683,
+    "world": 9332,
+    "systems": 9533,
+    "terrain": 9534,
+    "title": 9534,
+    "roadsRequested": 10052,
+    "roadsReady": 11493,
+    "countryMaps": 11750,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10256,
+    "compileRest": 0,
+    "filmLicht": 7089,
+    "variantlijst": 3052,
+    "shaders": 2055,
+    "warmWorstFrame": 1907,
+    "warmFrames": 46,
+    "stappenKlaar": 32036,
+    "gameStart": 32427
+   },
+   "programs": 449,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 265,
+     "avg": 56.29,
+     "p50": 50,
+     "p95": 83.3,
+     "p99": 116.6,
+     "max": 133.4,
+     "over50": 120,
+     "over100": 3,
+     "cpuAvg": 26.98,
+     "cpuP50": 24.3,
+     "cpuP95": 43.7,
+     "cpuP99": 105.4,
+     "longTasks": 9,
+     "longMax": 134,
+     "programsAdded": 4,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13723
+     ]
+    },
+    "binnen": {
+     "frames": 138,
+     "avg": 50.6,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 66.8,
+     "max": 116.7,
+     "over50": 30,
+     "over100": 1,
+     "cpuAvg": 15.1,
+     "cpuP50": 14.4,
+     "cpuP95": 20.4,
+     "cpuP99": 23.6,
+     "longTasks": 1,
+     "longMax": 117,
+     "programsAdded": 5,
+     "calls": 1,
+     "settleMs": 3181,
+     "cutVolumes": 1,
+     "at": [
+      122,
+      194
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  },
+  {
+   "round": 1,
+   "variant": "na",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 85,
+   "before": {
+    "electron": 0,
+    "cpu": 2,
+    "freeGB": 6.3
+   },
+   "after": {
+    "cpu": 1
+   },
+   "exit": 0,
+   "bootMs": 31448,
+   "sinceNav": 83888,
+   "marks": {
+    "boot": 1271,
+    "roadsPreloaded": 5757,
+    "map": 5921,
+    "ommeland": 6353,
+    "prepared": 6422,
+    "terrainBaked": 6960,
+    "init3D": 7548,
+    "countryEdge": 7641,
+    "world": 9338,
+    "systems": 9549,
+    "terrain": 9549,
+    "title": 9550,
+    "roadsRequested": 9946,
+    "roadsReady": 11472,
+    "countryMaps": 11845,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10040,
+    "compileRest": 0,
+    "filmLicht": 7591,
+    "variantlijst": 1552,
+    "shaders": 2245,
+    "warmWorstFrame": 1873,
+    "warmFrames": 49,
+    "stappenKlaar": 31062,
+    "gameStart": 31448
+   },
+   "programs": 451,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 272,
+     "avg": 54.96,
+     "p50": 50,
+     "p95": 100,
+     "p99": 150,
+     "max": 366.6,
+     "over50": 104,
+     "over100": 13,
+     "cpuAvg": 25.32,
+     "cpuP50": 21.9,
+     "cpuP95": 65.8,
+     "cpuP99": 137.5,
+     "longTasks": 21,
+     "longMax": 149,
+     "programsAdded": 11,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13723
+     ]
+    },
+    "binnen": {
+     "frames": 130,
+     "avg": 53.59,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 83.4,
+     "max": 83.4,
+     "over50": 47,
+     "over100": 0,
+     "cpuAvg": 12.69,
+     "cpuP50": 12.6,
+     "cpuP95": 16.5,
+     "cpuP99": 22.3,
+     "longTasks": 0,
+     "longMax": 0,
+     "programsAdded": 0,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 1,
+     "at": [
+      122,
+      194
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  },
+  {
+   "round": 2,
+   "variant": "na",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 86,
+   "before": {
+    "electron": 0,
+    "cpu": 2,
+    "freeGB": 6.2
+   },
+   "after": {
+    "cpu": 2
+   },
+   "exit": 0,
+   "bootMs": 31185,
+   "sinceNav": 84796,
+   "marks": {
+    "boot": 1235,
+    "roadsPreloaded": 5745,
+    "map": 5909,
+    "ommeland": 6383,
+    "prepared": 6441,
+    "terrainBaked": 6921,
+    "init3D": 7540,
+    "countryEdge": 7635,
+    "world": 9321,
+    "systems": 9557,
+    "terrain": 9557,
+    "title": 9557,
+    "roadsRequested": 10039,
+    "roadsReady": 11446,
+    "countryMaps": 11675,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10370,
+    "compileRest": 0,
+    "filmLicht": 7463,
+    "variantlijst": 1353,
+    "shaders": 1963,
+    "warmWorstFrame": 1835,
+    "warmFrames": 49,
+    "stappenKlaar": 30802,
+    "gameStart": 31185
+   },
+   "programs": 456,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 284,
+     "avg": 52.64,
+     "p50": 50,
+     "p95": 83.3,
+     "p99": 166.7,
+     "max": 549.9,
+     "over50": 94,
+     "over100": 5,
+     "cpuAvg": 23.58,
+     "cpuP50": 20.6,
+     "cpuP95": 51.1,
+     "cpuP99": 120.1,
+     "longTasks": 19,
+     "longMax": 153,
+     "programsAdded": 6,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13723
+     ]
+    },
+    "binnen": {
+     "frames": 143,
+     "avg": 50,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 233.3,
+     "max": 233.3,
+     "over50": 31,
+     "over100": 2,
+     "cpuAvg": 17.05,
+     "cpuP50": 14.5,
+     "cpuP95": 24.9,
+     "cpuP99": 72.9,
+     "longTasks": 2,
+     "longMax": 74,
+     "programsAdded": 4,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 1,
+     "at": [
+      122,
+      194
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  },
+  {
+   "round": 2,
+   "variant": "oud",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 86,
+   "before": {
+    "electron": 0,
+    "cpu": 2,
+    "freeGB": 6.1
+   },
+   "after": {
+    "cpu": 1
+   },
+   "exit": 0,
+   "bootMs": 31471,
+   "sinceNav": 84494,
+   "marks": {
+    "boot": 1282,
+    "roadsPreloaded": 5809,
+    "map": 5995,
+    "ommeland": 6399,
+    "prepared": 6499,
+    "terrainBaked": 6982,
+    "init3D": 7575,
+    "countryEdge": 7671,
+    "world": 9376,
+    "systems": 9574,
+    "terrain": 9575,
+    "title": 9575,
+    "roadsRequested": 10081,
+    "roadsReady": 11525,
+    "countryMaps": 11778,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10247,
+    "compileRest": 0,
+    "filmLicht": 7767,
+    "variantlijst": 1415,
+    "shaders": 1973,
+    "warmWorstFrame": 1904,
+    "warmFrames": 49,
+    "stappenKlaar": 31083,
+    "gameStart": 31471
+   },
+   "programs": 447,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 260,
+     "avg": 57.56,
+     "p50": 50,
+     "p95": 83.4,
+     "p99": 116.7,
+     "max": 183.4,
+     "over50": 115,
+     "over100": 7,
+     "cpuAvg": 26.4,
+     "cpuP50": 23.3,
+     "cpuP95": 49.4,
+     "cpuP99": 90.8,
+     "longTasks": 14,
+     "longMax": 183,
+     "programsAdded": 2,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13722
+     ]
+    },
+    "binnen": {
+     "frames": 137,
+     "avg": 52.43,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 133.3,
+     "max": 350,
+     "over50": 33,
+     "over100": 3,
+     "cpuAvg": 15.4,
+     "cpuP50": 13.9,
+     "cpuP95": 20.5,
+     "cpuP99": 85,
+     "longTasks": 2,
+     "longMax": 129,
+     "programsAdded": 9,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 1,
+     "at": [
+      122,
+      194
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  },
+  {
+   "round": 3,
+   "variant": "oud",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 81,
+   "before": {
+    "electron": 0,
+    "cpu": 3,
+    "freeGB": 6.2
+   },
+   "after": {
+    "cpu": 2
+   },
+   "exit": 0,
+   "bootMs": 31559,
+   "sinceNav": 79455,
+   "marks": {
+    "boot": 1268,
+    "roadsPreloaded": 5676,
+    "map": 5842,
+    "ommeland": 6266,
+    "prepared": 6334,
+    "terrainBaked": 6631,
+    "init3D": 7253,
+    "countryEdge": 7345,
+    "world": 9037,
+    "systems": 9248,
+    "terrain": 9249,
+    "title": 9249,
+    "roadsRequested": 9776,
+    "roadsReady": 11403,
+    "countryMaps": 11616,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10181,
+    "compileRest": 0,
+    "filmLicht": 7983,
+    "variantlijst": 1762,
+    "shaders": 1833,
+    "warmWorstFrame": 2099,
+    "warmFrames": 55,
+    "stappenKlaar": 31166,
+    "gameStart": 31559
+   },
+   "programs": 448,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 260,
+     "avg": 59.29,
+     "p50": 50,
+     "p95": 116.6,
+     "p99": 316.6,
+     "max": 533.2,
+     "over50": 110,
+     "over100": 14,
+     "cpuAvg": 28.12,
+     "cpuP50": 19.5,
+     "cpuP95": 53.1,
+     "cpuP99": 310.7,
+     "longTasks": 16,
+     "longMax": 400,
+     "programsAdded": 17,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13723
+     ]
+    },
+    "binnen": {
+     "frames": 139,
+     "avg": 50.12,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 83.3,
+     "max": 83.4,
+     "over50": 41,
+     "over100": 0,
+     "cpuAvg": 11.4,
+     "cpuP50": 10.7,
+     "cpuP95": 17.1,
+     "cpuP99": 18.9,
+     "longTasks": 0,
+     "longMax": 0,
+     "programsAdded": 0,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 1,
+     "at": [
+      122,
+      193
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  },
+  {
+   "round": 3,
+   "variant": "na",
+   "dir": "<repo>/desktop/build/game",
+   "wallS": 85,
+   "before": {
+    "electron": 0,
+    "cpu": 3,
+    "freeGB": 6.2
+   },
+   "after": {
+    "cpu": 1
+   },
+   "exit": 0,
+   "bootMs": 31398,
+   "sinceNav": 84321,
+   "marks": {
+    "boot": 1284,
+    "roadsPreloaded": 5736,
+    "map": 5901,
+    "ommeland": 6286,
+    "prepared": 6401,
+    "terrainBaked": 6947,
+    "init3D": 7555,
+    "countryEdge": 7650,
+    "world": 9314,
+    "systems": 9512,
+    "terrain": 9512,
+    "title": 9513,
+    "roadsRequested": 10010,
+    "roadsReady": 11498,
+    "countryMaps": 11770,
+    "warmGate": "zacht",
+    "warmNear": 0,
+    "startWarm": 10185,
+    "compileRest": 0,
+    "filmLicht": 6955,
+    "variantlijst": 2292,
+    "shaders": 1946,
+    "warmWorstFrame": 1927,
+    "warmFrames": 52,
+    "stappenKlaar": 31009,
+    "gameStart": 31398
+   },
+   "programs": 451,
+   "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1,
+   "phases": {
+    "water": {
+     "frames": 266,
+     "avg": 56.33,
+     "p50": 50,
+     "p95": 83.4,
+     "p99": 150,
+     "max": 166.7,
+     "over50": 112,
+     "over100": 6,
+     "cpuAvg": 26.68,
+     "cpuP50": 23.5,
+     "cpuP95": 47.1,
+     "cpuP99": 149.8,
+     "longTasks": 13,
+     "longMax": 167,
+     "programsAdded": 3,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 0,
+     "at": [
+      -17904,
+      -13722
+     ]
+    },
+    "binnen": {
+     "frames": 137,
+     "avg": 50.61,
+     "p50": 50,
+     "p95": 66.7,
+     "p99": 100,
+     "max": 100,
+     "over50": 32,
+     "over100": 0,
+     "cpuAvg": 14.59,
+     "cpuP50": 13.9,
+     "cpuP95": 20.4,
+     "cpuP99": 84.4,
+     "longTasks": 2,
+     "longMax": 99,
+     "programsAdded": 5,
+     "calls": 1,
+     "settleMs": 0,
+     "cutVolumes": 1,
+     "at": [
+      122,
+      194
+     ],
+     "note": {
+      "cineActive": true
+     }
+    }
+   },
+   "errs": []
+  }
+ ]
+}

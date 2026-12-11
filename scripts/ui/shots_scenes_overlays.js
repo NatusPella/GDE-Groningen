@@ -225,7 +225,7 @@ if (want('menus')) {
   await shot('kaart-mislukt', 1800);
   cine.skipCinematic();
   for (const [tag, busted] of [['dood', false], ['opgepakt', true]]) {
-    cine.playCinematic({ id: 'respawn-card', priority: 4, duration: 6, letterbox: false, skippable: true, tint: busted ? 'bust' : 'death', big: busted ? 'OPGEPAKT' : 'DOOD', hideHud: false });
+    cine.playCinematic({ id: 'respawn-card', priority: 4, duration: 6, letterbox: false, skippable: true, tint: busted ? 'bust' : 'death', big: busted ? 'OPGEPAKT' : 'FLAUWGEVALLEN', hideHud: false });
     await shot('kaart-' + tag, 1800);
     cine.skipCinematic();
     done.push('kaart-' + tag);

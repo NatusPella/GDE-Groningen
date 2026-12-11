@@ -106,15 +106,15 @@ export const vakInfo = (id) => BY_ID.get(id) || null;
 const BAAN_VAK = {
   bus: 'bus', lijn: 'bus', schoolrit: 'bus', museumbus: 'bus',
   taxi: 'taxi', taxinacht: 'taxi', bernard: 'taxi', bernardrit: 'taxi',
-  bezorger: 'bezorg', krantenwijk: 'bezorg', fietssoep: 'bezorg', verhuizing: 'bezorg', vismarktkoerier: 'bezorg',
+  bezorger: 'bezorg', nachtbezorger: 'bezorg', krantenwijk: 'bezorg', fietssoep: 'bezorg', verhuizing: 'bezorg', vismarktkoerier: 'bezorg',
   vracht: 'vracht', melkrit: 'vracht', suikerbieten: 'vracht',
-  bietenoogst: 'landbouw', balenrit: 'landbouw', boerderij: 'landbouw', marktkraam: 'landbouw',
+  bietenoogst: 'landbouw', balenrit: 'landbouw', boerderij: 'landbouw', marktkraam: 'landbouw', hooien: 'landbouw', melken: 'landbouw', fruitplukken: 'landbouw',
   rondvaart: 'water', rondvaarttour: 'water', veerdienst: 'water', strandpost: 'water',
   zeeschipwad: 'water', zeeschipeems: 'water', binnenvaart: 'water',
   boa: 'handhaving', rechtbank: 'handhaving', fietsdepot: 'handhaving', berging: 'handhaving', brugdienst: 'handhaving', herstelploeg: 'handhaving',
   loket: 'kantoor', studiestaat: 'kantoor', wolkenhal: 'kantoor', vandermeden: 'kantoor',
   cabaret: 'podium', promotie: 'podium', oogtv: 'podium', telefoonrave: 'podium', schouwburg: 'podium', toeristengids: 'podium',
-  vigilantia: 'horeca', niemeyer: 'horeca', snackoverlast: 'horeca', studentenfeest: 'horeca',
+  vigilantia: 'horeca', niemeyer: 'horeca', snackoverlast: 'horeca', snackwagen: 'horeca', studentenfeest: 'horeca',
   kermisdraai: 'kermis',
   kamerkoning: 'klus', helix: 'klus', energielabel: 'klus', tjalke: 'klus',
 };
@@ -221,9 +221,10 @@ export const STAT_VAK = {
   // premieBijMedaille (S1, #1475): de premie pas bij brons; de run telt wel mee voor de loopbaan. Het skatepark en het waterskiën
   // betalen hem zelf uit (loopbaanlive.js loopbaanPremie) en zetten hem in de uitslag; stilstaan leverde eerst €10 per run op.
   skateRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10, premieBijMedaille: true },
-  penaltySeries: { vak: 'buiten', xp: 12, n: 1, premie: 10 },
+  penaltySeries: { vak: 'buiten', xp: 12, n: 1, premie: 10, premieBijMedaille: true }, // G42: vijf schoten naast leverden ook €10 op
   footballMatches: { vak: 'buiten', xp: 14, n: 1, premie: 10 },
   skiRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10, premieBijMedaille: true },
+  skatefietsRuns: { vak: 'buiten', xp: 8, n: 1 }, // G42: de fietsronde in het skatepark, alleen een ronde met punten (skatefiets.js); geen premie
   klimTops: { vak: 'buiten', xp: 15, n: 1, premie: 15 },
   zwemRuns: { vak: 'buiten', xp: 8, n: 1 },
   wandelingen: { vak: 'buiten', xp: 8, n: 1 },

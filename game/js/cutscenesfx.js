@@ -444,6 +444,9 @@ S['story-F3'] = { amb: 'binnen:woning', cues: [] };
 S['story-F4'] = { amb: 'stad', cues: [] };
 S['story-F5'] = { amb: 'water', cues: [] };
 S['story-F6'] = { amb: 'stad', cues: [] };
+// de speelbare epiloog (canon eigenaar 11-12): de wagen op de Vismarkt, Tammo op het laatste bankje bij Beppe's huis
+S['story-h16-vrijdag'] = { amb: 'stad', cues: [] };
+S['story-h16-bankje'] = { amb: 'ommeland', cues: [] };
 
 // ===== H4 tot en met H6 (cutscenes_h4h6.js) =====
 S['story-T1@4'] = { amb: 'dorp', cues: [] };
@@ -498,7 +501,7 @@ S['story-M30.2'] = { amb: 'water', cues: [] };
 S['story-M30.3'] = {
   amb: 'dorp',
   cues: [
-    // "Lier. Nu.": Wubbo turns the winch (the pawl ratchets, the reel winds, the bridge comes down, #1327)
+    // "Lier. Nu.": Edzo turns the winch (the pawl ratchets, the reel winds, the bridge comes down, #1327)
     { on: 0, dt: 0.4, id: 'sfx:wrench_ratchet', gain: 0.8, at: [1, 0.5] },
     { on: 0, dt: 0.8, id: 'fx:hengel_vangst', gain: 0.8, at: [1, 0.5] },
     { on: 'Hij is open', dt: -0.4, id: 'fx:bridge_clunk', gain: 0.6, at: [5, 0] },
@@ -559,10 +562,16 @@ export function cueTime(c, lines, duration) {
 
 export const sceneSfx = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(S, id) ? S[id] : null);
 
-// the ambience of a scene as { amb, binnen, room } or null (no entry: the ambience stays the game's own at that place)
-export function sceneAmbience(id) {
+// the room tone of a scene's own indoor set (def.set, cutscenehost.js) when the scene has no entry of its own (#1327): a kitchen or
+// living room sounds like the game's homes, the office, server room and counter hall like its offices, a pub like its pubs, a garage
+// like its garages and the stone powder vault like a church. Outdoor scenes and sets that are not a room return null: the ambience stays the game's own at that place.
+export const SET_ROOM = Object.freeze({ keuken: 'woning', omakeuken: 'woning', woonkamer: 'woning', kantoor: 'kantoor', serverkamer: 'kantoor', loket: 'kantoor', kroeg: 'horeca', garage: 'garage', kruitkelder: 'kerk' });
+export const setAmbience = (set) => (typeof set === 'string' && SET_ROOM[set] ? { amb: 'binnen:' + SET_ROOM[set], binnen: true, room: SET_ROOM[set] } : null);
+
+// the ambience of a scene as { amb, binnen, room } or null (no entry: the room tone of its indoor set, else the game's own at that place)
+export function sceneAmbience(id, set = null) {
   const s = sceneSfx(id);
-  if (!s || typeof s.amb !== 'string') return null;
+  if (!s || typeof s.amb !== 'string') return setAmbience(set);
   const m = /^binnen:(\w+)$/.exec(s.amb);
   return m ? { amb: s.amb, binnen: true, room: m[1] } : { amb: s.amb, binnen: false, room: null };
 }

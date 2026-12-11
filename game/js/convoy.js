@@ -21,7 +21,7 @@ const REGROUP_OFF_M = 50;
 // (a function: vehicle.js is part of an import cycle with the missions, so its models are not there yet when this module loads)
 const colonneMembers = () => [
   { name: 'Geesje', kind: 'scooter', model: { ...MOPED_MODEL, color: '#d9739b' } },
-  { name: 'Wubbo', kind: 'bus' },
+  { name: 'Edzo', kind: 'bus' },
   // F3r (#1460): Tinus' trekker is opgevoerd (hij trekt alles weg wat Jelle neerzet), 12 in plaats van 11 m/s: hij was de traagste
   // van de colonne (9,9 m/s) en de etappe duurde daardoor 13 tot 18 minuten
   { name: 'Tinus', kind: 'car', model: { ...TRACTOR_MODEL, maxSpeed: 12, color: '#2f5fa8' } },

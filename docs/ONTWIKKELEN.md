@@ -204,7 +204,7 @@ minimap's edge arrows carry a ring, a dot or a square.
   puts out burning cars; a thrown or placed carbidbus with a big boom and
   firework rockets, all sold at Pang & Zo), wanted level with
   police cars, foot cops, boats and a helicopter, 13 missions in a guided
-  story ("Alles voor één eierbal": the Kop and the Romp are playable, the
+  story ("Een zomer in Grunn": the Kop and the Romp are playable, the
   Staart follows; the story decides whether you play Tammo or Tessa, the
   route always points to the next step, and every step can be skipped from
   the pause menu, after a failed mission also with O; Jelle Terpstra and the
@@ -261,6 +261,7 @@ Debug hooks on `window` (`window.__x`, read by scripts/perf, the story test and 
 | `?trailer` | Trailer-opnamemodus |
 | `?benchmark` | Benchmarkrun; de waarde is het aantal rondes |
 | `?dynvast` | De adaptieve kwaliteit staat vast (renderschaal 1, cpuLevel 0): voor beeldtools onder last (beeldregressie, hertest, wereldbugs), zodat een beeld geen terugvalmist toont |
+| `?livebus` | Live bussen in een testrun (`buslive.js` `testBron`): `livebus=echt` vraagt de echte bron op, `livebus=opname` speelt het opgenomen antwoord af (`livebus/opname-N.pb` naast het spel; `scripts/qa/livebussen_beeld.mjs` zet ze neer), `livebus=blok` en `livebus=traag` doen een geblokkeerde of trage bron na; zonder deze vlag vraagt een testrun nooit iets op |
 | `?benchwacht` | `benchwacht=0`: de benchmark wacht tussen twee shots niet tot de volgende plek geladen is (de oude meting, om te vergelijken) |
 | `?shot` | Trailer: neem alleen die shot |
 | `?cut` | Trailer: montagevariant (vol, kort, ...) |
@@ -370,6 +371,9 @@ who frees geometries and textures, `progcalls` how often three asks for a progra
 `PERF_PROFILE=r46` (CPU profile of the first `base` window), `r46:<variant>`, `heap:<variant>` (sampled allocations, `[heapprof] ms` from the page) and `r46trace` (a Chromium trace of all processes, `[trace] ms`;
 `GDE_TRACE_OUT=<dir>`, read with `scripts/perf/trace.mjs`; `GDE_TRACE_CATEGORIES` overrides the categories) are written to `GDE_PROFILE_OUT` / `GDE_TRACE_OUT`; run with `--enable-precise-memory-info` for the heap numbers.
 `scripts/perf/personbench.mjs` times `buildPersonMesh` in Node and hashes the geometry. `?perfoff=schaduwhaak` is the old shadow hook that ran for every `render()` call.
+
+F4l (#1460): `?perfoff=binnensnede` haalt de vloersnede van een binnenset uit de shaders, `straatsnede` de straatsnede, `snedever` de snede in de verre grond en het verre water (farlod.js). Meten met `scripts/perf/fpslaad.mjs` (rapport: docs/kwaliteit-0.70/fase4/F4l/README.md). G20: `snedewissel` zet de snede in de verre grond weer vast in het programma (vóór G20: niet alleen bij een open kamer met eigen vloer; rapport: docs/kwaliteit-0.70/fase4/G20/README.md). G21: `opwarmrij` is de oude opwarmrij van prewarm3d.js (een stand-in per materiaal, zonder ontdubbelen per programma en zonder terugkeer van een gegroeide pool; rapport: docs/kwaliteit-0.70/fase4/G21/README.md).
+
 A profile taken on a busy machine starts with a huge first time delta (the wait since the profiler started): `selftime.mjs` and `categories.mjs` cap deltas at 5 ms (`--cap=`).
 
 ## Trailer mode

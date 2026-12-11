@@ -30,6 +30,7 @@ import { glowMaterial, poolGeometry } from './countryglow.js';
 import { updateTileWater, tileWaterStats } from './tilewatermask.js';
 import { waterAt } from './waterlevels.js';
 import { propRadius } from './viewdist.js';
+import { milkingPull } from './parcelambience.js'; // G44: melktijd, de koeien naar het hek
 
 // Endless Ommelanden past the real map: a ground ring that follows the
 // player (same terrain shader, so the feathered edge in terrain3d continues
@@ -995,8 +996,22 @@ const spotClearFor = (kind) => (kind === 'duck' ? duckSpotClear : animalSpotClea
 // The next wander target: within the grazing radius and the pasture, but never on
 // the road, the track or in the ditch. Null keeps the current target when four
 // tries all land badly. `clear` is there for the test.
-export function animalTarget(a, rnd = Math.random, clear = null) {
+const GATE_INWARD = [0, 0, 0, 0.2, 0.35, 0.5];   // eerst bij het hek zelf, dan steeds verder naar binnen
+export function animalTarget(a, rnd = Math.random, clear = null, pull = 0) {
   const ok = clear || spotClearFor(a.kind);
+  // melktijd (G44): koeien met een hek lopen er een voor een heen en wachten daar (parcelambience.js milkingPull, herdGate)
+  // G46 (in beeld gezien): de hoek van de graasrechthoek ligt bij een schuin kavel vaak al in de sloot of op de strook ernaast; dan vielen alle
+  // pogingen af en graasde de koe gewoon verder (in een minuut melktijd kwam de kudde 3 m dichterbij). Nu schuift de plek dan over de lijn
+  // van het hek naar het midden van de kudde naar binnen: de koe loopt nog steeds die kant op, nooit de sloot in.
+  if (a.gate && pull > 0 && rnd() < pull) {
+    const cx = Number.isFinite(a.hx) ? a.hx : (a.rect[0] + a.rect[2]) / 2, cy = Number.isFinite(a.hy) ? a.hy : (a.rect[1] + a.rect[3]) / 2;
+    for (const t of GATE_INWARD) {
+      const bx = a.gate[0] + (cx - a.gate[0]) * t, by = a.gate[1] + (cy - a.gate[1]) * t;
+      const tx = Math.min(a.rect[2], Math.max(a.rect[0], bx + (rnd() - 0.5) * 5));
+      const ty = Math.min(a.rect[3], Math.max(a.rect[1], by + (rnd() - 0.5) * 5));
+      if (ok(tx, ty)) return [tx, ty];
+    }
+  }
   for (let k = 0; k < 4; k++) {
     const ang = rnd() * Math.PI * 2, rad = rnd() * (a.spread || 10);
     const tx = Math.min(a.rect[2], Math.max(a.rect[0], a.hx + Math.cos(ang) * rad));
@@ -1078,7 +1093,7 @@ export function simAnimal(a, dt, th, time, world) {
           const tx = tr[0] + (Math.random() - 0.5) * 2.4, ty = tr[1] + (Math.random() - 0.5) * 2.4;
           if (tx >= a.rect[0] && tx <= a.rect[2] && ty >= a.rect[1] && ty <= a.rect[3] && clear(tx, ty)) { a.tx = tx; a.ty = ty; a.timer = 8 + Math.random() * 8; }
         } else {
-          const t = animalTarget(a, Math.random, clear);
+          const t = animalTarget(a, Math.random, clear, a.gate ? milkingPull(world && world.dayNight ? world.dayNight.hour : 12) : 0);
           if (t) { a.tx = t[0]; a.ty = t[1]; }
           a.timer = 4 + Math.random() * 10;
         }
@@ -1345,16 +1360,25 @@ export function updateCountryside(dt, world, scene, cam, viewDist) {
 // #1354: hoeveel plattelandstegels nog gegenereerd moeten worden (voor de definitie van tegel-klaar, tileready.js)
 export const countrysideQueued = () => (S ? S.queue.length : 0);
 
-export function countrysideStats() {
+export function countrysideStats(world = null) { // world: alleen voor de koeien met een hek rond de speler (G46)
   if (!S) return null;
   const pools = {};
   let meshes = 0;
   for (const ch of S.chunks.values()) for (const [k, m] of ch.meshes) { pools[k] = (pools[k] || 0) + m.count; meshes++; }
   let herd = 0;
   for (const m of S.herdPools.values()) herd += m.count;
+  // G46: de koeien met een hek (melktijd, parcelambience.js) binnen simulatiebereik: hoeveel en hoe ver gemiddeld van hun hek (de beeldtest
+  // kijkt of ze erheen lopen; een kudde verder weg staat stil en telt niet mee)
+  let gateCows = 0, gateSum = 0, gate0 = null;
+  const p = world ? hoofdspeler(world) : null;
+  for (const a of S.animals) {
+    if (!a.gate || a.dead || (p && Math.hypot(a.x - p.x, a.y - p.y) > SIM_R)) continue;
+    gateCows++; gateSum += Math.hypot(a.x - a.gate[0], a.y - a.gate[1]);
+    if (!gate0) gate0 = [Math.round(a.gate[0]), Math.round(a.gate[1])];
+  }
   return {
     ms: +(S.ms || 0).toFixed(3), maxMs: +(S.maxMs || 0).toFixed(2), genMax: +S.genMax.toFixed(2), tiles: S.tiles.size, queue: S.queue.length, chunks: S.chunks.size, meshes,
-    animals: S.animals.length, skinned: S.skinned.size, herd, farms: S.farmCount, flocks: S.flocks.length, pools,
+    animals: S.animals.length, skinned: S.skinned.size, herd, farms: S.farmCount, flocks: S.flocks.length, pools, gateCows, gateDist: gateCows ? +(gateSum / gateCows).toFixed(1) : null, gate0,
     farprops: farPropsStats(), life: lifeStats(), water: tileWaterStats(),
   };
 }

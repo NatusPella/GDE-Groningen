@@ -14,10 +14,15 @@
 //   eyebrow / titel / hint / loadLabel: optional texts (Samen spelen: 'Een spel openen')
 //   pick + onPick(n): choosing a card only makes it the active game and calls onPick(n), without loading
 //     (the host of Samen spelen picks the game to play with); an empty card calls onNew() as usual.
+//   lijstVan: n opens straight on the saves of game n (11-12: three automatic saves, the quick save and any number of own saves,
+//     savestore.js); naamFocus puts the focus on the name of a new save. Every game card has a 'Saves' button to the same view.
 import * as S from './saveslots.js';
 import { oskKnop } from './oskview.js';
 import { MAX_SLOTS } from './storagekeys.js';
-import { saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen } from './savegame.js';
+import { saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen, bewaarEigen, laadBewaard, wachtOpAutosaves, forkSpelId, herstelSpelId } from './savegame.js';
+import { getSaveStore } from './savestoreidb.js'; // 11-12: de automatische en eigen saves van een spel
+import { spelIdVanSlot, verwijderSpelSaves, bewaardFoutTekst } from './savebewaard.js';
+import { voorgesteldeNaam, NAAM_MAX as SAVE_NAAM_MAX, SOORT_LABEL } from './savestore.js';
 import { forkScope } from './savescope.js';
 import { LEGACY_CARD } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { keyLabelHtml } from './keycap.js';
@@ -103,6 +108,12 @@ export function openSaveSlots(opts = {}) {
   // the card with its '…' menu open, or a question on it: { n, kind: 'menu' | 'rename' | 'delete' | 'overwrite' }
   let over = null;
   let message = '';
+  // 11-12: de lijst met saves van één spel (plek lijstVan): lijstData { auto, eigen, snel } of { geenStore } zodra de store antwoordde;
+  // lijstVraag: een kaart met een open vraag ({ id, kind: 'hernoem' }); bezig: een opslag of lading loopt (geen dubbele klik)
+  let lijstVan = Number.isInteger(opts.lijstVan) && opts.lijstVan > 0 ? opts.lijstVan : 0;
+  let lijstData = null, lijstVraag = null, bezig = false, naamFocus = !!opts.naamFocus;
+  // de naam die je typt blijft staan als de lijst opnieuw tekent (de saves komen een tel later binnen); na een geslaagde opslag een nieuw voorstel
+  let naamReset = false;
   let lastFocus = document.activeElement;
 
   rootEl = document.createElement('div');
@@ -225,9 +236,10 @@ export function openSaveSlots(opts = {}) {
     const primair = mode === 'start' && !solo && !opts.pick;
     const laadKnop = `<button type="button" class="ds-z-knop${primair && !bad ? '' : ' ds-z-knop--secundair'} sp-kleinknop ssl-main" data-grp="list" data-slot="${s.n}" data-do="load"${bad || !sm || currentBlocked ? ' disabled' : ''} aria-label="${esc(s.name)}: ${label}">${esc(label)}</button>`;
     const hierOpslaan = mode === 'game' && !opts.pick && !bad && !gastInSessie() ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="save-here" aria-label="Hier opslaan: ${esc(s.name)}">Hier opslaan</button>` : '';
+    const savesKnop = !opts.pick && !bad && sm ? `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-slot="${s.n}" data-do="lijst" aria-label="Savegames van ${esc(s.name)}">Savegames</button>` : '';
     return `<div class="ssl-card sp-slot${s.n === sel ? ' sel' : ''}${bad ? ' sp-slot--kapot bad' : ''}${open ? ' open' : ''}" role="listitem" data-slot="${s.n}"${isCurrent ? ' aria-current="true"' : ''}>${pic}` +
       `<div class="sp-slot__naam"><span>${esc(s.name)}</span>${niveau}</div><div class="sp-slot__meta">${esc(meta)}${[vanzelf, hersteld, kapot, oud].filter(Boolean).length ? '<br>' + [vanzelf, hersteld, kapot, oud].filter(Boolean).join(' ') : ''}</div>` +
-      `<div class="sp-slot__acties">${laadKnop}${hierOpslaan}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
+      `<div class="sp-slot__acties">${laadKnop}${hierOpslaan}${savesKnop}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop sp-slot__meer ssl-more" data-grp="list" data-more="${s.n}" aria-haspopup="menu" aria-expanded="${!!open}" aria-label="Meer voor ${esc(s.name)}" title="Meer">${svg(IC.more)}</button></div>` +
       (open ? overHtml(s) : '') + '</div>';
   };
 
@@ -239,7 +251,7 @@ export function openSaveSlots(opts = {}) {
     const ask = over && over.kind === 'newfull';
     // #780: de vraag belooft niets wat deleteSlot niet doet: sinds #562 gaat ook de herstelkopie weg,
     // anders blijft de oude save als "herstel" opduiken en kan de boot hem alsnog laden.
-    const q = ask ? `<div class="ssl-over ssl-q" role="alertdialog" aria-label="Nieuw spel"><p>Alle ${MAX_SLOTS} plekken zijn in gebruik. Je nieuwe spel komt op de plek van "${esc(active ? active.name : '')}". Dat spel wordt gewist, inclusief de herstelkopie. Dat kan niet ongedaan worden gemaakt.</p>` +
+    const q = ask ? `<div class="ssl-over ssl-q" role="alertdialog" aria-label="Nieuw spel"><p>Alle ${MAX_SLOTS} plekken zijn in gebruik. Je nieuwe spel komt op de plek van "${esc(active ? active.name : '')}". Dat spel wordt gewist, inclusief de herstelkopie. Ook zijn savegames gaan weg. Dat kan niet ongedaan worden gemaakt.</p>` +
       '<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee, terug</button><button type="button" class="m-bg danger" data-grp="menu" data-do="newfull-ok">Ja, nieuw spel</button></div></div>' : '';
     return `<div class="ssl-card sp-slot sp-slot--leeg ssl-new${ask ? ' open' : ''}" role="listitem" data-slot="0"><span class="sp-ikoon">${svg(IC.plus, 'ssl-ic')}</span><b class="sp-getal" style="font-size:22px">Nieuw spel</b>` +
       `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop ssl-main" data-grp="list" data-slot="0" data-do="${n ? 'new' : 'new-ask'}" data-want="${n}" aria-label="Nieuw spel">Beginnen</button>${q}</div>`;
@@ -264,6 +276,7 @@ export function openSaveSlots(opts = {}) {
 
   let intro = true;
   const render = (focus) => {
+    if (lijstVan) { renderLijst(focus); return; }
     const slots = S.listSlots();
     if (!slots.some((s) => s.n === sel)) sel = slots.length ? (slots.find((s) => s.active) || slots[0]).n : 0;
     const byN = new Map(slots.map((s) => [s.n, s]));
@@ -311,6 +324,145 @@ export function openSaveSlots(opts = {}) {
     if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
   };
 
+  // --- 11-12: de saves van één spel ---------------------------------------------------------------------------------
+  const lijstSpel = () => S.listSlots().find((x) => x.n === lijstVan) || null;
+  const isLopend = () => mode === 'game' && !opts.pick && lijstVan === currentSlot();
+  const kanNieuw = () => isLopend() && !!world && !gastInSessie() && !world.pigeonMode;
+  const laadLijst = () => {
+    const n = lijstVan;
+    const sid = spelIdVanSlot(null, n);
+    const store = getSaveStore();
+    if (!store) { lijstData = { geenStore: true, auto: [], eigen: [], snel: null }; return; }
+    Promise.resolve(wachtOpAutosaves()).catch(() => {}).then(() => store.lijst(sid)).then((d) => {
+      if (!rootEl || lijstVan !== n) return;
+      lijstData = d; render(lijstFocus); lijstFocus = null;
+    }, () => { if (rootEl && lijstVan === n) { lijstData = { auto: [], eigen: [], snel: null }; render(); } });
+  };
+  let lijstFocus = null;
+  const openLijst = (n, focus = null) => { lijstVan = n; lijstData = null; lijstVraag = null; over = null; message = ''; lijstFocus = focus; render(); laadLijst(); };
+  const recNaam = (r) => (r.soort === 'auto' ? `${SOORT_LABEL.auto} · ${new Date(r.at).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}` : r.soort === 'snel' ? SOORT_LABEL.snel : r.naam || SOORT_LABEL.eigen);
+  const alleRecs = () => (lijstData ? [...(lijstData.auto || []), ...(lijstData.snel ? [lijstData.snel] : []), ...(lijstData.eigen || [])] : []);
+  const recVan = (id) => alleRecs().find((r) => r.id === id) || null;
+  const recKaart = (r) => {
+    const sm = r.summary || {};
+    const ago = S.agoText(r.at) || dateText(r.at);
+    const meta = [S.formatPlaytime(r.speeltijd), sm.plek, ago].filter(Boolean).join(' · ');
+    const pic = `<div class="sp-thumb${r.thumb ? '' : ' sp-thumb--leeg'}"${r.thumb ? ` style="background-image:url('${r.thumb}')"` : ''}></div>`;
+    const knop = (doe, label, extra = '') => `<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop${extra}" data-grp="list" data-rec="${esc(r.id)}" data-do="${doe}">${label}</button>`;
+    const laden = `<button type="button" class="ds-z-knop sp-kleinknop ssl-main" data-grp="list" data-rec="${esc(r.id)}" data-do="rec-laden" aria-label="${esc(recNaam(r))}: laden"${gastInSessie() || coopSessieLoopt(world) ? ' disabled' : ''}>Laden</button>`;
+    const eigen = r.soort === 'eigen';
+    let vraag = '';
+    if (lijstVraag && lijstVraag.id === r.id && lijstVraag.kind === 'hernoem') {
+      vraag = `<div class="ssl-over" role="group" aria-label="Hernoemen"><label class="ssl-lbl">Nieuwe naam<input class="ssl-input" data-grp="list" data-input data-enter="rec-hernoem-ok" data-osk="tekst" data-osk-label="Nieuwe naam" maxlength="${SAVE_NAAM_MAX}" value="${esc(r.naam || '')}" autocomplete="off">${oskKnop('de naam')}</label>` +
+        `<div class="ssl-qacts"><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-do="rec-vraag-terug">Annuleren</button><button type="button" class="ds-z-knop sp-kleinknop" data-grp="list" data-rec="${esc(r.id)}" data-do="rec-hernoem-ok">Bewaren</button></div></div>`;
+    }
+    return `<div class="ssl-card sp-slot${vraag ? ' open' : ''}" role="listitem" data-rec="${esc(r.id)}">${pic}<div class="sp-slot__naam"><span>${esc(recNaam(r))}</span>${sm.niveau ? `<span class="sp-hulp" title="Moeilijkheid">${esc(sm.niveau)}</span>` : ''}</div>` +
+      `<div class="sp-slot__meta">${esc(meta)}</div><div class="sp-slot__acties">${laden}${eigen ? knop('rec-hernoem', 'Hernoemen') : ''}${eigen && kanNieuw() ? knop('rec-over', 'Overschrijven') : ''}${eigen ? knop('rec-weg', 'Verwijderen', ' ds-z-knop--gevaar') : ''}</div>${vraag}</div>`;
+  };
+  const renderLijst = (focus) => {
+    const spel = lijstSpel();
+    if (!spel) { lijstVan = 0; render(); return; }
+    const d = lijstData;
+    const sectie = (kop, recs, leeg) => `<h3 class="ds-z-tussenkop ssl-kop">${esc(kop)}</h3>` + (recs.length ? `<div class="ssl-grid sp-slots" role="list" aria-label="${esc(kop)}">${recs.map(recKaart).join('')}</div>` : `<p class="mut ssl-leeg">${esc(leeg)}</p>`);
+    let body;
+    if (!d) body = '<p class="mut ssl-leeg">Savegames worden opgehaald…</p>';
+    else if (d.geenStore) body = `<p class="mut ssl-leeg">${esc(bewaardFoutTekst('geen-store'))}</p>`;
+    else {
+      body = sectie('Automatisch', d.auto || [], 'Nog geen automatische savegames. Het spel maakt ze vanzelf: elke vijf minuten, na een missie en als je gaat slapen.') +
+        (d.snel ? sectie('Snelle savegame', [d.snel], '') : '') +
+        sectie(`Eigen savegames (${(d.eigen || []).length})`, d.eigen || [], kanNieuw() ? 'Nog geen eigen savegames. Geef je savegame hierboven een naam.' : 'Nog geen eigen savegames. Die maak je in het spel, via Pauze, Savegames.');
+    }
+    const oudVeld = rootEl.querySelector('[data-nieuw-naam]');
+    const oudWaarde = oudVeld && !naamReset ? oudVeld.value : null;
+    const veldHadFocus = !!oudVeld && document.activeElement === oudVeld;
+    naamReset = false;
+    const nieuw = kanNieuw() && !(d && d.geenStore) ? `<div class="ssl-card ssl-nieuwsave" role="group" aria-label="Nieuwe savegame"><label class="ssl-lbl">Nieuwe savegame<input class="ssl-input" data-grp="list" data-input data-enter="bewaar-nieuw" data-nieuw-naam data-osk="tekst" data-osk-label="Naam van je savegame" maxlength="${SAVE_NAAM_MAX}" value="${esc(oudWaarde != null ? oudWaarde : voorgesteldeNaam(spel.summary && spel.summary.plek))}" autocomplete="off">${oskKnop('de naam')}</label>` +
+      `<button type="button" class="ds-z-knop sp-kleinknop" data-grp="list" data-do="bewaar-nieuw"${bezig ? ' disabled' : ''}>Opslaan</button></div>` : '';
+    rootEl.querySelector('.gm-stage')?.remove();
+    const stage = document.createElement('div');
+    stage.className = 'gm-stage';
+    stage.innerHTML = `<section class="m-panel ssl-panel ssl-lijst">
+      <header class="m-head"><div><span class="m-eb">${esc(mode === 'start' ? 'Spel' : 'Pauze')}</span><h1 class="m-h1" id="ssl-title">Savegames van ${esc(spel.name)}</h1><p class="mut ssl-intro">Kies een savegame om vanaf daar verder te spelen.</p></div><div class="m-hr"><span class="mut">${d && !d.geenStore ? (d.auto || []).length + ' automatisch · ' + (d.eigen || []).length + ' eigen' : ''}</span></div></header>
+      <div class="ssl-scroll">${nieuw}${body}</div>
+      <p class="ssl-msg" role="status">${esc(message)}</p>
+      <footer class="ssl-foot"><span class="ssl-fgrow"></span><button type="button" class="ssl-fb" data-grp="foot" data-do="lijst-terug">${svg(IC.back)}<span>Terug</span></button></footer>
+    </section>`;
+    rootEl.insertBefore(stage, file);
+    const q = (x) => stage.querySelector(x);
+    let el = null;
+    if (lijstVraag) el = q('.ssl-over [data-input]');
+    else if (veldHadFocus && q('[data-nieuw-naam]')) { const v = q('[data-nieuw-naam]'); v.focus(); return; }
+    else if (naamFocus && q('[data-nieuw-naam]')) { el = q('[data-nieuw-naam]'); naamFocus = false; }
+    else if (focus && focus.rec) el = q(`[data-rec="${CSS.escape(focus.rec)}"][data-do="${focus.doe || 'rec-laden'}"]:not(:disabled)`) || q(`[data-rec="${CSS.escape(focus.rec)}"]:not(:disabled)`);
+    if (!el) el = q('.ssl-scroll [data-grp="list"]:not(:disabled):not([data-input])') || q('[data-grp="list"]:not(:disabled)') || q('[data-grp="foot"]');
+    if (el) { el.focus(); if (el.select && el.dataset.input !== undefined) el.select(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+  };
+  const lijstNa = (tekst, focus) => { bezig = false; message = tekst; lijstData = null; lijstFocus = focus || null; render(focus); laadLijst(); };
+  const lijstActie = (act, id) => {
+    const r = id ? recVan(id) : null;
+    if (act === 'lijst-terug') { if (opts.lijstVan) { close(); return; } const n = lijstVan; lijstVan = 0; lijstData = null; lijstVraag = null; message = ''; render({ slot: n }); return; }
+    if (act === 'rec-vraag-terug') { lijstVraag = null; render({ rec: id }); return; }
+    if (bezig) return;
+    if (act === 'bewaar-nieuw') {
+      if (!kanNieuw()) { say(bewaardFoutTekst(gastInSessie() ? 'gast' : world && world.pigeonMode ? 'duif' : 'opslag')); return; }
+      const inp = rootEl.querySelector('[data-nieuw-naam]');
+      const naam = inp ? inp.value : '';
+      bezig = true; say('Opslaan…');
+      bewaarEigen(world, { naam }).then((res) => { naamReset = !!res.ok; lijstNa(res.ok ? 'Opgeslagen.' : bewaardFoutTekst(res.why), res.ok ? { rec: res.id } : null); }, () => lijstNa(bewaardFoutTekst('opslag')));
+      return;
+    }
+    if (!r) return;
+    if (act === 'rec-hernoem') { lijstVraag = { id: r.id, kind: 'hernoem' }; render(); return; }
+    if (act === 'rec-hernoem-ok') {
+      const inp = rootEl.querySelector('.ssl-over [data-input]');
+      const store = getSaveStore();
+      lijstVraag = null;
+      if (!store) { say(bewaardFoutTekst('geen-store')); return; }
+      bezig = true;
+      store.hernoem(r.id, inp ? inp.value : '').then((g) => lijstNa(g ? 'Naam bewaard.' : 'Die naam kan niet: hij is leeg.', { rec: r.id, doe: 'rec-hernoem' }));
+      return;
+    }
+    if (act === 'rec-weg') {
+      toonBevestiging({
+        titel: `“${recNaam(r)}” verwijderen?`, breed: 820, tekst: 'Deze savegame gaat weg. Dat kan niet ongedaan worden gemaakt. Je spel zelf en je andere savegames blijven staan.',
+        acties: [{ label: 'Nee, bewaren', soort: 'veilig', toets: 'ENTER' }, { label: 'Houd vast om te verwijderen', soort: 'gevaar', vasthouden: true, toets: 'ENTER', kies: () => {
+          const store = getSaveStore();
+          if (!store) return;
+          bezig = true;
+          store.verwijder(r.id).then((g) => lijstNa(g ? 'Savegame verwijderd.' : 'Verwijderen mislukt.'));
+        } }],
+      }, stageHost());
+      return;
+    }
+    if (act === 'rec-over') {
+      if (!kanNieuw()) return;
+      toonBevestiging({
+        titel: `“${recNaam(r)}” overschrijven?`, breed: 820, tekst: 'Deze savegame wordt vervangen door je spel van nu. De oude stand in deze savegame is daarna <b>weg</b>.',
+        acties: [{ label: 'Nee, bewaar allebei', soort: 'veilig', toets: 'ENTER', kies: () => { const inp = rootEl && rootEl.querySelector('[data-nieuw-naam]'); if (inp) inp.focus(); } }, { label: 'Houd vast om te overschrijven', soort: 'gevaar', vasthouden: true, toets: 'ENTER', kies: () => {
+          bezig = true; say('Opslaan…');
+          bewaarEigen(world, { naam: r.naam, id: r.id }).then((res) => lijstNa(res.ok ? 'Overschreven.' : bewaardFoutTekst(res.why), { rec: r.id }), () => lijstNa(bewaardFoutTekst('opslag')));
+        } }],
+      }, stageHost());
+      return;
+    }
+    if (act === 'rec-laden') {
+      if (coopSessieLoopt(world)) { say(bewaardFoutTekst('samen')); return; }
+      const ga = (opslaan) => {
+        bezig = true; say('Laden…');
+        laadBewaard(world, r.id, { opslaan }).then((res) => {
+          bezig = false;
+          if (res.ok) { close(() => { if (opts.onLoad) opts.onLoad(res.n); }); return; }
+          say(bewaardFoutTekst(res.why));
+        }, () => { bezig = false; say(bewaardFoutTekst('opslag')); });
+      };
+      if (mode !== 'game') { ga(false); return; }
+      toonBevestiging({
+        titel: `“${recNaam(r)}” laden?`, breed: 820, tekst: 'Je speelt verder vanaf deze savegame. Je spel van nu wordt eerst opgeslagen en staat daarna bij de automatische savegames, dus er gaat niets verloren.',
+        acties: [{ label: 'Laden', soort: 'veilig', toets: 'ENTER', kies: () => ga(true) }, { label: 'Annuleren', soort: 'neutraal', toets: 'ESC' }],
+      }, stageHost());
+    }
+  };
+
   const say = (t) => { message = t; const p = rootEl && rootEl.querySelector('.ssl-msg'); if (p) p.textContent = t; };
 
   // Wat een nieuw bewaarde stand van het lopende spel zou zijn tegenover wat in een plek staat (spelstatus.js).
@@ -326,7 +478,12 @@ export function openSaveSlots(opts = {}) {
   const thumbBlok = (n) => { const t = S.readThumb(null, n); return `<div class="sp-thumb${t ? '' : ' sp-thumb--leeg'}"${t ? ` style="background-image:url('${t}')"` : ''}></div>`; };
   const kort = (sl) => sl.summary ? `${S.formatPlaytime(sl.summary.playSeconds)}${sl.summary.plek ? ' · ' + esc(sl.summary.plek) : ''}<br>${esc(euro(sl.summary.money))} · ${esc(S.agoText(sl.summary.savedAt) || dateText(sl.summary.savedAt))}` : '';
 
-  const doAction = (act, want, n) => {
+  const doAction = (act, want, n, rec = '') => {
+    if (lijstVan || act === 'lijst') {
+      if (act === 'lijst') { const sl = n || sel; if (sl) openLijst(sl); return; }
+      lijstActie(act, rec);
+      return;
+    }
     const slot = n || sel;
     const cur = S.listSlots().find((s) => s.n === slot);
     if (act === 'close') { close(); return; }
@@ -344,13 +501,15 @@ export function openSaveSlots(opts = {}) {
       // #562: de speler bevestigde dat het nieuwe spel de plek van het actieve spel overneemt; die save gaat
       // nu echt weg (met zijn herstelkopie), zodat er een vrije plek is en de boot niet de oude save laadt.
       const active = S.listSlots().find((s) => s.active);
+      const sid = active ? spelIdVanSlot(null, active.n) : '';
       if (active && !S.deleteSlot(null, active.n)) { say('Verwijderen mislukt; er is geen plek vrijgemaakt.'); return; }
+      verwijderSpelSaves(getSaveStore(), sid);
       close(() => { if (opts.onNew) opts.onNew(); });
       return;
     }
     if (act === 'new') {
       if (mode === 'start') { close(() => { if (opts.onNew) opts.onNew(); }); return; }
-      if (world && world.pigeonMode) { say('Je bent een duif. Stop de duif-modus om op te slaan.'); return; }
+      if (world && world.pigeonMode) { say(bewaardFoutTekst('duif')); return; }
       // #565: een gast bewaart alleen in een bestaand opgeslagen spel; een lege plek wordt een dode
       // schrijfplek omdat zijn eigen save al bestaat.
       if (gastInSessie()) { say(GAST_LEGE_PLEK_TEKST); return; }
@@ -358,8 +517,10 @@ export function openSaveSlots(opts = {}) {
       const m = S.freeSlot() ? S.createSlot(null, S.newSlotName(S.takenNames(null)), want) : 0;
       if (!m) { say('Alle plekken zijn in gebruik.'); return; }
       bindSlot();
+      const oudSpel = forkSpelId(); // 11-12: het nieuwe spel krijgt eigen automatische en eigen saves
       if (!saveGame(world, { toast: false, manual: true })) {
         // de nieuwe plek gaat weer weg en de oude actieve plek (en de schrijfplek) komt terug
+        herstelSpelId(oudSpel);
         S.deleteSlot(null, m);
         S.setActive(null, was);
         bindSlot();
@@ -390,11 +551,11 @@ export function openSaveSlots(opts = {}) {
       // 22-11: een oude save vraagt eenmaal naar het nieuwe verhaal (lokaal; ook de plek kiezen voor Samen spelen blijft zoals hij was)
       if (!opts.pick && cur.summary && cur.summary.legacyCard && !cardDone.has(cur.n)) { over = { n: cur.n, kind: 'legacy' }; render(); return; }
       if (opts.pick) {
-        if (!readSave(cur.n)) { say('Dit opgeslagen spel kan niet geladen worden.'); return; }
+        if (!readSave(cur.n)) { say(bewaardFoutTekst('kapot')); return; }
         S.setActive(null, cur.n);
         close(() => { if (opts.onPick) opts.onPick(cur.n); });
       } else if (mode === 'start') {
-        if (!readSave(cur.n)) { say('Dit opgeslagen spel kan niet geladen worden.'); return; }
+        if (!readSave(cur.n)) { say(bewaardFoutTekst('kapot')); return; }
         S.setActive(null, cur.n);
         close(() => { if (opts.onLoad) opts.onLoad(cur.n); });
       } else {
@@ -402,7 +563,7 @@ export function openSaveSlots(opts = {}) {
         const laad = (metOpslaan) => {
           if (metOpslaan && !saveGame(world, { toast: false })) { say('Opslaan mislukt; het spel is niet geladen.'); return; }
           if (loadSlot(world, cur.n)) close(() => { if (opts.onLoad) opts.onLoad(cur.n); });
-          else say('Dit opgeslagen spel kan niet geladen worden.');
+          else say(bewaardFoutTekst('kapot'));
         };
         const hui = S.listSlots().find((x) => x.n === currentSlot());
         const v = hui && hui.summary ? verliesSinds(nuStand(), slotStand(hui)) : null;
@@ -444,7 +605,7 @@ export function openSaveSlots(opts = {}) {
       return;
     }
     if (act === 'save-here' && cur) {
-      if (world && world.pigeonMode) { over = null; message = 'Je bent een duif. Stop de duif-modus om op te slaan.'; render({ more: cur.n }); return; }
+      if (world && world.pigeonMode) { over = null; message = bewaardFoutTekst('duif'); render({ more: cur.n }); return; }
       if (!cur.active && cur.state !== 'leeg') {
         // oud tegenover nieuw, met vasthouden (Spel-UI 24-11): de plek en het lopende spel naast elkaar, en of het veilig is
         const huidig = S.listSlots().find((x) => x.n === currentSlot()) || null;
@@ -514,7 +675,7 @@ export function openSaveSlots(opts = {}) {
       // bevestiging; daarna stopt de sessie, wordt de voortgang bewaard en pas dan wordt het spel gewist.
       if (cur.active && coopSessieLoopt(world)) { over = { n: cur.n, kind: 'coop-actie', act: 'delete', wat: 'Dit opgeslagen spel verwijderen' }; render(); return; }
       toonBevestiging({
-        titel: `“${cur.name}” verwijderen?`, breed: 820, tekst: 'Dit spel en zijn reservekopie gaan weg. Dat kan niet ongedaan worden gemaakt.',
+        titel: `“${cur.name}” verwijderen?`, breed: 820, tekst: 'Dit spel, zijn reservekopie en al zijn savegames gaan weg. Dat kan niet ongedaan worden gemaakt.',
         vergelijk: `<div class="sp-vergelijk" style="grid-template-columns:1fr"><div class="sp-vergelijk__zij sp-vergelijk__zij--weg" style="flex-direction:row;gap:14px;align-items:center"><div style="width:220px">${thumbBlok(cur.n)}</div><span><b>${esc(cur.name)}</b><br>${kort(cur)}</span></div></div>`,
         acties: [{ label: 'Nee, bewaren', soort: 'veilig', toets: 'ENTER' }, { label: 'Houd vast om te verwijderen', soort: 'gevaar', vasthouden: true, toets: 'ENTER', kies: () => { sel = cur.n; doAction('delete-ok', 0, cur.n); } }],
       }, stageHost());
@@ -523,7 +684,10 @@ export function openSaveSlots(opts = {}) {
       over = null;
       if (spelDatNuLoopt(cur)) { message = NU_SPEL_NIET_WEG; render(); return; }
       if (cur.active && coopSessieLoopt(world)) { over = { n: cur.n, kind: 'coop-actie', act: 'delete', wat: 'Dit opgeslagen spel verwijderen' }; render(); return; }
-      message = S.deleteSlot(null, cur.n) ? 'Opgeslagen spel verwijderd.' : 'Verwijderen mislukt.';
+      const sid = spelIdVanSlot(null, cur.n); // 11-12: de saves van dit spel gaan mee
+      const weg = S.deleteSlot(null, cur.n);
+      if (weg) verwijderSpelSaves(getSaveStore(), sid);
+      message = weg ? 'Opgeslagen spel verwijderd.' : 'Verwijderen mislukt.';
       render();
     }
     if (act === 'coop-actie-ok' && over) {
@@ -542,7 +706,10 @@ export function openSaveSlots(opts = {}) {
             return;
           }
           if (!doelSlot) { message = 'Dit opgeslagen spel bestaat niet meer.'; render(); return; }
-          message = S.deleteSlot(null, doelSlot.n) ? 'Opgeslagen spel verwijderd.' : 'Verwijderen mislukt.';
+          const sid = spelIdVanSlot(null, doelSlot.n);
+          const weg = S.deleteSlot(null, doelSlot.n);
+          if (weg) verwijderSpelSaves(getSaveStore(), sid);
+          message = weg ? 'Opgeslagen spel verwijderd.' : 'Verwijderen mislukt.';
           render();
         },
       });
@@ -570,7 +737,7 @@ export function openSaveSlots(opts = {}) {
     if (!b || b.disabled || !rootEl.contains(b)) return;
     if (b.dataset.more) { doAction('more', 0, Number(b.dataset.more)); return; }
     if (b.dataset.do === 'preset') { const inp = rootEl.querySelector('[data-input]'); if (inp) { inp.value = b.dataset.name || ''; doAction('rename-ok'); } return; }
-    if (b.dataset.do) doAction(b.dataset.do, Number(b.dataset.want) || 0, Number(b.dataset.slot) || 0);
+    if (b.dataset.do) doAction(b.dataset.do, Number(b.dataset.want) || 0, Number(b.dataset.slot) || 0, b.dataset.rec || '');
   });
   // focus on a card chooses it (the border follows the arrows)
   rootEl.addEventListener('focusin', (e) => {
@@ -639,12 +806,14 @@ export function openSaveSlots(opts = {}) {
     const inInput = e.target && e.target.tagName === 'INPUT' && e.target.dataset.input !== undefined;
     if (k === 'Escape' || k === 'Backspace' && !inInput) {
       e.preventDefault(); e.stopPropagation();
-      if (over) doAction('back');
+      if (lijstVan && lijstVraag) { const id = lijstVraag.id; lijstVraag = null; render({ rec: id }); }
+      else if (lijstVan) doAction('lijst-terug');
+      else if (over) doAction('back');
       else if (!noBack) close();
       return;
     }
     if (inInput) {
-      if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); doAction('rename-ok'); }
+      if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); const doe = e.target.dataset.enter; if (doe) doAction(doe, 0, 0, lijstVraag ? lijstVraag.id : ''); else doAction('rename-ok'); }
       else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); move(k === 'ArrowDown' ? 'down' : 'up'); }
       else e.stopPropagation();
       return;
@@ -657,7 +826,7 @@ export function openSaveSlots(opts = {}) {
       if (b && b.tagName === 'BUTTON' && rootEl.contains(b) && !b.disabled) { e.preventDefault(); e.stopPropagation(); b.click(); return; }
     }
     // the menu key / M open the '…' of the chosen card
-    if ((k === 'ContextMenu' || k === 'm' || k === 'M') && !over) { e.preventDefault(); e.stopPropagation(); doAction('more', 0, sel); return; }
+    if ((k === 'ContextMenu' || k === 'm' || k === 'M') && !over && !lijstVan) { e.preventDefault(); e.stopPropagation(); doAction('more', 0, sel); return; }
     if (k === 'Tab') { e.stopPropagation(); return; }
     // Enter / Space click the focused button natively; keep the keys from the menus below
     e.stopPropagation();
@@ -667,5 +836,5 @@ export function openSaveSlots(opts = {}) {
   // gamepad: gamepad.js (menu situation) sends arrows, Enter and Escape as keys;
   // a poll of our own here moved and clicked twice (#151)
 
-  render();
+  if (lijstVan) openLijst(lijstVan); else render();
 }

@@ -25,11 +25,11 @@ const wijzer = (label, afstand, tekst, extra = {}) => ({ type: 'wijzer', inv: { 
 export const KAARTEN = {
   // M17 Open, dicht: de regel stond alleen in de tekst (toeter, wacht op de fanfare); elf bruggen, één per deel.
   M17: [
-    { doel: 'Vaar de eerste vier bruggen door: toeter, Wubbo opent', druk: 'per deel een eigen klok, samen ruim negen minuten', afloop: 'is het mosterdschip eerder, dan begin je opnieuw',
+    { doel: 'Vaar de eerste vier bruggen door: toeter, Edzo opent', druk: 'per deel een eigen klok, samen ruim negen minuten', afloop: 'is het mosterdschip eerder, dan begin je opnieuw',
       regels: [stappen('Zo gaat een brug', 0, [stap('pijl', 'Vaar op de brug af'), stap('hand', 'Toeter met {H}'), stap('hart', 'Wacht tot hij open is')], { na: 6, duur: 9 }),
         teller('Tijd', 190, { na: 20, duur: 6 })] },
-    { doel: 'Brug 5, 6 en 7: Wubbo fluit, zonder fanfare',
-      regels: [stappen('Wubbo\'s fluit', 0, [stap('hart', 'Eén keer: open'), stap('hand', 'Twee keer: dicht'), stap('pijl', 'Niet te vroeg')], { na: 5, duur: 9 })] },
+    { doel: 'Brug 5, 6 en 7: Edzo fluit, zonder fanfare',
+      regels: [stappen('Edzo\'s fluit', 0, [stap('hart', 'Eén keer: open'), stap('hand', 'Twee keer: dicht'), stap('pijl', 'Niet te vroeg')], { na: 5, duur: 9 })] },
     { doel: 'Brug 8, 9 en 10: een dichte brug is dicht',
       regels: [toets('Bij een dichte brug', ['H'], 'tik', { na: 5, duur: 8 })] },
     { doel: 'Vaar tot brug elf: de limo staat aan de overkant',
@@ -96,7 +96,7 @@ export const KAARTEN = {
       regels: [stappen('De colonne', 0, [stap('auto', 'Rij voorop'), stap('hand', 'Wacht op wie achterblijft'), stap('hart', 'Niemand kwijt')], { na: 6, duur: 9 }),
         wijzer('Aduard', 1800, 'Wie te ver achterblijft, valt weg. Wacht op ze.', { na: 18, duur: 7 })] },
     hoogkerk: { doel: 'Rij met de colonne naar Hoogkerk',
-      regels: [stappen('De brug', 0, [stap('pijl', 'Niet te hard'), stap('hand', 'Wubbo draait open'), stap('hart', 'Aanhanger erdoor')], { na: 5, duur: 9 })] },
+      regels: [stappen('De brug', 0, [stap('pijl', 'Niet te hard'), stap('hand', 'Edzo draait open'), stap('hart', 'Aanhanger erdoor')], { na: 5, duur: 9 })] },
     markt: { doel: 'De hele colonne de Grote Markt op', afloop: 'valt de colonne uiteen, dan begin je opnieuw',
       regels: [wijzer('Grote Markt', 5000, 'Nog vijf kilometer. De hele colonne, de Grote Markt op.', { na: 6, duur: 8 })] },
   },
@@ -139,7 +139,7 @@ export function applyAkte45(list) {
   const vind = (def, soort, re, nr = 0) => (def && Array.isArray(def.stages) ? def.stages.filter((s) => s && s.kind === soort && re.test(s.label || ''))[nr] : null) || null;
   const zet = (s, veld) => { if (s) Object.assign(s, veld); return !!s; };
 
-  // M17 Open, dicht: een kaart per brugdeel en een sting bij elk deel. Wubbo als figuur op elke brug is niet gebouwd (een
+  // M17 Open, dicht: een kaart per brugdeel en een sting bij elk deel. Edzo als figuur op elke brug is niet gebouwd (een
   // `goto` over water heeft geen wachtstap).
   const m17 = by('Open, dicht');
   if (m17 && m17.stages) {

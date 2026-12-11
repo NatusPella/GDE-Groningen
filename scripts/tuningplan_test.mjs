@@ -8,7 +8,8 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 ok(BASE_KEYS.tuning === 'gde-tuning-v1', 'sleutel geregistreerd');
 ok(new Set(OPTIONS.map((o) => o.id)).size === OPTIONS.length, 'unieke id\'s');
 for (const o of OPTIONS) {
-  ok(PARTS.includes(o.part) && o.price > 0 && o.price < 200 && o.kinds.length >= 1, 'geldige optie', o.id);
+  // G38: tunen is iets om voor te sparen (prijzen x5), maar nooit meer dan een paar bijbanen per onderdeel
+  ok(PARTS.includes(o.part) && o.price > 0 && o.price <= 400 && o.kinds.length >= 1, 'geldige optie', o.id);
   const txt = o.label + ' ' + o.desc;
   ok(!/sneeuw|winter|vorst|\b(bmw|audi|shimano|bosch|pirelli|michelin|yamaha|honda|vespa)\b/i.test(txt), 'geen merken of winter', o.id);
   ok(!/de Grunn/i.test(txt), 'Grunn', o.id);
@@ -27,14 +28,14 @@ ok(t.banden === 'b-race', 'banden erop');
 ok(withOption(t, 's-leer', kind) === null, 'autostoel past niet op een fiets');
 ok(withOption(t, 'bestaat-niet', kind) === null, 'onbekende optie');
 ok(installPrice(t, 'b-race') === null, 'al gemonteerd');
-ok(installPrice(t, 'b-stad') === Math.max(0, optionById('b-stad').price - 30), 'inruil: helft van de oude', String(installPrice(t, 'b-stad')));
-ok(installPrice({}, 'b-stad') === 18 && installPrice({}, 'xx') === null, 'prijs zonder oude');
+ok(installPrice(t, 'b-stad') === Math.max(0, optionById('b-stad').price - Math.floor(optionById('b-race').price / 2)), 'inruil: helft van de oude', String(installPrice(t, 'b-stad')));
+ok(installPrice({}, 'b-stad') === 90 && installPrice({}, 'xx') === null, 'prijs zonder oude');
 t = withOption(t, 'u-knal', kind);
 t = withOption(t, 'g-melodie', kind);
 const fx = tuningEffects(t);
 ok(fx.grip > 1.19 && fx.geluid === 1.5 && fx.claxon === 'melodie', 'effecten opgeteld', JSON.stringify(fx));
 ok(fx.opvallend > 0.5 && fx.opvallend <= 1, 'opvallend gesommeerd en begrensd', String(fx.opvallend));
-ok(JSON.stringify(tuningEffects({})) === JSON.stringify({ grip: 1, comfort: 1, zicht: 1, geluid: 1, gewicht: 1, draai: 1, opvallend: 0, claxon: null }), 'leeg = niets veranderd');
+ok(JSON.stringify(tuningEffects({})) === JSON.stringify({ grip: 1, comfort: 1, zicht: 1, geluid: 1, gewicht: 1, draai: 1, kracht: 1, opvallend: 0, claxon: null }), 'leeg = niets veranderd');
 ok(!('uitlaat' in withoutPart(t, 'uitlaat')) && withoutPart(t, 'uitlaat').banden === 'b-race', 'onderdeel eraf');
 // sanitize
 ok(JSON.stringify(sanitizeTuning({ banden: 'b-race', uitlaat: 'b-race', stoel: 5, zzz: 'x' })) === '{"banden":"b-race"}', 'rommel eruit');
@@ -62,10 +63,11 @@ ok(JSON.stringify(loadTuning(boom, 'k')) === '{}' && saveTuning(boom, 'k', { a: 
 
 // ophanging en de balansgrenzen (epic Autotuning #1155): comfort tegen draai, nooit een exploit
 ok(PARTS.includes('ophanging') && optionsFor('ophanging', 'auto').length === 4 && optionsFor('ophanging', 'tweewieler').length === 2, 'ophanging: vier voor een auto, twee voor een tweewieler');
-for (const o of optionsFor('ophanging', 'auto')) ok(o.fx.draai >= 0.9 && o.fx.draai <= 1.08 && o.fx.comfort >= 0.7 && o.fx.comfort <= 1.2, 'ophanging in bereik', o.id);
+for (const o of optionsFor('ophanging', 'auto')) ok(o.fx.draai >= 0.9 && o.fx.draai <= 1.12 && o.fx.comfort >= 0.7 && o.fx.comfort <= 1.2, 'ophanging in bereik', o.id);
 for (const o of optionsFor('ophanging', 'auto')) ok((o.fx.draai > 1) === (o.fx.comfort < 1), 'wie scherper draait levert comfort in', o.id);
-ok(tuningEffects({ ophanging: 'h-laag' }).draai === 1.07 && tuningEffects({ ophanging: 'h-laag' }).comfort === 0.8, 'verlaagd onderstel: scherper en harder');
-ok(tuningEffects({ ophanging: 'h-zacht' }).draai === 0.97, 'zachte vering: minder scherp');
+// G38: het verschil moet je voelen (draai tot 12%), met comfort als prijs
+ok(tuningEffects({ ophanging: 'h-laag' }).draai === 1.12 && tuningEffects({ ophanging: 'h-laag' }).comfort === 0.8, 'verlaagd onderstel: scherper en harder');
+ok(tuningEffects({ ophanging: 'h-zacht' }).draai === 0.95, 'zachte vering: minder scherp');
 // het beste wat je kunt bouwen blijft binnen de grenzen
 const best = { banden: 'b-race', uitlaat: 'u-knal', stoel: 's-kuip', verlichting: 'l-fel', geluid: 'g-melodie', ophanging: 'h-laag' };
 const fxBest = tuningEffects(best);
@@ -79,7 +81,7 @@ ok(fxHuge.draai === DRAAI_MAX && fxHuge.grip === GRIP_MAX, 'draai en grip worden
 const { maxYawRate } = await import('../game/js/vehicle/tuning.js');
 const mk = (tuning, driver) => ({ model: { name: 'sedan', len: 4.4, wid: 1.8, turnRate: 3, maxSpeed: 30 }, speed: 25, driver, tuning });
 const base = maxYawRate(mk(null, 'player')), laag = maxYawRate(mk(tuningEffects({ ophanging: 'h-laag' }), 'player')), zacht = maxYawRate(mk(tuningEffects({ ophanging: 'h-zacht' }), 'player'));
-ok(laag > base && laag <= base * 1.08 + 1e-9, 'verlaagd draait scherper maar hoogstens 8%', `${base} ${laag}`);
+ok(laag > base * 1.08 && laag <= base * 1.25 + 1e-9, 'verlaagd draait merkbaar scherper (meer dan 8%) maar hoogstens 25%', `${base} ${laag}`);
 ok(zacht < base, 'zachte vering draait minder scherp', `${base} ${zacht}`);
 ok(maxYawRate(mk(tuningEffects({ ophanging: 'h-laag' }), 'ai')) === maxYawRate(mk(null, 'ai')), 'verkeer merkt niets van tuning');
 console.log(`tuningplan_test: ${n - fails}/${n} ok`);

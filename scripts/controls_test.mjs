@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Logic test for the control scheme (game/js/controls.js): rebinding with
 // swaps, the key translation input.js uses, damaged saves, the controller
 // tables and the glyph lookup.
@@ -9,10 +10,10 @@ let fails = 0, n = 0;
 const ok = (c, name, extra) => { n++; if (!c) { fails++; console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra) : ''); } };
 
 // keyboard
-let r = C.bindKey({}, 'e', 'g');
-ok(r.binds.e === 'g' && !r.swapped, 'bind e to a free key', r);
+let r = C.bindKey({}, 'e', 'b');
+ok(r.binds.e === 'b' && !r.swapped, 'bind e to a free key', r);
 let t = C.keyTranslation(r.binds);
-ok(t.get('g') === 'e', 'g now sends e');
+ok(t.get('b') === 'e', 'b now sends e');
 ok(t.has('e') && t.get('e') === null, 'e itself does nothing now');
 r = C.bindKey({}, 'e', 'f');
 ok(r.swapped === 'f' && r.binds.e === 'f' && r.binds.f === 'e', 'binding e to f swaps them', r);
@@ -33,7 +34,10 @@ ok(new Set(phys).size === phys.length, 'never two actions on one key');
 
 // damaged saves
 ok(Object.keys(C.normalizeKeyBinds({ e: 'f' })).length === 0, 'a duplicate (e and f both on f) falls back to defaults');
-ok(JSON.stringify(C.normalizeKeyBinds({ e: 'g', zz: 'q', w: 5, a: 'escape' })) === '{"e":"g"}', 'unknown, non-string and fixed entries are dropped');
+ok(JSON.stringify(C.normalizeKeyBinds({ e: 'b', zz: 'q', w: 5, a: 'escape' })) === '{"e":"b"}', 'unknown, non-string and fixed entries are dropped');
+// 11-12: G werd een actie; een oude indeling met iets op G blijft staan en G ruilt naar de vrijgekomen toets
+ok(JSON.stringify(C.normalizeKeyBinds({ e: 'g' })) === '{"e":"g","g":"e"}', 'een bewaarde keuze op G blijft, de G-actie schuift naar E');
+ok(C.KEY_ACTIONS.some(([k, , g]) => k === 'g' && g === 'actie'), 'de voertuigdiensten op G zijn aanpasbaar');
 ok(JSON.stringify(C.normalizeKeyBinds(null)) === '{}', 'null is empty');
 
 // controller remap
@@ -92,15 +96,24 @@ for (const [ctx, keys] of Object.entries(need)) {
 // the phone is the pause menu (Esc): T is no longer a phone key, it is the trekker hef and the train walk (#495)
 ok(!C.KEY_ACTIONS.some(([k, d]) => k === 't' && !/snelle zinnen/i.test(d)) && !C.KEY_ACTIONS.some(([, d]) => /^telefoon$/i.test(d)), 'no T phone action left (T is the quick-phrase wheel in Samen spelen, #1159)');
 ok(C.PAD_MAPS.vehicle.lb === 't' && C.PAD_MAPS.train.down === 't', 'T is the trekker hef (LB) and the train walk (D-pad down)');
-ok(JSON.stringify(C.normalizeKeyBinds({ t: 'j', m: 'g' })) === '{"m":"g"}', 'a saved bind for the old T phone key is dropped, others stay');
+ok(JSON.stringify(C.normalizeKeyBinds({ t: 'j', m: 'g' })) === '{"m":"g","g":"m"}', 'a saved bind for the old T phone key is dropped, others stay');
 ok(C.padSlotFor('ESC', 'foot') === 'start' && C.padSlotFor('ESC', 'vehicle') === 'start', 'Esc (the phone) is Start on the pad');
 ok(C.padSlotFor('T', 'menu') === null, 'T means nothing in the menu any more');
 ok(C.padSlotFor('I', 'foot') === null && C.padSlotFor('I', 'vehicle') === 'down', 'hengelen zit op D-pad omlaag in een stilliggende boot, niet te voet (X blijft F: uitstappen)');
 
+// 11-12 (besluit eigenaar): een minigamebord toont de toets waar de actie nu op staat
+{
+  const K = await import('../game/js/keycap.js');
+  ok(K.boundKeyText('E', { e: 'b' }) === 'B' && K.boundKeyText('SPATIE', {}) === 'SPATIE' && K.boundKeyText('Spatie', { ' ': 'v' }) === 'V', 'minigamebord: de aangepaste toets, anders het eigen label');
+  ok(K.boundKeyText('Muis', {}) === 'Muis' && K.boundKeyText('BACKSPACE', { backspace: 'x' }) === 'X', 'een woord blijft, Backspace volgt zijn toets');
+  const kit = fs.readFileSync(new URL('../game/js/minigamekit.js', import.meta.url), 'utf8');
+  ok(/export const key = \(t\) => .*boundKeyText\(t\)/.test(kit), 'minigamekit key() gebruikt de toetsindeling');
+}
+
 // browser defaults: Ctrl+W closes the tab, so Ctrl's action starts on C
 ok(C.physicalKey({}, 'control') === 'control' && C.keyWord({}, 'control') === 'Ctrl', 'desktop keeps Ctrl');
 C.setKeyPlatform('browser');
-ok(C.physicalKey({}, 'control') === 'c' && C.physicalKey({}, 'c') === 'g', 'browser: crouch/down on C, coo on G');
+ok(C.physicalKey({}, 'control') === 'c' && C.physicalKey({}, 'c') === 'g' && C.physicalKey({}, 'g') === 'b', 'browser: crouch/down on C, coo on G, the vehicle service on B (11-12)');
 ok(C.keyWord({}, 'control') === 'C' && C.keyWord({}, ' ') === 'Spatie', 'keyWord for running text');
 t = C.keyTranslation({});
 ok(t.get('control') === null && t.get('c') === 'control' && t.get('g') === 'c', 'browser: Ctrl does nothing, C sends control, G sends c');

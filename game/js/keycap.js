@@ -43,6 +43,16 @@ export function glyphHtml(token, opts = {}) {
     '<svg class="hud-hold-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" class="r-bg"/><circle cx="20" cy="20" r="17" class="r-fg" pathLength="100"/></svg></span>';
 }
 
+// De tekst van een toets op een minigamebord (minigamekit.js key): de toets waar de actie nu op staat (besluit eigenaar 11-12:
+// toetsen overal aanpasbaar, ook in minigames en voertuigen). Een woord dat geen aanpasbare toets is ('Muis', '&larr;') blijft staan.
+// binds: de toetsindeling (getSettings().keyBinds).
+export function boundKeyText(token, binds = getSettings().keyBinds) {
+  const t = String(token ?? '');
+  const canon = tokenKey(t === 'Spatie' ? 'SPACE' : t);
+  const phys = physicalKey(binds, canon);
+  return phys !== canon ? keyName(phys) : t;
+}
+
 function keyCap(k) {
   return esc(keyName(physicalKey(getSettings().keyBinds, k)));
 }

@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { probe } from './hitchprobe.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { disableVehicle } from './vehiclewreck.js';
@@ -445,11 +446,12 @@ export function breakProp(p, hit) {
   audio(p.x, p.y, 0.25 + hit.speed / 18 * clamp(p.mass / 150, 0.3, 1), p.material);
   spawnBody(p, hit);
   burst(p, hit);
-  if (p.wanted && hit.byPlayer) raiseWanted(p);
+  if (p.wanted && hit.byPlayer) raiseWanted(p, hit);
 }
 
-function policeSees() {
-  const pl = hoofdspeler(world);
+// x, y: waar de dader is (standaard hoofdspeler(world); bij een gast de plek van de sloop)
+function policeSees(at = null) {
+  const pl = at || hoofdspeler(world);
   for (const v of world.vehicles) {
     if (!v.isPolice || v.hijacked || v.wrecked || v.driver === 'player') continue;
     if (v._sees && Math.hypot(v.x - pl.x, v.y - pl.y) < 70) return true;
@@ -460,8 +462,14 @@ function policeSees() {
   return false;
 }
 
-function raiseWanted(p) {
+function raiseWanted(p, hit) {
   const what = p.kind === 'flitspaal' ? 'flitspaal' : 'verkeerslicht';
+  // Samen spelen (G29, #434): sloopt een gast het (hit.gast, het voertuig dat hij bestuurt), dan telt het bij zijn eigen
+  // gezocht-niveau (coopgezocht.js; de melding gaat naar hem) en niet bij dat van wie het spel opende. Tot 11-12 kreeg de gastheer de ster.
+  if (hit && hit.gast > 0) {
+    if (policeSees(p)) zetWantedVan(world, hit.gast, wantedVan(world, hit.gast) + 1);
+    return;
+  }
   if (!policeSees()) {
     if (p.kind === 'flitspaal') world.addMessage('Flitspaal gesloopt. Niemand heeft het gezien…', 3);
     return;

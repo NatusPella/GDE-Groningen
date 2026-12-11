@@ -25,7 +25,7 @@ export function hulpStap(help) {
 
 // De extra fooi per hulpje, bovenop de gewone rondebeloning. De gast krijgt die via de gedeelde beloning;
 // de host ziet hem in zijn eigen loon terug omdat de basis met dezelfde tip omhoog gaat (sidejobs.js).
-const HULP_TIP = { kabaret: 0, balie: 10, handhaver: 15, bemanning: 10, oogst: 12, bar: 8, kraam: 8, gids: 10, instap: 5 }; // bar, kraam en gids: het bijbanenpakket van 22-11 (sidejob_pack.js)
+const HULP_TIP = { kabaret: 0, balie: 10, handhaver: 15, bemanning: 10, oogst: 12, bar: 8, kraam: 8, gids: 10, instap: 5, frituur: 1 }; // frituur: de tweede frituurder bij de snackwagen (G42), een euro per geschepte snack bovenop de fooi van de klant // bar, kraam en gids: het bijbanenpakket van 22-11 (sidejob_pack.js)
 
 // Samen spelen op de eigen boerderij (S4b, #1481, sidejob_boerderij.js): een bijrijder op de trekker stelt één keer per klus de machine
 // bij (de rij wordt BOER_HULP.rijRuimte m ruimer) of laadt mee bij het perceel (laden twee keer zo snel). De opbrengst van het land is

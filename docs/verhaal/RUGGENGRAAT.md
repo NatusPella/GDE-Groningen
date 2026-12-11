@@ -102,8 +102,8 @@ Bestaande saves houden alles wat al open was; alleen een nieuw spel begint dicht
 |---|---|
 | Doel | De bal terughalen in Bourtange voordat Jelle hem aan zijn moeder geeft; bewijs dat hij hem al had. |
 | Tegenstander | Jelle zelf op pad; zijn oma Mem als tweede gezicht. |
-| Wagen | Een team: Berend, Tinus en Wubbo helpen bij wat ze samen gaan doen. Flag `wagen:team`. |
-| Kennismaken | Wubbo, de accountmanager, Tinus (via Henk: "hij heeft een schuur"). |
+| Wagen | Een team: Berend, Tinus en Edzo helpen bij wat ze samen gaan doen. Flag `wagen:team`. |
+| Kennismaken | Edzo, de accountmanager, Tinus (via Henk: "hij heeft een schuur"). |
 | Romantiek | Het dieptepunt: de ruzie. De speler weet vooraf wat Tessa verbergt (Mems telefoontjes). |
 | Einde | Ze zijn uit elkaar, de auto is terug, de bal is weg. |
 

@@ -1,5 +1,6 @@
 import { glyphHtml } from './keycap.js';
 import { setVisibleInterval } from './visibletimer.js';
+import { devWarn } from './devwarn.js';
 import { toggleChoice } from './difficulty.js';
 import { probe } from './hitchprobe.js';
 import { iconInner, icoon } from './icons.js';
@@ -42,6 +43,8 @@ import { getSideJobSpotsForRender, drawSideJobMapIcon, JOB_TARGET_COLOR } from '
 import { vehicleDisplayName } from './vehiclenames.js';
 import { findEnterableVehicle, HERO_CAR_MODEL } from './vehicle.js';
 import { tickLowHealth } from './lowhealth.js';
+import { tickHungerLive, hungerChip } from './hungerlive.js'; // G38: licht honger, met een chip naast Aangeschoten
+import { updateProgression } from './progressionwire.js'; // G38: reputatie en beloningen van verzamelen, per speler (ook een gast)
 import { schadeFase, schadeLabel } from './vehicledamage.js';
 import { cinematicAllowsDamageFx, isBannerUp, isCinematicActive, wijkBlurb } from './cinematics.js';
 import { isMuted, engineReadout, toggleMute, playTimeWarning } from './audio.js';
@@ -388,6 +391,7 @@ export function initHud(world) {
       '<div class="hud-id-main">' +
         '<div class="hud-name-row"><div class="hud-character"></div><span class="hud-mate"><span class="hud-mate-txt"></span></span><div class="hud-status">' +
           '<span class="hud-chip drunk" role="status" hidden>' + icoon('dorst') + 'Aangeschoten</span>' +
+          '<span class="hud-chip honger" role="status" hidden>' + icoon('energie') + '<span class="hud-honger-txt"></span></span>' +
           '<button type="button" class="hud-chip hud-mute" tabindex="-1" aria-label="Geluid staat uit" title="Geluid staat uit" hidden>' + icoon('geluid_uit', { maat: 'm' }) + '</button>' +
         '</div></div>' +
         '<div class="hud-meter hp" role="meter" aria-label="Gezondheid" aria-valuemin="0" aria-valuemax="100">' + icoon('hart_vol', { maat: 16, cls: 'hud-meter-ic' }) + '<div class="hud-bar"><div class="hud-bar-ghost"></div><div class="hud-bar-fill health"></div></div><b></b></div>' +
@@ -423,6 +427,7 @@ export function initHud(world) {
     mateTxt: topLeft.querySelector('.hud-mate-txt'),
     mateKey: '', portraitKey: '', portraitT: 0,
     drunk: topLeft.querySelector('.hud-chip.drunk'),
+    honger: topLeft.querySelector('.hud-chip.honger'), hongerTxt: topLeft.querySelector('.hud-honger-txt'), hongerKey: '',
     idKey: '', hpKey: '', arKey: '', stKey: '', vehKey: '',
     mute: topLeft.querySelector('.hud-mute'),
     topRight,
@@ -877,6 +882,7 @@ export function updateHud(dt, world) {
 const S = {
   lastInput: 0, wantedOff: -Infinity, moneyAt: -Infinity, moneySign: 0, moneyHeld: null,
   weaponAt: -Infinity, hpAt: -Infinity, stAt: -Infinity, vehAt: -Infinity, hurtAt: -Infinity, fightAt: -Infinity,
+  wantedAt: -Infinity, peekAt: -Infinity, wasMap: false,
   nearShop: false, shopT: 0, wasPause: false, lastHp: null, lastSt: null, lastVeh: null, now: 0,
 };
 const nowS = () => performance.now() / 1000;
@@ -898,6 +904,7 @@ function sense(dt, world) {
   const pause = isPauseMenuOpen();
   if (pause !== S.wasPause) {
     S.wasPause = pause; S.lastInput = now;
+    S.peekAt = now; // #995: openen of sluiten van het pauzemenu laat geld en wanted even zien
     // #985 punt 18: Slim toont geld alleen vlak na een transactie; na het sluiten van het menu
     // (waar je Overzicht en je saldo bekeek) blijft het saldo even staan, ook zonder transactie
     if (!pause) S.moneyAt = now;
@@ -927,7 +934,7 @@ const VIS_ELS = () => [
   ['gps', els.gps, (v) => v.gps || v.timer],
   ['place', els.place, (v) => v.place],
   ['stars', els.wanted, (v) => v.stars],
-  ['search', els.search, (v) => v.stars],
+  ['search', els.search, (v) => v.search],
   ['money', els.moneyRow, (v) => v.money],
   ['weapon', els.weapon, (v) => v.weapon],
   ['clock', els.clock, (v) => v.clock],
@@ -957,6 +964,7 @@ function updateVisibility(dt, world) {
   const st = staminaOf(world);
   const vehHp = v && Number.isFinite(v.health) ? v.health : null;
   const mapOpen = !!document.querySelector('.mapview-overlay.open');
+  if (mapOpen !== S.wasMap) { S.wasMap = mapOpen; S.peekAt = now; } // #995: ook bij de grote kaart
   const sub = document.getElementById('banter-sub');
   const card = zones.occupant('A');
   const cardE = zones.occupant('E');
@@ -969,7 +977,7 @@ function updateVisibility(dt, world) {
     banner: isBannerUp(),
     busy, dialogue,
     idle: now - S.lastInput,
-    wanted: world.wanted,
+    wanted: world.wanted, wantedAgo: now - S.wantedAt, peekAgo: now - S.peekAt,
     moneyAgo: now - S.moneyAt, moneySign: S.moneySign, nearShop: S.nearShop, moneyHeld: S.moneyHeld != null,
     armed: !!world.weapon && world.weapon !== 'fists', fighting: now - S.fightAt < 5, weaponAgo: now - S.weaponAt,
     hpFull: hp >= 99.5 && !(world.armor > 0 && world.armor < 100), hpAgo: now - S.hpAt, hpLow: hp < 30,
@@ -1375,6 +1383,7 @@ function updateWanted(world) {
   els.mmWrap.classList.toggle('chase', ster > 0 && !searching); // #1080: de rand pulseert rustig, alleen tijdens de achtervolging
   if (key === wantedKey) return;
   wantedKey = key;
+  S.wantedAt = nowS(); // #995: bij behoefte komt de wantedkaart bij elke verandering even in beeld
   const wasSter = wantedShown;
   if (!els.wantedStars.children.length) els.wantedStars.innerHTML = STAR.repeat(5);
   const stars = [...els.wantedStars.children];
@@ -1427,6 +1436,13 @@ let flash = 0;
 function updateDamage(dt, world) {
   // almost no health: lowhealth.js (red edge, drained colours, heartbeat), no words
   tickLowHealth(dt, world);
+  // G38: de maag tikt mee en de chip zegt Trek, Honger of Verzadigd (niets als alles gewoon is)
+  try {
+    tickHungerLive(dt, world);
+    const h = hungerChip(world);
+    if (els.honger && h !== els.hongerKey) { els.hongerKey = h; els.honger.hidden = !h; els.hongerTxt.textContent = h; els.honger.dataset.stand = h.toLowerCase(); }
+  } catch (e) { devWarn('g38', e); /* zonder honger loop je gewoon door */ }
+  try { updateProgression(dt, world); } catch (e) { devWarn('g38', e); /* de naam en de beloningen volgen bij de volgende telling */ }
   const hp = world.health + world.armor;
   if (document.body.classList.contains('intro-montage') || !cinematicAllowsDamageFx()) {
     // no blood screen in cutscenes, and no delayed flash for damage taken during one
@@ -2964,7 +2980,7 @@ function collectMinimapPois(world, job, player) {
   }
   add('trein', getStationsForRender(), 'station', 1, MM_POI_FAR_M);
   // #922: de live bussen met hun eigen icoon; dichterbij dan de POI-grens
-  add(null, liveBusMarks(player, 3), 'livebus', 3, MM_POI_FAR_M);
+  add(null, liveBusMarks(player, 3, undefined, world), 'livebus', 3, MM_POI_FAR_M); // een gast: de bussen van de host (busmap.js)
   add(null, roosterBusMarks(world, 2), 'roosterbus', 2, MM_POI_FAR_M); // de terugval, alleen zonder live gegevens (busbron.js)
   add('ommeland', ommelandMapSpots().filter((q) => sichtbaar(q.x, q.y)), (q) => q.kind, 2, MM_POI_FAR_M);
   // het eerbetoonbankje (#832): een eigen icoon, ook zichtbaar voordat je er geweest bent
@@ -3208,7 +3224,8 @@ function drawMinimap(dt, world) {
 
   // 23-11 (minimapstyle.js routeLook): eerst de andere routes, dun en stil, dan de route die je volgt bovenop, dik met een papieren rand
   const volgRoute = getActiveRoute();
-  for (let pass = 0; pass < 2; pass++) for (const route of getRoutes()) {
+  // G41: de routelijn op de minimap is uit te zetten (Instellingen > Interface); de grote kaart toont hem altijd
+  if (getSettings().minimapRoute !== false) for (let pass = 0; pass < 2; pass++) for (const route of getRoutes()) {
     if ((route === volgRoute) !== (pass === 1)) continue;
     if (route.fly || (route.noRoute && route.mode === 'boat')) { drawCrowLine(ctx, toScreen(player.x, player.y), toScreen(route.target.x, route.target.y), ROUTE_COLORS[route.kind] || ROUTE_COLORS.user); continue; }
     const ahead = getRouteAhead(MM_RADIUS_M * 2.5, route);

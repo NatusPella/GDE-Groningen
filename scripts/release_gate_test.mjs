@@ -143,6 +143,9 @@ ok(beschrijfPlan(null).length === STAGES.length, 'planbeschrijving werkt ook zon
   // F4d: ook run_tests krijgt de wereld mee en draait met --gate (een SKIP om de wereld is dan rood).
   const rt = bron.split(/\r?\n/).find((l) => l.includes("runStep('run_tests'")) || '';
   ok(rt.includes("'--gate'") && rt.includes('GAME_WORLD: wereldMap()'), 'de gate draait run_tests met --gate en de gevonden wereld');
+  // #1390: het audiomeetpunt staat in de static-fase en schrijft zijn meting in de run
+  const ab = bron.split(/\r?\n/).find((l) => l.includes("runStep('audio_budget'")) || '';
+  ok(ab.includes("'scripts/audio_budget.mjs'") && ab.includes('audio-budget.json'), 'de gate meet de audio-opslag (audio_budget --json)');
 }
 
 console.log(fails ? `${fails} FAIL` : 'release_gate_test ok');

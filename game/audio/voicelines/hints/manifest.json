@@ -103,7 +103,7 @@
 "src": "anita/boven_jullie_komt_meel_hoofd_oml_dc71c330.mp3",
 "dur": 3.21
 },
-"Anita|Brand geblust! Dat scheelt n boel": {
+"Anita|Brand geblust! Dat scheelt 'n boel": {
 "src": "anita/brand_geblust_dat_scheelt_n_boel_7b56e0ec.mp3",
 "dur": 2.32
 },
@@ -183,10 +183,6 @@
 "src": "anita/de_foto_hangt_in_de_gang_waar_je_8d7e09ba.mp3",
 "dur": 4.88
 },
-"Anita|De kat wil nergens in. Blijf bij hem staan tot de mand dicht is.": {
-"src": "anita/de_kat_wil_nergens_in_blijf_bij__92e13d56.mp3",
-"dur": 3.86
-},
 "Anita|De kat wil nergens in. Wacht tot hij even stilzit, en dan het deurtje dicht.": {
 "src": "anita/de_kat_wil_nergens_in_wacht_tot__76eaea4c.mp3",
 "dur": 4.5
@@ -258,10 +254,6 @@
 "Anita|Drie vlaggen. Naar de poort en houd hem open: Berend rijdt zo binnen.": {
 "src": "anita/drie_vlaggen_naar_de_poort_en_ho_417403ca.mp3",
 "dur": 5.43
-},
-"Anita|Drie vlaggen. Naar de poort, Berend wil binnenrijden.": {
-"src": "anita/drie_vlaggen_naar_de_poort_beren_a868d1cf.mp3",
-"dur": 3.16
 },
 "Anita|Drie zoutkuipen op de kwelder. Het water komt over een kleine vier minuten. Het licht van de kustwacht gaat heen en weer: bukken (Ctrl) als het komt.": {
 "src": "anita/drie_zoutkuipen_op_de_kwelder_he_0ba90726.mp3",
@@ -407,10 +399,6 @@
 "src": "anita/het_leger_van_de_bisschop_komt_a_f2578e87.mp3",
 "dur": 5.21
 },
-"Anita|Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal.": {
-"src": "anita/het_leger_van_de_bisschop_komt_a_5c18047f.mp3",
-"dur": 3.9
-},
 "Anita|Het logboek van 12 augustus. Blijf bij de server staan tot alles gelezen is.": {
 "src": "anita/het_logboek_van_12_augustus_blij_4d89f6cc.mp3",
 "dur": 5.1
@@ -467,10 +455,6 @@
 "src": "anita/houd_de_deur_van_de_kruitkelder__cc44a6c6.mp3",
 "dur": 5.04
 },
-"Anita|Houd de snelheid erin. In de modder zakt hij weg als je stilstaat.": {
-"src": "anita/houd_de_snelheid_erin_in_de_modd_7c1d2904.mp3",
-"dur": 4.02
-},
 "Anita|Houd ook de tweede deur. Daarna de derde.": {
 "src": "anita/houd_ook_de_tweede_deur_daarna_d_a921c676.mp3",
 "dur": 3.29
@@ -502,10 +486,6 @@
 "Anita|In de kooi van de kraan. Lammert belt: de bewaker kijkt bij elk piepje omhoog. Beweeg alleen als hij wegkijkt.": {
 "src": "anita/in_de_kooi_van_de_kraan_lammert__5247cfea.mp3",
 "dur": 7.72
-},
-"Anita|In de kooi van de kraan. Lammert belt: de bewaker kijkt bij het tweede piepje omhoog. Niet bewegen.": {
-"src": "anita/in_de_kooi_van_de_kraan_lammert__2c8123c9.mp3",
-"dur": 5.76
 },
 "Anita|Instappen bij Dijkstra. Spatie omhoog, W vooruit, A/D draaien. Dijkstra vliegt de lange stukken, jij houdt de heli stil naast de mand.": {
 "src": "anita/instappen_bij_dijkstra_spatie_om_101e075b.mp3",
@@ -570,10 +550,6 @@
 "Anita|Klaar. Terug door de stapels naar Lammert: over anderhalve minuut gooit het schip los.": {
 "src": "anita/klaar_terug_door_de_stapels_naar_56b25627.mp3",
 "dur": 4.85
-},
-"Anita|Klaar. Terug naar de kade, voor het schip vertrekt.": {
-"src": "anita/klaar_terug_naar_de_kade_voor_he_52a29308.mp3",
-"dur": 2.67
 },
 "Anita|Klaas zit bovenin en kijkt de andere kant op. Instappen, Tammo stuurt.": {
 "src": "anita/klaas_zit_bovenin_en_kijkt_de_an_dc509023.mp3",
@@ -651,10 +627,6 @@
 "src": "anita/naar_het_helidek_van_rotor_roelf_6bfee9fd.mp3",
 "dur": 2.56
 },
-"Anita|Nait nou, die meeuw kiekt mit!": {
-"src": "anita/nait_nou_die_meeuw_kiekt_mit_3b702270.mp3",
-"dur": 2.06
-},
 "Anita|Nee, die klikte niet. Voel maar.": {
 "src": "anita/nee_die_klikte_niet_voel_maar_f06c94ea.mp3",
 "dur": 1.73
@@ -678,10 +650,6 @@
 "Anita|Nog vijf kilometer. De hele colonne, de Grote Markt op.": {
 "src": "anita/nog_vijf_kilometer_de_hele_colon_083b1d83.mp3",
 "dur": 4.43
-},
-"Anita|Nog vol van de vorige eierbal. Even laten zakken": {
-"src": "anita/nog_vol_van_de_vorige_eierbal_ev_ff8c1fa7.mp3",
-"dur": 3.17
 },
 "Anita|Nu eieren. De kippen bij Berts duiventil leggen de beste van Grunn.": {
 "src": "anita/nu_eieren_de_kippen_bij_berts_du_c2a84375.mp3",
@@ -723,10 +691,6 @@
 "src": "anita/overall_aan_emmer_mee_die_bewake_652d4014.mp3",
 "dur": 7.39
 },
-"Anita|Papieren eruit, papieren erin. Even rustig staan.": {
-"src": "anita/papieren_eruit_papieren_erin_eve_b9751011.mp3",
-"dur": 3.82
-},
 "Anita|Pasje binnen. Vlugge vingers, zeg.": {
 "src": "anita/pasje_binnen_vlugge_vingers_zeg_3cfc9b22.mp3",
 "dur": 2.32
@@ -738,10 +702,6 @@
 "Anita|Piep! Die laser zag je. Terug naar het begin.": {
 "src": "anita/piep_die_laser_zag_je_terug_naar_45a0f364.mp3",
 "dur": 3.33
-},
-"Anita|Plons! Duiven kinnen nait zwemmen.": {
-"src": "anita/plons_duiven_kinnen_nait_zwemmen_eb5f019c.mp3",
-"dur": 2.84
 },
 "Anita|Plons! Duiven kunnen niet zwemmen.": {
 "src": "anita/plons_duiven_kunnen_niet_zwemmen_a51eff46.mp3",
@@ -842,10 +802,6 @@
 "Anita|Van boven zag je hem: de blauwe, achteraan, naast de rode. Door de stapels, uit de lampen.": {
 "src": "anita/van_boven_zag_je_hem_de_blauwe_a_75e297c8.mp3",
 "dur": 6.62
-},
-"Anita|Van boven zag je hem: de blauwe, naast de rode. Container 4471.": {
-"src": "anita/van_boven_zag_je_hem_de_blauwe_n_ff7df391.mp3",
-"dur": 5.21
 },
 "Anita|Varen! De Diepenring op, daar komt het skûtsje langs.": {
 "src": "anita/varen_de_diepenring_op_daar_komt_44fbd0d6.mp3",
@@ -1035,7 +991,7 @@
 "src": "tammo/boven_jullie_komt_meel_hoofd_oml_05122999.mp3",
 "dur": 3.65
 },
-"Tammo|Brand geblust! Dat scheelt n boel": {
+"Tammo|Brand geblust! Dat scheelt 'n boel": {
 "src": "tammo/brand_geblust_dat_scheelt_n_boel_09071dc2.mp3",
 "dur": 2.01
 },
@@ -1115,10 +1071,6 @@
 "src": "tammo/de_foto_hangt_in_de_gang_waar_je_e13e3c7c.mp3",
 "dur": 4.17
 },
-"Tammo|De kat wil nergens in. Blijf bij hem staan tot de mand dicht is.": {
-"src": "tammo/de_kat_wil_nergens_in_blijf_bij__68e4842a.mp3",
-"dur": 3.55
-},
 "Tammo|De kat wil nergens in. Wacht tot hij even stilzit, en dan het deurtje dicht.": {
 "src": "tammo/de_kat_wil_nergens_in_wacht_tot__ff6cf3bc.mp3",
 "dur": 4.45
@@ -1186,10 +1138,6 @@
 "Tammo|Drie vlaggen. Naar de poort en houd hem open: Berend rijdt zo binnen.": {
 "src": "tammo/drie_vlaggen_naar_de_poort_en_ho_8e7349ca.mp3",
 "dur": 3.62
-},
-"Tammo|Drie vlaggen. Naar de poort, Berend wil binnenrijden.": {
-"src": "tammo/drie_vlaggen_naar_de_poort_beren_1a9344a6.mp3",
-"dur": 3.41
 },
 "Tammo|Drie zoutkuipen op de kwelder. Het water komt over een kleine vier minuten. Het licht van de kustwacht gaat heen en weer: bukken (Ctrl) als het komt.": {
 "src": "tammo/drie_zoutkuipen_op_de_kwelder_he_0a279425.mp3",
@@ -1335,10 +1283,6 @@
 "src": "tammo/het_leger_van_de_bisschop_komt_a_f916d8ba.mp3",
 "dur": 4.33
 },
-"Tammo|Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal.": {
-"src": "tammo/het_leger_van_de_bisschop_komt_a_3df1c6c4.mp3",
-"dur": 3.64
-},
 "Tammo|Het logboek van 12 augustus. Blijf bij de server staan tot alles gelezen is.": {
 "src": "tammo/het_logboek_van_12_augustus_blij_86b32ed7.mp3",
 "dur": 5.26
@@ -1395,10 +1339,6 @@
 "src": "tammo/houd_de_deur_van_de_kruitkelder__c4aaa50f.mp3",
 "dur": 4.69
 },
-"Tammo|Houd de snelheid erin. In de modder zakt hij weg als je stilstaat.": {
-"src": "tammo/houd_de_snelheid_erin_in_de_modd_37cff950.mp3",
-"dur": 3.02
-},
 "Tammo|Houd ook de tweede deur. Daarna de derde.": {
 "src": "tammo/houd_ook_de_tweede_deur_daarna_d_c0796402.mp3",
 "dur": 2.35
@@ -1430,10 +1370,6 @@
 "Tammo|In de kooi van de kraan. Lammert belt: de bewaker kijkt bij elk piepje omhoog. Beweeg alleen als hij wegkijkt.": {
 "src": "tammo/in_de_kooi_van_de_kraan_lammert__35747c02.mp3",
 "dur": 7.31
-},
-"Tammo|In de kooi van de kraan. Lammert belt: de bewaker kijkt bij het tweede piepje omhoog. Niet bewegen.": {
-"src": "tammo/in_de_kooi_van_de_kraan_lammert__1683774a.mp3",
-"dur": 5.58
 },
 "Tammo|Instappen bij Dijkstra. Spatie omhoog, W vooruit, A/D draaien. Dijkstra vliegt de lange stukken, jij houdt de heli stil naast de mand.": {
 "src": "tammo/instappen_bij_dijkstra_spatie_om_64a6e3c8.mp3",
@@ -1498,10 +1434,6 @@
 "Tammo|Klaar. Terug door de stapels naar Lammert: over anderhalve minuut gooit het schip los.": {
 "src": "tammo/klaar_terug_door_de_stapels_naar_60e97afb.mp3",
 "dur": 4.32
-},
-"Tammo|Klaar. Terug naar de kade, voor het schip vertrekt.": {
-"src": "tammo/klaar_terug_naar_de_kade_voor_he_0e3246ab.mp3",
-"dur": 2.87
 },
 "Tammo|Kwart voor drie. De limo rijdt naar de notaris: zet de wagen dwars in de straat, voor drie uur.": {
 "src": "tammo/kwart_voor_drie_de_limo_rijdt_na_964ada11.mp3",
@@ -1575,10 +1507,6 @@
 "src": "tammo/naar_het_helidek_van_rotor_roelf_0fa8011d.mp3",
 "dur": 3.01
 },
-"Tammo|Nait nou, die meeuw kiekt mit!": {
-"src": "tammo/nait_nou_die_meeuw_kiekt_mit_7647bcda.mp3",
-"dur": 2.01
-},
 "Tammo|Nee, die klikte niet. Voel maar.": {
 "src": "tammo/nee_die_klikte_niet_voel_maar_ee079d67.mp3",
 "dur": 1.82
@@ -1602,10 +1530,6 @@
 "Tammo|Nog vijf kilometer. De hele colonne, de Grote Markt op.": {
 "src": "tammo/nog_vijf_kilometer_de_hele_colon_3f1e45dc.mp3",
 "dur": 3.7
-},
-"Tammo|Nog vol van de vorige eierbal. Even laten zakken": {
-"src": "tammo/nog_vol_van_de_vorige_eierbal_ev_4becc89a.mp3",
-"dur": 2.84
 },
 "Tammo|Nu eieren. De kippen bij Berts duiventil leggen de beste van Grunn.": {
 "src": "tammo/nu_eieren_de_kippen_bij_berts_du_5469f8d8.mp3",
@@ -1647,10 +1571,6 @@
 "src": "tammo/overall_aan_emmer_mee_die_bewake_548e6f3d.mp3",
 "dur": 6.42
 },
-"Tammo|Papieren eruit, papieren erin. Even rustig staan.": {
-"src": "tammo/papieren_eruit_papieren_erin_eve_b99da06f.mp3",
-"dur": 3.34
-},
 "Tammo|Pasje binnen. Vlugge vingers, zeg.": {
 "src": "tammo/pasje_binnen_vlugge_vingers_zeg_febbe053.mp3",
 "dur": 2.09
@@ -1662,10 +1582,6 @@
 "Tammo|Piep! Die laser zag je. Terug naar het begin.": {
 "src": "tammo/piep_die_laser_zag_je_terug_naar_50ec9a02.mp3",
 "dur": 2.72
-},
-"Tammo|Plons! Duiven kinnen nait zwemmen.": {
-"src": "tammo/plons_duiven_kinnen_nait_zwemmen_ae326d5e.mp3",
-"dur": 2.13
 },
 "Tammo|Plons! Duiven kunnen niet zwemmen.": {
 "src": "tammo/plons_duiven_kunnen_niet_zwemmen_17e814b3.mp3",
@@ -1770,10 +1686,6 @@
 "Tammo|Van boven zag je hem: de blauwe, achteraan, naast de rode. Door de stapels, uit de lampen.": {
 "src": "tammo/van_boven_zag_je_hem_de_blauwe_a_85b46e75.mp3",
 "dur": 5.9
-},
-"Tammo|Van boven zag je hem: de blauwe, naast de rode. Container 4471.": {
-"src": "tammo/van_boven_zag_je_hem_de_blauwe_n_f4086149.mp3",
-"dur": 6.16
 },
 "Tammo|Varen! De Diepenring op, daar komt het skûtsje langs.": {
 "src": "tammo/varen_de_diepenring_op_daar_komt_b2fe627f.mp3",

@@ -36,7 +36,7 @@ const melee = R.pickupPlan('klomp', 0);
 check('melee oppakken: eenmalig bezit', melee.ok && melee.ammo === 1 && !R.pickupPlan('klomp', 1).ok);
 const wp = R.pickupPlan('waterpistool', 0);
 check('waterpistool oppakken geeft water en telt op tot de rand', wp.ok && wp.ammo === 30 && R.pickupPlan('waterpistool', 30).ammo === 60 && R.pickupPlan('waterpistool', 590).ammo === 600 && !R.pickupPlan('waterpistool', 600).ok);
-check('onbekend ding: niets', !R.pickupPlan('pistol', 0).ok && !R.pickupPlan('x', 0).ok);
+check('onbekend ding: niets', !R.pickupPlan('uzi', 0).ok && !R.pickupPlan('x', 0).ok);
 check('elk drop-ding heeft een naam en label', Object.keys(R.DROP_INFO).every((k) => R.dropLabel(k).endsWith('oppakken') && R.dropLabel(k)[0] === R.dropLabel(k)[0].toUpperCase()));
 
 // tekst: Nederlands, zonder leed
@@ -46,8 +46,8 @@ check('tekst is gevuld', texts.every((t) => typeof t === 'string' && t.length > 
 check('geen bloed of leed in de tekst', texts.every((t) => !/bloed|dood|doden|steek|steken|\bschiet|schoot|pijn|gewond|\blijk/i.test(t)));
 check('geen echte merken of de Grunn', texts.every((t) => !/de Grunn/.test(t)));
 
-// #1460: een gewonnen ruzie geeft de prestatie Zelfverdediging, alleen als de ruziemaker nog leeft; een neergeslagen agent
-// laat geen wapen vallen (alleen de ruziemaker laat zijn eigen ding vallen)
+// #1460: een gewonnen ruzie geeft de prestatie Zelfverdediging, alleen als de ruziemaker nog leeft. Besluit eigenaar 11-12: een
+// neergeslagen agent laat zijn dienstpistool vallen (combat.js copWeaponFalls, policedrop.js); verder laat niemand iets vallen
 {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../game/js/roadrage.js', import.meta.url), 'utf8');
@@ -57,7 +57,10 @@ check('geen echte merken of de Grunn', texts.every((t) => !/de Grunn/.test(t)));
   check('de prestatie bestaat', /id: 'zelfverdediging'/.test(ach));
   const drops = [];
   for (const f of ['police.js', 'combat.js', 'pedestrians.js', 'roadrage.js']) { const t = readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8'); if (/dropWeapon\(/.test(t)) drops.push(f); }
-  check('alleen de ruziemaker laat een wapen vallen, geen agent', drops.join() === 'roadrage.js', drops.join());
+  check('de ruziemaker en (via combat.js) de agent laten iets vallen, verder niemand', drops.join() === 'combat.js,roadrage.js', drops.join());
+  const cb = readFileSync(new URL('../game/js/combat.js', import.meta.url), 'utf8');
+  check('combat.js laat alleen het dienstpistool van een agent vallen', (cb.match(/dropWeapon\(/g) || []).length === 1 && /dropWeapon\(world, POLICE_WEAPON, ped\.x, ped\.y, ped\.gz \|\| 0, \{ police: true \}\)/.test(cb));
+  check('na een klap en na het uitschakelen kijkt combat.js of de agent zijn wapen verliest', (cb.match(/copWeaponFalls\(world, ped, byPlayer\);/g) || []).length === 2);
 }
 
 // G5 (#1460): de auto van een opgepakte ruziemaker blijft staan, leeg. Na de arrestatie zet roadrage.js releaseCar(f, false) de auto zonder weg

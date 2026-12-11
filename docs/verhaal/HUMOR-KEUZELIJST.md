@@ -108,7 +108,7 @@ Eerlijk over de proef: 131 beats. De beoordelaars lazen de stijlgids en de beats
 | H3-09 | M16.5 | TESSA | Je kunt dus nog rekenen. | variant 3, variant 3, variant 2 | laag | Zakelijk en stijf, en Tammo's Goed erna werkt als echo. |
 | H4-01 | R4.0 | JELLE | Dan bied ik twee klompen. Foar mem. | variant 1, variant 1, variant 1 | hoog | Twee klompen, Foar mem: verdubbeling zonder franje. |
 | H4-02 | M17.2 | TAMMO | Hij kijkt altijd. | variant 1, variant 3, variant 2 | laag | Hij kijkt altijd: onderkoeld en kort. |
-| H4-03 | M17.3 | WUBBO | Open of dicht. Nooit allebei. Vandaag dicht. | variant 1, variant 1, variant 1 | hoog | Werkfilosofie met Vandaag dicht als pointe. |
+| H4-03 | M17.3 | EDZO | Open of dicht. Nooit allebei. Vandaag dicht. | variant 1, variant 1, variant 1 | hoog | Werkfilosofie met Vandaag dicht als pointe. |
 | H4-04 | M18.1 | TAMMO | We waren er wel. | variant 1, variant 3, neutraal | laag | Sluit exact aan op Tammo's herhaling in H4-12. |
 | H4-05 | M18.4 | TESSA | Dat zei ik ook. | variant 1, variant 3, variant 2 | laag | Dat zei ik ook: droog, Tessa's directheid. |
 | H4-06 | M19.2 | JELLE | Mevrouw. Een eierbal is een geschenk. Mijn juristen noemen het een voorschot. | variant 1, variant 1, variant 1 | hoog | Geschenk dat een voorschot heet: Jelle op zijn best. |
@@ -326,13 +326,13 @@ Eerlijk over de proef: 131 beats. De beoordelaars lazen de stijlgids en de beats
 - variant 3: Twee klompen, en een bedankje. Foar mem.
 - neutraal: Dan bied ik twee klompen.
 
-**H4-02** (M17.2): In de sloep tussen de bruggen. Wubbo meldt aan de telefoon dat er een duif op brug acht zit die naar Tammo kijkt; Tammo zegt dat dat niets bijzonders is.
+**H4-02** (M17.2): In de sloep tussen de bruggen. Edzo meldt aan de telefoon dat er een duif op brug acht zit die naar Tammo kijkt; Tammo zegt dat dat niets bijzonders is.
 - variant 1 (gekozen): Hij kijkt altijd.
 - variant 2: Dat doet hij altijd.
 - variant 3: …Dat doen ze vaker.
 - neutraal: Dat klopt.
 
-**H4-03** (M17.3): Brug elf. Jelle belt vanuit zijn limo aan de overkant dat zijn schip vastzit en dat zijn juristen dat een overtreding noemen; Wubbo antwoordt met zijn werkfilosofie.
+**H4-03** (M17.3): Brug elf. Jelle belt vanuit zijn limo aan de overkant dat zijn schip vastzit en dat zijn juristen dat een overtreding noemen; Edzo antwoordt met zijn werkfilosofie.
 - variant 1 (gekozen): Open of dicht. Nooit allebei. Vandaag dicht.
 - variant 2: Open of dicht. Nooit allebei. Vandaag het laatste.
 - variant 3: Dicht. Dat is mijn hele werkfilosofie.

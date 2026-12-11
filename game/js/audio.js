@@ -1,7 +1,8 @@
 import { createBarkBag } from './barkbag.js';
+import { NEER_MELDING } from './economy.js'; // de melding bij neergaan (flauwgevallen) start de sting
 import { setStoryRadioCue } from './storyradio.js';
 import { clamp } from './util.js';
-import { FLAGS } from './devflags.js';
+import { FLAGS, perfOff } from './devflags.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { refreshThemeVolume } from './theme.js';
 import { vehicleContacts } from './vehicle.js';
@@ -29,11 +30,14 @@ import { bouwSireneVoice, maakHoornWave } from './audiosirene.js';
 import { createParamMemo } from './audio/paramwrite.js';
 import { audioDiag, kiesLatencyHint, leesVorige } from './audiodiag.js';
 import { createNoiseRegistry } from './audio/ruisbronnen.js';
-import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
+import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, listenerPos, listenerVel, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
 import { MIN_TRACK_S } from './musicpick.js';
 import * as speech from './speech.js';
 import { drunkLevel } from './drunk.js';
 import { SPEAKER_MAX, SPEAKER_STOP, SPEAKER_LEVEL, SPEAKER_REF, SPEAKER_ROLLOFF, dopplerRate, edgeFade, pannerGain, pickSpeakers, pickSpeakerTrack } from './bikespeaker.js';
+import { barMusicPick, BAR_MUSIC_R } from './venuelife.js'; // G44: muziek uit de open kroegen
+import { zakenBinnen } from './horecazaken.js';
+import { readClock } from './dailyrhythm.js';
 import { rammelInterval } from './studentenfiets.js';
 import { PRESTATIE_GELUID, notenVoor, ruisVoor } from './achievementgeluid.js'; // #840: eigen prestatiegeluid
 import { KEYS } from './storagekeys.js';
@@ -353,8 +357,7 @@ function buildEngine() {
 // --- 3D positioning -------------------------------------------------------
 // World (x, y) maps to three/WebAudio (x, z); the listener follows the 3D
 // camera, so the same right-handed frame is shared by picture and sound.
-const listenerPos = { x: 0, y: 0, z: 0 };
-const listenerVel = { x: 0, y: 0 };
+// listenerPos and listenerVel live in audio/spatial.js (updateListener moves them).
 
 // NL/EU two-tone "hi-lo" wail, one pooled voice per nearby police unit.
 function buildSirenVoice() {
@@ -3064,6 +3067,63 @@ function updateBikeSpeakers(dt, world) {
   }
 }
 
+// Muziek uit de kroeg (G44, #1499, venuelife.js): 's avonds en 's nachts klinkt uit de dichtstbijzijnde open kroeg een plaat van de eigen
+// zenders, door de muur (laagdoorlaat, geen hoog) en met afstandsdemping. Eén stem tegelijk, een eigen element zoals de fietsspeaker, naar
+// de muziekbus (volgt het muziekvolume, zwijgt in een menu of filmpje). Bestaande opnames: geen nieuwe.
+const barVoice = { el: null, nodes: [], gain: null, panner: null, level: 0, venue: null, t: 0, pick: null };
+const barClock = { hour: 14, weekday: 3, wet: 0 };
+const barCafes = [];
+function stopBarVoice() {
+  const B = barVoice;
+  if (!B.el) return;
+  try { B.el.pause(); B.el.removeAttribute('src'); B.el.load(); } catch (e) { devWarn('audio', e); }
+  for (const n of B.nodes) { try { n.disconnect(); } catch (e) { devWarn('audio', e); } }
+  B.el = null; B.nodes = []; B.gain = null; B.panner = null; B.level = 0; B.venue = null;
+}
+function startBarVoice(venue) {
+  const tracks = radioTrackEls();
+  const lib = tracks.map((el) => (el.gmusicBad || !el.gmusicTrack ? null : { id: el.gmusicTrack.id, duration: el.duration }));
+  const cur = radioCurrentTrackEl();
+  const pick = pickSpeakerTrack(lib, Math.random, cur && cur.gmusicTrack ? cur.gmusicTrack.id : null, MIN_TRACK_S);
+  if (!pick) return;
+  const el = new Audio(tracks[pick.index].src);
+  el.loop = true;
+  try { el.currentTime = pick.start; } catch (e) { devWarn('audio', e); }
+  const src = ctx.createMediaElementSource(el);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; // door de muur: de bas en de dreun, geen hoog
+  const gain = ctx.createGain(); gain.gain.value = 0;
+  const panner = makePanner({ ref: 6, rolloff: 1.1, maxDist: BAR_MUSIC_R + 15 });
+  src.connect(lp).connect(gain).connect(panner).connect(musicBus);
+  const p = el.play(); if (p && p.catch) p.catch(() => {});
+  Object.assign(barVoice, { el, nodes: [src, lp, gain, panner], gain, panner, level: 0, venue });
+  setPannerPos(panner, venue.x, venue.y, 1.6, false);
+}
+function updateBarMusic(dt, world) {
+  const B = barVoice;
+  const mv = musicVolume(getSettings());
+  const on = !perfOff('levendig') && !menuAudio && !muted && !world.paused && !world.insideKind && radioTrackEls().length > 0 && musicState.gain > 0.05 && mv >= 0.01;
+  B.t -= dt;
+  if (B.t <= 0) {
+    B.t = 1;
+    readClock(world, barClock);
+    const lis = { x: listenerPos.x, y: listenerPos.z };
+    barCafes.length = 0;
+    if (on) for (const z of zakenBinnen(lis.x, lis.y, BAR_MUSIC_R, barVenueBuf)) if (z.soort === 'cafe') barCafes.push(z);
+    B.pick = on ? barMusicPick(barCafes, lis, barClock.hour, barClock.weekday) : null;
+    // een andere kroeg is dichterbij: eerst de oude uit laten gaan
+    if (B.el && B.pick && B.venue && Math.hypot(B.pick.venue.x - B.venue.x, B.pick.venue.y - B.venue.y) > 4) B.pick = null;
+  }
+  if (!B.el && B.pick) startBarVoice(B.pick.venue);
+  if (!B.el) return;
+  const d = distToListener(B.venue.x, B.venue.y, 1.6);
+  const target = B.pick ? 0.55 * B.pick.level * edgeFade(d * (SPEAKER_STOP / BAR_MUSIC_R)) : 0;
+  B.level += (target - B.level) * Math.min(1, dt * (target < B.level ? 3 : 1.2));
+  B.gain.gain.setTargetAtTime(B.level, ctx.currentTime, 0.08);
+  if (!B.pick && B.level < 0.01) { stopBarVoice(); return; }
+  if (B.el.paused && !B.el.ended && B.pick) { const p = B.el.play(); if (p && p.catch) p.catch(() => {}); }
+}
+const barVenueBuf = [];
+
 function updateTrafficAudio(dt, world) {
   const running = [];
   let rammelaars = 0;
@@ -3243,7 +3303,7 @@ function updateWorldAudio(dt, world) {
   for (const m of world.messages) {
     if (seenMessages.has(m)) continue;
     seenMessages.add(m);
-    if (m.text === 'DOOD' || m.text === 'OPGEPAKT') {
+    if (m.text === NEER_MELDING || m.text === 'OPGEPAKT') {
       lastDeathAt = world.time;
       playDeathSting();
       if (m.text === 'OPGEPAKT') {
@@ -3310,6 +3370,7 @@ function updateWorldMixers(dt, world) {
   guarded('siren', () => updateSiren(dt, world));
   guarded('traffic', () => updateTrafficAudio(dt, world));
   guarded('bikespeaker', () => updateBikeSpeakers(dt, world));
+  guarded('barmusic', () => updateBarMusic(dt, world)); // G44: muziek uit de open kroegen
   guarded('ambience', () => updateAmbience(dt, world));
   guarded('foley', () => updateFoley(dt, world));
   guarded('skysfx', () => updateSkySfx(dt, world, kit));
@@ -3413,6 +3474,8 @@ function audioState() {
     ambDuck: r3(duckState.level), musicDuck: speech.musicDuck(), cutMix: cutMusicState(),
     gmusic: radioState(),
     bikeSpeakers: bikeSpeakers.voices.map((q) => { const d = distToListener(q.v.x, q.v.y, 1.2); return { track: q.track, d: +d.toFixed(1), rate: +q.el.playbackRate.toFixed(3), level: +q.level.toFixed(3), vol: +(q.level * pannerGain(d, SPEAKER_REF, SPEAKER_ROLLOFF)).toFixed(3), ending: q.ending, paused: q.el.paused, lis: [+listenerPos.x.toFixed(1), +listenerPos.z.toFixed(1), +listenerVel.x.toFixed(1), +listenerVel.y.toFixed(1)] }; }),
+    // G46: de kroegmuziek (venuelife.js) voor de beeldtest: wat er gekozen is, of er een stem speelt en hoe hard
+    barMusic: { pick: !!barVoice.pick, playing: !!barVoice.el && !barVoice.el.paused, level: r3(barVoice.level), d: barVoice.venue ? +distToListener(barVoice.venue.x, barVoice.venue.y, 1.6).toFixed(1) : null, venue: barVoice.venue ? [Math.round(barVoice.venue.x), Math.round(barVoice.venue.y)] : null },
     scenario: scenarioKey(), storyScene, sceneLive: storyProbe ? !!storyProbe() : null, voiceEls: liveVoiceEls, activeVoices, capGeweigerd: stemTeller.stats.geweigerd,
     diag: audioDiag.snapshot(), synth: !!synth.player, speech: speech.speechState(), watchdog: { ...watch }, log: audioLog.slice(-12),
   };

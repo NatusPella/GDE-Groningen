@@ -7,6 +7,7 @@
 // eigen saveformaat, wel een eigen veld in de save (etenSave/applyEtenSave). Een gevangen vis
 // heet 'vis:<soort>' (hengelen.js, visdata.js).
 import { soort as visSoort } from './visdata.js';
+import { isPeckish, hungerAte } from './hungerlive.js'; // G38: wie trek heeft, eet ook met volle gezondheid
 
 export const TOONBANK = [
   ['krentenbol', 'Krentenbol', 3, 'Avondwinkel'],
@@ -105,8 +106,9 @@ export function eet(w, id) {
   const waar = eetWaar(id);
   const hebben = w && w.eten ? Math.floor(Number(w.eten[id]) || 0) : 0;
   if (!waar || hebben <= 0) return 'Dat heb je niet bij je.';
-  if (w.health >= 100) return GEBRUIK.has(id) ? `${waar.label}: je mankeert niks, die bewaar je voor straks.` : `${waar.label}: je zit vol, die bewaar je voor straks.`;
+  if (w.health >= 100 && (GEBRUIK.has(id) || !isPeckish(w))) return GEBRUIK.has(id) ? `${waar.label}: je mankeert niks, die bewaar je voor straks.` : `${waar.label}: je zit vol, die bewaar je voor straks.`;
   w.health = Math.min(100, w.health + waar.hp);
   voegEtenToe(w, id, -1);
+  if (!GEBRUIK.has(id)) hungerAte(w, id);
   return `${waar.label}: ${GEBRUIK.has(id) ? 'netjes verbonden' : 'lekker'}! Gezondheid ${Math.round(w.health)}`;
 }

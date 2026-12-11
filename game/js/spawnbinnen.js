@@ -165,7 +165,7 @@ export function chooseFlatSpawn(plan, solids = plan.solids) {
   }
   return { lx: plan.entry[0], lz: plan.entry[1], kijk: [0, -1], terugval: true };
 }
-export { FLAT_W, FLAT_D };
+
 
 // --- een pand met een gewoon interieur (Bezit, een gekocht huis) -------------------------------------------------
 

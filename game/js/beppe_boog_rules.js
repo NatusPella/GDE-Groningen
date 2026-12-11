@@ -8,10 +8,10 @@
 //   first visit     the first time you go in: Beppe, Tammo and Tessa (the scene
 //                   FIRST_VISIT); Tessa meets her. Marks 'eerste'.
 //   M03 / M06       a text nudge when you have not been (twice at most).
-//   death           derived, and only after the slot (28-11, #1397): she lives, with her hints, until the step
-//                   h16-oudwoude (the farewell in Oudwoude, a cutscene) is done. It is a function of the story
-//                   state, never stored. A save that was in the memory phase after M06 (the old rule) is alive
-//                   again until it reaches the slot.
+//   death           derived (canon eigenaar 11-12): she lives, with her hints, until the step h16-oudwoude (the
+//                   farewell in Oudwoude, a cutscene) is done; that step now stands right behind M06 (28-11 it
+//                   stood after the slot, #1397). It is a function of the story state, never stored. In the slot
+//                   her soup pan stands in the van (h15-jas, F5).
 //   news            the farewell cutscene itself tells it (Tante Aaltje reads her note): the mark is set silently.
 //   farewell        the first visit afterwards: the empty house (FAREWELL_SCENE).
 //   memory          after that: the house stays open as a memory.

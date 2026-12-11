@@ -177,9 +177,13 @@ function viewerHtml(c) {
 
 function loadPics(el) {
   for (const p of el.querySelectorAll('[data-pic]')) {
-    const look = lookOf(CHARACTER_BY_ID.get(p.dataset.pic));
+    const c = CHARACTER_BY_ID.get(p.dataset.pic);
+    const look = lookOf(c);
     renderSnapshot({ kind: 'person', look, frame: 'head' }, PIC, PIC, (url) => {
-      if (!url || !p.isConnected || p.querySelector('img')) return;
+      if (!p.isConnected || p.querySelector('img, b')) return;
+      // lukt het portret niet (geen WebGL, een foute spec: vehiclepreview geeft dan ''), dan de beginletter zoals bij wie geen uiterlijk
+      // heeft, geen lege cirkel voorgoed (G22)
+      if (!url) { p.innerHTML = `<b>${initial(c ? c.name : '?')}</b>`; return; }
       const img = new Image();
       img.alt = '';
       img.src = url;

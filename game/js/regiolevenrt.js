@@ -9,6 +9,8 @@ import { updateExploration, tryViewpointInteract } from './explorationlive.js';
 import { recordUnique, hasUnique } from './achievements.js';
 import { playerBusy } from './busy.js';
 import { showCard } from './hudcards.js';
+import { getSettings } from './settings.js';
+import { notifyPhone } from './phonefeed.js';
 import { createNieuwsLink, tikNieuws } from './nieuwslink.js';
 import { areaOf, partOf, wetOf, rollGebabbel, AREA_NAMES } from './gebabbel.js';
 import { tikStraatpraat } from './straatpraat.js';
@@ -22,6 +24,7 @@ let nieuws = null, nieuwsEnv = {}, nieuwsT = 0, nieuwsNow = 0;
 
 // Bronnen van de ticker die niet in de wereld hangen (main.js: de bruggen).
 export function setNieuwsBronnen(env) { nieuwsEnv = env || {}; }
+export const nieuwsBronnen = () => nieuwsEnv; // G44: het radionieuws (livingworld.js) leest dezelfde bronnen (de bruggen)
 
 const isFound = (f) => hasUnique(f.kind === 'geheim' ? SET_GEHEIM : SET_VERZAMEL, f.id);
 const foundIds = () => {
@@ -46,7 +49,9 @@ export function updateNieuws(dt, w) {
     let regio = 'groningen';
     try { const r = regionAt(hp.x, hp.y); if (r && r.land) regio = r.id; } catch (e) { regio = 'groningen'; }
     const n = tikNieuws(nieuws, w, nieuwsNow, { regio, plaats: sk ? sk.name : 'Groningen' }, nieuwsEnv);
-    if (n) showCard(w, { kind: 'tip', kicker: n.bron, title: n.item.lezer, body: n.item.tekst, duration: 9, key: 'nieuws-' + Math.round(nieuwsNow), voice: false });
+    // besluit eigenaar 11-12 (#995): het nieuws is uit de HUD; zonder Nieuws in beeld gaat de kop naar Telefoon > Berichten > Kiekdoar (en de radio noemt je daden)
+    if (n && getSettings().nieuwsInBeeld) showCard(w, { kind: 'tip', kicker: n.bron, title: n.item.lezer, body: n.item.tekst, duration: 9, key: 'nieuws-' + Math.round(nieuwsNow), voice: false });
+    else if (n) notifyPhone(w, { from: 'Kiekdoar', app: 'sikkom', text: 'KIEKDOAR: ' + n.item.tekst, voiced: true });
   }
 }
 

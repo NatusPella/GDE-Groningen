@@ -31,15 +31,17 @@ export function bindWieUitklap(root) {
   root.addEventListener('toggle', (e) => { const d = e.target; if (d && d.classList && d.classList.contains('os-wie-uit')) { const sm = d.querySelector('summary'); if (sm) sm.setAttribute('aria-expanded', d.open ? 'true' : 'false'); } }, true);
 }
 
-export function onlineStartHtml({ naam = '', fout = '', consent = false, terug = false, wieOpen = false } = {}) {
+// #1224: één toestemmingsmoment. Staat het akkoord al aan (gegeven op de toestemmingskaart), dan vraagt deze kaart alleen de naam en
+// noemt hij de stand van het akkoord in één regel, zonder de akkoordzin en de schakelaar nog eens.
+export function onlineStartHtml({ naam = '', fout = '', consent = false, terug = false, wieOpen = false, akkoordAl = false } = {}) {
   return `<section class="os-kaart" role="dialog" aria-modal="true" aria-labelledby="os-titel">
     <h2 id="os-titel">${esc(EERSTE_START.titel)}</h2>
     <label class="os-label"><span>${esc(EERSTE_START.naamLabel)}</span>
       <input type="text" class="os-naam" data-osk="naam" data-osk-check="online-naam" data-osk-label="Online naam" maxlength="${ONLINE_NAAM_MAX}" spellcheck="false" autocomplete="off" placeholder="Zo zien de anderen je" required value="${esc(naam)}">${oskKnop('je naam')}
     </label>
-    <label class="os-consent"><input type="checkbox" class="m-sw os-consent-vink"${consent ? ' checked' : ''}> <span>${esc(EERSTE_START.consent)}</span></label>
+    ${akkoordAl ? `<p class="os-gerust os-akkoord-al">${esc(EERSTE_START.akkoordAl)}</p>` : `<label class="os-consent"><input type="checkbox" class="m-sw os-consent-vink"${consent ? ' checked' : ''}> <span>${esc(EERSTE_START.consent)}</span></label>
     <p class="os-gerust">${esc(EERSTE_START.gerust)}</p>
-    ${wieZietWatHtml({ ingeklapt: true, open: wieOpen })}
+    ${wieZietWatHtml({ ingeklapt: true, open: wieOpen })}`}
     ${fout ? `<p class="os-fout" role="alert">${esc(fout)}</p>` : '<p class="os-fout" role="alert" hidden></p>'}
     <div class="os-knoppen">
       <button type="button" class="os-knop os-doorgaan" data-doorgaan aria-keyshortcuts="Enter">${esc(EERSTE_START.doorgaan)} <span class="sk-toets-in">${keyTextHtml('{ENTER}')}</span></button>
@@ -68,9 +70,10 @@ export function mountOnlineStart(root, { naam = '', onKies = () => {}, onTerug =
   let getypt = naam;
   let wieOpen = false; // de uitklapper blijft open na een fout
   let aangevinkt = false; // what the field holds now, so a refused name is not wiped from under the player
+  const akkoordAl = magOnline();
   const veld = () => (root.querySelector ? root.querySelector('.os-naam') : null);
   const teken = () => {
-    root.innerHTML = onlineStartHtml({ naam: getypt, fout, consent: aangevinkt, terug: !!onTerug, wieOpen });
+    root.innerHTML = onlineStartHtml({ naam: getypt, fout, consent: aangevinkt, terug: !!onTerug, wieOpen, akkoordAl });
     const v = veld();
     if (v && typeof v.focus === 'function') v.focus();
   };
@@ -160,16 +163,23 @@ export function openOnlineStart({ naam = getSettings().onlineNaam, terug = false
 }
 
 // Instellingen, Samen spelen: het naamveld (met dezelfde filter als de kaart) en het akkoord intrekken of weer geven.
+// #1278: naam en akkoord staan in één kaart: het naamveld met de hoofdknop (geel) en daaronder de schakelaar van het akkoord. Aan: uitzetten trekt
+// het akkoord in (data-akkoord-in). Uit: de schakelaar staat dicht met de reden erbij; het akkoord geven gebeurt op één plek, bij Samen spelen (#1224).
 export function onlineInstellingHtml({ naam = '', meedoen = false, fout = '', melding = '' } = {}) {
   const T = ONLINE_INSTELLING;
+  const sw = meedoen
+    ? `<input type="checkbox" class="m-sw os-inst-sw" data-akkoord-in checked aria-label="${esc(T.intrekken)}">`
+    : '<input type="checkbox" class="m-sw os-inst-sw" disabled aria-describedby="os-inst-akkoord-uitleg">';
   return `<div class="os-inst">
-    <label class="os-label"><span>${esc(T.naamLabel)}</span>
-      <input type="text" class="os-naam os-inst-naam" data-osk="naam" data-osk-check="online-naam" data-osk-label="Online naam" maxlength="${ONLINE_NAAM_MAX}" spellcheck="false" autocomplete="off" placeholder="Zo zien de anderen je" value="${esc(naam)}">${oskKnop('je naam')}
-    </label>
-    <div class="os-knoppen"><button type="button" class="os-knop os-alleen" data-naam-bewaar>${esc(T.bewaar)}</button></div>
-    ${fout ? `<p class="os-fout" role="alert">${esc(fout)}</p>` : melding ? `<p class="os-hint" role="status">${esc(melding)}</p>` : ''}
-    <p class="os-uitleg">${esc(meedoen ? T.akkoordAan : T.akkoordUit)}</p>${wieZietWatHtml()}
-    <div class="os-knoppen">${meedoen ? `<button type="button" class="os-knop os-alleen" data-akkoord-in>${esc(T.intrekken)}</button>` : ''}</div>
+    <section class="os-inst-kaart" aria-label="${esc(T.titel)}">
+      <label class="os-label"><span>${esc(T.naamLabel)}</span>
+        <input type="text" class="os-naam os-inst-naam" data-osk="naam" data-osk-check="online-naam" data-osk-label="Online naam" maxlength="${ONLINE_NAAM_MAX}" spellcheck="false" autocomplete="off" placeholder="Zo zien de anderen je" value="${esc(naam)}">${oskKnop('je naam')}
+      </label>
+      <div class="os-knoppen os-inst-bewaar"><button type="button" class="os-knop os-doorgaan" data-naam-bewaar>${esc(T.bewaar)}</button>
+      ${fout ? `<p class="os-fout" role="alert">${esc(fout)}</p>` : melding ? `<p class="os-hint" role="status">${esc(melding)}</p>` : ''}</div>
+      <label class="os-consent os-inst-akkoord">${sw} <span><b>${esc(T.akkoordKop)}</b><span class="os-inst-akkoord-uitleg" id="os-inst-akkoord-uitleg">${esc(meedoen ? T.akkoordAan : T.akkoordUit)}</span></span></label>
+    </section>
+    ${wieZietWatHtml()}
   </div>`;
 }
 

@@ -33,9 +33,11 @@
   const MP = await import(root + 'game/js/modularpeople.js');
   const WI = await import(root + 'game/js/wheelinstances3d.js');
   const CI = await import(root + 'game/js/carinterior.js');
-  const { MOTORBIKE_MODELS } = await import(root + 'game/js/motomodels.js');
+  const { MOTORBIKE_MODELS, GEARED_MOPED_MODEL } = await import(root + 'game/js/motomodels.js');
   const R3 = await import(root + 'game/js/railway3d.js');
   await MP.loadModularPeople(root + 'game/models/mensen/');
+  // zoals het spel (scene3d.js, mensenfase 3): ook de eigen rijders en chauffeurs van de voertuigen zijn modulaire mensen
+  (await import(root + 'game/js/models3d_people.js')).setModularPlayerLooks(true);
 
   const sheetNaam = q.get('sheet') || 'auto-buiten';
   const car = (name, len, wid, color, extra = {}) => ({ model: { name, len, wid, color, ...(extra.model || {}) }, ...(extra.v || {}) });
@@ -64,7 +66,7 @@
     race: BIKE({ stijl: 'race', color: '#c94b3a' }), mtb: BIKE({ stijl: 'mtb', color: '#2f5a8f' }), ebike: BIKE({ stijl: 'ebike', color: '#33464f' }), bakfiets: BIKE({ stijl: 'bak', len: 2.55, wid: 0.9, color: '#3a4a3a' }),
     bezorgfiets: BIKE({ delivery: true, color: '#2a8fb0' }), deelfiets: BIKE({ share: true, color: '#c94b3a' }), oudefiets: BIKE({ old: true, color: '#6a4a2a' }),
     step: SCO(), step2: SCO({ color: '#c94b3a' }), bromfiets: SCO({ moped: true, len: 1.7, wid: 0.62, color: '#e6e1d6', rider: '#2f5c8a' }),
-    motorsport: SCO({ ...MOTORBIKE_MODELS.sport }), motornaked: SCO({ ...MOTORBIKE_MODELS.naked }), motoroud: SCO({ ...MOTORBIKE_MODELS.old }),
+    motorsport: SCO({ ...MOTORBIKE_MODELS.sport }), motornaked: SCO({ ...MOTORBIKE_MODELS.naked }), motoroud: SCO({ ...MOTORBIKE_MODELS.old }), schakelbrommer: SCO({ ...GEARED_MOPED_MODEL }),
     sloep: BOAT('sloep'), sloepGrijs: BOAT('sloepGrijs'), rondvaart: BOAT('rondvaart'), kano: BOAT('kano'), kajak: BOAT('kajak'), waterfiets: BOAT('waterfiets'),
     rubberboot: BOAT('rubberboot'), dinghy: BOAT('dinghy'), sup: BOAT('sup'), skiff: BOAT('skiff'), acht: BOAT('acht'), roeiboot: BOAT('roeiboot'), zeilboot: BOAT('zeilboot'),
     skutsje: BOAT('skutsje'), spits: BOAT('spits'), kempenaar: BOAT('kempenaar'), sleper: BOAT('zeeSleper'), zeeVracht: BOAT('zeeVracht'), zeeContainer: BOAT('zeeContainer'), zeeTanker: BOAT('zeeTanker'),
@@ -107,6 +109,10 @@
   SHEETS['mensen-overig-zij'] = mensenOverig.map((k) => A(k + ' zij+mensen', k, 'side', { occ: 'vol' }));
   SHEETS['mensen-overig-open'] = mensenOverig.map((k) => A(k + ' deuren open', k, 'open', { occ: 'vol', doors: true }));
   SHEETS['mensen-overig-cab'] = mensenOverig.map((k) => A(k + ' uit de stoel', k, 'cab', { occ: 'bijrijder', doors: true }));
+  // #1349: quadberijder, reizigers in bus en midibus, hybride portieren van dichtbij
+  SHEETS['1349'] = [A('quad zij', 'quad', 'side', { occ: 'vol', zoom: 1.6 }), A('quad q34', 'quad', 'q34', { occ: 'vol', zoom: 1.6 }), A('quad voor', 'quad', 'front', { occ: 'vol', zoom: 1.6 }),
+    A('bus zij', 'bus', 'side', { occ: 'vol' }), A('bus boven', 'bus', 'top', { occ: 'vol' }), A('midibus zij', 'midibus', 'side', { occ: 'vol' }), A('midibus boven', 'midibus', 'top', { occ: 'vol' }),
+    A('sedan zij', 'sedan', 'side', { zoom: 0.8 }), A('hatch zij', 'hatch', 'side', { zoom: 0.8 }), A('taxi zij', 'taxi', 'side', { zoom: 0.8 }), A('suv zij', 'suv', 'side', { zoom: 0.8 }), A('police zij', 'police', 'side', { zoom: 0.8 })];
   // LOD en wielen: niveau 0 (5 m), 1 (70 m) en 2 (170 m) op dezelfde camera
   const lodLijst = ['hatch', 'sedan', 'wagon', 'suv', 'sport', 'van', 'ambulance', 'truck', 'foodtruck', 'tractor', 'bus', 'escapade', 'police', 'taxi', 'quad', 'maaidorser'];
   SHEETS['lod'] = lodLijst.slice(0, 4).flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]).slice(0, 12);
@@ -114,6 +120,16 @@
   SHEETS['lod-b'] = ['sport', 'van', 'ambulance', 'truck'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]);
   SHEETS['lod-c'] = ['foodtruck', 'tractor', 'bus', 'escapade'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]);
   SHEETS['lod-d'] = ['police', 'taxi', 'quad', 'maaidorser'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]);
+  // #1418: de sportmotor van dichtbij, met de eigen rijder (verkeer) en met de spelersfiguur (placeSeatedLocal, zoals scene3d syncPlayerRider)
+  SHEETS['motor-dicht'] = [['q34', {}], ['side', {}], ['top', {}], ['front', {}], ['q34', { speler: true }], ['side', { speler: true }], ['top', { speler: true }], ['front', { speler: true }],
+    ['q34r', {}], ['rear', {}], ['q34r', { speler: true }], ['rear', { speler: true }]].map(([w, o]) => A('motorsport ' + w + (o.speler ? ' speler' : ' verkeer'), 'motorsport', w, { zoom: 0.62, ...o }));
+  SHEETS['motor-speler'] = ['motorsport', 'motornaked', 'motoroud', 'schakelbrommer'].flatMap((k) => ['q34', 'side', 'front'].map((w) => A(k + ' ' + w + ' speler', k, w, { zoom: 0.7, speler: true })));
+  SHEETS['motor-verkeer'] = ['motorsport', 'motornaked', 'motoroud', 'schakelbrommer', 'bromfiets'].flatMap((k) => ['q34', 'side'].map((w) => A(k + ' ' + w + ' verkeer', k, w, { zoom: 0.7, sync: true })))
+    .concat([A('motorsport front verkeer', 'motorsport', 'front', { zoom: 0.7, sync: true }), A('bromfiets front verkeer', 'bromfiets', 'front', { zoom: 0.7, sync: true })]);
+  SHEETS['motor-helm'] = ['motorsport', 'motornaked', 'motoroud', 'schakelbrommer'].flatMap((k) => [A(k + ' verkeer', k, 'q34', { zoom: 0.75, dy: 0.45, sync: true }), A(k + ' verkeer', k, 'side', { zoom: 0.75, dy: 0.45, sync: true }), A(k + ' speler', k, 'q34', { zoom: 0.75, dy: 0.45, speler: true })]);
+  // #1416: niveau 1 (70 m) van bestelbus, ambulance, stationwagen en foodtruck naast het volle model, en van opzij
+  SHEETS['lod-1416'] = ['van', 'ambulance', 'wagon', 'foodtruck'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 })])
+    .concat(['van', 'ambulance', 'wagon', 'foodtruck'].map((k) => A(k + ' L1 zij', k, 'side', { lod: 70 })));
   SHEETS['wielen'] = ['hatch', 'sedan', 'suv', 'van', 'truck', 'bus', 'tractor', 'escapade', 'fiets', 'bromfiets', 'quad', 'maaidorser'].map((k) => A(k + ' wielen', k, 'wheel', { wielen: true }));
   // nacht en schade
   SHEETS['nacht'] = ['hatch', 'sedan', 'suv', 'van', 'taxi', 'police', 'ambulance', 'truck', 'bus', 'escapade', 'foodtruck', 'tractor'].map((k) => A(k + ' nacht', k, 'q34', { nacht: true, occ: 1 }));
@@ -195,6 +211,14 @@
         } catch (e) { rapport.push({ i, label, waarschuwing: 'mens ' + k + ': ' + String(e.message).slice(0, 120) }); }
       }
     }
+    if (o.speler) { // de spelersfiguur op het zadel (scene3d.js syncPlayerRider): de eigen rijder van het model verdwijnt
+      for (const c of mesh.children) if (c.userData && (c.userData.legL || c.userData.qRig)) c.visible = false;
+      const p = MP.buildModularPerson(4242 + i, { nominal: true });
+      mesh.add(p); mesh.userData.vehicleRef = v; mesh.updateMatrixWorld(true);
+      if (v.model.motorbike || v.model.geared) M.attachHelmet(p, v.model.motorbike === 'sport' ? 0xe8e6e0 : v.model.geared ? 0xd8c8a0 : 0x1c1c1e);
+      for (let t = 0; t < 40; t++) S.placeSeatedLocal(p, S.vehicleSeat(v, true), t / 60);
+    }
+    if (o.sync) { mesh.updateMatrixWorld(true); for (let t = 0; t < 40; t++) S.syncBikeRiderPedals(mesh, v, t / 60); } // de eigen rijder zoals scene3d.js hem in het verkeer zet
     if (o.doors || o.occ === 'bijrijder') { open(mesh, v, ['bestuurder', 'bijrijder', 'achter']); try { CI.updateCarInterior(mesh, v, true); } catch (e) { /* geen interieur voor deze soort */ } }
     // de cabine en het stuur zoals het spel ze per frame bij auto's dichtbij zet (syncCabins en syncAutoStuur): zonder deze stap
     // staan er alleen het eenvoudige interieur en handen zonder stuur
@@ -212,6 +236,8 @@
     if (box.isEmpty()) box.set(new THREE.Vector3(-2, 0, -1), new THREE.Vector3(2, 1.5, 1));
     mesh.position.y = -box.min.y > 0.3 ? 0 : 0; // het voertuig staat op zijn eigen nul
     const eye = weergave(w === 'cab' ? 'q34' : w, box);
+    if (o.zoom) for (let k = 0; k < 3; k++) eye[k] = eye[k + 3] + (eye[k] - eye[k + 3]) * o.zoom;
+    if (o.dy) { eye[1] += o.dy; eye[4] += o.dy; } // de camera omhoog (de rijder en zijn helm in beeld)
     const cam = new THREE.PerspectiveCamera(34, CW / CH, 0.05, 800);
     if (w === 'cab') {
       const seat = S.vehicleSeat(v, false);

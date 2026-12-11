@@ -61,6 +61,16 @@ export const VERANDERINGEN = [
   { id: 'zin_buschauffeurs', soort: 'zin', trigger: { loopbaan: { vak: 'bus', niveau: 2 } }, kanaal: 'telefoon', van: 'de buscentrale',
     aankondiging: 'Berichtje van de buscentrale: "De chauffeurs groeten je vanaf morgen op de halte. Dat is geen regel, dat is gewoonte."',
     dressing: { zin: { wie: 'een buschauffeur', tekst: 'Moi, collega. Je rijdt netjes.' } }, dagboek: 'Buschauffeurs groeten je, omdat je de bus nam en nam.' },
+  // G44 (#1499, besluit eigenaar 11-12): de stad laat de grote momenten zien (citydressing3d.js zet ze neer).
+  { id: 'poster_ontzet', soort: 'poster', trigger: { naStap: 'M26' }, kanaal: 'krant', van: 'het buurtkrantje',
+    aankondiging: 'In het buurtkrantje: "De eierbal van het Ontzet krijgt een poster op de Grote Markt. De jury vraagt of er nog eentje over is."',
+    dressing: { prop: 'poster', plek: 'grotemarkt', tekst: 'De beste eierbal van het Ontzet' }, dagboek: 'Op de Grote Markt hangt een poster van je eierbal, omdat je het Ontzet won.' },
+  { id: 'bord_snackwagen_vismarkt', soort: 'bord', trigger: { naStap: 'F4' }, kanaal: 'bord', van: 'de marktmeester',
+    aankondiging: 'Een bord op de Vismarkt kondigt aan: "Vanaf morgen een vaste plek voor de snackwagen. Rij niet over de vis."',
+    dressing: { prop: 'bord', plek: 'vismarkt', tekst: 'Standplaats snackwagen' }, dagboek: 'De snackwagen heeft een vaste plek op de Vismarkt, sinds het luik daar voor het eerst openging.' },
+  { id: 'bloembakken_flatplein', soort: 'bord', trigger: { naStap: 'M29' }, kanaal: 'kaartje', van: 'Auke Veldkamp, de buur',
+    aankondiging: 'Een kaartje onder je deur: "Na dat feest in Loppersum wil de buurt ook wat. Morgen komen er bloembakken op het plein. Jij sjouwt."',
+    dressing: { prop: 'bloembak', plek: 'flatplein' }, dagboek: 'Het plein bij de flat is opgeknapt met bloembakken, omdat je Willemien thuisbracht.' },
   // De thuisstanden (2 tot 4; stand 1 is de kale flat en altijd er). De voorwaarden zijn een voorstel: het stappenmodel (fase 1) bepaalt de echte.
   { id: 'thuis_2', soort: 'thuis', trigger: { een: [{ loopbaan: { vak: 'taxi', niveau: 2 } }, { loopbaan: { vak: 'bezorg', niveau: 2 } }, { loopbaan: { vak: 'landbouw', niveau: 2 } }, { naStap: 'N4' }] },
     kanaal: 'telefoon', van: 'Beppe',

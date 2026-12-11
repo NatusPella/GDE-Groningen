@@ -24,7 +24,7 @@ t('de poort: zonder akte 5 is het tabblad dicht met een neutrale uitleg zonder n
   reset();
   assert.equal(GT.BEZIT_BRANCHES.snack.act, 5); assert.equal(GT.GATE_WORLD.snack, 'snackwagen');
   GT.setGateProgress(() => progressFrom({ stepId: 'M01', gate: newGate() }));
-  assert.equal(SL.snackOpen(), false); assert.ok(SL.snackHint().length > 20); assert.ok(!/Tessa|Tammo|Oma|Trijntje|Berend|Tinus|Wubbo|Mem|Jelle|Lammert|Vismarkt|wagen/i.test(SL.snackHint()), SL.snackHint());
+  assert.equal(SL.snackOpen(), false); assert.ok(SL.snackHint().length > 20); assert.ok(!/Tessa|Tammo|Oma|Trijntje|Berend|Tinus|Edzo|Mem|Jelle|Lammert|Vismarkt|wagen/i.test(SL.snackHint()), SL.snackHint());
   const w = wereld();
   const r = SL.koopVergunning(w, 'dorp');
   assert.equal(r.ok, false); assert.equal(r.why, 'dicht'); assert.equal(w.money, 1e6);

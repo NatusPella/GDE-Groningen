@@ -42,7 +42,7 @@ const SPEAKER_COLORS = {
   Geesje: '#c28a3e',
   Lammert: '#4c8fa8',
   Roelfien: '#79a23c',
-  Wubbo: '#6f8fb0',
+  Edzo: '#6f8fb0',
   Tinus: '#b0883a',
   'Mevrouw Hoving': '#a47ab8',
   // Deel 4

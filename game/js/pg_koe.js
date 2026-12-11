@@ -552,7 +552,7 @@ export const KOE = {
     const H = sites.hide;
     const lx = p.inVehicle ? p.inVehicle.x : p.x, ly = p.inVehicle ? p.inVehicle.y : p.y;
     if (d.stage === 'drive') {
-      if (!d.called && (d.elapsed > 25 || (d.elapsed > 10 && p.inVehicle))) { d.called = true; startCall(w, { from: 'Jelle Terpstra', lines: KOE_CALL }); }
+      if (!d.called && (d.elapsed > 25 || (d.elapsed > 10 && p.inVehicle))) { d.called = true; startCall(w, { from: 'Jelle Terpstra', lines: KOE_CALL, direct: true }); } // G41: direct, het telefoontje hoort bij de klus zelf
       if (Math.hypot(H.x - lx, H.y - ly) < 45) {
         d.stage = 'untie';
         sayKey(run, KOE_LINES.spotted[0]);

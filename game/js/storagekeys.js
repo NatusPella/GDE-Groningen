@@ -121,6 +121,9 @@ export const BASE_KEYS = {
   exploration: 'gde-verkenning-v1',
   // which save the kept progress belongs to (savescope.js, 22-11): per player and per device, never part of a savegame, no network message
   saveScope: 'gde-save-scope',
+  // the IndexedDB database with the three automatic saves, the quick save and the own saves per game (savestoreidb.js, 11-12): new, no legacy
+  // name; the running save itself stays under 'save' / the slot keys
+  saveStore: 'gde-saves',
 };
 
 export const KEYS = Object.fromEntries(Object.entries(BASE_KEYS).map(([k, v]) => [k, ARC_KEYS.includes(k) ? v + ARC_SUFFIX : v]));

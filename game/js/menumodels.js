@@ -133,3 +133,12 @@ export function achWhen(at, now, tzOffsetMin, fmtDate) {
 // The version line of the menu: shown once, in the pause menu. A development build has no number.
 // dev: a build from an untagged commit (BUILD_DEV in version.js) is shown as such, so v0.66.0 never claims to be the release when main is further.
 export const versionLabel = (v, dev = false) => (v && v !== 'dev' ? 'GDE Groningen v' + String(v).replace(/^v/i, '') + (dev ? ' · ontwikkelbouw' : '') : 'GDE Groningen · ontwikkelversie');
+// #1280: the same line in two deliberate parts for the narrow rail of the pause menu (the name, then the version), so it never breaks
+// mid-line ("GDE Groningen ·" with "ontwikkelversie" dangling below it at 720p).
+export const versionLines = (v, dev = false) => (v && v !== 'dev' ? ['GDE Groningen', 'v' + String(v).replace(/^v/i, '') + (dev ? ' · ontwikkelbouw' : '')] : ['GDE Groningen', 'ontwikkelversie']);
+
+// #1279: "heli vooruit", "vliegtuig neus omhoog (ook het pijltje omhoog)" -> "heli, vliegtuig en trein": alleen de plekken, zonder dubbele
+export function ookPlekken(varianten) {
+  const plekken = [...new Set(varianten.map((v) => String(v).trim().split(/\s+/)[0]).filter(Boolean))];
+  return plekken.length > 1 ? plekken.slice(0, -1).join(', ') + ' en ' + plekken[plekken.length - 1] : (plekken[0] || '');
+}

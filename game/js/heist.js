@@ -236,6 +236,22 @@ export function heistSendingBack() { return !!(H && (H.seen || H.zap)); }
 
 export function heistApproach() { return H ? H.approach : 'sluip'; }
 
+// G41 (besluit eigenaar 11-12): een mislukte inbraak hervat bij de laatste stap. Het hervatpunt bewaart de gekozen aanpak, de modus
+// (samen of tegen elkaar) en de rolpunten van wat al gedaan was; missions.js zet ze terug na startHeist (de deuren doet openHeistDoor).
+export function heistResumeState() {
+  return H ? { approach: H.approach, modus: H.modus, planned: !!H.planned, punten: JSON.parse(JSON.stringify(H.punten || {})) } : null;
+}
+export function restoreHeistState(s) {
+  if (!H || !s) return;
+  if (s.planned) {
+    H.planned = true;
+    H.approach = s.approach === 'vermomd' ? 'vermomd' : 'sluip';
+    if (s.modus === 'tegen' || s.modus === 'samen') H.modus = s.modus;
+    if (H.approach === 'vermomd') wearOveralls(true);
+  }
+  H.punten = JSON.parse(JSON.stringify(s.punten || {}));
+}
+
 function buildDoor(id, d) {
   const r = ROOM(d.room);
   r.shut = true;

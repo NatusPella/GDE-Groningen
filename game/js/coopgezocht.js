@@ -17,12 +17,13 @@ export const GEZOCHT_TEKST = {
 export const GETUIGE_AFSTAND = 25; // m: een voetganger zo dichtbij ziet een misdaad van een gast (zoals een getuige bij de host)
 
 export const wantedVan = (world, slot) => (slot > 0 ? ((world.coopWanted || {})[slot] | 0) : world.wanted | 0);
-export function zetWantedVan(world, slot, n) {
+// stil: geen melding (coopWantedMeld); wie het aanroept zegt zelf wat het kost (multiplayerwanted.js, G45)
+export function zetWantedVan(world, slot, n, stil = false) {
   const v = Math.max(0, Math.min(5, n | 0));
   if (slot > 0) {
     const was = wantedVan(world, slot);
     (world.coopWanted || (world.coopWanted = {}))[slot] = v;
-    if (v !== was && world.coopWantedMeld) world.coopWantedMeld(slot, v, was);
+    if (v !== was && !stil && world.coopWantedMeld) world.coopWantedMeld(slot, v, was);
   } else world.wanted = v;
   return v;
 }

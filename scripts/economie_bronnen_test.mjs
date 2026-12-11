@@ -95,8 +95,8 @@ t('per speldag: de teller loopt met het kasboek mee, telt tot de limiet, begint 
   assert.equal(quotumVandaag('pand', ledgerLoad({ day: 0 })), 0, 'een oude save zonder teller');
 });
 
-t('neergaan met sterren kost de boete van een arrest; zonder sterren is het gratis; een geleende missieauto ook', () => {
-  assert.equal(E.deathFine(0, 5000, null), 0);
+t('neergaan met sterren kost de boete van een arrest; zonder sterren de ziekenhuisrekening (G40); een geleende missieauto niets', () => {
+  assert.equal(E.deathFine(0, 5000, null), E.hospitalBill(5000)); // G40 (11-12): 10 % van je contant geld, hoogstens HOSPITAL_MAX
   assert.equal(E.deathFine(2, 5000, null), E.bustFine(2, 5000));
   assert.equal(E.deathFine(3, 100, null), E.bustFine(3, 100), 'hoogstens een vijfde van je geld');
   assert.equal(E.deathFine(2, 5000, { missionCar: true }), 0);

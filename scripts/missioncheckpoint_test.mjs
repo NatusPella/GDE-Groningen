@@ -2,7 +2,7 @@
 // bedrading in missions.js en storytravel.js. Pure regels, geen Electron.
 import fs from 'node:fs';
 import {
-  CHECKPOINT_KINDS, isCheckpointStage, makeCheckpoint, applyCheckpointProgress, recordCheckpoint,
+  CHECKPOINT_KINDS, isCheckpointStage, resumeStageFor, missionSteps, checkpointStepKind, checkpointUsable, missionFailFine, makeCheckpoint, applyCheckpointProgress, recordCheckpoint,
   GRACE_S, createGrace, stepGrace, createRetryOffer, retryOfferLive, retryOverzichtLive, RETRY_OFFER_S, RETRY_KEYS,
 } from '../game/js/missioncheckpoint.js';
 import { placeParty, applyTravel } from '../game/js/storytravel.js';
@@ -12,8 +12,9 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 // --- welke stages een checkpoint zijn
 const def = { stages: [{ kind: 'goto' }, { kind: 'scene' }, { kind: 'goto' }, { kind: 'hold' }, { kind: 'goto' }, { kind: 'board' }, { kind: 'bake' }, { kind: 'goto' }, { kind: 'plan' }] };
 ok(!isCheckpointStage(def, 0), 'stage 0 is geen checkpoint');
-ok(isCheckpointStage(def, 2) && isCheckpointStage(def, 4) && isCheckpointStage(def, 6) && isCheckpointStage(def, 7), 'na scene, hold, board en bake');
-ok(!isCheckpointStage(def, 1) && !isCheckpointStage(def, 3) && !isCheckpointStage(def, 5), 'niet na een goto');
+// G41 (besluit eigenaar 11-12): elke stap is een hervatpunt, niet alleen de stap na een rustpunt
+ok([1, 2, 3, 4, 5, 6, 7].every((k) => isCheckpointStage(def, k)), 'elke stap na de eerste is een hervatpunt');
+ok(resumeStageFor(def, 8) === 7 && resumeStageFor(def, 5) === 5 && resumeStageFor(def, 0) === 0, 'het planscherm hervat bij de stap ervoor');
 ok(!isCheckpointStage(def, 8) && !isCheckpointStage(def, 99) && !isCheckpointStage(null, 1) && !isCheckpointStage({}, 1), 'plan, buiten bereik en leeg');
 ok(CHECKPOINT_KINDS.includes('scene') && CHECKPOINT_KINDS.includes('hold') && CHECKPOINT_KINDS.includes('board'), 'standaardsoorten');
 const d2 = { stages: [{ kind: 'goto' }, { kind: 'goto', checkpoint: true }, { kind: 'scene' }, { kind: 'goto', checkpoint: false }, { kind: 'choice' }] };
@@ -22,8 +23,20 @@ ok(!isCheckpointStage(d2, 3), 'checkpoint: false verbiedt');
 ok(!isCheckpointStage(d2, 4), 'een keuze-stage nooit');
 ok(!isCheckpointStage({ ...def, checkpoints: false }, 2), 'def.checkpoints=false zet het uit');
 const heist = { heist: {}, stages: [{ kind: 'goto' }, { kind: 'scene' }, { kind: 'getaway', checkpoint: true }, { kind: 'goto' }] };
-ok(isCheckpointStage(heist, 2) && !isCheckpointStage(heist, 3), 'inbraak: alleen op verzoek');
-ok(!isCheckpointStage({ heist: {}, stages: [{ kind: 'goto' }, { kind: 'scene' }, { kind: 'goto' }] }, 2), 'inbraak: niet automatisch');
+ok(isCheckpointStage(heist, 2) && isCheckpointStage(heist, 3), 'inbraak: ook per stap (aanpak, punten en deuren gaan mee)');
+const vlucht = { heist: {}, stages: [{ kind: 'plan' }, { kind: 'goto' }, { kind: 'getaway' }, { kind: 'escape' }, { kind: 'shot' }] };
+ok(resumeStageFor(vlucht, 4) === 2 && resumeStageFor(vlucht, 3) === 2, 'de vlucht over het water hervat bij de boot');
+const vlieg = { stages: [{ kind: 'plane' }, { kind: 'airgates' }, { kind: 'landplane' }] };
+ok(resumeStageFor(vlieg, 2) === 0 && resumeStageFor(vlieg, 1) === 0, 'ringen en landing hervatten bij het opstijgen');
+// soorten stappen: een tocht per punt, M01 na de stunt, een race in zijn geheel
+ok(checkpointStepKind({ type: 'checkpoint', waypoints: [{}, {}] }) === 'wp' && checkpointStepKind({ type: 'checkpoint', race: 'kei', waypoints: [{}] }) === null, 'tocht per punt, race niet');
+ok(checkpointStepKind({ type: 'deliver', stunt: {} }) === 'deliver' && checkpointStepKind({ type: 'fatbike' }) === null, 'M01 na de stunt; de baan in zijn geheel');
+ok(missionSteps({ type: 'checkpoint', waypoints: [{}, {}, {}] }).map((s) => s.resumeAt).join() === '0,1,2', 'elk punt hervat bij zichzelf');
+ok(checkpointUsable({ type: 'checkpoint', waypoints: [{}, {}, {}] }, { step: 'wp', stageIndex: 2 }) && !checkpointUsable({ type: 'checkpoint', waypoints: [{}, {}] }, { step: 'stage', stageIndex: 1 }), 'een hervatpunt hoort bij de soort van de missie');
+ok(checkpointUsable({ type: 'deliver', stunt: {} }, { step: 'deliver', stageIndex: 1 }) && !checkpointUsable({ type: 'stages', stages: [{ kind: 'goto' }, { kind: 'choice' }] }, { stageIndex: 1 }), 'rit na de stunt ja, keuzemenu nee');
+ok(makeCheckpoint({ missionIndex: 1, stageIndex: 1, step: 'wp', heist: { approach: 'vermomd' }, chain: {} }).heist.approach === 'vermomd', 'het hervatpunt van een inbraak onthoudt de aanpak');
+// zonder kosten: geen boete tijdens een missie
+ok(missionFailFine(120, true) === 0 && missionFailFine(120, false) === 120 && missionFailFine(NaN, false) === 0, 'falen in een missie kost niets');
 
 // --- momentopname en voortgang
 const chain = { eggs: 80, eggWarn: 80, clockRate: 1.5, windowT: 12, hijacked: false, stopIndex: 2, rommel: 'x', timeLeft: 300 };
@@ -99,6 +112,9 @@ const read = (p) => fs.readFileSync(new URL(`../game/js/${p}`, import.meta.url),
 const m = read('missions.js');
 ok(/from '\.\/missioncheckpoint\.js'/.test(m), 'missions.js importeert missioncheckpoint');
 ok(/saveCheckpoint\(world, def, k\);\n\}/.test(m), 'checkpoint wordt aan het eind van enterStage bewaard');
+ok(/saveCheckpoint\(world, def, chainState\(\)\.wpIndex, 'wp'\)/.test(m) && /saveCheckpoint\(world, def, 1, 'deliver'\)/.test(m), 'een tocht en de rit van M01 bewaren ook');
+ok(/restoreHeistState\(cp\.heist\)/.test(m) && /vehicleToCheckpoint\(world, v, cp\)/.test(m), 'inbraakstand en voertuig gaan mee naar het hervatpunt');
+ok(/missionFailFine\(moneyPenalty, isMissionActive\(\)\)/.test(read('world.js')), 'geen boete bij falen in een missie');
 // #492: de keten komt nu uit de houder per groep (chainState())
 ok(/if \(chainState\(\)\.resume\) resumeFromCheckpoint\(world, def\);\n\s+else enterStage\(world, def, 0\);/.test(m), 'hervatten bij het starten van de stages');
 ok(/chainState\(\)\.checkpoints\.delete\(i\)/.test(m), 'succes wist het checkpoint');

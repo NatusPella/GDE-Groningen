@@ -14,12 +14,16 @@ import { mayVoiceText, noteVoiceText } from './attention.js';
 import { hold as holdChannel, release as releaseChannel } from './speech.js';
 import { registerNarrative, mayStart, noteToast, heldBack } from './narrative.js';
 import { zones, P1, P2, hudNow } from './hudrules.js';
-import { appForNote, senderForNote, senderOf, appNaam } from './phoneapp.js';
+import { appForNote, senderForNote, senderOf, appNaam, newsHidden } from './phoneapp.js';
 import { opschuiven } from './microinteractions.js';
 import { toClass } from './noticetiming.js'; // 6 / 9 / 10 s, zoals alle meldingen
 import { enqueueNotice, noticeQueue } from './notifyqueue.js'; // de volgende tekst loopt via de ene meldingenwachtrij (22-11)
 import { adjustRemaining } from './melding.js'; // het aflopende balkje loopt mee als de stem de tijd rekt
 import { escapeHtml as esc } from './htmlescape.js';
+import { getSettings } from './settings.js';
+import { createFreeplayQueue, offerFreeplay, stepFreeplay, isFreeplayItem, actionReason, freeplayWait } from './freeplayphone.js'; // G41: vrij spel
+import { playerBusy } from './busy.js';
+import { hoofdspeler } from './players.js';
 
 // The folded phone (the Pixie Vouw 11's cover screen) on the HUD, bottom
 // left above the street name: notification cards and incoming calls. Both slide up out of the bottom like a phone
@@ -65,6 +69,8 @@ let calls = [];
 let call = null;
 let notes = [];
 let nextCallId = 1;
+// G41 (besluit eigenaar 11-12): telefoontjes en appjes van vrij spel wachten in de ene rij van freeplayphone.js
+let freeplay = createFreeplayQueue();
 
 const icon = (k) => icoon(APP_ICON[k] || APP_ICON.bericht);
 const initials = (name) => String(name).replace(/\(.*\)/, '').trim().split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
@@ -93,13 +99,14 @@ export function initPhoneFeed(w) {
   calls = [];
   call = null;
   notes = [];
+  freeplay = createFreeplayQueue();
   registerNarrative('call', { active: () => !!call, pending: () => calls.length > 0 });
   registerNarrative('text', {
     active: () => cards.some((c) => c.story && !c.leaving),
     pending: () => notes.some((n) => n.story) || (world && world.phoneNotifications || []).some((n) => n.story),
   });
   if (typeof window !== 'undefined') {
-    window.__phonefeed = { notify: (spec) => notifyPhone(world, spec), call: (spec) => startCall(world, spec), hangUp, state: () => ({ cards: cards.length, call: call && { from: call.from, phase: call.phase, i: call.i }, queued: calls.length }) };
+    window.__phonefeed = { notify: (spec) => notifyPhone(world, spec), call: (spec) => startCall(world, spec), hangUp, state: () => ({ cards: cards.length, call: call && { from: call.from, phase: call.phase, i: call.i }, queued: calls.length, vrijSpel: freeplay.items.length, vrijSpelOver: world ? freeplayWait(freeplay, world.time) : null, actie: world ? actionNow(world) : '' }) };
   }
 }
 
@@ -161,6 +168,8 @@ function showNote(w, n) {
   remember(w, p.from && p.from !== 'Kiekdoar' ? `${p.from}: ${n.text}` : n.text, p.from || 'Kiekdoar', p.from === 'Kiekdoar' ? p.volledig : n.text); // #1012: de geschiedenis bewaart de volle tekst, niet de ingekorte kaart
   noticeFrom(p.from || 'Kiekdoar');
   if (alreadyShown(w, n.text)) return;
+  // besluit eigenaar 11-12 (#995): nieuws (de Kiekdoar-app) staat alleen in de geschiedenis, tenzij Nieuws in beeld aan staat; verhaal blijft een kaart
+  if (newsHidden(p, n, getSettings())) return;
   const el = document.createElement('div');
   el.className = 'pf-card ds-zeef ds-z-kaart ds-mi-in ds-melding';
   el.dataset.app = p.app;
@@ -234,6 +243,8 @@ function dropCard(c) {
 export function startCall(w, spec) {
   const c = { id: nextCallId++, from: spec.from || 'Onbekend', lines: (spec.lines || []).filter((l) => l && l.text), live: !!spec.live, onEnd: spec.onEnd || null, voice: spec.voice || null, at: w.time };
   if (!c.lines.length) return 0;
+  // G41: een telefoontje van vrij spel wacht in de rij (rustig, hooguit eens per paar minuten); een verhaal- of minigamegesprek niet
+  if (isFreeplayItem(spec)) { for (const d of offerFreeplay(freeplay, c, 'call', w.time)) dropFreeplay(w, d); return c.id; }
   calls.push(c);
   return c.id;
 }
@@ -387,6 +398,31 @@ function updateCall(dt, w, visible) {
   }
 }
 
+// --- vrij spel (G41) -----------------------------------------------------------------------
+
+// De actie van dit moment voor de vrij-spelrij: sterren, een missie, bijbaan, minigame, film of respawn (busy.js), of hard rijden.
+function actionNow(w) {
+  const p = hoofdspeler(w), v = p && p.inVehicle;
+  const b = playerBusy(w);
+  return actionReason({ busy: b.busy, busyWhy: b.why, wanted: w.wanted, speed: v ? v.speed : 0, paused: w.paused });
+}
+
+// Een wachtende die te lang wachtte of uit de rij viel: ongelezen in de berichten, niets gaat verloren.
+function dropFreeplay(w, e) {
+  if (!e || !w) return;
+  if (e.kind === 'call') { const c = e.item; remember(w, `${c.from} belde: ${c.lines.map((l) => l.text).join(' ')}`, c.from, c.lines.map((l) => l.text).join(' ')); return; }
+  const n = e.item;
+  remember(w, n.from ? `${n.from}: ${n.text}` : n.text, n.from || '', n.text);
+}
+
+function updateFreeplay(dt, w) {
+  const r = stepFreeplay(freeplay, dt, w.time, actionNow(w));
+  for (const e of r.expired) dropFreeplay(w, e);
+  const e = r.release;
+  if (!e) return;
+  if (e.kind === 'call') { e.item.at = w.time; calls.push(e.item); } else notes.push(e.item);
+}
+
 // --- per frame -----------------------------------------------------------------------------
 
 function hudVisible() {
@@ -406,6 +442,8 @@ export function updatePhoneFeed(dt, w) {
   if (visible && !w.paused && !held) {
     while (w.phoneNotifications.length) {
       const n = w.phoneNotifications.shift();
+      // G41: een appje van vrij spel wacht in de ene rij (freeplayphone.js); verhaal en wat bij de handeling hoort gaat door
+      if (isFreeplayItem(n)) { if (n && typeof n.text === 'string' && n.text.trim()) for (const d of offerFreeplay(freeplay, n, 'note', w.time)) dropFreeplay(w, d); continue; }
       // story texts go ahead of the news and app texts that wait
       const at = n.story ? notes.findIndex((q) => !q.story) : -1;
       if (at >= 0) notes.splice(at, 0, n); else notes.push(n);
@@ -446,6 +484,7 @@ export function updatePhoneFeed(dt, w) {
       else { opschuiven(c.el.parentNode, () => c.el.remove()); cards.splice(cards.indexOf(c), 1); }
     }
   }
+  if (!w.paused) updateFreeplay(dt, w);
   if (!w.paused) updateCall(dt, w, visible);
   // zone A is one card at a time: a call or text holds it, hudcards.js waits
   if (call || cards.length) zones.occupy('A', 'phone', call ? P1 : P2); else zones.vacate('A', 'phone');

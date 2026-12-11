@@ -54,7 +54,7 @@ Bijfiguren hebben één trek, geen formule:
 
 | Wie | De ene trek |
 |---|---|
-| Wubbo | *Open of dicht, nooit allebei.* Alles is een brug. |
+| Edzo | *Open of dicht, nooit allebei.* Alles is een brug. |
 | Tinus | Zegt *Ik trek hem weg*, en het klopt elke keer. |
 | Geesje | Ze behandelt alles als kerkelijk: eieren zijn relikwieën, een scooter is een bedevaart. |
 | Kapitein Klaas | Praat tegen zijn boot en vist fietsen. |

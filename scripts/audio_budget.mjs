@@ -18,6 +18,9 @@ const { budget, aannames } = leesBudget(path.join(ROOT, 'scripts', 'audio_budget
 const meting = meetAudio(dir);
 const scriptFile = path.join(ROOT, 'game', 'storydata', 'script.json');
 const scene = fs.existsSync(scriptFile) ? sceneLast(JSON.parse(fs.readFileSync(scriptFile, 'utf8')), meting.voice.gemiddeld) : null;
+// The spoken story lines that already exist are measured, not assumed (11-12: 3.591 against the 1.390 of 28-11): those
+// clips sit in the measured size already, so the projection only adds what is still to come (#1390).
+if (scene && scene.gesproken > aannames.bestaandeVerhaalregels) aannames.bestaandeVerhaalregels = scene.gesproken;
 const mb = (b) => (b / MB).toFixed(1);
 
 console.log(`Stand van ${path.relative(ROOT, dir) || dir}: ${mb(meting.totaal)} MB`);
@@ -42,6 +45,21 @@ const grens = (sleutel, b) => { const u = maxUren(meting, aannames, b, sleutel, 
 console.log(`\nBij het hoge scenario past: web met mp3-terugval tot ${grens('webBeideMB', budget.webPagesMB)}, web alleen Opus tot ${grens('webOpusMB', budget.webPagesMB)}, installatie tot ${grens('installatieMB', budget.installatiePortableMB)}, voicelines tot ${grens('voicelinesMB', budget.voicelinesMB)}.`);
 
 const problemen = controleer(meting, budget, scene);
+// --json=<bestand>: het meetpunt voor de releasegate (MB per map, stem, zwaarste scène, doorrekening, problemen)
+const jsonUit = arg('json', '');
+if (jsonUit) {
+  const proj = (u, s) => { const p = projecteer(meting, aannames, u, s); return { webBeideMB: +p.webBeideMB.toFixed(1), webOpusMB: +p.webOpusMB.toFixed(1), installatieMB: +p.installatieMB.toFixed(1), audioMB: +p.audioMB.toFixed(1), voicelinesMB: +p.voicelinesMB.toFixed(1) }; };
+  fs.mkdirSync(path.dirname(path.resolve(jsonUit)), { recursive: true });
+  fs.writeFileSync(jsonUit, JSON.stringify({
+    audioMB: +(meting.totaal / MB).toFixed(1),
+    perMapMB: Object.fromEntries(Object.entries(meting.per).map(([k, x]) => [k, +(x.bytes / MB).toFixed(1)])),
+    stem: { clips: v.clips, MB: +(v.bytes / MB).toFixed(1), gemiddeldKB: +(v.gemiddeld / 1024).toFixed(1), grootsteKB: Math.round(v.max.bytes / 1024), dubbel: v.dubbel.bestanden },
+    zwaarsteScene: scene ? { id: scene.max.id, regels: scene.max.regels, MB: +(scene.max.bytes / MB).toFixed(2) } : null,
+    bestaandeVerhaalregels: aannames.bestaandeVerhaalregels,
+    doorrekening: { '40u': proj(40, 'hoog'), '80u': proj(80, 'hoog') },
+    budget, problemen,
+  }, null, 1) + '\n');
+}
 if (problemen.length) { console.log('\nOVER BUDGET'); for (const p of problemen) console.log(`  ${p}`); }
 else console.log('\nHuidige stand: binnen alle budgetten.');
 if (streng && probleemProjectie) { console.log('\nDoorrekening 80 uur (hoog) over budget; zie hierboven.'); process.exit(1); }

@@ -31,6 +31,17 @@ export function zaakBij(x, y, r = 40) {
   return best;
 }
 
+// Alle zaken binnen r meter, als { x, y, soort } (G44, venuelife.js: welke kroeg, snackbar of café er volk voor de deur heeft).
+export function zakenBinnen(x, y, r = 100, out = []) {
+  out.length = 0;
+  const n = Math.ceil(r / CEL);
+  const cx = Math.floor(x / CEL), cy = Math.floor(y / CEL);
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const z of raster.get((cx + i) + ',' + (cy + j)) || []) {
+    if (Math.hypot(z[0] - x, z[1] - y) <= r) out.push({ x: z[0], y: z[1], soort: zaakSoort(z) });
+  }
+  return out;
+}
+
 // De naam van de zaak bij een plek (de plek van het bestelpunt): de zaak in de wereld, anders een vaste keuze uit het register.
 export function horecaNaamBij(x, y, bron = 'horeca') {
   const z = zaakBij(x, y, 45);

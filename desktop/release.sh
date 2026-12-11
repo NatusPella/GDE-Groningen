@@ -138,7 +138,7 @@ if [ -n "$LINUX" ]; then
   # (package.json toolsets.appimage) has native tools; the legacy 0.0.0 one
   # ships an x86_64-only mksquashfs
   npx electron-builder --linux
-  APPIMAGE="dist/GDE-Groningen-$VERSION-linux.AppImage"
+  APPIMAGE="dist/GDE-Groningen-$VERSION-x86_64.AppImage"
   TARGZ="dist/GDE-Groningen-$VERSION-linux.tar.gz"
   [ -f "$APPIMAGE" ] && [ -f "$TARGZ" ] || { echo "Linux build output missing"; exit 1; }
   UPLOADS="$UPLOADS $APPIMAGE $TARGZ"
@@ -171,7 +171,7 @@ PRE=""
 case "$VERSION" in 0.*) PRE="--prerelease" ;; esac
 LINUX_NOTES=""
 if [ -n "$LINUX" ]; then
-  LINUX_NOTES="**Linux en Steam Deck** (x64, ook niet ondertekend): download \`GDE-Groningen-$VERSION-linux.AppImage\`,
+  LINUX_NOTES="**Linux en Steam Deck** (x64, ook niet ondertekend): download \`GDE-Groningen-$VERSION-x86_64.AppImage\`,
 maak hem uitvoerbaar (rechtsklik > Eigenschappen > Uitvoerbaar, of \`chmod +x\`) en start hem. Op de Steam Deck:
 download hem in de bureaubladmodus en zet hem met **Aan Steam toevoegen** in de Gamemodus. Liever geen AppImage?
 Pak \`GDE-Groningen-$VERSION-linux.tar.gz\` uit en start \`gde-groningen\`.

@@ -18,6 +18,7 @@ import { createRecorder, recordGhost, finishGhost, ghostAt, loadGhost, saveGhost
 import { showGhostCar } from './ghostmesh.js';
 import { KEYS } from './storagekeys.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
+import { tuneCheck } from './tuningpurpose.js'; // G38: een driftzone vraagt een getunede auto
 
 const DRIFT_ZONES = [
   { id: 'oost', name: 'Rotonde Oost', x: 1997, y: 666, r: 78, spot: { x: 2016.3, y: 722.6 } },
@@ -96,6 +97,7 @@ function ghostStore() {
   try { return localStorage; } catch { return { getItem: () => null, setItem: () => {} }; }
 }
 
+let deniedZone = null;   // de zone waar het kaartje "Eerst tunen" al stond (tot je hem verlaat)
 function startRun(w, zone) {
   run = { zone, score: 0, time: 0, rec: createRecorder(), ghost: loadGhost(ghostStore(), 'drift-' + zone.id, KEYS.ghosts) };
   outside = 0;
@@ -162,7 +164,12 @@ function tick(dt, w) {
     else if (outside > EXIT_GRACE || run.time > MAX_RUN) finalize(w, 'tijd');
   } else if (!activityBlock(w)) {
     const z = zoneAt(v.x, v.y);
-    if (z && driftRunMayStart(drift, v.speed)) startRun(w, z);
+    // G38: alleen met een getunede auto (twee prestatie-onderdelen); anders één kaartje per bezoek aan de zone, nooit een run
+    const tune = z ? tuneCheck('driftzone', v) : null;
+    if (z && !tune.ok) {
+      if (deniedZone !== z.id) { deniedZone = z.id; showCard(w, { kind: 'tip', kicker: 'Driftzone: ' + z.name, title: 'Eerst tunen', body: tune.text, duration: 6, key: 'drift-tune-' + z.id, voice: false }); }
+    } else if (z && driftRunMayStart(drift, v.speed)) startRun(w, z);
+    if (!z) deniedZone = null;
   }
   const pts = Math.round((run ? run.score : 0) + (drift.chain ? drift.cur : 0));
   if (drift.chain || run) {

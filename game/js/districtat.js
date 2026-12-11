@@ -19,6 +19,7 @@ const getal = (v) => Number.isFinite(v);
 // De echte grenzen, zodra gebiedenbronnen.js ze geladen heeft (daar blijft het laden); tot dan geldt de afstandsgrens.
 let sharedBounds = null;
 export const applyDistrictBounds = (g) => { sharedBounds = g || null; };
+export const districtBoundsLoaded = () => !!sharedBounds;
 
 // Het dichtstbijzijnde wijkpunt, of null. points: [{ name, x, y }]; opts: { grenzen, maxAfstand, hoogte }.
 function dichtstbijzijnde(points, x, y) {

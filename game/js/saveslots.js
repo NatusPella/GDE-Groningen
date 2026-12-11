@@ -13,7 +13,8 @@ import { migrateSave, savedArc, SAVE_VERSION } from './savemigrate.js';
 import { ARC_ID } from './storyarc.js';
 import { cleanProfile, difficultySummary } from './difficulty.js'; // #1169: het niveau van een save als klein label
 import { isLegacyStorySave, legacyCardNeeded, textWithCardSeen } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
-import { dropScope } from './savescope.js'; // 22-11: de voortgang per save gaat mee met het wissen van een plek
+import { dropScope } from './savescope.js';
+import { nieuwSpelId } from './savestore.js'; // 11-12: een kopie of een import is een eigen spel, met eigen bewaarde saves // 22-11: de voortgang per save gaat mee met het wissen van een plek
 
 export const NAME_MAX = 28;
 export const FILE_KIND = 'GDE-save';
@@ -450,7 +451,7 @@ export function copySlot(ls, n) {
   if (!r.data) return { ok: false, why: 'leeg' };
   const to = freeSlot(ls);
   if (!to) return { ok: false, why: 'vol' };
-  if (!writeSlot(ls, to, r.data)) return { ok: false, why: 'opslaan' };
+  if (!writeSlot(ls, to, { ...r.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
   const name = cleanName(`${nameOf(ls, n).slice(0, NAME_MAX - 8)} (kopie)`);
   const idx = readIndex(ls);
   idx.names[to] = name;
@@ -522,7 +523,7 @@ export function importAsNewSlot(ls, text) {
   if (!p.ok) return p;
   const n = freeSlot(ls);
   if (!n) return { ok: false, why: 'vol' };
-  if (!writeSlot(ls, n, p.data)) return { ok: false, why: 'opslaan' };
+  if (!writeSlot(ls, n, { ...p.data, spelId: nieuwSpelId() })) return { ok: false, why: 'opslaan' };
   const idx = readIndex(ls);
   if (p.name && p.name !== defaultName(n)) idx.names[n] = p.name;
   writeIndex(ls, idx);

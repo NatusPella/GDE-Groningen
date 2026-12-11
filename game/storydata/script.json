@@ -102,7 +102,7 @@
    "voice": "Roelfien"
   },
   "wubbo": {
-   "name": "Wubbo",
+   "name": "Edzo",
    "voice": "Wubbo"
   },
   "tinus": {
@@ -16548,12 +16548,12 @@
    "kind": "intro",
    "gameplay": "met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.",
    "regie": [
-    "maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: WUBBO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.",
-    "Wubbo loopt naar zijn brug. Tammo kijkt naar Tessa, Tessa naar het water. Geen van beiden zegt iets."
+    "maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: EDZO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.",
+    "Edzo loopt naar zijn brug. Tammo kijkt naar Tessa, Tessa naar het water. Geen van beiden zegt iets."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Open of dicht.",
      "tag": "NIEUW",
@@ -16562,16 +16562,18 @@
      "form": {
       "pause": 0.5
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Nooit allebei.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16583,13 +16585,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16602,13 +16605,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Vaar jij voor zijn schip uit, dan sluit ik de bruggen achter je. Dan zit zijn schip vast.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16620,13 +16624,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16638,7 +16643,7 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Dan wacht je. Open of dicht.",
      "tag": "NIEUW",
@@ -16647,25 +16652,28 @@
      "form": {
       "pause": 0.6
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Onder brug elf staat Stien met haar frituur. Haar friet is de beste van Veendam. Kom daarna even langs.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Mijn brug is op tijd. Laat je boot dat ook zijn.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -16682,13 +16690,14 @@
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "De fanfare is vertrokken. Iemand heeft ze een contract gegeven voor een optocht.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Jelle Terpstra",
@@ -16700,13 +16709,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik fluit. Eén keer fluiten is open. Twee keer is dicht.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16728,13 +16738,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Op brug acht zit een duif. Hij kijkt naar jou.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16747,13 +16758,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Brug acht. Open. Nu.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16785,13 +16797,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Brug negen. Dicht. Nog niet.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16803,13 +16816,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Nu pas.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -16835,13 +16849,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Die brug draait niet voor een limo.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Jelle Terpstra",
@@ -16853,23 +16868,25 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Open of dicht. Nooit allebei. Vandaag dicht.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
      "humor": "H4-03",
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Het schip zit vast. De mosterd is van jullie. Grove mosterd, niet dat zoete spul.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -16882,13 +16899,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Er is een webbureau in Veendam dat alles om middernacht bijwerkt. Ook mijn bruggen.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -16936,11 +16954,10 @@
     {
      "speaker": "Stien",
      "key": "stien",
-     "text": "Wubbo zei dat jullie kwamen. Eén friet, op mijn kosten.",
+     "text": "Edzo zei dat jullie kwamen. Eén friet, op mijn kosten.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -17012,13 +17029,14 @@
    "regie": [],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Weer elf bruggen? Open. Dicht. Ik heb het al geleerd.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -20024,7 +20042,7 @@
    "regie": [
     "woensdag 26 augustus, vroege ochtend, bij Tinus' schuur in Zuidhorn. Tammo is 's nachts met Tinus en Henk uit Bourtange gekomen. Oma heeft alle vrienden met hun ingrediënten naar de schuur geroepen. Gameplay: zijn deel: de vrienden bij elkaar houden terwijl Jelles advocaten ze een voor een terugroepen.",
     "Geesje en Klaas kijken hem aan. Hij zoekt zijn woorden en vindt ze niet.",
-    "Geesje en Klaas lopen ruziënd het erf af. Lammert, Wubbo en Roelfien volgen met hun telefoon aan het oor."
+    "Geesje en Klaas lopen ruziënd het erf af. Lammert, Edzo en Roelfien volgen met hun telefoon aan het oor."
    ],
    "lines": [
     {
@@ -21294,7 +21312,7 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht.",
      "tag": "NIEUW",
@@ -21303,7 +21321,8 @@
      "form": {
       "ov": 0.3
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tinus",
@@ -21373,11 +21392,10 @@
     {
      "speaker": "Lammert",
      "key": "lammert",
-     "text": "Ik zit achterin bij Wubbo in de bus. Dit is de mooiste optocht van de provincie.",
+     "text": "Ik zit achterin bij Edzo in de bus. Dit is de mooiste optocht van de provincie.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Roelfien",
@@ -21408,13 +21426,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Brug open. Ga maar.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tinus",
@@ -21612,17 +21631,18 @@
    "step": "M23",
    "kind": "key",
    "regie": [
-    "afloop van de keuze voor Wubbo. De bus rijdt naast de snackwagen. Wubbo hangt uit het raam."
+    "afloop van de keuze voor Edzo. De bus rijdt naast de snackwagen. Edzo hangt uit het raam."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -21635,13 +21655,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tammo",
@@ -21653,13 +21674,14 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     }
    ]
   },
@@ -22323,11 +22345,10 @@
     {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
-     "text": "Mosterd van Wubbo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger.",
+     "text": "Mosterd van Edzo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -23449,36 +23470,37 @@
    "step": "M26",
    "kind": "key",
    "regie": [
-    "de colonne van donderdag komt terug. Wubbo zet de bus dwars; over de portofoon klinkt hij door de snackwagen."
+    "de colonne van donderdag komt terug. Edzo zet de bus dwars; over de portofoon klinkt hij door de snackwagen."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dank je, Wubbo.",
+     "text": "Dank je, Edzo.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Open of dicht, Tessa. Vandaag allebei.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -25204,31 +25226,23 @@
   },
   {
    "id": "F3",
-   "title": "Soep en eierbal",
+   "title": "Het recept op papier",
    "act": 5,
    "region": "Stad, Noorderhaven, Oma's keuken",
    "vehicle": "te voet",
    "step": "F3",
    "kind": "key",
    "regie": [
-    "middag, de dag na het Ontzet. Oma's keuken is te klein voor zes mensen en een pan soep. Beppe staat bij het fornuis in haar zondagse blouse, Oma Trijntje bij de friteuse, en ze kijken elkaar aan alsof het een grensgeschil is. Durk en Douwe staan in de deuropening en passen er net niet in.",
-    "Beppe schept soep. Oma legt een eierbal in de kom. Het wordt even heel stil in de keuken. Beppe knipoogt naar Tessa."
+    "middag, de dag na het Ontzet. Oma's keuken aan de Noorderhaven. Op tafel ligt een schrift met een kaft van bruin pakpapier, een pen en een oude stempel. Mem zit aan tafel met een kop koffie en de pot mosterd. Durk en Douwe staan in de deuropening en passen er net niet in.",
+    "Oma schuift het schrift over de tafel naar Tessa en Tammo. Onderaan de laatste bladzijde staan twee lege regels.",
+    "Tessa tekent. Tammo tekent eronder, iets te groot. Durk en Douwe zetten hun naam in de kantlijn. Oma drukt er een oude stempel naast: een eierbal met een kroontje."
    ],
    "lines": [
     {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
      "text": "Dit is mijn keuken.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Ytst dan mar earst, dan prate wy.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25236,55 +25250,90 @@
     {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
-     "text": "Wat zegt ze?",
+     "text": "Ga zitten. Vandaag gaat het officieel.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Mem Terpstra",
-     "key": "mem",
-     "text": "Dat ze eerst wil eten. Ze is een verstandige vrouw.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Oma Trijntje, Beppe. Beppe, Oma Trijntje.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Hij is Gronings, ik ben een beetje Fries. Wij zijn de verzoening.",
+     "text": "Oma, wat is dat voor schrift?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Het recept van 1953. Ik heb het opgeschreven. Voor het eerst.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Ik ben het niemandsland. Met soep.",
+     "text": "Het stond nergens?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "humor": "HE-03",
-     "rec": "lines"
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Het stond in mijn hoofd. Dat wordt ook oud.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mem Terpstra",
+     "key": "mem",
+     "text": "Ze heeft het drie keer overgeschreven. Ik heb gekeken of het klopte.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Vet, eieren, zout, grof meel, mosterd. En geduld. Dat staat er niet bij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Hier tekenen. Allebei. Dan is het van jullie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Een recept hoeft niet getekend te worden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Bij mij wel. Ik schrijf het één keer op. Dan is het waar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Douwe",
      "key": "douwe",
      "text": "Mogen wij ook soep?",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25293,7 +25342,7 @@
      "speaker": "Durk",
      "key": "durk",
      "text": "Wij passen er niet in.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25302,44 +25351,48 @@
      "speaker": "Mem Terpstra",
      "key": "mem",
      "text": "Dan eet je in de gang. Op een Friese mat.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
     },
     {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "It smakket.",
+     "speaker": "Durk",
+     "key": "durk",
+     "text": "Mogen wij dan getuige zijn?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
+    },
+    {
+     "speaker": "Mem Terpstra",
+     "key": "mem",
+     "text": "Ze mogen. Ze schrijven netjes.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dus de wagen is nu een zaak.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
-     "text": "Moi. Het is soep met een eierbal. Daar kan niemand wat van zeggen.",
+     "text": "De wagen is van jullie. Het recept ook. Mijn pan blijft hier.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Dat is het menu. Eén kom, twee oma's.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
      "text": "En een tweede eierbal op de kaart van de wagen: De Gerda, naar Mem Terpstra.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
@@ -25349,7 +25402,7 @@
      "speaker": "Mem Terpstra",
      "key": "mem",
      "text": "Dat heb ik jou geleerd, famke. In Ljouwert, naast mijn fornuis.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25358,7 +25411,7 @@
      "speaker": "Oma Trijntje",
      "key": "trijntje",
      "text": "Naast de mijne. Dat mag.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25376,14 +25429,16 @@
    "regie": [
     "ochtend. Bij de Vismarkt staat de snackwagen met TAM & TES op het luik en een rij van veertig mensen. Achteraan staat Jelle, in een gewone jas, zonder limo, met Mem aan zijn arm. Durk en Douwe houden de rij in orde. De rij schuift een plek op, alsof hij besmettelijk is. Op het luik hangt een nieuw bord met twee eierballen: Oma's recept en De Gerda.",
     "Tessa kijkt naar Tammo. Tammo ballt zijn vuist, kijkt ernaar, en opent hem weer.",
-    "Jelle zet een pot op het luik, met een lap erom. Mem kijkt de andere kant op."
+    "Tessa geeft Jelle een eierbal door het luik. Hij bijt en kauwt langer dan nodig. Hij kijkt naar Mem, niet naar de bal.",
+    "Jelle zet zijn zonnebril af, kijkt ernaar en houdt hem in zijn hand. Dan haalt hij een papier met een stempel uit zijn jaszak en legt het op het luik.",
+    "hij betaalt toch, gepast. Dan wijst hij naar de overkant van de Vismarkt, waar Durk en Douwe een kraam van Us Mem Snacks opzetten. Mem knikt naar Tammo: dat is mijn kleinzoon."
    ],
    "lines": [
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
      "text": "Eén eierbal. Met mosterd.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25392,7 +25447,7 @@
      "speaker": "Tessa",
      "key": "A",
      "text": "Je staat achteraan.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
@@ -25402,7 +25457,7 @@
      "speaker": "Jelle Terpstra",
      "key": "jelle",
      "text": "Ik had een vergunning om voor te dringen. Ik heb hem ingetrokken.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25411,16 +25466,7 @@
      "speaker": "Durk",
      "key": "durk",
      "text": "Gewoon in de rij, baas.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Douwe",
-     "key": "douwe",
-     "text": "Het werkt, hè.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25429,26 +25475,17 @@
      "speaker": "Tessa",
      "key": "A",
      "text": "Je mag hem één klap geven.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
      "voice": "Anita"
     },
     {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Ik heb erover nagedacht.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
      "text": "Dat staat niet in de vergunning.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25466,26 +25503,32 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "Mems mosterd. Van 1953. Zij zegt dat jullie hem mogen hebben.",
+     "text": "Ik wilde winnen. Voor u.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Mem Terpstra",
      "key": "mem",
-     "text": "Ik zei niet mogen. Ik zei: ik heb er genoeg.",
+     "text": "Het gaat om de snacks, jonge. Niet om winnen. In 1953 ook niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "En uw vergunning voor de Vismarkt. Ik heb hem zelf gestempeld.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
      "text": "Een euro vijftig. Dat is de prijs.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
@@ -25500,6 +25543,22 @@
      "textOnly": false,
      "humor": "HE-05",
      "rec": "lines"
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Volgende zomer sta ik daar. Met een betere bal. Eerlijk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dan bakken wij harder.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     }
    ]
   },
@@ -25512,37 +25571,28 @@
    "step": "F5",
    "kind": "key",
    "regie": [
-    "avond, de stille scène. De wagen staat gesloten aan de kade. Aan het luik hangt de koeienbel van Oom Hindrik. Tessa en Tammo zitten op twee kratten, met een deken. Boven hen draait een duif rondjes. Het is windstil. Nauwelijks tekst.",
-    "Tessa haalt iets uit haar jaszak en legt het in zijn pet: het horloge van zijn opa. Zij kocht het stiekem terug.",
+    "de avond van dezelfde dag, zonsondergang, de stille scène. De wagen staat gesloten aan de kade, het luik half open. Op de plank boven het luik staat de soeppan van Beppe, schoon, met het deksel erop. Aan het luik hangt de koeienbel van Oom Hindrik. Tessa en Tammo zitten op twee kratten, met een deken. Boven hen draait een duif rondjes. Het is windstil. Nauwelijks tekst.",
+    "Tammo kijkt naar de plank boven het luik, naar de pan.",
+    "Tessa knikt. Ze haalt iets uit haar jaszak en legt het in zijn pet: het horloge van zijn opa. Zij kocht het stiekem terug.",
     "hij haalt haar handschoen uit zijn jaszak en geeft hem terug. Dan zet hij zijn pet af.",
     "stilte. Boven hen draait de duif. Tammo kijkt haar aan.",
-    "de camera blijft op de koeienbel. Hij beweegt even in de wind. Geen woorden meer."
+    "Tessa buigt naar hem toe en kust hem. Kort. De duif landt op het dak van de wagen.",
+    "de camera blijft op de koeienbel. Hij beweegt even in de wind. De zon zakt achter de pakhuizen. Geen woorden meer."
    ],
    "lines": [
     {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Is dit een afspraak?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Het is een gelegenheid.",
+     "text": "Beppe's pan staat op de goede plek.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
      "text": "Het loopt vijf minuten voor.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
@@ -25552,7 +25602,7 @@
      "speaker": "Tammo",
      "key": "T",
      "text": "De goede minuten.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25561,7 +25611,7 @@
      "speaker": "Tammo",
      "key": "T",
      "text": "Je handschoen.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25570,7 +25620,7 @@
      "speaker": "Tessa",
      "key": "A",
      "text": "Die zat al een zomer in je zak.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
@@ -25589,7 +25639,7 @@
      "speaker": "Tessa",
      "key": "A",
      "text": "Dat bedoelde ik ook.",
-     "tag": "NIEUW",
+     "tag": "BEHOUDEN",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
@@ -25608,20 +25658,35 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Ik had er meer. Die waren minder goed.",
-     "tag": "BEHOUDEN",
+     "text": "Dus.",
+     "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Mien jong. Dat duurde vijf jaar.",
+     "text": "Dat duurde vijf jaar.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Zijn we nu een stel?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Een stel met een wagen. Dat is een zaak.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -26627,7 +26692,7 @@
      "rec": "lines"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg.",
      "tag": "NIEUW",
@@ -26636,7 +26701,8 @@
      "form": {
       "ov": 0.3
      },
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tinus",
@@ -26848,17 +26914,18 @@
    "step": "M30",
    "kind": "key",
    "regie": [
-    "de ophaalbrug aan de noordkant. Wubbo bij de lier, Berend op een paard van karton met een bisschopsmijter."
+    "de ophaalbrug aan de noordkant. Edzo bij de lier, Berend op een paard van karton met een bisschopsmijter."
    ],
    "lines": [
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Lier. Nu. Een tel te vroeg. Het is gelukt.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Tessa",
@@ -26871,13 +26938,14 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Wubbo",
+     "speaker": "Edzo",
      "key": "wubbo",
      "text": "Te vroeg. Dat is ook een soort op tijd. Het is mijn beste dag.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Wubbo"
     },
     {
      "speaker": "Berend Bos",
@@ -32158,81 +32226,70 @@
    "step": "h13-bankje",
    "kind": "key",
    "regie": [
-    "late middag in Beppe's tuin aan de westrand. Op een houten bankje onder de appelboom zit Beppe met een kop thee. Tessa loopt naar de duiventil. Tammo blijft bij de bank staan.",
-    "Tessa komt terug met een duif op haar arm. Beppe kijkt van haar naar hem en zegt niets meer."
+    "late middag in Beppe's tuin aan de westrand, een paar dagen na Oudwoude. Op het houten bankje onder de appelboom staat een kop thee die Tessa heeft gezet, uit Beppe's pot. Tammo zit op het bankje. Tessa loopt naar de duiventil en komt terug.",
+    "Tessa komt naast de bank staan. De duiven lopen om hun voeten.",
+    "Tessa kijkt hem even aan, dan naar de duiven. Ze drinken de thee op, die te sterk is."
    ],
    "lines": [
     {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Ga zitten, jonge. De duiven lopen niet weg.",
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik heb thee gezet. Uit haar pot.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true,
+     "voice": "Anita"
     },
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Hoe gaat het, beppe?",
+     "text": "Ze zette hem altijd te sterk.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Goed. Ik word oud, dat is alles.",
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij is te sterk.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Kijk naar haar. Ze praat tegen de duiven.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true,
+     "voice": "Anita"
     },
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Dat doet ze vaker.",
+     "text": "Dan klopt hij.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Zeg het niet te laat, jonge. Ik heb tijd, maar niet eindeloos.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Wat moet ik zeggen?",
+     "text": "Ze zei: zeg het niet te laat.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Dat weet je zelf. Drink je thee.",
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat?",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
-     "rec": "lines"
+     "rec": "lines",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat zei ze er niet bij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     }
    ]
   },
@@ -32352,61 +32409,81 @@
   },
   {
    "id": "h15-jas",
-   "title": "Een nieuwe jas",
+   "title": "Beppe's soeppan",
    "act": 5,
    "region": "Westerkwartier, Beppe's tuin",
    "vehicle": "te voet",
    "step": "h15-jas",
    "kind": "key",
    "regie": [
-    "middag in Beppe's tuin. Tessa staat verderop bij de duiven, buiten gehoor. Beppe draagt een donkerblauwe jas met een knoopje te veel. Ze draait er langzaam in rond.",
-    "Tessa roept iets vanaf de duiventil. Beppe knipoogt naar haar, niet naar hem."
+    "middag in Beppe's tuin. Tante Aaltje ruimt het huis op; in haar armen draagt ze de grote soeppan van Beppe, met het deksel erop. Tessa staat verderop bij de duiven, buiten gehoor.",
+    "Tessa komt van de duiventil en tilt het deksel op. De pan is schoon en ruikt nog naar soep."
    ],
    "lines": [
     {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Ik heb een jas gekocht, jonge. Voor een feest.",
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Ik ruim haar keuken op. Deze is voor jou.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Staat mooi. Welk feest?",
+     "text": "Haar soeppan.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Dat zeg ik niet. Zeg het maar niet.",
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Ze zei het vorige zomer al. De pan gaat naar Tammo, als hij ergens kookt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Waar is het feest?",
+     "text": "Ik kook nergens.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
-     "speaker": "Beppe",
-     "key": "beppe",
-     "text": "Waar jullie zijn. Ik kom op de bus.",
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Jullie bouwen een wagen, hoor ik.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Daar zit een friteuse in.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dan zet je de pan ernaast. Ze wilde dat je at. Dat staat vast.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij past op de plank boven het luik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
     }
    ]
   },
@@ -32482,8 +32559,8 @@
    "step": "h16-oudwoude",
    "kind": "key",
    "regie": [
-    "alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen een steen met bloemen aan de voet van de esdoorn. Naamkaart: TANTE AALTJE, de dochter van Beppe. Tante Aaltje houdt een briefje vast. Oma Trijntje en Mem staan bij het hek. Jelle blijft voor de kerk staan.",
-    "Jelle zet zijn zonnebril af en houdt hem in zijn hand. Daarna is het stil. Tammo en Tessa staan naast elkaar bij de esdoorn en houden elkaars hand vast. Een montage van herinneringen, zonder beeld van leed: de soeppan, de tuin met duiven, twee stoelen naast elkaar.",
+    "alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen een steen met bloemen aan de voet van de esdoorn. Naamkaart: TANTE AALTJE, de dochter van Beppe. Tante Aaltje houdt een briefje vast. Oma Trijntje staat bij het hek.",
+    "daarna is het stil. Tammo en Tessa staan naast elkaar bij de esdoorn. Tessa pakt zijn hand en hij laat hem niet los. Een montage van herinneringen, zonder beeld van leed: de soeppan, de tuin met duiven, twee stoelen naast elkaar.",
     "Tessa knijpt in zijn hand. De camera blijft op hun handen. Een duif landt op de muur."
    ],
    "lines": [
@@ -32517,29 +32594,10 @@
     {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
-     "text": "Ik kende haar één middag. Eén keuken, twee oma's. Dat was genoeg.",
+     "text": "Ze belde mij één keer. Of de jongen wel goed at.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Mem Terpstra",
-     "key": "mem",
-     "text": "Ze kookte zoals ze zweeg. Veel, en zonder te zeggen waarom.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Jelle Terpstra",
-     "key": "jelle",
-     "text": "Ik blijf hier staan. Dit is niet mijn kerk.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Beppe",
@@ -32574,11 +32632,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Ze wilde dit. Dat wij samen zijn. Ze wist het eerder dan wij.",
+     "text": "Ze zei altijd dat wij vrienden waren. Op die toon.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -32662,6 +32719,193 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
+    }
+   ]
+  },
+  {
+   "id": "h16-vrijdag",
+   "title": "Een gewone vrijdag",
+   "act": 5,
+   "region": "Stad, Vismarkt",
+   "vehicle": "snackwagen",
+   "step": "h16-vrijdag",
+   "kind": "key",
+   "regie": [
+    "de epiloog, een gewone zomerdag, twee weken na het Ontzet. Ochtend op de Vismarkt. De snackwagen staat op zijn plek met het luik open; op de plank boven het luik staat de soeppan van Beppe. Op het bord: Oma's recept en De Gerda. Aan de overkant zetten Durk en Douwe een kraam van Us Mem Snacks op. Er staat een korte rij.",
+    "Berend staat vooraan, zonder bisschopsmantel, in zijn bruine jack.",
+    "Henk schuift aan met een koekje in zijn hand en kijkt naar het luik.",
+    "Meneer Veldkamp loopt langs met een duif op zijn schouder. De duif vliegt naar Tammo en gaat op de rand van het luik zitten.",
+    "Hoofdagent Wolthuis leest de vergunning aan het luik, met haar notitieboekje.",
+    "aan de overkant gaat het luik van Us Mem Snacks open. Jelle zwaait, met zijn zonnebril op, en zet een bordje neer.",
+    "Tessa geeft Tammo een eierbal door het luik. Hun handen blijven even liggen. Daarna weer de rij."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Elf uur. Luik open.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Het was al open.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Berend Bos",
+     "key": "berend",
+     "text": "Eén. Met mosterd. Ik proef niet meer, ik eet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Het luik piept. Ik zeg niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij piept al een week.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Dan is hij ingereden. Eén koekje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Meneer Veldkamp",
+     "key": "veldkamp",
+     "text": "Weer naar jou. Zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij is gewoon populair.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hoofdagent Wolthuis",
+     "key": "hilda",
+     "text": "Gestempeld en ondertekend. Dat is zeldzaam.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hoofdagent Wolthuis",
+     "key": "hilda",
+     "text": "Ik neem er twee. Een voor de collega die te laat is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Goedemorgen, buren. Bij ons vandaag twintig cent goedkoper.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is tegen de regels.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Ik heb het nagekeken. Het mag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dan wordt het een mooie zomer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h16-bankje",
+   "title": "Het laatste bankje",
+   "act": 5,
+   "region": "Westerkwartier, de westgrens bij Beppe's huis",
+   "vehicle": "te voet",
+   "step": "h16-bankje",
+   "kind": "key",
+   "regie": [
+    "de late middag van dezelfde dag. Het laatste bankje van Grunn, met het koperen plaatje. Tammo zit alleen, met een bakje eierballen naast zich. Een duif landt op de leuning.",
+    "hij legt één eierbal op het bankje, naast het plaatje, voor de duif. Zijn telefoon zoemt.",
+    "Tammo staat op en zet zijn pet recht. De duif blijft zitten. Tammo loopt naar de auto. Daarna is de wereld vrij."
+   ],
+   "lines": [
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dag, beppe. Twee eierballen, van Tessa.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "We zijn samen. Je wist het al.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "from": "TESSA",
+     "to": "TAMMO",
+     "text": "Heeft ze hem op?",
+     "tag": "NIEUW",
+     "channel": "app-stil",
+     "textOnly": true,
+     "silent": true
+    },
+    {
+     "speaker": "Tammo",
+     "from": "TAMMO",
+     "to": "TESSA",
+     "text": "De duif. Dat telt ook.",
+     "tag": "NIEUW",
+     "channel": "app-stil",
+     "textOnly": true,
+     "silent": true
     }
    ]
   },

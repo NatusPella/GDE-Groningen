@@ -36,7 +36,14 @@ export async function runLint({ uitzonderingen = null } = {}) {
   const alle = [...units, ...kaleUnits];
   const eenheidVan = (sceneId) => dekking.get(sceneId) || sceneId;
   // introducties over de hele lijn in verhaalvolgorde (scriptscènes), toegekend aan de eenheid die de scène speelt
-  const intro = checkIntroductions(scriptUnits.map((u) => ({ id: u.id, kind: u.kind, lines: u.lines, regie: u.regie })), names);
+  // een echte naamkaart in de regie van de gespeelde scène (fx 'naam', cutscenehost.js) introduceert net zo goed als een regel in het
+  // script: de speler ziet hem linksonder (#1146)
+  const kaartTekst = new Map();
+  for (const u of units) {
+    const kaarten = ((u.def && u.def.fx) || []).filter((f) => f && f.fx === 'naam' && f.text).map((f) => `naamkaart ${f.text}.`);
+    for (const id of u.sceneIds || []) if (kaarten.length) kaartTekst.set(id, [...(kaartTekst.get(id) || []), ...kaarten]);
+  }
+  const intro = checkIntroductions(scriptUnits.map((u) => ({ id: u.id, kind: u.kind, lines: u.lines, regie: [...(u.regie || []), ...(kaartTekst.get(u.id) || [])] })), names);
   const perId = {};
   for (const u of alle) {
     const v = lintUnit(u, ctx);

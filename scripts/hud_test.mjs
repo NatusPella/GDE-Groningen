@@ -21,7 +21,14 @@ ok(!q.big.clock, 'clock small on a normal day');
 ok(d({ specialDay: true }).big.clock && d({ timeGoal: true }).big.clock, 'clock big on a special day or with a time goal');
 
 // stars (#1080): only at 1 star or more, in every mode; never an empty row at 0
-ok(d({ wanted: 2 }).show.stars, 'stars when wanted');
+ok(d({ wanted: 2, wantedAgo: 1 }).show.stars, 'stars when wanted, right after a change');
+// #995 (besluit eigenaar 11-12): bij behoefte komt de wantedkaart alleen bij een verandering en even bij kaart of pauze; de minimapsterren en de zoekbalk blijven
+ok(!d({ wanted: 2, wantedAgo: R.WANTED_SHOW + 1 }).show.stars && !d({ wanted: 2 }).show.stars, '#995: wantedkaart weg zonder verandering (bij behoefte)');
+ok(d({ wanted: 2, wantedAgo: 60, peekAgo: 1 }).show.stars && !d({ wanted: 0, peekAgo: 1 }).show.stars, '#995: kaart of pauze geopend: de sterren even, nooit een lege rij');
+ok(d({ wanted: 2, wantedAgo: 60 }).show.search && !d({ wanted: 0 }).show.search && d({ mode: 'minimaal', wanted: 1 }).show.search, '#995: de zoekbalk blijft zolang je gezocht wordt');
+ok(d({ mode: 'alles', wanted: 2, wantedAgo: 60 }).show.stars, '#995: Altijd houdt de wantedkaart in beeld');
+ok(d({ peekAgo: 1 }).show.money && !d({ peekAgo: R.PEEK_SHOW + 1 }).show.money && d({ mode: 'alles', peekAgo: 99 }).show.money, '#995: geld even bij kaart of pauze, Altijd altijd');
+ok(!d({ peekAgo: 1, busy: true, wanted: 1 }).show.money, '#995: ook bij het kijken wacht geld tijdens een achtervolging');
 ok(!d({ wanted: 0, wantedAgo: 3 }).show.stars && !d({ wanted: 0 }).show.stars && !d({ mode: 'alles', wanted: 0 }).show.stars && d({ mode: 'alles', wanted: 1 }).show.stars, 'no empty star row at 0, also in Alles');
 // money
 ok(d({ moneyAgo: 1 }).show.money && !d({ moneyAgo: 5 }).show.money, 'money on change, gone after 4 s');
@@ -98,7 +105,7 @@ ok(mmTimer.show.timer && mmTimer.show.clock && mmTimer.big.clock, 'Minimaal: een
 ok(d({ mode: 'minimaal', specialDay: true }).show.clock, 'Minimaal: de klok op een dag met een evenement');
 ok(!d({ mode: 'minimaal', objective: true }).show.clock && !d({ mode: 'minimaal', objective: true }).show.timer, 'Minimaal: zonder klok of evenement blijft het rustig');
 // ceiling: at most 6 besides the minimap, P3 then clock then money go first
-const full = d({ wanted: 3, moneyAgo: 1, armed: true, hpFull: false, inVehicle: true, vehFull: false, keys: 2, objective: true, subtitle: true, cardA: R.P3, cardE: R.P3, gps: true, place: false });
+const full = d({ wanted: 3, wantedAgo: 1, moneyAgo: 1, armed: true, hpFull: false, inVehicle: true, vehFull: false, keys: 2, objective: true, subtitle: true, cardA: R.P3, cardE: R.P3, gps: true, place: false });
 ok(full.count <= R.CEILING, 'ceiling of 6 holds, got ' + full.count);
 ok(!full.show.cardA && !full.show.cardE, 'P3 goes first over the ceiling');
 ok(full.show.stars && full.show.objective && full.show.vehicle, 'P1/P2 stay');
@@ -306,6 +313,8 @@ ok(A.planModeFor('ov', 'lopen') === 'ov' && A.planModeFor('boot', 'auto') === 'b
   ok(/hud-money-delta\[data-sign="min"\] \{ color: var\(--mk-danger/.test(css), 'geld eraf is het ene gevaar-rood via de tokens');
   ok(/MM_ICON_BUDGET = 10/.test(panel), 'de minimap heeft een totaalbudget');
   ok(!/policeBadge|heatChip|badge\.ring|badge\.dots|mmHeat/.test(panel) && /MAX_POLITIE_ICONEN/.test(panel), 'minimap: geen schild-chip, ring of stippen meer; hoogstens drie politie-iconen (#1080)');
+  ok(panel.includes('wantedAgo: now - S.wantedAt, peekAgo: now - S.peekAt') && panel.includes('S.wantedAt = nowS()') && panel.includes('S.wasMap = mapOpen; S.peekAt = now') && panel.includes('S.peekAt = now; // #995'), '#995: het paneel geeft de wantedverandering en het kijken (kaart, pauze) door');
+  ok(panel.includes("['search', els.search, (v) => v.search]"), '#995: de zoekbalk volgt de minimapsterren, niet de wantedkaart');
   ok(!/hud-mm-heat|mmh-ster/.test(panel) && !/hud-mm-heat/.test(css) && /els\.wanted\.hidden = ster === 0/.test(panel), 'de lege sterrenrij is weg bij 0 en de minimap heeft geen chip (#1080)');
   // #638: op 1280x720 en 1280x800 raakt de naamkaart het racepaneel niet en blijft de telefoonkolom links.
   for (const vh of [720, 800]) {
@@ -371,7 +380,7 @@ ok(R.storySubLine('Loop of rij de gele marker in', 9) === 'Loop of rij de gele m
 ok(R.storySubLine('Volg de gele route · of kies: X, op de kaart', 9).length > 0, 'S6: een keuze blijft staan');
 // kwaliteitsronde 0.70 (S6): voertuig-HUD rustiger, de eerste minuut één uitleg tegelijk
 {
-  const vol = { mode: 'slim', inVehicle: true, objective: true, subtitle: true, keys: 2, gps: true, wanted: 1, moneyAgo: 1, weaponAgo: 1, cardA: R.P3, cardE: R.P3, playT: 600 };
+  const vol = { mode: 'slim', inVehicle: true, objective: true, subtitle: true, keys: 2, gps: true, wanted: 1, wantedAgo: 1, moneyAgo: 1, weaponAgo: 1, cardA: R.P3, cardE: R.P3, playT: 600 };
   const d = R.decideHud(vol);
   ok(d.count <= R.VEH_CEILING && d.show.vehicle && d.show.objective && d.show.stars, 'S6: in een voertuig hoogstens VEH_CEILING vlakken, snelheid, doel en sterren blijven');
   ok(!R.decideHud({ mode: 'slim', inVehicle: true, objective: true, playT: 600 }).show.clock, 'S6: de klok wacht tijdens het rijden');

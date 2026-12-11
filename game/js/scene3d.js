@@ -24,7 +24,7 @@ const _segA = new THREE.Vector3();
 const _segB = new THREE.Vector3();
 import { buildBuildingMesh, setBuildingMap, setNightFactor, setPartsInUse, ownBuildingModel } from './models3d_buildings.js';
 import { updateDiscoLamp } from './discolight.js';
-import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, syncPoliceMount, riderSeatFor, attachHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
+import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, syncPoliceMount, riderSeatFor, attachHelmet, syncRiderHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
 import { bikeStijlNaam, bikeHipX, bikeHipY } from './vehicle_bike.js';
 import {
   buildVehicleImpactSparkMesh3D, updateVehicleImpactSparkMesh3D,
@@ -89,7 +89,7 @@ import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
 import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop, swimMeshPose } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
-import { propsNearInto, buildBreakablesWarmup, setBodyWarmer } from './breakables.js';
+import { buildBreakablesWarmup, setBodyWarmer } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
@@ -120,7 +120,7 @@ import { adaptedShadowLevel } from './shadowlevel.js';
 import { treeSyncDue } from './treesync.js';
 import { roadBuildAllowed, createHeavyRoadGate, ROAD_BUILD_MAX_PER_FRAME } from './roadbudget.js';
 import { applyEdgeFade, edgeFadeClone } from './edgefade3d.js';
-import { applyInteriorCut } from './interiorcut3d.js';
+import { applyInteriorCut, cutTwinOf } from './interiorcut3d.js';
 import { streamPlanner } from './streamplanner.js';
 import { selectRing, createRingSmoother, hystVisible, facadeBand, facadeSpeedScale, ringSpeedScale, RING_KEEP_MAX, boundsDist, facadeFloor, buildRank, nearUrgent, ringFloor } from './lodstable.js';
 import { glassMaterial } from './interiorglass.js';
@@ -161,6 +161,7 @@ import { applyWorldGrade } from './worldgrade3d.js'; // wereldkleur (21-11): sat
 import { createPostFX, setSpeedStreak } from './postfx3d.js';
 import { streakAmount } from './landfeel.js';
 import { noteGfxEvent, watchContext, gpuRamp } from './blackframe.js';
+import { watchDevicePixelRatio } from './dprwatch.js';
 import { spawnExplosionFx, setFxCamera } from './fx3d.js';
 import { litFraction, moonPhase, STAR_SHARE, foliageGlow } from './nightrules.js';
 import { qualityLook, SKYLINE_FOG, sunGlow } from './weatherlook.js';
@@ -200,7 +201,7 @@ import { queueNear } from './benchsettle.js';
 import { updateOmmelandLandmarks } from './ommelandlandmarks.js';
 import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
-import { countryRayHit } from './countrycam.js';
+import { propRayHit, CAM_PROP_PAD } from './camprops.js'; // camera trekt in voor bomen en vaste props
 import { probe } from './hitchprobe.js';
 import { applyDrunkCamera } from './drunk.js';
 // #833: de eerste-persoonstand, de camera en het interieur staan in firstpersoncam.js
@@ -218,6 +219,7 @@ import { createLinkPoll } from './linkpoll.js';
 import { programWatch } from './programwatch.js';
 import { withBorrowedSetLightsHidden } from './setlights.js';
 import { withParkedMaterials } from './launchcompile.js';
+import { waitCircleAt, playerWaits } from './wachtkring.js';
 
 // A genuine WebGL 3D view of the exact same world state the 2D canvas game
 // draws - same x/y meters, same b.h building heights, same vehicle/pedestrian
@@ -435,37 +437,6 @@ let scopeBlend = 0;
 const CAM_SHAKE_TIME = 0.6;
 const DRIVER_FIGURE_DIST = 70;
 const CAM_SHAKE_MAX = 0.28;
-
-// Solid street props the follow camera pulls in for (breakables grid; tree
-// trunks come from the map). Thin poles are left out: a pull-in for every
-// lamp post would make the camera pump along a street.
-const CAM_PROP_KINDS = new Set(['abri', 'kiosk', 'zuil', 'stall', 'flitspaal', 'elecbox']);
-const CAM_PROP_PAD = 0.6;
-const _camProps = [];
-
-
-function propRayHit(map, ox, oy, oz, dx, dy, dz, len) {
-  const ux = dx / len, uy = dy / len, uz = dz / len;
-  const mx = ox + dx * 0.5, mz = oz + dz * 0.5, reach = len * 0.5 + 2;
-  let best = Infinity;
-  for (const t of map.treesNear(mx, mz, reach)) {
-    if (t._broken) continue;
-    const d = treeDims(t);
-    best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, t[0], t[1], d.tr + CAM_PROP_PAD, 0, d.trunkH));
-  }
-  for (const p of propsNearInto(mx, mz, reach, _camProps)) {
-    if (!CAM_PROP_KINDS.has(p.kind)) continue;
-    const r = p.r + CAM_PROP_PAD, yb = p.z || 0, yt = yb + p.h;
-    best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, p.x, p.y, r, yb, yt));
-    if (p.hx || p.hy) {
-      best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, p.x + p.hx, p.y + p.hy, r, yb, yt));
-      best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, p.x - p.hx, p.y - p.hy, r, yb, yt));
-    }
-  }
-  best = Math.min(best, countryRayHit(ox, oy, oz, ux, uy, uz, len));
-  return best === Infinity ? null : best;
-}
-
 
 // Tree crowns can't be pulled in for (a street of trees would make the
 // camera pump in and out), so a crown the camera is inside of, or that hides
@@ -852,6 +823,7 @@ function syncPlayerRider(pv, pvMesh, hide, t = 0) {  const want = pv && (pv.isBi
     // spelerfase (?mensen=q3): de modulaire mens zit op het zadel met de rijclip, handen aan het stuur en voeten bij de trappers
     // (seating3d.js placeSeatedLocal); de ingebouwde procedurele fietser van het model wordt verborgen, zoals hieronder
     pvMesh.userData.vehicleRef = pv;   // snelheid voor de trappers (seating3d.js wheelCtx)
+    syncRiderHelmet(playerRider, pv); // motor of schakelbrommer: helm op het modulaire hoofd (#1418)
     placeSeatedLocal(playerRider, vehicleSeat(pv, true), t);
     const figQ = pvMesh.userData.riderFig || pvMesh.children.find((c) => c !== playerRider && c.userData && (c.userData.legL || c.userData.qRig));
     if (figQ && figQ !== playerRider) figQ.visible = false;
@@ -1063,6 +1035,19 @@ export function init3D(map) {
     precompileNow(p);
     const both = !perfOff('beidelicht');
     if (both) scanForPrewarm(p, !isLightRigOn()); // F4g (#1460): ook de andere lichtstand (de nachtrig gaat ook overdag aan: tien pools linkten tegelijk)
+    // G20 (#1460): de verre grond met de straatsnede op afroep (interiorcut3d.js onDemand): ook het programma met de snede, via de tweeling
+    // (zelfde programmasleutel), meteen en in beide lichtstanden. Niet via de opwarmrij: die raakt na het laadscherm niet leeg (duizenden
+    // stand-ins), en daar was de tweeling bij de eerste kamer nog niet aan de beurt (de wissel linkte dan 5 programma's in beeld)
+    const twin = cutTwinOf(p.material);
+    if (twin) {
+      const t = new THREE.Mesh(p.geometry, twin);
+      t.isBatchedMesh = true;
+      t._matricesTexture = p._matricesTexture;
+      t.receiveShadow = p.receiveShadow;
+      t.frustumCulled = false;
+      precompileNow(t);
+      if (both) withLightRig(!isLightRigOn(), () => precompileNow(t));
+    }
     if (p.customDepthMaterial) {
       const d = new THREE.Mesh(p.geometry, p.customDepthMaterial);
       d.isBatchedMesh = true;
@@ -1136,6 +1121,8 @@ export function init3D(map) {
   onSettingsChange(applyViewSettings);
   resize3D();
   window.addEventListener('resize', resize3D);
+  // #1459: een ander beeldscherm heeft een andere devicePixelRatio, ook zonder resize (1080p op 100 % en 4K op 200 %)
+  watchDevicePixelRatio(window, (dpr) => { noteGfxEvent(`beeldscherm dpr ${dpr}`); followDisplayRatio(); });
   window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
 }
 
@@ -1318,6 +1305,20 @@ export function resize3D() {
   // (draaien, adresbalk): anders is de projectie één beeld lang onbruikbaar (#463)
   cam.aspect = cameraAspect(innerWidth, innerHeight, cam.aspect);
   cam.updateProjectionMatrix();
+  followDisplayRatio();
+  sizeDirty = true;
+}
+
+// #1459: de renderschaal hangt af van devicePixelRatio, en die verandert als het venster naar een ander scherm gaat.
+// Alleen bij de start en in Instellingen uitrekenen liet een spel dat op 150 % begon op een scherm van 100 % 2,25x
+// zoveel pixels tekenen (en andersom wazig).
+function followDisplayRatio() {
+  if (!renderer) return;
+  const st = getSettings();
+  const ratio = renderPixelRatio(st, QUALITY_PRESETS[st.quality] || QUALITY_PRESETS.hoog);
+  if (ratio === wantRatio) return;
+  noteGfxEvent(`renderschaal ${wantRatio.toFixed(2)}->${ratio.toFixed(2)} (scherm)`);
+  wantRatio = ratio;
   sizeDirty = true;
 }
 
@@ -3141,7 +3142,7 @@ export function update3D(dt, world) {
       if (v.flat || mesh.userData.flatIdx >= 0) applyFlatTire(mesh, v);
       // fietsers van anderen trappen mee (#1337): alleen dichtbij, de modulaire mens kost per beeld een IK-ronde
       // de fatbikes van de missie (fatbikerider.js) trappen op elke afstand en ook het eerste beeld: nooit een rijder in T-houding
-      if (v.isBike && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && needsRiderSync(v, Math.hypot(v.x - player.x, v.y - player.y))) { if (v.missionFatbike) ensureRiderPosed(mesh, v, world.time, syncBikeRiderPedals); else syncBikeRiderPedals(mesh, v, world.time); }
+      if ((v.isBike || v.isScooter) && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && needsRiderSync(v, Math.hypot(v.x - player.x, v.y - player.y))) { if (v.missionFatbike) ensureRiderPosed(mesh, v, world.time, syncBikeRiderPedals); else syncBikeRiderPedals(mesh, v, world.time); }
       if (v.isBoat) {
         animateBoat(mesh, v, world, animDt);
         crewCtx.dist = Math.hypot(v.x - player.x, v.y - player.y);
@@ -3508,6 +3509,7 @@ export function update3D(dt, world) {
       }
       playerMesh.userData.air = player.vault ? player.airPose || 0 : !player.perch && !player.swimming && player.z > 0.25 ? 0.45 : 0;
       playerMesh.userData.shadow.position.y = 0.02 - (player.z || 0) / playerMesh.scale.y;
+      playerMesh.userData.qWaitFid = playerWaits(waitCircleAt(), player); // #963: in een wachtkring wacht de speler zichtbaar (horloge, rondkijken)
       animatePersonWalk(playerMesh, Math.hypot(player.vx, player.vy), animDt); shareFeet(player, playerMesh.userData, world.time); // gait.js: the heel contact for sfx/foley.js
       if (!player.swimming && !player.vault && !player.perch && !(player.z > 0.02) && !player.wade) groundFeet(playerMesh, player, world); // voeten op de grond (actorlife.js)
       if (player.vault && Number.isFinite(player.vaultU)) vaultPose(playerMesh, player.vaultU, !!player.vault.climb, world.time);

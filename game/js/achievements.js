@@ -98,7 +98,7 @@ export const ACHIEVEMENTS = [
   { id: 'alle_missies', cat: 'missies', title: 'Medaillejager', desc: `Klaar alle ${liveWord} de missies met een medaille`, count: 'missionsDone', goal: liveN },
   { id: 'alle_zilver', cat: 'missies', title: 'Zilveren Stadjer', desc: `Minstens zilver op alle ${liveWord} de missies met een medaille`, count: 'silverPlus', goal: liveN },
   { id: 'alle_goud', cat: 'missies', title: 'Gouden Eierbal', desc: `Goud op alle ${liveWord} de missies met een medaille`, count: 'goldCount', goal: liveN },
-  { id: 'alle_uitdagend', cat: 'missies', title: 'Geen genade', desc: `Speel alle ${liveWord} de missies met een medaille uit op het niveau Uitdagend`, count: 'uitdagendKlaar', goal: liveN }, // #1169
+  { id: 'alle_uitdagend', cat: 'missies', title: 'Geen genade', desc: `Speel alle ${liveWord} de missies met een medaille uit op het niveau Pittig`, count: 'uitdagendKlaar', goal: liveN }, // #1169
 
   { id: 'snel_100', cat: 'rijden', title: 'Honderd op de teller', desc: 'Rij 100 km/u', stat: 'topSpeed', goal: 100, unit: 'km/u' },
   { id: 'snel_140', cat: 'rijden', title: 'Harder dan de flitspaal kan tellen', desc: 'Rij 140 km/u', stat: 'topSpeed', goal: 140, unit: 'km/u' },

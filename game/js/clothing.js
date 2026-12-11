@@ -15,6 +15,7 @@ import {
   DEFAULT_WORN, ROLE_POOLS, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
   parsePiece, pieceLabel, colorHex, colorName, setsFor, setKeyFor,
 } from './clothingdata.js';
+import { REWARD_PIECES } from './collectrewards.js'; // G38: stukken die je alleen met verzamelen krijgt
 import { kitShirtSpec, patternGeometry, npcFootballer } from './clothingkit.js';
 import { HAIR_STYLE_IDS, HAIR_COLORS, HAIR_COLOR_BY_ID, HAIR_STYLES, DEFAULT_HAIR, NPC_HAIR, NPC_HAIR_COLORS, parseHair, BODY_IDS, BODY_TYPES, NPC_BODY } from './clothinghair.js';
 
@@ -641,7 +642,8 @@ export function shopStock(shopKey, day, size = SHOP_STOCK) {
   }
   // mix en match: elke soort ligt er in al zijn kleuren, zodat je zelf kiest en combineert (sets zijn alleen een snelkoppeling)
   const out = [];
-  for (const id of items) for (const color of ITEM_BY_ID[id].colors) out.push(`${id}.${color}`);
+  // G38: een beloningsstuk (collectrewards.js) verdien je met verzamelen; de winkel verkoopt het niet
+  for (const id of items) for (const color of ITEM_BY_ID[id].colors) if (!REWARD_PIECES.has(`${id}.${color}`)) out.push(`${id}.${color}`);
   return out.sort((a, b) => SLOT_IDS.indexOf(pieceSlot(a)) - SLOT_IDS.indexOf(pieceSlot(b)) || a.localeCompare(b));
 }
 // De prijs van een stuk in een winkel op een dag (uitverkoop meegerekend), in hele euro's.

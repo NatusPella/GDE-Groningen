@@ -16,7 +16,7 @@ import { setFixedCharacters, applyHostState, makeClientInput, ensureFigure, remo
 import { bindCoop } from './coopglue.js';
 import { ververs } from './spelersregister.js';
 import { partnersInfo, createPings, addPing, tickPings, pingEvent, vergeetPings } from './partnerhud.js';
-import { getDifficultyLevel, scaleFine } from './difficulty.js'; // #1169: het niveau van de wereld in het welkom
+import { getDifficultyLevel } from './difficulty.js'; // #1169: het niveau van de wereld in het welkom
 import { WORLD_OPTIONS, cleanWorldProposal, applyWorldProposal, describeWorldProposal } from './difficultyvote.js'; // #1169: een gast stelt de wereldmoeilijkheid voor
 import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsSamen, leesWelkomstLijst, lijst, zetAvatar } from './coopplayers.js';
 import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
@@ -49,10 +49,11 @@ import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MA
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
-import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted } from './coopgezocht.js';
+import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
-import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
-import { bustFineIn } from './economy.js'; import { noteMoney } from './finance.js';
+import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval, gastGepaktBoete, missieGroep } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
+import { noteMoney } from './finance.js';
+import { hostOutfitShake, hostPaint, guestPaintAnswer, readPressure, setGuestPressure, guestPressureTick, WANTED_GUEST_TEXT } from './multiplayerwanted.js'; import { policeSees } from './crime.js'; import { heatFactorNow } from './reputationlive.js'; // G45: kleren, lak en politiedruk van een gast
 import { gastFlitsBoete, FLITS_TEKST } from './flitspaalrules.js'; import { omverGastGeld, OMVER_GAST_TEKST } from './omverrules.js'; import { beleidBoetekorting } from './beleidswinkel.js'; // flitspaal en omverrijden per speler (G14, #429)
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js'; // beloningen per gebeurtenis, één keer toegekend (#448)
 import { bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js'; // #685: de groepsbonus zichtbaar splitsen in de beloning
@@ -70,7 +71,7 @@ import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent,
 import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
-import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast } from './coopbestuur.js';
+import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen } from './coopbestuur.js';
 import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
@@ -285,6 +286,7 @@ function endCoop(world) {
   pvpArenaReset(world); // de PvP-minigame stopt met de sessie: geen bord en geen ronde meer (#454)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
   world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
+  world.coopVermom = null; world.coopPolitiedruk = null; world.coopDisguiseAt = null; world.coopDrukStand = null; // G45: kleren, lak en politiedruk van een gast (multiplayerwanted.js)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
   world.coopMeld = null; world.coopFlits = null; world.coopOmver = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; world.coopBijbaanStemmers = null; // (#291, #434)
@@ -390,6 +392,7 @@ export function startHost(world, info, opts = {}) {
       try { crewLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // een lid telt niet meer mee; valt de eigenaar weg, dan eindigt het gezelschap (#1380)
       try { farmWageHook.forget(slot); } catch (e) { devWarn('coopnet', e); } // zijn halve strook boekt hij zelf (stopCoopNet); de volgende op deze plek erft hem niet (G11)
       bezorgWeg(world, slot, (s) => bestuurLos(world, s)); // zijn eigen voertuig gaat mee terug (#449)
+      if (world.coopPolitiedruk) delete world.coopPolitiedruk[slot]; if (world.coopDisguiseAt) delete world.coopDisguiseAt[slot]; // G45: de volgende op deze plek erft niets
       if (world.coopWanted) delete world.coopWanted[slot]; // een gast die weggaat neemt zijn sterren mee (#434) // het voertuig van een gast die weggaat staat stil en de stoel is vrij (#434)
       if (slot >= 1) removeFigure(world, slot); // elke gast is een figuur (#502): ook plek 1 verdwijnt uit de wereld
     },
@@ -489,12 +492,17 @@ function gezochtMelden(world, slot, na, voor) {
   if (na > voor) { if (world.coopMeld) world.coopMeld(slot, GEZOCHT_TEKST.gast(na)); if (world.addMessage) world.addMessage(GEZOCHT_TEKST.host(gastNaam(world, slot), na), 4); }
   else if (na === 0 && world.coopMeld) world.coopMeld(slot, GEZOCHT_TEKST.kwijt);
 }
+const drukNu = () => { try { return heatFactorNow(); } catch (e) { return 1; } }; // zonder reputatie (een kapotte opslag): geen extra druk
+// Doet deze gast mee in een lopende missie (een missiegroep, coopmissie.js)? Dan kost neergaan of opgepakt worden niets (G41).
+function gastInMissie(world, slot) {
+  return missieGroep(world.coopGroepen ? groepVanSlot(world.coopGroepen, slot) : null);
+}
 // De politie pakt een gast (police.js updateBust met het gast als doelwit): zijn voertuig blijft stil achter, zijn niveau is weg, hij betaalt zijn boete in zijn eigen spel.
 function gastGepakt(world, slot, level) {
   const n = world.coopNet; if (!n || n.role !== 'host') return false;
   bestuurLos(world, slot);
   world.wanted = 0; world.coopStil = true; // het niveau van het doelwit (politieMetDoelwit zet het terug op zijn plek)
-  n.hub.announce({ k: 'gepakt', wanted: level | 0 }, slot);
+  n.hub.announce({ k: 'gepakt', wanted: level | 0, ...(gastInMissie(world, slot) ? { m: 1 } : null) }, slot); // G41: tijdens een missie geen boete
   n.hub.announce({ k: 'melding', tekst: GEZOCHT_TEKST.gepakt(gastNaam(world, slot)) });
   return true;
 }
@@ -534,6 +542,7 @@ export function startClient(world, transport, info, opts = {}) {
   world.coopNet = { role: 'client', wens, code, session, stash, fade, joined: false, fixed: false, route, info, klok: new KlokVolger(), desync: new DesyncMonitor(), lokaal: 0, tSpelers: 1 };
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
   world.coopBijbaanStop = () => bijbaanGastStop(world); // Stoppen in het pausemenu stopt je eigen baan bij de host (#492)
+  world.coopVermom = (stars) => { const n0 = world.coopNet; return !!(n0 && n0.role === 'client' && n0.joined && n0.session.sendEvent({ k: 'vermom', s: Math.max(1, Math.min(5, stars | 0)) })); }; // G45: andere kleren halen sterren van je eigen niveau bij de host
   world.coopMoeilijkheidVoorstel = (opties) => vraagMoeilijkheid(world, opties); // #1169: politie en verkeer van de wereld voorstellen (difficultyvote.js)
   world.coopStemVerzoek = (soort, naAkkoord, naNee, params) => stemVerzoek(world, soort, naAkkoord, naNee, params); // een gast stelt zelf voor (24-11)
   world.coopWachtVerder = () => vraagWachtVerder(world); // een gast zegt: nu zonder de weggevallen speler verder (24-11)
@@ -1237,7 +1246,10 @@ export function tickCoopNet(world, dt) {
     opstaan: (w, f) => zetBijGroep(w, f, (f.slot * 1.7) % (Math.PI * 2)),
     meld: (slot, body) => n.hub.announce(body, slot),
   });
-  else if (n.role === 'client') gastNeerTerugval(world);
+  else if (n.role === 'client') {
+    gastNeerTerugval(world);
+    if (n.joined) guestPressureTick(world, dt, drukNu(), (ev) => n.session.sendEvent(ev)); // G45: de politiedruk van je eigen reputatie (alleen de factor) naar de host
+  }
   if (n.role === 'host') { wedHostTik(world, dt); bijbaanHostTik(world, dt); } // een uitnodiging voor een race, minigame of bijbaan loopt af (#443, #452)
   else bijbaanGastTik(world, dt);
   if (n.role === 'client') cutGastWachtTik(world); // (#714) een scène die wachtte tot de gast vrij was, begint nu
@@ -1426,7 +1438,7 @@ export function handleEvent(world, body, van = 0) {
     }
     case 'neer': { // een gast ging neer door de wereld (kogel, trein, verkeer): zijn lichaam ligt even en staat dan op bij de groep (S13)
       if (!n || n.role !== 'host' || !(van >= 1)) return false;
-      return gastNeerHost(world, figures(world)[van], { losLaten: bestuurLos });
+      return gastNeerHost(world, figures(world)[van], { losLaten: bestuurLos, inMissie: (s) => gastInMissie(world, s) });
     }
     case 'opgestaan': return !!n && n.role === 'client' && (gastOpgestaan(world, body), true); // de host zette je weer op; bij sterren betaal je de boete (S13)
     case 'pvpdood': return pvpDoodVerwerk(world, body, van); // een gast is door een medespeler neergegaan en staat weer op (#447)
@@ -1717,12 +1729,23 @@ export function handleEvent(world, body, van = 0) {
       if (world.addMessage) world.addMessage(body.aan ? WIEL_TEKST.gekregen(openerNaam(world.coopRoster, true)) : WIEL_TEKST.terug(openerNaam(world.coopRoster, true)), 4);
       return true;
     }
-    case 'gepakt': { // de politie pakte jou in het spel van de host: je betaalt een deel van je geld, in je eigen spel (#434)
+    case 'vermom': { // G45: een gast deed andere kleren aan in zijn eigen spel; de host haalt sterren van zijn niveau af, met de regels van de opener
+      if (!n || n.role !== 'host' || !(van >= 1)) return false;
+      const r = hostOutfitShake(world, van, body.s, policeSees);
+      if (r.ok && world.coopMeld) world.coopMeld(van, WANTED_GUEST_TEXT.outfit(r.level));
+      return r.ok;
+    }
+    case 'overspuit': { // G45: een gast laat zijn wagen overspuiten in de werkplaats van een garage; de host beslist en zegt wat het kost
+      if (!n || n.role !== 'host' || !(van >= 1)) return false;
+      const r = hostPaint(world, van, body);
+      n.hub.announce({ k: 'overspoten', ok: r.ok, ...(r.price != null ? { prijs: r.price } : null), ...(r.reason ? { reden: r.reason } : null), ...(r.rest ? { rest: Math.ceil(r.rest) } : null) }, van);
+      return r.ok;
+    }
+    case 'overspoten': return !!n && n.role === 'client' && (guestPaintAnswer(world, body, noteMoney), true); // het antwoord: bij ja betaal je de lak uit je eigen geld
+    case 'politiedruk': { const f = readPressure(body); return !!n && n.role === 'host' && f != null && setGuestPressure(world, van, f); } // G45: de factor van de reputatie van een gast
+    case 'gepakt': { // de politie pakte jou in het spel van de host: je betaalt een deel van je geld, in je eigen spel (#434); tijdens een missie niets (G41)
       if (!n || n.role !== 'client') return false;
-      const boete = Math.max(0, Math.floor(scaleFine(bustFineIn(Math.max(1, Math.min(5, body.wanted | 0)), world.money || 0, null)))); // net als de eigen aanhouding (police.js): de boetefactor van de moeilijkheid telt mee
-      noteMoney('Boetes');
-      world.money = Math.max(0, (world.money || 0) - boete);
-      if (world.addMessage) world.addMessage(`Gepakt door de politie. Boete: €${boete.toLocaleString('nl-NL')}.`, 5);
+      gastGepaktBoete(world, body);
       return true;
     }
     case 'flits': { // G14 (#429): de flitspaal van de gastheer zag jou: een waarschuwing, of een boete uit je eigen geld
@@ -1762,6 +1785,21 @@ export function handleEvent(world, body, van = 0) {
       const namen = (Array.isArray(body.namen) ? body.namen : []).slice(0, 8).filter((x) => x && Number.isInteger(x.slot)).map((x) => ({ slot: x.slot, naam: String(x.naam || '').slice(0, 24), kleur: x.kleur, vorm: x.vorm }));
       try { world.coopToonBeloning({ titel: String(body.titel || 'Klaar').slice(0, 60), basis: Number(body.basis) || 0, aantal: Math.max(1, namen.length), punten: Number(body.punten) || 0, mijnSlot: n.session ? n.session.slot : -1, uitslag: namen }); } catch (e) { return false; }
       return true;
+    }
+    case 'oppak': { // {E} van een gast bij een drop (policedrop.js): de host zoekt de drop bij zijn lichaam, haalt hem weg en geeft hem het wapen
+      if (!n || n.role !== 'host' || van < 1) return false;
+      const lichaam = (gastLichamen(world).find(([s]) => s === van) || [])[1];
+      const uit = guestPickupAtHost(world, van, lichaam, { wantedVan, zetWantedVan });
+      if (uit && n.hub) n.hub.announce(uit, van);
+      return !!uit;
+    }
+    case 'wapenop': { // de host gaf je een opgepakt wapen: in je eigen spel, met je eigen patronen (een politiewapen: de ster zet de host)
+      if (!n || n.role !== 'client') return false;
+      const w = leesWapenOp(body); if (!w) return false;
+      const plan = applyPickup(world, w.key);
+      if (world.addMessage && plan.msg) world.addMessage(plan.msg, 4);
+      if (plan.ok && w.police) noteWantedWhy(world, POLICE_PICKUP_WHY);
+      return plan.ok;
     }
     case 'melding': { // een korte melding van de host, alleen voor jou
       if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
@@ -2082,6 +2120,16 @@ function gebruikGast(world, van) {
 export function gastGebruik(world) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
   return n.session.sendEvent({ k: 'trek' });
+}
+// E van de gast bij een drop die hij mag hebben (policedrop.js): een verzoek aan de host; een oudere host negeert het
+// R van een gast die rijdt, in de werkplaats van een garage (G45): vraag de host om de wagen over te spuiten; je geld gaat mee om de prijs te toetsen
+export function gastOverspuit(world) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
+  return n.session.sendEvent({ k: 'overspuit', geld: Math.max(0, Math.floor(world.money || 0)) });
+}
+export function gastOppak(world) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
+  return n.session.sendEvent({ k: 'oppak' });
 }
 // O van de gast in een bus van de host: de deuren (als hulpje of chauffeur), #444
 export function gastBus(world, a = 'deur') {

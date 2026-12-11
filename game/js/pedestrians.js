@@ -1,5 +1,6 @@
 import { probe } from './hitchprobe.js';
 import { isInsideBuilding, isOnRoad, CAR_ROAD_CATS, lineOfSight, setPedPose, pushAudioEvent } from './pedgeom.js';
+import { devWarn } from './devwarn.js';
 export { isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent };
 import { DEAD_DURATION } from './pedconst.js';
 export { DEAD_DURATION };
@@ -30,17 +31,21 @@ import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
 import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots } from './pedroutes.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
+import { venueTargets, groupSize, VENUE_MAX_M } from './venuelife.js'; // G44: volk bij open kroegen, snackbars en kerken
+import { zakenBinnen } from './horecazaken.js';
+import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 import { carStartle, STARTLE, STARTLE_LINES } from './trafficreact.js';
 import { reportCrime } from './crime.js';
 import { npcBudget, bystanderReaction } from './wantedlevels.js';
+import { witnessSees, policeTuning } from './police/pursuitrules.js'; // G40: een getuige moet het zien
 import { hash2 } from './rng.js';
 import { seatedOf, clearSeated, reactSeated, exitOrder } from './occupants.js';
 import { hornSources, drivenVehicles, hornPedDodge, skimsPast, HORN_PED_SPEED, HORN_PED_COOLDOWN, SKIM_LOOK } from './hornreact.js';
 import { dayState } from './daynight.js';
-import { FLAGS } from './devflags.js';
+import { FLAGS, perfOff } from './devflags.js';
 import { voetgangerOpties, stapSlaOver, AbstractPool } from './simlagen.js';
 import { getSimBridge } from './simbridge.js';
-import { wijkProfileAt } from './trafficfleet.js';
+import { simStreekAt } from './streekat.js'; // G46: de streek van de plek (dorp, platteland) voor het aantal wandelaars
 import { hourOf } from './streetlifedata.js';
 import { buildingAt } from './tileplace.js';
 import { groupSpot, crowdPedCap } from './evenementenlive.js';
@@ -56,7 +61,9 @@ export function bikeTheftWaived(v, { race = null, keiDone = false, hadDriver = f
 import { isMissieVoertuig } from './missievoertuig.js';
 import { takeRiderOff } from './bikerider.js'; // een fietser van de fiets slaan (#944)
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
-import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
+import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES, greetOrStare, STARE_S } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
+import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
+import { STARE_LINES } from './reputation.js';
 
 const WANDER_SPEED = 1.3;
 const FLEE_SPEED = 3.6;
@@ -795,14 +802,18 @@ function reactToEvent(ped, ev, world, d) {
 function startWitnessCall(world, ev) {
   if (activeCall || world.wanted > 0) return;
   let best = null, bestD = Infinity;
+  // G40 (besluit eigenaar 11-12): alleen wie het echt ziet belt: binnen bereik, die kant op kijkend bij een stille misdaad, en vrij zicht
+  const range = policeTuning().witnessRange;
   for (const p of world.pedestrians) {
     if (p.isCop || p.state === 'dead' || p === ev.victim || p.state === 'film' || p._vic) continue;
     const d = dist(p.x, p.y, ev.x, ev.y);
-    if (d > WITNESS_RADIUS || d < 4 || d >= bestD) continue;
+    if (d > WITNESS_RADIUS || d < 4 || d >= bestD || !witnessSees(p, ev, { range })) continue;
     if (!lineOfSight(world.map, p.x, p.y, ev.x, ev.y)) continue;
     best = p; bestD = d;
   }
-  if (!best && ev.witness && !ev.witness._vic) best = ev.witness;
+  // de bestuurder die uit zijn auto werd gezet zag het altijd; een voorbijganger bij een geparkeerde auto alleen als hij keek
+  const w0 = ev.witness;
+  if (!best && w0 && !w0._vic && (ev.hadDriver || (witnessSees(w0, ev, { range }) && lineOfSight(world.map, w0.x, w0.y, ev.x, ev.y)))) best = w0;
   if (!best) return;
   releaseFromScene(best);
   setState(best, 'call', world.time + CALL_MIN + Math.random() * (CALL_MAX - CALL_MIN), 'call');
@@ -943,10 +954,21 @@ function greetWalkingPlayer(world) {
   if (!pl || pl.inVehicle) return;
   const view = { x: pl.x, y: pl.y, speed: Math.hypot(pl.vx || 0, pl.vy || 0), inVehicle: pl.inVehicle };
   const armed = isRangedWeapon(world.weapon) && !!world.input.mouse.down;
+  // G38: je reputatie (reputationlive.js): een goede naam geeft vaker een groet, een slechte laat mensen stilstaan en je nakijken
+  let rep = { greetMul: 1, stare: 0 };
+  try { rep = { greetMul: greetFactorNow(), stare: stareChanceNow() }; } catch (e) { devWarn('g38', e); /* zonder reputatie: groeten zoals vroeger */ }
   for (const p of world.pedestrians) {
-    if (!canGreet(greetState, world.time, p, view, { wanted: world.wanted, armed, roll: Math.random() })) continue;
-    const o = greetOutcome(world.time, Math.random(), Math.random());
+    if (!canGreet(greetState, world.time, p, view, { wanted: world.wanted, armed, roll: 0 })) continue;
+    const kind = greetOrStare(Math.random(), rep);
+    if (!kind) continue;
     markGreeted(greetState, p, world.time);
+    if (kind === 'nakijken') {
+      setState(p, 'gawk', world.time + STARE_S, null);
+      p.fleeFrom = pl;   // gawk draait de passant naar de speler toe, ook als die doorloopt
+      if (Math.random() < 0.5) say(p, world, STARE_LINES[Math.floor(Math.random() * STARE_LINES.length)], 2.2, null);
+      break;
+    }
+    const o = greetOutcome(world.time, Math.random(), Math.random());
     p.greetUntil = o.until;
     if (o.line) say(p, world, o.line, 2.2, null);
     break;
@@ -994,8 +1016,50 @@ const POP_DAY = 36;
 const POP_NIGHT_OUT = 20;
 const POP_NIGHT_CENTRE = 30;
 const NIGHTLIFE_EXTRA = 18;
+const VENUE_PEDS_MAX = 14; // G44: zoveel mensen hooguit bij kroegen, snackbars en kerken rond de speler (bij volle fps)
 const rclock = { hour: 14, weekday: 3, wet: 0 };
 let popTimer = 0;
+
+// Volk bij open zaken (G44, #1499, venuelife.js): 's avonds groepjes voor de kroegen (overal, ook in de dorpen), na sluitingstijd een rij
+// bij de snackbar en overdag een paar mensen bij de open kerk (zondagochtend na de dienst meer). Een groepje staat er 2 tot 4 minuten.
+// 's Nachts zijn het uitgaansmensen (nightlife: buiten het wandelaarsbudget, met een eigen plafond via scaledTarget, dus minder bij lage
+// fps); overdag tellen ze als staand groepje mee in het gewone aantal wandelaars (dayGroup). Samen spelen: van de wereld van de gastheer.
+const CHURCHES = HERKENNINGSPUNTEN.filter((p) => p.soort === 'church'); // geen kapellen: daar zijn ook rouwkapellen bij
+const venueBuf = [];
+function venueCandidates(x, y) {
+  const out = zakenBinnen(x, y, VENUE_MAX_M, venueBuf).filter((z) => z.soort === 'cafe' || z.soort === 'snack');
+  for (const c of CHURCHES) if (Math.abs(c.x - x) < VENUE_MAX_M && Math.abs(c.y - y) < VENUE_MAX_M) out.push({ x: c.x, y: c.y, soort: 'kerk' });
+  return out;
+}
+function spawnVenueGroup(world, night) {
+  if (perfOff('levendig')) return 0; // ?perfoff=levendig: uit voor de A/B-meting
+  const { map } = world;
+  const player = hoofdspeler(world);
+  const targets = venueTargets(venueCandidates(player.x, player.y), player, rclock.hour, rclock.weekday, rclock.wet);
+  for (const t of targets) {
+    // niet twee groepjes voor dezelfde deur
+    if (world.pedestrians.some((p) => p.venueGroup && dist(p.x, p.y, t.c.x, t.c.y) < 16)) continue;
+    const kerk = t.c.soort === 'kerk';
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const a = Math.random() * Math.PI * 2, r = kerk ? 9 + Math.random() * 12 : 3 + Math.random() * 9;
+      const cx = t.c.x + Math.cos(a) * r, cy = t.c.y + Math.sin(a) * r;
+      if (isInsideBuilding(map, cx, cy) || isInWater(map, cx, cy) || isOnRoad(map, cx, cy, 0.5)) continue;
+      if (!isSpawnHidden(world, cx, cy)) continue;
+      const n = groupSize(t.crowd, Math.random());
+      const until = world.time + 120 + Math.random() * 120;
+      for (let k = 0; k < n; k++) {
+        const ang = (k / n) * Math.PI * 2;
+        const ped = new Pedestrian(cx + Math.cos(ang) * 0.8, cy + Math.sin(ang) * 0.8, ang + Math.PI);
+        ped.anchor = { x: cx, y: cy, r: 2.2 };
+        ped.venueGroup = until;
+        if (night) ped.nightlife = true; else ped.dayGroup = until;
+        world.pedestrians.push(ped);
+      }
+      return n;
+    }
+  }
+  return 0;
+}
 
 function hotspotNear(x, y) {
   return NIGHT_HOTSPOTS.find((h) => dist(x, y, h.x, h.y) < h.r + 60) || null;
@@ -1096,9 +1160,11 @@ function managePopulation(world, focus = null, n = 1) {
   const night = dayState(world).isNight;
   const inCentre = dist(player.x, player.y, CITY_CENTRE.x, CITY_CENTRE.y) < CITY_CENTRE.r;
   const hot = night && hotspotNear(player.x, player.y);
-  let walkers = 0, nightlife = 0, dayGroup = 0;
+  let walkers = 0, nightlife = 0, dayGroup = 0, venuePeds = 0;
   for (const p of world.pedestrians) {
     if (p.dayGroup && (world.time > p.dayGroup || night)) { p.dayGroup = 0; p.anchor = null; }   // het groepje gaat uiteen
+    if (p.venueGroup && (world.time > p.venueGroup || !p.anchor)) { p.venueGroup = 0; p.anchor = null; if (p.nightlife) p.nightlife = false; } // G44: het groepje bij de zaak gaat verder
+    if (p.venueGroup) venuePeds++;
     if (p.isCop || p.scene || p.state === 'dead') continue;
     if (dist(p.x, p.y, player.x, player.y) > 150) continue;
     if (p.nightlife) nightlife++;
@@ -1106,7 +1172,9 @@ function managePopulation(world, focus = null, n = 1) {
     if (p.dayGroup) dayGroup++;
   }
   // simlagen (issue #18): doel per streek en tijd van de dag uit simlagen.js
-  const desired = Math.round(aandeel(n) * scaledTarget(FLAGS.simlagen ? voetgangerOpties(wijkProfileAt(world.map, player.x, player.y).key, hourOf(world), world.weather && world.weather.wet).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
+  // G46: buiten de stad de streek van de plek (streekat.js): een dorp of de polder heeft minder wandelaars dan een woonwijk
+  const sa = FLAGS.simlagen ? simStreekAt(world.map, player.x, player.y) : null;
+  const desired = Math.round(aandeel(n) * scaledTarget(sa ? voetgangerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, perfOff('levendig') ? null : sa.streek).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
   spawnBudget = Math.max(0, desired - walkers);
 
   if (walkers > desired + 3) {
@@ -1137,6 +1205,8 @@ function managePopulation(world, focus = null, n = 1) {
   if (hot && nightlife < Math.round(NIGHTLIFE_EXTRA * Math.max(0.3, nightlifeScale(rclock.hour, rclock.weekday)))) spawnNightGroup(world);
   // staande groepjes overdag, een deel van de wandelaars (dailyrhythm.js dayGroupShare)
   if (!night && dayGroup + 2 <= Math.round(desired * dayGroupShare(rclock.hour, rclock.weekday, rclock.wet))) spawnDayGroup(world);
+  // G44: volk bij open zaken, met een eigen plafond dat bij lage fps meeschaalt (scaledTarget); overdag binnen het wandelaarsbudget
+  else if (venuePeds + 2 <= Math.round(aandeel(n) * scaledTarget(VENUE_PEDS_MAX)) && (night || walkers < desired + 2)) spawnVenueGroup(world, night);
   if (world.eventsNow && world.eventsNow.length) {
     let inEvent = 0;
     for (const p of world.pedestrians) if (p.eventCrowd && p.state !== 'dead') inEvent++;

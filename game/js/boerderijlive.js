@@ -195,11 +195,14 @@ export function rondAf(w, taak, fractie, { vrij = false } = {}) {
 }
 
 // De lading is bij de afnemer: verkopen met de loonfactor van Landbouw. Geeft het uitbetaalde bedrag terug.
-export function leverAf(w, kwaliteit) {
+// groepsn (G29, #1460): zoveel spelers deden de boerderijbijbaan samen; de opbrengst gaat met 1+1=3 omhoog, net als bij leverLading.
+export function leverAf(w, kwaliteit, { groepsn = 1 } = {}) {
   const b = getBoerderij();
   const r = B.lever(b, kwaliteit);
   if (!(r.kg > 0)) return { ...r, betaald: 0 };
-  const betaald = loopbaanVerdien(w, VAK, r.bedrag, { xp: 14, n: 1, uniek: r.gewas, rubriek: 'Overig inkomsten' });
+  const basis = metGroepsbonus(r.bedrag, groepsn);
+  const betaald = loopbaanVerdien(w, VAK, basis, { xp: 14, n: 1, uniek: r.gewas, rubriek: 'Overig inkomsten' });
+  if (basis > r.bedrag) { B.boek(b, { omzet: basis - r.bedrag }); b.totaal.omzet += basis - r.bedrag; }
   const contract = verwerkLevering(w, b, r);
   markeer();
   return { ...r, betaald, contract };

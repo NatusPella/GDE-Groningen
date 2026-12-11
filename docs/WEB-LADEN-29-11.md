@@ -32,3 +32,28 @@ Eerste bezoek, 1,6 Mbit/s: 13,8 MB (was 16,2; JavaScript 6,07 MB, was 8,48), 1.8
 - Tegels (range-aanvragen) worden door de service worker niet gecachet: ook een tweede bezoek haalt 7 MB kaartdelen op. Voorstel: de worker laat `.gdp`-ranges als 200-vermelding met eigen sleutel opslaan (een 206 kan niet in de Cache API).
 - Het tweede bezoek na het opwarmen is niet netjes gemeten (alleen het aantal vermeldingen); een echte telefoon, Safari en Pages zelf ook niet.
 - Audio laadt al per clip bij gebruik (geen filmmuziek voor het menu): niets aan veranderd.
+
+## Vervolg 11-12 (G27): tweede bezoek en de keuze bundelen (#1428, #1072)
+
+**Kaartdelen in de cache.** `web/sw.js` bewaart nu elke range van een `.gdp` als 200 van precies die lengte onder een eigen
+sleutel (`?gde-range=a-b`); `tilestore.js` neemt een 200 van de gevraagde lengte als het stuk. Een tweede bezoek haalt de
+7,2 tot 7,5 MB kaartdelen van de stad dan uit de cache in plaats van van het net. Een nieuwe bouw heeft een nieuwe cache, dus
+een treffer is altijd van dezelfde bouw. Test: `scripts/web_sw_range_test.mjs` (de echte `sw.js` in een vm). Niet bekeken in
+een echte browser (er is geen web-dist gebouwd: de Opus-cache van deze worktree was leeg, 7.000 clips opnieuw coderen).
+
+**Bundelen: niet voor 0.70.** De rem op een eerste bezoek is het aantal bytes, niet het aantal verzoeken:
+- 13,8 MB tot het menu is op 1,6 Mbit/s al ca. 69 s pure overdracht; de gemeten 110 s zit daar met de opbouw (17 s) en de
+  HTTP/1.1-latentie van onze testserver bovenop.
+- GitHub Pages praat HTTP/2: alle ca. 1.850 verzoeken van de preloadgolf gaan tegelijk over één verbinding. Wat een verzoek
+  dan nog kost, is zijn kop (HPACK, ca. 150 B heen en terug): ca. 0,3 MB, 1 tot 2 s op 1,6 Mbit/s, plus twee rondes voor de
+  golf zelf (elke module heeft een `modulepreload`-hint, #657, #757). Bundelen wint op Pages dus naar schatting 2 tot 4 s
+  van de ca. 110 s.
+- Lokaal is dat niet te meten: de drosseling van Chrome (CDP) telt de vertraging per verzoek, ook op HTTP/2, en zou bundelen
+  dus te gunstig laten lijken. Een echte meting vraagt Pages zelf of een TCP-shaper.
+- Bundelen breekt `import.meta.url` (26 modules), 4 workers en 72 dynamische `import()`-aanroepen, en raakt het
+  streaming-pad dat Electron en web delen (AGENTS.md). Dat is duur terug te draaien.
+
+**Wat wel helpt, op volgorde van winst:** (1) menu eerst, de rest van de stad na de klik (de boot, kosten L, ca. 7 MB minder
+voor het menu); (2) namen inkorten bij het bouwen (een minifier per bestand, zonder bundelen: `import.meta.url` blijft heel;
+schatting 6,1 naar ca. 4 MB gzip) — vraagt een bouwafhankelijkheid (esbuild of terser), dus een keuze voor de tech-stack;
+(3) het tweede bezoek (hierboven, gedaan). Het voorstel voor een ADR staat in #1428.

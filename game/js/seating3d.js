@@ -3,7 +3,7 @@ import { seatPose, SEAT_CONTACT, SEAT_CAR, blendSeatPose, standBehindPose, supPo
 import { boatSeats, boatCrewCount, boatKind } from './boattypes.js';
 import { busInterieur, midibusInterieur, coopPlek, VLOER } from './businterieur.js';
 import { WATER_Y } from './util.js';
-import { tractorCab } from './models3d_vehicles.js';
+import { tractorCab, motorbikeRide } from './models3d_vehicles.js';
 import { bikeStijlNaam, bikeHipX, bikeHipY, bikeSaddleTop, bikeGripSpec, bikeBack, BIKE_BB } from './vehicle_bike.js';
 import { stepGripSpec, mopedGripSpec } from './vehicle_scooter.js';
 import { seatModular, modularSeatContact } from './modularpeople.js';
@@ -276,10 +276,15 @@ const HORSE_BUDDY_POSE = { recline: -0.1, footX: 0.08, footY: -0.72, splay: 0.6,
 // The rider's own figure: origin (feet) height, not a seat top.
 function bikeRiderSeat(v) {
   if (v._mount === 'horse') return { x: -0.08, z: 0, y: HORSE_SADDLE_TOP, face: 0, pose: HORSE_POSE, horse: true };
-  if (v.isScooter && v.model.motorbike) return { x: -0.3, z: 0, y: 0.82 - PERSON_RIG.HIP_Y, face: 0, stand: true, rider: true };
+  // een motor of schakelbrommer: y is voor het eigen model; de modulaire mens zit op het echte zadel, de handen aan de grepen, de voeten
+  // op de steunen en de knieen om de tank (models3d_vehicles.js MOTO_SPEC ride, #1418)
+  if (v.isScooter && (v.model.motorbike || v.model.geared)) {
+    const r = motorbikeRide(v.model), y = (v.model.motorbike ? 0.82 : 0.8) - PERSON_RIG.HIP_Y;
+    if (r) return { x: r.x, z: 0, y, face: 0, stand: true, rider: true, saddle: r.saddle, grip: r.grip, feet: r.feet, back: r.back, kneeOut: r.kneeOut };
+    return { x: v.model.motorbike ? -0.3 : -0.22, z: 0, y, face: 0, stand: true, rider: true };
+  }
   // saddle: de bovenkant van het zadel (modulaire mens); grip: het midden van de handvatten; feet/bb: waar de voeten staan (24-11)
   if (v.isScooter && v.model.moped && !v.model.geared) return { x: -0.2, z: 0, y: 0.865 - PERSON_RIG.HIP_Y, face: 0, stand: true, rider: true, saddle: 0.8, grip: mopedGripSpec(), feet: { x: 0.15, y: 0.37, z: 0.13 } };
-  if (v.isScooter && v.model.moped) return { x: -0.22, z: 0, y: 0.8 - PERSON_RIG.HIP_Y, face: 0, stand: true, rider: true };
   if (v.isScooter) return { x: 0.06, z: 0, y: 0.155, face: 0, stand: true, grip: stepGripSpec() };
   if (v.model.cargo) return { x: -0.68, z: 0, y: 1.065 - PERSON_RIG.HIP_Y, face: 0, stand: true, rider: true, saddle: 1.0, back: 0.3, grip: { x: -0.4, y: 1.08, z: 0.26, px: -0.28 }, bb: { x: -0.45, y: 0.3, z: 0.11 } };
   const stijl = bikeStijlNaam(v.model);
@@ -328,6 +333,7 @@ function vehicleQuat(vehMesh, v, out) {
 
 // De fietser van een fiets in het verkeer of op straat (#1337): een modulaire mens die op het zadel zit, met de handen aan het stuur en de
 // voeten op de trappers die met de snelheid meedraaien (seatModular), zoals de speler op zijn eigen fiets. Zonder dit stonden de benen stil.
+// Een motorrijder of brommerrijder net zo, met de voeten op de steunen (#1418).
 // Geeft true als de fietser is gezet. Een procedurele fietser (legL/legR) trapt via updateVehicleWheelSpin (riderLegs).
 export function syncBikeRiderPedals(mesh, v, t = 0) {
   const ud = mesh.userData;
@@ -336,7 +342,7 @@ export function syncBikeRiderPedals(mesh, v, t = 0) {
     rider = ud.npcRider;
     if (!rider || rider.parent !== mesh) rider = ud.npcRider = mesh.children.find((c) => c.userData && c.userData.qRig) || null;
   }
-  if (!rider || !rider.userData.qRig || !rider.visible || rider.parent !== mesh || !v || !v.isBike) return false;
+  if (!rider || !rider.userData.qRig || !rider.visible || rider.parent !== mesh || !v || !(v.isBike || (v.isScooter && (v.model.motorbike || v.model.moped)))) return false;
   ud.vehicleRef = v;
   placeSeatedLocal(rider, vehicleSeat(v, true), t);
   return true;

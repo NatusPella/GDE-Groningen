@@ -8,7 +8,7 @@
 //
 // Samen spelen: puur lokaal, per speler berekend uit de scènetoestand; een gast ziet dezelfde scène dezelfde plekken.
 import * as THREE from 'three';
-import { modularReach, modularHoldPose, modularHandPoint } from './modularpeople.js';
+import { modularReach, modularHoldPose, modularHandPoint, setModularGrip } from './modularpeople.js';
 
 // Hoe een soort wordt vastgehouden:
 //   hang  één hand langs het lijf aan een hengsel of bovenrand (tas, koffer, jas)
@@ -26,7 +26,7 @@ const STYLES = {
 export const GRIP = {
   tas: { style: 'hang' }, koffer: { style: 'hang' }, aktetas: { style: 'hang' }, jas: { style: 'two' }, hesjes: { style: 'hang' },
   deken: { style: 'two' },
-  doos: { style: 'two' }, krat: { style: 'two' }, bal: { style: 'two' }, pan: { style: 'two' }, vuurwerk: { style: 'two' }, koelbox: { style: 'two' },
+  doos: { style: 'two' }, krat: { style: 'two' }, bal: { style: 'two' }, pan: { style: 'two' }, soepketel: { style: 'two' }, vuurwerk: { style: 'two' }, koelbox: { style: 'two' },
   vetvat: { style: 'two' }, broodtrommel: { style: 'two' }, radio: { style: 'two' }, dienblad: { style: 'two' }, matras: { style: 'two' },
   klembord: { style: 'read' }, briefje: { style: 'read' }, map: { style: 'read' }, kaart: { style: 'read', lift: 0.02 }, tablet: { style: 'read' },
   fotolijst: { style: 'read' }, bierviltje: { style: 'read' }, sticker: { style: 'read' },
@@ -135,6 +135,9 @@ export function applyCarry(actor, prop, kind, yaw, { seated = false, forearm = 0
   }
   actor.updateMatrixWorld(true);
   if (ud && ud.qRig) {
+    // #1403: de hand die het voorwerp vasthoudt sluit zich (de grijpvariant van de vingers); twee handen tegen de zijkanten van een doos blijven open
+    ud.qCarryGrip = plan.style === 'two' ? null : plan.hands[0].side;
+    setModularGrip(actor, ud.qCarryGrip || false);
     if (plan.style === 'two') modularHoldPose(actor, 'low', 1, [plan.hands[0].at[0], plan.hands[0].at[1], plan.hands[0].at[2]]);
     else modularReach(actor, plan.hands[0].side, plan.hands[0].at, 1);
     actor.updateMatrixWorld(true);

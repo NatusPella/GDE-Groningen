@@ -78,15 +78,11 @@ export const STYLES = {
   Hete_Eierbal_Polka_Tweede_Versie: ['volks'],
   Groninger_Storm: ['metal'],
   Groninger_Storm_Tweede_Versie: ['metal'],
-  // kustpop voor Radio Noordkust (30-11), met zang; de Moi Grunn-takes zijn gewone G-Music
+  // kustpop voor Radio Noordkust (30-11), met zang. De vier Moi Grunn-takes staan niet op de radio: Moi Grunn is de themesong (eigenaar, 11-12).
   Moi_op_de_dijk: ['kust'],
   Windkracht_zeven: ['kust'],
   Slik_en_zonnebril: ['kust'],
   Zomer_op_het_wad: ['kust'],
-  Moi_Grunn_Stoere_Versie: ['hiphop'],
-  Moi_Grunn_Zanghaak: ['pop'],
-  Moi_Grunn_Motief: ['pop'],
-  Moi_Grunn_Trailerversie: ['pop'],
 };
 
 // De zenders. `schedule`: volgt het dagprogramma van G-Music (musicpick.js PROGRAMMES); anders heeft de zender één eigen `programme`.

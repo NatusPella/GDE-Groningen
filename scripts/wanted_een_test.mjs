@@ -17,7 +17,7 @@ ok(wantedPhase({ wanted: 0 }) === 'rustig' && wantedPhase({ wanted: 2, police: {
 // de zichtbaarheid: nooit een lege rij, in geen enkele stand
 for (const mode of ['minimaal', 'slim', 'alles']) {
   ok(!decideHud({ mode, wanted: 0, wantedAgo: 1 }).show.stars, `geen lege sterrenrij bij 0 (${mode})`);
-  ok(decideHud({ mode, wanted: 1 }).show.stars, `sterren bij 1 ster (${mode})`);
+  ok(decideHud({ mode, wanted: 1, wantedAgo: 1 }).show.stars, `sterren bij 1 ster (${mode})`);
 }
 
 // de kaart "Weg uit beeld / Vrij": kort statuskaartje zonder eigen sterren
