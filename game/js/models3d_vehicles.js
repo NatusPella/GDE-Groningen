@@ -2859,6 +2859,15 @@ function helmetGeometry(color) {
 }
 
 // A full-face helmet on a rider's head bone (models3d_people), replacing any earlier one.
+// de speler op een motor of schakelbrommer draagt een helm, op elk ander voertuig niet (scene3d.js syncPlayerRider, #1418)
+export function syncRiderHelmet(rider, pv) {
+  const ud = rider && rider.userData;
+  if (!ud) return;
+  const helm = pv.isScooter && (pv.model.motorbike || pv.model.geared);
+  if (helm && !ud.helmet) attachHelmet(rider, pv.model.motorbike === 'sport' ? 0xe8e6e0 : pv.model.geared ? 0xd8c8a0 : 0x1c1c1e);
+  else if (!helm && ud.helmet) { ud.head.remove(ud.helmet); ud.helmet = null; }
+}
+
 export function attachHelmet(rider, color = 0xe8e6e0) {
   const head = rider && rider.userData && rider.userData.head;
   if (!head) return null;

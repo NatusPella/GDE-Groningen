@@ -24,7 +24,7 @@ const _segA = new THREE.Vector3();
 const _segB = new THREE.Vector3();
 import { buildBuildingMesh, setBuildingMap, setNightFactor, setPartsInUse, ownBuildingModel } from './models3d_buildings.js';
 import { updateDiscoLamp } from './discolight.js';
-import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, syncPoliceMount, riderSeatFor, attachHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
+import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, syncPoliceMount, riderSeatFor, attachHelmet, syncRiderHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
 import { bikeStijlNaam, bikeHipX, bikeHipY } from './vehicle_bike.js';
 import {
   buildVehicleImpactSparkMesh3D, updateVehicleImpactSparkMesh3D,
@@ -852,10 +852,7 @@ function syncPlayerRider(pv, pvMesh, hide, t = 0) {  const want = pv && (pv.isBi
     // spelerfase (?mensen=q3): de modulaire mens zit op het zadel met de rijclip, handen aan het stuur en voeten bij de trappers
     // (seating3d.js placeSeatedLocal); de ingebouwde procedurele fietser van het model wordt verborgen, zoals hieronder
     pvMesh.userData.vehicleRef = pv;   // snelheid voor de trappers (seating3d.js wheelCtx)
-    // een motor of schakelbrommer: met helm, op maat van het modulaire hoofd (models3d_vehicles.js attachHelmet, #1418)
-    const helm = pv.isScooter && (pv.model.motorbike || pv.model.geared);
-    if (helm && !ud.helmet) attachHelmet(playerRider, pv.model.motorbike === 'sport' ? 0xe8e6e0 : pv.model.geared ? 0xd8c8a0 : 0x1c1c1e);
-    else if (!helm && ud.helmet) { ud.head.remove(ud.helmet); ud.helmet = null; }
+    syncRiderHelmet(playerRider, pv); // motor of schakelbrommer: helm op het modulaire hoofd (#1418)
     placeSeatedLocal(playerRider, vehicleSeat(pv, true), t);
     const figQ = pvMesh.userData.riderFig || pvMesh.children.find((c) => c !== playerRider && c.userData && (c.userData.legL || c.userData.qRig));
     if (figQ && figQ !== playerRider) figQ.visible = false;
