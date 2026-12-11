@@ -43,14 +43,20 @@ await sleep(2000);
 const lazyPools = () => [...MD.drawHub.pools.values()].filter((q) => q.material && q.material.userData && q.material.userData.interiorCutOnDemand);
 const stand = (pre) => {
   const pools = lazyPools();
-  let snede = 0, zonder = 0, nieuw = 0, geen = 0;
+  let snede = 0, zonder = 0, nieuw = 0, geen = 0, tweeling = 0, tweelingKlaar = 0;
+  const vreemd = [];
   for (const q of pools) {
     const prog = r.properties.get(q.material).currentProgram;
+    const tw = IC.cutTwinOf(q.material);
+    const twProgs = tw && r.properties.get(tw).programs ? [...r.properties.get(tw).programs.values()] : [];
+    if (twProgs.length) tweelingKlaar++;
     if (!prog) { geen++; continue; }
     if (/intcut-straat-uit/.test(prog.cacheKey)) zonder++; else if (/intcut-straat\|/.test(prog.cacheKey)) snede++;
+    if (twProgs.includes(prog)) tweeling++;
+    else if (IC.floorCutLive() && vreemd.length < 3) vreemd.push({ cur: prog.cacheKey.slice(-160), twin: twProgs.map((t) => t.cacheKey.slice(-160)) });
     if (pre && !pre.has(prog)) nieuw++;
   }
-  return { live: IC.floorCutLive(), pools: pools.length, zonderSnede: zonder, metSnede: snede, geenProgramma: geen, nietVooraf: pre ? nieuw : undefined, programmas: r.info.programs.length };
+  return { live: IC.floorCutLive(), pools: pools.length, zonderSnede: zonder, metSnede: snede, geenProgramma: geen, tweelingOpgewarmd: tweelingKlaar, tekentTweelingProgramma: tweeling, vreemd, nietVooraf: pre ? nieuw : undefined, programmas: r.info.programs.length };
 };
 // frametijden tot `ms` na nu
 const frames = (ms) => new Promise((res) => {

@@ -27,6 +27,8 @@ const flag = (k) => process.argv.includes(`--${k}`);
 const variants = process.argv.filter((v) => v.startsWith('--variant=')).map((v) => { const s = v.slice(10), i = s.indexOf('='), [dir, flags = ''] = s.slice(i + 1).split('::'); return { name: s.slice(0, i), dir: path.resolve(dir), flags }; });
 if (variants.length < 1) { console.error('gebruik: node scripts/perf/fpslaad.mjs --variant=<naam>=<gamemap> --variant=<naam>=<gamemap> [...]'); process.exit(2); }
 for (const v of variants) if (!fs.existsSync(path.join(v.dir, 'index.html'))) { console.error(`geen gestagede game in ${v.dir}`); process.exit(2); }
+// G20 (#1460): de meetbestanden gaan soms de repo in: geen thuispad (de gebruikersnaam) en geen machinenaam erin, alleen paden relatief aan de repo
+const repoPath = (p) => { const rel = path.relative(ROOT, p); return path.isAbsolute(rel) || rel.startsWith('..') ? '<buiten-repo>/' + p.split(/[\\/]+/).slice(-4).filter((s) => s.toLowerCase() !== path.basename(os.homedir()).toLowerCase()).join('/') : '<repo>/' + rel.split(path.sep).join('/'); };
 const ROUNDS = Number(arg('rounds', 3));
 const DUR = Number(arg('dur', 15000));
 const OUT = path.resolve(arg('out', path.join(ROOT, '.scr', 'fpslaad')));
@@ -110,7 +112,7 @@ for (let k = 0; k < ROUNDS; k++) {
     } catch (e) { /* geen log */ }
     let data = null;
     try { data = JSON.parse(line); } catch (e) { data = { error: 'geen resultaat' }; }
-    const run = { round: k, variant: v.name, dir: v.dir, wallS: Math.round((Date.now() - t0) / 1000), before, after: { cpu: await cpuBusy() }, exit: res && res.code, ...data };
+    const run = { round: k, variant: v.name, dir: repoPath(v.dir), wallS: Math.round((Date.now() - t0) / 1000), before, after: { cpu: await cpuBusy() }, exit: res && res.code, ...data };
     fs.writeFileSync(path.join(OUT, 'runs', `${tag}.json`), JSON.stringify(run, null, 1));
     runs.push(run);
     const ph = Object.entries(run.phases || {}).map(([n, x]) => (x.error ? `${n} FOUT ${x.error}` : `${n} ${(1000 / x.avg).toFixed(1)}/${(1000 / x.p95).toFixed(1)} fps`)).join(', ');
@@ -123,7 +125,7 @@ releaseAll();
 const names = variants.map((v) => v.name);
 const sum = summarize(runs, names);
 const reg = regressions(sum);
-fs.writeFileSync(path.join(OUT, 'fpslaad.json'), JSON.stringify({ datum: new Date().toISOString(), varianten: variants, rounds: ROUNDS, dur: DUR, preset: PRESET, machine: { cpu: os.cpus()[0].model, cpus: os.cpus().length, memGB: Math.round(os.totalmem() / 2 ** 30), host: os.hostname() }, summary: sum, regressions: reg, runs }, null, 1));
+fs.writeFileSync(path.join(OUT, 'fpslaad.json'), JSON.stringify({ datum: new Date().toISOString(), varianten: variants.map((v) => ({ ...v, dir: repoPath(v.dir) })), rounds: ROUNDS, dur: DUR, preset: PRESET, machine: { cpu: os.cpus()[0].model, cpus: os.cpus().length, memGB: Math.round(os.totalmem() / 2 ** 30) }, summary: sum, regressions: reg, runs }, null, 1));
 console.log('\nmediaan per variant (fps gem / p5 / p1, piek ms, >50 ms, hoofdthread ms per beeld)');
 for (const n of names) {
   const b = sum.byVar[n];
