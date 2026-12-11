@@ -42,6 +42,7 @@ export const MEDAILLE_BRON = {
   penalty: { t: [2, 3, 5], lower: false, fmt: goals, std: ['2 doelpunten', '3 doelpunten', '5 doelpunten'], max: 5 },
   voetbal: { fixed: ['Winst', 'Winst met de nul', 'Winst met een hattrick'], lower: false, fmt: (v) => String(v), std: ['Winst', 'Winst met de nul', 'Winst met een hattrick'] }, // de eisen zijn de wedstrijduitslag; de stand verandert de tegenstander, niet de eis
   skatepark: { t: [1200, 3200, 6500], lower: false, fmt: punten, std: ['1.200 punten', '3.200 punten', '6.500 punten'] },
+  skatefiets: { t: [150, 350, 650], lower: false, fmt: punten, std: ['150 punten', '350 punten', '650 punten'] }, // G42: de fietsronde (skatefietsrules.js MEDAL_AT)
   pannenkoek: { t: [400, 700, 1000], lower: false, fmt: punten, std: ['400 punten', '700 punten', '1.000 punten'] },
   waterski: { t: [650, 1300, 2200], lower: false, fmt: punten, std: ['650 punten', '1.300 punten', '2.200 punten'] },
   zwembad: { t: [100, 76, 64], lower: true, fmt: tijd, std: ['binnen 1:40', 'binnen 1:16', 'binnen 1:04'] },

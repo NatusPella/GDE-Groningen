@@ -224,6 +224,7 @@ export const STAT_VAK = {
   penaltySeries: { vak: 'buiten', xp: 12, n: 1, premie: 10 },
   footballMatches: { vak: 'buiten', xp: 14, n: 1, premie: 10 },
   skiRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10, premieBijMedaille: true },
+  skatefietsRuns: { vak: 'buiten', xp: 8, n: 1 }, // G42: de fietsronde in het skatepark, alleen een ronde met punten (skatefiets.js); geen premie
   klimTops: { vak: 'buiten', xp: 15, n: 1, premie: 15 },
   zwemRuns: { vak: 'buiten', xp: 8, n: 1 },
   wandelingen: { vak: 'buiten', xp: 8, n: 1 },
