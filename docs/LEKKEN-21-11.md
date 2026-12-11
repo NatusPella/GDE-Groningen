@@ -96,3 +96,13 @@ Uitkomst op de 774 gewijzigde modules sinds v0.64.0: 76 treffers. Gelezen en beo
 | `countrymodels.js`, `countrylife.js`, `nightlights3d.js`, `flavour3d.js`, `bushalte.js` | modelbouw die een keer draait en in een cache of instanced mesh blijft | geen |
 
 Niet bekeken: of dit in het echt de geometrieteller vlak houdt (Electron, zie "Nog te meten in Electron", punt 5 en 3; de duivenmodus en de heli-ronde herhalen).
+
+## Electron-soak 11-12 (#1065, G25)
+
+Eerste echte soak in Electron (`leak_soak.mjs`, stage van origin/main 83cdc0d69, drukke machine: CPU 80 tot 100 % vóór de run). Drie runs: 12 min, 8 min met telling, 30 min met telling (`PERF_DIAG=1`, nieuw: geometrieen buiten de scene per maakplek). Samenvatting van de 30 minuten in `docs/kwaliteit-0.70/fase2/G25/lek-soak-30min-11-12.json`.
+
+- **Vlak:** heap (-1,4 % per 10 min, na GC), programma's, DOM-knopen, luisteraars, timers, scene-knopen, materialen. 30 keer pauzemenu, kaart, missie starten en stoppen en een Samen-spelen-proefgast zonder mislukking.
+- **Stijgt, maar remt af:** `renderer.info.memory.geometries` 2.899 naar 5.151; per 10 metingen +1.627, +733, +550. Texturen 300 naar 340.
+- **Waar de groei zit** (geometrieen op de GPU die niet in de scene hangen, meting 3 naar 30): de koude wegcache (lint 32 naar 348, stoep 30 naar 328, markering 0 naar 154, randen en kunstwerken), de gebouwdelen (ca. 210 naar 280 per soort; de cache staat de hele run op 800/800 en ruimt op) en de kademuren (73 naar 155, `coldWater` tot 80 waterstukken). Alle drie zijn begrensde caches (`ROAD_CACHE_MAX` 700 wegen met hooguit 3 tot 5 geometrieen, `PART_CACHE_MAX` 800 gebouwen, `WATER_CACHE_MAX` 80); na 30 minuten zit de wegcache op ongeveer 1.200 van de mogelijke 2.100 tot 3.500 geometrieen. Geen maakplek buiten een begrensde cache groeit.
+- **Oordeel:** geen lek gevonden; de "LEK?" van de soak is het vollopen van de wegcache, die na 30 minuten nog niet vol is. Niet bewezen: dat de teller echt vlak wordt (dat vraagt een soak van 60 minuten of een kleinere `ROAD_CACHE_MAX` als proef).
+- Niet gedaan uit de lijst hierboven: punt 3 (voor/na op foot en ring), 5 (minigames herhalen), 6 (heapprofiel), 7 (Samen spelen met echte vensters) en 8 (renderproces herladen).
