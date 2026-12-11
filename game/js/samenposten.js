@@ -65,6 +65,29 @@ export function activeer(st, spelers = []) {
   return st.rollen;
 }
 
+// Een speler die meedoet nadat de groep al aan staat (zijn J kwam later binnen dan die van de anderen, of hij sloot later aan):
+// hij krijgt alsnog een eigen rol. De dichtstbijzijnde open post die geen van de aanwezige spelers al heeft; zijn ze allemaal
+// bezet, dan helpt hij bij de dichtstbijzijnde open post (zoals verdeel). Geeft de nieuwe rol, of null (heeft al een rol, geen open post).
+// speler: { slot, x, y }; aanwezig: de slots die nu meedoen (een rol van wie wegviel houdt zijn post niet bezet).
+export function voegToe(st, speler, aanwezig = null) {
+  if (!st || !st.actief || !speler || !Number.isInteger(speler.slot) || !fin(speler.x) || !fin(speler.y)) return null;
+  if (st.rollen.some((r) => r.slot === speler.slot)) return null;
+  const open = st.posten.map((p, i) => ({ p, i })).filter((q) => !q.p.klaar);
+  if (!open.length) return null;
+  const hier = aanwezig ? new Set(aanwezig) : null;
+  const bezet = new Set(st.rollen.filter((r) => !hier || hier.has(r.slot)).map((r) => r.post));
+  const kies = (lijst) => {
+    let best = null, bd = Infinity;
+    for (const q of lijst) { const d = Math.hypot(speler.x - q.p.x, speler.y - q.p.y); if (d < bd) { bd = d; best = q.i; } }
+    return best;
+  };
+  const vrij = open.filter((q) => !bezet.has(q.i));
+  const rol = { slot: speler.slot, post: kies(vrij.length ? vrij : open) };
+  st.rollen.push(rol);
+  st.rollen.sort((a, b) => a.slot - b.slot);
+  return rol;
+}
+
 // Eén stap van de klok. spelers: [{ slot, x, y, ok }] (ok: telt mee, bijvoorbeeld te voet). Een post met minstens één speler in de kring loopt op;
 // een open post zonder speler zakt. Een klare post blijft klaar. Geeft de gebeurtenissen: { type: 'post', i } per nieuw klare post en
 // één keer { type: 'alles' } als elke post klaar is.

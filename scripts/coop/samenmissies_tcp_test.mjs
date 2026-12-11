@@ -62,6 +62,10 @@ async function ronde(spelers) {
   };
   ververs(world, 0);
   M.initMissions(world);
+  // Sinds 8f7e9a19c (#1485) gooien meel, duiven en karton op de bolwerken (een treffer kost 2 s, op een willekeurig moment, Math.random).
+  // Deze test meet de verdeling over de spelers en de netlaag, niet het ontwijken: zonder die worpen is de vlagtijd vast (zoals
+  // scripts/multiplayer_missionposts_test.mjs), anders hangt de tijdgrens hieronder af van toeval.
+  for (const s of M.getMissionDefs().find((d) => d.label === 'Het proefbeleg').stages) if (s.posten === 'bolwerken') delete s.fireworks;
   const listeners = new Set();
   const core = createCoopCore({ gameDir: path.join(ROOT, 'game'), emit: (k, p) => { for (const f of [...listeners]) f(k, p); }, localIp: '127.0.0.1', upnp: false });
   const api = { send: (id, bytes) => core.send(id, bytes), close: (id) => core.close(id), onEvent: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
@@ -107,8 +111,14 @@ async function ronde(spelers) {
       const van = lijst.map((g) => g.log.events.length);
       ok(M.missionDebug.hervat(world, index(), eerste()), `${spelers}: ${label}`);
       await until(() => lijst.every((g, i) => gebeurt(g, 'meedoen', van[i]).length >= 1), 8000, 'de uitnodiging komt bij elke gast');
-      for (const g of lijst) g.session.sendEvent({ k: 'meedoenantwoord', ja: true });
-      await until(() => lijst.every((g) => (world.coopMeespelers() || []).includes(g.session.slot)), 8000, 'elke gast heeft J gezegd');
+      // De J's komen één voor één binnen, elk pas als de vorige gast zijn rol heeft: de groep gaat aan bij de gastheer en de eerste
+      // gast, wie daarna J zegt krijgt zijn rol als nakomer (voegToe). Zo hangt de verdeling niet af van welk TCP-bericht toevallig
+      // in hetzelfde beeld binnenkomt (G22: op CI kwam een J een beeld later en kreeg die gast nooit een rol).
+      for (const [i, g] of lijst.entries()) {
+        g.session.sendEvent({ k: 'meedoenantwoord', ja: true });
+        await until(() => (world.coopMeespelers() || []).includes(g.session.slot), 8000, 'de gast heeft J gezegd');
+        await until(() => gebeurt(g, 'melding', van[i]).some((b) => /^Jij neemt het .* bolwerk/.test(b.tekst)), 10000, 'rolmelding bij de gast die J zei');
+      }
       return van;
     };
     const van = await begin(guests, 'het proefbeleg begint bij de bolwerken');
@@ -117,6 +127,7 @@ async function ronde(spelers) {
     ok(world.meldingen.some((m) => /^Jij neemt het .* bolwerk/.test(m)), `${spelers}: de gastheer krijgt zijn bolwerk in beeld`);
     const rollen = guests.map((g, i) => gebeurt(g, 'melding', van[i]).find((b) => /Jij neemt/.test(b.tekst)).tekst);
     ok(new Set(rollen).size === gasten, `${spelers}: elke gast een eigen bolwerk (${rollen.join(' | ')})`);
+    ok(guests.every((g, i) => gebeurt(g, 'melding', van[i]).filter((b) => /Jij neemt/.test(b.tekst)).length === 1), `${spelers}: elke gast krijgt zijn rol één keer`);
     // de bolwerken gaan tegelijk: bij drie of vier spelers staan ze in ongeveer een vlag (6 s) allemaal klaar
     const t1 = Date.now();
     if (spelers >= 4) {

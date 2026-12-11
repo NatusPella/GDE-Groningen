@@ -76,7 +76,15 @@ document.addEventListener('click', (e) => V.verhaalClick(e, document.querySelect
 if (q.get('meer')) document.querySelector('[data-vh-meer]')?.click();
 if (q.get('scroll')) { const v = document.querySelector('.vh-viewer'); v.scrollTop = v.scrollHeight; }
 window.__mock = { V, w };
-setTimeout(() => { window.__klaar = true; }, 1200);
+// Klaar is het echte klaar, geen vaste wachttijd (G22: na 1,2 s was op CI een portret soms nog niet getekend, "leeg element:
+// span.vh-pic"). De portretten van de tegels worden in rusttijd getekend (vehiclepreview.js); een tegel is klaar met zijn beeld of,
+// als dat niet lukt, met de beginletter. Daarna de lettertypen en nog één beeld, zodat de meting de echte opmaak ziet.
+const portrettenKlaar = () => [...document.querySelectorAll('[data-pic]')].every((p) => p.querySelector('img, b'));
+while (!portrettenKlaar()) await new Promise((r) => setTimeout(r, 50));
+await document.fonts.ready;
+await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+window.__klaarMs = Math.round(performance.now()); // na hoeveel ms de pagina echt klaar was (diagnose: was 1,2 s genoeg?)
+window.__klaar = true;
 </script>
 </body>
 </html>

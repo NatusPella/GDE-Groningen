@@ -7,7 +7,7 @@
 // overblijvers; wie later aansluit kijkt mee tot de volgende opdracht (coopmeedoen.js).
 // Tests: scripts/samenposten_test.mjs (regels) en scripts/multiplayer_missionposts_test.mjs (de echte missions.js).
 import { opdrachtSpelers, acteur } from './spelersregister.js';
-import { maakPosten, activeer, tik, nogOpen, rolTekst, aantalKlaar } from './samenposten.js';
+import { maakPosten, activeer, voegToe, tik, nogOpen, rolTekst, aantalKlaar } from './samenposten.js';
 
 const fin = (x) => Number.isFinite(x);
 
@@ -44,15 +44,19 @@ export function postenTik(world, def, k, chain, dt, modeOk, S) {
   const reg = opdrachtSpelers(world);
   if (!g.s.actief && reg.length < 2) return null; // alleen: de gewone stappen
   const spelers = reg.map((r) => ({ slot: r.slot, x: r.x, y: r.y, ok: modeOk ? modeOk(acteur(world, r), g.mode) : true }));
+  const meld = (rol) => {
+    const t = rolTekst(g.s, rol);
+    if (!t) return;
+    if (rol.slot === 0) { if (world.addMessage) world.addMessage(t, 6); } else if (world.coopMeld) world.coopMeld(rol.slot, t);
+  };
   if (!g.s.actief) {
     // posten die al voorbij zijn (hervat midden in de groep) staan klaar
     for (const p of g.s.posten) if (p.id < k) { p.klaar = true; p.t = p.time; g.s.n++; }
-    const rollen = activeer(g.s, spelers);
-    for (const rol of rollen) {
-      const t = rolTekst(g.s, rol);
-      if (!t) continue;
-      if (rol.slot === 0) { if (world.addMessage) world.addMessage(t, 6); } else if (world.coopMeld) world.coopMeld(rol.slot, t);
-    }
+    for (const rol of activeer(g.s, spelers)) meld(rol);
+  } else {
+    // wie later J zei (de groep ging al aan zodra de eerste twee meededen) krijgt alsnog een eigen post en zijn melding
+    const aanwezig = spelers.map((s) => s.slot);
+    for (const s of spelers) { const rol = voegToe(g.s, s, aanwezig); if (rol) meld(rol); }
   }
   // de posten waarvan de stap al voorbij is, zijn klaar (de stap telde ze zelf af)
   for (const p of g.s.posten) if (!p.klaar && p.id < k) { p.klaar = true; p.t = p.time; g.s.n++; }
