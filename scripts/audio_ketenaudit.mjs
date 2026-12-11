@@ -10,6 +10,8 @@
 //   werklet     : de motor-werklet geeft true terug, controleert zijn uitvoer op NaN en alloceert niet in process()
 //   stemmen     : de stemlimiet per categorie past in de globale limiet; wat de teller neemt, geeft hij terug
 //   buffers     : de zware buffers worden maar op bekende (init-)plekken gebouwd, niet per frame
+//   kopruimte   : elk G-Music-nummer heeft een true peak van hooguit -1 dBTP (gemeten in het manifest, scripts/audio_gmusic_loudness.mjs
+//                 houdt het manifest gelijk aan de bestanden); kwaliteitsronde 0.70, 45 van de 72 bestanden piekten boven 0 dBTP
 // Gebruik: node scripts/audio_ketenaudit.mjs [--json]    (exit 1 bij een fout)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -287,6 +289,21 @@ export function checkStadion(bestanden, voiceCaps) {
   return f;
 }
 
+// Kopruimte (kwaliteitsronde 0.70, G6): elk G-Music-nummer piekt op hooguit -1 dBTP, zodat de radio geen intersample-overs
+// aanlevert en de limiter niet bij elke luide maat ingrijpt. Bron: de gemeten peak in het manifest (audio_gmusic_loudness.mjs
+// controleert dat die bij de bestanden hoort). Een nummer zonder meting telt ook als fout.
+export const MAX_TRUE_PEAK = -1;
+export function checkKopruimte(tracks, max = MAX_TRUE_PEAK) {
+  const f = [];
+  for (const t of tracks || []) {
+    const file = typeof t === 'string' ? t : t.file;
+    const peak = typeof t === 'string' ? NaN : Number(t.peak);
+    if (!Number.isFinite(peak)) f.push({ check: 'kopruimte', file: 'game/audio/gmusic/' + file, line: 1, msg: 'geen gemeten true peak in het manifest (node scripts/audio_gmusic_loudness.mjs --write)' });
+    else if (peak > max) f.push({ check: 'kopruimte', file: 'game/audio/gmusic/' + file, line: 1, msg: `true peak ${peak} dBTP boven ${max} dBTP: opnieuw masteren (gain omlaag)` });
+  }
+  return f;
+}
+
 // ---- alles aan elkaar ------------------------------------------------------------------------------------------------
 
 export async function auditAlles() {
@@ -312,6 +329,8 @@ export async function auditAlles() {
   const voiceCaps = vc ? vc[1].split(',').map(Number) : [26, 54, 76];
   found.push(...checkStadion(bestanden, voiceCaps));
   found.push(...checkStemmen(sl.CAT_CAPS, sl.capVoor, voiceCaps, sl.createStemTeller));
+  const gm = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'audio', 'gmusic', 'manifest.json'), 'utf8'));
+  found.push(...checkKopruimte(gm.tracks));
   // een verouderde regel in de lijst van blijvende stemmen (functie bestaat niet meer of stopt nu wel) valt ook op
   for (const k of BLIJVENDE_STEMMEN) if (!persistent.gezien.has(k)) found.push({ check: 'blijvend', file: k.split(':')[0], line: 1, msg: `${k} staat in BLIJVENDE_STEMMEN maar komt niet meer voor` });
   return { found, stats: { bestanden: audioFiles, lussen: loops, oscillatoren: oscs } };
