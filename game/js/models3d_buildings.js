@@ -20,6 +20,7 @@ import { poiLayerPlace } from './facilities.js';
 import { woonbootY, WOONBOOT_DIEPTE } from './waterlevels.js';
 import { streetFrontEdge, towardStreetEdge } from './facadefront.js';
 import { storyFacadeOf } from './storyfacades.js';
+import { dsWereld } from './worldpalette.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
 // (x, height, map-y) and is cached per building on b._geo3dParts: the wall
@@ -1614,9 +1615,60 @@ export function buildingLodStyle(b) {
     ring: sanitizeFootprint(b.pts).pts,
     base: archetype === 'houseboat' ? houseboatBaseY(b) : 0,
     depth: pitched ? depth + (b.hm && b.hm > depth + 0.8 ? Math.min(8, b.hm - depth) * 0.6 : 1.5) : depth,
-    wallHex: BRICKS.has(wallHex) ? shade(wallHex, 0.95) : shade(wallHex, 0.9),
-    roofHex: pitched ? shade(roofHex, 0.9) : 0x68686a,
+    ...farLodColors(b, box, archetype, fine, wallHex, roofHex, pitched),
   };
+}
+
+// The far copy's colours (#1460 G10). The far layer (farlod.js) draws a building with one vertex colour for its walls and one for
+// its roof, without textures. Until G10 it took the raw palette colour a shade darker and every flat roof one grey (0x68686a): no
+// design-system blend (dsWereld, which habboMaterial gives every near material) and no flat-roof tone, so in the distance a block
+// turned into grey boxes. Now the far colour is the near material's own: the same hex through dsWereld, times the mean of the
+// texture that material multiplies with (brick, pan tiles, bitumen; linear, read from the textures' own canvases), and a flat roof
+// gets the same one of FLAT_ROOF_TONES that the near mesh picks. The far shader's window grid and facade bands stay on top.
+const TEX_MEAN_FALLBACK = { brick: [0.785, 0.766, 0.743], tile: [0.713, 0.7, 0.67], flat: [0.67, 0.67, 0.67], none: [1, 1, 1] };
+let texMeans = null;
+const srgbToLin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+function canvasMean(img) {
+  try {
+    if (!img || !img.getContext || !img.width) return null;
+    const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
+    let r = 0, g = 0, bl = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r += srgbToLin(d[i]); g += srgbToLin(d[i + 1]); bl += srgbToLin(d[i + 2]); n++; }
+    // (a stub canvas, as in the Node tests, reads back black: then the measured means of the real textures)
+    return n && r > n * 0.2 ? [r / n, g / n, bl / n] : null;
+  } catch { return null; }
+}
+export function textureMeans() {
+  if (!texMeans) {
+    texMeans = {
+      brick: canvasMean(brickTexture.image) || TEX_MEAN_FALLBACK.brick,
+      tile: canvasMean(tileTexture.image) || TEX_MEAN_FALLBACK.tile,
+      flat: canvasMean(flatRoofTexture.image) || TEX_MEAN_FALLBACK.flat,
+      none: TEX_MEAN_FALLBACK.none,
+    };
+  }
+  return texMeans;
+}
+const _farC = new THREE.Color();
+// hex as a near material draws it (dsWereld), times a texture's linear mean -> hex
+export function farTone(hex, mean) {
+  _farC.setHex(dsWereld(hex));
+  _farC.r *= mean[0]; _farC.g *= mean[1]; _farC.b *= mean[2];
+  return _farC.getHex();
+}
+function farLodColors(b, box, archetype, fine, wallHex, roofHex, pitched) {
+  const M = textureMeans();
+  // the near wall: wallMaterial (a brick a shade lighter on the brick texture, the rest plain) or the houseboat's plain wall
+  const wall = archetype !== 'houseboat' && BRICKS.has(wallHex) ? farTone(shade(wallHex, 1.1), M.brick) : farTone(wallHex, M.none);
+  let roof;
+  if (pitched) roof = farTone(shade(roofHex, 1.08), M.tile); // roofMaterial
+  else if (isBuildingSite(b)) roof = farTone(SITE_ROOF_TONE, M.flat);
+  else {
+    // the flat roof the near mesh picks (buildBuildingMeshRaw: flatRoofMaterials by fine and fine2)
+    const fine2 = hash2(box.sx * 1.7 + 3.1, box.sy * 1.3 - 2.7);
+    roof = farTone(FLAT_ROOF_TONES[Math.floor(hash2(fine * 7.1, fine2 * 3.3) * FLAT_ROOF_TONES.length)], M.flat);
+  }
+  return { wallHex: wall, roofHex: roof };
 }
 
 // (#917) Een paar millimeter per gebouw: twee panden die een muur delen staan

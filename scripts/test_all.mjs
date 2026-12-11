@@ -230,6 +230,8 @@ const ZWAAR = [
   ['park_road_audit', 'scripts/world/park_road_audit.mjs', ['--strict'], 600, true],
   ['prop_water_audit', 'scripts/world/prop_water_audit.mjs', ['--strict'], 600, true],
   ['water_layers_audit', 'scripts/world/water_layers_audit.mjs', ['--strict'], 600, true],
+  // geen water in het vlak van een kruising op maaiveld (G10, #1460; worldbuilder.js clearJunctionWater)
+  ['kruising_water_audit', 'scripts/world/kruising_water_audit.mjs', ['--strict'], 600, true],
   ['province_water_audit', 'scripts/province_water_audit.mjs', [], 600, true],
   ['landmark_audit', 'scripts/world/landmark_audit.mjs', ['--strict'], 600, true],
   ['overlap_check', 'scripts/world/overlap_check.mjs', [], 600, true],

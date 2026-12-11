@@ -276,6 +276,30 @@ if (mat && mat.onBeforeCompile) {
   ok(lo > 0.82 && hi < 1.18 && hi - lo > 0.12, "zichtbaar maar rustig: tussen -18% en +18%, spreiding boven 12%", `${lo} ${hi}`);
 }
 
+// #1460 G10: verre gebouwen als grijze blokken. De verre kopie neemt de kleur van het nabije materiaal: dezelfde hex door dsWereld
+// (zoals habboMaterial), maal het gemiddelde van de textuur (baksteen, pannen, bitumen); een plat dak de toon die het nabije mesh
+// kiest (FLAT_ROOF_TONES), niet meer overal 0x68686a.
+{
+  const MB = await import('../game/js/models3d_buildings.js');
+  const { dsWereld } = await import('../game/js/worldpalette.js');
+  const roofs = new Set(), walls = new Set();
+  let grey = 0;
+  for (let k = 0; k < 60; k++) {
+    const b = building(1000 + k * 37.3, 2000 + k * 21.7, 14 + (k % 5) * 6, 10 + (k % 3) * 5, 2 + (k % 4), ['apartments', 'commercial', 'house', 'industrial', 'yes'][k % 5]);
+    const s = MB.buildingLodStyle(b);
+    walls.add(s.wallHex); roofs.add(s.roofHex);
+    if (s.roofHex === 0x68686a) grey++;
+  }
+  ok(grey === 0, 'geen enkel plat dak meer in het ene grijs 0x68686a', String(grey));
+  ok(roofs.size >= 4, 'de daken in de verte hebben de tinten van de nabije daken', String(roofs.size));
+  const M = MB.textureMeans();
+  for (const k of ['brick', 'tile', 'flat']) ok(M[k].every((v) => v > 0.4 && v < 1), `het textuurgemiddelde van ${k} ligt tussen 0,4 en 1`, M[k].join(','));
+  // de toon is de nabije: dsWereld van de hex, maal het gemiddelde (een kleur zonder textuur blijft dsWereld zelf)
+  ok(MB.farTone(0xd6cab0, M.none) === dsWereld(0xd6cab0), 'een gevel zonder textuur krijgt de dsWereld-kleur van het nabije materiaal');
+  const c = new THREE.Color(MB.farTone(0x8f4634, M.brick)), d = new THREE.Color(dsWereld(0x8f4634));
+  ok(Math.abs(c.r - d.r * M.brick[0]) < 0.01 && Math.abs(c.b - d.b * M.brick[2]) < 0.01, 'baksteen: de kleur maal het gemiddelde van de baksteentextuur (lineair)');
+}
+
 console.log(fails ? `${fails} of ${n} FAILED` : `ok: ${n} checks`);
 process.exit(fails ? 1 : 0);
 

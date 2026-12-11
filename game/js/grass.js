@@ -6,7 +6,7 @@ import { applyCutMask } from './cutmask3d.js';
 import { applyInteriorCut } from './interiorcut3d.js';
 import { onSettingsChange, QUALITY_PRESETS } from './settings.js';
 import { pointInPolygon, markInstancesDirty } from './util.js';
-import { dryPavedIndices, pavedTester, waterTester } from './greenwater.js';
+import { dryPavedSplit, pavedTester, waterTester } from './greenwater.js';
 import { dsWereld } from './worldpalette.js';
 import { streamPlanner } from './streamplanner.js';
 import { createCooler } from './lodstable.js';
@@ -353,7 +353,12 @@ function fillInto(B, g, geo) {
   const onPaved = map && map.roadsNear ? pavedTester(map, cx, cy, reach + 8) : null;
   let idx = geo.index ? geo.index.array : null;
   if (!idx) { idx = new Array(nv); for (let i = 0; i < nv; i++) idx[i] = i; }
-  if (inWater || onPaved) idx = dryPavedIndices(pos, idx, inWater, onPaved);
+  // (#1460 G10: een grote driehoek over een pad of sloot wordt gedeeld, niet in zijn geheel weggelaten; de nieuwe punten erachter)
+  if (inWater || onPaved) {
+    const cut = dryPavedSplit(pos, idx, inWater, onPaved);
+    idx = cut.idx;
+    for (let i = 0; i < cut.extra.length; i += 3) { B.pos.push(cut.extra[i], 0, cut.extra[i + 2]); B.attr.push(info.angle, info.hash, info.mow, info.wild); }
+  }
   for (let i = 0; i < idx.length; i++) B.idx.push(base + idx[i]);
 }
 

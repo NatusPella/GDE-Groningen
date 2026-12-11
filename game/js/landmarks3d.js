@@ -1397,7 +1397,13 @@ function jozefkathedraal(B, ring0, srcEdges) {
     // a lean-to against the nave: its roof rises from the outer eave to the nave wall
     const nvl = sg < 0 ? nv0 - 0.2 : nv1 + 0.2;
     const yAt = (p) => eave + 3.2 * (1 - Math.min(1, Math.abs(F.V(p[0], p[1]) - nvl) / span));
-    walls(B, side, 0, yAt, brick, G_BRICK);
+    // (not the edge along the nave: the nave's own wall stands there, in the same plane; drawn twice it fought, #1460 G10)
+    const onNave = (p) => Math.abs(F.V(p[0], p[1]) - nvl) <= 0.3;
+    for (let i = 0; i < side.length; i++) {
+      const a = side[i], b = side[(i + 1) % side.length];
+      if (onNave(a) && onNave(b)) continue;
+      B.quad(W(a[0], 0, a[1]), W(b[0], 0, b[1]), W(b[0], yAt(b), b[1]), W(a[0], yAt(a), a[1]), brick, G_BRICK);
+    }
     slateHalf(B, side, F, nvl, sg, span, yAt, 0x434c57);
     // the edge along the nave is a shared wall: no windows there
     const se = edgesOf(side).filter((e) => Math.abs(F.V(e.a[0], e.a[1]) - nvl) > 0.3 || Math.abs(F.V(e.b[0], e.b[1]) - nvl) > 0.3);
@@ -1500,8 +1506,9 @@ function stadsschouwburg(B, ring0, srcEdges) {
   fe.nx = front * F.ux; fe.ny = front * F.uy;
   const tw = fe.len / 2, bw = Math.min(14, fe.len * 0.6), top = eave + 4;
   ebox(B, fe, tw, 0, bw, top, 1.2, red, G_BRICK, -0.9);
-  ebox(B, fe, tw, 0, bw + 0.1, 4.6, 1.3, 0xd8cfb8, G_PLAIN, -0.9);
-  ebox(B, fe, tw, top - 0.9, bw + 0.5, 0.9, 1.5, white, G_PLAIN, -1.0);
+  // (the plinth's back 2 cm in front of the bay's and the cornice 2 cm over its top: they shared those planes and fought, #1460 G10)
+  ebox(B, fe, tw, 0, bw + 0.1, 4.6, 1.28, 0xd8cfb8, G_PLAIN, -0.88);
+  ebox(B, fe, tw, top - 0.9, bw + 0.5, 0.92, 1.5, white, G_PLAIN, -1.0);
   for (const ds of [-1, 0, 1]) {
     archWindow(B, fe, tw + ds * bw * 0.3, 0, 2.2, 3.4, { pointed: false, frame: white, out: 0.3 });
     archWindow(B, fe, tw + ds * bw * 0.3, 5.8, 2.0, 6.0, { pointed: false, frame: white, mullion: true, out: 0.3 });
