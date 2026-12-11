@@ -142,7 +142,7 @@ const DISCOVERY_MARGIN = 4000; // m om de provincie heen, zodat de rand van het 
 // #661: alleen het geraakte venster uploaden en de mist minder vaak bewaren
 import { mapRenderDue, overlayPlan } from './mapcache.js';
 import { isAreaHidden, isAreaKnown, isViewpointUsed, explorationLabels, onExplorationChange, onStreekOntdekt, getStrekenStand } from './explorationlive.js';
-import { MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwnerGrid, applyStreekMist, openingRadius, openingLevel, openingDone, focusScale, cameraStep, naamkaart, queueReveal, strekenTekst } from './kaartonthulling.js';
+import { MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, openingRadius, openingLevel, openingDone, focusScale, cameraStep, naamkaart, queueReveal, strekenTekst } from './kaartonthulling.js';
 import { STREKEN } from './regioleven.js';
 import { wgsToWorld } from './rdnew.js';
 import { icoon } from './icons.js';
@@ -468,7 +468,7 @@ function setLayer(key, on) {
 // streek: de mist trekt open vanaf dat punt (de opening), de kaart zoomt naar het gebied, een
 // naamkaart noemt de streek en er klinkt het ontdekkingsgeluid. Alles per speler.
 
-let discovery = null; // { ind, seen, byId, unseen, canvas, edge, ctx, w, h, minx, miny, res, reveal, base, owners, centers, levels }
+let discovery = null; // { ind, seen, byId, unseen, canvas, edge, ctx, w, h, minx, miny, res, reveal, base, owners, streekRand, centers, levels }
 const discoveryHiddenCache = new Map();
 const DISCOVERY_CACHE_MAX = 5000; // zonder grens groeit de cache met elke rondgetoonde plek
 const MIST_RGB = [0x1b, 0x24, 0x20]; // de kleur van de mist; de dekking staat per cel in het masker
@@ -521,7 +521,7 @@ function maskKnownNumbers() {
 // Het masker als niveaus (0 tot 255 per cel): de buurtwaas uit de polygonen, de streekmist erover.
 function computeLevels(d, known) {
   const lv = new Uint8Array(d.base);
-  applyStreekMist(lv, d.owners, known);
+  applyStreekMist(lv, d.owners, known, d.streekRand);
   return lv;
 }
 
@@ -607,6 +607,7 @@ function initDiscovery(world) {
     ind: o.ind, seen: new Set(o.profiel.bezocht || []), byId: new Map(), unseen: [],
     canvas, edge, ctx: canvas.getContext('2d', { willReadFrequently: true }), w: m.w, h: m.h, minx: b[0], miny: b[1], res: DISCOVERY_RES_M, reveal: [],
     centers, owners: streekOwnerGrid({ w: m.w, h: m.h, minx: b[0], miny: b[1], res: DISCOVERY_RES_M }, centers),
+    streekRand: streekEdgeGrid({ w: m.w, h: m.h, minx: b[0], miny: b[1], res: DISCOVERY_RES_M }, centers), // #990: zachte streekrand
     base: null, levels: null,
   };
   refreshDiscovery(false);

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { TRAVEL_BONUS } from '../game/js/verkenpunten.js';
 import {
-  MIST_ALPHA, mistLevel, mistByte, streekOwnerGrid, applyStreekMist,
+  MIST_ALPHA, mistLevel, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, STREEK_SOFT_M,
   OPEN_MS, OPEN_SOFT_M, openingProgress, openingRadius, openingLevel, openingDone,
   isNeverHidden, focusScale, cameraStep, naamkaart, naamkaartAlpha, NAAMKAART_MS, queueReveal, strekenTekst,
 } from '../game/js/kaartonthulling.js';
@@ -50,6 +50,38 @@ t('applyStreekMist: onbekend zwaar, gekend open, buiten de streken blijft de buu
   assert.equal(lv[10 * 60 + 10], 0, 'streek 1 is gekend: open');
   assert.equal(lv[10 * 60 + 40], mistByte('onbekend'), 'streek 2 is onbekend: zwaar');
   assert.equal(lv[10 * 60 + 25], buurt, 'buiten de streken blijft de waas');
+});
+
+t('#990: de rand tussen twee streken verloopt zacht, geen harde snede', () => {
+  // twee streken die elkaar raken: de middelloodlijn ligt op x = 2500
+  const cs = [{ x: 1000, y: 1000, reach: 2600 }, { x: 4000, y: 1000, reach: 2600 }];
+  const g = { w: 60, h: 20, minx: 0, miny: 0, res: 100 };
+  const own = streekOwnerGrid(g, cs), edge = streekEdgeGrid(g, cs);
+  const zwaar = mistByte('onbekend');
+  const lv = applyStreekMist(new Uint8Array(own.length).fill(mistByte('buurt')), own, new Set([1]), edge);
+  const rij = (i) => lv[10 * 60 + i];
+  assert.equal(rij(10), 0, 'diep in de gekende streek: open');
+  assert.equal(rij(40), zwaar, 'diep in de onbekende: zwaar');
+  // over de rand loopt de mist geleidelijk op, zonder sprong groter dan een kwart van het verschil tussen twee cellen
+  let sprong = 0;
+  for (let i = 18; i < 33; i++) { assert.ok(rij(i + 1) >= rij(i), 'de mist neemt toe naar de onbekende streek'); sprong = Math.max(sprong, rij(i + 1) - rij(i)); }
+  assert.ok(sprong < zwaar / 4, 'grootste sprong ' + sprong + ' van ' + zwaar);
+  assert.ok(rij(24) > 0 && rij(24) < zwaar && rij(25) > 0 && rij(25) < zwaar, 'op de rand zelf: half');
+  assert.ok(STREEK_SOFT_M >= 300 && STREEK_SOFT_M <= 2000, 'de zachte band is een paar honderd meter tot twee km');
+});
+
+t('#990: ook de buitenrand van een gekende streek verloopt zacht naar de buurtwaas', () => {
+  const own = streekOwnerGrid(grid, centers), edge = streekEdgeGrid(grid, centers);
+  const buurt = mistByte('buurt');
+  const lv = applyStreekMist(new Uint8Array(own.length).fill(buurt), own, new Set([1]), edge);
+  const rij = (i) => lv[10 * 60 + i];
+  let sprong = 0;
+  for (let i = 10; i < 25; i++) { assert.ok(rij(i + 1) >= rij(i)); sprong = Math.max(sprong, rij(i + 1) - rij(i)); }
+  assert.ok(sprong < buurt / 3, 'grootste sprong ' + sprong + ' van ' + buurt);
+  assert.equal(rij(10), 0, 'het hart blijft open');
+  // zonder rand-raster (oude aanroep) blijft het gedrag gelijk
+  const hard = applyStreekMist(new Uint8Array(own.length).fill(buurt), own, new Set([1]));
+  assert.equal(hard[10 * 60 + 25], buurt);
 });
 
 t('de ontdekking is per speler: twee profielen, twee maskers', () => {

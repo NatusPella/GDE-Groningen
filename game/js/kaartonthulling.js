@@ -49,15 +49,53 @@ export function streekOwnerGrid(grid, centers) {
   return own;
 }
 
+// #990 (G24): de rand tussen twee streken (de middelloodlijn van hun middelpunten) en de rand van het bereik waren een harde snede
+// in het masker: een rechte lijn dwars door een onthulde wig. Per cel de buur aan de andere kant van de dichtstbijzijnde rand en de
+// afstand tot die rand (in meters, d2 - d1 of reach - d, voor een cel buiten de streken d - reach); applyStreekMist mengt binnen
+// STREEK_SOFT_M. second: het nummer van de buur (0 = buiten de streken), gap: de afstand.
+export const STREEK_SOFT_M = 800;
+export function streekEdgeGrid(grid, centers) {
+  const { w, h, minx, miny, res } = grid;
+  const n = w > 0 && h > 0 ? w * h : 0;
+  const second = new Uint8Array(n), gap = new Float32Array(n).fill(Infinity);
+  if (!(n > 0 && res > 0) || !Array.isArray(centers)) return { second, gap };
+  for (let j = 0; j < h; j++) {
+    const y = miny + (j + 0.5) * res;
+    for (let i = 0; i < w; i++) {
+      const x = minx + (i + 0.5) * res;
+      let b1 = 0, d1 = Infinity, b2 = 0, d2 = Infinity, near = 0, nearOut = Infinity;
+      for (let k = 0; k < centers.length; k++) {
+        const c = centers[k];
+        const d = Math.hypot(c.x - x, c.y - y);
+        if (d <= c.reach) {
+          if (d < d1) { b2 = b1; d2 = d1; b1 = k + 1; d1 = d; } else if (d < d2) { b2 = k + 1; d2 = d; }
+        } else if (d - c.reach < nearOut) { nearOut = d - c.reach; near = k + 1; }
+      }
+      const at = j * w + i;
+      if (!b1) { second[at] = near; gap[at] = nearOut; continue; }
+      const rim = centers[b1 - 1].reach - d1; // naar buiten de streken
+      if (b2 && d2 - d1 < rim) { second[at] = b2; gap[at] = d2 - d1; } else { second[at] = 0; gap[at] = rim; }
+    }
+  }
+  return { second, gap };
+}
+
 // Het masker na de streekronde: een cel in een gekende streek is open (0), een cel in een onbekende
 // streek zwaar bemist; een cel buiten de streken houdt wat de buurtronde zette. levels: Uint8Array
 // (alpha per cel, wordt aangepast), owners: streekOwnerGrid, known: Set van de gekende streek-nummers.
-export function applyStreekMist(levels, owners, known) {
+// edge (streekEdgeGrid, optioneel): binnen band meter van een rand mengt de cel met de buur, zodat de rand zacht verloopt (#990).
+export function applyStreekMist(levels, owners, known, edge = null, band = STREEK_SOFT_M) {
   const zwaar = mistByte('onbekend');
+  const val = (o, base) => (o ? (known.has(o) ? 0 : zwaar) : base);
   for (let i = 0; i < levels.length; i++) {
     const o = owners[i];
-    if (!o) continue;
-    levels[i] = known.has(o) ? 0 : zwaar;
+    const v = val(o, levels[i]);
+    const g = edge ? edge.gap[i] : Infinity;
+    if (edge && g < band && (o || edge.second[i])) {
+      const ov = val(edge.second[i], levels[i]);
+      const t = smooth(0.5 + 0.5 * Math.max(0, g) / band); // 0.5 op de rand, 1 op band meter ervan
+      levels[i] = Math.round(v * t + ov * (1 - t));
+    } else levels[i] = v;
   }
   return levels;
 }
