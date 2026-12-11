@@ -1181,3 +1181,5 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 - **Tuningeisen en showroomfooi:** lokaal per speler met het eigen voertuig; tunen alleen in het eigen spel. Test: tuningpurpose_test.
 - **Verzamelbeloningen:** per speler (#429): eigen verzameling, eigen kast, eigen flat; stil na laden. Test: collectrewards_test.
 - **Licht honger:** lokaal per speler, eigen saveveld honger (ook in GAST_VELDEN), niets over het net; uit op Ontspannen. Test: hunger_test.
+
+**Levende wereld (G44, #1499).** Herkenning door voorbijgangers, het radionieuws over je daden en het buurtkrantje zijn per speler en lokaal (een gast via coopgastlokaal, de ballon boven de voetgangers van de host). De klok is van de wereld; een gast volgt via de speelklok, ook de snellere nacht. Verkeer en groepjes bij kroegen en snackbars komen met de snapshot. Kroegmuziek is lokaal per speler. Open: de stadsdressing (posters, borden, kraam, bloembakken) staat alleen bij wie het spel opende; een gast ziet die nog niet.

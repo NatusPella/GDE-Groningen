@@ -64,7 +64,7 @@ export const VERANDERINGEN = [
   // G44 (#1499, besluit eigenaar 11-12): de stad laat de grote momenten zien (citydressing3d.js zet ze neer).
   { id: 'poster_ontzet', soort: 'poster', trigger: { naStap: 'M26' }, kanaal: 'krant', van: 'het buurtkrantje',
     aankondiging: 'In het buurtkrantje: "De eierbal van het Ontzet krijgt een poster op de Grote Markt. De jury vraagt of er nog eentje over is."',
-    dressing: { prop: 'poster', plek: 'grotemarkt', tekst: 'Ontzet: de beste eierbal' }, dagboek: 'Op de Grote Markt hangt een poster van je eierbal, omdat je het Ontzet won.' },
+    dressing: { prop: 'poster', plek: 'grotemarkt', tekst: 'De beste eierbal van het Ontzet' }, dagboek: 'Op de Grote Markt hangt een poster van je eierbal, omdat je het Ontzet won.' },
   { id: 'bord_snackwagen_vismarkt', soort: 'bord', trigger: { naStap: 'F4' }, kanaal: 'bord', van: 'de marktmeester',
     aankondiging: 'Een bord op de Vismarkt kondigt aan: "Vanaf morgen een vaste plek voor de snackwagen. Rij niet over de vis."',
     dressing: { prop: 'bord', plek: 'vismarkt', tekst: 'Standplaats snackwagen' }, dagboek: 'De snackwagen heeft een vaste plek op de Vismarkt, sinds het luik daar voor het eerst openging.' },

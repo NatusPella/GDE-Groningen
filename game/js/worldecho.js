@@ -47,7 +47,7 @@ export const ECHOES = [
   { id: 'e_fatbikes', trigger: { naStap: 'M08' }, nieuws: 'In de Oude Ebbingestraat liep iemand te voet door een rij fatbikes. De fatbikes waren daar niet op voorbereid.',
     roep: ['Hé, {naam}! Fatbikes tellen niet als fiets, hè!'] },
   { id: 'e_museum', trigger: { naStap: 'M06' }, tot: 'M18', nieuws: 'Uit het museum is een gouden bal verdwenen. Volgens de beveiliging stond het museum er al zo bij. De politie zoekt twee Stadjers.',
-    roep: ['Hé, {naam}... Ik heb niks gezien, hoor.', 'Jij bent toch die van het museum? Ik zeg niks.', '{naam}! Waar is die bal? Grapje. Of niet?'] },
+    roep: ['Hé, {naam}. Ik heb niks gezien, hoor.', 'Jij bent toch die van het museum? Ik zeg niks.', '{naam}! Waar is die bal? Grapje. Of niet?'] },
   { id: 'e_skutsje', trigger: { naStap: 'M11' }, nieuws: 'Bij Lauwersoog haalde een snelle boot een skûtsje in voor de sluizen. De Friezen noemen het lenen, de Groningers ook.',
     roep: ['{naam}! Hard gevaren, bij Lauwersoog!'] },
   { id: 'e_containers', trigger: { naStap: 'M13' }, nieuws: 'In de Eemshaven voer vannacht een container leeg uit. Volgens de haven was hij altijd al leeg. Niemand gelooft de haven.',
