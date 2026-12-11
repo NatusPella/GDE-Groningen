@@ -5,7 +5,7 @@
 **Echte openbare gebouwen (#698).** Het UMCG (een openbaar ziekenhuis) en de woontoren "House of Groningen" blijven als echte, openbare plek in de tekst: ze zijn decor, geen merk of bedrijf, en er wordt niets verkocht of aanbevolen. Ze staan niet op de verboden lijst van `text_audit`; in `MERKENREGISTER.md` staan ze als "echte openbare plaats/gebouw — toegestaan (constitutie 2)". Een nieuwe echte instelling of bedrijfsnaam komt er niet zomaar bij: die gaat eerst langs de eigenaar en `MERKENREGISTER.md`.
 > Canonieke spec. `AGENTS.md` wint bij twijfel (constitutie 1, 2, 5 en 6). Bron: de
 > code en `docs/verhaal/nieuw/`; `docs/verhaal/STIJLGIDS.md` is naslag. Eén verhaal:
-> *Alles voor één eierbal*, in het spel *GDE Groningen - Zomer vol misdaad*
+> *Een zomer in Grunn*, in het spel *GDE Groningen - Zomer vol misdaad*
 > (`game/js/logo.js:10-11`).
 
 ## Doel

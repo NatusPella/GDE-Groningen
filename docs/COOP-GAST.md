@@ -1148,3 +1148,6 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 **Verkeersruzie (G16, `roadrage.js`).** De ruzie (en de bumper die een ruziemaker betaalt) draait alleen bij wie het spel opende: het verkeer is van zijn wereld. Een gast ziet de auto's via het snapshot. Test: `scripts/roadrage_test.mjs`.
 
 **Lokaal per speler (G16).** Deze dingen gaan niet over het net en zijn van elke speler zelf: records met de markering "aangepast" (`achievements.js`, `difficulty.js`), de kleding als beloning (`achievementsmilestones.js`), de knoppen in Te doen (`todo.js`, `todoui.js`), de rij "Nieuwe versie" in het hoofdmenu (`hoofdmenu.js`) en vrijkomen met de claxon als je vastzit (`vastlopen.js`). Tests: `scripts/record_aangepast_test.mjs`, `scripts/achievementsmilestones_test.mjs`, `scripts/todo_ui_test.mjs`, `scripts/hoofdmenu_test.mjs`, `scripts/vastlopen_test.mjs`.
+
+
+- **Toestemming online (G26):** één moment per speler; staat het akkoord al aan, dan vraagt de naamkaart het niet opnieuw.
