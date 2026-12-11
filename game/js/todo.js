@@ -387,12 +387,14 @@ function loopbaanItems(world, basis, acts) {
     const s = L.startVan(v.id);
     rows.push([v.naam, L.eersteKlusGedaan(profiel, v.id) ? 'Eerste klus gedaan' : `Eerste klus: ${s ? s.klus : 'nog niet bekend'}`]);
   }
-  const meta = stand.klaar ? 'Alle negentien loopbanen begonnen' : info && eerste ? `Dichtstbijzijnde: ${info.naam} · ${eerste.plek}` : 'Kies een loopbaan in het pauzemenu';
+  const meta = stand.klaar ? 'Alle negentien loopbanen begonnen' : info && eerste ? `Dichtstbijzijnde: ${info.naam} · ${eerste.plek}` : 'Kies een vak onder Loopbanen';
   return [{
     key: 'lb:loopbanen', group: 'loopbanen', icon: 'landmark', title: 'Loopbanen', status: stand.klaar ? 'klaar' : '', medal: null,
     meta, record: `${stand.gedaan} van ${stand.totaal} eerste klussen${stand.klaar ? ` · ${L.DUIZENDPOOT_TITEL}` : ''}`,
     x: dichtbij ? dichtbij.x : undefined, y: dichtbij ? dichtbij.y : undefined,
     goal: dichtbij && info ? { kind: 'place', name: `${info.naam} · ${eerste.plek}`, sub: 'Eerste klus', x: dichtbij.x, y: dichtbij.y } : null,
+    // menu-meta 0.70: de rij wees naar "het pauzemenu" terwijl je daar al bent; nu een knop naar het scherm zelf
+    goto: { tab: 'loopbaan', label: 'Naar Loopbanen' },
     detail: {
       kicker: `Loopbanen · ${stand.gedaan} van ${stand.totaal} eerste klussen`,
       text: `Een loopbaan telt als begonnen als je de eerste klus echt doet, niet als je hem alleen in het menu start.${stand.klaar ? ` Je bent De Duizendpoot: de titel en de eenmalige €${L.DUIZENDPOOT_EURO} heb je binnen.` : ` Bij alle ${stand.totaal} hoor je bij De Duizendpoot, met de titel en eenmalig €${L.DUIZENDPOOT_EURO}.`}`,
@@ -683,6 +685,8 @@ function spaardoelItems(world) {
   return [{
     key: 'sp:' + d.id, group: 'loopbanen', icon: 'landmark', title: `Sparen voor: ${d.naam}`, status: '', medal: null,
     meta: `${euro(d.prijs)} · nog ${euro(d.nog)}`, record: `${d.pct}%`, goal: null,
+    // menu-meta 0.70: geen doodlopende rij; de machine koop je onder Land en bedrijf, een snackbar aan de toonbank (geen scherm)
+    goto: snack ? null : { tab: 'boerderij', label: 'Naar Land en bedrijf' },
     detail: { kicker: snack ? 'Spaardoel · Kroketkoning' : 'Spaardoel · boerderij', text: d.waar, rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
   }];
 }
