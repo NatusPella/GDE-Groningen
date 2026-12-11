@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Voorwerpen in de hand in films: contactvel (headless Chrome, echte mensen en voorwerpen, geen spel)</title>
+<style>html,body{margin:0;background:#17301f}canvas{display:block}</style>
+<script>
+  // De wortel van de repo en de vendor-cache komen uit de query (?root=file:///...&vendor=file:///...): de driver zet ze.
+  const q = new URLSearchParams(location.search);
+  const root = q.get('root'), vendor = q.get('vendor');
+  const T = vendor + 'three@0.160.0/';
+  document.write('<script type="importmap">' + JSON.stringify({ imports: { 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js': T + 'build/three.module.js', three: T + 'build/three.module.js', 'three/addons/': T + 'examples/jsm/', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/': T + 'examples/jsm/' } }) + '<\/script>');
+</script>
+<body>
+<script>
+  const toon = (t) => { const d = document.createElement('pre'); d.style.cssText = 'position:fixed;top:0;left:0;color:#fff;background:#900;margin:0;padding:8px;font:14px monospace;white-space:pre-wrap;z-index:9'; d.textContent = t; document.body.appendChild(d); document.title = 'FOUT'; };
+  window.addEventListener('error', (e) => toon('FOUT: ' + e.message));
+  window.addEventListener('unhandledrejection', (e) => toon('FOUT: ' + (e.reason && e.reason.stack || e.reason)));
+</script>
+<script type="module">
+  // #1403: een voorwerp in de hand van een personage in een film (cutscenegrip.js applyCarry), zoals cutscenehost.js het per beeld zet:
+  // eerst de animatie (actoranim.js animateActor: staan, praten, wijzen, lopen, zitten), dan de greep. De driver is
+  // scripts/voertuigen_contactvel.mjs --page=handvoorwerpen_contactvel.page.html <blad>; 4x3 cellen van 480x360.
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const MP = await import(root + 'game/js/modularpeople.js');
+  const A = await import(root + 'game/js/actoranim.js');
+  const G = await import(root + 'game/js/cutscenegrip.js');
+  const { DECOR_MAKERS } = await import(root + 'game/js/storyprops.js');
+  await MP.loadModularPeople(root + 'game/models/mensen/');
+
+  const sheetNaam = q.get('sheet') || 'klembord';
+  // [label, voorwerp, anim, opties: { seed, female, view, seated, speed }]
+  const C = (l, kind, anim, o = {}) => [l, kind, anim, o];
+  const SHEETS = {
+    klembord: [C('klembord staan', 'klembord', 'idle'), C('klembord praten', 'klembord', 'talk'), C('klembord wijzen', 'klembord', 'point'), C('klembord handen in de zij', 'klembord', 'hips'),
+      C('klembord zij', 'klembord', 'idle', { view: 'side' }), C('klembord vrouw', 'klembord', 'talk', { female: true }), C('klembord lopen', 'klembord', 'walk', { speed: 1.4 }), C('klembord zitten', 'klembord', 'idle', { seated: true }),
+      C('klembord van voren', 'klembord', 'talk', { view: 'front' }), C('klembord linkshandig', 'klembord', 'idle', { left: true }), C('klembord dichtbij', 'klembord', 'idle', { view: 'close' }), C('klembord vrouw zij', 'klembord', 'idle', { female: true, view: 'side' })],
+    voorwerpen: [C('briefje', 'briefje', 'idle'), C('briefje praten', 'briefje', 'talk'), C('koffer', 'koffer', 'idle'), C('koffer lopen', 'koffer', 'walk', { speed: 1.4 }),
+      C('tas', 'tas', 'idle', { female: true }), C('theekop', 'theekop', 'idle'), C('theekop zitten', 'theekop', 'idle', { seated: true }), C('doos', 'doos', 'idle'),
+      C('stempel', 'stempel', 'idle'), C('kaart', 'kaart', 'talk'), C('klembord dichtbij', 'klembord', 'talk', { view: 'close' }), C('briefje dichtbij', 'briefje', 'idle', { view: 'close' })],
+  };
+  const CELLEN = SHEETS[sheetNaam];
+  if (!CELLEN) throw new Error('onbekend blad ' + sheetNaam);
+  const W = 1920, H = 1080, KOL = 4, CW = W / KOL, CH = H / 3;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(CW, CH); renderer.setPixelRatio(1);
+  const uit = document.createElement('canvas'); uit.width = W; uit.height = H;
+  document.body.appendChild(uit);
+  const ctx = uit.getContext('2d');
+  const rapport = [];
+
+  for (let i = 0; i < CELLEN.length; i++) {
+    const [label, kind, anim, o] = CELLEN[i];
+    const sc = new THREE.Scene();
+    sc.background = new THREE.Color(0xbfe3f2);
+    sc.add(new THREE.HemisphereLight(0xf4f2ec, 0x2a3a2e, 1.7));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(4, 8, 5); sc.add(sun);
+    const gr = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ color: 0x6b7a66 })); gr.rotation.x = -Math.PI / 2; sc.add(gr);
+    const m = MP.buildModularPerson(o.seed || 1001 + i * 13, { female: !!o.female, nominal: true });
+    if (o.left) m.userData.qLeft = true;
+    sc.add(m);
+    const prop = DECOR_MAKERS[kind]();
+    sc.add(prop);
+    let plan = null;
+    for (let f = 0; f < 50; f++) {
+      const seated = !!o.seated;
+      A.animateActor(m, { anim, speed: o.speed || 0, gaze: 0, t: f / 60, dt: 1 / 60, seated });
+      m.updateMatrixWorld(true);
+      plan = G.applyCarry(m, prop, kind, m.rotation.y, { seated });
+    }
+    m.updateMatrixWorld(true); prop.updateMatrixWorld(true);
+    // de camera: schuin van voren rechts (de rechterhand), van opzij, recht van voren of dichtbij op de hand
+    const hand = G.palmOf(m, plan && plan.hands[0] ? plan.hands[0].side : 'R');
+    const VIEWS = { q34: [2.1, 1.55, 1.5, 0, 1.0, 0], side: [0.2, 1.3, 2.6, 0.2, 1.0, 0], front: [2.6, 1.4, 0.1, 0, 1.0, 0], close: [hand.x + 0.75, hand.y + 0.3, hand.z + 0.6, hand.x, hand.y, hand.z] };
+    const v = VIEWS[o.view || 'q34'];
+    const cam = new THREE.PerspectiveCamera(o.view === 'close' ? 40 : 34, CW / CH, 0.05, 200);
+    cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.updateProjectionMatrix();
+    renderer.render(sc, cam);
+    const px = (i % KOL) * CW, py = Math.floor(i / KOL) * CH;
+    ctx.drawImage(renderer.domElement, px, py);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(px, py, CW, 22);
+    ctx.fillStyle = '#fff'; ctx.font = '15px monospace'; ctx.fillText(label + (plan ? ' (' + plan.style + ')' : ''), px + 6, py + 16);
+    rapport.push({ i, label, style: plan && plan.style, grip: m.userData.qGrip || false });
+  }
+  window.rapport = rapport;
+  window.neem = () => uit.toDataURL('image/png');
+  document.title = 'klaar:' + sheetNaam;
+</script>

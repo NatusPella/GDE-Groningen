@@ -1,5 +1,6 @@
 // Contactvellen van alle voertuigen (1920x1080, 4x3 cellen) met headless Chrome: geen Electron, geen spel, nooit poort 9000.
-//   node scripts/voertuigen_contactvel.mjs <blad,blad,...> [--out=<map>]   (bladen: zie SHEETS in voertuigen_contactvel.page.html)
+//   node scripts/voertuigen_contactvel.mjs <blad,blad,...> [--out=<map>] [--page=<pagina in scripts/>]   (bladen: zie SHEETS in de pagina;
+//   standaard voertuigen_contactvel.page.html, voor voorwerpen in de hand in films: --page=handvoorwerpen_contactvel.page.html)
 // De PNG's en het rapport (aantal driehoeken, maat, wielen, mensen per cel) komen in de uitvoermap (standaard .scr/voertuigen-28-11).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,6 +11,8 @@ import { vindVendorCache } from './lib/vendorcache.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const outArg = args.find((a) => a.startsWith('--out='));
+const pageArg = args.find((a) => a.startsWith('--page='));
+const PAGINA = pageArg ? pageArg.slice(7) : 'voertuigen_contactvel.page.html';
 const UIT = outArg ? path.resolve(outArg.slice(6)) : path.join(ROOT, '.scr', 'voertuigen-28-11');
 const bladen = (args.find((a) => !a.startsWith('--')) || 'auto-schuin').split(',');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
@@ -22,7 +25,7 @@ async function run(blad) {
   const port = 9400 + Math.floor(Math.random() * 500);
   const profiel = path.join(ROOT, '.scr', 'chrome-' + process.pid + '-' + blad);
   fs.mkdirSync(profiel, { recursive: true });
-  const pagina = pathToFileURL(path.join(ROOT, 'scripts', 'voertuigen_contactvel.page.html')).href;
+  const pagina = pathToFileURL(path.join(ROOT, 'scripts', PAGINA)).href;
   const url = pagina + '?sheet=' + blad + '&root=' + encodeURIComponent(pathToFileURL(ROOT).href + '/') + '&vendor=' + encodeURIComponent(pathToFileURL(path.join(vendor, 'npm')).href + '/');
   const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profiel}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars', '--allow-file-access-from-files', '--no-first-run', '--window-size=1920,1080', url], { stdio: 'ignore' });
   try {

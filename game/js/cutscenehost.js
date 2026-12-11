@@ -345,6 +345,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
         const st = s.actors[id];
         if (!st) { m.visible = false; continue; } // een acteur die de scène niet kent: niet tekenen in plaats van de hele scène te laten vallen
         if (verberg.has(id)) { m.visible = false; continue; } // (#434) een dubbele kopie van een rol danst niet mee
+        if (!st.carrying && m.userData.qCarryGrip) m.userData.qCarryGrip = null;   // #1403: neergelegd: animateModular doet de hand weer open
         m.visible = st.visible !== false;
         m.position.set(st.x, st.h + (st.anim === 'ride' ? 0.4 : 0), st.y);
         m.rotation.set(0, -st.a, 0);

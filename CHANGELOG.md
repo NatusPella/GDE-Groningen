@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voorwerpen in films: wie een klembord, briefje, koffer, tas, kop of stempel vasthoudt, sluit nu de hand eromheen in plaats van het ding met gespreide vingers vast te houden. Bij het neerleggen gaat de hand weer open. Samen spelen: alleen beeld, iedereen ziet dezelfde film.
 - Bestelbus, ambulance, stationwagen en foodtruck op afstand: de eenvoudigere versie op zo'n 70 meter houdt nu zijn vorm en kleuren. De rood-witte blokken van de ambulance werden een roze veeg en de foodtruck had een uitgeholde neus bij het voorwiel. Samen spelen: alleen beeld, voor iedereen gelijk.
 - Motor en schakelbrommer: de rijder zit nu op het zadel in plaats van erin, met de handen aan de grepen, de voeten op de steunen en de knieën naast de tank. Op de sportmotor buig je voorover over de tank, op de oude motor zit je rechtop (met een iets smaller stuur). De helm zit weer op het hoofd: bij de motorrijders in het verkeer hing hij in de nek, en zelf droeg je er geen. Samen spelen: geldt voor iedereen; een medespeler op een fiets, brommer of motor zit en rijdt nu net zo (eerst stond hij er stijf op), zonder nieuw netwerkverkeer.
 - Op het water loopt het beeld iets soepeler: de verre grond en het verre water rekenen de vloer van een binnenkamer alleen nog mee als er zo'n kamer open is. Binnen blijft er niets van de straat of het gras door de vloer steken. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
