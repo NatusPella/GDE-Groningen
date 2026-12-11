@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kies je zelf een doel op de kaart, dan is de melding linksboven nu paars met de kop "Eigen doel", net als de route en het icoon op de minimap. Eerder stond er "Missie" in het geel van de verhaalroute. Samen spelen: doelen zijn per speler; elke speler ziet alleen de eigen kaart.
+- Pauzemenu: onderaan de rail staan de spelnaam en de versie elk op een eigen regel, in plaats van een zin die op 720p midden in afbrak. Samen spelen: niet van toepassing.
+- Samen spelen, het beginscherm van de wachtkamer: één korte regel in plaats van twee alinea's; de rest staat onder Meer uitleg. Samen spelen: alleen weergave, niets over het net.
 - Winkels: elke regel in de lijst toont nu een eigen plaatje van het ding zelf (pistool, geweer, trekker, kroket, jas of de stukken van een set) in plaats van overal hetzelfde pictogram. Het wapen in het grote voorbeeld is groter, een voertuig wordt niet meer tot een smalle strook geperst, en in de kledingwinkel staat het kledingstuk groot naast Tammo of Tessa die het aan heeft. Samen spelen: alleen beeld, lokaal per speler.
 - Het nieuwe titelnummer Moi Grunn hoor je in het menu, de opening en de aftiteling; de vier varianten ervan staan niet meer op de radio. Samen spelen: muziek is lokaal per speler, geen verschil.
 - De AppImage-download heet nu GDE-Groningen-<versie>-x86_64.AppImage en kan zichzelf bijwerken met AppImageUpdate (het .zsync-bestand staat ernaast). Samen spelen: geen verschil.

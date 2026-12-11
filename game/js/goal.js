@@ -97,7 +97,8 @@ export function setGoal(spec, { quiet = false } = {}) {
   if (world) {
     world.goal = goal;
     if (goal.kind === 'mission' && !isMissionActive()) setNextMission(world, goal.id);
-    if (!quiet) world.addMessage(destinationTitle(goal.name), 3, { kind: 'missie', key: 'goal' });
+    // #1078: een zelf gekozen doel is paars op de minimap en de routelijn (navtarget.js NAV_ROL eigen); de kaart zegt dat ook, niet "Missie" in geel
+    if (!quiet) world.addMessage(destinationTitle(goal.name), 3, { kind: 'missie', key: 'goal', kicker: 'Eigen doel', eigen: true });
   }
   return true;
 }

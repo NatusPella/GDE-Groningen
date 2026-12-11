@@ -17,7 +17,9 @@ t('start: twee keuzes, geen keuze per save of bij het starten', () => {
   const v = L.view(L.createLobby(APP));
   assert.deepEqual(v.buttons.map((b) => b.act), ['kies-host', 'kies-gast', 'lijst', 'diag']);
   assert.deepEqual(v.buttons.map((b) => b.label), ['Iemand uitnodigen', 'Ik heb een kamercode gekregen', 'Openbare sessies', 'Verbinding testen']);
-  assert.match(v.lines[0], /eigen voortgang/); assert.match(v.lines[0], /Tammo/);
+  assert.match(v.lines[0], /eigen voortgang/); assert.match(v.lines[1], /Tammo/);
+  // #1223: één regel in beeld, de uitleg in de vouw Meer uitleg
+  assert.equal(v.kern, 1); assert.ok(v.lines[0].length < 80, 'de eerste regel is kort');
 });
 t('methode: kamercode altijd, IP-adres alleen in de desktop-app', () => {
   assert.deepEqual(L.view(run(APP, { t: 'kies', rol: 'host' })).buttons.map((b) => b.act), ['route-kamer', 'route-direct', 'diag', 'terug']);

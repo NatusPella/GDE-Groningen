@@ -45,7 +45,7 @@ import { missedNoticeLines } from './notifydirector.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { VERSION, BUILD_DEV } from './version.js';
 import { loadChangelogVersions, allVersionsHtml, overBodyHtml, newsOnStart, CREDITS_HTML, LICENSES_HTML } from './over.js';
-import { versionLabel, ookPlekken } from './menumodels.js';
+import { versionLines, ookPlekken } from './menumodels.js';
 import { todaySpecial } from './calendarday.js';
 import { isCinematicActive } from './cinematics.js';
 import { renderAchievementsPanel } from './achievementsui.js';
@@ -1090,7 +1090,7 @@ export function initPauseMenu(w) {
           <span class="pm-rail-gap"></span>
           ${DESKTOP ? `<button type="button" class="ra pm-exit" data-action="exit" title="Vraagt eerst of je het zeker weet; je voortgang wordt opgeslagen">${icon('exit', 'pm-ic ra-ic')}<span class="ra-t">Afsluiten</span></button>` : ''}
           <button type="button" class="ra pm-back" data-action="resume">Terug</button>
-          <p class="pm-ver">${versionLabel(VERSION, BUILD_DEV)}</p>
+          <p class="pm-ver">${versionLines(VERSION, BUILD_DEV).map((l) => `<span>${esc(l)}</span>`).join('')}</p>
         </div>
       </nav>
       <section class="pm-sheet m-panel" aria-labelledby="pm-sheet-title">
