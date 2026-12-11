@@ -38,6 +38,9 @@ export const KEY_ACTIONS = [
   ['r', 'Lak of garagemenu', 'actie'],
   ['c', 'Eerste persoon aan of uit (in de browser {G}); duif: koeren', 'actie'],
   ['x', 'Duif: weer mens worden; trekker: werktuig ontkoppelen (stilstaand)', 'actie'],
+  // 11-12 (besluit eigenaar: toetsen overal aanpasbaar, ook in voertuigen): G was een vaste toets in de bus, de trein, de rondvaartboot en de
+  // trekker, en in de browser stond G op de C-actie (eerste persoon), zodat die diensten daar met het toetsenbord niet te starten waren.
+  ['g', 'Bus: de dienst overnemen; rondvaartboot: kadedienst starten; trein: de dienst beginnen; trekker: aftakas aan of uit', 'actie'],
   ['tab', 'Volgend doelwit tijdens het richten; in een sessie: de spelerslijst (controller: rechterstick indrukken)', 'wapens'],
   ['1', 'Slaan', 'wapens'],
   ['2', 'Pistool', 'wapens'],
@@ -50,6 +53,8 @@ export const KEY_ACTIONS = [
   ['u', 'Geluid aan of uit', 'menu'],
   ['backspace', 'Minigame stoppen', 'menu'],
 ];
+// Acties die er later bij kwamen: een bewaarde indeling van daarvoor kan hun standaardtoets al gebruiken (normalizeKeyBinds ruilt dan)
+const LATER_ACTIONS = ['g'];
 export const KEY_GROUPS = [['beweging', 'Bewegen'], ['actie', 'Acties'], ['wapens', 'Wapens'], ['menu', 'Telefoon & menu']];
 const CANON = new Set(KEY_ACTIONS.map(([k]) => k));
 // keys that can never be bound: they open menus, confirm or are the fixed alternatives
@@ -63,8 +68,8 @@ export function isBindableKey(k) {
 
 // In a browser Ctrl+W closes the tab and Ctrl+W is how you crouch forward or
 // fly the heli down and ahead, so there Ctrl's action starts on C (and the
-// pigeon's coo moves from C to G). The desktop app keeps Ctrl.
-const BROWSER_KEYS = { control: 'c', c: 'g' };
+// pigeon's coo moves from C to G, and G's vehicle service to B). The desktop app keeps Ctrl.
+const BROWSER_KEYS = { control: 'c', c: 'g', g: 'b' };
 const inDesktopApp = () => !!(typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop);
 let platformKeys = typeof window !== 'undefined' && !inDesktopApp() ? BROWSER_KEYS : {};
 // 'browser' or 'desktop'; the tests use it, the game detects it on load
@@ -104,6 +109,15 @@ export function normalizeKeyBinds(binds) {
     const p = binds[c];
     if (typeof p !== 'string' || !isBindableKey(p) || p === defaultKey(c)) continue;
     out[c] = p;
+  }
+  // Een actie die er later bij kwam (G, 11-12) en waarvan de standaardtoets al door een eerdere keuze van de speler bezet is: die
+  // ruilt naar de vrijgekomen toets van die keuze (zoals bindKey ruilt), zodat een bewaarde indeling nooit verdwijnt.
+  for (const c of LATER_ACTIONS) {
+    if (out[c] !== undefined) continue;
+    const holder = KEY_ACTIONS.find(([o]) => o !== c && out[o] === defaultKey(c));
+    if (!holder) continue;
+    const free = defaultKey(holder[0]);
+    if (KEY_ACTIONS.every(([o]) => physicalKey(out, o) !== free)) out[c] = free;
   }
   const seen = new Set();
   for (const [c] of KEY_ACTIONS) {

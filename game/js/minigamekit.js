@@ -4,7 +4,7 @@
 // coordinates of an older frame. No THREE here, so the pure rule files and
 // their node tests can import it.
 import { wgsToWorld } from './rdnew.js';
-import { keyTextHtml } from './keycap.js';
+import { keyTextHtml, boundKeyText } from './keycap.js';
 import { GOLF_VORM } from './golficons.js';
 import { zetContext, contextVan } from './ctxidentiteit.js';
 import { STOP_DIRECT, STOP_VRAAG, STOP_BEVESTIG, STOP_DOORGAAN, stopUitkomst } from './stopconventie.js';
@@ -256,7 +256,8 @@ body.mg-on #hud .hud-speedo, body.mg-on #hud .hud-route, body.mg-on #hud .hud-gp
 let cssDone = false;
 let inputMod = null;
 
-export const key = (t) => `<span class="hud-key">${t}</span>`;
+// 11-12: de toets waar de actie nu op staat (een aangepaste toets toont zijn eigen letter); een HTML-teken als &larr; blijft zoals het is
+export const key = (t) => `<span class="hud-key">${/^&/.test(String(t)) ? t : esc(boundKeyText(t))}</span>`;
 
 // --- Per-game HUD theme (#453) -------------------------------------------------------------------
 // One table for the HUD of every minigame: its title, its accent (the board's border, title and meters) and its icon.
