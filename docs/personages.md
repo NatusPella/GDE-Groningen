@@ -273,7 +273,7 @@ Regels die voor iedereen gelden:
 | **Geesje** | kosteres in Warffum, 84, kent Oma Trijntje; haar eieren zijn bijna heilig | nog geen opname; *warm, nuchter* | "Dat is een kerkelijk wonder." (M09) |
 | **Lammert** | havenmeester in Eemshaven en Delfzijl; zijn vader danste in 1953 met Oma; schuilplaats | nog geen opname; *kort, ironisch* | "De kraan piept. De bewaker kijkt bij het tweede piepje omhoog." (M13) |
 | **Roelfien** | graanboerin en vlieger in het Oldambt | nog geen opname; *vrolijk, praktisch* | "Vlieg laag, houd de molen rechts en trek de neus pas omhoog na de kermis." (M15) |
-| **Wubbo** | brugwachter in Veendam, elf bruggen, gek op de fanfare | nog geen opname; *rustig, praktisch* | "Mis je de maat, dan wacht je." (M17) |
+| **Edzo** | brugwachter in Veendam, elf bruggen, gek op de fanfare | nog geen opname; *rustig, praktisch* | "Mis je de maat, dan wacht je." (M17) |
 | **Tinus** | trekkertrekker en re-enactor uit het Westerkwartier, met een schuur en een trekker | nog geen opname; *joviaal* | "De modder pakt eerst je auto. Je plannen komen daarna." (T4, M22) |
 | **Mevrouw Hoving** | bewaarder van de Gouden Eierbal en voorzitter van de jury (artikel 4); Jelle zet haar met een treinreis aan de kant | nog geen opname; *beleefd, oud, formeel* | "Wie de bal bewaart, tekent de uitslag." (M03) |
 | **Willemien** | familie van Oma Trijntje in Loppersum, woont in een huis dat blijft staan | nog geen opname; *nuchter, droog* | "Het is een huis. Het moet alleen even blijven staan." (M27) |
@@ -284,7 +284,7 @@ Regels die voor iedereen gelden:
 | **Lieke** | 10, Tessa's nichtje, gele regenjas; heeft het al lang door en zegt het hardop (alleen kinderhumor, nooit in gevaar) | nog geen opname; *helder, kinderstem* | "Jullie zijn al samen." (M25.6) |
 | **Femke** | keeper van Tessa's dorpsteam en vriendin van Tessa ("Ze weet bijna alles van mij"); belt Rikus' radio voor een plaat (R4.0b), zit met Rikus aan de dubbele date in Veendam (J4) en appt Tessa over hem (A4.2): het tweede stel, Rikus en Femke, groeit langzaam en laag | stem in J4 (drie regels opgenomen, één alleen tekst); appjes stil | "Hij zegt het wel heel mooi." (A4.2) |
 
-Geesje, Lammert, Roelfien, Wubbo, Tinus, mevrouw Hoving en Willemien zijn nieuw in het verhaal (`docs/verhaal/nieuw/00-OVERZICHT.md` §2) en hebben nog geen opgenomen stem; de stemkeuze staat open (`docs/verhaal/nieuw/07-TTS-RAMING.md` §5).
+Geesje, Lammert, Roelfien, Edzo, Tinus, mevrouw Hoving en Willemien zijn nieuw in het verhaal (`docs/verhaal/nieuw/00-OVERZICHT.md` §2) en hebben nog geen opgenomen stem; de stemkeuze staat open (`docs/verhaal/nieuw/07-TTS-RAMING.md` §5).
 
 ## Hoe Tammo en Tessa met elkaar omgaan
 - Tessa leidt, Tammo relativeert. Maar als het er echt op aankomt, is Tammo degene die het goede zegt, en in vijf woorden.
@@ -314,7 +314,7 @@ Elke naam staat vet in de eigen kleur voor de zin ("**Tammo:** tekst"), in cutsc
 | Schipper Wiebe | `#cf5a2e` roestoranje | | Koe Aaltje / Grietje | `#818b58` / `#94866e` |
 | Rotor Roelf | `#2a9ab8` hemelsblauw | | Torenwachter | `#9a8f6a` steen |
 | Lammert | `#4c8fa8` petrolblauw | | Roelfien | `#79a23c` bladgroen |
-| Wubbo | `#6f8fb0` grijsblauw | | Tinus | `#b0883a` zandbruin |
+| Edzo | `#6f8fb0` grijsblauw | | Tinus | `#b0883a` zandbruin |
 | Willemien | `#9a86b4` heidepaars | | Meneer Veldkamp | `#7f9a5e` mosgroen |
 | Anneke | `#6aa07a` tuingroen | | Lieke | `#d9a920` regenjasgeel |
 | Daan | `#8d8fd0` kermislila | | Stien | `#c98f6a` frituurbruin |

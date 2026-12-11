@@ -79,7 +79,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte2
 | **Verloop** | 1) Oma belt Tammo (en belde eerder Nachtstreek over fatbikes: wereld): "Ik heb iets over die bal." 2) Lopen door een stroom fatbikes; elke aanraking kost je een tel. 3) Aankomst bij Oma, krentjebrij. 4) Scène: 1953, Gerda, het recept met vijf vrienden. **Falen:** te vaak geraakt: "Sikkom." |
 | **Reizen** | 3 km; skip: scooter |
 | **Romantiek (4/10)** | Tessa vraagt Tammo naar zijn opa; Oma: "Niet tegen haar" over wat Tammo moet zeggen |
-| **Plot** | 1953; Gerda's eierbal was beter; het recept van 1953 had vijf dingen van vijf vrienden (Geesje, Klaas, Lammert, Roelfien, Wubbo); Oma weet "waar hij was" en laat zich niet kennen: "Jelle zegt veel." |
+| **Plot** | 1953; Gerda's eierbal was beter; het recept van 1953 had vijf dingen van vijf vrienden (Geesje, Klaas, Lammert, Roelfien, Edzo); Oma weet "waar hij was" en laat zich niet kennen: "Jelle zegt veel." |
 | **Gevolg / haak** | Oma stuurt hen naar Geesje in Warffum |
 | **Behouden / nieuw** | intro, 1953-scène BEHOUDEN, lijstje en recept NIEUW |
 

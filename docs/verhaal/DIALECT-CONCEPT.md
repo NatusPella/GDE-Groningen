@@ -72,7 +72,7 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 | 56 | Aan je zelfvertrouwen. | 'zelfvertrouwen' Nederlands gelaten; geen paar gevonden. |
 | 57 | Mijn schuur is leeg, maar Henk komt met een luik. Voor jou en je ruzie. | 'ruzie' Nederlands gelaten; alleen 'ruzie' als los woord gevonden. |
 | 58 | Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer. | 'sfeer' Nederlands gelaten; geen paar gevonden. |
-| 59 | Ik zit achterin bij Wubbo in de bus. Dit is de mooiste optocht van de provincie. | 'optocht' (zoals in het concept) en 'provincie' Nederlands gelaten; geen paar gevonden. |
+| 59 | Ik zit achterin bij Edzo in de bus. Dit is de mooiste optocht van de provincie. | 'optocht' (zoals in het concept) en 'provincie' Nederlands gelaten; geen paar gevonden. |
 | 60 | Us Mem Snacks. Ik heb een contract. | 'contract' Nederlands gelaten; geen paar gevonden. |
 | 61 | Us Mem Snacks. De korrel is te grof. | Hele regel gelijk: 'korrel' en 'grof' hebben geen Groningse vorm in de paren. |
 | 62 | Delfstof Noord zet het huis op nieuwe poten. De ploeg is aardig. Het duurt alleen langer dan een kopje koffie. | 'duurt' Nederlands gelaten; geen paar gevonden. |
@@ -439,27 +439,27 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 
 | Scène | Spreker | Ondertitel (blijft) | Spreektekst (concept) |
 |---|---|---|---|
-| M17.1 | Wubbo | Open of dicht. Nooit allebei. Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter. | Open of dicht. Nooit allebei. Dat is mien hiele warkfilosofie. Trijntje zocht ain dij wachten kin, en ik ben brugwachter. |
-| M17.1 | Wubbo | Vaar jij voor zijn schip uit, dan sluit ik de bruggen achter je. Dan zit zijn schip vast. | Vaar doe veur zien schip oet, dan sluut ik de bruggen achter die. Dan zit zien schip vast. |
+| M17.1 | Edzo | Open of dicht. Nooit allebei. Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter. | Open of dicht. Nooit allebei. Dat is mien hiele warkfilosofie. Trijntje zocht ain dij wachten kin, en ik ben brugwachter. |
+| M17.1 | Edzo | Vaar jij voor zijn schip uit, dan sluit ik de bruggen achter je. Dan zit zijn schip vast. | Vaar doe veur zien schip oet, dan sluut ik de bruggen achter die. Dan zit zien schip vast. |
 | M17.1 | Tammo | Hoe weten we wanneer? | Hoe weten wie wanneer? |
-| M17.1 | Wubbo | Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare. Mis je de maat, dan wacht je. | Elf bruggen. Toeter bie n sloten brug, dan open ik op t ritme van de fanfare. Mis je de maat, dan wacht je. |
-| M17.1 | Wubbo | Mijn brug is op tijd. Laat je boot dat ook zijn. | Mien brug is op tied. Loat dien boot dat ook wezen. |
+| M17.1 | Edzo | Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare. Mis je de maat, dan wacht je. | Elf bruggen. Toeter bie n sloten brug, dan open ik op t ritme van de fanfare. Mis je de maat, dan wacht je. |
+| M17.1 | Edzo | Mijn brug is op tijd. Laat je boot dat ook zijn. | Mien brug is op tied. Loat dien boot dat ook wezen. |
 | M17.1 | Tammo | Tessa. Even over zaterdag. In de botsauto. | Tessa. Eefkes over zaterdag. In de botsauto. |
-| M17.2 | Wubbo | De fanfare is vertrokken. Iemand heeft ze een contract gegeven voor een optocht. | De fanfare is vertrokken. Ain het ze n contract geven veur n optocht. |
-| M17.2 | Wubbo | Ik fluit. Eén keer fluiten is open. Twee keer is dicht. | Ik fluit. Ain keer fluiten is open. Twij keer is dicht. |
+| M17.2 | Edzo | De fanfare is vertrokken. Iemand heeft ze een contract gegeven voor een optocht. | De fanfare is vertrokken. Ain het ze n contract geven veur n optocht. |
+| M17.2 | Edzo | Ik fluit. Eén keer fluiten is open. Twee keer is dicht. | Ik fluit. Ain keer fluiten is open. Twij keer is dicht. |
 | M17.2 | Tammo | Fluiten kan ik. | Fluiten kin ik. |
-| M17.2 | Wubbo | Brug acht. Open. Nu. | Brug acht. Open. Nou. |
+| M17.2 | Edzo | Brug acht. Open. Nu. | Brug acht. Open. Nou. |
 | M17.2 | Tammo | Ik zie alleen een brug. | Ik zie aleen n brug. |
-| M17.2 | Wubbo | Brug negen. Dicht. Nog niet. | Brug negen. Dicht. Nog nait. |
+| M17.2 | Edzo | Brug negen. Dicht. Nog niet. | Brug negen. Dicht. Nog nait. |
 | M17.2 | Tammo | Dicht? Nu? | Dicht? Nou? |
-| M17.2 | Wubbo | Nu pas. | Nou pas. |
+| M17.2 | Edzo | Nu pas. | Nou pas. |
 | M17.3 | Tammo | De limo. Met de koffer. | De limo. Mit de koffer. |
-| M17.3 | Wubbo | Die brug draait niet voor een limo. | Dij brug draait nait veur n limo. |
-| M17.3 | Wubbo | Het schip zit vast. De mosterd is van jullie. Grove mosterd, niet dat zoete spul. | t Schip zit vast. De mosterd is van jim. Grove mosterd, nait dat zoete spul. |
-| M17.3 | Wubbo | Er is een webbureau in Veendam dat alles om middernacht bijwerkt. Ook mijn bruggen. | Der is n webbureau in Veendam dat aals om middernacht bijwarkt. Ook mien bruggen. |
+| M17.3 | Edzo | Die brug draait niet voor een limo. | Dij brug draait nait veur n limo. |
+| M17.3 | Edzo | Het schip zit vast. De mosterd is van jullie. Grove mosterd, niet dat zoete spul. | t Schip zit vast. De mosterd is van jim. Grove mosterd, nait dat zoete spul. |
+| M17.3 | Edzo | Er is een webbureau in Veendam dat alles om middernacht bijwerkt. Ook mijn bruggen. | Der is n webbureau in Veendam dat aals om middernacht bijwarkt. Ook mien bruggen. |
 | M17.3 | Tammo | Om middernacht. Net als de museumcamera's. | Om middernacht. Net as de museumcamera's. |
 | M17.3 | Tammo | Dat moeten we weten. | Dat mouten wie weten. |
-| M17.4 | Wubbo | Weer elf bruggen? Open. Dicht. Ik heb het al geleerd. | Weer elf bruggen? Open. Dicht. Ik heb t al leerd. |
+| M17.4 | Edzo | Weer elf bruggen? Open. Dicht. Ik heb het al geleerd. | Weer elf bruggen? Open. Dicht. Ik heb t al leerd. |
 
 ## M18 · 26 regels
 
@@ -588,7 +588,7 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 | M21.4 | Kapitein Klaas | Mijn rubberboot is in beslag genomen. Tot de sluis ging het. Nu ben ik voor eigen rekening. | Mien rubberboot is in beslag genomen. Tot de sluis gong t. Nou ben ik veur aigen rekening. |
 | M21.4 | Tammo | Alsjeblieft. | Alsjeblieft. *(gelijk)* |
 | M21.4 | Lammert | Mijn kade is verhuurd voor een evenement. Ik mag er zelf niet meer komen. | Mien kaai is verhuurd veur n evenement. Ik mag der zulf nait meer komen. |
-| M21.4 | Wubbo | De brug draait op tijd. Maar vandaag draait hij voor een evenement. | De brug draait op tied. Mor vandoage draait hai veur n evenement. |
+| M21.4 | Edzo | De brug draait op tijd. Maar vandaag draait hij voor een evenement. | De brug draait op tied. Mor vandoage draait hai veur n evenement. |
 | M21.4 | Tammo | Ik… zeg het niet goed. | Ik… zeg t nait goud. |
 | M21.4 | Roelfien | Mijn vliegvergunning is ingetrokken. Zeg het tegen Trijntje. | Mien vliegvergunning is ingetrokken. Zeg t tegen Trijntje. |
 | M21.4 | Tinus | Mijn schuur is leeg, maar Henk komt met een luik. Voor jou en je ruzie. | Mien schuur is leeg, mor Henk komt mit n luik. Veur die en dien ruzie. |
@@ -639,22 +639,22 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 
 | Scène | Spreker | Ondertitel (blijft) | Spreektekst (concept) |
 |---|---|---|---|
-| M23.1 | Wubbo | Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. | Ik rie de bus. N bus is n brug op wielen. Ik zet de zijstraten dicht. |
+| M23.1 | Edzo | Ik rij de bus. Een bus is een brug op wielen. Ik zet de zijstraten dicht. | Ik rie de bus. N bus is n brug op wielen. Ik zet de zijstraten dicht. |
 | M23.1 | Tinus | Ik rij de trekker. Wat Jelle ook neerzet, ik trek het weg. | Ik rie de trekker. Wat Jelle ook neerzet, ik trek t weg. |
 | M23.1 | Kapitein Klaas | Ik heb mijn rubberboot terug. De moeder van Jelle belde de deurwaarder. De boot ligt op een aanhanger en ik praat tegen hem. | Ik heb mien rubberboot terug. De moeke van Jelle belde de deurwaarder. De boot ligt op n aanhanger en ik proat tegen hom. |
 | M23.1 | Berend Bos | Ik rij achteraan, met vijftien kanonnen en een doos vuurwerk voor het Ontzet. Dan zie ik alles. | Ik rie achteraan, mit vieftien kanonnen en n doos vuurwark veur t Ontzet. Dan zain ik aals. |
-| M23.2 | Lammert | Ik zit achterin bij Wubbo in de bus. Dit is de mooiste optocht van de provincie. | Ik zit achteran bie Wubbo in de bus. Dit is de mooiste optocht van de provincie. |
+| M23.2 | Lammert | Ik zit achterin bij Edzo in de bus. Dit is de mooiste optocht van de provincie. | Ik zit achteran bie Edzo in de bus. Dit is de mooiste optocht van de provincie. |
 | M23.2 | Roelfien | Ik vlieg boven jullie. Mijn vergunning is ingetrokken, maar ze kunnen me niet vinden. | Ik vlieg boven jim. Mien vergunning is ingetrokken, mor ze kinnen mie nait vinden. |
-| M23.2 | Wubbo | Brug open. Ga maar. | Brug open. Goa mor. |
+| M23.2 | Edzo | Brug open. Ga maar. | Brug open. Goa mor. |
 | M23.2 | Tinus | Ik trek hem weg. | Ik trek hom weg. |
 | B5 | Tammo | Waar zie je dat aan? | Woar zie je dat aan? |
 | B5 | Tammo | Ik heb nooit ergens anders gewoond. | Ik heb nooit ergens aans woond. |
 | B5 | Tammo | Een tegeltje. | N tegeltje. |
 | M23.3 | Tammo | Van Jelles mem? | Van Jelles mem? *(gelijk)* |
-| M23.6 | Wubbo | Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil. | Ik rie naast jim. N bus is breed. Ik zet elke zijstraat dicht woar Jelle langs wil. |
-| M23.6 | Wubbo | Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei. | Dij open ik op afstand, mit mien sleutel. Open of dicht, nooit allebei. |
+| M23.6 | Edzo | Ik rijd naast jullie. Een bus is breed. Ik zet elke zijstraat dicht waar Jelle langs wil. | Ik rie naast jim. N bus is breed. Ik zet elke zijstraat dicht woar Jelle langs wil. |
+| M23.6 | Edzo | Die open ik op afstand, met mijn sleutel. Open of dicht, nooit allebei. | Dij open ik op afstand, mit mien sleutel. Open of dicht, nooit allebei. |
 | M23.6 | Tammo | En Jelle? | En Jelle? *(gelijk)* |
-| M23.6 | Wubbo | Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet. | Dij komt n menuut later. Zien vergunningen hebben n loket. Mien brug nait. |
+| M23.6 | Edzo | Die komt een minuut later. Zijn vergunningen hebben een loket. Mijn brug niet. | Dij komt n menuut later. Zien vergunningen hebben n loket. Mien brug nait. |
 | M23.7 | Tinus | Ik rij naast jullie, met de trekker. Hier kijk je niet ver: houtwallen. Maar ik trek alles weg wat Jelle neerzet. | Ik rie naast jim, mit de trekker. Hier kiekst doe nait ver: houtwallen. Mor ik trek aals weg wat Jelle neerzet. |
 | M23.7 | Tinus | Ook een limo. Aan de trekhaak, als het moet. | Ook n limo. Aan de trekhaak, as t mout. |
 | M23.7 | Tammo | Dat zei hij in de modder ook. | Dat zee hai in de modder ook. |
@@ -673,7 +673,7 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 
 | Scène | Spreker | Ondertitel (blijft) | Spreektekst (concept) |
 |---|---|---|---|
-| M25.1 | Oma Trijntje | Mosterd van Wubbo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger. | Mosterd van Wubbo, aaien van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Aals grof, zo as vrogger. |
+| M25.1 | Oma Trijntje | Mosterd van Edzo, eieren van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Alles grof, zoals vroeger. | Mosterd van Edzo, aaien van Geesje, zout van Klaas, meel van Roelfien en vet van Lammert. Aals grof, zo as vrogger. |
 | M25.1 | Oma Trijntje | Dat weet ik, Gerda. | Dat wait ik, Gerda. |
 | M25.1 | Sjabbe | De notaris zit in de Oude Boteringestraat. Morgen om drie uur laat Jelle zich daar inschrijven als nieuwe bewaarder, met de bal. Dan tekent hij zelf de uitslag. Een notaris is ook maar een loket, met een stempel. | De notaris zit in de Oude Boteringestraat. Morgen om drij uur loat Jelle zich doar inschrieven as nije bewaarder, mit de bal. Dan tekent hai zulf de uitslag. N notaris is ook mor n loket, mit n stempel. |
 | M25.1 | Sjabbe | Ik zeg alleen: breder dan een straat, dat is een frietwagen. | Ik zeg aleen: breder as n stroat, dat is n frietwagen. |
@@ -702,8 +702,8 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 | M26.4 | Tammo | Ik fluit. | Ik fluit. *(gelijk)* |
 | M26.4 | Tammo | Hij is consistent. | Hai is consistent. |
 | M26.4 | Torenwachter | Tammo. De klok staat op drie uur. De limo staat vast. Ik meld niet alleen. Ik klap. | Tammo. De klok stait op drij uur. De limo stait vast. Ik meld nait aleen. Ik klap. |
-| M26.14 | Wubbo | Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer. | Poelestraat dicht. Bus dwaars. De deuren heb ik open loaten, veur de sfeer. |
-| M26.14 | Wubbo | Open of dicht, Tessa. Vandaag allebei. | Open of dicht, Tessa. Vandoage allebei. |
+| M26.14 | Edzo | Poelestraat dicht. Bus dwars. De deuren heb ik open gelaten, voor de sfeer. | Poelestraat dicht. Bus dwaars. De deuren heb ik open loaten, veur de sfeer. |
+| M26.14 | Edzo | Open of dicht, Tessa. Vandaag allebei. | Open of dicht, Tessa. Vandoage allebei. |
 | M26.14 | Tammo | Zijn bus, zijn regels. | Zien bus, zien regels. |
 | M26.15 | Tinus | Gelkingestraat dicht. Trekker dwars. Wie er langs wil, moet eerst met mij praten. | Gelkingestraat dicht. Trekker dwaars. Wel der langs wil, mout aarst mit mie proaten. |
 | M26.15 | Tinus | Ik trek hem weg. De limo, niet de trekker. | Ik trek hom weg. De limo, nait de trekker. |
@@ -818,7 +818,7 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 | M30.1 | Lammert | Ik heb de sleutel van de sluis. Vrij genomen. Mijn neef houdt de sluis in Delfzijl. Hij meldt alleen. | Ik heb de sleutel van de sluis. Vrij genomen. Mien neef holt de sluis in Delfzijl. Hai meldt aleen. |
 | M30.1 | Kapitein Klaas | Een gracht is ook water. Ik vaar ze allemaal. Behalve de zee. Die is te groot voor mijn geduld. | N gracht is ook woater. Ik vaar ze allemoal. Behalve de zee. Dij is te groot veur mien geduld. |
 | M30.1 | Roelfien | Ik vlieg boven. Meel. Zes zakken. Eén keer wit. Daarna sta ik stil. | Ik vlieg boven. Meel. Zes zakken. Ain keer wit. Doarnoa stoa ik stil. |
-| M30.1 | Wubbo | Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. Ik oefen het al vanochtend. | Ik doe de lier van de brug. Open of dicht. Vandoage n tel te vroug. Ik oefen t al vanochtend. |
+| M30.1 | Edzo | Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. Ik oefen het al vanochtend. | Ik doe de lier van de brug. Open of dicht. Vandoage n tel te vroug. Ik oefen t al vanochtend. |
 | M30.1 | Tinus | Trekker heeft een toren. Hij trekt hem. Zonder motor ging het niet. Met motor wel. | Trekker het n toren. Hai trekt hom. Zonder motor gong t nait. Mit motor wel. |
 | M30.1 | Duivenmelker Bert | Veertig duiven. Ze luisteren naar niemand. Behalve naar die jongen. Tammo, kom maar. | Veertig duven. Zai luusteren noar niemand. Behalve noar dij jong. Tammo, kom mor. |
 | M30.1 | Berend Bos | Zeg: aanvallen. Dat is wat een generaal zegt. | Zeg: aanvallen. Dat is wat n generaal zegt. |
@@ -826,8 +826,8 @@ De verhaalregels waarvan **nog geen enkel concept** bestaat, staan in [`GRONINGS
 | M30.2 | Kapitein Klaas | Stuurboord, Tessa. Dat is rechts. Dat zeg ik ook tegen mijn boot. | Stuurboord, Tessa. Dat is rechts. Dat zeg ik ook tegen mien boot. |
 | M30.2 | Tammo | Dat is meedoen. | Dat is meedoen. *(gelijk)* |
 | M30.2 | Kapitein Klaas | Hij ligt er elke keer in. Dat is een traditie. | Hai ligt der elke keer in. Dat is n traditie. |
-| M30.3 | Wubbo | Lier. Nu. Een tel te vroeg. Het is gelukt. | Lier. Nou. N tel te vroug. t Is gelukt. |
-| M30.3 | Wubbo | Te vroeg. Dat is ook een soort op tijd. Het is mijn beste dag. | Te vroug. Dat is ook n soort op tied. t Is mien beste dag. |
+| M30.3 | Edzo | Lier. Nu. Een tel te vroeg. Het is gelukt. | Lier. Nou. N tel te vroug. t Is gelukt. |
+| M30.3 | Edzo | Te vroeg. Dat is ook een soort op tijd. Het is mijn beste dag. | Te vroug. Dat is ook n soort op tied. t Is mien beste dag. |
 | M30.3 | Berend Bos | Voor Münster! Voor het bisdom! Voor het eerst! | Veur Münster! Veur t bisdom! Veur t aarst! |
 | M30.4 | Roelfien | Boven jullie. Meel komt. Hoofd omlaag. | Boven jim. Meel komt. Hoofd omlaag. |
 | M30.4 | Tammo | Duiven. Links. Op de hoeden. Nu. | Duven. Links. Op de hoeden. Nou. |

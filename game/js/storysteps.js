@@ -241,8 +241,8 @@ export const STORY_STEPS = [
   s('M16', 13, 'oldambt', 'Doe nog eentje dan op de kermis in Winschoten.', 'De kus in de botsauto wordt een bijna (de kermisexploitant stuurt hen eruit); Jelle haat hen niet maar bestudeert hen.', 'Geert', 'Jelle haat hen niet maar bestudeert hen.', rewrite),
 
   // ---- H14 Zuidwaarts
-  s('M17', 14, 'veenkolonien', 'Open en dicht de elf bruggen voor Wubbo.', 'De mosterd is een ingrediënt.', 'Wubbo', 'Bruggen openen is een vak.', keep),
-  s('h14y-brug', 14, 'oldambt', "Open en sluit de brug aan het Damsterdiep op het juiste moment.", "Wubbo zei dat bruggen openen een vak is; een dienst als invaller aan het Damsterdiep laat dat zien.", null, "Bruggen openen is een vak, ook voor een invaller.", {}),
+  s('M17', 14, 'veenkolonien', 'Open en dicht de elf bruggen voor Edzo.', 'De mosterd is een ingrediënt.', 'Edzo', 'Bruggen openen is een vak.', keep),
+  s('h14y-brug', 14, 'oldambt', "Open en sluit de brug aan het Damsterdiep op het juiste moment.", "Edzo zei dat bruggen openen een vak is; een dienst als invaller aan het Damsterdiep laat dat zien.", null, "Bruggen openen is een vak, ook voor een invaller.", {}),
   s('M18', 14, 'westerwolde', "Zoek wie de camera's uitdraaide.", 'Het logboek; consistent met de kraak in H12.', null, 'Het logboek helpt hen.', keep),
   s('h14y-melk', 14, 'veenkolonien', "Haal de melk bij de boerderijen op voordat de tank te warm wordt.", "Een melkrit in de Veenkoloniën: twee ritten, de tank mag niet te warm worden.", null, "In de Veenkoloniën rijdt de melk mee voordat de bieten komen.", {}),
   s('J5', 14, 'veenkolonien', 'Haal de Escapade uit de wielklem in Stadskanaal.', 'Jelles papier in actie.', null, 'De Escapade zat in de klem.', keep),

@@ -129,7 +129,7 @@ TESSA: Vier fronten. Water. Land. Lucht. Brug. Wie waar? [NIEUW]
 LAMMERT: Ik heb de sleutel van de sluis. Vrij genomen. {ov=0.3} [NIEUW]
 KAPITEIN KLAAS: Een gracht is ook water. Ik vaar ze allemaal. Behalve de zee. Die is te groot voor mijn geduld. {ov=0.3} [NIEUW]
 ROELFIEN: Ik vlieg boven. Zes zakken meel. Eén keer wit. Daarna sta ik stil. [NIEUW]
-WUBBO: Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. {ov=0.3} [NIEUW]
+EDZO: Ik doe de lier van de brug. Open of dicht. Vandaag een tel te vroeg. {ov=0.3} [NIEUW]
 TINUS: De trekker trekt de toren. In 1672 hadden ze daar paarden voor. Ik heb er driehonderd. [NIEUW]
 GEESJE: Ik zie alles vanaf mijn toren. Dit is geen toren. Het is een hooiberg. Ik zie alles toch. {ov=0.3} [NIEUW]
 BERT: Veertig duiven. Ze luisteren naar niemand. Behalve naar die jongen. Tammo, kom maar. [NIEUW]
@@ -154,10 +154,10 @@ TESSA: Jelle ligt in de gracht. [NIEUW]
 KAPITEIN KLAAS (telefoon): Hij ligt er elke keer in. Dat is een traditie. [NIEUW]
 
 ## [M30.3] Het proefbeleg: de ophaalbrug – Westerwolde, Bourtange, de poort – te voet
-(regie: de ophaalbrug aan de noordkant. Wubbo bij de lier, Berend op een paard van karton met een bisschopsmijter.)
-WUBBO (telefoon): Lier. Nu. Een tel te vroeg. Het is gelukt. [NIEUW]
+(regie: de ophaalbrug aan de noordkant. Edzo bij de lier, Berend op een paard van karton met een bisschopsmijter.)
+EDZO (telefoon): Lier. Nu. Een tel te vroeg. Het is gelukt. [NIEUW]
 TESSA: Hij is open. Voor we toeterden. [NIEUW]
-WUBBO (telefoon): Te vroeg. Dat is ook een soort op tijd. Het is mijn beste dag. [NIEUW]
+EDZO (telefoon): Te vroeg. Dat is ook een soort op tijd. Het is mijn beste dag. [NIEUW]
 BEREND: Voor Münster! Voor het bisdom! Voor het eerst! [NIEUW]
 
 ## [M30.4] Het proefbeleg: de bolwerken – Westerwolde, Bourtange, de bolwerken – te voet

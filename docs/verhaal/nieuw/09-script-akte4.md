@@ -2,13 +2,13 @@
 
 > Formaat zoals in [09-script-akte1.md](09-script-akte1.md): kopregel `## [ID] Titel – regio/plaats – voertuig`, `(regie: ...)` (met dagdeel en `Gameplay:`), dialoog `SPREKER: tekst [BEHOUDEN|NIEUW]`, kanalen `(radio)` alleen wereld, `(telefoon)` voor briefings en hints, appjes `APP VAN→NAAR (stil): ...`. Hoort bij [04-akte4.md](04-akte4.md). Missie-id's: M17-M21 en de reisbeat T4 (de bus naar Bourtange). Speciale aandacht voor het dieptepunt (M20 en M21).
 >
-> **Herschreven 21-11 (epic #1121, WP5 #1128).** Akte 4 is "een team": Berend, Tinus en Wubbo helpen de wagen (flag `wagen:team`). Drie doelen in drie dagen: de mosterd redden (M17), bewijzen dat Jelle de bal al had (M18) en de jury bij hem weghouden (M19); daarna Bourtange (M20) en het uit elkaar vallen (M21). Jelle is zichtbaar waar de inzet het hoogst is: een inbel met een offerte (R4.0), een telefoontje vanuit de limo (M17.3) en bij de jury (M19.2), naast Durk en Douwe. Wat Tessa verbergt is hoorbaar: Mems telefoontjes (M18.4, M21.2) en "Van de jas" in M20.3. Tinus komt via Henk ("hij heeft een schuur", T4.1). De voetbalwereld krijgt zijn haak in de autogesprekken (B4: "Tammo regelt, Tessa speelt").
+> **Herschreven 21-11 (epic #1121, WP5 #1128).** Akte 4 is "een team": Berend, Tinus en Edzo helpen de wagen (flag `wagen:team`). Drie doelen in drie dagen: de mosterd redden (M17), bewijzen dat Jelle de bal al had (M18) en de jury bij hem weghouden (M19); daarna Bourtange (M20) en het uit elkaar vallen (M21). Jelle is zichtbaar waar de inzet het hoogst is: een inbel met een offerte (R4.0), een telefoontje vanuit de limo (M17.3) en bij de jury (M19.2), naast Durk en Douwe. Wat Tessa verbergt is hoorbaar: Mems telefoontjes (M18.4, M21.2) en "Van de jas" in M20.3. Tinus komt via Henk ("hij heeft een schuur", T4.1). De voetbalwereld krijgt zijn haak in de autogesprekken (B4: "Tammo regelt, Tessa speelt").
 >
 > **Ritme: per missie een wens, een belemmering en een draai.**
 >
 > | Missie | Wens | Belemmering | Draai |
 > |---|---|---|---|
-> | M17 | Jelles mosterdschip laten vastlopen | elf bruggen, de fanfare is gekocht | Wubbo fluit; Jelle belt vanuit zijn eigen limo |
+> | M17 | Jelles mosterdschip laten vastlopen | elf bruggen, de fanfare is gekocht | Edzo fluit; Jelle belt vanuit zijn eigen limo |
 > | M18 | het logboek van 12 augustus | Wiebelwerk laat geen klanten in de serverkamer | Jelle had de bal vier dagen vóór onze kraak; Mem belt Tessa |
 > | M19 | de laatste juryleden uit Jelles trein | de machinist eet een eierbal, Jelle kocht de jury | Berend zit de jury voor als de bewaarder wegblijft |
 > | T4 en M20 | de bal terughalen in Bourtange | Jelle, zijn mannen en Durk en Douwe als bezigheid | Mem neemt de bal af; Tessa wist het en zweeg; de ruzie |
@@ -26,54 +26,54 @@ RIKUS (radio): Een beller van het platteland: Femke, keeper van een dorpsteam. Z
 RIKUS (radio): "Elfde Verdieping", van De Fietstunnels, voor Femke. Ze zegt dat ze Tessa kent. Dat is de enige aanbeveling die ik nodig heb. [NIEUW]
 
 ## [M17.1] Open, dicht: intro – Veenkoloniën, Veendam, Oosterdiep – sloep
-(regie: maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: WUBBO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.)
-WUBBO: Open of dicht. {pause=0.5} [NIEUW]
-WUBBO: Nooit allebei. [NIEUW]
+(regie: maandag 24 augustus, ochtend. Een brug, een kanaal, een fanfare in de verte. Naamkaart: EDZO. Gameplay: met een sloep door elf bruggen varen, voor Jelles mosterdschip, op het ritme van de bruggen.)
+EDZO: Open of dicht. {pause=0.5} [NIEUW]
+EDZO: Nooit allebei. [NIEUW]
 TAMMO: Is dat een regel? [NIEUW]
-WUBBO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter. [NIEUW]
+EDZO: Dat is mijn hele werkfilosofie. Trijntje zocht iemand die kan wachten, en ik ben brugwachter. [NIEUW]
 TESSA: Jelle haalt vandaag in Veendam de mosterd, zegt Durk. Zijn mosterdschip moet door elf van jouw bruggen. De bal reist met hem mee. [NIEUW]
-WUBBO: Vaar jij voor zijn schip uit, dan sluit ik de bruggen achter je. Dan zit zijn schip vast. [NIEUW]
+EDZO: Vaar jij voor zijn schip uit, dan sluit ik de bruggen achter je. Dan zit zijn schip vast. [NIEUW]
 TAMMO: Hoe weten we wanneer? [NIEUW]
-WUBBO: Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare. [NIEUW]
+EDZO: Elf bruggen. Toeter bij een gesloten brug, dan open ik op het ritme van de fanfare. [NIEUW]
 TAMMO: En als we de maat missen? [NIEUW]
-WUBBO: Dan wacht je. Open of dicht. {pause=0.6} [NIEUW]
-WUBBO: Onder brug elf staat Stien met haar frituur. Haar friet is de beste van Veendam. Kom daarna even langs. [NIEUW]
-WUBBO: Mijn brug is op tijd. Laat je boot dat ook zijn. [NIEUW]
-(regie: Wubbo loopt naar zijn brug. Tammo kijkt naar Tessa, Tessa naar het water. Geen van beiden zegt iets.)
+EDZO: Dan wacht je. Open of dicht. {pause=0.6} [NIEUW]
+EDZO: Onder brug elf staat Stien met haar frituur. Haar friet is de beste van Veendam. Kom daarna even langs. [NIEUW]
+EDZO: Mijn brug is op tijd. Laat je boot dat ook zijn. [NIEUW]
+(regie: Edzo loopt naar zijn brug. Tammo kijkt naar Tessa, Tessa naar het water. Geen van beiden zegt iets.)
 
 ## [M17.2] Open, dicht: de fanfare weg – Veenkoloniën, Oosterdiep – sloep
 (regie: halverwege valt de muziek weg. Op de oever loopt de fanfare in optocht naar een zwarte trekker-limo.)
-WUBBO (telefoon): De fanfare is vertrokken. Iemand heeft ze een contract gegeven voor een optocht. [NIEUW]
+EDZO (telefoon): De fanfare is vertrokken. Iemand heeft ze een contract gegeven voor een optocht. [NIEUW]
 JELLE (telefoon): De fanfare speelt vandaag voor Us Mem Snacks. U hoort wel hoe bruggen klinken zonder muziek. [NIEUW]
-WUBBO (telefoon): Ik fluit. Eén keer fluiten is open. Twee keer is dicht. [NIEUW]
+EDZO (telefoon): Ik fluit. Eén keer fluiten is open. Twee keer is dicht. [NIEUW]
 TESSA: Luister naar de fluit, Tammo. [NIEUW]
 TAMMO: Fluiten kan ik. [NIEUW]
-WUBBO (telefoon): Op brug acht zit een duif. Hij kijkt naar jou. [NIEUW]
+EDZO (telefoon): Op brug acht zit een duif. Hij kijkt naar jou. [NIEUW]
 TAMMO: Hij kijkt altijd. [NIEUW]
-WUBBO (telefoon): Brug acht. Open. Nu. [NIEUW]
+EDZO (telefoon): Brug acht. Open. Nu. [NIEUW]
 TESSA: Rechtdoor, Tammo. [NIEUW]
 TAMMO: Ik zie alleen een brug. [NIEUW]
 TESSA: Dat is ook de bedoeling. [NIEUW]
-WUBBO (telefoon): Brug negen. Dicht. Nog niet. [NIEUW]
+EDZO (telefoon): Brug negen. Dicht. Nog niet. [NIEUW]
 TAMMO: Dicht? Nu? [NIEUW]
-WUBBO (telefoon): Nu pas. [NIEUW]
+EDZO (telefoon): Nu pas. [NIEUW]
 
 ## [M17.3] Open, dicht: outro – Veenkoloniën, Veendam, brug elf – sloep
 (regie: aan de overkant van brug elf staat de limo. De brug is dicht. Op de achterbank staat een gouden koffer.)
 TAMMO: De limo. Met de koffer. [NIEUW]
-WUBBO: Die brug draait niet voor een limo. [NIEUW]
+EDZO: Die brug draait niet voor een limo. [NIEUW]
 JELLE (telefoon): Mevrouw Tessa. Mijn schip staat vast voor een brug. Dat is een overtreding, mevrouw. Van de brug. [NIEUW]
-WUBBO: Open of dicht. Nooit allebei. Vandaag dicht. [NIEUW]
-WUBBO: Het schip zit vast. De mosterd is van jullie. Grove mosterd, niet dat zoete spul. [NIEUW]
+EDZO: Open of dicht. Nooit allebei. Vandaag dicht. [NIEUW]
+EDZO: Het schip zit vast. De mosterd is van jullie. Grove mosterd, niet dat zoete spul. [NIEUW]
 TESSA: De mosterd is gered. Voor Oma. [NIEUW]
-WUBBO: Er is een webbureau in Veendam dat alles om middernacht bijwerkt. Ook mijn bruggen. [NIEUW]
+EDZO: Er is een webbureau in Veendam dat alles om middernacht bijwerkt. Ook mijn bruggen. [NIEUW]
 TAMMO: Om middernacht. Net als de museumcamera's. [NIEUW]
 TESSA: Dat is toeval, Tammo. [NIEUW]
 TAMMO: Dat moeten we weten. [NIEUW]
 
 ## [M17.5] Open, dicht: de frituur onder brug elf – Veenkoloniën, Veendam, brug elf – te voet
 (regie: onder brug elf staat een kleine frituurwagen met een luik. Een vrouw van zeventig in een schort schept friet in een puntzak. Naamkaart: STIEN.)
-STIEN: Wubbo zei dat jullie kwamen. Eén friet, op mijn kosten. [NIEUW]
+STIEN: Edzo zei dat jullie kwamen. Eén friet, op mijn kosten. [NIEUW]
 TESSA: Ik kijk alleen. Zo'n wagen is voor andere mensen. [NIEUW]
 STIEN: Dat zei ik veertig jaar geleden ook. Eerst het vet warm, dan de mensen. [NIEUW]
 TAMMO: En de mensen dan? [NIEUW]
@@ -82,7 +82,7 @@ TESSA: Dat is het hele vak? [NIEUW]
 STIEN: Nee. Maar het is een begin. Kom terug als je hem hebt. [NIEUW]
 
 ## [M17.4] Open, dicht: herhaling – Veenkoloniën, Veendam – sloep
-WUBBO: Weer elf bruggen? Open. Dicht. Ik heb het al geleerd. [NIEUW]
+EDZO: Weer elf bruggen? Open. Dicht. Ik heb het al geleerd. [NIEUW]
 
 ## [J4] Een dubbele date in Veendam – Veenkoloniën, Veendam, een terras aan het Oosterdiep – te voet
 (regie: maandag, lunchtijd. Een terras aan het Oosterdiep met een kaars in een glas. Femke zit al, haar keeperstas onder de stoel. Naamkaart FEMKE. Rikus komt aanlopen met zijn koptelefoon om zijn nek.)
@@ -471,7 +471,7 @@ TAMMO: Het maakt niet uit wie… eh. [NIEUW]
 (regie: Geesje en Klaas kijken hem aan. Hij zoekt zijn woorden en vindt ze niet.)
 TAMMO: Ik zeg het niet goed. [NIEUW]
 TINUS: Laat ze gaan, jong. Praten kun je niet. [NIEUW]
-(regie: Geesje en Klaas lopen ruziënd het erf af. Lammert, Wubbo en Roelfien volgen met hun telefoon aan het oor.)
+(regie: Geesje en Klaas lopen ruziënd het erf af. Lammert, Edzo en Roelfien volgen met hun telefoon aan het oor.)
 TINUS: Mijn schuur is leeg, maar Henk komt met een luik. Voor jou en je ruzie. [NIEUW]
 TAMMO: Voor ons. [NIEUW]
 

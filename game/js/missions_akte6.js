@@ -26,7 +26,7 @@ export const LOPPERSUM = {
 export const BOURTANGE = {
   hooiberg: [42440, 22420],  // the haystack on the heath north of the vesting
   gracht: [42468, 22640],    // the northern moat bank by the Batterijenstraat, 12 m from the water (#953)
-  brug: [42505, 22712],      // the bridge at the Friesche Poort, where Wubbo's winch is (dry: a bridge)
+  brug: [42505, 22712],      // the bridge at the Friesche Poort, where Edzo's winch is (dry: a bridge)
   // the three bastions are the points of the star itself, inside the inner moat: the north-east, the south-east and the west bastion. Until
   // F3h (#1485) the vaarnet water patches flooded every bastion (a 'gap under a bridge' for each rampart path the map tags as a bridge), so the
   // flags stood on the outer works: 700 to 950 m of walking between two of them and a GPS line that ended 30 m short across the water.
@@ -159,7 +159,7 @@ export function buildAkte6Defs() {
       stages: [
         { kind: 'goto', target: bourtangeAt('gracht', 'De gracht'), mode: 'foot', radius: 10, label: 'Naar de gracht van de vesting', say: 'Aanvallen. Eerst de gracht: Lammert zet de sluis open, Klaas vaart.' },
         { kind: 'scene', target: bourtangeAt('gracht', 'De gracht'), label: 'De gracht', kicker: 'De gracht van Bourtange', script: { ids: ['M30.2'] }, cast: [{ key: 'jelle', pose: 'hips', at: [3.4, 1.2] }] },
-        { kind: 'goto', target: bourtangeAt('brug', 'De ophaalbrug'), mode: 'foot', radius: 7, label: 'Naar de ophaalbrug', say: 'Wubbo staat bij de lier. Hij opent een tel te vroeg.' },
+        { kind: 'goto', target: bourtangeAt('brug', 'De ophaalbrug'), mode: 'foot', radius: 7, label: 'Naar de ophaalbrug', say: 'Edzo staat bij de lier. Hij opent een tel te vroeg.' },
         { kind: 'scene', target: bourtangeAt('brug', 'De ophaalbrug'), label: 'De ophaalbrug', kicker: 'De ophaalbrug', script: { ids: ['M30.3'] }, cast: [{ key: 'wubbo', pose: 'point', at: [2.6, 0.6] }, { key: 'berend', pose: 'arms', at: [3.4, -1.6] }] },
         { kind: 'goto', posten: 'bolwerken', target: bourtangeAt('bolwerk1', 'Het eerste bolwerk'), mode: 'foot', radius: 9, label: 'Naar het eerste bolwerk, Roelfien strooit meel', say: 'Boven jullie komt meel. Hoofd omlaag, naar het eerste bolwerk.' },
         { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk1', 'Het eerste bolwerk'), mode: 'foot', radius: 9, time: 8, ticks: ['Een witte wolk. De vlag staat bijna.', 'Nog even.'],
@@ -228,7 +228,7 @@ export const KAARTEN_AKTE6 = {
   M30: {
     gracht: { doel: 'Leid het proefbeleg: eerst de gracht, dan de ophaalbrug', afloop: 'niets kan misgaan: het is theater van karton, meel en duiven',
       regels: [stappen('Het proefbeleg', 0, [stap('pijl', 'Gracht en ophaalbrug'), stap('hand', 'Drie bolwerken, drie vlaggen'), stap('hart', 'De poort en de frituur')], { na: 6, duur: 9 })] },
-    brug: { doel: 'Naar de ophaalbrug: Wubbo opent een tel te vroeg',
+    brug: { doel: 'Naar de ophaalbrug: Edzo opent een tel te vroeg',
       regels: [wijzer('De ophaalbrug', 81, 'De ophaalbrug ligt bij de Friesche Poort.', { na: 5, duur: 8 })] },
     bolwerk1: { doel: 'Naar het eerste bolwerk: boven je komt meel', afloop: 'meel is zacht: het kost je alleen even tijd',
       regels: [stappen('Drie vlaggen', 0, BOLWERKEN, { na: 5, duur: 8 }), wijzer('Eerste bolwerk', 85, 'Hoofd omlaag, het bolwerk ligt aan de oostkant.', { na: 14, duur: 7 })] },

@@ -31,7 +31,7 @@ zomer en in de stem van de vaste cast; tekst is data (canon, script, build, spel
 4. **Spel**: `game/js/storytext.js` leest `game/storydata/script.json`;
    `game/js/storyarc.js` is de enige facade voor de rest van het spel (`:7`, `:16`).
 
-De data: 446 scènes, 3.653 regels in act 1 tot en met 6; 62 zijn stille appjes en 62 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; de
+De data: 446 scènes, 3.653 regels in act 1 tot en met 6; 62 zijn stille appjes en 66 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de
 1.390 andere gesproken regels hebben een opname, stand 21-11). Een regel zonder opname toont
 het spel als ondertitel met leestijd (`game/js/storytext.js:53`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
 letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 0019,
@@ -72,7 +72,7 @@ Vaste cast, stem uit `scripts/tts_cast.mjs` en `scripts/tts_lines_list.mjs`
 | Femke | keeper van Tessa's dorpsteam en vriendin van Tessa; belt Rikus (R4.0b), dubbele date met Rikus (J4), appjes (A4.2) | stem in J4 |
 | Sjabbe, Klaas, Bert, Dijkstra, Sjoerd, Henk, Jelmer, Geert, de torenwachter | bijrollen | zie `docs/personages.md` |
 
-Geesje, Lammert, Roelfien, Wubbo, Tinus, mevrouw Hoving en Willemien zijn nieuw en
+Geesje, Lammert, Roelfien, Edzo, Tinus, mevrouw Hoving en Willemien zijn nieuw en
 hadden geen stem; Geesje, Rotor Roelf en de tien Tessa-regels zijn op 20-11 ingesproken. Wat buiten `script.json` nog geen stem heeft staat in `docs/verhaal/TTS-ACHTERSTAND-21-11.md`. **Geschrapt** zijn
 Harm, Hilly, Hilje, Boer Roelf en Femke als eierbezorger van H7 (`docs/verhaal/nieuw/00-OVERZICHT.md:71`;
 `game/js/storyarc_nieuw.js:139-140`); Rotor Roelf blijft alleen een stem. Femke zelf
@@ -173,7 +173,7 @@ Een cutscene gebruikt **alleen de echte assets en systemen van het spel**, nooit
 ## Open punten (met issue)
 
 - **#472, #474, #475, #489 en #490 zijn op 25-10 gesloten.** `docs/personages.md`
-  volgt nu de canon (Geesje, Lammert, Roelfien, Wubbo, Tinus, Hoving en Willemien
+  volgt nu de canon (Geesje, Lammert, Roelfien, Edzo, Tinus, Hoving en Willemien
   erbij, Hilly eruit, Femke als keeper (besluit 23-11), Tessa standaard Nederlands); de kop van
   `storyarc_nieuw.js` noemt 30 missies en 5 reisbeats; `DEEL4_STEP_DAYS` en
   `VOORRONDE_STEPS` zijn weg (inclusief hun testblok); de kermis in Winschoten staat

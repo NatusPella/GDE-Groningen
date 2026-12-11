@@ -12,7 +12,7 @@ nu bijvoorbeeld zowel Femke, het kind als "Kind in het publiek".
 
 | Spreker | Regels | Stem | Personage | Waarom | Deelt stem met |
 |---|---:|---|---|---|---|
-| Wubbo | 24 | `Sadaltager` | brugwachter met een werkfilosofie | "Knowledgeable": droog en bedachtzaam, past bij iemand die zijn hele werk in twee zinnen vat | Henk |
+| Edzo | 24 | `Sadaltager` | brugwachter met een werkfilosofie | "Knowledgeable": droog en bedachtzaam, past bij iemand die zijn hele werk in twee zinnen vat | Henk |
 | Willemien | 24 | `Aoede` | gastvrouw, nuchter en hartelijk | "Breezy": warm zonder zoetig te worden | Boerin Geesje |
 | Lammert | 19 | `Iapetus` | havenmeester Delfzijl, verteller | "Clear": droog, op leeftijd, vertelt graag | Schipper Lammert |
 | Jurylid | 19 | `Umbriel` | verontwaardigd jurylid | "Easy-going": gelooft het allemaal net niet | Sjoerd, Kroegbaas Tjakko |

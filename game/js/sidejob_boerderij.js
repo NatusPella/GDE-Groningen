@@ -383,7 +383,7 @@ function klaar(c) {
   loonwerkVoorBijrijders(c, s.soort, s.soort === 'rit' ? r.kwaliteit : r.fractie);
   if (taak === 'afleveren') {
     const g = B.GEWASSEN[b.schuur.gewas];
-    const uit = leverAf(w, r.kwaliteit);
+    const uit = leverAf(w, r.kwaliteit, { groepsn: w.coopBijbaanAantal ? Math.max(1, w.coopBijbaanAantal(c.owner | 0)) : 1 }); // 1+1=3, zoals de aanhanger (leverLading)
     c.skip(`${g ? g.afnemer : 'De afnemer'}: ${uit.kg} kg afgeleverd, +${euro(uit.betaald)}.`, 'pech'); // paid by the buyer, not by the round: the streak stays
     return;
   }

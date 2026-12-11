@@ -1,4 +1,15 @@
 {
  "note": "Allowlist wacht op opname (#735): gegenereerd door scripts/voice_wacht.mjs uit tts_lines.json; leeg zodra de TTS-ronde klaar is.",
- "keys": []
+ "keys": [
+  "Anita|De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.",
+  "Anita|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.",
+  "Anita|Edzo staat bij de lier. Hij opent een tel te vroeg.",
+  "Anita|Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.",
+  "Anita|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.",
+  "Tammo|De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.",
+  "Tammo|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.",
+  "Tammo|Edzo staat bij de lier. Hij opent een tel te vroeg.",
+  "Tammo|Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.",
+  "Tammo|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare."
+ ]
 }

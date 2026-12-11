@@ -62,7 +62,7 @@ export const COMPANION_CARDS = [
   'Regen! De friet wordt slap. Doortrappen!',
   'Aangekomen! Sjouw alles uit het busje naar de voordeur.',
   'Met drank op achter het stuur? De pliesie kijkt mee.',
-  'Brand geblust! Dat scheelt n boel',
+  "Brand geblust! Dat scheelt 'n boel",
   'Gas vasthouden: luik dicht en wegrijden',
   'Plons! Duiven kunnen niet zwemmen.',
   'Niet nu, die meeuw kijkt mee!',

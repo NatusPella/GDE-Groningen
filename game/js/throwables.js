@@ -91,7 +91,7 @@ function douse(world, v) {
   v.disabled = false;
   v._doused = 0;
   v.health = VEHICLE_FIRE_HEALTH_THRESHOLD + 8;
-  world.addMessage('Brand geblust! Dat scheelt n boel', 2.5);
+  world.addMessage("Brand geblust! Dat scheelt 'n boel", 2.5);
 }
 
 function stepDrop(world, d, dt) {

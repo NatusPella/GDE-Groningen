@@ -418,7 +418,7 @@ De code kent al een ruggengraat van verhaalvlaggen (`snackstory.js`, `storymiles
 
 **Rangen en systemen** (`snackvan.js`, `snackrules.js`): standplaats, wagen, menu, team, keten, concurrent (Us Mem Snacks), eindscore **Snackimperium**. De ketenlaag **Kroketkoning** (`snackketen.js`) is een tweede lijn waarin je bestaande snackbars koopt; het verhaal moet kiezen of het ze verbindt (open punt, zie §0c en §9).
 
-**Bijfiguren** (bestaande eerst): **Berend, Tinus en Wubbo** (de eerste medewerkers, `snackstory.js`), **bakker Jaap Roorda** (uit voetbal, de leverancier), **Lammert Visser** (kade), **Us Mem Snacks** (concurrent, parodie op een Friese keten, met zorg), **Oma Trijntje** (het recept); nieuw voor het slot: **Notarisklerk Rieneke** (de papieren), **De Burgemeester van het feest** (een ambtenaar met een lintje), **Jelle's oma** (alleen een stem tot het feest).
+**Bijfiguren** (bestaande eerst): **Berend, Tinus en Edzo** (de eerste medewerkers, `snackstory.js`), **bakker Jaap Roorda** (uit voetbal, de leverancier), **Lammert Visser** (kade), **Us Mem Snacks** (concurrent, parodie op een Friese keten, met zorg), **Oma Trijntje** (het recept); nieuw voor het slot: **Notarisklerk Rieneke** (de papieren), **De Burgemeester van het feest** (een ambtenaar met een lintje), **Jelle's oma** (alleen een stem tot het feest).
 
 **Plekken**: stad (Vismarkt, Lammerts kade, kermis), Waddenkust (de eerste standplaats bij Lauwersoog), Hogeland en Veenkoloniën (leveranciers), Westerkwartier en Gorecht (de eerste klanten).
 

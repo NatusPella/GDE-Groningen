@@ -390,7 +390,7 @@ Dit zijn richtingen uit playtests of van de eigenaar; ze horen als wens op het b
 
 - Alle personages die je ontmoet komen aan het einde samen (#987, positief).
 - Station Noord ziet er veel beter uit (#1345, #1346); de opening (C00) is sterk (CUTSCENE-AUDIT-OPUS-21-11).
-- Korte beurten en eigen stemmen voor bijrollen (Wubbo, Geesje, Willemien, Berend, Mem, Durk, Douwe), "Rijden, niet praten", "Nul krassen", het Loket, de duiven (AUDIT-VERHAAL-23-11, VERHAAL-ANALYSE-21-11).
+- Korte beurten en eigen stemmen voor bijrollen (Edzo, Geesje, Willemien, Berend, Mem, Durk, Douwe), "Rijden, niet praten", "Nul krassen", het Loket, de duiven (AUDIT-VERHAAL-23-11, VERHAAL-ANALYSE-21-11).
 - 29 van de 30 verhaalmissies volledig samen speelbaar (archief/review-activiteiten-2026-11-06/RAPPORT).
 - HUD "Slim" (na 8 s alleen minimap en doel) en het ene toetsplaatje per actie (AUDIT-UXUI-23-11).
 - De rondvaartboot-scènes en dekmomenten na de fix (CUTSCENE-ISSUES-23-11, gezien).
