@@ -462,6 +462,23 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   C.gastTreinTik(gw, 1 / 60);
   const oog2 = lokaal(gt, 0, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y);
   ok(Math.hypot(oog2.lx - oog.lx, oog2.lz - oog.lz) < 1e-6 && gw.trainCam.speed === 12, 'het oog rijdt mee met de wagen');
+  // F4n (#1460): het snapshot zet het eigen lichaam 10 m achter de trein (de motorwagen); de gast staat toch op zijn plek en de camera blijft in zijn wagen
+  {
+    const lijf = gw.lokaalLichaam || gw.player, k0 = gt.cars[0];
+    lijf.x = k0.x - Math.cos(hoek) * 10; lijf.y = k0.y - Math.sin(hoek) * 10;
+    C.gastTreinTik(gw, 1 / 60);
+    const sta = C.staPlek(gt, 1), at = L.carPoint(gt.cars[sta.car], sta.lx, sta.lz);
+    ok(Math.hypot(lijf.x - at.x, lijf.y - at.y) < 1e-6 && Math.abs(lijf.z - lay[sta.car].floorY) < 1e-9, 'zittend staat het eigen lichaam elke frame op zijn plek in de wagen', `${(lijf.x - at.x).toFixed(2)},${(lijf.y - at.y).toFixed(2)}`);
+    const oog3 = lokaal(gt, 0, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y);
+    ok(gw.trainCam.car === 0 && Math.hypot(oog3.lx - oog.lx, oog3.lz - oog.lz) < 1e-6, 'en de camera springt niet mee naar de wagen erachter');
+    // daarna in dezelfde frame: het snapshot zet het lichaam terug en de trein rijdt nog 0,4 m; gastTreinNaNet zet beide op de getekende wagen
+    lijf.x -= Math.cos(hoek) * 10; lijf.y -= Math.sin(hoek) * 10;
+    for (const car of gt.cars) { car.x += Math.cos(hoek) * 0.4; car.y += Math.sin(hoek) * 0.4; }
+    ok(C.gastTreinNaNet(gw) === true, 'na het snapshot loopt de correctie');
+    const at2 = L.carPoint(gt.cars[sta.car], sta.lx, sta.lz), oog4 = lokaal(gt, 0, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y);
+    ok(Math.hypot(lijf.x - at2.x, lijf.y - at2.y) < 1e-6 && Math.hypot(oog4.lx - oog.lx, oog4.lz - oog.lz) < 1e-6, 'lichaam en oog staan op de wagen zoals hij getekend wordt', `${(lijf.x - at2.x).toFixed(2)} ${(oog4.lx - oog.lx).toFixed(2)}`);
+    ok(C.gastTreinNaNet({ coopTrein: null }) === false, 'zonder trein doet de correctie niets');
+  }
   // C: de volgcamera van buiten, zoals de machinist; nog eens C: weer binnen
   pressed.add('c');
   C.gastTreinTik(gw, 1 / 60);
@@ -470,11 +487,11 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   pressed.add('c');
   C.gastTreinTik(gw, 1 / 60);
   ok(gw.trainCam.inside === true && gw.trainCam.eye, 'C nog eens: weer binnen');
-  // de camera volgt de wagen waar de gastheer het lichaam neerzet (het snapshot): hier wagen 2
+  // F4n: een laat snapshot zet het lichaam in wagen 2; zittend hoort hij op zijn plek in wagen 1 (de gastheer zet hem daar ook, plekOpTrein)
   gw.coopTreinKijk.yaw = 0; gw.coopTreinKijk.pitch = 0;
   const in2 = L.carPoint(gt.cars[1], 1, 0); gw.player.x = in2.x; gw.player.y = in2.y;
   C.gastTreinTik(gw, 1 / 60);
-  ok(gw.trainCam.car === 1 && TI.wantedCars(gw, gt).includes(1), 'het lichaam staat in wagen 2: de gast kijkt vanuit wagen 2');
+  ok(gw.trainCam.car === 0 && TI.wantedCars(gw, gt).includes(0), 'een laat snapshot in wagen 2: de gast blijft vanuit zijn eigen wagen kijken');
   ok(C.gastWagen(gt, { x: gt.cars[0].x + 30, y: gt.cars[0].y + 30 }, 1) === C.staPlek(gt, 1).car, 'een lichaam naast de trein: de wagen uit zijn plek');
   // een trein met de cabine achteraan (cab -1): de eerste gast staat in de cabinewagen en kijkt naar die kop
   gt.cab = -1;
@@ -491,6 +508,19 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   C.gastTreinTik(gw, 1 / 60);
   C.gastTreinWeg(gw);
   ok(gw.trainCam === null && gw.coopTreinKijk === null, 'uitstappen ruimt de camera en de blik op');
+  C.zetTreinBron(null);
+}
+
+// F4n (#1460): op een lijn met meer treinen kiest de gast de trein die de snapshot van de gastheer volgt (gastVolgt), niet de
+// eerste van de lijst; in een echte rit naar Zuidhorn sprong zijn camera anders naar een trein 17 km verderop
+{
+  const route = { name: 'lijn', len: 30000 };
+  const ander = { route, state: 'dienst', c: 100, cars: [] }, eigen = { route, state: 'dienst', c: 17900, gastVolgt: true, cars: [] };
+  const gw = { coopTrein: { aan: true, rol: 'passagier', treinId: 0 }, coopTreinTrein: null };
+  C.zetTreinBron(() => ({ treinen: [ander, eigen], routes: [route] }));
+  ok(C.gastTreinVan(gw) === eigen, 'de gast kiest de door de gastheer gestuurde trein (gastVolgt)');
+  eigen.gastVolgt = false; // tussen twee snapshots even niet gemarkeerd: dan de laatst gekozen trein, niet de eerste van de lijn
+  ok(C.gastTreinVan(gw) === eigen, 'zonder markering blijft de gast in zijn laatst gekozen trein');
   C.zetTreinBron(null);
 }
 

@@ -122,9 +122,11 @@ export function gastTreinVan(world) {
   const id = c.treinId;
   if (Number.isInteger(id) && bron.routes && bron.routes[id]) {
     const route = bron.routes[id];
-    // op een lijn met rooster rijden meerdere treinen (#1085): de trein die een speler bestuurt gaat voor
+    // op een lijn met rooster rijden meerdere treinen (#1085): de trein die een speler bestuurt gaat voor. Bij de gast is dat de
+    // trein die de snapshot volgt (railway.js zetTreinVanHost: gastVolgt); zonder die keus nam hij de eerste van de lijn, soms
+    // een andere trein kilometers verderop, en sprong zijn camera daarheen (F4n, #1460)
     const kand = lijst.filter((q) => q && q.route === route && q.state !== 'mission' && q.gastWeg !== true);
-    const t = kand.find((q) => q.stolen || q.state === 'player') || kand[0];
+    const t = kand.find((q) => q.stolen || q.state === 'player' || q.gastVolgt === true) || (kand.includes(world.coopTreinTrein) ? world.coopTreinTrein : kand[0]);
     if (t) { world.coopTreinTrein = t; return t; }
   }
   const t = world.coopTreinTrein;
@@ -207,6 +209,7 @@ export function gastTreinTik(world, dt = 1 / 60) {
   const walk = world.trainWalk;
   if (!walk) {
     if (input.wasPressed('c')) { input.consume('c'); const k = kijkVan(world); k.buiten = !k.buiten; } // C: binnen of buiten, zoals de machinist (traindrive.js)
+    zetGastOpPlek(world, t);
     gastTreinCam(world, t, input, dt);
     return false; // E blijft uitstappen (coopgastlokaal.js gastGebruik)
   }
@@ -242,6 +245,37 @@ function loopGast(dt, world, t, walk, input) {
     p.x = at.x; p.y = at.y; p.angle = (car.angle || 0) + walk.yaw;
     p.vx = 0; p.vy = 0; p.z = layout[walk.car].floorY; p.vz = 0; p.gz = car.z || 0;
   }
+}
+
+// F4n (#1460): wie meerijdt zonder te lopen, staat elke frame op zijn eigen plek in de wagen (staPlek, waar de gastheer zijn
+// figuur ook zet), net als lopend (loopGast). Anders volgde het eigen lichaam het snapshot, dat ~0,4 s achter de trein loopt:
+// bij 77 km/u lag het tot 10 m achter zijn plek, soms in de motorwagen, en sprong de camera (gastWagen) mee van wagen.
+function zetGastOpPlek(world, t) {
+  const p = hoofdspeler(world), sta = t && t.cars ? staPlek(t, eigenSlot(world)) : null;
+  const car = sta && t.cars[sta.car];
+  if (!p || p.inVehicle || !car || !Number.isFinite(car.x) || !Number.isFinite(car.y)) return false;
+  const cl = t.cfg && Array.isArray(t.cfg.segments) ? trainLayout(t.cfg)[sta.car] : null;
+  const at = carPoint(car, sta.lx, sta.lz);
+  p.x = at.x; p.y = at.y; p.vx = 0; p.vy = 0;
+  p.z = cl ? cl.floorY : (p.z || 0); p.vz = 0; p.gz = car.z || 0;
+  return true;
+}
+
+// F4n (#1460): elke frame NA het snapshot en de stap van de treinen (main.js, na syncExtra). updateGameplay (gastTreinTik)
+// draait bij een gast vóór tickCoopNet: het snapshot zette het eigen lichaam daarna weer ~10 m achter de trein, en de trein
+// reed na de camera nog een stap (het oog bleef v·dt achter). Hier staan lichaam en oog op de wagen zoals hij getekend wordt.
+export function gastTreinNaNet(world) {
+  const c = world && world.coopTrein;
+  if (!c || !c.aan) return false;
+  const t = gastTreinVan(world);
+  if (!t || !t.cars) return false;
+  const walk = world.trainWalk;
+  if (!walk) { zetGastOpPlek(world, t); gastTreinCam(world, t, null); return true; }
+  const car = t.cars[walk.car], cl = trainLayout(t.cfg)[walk.car], p = hoofdspeler(world);
+  if (!car || !cl) return false;
+  if (p && !p.inVehicle) { const at = carPoint(car, walk.lx, walk.lz); p.x = at.x; p.y = at.y; p.vx = 0; p.vy = 0; p.z = cl.floorY; p.vz = 0; p.gz = car.z || 0; }
+  zetGastCam(world, t, walk);
+  return true;
 }
 
 // Dezelfde binnencamera als traindrive.js eyePose: de ogen van de conducteur tussen de stoelen.

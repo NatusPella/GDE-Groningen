@@ -18,7 +18,7 @@ import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
 import { bindCoop } from './coopglue.js';
 import { startSoloHost, stopSoloHost } from './coopsolo.js';
 import { tickCoopNet, setCoopTreinen, coopWereldDoorloop, zetSamenKanHaak, groupTune, shareTune } from './coopnet.js';
-import { zetTreinBron, gastRijdtMee } from './cooptrein.js'; // de gast zoekt de trein van de gastheer op (#492)
+import { zetTreinBron, gastRijdtMee, gastTreinNaNet } from './cooptrein.js'; // de gast zoekt de trein van de gastheer op (#492)
 import { meldSamenKan } from './samenplan.js'; // (#684) de positieve "samen kan"-kaart
 import { zetBestuurHaken } from './coopbestuur.js';
 import { zetDeelHaken } from './coopbezit.js';
@@ -1438,7 +1438,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     }
     if (world.coopNet || hasFigureMeshes()) syncFigures(world, dt); // de figuren van de andere spelers (#95)
     if (world.coopNet || hasPingMeshes()) syncPings(world); // de roepjes van de spelers (#367)
-    if (world.coopRole === 'client') { syncHostEntities(world, dt); syncExtra(world, dt); takeAnimalHits(world, damagePlayer); } else { if (hasHostEntities()) clearHostEntities(); if (hasExtra()) clearExtra(); if (world.coopSirenUnits) world.coopSirenUnits = null; } // voertuigen, doel, voetgangers, dieren, lichten en kapotte objecten van de host bij een gast (#428)
+    if (world.coopRole === 'client') { syncHostEntities(world, dt); syncExtra(world, dt); gastTreinNaNet(world) /* F4n: lichaam en oog op de getekende wagen, na het snapshot */; takeAnimalHits(world, damagePlayer); } else { if (hasHostEntities()) clearHostEntities(); if (hasExtra()) clearExtra(); if (world.coopSirenUnits) world.coopSirenUnits = null; } // voertuigen, doel, voetgangers, dieren, lichten en kapotte objecten van de host bij een gast (#428)
     if (world.coopScene || hasHostScene()) updateHostScene(world); // filmpje, regel en keuze van de host bij een gast
     probe.mark('phone+save');
     frameGuard.run('updateSafety', updateSafety, dt, world);

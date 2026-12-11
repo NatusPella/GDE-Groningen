@@ -135,6 +135,20 @@ const budget = () => ({ left: TI.TREIN_LOD_BUILD_BUDGET });
   check('sync: draw style', lods[0].name === 'treininterieur-lod' && lods[0].castShadow === false && lods[0].userData.noBatch === true && lods[0].userData.treinLod === true);
   check('sync: lod 0 geometrie', triangles(lods[0].geometry) === rows[0].tri0, `${triangles(lods[0].geometry)} tegen ${rows[0].tri0}`);
   check('sync: de donkere vuller is weg als het interieur er staat', fillerOf(view, 0).visible === false && fillerOf(view, 2).visible === false);
+  // F4n (#1460): de camerabewaker duwt het oog binnen in de trein niet opzij; een filmcamera gaat voor
+  check('F4n: binnenTreinOog bij het oog in de wagen', TI.binnenTreinOog({ trainCam: { eye: { interior: true } } }) === true);
+  check('F4n: geen binnenTreinOog met de camera buiten, een filmcamera of zonder trein', !TI.binnenTreinOog({ trainCam: { eye: null } }) && !TI.binnenTreinOog({ cameraOverride: {}, trainCam: { eye: { interior: true } } }) && !TI.binnenTreinOog({}) && !TI.binnenTreinOog(null));
+  // F4n (#1460): het centrale LOD-systeem zette de vuller elke frame terug (updateLodObjects); de vuller hoort er niet in
+  {
+    const LK = await import('../game/js/lodkit3d.js');
+    const wagen = R3.lodWagen('wagen-test-vuller', view.cars[0]);
+    const inLod = wagen.userData.lod.entries.some((lv) => lv.includes(fillerOf(view, 0)));
+    check('F4n: de vuller staat niet in het LOD-systeem van de wagen', !inLod && fillerOf(view, 0).parent === view.cars[0]);
+    const sc = new THREE.Scene(); sc.add(view.group); const cam = new THREE.PerspectiveCamera(); cam.position.set(0, 2, 14);
+    LK.updateLodObjects(cam);
+    check('F4n: na een LOD-frame blijft de vuller uit achter het LOD-interieur', fillerOf(view, 0).visible === false);
+    sc.remove(view.group);
+  }
   check('sync: het budget is na twee rijtuigen op', b.left === 0, String(b.left));
   // een tweede stoptrein van hetzelfde type deelt de geometrie
   const tweede = maakTrein(GTW, [12, 24, 42]);

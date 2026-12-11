@@ -770,6 +770,17 @@ function buildPassengerCar(cfg, seg) {
   return g;
 }
 
+// F4n (#1460): het centrale LOD-systeem schakelt elke frame elke mesh van een wagen die het kent (lodkit3d.js updateLodObjects zet
+// niveau 0 weer zichtbaar). De donkere vuller hoort daar niet bij: die zette het zo elke frame terug over het LOD-interieur, en
+// van buiten bleven de ramen zwart (al vóór 0.70). Zonder vuller aanmelden; zijn zichtbaarheid is van treininterieur.js.
+export function lodWagen(name, m) {
+  const vuller = m.userData.interiorFiller;
+  if (vuller && vuller.parent === m) m.remove(vuller);
+  makeLodObject('train', name, m);
+  if (vuller) m.add(vuller);
+  return m;
+}
+
 // F4g (#1460): een tweeling voor de opwarm bij de start (scene3d.js warmupQueue), één per treinsoort: dezelfde wagens met hun LOD-niveaus
 // (lodkit3d.js). Niveau 1 staat onzichtbaar naast de wagen en renderer.compile slaat het onzichtbare over: het linkte pas als je een trein voor
 // het eerst op afstand zag (de rondrit, bij het station). Gedeelde geometrie en materialen blijven bij het opruimen (userData.shared).
@@ -780,7 +791,7 @@ export function buildTrainWarmup(type) {
   for (const seg of cfg.segments) {
     const m = buildCar(cfg, seg);
     group.add(m);
-    makeLodObject('train', `wagen-${cfg.front}-${seg.kind}-${seg.cab || 0}`, m);
+    lodWagen(`wagen-${cfg.front}-${seg.kind}-${seg.cab || 0}`, m);
   }
   return group;
 }
@@ -791,7 +802,7 @@ function buildTrainView(t) {
     const m = buildCar(t.cfg, car.seg);
     group.add(m);
     // centraal LOD-systeem (lodkit3d.js): per wagen lichtere niveaus naast elke mesh, gewisseld op afstand tot de camera
-    makeLodObject('train', `wagen-${t.cfg.front}-${car.seg.kind}-${car.seg.cab || 0}`, m); // de naam houdt een gespiegelde kopwagen uit dezelfde keten (anders kreeg wagen -1 de neus van wagen 1 op niveau 1)
+    lodWagen(`wagen-${t.cfg.front}-${car.seg.kind}-${car.seg.cab || 0}`, m); // de naam houdt een gespiegelde kopwagen uit dezelfde keten (anders kreeg wagen -1 de neus van wagen 1 op niveau 1)
     return m;
   });
   scene.add(group);

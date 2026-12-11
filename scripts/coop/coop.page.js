@@ -128,11 +128,11 @@ const closeMenu = async () => {
 
 // F4n (#1460): scrol de wachtkamer en kijk of de regel "Spelers (n van m)" op de hoogte van de plakkende kamercode nog te zien is
 // (elementFromPoint: wat ligt er bovenop). Met de dichte strook om de code is daar alleen de strook; eerst stond de regel ernaast en eronder.
-async function meetWachtkamer() {
-  const vind = () => { const inner = document.querySelector('#pause-menu .pm-samen-inner'), code = inner && inner.querySelector('.coop-code'), regel = inner && [...inner.querySelectorAll('p')].find((p) => /^Spelers (d+ van d+)/.test((p.textContent || '').trim())); return { inner, code, regel }; };
+async function meetWachtkamer(waar = 'wachtkamer') {
+  const vind = () => { const inner = document.querySelector('#pause-menu .pm-samen-inner'), code = inner && inner.querySelector('.coop-code'), regel = inner && [...inner.querySelectorAll('p, li, span, div')].find((p) => /^Spelers \(\d+ van \d+\)/.test((p.textContent || '').trim()) && ![...p.children].some((c) => /^Spelers \(/.test((c.textContent || '').trim()))); return { inner, code, regel }; };
   const v0 = vind();
-  const gevonden = { inner: !!v0.inner, code: !!v0.code, regel: !!v0.regel, band: !!(v0.code && v0.code.closest('.coop-code-band')) };
-  if (!v0.inner || !v0.code || !v0.regel) { log('wachtkamer-scroll', { gevonden }); return; }
+  const gevonden = { inner: !!v0.inner, code: !!v0.code, regel: !!v0.regel, band: !!(v0.code && v0.code.closest('.coop-code-band')), wizard: !!(v0.inner && v0.inner.querySelector('.sw')), plakt: v0.code ? getComputedStyle(v0.code.closest('.coop-code-band') || v0.code).position : null };
+  if (!v0.inner || !v0.code || !v0.regel) { log('wachtkamer-scroll', { waar, gevonden, tekst: v0.inner ? v0.inner.innerText.slice(0, 300) : null }); shot('wachtkamer-' + waar); return; }
   const max = v0.inner.scrollHeight - v0.inner.clientHeight, res = [];
   for (const y of [0, 30, 60, 100, 160, max]) {
     const { inner, code, regel } = vind(); if (!inner || !code || !regel) continue;
@@ -144,9 +144,9 @@ async function meetWachtkamer() {
       for (let px = rr.left + 2; px < Math.min(rr.right, ir.right - 16); px += 12) { punten++; const el = document.elementFromPoint(px, py); if (el && (el === regel || regel.contains(el))) door++; }
     }
     res.push({ y: Math.round(inner.scrollTop), door, punten, code: [Math.round(cr.top), Math.round(cr.bottom)], regel: [Math.round(rr.top), Math.round(rr.bottom)] });
-    if (y === 60) { shot('wachtkamer-scroll'); await sleep(900); }
+    if (y === 60) { shot('wachtkamer-scroll-' + waar); await sleep(900); }
   }
-  log('wachtkamer-scroll', { gevonden, venster: [innerWidth, innerHeight], max, res });
+  log('wachtkamer-scroll', { waar, gevonden, venster: [innerWidth, innerHeight], max, res });
   const { inner } = vind(); if (inner) inner.scrollTop = 0;
 }
 
@@ -369,12 +369,13 @@ async function connect() {
   }
   if (CFG.role === 'host' && CFG.wachtkamerMeet) { // F4n: de wachtkamer met alle spelers erin, scrollen (1920x1080)
     await until(() => (W().coopRoster || []).length >= (CFG.expect || 2), 120000, 'alle spelers in de wachtkamer').catch(() => null);
-    await sleep(1500); await meetWachtkamer();
+    await sleep(1500); await meetWachtkamer('wachtkamer');
   }
+  const gateNu = CFG.role === 'host' && panel().querySelector('[data-act="start-spel"]'); // de wachtkamer kan hertekend zijn: de knop van nu
   if (CFG.watchOpening && CFG.role === 'host') return; // de fase 'opening' drukt zelf op Spel starten
-  if (gateKnop) { // een nieuw spel: de gastheer start het (zoals een speler); de opening begint daarna, de anderen kijken mee (of de gastheer slaat over)
+  if (gateKnop && gateNu) { // een nieuw spel: de gastheer start het (zoals een speler); de opening begint daarna, de anderen kijken mee (of de gastheer slaat over)
     if (CFG.gateWachtMs) await sleep(CFG.gateWachtMs); // de gast leest 'Wacht tot ... het spel start' en het menu sluit pas bij het starten
-    gateKnop.click(); log('spel-gestart', {});
+    gateNu.click(); log('spel-gestart', {});
     setTimeout(async () => { try { await until(() => W().coopStartMeting && W().coopStartMeting.klaar, 90000, 'start-meting'); const m = W().coopStartMeting; log('start-meting', { samenvatting: m.samenvatting, stappen: m.stappen, events: m.events.slice(0, 40) }); } catch (e) { /* geen meting */ } }, 0); // #1011: wat zet de gastheer stil na Spel starten
     let skip = true; (async () => { while (skip) { if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
     await until(() => !(W().paused), 60000, 'het spel loopt na Spel starten'); // op een drukke computer duurt het laadscherm van de opening soms lang
@@ -2805,7 +2806,7 @@ const PHASES = {
     const route = routes.find((r) => r.stops.some((q) => q.name === van && !q.offmap) && r.stops.some((q) => q.name === naar && !q.offmap)) || null;
     const ri = route ? routes.indexOf(route) : -1;
     const sVan = route ? route.stops.find((q) => q.name === van).s : null, sNaar = route ? route.stops.find((q) => q.name === naar).s : null;
-    const bordOpen = () => [...document.querySelectorAll('.mg-board')].some((b) => !b.hidden && /vertrekbord/i.test(b.textContent || ''));
+    const bordOpen = () => [...document.querySelectorAll('.mg-board[data-mg="station"], .mg-board[data-sfeer="station"]')].some((b) => !b.hidden && b.offsetParent !== null); // het vertrekbord van het station (stationlife.js), niet het cabinebord
     if (CFG.role === 'host') {
       const p = w.player, TD = await imp('traindrive'), MC = await imp('machinist'), OV = await imp('ovmissie');
       const figs = () => Object.values(w.coopFigures || {}).filter((f) => f && f.slot >= 1).sort((a, b) => a.slot - b.slot);
@@ -2820,8 +2821,14 @@ const PHASES = {
       await laad();
       // de dienst starten zoals het stationsmenu (Zelf de trein besturen): de trein van de lijn klaar op het perron, de host in de cabine
       const richting = Math.sign(sNaar - sVan);
-      const station = { name: van, stops: [{ route, train: RW.getTrains().find((q) => q.route === route && q.state !== 'mission') || null, idx: route.stops.findIndex((q) => q.name === van), s: sVan }] };
-      const optie = OV.stationOpties(station).find((o) => o.route === route && o.dir === richting) || null;
+      // het stationsmenu biedt alleen een trein als de dienstregeling er een op de lijn heeft: wacht daar hooguit 2 minuten op
+      let optie = null, wachtTrein = 0;
+      for (; wachtTrein < 60; wachtTrein++) {
+        const station = { name: van, stops: [{ route, train: RW.getTrains().find((q) => q.route === route && q.state !== 'mission') || null, idx: route.stops.findIndex((q) => q.name === van), s: sVan }] };
+        optie = OV.stationOpties(station).find((o) => o.route === route && o.dir === richting) || null;
+        if (optie && optie.trein) break;
+        await sleep(2000);
+      }
       const t = optie && optie.trein;
       let dienst = false, fout = null;
       if (t) {
@@ -2829,11 +2836,10 @@ const PHASES = {
           const pl = OV.treinPlek(optie);
           Object.assign(t, { c: pl.c, dir: pl.cab, target: optie.idx, v: 0, pv: 0 });
           RW.parkTrain(t); RW.placeTrain(t); RW.clearTrackFor(t, optie.s - 200, optie.s + 200, w, 900);
-          TD.board(w, { t, cab: pl.cab });
-          dienst = MC.startDienst(w, t, null) !== false;
+          TD.board(w, { t, cab: pl.cab }); // de dienst start pas als de gasten aan boord zijn: halverwege stapt niemand meer in (#492)
         } catch (e) { fout = String(e && e.message || e); }
       }
-      log('treinrit-start', { trein: !!t, lijn: route.name, ri, van, naar, afstand: Math.round(Math.abs(sNaar - sVan)), richting, volgende: optie ? optie.volgende : null, ingestapt: !!(t && w.trainDriving === t), dienst, fout, wagens: t ? t.cars.length : 0, soort: t && t.cfg ? t.cfg.front : null, wanted: w.wanted || 0 });
+      log('treinrit-start', { trein: !!t, wachtTreinS: wachtTrein * 2, lijn: route.name, ri, van, naar, afstand: Math.round(Math.abs(sNaar - sVan)), richting, volgende: optie ? optie.volgende : null, ingestapt: !!(t && w.trainDriving === t), dienst, fout, wagens: t ? t.cars.length : 0, soort: t && t.cfg ? t.cfg.front : null, wanted: w.wanted || 0 });
       if (!t || w.trainDriving !== t) { await tot(s); return; }
       for (let i = 0; i < 30 && (w.cameraOverride || w.uiPaused); i++) { if (B) { B.down(' '); await sleep(600); B.up(' '); } await sleep(400); } // de regelkaart: doorklikken
       // de gasten naast hun rijtuig (binnen de instapzone); zij drukken zelf E
@@ -2841,8 +2847,11 @@ const PHASES = {
       figs().forEach((g) => { const q = plekNaast(g.slot); g.x = q.x; g.y = q.y; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0; });
       const inCrew = (slot) => !!(t.crew && (t.crew.conducteur === slot || (t.crew.passagiers || []).includes(slot)));
       const tIn = performance.now(), aantal = figs().length;
-      for (let i = 0; i < 240 && !figs().every((g) => inCrew(g.slot)); i++) await sleep(250); // hooguit 60 s
+      for (let i = 0; i < 480 && !figs().every((g) => inCrew(g.slot)); i++) await sleep(250); // hooguit 120 s (de gasten laden eerst het perron)
       await sleep(1500);
+      try { dienst = MC.startDienst(w, t, null) !== false; } catch (e) { fout = String(e && e.message || e); }
+      log('treinrit-dienst', { dienst, fout, crew: t.crew ? { m: t.crew.machinist, c: t.crew.conducteur, p: t.crew.passagiers } : null });
+      for (let i = 0; i < 30 && (w.cameraOverride || w.uiPaused); i++) { if (B) { B.down(' '); await sleep(600); B.up(' '); } await sleep(400); }
       const lay = L.trainLayout(t.cfg), cab = t.cab > 0 ? 0 : t.cars.length - 1;
       const figStand = (g) => {
         const ci = t.cars.reduce((b, k, i) => (Math.hypot(g.x - k.x, g.y - k.y) < Math.hypot(g.x - t.cars[b].x, g.y - t.cars[b].y) ? i : b), 0);
@@ -2914,24 +2923,51 @@ const PHASES = {
       log('treinrit-uit', { gasten: naast });
       // van buiten naar de trein kijken: de ramen van de bereden trein zijn niet leeg (LOD-interieur, F4n)
       await sleep(1000);
+      if (w.trainDriving) TD.quitTrainDrive(w, true);
+      await sleep(1500);
+      { const k = t.cars[Math.floor(t.cars.length / 2)], a = k.angle || 0; p.x = k.x - Math.sin(a) * 14; p.y = k.y + Math.cos(a) * 14; p.vx = 0; p.vy = 0; await sleep(800); qaKijk(k.x, k.y, 0); await sleep(1800); shot('treinrit-host-ramen-buiten');
+        // wat staat er achter de ramen: per wagengroep in de buurt de donkere vuller, het LOD-interieur en het volle interieur
+        try {
+          const S3h = await imp('scene3d'), R3 = await imp('railway3d'), sc = S3h.getScene(), cm = S3h.getCamera(), wagens = [];
+          sc.traverse((o) => { if (!o.userData || !o.userData.interiorFiller) return; const v = new o.position.constructor(); o.getWorldPosition(v); const d = Math.hypot(v.x - cm.position.x, v.z - cm.position.z); if (d > 40) return;
+            const lod = o.children.find((c) => c.userData && c.userData.treinLod), vol = o.children.find((c) => c.userData && c.userData.interieur);
+            let zicht = true; for (let q = o; q; q = q.parent) if (!q.visible) { zicht = false; break; }
+            wagens.push({ d: qaR(d), zicht, vuller: o.userData.interiorFiller.visible, lod: lod ? lod.visible : null, lodDrie: lod && lod.geometry && lod.geometry.index ? lod.geometry.index.count / 3 : lod && lod.geometry && lod.geometry.attributes.position ? lod.geometry.attributes.position.count / 3 : null, vol: vol ? vol.visible : null, kinderen: o.children.length }); });
+          log('treinrit-ramen', { modus: R3.treinInterieurModus ? R3.treinInterieurModus(t, w, null) : null, rijdt: !!w.trainDriving, wagens: wagens.sort((x, y) => x.d - y.d).slice(0, 8) });
+          const vullers = []; sc.traverse((o) => { if (o.userData && o.userData.interiorFiller) { const v = new o.position.constructor(); o.getWorldPosition(v); if (Math.hypot(v.x - cm.position.x, v.z - cm.position.z) < 40) vullers.push(o.userData.interiorFiller); } });
+          vullers.forEach((f) => { f.visible = false; }); await sleep(400);
+          log('treinrit-ramen-na', { weerAan: vullers.filter((f) => f.visible).length, van: vullers.length });
+          shot('treinrit-host-ramen-zonder-vuller');
+        } catch (e) { log('treinrit-ramen', { fout: String(e && e.message || e) }); }
+      }
       await tot(s - 8);
       if (w.trainDriving) TD.quitTrainDrive(w, true);
       w.devInvuln = false; w.wanted = 0;
     } else {
       const msgs = qaMsgs(), t0 = performance.now(), eind = t0 + (s - 6) * 1000;
       const slot = (w.coopNet && w.coopNet.session && w.coopNet.session.slot) || 1;
-      const S3 = await imp('scene3d'), SR = await imp('spelersregister');
+      const S3 = await imp('scene3d'), SR = await imp('spelersregister'), FO = await imp('floatingorigin');
       const me = async () => qaIk();
-      const trein = async () => { const ik = await me(); return ((w.coopHost && w.coopHost.treinen) || []).map((x) => ({ ...x, d: Math.hypot(x.x - ik.x, x.y - ik.y) })).sort((a, b) => a.d - b.d)[0] || null; };
+      const trein = async () => CT.gastTreinVan(w); // de trein van de host waar deze gast in zit (zijn snelheid: stilstand in Zuidhorn)
       await sleep(4000);
       for (let i = 0; i < 160 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500);
-      // instappen: E zodra er een stilstaande trein vlakbij staat en de host aan de knoppen zit
-      let druk1 = 0, diag = null;
+      // instappen: de gast loopt naar de deur van zijn eigen rijtuig (gast 1 het cabinerijtuig, gast 2 het rijtuig erachter) zodra de
+      // trein van de lijn stilstaat en de host aan de knoppen zit, en drukt E. Zijn plek is van hemzelf: de host kan hem niet verzetten.
+      let druk1 = 0, diag = null, n0 = 0;
       while (performance.now() < eind && !(w.coopTrein && w.coopTrein.aan)) {
-        const tr = await trein();
-        const h = qaHost(), ik = await me(), hostBij = h && tr && Math.hypot(h.x - tr.x, h.y - tr.y) < (tr.halfLen || 40) + 15;
-        diag = { treinen: ((w.coopHost && w.coopHost.treinen) || []).length, trD: tr ? Math.round(tr.d) : null, v: tr ? qaR(tr.v || 0) : null, hostBij: !!hostBij };
-        if (tr && hostBij && tr.d < 30 + (tr.halfLen || 0) && Math.abs(tr.v || 0) < 0.3 && !w.coopInVoertuig && performance.now() - t0 > 15000) { await druk('e'); druk1++; await sleep(2200); }
+        const ik = await me(), h = qaHost();
+        const t2 = RW.getTrains().filter((q) => q.route === route && q.cars && q.cars.length && q.state !== 'mission').sort((a, b) => Math.hypot(a.cars[0].x - ik.x, a.cars[0].y - ik.y) - Math.hypot(b.cars[0].x - ik.x, b.cars[0].y - ik.y))[0] || null;
+        const hostBij = !!(h && t2 && t2.cars.some((k) => Math.hypot(h.x - k.x, h.y - k.y) < 25));
+        const v = t2 ? Math.abs(t2.v || 0) : null;
+        diag = { treinen: RW.getTrains().length, trein: !!t2, v: v == null ? null : qaR(v), hostBij, host: h ? [Math.round(h.x), Math.round(h.y)] : null, ik: [Math.round(ik.x), Math.round(ik.y)], wacht: Math.round((performance.now() - t0) / 1000) };
+        if (++n0 % 20 === 1) log('treinrit-gast-wacht', { slot, ...diag, meldingen: msgs.slice(-2) });
+        if (t2 && hostBij && v < 0.3 && !w.coopInVoertuig && performance.now() - t0 > 12000) {
+          const sta = CT.staPlek(t2, slot), k = t2.cars[sta.car], a = k.angle || 0, at = L.carPoint(k, sta.lx, 0);
+          const zij = [1, -1].map((z) => ({ x: at.x - Math.sin(a) * 3.2 * z, y: at.y + Math.cos(a) * 3.2 * z })).sort((p, q) => Math.hypot(p.x - ik.x, p.y - ik.y) - Math.hypot(q.x - ik.x, q.y - ik.y))[0];
+          ik.x = zij.x; ik.y = zij.y; ik.vx = 0; ik.vy = 0;
+          await sleep(900);
+          await druk('e'); druk1++; await sleep(2200);
+        }
         await sleep(300);
       }
       await sleep(1500);
@@ -2958,7 +2994,9 @@ const PHASES = {
         if (!loopt) return;
         const nu = performance.now(), dt = (nu - tPrev) / 1000; tPrev = nu;
         m.maxGapMs = Math.max(m.maxGapMs, Math.round(dt * 1000)); if (dt > 0.1) m.hapering++;
-        const tc = w.trainCam, t2 = CT.gastTreinVan(w), cam = S3.getCamera ? S3.getCamera() : null;
+        const tc = w.trainCam, t2 = CT.gastTreinVan(w), cam3 = S3.getCamera ? S3.getCamera() : null;
+        // de camera staat in render-coördinaten (floating origin, elke 2 km een nieuwe oorsprong): terug naar wereldmeters
+        const cam = cam3 ? (() => { const [cx, cz] = FO.renderOrigin.fromRender(cam3.position.x, cam3.position.z); return { position: { x: cx, y: cam3.position.y, z: cz } }; })() : null;
         if (!(w.coopTrein && w.coopTrein.aan)) m.uitTrein++;
         if (!tc || !t2 || !Number.isInteger(tc.car) || !t2.cars[tc.car]) { m.geenCam++; vorig = null; requestAnimationFrame(tik); return; }
         const k = t2.cars[tc.car], p = SR.hoofdspeler(w);
@@ -2966,16 +3004,17 @@ const PHASES = {
         const cp = cam ? lok(k, cam.position.x, cam.position.z) : null, ch = cam ? cam.position.y - (k.z || 0) : null;
         m.n++;
         if (tc.inside && cp && (Math.abs(cp.lz) > 1.45 || Math.abs(cp.lx) > k.len / 2 || ch < 0.5 || ch > 3.6)) m.buitenRomp++;
-        if (vorig && vorig.car === tc.car && vorig.inside === tc.inside) {
+        if (vorig && vorig.car === tc.car && vorig.inside === tc.inside && dt > 0.1) { m.haperBeeld = (m.haperBeeld || 0) + 1; } // een hapering (laden): de stap meet de trein, niet de camera; apart geteld
+        else if (vorig && vorig.car === tc.car && vorig.inside === tc.inside) {
           if (oog && vorig.oog) m.maxOogDrift = Math.max(m.maxOogDrift, Math.hypot(oog.lx - vorig.oog.lx, oog.lz - vorig.oog.lz));
           if (lijf && vorig.lijf) m.maxLijfDrift = Math.max(m.maxLijfDrift, Math.hypot(lijf.lx - vorig.lijf.lx, lijf.lz - vorig.lijf.lz));
           if (cp && vorig.cp && tc.inside) m.maxCamDrift = Math.max(m.maxCamDrift, Math.hypot(cp.lx - vorig.cp.lx, cp.lz - vorig.cp.lz));
-          if (cam && vorig.w) { // de echte camera in de wereld: verder dan de trein in dit beeld kan rijden is een sprong
-            const stap = Math.hypot(cam.position.x - vorig.w[0], cam.position.z - vorig.w[1]), mag = Math.abs(t2.v || 0) * dt * 1.6 + 0.35;
+          if (cam && vorig.w && vorig.k && tc.inside) { // binnen: de echte camera in de wereld tegenover zijn wagen; wat hij meer beweegt dan de wagen is een sprong (het bijschuiven van de trein zelf telt niet). Buiten (C) loopt de volgcamera bewust zacht achter de trein aan
+            const stap = Math.hypot((cam.position.x - vorig.w[0]) - (k.x - vorig.k[0]), (cam.position.z - vorig.w[1]) - (k.y - vorig.k[1])), mag = 0.5;
             if (stap > mag) { m.sprongen++; m.maxSprong = Math.max(m.maxSprong, qaR(stap - mag)); }
           }
         } else if (vorig) m.wagenWissel++;
-        vorig = { car: tc.car, inside: tc.inside, oog, lijf, cp, w: cam ? [cam.position.x, cam.position.z] : null };
+        vorig = { car: tc.car, inside: tc.inside, oog, lijf, cp, w: cam ? [cam.position.x, cam.position.z] : null, k: [k.x, k.y] };
         requestAnimationFrame(tik);
       };
       requestAnimationFrame(tik);
@@ -3006,7 +3045,8 @@ const PHASES = {
       await sleep(1500 + (slot - 1) * 2500);
       for (let i = 0; i < 8 && w.coopTrein && w.coopTrein.aan; i++) { await druk('e'); await sleep(1600); }
       await sleep(800);
-      const ik = await me(), t2 = (w.coopHost && w.coopHost.treinen || []).find((x) => x.route === ri) || (await trein());
+      const ik = await me();
+      const t2 = RW.getTrains().filter((q) => q.route === route && q.cars && q.cars.length).map((q) => { const k = q.cars[Math.floor(q.cars.length / 2)]; return { x: k.x, y: k.y, d: Math.hypot(k.x - ik.x, k.y - ik.y) }; }).sort((p, q) => p.d - q.d)[0] || null; // de trein waar hij net uitstapte
       log('treinrit-gast-uit', { slot, aan: !!(w.coopTrein && w.coopTrein.aan), totZuidhorn: Math.round(Math.hypot(ik.x - zx, ik.y - zy)), naastTrein: t2 ? Math.round(Math.hypot(ik.x - t2.x, ik.y - t2.y)) : null, water: !!ik.water, meldingen: msgs.slice(-3) });
       // vanaf het perron naar de trein kijken: van buiten zijn de ramen niet leeg
       if (t2) { qaKijk(t2.x, t2.y, 0.35); await sleep(1500); }
