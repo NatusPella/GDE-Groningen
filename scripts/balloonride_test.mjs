@@ -227,22 +227,9 @@ for (const toets of ['e', 'f']) {
   ok(!c.onGround, 'de ballon stijgt weer op');
 }
 
-// 6) Samen spelen: een gast zit als passagier mee, de piloot valt weg
-{
-  const w = start(nepWereld());
-  boardAt(w);
-  const c = w.balloonRide.craft;
-  eq(VB.stapIn(c, { x: c.x, y: c.y, slot: 1, gast: true }, w), { ok: true, rol: 'passagier', plaats: 1 }, 'de gast stapt in als passagier');
-  w.hold(' '); tik(w, 20); w.hold(' ', false);
-  ok(!c.onGround, 'in de lucht');
-  eq(R.balloonPilotLeft(w), true, 'de piloot valt weg');
-  ok(!w.balloonRide && c.passengers.length === 1 && !c.driver, 'de gast blijft aan boord');
-  const z0 = c.flight.z;
-  for (let t = 0; t < 600 && !c.onGround; t += 0.1) { w.time += 0.1; R.updateBalloonCrafts(0.1, w); }
-  ok(c.onGround, 'en de ballon landt zacht zonder piloot');
-  ok(c.flight.hard === 0 && z0 > 0, 'zonder harde landing');
-  ok(w.cinematicHidePlayers === false && w.cameraOverride === null, 'het gewone spel krijgt de camera terug');
-}
+// 6) Samen spelen: balloonPilotLeft is weggehaald (G17, #1460; geen aanroeper, een gast stapt nog niet in een mand). De regel voor een mand
+// zonder piloot staat in het model (vehicle_balloon.js pilootWeg, autoLandInvoer) en scripts/ballonrit_test.mjs dekt hem.
+ok(!('balloonPilotLeft' in R), 'balloonPilotLeft bestaat niet meer');
 
 // 8) #1478: de ballon is vindbaar: kaart (vaste plekken en klaarstaande manden) en Te doen (de dichtstbijzijnde lanceerplek)
 {
