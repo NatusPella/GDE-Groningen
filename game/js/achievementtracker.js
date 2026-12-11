@@ -5,6 +5,8 @@ import { hoofdspeler } from './players.js';
 // hidden eierballen collectibles.
 
 import { districtAt } from './districtat.js';
+import { CITY_EGGS, eggHash, eggId, eggAnchor, eggCard } from './cityfinds.js';
+import { showCard } from './hudcards.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {
   initAchievements, recordStat, setStatMax, recordUnique, unlockAchievement, recordMissionResult,
@@ -503,26 +505,19 @@ function finishRun(r, success) {
 
 // --- eierballen -------------------------------------------------------------
 
-function hash(s) {
-  let h = 2166136261;
-  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  return h;
-}
-
-// Deterministic spots: a few dozen metres off every landmark (tucked around
-// a corner) plus every fourth wijk, each snapped to an open walkable spot.
+// Deterministic spots (G49): every eierbal of cityfinds.js belongs to a wijk and has its own little story; it lies a few dozen
+// metres off its landmark (tucked around a corner) or off its buurt, snapped to an open walkable spot. The id is the hash of the
+// old anchor key, so a save keeps what it found.
 function eggSpots(map) {
-  const anchors = [];
-  for (const l of map.meta.landmarks || []) anchors.push({ key: 'l:' + l.name, x: l.x, y: l.y, off: 28 });
-  const wijken = map.meta.neighbourhoodPoints || [];
-  for (let i = 0; i < wijken.length && anchors.length < EIERBAL_TOTAL; i += 4) anchors.push({ key: 'w:' + wijken[i].name, x: wijken[i].x, y: wijken[i].y, off: 14 });
   const out = [];
-  for (const a of anchors.slice(0, EIERBAL_TOTAL)) {
-    const h = hash(a.key);
+  for (const e of CITY_EGGS) {
+    const a = eggAnchor(e, map.meta || {});
+    if (!a) continue;
+    const h = eggHash(e.key);
     const ang = (h % 3600) / 3600 * Math.PI * 2;
     const tx = a.x + Math.cos(ang) * a.off, ty = a.y + Math.sin(ang) * a.off;
     const s = (map.findOpenSpawn && map.findOpenSpawn(tx, ty, 60)) || { x: tx, y: ty };
-    out.push({ id: 'e' + (h % 100000).toString(36), x: s.x, y: s.y, phase: (h % 628) / 100, mesh: null });
+    out.push({ id: eggId(e.key), x: s.x, y: s.y, phase: (h % 628) / 100, mesh: null });
   }
   return out;
 }
@@ -584,8 +579,12 @@ function updateEierballen(dt, w, p, pv) {
     addToSaveSet(w, 'eierballen', e.id);
     const n = found.size;
     const all = n >= EIERBAL_TOTAL;
-    w.money += EIERBAL_FIND_PAY + (all ? EIERBAL_ALL_BONUS : 0);
-    w.addMessage(all ? `Alle ${EIERBAL_TOTAL} eierballen gevonden! Smakelijk. +€${EIERBAL_FIND_PAY + EIERBAL_ALL_BONUS}` : `Eierbal gevonden! ${n}/${EIERBAL_TOTAL} · +€${EIERBAL_FIND_PAY}`, 3);
+    const pay = EIERBAL_FIND_PAY + (all ? EIERBAL_ALL_BONUS : 0);
+    w.money += pay;
+    // G49: elke eierbal heeft een wijk en een verhaaltje over de plek (cityfinds.js); de kaart zegt ook hoe ver de wijk is
+    const card = eggCard(e.id, found, { total: EIERBAL_TOTAL, pay });
+    if (all) w.addMessage(`Alle ${EIERBAL_TOTAL} eierballen gevonden! Smakelijk.`, 3);
+    showCard(w, { kind: 'prestatie', kicker: card.kicker, title: card.title, body: card.body, duration: 7, key: 'eierbal-' + e.id, voice: false });
     const q = w.audioEvents || (w.audioEvents = []);
     if (q.length < 64) q.push({ kind: 'notify', x: e.x, y: e.y });
   }

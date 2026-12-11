@@ -7,11 +7,13 @@ import { devWarn } from './devwarn.js';
 import { givePiece } from './clothing.js';
 import { earnedRewards, newlyEarned, rewardText, lookLock, paintLock, souvenirsOf, rewardSummary } from './collectrewards.js';
 import { collectHook } from './latehooks.js';
+import { wijkenVol } from './cityfinds.js';
 
 export function collectHave() {
   return {
     geheimen: new Set(getSaveSet('geheimen')),
     eierballen: getSaveSet('eierballen').size,
+    eierbalwijken: wijkenVol(getSaveSet('eierballen')), // G49: de wijken die al hun eierballen kwijt zijn
     dorpseierballen: uniqueCount('dorpseierballen'),
     streekverzamel: uniqueCount('streekverzamel'),
     streekgeheimen: uniqueCount('streekgeheimen'),
@@ -19,7 +21,7 @@ export function collectHave() {
     herkenningspunten: uniqueCount('herkenningspunten'),
   };
 }
-const signature = (h) => JSON.stringify([[...h.geheimen].sort(), h.eierballen, h.dorpseierballen, h.streekverzamel, h.streekgeheimen, h.wereldeinden, h.herkenningspunten]);
+const signature = (h) => JSON.stringify([[...h.geheimen].sort(), h.eierballen, h.eierbalwijken, h.dorpseierballen, h.streekverzamel, h.streekgeheimen, h.wereldeinden, h.herkenningspunten]);
 
 let seen = null;        // de beloningen die deze sessie al kende (null: na het laden stil opnieuw tellen)
 let lastSig = '';
