@@ -39,7 +39,7 @@ function drive(world, v, steps = 180) {
 
 // ---- deel 1: het nagebouwde rek
 {
-  const world = { vehicles: [], map: null, time: 0, player: { x: 100, y: 98 } };
+  const world = { vehicles: [], map: null, time: 0, player: { x: 100, y: 98 }, particles: [] }; // G49: de fiets trekt sneller op en tikt nu hard genoeg tegen het rek voor een botsvonk
   const nn = 4, len = nn * 0.7;
   B.addProp(B.makeProp('rail', 100, 100, { angle: 0, face: Math.PI / 2, half: len / 2 }));
   const bikes = [];
