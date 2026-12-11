@@ -41,9 +41,18 @@ const src = fs.readFileSync(path.join(HERE, '..', 'game', 'js', 'stagesets.js'),
 ok('stagesets.js exporteert currentStageSet', /export const currentStageSet = \(\) => lastSet;/.test(src));
 ok('buildStageSet zet lastSet', /lastSet = set;/.test(src));
 ok('disposeStageSet ruimt lastSet op', /if \(lastSet === set\) lastSet = null;/.test(src));
+// het doel van een houdstap in een kamer (binnenset.js kamerDoel): de kamer zelf als de houdplek ver van het doel ligt
+const { kamerDoel } = await import('../game/js/binnenset.js');
+const deur = { x: 100, y: 0, label: 'deur' };
+ok('bij het doel: het gewone doel', kamerDoel(deur, { hold: { x: 101, y: 0 } }, 6).x === 100);
+ok('meeverschoven kamer: het verschoven doel', kamerDoel(deur, { hold: { x: 106, y: 0 }, shift: { x: 6, y: 0 } }, 6).x === 106);
+const ver = kamerDoel(deur, { hold: { x: -35, y: 0 } }, 6);
+ok('135 m van het doel (M20 tweede deur, doorgespeeld): de kamer is het doel', ver.x === -35 && ver.y === 0 && ver.label === 'deur');
+ok('zonder houdplek (serverkamer) het gewone doel', kamerDoel(deur, { hold: null }, 6).x === 100 && kamerDoel(deur, null, 6).x === 100);
 const mis = fs.readFileSync(path.join(HERE, '..', 'game', 'js', 'missions.js'), 'utf8');
 const ns = mis.slice(mis.indexOf('function nextStage('), mis.indexOf('function skipHeistStage('));
 ok('nextStage sluit het paneel van een timingstap die hij verlaat', ns.includes("if (cur && cur.kind === 'timing') closeTiming();"));
+ok('de houdstap meet tegen kamerDoel zodra de kamer staat', mis.includes('stageSetShown(S.set) ? kamerDoel(S.target, S.set, st.radius || HOLD_RADIUS)'));
 const weer = fs.readFileSync(path.join(HERE, '..', 'game', 'js', 'weather.js'), 'utf8');
 ok('de regen krijgt de snede van de binnenvolumes', weer.includes('const mat = applyInteriorCut(new THREE.MeshBasicMaterial'));
 const page = fs.readFileSync(path.join(HERE, 'qa', 'binnenset_doorspeel.page.js'), 'utf8');

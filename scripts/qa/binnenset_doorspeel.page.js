@@ -136,6 +136,12 @@
     } catch (e) { B.log('binnenset', { fout: String(e && e.message || e).slice(0, 200) }); }
     requestAnimationFrame(tik);
   };
-  B.log('binnenset', { wat: 'klaar', versie: 2 });
+  // --regen (binnenset_doorspeel.mjs): een vaste bui, om te zien dat het binnen niet regent. Alleen het weerobject in het geheugen.
+  if (window.__botCfg && window.__botCfg.regen) {
+    const zetRegen = () => { const w = world.weather; if (!w) return false; try { Object.defineProperty(w, 'intensity', { get: () => 0.85, set: () => {}, configurable: true }); return true; } catch (e) { return false; } };
+    for (let i = 0; i < 100 && !zetRegen(); i++) await wacht(200);
+    B.log('binnenset', { wat: 'regen', aan: !!(world.weather && world.weather.intensity > 0.5) });
+  }
+  B.log('binnenset', { wat: 'klaar', versie: 3 });
   requestAnimationFrame(tik);
 })();

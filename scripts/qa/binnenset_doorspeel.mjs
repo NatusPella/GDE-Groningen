@@ -1,7 +1,8 @@
 // F4m (#1460): de binnensets in een echt doorgespeelde missie. De Spelbot (scripts/bot/run.mjs --mode=missions) speelt de missies met een
 // binnenset; de meetlaag scripts/qa/binnenset_doorspeel.page.js kijkt elk beeld mee: de duik naar zwart, de set onder het zwart, het zwart,
 // de kamercamera binnen de kamer, de houdplek van de speler, de kamer niet in een gebouw, en of de stap afloopt.
-//   node scripts/qa/binnenset_doorspeel.mjs --out=<map> [--only=M03,M18,M20] [--skip-stages=M20:9] [--per-step=600]
+//   node scripts/qa/binnenset_doorspeel.mjs --out=<map> [--only=M03,M18,M20] [--skip-stages=M20:9] [--per-step=600] [--regen] [--bot-<vlag>=..]
+//   --regen: een vaste bui (de meetlaag zet de regen vast), om te zien dat het in de kamers niet regent
 //   node scripts/qa/binnenset_doorspeel.mjs --rapport=<map>     (alleen het oordeel opnieuw uit <map>/events.jsonl)
 // Electron via de Spelbot (slot, --no-sandbox; GDE_ELECTRON_FLAGS=--in-process-gpu op deze machine). Exitcode 0 als elke set goed was.
 import fs from 'node:fs';
@@ -68,7 +69,8 @@ async function main(argv) {
   const out = path.resolve(opt('out'));
   fs.mkdirSync(out, { recursive: true });
   const page = path.join(out, '_doorspeel.page.js');
-  fs.writeFileSync(page, fs.readFileSync(path.join(HERE, 'binnenset_doorspeel.page.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'scripts', 'bot', 'bot.page.js'), 'utf8'));
+  const pre = argv.includes('--regen') ? 'window.__botCfg = Object.assign(window.__botCfg || {}, { regen: true });\n' : '';
+  fs.writeFileSync(page, pre + fs.readFileSync(path.join(HERE, 'binnenset_doorspeel.page.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'scripts', 'bot', 'bot.page.js'), 'utf8'));
   const args = [path.join(ROOT, 'scripts', 'bot', 'run.mjs'), '--mode=missions', `--only=${opt('only', 'M03,M18,M20')}`, `--out=${out}`, `--page=${page}`,
     `--per-step=${opt('per-step', 600)}`, '--invuln', `--shots=${opt('shots', 120)}`];
   if (opt('skip-stages', 'M20:9')) args.push(`--skip-stages=${opt('skip-stages', 'M20:9')}`);

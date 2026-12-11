@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een wachtstap in een kamer van een missie loopt altijd af. Begon zo'n stap niet bij het doel (na een overgeslagen loopstap, een checkpoint of laden), dan stond de kamer ver van de deur en kwam de klok nooit op gang: in Bourtange bleef je zo in de kruitkelder staan. Nu telt de kamer zelf als de plek. Samen spelen: de missie van wie het spel opende; een meespeler bij het doel telt zoals eerst.
 - In de hal van het Loket kijkt de camera niet meer door een deuropening. Hij stond achter een tussenmuur, waardoor de helft van het beeld muur was; nu staat hij in de hal zelf, voor die muur. Samen spelen: alleen beeld, in ieders eigen spel.
 - Het regent niet meer binnen. In de kruitkelder van Bourtange, de hal van het Loket en de andere kamers van een missie vielen bij een bui regenstrepen dwars door de kamer; nu regent het alleen buiten. Samen spelen: alleen beeld, in ieders eigen spel.
 - De overgang naar een kamer van een missie springt niet meer naar binnen als het spel even hapert. Bij een koude hal (het Loket, de eerste keer) stond de kamer er eerst al voordat het beeld zwart was; nu wacht de kamer altijd tot het beeld echt zwart is. Samen spelen: alleen beeld, in ieders eigen spel.
