@@ -142,7 +142,7 @@ const DISCOVERY_MARGIN = 4000; // m om de provincie heen, zodat de rand van het 
 // #661: alleen het geraakte venster uploaden en de mist minder vaak bewaren
 import { mapRenderDue, overlayPlan } from './mapcache.js';
 import { isAreaHidden, isAreaKnown, isViewpointUsed, explorationLabels, onExplorationChange, onStreekOntdekt, getStrekenStand } from './explorationlive.js';
-import { MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, openingRadius, openingLevel, openingDone, focusScale, cameraStep, naamkaart, queueReveal, strekenTekst } from './kaartonthulling.js';
+import { WAAS, waasMaat, MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, openingRadius, openingLevel, openingDone, focusScale, cameraStep, naamkaart, queueReveal, strekenTekst } from './kaartonthulling.js';
 import { STREKEN } from './regioleven.js';
 import { wgsToWorld } from './rdnew.js';
 import { icoon } from './icons.js';
@@ -656,8 +656,12 @@ function drawDiscovery(c, now) {
   c.globalCompositeOperation = 'source-over';
   c.imageSmoothingEnabled = true;
   try { c.imageSmoothingQuality = 'high'; } catch (e) { /* niet elke ctx kent dit */ }
-  c.globalAlpha = 1;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  // #990 (besluit eigenaar 11-12): eerst de waas (onscherp en zonder kleur), dan een lichtere mistkleur erover
+  const waas = drawWaas(c, d, x, y, w, h);
+  c.globalAlpha = waas ? WAAS.tint : 1;
   c.drawImage(d.edge, x, y, w, h);
+  c.globalAlpha = 1;
   const levend = [];
   for (const r of d.reveal) {
     const a = revealAlpha(now, r.at);
@@ -674,6 +678,51 @@ function drawDiscovery(c, now) {
   }
   d.reveal = levend;
   c.restore();
+}
+
+// De waas onder de mist (#990, besluit eigenaar 11-12): een onscherpe, kleurloze kopie van wat er al op het kaartdoek staat, alleen
+// waar het masker mist heeft. Eén schermgrote laag die blijft bestaan (geen nieuwe doeken per beeld). Geeft false als het niet kan
+// (geen doek, een oude browser zonder blend-modus): dan tekent de mist zoals voorheen, met volle dekking.
+function drawWaas(c, d, x, y, w, h) {
+  const src = state.compose;
+  const m = src && waasMaat(src.width, src.height);
+  if (!m) return false;
+  let f = state.waas;
+  if (!f) f = state.waas = { small: document.createElement('canvas'), layer: document.createElement('canvas'), sctx: null, lctx: null, ok: true };
+  if (!f.ok) return false;
+  if (f.small.width !== m.w || f.small.height !== m.h || !f.sctx) { f.small.width = m.w; f.small.height = m.h; f.sctx = f.small.getContext('2d'); }
+  if (f.layer.width !== src.width || f.layer.height !== src.height || !f.lctx) { f.layer.width = src.width; f.layer.height = src.height; f.lctx = f.layer.getContext('2d'); }
+  const s = f.sctx, l = f.lctx;
+  if (!s || !l) { f.ok = false; return false; }
+  const t0 = performance.now();
+  try {
+    s.setTransform(1, 0, 0, 1, 0, 0);
+    s.globalCompositeOperation = 'copy';
+    s.imageSmoothingEnabled = true;
+    try { s.imageSmoothingQuality = 'high'; } catch (e) { /* niet elke ctx kent dit */ }
+    try { s.filter = 'blur(' + WAAS.blurPx + 'px)'; } catch (e) { /* zonder filter is de opschaling de blur */ }
+    s.drawImage(src, 0, 0, m.w, m.h);
+    try { s.filter = 'none'; } catch (e) { /* niets */ }
+    l.setTransform(1, 0, 0, 1, 0, 0);
+    l.globalAlpha = 1;
+    l.globalCompositeOperation = 'copy';
+    l.imageSmoothingEnabled = true;
+    l.drawImage(f.small, 0, 0, src.width, src.height);
+    // de kleur eruit: grijs met de verzadiging-blend (de helderheid blijft, dus wegen en water blijven als vormen herkenbaar)
+    l.globalCompositeOperation = 'saturation';
+    if (l.globalCompositeOperation !== 'saturation') { f.ok = false; return false; }
+    l.globalAlpha = WAAS.kleurUit;
+    l.fillStyle = INK.waasGrijs;
+    l.fillRect(0, 0, src.width, src.height);
+    // alleen waar de mist ligt, met zijn dekking (zachte rand en de opening van een streek gaan vanzelf mee)
+    l.globalAlpha = 1;
+    l.globalCompositeOperation = 'destination-in';
+    l.drawImage(d.edge, x, y, w, h);
+    l.globalCompositeOperation = 'source-over';
+    c.drawImage(f.layer, 0, 0);
+  } catch (e) { f.ok = false; return false; }
+  state.perf.waasMs = performance.now() - t0;
+  return true;
 }
 
 // --- de onthulling van een streek (#990) -------------------------------------------------------------

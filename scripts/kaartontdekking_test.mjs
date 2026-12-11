@@ -63,7 +63,8 @@ const buurten = ind.gebieden.filter((g) => g.niveau === 'buurt');
   ok(map.includes("from './kaartontdekking.js'"), 'de kaart importeert de ontdekkingsregels');
   ok(map.includes('drawDiscovery(c, performance.now())'), 'de kaart tekent het masker boven de tegels');
   ok(map.includes('traceAreas(c, d.unseen)') && map.includes("c.fill('evenodd')"), 'alle onbezochte buurten in één pad en één vulling (geen antialias-naden)');
-  ok(!map.includes("globalCompositeOperation = 'saturation'"), 'geen blend-modi meer die het masker blokkerig maakten');
+  // 11-12 (#990, de waas): de kleur gaat er alleen uit op de eigen schermgrote waaslaag (l), nooit per buurt op het kaartdoek zelf
+  ok(!map.includes("c.globalCompositeOperation = 'saturation'") && !/fill\('evenodd'\)[^\n]*saturation|saturation[^\n]*traceArea/.test(map), 'geen blend-modi per buurt op het kaartdoek die het masker blokkerig maakten');
   ok(map.includes('imageSmoothingQuality') && map.includes('blurEdge(d)'), 'het masker wordt zacht geschaald en de rand geblurd');
   ok(map.includes('c.globalAlpha = 1;') && map.includes('mistByte(') && map.includes('applyStreekMist('), 'de dekking zit per cel in het masker (kaartonthulling.js, #990)');
   ok(map.includes('unseenDistricts(o.ind, profiel)') && map.includes('buildDiscoveryMask()'), 'het masker komt uit de onbezochte buurten');

@@ -44,6 +44,8 @@ export const INK = {
   routeLine: '#f9c80e', missionArea: '#ffd84a', worldEnd: '#1f2a3a',
   // de onbezochte gebieden op de kaart (#899): een grijsgroen dat het land uitgrauwt
   discovery: '#5b625c',
+  // de waas (#990, 11-12): het neutrale grijs waarmee de verzadiging-blend de kleur uit onbezocht gebied haalt
+  waasGrijs: '#808080',
 };
 // De rollen die ook een designsysteemkleur zijn komen uit kaartkleuren.js (ds-tokens), niet uit een eigen hex.
 Object.assign(INK, kaartInk());

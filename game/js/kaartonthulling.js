@@ -23,6 +23,20 @@ export function mistLevel({ area = null, areaKnown = false, buurtId = null, buur
   return 'open';
 }
 
+// De waas (besluit eigenaar 11-12, #990): de kaart is eerst wazig en zonder kleur, en kleurt in waar je geweest bent. Onder de
+// mistkleur ligt een onscherpe, kleurloze kopie van de kaart (dezelfde tegels, verkleind met WAAS.down en weer opgeschaald, met een
+// kleine blur), alleen waar het masker mist heeft en met de dekking van het masker. Daarna de mistkleur zelf met dekking WAAS.tint,
+// zodat de waas en niet het donker het werk doet. Eén laag ter grootte van het scherm en drie tekenopdrachten per kaartbeeld; de kaart
+// tekent alleen opnieuw als hij beweegt (state.dirty), dus stilstaand kost het niets.
+export const WAAS = { down: 8, blurPx: 1.2, kleurUit: 0.9, tint: 0.6 };
+
+// De maat van de kleine waaslaag bij een kaartdoek van w x h pixels: minstens 1 x 1, nooit groter dan het doek.
+export function waasMaat(w, h, down = WAAS.down) {
+  const d = Number.isFinite(down) && down >= 1 ? down : WAAS.down;
+  if (!(w > 0 && h > 0)) return null;
+  return { w: Math.max(1, Math.round(w / d)), h: Math.max(1, Math.round(h / d)) };
+}
+
 // Het niveau als 0 tot 255 (alpha van het masker).
 export const mistByte = (level) => Math.round(255 * (MIST_ALPHA[level] ?? 0));
 

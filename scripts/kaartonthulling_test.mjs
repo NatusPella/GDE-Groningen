@@ -3,11 +3,12 @@
 // de camera naar het gebied, de naamkaart, de wachtrij, en per speler (twee profielen, twee kaarten).
 //   node scripts/kaartonthulling_test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { TRAVEL_BONUS } from '../game/js/verkenpunten.js';
 import {
   MIST_ALPHA, mistLevel, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, STREEK_SOFT_M,
   OPEN_MS, OPEN_SOFT_M, openingProgress, openingRadius, openingLevel, openingDone,
-  isNeverHidden, focusScale, cameraStep, naamkaart, naamkaartAlpha, NAAMKAART_MS, queueReveal, strekenTekst,
+  WAAS, waasMaat, isNeverHidden, focusScale, cameraStep, naamkaart, naamkaartAlpha, NAAMKAART_MS, queueReveal, strekenTekst,
 } from '../game/js/kaartonthulling.js';
 import { newExplorationProfile, revealArea, isHiddenOnMap, strekenStand, areaForPoint } from '../game/js/verkenpunten.js';
 import { hideUnknownAreas } from '../game/js/todofilter.js';
@@ -204,6 +205,23 @@ t('strekenTekst: ontdekt en verkend, leeg zonder stand', () => {
   assert.equal(strekenTekst(null), '');
   assert.equal(Math.round(TRAVEL_BONUS * 100), 10, 'de 10% in de tekst is TRAVEL_BONUS (verkenpunten.js)');
   assert.equal(strekenTekst({ totaal: 0, ontdekt: 0, verkend: 0 }), '');
+});
+
+t('waas (besluit eigenaar 11-12): de kaart is eerst wazig en zonder kleur, de mistkleur lichter erover, en het kost geen doeken per beeld', () => {
+  assert.deepEqual(waasMaat(1920, 1080), { w: 240, h: 135 }, 'een achtste van het doek');
+  assert.deepEqual(waasMaat(5, 3), { w: 1, h: 1 }, 'nooit kleiner dan 1 pixel');
+  assert.equal(waasMaat(0, 100), null);
+  assert.equal(waasMaat(NaN, 100), null);
+  assert.deepEqual(waasMaat(800, 400, 0), waasMaat(800, 400), 'een onzinnige verkleining valt terug op de standaard');
+  assert.ok(WAAS.kleurUit > 0.5 && WAAS.kleurUit <= 1 && WAAS.tint > 0.3 && WAAS.tint < 1 && WAAS.blurPx > 0 && WAAS.blurPx < 4, 'kleur grotendeels eruit, mistkleur lichter dan vol');
+  const mv = readFileSync(new URL('../game/js/mapview.js', import.meta.url), 'utf8');
+  const fn = mv.slice(mv.indexOf('function drawWaas('), mv.indexOf('// --- de onthulling van een streek'));
+  assert.ok(fn.length > 100, 'drawWaas staat in mapview.js');
+  assert.ok(/state\.waas = \{ small: document\.createElement/.test(fn) && /if \(!f\) f = state\.waas/.test(fn), 'de lagen worden eenmaal gemaakt en hergebruikt');
+  assert.ok(!/getImageData|putImageData/.test(fn), 'geen pixels lezen of schrijven per beeld (GPU-pad)');
+  assert.ok(/'saturation'/.test(fn) && /'destination-in'/.test(fn) && /l\.drawImage\(d\.edge, x, y, w, h\)/.test(fn), 'kleur eruit en alleen waar het masker mist heeft');
+  assert.ok(/const waas = drawWaas\(c, d, x, y, w, h\);/.test(mv) && /c\.globalAlpha = waas \? WAAS\.tint : 1;/.test(mv), 'zonder waas valt de mist terug op de volle dekking');
+  assert.ok(/state\.perf\.waasMs = /.test(fn), 'de kosten staan in state.perf (meetbaar)');
 });
 
 console.log(`kaartonthulling_test: ${n} controles ok`);
