@@ -120,7 +120,7 @@ Per scène: (1) onbegrepen, (2) context mist, (3) te lang of vaag, (4) werkt. **
 - (1) h15-brief: "Wierenga-Mulder" **[x]** voorbereid in J1.
 
 ### H16 Het Ontzet (M23 tot M26, F3, F4, F5, h16-oudwoude, E, E1 tot E3)
-- (2) M23.1: elf namen in één intro (Geesje, Wubbo, Tinus, Klaas, Berend, Lammert, Roelfien …); de lezer kent ze (H4 tot H14) maar de naam zonder bijzin is een herinnering zonder herinnering (bijbel §3.1 D: "Geesje, van de eieren in Warffum"). **[v]** nr. 9.
+- (2) M23.1: elf namen in één intro (Geesje, Edzo, Tinus, Klaas, Berend, Lammert, Roelfien …); de lezer kent ze (H4 tot H14) maar de naam zonder bijzin is een herinnering zonder herinnering (bijbel §3.1 D: "Geesje, van de eieren in Warffum"). **[v]** nr. 9.
 - (1) M26.13 "Verordening Eerste Aanvraag": **[x]** geplant in J1. De uitbetaling (artikel zes, het Verzoek 1953, Oma's "Jouw eierbal was beter. In 1953.") is het sterkste moment van het script en landt voor een koude lezer volledig: setup in N8 (zaadje), M08.3 (uitleg), M20.3 en M26.13 (uitbetaling).
 - (1) F3 "Beppe: Ytst dan mar earst, dan prate wy." / Mem vertaalt: goed gedaan (Fries wordt in de scène zelf uitgelegd).
 - (4) F4 (Jelle achteraan in de rij, "Ik heb nog nooit de vraagprijs betaald."), F5 ("Ik wil bij jou blijven." "Vijf woorden." "Kon veel minder."): het slot werkt zonder voorkennis van de vijf woorden, omdat Tessa ze telt. De handschoen (V1.3) en het horloge (h15-horloge) worden uitbetaald.

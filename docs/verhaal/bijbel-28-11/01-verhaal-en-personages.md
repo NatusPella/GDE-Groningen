@@ -185,7 +185,7 @@ Stemmen zonder naam zijn nieuw te kiezen (alle 30 Gemini-stemmen zijn al in gebr
 | **Lammert Visser** (`lammert`), 66, Eemshaven | Fluohesje, helm | Kort, ironisch: "De kraan piept." | Havenmeester; **H13** | **Iapetus** (gedeeld; Visser zakelijk, Veenstra vertellend) |
 | **Dokter Pieter Dijkstra** (`dijkstra`), 52, UMCG-kant | Heli-overall, zonnebril | Rustig, "Eerst eten, dan reddingen." | Lucht (heli); **H9** | **Sadachbia**. Geen |
 | **Roelfien Hofman** (`roelfien`), 58, Oldambt | Pilotenjack over de overall | Vrolijk, praktisch | Spandoekvlieger, Oma's nicht; **H9** | **Laomedeia**. Geen |
-| **Wubbo Zijlstra** (`wubbo`), 61, Veendam | Blauwe overall, gele pet, fluitje | Rustig | Elf bruggen; **H14** | **Sadaltager**. Geen |
+| **Edzo Zijlstra** (`wubbo`), 61, Veendam | Blauwe overall, gele pet, fluitje | Rustig | Elf bruggen; **H14** | **Sadaltager**. Geen |
 | **Tinus Kloosterman** (`tinus`), 64, Westerkwartier | Modderlaarzen, camouflagejack | Joviaal | Schuur voor het luik; **H15** | **Enceladus**. Geen |
 | **Femke van der Meer** (`femke`), 27 (dossier 33), uit het dorp van Tessa's dorpsteam | Gele keepersjack, keepershandschoenen, een tas die altijd openstaat | Energiek, gehaast, enthousiast, een dag te laat; niveau 1 | **Keeper en vriendin van Tessa** (keuze: de scripts en de spec zeggen dit; zie hieronder): keeper bij De Hoekers (**H6**), belt Rikus (radio), de dubbele date in Veendam (**H10**), appjes | **Leda**. **Afwijkt (keuze):** het dossier maakt haar festivalmaker (33) en laat een aparte keeper "Marit Hoogland" bestaan; bijbel: Femke is de keeper en Marit vervalt; dossier `femke` aanpassen (werk, uiterlijk, leeftijd), dossier `marit` verwijderen, spec en `storyarc_nieuw.js` hoeven niet te wijzigen (daar is ze al keeper) |
 | **Meester Eppo Rozema** (nieuw), 68, De Hoekers | Wollen vest, sjaal, een koekenpan onder de arm | Gepensioneerd onderwijzer, legt tactiek uit met suikerklontjes; niveau 2 | Trainer van de dorpsclub; invaller-aanleiding (zijn linksbuiten ligt eruit); **H6** (uit deel 2, naam gelijkgetrokken) | Stem nieuw |
@@ -238,6 +238,7 @@ Het is een **spel**, geen vijandschap. Groningers plagen Friezen (*pompeblêd*),
 | **Voorzitter Albert Bos** | Berend Bos | **Albert Teuben** |
 | **Trainer Meester Klaas** | Kapitein Klaas Brouwer; mijn eerste opzet "Dolf" vervalt | **Meester Eppo Rozema** |
 | **Bakker Wubbo Hoekstra** | Wubbo Zijlstra (brugwachter), Bert Hoekstra | **Bakker Jaap Roorda** |
+| **Brugwachter Wubbo Zijlstra** | de helikopter Wieken Wubbo (Rotor Roelf) | **Edzo Zijlstra** (besluit eigenaar 11-12; de heli houdt zijn naam, de interne sleutel blijft `wubbo` zodat saves heel blijven) |
 | **Jan Kleibijter**, **Notarisklerk Rieneke** | (geen) | Behouden |
 | **Verslaggever Hilbrand** | = Hilbrand Kuipers (bestaand) | Zelfde figuur, behouden |
 | **"Lammert (kade)"** | Lammert Visser en Lammert Veenstra | Altijd met achternaam; kade = Visser |
@@ -381,7 +382,7 @@ Per hoofdstuk: de stappen met de **nieuwe bijfiguur** (één per stap), wat ontg
 
 **H13 De provincie rond (30 tot 32,5 u).** M11 Geleend van de Friezen, M13 Het containerlabyrint (nieuw: Lammert Visser), K3, M14 De dijk, J2, W2 (het havenhuis voor later), M16 Nog eentje dan (kermis in Winschoten; nieuw: Geert); **Jelle op de kermis** (korte ontmoeting, zijn vierde), zonnebril op, met een brief in drievoud. De botsauto-kus wordt een **bijna** (§5). *Speler weet nu:* wat Jelle wil (zijn oma, Friesland), hoe hij praat en dat hij hen niet haat maar bestudeert.
 
-**H14 Zuidwaarts (32,5 tot 35 u).** M17 Open, dicht (nieuw: Wubbo), M18 (het logboek), J5, M19, T4, M20 Het beleg van Bourtange (nieuw: Mem in beeld; de bal terug), M21 herschreven: Tessa haalt de Escapade terug **zonder ruzie**; ze zijn praktisch uit elkaar (taken in tegengestelde richting) en missen elkaar; ze hebben het er niet over. *Relatie:* de stilte: een kaartje van een koe, "Waar ben je?" (voorwerp 3). *Jelle:* Mem neemt de bal af; hij zegt "Ja, mem." *Speler weet nu:* Mem is geen vijand.
+**H14 Zuidwaarts (32,5 tot 35 u).** M17 Open, dicht (nieuw: Edzo), M18 (het logboek), J5, M19, T4, M20 Het beleg van Bourtange (nieuw: Mem in beeld; de bal terug), M21 herschreven: Tessa haalt de Escapade terug **zonder ruzie**; ze zijn praktisch uit elkaar (taken in tegengestelde richting) en missen elkaar; ze hebben het er niet over. *Relatie:* de stilte: een kaartje van een koe, "Waar ben je?" (voorwerp 3). *Jelle:* Mem neemt de bal af; hij zegt "Ja, mem." *Speler weet nu:* Mem is geen vijand.
 
 **H15 De wagen (35 tot 37,5 u).** F1 Een wagen langs de weg (nieuw: Tinus en zijn schuur), M22 Een luik erin (Henk bouwt het luik; Tammo pandt zijn opa's horloge bij Sjabbe), F2 De eerste bak; de naam: **Tam & Tes** (Henk: "Tam. Tes. Ik zeg niks. Eén koekje." De grap wordt nooit uitgelegd). Alles uit de loopbanen komt terug. *Relatie:* Tessa koopt het horloge stiekem terug (voorwerp 4). *Jelle:* een brief aan "de heer en mevrouw Wierenga-Mulder" (hij denkt dat ze getrouwd zijn). *Speler weet nu:* de wagen is van hen; de standplaats nog niet.
 
@@ -555,7 +556,7 @@ Per bestaande stap een advies: **behouden** (zelfde inhoud, hooguit een kleine a
 | M14 | De dijk | Behouden | H13 | Zonsopgang en de deurwaarder: Jelles papier in actie |
 | M15 | Laag over het graan | Verplaatsen | H9 | Roelfien (Oma's nicht), lucht; het meel is een recept-ingrediënt |
 | M16 | Nog eentje dan | Herschrijven | H13 | Kermis in Winschoten; de kus in de botsauto wordt een bijna (§5); Jelle kort in beeld (zijn vierde ontmoeting) |
-| M17 | Open, dicht | Behouden | H14 | Wubbo, elf bruggen; de mosterd is een ingrediënt |
+| M17 | Open, dicht | Behouden | H14 | Edzo, elf bruggen; de mosterd is een ingrediënt |
 | M18 | Wie draaide de camera's uit? | Behouden | H14 | Het logboek; blijft consistent met de kraak in H12 |
 | M19 | Stoom | Behouden | H14 | De jury; stoomtrein als decor |
 | M20 | Het beleg van Bourtange | Behouden | H14 | Mem in beeld, de bal terug, "Ja, mem." |

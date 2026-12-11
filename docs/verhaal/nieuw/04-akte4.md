@@ -17,7 +17,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte4
 
 **Dieptepunt (4.4-4.5):** Jelle heeft de echte bal terug. De Escapade is weg (en dus de snackwagen, de wagen waarmee ze moeten inschrijven). Tessa en Tammo hebben ruzie en gaan elk hun eigen weg, tot het eind van 5.1 (de knuffel). De zin "Jij zegt nooit iets" is van allebei.
 
-**Jelle grijpt in (mechanisch gevolg):** 4.1 koopt de fanfare weg (het ritme verdwijnt, Wubbo fluit); 4.3 koopt de machinist (de trein staat stil); 4.4 stuurt beleggers tegen de kruitkelder, steelt de Escapade (klomp met briefje); 4.5 pakt de bal van Tessa in het dubbele dilemma op de wagon.
+**Jelle grijpt in (mechanisch gevolg):** 4.1 koopt de fanfare weg (het ritme verdwijnt, Edzo fluit); 4.3 koopt de machinist (de trein staat stil); 4.4 stuurt beleggers tegen de kruitkelder, steelt de Escapade (klomp met briefje); 4.5 pakt de bal van Tessa in het dubbele dilemma op de wagon.
 
 **Reisplan akte 4** (afstanden geschat, AANNAME):
 
@@ -41,17 +41,17 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte4
 | **Functie** | **2 · plakje zeven (mosterd) blokkeren** |
 | **Plaats** | Veendam, het Winschoterdiep, ma 24 's ochtends |
 | **Voertuig** | sloep (`BOAT_KINDS.sloep`) |
-| **Mechaniek / hergebruik** | `pg_bruggenrace.js` en `movablebridges.js`: elf bruggen, ritme-open/dicht; Wubbo bedient de bruggen (stem en HUD) |
+| **Mechaniek / hergebruik** | `pg_bruggenrace.js` en `movablebridges.js`: elf bruggen, ritme-open/dicht; Edzo bedient de bruggen (stem en HUD) |
 | **Doel (hardop)** | "Vaar door elf bruggen voor Jelles mosterdschip, zodat de mosterd naar Oma gaat en niet naar Jelle." |
-| **Motief** | de grove mosterd stond bij Jelle (plakje zeven); Wubbo kan de bruggen alleen openen op het ritme van de fanfare, en de speler moet de maat houden |
-| **Verloop** | 1) Wubbo (naamkaart): "Elf bruggen. Ik open ze op het ritme van de fanfare. Mis je de maat, dan wacht je." 2) **Jelle koopt de fanfare weg** voor zijn optocht: het ritme valt weg, Wubbo fluit (één keer open, twee keer dicht). 3) Race tegen Jelles mosterdschip. 4) Brug elf: de limo staat aan de overkant, de brug draait niet voor een limo. **Falen:** brug te laat of schip eerder: "Sikkom." |
+| **Motief** | de grove mosterd stond bij Jelle (plakje zeven); Edzo kan de bruggen alleen openen op het ritme van de fanfare, en de speler moet de maat houden |
+| **Verloop** | 1) Edzo (naamkaart): "Elf bruggen. Ik open ze op het ritme van de fanfare. Mis je de maat, dan wacht je." 2) **Jelle koopt de fanfare weg** voor zijn optocht: het ritme valt weg, Edzo fluit (één keer open, twee keer dicht). 3) Race tegen Jelles mosterdschip. 4) Brug elf: de limo staat aan de overkant, de brug draait niet voor een limo. **Falen:** brug te laat of schip eerder: "Sikkom." |
 | **Jelle grijpt in** | **koopt de fanfare weg**: het ritme van de race verandert halverwege |
 | **Romantiek (5/10)** | Tammo: "Over zaterdag." Tessa: "Welke zaterdag?" |
-| **Plot** | het mosterdschip loopt vast; Wubbo geeft de mosterd; de limo met de koffer staat aan de overkant |
-| **Gevolg / haak** | Wubbo: "Er is een webbureau dat alles om middernacht bijwerkt. Ook mijn bruggen." |
+| **Plot** | het mosterdschip loopt vast; Edzo geeft de mosterd; de limo met de koffer staat aan de overkant |
+| **Gevolg / haak** | Edzo: "Er is een webbureau dat alles om middernacht bijwerkt. Ook mijn bruggen." |
 | **Behouden / nieuw** | alles NIEUW |
 
-> **Te beoordelen.** A) Bruggenrace voor de mosterd (voorstel). B) Een achtervolging per auto langs de kanaalwijken. C) Alleen een gesprek met Wubbo.
+> **Te beoordelen.** A) Bruggenrace voor de mosterd (voorstel). B) Een achtervolging per auto langs de kanaalwijken. C) Alleen een gesprek met Edzo.
 
 ---
 
@@ -65,7 +65,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte4
 | **Voertuig** | e-step (`scooter`) |
 | **Mechaniek / hergebruik** | kantoorgesprek met keuzes (`choicepanel.js`), een balie en een server-kamer (`heist.js` `updateLock`); loketketen als in 1.3 |
 | **Doel (hardop)** | "Zoek uit wie de camera's van het museum langer uitzette, en kijk in het logboek van 12 augustus." |
-| **Motief** | Tammo gelooft dat wie de camera's uitzet, de bal eerder heeft; Wubbo zei dat ze alles om middernacht bijwerken |
+| **Motief** | Tammo gelooft dat wie de camera's uitzet, de bal eerder heeft; Edzo zei dat ze alles om middernacht bijwerken |
 | **Verloop** | 1) Binnen bij Wiebelwerk als "klant"; Sjabbe belt: "Daar liet ik mijn website maken. Hij is nog steeds in aanbouw." 2) Accountmanager overtuigen met het juiste antwoord (keuzepaneel). 3) Servers: het logboek. 4) **Het bewijs:** op 12 augustus stond de update op elf minuten, aangevraagd door Us Mem Snacks; zijdeur 00:03, pas van bewaker twee; gast D en D, tilwerk; de pas van mevrouw Hoving (de Bewaarder) is die dag geblokkeerd. 5) Tessa print het logboek. **Falen:** de accountmanager ziet je: "Sikkom." |
 | **Reizen** | 2 km: e-step 2 min |
 | **Romantiek (5/10)** | Tessa legt Tammo uit wat een logboek is; hij baalt dat ze gelijk heeft; ze vindt het leuk dat hij het wil weten |
@@ -144,7 +144,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte4
 | **Mechaniek / hergebruik** | Tessa: `train`-stage (`fjordtrain.js`: `spawnFjordTrain`, `catchFjordTrainNow`), Henks zender (het piepje), `solo: true`, op de wagon een keuze: de auto of de bal (niet beide). Tammo: een gesprekspuzzel met keuzepaneel (`choicepanel.js`) waarin elke keuze faalt: de vrienden vertrekken (dit is ontworpen, geen falen) |
 | **Doel (hardop)** | Tessa: "Haal de Escapade terug van de trein." Tammo: "Houd Oma's vrienden bij elkaar, ook al zeggen ze nee." |
 | **Motief** | zonder de Escapade geen snackwagen en geen inschrijving; zonder de vrienden geen recept; Jelles advocaten bellen de vrienden terug |
-| **Verloop** | Tessa: 1) Autogesprek met Berend, 3 min ("Je zoekt iemand die blijft."). 2) Mems stille appje zegt waar de trein stopt (middernacht, de overweg in Zuidhorn); het piepje bevestigt het. 3) Op de wagon staan beleggers; Jelle belt: "U kunt de auto redden of de bal houden." Tessa kiest de auto en laat de rugzak vallen: **de beleggers pakken de bal en springen naar een limo.** 4) Op de bijrijdersstoel: een klomp, "Tige tank foar de bal. – J." Tammo: 1) Bij Tinus' schuur, 's ochtends, met Oma en Mem aan de telefoon. 2) Geesje, Klaas, Wubbo en Roelfien komen met hun ingrediënten; elk zegt dat de advocaten gebeld hebben. 3) Tammo: "Wacht." "Alsjeblieft." "Ik… zeg het niet goed." Ze vertrekken. **Falen:** Tessa: de trein ontsnapt: "Sikkom." Tammo: niet te falen. |
+| **Verloop** | Tessa: 1) Autogesprek met Berend, 3 min ("Je zoekt iemand die blijft."). 2) Mems stille appje zegt waar de trein stopt (middernacht, de overweg in Zuidhorn); het piepje bevestigt het. 3) Op de wagon staan beleggers; Jelle belt: "U kunt de auto redden of de bal houden." Tessa kiest de auto en laat de rugzak vallen: **de beleggers pakken de bal en springen naar een limo.** 4) Op de bijrijdersstoel: een klomp, "Tige tank foar de bal. – J." Tammo: 1) Bij Tinus' schuur, 's ochtends, met Oma en Mem aan de telefoon. 2) Geesje, Klaas, Edzo en Roelfien komen met hun ingrediënten; elk zegt dat de advocaten gebeld hebben. 3) Tammo: "Wacht." "Alsjeblieft." "Ik… zeg het niet goed." Ze vertrekken. **Falen:** Tessa: de trein ontsnapt: "Sikkom." Tammo: niet te falen. |
 | **Jelle grijpt in** | **steelt de wagon met de Escapade, pakt de bal af** (dubbel dilemma) en **laat de vrienden terugroepen door advocaten** |
 | **Leuk-element / uitdaging** | de enige solomissies, twee tegelijk; een trein achterna en een gesprek dat niet lukt |
 | **Reizen** | Bourtange-Zuidhorn 65 km: bakkie ride-along (3 min autogesprek) |

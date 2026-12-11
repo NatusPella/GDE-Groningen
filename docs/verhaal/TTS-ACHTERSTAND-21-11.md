@@ -293,12 +293,12 @@ node scripts/voice_backlog.mjs --write
 | missions_akte2.js | akte 2: Een trekker-limo op de wierde | Anita | Loop heelhuids door de fatbikes naar Oma Trijntje, dan vertelt ze iets over die bal. |  |
 | missions_akte4.js | akte 4: Open, dicht | Tammo | Een sloep op het Oosterdiep, elf bruggen en Jelles mosterdschip erachteraan. |  |
 | missions_akte4.js | akte 4: Open, dicht | Anita | Een sloep op het Oosterdiep, elf bruggen en Jelles mosterdschip erachteraan. |  |
-| missions_akte4.js | akte 4: Open, dicht | Tammo | Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug. |  |
-| missions_akte4.js | akte 4: Open, dicht | Anita | Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug. |  |
-| missions_akte4.js | akte 4: Open, dicht | Tammo | Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare. |  |
-| missions_akte4.js | akte 4: Open, dicht | Anita | Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare. |  |
-| missions_akte4.js | akte 4: Open, dicht | Tammo | De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twe… |  |
-| missions_akte4.js | akte 4: Open, dicht | Anita | De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twe… |  |
+| missions_akte4.js | akte 4: Open, dicht | Tammo | Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug. |  |
+| missions_akte4.js | akte 4: Open, dicht | Anita | Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug. |  |
+| missions_akte4.js | akte 4: Open, dicht | Tammo | Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare. |  |
+| missions_akte4.js | akte 4: Open, dicht | Anita | Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare. |  |
+| missions_akte4.js | akte 4: Open, dicht | Tammo | De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twe… |  |
+| missions_akte4.js | akte 4: Open, dicht | Anita | De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twe… |  |
 | missions_akte4.js | akte 4: Open, dicht | Tammo | Brug acht, negen en tien. Niet te vroeg: een dichte brug is dicht. |  |
 | missions_akte4.js | akte 4: Open, dicht | Anita | Brug acht, negen en tien. Niet te vroeg: een dichte brug is dicht. |  |
 | missions_akte4.js | akte 4: Open, dicht | Tammo | Brug elf. Aan de overkant staat de limo met de gouden koffer. De brug draait niet voor ee… |  |
@@ -385,8 +385,8 @@ node scripts/voice_backlog.mjs --write
 | missions_akte5.js | akte 5: De colonne | Tammo | Instappen. Tessa zei: wij voorop. |  |
 | missions_akte5.js | akte 5: De colonne | Tammo | Rij voorop naar Aduard. Wie te ver achterblijft, valt weg: wacht op ze. |  |
 | missions_akte5.js | akte 5: De colonne | Anita | Rij voorop naar Aduard. Wie te ver achterblijft, valt weg: wacht op ze. |  |
-| missions_akte5.js | akte 5: De colonne | Tammo | Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanha… |  |
-| missions_akte5.js | akte 5: De colonne | Anita | Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanha… |  |
+| missions_akte5.js | akte 5: De colonne | Tammo | Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanha… |  |
+| missions_akte5.js | akte 5: De colonne | Anita | Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanha… |  |
 | missions_akte5.js | akte 5: De colonne | Tammo | Nog vijf kilometer. De hele colonne, de Grote Markt op. |  |
 | missions_akte5.js | akte 5: De colonne | Anita | Nog vijf kilometer. De hele colonne, de Grote Markt op. |  |
 | missions_akte5.js | akte 5: De colonne | Tammo | Bak in Oma's keuken: ei, zout, grof meel, vet en mosterd. |  |
@@ -426,8 +426,8 @@ node scripts/voice_backlog.mjs --write
 | missions_akte6.js | akte 6: Het proefbeleg | Anita | Een hooiberg op de heide ten noorden van Vesting Bourtange. Berend staat bij een kaart me… |  |
 | missions_akte6.js | akte 6: Het proefbeleg | Tammo | Aanvallen. Eerst de gracht: Lammert zet de sluis open, Klaas vaart. |  |
 | missions_akte6.js | akte 6: Het proefbeleg | Anita | Aanvallen. Eerst de gracht: Lammert zet de sluis open, Klaas vaart. |  |
-| missions_akte6.js | akte 6: Het proefbeleg | Tammo | Wubbo staat bij de lier. Hij opent een tel te vroeg. |  |
-| missions_akte6.js | akte 6: Het proefbeleg | Anita | Wubbo staat bij de lier. Hij opent een tel te vroeg. |  |
+| missions_akte6.js | akte 6: Het proefbeleg | Tammo | Edzo staat bij de lier. Hij opent een tel te vroeg. |  |
+| missions_akte6.js | akte 6: Het proefbeleg | Anita | Edzo staat bij de lier. Hij opent een tel te vroeg. |  |
 | missions_akte6.js | akte 6: Het proefbeleg | Tammo | Boven jullie komt meel. Hoofd omlaag, naar het eerste bolwerk. |  |
 | missions_akte6.js | akte 6: Het proefbeleg | Anita | Boven jullie komt meel. Hoofd omlaag, naar het eerste bolwerk. |  |
 | missions_akte6.js | akte 6: Het proefbeleg | Tammo | Blijf op het bolwerk staan tot de vlag staat. |  |
@@ -527,7 +527,7 @@ node scripts/voice_backlog.mjs --write
 | missions_akte4.js | akte 4: Wie draaide de camera's uit? | NPC (zie vraag) | Dit is de derde vraag die u niet kent. Ik loop even mee. | tekst en spreker eerst bevestigen |
 | missions_akte4.js | akte 4: Spring van wagon naar wagon naar de Escap… | NPC (zie vraag) | Tessa laat de rugzak vallen. Jelles mannen springen met de bal naar een limo. | tekst en spreker eerst bevestigen |
 | missions_akte4.js | akte 4: Spring van wagon naar wagon naar de Escap… | NPC (zie vraag) | Tessa houdt de bal tot een belegger hem uit haar handen trekt. Dan springt ze terug naar … | tekst en spreker eerst bevestigen |
-| missions_akte5.js | akte 5: De colonne | NPC (zie vraag) | Wubbo: "Een bus is breed. Ik zet hem dwars als het moet." | verteltekst, geen spreekregel |
+| missions_akte5.js | akte 5: De colonne | NPC (zie vraag) | Edzo: "Een bus is breed. Ik zet hem dwars als het moet." | verteltekst, geen spreekregel |
 | missions_akte5.js | akte 5: De colonne | NPC (zie vraag) | Tinus: "Ik trek hem weg." Hij zegt altijd hetzelfde, maar het klopt. | verteltekst, geen spreekregel |
 | missions_akte5.js | akte 5: De colonne | NPC (zie vraag) | Geesje: "Ik ken elk steegje. Hij is sneller dan hij lijkt, hè, mijn scooter." | verteltekst, geen spreekregel |
 | missions_akte5.js | akte 5: De colonne | NPC (zie vraag) | Berend knikt langzaam. Hij schrijft niks op, dat is een goed teken. | verteltekst, geen spreekregel |

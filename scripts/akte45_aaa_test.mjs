@@ -119,7 +119,7 @@ t('de kaarten hangen aan de stappen waar het plan ze voorschrijft (goto, hold, r
 t('M17: de kaart van de eerste brug toont het doel en daarna een regel tegelijk', () => {
   const s = startKaart(stap('M17', 'goto', /eerste vier bruggen/), 'M17:1');
   const eerste = tikKaart(s, 0.02);
-  assert.ok(eerste && /Wubbo opent/.test(eerste.body), 'doel eerst');
+  assert.ok(eerste && /Edzo opent/.test(eerste.body), 'doel eerst');
   const gezien = [];
   for (let k = 0; k < 120; k++) { const c = tikKaart(s, 0.5); if (c) gezien.push(c.body); }
   assert.equal(gezien.length, 2, 'twee regels, een voor een: ' + gezien.join(' | '));

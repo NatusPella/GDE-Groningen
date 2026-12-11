@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De brugwachter van Veendam heet nu Edzo Zijlstra. Zo is er geen verwarring meer met de helikopter Wieken Wubbo, die zijn naam houdt. Edzo's eigen stem blijft; vijf hints en vier zinnen van anderen die zijn naam noemen, staan tot de volgende opnameronde alleen als tekst in beeld. Samen spelen: het verhaal is per speler, dus iedereen ziet de nieuwe naam in zijn eigen spel; je bewaarde spel blijft gewoon werken.
 - Na het blussen van een brand staat er nu "Dat scheelt 'n boel", met het weglatingsteken. Samen spelen: de melding is van wie bluste, op zijn eigen scherm.
 - Flitspalen staan nu elke keer op dezelfde plek: een paal die je gisteren zag, staat er vandaag nog. Tot nu toe schoven ze bij elke start naar andere wegen. Samen spelen: iedereen in de sessie ziet dezelfde palen; de waarschuwing en de boete blijven per speler.
 - Boerderij samen: breng je in de boerderijbijbaan de oogst uit de schuur naar de afnemer terwijl een medespeler meedoet, dan geldt nu ook daar de groepsbonus (1+1=3), net als bij een lading van de aanhanger. Samen spelen: de oogst is van wie het spel opende; de bonus telt mee voor iedereen die J zei, en de gasten krijgen hun deel zoals bij elke verkoop.

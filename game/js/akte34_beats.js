@@ -128,7 +128,7 @@ export function toonNasleep(world, def) {
 const look = (shirt, skin, seed, variant = 'male') => ({ shirt, skin, seed, variant });
 const PI2 = Math.PI / 2;
 
-// M17: Wubbo (brugwachter) met zijn radio en twee fanfareleden aan de kade, klaar voor de elf bruggen.
+// M17: Edzo (brugwachter) met zijn radio en twee fanfareleden aan de kade, klaar voor de elf bruggen.
 export const PLAN_BRUGWACHTER = {
   props: [
     { kind: 'bank', along: 3.5, side: -6.5, a: PI2 },
@@ -237,9 +237,9 @@ export const BEATS = {
     ],
   },
   M17: {
-    fluit: [{ na: 9, tekst: 'Wubbo fluit twee keer. Dicht. Hij lacht erbij.', sting: 'stap' }],
+    fluit: [{ na: 9, tekst: 'Edzo fluit twee keer. Dicht. Hij lacht erbij.', sting: 'stap' }],
     drie: [{ na: 12, tekst: 'Een eend gaat voor je langs. Hij heeft voorrang.' }],
-    elf: [{ na: 8, tekst: 'Aan de overkant start de limo. De brug blijft dicht: Wubbo kent geen limo\'s.', sting: 'bijna' }],
+    elf: [{ na: 8, tekst: 'Aan de overkant start de limo. De brug blijft dicht: Edzo kent geen limo\'s.', sting: 'bijna' }],
   },
   M18: {
     servers: [{ na: 5, tekst: 'Achter je blijft de accountmanager glimlachen. Dat is zorgwekkender.', sting: 'stap' }],
@@ -261,7 +261,7 @@ export const NASLEEP = {
   M14: ['Aan de sluis staat de deurwaarder met een leeg dossier. De schapen hebben zijn beslag opgegeten.'],
   M15: ['Roelfien deelt suikerspinnen uit onder de vleugel. Het spandoek blijft tot zondag hangen.', 'Kist Kees tikt af in de zon. Op de romp zit een suikerspin.'],
   M16: ['De botsauto\'s staan stil. Durk en Douwe vragen om een revanche.'],
-  M17: ['Wubbo sluit de bruggen een voor een. Het mosterdschip ligt vast midden in de diep. Een eend zwemt er trots omheen.'],
+  M17: ['Edzo sluit de bruggen een voor een. Het mosterdschip ligt vast midden in de diep. Een eend zwemt er trots omheen.'],
   M18: ['Het printje rolt uit de printer als een diploma. Wiebelwerk stuurt nog een offerte voor een chatbot.'],
   M19: ['De juryleden stappen niet uit. Ze vragen of de trein ook naar Assen gaat.'],
   M20: ['De vesting is weer stil. Berend telt zijn flyers: er zijn er nog tweehonderd over.'],
@@ -312,7 +312,7 @@ export function applyAkte34(list) {
     beats(m15.stages[2], BEATS.M15.landing);
   }
 
-  // M17 Open, dicht: Wubbo en de fanfare aan de kade bij de start, beats bij de fluit, de brugreeks en de laatste brug.
+  // M17 Open, dicht: Edzo en de fanfare aan de kade bij de start, beats bij de fluit, de brugreeks en de laatste brug.
   const m17 = by('M17');
   if (m17 && m17.stages && m17.start) {
     zet(m17.stages[0], { dressing: 'brugwachter', dressingAt: { x: m17.start.x, y: m17.start.y }, openCam: {} });

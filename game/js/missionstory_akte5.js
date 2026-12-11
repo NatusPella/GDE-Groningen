@@ -10,7 +10,7 @@ export const AKTE5_STORY = {
     fail: [['A', 'De Escapade zit nog in de modder.'], ['T', 'Dan gaat het luik er weer uit.']],
   },
   colonne: {
-    // M23 De colonne (new story): Wubbo and the friends of Oma
+    // M23 De colonne (new story): Edzo and the friends of Oma
     npc: 'wubbo', outroPose: 'arms', ask: 0, textOnly: true,
     intro: [['N', 'De brug draait op tijd.']],
     outro: [['N', 'Allemaal op de Grote Markt.']],

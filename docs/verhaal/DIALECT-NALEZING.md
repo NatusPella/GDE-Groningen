@@ -22,7 +22,7 @@ niets opgenomen.
 | M26.13 | Jelle | *Better as ús. Net fertelle.* | Idem. | ja |
 | M06.3 | Jelle | *Oant sjen op it Ontset!* | Fries "tot ziens op het Ontzet"; *Ontset* is bewust gedoopt? Nakijken. | ja |
 | M01.5 | Jelmer | *Moai foar in wykein.* / *sa'n leaf gesicht* | Voor de chat-grap. Nakijken. | ja |
-| M11.1, M17.2 | Klaas, Wubbo | Fries *jongens* in een Nederlandse zin | Stijl: eentalig per zin. | nee |
+| M11.1, M17.2 | Klaas, Edzo | Fries *jongens* in een Nederlandse zin | Stijl: eentalig per zin. | nee |
 
 ## Gronings dat vaak terugkomt (kort controleren)
 
@@ -87,7 +87,7 @@ Nieuwe dialectregels: zet ze hier neer voor ze in het script komen. Schrijf de s
 | De auto blijft bij de sluis, Lammert regelt de rest. Wij gaan te voet verder. | De auto blift bie de sluus, Lammert regelt de rest. Wie goan te voet verder. |
 | De derde deur. De bal blijft hier. | De darde deur. De bal blift hier. |
 | De dozen staan klaar. Naar de verhuisbus voor het huis. | De dozen stoan kloar. Noar de verhuisbus veur t hoes. |
-| De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twee keer is dicht. | De fanfare is weg: Jelle kocht heur veur zien optocht. Wubbo fluit: ain keer is open, twij keer is dicht. |
+| De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht. | De fanfare is weg: Jelle kocht heur veur zien optocht. Edzo fluit: ain keer is open, twij keer is dicht. |
 | De foto hangt in de gang. Waar je hem ziet als je weggaat, en als je terugkomt. | De foto hangt in de gang. Woar je hom ziet as je weggoat, en as je weerkomt. |
 | De kat wil nergens in. Blijf bij hem staan tot de mand dicht is. | De kat wil nargens in. Blief bie hom stoan tot de mand dicht is. |
 | De kras van de wagon zit op de Escapade. Tinus schudt zijn hoofd: "Die tel ik niet mee." | De kras van de wagon zit op de Escapade. Tinus schudt zien hoofd: "Dij tel ik nait mit." |
@@ -145,7 +145,7 @@ Nieuwe dialectregels: zet ze hier neer voor ze in het script komen. Schrijf de s
 | In de kooi van de kraan. Lammert belt: de bewaker kijkt bij het tweede piepje omhoog. Niet bewegen. | In de kooi van de kraan. Lammert belt: de bewaker kikt bie t twijde piepje omhoog. Nait bewegen. |
 | Instappen bij Dijkstra. Spatie omhoog, W vooruit, A en D draaien. Dijkstra vliegt de lange stukken, jij houdt de heli stil naast de mand. | Instappen bie Dijkstra. Spatie omhoog, W vooruit, A en D draaien. Dijkstra vliegt de lange stukken, doe holst de heli stil noast de mand. |
 | Instappen met E bij de kop. W is gas, S is rem, H is de fluit. Rem op tijd bij het perron. | Instappen mit E bie de kop. W is gas, S is rem, H is de fluit. Rem op tied bie t perron. |
-| Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug. | Instappen. De sloep ligt aan de kant, Wubbo wacht bie de aarste brug. |
+| Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug. | Instappen. De sloep ligt aan de kant, Edzo wacht bie de aarste brug. |
 | Instappen. De tankwagen staat bij de groothandel. | Instappen. De tankwagen stait bie de groothandel. |
 | Instappen. De trekker-limo van Jelle staat al te ronken. | Instappen. De trekker-limo van Jelle stait al te ronken. |
 | Instappen. Tessa zei: wij voorop. | Instappen. Tessa zee: wie veurop. |
@@ -196,7 +196,7 @@ Nieuwe dialectregels: zet ze hier neer voor ze in het script komen. Schrijf de s
 | Tafels op het erf. Blijf staan tot ze goed staan, de boer helpt mee. | Tafels op t erf. Blief stoan tot ze goud stoan, de boer helpt mit. |
 | Terug naar de strook. Gas terug maar niet helemaal eraf (houd ongeveer 90 km/u aan), neus iets omlaag, en rem met Shift als je staat. | Weer terug noar de strook. Gas terug moar nait hielemoal der af (hol ongeveer 90 km/u aan), neus wat omlaag, en rem mit Shift as je stait. |
 | Tessa heeft het logboek geprint. Nu weg voor de accountmanager terug is. | Tessa het t logboek print. Nou weg veur de accountmanager weer terug is. |
-| Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare. | Toeter bie n dichte brug, Wubbo opent op t ritme van de fanfare. |
+| Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare. | Toeter bie n dichte brug, Edzo opent op t ritme van de fanfare. |
 | Van boven zag je hem: de blauwe, naast de rode. Container 4471. | Van boven zag je hom: de blauwe, noast de roade. Container 4471. |
 | Vast. Tinus haakt de trekker aan: wip mee op het ritme, druk als de streep in het groen is. | Vast. Tinus haakt de trekker aan: wip mit op t ritme, druk as de streep in t groen is. |
 | Vesting Bourtange, fakkels, een gracht en kartonnen kanonnen. | Vesting Bourtange, fakkels, n gracht en kartonnen kanonnen. |
@@ -215,6 +215,6 @@ Nieuwe dialectregels: zet ze hier neer voor ze in het script komen. Schrijf de s
 | Wiebelwerk, websites met karakter. Wij zijn klant. | Wiebelwerk, websites mit karakter. Wie bin klant. |
 | Willemiens huis in Loppersum. Boeken in kleine dozen, breekbaar in de krant, en de kat is het moeilijkst. | Willemien heur hoes in Loppersum. Boeken in kleine dozen, breekbaar in de krant, en de kat is t moeilijkst. |
 | Wilt u een chatbot? | Wilt u n chatbot? |
-| Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor. | Wubbo opent de brug op afstand, mit zien sleutel, veur de colonne. Nait te haard, de aanhanger mit de rubberboot mout der ook onderdeur. |
-| Wubbo staat bij de lier. Hij opent een tel te vroeg. | Wubbo stait bie de lier. Hai opent n tel te vroeg. |
+| Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor. | Edzo opent de brug op afstand, mit zien sleutel, veur de colonne. Nait te haard, de aanhanger mit de rubberboot mout der ook onderdeur. |
+| Edzo staat bij de lier. Hij opent een tel te vroeg. | Edzo stait bie de lier. Hai opent n tel te vroeg. |
 | Ze lezen het! Door de rij kramen. | Ze lezen t! Deur de rij kramen. |

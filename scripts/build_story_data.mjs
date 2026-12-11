@@ -53,7 +53,7 @@ export const SPEAKER_TABLE = {
   GEESJE: sp('geesje', 'Geesje'),
   LAMMERT: sp('lammert', 'Lammert'),
   ROELFIEN: sp('roelfien', 'Roelfien'),
-  WUBBO: sp('wubbo', 'Wubbo'),
+  EDZO: sp('wubbo', 'Edzo', 'Wubbo'), // G29 (besluit eigenaar 11-12): de brugwachter heet Edzo (de heli blijft Wieken Wubbo); zijn clips staan nog onder Wubbo
   TINUS: sp('tinus', 'Tinus'),
   BEWAARDER: sp('bewaarder', 'Mevrouw Hoving'),
   LOKETBEDIENDE: sp('loketbediende', 'Loketbediende'),
