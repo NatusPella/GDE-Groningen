@@ -43,7 +43,7 @@ for (const [speaker, keys] of Object.entries(BARKS)) {
 }
 
 // The other fixed-path clips in audio.js, every variant in its own voice
-// (CLIP_CAST): the Gronings street phrases (pedestrians.js GRONINGS_PHRASES,
+// (CLIP_CAST): the Gronings street phrases (streetbarks.js GRONINGS_PHRASES,
 // by index), the police barks, the Kiekdoar feed (sikkomfeed.js, weather.js)
 // and the G-Music jingles. `text` is what the game shows (if anything), `say`
 // what is spoken.
@@ -56,7 +56,7 @@ const arr = (src, name) => {
 const clip = (kind, file, text, tag, say = text) => CLIP_CAST[kind].forEach((c, n) => out.push({
   file: kind === 'jingle' ? file : `${file}_v${n}.wav`, speaker: c.speaker, text, say, tag, voice: c.voice, lang: langOf(c.accent), style: styleOf(c.who, tag, c.accent),
 }));
-arr(js('pedestrians.js'), 'GRONINGS_PHRASES').forEach((t, i) => clip('npc', `npc/phrase_${i}`, t, 'vriendelijk, terloops, in het voorbijgaan'));
+arr(js('streetbarks.js'), 'GRONINGS_PHRASES').forEach((t, i) => clip('npc', `npc/phrase_${i}`, t, 'vriendelijk, terloops, in het voorbijgaan'));
 const POLICE = {
   stop_politie: ['Stop! Politie!', 'luid roepend, streng'],
   zet_kant: ['Zet de auto aan de kant!', 'bevelend, door een megafoon'],

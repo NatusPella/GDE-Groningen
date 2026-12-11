@@ -15,7 +15,8 @@ import { dist, pointInPolygon, closestPointOnSegment, isInWater } from './util.j
 import { resolveBuildingCollisions, findExitSpot } from './collision.js';
 import { resolveWalker } from './collision.js';
 import { requestRespawn } from './world.js';
-import { playNpcPhrase } from './audio.js';
+import { playNpcPhrase, ambientVoiceFree, claimAmbientVoice } from './audio.js';
+import { createAmbientBag, createCopBag, ambientLineFits } from './streetbarks.js';
 import { hasBubbleVoice } from './linevoice.js';
 import { pushCircleOutOfVehicle, reportImpact, distToVehicleBody } from './vehicle.js';
 import { isRangedWeapon } from './weapons.js';
@@ -85,12 +86,9 @@ const CALL_MAX = 11;
 export const CITY_CENTRE = { x: 191.86, y: 138.11, r: 380 };
 const NIGHT_HOTSPOTS = NIGHTLIFE_SPOTS; // de uitgaanskernen staan bij de dagritmes (dailyrhythm.js)
 
-const GRONINGS_PHRASES = [
-  'Moi!', 'Hoi, alles goud?', 't Is mooi weer vandoag, nait?',
-  'Kom, we goan derhen.', 'Wat bin je aan het doun?', 'Doe mor gewoon.',
-  'Lekker bakkie doen?', 'Nou, mag nait klagen, hoor.',
-  'Ligt aan die kolde wind, geleuf ik.', 'Tot straks, moi!',
-];
+// street chatter and cop shouts: the lines and their rotation live in streetbarks.js
+const ambientBag = createAmbientBag();
+const copBag = createCopBag();
 
 const SCREAMS = ['Help!', 'Aaah!', 'Wegwezen!', 'Rennen!', 'Hulp!', 'Nee, nee, nee!'];
 const HURT_LINES = ['Au! Bist betoeterd?', 'Au! Wat dust doe?', 'Hé! Rot op, joh!', 'Au! Doe bist nait goed wies!'];
@@ -99,7 +97,6 @@ const CAR_BUMP_LINES = ['Kiek uut, joh!', 'Bist betoeterd?', 'Hé! Ik loop hier!
 const THEFT_LINES = ['Hé, dat is mien auto!', 'Mien auto! Rot op, joh!', 'Hé! Kom terug mit mien auto!'];
 const BIKE_THEFT_LINES = ['Hé, mien fiets!', 'Dat is mien fiets, joh!'];
 const FILM_LINES = ['Dit gaat op Kiekdoar!', 'Dit gaat op Kiekdoar!', 'Moi, dit wordt viraal!'];
-const COP_LINES = ['Staan blijven! Politie!', 'Handen omhoog!', 'Blijf stoan!', 'Blief stoan, mien jong!', 'Kom mor mit noar t bureau.'];
 const CALL_LINES = {
   shot: 'Hallo, 112? Hier wordt schoten!',
   boom: '112? Hier ontploft van alles!',
@@ -307,6 +304,23 @@ function say(ped, world, text, duration = 2.6, audio = 'shout', strength = 0.7) 
     lastShoutAt = world.time;
     pushAudioEvent(world, { kind: audio, x: ped.x, y: ped.y, strength, text });
   }
+}
+
+// A passer-by says a street line (#1389): the next line of the rotation that fits
+// the weather and the hour, only within earshot and never two at once (audio.js).
+// A recorded street phrase plays here; a bubble line is spoken by its bubble.
+function sayAmbient(ped, world) {
+  if (!ambientVoiceFree(ped.x, ped.y)) return;   // out of earshot or another voice just spoke: keep the line for later
+  const hour = hourOf(world);
+  const fit = { wet: !!(world.weather && world.weather.wet), night: hour >= 21 || hour < 5 };
+  const line = ambientBag.next(world.time, { filter: (l) => ambientLineFits(l, fit) && (l.npc !== undefined || hasBubbleVoice(l.text)) });
+  if (!line) return;
+  if (line.npc !== undefined) {
+    if (!playNpcPhrase(line.npc, ped.x, ped.y)) return;
+    ped._voicedText = line.text;   // already spoken: the bubble must not play a second recording of it
+  } else claimAmbientVoice();
+  ped.speechText = line.text;
+  ped.speechUntil = world.time + SPEECH_DURATION;
 }
 
 function pickWaypoint(map, x, y, radius = WAYPOINT_RADIUS, cx = x, cy = y) {
@@ -1285,7 +1299,11 @@ function updateCop(ped, world, dPlayer, dt, doel = hoofdspeler(world)) {
   } else if (ped.state !== 'seek' && canSee && dPlayer < COP_SEEK_TRIGGER_RADIUS + (ped.guard ? 6 : 0)) {
     setState(ped, 'seek');
     ped.guard = null;
-    if (Math.random() < 0.6) say(ped, world, pick(COP_LINES), 2, 'shout', 0.9);
+    if (Math.random() < 0.6) {
+      // a rotation without back-to-back repeats; a shout heard in the last 25 s stays unsaid
+      const line = copBag.next(world.time);
+      if (line) say(ped, world, line, 2, 'shout', 0.9);
+    }
   } else if (ped.state === 'seek' && (dPlayer > COP_SEEK_GIVEUP_RADIUS || (!canSee && dPlayer > 8))) {
     setState(ped, 'wander');
   }
@@ -1523,13 +1541,7 @@ export function updatePedestrians(dt, world) {
           if (ped.speechTimer <= 0) {
             ped.speechTimer = SPEECH_MIN_INTERVAL + Math.random() * (SPEECH_MAX_INTERVAL - SPEECH_MIN_INTERVAL);
             // bubble only together with real audio, and deliberately rare
-            if (Math.random() < 0.12) {
-              const phraseIdx = Math.floor(Math.random() * GRONINGS_PHRASES.length);
-              if (playNpcPhrase(phraseIdx, ped.x, ped.y)) {
-                ped.speechText = GRONINGS_PHRASES[phraseIdx];
-                ped.speechUntil = world.time + SPEECH_DURATION;
-              }
-            }
+            if (Math.random() < 0.12) sayAmbient(ped, world);
           }
         }
         if (!ped.anchor && !(ped.isCop && world.police?.searching)) {
