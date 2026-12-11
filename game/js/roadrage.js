@@ -10,7 +10,8 @@ import { isCinematicActive } from './cinematics.js';
 import { isMissionActive } from './missionquery.js';
 import { isActivityActive } from './activities.js';
 import { inHomeFlat } from './home.js';
-import { RAGE, RAGE_TEXT, levelOf, rageChance, mayRage, rollWeapon, hitDamage, yields, givesUp } from './roadragerules.js';
+import { RAGE, RAGE_TEXT, levelOf, rageChance, mayRage, rollWeapon, hitDamage, yields, givesUp, schadevergoeding, schadeTekst, SCHADE_PER_DAG } from './roadragerules.js';
+import { noteMoney, quotumNeem } from './finance.js';
 import { playerBusy } from './busy.js';
 import { unlockAchievement } from './achievements.js';
 
@@ -115,6 +116,14 @@ function yieldFight(w, f) {
   ped.attackFx = null;
   if (ped.state !== 'dead' && !ped.ragdoll) {
     unlockAchievement(w, 'zelfverdediging'); // #1460: vechten leverde niets op; de ruziemaker geeft op en leeft nog
+    // G16: hij betaalt je bumper (roadragerules.js schadevergoeding), hoogstens een paar keer per speldag; het geld is van wie het spel opende
+    // (de verkeersruzie draait alleen daar)
+    if (quotumNeem('ruzie-schade', SCHADE_PER_DAG)) {
+      const euro = schadevergoeding({ gewapend: !!f.weapon });
+      noteMoney('Overig inkomsten');
+      w.money = (w.money || 0) + euro;
+      w.addMessage(schadeTekst(euro), 5, { key: 'ruzie-schade' });
+    }
     say(ped, pick(RAGE_TEXT.yield));
     knockFx(w, ped.x, ped.y, { k: 0.5, gz: ped.gz });
     ped.koUntil = w.time + 0.1;

@@ -74,5 +74,21 @@ check('geen echte merken of de Grunn', texts.every((t) => !/de Grunn/.test(t)));
   check('na de arrestatie: de auto staat na 30 s nog op zijn plek', Math.hypot(v.x - 10, v.y - 20) < 0.01 && v.speed === 0, `(${v.x.toFixed(2)}, ${v.y.toFixed(2)}) ${v.speed}`);
   check('na de arrestatie: niemand achter het stuur', occupancyOf(v).driver === null);
 }
+// G16 (0.70): een ruziemaker die opgeeft betaalt je bumper; hoogstens een paar keer per speldag
+{
+  const RR = await import('../game/js/roadragerules.js');
+  const bedragen = [0, 0.2, 0.5, 0.999, 1, -1, NaN].map((r) => RR.schadevergoeding({ rng: () => r }));
+  check('schadevergoeding: 20 tot 40 euro, in vijftjes, ook bij een rare rng', bedragen.every((e) => e >= 20 && e <= 40 && e % 5 === 0), bedragen.join());
+  check('schadevergoeding: met iets in de hand 20 euro meer', RR.schadevergoeding({ gewapend: true, rng: () => 0 }) === 40);
+  check('schadevergoeding: een tekst met het bedrag, zonder leed', /€35/.test(RR.schadeTekst(35)) && !/bloed|pijn|gewond/i.test(RR.schadeTekst(35)));
+  check('schadevergoeding: een klein dagplafond', RR.SCHADE_PER_DAG >= 1 && RR.SCHADE_PER_DAG <= 5);
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../game/js/roadrage.js', import.meta.url), 'utf8');
+  const yf = src.slice(src.indexOf('function yieldFight'), src.indexOf('function copNearby'));
+  const levend = yf.slice(yf.indexOf("if (ped.state !== 'dead' && !ped.ragdoll) {"), yf.indexOf('releaseCar('));
+  check('schadevergoeding: alleen als de ruziemaker nog leeft, met dagplafond en een post in het kasboek',
+    /if \(quotumNeem\('ruzie-schade', SCHADE_PER_DAG\)\)/.test(levend) && /noteMoney\('Overig inkomsten'\);\s*w\.money = \(w\.money \|\| 0\) \+ euro;/.test(levend));
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `ok: ${n} controles`);
 process.exit(bad ? 1 : 0);
