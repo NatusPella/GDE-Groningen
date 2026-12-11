@@ -32,6 +32,6 @@
     { "id": "uithuizen-kerkplein", "soort": "wereld", "titel": "Kerkplein Uithuizen op ooghoogte", "terug": [6885.8,-21029.7], "cam": [-45,35,3], "kijk": [0,0,8], "drempel": {"minSsim": 0.93, "maxSlecht": 0.11} },
     { "id": "loket", "soort": "binnenset", "titel": "Het Loket (M03), binnen", "set": "loket", "terug": [108,108], "drempel": {"minSsim": 0.95, "maxSlecht": 0.05} },
     { "id": "keuken", "soort": "binnenset", "titel": "De keuken van Oma aan de Noorderhaven (M25), binnen", "set": "omakeuken", "terug": [-289.25,-106.7], "drempel": {"minSsim": 0.96, "maxSlecht": 0.05} },
-    { "id": "akker", "soort": "akker", "titel": "Akker met arbeiders: het personeel van hoeve Zeldenrust op de trekker (Bezit)", "arbeiders": 3, "dag": 1, "veld": [1685.4,-21296,1.77], "cam": [-16,11,22], "voortgang": 0.37, "onstabiel": "het veld is in de ene run groen en in de andere geploegd: de dagtik van het personeel valt niet vast ten opzichte van de foto (borging2, open)" }
+    { "id": "akker", "soort": "akker", "titel": "Akker met arbeiders: het personeel van hoeve Zeldenrust op de trekker (Bezit)", "arbeiders": 3, "dag": 1, "veld": [1685.4,-21296,1.77], "cam": [-16,11,22], "voortgang": 0.37, "drempel": {"minSsim": 0.95, "maxSlecht": 0.05} }
   ]
 }

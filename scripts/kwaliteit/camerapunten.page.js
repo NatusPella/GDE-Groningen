@@ -44,9 +44,15 @@ async function kpMain() {
   if (filmpjes.length) for (; filmWacht < 720 && !film; filmWacht++) { film = !!(M.cine.isCinematicActive && M.cine.isCinematicActive()); if (!film) await sleep(250); }
   // F4f (#1460): de film begint bij de spelstart, vóór dit script (dat pas na de rooktest draait). Onder last was hij soms al voorbij
   // voordat we keken (gestart 1, nooit actief gezien, de opening al af): dan de opening opnieuw, zoals Verhaal > Personages dat doet (#986)
+  // Altijd via die weg, ook als we de eerste film wel zagen: de lucht in het filmbeeld hing af van welke weg de run nam (cp10 tegen cp16).
   let opnieuw = '';
+  if (filmpjes.length && film) {
+    for (let i = 0; i < 120 && M.cine.isCinematicActive && M.cine.isCinematicActive(); i++) { M.cine.skipAllCinematics(); await sleep(100); }
+    film = false;
+  }
   if (filmpjes.length && !film && (window.__openingFilmGestart || 0) > 0) {
-    try { const SY = await import('/js/story.js'); opnieuw = SY.replayOpening ? (SY.replayOpening() || 'ok') : 'geen replayOpening'; } catch (e) { opnieuw = 'fout ' + e.message; }
+    try { const SY = await import('/js/story.js'); // na het overslaan rondt M00 pas een paar beelden later af (anders: 'je krijgt de opening nog vanzelf'): even opnieuw proberen
+    for (let i = 0; i < 120; i++) { opnieuw = SY.replayOpening ? (SY.replayOpening() || 'ok') : 'geen replayOpening'; if (opnieuw === 'ok' || opnieuw === 'geen replayOpening') break; await sleep(250); } } catch (e) { opnieuw = 'fout ' + e.message; }
     for (let i = 0; i < 480 && !film; i++) { film = !!(M.cine.isCinematicActive && M.cine.isCinematicActive()); if (!film) await sleep(250); }
     logc('opening opnieuw: ' + opnieuw + ', film ' + film);
   }
@@ -57,10 +63,11 @@ async function kpMain() {
   installVirtualTime();
   window.__clip = clipApi;
   // De wolken drijven met de som van alle dt sinds de start (cloud3d.js u.wind, u.angle), dus met het aantal beelden dat het laden en de settles
-  // kostten: onder last stonden ze in elke run anders (filmpje-opening-a, stad; F4f #1460). Vast op een stand: alleen het object in het geheugen.
+  // kostten: onder last stonden ze in elke run anders (filmpje-opening-a, stad; F4f #1460). Ook de bedekking (u.fill) loopt mee met het weer
+  // van dat moment. Vast op een stand: alleen het object in het geheugen.
   try {
     const wl = window.__scene3d && window.__scene3d.scene.getObjectByName('wolken');
-    if (wl) for (const [k, v] of [['wind', 0.25], ['angle', 0]]) Object.defineProperty(wl.userData, k, { get: () => v, set: () => {}, configurable: true });
+    if (wl) for (const [k, v] of [['wind', 0.25], ['angle', 0], ['fill', 6]]) Object.defineProperty(wl.userData, k, { get: () => v, set: () => {}, configurable: true });
     else logc('let op: geen wolkenlaag gevonden');
   } catch (e) { logc('wolken niet vast: ' + e.message); }
   for (const p of filmpjes) {
@@ -71,7 +78,7 @@ async function kpMain() {
       // de filmtijd blijft daarbij op p.t (anders laadt hij rond een later shot); max. 1200 beelden
       let bez = 0, kalm = 0;
       for (; bez < 1200 && kalm < 30; bez++) { M.cine.setCinematicTime(p.t); await advance({ capture: false }); kalm = pending().total === 0 && verVol() === 0 ? kalm + 1 : 0; if (bez % 4 === 3) await sleep(8); }
-      logc('tegels ' + p.id + ': ' + bez + ' beelden, nog ' + pending().total + ', film ' + filmStaat());
+      logc('tegels ' + p.id + ': ' + bez + ' beelden, nog ' + pending().total + ', film ' + filmStaat() + ', klaar ' + JSON.stringify((() => { try { return window.__scene3d.readyCounts(world); } catch (e) { return null; } })()) + ', focus ' + JSON.stringify(world.streamFocus ? [Math.round(world.streamFocus.x), Math.round(world.streamFocus.y)] : null));
       // dan tijd en willekeur vast per beeld: wat er tot hier gebeurde (laden, het begin van de film op de wandklok) telt niet mee
       if (DF && DF.reseedAutoplay) DF.reseedAutoplay();
       M.cine.setCinematicTime(p.t);
@@ -240,7 +247,8 @@ async function kpMain() {
         // door tijdens het variabele aantal beelden van het streamen, dus elk beeld had een andere pose. Hier staat die klok elk beeld op nul.
         const mesh = dichtsteMens();
         if (!mesh) throw new Error('geen modulaire figuur bij de camera');
-        for (let k = 0; k < NA + 30; k++) { zet(); bevries(mesh); await advance({ capture: false }); }
+        // F4f (#1460): een voorbijganger liep in de ene run door de achtergrond (gezicht-tessa); verkeer en voetgangers blijven weg tot de foto
+        for (let k = 0; k < NA + 30; k++) { zet(); bevries(mesh); if (k % 5 === 0) { clearArea(fx, fy, 80); if (world.pedestrians) world.pedestrians = world.pedestrians.filter((e) => e === fig || e === ander || Math.hypot(e.x - fx, e.y - fy) > 60); } await advance({ capture: false }); }
         bevries(mesh); await advance({ capture: false });
         extra = { figuur: fig.character || p.wie || 'speler', bevroren: true };
       } else if (p.soort === 'binnenset') {
@@ -378,14 +386,31 @@ async function kpMain() {
           for (let k = 0; k < 40; k++) await advance({ capture: false });
           if (MV.kaartUitlegSluiten) MV.kaartUitlegSluiten(); // de uitlegkaart hoort bij de eerste keer, niet bij dit punt
           MV.setMapView(d.x, d.y, p.zoom || 3);
-        } else PM.openPauseMenu(p.tab, p.opts || {});
+        } else {
+          // F4f (#1460): de draaischijf van de garage (vehiclepreview.js createSharedPreview) draait op performance.now, niet op de beeldklok:
+          // de auto stond per run onder een andere hoek. Tijdens dit beeld staat die klok stil, dus de auto staat op zijn vaste driekwarthoek.
+          if (p.tab === 'garage') { const echt = performance.now; const t = echt.call(performance); performance.now = () => t; opruimen = () => { performance.now = echt; }; }
+          PM.openPauseMenu(p.tab, p.opts || {});
+        }
         for (let k = 0; k < (p.beelden || 150); k++) { await advance({ capture: false }); if (k % 10 === 9) await sleep(30); }
       } else if (p.soort === 'rijden') {
-        const v = spawn('hero', p.spawn[0], p.spawn[1]);
-        clearArea(v.x, v.y, 120, [v]);
-        enter(v);
+        // F4f (#1460): eerst de plek laden, dan pas instappen en een vast aantal beelden: de volgcamera liep anders mee met het wisselende
+        // aantal beelden van het laden (in de ene run achter de auto, in de andere er hoog boven)
+        placePlayer(p.spawn[0], p.spawn[1]);
         hud(true);
-        extra = { settle: (await rustig(p.id)).frames };
+        const st = await rustig(p.id + ' (plek)');
+        // geen voetganger op de plek waar de auto verschijnt (in een run lag er een omver en stond de auto gedraaid); de auto staat stil op zijn plek
+        let v = null;
+        const weg = (x, y) => { clearArea(x, y, 120, [v, player.inVehicle].filter(Boolean)); if (world.pedestrians) world.pedestrians = world.pedestrians.filter((e) => Math.hypot(e.x - x, e.y - y) > 45); };
+        weg(player.x, player.y);
+        v = spawn('hero', p.spawn[0], p.spawn[1]);
+        const pose = { x: v.x, y: v.y, a: v.angle };
+        const vast = () => { v.x = pose.x; v.y = pose.y; v.angle = pose.a; v.speed = 0; v.vx = 0; v.vy = 0; v.driftX = 0; v.driftY = 0; };
+        weg(v.x, v.y);
+        enter(v);
+        for (let k = 0; k < NA + 30; k++) { vast(); if (k % 5 === 0) weg(v.x, v.y); await advance({ capture: false }); }
+        if (player.inVehicle !== v) throw new Error('niet in de auto');
+        extra = { settle: st.frames, auto: [+pose.x.toFixed(2), +pose.y.toFixed(2), +pose.a.toFixed(3)], pendingNaInstappen: pending().total };
         if (p.regioVanPagina) { extra.regio = regioVan(p.regioVanPagina); if (!extra.regio) throw new Error('regio niet gevonden: ' + p.regioVanPagina); }
       } else if (p.soort === 'laadscherm') {
         const d = doel(p);
