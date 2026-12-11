@@ -122,6 +122,16 @@ function faseStatisch(ctx) {
     items.push({ naam: 'cutscene-linter (streng op de regie-bijbel)', status: cl.code === 0 ? 'PASS' : 'FAIL', code: cl.code === 0 ? 0 : 1, secs: cl.secs, detail: cl.code === 0 ? '' : (cl.out.split(/\r?\n/).filter((l) => /^(FAIL|cutscene_lint strikt)/.test(l)).slice(0, 3).join(' | ') || MELDING(cl)) });
   }
 
+  // Het audiomeetpunt (#1390): MB per audiomap, stemclips, zwaarste scène en de doorrekening naar 40 en 80 uur, tegen de
+  // plafonds in scripts/audio_budget.json (uitleg en drempels: docs/AUDIO-BUDGET-28-11.md). Blokkeert als de huidige stand
+  // over een budget gaat; de doorrekening is een signaal (--streng is een keuze voor de eigenaar). Het meetpunt staat in de run.
+  {
+    const ab = runStep('audio_budget', process.execPath, ['scripts/audio_budget.mjs', `--json=${path.join(d, 'audio-budget.json')}`], { ms: 10 * 60e3, logDir: d });
+    let samen = '';
+    try { const j = JSON.parse(fs.readFileSync(path.join(d, 'audio-budget.json'), 'utf8')); samen = `audio ${j.audioMB} MB, stem ${j.stem.MB} MB in ${j.stem.clips} clips; 80 uur: Opus-web ${j.doorrekening['80u'].webOpusMB} MB, installatie ${j.doorrekening['80u'].installatieMB} MB`; } catch { samen = ''; }
+    items.push({ naam: 'audio-opslag en laadbudget (meetpunt)', status: ab.code === 0 ? 'PASS' : 'FAIL', code: ab.code === 0 ? 0 : 1, secs: ab.secs, detail: ab.code === 0 ? samen : (ab.out.split(/\r?\n/).filter((l) => /^ {2}\S/.test(l) && /budget|>/.test(l)).slice(0, 3).join(' | ') || MELDING(ab)) });
+  }
+
   // De ketenaudit van het verhaal (#1121): elke stap bereikbaar vanaf een nieuw spel, een uitgang, vlaggen eerder gezet, scenes aanwezig; de wereldcontrole slaat over zonder wereld.
   {
     // De wereldcontroles (plekken op de kaart) lezen GAME_WORLD of game/world; een release heeft alleen de gestagede wereld

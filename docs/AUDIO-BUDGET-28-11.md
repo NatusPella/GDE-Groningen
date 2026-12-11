@@ -51,6 +51,27 @@ niet-audio, 179 MB Opus); de portable-exe is nu ca. 450 MB.
 - **De installatie blijft onder de 750 MB** tot ca. 111 uur, de stemclips tot ca. 87 uur.
 - De muziek (185 MB) is de grootste vaste post en verandert niet door het verhaal.
 
+## Stand 11-12 (G27, #1390)
+
+Gemeten na het opruimen van 192 oude stemclips (#1071): `game/audio` 399 MB, 7.105 stemclips (137,8 MB, gemiddeld 19,9 kB,
+grootste 73 kB, 0 dubbel), muziek 230 MB (gmusic 169,8, scenario 58,5, theme 2,7), zwaarste scène N5 met 25 regels (0,48 MB).
+Binnen alle budgetten. Het aantal bestaande gesproken verhaalregels wordt nu gemeten (3.591 in `script.json`) in plaats van
+de 1.390 van 28-11; de doorrekening telde die 2.200 clips anders dubbel. Hoog scenario: web met mp3-terugval past tot ca. 63 uur,
+alleen Opus tot ca. 308 uur, installatie tot ca. 117 uur, stemclips tot ca. 80 uur.
+
+**Meetpunt in de gate:** de static-fase van `scripts/release_gate.mjs` draait `audio_budget.mjs --json=<run>/static/audio-budget.json`
+(MB per map, stem, zwaarste scène, doorrekening 40 en 80 uur, problemen). Rood als de huidige stand over een plafond hierboven
+gaat; de doorrekening blijft een signaal (`--streng` is een keuze voor de eigenaar).
+
+**Laden per gebied:** audio laadt al per clip op het moment dat hij klinkt (web: `web/web.js` haalt een Opus-stuk uit het pak
+met een Range-verzoek; Electron: een bestand van schijf). Er is geen opstartlast door audio; een eigen voorlaadlaag per gebied
+zou alleen extra verzoeken geven. Niet gemeten: haperingen bij de eerste clip op een trage verbinding.
+
+**Wat 128 kbps zou schelen (#1070, label eigenaar, niet gedaan, alleen gemeten 11-12):** niets meer. De 100 muziekbestanden
+(gmusic, scenario, theme, voetbal; 244,1 MB, 3,6 uur) staan sinds de hermastering al op 128 tot 136 kbps (ffprobe), en er is
+geen WAV meer in `game/audio`. Wat wel zou schelen: 96 kbps mp3 -62,6 MB, of Opus op 64 kbps voor de installatie -123,1 MB
+(lossy naar lossy, dus weer een luisterbesluit voor de eigenaar).
+
 ## Gebruik
 
 - `node scripts/audio_budget.mjs`: exit 1 als de huidige stand boven een budget zit (te grote of te zware clip, dubbele
