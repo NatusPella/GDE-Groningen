@@ -21,7 +21,7 @@ t('de gastlus draait de verhaallaag zonder de stadscheck; main.js roept hem op h
   assert.ok(/if \(!gast\) \{ const r = runStadCheck\(ctx\); kondigAan\(w, r\.aangekondigd\); \}/.test(src), 'een gast doet geen stadscheck (de dressing is van de host)');
   assert.ok(/export function updateCityDay\(dt, w\) \{\s*if \(isGast\(w\)\) return;/.test(src), 'het gewone pad slaat de gast over');
   const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
-  assert.ok(/coopRole === 'client' && world\.coopNet && world\.coopNet\.joined\) \{ updateGastLokaal\(world, dt\); try \{ updateCityDayGast\(dt, world\)/.test(main), 'main.js: gastpad');
+  assert.ok(/coopRole === 'client' && world\.coopNet && world\.coopNet\.joined\) \{ updateGastLokaal\(world, dt\);[^\n]*? try \{ updateCityDayGast\(dt, world\)/.test(main), 'main.js: gastpad (de radio van de gast, F4j, mag ervoor staan)');
 });
 
 console.log(`cityday_gast_test: ${n}/${n} ok`);
