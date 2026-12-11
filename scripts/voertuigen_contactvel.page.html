@@ -109,6 +109,10 @@
   SHEETS['mensen-overig-zij'] = mensenOverig.map((k) => A(k + ' zij+mensen', k, 'side', { occ: 'vol' }));
   SHEETS['mensen-overig-open'] = mensenOverig.map((k) => A(k + ' deuren open', k, 'open', { occ: 'vol', doors: true }));
   SHEETS['mensen-overig-cab'] = mensenOverig.map((k) => A(k + ' uit de stoel', k, 'cab', { occ: 'bijrijder', doors: true }));
+  // #1349: quadberijder, reizigers in bus en midibus, hybride portieren van dichtbij
+  SHEETS['1349'] = [A('quad zij', 'quad', 'side', { occ: 'vol', zoom: 1.6 }), A('quad q34', 'quad', 'q34', { occ: 'vol', zoom: 1.6 }), A('quad voor', 'quad', 'front', { occ: 'vol', zoom: 1.6 }),
+    A('bus zij', 'bus', 'side', { occ: 'vol' }), A('bus boven', 'bus', 'top', { occ: 'vol' }), A('midibus zij', 'midibus', 'side', { occ: 'vol' }), A('midibus boven', 'midibus', 'top', { occ: 'vol' }),
+    A('sedan zij', 'sedan', 'side', { zoom: 0.8 }), A('hatch zij', 'hatch', 'side', { zoom: 0.8 }), A('taxi zij', 'taxi', 'side', { zoom: 0.8 }), A('suv zij', 'suv', 'side', { zoom: 0.8 }), A('police zij', 'police', 'side', { zoom: 0.8 })];
   // LOD en wielen: niveau 0 (5 m), 1 (70 m) en 2 (170 m) op dezelfde camera
   const lodLijst = ['hatch', 'sedan', 'wagon', 'suv', 'sport', 'van', 'ambulance', 'truck', 'foodtruck', 'tractor', 'bus', 'escapade', 'police', 'taxi', 'quad', 'maaidorser'];
   SHEETS['lod'] = lodLijst.slice(0, 4).flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]).slice(0, 12);
