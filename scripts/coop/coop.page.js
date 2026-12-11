@@ -2821,8 +2821,14 @@ const PHASES = {
       await laad();
       // de dienst starten zoals het stationsmenu (Zelf de trein besturen): de trein van de lijn klaar op het perron, de host in de cabine
       const richting = Math.sign(sNaar - sVan);
-      const station = { name: van, stops: [{ route, train: RW.getTrains().find((q) => q.route === route && q.state !== 'mission') || null, idx: route.stops.findIndex((q) => q.name === van), s: sVan }] };
-      const optie = OV.stationOpties(station).find((o) => o.route === route && o.dir === richting) || null;
+      // het stationsmenu biedt alleen een trein als de dienstregeling er een op de lijn heeft: wacht daar hooguit 2 minuten op
+      let optie = null, wachtTrein = 0;
+      for (; wachtTrein < 60; wachtTrein++) {
+        const station = { name: van, stops: [{ route, train: RW.getTrains().find((q) => q.route === route && q.state !== 'mission') || null, idx: route.stops.findIndex((q) => q.name === van), s: sVan }] };
+        optie = OV.stationOpties(station).find((o) => o.route === route && o.dir === richting) || null;
+        if (optie && optie.trein) break;
+        await sleep(2000);
+      }
       const t = optie && optie.trein;
       let dienst = false, fout = null;
       if (t) {
@@ -2833,7 +2839,7 @@ const PHASES = {
           TD.board(w, { t, cab: pl.cab }); // de dienst start pas als de gasten aan boord zijn: halverwege stapt niemand meer in (#492)
         } catch (e) { fout = String(e && e.message || e); }
       }
-      log('treinrit-start', { trein: !!t, lijn: route.name, ri, van, naar, afstand: Math.round(Math.abs(sNaar - sVan)), richting, volgende: optie ? optie.volgende : null, ingestapt: !!(t && w.trainDriving === t), dienst, fout, wagens: t ? t.cars.length : 0, soort: t && t.cfg ? t.cfg.front : null, wanted: w.wanted || 0 });
+      log('treinrit-start', { trein: !!t, wachtTreinS: wachtTrein * 2, lijn: route.name, ri, van, naar, afstand: Math.round(Math.abs(sNaar - sVan)), richting, volgende: optie ? optie.volgende : null, ingestapt: !!(t && w.trainDriving === t), dienst, fout, wagens: t ? t.cars.length : 0, soort: t && t.cfg ? t.cfg.front : null, wanted: w.wanted || 0 });
       if (!t || w.trainDriving !== t) { await tot(s); return; }
       for (let i = 0; i < 30 && (w.cameraOverride || w.uiPaused); i++) { if (B) { B.down(' '); await sleep(600); B.up(' '); } await sleep(400); } // de regelkaart: doorklikken
       // de gasten naast hun rijtuig (binnen de instapzone); zij drukken zelf E
