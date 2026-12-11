@@ -191,8 +191,55 @@ for (const [gname, gfn] of Object.entries(grounds)) {
   ok(/for \(const m of Object\.values\(mats\)\) \{ m\.userData\.shared = true; applyInteriorCut\(m, \{ street: true \}\); \}/.test(lees('soccerfield3d.js')), 'soccerfield3d.js: veld, doelen en net dragen de straatsnede');
   // gezien in M20 (Bourtange, F3s): de vlakke LOD-grond van een gestroomde tegel (groen tot bij de speler, op het maaiveld met een
   // kleine polygonOffset: een groene driehoek op de vloer) en het beton en talud van een ophoging (de wallen) lagen ook op de vloer
-  ok(/for \(const k of \['green', 'path', 'road', 'greenNear', 'water', 'waterStream'\]\) applyInteriorCut\(MATS\[k\], \{ street: true \}\);/.test(lees('farlod.js')), 'farlod.js: de vlakke LOD-grond (groen, pad, weg, water) draagt de straatsnede');
+  ok(/for \(const k of \['green', 'path', 'road', 'greenNear', 'water', 'waterStream'\]\) applyInteriorCut\(MATS\[k\], \{ street: true, onDemand: true \}\);/.test(lees('farlod.js')), 'farlod.js: de vlakke LOD-grond (groen, pad, weg, water) draagt de straatsnede (op afroep, G20)');
   ok(/mats\[name\] = applyInteriorCut\(new THREE\.MeshStandardMaterial\(\{ \.\.\.spec, \.\.\.off, flatShading: true, side: THREE\.DoubleSide \}\), \{ street: true \}\);/.test(lees('roadstructures3d.js')), 'roadstructures3d.js: talud, beton en keerwanden van een ophoging dragen de straatsnede');
+}
+
+// --- 5. G20: de straatsnede op afroep (de grote grondvlakken van farlod.js) -------------------------------------------------------
+// F4l: de snede in de shader van de verre grond en het verre water kostte 5-8 ms per beeld op het water, ook zonder volume. Zo'n
+// materiaal heeft nu twee programma's: zonder snede, en met snede zolang een kamer met een eigen vloer open is. Het programma met snede
+// komt bij het laden uit een tweeling (cutTwinOf) met dezelfde programmasleutel, zodat de wissel een al gelinkt programma pakt.
+{
+  CUT.setInteriorCutVolumes([]);
+  const lib = THREE.ShaderLib.lambert;
+  const bouw = (m) => { const sh = { vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader, uniforms: { ...lib.uniforms } }; m.onBeforeCompile(sh, null); return sh; };
+  const gesneden = (sh) => /vIntW\.y > uIntS\[i\]/.test(sh.fragmentShader) && /vIntW = \(modelMatrix/.test(sh.vertexShader) && !!sh.uniforms.uIntS;
+  // zoals farlod.js groundMaterial: een eigen onBeforeCompile met een eigen uniform
+  const grond = () => { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = (sh) => { sh.uniforms.uEigen = { value: 1 }; sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float uEigen;\nvoid main() {'); }; return m; };
+  const m = CUT.applyInteriorCut(grond(), { street: true, onDemand: true });
+  const vast = CUT.applyInteriorCut(new THREE.MeshLambertMaterial(), { street: true });
+  ok(m.userData.interiorCutStreet && m.userData.interiorCutOnDemand && !CUT.floorCutLive(), 'onDemand markeert het materiaal; zonder volumes geen kamer met eigen vloer');
+  const uitKey = m.customProgramCacheKey(), uitSh = bouw(m);
+  ok(/^intcut-straat-uit\|/.test(uitKey) && !gesneden(uitSh) && !/vIntW/.test(uitSh.vertexShader) && !!uitSh.uniforms.uEigen, 'zonder kamer met eigen vloer: geen snede (geen discard, geen varying) in het programma, de eigen shader blijft', uitKey.slice(0, 30));
+  ok(CUT.cutTwinOf(vast) === null && /^intcut-straat\|/.test(vast.customProgramCacheKey()) && gesneden(bouw(vast)), 'een straatlaag zonder onDemand (wegdek, gras) houdt de snede altijd, zonder tweeling');
+  const twin = CUT.cutTwinOf(m);
+  ok(!!twin && twin !== m && twin.userData.interiorCutTwin && twin.userData.shared && CUT.cutTwinOf(twin) === null && CUT.cutTwinOf(m) === twin, 'cutTwinOf: één vaste tweeling per materiaal (gedeeld, zelf geen tweeling)');
+  const twinKey = twin.customProgramCacheKey(), twinSh = bouw(twin);
+  ok(/^intcut-straat\|/.test(twinKey) && gesneden(twinSh) && !!twinSh.uniforms.uEigen, 'de tweeling heeft de snede altijd aan (programmasleutel en shader), met de eigen shader van het materiaal');
+  ok(m.customProgramCacheKey() === uitKey && !gesneden(bouw(m)), 'het opwarmen van de tweeling zet de snede van het echte materiaal niet aan');
+  ok(twin.vertexColors === m.vertexColors && twin.type === m.type, 'de tweeling heeft dezelfde instellingen (zelfde programmaparameters)');
+  // een binnenset opent: het echte materiaal krijgt precies het programma van de tweeling
+  const v0 = m.version, vv0 = vast.version;
+  CUT.setInteriorCutVolumes([{ ...Z.volumeOfRoom(5, 5, 2, 2, 0, 0.03, 3), floor: 0 }]);
+  ok(CUT.floorCutLive() && m.version > v0 && vast.version === vv0, 'een kamer met eigen vloer zet de snede aan: alleen het onDemand-materiaal krijgt een nieuwe versie');
+  ok(m.customProgramCacheKey() === twinKey && bouw(m).fragmentShader === twinSh.fragmentShader && bouw(m).vertexShader === twinSh.vertexShader, 'met de kamer open: dezelfde programmasleutel en dezelfde shader als de tweeling (three deelt het al gelinkte programma)');
+  const v1 = m.version;
+  CUT.setInteriorCutVolumes([{ ...Z.volumeOfRoom(5, 5, 2, 2, 0, 0.03, 3), floor: 0 }]);
+  ok(m.version === v1, 'dezelfde stand opnieuw zetten geeft geen nieuwe versie (geen programmawissel per beeld)');
+  // de kopie in een pool (multidraw3d.js): volgt het origineel en heeft een eigen tweeling met de sleutel van de pool
+  const MD = await import('../game/js/multidraw3d.js');
+  const pc = MD.createDrawHub('g20-test').materialFor(m);
+  const ptwin = CUT.cutTwinOf(pc);
+  ok(!!ptwin && ptwin !== twin && /\|pool$/.test(ptwin.customProgramCacheKey()) && ptwin.customProgramCacheKey() === pc.customProgramCacheKey(), 'een pool-kopie heeft een eigen tweeling met dezelfde sleutel als de kopie bij een open kamer');
+  ok(gesneden(bouw(pc)) && bouw(pc).fragmentShader === bouw(ptwin).fragmentShader, 'en dezelfde shader');
+  // een hal in een echt pand (geen eigen vloer): de snede gaat weer uit
+  CUT.setInteriorCutVolumes([Z.volumeOfRoom(0, 0, 4, 3, 0, Z.CUT_FLOOR, 3.4)]);
+  ok(!CUT.floorCutLive() && m.customProgramCacheKey() === uitKey && /-uit\|/.test(pc.customProgramCacheKey()) && !gesneden(bouw(pc)), 'een hal zonder eigen vloer: de snede op afroep staat uit (ook in de pool-kopie)');
+  ok(m.version > v1,'terug naar buiten geeft weer een nieuwe versie (three pakt het programma zonder snede terug)');
+  CUT.setInteriorCutVolumes([]);
+  // de opwarm (prewarm3d.js queuePrewarm) warmt de tweeling in beide lichtstanden, naast het gewone materiaal
+  const pw = readFileSync(new URL('../game/js/scene3d/prewarm3d.js', import.meta.url), 'utf8');
+  ok(/const twin = cutTwinOf\(m\);[\s\S]{0,200}for \(const v of \[variant, !variant\]\)[\s\S]{0,200}makePrewarmProxy\(o, twin\)/.test(pw), 'prewarm3d.js: de tweeling gaat in beide lichtstanden de opwarm in');
 }
 
 console.log(`${n} checks, ${fails} mislukt`);
