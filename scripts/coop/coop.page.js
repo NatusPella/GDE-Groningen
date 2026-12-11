@@ -2934,6 +2934,10 @@ const PHASES = {
             let zicht = true; for (let q = o; q; q = q.parent) if (!q.visible) { zicht = false; break; }
             wagens.push({ d: qaR(d), zicht, vuller: o.userData.interiorFiller.visible, lod: lod ? lod.visible : null, lodDrie: lod && lod.geometry && lod.geometry.index ? lod.geometry.index.count / 3 : lod && lod.geometry && lod.geometry.attributes.position ? lod.geometry.attributes.position.count / 3 : null, vol: vol ? vol.visible : null, kinderen: o.children.length }); });
           log('treinrit-ramen', { modus: R3.treinInterieurModus ? R3.treinInterieurModus(t, w, null) : null, rijdt: !!w.trainDriving, wagens: wagens.sort((x, y) => x.d - y.d).slice(0, 8) });
+          const vullers = []; sc.traverse((o) => { if (o.userData && o.userData.interiorFiller) { const v = new o.position.constructor(); o.getWorldPosition(v); if (Math.hypot(v.x - cm.position.x, v.z - cm.position.z) < 40) vullers.push(o.userData.interiorFiller); } });
+          vullers.forEach((f) => { f.visible = false; }); await sleep(400);
+          log('treinrit-ramen-na', { weerAan: vullers.filter((f) => f.visible).length, van: vullers.length });
+          shot('treinrit-host-ramen-zonder-vuller');
         } catch (e) { log('treinrit-ramen', { fout: String(e && e.message || e) }); }
       }
       await tot(s - 8);
@@ -3000,7 +3004,8 @@ const PHASES = {
         const cp = cam ? lok(k, cam.position.x, cam.position.z) : null, ch = cam ? cam.position.y - (k.z || 0) : null;
         m.n++;
         if (tc.inside && cp && (Math.abs(cp.lz) > 1.45 || Math.abs(cp.lx) > k.len / 2 || ch < 0.5 || ch > 3.6)) m.buitenRomp++;
-        if (vorig && vorig.car === tc.car && vorig.inside === tc.inside) {
+        if (vorig && vorig.car === tc.car && vorig.inside === tc.inside && dt > 0.1) { m.haperBeeld = (m.haperBeeld || 0) + 1; } // een hapering (laden): de stap meet de trein, niet de camera; apart geteld
+        else if (vorig && vorig.car === tc.car && vorig.inside === tc.inside) {
           if (oog && vorig.oog) m.maxOogDrift = Math.max(m.maxOogDrift, Math.hypot(oog.lx - vorig.oog.lx, oog.lz - vorig.oog.lz));
           if (lijf && vorig.lijf) m.maxLijfDrift = Math.max(m.maxLijfDrift, Math.hypot(lijf.lx - vorig.lijf.lx, lijf.lz - vorig.lijf.lz));
           if (cp && vorig.cp && tc.inside) m.maxCamDrift = Math.max(m.maxCamDrift, Math.hypot(cp.lx - vorig.cp.lx, cp.lz - vorig.cp.lz));
