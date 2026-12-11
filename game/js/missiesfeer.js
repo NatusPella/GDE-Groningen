@@ -47,7 +47,8 @@ export const MISSIE_EIGEN_MUZIEK = [
   // water: het skutsje van M11 (de sprint is een wedstrijd)
   { code: 'M11', sfeer: 'missie_water' },
   // warm: Oma en Beppe
-  { code: 'M27', sfeer: 'missie_warm' }, { code: 'M28', sfeer: 'missie_warm' }, { code: 'M29', sfeer: 'missie_warm' },
+  // M28: alleen het instappen; de rit zelf is de radio, want daar draait Rikus zijn plaat (filmscript M28.2, muzieklijst C28)
+  { code: 'M27', sfeer: 'missie_warm' }, { code: 'M28', sfeer: 'missie_warm', stap: [0, 0] }, { code: 'M29', sfeer: 'missie_warm' },
   // finale: het slot
   { code: 'M30', sfeer: 'missie_finale' },
   // lichtvoetig: de eigenaar vond deze drie eerder te kinderlijk of te midi; daarom alleen bij komische momenten (20-11)

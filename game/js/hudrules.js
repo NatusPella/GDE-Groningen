@@ -152,9 +152,17 @@ export function cardYields(card, hints = []) {
 // verbergt een bel die helemaal buiten beeld valt en houdt een half zichtbare
 // bel met zijn echte maat binnen de randen. `size` en `view` zijn in dezelfde
 // eenheid als het anker (HUD-px binnen #hud).
-// #985: the HUD parts a speech bubble stays clear of (prompts.js measures them); empty without a HUD
+// #985: the HUD parts a speech bubble stays clear of (prompts.js measures them); empty without a HUD.
+// #1198 (G6, 11-12): prompts.js measures with getBoundingClientRect, in screen px, while a bubble is placed in HUD px inside the
+// zoomed #hud (CSS zoom --ui, 1,33 at 1920x1080). Unconverted, the news card was looked for a third too far right and down, so a
+// bubble right on top of it saw nothing in the way. `zoom` is the zoom of #hud; the rects are kept in HUD px.
 let bubbleObstacles = [];
-export function setBubbleObstacles(list) { bubbleObstacles = Array.isArray(list) ? list : []; }
+export function setBubbleObstacles(list, zoom = 1) {
+  const z = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+  bubbleObstacles = !Array.isArray(list) ? [] : z === 1 ? list
+    : list.map((r) => ({ left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z }));
+}
+const overlaps = (a, o, tol = 2) => Math.min(a.right, o.right) - Math.max(a.left, o.left) > tol && Math.min(a.bottom, o.bottom) - Math.max(a.top, o.top) > tol;
 // #1198 (beeld 24-11): two speakers close together put their bubbles over each other (the second one hid the first). `placed`
 // holds the bubbles already set this frame ({ left, top, right, bottom }); a bubble that would cover one of them stacks above it
 // with BUBBLE_GAP, or under it when there is no room above. Same unit as the anchor.
@@ -176,11 +184,16 @@ export function bubbleStack(p, size, view, placed, pad = 4) {
 export function bubblePlace(anchor, size, view, pad = 4, placed = null) {
   let p = bubblePlace0(anchor, size, view, pad);
   if (!p) return p;
+  const rectOf = (q) => ({ left: q.x - size.w / 2, right: q.x + size.w / 2, top: q.y - size.h, bottom: q.y });
   if (bubbleObstacles.length) {
-    const dy = labelDy({ left: p.x - size.w / 2, right: p.x + size.w / 2, top: p.y - size.h, bottom: p.y }, bubbleObstacles, view);
+    const dy = labelDy(rectOf(p), bubbleObstacles, view);
     if (dy) p = { x: p.x, y: p.y + dy };
   }
-  return bubbleStack(p, size, view, placed, pad);
+  p = bubbleStack(p, size, view, placed, pad);
+  // #1198: a HUD card (the news card, the objective, a phone card) goes before a passer-by's line. A bubble that found no free
+  // place beside it is not drawn over it; its recording still plays (the bubble spoke before it was placed).
+  if (p && bubbleObstacles.some((o) => overlaps(rectOf(p), o))) return null;
+  return p;
 }
 function bubblePlace0(anchor, size, view, pad = 4) {
   const ax = anchor && Number(anchor.x), ay = anchor && Number(anchor.y);

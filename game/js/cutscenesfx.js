@@ -53,6 +53,8 @@ S['story-opening-verhuisdag'] = {
   cues: [
     // Tammo drags the suitcase up the street
     { t: 0.2, id: 'stap:klinkers', n: 6, every: 0.42, at: [1.5, -3.5] },
+    // ... and puts it down before "Elf hoog": a dull thump on the pavement (#1327; the thud of a bonnet, low)
+    { t: 'L0-0.3', id: 'fx:hood_thump', gain: 0.45, at: [1.5, -1.2] },
     // "Rijden, niet praten": in the Escapade, as the player gets in: the door, the engine, the belt (player.js pushVehicleAudio)
     { t: 'L5+0.3', id: 'ev:door_open', auto: true, at: [8, 4.5] },
     { t: 'L5+0.3', id: 'ev:engine_start', at: [8, 4.5] },
@@ -64,6 +66,8 @@ S['story-opening-verhuisdag'] = {
 S['story-M01.intro'] = {
   amb: 'stad',
   cues: [
+    // "Ik heb gisteren alle krassen geteld": the notebook goes down on the bakkie (the paper of the rule card, #1327)
+    { on: 'Ik heb gisteren alle krassen', dt: -0.4, id: 'fx:regelkaart_papier', gain: 0.6, at: [0.8, 0.3] },
     { on: 'Nul krassen. Of ik tel', dt: 0.4, id: 'stap:klinkers', n: 4, every: 0.5, at: [3.6, 0.4] },
     { on: 'Vijftig euro van Berend', id: 'stap:klinkers', n: 4, every: 0.38, at: [2.6, 1.4] },
   ],
@@ -98,6 +102,9 @@ S['story-M01.5'] = {
 S['story-M02.intro'] = {
   amb: 'stad',
   cues: [
+    // "Hij heeft mijn pas": the machine beeps and pulls the card in (the shop scanner and the cash drawer, #1327)
+    { on: 'Hij heeft mijn pas', dt: -1.1, id: 'sfx:shop_scanner_beep', gain: 0.7, at: [0.6, 0.4] },
+    { on: 'Hij heeft mijn pas', dt: -0.7, id: 'sfx:shop_drawer', gain: 0.6, at: [0.6, 0.4] },
     // the black tractor pulls the machine off (the drive itself is car_pass from cutaudio.js)
     { t: 'L1-0.4', id: 'sfx:tractor_start', at: [8.4, 3.4] },
     // "Ik rij": they run to the Escapade and get in
@@ -112,6 +119,9 @@ S['story-M02.intro'] = {
 S['story-M02.outro'] = {
   amb: 'stad',
   cues: [
+    // Sjabbe prises the flap open (the ratchet, then the flap springs: the gate latch, #1327)
+    { t: 0.05, id: 'sfx:wrench_ratchet', gain: 0.7, at: [0.8, 0.5] },
+    { t: 'L0-0.1', id: 'sfx:gate_latch', gain: 0.6, at: [0.8, 0.5] },
     { on: 'Contant. Het Loket', id: 'stap:klinkers', n: 3, every: 0.45, at: [3, -0.6] },
   ],
 };
@@ -161,7 +171,14 @@ S['story-h2-scooters'] = {
 };
 S['story-h3-omroeper'] = {
   amb: 'stad',
-  cues: [],
+  cues: [
+    // "Hoort, hoort!": the crier's bell before he reads, and once more at the end (the bell of the results, #1327)
+    { on: 0, dt: -0.5, id: 'fx:bel_uitslag', gain: 0.7, at: [1.5, 0] },
+    { on: 'Ik lees voor, mevrouw', dt: 2.6, id: 'fx:bel_uitslag', gain: 0.6, at: [1.5, 0] },
+    // "Daar gaan Berts duiven weer": the pigeons over the market
+    { on: 'Daar gaan Berts duiven', dt: -0.3, id: 'ev:coo', at: [4, 3] },
+    { on: 'Daar gaan Berts duiven', dt: 0.9, id: 'ev:coo', at: [6, 2] },
+  ],
 };
 S['story-N1'] = { amb: 'stad', cues: [] }; // Herestraat
 S['story-N3'] = { amb: 'stad', cues: [] }; // de tuin van Beppe in de stad
@@ -298,7 +315,15 @@ S['story-M15.intro'] = {
 };
 S['story-M15.outro'] = { amb: 'kermis', cues: [] };
 S['story-M16.intro'] = { amb: 'kermis', cues: [] };
-S['story-M16.outro'] = { amb: 'kermis', cues: [] };
+S['story-M16.outro'] = {
+  amb: 'kermis',
+  cues: [
+    // the bumper cars: the pole crackles on the grid, the cars bump (#1327; the music is out here, C17, so the rink carries the scene)
+    { on: 'Douwe, wij botsen', dt: 0.8, id: 'fx:hood_thump', gain: 0.5, at: [3, 1] },
+    { on: 'Douwe, wij botsen', dt: 1.1, id: 'sfx:neon_buzz_on', gain: 0.35, at: [3, 2.2] },
+    { on: 'Eruit! Hier wordt gebotst', dt: -0.6, id: 'fx:hood_thump', gain: 0.4, at: [-2, 1] },
+  ],
+};
 S['story-M16.dijk'] = { amb: 'kust', cues: [] };
 
 // ===== act 4 (cutscenes_akte4.js) =====
@@ -322,7 +347,13 @@ S['story-M18.2'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.3'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.6'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.7'] = { amb: 'binnen:kantoor', cues: [] };
-S['story-M19.intro'] = { amb: 'stad', cues: [] };
+S['story-M19.intro'] = {
+  amb: 'stad',
+  cues: [
+    // the museum train under steam on the next platform: its whistle, the same one the drive plays (audio.js playTrainHorn steam, #1327)
+    { on: 'Dan rijd jij hem', dt: 1.2, id: 'fx:stoomfluit', gain: 0.55, at: [12, 6] },
+  ],
+};
 S['story-M19.outro'] = { amb: 'stad', cues: [] };
 S['story-M20.intro'] = { amb: 'ommeland', cues: [] };
 S['story-M20.outro'] = {
@@ -444,7 +475,17 @@ S['story-M27.outro'] = { amb: 'dorp', cues: [] };
 S['story-M28.intro'] = { amb: 'dorp', cues: [{ t: 2.0, id: 'sfx:cat_meow', at: [2.6, -1.6] }] };
 S['story-M28.outro'] = { amb: 'binnen:woning', cues: [{ t: 2.0, id: 'sfx:cat_meow', at: [4.4, -1.2] }] };
 S['story-M29.intro'] = { amb: 'dorp', cues: [{ t: 2.0, id: 'sfx:cat_meow', at: [2.4, -2.2] }] };
-S['story-M29.2'] = { amb: 'dorp', cues: [] };
+S['story-M29.2'] = {
+  amb: 'dorp',
+  cues: [
+    // the yard party: glasses, a laugh between the tables, the cook's twenty plates (#1327); Rikus' radio is the music of the scene
+    { on: 'Ik ben de buurvrouw', dt: 1.5, id: 'sfx:bar_glass_clink', gain: 0.45, at: [3, 2] },
+    { on: 'Ik heb de tafels gebracht', dt: 2.4, id: 'sfx:npc_laugh', gain: 0.5, at: [-3, 3] },
+    { on: 'Trijntjes recept', dt: 1.2, id: 'fx:horeca_hap', gain: 0.5, at: [1.4, 0.8] },
+    // "Voor de grip": they dance between the tables
+    { on: '…Voor de grip', dt: 1, id: 'stap:gras', n: 6, every: 0.45, at: [0.5, 0.3] },
+  ],
+};
 S['story-M29.outro'] = { amb: 'binnen:woning', cues: [] };
 S['story-M30.intro'] = {
   amb: 'ommeland',
@@ -454,7 +495,15 @@ S['story-M30.intro'] = {
   ],
 };
 S['story-M30.2'] = { amb: 'water', cues: [] };
-S['story-M30.3'] = { amb: 'dorp', cues: [] };
+S['story-M30.3'] = {
+  amb: 'dorp',
+  cues: [
+    // "Lier. Nu.": Wubbo turns the winch (the pawl ratchets, the reel winds, the bridge comes down, #1327)
+    { on: 0, dt: 0.4, id: 'sfx:wrench_ratchet', gain: 0.8, at: [1, 0.5] },
+    { on: 0, dt: 0.8, id: 'fx:hengel_vangst', gain: 0.8, at: [1, 0.5] },
+    { on: 'Hij is open', dt: -0.4, id: 'fx:bridge_clunk', gain: 0.6, at: [5, 0] },
+  ],
+};
 S['story-M30.5'] = { amb: 'dorp', cues: [] };
 S['story-M30.outro'] = { amb: 'ommeland', cues: [] };
 
@@ -463,6 +512,10 @@ for (const id of ['f1-pan', 'f1-badkamer', 'f1-yoghurt', 'f1-koffie', 'f1-rooste
   S['terugkeer-' + id] = { amb: 'binnen:woning', cues: [] };
 }
 S['terugkeer-f1-koffie'].cues.push({ t: 'L2', id: 'stap:binnen', n: 3, every: 0.5 });
+// f4-afwas: water in the sink and a plate against a cup (#1327)
+S['terugkeer-f4-afwas'].cues.push({ t: 0.1, id: 'sfx:bucket_water', gain: 0.5 }, { t: 'L1', id: 'fx:horeca_hap', gain: 0.5 });
+// f1-wekker: the kitchen clock ticks through "Je wekker ging om zes uur af" (#1327)
+S['terugkeer-f1-wekker'].cues.push({ t: 0.1, id: 'fx:klok_tik', gain: 0.5 });
 S['terugkeer-f3-wang'].cues.push({ t: 'L0', id: 'stap:binnen', n: 3, every: 0.5 });
 S['terugkeer-f3-kopje'].cues.push({ t: 'L0', id: 'stap:binnen', n: 2, every: 0.6 });
 
@@ -475,18 +528,7 @@ S['story-card'] = { amb: 'stad', cues: [] };
 // What the game has no sound for (so a scene stays silent there): noted for the next sound round, never filled with a made-up source.
 export const GATEN = [
   { scene: 'story-h2-scooters', wat: 'Sander rijdt weg op een scooter (geen scooterpassage in de sfx; het motorgeluid van een scooter bestaat alleen als werklet onder een bestuurd voertuig)' },
-  { scene: 'story-h3-omroeper', wat: 'de handbel van de stadsomroeper en het opvliegen van de duiven (geen handbel- en geen vleugelgeluid in de sfx; coo is het enige duivengeluid)' },
-  { scene: 'story-opening-verhuisdag', wat: 'Tammo zet de koffer neer (geen geluid van een koffer of tas die neergezet wordt)' },
-  { scene: 'story-M01.intro', wat: 'Berend legt zijn kladblok neer (geen papier- of klembordgeluid in de wereld; ui_page_turn is een menuklank)' },
-  { scene: 'story-M02.intro', wat: 'de pinautomaat slikt de pas in (geen pinautomaatgeluid)' },
-  { scene: 'story-M02.outro', wat: 'Sjabbe wrikt de klep van de automaat open (geen breekijzer of wrikgeluid)' },
   { scene: 'story-M06.intro', wat: 'de radio op de kade (geen radio-als-voorwerp-geluid; G-Music is muziek, geen sfx)' },
-  { scene: 'story-M16.outro', wat: 'botsauto\'s op de kermis (kermis_ding is de kop van Jut van de botsauto\'s, geen rijgeluid)' },
-  { scene: 'story-M19.intro', wat: 'de museumtrein op het perron van Stadskanaal staat niet als voorwerp in de scene (wel de trein- en stoomfluit in de game, maar niets in beeld)' },
-  { scene: 'story-M29.2', wat: 'de radio op het buurtfeest en het dansen (geen sfx)' },
-  { scene: 'story-M30.3', wat: 'de lier van de poort in Bourtange (geen lier- of kettinggeluid; bridge_clunk is een brug)' },
-  { scene: 'terugkeer-f4-afwas', wat: 'afwassen (geen geluid van water en borden)' },
-  { scene: 'terugkeer-f1-wekker', wat: 'een wekker (geen wekkergeluid)' },
 ];
 
 // --- resolving a cue's time against the scene's lines (the same rules as the specs: cutscenes_akte1.js resolveOn) ---

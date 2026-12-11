@@ -2045,6 +2045,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "barkbag",
+   "reden": "Schudzak voor herhaalde zinnen (G6, 0.70): pure keuzehulp zonder spelstaat, opslag of netwerk. Wie hem gebruikt (straatpraat en politieroepen) speelt lokaal in het eigen spel van iedere speler."
+  },
+  {
    "glob": "offstagerun",
    "reden": "Tegenstanders op papier buiten de geladen wereld (F3v, 0.70): draait alleen bij wie het spel opende (de host rekent de AI), ver en dichtbij tellen vanaf de dichtstbijzijnde speler in de sessie; gasten zien de wagen via de snapshot. Geen eigen netwerkbericht of opslag."
   },

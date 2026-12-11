@@ -1,3 +1,5 @@
+import { createBarkBag } from './barkbag.js';
+import { setStoryRadioCue } from './storyradio.js';
 import { clamp } from './util.js';
 import { FLAGS } from './devflags.js';
 import { getSettings, onSettingsChange } from './settings.js';
@@ -45,7 +47,7 @@ import { setVehicleVoices, buildEngineVoice, buildHeliVoice, buildEarlyReflectio
 import { setWaterHost, updateSailing, updatePaddling, noMotor, sailPowered } from './audio/water.js';
 // De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die
 // de rest van het spel hier importeert blijven dezelfde.
-import { setRadioDeps, loadGMusicManifest, updateGMusic, enqueueGmusicJingle, radioSleep, radioWake, radioUnlock, radioCtxStalled, radioWasSuspended, watchRadio, radioPoke, radioState, radioTrackEls, radioCurrentTrackEl, radioOn, radioProg } from './audio/radio.js';
+import { setRadioDeps, loadGMusicManifest, updateGMusic, enqueueGmusicJingle, cueGmusicTrack, radioSleep, radioWake, radioUnlock, radioCtxStalled, radioWasSuspended, watchRadio, radioPoke, radioState, radioTrackEls, radioCurrentTrackEl, radioOn, radioProg } from './audio/radio.js';
 import { devWarn } from './devwarn.js';
 export { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackEls as radioTrackList, radioNowTrack, onRadioBreak, radioInBreak, setRadioBreakWanted } from './audio/radio.js';
 
@@ -102,10 +104,20 @@ const ANITA_LINES = {
 const NPC_PHRASE_AUDIO = Array.from({ length: 10 }, (_, i) =>
   [0, 1, 2].map((v) => `./audio/npc/phrase_${i}_v${v}.ogg`));
 
+// a story moment that asks for one record (storyradio.js, muzieklijst C06 and C28) cues it on the radio
+setStoryRadioCue(cueGmusicTrack);
+
 const POLICE_BARK_KEYS = ['stop_politie', 'zet_kant', 'verdachte_voertuig', 'handen_omhoog', 'achtervolging', 'aangehouden'];
 const POLICE_BARK_AUDIO = {};
 for (const k of POLICE_BARK_KEYS) POLICE_BARK_AUDIO[k] = [0, 1].map((v) => `./audio/police/${k}_v${v}.ogg`);
 const POLICE_CHASE_START_KEYS = ['stop_politie', 'zet_kant', 'verdachte_voertuig', 'handen_omhoog', 'achtervolging'];
+// #1389: the barks rotate over every recorded clip (5 lines x 2 voices) instead of a fresh
+// random pick, so a chase doesn't hear the same clip twice in a row; a clip heard in the
+// last minute waits its turn. The street phrases rotate their three voices the same way.
+export const POLICE_BARK_COOLDOWN = 60;
+const chaseBarkBag = createBarkBag(POLICE_CHASE_START_KEYS.flatMap((k) => POLICE_BARK_AUDIO[k]), { cooldown: POLICE_BARK_COOLDOWN });
+const arrestBarkBag = createBarkBag(POLICE_BARK_AUDIO.aangehouden);
+const npcVariantBags = NPC_PHRASE_AUDIO.map((paths) => createBarkBag(paths));
 
 const SIKKOM_AUDIO_KEYS = ['wanted_up_1', 'wanted_up_2', 'wrecked_up_1', 'wrecked_up_2', 'copkill_up', 'pedkill_up', 'kill_up', 'mission_up', 'weather_storm_start', 'weather_storm_end'];
 const SIKKOM_AUDIO = {};
@@ -1479,15 +1491,28 @@ function playRandomVariant(paths, pos = null) {
 // Returns false (bubble stays hidden, cooldown untouched) when the speaker is
 // too far away to be heard.
 export function playNpcPhrase(index, x, y) {
-  const paths = NPC_PHRASE_AUDIO[index];
-  if (!paths || !paths.length) return false;
+  const bag = npcVariantBags[index];
+  if (!bag) return false;
   const pos = x === undefined ? null : { x, y };
   if (pos && distToListener(x, y) > SPEECH_RANGE) return false;
-  return playNpcSpokenClip(paths[Math.floor(Math.random() * paths.length)], pos);
+  if (!ambientVoiceFree(x, y)) return false;
+  return playNpcSpokenClip(bag.next(ctx.currentTime, { force: true }), pos);
 }
 
-function playPoliceBark(key, x, y) {
-  return playRandomVariant(POLICE_BARK_AUDIO[key], x === undefined ? null : { x, y });
+// A passer-by's line that its speech bubble speaks (pedestrians.js sayAmbient): free when
+// a voice can be heard there and no street voice spoke in the last NPC_SPOKEN_MIN_GAP s;
+// claimAmbientVoice() then holds that gap, like a played street phrase does.
+export function ambientVoiceFree(x, y) {
+  if (!ctx || muted || storyScene) return false;
+  if (x !== undefined && distToListener(x, y) > SPEECH_RANGE) return false;
+  return ctx.currentTime - lastNpcSpokenAt >= NPC_SPOKEN_MIN_GAP;
+}
+export function claimAmbientVoice() {
+  if (ctx) lastNpcSpokenAt = ctx.currentTime;
+}
+
+function playPoliceClip(src, x, y) {
+  return src ? playSpokenClip(src, x === undefined ? null : { x, y }) : false;
 }
 
 function nearestPoliceSource(world) {
@@ -1528,8 +1553,8 @@ function updateChaseBark(world) {
     x = p.x + (src.x - p.x) * k;
     y = p.y + (src.y - p.y) * k;
   }
-  const key = POLICE_CHASE_START_KEYS[Math.floor(Math.random() * POLICE_CHASE_START_KEYS.length)];
-  playPoliceBark(key, x, y);
+  // null when every clip was heard in the last minute: then the unit stays quiet
+  playPoliceClip(chaseBarkBag.next(world.time), x, y);
 }
 
 // Story UI sounds (missionstory.js, storycontact.js): a soft rising sting
@@ -3224,8 +3249,9 @@ function updateWorldAudio(dt, world) {
       if (m.text === 'OPGEPAKT') {
         playVoiceline(hoofdspeler(world).character, 'opgepakt');
         const cop = nearestPoliceSource(world);
-        if (cop && cop.d < SPEECH_RANGE) playPoliceBark('aangehouden', cop.x, cop.y);
-        else playPoliceBark('aangehouden');
+        const src = arrestBarkBag.next(world.time, { force: true });
+        if (cop && cop.d < SPEECH_RANGE) playPoliceClip(src, cop.x, cop.y);
+        else playPoliceClip(src);
       }
     } else if (m.text.indexOf('geklaard!') !== -1) {
       if (!speelMissieSting('geslaagd')) playMissionJingle();
@@ -3247,6 +3273,9 @@ function updateWorldAudio(dt, world) {
 
   if (world.wanted > 0 && prev.wanted === 0) {
     if (!scenarioPlaying()) enqueueGmusicJingle('hoge_wanted');
+    chaseBarkDeadline = world.time + CHASE_BARK_WAIT;
+  } else if (world.wanted > prev.wanted && chaseBarkDeadline === null) {
+    // a star more: the police call it out (the next clip in the rotation, not the one from the start)
     chaseBarkDeadline = world.time + CHASE_BARK_WAIT;
   }
   updateChaseBark(world);

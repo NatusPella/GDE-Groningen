@@ -225,8 +225,9 @@ export function collect() {
   const both = [BUBBLE.m, BUBBLE.f];
   const bubble = (area, list, cast, speakers = both) => { for (const t of new Set(list)) add(area, 'lines', speakers, t, cast, 'any'); };
   const pe = src('pedestrians.js');
+  const sb = src('streetbarks.js');   // street chatter and cop shouts (#1389)
   // the ambient Gronings phrases play game/audio/npc/phrase_<i>_v*.ogg (audio.js)
-  lit(pe, 'const GRONINGS_PHRASES = ').forEach((t, i) => add('Voetgangers (praatjes)', 'npc', [`phrase_${i}`], t));
+  lit(sb, 'const GRONINGS_PHRASES = ').forEach((t, i) => add('Voetgangers (praatjes)', 'npc', [`phrase_${i}`], t));
   bubble('Voetgangers', lit(pe, 'const SCREAMS = '), { tag: ['in paniek, gillend', 'doodsbang, schreeuwend'] });
   bubble('Voetgangers', lit(pe, 'const HURT_LINES = '), { tag: ['die pijn heeft en boos is', 'kermend, woedend'] });
   bubble('Voetgangers', [...lit(pe, 'const BUMP_LINES = '), ...lit(pe, 'const CAR_BUMP_LINES = ')], { tag: ['die boos is, snauwend', 'geïrriteerd, mopperend', 'verontwaardigd, luid'] });
@@ -235,7 +236,7 @@ export function collect() {
   bubble('Voetgangers', Object.values(lit(pe, 'const CALL_LINES = ')), { tag: ['aan de telefoon, buiten adem en bang', 'gehaast, fluisterend in de telefoon'] });
   bubble('Voetgangers', ['Ze komen der aan!'], { tag: 'opgelucht, wijzend' });
   bubble('Voetgangers', lit(pe, 'const GREET_LINES = '), { tag: ['vrolijk, zwaaiend', 'hartelijk, roepend over het water'] });
-  bubble('Politie', lit(pe, 'const COP_LINES = '), { who: 'agent', tag: ['streng, bevelend, schreeuwend', 'gehaast, autoritair'] }, [BUBBLE.m]);
+  bubble('Politie', lit(sb, 'const COP_LINES = '), { who: 'agent', tag: ['streng, bevelend, schreeuwend', 'gehaast, autoritair'] }, [BUBBLE.m]);
   // #497: de dronken figuranten zitten sinds de split in missionlanes.js, niet meer in missions.js
   const mm = src('missionlanes.js');
   bubble('Missie-figuranten', lit(mm, 'const DRUNK_LINES = '), { tag: ['dronken, lallend en vrolijk', 'aangeschoten, zingerig', 'dronken, sentimenteel'] });

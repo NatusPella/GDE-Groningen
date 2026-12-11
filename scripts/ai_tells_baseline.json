@@ -1,7 +1,7 @@
 {
   "v": 1,
   "op": "2026-11-30",
-  "uitleg": "Bovengrens per AI-kenmerk in speltekst (scripts/ai_tells_scan.mjs). Mag alleen dalen. 28-11 (gate 0.67): bewust verhoogd na de verhaalbouw van 0.67 (ca. 26.000 nieuwe regels script en 600 ingesproken regels): niet-x-maar-y 19->24, ai-woord 3->6, drietal 77->86, titel-dubbelepunt 42->45, staccato-drietal 73->78, drie-puntjes 11->14, identieke-zin 233->252. Het gaat bijna alleen om ingesproken regels (staccato, drietal, identieke zin) en om titels met een dubbele punt; herschrijven vraagt een nieuwe opname. Een tekstronde na 0.67 haalt dit omlaag; de grens daalt daarna weer. 30-11 (rode tests): bewust verhoogd na de verdiepingsstappen van 29-11 (ca. 280 stappen met bijfiguren, ingesproken): niet-x-maar-y 24->33, drietal 86->107, titel-dubbelepunt 45->47, staccato-drietal 78->92, drie-puntjes 14->16, identieke-zin 252->262. Alles wat niet is ingesproken en eenvoudig te herschrijven is, is herschreven (title-case terug op 2, de stuntmelding, de dossiers); wat overblijft staat in ingesproken regels (ATC, script) of in titels met een dubbele punt die de test zelf noemt. Dezelfde regel als 28-11: de tekstronde na 0.67 haalt dit omlaag.",
+  "uitleg": "Bovengrens per AI-kenmerk in speltekst (scripts/ai_tells_scan.mjs). Mag alleen dalen. 28-11 (gate 0.67): bewust verhoogd na de verhaalbouw van 0.67 (ca. 26.000 nieuwe regels script en 600 ingesproken regels): niet-x-maar-y 19->24, ai-woord 3->6, drietal 77->86, titel-dubbelepunt 42->45, staccato-drietal 73->78, drie-puntjes 11->14, identieke-zin 233->252. Het gaat bijna alleen om ingesproken regels (staccato, drietal, identieke zin) en om titels met een dubbele punt; herschrijven vraagt een nieuwe opname. Een tekstronde na 0.67 haalt dit omlaag; de grens daalt daarna weer. 30-11 (rode tests): bewust verhoogd na de verdiepingsstappen van 29-11 (ca. 280 stappen met bijfiguren, ingesproken): niet-x-maar-y 24->33, drietal 86->107, titel-dubbelepunt 45->47, staccato-drietal 78->92, drie-puntjes 14->16, identieke-zin 252->262. Alles wat niet is ingesproken en eenvoudig te herschrijven is, is herschreven (title-case terug op 2, de stuntmelding, de dossiers); wat overblijft staat in ingesproken regels (ATC, script) of in titels met een dubbele punt die de test zelf noemt. Dezelfde regel als 28-11: de tekstronde na 0.67 haalt dit omlaag. 11-12 (G6, #1389): identieke-zin 262->270, bewust: de straatpraat (streetbarks.js) hergebruikt acht al ingesproken regels uit worldlifelines, flavourlines, missionlanes, pg_lines en heist, zodat er meer variatie is zonder nieuwe opnames; dezelfde tekst is hier dezelfde opname, geen herhaalde AI-zin.",
   "per": {
     "gedachtestreepje": 8,
     "niet-x-maar-y": 33,
@@ -22,6 +22,6 @@
     "dubbele-spatie": 6,
     "drie-puntjes": 16,
     "placeholder-debug": 1,
-    "identieke-zin": 262
+    "identieke-zin": 270
   }
 }

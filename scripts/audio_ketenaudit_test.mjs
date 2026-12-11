@@ -2,7 +2,7 @@
 //   node scripts/audio_ketenaudit_test.mjs
 import {
   auditAlles, checkBypass, checkLimiter, checkGainKeten, checkLussen, checkOscillatoren, checkRamps, checkMediaElementen,
-  checkWerklet, checkBuffers, checkStemmen, stripComments, enclosingFn, fnBody,
+  checkWerklet, checkBuffers, checkStemmen, stripComments, enclosingFn, fnBody, checkKopruimte, MAX_TRUE_PEAK,
 } from './audio_ketenaudit.mjs';
 
 let n = 0, fails = 0;
@@ -86,6 +86,15 @@ ok(checkBuffers('game/js/audio.js', 'x.createBuffer(1, 2, 3);').length === 0, 'b
   ok(checkStemmen({ x: 0 }, () => 0, [26, 54, 76], sl.createStemTeller).length > 0, 'stemmen: limiet 0 slaat aan');
   const kapot = () => ({ neem() { return true; }, geef() {}, aantal() { return 3; } });
   ok(checkStemmen({ x: 4 }, () => 4, [26, 54, 76], kapot).length > 0, 'stemmen: een teller die niet terugloopt slaat aan');
+}
+
+// kopruimte (G6): G-Music piekt op hooguit -1 dBTP
+{
+  ok(MAX_TRUE_PEAK === -1, 'kopruimte: de grens is -1 dBTP');
+  ok(checkKopruimte([{ file: 'a.mp3', peak: -1 }, { file: 'b.mp3', peak: -3.2 }]).length === 0, 'kopruimte: -1 en lager is goed');
+  ok(checkKopruimte([{ file: 'a.mp3', peak: 0.4 }]).length === 1, 'kopruimte: een over boven 0 dBTP slaat aan');
+  ok(checkKopruimte([{ file: 'a.mp3', peak: -0.6 }]).length === 1, 'kopruimte: -0,6 dBTP is te weinig kopruimte');
+  ok(checkKopruimte([{ file: 'a.mp3' }, 'b.mp3']).length === 2, 'kopruimte: een nummer zonder meting slaat aan');
 }
 
 console.log(`audio_ketenaudit_test: ${fails} fouten van ${n}`);

@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bubblePlace, BUBBLE_GAP } from '../game/js/hudrules.js';
+import { bubblePlace, BUBBLE_GAP, setBubbleObstacles } from '../game/js/hudrules.js';
 import { menuTextMin, MENU_READABLE_MIN, hudEdge, uiScaleFor, hudViewport } from '../game/js/hudlook.js';
 import { compactBoard } from '../game/js/minigamekit.js';
 
@@ -110,6 +110,25 @@ const near = (a, b, m = 0.01) => Math.abs(a - b) <= m;
   ok(bovenrand && bovenrand.y === 40 + BUBBLE_GAP + 30, '#1198: zonder ruimte erboven gaat de bel eronder', bovenrand);
   const st3 = bubblePlace({ x: 100, y: 200 }, { w: 120, h: 30 }, { w: 800, h: 360 }, 4, [eerste, { left: 40, right: 160, top: 136, bottom: 166 }]);
   ok(st3 && st3.y === 136 - BUBBLE_GAP, '#1198: drie bellen stapelen netjes', st3);
+  // #1198 (G6): de nieuwskaart in schermpixels bij een HUD-zoom van 4/3 (1920x1080); de bel rekent in HUD-px (1440x810)
+  const view = { w: 1440, h: 810 };
+  const kaartScherm = { left: 24, top: 360, right: 504, bottom: 520 }; // = HUD-px 18..378 x 270..390
+  setBubbleObstacles([kaartScherm], 1);
+  const fout = bubblePlace({ x: 200, y: 330 }, { w: 160, h: 34 }, view);
+  ok(fout && fout.y === 330, '#1198: zonder zoom ziet de bel de kaart op de verkeerde plek (dit was de fout)', fout);
+  setBubbleObstacles([kaartScherm], 4 / 3);
+  const goed = bubblePlace({ x: 200, y: 330 }, { w: 160, h: 34 }, view);
+  ok(goed && (goed.y <= 270 - 2 || goed.y - 34 >= 390 - 2), '#1198: met de zoom schuift de bel van de nieuwskaart af', goed);
+  // een kaart die het hele midden vult: geen vrije plek, dan geen bel over de kaart
+  setBubbleObstacles([{ left: 0, top: 20, right: 1440, bottom: 800 }], 1);
+  ok(bubblePlace({ x: 700, y: 400 }, { w: 160, h: 34 }, view) === null, '#1198: zonder vrije plek valt de bel weg in plaats van over de kaart');
+  // stapelen mag de bel niet op een kaart zetten
+  setBubbleObstacles([{ left: 600, top: 300, right: 800, bottom: 360 }], 1);
+  const gestapeld = bubblePlace({ x: 700, y: 400 }, { w: 160, h: 34 }, view, 4, [{ left: 620, right: 780, top: 366, bottom: 400 }]);
+  ok(gestapeld === null || !(Math.min(gestapeld.x + 80, 800) - Math.max(gestapeld.x - 80, 600) > 2 && Math.min(gestapeld.y, 360) - Math.max(gestapeld.y - 34, 300) > 2), '#1198: een gestapelde bel ligt niet over een kaart', gestapeld);
+  setBubbleObstacles([], 1);
+  ok(JSON.stringify(bubblePlace({ x: 100, y: 200 }, { w: 120, h: 30 }, { w: 800, h: 360 })) === JSON.stringify({ x: 100, y: 200 }), '#1198: zonder kaarten blijft alles zoals het was');
+  ok(/setBubbleObstacles\(list, hud && hud\.offsetHeight \? hud\.getBoundingClientRect\(\)\.height \/ hud\.offsetHeight : 1\)/.test(read('prompts.js')), '#1198: prompts.js geeft de zoom van #hud mee');
   const scene = read('scene3d/speechbubbles3d.js'); // S9c: de bellen staan sinds #497-split in hun eigen module
   ok(/placedRects\.push\(/.test(scene) && /bubblePlace\(scr, [^;]*placedRects\)/.test(scene), '#1198: scene3d geeft de bellen van dit beeld mee');
   ok(/bubblePlace\(scr, \{ w: el\._bw, h: el\._bh \}/.test(scene), '#870: scene3d gebruikt de pure belregel');

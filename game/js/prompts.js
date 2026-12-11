@@ -669,7 +669,8 @@ function hudObstacles() {
     if (o > 0.3) { const q = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; list.push(q); if (el.matches(BOARD_SEL)) boards.push(q); }
   }
   obstacleCache = { at: now, list, boards };
-  setBubbleObstacles(list); // #985: speech bubbles keep clear of the same HUD parts
+  // #985: speech bubbles keep clear of the same HUD parts; #1198: in HUD px, so with the zoom of #hud (screen px / HUD px)
+  setBubbleObstacles(list, hud && hud.offsetHeight ? hud.getBoundingClientRect().height / hud.offsetHeight : 1);
   return list;
 }
 

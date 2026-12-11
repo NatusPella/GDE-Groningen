@@ -92,7 +92,8 @@ S['M18.intro'] = {
   shots: [
     { on: 'Welkom bij Wiebelwerk', dt: 0.2, shot: 'ots', from: 'tammo', target: 'accountmanager', dist: 1.05, side: 0.5, fov: 36 },
     { on: 'Een website voor een frietwagen', dt: 0.2, shot: 'close', target: 'tessa', dist: 1.25, side: 0.2, fov: 28 },
-    { on: 'Prachtig. Dan beginnen', dt: 0.2, shot: 'close', target: 'accountmanager', dist: 1.35, side: 0.25, fov: 30 },
+    // CS-R03: de snee valt op het begin van de regel (met 0,1-0,2 s vertraging praatte de spreker al terwijl het vorige shot op een ander stond)
+    { on: 'Prachtig. Dan beginnen', shot: 'close', target: 'accountmanager', dist: 1.35, side: 0.25, fov: 30 },
   ],
   wide: WIDE([-5, 4, 3.2], [-3, 3, 2.4], 'mid:tammo,tessa@1'),
 };
@@ -132,6 +133,8 @@ S['M18.outro'] = {
 
 // --- M19 Stoom: the platform at Stadskanaal, the steam train waiting ---
 S['M19.intro'] = {
+  // CS-C15: het slotbeeld komt pas 1,6 s na de close op Douwe (het viel midden in zijn regel en zette Tammo in het midden)
+  closeGap: 1.6,
   // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
   coverage: 'ots',
   cast: {
@@ -156,6 +159,8 @@ S['M19.intro'] = {
   wide: WIDE([-5, 4.2, 3.2], [-3, 3, 2.4], 'mid:tessa,douwe@1'),
 };
 S['M19.outro'] = {
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L1', shot: 'close', target: 'jurylid', dist: 1.6, side: 0.3, fov: 32 }, { t: 'L8', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 }, { t: 'L11', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 }],
   cast: {
     jurylid: { key: 'jurylid', at: [3, 0.9], face: 190, anim: 'idle', gest: ['shake', 'talk', 'hips'] },
     bewaarder: { key: 'bewaarder', at: [3.6, -1.3], face: 170, anim: 'idle', gest: ['shrug', 'hips', 'talk'] },
@@ -180,6 +185,8 @@ S['M19.outro'] = {
 
 // --- M20 Het beleg van Bourtange: the ramparts, the cardboard horse ---
 S['M20.intro'] = {
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L10', shot: 'close', target: 'berend', dist: 1.6, side: 0.3, fov: 32 }],
   cast: {
     berend: { key: 'berend', at: [3.2, 0.5], face: 180, anim: 'idle', gest: ['point', 'hips', 'talk', 'point'] },
     durk: { key: 'durk', at: [6.5, -3.2], face: 200, anim: 'idle', bg: true, gest: ['talk', 'shrug'] },
@@ -232,6 +239,8 @@ S['M20.outro'] = {
     { on: 'Ik heb er geen', actor: 'tammo', anim: 'shrug' },
   ],
   // #740: een lage push-in over de klomp met het briefje, met Tammo (die de regel zegt) in beeld.
+  // CS-C13: Tessa van voren over Tammo's schouder bij "Jij zegt nooit iets!" (de reactie op Tammo volgt op 1,2 s)
+  free: [{ t: 'L9', shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: -0.55, fov: 34 }],
   shots: [
     { on: '"Tige tank foar de auto', dt: 0.2, shot: 'dolly', from: [0.8, -2.9, 1.0], to: [1.7, -2.2, 1.15], look: 'tammo@1.3', fov: 34 },
     // sleutelscène (de ruzie): Tammo's gezicht na "Jij zegt nooit iets!", Tessa na Berends tel, Tammo's lege handen aan het eind (R-21)
@@ -335,7 +344,8 @@ S['M24.intro'] = {
     { on: 'Hij weet het niet, jong', actor: 'bert', anim: 'shrug' },
     { on: 'Ik fluit', actor: 'tammo', anim: 'point' },
   ],
-  shots: [{ on: 'Hij weet het niet, jong', dt: 0.2, shot: 'close', target: 'bert', dist: 1.3, side: 0.25, fov: 28 }],
+  // CS-R03: de snee valt op het begin van de regel (met 0,1-0,2 s vertraging praatte de spreker al terwijl het vorige shot op een ander stond)
+  shots: [{ on: 'Hij weet het niet, jong', shot: 'close', target: 'bert', dist: 1.3, side: 0.25, fov: 28 }],
   wide: WIDE([-5, 4.2, 3.2], [-3, 3, 2.4], 'mid:bert,tessa@1'),
 };
 
@@ -408,7 +418,8 @@ S['M25.outro'] = {
 // --- M26 Ontzet: the stage at the Vismarkt; the finale outro is the pair alone with the crowd ---
 S['M26.intro'] = {
   // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
-  shotFix: [
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L4+0.4', shot: 'close', target: 'tessa', dist: 1.6, side: 0.3, fov: 32 },
     { t: 'L3', shot: 'cut', at: [4.41, -0.44, 1.55], look: 'speaker', fov: 38 },
     { t: 'L10', shot: 'cut', at: [1.24, 0.79, 1.55], look: 'speaker', fov: 38 },
     { t: 'L21', shot: 'cut', at: [4.33, 0.26, 1.55], look: 'speaker', fov: 38 },
@@ -485,7 +496,8 @@ S['M26.outro'] = {
     { on: 'Tam & Tes mag erop staan', dt: 0.1, shot: 'close', target: 'trijntje', dist: 1.45, side: 0.3, fov: 30 },
     { on: 'De standplaatsen houd ik', dt: 0.1, shot: 'close', target: 'jelle', dist: 1.45, side: 0.3, fov: 30 },
     { on: 'Kon minder', dt: 0.1, shot: 'close', target: 'tammo', dist: 1.25, side: -0.35, fov: 26 },
-    { on: 'Kon veel minder', dt: 0.1, shot: 'close', target: 'tessa', dist: 1.4, side: 0.3, fov: 28 },
+    // CS-R03: de snee valt op het begin van de regel (met 0,1-0,2 s vertraging praatte de spreker al terwijl het vorige shot op een ander stond)
+    { on: 'Kon veel minder', shot: 'close', target: 'tessa', dist: 1.4, side: 0.3, fov: 28 },
     // het telefoontje van Jelle: Tessa praat terug, dus ze staat in beeld (CS-R03)
     { on: 'Wij komen. Met de frituur', dt: 0.1, shot: 'close', target: 'tessa', dist: 1.35, side: -0.3, fov: 28 },
   ],
@@ -553,6 +565,8 @@ S['M20.3'] = {
     { on: 'Mem. Dit is nog niet voorbij', actor: 'jelle', anim: 'point' },
     { on: 'Durk. Douwe. Haal', actor: 'jelle', walk: [[7.5, 1.5]], speed: 1.4 },
   ],
+  // CS-C13: Mem van voren over Jelles schouder bij "Er is geen afspraak" (de reactie op Jelle volgt op 2,6 s)
+  free: [{ t: 'L4', shot: 'ots', from: 'jelle', target: 'mem', dist: 1.7, side: -0.55, fov: 34 }],
   shots: [
     { on: 'Ik reed. Nul krassen', dt: 0.1, shot: 'dolly', from: [-2.6, 3.4, 1.7], to: [-0.8, 2.4, 1.6], look: 'mid:berend,mem@1', fov: 44 },
     { on: 'Omdat mijn kleinzoon', dt: 0.1, shot: 'dolly', from: [-2.2, -2.6, 1.6], to: [-0.8, -1.4, 1.5], look: 'mid:mem,jelle@1', fov: 40 },
@@ -618,7 +632,12 @@ S['M22.2'] = {
     { on: 'Het horloge van je opa', dt: 0.6, actor: 'tammo', face: 'prop:escapade' },
     { on: 'Het liep vijf minuten voor', actor: 'tammo', anim: 'shrug' },
   ],
-  shots: [],
+  // CS-C13: Tammo antwoordt Tessa van voren, over haar schouder (niet op zijn achterhoofd)
+  shots: [
+    { on: 'Een Escapade met een gat', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 },
+    { on: 'Welke naam', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 },
+    { on: 'Het liep vijf minuten voor', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 },
+  ],
   wide: WIDE([-5, 4.2, 3.2], [-3, 3, 2.4], 'mid:henk,escapade@1'),
 };
 
@@ -813,12 +832,13 @@ S['M26.10'] = { ...vote([
   { on: 'Tam & Tes. Vijf van de vijf', actor: 'kind', anim: 'cheer' },
   { on: 'Vijf van de vijf. Mijn juristen', actor: 'jelle', anim: 'shake' },
 ]), coverage: 'ots' };
-S['M26.11'] = vote([
+// CS-C13: Berend van voren bij zijn uitslag (de camera achter het duo zag zijn achterhoofd)
+S['M26.11'] = { ...vote([
   { on: 3, actor: 'jurylid', anim: 'shake' },
   { on: 'Tam & Tes. Vier van de vijf', actor: 'tessa', anim: 'cheer' },
   { on: 'Tam & Tes. Vier van de vijf', actor: 'tammo', anim: 'cheer' },
   { on: 'Tam & Tes. Vier van de vijf', actor: 'kind', anim: 'cheer' },
-]);
+]), shotFix: [{ t: 'L4', shot: 'close', target: 'berend', dist: 1.6, side: 0.3, fov: 32 }] };
 // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
 S['M26.12'] = { ...vote([
   { on: 3, actor: 'jurylid', anim: 'shake' },
@@ -952,12 +972,14 @@ const streets = (key, x, beats) => ({
   cast: { [key]: { key, at: [x, 0.3], face: 180, anim: 'idle', bg: true, gest: ['talk', 'point', 'hips'] } },
   props: {}, open: friendOpen(key), beats, shots: [], wide: friendWide(key),
 });
-S['M26.14'] = streets('wubbo', 5.0, [
+S['M26.14'] = { ...streets('wubbo', 5.0, [
   { on: 'Poelestraat dicht', actor: 'wubbo', anim: 'point' },
   { on: 'Dank je, Wubbo', actor: 'tessa', anim: 'nod' },
   { on: 'Dat mag niet', actor: 'tessa', anim: 'shake' },
   { on: 'Zijn bus, zijn regels', actor: 'tammo', anim: 'shrug' },
-]);
+]),
+// CS-C13: Tammo antwoordt Tessa van voren, over haar schouder; het hoge slotbeeld komt pas 1,6 s later (het zag zijn achterhoofd)
+shotFix: [{ t: 'L4', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 }], closeGap: 1.6 };
 S['M26.15'] = streets('tinus', 5.0, [
   { on: 'Gelkingestraat dicht', actor: 'tinus', anim: 'point' },
   { on: 'Je trekker past er net in', actor: 'tessa', anim: 'look' },
@@ -1048,8 +1070,10 @@ S['M26.4#7-14'] = {
     { on: 'Hij is consistent', actor: 'tammo', anim: 'shrug' },
   ],
   fx: [{ on: '…Plons', dt: 0.35, fx: 'sfx', kind: 'splash' }],
-  shots: [{ on: 'Mevrouw. U staat', dt: 0.6, shot: 'dolly', from: [1.4, -2.6, 1.6], to: [3.2, -1.6, 1.7], look: 'actor:jelle@1.5', fov: 36 }],
-  wide: WIDE([-5.4, 0.6, 3.2], [-3.4, 1.0, 2.4], 'mid:fjord,limo@1.2'),
+  // CS-C15: de eerste regel krijgt een eigen beeld op de spreker (het openingsbeeld keek naar iemand anders)
+  shots: [{ on: 'Douwe. Niet aanraken', shot: 'close', target: 'durk', dist: 1.6, side: 0.3, fov: 32 }, { on: 'Mevrouw. U staat', dt: 0.6, shot: 'dolly', from: [1.4, -2.6, 1.6], to: [3.2, -1.6, 1.7], look: 'actor:jelle@1.5', fov: 36 }],
+  // CS-C15/R03: het openingsbeeld heeft Durk erin (hij zegt de eerste regel); het slotbeeld kijkt nog naar de wagens
+  wide: { ...WIDE([-5.6, -1.6, 3.0], [-4.0, -0.8, 2.4], 'mid:durk,tessa@1.1'), endLook: 'mid:fjord,limo@1.2' },
 };
 
 // M24.3 the flag falls (missions_akte5.js: the stage 'De vlag valt', dropFlag): Bert and the pigeon next to the pair on the Grote Markt,
@@ -1109,6 +1133,8 @@ S['M06.3#0-4'] = {
 // #956: de scène speelt nu echt in de serverkamer (office3d.js buildServerRoom), met de rekken,
 // de kabelbaan en het logboek op de terminal; #955: ots en close-ups op wie leest.
 S['M18.3'] = {
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L0+0.65', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 }],
   // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
   coverage: 'ots',
   set: 'serverkamer',

@@ -69,11 +69,14 @@ export const SPECS_AKTE2 = {};
       { on: 'Zie je. Daar kun je', dt: 0.6, actor: 'tammo', walk: [[2.8, 0.9]], speed: 1.8 },
     ],
     shots: [],
-    wide: { from: [-5.5, 3.6, 3.4], to: [-2.8, 2.6, 2.6], look: 'mid:tank,wacht1@1.2', fov: 52, until: 2 },
+    // CS-R04: het slotbeeld kijkt lager (0,6 m in plaats van 0,85 m), zodat Tessa boven de ondertitel staat
+    wide: { from: [-5.5, 3.6, 3.4], to: [-2.8, 2.6, 2.6], look: 'mid:tank,wacht1@1.2', endLook: 'mid:tank,tessa@0.95', fov: 52, until: 2 },
   };
 
   // the Oosterpoort: the snack-bar owners cheer round the tanker, Tessa hides her buzzing phone, Tammo sees it
   SPECS_AKTE2['M07.outro'] = {
+    // CS-C13: de spreker van voren, niet op zijn achterhoofd
+    shotFix: [{ t: 'L1+0.1', shot: 'close', target: 'tessa', dist: 1.6, side: -0.3, fov: 32 }],
     duo: { tammo: { at: [0, 0.8], face: 0, anim: 'idle' }, tessa: { at: [0.2, -0.7], face: 10, anim: 'phone' } },
     cast: {
       snackbar: { key: 'snackbar', at: [3.4, 0.3], face: 185, anim: 'cheer', gest: ['cheer', 'talk', 'cheer'] },
@@ -296,7 +299,8 @@ export const SPECS_AKTE2 = {};
 {
   SPECS_AKTE2['M11.intro'] = {
     // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
-    shotFix: [
+    // CS-C13: de spreker van voren, niet op zijn achterhoofd
+    shotFix: [{ t: 'L2', shot: 'close', target: 'tammo', dist: 1.6, side: 0.3, fov: 32 },
       { t: 'L8', shot: 'cut', at: [0.77, 1.41, 1.55], look: 'speaker', fov: 38 },
       { t: 'L13', shot: 'cut', at: [1.03, 2.05, 1.55], look: 'speaker', fov: 38 },
     ],
@@ -367,7 +371,9 @@ SPECS_AKTE2['M11.3'] = {
     { on: 'Het schommelt', actor: 'tessa', anim: 'shrug' },
     { on: 'Geen bal. Dan halen', actor: 'tessa', anim: 'point' },
   ],
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
   shots: [
+    { on: 'Een broodtrommel', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 34 },
     // sleutelmoment: Tessa kijkt te lang naar het briefje; de camera blijft bij haar gezicht
     { on: '…Dat doen oma', dt: 0.1, shot: 'close', target: 'tessa', dist: 1.3, side: -0.2, fov: 28 },
   ],
@@ -379,6 +385,8 @@ SPECS_AKTE2['M11.3'] = {
 SPECS_AKTE2['M11.5'] = {
   // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
   coverage: 'ots',
+  // CS-C13: het slotbeeld komt pas 1,6 s na de close op Tammo's laatste regel (anders zag het hoge slotbeeld zijn achterhoofd de halve regel)
+  closeGap: 1.6,
   cast: { klaas: { key: 'klaas', at: [3.2, 0.8], face: 185, anim: 'idle', gest: ['talk', 'point', 'hips'] } },
   props: {},
   open: [{ actor: 'tessa', face: 'actor:klaas' }, { actor: 'tammo', face: 'actor:klaas' }, { t: 0.2, actor: 'tessa', walk: [[1.0, -0.5]], speed: 0.7 }],
@@ -417,7 +425,8 @@ SPECS_AKTE2['M11.6'] = {
   ],
   shots: [
     { on: 'Je kijkt naar mij', dt: 0.3, shot: 'dolly', from: [1.8, -2.2, 1.0], to: [0.9, -1.2, 1.1], look: 'tessa@1.4', fov: 40 },
-    { on: 'Kijk naar de sterren', dt: 0.2, shot: 'cut', at: [-1.6, 1.8, 0.95], look: 'tammo@1.35', fov: 42 },
+    // CS-C15: Tessa zegt het, dus zij staat in het midden: laag van rechtsvoor, met de lucht erachter (het shot keek naar Tammo)
+    { on: 'Kijk naar de sterren', dt: 0.2, shot: 'cut', at: [1.6, -1.6, 0.95], look: 'tessa@1.35', fov: 42 },
   ],
   wide: { from: [-4.2, 3.6, 3.0], to: [-2.4, 2.8, 2.2], look: 'mid:tammo,tessa@1.1', fov: 50, until: 1 },
 };

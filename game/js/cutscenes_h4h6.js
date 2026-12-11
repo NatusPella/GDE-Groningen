@@ -212,6 +212,8 @@ S.K1 = {
 
 // --- N5 hoeve Zeldenrust: het erf op de dijk, Oom Hindrik aan het hek, de koe, Tante Aaltje bij haar auto met de map ZEKER ---
 S.N5 = {
+  // CS-R04: dichter op de spreker (34 naar 30 graden), zodat de ondertitel niet over een kwart van hem ligt
+  shotFix: [{ t: 'L15', shot: 'ots', from: 'tammo', target: 'hindrik', dist: 1.7, side: 0.55, fov: 30 }],
   // vaste plek op de kaart (WGS84 en de richting van de scène als wereldrichting in graden), gekozen en gecontroleerd door scripts/qa/scene_plek_zoeker.mjs
   place: { at: [53.39508, 6.54032], facing: 90 },
   coverage: 'ots',
@@ -353,6 +355,8 @@ S.J3 = {
 
 // --- N6 een dag op het water: Noordpolderzijl, Klaas met zijn hengels en een emmer, Tessa groen aan de reling ---
 S.N6 = {
+  // CS-R04: dichter op de spreker (34 naar 27 graden), zodat de ondertitel niet over een kwart van hem ligt
+  shotFix: [{ t: 'L4', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 27 }],
   // vaste plek op de kaart (WGS84 en de richting van de scène als wereldrichting in graden), gekozen en gecontroleerd door scripts/qa/scene_plek_zoeker.mjs
   place: { at: [53.4330, 6.5825], facing: 90 },
   coverage: 'ots',

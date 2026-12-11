@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'game', 'js', 'scenariolevels.js');
 const MAPPEN = ['game/audio/scenario', 'game/audio/voetbal', 'game/audio/theme'];
+// G-Music-nummers die scenario.js ook als scenariomuziek speelt (chase_vlucht, muzieklijst C53)
+const LOSSE = ['game/audio/gmusic/Geen_stoplicht_houdt_ons_tegen.mp3'];
 const write = process.argv.includes('--write');
 
 function measure(file) {
@@ -29,6 +31,11 @@ for (const m of MAPPEN) for (const f of fs.readdirSync(path.join(ROOT, m)).filte
   const r = measure(path.join(ROOT, m, f));
   if (!r) { console.log('niet gemeten (ffmpeg?):', f); process.exit(1); }
   gemeten[f] = r;
+}
+for (const p of LOSSE) {
+  const r = measure(path.join(ROOT, p));
+  if (!r) { console.log('niet gemeten (ffmpeg?):', p); process.exit(1); }
+  gemeten[path.basename(p)] = r;
 }
 if (write) {
   const rijen = Object.entries(gemeten).map(([f, r]) => `  '${f}': { lufs: ${r.lufs}, peak: ${r.peak} },`).join('\n');

@@ -18,6 +18,8 @@ const kaartje = (text, at = 1.0, dur = 2.6) => ({ t: at, fx: 'naam', text, dur }
 
 // --- d10x-tjeerd: voor het portiek van de flat, de dienstauto met een open deur en een thermosfles ---
 S['d10x-tjeerd'] = {
+  // CS-R04: dichter op de spreker (34 naar 30 graden), zodat de ondertitel niet over een kwart van hem ligt
+  shotFix: [{ t: 'L7', shot: 'ots', from: 'tessa', target: 'tjeerd', dist: 1.7, side: -0.55, fov: 30 }],
   noEnd: true,
   place: { at: FLAT_AT, facing: FLAT_FACING }, // de ene flatplek (flat_location.js)
   coverage: 'ots',

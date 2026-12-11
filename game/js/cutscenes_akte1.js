@@ -691,6 +691,14 @@ const CAMS = {
   close: (side, toward) => ({ shot: 'dolly', from: toward ? [3.4, side * 0.6, 1.6] : [-0.4, side * 1.6, 1.6], to: toward ? [2.6, side * 0.4, 1.62] : [0.4, side * 1.3, 1.62], look: 'speaker', fov: 25 }),
 };
 
+// A gesture that contradicts the speaker's own line (a nod on "Nee", a head shake on "Ja", CS-V04) becomes the matching one.
+const NO_LINE = /^\s*(nee|nooit|niet)\b/i, YES_LINE = /^\s*(ja|zeker|natuurlijk|prima)\b/i;
+export function gestureForText(anim, text) {
+  if (anim === 'nod' && NO_LINE.test(text || '')) return 'shake';
+  if (anim === 'shake' && YES_LINE.test(text || '')) return 'nod';
+  return anim;
+}
+
 export function missionScene(key, lines, { looks = {}, spec: given = null } = {}) {
   const spec = given || SPECS[key] || MORE_SPECS[key];
   if (!spec || !lines || !lines.length) return null;
@@ -731,7 +739,7 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     gi[me] = gi[me] || 0;
     let anim = g[gi[me]++ % g.length];
     if (l.text.length < 22 && anim !== 'talk') anim = 'talk';
-    cues.push({ t: tspec(i), actor: me, anim });
+    cues.push({ t: tspec(i), actor: me, anim: gestureForText(anim, l.text) });
     // #1146 (R-21): the speaker turns to the one he answers (the last other speaker), so nobody talks with his back to the listener
     const answers = lines.slice(0, i).reverse().map((q) => speakerActor(q.speaker)).find((a) => a && a !== me) || lines.slice(i + 1).map((q) => speakerActor(q.speaker)).find((a) => a && a !== me);
     // spec.earlyTurn (s): listeners turn to the next speaker that long before his line, so the over-the-shoulder camera (which stands behind
@@ -746,6 +754,8 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
   });
   for (const b of beats) {
     const { on, dt, idx, ...cue } = b;
+    // CS-V04: the speaker never nods on his own "Nee" (or shakes his head on his own "Ja")
+    if (idx != null && lines[idx] && cue.actor && cue.actor === speakerActor(lines[idx].speaker)) cue.anim = gestureForText(cue.anim, lines[idx].text);
     cues.push({ t: idx == null ? 'end' : tspec(idx, dt || 0), ...cue });
   }
 

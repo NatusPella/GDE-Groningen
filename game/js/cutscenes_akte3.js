@@ -106,9 +106,10 @@ S['M14.intro'] = {
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); Jelle aan de dijk in de ochtend
   coverage: 'ots',
   // integratie 0.66: na 'Ik rij' loopt Tammo weg en draait de as; de laatste twee regels van de kant van het openingsbeeld
+  // CS-C13 (G6): op L11 een close van voren; de cut vanaf [-3,0; 4,6] zag Tammo op zijn achterhoofd terwijl hij wegliep
   shotFix: [
     { t: 'L10', shot: 'cut', at: [-4.2, 3.8, 2.9], look: 'mid:tammo,tessa@1.3', fov: 44 },
-    { t: 'L11', shot: 'cut', at: [-3.0, 4.6, 2.4], look: 'tammo@1.4', fov: 36 },
+    { t: 'L11', shot: 'close', target: 'tammo', dist: 1.6, side: 0.3, fov: 32 },
   ],
   light: 'ochtend',
   cast: {
@@ -125,7 +126,8 @@ S['M14.intro'] = {
     { on: 'Famke koopt haar eigen', actor: 'tessa', anim: 'hips' },
     { on: 'Dat neem ik je kwalijk', actor: 'tammo', anim: 'point' },
     { on: 'Dat was een hele zin', actor: 'tessa', anim: 'laugh' },
-    { on: 'Eerste aan de sluis wint', actor: 'tessa', face: 'prop:escapade' },
+    // CS-V05: ze zegt het tegen Tammo en draait zich pas na haar regel naar de auto
+    { on: 'Eerste aan de sluis wint', dt: 2.5, actor: 'tessa', face: 'prop:escapade' },
     { on: 'Ik rij', actor: 'tammo', face: 'prop:escapade' },
     { on: 'Ik rij', dt: 0.5, actor: 'tammo', walk: [[-1.4, 0.2]], speed: 1.4 },
     { on: 'Daar heb ik niks aan', actor: 'tammo', anim: 'shrug' },
@@ -185,7 +187,8 @@ S['M15.intro'] = {
 // AAA akte 3: tien kermisgangers staan langs de strook om het vliegtuig te zien landen
 S['M15.outro'] = {
   // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
-  shotFix: [
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L1', shot: 'close', target: 'jelle', dist: 1.6, side: 0.3, fov: 32 },
     { t: 'L9', shot: 'cut', at: [1.11, 1.25, 1.55], look: 'speaker', fov: 38 },
     { t: 'L14', shot: 'cut', at: [2.06, 1.8, 1.55], look: 'speaker', fov: 38 },
     { t: 'L22', shot: 'cut', at: [3.46, 1.74, 1.6], look: 'speaker', fov: 30 },
@@ -235,7 +238,8 @@ S['M15.outro'] = {
     { on: 'Eén couplet', dt: 0.3, fx: 'sfx', kind: 'flap' },
     { on: 'Ik heb niks gezegd', dt: -0.8, fx: 'sfx', kind: 'splat' },
   ],
-  shots: [],
+  // CS-C15: de eerste regel krijgt een eigen beeld op de spreker (het openingsbeeld keek naar iemand anders)
+  shots: [{ on: 'Is dit waar? Jelle koopt', shot: 'close', target: 'jurylid1', dist: 1.6, side: -0.3, fov: 32 }],
   wide: { from: [-4.6, 4.6, 3.1], to: [-2.6, 3.2, 2.3], look: 'mid:roelfien,tessa@1', fov: 48, until: 1 },
 };
 

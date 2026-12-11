@@ -1,7 +1,7 @@
 // Scenario music: priorities, debounce and which activity counts for this player.
 import assert from 'node:assert/strict';
 import { existsSync, statSync, readFileSync } from 'node:fs';
-import { createScenarioDirector, activityMusicKey, registerMusicProbe, loopPoints } from '../game/js/scenariomusic.js';
+import { createScenarioDirector, activityMusicKey, registerMusicProbe, loopPoints, chaseMusicKey, CHASE_FLIGHT_STARS } from '../game/js/scenariomusic.js';
 
 const run = (d, secs, st, dt = 0.1) => { let r = null; for (let t = 0; t < secs; t += dt) r = d.update(dt, st); return r; };
 
@@ -199,4 +199,21 @@ console.log('scenariomusic_test: ok');
   titel = false;
   assert.equal(activityMusicKey(w), null, 'daarna weer de radio');
   console.log('scenariomusic_test: slot ok');
+}
+
+// muzieklijst C53 (G6, #1460): een zware achtervolging is de vlucht uit de stad, met het eigen nummer; de rest houdt de chase-loop
+{
+  assert.equal(CHASE_FLIGHT_STARS, 3);
+  assert.equal(chaseMusicKey('chase', 1), 'chase');
+  assert.equal(chaseMusicKey('chase', 2), 'chase');
+  assert.equal(chaseMusicKey('chase', 3), 'chase_vlucht');
+  assert.equal(chaseMusicKey('chase', 5), 'chase_vlucht');
+  assert.equal(chaseMusicKey('race', 5), 'race', 'een race blijft een race');
+  assert.equal(chaseMusicKey(null, 4), null, 'geen achtervolging, geen vlucht');
+  const src = readFileSync(new URL('../game/js/audio/scenario.js', import.meta.url), 'utf8');
+  const m = /chase_vlucht: '\.\/audio\/(gmusic\/[\w.-]+\.mp3)'/.exec(src);
+  assert.ok(m, 'scenario.js heeft de sleutel chase_vlucht');
+  assert.ok(existsSync(new URL('../game/' + 'audio/' + m[1], import.meta.url)), 'het vluchtnummer staat op schijf');
+  assert.ok(/chaseMusicKey\(scenarioDirector\.update\(/.test(src), 'scenario.js gebruikt chaseMusicKey');
+  console.log('scenariomusic_test: vlucht ok');
 }

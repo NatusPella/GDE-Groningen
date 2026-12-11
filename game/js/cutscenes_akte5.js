@@ -42,7 +42,8 @@ S.F1 = {
     { on: 'Met deze aanhanger', actor: 'tammo', anim: 'look' },
     { on: 'Met zo', dt: 1.2, actor: 'tessa', anim: 'phone' },
   ],
-  shots: [CLOSE('Dit tekende ik', 'tessa'), CLOSE('Naar de motor', 'tammo', { dist: 1.1 }), CLOSE('Een snackwagen', 'tessa', { dist: 1.15, fov: 26 })],
+  // CS-C15: de eerste regel krijgt een eigen beeld op de spreker (het openingsbeeld keek naar iemand anders)
+  shots: [{ on: 'Tessa. We moeten naar Tinus', shot: 'close', target: 'tammo', dist: 1.6, side: 0.3, fov: 32 }, CLOSE('Dit tekende ik', 'tessa'), CLOSE('Naar de motor', 'tammo', { dist: 1.1 }), CLOSE('Een snackwagen', 'tessa', { dist: 1.15, fov: 26 })],
   // de opening van de voorkant: Tammo loopt naar haar toe en niet van de camera weg
   wide: WIDE([3.2, 4.6, 2.4], [2.6, 3.6, 2.0], 'mid:tammo,tessa@1.2'),
 };
@@ -54,7 +55,8 @@ S.F2 = {
   // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
   shotFix: [
     { t: 'L2', shot: 'dolly', from: [4.1, 1.46, 1.5], to: [4.26, 0.19, 1.55], look: 'speaker', fov: 34 },
-    { t: 'L8+0.2', shot: 'dolly', from: [4.8, -2.6, 1.5], to: [3.6, -2, 1.55], look: 'mid:tammo,tessa@1.35', fov: 36 },
+    // CS-C13: Tessa leunt en praat naar Tammo; van voren over zijn schouder (de dolly zag haar rug)
+    { t: 'L8+0.2', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.7, side: 1.0, fov: 42 },
     { t: 'L13+1', shot: 'dolly', from: [3.7, 1.8, 2.3], to: [2, 1.62, 3.2], look: 'mid:tammo,tessa@1.2', fov: 50 },
   ],
   duo: { tammo: { at: [3.8, 2.3], face: 200, anim: 'idle' }, tessa: { at: [2.3, -1.4], face: 0, anim: 'idle' } },
@@ -116,6 +118,8 @@ S.F3 = {
 
 // --- F4 Foar mem, achteraan de rij: Jelle zonder limo achteraan, Mem aan zijn arm; de doorslag is zijn oma ---
 S.F4 = {
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L9', shot: 'cut', at: [4.1, -0.7, 1.6], look: 'jelle@1.55', fov: 34 }],
   duo: { tammo: { at: [5.2, -1.3], face: 90, anim: 'idle' }, tessa: { at: [5.2, -0.1], face: 90, anim: 'idle' } },
   cast: {
     ...queue(5, 4.6, 0.7, 0.6),
@@ -144,7 +148,7 @@ S.F4 = {
     { on: 'Een euro vijftig', actor: 'tessa', anim: 'point' },
     { on: '...Ik heb nog nooit', actor: 'jelle', anim: 'shrug' },
   ],
-  shots: [CLOSE('Ik heb ook geen vergunning', 'tammo', { dist: 1.3 }), CLOSE('Ik zei niet mogen', 'mem', { dist: 1.3 }), CLOSE('Een euro vijftig', 'tessa', { dist: 1.25 })],
+  shots: [CLOSE('Ik heb ook geen vergunning', 'tammo', { dist: 1.3 }), CLOSE('Ik zei niet mogen', 'mem', { dist: 1.3 }), CLOSE('Een euro vijftig', 'tessa', { dist: 1.25, dt: 0 })] /* CS-R03: de snee op het begin van Tessa's regel */,
   crowd: { shape: 'line', pts: [[12, -8], [12, 10]], count: 12, side: 3, spread: 2.5, seed: 2130, key: 'cut:slot4' },
   wide: { from: [-0.4, 1.4, 2.8], to: [1.0, 0.8, 2.4], look: 'mid:tessa,jelle@1.3', fov: 62, until: 1 },
 };
