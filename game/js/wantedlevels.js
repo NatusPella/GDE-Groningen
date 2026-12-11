@@ -1,5 +1,5 @@
-import { policeEscapeFactor, scaleUnits } from './difficulty.js'; // #1169: moeilijkheid per save
-import { policeTuning, nightDensity } from './police/pursuitrules.js'; // G40: zoekcirkel per moeilijkheid
+import { policeEscapeFactor, policeRoadblockChoice, scaleUnits } from './difficulty.js'; // #1169: moeilijkheid per save
+import { policeTuning, nightDensity } from './police/pursuitrules.js'; // G40: zoekcirkel, getuigen en afsnijden per moeilijkheid
 // Wanted per star level (#43), pure data and rules. police.js reads the
 // search area, the cooldown and the units from here, so the five levels feel
 // different without scattering numbers over the chase code.
@@ -25,6 +25,20 @@ export const loseAfterOf = (lvl) => lvl.loseAfter * policeEscapeFactor();
 export const cooldownOf = (lvl) => lvl.cooldown * policeEscapeFactor();
 // G40: de begincirkel van het zoeken volgt de moeilijkheid (Ontspannen kleiner, Pittig groter; Standaard de tabel).
 export const searchRadiusOf = (lvl) => lvl.searchRadius * policeTuning().searchRadius;
+
+// 11-12 (besluit eigenaar): wegversperringen volgen Moeilijkheid > Wegversperringen. 'gewoon' (Normaal) is de tabel hierboven: vanaf drie
+// sterren. 'minder' (Ontspannen): pas bij vier sterren en minder vaak. 'meer' (Pittig): al bij twee sterren (met een eigen, rustiger ritme)
+// en vaker. Geeft null (geen versperring) of { every, life } in seconden. Puur, zodat wegversperring_test het per keuze toetst.
+const ROADBLOCK_PLAN = Object.freeze({ minder: { from: 4, every: 1.4 }, gewoon: { from: 3, every: 1 }, meer: { from: 2, every: 0.75 } });
+const LOW_STAR_ROADBLOCK = Object.freeze({ every: 26, life: 40 });
+export function roadblockPlan(stars, choice = policeRoadblockChoice()) {
+  const plan = ROADBLOCK_PLAN[choice] || ROADBLOCK_PLAN.gewoon;
+  const n = Number.isFinite(stars) ? Math.floor(stars) : 0;
+  if (n < plan.from) return null;
+  const lvl = levelOf(n);
+  const base = lvl.roadblockEvery > 0 ? { every: lvl.roadblockEvery, life: lvl.roadblockLife } : LOW_STAR_ROADBLOCK;
+  return { every: base.every * plan.every, life: base.life };
+}
 
 export function levelOf(stars) {
   const n = Math.max(1, Math.min(5, Math.floor(stars) || 1));

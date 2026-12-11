@@ -408,7 +408,7 @@ function slaapNu(w, h, uur, bericht) {
       w.health = 100;
       clearDrunk(w);
       recordStat(w, 'slept');
-      saveGame(w, { toast: true });
+      saveGame(w, { toast: true, autoPunt: true }); // 11-12: zoals thuis: een nieuwe automatische save
       w.addMessage(bericht, 4, { kind: 'tip' });
     } catch (e) { console.error('safehuis', e); } finally {
       setTimeout(() => { respawnFade(0, 420); bezig = false; }, 120); // also after the early return of a load in between

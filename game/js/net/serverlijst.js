@@ -162,7 +162,7 @@ const PUB_RE = /^[A-Za-z0-9_-]{86,88}$/;
 // Het niveau van de wereld (#1169): een OPTIONEEL veld `d` in de aankondiging en in het welkom. Het staat bewust niet in de somcontrole:
 // een oude client rekent die over de oude velden en negeert `d`, een nieuwe client zonder `d` toont niets. Alleen een van deze drie
 // woorden komt door; geen IP-adres, geen naam, geen persoonsgegeven. De labels zijn dezelfde als DIFFICULTY in difficulty.js (test).
-export const NIVEAU_LABEL = Object.freeze({ ontspannen: 'Ontspannen', standaard: 'Standaard', uitdagend: 'Uitdagend' });
+export const NIVEAU_LABEL = Object.freeze({ ontspannen: 'Ontspannen', standaard: 'Normaal', uitdagend: 'Pittig' });
 export const schoonNiveau = (x) => (typeof x === 'string' && Object.prototype.hasOwnProperty.call(NIVEAU_LABEL, x) ? x : null);
 export const wereldTekst = (niveau) => (schoonNiveau(niveau) ? `Wereld: ${NIVEAU_LABEL[niveau]}` : '');
 const som = (a) => crc16(`${a.v}|${a.n}|${a.s}|${a.m}|${a.g}|${a.p}|${a.i}|${a.h}|${a.t}`);

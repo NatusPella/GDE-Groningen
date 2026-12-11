@@ -4,7 +4,7 @@
 //  2. kwijtraken: een ander voertuig buiten het zicht kost een ster (eenmaal per voertuig, met een afkoeltijd);
 //  3. flauwgevallen: de ziekenhuisrekening (een deel van je contant geld), opgepakt: de boete;
 //  4. 's nachts iets meer politie;
-//  5. moeilijkheid: Ontspannen makkelijker ontsnappen, Pittig eerder wegversperringen (difficulty.js, G37 hernoemt de standen).
+//  5. moeilijkheid: Ontspannen makkelijker ontsnappen, Pittig eerder wegversperringen (difficulty.js en de optie Wegversperringen van G37).
 // Puur: geen spelwereld, geen opslag.
 //   node scripts/pursuitrules_test.mjs
 const BLOCKED = new Set(['gde-save-v1', 'gde-settings', 'gde-prestaties-v1']);
@@ -16,7 +16,7 @@ globalThis.localStorage = {
 };
 
 const R = await import('../game/js/police/pursuitrules.js');
-const { levelOf, policeDensity, policeSpawnAllowed, searchRadiusOf, markSeen, stepUnseen } = await import('../game/js/wantedlevels.js');
+const { roadblockPlan, levelOf, policeDensity, policeSpawnAllowed, searchRadiusOf, markSeen, stepUnseen } = await import('../game/js/wantedlevels.js');
 const { setActiveLevel, getDifficultyLevel } = await import('../game/js/difficulty.js');
 const { reportCrime, STAR_HEAT } = await import('../game/js/crime.js');
 const { vehicleSwapDrops, SWAP_COOLDOWN } = await import('../game/js/signalement.js');
@@ -32,23 +32,20 @@ ok('Standaard is de standaard', getDifficultyLevel() === 'standaard' && R.police
 ok('G37-namen: normaal = standaard, pittig = uitdagend', R.policeTuning('normaal') === R.policeTuning('standaard') && R.policeTuning('pittig') === R.policeTuning('uitdagend'));
 ok('onbekende stand valt terug op standaard', R.policeTuning('kapot') === R.POLICE_TUNING.standaard);
 const ont = R.policeTuning('ontspannen'), std = R.policeTuning('standaard'), pit = R.policeTuning('pittig');
-ok('Pittig: wegversperringen eerder dan Standaard, Ontspannen later', pit.roadblockFrom < std.roadblockFrom && std.roadblockFrom < ont.roadblockFrom);
+ok('Ontspannen: afsnijden later dan Standaard', ont.cutoffFrom > std.cutoffFrom && pit.cutoffFrom <= std.cutoffFrom);
 ok('Ontspannen: kleinere zoekcirkel, Pittig groter', ont.searchRadius < 1 && std.searchRadius === 1 && pit.searchRadius > 1);
 setActiveLevel('ontspannen');
 ok('de actieve stand stuurt de tuning', R.policeTuning() === ont && near(searchRadiusOf(levelOf(3)), levelOf(3).searchRadius * ont.searchRadius));
 setActiveLevel('standaard');
 ok('Standaard: zoekcirkel is de tabel', searchRadiusOf(levelOf(3)) === levelOf(3).searchRadius);
 
-// --- wegversperringen per stand -----------------------------------------------------------------------------------------------
-ok('Standaard: geen versperring bij 2 sterren', R.roadblockPlan(2, levelOf, std) === null);
-ok('Standaard: versperring vanaf 3 sterren met de tijden van de tabel', JSON.stringify(R.roadblockPlan(3, levelOf, std)) === JSON.stringify({ every: 22, life: 45, spikes: false }));
-const p2 = R.roadblockPlan(2, levelOf, pit);
-ok('Pittig: versperring al bij 2 sterren', !!p2 && p2.every > 0 && p2.life > 0 && p2.spikes === false, JSON.stringify(p2));
-ok('Pittig: vaker dan Standaard', R.roadblockPlan(3, levelOf, pit).every < R.roadblockPlan(3, levelOf, std).every);
-ok('Ontspannen: pas vanaf 4 sterren', R.roadblockPlan(3, levelOf, ont) === null && !!R.roadblockPlan(4, levelOf, ont));
-ok('vanaf 4 sterren spijkermatten', R.roadblockPlan(4, levelOf, std).spikes && R.roadblockPlan(5, levelOf, std).spikes);
-ok('zonder sterren nooit een versperring', R.roadblockPlan(0, levelOf, pit) === null);
-
+// --- wegversperringen: de optie van G37 (Moeilijkheid > Wegversperringen), gevolgd door de niveaus ----------------------------
+for (const [lvl, vanaf] of [['ontspannen', 4], ['standaard', 3], ['uitdagend', 2]]) {
+  setActiveLevel(lvl);
+  ok(`${lvl}: versperringen vanaf ${vanaf} sterren`, roadblockPlan(vanaf - 1) === null && !!roadblockPlan(vanaf), JSON.stringify(roadblockPlan(vanaf)));
+}
+setActiveLevel('standaard');
+ok('zonder sterren nooit een versperring', roadblockPlan(0, 'meer') === null);
 // --- 4. de nacht -------------------------------------------------------------------------------------------------------------
 for (let s = 1; s <= 5; s++) {
   const dag = policeDensity(s), nacht = policeDensity(s, { night: true });

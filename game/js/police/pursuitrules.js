@@ -1,41 +1,31 @@
 // G40 (kwaliteitsronde 0.70, besluiten eigenaar 11-12): wanneer de politie komt en hoe lastig het is om haar kwijt te raken.
 // Niet te snel politie achter je aan (een getuige moet het echt zien), maar als ze komt is ontsnappen werk: de zoekcirkel,
-// wegversperringen bij hogere niveaus (eerder op Pittig, later op Ontspannen), eenheden die vooruitkijken en afsnijden, en
+// wegversperringen bij hogere niveaus (G37: Moeilijkheid > Wegversperringen), eenheden die vooruitkijken en afsnijden, en
 // 's nachts iets meer politie. police.js, pedestrians.js en crime.js lezen de getallen hier.
 // Puur: geen three.js, geen DOM, geen netwerk; getest in scripts/pursuitrules_test.mjs.
 //
-// Afhankelijkheid (G37, moeilijkheid per save): de stand komt uit difficulty.js getDifficultyLevel(). Vandaag heten de standen
-// 'ontspannen', 'standaard' en 'uitdagend'; G37 noemt ze Ontspannen, Normaal en Pittig. Beide namen staan in LEVEL_ALIAS, dus een
-// hernoeming van de sleutels breekt hier niets. Politie kwijtraken (opt policeEscape) en Politiemacht (policeUnits) blijven in
-// wantedlevels.js; dit bestand voegt alleen toe wat die twee opties niet dekken.
+// Afhankelijkheid (G37, moeilijkheid per save): de stand komt uit difficulty.js getDifficultyLevel(). De sleutels zijn 'ontspannen',
+// 'standaard' en 'uitdagend' (de speler leest Ontspannen, Normaal en Pittig); de spelernamen staan ook in LEVEL_ALIAS, zodat een
+// hernoeming van de sleutels hier niets breekt. Wat G37 als eigen optie heeft, blijft daar: Politie kwijtraken (policeEscape),
+// Politiemacht (policeUnits) en Wegversperringen (policeRoadblocks, wantedlevels.js roadblockPlan). Dit bestand voegt alleen toe wat
+// die opties niet dekken en volgt daarvoor het niveau: de zoekcirkel, hoe ver getuigen kijken en vanaf wanneer er wordt afgesneden.
 import { getDifficultyLevel } from '../difficulty.js';
 import { isNightAtHour } from '../sunrules.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 // --- moeilijkheid -----------------------------------------------------------------------------------------------------------
-// roadblockFrom: vanaf hoeveel sterren er wegversperringen komen; roadblockEvery: factor op de tijd tussen twee versperringen;
 // searchRadius: factor op de begincirkel van het zoeken; witnessRange: factor op hoe ver een getuige kijkt; cutoffFrom: vanaf
 // hoeveel sterren een deel van de wagens je probeert af te snijden.
 export const POLICE_TUNING = Object.freeze({
-  ontspannen: Object.freeze({ roadblockFrom: 4, roadblockEvery: 1.25, searchRadius: 0.85, witnessRange: 0.85, cutoffFrom: 3 }),
-  standaard: Object.freeze({ roadblockFrom: 3, roadblockEvery: 1, searchRadius: 1, witnessRange: 1, cutoffFrom: 2 }),
-  pittig: Object.freeze({ roadblockFrom: 2, roadblockEvery: 0.8, searchRadius: 1.15, witnessRange: 1.1, cutoffFrom: 2 }),
+  ontspannen: Object.freeze({ searchRadius: 0.85, witnessRange: 0.85, cutoffFrom: 3 }),
+  standaard: Object.freeze({ searchRadius: 1, witnessRange: 1, cutoffFrom: 2 }),
+  pittig: Object.freeze({ searchRadius: 1.15, witnessRange: 1.1, cutoffFrom: 2 }),
 });
 export const LEVEL_ALIAS = Object.freeze({ ontspannen: 'ontspannen', standaard: 'standaard', normaal: 'standaard', uitdagend: 'pittig', pittig: 'pittig' });
 
 export function policeTuning(level = getDifficultyLevel()) {
   return POLICE_TUNING[LEVEL_ALIAS[level] || 'standaard'];
-}
-
-// --- wegversperringen -------------------------------------------------------------------------------------------------------
-// Het plan van een versperring bij dit niveau, of null. rowOf: wantedlevels.js levelOf. Onder drie sterren heeft de tabel geen
-// versperring; op Pittig komt die er vanaf twee sterren met de tijden van drie sterren.
-export function roadblockPlan(stars, rowOf, tuning = policeTuning()) {
-  const n = Math.floor(stars) || 0;
-  if (n < 1 || n < tuning.roadblockFrom) return null;
-  const row = rowOf(n), base = row.roadblockEvery > 0 ? row : rowOf(3);
-  return { every: base.roadblockEvery * tuning.roadblockEvery, life: base.roadblockLife, spikes: !!row.spikes };
 }
 
 // --- de nacht ---------------------------------------------------------------------------------------------------------------
