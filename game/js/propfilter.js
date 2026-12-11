@@ -76,6 +76,23 @@ export function waterDistance(map, x, y, reach = 60) {
   return best;
 }
 
+// Staat (x, y) in water? Hetzelfde als waterDistance(map, x, y, reach) === 0, maar zonder de afstand tot elke oever uit te
+// rekenen en zonder de twee zoekresultaten samen te voegen: een boom of een steekpunt in een vrije plek kost zo alleen
+// de bbox-toets (codereview 21-11 N3, #1068).
+export function inWaterAt(map, x, y, reach = 0.5) {
+  if (!map || !map.waterNear) return false;
+  const hit = (list) => {
+    for (const w of list) {
+      if (!w.pts || w.pts.length < 3) continue;
+      const q = w.bounds || (w.bounds = polygonBounds(w.pts));
+      if (x < q[0] || x > q[2] || y < q[1] || y > q[3]) continue;
+      if (pointInPolygon(x, y, w.pts) || distToOutline(w.pts, x, y) === 0) return true; // (precies op de oever telt als water, zoals in waterDistance)
+    }
+    return false;
+  };
+  return hit(map.waterNear(x, y, reach)) || (map.flatWaterNear ? hit(map.flatWaterNear(x, y, reach)) : false);
+}
+
 // Het perronkit is een plaat van 0,9 m hoog op maaiveld, tot 220 m lang (streekplekken.js). (1) Waar de kaart een echt perron heeft (de
 // stationsperrons van de stad, de landhaltes van stationtravel.js) is het kit een dubbel: bij Groningen Noord lag de plaat onder het hoge
 // perron over de Kastanjelaan als een drempel van 0,9 m (#1346). (2) Een lange plaat die over een weg op maaiveld loopt, valt weg: alleen
@@ -185,14 +202,23 @@ export function stationFit(map, item, len = 32, wid = 12) {
   let pick = null;
   for (const shift of [0, -12, 12, -24, 24, -36, 36, -48, 48, -64, 64]) for (const extra of [0, 4, 8, 14]) for (const s of [-1, 1]) {
     const off = off0 + extra;
+    // codereview 21-11 N2 (#1068): 11 x 4 x 2 kandidaten met elk ca. 45 steekpunten en vier rastervragen per punt. De kosten
+    // zijn hits * 10 + base; zodra die de beste tot nu toe niet meer kan verslaan, telt deze kandidaat niet verder (een vrije
+    // plek naast het spoor beslist het zo meteen). De gekozen plek blijft precies dezelfde.
+    const base = Math.abs(shift) * 0.05 + extra * 0.1;
+    if (pick && base >= pick.cost) continue;
     const cx = best.x + tx * shift + s * nx * off, cy = best.y + ty * shift + s * ny * off, a = s < 0 ? a0 : a0 + Math.PI;
     const c = Math.cos(a), sn = Math.sin(a);
-    let hits = 0;
-    for (let u = -len / 2; u <= len / 2; u += 4) for (let v = -wid / 2; v <= wid / 2; v += 3) {
+    let hits = 0, lost = false;
+    for (let u = -len / 2; u <= len / 2 && !lost; u += 4) for (let v = -wid / 2; v <= wid / 2; v += 3) {
       const x = cx + u * c - v * sn, y = cy + u * sn + v * c;
-      if (nearRailAt(map, x, y, 2.4) || onGroundRoad(map, x, y, 0.3) || inBuildingAt(map, x, y, 0.2) || waterDistance(map, x, y, 1) === 0) hits++;
+      if (nearRailAt(map, x, y, 2.4) || onGroundRoad(map, x, y, 0.3) || inBuildingAt(map, x, y, 0.2) || inWaterAt(map, x, y, 1)) {
+        hits++;
+        if (pick && hits * 10 + base >= pick.cost) { lost = true; break; }
+      }
     }
-    const cost = hits * 10 + Math.abs(shift) * 0.05 + extra * 0.1;
+    if (lost) continue;
+    const cost = hits * 10 + base;
     if (!pick || cost < pick.cost) pick = { cost, x: cx, y: cy, angle: a };
   }
   return pick && { x: pick.x, y: pick.y, len, wid, angle: pick.angle };

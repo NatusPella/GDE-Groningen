@@ -161,6 +161,7 @@ import { applyWorldGrade } from './worldgrade3d.js'; // wereldkleur (21-11): sat
 import { createPostFX, setSpeedStreak } from './postfx3d.js';
 import { streakAmount } from './landfeel.js';
 import { noteGfxEvent, watchContext, gpuRamp } from './blackframe.js';
+import { watchDevicePixelRatio } from './dprwatch.js';
 import { spawnExplosionFx, setFxCamera } from './fx3d.js';
 import { litFraction, moonPhase, STAR_SHARE, foliageGlow } from './nightrules.js';
 import { qualityLook, SKYLINE_FOG, sunGlow } from './weatherlook.js';
@@ -1150,6 +1151,8 @@ export function init3D(map) {
   onSettingsChange(applyViewSettings);
   resize3D();
   window.addEventListener('resize', resize3D);
+  // #1459: een ander beeldscherm heeft een andere devicePixelRatio, ook zonder resize (1080p op 100 % en 4K op 200 %)
+  watchDevicePixelRatio(window, (dpr) => { noteGfxEvent(`beeldscherm dpr ${dpr}`); followDisplayRatio(); });
   window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
 }
 
@@ -1332,6 +1335,20 @@ export function resize3D() {
   // (draaien, adresbalk): anders is de projectie één beeld lang onbruikbaar (#463)
   cam.aspect = cameraAspect(innerWidth, innerHeight, cam.aspect);
   cam.updateProjectionMatrix();
+  followDisplayRatio();
+  sizeDirty = true;
+}
+
+// #1459: de renderschaal hangt af van devicePixelRatio, en die verandert als het venster naar een ander scherm gaat.
+// Alleen bij de start en in Instellingen uitrekenen liet een spel dat op 150 % begon op een scherm van 100 % 2,25x
+// zoveel pixels tekenen (en andersom wazig).
+function followDisplayRatio() {
+  if (!renderer) return;
+  const st = getSettings();
+  const ratio = renderPixelRatio(st, QUALITY_PRESETS[st.quality] || QUALITY_PRESETS.hoog);
+  if (ratio === wantRatio) return;
+  noteGfxEvent(`renderschaal ${wantRatio.toFixed(2)}->${ratio.toFixed(2)} (scherm)`);
+  wantRatio = ratio;
   sizeDirty = true;
 }
 

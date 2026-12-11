@@ -483,11 +483,39 @@ results.routes.soak = await safe('soak', async () => {
     return id;
   };
   window.clearTimeout = function (id) { if (timers.delete(id)) live.timers--; return oCT.call(window, id); };
+  // #1065 (PERF_DIAG=1): elke geometrie die tijdens de soak een attribuut krijgt, onthoudt waar hij gemaakt is; bij elke meting de levende, niet
+  // vrijgegeven geometrieen buiten de scene per maakplek (een cache die volloopt staat vlak, een lek blijft groeien op dezelfde plek)
+  const census = window.__perfDiag ? { refs: new Set(), sites: [] } : null;
+  if (census) {
+    const BG = sc.THREE.BufferGeometry.prototype, oSet = BG.setAttribute, oDisp = BG.dispose;
+    const site = () => (new Error().stack || '').split('\n').slice(3, 9).map((l) => l.trim().replace(/^at /, '').replace(/app:\/\/game\/js\//, '').replace(/\?[^:)]*/, '')).filter((l) => !/three\.module|vendor\//.test(l)).slice(0, 3).join(' < ');
+    BG.setAttribute = function (...a) { if (!this.__soakSite) { this.__soakSite = site(); census.refs.add(new WeakRef(this)); } return oSet.apply(this, a); };
+    BG.dispose = function (...a) { this.__soakGone = true; return oDisp.apply(this, a); };
+    // three (WebGLGeometries) hangt bij de eerste upload een dispose-luisteraar aan de geometrie: dat is wat renderer.info.memory.geometries telt
+    const oAddEv = BG.addEventListener;
+    BG.addEventListener = function (type, fn) { if (type === 'dispose') this.__soakGpu = true; return oAddEv.call(this, type, fn); };
+  }
+  let partStats = null;
+  try { const MB = await imp('models3d_buildings'); partStats = MB.partCacheStats || null; } catch (e) { partStats = null; }
   const samples = [], counts = { pause: 0, map: 0, mission: 0, missionFail: 0, coop: 0, coopFail: 0 };
   const take = (cycle) => {
     if (window.gc) { window.gc(); window.gc(); }
     const mats = new Set(); let nodes = 0;
-    sc.scene.traverse((o) => { nodes++; if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) mats.add(m); });
+    const geos = census ? new Set() : null;
+    sc.scene.traverse((o) => { nodes++; if (geos && o.geometry) geos.add(o.geometry); if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) mats.add(m); });
+    if (census) {
+      const by = new Map(), byGpu = new Map(); let alive = 0, outside = 0, gpu = 0;
+      for (const ref of census.refs) {
+        const g = ref.deref();
+        if (!g || g.__soakGone) { census.refs.delete(ref); continue; }
+        alive++;
+        if (geos.has(g)) continue;
+        outside++;
+        by.set(g.__soakSite, (by.get(g.__soakSite) || 0) + 1);
+        if (g.__soakGpu) { gpu++; byGpu.set(g.__soakSite, (byGpu.get(g.__soakSite) || 0) + 1); }
+      }
+      census.sites.push({ cycle, alive, outside, gpu, parts: partStats ? partStats() : null, top: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12), topGpu: [...byGpu.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12) });
+    }
     const st = map.store;
     samples.push({ cycle, tSec: Math.round(performance.now() / 1000), heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1e6).toFixed(1) : null, gc: !!window.gc, geometries: r.info.memory.geometries, textures: r.info.memory.textures,
       programs: r.info.programs.length, domNodes: document.getElementsByTagName('*').length, listeners: countListeners(), timers: live.timers, sceneNodes: nodes, materials: mats.size,
@@ -551,7 +579,7 @@ results.routes.soak = await safe('soak', async () => {
     trend[k] = { first: xs[0][1], last: xs[n - 1][1], slopePerMin: +slope.toFixed(3), pctPer10Min: xs[0][1] ? +(100 * slope * 10 / xs[0][1]).toFixed(2) : null };
   }
   const intervals = new Map(); for (const t of timers.values()) intervals.set(t.kind + ' ' + t.ms + ' ' + t.at, (intervals.get(t.kind + ' ' + t.ms + ' ' + t.at) || 0) + 1);
-  const out = { ...o, soakMin: MINUTES, counts, samples, trend, warm: WARM, liveTimersBy: [...intervals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15), listenersByType: [...byType.entries()].filter((q) => q[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 20) };
+  const out = { ...o, soakMin: MINUTES, counts, samples, trend, warm: WARM, census: census ? census.sites : null, liveTimersBy: [...intervals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15), listenersByType: [...byType.entries()].filter((q) => q[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 20) };
   ET.addEventListener = oAdd; ET.removeEventListener = oRem; window.setInterval = oSI; window.clearInterval = oCI; window.setTimeout = oST; window.clearTimeout = oCT;
   return out;
 });

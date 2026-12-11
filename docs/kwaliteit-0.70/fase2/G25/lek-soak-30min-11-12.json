@@ -1,0 +1,510 @@
+{
+ "duurMin": 30,
+ "machine": "belast (CPU 100% voor de run)",
+ "acties": {
+  "pause": 150,
+  "map": 150,
+  "mission": 30,
+  "missionFail": 0,
+  "coop": 30,
+  "coopFail": 0
+ },
+ "trend": {
+  "heapMB": {
+   "first": 1415.1,
+   "last": 1363.3,
+   "slopePerMin": -1.98,
+   "pctPer10Min": -1.4
+  },
+  "geometries": {
+   "first": 2899,
+   "last": 5151,
+   "slopePerMin": 77.003,
+   "pctPer10Min": 26.56
+  },
+  "textures": {
+   "first": 300,
+   "last": 340,
+   "slopePerMin": 1.332,
+   "pctPer10Min": 4.44
+  },
+  "programs": {
+   "first": 451,
+   "last": 463,
+   "slopePerMin": 0.287,
+   "pctPer10Min": 0.64
+  },
+  "domNodes": {
+   "first": 6667,
+   "last": 6715,
+   "slopePerMin": 0.803,
+   "pctPer10Min": 0.12
+  },
+  "listeners": {
+   "first": 10,
+   "last": 10,
+   "slopePerMin": 0.009,
+   "pctPer10Min": 0.88
+  },
+  "timers": {
+   "first": 2,
+   "last": 0,
+   "slopePerMin": -0.021,
+   "pctPer10Min": -10.67
+  },
+  "sceneNodes": {
+   "first": 8535,
+   "last": 8906,
+   "slopePerMin": -7.886,
+   "pctPer10Min": -0.92
+  },
+  "materials": {
+   "first": 1045,
+   "last": 1090,
+   "slopePerMin": -1.102,
+   "pctPer10Min": -1.05
+  },
+  "tiles": {
+   "first": 256,
+   "last": 17,
+   "slopePerMin": -10.223,
+   "pctPer10Min": -39.93
+  }
+ },
+ "metingen": [
+  {
+   "c": 1,
+   "heapMB": 1261.3,
+   "geo": 2241,
+   "tex": 241,
+   "scene": 10957,
+   "dom": 6555,
+   "lis": 8
+  },
+  {
+   "c": 2,
+   "heapMB": 1380.2,
+   "geo": 2773,
+   "tex": 304,
+   "scene": 10969,
+   "dom": 6648,
+   "lis": 9
+  },
+  {
+   "c": 3,
+   "heapMB": 1415.1,
+   "geo": 2899,
+   "tex": 300,
+   "scene": 8535,
+   "dom": 6667,
+   "lis": 10
+  },
+  {
+   "c": 4,
+   "heapMB": 1401.1,
+   "geo": 3088,
+   "tex": 299,
+   "scene": 8512,
+   "dom": 6704,
+   "lis": 10
+  },
+  {
+   "c": 5,
+   "heapMB": 1384.7,
+   "geo": 3324,
+   "tex": 298,
+   "scene": 8609,
+   "dom": 6711,
+   "lis": 9
+  },
+  {
+   "c": 6,
+   "heapMB": 1394.7,
+   "geo": 3449,
+   "tex": 298,
+   "scene": 8176,
+   "dom": 6703,
+   "lis": 11
+  },
+  {
+   "c": 7,
+   "heapMB": 1404.4,
+   "geo": 3539,
+   "tex": 314,
+   "scene": 9095,
+   "dom": 6695,
+   "lis": 9
+  },
+  {
+   "c": 8,
+   "heapMB": 1435.6,
+   "geo": 3710,
+   "tex": 315,
+   "scene": 9207,
+   "dom": 6712,
+   "lis": 10
+  },
+  {
+   "c": 9,
+   "heapMB": 1458.9,
+   "geo": 3754,
+   "tex": 309,
+   "scene": 8958,
+   "dom": 6711,
+   "lis": 10
+  },
+  {
+   "c": 10,
+   "heapMB": 1474.4,
+   "geo": 3868,
+   "tex": 310,
+   "scene": 8335,
+   "dom": 6729,
+   "lis": 10
+  },
+  {
+   "c": 11,
+   "heapMB": 1218,
+   "geo": 3968,
+   "tex": 307,
+   "scene": 8721,
+   "dom": 6705,
+   "lis": 10
+  },
+  {
+   "c": 12,
+   "heapMB": 1217,
+   "geo": 4095,
+   "tex": 310,
+   "scene": 9021,
+   "dom": 6713,
+   "lis": 9
+  },
+  {
+   "c": 13,
+   "heapMB": 1251.2,
+   "geo": 4260,
+   "tex": 325,
+   "scene": 9339,
+   "dom": 6705,
+   "lis": 10
+  },
+  {
+   "c": 14,
+   "heapMB": 1243.1,
+   "geo": 4345,
+   "tex": 314,
+   "scene": 9126,
+   "dom": 6715,
+   "lis": 10
+  },
+  {
+   "c": 15,
+   "heapMB": 1276,
+   "geo": 4484,
+   "tex": 319,
+   "scene": 9002,
+   "dom": 6707,
+   "lis": 9
+  },
+  {
+   "c": 16,
+   "heapMB": 1269.1,
+   "geo": 4526,
+   "tex": 324,
+   "scene": 9248,
+   "dom": 6710,
+   "lis": 10
+  },
+  {
+   "c": 17,
+   "heapMB": 1283.3,
+   "geo": 4514,
+   "tex": 320,
+   "scene": 9339,
+   "dom": 6696,
+   "lis": 9
+  },
+  {
+   "c": 18,
+   "heapMB": 1288.5,
+   "geo": 4486,
+   "tex": 329,
+   "scene": 9612,
+   "dom": 6700,
+   "lis": 10
+  },
+  {
+   "c": 19,
+   "heapMB": 1317.6,
+   "geo": 4628,
+   "tex": 316,
+   "scene": 8752,
+   "dom": 6737,
+   "lis": 10
+  },
+  {
+   "c": 20,
+   "heapMB": 1277.6,
+   "geo": 4601,
+   "tex": 318,
+   "scene": 9021,
+   "dom": 6728,
+   "lis": 10
+  },
+  {
+   "c": 21,
+   "heapMB": 1319,
+   "geo": 4750,
+   "tex": 323,
+   "scene": 8876,
+   "dom": 6721,
+   "lis": 10
+  },
+  {
+   "c": 22,
+   "heapMB": 1297,
+   "geo": 4833,
+   "tex": 326,
+   "scene": 8971,
+   "dom": 6722,
+   "lis": 10
+  },
+  {
+   "c": 23,
+   "heapMB": 1346.7,
+   "geo": 4913,
+   "tex": 342,
+   "scene": 9072,
+   "dom": 6721,
+   "lis": 10
+  },
+  {
+   "c": 24,
+   "heapMB": 1328.4,
+   "geo": 4966,
+   "tex": 330,
+   "scene": 8432,
+   "dom": 6721,
+   "lis": 10
+  },
+  {
+   "c": 25,
+   "heapMB": 1342.9,
+   "geo": 4924,
+   "tex": 322,
+   "scene": 8028,
+   "dom": 6716,
+   "lis": 10
+  },
+  {
+   "c": 26,
+   "heapMB": 1376.6,
+   "geo": 4975,
+   "tex": 329,
+   "scene": 8158,
+   "dom": 6712,
+   "lis": 10
+  },
+  {
+   "c": 27,
+   "heapMB": 1341.2,
+   "geo": 4980,
+   "tex": 335,
+   "scene": 8369,
+   "dom": 6717,
+   "lis": 10
+  },
+  {
+   "c": 28,
+   "heapMB": 1371.4,
+   "geo": 5039,
+   "tex": 330,
+   "scene": 8421,
+   "dom": 6717,
+   "lis": 10
+  },
+  {
+   "c": 29,
+   "heapMB": 1357.9,
+   "geo": 5091,
+   "tex": 332,
+   "scene": 8445,
+   "dom": 6715,
+   "lis": 10
+  },
+  {
+   "c": 30,
+   "heapMB": 1363.3,
+   "geo": 5151,
+   "tex": 340,
+   "scene": 8906,
+   "dom": 6715,
+   "lis": 10
+  }
+ ],
+ "gpuBuitenScene": [
+  {
+   "c": 1,
+   "n": 788
+  },
+  {
+   "c": 2,
+   "n": 936
+  },
+  {
+   "c": 3,
+   "n": 1238
+  },
+  {
+   "c": 4,
+   "n": 1355
+  },
+  {
+   "c": 5,
+   "n": 1510
+  },
+  {
+   "c": 6,
+   "n": 1593
+  },
+  {
+   "c": 7,
+   "n": 1643
+  },
+  {
+   "c": 8,
+   "n": 1769
+  },
+  {
+   "c": 9,
+   "n": 1786
+  },
+  {
+   "c": 10,
+   "n": 1898
+  },
+  {
+   "c": 11,
+   "n": 1934
+  },
+  {
+   "c": 12,
+   "n": 2001
+  },
+  {
+   "c": 13,
+   "n": 2048
+  },
+  {
+   "c": 14,
+   "n": 2122
+  },
+  {
+   "c": 15,
+   "n": 2173
+  },
+  {
+   "c": 16,
+   "n": 2241
+  },
+  {
+   "c": 17,
+   "n": 2207
+  },
+  {
+   "c": 18,
+   "n": 2165
+  },
+  {
+   "c": 19,
+   "n": 2225
+  },
+  {
+   "c": 20,
+   "n": 2226
+  },
+  {
+   "c": 21,
+   "n": 2354
+  },
+  {
+   "c": 22,
+   "n": 2422
+  },
+  {
+   "c": 23,
+   "n": 2416
+  },
+  {
+   "c": 24,
+   "n": 2492
+  },
+  {
+   "c": 25,
+   "n": 2465
+  },
+  {
+   "c": 26,
+   "n": 2473
+  },
+  {
+   "c": 27,
+   "n": 2481
+  },
+  {
+   "c": 28,
+   "n": 2482
+  },
+  {
+   "c": 29,
+   "n": 2492
+  },
+  {
+   "c": 30,
+   "n": 2527
+  }
+ ],
+ "plekkenNa30": [
+  [
+   "finishGeometry (roadsurface.js:803:5) < bufGeometry (roadsurface.js:1094:10) < ribbonGeometry (roadsurface.js:1116:13)",
+   348
+  ],
+  [
+   "finishGeometry (roadsurface.js:803:5) < bufGeometry (roadsurface.js:1094:10) < sidewalkGeometry (roadsurface.js:1202:10)",
+   328
+  ],
+  [
+   "GeoBuilder.build (pixelart3d.js:241:14) < buildDetailGeometry (models3d_buildings.js:1317:19) < buildBuildingMeshRaw (models3d_buildings.js:1796:37)",
+   284
+  ],
+  [
+   "buildMainGeometry (models3d_buildings.js:489:15) < buildBuildingMeshRaw (models3d_buildings.js:1770:33) < buildBuildingMesh (models3d_buildings.js:1697:17)",
+   273
+  ],
+  [
+   "geometryFromPlain (geoplain.js:9:54) < Object.done (roadsurface.js:1707:53) < leegKlaar (geojobs.js:76:13)",
+   184
+  ],
+  [
+   "Acc.geometry (quaywalls.js:69:7) < shoreParts (quaywalls.js:838:43) < buildShore (quaywalls.js:866:33)",
+   155
+  ],
+  [
+   "finishGeometry (roadsurface.js:803:5) < markingGeometry (roadsurface.js:1552:10) < roadGroup (roadsurface.js:1748:18)",
+   154
+  ],
+  [
+   "structureGroup (roadstructures3d.js:127:9) < Object.done (roadsurface.js:1703:19) < leegKlaar (geojobs.js:76:13)",
+   91
+  ],
+  [
+   "geometryFromPlain (geoplain.js:9:54) < Object.done (roadsurface.js:1707:20) < leegKlaar (geojobs.js:76:13)",
+   89
+  ],
+  [
+   "geometryFromPlain (geoplain.js:9:54) < Object.done (roadsurface.js:1707:82) < leegKlaar (geojobs.js:76:13)",
+   81
+  ]
+ ]
+}
