@@ -6,7 +6,9 @@
 // Kosten: hooguit een tiental props in de hele wereld, elk een handvol meshes; zoeken naar een plek gebeurt eens per seconde en alleen
 // voor een dressing in de buurt die nog geen plek heeft. Niets per beeld.
 //
-// Samen spelen: zie citydressing.js. De gastheer bouwt zijn eigen dressing; een gast bouwt niets (geen wereldwijziging bij een gast).
+// Samen spelen (G46): de dressing is van de wereld van de gastheer (zijn verhaal). Een gast bouwt dezelfde props zelf, uit de lijst van de
+// gastheer (coopextra.js standDressing, multiplayerdressing.js), niet uit zijn eigen stand; zijn eigen stand blijft zijn dagboek.
+// Dezelfde kaart en dezelfde plekzoeker geven dezelfde plekken. Later aansluiten: het stukje komt binnen anderhalve seconde.
 import { hoofdspeler } from './players.js';
 import { getScene } from './scene3d.js';
 import { kerbSpot } from './stadsplan.js';
@@ -17,6 +19,7 @@ import { getShopsForRender } from './shops.js';
 import { dressingItem, plekCenter, tries, SHOW_M, DROP_M } from './citydressing.js';
 import { devWarn } from './devwarn.js';
 import { perfOff } from './devflags.js';
+import { standDressing } from './coopextra.js';
 
 const SCAN_S = 1;
 const RETRY_S = 6;      // een plek die (nog) geen vrije grond had: zo lang wachten voor de volgende poging (de tegels komen binnen)
@@ -25,6 +28,15 @@ const NEAR_TRY_M = 180; // een plek wordt alleen gezocht als de speler in de buu
 const items = new Map(); // id -> { it, spot, prop, solids, nextTry }
 const solids = [];
 let scanT = 0, sig = '';
+let gastLijst = null; // de laatste dressing van de gastheer bij een gast (een verloren bericht laat hem staan)
+
+// Welke lijst telt: de eigen stand bij wie het spel opende of alleen speelt, die van de gastheer bij een gast.
+export function dressingBron(w) {
+  if (w.coopRole !== 'client') { gastLijst = null; return w.stadDressing; }
+  const l = standDressing(w.coopExtra, Number(w.time) || 0);
+  if (l) gastLijst = l;
+  return gastLijst || [];
+}
 
 const hashId = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 function groundAt(map, x, y) {
@@ -50,7 +62,8 @@ function build(w, s) {
 
 // De lijst volgt world.stadDressing: een nieuwe dressing komt erbij, een verdwenen (een andere save geladen) gaat weg.
 function sync(w) {
-  const list = Array.isArray(w.stadDressing) ? w.stadDressing : [];
+  const bron = dressingBron(w);
+  const list = Array.isArray(bron) ? bron : [];
   const s2 = list.map((d) => d && d.id).join('|');
   if (s2 === sig) return;
   sig = s2;
@@ -93,7 +106,7 @@ function resolve(w, s, now, px, py) {
 }
 
 export function updateCityDressing(dt, w) {
-  if (!w || !w.map || w.paused || w.coopRole === 'client' || perfOff('levendig')) return; // ?perfoff=levendig: uit voor de A/B-meting
+  if (!w || !w.map || w.paused || perfOff('levendig')) return; // ?perfoff=levendig: uit voor de A/B-meting
   if ((scanT -= dt) > 0) return;
   scanT = SCAN_S;
   const p = hoofdspeler(w);

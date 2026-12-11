@@ -27,6 +27,7 @@ import { updatePhoneFeed } from './phonefeed.js';
 import { updateSikkomFeed } from './sikkomfeed.js';
 import { updateNieuws } from './regiolevenrt.js';
 import { updateLivingWorld } from './livingworld.js';
+import { updateCityDressing } from './citydressing3d.js';
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryBeppeGardenInteract } from './beppe_garden.js';
 import { tryControle } from './kaartjescontrole.js';
@@ -100,6 +101,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   }
   try { updateNieuws(dt, world); } catch (e) { /* het nieuws is bijzaak */ } // S15 (#1474): de nieuwsticker ook bij een gast, met de wereld van wie het spel opende
   try { updateLivingWorld(dt, world); } catch (e) { devWarn('coopgastlokaal.livingworld', e); } // G44: herkend worden naar je eigen verhaal, je eigen radionieuws
+  try { updateCityDressing(dt, world); } catch (e) { devWarn('coopgastlokaal.dressing', e); } // G46: de posters, borden en kramen van de stad van de gastheer
   const input = world.input;
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)

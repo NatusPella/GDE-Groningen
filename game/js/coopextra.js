@@ -22,6 +22,7 @@ import { devWarn } from './devwarn.js';
 import { verzamelBallonnen, codeerBallonnen, leesBallonnen } from './multiplayerballon.js';
 import { verzamelBussen, codeerBussen, leesBussen } from './multiplayerbussen.js';
 import { getLiveBussen } from './vehicle/buspop.js';
+import { codeerDressing, leesDressing, telDressing } from './multiplayerdressing.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
 export const EXTRA_VERSIE = 1;
@@ -80,6 +81,9 @@ export const MISC_BALLON = 17;
 // #922: de bussen van de gastheer bij de gast (lijn, richting, live of rooster, leeftijd van de plek; multiplayerbussen.js): de kaart van de
 // gast toont dezelfde live bussen als de host, die als enige de bron opvraagt. Nieuwe tag: een oudere gast slaat hem over.
 export const MISC_BUSSEN = 18;
+// G46 (#1499): de stadsdressing van de gastheer (citystate.js: welke posters, borden, kramen, bloembakken en het buurtfeest er staan;
+// multiplayerdressing.js, een bitmasker). Een gast bouwt dezelfde props zelf (citydressing3d.js). Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_DRESSING = 19;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -208,6 +212,8 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   // de bussen van de gastheer (#922): lijn, richting en live of rooster; een leeg stukje ruimt ze bij de gast op
   const bu = verzamelBussen(world, bij, getLiveBussen());
   st(MISC_BUSSEN, codeerBussen(bu), !bu.length);
+  // de stadsdressing van de gastheer (G46): de hele stad, niet alleen dichtbij (een paar bytes); een leeg stukje ruimt hem bij de gast op
+  st(MISC_DRESSING, codeerDressing(world.stadDressing), !telDressing(world.stadDressing));
   geheugen.n++;
   return uit;
 }
@@ -915,6 +921,13 @@ export function standBussen(stand, nu) {
   const m = versStuk(stand, MISC_BUSSEN, nu);
   if (!m) return new Map();
   return m.bussen || (m.bussen = leesBussen(m.data) || new Map());
+}
+// De stadsdressing van de gastheer (G46): [{ id, soort, prop | bevolking, plek, tekst }], of null zonder vers stukje (dan houdt de gast
+// wat hij had: een verloren bericht laat geen props verdwijnen; een leeg stukje van de gastheer is een lege lijst)
+export function standDressing(stand, nu) {
+  const m = versStuk(stand, MISC_DRESSING, nu);
+  if (!m) return null;
+  return m.dressing !== undefined ? m.dressing : (m.dressing = leesDressing(m.data));
 }
 // Alle doelen voor kaart en minimap van een gast; zonder doelenbericht (oudere host) het ene doel uit de snapshot
 export function gastDoelen(world) {
