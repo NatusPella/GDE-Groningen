@@ -69,5 +69,12 @@ ok(/function spawnVenueGroup[\s\S]*?isSpawnHidden/.test(peds), 'een groepje vers
 ok(audio.includes("guarded('barmusic'") && /function startBarVoice[\s\S]*?radioTrackEls\(\)/.test(audio), 'de kroegmuziek speelt de platen van de zenders');
 ok(/function updateBarMusic[\s\S]*?!world\.insideKind/.test(audio), 'binnen geen tweede laag kroegmuziek');
 
+// ?perfoff=levendig (de A/B-meting): wie de schakelaar leest, importeert hem ook (livingworld.js gooide eerst elke frame een ReferenceError)
+for (const m of ['livingworld', 'citydressing3d', 'pedestrians', 'audio', 'trafficrhythm']) {
+  const src = fs.readFileSync(new URL('../game/js/' + m + '.js', import.meta.url), 'utf8');
+  const imp = src.split(/\r?\n/).find((l) => l.startsWith('import {') && l.includes("from './devflags.js'")) || '';
+  ok(!src.includes("perfOff('levendig')") || /[{,] *perfOff *[,}]/.test(imp), m + '.js importeert perfOff');
+}
+
 console.log(fails ? `venuelife_test: ${fails} van ${n} FOUT` : `venuelife_test: ${n} controles ok`);
 process.exit(fails ? 1 : 0);

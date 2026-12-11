@@ -83,6 +83,13 @@ function resolve(w, s, now, px, py) {
     s.spot = q;
     return;
   }
+  // een plein (de Grote Markt) heeft binnen 45 m geen straatrand met plek: dan vrij op het plein, weg van gevels, water en de rijbaan
+  for (const [x, y] of tries(c, s.n)) {
+    if (!openGround(w.map, x, y, { r: 1.6, road: 2 })) continue;
+    if (taken.some((t) => Math.hypot(t.x - x, t.y - y) < 6)) continue;
+    s.spot = { x, y, a: Math.atan2(c.y - y, c.x - x) || 0 };
+    return;
+  }
 }
 
 export function updateCityDressing(dt, w) {

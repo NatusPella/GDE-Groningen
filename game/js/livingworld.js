@@ -28,6 +28,7 @@ import { nieuwsBronnen } from './regiolevenrt.js';
 import { activeEchoes, makeRecogState, canRecognize, recogChance, pickRecognition, noteRecognized, newEchoNews,
   RECOG_SCAN_S, RECOG_SHOW_S } from './worldecho.js';
 import { devWarn } from './devwarn.js';
+import { perfOff } from './devflags.js'; // ?perfoff=levendig: uit voor de A/B-meting
 
 const CTX_EVERY_S = 5;
 const KRANT_MAX = 2;   // zoveel kopjes in het ochtendkrantje

@@ -69,5 +69,10 @@ ok(dressingItem({ id: 'x', plek: 'nergens', prop: 'poster' }) === null && dressi
   ok(P.DRESSING_PROP_KINDS.every((k) => DRESSING_BUILDS.includes(k)), 'geen dressingprop zonder gebruik');
 }
 
+// op een plein zonder straatrand met plek (de Grote Markt, in beeld gezien: de poster van het ontzet kreeg geen plek) staat het vrij op het plein
+{
+  const d3 = fs.readFileSync(new URL('../game/js/citydressing3d.js', import.meta.url), 'utf8');
+  ok(d3.includes('if (!openGround(w.map, x, y, { r: 1.6, road: 2 })) continue;'), 'terugval: vrij op het plein, weg van gevels en de rijbaan');
+}
 console.log(fails ? `citydressing_test: ${fails} van ${n} FOUT` : `citydressing_test: ${n} controles ok`);
 process.exit(fails ? 1 : 0);
