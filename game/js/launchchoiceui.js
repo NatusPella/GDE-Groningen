@@ -10,7 +10,8 @@ import { openOnlineStart, meerInfoHtml, wieZietWatHtml, bindWieUitklap } from '.
 import { getSettings } from './settings.js';
 import { trapTabInCard, bewaarFocus } from './listnav.js';
 import { knopToets } from './dsbutton.js';
-import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen } from './hoofdmenu.js';
+import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen, updateRij } from './hoofdmenu.js';
+import { updateStand, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // menu-meta 0.70: nieuwe versie ook in het hoofdmenu
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { openMelding } from './reportlink.js';
@@ -108,6 +109,8 @@ export function openLaunchChoice({ index = 0 } = {}) {
 // leggen eerst de plek vast voor de boot (startNewSlot, markStay) en geven dan 'alleen'. Een bestaande save wordt hier nooit gewijzigd of gewist.
 const DESKTOP_HM = typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? window.gdeDesktop : null;
 
+const kleinRijHtml = (x, i) => `<button type="button" class="sp-meld" data-hm="${x.id}" data-i="${i}" title="${esc(x.uitleg)}">${icoon(x.icoon, { cls: 'sp-ic sp-ic--klein' })}<span>${esc(x.label)}</span></button>`;
+
 export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = '', uitnodiging = false } = {}) {
   const regels = heldRegels(summary);
   const ic = (n, cls = 'sp-ic') => icoon(n, { cls });
@@ -117,7 +120,7 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
     : `<button type="button" class="sp-doorgaan sp-doorgaan--groot" data-hm="nieuw" data-i="0"><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop"><span>Nieuw spel</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel">${esc(held.uitleg)}</span></span></button>`;
   const rij = (x, i) => `<button type="button" class="sp-keuze" data-hm="${x.id}" data-i="${i}">${ic(x.icoon)}<span><b>${esc(x.label)}</b><span>${esc(x.uitleg)}</span></span>${x.meta ? `<span class="sp-hulp">${esc(x.meta)}</span>` : `<span class="sp-keuze__toets" aria-hidden="true">${keyLabelHtml(String(i + 1))}</span>`}</button>`;
   const rest = items.map((x, i) => [x, i]).filter(([x]) => !x.held && !x.klein);
-  const klein = items.map((x, i) => [x, i]).filter(([x]) => x.klein).map(([x, i]) => `<button type="button" class="sp-meld" data-hm="${x.id}" data-i="${i}" title="${esc(x.uitleg)}">${ic(x.icoon, 'sp-ic sp-ic--klein')}<span>${esc(x.label)}</span></button>`).join('');
+  const klein = items.map((x, i) => [x, i]).filter(([x]) => x.klein).map(([x, i]) => kleinRijHtml(x, i)).join('');
   return `<div class="gm gm-zeef sp-hm-wrap"><div class="gm-stage ds-zeef"><aside class="sp-menu" role="dialog" aria-modal="true" aria-label="Hoofdmenu">` +
     `<div class="sp-logo"><span class="sp-logo__mark">GDE</span><div><span class="sp-logo__sign">Groningen</span><small>Zomer vol misdaad</small></div></div>${heldHtml}` +
     `<div class="sp-keuzes" role="menu">${rest.map(([x, i]) => rij(x, i)).join('')}</div><p class="sp-hulp sp-hm-melding" role="status" data-hm-melding>${esc(melding)}</p>` +
@@ -146,7 +149,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   const metSave = heeftSave && !!summary;
   const web = !DESKTOP_HM && hasDownloadPage();
   const uitnodiging = web && uitnodigingMag();
-  const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal, web });
+  const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal, web, update: updateStand() });
   const thumb = summary ? readThumb(null, summary.slot) : '';
   const el = backdrop();
   el.classList.add('sp-hm');
@@ -231,6 +234,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     }
     if (id === 'downloaden') { if (!openDownload()) zegt('Downloaden openen lukte niet.'); return; }
     if (id === 'melden') { if (!openMelding()) zegt('Melden openen lukte niet.'); return; }
+    if (id === 'update') { if (!openUpdate()) zegt(UPDATE_TEKST.mislukt); return; }
     if (id === 'afsluiten' && DESKTOP_HM && DESKTOP_HM.quit) DESKTOP_HM.quit();
   };
   function onKey(e) {
@@ -254,6 +258,23 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   window.addEventListener('keydown', onKey, true);
   el.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-hm]') : null; if (b) { zet(Number(b.dataset.i)); doe(b.dataset.hm); } });
   knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen()) zet(i); }));
+  // menu-meta 0.70: de versieopvraag (main.js) is pas ca. 6 s na de start klaar; komt er dan een nieuwe versie, dan komt de rij er achteraan bij
+  // (geen nieuwe opbouw, de focus en de nummers van de andere rijen blijven). Een halve minuut kijken is genoeg: daarna is de opvraag klaar of mislukt.
+  let updateTik = 0;
+  const updatePoll = items.some((x) => x.id === 'update') ? 0 : setInterval(() => {
+    const u = !open || open.el !== el ? null : updateRij(updateStand());
+    if (u) {
+      const rij = el.querySelector('.sp-meldrij');
+      if (rij) {
+        rij.insertAdjacentHTML('beforeend', kleinRijHtml(u, items.length));
+        items.push(u);
+        const b = rij.lastElementChild;
+        knoppen.push(b);
+        b.addEventListener('mouseenter', () => { if (!isPauseMenuOpen()) zet(knoppen.indexOf(b)); });
+      }
+    }
+    if (u || !open || open.el !== el || ++updateTik >= 30) clearInterval(updatePoll);
+  }, 1000);
   open = { promise, el };
   zet(Math.min(Math.max(nu, 0), knoppen.length - 1));
   return promise;
