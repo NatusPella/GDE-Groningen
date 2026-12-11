@@ -32867,8 +32867,8 @@
    "kind": "key",
    "regie": [
     "de late middag van dezelfde dag. Het laatste bankje van Grunn, met het koperen plaatje. Tammo zit alleen, met een bakje eierballen naast zich. Een duif landt op de leuning.",
-    "hij legt één eierbal op het bankje, naast het plaatje, voor de duif. Tammo staat op en zet zijn pet recht.",
-    "de duif blijft zitten. Tammo loopt naar de auto. Daarna is de wereld vrij."
+    "hij legt één eierbal op het bankje, naast het plaatje, voor de duif. Zijn telefoon zoemt.",
+    "Tammo staat op en zet zijn pet recht. De duif blijft zitten. Tammo loopt naar de auto. Daarna is de wereld vrij."
    ],
    "lines": [
     {
@@ -32886,6 +32886,26 @@
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "from": "TESSA",
+     "to": "TAMMO",
+     "text": "Heeft ze hem op?",
+     "tag": "NIEUW",
+     "channel": "app-stil",
+     "textOnly": true,
+     "silent": true
+    },
+    {
+     "speaker": "Tammo",
+     "from": "TAMMO",
+     "to": "TESSA",
+     "text": "De duif. Dat telt ook.",
+     "tag": "NIEUW",
+     "channel": "app-stil",
+     "textOnly": true,
+     "silent": true
     }
    ]
   },

@@ -166,5 +166,7 @@ TAMMO: Dan wordt het een mooie zomer. [NIEUW]
 (regie: de late middag van dezelfde dag. Het laatste bankje van Grunn, met het koperen plaatje. Tammo zit alleen, met een bakje eierballen naast zich. Een duif landt op de leuning.)
 TAMMO: Dag, beppe. Ik heb twee eierballen bij me, van Tessa. [NIEUW]
 TAMMO: We zijn samen. Je wist het al. [NIEUW]
-(regie: hij legt één eierbal op het bankje, naast het plaatje, voor de duif. Tammo staat op en zet zijn pet recht.)
-(regie: de duif blijft zitten. Tammo loopt naar de auto. Daarna is de wereld vrij.)
+(regie: hij legt één eierbal op het bankje, naast het plaatje, voor de duif. Zijn telefoon zoemt.)
+APP TESSA→TAMMO (stil): Heeft ze hem op? [NIEUW]
+APP TAMMO→TESSA (stil): De duif. Dat telt ook. [NIEUW]
+(regie: Tammo staat op en zet zijn pet recht. De duif blijft zitten. Tammo loopt naar de auto. Daarna is de wereld vrij.)
