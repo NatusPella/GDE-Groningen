@@ -95,7 +95,7 @@ t('records zijn per stand gescheiden en standaard houdt de bestaande sleutel', (
 t('missietijden en vensters volgen de stand; standaard blijft gelijk', () => {
   const missions = lees('game/js/missions.js');
   assert.match(missions, /scaleTimeLimit\(assistTime\(def\.timeLimit\), cleanDifficulty\(getSettings\(\)\.difficulty\)\)/, 'de missietijdlmiet schaalt');
-  assert.match(missions, /scaleTimeLimit\(assistTime\(def\.window\.secs\)/, 'het missievenster schaalt');
+  assert.match(missions, /scaleTimeLimit\(assistTime\((?:def\.window|W)\.secs\)/, 'het missievenster schaalt (sinds G15 per venster, missions.js vensterSecs)');
   assert.equal(D.scaleTimeLimit(100, 'standaard'), 100);
   assert.equal(D.scaleTimeLimit(100, 'ontspannen'), 135);
   assert.equal(D.scaleTimeLimit(100, 'uitdagend'), 85);

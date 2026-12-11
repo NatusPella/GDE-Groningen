@@ -30,7 +30,7 @@ export const ROUTES = { KAMER: 'kamer', DIRECT: 'direct' };
 // route (GDE2-<ip>:<poort>-<sleutel>-<controle>) draagt het adres, dus op het scherm staat alleen een afgeschermde vorm; de knop
 // Kopieer de code zet de echte code op het klembord (lobbyui.js), zodat de gastheer hem kan doorgeven zonder dat hij in beeld komt.
 export const IP_VERBORGEN = 'GDE2-•••• (je IP-adres staat erin; kopieer de code met de knop)';
-export const codeOpScherm = (code) => (/^s*GDE2/i.test(String(code || '')) || /d{1,3}(?:.d{1,3}){3}/.test(String(code || '')) ? IP_VERBORGEN : String(code || ''));
+export const codeOpScherm = (code) => (/^\s*GDE2/i.test(String(code || '')) || /\b\d{1,3}(?:\.\d{1,3}){3}\b/.test(String(code || '')) ? IP_VERBORGEN : String(code || ''));
 
 // Eén uitleg voor elke route (#526): hetzelfde verhaal, want het is dezelfde vraag. Alleen de directe route
 // voegt zijn poort toe; de lijst en de test leggen erbij uit wat zij zelf doen.

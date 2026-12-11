@@ -63,7 +63,7 @@ export function pakDef(v) {
   if (Array.isArray(v)) {
     if (v.length >= 4 && v.every(gewoon)) {
       const sets = [], idx = new Map();
-      const rijen = v.map((o) => { const k = sleutels(o), sig = k.join(''); let i = idx.get(sig); if (i == null) { i = sets.length; sets.push(k); idx.set(sig, i); } return [i, ...k.map((x) => pakDef(o[x]))]; });
+      const rijen = v.map((o) => { const k = sleutels(o), sig = k.join('\u0001'); let i = idx.get(sig); if (i == null) { i = sets.length; sets.push(k); idx.set(sig, i); } return [i, ...k.map((x) => pakDef(o[x]))]; });
       return { '~t': [sets, rijen] };
     }
     return v.map(pakDef);
