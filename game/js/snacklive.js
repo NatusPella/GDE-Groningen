@@ -9,6 +9,7 @@ import { euro } from './geldtekst.js';
 import * as L from './bezitlive.js';
 import * as SN from './snackvan.js';
 import * as SP from './pitch.js';
+import { hoofdspeler } from './players.js';
 import * as RV from './rival.js';
 import * as GW from './goodwill.js';
 import { snackShare } from './bezitcoop.js';
@@ -202,7 +203,7 @@ export function workAlong(w, spot, hours = 6) {
   const S = L.snackState(), day = L.calToday();
   if (!SP.isSpot(spot) || !L.claimOfKey(SP.claimKey(spot))) return fail({ why: 'geen-claim' });
   if ((S.gw.work[spot] ?? -1) >= day) return fail({ why: 'al-gedaan' });
-  const p = w && w.player, xy = SP.spotXY(spot);
+  const p = w ? hoofdspeler(w) : null, xy = SP.spotXY(spot);
   if (!p || !xy || Math.hypot(p.x - xy.x, p.y - xy.y) > MEEWERK_R) return fail({ why: 'te-ver' });
   const h = Math.max(1, Math.min(10, Math.round(Number(hours) || 6)));
   const share = snackShare({ net: 0, hours: h, mode: 'loon' });

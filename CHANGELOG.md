@@ -9,6 +9,15 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Stadsbus lijn 3: een medespeler die J zei is je hulpje. Staat de bus met open deuren bij een halte, dan helpt hij met E de reizigers instappen; jullie krijgen allebei een fooi. Samen spelen: gast doet mee (J of N), de fooi is per speler, wegvallen stopt alleen de hulp.
+- Perroncontrole en Treincontrole hebben nu twee namen: de perronronde op het station en de controle in de trein. Een medespeler met Spoor niveau 3 doet zijn eigen perronronde op zijn eigen scherm. Samen spelen: iedereen lokaal, het loon is van wie controleert.
+- Strandwacht, kermisexploitant en brugwachter: een medespeler die J zei helpt mee met E (een oproep van een zwemmer beantwoorden, de rij naar binnen helpen, een omweg wijzen) en krijgt een fooi. Samen spelen: gast doet mee (J of N), hooguit drie keer per ronde.
+- Bij de kantoorklussen (het Loket, StudieStaat en de rest) stemmen medespelers die J zeiden mee over elk antwoord met hun cijfertoets. Samen spelen: gezamenlijke keuze, wie niet stemt telt niet mee.
+- De Tjalke-rit: meelezen kan alleen als je in of naast de auto zit.
+- Duivenmodus: klapwieken (Spatie) en duiken (Shift) werken als de eigenaar of een meesturende medespeler ze indrukt; niemand neemt de duif van de ander over.
+- Wrakduiken kan nu ook als medespeler: je duikt op je eigen scherm, de vondst komt in je eigen album. Samen spelen: iedereen lokaal.
+- Meewerken in de snackwagen van een medespeler kan alleen als je bij de wagen staat, niet meer van overal met één knop.
+- De Elf Bruggenrace solo eindigt weer onder de laatste brug, in plaats van door te lopen tot de tijdslimiet en als verloren te eindigen.
 - Kruisingen langs een vaart of sloot liggen niet meer met een hoek in het water: bij het bouwen van de wereld wijkt de oever tot net buiten het kruisingsvlak, zodat de stoeprand op het droge ligt en een auto die de bocht afsnijdt niet boven het water komt. Samen spelen: de wereld is voor iedereen dezelfde.
 - Vanuit de heli of van ver lag een weiland soms kaal, met een rechte naad door het gras (bij Essen): waar een pad of sloot door een groot grasvlak liep, verdween een hele punt gras. Nu gaat alleen het stukje op het pad of in het water weg. Samen spelen: ieder ziet het in het eigen beeld.
 - Gebouwen in de verte zijn geen grijze blokken meer: ze hebben de kleuren van dichtbij, ook de platte daken, en lopen zonder kleursprong over in het gedetailleerde gebouw. Samen spelen: ieder ziet het in het eigen beeld.
