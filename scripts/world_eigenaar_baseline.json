@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 403,
+ "veldTotaal": 404,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -58,6 +58,7 @@
   "coopBijbaanHelpers": 1,
   "coopBijbaanHostMee": 1,
   "coopBijbaanStart": 1,
+  "coopBijbaanStemmers": 1,
   "coopBijbaanStop": 1,
   "coopBlok": 2,
   "coopBoek": 1,
