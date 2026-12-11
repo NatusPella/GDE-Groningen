@@ -41,6 +41,7 @@ import { REWARD_PAINTS } from './collectrewards.js'; // G38: lakken die je met v
 import { isPeckish, hungerAte } from './hungerlive.js'; // G38: licht honger: eten zet de maag op nul, met trek eet je meteen
 import { jobLevel } from './sidejobs.js';
 import { WEAPONS } from './combat.js';
+import { weaponShop } from './weapons.js'; // G47: Pang & Zo, the jachtwinkel or the garagebox
 import { productKey } from './shopmodels3d.js';
 import { makeHeli, registerHelipad } from './heliflight.js';
 import { buildHelipadMesh, buildHeliMesh } from './heli3d.js';
@@ -74,6 +75,14 @@ export const REDELIVERY_FEE = 10;
 // Rotor Roelf, the one helicopter dealer: on Groningen Airport Eelde, by the
 // Machlaan (the kiosk faces the road, the platform with the H behind it).
 const HELI_DEALER = { x: 1764.51, y: 9959.94, road: [1759.1, 9967.18], pad: { x: 1774.82, y: 9945.78, r: 6 }, street: 'Machlaan', wijk: 'Eelde' };
+// G47 (owner's decision 11-12): the rare guns are sold in two places only, measured on the province tiles like the heli dealer
+// (scripts/wapens_g47_test.mjs checks them against the built world). The jachtwinkel stands at a farmyard on the Eenrumerweg at
+// the edge of Baflo, its sign on two posts toward the road and a hunting stand in the yard; the garagebox is one box in the
+// garage court behind the Beukenlaan in Selwerd, its door rolled half up, the sign on the box's front.
+export const RARE_GUN_SHOPS = [
+  { type: 'jacht', x: -3976, y: -15988, road: [-3977.4, -15982.1], street: 'Eenrumerweg', wijk: 'Baflo', hoogzit: { x: -3970.7, y: -15988.8 } },
+  { type: 'garagebox', x: -749.69, y: -1822.67, face: { x: -749.11, y: -1820.97, nx: -0.322, ny: -0.947, h: 2.48, w: 2.88 }, street: 'Beukenlaan', wijk: 'Selwerd' },
+];
 
 // Jetties for boat rental: a kade street next to open water.
 const BOAT_JETTIES = ['Hoge der A', 'Oosterkade', 'Noorderhaven', 'Eendrachtskade', 'Winschoterkade'];
@@ -88,6 +97,8 @@ const SELL_RADIUS = 25;
 
 // --- stock ------------------------------------------------------------------
 
+// shop: where it is sold (weapons.js weaponShop; Pang & Zo unless the jachtwinkel or the garagebox). The rare guns cost what a car
+// costs (G47): a find, not a start.
 export const WEAPON_STOCK = [
   { key: 'pistol', label: 'Pistool "Klapperman"', desc: 'Betrouwbaar, handzaam, luid genoeg', gun: 120, ammoPrice: 25, ammo: 36, cap: 250 },
   { key: 'uzi', label: 'Machinepistool "Ratelaar"', desc: 'Veel lood, weinig precisie', gun: 300, ammoPrice: 40, ammo: 90, cap: 600 },
@@ -102,7 +113,15 @@ export const WEAPON_STOCK = [
   { key: 'fietspomp', label: 'Fietspomp "Tegenwind"', desc: 'Snel en venijnig. Elke Stadjer heeft er een', gun: 20, melee: true },
   { key: 'klomp', label: 'Klomp "Friese Wink"', desc: 'Meegenomen van over de grens. Hard hout, harde les', gun: 25, melee: true },
   { key: 'polsstok', label: 'Polsstok "Fierljepper"', desc: 'Lang en traag, maar je houdt ze op drie meter', gun: 90, melee: true },
+  // G47 (besluiten eigenaar 11-12)
+  { key: 'frituurschep', label: 'Frituurschep "Vette Klets"', desc: 'Van achter de toonbank meegenomen. Klinkt als een pan, ruikt naar friet', gun: 35, melee: true },
+  { key: 'dubbelloops', label: 'Dubbelloops "Ganzenschrik"', desc: 'Twee lopen, twee schoten, dan even openbreken en herladen', gun: 900, ammoPrice: 40, ammo: 10, cap: 60, unit: 'hagelpatronen' },
+  { key: 'revolver', label: 'Revolver "Zesschot"', desc: 'Zes kamers, één mening. Traag, maar elke kogel telt', gun: 1100, ammoPrice: 45, ammo: 18, cap: 120 },
+  { key: 'karabijn', label: 'Karabijn "Stormram"', desc: 'Automatisch geweer uit een kofferbak. Ver, snel en heel erg luid', gun: 2400, ammoPrice: 90, ammo: 60, cap: 360 },
+  { key: 'mitrailleur', label: 'Mitrailleur "Stoomhamer"', desc: 'Honderd patronen per band. De hele buurt weet dat je er bent', gun: 4200, ammoPrice: 160, ammo: 150, cap: 600 },
 ];
+// The chain that sells a weapon's rounds, for the hints (spullen.js, combat.js): "Munitie koop je bij Box 13".
+export const weaponShopChain = (key) => (SHOP_TYPES[weaponShop(key)] || SHOP_TYPES.wapens).chain;
 
 export const OUTFITS = {
   tammo: [
@@ -463,6 +482,14 @@ export function initShops(world) {
     const o = clearOfBuildings(map, s.x, s.y, (x, y) => !isInWater(map, x, y) && !map.buildingsNear(x, y, 1).some((b) => pointInPolygon(x, y, b.pts)));
     if (o) { s.x = o.x; s.y = o.y; }
   }
+  // G47: the jachtwinkel and the garagebox, before the heli dealer (who stays last)
+  for (const r of RARE_GUN_SHOPS) {
+    const s = { x: r.x, y: r.y, type: r.type, wijk: r.wijk, street: r.street, rare: true };
+    if (r.face) s.face = { ...r.face };
+    else { const n = Math.hypot(r.road[0] - r.x, r.road[1] - r.y) || 1; s.kiosk = { nx: (r.road[0] - r.x) / n, ny: (r.road[1] - r.y) / n }; }
+    if (r.hoogzit) s.hoogzit = { ...r.hoogzit };
+    placed.push(s);
+  }
   const hd = HELI_DEALER;
   const hn = Math.hypot(hd.road[0] - hd.x, hd.road[1] - hd.y) || 1;
   placed.push({ x: hd.x, y: hd.y, type: 'heli', wijk: hd.wijk, street: hd.street, kiosk: { nx: (hd.road[0] - hd.x) / hn, ny: (hd.road[1] - hd.y) / hn }, pad: { ...hd.pad, angle: Math.atan2(hd.road[1] - hd.y, hd.road[0] - hd.x) + Math.PI / 2 } });
@@ -673,6 +700,9 @@ function workshopFor(world) {
 function policeWatching(world) {
   return world.wanted > 0 && !!(world.police && world.police.seenRecently);
 }
+// G47: the garagebox does not open for anyone with stars, seen or not: the man inside wants no police at his door.
+export const boxShut = (world, s) => !!s && s.type === 'garagebox' && (world.wanted || 0) > 0;
+export const BOX_SHUT = (name) => `${name}: de deur blijft dicht zolang de politie je zoekt`;
 
 // "Voor het verhaal: koop een wapen bij …" when the story route ends at shop s.
 function storyHere(world, s) {
@@ -692,6 +722,7 @@ export function shopPrimaryPrompt(world) {
   const at = shopSpot(s0, interiorCheck && interiorCheck(s0) ? shopEntryOf(s0) : null), s = { ...s0, x: at.x, y: at.y };   // the ring stands at the door of a walk-in shop
   if (world.coopRole === 'client' && !winkelMagVoorGast(s.type)) return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: 'Alleen eigen spel', sub: s.name, ring: true, dim: true }; // samen spelen (#291)
   if (policeWatching(world)) return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: 'Winkelen', sub: `${s.name}: deur op slot, politie op je hielen`, ring: true, dim: true };
+  if (boxShut(world, s)) return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: 'Winkelen', sub: BOX_SHUT(s.name), ring: true, dim: true };
   return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: s.type === 'boot' ? 'Bootje huren' : s.type === 'heli' ? 'Helikopters bekijken' : 'Winkelen', sub: storyHere(world, s) || `${s.name}: ${SHOP_TYPES[s.type].label.toLowerCase()}`, ring: true };
 }
 
@@ -733,6 +764,7 @@ export function tryShopInteract(world) {
     world.addMessage(`${s.name} gooit de deur op slot. Eerst de politie kwijt!`, 3);
     return true;
   }
+  if (boxShut(world, s)) { world.addMessage(BOX_SHUT(s.name), 3); return true; }
   noteerBezoek(world, s.type);
   prepareStoryShop();
   if (world.audioEvents && world.audioEvents.length < 64) world.audioEvents.push({ kind: 'fx', name: 'shop_bell', x: s.x, y: s.y });
@@ -759,6 +791,7 @@ export function openShopFromInterior(world, s) {
   if (!world || !s || isShopOpen() || isCinematicActive()) return false;
   if (world.coopRole === 'client' && !winkelMagVoorGast(s.type)) { world.addMessage(MELDING_WINKEL(s.name), 3.5); return true; }
   if (policeWatching(world)) { world.addMessage(`${s.name} gooit de deur op slot. Eerst de politie kwijt!`, 3); return true; }
+  if (boxShut(world, s)) { world.addMessage(BOX_SHUT(s.name), 3); return true; }
   noteerBezoek(world, s.type);
   prepareStoryShop();
   openShopMenu(world, shopMenu(world, s));
@@ -879,7 +912,8 @@ function shopMenu(world, s, werf = false) {
   const build = {
     wapens: weaponSections, kleding: (w) => clothingShopSections(w, s), kapper: hairSections, tabak: tabakSections,
     fietsen: (w) => vehicleSections(w, 'fietsen', s), auto: (w) => [...hireSections(w, s), ...vehicleSections(w, 'auto', s)],
-    super: (w) => [...foodSections(w, 'Uit de schappen', SUPER_ITEMS), ...dierenSections(w), ...hengelSections(w)], snack: (w) => foodSections(w, 'Uit het vet', SNACK_ITEMS),
+    super: (w) => [...foodSections(w, 'Uit de schappen', SUPER_ITEMS), ...dierenSections(w), ...hengelSections(w)], snack: (w) => [...foodSections(w, 'Uit het vet', SNACK_ITEMS), ...snackScoopSections(w)],
+    jacht: (w) => weaponSections(w, 'jacht'), garagebox: (w) => weaponSections(w, 'garagebox'),
     fietsenmaker: (w) => workshopSections(w, s, true), tuning: (w) => workshopSections(w, s, false),
     pand: (w) => pandSections(w, s), boot: (w) => (werf ? workshopSections(w, s, 'boat') : [...bootSections(w, s), ...hengelSections(w)]), eikea: eikeaSections,
     heli: (w) => vehicleSections(w, 'heli', s),
@@ -1385,10 +1419,26 @@ function weaponItem(world, w) {
 
 const KNALLERS = new Set(['carbidbus', 'vuurwerk', 'waterpistool']);
 
-export function weaponSections(world) {
-  const guns = WEAPON_STOCK.filter((w) => !w.melee && !KNALLERS.has(w.key)).map((w) => weaponItem(world, w));
-  const knallers = WEAPON_STOCK.filter((w) => KNALLERS.has(w.key)).map((w) => weaponItem(world, w));
-  const melee = WEAPON_STOCK.filter((w) => w.melee).map((w) => weaponItem(world, w));
+// G47: the snack bar sells the frituurschep from behind its counter, to whoever plays in his own game (Samen spelen: a guest
+// buys no weapons in someone else's world, coopgast.js).
+export function snackScoopSections(world) {
+  if (world.coopRole === 'client') return [];
+  const w = WEAPON_STOCK.find((x) => x.key === 'frituurschep');
+  return w ? [{ title: 'Van achter de toonbank', note: 'Toets 1 wisselt tussen vuisten en wat je hebt', items: [weaponItem(world, w)] }] : [];
+}
+
+// The weapon menu of a shop type (G47): Pang & Zo ('wapens'), the jachtwinkel ('jacht') or the garagebox.
+export function weaponSections(world, type = 'wapens') {
+  const mine = WEAPON_STOCK.filter((w) => weaponShop(w.key) === type);
+  if (type === 'jacht') {
+    return [{ title: 'Jachtgeweren & patronen', note: 'Legaal, met vergunning. Toets 3 wisselt je lange wapens', items: mine.map((w) => weaponItem(world, w)) }];
+  }
+  if (type === 'garagebox') {
+    return [{ title: 'Uit de kisten', note: 'Contant, geen bonnetje. Ze vallen op: de politie komt sneller als je schiet', items: mine.map((w) => weaponItem(world, w)) }];
+  }
+  const guns = mine.filter((w) => !w.melee && !KNALLERS.has(w.key)).map((w) => weaponItem(world, w));
+  const knallers = mine.filter((w) => KNALLERS.has(w.key)).map((w) => weaponItem(world, w));
+  const melee = mine.filter((w) => w.melee).map((w) => weaponItem(world, w));
   const vest = (amount, price, label, desc) => ({
     id: 'armor-' + amount, label, desc: `${desc} · pantser nu ${Math.round(world.armor)}`, price,
     preview: productPreview(amount >= 100 ? 'vest' : 'bodywarmer'), stats: [armorStat(world, amount)], effect: `+${amount} pantser`,
@@ -2638,12 +2688,14 @@ function buildShopFront3D(shop) {
     if (!shop.face) plainBack(signMat); // hertest 24-11: de achterkant is een effen bordrug, geen spiegelschrift (canvastex.js plainBack)
     const sign = new THREE.Mesh(signGeometry, signMat);
     sign.userData.ownMaterial = true;
-    const y = shop.face ? Math.max(2.7, Math.min(3.4, f.h - 0.7)) : 2.4;
-    const out = shop.face ? 0.34 : 0;
+    const box = type === 'garagebox'; // G47: a small board just above the box's door, no awning
+    const y = box ? Math.max(1.9, f.h - 0.35) : shop.face ? Math.max(2.7, Math.min(3.4, f.h - 0.7)) : 2.4;
+    const out = box ? 0.08 : shop.face ? 0.34 : 0;
     sign.position.set(f.x + f.nx * out, y, f.y + f.ny * out);
     sign.rotation.y = Math.atan2(f.nx, f.ny);
+    if (box) sign.scale.set(0.7, 0.7, 1);
     root.add(sign);
-    if (!shop.face) return;
+    if (!shop.face || box) return;
     if (!awningMaterials[type]) awningMaterials[type] = new THREE.MeshLambertMaterial({ color: col });
     const awning = new THREE.Mesh(awningGeometry, awningMaterials[type]);
     awning.position.set(f.x + f.nx * 0.8, y - 0.62, f.y + f.ny * 0.8);
@@ -2656,7 +2708,50 @@ function buildShopFront3D(shop) {
   if (document.fonts && document.fonts.load) document.fonts.load("64px 'Bebas Neue'").then(draw, draw);
   else draw();
   if (shop.pad) root.add(heliDealerExtras(shop, root));
+  if (shop.type === 'garagebox' && shop.face) root.add(garageboxExtras(shop, root));
+  if (shop.hoogzit) root.add(hoogzitExtras(shop, root));
   return root;
+}
+
+// G47: the garagebox's door rolled half up, the dark box behind it, two crates and a bare bulb. Own geometry and materials:
+// disposeShopFront frees them when the front streams out.
+function garageboxExtras(shop, root) {
+  const f = shop.face;
+  const g = new THREE.Group();
+  g.position.set(f.x, 0, f.y);
+  g.rotation.y = Math.atan2(f.nx, f.ny);
+  const w = Math.min(2.6, (f.w || 2.8) - 0.3);
+  const m = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
+  const part = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
+  part(new THREE.BoxGeometry(w, 0.8, 0.04), m(0x8a8f94), 0, 1.4, 0.04); // the rolled-up half of the door
+  for (let i = 0; i < 5; i++) part(new THREE.BoxGeometry(w, 0.02, 0.05), m(0x6e7378), 0, 1.05 + i * 0.17, 0.05); // its slats
+  part(new THREE.BoxGeometry(w, 1.0, 0.03), m(0x141516), 0, 0.5, 0.03); // the dark inside under it
+  part(new THREE.BoxGeometry(0.62, 0.42, 0.42), m(0x6b5434), -0.55, 0.21, 0.32); // crates in the doorway
+  part(new THREE.BoxGeometry(0.5, 0.34, 0.36), m(0x5a4a2e), -0.5, 0.59, 0.3);
+  part(new THREE.BoxGeometry(0.48, 0.3, 0.6), m(0x3f4a3a), 0.6, 0.15, 0.36); // a long green case
+  part(new THREE.SphereGeometry(0.06, 8, 6), m(0xfff1c0, { emissive: 0xffd27a, emissiveIntensity: 0.9 }), 0, 0.92, 0.12); // bare bulb
+  root.userData.extra = g;
+  return g;
+}
+
+// G47: a hunting stand (hoogzit) in the jachtwinkel's yard: four legs, a floor, a ladder, a rail and a slanted roof.
+function hoogzitExtras(shop, root) {
+  const h = shop.hoogzit;
+  const g = new THREE.Group();
+  g.position.set(h.x, 0, h.y);
+  if (shop.kiosk) g.rotation.y = Math.atan2(shop.kiosk.nx, shop.kiosk.ny);
+  const wood = new THREE.MeshLambertMaterial({ color: 0x6b5236 }), dark = new THREE.MeshLambertMaterial({ color: 0x4a3a28 });
+  const part = (geo, mat, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.x = rx; g.add(o); return o; };
+  for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) part(new THREE.BoxGeometry(0.12, 3.0, 0.12), wood, x, 1.5, z);
+  part(new THREE.BoxGeometry(1.5, 0.08, 1.5), dark, 0, 2.6, 0); // floor
+  for (const s of [-1, 1]) part(new THREE.BoxGeometry(1.5, 0.06, 0.06), wood, 0, 3.15, s * 0.72); // rails
+  part(new THREE.BoxGeometry(0.06, 0.06, 1.5), wood, -0.72, 3.15, 0);
+  part(new THREE.BoxGeometry(1.7, 0.06, 1.7), dark, 0, 3.75, 0, 0.18); // roof
+  for (const x of [-0.6, 0.6]) part(new THREE.BoxGeometry(0.08, 0.6, 0.08), wood, x, 3.45, 0.6);
+  for (const x of [-0.25, 0.25]) part(new THREE.BoxGeometry(0.06, 3.0, 0.06), wood, x, 1.35, 1.35, -0.42); // ladder sides
+  for (let i = 0; i < 6; i++) part(new THREE.BoxGeometry(0.5, 0.04, 0.05), wood, 0, 0.3 + i * 0.45, 1.55 - i * 0.19);
+  root.userData.extra = g;
+  return g;
 }
 
 // Rotor Roelf's platform with a demo heli on it (hidden once you own one).

@@ -32,7 +32,7 @@ export const REQUIREMENTS = {
     text: (shop) => `Hiervoor heb je een eigen boot nodig. Huur er een bij ${shop}.`,
   },
   weapon: {
-    met: (w) => ['pistol', 'uzi', 'shotgun', 'jachtgeweer'].some((k) => (w.ammo[k] || 0) > 0),
+    met: (w) => ['pistol', 'uzi', 'shotgun', 'jachtgeweer', 'revolver', 'karabijn', 'mitrailleur', 'dubbelloops'].some((k) => (w.ammo[k] || 0) > 0),
     shop: 'wapens',
     text: (shop) => `Jelmer leent geen wapens meer uit. Koop eerst een wapen bij ${shop}.`,
   },

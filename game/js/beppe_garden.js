@@ -51,6 +51,7 @@ import { gableRoofX, windowAt, jitterIco } from './countrymodels.js';
 import { repairVehicle } from './garages.js';
 import { isOwnVehicle } from './ownedvehicles.js';
 import { WEAPON_STOCK } from './shops.js';
+import { weaponShop } from './weapons.js';
 import { quotumNeem } from './finance.js';
 import { BEPPE_WEAPONS_PER_DAY } from './economy.js';
 import { addStaticCollider } from './breakables.js';
@@ -580,11 +581,13 @@ function repairOwnVehicles(w) {
 }
 
 // Every weapon from the shop: the melee ones owned (ammo 1), the guns to their
-// full reserve. Idempotent, so a second visit changes nothing.
+// full reserve. Idempotent, so a second visit changes nothing. The rare guns of the jachtwinkel and the garagebox (G47) are
+// refilled only when you already own them: Beppe does not hand out a mitrailleur.
 function giveAllWeapons(w) {
   w.ammo = w.ammo || {};
   let n = 0;
   for (const s of WEAPON_STOCK) {
+    if (weaponShop(s.key) !== 'wapens' && !Number.isFinite(w.ammo[s.key])) continue;
     if (s.melee) {
       if (w.ammo[s.key] !== 1) { w.ammo[s.key] = 1; n++; }
       continue;

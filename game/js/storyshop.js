@@ -10,7 +10,7 @@ import { VEHICLE_STOCK, SHOP_TYPES } from './shopdata.js';
 import { STEPS } from './storyarc.js';
 import { displayName } from './speakers.js';
 
-const GUNS = new Set(['pistol', 'uzi', 'shotgun', 'jachtgeweer']);
+const GUNS = new Set(['pistol', 'uzi', 'shotgun', 'jachtgeweer', 'revolver', 'karabijn', 'mitrailleur', 'dubbelloops']);
 const stockOf = (id) => (id && id.startsWith('v-') ? VEHICLE_STOCK[id.slice(2)] : null);
 
 // A story requirement (missions.js REQUIREMENTS) as something to buy;

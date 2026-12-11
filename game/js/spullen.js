@@ -13,7 +13,7 @@
 // furniture.js is HUD, not this screen (#610).
 import { plaatHtml, kopRij } from './bezitplaat.js';
 import { WEAPONS, hasWeapon, isMeleeWeapon } from './combat.js';
-import { WEAPON_STOCK, wearClothing, takeOffClothing, CAR_UPGRADES, BIKE_UPGRADES, MOTO_UPGRADES, inventoryShopState, upgradeListForStock } from './shops.js';
+import { WEAPON_STOCK, weaponShopChain, wearClothing, takeOffClothing, CAR_UPGRADES, BIKE_UPGRADES, MOTO_UPGRADES, inventoryShopState, upgradeListForStock } from './shops.js';
 import { VEHICLE_STOCK } from './shopdata.js';
 import { sfxEvent } from './sfx/haken.js';
 import { furnitureOwned, FURNITURE_TOTAL } from './furniture.js';
@@ -238,9 +238,9 @@ function collect(w) {
       sub: melee ? 'Slaan · altijd bij de hand' : `${s.unit || 'patronen'}${s.cap ? ` (max ${s.cap})` : ''}`,
       aantal: melee ? 0 : ammo, eenheid: s.unit || 'patronen', leeg: !melee && ammo <= 0,
       side: held ? 'In de hand' : '', desc: s.desc || (melee ? 'Een slagwapen voor dichtbij.' : ''),
-      how: s.gun ? `Pang & Zo, ${euro(s.gun)}` : '',
+      how: s.gun ? `${weaponShopChain(k)}, ${euro(s.gun)}` : '',
       rows: [['Toets', String(WEAPONS[k].slot)], ...(WEAPONS[k].damage ? [['Schade', String(WEAPONS[k].damage)]] : [])],
-      act: held ? { label: 'Wegleggen', run: () => { w.weapon = 'fists'; return `${s.label || k} weggelegd`; } } : { label: 'In de hand nemen', run: () => { w.weapon = k; sfxEvent(w, 'ui_item_equip'); return !melee && ammo <= 0 ? `${s.label || k} in de hand, maar leeg. ${s.unit ? 'Nieuwe voorraad' : 'Munitie'} koop je bij Pang & Zo` : `${s.label || k} in de hand`; } },
+      act: held ? { label: 'Wegleggen', run: () => { w.weapon = 'fists'; return `${s.label || k} weggelegd`; } } : { label: 'In de hand nemen', run: () => { w.weapon = k; sfxEvent(w, 'ui_item_equip'); return !melee && ammo <= 0 ? `${s.label || k} in de hand, maar leeg. ${s.unit ? 'Nieuwe voorraad' : 'Munitie'} koop je bij ${weaponShopChain(k)}` : `${s.label || k} in de hand`; } },
     };
   };
   const ownGuns = guns.filter((k) => hasWeapon(w, k));
