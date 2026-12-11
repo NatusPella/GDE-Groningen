@@ -7,6 +7,7 @@
 
 import { MELD_RIJ } from './reportlink.js';
 import { DOWNLOAD_RIJ } from './downloadlink.js';
+import { UPDATE_TEKST } from './updatecheck.js'; // dezelfde uitleg als de knop in Over
 
 // De rijen. heeftSave: er is een spel om mee door te gaan; desktop: Afsluiten bestaat alleen in de app; web: Downloaden bestaat alleen in de webbouw; aantal: opgeslagen spellen.
 // update: de stand van updatecheck.js (updateStand()) of null.
@@ -32,7 +33,7 @@ export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web 
 // De rij komt achteraan (de opvraag is pas na 6 s klaar, launchchoiceui.js zet hem er dan bij zonder de andere rijen te verschuiven).
 export function updateRij(update) {
   if (!update || !update.versie) return null;
-  return { id: 'update', label: `Nieuwe versie ${update.versie}`, uitleg: 'Opent de downloadpagina in je browser', icoon: 'download', klein: true };
+  return { id: 'update', label: `Nieuwe versie ${update.versie}`, uitleg: UPDATE_TEKST.uitleg, icoon: 'download', klein: true };
 }
 
 // Welke rij heeft de focus als het menu opent: Samen spelen als de speler de vorige keer Samen koos (startKeuze), anders de held.
