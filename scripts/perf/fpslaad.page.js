@@ -196,7 +196,11 @@ await phase('binnen', 14, async () => {
     skipOn = false;
     c.CH.playScript(w, c.e.def, { lines: c.e.lines, duration: c.e.duration, anchor: c.anchor, cine: { id: 'fpslaad-binnen' } });
     for (let i = 0; i < 40 && !cine.isCinematicActive(); i++) await sleep(100);
-    await sleep(2000);
+    // de kamer en zijn buurt opgebouwd (de proefrun mat anders het bouwen van de set: 5 beelden in 4 s)
+    await settle(12000);
+    const t1 = performance.now(); let rc = null;
+    while (performance.now() - t1 < 12000) { try { rc = sc.readyCounts(w); } catch (er) { rc = null; } if (!rc || (rc.data || 0) + (rc.gpu || 0) + (rc.lod || 0) + (rc.near || 0) === 0) break; await sleep(200); }
+    await sleep(1500);
   },
   note: () => ({ cineActive: cine.isCinematicActive() }),
 });
