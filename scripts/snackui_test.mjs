@@ -6,6 +6,7 @@ import * as BL from '../game/js/boerderijlive.js';
 import * as GT from '../game/js/bezitgate.js';
 import * as SL from '../game/js/snacklive.js';
 import * as U from '../game/js/snackui.js';
+import * as SPT from '../game/js/pitch.js';
 import { progressFrom, newGate } from '../game/js/unlockgate.js';
 
 let n = 0, fails = 0;
@@ -112,6 +113,7 @@ t('Buurt en klanten: tevredenheid, goodwill, bondgenoten, vaste klanten met hulp
   click({ sn: 'help', id: 'park|buurthuis', spot: 'park', kind: 'buurthuis' }); assert.equal(U.sui.confirm, 'help:park|buurthuis');
   click({ sn: 'help', id: 'park|buurthuis', spot: 'park', kind: 'buurthuis', ok: '1' }); assert.match(U.sui.msg, /buurthuis/i);
   click({ sn: 'antwoord', choice: 'bondgenoten' }); assert.match(U.sui.msg, /bondgenoten/);
+  { const xy = SPT.spotXY('leek'); w.player = { x: xy.x, y: xy.y }; } // G17: meewerken alleen bij de wagen (MEEWERK_R)
   click({ sn: 'meewerken', id: 'leek' }); assert.match(U.sui.msg, /meegewerkt/);
   L.setClaimLookup(null);
 });
