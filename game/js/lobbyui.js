@@ -852,11 +852,13 @@ export function mountLobby(root, hooks, opts = {}) {
         bewaarToestemming(); // (#526) "Niet meer vragen" geldt pas nu echt; zonder vinkje één keer per sessie
         if (state.step === 'host-maakt-code') await hostStart();
         else if (state.step === 'verbinden') await guestStart();
-      } else if (a === 'kopieer') {
+      } else if (a === 'kopieer' || a === 'kopieer-lan') { // de echte code naar het klembord; op het scherm staat een koppelcode met IP-adres nooit (lobby.js codeOpScherm)
         let gelukt = false;
-        try { if (state.code && navigator.clipboard) { await navigator.clipboard.writeText(state.code); gelukt = true; } } catch (e) { devWarn('lobbyui', e); }
-        const kb = root.querySelector && root.querySelector('[data-act="kopieer"] .ss-label');
-        if (kb) { kb.textContent = gelukt ? KOPIEER.klaar : KOPIEER.mislukt; setTimeout(() => { if (kb.isConnected) kb.textContent = KOPIEER.knop; }, 2500); }
+        const tekst = a === 'kopieer-lan' ? state.lanCode : state.code;
+        try { if (tekst && navigator.clipboard) { await navigator.clipboard.writeText(tekst); gelukt = true; } } catch (e) { devWarn('lobbyui', e); }
+        const kb = root.querySelector && root.querySelector(`[data-act="${a}"] .ss-label`);
+        const label = kb ? kb.textContent : '';
+        if (kb) { kb.textContent = gelukt ? KOPIEER.klaar : (/^GDE2/i.test(tekst || '') ? KOPIEER.misluktDirect : KOPIEER.mislukt); setTimeout(() => { if (kb.isConnected) kb.textContent = label || KOPIEER.knop; }, 2500); }
       } else if (a.startsWith('kick-')) {
         if (hooks.kick) hooks.kick(+a.slice(5));
       } else if (a === 'overdragen') {

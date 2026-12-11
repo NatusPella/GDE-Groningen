@@ -26,6 +26,12 @@ import { GROEPSBONUS_KORT } from './groepsbonus.js'; // (#811) 1+1=3 vóór de s
 export const ROLES = { HOST: 'host', GAST: 'gast' };
 export const ROUTES = { KAMER: 'kamer', DIRECT: 'direct' };
 
+// Constitutie 10 (G14, #1460): een IP-adres wordt nooit getoond, ook niet aan wie het spel opende. Een koppelcode van de directe
+// route (GDE2-<ip>:<poort>-<sleutel>-<controle>) draagt het adres, dus op het scherm staat alleen een afgeschermde vorm; de knop
+// Kopieer de code zet de echte code op het klembord (lobbyui.js), zodat de gastheer hem kan doorgeven zonder dat hij in beeld komt.
+export const IP_VERBORGEN = 'GDE2-•••• (je IP-adres staat erin; kopieer de code met de knop)';
+export const codeOpScherm = (code) => (/^s*GDE2/i.test(String(code || '')) || /d{1,3}(?:.d{1,3}){3}/.test(String(code || '')) ? IP_VERBORGEN : String(code || ''));
+
 // Eén uitleg voor elke route (#526): hetzelfde verhaal, want het is dezelfde vraag. Alleen de directe route
 // voegt zijn poort toe; de lijst en de test leggen erbij uit wat zij zelf doen.
 export const CONSENT_TEXT = 'Je IP-adres gaat naar je medespeler en naar de openbare servers die jullie helpen elkaar te vinden, niet naar een server van ons.';
@@ -477,16 +483,17 @@ export function view(s) {
     case 'host-maakt-code':
       return V({ title: 'Iemand uitnodigen', lines: [s.route === ROUTES.DIRECT ? 'Je router wordt gevraagd een poort te openen…' : 'Je kamercode wordt gemaakt…'], buttons: [{ act: 'terug', label: 'Annuleren' }] });
     case 'host-wacht': {
-      const lines = [s.route === ROUTES.DIRECT ? 'Geef dit adres of deze code aan je medespeler. Zodra die verbindt, komt je medespeler naast je staan.' : 'Geef deze kamercode aan je medespeler. Zodra die hem invoert, komt je medespeler naast je staan.'];
+      const lines = [s.route === ROUTES.DIRECT ? 'Kopieer de koppelcode en geef hem aan je medespeler. Je IP-adres staat erin, daarom tonen we hem niet. Zodra je medespeler verbindt, komt die naast je staan.' : 'Geef deze kamercode aan je medespeler. Zodra die hem invoert, komt je medespeler naast je staan.'];
       if (s.note) lines.push(s.note);
-      if (s.lanCode && s.lanCode !== s.code) lines.push('Op hetzelfde netwerk werkt ook de lokale code: ' + s.lanCode);
+      const lan = s.lanCode && s.lanCode !== s.code; // de lokale code draagt het adres in je eigen netwerk: ook die alleen via het klembord (constitutie 10)
+      if (lan) lines.push('Op hetzelfde netwerk werkt ook de lokale code: kopieer die met Kopieer de lokale code.');
       // F3z (#1460): alleen jij in de wachtkamer: de grijze Spel starten zegt waarom, als regel bij de knop (startInfo) en op de knop zelf
       const sk = s.caps.startGate ? startKnop({ rol: 'host', spelers: s.spelers || [] }) : null;
       if (s.openbaar) lines.push(openbaarRegel(s));
       lines.push(wachtwoordRegel());
       lines.push(SAMEN_KAN_REGEL); // (#684) wat kan samen, terwijl je wacht
       lines.push(GROEPSBONUS_KORT); // (#811) wat samen extra oplevert, vóór de start
-      return V({ title: 'Iemand uitnodigen', lines, code: s.code, wachtwoord: wachtwoordVeld(), startInfo: sk ? { hint: sk.hint, busy: false } : null, buttons: [...(sk ? [{ act: 'start-spel', label: 'Spel starten', primary: true, disabled: true, uitleg: sk.hint }] : []), { act: 'kopieer', label: 'Kopieer de code', primary: !s.caps.startGate }, ...openbaarKnop(s), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Stoppen' }] });
+      return V({ title: 'Iemand uitnodigen', lines, code: codeOpScherm(s.code), wachtwoord: wachtwoordVeld(), startInfo: sk ? { hint: sk.hint, busy: false } : null, buttons: [...(sk ? [{ act: 'start-spel', label: 'Spel starten', primary: true, disabled: true, uitleg: sk.hint }] : []), { act: 'kopieer', label: 'Kopieer de code', primary: !s.caps.startGate }, ...(lan ? [{ act: 'kopieer-lan', label: 'Kopieer de lokale code' }] : []), ...openbaarKnop(s), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Stoppen' }] });
     }
     case 'gast-typt':
       return V({
@@ -548,7 +555,7 @@ export function view(s) {
         // #642: iedereen stoppen is ook van de gast; de opener legt het de groep voor (J/N)
         buttons.push({ act: 'stop-iedereen', label: 'Iedereen stoppen' });
       }
-      return V({ title: 'Je speelt samen', kern: 1, startInfo, lines, code: host && s.code && lijst.length < s.max ? s.code : null, spelers: lijst, ik, ...(host ? { wachtwoord: wachtwoordVeld() } : null), buttons });
+      return V({ title: 'Je speelt samen', kern: 1, startInfo, lines, code: host && s.code && lijst.length < s.max ? codeOpScherm(s.code) : null, spelers: lijst, ik, ...(host ? { wachtwoord: wachtwoordVeld() } : null), buttons });
     }
     case 'overdragen-kies': { // het spel aan een speler overdragen (#439): de gekozen speler krijgt de vraag (J of N)
       const kandidaten = overdrachtKandidaten(s.rol, s.route, s.spelers);
