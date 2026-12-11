@@ -494,6 +494,19 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   C.zetTreinBron(null);
 }
 
+// F4n (#1460): op een lijn met meer treinen kiest de gast de trein die de snapshot van de gastheer volgt (gastVolgt), niet de
+// eerste van de lijst; in een echte rit naar Zuidhorn sprong zijn camera anders naar een trein 17 km verderop
+{
+  const route = { name: 'lijn', len: 30000 };
+  const ander = { route, state: 'dienst', c: 100, cars: [] }, eigen = { route, state: 'dienst', c: 17900, gastVolgt: true, cars: [] };
+  const gw = { coopTrein: { aan: true, rol: 'passagier', treinId: 0 }, coopTreinTrein: null };
+  C.zetTreinBron(() => ({ treinen: [ander, eigen], routes: [route] }));
+  ok(C.gastTreinVan(gw) === eigen, 'de gast kiest de door de gastheer gestuurde trein (gastVolgt)');
+  eigen.gastVolgt = false; // tussen twee snapshots even niet gemarkeerd: dan de laatst gekozen trein, niet de eerste van de lijn
+  ok(C.gastTreinVan(gw) === eigen, 'zonder markering blijft de gast in zijn laatst gekozen trein');
+  C.zetTreinBron(null);
+}
+
 // --- F4n (#1460): twee gasten in een echte stoptrein (rijtuig, motorwagen, rijtuig): gast 2 in het rijtuig erachter, niet in de
 // korte motorwagen; een derde gast in hetzelfde gangpad als de eerste, een stuk verder; het vertrekbord gaat weg in de trein
 {

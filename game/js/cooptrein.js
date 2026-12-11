@@ -122,9 +122,11 @@ export function gastTreinVan(world) {
   const id = c.treinId;
   if (Number.isInteger(id) && bron.routes && bron.routes[id]) {
     const route = bron.routes[id];
-    // op een lijn met rooster rijden meerdere treinen (#1085): de trein die een speler bestuurt gaat voor
+    // op een lijn met rooster rijden meerdere treinen (#1085): de trein die een speler bestuurt gaat voor. Bij de gast is dat de
+    // trein die de snapshot volgt (railway.js zetTreinVanHost: gastVolgt); zonder die keus nam hij de eerste van de lijn, soms
+    // een andere trein kilometers verderop, en sprong zijn camera daarheen (F4n, #1460)
     const kand = lijst.filter((q) => q && q.route === route && q.state !== 'mission' && q.gastWeg !== true);
-    const t = kand.find((q) => q.stolen || q.state === 'player') || kand[0];
+    const t = kand.find((q) => q.stolen || q.state === 'player' || q.gastVolgt === true) || (kand.includes(world.coopTreinTrein) ? world.coopTreinTrein : kand[0]);
     if (t) { world.coopTreinTrein = t; return t; }
   }
   const t = world.coopTreinTrein;

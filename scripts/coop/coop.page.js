@@ -2728,7 +2728,7 @@ const PHASES = {
     } else {
       const msgs = qaMsgs(), t0 = performance.now(), eind = t0 + (s - 4) * 1000;
       const me = async () => qaIk();
-      const trein = async () => { const ik = await me(); return ((w.coopHost && w.coopHost.treinen) || []).map((x) => ({ ...x, d: Math.hypot(x.x - ik.x, x.y - ik.y) })).sort((a, b) => a.d - b.d)[0] || null; };
+      const trein = async () => CT.gastTreinVan(w); // de trein van de host waar deze gast in zit (zijn snelheid: stilstand in Zuidhorn)
       await sleep(4000);
       for (let i = 0; i < 120 && document.querySelector('.ls.on:not(.out)'); i++) await sleep(500);
       // instappen: E zodra er een stilstaande trein vlakbij staat en de host aan de knoppen zit (de trein is van wie hem bestuurt)
@@ -2923,7 +2923,7 @@ const PHASES = {
     } else {
       const msgs = qaMsgs(), t0 = performance.now(), eind = t0 + (s - 6) * 1000;
       const slot = (w.coopNet && w.coopNet.session && w.coopNet.session.slot) || 1;
-      const S3 = await imp('scene3d'), SR = await imp('spelersregister');
+      const S3 = await imp('scene3d'), SR = await imp('spelersregister'), FO = await imp('floatingorigin');
       const me = async () => qaIk();
       const trein = async () => { const ik = await me(); return ((w.coopHost && w.coopHost.treinen) || []).map((x) => ({ ...x, d: Math.hypot(x.x - ik.x, x.y - ik.y) })).sort((a, b) => a.d - b.d)[0] || null; };
       await sleep(4000);
@@ -2971,7 +2971,9 @@ const PHASES = {
         if (!loopt) return;
         const nu = performance.now(), dt = (nu - tPrev) / 1000; tPrev = nu;
         m.maxGapMs = Math.max(m.maxGapMs, Math.round(dt * 1000)); if (dt > 0.1) m.hapering++;
-        const tc = w.trainCam, t2 = CT.gastTreinVan(w), cam = S3.getCamera ? S3.getCamera() : null;
+        const tc = w.trainCam, t2 = CT.gastTreinVan(w), cam3 = S3.getCamera ? S3.getCamera() : null;
+        // de camera staat in render-coördinaten (floating origin, elke 2 km een nieuwe oorsprong): terug naar wereldmeters
+        const cam = cam3 ? (() => { const [cx, cz] = FO.renderOrigin.fromRender(cam3.position.x, cam3.position.z); return { position: { x: cx, y: cam3.position.y, z: cz } }; })() : null;
         if (!(w.coopTrein && w.coopTrein.aan)) m.uitTrein++;
         if (!tc || !t2 || !Number.isInteger(tc.car) || !t2.cars[tc.car]) { m.geenCam++; vorig = null; requestAnimationFrame(tik); return; }
         const k = t2.cars[tc.car], p = SR.hoofdspeler(w);
@@ -3019,7 +3021,8 @@ const PHASES = {
       await sleep(1500 + (slot - 1) * 2500);
       for (let i = 0; i < 8 && w.coopTrein && w.coopTrein.aan; i++) { await druk('e'); await sleep(1600); }
       await sleep(800);
-      const ik = await me(), t2 = (w.coopHost && w.coopHost.treinen || []).find((x) => x.route === ri) || (await trein());
+      const ik = await me();
+      const t2 = RW.getTrains().filter((q) => q.route === route && q.cars && q.cars.length).map((q) => { const k = q.cars[Math.floor(q.cars.length / 2)]; return { x: k.x, y: k.y, d: Math.hypot(k.x - ik.x, k.y - ik.y) }; }).sort((p, q) => p.d - q.d)[0] || null; // de trein waar hij net uitstapte
       log('treinrit-gast-uit', { slot, aan: !!(w.coopTrein && w.coopTrein.aan), totZuidhorn: Math.round(Math.hypot(ik.x - zx, ik.y - zy)), naastTrein: t2 ? Math.round(Math.hypot(ik.x - t2.x, ik.y - t2.y)) : null, water: !!ik.water, meldingen: msgs.slice(-3) });
       // vanaf het perron naar de trein kijken: van buiten zijn de ramen niet leeg
       if (t2) { qaKijk(t2.x, t2.y, 0.35); await sleep(1500); }
