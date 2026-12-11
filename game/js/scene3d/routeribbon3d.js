@@ -22,6 +22,8 @@ import { applyInteriorCut } from '../interiorcut3d.js';
 import { keepRight, resamplePath } from '../pathlane.js';
 import { updateAirLine3D, hideAirLine3D } from './airline3d.js';
 import { updateVaarlijn3D, hideVaarlijn3D } from './sailline3d.js';
+import { updateRouteArrows3D, hideRouteArrows3D } from './routearrows3d.js'; // G41: pijlen bij afslagen
+import { getSettings } from '../settings.js';
 
 // scene en camera van scene3d.js; null tot init3D ze doorgeeft
 let scene = null;
@@ -35,6 +37,7 @@ export function hideRouteRibbon3D() {
   if (waypointBeacon) waypointBeacon.visible = false;
   if (routeRibbonMesh) routeRibbonMesh.visible = false;
   hideVaarlijn3D();
+  hideRouteArrows3D();
 }
 
 // Route ribbon: flat chevron strip on the road for the next stretch of the
@@ -256,6 +259,12 @@ export function updateRouteRibbon3D(dt, world) {
     const v0 = pl0 && pl0.inVehicle;
     updateAirLine3D(scene, dt, flying, route, flying && pl0 ? { x: v0 ? v0.x : pl0.x, y: v0 ? v0.y : pl0.y, z: v0 ? v0.z || 0 : pl0.gz || 0, angle: v0 ? v0.angle : pl0.angle, speed: v0 ? v0.speed : 0, plane: !!(v0 && v0.isPlane) } : null, world.map);
   } catch (e) { reportRibbonError('luchtlijn', e); }
+  // G41: kleine pijlen bij de volgende afslagen (routearrows3d.js), alleen op een grondroute en als de instelling aanstaat
+  try {
+    const pijlen = getSettings().routeArrows !== false && !flying && !gameBusy(world) && !!route && route.mode !== 'boat' && route.mode !== 'fly' && route.mode !== 'ov';
+    const v1 = pl0 && pl0.inVehicle;
+    updateRouteArrows3D(scene, dt, pijlen, route, routeLinks.getRouteAhead, world, v1 ? v1.z || 0 : (pl0 && pl0.gz) || 0, route ? routeColor(route, markerColors()[pathRole(route.kind)] || markerColors().mission) : null);
+  } catch (e) { reportRibbonError('pijlen', e); }
   if (!routeRibbonMesh) {
     // F3p: het lint ligt op de straat en valt, net als de straat, weg in een kamer met een eigen vloer (een binnenset)
     routeRibbonMesh = new THREE.Mesh(emptyRibbonGeometry(), applyInteriorCut(new THREE.MeshBasicMaterial({

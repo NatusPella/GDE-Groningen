@@ -49,6 +49,9 @@ const BASE_DEFAULTS = {
   fov: 64,
   cameraDistance: 1,
   showMinimap: true,
+  // G41 (besluit eigenaar 11-12): de route als lijn op de minimap en als pijlen in de wereld bij afslagen; elk apart uit te zetten
+  minimapRoute: true,
+  routeArrows: true,
   // shift+klik op de kaart verplaatst je naar die plek (kaartteleport.js). Standaard uit (S7, #1479): gratis overal heen maakt
   // kaartjes, taxi en bus zinloos; wie het wil, zet het aan onder Instellingen > Toegankelijkheid (savemigrate v13).
   mapShiftTeleport: false,
