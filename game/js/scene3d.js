@@ -169,6 +169,7 @@ import { initNightLights, setNightLightQuality, updateNightLights, isLightRigOn,
 import { createFarLOD, lodShared } from './farlod.js';
 import { SECTION, TILE_M, tileOrigin } from './gdt.js';
 import { initRailway3D, updateRailway3D, prewarmRailAt, buildTrainWarmup } from './railway3d.js';
+import { binnenTreinOog } from './treininterieur.js'; // F4n: geen camerabewaker binnen in de trein
 import { updateStationCrowd3D } from './stationlife3d.js';
 import { updateEvenementen3D } from './evenementen3d.js';
 import { updateWerf3D } from './werf3d.js';
@@ -4233,6 +4234,8 @@ function roofTopNear(map, x, y) {
 }
 const _guardLast = new THREE.Vector3(1e9, 0, 0);
 function guardCinematicCamera(dt, world) {
+  // F4n (#1460): binnen in de trein geen lift en geen duw (treininterieur.js binnenTreinOog); alleen de bodem blijft
+  if (binnenTreinOog(world)) { guardLift = 0; _guardLast.copy(cam.position); if (cam.position.y < 0.4) cam.position.y = 0.4; return; }
   // a shot landing on the follow camera (override.follow) goes where play is, lift or not
   const landing = !!(world && world.cameraOverride && (world.cameraOverride.follow || world.cameraOverride.interior)); // interior: de camera staat in de hal van een echt pand (realsets.js): niet over het dak tillen
   const need = world && world.map && !landing ? Math.max(0, roofTopNear(world.map, cam.position.x, cam.position.z) - cam.position.y) : 0;

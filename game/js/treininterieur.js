@@ -328,6 +328,11 @@ export function syncTreinInterieur(view, t, world, dt) {
   });
 }
 
+// F4n (#1460): kijkt de camera door de ogen van iemand in de trein (machinist, conducteur of een gast die meerijdt)? Dan duwt de
+// camerabewaker van scene3d.js (guardCinematicCamera) hem niet uit gebouwen of over daken: hij staat in de wagen, en een perronkap
+// of een gevel langs het spoor schoof het beeld anders tot 1 m opzij. Een filmcamera (cameraOverride) gaat voor. Puur, voor de test.
+export const binnenTreinOog = (world) => !!(world && !world.cameraOverride && world.trainCam && world.trainCam.eye && world.trainCam.eye.interior);
+
 // Aantal wagens met een gebouwd binnenste (voor de test en de prestatiemeting).
 export const builtCount = (view) => view.cars.filter((g) => states.has(g)).length;
 
