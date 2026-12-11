@@ -5,12 +5,13 @@
 //   - onderbrekingen: een kuil korter dan MAX_KUIL tussen twee dekstukken die na de pass nog bestaat;
 //   - gat tussen dek en spoorbed: een hoogtesprong in het spoor van meer dan 0,5 m binnen 12 m (dek en bed sluiten niet meer aan);
 //   - object in het dek: een gebouw op de hartlijn van het dek; een weg op maaiveld onder het dek is een kruising en krijgt de vrije hoogte (onderkant dek 3,2 m);
-//   - dek zonder pijlers: pijlerplekken om de 15 m (zoals railway3d deckPiers, niet op een weg); meer dan 60 m dek zonder plek is een brug zonder pijlers.
+//   - dek zonder pijlers: de pijlerplekken van railvalley pierSpots (dezelfde regel als railway3d deckPiers: om de 15 m, niet op een weg, landhoofden
+//     aan beide kanten van een weg); meer dan MAX_OVERSPANNING m dek zonder plek is een brug zonder pijlers.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../node3d.mjs';
-import { fillRailValleys, kaartHindernis, zetKuilVulling, spoorKetens, DECK_Z, MAX_KUIL } from '../../game/js/railvalley.js';
+import { fillRailValleys, kaartHindernis, zetKuilVulling, spoorKetens, pierSpots, DECK_Z, MAX_KUIL } from '../../game/js/railvalley.js';
 import { worldDir } from '../lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -37,6 +38,7 @@ export async function laadAlleSporen() {
   return { map, rails: [...rails].filter((r) => r.pts && r.z && r.z.length === r.pts.length), tiles: sleutels.length };
 }
 
+export const MAX_OVERSPANNING = 60;   // m
 export const kopie = (rails) => rails.map((r) => ({ ...r, z: Array.from(r.z) }));
 const zMax = (n) => Math.max(...n.refs.map(([r, i]) => r.z[i]));
 export function dekStats(rails) {
@@ -62,17 +64,27 @@ export function auditDek(rails, map, PF, { maxKuil = MAX_KUIL } = {}) {
   for (const g of rest.geblokkeerd) if (g.lengte <= maxKuil) bad.push({ soort: 'geblokkeerd', x: g.x, y: g.y, wat: `kuil van ${g.lengte} m blijft: ${g.reden}` });
   for (const k of spoorKetens(rails)) {
     const z = k.map(zMax);
-    let acc = 7, sindsPijler = 0;
+    let stuk = [];
+    const pijlers = () => {   // een doorlopend dekstuk: de pijlerplekken zoals railway3d ze zet, en de langste overspanning ertussen
+      if (stuk.length < 2) return;
+      const s = [0];
+      for (let q = 1; q < stuk.length; q++) s.push(s[q - 1] + Math.hypot(stuk[q].x - stuk[q - 1].x, stuk[q].y - stuk[q - 1].y));
+      const plek = [0, ...pierSpots(stuk, { blocked: (q) => onGroundRoad(map, stuk[q].x, stuk[q].y, 2.2) }), stuk.length - 1];
+      for (let q = 1; q < plek.length; q++) {
+        const span = s[plek[q]] - s[plek[q - 1]];
+        if (span > MAX_OVERSPANNING) bad.push({ soort: 'dek-zonder-pijlers', x: Math.round(stuk[plek[q]].x), y: Math.round(stuk[plek[q]].y), wat: `${Math.round(span)} m dek zonder pijlerplek` });
+      }
+    };
     for (let q = 1; q < k.length; q++) {
       const d = Math.hypot(k[q].x - k[q - 1].x, k[q].y - k[q - 1].y);
       if (d > 0 && Math.abs(z[q] - z[q - 1]) > 0.5 && Math.abs(z[q] - z[q - 1]) / d > 0.06) bad.push({ soort: 'hoogtesprong', x: Math.round(k[q].x), y: Math.round(k[q].y), wat: `${(z[q] - z[q - 1]).toFixed(2)} m op ${d.toFixed(1)} m: het dek sluit niet aan op het bed` });
-      if (!(z[q] >= DECK_Z && z[q - 1] >= DECK_Z)) { acc = 7; sindsPijler = 0; continue; }
-      acc += d; sindsPijler += d;
+      if (!(z[q] >= DECK_Z && z[q - 1] >= DECK_Z)) { pijlers(); stuk = []; continue; }
+      if (!stuk.length) stuk.push(k[q - 1]);
+      stuk.push(k[q]);
       if (inBuildingAt(map, k[q].x, k[q].y, 1.5)) bad.push({ soort: 'object-in-dek', x: Math.round(k[q].x), y: Math.round(k[q].y), wat: 'een gebouw op de hartlijn van het dek' });
-      if (acc >= 15) { acc = 0; if (!onGroundRoad(map, k[q].x, k[q].y, 2.2)) sindsPijler = 0; }
-      if (sindsPijler > 60) { bad.push({ soort: 'dek-zonder-pijlers', x: Math.round(k[q].x), y: Math.round(k[q].y), wat: `${Math.round(sindsPijler)} m dek zonder pijlerplek` }); sindsPijler = 0; }
       if (onGroundRoad(map, k[q].x, k[q].y, 0.5) && z[q] - 0.9 < 3.2) bad.push({ soort: 'vrije-hoogte', x: Math.round(k[q].x), y: Math.round(k[q].y), wat: `dek onderkant ${(z[q] - 0.9).toFixed(1)} m boven een weg op maaiveld` });
     }
+    pijlers();
   }
   return bad;
 }
