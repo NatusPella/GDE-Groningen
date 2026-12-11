@@ -49,9 +49,7 @@ import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MA
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
-import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js';
-import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; // een drop oppakken als gast (besluit eigenaar 11-12)
-import { noteWantedWhy } from './wantedwhy.js';
+import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { bustFineIn } from './economy.js'; import { noteMoney } from './finance.js';
