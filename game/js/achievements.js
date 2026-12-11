@@ -25,7 +25,7 @@ import { planPrestatie, queueStep, verblijfS, samenvattingTekst, balkTekst } fro
 import { calmState, tikGetal } from './dsmicro.js';
 import { runNoticeTimer } from './melding.js'; // het gedeelde aflopende balkje van alle meldingen
 import { toClass } from './noticetiming.js';
-import { cleanDifficulty, DIFFICULTY_MODES } from './difficulty.js'; // #800: missierecords per stand
+import { cleanDifficulty, DIFFICULTY_MODES, isCustomProfile, getDifficultyProfile, zetAangepast } from './difficulty.js'; // #800: missierecords per stand; G16: markering aangepast
 import { escapeHtml as escHtml } from './htmlescape.js';
 
 const KEY = KEYS.achievements;
@@ -390,7 +390,7 @@ function loadLife() {
     if (d.missions && typeof d.missions === 'object') {
       for (const [i, r] of Object.entries(d.missions)) {
         if (!MISSION_GOALS[i] || !r) continue;
-        life.missions[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0 };
+        life.missions[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0, ...(r.aangepast === true ? { aangepast: true } : {}) };
       }
     }
     // #800: de records van de andere moeilijkheidsstanden; de standaardstand blijft in life.missions
@@ -402,7 +402,7 @@ function loadLife() {
         const uit = {};
         for (const [i, r] of Object.entries(bron)) {
           if (!MISSION_GOALS[i] || !r) continue;
-          uit[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0 };
+          uit[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0, ...(r.aangepast === true ? { aangepast: true } : {}) };
         }
         life.missionModes[mode] = uit;
       }
@@ -411,7 +411,7 @@ function loadLife() {
     if (d.challenges && typeof d.challenges === 'object') {
       for (const [id, r] of Object.entries(d.challenges)) {
         if (!r || typeof r !== 'object') continue;
-        life.challenges[id] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0, lower: !!r.lower };
+        life.challenges[id] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0, lower: !!r.lower, ...(r.aangepast === true ? { aangepast: true } : {}) };
       }
     }
   } catch (e) { /* ignore */ }
@@ -433,7 +433,7 @@ function mergeStored() {
   for (const [i, r] of Object.entries(other.missions)) {
     const cur = life.missions[i];
     if (!cur) { life.missions[i] = r; continue; }
-    if (r.best != null && (cur.best == null || r.best < cur.best)) cur.best = r.best;
+    if (r.best != null && (cur.best == null || r.best < cur.best)) { cur.best = r.best; zetAangepast(cur, true, r.aangepast === true); }
     cur.medal = Math.max(cur.medal, r.medal);
     cur.runs = Math.max(cur.runs, r.runs);
   }
@@ -442,7 +442,7 @@ function mergeStored() {
     for (const [i, r] of Object.entries(map || {})) {
       const oud = cur[i];
       if (!oud) { cur[i] = r; continue; }
-      if (r.best != null && (oud.best == null || r.best < oud.best)) oud.best = r.best;
+      if (r.best != null && (oud.best == null || r.best < oud.best)) { oud.best = r.best; zetAangepast(oud, true, r.aangepast === true); }
       oud.medal = Math.max(oud.medal, r.medal);
       oud.runs = Math.max(oud.runs, r.runs);
     }
@@ -450,7 +450,7 @@ function mergeStored() {
   for (const [id, r] of Object.entries(other.challenges || {})) {
     const cur = life.challenges[id];
     if (!cur) { life.challenges[id] = r; continue; }
-    if (r.best != null && (cur.best == null || (r.lower ? r.best < cur.best : r.best > cur.best))) cur.best = r.best;
+    if (r.best != null && (cur.best == null || (r.lower ? r.best < cur.best : r.best > cur.best))) { cur.best = r.best; zetAangepast(cur, true, r.aangepast === true); }
     cur.medal = Math.max(cur.medal, r.medal);
     cur.runs = Math.max(cur.runs, r.runs);
   }
@@ -697,6 +697,7 @@ export function recordMissionResult(w, i, result) {
   const rec = { ...prev, runs: prev.runs + 1 };
   const newBest = rec.best == null || result.time < rec.best;
   if (newBest) rec.best = Math.round(result.time * 10) / 10;
+  zetAangepast(rec, newBest, isCustomProfile(getDifficultyProfile())); // G16: gezet met eigen aanpassingen
   const newMedal = result.medal > rec.medal;
   if (newMedal) rec.medal = result.medal;
   map[i] = rec;
@@ -722,6 +723,7 @@ export function recordChallengeResult(w, id, { value, medal = 0, lower = false }
   const rec = { ...prev, runs: prev.runs + 1, lower };
   const newBest = rec.best == null || (lower ? value < rec.best : value > rec.best);
   if (newBest) rec.best = Math.round(value * 10) / 10;
+  zetAangepast(rec, newBest, isCustomProfile(getDifficultyProfile())); // G16: gezet met eigen aanpassingen
   if (medal > rec.medal) rec.medal = medal;
   life.challenges[id] = rec;
   if (w) world = w;
