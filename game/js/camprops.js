@@ -8,7 +8,7 @@ import { countryRayHit } from './countrycam.js';
 // Solid street props the follow camera pulls in for (breakables grid; tree
 // trunks come from the map). Thin poles are left out: a pull-in for every
 // lamp post would make the camera pump along a street.
-export const CAM_PROP_KINDS = new Set(['abri', 'kiosk', 'zuil', 'stall', 'flitspaal', 'elecbox']);
+const CAM_PROP_KINDS = new Set(['abri', 'kiosk', 'zuil', 'stall', 'flitspaal', 'elecbox']);
 export const CAM_PROP_PAD = 0.6;
 const _camProps = [];
 

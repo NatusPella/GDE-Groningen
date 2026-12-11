@@ -45,7 +45,7 @@ ok('oppakken: het dienstpistool vult de patronen van het pistool', () => {
   assert.ok(!c.ok && c.msg === 'Je pistool zit al vol.');
   assert.match(pickupPlan('waterpistool', 30).msg, /\+30 water/, 'het waterpistool zegt nog steeds water');
   assert.equal(dropLabel('pistol'), 'Dienstpistool oppakken');
-  assert.equal(P.dropSub({ police: true }, a), 'Van de agent: een ster erbij', 'de prompt zegt vooraf wat het kost');
+  assert.equal(P.dropSub({ police: true }, a), 'Van de agent, kost een ster', 'de prompt zegt vooraf wat het kost');
   assert.equal(P.dropSub({}, pickupPlan('klomp', 0)), 'Van de grond');
   assert.equal(P.dropSub({ police: true }, c), c.msg);
 });

@@ -49,7 +49,7 @@ export function nearestDropAt(drops, x, y, reach = RAGE.pickupReach) {
 }
 
 // De regel onder de prompt: een politiewapen zegt vooraf wat het kost.
-export const dropSub = (d, plan) => (!plan.ok ? plan.msg : isPoliceDrop(d) ? 'Van de agent: een ster erbij' : 'Van de grond');
+export const dropSub = (d, plan) => (!plan.ok ? plan.msg : isPoliceDrop(d) ? 'Van de agent, kost een ster' : 'Van de grond');
 
 // Host: een gast (slot) drukt {E} bij een drop. Ligt er een bij zijn lichaam, dan haalt de host hem weg, zet bij een politiewapen de ster
 // op het niveau van de gast en geeft { k: 'wapenop', w, p } terug om naar de gast te sturen; anders null. deps: { wantedVan, zetWantedVan }.

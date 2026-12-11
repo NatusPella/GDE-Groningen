@@ -26,7 +26,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 
 // #1278: Samen spelen zonder naam of akkoord was een kaart met een tweede kop "Samen spelen" en één zin op een lege pagina. Nu een lege staat
 // met een beeld, één zin, de hoofdknop en de stappen eronder (die stonden als zes alinea's in Besturing > Hulp, #1279).
-export const samenLeegHtml = () => '<div class="cs-leeg"><span class="cs-leeg-beeld">' + icoon('samen', { maat: 'xl', cls: 'cs-leeg-ic' }) + '</span>' +
+const samenLeegHtml = () => '<div class="cs-leeg"><span class="cs-leeg-beeld">' + icoon('samen', { maat: 'xl', cls: 'cs-leeg-ic' }) + '</span>' +
   '<h3 class="cs-leeg-kop">Speel samen in één Grunn</h3><p class="cs-leeg-tekst">Eerst een naam en je akkoord. Daarna open je een spel of doe je mee met een kamercode.</p>' +
   '<button type="button" class="m-bp" data-profiel>Naam en akkoord invullen</button>' +
   '<section class="cs-leeg-hulp" aria-label="Zo werkt Samen spelen"><b class="cs-leeg-hulp-kop">Zo werkt het</b><ol>' + SAMEN_HULP.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol></section></div>';
