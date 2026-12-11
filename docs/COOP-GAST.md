@@ -1108,6 +1108,8 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 
 - Alleen beeld, lokaal per speler, niets over het net. De binnenset en de voorbereiding ervan horen bij de missie van wie het spel opende; een gast bouwt geen stapsets. Iedere speler heeft een eigen meldingenwachtrij.
 
+**Binnenset doorgespeeld (F4m, #1460).** Een houdstap in een kamer: ligt de houdplek buiten de straal van het doel, dan is de kamer zelf het doel (`kamerDoel`, `binnenset.js`), zodat de stap altijd afloopt. Lokaal bij wie de missie speelt; een gast ziet geen kamer en wacht zoals bij elke missiestap van een ander. In een kamer valt geen regen (`weather.js`), voor iedereen gelijk. Test: `binnenset_doorspeel_test`.
+
 ### Gast in de trein (F4e, #1460)
 
 - De gast staat in het gangpad van de eigen wagen, op de vloer: de eerste gast in de wagen van de cabine, de volgende in de wagens erachter. Wie het spel opende zet de figuur neer.
