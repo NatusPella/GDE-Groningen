@@ -79,6 +79,7 @@ const BIJBAAN = {
   cabaret: WERKT, loket: WERKT, snackoverlast: WERKT, tjalke: WERKT, bietenoogst: WERKT,
   // het bijbanenpakket van 22-11: drie banen te voet met een E-hulp; de vismarktkoerier (fiets) doet ieder in het eigen spel
   studentenfeest: WERKT, marktkraam: WERKT, toeristengids: WERKT, vismarktkoerier: WERKT, // S4b: een tweede koerier
+  nachtbezorger: WERKT, // G42: de nachtdienst van de bezorger, zelfde tweede-bezorgerrol (coopbijbaan.js)
   hooien: WERKT, melken: WERKT, fruitplukken: WERKT, // bijbanen op het land: hooivorkhulp, tweede melker, tweede plukker (coopbijbaan.js)
   boerderij: WERKT, // loonwerk op de akker van wie het spel opende: per strook betaald, groepsbonus voor wie meewerkt (S2, #1476)
   // S4 (#1481): de zes ritten uit sidejob_bijbaan.js hebben één gedeelde E-hulp (bijbaanregels.js helperActie) en een eigen rol.

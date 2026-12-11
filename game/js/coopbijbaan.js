@@ -31,6 +31,7 @@ const tekst = (s, n) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f<>]/g,
 // actie: E doet iets in de baan (de host rekent het uit vanaf jouw plek).
 export const BIJBAAN_REGELS = {
   taxi: { rol: 'passagier', hulp: 'Stap met {E} in de taxi en rijd mee. Elke rit levert jou ook het volle loon op.', positie: false, actie: false },
+  nachtbezorger: { rol: 'tweede bezorger', hulp: 'Loop naar de zaak en haal samen op. Met meer bezorgers zijn er meer adressen: wie er het eerst staat geeft af.', positie: true, actie: false }, // G42: de nachtdienst, zelfde rol
   bezorger: { rol: 'tweede bezorger', hulp: 'Loop naar de zaak en haal samen op. Met meer bezorgers zijn er meer adressen: wie er het eerst staat geeft af.', positie: true, actie: false },
   krantenwijk: { rol: 'helper', hulp: 'Loop mee en gooi kranten met {E} naar de brievenbussen. De stapel is gedeeld.', positie: true, actie: true },
   vracht: { rol: 'bijrijder', hulp: 'Rijd mee in de truck van de chauffeur en help met {E} bij laden en lossen. De chauffeur rijdt.', positie: false, actie: true },
@@ -251,7 +252,7 @@ export function doelEvent(pub, owner = 0) {
   if (!pub || !pub.active) return null;
   const m = pub.marker && fin(pub.marker.x) && fin(pub.marker.y) ? [Math.round(pub.marker.x * 10) / 10, Math.round(pub.marker.y * 10) / 10] : null;
   // Samen spelen (#983): bij de bezorgronde met verdeelde adressen gaan de andere open adressen als puntjes mee (hoogstens drie)
-  const o = pub.id === 'bezorger' && Array.isArray(pub.dots) ? pub.dots.slice(0, 3).filter((d) => d && fin(d.x) && fin(d.y)).map((d) => [Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10]) : [];
+  const o = (pub.id === 'bezorger' || pub.id === 'nachtbezorger') && Array.isArray(pub.dots) ? pub.dots.slice(0, 3).filter((d) => d && fin(d.x) && fin(d.y)).map((d) => [Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10]) : [];
   return { k: 'bijbaan', f: 'doel', owner: owner | 0, id: tekst(pub.id, 20), label: tekst(pub.label, 60), m, p: tekst(pub.progress, 80), g: pub.goal ? [tekst(pub.goal.label, 80), tekst(pub.goal.desc || '', 100)] : null, t: fin(pub.timeLeft) ? Math.round(pub.timeLeft) : null, c: tekst(pub.color, 9), h: pub.help ? 1 : 0, ...(o.length ? { o } : null) };
 }
 

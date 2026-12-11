@@ -16,6 +16,8 @@ export const BIJBAAN_KAARTEN = {
     regels: [stappen('Een rit', [stap('hand', 'Ophalen'), stap('hart', 'Rustig rijden'), stap('pijl', 'Afzetten')], { na: 6, duur: 9 })] },
   bezorger: { doel: 'Haal het eten op en bezorg het voor het koud is', afloop: 'het eten moet bezorgd zijn voor het koud is',
     regels: [stappen('Een bestelling', [stap('pakje', 'Ophalen'), stap('pijl', 'Trappen'), stap('hand', 'Bezorgen')], { na: 6, duur: 9 })] },
+  nachtbezorger: { doel: 'Haal het eten op en bezorg het voor het koud is, alleen in de nacht', afloop: 'het eten moet bezorgd zijn voor het koud is; nachttoeslag per bestelling',
+    regels: [stappen('Een nachtbestelling', [stap('pakje', 'Ophalen'), stap('pijl', 'Trappen'), stap('hand', 'Bezorgen')], { na: 6, duur: 9 })] },
   krantenwijk: { doel: 'Gooi de krant op de stoep of in de brievenbus', afloop: 'mik op de brievenbus, {E} gooit',
     regels: [toets('Gooien', ['E'], 'tik', { na: 6, duur: 8 })] },
   verhuizing: { doel: 'Sjouw de spullen en lever alles heel af', afloop: 'alles moet heel aankomen: rij voorzichtig',
