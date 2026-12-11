@@ -10,7 +10,7 @@
 import { closestPointOnSegment, polygonBounds } from './util.js';
 import { monumentPleinAt } from './heritagearea.js';
 import { treeBesideRoad } from './treeclear.js';
-import { inBuildingAt, waterDistance } from './propfilter.js';
+import { inBuildingAt, inWaterAt } from './propfilter.js';
 
 // Een heg stopt deze afstand vóór de rand van de rijbaan (m); de audits gunnen 0,2 m afronding.
 const HEDGE_ROOM = 0.3;
@@ -129,7 +129,7 @@ function retrimHedge(world, h) {
 function retrimTree(world, t) {
   // een boom in een watervlak of in een gebouw is een fout in de kaart (wereldaudit 21-11, #1045): weg
   // #1203: op een bestraat monumentplein (het Marktplein van Bourtange) staan alleen de linden van de aankleding, geen kaartbomen
-  const p = inBuildingAt(world, t[0], t[1]) || waterDistance(world, t[0], t[1], 0.5) === 0 || monumentPleinAt(t[0], t[1]) ? null : treeBesideRoad(world, t[0], t[1]);
+  const p = inBuildingAt(world, t[0], t[1]) || inWaterAt(world, t[0], t[1], 0.5) || monumentPleinAt(t[0], t[1]) ? null : treeBesideRoad(world, t[0], t[1]);
   if (!p) {
     if (world.treeGrid) world.treeGrid.remove(t, [t[0], t[1], t[0], t[1]]);
     return 'weg';
