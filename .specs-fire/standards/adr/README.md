@@ -112,3 +112,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0061](0061-windows-installer-zip-naast-portable.md) | Windows: NSIS-installer en zip naast de portable (die pakt bij elke start uit); de update-melding per soort | besloten |
 | [0062](0062-borging-beelden-buiten-git.md) | Borging: baseline en beeldreferenties buiten git, hashes en coöp-fixtures in git | voorgesteld |
 | [0063](0063-live-bussen-host-haalt-op.md) | Live bussen: koppelen op lijnnummer, alleen de host vraagt op, terugval meteen | voorgesteld |
+| [0064](0064-savegames-in-indexeddb.md) | Bewaarde savegames in IndexedDB, de lopende savegame in localStorage | voorgesteld |
