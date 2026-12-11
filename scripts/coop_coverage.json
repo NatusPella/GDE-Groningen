@@ -309,7 +309,7 @@
   },
   {
    "id": "bijbanen",
-   "naam": "Bijbanen (taxi, bezorgen, krantenwijk, vracht, rondvaart, veer, rechtbank)",
+   "naam": "Bijbanen (taxi, bezorgen, krantenwijk, vracht, rondvaart, veer, rechtbank, stadsritten, fietsdepot, BOA)",
    "groep": "Werk en vermaak",
    "modules": [
     "sidejob*",
@@ -340,7 +340,8 @@
     "scripts/sidejobpack_test.mjs",
     "scripts/sidejobfeel_test.mjs",
     "scripts/coop/deliveryteam_test.mjs",
-    "scripts/coopmeedoen_test.mjs"
+    "scripts/coopmeedoen_test.mjs",
+    "scripts/multiplayer_stadsrollen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -405,10 +406,12 @@
     "kermis*",
     "wandel*",
     "penalty*",
-    "pg_*"
+    "pg_*",
+    "zwembad",
+    "zwemstatus"
    ],
    "eigenaar": "wedstrijd",
-   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal. Carbid schieten doet iedereen lokaal (G4, 10-12); de regel per open activiteit (doel, stand, wegvallen) staat in COOP-GAST.md \"Open activiteiten: de Samen-regel per stuk\".",
+   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal. Carbid schieten doet iedereen lokaal (G4, 10-12), zwemmen en het reuzenrad ook, met het lichaam alleen op het eigen scherm (G11, 11-12, LICHAAM_LOKAAL); de regel per open activiteit (doel, stand, wegvallen) staat in COOP-GAST.md \"Open activiteiten: de Samen-regel per stuk\".",
    "beloning": "Per plek (races, golf) of per speler (hengelen, pannenkoeken); record en medaille per speler.",
    "wegval": "Wie wegvalt telt niet mee; niet halverwege aansluiten (uitnodiging vooraf).",
    "test": [
@@ -419,7 +422,8 @@
     "scripts/simhud_layout_test.mjs",
     "scripts/standtabel_test.mjs",
     "scripts/meedoenvorm_test.mjs",
-    "scripts/multiplayer_activiteiten_test.mjs"
+    "scripts/multiplayer_activiteiten_test.mjs",
+    "scripts/multiplayer_lokaal_lichaam_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -522,14 +526,15 @@
    "eigenaar": "speler",
    "gast": "Eigen akker in het pauzemenu; de klus op het land speel je als lokale minigame (boerderijgast.js).",
    "beloning": "Opbrengst en Landbouw-niveau per speler; geld in je eigen opslag.",
-   "wegval": "Het gewas groeit lokaal door; niets te herstellen.",
+   "wegval": "Het gewas groeit lokaal door. Een gast die op de akker van de gastheer meewerkt krijgt per strook loon; de halve strook bij een hostwissel betaalt de host bij netjes stoppen of overdragen uit, en bij wegvallen boekt de gast het laatst gemelde bedrag zelf (boeropen).",
    "test": [
     "scripts/boerderijgast_test.mjs",
     "scripts/farmfieldguest_test.mjs",
     "scripts/boerderij_test.mjs",
     "scripts/farm_delivery_test.mjs",
     "scripts/deliveries_test.mjs",
-    "scripts/farm_gift_test.mjs"
+    "scripts/farm_gift_test.mjs",
+    "scripts/multiplayer_boerloon_hostwissel_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1767,7 +1772,8 @@
     "scripts/coophostwisselwereld_test.mjs",
     "scripts/coop/hostwissel_test.mjs",
     "scripts/coop/viersp_hostwissel_test.mjs",
-    "scripts/multiplayer_hostwissel_trekker_test.mjs"
+    "scripts/multiplayer_hostwissel_trekker_test.mjs",
+    "scripts/multiplayer_boerloon_hostwissel_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

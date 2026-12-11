@@ -12,3 +12,6 @@ export const furnitureNightHook = { slept: () => {} };          // furniture.js 
 export const cinematicLinks = { startRespawnScene: () => false, respawnFade: () => {}, getFollowPose: () => null, prewarmStreamAt: () => {}, prewarmPending: () => 0, readyCounts: () => null, streamPending: () => null, getGrenzen: () => null };
 // sfx/ambience.js and sfx/ui.js ask scene3d.js and mapview.js through this (they fill it when they load)
 export const sfxLinks = { getScene: () => null, mapStats: () => null, uiFx: () => false, kermisPunt: () => null }; // uiFx: sfx/ui.js, voor de kaart (de onthulling van een streek); kermisPunt: kermis.js, het midden van de kermis zolang hij open is (sfx/ambience.js)
+// coopnet.js asks boerderijwereld.js through this (G11, #1460): pay a guest's open field wage (half a strip) before the host stops or hands over,
+// and forget a slot that left. boerderijwereld.js fills it when it loads; without it nothing is open.
+export const farmWageHook = { payOpen: () => 0, forget: () => {} };

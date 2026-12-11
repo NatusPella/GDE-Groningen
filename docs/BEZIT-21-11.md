@@ -315,7 +315,7 @@ Alles met de hand werkt tot ongeveer 5 percelen. Daarna:
 Een gast kan meewerken op het perceel van de eigenaar (de gast-bestuurder-keten van `coopbestuur.js` is er al, en `coopDeel` voor
 de verdeling). **Regel:** de eigenaar krijgt de **oogst en de voortgang** (de oogst gaat naar zijn schuur, zijn veldtoestand,
 zijn prestatie, zijn Landbouw-niveau); de **gast krijgt loon**: het loonwerktarief van het perceel (`LOONWERK_HA`) via `coopDeel`, plus
-zijn eigen Landbouw-punten en zijn eigen "gewerkte hectares"-teller in zijn eigen opslag (#429). Het loon is nieuw geld (zoals
+zijn eigen Landbouw-punten in zijn eigen opslag (#429; gebouwd als loon per strook in `boerderijwereld.js`, een aparte hectareteller is er niet, G11). Het loon is nieuw geld (zoals
 `coopDeel` nu al is), niet af te trekken van de eigenaar, zodat meewerken nooit een last is en de eigenaar geen reden heeft het te
 weigeren. Valt de gast weg tijdens een klus, dan blijft het veld staan zoals het is (de cellen zijn eigenaarstoestand) en de eigenaar
 of een ander kan afmaken. Een gast die het perceel zelf óók in zijn eigen progress heeft, werkt in beide werelden aan het zijne.

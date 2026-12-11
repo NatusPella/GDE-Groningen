@@ -11,11 +11,16 @@ import {
 } from './sidejobkit.js';
 import { isInWater } from './util.js';
 import { sfxEvent } from './sfx/haken.js';
+import { hulpStap, HULP_MAX } from './bijbaanhulp.js';
 
 const VAN = { name: 'van', len: 5.0, wid: 2.0, maxSpeed: 26, accel: 6.5, brake: 19, turnRate: 2.0, color: '#2f6fb8' };
 const GRAB_R = 1.7;
 const LOAD_R = 3.6;
 const PROTEST_SPEED = 4.0; // a sprint with a bike in your arms (6.8 x 0.72) still gets away
+// Samen spelen (G11, #1460): a second handhaver (BIJBAAN_REGELS.fietsdepot) steps between an angry owner and the bike with E.
+// The owner calms down and walks off; it earns a small tip, at most HULP_MAX times per round (bijbaanhulp.js).
+export const CALM_R = 6;
+export const CALM_TIP = 6;
 const BIKE_COLORS = [0x1c1c1c, 0x2b2b2b, 0x7a1f1f, 0x2e4a34, 0x1f3a52, 0xc9a227, 0xe8e6e0, 0x6b6b6b];
 
 const PROTEST_LINES = [
@@ -49,6 +54,8 @@ function bikeMesh(b) {
   g.add(labelTag());
   return g;
 }
+
+export const calmTip = (n) => Math.max(0, Math.min(HULP_MAX, n | 0)) * CALM_TIP;
 
 function wallSpot(map, x, y) {
   const door = doorSpot(map, x, y);
@@ -117,6 +124,7 @@ export default {
     if (!d.bikes.length) { c.fail('geen enkele fout geparkeerde fiets te vinden. Dat is nog nooit gebeurd'); return; }
     d.loaded = 0;
     d.protester = null;
+    d.help = 0;
     d.nextProtest = world.time + rand(6, 10);
     const tight = (1 - 0.03 * Math.min(c.streak, 8)) * (1 - 0.03 * (c.level - 1));
     c.timeLeft = (35 + d.bikes.length * 18) * tight;
@@ -185,7 +193,7 @@ export default {
         c.msg(`${pick(LOAD_LINES)} (${d.loaded}/${d.bikes.length})`, 2);
         sfxEvent(world, 'hood_slam', dropAt.x, dropAt.y); // kwaliteitsronde 0.70: the bike goes into the van with a clunk of the doors
         if (d.bikes.every((b) => b.state === 'loaded')) {
-          c.complete({ base: 10 + d.bikes.length * 7, tip: c.timeLeft > 20 ? Math.round(c.timeLeft / 4) : 0, text: 'Stoep weer vrij!' });
+          c.complete({ base: 10 + d.bikes.length * 7, tip: (c.timeLeft > 20 ? Math.round(c.timeLeft / 4) : 0) + calmTip(d.help), text: 'Stoep weer vrij!' });
         }
         return true;
       }
@@ -225,14 +233,31 @@ export default {
     const left = d.bikes.filter((b) => b.state === 'parked');
     const dots = left.map((b) => ({ x: b.x, y: b.y, h: 1.6, label: 'Foutgeparkeerde fiets' }));
     const progress = `Fietsen ${d.loaded}/${d.bikes.length}${d.protester ? ' · eigenaar in aantocht!' : ''}`;
+    const help = !!d.protester && (d.help | 0) < HULP_MAX; // samen spelen (G11): E van de tweede handhaver geldt alleen als er een eigenaar aankomt
     if (carried) {
       const at = v || c.spot;
-      return { marker: { x: at.x, y: at.y }, dots, progress, goal: { label: 'Naar het busje', desc: 'Druk E bij het busje van het fietsdepot' } };
+      return { marker: { x: at.x, y: at.y }, dots, progress, help, goal: { label: 'Naar het busje', desc: 'Druk E bij het busje van het fietsdepot' } };
     }
     const p = hoofdspeler(c.world);
     left.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     const next = left[0];
-    return { marker: next ? { x: next.x, y: next.y } : null, dots: dots.filter((x) => !next || x.x !== next.x || x.y !== next.y), progress, goal: { label: 'Fietsen met een oranje label', desc: 'Loop erheen en druk E om op te pakken' } };
+    return { marker: next ? { x: next.x, y: next.y } : null, dots: dots.filter((x) => !next || x.x !== next.x || x.y !== next.y), progress, help, goal: { label: 'Fietsen met een oranje label', desc: 'Loop erheen en druk E om op te pakken' } };
+  },
+
+  // Samen spelen (G11): the second handhaver calms an angry owner who is on his way (he must stand near that owner)
+  helperActie(c, h) {
+    const d = c.data, pr = d.protester;
+    if (!pr || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+    if (!pedAlive(c.world, pr.ped)) return false;
+    if (Math.hypot(h.x - pr.ped.x, h.y - pr.ped.y) > CALM_R) { if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, 'Loop naar de boze eigenaar om hem te kalmeren.'); return false; }
+    const r = hulpStap(d.help | 0);
+    if (!r.ok) { if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, 'Ria vindt het zo wel goed: de rest doet de handhaver zelf.'); return false; }
+    d.help = r.help;
+    say(c.world, pr.ped, 'Nou, vooruit dan. Ik zet hem voortaan wel in het rek.', 3);
+    freePed(pr.ped);
+    d.protester = null;
+    c.msg(`De tweede handhaver kalmeert de eigenaar. Extra fooi: €${calmTip(d.help)}.`, 3);
+    return true;
   },
 
   onCarryLost(c) {

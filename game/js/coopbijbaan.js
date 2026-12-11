@@ -74,6 +74,15 @@ export const BIJBAAN_REGELS = {
   verhuizing: { rol: 'tweede sjouwer', hulp: 'Sjouw mee: pak met {E} iets bij de oude deur en loop ermee naar het busje; bij het nieuwe adres pak je met {E} iets uit het busje en loop je naar de deur. Onderweg rijd je mee.', positie: true, actie: true, alleenBijHulp: true },
   vismarktkoerier: { rol: 'tweede koerier', hulp: 'Pak een fiets en bezorg mee: wie het eerst bij het restaurant staat, geeft de vis af.', positie: true, actie: false },
   zeeschipwad: { rol: 'bootsman', hulp: 'Ga met {E} aan boord. Bij de boei meld je met {E} "boei vrij" (uitkijk), bij de kade gooi je met {E} de trossen vast (bootsman): korter aanleggen en een fooi.', positie: false, actie: true },
+  // G11 (#1460): de stadsritten zonder rol krijgen er een, met de stophulp uit stadmissies.js (sidejob_stad.js helperActie).
+  herstelploeg: { rol: 'tweede ploeglid', hulp: 'Rijd mee in de bestelbus. Bij elk dorpshuis schenk je met {E} koffie en luister je mee: het dorp is sneller gerust en de voorman geeft een fooi.', positie: false, actie: true },
+  oogtv: { rol: 'camerahulp', hulp: 'Rijd mee in de camerabus. Op elke plek richt je met {E} de camera: het beeld is sneller scherp en de verslaggever geeft een fooi.', positie: false, actie: true },
+  vandermeden: { rol: 'sjouwer', hulp: 'Rijd mee in de bestelbus. Bij de poort draag je met {E} de kussens zacht naar binnen: de portier knikt sneller en de kliniek geeft een fooi.', positie: false, actie: true },
+  schouwburg: { rol: 'geluidsman', hulp: 'Rijd mee in de geluidswagen. Bij elke hoek zet je met {E} het geluid goed: de grap landt sneller en de cabaretier geeft een fooi.', positie: false, actie: true },
+  bernardrit: { rol: 'luisteraar', hulp: 'Rijd mee met het karretje. Bij elk bankje luister je met {E} mee met Bernhard: het verhaal is sneller verteld en hij geeft een fooi.', positie: false, actie: true },
+  fietsdepot: { rol: 'tweede handhaver', hulp: 'Loop mee langs de fietsen. Komt er een boze eigenaar aan, ga dan bij hem staan en kalmeer hem met {E}: hij laat de fiets gaan en Ria geeft een fooi.', positie: true, actie: true, alleenBijHulp: true },
+  boa: { rol: 'tweede BOA', hulp: 'Loop mee naar de overtreder. Ligt de zaak open, lees dan met {E} mee in het wetboek: het goede bedrag licht op en er komt een fooi bij.', positie: true, actie: true, alleenBijHulp: true },
+  telefoonrave: { rol: 'tweede geluidsman', hulp: 'Loop mee naar de mengtafel in het Telefoonhuis. Staat het geluid te hard, praat dan met {E} de buren om: de klacht blijft uit en de organisator geeft een fooi.', positie: true, actie: true, alleenBijHulp: true },
   zeeschipeems: { rol: 'bootsman', hulp: 'Ga met {E} aan boord. Bij de boei meld je met {E} "boei vrij" (uitkijk), bij de kade gooi je met {E} de trossen vast (bootsman): korter aanleggen en een fooi.', positie: false, actie: true },
 };
 // De kantoorklussen (sidejob_keuze.js): één factory met een tweede balie die met E een klant overneemt (extra fooi, bijbaanhulp.js).

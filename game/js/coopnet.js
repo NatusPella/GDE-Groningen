@@ -44,6 +44,7 @@ import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds 
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId, BEZIG_NAAM } from './coopbezig.js';
 import { WEER_EVERY, weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { loopbaanGast } from './loopbaanlive.js';
+import { farmWageHook } from './latehooks.js'; // het open loon van een gast op de akker van de gastheer (G11, boerderijwereld.js)
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MAX_AFSTAND, ONGELADEN_S } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
@@ -284,7 +285,7 @@ function endCoop(world) {
   world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
-  world.coopMeld = null; world.coopRaak = null; world.coopDeel = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; // (#291, #434)
+  world.coopMeld = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; // (#291, #434)
   world.coopTreinMeld = null; world.coopTrein = null; world.coopTreinDeur = false; world.coopTreinWaak = false; world.coopTreinWalk = null; world.coopTreinWalkMeld = null; // de treinpassagier-haak, -stand, de deuren/waak en de looppositie van de conducteur horen bij de sessie (#492)
   world.coopVraag = null; world.coopStem = null; world.coopStemBeantwoord = null; world.coopKeuze = null; world.coopMoeilijkheidVoorstel = null; world.coopVerzoek = null; world.coopCheatsOk = false; // gezamenlijke keuzes (#452, #686, #1169)
   world.coopBezit = null; world.coopBezitVraag = null; // eigen voertuigen meenemen en delen (#449)
@@ -385,6 +386,7 @@ export function startHost(world, info, opts = {}) {
       if (slot >= 1 && world.coopNet) { const nn = world.coopNet; if (nn.meedoen) meedoenVergeet(nn.meedoen, slot); if (nn.phraseRelay) forgetSender(nn.phraseRelay, slot); if (nn.pingRelay) vergeetPings(nn.pingRelay, slot); } // de volgende gast op deze plek erft zijn Meedoen-antwoord niet (hij werd anders niet gevraagd)
       try { bezitLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn claims verdwijnen
       try { crewLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // een lid telt niet meer mee; valt de eigenaar weg, dan eindigt het gezelschap (#1380)
+      try { farmWageHook.forget(slot); } catch (e) { devWarn('coopnet', e); } // zijn halve strook boekt hij zelf (stopCoopNet); de volgende op deze plek erft hem niet (G11)
       bezorgWeg(world, slot, (s) => bestuurLos(world, s)); // zijn eigen voertuig gaat mee terug (#449)
       if (world.coopWanted) delete world.coopWanted[slot]; // een gast die weggaat neemt zijn sterren mee (#434) // het voertuig van een gast die weggaat staat stil en de stoel is vrij (#434)
       if (slot >= 1) removeFigure(world, slot); // elke gast is een figuur (#502): ook plek 1 verdwijnt uit de wereld
@@ -415,6 +417,7 @@ export function startHost(world, info, opts = {}) {
   world.coopRoster = lijst(hub.roster);
   world.coopUitslag = (ok, label, reden, loon, gestopt, id) => uitslagMelden(world, ok, label, reden, loon, gestopt, id || (world.mission && world.mission.id) || null); // gelukt, mislukt of gestopt, per groep (#371, #390, #452)
   world.coopDeel = (bedrag, info) => deelMetGasten(world, bedrag, info); // missies, bijbanen en prijzen: elke meespelende gast krijgt het volle bedrag (#365, #452)
+  world.coopOpenLoon = (slot, geld, xp) => meldOpenLoon(world, slot, geld, xp); // wat een gast op de akker reed en nog niet kreeg (G11): bij wegvallen van de host boekt hij het zelf
   world.coopBijbaanStart = (id, label, starter, owner) => bijbaanStart(world, id, label, starter, owner); // een bijbaan met samen-regels: uitnodiging, doel en volledige beloning voor elke meespeler (#452, coopbijbaan.js); owner = de speler van wie de baan is (#492)
   world.coopBijbaanBeloning = (id, basis, vak, xp, ronde, owner, slots) => bijbaanBeloning(world, id, basis, vak, xp, ronde, owner, slots); // slots: wie aan boord zat (bus, lijn; S4b)
   world.coopBijbaanEind = (kind, owner) => bijbaanEind(world, kind, owner);
@@ -1806,6 +1809,13 @@ export function handleEvent(world, body, van = 0) {
       if (world.addMessage) world.addMessage(bericht, 4);
       return true;
     }
+    case 'boeropen': { // wat deze gast op de akker van de gastheer reed en nog niet kreeg (G11); alleen de host meldt het
+      if (!n || n.role !== 'client') return false;
+      const geld = Math.floor(Number(body.geld));
+      if (!Number.isFinite(geld) || geld < 0) return false;
+      world.coopBoerOpen = geld > 0 ? { geld: Math.min(geld, MAX_REWARD), xp: Math.max(0, Math.min(100, Math.round(Number(body.xp) || 0))) } : null;
+      return true;
+    }
     case 'weer': { // het weer van de host (coopweer.js): een gast stapt zijn eigen weermachine niet
       if (!n || n.role !== 'client') return false;
       const w = leesWeerEvent(body); if (!w) return false;
@@ -2088,6 +2098,24 @@ export function wielLos(world) {
 }
 
 // Host: beloning voor één gast (slot) of voor alle gasten; elk bewaart hem in zijn eigen save.
+// G11 (#1460): het open loon op de akker. De host meldt het bij elke hele euro verschil (boerderijwereld.js meldOpen); een oudere gast kent 'boeropen'
+// niet en slaat het over. Een gast die de sessie verlaat (de host viel weg, een overdracht, zelf stoppen) boekt het laatst gemelde bedrag in zijn
+// eigen geld en loopbaan; stopte de host netjes, dan betaalde hij het al uit en meldde daarna 0. Eén keer: daarna is het leeg.
+export function meldOpenLoon(world, slot, geld, xp) {
+  const n = world.coopNet; if (!n || n.role !== 'host' || !(slot > 0)) return false;
+  return n.hub.announce({ k: 'boeropen', geld: Math.max(0, Math.floor(Number(geld) || 0)), xp: Math.max(0, Math.round(Number(xp) || 0)) }, slot);
+}
+export const BOER_OPEN_TEKST = (euro) => `Je laatste stuk akkerwerk is uitbetaald: €${euro.toLocaleString('nl-NL')}.`;
+export function boerOpenZelf(world) {
+  const o = world.coopBoerOpen; world.coopBoerOpen = null;
+  if (!o || !(o.geld > 0)) return 0;
+  const betaald = Math.min(MAX_REWARD, loopbaanGast(world, o.geld, 'landbouw', o.xp));
+  if (!(betaald > 0)) return 0;
+  world.money = (world.money || 0) + betaald;
+  world.coopVerdiend = (world.coopVerdiend || 0) + betaald;
+  if (world.addMessage) world.addMessage(BOER_OPEN_TEKST(betaald), 5);
+  return betaald;
+}
 export function payGuest(world, geld, slot = null, extra = null, id = null) {
   const n = world.coopNet; if (!n || n.role !== 'host') return false;
   const ok = n.hub.announce({ k: 'beloning', geld: Math.max(0, Math.floor(geld)), ...(extra ? { vak: extra.vak, xp: extra.xp } : {}), ...(extra && Number(extra.basis) > 0 ? { basis: Math.floor(extra.basis), n: Math.max(2, Math.floor(Number(extra.n) || 2)) } : {}), ...(typeof id === 'string' && id ? { id: id.slice(0, 48) } : {}) }, slot);
@@ -2260,6 +2288,8 @@ export function stopCoopNet(world) {
   } else if (n.role === 'client') { world.coopTrein = null; gastTreinWeg(world); } // je rijdt niet meer mee in de trein van de gastheer (#492)
   // #569: een sessie van één (Alleen spelen, solo: true) bewaart niets extra's bij het einde; het spel bewaart op zijn
   // eigen momenten. Een echte sessie verrekent hier nog een laatste keer voor host en gast (#448).
+  if (n.role === 'host') { try { farmWageHook.payOpen(world, null); } catch (e) { devWarn('coopnet', e); } } // de halve stroken van de gasten, vóór het afscheid (G11)
+  else if (n.role === 'client') boerOpenZelf(world); // de gastheer viel weg of wij gaan: het open stuk akkerloon is van ons (G11)
   if (!isKoploos(n) && !n.solo) verrekenEinde(world);
   if (world.coopCutBezig != null) cutGastStop(world, null, true); // een scène van de gastheer stopt met het samen spelen
   if (n.role === 'host') bezorgAllesWeg(world, (s) => bestuurLos(world, s)); // de eigen voertuigen van de gasten gaan mee terug (#449)

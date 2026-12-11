@@ -45,7 +45,7 @@ t('#684: een nee noemt wat wél kan en de positieve lijst komt uit het register'
   // de volledige regel noemt elk onderdeel dat werkt, en niets dat 'nee' is
   assert.match(S.SAMEN_KAN_REGEL, /^Samen kan nu: .+\.$/);
   for (const label of kan) assert.ok(S.SAMEN_KAN_REGEL.includes(label), label);
-  assert.doesNotMatch(S.SAMEN_KAN_REGEL, /zwembad|kermis|vliegschool|trein|heli\b/);
+  assert.doesNotMatch(S.SAMEN_KAN_REGEL, /botsauto|kermis|vliegschool|trein|heli\b/); // G11: zwemmen en het reuzenrad werken wel
   // de korte regel past in het meldingenbudget en noemt de vier lokale activiteiten van een gast
   assert.ok(woorden(S.SAMEN_KAN_KORT) <= 14, S.SAMEN_KAN_KORT);
   for (const w of ['hengelen', 'boeren', 'pannenkoeken', 'beiaard']) assert.match(S.SAMEN_KAN_KORT, new RegExp(w), w);
@@ -67,7 +67,7 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen werken, de busse
   // #492: de vrachtbijbaan werkt samen met een bijrijder; de status volgt de regel in coopbijbaan.js
   assert.equal(BIJBAAN_REGELS.vracht.rol, 'bijrijder');
   assert.equal(S.samenStatus('bijbaan', 'vracht'), 'werkt');
-  for (const id of ['boa']) assert.equal(S.samenStatus('bijbaan', id), 'nee', id);
+  for (const id of ['boa', 'fietsdepot', 'herstelploeg', 'oogtv', 'telefoonrave']) assert.equal(S.samenStatus('bijbaan', id), 'werkt', id + ' (G11)');
   // #819: de ontspannen rondvaart is een passagiersrol en werkt samen
   assert.equal(S.samenStatus('bijbaan', 'rondvaarttour'), 'werkt');
   assert.equal(BIJBAAN_REGELS.rondvaarttour.rol, 'passagier');
@@ -99,7 +99,7 @@ t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de w
   for (const f of alleJs) for (const m of lees(f).matchAll(/registreerWedstrijd\('([a-z]+)'/g)) wed.add(m[1]);
   assert.ok(wed.size >= 5, 'de wedstrijden zijn gevonden: ' + [...wed].join());
   for (const id of wed) assert.equal(S.samenStatus('activiteit', id) || S.samenStatus('minigame', id), 'werkt', 'wedstrijd: ' + id);
-  for (const id of ['kermis', 'zwembad', 'waterski']) assert.equal(S.samenStatus('activiteit', id), 'nee', id);
+  for (const id of ['kermis', 'vliegschool', 'waterski']) assert.equal(S.samenStatus('activiteit', id), 'nee', id);
 });
 
 t('elke minigame en elk voertuig uit cooproles.js heeft een status', () => {
@@ -224,7 +224,7 @@ t('twee of meer spelers: nee grijs, deels met markering, werkt niets; de start m
     for (const [soort, id] of [['activiteit', 'discgolf'], ['bijbaan', 'taxi'], ['stap', 'goto'], ['minigame', 'padel']]) assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
   }
   const w = samen();
-  const r = S.waarschuwVoorStart(w, 'bijbaan', 'boa');
+  const r = S.waarschuwVoorStart(w, 'bijbaan', 'bestaatniet');
   assert.equal(r.status, 'nee');
   assert.deepEqual(w.meldingen, ['Dit kan alleen in je eigen spel; samen kan hengelen, boeren of pannenkoeken bakken.']);
   assert.equal(S.waarschuwVoorStart(w, 'bijbaan', 'taxi'), null);
@@ -237,10 +237,10 @@ t('een gast ziet hetzelfde: alleen de host-partner telt als tweede speler', () =
   const w = { player: { x: 0, y: 0 }, coopPartners: [{ slot: 0, x: 3, y: 3, naam: 'Host' }], meldingen: [], addMessage(t) { this.meldingen.push(t); } };
   ververs(w, 1);
   assert.equal(S.meerdereSpelers(w), true);
-  assert.equal(S.samenWaarschuwing(w, 'activiteit', 'zwembad').status, 'nee');
+  assert.equal(S.samenWaarschuwing(w, 'activiteit', 'waterski').status, 'nee');
   w.coopPartners = []; // de host viel weg: weer een sessie van één
   assert.equal(S.meerdereSpelers(w), false);
-  assert.equal(S.samenWaarschuwing(w, 'activiteit', 'zwembad'), null);
+  assert.equal(S.samenWaarschuwing(w, 'activiteit', 'waterski'), null);
 });
 
 console.log(`coopstatus_test: ${n} groepen ok`);

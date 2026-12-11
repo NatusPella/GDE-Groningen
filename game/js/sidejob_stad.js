@@ -229,6 +229,7 @@ function maakRit(regel) {
   };
 }
 const STAD_HULP_R = 14; // m van het voertuig: een bus of truck met oplegger is lang
+const RAVE_HULP_R = 25; // m van de mengtafel: de tweede geluidsman staat in de zaal
 
 // --- Rave in het Telefoonhuis: te voet, volume met 1/3 of pijltjes ---------------------------
 
@@ -306,7 +307,19 @@ function maakRave() {
         marker: d.phase === 'lopen' ? { x: d.dest.x, y: d.dest.y } : null,
         progress: `Telefoonhuis${c.earned ? ` · verdiend ${euro(c.earned)}` : ''}`,
         goal: { label: 'Telefoonhuis', desc: d.phase === 'lopen' ? 'Loop naar de mengtafel' : 'Houd het volume in de groene band' },
+        help: d.phase === 'draaien' && stadHulpMogelijk(d.ronde), // samen spelen (G11): de tweede geluidsman claimt E alleen als het te hard staat
       };
+    },
+
+    // Samen spelen (G11, #1460): de tweede geluidsman staat bij de mengtafel en praat de buren om als het te hard staat (stadmissies.js).
+    helperActie(c, h) {
+      const d = c.data;
+      if (d.phase !== 'draaien' || !d.ronde || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+      if (dist(h.x, h.y, d.dest.x, d.dest.y) > RAVE_HULP_R) { if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, 'Loop eerst naar de mengtafel in het Telefoonhuis.'); return false; }
+      const r = stadHulpRonde(d.ronde);
+      if (r.tekst) c.msg(r.tekst, r.ok ? 2.6 : 1.8);
+      if (r.tekst && h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, r.tekst);
+      return r.ok;
     },
 
     stop(c) { close(c); },

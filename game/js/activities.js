@@ -56,7 +56,7 @@ import { spawnJobBoat } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { pickTrip, getSharedNet } from './vaarnet.js';
 import { isShopOpen } from './shopui.js';
-import { GAST_ACTIVITEITEN, MELDING_ALLEEN_OPENER } from './coopgast.js';
+import { GAST_ACTIVITEITEN, LICHAAM_LOKAAL, MELDING_ALLEEN_OPENER } from './coopgast.js';
 import { waarschuwVoorStart, samenWaarschuwing, samenStatus } from './coopstatus.js';
 import { toonEigenPlan } from './samenplan.js'; // (#684) de eigen-plan-kaart voor een gast
 import { isCinematicActive, showBanner } from './cinematics.js';
@@ -523,6 +523,7 @@ export function updateActivitiesGast(dt, w) {
   const a = current();
   if (!a || !GAST_ACTIVITEITEN.has(a.id)) return null;
   if (w.input) w.input.stil = 2;
+  if (LICHAAM_LOKAAL.has(a.id)) w.coopLichaamLokaal = (w.time || 0) + 0.5; // G11: zwembad en reuzenrad zetten je lichaam op je eigen scherm (coopclient.js)
   w.activityGame = a.id;
   w.minigameUntil = w.time + 0.25;
   a.update(dt, w);

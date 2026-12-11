@@ -11,6 +11,11 @@ import { pickBoaCase, boaOptions, boaVerdict, euroText, BOA_SAY, BOA_AFSTAND } f
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';
 
+// Samen spelen (G11, #1460): een tweede BOA (BIJBAAN_REGELS.boa) die bij de overtreder staat, leest met E mee in het wetboek: het goede bedrag
+// licht op in het paneel van de BOA en er komt een kleine fooi bij. Eén keer per boete.
+export const MEELEES_R = 8;
+export const MEELEES_TIP = 5;
+
 const REACH = 3.4;
 const FAR = BOA_AFSTAND[1] + 60; // verder dan de volgende overtreder ooit staat: dan loop je echt weg
 const GIVE_UP_S = 120;           // lopen (niet sprinten) naar 250 m duurt ruim anderhalve minuut
@@ -87,6 +92,7 @@ export default {
     d.picked = null;
     d.farFor = 0;
     d.resultT = 0;
+    d.meegelezen = false;
     const spot = offenderSpot(c);
     if (!spot) { c.skip('Geen overtreder te vinden. Even rustig aan.', 'pech'); return; }
     d.ped = c.track(spawnPed(c.world, spot.x, spot.y, Math.random() * Math.PI * 2, { shirt: pick(SHIRTS), bag: Math.random() < 0.5 }));
@@ -136,9 +142,20 @@ export default {
         closePanel(c);
         const v = d.verdict;
         freePed(ped);
-        c.complete({ base: v.base, tip: v.kind === 'goed' && c.streak >= 2 ? 6 : 0, flawless: v.flawless, text: v.kind === 'goed' ? 'Boete geschreven!' : 'Boete geschreven, met bezwaar.' });
+        c.complete({ base: v.base, tip: (v.kind === 'goed' && c.streak >= 2 ? 6 : 0) + (d.meegelezen ? MEELEES_TIP : 0), flawless: v.flawless, text: v.kind === 'goed' ? 'Boete geschreven!' : 'Boete geschreven, met bezwaar.' });
       }
     }
+  },
+
+  // Samen spelen (G11): de tweede BOA leest mee (hij moet bij de overtreder staan, de zaak moet open liggen)
+  helperActie(c, h) {
+    const d = c.data, ped = d.ped;
+    if (d.phase !== 'case' || d.meegelezen || !ped || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+    if (dist(h.x, h.y, ped.x, ped.y) > MEELEES_R) { if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, 'Loop naar de overtreder om mee te lezen.'); return false; }
+    d.meegelezen = true;
+    c.msg('De tweede BOA leest mee in het wetboek: het goede bedrag licht op.', 3);
+    // het paneel tekent zichzelf in de volgende update (fase case): daar licht het goede bedrag op
+    return true;
   },
 
   view(c) {
@@ -146,6 +163,7 @@ export default {
     const ped = d.ped;
     if (!ped || !pedAlive(c.world, ped)) return {};
     return {
+      help: d.phase === 'case' && !d.meegelezen, // samen spelen (G11): E van de tweede BOA geldt alleen als er een zaak open ligt
       marker: d.phase === 'walk' ? { x: ped.x, y: ped.y } : null,
       progress: `Boete ${c.streak + 1}${c.earned ? ` · verdiend ${euro(c.earned)}` : ''}`,
       goal: { label: d.phase === 'walk' ? 'Overtreder' : 'Boete schrijven', desc: d.phase === 'walk' ? 'Loop erheen, tot 3 meter' : 'Reken uit wat het boekje vraagt' },
@@ -176,7 +194,7 @@ function paint(c) {
   const options = d.options.map((o, i) => ({
     key: String(i + 1),
     label: euroText(o.amount),
-    cls: resultOn ? (o.ok ? 'good' : d.picked === i ? 'bad' : '') : '',
+    cls: resultOn ? (o.ok ? 'good' : d.picked === i ? 'bad' : '') : d.meegelezen && o.ok ? 'good' : '',
   }));
   const flash = resultOn ? (d.verdict.kind === 'goed' ? 'Precies wat het boekje vraagt!' : d.verdict.kind === 'hoog' ? 'Te hoog: de overtreder maakt bezwaar' : 'Te laag: de BOA straalt zwakte uit') : '';
   ensurePanel().set({

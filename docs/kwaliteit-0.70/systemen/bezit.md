@@ -165,7 +165,7 @@ Grootte: S is minder dan een halve dag, M is een tot twee dagen, L is meer.
   - een eigen imperium per speler.
 - **Wat ontbreekt:**
   - panden worden niet geclaimd;
-  - `workShare` wordt niet gebruikt;
+  - `workShare` wordt niet gebruikt (G11, 11-12: weggehaald; het loon per strook in `boerderijwereld.js` is de ene regel);
   - Kroketkoning is alleen voor de host;
   - safehuizen werken niet voor een gast;
   - de Fjord heeft geen rol voor een gast.

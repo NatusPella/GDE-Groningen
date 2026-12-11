@@ -84,7 +84,10 @@ const BIJBAAN = {
   balenrit: WERKT, melkrit: WERKT, schoolrit: WERKT, berging: WERKT, taxinacht: WERKT, fietssoep: WERKT,
   binnenvaart: WERKT, // #1376: De Drie Zusters; een gast is bemanning (dekhulp aan de kade, gids onder het varen)
   rondvaarttour: WERKT, // #819: de ontspannen tour is een passagiersrol; de fooi wordt gedeeld
-  boa: NEE, fietsdepot: NEE,
+  // G11 (#1460): een tweede BOA leest mee (E bij de overtreder), een tweede handhaver kalmeert een boze fietseigenaar (E); elk met een fooi
+  boa: WERKT, fietsdepot: WERKT,
+  // G11 (#1460): de stadsritten uit stadmissies.js met een stophulp (tweede ploeglid, camerahulp, sjouwer, geluidsman, luisteraar) en de rave (tweede geluidsman)
+  herstelploeg: WERKT, oogtv: WERKT, vandermeden: WERKT, schouwburg: WERKT, bernardrit: WERKT, telefoonrave: WERKT,
   // S4b (#1481): elk met een eigen rol voor een gast (tweede sjouwer, bijrijder die meelaadt, rondleider, uitkijk en bootsman, collega bij de bezoeker)
   verhuizing: WERKT, suikerbieten: WERKT, museumbus: WERKT, zeeschipwad: WERKT, zeeschipeems: WERKT,
   studiestaat: WERKT, vigilantia: WERKT, promotie: WERKT, kamerkoning: WERKT, wolkenhal: WERKT, helix: WERKT, niemeyer: WERKT, bernard: WERKT, energielabel: WERKT,
@@ -106,7 +109,12 @@ const ACTIVITEIT = {
   radio: WERKT, // F4o: de touch-radio volgt dezelfde regel (lokaal; in een gedeeld voertuig kiest de bestuurder, de passagier volgt)
   wrakduik: NEE, hogelandrit: NEE,
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
-  kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
+  kermis: NEE, drift: NEE, skatepark: WERKT, waterski: NEE,
+  // G11 (11-12): iedereen lokaal (GAST_ACTIVITEITEN, LICHAAM_LOKAAL): zwemmen en het reuzenrad op je eigen scherm, je eigen records en je eigen €2
+  zwembad: WERKT, hoogvlieger: WERKT,
+  // G11: de lessen vliegen een eigen toestel (Vehicle) in de wereld van wie het spel opende; een gast heeft geen eigen vlieg-physics (hij draait
+  // updateGameplay niet). Blijft passagier (TOELICHTING); het doel 'een eigen toestel per speler' staat in COOP-GAST.
+  vliegschool: NEE,
 };
 
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
@@ -199,7 +207,7 @@ const SAMEN_KAN = [
   ['bijbaan', 'tjalke', 'de tjalke'], ['bijbaan', 'bietenoogst', 'de bietenoogst'],
   ['bijbaan', 'studentenfeest', 'het studentenfeest'], ['bijbaan', 'marktkraam', 'de boerenmarktkraam'], ['bijbaan', 'toeristengids', 'de toeristengids'],
   ['activiteit', 'hengelen', 'hengelen'], ['activiteit', 'pannenkoek', 'pannenkoeken bakken'],
-  ['activiteit', 'carillon', 'de beiaard'], ['activiteit', 'boeren', 'boeren'],
+  ['activiteit', 'carillon', 'de beiaard'], ['activiteit', 'boeren', 'boeren'], ['activiteit', 'zwembad', 'zwemmen'], ['activiteit', 'hoogvlieger', 'het reuzenrad'],
   ['minigame', 'padel', 'padel'], ['activiteit', 'kartbaan', 'karten'], ['activiteit', 'pitchputt', 'golf'],
   ['activiteit', 'discgolf', 'discgolf'], ['activiteit', 'klimtoren', 'klimmen'],
   ['activiteit', 'skatepark', 'skaten'], ['activiteit', 'penalty', 'penalty’s schieten'], ['activiteit', 'voetbal', 'voetballen'], ['activiteit', 'ringrace', 'de ringrace'],

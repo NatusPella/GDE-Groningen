@@ -72,6 +72,9 @@ export function setFixedCharacters(world, me, char = null) {
   if (world.coop) world.coop.fixedChars = true;
 }
 
+// G11: een lokale activiteit van de gast houdt de plek van zijn eigen lichaam vast (activities.js updateActivitiesGast, een halve seconde na de laatste tik)
+export const eigenLichaamLokaal = (world) => Number.isFinite(world.coopLichaamLokaal) && world.coopLichaamLokaal > (world.time || 0);
+
 // Toestand van de host op deze wereld zetten. sample = net/session.js ClientSession.world(); roster = lijst met spelers.
 export function applyHostState(world, me, sample, roster = null, dt = 0) {
   if (!sample) return 0;
@@ -82,6 +85,8 @@ export function applyHostState(world, me, sample, roster = null, dt = 0) {
     let b = bodyFor(world, me, p.slot);
     const r = roster && roster.find((x) => x.slot === p.slot);
     if (!b) { b = ensureFigure(world, p.slot, r && r.char, r && r.avatar); }
+    // G11 (#1460): zwemt of zweeft de gast in een lokale activiteit (LICHAAM_LOKAAL), dan is de plek van zijn eigen lichaam van zijn eigen scherm
+    if (eigenLichaamLokaal(world) && b === hoofdspeler(world)) { n++; continue; }
     // (#455) de online-avatar uit de spelerslijst blijft kloppen, ook als hij pas later binnenkwam
     else if (r && r.avatar && figures(world)[p.slot] === b) { b.avatar = { ...(b.avatar || {}), ...r.avatar }; const av = avatarVan(b, p.slot); b.naam = av.naam; b.kleur = av.kleur; }
     // snelheid uit de verplaatsing, zodat het model loopt (de gast simuleert zelf niets)
