@@ -12,7 +12,7 @@
 // Pure rules without three.js; tested in scripts/multiplayerwanted_test.mjs.
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { lichaamVan } from './coopbestuur.js';
-import { paintCost } from './economy.js';
+import { paintCost, betaal } from './economy.js';
 import { WANTED_CLEAR_COOLDOWN } from './heatcooldown.js';
 import { HEAT_MAX } from './reputation.js';
 
@@ -41,10 +41,7 @@ const clocks = (world, slot) => {
 // A new level for a guest, quietly (the answer says what it cost, not also "je bent de politie kwijt"); his own cool-down clock
 // (coopgezocht.js politieMetDoelwit) starts again with the new level.
 function setLevel(world, slot, n) {
-  const quiet = world.coopStil;
-  world.coopStil = true;
-  let na;
-  try { na = zetWantedVan(world, slot, n); } finally { world.coopStil = quiet; }
+  const na = zetWantedVan(world, slot, n, true);
   if (world.coopKoelKlok) world.coopKoelKlok[slot] = 0;
   return na;
 }
@@ -114,9 +111,9 @@ export function guestPaintAnswer(world, body, note = null) {
   const r = { ok: !!(body && body.ok), reason: body && typeof body.reden === 'string' ? body.reden : '', price: Math.max(0, Math.floor(Number(body && body.prijs) || 0)), rest: Number(body && body.rest) || 0 };
   let paid = 0;
   if (r.ok && r.price > 0) {
-    paid = Math.min(r.price, Math.max(0, world.money || 0));
-    if (note) note('Winkels');
-    world.money = Math.max(0, (world.money || 0) - paid);
+    // de host keek of het geld er was; is het intussen minder, dan gaat wat er is (economy.js blijft de eigenaar van het saldo)
+    const due = Math.min(r.price, Math.max(0, Math.floor(world.money || 0)));
+    if (due > 0 && betaal(world, due)) { paid = due; if (note) note('Winkels'); }
   }
   const text = paintAnswerText(r);
   if (text && world.addMessage) world.addMessage(text, 4);

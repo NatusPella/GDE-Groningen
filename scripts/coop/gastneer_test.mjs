@@ -156,7 +156,7 @@ t('buiten een missie: opgepakt worden over het net kost de boete van de eigen aa
   const { hw, gw, step } = sessie();
   hw.coopGepakt(1, 2); step(0.3);
   assert.ok(gw.money < 2000, 'boete betaald: ' + gw.money);
-  assert.ok(gw.messages.some((m) => /^Gepakt door de politie. Boete: €/.test(m)));
+  assert.ok(gw.messages.some((m) => /^Gepakt door de politie\. Boete: €/.test(m)));
 });
 
 console.log(`gastneer_test: ${n} tests ok`);

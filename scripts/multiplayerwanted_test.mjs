@@ -24,8 +24,7 @@ const wereld = (extra = {}) => ({ time: 100, coopWanted: { 1: 3 }, coopFigures: 
 // ------------------------------------------------------------------ kleren
 t('andere kleren: zonder sterren niets, met de politie erbij niets, anders sterren eraf en dan de afkoeltijd', () => {
   const meldingen = [];
-  // zoals coopnet.js gezochtMelden: wie stil zet (coopStil), krijgt geen melding
-  const w = wereld({ coopWanted: { 1: 0 }, coopWantedMeld: (...a) => { if (!w.coopStil) meldingen.push(a); } });
+  const w = wereld({ coopWanted: { 1: 0 }, coopWantedMeld: (...a) => meldingen.push(a) });
   assert.equal(M.hostOutfitShake(w, 1, 1, () => false).reason, 'none');
   w.coopWanted[1] = 3;
   assert.equal(M.hostOutfitShake(w, 1, 1, () => true).reason, 'seen');
