@@ -220,7 +220,8 @@ S.N5 = {
   closeGap: 1.25,
   earlyTurn: 0.5,
   light: 'dag',
-  fx: [{ t: 1.0, fx: 'naam', text: 'Oom Hindrik, hoeve Zeldenrust', dur: 2.6 }],
+  // #1146: Tante Aaltje krijgt haar eigen naamkaart bij haar eerste regel (L17): ze komt hier voor het eerst in beeld en spreekt daarna 42 regels
+  fx: [{ t: 1.0, fx: 'naam', text: 'Oom Hindrik, hoeve Zeldenrust', dur: 2.6 }, { t: 'L17', fx: 'naam', text: 'Tante Aaltje', dur: 2.6 }],
   duo: { tammo: { at: [0, 0.7], face: 0, anim: 'idle' }, tessa: { at: [0.3, -0.7], face: 0, anim: 'idle' } },
   cast: {
     hindrik: { key: 'boer_hindrik', at: [5.0, 1.6], face: 190, anim: 'idle', gest: ['talk', 'point', 'hips', 'shrug'] },

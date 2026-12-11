@@ -12,6 +12,7 @@ import { hoofdspeler } from './players.js';
 import { buildPersonMesh, releasePersonGeometry } from './models3d_people.js';
 import { neutralPose, applyPose, makeRng } from './actoranim.js';
 import { idlePose } from './idleclips.js';
+import { setWaitCircle, clearWaitCircle } from './wachtkring.js';
 export { idlePose }; // (de clips zelf staan sinds #985 in idleclips.js, zonder scène)
 
 const KINDS = [
@@ -228,6 +229,7 @@ export function buildWaitDressing(st, target, radius = 3.5, world = null) {
     } catch (e) { /* een figuur die niet bouwt, is geen reden voor een kapotte stap */ }
   }
   scene.add(group);
+  setWaitCircle({ group, x: target.x, y: target.y, r: Math.max(1, radius || 3.5) }); // #963: de speler in de kring wacht zichtbaar (wachtkring.js)
   return group;
 }
 
@@ -258,6 +260,7 @@ export function updateWaitDressing(group, k) {
 
 export function disposeWaitDressing(group) {
   if (!group) return;
+  clearWaitCircle(group);
   group.removeFromParent();
   const fig = group.userData && group.userData.figuur;
   group.traverse((o) => {

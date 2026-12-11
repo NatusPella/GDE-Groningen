@@ -559,10 +559,16 @@ export function cueTime(c, lines, duration) {
 
 export const sceneSfx = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(S, id) ? S[id] : null);
 
-// the ambience of a scene as { amb, binnen, room } or null (no entry: the ambience stays the game's own at that place)
-export function sceneAmbience(id) {
+// the room tone of a scene's own indoor set (def.set, cutscenehost.js) when the scene has no entry of its own (#1327): a kitchen or
+// living room sounds like the game's homes, the office, server room and counter hall like its offices, a pub like its pubs, a garage
+// like its garages and the stone powder vault like a church. Outdoor scenes and sets that are not a room return null: the ambience stays the game's own at that place.
+export const SET_ROOM = Object.freeze({ keuken: 'woning', omakeuken: 'woning', woonkamer: 'woning', kantoor: 'kantoor', serverkamer: 'kantoor', loket: 'kantoor', kroeg: 'horeca', garage: 'garage', kruitkelder: 'kerk' });
+export const setAmbience = (set) => (typeof set === 'string' && SET_ROOM[set] ? { amb: 'binnen:' + SET_ROOM[set], binnen: true, room: SET_ROOM[set] } : null);
+
+// the ambience of a scene as { amb, binnen, room } or null (no entry: the room tone of its indoor set, else the game's own at that place)
+export function sceneAmbience(id, set = null) {
   const s = sceneSfx(id);
-  if (!s || typeof s.amb !== 'string') return null;
+  if (!s || typeof s.amb !== 'string') return setAmbience(set);
   const m = /^binnen:(\w+)$/.exec(s.amb);
   return m ? { amb: s.amb, binnen: true, room: m[1] } : { amb: s.amb, binnen: false, room: null };
 }

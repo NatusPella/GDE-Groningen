@@ -26,12 +26,6 @@
       "akkoord": "verhaal-lead (voorstel van de agent bij #1146, nog niet door de eigenaar gezien)"
     },
     {
-      "cutscene": "N7",
-      "regel": "CS-T08",
-      "reden": "De buschauffeur is een rolfiguur zonder naam met drie regels in een busrit; een naamkaart voor een functie zou de grap van de anonieme chauffeur breken.",
-      "akkoord": "verhaal-lead (voorstel van de agent bij #1146, nog niet door de eigenaar gezien)"
-    },
-    {
       "cutscene": "M09.2",
       "regel": "CS-T08",
       "reden": "De boer is een rolfiguur zonder naam met twee regels aan de afgesloten weg; de rol staat in de regie van de scène.",
@@ -150,6 +144,42 @@
       "regel": "CS-T04",
       "reden": "Zeven sprekers: de finale op de Vismarkt na de uitslag; Berend, Oma Trijntje, Mem, Jelle, Rikus en een kind uit het publiek ronden elk hun lijn af met het duo. Het is het slotbeeld van de hoofdlijn met het hele ensemble, net als M26.13 en M30.intro.",
       "akkoord": "coördinator-voorstel G6 (#1460), nog niet door de eigenaar gezien"
+    },
+    {
+      "cutscene": "M26.10",
+      "regel": "CS-T03",
+      "reden": "De stemming: vier verschillende juryleden staan onder hetzelfde label Jurylid en zeggen elk hun stem; het zijn vier sprekers na elkaar, geen monoloog van één persoon.",
+      "akkoord": "G28 kwaliteitsronde 0.70 (#1146, voorstel van de agent; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "M26.11",
+      "regel": "CS-T03",
+      "reden": "De stemming: vier verschillende juryleden staan onder hetzelfde label Jurylid en zeggen elk hun stem; het zijn vier sprekers na elkaar, geen monoloog van één persoon.",
+      "akkoord": "G28 kwaliteitsronde 0.70 (#1146, voorstel van de agent; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "M26.12",
+      "regel": "CS-T03",
+      "reden": "De stemming: vier verschillende juryleden staan onder hetzelfde label Jurylid en zeggen elk hun stem; het zijn vier sprekers na elkaar, geen monoloog van één persoon.",
+      "akkoord": "G28 kwaliteitsronde 0.70 (#1146, voorstel van de agent; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "R5.2",
+      "regel": "CS-T03",
+      "reden": "Radio-uitzending van Rikus: een presentator leest achter elkaar korte berichten voor, er is geen gesprekspartner die kan reageren; Tammo en Tessa luisteren en reageren tussen de blokken.",
+      "akkoord": "G28 kwaliteitsronde 0.70 (#1146, voorstel van de agent; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "E2",
+      "regel": "CS-T03",
+      "reden": "Radio-uitzending van Rikus: een presentator leest achter elkaar korte berichten voor, er is geen gesprekspartner die kan reageren; Tammo en Tessa luisteren en reageren tussen de blokken.",
+      "akkoord": "G28 kwaliteitsronde 0.70 (#1146, voorstel van de agent; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "E3",
+      "regel": "CS-T03",
+      "reden": "Radio-uitzending van Rikus: een presentator leest achter elkaar korte berichten voor, er is geen gesprekspartner die kan reageren; Tammo en Tessa luisteren en reageren tussen de blokken.",
+      "akkoord": "G28 kwaliteitsronde 0.70 (#1146, voorstel van de agent; verhaal-lead kan hem intrekken)"
     }
   ]
 }

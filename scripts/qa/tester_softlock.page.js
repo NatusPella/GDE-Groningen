@@ -24,12 +24,21 @@ await sleep(2000);
 const me = () => hoofdspeler(w);
 const body = () => me().inVehicle || me();
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const ready = async () => { for (let i = 0; i < 240 && (w.paused || w.uiPaused); i++) await sleep(250); await sleep(300); };   // een verre sprong zet het laadscherm aan, dat pauzeert het spel
+// een verre sprong zet het laadscherm aan, dat pauzeert het spel. #1450 (G28, 11-12): 60 s was te kort op een drukke machine; M27, M28 en F6
+// faalden in de herhaling van batch 262-283 alleen omdat het laadscherm na een sprong van 3 km nog stond (spel op pauze, de teller telt dan
+// terecht niet). Nu tot 240 s, en de wachttijd staat in de uitslag (laadWacht).
+let laadWacht = 0;
+const ready = async () => { const t0 = performance.now(); for (let i = 0; i < 960 && (w.paused || w.uiPaused); i++) await sleep(250); laadWacht = Math.round((performance.now() - t0) / 100) / 10; await sleep(300); };
 const calm = async () => { try { w.safetyActions.releaseAll(); } catch (e) { /* weg */ } cine.skipAllCinematics(); w.pendingRespawn = null; await sleep(150); };
 const steps = St.steps;
 const out = { gestart: true, stappen: steps.length, perStap: [], scenario: {}, fouten: [] };
 
 // Een stap zonder overslag speelt zijn scene in echte tijd: de watchdog moet hem echt beeindigen (film weg na 180 s, daarna na 900 s stilstand afronden)
+// #1450 (G28): de live simulatie (quiet uit) telt alleen stilstand met invoer en stelt de vraag "Zit je vast?". Een speler die vastzit
+// drukt toetsen in (hier: W, alleen in de toestand van de invoer en alleen tijdens de simulatie, zonder event) en antwoordt Ja op de
+// echte knop. Zonder dit bouwde de stilstand niets op en bleef F6 (verre reis, noSkip) op de hint staan: een fout in de test, niet in het spel.
+const liveSim = (secs) => { const k = w.input && w.input.keys; const had = k && k.has('KeyW'); if (k && !had) k.add('KeyW'); try { return St.softlockSim(secs, 0.5, false); } finally { if (k && !had) k.delete('KeyW'); } };
+const jaKnop = () => { const b = document.querySelector('[data-sk="ja"]'); return b && b.offsetParent !== null ? b : null; };
 async function noSkipLive(s, r) {
   try {
     if (!St.jump(s.id === 'E' ? 'h16-oudwoude' : s.id)) { r.fout = 'jump mislukt'; r.ok = false; return r; }
@@ -39,11 +48,12 @@ async function noSkipLive(s, r) {
     r.huidig = (St.current() || {}).id;
     for (let i = 0; i < 60 && !cine.isCinematicActive() && s.id === 'M00'; i++) await sleep(250);
     r.film0 = cine.isCinematicActive();
-    let sim = St.softlockSim(260, 0.5, false);
+    let sim = liveSim(260);
+    r.vraagGezien = 0;
     await sleep(3000);
     r.film1 = cine.isCinematicActive();
     let rondes = 0;
-    for (; rondes < 8 && (St.current() || {}).id === r.huidig; rondes++) { sim = St.softlockSim(400, 0.5, false); await sleep(15000); }   // echte tijd tussendoor: de aankomstscene speelt en de stap rondt zichzelf af
+    for (; rondes < 8 && (St.current() || {}).id === r.huidig; rondes++) { sim = liveSim(400); (r.rondeLog = r.rondeLog || []).push({ t: Math.round(sim.t), rungs: sim.rungs, id: sim.id, film: cine.isCinematicActive(), busy: St.softlockBusy ? St.softlockBusy() : null, gids: w.storyGuide ? Math.round(dist(body(), w.storyGuide)) : null }); await sleep(1500); const b = jaKnop(); if (b) { r.vraagGezien++; if (!r.vraagTekst) r.vraagTekst = (b.parentElement || b).textContent.trim().slice(0, 120); b.click(); } await sleep(13500); }   // echte tijd tussendoor: de aankomstscene speelt en de stap rondt zichzelf af
     r.rondes = rondes;
     r.na = (St.current() || {}).id || (St.current() || {}).end || null;
     r.film2 = cine.isCinematicActive();
@@ -71,6 +81,10 @@ async function perStep(s) {
     let sim = St.softlockSim(130);
 
     r.hint = msgs.some((m) => /Vastgelopen/.test(m));
+    r.stil1 = Math.round(sim.t);
+    r.laadWacht = laadWacht;
+    // #1450 (G28): telt de stilstand niet op, dan staat hier waarom (pauze, film, missie, kaart, gesprek, ...)
+    if (!r.hint) r.waarom = St.swapInfo ? St.swapInfo() : null;
     sim = St.softlockSim(130);
     const g = w.storyGuide;
     r.naBring = g ? Math.round(dist(body(), g)) : null;
@@ -80,8 +94,9 @@ async function perStep(s) {
     r.terminal = sim.id !== s.id ? 'afgerond' : sim.skipForced ? 'skip-aangeboden' : (r.gate = sim.gate) === null && s.kind === 'mission' ? 'geleend-of-vrij' : sim.canSkip ? 'skip-kan' : 'hint';
     if (sim.id === s.id && sim.canSkip) {
       r.skipOk = St.skip(false);
-      await sleep(200);
+      for (let i = 0; i < 20 && (St.current() || {}).id === s.id; i++) await sleep(250);   // #1450 (G28): de stap gaat pas door in het volgende verhaalbeeld
       r.naSkip = (St.current() || {}).id || null;
+      r.skipDone = St.save ? (((St.save() || {}).done) || []).includes(s.id) : null;
       r.skipEchtVerder = r.naSkip !== s.id;
     }
     // 3. een stap zonder overslag: na een kwartier stilstand gedwongen af

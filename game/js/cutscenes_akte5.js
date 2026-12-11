@@ -128,7 +128,9 @@ S.F4 = {
     durk: { key: 'durk', at: [2.8, 2.0], face: 180, anim: 'idle', gest: ['point', 'talk'] },
     douwe: { key: 'douwe', at: [2.8, 2.8], face: 180, anim: 'idle', gest: ['shrug', 'talk'] },
   },
-  props: { wagen: { kind: 'snackwagen', at: [6.7, -1.1, 0], face: 270 }, pot: { kind: 'mosterdpot', at: [5.6, -0.7, 1.12], hidden: true } },
+  // #1146 (CS-C12): de wagen stond 1,5 m achter het duo en vulde elk shot vanaf de rij als een muur; nu schuin achter hen (zoals F5). De pot
+  // stond op zijn toonbank: Jelle brengt hem nu zelf mee (Mems mosterd, Zij zegt dat jullie hem mogen hebben)
+  props: { wagen: { kind: 'snackwagen', at: [8.6, -5.4, 0], face: 300 }, pot: { kind: 'mosterdpot', at: [4.6, 4.0, 1.0], hidden: true } },
   open: [{ actor: 'tessa', face: 'actor:jelle' }, { actor: 'tammo', face: 'actor:jelle' }],
   beats: [
     { on: 'Eén eierbal', actor: 'jelle', anim: 'point' },
@@ -142,8 +144,9 @@ S.F4 = {
     { on: 'Ik heb ook geen vergunning', actor: 'tammo', anim: 'shrug' },
     { on: 'Ik heb ook geen vergunning', dt: 0.8, actor: 'jelle', walk: [[3.7, 3.9], [3.6, 0.9]], speed: 1.6 },
     { on: 'Ik heb ook geen vergunning', dt: 0.8, actor: 'mem', walk: [[3.7, 4.6], [3.6, 1.7]], speed: 1.6 },
-    { on: 'Mems mosterd', actor: 'jelle', face: 'prop:pot' },
-    { on: 'Mems mosterd', dt: 0.3, prop: 'pot', show: true },
+    { on: 'Mems mosterd', actor: 'jelle', carry: 'pot' },
+    { on: 'Mems mosterd', prop: 'pot', show: true },
+    { on: 'Mems mosterd', dt: 0.3, actor: 'jelle', face: 'actor:tessa' },
     { on: 'Ik zei niet mogen', actor: 'mem', anim: 'hips' },
     { on: 'Een euro vijftig', actor: 'tessa', anim: 'point' },
     { on: '...Ik heb nog nooit', actor: 'jelle', anim: 'shrug' },
