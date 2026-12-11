@@ -106,7 +106,6 @@ let legacyCardSeen = false;
 let spelId = '';
 let speelbeurt = nieuwSpelId();
 const zorgSpelId = () => (geldigSpelId(spelId) ? spelId : (spelId = nieuwSpelId()));
-export const spelIdNu = () => zorgSpelId();
 // "Opslaan als nieuw spel" (saveslotsui.js): het lopende spel gaat verder als een ander spel, met eigen bewaarde saves. Geeft het oude id terug.
 export function forkSpelId() { const oud = spelId; spelId = nieuwSpelId(); speelbeurt = nieuwSpelId(); return oud; }
 export function herstelSpelId(oud) { spelId = geldigSpelId(oud) ? oud : ''; }

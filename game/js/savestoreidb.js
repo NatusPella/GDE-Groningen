@@ -6,10 +6,10 @@
 import { makeSaveStore } from './savestore.js';
 import { KEYS } from './storagekeys.js';
 
-export const DB_NAAM = KEYS.saveStore;
+const DB_NAAM = KEYS.saveStore;
 const DB_VERSIE = 1;
 
-export function idbBackend(idb = (typeof indexedDB !== 'undefined' ? indexedDB : null)) {
+function idbBackend(idb = (typeof indexedDB !== 'undefined' ? indexedDB : null)) {
   if (!idb) return null;
   let dbp = null;
   const open = () => {
@@ -24,7 +24,7 @@ export function idbBackend(idb = (typeof indexedDB !== 'undefined' ? indexedDB :
       };
       r.onsuccess = () => {
         const db = r.result;
-        db.onversionchange = () => { try { db.close(); } catch (e) { /* al dicht */ } dbp = null; };
+        db.onversionchange = () => { dbp = null; try { db.close(); } catch (e) { dbp = null; } };
         res(db);
       };
       r.onerror = () => rej(r.error || new Error('indexeddb'));
@@ -41,7 +41,7 @@ export function idbBackend(idb = (typeof indexedDB !== 'undefined' ? indexedDB :
     t.oncomplete = () => res(uit.v);
     t.onerror = () => rej(t.error || new Error('indexeddb'));
     t.onabort = () => rej(t.error || new Error('afgebroken'));
-    try { fn(t, uit); } catch (e) { try { t.abort(); } catch (e2) { /* al klaar */ } rej(e); }
+    try { fn(t, uit); } catch (e) { rej(e); try { t.abort(); } catch (e2) { uit.v = undefined; } }
   }));
   return {
     all: () => tx(['meta'], 'readonly', (t, uit) => { const r = t.objectStore('meta').getAll(); r.onsuccess = () => { uit.v = r.result || []; }; }),
@@ -70,5 +70,5 @@ let persistGevraagd = false;
 export function vraagBlijvendeOpslag() {
   if (persistGevraagd) return;
   persistGevraagd = true;
-  try { if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* niet ondersteund */ }
+  try { if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => false); } catch (e) { persistGevraagd = true; }
 }

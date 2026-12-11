@@ -119,8 +119,9 @@ export function makeSaveStore(backend) {
         m.begon = bijwerken ? begon : sp;
         await backend.put(m, o.text);
         const weg = bijwerken ? autos.slice(AUTO_MAX) : autos.slice(AUTO_MAX - 1);
-        for (const x of weg) { try { await backend.del(x.id); } catch (e) { /* de volgende keer opnieuw */ } }
-        return { ok: true, id: m.id, nieuw: !bijwerken };
+        let opruimFout = 0; // een oude die niet weg kon, gaat de volgende keer alsnog (de lijst toont er nooit meer dan drie)
+        for (const x of weg) { try { await backend.del(x.id); } catch (e) { opruimFout++; } }
+        return { ok: true, id: m.id, nieuw: !bijwerken, opruimFout };
       } catch (e) { return { ok: false, why: waaromMislukt(e) }; }
     });
   }
@@ -178,7 +179,8 @@ export function makeSaveStore(backend) {
     return opRij(async () => {
       if (!geldigSpelId(spelId)) return 0;
       let n = 0;
-      try { for (const m of await vanSpel(spelId)) { await backend.del(m.id); n++; } } catch (e) { /* wat bleef, hoort bij een spel dat er niet meer is: niemand ziet het */ }
+      // wat bleef, hoort bij een spel dat er niet meer is: niemand ziet het, en het telt hier niet mee
+      try { for (const m of await vanSpel(spelId)) { await backend.del(m.id); n++; } } catch (e) { return n; }
       return n;
     });
   }
@@ -193,5 +195,5 @@ export function makeSaveStore(backend) {
     } catch (e) { return null; }
   }
 
-  return { lijst, autoPunt, eigenOpslaan, snelOpslaan, hernoem, verwijder, verwijderSpel, haal, wacht: () => rij };
+  return { lijst, autoPunt, eigenOpslaan, snelOpslaan, hernoem, verwijder, verwijderSpel, haal };
 }
