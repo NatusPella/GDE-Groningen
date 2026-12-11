@@ -8,6 +8,12 @@
 import { makeRng } from './minigamekit.js';
 
 export const SNACKBAR = { zaak: 'Kroketkoning Herenstraat', baas: 'Snackbarhouder Rinus', straat: 'Herenstraat', groep: 'de Dikke Banden' };
+// Van wie is de zaak (audit bezit 0.70)? Bezit je zelf een Kroketkoning-vestiging bij de plek (snackketen.js eigenVestigingBij), dan is het
+// jouw zaak en staat Rinus er voor jou achter de toonbank; de ingesproken regels van Rinus blijven gelijk, alleen de omlijsting verandert.
+export function snackbarRol(eigen) {
+  if (!eigen) return { eigen: false, zaak: SNACKBAR.zaak, uitleg: '' };
+  return { eigen: true, zaak: `je eigen ${SNACKBAR.zaak}`, uitleg: `Dit is je eigen vestiging: Rinus staat hier voor jou achter de toonbank. Geen klanten voor de deur is ook jouw omzet.` };
+}
 export const DOEL_PUNTEN = 4;      // zoveel punten sturen de groep weg
 export const MAX_POGINGEN = 3;
 // S1 (#1468): na elke ronde fietst de groep door naar een andere straat, zoveel meter [min, max] verderop. Voorheen stond de volgende

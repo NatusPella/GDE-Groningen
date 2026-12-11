@@ -10,8 +10,7 @@ import { pushAudioEvent } from './pedgeom.js';
 import { sfxEvent } from './sfx/haken.js';
 import {
   STORE_KEY, CHAIN_NAME, SNACK, LEVEL_NAMES, newChain, restore, serialize, outletCount, outletCost, upgradeCost, buy, upgrade, collect, accrue,
-  tillTotal, totalIncomePerMin, chainRank, counterSpot, nextOutletGainPerMin,
-} from './snackrules.js';
+  tillTotal, totalIncomePerMin, chainRank, counterSpot, nextOutletGainPerMin, vestigingBij } from './snackrules.js';
 
 // Kroketkoning: buy the snack bars of the province one by one (the invented
 // chain Kroketkoning), upgrade them and empty the tills in person. The counter
@@ -141,6 +140,10 @@ export function todoSpots(w, n = outletCount(chain), lijst = spots, outlets = ch
     : lijst.filter((s) => !outlets[s.id]).sort((a, b) => (p ? Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y) : 0));
   return kies.slice(0, 1).map((s) => ({ id: s.id, name: naam(s), x: s.x, y: s.y }));
 }
+
+// Is er een eigen vestiging binnen r meter van (x, y)? De bijbaan "Overlast bij de snackbar" vraagt het voor de Kroketkoning in de
+// Herenstraat (missie_snackbar.js snackbarRol): was die van jou, dan bleef hij toch van Rinus (audit bezit 0.70).
+export const eigenVestigingBij = (x, y, r = 60) => vestigingBij(spots, chain.outlets, x, y, r);
 
 // S12 (#1482): de volgende snackbar als spaardoel in Te doen (spaardoel.js). Elke bar is 1,4 keer duurder dan de vorige, dus er
 // blijft lang iets om voor te sparen. null als de keten vol is.

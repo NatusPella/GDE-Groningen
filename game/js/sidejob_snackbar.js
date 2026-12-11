@@ -5,7 +5,8 @@ import { hoofdspeler } from './players.js';
 // sidejobs.js, naar het voorbeeld van sidejob_boa.js. Alleen tekst, geen opname. Backspace laat de groep voor wat hij is.
 import { pick, kerbSide, nearestOnStreet, namedBuildingSpot, randomStreetPoint, spawnPed, pedAlive, holdPed, freePed, walkPed, say, euro } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
-import { SNACKBAR, MAX_POGINGEN, GROEP_AFSTAND, maakRonde, kies, rondeResultaat, voortgang } from './missie_snackbar.js';
+import { SNACKBAR, MAX_POGINGEN, GROEP_AFSTAND, maakRonde, kies, rondeResultaat, voortgang, snackbarRol } from './missie_snackbar.js';
+import { eigenVestigingBij } from './snackketen.js';
 import { hulpTip } from './bijbaanhulp.js';
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';
@@ -77,6 +78,9 @@ export default {
 
   start(c) {
     c.msg(`${SNACKBAR.baas}: "Daar zijn ze weer, voor de deur. Ga maar praten."`, 3.5);
+    // jouw eigen Kroketkoning hier (snackketen, per speler): dan zeggen we dat ook (audit bezit 0.70)
+    const rol = snackbarRol(!!c.spot && eigenVestigingBij(c.spot.x, c.spot.y));
+    if (rol.eigen) c.msg(rol.uitleg, 4.5);
     return true;
   },
 

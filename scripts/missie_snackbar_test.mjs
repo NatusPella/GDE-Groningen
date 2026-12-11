@@ -1,7 +1,7 @@
 // Overlast bij de snackbar (#400): de regels (missie_snackbar.js) en het sidejob-contract (sidejob_snackbar.js).
 //   node scripts/missie_snackbar_test.mjs
 import fs from 'node:fs';
-import { ACTIES, DOEL_PUNTEN, MAX_POGINGEN, BASIS, kiesActies, maakRonde, kies, rondeResultaat, voortgang, SNACKBAR } from '../game/js/missie_snackbar.js';
+import { ACTIES, DOEL_PUNTEN, MAX_POGINGEN, BASIS, kiesActies, maakRonde, kies, rondeResultaat, voortgang, SNACKBAR, snackbarRol } from '../game/js/missie_snackbar.js';
 const read = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
 
 let n = 0, bad = 0;
@@ -56,5 +56,18 @@ check('de bijbaan staat in SIDE_JOBS', /from '\.\/sidejob_snackbar\.js'/.test(jo
 check('de bijbaan heeft het contract', /id: 'snackoverlast'/.test(adapter) && ['anchor(map)', 'start(c)', 'round(c)', 'update(dt, c)', 'view(c)', 'stop(c)'].every((k) => adapter.includes(k)) && /intro: \[/.test(adapter));
 check('eigen kaarticoon, getekend in sidejobs.js', /glyph: 'snackbar'/.test(adapter) && /case 'snackbar':/.test(jobs));
 check('uitbetaling en vak staan erbij', /snackoverlast: \[8, 27\]/.test(jobs) && /snackoverlast: 'horeca'/.test(read('loopbaan.js')));
+// audit bezit 0.70: bezit je de Kroketkoning bij de plek, dan is het jouw zaak (per speler: de keten staat in je eigen opslag)
+{
+  const vreemd = snackbarRol(false), eigen = snackbarRol(true);
+  check('niet van jou: de zaak van Rinus, zonder extra regel', vreemd.zaak === SNACKBAR.zaak && !vreemd.eigen && vreemd.uitleg === '');
+  check('van jou: je eigen zaak, Rinus achter jouw toonbank', eigen.eigen && /^je eigen Kroketkoning Herenstraat$/.test(eigen.zaak) && /eigen vestiging/.test(eigen.uitleg) && /Rinus/.test(eigen.uitleg));
+  check('de regel van Rinus zelf blijft gelijk (ingesproken naam)', SNACKBAR.baas === 'Snackbarhouder Rinus');
+  const { vestigingBij } = await import('../game/js/snackrules.js');
+  const eigenVestigingBij = (x, y, r, lijst, outlets) => vestigingBij(lijst, outlets, x, y, r);
+  const lijst = [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 500, y: 0 }];
+  check('eigen vestiging dichtbij telt', eigenVestigingBij(20, 10, 60, lijst, { a: { level: 0, till: 0 } }) === true);
+  check('een vestiging verderop of een snackbar die niet van jou is telt niet', eigenVestigingBij(20, 10, 60, lijst, { b: { level: 0, till: 0 } }) === false && eigenVestigingBij(20, 10, 60, lijst, {}) === false);
+  check('de bijbaan vraagt het bij de start', read('sidejob_snackbar.js').includes('snackbarRol(!!c.spot && eigenVestigingBij(c.spot.x, c.spot.y))'));
+}
 console.log(`missie_snackbar_test: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);
