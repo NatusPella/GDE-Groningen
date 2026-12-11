@@ -132,6 +132,24 @@
       "regel": "CS-C06",
       "reden": "Oma Trijntje loopt tijdens het gesprek door de kamer en de automatische regie wisselt twee keer van kant (de omkering van schouder naar tegenschot rond 20 s en 36 s); dit zijn twee nits, geen vastlopers, en de scène is na de koude-lezerronde 28-11 alleen in tekst gewijzigd. Herregisseren met vaste cameraplekken staat voor na 0.67.",
       "akkoord": "releasegate 0.67 (voorstel van de gate-runner, nog niet door de eigenaar gezien)"
+    },
+    {
+      "cutscene": "F3",
+      "regel": "CS-T04",
+      "reden": "Zeven sprekers: de soep in de keuken van Oma Trijntje brengt de twee families samen (Oma Trijntje en Beppe, Mem, Durk en Douwe met het duo); de verzoening van Groningers en Friezen is de scène zelf, ieder krijgt er één of twee korte regels. Terugbrengen naar drie zou een familie uit de keuken schrappen.",
+      "akkoord": "coördinator-voorstel G6 (#1460), nog niet door de eigenaar gezien"
+    },
+    {
+      "cutscene": "h16-oudwoude",
+      "regel": "CS-T04",
+      "reden": "Zeven sprekers: het afscheid van de moeder van Tante Aaltje in Oudwoude, waar de hele familielijn (Tante Aaltje, Oma Trijntje, Mem, Jelle, Beppe) samen staat en ieder één herinnering of zin zegt; het samenkomen van de familie is de inhoud. Iemand weglaten zou iemand van het afscheid uitsluiten.",
+      "akkoord": "coördinator-voorstel G6 (#1460), nog niet door de eigenaar gezien"
+    },
+    {
+      "cutscene": "M26.outro",
+      "regel": "CS-T04",
+      "reden": "Zeven sprekers: de finale op de Vismarkt na de uitslag; Berend, Oma Trijntje, Mem, Jelle, Rikus en een kind uit het publiek ronden elk hun lijn af met het duo. Het is het slotbeeld van de hoofdlijn met het hele ensemble, net als M26.13 en M30.intro.",
+      "akkoord": "coördinator-voorstel G6 (#1460), nog niet door de eigenaar gezien"
     }
   ]
 }

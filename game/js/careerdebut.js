@@ -225,7 +225,7 @@ export function farmSpec() {
       CLOSE('Beppe had koeien', 'tessa', { dist: 1.2 }),
       { on: 'Tammo. We hebben een plekje', dt: 0.1, shot: 'dolly', from: [-0.8, -1.6, 0.7], to: [0.2, -1.2, 0.9], look: 'mid:tammo,tessa@1.9', fov: 55 },
       CLOSE('Klopt', 'tammo', { dist: 1.1 }),
-      CLOSE('Is dat je hele antwoord', 'tessa', { dist: 1.2 }),
+      CLOSE('Is dat je hele antwoord', 'tessa', { dist: 1.2, dt: 0 }), // CS-R03: de snee op het begin van haar regel
     ],
     wide: WIDE([-3.0, 3.6, 2.4], [-1.2, 2.4, 2.0], 'mid:tammo,tessa@1.2'),
     // as-sprongen hersteld (180-gradenregel): vervangt de gegenereerde shots met dezelfde t (missionScene, shotFix)

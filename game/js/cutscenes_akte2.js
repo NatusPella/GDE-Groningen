@@ -425,7 +425,8 @@ SPECS_AKTE2['M11.6'] = {
   ],
   shots: [
     { on: 'Je kijkt naar mij', dt: 0.3, shot: 'dolly', from: [1.8, -2.2, 1.0], to: [0.9, -1.2, 1.1], look: 'tessa@1.4', fov: 40 },
-    { on: 'Kijk naar de sterren', dt: 0.2, shot: 'cut', at: [-1.6, 1.8, 0.95], look: 'tammo@1.35', fov: 42 },
+    // CS-C15: Tessa zegt het, dus zij staat in het midden: laag van rechtsvoor, met de lucht erachter (het shot keek naar Tammo)
+    { on: 'Kijk naar de sterren', dt: 0.2, shot: 'cut', at: [1.6, -1.6, 0.95], look: 'tessa@1.35', fov: 42 },
   ],
   wide: { from: [-4.2, 3.6, 3.0], to: [-2.4, 2.8, 2.2], look: 'mid:tammo,tessa@1.1', fov: 50, until: 1 },
 };

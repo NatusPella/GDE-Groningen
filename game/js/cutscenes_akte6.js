@@ -181,7 +181,8 @@ S['M29.outro'] = {
 // --- M30 Het proefbeleg: the haystack, the moat, the bridge, the gate, the snackwagen ---
 S['M30.intro'] = {
   // CS-C13: de spreker van voren, niet op zijn achterhoofd
-  shotFix: [{ t: 'L7', shot: 'close', target: 'geesje', dist: 1.6, side: 0.3, fov: 32 }],
+  // CS-C12: Roelfien van voren; over Klaas' schouder keek de camera dwars door het bord
+  shotFix: [{ t: 'L4', shot: 'close', target: 'roelfien', dist: 1.6, side: -0.3, fov: 32 }, { t: 'L7', shot: 'close', target: 'geesje', dist: 1.6, side: 0.3, fov: 32 }],
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); het krijgsberaad in de ochtend
   coverage: 'ots',
   light: 'ochtend',

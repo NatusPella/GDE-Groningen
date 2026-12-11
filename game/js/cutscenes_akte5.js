@@ -42,7 +42,8 @@ S.F1 = {
     { on: 'Met deze aanhanger', actor: 'tammo', anim: 'look' },
     { on: 'Met zo', dt: 1.2, actor: 'tessa', anim: 'phone' },
   ],
-  shots: [CLOSE('Dit tekende ik', 'tessa'), CLOSE('Naar de motor', 'tammo', { dist: 1.1 }), CLOSE('Een snackwagen', 'tessa', { dist: 1.15, fov: 26 })],
+  // CS-C15: de eerste regel krijgt een eigen beeld op de spreker (het openingsbeeld keek naar iemand anders)
+  shots: [{ on: 'Tessa. We moeten naar Tinus', shot: 'close', target: 'tammo', dist: 1.6, side: 0.3, fov: 32 }, CLOSE('Dit tekende ik', 'tessa'), CLOSE('Naar de motor', 'tammo', { dist: 1.1 }), CLOSE('Een snackwagen', 'tessa', { dist: 1.15, fov: 26 })],
   // de opening van de voorkant: Tammo loopt naar haar toe en niet van de camera weg
   wide: WIDE([3.2, 4.6, 2.4], [2.6, 3.6, 2.0], 'mid:tammo,tessa@1.2'),
 };
@@ -147,7 +148,7 @@ S.F4 = {
     { on: 'Een euro vijftig', actor: 'tessa', anim: 'point' },
     { on: '...Ik heb nog nooit', actor: 'jelle', anim: 'shrug' },
   ],
-  shots: [CLOSE('Ik heb ook geen vergunning', 'tammo', { dist: 1.3 }), CLOSE('Ik zei niet mogen', 'mem', { dist: 1.3 }), CLOSE('Een euro vijftig', 'tessa', { dist: 1.25 })],
+  shots: [CLOSE('Ik heb ook geen vergunning', 'tammo', { dist: 1.3 }), CLOSE('Ik zei niet mogen', 'mem', { dist: 1.3 }), CLOSE('Een euro vijftig', 'tessa', { dist: 1.25, dt: 0 })] /* CS-R03: de snee op het begin van Tessa's regel */,
   crowd: { shape: 'line', pts: [[12, -8], [12, 10]], count: 12, side: 3, spread: 2.5, seed: 2130, key: 'cut:slot4' },
   wide: { from: [-0.4, 1.4, 2.8], to: [1.0, 0.8, 2.4], look: 'mid:tessa,jelle@1.3', fov: 62, until: 1 },
 };
