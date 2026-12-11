@@ -431,6 +431,10 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 
 **Samen spelen.** Elke speler heeft zijn eigen niveau; de politie jaagt op wie het hoogste heeft. De buit van de geldwagen is van wie de zak pakt. Verkeersruzie draait alleen bij wie het spel opende (`roadrage.js`, `hoofdspeler`).
 
+**Niet te snel, wel lastig (G40, besluit eigenaar 11-12, `police/pursuitrules.js`).** Een getuige belt alleen als hij het zag: een schot of ontploffing binnen 45 m met vrij zicht, een stille misdaad binnen 30 m als hij die kant op kijkt (`WITNESS`). De drempel in `crime.js` is 130: één geziene kleine overtreding is nog geen ster, de tweede kort daarna wel; overlast zonder getuige geeft geen ster. Achtervolgers mikken op waar je straks bent (`LEAD`), elke tweede wagen snijdt je af vanaf 2 sterren (`CUTOFF`), en het zoeken richt zich voor 65 % op je laatste rijrichting. 's Nachts vanaf 2 sterren één wagen extra, sneller achter elkaar (`NIGHT`). Per niveau (`POLICE_TUNING`): Ontspannen zoekcirkel 0,85x, getuigen 0,85x, afsnijden vanaf 3 sterren; Normaal 1x en vanaf 2; Pittig 1,15x, getuigen 1,1x, vanaf 2. Wegversperringen volgen de optie van de moeilijkheid (Ontspannen vanaf 4 sterren, Normaal 3, Pittig 2).
+
+**Kwijtraken en straf.** Uit het zicht blijven tot de zoekcirkel weg is; omkleden of overspuiten bij Spuit & Klaar; buiten het zicht van voertuig wisselen kost meteen één ster (één keer per voertuig, de volgende wissel na 60 s). Afkopen bij een loket bestaat niet (besluit eigenaar 11-12). Opgepakt: de boete van een arrest. Flauwgevallen zonder sterren: een ziekenhuisrekening van 10 % van je contant geld, hoogstens het maximum in `economy.js hospitalBill`; met sterren dezelfde boete als opgepakt. Spullen en wapens houd je. PvP blijft gratis.
+
 **Bestanden.** `police.js`, `wantedlevels.js`, `wantedstate.js`, `crime.js`, `signalement.js`, `muggings.js`, `muggingrules.js`, `cashvan.js`, `roadrage.js`, `economy.js`.
 
 **Tests.** `wantedlevels_test.mjs`, `wanted_flow_test.mjs`, `muggings_gast_test.mjs`, `roadrage_test.mjs`, `cashvan_dader_test.mjs`, `cashvan_buit_test.mjs`.
