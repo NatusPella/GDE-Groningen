@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Winkels: elke regel in de lijst toont nu een eigen plaatje van het ding zelf (pistool, geweer, trekker, kroket, jas of de stukken van een set) in plaats van overal hetzelfde pictogram. Het wapen in het grote voorbeeld is groter, een voertuig wordt niet meer tot een smalle strook geperst, en in de kledingwinkel staat het kledingstuk groot naast Tammo of Tessa die het aan heeft. Samen spelen: alleen beeld, lokaal per speler.
 - Het nieuwe titelnummer Moi Grunn hoor je in het menu, de opening en de aftiteling; de vier varianten ervan staan niet meer op de radio. Samen spelen: muziek is lokaal per speler, geen verschil.
 - De AppImage-download heet nu GDE-Groningen-<versie>-x86_64.AppImage en kan zichzelf bijwerken met AppImageUpdate (het .zsync-bestand staat ernaast). Samen spelen: geen verschil.
 - Minder haperingen bij iets nieuws in beeld: het spel bereidt de grafische varianten van wat erbij komt nu vlot voor, in plaats van achter een rij van duizenden dubbele stukken te wachten. Ook een groot stuk stad dat groeit, blijft voorbereid. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.

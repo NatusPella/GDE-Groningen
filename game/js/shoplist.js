@@ -197,3 +197,17 @@ export function shortPerk(it, max = 54) {
   const t = String(it.effect || it.desc || '').split(/[.·]/)[0].trim();
   return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
 }
+
+// The still picture in a list row (#1254, #1237): the item's own model from the same renderer as the big preview, so a pistol, a tractor
+// or a kroket each get their own thumbnail instead of one category icon. The shop preview of clothing shows the piece AND the character
+// wearing it (piecefig); a row only shows the piece (or the pieces of a set). null: no model, the row keeps its icon.
+export function thumbSpec(spec) {
+  if (!spec || !spec.kind || spec.kind === 'plain') return null;
+  if (spec.kind === 'piecefig') {
+    if (Array.isArray(spec.pieces) && spec.pieces.length) return { kind: 'pieceset', pieces: spec.pieces };
+    if (spec.piece) return { kind: 'piece', piece: spec.piece };
+    if (spec.hair) return { kind: 'piece', hair: spec.hair };
+    return null;
+  }
+  return spec;
+}

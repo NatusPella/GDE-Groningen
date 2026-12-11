@@ -294,8 +294,8 @@ export function buildClothingPreview(spec) {
 // The piece (or set) on the left, the character wearing it on the right (owner 22-11). Both turn with the drag. The figure keeps its own size
 // (about 1.8 m); the piece is scaled into a cell about as tall as the torso, at the height of the figure's middle, so the two read as a pair.
 const FIG_MID = 0.95; // the middle of a figure (vehiclepreview.js uses the same for a person)
-const FIG_DX = 0.72;  // distance of each of the two middles to the centre line
-const PIECE_CELL = 0.62; // half the size of the cell of the piece
+const FIG_DX = 1.0;   // distance of each of the two middles to the centre line (the shop stage is wide: room for a big piece, #1237)
+const PIECE_CELL = 0.85; // half the size of the cell of the piece: almost as tall as the figure, so the piece itself is the large picture (#1237)
 function buildPieceAndFigure(spec) {
   const left = buildClothingPreview(spec.pieces ? { kind: 'pieceset', pieces: spec.pieces } : { kind: 'piece', piece: spec.piece });
   if (!left || !spec.look) return null;

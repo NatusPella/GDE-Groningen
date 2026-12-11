@@ -84,4 +84,17 @@ await t('#1399: de verhaaltitel Een zomer in Grunn staat in credits, titelkaarte
   assert.match(lees('game/js/storyarc.js'), /ARC_ID = 'nieuw'/, 'ARC_ID blijft nieuw');
 });
 
+await t('#1254/#1237 (G36): winkelrijen tonen het eigen plaatje, de preview van wapen en voertuig is groot genoeg', async () => {
+  const ui = lees('game/js/shopui.js');
+  assert.ok(ui.includes('fillThumbs(list, flatItems(sections))'), 'na elke lijsttekening de plaatjes');
+  assert.ok(ui.includes('renderSnapshot(spec, THUMB_PX, THUMB_PX'), 'dezelfde gedeelde renderer als de preview');
+  assert.ok(ui.includes('whenThumbBlank(url'), 'een leeg plaatje valt terug op het icoon');
+  assert.ok(ui.includes('cancelSnapshots(THUMB_GROUP)'), 'bij sluiten vervalt wat nog wacht');
+  const css = lees('game/js/shopui.css');
+  assert.ok(/#shop-menu \.sm-stage \{[^}]*min-height: clamp\(120px/.test(css), 'het podium krimpt niet meer tot 96 px');
+  assert.ok(css.includes('.sm-stage.compact { flex: none; height: clamp(140px'), 'het wapenvak is hoger');
+  const cp = lees('game/js/clothingpreview.js');
+  assert.ok(cp.includes('const PIECE_CELL = 0.85;'), 'het stuk is bijna zo groot als het personage');
+});
+
 console.log(`ui_afwerking_test: ${n} controles ok`);
