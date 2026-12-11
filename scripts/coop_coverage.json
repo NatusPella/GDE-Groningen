@@ -1837,7 +1837,8 @@
     "samenplan",
     "samenspelen",
     "multiplayerlaunchtiming",
-    "coopgastneer"
+    "coopgastneer",
+    "multiplayerfigure"
    ],
    "eigenaar": "gesynct",
    "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen.",
@@ -1845,6 +1846,7 @@
    "wegval": "Kort wegvallen en opnieuw verbinden (#982, #983); kicken en verbannen door de host.",
    "test": [
     "scripts/coopnet_test.mjs",
+    "scripts/multiplayerfigure_test.mjs",
     "scripts/coopcore_test.mjs",
     "scripts/coop_tcp_test.mjs",
     "scripts/net_lifecycle_test.mjs",
