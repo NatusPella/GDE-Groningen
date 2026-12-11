@@ -10,6 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { SLIDESHOWS } from '../website/slideshows.mjs';
 import { HELP_PAGES } from '../website/help-pages.mjs';
 
+// Strip tags repeatedly until stable so nested fragments cannot survive.
+function stripTagsStable(s, rep = '') { let o = String(s); let p; do { p = o; o = o.replace(/<[^>]*>/g, rep); } while (o !== p); return o; }
+
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEBSITE = path.join(ROOT, 'website');
 const SITE = path.join(WEBSITE, '_site');
@@ -124,7 +128,7 @@ ok(/pre-release/i.test(html), 'de pagina noemt de builds pre-releases');
 ok(new RegExp('href="' + RELEASES.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>[\\s\\S]*?<\\/a>', 'i').test(html), 'er is een link naar de Releases');
 const releaseLinks = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
   .filter((m) => m[1].trim() === RELEASES)
-  .map((m) => m[2].replace(/<[^>]*>/g, '').trim())
+  .map((m) => stripTagsStable(m[2]).trim())
   .filter(Boolean);
 ok(releaseLinks.length >= 1, 'de CTA naar de Releases heeft tekst', String(releaseLinks.length));
 ok(html.includes('href="' + REPO + '"'), 'er is een link naar de repo');
@@ -223,7 +227,7 @@ ok(bestaat('sitemap.xml'), 'sitemap.xml staat in _site');
 ok(bestaat('robots.txt'), 'robots.txt staat in _site');
 const sitemap = bestaat('sitemap.xml') ? lees('sitemap.xml') : '';
 const robots = bestaat('robots.txt') ? lees('robots.txt') : '';
-ok(sitemap.includes('https://natuspella.github.io/GDE-Groningen/') && sitemap.includes('/help/installeren.html'), 'de sitemap noemt de marketingpagina en de hulp');
+ok([...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].some((m) => m[1].trim() === 'https://natuspella.github.io/GDE-Groningen/') && sitemap.includes('/help/installeren.html'), 'de sitemap noemt de marketingpagina en de hulp');
 ok(new RegExp('Sitemap: https://natuspella\\.github\\.io/GDE-Groningen/sitemap\\.xml').test(robots), 'robots.txt wijst naar de sitemap');
 
 const ids = new Set([...gebouwd.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));

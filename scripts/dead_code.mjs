@@ -138,7 +138,7 @@ for (const f of gameFiles) {
   const code = strip(src);
   const unused = star ? [] : ex.filter((n) => !usedNames.has(n)).map((n) => {
     if (n === 'default') return { name: n, state: 'dood' };
-    const occ = (code.match(new RegExp('(?<![\\w$.])' + n.replace(/\$/g, '\\$') + '(?![\\w$])', 'g')) || []).length;
+    const occ = (code.match(new RegExp('(?<![\\w$.])' + n.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&') + '(?![\\w$])', 'g')) || []).length;
     return { name: n, state: occ > 1 ? 'intern' : 'dood' };
   });
   report.push({ file: rel(f), kind, users: external.map(rel).sort(), exports: ex.length, unused, namespaceUsed: star });

@@ -73,12 +73,18 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
-      - uses: actions/cache@v4
+      # Cache poisoning (CodeQL actions/cache-poisoning): deze workflow bouwt een door de gebruiker gekozen ref.
+      # Daarom alleen HERSTELLEN (cache/restore), nooit opslaan vanuit een willekeurige ref. Opslaan gebeurt
+      # alleen voor ref=main (de vertrouwde standaardtak) in de stappen 'Cache opslaan' na de bouw.
+      - name: Gradle-cache herstellen
+        id: gradle-cache
+        uses: actions/cache/restore@v4
         with:
           path: ~/.gradle/caches
           key: gradle-${{ hashFiles('android/android/**/*.gradle', 'android/android/gradle/wrapper/gradle-wrapper.properties', 'android/package-lock.json') }}
 
-      - uses: actions/cache@v4
+      - name: Opus-cache herstellen (alleen lezen; gevuld door Pages-deploy op main)
+        uses: actions/cache/restore@v4
         with:
           path: web/.cache/opus
           key: opus-${{ inputs.ref }}
@@ -113,6 +119,13 @@ jobs:
         run: |
           chmod +x android/gradlew
           npm run build -- --rebuild
+
+      - name: Cache opslaan (alleen ref=main)
+        if: ${{ inputs.ref == 'main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.gradle/caches
+          key: gradle-${{ hashFiles('android/android/**/*.gradle', 'android/android/gradle/wrapper/gradle-wrapper.properties', 'android/package-lock.json') }}
 
       - name: APK controleren en de versie tegen package.json houden (#483)
         run: |

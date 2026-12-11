@@ -90,7 +90,7 @@ export function renderPack(p, { reviewer = '', panel = null } = {}) {
   L.push('## Script');
   L.push('| nr | wie | tekst | van (s) | duur (s) | kanaal |');
   L.push('|---|---|---|---|---|---|');
-  for (const r of p.regels) L.push(`| ${r.nr} | ${r.wie} | ${String(r.tekst).replace(/\|/g, '\\|')} | ${r.van} | ${r.duur} | ${r.kanaal}${r.alleenOndertitel ? ' (alleen ondertitel)' : ''} |`);
+  for (const r of p.regels) L.push(`| ${r.nr} | ${r.wie} | ${String(r.tekst).replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} | ${r.van} | ${r.duur} | ${r.kanaal}${r.alleenOndertitel ? ' (alleen ondertitel)' : ''} |`);
   L.push('');
   if (p.shots.length) {
     L.push('## Shotlijst');

@@ -34,7 +34,10 @@ function serve() {
       if (url === '/' || url === '/page') file = PAGE;
       else if (url.startsWith('/game/')) file = path.join(GAME, url.slice(6));
       else if (url.startsWith('/vendor/')) file = path.join(VENDOR, url.slice(8));
-      const ok = file && path.resolve(file).startsWith(path.resolve(url.startsWith('/vendor/') ? VENDOR : url.startsWith('/game/') ? GAME : PAGE)) && fs.existsSync(file) && fs.statSync(file).isFile();
+      // Resolve once and require the result to stay inside its base directory.
+      const base = path.resolve(url.startsWith('/vendor/') ? VENDOR : url.startsWith('/game/') ? GAME : PAGE);
+      if (file) file = path.resolve(file);
+      const ok = file && (file === base || file.startsWith(base + path.sep)) && fs.existsSync(file) && fs.statSync(file).isFile();
       if (!ok) { rsp.writeHead(404); rsp.end('niet gevonden ' + url); return; }
       rsp.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
       fs.createReadStream(file).pipe(rsp);

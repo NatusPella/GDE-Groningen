@@ -36,7 +36,7 @@ for (const m of listSrc.matchAll(/^\s{2}(?:'([^']+)'|([A-Za-z][\w ]*)):\s*\{\s*v
 
 const hash = (s) => crypto.createHash('sha1').update(s).digest('hex');
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-const label = (s) => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+const label = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const GRO_WORDS = /\b(mien|nait|moar|mor|goud|kiek|joe|doar|noar|hoes|ain|hail|mout|stoet|wicht|oet|veur|zain|laven|dij|wies|lopst|rieden)\b/i;
 const isGronings = (t) => GRO_WORDS.test(t || '');
 

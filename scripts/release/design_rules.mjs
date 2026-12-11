@@ -118,7 +118,7 @@ export function stripComments(text, file = '') {
   const css = /\.(?:css|html?)$/i.test(String(file));
   if (!css) s = s.replace(/(?<!:)\/\/.*$/, ' ');
   s = s.replace(/\/\*.*?\*\//g, ' ');
-  s = s.replace(/<!--.*?-->/g, ' ');
+  s = s.replace(/<!--[\s\S]*?--!?>/g, ' ');
   return s;
 }
 

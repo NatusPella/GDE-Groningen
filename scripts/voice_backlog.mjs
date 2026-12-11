@@ -19,7 +19,7 @@ const JS = path.join(REPO, 'game', 'js');
 const rd = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const nl = (n) => Number(n).toLocaleString('nl-NL');
 const usd = (n) => '$' + n.toFixed(2).replace('.', ',');
-const cell = (t, n = 70) => { const s = String(t).replace(/\|/g, '\\|').replace(/\s+/g, ' '); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const cell = (t, n = 70) => { const s = String(t).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' '); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
 // Prijsmodel van scripts/gemini_tts.py (AUDIO_TPS 25 tokens per seconde, flash-lite $6 per miljoen) en de
 // lengteschatting van tts_lines.py (tekens / 14 + 0,6 s per clip).

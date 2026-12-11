@@ -214,7 +214,7 @@ function paginaG2() {
 }
 function paginaG3() {
   const grp = (naam, items) => `<span class="vb-hint__groep"><span class="vb-hint__naam">${naam}</span><span class="vb-hint__rij">${items.map(([t, w]) => `${k(t)}<span>${w}</span>`).join('')}</span></span>`;
-  return pagina('HUD, toetsen in groepen', hudBasis(`<div class="hud-toetsen"><div class="vb-hint">${grp('Lopen', [['W', ''], ['A', ''], ['S', ''], ['D', '']])}${grp('Bal', [['F', 'pass'], ['E', 'lang'], ['Spatie', 'schot']])}${grp('Verdedigen', [['Ctrl', 'tackle'], ['Q', 'wissel']])}${grp('Tactiek', [['1', 'stijl'], ['2', 'vorming'], ['3', 'camera']])}</div></div>`).replace('<div class="hud-melding"', '<div class="hud-melding"'));
+  return pagina('HUD, toetsen in groepen', hudBasis(`<div class="hud-toetsen"><div class="vb-hint">${grp('Lopen', [['W', ''], ['A', ''], ['S', ''], ['D', '']])}${grp('Bal', [['F', 'pass'], ['E', 'lang'], ['Spatie', 'schot']])}${grp('Verdedigen', [['Ctrl', 'tackle'], ['Q', 'wissel']])}${grp('Tactiek', [['1', 'stijl'], ['2', 'vorming'], ['3', 'camera']])}</div></div>`));
 }
 
 const uit = { 'a-clubhuis': paginaA(false), 'a2-clubhuis-gast': paginaA(true), 'b-componenten': paginaB(), 'c-selectie': paginaC(), 'd-tactiek': paginaD(), 'e-stand': paginaE(), 'f-club': paginaF(false), 'f2-club-aandeel': paginaF(true), 'g-intro': paginaG1(), 'g2-hud': paginaG2(), 'g3-hud-toetsen': paginaG3() };

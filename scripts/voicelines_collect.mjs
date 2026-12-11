@@ -414,7 +414,7 @@ export function collect() {
   for (const t of Object.values(lit(mis, 'const MODE_HINT = '))) hint(t);
   const gameSrc = fs.readdirSync(JS).filter((f) => f.endsWith('.js') && f !== 'cardlines.js').map(src).join('\n');
   for (const t of COMPANION_CARDS) {
-    if (!gameSrc.includes(t.replace(/'/g, '\\\'')) && !gameSrc.includes(t)) throw new Error(`cardlines.js COMPANION_CARDS: not in the game any more: ${t}`);
+    if (!gameSrc.includes(t.replace(/\\/g, '\\\\').replace(/'/g, '\\\'')) && !gameSrc.includes(t)) throw new Error(`cardlines.js COMPANION_CARDS: not in the game any more: ${t}`);
     hint(t);
   }
   // de lichte OV-/taxihint (#1091, ovhint.js): het andere personage zegt `say` (zonder toets), in de hints-bank

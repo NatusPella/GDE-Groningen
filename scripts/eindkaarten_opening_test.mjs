@@ -93,7 +93,7 @@ const woorden = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).lengt
   const blok = (naam) => {
     const van = story.indexOf(`const ${naam} = [`);
     const tot = van < 0 ? -1 : story.indexOf('\n];', van);
-    return tot < 0 ? [] : [...story.slice(van, tot).matchAll(/\['((?:\.|[^'])*)', '((?:\.|[^'])*)'\]/g)].map((x) => [x[1], x[2]]);
+    return tot < 0 ? [] : [...story.slice(van, tot).matchAll(/\['([^']*)', '([^']*)'\]/g)].map((x) => [x[1], x[2]]);
   };
   const credits = blok('CREDITS'), terugblik = blok('TERUGBLIK');
   ok(credits.length >= 10 && terugblik.length >= 7, 'de aftitelkaarten zijn gevonden', `${credits.length}/${terugblik.length}`);

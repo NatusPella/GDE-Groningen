@@ -76,7 +76,7 @@ fs.writeFileSync(path.join(tmp, 'notities.txt'), 'x');
   ok(res.unanswered.length === 2 && /d\.png: API-fout 529/.test(res.unanswered[0]), 'beelden uit een mislukt verzoek staan als niet beantwoord, niet als goed');
   ok(Math.abs(res.costUsd - 0.01) < 1e-9, 'de kosten worden opgeteld');
   const html = renderHtml({ dir: 'map', date: '2026-11-28', model: 'm', suspicious: [{ file: path.join(tmp, '<b>.png'), rel: '<b>.png', zeker: 'hoog', fouten: [{ soort: 'taal', reden: '<script>alert(1)</script> & "Engels"' }] }], unanswered: res.unanswered, skipped: ['x.png: te groot'], total: 5, costUsd: 0.01, relFromReport: (f) => path.relative(tmp, f) });
-  ok(!/<script>/.test(html) && /&lt;script&gt;/.test(html) && /<html lang="nl">/.test(html), 'het HTML-rapport maakt tekst van het model veilig en is Nederlands');
+  ok(!/<script/i.test(html) && /&lt;script&gt;/.test(html) && /<html lang="nl">/.test(html), 'het HTML-rapport maakt tekst van het model veilig en is Nederlands');
   ok(/Niet beantwoord/.test(html) && /Overgeslagen/.test(html) && /Verdachte beelden \(1\)/.test(html), 'het rapport noemt verdachte, onbeantwoorde en overgeslagen beelden');
   ok(escapeHtml('<&>"\'') === '&lt;&amp;&gt;&quot;&#39;', 'escapeHtml');
 }

@@ -5,7 +5,7 @@
 //   node scripts/ai/review_diff.mjs v0.66.0..origin/main --direct       direct calls in parallel instead of a batch
 //
 // Options: --cap=<usd> (default 120, over the whole ledger) --model=claude-opus-5-5 --verify-model=claude-fable-5-2
-//   --chunk-tokens=30000 --max-chunks=<n> (try a few first) --no-verify --concurrency=4 --include=<re> --exclude=<re>
+//   --chunk-tokens=30000 --max-chunks=<n> (try a few first) --no-verify --concurrency=4 --include=<tekst> --exclude=<tekst>
 //   --aspects=correctness,rules,multiplayer,privacy,perf --out-dir=docs/reviews --gate-dir=<run>/reviews --date=<jjjj-mm-dd>
 //
 // Output: <out-dir>/AI-REVIEW-<datum>.md (Dutch), AI-REVIEW-<datum>.json (everything, incl. refuted
@@ -20,6 +20,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DEFAULT_CAP, estimateRun, openClient, parseArgs } from './run.mjs';
 import { formatUsd } from './pricing.mjs';
+import { textMatcher } from '../lib/text_match.mjs';
 import { scrub } from './keys.mjs';
 import { chunkCacheKey, createCache, stripRunFields } from './reviewcache.mjs';
 import {
@@ -333,7 +334,7 @@ async function main() {
   const verify = !args['no-verify'];
   const date = String(args.date || new Date().toISOString().slice(0, 10));
   const aspects = String(args.aspects || DEFAULT_ASPECTS.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
-  const toRe = (s) => s.split(',').filter(Boolean).map((p) => new RegExp(p));
+  const toRe = (s) => s.split(',').filter(Boolean).map((p) => textMatcher(p));
 
   const head = range.split('..')[1] || 'HEAD';
   const commit = git(['rev-parse', head]).trim();

@@ -154,7 +154,7 @@ export function controleerMicroCss(css, { tokensCss = '' } = {}) {
 
 // Eén tijd in ms uit een token-waarde, of null.
 export const tokenMs = (tokensCss, naam) => {
-  const m = tokensCss.match(new RegExp(`^\\s*${naam.replace(/[-]/g, '\\-')}:\\s*(\\d+)ms`, 'm'));
+  const m = tokensCss.match(new RegExp(`^\\s*${naam.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}:\\s*(\\d+)ms`, 'm'));
   return m ? Number(m[1]) : null;
 };
 

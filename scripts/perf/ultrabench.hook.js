@@ -42,7 +42,7 @@
   console.log = (...a) => {
     const s = typeof a[0] === 'string' ? a[0] : '';
     if (s.startsWith('[trailer] enter ')) { const m = /enter (\d+)/.exec(s); const t = performance.now(); if (!benchT0) benchT0 = t; enters.push([t, Number(m && m[1])]); if (Number(m && m[1]) === 3) setTimeout(captureDraws, 1500); }
-    if (s.startsWith('[trailer] shot ')) { const m = /shot (\d+) ([^:]+):/.exec(s); if (m) { const e = enters.find((x) => x[1] === Number(m[1])); if (e) e[2] = m[2]; } }
+    if (s.startsWith('[trailer] shot ')) { const m = /^\[trailer\] shot (\d+) ([^:]+):/.exec(s); if (m) { const e = enters.find((x) => x[1] === Number(m[1])); if (e) e[2] = m[2]; } }
     if (s.startsWith('[trailer] benchmark ')) { benchT1 = performance.now(); queueMicrotask(emit); } // the app quits right after the run: emit before any timer
     return log(...a);
   };

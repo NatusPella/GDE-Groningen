@@ -81,7 +81,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     `Per map: ${Object.entries(perMap).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k.replace('game/audio/voicelines/', '')} ${v}`).join(', ') || '-'}.`, '',
     'Gerangschikt: ernst, bestand, sleutel (Stem|tekst), stem, duur, het ruis-einde. Het volledige rijtje met bronbestanden (manifest en tts.json) en TTS-stem staat in `witte-ruis-scan.json` onder `bronnen`; het luisterpaneel is [WITTE-RUIS-LUISTER-VERDACHT.html](WITTE-RUIS-LUISTER-VERDACHT.html).', '',
     '| Ernst | Bestand | Sleutel | Stem | Duur | Ruis-einde | Pop-begin |', '|---|---|---|---|---|---|---|'];
-  for (const r of burst) md.push(`| ${r.ernst} | ${r.f.replace('game/audio/voicelines/', '')} | ${(r.sleutel || '(onbekend)').replace(/\|/g, '\\|')} | ${r.tts ? r.tts.voice : '-'} | ${r.sec} s | ${r.ruisEinde ? `ja (${r.eind.ms} ms vanaf ${r.eind.vanafS} s)` : 'nee'} | ${r.popBegin ? `ja (${r.pop.piekDb} dB)` : 'nee'} |`);
+  for (const r of burst) md.push(`| ${r.ernst} | ${r.f.replace('game/audio/voicelines/', '')} | ${(r.sleutel || '(onbekend)').replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} | ${r.tts ? r.tts.voice : '-'} | ${r.sec} s | ${r.ruisEinde ? `ja (${r.eind.ms} ms vanaf ${r.eind.vanafS} s)` : 'nee'} | ${r.popBegin ? `ja (${r.pop.piekDb} dB)` : 'nee'} |`);
   md.push('', '<!-- RAPPORT-EINDE -->');
   const mp = path.join(ROOT, 'docs', 'WITTE-RUIS-21-11.md');
   let doc = fs.readFileSync(mp, 'utf8');

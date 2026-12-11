@@ -57,7 +57,7 @@ export async function connect({ serial = null, port = 9223 } = {}) {
     // viewport-punt van een element: de HUD-schaal is CSS zoom en dan liegen getBoundingClientRect en quads;
     // elementFromPoint niet. Raster van 6 px, het midden van de treffers.
     async center(sel) {
-      return ev(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; let sx = 0, sy = 0, n = 0;
+      return ev(`(() => { const el = document.querySelector(${jsLit(sel)}); if (!el) return null; let sx = 0, sy = 0, n = 0;
         for (let y = 3; y < innerHeight; y += 6) for (let x = 3; x < innerWidth; x += 6) { const h = document.elementFromPoint(x, y); if (h && (h === el || el.contains(h))) { sx += x; sy += y; n++; } }
         return n ? { x: sx / n, y: sy / n, n } : null; })()`);
     },
@@ -82,4 +82,9 @@ export async function connect({ serial = null, port = 9223 } = {}) {
     close() { ws.close(); },
   };
   return api;
+}
+
+// JSON literal that is safe to embed in evaluated JS source (escapes <, U+2028 and U+2029).
+function jsLit(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }

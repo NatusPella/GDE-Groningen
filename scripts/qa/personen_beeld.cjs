@@ -51,8 +51,9 @@ if (!process.versions.electron) {
   const serve = () => new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       const u = decodeURIComponent(req.url.split('?')[0]);
-      const file = u.startsWith(CDN) ? path.join(VENDOR, 'npm', u.slice(CDN.length)) : path.join(ROOT, u);
-      if (!file.startsWith(ROOT) && !file.startsWith(VENDOR)) { res.writeHead(403); res.end(); return; }
+      const file0 = u.startsWith(CDN) ? path.join(VENDOR, 'npm', u.slice(CDN.length)) : path.join(ROOT, u);
+      const file = path.resolve(file0);
+      if (!file.startsWith(path.resolve(ROOT) + path.sep) && !file.startsWith(path.resolve(VENDOR) + path.sep)) { res.writeHead(403); res.end(); return; }
       fs.readFile(file, (e, buf) => {
         if (e) { res.writeHead(404); res.end(); return; }
         res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });

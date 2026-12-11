@@ -20,7 +20,7 @@ const out = path.resolve(opt('out', '.'));
 const tmp = path.join(out, 'seg');
 fs.mkdirSync(tmp, { recursive: true });
 const FF = ffmpegPath(), FP = ffprobePath();
-const FONT = path.resolve(HERE, '..', '..', 'game', 'fonts', 'BarlowCondensed-ExtraBold.ttf').replace(/\\/g, '/').replace(/:/g, '\\:');
+const FONT = path.resolve(HERE, '..', '..', 'game', 'fonts', 'BarlowCondensed-ExtraBold.ttf').replace(/\\/g, '/').replace(/\\/g, '\\\\').replace(/:/g, '\\:');
 const run = (cmd, a, o = {}) => { const r = spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: 1 << 28, ...o }); if (r.status !== 0) throw new Error(`${path.basename(cmd)} ${a.slice(-6).join(' ')}\n${String(r.stderr).slice(-900)}`); return r; };
 const dur = (f) => parseFloat(run(FP, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).stdout);
 
@@ -75,7 +75,7 @@ if (warn.length) console.log('let op:\n' + warn.join('\n'));
 if (args.includes('--no-final')) process.exit(0);
 
 // 2. bijschriften (drawtext) en geluid
-const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, '’').replace(/:/g, '\\:').replace(/%/g, '\\%').replace(/,/g, '\\,');
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, '’').replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/%/g, '\\%').replace(/,/g, '\\,');
 const filters = [];
 for (const e of E) {
   if (!e.cap && !e.kicker) continue;

@@ -175,7 +175,7 @@ await t('host: akkoord zet de sessie openbaar (naam, spelers, versie, kamercode,
   assert.ok(tekst.includes(VERSION), 'met de versie');
   assert.ok(tekst.includes(HOST_KEY2), 'met de publieke hostsleutel van de sessie (#795)');
   assert.ok(tekst.includes('"i":"hubbhubhub"') || tekst.includes('hubbhubhub'), 'met het vaste id van de sessie (#450)');
-  assert.ok(!/\d+\.\d+\.\d+\.\d+/.test(tekst.replace(new RegExp(VERSION.replace(/\./g, '\\.'), 'g'), '')), 'geen IP-adres');
+  assert.ok(!/\d+\.\d+\.\d+\.\d+/.test(tekst.replace(new RegExp(VERSION.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&'), 'g'), '')), 'geen IP-adres');
   const s1 = start();
   root.click('privaat'); await tick(150);
   assert.equal(lobby.state().openbaar, false); assert.match(root.innerHTML, /Maak deze sessie openbaar/);

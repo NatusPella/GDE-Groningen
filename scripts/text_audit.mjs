@@ -114,12 +114,12 @@ export function collectTexts() {
   const htmlFile = path.join(REPO, 'game', 'index.html');
   const html = fs.readFileSync(htmlFile, 'utf8');
   const lineAt = (idx) => html.slice(0, idx).split('\n').length;
-  for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+  for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
     const base = lineAt(m.index + m[0].indexOf(m[1]));
     const lines = html.split(/\r?\n/);
     for (const s of jsStrings(m[1], base)) if (!DEV_LINE.test(lines[s.line - 1] || '')) push('game/index.html', s.line, s.text, 'html-js');
   }
-  const bare = html.replace(/<script\b[\s\S]*?<\/script>/gi, (x) => x.replace(/[^\n]/g, ' ')).replace(/<style\b[\s\S]*?<\/style>/gi, (x) => x.replace(/[^\n]/g, ' ')).replace(/<!--[\s\S]*?-->/g, (x) => x.replace(/[^\n]/g, ' '));
+  const bare = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, (x) => x.replace(/[^\n]/g, ' ')).replace(/<style\b[\s\S]*?<\/style\s*>/gi, (x) => x.replace(/[^\n]/g, ' ')).replace(/<!--[\s\S]*?--!?>/g, (x) => x.replace(/[^\n]/g, ' '));
   for (const m of bare.matchAll(/(?:title|aria-label|placeholder|alt|content)="([^"]*)"/g)) push('game/index.html', lineAt(m.index), m[1], 'html-attr');
   for (const m of bare.matchAll(/>([^<>]+)</g)) { const t = m[1].replace(/\s+/g, ' ').trim(); if (t) push('game/index.html', lineAt(m.index + m[0].search(/\S/, 1)), t, 'html'); }
   // story script

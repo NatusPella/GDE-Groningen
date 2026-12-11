@@ -579,7 +579,8 @@ const key = (k) => `<span class="hud-key">${k}</span>`;
 
 const CHEV_L = icoon('terug');
 const CHEV_R = icoon('volgende');
-const plain = (t) => String(t).replace(/<[^>]*>/g, '').replace(/&shy;/g, '');
+// Strip tags until stable (nested fragments), then soft hyphens.
+const plain = (t) => { let o = String(t); let p; do { p = o; o = o.replace(/<[^>]*>/g, ''); } while (o !== p); return o.replace(/&shy;/g, ''); };
 
 // the tabs of a section that are there in the main menu too (Opslaan & stoppen of Spel needs a running game)
 const inGameOnly = (of, id) => of === 'spel' && ['acties', 'overzicht', 'samen', 'spelers', 'uitnodigen', 'sessie'].includes(id);

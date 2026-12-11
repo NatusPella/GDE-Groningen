@@ -159,7 +159,7 @@ const blokVan = (naam) => naam.split('__')[0].split('--')[0];
   ok(/disabled/.test(galerij) && /aria-disabled/.test(galerij) && /aria-busy/.test(galerij), 'de galerij toont uitgeschakeld en bezig');
   ok(/lang="nl"/.test(galerij), 'de galerij is Nederlands (lang="nl")');
   ok(!/<link[^>]+href="https?:/i.test(galerij) && !/<script[^>]+src="https?:/i.test(galerij), 'de galerij haalt niets van het netwerk');
-  ok(!/#[0-9a-fA-F]{3,8}\b/.test(galerij.replace(/<!--[\s\S]*?-->/g, '').replace(/&#\d+;/g, '').replace(/href="#[\w-]+"/g, '').replace(/id="#?[\w-]+"/g, '')), 'de galerij gebruikt geen losse hex');
+  ok(!/#[0-9a-fA-F]{3,8}\b/.test(galerij.replace(/<!--[\s\S]*?--!?>/g, '').replace(/&#\d+;/g, '').replace(/href="#[\w-]+"/g, '').replace(/id="#?[\w-]+"/g, '')), 'de galerij gebruikt geen losse hex');
 }
 
 // ---------------------------------------------------------------- 5. lintregels

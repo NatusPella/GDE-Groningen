@@ -25,10 +25,10 @@ const klik = (data) => handlers.click({ target: { closest: (sel) => {
 } } });
 const koop = (d) => { klik(d); klik(d); };
 
-export const zichtbaar = (html) => html.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ')
-  .replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+export const zichtbaar = (html) => html.replace(/<details[\s\S]*?<\/details\s*>/g, ' ').replace(/<script[\s\S]*?<\/script\s*>/g, ' ').replace(/<style[\s\S]*?<\/style\s*>/g, ' ')
+  .replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // Losse tekstblokken: de inhoud van p, h-kopjes en spans zonder kinderen, voor de lijst "lappen".
-const blokken = (html) => (html.replace(/<details[\s\S]*?<\/details>/g, ' ').match(/<(p|span|small|li|h\d)\b[^>]*>[^<]*(?:<(?:b|em|strong)>[^<]*<\/(?:b|em|strong)>[^<]*)*<\/\1>/g) || [])
+const blokken = (html) => (html.replace(/<details[\s\S]*?<\/details\s*>/g, ' ').match(/<(p|span|small|li|h\d)\b[^>]*>[^<]*(?:<(?:b|em|strong)>[^<]*<\/(?:b|em|strong)>[^<]*)*<\/\1>/g) || [])
   .map((x) => zichtbaar(x)).filter(Boolean);
 
 // Een gevulde boerderij: extra percelen en erven, machines en werktuigen, een lening, wat opslag.

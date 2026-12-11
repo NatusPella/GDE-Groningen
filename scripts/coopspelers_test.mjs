@@ -28,7 +28,7 @@ t('de lijst: jij bovenaan, daarna op plek; naam, kleur, vorm, wat ze doen, verbi
 t('wie het spel opende ziet de ping van elke gast; wie zelf in een opdracht zit staat erbij', () => {
   const r = spelersRijen({ mijnSlot: 0, roster, partners: partners.filter((p) => p.slot !== 0), mijn: { x: 0, y: 0, rijdt: true }, rtt: (s) => (s === 1 ? 34.4 : s === 2 ? 180 : null), opdracht: 'Het Loket' });
   assert.equal(r[0].naam, 'Tammo'); assert.equal(r[0].doet, 'aan het stuur · in opdracht');
-  assert.equal(rijTekst(r[1]), 'Tessa · in een voertuig · goed 34 ms · 100 m'.replace('goed 34 ms · 100 m', 'goed 34 ms · 100 m'));
+  assert.equal(rijTekst(r[1]), 'Tessa · in een voertuig · goed 34 ms · 100 m');
   assert.match(rijTekst(r[2]), /haperd 180 ms/);
 });
 t('een gast kent alleen zijn eigen ping; neergeslagen blijft neergeslagen, ook in een opdracht', () => {

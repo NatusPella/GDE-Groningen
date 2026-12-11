@@ -212,7 +212,7 @@ export function samenvatting(report) {
   return regels;
 }
 
-const cel = (s) => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+const cel = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 
 export function renderMarkdown(report) {
   const o = [];

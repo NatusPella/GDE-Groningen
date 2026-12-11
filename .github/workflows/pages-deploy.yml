@@ -95,8 +95,11 @@ jobs:
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libopus
 
-      - name: Opus-cache
-        uses: actions/cache@v4
+      # Cache poisoning (CodeQL actions/cache-poisoning): ref is een invoer van de gebruiker. Daarom alleen
+      # herstellen; opslaan doet de stap 'Opus-cache opslaan' na de bouw, alleen voor ref=main.
+      - name: Opus-cache herstellen
+        id: opus-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             web/.cache/opus
@@ -109,6 +112,15 @@ jobs:
         env:
           GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
         run: node web/build.mjs
+
+      - name: Opus-cache opslaan (alleen ref=main)
+        if: ${{ inputs.ref == 'main' && steps.opus-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            web/.cache/opus
+            desktop/vendor-cache
+          key: opus-${{ hashFiles('game/audio/**', 'web/build.mjs') }}
 
       - name: Webversie controleren
         run: |

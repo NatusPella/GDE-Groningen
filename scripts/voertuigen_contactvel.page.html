@@ -7,7 +7,7 @@
   const q = new URLSearchParams(location.search);
   const root = q.get('root'), vendor = q.get('vendor');
   const T = vendor + 'three@0.160.0/';
-  document.write('<script type="importmap">' + JSON.stringify({ imports: { 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js': T + 'build/three.module.js', three: T + 'build/three.module.js', 'three/addons/': T + 'examples/jsm/', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/': T + 'examples/jsm/' } }) + '<\/script>');
+  { const im = document.createElement('script'); im.type = 'importmap'; im.textContent = JSON.stringify({ imports: { 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js': T + 'build/three.module.js', three: T + 'build/three.module.js', 'three/addons/': T + 'examples/jsm/', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/': T + 'examples/jsm/' } }); document.head.appendChild(im); }
 </script>
 <body>
 <script>

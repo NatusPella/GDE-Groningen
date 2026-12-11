@@ -57,7 +57,8 @@ new MutationObserver(() => {
 const script = await (await fetch('/storydata/script.json')).json();
 const textOnly = new Map(); const voiced = new Map();
 for (const sc of script.scenes) for (const l of sc.lines) { (l.textOnly ? textOnly : voiced).set(l.text, sc.id); }
-const norm = (s) => String(s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+const stripStable = (s) => { let o = String(s); let p; do { p = o; o = o.replace(/<[^>]*>/g, ''); } while (o !== p); return o; };
+const norm = (s) => stripStable(s).replace(/\s+/g, ' ').trim();
 const expect = (text) => { const n = norm(text); for (const [t, id] of voiced) if (norm(t) === n) return 'stem'; for (const [t, id] of textOnly) if (norm(t) === n) return 'tekst'; return 'onbekend'; };
 
 // elke ondertitelregel -> de opnames die binnen 0,3 s ervoor tot 0,7 s erna (en vóór de volgende regel) starten.

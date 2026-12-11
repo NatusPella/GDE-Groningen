@@ -17,7 +17,7 @@ if (!CHROME) { console.log('SKIP geen Chrome'); process.exit(0); }
 const files = fs.readdirSync(IN).filter((f) => /^shots-.+\.png$/.test(f));
 fs.mkdirSync(OUT, { recursive: true });
 const PAGE = `<!doctype html><script type="module">
-const files = ${JSON.stringify(files)};
+const files = ${JSON.stringify(files).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')};
 for (const f of files) {
   const img = new Image(); img.src = '/in/' + f; await img.decode();
   const c = document.createElement('canvas'); c.width = 960; c.height = Math.round(img.height * 960 / img.width);
@@ -43,7 +43,7 @@ const srv = http.createServer((req, res) => {
   }
   if (u.pathname === '/') { res.setHeader('content-type', 'text/html'); res.end(PAGE); return; }
   const f = path.join(IN, decodeURIComponent(u.pathname.replace(/^\/in\//, '')));
-  if (!f.startsWith(IN) || !fs.existsSync(f)) { res.statusCode = 404; res.end(); return; }
+  if (!f.startsWith(IN + path.sep) || !fs.existsSync(f)) { res.statusCode = 404; res.end(); return; }
   res.setHeader('content-type', 'image/png'); res.end(fs.readFileSync(f));
 });
 srv.listen(0, '127.0.0.1', () => {

@@ -61,7 +61,7 @@ const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }); return res.end(); }
   if (u.pathname === '/b') {
-    const n = u.searchParams.get('n'), w = u.searchParams.get('w'), ms = Number(u.searchParams.get('ms')) || 60000;
+    const n = u.searchParams.get('n'), w = u.searchParams.get('w'), ms = Math.min(Number(u.searchParams.get('ms')) || 60000, 600000); // capped: the wait comes from the query string
     let b = bar.get(n); if (!b) { b = { aangekomen: new Set(), wachters: [], vrij: false }; bar.set(n, b); }
     b.aangekomen.add(w);
     if (b.vrij) return json(res, { ok: true });

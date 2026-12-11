@@ -6,6 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Strip tags repeatedly until stable so nested fragments cannot survive.
+function stripTagsStable(s, rep = '') { let o = String(s); let p; do { p = o; o = o.replace(/<[^>]*>/g, rep); } while (o !== p); return o; }
+
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const log = { ws: 0, pc: 0, fetch: 0 };
 globalThis.WebSocket = class { constructor() { log.ws++; } send() {} close() {} };
@@ -274,7 +278,7 @@ await t('keuzekaart: twee grote knoppen met icoon, toets, uitleg, aria en geen l
   assert.equal((html.match(/aria-keyshortcuts="[12]"/g) || []).length, 2);
   assert.equal((html.match(/<svg class="ic sk-icoon"[^>]*aria-hidden="true"/g) || []).length, 2, 'Phosphor-iconen, decoratief');
   assert.match(html, /data-keuze="samen"[^>]*data-voorkeur/, 'de voorselectie is gemarkeerd');
-  assert.ok(!/\b(Esc|Enter|pijltjes|Spatie)\b/.test(html.replace(/<[^>]*>/g, '')), 'toetsen zijn keycaps, geen woorden: ' + html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '));
+  assert.ok(!/\b(Esc|Enter|pijltjes|Spatie)\b/.test(stripTagsStable(html)), 'toetsen zijn keycaps, geen woorden: ' + stripTagsStable(html, ' ').replace(/\s+/g, ' '));
   assert.ok(!/style="[^"]*font-size/.test(html), 'geen eigen maten in de markup');
 });
 await t('toestemmingskaart: de tabel Wie ziet wat, een vinkje, Akkoord en Terug', () => {

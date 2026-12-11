@@ -59,8 +59,8 @@ document.getElementById('out').textContent = JSON.stringify(out);
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/check.html') { res.setHeader('content-type', 'text/html'); res.end(PAGE); return; }
-  const f = u === '/vendor/three.module.js' ? THREE : path.join(ROOT, 'game', u);
-  if (!f.startsWith(path.join(ROOT, 'game')) && f !== THREE) { res.statusCode = 403; res.end(); return; }
+  const f = path.resolve(u === '/vendor/three.module.js' ? THREE : path.join(ROOT, 'game', u));
+  if (!f.startsWith(path.resolve(ROOT, 'game') + path.sep) && f !== path.resolve(THREE)) { res.statusCode = 403; res.end(); return; }
   fs.readFile(f, (e, b) => { if (e) { res.statusCode = 404; res.end(); } else { res.setHeader('content-type', f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream'); res.end(b); } });
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));

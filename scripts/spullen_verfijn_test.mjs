@@ -81,7 +81,7 @@ t('het laatste stuk eten op: de keuze gaat naar de buurtegel, niet naar de eerst
   const na = sleutels(p);
   assert.ok(!na.includes('e:koek'), 'de koek is op');
   const buur = k[k.indexOf('e:koek') + 1];
-  assert.match(p.lijst.innerHTML, new RegExp(`data-spul="${buur.replace(/[:]/g, ':')}"[^>]*aria-current="true"`), 'de volgende tegel is gekozen: ' + buur);
+  assert.match(p.lijst.innerHTML, new RegExp(`data-spul="${buur}"[^>]*aria-current="true"`), 'de volgende tegel is gekozen: ' + buur);
   assert.notEqual(k[0], buur);
 });
 

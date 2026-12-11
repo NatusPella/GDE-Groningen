@@ -52,7 +52,7 @@ await t('#779: een kick laat de kamercode echt rollen en de oude code vervalt; e
   await new Promise((r) => setTimeout(r, 150));
   const nieuw = lobby.state().code;
   assert.ok(nieuw && nieuw !== 'ABCDE-FGHJK', `na een kick is de kamercode gerouleerd: ${nieuw}`);
-  assert.match(root.innerHTML, new RegExp(String(nieuw).replace('-', '-')), 'het paneel toont de nieuwe code; de oude staat er niet meer als kamercode');
+  assert.match(root.innerHTML, new RegExp(String(nieuw)), 'het paneel toont de nieuwe code; de oude staat er niet meer als kamercode');
   // Een gesloten paneel ruimt de haak op; een her-mount zet een nieuwe closure neer in plaats van de oude staat.
   lobby.close();
   assert.equal(hub.kamerRouleer, null, '#779: een gesloten paneel laat de kamercode niet meer rouleren');

@@ -8,6 +8,10 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// Strip tags repeatedly until stable so nested fragments cannot survive.
+function stripTagsStable(s, rep = '') { let o = String(s); let p; do { p = o; o = o.replace(/<[^>]*>/g, rep); } while (o !== p); return o; }
+
+
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VL = path.join(ROOT, 'game', 'audio', 'voicelines');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -27,7 +31,7 @@ for (const j of jobs) {
   const p = path.join(VL, j.out, j.file);
   if (!fs.existsSync(p)) { ontbreekt++; continue; }
   const m = meet(p);
-  const tekens = (j.text || '').replace(/<[^>]*>/g, '').length;
+  const tekens = stripTagsStable(j.text || '').length;
   const cps = tekens / m.dur;
   const flags = [];
   if (!(m.dur > 0.3)) flags.push('leeg');

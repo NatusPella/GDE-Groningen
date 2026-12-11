@@ -1,15 +1,16 @@
 // Contactbladen van sweepbeelden: 2x2 (of --kol=3 --rij=2) verkleinde beelden per PNG, met de
 // bestandsnamen in de volgorde van het blad, zodat een beoordelaar er sneller doorheen is.
-//   node scripts/qa/montage.mjs <map> [--filter=<regex>] [--kol=2] [--rij=2] [--breedte=1600]
+//   node scripts/qa/montage.mjs <map> [--filter=<tekst>] [--kol=2] [--rij=2] [--breedte=1600]
 // Uitvoer: <map>/bladen/blad-NN.png en bladen/bladen.txt (welke beelden op welk blad staan).
 import fs from 'node:fs';
 import path from 'node:path';
+import { textMatcher } from '../lib/text_match.mjs';
 import { decodePng, encodePng } from '../lib/pngcheck.mjs';
 
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const dir = path.resolve(process.argv[2] || '.');
 const KOL = Number(arg('kol', 2)), RIJ = Number(arg('rij', 2)), BREEDTE = Number(arg('breedte', 1600));
-const re = new RegExp(arg('filter', '.'));
+const re = textMatcher(arg('filter', ''));
 const files = fs.readdirSync(dir).filter((f) => /^shots-.+\.png$/.test(f) && f !== 'shots.png' && re.test(f)).sort();
 const out = path.join(dir, 'bladen');
 fs.mkdirSync(out, { recursive: true });

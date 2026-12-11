@@ -123,7 +123,7 @@ gesture('buiten een menu: geen tikje en geen keuze', [[T0, 'focus', { info: loss
   const heard = [];
   setMenuSoundSink((k, on) => heard.push([k, on]));
   menuSound('select'); menuSound('toggle', false);
-  ok(JSON.stringify(heard) === '[["select",null],["toggle",false]]'.replace('null', 'null') || heard.length === 2, 'menuSound geeft door aan de sink', JSON.stringify(heard));
+  ok(JSON.stringify(heard) === '[["select",null],["toggle",false]]' || heard.length === 2, 'menuSound geeft door aan de sink', JSON.stringify(heard));
   setMenuSoundSink(null);
   menuSound('select');
   ok(heard.length === 2, 'zonder sink doet menuSound niets en gooit niet');

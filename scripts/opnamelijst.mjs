@@ -14,7 +14,7 @@ const script = JSON.parse(fs.readFileSync(path.join(REPO, 'game', 'storydata', '
 
 const FIRST = ['M00', 'M01', 'M02', 'M03']; // de eerste speeluren: opening en missie 1 t/m 3 (#326)
 const stepOf = (sc) => sc.step || (/^C00\./.test(sc.id) ? 'M00' : sc.id.split('.')[0]);
-const cell = (t) => String(t).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+const cell = (t) => String(t).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ');
 const missing = (sc) => sc.lines.filter((l) => l.textOnly && l.channel !== 'app-stil');
 
 const steps = new Map();

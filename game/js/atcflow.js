@@ -39,10 +39,12 @@ export function createAtc() {
   };
 }
 
+// Default random source: crypto-backed, so the flow never leans on Math.random (not security relevant, only variety).
+const defaultRng = () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 const between = (r, [a, b]) => a + r() * (b - a);
 
 // --- the choice of a variant ----------------------------------------------------------------------------------------------------------
-export function pickLine(st, key, rng = Math.random) {
+export function pickLine(st, key, rng = defaultRng) {
   const set = SETS[key];
   if (!set) return null;
   const n = set.lines.length;
@@ -74,7 +76,7 @@ export function say(st, key, t, { cooldown = TUNING.keyCooldownS } = {}) {
 
 // The next line that may be spoken now, or null. mayRoutine / mayEmergency: whether the voice channel is free for that kind
 // (atc.js asks speech.js). The line is picked once and kept on the entry, so a retry says the same line.
-export function nextEntry(st, t, { mayRoutine = true, mayEmergency = true, rng = Math.random } = {}) {
+export function nextEntry(st, t, { mayRoutine = true, mayEmergency = true, rng = defaultRng } = {}) {
   st.queue = st.queue.filter((e) => t - e.at <= e.ttl);
   const sorted = [...st.queue].sort((a, b) => (b.prio === 'emergency') - (a.prio === 'emergency') || a.at - b.at);
   for (const e of sorted) {
@@ -106,7 +108,7 @@ export function commit(st, e, t, dur = 3) {
 //   heliRunVariant ('ballonjacht' | 'traumaduif' | 'rooster' | null), balloonRide (bool).
 // opts: { chill (Ontspannen: calmer en-route calls), rng }
 export function observe(st, c, t, opts = {}) {
-  const rng = opts.rng || Math.random;
+  const rng = opts.rng || defaultRng;
   const chill = !!opts.chill;
   const prev = st.prev;
   st.prev = { kind: c.kind, onGround: c.onGround, heliRunVariant: c.heliRunVariant || null, balloonRide: !!c.balloonRide };

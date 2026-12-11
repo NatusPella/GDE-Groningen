@@ -29,7 +29,7 @@ export function fries() {
   return rows;
 }
 
-const esc = (x) => x.replace(/\|/g, '\|').replace(/\r?\n/g, ' ');
+const esc = (x) => x.replace(/\r?\n/g, ' ');
 
 export function build() {
   const g = gronings(), f = fries();

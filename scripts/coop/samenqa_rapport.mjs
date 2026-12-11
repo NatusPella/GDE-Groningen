@@ -50,7 +50,7 @@ function main() {
   for (const sc of SCENARIOS) {
     const { shots, regels } = verzamel(RUNS, sc), o = OORDEEL[sc.id] || { oordeel: 'niet te testen', tekst: 'Geen oordeel ingevuld.' };
     const klasse = /^werkt$/.test(o.oordeel) ? 'ok' : /gefixt/.test(o.oordeel) ? 'fix' : /niet te testen/.test(o.oordeel) ? 'nt' : 'nok';
-    const beelden = shots.map((s) => { const naam = `${s.run}-${s.wie}-${s.naam}.png`.replace(/[^\w.-]/g, '_'); fs.copyFileSync(s.bron, path.join(OUT, 'beeld', naam)); return `<figure><a href="beeld/${naam}"><img src="beeld/${naam}" loading="lazy" alt="${esc(s.wie + ': ' + s.naam)}"></a><figcaption>${esc(s.wie)} · ${esc(s.naam)} <small>(${esc(s.run)})</small></figcaption></figure>`; }).join('');
+    const beelden = shots.map((s) => { const naam = `${s.run}-${s.wie}-${s.naam}.png`.replace(/[^\w.-]/g, '_'); fs.copyFileSync(s.bron, path.join(OUT, 'beeld', naam)); return `<figure><a href="beeld/${esc(naam)}"><img src="beeld/${esc(naam)}" loading="lazy" alt="${esc(s.wie + ': ' + s.naam)}"></a><figcaption>${esc(s.wie)} · ${esc(s.naam)} <small>(${esc(s.run)})</small></figcaption></figure>`; }).join('');
     const log = regels.map((r) => { const { t, wall, who, type, ...rest } = r.e; return `${r.run} ${r.wie} ${type}: ${JSON.stringify(rest)}`; }).join('\n');
     delen.push(`<section id="${sc.id}"><h2>${esc(sc.titel)} <span class="o ${klasse}">${esc(o.oordeel)}</span></h2><p>${esc(o.tekst)}</p><div class="beelden">${beelden || '<p><em>Geen schermafbeeldingen.</em></p>'}</div><details><summary>Logregels (${regels.length})</summary><pre>${esc(log.slice(0, 20000))}</pre></details></section>`);
   }

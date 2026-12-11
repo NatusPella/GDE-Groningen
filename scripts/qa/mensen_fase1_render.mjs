@@ -32,8 +32,9 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const srv = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/__klaar') { let body = ''; req.on('data', (c) => (body += c)); req.on('end', () => { fs.writeFileSync(path.join(OUT, `${PAGE}.json`), body); log('cijfers', body); res.end('ok'); }); return; }
-  const file = u.startsWith('/cdn/') ? path.join(VENDOR, 'npm', u.slice(5)) : path.join(ROOT, u);
-  if (!file.startsWith(ROOT) && !file.startsWith(VENDOR)) { res.writeHead(403); res.end(); return; }
+  const file0 = u.startsWith('/cdn/') ? path.join(VENDOR, 'npm', u.slice(5)) : path.join(ROOT, u);
+  const file = path.resolve(file0);
+      if (!file.startsWith(path.resolve(ROOT) + path.sep) && !file.startsWith(path.resolve(VENDOR) + path.sep)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (e, buf) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' }); res.end(buf); });
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));

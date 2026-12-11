@@ -34,10 +34,10 @@ ok('pre-release en niet ondertekend, met de waarschuwing van Windows en macOS', 
 ok('systeemeisen', /Systeemeisen/.test(page));
 ok('geen winter in tekst of beeld', !/winter|sneeuw|kerst/i.test(page));
 const zonderLinks = page.replace(/<a\b[^>]*>/g, '');
-ok('geen extern webadres buiten <a href>', !/https?:\/\//i.test(zonderLinks.replace(/<!--[\s\S]*?-->/g, '')), (zonderLinks.match(/https?:\/\/[^\s"')]+/) || [''])[0]);
+ok('geen extern webadres buiten <a href>', !/https?:\/\//i.test(zonderLinks.replace(/<!--[\s\S]*?--!?>/g, '')), (zonderLinks.match(/https?:\/\/[^\s"')]+/) || [''])[0]);
 ok('geen @import of url() naar buiten', !/@import|url\(\s*['"]?(https?:)?\/\//.test(page));
 ok('geen <script src>, geen iframe, geen form, geen tracker', !/<script[^>]+src=/i.test(page) && !/<iframe|<form|<img[^>]+src="https?:/i.test(page));
-const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script\s*>/g)];
 const code = scripts.length ? scripts[0][1] : '';
 ok('precies één klein inline script (platform en Verder spelen)', scripts.length === 1 && /navigator\.userAgent/.test(code) && code.length < 2200);
 ok('het script verstuurt niets en bewaart niets: alleen localStorage.getItem', !/fetch\s*\(|XMLHttpRequest|sendBeacon|document\.cookie|setItem|removeItem|\.open\(|Image\(/.test(code) && /localStorage\.getItem/.test(code));

@@ -43,7 +43,7 @@ const t = (naam, f) => { f(); n++; console.log(`ok ${naam}`); };
 
 NC.showNameCard('tammo', { force: true });
 const css = styles.map((s) => s.textContent).join('\n');
-const rule = (sel) => { const m = css.match(new RegExp(sel.replace(/[.#]/g, '\\$&') + ' \\{([^}]*)\\}')); return m ? m[1] : ''; };
+const rule = (sel) => { const m = css.match(new RegExp(sel.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&') + ' \\{([^}]*)\\}')); return m ? m[1] : ''; };
 
 t('de kaart staat gecentreerd op de as van het beeld, binnen de randen, boven de ondertitel', () => {
   const r = rule('#name-card');

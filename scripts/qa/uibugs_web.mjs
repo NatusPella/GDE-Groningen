@@ -79,7 +79,7 @@ for (const size of SIZES) {
     else if (st === 'naam') await send('Runtime.evaluate', { expression: "(document.querySelector('[data-terug]') || {}).click && document.querySelector('[data-terug]').click()" });
     await sleep(2000);
   }
-  const body = `(async () => { window.__shotsOnly = ${JSON.stringify(ONLY)};\n${scenes}\n})()`;
+  const body = `(async () => { window.__shotsOnly = ${jsLit(ONLY)};\n${scenes}\n})()`;
   const res = await send('Runtime.evaluate', { expression: body, awaitPromise: true, returnByValue: true, timeout: 3600 * 1000 });
   const val = res.result && res.result.result ? res.result.result.value : JSON.stringify(res).slice(0, 800);
   fs.writeFileSync(path.join(OUT, `uibugs-${size}.json`), typeof val === 'string' ? val : JSON.stringify(val));
@@ -90,3 +90,8 @@ for (const size of SIZES) {
 }
 server.close();
 process.exit(0);
+
+// JSON literal that is safe to embed in evaluated JS source (escapes <, U+2028 and U+2029).
+function jsLit(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}

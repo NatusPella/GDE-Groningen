@@ -16,8 +16,8 @@ let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
 
 // Een klasse heeft een maat als een regel die op die klasse eindigt (of op "klasse svg") een width zet.
-const heeftMaat = (cls) => new RegExp(`\\.${cls.replace(/[-]/g, '\\-')}(?:\\s*>?\\s*svg)?\\s*(?:,[^{]*)?\\{[^}]*\\bwidth\\s*:`).test(css) ||
-  new RegExp(`[^{}]*\\.${cls.replace(/[-]/g, '\\-')}[^{}]*\\{[^}]*\\bwidth\\s*:`).test(css);
+const heeftMaat = (cls) => new RegExp(`\\.${cls.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?:\\s*>?\\s*svg)?\\s*(?:,[^{]*)?\\{[^}]*\\bwidth\\s*:`).test(css) ||
+  new RegExp(`[^{}]*\\.${cls.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}[^{}]*\\{[^}]*\\bwidth\\s*:`).test(css);
 
 for (const f of ['bezitui.js', 'holdingcards.js', 'snackui.js']) {
   const src = rd(f);
