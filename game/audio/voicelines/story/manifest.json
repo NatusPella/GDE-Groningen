@@ -5,7 +5,7 @@
 },
 "Tammo|Jij rijdt als een fietser met een deadline.": {
 "src": "m0/intro_3_tammo.mp3",
-"dur": 2.31
+"dur": 2.41
 },
 "Anita|En jij als een fietser zonder fiets. Sleutels, Berend.": {
 "src": "m0/intro_4_anita.mp3",
@@ -17,7 +17,7 @@
 },
 "Tammo|Ik ben geen content. Ik ben Tammo.": {
 "src": "m1/intro_2_tammo.mp3",
-"dur": 2.31
+"dur": 2.6
 },
 "Anita|Spreek voor jezelf. Ik ben heel veel content.": {
 "src": "m1/intro_3_anita.mp3",
@@ -25,7 +25,7 @@
 },
 "Tammo|Nee.": {
 "src": "m1/intro_7_tammo.mp3",
-"dur": 0.45
+"dur": 0.61
 },
 "Anita|Tammo heeft hier nog gestudeerd. Twee weken.": {
 "src": "m2/intro_2_anita.mp3",
@@ -41,7 +41,7 @@
 },
 "Tammo|Van de mensa.": {
 "src": "m2/intro_5_tammo.mp3",
-"dur": 1.13
+"dur": 0.98
 },
 "Tammo|Eerstejaars. Die hebben nog energie.": {
 "src": "m2/fail_0_tammo.mp3",
@@ -53,7 +53,7 @@
 },
 "Tammo|Voor de grip.": {
 "src": "m4/outro_3_tammo.mp3",
-"dur": 0.92
+"dur": 1.15
 },
 "Tammo|Die barman heeft het druk.": {
 "src": "m5/intro_2_tammo.mp3",

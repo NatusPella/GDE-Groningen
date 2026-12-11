@@ -7,12 +7,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wie koopt de standplaatsen?",
-  "scene": "h3-koos"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Koos Zijlema",
   "text": "Haring is vijf euro.",
   "scene": "h3-koos"
@@ -31,12 +25,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Eén stempel, één man.",
-  "scene": "h3-koos"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Koos Zijlema",
   "text": "Ik zeg niks. Dat is acht euro, met de haring.",
   "scene": "h3-koos"
@@ -49,30 +37,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een agenda? Voor een borrel?",
-  "scene": "h3-borrel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Die hebben we.",
-  "scene": "h3-borrel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wij hebben geen wagen.",
-  "scene": "h3-borrel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mevrouw Boelens. Die beslist hier.",
-  "scene": "h3-concierge"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Boelens",
   "text": "Ik bepaal niks. Ik houd de orde. Wat is dit?",
   "scene": "h3-concierge"
@@ -81,12 +45,6 @@
   "reason": "spreektekst",
   "speaker": "Mevrouw Boelens",
   "text": "Zonder stempel hangt het niet. Dat is geen regel. Dat is orde.",
-  "scene": "h3-concierge"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat hangt er al.",
   "scene": "h3-concierge"
  },
  {
@@ -109,26 +67,8 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mooi park.",
-  "scene": "h3-plantsoen"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mevrouw Wiersma. Tiende verdieping. Ziet alles.",
-  "scene": "h3-plantsoen"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Wiersma",
   "text": "Eenentwintig.",
-  "scene": "h3-plantsoen"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Pardon?",
   "scene": "h3-plantsoen"
  },
  {
@@ -145,21 +85,9 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Alles is van de stad. Behalve onze plek.",
-  "scene": "h3-plantsoen"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hidde. Hij maakte mijn eerste fiets.",
-  "scene": "h3-fiets"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat zei je ook toen ik acht was.",
-  "scene": "h3-fiets"
+  "speaker": "Kermisexploitant",
+  "text": "Eruit! Hier wordt gebotst, niet gestaard! Wie wil er een lolly?",
+  "scene": "M16.4"
  },
  {
   "reason": "spreektekst",
@@ -175,30 +103,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De mosterd is van Oma.",
-  "scene": "h1x-flat"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat is dat voor kaartje?",
-  "scene": "h1x-flat"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een lamp of een bank?",
-  "scene": "h1x-flat"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "We blijven.",
-  "scene": "h1x-flat"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Berend Bos",
   "text": "Moi. Het bakkie leeft nog. Geen kras. Dat had ik niet gedacht.",
   "scene": "h1x-bakkie"
@@ -207,12 +111,6 @@
   "reason": "spreektekst",
   "speaker": "Berend Bos",
   "text": "Ik leen hem niet. Ik wil dat jullie hem nog een keer rijden, zonder stopwatch.",
-  "scene": "h1x-bakkie"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Waarom?",
   "scene": "h1x-bakkie"
  },
  {
@@ -235,32 +133,8 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat doen wij.",
-  "scene": "h1x-bakkie"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wij?",
-  "scene": "h2x-stempel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Zes minuten?",
-  "scene": "h2x-stempel"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Meneer Veldkamp",
   "text": "Mijn duif is weer te laat. Ze maakt een ronde door Paddepoel en komt altijd langs dezelfde torens.",
-  "scene": "h2x-duif"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Welke torens?",
   "scene": "h2x-duif"
  },
  {
@@ -283,44 +157,14 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hoeveel geduld?",
-  "scene": "h2x-loket"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Later?",
-  "scene": "h2x-loket"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Oom Hindrik",
   "text": "Zij kan het. Jij kijkt.",
   "scene": "h4x-melken"
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hoe doe je dat?",
-  "scene": "h4x-melken"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Oh.",
-  "scene": "h4x-melken"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Oom Hindrik",
   "text": "De sloot, jongen. Hij ligt er sinds mijn grootvader.",
-  "scene": "h4x-melken"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Nat.",
   "scene": "h4x-melken"
  },
  {
@@ -339,12 +183,6 @@
   "reason": "spreektekst",
   "speaker": "Oom Hindrik",
   "text": "Het Wad is er wel. Maar mijn vader zei: wie hier staat, kan niet verder zonder iets achter te laten.",
-  "scene": "h4x-dijk"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat liet u achter?",
   "scene": "h4x-dijk"
  },
  {
@@ -375,12 +213,6 @@
   "reason": "spreektekst",
   "speaker": "Oom Hindrik",
   "text": "Beloof niets wat je niet kunt houden. Maar neem dit mee.",
-  "scene": "h4x-bel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De bel?",
   "scene": "h4x-bel"
  },
  {
@@ -421,12 +253,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Zonder te schudden. Begrepen.",
-  "scene": "d7x-wassink"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Wassink",
   "text": "Mijn zus is een lastige. Ze kijkt eerst naar de bloemen.",
   "scene": "d7x-wassink"
@@ -447,12 +273,6 @@
   "reason": "spreektekst",
   "speaker": "Wiebe Hazenberg",
   "text": "Ik praat tegen de brug. Die luistert beter dan mijn gasten.",
-  "scene": "d7x-megafoon"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Moet dat met een megafoon?",
   "scene": "d7x-megafoon"
  },
  {
@@ -481,12 +301,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dan nemen we toch op.",
-  "scene": "d7x-rooster"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Wiebe Hazenberg",
   "text": "Een schipper aan de wal is een boei die kan praten.",
   "scene": "d8x-heup"
@@ -495,12 +309,6 @@
   "reason": "spreektekst",
   "speaker": "Wiebe Hazenberg",
   "text": "Dat zegt de dokter niet. Dat zeg ik niet. Dat schreeuw ik ook niet.",
-  "scene": "d8x-heup"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Je schreeuwt altijd.",
   "scene": "d8x-heup"
  },
  {
@@ -531,12 +339,6 @@
   "reason": "spreektekst",
   "speaker": "Schipper Lammert",
   "text": "Zacht. Een binnenvaarder doet wat jij een minuut geleden dacht.",
-  "scene": "d8x-eerstevaart"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een minuut geleden?",
   "scene": "d8x-eerstevaart"
  },
  {
@@ -583,32 +385,14 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik zie het wel.",
-  "scene": "d8x-touwtje"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Sjabbe",
   "text": "Een horloge. Wie draagt zoiets nog?",
   "scene": "d15x-pand"
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mijn opa. Het is voor het luik.",
-  "scene": "d15x-pand"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Sjabbe",
   "text": "Het luik, het luik. Iedereen heeft het over het luik. Hoeveel wil je?",
-  "scene": "d15x-pand"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat het luik kost.",
   "scene": "d15x-pand"
  },
  {
@@ -621,12 +405,6 @@
   "reason": "spreektekst",
   "speaker": "Sjabbe",
   "text": "Het ligt in de la. Zes weken. Daarna is het van mij, tenzij iemand het haalt.",
-  "scene": "d15x-pand"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Niemand haalt het.",
   "scene": "d15x-pand"
  },
  {
@@ -645,12 +423,6 @@
   "reason": "spreektekst",
   "speaker": "Henk",
   "text": "Tam. Dat is Tammo. Het blijft een rommelig begin.",
-  "scene": "d15x-tamtes"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "En Tes?",
   "scene": "d15x-tamtes"
  },
  {
@@ -681,12 +453,6 @@
   "reason": "spreektekst",
   "speaker": "Joost Ensing",
   "text": "Een mand met soep voor een portiek, zonder afzender. Een buurman noemde het verdacht.",
-  "scene": "h5d-joost"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De soep is van mijn tante.",
   "scene": "h5d-joost"
  },
  {
@@ -733,12 +499,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat klinkt eerlijk.",
-  "scene": "h5d-melken"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Ypie Boekema",
   "text": "Dat is het niet. Maar het is gewoonte.",
   "scene": "h5d-melken"
@@ -751,21 +511,9 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik zoek het wel uit.",
-  "scene": "h5d-melken"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Ypie Boekema",
   "text": "Dan zoek je straks ook een nieuwe duim. Laat maar zien.",
   "scene": "h5d-melken"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Het is een ei.",
-  "scene": "h5d-melken.2"
  },
  {
   "reason": "spreektekst",
@@ -775,45 +523,9 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dit zijn Oma's eieren.",
-  "scene": "h5d-melken.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Ypie Boekema",
   "text": "Dan weten jullie meer dan ik. Ik melk alleen.",
   "scene": "h5d-melken.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hij rijdt nauwelijks. En hij is van mij.",
-  "scene": "h5d-sleutel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Niemand rijdt hem. Alleen ik.",
-  "scene": "h5d-sleutel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Eerste versnelling. Niet tikken bij het stuur.",
-  "scene": "h5d-sleutel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik zeg dit alleen tegen jou.",
-  "scene": "h5d-sleutel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik weet het. Anders loop ik achter je aan.",
-  "scene": "h5d-sleutel"
  },
  {
   "reason": "spreektekst",
@@ -825,12 +537,6 @@
   "reason": "spreektekst",
   "speaker": "Boer Foppe",
   "text": "De zwaluwen vliegen laag. De koeien liggen. Mijn knie doet het.",
-  "scene": "h5d-hooi"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat is de planning?",
   "scene": "h5d-hooi"
  },
  {
@@ -853,12 +559,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De bui komt toch.",
-  "scene": "h5d-hooi.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Boer Foppe",
   "text": "De bui komt altijd. Het gaat erom waar het hooi dan ligt.",
   "scene": "h5d-hooi.2"
@@ -867,12 +567,6 @@
   "reason": "spreektekst",
   "speaker": "Boer Foppe",
   "text": "Een zak aardappelen. En een voorspelling: morgen is het droog. Zeker weten.",
-  "scene": "h5d-hooi.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Zeker weten?",
   "scene": "h5d-hooi.2"
  },
  {
@@ -891,12 +585,6 @@
   "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Dat is de verdediging. Zwaar, maar het blijft staan.",
-  "scene": "h6d-tactiek"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "En de bidon?",
   "scene": "h6d-tactiek"
  },
  {
@@ -931,12 +619,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Zondag is de wedstrijd.",
-  "scene": "h6d-tactiek.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Zondag ligt de linksbuiten eruit. Dat gat is voor jou, Tessa. Als je wilt.",
   "scene": "h6d-tactiek.2"
@@ -945,12 +627,6 @@
   "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Dan heb ik een klontje voor je. De laatste, de beste. Hij zit in de kast.",
-  "scene": "h6d-tactiek.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik draag de tas.",
   "scene": "h6d-tactiek.2"
  },
  {
@@ -979,12 +655,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Waar sta ik?",
-  "scene": "h6d-invaller"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Bij het hek. Met de tas.",
   "scene": "h6d-invaller"
@@ -993,12 +663,6 @@
   "reason": "spreektekst",
   "speaker": "Femke",
   "text": "Tammo, je mag ook roepen.",
-  "scene": "h6d-invaller"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik roep niet.",
   "scene": "h6d-invaller"
  },
  {
@@ -1033,24 +697,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik hou hem vast. In mijn jaszak.",
-  "scene": "h6d-invaller.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat klopt.",
-  "scene": "h6d-hilbrand"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat is een functie.",
-  "scene": "h6d-hilbrand"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Femke",
   "text": "Daar zijn jullie. Sorry, ik ben een dag te laat. Dat is mijn tempo.",
   "scene": "h6d-handschoen"
@@ -1063,20 +709,8 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Je liet hem bij het hek liggen. Ik wilde hem teruggeven.",
-  "scene": "h6d-handschoen"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Femke",
   "text": "En toen?",
-  "scene": "h6d-handschoen"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Toen vergat ik het.",
   "scene": "h6d-handschoen"
  },
  {
@@ -1095,12 +729,6 @@
   "reason": "spreektekst",
   "speaker": "Joost Ensing",
   "text": "Sorry, sorry! Ik meen het alarm gehoord te hebben. Ik stond op de Vismarkt.",
-  "scene": "h12d-joost"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat wisten wij ook.",
   "scene": "h12d-joost"
  },
  {
@@ -1135,12 +763,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik tel mee.",
-  "scene": "h12d-plattegrond"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Henk",
   "text": "Een koekje. Dat is voor als het goed gaat.",
   "scene": "h12d-plattegrond"
@@ -1150,30 +772,6 @@
   "speaker": "Henk",
   "text": "Dan ook een koekje. Maar dan zonder woorden.",
   "scene": "h12d-plattegrond"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De ladder past niet in de auto.",
-  "scene": "h12d-avond"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik heb nog nooit een ladder gedragen.",
-  "scene": "h12d-avond"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Het gaat niet mis.",
-  "scene": "h12d-avond"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat was de duif.",
-  "scene": "h12d-avond"
  },
  {
   "reason": "spreektekst",
@@ -1207,12 +805,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dank u wel.",
-  "scene": "d10x-tjeerd"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Wijkagent Bolhuis",
   "text": "Waarvoor? Ik heb niks gezien.",
   "scene": "d10x-tjeerd"
@@ -1237,12 +829,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een praatje.",
-  "scene": "d10x-wijkronde"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Wijkagent Bolhuis",
   "text": "Een goed praatje scheelt drie bonnen. Nou, twee.",
   "scene": "d10x-wijkronde"
@@ -1261,48 +847,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "En samen?",
-  "scene": "d10x-koelkast"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dan beginnen we met niks.",
-  "scene": "d10x-koelkast"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De mosterd ook?",
-  "scene": "d10x-koelkast"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Het is Gronings.",
-  "scene": "d10x-koelkast"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Water. Jassen. Een plek voor u.",
-  "scene": "d10x-avond"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Op de eerste rij, naast de coach.",
-  "scene": "d10x-avond"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik regel.",
-  "scene": "d10x-avond"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Geesje",
   "text": "Daar zijn jullie. Het eerste ding op Oma's lijst.",
   "scene": "d11x-eieren"
@@ -1311,12 +855,6 @@
   "reason": "spreektekst",
   "speaker": "Geesje",
   "text": "Kratten van dertig. De klanten in de stad willen ze vers, drie rondes. Niet breken.",
-  "scene": "d11x-eieren"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Niet breken.",
   "scene": "d11x-eieren"
  },
  {
@@ -1345,12 +883,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Om in te bakken.",
-  "scene": "d11x-lijn"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Oma Trijntje",
   "text": "Dat ook. Maar hij staat er omdat het recept niet van mij is.",
   "scene": "d11x-lijn"
@@ -1371,12 +903,6 @@
   "reason": "spreektekst",
   "speaker": "Oma Trijntje",
   "text": "Dan bakken jullie het de volgende keer goed. Zo leer je het. Maar je moet de pan wel aannemen.",
-  "scene": "d11x-lijn"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik neem hem aan.",
   "scene": "d11x-lijn"
  },
  {
@@ -1419,12 +945,6 @@
   "reason": "spreektekst",
   "speaker": "Joost Ensing",
   "text": "Sorry, sorry!",
-  "scene": "d16x-route"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De Vismarkt is achter u.",
   "scene": "d16x-route"
  },
  {
@@ -1477,12 +997,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Luisteren naar wat?",
-  "scene": "dlx-windwijzer"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Gerlof Hamminga",
   "text": "Naar de wind. Naar je heli. Naar Dijkstra, als ze iets zegt.",
   "scene": "dlx-windwijzer"
@@ -1519,12 +1033,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dank u wel.",
-  "scene": "dlx-brevet"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Gerlof Hamminga",
   "text": "Dank de wind. Die deed het meeste.",
   "scene": "dlx-brevet"
@@ -1543,12 +1051,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dank u wel.",
-  "scene": "h5-ypie"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Ypie Boekema",
   "text": "Ik zeg niet dat jullie dat mogen. Ik zeg dat de koeien niet kunnen wachten.",
   "scene": "h5-ypie"
@@ -1563,12 +1065,6 @@
   "reason": "spreektekst",
   "speaker": "Ypie Boekema",
   "text": "Jij houdt de staart vast. Dat kun je.",
-  "scene": "h5-ypie"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De staart.",
   "scene": "h5-ypie"
  },
  {
@@ -1603,12 +1099,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dus dat is...",
-  "scene": "h5-weer"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Boer Foppe",
   "text": "Een beetje druilerig. Na de middag.",
   "scene": "h5-weer"
@@ -1617,12 +1107,6 @@
   "reason": "spreektekst",
   "speaker": "Boer Foppe",
   "text": "Vorig jaar was het ook een beetje druilerig. Toen is mijn schuur weggewaaid.",
-  "scene": "h5-weer"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat is storm.",
   "scene": "h5-weer"
  },
  {
@@ -1641,12 +1125,6 @@
   "reason": "spreektekst",
   "speaker": "Boer Foppe",
   "text": "Eelko heeft de grote maaier. Hij noemt hem Gerrit. Eelko wil jullie vandaag toch spreken.",
-  "scene": "h5-weer"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een maaier met een naam.",
   "scene": "h5-weer"
  },
  {
@@ -1687,12 +1165,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hek open.",
-  "scene": "h5-loonwerker"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Eelko",
   "text": "En aan het eind van de zomer is het Oogstfeest. Mintje wil jullie spreken. Dat doet ze niet voor iedereen.",
   "scene": "h5-loonwerker"
@@ -1717,12 +1189,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Bij ons?",
-  "scene": "h5-oogstfeest"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mintje",
   "text": "Het Oogstfeest is er elk jaar. Ook als het regent. Dan feest het binnen.",
   "scene": "h5-oogstfeest"
@@ -1737,12 +1203,6 @@
   "reason": "spreektekst",
   "speaker": "Mintje",
   "text": "Tweehonderd is te weinig. Maar ze staan erbij.",
-  "scene": "h5-oogstfeest"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De bank is zwaar.",
   "scene": "h5-oogstfeest"
  },
  {
@@ -1779,12 +1239,6 @@
   "reason": "spreektekst",
   "speaker": "Marten",
   "text": "Ik zie genoeg. Ik zag dat Tessa viel. Of ze duwde. Dat heb ik niet gezien, dus het is geen penalty.",
-  "scene": "h6-scheids"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Zij kreeg de bal.",
   "scene": "h6-scheids"
  },
  {
@@ -1843,12 +1297,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Voor haar het sap.",
-  "scene": "h6-cafe"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Harmke",
   "text": "Zaterdag het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord.",
   "scene": "h6-cafe"
@@ -1891,12 +1339,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dertien procent.",
-  "scene": "h7-toren"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Jantina",
   "text": "De toren staat al eeuwen zo. En hij staat nog.",
   "scene": "h7-toren"
@@ -1911,12 +1353,6 @@
   "reason": "spreektekst",
   "speaker": "Jantina",
   "text": "Dat noemen ze een grap. Maar ik betaal niets.",
-  "scene": "h7-toren"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hij staat prachtig. Scheef.",
   "scene": "h7-toren"
  },
  {
@@ -1945,12 +1381,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Veel bieten?",
-  "scene": "h14-kanaal"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Jurrien",
   "text": "Tien kilometer kanaal, geen bochtje. Dat is mooi. Dat vinden wij.",
   "scene": "h14-kanaal"
@@ -1959,12 +1389,6 @@
   "reason": "spreektekst",
   "speaker": "Jurrien",
   "text": "Veertig ton. Het kanaalfeest is er elk jaar, ook als er geen kanaal was.",
-  "scene": "h14-kanaal"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Er is een kanaal.",
   "scene": "h14-kanaal"
  },
  {
@@ -2017,12 +1441,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Karton wordt nat.",
-  "scene": "h14-terapel"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Gea",
   "text": "Net als Berend. Hij wist het niet.",
   "scene": "h14-terapel"
@@ -2031,12 +1449,6 @@
   "reason": "spreektekst",
   "speaker": "Gea",
   "text": "Er komt niets. Foppe heeft me gebeld. Een beetje druilerig.",
-  "scene": "h14-terapel"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat is storm.",
   "scene": "h14-terapel"
  },
  {
@@ -2053,18 +1465,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat kan toch?",
-  "scene": "h4y-markt"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik tel mee.",
-  "scene": "h4y-markt"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Geesje",
   "text": "Moi. Ik zeg het meteen: jullie komen niet voor mijn kippen. Jullie komen voor mijn eieren.",
   "scene": "h4y-eieren"
@@ -2073,12 +1473,6 @@
   "reason": "spreektekst",
   "speaker": "Geesje",
   "text": "Het zijn de beste van het Hogeland. En er komen er meer, want de melkfabriek zoekt hulp en het dorp zoekt soep.",
-  "scene": "h4y-eieren"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Soep?",
   "scene": "h4y-eieren"
  },
  {
@@ -2113,12 +1507,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Waarom per schip?",
-  "scene": "h11y-plan"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Oma Trijntje",
   "text": "Omdat ik het zo wil. De mosterd gaat altijd over water. Anders smaakt hij naar haast.",
   "scene": "h11y-plan"
@@ -2139,12 +1527,6 @@
   "reason": "spreektekst",
   "speaker": "Oma Trijntje",
   "text": "En ik schrijf op. Nummer één.",
-  "scene": "h11y-proef"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat weet je niet.",
   "scene": "h11y-proef"
  },
  {
@@ -2185,12 +1567,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik lach.",
-  "scene": "h11y-jury"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Hoving",
   "text": "Nog geen punt, meneer. Dat verdien je in de zaal.",
   "scene": "h11y-jury"
@@ -2221,12 +1597,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Waar halen we stempels?",
-  "scene": "h11y-brief"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Hayo Prins",
   "text": "Bij het Loket. Daar zit mevrouw Stempelaar. Ze stempelt alles, ook als je het niet vraagt.",
   "scene": "h11y-brief"
@@ -2241,12 +1611,6 @@
   "reason": "spreektekst",
   "speaker": "De bewaker",
   "text": "Het alarm gaat altijd drie minuten na mij af. Daar kan ik niets aan doen.",
-  "scene": "h12y-bewaking"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Drie minuten?",
   "scene": "h12y-bewaking"
  },
  {
@@ -2293,12 +1657,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Eén koekje?",
-  "scene": "h12y-omroep"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Henk",
   "text": "Eén koekje. Dan rijden we de route. Eerst de slagboom oefenen, dan de taxi, en dan antwoorden wij live.",
   "scene": "h12y-omroep"
@@ -2317,12 +1675,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wij bezorgen niet.",
-  "scene": "h3x-pakketten"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Sjabbe",
   "text": "Vandaag wel. De bezorgpost heeft een fatbike. Eerst het warme, dan de rest.",
   "scene": "h3x-pakketten"
@@ -2335,12 +1687,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Soep op een fiets knoeit.",
-  "scene": "h3x-soep"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Koos Zijlema",
   "text": "Dobbe is ziek. Of hij doet alsof.",
   "scene": "h3x-dobbe"
@@ -2349,12 +1695,6 @@
   "reason": "spreektekst",
   "speaker": "Koos Zijlema",
   "text": "Visboer van de overkant. Hij heeft een koelkist en geen fietser.",
-  "scene": "h3x-dobbe"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Vis per fiets?",
   "scene": "h3x-dobbe"
  },
  {
@@ -2383,12 +1723,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Nooit in de plantenbak.",
-  "scene": "h3x-krant"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Meneer Veldkamp",
   "text": "Vorige keer wel. Mevrouw Wiersma meet het nog steeds na.",
   "scene": "h3x-krant"
@@ -2409,12 +1743,6 @@
   "reason": "spreektekst",
   "speaker": "Sjoerd",
   "text": "Jullie hebben een gewone auto. Een bus staat bij de verhuizers.",
-  "scene": "h3x-verhuizing"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat gaat er in de bus?",
   "scene": "h3x-verhuizing"
  },
  {
@@ -2443,12 +1771,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik kan rekenen.",
-  "scene": "h3x-balie"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Boelens",
   "text": "Dat zeggen ze allemaal. Bij een studiestaat telt elk cijfer.",
   "scene": "h3x-balie"
@@ -2461,12 +1783,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Kunnen wij dat oplossen?",
-  "scene": "h3x-kamerkoning"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Wiersma",
   "text": "Er stond een man aan mijn deur met een energielabel.",
   "scene": "h3x-label"
@@ -2475,12 +1791,6 @@
   "reason": "spreektekst",
   "speaker": "Mevrouw Wiersma",
   "text": "Ik heb hem opgemeten. Zijn praatje klopte niet met zijn bord.",
-  "scene": "h3x-label"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wilt u dat wij hem ontmaskeren?",
   "scene": "h3x-label"
  },
  {
@@ -2509,12 +1819,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik houd de bidons.",
-  "scene": "h6x-training"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Dat is een rol. Daar ben ik blij mee.",
   "scene": "h6x-training"
@@ -2539,12 +1843,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ze was goed. Zeg dat.",
-  "scene": "h6x-training.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Ze was goed. Ik zeg het alleen niet hardop.",
   "scene": "h6x-training.2"
@@ -2559,12 +1857,6 @@
   "reason": "spreektekst",
   "speaker": "Albert Teuben",
   "text": "Alles voor de voetbalvereniging. En de actie van de week.",
-  "scene": "h6x-folders"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Drie rondes. Hoeveel brievenbussen is dat?",
   "scene": "h6x-folders"
  },
  {
@@ -2587,12 +1879,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hij nam er een. Voor de oven.",
-  "scene": "h6x-folders.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Albert Teuben",
   "text": "Dan staan we in zijn oven. Beter dan in zijn prullenbak.",
   "scene": "h6x-folders.2"
@@ -2611,12 +1897,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Succes. Ik sta bij de bidons.",
-  "scene": "h6x-oefenduel"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Het is maar een oefenduel.",
   "scene": "h6x-oefenduel"
@@ -2629,20 +1909,8 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Je was goed. Gewoon. Dat wilde ik zeggen.",
-  "scene": "h6x-oefenduel.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Albert Teuben",
   "text": "De kantine heeft geen keuken. De club heeft honger.",
-  "scene": "h6x-kantine"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dus fietsen wij de soep.",
   "scene": "h6x-kantine"
  },
  {
@@ -2671,12 +1939,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Het was een ongeluk. Het ging goed.",
-  "scene": "h6x-kantine.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Albert Teuben",
   "text": "Dat zijn de beste ideeën. De rest kost geld.",
   "scene": "h6x-kantine.2"
@@ -2695,12 +1957,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Jij bent nooit nerveus.",
-  "scene": "h6x-bekerduel"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Eppo Rozema",
   "text": "Twee wedstrijden. Je bent geen invaller meer.",
   "scene": "h6x-bekerduel.2"
@@ -2709,12 +1965,6 @@
   "reason": "spreektekst",
   "speaker": "Albert Teuben",
   "text": "De Hoekers hebben een linksbuiten. Dat staat in het clubblad.",
-  "scene": "h6x-bekerduel.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dan gaan we daarheen.",
   "scene": "h6x-bekerduel.2"
  },
  {
@@ -2737,12 +1987,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik pak uw tas.",
-  "scene": "h7x-lijn"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Wassink",
   "text": "De jongen blijft een goed hart houden.",
   "scene": "h7x-lijn"
@@ -2752,18 +1996,6 @@
   "speaker": "Dries",
   "text": "Bijna is bij de bus een groot woord.",
   "scene": "h7x-lijn.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik draag de rugzakken.",
-  "scene": "h7x-schoolrit"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Die is van mij. Ik had hem op.",
-  "scene": "h7x-schoolrit.2"
  },
  {
   "reason": "spreektekst",
@@ -2779,33 +2011,9 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik zet uw tas achterin.",
-  "scene": "h7x-nachttaxi"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Mevrouw Wassink",
   "text": "Hij weet het al. Het is een goede jongen.",
   "scene": "h7x-nachttaxi"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat klinkt als een film.",
-  "scene": "h7x-nachttaxi.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wij weten het zelf niet altijd.",
-  "scene": "h7x-spoor"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Is dat een rang?",
-  "scene": "h7x-spoor.2"
  },
  {
   "reason": "spreektekst",
@@ -2821,20 +2029,8 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Die is bijna stuk.",
-  "scene": "h7x-dienstrooster"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Dries",
   "text": "Hij is wat hij is. Zo ben ik ook.",
-  "scene": "h7x-dienstrooster"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Tessa.",
   "scene": "h7x-dienstrooster"
  },
  {
@@ -2863,12 +2059,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik draag de reddingsvesten.",
-  "scene": "h8x-rondvaart"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Wiebe Hazenberg",
   "text": "Van mij. Ik had hem in mijn zak.",
   "scene": "h8x-rondvaart.2"
@@ -2881,27 +2071,9 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Is dat veel?",
-  "scene": "h8x-rondvaart.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Wiebe Hazenberg",
   "text": "Dat is genoeg om te zeggen dat je het hebt gedaan.",
   "scene": "h8x-rondvaart.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hoe weet je dat?",
-  "scene": "h8x-tour"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ze gaf een fooi.",
-  "scene": "h8x-tour.2"
  },
  {
   "reason": "spreektekst",
@@ -2913,12 +2085,6 @@
   "reason": "spreektekst",
   "speaker": "Kapitein Klaas",
   "text": "Nee. Maar je mag het geloven.",
-  "scene": "h8x-veer"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat is mijn taak?",
   "scene": "h8x-veer"
  },
  {
@@ -2947,12 +2113,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hij is blij. Zie je het?",
-  "scene": "h8x-veer.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Kapitein Klaas",
   "text": "Ik ben nooit blij. Ik ben tevreden.",
   "scene": "h8x-veer.2"
@@ -2961,12 +2121,6 @@
   "reason": "spreektekst",
   "speaker": "Kapitein Klaas",
   "text": "Dit schip is groter dan de rubberboot. Veel groter.",
-  "scene": "h8x-wad"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat is kort.",
   "scene": "h8x-wad"
  },
  {
@@ -2985,12 +2139,6 @@
   "reason": "spreektekst",
   "speaker": "Kapitein Klaas",
   "text": "Hij zei het met zijn stem. Dat is hetzelfde.",
-  "scene": "h8x-wad.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mag ik nu de koffie?",
   "scene": "h8x-wad.2"
  },
  {
@@ -3019,12 +2167,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat is een wiskundig probleem.",
-  "scene": "h8x-binnenvaart"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Dina",
   "text": "Het is een sluis.",
   "scene": "h8x-binnenvaart"
@@ -3049,80 +2191,14 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat is een rare kritiek.",
-  "scene": "h8x-binnenvaart.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Dina",
   "text": "Het is een compliment. Hij kan het alleen niet zeggen.",
   "scene": "h8x-binnenvaart.2"
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat is mijn werk?",
-  "scene": "h10x-bieten"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "De thee is op.",
-  "scene": "h10x-bieten.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hoe zwaar zijn die balen?",
-  "scene": "h10x-balen"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik heb stro in mijn schoenen.",
-  "scene": "h10x-balen.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat moeten we doen?",
-  "scene": "h10x-boerderij"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Naar mij?",
-  "scene": "h10x-boerderij.2"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dan maken we de rij korter.",
-  "scene": "h10x-stand"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Welke krant?",
-  "scene": "h10x-feest"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Drie rondes was genoeg.",
-  "scene": "h10x-feest.2"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Albert Teuben",
   "text": "Op het formulier staat al wat jij bent: \"regelaar achter de spits\".",
-  "scene": "V1.3"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat is een functie.",
   "scene": "V1.3"
  },
  {
@@ -3151,12 +2227,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wanneer vaart de boot?",
-  "scene": "h9-pont"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Hettie",
   "text": "Als het water er is. Over een uur, of over zes.",
   "scene": "h9-pont"
@@ -3175,12 +2245,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Welke kip?",
-  "scene": "h9-pont"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Hettie",
   "text": "Je ziet hem vanzelf.",
   "scene": "h9-pont"
@@ -3195,12 +2259,6 @@
   "reason": "spreektekst",
   "speaker": "Hettie",
   "text": "Daar zit de kip. Zij bestuurt de haven.",
-  "scene": "h9-kip"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een kip.",
   "scene": "h9-kip"
  },
  {
@@ -3247,12 +2305,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een hand?",
-  "scene": "h9-afslag"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Bram",
   "text": "Twee vijftig.",
   "scene": "h9-afslag"
@@ -3261,12 +2313,6 @@
   "reason": "spreektekst",
   "speaker": "Bram",
   "text": "Zestig.",
-  "scene": "h9-afslag"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dat was een glimlach.",
   "scene": "h9-afslag"
  },
  {
@@ -3283,12 +2329,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Dankjewel.",
-  "scene": "h9-afslag"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Bram",
   "text": "Eén vijftig.",
   "scene": "h9-afslag"
@@ -3301,20 +2341,8 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Een zandbank.",
-  "scene": "h9-zandbank"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Dina",
   "text": "Hij zet zichzelf op de kaart. De loods heeft het niet bijgehouden.",
-  "scene": "h9-zandbank"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Hij heeft een bordje.",
   "scene": "h9-zandbank"
  },
  {
@@ -3327,12 +2355,6 @@
   "reason": "spreektekst",
   "speaker": "Dina",
   "text": "Deze wel. Kijk maar naar de meeuw.",
-  "scene": "h9-zandbank"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Eb.",
   "scene": "h9-zandbank"
  },
  {
@@ -3355,12 +2377,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Waarom Gerrit?",
-  "scene": "h9-reddingspost"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Menno",
   "text": "De eerste heette zo. De tweede lijkt op hem.",
   "scene": "h9-reddingspost"
@@ -3375,12 +2391,6 @@
   "reason": "spreektekst",
   "speaker": "Menno",
   "text": "Ik zet de vlag omhoog en ik tel de meeuwen. Meeuwen zeggen of het veilig is.",
-  "scene": "h9-reddingspost"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "En de wind?",
   "scene": "h9-reddingspost"
  },
  {
@@ -3409,12 +2419,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Wat gaan we doen?",
-  "scene": "h9-wadgids"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Sipke",
   "text": "Volgens mij lopen we een eindje met de eb mee. Ik zeg het bij elke stap.",
   "scene": "h9-wadgids"
@@ -3423,12 +2427,6 @@
   "reason": "spreektekst",
   "speaker": "Sipke",
   "text": "Volgens mij wel. En het is altijd zo geweest.",
-  "scene": "h9-wadgids"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Altijd?",
   "scene": "h9-wadgids"
  },
  {
@@ -3457,18 +2455,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik doe niks.",
-  "scene": "h9-zeehonden"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Voor de zekerheid.",
-  "scene": "h9-zeehonden"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Sipke",
   "text": "Volgens mij is dat het slimste wat ik vandaag zag.",
   "scene": "h9-zeehonden"
@@ -3477,12 +2463,6 @@
   "reason": "spreektekst",
   "speaker": "Sipke",
   "text": "Het is eb. Volgens mij is dat het geluid.",
-  "scene": "h9-zeehonden"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mooi.",
   "scene": "h9-zeehonden"
  },
  {
@@ -3505,12 +2485,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Truus is een schaap.",
-  "scene": "h9-dijkgraaf"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Egbert",
   "text": "Truus is mijn adviseur. Ze zegt of de dijk goed ligt.",
   "scene": "h9-dijkgraaf"
@@ -3519,12 +2493,6 @@
   "reason": "spreektekst",
   "speaker": "Egbert",
   "text": "Niks. Dat is goed. Als ze zegt, moet ik schrikken.",
-  "scene": "h9-dijkgraaf"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "En het water?",
   "scene": "h9-dijkgraaf"
  },
  {
@@ -3553,12 +2521,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Waar wachten we op?",
-  "scene": "h9-veer"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Hettie",
   "text": "Op het getij, op het veer en op de zon. In die volgorde.",
   "scene": "h9-veer"
@@ -3577,12 +2539,6 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mooi hier.",
-  "scene": "h9-veer"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Hettie",
   "text": "Dat valt pas op als je er een tijdje zit.",
   "scene": "h9-veer"
@@ -3595,32 +2551,8 @@
  },
  {
   "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Mooi.",
-  "scene": "h9-vogelhut"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Negen.",
-  "scene": "h9-vogelhut"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik tel altijd mee.",
-  "scene": "h9-vogelhut"
- },
- {
-  "reason": "spreektekst",
   "speaker": "Rikus",
   "text": "Het water komt weer. Het komt altijd weer. Slaap lekker, Grunn.",
-  "scene": "h9-vogelhut"
- },
- {
-  "reason": "spreektekst",
-  "speaker": "Tammo",
-  "text": "Ik blijf nog even.",
   "scene": "h9-vogelhut"
  }
 ]

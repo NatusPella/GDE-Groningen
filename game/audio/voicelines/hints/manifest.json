@@ -103,7 +103,7 @@
 "src": "anita/boven_jullie_komt_meel_hoofd_oml_dc71c330.mp3",
 "dur": 3.21
 },
-"Anita|Brand geblust! Dat scheelt 'n boel": {
+"Anita|Brand geblust! Dat scheelt n boel": {
 "src": "anita/brand_geblust_dat_scheelt_n_boel_7b56e0ec.mp3",
 "dur": 2.32
 },
@@ -174,6 +174,10 @@
 "Anita|De dozen staan klaar. Naar de verhuisbus voor het huis.": {
 "src": "anita/de_dozen_staan_klaar_naar_de_ver_596f56a7.mp3",
 "dur": 3.03
+},
+"Anita|De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.": {
+"src": "anita/de_fanfare_is_weg_jelle_kocht_ha_3c5465a3.mp3",
+"dur": 5.75
 },
 "Anita|De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twee keer is dicht.": {
 "src": "anita/de_fanfare_is_weg_jelle_kocht_ha_c8aebe48.mp3",
@@ -282,6 +286,14 @@
 "Anita|Durk en Douwe steken per ongeluk hun vuurwerk aan! Blijf bij de kraam en stap opzij als er een pijl aankomt.": {
 "src": "anita/durk_en_douwe_steken_per_ongeluk_95319b7c.mp3",
 "dur": 6.28
+},
+"Anita|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.": {
+"src": "anita/edzo_opent_de_brug_op_afstand_me_4851d089.mp3",
+"dur": 7.09
+},
+"Anita|Edzo staat bij de lier. Hij opent een tel te vroeg.": {
+"src": "anita/edzo_staat_bij_de_lier_hij_opent_f8a9ac20.mp3",
+"dur": 2.72
 },
 "Anita|Een buurtfeest op het erf in Loppersum. Rikus staat bij zijn busje.": {
 "src": "anita/een_buurtfeest_op_het_erf_in_lop_50020713.mp3",
@@ -522,6 +534,10 @@
 "Anita|Instappen, Tammo rijdt. Rustig.": {
 "src": "anita/instappen_tammo_rijdt_rustig_7b1e92a9.mp3",
 "dur": 3.02
+},
+"Anita|Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.": {
+"src": "anita/instappen_de_sloep_ligt_aan_de_k_04e7c661.mp3",
+"dur": 3.68
 },
 "Anita|Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug.": {
 "src": "anita/instappen_de_sloep_ligt_aan_de_k_fc068bd4.mp3",
@@ -815,6 +831,10 @@
 "src": "anita/terug_naar_de_strook_gas_terug_m_7053dbe9.mp3",
 "dur": 9.36
 },
+"Anita|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.": {
+"src": "anita/toeter_bij_een_gesloten_brug_edz_ea49476c.mp3",
+"dur": 4.1
+},
 "Anita|Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare.": {
 "src": "anita/toeter_bij_een_gesloten_brug_wub_4aab79be.mp3",
 "dur": 5.18
@@ -1035,7 +1055,7 @@
 "src": "tammo/boven_jullie_komt_meel_hoofd_oml_05122999.mp3",
 "dur": 3.65
 },
-"Tammo|Brand geblust! Dat scheelt 'n boel": {
+"Tammo|Brand geblust! Dat scheelt n boel": {
 "src": "tammo/brand_geblust_dat_scheelt_n_boel_09071dc2.mp3",
 "dur": 2.01
 },
@@ -1106,6 +1126,10 @@
 "Tammo|De dozen staan klaar. Naar de verhuisbus voor het huis.": {
 "src": "tammo/de_dozen_staan_klaar_naar_de_ver_bac6a78e.mp3",
 "dur": 2.53
+},
+"Tammo|De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.": {
+"src": "tammo/de_fanfare_is_weg_jelle_kocht_ha_3d221fd6.mp3",
+"dur": 6.84
 },
 "Tammo|De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twee keer is dicht.": {
 "src": "tammo/de_fanfare_is_weg_jelle_kocht_ha_3dce9f68.mp3",
@@ -1210,6 +1234,14 @@
 "Tammo|Durk en Douwe steken per ongeluk hun vuurwerk aan! Blijf bij de kraam en stap opzij als er een pijl aankomt.": {
 "src": "tammo/durk_en_douwe_steken_per_ongeluk_d25a3f74.mp3",
 "dur": 5.97
+},
+"Tammo|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.": {
+"src": "tammo/edzo_opent_de_brug_op_afstand_me_c097fa6e.mp3",
+"dur": 6.79
+},
+"Tammo|Edzo staat bij de lier. Hij opent een tel te vroeg.": {
+"src": "tammo/edzo_staat_bij_de_lier_hij_opent_781e9466.mp3",
+"dur": 3.12
 },
 "Tammo|Een buurtfeest op het erf in Loppersum. Rikus staat bij zijn busje.": {
 "src": "tammo/een_buurtfeest_op_het_erf_in_lop_2616ebd4.mp3",
@@ -1446,6 +1478,10 @@
 "Tammo|Instappen, Femke heeft hem voor ons klaargezet. De tankwagen staat bij de groothandel.": {
 "src": "tammo/instappen_femke_heeft_hem_voor_o_918d41d0.mp3",
 "dur": 4.25
+},
+"Tammo|Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.": {
+"src": "tammo/instappen_de_sloep_ligt_aan_de_k_53a62269.mp3",
+"dur": 4.06
 },
 "Tammo|Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug.": {
 "src": "tammo/instappen_de_sloep_ligt_aan_de_k_fd061817.mp3",
@@ -1742,6 +1778,10 @@
 "Tammo|Tessa heeft het logboek geprint. Nu weg voor de accountmanager terug is.": {
 "src": "tammo/tessa_heeft_het_logboek_geprint__d999167b.mp3",
 "dur": 3.74
+},
+"Tammo|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.": {
+"src": "tammo/toeter_bij_een_gesloten_brug_edz_b3d28aac.mp3",
+"dur": 4.34
 },
 "Tammo|Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare.": {
 "src": "tammo/toeter_bij_een_gesloten_brug_wub_2f305acc.mp3",
