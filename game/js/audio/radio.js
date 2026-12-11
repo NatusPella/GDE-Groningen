@@ -333,7 +333,7 @@ function wireGmusicEl(el) {
 // Een element dat we loslaten (dode zender, vervangen jingle) eerst uit de graaf halen (#592).
 function discardGmusicEl(el) {
   if (!el || !el.gmusicNode) return;
-  try { el.gmusicNode.disconnect(); } catch (e) { /* al los */ }
+  try { el.gmusicNode.disconnect(); } catch (e) { /* al los */ devWarn('radio', e); }
   try { if (el.gmusicTrim) el.gmusicTrim.disconnect(); } catch (e) { /* al los */ devWarn('radio', e); }
   el.gmusicTrim = null;
   try { if (el.gmusicGain) el.gmusicGain.disconnect(); } catch (e) { /* al los */ devWarn('radio', e); }
