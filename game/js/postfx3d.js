@@ -5,7 +5,7 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { getSettings } from './settings.js';
-import { effectsFor } from './a11ylogic.js';
+import { effectsFor, flitsenUit } from './a11ylogic.js';
 import { drunkVisual } from './drunk.js';
 import { noteGfxEvent } from './blackframe.js';
 import { FLAGS } from './devflags.js';
@@ -184,7 +184,7 @@ export function setSpeedStreak(v) { speedStreak = v > 0 ? v : 0; }
 
 export function flashScreen(big = false) {
   if (!document.body.classList.contains('gpu-screenfx')) return false;
-  if (!effectsFor({ reduceFlash: getSettings().reduceFlash }).screenFlash) return false;
+  if (!effectsFor({ reduceFlash: flitsenUit(getSettings(), document.documentElement.classList.contains('reduce-motion')) }).screenFlash) return false;
   flashAt = performance.now();
   flashBig = big;
   return true;

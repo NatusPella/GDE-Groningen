@@ -4,7 +4,7 @@
 // a11y.css uses; canvas and 3D code read markerColors() and redraw on
 // onPaletteChange. Node-safe: no DOM at import time.
 import { getSettings, onSettingsChange, SUBTITLE_SIZES } from './settings.js';
-import { TEXT_SIZES, textScale, shakeAmount, SUBTITLE_VLAKKEN, vlakAlpha, vormenAan } from './a11ylogic.js';
+import { TEXT_SIZES, textScale, shakeAmount, SUBTITLE_VLAKKEN, vlakAlpha, vormenAan, flitsenUit } from './a11ylogic.js';
 import { setShakeFilter } from './cutscript.js';
 import { reducedMotion } from './motion.js';
 import { NAV_ROL } from './navtarget.js';
@@ -50,7 +50,7 @@ function apply(s, key) {
   html.classList.toggle('subc-hoog', s.subtitleContrast === 'hoog');
   for (const size of Object.keys(TEXT_SIZES)) html.classList.toggle('text-' + size, s.textSize === size);
   html.style.setProperty('--text-scale', String(textScale(s.textSize)));
-  html.classList.toggle('reduce-flash', !!s.reduceFlash);
+  html.classList.toggle('reduce-flash', flitsenUit(s, reducedMotion())); // Minder beweging zet de flitsen ook uit (11-12)
   // 21-11: de dichtheid van het ondertitelvak (--sub-vlak, 0..1; in Hoog altijd vol) en vormen bij kleur (wantedsterren met cijfer)
   html.style.setProperty('--sub-vlak', String(vlakAlpha(s.subtitleVlak, s.subtitleContrast)));
   for (const v of Object.keys(SUBTITLE_VLAKKEN)) html.classList.toggle('subv-' + v, s.subtitleVlak === v);

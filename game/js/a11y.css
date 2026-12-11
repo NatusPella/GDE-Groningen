@@ -41,16 +41,16 @@ html.pad-active .map-pad-reticle { display: block; }
 .map-pad-reticle svg { width: 100%; height: 100%; color: var(--ds-c-creme); fill: none; stroke: var(--ds-c-creme); stroke-width: 2; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ds-c-ink-inkt) 90%, transparent)); }
 
 /* --- subtitle size: --sub-scale; de ondertitels zelf staan in subtitle.css (Instellingen > Toegankelijk) --- */
-html:is(.sub-klein, .sub-groot, .sub-extragroot) #hud .pf-say { font-size: calc(19px * var(--sub-scale, 1)); }
-html:is(.sub-klein, .sub-groot, .sub-extragroot) #hud .pf-sub { font-size: calc(15px * var(--sub-scale, 1)); }
-html:is(.sub-klein, .sub-groot, .sub-extragroot) #hud .pf-speaker { font-size: calc(14px * var(--sub-scale, 1)); }
+html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #hud .pf-say { font-size: calc(19px * var(--sub-scale, 1)); }
+html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #hud .pf-sub { font-size: calc(15px * var(--sub-scale, 1)); }
+html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #hud .pf-speaker { font-size: calc(14px * var(--sub-scale, 1)); }
 /* the phone card is narrow: its bubbles grow less */
-html:is(.sub-klein, .sub-groot, .sub-extragroot) #hud .sc-bubble { font-size: calc(14px * min(var(--sub-scale, 1), 1.25)); }
-html:is(.sub-klein, .sub-groot, .sub-extragroot) #hud .sc-bubble .nl-sub { font-size: calc(13px * min(var(--sub-scale, 1), 1.25)); }
-html:is(.sub-klein, .sub-groot, .sub-extragroot) #name-card .nc-name { font-size: calc(var(--nc-name, 56px) * min(var(--sub-scale, 1), 1.25)); }
-html:is(.sub-klein, .sub-groot, .sub-extragroot) #name-card .nc-line { font-size: calc(clamp(16px, 1.6vw, 22px) * var(--sub-scale, 1)); max-width: calc(36ch * 1); }
+html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #hud .sc-bubble { font-size: calc(14px * min(var(--sub-scale, 1), 1.25)); }
+html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #hud .sc-bubble .nl-sub { font-size: calc(13px * min(var(--sub-scale, 1), 1.25)); }
+html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #name-card .nc-name { font-size: calc(var(--nc-name, 56px) * min(var(--sub-scale, 1), 1.25)); }
+html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #name-card .nc-line { font-size: calc(clamp(16px, 1.6vw, 22px) * var(--sub-scale, 1)); max-width: calc(36ch * 1); }
 @media (max-height: 640px) {
-  html:is(.sub-klein, .sub-groot, .sub-extragroot) #hud .pf-say { font-size: calc(16px * var(--sub-scale, 1)); }
+  html:is(.sub-klein, .sub-groot, .sub-extragroot, .sub-reuze) #hud .pf-say { font-size: calc(16px * var(--sub-scale, 1)); }
 }
 
 /* the background box behind subtitles */

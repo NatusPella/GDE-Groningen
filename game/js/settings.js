@@ -221,7 +221,8 @@ const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'padBind
 const SHIFT_CHOICES = ['auto', 'manual', 'clutch'];
 // eigen sleutels, geen in-operator: "toString" of "constructor" uit een met de hand bewerkt bestand is geen keuze (review 22-11)
 const hasKey = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
-export const SUBTITLE_SIZES = { klein: 0.85, normaal: 1, groot: 1.25, extragroot: 1.5 };
+// 11-12 (besluit eigenaar, toegankelijkheid): Reuzegroot erbij voor wie verder van het scherm zit of slechter ziet
+export const SUBTITLE_SIZES = { klein: 0.85, normaal: 1, groot: 1.25, extragroot: 1.5, reuze: 1.8 };
 export const COLOR_BLIND_MODES = ['uit', 'deuteranopie', 'protanopie', 'tritanopie'];
 const PAD_LAYOUT_CHOICES = ['auto', 'xbox', 'ps', 'switch', 'deck'];
 const HINT_SOURCE_CHOICES = ['auto', 'keys', 'pad'];

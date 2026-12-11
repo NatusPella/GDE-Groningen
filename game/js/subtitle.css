@@ -53,10 +53,15 @@ body.pigeon-mode { --ds-sub-bottom: calc(198px * var(--ui, 1)); --ds-sub-max: mi
 @media (max-height: 720px) { body { --ds-sub-bottom: 200px; } }
 
 /* Instellingen > Geluid & ondertitels, Toegankelijkheid */
-html.sub-box .ds-sub { background: color-mix(in srgb, var(--ds-c-ink-papier) calc(var(--sub-vlak, 1) * 100%), transparent); }
 html.subc-hoog .ds-sub { font-weight: 700; background: var(--ds-c-ink-papier); }
-html:is(.sub-groot, .sub-extragroot) .ds-sub { --ds-sub-max: min(92vw, calc(980px * var(--sub-scale, 1))); } /* grotere regels hebben de breedte nodig */
+html:is(.sub-groot, .sub-extragroot, .sub-reuze) .ds-sub { --ds-sub-max: min(92vw, calc(980px * var(--sub-scale, 1))); } /* grotere regels hebben de breedte nodig */
 html.sub-uit .ds-sub { display: none !important; }
+/* 11-12 (besluit eigenaar): "Donker vlak erachter" is echt een donkere balk met lichte letters (het was het papieren plaatje met
+   een andere dekking, dus nog steeds licht). Na subc-hoog, zodat Contrast hoog met het vlak ook donker blijft (vlakAlpha geeft dan 1). */
+html.sub-box .ds-sub { background: color-mix(in srgb, var(--ds-c-ink-inkt) calc(var(--sub-vlak, 1) * 100%), transparent); color: var(--ds-c-creme); border-color: var(--ds-c-ink-inkt); }
+html.sub-box .ds-sub :is(.ds-sub-speaker, b.spk) { color: var(--ds-c-geel) !important; }
+html.sub-box .ds-sub :is(.nl-sub, .nl-gloss) { color: color-mix(in srgb, var(--ds-c-creme) 82%, transparent); }
+html.sub-box #sound-captions div { background: var(--ds-c-ink-inkt); color: var(--ds-c-creme); }
 /* tijdens de meting en op het resultaat van de benchmark zwijgen de ondertitels: ze lagen over het scherm */
 body.trailer-on .ds-sub:not(#trailer .ds-sub), body.tr-result-open .ds-sub { display: none !important; }
 
