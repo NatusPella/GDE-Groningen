@@ -7,9 +7,11 @@
 
 import { MELD_RIJ } from './reportlink.js';
 import { DOWNLOAD_RIJ } from './downloadlink.js';
+import { UPDATE_TEKST } from './updatecheck.js'; // dezelfde uitleg als de knop in Over
 
 // De rijen. heeftSave: er is een spel om mee door te gaan; desktop: Afsluiten bestaat alleen in de app; web: Downloaden bestaat alleen in de webbouw; aantal: opgeslagen spellen.
-export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web = false } = {}) {
+// update: de stand van updatecheck.js (updateStand()) of null.
+export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web = false, update = null } = {}) {
   const items = [];
   if (heeftSave) {
     items.push({ id: 'doorgaan', label: 'Doorgaan', uitleg: 'Je laatste spel', icoon: 'hervat', held: true });
@@ -22,7 +24,16 @@ export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web 
   if (web) items.push(DOWNLOAD_RIJ); // 29-11: alleen in de webbouw: Downloaden opent de downloadpagina (downloadlink.js)
   if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang' });
   items.push(MELD_RIJ); // 29-11: Fout of idee? Meld het op GitHub (reportlink.js), klein en als laatste rij
+  const u = updateRij(update);
+  if (u) items.push(u);
   return items;
+}
+
+// menu-meta 0.70: een nieuwe versie stond alleen in Over en als melding na twee minuten spelen; nu ook als kleine rij in het hoofdmenu.
+// De rij komt achteraan (de opvraag is pas na 6 s klaar, launchchoiceui.js zet hem er dan bij zonder de andere rijen te verschuiven).
+export function updateRij(update) {
+  if (!update || !update.versie) return null;
+  return { id: 'update', label: `Nieuwe versie ${update.versie}`, uitleg: UPDATE_TEKST.uitleg, icoon: 'download', klein: true };
 }
 
 // Welke rij heeft de focus als het menu opent: Samen spelen als de speler de vorige keer Samen koos (startKeuze), anders de held.

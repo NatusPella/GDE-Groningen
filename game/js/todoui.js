@@ -634,6 +634,8 @@ function detailHtml(world) {
   if (it.isGoal) more += '<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-clear>Doel wissen</button>';
   if (it.dist != null) more += `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-map="${esc(it.key)}">${svg(ICON.pin)}Op de kaart</button>`;
   // #681: vanuit het paspoort de trein plannen: de kaart opent op het station, waar de reisopties staan.
+  // menu-meta 0.70: een rij die bij een ander scherm hoort (Loopbanen, Land en bedrijf) krijgt een knop daarheen (data-goto, pausemenu.js)
+  if (it.goto && it.goto.tab) more += `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto="${esc(it.goto.tab)}">${esc(it.goto.label || 'Openen')}</button>`;
   if (it.trein && it.trein.lijnen && it.trein.lijnen.length) more += `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-trein="${esc(it.key)}">${svg(ICON.clock)}Trein plannen</button>`;
   let quiet = '';
   if (it.status === 'nu' && sv.canSkip && (story || it.mission != null)) quiet += `<button type="button" class="ds-z-knop ds-z-knop--ghost" data-story-skip>${esc(sv.skipLabel)}</button>`;

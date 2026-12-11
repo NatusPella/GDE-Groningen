@@ -104,6 +104,18 @@ export function hitDamage(weaponDamage, level, health) {
 export function yields(ped) {
   return !!ped && (!!ped.ragdoll || ped.state === 'dead' || ped.health <= RAGE.yieldHealth);
 }
+// G16 (0.70, vechten-misdaad): vechten leverde buiten de prestatie Zelfverdediging niets op. Een ruziemaker die opgeeft ("mijn
+// schuld, mijn schuld!") betaalt je bumper: een kleine schadevergoeding, meer als hij met iets in de hand uitstapte. Hoogstens
+// SCHADE_PER_DAG keer per speldag (finance.js quotumNeem), zodat aanrijden om te vechten geen geldbron wordt. Geen geweld getoond:
+// hij laat het geld achter en rent weg (constitutie 6).
+export const SCHADE_PER_DAG = 3;
+export function schadevergoeding({ gewapend = false, rng = Math.random } = {}) {
+  const r = Number(rng());
+  const basis = 20 + Math.floor((Number.isFinite(r) ? Math.min(Math.max(r, 0), 0.999) : 0) * 5) * 5; // 20 tot 40, in vijftjes
+  return basis + (gewapend ? 20 : 0);
+}
+export const schadeTekst = (euro) => `Hij laat €${euro} achter voor je bumper en rent weg.`;
+
 export function givesUp(t, dist) { return t >= RAGE.giveUpAfter || dist >= RAGE.giveUpDist; }
 
 // Wat oppakken doet. owned = world.ammo[key] || 0.

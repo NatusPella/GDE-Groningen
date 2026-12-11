@@ -57,6 +57,17 @@ export const LESSEN = [
   { id: 'hk-opening', kist: 'heli', soort: 'opening', titel: 'Door de opening', kort: 'Tussen hoge gebouwen door, steeds krapper', grenzen: [1, 2, 3], tijd: 240, lo: 1.5 },
 ];
 export const LES_IDS = LESSEN.map((l) => l.id);
+
+// G16 (0.70): het brevet (prestatie vlieg_brevet, alle lessen gehaald) ontgrendelde niets. Nu: korting op een eigen helikopter
+// bij de dealer (shops.js stockItem). De prestatie geldt voor het profiel, net als de lesrecords; een korting is in een nieuw spel
+// geen kortere weg zoals een gratis toestel dat zou zijn. Afgerond op 50 euro.
+export const BREVET_KORTING = 0.25;
+export const BREVET_MELDING = 'Brevet gehaald! Bij de helikopterdealer krijg je nu 25% korting op een eigen helikopter.';
+export function brevetPrijs(prijs, soort, brevet) {
+  const p = Number(prijs);
+  if (!brevet || soort !== 'heli' || !Number.isFinite(p) || p <= 0) return p;
+  return Math.max(50, Math.round((p * (1 - BREVET_KORTING)) / 50) * 50);
+}
 export const lesVan = (id) => LESSEN.find((l) => l.id === id) || null;
 export const lessenVan = (kist) => LESSEN.filter((l) => l.kist === kist);
 

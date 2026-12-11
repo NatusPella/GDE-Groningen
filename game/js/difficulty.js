@@ -182,6 +182,19 @@ export function resolveOptions(profile) {
 
 export const isCustomProfile = (profile) => Object.keys(cleanProfile(profile).custom).length > 0;
 
+// G16 (menu-meta 0.70): records zijn per niveau, maar niet per eigen aanpassing; een record met Standaard plus "Heel veel tijd"
+// kwam gewoon in de Standaard-lijst. Een record dat met aangepaste opties gezet is, krijgt `aangepast: true` (achievements.js)
+// en overal waar het staat de markering hieronder. Een oud record zonder veld is gewoon.
+export const AANGEPAST_TEKST = 'aangepast';
+export const recordAangepast = (rec) => !!(rec && rec.aangepast === true);
+export const aangepastTag = (rec) => (recordAangepast(rec) ? ` · ${AANGEPAST_TEKST}` : '');
+// Het veld na een poging: een nieuw beste zet het naar de stand van nu, anders blijft wat er stond.
+export function zetAangepast(rec, nieuwBeste, custom) {
+  if (!nieuwBeste) return rec;
+  if (custom) rec.aangepast = true; else delete rec.aangepast;
+  return rec;
+}
+
 // De verdienste mag niet kantelen (balans, Bezit-balans): de beloningsfactor blijft binnen 0,75 en 1,25 en prijzen
 // zijn geen optie. Dit is de laatste grens, ook als een stap ooit wordt toegevoegd.
 export const INCOME_RANGE = Object.freeze([0.75, 1.25]);

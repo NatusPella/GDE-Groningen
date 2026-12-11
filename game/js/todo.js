@@ -11,7 +11,7 @@ import { hoofdspeler } from './players.js';
 // mission (index), detail: { kicker, text, rows: [[label, value]], medals } }.
 import { wasHelped } from './assistlive.js';
 import { getSettings } from './settings.js';
-import { difficultyRecordKey, cleanDifficulty } from './difficulty.js';
+import { difficultyRecordKey, cleanDifficulty, aangepastTag } from './difficulty.js'; // G16: records met eigen aanpassingen staan als aangepast
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
 import { getStorySteps, storyMissionAhead, getOpenElectives, getElectivePick, pickElective, clearElectivePick, storyMainTitle } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
@@ -34,7 +34,7 @@ import { prestigeStand } from './prestige.js'; // #675: Grunn is van jou
 import { SET_DONE, SET_EGGS } from './dorpsuitjes.js';
 import { VILLAGES, WORLD_END_TOTAL } from './ommelandlines.js';
 import { SET_VERZAMEL, SET_GEHEIM } from './regioleven.js';
-import { loadSeen, agendaOn, centreOf, isActive } from './evenementen.js'; // #844: het evenement van vandaag als rij
+import { loadSeen, seenStore, agendaOn, centreOf, isActive } from './evenementen.js'; // #844: het evenement van vandaag als rij
 import { today as calendarDay } from './calendarday.js';
 import { getRoutes as getRailRoutes } from './railway.js';
 import { paspoort, hint80, treinPlan } from './ommelandpaspoort.js';
@@ -165,13 +165,13 @@ function missionItems(world) {
     else if (status === 'later') meta = 'Later in het verhaal · vooruit spelen kan, met waarschuwing';
     else meta = `${TYPE_LABEL[m.type] || 'Missie'} · ${euro(m.reward)}`;
     if (step && wasHelped(step.id)) meta += ' · met hulp';
-    const record = [rec && rec.best != null ? `Record ${formatMissionTime(rec.best)}` : '', m.done && leftSum ? `${MEDALS[left[left.length - 1].medal].toLowerCase()} nog te halen: +${euro(leftSum)}` : ''].filter(Boolean).join(' · ');
+    const record = [rec && rec.best != null ? `Record ${formatMissionTime(rec.best)}${aangepastTag(rec)}` : '', m.done && leftSum ? `${MEDALS[left[left.length - 1].medal].toLowerCase()} nog te halen: +${euro(leftSum)}` : ''].filter(Boolean).join(' · ');
     const next = k >= 0 ? steps.slice(k + 1).find((s) => s.available) : null;
     const rows = [['Start', place || '—']];
     rows.push(['Beloning', m.done ? `${euro(m.klusloon)} klusloon (eerste keer ${euro(m.reward)})` : euro(m.reward)]);
     rows.push(['Nodig', m.needs || 'Niks, je kunt meteen']);
     if (next && status !== 'klaar') rows.push(['Daarna', next.title]);
-    if (rec && rec.best != null) rows.push(['Record', `${rec.medal ? MEDALS[rec.medal] + ' · ' : ''}${formatMissionTime(rec.best)}`]);
+    if (rec && rec.best != null) rows.push(['Record', `${rec.medal ? MEDALS[rec.medal] + ' · ' : ''}${formatMissionTime(rec.best)}${aangepastTag(rec)}`]);
     return {
       key: 'm:' + i, group: 'missies', icon: 'mi-' + i, title: m.label, code: m.code || '', meta, status,
       medal: g && status !== 'later' ? (rec ? rec.medal : 0) : null, record: status === 'later' ? '' : record, x: m.start.x, y: m.start.y, mission: i, needs: m.needs,
@@ -201,17 +201,17 @@ function minigameItems(world, acts = activityMapIcons(world)) {
   const padel = getPadelSpotsForRender();
   const pr = getChallengeRecord('padel');
   add({ key: 'mg:padel', playId: 'padel', icon: 'padel', title: 'Padel', meta: `${padel.length} banen in de stad · eerst tot twee games`,
-    medal: pr ? pr.medal : 0, record: pr && pr.best != null ? `Record ${pr.best} punten` : 'Nog niet gespeeld',
+    medal: pr ? pr.medal : 0, record: pr && pr.best != null ? `Record ${pr.best} punten${aangepastTag(pr)}` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · overal in de stad', text: 'Een potje dubbel tegen de vaste spelers. Na afloop heb je je volle gezondheid terug en een poos Padelfit.', rows: [['Banen', String(padel.length)]] } }, padel);
   const carbid = acts.filter((a) => a.layer === 'carbid');
   const cr = standRec('carbid');
   add({ key: 'mg:carbid', playId: 'carbid', icon: 'act-carbid', title: 'Carbid schieten', meta: `${carbid[0] ? carbid[0].name + ' · ' : ''}wacht tot de schemering`,
-    medal: cr ? cr.medal : 0, record: cr && cr.best != null ? `Record ${cr.best} punten` : 'Nog niet gespeeld',
+    medal: cr ? cr.medal : 0, record: cr && cr.best != null ? `Record ${cr.best} punten${aangepastTag(cr)}` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · in de polder', text: 'Melkbus, water, carbid en een flinke knal. Vijf schoten op balen, tonnen en de stroman.', rows: [] } }, carbid);
   const kermis = acts.filter((a) => a.layer === 'kermis');
   const kr = standRec('botsauto');
   add({ key: 'mg:botsauto', playId: 'kermis', icon: 'act-kermis', title: "Botsauto's", meta: 'Grote Markt · €3 · kermis 19:00–01:00',
-    medal: kr ? kr.medal : 0, record: kr && kr.best != null ? `Record ${kr.best} punten` : 'Nog niet gespeeld',
+    medal: kr ? kr.medal : 0, record: kr && kr.best != null ? `Record ${kr.best} punten${aangepastTag(kr)}` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · Grote Markt', text: 'Botsen tegen vijf rijders, Tammo of Tessa incluis. Van opzij en van achteren telt het dubbel.', rows: [] } }, kermis);
   const drift = acts.filter((a) => a.layer === 'drift');
   const dz = DRIFT_ZONE.bestOverall();
@@ -227,7 +227,7 @@ function minigameItems(world, acts = activityMapIcons(world)) {
     const best = recs.sort((a, b) => b.medal - a.medal || a.best - b.best)[0] || null;
     const havens = regatta.filter((r) => r.name !== PLAS.naam).length;
     add({ key: 'mg:regatta', playId: 'regatta', icon: 'act-regatta', title: 'Zeilregatta', meta: `${havens ? `${havens === 1 ? 'één jachthaven' : `${havens} jachthavens`} en ` : ''}de ${PLAS.korteNaam} · in een zeilboot · gratis`,
-      medal: best ? best.medal : 0, record: best ? `Record ${formatMissionTime(best.best)}` : 'Nog niet gezeild',
+      medal: best ? best.medal : 0, record: best ? `Record ${formatMissionTime(best.best)}${aangepastTag(best)}` : 'Nog niet gezeild',
       detail: { kicker: 'Minigame · op het water', text: `Huur een zeilboot of neem je eigen, vaar naar een jachthaven of de ${PLAS.korteNaam} en start de wedstrijd. Rond de tonnen in volgorde, trim het zeil op de wind en kap niet om. De ${PLAS.korteNaam} is de lange baan met vier tegenstanders.`,
         rows: [['Banen', regatta.map((r) => r.name).filter(Boolean).join(', ') || PLAS.naam]],
         medals: [[1, 'binnen 1,6 keer de richttijd'], [2, 'binnen 1,25 keer de richttijd'], [3, 'binnen de richttijd']] } }, regatta);
@@ -238,7 +238,7 @@ function minigameItems(world, acts = activityMapIcons(world)) {
   const mg = (layer, key, playId, title, meta, recId, fmt, kicker, text, medals) => {
     const list = acts.filter((a) => a.layer === layer);
     const r = standRec(recId);
-    add({ key, playId, icon: 'act-' + layer, title, meta, medal: r ? r.medal : 0, record: r && r.best != null ? fmt(r.best) : 'Nog niet gespeeld',
+    add({ key, playId, icon: 'act-' + layer, title, meta, medal: r ? r.medal : 0, record: r && r.best != null ? fmt(r.best) + aangepastTag(r) : 'Nog niet gespeeld',
       detail: { kicker, text, rows: [], ...(medals ? { medals } : {}) } }, list);
   };
   const rel = (v) => (v === 0 ? 'E' : v > 0 ? `+${v}` : String(v));
@@ -387,12 +387,14 @@ function loopbaanItems(world, basis, acts) {
     const s = L.startVan(v.id);
     rows.push([v.naam, L.eersteKlusGedaan(profiel, v.id) ? 'Eerste klus gedaan' : `Eerste klus: ${s ? s.klus : 'nog niet bekend'}`]);
   }
-  const meta = stand.klaar ? 'Alle negentien loopbanen begonnen' : info && eerste ? `Dichtstbijzijnde: ${info.naam} · ${eerste.plek}` : 'Kies een loopbaan in het pauzemenu';
+  const meta = stand.klaar ? 'Alle negentien loopbanen begonnen' : info && eerste ? `Dichtstbijzijnde: ${info.naam} · ${eerste.plek}` : 'Kies een vak onder Loopbanen';
   return [{
     key: 'lb:loopbanen', group: 'loopbanen', icon: 'landmark', title: 'Loopbanen', status: stand.klaar ? 'klaar' : '', medal: null,
     meta, record: `${stand.gedaan} van ${stand.totaal} eerste klussen${stand.klaar ? ` · ${L.DUIZENDPOOT_TITEL}` : ''}`,
     x: dichtbij ? dichtbij.x : undefined, y: dichtbij ? dichtbij.y : undefined,
     goal: dichtbij && info ? { kind: 'place', name: `${info.naam} · ${eerste.plek}`, sub: 'Eerste klus', x: dichtbij.x, y: dichtbij.y } : null,
+    // menu-meta 0.70: de rij wees naar "het pauzemenu" terwijl je daar al bent; nu een knop naar het scherm zelf
+    goto: { tab: 'loopbaan', label: 'Naar Loopbanen' },
     detail: {
       kicker: `Loopbanen · ${stand.gedaan} van ${stand.totaal} eerste klussen`,
       text: `Een loopbaan telt als begonnen als je de eerste klus echt doet, niet als je hem alleen in het menu start.${stand.klaar ? ` Je bent De Duizendpoot: de titel en de eenmalige €${L.DUIZENDPOOT_EURO} heb je binnen.` : ` Bij alle ${stand.totaal} hoor je bij De Duizendpoot, met de titel en eenmalig €${L.DUIZENDPOOT_EURO}.`}`,
@@ -403,14 +405,12 @@ function loopbaanItems(world, basis, acts) {
 
 // #681: het paspoort leest de eigen sets van deze speler en de kalender van de groep.
 function ommelandData(world) {
-  let storage = null;
-  try { storage = typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { storage = null; }
   const vondsten = new Set([...getSaveSet(SET_VERZAMEL), ...getSaveSet(SET_GEHEIM)]);
   let routes = [];
   try { routes = getRailRoutes() || []; } catch (e) { routes = []; }
   return {
     uitjes: getSaveSet(SET_DONE), eieren: getSaveSet(SET_EGGS), vondsten,
-    gezien: loadSeen(storage), dag: calendarDay(world),
+    gezien: loadSeen(seenStore), dag: calendarDay(world),
     uur: Number.isFinite(world && world.clock) ? ((world.clock % 24) + 24) % 24 : 12, routes,
   };
 }
@@ -596,7 +596,7 @@ function collectItems(world) {
       detail: { kicker: 'Verzamelen · de kust', text: 'Vaar of loop naar een wrak en druk {E} om te duiken. Elke plek heeft één vondst; de wereld en de wrakken zijn voor iedereen gelijk.', rows: duikNear ? [['Dichtstbijzijnde', `${duikNear.q.naam} · ${Math.round(duikNear.d)} m`], ['Stand', `${duik.gevonden}/${duik.totaal}`]] : [['Stand', 'Alle drie gedoken']] } },
     { key: 'col:hogelandrit', group: 'ommeland', icon: 'streekuitdaging', title: 'De Hogelandrit', status: '',
       // audit menu-meta 09-12: de rit bewaart zijn record (streekuitdaginglive.js); de rij toonde altijd niets
-      meta: 'Streekuitdaging · met een voertuig vanaf Warffum', medal: hogeRec ? hogeRec.medal : 0, record: hogeRec && hogeRec.best != null ? `Record ${formatMissionTime(hogeRec.best)}` : 'Nog niet gereden',
+      meta: 'Streekuitdaging · met een voertuig vanaf Warffum', medal: hogeRec ? hogeRec.medal : 0, record: hogeRec && hogeRec.best != null ? `Record ${formatMissionTime(hogeRec.best)}${aangepastTag(hogeRec)}` : 'Nog niet gereden',
       x: uitdaging ? uitdaging.x : undefined, y: uitdaging ? uitdaging.y : undefined,
       goal: uitdaging ? { kind: 'place', name: 'De Hogelandrit', sub: 'Warffum', x: uitdaging.x, y: uitdaging.y } : null,
       detail: { kicker: 'Streekuitdaging · Hogeland', text: 'Rij met een voertuig naar Warffum (Pastorieweg) en druk {E}. Via Usquert naar Uithuizen, met de klok en een medaille.', rows: [['Start', 'Warffum, Pastorieweg'], ['Route', 'Usquert → Uithuizen']] } },
@@ -683,6 +683,8 @@ function spaardoelItems(world) {
   return [{
     key: 'sp:' + d.id, group: 'loopbanen', icon: 'landmark', title: `Sparen voor: ${d.naam}`, status: '', medal: null,
     meta: `${euro(d.prijs)} · nog ${euro(d.nog)}`, record: `${d.pct}%`, goal: null,
+    // menu-meta 0.70: geen doodlopende rij; de machine koop je onder Land en bedrijf, een snackbar aan de toonbank (geen scherm)
+    goto: snack ? null : { tab: 'boerderij', label: 'Naar Land en bedrijf' },
     detail: { kicker: snack ? 'Spaardoel · Kroketkoning' : 'Spaardoel · boerderij', text: d.waar, rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
   }];
 }

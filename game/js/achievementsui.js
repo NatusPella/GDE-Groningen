@@ -3,6 +3,7 @@
 // a bar and the prestatie that is next up, and a tile folds open to its
 // prestaties; the one you pick is explained beside the list. Lifetime
 // figures, medals per mission and the job records fold at the bottom.
+import { aangepastTag } from './difficulty.js'; // G16: een record met eigen aanpassingen staat als aangepast
 import { icoon } from './icons.js';
 import { dualHtml } from './subtitles.js';
 import {
@@ -163,7 +164,7 @@ function medalsBlock() {
     const r = getMissionRecord(i);
     if (isRetiredMission(i) && !(r && (r.medal || r.runs))) return '';
     const m = r ? r.medal : 0;
-    const best = r && r.best != null ? `record ${formatMissionTime(r.best)}` : 'nog niet gespeeld';
+    const best = r && r.best != null ? `record ${formatMissionTime(r.best)}${aangepastTag(r)}` : 'nog niet gespeeld';
     return `<div class="pa-cell"><span>${esc(g.name)}</span><span class="mut"><span class="m-medal m${m}" aria-hidden="true"></span> ${m ? MEDALS[m] : 'Geen medaille'} · ${best}</span></div>`;
   }).join('') + '</div>';
 }

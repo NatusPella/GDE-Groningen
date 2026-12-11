@@ -221,6 +221,43 @@ export function markSeen(storage, seen, id, key = SEEN_KEY) {
   return out;
 }
 
+// G16 (0.70): "gezien" hoort bij de save, niet bij het apparaat: een tweede spel op dezelfde computer begon met de evenementen
+// van het eerste al gezien (Ommelandpaspoort, Te doen, prestatie). seenStore is een opslag met dezelfde vorm als localStorage,
+// zodat loadSeen/markSeen en hun aanroepers (evenementenlive, explorationlive, evenementenact, todo) niet veranderen; savegame.js
+// bewaart de lijst als veld `evenementen` (getEventsSeenSave) en zet hem bij het laden terug (applyEventsSeenSave).
+// Migratie: een save zonder veld (van vóór deze versie) neemt de oude lijst van het apparaat (gde-evenementen-v1) over; die sleutel
+// wordt alleen nog gelezen, nooit meer geschreven. Een nieuw spel begint leeg. Samen spelen: per speler (coopsave.js voegt de lijst
+// van een gast samen met die in zijn eigen save).
+let seenList = [];
+let seenOnChange = null;
+const cleanSeen = (a) => {
+  const ids = new Set([...AGENDA.map((e) => e.id), ...REGIO_EVENTS.map((e) => e.id)]);
+  return Array.isArray(a) ? [...new Set(a.filter((id) => typeof id === 'string' && ids.has(id)))] : [];
+};
+export const seenStore = {
+  getItem: (key) => (key === SEEN_KEY ? JSON.stringify(seenList) : null),
+  setItem: (key, v) => {
+    if (key !== SEEN_KEY) return;
+    let a = null;
+    try { a = JSON.parse(v); } catch (e) { return; }
+    const before = seenList.length;
+    seenList = cleanSeen(a);
+    if (seenList.length !== before && seenOnChange) seenOnChange();
+  },
+};
+// savegame.js zet hier markDirty in, zodat een nieuw evenement snel in de save staat (geen import van savegame: dit bestand blijft puur)
+export function onSeenChange(fn) { seenOnChange = typeof fn === 'function' ? fn : null; }
+export const getEventsSeenSave = () => [...seenList];
+// list: het veld uit de save. Een lijst (ook leeg) is van deze save; ontbreekt het veld, dan is het een oude save en geldt de lijst
+// van het apparaat. device: de oude opslag (in de tests een nep), standaard localStorage.
+export function applyEventsSeenSave(list, device = (typeof localStorage !== 'undefined' ? localStorage : null)) {
+  if (Array.isArray(list)) { seenList = cleanSeen(list); return seenList.length; }
+  seenList = loadSeen(device);
+  return seenList.length;
+}
+// Een nieuw spel (geen save geladen): leeg beginnen.
+export function resetEventsSeen() { seenList = []; }
+
 // --- activiteitenkind (activities.js) --------------------------------------------------------
 // Plekken voor kaart en spotcheck: alle evenementen van vandaag (nu bezig of nog te komen), of met
 // `all` de hele agenda. { id, name, x, y, live, sub }

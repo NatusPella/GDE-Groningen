@@ -31,8 +31,8 @@ ok(/getStat\('reuzenradRides'\)/.test(rad) && /\[.Doel., `\$\{ritten\} van 5 rit
 ok(/vanavond 19:00-01:00/.test(rad), 'reuzenrad: avonduren in Te doen');
 ok(/draait vanavond vanaf 19:00/.test(rad) && /announced/.test(rad), 'reuzenrad: één aankondiging als je overdag voor een dichte attractie staat');
 
-// De tellers zijn per speler: geen wereldstand, maar de eigen keten, het eigen profiel, de eigen lijst en de eigen statistiek.
-ok(/chain/.test(snack) && /heeftHuisLive/.test(veilig) && /localStorage/.test(even) && /getStat/.test(rad), 'de tellers komen uit per-speler bronnen');
+// De tellers zijn per speler: geen wereldstand, maar de eigen keten, het eigen profiel, de eigen lijst (in de save, G16) en de eigen statistiek.
+ok(/chain/.test(snack) && /heeftHuisLive/.test(veilig) && /seenStore/.test(even) && /getStat/.test(rad), 'de tellers komen uit per-speler bronnen');
 
 console.log(fails ? `${fails} of ${n} attractiedoelen checks failed` : `attractiedoelen_test: ${n} checks ok`);
 process.exit(fails ? 1 : 0);

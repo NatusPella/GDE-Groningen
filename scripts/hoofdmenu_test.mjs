@@ -1,6 +1,7 @@
 // Test voor game/js/hoofdmenu.js: de rijen, de focus, de toetsen, de uitkomst naar de startvraag en wat Nieuw spel en Laden met de saves doen.
 import assert from 'node:assert/strict';
-import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen } from '../game/js/hoofdmenu.js';
+import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen, updateRij } from '../game/js/hoofdmenu.js';
+import fs from 'node:fs';
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
@@ -72,4 +73,17 @@ ok(heldRegels({ playSeconds: 90, money: 0, savedAt: nu - 3 * 3600000 }, nu).meta
 ok(heldRegels({ playSeconds: 0, money: 0, savedAt: nu - 3 * 86400000 }, nu).meta.endsWith('3 dagen geleden'), 'dagen geleden');
 eq(heldRegels(null), null, 'zonder save geen held');
 eq(heldRegels({ playSeconds: NaN, money: NaN }, nu).meta, '0 min · €0', 'rommel in de save breekt niets');
+// menu-meta 0.70: een nieuwe versie staat ook in het hoofdmenu, als kleine rij achteraan
+it = menuItems({ heeftSave: true, desktop: true, aantal: 2, update: { versie: '0.71.0', link: 'x' } });
+eq(it.slice(-2).map((x) => x.id), ['melden', 'update'], 'de updaterij komt na Melden, zodat de andere rijen hun nummer houden');
+ok(it[it.length - 1].klein && it[it.length - 1].label === 'Nieuwe versie 0.71.0', 'klein, met de versie in de tekst');
+eq(updateRij(null), null, 'zonder stand geen rij');
+eq(updateRij({}), null, 'een stand zonder versie geeft geen rij');
+ok(!menuItems({ heeftSave: true }).some((x) => x.id === 'update'), 'zonder update geen rij');
+{
+  const ui = fs.readFileSync(new URL('../game/js/launchchoiceui.js', import.meta.url), 'utf8');
+  ok(/update: updateStand\(\)/.test(ui), 'het menu geeft de stand mee bij het openen');
+  ok(/if \(id === 'update'\) \{ if \(!openUpdate\(\)\)/.test(ui), 'de rij opent de downloadpagina via openUpdate (veilige link)');
+  ok(/insertAdjacentHTML\('beforeend', kleinRijHtml\(u, items\.length\)\)/.test(ui) && /\+\+updateTik >= 30\) clearInterval/.test(ui), 'een late stand komt er achteraan bij; de wachter stopt na een halve minuut');
+}
 console.log(`hoofdmenu_test: ${n} controles ok`);

@@ -19,7 +19,7 @@ import {
 import { flushLoadWait } from './loadwait.js';
 import { streekAt } from './regioleven.js';
 import { streekEvenementVandaag } from './ommelandpaspoort.js';
-import { loadSeen, markSeen } from './evenementen.js';
+import { loadSeen, markSeen, seenStore } from './evenementen.js';
 import { announceSighting } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 
 const ENTRY_CHECK_S = 1;      // how often the player's own position is laid along the streken
@@ -167,8 +167,8 @@ export function updateExploration(dt, world) {
 }
 
 // #1471: wie op de streekdag (Havendag, Veendag ...) in die streek is, heeft het evenement gezien; het Ommelandpaspoort telt het.
-// "Gezien" is per speler (gde-evenementen-v1, zoals de agenda-evenementen in evenementenlive.js).
-export function markStreekdag(world, p, storage = (typeof localStorage !== 'undefined' ? localStorage : null)) {
+// "Gezien" is per speler en staat in de save (G16: evenementen.js seenStore, zoals de agenda-evenementen in evenementenlive.js).
+export function markStreekdag(world, p, storage = seenStore) {
   let st = null;
   try { st = streekAt(p.x, p.y); } catch (e) { st = null; }
   const id = streekEvenementVandaag(st && st.id, world && world.calendar ? world.calendar.day : NaN); // world.calendar.day: dezelfde dag als calendarday.today, zonder die import (node-tests)

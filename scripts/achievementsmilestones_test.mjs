@@ -38,5 +38,27 @@ t('in het spel: de helft van een categorie halen legt het stuk in beide kasten, 
   assert.ok(!C.ownsPiece('tammo', M.MILESTONE_PIECES[cat][1]), 'het tweede stuk pas bij alles');
 });
 
+// G16 (voortgang 0.70): grote verzamelprestaties leggen zelf een stuk in de kast
+t('prestatiestukken: bestaande prestaties en stukken, niet dezelfde als de mijlpalen', () => {
+  const mijl = new Set(Object.values(M.MILESTONE_PIECES).flat());
+  const ids = new Set(A.ACHIEVEMENTS.map((a) => a.id));
+  for (const [id, p] of Object.entries(M.ACHIEVEMENT_PIECES)) {
+    assert.ok(ids.has(id), id);
+    assert.ok(parsePiece(p), p);
+    assert.ok(!mijl.has(p), `${p} is ook een mijlpaalstuk`);
+  }
+  assert.equal(new Set(Object.values(M.ACHIEVEMENT_PIECES)).size, Object.keys(M.ACHIEVEMENT_PIECES).length, 'allemaal verschillend');
+  for (const id of ['eierbal_alle', 'dorpseierbal_alle', 'gebied_gemeente', 'gebied_provincie']) assert.ok(M.ACHIEVEMENT_PIECES[id], id);
+});
+t('in het spel: alle eierballen legt het stuk in beide kasten, met een melding', () => {
+  const msgs = [];
+  const w = { addMessage: (x) => msgs.push(x) };
+  const stuk = M.ACHIEVEMENT_PIECES.eierbal_alle;
+  assert.ok(!C.ownsPiece('anita', stuk));
+  A.unlockAchievement(w, 'eierbal_alle');
+  assert.ok(C.ownsPiece('tammo', stuk) && C.ownsPiece('anita', stuk), 'beide personages');
+  assert.ok(msgs.some((m) => /^Eierbalkoning: in je kast ligt nu /.test(m)), msgs.join(' | '));
+});
+
 console.log(fails ? `achievementsmilestones_test: ${fails} van ${n} mislukt` : `achievementsmilestones_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

@@ -1,6 +1,7 @@
 import { hoofdspeler } from './players.js';
 import { activityBlock, iconDisc } from './activitykit.js';
 import { toonStartkaart } from './startkaart.js';
+import { aangepastTag } from './difficulty.js'; // G16: een record met eigen aanpassingen staat als aangepast
 
 // The activity object (activities.js) for a minigame that starts where you
 // stand on one spot: the E prompt at the spot, the place label nearby, the map
@@ -68,6 +69,6 @@ export function standActivity(c) {
 // The record line of a challenge: lower is better for times.
 export function recLine(rec, fmt, medals) {
   if (!rec || rec.best == null) return null;
-  return `Record: ${fmt(rec.best)}${rec.medal ? ' · ' + medals[rec.medal].toLowerCase() : ''}`;
+  return `Record: ${fmt(rec.best)}${rec.medal ? ' · ' + medals[rec.medal].toLowerCase() : ''}${aangepastTag(rec)}`;
 }
 
