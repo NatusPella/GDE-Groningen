@@ -20,6 +20,7 @@ import { DEUR_DEFS as DEUR_DEFS_REF } from './vehicledoors.js';
 import { QCARS } from './models/qcars.js';
 import { hybrideSchaal, VOERTUIG_REGISTER } from './propregister.js';
 import { attachVehicleLods } from './vehiclelod3d.js';
+import { measureHead } from './headphones.js';
 import { DitherLOD } from './lod3d.js';
 import * as VAN from './vehicle_van.js'; // bestelbus, ambulance en de cabine van de foodtruck (24-11)
 import { richWheelGeometry, splitGroupAtX } from './vehicle_kit.js';
@@ -2727,11 +2728,28 @@ function buildMopedMesh(v) {
 const MOTO_SPEC = {
   // het achterwiel van een sportmotor is breder en groter dan het voorwiel (rr, rtire; #436)
   // seat.x/y are the figure's origin at foot level, which the lean swings about: for the sport bike the hip lands on the seat (about -0.3, 0.9), the chest behind the tank and the hands on the clip-ons (#1418)
-  sport: { r: 0.3, tire: 0.1, rr: 0.34, rtire: 0.13, fx: 0.7, rx: -0.68, seat: { x: -0.7, y: 0.98, lean: -0.45, arm: 1.2, leg: 1.25 } },
-  naked: { r: 0.31, tire: 0.09, fx: 0.7, rx: -0.68, seat: { x: -0.3, y: 0.82, lean: -0.2, arm: 0.95, leg: 1.2 } },
-  old: { r: 0.33, tire: 0.06, fx: 0.72, rx: -0.7, seat: { x: -0.28, y: 0.84, lean: -0.05, arm: 0.85, leg: 1.15 } },
-  moped: { r: 0.24, tire: 0.06, fx: 0.55, rx: -0.52, seat: { x: -0.2, y: 0.78, lean: -0.04, arm: 0.9, leg: 1.2 } },
+  // ride: the modular rider (player, traffic, a co-op guest; seating3d.js bikeRiderSeat): hip x, the seat top (saddle), the middle of
+  // each grip (grip, z per side), the ankle on the foot peg (feet), the forward lean of the back (rad) and how far the knees turn out
+  // round the tank (kneeOut); all measured on the geometry below, at the drawn length (#1418)
+  sport: { r: 0.3, tire: 0.1, rr: 0.34, rtire: 0.13, fx: 0.7, rx: -0.68, seat: { x: -0.7, y: 0.98, lean: -0.45, arm: 1.2, leg: 1.25 },
+    ride: { x: -0.26, saddle: 0.84, grip: { x: 0.44, y: 0.97, z: 0.25, px: 0.5 }, feet: { x: -0.24, y: 0.5, z: 0.21 }, back: 0.75, kneeOut: 0.5 } },
+  naked: { r: 0.31, tire: 0.09, fx: 0.7, rx: -0.68, seat: { x: -0.3, y: 0.82, lean: -0.2, arm: 0.95, leg: 1.2 },
+    ride: { x: -0.27, saddle: 0.84, grip: { x: 0.46, y: 1.04, z: 0.39, px: 0.5 }, feet: { x: -0.1, y: 0.45, z: 0.22 }, back: 0.7, kneeOut: 0.45 } },
+  old: { r: 0.33, tire: 0.06, fx: 0.72, rx: -0.7, seat: { x: -0.28, y: 0.84, lean: -0.05, arm: 0.85, leg: 1.15 },
+    ride: { x: -0.27, saddle: 0.84, grip: { x: 0.34, y: 1.14, z: 0.37, px: 0.52 }, feet: { x: 0.02, y: 0.45, z: 0.24 }, back: 0.35, kneeOut: 0.45 } },
+  moped: { r: 0.24, tire: 0.06, fx: 0.55, rx: -0.52, seat: { x: -0.2, y: 0.78, lean: -0.04, arm: 0.9, leg: 1.2 },
+    ride: { x: -0.24, saddle: 0.78, grip: { x: 0.2, y: 1.08, z: 0.35, px: 0.28 }, feet: { x: -0.02, y: 0.27, z: 0.17 }, back: 0.2, kneeOut: 0.35 } },
 };
+const MOTO_LEN = { sport: 2.05, naked: 2.05, old: 2.05, moped: 1.7 };   // the drawn length; the mesh stretches x to model.len
+
+// The modular rider's seat on a motorbike or geared moped (seating3d.js bikeRiderSeat), stretched like the mesh: null for other models.
+export function motorbikeRide(model) {
+  const k = model && (model.motorbike || (model.geared ? 'moped' : null));
+  const r = k && MOTO_SPEC[k] && MOTO_SPEC[k].ride;
+  if (!r) return null;
+  const sx = (model.len || MOTO_LEN[k]) / MOTO_LEN[k];
+  return { x: r.x * sx, saddle: r.saddle, grip: { x: r.grip.x * sx, y: r.grip.y, z: r.grip.z, px: r.grip.px * sx }, feet: { x: r.feet.x * sx, y: r.feet.y, z: r.feet.z }, back: r.back, kneeOut: r.kneeOut };
+}
 
 // Where a rider sits and how they hold on: for the built-in rider and the
 // player's figure (scene3d.js syncPlayerRider). null: the model has no seat pose.
@@ -2776,7 +2794,7 @@ function buildMotorbikeGeometry(kind, color) {
       B.box(head[0] + 0.18, head[1] - 0.04, 0, 0.02, old ? 0.12 : 0.1, old ? 0.12 : 0.1, HEADLAMP, G_LAMP);
     }
     // handlebars and grips
-    const bar = sport ? 0.2 : old ? 0.4 : 0.34;
+    const bar = sport ? 0.2 : old ? 0.32 : 0.34;   // the old bike: narrower bars, so a rider of any size reaches the grips (#1418)
     const bx = head[0] - (sport ? 0.04 : old ? 0.08 : 0.02), by = head[1] + (sport ? 0.05 : old ? 0.18 : 0.12);
     const gx = bx - (old ? 0.1 : 0.02), gy = by + (old ? 0.04 : 0);
     tube([head[0], head[1], 0], [bx, by, 0], 0.025, dark);
@@ -2846,10 +2864,40 @@ export function attachHelmet(rider, color = 0xe8e6e0) {
   if (!head) return null;
   if (rider.userData.helmet) head.remove(rider.userData.helmet);
   const mesh = new THREE.Mesh(helmetGeometry(color), vehicleMaterials());
+  if (rider.userData.qBones) {
+    const wrap = modularHelmet(rider, head, mesh);
+    rider.userData.helmet = wrap;
+    return wrap;
+  }
   mesh.position.set(0.005, PERSON_RIG.HEAD_Y - PERSON_RIG.NECK_Y + 0.012, 0);
   head.add(mesh);
   rider.userData.helmet = mesh;
   return mesh;
+}
+
+// De helm op een modulaire mens (#1418): het hoofdbot heeft een andere oorsprong en gedraaide assen (de houder ud.head staat met -y langs
+// het lid), dus de offset van het eigen model zette de helm in de nek en op de rug. Hier wordt het hoofd gemeten in de rusthouding
+// (headphones.js measureHead: x voor, y op, z opzij) en hangt de helm in dat frame aan het hoofd, op maat van schedel en haar.
+function modularHelmet(rider, head, mesh) {
+  const ud = rider.userData, B = ud.qBones, rest = ud.qRig && ud.qRig.man && ud.qRig.man.bones;
+  // even de rusthouding (de rijclip of de IK kan het hoofd al gekanteld hebben), dan alles terug
+  const saved = B.map((b) => [b.quaternion.clone(), b.position.clone()]);
+  if (rest) B.forEach((b, i) => { if (rest[i] && rest[i].quat) b.quaternion.fromArray(rest[i].quat); if (rest[i] && rest[i].pos) b.position.fromArray(rest[i].pos); });
+  rider.updateMatrixWorld(true);
+  const m = measureHead(rider);
+  const cx = m.boneX + 0.03, cy = m.boneY + 0.13;
+  const crown = Number.isFinite(m.crownY) ? m.crownY : m.boneY + 0.27;
+  mesh.scale.setScalar(Math.max(0.85, Math.min(1.5, (crown - cy + 0.03) / 0.168)));   // de bol van de helm (0,168 m) over de kruin en het haar
+  mesh.position.set(cx, cy, 0);
+  const wrap = new THREE.Group();
+  wrap.name = 'helmet-frame';
+  wrap.matrixAutoUpdate = false;
+  wrap.matrix.copy(head.matrixWorld).invert().multiply(rider.matrixWorld);
+  wrap.add(mesh);
+  head.add(wrap);
+  B.forEach((b, i) => { b.quaternion.copy(saved[i][0]); b.position.copy(saved[i][1]); });
+  rider.updateMatrixWorld(true);
+  return wrap;
 }
 
 function seatRider(v, seat, hex) {

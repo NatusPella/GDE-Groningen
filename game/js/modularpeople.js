@@ -1284,6 +1284,7 @@ function seatIK(mesh, seat, ctx = null) {
     shinEnd(rig, lo, k ? 'R' : 'L', s, _ft);
     ikTo(up, lo, _ft, _tg);
     if (astride) kneeOut(mesh, up, lo, _tg, side);
+    else if (rider && seat.kneeOut) poleTo(mesh, up, lo, _tg, 1, 0.3, side * seat.kneeOut);   // een motorrijder: de knieen naar voren en om de tank (#1418)
     else poleTo(mesh, up, lo, _tg, 0, 1, 0);
     foot.parent.worldToLocal(_ft.copy(_tg)); foot.position.copy(_ft);
     // de voet plat (zijn rusthouding ten opzichte van de wortel)
