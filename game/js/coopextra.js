@@ -20,6 +20,8 @@ import { doorsFor } from './vehicledoors.js';
 import { DIER_MAX_SCHAAL, veiligeDierSchaal } from './dierschaal.js';
 import { devWarn } from './devwarn.js';
 import { verzamelBallonnen, codeerBallonnen, leesBallonnen } from './multiplayerballon.js';
+import { verzamelBussen, codeerBussen, leesBussen } from './multiplayerbussen.js';
+import { getLiveBussen } from './vehicle/buspop.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
 export const EXTRA_VERSIE = 1;
@@ -75,6 +77,9 @@ export const MISC_VELDMAAT = 16;
 // G19 (#1460): de ballonmanden van de gastheer (world.balloonCrafts: plek, hoogte, brander, wie er aan boord is; multiplayerballon.js). Een gast
 // ziet de mand staan en vliegen en weet of hij zelf aan boord is. Nieuwe tag: een oudere gast slaat hem over.
 export const MISC_BALLON = 17;
+// #922: de bussen van de gastheer bij de gast (lijn, richting, live of rooster, leeftijd van de plek; multiplayerbussen.js): de kaart van de
+// gast toont dezelfde live bussen als de host, die als enige de bron opvraagt. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_BUSSEN = 18;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -200,6 +205,9 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   // de ballonmanden van de gastheer (G19): een leeg stukje ruimt ze bij de gast op
   const bl = verzamelBallonnen(world, bij);
   st(MISC_BALLON, codeerBallonnen(bl), !bl.length);
+  // de bussen van de gastheer (#922): lijn, richting en live of rooster; een leeg stukje ruimt ze bij de gast op
+  const bu = verzamelBussen(world, bij, getLiveBussen());
+  st(MISC_BUSSEN, codeerBussen(bu), !bu.length);
   geheugen.n++;
   return uit;
 }
@@ -901,6 +909,12 @@ export function standBallonnen(stand, nu) {
   const m = versStuk(stand, MISC_BALLON, nu);
   if (!m) return [];
   return m.ballonnen || (m.ballonnen = leesBallonnen(m.data));
+}
+// De bussen van de gastheer (#922): Map id -> { lijn, dir, live, leeftijd }, leeg als er geen (meer) in de buurt zijn
+export function standBussen(stand, nu) {
+  const m = versStuk(stand, MISC_BUSSEN, nu);
+  if (!m) return new Map();
+  return m.bussen || (m.bussen = leesBussen(m.data) || new Map());
 }
 // Alle doelen voor kaart en minimap van een gast; zonder doelenbericht (oudere host) het ene doel uit de snapshot
 export function gastDoelen(world) {

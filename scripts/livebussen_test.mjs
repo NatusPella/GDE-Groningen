@@ -12,7 +12,7 @@ import { worldToWgs } from '../game/js/rdnew.js';
 import { boardText } from '../game/js/busboard.js';
 import { worldDirUrl } from './lib/worldlocator.mjs';
 import { LIVE_BRON, VERZOEK, leesVoertuigen, leesFeed, haalLiveBussen, koppelAanLijn, lijnenBij, lijnNummers, lijnRef, peilNaarHoek, brugAlsFetch, inGebied, GEBIED } from '../game/js/livebussen.js';
-import { maakLiveBussen, maakBusLive, kiesFetch, BLEND_MS, EXTRA_MS, INHAAL, INHAAL_MIN, MAX_SNELHEID } from '../game/js/buslive.js';
+import { maakLiveBussen, maakBusLive, kiesFetch, testBron, OPNAME_INTERVAL, BLEND_MS, EXTRA_MS, INHAAL, INHAAL_MIN, MAX_SNELHEID } from '../game/js/buslive.js';
 
 // --- een kleine protobuf-schrijver voor nepbestanden in het formaat van de bron ---
 const vi = (n) => { const o = []; while (n > 127) { o.push((n % 128) | 128); n = Math.floor(n / 128); } o.push(n); return o; };
@@ -339,6 +339,22 @@ const fx = [1, 2, 3].map((i) => new Uint8Array(fs.readFileSync(new URL(`fixtures
   const bron = fs.readFileSync(new URL('../game/js/buslive.js', import.meta.url), 'utf8');
   assert.ok(!/localStorage|sessionStorage|storagekeys|document\.cookie|navigator\./.test(bron), 'buslive.js leest geen opslag');
   assert.ok(!/https?:\/\//.test(bron), 'geen eigen url: de bron komt uit livebussen.js');
+}
+
+// --- testbronnen voor beeldruns (?livebus=...): opname, blok, traag; een onbekende waarde geeft geen bron ---
+{
+  const gevraagd = [];
+  const omg = { fetch: async (u) => { gevraagd.push(u); return respons(fx[Math.min(gevraagd.length, 3) - 1]); } };
+  const op = testBron('opname', omg, 2);
+  assert.strictEqual(op.opts.interval, OPNAME_INTERVAL);
+  for (let i = 0; i < 3; i++) await op.fetchFn();
+  assert.deepStrictEqual(gevraagd, ['livebus/opname-1.pb', 'livebus/opname-2.pb', 'livebus/opname-2.pb'], 'de opname in volgorde, daarna de laatste; nooit een url naar buiten');
+  assert.strictEqual((await haalLiveBussen({ fetchFn: testBron('blok').fetchFn })).reden, 'netwerk', 'geblokkeerd');
+  assert.strictEqual((await haalLiveBussen({ fetchFn: testBron('traag').fetchFn, timeout: 20 })).reden, 'time-out', 'traag');
+  assert.strictEqual(testBron('iets'), null);
+  assert.strictEqual(testBron('echt', {}).fetchFn, null, 'echt zonder netwerk: geen bron');
+  const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
+  assert.ok(/const liveBussenToegestaan = !\(DEV \|\| FLAGS\.trailer\);/.test(main), 'een testrun vraagt zonder vlag nooit op');
 }
 
 // --- de desktop-opvraag (main-proces) heeft dezelfde url en grenzen ---

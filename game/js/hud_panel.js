@@ -2964,7 +2964,7 @@ function collectMinimapPois(world, job, player) {
   }
   add('trein', getStationsForRender(), 'station', 1, MM_POI_FAR_M);
   // #922: de live bussen met hun eigen icoon; dichterbij dan de POI-grens
-  add(null, liveBusMarks(player, 3), 'livebus', 3, MM_POI_FAR_M);
+  add(null, liveBusMarks(player, 3, undefined, world), 'livebus', 3, MM_POI_FAR_M); // een gast: de bussen van de host (busmap.js)
   add(null, roosterBusMarks(world, 2), 'roosterbus', 2, MM_POI_FAR_M); // de terugval, alleen zonder live gegevens (busbron.js)
   add('ommeland', ommelandMapSpots().filter((q) => sichtbaar(q.x, q.y)), (q) => q.kind, 2, MM_POI_FAR_M);
   // het eerbetoonbankje (#832): een eigen icoon, ook zichtbaar voordat je er geweest bent
