@@ -11,7 +11,7 @@ export const TAB_KEYS = {
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'startBinnen', 'webTelling', 'updateControle'],
   besturing: ['mouseSensitivity', 'invertY', 'padLayout', 'padLookSensitivity', 'rumble', 'rumbleStrength', 'touchControls', 'steerSensitivity'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
-  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'showFog'],
+  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
   a11y: ['colorBlind', 'markerVormen', 'uiScale', 'textSize', 'subtitleContrast', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
@@ -63,6 +63,7 @@ export function dependency(key, s) {
       return s.reduceMotion ? { why: 'Minder beweging staat aan: er flitst niets' } : null;
     case 'minimapZoom':
     case 'minimapNorth':
+    case 'minimapRoute':
       return s.showMinimap ? null : { why: 'De minimap staat uit' };
     case 'hintSource':
       return s.showHints ? null : { why: 'Toetshints staan uit' };
@@ -76,7 +77,7 @@ export function dependency(key, s) {
 // Every key with a dependency right now: { key: why }
 export function dependencies(s) {
   const out = {};
-  for (const key of ['subtitleVlak', 'screenShake', 'rumbleStrength', 'minimapZoom', 'minimapNorth', 'hintSource', 'markerVormen', 'reduceFlash']) {
+  for (const key of ['subtitleVlak', 'screenShake', 'rumbleStrength', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'hintSource', 'markerVormen', 'reduceFlash']) {
     const d = dependency(key, s);
     if (d) out[key] = d.why;
   }
@@ -95,6 +96,8 @@ export function silenceWarning(s) {
 
 // Search synonyms per setting (the menu search looks in the label and the note; players use other words)
 export const SYNONYMS = {
+  minimapRoute: 'route lijn navigatie gps kaartje weg',
+  routeArrows: 'route pijl pijlen afslag navigatie gps richting',
   colorBlind: 'kleurenblindheid kleurenblind rood groen blauw geel daltonisme',
   markerVormen: 'vorm vormen symbool cijfer ster wanted kleur',
   uiScale: 'lettergrootte groter kleiner schaal zoom interface',

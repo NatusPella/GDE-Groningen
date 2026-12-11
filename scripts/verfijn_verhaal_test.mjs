@@ -50,9 +50,9 @@ ok(['chase', 'boatchase', 'timing'].every((k) => CHECKPOINT_KINDS.includes(k)), 
 {
   const def = { stages: [{ kind: 'goto' }, { kind: 'chase' }, { kind: 'goto' }, { kind: 'timing' }, { kind: 'goto' }, { kind: 'boatchase' }, { kind: 'scene' }] };
   ok(isCheckpointStage(def, 2) && isCheckpointStage(def, 4) && isCheckpointStage(def, 6), 'stage na chase, timing en boatchase is hervatpunt');
-  ok(!isCheckpointStage(def, 1) && !isCheckpointStage(def, 3), 'de proef zelf niet');
+  ok(isCheckpointStage(def, 1) && isCheckpointStage(def, 3), 'G41: de proef zelf is nu ook een hervatpunt (elke stap)');
   ok(!isCheckpointStage({ ...def, checkpoints: false }, 2), 'missie kan het uitzetten');
-  ok(!isCheckpointStage({ heist: {}, stages: def.stages }, 2), 'inbraak blijft alleen op verzoek');
+  ok(isCheckpointStage({ heist: {}, stages: def.stages }, 2), 'G41: inbraak hervat ook per stap');
 }
 
 // --- 4. fuzz: het verhaal loopt altijd door en loopt nooit vast

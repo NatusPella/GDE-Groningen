@@ -3212,7 +3212,8 @@ function drawMinimap(dt, world) {
 
   // 23-11 (minimapstyle.js routeLook): eerst de andere routes, dun en stil, dan de route die je volgt bovenop, dik met een papieren rand
   const volgRoute = getActiveRoute();
-  for (let pass = 0; pass < 2; pass++) for (const route of getRoutes()) {
+  // G41: de routelijn op de minimap is uit te zetten (Instellingen > Interface); de grote kaart toont hem altijd
+  if (getSettings().minimapRoute !== false) for (let pass = 0; pass < 2; pass++) for (const route of getRoutes()) {
     if ((route === volgRoute) !== (pass === 1)) continue;
     if (route.fly || (route.noRoute && route.mode === 'boat')) { drawCrowLine(ctx, toScreen(player.x, player.y), toScreen(route.target.x, route.target.y), ROUTE_COLORS[route.kind] || ROUTE_COLORS.user); continue; }
     const ahead = getRouteAhead(MM_RADIUS_M * 2.5, route);

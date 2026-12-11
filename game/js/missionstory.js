@@ -1546,9 +1546,10 @@ function playStoryIntroNow(w, i, { stage = i, short = false, kicker = '', title 
     if (playStaged(w, stagedKey(i, 'intro'), stagedTl, { anchor, facing, kicker, title, cardFor: 3.6 })) return true;
   }
   // the repeat of the question (`short`) and the pair on a boat's deck have no spec of their own: a quick scene from the lines (#352)
-  if (short || onDeck) {
+  // G41: een herhaling van een missie zonder ingelezen intro (de tekst komt pas met de verhaaldata) gooide hier en brak Opnieuw af
+  if ((short && s.intro && s.intro[s.ask]) || onDeck) {
     const npcKey = onDeck || s.introNpc === false ? null : s.npc;
-    const qlines = short ? [s.intro[s.ask]] : stageLines(i, stage, 'intro', s).filter((l) => !(l[0] === 'V' && w.introTold && w.introTold.includes(l[1])));
+    const qlines = short && s.intro && s.intro[s.ask] ? [s.intro[s.ask]] : stageLines(i, stage, 'intro', s).filter((l) => !(l[0] === 'V' && w.introTold && w.introTold.includes(l[1])));
     const tlQ = timeline(qlines, npcKey ? NPC[npcKey] : null, short ? 0.4 : 0.6);
     if (playStaged(w, null, tlQ, { anchor, facing, kicker, title, cardFor: short ? tlQ.total : 3.6, z: onDeck ? deck.h : 0, def: (ls) => quickScene(ls, { npc: npcKey ? { key: npcKey, look: NPC[npcKey] } : null, deck: onDeck ? deck.quick : false, plan: onDeck ? deck.plan : null }) })) return true;
   }

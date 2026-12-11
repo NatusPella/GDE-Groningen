@@ -879,6 +879,8 @@ ${keyReuseHtml()}
       ${toggle('nieuwsInBeeld', 'Nieuws in beeld', 'Kiekdoar-koppen als kaartje in beeld. Uit: je hoort het nieuws op de radio en leest het in Telefoon, Berichten')}
       ${toggle('showMinimap', 'Minimap')}
       ${slider('minimapZoom', 'Inzoomen op het kaartje', 0.6, 1.6, 0.05)}
+      ${toggle('minimapRoute', 'Routelijn op de minimap', 'De weg naar je doel als lijn op het kaartje')}
+      ${toggle('routeArrows', 'Routepijlen bij afslagen', 'Kleine pijlen in de wereld bij de volgende afslag van je route')}
       ${picker('minimapNorth', 'Minimap met noord boven', [['nooit', 'Nooit'], ['lucht', 'In de lucht'], ['altijd', 'Altijd']], 'Op de grond draait de kaart mee. Bij "In de lucht" staat noord boven in een vliegtuig of helikopter')}
       ${toggle('showFog', 'Verkende gebieden op de kaart')}
       <div class="m-gh"><span>Over het spel</span></div>

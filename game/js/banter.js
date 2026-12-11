@@ -25,6 +25,9 @@ import { districtAt, createDistrictTracker } from './districtat.js';
 import { banterExchanges, banterLineVoice, storyDataReady } from './storytext.js';
 import { openBank } from './voicebank.js';
 import { rideExchanges } from './openingfilm.js';
+import { playerBusy } from './busy.js';
+import { FAST_MS } from './freeplayphone.js';
+import { FREE_TALK_GAP_S, freeTalkKind, freeTalkOk, fullyVoiced } from './banterpacing.js';
 
 const GLOBAL_CD = 75;
 const PLACE_CD = 600;
@@ -148,7 +151,9 @@ function gateOk(ex) {
 // unheard first; `repeat` also allows the least recently heard (after-lines)
 // or ones heard long enough ago (places, situations, idle)
 function pick(trigger, repeat) {
-  const all = (BY_TRIGGER.get(trigger) || []).filter(gateOk);
+  // G41 (besluit eigenaar 11-12): de vrije praat onderweg (plek, wijk, situatie, kletspraat) alleen met bestaande opnames, geen nieuwe TTS
+  const free = freeTalkKind(trigger);
+  const all = (BY_TRIGGER.get(trigger) || []).filter((ex) => gateOk(ex) && (!free || fullyVoiced(ex, banterLineVoice)));
   if (!all.length) return null;
   const fresh = all.filter((ex) => !heard[ex.id]);
   if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)];
@@ -254,7 +259,8 @@ function together() {
 
 function quiet() {
   const w = world;
-  return w.wanted === 0 && !isMissionActive() && !(w.sideJob && w.sideJob.active) && !w.challenge && !isCinematicActive() && !isPhoneOpen() && !w.storyContact && mayStart('banter');
+  // G41: niet tijdens actie (busy.js: missie, bijbaan, minigame, activiteit, race, film, respawn ...) en niet met sterren
+  return w.wanted === 0 && !isMissionActive() && !(w.sideJob && w.sideJob.active) && !w.challenge && !playerBusy(w).busy && !isCinematicActive() && !isPhoneOpen() && !w.storyContact && mayStart('banter');
 }
 
 // --- conversation ---------------------------------------------------------------------
@@ -341,6 +347,18 @@ function tryStart() {
     if (ex) { start(ex, ex.lines, 'story'); return; }
   }
 
+  // G41: vanaf hier de vrije praat onderweg: eens per paar minuten en niet als je hard rijdt (dan is het actie)
+  const fast = Math.abs(v.speed || 0) > FAST_MS;
+  if (!freeTalkOk({ since, fast })) {
+    // alleen de reactie op het hardrijden zelf (situation:speed) mag dan, en ook die pas na de pauze
+    const sp = since >= FREE_TALK_GAP_S && st.situations.find((s) => s.kind === 'speed');
+    if (sp && now >= (st.sitCd.get('speed') || 0)) {
+      st.situations = st.situations.filter((s) => s !== sp);
+      const ex = pick('situation:speed', 'old');
+      if (ex) { st.sitCd.set('speed', now + SITUATION_CD); start(ex, ex.lines, 'situation'); }
+    }
+    return;
+  }
   for (const l of placeList()) {
     if ((l.x - hoofdspeler(w).x) ** 2 + (l.y - hoofdspeler(w).y) ** 2 > PLACE_R * PLACE_R) continue;
     if (now < (st.placeCd.get(l.name) || 0)) continue;
@@ -413,7 +431,7 @@ export function updateBanter(dt, w) {
 
   const tk = st.talk;
   if (tk) {
-    if (!both || isCinematicActive() || isPhoneOpen() || w.storyContact || (tk.kind !== 'react' && (isMissionActive() || (w.sideJob && w.sideJob.active)))) { interrupt(null); return; }
+    if (!both || isCinematicActive() || isPhoneOpen() || w.storyContact || (tk.kind !== 'react' && (isMissionActive() || (w.sideJob && w.sideJob.active) || playerBusy(w).busy))) { interrupt(null); return; }
     if (tk.kind !== 'react' && (crashed || starsUp)) { interrupt(starsUp ? 'stars' : 'crash'); return; }
     tk.t += dt;
     // a story contact or call waits (narrative.js): stop after this line

@@ -1014,6 +1014,7 @@
     "snelwaypoint",
     "waymarkers3d",
     "routeribbon",
+    "turnarrows*",
     "routing",
     "gebieden*",
     "verkenpunten",
@@ -1056,6 +1057,7 @@
     "noticetiming",
     "menumelding",
     "phonefeed",
+    "banterpacing",
     "namecard",
     "soundcaptions",
     "subtitles",
@@ -1531,6 +1533,7 @@
     "phonefeed",
     "smsvoice",
     "sikkomfeed",
+    "freeplayphone",
     "telefoon*"
    ],
    "eigenaar": "lokaal",
