@@ -65,7 +65,7 @@ try {
     if (po && po.spot) {
       const [sx, sy, fa] = po.spot;
       // de speler 7 m voor de poster (de kant waar hij naar kijkt, iets schuin) en de blik er net naast (anders staat Tammo er in beeld voor)
-      const a = (Number.isFinite(fa) ? fa : 0) + 0.35;
+      const a = (Number.isFinite(fa) ? fa : 0) - Math.PI / 2 + 0.35;   // de beeldkant van de poster is a - 90 graden (citydressing3d.js FACE_OFFSET)
       await sta(sx + Math.cos(a) * 7, sy + Math.sin(a) * 7, kijkNaar(sx + Math.cos(a) * 7, sy + Math.sin(a) * 7, sx, sy) + 0.3, 2500);
       uit.tellingen.poster = { spot: po.spot, speler: [Math.round(p.x), Math.round(p.y)] };
       await shot('poster-grotemarkt');
@@ -139,7 +139,7 @@ try {
   // --- 5. melktijd: koeien met een hek lopen ernaar toe (17.45) ---
   {
     const plekken = [[53.3000, 6.4560], [53.3300, 6.4900], [53.2950, 6.5200], [53.3600, 6.5500], [53.2600, 6.4300], [53.3100, 6.6400]];
-    const stats = () => CSD.countrysideStats() || {};
+    const stats = () => CSD.countrysideStats(w) || {};
     uur = 12;
     let st = {};
     for (const [la, lo] of plekken) {

@@ -1360,16 +1360,22 @@ export function updateCountryside(dt, world, scene, cam, viewDist) {
 // #1354: hoeveel plattelandstegels nog gegenereerd moeten worden (voor de definitie van tegel-klaar, tileready.js)
 export const countrysideQueued = () => (S ? S.queue.length : 0);
 
-export function countrysideStats() {
+export function countrysideStats(world = null) { // world: alleen voor de koeien met een hek rond de speler (G46)
   if (!S) return null;
   const pools = {};
   let meshes = 0;
   for (const ch of S.chunks.values()) for (const [k, m] of ch.meshes) { pools[k] = (pools[k] || 0) + m.count; meshes++; }
   let herd = 0;
   for (const m of S.herdPools.values()) herd += m.count;
-  // G46: de koeien met een hek (melktijd, parcelambience.js): hoeveel en hoe ver gemiddeld van hun hek (de beeldtest kijkt of ze erheen lopen)
+  // G46: de koeien met een hek (melktijd, parcelambience.js) binnen simulatiebereik: hoeveel en hoe ver gemiddeld van hun hek (de beeldtest
+  // kijkt of ze erheen lopen; een kudde verder weg staat stil en telt niet mee)
   let gateCows = 0, gateSum = 0, gate0 = null;
-  for (const a of S.animals) if (a.gate && !a.dead) { gateCows++; gateSum += Math.hypot(a.x - a.gate[0], a.y - a.gate[1]); if (!gate0) gate0 = [Math.round(a.gate[0]), Math.round(a.gate[1])]; }
+  const p = world ? hoofdspeler(world) : null;
+  for (const a of S.animals) {
+    if (!a.gate || a.dead || (p && Math.hypot(a.x - p.x, a.y - p.y) > SIM_R)) continue;
+    gateCows++; gateSum += Math.hypot(a.x - a.gate[0], a.y - a.gate[1]);
+    if (!gate0) gate0 = [Math.round(a.gate[0]), Math.round(a.gate[1])];
+  }
   return {
     ms: +(S.ms || 0).toFixed(3), maxMs: +(S.maxMs || 0).toFixed(2), genMax: +S.genMax.toFixed(2), tiles: S.tiles.size, queue: S.queue.length, chunks: S.chunks.size, meshes,
     animals: S.animals.length, skinned: S.skinned.size, herd, farms: S.farmCount, flocks: S.flocks.length, pools, gateCows, gateDist: gateCows ? +(gateSum / gateCows).toFixed(1) : null, gate0,

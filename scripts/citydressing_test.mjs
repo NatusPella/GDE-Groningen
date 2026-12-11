@@ -79,7 +79,14 @@ ok(dressingItem({ id: 'x', plek: 'nergens', prop: 'poster' }) === null && dressi
   const a = D3.openFacing(null, 0, 0, 0, (x) => x < -1);
   ok(Math.cos(a) < -0.5, 'het midden is bezet: de dichtstbijzijnde open richting');
   ok(D3.openFacing(null, 0, 0, 1.2, () => false) === 1.2, 'nergens vrij: zoals vroeger');
-  ok(/a: openFacing\(w\.map, x, y, Math\.atan2\(c\.y - y, c\.x - x\) \|\| 0\)/.test(d3), 'de terugval op het plein gebruikt openFacing');
+  ok(/a: plazaAngle\(s\.it\.build, openFacing\(w\.map, x, y, Math\.atan2\(c\.y - y, c\.x - x\) \|\| 0\)\)/.test(d3), 'de terugval op het plein gebruikt openFacing');
+  // de beeldkant van een bord (sign met ry = 90 graden) is lokaal -z: na rotation.y = -a wijst die naar (sin a, -cos a)
+  for (const face of [0, 1, 2.5, -2]) {
+    const a = D3.plazaAngle('stad_poster', face);
+    ok(Math.abs(Math.sin(a) - Math.cos(face)) < 1e-9 && Math.abs(-Math.cos(a) - Math.sin(face)) < 1e-9, 'de beeldkant van de poster wijst de open kant op', face);
+  }
+  ok(D3.plazaAngle('stad_kraam', 1) === 1, 'een rekwisiet zonder offset houdt zijn hoek');
+  ok(/stad_poster\(k, o, def\) \{\s*k\.sign\(0, 0, [^\n]*ry: Math\.PI \/ 2/.test(fs.readFileSync(new URL('../game/js/ommelandprops3d.js', import.meta.url), 'utf8')), 'de poster is nog een bord met ry = 90 graden (anders klopt de offset niet)');
 }
 console.log(fails ? `citydressing_test: ${fails} van ${n} FOUT` : `citydressing_test: ${n} controles ok`);
 process.exit(fails ? 1 : 0);
