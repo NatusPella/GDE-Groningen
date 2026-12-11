@@ -12,7 +12,7 @@ import { SPEC } from './machines.js';
 // Te koop is: een werktuig, of een machine met een specificatie (zonder SPEC zegt machines.js "Dat is nog niet te koop").
 export const teKoop = (id, catalogus = MACHINE_CATALOGUS, spec = SPEC) => {
   const c = catalogus[id];
-  return !!c && Number.isFinite(c.koop) && c.koop > 0 && (c.soort !== 'machine' || !!spec[id]);
+  return !!c && !c.nietTeKoop && Number.isFinite(c.koop) && c.koop > 0 && (c.soort !== 'machine' || !!spec[id]);   // nietTeKoop: de balenpers (percelen.js)
 };
 
 // { id, naam, prijs, nog, pct, waar } of null. geld: het saldo; eigen: de typen die de speler al gekocht heeft (geen huur).

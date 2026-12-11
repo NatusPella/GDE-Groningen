@@ -98,5 +98,22 @@ check('upgrades cost more per level', S.upgradeCost(1) > S.upgradeCost(0) && S.u
   check('kopen vraagt eerst om een tweede E', /confirmId !== s\.id/.test(src) && src.includes('nog een keer'));
 }
 
+// audit bezit 0.70: Kroketkoning is te vinden (Te doen-rij met een doel) en heeft vóór akte 5 geen prompt en geen E
+{
+  await import('./node3d.mjs');
+  const K = await import('../game/js/snackketen.js');
+  const lijst = [{ id: 'a', x: 100, y: 0 }, { id: 'b', x: 10, y: 0 }, { id: 'c', x: 50, y: 0 }];
+  const w = { player: { x: 0, y: 0 }, players: null };
+  const vrij = K.todoSpots(w, 0, lijst, {});
+  check('zonder vestiging wijst Te doen de dichtstbijzijnde snackbar aan', vrij.length === 1 && vrij[0].id === 'b' && /te koop/.test(vrij[0].name), JSON.stringify(vrij));
+  const eigen = K.todoSpots(w, 2, lijst, { a: { till: 5 }, c: { till: 90 } });
+  check('met vestigingen de volste kassa', eigen.length === 1 && eigen[0].id === 'c' && /vestiging/.test(eigen[0].name), JSON.stringify(eigen));
+  const t0 = K.SNACKKETEN.todo(w);
+  check('de rij heeft een sleutel, titel en een plekkenbron', t0.key === 'act:snackketen' && /Kroketkoning/.test(t0.title) && typeof t0.spots === 'function');
+  const act = (await import('node:fs')).readFileSync(new URL('../game/js/activities.js', import.meta.url), 'utf8');
+  const blok = (naam) => act.slice(act.indexOf('export function ' + naam), act.indexOf('\n}\n', act.indexOf('export function ' + naam)));
+  for (const f of ['activityPrompt', 'tryActivityInteract', 'tryActivityInteractGast']) check(f + ' kijkt naar activityVisible', /activityVisible\(a\.id\)/.test(blok(f)));
+}
+
 console.log(bad ? `${bad} of ${n} checks failed` : `snackketen_test: ${n} checks ok`);
 process.exit(bad ? 1 : 0);

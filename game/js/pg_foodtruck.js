@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import { identityModel } from './vehicle_identity.js';
 import { euro } from './geldtekst.js';
@@ -105,6 +106,7 @@ export function fjordUpgradeOffers(world) {
     buy: () => {
       if (has(u.id)) return 'Heb je al';
       if (world.money < u.price) return 'Te weinig geld';
+      noteMoney('Bezit');
       world.money -= u.price;
       save.upgrades.push(u.id);
       return `${u.name} gekocht!`;

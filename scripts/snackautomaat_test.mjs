@@ -23,6 +23,7 @@ ok(/Muurkroket/.test(msgs[msgs.length - 1]), 'with a line');
 const before = world.money;
 S.useMachine(world);
 ok(world.money === before, 'the machine needs a moment between pulls');
+{ const w8 = S.machinePrompt(world); ok(w8.dim && w8.sub.length <= 24, '#1460: the waiting line is short (it was cut off at "De automaat is")'); }
 world.time += 10; world.money = 1;
 S.useMachine(world);
 ok(world.money === 1, 'no snack without money');

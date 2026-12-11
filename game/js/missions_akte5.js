@@ -71,7 +71,7 @@ export function buildAkte5Defs({ map, walk, drive }) {
           // achter je aan (de achtervolger van M10). Blijf voor: zitten ze vijf tellen op je bumper (op Standaard; de stand schaalt het,
           // missions.js pursuerCaughtFor), dan begint de proef opnieuw. F3g: drie tellen was in de modder te streng (je zakt weg en remt in de bocht).
           kind: 'goto', target: { at: SLALOM[1], snap: 'drive', label: 'Tweede bocht' }, mode: 'vehicle', radius: 20, stop: 0, mud: true,
-          label: 'Rijproef: de straat af, en Durk en Douwe voorblijven', say: 'Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.',
+          label: 'Rijproef: blijf Durk en Douwe voor', say: 'Durk en Douwe in Jelles limo! Houd de snelheid erin en blijf ze voor.',
           pursuer: {
             model: identityModel('jelle_limo'), name: 'Durk en Douwe', from: DURK_VAN, behind: 35, cruise: 13, caught: 6, caughtFor: 5, shake: 140, close: 20,
             fail: 'Durk en Douwe staan naast de Escapade. Ze willen hem weer. Opnieuw, en blijf ze voor',
@@ -80,7 +80,7 @@ export function buildAkte5Defs({ map, walk, drive }) {
         },
         {
           kind: 'goto', target: { at: MODDER, snap: 'drive', label: 'De modder' }, mode: 'vehicle', radius: 24, stop: 0,
-          label: 'Rij de Escapade de modder in, tot hij vastzit: laat zien dat de achteras het houdt', say: 'Rij hem de modder in. Als de achteras het houdt, houdt hij het ook op de Grote Markt.',
+          label: 'Rij de Escapade de modder in tot hij vastzit', say: 'Rij hem de modder in. Als de achteras het houdt, houdt hij het ook op de Grote Markt.',
           talk: { ids: ['M22.3'], from: 0, to: 4, delay: 1.5 }, mud: true,
         },
         {
@@ -140,7 +140,7 @@ export function buildAkte5Defs({ map, walk, drive }) {
         { kind: 'board', label: 'Stap in de snackwagen', say: 'Instappen. Tessa zei: wij voorop.' },
         {
           kind: 'convoy', first: true, carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', limoAfter: 30, limoAfterIf: { 'bond-bus': 60, 'bond-scooter': 45 }, target: { at: ADUARD, snap: 'drive', label: 'Aduard' }, radius: 45, mode: 'vehicle',
-          label: 'Rij voorop naar Aduard en houd de colonne bij elkaar', say: 'Rij voorop naar Aduard. Wie te ver achterblijft, valt weg: wacht op ze.',
+          label: 'Rij voorop naar Aduard, houd de colonne bijeen', say: 'Rij voorop naar Aduard. Wie te ver achterblijft, valt weg: wacht op ze.',
           talk: { ids: ['M23.2'], delay: 6 }, lost: 'de colonne is uiteengevallen',
         },
         {
@@ -149,7 +149,7 @@ export function buildAkte5Defs({ map, walk, drive }) {
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { at: HOOGKERK, snap: 'drive', label: 'Hoogkerk' }, radius: 45, mode: 'vehicle',
-          label: 'Rij met de colonne naar Hoogkerk: Wubbo draait de brug open', say: 'Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.', lost: 'de colonne is uiteengevallen',
+          label: 'Rij met de colonne naar de brug bij Hoogkerk', say: 'Wubbo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.', lost: 'de colonne is uiteengevallen',
         },
         {
           kind: 'convoy', carHint: 'Stap weer in de snackwagen: de colonne volgt de wagen.', target: { landmark: 'Grote Markt', off: [20, -5], snap: 'drive' }, radius: 30, mode: 'vehicle',
@@ -174,7 +174,7 @@ export function applyAkte5(list) {
     // the intro scene is the story intro (M24.1): the flag is shown when the pigeon stage starts; the fall is the last scene (M24.3)
     const pig = vlag.stages.find((q) => q.kind === 'pigeon');
     const drop = vlag.stages.find((q) => q.dropFlag);
-    pig.label = 'Haal Jelles vlag van d\'Olle Grieze: pik de vijf touwen door';
+    pig.label = 'Pik de vijf touwen van Jelles vlag door';
     pig.talk = { ids: ['M24.2'], delay: 14 };
     // #962: de windvlaag was een timing-QTE boven de toren; het verhaal van de
     // laatste touwen zit al in de duifstap en de valscène (M24.3). De duif die
@@ -207,7 +207,7 @@ export function applyAkte5(list) {
         // #956: het oefenen en het bod spelen in Oma's keuken (omakeuken3d.js), niet op
         // een plek in de open lucht; de keuken houdt de speler bij het fornuis.
         kind: 'bake', set: 'omakeuken', recipe: 'practice', rounds: 2, farHint: 'Terug naar het fornuis. De eierballen wachten niet.', target: keuken, radius: 40, mode: 'foot',
-        label: 'Bak een oefenronde eierballen met alle vijf ingrediënten', say: 'Oma\'s volgorde: eerst het ei, dan het zout, dan het grove meel, het vet en de mosterd. Toetsen 1 tot en met 5.',
+        label: 'Bak een oefenronde met alle vijf ingrediënten', say: 'Oma\'s volgorde: eerst het ei, dan het zout, dan het grove meel, het vet en de mosterd. Toetsen 1 tot en met 5.',
         talk: { ids: ['M25.2'], delay: 4 },
       },
       {
@@ -237,9 +237,9 @@ export function applyAkte5(list) {
     ];
     ontzet.bakeRows = { top: ['Jury', 'Vijf van de vijf: foutloos gebakken'], goed: ['Jury', 'Vier van de vijf'], mager: ['Jury', 'Drie van de vijf: rommelig gebakken'] };
     ontzet.start = { ...ontzet.start };
-    fire.label = 'Houd de kraam heel tegen het vuurwerk van Durk en Douwe';
+    fire.label = 'Houd de kraam heel tegen het vuurwerk';
     fire.talk = { ids: ['M26.3'], from: 5, delay: 2 };
-    chase.label = 'Zet de snackwagen dwars voor Jelles limo in de Oude Boteringestraat';
+    chase.label = 'Zet de snackwagen dwars voor Jelles limo';
     chase.say = 'Kwart voor drie. De limo rijdt naar de notaris: zet de wagen dwars in de straat, voor drie uur.';
     chase.vehicle = identityModel('jelle_limo', { maxSpeed: 28, accel: 6, brake: 14, turnRate: 2.1 });
     chase.name = 'Jelles limo';
@@ -263,7 +263,7 @@ export function applyAkte5(list) {
     ontzet.stages = [
       {
         kind: 'bake', recipe: 'contest', rounds: 3, farHint: 'Terug naar de kraam. De eierballen wachten niet.', target: stalls, radius: 40, mode: 'foot',
-        label: 'Bak de Groningse eierbal: drie rondes volgens Oma\'s recept', say: 'Oma\'s volgorde: ei, zout, grof meel, vet. Toetsen 1 tot en met 4. Gebruik alleen het grove meel: het fijne meel is Fries.',
+        label: 'Bak drie rondes volgens Oma\'s recept', say: 'Oma\'s volgorde: ei, zout, grof meel, vet. Toetsen 1 tot en met 4. Gebruik alleen het grove meel: het fijne meel is Fries.',
         talk: { ids: ['M26.3'], from: 0, to: 5, delay: 3 },
       },
       fire,

@@ -64,7 +64,7 @@ t('bedrading: kaart, rit en net', () => {
   const rr = fs.readFileSync(new URL('../game/js/reisrit.js', import.meta.url), 'utf8');
   assert.match(rr, /!gastReist\(world\) && \(plan\.mode === 'taxi'/, 'een gast krijgt de korte scène, niet de echte rit met voertuigen van de host');
   assert.match(rr, /if \(gast\) \{ reisVerzoek\(world, spot, a\.prijs\); return; \}/, 'de landing van een gast gaat via de host');
-  assert.match(rr, /if \(!gast\) world\.money -= a\.prijs;/);
+  assert.match(rr, /if \(!gast\) \{[^}\n]*world\.money -= a\.prijs;[^}\n]*\}/, 'alleen wie niet als gast reist betaalt bij de landing');
   const cn = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
   assert.match(cn, /case 'reis': return .*reisHost\(world, van, body\)/);
   assert.match(cn, /case 'reisok': return .*reisOk\(world, body\)/);

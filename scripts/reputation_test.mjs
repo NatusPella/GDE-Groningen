@@ -87,5 +87,13 @@ setReputationStorage({ getItem() { throw new Error('x'); }, setItem() { throw ne
 ok(recordHelp('markt') === false && currentReputation().fame === 0, 'een kapotte opslag is geen fout');
 setReputationStorage(null);
 
+{
+  // geen belofte die het spel niet doet: geen rij en geen prijs van de reputatie in het snackscherm; het buurtdoel noemt ook het geschil (audit bezit 0.70)
+  const ui = fs.readFileSync(new URL('../game/js/snackui.js', import.meta.url), 'utf8');
+  ok(!/reputatie\.queue|reputatie\.price/.test(ui), 'snackscherm belooft geen rij of prijs');
+  const van = fs.readFileSync(new URL('../game/js/snackvan.js', import.meta.url), 'utf8');
+  ok(/goodwill 50 of een gewonnen geschil/.test(van), 'buurtdoel noemt het geschil');
+}
+
 console.log(`reputation_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

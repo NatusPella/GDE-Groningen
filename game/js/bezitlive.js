@@ -8,7 +8,7 @@ import { KEYS } from './storagekeys.js';
 import { sfxEvent } from './sfx/haken.js';
 import { noteMoney } from './finance.js';
 import { euro } from './geldtekst.js';
-import { getBoerderij, schenkHoeve as schenkHoeveBoerderij } from './boerderijlive.js';
+import { getBoerderij, schenkHoeve as schenkHoeveBoerderij, legVast as legBoerderijVast } from './boerderijlive.js';
 import { loopbaanTel } from './loopbaanlive.js';
 import { zetHoeveKudde, doeKlus, klusAanbod, KLUSSEN, HOEVE_WEI } from './herdchores.js';
 import { setVoorLaadHaak } from './boerderijlive.js';
@@ -22,6 +22,7 @@ import { branchOpen, branchClosedText } from './bezitgate.js';
 import { unlockAchievement, setStatMax } from './achievements.js';
 import * as H from './holdingsmodel.js';
 import { onParcelBought, onWorkerHired, deliverLine } from './bezitworldhooks.js';
+import { jelleOfferPhone } from './jellebaas.js'; // #1460: de offerte per akte als appje
 import * as BZ from './business.js';
 import * as SN from './snackvan.js';
 import { currentStep, storyFlag } from './storyquery.js';
@@ -90,6 +91,10 @@ export function markeer() {
   vuil = true;
   if (!timer && typeof setTimeout === 'function') { timer = setTimeout(schrijfNu, SCHRIJF_VERTRAGING_MS); if (timer && timer.unref) timer.unref(); }
 }
+// Een aankoop of verkoop van bezit staat meteen vast: Bezit naar de opslag, dan de boerderij (het kasboek) en de save (boerderijlive.legVast).
+// Bezit staat naast de save in de opslag (savescope.js): zonder dit hield wie in het pauzemenu een perceel kocht en daarna dezelfde save
+// laadde het perceel én het geld (audit bezit 0.70).
+function legVast(w) { markeer(); schrijfNu(); legBoerderijVast(w); }
 // Voor de boerderij: voor het laden de gekochte percelen in het register zetten, anders kent normaliseer hun id's niet.
 export function initBezit({ opslag: st } = {}) {
   if (vuil) schrijfNu();
@@ -217,6 +222,7 @@ export function koopPerceel(w, id) {
   markeer();
   try { achieve(w); } catch (e) { devWarn('bezitlive', e); }
   try { deliverLine(w, onParcelBought(getBezit(), o.region, Math.floor(farm.uren / 24))); } catch (e) { devWarn('bezitlive', e); }   // Tessa bij het eerste perceel per streek
+  legVast(w);
   return { ok: true, cost: o.price, name: o.name, text: `${o.name} is van jou voor ${euro(o.price)}.` };
 }
 export function verkoopPerceel(w, id) {
@@ -228,9 +234,11 @@ export function verkoopPerceel(w, id) {
   if (herd > 0) { r.refund += herd; delete herdsOf(b)[id]; }
   PF.syncFarmWithBezit(getBoerderij(), b, ctxOf(), 0);
   noteMoney('Verkoop'); w.money += r.refund;
-  B.boek(getBoerderij(), { omzet: r.refund });
+  B.boek(getBoerderij(), { verkocht: r.refund });   // kasstroom, geen omzet (boerderij.boek)
+  sfxEvent(w, 'shop_sell_bills');
   claimSend({ id, action: 'release' });
   markeer();
+  legVast(w);
   return { ok: true, refund: r.refund, herd, text: herd > 0 ? `Verkocht voor ${euro(r.refund)}, de kudde (${euro(herd)}) inbegrepen.` : `Verkocht voor ${euro(r.refund)}.` };
 }
 
@@ -306,10 +314,12 @@ export function koopPand(w, osm) {
   const r = BZ.buyBusiness(getBezit(), o.row, o.kind, o.town, Math.floor(farm.uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: buyFailText(r) };
   noteMoney('Bezit'); w.money -= r.cost;
+  B.boek(farm, { kosten: r.cost, post: 'aankoop' });   // zoals een perceel: de aankoop staat in het kasboek
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal)
   claimSend({ id: buildingKey(osm), action: 'claim' });                  // Samen spelen: wie eerst bij de host is, heeft het pand (bezitcoop.js)
   markeer();
   try { unlockAchievement(w, 'bz_winkel'); } catch (e) { devWarn('bezitlive', e); }
+  legVast(w);
   return { ok: true, cost: r.cost, text: `Pand gekocht voor ${euro(r.cost)}.` };
 }
 export function verkoopPand(w, osm) {
@@ -318,7 +328,11 @@ export function verkoopPand(w, osm) {
   if (!r.ok) return { ...r, text: 'Dit pand is niet van jou.' };
   CH.pruneBindings(getBezit(), refInfo);
   claimSend({ id: buildingKey(osm), action: 'release' });
-  noteMoney('Verkoop'); w.money += r.refund; markeer();
+  noteMoney('Verkoop'); w.money += r.refund;
+  B.boek(getBoerderij(), { verkocht: r.refund });   // de verkoop staat in het kasboek, als kasstroom (audit bezit 0.70)
+  sfxEvent(w, 'shop_sell_bills');   // dezelfde biljetten als bij Pand & Poen (per speler: lokaal)
+  markeer();
+  legVast(w);
   return { ok: true, refund: r.refund, text: `Verkocht voor ${euro(r.refund)}.` };
 }
 // De bedrijven van de speler voor het menu: { osm, biz, kind, row, place } met de gegevens uit de pandindex als die er is.
@@ -394,6 +408,7 @@ export function koopVee(w, id, sp) {
   const r = buyHerd(getBezit(), id, sp, Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ok: false, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'al-vee' ? 'Op dit perceel loopt al vee.' : r.why === 'niet-van-jou' ? 'Dit perceel is niet van jou.' : 'Dit vee past niet op dit perceel.' };
   noteMoney('Bezit'); w.money -= r.cost; markeer();
+  legVast(w);
   return { ok: true, n: r.n, text: `${r.n} ${SPECIES[sp].naam.toLowerCase()} gekocht voor ${euro(r.cost)}.` };
 }
 // De schenking van hoeve Zeldenrust (#1373) in zijn geheel: erf en percelen in de boerderij (boerderijlive.schenkHoeve), de percelen als eigen bezit en twaalf koeien op de weide
@@ -457,6 +472,7 @@ export function verkoopVee(w, id) {
   const r = sellHerd(getBezit(), id);
   if (!r.ok) return { ok: false, text: 'Hier loopt geen vee.' };
   noteMoney('Verkoop'); w.money += r.value; markeer();
+  legVast(w);
   return { ok: true, text: `Je kudde is verkocht voor ${euro(r.value)}.` };
 }
 
@@ -489,7 +505,9 @@ function lossMult(id, cd) {
   const rec = getBezit().parcels[id];
   return rec ? NW.lossOfParcel({ id, kind: rec.k, region: ctxOf().region(id) }, cd, { insured: PC.isInsured(rec, cd), treated: PC.treatedOf(rec, cd) }) : { mult: 1, text: '' };
 }
-const yieldHook = (veld, farmDay) => { const r = lossMult(veld, calOf(farmDay)); return { mult: r.mult, text: r.text }; };
+// tip: een stortbui op een onverzekerd perceel wijst naar de verzekering (audit landbouw 0.70: de speler zag niet waarom hij zou verzekeren)
+export const STORM_TIP = 'Tip: een stortbuiverzekering dekt 80% (Land en bedrijf › Velden).';
+const yieldHook = (veld, farmDay) => { const r = lossMult(veld, calOf(farmDay)); const tip = (r.causes || []).some((c) => c.id === 'stortbui' && c.loss >= EV.STORM_LOSS) ? STORM_TIP : ''; return { mult: r.mult, text: r.text, tip }; };
 
 // Het nieuws (bezit.x.news): één keer genormaliseerd; het zaad (voor de persoonlijke gebeurtenissen) komt uit je eerste perceel.
 const newsDone = new WeakSet();
@@ -573,6 +591,7 @@ export function koopMobiel(w, id) {
   const r = BZ.buyMobile(getBezit(), id, Math.floor(getBoerderij().uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'al-van-jou' ? 'Deze wagen is al van jou.' : 'Kopen lukt nu niet.' };
   noteMoney('Bezit'); w.money -= r.cost; markeer();
+  legVast(w);
   return { ok: true, cost: r.cost, text: `De ${BZ.MOBILE_TYPES[id].label.toLowerCase()} is van jou voor ${euro(r.cost)}.` };
 }
 // De wagen als cadeau (de verhaal-epic: Tessa en Tammo beginnen met een frietwagen): zonder kosten en zonder prijs te raken. Slaagt niet als je hem al hebt.
@@ -609,7 +628,10 @@ export function verkoopMobiel(w, id) {
   const r = BZ.sellMobile(getBezit(), id);
   if (!r.ok) return { ...r, text: 'Deze wagen is niet van jou.' };
   CH.pruneBindings(getBezit(), refInfo);
-  noteMoney('Verkoop'); w.money += r.refund; markeer();
+  noteMoney('Verkoop'); w.money += r.refund;
+  sfxEvent(w, 'shop_sell_bills');
+  markeer();
+  legVast(w);
   return { ok: true, refund: r.refund, text: `Verkocht voor ${euro(r.refund)}.` };
 }
 export function setPitch(id, spot) {
@@ -758,9 +780,12 @@ const snackCal = (cd) => ({ weekend: weekendDay(cd), kermisAt: (s) => { const d 
 const storyPartNow = () => { const c = currentStep(); if (c && c.end) return PARTS[c.end] ? c.end : null; const st = c ? STEPS.find((x) => x.id === c.id) : null; return st ? st.part : null; };
 // Een of meer dagen: geeft { own, passive, fixed, lines } (eigen wagen na compressOwn, medewerkers ruw voor de rem, vergunningen als min) en schrijft het onderhoud van de wagen terug.
 function tickSnack(w, S, from, last, money) {
-  const b = getBezit(), ownBiz = mobileBiz('frietwagen'), chainOwn = snackChainOwner(), had = Object.keys(S.permits);
+  const b = getBezit(), ownBiz = mobileBiz('frietwagen'), chainOwn = snackChainOwner(), had = Object.keys(S.permits), offerWas = S.offerPart;
   const res = SN.settleDays(S, from, last, (d) => { const cd = calOf(d); return { day: cd, part: storyPartNow(), ...snackCal(cd), money, ownWagon: !!ownBiz, ownQ: ownBiz ? ownBiz.q : 100, chainOwn, taken: (id) => !!claimLookup('sp:' + id) }; });
   if (ownBiz && res.sum.ownQ !== null) b.mobile.frietwagen.q = res.sum.ownQ;
+  // Jelles offerte van deze akte ook als appje van hem (#1139, #1460); het dagrapport houdt de regel. Per speler: bezit is eigen opslag.
+  const appje = jelleOfferPhone(offerWas, S.offerPart);
+  if (appje && w && w.phoneNotifications) w.phoneNotifications.push({ ...appje, duration: 8 });
   for (const id of had) if (!S.permits[id]) claimSend({ id: SPT.claimKey(id), action: 'release' });      // een vervallen vergunning geeft de plek in de sessie vrij
   for (const prod of ['friet', 'kaas']) {                  // het menuverbruik gaat van de voorraad van je eigen verwerker af (alleen als die van jou is en levert)
     const kg = res.sum.usage[prod], e = CH.chainsOf(b)[prod], link = e && e.chain.links.find((l) => l.role === 'processor');
@@ -879,7 +904,7 @@ export function releaseLostClaim(w, id) {
   PF.syncFarmWithBezit(getBoerderij(), b, ctxOf(), 0);
   b.totals.earned += refund;
   noteMoney('Verkoop'); w.money += refund;
-  B.boek(getBoerderij(), { omzet: refund });
+  B.boek(getBoerderij(), { verkocht: refund });
   markeer();
   return { ok: true, refund, text: 'Een medespeler was net eerder: je geld is terug.' };
 }
@@ -939,6 +964,18 @@ export function attachCoop(w, selfId, name, color, send) {
 }
 
 // Prestaties na een koop: het eerste perceel, tien tegelijk en land in alle acht de streken (cheats en geschenken tellen niet: alleen een echte koop komt hier).
+// Te doen (audit bezit 0.70): zolang de tak Land open is en je nog geen perceel kocht, één rij "Koop je eerste perceel". Zonder kaartdoel:
+// kopen gaat in Land en bedrijf › Te koop of op de kaart met de laag Te koop. Bezit is van elke speler zelf, dus elke speler ziet zijn eigen rij.
+export function eerstePerceelTodo() {
+  if (!branchOpen('land')) return [];
+  const b = getBezit();
+  if (Object.keys(b.parcels).some((id) => !b.parcels[id].lg)) return [];
+  return [{
+    key: 'bz:eerste-perceel', group: 'loopbanen', icon: 'landmark', title: 'Koop je eerste perceel', meta: 'Land en bedrijf › Te koop', status: '', medal: null, record: '', goal: null,
+    detail: { kicker: 'Land en bedrijf', text: 'Een eigen perceel levert elke speldag iets op, ook als je er niet bent. Kies er een bij Te koop, of zet op de kaart de laag Te koop aan.', rows: [['Waar', 'Land en bedrijf › Te koop']]},
+  }];
+}
+
 function achieve(w) {
   const b = getBezit();
   const own = Object.keys(b.parcels).filter((id) => !b.parcels[id].lg);

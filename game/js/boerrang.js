@@ -24,6 +24,7 @@ export const EIS_PERCEEL = {
   'bedumer-klei': 4, 'hoge-akker': 4,
   'leekster-veld': 5,
 };
+export const OOGST_MACHINES = ['maaier', 'maaidorser'];
 export const EIS_ERF = { weidehof: 4, kleiplaats: 5, wierdehoeve: 5 };
 
 export const RANG_OPENT = {
@@ -49,7 +50,9 @@ export function rangSlot({ niveau = 1, hoeve = false } = {}, soort, id) {
   const eis = rangEis(soort, id);
   if (niveau >= eis) return null;
   const titel = rangTitel(eis), nu = rangTitel(niveau);
-  return { eis, titel, nu, tekst: `Vanaf ${titel} (Landbouw niveau ${eis}). Je bent nu ${nu}: oogst en lever af om hoger te komen.` };
+  // een oogstmachine op slot: zeg hoe je tot dan oogst (audit landbouw 0.70: met de hoeve kon je op rang 1 alleen via de loonwerker oogsten, zonder uitleg)
+  const oogst = soort === 'machine' && OOGST_MACHINES.includes(id) ? ' Tot dan oogst de loonwerker voor je (Boerderij › Velden).' : '';
+  return { eis, titel, nu, tekst: `Vanaf ${titel} (Landbouw niveau ${eis}). Je bent nu ${nu}: oogst en lever af om hoger te komen.${oogst}` };
 }
 
 // Wat opent het volgende niveau? Voor een regel in het scherm: { niveau, titel, opent } of null op het hoogste niveau.

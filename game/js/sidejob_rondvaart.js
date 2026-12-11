@@ -43,13 +43,19 @@ const SIGHTS = [
 
 const BUMP_LINES = ['Bonk! Een toerist laat de stroopwafel in het water vallen.', 'Tik tegen de kade. "Is this part of the tour?"', 'Schrap! De woonboot-bewoner kijkt niet blij.'];
 
-function legBounds(k) {
+// Kwaliteitsronde 0.70: the next leg starts at the pier where the boat is (j, an index in PIERS) and keeps the way it went (dir),
+// turning at either end. It used to come from c.streak, so an accident that halved the streak made the next leg jump to another pier.
+export function legVanaf(j, dir = 1) {
   const n = PIERS.length - 1;
-  const fwd = Math.floor(k / n) % 2 === 0;
-  const j = k % n;
-  const a = fwd ? PIERS[j] : PIERS[n - j];
-  const b = fwd ? PIERS[j + 1] : PIERS[n - j - 1];
-  return { from: a, to: b, dir: fwd ? 1 : -1 };
+  const van = Math.max(0, Math.min(n, j | 0));
+  const d = van >= n ? -1 : van <= 0 ? 1 : dir < 0 ? -1 : 1;
+  return { from: PIERS[van], to: PIERS[van + d], dir: d, j: van, toJ: van + d };
+}
+// The pier nearest to (x, y), by its water point on the LINE: where the first leg starts.
+export function dichtsteSteiger(x, y) {
+  let best = 0, bd = Infinity;
+  PIERS.forEach((p, j) => { const [px, py] = LINE[p.i]; const dd = Math.hypot(px - x, py - y); if (dd < bd) { bd = dd; best = j; } });
+  return best;
 }
 
 export default {
@@ -80,14 +86,14 @@ export default {
     const boat = spawnJobBoat(c.world, x, y, Math.atan2(ny - y, nx - x), BOAT) || spawnJobBoat(c.world, LINE[0][0], LINE[0][1], Math.atan2(ny - LINE[0][1], nx - LINE[0][0]), BOAT);
     if (!boat) return 'De boot ligt niet klaar';
     c.vehicle = boat;
-    c.data.leg = 0;
+    c.data.steiger = null; // the pier where the last leg ended (legVanaf); the first leg starts at the pier nearest the boat
     return true;
   },
 
   round(c) {
     const d = c.data;
-    const k = c.streak;
-    const leg = legBounds(k);
+    if (d.steiger == null) { d.steiger = dichtsteSteiger(c.vehicle.x, c.vehicle.y); d.richting = 1; }
+    const leg = legVanaf(d.steiger, d.richting);
     d.legInfo = leg;
     const lo = Math.min(leg.from.i, leg.to.i), hi = Math.max(leg.from.i, leg.to.i);
     d.sights = SIGHTS.filter((s) => s.i >= lo && s.i <= hi).sort((a, b) => (a.i - b.i) * leg.dir).map((s) => ({ ...s, t: 0, done: false, missed: false, said: 0 }));
@@ -191,6 +197,7 @@ export default {
       const told = d.sights.filter((s) => s.done).length;
       const tip = d.rating >= 85 && all ? rand(14, 24) : d.rating >= 60 ? rand(4, 9) : 0;
       if (!c.owner) { const tp = tochtPop(all, told, d.sights.length); simHudPop(tp.tekst, tp.geluid); }
+      d.steiger = leg.toJ; d.richting = leg.dir; // the next leg starts here, whatever happens to the streak
       c.complete({ base: 30 + Math.abs(leg.to.i - leg.from.i) * 1.1 + told * 6, tip, text: all ? 'Applaus aan boord!' : `Tocht klaar (${told}/${d.sights.length} verhalen).`, flawless: all });
     }
   },

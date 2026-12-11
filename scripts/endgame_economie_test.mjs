@@ -4,7 +4,7 @@
 //   node scripts/endgame_economie_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { PG_PRIZE, FJORD_DAY_PAY, FJORD_SHIFT_BONUS } from '../game/js/economy.js';
+import { PG_PRIZE, FJORD_DAY_PAY, FJORD_SHIFT_BONUS, FJORD_DAY_HOUR, fjordPayDue } from '../game/js/economy.js';
 import { FJORD_DAG_BASIS, FJORD_PASSIEF_DEEL, fjordDagomzet, fjordPassief } from '../game/js/fjordcijfers.js';
 import { PRESTIGE, prestigeStand, prestigeTekst } from '../game/js/prestige.js';
 import * as S from '../game/js/coopstatus.js';
@@ -68,6 +68,18 @@ t('#675: de bedrading zit in postgame, de Fjord en Te doen', () => {
   assert.match(cijfers, /FJORD_PASSIEF_DEEL = 0\.35/);
   assert.match(todo, /prestigeItem/);
   assert.match(todo, /prestigeStand\(\{/);
+});
+
+t('Fjord-dagomzet: één keer per kalenderdag, ook na een nacht slapen (klok springt naar 7:30 van de volgende dag)', () => {
+  let r = fjordPayDue(null, 20, 23); assert.equal(r.pay, false); assert.equal(r.lastDay, 20); // laden betaalt niet
+  r = fjordPayDue(r.lastDay, 21, 7.5); assert.equal(r.pay, true); assert.equal(r.lastDay, 21); // slapen: 23:00 -> 7:30 volgende dag
+  r = fjordPayDue(r.lastDay, 21, 12); assert.equal(r.pay, false); // niet twee keer op een dag
+  r = fjordPayDue(r.lastDay, 22, 6.9); assert.equal(r.pay, false); // voor 7:00 nog niet
+  r = fjordPayDue(r.lastDay, 22, FJORD_DAY_HOUR); assert.equal(r.pay, true);
+  r = fjordPayDue(null, 30, 6); assert.equal(r.lastDay, 29); assert.equal(fjordPayDue(r.lastDay, 30, 7.2).pay, true); // laden voor 7:00: vandaag telt nog
+  r = fjordPayDue(30, 25, 9); assert.equal(r.pay, false); assert.equal(r.lastDay, 25); // oudere save: terug, zonder betaling
+  for (const x of [[5, NaN, 8], [5, 6, NaN]]) assert.equal(fjordPayDue(...x).pay, false);
+  assert.match(read('postgame.js'), /fjordPayDue\(lastPayDay, day, c\)/);
 });
 
 console.log(`${n - fails}/${n} ok`);

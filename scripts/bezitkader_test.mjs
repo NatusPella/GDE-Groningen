@@ -65,7 +65,9 @@ t('rendement: altijd een schatting met ±; zonder data niets (geen verzonnen get
   assert.ok(r && r.perDag > 0 && r.terug > 0 && r.bron === 'verpacht');
   assert.equal(r.terug, Math.ceil(2700 / r.perDag));
   assert.match(R.perDagTekst(r, euro), /^± €\d/);
-  assert.match(R.terugTekst(r), /^± \d+ dagen terug$/);
+  assert.match(R.terugTekst(r), /^± \d+ speldagen terug$/);
+  assert.equal(R.terugDetail(r), `${r.terug} speldagen, ± ${Math.round(r.terug * 0.4)} uur spelen`, 'een speldag is 24 minuten (audit bijsystemen 0.70)');
+  assert.equal(R.speelUren(1), 1); assert.equal(R.speelUren(0), null);
   assert.equal(R.perceelRendement(null), null);
   assert.equal(R.perceelRendement({ price: 0 }), null);
   assert.equal(R.perDagTekst(null, euro), null);

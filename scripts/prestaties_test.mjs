@@ -67,4 +67,24 @@ check('#985: het detail legt uit dat er geen tussenstand is', /Deze gaat in éé
 check('#985: en noemt de categorie erbij', /Het valt onder \$\{catLabel\}|\(catLabel\)/.test(ui) && /nogNietTekst\(catLabel\)/.test(achUi));
 check('#985: geen kale "Nog niet behaald." meer', !/'<p class="mut">Nog niet behaald\.<\/p>'/.test(ui));
 
+// #1460: de "alle ..."-prestaties tellen de missies met een medaille die het verhaal nog speelt; geen "alle acht" meer, en de naam
+// "Grunn is van jou" is van het laatste bord (prestige.js), niet van een prestatie
+const live = MISSION_GOALS.map((g, i) => i).filter((i) => !isRetiredMission(i));
+for (const id of ['alle_missies', 'alle_zilver', 'alle_goud', 'alle_uitdagend']) {
+  const a = by.get(id);
+  check(`${id}: doel is het aantal levende medaillemissies (${live.length})`, a.goal === live.length, String(a.goal));
+  check(`${id}: geen "acht" in de tekst`, !/acht/.test(a.desc), a.desc);
+}
+check('"Grunn is van jou" is geen prestatienaam (het is het prestigebord)', !ACHIEVEMENTS.some((a) => a.title === 'Grunn is van jou'));
+
+// #1460: "Iedereen ontmoet" telt precies de mensen die je in Verhaal > Personages kunt ontmoeten
+{
+  const { CHARACTERS } = await import('../game/js/characters.js');
+  const { PERSONAGES_TOTAL } = await import('../game/js/achievements.js');
+  const te = CHARACTERS.filter((c) => !c.always).length;
+  check('PERSONAGES_TOTAL is het aantal personages zonder de twee hoofdpersonen', PERSONAGES_TOTAL === te, `${PERSONAGES_TOTAL}/${te}`);
+  check('personages_20 telt de verzameling personages en is haalbaar', by.get('personages_20').set === 'personages' && by.get('personages_20').goal <= te);
+  check('personages_half is de helft', by.get('personages_half').goal === Math.ceil(te / 2));
+}
+
 process.exit(fail ? 1 : 0);

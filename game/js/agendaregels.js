@@ -5,12 +5,13 @@ import { upcoming as komendeEvenementen, timeLabel, KINDS } from './evenementen.
 
 // n: de dag van vandaag. special: de bijzondere dag van vandaag (of null), specials: de komende
 // bijzondere dagen ([{ s, from, label }], calendarday.upcoming). Geeft [{ icon, name, when, on }].
-export function agendaRegels(n, { special = null, specials = [], count = 6 } = {}) {
+// hour (optioneel): het klokuur, zodat een evenement pas "nu" heet als het loopt (#1460).
+export function agendaRegels(n, { special = null, specials = [], count = 6, hour = null } = {}) {
   const regels = [];
   if (special) regels.push({ start: n, icon: special.icon, name: special.name, when: 'vandaag', on: true });
   const rest = specials.filter((u) => !special || u.s.id !== special.id);
   for (const u of rest) regels.push({ start: Math.max(u.from, n), icon: u.s.icon, name: u.s.name, when: u.label, on: false });
-  for (const { ev, label } of komendeEvenementen(n, count)) {
+  for (const { ev, label } of komendeEvenementen(n, count, hour)) {
     const tijd = timeLabel(ev);
     regels.push({ start: Math.max(ev.from, n), icon: (KINDS[ev.kind] || {}).icon || 'vlag', name: ev.naam, when: `${label} · ${tijd} · ${ev.plaats}`, on: ev.from <= n && ev.to >= n });
   }

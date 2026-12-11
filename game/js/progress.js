@@ -10,12 +10,27 @@ import { STEPS, stepAvailable, stepDone } from './storyarc.js';
 
 // De vier onderdelen met hun gewicht. Het verhaal weegt het zwaarst (het is de game), de
 // prestaties en de kaart zijn de brede lagen eromheen, de gebieden de fijnste. Samen 100.
+// #1460: "Verzameld" (de eierballen, de streekvondsten en het herkenningsalbum) telde alleen indirect via prestaties mee; nu is het
+// een eigen onderdeel, zodat de meter de plek is waar alles samenkomt. Het gewicht komt van de prestaties en de kaart.
 export const PROGRESS_PARTS = [
   ['verhaal', 'Verhaal', 40],
-  ['prestaties', 'Prestaties', 25],
-  ['kaart', 'Kaart verkend', 20],
+  ['prestaties', 'Prestaties', 20],
+  ['kaart', 'Kaart verkend', 15],
   ['gebieden', 'Gebieden', 15],
+  ['verzameld', 'Verzameld', 10],
 ];
+
+// Puur: de telling van "Verzameld" uit de losse verzamelingen [{ done, total }]; een verzameling zonder totaal telt niet mee.
+export function collectedCounts(sets) {
+  let done = 0, total = 0;
+  for (const s of Array.isArray(sets) ? sets : []) {
+    const t = Number(s && s.total) || 0;
+    if (!(t > 0)) continue;
+    total += t;
+    done += Math.max(0, Math.min(Number(s.done) || 0, t));
+  }
+  return { done, total };
+}
 
 // Een percentage dat niet liegt: 100% alleen als alles klaar is (399 van 400 is 99%, niet "100% klaar") en minstens 1%
 // zodra er iets is gedaan (1 van 400 is 1%, niet "0% klaar"). Zonder dit las een bijna volle of net begonnen voortgang verkeerd.

@@ -15,7 +15,7 @@ import { difficultyRecordKey, cleanDifficulty } from './difficulty.js';
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
 import { getStorySteps, storyMissionAhead } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
-import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMissionTime, getStat, isUnlocked, getSaveSet, uniqueCount, hasUnique, EIERBAL_TOTAL, getLifetimeStats } from './achievements.js';
+import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMissionTime, getStat, isUnlocked, getSaveSet, uniqueCount, hasUnique, EIERBAL_TOTAL, WIJKEN_TOTAL, getLifetimeStats } from './achievements.js';
 import { getSideJobOffers, getSideJobList } from './sidejobs.js';
 import { getPadelSpotsForRender } from './padel.js';
 import { getHeliSpotsForRender, HELI_MEDAL_SCORES } from './helirun.js';
@@ -27,6 +27,8 @@ import { LES_IDS, LESSEN } from './vliegschoolrules.js';
 import { isPostgameOpen, CHALLENGES } from './postgame.js';
 import { VARIANTEN, variantOpen, variantTekst } from './activiteitvariant.js'; // #673: variant met eigen record
 import { getBoek } from './visboeklive.js'; // #675: het prestige-bord telt de vissen
+import { voortgang as visVoortgang } from './visboek.js'; // #1460: de visboekstand op de rij Hengelen
+import { MEDAL_AT as HENGEL_MEDAL_AT } from './hengelrules.js';
 import { SOORT_IDS } from './visdata.js';
 import { prestigeStand } from './prestige.js'; // #675: Grunn is van jou
 import { SET_DONE, SET_EGGS } from './dorpsuitjes.js';
@@ -53,6 +55,7 @@ import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
 import { snackSpaardoel } from './snackketen.js'; // S12: de volgende snackbar als spaardoel
 import { getBoerderij, boerderijTodo } from './boerderijlive.js';
+import { eerstePerceelTodo } from './bezitlive.js';
 import { PLAS } from './regattaplas.js';
 import { akkerTodoItems } from './todoakker.js'; // landbouw-audit 09-12 (#1479): contract dat afloopt (oogstklaar en schuur komen uit boerderijTodo, S2)
 import { revealOpen, WORLD } from './featurereveal.js';
@@ -262,6 +265,14 @@ function minigameItems(world, acts = activityMapIcons(world)) {
   }
   mg('ringrace', 'mg:ringrace', 'ringrace', 'Ringrace', 'ringweg · één rondje · gratis', 'ringrace', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · de ringweg',
     'Eén rondje over de ringweg van 17,5 km tegen vier tegenstanders, met de eerlijke racewagen van de baan. Winnen is goud, tweede zilver, derde brons. Met medespelers rijd je tegen elkaar.', [[1, 'derde'], [2, 'tweede'], [3, 'eerste']]);
+  // #1460: hengelen had geen eigen rij (alleen de eerste klus van de loopbaan): de wedstrijd in Meerstad met record, en de stand van het visboek
+  mg('hengelen', 'mg:hengelen', 'hengelen', 'Hengelen', 'Meerstad · negentig seconden · gratis', 'hengelen', (v) => `Record ${v.toFixed(1).replace('.', ',')} kg`, 'Minigame · Meerstad',
+    'De zwaarste vangst in negentig seconden aan het meer in Meerstad. Gooi uit met {SPATIE} en sla aan als de dobber zakt. Overal aan het water kun je vrij hengelen met {I}; elke nieuwe soort komt in je visboek.',
+    HENGEL_MEDAL_AT.map((kg, i) => [i + 1, `${String(kg).replace('.', ',')} kg`]));
+  {
+    const rij = out[out.length - 1];
+    if (rij && rij.key === 'mg:hengelen') { const vb = visVoortgang(getBoek()); rij.meta += ` · visboek ${vb.gevangen} van ${vb.totaal}`; }
+  }
   mg('zwembad', 'mg:zwembad', 'zwembad', 'Zwembad Het Natte Papier', 'Papiermolenlaan · 100 meter · gratis', 'zwembad', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · Papiermolenlaan',
     'Vier banen van vijfentwintig meter. Duik vanaf het blok en zwem met {A} en {D} om en om in een rustig ritme; een keerpunt vlak voor de muur met {SPATIE} is sneller.', [[1, 'binnen 1:40'], [2, 'binnen 1:16'], [3, 'binnen 1:04']]);
   mg('klimtoren', 'mg:klimtoren', 'klimtoren', 'Klimtoren Zernike', 'Zernike · twaalf meter · gratis', 'klimtoren', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · Zernike',
@@ -631,7 +642,7 @@ function prestigeItem() {
   const vissen = SOORT_IDS.filter((id) => boek && boek.soorten && boek.soorten[id]).length;
   const stand = prestigeStand({
     missiesGoud: goud, missiesTotaal: missies.length,
-    buurten: stats.wijken, buurtenTotaal: 66,
+    buurten: stats.wijken, buurtenTotaal: WIJKEN_TOTAL, // #1460: dezelfde bron als de prestatie en de teller
     vissen, vissenTotaal: SOORT_IDS.length,
     eierballen: getSaveSet('eierballen').size, eierballenTotaal: EIERBAL_TOTAL,
   });
@@ -676,6 +687,9 @@ function spaardoelItems(world) {
   }];
 }
 
+// Audit bezit 0.70: "Koop je eerste perceel" zodra de tak Land open is, tot het eerste perceel gekocht is (bezitlive.js).
+function eerstePerceelItems() { try { return eerstePerceelTodo(); } catch (e) { return []; } }
+
 // De akker in Te doen: alleen als je er een hebt (todoakker.js); de boerderij is per speler (#429).
 function akkerItems() {
   // alleen de contractregels: oogstklaar en volle schuur maakt boerderijwereld.todoRegels al (S2, #1476), met de afnemer als doel
@@ -711,7 +725,7 @@ export function getTodoItems(world) {
   worldRef = world;
   const p = hoofdspeler(world);
   const acts = activityMapIcons(world);
-  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...boerderijTodo(world), ...akkerItems(), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
+  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...eerstePerceelItems(), ...boerderijTodo(world), ...akkerItems(), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
   // #985: een onbekende streek lekt niet via Te doen (de kaart verbergt hem ook, #825)
   const items = hideUnknownAreas([...basis, ...loopbaanItems(world, basis, acts)], isAreaHidden);
   const st = storyStepItem(world);

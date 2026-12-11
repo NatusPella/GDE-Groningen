@@ -4,8 +4,10 @@
 //   (ochtend, buurt, verzoek, avond) of 's avonds een flashback; alle regels staan samen op één kaart (kwaliteitsronde 0.70, S6: een
 //   flashback was vijf of zes losse toasts na elkaar), en die kaart komt pas als de speler rustig is en niet rijdt;
 // - de wereld leest de dressing en de NPC-zinnen uit world.stadDressing en world.stadZinnen (alleen data, geen geometrie).
-// Samen spelen: alles is per speler en lokaal. Een gast draait dit niet: hij ziet de dressing van de wereld van wie het
-// spel opende en krijgt zijn eigen aankondigingen pas in zijn eigen spel (zie docs/GEWONE-DAGEN-29-11.md).
+// Samen spelen: alles is per speler en lokaal. Een gast ziet de dressing van de wereld van wie het spel opende en krijgt zijn
+// eigen aankondigingen pas in zijn eigen spel (zie docs/GEWONE-DAGEN-29-11.md). Zijn eigen verhaallaag krijgt hij wel (#1460,
+// verhaal-kern): de flashbacks en de dagdelen van zijn eigen verhaalstap komen ook als gast op zijn kaart (updateCityDayGast), behalve
+// het verzoekje (een klusje in een wereld die niet van hem is). Wat hij zag, staat in zijn eigen dagenstand (dayroutine.js).
 import { onDayChange, today } from './calendarday.js';
 import { currentStep } from './story.js';
 import { getProfiel } from './loopbaanlive.js';
@@ -68,8 +70,18 @@ export function initCityDay(w) {
   onDayChange(() => { try { stadCheck(w, 'dagwissel'); } catch (e) { devWarn('cityday.dag', e); } });
 }
 export function updateCityDay(dt, w) {
-  const cd = w.cityDay;
-  if (!cd || isGast(w)) return;
+  if (isGast(w)) return;
+  tikDag(dt, w, false);
+}
+// main.js, het gastpad: alleen de verhaallaag van de gast zelf (flashback en dagdelen), niet de stad van wie het spel opende.
+export function updateCityDayGast(dt, w) {
+  if (!isGast(w)) return;
+  tikDag(dt, w, true);
+}
+// Pure keuze: welk dagdeel mag deze speler nu? Een gast slaat het verzoekje over (#1460).
+export const dagdeelVoor = (deel, gast) => (gast && deel === 'verzoek' ? null : deel);
+function tikDag(dt, w, gast) {
+  const cd = w.cityDay || (w.cityDay = { dag: 0, delen: [], flashDag: 0, queue: [], t: 0, poll: POLL_S });
   if (cd.queue.length) {
     if (rustigNu(w)) toonKaart(w, cd.queue.shift());
     return;
@@ -80,16 +92,17 @@ export function updateCityDay(dt, w) {
   try {
     const ctx = ctxVan(w, 'normaal');
     if (ctx.dag !== cd.dag) { cd.dag = ctx.dag; cd.delen = []; }
-    const r = runStadCheck(ctx);
-    kondigAan(w, r.aangekondigd);
+    if (!gast) { const r = runStadCheck(ctx); kondigAan(w, r.aangekondigd); }
     if (!ctx.rustig || !ctx.stapId) return;
     if (ctx.uur >= FLASHBACK_UUR && cd.flashDag !== ctx.dag) {
       const fb = runFlashback(ctx);
       if (fb) { cd.flashDag = ctx.dag; zetRegels(w, 'Herinnering', fb.titel, fb.regels); return; }
     }
-    const deel = dagdeelBijUur(ctx.uur, cd.delen);
+    const uurDeel = dagdeelBijUur(ctx.uur, cd.delen);
+    if (!uurDeel) return;
+    cd.delen.push(uurDeel);
+    const deel = dagdeelVoor(uurDeel, gast);
     if (!deel) return;
-    cd.delen.push(deel);
     const f = runDagdeel(deel, ctx);
     if (!f) return;
     zetRegels(w, deel === 'verzoek' ? 'Een verzoekje' : 'Gewone dag', f.verzoek ? `Bij ${f.verzoek.plek}` : '', f.regels,

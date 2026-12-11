@@ -92,7 +92,7 @@ export const KAARTEN = {
   },
   // M23 De colonne: de regel was onduidelijk (timeLimit x3, convoi); de afstand is een tekst op het kaartje, geen live meter.
   M23: {
-    aduard: { doel: 'Rij voorop naar Aduard en houd de colonne bij elkaar', afloop: 'valt de colonne uiteen, dan begin je opnieuw',
+    aduard: { doel: 'Rij voorop naar Aduard, houd de colonne bijeen', afloop: 'valt de colonne uiteen, dan begin je opnieuw',
       regels: [stappen('De colonne', 0, [stap('auto', 'Rij voorop'), stap('hand', 'Wacht op wie achterblijft'), stap('hart', 'Niemand kwijt')], { na: 6, duur: 9 }),
         wijzer('Aduard', 1800, 'Wie te ver achterblijft, valt weg. Wacht op ze.', { na: 18, duur: 7 })] },
     hoogkerk: { doel: 'Rij met de colonne naar Hoogkerk',
@@ -102,7 +102,7 @@ export const KAARTEN = {
   },
   // M25 Het bod viel tegen: het bakken (de eieren zijn uit de missie; er is geen schade meer die kan mislukken).
   M25: {
-    oefenen: { doel: 'Bak een oefenronde eierballen met alle vijf ingrediënten', afloop: 'een fout is niet erg: dit is oefenen',
+    oefenen: { doel: 'Bak een oefenronde met alle vijf ingrediënten', afloop: 'een fout is niet erg: dit is oefenen',
       regels: [toets('Oma\'s volgorde', ['1', '2', '3', '4', '5'], 'tik', { na: 5, duur: 9 }),
         stappen('De volgorde', 0, [stap('ei', 'Ei'), stap('zout', 'Zout'), stap('meel', 'Grof meel'), stap('vet', 'Vet'), stap('mosterd', 'Mosterd')], { na: 15, duur: 8 })] },
   },

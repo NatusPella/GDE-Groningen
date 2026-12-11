@@ -249,6 +249,9 @@ t('de haken: tanken, onderhoud, draaien en de machinehuur lopen via het geld van
   Live.huurTik(w);
   assert.equal(w.money, voor - 90);
   const vk = Live.verkoopMachineCat(w, k.uid); assert.ok(vk.ok && vk.bedrag > 0);
+  // #1460: de verkoop is kasstroom, geen omzet; hij blijft bewaard na laden
+  assert.equal(b.boek.jaren[1].omzet, 0); assert.equal(b.boek.jaren[1].verkocht, vk.bedrag);
+  assert.equal(B.normaliseer(JSON.parse(JSON.stringify(b))).boek.jaren[1].verkocht, vk.bedrag);
 });
 
 t('opslag: versie blijft 1; machines met brandstof en slijtage en het kasboek blijven bewaard; oude opslag migreert; kapotte opslag geeft een geldige boerderij', () => {
@@ -277,6 +280,12 @@ t('opslag: versie blijft 1; machines met brandstof en slijtage en het kasboek bl
   const x = B.normaliseer({ v: 1, bedrijf: { v: 1, machinepark: { machines: [{ uid: 'x', type: 'trekker-klein', erf: PC.START_ERF, brandstof: 9e9, slijtage: -50, bezit: 'gestolen' }] } } });
   const mm = x.bedrijf.machinepark.machines[0];
   assert.ok(mm.bezit === 'gekocht' && mm.slijtage === 0 && mm.brandstof <= 600);
+});
+
+t('de balenpers is niet te koop en niet te huur, met de reden (audit 0.70: hij deed niets)', () => {
+  const bd = nieuw().bedrijf;
+  for (const r of [M.koopUitCatalogus(bd, 'balenpers', PC.START_ERF, 1e6), M.huurUitCatalogus(bd, 'balenpers', PC.START_ERF, 0, 1e6)]) { assert.equal(r.ok, false); assert.match(r.reden, /balenpers is nog niet te koop/); }
+  assert.ok(!bd.machinepark.werktuigen.some((m) => m.type === 'balenpers'));
 });
 
 console.log(`machines_test: ${n - fails}/${n}`);

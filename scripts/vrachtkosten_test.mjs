@@ -122,7 +122,7 @@ ok(/Math\.abs\(v\.speed\) >= STIL_SPEED/.test(src), 'de bijrijder kan nog steeds
 ok(!/Math\.random\(/.test(src), 'de kosten en het contract hangen niet van Math.random af');
 
 ok(/eigenTruckHook\.haal = \(world, x, y, angle\) => eigenVrachtTruckBij/.test(ov), 'de garage vult de truckhaak');
-ok(/isVrachtTruck\(o\.spec\.model\)/.test(ov), 'de garage kiest alleen een echte truck');
+ok(/isVrachtTruck\((o\.)?spec\.model\)/.test(ov), 'de garage kiest alleen een echte truck');
 ok(/spawnOwnedEntry\(world, e\.entry, x, y, angle\)/.test(ov), 'een truck uit de garage wordt voor de rit neergezet');
 ok(/parkAt\(world, e\.v, \{ x, y, angle \}\)/.test(ov), 'een truck die er al staat schuift naar het startpunt');
 ok(/if \(!c\.ownVehicle\) \{ releaseVehicle\(world, c\.vehicle\); leftover = c\.vehicle; \}/.test(sj), 'de eigen truck wordt na de dienst niet opgeruimd');

@@ -57,5 +57,18 @@ check('combo multiplier is capped', (() => { const st = C.createCarillon('broede
   check('the tower of the city map stands where the rules say', !!tower && tower.pts.some((p) => Math.hypot(p[0] - C.TOWER.x, p[1] - C.TOWER.y) < 14));
 }
 
+// #1460: een ronde zonder aanslag telt niet mee (record, carillonTunes, carillon_klaar, gebieden)
+{
+  const st = C.createCarillon(C.TUNES[0].id);
+  for (let i = 0; i < 4000 && st.phase === 'run'; i++) C.stepCarillon(st, [], 0.05);
+  check('stil laten aflopen: geen medaille en telt niet', st.phase === 'done' && C.carillonMedal(st) === 0 && !C.carillonTelt(st, 0));
+  const goed = C.createCarillon(C.TUNES[0].id);
+  for (const nn of goed.notes) { goed.t = nn.t; C.strike(goed, nn.bell); }
+  check('alles geraakt telt wel', C.carillonTelt(goed, C.carillonMedal(goed)));
+  check('een medaille telt altijd', C.carillonTelt(st, 1));
+  const src = fs.readFileSync(new URL('../game/js/carillon.js', import.meta.url), 'utf8');
+  check('carillon.js telt alleen met carillonTelt', /const telt = carillonTelt\(s, medal\)/.test(src) && /if \(telt\) \{\s*recordStat\(w, 'carillonTunes'\)/.test(src));
+}
+
 console.log(bad ? `${bad} of ${n} checks failed` : `carillon_test: ${n} checks ok`);
 process.exit(bad ? 1 : 0);

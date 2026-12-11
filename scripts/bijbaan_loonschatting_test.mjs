@@ -20,7 +20,7 @@ const SCENARIOS = {
   strandpost: { laag: { answered: 1, missed: 1 }, hoog: { answered: 2, missed: 0 } },
   schoolrit: { laag: { at: 3, points: 0 }, hoog: { at: 3, points: 10 } },
   melkrit: { laag: { delivered: true, litres: 4500, temp: 11 }, hoog: { delivered: true, litres: 4500, temp: 4 } },
-  brugdienst: { laag: { passed: 2, complaints: 3, wait: 99 }, hoog: { passed: 6, complaints: 0, wait: 0 } },
+  brugdienst: { laag: { passed: 2, complaints: 3, wait: 99 }, hoog: { passed: 12, complaints: 0, wait: 0 } }, // een goede dienst: 9 tot 12 schepen (kwaliteitsronde 0.70)
 };
 
 t('elke van de tien banen heeft een schatting en geen enkele is het algemene 25-60', () => {

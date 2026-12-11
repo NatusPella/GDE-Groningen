@@ -28,6 +28,7 @@ const HUIS_AFSTAND = 12;     // m tussen twee brievenbussen langs de straat (min
 const rnd = () => Math.random();
 
 function windSnelheid(world, p = hoofdspeler(world)) {
+  if (Number.isFinite(p.snelheid)) return Math.abs(p.snelheid); // a helper's throw: his own speed (coopbijbaan.js snelheidVan)
   return p.inVehicle ? Math.abs(p.inVehicle.speed || 0) : Math.hypot(p.vx || 0, p.vy || 0);
 }
 
@@ -197,7 +198,7 @@ export default {
     d.phase = 'naarwijk';
     d.container = null;
     d.vijver = false;
-    d.worpen = { bus: 0, mat: 0, gemist: 0 };
+    d.worpen = { bus: 0, mat: 0, gemist: 0, opnieuw: 0 };
     d.lui = false;
     d.huizen = [];
     d.straat = '';
@@ -286,7 +287,7 @@ export default {
   helperActie(c, h) {
     const d = c.data;
     if (!d.huizen || !d.huizen.length || d.phase !== 'bezorgen') return false;
-    const p = { x: h.x, y: h.y, vx: 0, vy: 0 };
+    const p = { x: h.x, y: h.y, vx: 0, vy: 0, snelheid: Number.isFinite(h.snelheid) ? h.snelheid : 0 };
     const doel = nieuwsteDoel(c, p);
     if (!doel) return false;
     if (doel.soort === 'container') gooiStapel(c, p);
@@ -314,6 +315,11 @@ export default {
       // alles ligt: de ronde is klaar zodra de laatste worp geland is
       const open = d.huizen.filter((h) => !h.status);
       if (!open.length && !d.flying.length) klaar(c);
+      else if (d.stapel <= 0 && !d.flying.length) { // de stapel is op (ook de reserve): wat nog open is, blijft gemist
+        for (const h of open) { h.status = 'gemist'; d.worpen.gemist += 1; }
+        c.msg(R.GEEN_STAPEL, 3);
+        klaar(c);
+      }
     }
   },
 
@@ -429,6 +435,15 @@ function stapelBeelden(c, dt) {
     f.mesh.rotation.set(0, rnd() * Math.PI, 0);
     f.mesh.position.set(f.naar.x, groundAt(map, f.naar.x, f.naar.y) + 0.07, f.naar.y);
     if (f.uitkomst === 'bus') { c.removeMesh(f.mesh); haakFx(c.world, 'brievenbus_klep', f.naar.x, f.naar.y); } else d.mesh.push(f.mesh);
+    if (f.uitkomst === 'gemist' && R.naMis(d.stapel) === 'opnieuw') {
+      // kwaliteitsronde 0.70: met een reservekrant op de stapel mag deze brievenbus nog een keer
+      f.huis.status = null;
+      d.worpen.opnieuw += 1;
+      const pop = worpPop('gemist');
+      if (!c.owner) simHudPop(pop.tekst, pop.geluid);
+      c.msg(`${pick(R.MIS_LINES)} ${R.NOG_EEN_KEER}`, 2.4);
+      continue;
+    }
     f.huis.status = f.uitkomst;
     d.worpen[f.uitkomst] += 1;
     if (f.uitkomst === 'bus' && f.huis.mesh && f.huis.mesh.userData.vlag) f.huis.mesh.userData.vlag.visible = true;
@@ -444,9 +459,9 @@ function stapelInContainer(c) {
   for (const h of open) h.status = 'container';
   d.stapel = 0;
   c.msg(pick(R.VIJVER_KLAAR), 3.4);
-  const { base, tip } = R.luiLoon(d.huizen.length);
+  const { base, tip } = R.luiLoon(d.huizen.length, d.worpen); // what was thrown already pays its own rate
   d.phase = 'klaar';
-  c.complete({ base, tip, text: 'De stapel in de container.', flawless: false });
+  c.complete({ base, tip, text: 'De stapel in de container.', flawless: false, reeks: false }); // a container round does not count for "Elke bus raak"
 }
 
 function klaar(c) {

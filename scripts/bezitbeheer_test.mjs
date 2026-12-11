@@ -46,5 +46,13 @@ t('verkopen via het pand levert 75%', () => {
   assert.ok(r.ok && r.refund > 0);
   assert.equal(M.ownerOf(111).mine, false);
 });
+t('een pand kopen en verkopen staat in het kasboek: aankoop als kosten, verkoop als kasstroom, geen omzet (audit bezit 0.70)', () => {
+  const b = BL.getBoerderij(), jaar = () => b.boek.jaren[Object.keys(b.boek.jaren).map(Number).sort((x, y) => y - x)[0]] || { omzet: 0, kosten: 0, posten: {} };
+  const voor = { ...jaar(), posten: { ...jaar().posten } };
+  const k = L.koopPand(w, 111); assert.ok(k.ok);
+  assert.equal((jaar().posten.aankoop || 0) - (voor.posten.aankoop || 0), k.cost);
+  const v = L.verkoopPand(w, 111); assert.ok(v.ok);
+  assert.equal(jaar().omzet, voor.omzet); assert.equal((jaar().verkocht || 0) - (voor.verkocht || 0), v.refund);
+});
 console.log(`bezitbeheer_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

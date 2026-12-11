@@ -32,6 +32,10 @@ const KEY = KEYS.achievements;
 const WRITE_DELAY_MS = 2500;
 const TOAST_S = 4.2;
 export const EIERBAL_TOTAL = 30;
+// #1460: de mensen uit het verhaal die je kunt ontmoeten (characters.js CHARACTERS zonder de twee hoofdpersonen, die je altijd kent).
+// Een constante en geen import: characters.js leest de prestaties al (hasUnique), dus een import terug zou een kringloop zijn;
+// scripts/prestaties_test.mjs houdt het getal gelijk aan de lijst.
+export const PERSONAGES_TOTAL = 24;
 // De buurten van de stad (stad.json meta.neighbourhoodPoints): één bron voor de prestatie en
 // de teller in Prestaties, zodat het cijfer niet stil gaat liegen als de kaart groeit.
 export const WIJKEN_TOTAL = 66;
@@ -81,12 +85,20 @@ MISSION_GOALS.forEach((g, i) => {
   if (isRetiredMission(i)) for (let k = before; k < mdefs.length; k++) mdefs[k].retired = true;
 });
 
+// #1460: the medal missions the story still plays (MISSION_GOALS minus the retired ones). The "alle ..." goals count these and
+// their text and goal follow from this list, so they never say "acht" again while five of the eight are retired.
+export const LIVE_MEDAL_MISSIONS = MISSION_GOALS.map((g, i) => i).filter((i) => !isRetiredMission(i));
+const COUNT_WORDS = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
+const liveN = LIVE_MEDAL_MISSIONS.length;
+const liveWord = COUNT_WORDS[liveN] || String(liveN);
+
 export const ACHIEVEMENTS = [
   ...mdefs,
-  { id: 'alle_missies', cat: 'missies', title: 'Grunn is van jou', desc: 'Klaar alle acht missies', count: 'missionsDone', goal: 8 },
-  { id: 'alle_zilver', cat: 'missies', title: 'Zilveren Stadjer', desc: 'Minstens zilver op elke missie', count: 'silverPlus', goal: 8 },
-  { id: 'alle_goud', cat: 'missies', title: 'Gouden Eierbal', desc: 'Goud op alle acht missies', count: 'goldCount', goal: 8 },
-  { id: 'alle_uitdagend', cat: 'missies', title: 'Geen genade', desc: 'Speel alle acht missies uit op het niveau Uitdagend', count: 'uitdagendKlaar', goal: 8 }, // #1169
+  // de naam "Grunn is van jou" is van het laatste bord (prestige.js); deze prestatie heet anders (#1460)
+  { id: 'alle_missies', cat: 'missies', title: 'Medaillejager', desc: `Klaar alle ${liveWord} de missies met een medaille`, count: 'missionsDone', goal: liveN },
+  { id: 'alle_zilver', cat: 'missies', title: 'Zilveren Stadjer', desc: `Minstens zilver op alle ${liveWord} de missies met een medaille`, count: 'silverPlus', goal: liveN },
+  { id: 'alle_goud', cat: 'missies', title: 'Gouden Eierbal', desc: `Goud op alle ${liveWord} de missies met een medaille`, count: 'goldCount', goal: liveN },
+  { id: 'alle_uitdagend', cat: 'missies', title: 'Geen genade', desc: `Speel alle ${liveWord} de missies met een medaille uit op het niveau Uitdagend`, count: 'uitdagendKlaar', goal: liveN }, // #1169
 
   { id: 'snel_100', cat: 'rijden', title: 'Honderd op de teller', desc: 'Rij 100 km/u', stat: 'topSpeed', goal: 100, unit: 'km/u' },
   { id: 'snel_140', cat: 'rijden', title: 'Harder dan de flitspaal kan tellen', desc: 'Rij 140 km/u', stat: 'topSpeed', goal: 140, unit: 'km/u' },
@@ -108,6 +120,7 @@ export const ACHIEVEMENTS = [
   { id: 'lopen_5', cat: 'tevoet', title: 'Wandelen op de Diepenring', desc: 'Loop in totaal 5 km', stat: 'walked', goal: 5000, unit: 'm' },
   { id: 'zwemmen', cat: 'tevoet', title: 'Kanaalzwemmer', desc: 'Zwem in totaal 250 meter', stat: 'swum', goal: 250, unit: 'm' },
   { id: 'kade_klim', cat: 'tevoet', title: 'Kadeklimmer', desc: 'Klim uit de Diepenring de kade op' },
+  { id: 'zelfverdediging', cat: 'tevoet', title: 'Zelfverdediging', desc: 'Win een ruzie op straat zonder dat er iemand doodgaat' },
 
   { id: 'ster_3', cat: 'politie', title: 'Bekend bij de politie', desc: 'Haal drie sterren', stat: 'maxWanted', goal: 3 },
   { id: 'ster_5', cat: 'politie', title: 'Heel Grunn zoekt je', desc: 'Haal vijf sterren', stat: 'maxWanted', goal: 5 },
@@ -125,7 +138,7 @@ export const ACHIEVEMENTS = [
   { id: 'landmarks', cat: 'verkennen', title: 'Toerist in eigen stad', desc: 'Bezoek 14 bezienswaardigheden in en om de stad', set: 'landmarks', goal: 14 },
   { id: 'kaart_25', cat: 'verkennen', title: 'Kaartlezer', desc: 'Bezoek een kwart van alle buurten van de provincie', stat: 'kaartVerkend', goal: 25, unit: '%' },
   { id: 'kaart_50', cat: 'verkennen', title: 'Halve kaart gezien', desc: 'Bezoek de helft van alle buurten van de provincie', stat: 'kaartVerkend', goal: 50, unit: '%' },
-  { id: 'kaart_alle', cat: 'verkennen', title: 'De hele kaart verkend', desc: 'Bezoek elke buurt van de provincie, tot in de uiterste hoek', stat: 'kaartVerkend', goal: 100, unit: '%' },
+  { id: 'kaart_alle', cat: 'verkennen', title: 'De hele kaart verkend', desc: 'Bezoek elk deelgebied van de provincie, tot in de uiterste hoek', stat: 'kaartVerkend', goal: 100, unit: '%' },
   { id: 'gebied_buurt', cat: 'verkennen', title: 'Deelgebied-held', desc: 'Verover een deelgebied: doe alles wat er te doen is (Veroverd, op de kaart)', stat: 'gebied_buurt', goal: 1 },
   { id: 'gebied_wijk', cat: 'verkennen', title: 'Wijkheld', desc: 'Verover een hele wijk', stat: 'gebied_wijk', goal: 1 },
   { id: 'gebied_wijk_5', cat: 'verkennen', title: 'Wijk voor wijk', desc: 'Verover vijf wijken', stat: 'gebied_wijk', goal: 5 },
@@ -158,6 +171,8 @@ export const ACHIEVEMENTS = [
   { id: 'kart_klaar', cat: 'verkennen', title: 'Ronde na ronde', desc: 'Rij drie ronden op de kartbaan in Ulrum' },
   { id: 'kart_goud', cat: 'verkennen', title: 'Eerst over de streep', desc: 'Win de race op de kartbaan', medal: true },
   { id: 'kart_snel', cat: 'verkennen', title: 'Snelle ronde', desc: 'Rijd een ronde van 31,5 seconden of sneller' },
+  { id: 'ringrace_klaar', cat: 'verkennen', title: 'Rondje ringweg', desc: 'Rij de ringrace uit tot de finish' },
+  { id: 'ringrace_goud', cat: 'verkennen', title: 'Koning van de ring', desc: 'Win de ringrace', medal: true },
   { id: 'zwem_klaar', cat: 'verkennen', title: 'Baantjes trekken', desc: 'Zwem honderd meter in Zwembad Het Natte Papier' },
   { id: 'zwem_goud', cat: 'verkennen', title: 'Snelste van het bad', desc: 'Haal goud in het zwembad', medal: true },
   { id: 'zwem_keer', cat: 'verkennen', title: 'Keerpunt als een profi', desc: 'Draai drie keer perfect om aan de muur' },
@@ -240,6 +255,10 @@ export const ACHIEVEMENTS = [
   { id: 'storm', cat: 'spoor', title: 'Code Rood', desc: 'Rij een halve minuut door een storm' },
   { id: 'onweer', cat: 'spoor', title: 'Donder en bliksem', desc: 'Maak een onweersbui mee' },
 
+  // #1460: Verhaal > Personages had geen doel; het ontmoeten (characters.js noteSpoken) telt de verzameling 'personages'
+  { id: 'personages_half', cat: 'sociaal', title: 'Bekende gezichten', desc: `Ontmoet ${Math.ceil(PERSONAGES_TOTAL / 2)} mensen uit het verhaal`, set: 'personages', goal: Math.ceil(PERSONAGES_TOTAL / 2) },
+  // niet "alle": of elk van de 24 in één spel iets tegen je zegt, is nog niet nagelopen (Hilly, Hilje en Boer Roelf staan niet in script.json)
+  { id: 'personages_20', cat: 'sociaal', title: 'Half Grunn kent je', desc: 'Ontmoet 20 mensen uit het verhaal', set: 'personages', goal: Math.min(20, PERSONAGES_TOTAL) },
   { id: 'kusje_1', cat: 'sociaal', title: 'Moi schat', desc: 'Geef Tammo of Tessa een kusje', stat: 'kisses', goal: 1, hidden: true },
   { id: 'kusje_25', cat: 'sociaal', title: 'Tortelduifjes', desc: 'Geef 25 kusjes', stat: 'kisses', goal: 25, hidden: true },
   { id: 'horeca_5', cat: 'sociaal', title: 'Kroegtijger', desc: 'Eet of drink iets bij 5 verschillende zaken', set: 'horeca', goal: 5 },
@@ -513,13 +532,15 @@ function bestPerMission() {
 }
 
 function derived(key) {
-  if (key === 'missionsDone') return MISSION_GOALS.filter((g, i) => life.unlocked[`m${i + 1}_klaar`]).length;
+  // #1460: alleen de missies met een medaille die het verhaal nog speelt (LIVE_MEDAL_MISSIONS); een gepensioneerde telt niet mee
+  if (key === 'missionsDone') return LIVE_MEDAL_MISSIONS.filter((i) => life.unlocked[`m${i + 1}_klaar`]).length;
   // een missie telt één keer, met zijn beste medaille, niet één keer per stand
-  const recs = Object.values(bestPerMission());
+  const best = bestPerMission();
+  const recs = LIVE_MEDAL_MISSIONS.map((i) => best[i] || 0);
   if (key === 'silverPlus') return recs.filter((m) => m >= 2).length;
   if (key === 'goldCount') return recs.filter((m) => m >= 3).length;
   // #1169: een missie telt als uitgespeeld op Uitdagend zodra hij op dat niveau is afgerond (het record van die stand heeft een run)
-  if (key === 'uitdagendKlaar') return Object.values(life.missionModes.uitdagend || {}).filter((r) => r && (r.runs | 0) >= 1).length;
+  if (key === 'uitdagendKlaar') { const u = life.missionModes.uitdagend || {}; return LIVE_MEDAL_MISSIONS.filter((i) => u[i] && (u[i].runs | 0) >= 1).length; }
   return 0;
 }
 

@@ -86,11 +86,13 @@ t('standplaatsen kopen pas na wagen:stek; overnemen van Us Mem en de wagen zelf 
   nieuw(...upTo(8));
   assert.notEqual(SL.acquireRivalSpot(w, usmem).why, 'verhaal');
 });
-t('medewerkers-wagens na wagen:team; een tweede wagen pas na wagen:keten', () => {
+t('medewerkers-wagens na wagen:team én wagen:standplaats; een tweede wagen pas na wagen:keten', () => {
   reset(); nieuw('wagen:menu', 'wagen:stek'); const w = wereld();
   assert.equal(SL.koopVergunning(w, 'dorp').ok, true);
   let r = SL.koopVloot(w, 'dorp'); assert.equal(r.ok, false); assert.equal(r.why, 'verhaal'); assert.ok(r.text.length > 20);
   nieuw('wagen:menu', 'wagen:stek', 'wagen:team');
+  r = SL.koopVloot(w, 'dorp'); assert.equal(r.why, 'verhaal', 'M20 zonder M26: je eigen wagen staat nog nergens (audit bezit 0.70)');
+  nieuw('wagen:menu', 'wagen:stek', 'wagen:team', 'wagen:standplaats');
   r = SL.koopVloot(w, 'dorp'); assert.equal(r.ok, true, r.text);
   assert.equal(SL.koopVergunning(w, 'park').ok, true);
   r = SL.koopVloot(w, 'park'); assert.equal(r.why, 'verhaal'); assert.match(r.text, /tweede wagen/);

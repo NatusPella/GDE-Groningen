@@ -2,7 +2,7 @@
 //   node scripts/sidejobbeats_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { BIJBAAN_BEATS, BEAT_LIJNEN, openingVan, klantPraatje, reeksMelding, reeksTekst, reeksBonusPct, eindregel, alleBeatRegels } from '../game/js/sidejobbeats.js';
+import { BIJBAAN_BEATS, BEAT_LIJNEN, openingVan, klantPraatje, reeksMelding, reeksTekst, reeksBonusPct, eindregel, alleBeatRegels, loonOpbouw } from '../game/js/sidejobbeats.js';
 
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); console.log('ok  ', naam); } catch (e) { fails++; process.exitCode = 1; console.log('FAIL', naam, '\n    ' + (e.message || e)); } };
@@ -39,6 +39,16 @@ t('de reeksbonus is dezelfde 6% per klus als in sidejobs.js, maximaal 10 klussen
   assert.equal(reeksBonusPct(25), 60);
   const bron = fs.readFileSync(new URL('../game/js/sidejobs.js', import.meta.url), 'utf8');
   assert.match(bron, /1 \+ 0\.06 \* Math\.min\(c\.streak, 10\)/, 'het loon gebruikt nog dezelfde reeksformule');
+});
+t('de bon toont de opbouw van het loon: klus, niveau, reeksbonus en vak (kwaliteitsronde 0.70, #1460)', () => {
+  assert.equal(loonOpbouw({ klus: 45, niveau: 1, reeks: 1, vak: 1, extra: 1 }), 'klus €45', 'zonder bonus alleen de klus');
+  assert.equal(loonOpbouw({ klus: 45, niveau: 1.3, reeks: 1.24, vak: 1.1, extra: 1 }), 'klus €45 · niveau +30% · reeksbonus +24% · vak +10%');
+  assert.equal(loonOpbouw({ klus: 44.6, niveau: 1, reeks: 1, vak: 0.75, extra: 1.2 }), 'klus €45 · vak -25% · extra +20%', 'een vroeg begonnen vak betaalt minder');
+  assert.equal(loonOpbouw({}), 'klus €0');
+  const bron = fs.readFileSync(new URL('../game/js/sidejobs.js', import.meta.url), 'utf8');
+  assert.match(bron, /const fac = loonFactoren\(c\), zonderVak = basisFor\(c, base\);/, 'de opbouw komt uit dezelfde factoren als het loon');
+  assert.ok(bron.indexOf('const opbouw = loonOpbouw(') < bron.indexOf('c.streak++;'), 'de reeksbonus van deze ronde, niet van de volgende');
+  assert.match(bron, /volgende \$\{reeksTekst\(c\.streak\)\}/, 'de reeks aan het eind is die van de volgende klus');
 });
 t('mijlpalen komen op 3, 5, 8 en 10 en zeggen wat de volgende klus betaalt', () => {
   assert.equal(reeksMelding(2), null);

@@ -135,7 +135,7 @@ t('kiesWijk: binnen bereik, dichtbij uitgesloten, met en zonder vijver, uitzonde
 });
 
 t('de teksten: Nederlands, verzonnen, vriendelijk voor het water', () => {
-  const alles = [R.KRANTEN, R.FOLDERS, R.VIJVER_VOORAF, R.VIJVER_KLAAR, R.BUS_LINES, R.MAT_LINES, R.MIS_LINES, R.TE_VER, R.KLAAR_NETJES, [R.GEEN_STAPEL, R.OPDRACHTGEVER, R.BAAS]].flat();
+  const alles = [R.KRANTEN, R.FOLDERS, R.VIJVER_VOORAF, R.VIJVER_KLAAR, R.BUS_LINES, R.MAT_LINES, R.MIS_LINES, R.TE_VER, R.KLAAR_NETJES, [R.GEEN_STAPEL, R.NOG_EEN_KEER, R.OPDRACHTGEVER, R.BAAS]].flat();
   assert.ok(alles.length >= 30, 'genoeg teksten ' + alles.length);
   for (const x of alles) assert.ok(typeof x === 'string' && x.length > 6 && x === x.trim(), 'tekst: ' + x);
   const tekst = alles.join(' ');
@@ -160,8 +160,43 @@ t('de baan is overal aangemeld: SIDE_JOBS, Bezorgen, pictogram, prestatie, prijs
   assert.match(job, /id: 'krantenwijk'/); assert.match(job, /glyph: 'krant'/);
   for (const haak of ['anchor(map)', 'start(c)', 'round(c)', 'update(dt, c)', 'view(c)', 'stop(c)', 'interact(c)', 'prompt(c)', 'timeout(c)']) assert.ok(job.includes(haak), 'de baan heeft ' + haak);
   assert.match(job, /needsVehicle: \(\) => false/, 'lopend kan ook');
-  assert.match(job, /c\.complete\(\{ base, tip, text: 'De stapel in de container\.', flawless: false \}\)/, 'de container betaalt maar telt niet als foutloos');
+  assert.match(job, /c\.complete\(\{ base, tip, text: 'De stapel in de container\.', flawless: false, reeks: false \}\)/, 'de container betaalt maar telt niet als foutloos en niet voor de reeks');
+  assert.match(job, /R\.luiLoon\(d\.huizen\.length, d\.worpen\)/, 'de container betaalt wat al raak was');
+  assert.match(job, /R\.naMis\(d\.stapel\) === 'opnieuw'/, 'een misser mag opnieuw met een reservekrant');
+  assert.match(job, /c\.msg\(R\.GEEN_STAPEL/, 'een lege stapel sluit de ronde af');
+  assert.match(job, /snelheid: Number\.isFinite\(h\.snelheid\)/, 'de worp van een helper krijgt zijn snelheid');
   assert.doesNotMatch(job, /isInWater\([^)]*\)\s*\)\s*\{[^}]*stapel/s, 'de stapel gaat nooit het water in');
+});
+
+t('kwaliteitsronde 0.70: een misser mag opnieuw zolang er reserve is; de fooi is voor alles in één keer raak', () => {
+  assert.equal(R.naMis(3), 'opnieuw'); assert.equal(R.naMis(1), 'opnieuw'); assert.equal(R.naMis(0), 'gemist');
+  const schoon = R.rondeLoon({ bus: 5 }), overgedaan = R.rondeLoon({ bus: 5, opnieuw: 1 });
+  assert.equal(overgedaan.base, schoon.base, 'een overgedane worp betaalt het raak-loon');
+  assert.ok(schoon.tip > 0 && overgedaan.tip === 0, 'maar geen fooi');
+  assert.equal(overgedaan.perfect, false); assert.equal(overgedaan.schoon, true, 'en is wel zonder misser bezorgd');
+  assert.equal(R.stapelGrootte(5) - 5, 3, 'drie reservekranten');
+});
+
+t('kwaliteitsronde 0.70: de container betaalt wat al raak was; eerst gooien loont', () => {
+  for (const huizen of [4, 5, 6, 8]) {
+    assert.equal(R.luiLoon(huizen, {}).base, R.luiLoon(huizen).base, 'zonder worpen het oude bedrag');
+    const eerst = R.luiLoon(huizen, { bus: 2 }).base, meteen = R.luiLoon(huizen).base;
+    assert.ok(eerst > meteen, `${huizen} huizen: twee raak en dan dumpen (${eerst}) betaalt meer dan meteen dumpen (${meteen})`);
+    const netjes = R.rondeLoon({ bus: huizen }).base;
+    assert.ok(R.luiLoon(huizen, { bus: huizen - 1 }).base <= netjes + R.RONDE_VAST, 'nooit veel meer dan een nette ronde');
+    assert.equal(R.luiLoon(huizen, { bus: huizen }).tip, 0, 'geen fooi');
+  }
+});
+
+const { snelheidVan } = await import('../game/js/coopbijbaan.js');
+t('kwaliteitsronde 0.70: een gast gooit met zijn eigen snelheid (coopbijbaan.js snelheidVan)', () => {
+  assert.equal(snelheidVan({ inVeh: { speed: -7 } }), 7, 'op de fiets: de snelheid van de fiets');
+  assert.equal(snelheidVan({ vx: 3, vy: 4 }), 5, 'te voet: zijn eigen tempo');
+  assert.equal(snelheidVan(null), 0); assert.equal(snelheidVan({ inVeh: { speed: NaN } }), 0);
+  assert.ok(R.worpSpreiding(10, snelheidVan({ inVeh: { speed: 8 } })) > R.worpSpreiding(10, 0), 'een worp vanaf een rijdende fiets is minder zuiver');
+  const cb = bron('coopbijbaan.js'), sj = bron('sidejobs.js');
+  assert.match(cb, /acties\.helperActie\(van, p\.x, p\.y, st\.owner \| 0, snelheidVan\(l\)\)/, 'de host geeft de snelheid van de gast mee');
+  assert.match(sj, /c\.job\.helperActie\(c, \{ slot, x, y, snelheid:/, 'en de baan krijgt hem');
 });
 
 console.log(`krantenrules_test: ${n} blokken ok`);

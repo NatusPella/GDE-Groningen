@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 // The Muurkroket: a snack vending machine in the wall at the snack bars and
 // the stations (an invented brand). E puts a few euros in and out comes an
@@ -63,7 +64,7 @@ export function machinePrompt(world) {
   const wait = world.time < readyAt;
   return {
     id: 'muurkroket-' + Math.round(m.x) + ',' + Math.round(m.y), x: m.x, y: m.y, h: 1.6, key: 'E', label: 'Muurkroket',
-    sub: broke ? `Te weinig geld (€${MACHINE_PRICE})` : wait ? 'De automaat is nog aan het rammelen' : `€${MACHINE_PRICE}: eierbal, kroket of frikandel`,
+    sub: broke ? `Te weinig geld (€${MACHINE_PRICE})` : wait ? 'Hij rammelt nog even' : `€${MACHINE_PRICE}: eierbal, kroket of frikandel`,
     ring: true, dim: broke || wait,
   };
 }
@@ -78,6 +79,7 @@ export function useMachine(world, rng = Math.random) {
     return true;
   }
   readyAt = world.time + PAUSE_S;
+  noteMoney('Eten en drinken');
   world.money -= MACHINE_PRICE;
   const [id, name] = ITEMS[Math.floor(rng() * ITEMS.length)];
   // vol: de snack gaat mee in de voorraad (Spullen > Eten), net als aan de toonbank (shops.js foodItem); anders was het geld weg zonder iets

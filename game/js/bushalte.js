@@ -177,7 +177,7 @@ function menuVoor(world, h) {
   return {
     type: 'station', icon: shopIconUrl('station', 92), color: accentVan('lijn') || KLEUR,
     name: `Halte ${h.naam}`,
-    tagline: 'Pak een bus die hier niet komt, of ga zelf achter het stuur.',
+    tagline: 'Rij zelf een busdienst vanaf deze halte. Meerijden: kies een plek op de kaart en dan Reis erheen.', // #1460: de oude tekst beloofde meerijden met een bus die hier niet komt; dat heeft de halte niet
     sections() {
       return [{
         title: 'Een busdienst rijden',

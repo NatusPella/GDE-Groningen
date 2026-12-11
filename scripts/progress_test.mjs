@@ -3,7 +3,7 @@
 // hervatten). Het rekenwerk in progress.js is puur; de bedrading staat in de bronchecks.
 //   node scripts/progress_test.mjs
 import fs from 'node:fs';
-import { combineProgress, storyCounts, saveProgress, progressText, PROGRESS_PARTS, progressPartText, tilesShownElsewhere, splitProgress } from '../game/js/progress.js';
+import { collectedCounts, combineProgress, storyCounts, saveProgress, progressText, PROGRESS_PARTS, progressPartText, tilesShownElsewhere, splitProgress } from '../game/js/progress.js';
 
 const lees = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
 let n = 0, bad = 0;
@@ -11,7 +11,9 @@ const ok = (c, naam, extra = '') => { n++; if (!c) { bad++; console.log('FAIL', 
 const near = (a, b, m = 0.5) => Math.abs(a - b) <= m;
 
 // --- de gewichten ------------------------------------------------------------
-ok(PROGRESS_PARTS.length === 4, 'vier onderdelen: verhaal, prestaties, kaart en gebieden');
+ok(PROGRESS_PARTS.length === 5 && PROGRESS_PARTS[4][0] === 'verzameld', 'vijf onderdelen: verhaal, prestaties, kaart, gebieden en verzameld (#1460)');
+ok(JSON.stringify(collectedCounts([{ done: 3, total: 30 }, { done: 40, total: 24 }, { done: 1, total: 0 }, null])) === JSON.stringify({ done: 27, total: 54 }), 'verzameld: de som van de verzamelingen, geklemd, zonder lege');
+ok(/uit\.verzameld = collectedCounts\(/.test(lees('progresslive.js')) && /herkenningspunten/.test(lees('progresslive.js')), 'progresslive telt eierballen, vondsten en het album');
 ok(PROGRESS_PARTS.reduce((s, p) => s + p[2], 0) === 100, 'de gewichten tellen op tot 100');
 
 // --- combineProgress: puur ---------------------------------------------------
@@ -21,8 +23,8 @@ ok(leeg.pct === 0 && leeg.parts.length === 0, 'zonder tellingen is de voortgang 
 const half = combineProgress({ verhaal: { done: 5, total: 10 }, prestaties: { done: 2, total: 4 }, kaart: { done: 1, total: 2 }, gebieden: { done: 0, total: 4 } });
 ok(half.parts.length === 4, 'alle vier de onderdelen doen mee', half.parts.map((p) => p.id).join());
 ok(half.parts.every((p) => p.pct >= 0 && p.pct <= 100), 'elk onderdeel blijft tussen 0 en 100');
-// 50*40 + 50*25 + 50*20 + 0*15 = 4250 / 100 = 42,5 -> 43
-ok(half.pct === 43, 'het gewogen gemiddelde van de vier onderdelen', half.pct);
+// 50*40 + 50*20 + 50*15 + 0*15 = 3750 / 90 (verzameld ontbreekt: de rest verdeelt het gewicht) = 41,7 -> 42
+ok(half.pct === 42, 'het gewogen gemiddelde van de vier onderdelen', half.pct);
 ok(near(half.parts[3].pct, 0, 0.01) && near(half.parts[0].pct, 50, 0.01), 'elk onderdeel houdt zijn eigen percentage');
 
 const alleen = combineProgress({ verhaal: { done: 1, total: 4 } });

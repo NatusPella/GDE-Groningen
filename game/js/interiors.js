@@ -32,7 +32,7 @@ import { crowdAt, phaseOf, presentAt } from './interiorcrowd.js';
 import { sightSpans, seenThrough } from './interiorsight.js';
 import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseSource } from './models3d_people.js';
 import { FAC } from './facilities.js';
-import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, homeLine, FITTING, HAIRCUT, CHURCH_CANDLE, TICKET_LINES, LEZEN, BOUGHT, TOO_POOR, NOT_FOR_SALE } from './interiortexts.js';
+import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, homeLine, FITTING, HAIRCUT, CHURCH_CANDLE, TICKET_LINES, LEZEN, BOUGHT, TOO_POOR, NOT_FOR_SALE, FULL } from './interiortexts.js';
 import { productFor, buyProduct, DESK_SUBS } from './interiorbuy.js';
 import { getShopsForRender, openShopFromInterior, setShopInteriorCheck, setShopEntrySource, openFittingRoom, openClothingCounter } from './shops.js';
 import { setHorecaInteriorCheck } from './horeca.js';
@@ -49,6 +49,7 @@ import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js'
 import { entryOfPlan, setCounterLookup, FIND_RADIUS_M } from './interior_counter_goal.js'; // waypoint naar de deur en binnen naar de balie
 import { doorCue, spillAt, CUE_R } from './interior_door_cue.js';
 import { buildDoorCue } from './interior_door_cue3d.js';
+import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 
 export const BUILD_R = 24, DROP_R = 34, MAX_LIVE = 2, NPC_R = 24, MAX_NPC = 8;
 const OPEN_TIME = 0.3, OPEN_ANGLE = 1.75, DOOR_REACH = 3.0;
@@ -596,8 +597,11 @@ function useSpot(w, hit) {
       noteMoney('Winkels');
       const r = buyProduct(w, prod);
       if (r.ok && s.id === 'bestellen' && w.audioEvents && w.audioEvents.length < 64) w.audioEvents.push({ kind: 'fx', name: 'horeca_hap', x: hit.x, y: hit.y });
-      if (!r.ok) say(w, TOO_POOR(prod.item, prod.price, w.money));
-      else { w.kassaKlik = true; counterSound(w, hit, plan); say(w, BOUGHT(prod.item, prod.price) + (r.healed ? ` +${Math.round(r.healed)} gezondheid` : '')); }
+      if (!r.ok) say(w, r.why === 'vol' ? FULL(prod.item) : TOO_POOR(prod.item, prod.price, w.money));
+      else {
+        if (r.drunk > 0) addDrunk(w, r.drunk); // #1460: een pilsje in de kroeg
+        w.kassaKlik = true; counterSound(w, hit, plan); say(w, BOUGHT(prod.item, prod.price) + (r.healed ? ` +${Math.round(r.healed)} gezondheid` : ''));
+      }
       return true;
     }
     case 'passen': {
@@ -624,7 +628,7 @@ function useSpot(w, hit) {
       if (dayCard) {
         noteMoney('Winkels');
         const r = buyProduct(w, dayCard);
-        if (!r.ok) say(w, TOO_POOR(dayCard.item, dayCard.price, w.money));
+        if (!r.ok) say(w, r.why === 'vol' ? FULL(dayCard.item) : TOO_POOR(dayCard.item, dayCard.price, w.money));
         else { w.kassaKlik = true; S.sfx(w, 'shop_buy_coins', hit.x, hit.y); say(w, BOUGHT(dayCard.item, dayCard.price) + (r.healed ? ` +${Math.round(r.healed)} gezondheid` : '')); }
         return true;
       }

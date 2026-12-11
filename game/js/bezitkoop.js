@@ -7,7 +7,7 @@ import { keyTextHtml } from './keycap.js';
 import { icoon } from './icons.js';
 import { euro } from './geldtekst.js';
 import { kaartSvg } from './bezitkaart.js';
-import { perceelRendement, pandRendement, perDagTekst, terugTekst } from './bezitrendement.js';
+import { perceelRendement, pandRendement, perDagTekst, terugTekst, terugDetail } from './bezitrendement.js';
 import { missReason } from './holdingcards.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
@@ -80,7 +80,7 @@ export function koopHtml({ items, sel = null, soort = 'alles', sort = 'terug', m
   const aanbod = gefilterd.filter((i) => Number.isFinite(i.x) && Number.isFinite(i.y)).map((i, n) => ({ id: i.key, shape: i.shape, x: i.x, y: i.y, statusId: 'aanbod', level: 'self', naam: i.naam, letter: String(n + 1) }));
   const kaart = `<div class="bz-mini bz-mini--breed">${kaartSvg([...vlakken, ...aanbod], { w: 540, h: 200, sel: huidig.key })}</div><div class="bz-legenda"><span><i class="bzk-i-eigen"></i>Van jou</span><span><i class="bzk-i-geel"></i>Te koop</span></div>`;
   const r = huidig.rend;
-  const opbrengst = r ? bon([[r.bron === 'verpacht' ? 'Verpacht levert (±)' : r.bron === 'huur' ? 'Huur (±)' : 'Per dag (±)', `${perDagTekst(r, euro).replace('± ', '').replace(' per dag', '')} per dag`, 'plus'], ['Terugverdiend in (±)', `${r.terug} dagen`]]) : '<p class="bz-hulp">Wat dit oplevert hangt van jou af; er is geen vaste schatting.</p>';
+  const opbrengst = r ? bon([[r.bron === 'verpacht' ? 'Verpacht levert (±)' : r.bron === 'huur' ? 'Huur (±)' : 'Per dag (±)', `${perDagTekst(r, euro).replace('± ', '').replace(' per dag', '')} per dag`, 'plus'], ['Terugverdiend in (±)', terugDetail(r)]]) + `<span class="bz-hulp">Een speldag is 24 minuten spelen.${r.bron === 'verpacht' ? ' Zelf bewerken levert meer op dan verpachten.' : ''}</span>` : '<p class="bz-hulp">Wat dit oplevert hangt van jou af; er is geen vaste schatting.</p>';
   const reden = missReason(money, huidig.price);
   const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(huidig.naam)}</h3><span class="bz-hulp">${esc(huidig.sub)}</span></div></div>${kaart}` +
     `<section class="bz-hero">${tussen('Wat kost het en wat levert het')}<div class="bz-raster2">${bon([['Prijs', euro(huidig.price)], ['Je geld nu', euro(money)], ['Je geld erna', euro(Math.max(0, money - huidig.price))]])}${opbrengst}</div>` +

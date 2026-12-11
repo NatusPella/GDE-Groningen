@@ -123,6 +123,10 @@ t('HUD-model: voortgang, snelheid in de band, diesel laag en wat nu', () => {
   assert.match(H.hudModel({ ...stand, taak: null, band: null, bezig: false, nodig: [], lading: null, laadMax: 0 }).nu, /Koppel een werktuig/);
   assert.equal(H.hudModel(null), null);
   assert.equal(H.hudModel({ taak: null, lading: { kg: 3200 }, snelheid: 3, band: null, diesel: 0.8, nodig: [] }).lading, 'Lading 3.200 kg');
+  // audit landbouw 0.70: de vruchtbaarheid bij het zaaien in de strook, en een andere grond is een andere vingerafdruk
+  const zaai = { ...stand, taak: 'zaaien', bezig: false, nodig: [], grond: 82 };
+  assert.match(H.hudModel(zaai).nu, /zaaien · grond 82%/); assert.ok(!/grond/.test(H.hudModel({ ...zaai, grond: null }).nu));
+  assert.notEqual(H.hudSig(zaai), H.hudSig({ ...zaai, grond: 90 }));
 });
 
 t('kaart: een veld van jou krijgt een kaartstijl en een statusicoon, aangeboden velden niet', () => {

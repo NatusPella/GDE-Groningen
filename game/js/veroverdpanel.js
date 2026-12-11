@@ -124,7 +124,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     // #1269: zonder gebieden (nog niet geladen) zijn "0 van 0"-tegels leeg gepraat: ze komen er niet
     const stats = `<div class="pm-stats vo-stats">` + (!s.totaal ? '' :
       `<span class="pm-stat" data-tone="accent"><b>${s.klaar}</b><span>van ${s.totaal} gebieden veroverd</span><span class="m-bar${s.klaar ? ' on' : ''}"><i data-bar="vo-gebieden" data-w="${s.pct}"></i></span></span>` +
-      `<span class="pm-stat"><b>${s.kaartGedaan}</b><span>van ${s.kaartTotaal} buurten op de kaart verkend (${s.kaartPct}%)</span><span class="m-bar${s.kaartGedaan ? ' on' : ''}"><i data-bar="vo-kaart" data-w="${s.kaartPct}"></i></span></span>`) +
+      `<span class="pm-stat"><b>${s.kaartGedaan}</b><span>van ${s.kaartTotaal} deelgebieden op de kaart verkend (${s.kaartPct}%)</span><span class="m-bar${s.kaartGedaan ? ' on' : ''}"><i data-bar="vo-kaart" data-w="${s.kaartPct}"></i></span></span>`) +
       (s.totaal || taken.length ? volgendeStats(taken) : '') + `</div>`;
     // #906: de eerstvolgende taken staan direct in beeld als kaarten, met per kaart één actie:
     // een doel op de kaart zetten. De gegevens komen uit volgendeTaken(), dezelfde bron als "Te doen".

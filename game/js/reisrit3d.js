@@ -23,6 +23,7 @@ import { klokSprongMag } from './coopgroep.js';
 import { refreshDayNight } from './daynight.js';
 import { padButtonIndex, playerPad } from './glyphs.js';
 import { getSettings, setSetting } from './settings.js';
+import { physicalKey } from './controls.js'; // #1460: de cameratoets volgt de herbinding, net als het toetsteken {C} in de balk
 import { roofAt } from './camerapath.js';
 import { treeBlocksPoint } from './greenery.js';
 import * as P from './ritpad.js';
@@ -212,6 +213,8 @@ function bouwBus(world, optie) {
       return { ...P.busRaamCamera(v, t, stand.v), cut: true };
     },
     halteTekst: (naam) => `Halte ${naam}`,
+    // #1460: de bus doet bij elke halte zijn deuren open (de rit vroeg erom, maar niemand zette deurPlek)
+    deurPlek: () => (v ? { x: v.x, y: v.y } : { x: 0, y: 0 }),
     einde(w) {
       wisVerborgen(weg);
       if (v) { const i = w.vehicles.indexOf(v); if (i >= 0) w.vehicles.splice(i, 1); }
@@ -307,7 +310,7 @@ function bouwHud(titel, bestemming) {
     + '<div class="rr3-lijn" style="font:800 16px var(--ds-font-zeef-kop);letter-spacing:0.12em;color:var(--ds-c-ink-bord)"></div>'
     + '<div class="rr3-rest" style="font:800 24px var(--ds-font-zeef-kop)"></div>'
     + '<div style="width:260px;height:12px;box-sizing:border-box;border:var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);border-radius:4px;overflow:hidden;background:var(--ds-c-ink-papier)"><div class="rr3-vul" style="height:100%;width:0;background:var(--ds-c-ink-geel)"></div></div>'
-    + '<span class="rr3-cam" style="font:14px var(--ds-font-zeef-tekst)"><span style="background:var(--ds-c-ink-inkt);color:var(--ds-c-ink-papier);border-radius:4px;padding:1px 8px;font:800 14px var(--ds-font-zeef-kop);margin-right:8px">C of Y</span>camera: <b class="rr3-camnaam"></b></span>'
+    + '<span class="rr3-cam" style="font:14px var(--ds-font-zeef-tekst)">{C}camera (Y op de controller): <b class="rr3-camnaam"></b></span>'
     + '<span class="rr3-hint" style="display:none;font:15px var(--ds-font-zeef-tekst)">{SPACE}overslaan (of tik op het scherm)</span></div>';
   el.querySelector('.rr3-lijn').textContent = String(titel || '').toUpperCase();
   el.querySelector('.rr3-rest').textContent = bestemming ? `Naar ${bestemming}` : '';
@@ -339,7 +342,7 @@ export function start3dRit(world, optie, plan, dest) {
   const down = (e) => {
     // #1341: alleen een verse druk slaat over; een vastgehouden toets (repeat, of herhaling zonder keyup) doet niets
     if (e.key === ' ') { if (!e.repeat && !spaceHeld) tap(); spaceHeld = true; e.preventDefault(); e.stopPropagation(); }
-    else if ((e.key === 'c' || e.key === 'C') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { zetCam(P.volgendeRitCamera(staat.cam)); e.preventDefault(); e.stopPropagation(); } // lokaal per speler; de eerstepersoonstoets C doet in de rit niets
+    else if (String(e.key).toLowerCase() === physicalKey(getSettings().keyBinds, 'c') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { zetCam(P.volgendeRitCamera(staat.cam)); e.preventDefault(); e.stopPropagation(); } // lokaal per speler; de eerstepersoonstoets C doet in de rit niets
   };
   const up = (e) => { if (e.key === ' ') { skipKey = false; spaceHeld = false; e.preventDefault(); e.stopPropagation(); } };
   const tap = () => { skipKey = true; setTimeout(() => { skipKey = false; }, 120); };

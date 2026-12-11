@@ -10,6 +10,7 @@ import {
   spawnPed, pedAlive, freePed, walkPed, say, buildBike,
 } from './sidejobkit.js';
 import { isInWater } from './util.js';
+import { sfxEvent } from './sfx/haken.js';
 
 const VAN = { name: 'van', len: 5.0, wid: 2.0, maxSpeed: 26, accel: 6.5, brake: 19, turnRate: 2.0, color: '#2f6fb8' };
 const GRAB_R = 1.7;
@@ -182,6 +183,7 @@ export default {
         carried.state = 'loaded';
         d.loaded++;
         c.msg(`${pick(LOAD_LINES)} (${d.loaded}/${d.bikes.length})`, 2);
+        sfxEvent(world, 'hood_slam', dropAt.x, dropAt.y); // kwaliteitsronde 0.70: the bike goes into the van with a clunk of the doors
         if (d.bikes.every((b) => b.state === 'loaded')) {
           c.complete({ base: 10 + d.bikes.length * 7, tip: c.timeLeft > 20 ? Math.round(c.timeLeft / 4) : 0, text: 'Stoep weer vrij!' });
         }

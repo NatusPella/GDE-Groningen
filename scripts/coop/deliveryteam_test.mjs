@@ -188,6 +188,19 @@ t('vier spelers: vier adressen, wie wegvalt laat een adres voor de rest over', (
   assert.equal(ctx.klaar.length, 1, 'en dan is de ronde klaar');
 });
 
+t('kwaliteitsronde 0.70: is het eerste adres bezorgd, dan staat de lichtkolom op het open adres', () => {
+  const gast = { slot: 1, x: 5000, y: 5000 };
+  const ctx = context({ helpers: [gast] });
+  const d = totDeliver(ctx);
+  ctx.world.player.x = d.order.door.x; ctx.world.player.y = d.order.door.y;
+  bezorger.update(0.1, ctx.c);
+  assert.equal(d.mainDone, true);
+  bezorger.update(0.1, ctx.c);
+  assert.ok(d.kolom, 'er is een kolom');
+  assert.equal(d.kolom.position.x, d.team[1].door.x, 'de kolom staat op het open adres (x)');
+  assert.equal(d.kolom.position.z, d.team[1].door.y, 'de kolom staat op het open adres (y)');
+});
+
 t('een nieuwe ronde begint zonder de adressen van de vorige', () => {
   const gast = { slot: 1, x: 5000, y: 5000 };
   const ctx = context({ helpers: [gast] });

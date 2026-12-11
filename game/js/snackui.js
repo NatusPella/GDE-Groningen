@@ -125,6 +125,8 @@ function spotsHtml(v) {
     else if (s.status === 'usmem') acts += ' ' + askOr('neem-over', s.id, `Neem over ${euro(s.ask)}`, `Voor ${euro(s.ask)}?`, miss(v.money, s.ask), why(v, s.ask, 'keten'));
     else if (s.status === 'jij' && hasEmpty(s.id)) {
       if (v.own.hasWagon) acts += ' ' + btn('zet-wagen', 'Zet mijn wagen hier', ` data-id="${esc(s.id)}"`, st(v, 'standplaats'));
+      // audit bezit 0.70: een medewerkers-wagen zonder standplaats (vergunning verlopen) kon nergens heen; moveFleet had geen knop
+      for (const f of (v.fleet || []).filter((q) => !q.spot)) acts += ' ' + btn('zet-vloot', `Zet de wagen van ${esc(f.staff.name)} hier`, ` data-id="${esc(s.id)}" data-wagen="${esc(f.id)}"`, why(v, SN.MOVE_FEE));
       acts += ' ' + askOr('vloot', s.id, `Extra wagen ${euro(v.wagonPrice)}`, `Voor ${euro(v.wagonPrice)} met een medewerker?`, '', why(v, v.wagonPrice, 'team') || (v.fleet.length >= SN.MAX_FLEET ? 'Je hebt al het maximum aan wagens' : false) || (v.fleet.length >= 1 && st(v, 'keten') ? 'Komt later in het verhaal' : false));
     }
     // #1249: een plaatje per standplaats (het pictogram van het soort plek)
@@ -155,7 +157,7 @@ export function neighbourhoodHtml(v) {
     `<span class="bd-acties">${s.help.map((h) => askOr('help', `${s.id}|${h.id}`, `${esc(h.label)} ${euro(h.cost)}${h.wait ? ` (over ${h.wait} d)` : ''}`, `Voor ${euro(h.cost)}?`, ` data-spot="${esc(s.id)}" data-kind="${esc(h.id)}"`, missReason(v.money, h.cost) || h.wait > 0)).join(' ')}</span></div>`).join('');
   const helpers = g.helpers.length ? `<h4 class="m-h3">Meewerken bij een medespeler</h4>` + g.helpers.map((h) => `<div class="bd-rij" data-helper="${esc(h.id)}"><span class="bd-naam"><b>${esc(h.short)}</b><span class="bd-feiten"><span>van ${esc((h.claim && h.claim.name) || 'een medespeler')}</span></span></span><span class="bd-acties">${btn('meewerken', 'Meewerken (6 uur)', ` data-id="${esc(h.id)}"`, h.done)}</span></div>`).join('') : '';
   return sectionCard('buurt', 'handdruk', 'Buurt en klanten', `<div class="bz-tegels"><span class="bz-tegel"><small>Tevreden klanten</small><b>${g.sat}%</b></span><span class="bz-tegel"><small>Goodwill</small><b>${g.goodwill}</b></span><span class="bz-tegel"><small>Geschillen gewonnen</small><b>${g.disputes.won} van ${g.disputes.won + g.disputes.lost}</b></span><span class="bz-tegel"><small>Reputatie van Us Mem</small><b>${v.rival.rep}</b></span></div>` +
-    (v.reputatie && v.reputatie.line ? `<p class="mut">Op straat: "${esc(v.reputatie.line)}"${v.reputatie.jelle ? ` Jelle: "${esc(v.reputatie.jelle)}"` : ''} Rij bij je wagen: ${v.reputatie.queue} klanten.</p>` : '') +
+    (v.reputatie && v.reputatie.line ? `<p class="mut">Op straat: "${esc(v.reputatie.line)}"${v.reputatie.jelle ? ` Jelle: "${esc(v.reputatie.jelle)}"` : ''}</p>` : '') +   // geen "Rij bij je wagen: N klanten" meer: de wereld toont geen rij (reputation.queueLength, audit bezit 0.70)
     `<p class="mut">${allies}${g.disputes.bribesFailed ? ` Een omkoping van Jelle is ${g.disputes.bribesFailed}x mislukt.` : ''}</p>${rows || '<p class="mut">Zodra je een standplaats hebt, kun je de buurt helpen.</p>'}${helpers}`,
   { info: 'Jelle Terpstra speelt met formulieren, enveloppen en lage prijzen. Jij wint met oprechte interesse: tevreden klanten, vaste klanten en een buurt die je helpt omdat jij hen hielp.' });
 }
@@ -209,6 +211,7 @@ function act(world, d) {
   else if (a === 'vloot') { if (!ask(a)) say(SL.koopVloot(world, id)); }
   else if (a === 'verkoop-vloot') { if (!ask(a)) say(SL.verkoopVloot(world, id)); }
   else if (a === 'zet-wagen') say(SL.placeVan(id));
+  else if (a === 'zet-vloot') say(SL.moveFleet(world, d.wagen, id));
   else if (a === 'vul') say(SL.refillStock(world));
   else if (a === 'uitschuur') say(SL.vulUitSchuur(world, id));
   else if (a === 'help') { if (!ask(a)) say(SL.helpNeighbourhood(world, d.spot, d.kind)); }

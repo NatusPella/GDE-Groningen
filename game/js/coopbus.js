@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 // Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit,
 // laat een medespeler de deuren (O) bedienen en de kaartjes valideren (E), betaalt elke halte het volle bedrag aan elke meespeler uit
@@ -21,6 +22,7 @@ export const BUSCOOP_TEKST = {
   overname: 'De chauffeur is weg: je neemt het stuur over.',
   rem: 'De chauffeur is weggevallen: de bus remt af.',
   halte: (euro) => `Halte betaald: samen €${euro}.`,
+  teVroeg: 'Te vroeg weg: deze halte levert samen niets op.',
   mee: (rol) => (rol === 'hulpje' ? 'Je doet mee als hulpje: jij doet de deuren ({O}) en de kaartjes ({E}).' : 'Je rijdt mee in de dienst en krijgt per halte je deel.'),
 };
 
@@ -120,11 +122,23 @@ export function busCoopBetaal(world, bus, uitw, sat) {
   const boord = aanBoord(world, bus).filter((s) => doetMee(bc, s) && magMee(world, s));
   const slots = bc.deelnemers.filter((s) => s === 0 || boord.includes(s) || s === bc.chauffeur);
   if (slots.length < 2) return 0;
+  noteMoney('Bus');
   world.money = (world.money || 0) + bedrag; // de gastheer krijgt eerst alles; coopDeel geeft elke meespelende gast hetzelfde bedrag
   world.coopDeel(bedrag, { ...loopbaanDeel('bus', bedrag, 1), slots: slots.filter((s) => s !== 0) });
   if (world.addMessage) world.addMessage(BUSCOOP_TEKST.halte(bedrag), 2.4);
   haltebeloning(bc, { board: uitw.board, alight: uitw.alight, sat, slots }); // boekt het volgnummer van de halte
   return bedrag;
+}
+
+// Kwaliteitsronde 0.70: a halte left early (busride.js 'early', no 'depart') is not paid together. That was already so; now the
+// players hear it: every participant gets the line, and the halte is dropped so the next one does not pay for it. 0 or 1 participant: silent.
+export function busCoopTeVroeg(world, bus) {
+  const bc = bus && bus.busBediend && bus.busBediend.coop;
+  if (!bc || !bc.laatste) return false;
+  bc.laatste = null;
+  if (!bc.begonnen || bc.deelnemers.length < 2) return false;
+  for (const s of bc.deelnemers) meld(world, s, BUSCOOP_TEKST.teVroeg);
+  return true;
 }
 
 // Elke frame tijdens de dienst: valt een meedoende speler weg, dan neemt een ander het stuur of remt de bus veilig af.

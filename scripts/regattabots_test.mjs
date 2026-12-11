@@ -23,5 +23,9 @@ check('bot voor de speler telt', speelPlaats(reg, tonnen[0].x, tonnen[0].y, vers
 reg.klaar = true; reg.tijd = 9999;
 check('na finish: klaarde bots eerder', speelPlaats(reg, 0, 0, bots) === 4);
 check('tekst', plaatsTekst(2, 4) === '2e van 4');
+// #1460: de stand 'Tegenstanders in races' (raceSkillFactor) telt ook op het water
+const traag = maakBots(tonnen, 3, 0.9), snel = maakBots(tonnen, 3, 1.1);
+check('skill schaalt de vaardigheid van elke bot', traag.every((b, i) => Math.abs(b.vaardigheid - vers[i].vaardigheid * 0.9) < 1e-9) && snel.every((b, i) => b.vaardigheid > vers[i].vaardigheid));
+check('zonder of met een kapotte skill blijft de oude vaardigheid', maakBots(tonnen, 3, NaN).every((b, i) => b.vaardigheid === vers[i].vaardigheid));
 console.log(`regattabots_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

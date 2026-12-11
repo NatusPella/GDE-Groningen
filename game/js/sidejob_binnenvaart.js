@@ -15,6 +15,7 @@ import { SCHIP, REDERIJ, THUIS, KADES, kadeById, maakOvertocht, kiesOvertocht, s
 import { maakAanbod, leveringUitslag, laadTijd, losTijd, contractTekst, overtochtKosten, HELP_STAP_S } from './vaarvracht.js';
 import { hoofdspeler } from './spelersregister.js';
 import { accentVan } from './sidejobprofiel.js';
+import { bootStoot } from './bootstoot.js';
 import { kadePunt } from './sidejob_zeeschip.js';
 import { spawnJobBoat, vehicleSpeed } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
@@ -26,6 +27,7 @@ const MELDING = {
   anker: 'Je laat het schip voor anker: de overtocht wacht op je.',
   loskomen: 'Anker op. Verder met de overtocht.',
   ankerVer: 'Je ging te ver bij het schip vandaan: de rederij stuurt een andere schipper.',
+  stoot: 'Bonk! Een stoot tegen de kade: de rederij ziet het.',
 };
 // m: zo ver mag de schipper van het schip voor anker (de kade op, een broodje halen); verder weg stopt de dienst eerlijk.
 // Daarvoor gold de gewone regel van sidejobs.js (60 s of 70 m bij het voertuig vandaan) en eindigde de dienst stil na een minuut (#1481).
@@ -99,7 +101,9 @@ export const binnenvaart = {
       return;
     }
     if (s.anker) { zetAnker(s, false); d.ankerMelding = false; c.msg(MELDING.loskomen, 2.4); }
-    for (const e of stapOvertocht(s, { x: v.x, y: v.y, speed: vehicleSpeed(v) }, dt)) {
+    const bump = bootStoot(d.stoot || (d.stoot = {}), v.speed, (c.world && c.world.time) || 0, aanRoer); // kwaliteitsronde 0.70: a bump costs the tip
+    if (bump) c.msg(MELDING.stoot, 2.4);
+    for (const e of stapOvertocht(s, { x: v.x, y: v.y, speed: vehicleSpeed(v), bump }, dt)) {
       if (e.type === 'tehard' && !d.melding) { c.msg(MELDING.tehard, 2.4); d.melding = 4; }
       if (e.type === 'geladen') c.msg(MELDING.geladen, 3);
       if (e.type === 'aangelegd') c.msg(MELDING.aangelegd, 3);

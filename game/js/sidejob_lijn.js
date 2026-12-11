@@ -10,7 +10,7 @@ import { queueHalte } from './haltefiguren.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { makeRide, planRide, startRide, takeOverService, updateRide, rideStop, stopPos } from './busride.js';
 import { project, makeRunner } from './busroutes.js';
-import { busCoopStart, busCoopTik, busCoopBetaal, busCoopInstap } from './coopbus.js';
+import { busCoopStart, busCoopTik, busCoopBetaal, busCoopInstap, busCoopTeVroeg } from './coopbus.js';
 import { nieuweHalte, zieVertrek } from './buscoop.js';
 import { makeBediening, voorligger, kleeft, stoot, waardering, tevredenWoord, ritPunten, teVroegTekst } from './busbestuur.js';
 import { lijnBasis } from './lijnloon.js';
@@ -160,7 +160,7 @@ export default {
       } else if (e.type === 'request') c.msg(`Een reiziger drukte op de halteknop: stoppen bij ${e.stop.name}.`, 2.6);
       else if (e.type === 'skipped') c.msg('Voorbij de halte met dichte deuren: de reizigers blijven staan!', 3);
       else if (e.type === 'klever') c.msg(pick(WORDS.klever), 2.6);
-      else if (e.type === 'early') c.msg(teVroegTekst(d.ride.dwellLeft, e.stop && e.stop.name), 3);
+      else if (e.type === 'early') { c.msg(teVroegTekst(d.ride.dwellLeft, e.stop && e.stop.name), 3); if (bc) busCoopTeVroeg(c.world, v); } // samen: this halte is not paid, and everyone hears why
       else if (e.type === 'hardbrake') c.msg(pick(WORDS.hardbrake), 2.2);
       else if (e.type === 'fail') { c.fail('je bent te laat voor de dienstregeling'); return; }
       else if (e.type === 'done') {

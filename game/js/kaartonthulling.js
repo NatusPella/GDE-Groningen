@@ -161,7 +161,8 @@ export function cameraStep(from, to, t) {
 // gedaan (de stempel). stand is strekenStand() van deze speler.
 export function strekenTekst(stand) {
   if (!stand || !(stand.totaal > 0)) return '';
-  return `${stand.ontdekt} van ${stand.totaal} streken ontdekt · ${stand.verkend} verkend`;
+  // #1460: met een stempel zegt de teller wat hij oplevert (verkenpunten.js TRAVEL_BONUS: 10% kortere reis naar die streek)
+  return `${stand.ontdekt} van ${stand.totaal} streken ontdekt · ${stand.verkend} verkend${stand.verkend > 0 ? ', daar reis je 10% sneller' : ''}`;
 }
 
 // --- de naamkaart ------------------------------------------------------------------------------------

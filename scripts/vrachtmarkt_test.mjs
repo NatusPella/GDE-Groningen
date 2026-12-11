@@ -172,7 +172,7 @@ ok(/c\.ownVehicle = !!eigen/.test(start), 'de baan onthoudt welke truck er rijdt
 ok(/c\.vehicleWord = 'je eigen truck'/.test(start), 'de meldingen noemen de eigen truck');
 ok(!/missionCar/.test(start), 'de eigen truck wordt geen opdrachtauto (een gast bestuurt hem niet)');
 ok(/eigenTruckHook\.haal = \(world, x, y, angle\) => eigenVrachtTruckBij/.test(ov), 'de garage vult de haak');
-ok(/isVrachtTruck\(o\.spec\.model\)/.test(ov), 'alleen een echte truck is geschikt');
+ok(/isVrachtTruck\((o\.)?spec\.model\)/.test(ov), 'alleen een echte truck is geschikt');
 ok(/spawnOwnedEntry\(world, e\.entry/.test(ov), 'een truck uit de garage komt op het startpunt');
 ok(/parkAt\(world, e\.v, \{ x, y, angle \}\)/.test(ov), 'een truck die al in de wereld staat schuift naar het startpunt');
 ok(/if \(!c\.ownVehicle\) \{ releaseVehicle\(world, c\.vehicle\); leftover = c\.vehicle; \}/.test(sj), 'de eigen truck blijft na de dienst van de speler');

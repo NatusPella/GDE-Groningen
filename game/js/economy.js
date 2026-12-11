@@ -116,6 +116,15 @@ export const BEPPE_WEAPONS_PER_DAY = 1;
 // als ondergrens staan voor de eerste dag.
 export const FJORD_DAY_PAY = 80;
 export const FJORD_DAY_HOUR = 7;
+// Is de dagomzet van de Fjord nu verschuldigd? Eén keer per kalenderdag, vanaf FJORD_DAY_HOUR. Slapen zet de klok in één sprong
+// op 7:30 van de volgende dag; de oude regel (de klok gaat in minder dan een uur over 7:00 heen) betaalde die ochtend dus nooit.
+// lastDay is de dag die al betaald is (null: nog niets bekend, dan telt vandaag als betaald zodra het 7:00 is, zodat laden niet betaalt).
+export function fjordPayDue(lastDay, day, clock) {
+  if (!Number.isFinite(day) || !Number.isFinite(clock)) return { pay: false, lastDay };
+  if (lastDay == null || !Number.isFinite(lastDay)) return { pay: false, lastDay: clock >= FJORD_DAY_HOUR ? day : day - 1 };
+  if (day > lastDay && clock >= FJORD_DAY_HOUR) return { pay: true, lastDay: day };
+  return { pay: false, lastDay: Math.min(lastDay, day) }; // een oudere save laden zet de teller terug, zonder te betalen
+}
 
 // #674: de garagekorting van een meester in een vervoersvak komt via deze haak, zodat garages.js de
 // loopbaan niet hoeft te importeren (de balanstest bewaakt dat geld uit reparaties niet via de loopbaan

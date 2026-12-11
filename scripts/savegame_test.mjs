@@ -374,6 +374,7 @@ ok(() => {
   };
   const scope = {
     toastEl: el, lastFailText: '', toastTimer: 0, DISK_SVG: '<svg/>', BROKEN_SVG: '<svg/>', saveBroken: false, TOAST_S: 2.2,
+    saveToastText: new Function('return ' + sg.match(/export const saveToastText = (.*);/)[1])(), // #1460: de tekst van de chip
     world: { addMessage: (t, d, o) => meldingen.push({ t, d, o }) },
   };
   const fn = new Function('scope', `with (scope) {
@@ -393,6 +394,9 @@ ok(() => {
   assert.equal(fn.staat(), false, 'een geslaagde save haalt de storingsstand weg');
   assert.ok(!klassen.has('hud-saved-broken'), 'en het chipje valt terug op "Opgeslagen"');
   assert.equal(scope.toastTimer > 0, true, 'met de gewone, aflopende timer');
+  assert.match(el.innerHTML, /Automatisch opgeslagen/, '#1460: de autosave zegt dat hij automatisch was');
+  fn.showToast(true);
+  assert.match(el.innerHTML, /<span>Opgeslagen<\/span>/, '#1460: zelf bewaren zegt gewoon Opgeslagen');
 }, '#985: een mislukte save meldt één keer en laat een blijvend chipje');
 
 ok(() => {

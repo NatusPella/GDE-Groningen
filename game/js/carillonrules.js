@@ -95,6 +95,10 @@ export function accuracy(st) {
   return (st.perfect + st.good * 0.6 + st.late * 0.25) / st.notes.length;
 }
 export const carillonMedal = (st, mode = 'standaard') => medalFrom(accuracy(st) - st.wrong * 0.005, scaledMedalAt(mode));
+// #1460: een ronde telt (record, carillonTunes, carillon_klaar en gebieden veroveren) pas met een medaille of als je
+// minstens een kwart van de noten raakte; wie het deuntje liet aflopen zonder één aanslag kreeg het allemaal cadeau.
+export const CARILLON_TELT_AT = 0.25;
+export const carillonTelt = (st, medal = 0) => medal > 0 || accuracy(st) >= CARILLON_TELT_AT;
 
 // A bot that plays the tune with a given skill 0..1 (for the test).
 export function botPresses(st, skill, rng) {

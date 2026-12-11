@@ -110,7 +110,7 @@ export function buildZijDefs({ map, walk }) {
         {
           // V3f: speel de wals op de maat tot ze lachend wegfietsen; een misser kost niets, de laatste ronde lukt altijd
           kind: 'timing', target: { ...s.groep, label: 'De fatbikes voor de snackbar' }, kicker: 'De wals', help: 'druk op de tel', goodAt: 2, tagGood: 'wals-maat', tagLow: 'wals-scheef',
-          label: 'Houd de wals op de maat tot de fatbikes wegrijden',
+          label: 'Houd de wals op maat tot de fatbikes wegrijden',
           wacht: { figuur: true, prop: 'radio', seed: 0.27 }, // #963: een toeschouwer bij de muziekkar
           say: 'Niet zwaaien, niet duwen. Gewoon heel mooi blijven spelen.',
           rounds: [
@@ -160,7 +160,7 @@ export function buildZijDefs({ map, walk }) {
         {
           kind: 'hold', target: { ll: PLANTSOEN.vijver, snap: 'walk', label: 'De vijver' }, radius: 12, time: 6, mode: 'foot',
           ticks: ['Hij kijkt nog één keer om.', 'Plons. Hij drijft weg, tevreden.'],
-          label: 'Wacht bij de vijver tot de gans in het water ligt',
+          label: 'Wacht bij de vijver tot de gans zwemt',
           say: 'Blijf rustig bij de kant staan. Een gans gaat pas als hij zelf wil.',
         },
       ],

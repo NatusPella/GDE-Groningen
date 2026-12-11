@@ -244,7 +244,7 @@ const punten = uitkijkpunten(kits, MENU_PLEKKEN, STREKEN);
   ok(hud.includes("getSideJobSpotsForRender().filter((sj) => sichtbaar(sj.x, sj.y))"), 'de minikaart verbergt ook bijbanen (#834)');
   const reis = read('reiskaart.js');
   ok(reis.includes('travelFactorFor(target.x, target.y)') && reis.includes('o.etaS = Math.round(o.etaS * voordeel)'), 'het reisvoordeel zit op de bestaande reisoptie (10% korter)');
-  ok(reis.includes('streekvoordeel'), 'de reiziger ziet waar het voordeel vandaan komt');
+  ok(reis.includes('streekvoordeel') && /VOORDEEL_LABEL\(voordeel\)/.test(reis) && /% sneller/.test(reis), 'de reiziger ziet waar het voordeel vandaan komt en hoeveel (#1460)');
   const dorp = read('regiolevenrt.js');
   ok(dorp.includes('updateExploration(dt, w)') && dorp.includes('tryViewpointInteract(w)'), 'de opener ontdekt en gebruikt uitkijkpunten via de bestaande streek-laag');
   const gast = read('coopgastlokaal.js');

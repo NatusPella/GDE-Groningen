@@ -131,13 +131,13 @@ export const START = {
   trein: { baan: null, plek: 'Station Groningen', klus: 'Reis één keer met de trein, rijd een dienst als machinist (stap bij de cabine in, druk E en dan G) en controleer vanaf niveau 3 kaartjes op het perron.' },
   bus: { baan: 'lijn', plek: 'Bij de streekbus', klus: 'Eén dienst op de lijn: instappen en de route rijden.' },
   taxi: { baan: 'taxi', plek: 'Bij de taxistandplaats', klus: 'Eén rit met een klant van A naar B.' },
-  bezorg: { baan: 'bezorger', plek: 'Bij de bezorgbus', klus: 'Eén ronde pakjes rondbrengen.' },
+  bezorg: { baan: 'bezorger', plek: 'Bij de bezorgfiets', klus: 'Eén ronde maaltijden rondbrengen.' },
   vracht: { baan: 'vracht', plek: 'Bij de vrachtwagen', klus: 'Eén vrachtrit over de weg.' },
   water: { baan: 'rondvaart', plek: 'Bij de rondvaartboot', klus: 'Eén rondvaart met gasten aan boord.' },
   lucht: { baan: null, plek: 'Vliegschool De Windwijzer op Eelde', klus: 'Volg je eerste vliegles, met het vliegtuig of de helikopter.' },
   handhaving: { baan: 'fietsdepot', plek: 'Bij het fietsdepot', klus: 'Eén dienst in het fietsdepot.' },
   kantoor: { baan: 'loket', plek: 'Bij het loket', klus: 'Eén dienst achter de balie.' },
-  podium: { baan: 'promotie', plek: 'Bij het promotieteam', klus: 'Eén promotiedienst of optreden.' },
+  podium: { baan: 'promotie', plek: 'Bij het Academiegebouw', klus: 'Eén promotie begeleiden of één optreden.' },
   horeca: { baan: 'vigilantia', plek: 'Bij het café', klus: 'Eén dienst in de horeca.' },
   kermis: { baan: 'kermisdraai', plek: 'Bij de kermisattractie', klus: 'Eén attractie draaiende houden.' },
   landbouw: { baan: 'bietenoogst', plek: 'Bij de akker', klus: 'Eén oogst: vier rijen bieten rooien en naar de fabriek brengen.' },
@@ -345,7 +345,7 @@ function markeerGestart(p) {
 const ZAAD_PER_STAT = {
   trainTrips: ['trein', 20], padelMatches: ['padel', 6], kartRaces: ['race', 5], regatta: ['race', 5], driftRuns: ['race', 3],
   discgolfRounds: ['golf', 6], pitchputtRounds: ['golf', 5], hengelSessions: ['hengelen', 4], skateRuns: ['buiten', 3], penaltySeries: ['buiten', 3], skiRuns: ['buiten', 3],
-  klimTops: ['buiten', 5], heliRuns: ['lucht', 7], pannenkoekShifts: ['horeca', 7], botsautoRides: ['kermis', 4], reuzenradRides: ['kermis', 3], carbidGames: ['kermis', 4],
+  klimTops: ['buiten', 5], heliRuns: ['lucht', 7], pannenkoekShifts: ['horeca', 7], botsautoRides: ['kermis', 4], reuzenradRides: ['kermis', 3], carbidGames: ['buiten', 4], // #1460: carbid betaalt in buiten (carbid.js), dus het zaad ook
 };
 export const ZAAD_MAX_XP = XP_DREMPELS[2];
 export function zaaiUitPrestaties(stats, sets) {

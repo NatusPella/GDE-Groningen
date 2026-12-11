@@ -171,5 +171,16 @@ t('kudde (V10, #1463): een koe of schaap uit de dierenhoek komt in je weide; zon
   const gratis = L.koopKuddeDier(w, 'schapen', 0); assert.ok(gratis.ok); assert.equal(w.money, voor - 360, 'een al betaald dier (migratie) kost niets');
 });
 
+t('Te doen: "Koop je eerste perceel" zolang de tak Land open is en er nog geen gekocht perceel is (audit bezit 0.70)', () => {
+  reset();
+  GT.setUnlockGate(() => false);
+  assert.deepEqual(L.eerstePerceelTodo(), [], 'tak dicht: geen rij');
+  GT.resetUnlockGate();
+  const [rij] = L.eerstePerceelTodo();
+  assert.ok(rij && rij.key === 'bz:eerste-perceel' && /eerste perceel/.test(rij.title) && /speldag/.test(rij.detail.text));
+  assert.ok(L.koopPerceel(wereld(), 'paaaaaaaaaaa1').ok);
+  assert.deepEqual(L.eerstePerceelTodo(), [], 'na de eerste aankoop weg');
+});
+
 console.log(`bezitlive_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

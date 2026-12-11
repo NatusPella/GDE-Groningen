@@ -53,5 +53,7 @@ export function schenkingBesluit({ stand, blockers = [], sessie = false, calmS =
   return sessie || !kan ? 'stil' : 'speel';
 }
 
-export const SCHENKING_REGEL = 'Hoeve Zeldenrust is van jullie. Je vindt hem in het pauzemenu onder Boerderij.';
-export const SCHENKING_REGEL_STIL = 'Tante Aaltje liet weten dat hoeve Zeldenrust van jullie is. Je vindt hem in het pauzemenu onder Boerderij.';
+// Audit landbouw 0.70: thuis blijft De Zonnehoek (nieuwe machines komen daar) en op rang 1 heb je nog geen oogstmachine; zeg beide meteen.
+export const SCHENKING_UITLEG = ' Oogsten doet eerst de loonwerker (Velden). Bij Erf en opslag maak je de hoeve je thuis: daar komen dan je nieuwe machines.';
+export const SCHENKING_REGEL = 'Hoeve Zeldenrust is van jullie. Je vindt hem in het pauzemenu onder Boerderij.' + SCHENKING_UITLEG;
+export const SCHENKING_REGEL_STIL = 'Tante Aaltje liet weten dat hoeve Zeldenrust van jullie is. Je vindt hem in het pauzemenu onder Boerderij.' + SCHENKING_UITLEG;

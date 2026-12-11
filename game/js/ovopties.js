@@ -164,12 +164,14 @@ function trainRideLength(r) { return (r.legs || []).filter((l) => l.kind === 'tr
 // Alle opties voor een bestemming. routes: { auto?, trein?, bus?, boot? }, elk
 // een route zoals hierboven of null. Zelf rijden is er altijd, ook zonder route
 // (dan rekent het met `directM`). Precies één meerijden-optie is aanbevolen.
-export function reisOpties(routes, { directM = 0, money = Infinity, wanted = 0, hemelsM = directM / 1.25 } = {}) {
+// treinKorting (kwaliteitsronde 0.70): the career discount on a train ticket (loopbaanlive.js loopbaanPrijs), the same as at the machine.
+export function reisOpties(routes, { directM = 0, money = Infinity, wanted = 0, hemelsM = directM / 1.25, treinKorting = null } = {}) {
   const out = [];
   const auto = routes.auto || (directM > 0 ? { length: directM, etaS: travelSeconds(directM, 'auto') } : null);
   const a = optionFrom('auto', auto);
   if (a) out.push(a);
-  const t = optionFrom('trein', routes.trein, { price: routes.trein ? trainPrice(trainRideLength(routes.trein)) : 0 });
+  const treinPrijs = routes.trein ? trainPrice(trainRideLength(routes.trein)) : 0;
+  const t = optionFrom('trein', routes.trein, { price: treinPrijs && typeof treinKorting === 'function' ? treinKorting(treinPrijs) : treinPrijs });
   if (t) out.push(t);
   const b = optionFrom('bus', routes.bus, { price: BUS_PRICE * (1 + ((routes.bus && routes.bus.changes) || []).length) });
   if (b) out.push(b);

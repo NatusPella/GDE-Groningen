@@ -103,7 +103,9 @@ export const MACHINE_CATALOGUS = {
   mestwaaier: { naam: 'Mestwaaier Stroomsel', soort: 'werktuig', type: 'mestverspreider', koop: 1700, huurDag: 15 },
   spuit: { naam: 'Veldspuit Nevelaar 12m', soort: 'werktuig', type: 'spuit', koop: 2600, huurDag: 25 },
   maaier: { naam: 'Maaibalk Zeisnel', soort: 'werktuig', type: 'maaier', koop: 2400, huurDag: 20 },
-  balenpers: { naam: 'Balenpers Rolrond', soort: 'werktuig', type: 'balenpers', koop: 3800, huurDag: 30 },
+  // nog niet te koop (audit landbouw en bijsystemen 0.70): persen bestaat nog niet in de wereld, dus de pers deed voor €3.800 niets. Het id blijft
+  // (rangslot, oude opslag); kopen, huren en het spaardoel slaan hem over tot het werktuig er is (maaien, persen, balen naar de Hooimarkt).
+  balenpers: { naam: 'Balenpers Rolrond', soort: 'werktuig', type: 'balenpers', koop: 3800, huurDag: 30, nietTeKoop: 'De balenpers is nog niet te koop: balen persen kan nog niet.' },
   aanhanger: { naam: 'Kipwagen Kleidrager', soort: 'werktuig', type: 'aanhanger', koop: 2000, huurDag: 15 },
 };
 export const MACHINE_CATALOGUS_IDS = Object.keys(MACHINE_CATALOGUS);

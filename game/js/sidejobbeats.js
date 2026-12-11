@@ -15,6 +15,15 @@ const REEKS_PER_KLUS = 0.06;
 const REEKS_MAX = 10;
 const REEKS_MIJLPALEN = [3, 5, 8, 10];
 
+// De opbouw van het loon op de bon (kwaliteitsronde 0.70, #1460): reeks, niveau van de baan en het vak stapelden zonder dat de speler
+// zag waarom een klus de ene keer €40 en de andere keer €90 gaf. f: { klus (euro: de vaste prijs van de klus), niveau, reeks, vak, extra }
+// met elk de factor die sidejobs.js toepast (1 = niets erbij). Toont alleen wat iets doet, afgerond op hele procenten.
+export function loonOpbouw(f = {}) {
+  const pct = (x) => Math.round(((Number.isFinite(x) ? x : 1) - 1) * 100);
+  const deel = (naam, x) => { const p = pct(x); return p ? `${naam} ${p > 0 ? '+' : ''}${p}%` : null; };
+  return [`klus €${Math.max(0, Math.round(Number(f.klus) || 0))}`, deel('niveau', f.niveau), deel('reeksbonus', f.reeks), deel('vak', f.vak), deel('extra', f.extra)].filter(Boolean).join(' · ');
+}
+
 // De bonus (in procenten) die de volgende klus krijgt na `streak` klussen op rij.
 export const reeksBonusPct = (streak) => Math.round(REEKS_PER_KLUS * 100 * Math.min(Math.max(0, Math.floor(streak) || 0), REEKS_MAX));
 

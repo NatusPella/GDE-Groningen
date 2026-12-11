@@ -74,7 +74,8 @@ t('#685: de uitslag splitst basis, groepsfactor en het eigen niveau', () => {
 t('#685: sidejobs, missies en het netwerk gebruiken dezelfde uitsplitsing', () => {
   const read = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
   const side = read('sidejobs.js');
-  assert.match(side, /bonusDelen\(pay \+ tip, aantal, total/);
+  // kwaliteitsronde 0.70 (#1460): de bon van een bijbaan toont de opbouw (loonOpbouw), de groepsfactor en het totaal
+  assert.match(side, /const bits = \[opbouw\];/); assert.match(side, /groep x\$\{groepsbonus\(aantal\)/); assert.match(side, /totaal \$\{euro\(total\)\}/);
   assert.match(side, /GROEPSBONUS_UITLEG/);
   assert.match(side, /groepsbonusUitleg/);
   const missions = read('missions.js');

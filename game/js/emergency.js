@@ -5,7 +5,7 @@ import { hoofdspeler } from './players.js';
 // hugs the kerb and slows down, and stops when it is right behind
 // (sirenYield, read by the traffic AI in vehicle.js).
 
-import { spawnVehicleOnRoad } from './vehicle.js';
+import { spawnVehicleOnRoad, usableRoadPoint } from './vehicle.js';
 import { carModel, applyFleetFlags } from './trafficfleet.js';
 import { nearestFacility, poiLayerPlace } from './facilities.js';
 
@@ -17,7 +17,18 @@ const ARRIVE_M = 25;
 // stilstaat, dichterbij dan ARRIVE_NEAR_M, is er ook. Anders bleef hij met de sirene aan staan tot de melding verliep (120 s).
 export const ARRIVE_NEAR_M = 80;
 const ARRIVE_STILL_S = 2;
-export const callArrived = (d, still) => d < ARRIVE_M || (d < ARRIVE_NEAR_M && still > ARRIVE_STILL_S);
+// `best`: de kleinste afstand tot nu toe. Rijdt hij binnen ARRIVE_NEAR_M er weer vandaan (de melding ligt om de hoek van een
+// eenrichtingsweg die hij niet in kan, zoals de Coehoornsingel vanaf de Ubbo Emmiusstraat), dan is hij er ook: hij stopt daar,
+// in plaats van heen en weer te rijden tot de melding verloopt (F3n vervolg, #1460).
+const ARRIVE_PAST_M = 8;
+export const callArrived = (d, still, best = Infinity) => d < ARRIVE_M || (d < ARRIVE_NEAR_M && still > ARRIVE_STILL_S) || (best < ARRIVE_NEAR_M && d > best + ARRIVE_PAST_M);
+// F3n vervolg (#1460): een melding achter het water (de route om de Diepenring is soms twee keer zo lang als hemelsbreed) verliep
+// na 120 s terwijl de ambulance nog met spoed onderweg was, vlak voor de deur. Wie dichterbij is dan CALL_GRACE_NEAR_M en niet
+// vastzit (korter stil dan CALL_GRACE_STILL_S: wachten voor een kruising mag), krijgt hooguit CALL_GRACE_S extra; anders stopt hij.
+export const CALL_GRACE_S = 60;
+export const CALL_GRACE_NEAR_M = 450;
+const CALL_GRACE_STILL_S = 8;
+export const callExpired = (now, until, d, still) => now > until && !(now <= until + CALL_GRACE_S && d < CALL_GRACE_NEAR_M && (still || 0) < CALL_GRACE_STILL_S);
 
 function canSiren(v) {
   return !!v && !v.wrecked && (v.isPolice || v.isAmbulance) && !v.isBike && !v.isScooter;
@@ -27,7 +38,10 @@ export function startEmergencyCall(v, world) { // (export: scripts/aiopts_sim_te
   const map = world.map;
   for (let k = 0; k < 6; k++) {
     const a = Math.random() * Math.PI * 2, d = 250 + Math.random() * 400;
-    const rp = map.nearestRoadPoint(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d, 120, true);
+    // F3n vervolg (#1460): de melding ligt op een weg die de ambulance zelf mag nemen (traffic.js usableRoadPoint), anders lag het
+    // routeeind 50 m van de melding en reed hij er heen en weer langs (Ubbo Emmiusstraat) tot de melding verliep
+    const near = map.nearestRoadPoint(v.x + Math.cos(a) * d, v.y + Math.sin(a) * d, 120, true);
+    const rp = near ? usableRoadPoint(v, map, near.x, near.y, 120) : null;
     if (!rp || rp.road.cat === 'foot' || rp.road.cat === 'cycle' || (map.offStreetLevel && map.offStreetLevel(rp.x, rp.y))) continue;
     v.call = { x: rp.x, y: rp.y, until: world.time + CALL_TIMEOUT };
     v.sirenOn = true;
@@ -100,7 +114,9 @@ export function updateEmergency(dt, world) {
     if (v.fleetKind !== 'ambulance' || v.driver === 'player' || v.wrecked || v.hospitalCar) continue;
     if (v.stolenByPlayer || v.hijacked) { if (v.call) endCall(v); continue; }
     if (v.call) {
-      if (callArrived(Math.hypot(v.call.x - v.x, v.call.y - v.y), v.stillFor || 0) || world.time > v.call.until || !v.road) endCall(v);
+      const d = Math.hypot(v.call.x - v.x, v.call.y - v.y);
+      v.call.best = Math.min(v.call.best ?? Infinity, d);
+      if (callArrived(d, v.stillFor || 0, v.call.best) || callExpired(world.time, v.call.until, d, v.stillFor) || !v.road) endCall(v);
     } else if (v.road && Math.random() < CALL_CHANCE_PER_S * dt) startEmergencyCall(v, world);
   }
 }

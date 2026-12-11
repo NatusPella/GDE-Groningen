@@ -11,6 +11,7 @@
 import { icoon } from './icons.js';
 import { KEYS } from './storagekeys.js';
 import { betaal } from './economy.js';
+import { noteMoney } from './finance.js';
 import { euro } from './geldtekst.js';
 import { escapeHtml as escHtml } from './htmlescape.js';
 
@@ -151,7 +152,7 @@ export function beleidPaneelHtml(geld = 0, melding = '') {
       `<div class="ds-z-kaart__tekst">${escHtml(b.tekst)}</div>${bonHtml}${onder}${knop}</div>`;
   }).join('');
   const meld = melding ? `<p class="vo-beleid-melding bw-melding" role="status">${escHtml(melding)}</p>` : '';
-  return `<section class="bw-beleid ds-zeef" aria-label="Beleidswinkel"><h3>Beleidswinkel</h3><p>Koop één keer een gemeentelijke maatregel die blijft: van lagere boetes tot een drukkere markt. Het is van jou, in je eigen opslag.</p>` +
+  return `<section class="bw-beleid ds-zeef" aria-label="Beleidswinkel"><h3>Beleidswinkel</h3><p>Koop één keer een gemeentelijke maatregel die blijft: van lagere boetes tot een drukkere markt. Het is van jou en geldt op dit apparaat, voor elk opgeslagen spel: ook een nieuw spel heeft hem al.</p>` +
     `<p class="bw-saldo">Je saldo: <b>${euro(geld)}</b></p>${meld}${rijen}</section>`;
 }
 // Koopt in de wereld: geld eraf en de stand erbij. De melding doet de aanroeper (het paneel), zodat
@@ -162,6 +163,7 @@ export function koopBeleid(world, id) {
   const st = getBeleid();
   if (heeftBeleid(st, id)) return 'Dat heb je al';
   if (!world || (world.money || 0) < b.prijs) return `Te weinig geld: ${euro(b.prijs)}`;
+  noteMoney('Beleid'); // #1460: een eigen post in het kasboek (betaal boekt alleen als het kan; anders vervalt het label dit beeld)
   if (!betaal(world, b.prijs)) return `Te weinig geld: ${euro(b.prijs)}`;
   staat = koopBeleidRegel(st, id).staat;
   bewaar();

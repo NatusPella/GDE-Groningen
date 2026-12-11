@@ -55,6 +55,19 @@ const steps = [
   ok(D.togetherInHtml([]) === '', 'akten: zonder stappen geen kopje');
 }
 
+// 2b. "Samen in" op aktevolgorde (#1460): de hoofdstuklijn wisselt de akten af; Nazomer staat na Akte 5 met zijn naam, niet als "Deel 4"
+{
+  const { PARTS, partName } = await import('../game/js/storyarc.js');
+  const mix = [['A', 'kop'], ['B', 'staart'], ['C', 'romp'], ['D', 'nazomer'], ['E', 'ontzet'], ['F', 'kop']].map(([id, part]) => ({ id, part, title: id }));
+  const naam = (p) => (PARTS[p] && PARTS[p].after ? partName(p) : partNumber(p));
+  const g = D.actGroups(mix, mix.map((x) => x.id), naam, Object.keys(PARTS));
+  ok(g.map((x) => x.akte).join() === 'Akte 1,Akte 2,Akte 3,Akte 5,Nazomer', 'akten: op volgorde, Nazomer na Akte 5', g.map((x) => x.akte));
+  ok(g[0].stappen.map((x) => x.id).join() === 'A,F', 'akten: binnen een akte de verhaalvolgorde');
+  ok(D.actGroups(mix, ['B', 'A'], partNumber).map((x) => x.akte).join() === 'Akte 1,Akte 3', 'akten: zonder volgorde de oude volgorde van de stappen');
+  const vui = fs.readFileSync(path.join(root, 'game/js/verhaalui.js'), 'utf8');
+  ok(/actGroups\(steps, c\.missions, samenInNaam, Object\.keys\(PARTS\)\)/.test(vui), 'verhaalui geeft de aktevolgorde en de naam van Nazomer mee');
+}
+
 // 3. het dossier van elk personage
 const iedereen = CHARACTERS.map((c) => c);
 ok(iedereen.length > 10, 'cast: er zijn personages om na te lopen', iedereen.length);

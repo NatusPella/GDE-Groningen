@@ -1,5 +1,6 @@
 // Verzekering en bestrijding per perceel (parcelcare.js, #1103): ingangsdag, premie, kosten, opslag en effect op het opbrengstverlies.   node scripts/parcelcare_test.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as PC from '../game/js/parcelcare.js';
 import * as Z from '../game/js/bezit.js';
 import * as N from '../game/js/bezitnews.js';
@@ -54,6 +55,15 @@ t('het verlies daalt met verzekering en bestrijding, zonder dat de cache de vari
   assert.ok(treatedAnts > open); assert.equal(treatedWasps, open, 'wespenbestrijding helpt niet tegen mieren');
 });
 
+t('een oogst met een stortbui zonder verzekering geeft een tip naar de verzekering, verzekerd niet (audit landbouw 0.70)', () => {
+  const storm = findDay((d) => EV.activeSpan(EV.EVENT_DEFS.stortbui, 'hogeland', d));
+  const p = { id: 'pa', kind: 'a', region: 'hogeland' };
+  const kaal = N.lossOfParcel(p, storm).causes.find((c) => c.id === 'stortbui'), gedekt = N.lossOfParcel(p, storm, { insured: true }).causes.find((c) => c.id === 'stortbui');
+  assert.ok(kaal.loss >= EV.STORM_LOSS && gedekt.loss < EV.STORM_LOSS, 'de voorwaarde van de tip (bezitlive.yieldHook)');
+  const src = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+  assert.match(src('bezitlive.js'), /c\.id === 'stortbui' && c\.loss >= EV\.STORM_LOSS\) \? STORM_TIP/);
+  assert.match(src('bezithooks.js'), /tip: String\(r\.tip/); assert.match(src('boerderijlive.js'), /verlies\.tip \? ' ' \+ verlies\.tip/);
+});
 t('exploit: afsluiten op de dag van de bui helpt niet; de premie over een jaar is groter dan het verwachte verlies op 1 ha', () => {
   const b = mk(); PC.setInsurance(b, ['pa'], true, 77);
   assert.equal(PC.isInsured(b.parcels.pa, 77), false);

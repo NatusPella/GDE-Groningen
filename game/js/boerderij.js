@@ -152,6 +152,8 @@ function leesBoek(b, raw) {
       const r = raw.jaren[j], posten = {};
       if (r.posten && typeof r.posten === 'object') for (const k of Object.keys(r.posten)) if (/^[a-z]{1,16}$/.test(k)) posten[k] = Math.round(getal(r.posten[k], 0, 1e9));
       b.boek.jaren[j] = { ...som(r), posten };
+      const v = Math.round(getal(r.verkocht, 0, 1e9));
+      if (v > 0) b.boek.jaren[j].verkocht = v;
     }
   }
   const l = raw.lening;
@@ -310,12 +312,14 @@ export function magTaak(b, taak, geld = Infinity, { vrij = false } = {}) {
 export const boekjaar = (b) => Math.floor(b.uren / BOEKJAAR_UREN) + 1;
 
 // Een bedrag in het kasboek: per boekjaar (met de post) en per veld. omzet en kosten zijn euro's; kg wat er werd geoogst of verkocht.
-export function boek(b, { omzet = 0, kosten: k = 0, veld = null, kg = 0, post = null } = {}) {
-  const o = Math.round(omzet), c = Math.round(k);
-  if (!(o > 0 || c > 0 || kg > 0)) return;
+// `verkocht` is geld uit de verkoop van een machine of perceel: kasstroom, geen omzet (anders lijkt de boerderij winst te maken als je hem leegverkoopt).
+export function boek(b, { omzet = 0, kosten: k = 0, veld = null, kg = 0, post = null, verkocht = 0 } = {}) {
+  const o = Math.round(omzet), c = Math.round(k), v = Math.round(verkocht);
+  if (!(o > 0 || c > 0 || kg > 0 || v > 0)) return;
   const j = boekjaar(b);
   const jr = b.boek.jaren[j] || (b.boek.jaren[j] = { omzet: 0, kosten: 0, posten: {} });
   jr.omzet += o; jr.kosten += c;
+  if (v > 0) jr.verkocht = (jr.verkocht || 0) + v;
   if (post && c > 0) jr.posten[post] = (jr.posten[post] || 0) + c;
   for (const oud of Object.keys(b.boek.jaren).map(Number).sort((x, y) => y - x).slice(BOEKJAREN_BEWAARD)) delete b.boek.jaren[oud];
   if (veld && isPerceelId(veld)) {

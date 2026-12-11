@@ -9,7 +9,7 @@ import { standActivity, recLine } from './standactivity.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed } from './minigamekit.js';
 import { CARILLON_LINES } from './minigamelines3.js';
 import { pushAudioEvent } from './pedgeom.js';
-import { TOWER, CARILLON_STAND, BELL_KEYS, BELL_NAMES, TUNES, CARILLON, MEDAL_AT, scaledMedalAt, createCarillon, stepCarillon, bellHz, carillonMedal, accuracy } from './carillonrules.js';
+import { TOWER, CARILLON_STAND, BELL_KEYS, BELL_NAMES, TUNES, CARILLON, MEDAL_AT, scaledMedalAt, createCarillon, stepCarillon, bellHz, carillonMedal, accuracy, carillonTelt } from './carillonrules.js';
 
 // Carillon in de Martinitoren: at the foot of the tower on the Grote Markt the
 // carillonneur lets you play the bells. Pick a tune with Q/E, press Spatie, then
@@ -48,10 +48,13 @@ function end(w, { quit = false } = {}) {
   const mode = cleanDifficulty(getSettings().difficulty);
   const medal = carillonMedal(s, mode);
   const rid = difficultyRecordKey(mode, 'carillon-' + s.tune.id);
-  const rec = recordChallengeResult(w, rid, { value: s.score, medal });
-  recordStat(w, 'carillonTunes');
-  setStatMax(w, 'carillonBest', s.score);
-  unlockAchievement(w, 'carillon_klaar');
+  const telt = carillonTelt(s, medal); // #1460: een ronde zonder aanslag telt niet mee
+  const rec = telt ? recordChallengeResult(w, rid, { value: s.score, medal }) : null;
+  if (telt) {
+    recordStat(w, 'carillonTunes');
+    setStatMax(w, 'carillonBest', s.score);
+    unlockAchievement(w, 'carillon_klaar');
+  }
   if (medal >= 3) unlockAchievement(w, 'carillon_goud');
   const pct = Math.round(accuracy(s) * 100);
   const stats = [['Deuntje', s.tune.name], ['Score', s.score.toLocaleString('nl-NL')], ['Nauwkeurig', `${pct}%`], ['Langste reeks', String(s.bestCombo)]];

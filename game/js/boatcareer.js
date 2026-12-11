@@ -35,13 +35,14 @@ export const KERNLUS = {
     'Stap aan de Diepenring aan boord van de rondvaartboot en vaar de steigers langs.',
     'Vaar rustig langs elke bezienswaardigheid: dan hoort iedereen het verhaal.',
     'Tevreden gasten geven fooi; elke tocht geeft loon en punten.',
-    'Met genoeg punten stijg je in rang; vanaf Kapitein vaar je de binnenvaart.',
+    // kwaliteitsronde 0.70: no job is gated by rank, so the text no longer promises the inland ship as something that opens at Kapitein
+    'Met genoeg punten stijg je in rang. De binnenvaart bij het Rustpunt mag je al eerder proberen; als Kapitein is het je vaste schip.',
   ],
   provincie: [
     `Ga aan de kade bij het Rustpunt aan boord van De Drie Zusters van ${REDERIJ}.`,
     'Kies een contract: lading, kade van en naar, tarief per km. Laad aan de kade en vaar rustig, want bij de kade geldt een lage limiet.',
     'Leg aan en los. Het loon is het tarief min brandstof en kadegeld; een schone overtocht geeft fooi.',
-    'Met genoeg punten stijg je in rang, tot je zeeschepen loodst bij Lauwersoog en de Eemshaven.',
+    'Met genoeg punten stijg je in rang. Zeeschepen loodsen bij Lauwersoog en de Eemshaven kan altijd; als Zeebaas is het je vak.',
   ],
 };
 
@@ -50,7 +51,7 @@ export const ROLLEN = [
   { niveau: 1, spoor: 'stad', rol: 'Dekhulp', wat: 'Je helpt Wiebe Hazenberg: de eerste rondvaart over de Diepenring, met Noor aan boord.' },
   { niveau: 2, spoor: 'stad', rol: 'Roeier', wat: 'Je vaart de rondvaarten zelf; Tessa vertelt de stad en Noor schenkt de stroopwafels.' },
   { niveau: 3, spoor: 'stad', rol: 'Schipper', wat: 'De boot van Wiebe is jouw boot, met ontspannen tochten en eigen routes.' },
-  { niveau: 4, spoor: 'provincie', rol: 'Kapitein', wat: `Je vaart De Drie Zusters voor ${REDERIJ}: vracht van kade naar kade, met contract.` },
+  { niveau: 4, spoor: 'provincie', rol: 'Kapitein', wat: `De Drie Zusters van ${REDERIJ} is je vaste schip: vracht van kade naar kade, met contract.` },
   { niveau: 5, spoor: 'provincie', rol: 'Havenmeester', wat: 'Je kent de havens en sluizen van het Noorden: Zoutkamp met Tjalling, de sluis met Dina, de lange overtochten.' },
   { niveau: 6, spoor: 'provincie', rol: 'Zeebaas', wat: 'Je loodst zeeschepen bij Lauwersoog en de Eemshaven; de loods op de marifoon kent je stem.' },
 ];

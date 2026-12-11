@@ -32,16 +32,22 @@ export function splitFeiten(facts, max = FEIT_MAX) {
   return { kort, lang };
 }
 
-/** De stappen van dit personage per akte, in verhaalvolgorde: [{ akte, stappen: [{ id, title, st: 'klaar'|'nu'|'later' }] }]. */
-export function actGroups(steps, ids, aktenaam) {
+/** De stappen van dit personage per akte, in verhaalvolgorde: [{ akte, stappen: [{ id, title, st: 'klaar'|'nu'|'later' }] }].
+ *  partOrder (optioneel): de delen in aktevolgorde (Object.keys(PARTS)). Sinds de hoofdstuklijn wisselen de akten elkaar af in de
+ *  stappen (kop, romp, staart, romp, ...); zonder volgorde stond Akte 3 vóór Akte 2 (#1460, pleister tot #1359/#1394). */
+export function actGroups(steps, ids, aktenaam, partOrder = null) {
   const byId = new Map((steps || []).map((s) => [s.id, s]));
   const groups = [];
   for (const s of (steps || [])) {
     if (!ids.includes(s.id) || byId.get(s.id) !== s) continue;
     const akte = aktenaam(s.part) || 'Verhaal';
     let g = groups.find((x) => x.akte === akte);
-    if (!g) groups.push(g = { akte, stappen: [] });
+    if (!g) groups.push(g = { akte, part: s.part, stappen: [] });
     g.stappen.push({ id: s.id, title: s.title, st: s.done ? 'klaar' : s.current ? 'nu' : 'later' });
+  }
+  if (Array.isArray(partOrder)) {
+    const rank = (g) => { const k = partOrder.indexOf(g.part); return k < 0 ? partOrder.length : k; };
+    groups.sort((a, b) => rank(a) - rank(b)); // stabiel: binnen een akte blijft de verhaalvolgorde
   }
   return groups;
 }

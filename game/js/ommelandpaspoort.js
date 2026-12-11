@@ -15,17 +15,20 @@ export const SET_PASPOORT = ['uitje', 'eierbal', 'vondst', 'evenement'];
 
 // The streek of every village, from the map's regions (regioleven.js). The villages sit on
 // the edge of their region, so the table says which region's finds and summer event belong
-// to the village; the test checks every village and every streek.
+// to the village; the test checks every village and every streek. #1460: six villages shared the Hunsingo finds, so one find
+// ticked six passport rows. Now at most two villages per streek, each in the streek it belongs to: Winsum and Bedum keep
+// Hunsingo (its event is in Winsum, its scheve baksteen at Bedum), Sauwerd goes to the Hogeland, Stedum and Loppersum in the Eemsdelta, Haren with Kropswolde at the Zuidlaardermeer.
 export const DORP_STREEK = {
-  Haren: 'hunsingo',
+  Haren: 'veenkolonien',
   Zuidhorn: 'westerkwartier',
-  Sauwerd: 'hunsingo',
+  Sauwerd: 'hogeland',
   Winsum: 'hunsingo',
   Bedum: 'hunsingo',
-  Stedum: 'hunsingo',
-  Loppersum: 'hunsingo',
+  Stedum: 'eemsdelta',
+  Loppersum: 'eemsdelta',
   Kropswolde: 'veenkolonien',
 };
+export const MAX_DORPEN_PER_STREEK = 2;
 
 const STREEK = new Map(STREKEN.map((s) => [s.id, s]));
 const AGENDA_BY_PLAATS = new Map(AGENDA.map((ev) => [ev.plaats, ev]));

@@ -8,6 +8,8 @@
 
 import { HAVENS, maakVaart, stapVaart, uitslagVan, doelVan, voortgangTekst, bemanningWaarom, bemanningHelpt } from './zeeschipvaart.js';
 import { spawnJobBoat, vehicleSpeed } from './sidejobkit.js';
+import { bootStoot } from './bootstoot.js';
+import { hoofdspeler } from './players.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { isInWater, pointInPolygon } from './util.js';
 
@@ -20,6 +22,7 @@ export const KUSTVAARDER_KORT = { ...KUSTVAARDER, len: 26, wid: 6.2 };
 const MELDING = {
   tehard: 'Rustig in de haven: een zeeschip is niet wendbaar.',
   boei: 'Boei gerond. Terug naar de kade en rustig aanleggen.',
+  stoot: 'Bonk! De havenmeester noteert een stoot.',
 };
 
 // De kade waar de speler instapt: het dichtstbijzijnde droge punt bij het water van de
@@ -71,7 +74,8 @@ function maak(haven) {
     needsVehicle: () => true,
 
     round(c) {
-      const s = maakVaart(haven.id, c.level);
+      const s = maakVaart(haven.id, c.level, c.round); // kwaliteitsronde 0.70: Lauwersoog changes buoy every round
+      c.data.stoot = {};
       if (!s) return;
       c.data.vaart = s;
       c.timeLeft = s.budget;
@@ -82,7 +86,9 @@ function maak(haven) {
       const d = c.data, v = c.vehicle, s = d.vaart;
       if (!s || !v || dt <= 0) return;
       const speed = vehicleSpeed(v);
-      for (const e of stapVaart(s, { x: v.x, y: v.y, speed }, dt)) {
+      const bump = bootStoot(d.stoot || (d.stoot = {}), v.speed, c.world.time || 0, hoofdspeler(c.world).inVehicle === v); // a bump against the quay costs the tip
+      if (bump) c.msg(MELDING.stoot, 2.4);
+      for (const e of stapVaart(s, { x: v.x, y: v.y, speed, bump }, dt)) {
         if (e.type === 'tehard' && !d.melding) { c.msg(MELDING.tehard, 2.4); d.melding = 4; }
         if (e.type === 'boei') c.msg(MELDING.boei, 3);
         if (e.type === 'fail') { c.fail(e.why); return; }

@@ -1,6 +1,7 @@
 // Lichte reputatie (#1135, WP12): drie variabelen die alleen kleur geven, nooit een slot. `fame` (bekendheid van de wagen en het duo,
 // 0 tot 100), `kind` (hoe je met mensen omgaat, -50 tot 50) en `buurt:<naam>` (per buurt, -20 tot 20). Een bijpersoon zegt een andere
-// zin, een prijs is 5% anders, een rij is langer; Jelle spiegelt het ("Uw wagen heeft een goede naam. Dat is jammer voor mij").
+// zin en Jelle spiegelt het ("Uw wagen heeft een goede naam. Dat is jammer voor mij"). priceFactor en queueLength rekenen een prijs en een rij
+// uit, maar het spel past ze (nog) niet toe en toont ze niet (audit bezit 0.70): beloof ze dus nergens aan de speler.
 // Het verhaal gebruikt dit voor het thema van de laatste akte: oprechte interesse, behulpzaamheid en liefde (`kind`) leveren
 // bondgenoten op; Jelle probeert het met bureaucratie, omkoping en sabotage.
 //

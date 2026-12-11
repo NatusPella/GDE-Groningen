@@ -3,6 +3,7 @@
 // de camera naar het gebied, de naamkaart, de wachtrij, en per speler (twee profielen, twee kaarten).
 //   node scripts/kaartonthulling_test.mjs
 import assert from 'node:assert/strict';
+import { TRAVEL_BONUS } from '../game/js/verkenpunten.js';
 import {
   MIST_ALPHA, mistLevel, mistByte, streekOwnerGrid, applyStreekMist,
   OPEN_MS, OPEN_SOFT_M, openingProgress, openingRadius, openingLevel, openingDone,
@@ -166,9 +167,10 @@ t('de teller: x van 8 verkend volgt het profiel van deze speler', () => {
 });
 
 t('strekenTekst: ontdekt en verkend, leeg zonder stand', () => {
-  assert.equal(strekenTekst({ totaal: 8, ontdekt: 3, verkend: 1 }), '3 van 8 streken ontdekt · 1 verkend');
+  assert.equal(strekenTekst({ totaal: 8, ontdekt: 3, verkend: 1 }), '3 van 8 streken ontdekt · 1 verkend, daar reis je 10% sneller');
   assert.equal(strekenTekst({ totaal: 8, ontdekt: 0, verkend: 0 }), '0 van 8 streken ontdekt · 0 verkend');
   assert.equal(strekenTekst(null), '');
+  assert.equal(Math.round(TRAVEL_BONUS * 100), 10, 'de 10% in de tekst is TRAVEL_BONUS (verkenpunten.js)');
   assert.equal(strekenTekst({ totaal: 0, ontdekt: 0, verkend: 0 }), '');
 });
 

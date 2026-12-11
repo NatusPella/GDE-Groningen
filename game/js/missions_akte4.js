@@ -150,7 +150,7 @@ export function buildAkte4Defs() {
           // #962: een gemiste druk kost de stap (de manager kijkt om), maar laat de missie niet meer mislukken:
           // het verhaal gaat door, met de argwaan-tag als gevolg.
           kind: 'timing', ifTag: 'argwaan1', kicker: 'De gang, met de accountmanager achter je', help: 'druk als de camera wegdraait', goodAt: 3, tagGood: 'sluip-top',
-          label: 'Glip langs de camera\'s, met de accountmanager in je nek', say: 'Hij loopt twee stappen achter je. De camera\'s draaien sneller en het groen is smaller.',
+          label: 'Glip langs de camera\'s, de manager volgt', say: 'Hij loopt twee stappen achter je. De camera\'s draaien sneller en het groen is smaller.',
           rounds: [
             { text: 'Camera één kijkt naar de koffieautomaat. De accountmanager vraagt of je koffie wilt.', speed: 0.85, zone: [0.39, 0.61], ok: 'Door, achter de plant.', bad: 'Camera één piept. Hij kijkt om.' },
             { text: 'Camera twee draait over de deuren. Hij zegt: "Hier lang, hoor."', speed: 1.0, zone: [0.42, 0.58], ok: 'Door, terwijl hij naar de verkeerde deur wijst.', bad: 'Camera twee zwenkt je kant op. Hij kijkt om.' },
@@ -161,7 +161,7 @@ export function buildAkte4Defs() {
           // #962: ook hier geen afloop meer op twee missers: de camera ziet je, de manager wordt
           // wantrouwig (en dat merk je in de scène), maar de missie loopt door.
           kind: 'timing', unlessTag: 'argwaan1', kicker: 'De gang naar de serverkamer', help: 'druk als de camera wegdraait', goodAt: 3, tagGood: 'sluip-top',
-          label: 'Glip langs de camera\'s: druk als de camera wegdraait', say: 'Drie camera\'s in de gang. Wacht tot de streep in het vak staat, dan sluip je door.',
+          label: 'Glip langs als de camera wegdraait', say: 'Drie camera\'s in de gang. Wacht tot de streep in het vak staat, dan sluip je door.',
           rounds: [
             { text: 'Camera één kijkt naar de koffieautomaat.', speed: 0.7, zone: [0.36, 0.64], ok: 'Door, achter de plant.', bad: 'Camera één piept. Terug achter de plant.' },
             { text: 'Camera twee draait langzaam over de deuren.', speed: 0.85, zone: [0.4, 0.6], ok: 'Door, onder de camera.', bad: 'Camera twee zwenkt je kant op.' },
@@ -194,7 +194,7 @@ export function buildAkte4Defs() {
         { kind: 'goto', target: ll('veendamPerron', { label: 'Het perron' }), mode: 'foot', radius: 14, label: 'Ga naar de stilstaande stoomtrein', say: 'De trein staat stil, de machinist zit op een bank. Naar de kop van de trein.' },
         {
           kind: 'rit', target: ll('veendamPerron', { label: 'De kop van de trein' }), length: 2300, radius: 45, train: 'stoom',
-          label: 'Rij de museumtrein naar het volgende perron: {W} gas, {S} rem', say: 'Instappen met {E} bij de kop. {W} is gas, {S} is rem, {H} is de fluit. Rem op tijd bij het perron.',
+          label: 'Rij naar het volgende perron: {W} gas, {S} rem', say: 'Instappen met {E} bij de kop. {W} is gas, {S} is rem, {H} is de fluit. Rem op tijd bij het perron.',
           exit: true, late: 'de trein reed door het perron. De juryleden zitten nog vast',
           fallbackSay: 'De trein is hier niet gevonden: de conducteur zet hem zelf op het volgende spoor.',
           talk: { ids: ['M19.2'], delay: 6 },
@@ -223,7 +223,7 @@ export function buildAkte4Defs() {
         },
         // kwaliteitsronde 0.70 (#1485): een eigen klok, zoals de bruggen van M17 (74 m lopen, F3c: ruim op tijd, maar niet treuzelen; de klok volgt de moeilijkheid, missions.js stageLimit)
         { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, limit: 40, late: 'het bisschopsleger stond eerder op de noordwal',
-          label: 'Ren naar de noordwal: daar breekt Berends bisschopsleger door', say: 'Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal, voor het volgende schot.' },
+          label: 'Ren naar de noordwal van Bourtange', say: 'Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal, voor het volgende schot.' },
         {
           kind: 'hold', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 12, time: 10, ticks: ['De wal houdt stand. Nog even.'],
           fireworks: { every: [2.0, 3.8], hit: 1.9, cost: 2, hitText: 'Confetti in je gezicht. Even liggen, dan weer de wal op.' },
@@ -257,7 +257,7 @@ export function buildAkte4Defs() {
         {
           kind: 'hold', target: ll('bourtangeKruit', { label: 'De kruitkelder' }), mode: 'foot', radius: 7, time: 10, ticks: ['Jelles mannen storten zich op de deur. Hou vol.'],
           fireworks: { every: [2.0, 3.5], hit: 1.9, cost: 3, hitText: 'Een blauwe colbert duwt je opzij. Even liggen, dan terug in de deur.' },
-          label: 'Houd de eerste deur van de kruitkelder tegen Jelles mannen', say: 'Houd de deur van de kruitkelder met de kartonnen kanonnen. Jelles mannen komen in colberts.',
+          label: 'Houd de deur van de kruitkelder dicht', say: 'Houd de deur van de kruitkelder met de kartonnen kanonnen. Jelles mannen komen in colberts.',
           talk: { ids: ['M20.4'], delay: 1.5 },
         },
         // kwaliteitsronde 0.70 (#1485): de deur bezwijkt echt als je treuzelt (39 m lopen, F3c)
@@ -317,13 +317,13 @@ export function applyAkte4(list) {
   fj.start = spot('zuidhornOverweg');
   fj.timeLimit = null;
   fj.stages = [
-    { kind: 'goto', target: ll('zuidhornOverweg', { label: 'De overweg bij Zuidhorn' }), mode: 'any', radius: 30, label: 'Naar de overweg bij Zuidhorn: daar stopt de trein om middernacht', say: 'Mems appje: de trein met de rode auto stopt om middernacht bij de overweg in Zuidhorn.', talk: { ids: ['M21.2'], delay: 3 } },
+    { kind: 'goto', target: ll('zuidhornOverweg', { label: 'De overweg bij Zuidhorn' }), mode: 'any', radius: 30, label: 'Naar de overweg bij Zuidhorn', say: 'Mems appje: de trein met de rode auto stopt om middernacht bij de overweg in Zuidhorn.', talk: { ids: ['M21.2'], delay: 3 } },
     // V3b (#1460, aanbeveling eigenaar): de speler haalt de Escapade nog in. De trein trekt op als je aankomt; ren of rij
     // langs het spoor naar de volgende overweg, waar hij nog stapvoets gaat. Te laat = opnieuw vanaf de overweg.
     {
       kind: 'goto', target: ll('zuidhornSpoorWest', { label: 'De volgende overweg', snap: 'walk' }), mode: 'any', radius: 14, limit: 75,
       late: 'de trein reed weg met de Escapade',
-      label: 'Haal de trein in: sprint met {SHIFT} of rij langs het spoor', say: 'Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.', // de opgenomen regel blijft; de toets staat in de staptekst
+      label: 'Haal de trein in: sprint met {SHIFT}', say: 'Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.', // de opgenomen regel blijft; de toets staat in de staptekst
     },
     {
       // #962: over de wagons is een korte actie-QTE (drie rondes), geen verhaalpoort:

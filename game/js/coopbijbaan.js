@@ -392,8 +392,11 @@ export function bijbaanHelpers(world, owner = 0) {
   const n = world.coopNet, st = staatVan(n, owner);
   if (!n || n.role !== 'host' || !actief(st) || !BIJBAAN_REGELS[st.id] || !BIJBAAN_REGELS[st.id].positie) return [];
   const uit = [];
-  for (const slot of deelnemers(st, verbondenSet(world))) {
-    const l = lichaamVan(world, slot); if (!l) continue;
+  // the job of a guest (owner >= 1): the host who said J helps too (plek 0 is no connected guest and has no guest body)
+  const verbonden = verbondenSet(world);
+  if (owner) verbonden.add(0);
+  for (const slot of deelnemers(st, verbonden)) {
+    const l = slot === 0 ? hoofdspeler(world) : lichaamVan(world, slot); if (!l) continue;
     const p = l.inVehicle && fin(l.inVehicle.x) && fin(l.inVehicle.y) ? l.inVehicle : l;
     if (fin(p.x) && fin(p.y)) uit.push({ slot, x: p.x, y: p.y });
   }
@@ -516,9 +519,17 @@ export function bijbaanHandleGast(world, body, van) {
     st.laatsteActie[van] = nu;
     const l = lichaamVan(world, van); if (!l) return false;
     const p = l.inVehicle && fin(l.inVehicle.x) ? l.inVehicle : l;
-    return !!acties.helperActie(van, p.x, p.y, st.owner | 0);
+    return !!acties.helperActie(van, p.x, p.y, st.owner | 0, snelheidVan(l)); // the speed too: a throw from a moving bike is less precise
   }
   return false;
+}
+
+// How fast a guest moves (m/s): his vehicle (a guest body sits in inVeh, #502) or his own walking speed.
+export function snelheidVan(l) {
+  if (!l) return 0;
+  const v = l.inVeh || l.inVehicle;
+  if (v) return fin(v.speed) ? Math.abs(v.speed) : 0;
+  return Math.hypot(fin(l.vx) ? l.vx : 0, fin(l.vy) ? l.vy : 0);
 }
 
 // ---------------------------------------------------------------- de gast: berichten van de host en het scherm

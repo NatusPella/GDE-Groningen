@@ -1,7 +1,8 @@
 // Jelle als eindbaas (jellebaas.js, snackvan.js, #1139): een offerte per akte, een handlanger bij elke streek, nooit geweld,
 // en een oude save (zonder akte) merkt niets. node scripts/jellebaas_test.mjs
 import assert from 'node:assert/strict';
-import { BOSS, ACTS, jelleOffer, henchmenOf, henchmanLine, trickText } from '../game/js/jellebaas.js';
+import { BOSS, ACTS, jelleOffer, jelleOfferPhone, henchmenOf, henchmanLine, trickText } from '../game/js/jellebaas.js';
+import fs from 'node:fs';
 import { PARTS } from '../game/js/storyarc.js';
 import { EVENT_KINDS } from '../game/js/rival.js';
 import * as SN from '../game/js/snackvan.js';
@@ -46,6 +47,14 @@ t('snackvan: een oude save (geen akte) krijgt geen offerte', () => {
   const S = SN.normalizeSnack({});
   const r = SN.settleDay(S, { day: 10, money: 0 }); for (const k of ACTS) assert.ok(!r.lines.includes(jelleOffer(k)), k);
   assert.equal(S.offerPart, '');
+});
+t('#1460: de offerte van een nieuwe akte komt ook als appje van Jelle; dezelfde akte of geen akte geeft niets', () => {
+  assert.deepEqual(jelleOfferPhone('', 'kop'), { from: 'Jelle Terpstra', text: jelleOffer('kop') });
+  assert.deepEqual(jelleOfferPhone('kop', 'romp'), { from: 'Jelle Terpstra', text: jelleOffer('romp') });
+  assert.equal(jelleOfferPhone('romp', 'romp'), null);
+  assert.equal(jelleOfferPhone('romp', ''), null);
+  const live = fs.readFileSync(new URL('../game/js/bezitlive.js', import.meta.url), 'utf8');
+  assert.ok(/offerWas = S\.offerPart/.test(live) && /jelleOfferPhone\(offerWas, S\.offerPart\)/.test(live) && /phoneNotifications\.push\(\{ \.\.\.appje/.test(live), 'bezitlive stuurt het appje na het afrekenen');
 });
 console.log(fails ? `jellebaas_test: ${fails} van ${n} gefaald` : `jellebaas_test ok (${n} groepen)`);
 process.exit(fails ? 1 : 0);

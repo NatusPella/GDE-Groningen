@@ -7,6 +7,7 @@
 // Tammo and Tessa trade places at its start, behind a short fade. After the
 // built story the last step's character stays.
 
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
 import { ontvang } from './economy.js';
@@ -100,7 +101,8 @@ import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR
 import { playerBusy } from './busy.js';
 import { freeSwapBlock, otherOfDuo, FREE_SWAP_KEY, FREE_SWAP_HINT, inSamenSessie } from './freeswap.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
-import { recapLinesFor } from './storyrecap.js';
+import { recapLinesFor, earlyAnchorFor } from './storyrecap.js';
+import { DOSSIERS } from './characterdossiers.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn, scaleIncome } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
@@ -468,7 +470,7 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   // een activiteit met betaling (story_pay.js STEP_PAY of `pay`) betaalt één keer bij het afronden; per speler (eigen voortgang), een overgeslagen stap betaalt niet
   // met de inkomensfactor van de stand, zoals een missiebeloning (difficulty.js scaleIncome, #1475)
   const stepEuro = scaleIncome(stepPay(step));
-  if (!quiet && !skipped && stepEuro > 0) { world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
+  if (!quiet && !skipped && stepEuro > 0) { noteMoney('Missies'); world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
   // V4c: de hoofdstukkaart bij een mijlpaal van story_pace.js, één keer per speler (vlag), niet bij overslaan of een migratie
   if (!quiet && !skipped) {
@@ -479,7 +481,7 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
       rt.milestonePending = card;
       // F3g (0.70): de mijlpaal geeft echt iets, klein en op de eigen portemonnee (#1391); de vlag hierboven zorgt dat het één keer gebeurt
       const bonus = scaleIncome(MILESTONE_BONUS);
-      if (bonus > 0) { world.money += bonus; world.addMessage(`Mijlpaal ${card.titel}: €${bonus}`, 4); }
+      if (bonus > 0) { noteMoney('Missies'); world.money += bonus; world.addMessage(`Mijlpaal ${card.titel}: €${bonus}`, 4); }
     }
   }
   if (!quiet && step.kind === 'activity' && step.done) {
@@ -631,6 +633,7 @@ function checkVoorschot(step) {
   if (step.goal && step.goal.type === 'require' && requirementMet(world, step.goal.req)) return;
   if (world.money >= step.cost) return;
   const gift = Math.ceil((step.cost - world.money + 25) / 5) * 5;
+  noteMoney('Cadeaus');
   world.money += gift;
   state.voorschot.add(step.id);
   rt.gifts[step.id] = gift;
@@ -1441,6 +1444,7 @@ export function skipCurrent({ force = false, confirmed = false } = {}) {
     const def = getMissionDefs()[i];
     const won = isMissionCompleted(i) && !state.skipped.has(step.id);
     const pay = scaleIncome(skipPay((def && def.reward) || step.reward || 0, won)); // overslaan schaalt als de volle beloning (#1475)
+    noteMoney('Missies');
     world.money += pay;
     markMissionCompleted(world, i);
     world.addMessage(`${step.id} overgeslagen. Verder met het verhaal${pay ? ` (+€${pay})` : ''}`, 4);
@@ -1546,6 +1550,21 @@ function onPassed(w, i) {
   rt.cur = undefined;
 }
 
+// #1393: a story mission started before its step (its marker shows during the activity before it, or Te doen): one sentence
+// who and why, once per step per session, never a name the player has not met yet (storyrecap.js earlyAnchorFor).
+// Samen spelen: this is the story of the player in this game; a guest's own mission runs in its own chain (missions.js).
+function anchorEarly(w, i) {
+  const step = STEPS.find((s) => s.kind === 'mission' && missionIdx(s) === i);
+  if (!step || !w || !w.addMessage) return;
+  if (typeof w.coopGroepSleutel === 'string' && w.coopGroepSleutel.startsWith('groep:')) return; // a guest's own mission is not this story
+  if (!rt.anchored) rt.anchored = new Set();
+  const counts = (s, k) => isDone(s, k) || !stepAvailable(s) || chainExempt(s.id);
+  const anchor = earlyAnchorFor({ step, steps: STEPS, isDone: counts, dossiers: DOSSIERS, why: WHY, shown: rt.anchored });
+  if (!anchor) return;
+  rt.anchored.add(step.id);
+  w.addMessage(anchor, 5, { key: 'verhaal-anker' });
+}
+
 function onFailed(w, i) {
   const step = rt.cur;
   if (!step || step.end || step.kind !== 'mission' || missionIdx(step) !== i) return;
@@ -1578,7 +1597,7 @@ export function initStory(w) {
   setVerhaalThuisBron(() => stepPlaysAtHome(currentStep())); // spawnbinnen.js: Doorgaan bij een stap die thuis speelt komt boven uit
   setValidityContext(validityNow);
   registerChainHost({ isDone: (id) => state.done.has(id), profile: () => careerChoiceProfile }); // loopbaanketens (#1393): ketenstappen van een niet-verdiepte loopbaan slaat de verhaallijn over (career_chains.js); `profile` kan de trigger aanleveren
-  setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: swapDone });
+  setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: (cw, i) => { const ok = swapDone(cw, i); if (ok) anchorEarly(cw, i); return ok; } });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
   Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({ getWorld: () => world, busy: busyNow, talking: talkActive, playLines: (id, from) => { if (playStepScene(world, from ? `${id}@${from}` : id, storyLines(id, { from }))) return; playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 }); } }));
@@ -1838,7 +1857,7 @@ function lendGate(step) {
     world.addMessage(SOFTLOCK_TEXT.lend, 7);
   }
   if (step.cost && world.money < step.cost) {
-    ontvang(world, Math.ceil((step.cost - world.money + 25) / 5) * 5);
+    noteMoney('Cadeaus'); ontvang(world, Math.ceil((step.cost - world.money + 25) / 5) * 5);
     world.addMessage(SOFTLOCK_TEXT.lendMoney, 7);
   }
   refreshGuide();

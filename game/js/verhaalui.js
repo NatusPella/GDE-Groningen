@@ -11,7 +11,9 @@ import { NPC } from './missionstory.js';
 import { getStorySteps, replayOpening } from './story.js';
 import { speakerColor } from './speakers.js';
 import { cardFacts } from './characterdossiers.js';
-import { partNumber } from './storyarc.js';
+import { partNumber, partName, PARTS } from './storyarc.js';
+// "Samen in": Akte 1 tot 5 met hun nummer; een deel dat na de akten komt (Nazomer, PARTS.*.after) met zijn naam, niet als "Deel 4" na Akte 5 (#1460)
+const samenInNaam = (part) => (PARTS[part] && PARTS[part].after ? partName(part) : partNumber(part));
 import { dossierHtml as dossierMarkup, unknownHtml, otherHtml, otherCardHtml, actGroups } from './personagedossier.js';
 import { dutchFor } from './subtitles.js';
 import { fillBars, pop } from './motion.js';
@@ -168,7 +170,7 @@ function viewerHtml(c) {
   const done = new Set(steps.filter((x) => x.done).map((x) => x.id));
   // de regel "Voor Tammo/Tessa" groeit mee met het verhaal (characters.js relationGrows)
   return dossierMarkup({ ...c, relation: relationNow(c, done) }, {
-    feiten: cardFacts(c.id, { met, done }), groups: actGroups(steps, c.missions, partNumber), stage: stageInner, spk,
+    feiten: cardFacts(c.id, { met, done }), groups: actGroups(steps, c.missions, samenInNaam, Object.keys(PARTS)), stage: stageInner, spk,
     nieuw: isFresh(c.id), quoteNl: dutchFor(c.quote) || '', meerOpen,
   });
 }

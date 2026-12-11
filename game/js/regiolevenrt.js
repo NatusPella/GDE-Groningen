@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import { regionAt } from './regions.js';
 // Runs regioleven.js in the game: now and then a chance encounter as a
@@ -95,7 +96,7 @@ export function updateRegioLeven(dt, w) {
   recent.push(e.id);
   if (recent.length > 4) recent.shift();
   const gift = Math.min(ENCOUNTER_REWARD_MAX, e.reward || 0);
-  if (gift > 0 && Number.isFinite(w.money)) w.money += gift;
+  if (gift > 0 && Number.isFinite(w.money)) { noteMoney('Cadeaus'); w.money += gift; }
   showCard(w, { kind: 'tip', kicker: s ? s.name : 'Onderweg', title: e.who, body: e.line + (gift > 0 ? ` (€${gift})` : ''), duration: 6, key: 'ontmoeting-' + e.id, voice: false });
 }
 

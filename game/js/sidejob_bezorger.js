@@ -330,13 +330,18 @@ function zetBezorgStrook(c, p) {
   const d = c.data, o = d.order;
   if (c.owner) { if (d.kolom) d.kolom.visible = false; return; } // de baan van een gast raakt de strook van de eigenaar niet (ook niet om hem leeg te maken)
   if (!o || !d.phase) { simHudTik(0, null); if (d.kolom) d.kolom.visible = false; return; }
-  const doel = d.phase === 'pickup' ? o.zaak.door : o.door;
+  let doel = d.phase === 'pickup' ? o.zaak.door : o.door;
+  let adres = { street: o.street, nr: o.nr, who: o.who };
+  if (d.phase !== 'pickup' && d.team) { // Samen spelen (#983): the column follows the nearest open address, not a delivered first one
+    const i = dichtstbij(d.team, p.x, p.y);
+    if (i != null) { adres = d.team[i]; doel = adres.door; }
+  }
   if (!d.kolom) d.kolom = c.addMesh(maakSimKolom('bezorgkolom'));
   const grond = c.world.map.elev && c.world.map.elev.has ? c.world.map.groundHeightAt(doel.x, doel.y, 0) : 0;
   zetSimKolom(d.kolom, doel, grond, c.world.time || 0, reducedMotion());
   const w = c.world.weather;
   simHudTik(0, bezorgHudModel({
-    fase: d.phase, zaak: o.zaak.name, dish: o.dish, n: o.n, straat: o.street, nr: o.nr, wie: o.who, warmte: d.warmth, afstand: afstandNaast(c.world, doel.x, doel.y), tijd: c.timeLeft,
+    fase: d.phase, zaak: o.zaak.name, dish: o.dish, n: o.n, straat: adres.street, nr: adres.nr, wie: adres.who, warmte: d.warmth, afstand: afstandNaast(c.world, doel.x, doel.y), tijd: c.timeLeft,
     bestelling: c.streak + 1, regen: !!(w && w.intensity > 0.3), wind: d.wind || null, uitleg: !uitlegGezien(UITLEG_ID),
   }));
 }

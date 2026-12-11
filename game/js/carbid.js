@@ -28,6 +28,7 @@ import { klokSprongMag } from './coopgroep.js';
 import { carbidPrize, CARBID_PRIZE } from './economy.js';
 import { quotumNeem } from './finance.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
+import { MEDAL_AT, peakFor, gasAt, medalOf } from './carbidrules.js'; // de pure regels, getest in scripts/carbid_test.mjs (#1460)
 
 // Carbid schieten, the Groningen New Year's bang, on a meadow off the
 // Beijumerweg between Beijum and Zuidwolde. Boer Roelf and Hilje have a
@@ -50,7 +51,6 @@ const USE_RADIUS = 2.4;
 const DETAIL_M = 260;
 // #628: het accent komt uit de ene MG_THEMA-tabel.
 const ACCENT = mgThema('carbid').accent;
-const MEDAL_AT = [0, 45, 80, 120];
 const POINTS = { baal: 10, ton: 20, pop: 40 };
 const DUSK = 19.2;
 // the mouth of the churn: it turns round the back cradle of the trestle (carbidset.js busOpBok)
@@ -307,16 +307,6 @@ function playIntro(w, after) {
 
 // --- the shot -------------------------------------------------------------------------------
 
-function peakFor(water) {
-  return water <= 0.65 ? 0.2 + 0.8 * (water / 0.65) : Math.max(0.3, 1 - (water - 0.65) * 1.9);
-}
-
-function gasAt(g, t) {
-  if (t < g.rise) { const k = t / g.rise; return g.peak * k * k * (3 - 2 * k); }
-  if (t < g.rise + 1.1) return g.peak;
-  return Math.max(0, g.peak - 0.28 * (t - g.rise - 1.1));
-}
-
 function dirOf(g) {
   const a = FIELD.rot + g.yaw;
   return { a, c: Math.cos(a), s: Math.sin(a) };
@@ -563,11 +553,6 @@ function nextShot(w) {
   g.water = 0;
   g.lid = null;
   g.wind = newWind();
-}
-
-function medalOf(score, mode = 'standaard') {
-  const at = MEDAL_AT.map((v) => Math.round(scaleTarget(v, mode, false)));
-  return score >= at[3] ? 3 : score >= at[2] ? 2 : score >= at[1] ? 1 : 0;
 }
 
 function end(w, { quit = false } = {}) {

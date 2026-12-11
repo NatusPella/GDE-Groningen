@@ -84,7 +84,7 @@ export const KAARTEN = {
         { type: 'wijzer', inv: { afstand: 26, hoek: 0, label: 'Kraan' }, tekst: 'Blijf uit de lichtbundels en uit het zicht van de camera.', na: 17, duur: 7 }] },
     { doel: 'Klim uit de kooi als de bewaker wegkijkt',
       regels: [{ type: 'toets', inv: { label: 'Kraankooi', toetsen: ['Spatie'], handeling: 'tik' }, tekst: '{SPACE} als de streep in het groen staat: dan kijkt hij weg.', na: 2, duur: 7 }] },
-    { doel: 'Zoek container 4471, de blauwe in de achterste rij', afloop: 'ziet een bewaker je, dan stuurt hij je terug',
+    { doel: 'Zoek de blauwe container 4471, achterste rij', afloop: 'ziet een bewaker je, dan stuurt hij je terug',
       regels: [{ type: 'wijzer', inv: { afstand: 60, hoek: 0, label: 'Container 4471' }, tekst: 'Vier rijen stapels, elke rij met één gat. Achter een container ziet niemand je.', na: 8, duur: 8 }] },
     { doel: 'Verwissel de papieren van container 4471',
       regels: [{ type: 'toets', inv: { label: 'Zegels', toetsen: ['Spatie'], handeling: 'tik' }, tekst: 'Drie zegels: {SPACE} als de naald in het groen staat.', na: 2, duur: 7 }] },
@@ -93,7 +93,7 @@ export const KAARTEN = {
   ],
   M14: [
     { doel: 'Stap in de auto naast de trekker-limo' },
-    { doel: 'Wees eerder bij de sluis dan Jelles deurwaarder', afloop: 'is de limo eerst, dan is het beslag gelegd: opnieuw proberen',
+    { doel: 'Wees eerder bij de sluis dan de deurwaarder', afloop: 'is de limo eerst, dan is het beslag gelegd: opnieuw proberen',
       regels: [stappen('Zo win je', 0, [stap('auto', 'Over de dijk'), stap('pijl', 'Naar de sluis'), stap('hart', 'Eerst aan de sluis')], { na: 8, duur: 8 }),
         { type: 'wijzer', inv: { afstand: 8000, hoek: 0, label: 'Sluis van Delfzijl' }, tekst: 'De sluis van Delfzijl ligt acht kilometer vooruit, langs de dijk. Let op de schapen.', na: 18, duur: 8 }] },
   ],

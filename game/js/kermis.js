@@ -1,3 +1,4 @@
+import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -428,10 +429,14 @@ function interact(w) {
   return true;
 }
 
+// #1460: de onthulling speelt één keer per sessie, niet bij elke rit (zoals introPlayed in carbid.js)
+let revealPlayed = false;
+
 function start(w, { free = false, revealed = false } = {}) {
   if (game) return false;
   // #720: korte onthulling van de kermis vóór de botsauto's beginnen.
-  if (!revealed) {
+  if (!revealed && !revealPlayed) {
+    revealPlayed = true;
     const ok = onthullingScene(w, {
       id: 'kermis-reveal', kicker: 'Kermis', title: 'Botsauto\u2019s',
       x: STAND.x, y: STAND.y, height: 8, radius: 22,
@@ -444,7 +449,7 @@ function start(w, { free = false, revealed = false } = {}) {
   if (!built) built = buildTent();
   const p = hoofdspeler(w);
   if (p.inVehicle) p.exitVehicle(w.map, w);
-  if (!free) w.money -= PRICE;
+  if (!free) { noteMoney('Vrije tijd'); w.money -= PRICE; }
   const story = storyRide(w);
   const meLook = p.character === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE;
   const mateLook = p.character === 'anita' ? TAMMO_APPEARANCE : ANITA_APPEARANCE;

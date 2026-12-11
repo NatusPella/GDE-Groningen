@@ -99,16 +99,25 @@ export function agendaOn(n) {
 }
 
 // De eerstvolgende evenementen vanaf dag n (lopende meegeteld), voor het menu.
-export function upcoming(n, count = 4) {
+// hour (optioneel): het klokuur, zodat het label weet of het evenement al loopt (dateLabel).
+export function upcoming(n, count = 4, hour = null) {
   return AGENDA.filter((ev) => ev.to >= n)
     .sort((a, b) => Math.max(a.from, n) - Math.max(b.from, n) || a.id.localeCompare(b.id))
     .slice(0, count)
-    .map((ev) => ({ ev, label: dateLabel(ev, n) }));
+    .map((ev) => ({ ev, label: dateLabel(ev, n, hour) }));
 }
 
-// Geen datum voor de speler (#1396): nu, vandaag, morgen of binnenkort.
-export function dateLabel(ev, n) {
-  if (ev.from <= n && ev.to >= n) return ev.to > n ? 'nu' : 'vandaag';
+// Geen datum voor de speler (#1396): nu, vandaag, morgen of binnenkort. Met het klokuur (#1460) zegt een meerdaags
+// evenement pas "nu" als het echt loopt: op de eerste dag van de kermis om tien uur 's ochtends is het "vandaag", en na
+// het slot van een dag met nog een dag te gaan "morgen". Zonder uur blijft het oude label.
+export function dateLabel(ev, n, hour = null) {
+  if (ev.from <= n && ev.to >= n) {
+    if (!Number.isFinite(hour)) return ev.to > n ? 'nu' : 'vandaag';
+    if (isActive(ev, n, hour)) return 'nu';
+    const [a, b] = ev.hours;
+    const voorbij = a <= b && hour >= b; // het slot van vandaag is al geweest
+    return voorbij && ev.to > n ? 'morgen' : 'vandaag';
+  }
   return ev.from === n + 1 ? 'morgen' : 'binnenkort';
 }
 

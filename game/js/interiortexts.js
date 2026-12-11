@@ -85,3 +85,5 @@ export const TOO_POOR = (item, price, money) => {
   return `Te weinig geld voor ${item} (${euro(price)})${k > 0 ? `: je mist nog ${euro(k)}` : ''}.`;
 };
 export const NOT_FOR_SALE = 'Hier valt niets te kopen.';
+// #1460: eten bij volle gezondheid wordt niet afgerekend
+export const FULL = (item) => `Je zit vol: ${item} hoeft nu niet.`;

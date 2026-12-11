@@ -30,5 +30,5 @@ revealArea(p, a.id, { point: punt.id });
 assert.equal(awardAreaStamp(p, a.id, { missions: [missie], points: [punt] }), true);
 st = strekenStand(p, { missions: [missie], points: [punt] });
 assert.equal(st.verkend, 1);
-assert.equal(streekOpenTekst(st.rijen.find((r) => r.id === a.id)), 'Verkend, met stempel');
+assert.equal(streekOpenTekst(st.rijen.find((r) => r.id === a.id)), 'Verkend, met stempel: je reist er 10% sneller heen'); // #1460: de bonus staat erbij
 console.log('streken_stand_test: ok');
