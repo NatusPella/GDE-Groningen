@@ -170,7 +170,7 @@ const tb = /const TERUGBLIK = \[([\s\S]*?)\n\];/.exec(story);
 ok(tb, 'TERUGBLIK staat in story.js');
 const pairs = tb ? [...tb[1].matchAll(/\[\x27([^\x27]+)\x27, \x27([^\x27]+)\x27\]/g)].map((m) => [m[1], m[2]]) : [];
 ok(pairs.length === 11, 'elf terugblikgrappen (acht van het slot, drie van de aftiteling van 28-11)', String(pairs.length));
-const TRACE = [['F1', 'viltje'], [null, 'stoep met een overeenkomst'], ['E2', 'Krolbrug'], ['M22.2', 'vijf minuten voor'], ['M22.2', 'Eén koekje'], ['E1', 'met een vinkje'], ['F3', 'Het recept van 1953'], ['E1', 'duiven staan weer in de rij'], ['M01.6', 'Goud'], ['M03.4', 'Helaas drie dagen'], ['M06.0', 'Hij wil naar Tammo']];
+const TRACE = [['F1', 'viltje'], [null, 'stoep met een overeenkomst'], ['E2', 'Krolbrug'], ['M22.2', 'vijf minuten voor'], ['M22.2', 'Eén koekje'], ['E1', 'met een vinkje'], ['F4', 'om de snacks'], ['E1', 'duiven staan weer in de rij'], ['M01.6', 'Goud'], ['M03.4', 'Helaas drie dagen'], ['M06.0', 'Hij wil naar Tammo']];
 ok(pairs.length === TRACE.length, 'elke terugblikgrap heeft een herkomst in het script');
 TRACE.forEach(([sid, frag], k) => {
   const t = (sid ? textOf(sid) : data.scenes.map(blob).join(' ')).toLowerCase();

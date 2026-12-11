@@ -529,6 +529,15 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - laat in de nacht. De Escapade rijdt zonder haast door een lege straat. Tammo stuurt, Tessa kijkt voor zich uit.
   - praat: Tessa, Tammo
 
+**Sequentie h16-oudwoude: Afscheid van Beppe** (activiteit; speler-protagonist Tammo)
+
+- **h16-oudwoude** BUITEN – OUDWOUDE, DE BEGRAAFPLAATS – MIDDAG · Afscheid van Beppe · cutscene of gespeeld in de missie
+  - alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen 
+  - praat: Tante Aaltje, Oma Trijntje, Beppe, Tessa, Tammo
+- **h16-oudwoude.2** BINNEN – STAD, PADDEPOEL, DE FLAT – AVOND · Na de aftiteling: post · cutscene of gespeeld in de missie
+  - scène na de aftiteling. De flat in Paddepoel, avond. Een brief valt op de mat. Tammo en Tessa staan er al, de duif zit op de galerij voor de deur.
+  - praat: Jelle Terpstra, Mem Terpstra, Tessa, Tammo
+
 ### Akte 2: Het Noorden is groot
 
 **Sequentie T1: De trein naar Warffum** (activiteit; speler-protagonist Tammo)
@@ -1566,8 +1575,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h13-bankje: Beppe's bankje** (activiteit; speler-protagonist Tammo)
 
 - **h13-bankje** BUITEN – WESTERKWARTIER, BEPPE'S TUIN – MIDDAG · Beppe's bankje · cutscene of gespeeld in de missie
-  - late middag in Beppe's tuin aan de westrand. Op een houten bankje onder de appelboom zit Beppe met een kop thee. Tessa loopt naar de duiventil. Tammo blijft bij de bank staan.
-  - praat: Beppe, Tammo
+  - late middag in Beppe's tuin aan de westrand, een paar dagen na Oudwoude. Op het houten bankje onder de appelboom staat een kop thee die Tessa heeft gezet, uit Beppe's pot. Tammo zit op het bankje. Tessa loopt naar de dui
+  - praat: Tessa, Tammo
 
 **Sequentie T3: De trein naar Winschoten** (activiteit; speler-protagonist Tammo)
 
@@ -1813,13 +1822,13 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h15y-geld: Geld voor Henk** (activiteit; speler-protagonist Tammo)
 
 
-**Sequentie h15-jas: Een nieuwe jas** (activiteit; speler-protagonist Tammo)
+**Sequentie h15-jas: Beppe's soeppan** (activiteit; speler-protagonist Tammo)
 
-- **h15-jas** BUITEN – WESTERKWARTIER, BEPPE'S TUIN – MIDDAG · Een nieuwe jas · cutscene of gespeeld in de missie
-  - middag in Beppe's tuin. Tessa staat verderop bij de duiven, buiten gehoor. Beppe draagt een donkerblauwe jas met een knoopje te veel. Ze draait er langzaam in rond.
-  - praat: Beppe, Tammo
+- **h15-jas** BINNEN – WESTERKWARTIER, BEPPE'S TUIN – MIDDAG · Beppe's soeppan · cutscene of gespeeld in de missie
+  - middag in Beppe's tuin. Tante Aaltje ruimt het huis op; in haar armen draagt ze de grote soeppan van Beppe, met het deksel erop. Tessa staat verderop bij de duiven, buiten gehoor.
+  - praat: Tante Aaltje, Tammo, Tessa
 
-**Sequentie h15y-stoelen: Stoelen voor Beppe** (activiteit; speler-protagonist Tammo)
+**Sequentie h15y-stoelen: Stoelen voor het feest** (activiteit; speler-protagonist Tammo)
 
 
 **Sequentie h15-brief: Post voor de heer en mevrouw** (activiteit; speler-protagonist Tammo)
@@ -2001,32 +2010,35 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - praat: Berend Bos
 - **A5.2** BUITEN – STAD – DAG · Appjes zaterdag 29 augustus (stil, geen stem) · appjes
 
-**Sequentie F3: Soep en eierbal** (activiteit; speler-protagonist Tammo)
+**Sequentie F3: Het recept op papier** (activiteit; speler-protagonist Tammo)
 
-- **F3** BINNEN – STAD, NOORDERHAVEN, OMA'S KEUKEN – MIDDAG · Soep en eierbal · cutscene of gespeeld in de missie
-  - middag, de dag na het Ontzet. Oma's keuken is te klein voor zes mensen en een pan soep. Beppe staat bij het fornuis in haar zondagse blouse, Oma Trijntje bij de friteuse, en ze kijken elkaar aan alsof het een grensgeschi
-  - praat: Oma Trijntje, Beppe, Mem Terpstra, Tammo, Tessa, Douwe, Durk
+- **F3** BUITEN – STAD, NOORDERHAVEN, OMA'S KEUKEN – MIDDAG · Het recept op papier · cutscene of gespeeld in de missie
+  - middag, de dag na het Ontzet. Oma's keuken aan de Noorderhaven. Op tafel ligt een schrift met een kaft van bruin pakpapier, een pen en een oude stempel. Mem zit aan tafel met een kop koffie en de pot mosterd. Durk en Dou
+  - praat: Oma Trijntje, Tessa, Tammo, Mem Terpstra, Douwe, Durk
 
 **Sequentie F4: Foar mem, achteraan de rij** (activiteit; speler-protagonist Tammo)
 
 - **F4** BUITEN – STAD, VISMARKT – OCHTEND · Foar mem, achteraan de rij · cutscene of gespeeld in de missie
   - ochtend. Bij de Vismarkt staat de snackwagen met TAM & TES op het luik en een rij van veertig mensen. Achteraan staat Jelle, in een gewone jas, zonder limo, met Mem aan zijn arm. Durk en Douwe houden de rij in orde. De r
-  - praat: Jelle Terpstra, Tessa, Durk, Douwe, Tammo, Mem Terpstra
+  - praat: Jelle Terpstra, Tessa, Durk, Tammo, Mem Terpstra
 
 **Sequentie F5: Een avond voor twee** (activiteit; speler-protagonist Tammo)
 
-- **F5** BUITEN – STAD, NOORDERHAVEN, DE KADE – AVOND · Een avond voor twee · cutscene of gespeeld in de missie
-  - avond, de stille scène. De wagen staat gesloten aan de kade. Aan het luik hangt de koeienbel van Oom Hindrik. Tessa en Tammo zitten op twee kratten, met een deken. Boven hen draait een duif rondjes. Het is windstil. Nauw
-  - praat: Tessa, Tammo
+- **F5** BINNEN – STAD, NOORDERHAVEN, DE KADE – AVOND · Een avond voor twee · cutscene of gespeeld in de missie
+  - de avond van dezelfde dag, zonsondergang, de stille scène. De wagen staat gesloten aan de kade, het luik half open. Op de plank boven het luik staat de soeppan van Beppe, schoon, met het deksel erop. Aan het luik hangt d
+  - praat: Tammo, Tessa
 
-**Sequentie h16-oudwoude: Afscheid van Beppe** (activiteit; speler-protagonist Tammo)
+**Sequentie h16-vrijdag: Een gewone vrijdag** (activiteit; speler-protagonist Tammo)
 
-- **h16-oudwoude** BUITEN – OUDWOUDE, DE BEGRAAFPLAATS – MIDDAG · Afscheid van Beppe · cutscene of gespeeld in de missie
-  - alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen 
-  - praat: Tante Aaltje, Oma Trijntje, Mem Terpstra, Jelle Terpstra, Beppe, Tessa, Tammo
-- **h16-oudwoude.2** BINNEN – STAD, PADDEPOEL, DE FLAT – AVOND · Na de aftiteling: post · cutscene of gespeeld in de missie
-  - scène na de aftiteling. De flat in Paddepoel, avond. Een brief valt op de mat. Tammo en Tessa staan er al, de duif zit op de galerij voor de deur.
-  - praat: Jelle Terpstra, Mem Terpstra, Tessa, Tammo
+- **h16-vrijdag** BINNEN – STAD, VISMARKT – OCHTEND · Een gewone vrijdag · cutscene of gespeeld in de missie
+  - de epiloog, een gewone zomerdag, twee weken na het Ontzet. Ochtend op de Vismarkt. De snackwagen staat op zijn plek met het luik open; op de plank boven het luik staat de soeppan van Beppe. Op het bord: Oma's recept en D
+  - praat: Tessa, Tammo, Berend Bos, Henk, Meneer Veldkamp, Hoofdagent Wolthuis, Jelle Terpstra
+
+**Sequentie h16-bankje: Het laatste bankje** (activiteit; speler-protagonist Tammo)
+
+- **h16-bankje** BUITEN – WESTERKWARTIER, DE WESTGRENS BIJ BEPPE'S HUIS – MIDDAG · Het laatste bankje · cutscene of gespeeld in de missie
+  - de late middag van dezelfde dag. Het laatste bankje van Grunn, met het koperen plaatje. Tammo zit alleen, met een bakje eierballen naast zich. Een duif landt op de leuning.
+  - praat: Tammo
 
 **Sequentie E: Epiloog en slot** (activiteit; speler-protagonist Tammo)
 
@@ -2149,31 +2161,31 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 74 | 140 | 44 | 35 | 45 | 21 |
-| Tammo | 74 | 135 | 45 | 34 | 38 | 23 |
+| Tessa | 74 | 140 | 45 | 35 | 47 | 21 |
+| Tammo | 74 | 135 | 45 | 34 | 40 | 23 |
 | Jelle Terpstra | 7 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
-| Berend Bos | 5 |  |  | 15 | 11 | 8 |
+| Berend Bos | 5 |  |  | 15 | 12 | 8 |
 | Oma Trijntje | 1 | 7 | 1 | 5 | 10 | 1 |
-| Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
-| Mem Terpstra |  | 2 |  | 6 | 12 |  |
+| Douwe | 1 | 2 | 6 | 5 | 4 | 2 |
+| Mem Terpstra |  | 2 |  | 6 | 11 |  |
 | Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
 | Sjabbe | 8 |  | 1 | 1 | 4 | 1 |
 | Geesje |  | 8 |  | 1 | 3 | 3 |
 | Albert Teuben |  | 11 |  |  |  | 4 |
 | Eppo Rozema |  | 12 |  |  |  | 3 |
-| Tante Aaltje |  | 12 |  |  | 1 |  |
+| Tante Aaltje |  | 12 |  |  | 2 |  |
+| Henk | 4 |  |  | 3 | 5 |  |
 | Willemien |  |  |  |  |  | 12 |
-| Beppe | 3 | 3 | 1 | 1 | 3 |  |
-| Henk | 4 |  |  | 3 | 4 |  |
-| Meneer Veldkamp | 6 | 3 |  |  |  | 1 |
+| Meneer Veldkamp | 6 | 3 |  |  | 1 | 1 |
 | Hilbrand |  | 9 |  |  |  | 1 |
 | Annemarie |  | 10 |  |  |  |  |
 | Edzo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Lammert |  |  | 6 |  | 1 | 2 |
+| Beppe | 3 | 3 |  | 1 | 1 |  |
 | Femke |  | 4 |  | 1 |  | 2 |
 | Dries |  | 7 |  |  |  |  |
 | Jurylid |  | 1 | 1 | 2 | 3 |  |
@@ -2182,6 +2194,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Accountmanager |  |  |  | 6 |  |  |
+| Hoofdagent Wolthuis | 3 |  |  |  | 2 |  |
 | Hayo Prins | 1 | 3 |  |  | 1 |  |
 | Oom Hindrik |  | 5 |  |  |  |  |
 | Mevrouw Wassink |  | 5 |  |  |  |  |
@@ -2190,7 +2203,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Dina |  | 4 | 1 |  |  |  |
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
-| Hoofdagent Wolthuis | 3 |  |  |  | 1 |  |
 | Mevrouw Hoving | 2 | 1 |  | 1 |  |  |
 | Sjoerd | 4 |  |  |  |  |  |
 | Schipper Lammert |  | 4 |  |  |  |  |
