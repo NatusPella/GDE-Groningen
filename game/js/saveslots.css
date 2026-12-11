@@ -187,3 +187,6 @@ html.reduce-motion #saveslots .ssl-card, html.reduce-motion #saveslots .ssl-more
 #saveslots .ssl-nieuwsave { flex-direction: row; align-items: flex-end; gap: 14px; padding: 16px 18px; margin-bottom: 6px; }
 #saveslots .ssl-nieuwsave .ssl-lbl { flex: 1; min-width: 0; }
 #saveslots .ssl-nieuwsave > .ds-z-knop { flex: none; min-height: 48px; padding: 0 24px; }
+/* Laden over de hele breedte, de andere knoppen eronder naast elkaar: vier knoppen pasten niet op één regel van een kaart */
+#saveslots .ssl-lijst .sp-slot__acties .ssl-main { flex: 1 1 100%; }
+#saveslots .ssl-lijst .sp-slot__acties .ds-z-knop:not(.ssl-main) { flex: 1 1 auto; min-width: max-content; }

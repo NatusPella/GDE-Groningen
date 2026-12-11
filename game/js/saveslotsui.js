@@ -112,6 +112,8 @@ export function openSaveSlots(opts = {}) {
   // lijstVraag: een kaart met een open vraag ({ id, kind: 'hernoem' }); bezig: een opslag of lading loopt (geen dubbele klik)
   let lijstVan = Number.isInteger(opts.lijstVan) && opts.lijstVan > 0 ? opts.lijstVan : 0;
   let lijstData = null, lijstVraag = null, bezig = false, naamFocus = !!opts.naamFocus;
+  // de naam die je typt blijft staan als de lijst opnieuw tekent (de saves komen een tel later binnen); na een geslaagde opslag een nieuw voorstel
+  let naamReset = false;
   let lastFocus = document.activeElement;
 
   rootEl = document.createElement('div');
@@ -352,7 +354,7 @@ export function openSaveSlots(opts = {}) {
     let vraag = '';
     if (lijstVraag && lijstVraag.id === r.id && lijstVraag.kind === 'hernoem') {
       vraag = `<div class="ssl-over" role="group" aria-label="Hernoemen"><label class="ssl-lbl">Nieuwe naam<input class="ssl-input" data-grp="list" data-input data-enter="rec-hernoem-ok" data-osk="tekst" data-osk-label="Nieuwe naam" maxlength="${SAVE_NAAM_MAX}" value="${esc(r.naam || '')}" autocomplete="off">${oskKnop('de naam')}</label>` +
-        `<div class="ssl-qacts"><button type="button" class="m-bt" data-grp="list" data-do="rec-vraag-terug">Annuleren</button><button type="button" class="m-bp" data-grp="list" data-rec="${esc(r.id)}" data-do="rec-hernoem-ok">Bewaren</button></div></div>`;
+        `<div class="ssl-qacts"><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-grp="list" data-do="rec-vraag-terug">Annuleren</button><button type="button" class="ds-z-knop sp-kleinknop" data-grp="list" data-rec="${esc(r.id)}" data-do="rec-hernoem-ok">Bewaren</button></div></div>`;
     }
     return `<div class="ssl-card sp-slot${vraag ? ' open' : ''}" role="listitem" data-rec="${esc(r.id)}">${pic}<div class="sp-slot__naam"><span>${esc(recNaam(r))}</span>${sm.niveau ? `<span class="sp-hulp" title="Moeilijkheid">${esc(sm.niveau)}</span>` : ''}</div>` +
       `<div class="sp-slot__meta">${esc(meta)}</div><div class="sp-slot__acties">${laden}${eigen ? knop('rec-hernoem', 'Hernoemen') : ''}${eigen && kanNieuw() ? knop('rec-over', 'Overschrijven') : ''}${eigen ? knop('rec-weg', 'Verwijderen', ' ds-z-knop--gevaar') : ''}</div>${vraag}</div>`;
@@ -370,7 +372,11 @@ export function openSaveSlots(opts = {}) {
         (d.snel ? sectie('Snelle savegame', [d.snel], '') : '') +
         sectie(`Eigen savegames (${(d.eigen || []).length})`, d.eigen || [], kanNieuw() ? 'Nog geen eigen savegames. Geef je savegame hierboven een naam.' : 'Nog geen eigen savegames. Die maak je in het spel, via Pauze, Savegames.');
     }
-    const nieuw = kanNieuw() && !(d && d.geenStore) ? `<div class="ssl-card ssl-nieuwsave" role="group" aria-label="Nieuwe savegame"><label class="ssl-lbl">Nieuwe savegame<input class="ssl-input" data-grp="list" data-input data-enter="bewaar-nieuw" data-nieuw-naam data-osk="tekst" data-osk-label="Naam van je savegame" maxlength="${SAVE_NAAM_MAX}" value="${esc(voorgesteldeNaam(spel.summary && spel.summary.plek))}" autocomplete="off">${oskKnop('de naam')}</label>` +
+    const oudVeld = rootEl.querySelector('[data-nieuw-naam]');
+    const oudWaarde = oudVeld && !naamReset ? oudVeld.value : null;
+    const veldHadFocus = !!oudVeld && document.activeElement === oudVeld;
+    naamReset = false;
+    const nieuw = kanNieuw() && !(d && d.geenStore) ? `<div class="ssl-card ssl-nieuwsave" role="group" aria-label="Nieuwe savegame"><label class="ssl-lbl">Nieuwe savegame<input class="ssl-input" data-grp="list" data-input data-enter="bewaar-nieuw" data-nieuw-naam data-osk="tekst" data-osk-label="Naam van je savegame" maxlength="${SAVE_NAAM_MAX}" value="${esc(oudWaarde != null ? oudWaarde : voorgesteldeNaam(spel.summary && spel.summary.plek))}" autocomplete="off">${oskKnop('de naam')}</label>` +
       `<button type="button" class="ds-z-knop sp-kleinknop" data-grp="list" data-do="bewaar-nieuw"${bezig ? ' disabled' : ''}>Opslaan</button></div>` : '';
     rootEl.querySelector('.gm-stage')?.remove();
     const stage = document.createElement('div');
@@ -385,6 +391,7 @@ export function openSaveSlots(opts = {}) {
     const q = (x) => stage.querySelector(x);
     let el = null;
     if (lijstVraag) el = q('.ssl-over [data-input]');
+    else if (veldHadFocus && q('[data-nieuw-naam]')) { const v = q('[data-nieuw-naam]'); v.focus(); return; }
     else if (naamFocus && q('[data-nieuw-naam]')) { el = q('[data-nieuw-naam]'); naamFocus = false; }
     else if (focus && focus.rec) el = q(`[data-rec="${CSS.escape(focus.rec)}"][data-do="${focus.doe || 'rec-laden'}"]:not(:disabled)`) || q(`[data-rec="${CSS.escape(focus.rec)}"]:not(:disabled)`);
     if (!el) el = q('.ssl-scroll [data-grp="list"]:not(:disabled):not([data-input])') || q('[data-grp="list"]:not(:disabled)') || q('[data-grp="foot"]');
@@ -401,7 +408,7 @@ export function openSaveSlots(opts = {}) {
       const inp = rootEl.querySelector('[data-nieuw-naam]');
       const naam = inp ? inp.value : '';
       bezig = true; say('Opslaan…');
-      bewaarEigen(world, { naam }).then((res) => lijstNa(res.ok ? 'Opgeslagen.' : bewaardFoutTekst(res.why), res.ok ? { rec: res.id } : null), () => lijstNa(bewaardFoutTekst('opslag')));
+      bewaarEigen(world, { naam }).then((res) => { naamReset = !!res.ok; lijstNa(res.ok ? 'Opgeslagen.' : bewaardFoutTekst(res.why), res.ok ? { rec: res.id } : null); }, () => lijstNa(bewaardFoutTekst('opslag')));
       return;
     }
     if (!r) return;
