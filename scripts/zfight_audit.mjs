@@ -129,6 +129,10 @@ function addObject(rootObj, owner) {
   rootObj.updateMatrixWorld(true);
   rootObj.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry || !o.geometry.attributes.position) return;
+    // a THREE.LOD shows one level at a time (landmarks3d.js landmarkLodObject): only its full level counts, the coarser ones
+    // never stand on screen next to it (until G10, #1460, the plain roof cap of level 1 and the slates of level 0 were counted
+    // as a fight: 278 m2 on the church roofs)
+    if (o.parent && o.parent.isLOD && o.parent.levels.findIndex((l) => l.object === o) > 0) return;
     const g = o.geometry, pos = g.attributes.position, col = g.attributes.color, uv = g.attributes.uv, idx = g.index;
     const sites = g.userData.sites;
     const meshSite = siteOf(o.name || (o === rootObj.userData.facadeDetail ? 'detail' : 'mesh') + ':' + (g.type || ''));
@@ -416,6 +420,9 @@ function openShare(t, ov, sign) {
   const nx = NRM[t * 3] * sign, ny = NRM[t * 3 + 1] * sign, nz = NRM[t * 3 + 2] * sign;
   let open = 0;
   for (const s of ov.samples) {
+    // the side that looks down at the ground or lies under it (a footprint's bottom cap, a kit model's foot sunk 5 cm): no camera
+    // is ever there (G10, #1460: 100+ m2 of bottom caps at h 0 counted as a fight)
+    if (s[1] + ny * 0.06 < 0.02 && ny < 0.5) continue;
     if (insideSolid(s[0] + nx * 0.06, s[1] + ny * 0.06, s[2] + nz * 0.06)) continue;
     if (covered(s[0], s[1], s[2], nx, ny, nz)) continue;
     open++;
