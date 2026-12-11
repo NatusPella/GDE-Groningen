@@ -23,7 +23,7 @@ const lees = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 {
   const tuning = lees('game/js/vehicle/tuning.js');
   ok(/const BIKE_SPRINT_TOP = 1\.3;/.test(tuning), 'vehicle/tuning.js: de fietssprint is 1,3x');
-  ok(/if \(v\.isBike\) return m\.fat \? .* : \{ top: 7 \* up \* sprint/.test(tuning), 'vehicle/tuning.js: een fiets doet 7 m/s');
+  ok(/return m\.fat \? .* : \{ top: 7 \* up \* sprint/.test(tuning), 'vehicle/tuning.js: een fiets doet 7 m/s (zonder wind, G49 bikefeel.js)');
   ok(Math.abs(Bk.BIKE_RACE.top - 7) < 1e-9 && Math.abs(Bk.BIKE_RACE.sprintTop - 7 * 1.3) < 1e-9, 'de bot rekent met dezelfde fiets en sprint', `${Bk.BIKE_RACE.top}/${Bk.BIKE_RACE.sprintTop}`);
   const player = lees('game/js/player.js');
   ok(new RegExp(`const BIKE_SPRINT_S = ${Bk.BIKE_RACE.sprintBurstS};`).test(player), 'player.js: de sprint duurt 2,5 s');
