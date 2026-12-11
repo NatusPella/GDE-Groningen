@@ -12,6 +12,7 @@ const P = await import('../game/js/models3d_people.js');
 const A = await import('../game/js/models3d_clothing.js');
 const SH = await import('../game/js/shops.js');
 const H = await import('../game/js/clothinghair.js');
+const { REWARD_PIECES } = await import('../game/js/collectrewards.js');
 const THREE = await import('three');
 
 let n = 0, fails = 0;
@@ -582,7 +583,9 @@ t('winkel: aanbod deterministisch per winkel en dag, wisselt per dag, uitverkoop
   assert.notDeepEqual(a, C.shopStock('Stoer & Stads|99,20', 3), 'andere winkel, ander aanbod');
   const soorten = new Set(a.map((p) => p.split('.')[0]));
   assert.ok(soorten.size >= 8 && soorten.size <= D.SHOP_STOCK + 4, 'soorten ' + soorten.size);
-  for (const id of soorten) assert.deepEqual(a.filter((p) => p.startsWith(id + '.')).map((p) => p.split('.')[1]).sort(), [...D.ITEM_BY_ID[id].colors].sort(), `${id}: elk stuk in alle kleuren te kiezen`);
+  // G38: een kleur die je alleen met verzamelen krijgt (collectrewards.js REWARD_PIECES) staat niet in de winkel
+  for (const id of soorten) assert.deepEqual(a.filter((p) => p.startsWith(id + '.')).map((p) => p.split('.')[1]).sort(), [...D.ITEM_BY_ID[id].colors].filter((c) => !REWARD_PIECES.has(`${id}.${c}`)).sort(), `${id}: elk stuk in alle kleuren te kiezen`);
+  for (const p of a) assert.ok(!REWARD_PIECES.has(p), 'beloningsstuk niet te koop: ' + p);
   for (const p of a) { assert.ok(D.parsePiece(p) && !D.parsePiece(p).item.npc, p); }
   assert.ok(C.shopProfiles('x').length >= 1 && C.shopProfiles('x').every((p) => p in D.PROFILES));
   let dagen = 0; for (let d = 0; d < 28; d++) if (C.saleOn(d)) dagen++;

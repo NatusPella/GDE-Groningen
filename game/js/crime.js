@@ -10,7 +10,9 @@ import { hoofdspeler } from './players.js';
 //   a knocked-down pedestrian (pedKill) is always serious enough for a witness to call)
 
 import { noteWantedWhy, WANTED_OWN_CARD } from './wantedwhy.js';
+import { devWarn } from './devwarn.js';
 import { plekVan, wantedVan, zetWantedVan, getuigeDichtbij } from './coopgezocht.js';
+import { heatFactorNow, recordStar } from './reputationlive.js'; // G38: met een slechte naam let de politie beter op
 
 // G40 (besluit eigenaar 11-12, niet te snel politie): de drempel lag op 100, zodat één geziene botsing met een politiewagen
 // (60 x 2) al een ster gaf. Nu is één geziene kleine overtreding nog een waarschuwing en de tweede binnen de afkoeltijd een ster.
@@ -62,12 +64,17 @@ export function reportCrime(world, kind, opts = {}) {
   const h = ownHeat(world, now);
   cool(h, now);
   const seen = opts.seen ?? policeSees(world);
-  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1);
+  // G38: onder een reputatie van 40 telt hetzelfde vergrijp zwaarder (tot x1,5): de politie kent je en let beter op. Alleen de eigen
+  // speler: de warmte van een gast (gastMisdaad) volgt zijn eigen reputatie in zijn eigen spel niet, die blijft zoals hij was.
+  let watch = 1;
+  try { watch = heatFactorNow(); } catch (e) { watch = 1; }
+  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1) * watch;
   const serious = h.heat >= STAR_HEAT;
   const p = hoofdspeler(world);
   const getuige = !seen && h.heat >= RAMPAGE_HEAT && !!p && getuigeDichtbij(world, p.x, p.y);
   if ((seen && serious) || getuige) {
     world.wanted = Math.min(5, (world.wanted || 0) + 1);
+    try { recordStar(world); } catch (e) { devWarn('g38', e); /* de ster staat al; de naam is bijzaak */ }
     world.wantedDecayTimer = 0;
     // the cause on the card (#391): what the police saw, or the pile of small offences that was never seen
     if (!WANTED_OWN_CARD.has(kind)) noteWantedWhy(world, seen ? kind : 'overlast');

@@ -249,7 +249,8 @@ export class Player {
     // (waterlevels.js waterAt, the one water rule): slower, ankle to knee deep
     const wq = world && world.map && !this.water && this.z <= 0 ? waterAt(world.map, this.x, this.y) : null;
     this.wade = wq && wq.wade && wq.body < 0 ? Math.min(0.45, wq.depth * 0.6) : 0;
-    const speed = (this.crouching ? CROUCH_SPEED : pace) * (this.carrying || 1) * ((world && world.hurtWalk) || 1) * (this.wade ? WADE_PACE : 1);
+    // world.hungerWalk: licht honger (hungerlive.js, G38): na een lange dag zonder eten wat trager, na een snack even vlotter
+    const speed = (this.crouching ? CROUCH_SPEED : pace) * (this.carrying || 1) * ((world && world.hurtWalk) || 1) * ((world && world.hungerWalk) || 1) * (this.wade ? WADE_PACE : 1);
     const aiming = input.mouse.down || input.mouse.rightDown;
     // eerste persoon (#833): het lichaam draait mee met de kijkrichting, zoals bij het richten,
     // zodat E en gebruiken vooruit blijven wijzen

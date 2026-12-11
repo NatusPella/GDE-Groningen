@@ -1,5 +1,6 @@
 import { glyphHtml } from './keycap.js';
 import { setVisibleInterval } from './visibletimer.js';
+import { devWarn } from './devwarn.js';
 import { toggleChoice } from './difficulty.js';
 import { probe } from './hitchprobe.js';
 import { iconInner, icoon } from './icons.js';
@@ -42,6 +43,8 @@ import { getSideJobSpotsForRender, drawSideJobMapIcon, JOB_TARGET_COLOR } from '
 import { vehicleDisplayName } from './vehiclenames.js';
 import { findEnterableVehicle, HERO_CAR_MODEL } from './vehicle.js';
 import { tickLowHealth } from './lowhealth.js';
+import { tickHungerLive, hungerChip } from './hungerlive.js'; // G38: licht honger, met een chip naast Aangeschoten
+import { updateProgression } from './progressionwire.js'; // G38: reputatie en beloningen van verzamelen, per speler (ook een gast)
 import { schadeFase, schadeLabel } from './vehicledamage.js';
 import { cinematicAllowsDamageFx, isBannerUp, isCinematicActive, wijkBlurb } from './cinematics.js';
 import { isMuted, engineReadout, toggleMute, playTimeWarning } from './audio.js';
@@ -388,6 +391,7 @@ export function initHud(world) {
       '<div class="hud-id-main">' +
         '<div class="hud-name-row"><div class="hud-character"></div><span class="hud-mate"><span class="hud-mate-txt"></span></span><div class="hud-status">' +
           '<span class="hud-chip drunk" role="status" hidden>' + icoon('dorst') + 'Aangeschoten</span>' +
+          '<span class="hud-chip honger" role="status" hidden>' + icoon('energie') + '<span class="hud-honger-txt"></span></span>' +
           '<button type="button" class="hud-chip hud-mute" tabindex="-1" aria-label="Geluid staat uit" title="Geluid staat uit" hidden>' + icoon('geluid_uit', { maat: 'm' }) + '</button>' +
         '</div></div>' +
         '<div class="hud-meter hp" role="meter" aria-label="Gezondheid" aria-valuemin="0" aria-valuemax="100">' + icoon('hart_vol', { maat: 16, cls: 'hud-meter-ic' }) + '<div class="hud-bar"><div class="hud-bar-ghost"></div><div class="hud-bar-fill health"></div></div><b></b></div>' +
@@ -423,6 +427,7 @@ export function initHud(world) {
     mateTxt: topLeft.querySelector('.hud-mate-txt'),
     mateKey: '', portraitKey: '', portraitT: 0,
     drunk: topLeft.querySelector('.hud-chip.drunk'),
+    honger: topLeft.querySelector('.hud-chip.honger'), hongerTxt: topLeft.querySelector('.hud-honger-txt'), hongerKey: '',
     idKey: '', hpKey: '', arKey: '', stKey: '', vehKey: '',
     mute: topLeft.querySelector('.hud-mute'),
     topRight,
@@ -1431,6 +1436,13 @@ let flash = 0;
 function updateDamage(dt, world) {
   // almost no health: lowhealth.js (red edge, drained colours, heartbeat), no words
   tickLowHealth(dt, world);
+  // G38: de maag tikt mee en de chip zegt Trek, Honger of Verzadigd (niets als alles gewoon is)
+  try {
+    tickHungerLive(dt, world);
+    const h = hungerChip(world);
+    if (els.honger && h !== els.hongerKey) { els.hongerKey = h; els.honger.hidden = !h; els.hongerTxt.textContent = h; els.honger.dataset.stand = h.toLowerCase(); }
+  } catch (e) { devWarn('g38', e); /* zonder honger loop je gewoon door */ }
+  try { updateProgression(dt, world); } catch (e) { devWarn('g38', e); /* de naam en de beloningen volgen bij de volgende telling */ }
   const hp = world.health + world.armor;
   if (document.body.classList.contains('intro-montage') || !cinematicAllowsDamageFx()) {
     // no blood screen in cutscenes, and no delayed flash for damage taken during one

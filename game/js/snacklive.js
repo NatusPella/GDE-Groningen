@@ -116,7 +116,7 @@ export function snackView(w) {
     rival: { name: RV.RIVAL_NAME, owner: RV.RIVAL_OWNER, spots: S.rival.spots.length, pand: S.rival.pand, chain: S.rival.chain, mood: S.rival.mood, rep: S.rival.rep }, gw: neighbourhood(S, day), score: sc, goals: SN.goalStatus(S, { day }), pending: SN.pendingEvent(S), war: S.ev.war && S.ev.war.until >= day ? S.ev.war : null,
     rang: rankView(S), pantry: pantryView(S),
     menu: SN.ITEM_IDS.filter((id) => !SN.ITEMS[id].recipe || S.recipes.includes(SN.ITEMS[id].recipe)).map((id) => ({ id, ...SN.ITEMS[id], on: S.own.menu.includes(id), unlocked: SN.offeringUnlocked(S, id), chainOwn: SN.ITEMS[id].chain ? owner(SN.ITEMS[id].chain) : 0 })),
-    wagonPrice: SN.wagonPrice(S.fleet.length), stats: S.stats, stages: SS.stageView(), reputatie: reputationNow(S.own.spot) };
+    wagonPrice: SN.wagonPrice(S.fleet.length), stats: S.stats, stages: SS.stageView(), reputatie: reputationNow() };
 }
 
 // De wagens die in de wereld staan (voor snackvans3d.js; goedkoop, geen voorspelling): de jouwe, die van je medewerkers en die van Us Mem Snacks op zijn plekken.
@@ -187,7 +187,7 @@ export function helpNeighbourhood(w, spot, kind) {
   const r = SN.helpNeighbourhood(L.snackState(), spot, kind, L.calToday(), money(w));
   if (!r.ok) return fail(r);
   spend(w, r.cost, 'Overige uitgaven'); L.markeer();
-  recordHelp(spot, kind === 'avond' ? 3 : kind === 'buurthuis' ? 2 : 1);
+  recordHelp(spot, kind === 'avond' ? 3 : kind === 'buurthuis' ? 2 : 1, w);   // G38: hulp aan de buurt tilt je ene reputatie
   return { ok: true, cost: r.cost, text: r.text };
 }
 

@@ -1,5 +1,6 @@
 import { probe } from './hitchprobe.js';
 import { isInsideBuilding, isOnRoad, CAR_ROAD_CATS, lineOfSight, setPedPose, pushAudioEvent } from './pedgeom.js';
+import { devWarn } from './devwarn.js';
 export { isInsideBuilding, isOnRoad, lineOfSight, setPedPose, pushAudioEvent };
 import { DEAD_DURATION } from './pedconst.js';
 export { DEAD_DURATION };
@@ -57,7 +58,9 @@ export function bikeTheftWaived(v, { race = null, keiDone = false, hadDriver = f
 import { isMissieVoertuig } from './missievoertuig.js';
 import { takeRiderOff } from './bikerider.js'; // een fietser van de fiets slaan (#944)
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
-import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
+import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES, greetOrStare, STARE_S } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
+import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
+import { STARE_LINES } from './reputation.js';
 
 const WANDER_SPEED = 1.3;
 const FLEE_SPEED = 3.6;
@@ -948,10 +951,21 @@ function greetWalkingPlayer(world) {
   if (!pl || pl.inVehicle) return;
   const view = { x: pl.x, y: pl.y, speed: Math.hypot(pl.vx || 0, pl.vy || 0), inVehicle: pl.inVehicle };
   const armed = isRangedWeapon(world.weapon) && !!world.input.mouse.down;
+  // G38: je reputatie (reputationlive.js): een goede naam geeft vaker een groet, een slechte laat mensen stilstaan en je nakijken
+  let rep = { greetMul: 1, stare: 0 };
+  try { rep = { greetMul: greetFactorNow(), stare: stareChanceNow() }; } catch (e) { devWarn('g38', e); /* zonder reputatie: groeten zoals vroeger */ }
   for (const p of world.pedestrians) {
-    if (!canGreet(greetState, world.time, p, view, { wanted: world.wanted, armed, roll: Math.random() })) continue;
-    const o = greetOutcome(world.time, Math.random(), Math.random());
+    if (!canGreet(greetState, world.time, p, view, { wanted: world.wanted, armed, roll: 0 })) continue;
+    const kind = greetOrStare(Math.random(), rep);
+    if (!kind) continue;
     markGreeted(greetState, p, world.time);
+    if (kind === 'nakijken') {
+      setState(p, 'gawk', world.time + STARE_S, null);
+      p.fleeFrom = pl;   // gawk draait de passant naar de speler toe, ook als die doorloopt
+      if (Math.random() < 0.5) say(p, world, STARE_LINES[Math.floor(Math.random() * STARE_LINES.length)], 2.2, null);
+      break;
+    }
+    const o = greetOutcome(world.time, Math.random(), Math.random());
     p.greetUntil = o.until;
     if (o.line) say(p, world, o.line, 2.2, null);
     break;

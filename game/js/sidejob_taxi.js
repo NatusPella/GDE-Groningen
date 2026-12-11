@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { accentVan } from './sidejobprofiel.js';
+import { devWarn } from './devwarn.js';
 // Bijbaantje: Grunn Taxi. Klanten ophalen en heel (en een beetje op tijd)
 // afzetten. Studenten na het stappen, toeristen, een Ommelander, een oma.
 
@@ -15,6 +16,8 @@ import { sfxEvent } from './sfx/haken.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
+import { showroomOf, showroomTip, SHOWROOM_RESPECT, showroomLine } from './tuningpurpose.js'; // G38: een mooie eigen auto geeft meer fooi
+import { recordShowroomRide } from './reputationlive.js';
 
 const TAXI_MODEL = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 33, accel: 9, brake: 24, turnRate: 2.6, color: '#1b1c1f' };
 const SHOW_R = 90;
@@ -249,7 +252,10 @@ export default {
       const ped = spawnPed(world, exit.x, exit.y, v.angle);
       say(world, ped, d.fare.done, 3.5);
       freePed(ped);
-      const tip = d.comfort >= 80 ? rand(8, 16) : d.comfort >= 50 ? rand(2, 6) : 0;
+      // G38: een eigen auto met uitstraling (lak, velgen, spoiler) geeft meer fooi, en vanaf wat glans ook respect (de ene reputatie)
+      const flash = showroomOf(v, !!c.ownVehicle);
+      const tip = showroomTip(d.comfort >= 80 ? rand(8, 16) : d.comfort >= 50 ? rand(2, 6) : 0, d.comfort >= 40 ? flash : 0);
+      if (flash >= SHOWROOM_RESPECT && d.comfort >= 40) { if (!c.owner) { try { recordShowroomRide(world); } catch (e) { devWarn('g38', e); /* de fooi staat al */ } } say(world, ped, showroomLine(Math.random()), 3); }
       const base = 12 + d.dist / 35 + (d.fare.rush ? 10 : 0) - (d.vomited ? 25 : 0);
       if (!c.owner) { const pp = ritPop(tip); simHudPop(pp.tekst, pp.geluid); } // #985
       c.complete({ base: Math.max(5, base), tip, text: d.comfort >= 80 ? 'Tevreden klant!' : d.comfort < 40 ? 'Klant stapt bleek uit.' : 'Rit afgerond.', flawless: ritFoutloos(d) });

@@ -729,6 +729,7 @@
     "snackrules",
     "snackautomaat",
     "eten",
+    "hunger*",
     "horeca",
     "marktgebouwen",
     "beleid*",
@@ -758,6 +759,8 @@
    "groep": "Bezit en geld",
    "modules": [
     "achievements*",
+    "collectrewards*",
+    "progressionwire",
     "achievementicons",
     "achievementgeluid",
     "achievementunlock",

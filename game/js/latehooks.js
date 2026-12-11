@@ -7,6 +7,9 @@ export const throwablesHook = { update3D: () => {} };          // throwables.js 
 export const furnitureShopHook = { items: () => [], note: () => '' }; // furniture.js -> shops.js (Woonafdeling)
 export const jobBonusHook = { get: () => 1 };                  // furniture.js -> sidejobs.js (Bureau bonus)
 export const furnitureNightHook = { slept: () => {} };          // furniture.js -> safehuizen.js (a night in a safe house, #1297)
+// collectrewardslive.js -> shops.js, tuningoffer.js, furniture.js (G38): what collecting unlocked (a locked sticker or paint says where to find it,
+// the souvenirs on the shelf in the flat); furniture.js fills souvenirsChanged to rebuild the shelf. Without the provider nothing is locked.
+export const collectHook = { lookLock: () => '', paintLock: () => '', souvenirs: () => [], summary: () => [], souvenirsChanged: null };
 // cinematics.js asks respawn.js and scene3d.js through this (respawn.js and main.js fill it via setCinematicLinks)
 // getGrenzen: the real wijk boundaries (gebiedenbronnen.js), for the wijk card's highlights (#725)
 export const cinematicLinks = { startRespawnScene: () => false, respawnFade: () => {}, getFollowPose: () => null, prewarmStreamAt: () => {}, prewarmPending: () => 0, readyCounts: () => null, streamPending: () => null, getGrenzen: () => null };

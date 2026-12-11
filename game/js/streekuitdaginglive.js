@@ -9,6 +9,7 @@ import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
 import { STREEKUITDAGING, startBij, doelBij, checkpoints, medailleVoor } from './streekuitdaging.js';
 import { HOGELAND_PRIZE } from './economy.js';
+import { tuneCheck } from './tuningpurpose.js'; // G38: de Hogelandrit vraagt een getunede auto
 
 let run = null;
 
@@ -22,6 +23,8 @@ export function tryStreekuitdaging(world) {
   if (!p || !p.inVehicle || !startBij(p.x, p.y)) return false;
   // De gastwaarschuwing pas bij een echte E-druk op de startplek, niet elke frame.
   if (world.coopRole === 'client') { inp.consume?.('e'); world.addMessage?.(ALLEEN_EIGEN_SPEL, 3); return false; }
+  const tune = tuneCheck('hogelandrit', p.inVehicle);
+  if (!tune.ok) { inp.consume?.('e'); world.addMessage(tune.text, 5, { kind: 'tip' }); return false; }
   run = { t: 0, index: 0 };
   inp.consume?.('e');
   setUserWaypoint(checkpoints()[0].x, checkpoints()[0].y, checkpoints()[0].naam);
@@ -55,5 +58,6 @@ export function streekuitdagingPrompt(world) {
   if (!world || run || world.coopRole === 'client') return null;
   const p = hoofdspeler(world);
   if (!p || !p.inVehicle || !startBij(p.x, p.y)) return null;
-  return { id: 'hogelandrit', x: STREEKUITDAGING.start.x, y: STREEKUITDAGING.start.y, h: 1.6, key: 'E', label: 'Start de Hogelandrit', sub: `${STREEKUITDAGING.start.naam} · via Usquert naar Uithuizen`, ring: true };
+  const tune = tuneCheck('hogelandrit', p.inVehicle);
+  return { id: 'hogelandrit', x: STREEKUITDAGING.start.x, y: STREEKUITDAGING.start.y, h: 1.6, key: 'E', label: 'Start de Hogelandrit', sub: `${STREEKUITDAGING.start.naam} · via Usquert naar Uithuizen${tune.ok ? '' : ' · alleen met een getunede auto'}`, ring: true };
 }

@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { accentVan } from './sidejobprofiel.js';
+import { devWarn } from './devwarn.js';
 // Bijbaantje: vrachtwagenchauffeur voor "Hunze Vrachtvervoer". Eerst achteruit
 // onder een oplegger koppelen, dan laden, de lading rustig naar de klant brengen en
 // daar lossen: geen inklappers, geen harde klappen. De scharnierlogica staat in
@@ -16,6 +17,8 @@ import { newTrailer, couple, uncouple, stepTrailer, fifthWheel, loadedHandling, 
 import { findDock, trailerAtDock, trailerHitsBuilding, trailerBody, dockHulp, KP_FRONT } from './freightdock.js';
 import { maakAanbod, contractLoon, laadTijd, losTijd, helpLaadTijd, HELP_STAP_S } from './vrachtmarkt.js';
 import { ritKosten, eigenTruckHook } from './vrachtkosten.js';
+import { showroomOf, showroomTip, SHOWROOM_RESPECT } from './tuningpurpose.js'; // G38: een mooie eigen truck geeft meer fooi
+import { recordShowroomRide } from './reputationlive.js';
 import { noteMoney } from './finance.js';
 import { betaalBanenUitgave, isGastWereld } from './sidejobwereld.js';
 
@@ -320,7 +323,10 @@ export default {
           c.msg(whole ? pick(THANKS) : pick(BUMPY), 3.5);
           // Het loon komt uit het contract (vrachtmarkt.js); laadschade kort hetzelfde deel af als voorheen.
           const base = contractLoon(d.contract) * (0.4 + 0.6 * d.cargo / 100);
-          c.complete({ base, tip: whole ? rand(12, 28) : 0, text: whole ? 'Lading ongeschonden afgeleverd!' : `Afgeleverd, ${d.cargo}% heel.`, flawless: whole });
+          // G38: een eigen truck met uitstraling geeft meer fooi en respect (de ene reputatie)
+          const flash = whole ? showroomOf(c.vehicle, !!c.ownVehicle) : 0;
+          if (flash >= SHOWROOM_RESPECT && !c.owner) { try { recordShowroomRide(world); } catch (e) { devWarn('g38', e); /* de fooi staat al */ } }
+          c.complete({ base, tip: whole ? showroomTip(rand(12, 28), flash) : 0, text: whole ? (flash >= SHOWROOM_RESPECT ? 'Lading ongeschonden afgeleverd! De afnemer fotografeert je truck.' : 'Lading ongeschonden afgeleverd!') : `Afgeleverd, ${d.cargo}% heel.`, flawless: whole });
         }
       } else if (!d.wachtHint) {
         d.wachtHint = true;

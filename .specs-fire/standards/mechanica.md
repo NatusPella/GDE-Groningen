@@ -423,6 +423,12 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 
 **Tests.** `busbestuur_test.mjs`, `coop/buscoop_test.mjs`, `coop/bijbaan_test.mjs`.
 
+## Reputatie (G38, #1500)
+
+Eén score van 0 tot 100 (de vier oude meters zijn één keer omgerekend), per speler en per apparaat, niet in de save. Gevolgen: korting in winkels vanaf 60 (tot 10 %), bijbanen betalen tot 15 % meer, of tot 10 % minder onder 30; onder 40 politiedruk tot 1,5x, onder 30 kijken voorbijgangers je na in plaats van te groeten. Een mooie eigen auto geeft meer fooi en wat reputatie bij taxi en vracht. Afgewezen: vier losse meters houden (ze maten hetzelfde en deden niets), reputatie in de save (dan verschilt hij per spel), een prijsopslag bij een lage naam (straf zonder speelwaarde).
+
+**Honger (G38).** Na 12 speluren zonder eten tot 12 % trager te voet; een snack geeft even 8 % extra; uit op Ontspannen.
+
 ## Politie en misdaad
 
 **Doel.** Gezocht worden is spannend en kost iets, zonder getoond geweld of blijvend verlies (constitutie 6).

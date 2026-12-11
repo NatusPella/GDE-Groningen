@@ -273,6 +273,10 @@ html.rustig-drukwerk #hud .hud-location, html.reduce-motion #hud .hud-location {
 #hud .hud-chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 5px; font-family: var(--ds-font-tekst); font-size: var(--hud-min); line-height: 15px; white-space: nowrap; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); border: 1px solid color-mix(in srgb, var(--ds-c-wit) 30%, transparent); border-radius: 4px; }
 #hud .hud-chip[hidden] { display: none; }
 #hud .hud-chip.drunk { color: var(--mk-job, #ffd36a); border-color: color-mix(in srgb, var(--ds-c-ink-geel) 50%, transparent); }
+#hud .hud-chip.honger { color: var(--ds-c-creme); }
+#hud .hud-chip.honger[data-stand="honger"] { color: var(--mk-job, #ffd36a); border-color: color-mix(in srgb, var(--ds-c-ink-geel) 50%, transparent); }
+#hud .hud-chip.honger[data-stand="verzadigd"] { color: color-mix(in srgb, var(--ds-c-ink-groen, #3fc97a) 80%, white); }
+#hud .hud-chip.honger svg { width: 13px; height: 13px; }
 #hud .hud-chip.drunk svg { width: 13px; height: 13px; fill: color-mix(in srgb, var(--ds-c-ink-geel) 35%, transparent); stroke: var(--mk-job, #ffd36a); stroke-width: 1.8; stroke-linejoin: round; }
 /* #898: het voortgangschipje naast de naam: stil, in dezelfde maat als de andere chips */
 

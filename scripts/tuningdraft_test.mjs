@@ -58,7 +58,7 @@ const wingPrice = offerPrice(topSite, 5, 'auto', 'spoiler', 'wing').price;
 ok(q.changed === 2 && q.total === wingPrice + DEFAULT_PAINT_PRICE, 'kosten = spoiler (met eventuele korting) + lak', JSON.stringify(q));
 ok(quote(inst, inst, ctx).total === 0 && quote(inst, inst, ctx).changed === 0, 'niets veranderd kost niets');
 const withParts = changePart(changePart(inst, 'banden', 'b-race', 'auto'), 'ophanging', 'h-sport', 'auto');
-ok(quote(withParts, inst, ctx).total === 60 + 55 && quote(withParts, inst, ctx).lines.length === 2, 'onderdelen kosten hun prijs');
+ok(quote(withParts, inst, ctx).total === 300 + 275 && quote(withParts, inst, ctx).lines.length === 2, 'onderdelen kosten hun prijs');
 ok(quote(inst, withParts, ctx).total === 0 && quote(inst, withParts, ctx).lines.length === 2, 'onderdelen eraf is gratis');
 // inruil
 const installed2 = makeState({ look: { spoiler: 'gt' } }, 'auto');
@@ -104,8 +104,9 @@ ok(tabChanges(tabs[6], withParts, inst, 'auto') === 2 && tabChanges(tabs[7], st,
 
 // effecten
 const rows = effectRows({}, { ophanging: 'h-laag', banden: 'b-race' });
-ok(rows.find((r) => r.key === 'draai').after === 107 && rows.find((r) => r.key === 'comfort').after === 80 && rows.find((r) => r.key === 'grip').after === 120, 'effecten voor en na', JSON.stringify(rows.map((r) => [r.key, r.before, r.after])));
-ok(changedEffectRows({}, {}).length === 0 && changedEffectRows({}, { uitlaat: 'u-knal' }).map((r) => r.key).sort().join() === 'geluid,opvallend', 'alleen veranderde rijen');
+ok(rows.find((r) => r.key === 'draai').after === 112 && rows.find((r) => r.key === 'comfort').after === 80 && rows.find((r) => r.key === 'grip').after === 120, 'effecten voor en na', JSON.stringify(rows.map((r) => [r.key, r.before, r.after])));
+// G38: een knaluitlaat geeft ook wat trek
+ok(changedEffectRows({}, {}).length === 0 && changedEffectRows({}, { uitlaat: 'u-knal' }).map((r) => r.key).sort().join() === 'geluid,kracht,opvallend', 'alleen veranderde rijen');
 
 // builds en terugzetten
 const code = lookCode({ spoiler: 'lip', stripe: 'racing', color2: '#ffffff' });

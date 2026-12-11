@@ -1,4 +1,5 @@
 import { icoon } from './icons.js';
+import { shopFactorNow } from './reputationlive.js'; // G38: korting voor een goede naam, ook in de werkplaats
 import { setLoadHold } from './loadlogic.js';
 import { keyTextHtml } from './keycap.js';
 import { euro } from './geldtekst.js';
@@ -101,7 +102,10 @@ function openTuningWorkshop(w, v, s = {}) {
   tabId = tabs[0].id;
   compare = false; armed = null; closeArmed = 0;
   dayIndex = (w.calendar && Number(w.calendar.day)) || 0; // het aanbod wisselt per spelkalenderdag
-  ctx = { site: s, dayIndex, kind, partsKind: partsKindOf(v) };
+  // G38: de korting van je reputatie geldt ook in de werkplaats (reputationlive.js); alleen de kosten, nooit de effecten
+  let priceFactor = 1;
+  try { priceFactor = shopFactorNow(); } catch (e) { priceFactor = 1; }
+  ctx = { site: s, dayIndex, kind, partsKind: partsKindOf(v), priceFactor };
   if (document.pointerLockElement) document.exitPointerLock();
   if (world.input) world.input.reset();
   world.uiPaused = true;
