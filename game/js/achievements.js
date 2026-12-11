@@ -20,7 +20,7 @@ import { noticeHeld, enqueueNotice, noticeQueue } from './notifyqueue.js'; // ee
 import { zones, P3 } from './hudrules.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { getSettings } from './settings.js';
-import { SHOP_ITEMS, pieceLabel } from './clothingdata.js'; import { givePiece } from './clothing.js'; import { newMilestones, milestoneText, MILESTONE_PIECES } from './achievementsmilestones.js'; // S12: kleding bij de helft en alles van een categorie (op één regel: de specs wijzen naar regelnummers)
+import { SHOP_ITEMS, pieceLabel } from './clothingdata.js'; import { givePiece } from './clothing.js'; import { newMilestones, milestoneText, MILESTONE_PIECES, ACHIEVEMENT_PIECES, achievementPieceText } from './achievementsmilestones.js'; // S12: kleding bij de helft en alles van een categorie (op één regel: de specs wijzen naar regelnummers)
 import { planPrestatie, queueStep, verblijfS, samenvattingTekst, balkTekst } from './achievementunlock.js'; // de prestatie als moment (wens 21-11)
 import { calmState, tikGetal } from './dsmicro.js';
 import { runNoticeTimer } from './melding.js'; // het gedeelde aflopende balkje van alle meldingen
@@ -634,6 +634,12 @@ export function unlockAchievement(w, id, { silent = false } = {}) {
   life.unlocked[id] = Date.now();
   markDirty(true);
   if (!silent) { queueToast(a); life.fresh.push(id); }
+  // G16: een grote verzamelprestatie legt zelf een kledingstuk in de kast (achievementsmilestones.js ACHIEVEMENT_PIECES)
+  const stuk = ACHIEVEMENT_PIECES[id];
+  if (stuk) {
+    for (const ch of ['tammo', 'anita']) givePiece(ch, stuk);
+    if (!silent && world && world.addMessage) world.addMessage(achievementPieceText(a.title, pieceLabel(stuk)), 6, { kind: 'prestatie', key: 'prestatiestuk-' + id });
+  }
   checkGoals((x) => !!x.count);
   checkMilestones(a.cat, silent);
   return true;
@@ -648,6 +654,8 @@ function checkMilestones(cat, silent = false) {
   const done = items.filter((x) => life.unlocked[x.id]).length;
   const given = life.sets.mijlpalen || (life.sets.mijlpalen = []);
   for (const g of given) if (g.startsWith(cat + ':')) for (const ch of ['tammo', 'anita']) givePiece(ch, MILESTONE_PIECES[cat][g.endsWith(':vol') ? 1 : 0]);
+  // G16: ook de stukken van losse prestaties uit deze categorie komen terug in de kast van een nieuwe save
+  for (const [aid, stuk] of Object.entries(ACHIEVEMENT_PIECES)) if (life.unlocked[aid] && BY_ID.get(aid) && BY_ID.get(aid).cat === cat) for (const ch of ['tammo', 'anita']) givePiece(ch, stuk);
   const nieuw = newMilestones(cat, done, items.length, given);
   for (const m of nieuw) {
     given.push(m.id);

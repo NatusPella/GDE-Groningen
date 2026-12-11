@@ -20,6 +20,17 @@ export const MILESTONE_PIECES = {
 };
 export const MILESTONE_LABEL = { half: 'de helft', vol: 'alle' };
 
+// G16 (voortgang 0.70): kleding was geen beloning voor verzamelen en veroveren. Een paar grote verzamelprestaties leggen nu
+// zelf een stuk in de kast (voor Tammo en Anita), naast de mijlpalen per categorie. Bestaande stukken, niet dezelfde als
+// hierboven (de test keurt dat). Prestaties zijn per speler, dus het stuk ook.
+export const ACHIEVEMENT_PIECES = {
+  eierbal_alle: 'mutsje.mosterd',
+  dorpseierbal_alle: 'krans.geel',
+  gebied_gemeente: 'platpet.bruin',
+  gebied_provincie: 'stadjerspet.inktzwart',
+};
+export const achievementPieceText = (title, pieceLabel) => `${title}: in je kast ligt nu ${pieceLabel}.`;
+
 // Welke mijlpalen een categorie nu haalt die nog niet gegeven zijn. done/total: gehaalde en alle prestaties van de categorie.
 // given: Set of array met 'cat:half' en 'cat:vol'. Geeft [{ id, cat, level, piece }].
 export function newMilestones(cat, done, total, given = []) {
