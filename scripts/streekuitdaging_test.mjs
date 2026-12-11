@@ -57,22 +57,22 @@ t('de strook toont de klok, de etappe en de tijd voor de volgende medaille', () 
 });
 
 t('na een kwartier stopt de rit; de klok rekent in minuten en seconden', () => {
-  assert.equal(R.isTeLaat(R.TIJDSLIMIET - 1), false);
-  assert.equal(R.isTeLaat(R.TIJDSLIMIET), true);
-  assert.ok(R.TIJDSLIMIET > STREEKUITDAGING.time.brons * 2, 'ruim na brons');
-  assert.equal(R.klok(330), '5:30');
+  assert.equal(R.isOverTime(R.TIME_LIMIT_S - 1), false);
+  assert.equal(R.isOverTime(R.TIME_LIMIT_S), true);
+  assert.ok(R.TIME_LIMIT_S > STREEKUITDAGING.time.brons * 2, 'ruim na brons');
+  assert.equal(R.clock(330), '5:30');
 });
 
 t('de uitslag noemt tijd, medaille, prijzengeld en de volgende trede', () => {
-  const goud = R.hogelandUitslag(170, 3, 200, { prev: 200 });
+  const goud = R.hogelandResult(170, 3, 200, { prev: 200 });
   assert.equal(goud.kind, 'pass');
   assert.equal(goud.reward, 200);
   assert.ok(goud.stats.some(([k, v]) => k === 'Record' && v === 'Nieuw!'));
   assert.ok(!goud.stats.some(([k]) => k === 'Volgende'));
-  const brons = R.hogelandUitslag(300, 1, 100, { prev: 250 });
+  const brons = R.hogelandResult(300, 1, 100, { prev: 250 });
   assert.ok(brons.stats.some(([k, v]) => k === 'Volgende' && v === 'zilver binnen 4:00'));
   assert.ok(!brons.stats.some(([k]) => k === 'Record'));
-  const niets = R.hogelandUitslag(500, 0, 0);
+  const niets = R.hogelandResult(500, 0, 0);
   assert.equal(niets.kind, 'fail');
   assert.equal(niets.reward, 0);
   assert.ok(niets.stats.some(([k, v]) => k === 'Volgende' && v === 'brons binnen 5:30'));
@@ -80,7 +80,7 @@ t('de uitslag noemt tijd, medaille, prijzengeld en de volgende trede', () => {
 
 t('de startkaart noemt de echte tijden en bedragen', () => {
   const k = K.STARTKAART_EXTRA.hogelandrit;
-  assert.deepEqual(k.medailles, [STREEKUITDAGING.time.brons, STREEKUITDAGING.time.zilver, STREEKUITDAGING.time.goud].map((s) => `binnen ${R.klok(s)}`));
+  assert.deepEqual(k.medailles, [STREEKUITDAGING.time.brons, STREEKUITDAGING.time.zilver, STREEKUITDAGING.time.goud].map((s) => `binnen ${R.clock(s)}`));
   const E = fs.readFileSync(new URL('../game/js/economy.js', import.meta.url), 'utf8');
   const prijs = E.match(/HOGELAND_PRIZE = \[0, (\d+), (\d+), (\d+)\]/).slice(1);
   assert.equal(k.beloning.startsWith(`€${prijs[0]}, €${prijs[1]} of €${prijs[2]}`), true, k.beloning);
@@ -92,9 +92,9 @@ t('de live-rit gebruikt strook, banner, startkaart en de stoptoets', () => {
   const live = lees('streekuitdaginglive.js');
   assert.match(live, /stopPressed\(world\.input\)/);
   assert.match(live, /simHudTik\(0, hogelandHudModel\(run\)\)/);
-  assert.match(live, /showBanner\(\{ \.\.\.hogelandUitslag/);
+  assert.match(live, /showBanner\(\{ \.\.\.hogelandResult/);
   assert.match(live, /toonStartkaart\(world, 'hogelandrit'/);
-  assert.match(live, /isTeLaat\(run\.t\)/);
+  assert.match(live, /isOverTime\(run\.t\)/);
   assert.match(live, /deel: false/, 'het prijzengeld gaat niet naar wie niet meerijdt');
   assert.doesNotMatch(live, /De klok loopt!/, 'geen losse melding meer in plaats van een klok');
 });

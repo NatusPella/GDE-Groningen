@@ -11,7 +11,7 @@ import { setUserWaypoint, clearUserWaypoint } from './routing.js';
 import { recordChallengeResult, getChallengeRecord } from './achievements.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
-import { STREEKUITDAGING, startBij, doelBij, checkpoints, medailleVoor, hogelandHudModel, hogelandUitslag, isTeLaat, klok } from './streekuitdaging.js';
+import { STREEKUITDAGING, startBij, doelBij, checkpoints, medailleVoor, hogelandHudModel, hogelandResult, isOverTime, clock } from './streekuitdaging.js';
 import { showBanner } from './cinematics.js';
 import { simHudTik } from './simhud.js';
 import { stopPressed } from './minigamekit.js';
@@ -34,7 +34,7 @@ export function tryStreekuitdaging(world) {
   inp.consume?.('e');
   setUserWaypoint(checkpoints()[0].x, checkpoints()[0].y, checkpoints()[0].naam);
   const rec = getChallengeRecord(STREEKUITDAGING.id);
-  toonStartkaart(world, 'hogelandrit', { record: rec && rec.best != null ? klok(rec.best) : null });
+  toonStartkaart(world, 'hogelandrit', { record: rec && rec.best != null ? clock(rec.best) : null });
   return true;
 }
 
@@ -53,7 +53,7 @@ export function updateStreekuitdaging(world, dt) {
   if (world.input && stopPressed(world.input)) { stopRit(world, 'Hogelandrit gestopt'); return; }
   if (!p || !p.inVehicle) { stopRit(world, 'Hogelandrit gestopt: je stapte uit.'); return; }
   run.t += Number.isFinite(dt) ? Math.max(0, dt) : 0;
-  if (isTeLaat(run.t)) { stopRit(world, `Hogelandrit gestopt: na ${klok(run.t)} is er geen medaille meer te halen.`); return; }
+  if (isOverTime(run.t)) { stopRit(world, `Hogelandrit gestopt: na ${clock(run.t)} is er geen medaille meer te halen.`); return; }
   if (!doelBij(p.x, p.y, run.index)) { simHudTik(0, hogelandHudModel(run)); return; }
   run.index++;
   if (run.index >= checkpoints().length) {
@@ -67,7 +67,7 @@ export function updateStreekuitdaging(world, dt) {
     recordChallengeResult(world, STREEKUITDAGING.id, { value: Math.round(t), medal, lower: true });
     // S1 (#1475): alleen een medaille betaalt (€100/150/200); een rit zonder medaille, hoe traag ook, betaalde altijd €200
     const geld = loopbaanVerdien(world, vakVanUitdaging(STREEKUITDAGING.id), HOGELAND_PRIZE[medal] || 0, { n: 1, uniek: STREEKUITDAGING.id, deel: false }); // telt ook zonder medaille in de loopbaan, met €0
-    showBanner({ ...hogelandUitslag(Math.round(t), medal, geld, { prev }) });
+    showBanner({ ...hogelandResult(Math.round(t), medal, geld, { prev }) });
     return;
   }
   setUserWaypoint(checkpoints()[run.index].x, checkpoints()[run.index].y, checkpoints()[run.index].naam);
