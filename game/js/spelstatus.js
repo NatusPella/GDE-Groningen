@@ -76,8 +76,9 @@ export const VASTHOUD_MS = 600;
 export const vraagtVasthouden = (soort) => ['overschrijven', 'verwijderen', 'terugzetten'].includes(soort);
 
 // De bon van opgepakt en buiten westen. Alles komt uit de bestaande regels (economy.js bustFine, respawn.js): opgepakt kost een boete,
-// wist het zoekniveau en laat een lopende missie mislukken; neergaan zonder sterren kost niets behalve een total loss van de Escapade,
-// neergaan met sterren kost dezelfde boete als opgepakt worden (S1, #1475; world.js requestRespawn).
+// wist het zoekniveau en laat een lopende missie mislukken; neergaan zonder sterren kost de ziekenhuisrekening (G40, economy.js
+// hospitalBill), neergaan met sterren kost dezelfde boete als opgepakt worden (S1, #1475; world.js requestRespawn). Spullen en wapens blijven.
+const SPULLEN_REGEL = Object.freeze({ label: 'Spullen en wapens', waarde: 'houd je', soort: 'goed' });
 export function uitslagBon({ busted = false, boete = 0, geld = 0, missieNaam = '', herstelEscapade = 0, zoekniveau = 0 } = {}) {
   const regels = [];
   const g = Math.max(0, num(geld));
@@ -86,10 +87,11 @@ export function uitslagBon({ busted = false, boete = 0, geld = 0, missieNaam = '
     regels.push({ label: 'Boete', waarde: b > 0 ? `−${euro(b)}` : 'geen', soort: b > 0 ? 'min' : 'goed' });
     regels.push({ label: 'Zoekniveau', waarde: 'gewist', soort: 'goed' });
     if (missieNaam) regels.push({ label: `Missie “${missieNaam}”`, waarde: 'opnieuw te starten', soort: '' });
+    regels.push({ ...SPULLEN_REGEL }); // G40: opgepakt kost geld, geen spullen of wapens
     return { regels, over: euro(Math.max(0, g - b)), opnieuw: !!missieNaam };
   }
   const boeteDood = Math.max(0, num(boete));
-  if (boeteDood > 0) regels.push({ label: 'Boete (gezocht)', waarde: `−${euro(boeteDood)}`, soort: 'min' });
+  if (boeteDood > 0) regels.push({ label: num(zoekniveau) > 0 ? 'Boete (gezocht)' : 'Ziekenhuisrekening', waarde: `−${euro(boeteDood)}`, soort: 'min' });
   else regels.push({ label: 'Ziekenhuis', waarde: 'gratis', soort: 'goed' });
   regels.push({ label: 'Gezondheid', waarde: 'weer 100%', soort: 'goed' });
   // neergaan met sterren wist ze ook (world.js respawnPlayer): de bon zegt dat, net als bij opgepakt (audit te voet, #1460)
