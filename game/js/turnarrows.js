@@ -1,7 +1,7 @@
 // Routepijlen bij afslagen (G41, besluit eigenaar 11-12): waar de route vóór je afslaat, en welke kant op. Puur: de routepunten
-// erin (routing.js getRouteAhead, vanaf de speler), de afslagen eruit; scene3d/routearrows3d.js zet er kleine low-poly pijlen neer.
+// erin (routing.js getRouteAhead, vanaf de speler), de afslagen eruit; scene3d/turnarrows3d.js zet er kleine low-poly pijlen neer.
 // Dezelfde afslagregel als de GPS-kaart (hudgps.js nextTurn), zodat pijl en "Over 200 m rechtsaf" altijd dezelfde bocht bedoelen.
-// Samen spelen: lokaal, ieder ziet de pijlen van zijn eigen route. Test: scripts/routearrows_test.mjs.
+// Samen spelen: lokaal, ieder ziet de pijlen van zijn eigen route. Test: scripts/turnarrows_test.mjs.
 import { nextTurn } from './hudgps.js';
 
 export const ARROW_AHEAD_M = 160;  // pijlen voor afslagen tot zo ver vooruit

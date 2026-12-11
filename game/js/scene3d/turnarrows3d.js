@@ -1,6 +1,6 @@
 // Routepijlen bij afslagen in de wereld (G41, besluit eigenaar 11-12): een klein low-poly pijlbord dat bij de volgende afslag van je
 // route zweeft, in de routekleur, naar de kant waar je heen moet (DESIGN_SYSTEM.md: platte kleur, geen textuur, weinig vlakken).
-// Waar de bochten liggen zegt routearrows.js (puur, dezelfde regel als de GPS-kaart); dit bestand zet alleen de pijlen neer.
+// Waar de bochten liggen zegt turnarrows.js (puur, dezelfde regel als de GPS-kaart); dit bestand zet alleen de pijlen neer.
 //
 // Prestaties (eis: geen meetbaar fps-verlies): één InstancedMesh voor alle pijlen (één draw call, ca. 40 driehoeken per pijl),
 // gemaakt bij de eerste route en daarna hergebruikt. De route wordt hoogstens vier keer per seconde gelezen; een nieuwe pijlpositie
@@ -8,7 +8,7 @@
 // nieuwe objecten. Instellingen > Interface > Routepijlen bij afslagen zet ze uit (settings.routeArrows).
 // Samen spelen: lokaal; ieder ziet de pijlen van zijn eigen route.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { turnsAhead, arrowsKey, ARROW_AHEAD_M, ARROW_MAX, ARROW_HEIGHT_M } from '../routearrows.js';
+import { turnsAhead, arrowsKey, ARROW_AHEAD_M, ARROW_MAX, ARROW_HEIGHT_M } from '../turnarrows.js';
 
 const READ_EVERY_S = 0.25;
 const BOB_M = 0.08;

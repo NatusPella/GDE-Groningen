@@ -1,9 +1,9 @@
-// Routepijlen bij afslagen en de routelijn op de minimap (G41, besluit eigenaar 11-12): game/js/routearrows.js (puur), de bedrading in
+// Routepijlen bij afslagen en de routelijn op de minimap (G41, besluit eigenaar 11-12): game/js/turnarrows.js (puur), de bedrading in
 // scene3d/routeribbon3d.js en de twee schakelaars in Instellingen. Geen THREE nodig voor de regels; de 3D-kant wordt op zijn
 // prestatie-eisen gelezen (één InstancedMesh, gelezen met een tik, geen nieuwe objecten per frame).
-//   node scripts/routearrows_test.mjs
+//   node scripts/turnarrows_test.mjs
 import fs from 'node:fs';
-import { turnsAhead, arrowsKey, ARROW_AHEAD_M, ARROW_MAX, ARROW_NEAR_M, ARROW_BACK_M, ARROW_HEIGHT_M } from '../game/js/routearrows.js';
+import { turnsAhead, arrowsKey, ARROW_AHEAD_M, ARROW_MAX, ARROW_NEAR_M, ARROW_BACK_M, ARROW_HEIGHT_M } from '../game/js/turnarrows.js';
 import { nextTurn } from '../game/js/hudgps.js';
 import { TAB_KEYS, SYNONYMS, dependency } from '../game/js/settingsrules.js';
 
@@ -56,7 +56,7 @@ ok(/toggle\('minimapRoute', 'Routelijn op de minimap'/.test(pm) && /toggle\('rou
 ok(/getSettings\(\)\.minimapRoute !== false\) for \(let pass = 0; pass < 2; pass\+\+\) for \(const route of getRoutes\(\)\)/.test(read('hud_panel.js')), 'de minimap tekent de lijn alleen als hij aanstaat');
 
 // bedrading en prestaties van de 3D-kant
-const rr = read('scene3d/routeribbon3d.js'), ra = read('scene3d/routearrows3d.js');
+const rr = read('scene3d/routeribbon3d.js'), ra = read('scene3d/turnarrows3d.js');
 ok(/getSettings\(\)\.routeArrows !== false && !flying/.test(rr) && /updateRouteArrows3D\(scene, dt, pijlen,/.test(rr), 'de pijlen volgen de instelling en niet in de lucht');
 ok(/hideRouteArrows3D\(\);\n\}/.test(rr), 'een film of titelkaart verbergt ze mee');
 ok(/new THREE\.InstancedMesh\(/.test(ra) && (ra.match(/new THREE\.InstancedMesh\(/g) || []).length === 1, 'één InstancedMesh (één draw call)');
@@ -65,4 +65,4 @@ ok(!/new THREE\.|\.map\(|\{ \.\.\./.test(perFrame), 'per frame geen nieuwe objec
 ok(/READ_EVERY_S = 0\.25/.test(ra) && /if \(k !== key\)/.test(ra), 'de route lezen met een tik, herbouwen alleen bij een andere bocht');
 ok(/bevelEnabled: false, curveSegments: 1/.test(ra) && /MeshBasicMaterial/.test(ra), 'low-poly en platte kleur (DESIGN_SYSTEM.md)');
 
-console.log(`routearrows_test: ${n - fails}/${n}`);
+console.log(`turnarrows_test: ${n - fails}/${n}`);
