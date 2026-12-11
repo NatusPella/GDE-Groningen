@@ -244,7 +244,7 @@ let groupActive = false, groupAt = 0;
 const inOthersVehicle = () => !!(world && world.coopRole === 'client' && world.coopInVoertuig);
 const inSharedVehicle = (w) => { const p = hoofdspeler(w); return !!(p && p.inVehicle) || !!w.coopInVoertuig; };
 function checkGroupChannel(w) {
-  if (!groupHook.bron || (w.time < groupAt && !w.radioGroepNu)) return; // radioGroepNu: de keuze van de bestuurder kwam net binnen (coopnet.js, F4j)
+  if (!groupHook.bron || (w.time < groupAt && !w.radioGroepNu)) return; // radioGroepNu: de keuze van de bestuurder kwam net binnen (het net zet het, F4j)
   w.radioGroepNu = false;
   groupAt = w.time + 1;
   const open = openChannelIds();
