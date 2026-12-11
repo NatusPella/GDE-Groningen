@@ -28,9 +28,10 @@ import { checkSyntax, checkSyntaxAsync } from './lib/syntaxcheck.mjs';
 import { SERIE, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, dataCacheAanwezig } from './lib/testloop.mjs';
 import { heeftVendorCache } from './lib/vendorcache.mjs';
 import { findWorld } from './lib/worldlocator.mjs';
-import { EXCLUDED, SLOW, MISSING_DATA, listFiles } from './run_tests.mjs';
+import { EXCLUDED, SLOW, MISSING_DATA, listFiles, slowFactor } from './run_tests.mjs';
 import { decodePng, analyseImage, signature, signatureDiff } from './lib/pngcheck.mjs';
 import * as R from './lib/testrapport.mjs';
+import { electronArgs } from './lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -187,7 +188,7 @@ async function faseLicht(prev) {
   const alle = fs.readdirSync(path.join(ROOT, 'scripts')).filter((n) => /_test\.mjs$/.test(n) && !EXCLUDED.has(n)).filter((n) => wilDit(n)).sort();
   const tests = alle.filter((n) => !SERIE.has(n));
   const eenTest = async (t, alleen) => {
-    const ms = alleen ? TEST_MS * 4 : ZWARE_TESTS.test(t) ? TEST_MS * 15 : SLOW.has(t) ? TEST_MS * 4 : TEST_MS;
+    const ms = alleen ? TEST_MS * 4 : ZWARE_TESTS.test(t) ? TEST_MS * 15 : TEST_MS * slowFactor(t);
     const reden = skipReden(t, behoeften, omgeving());
     if (reden) { const it = skip('licht', 'test:' + t, t, reden); log(`${it.status.padEnd(7)} ${t} (${reden})`); return it; }
     // province_profile_test slaat zichzelf over zonder GDE_VIADUCT_FULL=1; met de provincie-extract (data/cache/province) draait hij echt
@@ -255,6 +256,13 @@ const ZWAAR = [
   ['tegel_afstand_audit', 'scripts/world/tegel_afstand_audit.mjs', [], 900, true],
   // (geen watergat van het vaarnet over een gebouw, #362)
   ['gaten_gebouwen_audit', 'scripts/world/gaten_gebouwen_audit.mjs', ['--max=0'], 900, true],
+  // (geen watergat of verbinding van het vaarnet over een fiets- of voetpad op maaiveld: F3y, #1460)
+  ['gaten_paden_audit', 'scripts/world/gaten_paden_audit.mjs', ['--max=0'], 900, true],
+  // vaarnet_fixes.json en vaarnet.json horen bij de wereld: na een nieuwe --world opnieuw (vaarnet --fixes, vaarnet_graph --write);
+  // --check rekent, vergelijkt en zet terug. Zonder data/cache/province: SKIP (G2, #1460)
+  ['vaarnet_na_wereld', 'scripts/world/vaarnet_na_wereld.mjs', ['--check'], 3600, true],
+  // de binnensets van cutscenes en binnenmissies op de echte tegels: pandkeuze en vaste verhaalplekken (F3t, #1460; draaide in geen fase)
+  ['cutscene_sets_audit', 'scripts/cutscene_sets_audit.mjs', ['--world', '--strict'], 900, true],
   ['bridge_province_test', 'scripts/bridge_province_test.mjs', [], 900, true],
   // De audits die tot #487 door niemand werden aangeroepen; clearance en invoer zijn
   // sinds #494 en #495 groen en horen er nu bij.
@@ -392,7 +400,7 @@ async function faseElectron(prev, staat) {
   const env = (stap) => { const p = `gde-testall-${process.pid}-${stap}`; profielen.push(p); return { GDE_TEST_PROFILE: p, ELECTRON_EXE: exe, GDE_ELECTRON: exe, GDE_MAX_ELECTRON: '3', GDE_STORY_WERELDCONTROLES: '0' }; };
   const stapDir = (s) => { const d = path.join(RUN, s); fs.mkdirSync(d, { recursive: true }); return d; };
   const desktop = path.join(ROOT, 'desktop');
-  const basis = ['.', '--windowed', '--stil', '--no-sandbox', '--force-device-scale-factor=1', '--window-size=1280x720'];
+  const basis = electronArgs(['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1280x720']);
 
   const stap = async (naam, fn, { eigenSlots = false } = {}) => {
     if (!wilDit(naam)) return;

@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -48,7 +49,7 @@ let r;
 try {
   const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_GAME_DIR: path.resolve(GAME) };
   delete env.ELECTRON_RUN_AS_NODE;
-  r = spawnSync(electron, ['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${arg('size', '1600x900')}`, `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`],
+  r = spawnSync(electron, electronArgs(['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${arg('size', '1600x900')}`, `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]),
     { cwd: path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 30 * 60 * 1000, killSignal: 'SIGKILL' });
 } finally { release(); }
 if (r.error) console.error('Electron starten mislukt:', r.error.message);

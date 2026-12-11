@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -24,8 +25,8 @@ fs.writeFileSync(script, `window.__fs = ${JSON.stringify({ only: ONLY, settle: S
 const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'Electron');
 const env = { ...process.env, GDE_TEST_PROFILE: profile };
 delete env.ELECTRON_RUN_AS_NODE;
-const r = spawnSync(electron, ['.', '--windowed', '--stil', `--force-device-scale-factor=${arg('dsf', '1')}`, `--window-size=${arg('size', '1600x900')}`,
-  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`],
+const r = spawnSync(electron, electronArgs(['.', '--windowed', '--stil', `--force-device-scale-factor=${arg('dsf', '1')}`, `--window-size=${arg('size', '1600x900')}`,
+  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]),
   // 100 minuten: deze stap maakt 250+ schermafbeeldingen en had op 27-10 na 45 minuten nog niet alles
   // gehad (247 beelden, tot het laatste moment bezig). De oude grens van 45 minuten kapte hem midden in
   // het werk af, wat als time-out in de poort verscheen zonder dat er iets stuk was (#515).

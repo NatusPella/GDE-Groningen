@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -39,7 +40,7 @@ function storyTest() {
   const env = { ...process.env, GDE_TEST_PROFILE: profile };
   delete env.ELECTRON_RUN_AS_NODE;
   const t0 = Date.now();
-  const r = spawnSync(electron, ['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1280x720', `--story-test=${dir}`], { cwd: path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 20 * 60 * 1000, killSignal: 'SIGKILL' });
+  const r = spawnSync(electron, electronArgs(['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1280x720', `--story-test=${dir}`]), { cwd: path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 20 * 60 * 1000, killSignal: 'SIGKILL' });
   fs.rmSync(path.join(os.tmpdir(), profile), { recursive: true, force: true });
   const text = `${r.stdout || ''}\n${r.stderr || ''}`;
   fs.writeFileSync(path.join(dir, 'run.log'), text);

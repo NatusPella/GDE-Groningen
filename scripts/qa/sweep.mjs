@@ -15,6 +15,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { profileDirFor, verwijderProfiel } from '../lib/testprofile.mjs';
 import { decodePng, analyseImage } from '../lib/pngcheck.mjs';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -118,8 +119,8 @@ async function runPart(deel, pre, pageFile, extraEnv = {}) {
   const env = { ...process.env, GDE_TEST_PROFILE: profDir, ...extraEnv };
   delete env.ELECTRON_RUN_AS_NODE;
   const logFd = fs.openSync(path.join(OUT, `run-${deel}.log`), 'w');
-  const child = spawn(electron, ['.', '--windowed', '--stil', '--no-sandbox', '--force-device-scale-factor=1', '--window-size=1600x900',
-    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`], { cwd: path.join(ROOT, 'desktop'), env, stdio: ['ignore', logFd, logFd] });
+  const child = spawn(electron, electronArgs(['.', '--windowed', '--stil', '--no-sandbox', '--force-device-scale-factor=1', '--window-size=1600x900',
+    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]), { cwd: path.join(ROOT, 'desktop'), env, stdio: ['ignore', logFd, logFd] });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen recht: gewone prioriteit */ }
   const kill = setTimeout(() => { try { spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F']); } catch { /* weg */ } }, 50 * 60 * 1000);
   const code = await new Promise((res) => { child.on('exit', (c, sig) => res(sig || c)); child.on('error', (e) => res('fout ' + e.message)); });

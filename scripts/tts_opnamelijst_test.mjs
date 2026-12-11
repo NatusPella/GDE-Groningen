@@ -69,10 +69,14 @@ t('de runbook-wrapper leest geen sleutel of .env en heeft één commando', () =>
   assert.match(runbook, /\.gitignore/);
 });
 
-t('de generator is actueel (--check)', () => {
+t('de generator is actueel (--check) en schrijft dan niets', () => {
+  // G2 (#1460): --check schreef de lijst eerst en zette zo de .jsonl met LF terug in een CRLF-werkboom (na elke lichte run gewijzigd)
+  const bestanden = ['docs/verhaal/TTS-OPNAMELIJST-735.md', 'docs/verhaal/TTS-OPNAMELIJST-735.jsonl'].map((p) => path.join(ROOT, p));
+  const voor = bestanden.map((p) => (fs.existsSync(p) ? fs.statSync(p).mtimeMs : -1));
   const r = spawnSync(process.execPath, ['scripts/tts_opnamelijst.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
   assert.match(r.stdout, /actueel/);
+  assert.deepEqual(bestanden.map((p) => (fs.existsSync(p) ? fs.statSync(p).mtimeMs : -1)), voor, '--check raakt de lijst niet aan');
 });
 
 t('de oude verhaallijst is bijgewerkt en de dekking blijft kloppen', () => {

@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -21,8 +22,8 @@ fs.writeFileSync(script, `window.__bs = ${JSON.stringify({ settle: Number(arg('s
 const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'Electron');
 const env = { ...process.env, GDE_TEST_PROFILE: profile };
 delete env.ELECTRON_RUN_AS_NODE;
-const r = spawnSync(electron, ['.', '--windowed', '--stil', '--audio-graph', `--bench-eval=${path.join(HERE, 'audiotap.js')}`, '--force-device-scale-factor=1', '--window-size=1280x720',
-  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`],
+const r = spawnSync(electron, electronArgs(['.', '--windowed', '--stil', '--audio-graph', `--bench-eval=${path.join(HERE, 'audiotap.js')}`, '--force-device-scale-factor=1', '--window-size=1280x720',
+  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]),
   { cwd: path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 15 * 60 * 1000, killSignal: 'SIGKILL' });
 if (r.error) console.error('Electron starten mislukt:', r.error.message);
 fs.writeFileSync(path.join(OUT, 'run.log'), `${r.stdout || ''}\n${r.stderr || ''}`);

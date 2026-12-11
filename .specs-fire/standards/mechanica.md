@@ -51,8 +51,9 @@ en device; een gast ziet en verdient zijn eigen loopbaan in zijn eigen spel.
 verschillende aanbiedingen. Het loon is `km × tarief + toeslag`, met dezelfde laadschade-factor
 als voorheen, en loopt via `completeRound`/`loopbaanVerdien` (nooit `w.money +=`). De laad- en
 lostijd zitten in `c.timeLeft`, dus wachten laat de rit niet falen; lossen kan alleen bij de
-afnemer. De markt is deterministisch per seed, de afstand komt uit de wereld. Host-only: een gast
-kan de baan niet starten; het bestaande gastgat loopt via #365/#371.
+afnemer. De markt is deterministisch per seed, de afstand komt uit de wereld. Samen spelen: wie het
+spel opende start de baan; een gast zegt J bij Meedoen?, rijdt mee als bijrijder en helpt met E bij
+laden en lossen (`coopbijbaan.js` `BIJBAAN_REGELS.vracht`, register `vracht` werkt).
 
 **Laaddeur (S11b, kwaliteitsronde 0.70, #1478).** De oplegger staat met zijn achterkant tegen
 de laaddeur van een loods; koppelen is draaien en achteruit. Bij de klant los je achteruit tegen
@@ -75,6 +76,12 @@ krijgen (M13, container 4471). Een klok werkt per stap; `def.window` dekt alleen
 een soort, dus een klok op een latere stap van M24 vraagt een wijziging in de engine (open). De
 verdeling per missie staat in `verhaal.md` (sectie Kwaliteitsronde 0.70). Samen spelen: de klok en de
 fireworks gelden per speler die de stap doet; wie de heistrol heeft doet de zegels van de fuse.
+
+**Stapklok per moeilijkheid (F3c, F3g).** De eigen klok van een stap (`limit`: de noordwal van M20,
+de poort van M30, de bruggen van M17) volgt de moeilijkheid en de hulp zoals de klok van de hele
+missie (`missions.js` `stageLimit`): Ontspannen 1,35 x, Uitdagend 0,85 x (`difficulty.js`
+`scaleTimeLimit`), de verhaalmodus geen klok. De poortklok van M30 is 90 s op Normaal. Samen spelen:
+de klok volgt de moeilijkheid van wie de missie draait (de wereld van de host); gasten delen die klok.
 
 ## Trein (machinist)
 
@@ -241,14 +248,18 @@ passief staan, met de echte wapens en zonder blijvend verlies (#454); PvP houdt 
 
 ## Geluid en muziek
 
-**Doel.** Eén mix met effecten, spraak en muziek, en één radiozender.
+**Doel.** Eén mix met effecten, spraak en muziek, en een radio met acht zenders (een daarvan geheim).
 
 **Regels.** Het meeste geluid wordt gesynthetiseerd; een paar CC0-opnames staan ernaast, beschreven
-in `game/audio/sfx/manifest.json`. De radio is G-Music met vier programmablokken
+in `game/audio/sfx/manifest.json`. De radio heeft acht zenders (`radiochannels.js`: G-Music,
+Nachtstreek, Nachtjazz Radio, Wierde Radio, Tokkie Beats, Radio Noordkust, Veenvuur FM en de geheime
+Ruisradio). G-Music, de eerste, heeft vier programmablokken
 (`game/js/musicpick.js:140`), een dag- en een nachtpool; een nummer uit de laatste 60% van de pool
 komt niet terug (`:87`), in 60% van de overgangen zit een jingle (`:118`). Stings zijn procedureel
 (`game/js/stings.js`): nooit twee tegelijk, 0,6 s afkoeling (`:10`), en de radio gaat er 45% zachter
 van (`game/js/audio/scenario.js:129`).
+Het zenderwiel sluit bij een klik of tik alleen als die op het wiel begon; een klik die ernaast begon (of een
+touch die doorloopt) laat het open (F4o, #1460).
 
 Nieuw geluid koppel je via de centrale tabel `game/js/sfx/sfxmap.js` (gebeurtenis-sleutel naar opnames, bus, niveau, afkoeltijd en Samen-spelen-beleid) en `sfxEvent(world, sleutel, x, y)` uit `sfx/haken.js`; nooit dezelfde variant twee keer achter elkaar, lokale geluiden (UI, eigen handen, eigen voortgang) alleen op de eigen machine, wereldgeluiden van een medespeler alleen dichtbij en spaarzaam. Zie [SFX-DEKKING-21-11.md](../../docs/SFX-DEKKING-21-11.md).
 
@@ -378,4 +389,48 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 - Een missie-achtervolger past zijn snelheid aan de speler aan: jouw snelheid plus een marge die wegvalt als hij vlak achter je zit, nooit trager dan zijn cruise en nooit sneller dan een deel van jouw topsnelheid, zodat je met vol gas wegkomt (`game/js/pursuerpace.js`).
 - Dichtbij, als je stilstaat, langzaam rijdt of van de weg bent, rijdt hij recht op je af, nooit door een gebouw of water (`game/js/vehicle/pursuit.js`).
 - Hij geeft op als je lang genoeg ver weg bent: 8 s op Ontspannen, 12 s op Standaard, 16 s op Uitdagend. De bumpertijd is 5 s op Standaard en schaalt met de stand.
-- Samen spelen: de achtervolger jaagt op de hoofdspeler van wie het spel opende; gasten zien hem via de snapshot.
+- Een achtervolger mag een vaste beginplek hebben (`pursuer.from`): alleen bij de eerste poging en alleen als die plek binnen 90 m van het startpunt ligt (`missions.js` `pursuerFrom`, `PURSUER_FROM_MAX`); anders begint hij op de dichtstbijzijnde weg.
+- Samen spelen: de achtervolger jaagt op de hoofdspeler van wie het spel opende; gasten zien hem via de snapshot, en een gast die later aansluit ziet de lopende achtervolging.
+
+## Voertuigen met een eigen doel: tussendoel, colonne en tegenstanders buiten beeld (F3n, F3r, F3v, #1460)
+
+- **Tussendoel (F3n).** Ligt het doel van een voertuig buiten de geladen wegen (of verder dan de zoektocht reikt), dan rijdt het via een tussendoel op het provinciale wegennet, 220 m vooruit langs de route (`vehicle/traffic.js` `FAR_VIA_LEAD`, `viaAlong`). Voor het tussendoel remt het niet; de rem voor het routeeind kijkt naar het doelpunt zelf, niet naar een hoekpunt.
+- **Bruikbaar doel.** Het doel van `findRoute` ligt op een weg die dat voertuig mag nemen (`usableRoadPoint`), zodat een ambulance niet rondjes rijdt bij een te smalle weg.
+- **Colonne (M23, `convoyrules.js` `CONVOY`).** Afstand per schakel langs het spoor van de leider (nooit langer dan de rechte afstand); het elastiek mikt op 24 m (`linkGap`) en geeft 0,3 m/s extra per meter daarboven; waarschuwing bij 100 m (hooguit eens per 20 s per lid), uiteen na 12 s boven 160 m; buiten 35 m van de leider mag een lid tot het tempo van de leider plus 5 m/s (hoogstens 20 m/s); 0,5 m/s achter een stilstaande leider. Een lid dat buiten beeld (80 m) 10 s vastzit, 6 s verdwaald is of weg, in de prak of omgevallen is, komt achter in de rij terug. Tinus' trekker en de e-fatbike van Durk en Douwe rijden 12 m/s; het tussenpunt Hoogkerk ligt op de Zuiderwegbrug. Missievoertuigen (`missionCar`) vallen buiten het verkeersbeheer.
+- **Buiten de geladen wereld (F3v, `offstagerun.js` `OFFSTAGE`).** Een vluchtauto of racer met `aiOpts.offstage` en een doel gaat verder dan 400 m van iedere speler van de AI af en schuift op papier langs de GPS-weg (`roadgraph.js`) naar zijn doel, met 0,9 x zijn cruise en remmen voor bochten; binnen 300 m van een speler komt hij terug op een geladen weg. Op papier is er geen voertuig-, gebouw- of watertoets.
+- **Elastiek voor een rivaal (M14, `pursuerpace.js` `RIVAL_PACE`).** De limo rijdt een deel van zijn cruise naar de voorsprong van de voorste meespeler: Ontspannen 0,48 / 1,0 / 200 m, Standaard 0,55 / 1,05 / 150 m, Uitdagend 0,65 / 1,12 / 100 m (`far` / `behind` / `back`). Wie gemiddeld onder 3 m/s rijdt, krijgt geen elastiek.
+- **Samen spelen.** De vluchtauto, de racer en de colonne horen bij wie het spel opende; de colonne volgt wie in de missieauto rijdt. "Ver weg" telt vanaf de dichtstbijzijnde speler van de hele sessie; gasten zien de wagens via de snapshot. Met gasten is de dijkrace een wedstrijd tegen elkaar zonder limo.
+
+**Tests.** `pursuer_sim_test.mjs`, `aiopts_sim_test.mjs`, `offstagerun_test.mjs`, `convoy_test.mjs`.
+
+## Voertuigen en verkeer
+
+**Doel.** Elke stilstaande auto is te jatten, schade heeft fasen, en geld steken in een auto loont.
+
+**Regels.** Een klap rekent met `CRASH_DAMAGE_SCALE` 0,32 (`vehicleimpact.js`); schade loopt van deuken per zone via losse onderdelen en een lekke band naar brand en een wrak (`vehicledamage.js`, `vehiclewreck.js`). Een auto met bestuurder jatten maakt de bestuurder boos: hij rent je na, belt 112 en haalt zijn auto later terug (`carjackvictim.js`). De pandjeszaak koopt hoogstens 3 gejatte voertuigen per speldag (`economy.js` `PAWN_PER_DAY`, prijzen in `PAWN_RESALE`). Overspuiten kost €60 plus €40 per ster en kan niet zolang de politie je ziet (`paintCost`). Een flitspaal of te hard rijden geeft een boete binnen een vaste band, nooit meer dan je hebt (`flitspaalrules.js`, `offences.js`). Auto's hebben geen brandstof; trekker, ballon en vracht wel.
+
+**Samen spelen.** Elk voertuig rekent de host; een gast bestuurt of rijdt mee (register `voertuig` in `coopstatus.js`). Boetes en schade gelden per speler.
+
+**Bestanden.** `vehicle.js`, `vehicleimpact.js`, `vehicledamage.js`, `vehiclewreck.js`, `carjackvictim.js`, `garages.js`, `shops.js`, `flitspaal.js`, `offences.js`, `trafficlaw.js`.
+
+**Tests.** `vehicle_steal_test.mjs`, `vehicle_wreck_test.mjs`, `garage_schade_test.mjs`, `flitspaal_test.mjs`, `offences_test.mjs`, `economie_bronnen_test.mjs`.
+
+## Bus: twee banen
+
+**Regels.** Er zijn twee busbanen in het vak Bus (`loopbaan.js`). Stadsbus lijn 3 (`sidejob_bus.js`, id `bus`): een vaste route met zes haltes, de deuren gaan vanzelf, het loon is 11 per halte plus 5 per halte op tijd plus een fooi voor comfort. De streekbus (`sidejob_lijn.js`, id `lijn`): een echte lijn uit `busroutes.js`, ook over te nemen vanuit een bus of vanaf een halte, met de deuren met O en knielen met K (`busbestuurhud.js`).
+
+**Samen spelen.** Wie het spel opende start de dienst; een gast zegt J bij Meedoen?. Op lijn 3 rijdt hij mee als passagier en krijgt het rondeloon als hij aan het eind aan boord zit. Op de streekbus wordt wie instapt voordat de bus echt wegrijdt (boven 3 m/s) hulpje: deuren met O, kaartjes met E, het volle loon per halte; wie later instapt rijdt mee als reiziger (`coopbijbaan.js` `BIJBAAN_REGELS`, `buscoop.js`).
+
+**Tests.** `busbestuur_test.mjs`, `coop/buscoop_test.mjs`, `coop/bijbaan_test.mjs`.
+
+## Politie en misdaad
+
+**Doel.** Gezocht worden is spannend en kost iets, zonder getoond geweld of blijvend verlies (constitutie 6).
+
+**Regels.** Vijf niveaus met elk een eigen zoekcirkel, afkoeltijd en eenheden: patrouille, agenten te voet, boten, wegblokkades vanaf 3 sterren (met spijkermatten vanaf 4), motoren, bereden politie en een helikopter (`wantedlevels.js`). Een signalement koelt sneller af met een ander voertuig of overspuiten (`signalement.js`), en elke ster noemt zijn reden (`wantedwhy.js`). Opgepakt worden kost €60 per ster, hoogstens 20% van je geld (`economy.js` `bustFine`); in een geleende missieauto is het gratis. Neergaan met sterren kost hetzelfde (`deathFine`); zonder sterren is het ziekenhuis gratis. Een beroving neemt 20% van je geld, in stappen van 5 (`muggingrules.js`); de dief slaan tijdens de achtervolging is zelfverdediging (`meleecrime.js`). De geldwagen geeft €150 plus €100 per ster, hoogstens 3 zakken per speldag per speler (`cashVanLoot`, `CASHVAN_PER_DAY`).
+
+**Samen spelen.** Elke speler heeft zijn eigen niveau; de politie jaagt op wie het hoogste heeft. De buit van de geldwagen is van wie de zak pakt. Verkeersruzie draait alleen bij wie het spel opende (`roadrage.js`, `hoofdspeler`).
+
+**Bestanden.** `police.js`, `wantedlevels.js`, `wantedstate.js`, `crime.js`, `signalement.js`, `muggings.js`, `muggingrules.js`, `cashvan.js`, `roadrage.js`, `economy.js`.
+
+**Tests.** `wantedlevels_test.mjs`, `wanted_flow_test.mjs`, `muggings_gast_test.mjs`, `roadrage_test.mjs`, `cashvan_dader_test.mjs`, `cashvan_buit_test.mjs`.

@@ -75,8 +75,15 @@ export const SLOW = new Set([
   'busstop_world_test.mjs', // rijdt lijnbussen over de echte lijnen van game/world (ca. 30 s)
   'berend_scene_map_test.mjs', 'voetbal_wedstrijdbalans_test.mjs', // rekenen 90 tot 160 s (ankerrichtingen, gesimuleerde wedstrijden); boven de 120 s van CI op een drukke machine (10-12)
   'lane_direction_test.mjs', // met GDE_PROVINCE_SRC leest hij de echte wegen van de provincie: ca. 9,5 min (10-12); zonder provincie 0 s
+  // liepen in een volle run op een drukke machine uit (fase 1, S7, #1479; G2 #1460): de visboekhoek van de controllertest in headless
+  // Chrome ca. 90 s, de watermesh op de echte stad; los en zonder stage of wereld 1 s
+  'waterlokaal_test.mjs', 'controller_dom_test.mjs',
 
 ]);
+// Hoeveel keer de gewone tijdslimiet een test krijgt: 4 voor SLOW, meer voor wie dat gemeten nodig heeft (lane_direction: 9,5 min
+// tegen 8 min bij 4 x 120 s in run_tests; G2, #1460). run_tests en test_all gebruiken allebei deze functie.
+export const SLOW_FACTOR = { 'lane_direction_test.mjs': 8 };
+export const slowFactor = (n) => SLOW_FACTOR[n] || (SLOW.has(n) ? 4 : 1);
 // Waar een test op stukloopt als de wereld ontbreekt.
 export const MISSING_DATA = /(ENOENT|Cannot find|no such file|not found)[^\n]*(game[\\/]+world|data[\\/]+cache)|(game[\\/]+world|data[\\/]+cache)[^\n]*(ENOENT|no such file|not found)/i;
 
@@ -287,7 +294,7 @@ async function main() {
     const reden = skipReden(t, behoeften, omgeving);
     if (reden) { note(t, { secs: 0, out: '' }, gateStatus('SKIP', {}, reden), reden); return; }
     // trage tests krijgen een veelvoud van de limiet, zoals in test_all (coop_licht_test start alle coop-tests als eigen processen)
-    const r = await draai(t, [join('scripts', t)], hartslag, SLOW.has(t) ? timeoutMs * 4 : timeoutMs);
+    const r = await draai(t, [join('scripts', t)], hartslag, timeoutMs * slowFactor(t));
     const st0 = classify(r.res);
     const st = gateStatus(st0, r.res);
     const melding = st !== st0 ? 'gate: wereldtest niet gedraaid (SKIP om de wereld)' : flakeMelding(r);

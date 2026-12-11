@@ -10,6 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { profileDirFor } from '../lib/testprofile.mjs';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -32,9 +33,9 @@ env.GDE_GAME_DIR = path.resolve(process.env.GDE_GAME_DIR || path.join(ROOT, 'des
 delete env.ELECTRON_RUN_AS_NODE;
 const bootDir = path.join(OUT, `_boot-${BREEDTE}`);
 const bootArgs = flag('boot') ? (fs.mkdirSync(bootDir, { recursive: true }), [`--bench-eval=${path.join(HERE, 'menufoto.boot.js')}`, `--boot-capture=${bootDir}`]) : [];
-const r = spawnSync(electron, ['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${SIZE}`, '--no-sandbox', '--in-process-gpu',
+const r = spawnSync(electron, electronArgs(['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${SIZE}`, '--no-sandbox', '--in-process-gpu',
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
-  `--smoke-test=${path.join(OUT, '_s.png')}`, `--perf-script=${script}`, ...bootArgs],
+  `--smoke-test=${path.join(OUT, '_s.png')}`, `--perf-script=${script}`, ...bootArgs]),
 { cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: Number(arg('minuten', '40')) * 60 * 1000, killSignal: 'SIGKILL' });
 if (r.error) console.error('Electron starten mislukt:', r.error.message);
 fs.writeFileSync(path.join(OUT, `run-${BREEDTE}.log`), `${r.stdout || ''}\n${r.stderr || ''}`);

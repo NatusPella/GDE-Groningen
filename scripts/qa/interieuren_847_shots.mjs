@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -120,7 +121,7 @@ const pogingMax = 3;
 for (let poging = 1; poging <= pogingMax && code === null; poging++) {
   for (const f of fs.readdirSync(OUT)) if (/^shots-.*\.png$/.test(f) || f === 'shots.png') { try { fs.rmSync(path.join(OUT, f), { force: true }); } catch { /* vergrendeld */ } }
   stdout = ''; stderr = '';
-  const child = spawn(electron, ['.', '--windowed', '--stil', ...throttleUit, '--force-device-scale-factor=1', `--window-size=${WINDOW}`, `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`], { cwd: path.join(ROOT, 'desktop'), env: { ...env, GDE_TEST_PROFILE: `${profile}-p${poging}` } });
+  const child = spawn(electron, electronArgs(['.', '--windowed', '--stil', ...throttleUit, '--force-device-scale-factor=1', `--window-size=${WINDOW}`, `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]), { cwd: path.join(ROOT, 'desktop'), env: { ...env, GDE_TEST_PROFILE: `${profile}-p${poging}` } });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen rechten */ }
   child.stdout.on('data', (d) => { stdout += d; });
   child.stderr.on('data', (d) => { stderr += d; });

@@ -4,6 +4,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { electronArgs } from '../../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const B = path.dirname(new URL(import.meta.url).pathname.replace(/^\//, ''));
 const [tag, desktop, gameDir, preset, exe, ...extra] = process.argv.slice(2);
@@ -30,7 +31,7 @@ const env = { ...process.env, GDE_GAME_DIR: gameDir.replace(/\//g, '\\'), GDE_TE
 delete env.ELECTRON_RUN_AS_NODE;
 const c0 = cpu(); const t0 = Date.now();
 const log = fs.createWriteStream(path.join(OUT, tag + '.log'));
-const child = spawn(exe, args, { cwd: desktop, env, stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn(exe, electronArgs(args), { cwd: desktop, env, stdio: ['ignore', 'pipe', 'pipe'] });
 let buf = '', result = null;
 const PROF_S = Number(process.env.PROF_S) || 30;
 (async () => {

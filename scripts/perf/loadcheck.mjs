@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d = '') => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
@@ -32,8 +33,8 @@ const electron = process.env.ELECTRON_EXE || path.join(desktop, 'node_modules', 
 const one = (label, gameDir) => {
   const profile = `gde-test-load-${process.pid}`;
   const png = path.join(OUT, `load-${label}.png`);
-  const r = spawnSync(electron, [desktop, '--windowed', '--stil', '--enable-precise-memory-info', '--force-device-scale-factor=1', '--window-size=1280x720',
-    `--smoke-test=${png}`, `--perf-script=${path.join(HERE, 'loadmarks.js')}`], { env: { ...process.env, GDE_GAME_DIR: path.resolve(gameDir), GDE_TEST_PROFILE: profile }, encoding: 'utf8', timeout: 240000 });
+  const r = spawnSync(electron, electronArgs([desktop, '--windowed', '--stil', '--enable-precise-memory-info', '--force-device-scale-factor=1', '--window-size=1280x720',
+    `--smoke-test=${png}`, `--perf-script=${path.join(HERE, 'loadmarks.js')}`]), { env: { ...process.env, GDE_GAME_DIR: path.resolve(gameDir), GDE_TEST_PROFILE: profile }, encoding: 'utf8', timeout: 240000 });
   const line = ((r.stdout || '') + (r.stderr || '')).split(/\r?\n/).find((l) => l.startsWith('[perf-script]'));
   fs.rmSync(path.join(os.tmpdir(), profile), { recursive: true, force: true });
   let j = null;

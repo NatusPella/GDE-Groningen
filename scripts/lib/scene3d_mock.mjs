@@ -13,3 +13,5 @@ export function disposeObject(root) {
     for (const m of mats) if (!(m.userData && m.userData.shared)) m.dispose();
   });
 }
+// aimassist.js (scripts/aim_drunk_test.mjs) vraagt de camera alleen voor het tekenen van het vizier; in node is er geen.
+export const getCamera = () => null;

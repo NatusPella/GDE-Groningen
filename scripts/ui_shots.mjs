@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { profileDirFor, verwijderProfiel } from './lib/testprofile.mjs';
+import { electronArgs } from './lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
@@ -67,7 +68,7 @@ for (const size of sizes) {
   const png = path.join(out, size + '.png');
   const args = ['.', '--windowed', '--stil', '--no-sandbox', '--force-device-scale-factor=1', '--window-size=' + (emulate ? size.split('x').map((n) => Math.round(Number(n) * emulate)).join('x') : size), ...(emulate ? ['--emulate-view=' + size + '@' + emulate] : []), ...(flags ? ['--url-flags=' + flags] : []), '--smoke-test=' + png, '--perf-script=' + script, ...extraArgs];
   console.log('==', size);
-  const child = spawn(bin, args, { cwd: path.join(root, 'desktop'), env: (() => { const e = { ...process.env, GDE_TEST_PROFILE: profDir }; delete e.ELECTRON_RUN_AS_NODE; return e; })(), shell: process.platform === 'win32' });
+  const child = spawn(bin, electronArgs(args), { cwd: path.join(root, 'desktop'), env: (() => { const e = { ...process.env, GDE_TEST_PROFILE: profDir }; delete e.ELECTRON_RUN_AS_NODE; return e; })(), shell: process.platform === 'win32' });
   let log = '';
   child.stdout.on('data', (d) => { log += d; });
   child.stderr.on('data', (d) => { log += d; });

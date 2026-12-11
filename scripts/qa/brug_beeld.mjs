@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -48,8 +49,8 @@ if (!flag('geen-slot') && !process.env.GDE_SLOT_VAST && fs.existsSync(LOCKS)) {
 }
 let r;
 try {
-  r = spawnSync(electron, ['.', ...(process.env.GDE_ELECTRON_EXTRA_ARGS || '').split(',').filter(Boolean), '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1600x900',
-    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(arg('url-flags') ? [`--url-flags=${arg('url-flags')}`] : [])],
+  r = spawnSync(electron, electronArgs(['.', ...(process.env.GDE_ELECTRON_EXTRA_ARGS || '').split(',').filter(Boolean), '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1600x900',
+    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(arg('url-flags') ? [`--url-flags=${arg('url-flags')}`] : [])]),
     { cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 60 * 60 * 1000, killSignal: 'SIGKILL' });
 } finally {
   if (slot) try { fs.rmdirSync(slot); } catch { /* weg */ }

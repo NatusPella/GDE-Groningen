@@ -15,7 +15,7 @@ export const STATUSSEN = [WERKT, DEELS, NEE];
 // De meldingen (meldingenbudget: 14 woorden). Sinds #684 noemt een 'nee' ook wat wél kan, in plaats
 // van alleen "dit werkt niet": een gast die alleen "kan niet" leest, weet niet wat hij zelf kan doen.
 export const SAMEN_TEKST = {
-  [NEE]: 'Dit kan alleen in je eigen spel; samen kan hengelen en boeren.',
+  [NEE]: 'Dit kan alleen in je eigen spel; samen kan hengelen, boeren en de beiaard.',
   [DEELS]: 'Dit werkt nog maar deels samen.',
 };
 // Vóór de start: de speler mag toch doorgaan
@@ -25,7 +25,8 @@ export const START_TEKST = {
 };
 
 // De stappen van een missie (missions.js, stage.kind). Wat alleen bij wie het spel opende staat (rekwisieten, voertuigen, kluis) is 'deels';
-// vliegen, de trein en de duivenmodus doen gasten nog niet ('nee').
+// de trein besturen doet een gast nog niet ('nee'). Vliegen (plane, airgates, landplane, heli) en de duif werken sinds #525: een gast
+// bestuurt een vrij toestel zelf of stuurt de duif mee (zie VOERTUIG en docs/COOP-GAST.md).
 // choice staat op 'werkt' sinds #525 en is sinds #686 een keuze van de groep: een gast leest de vraag en de
 // opties mee (coopscene.js, "Jullie kiezen samen"), zijn cijfertoets gaat als 'paneel'-bericht naar de
 // gastheer en telt daar als stem (coopgast.js paneelIndrukken). De host telt de stemmen (coopgroep.js
@@ -99,6 +100,10 @@ const ACTIVITEIT = {
   pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
   voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
   telefoon: WERKT, // S3 (#1474): telefoon, meldingen en Kiekdoar lopen lokaal in de gastlus (#1473); S15: de nieuwsticker ook (updateNieuws, eigen rij per speler)
+  // F3q (#1460): de radio. Zenderkaart en wissel zijn lokaal; in een gedeeld voertuig kiest de bestuurder en gaat zijn keuze 1,6 s na de
+  // laatste tik over het net (radiogroup.js), de meerijder hoort die zender en ziet de kaart met "de bestuurder kiest" (zijn N wisselt niet).
+  // Aan of uit is per speler; achter het zenderwiel vertraagt de wereld niet in een sessie.
+  radio: WERKT, // F4o: de touch-radio volgt dezelfde regel (lokaal; in een gedeeld voertuig kiest de bestuurder, de passagier volgt)
   wrakduik: NEE, hogelandrit: NEE,
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
   kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
@@ -108,7 +113,10 @@ const ACTIVITEIT = {
 const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
   racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: NEE, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
-  heli: NEE, duif: NEE,
+  heli: NEE,
+  // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
+  // camera blijven bij de eigenaar. Dat is deels, geen nee (de pigeon-stap van een missie werkt; G2, #1460).
+  duif: DEELS,
 };
 
 // Voertuigen en loopbanen (cooproles.js, registerCoop('voertuig')): wat een meespeler als bestuurder of bijrijder nog niet kan
@@ -122,6 +130,9 @@ const VOERTUIG = {
   trekker: WERKT, trein: DEELS, heli: WERKT,
 };
 
+// Alleen beeld, lokaal per speler en zonder netwerkbericht; daarom geen status hier (wel een regel in docs/COOP-GAST.md):
+// het begin van cutscenes en het voorbereiden van de volgende scène (F4b), de overgang naar een binnenset en meldingen tijdens een
+// scène (F4c: de set hoort bij de missie van wie het spel opende, een gast bouwt geen stapsets) en het opwarmen van shaders (F4g).
 export const REGISTER = {
   stap: STAP, missie: MISSIE_SOORT, bijbaan: BIJBAAN, activiteit: ACTIVITEIT, minigame: MINIGAME, voertuig: VOERTUIG,
 };

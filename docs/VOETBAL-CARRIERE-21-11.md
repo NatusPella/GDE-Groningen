@@ -291,10 +291,13 @@ De gemengde speler verdient netto ongeveer **€1.100 per uur** (€440 per spel
 
 | Klasse | Salaris per ronde (contractdeel) | Winstbonus | Totaal gespeeld | Uitgerekend |
 |---|---:|---:|---:|---:|
-| Talentenklasse (amateur: onkostenvergoeding) | €25 | €30 (winst), €10 (gelijk) | €55 tot €70 | €25 |
-| Terpklasse | €60 | €60 | €120 tot €150 | €60 |
-| Kroonklasse | €90 | €80 | €170 tot €210 | €90 |
-| Waddenbeker-ronde | n.v.t. | €120 per ronde | €120 tot €250 | n.v.t. |
+| Talentenklasse (amateur: onkostenvergoeding) | €25 | €160 (winst), €55 (gelijk) | €80 tot €185 | €25 |
+| Terpklasse | €60 | €250 (winst), €85 (gelijk) | €145 tot €310 | €60 |
+| Kroonklasse | €90 | €300 (winst), €110 (gelijk) | €200 tot €390 | €90 |
+| Dijkbeker-ronde | n.v.t. | €40 gespeeld, plus €100 bij winst | €40 tot €140 | n.v.t. |
+| Waddenbeker-ronde | n.v.t. | €100 gespeeld, plus €220 (winst) of €80 (gelijk) | €100 tot €320 | n.v.t. |
+
+Stand kwaliteitsronde 0.70 (S5, #1460): de bonussen hierboven zijn de huidige waarden uit `PAY` in `game/js/voetbalcarriere.js`. De oude startwaarden (winst €30, €60 en €80, Waddenbeker €120 per ronde) gaven wie zelf speelt per actief uur maar de helft van uitrekenen; daarom zijn de winst- en gelijkspelbonussen omhoog en bleef het contractdeel gelijk. `voetbal_balans_test` bewaakt dat zelf spelen minstens anderhalf keer boven uitrekenen ligt en onder het plafond van de economie blijft.
 
 Seizoensbeloningen (eenmalig): promotie €200, bekerwinst €400, kampioen Terpklasse €500, kampioen Kroonklasse €1.200 (bestaande prestatie "Kampioen van de Euroborg" is €120 en blijft voor de vriendschappelijke competitie), Waddenbeker €1.000. Per seizoen is het totaal een kwart tot de helft van een gemiddeld inkomensblok van dezelfde speeltijd.
 

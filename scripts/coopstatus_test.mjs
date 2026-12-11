@@ -29,7 +29,9 @@ const t = (name, f) => { f(); n++; };
 t('elke status in het register is werkt, deels of nee; elke melding past in het meldingenbudget', () => {
   for (const [soort, tabel] of Object.entries(S.REGISTER)) for (const [id, st] of Object.entries(tabel)) assert.ok(S.STATUSSEN.includes(st), `${soort}/${id}`);
   for (const k of [S.SAMEN_TEKST, S.START_TEKST]) for (const tekst of Object.values(k)) assert.ok(woorden(tekst) <= 14, tekst);
-  assert.equal(S.SAMEN_TEKST.nee, 'Dit kan alleen in je eigen spel; samen kan hengelen en boeren.');
+  assert.equal(S.SAMEN_TEKST.nee, 'Dit kan alleen in je eigen spel; samen kan hengelen, boeren en de beiaard.');
+  // G2 (#1460): de gast stuurt de duif van de eigenaar mee (#525): deels, net als de pigeon-stap van een missie werkt
+  assert.equal(S.samenStatus('minigame', 'duif'), 'deels');
   assert.equal(S.SAMEN_TEKST.deels, 'Dit werkt nog maar deels samen.');
 });
 
@@ -189,6 +191,11 @@ t('#683: elke deels-activiteit heeft een bewuste keuze en het groeipad noemt ech
   // S3 (#1474): telefoon en meldingen lopen lokaal bij een gast; S15: de nieuwsticker ook (coopgastlokaal.js updateNieuws, nieuwslink_test)
   assert.equal(S.samenStatus('activiteit', 'telefoon'), 'werkt');
   assert.equal(S.deelsKeuzeVan('telefoon'), null, 'telefoon werkt: geen deels-keuze meer');
+  // F3q (#1460): de radio werkt samen (de bestuurder kiest, radiogroup.js; radiocard_test, radiogroup_test)
+  assert.equal(S.samenStatus('activiteit', 'radio'), 'werkt', 'de radio staat in het register');
+  // vliegen en de duif werken voor een gast sinds #525; alleen de trein besturen nog niet
+  for (const k of ['plane', 'airgates', 'landplane', 'heli', 'pigeon']) assert.equal(S.samenStatus('stap', k), 'werkt', 'stap ' + k);
+  assert.equal(S.samenStatus('stap', 'train'), 'nee');
   assert.equal(S.deelsKeuzeVan('discgolf'), null, 'een werkende activiteit heeft geen deels-keuze');
   assert.equal(S.deelsKeuzeVan('bestaatniet'), null);
   assert.equal(S.deelsKeuzeVan(null), null);
@@ -211,7 +218,7 @@ t('twee of meer spelers: nee grijs, deels met markering, werkt niets; de start m
     const w = wereld(extra);
     assert.equal(S.meerdereSpelers(w), true, 'spelers ' + (extra + 1));
     const nee = S.samenWaarschuwing(w, 'activiteit', 'kermis');
-    assert.deepEqual([nee.status, nee.grijs, nee.deels, nee.tekst], ['nee', true, false, 'Dit kan alleen in je eigen spel; samen kan hengelen en boeren.']);
+    assert.deepEqual([nee.status, nee.grijs, nee.deels, nee.tekst], ['nee', true, false, 'Dit kan alleen in je eigen spel; samen kan hengelen, boeren en de beiaard.']);
     const deels = S.samenWaarschuwing(w, 'activiteit', 'safehuis');
     assert.deepEqual([deels.status, deels.grijs, deels.deels, deels.tekst], ['deels', false, true, 'Dit werkt nog maar deels samen.']);
     for (const [soort, id] of [['activiteit', 'discgolf'], ['bijbaan', 'taxi'], ['stap', 'goto'], ['minigame', 'padel']]) assert.equal(S.samenWaarschuwing(w, soort, id), null, id);

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
@@ -39,7 +40,7 @@ const run = async (size, profile, scene, name) => {
   fs.writeFileSync(script, `window.__shotsOnly = ${JSON.stringify(scene)};\n` + fs.readFileSync(path.join(root, 'scripts', 'ui', 'alleenspelen_scenes.js'), 'utf8'));
   const png = path.join(out, name + '.png');
   const args = ['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=' + size, '--smoke-test=' + png, '--perf-script=' + script];
-  const child = spawn(bin, args, { cwd: path.join(root, 'desktop'), env: { ...process.env, GDE_TEST_PROFILE: profile, GDE_MENU_TEST: '1' }, shell: process.platform === 'win32' });
+  const child = spawn(bin, electronArgs(args), { cwd: path.join(root, 'desktop'), env: { ...process.env, GDE_TEST_PROFILE: profile, GDE_MENU_TEST: '1' }, shell: process.platform === 'win32' });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* kan niet */ }
   let log = '';
   child.stdout.on('data', (d) => { log += d; });

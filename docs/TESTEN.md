@@ -422,6 +422,14 @@ Eén runnerbibliotheek voor alle beeldscripts (`scripts/lib/electronrunner.cjs`:
 
 - **Testbank en exitcode 3:** `scripts/coop/testbank.mjs` start Electron sinds 24-11 standaard met `--no-sandbox`; zonder die vlag stopt Electron in de agentomgeving direct met exitcode 3 en lege logs. Zet voor de run ook `GDE_COOP_PROFILE_DIR` en `TEMP` onder `.claude/worktrees` (buiten die map geeft Electron EPERM) en `ELECTRON_EXE` als de worktree geen `node_modules` heeft.
 
+## Audits die in geen suite draaiden (G2, #1460)
+
+- **Nu in `test_all --fase=zwaar`** (en zo in de wereldfase van de releasegate): `world/gaten_paden_audit.mjs --max=0` (geen watergat over een fiets- of voetpad, F3y), `cutscene_sets_audit.mjs --world --strict` (de binnensets op de echte tegels; vindt de wereld nu ook via `GAME_WORLD` en de gestagede wereld) en `world/vaarnet_na_wereld.mjs --check` (`vaarnet_fixes.json` en `vaarnet.json` horen bij de wereld; zonder `data/cache/province` SKIP). De akte-4-plekken op de kaart (`akte4_plekken_test.mjs`) draaien al in `licht` en slaan alleen zonder provinciewereld over.
+- **`province_profile_test` met `GDE_VIADUCT_FULL=1`:** `test_all` zet die vlag zelf als `data/cache/province` er is; zonder die extract slaat de test zichzelf over. Er is dus geen aparte stap nodig, alleen de bouwmachine draait hem echt.
+- **`gezondheid.mjs --fase=zwaar` en `--fase=beeld`** zijn geen eigen suites: `zwaar` draait `test_all --fase=zwaar` en `beeld` de beeldregressie (in de gate de set `camerapunten` van de stage visual). Ze vergelijken alleen met de baseline buiten git; daarom staan ze niet nog eens in een fase.
+- **Radiogeluid (F4i):** `node scripts/qa/tester_bugs.mjs --check=radiogeluid` (Electron, één slot) keurt het radiogeluid op de echte uitgang met vaste drempels (exit 1 fout, 3 te traag); `scripts/radiogeluid_analyse_test.mjs` is puur en draait in `licht`.
+- **Electron-starters:** elke start in `scripts/` gaat via `electronArgs()` (`--no-sandbox`, `--in-process-gpu`); `electron_start_test.mjs` (licht) faalt bij een nieuwe start zonder.
+
 ## Borging: is alles nog goed? (#1460)
 
 Eén vraag, weinig tokens: wat is er veranderd sinds de laatste goede stand? Alles bouwt op de bestaande suites; er is geen nieuwe meetmethode.
