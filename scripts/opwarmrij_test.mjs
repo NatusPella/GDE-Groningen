@@ -93,6 +93,17 @@ try {
     ok(ofPk('C').length === 1, 'een nieuw programma wordt getekend');
   }
 
+  // --- 1b. veel nieuwe programma's tegelijk: gedoseerd (perf-r3: veel nieuwe programma's in één beeld laten het GPU-proces vastlopen) ---
+  {
+    const objs = []; for (let i = 0; i < 40; i++) objs.push(meshOf('NIEUW' + i));
+    scan(objs);
+    let most = 0, f = 0;
+    while (P.prewarmQueued() && f < 5000) { const n0 = renderer.info.programs.length; frame(); f++; most = Math.max(most, renderer.info.programs.length - n0); }
+    ok(most <= 2, 'na het laadscherm hoogstens twee nieuwe programma\'s per beeld', most);
+    ok(objs.every((o) => ofPk(o.material.userData.pk).length === 1), 'alle 40 nieuwe programma\'s getekend');
+    ok(f < 200, 'en toch vlot (de links lopen al terwijl de vorige batch wacht)', f);
+  }
+
   // --- 2. aanhoudende aanwas (auto's, voetgangers, gebouwen die erbij komen) ---
   {
     const run = (old) => {

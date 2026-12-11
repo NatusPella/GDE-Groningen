@@ -2,7 +2,7 @@
 // (wegwerpprofiel, een slot uit ~/gde-locks) start een nieuw spel zoals een speler (laadscherm met de opwarm), slaat de film over en
 // doet de rondrit van opwarm_rondrit.page.js (stad dag/avond/nacht te voet en met de auto, platteland dag en nacht, een boot, dageraad,
 // een tweede ronde). Per fase: hoeveel programma's erbij kwamen en welke bij het tekenen linkten (voorwerp, materiaal, parameters).
-//   node scripts/qa/opwarm_rondrit.mjs --tag=voor|na [--out=<map>] [--kort] [--flags=perfoff=...]
+//   node scripts/qa/opwarm_rondrit.mjs --tag=voor|na [--out=<map>] [--kort] [--flags=perfoff=...] [--limiet=<min>, standaard 20]
 // GDE_GAME_DIR=<gestagede game-map> (optioneel), ELECTRON_EXE=<pad>. De uitvoermap staat binnen de worktree (sandbox).
 // Uitvoer: <out>/opwarm-<tag>.json; op het scherm de laadtijd en een tabel per fase en per voorwerp.
 import fs from 'node:fs';
@@ -32,10 +32,12 @@ const args = ['.', '--windowed', '--stil', '--in-process-gpu', '--force-device-s
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
   `--url-flags=${urlFlags}`, `--smoke-test=${path.join(OUT, `shots-${TAG}.png`)}`, `--perf-script=${script}`];
 let res = null;
+// G21: een log van een vorige run in dezelfde map gold anders als resultaat van een run die vastliep of de tijdslimiet haalde
+fs.rmSync(path.join(OUT, 'electron.log'), { force: true });
 try {
   res = await runner.runElectron({
     electron, args, cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, out: OUT,
-    slot: { label: 'opwarm-rondrit F4g' }, quiet: false, timeoutMin: 20,
+    slot: { label: 'opwarm-rondrit F4g' }, quiet: false, timeoutMin: Number(arg('limiet', 20)),
   });
 } catch (e) { console.error('Electron starten mislukt:', e.message); }
 runner.removeProfile(profile);

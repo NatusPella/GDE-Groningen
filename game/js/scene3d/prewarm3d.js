@@ -52,6 +52,10 @@ let prewarmCam = null;
 const PREWARM_EXAMINE = 48; // stand-ins looked up per frame at most
 const PREWARM_EXAMINE_MS = 1.5; // and for this long at most (after the first eight)
 const PREWARM_LIGHTS_MS = 500; // the light list for the lookups is refreshed this often
+// The links were started by the lookups (at most two new programs per frame), so a batch is only a draw of what is mostly linked
+// already: after the load screen three times the old batch of 8, and the first completion query after one poll instead of two.
+const PREWARM_WAITING = 4; // looked-up stand-ins waiting in the queue, in batches
+const dedupeBatchSize = () => { const n = prewarmBatchSize(); return n >= PREWARM_BATCH_BOOT ? n : 3 * n; };
 const prewarmCovered = new Set(); // `${program.id}|${kind}`: drawn, in the running batch, or looked up and waiting in the queue
 const prewarmDrawn = new WeakSet(); // programs a batch has drawn (linked for sure: no completion query for them)
 const prewarmCount = { queued: 0, examined: 0, duplicate: 0, dead: 0, revived: 0, drawn: 0, batches: 0 };
@@ -297,19 +301,19 @@ const sameGroup = (q, variant, depth) => q.variant === variant && !!q.proxy.user
 // G21: look up the program of the stand-ins not looked up yet, of one group per frame (that of the first one), within a budget.
 // A stand-in whose program and layout are covered (drawn, waiting in the queue, or in the running batch) is dropped. This also
 // runs while a batch waits for its link, so duplicates never pile up behind it. New programs start their link here: at most a
-// few per frame after the load screen (perf-r3: many new programs in one frame stall the GPU process), and at most two batches
-// of looked-up stand-ins wait in the queue.
+// per frame after the load screen (perf-r3: many new programs in one frame stall the GPU process; one in a frame in which the
+// game made programs itself), and at most PREWARM_WAITING batches of looked-up stand-ins wait in the queue.
 function examinePrewarm() {
   let head = null;
   for (let i = 0; i < prewarmQueue.length; i++) if (!prewarmQueue[i].proxy.userData.pwKey) { head = prewarmQueue[i]; break; }
   if (!head) return;
-  const size = prewarmBatchSize();
-  if (prewarmWaiting >= 2 * size) return;
+  const size = dedupeBatchSize();
+  if (prewarmWaiting >= PREWARM_WAITING * size) return;
   const variant = head.variant, depth = !!head.proxy.userData.depth;
   const camera = prewarmCamera();
   const progs = host.renderer.info && host.renderer.info.programs;
   const n0 = progs ? progs.length : 0;
-  const newCap = size >= PREWARM_BATCH_BOOT ? size : 2;
+  const newCap = size >= PREWARM_BATCH_BOOT ? size : host.gpuBusy() ? 1 : 2;
   inGroup(variant, depth, () => {
     const t0 = performance.now();
     let looked = 0;
@@ -317,7 +321,7 @@ function examinePrewarm() {
       const q = prewarmQueue[i];
       if (q.proxy.userData.pwKey || !sameGroup(q, variant, depth)) { i++; continue; }
       if (looked >= PREWARM_EXAMINE || (looked >= 8 && performance.now() - t0 > PREWARM_EXAMINE_MS)) break;
-      if (prewarmWaiting >= 2 * size || (progs && progs.length - n0 >= newCap)) break;
+      if (prewarmWaiting >= PREWARM_WAITING * size || (progs && progs.length - n0 >= newCap)) break;
       const { proxy } = q;
       if (!reviveProxy(proxy)) { prewarmQueue.splice(i, 1); prewarmCount.dead++; releaseProxy(proxy); continue; }
       looked++;
@@ -342,7 +346,7 @@ function startPrewarmBatch() {
   const variant = head.variant;
   const depth = !!head.proxy.userData.depth;
   const items = [];
-  const size = prewarmBatchSize();
+  const size = dedupe ? dedupeBatchSize() : prewarmBatchSize();
   inGroup(variant, depth, () => {
     for (let i = 0; i < prewarmQueue.length && items.length < size;) {
       const q = prewarmQueue[i];
@@ -371,7 +375,7 @@ function startPrewarmBatch() {
   }
   // nothing left to link (every program was drawn before; only a new mesh layout): draw in the next frame
   const now = performance.now();
-  prewarmBatch = { variant, depth, catalog: items.some((p) => p.userData.catalog), programs, since: now, nextCheck: dedupe && !programs.size ? now : now + 2 * PREWARM_POLL_MS };
+  prewarmBatch = { variant, depth, catalog: items.some((p) => p.userData.catalog), programs, since: now, nextCheck: !dedupe ? now + 2 * PREWARM_POLL_MS : programs.size ? now + PREWARM_POLL_MS : now };
   prewarmCount.batches++;
 }
 
