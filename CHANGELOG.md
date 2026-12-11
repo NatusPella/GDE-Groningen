@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Tammo spreekt nu gewoon Nederlands. Al zijn ingesproken regels (verhaal, hints, ritgesprekken, kreten en bijbanen) zijn opnieuw opgenomen met dezelfde stem, zonder dialect: wat hij zegt is wat de ondertitel toont. Zijn "Doe bist schier." tegen de ballon is nu "Jij bent mooi." en bij de snackwagen zegt hij "Valt me niet tegen." Rikus, Berend en de andere Groningers blijven Gronings praten. Samen spelen: geen verschil; de stem speelt bij iedereen lokaal.
 - De AppImage-download heet nu GDE-Groningen-<versie>-x86_64.AppImage en kan zichzelf bijwerken met AppImageUpdate (het .zsync-bestand staat ernaast). Samen spelen: geen verschil.
 - Op het water loopt het beeld iets soepeler: de verre grond en het verre water rekenen de vloer van een binnenkamer alleen nog mee als er zo'n kamer open is. Binnen blijft er niets van de straat of het gras door de vloer steken. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
 - Samen spelen, meestemmen in bijbanen: bij de rechtbank, BOA voor een dag, Overlast bij de snackbar, het studentenfeest en de toeristengids stemt wie J zei nu mee over elk antwoord, met zijn cijfertoets, net als bij de kantoorklussen. De meerderheid wint, bij gelijkspel beslist wie de baan draait. Aan de bar en bij de gids sluit de stemming voor het geduld van de gast of de groep op is. Samen spelen: alleen wie J zei stemt mee; wie wegvalt telt niet mee; loon en voortgang blijven per speler.

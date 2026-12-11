@@ -1,16 +1,9 @@
 {
   "gronings": {
-    "wiet": {
-      "nl": "weet",
-      "status": "twijfel",
-      "n": 3,
-      "opm": "klanknabootsing in \"Tswiet\" (het geluid van een zwaluw), geen Gronings woord; laten staan",
-      "voorstel": "laten staan"
-    },
     "bieno": {
       "nl": "bijna",
       "status": "twijfel",
-      "n": 35,
+      "n": 23,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"bijna\"): host, hoast, benoasten, glad; \"bieno\" komt niet voor",
       "voorstel": "hoast",
       "handmatig": true
@@ -18,7 +11,7 @@
     "nuim": {
       "nl": "neem",
       "status": "twijfel",
-      "n": 7,
+      "n": 5,
       "opm": "noemen: \"nuim-\" naast \"nuum-\" (nuumt, nuumde, nuumst); twee vormen",
       "voorstel": "een vorm kiezen"
     },
@@ -31,98 +24,98 @@
     "stroat": {
       "nl": "straat",
       "status": "bron",
-      "n": 10,
+      "n": 7,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): straat"
     },
     "stun": {
       "nl": "stond",
       "status": "afgeleid",
-      "n": 30
+      "n": 24
     },
     "fryslân": {
       "nl": "friesland",
       "status": "afgeleid",
-      "n": 15
+      "n": 11
     },
     "lèste": {
       "nl": "laatste",
       "status": "afgeleid",
-      "n": 25
+      "n": 15
     },
     "kin": {
       "nl": "kan",
       "status": "bron",
-      "n": 49,
+      "n": 34,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "ains": {
       "nl": "eens",
       "status": "bron",
-      "n": 31,
+      "n": 26,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): eens ⋅ eensgezind; iemands; eens"
     },
     "doarmit": {
       "nl": "daarmee",
       "status": "bron",
-      "n": 3,
+      "n": 1,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "aals": {
       "nl": "alles",
       "status": "bron",
-      "n": 68,
+      "n": 55,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): veel; alles; als"
     },
     "wust": {
       "nl": "weet",
       "status": "afgeleid",
-      "n": 9
+      "n": 6
     },
     "old": {
       "nl": "oud",
       "status": "bron",
-      "n": 5,
+      "n": 2,
       "opm": "Woordwaark (S.H. Abels, S.J.H. Reker, A.A. Ganderheyden, P. Boeles): jong ⋅ oud; oud ⋅ vervelend; oud; langdurig ⋅ vervelend"
     },
     "woater": {
       "nl": "water",
       "status": "bron",
-      "n": 43,
+      "n": 35,
       "opm": "Woordwaark (S.H. Abels, S.J.H. Reker, H. Molema, K. ter Laan): knie ⋅ water; ondiep ⋅ water; urine ⋅ water; water"
     },
     "kaai": {
       "nl": "kade",
       "status": "bron",
-      "n": 12,
+      "n": 11,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "eefkes": {
       "nl": "even",
       "status": "bron",
-      "n": 53,
+      "n": 36,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): eventjes"
     },
     "vroag": {
       "nl": "vraag",
       "status": "bron",
-      "n": 12,
+      "n": 11,
       "opm": "Woordwaark (S.J.H. Reker): vraag"
     },
     "kaant": {
       "nl": "kant",
       "status": "bron",
-      "n": 14,
+      "n": 8,
       "opm": "Woordwaark (Westerkwartier, S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan): helemaal, bijna -; kant; klaar; netheid"
     },
     "goat": {
       "nl": "gaat",
       "status": "afgeleid",
-      "n": 39
+      "n": 35
     },
     "veurdeur": {
       "nl": "voordeur",
       "status": "afgeleid",
-      "n": 3
+      "n": 1
     },
     "aanhollen": {
       "nl": "aanhouden",
@@ -133,13 +126,13 @@
     "aaltied": {
       "nl": "altijd",
       "status": "bron",
-      "n": 65,
+      "n": 51,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): altijd"
     },
     "opnij": {
       "nl": "opnieuw",
       "status": "twijfel",
-      "n": 3,
+      "n": 2,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"opnieuw\"): vannijs, vannais, veur nijs; \"opnij\" komt niet voor",
       "voorstel": "vannijs",
       "handmatig": true
@@ -152,7 +145,7 @@
     "hol": {
       "nl": "hou",
       "status": "afgeleid",
-      "n": 36,
+      "n": 25,
       "opm": "Woordwaark (K. ter Laan, H. Molema) kent het trefwoord als \"hol; bol\"; de gebruikte betekenis \"hou\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "butendeur": {
@@ -169,24 +162,24 @@
     "wiek": {
       "nl": "wijk",
       "status": "bron",
-      "n": 6,
+      "n": 5,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, H. Molema): vaart II (water); wijk; bat; week"
     },
     "stilstait": {
       "nl": "stilstaat",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "veurdat": {
       "nl": "voordat",
       "status": "bron",
-      "n": 7,
+      "n": 5,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): voordat"
     },
     "achteran": {
       "nl": "achterin",
       "status": "afgeleid",
-      "n": 9
+      "n": 6
     },
     "hat": {
       "nl": "gehad",
@@ -204,7 +197,7 @@
     "aleen": {
       "nl": "alleen",
       "status": "twijfel",
-      "n": 69,
+      "n": 60,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"alleen\"): allain, allaint, allinneg, allènt, bloots; \"aleen\" komt niet voor",
       "voorstel": "allain",
       "handmatig": true
@@ -212,7 +205,7 @@
     "aarst": {
       "nl": "eerst",
       "status": "twijfel",
-      "n": 52,
+      "n": 30,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"eerste\"): geen \"aarst\"; ter Laan en Steenhuis geven \"aarst\" = \"arks\"; de vorm voor eerst is niet bevestigd",
       "voorstel": "navragen",
       "handmatig": true
@@ -237,7 +230,7 @@
     "pien": {
       "nl": "pijn",
       "status": "bron",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): pijn; gebrek ⋅ pijn"
     },
     "vaarst": {
@@ -248,7 +241,7 @@
     "aal": {
       "nl": "al",
       "status": "bron",
-      "n": 27,
+      "n": 18,
       "opm": "Woordwaark (S.H. Abels, S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan): mogelijk; voortdurend ⋅ wèl; al ⋅ alles ⋅ ieder ⋅ iedereen; al, het -"
     },
     "opkocht": {
@@ -259,25 +252,25 @@
     "joaren": {
       "nl": "jaren",
       "status": "afgeleid",
-      "n": 8,
+      "n": 6,
       "opm": "Woordwaark (H. Molema) kent het trefwoord als \"jaar\"; de gebruikte betekenis \"jaren\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "wol": {
       "nl": "wilde",
       "status": "afgeleid",
-      "n": 9,
+      "n": 7,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, H. Molema) kent het trefwoord als \"wèl; wel; wol\"; de gebruikte betekenis \"wilde\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "blieven": {
       "nl": "blijven",
       "status": "bron",
-      "n": 8,
+      "n": 7,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): believen ⋅ blijven; believen"
     },
     "ieder": {
       "nl": "iedereen",
       "status": "twijfel",
-      "n": 35,
+      "n": 28,
       "opm": "Woordwaark kent \"ieder\" alleen als \"ijzer\" (Reker, ter Laan); voor \"iedereen\" staan daar \"aal\", \"elkenain\", \"elkain\"",
       "voorstel": "elkenain",
       "handmatig": true
@@ -285,18 +278,18 @@
     "rie": {
       "nl": "rij",
       "status": "afgeleid",
-      "n": 46
+      "n": 33
     },
     "kwiet": {
       "nl": "kwijt",
       "status": "bron",
-      "n": 10,
+      "n": 7,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): kwijt"
     },
     "vismark": {
       "nl": "vismarkt",
       "status": "afgeleid",
-      "n": 10
+      "n": 9
     },
     "voortoan": {
       "nl": "voortaan",
@@ -315,31 +308,31 @@
     "betoalen": {
       "nl": "betalen",
       "status": "bron",
-      "n": 6,
+      "n": 5,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): betalen"
     },
     "allemoal": {
       "nl": "allemaal",
       "status": "bron",
-      "n": 13,
+      "n": 7,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "veurzichtig": {
       "nl": "voorzichtig",
       "status": "bron",
-      "n": 7,
+      "n": 6,
       "opm": "Woordwaark (H. Molema): voorzichtig"
     },
     "doan": {
       "nl": "gedaan",
       "status": "afgeleid",
-      "n": 12,
+      "n": 7,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden) kent het trefwoord als \"af ⋅ afgelopen; doen; af ⋅ verloren\"; de gebruikte betekenis \"gedaan\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "dien": {
       "nl": "je",
       "status": "bron",
-      "n": 81,
+      "n": 71,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, H. Molema): jouw; dijn; -tje; -je"
     },
     "zulfs": {
@@ -353,7 +346,7 @@
     "grötter": {
       "nl": "groter",
       "status": "afgeleid",
-      "n": 9
+      "n": 4
     },
     "duvenkeuning": {
       "nl": "duivenkoning",
@@ -371,23 +364,23 @@
     "holt": {
       "nl": "houdt",
       "status": "afgeleid",
-      "n": 10,
+      "n": 3,
       "opm": "Woordwaark (S.H. Abels, A.A. Ganderheyden, H. Molema, P. Boeles) kent het trefwoord als \"Klaas ⋅ hout; hout; huis\"; de gebruikte betekenis \"houdt\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "gaauwer": {
       "nl": "sneller",
       "status": "afgeleid",
-      "n": 8
+      "n": 6
     },
     "oetziet": {
       "nl": "eruitziet",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "hiele": {
       "nl": "hele",
       "status": "twijfel",
-      "n": 21,
+      "n": 17,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"heel\"): hail, hiel, hijl, gehail; \"hiele\" komt niet voor",
       "voorstel": "hiele navragen",
       "handmatig": true
@@ -400,26 +393,26 @@
     "kriegen": {
       "nl": "krijgen",
       "status": "bron",
-      "n": 4,
+      "n": 5,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): krijgen ⋅ pakken; krijgen; krijgen ⋅ vangen; over"
     },
     "nuimen": {
       "nl": "noemen",
       "status": "twijfel",
-      "n": 8,
+      "n": 4,
       "opm": "noemen: \"nuim-\" naast \"nuum-\"; twee vormen",
       "voorstel": "een vorm kiezen"
     },
     "aans": {
       "nl": "anders",
       "status": "bron",
-      "n": 17,
+      "n": 12,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan): anders; als; anders ⋅ echter; als ⋅ behalve ⋅ dan ⋅ indien ⋅ of"
     },
     "hait": {
       "nl": "heet",
       "status": "bron",
-      "n": 16,
+      "n": 8,
       "opm": "Woordwaark (S.H. Abels, S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, H. Molema): warm, erg - ⋅ zuchten; driftig ⋅ heet ⋅ warmbloedig; heet; heit"
     },
     "verbieusterd": {
@@ -438,7 +431,7 @@
     "bannen": {
       "nl": "banden",
       "status": "bron",
-      "n": 7,
+      "n": 4,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "speult": {
@@ -449,19 +442,19 @@
     "zulfde": {
       "nl": "?",
       "status": "bron",
-      "n": 4,
+      "n": 2,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): zelfde"
     },
     "bleven": {
       "nl": "gebleven",
       "status": "afgeleid",
-      "n": 4,
+      "n": 3,
       "opm": "Woordwaark (K. ter Laan, H. Molema) kent het trefwoord als \"ge; bleven; blijven\"; de gebruikte betekenis \"gebleven\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "riedt": {
       "nl": "rijdt",
       "status": "afgeleid",
-      "n": 29
+      "n": 20
     },
     "verlezen": {
       "nl": "kan",
@@ -476,18 +469,18 @@
     "noa": {
       "nl": "na",
       "status": "bron",
-      "n": 24,
+      "n": 25,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): na ⋅ naar; naar; na; na ⋅ op ⋅ te (bij sommige plaatsn.)"
     },
     "wedstried": {
       "nl": "wedstrijd",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "aarste": {
       "nl": "eerste",
       "status": "twijfel",
-      "n": 18,
+      "n": 12,
       "opm": "zie \"aarst\": \"aarste\" (eerste) is niet bevestigd",
       "voorstel": "navragen",
       "handmatig": true
@@ -503,7 +496,7 @@
     "aindelk": {
       "nl": "eindelijk",
       "status": "twijfel",
-      "n": 11,
+      "n": 10,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"eindelijk\"): endelk, ìndelk, eindeling; \"aindelk\" komt niet voor",
       "voorstel": "endelk",
       "handmatig": true
@@ -511,29 +504,29 @@
     "biehollen": {
       "nl": "bijhouden",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "thoes": {
       "nl": "thuis",
       "status": "bron",
-      "n": 21,
+      "n": 16,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): thuis; tehuis"
     },
     "buten": {
       "nl": "buiten",
       "status": "bron",
-      "n": 8,
+      "n": 4,
       "opm": "Woordwaark (Westerkwartier, S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, H. Molema, P. Boeles): buiten; ruilen; handelen (handel drijven) ⋅ ruilen ⋅ sjacheren"
     },
     "groden": {
       "nl": "graden",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "betje": {
       "nl": "beetje",
       "status": "twijfel",
-      "n": 20,
+      "n": 16,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"beetje\"): beetken, bietje, bedie; \"betje\" komt niet voor",
       "voorstel": "bietje",
       "handmatig": true
@@ -546,13 +539,8 @@
     "oetzicht": {
       "nl": "uitzicht",
       "status": "bron",
-      "n": 5,
+      "n": 4,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
-    },
-    "bluust": {
-      "nl": "geblust",
-      "status": "afgeleid",
-      "n": 1
     },
     "buslien": {
       "nl": "buslijn",
@@ -562,7 +550,7 @@
     "nèt": {
       "nl": "net",
       "status": "afgeleid",
-      "n": 14
+      "n": 12
     },
     "bliede": {
       "nl": "blij",
@@ -573,13 +561,13 @@
     "vief": {
       "nl": "vijf",
       "status": "bron",
-      "n": 33,
+      "n": 32,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): vijf"
     },
     "vandoage": {
       "nl": "vandaag",
       "status": "bron",
-      "n": 32,
+      "n": 27,
       "opm": "Woordwaark (S.J.H. Reker): vandaag"
     },
     "kriegst": {
@@ -590,7 +578,7 @@
     "goie": {
       "nl": "goede",
       "status": "bron",
-      "n": 13,
+      "n": 11,
       "opm": "Woordwaark (S.J.H. Reker): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "aflevert": {
@@ -598,15 +586,10 @@
       "status": "afgeleid",
       "n": 2
     },
-    "kaapt": {
-      "nl": "gekaapt",
-      "status": "afgeleid",
-      "n": 1
-    },
     "betoalt": {
       "nl": "betaalt",
       "status": "afgeleid",
-      "n": 6
+      "n": 8
     },
     "dié": {
       "nl": "?",
@@ -623,7 +606,7 @@
     "vaailig": {
       "nl": "veilig",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "hailve": {
       "nl": "halve",
@@ -633,13 +616,13 @@
     "mouten": {
       "nl": "moeten",
       "status": "bron",
-      "n": 15,
+      "n": 9,
       "opm": "Woordwaark (S.H. Abels, S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): moeten ⋅ niet ⋅ willen; moeten; moest; moetwerk"
     },
     "vaaren": {
       "nl": "varen",
       "status": "twijfel",
-      "n": 13,
+      "n": 7,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"varen\"): voaren, rieden; \"vaaren\" komt niet voor (ook nds-nl Wikipedia: voaren)",
       "voorstel": "voaren",
       "handmatig": true
@@ -657,68 +640,63 @@
     "winst": {
       "nl": "win",
       "status": "bron",
-      "n": 5,
+      "n": 1,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "gaauwste": {
       "nl": "snelste",
       "status": "afgeleid",
-      "n": 5
+      "n": 1
     },
     "doarom": {
       "nl": "daarom",
       "status": "bron",
-      "n": 14,
+      "n": 12,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): daarom ⋅ desalniettemin; daarom"
     },
     "moakt": {
       "nl": "maakt",
       "status": "afgeleid",
-      "n": 9
+      "n": 7
     },
     "juust": {
       "nl": "juist",
       "status": "bron",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): juist ⋅ trouwens; juist; juist ⋅ net"
-    },
-    "vaailige": {
-      "nl": "veilige",
-      "status": "afgeleid",
-      "n": 1
     },
     "wait": {
       "nl": "weet",
       "status": "afgeleid",
-      "n": 62,
+      "n": 52,
       "opm": "Woordwaark (K. ter Laan, P. Boeles) kent het trefwoord als \"tarwe\"; de gebruikte betekenis \"weet\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "stoalen": {
       "nl": "gestolen",
       "status": "bron",
-      "n": 8,
+      "n": 7,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "et": {
       "nl": "eet",
       "status": "afgeleid",
-      "n": 11,
+      "n": 9,
       "opm": "Woordwaark (P. Boeles) kent het trefwoord als \"h; et\"; de gebruikte betekenis \"eet\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "leuf": {
       "nl": "geloof",
       "status": "afgeleid",
-      "n": 4
+      "n": 3
     },
     "har": {
       "nl": "had",
       "status": "afgeleid",
-      "n": 31
+      "n": 27
     },
     "nije": {
       "nl": "nieuwe",
       "status": "bron",
-      "n": 24,
+      "n": 19,
       "opm": "Woordwaark (P. Boeles): nieuw"
     },
     "zuken": {
@@ -736,19 +714,19 @@
     "zai": {
       "nl": "ze",
       "status": "afgeleid",
-      "n": 94,
+      "n": 91,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden) kent het trefwoord als \"zij; zaai\"; de gebruikte betekenis \"ze\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "moaken": {
       "nl": "maken",
       "status": "bron",
-      "n": 9,
+      "n": 7,
       "opm": "Woordwaark (S.J.H. Reker, A.A. Ganderheyden, H. Molema): maken ⋅ opbrengen; maken; doen ⋅ geven ⋅ opbrengen; opbrengen ⋅ opvoeden"
     },
     "nauwelks": {
       "nl": "nauwelijks",
       "status": "afgeleid",
-      "n": 8
+      "n": 6
     },
     "mörn": {
       "nl": "morgen",
@@ -759,7 +737,7 @@
     "eerlk": {
       "nl": "eerlijk",
       "status": "bron",
-      "n": 12,
+      "n": 8,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "older": {
@@ -771,12 +749,12 @@
     "gong": {
       "nl": "ging",
       "status": "afgeleid",
-      "n": 11
+      "n": 4
     },
     "zied": {
       "nl": "sinds",
       "status": "twijfel",
-      "n": 23,
+      "n": 18,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"sinds\"): \"sunt\", \"van dat\"; \"zied\" betekent daar zijde/kant, niet sinds",
       "voorstel": "sunt",
       "handmatig": true
@@ -784,7 +762,7 @@
     "vrogger": {
       "nl": "vroeger",
       "status": "twijfel",
-      "n": 12,
+      "n": 11,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"vroeger\"): vrouger, veurheer, veurtied; \"vrogger\" komt niet voor",
       "voorstel": "vrouger",
       "handmatig": true
@@ -792,7 +770,7 @@
     "dartig": {
       "nl": "dertig",
       "status": "twijfel",
-      "n": 10,
+      "n": 11,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"dertig\"): daarteg, dareg, datteg; \"dartig\" komt niet voor",
       "voorstel": "daarteg",
       "handmatig": true
@@ -825,7 +803,7 @@
     "oetnoodiging": {
       "nl": "uitnodiging",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "menselk": {
       "nl": "menselijk",
@@ -835,7 +813,7 @@
     "luusteren": {
       "nl": "luisteren",
       "status": "twijfel",
-      "n": 10,
+      "n": 8,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"luisteren\"): luustern, lustern, heuren; \"luusteren\" komt niet voor",
       "voorstel": "luustern",
       "handmatig": true
@@ -843,35 +821,30 @@
     "wark": {
       "nl": "werk",
       "status": "bron",
-      "n": 17,
+      "n": 13,
       "opm": "Woordwaark (H. Molema, P. Boeles): werk; honingraten ⋅ werk; jongewijvenwerk"
-    },
-    "loodzwoar": {
-      "nl": "loodzwaar",
-      "status": "afgeleid",
-      "n": 1
     },
     "loaten": {
       "nl": "laten",
       "status": "bron",
-      "n": 11,
+      "n": 6,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): laten; bestellen; toelaten; eels"
     },
     "plend": {
       "nl": "gepland",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "jo": {
       "nl": "ja",
       "status": "bron",
-      "n": 28,
+      "n": 22,
       "opm": "Woordwaark (F.H. Steenhuis 1): ja"
     },
     "mekoar": {
       "nl": "elkaar",
       "status": "bron",
-      "n": 11,
+      "n": 9,
       "opm": "Woordwaark (K. ter Laan, H. Molema): elkaar; wambuis"
     },
     "hoeren": {
@@ -895,18 +868,13 @@
     "kold": {
       "nl": "koud",
       "status": "bron",
-      "n": 11,
+      "n": 8,
       "opm": "Woordwaark (S.H. Abels, H. Molema): gootsteen ⋅ wintervoet; drukte ⋅ koud; koud ⋅ vuur; koud"
     },
     "zegst": {
       "nl": "zegt",
       "status": "afgeleid",
-      "n": 11
-    },
-    "bedoelen": {
-      "nl": "bedoelt",
-      "status": "afgeleid",
-      "n": 1
+      "n": 5
     },
     "stroatjes": {
       "nl": "straatjes",
@@ -924,19 +892,14 @@
     "inzakt": {
       "nl": "ingestort",
       "status": "afgeleid",
-      "n": 3
+      "n": 1
     },
     "nuimd": {
       "nl": "vernoemd",
       "status": "twijfel",
-      "n": 9,
+      "n": 6,
       "opm": "genoemd: \"nuim-\" naast \"nuum-\"; twee vormen",
       "voorstel": "een vorm kiezen"
-    },
-    "keuningin": {
-      "nl": "koningin",
-      "status": "afgeleid",
-      "n": 1
     },
     "omlaiding": {
       "nl": "omleiding",
@@ -946,12 +909,12 @@
     "bliedt": {
       "nl": "blijft",
       "status": "afgeleid",
-      "n": 13
+      "n": 11
     },
     "lèst": {
       "nl": "laatst",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "zichzulf": {
       "nl": "zichzelf",
@@ -966,36 +929,30 @@
     "woarom": {
       "nl": "waarom",
       "status": "bron",
-      "n": 34,
+      "n": 21,
       "opm": "Woordwaark (H. Molema): waarom; daarom"
     },
     "nammen": {
       "nl": "namen",
       "status": "afgeleid",
-      "n": 3
+      "n": 1
     },
     "aigenlk": {
       "nl": "eigenlijk",
       "status": "afgeleid",
-      "n": 24
+      "n": 13
     },
     "sticht": {
       "nl": "gesticht",
       "status": "afgeleid",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, H. Molema) kent het trefwoord als \"hek, soort -; sticht\"; de gebruikte betekenis \"gesticht\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "zol": {
       "nl": "zou",
       "status": "bron",
-      "n": 6,
+      "n": 7,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
-    },
-    "zuden": {
-      "nl": "zuiden",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): zuiden"
     },
     "dwaars": {
       "nl": "dwars",
@@ -1012,7 +969,7 @@
     "pakhuzen": {
       "nl": "pakhuizen",
       "status": "twijfel",
-      "n": 3,
+      "n": 2,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"huis\"): hoes, huus (Stad), pakhoes; \"-huzen\" komt niet voor; nds-nl Wikipedia heeft \"hoes\"",
       "voorstel": "hoezen/huzen navragen",
       "handmatig": true
@@ -1030,63 +987,38 @@
     "aallang": {
       "nl": "allang",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "stroatnammen": {
       "nl": "straatnamen",
       "status": "afgeleid",
       "n": 1
     },
-    "jatstroat": {
-      "nl": "jatstraat",
-      "status": "afgeleid",
-      "n": 1
-    },
     "korrewegwiek": {
       "nl": "korrewegwijk",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "woar": {
       "nl": "waar",
       "status": "bron",
-      "n": 52,
+      "n": 31,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): waar ⋅ werkelijk; misschien; ergens; waar"
-    },
-    "ideë": {
-      "nl": "idee",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "zailschepen": {
-      "nl": "zeilschepen",
-      "status": "afgeleid",
-      "n": 1
     },
     "veurheen": {
       "nl": "vroeger",
       "status": "afgeleid",
-      "n": 6
+      "n": 2
     },
     "drokke": {
       "nl": "drukke",
-      "status": "afgeleid",
-      "n": 2
-    },
-    "tuunen": {
-      "nl": "tuinen",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "metbewegen": {
-      "nl": "meebewegen",
       "status": "afgeleid",
       "n": 1
     },
     "aend": {
       "nl": "eend",
       "status": "twijfel",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"eend\"): aind, ijn, ijnd; \"aend\" komt niet voor; let op: \"aind\" wordt bij ons ook voor \"einde\" gebruikt",
       "voorstel": "aind",
       "handmatig": true
@@ -1112,13 +1044,13 @@
     "drok": {
       "nl": "druk",
       "status": "bron",
-      "n": 6,
+      "n": 3,
       "opm": "Woordwaark (K. ter Laan, A.A. Ganderheyden, H. Molema): druk"
     },
     "bruken": {
       "nl": "gebruiken",
       "status": "bron",
-      "n": 4,
+      "n": 2,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, H. Molema): gebruiken; gebruiken ⋅ nuttigen"
     },
     "vroagd": {
@@ -1147,15 +1079,10 @@
     "still": {
       "nl": "stil",
       "status": "twijfel",
-      "n": 9,
+      "n": 5,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"stil\"): stil; de dubbele l is niet bevestigd",
       "voorstel": "stil",
       "handmatig": true
-    },
-    "tiedelke": {
-      "nl": "tijdelijke",
-      "status": "afgeleid",
-      "n": 1
     },
     "dichtstbiezunde": {
       "nl": "dichtstbijzijnde",
@@ -1180,12 +1107,12 @@
     "riedst": {
       "nl": "rijdt",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "stoa": {
       "nl": "sta",
       "status": "afgeleid",
-      "n": 6
+      "n": 4
     },
     "veuraan": {
       "nl": "vooraan",
@@ -1209,7 +1136,7 @@
     "aind": {
       "nl": "einde",
       "status": "twijfel",
-      "n": 8,
+      "n": 3,
       "opm": "\"aind\" is bij Woordwaark \"eend\"; wij gebruiken het (ook) voor \"einde\" (aindelk, aindigen): dubbelzinnig",
       "voorstel": "navragen",
       "handmatig": true
@@ -1237,7 +1164,7 @@
     "suker": {
       "nl": "suiker",
       "status": "bron",
-      "n": 5,
+      "n": 4,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, H. Molema, K. ter Laan): suiker"
     },
     "vliegst": {
@@ -1253,7 +1180,7 @@
     "menuten": {
       "nl": "minuten",
       "status": "afgeleid",
-      "n": 21
+      "n": 15
     },
     "dee": {
       "nl": "deed",
@@ -1265,17 +1192,10 @@
       "status": "afgeleid",
       "n": 1
     },
-    "loskoppen": {
-      "nl": "losgepikt",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "NL \"losgepikt\"; betekenis wijkt af",
-      "voorstel": "loskoppen laten staan of \"lospikt\""
-    },
     "disse": {
       "nl": "deze",
       "status": "bron",
-      "n": 16,
+      "n": 14,
       "opm": "Woordwaark (H. Molema): deze; dit is; fris; handvol"
     },
     "kunstenoar": {
@@ -1292,7 +1212,7 @@
     "peer": {
       "nl": "paar",
       "status": "afgeleid",
-      "n": 9,
+      "n": 7,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema) kent het trefwoord als \"peer; muil; ⋅\"; de gebruikte betekenis \"paar\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "kij": {
@@ -1318,7 +1238,7 @@
     "aaloverst": {
       "nl": "overal",
       "status": "twijfel",
-      "n": 13,
+      "n": 7,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"overal\"): overaal, alderwegens, overal; \"aaloverst\" komt niet voor",
       "voorstel": "overaal",
       "handmatig": true
@@ -1326,12 +1246,12 @@
     "kiekte": {
       "nl": "keek",
       "status": "afgeleid",
-      "n": 3
+      "n": 1
     },
     "roar": {
       "nl": "raar",
       "status": "bron",
-      "n": 4,
+      "n": 2,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): raar ⋅ vreemd; raar; dol ⋅ vreemd"
     },
     "natgoan": {
@@ -1348,13 +1268,13 @@
     "aigenoar": {
       "nl": "eigenaar",
       "status": "bron",
-      "n": 3,
+      "n": 2,
       "opm": "Woordwaark (H. Molema): eigenaar"
     },
     "jatte": {
       "nl": "gejatte",
       "status": "afgeleid",
-      "n": 4
+      "n": 2
     },
     "oetgang": {
       "nl": "uitgang",
@@ -1362,16 +1282,10 @@
       "n": 1,
       "opm": "Woordwaark (K. ter Laan): uitgang"
     },
-    "deurlopen": {
-      "nl": "doorlopen",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (K. ter Laan): doorlopen"
-    },
     "wegjaagd": {
       "nl": "weggejaagd",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "snackkeuning": {
       "nl": "snackkoning",
@@ -1383,16 +1297,10 @@
       "status": "afgeleid",
       "n": 3
     },
-    "poal": {
-      "nl": "paal",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): paal; listig"
-    },
     "rieden": {
       "nl": "rijden",
       "status": "bron",
-      "n": 31,
+      "n": 16,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): rijden; rijden ⋅ varen"
     },
     "sluut": {
@@ -1419,7 +1327,7 @@
     "oetstapt": {
       "nl": "uitstapt",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "deup": {
       "nl": "diep",
@@ -1433,20 +1341,10 @@
       "n": 2,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
-    "schuten": {
-      "nl": "schuiten",
-      "status": "afgeleid",
-      "n": 2
-    },
-    "drokste": {
-      "nl": "drukste",
-      "status": "afgeleid",
-      "n": 2
-    },
     "veurbie": {
       "nl": "voorbij",
       "status": "bron",
-      "n": 4,
+      "n": 2,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): voorbij; geleden ⋅ voorbij"
     },
     "hielemoal": {
@@ -1463,29 +1361,18 @@
     "aaien": {
       "nl": "eieren",
       "status": "afgeleid",
-      "n": 20,
+      "n": 16,
       "opm": "Woordwaark (Westerkwartier, S.J.H. Reker, K. ter Laan) kent het trefwoord als \"eggen; aaien; ⋅ besmeuren ⋅ klikken ⋅ slaan\"; de gebruikte betekenis \"eieren\" is een andere vorm of een homoniem en niet apart bevestigd"
-    },
-    "volkstuun": {
-      "nl": "volkstuin",
-      "status": "afgeleid",
-      "n": 1
     },
     "aailand": {
       "nl": "eiland",
       "status": "afgeleid",
-      "n": 3
-    },
-    "kört": {
-      "nl": "kort",
-      "status": "bron",
-      "n": 2,
-      "opm": "Woordwaark (S.J.H. Reker, A.A. Ganderheyden, H. Molema, K. ter Laan): kort ⋅ plank; kort ⋅ stuk; kort; kapot ⋅ stuk"
+      "n": 2
     },
     "duven": {
       "nl": "duiven",
       "status": "twijfel",
-      "n": 33,
+      "n": 26,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"duif\"): doef, doeve; \"duuv-/duven\" komt niet voor, ook doevemelker voor duivenmelker",
       "voorstel": "doeve/doef",
       "handmatig": true
@@ -1493,25 +1380,20 @@
     "woonen": {
       "nl": "wonen",
       "status": "twijfel",
-      "n": 8,
+      "n": 7,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"wonen\"): wonen, wonên; de dubbele o is niet bevestigd",
       "voorstel": "wonen",
       "handmatig": true
     },
-    "luustern": {
-      "nl": "luisteren",
-      "status": "afgeleid",
-      "n": 1
-    },
     "vuurwark": {
       "nl": "vuurwerk",
       "status": "afgeleid",
-      "n": 8
+      "n": 6
     },
     "tegelieke": {
       "nl": "tegelijk",
       "status": "twijfel",
-      "n": 6,
+      "n": 5,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"tegelijk\"): tougelieks, toegelieks; \"tegelieke\" komt niet voor",
       "voorstel": "tougelieks",
       "handmatig": true
@@ -1519,18 +1401,13 @@
     "opzied": {
       "nl": "opzij",
       "status": "bron",
-      "n": 4,
+      "n": 3,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
-    },
-    "aindigen": {
-      "nl": "eindigen",
-      "status": "afgeleid",
-      "n": 1
     },
     "gelieke": {
       "nl": "gelijk",
       "status": "bron",
-      "n": 6,
+      "n": 3,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): even; gelijk"
     },
     "rde": {
@@ -1538,12 +1415,6 @@
       "status": "twijfel",
       "n": 2,
       "opm": "geen woord: tokenisatie van \"Dúúrde\" (klemtoontekens); niet in de tekst corrigeren"
-    },
-    "begraffenis": {
-      "nl": "begrafenis",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, H. Molema): begrafenis"
     },
     "rieke": {
       "nl": "rijke",
@@ -1553,7 +1424,7 @@
     "normoal": {
       "nl": "normaal",
       "status": "bron",
-      "n": 7,
+      "n": 6,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "duuzenden": {
@@ -1577,23 +1448,23 @@
     "loater": {
       "nl": "later",
       "status": "bron",
-      "n": 2,
+      "n": 4,
       "opm": "Woordwaark (S.H. Abels): kwartier ⋅ later; avond ⋅ later ⋅ schoon ⋅ volk"
     },
     "kiekst": {
       "nl": "kijkt",
       "status": "afgeleid",
-      "n": 6
+      "n": 5
     },
     "kriegt": {
       "nl": "krijgt",
       "status": "afgeleid",
-      "n": 8
+      "n": 6
     },
     "noteerd": {
       "nl": "genoteerd",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "luusteraar": {
       "nl": "luisteraar",
@@ -1609,7 +1480,7 @@
     "geft": {
       "nl": "geeft",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "stuurst": {
       "nl": "stuurt",
@@ -1647,7 +1518,7 @@
     "aarder": {
       "nl": "eerder",
       "status": "twijfel",
-      "n": 6,
+      "n": 5,
       "opm": "zie \"aarst\": \"aarder\" (eerder) is niet bevestigd; Woordwaark geeft \"eder\", \"eer\"",
       "voorstel": "eder",
       "handmatig": true
@@ -1655,18 +1526,13 @@
     "oetstappen": {
       "nl": "uitstappen",
       "status": "bron",
-      "n": 7,
+      "n": 1,
       "opm": "Woordwaark (K. ter Laan): uitstappen"
-    },
-    "afmoaken": {
-      "nl": "afmaken",
-      "status": "afgeleid",
-      "n": 1
     },
     "achterkaant": {
       "nl": "achterkant",
       "status": "afgeleid",
-      "n": 6
+      "n": 4
     },
     "muus": {
       "nl": "muis",
@@ -1677,7 +1543,7 @@
     "eerlke": {
       "nl": "eerlijke",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "samenwarking": {
       "nl": "samenwerking",
@@ -1687,13 +1553,8 @@
     "riek": {
       "nl": "rijk",
       "status": "bron",
-      "n": 3,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): rijk; riek; rijk ⋅ sterk"
-    },
-    "aanpast": {
-      "nl": "aangepast",
-      "status": "afgeleid",
-      "n": 1
     },
     "metmoakt": {
       "nl": "meegemaakt",
@@ -1721,16 +1582,6 @@
       "status": "afgeleid",
       "n": 1
     },
-    "vlaggies": {
-      "nl": "vlaggetjes",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "bladen": {
-      "nl": "blaadjes",
-      "status": "afgeleid",
-      "n": 1
-    },
     "verlaus": {
       "nl": "verliest",
       "status": "afgeleid",
@@ -1739,7 +1590,7 @@
     "vreug": {
       "nl": "vroeg",
       "status": "twijfel",
-      "n": 4,
+      "n": 3,
       "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"vroeg\"): vroug, vro, bietieds; \"vreug\" komt niet voor",
       "voorstel": "vroug",
       "handmatig": true
@@ -1752,7 +1603,7 @@
     "zeden": {
       "nl": "zeiden",
       "status": "bron",
-      "n": 3,
+      "n": 4,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "olders": {
@@ -1766,26 +1617,21 @@
       "status": "afgeleid",
       "n": 1
     },
-    "duutslaand": {
-      "nl": "duitsland",
-      "status": "afgeleid",
-      "n": 1
-    },
     "kinst": {
       "nl": "kunt",
       "status": "afgeleid",
-      "n": 11
+      "n": 10
     },
     "schient": {
       "nl": "schijnt",
       "status": "bron",
-      "n": 3,
+      "n": 2,
       "opm": "Woordwaark (H. Molema): schijnen"
     },
     "diek": {
       "nl": "dijk",
       "status": "bron",
-      "n": 7,
+      "n": 5,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): dijk"
     },
     "veurzorg": {
@@ -1797,11 +1643,6 @@
       "nl": "gevoetbald",
       "status": "afgeleid",
       "n": 1
-    },
-    "stilstoan": {
-      "nl": "stilstaan",
-      "status": "afgeleid",
-      "n": 2
     },
     "woarhen": {
       "nl": "waarheen",
@@ -1817,7 +1658,7 @@
     "hiel": {
       "nl": "heel",
       "status": "bron",
-      "n": 6,
+      "n": 4,
       "opm": "Woordwaark (S.J.H. Reker, A.A. Ganderheyden): heel; halen; houden; geheel ⋅ heel"
     },
     "wiezen": {
@@ -1832,11 +1673,6 @@
       "n": 1,
       "opm": "Woordwaark (A.A. Ganderheyden) kent het trefwoord als \"gat; buisgat; loer\"; de gebruikte betekenis \"gaten\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
-    "zunnetje": {
-      "nl": "zonnetje",
-      "status": "afgeleid",
-      "n": 1
-    },
     "gisteravend": {
       "nl": "gisteravond",
       "status": "afgeleid",
@@ -1845,39 +1681,23 @@
     "bouwd": {
       "nl": "gebouwd",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "oetverkocht": {
       "nl": "uitverkocht",
       "status": "afgeleid",
-      "n": 3
-    },
-    "vasthollen": {
-      "nl": "vasthouden",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "wegrieden": {
-      "nl": "wegrijden",
-      "status": "afgeleid",
-      "n": 1
+      "n": 2
     },
     "duuster": {
       "nl": "donker",
       "status": "afgeleid",
-      "n": 8,
+      "n": 6,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema) kent het trefwoord als \"boos ⋅ duister; duister; boos ⋅ schor\"; de gebruikte betekenis \"donker\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "doarbinnen": {
       "nl": "daarbinnen",
       "status": "afgeleid",
       "n": 1
-    },
-    "leden": {
-      "nl": "geleden",
-      "status": "afgeleid",
-      "n": 2,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema) kent het trefwoord als \"ge; leden; ⋅ voorbij\"; de gebruikte betekenis \"geleden\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "bekieken": {
       "nl": "bekijken",
@@ -1889,16 +1709,6 @@
       "status": "bron",
       "n": 3,
       "opm": "Woordwaark (K. ter Laan, H. Molema): moest; mos; sel"
-    },
-    "flitspoal": {
-      "nl": "flitspaal",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "flitst": {
-      "nl": "geflitst",
-      "status": "afgeleid",
-      "n": 1
     },
     "huurd": {
       "nl": "gehuurd",
@@ -1913,7 +1723,7 @@
     "aander": {
       "nl": "andere",
       "status": "bron",
-      "n": 18,
+      "n": 13,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): ander ⋅ tweede ⋅ volgend; ander; toekomstig ⋅ volgend; tweede"
     },
     "leende": {
@@ -1924,7 +1734,7 @@
     "warkt": {
       "nl": "gewerkt",
       "status": "afgeleid",
-      "n": 4
+      "n": 3
     },
     "mins": {
       "nl": "niemand",
@@ -1979,7 +1789,7 @@
     "wus": {
       "nl": "wist",
       "status": "afgeleid",
-      "n": 10
+      "n": 8
     },
     "zeun": {
       "nl": "zoon",
@@ -1990,7 +1800,7 @@
     "zegd": {
       "nl": "gezegd",
       "status": "afgeleid",
-      "n": 8,
+      "n": 7,
       "opm": "Woordwaark (K. ter Laan, H. Molema) kent het trefwoord als \"ge; zegd\"; de gebruikte betekenis \"gezegd\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "haald": {
@@ -2001,7 +1811,7 @@
     "menuut": {
       "nl": "minuut",
       "status": "afgeleid",
-      "n": 4
+      "n": 3
     },
     "ruumt": {
       "nl": "ruimt",
@@ -2034,11 +1844,6 @@
       "n": 6,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
-    "kloarzet": {
-      "nl": "klaargezet",
-      "status": "afgeleid",
-      "n": 2
-    },
     "sloopt": {
       "nl": "gesloopt",
       "status": "afgeleid",
@@ -2047,7 +1852,7 @@
     "nij": {
       "nl": "nieuw",
       "status": "bron",
-      "n": 9,
+      "n": 5,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema, P. Boeles): benieuwd ⋅ nieuw; nieuw; niet; benieuwd"
     },
     "mog": {
@@ -2060,11 +1865,6 @@
       "status": "bron",
       "n": 4,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): gemeente"
-    },
-    "aindigt": {
-      "nl": "eindigt",
-      "status": "afgeleid",
-      "n": 1
     },
     "vaiver": {
       "nl": "vijver",
@@ -2089,13 +1889,7 @@
     "verhoest": {
       "nl": "verhuist",
       "status": "afgeleid",
-      "n": 3
-    },
-    "verdwoalen": {
-      "nl": "verdwalen",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): verdwalen"
+      "n": 2
     },
     "bedrief": {
       "nl": "bedrijf",
@@ -2123,13 +1917,8 @@
     "neudig": {
       "nl": "nodig",
       "status": "bron",
-      "n": 11,
+      "n": 12,
       "opm": "Woordwaark (P. Boeles): nodig"
-    },
-    "theehoes": {
-      "nl": "theehuis",
-      "status": "afgeleid",
-      "n": 1
     },
     "vroage": {
       "nl": "vraag",
@@ -2137,16 +1926,10 @@
       "n": 3,
       "opm": "Woordwaark (S.J.H. Reker): vraag"
     },
-    "slopen": {
-      "nl": "geslapen",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan) kent het trefwoord als \"slopen\"; de gebruikte betekenis \"geslapen\" is een andere vorm of een homoniem en niet apart bevestigd"
-    },
     "oetzag": {
       "nl": "eruitzag",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "dreug": {
       "nl": "droog",
@@ -2157,14 +1940,14 @@
     "hold": {
       "nl": "houdt",
       "status": "twijfel",
-      "n": 2,
+      "n": 1,
       "opm": "houdt: naast \"holt\"; twee vormen",
       "voorstel": "holt"
     },
     "zundag": {
       "nl": "zondag",
       "status": "bron",
-      "n": 2,
+      "n": 3,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): zondag; zomer"
     },
     "heurde": {
@@ -2172,25 +1955,10 @@
       "status": "afgeleid",
       "n": 4
     },
-    "aanleggd": {
-      "nl": "aangelegd",
-      "status": "afgeleid",
-      "n": 2
-    },
-    "luusteraars": {
-      "nl": "luisteraars",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "zwoar": {
-      "nl": "zwaar",
-      "status": "afgeleid",
-      "n": 3
-    },
     "smeult": {
       "nl": "smelt",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "teld": {
       "nl": "geteld",
@@ -2205,18 +1973,12 @@
     "luusterde": {
       "nl": "luisterde",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "schraift": {
       "nl": "schrijft",
       "status": "afgeleid",
-      "n": 5
-    },
-    "slim": {
-      "nl": "erg",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (Westerkwartier, S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, A.A. Ganderheyden, H. Molema, P. Boeles): erg; erg ⋅ zeer; slim; vals (munt)"
+      "n": 4
     },
     "veurgang": {
       "nl": "voorrang",
@@ -2233,12 +1995,6 @@
       "status": "afgeleid",
       "n": 1
     },
-    "moag": {
-      "nl": "maag",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (A.A. Ganderheyden, H. Molema): maag"
-    },
     "ambtenoar": {
       "nl": "ambtenaar",
       "status": "bron",
@@ -2253,7 +2009,7 @@
     "vroagt": {
       "nl": "vraagt",
       "status": "afgeleid",
-      "n": 5
+      "n": 2
     },
     "nuumt": {
       "nl": "noemt",
@@ -2268,11 +2024,6 @@
       "status": "afgeleid",
       "n": 1
     },
-    "zwiegend": {
-      "nl": "zwijgend",
-      "status": "afgeleid",
-      "n": 1
-    },
     "veurtvluchtig": {
       "nl": "voortvluchtig",
       "status": "afgeleid",
@@ -2281,13 +2032,13 @@
     "achternoa": {
       "nl": "achteraan",
       "status": "afgeleid",
-      "n": 5,
+      "n": 3,
       "opm": "Woordwaark (K. ter Laan) kent het trefwoord als \"hoenders\"; de gebruikte betekenis \"achteraan\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "zist": {
       "nl": "zie",
       "status": "twijfel",
-      "n": 4,
+      "n": 3,
       "opm": "ziet/zie: vorm wisselt (zist, ziest, zut, ziet)",
       "voorstel": "ziest"
     },
@@ -2299,11 +2050,6 @@
     },
     "vaarbewies": {
       "nl": "vaarbewijs",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "panneerd": {
-      "nl": "gepaneerd",
       "status": "afgeleid",
       "n": 1
     },
@@ -2350,7 +2096,7 @@
     "luuster": {
       "nl": "luister",
       "status": "afgeleid",
-      "n": 4,
+      "n": 5,
       "opm": "Woordwaark (K. ter Laan, H. Molema) kent het trefwoord als \"lustre\"; de gebruikte betekenis \"luister\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "persoonlk": {
@@ -2361,7 +2107,7 @@
     "langzoam": {
       "nl": "langzaam",
       "status": "bron",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker): langzaam"
     },
     "holst": {
@@ -2377,7 +2123,7 @@
     "ruk": {
       "nl": "ruik",
       "status": "afgeleid",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (K. ter Laan) kent het trefwoord als \"ruk\"; de gebruikte betekenis \"ruik\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "schraif": {
@@ -2398,22 +2144,22 @@
     "wilst": {
       "nl": "wil",
       "status": "afgeleid",
-      "n": 8
+      "n": 6
     },
     "valst": {
       "nl": "valt",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "vanof": {
       "nl": "vanaf",
       "status": "afgeleid",
-      "n": 5
+      "n": 4
     },
     "tiedelk": {
       "nl": "tijdelijk",
       "status": "bron",
-      "n": 2,
+      "n": 3,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): tijdelijk"
     },
     "aovends": {
@@ -2427,7 +2173,7 @@
     "wiest": {
       "nl": "wijst",
       "status": "afgeleid",
-      "n": 4
+      "n": 2
     },
     "oetdaging": {
       "nl": "uitdaging",
@@ -2436,11 +2182,6 @@
     },
     "zetst": {
       "nl": "?",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "appst": {
-      "nl": "appt",
       "status": "afgeleid",
       "n": 1
     },
@@ -2462,11 +2203,6 @@
     },
     "zeten": {
       "nl": "gezeten",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "haddest": {
-      "nl": "had",
       "status": "afgeleid",
       "n": 1
     },
@@ -2509,13 +2245,13 @@
     "hollen": {
       "nl": "houden",
       "status": "bron",
-      "n": 5,
+      "n": 3,
       "opm": "Woordwaark (K. ter Laan, A.A. Ganderheyden, H. Molema): houden; stoppen; hilt"
     },
     "hongen": {
       "nl": "gehangen",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "aanderen": {
       "nl": "anderen",
@@ -2525,7 +2261,7 @@
     "goast": {
       "nl": "gaat",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "oetgeven": {
       "nl": "uitgeven",
@@ -2590,35 +2326,10 @@
       "status": "afgeleid",
       "n": 1
     },
-    "dudelke": {
-      "nl": "duidelijke",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "stroatnaam": {
-      "nl": "straatnaam",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "klemrieden": {
-      "nl": "?",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "voltooid deelwoord van \"klemgereden\": hoort een voltooide vorm te zijn, staat in de onbepaalde wijs",
-      "voorstel": "klemreden"
-    },
     "overaind": {
       "nl": "overeind",
       "status": "afgeleid",
-      "n": 2
-    },
-    "koopaovend": {
-      "nl": "koopavond",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"avond\"): oavend, toavend, oavens; \"aovend\" komt niet voor",
-      "voorstel": "oavend",
-      "handmatig": true
+      "n": 1
     },
     "laanhuzen": {
       "nl": "laanhuizen",
@@ -2631,51 +2342,29 @@
     "verjoardag": {
       "nl": "verjaardag",
       "status": "bron",
-      "n": 3,
+      "n": 4,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "lien": {
       "nl": "lijn",
       "status": "bron",
-      "n": 6,
+      "n": 5,
       "opm": "Woordwaark (S.J.H. Reker, H. Molema): lijn ⋅ touw; lijn; touw; lijntje"
     },
     "grunnegers": {
       "nl": "groningers",
       "status": "afgeleid",
-      "n": 1
+      "n": 0
     },
     "openderd": {
       "nl": "geopend",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "ontwarpen": {
       "nl": "ontworpen",
       "status": "afgeleid",
       "n": 1
-    },
-    "veenen": {
-      "nl": "venen",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "aanvoerd": {
-      "nl": "werd",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "schept": {
-      "nl": "geschept",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "blieft": {
-      "nl": "blijft",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "blijft: naast \"bliedt\"; twee vormen",
-      "voorstel": "bliedt"
     },
     "hielhuids": {
       "nl": "heelhuids",
@@ -2733,7 +2422,7 @@
     "botst": {
       "nl": "gebotst",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "elkenain": {
       "nl": "iedereen",
@@ -2749,16 +2438,10 @@
       "voorstel": "oavend",
       "handmatig": true
     },
-    "bedocht": {
-      "nl": "bedacht",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (P. Boeles): komt voor als trefwoord; vertaling niet uitgelezen"
-    },
     "vroagst": {
       "nl": "vraagt",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "morst": {
       "nl": "gemorst",
@@ -2768,7 +2451,7 @@
     "aine": {
       "nl": "ééntje",
       "status": "afgeleid",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan) kent het trefwoord als \"één; iemand; een\"; de gebruikte betekenis \"ééntje\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
     "regeld": {
@@ -2776,35 +2459,10 @@
       "status": "afgeleid",
       "n": 1
     },
-    "duventil": {
-      "nl": "?",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "Woordwaark (Nederlands -> Gronings, trefwoord \"duif\"): doef, doeve; \"duuv-/duven\" komt niet voor, ook doevemelker voor duivenmelker",
-      "voorstel": "doeve/doef",
-      "handmatig": true
-    },
     "bepoal": {
       "nl": "bepaal",
       "status": "afgeleid",
       "n": 1
-    },
-    "wolst": {
-      "nl": "wilde",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "leend": {
-      "nl": "geleend",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "overaal": {
-      "nl": "overal",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "naast \"aaloverst\" voor overal; twee vormen",
-      "voorstel": "aaloverst"
     },
     "stroaten": {
       "nl": "straten",
@@ -2826,34 +2484,8 @@
       "status": "afgeleid",
       "n": 2
     },
-    "datzulfde": {
-      "nl": "datzelfde",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "hudige": {
-      "nl": "huidige",
-      "status": "afgeleid",
-      "n": 2
-    },
     "ossenmark": {
       "nl": "ossenmarkt",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "kruden": {
-      "nl": "kruiden",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (H. Molema): kruid"
-    },
-    "zonnewiezer": {
-      "nl": "zonnewijzer",
-      "status": "afgeleid",
-      "n": 2
-    },
-    "oprocht": {
-      "nl": "werd",
       "status": "afgeleid",
       "n": 1
     },
@@ -2876,13 +2508,8 @@
     "kommen": {
       "nl": "komen",
       "status": "bron",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): komen"
-    },
-    "deurtrappen": {
-      "nl": "doortrappen",
-      "status": "afgeleid",
-      "n": 1
     },
     "veurtuuntje": {
       "nl": "voortuintje",
@@ -2892,7 +2519,7 @@
     "zaoterdag": {
       "nl": "zaterdag",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "zut": {
       "nl": "ziet",
@@ -2917,12 +2544,6 @@
       "status": "afgeleid",
       "n": 1
     },
-    "ondertied": {
-      "nl": "onderweg",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, A.A. Ganderheyden, H. Molema): inmiddels; ondertijd"
-    },
     "wedstriedsdagen": {
       "nl": "wedstrijddagen",
       "status": "afgeleid",
@@ -2937,7 +2558,7 @@
     "völ": {
       "nl": "veel",
       "status": "afgeleid",
-      "n": 4
+      "n": 2
     },
     "riebaan": {
       "nl": "rijbaan",
@@ -2984,7 +2605,7 @@
     "denkst": {
       "nl": "denkt",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "normoale": {
       "nl": "normale",
@@ -3041,16 +2662,6 @@
     },
     "twij-nul": {
       "nl": "twee-nul",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "ontwiek": {
-      "nl": "ontwijk",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "langszied": {
-      "nl": "langszij",
       "status": "afgeleid",
       "n": 1
     },
@@ -3137,7 +2748,7 @@
     "zolst": {
       "nl": "zou",
       "status": "afgeleid",
-      "n": 4
+      "n": 3
     },
     "woarover": {
       "nl": "waarover",
@@ -3159,26 +2770,16 @@
       "status": "afgeleid",
       "n": 1
     },
-    "nedocht": {
-      "nl": "nagedacht",
-      "status": "afgeleid",
-      "n": 1
-    },
     "zatten": {
       "nl": "zaten",
       "status": "afgeleid",
       "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan) kent het trefwoord als \"verzadigen; voedzaam\"; de gebruikte betekenis \"zaten\" is een andere vorm of een homoniem en niet apart bevestigd"
     },
-    "rieker": {
-      "nl": "rijker",
-      "status": "afgeleid",
-      "n": 2
-    },
     "kepot": {
       "nl": "kapot",
       "status": "bron",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, A.A. Ganderheyden, H. Molema): kapot ⋅ ziek; kapot; ziek; bedorven ⋅ gemeen ⋅ ziek"
     },
     "peerden": {
@@ -3191,26 +2792,6 @@
       "status": "afgeleid",
       "n": 1
     },
-    "kroakt": {
-      "nl": "gekraakt",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "groeven": {
-      "nl": "gegraven",
-      "status": "afgeleid",
-      "n": 2
-    },
-    "oetbreid": {
-      "nl": "werd",
-      "status": "afgeleid",
-      "n": 2
-    },
-    "spierpien": {
-      "nl": "spierpijn",
-      "status": "afgeleid",
-      "n": 1
-    },
     "neerleg": {
       "nl": "neergelegd",
       "status": "afgeleid",
@@ -3219,18 +2800,7 @@
     "kokte": {
       "nl": "kookte",
       "status": "afgeleid",
-      "n": 5
-    },
-    "tuun": {
-      "nl": "tuin",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema, P. Boeles): tuin; omheining ⋅ tuin"
-    },
-    "metbeweegt": {
-      "nl": "meebeweegt",
-      "status": "afgeleid",
-      "n": 1
+      "n": 4
     },
     "inschrieven": {
       "nl": "inschrijven",
@@ -3240,7 +2810,7 @@
     "honderdvieftig": {
       "nl": "honderdvijftig",
       "status": "afgeleid",
-      "n": 6
+      "n": 3
     },
     "wrieven": {
       "nl": "wrijven",
@@ -3257,7 +2827,7 @@
     "wollen": {
       "nl": "wilden",
       "status": "bron",
-      "n": 2,
+      "n": 1,
       "opm": "Woordwaark (K. ter Laan): komt voor als trefwoord; vertaling niet uitgelezen"
     },
     "metmoak": {
@@ -3285,7 +2855,7 @@
     "woarveur": {
       "nl": "waarvoor",
       "status": "afgeleid",
-      "n": 3
+      "n": 2
     },
     "bin'k": {
       "nl": "ben ik",
@@ -3341,11 +2911,6 @@
       "status": "afgeleid",
       "n": 1
     },
-    "kroakten": {
-      "nl": "kraakten",
-      "status": "afgeleid",
-      "n": 1
-    },
     "gisteraovend": {
       "nl": "gisteravond",
       "status": "afgeleid",
@@ -3364,7 +2929,7 @@
     "vieftien": {
       "nl": "vijftien",
       "status": "afgeleid",
-      "n": 3
+      "n": 4
     },
     "tweehonderdduuzend": {
       "nl": "tweehonderdduizend",
@@ -3379,7 +2944,7 @@
     "vieftienhonderd": {
       "nl": "vijftienhonderd",
       "status": "afgeleid",
-      "n": 2
+      "n": 1
     },
     "betoal": {
       "nl": "betaal",
@@ -3398,21 +2963,6 @@
     },
     "kokt": {
       "nl": "gekookt",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "omlaidingen": {
-      "nl": "omleidingen",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "vlogen": {
-      "nl": "gevlogen",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "woond": {
-      "nl": "gewoond",
       "status": "afgeleid",
       "n": 1
     },
@@ -3466,11 +3016,6 @@
       "status": "afgeleid",
       "n": 2
     },
-    "veurkommen": {
-      "nl": "voorkomen",
-      "status": "afgeleid",
-      "n": 1
-    },
     "bliekt": {
       "nl": "blijkt",
       "status": "afgeleid",
@@ -3489,7 +3034,7 @@
     "derachter": {
       "nl": "erachter",
       "status": "afgeleid",
-      "n": 1
+      "n": 3
     },
     "vlakbie": {
       "nl": "vlakbij",
@@ -3511,15 +3056,10 @@
       "status": "afgeleid",
       "n": 2
     },
-    "woarmit": {
-      "nl": "waarmee",
-      "status": "afgeleid",
-      "n": 1
-    },
     "widde": {
       "nl": "wijde",
       "status": "kennis",
-      "n": 1,
+      "n": 0,
       "opm": "eigennaam De Widde Meuln / Olle Widde; Gronings bijvoeglijk naamwoord \"wijde\", als eigennaam ongewijzigd",
       "handmatig": true
     },
@@ -3531,94 +3071,18 @@
     "allebaai": {
       "nl": "allebei",
       "status": "afgeleid",
-      "n": 6
+      "n": 5
     },
     "sluus": {
       "nl": "sluis",
       "status": "twijfel",
-      "n": 7,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "aai": {
-      "nl": "ei",
-      "status": "afgeleid",
-      "n": 3
-    },
-    "luuk": {
-      "nl": "luik",
-      "status": "twijfel",
-      "n": 2,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "omroepen": {
-      "nl": "omgeroepen",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "drukken": {
-      "nl": "duwen",
-      "status": "twijfel",
-      "n": 2,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "aaier": {
-      "nl": "eieren",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "road": {
-      "nl": "rood",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "sprink": {
-      "nl": "spring",
-      "status": "twijfel",
-      "n": 2,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "zel": {
-      "nl": "zal",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "verhoal": {
-      "nl": "verhaal",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "afzet": {
-      "nl": "afgezet",
-      "status": "twijfel",
-      "n": 1,
+      "n": 3,
       "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
     },
     "blift": {
       "nl": "blijft",
       "status": "afgeleid",
-      "n": 4
-    },
-    "darde": {
-      "nl": "derde",
-      "status": "twijfel",
-      "n": 3,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "weggoat": {
-      "nl": "weggaat",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "weerkomt": {
-      "nl": "terugkomt",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
+      "n": 3
     },
     "nargens": {
       "nl": "nergens",
@@ -3626,46 +3090,10 @@
       "n": 1,
       "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
     },
-    "twijde": {
-      "nl": "tweede",
-      "status": "twijfel",
-      "n": 3,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "veurin": {
-      "nl": "voorin",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "sluup": {
-      "nl": "sluip",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "binnenrieden": {
-      "nl": "binnenrijden",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "derachteraan": {
-      "nl": "erachteraan",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
     "standploats": {
       "nl": "standplaats",
       "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "verscheuven": {
-      "nl": "verschoven",
-      "status": "twijfel",
-      "n": 1,
+      "n": 2,
       "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
     },
     "twijentwintig": {
@@ -3674,204 +3102,21 @@
       "n": 1,
       "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
     },
-    "zandploat": {
-      "nl": "zandplaat",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "wiend": {
-      "nl": "wind",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "drukt": {
-      "nl": "duwt",
-      "status": "twijfel",
-      "n": 2,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "zeuven": {
-      "nl": "zeven",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "kikt": {
-      "nl": "kijkt",
-      "status": "twijfel",
-      "n": 3,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "veurop": {
-      "nl": "voorop",
-      "status": "afgeleid",
-      "n": 3
-    },
-    "hoar": {
-      "nl": "haar",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "aanders": {
-      "nl": "anders",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "holen": {
-      "nl": "houden",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "appie": {
-      "nl": "appje",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "roade": {
-      "nl": "rode",
-      "status": "twijfel",
-      "n": 3,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "zuudhorn": {
-      "nl": "zuidhorn",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "veurroaden": {
-      "nl": "voorraden",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "zijwiend": {
-      "nl": "zijwind",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "schoapen": {
-      "nl": "schapen",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
     "vieve": {
       "nl": "vijf",
       "status": "afgeleid",
-      "n": 3
-    },
-    "roepen": {
-      "nl": "geroepen",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "gebruuk": {
-      "nl": "gebruik",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
+      "n": 1
     },
     "fain": {
       "nl": "fijn",
       "status": "afgeleid",
-      "n": 4
-    },
-    "opstiegen": {
-      "nl": "opstijgen",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "loag": {
-      "nl": "laag",
-      "status": "afgeleid",
       "n": 2
-    },
-    "groan": {
-      "nl": "graan",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "paol": {
-      "nl": "paal",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "kerktuun": {
-      "nl": "kerktuin",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "tegenwiend": {
-      "nl": "tegenwind",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "achterblift": {
-      "nl": "achterblijft",
-      "status": "afgeleid",
-      "n": 1
-    },
-    "kwietraakt": {
-      "nl": "kwijtraakt",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "oppikt": {
-      "nl": "opgepikt",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "print": {
-      "nl": "geprint",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
     },
     "dizze": {
       "nl": "deze",
       "status": "twijfel",
       "n": 1,
       "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "nuimt": {
-      "nl": "neemt",
-      "status": "afgeleid",
-      "n": 2
-    },
-    "haard": {
-      "nl": "hard",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "onderdeur": {
-      "nl": "onderdoor",
-      "status": "twijfel",
-      "n": 1,
-      "opm": "21-11 (TTS-ronde #735): door een agent geschreven zonder kenner, in het woordenboek niet nagezocht; een kenner loopt hem na (#357)"
-    },
-    "tam": {
-      "nl": "Tam (voor Tammo)",
-      "status": "kennis",
-      "opm": "eigennaam: de snackwagen heet Tam & Tes (Tam = Tammo, Tes = Tessa); geen dialectwoord",
-      "bewijs": "eigen verzinsel, geen woordenboekbron nodig"
-    },
-    "tes": {
-      "nl": "Tes (voor Tessa)",
-      "status": "kennis",
-      "opm": "eigennaam: de snackwagen heet Tam & Tes (Tam = Tammo, Tes = Tessa); geen dialectwoord",
-      "bewijs": "eigen verzinsel, geen woordenboekbron nodig"
     },
     "bewoarder": {
       "nl": "bewaarder",
@@ -3882,7 +3127,7 @@
     "oetslag": {
       "nl": "uitslag",
       "status": "afgeleid",
-      "n": 1,
+      "n": 3,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
     },
     "wachst": {
@@ -3903,20 +3148,8 @@
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
     },
-    "schoap": {
-      "nl": "schaap",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
     "drinkst": {
       "nl": "drinkt",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
-    "bedoelst": {
-      "nl": "bedoelt",
       "status": "afgeleid",
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
@@ -3951,44 +3184,14 @@
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
     },
-    "speulst": {
-      "nl": "speelt",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
     "probeerd": {
       "nl": "geprobeerd",
       "status": "afgeleid",
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
     },
-    "moat": {
-      "nl": "maat",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
-    "ainje": {
-      "nl": "eentje",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
-    "deurstreept": {
-      "nl": "doorgestreept",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
     "kleinzeun": {
       "nl": "kleinzoon",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
-    "aindheid": {
-      "nl": "eenheid",
       "status": "afgeleid",
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
@@ -4005,20 +3208,8 @@
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
     },
-    "betoalde": {
-      "nl": "betaalde",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
     "vriendelk": {
       "nl": "vriendelijk",
-      "status": "afgeleid",
-      "n": 1,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
-    "zingst": {
-      "nl": "zingt",
       "status": "afgeleid",
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
@@ -4038,17 +3229,11 @@
     "nimst": {
       "nl": "neem",
       "status": "afgeleid",
-      "n": 2,
+      "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
     },
     "bezwoar": {
       "nl": "bezwaar",
-      "status": "afgeleid",
-      "n": 4,
-      "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
-    },
-    "leest": {
-      "nl": "lees",
       "status": "afgeleid",
       "n": 1,
       "opm": "TTS-ronde 3 (22-11): regelmatige klankverschuiving of werkwoordsvorm volgens bestaande paren; niet in een woordenboek nagezocht, door een kenner na te lopen"
@@ -4086,7 +3271,7 @@
     "vaier": {
       "nl": "vier",
       "status": "bron",
-      "n": 1,
+      "n": 2,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1): vier"
     },
     "vaast": {
@@ -4113,29 +3298,11 @@
       "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): vakantie; uitslag ⋅ vakantie"
     },
-    "drei": {
-      "nl": "drie",
-      "status": "bron",
-      "n": 2,
-      "opm": "Woordwaark (K. ter Laan, P. Boeles): drie"
-    },
     "bedoulde": {
       "nl": "bedoelde",
       "status": "afgeleid",
       "n": 1,
       "opm": "verleden tijd van bedoulen (Woordwaark: S.J.H. Reker, K. ter Laan, \"bedoelen\")"
-    },
-    "trug": {
-      "nl": "terug",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker): terug; ruggelings ⋅ terug"
-    },
-    "veumirreg": {
-      "nl": "vanochtend",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker): ochtend"
     },
     "onderwegens": {
       "nl": "onderweg",
@@ -4149,23 +3316,11 @@
       "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): lenen; lening; lenen ⋅ lening; krediet, verkopen op - ⋅ lenen; lenen ⋅ zeuren"
     },
-    "rusteg": {
-      "nl": "rustig",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): rustig; bescheiden ⋅ rustig ⋅ schijnheilig; doodgemoedereerd ⋅ rustig ⋅ vrijmoedig"
-    },
     "guster": {
       "nl": "gisteren",
       "status": "bron",
       "n": 1,
       "opm": "Woordwaark (S.J.H. Reker, F.H. Steenhuis 1, K. ter Laan, A.A. Ganderheyden, H. Molema): gisteren; gister"
-    },
-    "veuran": {
-      "nl": "voorop",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (H. Molema): vooraan"
     },
     "sloapen": {
       "nl": "slapen",
@@ -4179,16 +3334,10 @@
       "n": 2,
       "opm": "Woordwaark (S.J.H. Reker, K. ter Laan): alleen; alleen ⋅ slechts"
     },
-    "hoast": {
-      "nl": "bijna",
-      "status": "bron",
-      "n": 1,
-      "opm": "Woordwaark (S.J.H. Reker, K. ter Laan, H. Molema): bijna ⋅ haast (bijna); haast; aan ⋅ bijna ⋅ tot ⋅ voortdurend; bijna; bijna ⋅ helemaal; bijna ⋅ wankel; bepaald ⋅ bijna; bijna ⋅ louter ⋅ netjes"
-    },
     "fietse": {
       "nl": "fiets",
       "status": "bron",
-      "n": 1,
+      "n": 0,
       "opm": "Woordwaark (S.J.H. Reker): fiets"
     }
   },

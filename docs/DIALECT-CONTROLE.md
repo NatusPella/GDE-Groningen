@@ -35,7 +35,7 @@ Het Nederlandstalige Wiktionary heeft maar enkele Groningse woorden en is daarom
 
 | Bestand | Rol |
 |---|---|
-| `scripts/dialect_woorden.json` | register: elk Gronings (589) en Fries (89) woord met Nederlandse betekenis, status, opmerking en bewijs; plus `nl_ok` (gewone Nederlandse woorden in Groningse regels) |
+| `scripts/dialect_woorden.json` | register: elk Gronings (593) en Fries (102) woord met Nederlandse betekenis, status, opmerking en bewijs; plus `nl_ok` (gewone Nederlandse woorden in Groningse regels) |
 | `scripts/dialect_bronnen.json` | het bewijs uit de woordenboeken, per woord |
 | `scripts/dialect_check.mjs` | haalt de woorden uit de tabel; `--write` voegt nieuwe woorden toe, `--lijst` en `--markdown` tonen de twijfelgevallen |
 | `scripts/dialect_bronnen.mjs` | verwerkt het bewijs in het register |
