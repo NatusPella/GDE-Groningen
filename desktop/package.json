@@ -137,7 +137,7 @@
       "artifactName": "GDE-Groningen-${version}-x86_64.${ext}"
     },
     "toolsets": {
-      "nsis": "1.2.1",
+      "nsis": "0.0.0",
       "appimage": "1.0.3"
     },
     "copyright": "Copyright 2026 NatusPella",
