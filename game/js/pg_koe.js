@@ -174,6 +174,14 @@ export function getKoeSites(map) {
   return ensureSites(map);
 }
 
+// debug en de pure test (scripts/koe_test.mjs): de plekken zetten zonder de tegels rond Ten Boer te laden ({ farm, hide, dist });
+// null zet ze terug op onbekend, zodat prepareKoeSites ze weer zoekt
+export function koeSitesTo(S) {
+  sites = S === null ? null : S || false;
+  koeStarted = false;
+  return sites || null;
+}
+
 // debug (window.__ommeland.koeCow): put Geertje somewhere
 export function koeCowTo(x, y) {
   const c = current && current.data.cow;
