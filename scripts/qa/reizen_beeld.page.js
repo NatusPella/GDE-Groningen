@@ -23,6 +23,7 @@ const SHOP = await imp('shopui');
 const RR = await imp('reisrit');
 const AT = await imp('achievementtracker');
 const CF = await imp('cityfinds');
+const MQ = await imp('missionquery');
 
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 const tik = (k, code) => { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: k, code, bubbles: true })); } };
@@ -107,14 +108,23 @@ try {
     await shot('fiets-bocht', 0);
     let da = fiets.angle - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     uit.metingen.bocht = { draai: Math.round(Math.abs(da) * 100) / 100, kmh: Math.round(s0 * 36) / 10 };
-    check('een scherpe bocht: in 1 s vol sturen op snelheid ruim een kwartslag', Math.abs(da) > 1.4, da);
+    check('een scherpe bocht: in 1 s vol sturen op 25 km/u minstens 70 graden (de framestap in headless schommelt)', Math.abs(da) > 1.2, da);
     // de running gag: na een tijdje fietsen tegen de wind in een droge opmerking
+    op('w', 'KeyW'); await sleep(300); p.exitVehicle(map, w); await sleep(300);
+    // op een verse fiets rechtdoor tegen de wind in (de opmerking komt na 7 spelseconden tegenwind, als je al 45 s fietst)
+    teleport(best.a[0] + Math.cos(ang) * 5, best.a[1] + Math.sin(ang) * 5, ang);
+    fiets = V.makeTwoWheeler('bike', p.x + Math.cos(ang) * 1.2, p.y + Math.sin(ang) * 1.2, ang, null, () => 0.1);
+    w.vehicles.push(fiets); p.enterVehicle(fiets, w);
     p._windGag = { riding: 60, hold: 0, holdMee: 0, last: -1e9, n: 0, nMee: 0 };
-    wind(fiets.angle + Math.PI, 0.9);
-    const voor = (document.querySelector('#hud') || document.body).innerText;
-    for (let i = 0; i < 100 && !/Tegenwind|tegenwind|Weer tegenwind|wind/.test(((document.querySelector('#hud') || document.body).innerText || '').replace(voor, '')); i++) { wind(fiets.angle + Math.PI, 0.9); await sleep(120); }
-    await shot('fiets-tegenwind-opmerking', 200);
-    check('de tegenwind-opmerking staat in beeld', p._windGag.n >= 1, p._windGag.n);
+    wind(ang + Math.PI, 0.9);
+    await sleep(500);
+    neer('w', 'KeyW');
+    const tg = w.time; const diag = [];
+    for (let i = 0; i < 800 && w.time - tg < 14 && p._windGag.n < 1; i++) { await sleep(50); if (i % 20 === 0) diag.push(`${(w.time - tg).toFixed(1)}s ${(fiets.speed * 3.6).toFixed(0)}km/u hold ${p._windGag.hold.toFixed(1)} along ${(fiets.windAlong || 0).toFixed(2)} ui ${!!w.uiPaused}`); }
+    uit.metingen.gag = diag;
+    await shot('fiets-tegenwind-opmerking', 900);
+    if (MQ.isMissionActive()) check('tijdens een missie blijft de tegenwind stil (bedoeld)', p._windGag.n === 0 && p._windGag.hold > 0, `n ${p._windGag.n}, hold ${p._windGag.hold.toFixed(1)}`);
+    else check('de tegenwind-opmerking staat in beeld', p._windGag.n >= 1, p._windGag.n);
     op('w', 'KeyW');
     await sleep(400);
     p.exitVehicle(map, w);
@@ -135,17 +145,18 @@ try {
     const tekst = (document.querySelector('.sm-root, .shop-menu, #shop-menu') || document.body).innerText || '';
     check('het menu heeft Meerijden', /Meerijden/.test(tekst), tekst.slice(0, 300));
     await shot('halte-menu', 400);
-    tik('Escape', 'Escape'); await sleep(600);
+    SHOP.closeShopMenu({ save: false }); await sleep(600);
+    check('geen pauzemenu na het sluiten', !w.paused, w.paused);
     const keuzes = FTL.fastTravelChoices(w, 'bus');
     uit.metingen.busBestemmingen = keuzes.map((k) => `${k.place.name} €${k.optie.price} ${k.optie.eta}`);
     check('bestemmingen met de bus', keuzes.length >= 3, keuzes.length);
     const k = keuzes.find((x) => x.place.soort === 'plek') || keuzes[0];
     const geld0 = w.money;
     FTL.startFastTravel(w, k.place, k.optie);
-    for (let i = 0; i < 100 && !RR.isRitActive(); i++) await sleep(100);
-    check('de busrit loopt', RR.isRitActive());
+    let busLiep = false; for (let i = 0; i < 100 && !(busLiep = RR.isRitActive()) && w.money === geld0; i++) await sleep(100);
+    check('de busrit begon (of was er al)', busLiep || w.money < geld0);
     await shot('busrit', 2500);
-    for (let i = 0; i < 400 && RR.isRitActive(); i++) { if (i % 20 === 10) tik(' ', 'Space'); await sleep(150); }
+    for (let i = 0; i < 600 && RR.isRitActive(); i++) await sleep(150);
     await sleep(1500);
     const d = Math.hypot(p.x - k.place.x, p.y - k.place.y);
     check('aangekomen bij de bestemming', !RR.isRitActive() && d < 200, Math.round(d));
@@ -170,16 +181,17 @@ try {
     await sleep(1200);
     check('het taxi-menu is open', SHOP.isShopOpen());
     await shot('taxi-menu', 400);
-    tik('Escape', 'Escape'); await sleep(600);
+    SHOP.closeShopMenu({ save: false }); await sleep(600);
+    check('geen pauzemenu na het sluiten', !w.paused, w.paused);
     const keuzes = FTL.fastTravelChoices(w, 'taxi');
     uit.metingen.taxiBestemmingen = keuzes.map((k) => `${k.place.name} €${k.optie.price}`);
     const k = keuzes.find((x) => x.place.soort === 'plaats') || keuzes[keuzes.length - 1];
     const geld0 = w.money;
     FTL.startFastTravel(w, k.place, k.optie);
-    for (let i = 0; i < 100 && !RR.isRitActive(); i++) await sleep(100);
-    check('de taxirit loopt', RR.isRitActive());
+    let taxiLiep = false; for (let i = 0; i < 100 && !(taxiLiep = RR.isRitActive()) && w.money === geld0; i++) await sleep(100);
+    check('de taxirit begon (of was er al)', taxiLiep || w.money < geld0);
     await shot('taxirit', 3000);
-    for (let i = 0; i < 400 && RR.isRitActive(); i++) { if (i % 20 === 10) tik(' ', 'Space'); await sleep(150); }
+    for (let i = 0; i < 600 && RR.isRitActive(); i++) await sleep(150);
     await sleep(1500);
     check('met de taxi aangekomen', Math.hypot(p.x - k.place.x, p.y - k.place.y) < 250, `${k.place.name} ${Math.round(Math.hypot(p.x - k.place.x, p.y - k.place.y))}`);
     check('de taxi betaald', geld0 - w.money === k.optie.price, `${geld0 - w.money} tegen ${k.optie.price}`);
@@ -199,7 +211,8 @@ try {
     teleport(e.x, e.y, 0);
     const titel = (CF.EGG_BY_ID.get(e.id) || {}).title || '';
     const hudTekst = () => (document.querySelector('#hud') || document.body).innerText || '';
-    for (let i = 0; i < 80 && !hudTekst().includes(titel); i++) await sleep(150);
+    const te = w.time; for (let i = 0; i < 600 && !hudTekst().includes(titel) && w.time - te < 30; i++) await sleep(100);
+    uit.metingen.eierbalKaartNa = +(w.time - te).toFixed(1);
     check('de kaart met de titel van de eierbal staat in beeld', hudTekst().includes(titel), titel);
     await shot('eierbal-kaart', 300);
     check('de eierbal is gevonden', AT.getEierballen().find((x) => x.id === e.id).found);

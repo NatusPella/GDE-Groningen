@@ -76,5 +76,5 @@ export function rankSpot(f, open = null, road = null) {
   if (!f || !Number.isFinite(f.x) || !Number.isFinite(f.y)) return null;
   const o = open && Number.isFinite(open.x) && Number.isFinite(open.y) && Math.hypot(open.x - f.x, open.y - f.y) <= RANK_OPEN_M ? open : f;
   const ang = road && Number.isFinite(road.x) && Math.hypot(road.x - o.x, road.y - o.y) > 0.3 ? Math.atan2(road.y - o.y, road.x - o.x) : 0;
-  return { x: o.x, y: o.y, ang, naam: f.name || 'Taxistandplaats' };
+  return { x: o.x, y: o.y, ang, naam: String(f.name || 'Taxistandplaats').replace(/\s+\d+$/, '') }; // 'Taxistandplaats Stationsgebied 2': het volgnummer hoort niet op het bord
 }

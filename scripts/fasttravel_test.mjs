@@ -55,6 +55,7 @@ ok(Math.abs(s.ang - Math.PI / 2) < 1e-9, 'het bord kijkt naar de weg');
 s = F.rankSpot({ x: 10, y: 10 }, { x: 100, y: 100 }, null);
 ok(s.x === 10 && s.naam === 'Taxistandplaats' && s.ang === 0, 'open grond te ver weg: het punt zelf');
 ok(F.rankSpot({ x: NaN, y: 0 }) === null, 'een kapot punt: geen paal');
+ok(F.rankSpot({ x: 0, y: 0, name: 'Taxistandplaats Stationsgebied 2' }).naam === 'Taxistandplaats Stationsgebied', 'het volgnummer van de bron staat niet op het bord');
 
 // --- de rit: dezelfde prijs als Reis erheen ---
 const { reisOptieVoor } = await import('../game/js/reiskaart.js');
