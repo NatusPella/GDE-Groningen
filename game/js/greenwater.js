@@ -159,10 +159,10 @@ export function dryPavedIndices(pos, idx, inWater, onPaved) {
 // Hetzelfde, maar een groot driehoek dat in het water of op de verharding valt, gaat niet in zijn geheel weg (#1460 G10).
 // Een weiland van honderden meters is maar een handvol grote driehoeken; een pad of sloot erdoor nam er een hele wig gras
 // mee, en vanuit de heli lag het weiland dan kaal met een rechte naad (Essen). Zo'n driehoek wordt in vieren gedeeld (de
-// middens van de randen) tot de langste rand onder SPLIT_MIN m ligt; alleen de stukjes op het water of de weg vallen weg.
+// middens van de randen) tot de langste rand onder SPLIT_MIN m ligt; alleen de stukjes op het water (een hoek of het midden erin) of de weg vallen weg.
 // pos: [x, y, z, ...] van de vlakpunten. -> { idx, extra }: extra zijn de nieuwe punten [x, 0, z, ...], met de nummers
 // vanaf pos.length / 3.
-export const SPLIT_MIN = 3, SPLIT_DEPTH = 12;
+export const SPLIT_MIN = 1.5, SPLIT_DEPTH = 14;
 export function dryPavedSplit(pos, idx, inWater, onPaved, minEdge = SPLIT_MIN) {
   const out = [], extra = [];
   const nv = pos.length / 3;
@@ -176,7 +176,8 @@ export function dryPavedSplit(pos, idx, inWater, onPaved, minEdge = SPLIT_MIN) {
   };
   const walk = (a, b, c, depth) => {
     const ax = X(a), az = Z(a), bx = X(b), bz = Z(b), cx = X(c), cz = Z(c);
-    const wet = inWater && inWater((ax + bx + cx) / 3, (az + bz + cz) / 3);
+    // (water: wet as soon as a corner or the centre lies in it, so a cut bank keeps no green teeth over the water)
+    const wet = inWater && (inWater((ax + bx + cx) / 3, (az + bz + cz) / 3) || inWater(ax, az) || inWater(bx, bz) || inWater(cx, cz));
     const paved = !wet && onPaved && triangleOnPaved(onPaved, ax, az, bx, bz, cx, cz);
     if (!wet && !paved) { out.push(a, b, c); return; }
     const L2 = Math.max((ax - bx) ** 2 + (az - bz) ** 2, (bx - cx) ** 2 + (bz - cz) ** 2, (cx - ax) ** 2 + (cz - az) ** 2);
