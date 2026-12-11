@@ -43,6 +43,7 @@ body.hud-call-on #hud .hud-nowplaying, body.hud-call-on #hud .hud-vehname, body.
 #hud .hud-card[data-kind="politie"] { --hc: var(--mk-police, #3f6fd9); }
 #hud .hud-card[data-kind="gevaar"] { --hc: var(--mk-danger, #d93f3f); }
 #hud .hud-card[data-kind="prestatie"] { --hc: var(--mk-user, #c068ff); }
+#hud .hud-card[data-eigen] { --hc: var(--nav-eigen, var(--mk-user, #c068ff)); } /* #1078: het eigen doel, paars zoals zijn route */
 
 #hud .hc-icon { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; }
 #hud .hc-icon svg {

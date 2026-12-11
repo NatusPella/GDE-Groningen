@@ -451,8 +451,10 @@ export function view(s) {
   const wachtwoordRegel = () => (s.wachtwoord ? 'Deze sessie heeft een wachtwoord: wie meedoet moet het weten.' : 'Deze sessie is open: iedereen met de code kan meedoen.');
   switch (s.step) {
     case 'start':
+      // #1223: één regel; de rest staat onder Meer uitleg (kern: 1), zodat het begin geen tekstmuur is
       return V({
-        lines: ['Speel samen met een vriend in de open wereld: opdrachten, minigames en het verhaal. Je houdt je eigen voortgang en speelt lokaal je eigen verhaal: Tammo of Tessa, net wat jouw verhaal vraagt. De wereld is van wie het spel opent.', 'Vul hieronder je online naam en kleur in: zo zien de anderen je, ook als jij lokaal Tammo of Tessa bent.',
+        kern: 1,
+        lines: ['Speel samen in de open wereld; je houdt je eigen voortgang.', 'Opdrachten, minigames en het verhaal: je speelt lokaal je eigen verhaal, als Tammo of Tessa, net wat jouw verhaal vraagt. De wereld is van wie het spel opent.', 'Je online naam en kleur zijn hoe de anderen je zien, ook als jij lokaal Tammo of Tessa bent.',
           // (#526) dit apparaat koos "Niet meer vragen": zeg het hier, zodat de keuze niet vastzit
           ...(s.consentSaved ? ['Dit apparaat gaf eerder toestemming voor samen spelen en vraagt het daarom niet meer. Wil je het toch elke keer zien? Kies Toestemming intrekken.'] : [])],
         profiel,

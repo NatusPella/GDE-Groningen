@@ -84,4 +84,36 @@ await t('#1399: de verhaaltitel Een zomer in Grunn staat in credits, titelkaarte
   assert.match(lees('game/js/storyarc.js'), /ARC_ID = 'nieuw'/, 'ARC_ID blijft nieuw');
 });
 
+await t('#1254/#1237 (G36): winkelrijen tonen het eigen plaatje, de preview van wapen en voertuig is groot genoeg', async () => {
+  const ui = lees('game/js/shopui.js');
+  assert.ok(ui.includes('fillThumbs(list, flatItems(sections))'), 'na elke lijsttekening de plaatjes');
+  assert.ok(ui.includes('renderSnapshot(spec, THUMB_PX, THUMB_PX'), 'dezelfde gedeelde renderer als de preview');
+  assert.ok(ui.includes('whenThumbBlank(url'), 'een leeg plaatje valt terug op het icoon');
+  assert.ok(ui.includes('cancelSnapshots(THUMB_GROUP)'), 'bij sluiten vervalt wat nog wacht');
+  const css = lees('game/js/shopui.css');
+  assert.ok(/#shop-menu \.sm-stage \{[^}]*min-height: clamp\(120px/.test(css), 'het podium krimpt niet meer tot 96 px');
+  assert.ok(css.includes('.sm-stage.compact { flex: none; height: clamp(140px'), 'het wapenvak is hoger');
+  const cp = lees('game/js/clothingpreview.js');
+  assert.ok(cp.includes('const PIECE_CELL = 0.85;'), 'het stuk is bijna zo groot als het personage');
+});
+
+await t('#1280 (G36): de railvoet staat in twee bewuste regels, naam en versie, en breekt nooit midden in', async () => {
+  const { versionLines } = await import('../game/js/menumodels.js');
+  assert.deepEqual(versionLines('dev'), ['GDE Groningen', 'ontwikkelversie']);
+  assert.deepEqual(versionLines('0.70.0', true), ['GDE Groningen', 'v0.70.0 · ontwikkelbouw']);
+  assert.deepEqual(versionLines('v0.70.0'), ['GDE Groningen', 'v0.70.0']);
+  assert.ok(lees('game/js/pausemenu.js').includes('versionLines(VERSION, BUILD_DEV).map('));
+  assert.ok(lees('game/js/pausemenu.css').includes('#pause-menu .pm-ver span { display: block; white-space: nowrap;'));
+});
+
+await t('#1078 (G36): een zelf gekozen doel heeft een paarse kaart met de kop Eigen doel, zoals zijn route en minimapicoon', async () => {
+  const goal = lees('game/js/goal.js');
+  assert.ok(goal.includes("kicker: 'Eigen doel', eigen: true"), 'setGoal meldt het eigen doel');
+  const hc = lees('game/js/hudcards.js');
+  assert.ok(hc.includes('eigen: !!opts.eigen') && hc.includes("el.dataset.eigen = ''") && hc.includes("toggleAttribute('data-eigen'"), 'de kaart draagt het eigen doel, ook na verversen');
+  assert.ok(lees('game/js/hudcards.css').includes('#hud .hud-card[data-eigen] { --hc: var(--nav-eigen'), 'dezelfde kleurtoken als de route');
+  const { NAV_ROL } = await import('../game/js/navtarget.js');
+  assert.equal(NAV_ROL.eigen, 'user', 'eigen doel blijft de paletrol user (paars)');
+});
+
 console.log(`ui_afwerking_test: ${n} controles ok`);

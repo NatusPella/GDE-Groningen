@@ -2,7 +2,7 @@
 //   node scripts/shoplist_test.mjs
 import {
   itemIcon, itemStatus, shortfall, brokeMessage, refusalMessage, needsConfirm, buyLabel, shopTabs, tabSections, stepTab, keepTab,
-  flatItems, keepItem, shortPerk, ICON_IDS, bevestigRegel, escActie, bevestigGeldig, DUBBELKLIK_MS,
+  flatItems, keepItem, shortPerk, ICON_IDS, bevestigRegel, escActie, bevestigGeldig, DUBBELKLIK_MS, thumbSpec,
 } from '../game/js/shoplist.js';
 import { SHOP_ICONS, shopIconSvg } from '../game/js/shopicons.js';
 import { SHOP_KINDS } from '../game/js/winkelkit.js';
@@ -162,6 +162,18 @@ ok(SHOP_ICONS.kl_outfit.d !== SHOP_ICONS.kl_shirt.d && SHOP_ICONS.kl_outfit.d !=
 {
   const kl = Object.entries(SHOP_ICONS).filter(([id]) => id.startsWith('kl_') || id === 'kleding');
   ok(new Set(kl.map(([, ic]) => ic.d)).size === kl.length, 'elk kledingpictogram heeft een eigen vorm');
+}
+
+// #1254, #1237: het plaatje in de rij is het eigen model; bij kleding alleen het stuk (of de stukken), nooit het personage ernaast
+{
+  const w = { kind: 'weapon', weapon: 'pistol' };
+  ok(thumbSpec(w) === w, 'een wapen houdt zijn eigen spec');
+  ok(thumbSpec(null) === null && thumbSpec({}) === null && thumbSpec({ kind: 'plain' }) === null, 'zonder model geen plaatje');
+  const stuk = thumbSpec({ kind: 'piecefig', piece: 'jack.blauw', look: { shirt: 1 } });
+  ok(stuk.kind === 'piece' && stuk.piece === 'jack.blauw' && !('look' in stuk), 'kledingstuk zonder personage');
+  const set = thumbSpec({ kind: 'piecefig', pieces: ['jack.blauw', 'jeans.nachtblauw'], look: {} });
+  ok(set.kind === 'pieceset' && set.pieces.length === 2 && !('look' in set), 'set als stukken');
+  ok(thumbSpec({ kind: 'piecefig', look: {} }) === null, 'een paar zonder stuk heeft geen plaatje');
 }
 
 console.log(`${n - fails}/${n} ok`);
