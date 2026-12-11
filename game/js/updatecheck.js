@@ -122,14 +122,26 @@ export function kiesFetch(omgeving = globalThis) {
 
 // De stand van deze sessie: één opvraag bij de start, het resultaat blijft staan voor het menu en de melding.
 let stand = null;
+let gevraagd = false; // deze sessie is er al een opvraag gedaan: nooit een tweede
 export const updateStand = () => stand;
-export function _zetStand(s) { stand = s; }
+export function _zetStand(s) { stand = s; gevraagd = false; } // (tests: een schone sessie)
 
 export async function startUpdateControle({ huidig, instelling, dev, trailer, web, omgeving = globalThis, platform = platformVan(omgeving), fetchFn = kiesFetch(omgeving) } = {}) {
   if (!magControleren({ instelling, dev, trailer, web }) || !parseVersie(huidig) || !fetchFn) return null;
+  if (gevraagd) return stand;
+  gevraagd = true;
   const r = await haalManifest({ fetchFn });
   stand = r.ok ? bepaalUpdate({ huidig, manifest: r.manifest, platform }) : null;
   return stand;
+}
+
+// De uitzetter tijdens het spelen (besluit eigenaar 11-12): uit wist de stand van deze sessie (geen rij in het menu, geen knop in Over, geen
+// melding meer) en vraagt niets op. Weer aan na de start (opties gegeven: de start is al geweest) doet de ene opvraag alsnog, als die er
+// deze sessie nog niet was. Vóór de start (opties null) wacht hij op de gewone opvraag van main.js, die de instelling dan zelf leest.
+export function updateInstelling(aan, opties = null) {
+  if (aan === false) { stand = null; return null; }
+  if (gevraagd || !opties) return null;
+  return startUpdateControle({ ...opties, instelling: true });
 }
 
 // De melding in de wereld: één keer per versie per apparaat (opslag van de eerste-keer-uitleg), nooit tijdens een film of lopende minigame.

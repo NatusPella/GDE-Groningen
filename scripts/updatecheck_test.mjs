@@ -6,8 +6,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   UPDATE_URL, UPDATE_MAX_BYTES, parseVersie, isNieuwer, leesManifest, bepaalUpdate, haalManifest, magControleren, kiesFetch, platformVan,
-  _zetStand, updateStand, updateMelding, updateHtml, openUpdate, startUpdateControle, veiligeLink,
+  _zetStand, updateStand, updateMelding, updateHtml, openUpdate, startUpdateControle, veiligeLink, updateInstelling,
 } from '../game/js/updatecheck.js';
+import { SETTINGS_VERSION } from '../game/js/savemigrate.js';
 import { bouwManifest, platformVanBijlage } from './update_manifest.mjs';
 
 const rd = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -88,6 +89,7 @@ ok('start, melding een keer, knop', () => {});
   assert.equal(await startUpdateControle({ huidig, fetchFn: async () => res('kapot') }), null);
   assert.equal(updateStand(), null);
   assert.equal(updateHtml(), '', 'geen stand = geen knop');
+  _zetStand(null);
   const s = await startUpdateControle({ huidig, platform: 'windows', fetchFn: async () => res(goed) });
   assert.equal(s.versie, '0.69.0');
   const gez = new Set();
@@ -101,6 +103,77 @@ ok('start, melding een keer, knop', () => {});
   assert.equal(geopend[0][2], 'noopener,noreferrer');
   assert.ok(!openUpdate({ win: { open: () => {} }, film: true }), 'niet tijdens een film');
   _zetStand(null);
+  n++;
+}
+
+// Besluit eigenaar 11-12 (constitution 4): uit = geen enkele opvraag, op geen enkele weg. Telt elke aanroep van de nep-fetch.
+ok('uitzetter: uit haalt echt niets op', () => {});
+{
+  _zetStand(null);
+  let aantal = 0;
+  const tel = async () => { aantal++; return res(goed); };
+  const omg = { fetch: tel, gdeDesktop: { updateControle: async () => { aantal++; return { ok: true, status: 200, tekst: goed }; } } };
+  // de start met de instelling uit: niet via een meegegeven fetch, niet via de brug van het main-proces en niet via window.fetch
+  assert.equal(await startUpdateControle({ huidig: '0.68.0', instelling: false, fetchFn: tel }), null);
+  assert.equal(await startUpdateControle({ huidig: '0.68.0', instelling: false, omgeving: omg }), null);
+  assert.equal(await startUpdateControle({ huidig: '0.68.0', instelling: false, omgeving: { fetch: tel } }), null);
+  assert.equal(aantal, 0, 'uit: nul opvragen');
+  // uitzetten tijdens het spelen: geen opvraag, en de stand van een eerdere opvraag verdwijnt (geen menu-rij, geen knop, geen melding)
+  assert.equal(updateInstelling(false, { huidig: '0.68.0', fetchFn: tel }), null);
+  assert.equal(aantal, 0);
+  const s = await startUpdateControle({ huidig: '0.68.0', fetchFn: tel });
+  assert.ok(s && aantal === 1, 'aan: precies één opvraag');
+  assert.equal(await startUpdateControle({ huidig: '0.68.0', fetchFn: tel }), s, 'nooit een tweede opvraag in dezelfde sessie');
+  assert.equal(aantal, 1);
+  updateInstelling(false);
+  assert.equal(updateStand(), null, 'uit wist de stand');
+  assert.equal(updateHtml(), '');
+  assert.equal(updateMelding({ gezien: () => false, zetGezien: () => {} }), null, 'geen melding meer');
+  assert.equal(await updateInstelling(true, { huidig: '0.68.0', fetchFn: tel }), null, 'weer aan: de opvraag was er al, geen tweede');
+  assert.equal(aantal, 1);
+  // weer aan na een start met de instelling uit: de ene opvraag alsnog; vóór de start (opties null) niets (main.js leest hem dan zelf)
+  _zetStand(null);
+  assert.equal(await startUpdateControle({ huidig: '0.68.0', instelling: false, fetchFn: tel }), null);
+  assert.equal(updateInstelling(true, null), null);
+  assert.equal(aantal, 1);
+  assert.ok(await updateInstelling(true, { huidig: '0.68.0', platform: 'windows', fetchFn: tel }));
+  assert.equal(aantal, 2);
+  // weer aan in de web- of ontwikkelbouw blijft zonder opvraag
+  _zetStand(null);
+  assert.equal(await updateInstelling(true, { huidig: '0.68.0', web: true, fetchFn: tel }), null);
+  assert.equal(await updateInstelling(true, { huidig: 'dev', fetchFn: tel }), null);
+  assert.equal(aantal, 2);
+  _zetStand(null);
+  n++;
+}
+
+// gde-settings: de sleutel komt uit het bestand van de speler; een oud bestand zonder de sleutel (of van een oudere versie, door de migraties)
+// valt op aan terug, een gekozen uit blijft uit, een kapotte waarde wordt de standaard. Eigen opslag: schrijft nooit naar echte opslag.
+ok('instelling in gde-settings met migratie', () => {});
+{
+  const KEY = 'gde-settings';
+  const opslag = new Map();
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: {
+    getItem: (k) => (k === KEY && opslag.has(k) ? opslag.get(k) : null),
+    setItem: (k, v) => { if (k !== KEY) throw new Error(`test schreef naar ${k}`); opslag.set(k, String(v)); },
+    removeItem: (k) => opslag.delete(k),
+  } });
+  const laad = async (o) => { opslag.clear(); if (o) opslag.set(KEY, JSON.stringify(o)); return (await import(`../game/js/settings.js?update=${Math.random()}`)).getSettings(); };
+  try {
+    assert.equal((await laad(null)).updateControle, true, 'nieuw: aan');
+    assert.equal((await laad({ v: SETTINGS_VERSION, masterVolume: 0.4 })).updateControle, true, 'bestand zonder de sleutel: aan');
+    const st = await laad({ v: SETTINGS_VERSION, updateControle: false, masterVolume: 0.4 });
+    assert.equal(st.updateControle, false, 'uit blijft uit');
+    assert.equal(st.masterVolume, 0.4, 'de rest blijft staan');
+    assert.equal((await laad({ v: 1, updateControle: false })).updateControle, false, 'uit overleeft de migraties van een oud bestand');
+    assert.equal(JSON.parse(opslag.get(KEY)).updateControle, false, 'en wordt zo teruggeschreven');
+    assert.equal((await laad({ v: SETTINGS_VERSION, updateControle: 'nee' })).updateControle, true, 'een kapotte waarde wordt de standaard');
+    const S = await import(`../game/js/settings.js?update=${Math.random()}`);
+    S.setSetting('updateControle', false); S.flushSettings();
+    assert.equal(JSON.parse(opslag.get(KEY)).updateControle, false, 'uitzetten wordt bewaard');
+  } finally {
+    delete globalThis.localStorage; // de rest van de test gebruikt geen opslag
+  }
   n++;
 }
 
@@ -177,6 +250,9 @@ ok('bedrading', () => {
   assert.ok(/gde:update-controle/.test(rd('../desktop/main.js')) && /gde:update-controle/.test(rd('../desktop/preload.js')));
   assert.ok(JSON.stringify(JSON.parse(rd('../desktop/package.json'))).includes('updatecheck.cjs'), 'in het pakket');
   assert.ok(/startUpdateControle/.test(rd('../game/js/main.js')));
+  // de instelling wordt gelezen als de opvraag komt (in de timer), niet bij het laden van main.js; de schakelaar volgt de instelling tijdens het spelen
+  assert.ok(/setTimeout\(\(\) => \{ updateStartGeweest = true; startUpdateControle\(\{ \.\.\.updateOpties\(\), instelling: getSettings\(\)\.updateControle \}\)/.test(rd('../game/js/main.js')), 'de instelling in de timer');
+  assert.ok(/key === 'updateControle'\) Promise\.resolve\(updateInstelling\(s\.updateControle/.test(rd('../game/js/main.js')), 'de schakelaar tijdens het spelen');
   assert.ok(/data-action="update"|updateHtml/.test(rd('../game/js/pausemenu.js')) && /a === 'update'/.test(rd('../game/js/pausemenu.js')));
   assert.ok(/'updateControle'/.test(rd('../game/js/settingsrules.js')), 'een rij onder Instellingen, Spel');
   assert.ok(/update_manifest/.test(rd('../desktop/release.sh')), 'release.sh schrijft het bestand');
