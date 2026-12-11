@@ -6,7 +6,7 @@ import { GAST_ACTIVITEITEN } from './coopgast.js';
 import { bodyFor, mySlotOf } from './coopclient.js';
 
 export const BEZIG_BEELD = { hengelen: 'hengel', boeren: 'hark', pannenkoek: 'pan', carillon: 'klepels' };
-export const BEZIG_NAAM = { hengelen: 'Vissen', pannenkoek: 'Pannenkoeken bakken', carillon: 'Beiaard', boeren: 'Boerderij', carbid: 'Carbid schieten' }; // carbid: G4 (10-12), zonder eigen voorwerp in de hand
+export const BEZIG_NAAM = { hengelen: 'Vissen', pannenkoek: 'Pannenkoeken bakken', carillon: 'Beiaard', boeren: 'Boerderij', carbid: 'Carbid schieten', zwembad: 'Zwemmen', hoogvlieger: 'In het reuzenrad' }; // carbid: G4 (10-12), zonder eigen voorwerp in de hand
 
 export const bezigStand = (world) => world.coopBezigVan || (world.coopBezigVan = {});
 export const bezigId = (a) => (typeof a === 'string' && GAST_ACTIVITEITEN.has(a) ? a : null);

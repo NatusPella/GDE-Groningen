@@ -16,11 +16,11 @@ let n = 0, fails = 0;
 const ok = (fn, name) => { n++; try { fn(); } catch (e) { fails++; console.log(`FAIL ${name}: ${e.message}`); } };
 
 ok(() => {
-  assert.deepEqual(S.EIGEN_PLAN.map(([naam]) => naam), ['hengelen', 'pannenkoeken bakken', 'de beiaard', 'boeren', 'carbid schieten']);
-  // De vier dingen op de kaart zijn precies de lokale activiteiten van een gast (#429, #434).
-  assert.deepEqual([...GAST_ACTIVITEITEN].sort(), ['boeren', 'carbid', 'carillon', 'hengelen', 'pannenkoek']);
+  assert.deepEqual(S.EIGEN_PLAN.map(([naam]) => naam), ['hengelen', 'pannenkoeken bakken', 'de beiaard', 'boeren', 'carbid schieten']); // G11: zwemmen en het reuzenrad staan niet op de kaart (die blijft onder 40 woorden; het rad draait alleen 's avonds)
+  // De lokale activiteiten van een gast (#429, #434); zwembad en hoogvlieger sinds G11.
+  assert.deepEqual([...GAST_ACTIVITEITEN].sort(), ['boeren', 'carbid', 'carillon', 'hengelen', 'hoogvlieger', 'pannenkoek', 'zwembad']);
   for (const [, waar] of S.EIGEN_PLAN) assert.ok(waar && typeof waar === 'string', 'elke activiteit noemt waar');
-}, 'de eigen-plan-lijst noemt de vijf lokale activiteiten met hun plek');
+}, 'de eigen-plan-lijst noemt de lokale activiteiten met hun plek');
 
 ok(() => {
   for (const [naam, waar] of S.EIGEN_PLAN) { assert.ok(S.EIGEN_PLAN_TEKST.includes(naam), naam); assert.ok(S.EIGEN_PLAN_TEKST.includes(waar), waar); }

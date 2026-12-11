@@ -109,7 +109,12 @@ const ACTIVITEIT = {
   radio: WERKT, // F4o: de touch-radio volgt dezelfde regel (lokaal; in een gedeeld voertuig kiest de bestuurder, de passagier volgt)
   wrakduik: NEE, hogelandrit: NEE,
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
-  kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
+  kermis: NEE, drift: NEE, skatepark: WERKT, waterski: NEE,
+  // G11 (11-12): iedereen lokaal (GAST_ACTIVITEITEN, LICHAAM_LOKAAL): zwemmen en het reuzenrad op je eigen scherm, je eigen records en je eigen €2
+  zwembad: WERKT, hoogvlieger: WERKT,
+  // G11: de lessen vliegen een eigen toestel (Vehicle) in de wereld van wie het spel opende; een gast heeft geen eigen vlieg-physics (hij draait
+  // updateGameplay niet). Blijft passagier (TOELICHTING); het doel 'een eigen toestel per speler' staat in COOP-GAST.
+  vliegschool: NEE,
 };
 
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
@@ -202,7 +207,7 @@ const SAMEN_KAN = [
   ['bijbaan', 'tjalke', 'de tjalke'], ['bijbaan', 'bietenoogst', 'de bietenoogst'],
   ['bijbaan', 'studentenfeest', 'het studentenfeest'], ['bijbaan', 'marktkraam', 'de boerenmarktkraam'], ['bijbaan', 'toeristengids', 'de toeristengids'],
   ['activiteit', 'hengelen', 'hengelen'], ['activiteit', 'pannenkoek', 'pannenkoeken bakken'],
-  ['activiteit', 'carillon', 'de beiaard'], ['activiteit', 'boeren', 'boeren'],
+  ['activiteit', 'carillon', 'de beiaard'], ['activiteit', 'boeren', 'boeren'], ['activiteit', 'zwembad', 'zwemmen'], ['activiteit', 'hoogvlieger', 'het reuzenrad'],
   ['minigame', 'padel', 'padel'], ['activiteit', 'kartbaan', 'karten'], ['activiteit', 'pitchputt', 'golf'],
   ['activiteit', 'discgolf', 'discgolf'], ['activiteit', 'klimtoren', 'klimmen'],
   ['activiteit', 'skatepark', 'skaten'], ['activiteit', 'penalty', 'penalty’s schieten'], ['activiteit', 'voetbal', 'voetballen'], ['activiteit', 'ringrace', 'de ringrace'],

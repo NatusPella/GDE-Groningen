@@ -156,7 +156,7 @@ t('de knoppen van de gast: Spatie is alleen handrem als hij het stuur heeft', ()
 });
 t('lokale activiteiten van een gast: hengelen, pannenkoeken en de beiaard; de rest blijft bij wie het spel opende', () => {
   for (const id of ['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid']) assert.equal(G.activiteitMagLokaal(id), true, id);   // carbid: G4 (10-12)
-  for (const id of ['discgolf', 'pitchputt', 'skatepark', 'kartbaan', 'zwembad', 'klimtoren', 'waterski', 'vliegschool', 'kermis', 'snackketen']) assert.equal(G.activiteitMagLokaal(id), false, id);
+  for (const id of ['discgolf', 'pitchputt', 'skatepark', 'kartbaan', 'klimtoren', 'waterski', 'vliegschool', 'kermis', 'snackketen']) assert.equal(G.activiteitMagLokaal(id), false, id);
   assert.equal(G.MELDING_ALLEEN_OPENER, 'Alleen bij wie het spel opende; doe intussen je eigen ding.');
   assert.doesNotMatch(G.MELDING_ALLEEN_OPENER, /gastheer|host/i);
 });
