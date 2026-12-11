@@ -109,7 +109,8 @@ const ACTIVITEIT = {
   // laatste tik over het net (radiogroup.js), de meerijder hoort die zender en ziet de kaart met "de bestuurder kiest" (zijn N wisselt niet).
   // Aan of uit is per speler; achter het zenderwiel vertraagt de wereld niet in een sessie.
   radio: WERKT, // F4o: de touch-radio volgt dezelfde regel (lokaal; in een gedeeld voertuig kiest de bestuurder, de passagier volgt)
-  wrakduik: NEE, hogelandrit: NEE,
+  wrakduik: WERKT, // G17 (#1460): iedereen lokaal: een gast duikt op zijn eigen scherm (coopgastlokaal.js), de vondst gaat in zijn eigen album
+  hogelandrit: NEE,
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
   kermis: NEE, drift: NEE, skatepark: WERKT, waterski: NEE,
   // G11 (11-12): iedereen lokaal (GAST_ACTIVITEITEN, LICHAAM_LOKAAL): zwemmen en het reuzenrad op je eigen scherm, je eigen records en je eigen €2

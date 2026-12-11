@@ -42,3 +42,11 @@ export function duikStand(gezien) {
   const rijen = PLEKKEN.map((p) => ({ ...p, gezien: s.has(p.vondst.id) }));
   return { totaal: PLEKKEN.length, gevonden: rijen.filter((r) => r.gezien).length, klaar: rijen.every((r) => r.gezien), rijen };
 }
+
+// Samen spelen (G17, #1460): ook een gast duikt, op zijn eigen scherm (wrakduikenlive.js, coopgastlokaal.js).
+// Te voet, zwemmend of vanaf een boot; een gast zit niet in p.inVehicle maar in een voertuig van een ander (coopInVoertuig, coopBoot).
+export function kanDuiken(world, p) {
+  if (!p || p.climb || (p.inVehicle && !p.inVehicle.isBoat)) return false;
+  if (world && world.coopRole === 'client' && world.coopInVoertuig && !world.coopBoot) return false;
+  return true;
+}

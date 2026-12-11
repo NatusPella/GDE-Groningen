@@ -27,6 +27,7 @@ import { updateNieuws } from './regiolevenrt.js';
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryBeppeGardenInteract } from './beppe_garden.js';
 import { tryControle } from './kaartjescontrole.js';
+import { tryWrakduikInteract } from './wrakduikenlive.js';
 import { gesprekActive } from './beppe_gesprek.js';
 import { devWarn } from './devwarn.js';
 
@@ -123,6 +124,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;
   if (!zitIn && tryBeppeGardenInteract(world)) return true;
   if (!zitIn && tryControle(world)) return true; // G17 (#1460): de perronronde van een gast loopt op zijn eigen scherm, met zijn eigen loopbaan en geld (kaartjescontrole.js) // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
+  if (tryWrakduikInteract(world)) return true; // G17 (#1460): wrakduiken op je eigen scherm, ook vanuit de boot van een ander; de vondst is van jou
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
