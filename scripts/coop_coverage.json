@@ -2704,6 +2704,10 @@
   {
    "glob": "dprwatch",
    "reden": "Volgt de devicePixelRatio van het beeldscherm voor de renderschaal (#1459): puur beeld, lokaal per speler."
+  },
+  {
+   "glob": "wachtkring",
+   "reden": "Kleine wachtgebaren van de speler in een missiecirkel (#963, G28): puur beeld, lokaal per speler."
   }
  ],
  "opslag": {

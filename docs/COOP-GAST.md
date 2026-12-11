@@ -1157,3 +1157,5 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 - **Toestemming online (G26):** één moment per speler; staat het akkoord al aan, dan vraagt de naamkaart het niet opnieuw.
 
 **Aanhanger bij een gast (G24, #1342).** De aanhanger van de pinautomaatmissie (MISC_AANHANGER) staat ook bij een gast achter het busje. Test: testbanksuite `aanhanger` en `scripts/coop/gastkant_aanhanger.mjs`.
+
+**Wachtgebaren en softlockvangnet (G28).** De kleine gebaren van de speler in een missiecirkel (#963) zijn beeld en lokaal. Het softlockvangnet en zijn vraag (#1450) werken per speler, in het eigen spel.
