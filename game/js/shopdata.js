@@ -23,8 +23,8 @@ export const SHOP_TYPES = {
   eikea: { color: '#b5523b', label: 'Woonwarenhuis', chain: 'Bouwpakhuis', tagline: 'Alles plat verpakt. Zelf in elkaar zetten', group: 'shops' },
   heli: { color: '#b8322a', label: 'Helikopterdealer', chain: 'Rotor Roelf', tagline: 'Helikopters. Vliegbrevet? Daar doen we op Eelde niet moeilijk over', group: 'shopsVoertuigen' },
   // G47 (besluiten eigenaar 11-12): de zeldzame vuurwapens, elk op één vaste plek (shops.js RARE_GUN_SHOPS)
-  jacht: { color: '#5b6b3a', label: 'Jachtwinkel', chain: 'Wildwissel', tagline: 'Jachtgeweren met vergunning. De vergunning vullen we samen in', group: 'shopsWapens' },
-  garagebox: { color: '#4a4d52', label: 'Garagebox', chain: 'Box 13', tagline: 'Niks gezien, niks gekocht. Alleen contant', group: 'shopsWapens' },
+  jacht: { color: '#0f5c30', label: 'Jachtwinkel', chain: 'Wildwissel', tagline: 'Jachtgeweren met vergunning. De vergunning vullen we samen in', group: 'shopsWapens' },
+  garagebox: { color: '#1b1d22', label: 'Garagebox', chain: 'Box 13', tagline: 'Niks gezien, niks gekocht. Alleen contant', group: 'shopsWapens' },
 };
 
 // display names in vehiclenames.js are picked by id % list length, so a

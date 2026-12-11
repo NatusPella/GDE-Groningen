@@ -11,7 +11,8 @@ const ICON_RULES = [
   ['kras', /kraskaart|krasloot|\bkras|loterij|lot\b|jackpot/],
   ['vest', /vest|pantser|bodywarmer|kogelwerend/],
   ['knaller', /carbid|vuurwerk|knal|spetter|waterpistool|oud en nieuw/],
-  ['wapen', /pistool|uzi|geweer|hagel|buks|jachtgeweer|revolver|karabijn|mitrailleur|dubbelloops|munitie|patronen|hulzen|wapen/],
+  ['wapen', /pistool|uzi|geweer|hagel|buks|jachtgeweer|munitie|patronen|wapen/],
+  ['wapen', /revolver|karabijn|mitrailleur|dubbelloops/], // G47: de zeldzame vuurwapens
   ['knuppel', /knuppel|hockey|bezem|fietspomp|klomp|polsstok|frituurschep|slag- en stoot/],
   ['kapsel', /kapsel|haar|knippen|kuif|baard|kleur van je haar/],
   ['schoen', /schoen|laars|sneaker/],

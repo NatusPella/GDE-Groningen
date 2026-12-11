@@ -115,7 +115,7 @@ export const WEAPON_STOCK = [
   { key: 'polsstok', label: 'Polsstok "Fierljepper"', desc: 'Lang en traag, maar je houdt ze op drie meter', gun: 90, melee: true },
   // G47 (besluiten eigenaar 11-12)
   { key: 'frituurschep', label: 'Frituurschep "Vette Klets"', desc: 'Van achter de toonbank meegenomen. Klinkt als een pan, ruikt naar friet', gun: 35, melee: true },
-  { key: 'dubbelloops', label: 'Dubbelloops "Ganzenschrik"', desc: 'Twee lopen, twee schoten, dan even openbreken en herladen', gun: 900, ammoPrice: 40, ammo: 10, cap: 60, unit: 'hagelpatronen' },
+  { key: 'dubbelloops', label: 'Dubbelloops "Ganzenschrik"', desc: 'Twee lopen, twee schoten, dan even openbreken en herladen', gun: 900, ammoPrice: 40, ammo: 10, cap: 60 },
   { key: 'revolver', label: 'Revolver "Zesschot"', desc: 'Zes kamers, één mening. Traag, maar elke kogel telt', gun: 1100, ammoPrice: 45, ammo: 18, cap: 120 },
   { key: 'karabijn', label: 'Karabijn "Stormram"', desc: 'Automatisch geweer uit een kofferbak. Ver, snel en heel erg luid', gun: 2400, ammoPrice: 90, ammo: 60, cap: 360 },
   { key: 'mitrailleur', label: 'Mitrailleur "Stoomhamer"', desc: 'Honderd patronen per band. De hele buurt weet dat je er bent', gun: 4200, ammoPrice: 160, ammo: 150, cap: 600 },
