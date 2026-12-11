@@ -73,7 +73,7 @@ function defaultSfx(w, key, x, y) { if (w && w.audioEvents && w.audioEvents.leng
 export function onInteriorChange(fn) { if (typeof fn === 'function') S.listeners.push(fn); }
 const emit = (e) => { for (const f of S.listeners) { try { f(e); } catch (err) { console.error('interior listener', err); } } };
 
-// A scene (mission, cutscene, story beat) keeps the interior of a building alive while it plays, wherever the player is (interiorscene.js).
+// A scene (mission, cutscene, story beat) keeps the interior of a building alive while it plays, wherever the player is (a scene in a real building uses realsets.js and holdInterior).
 // Returns the plan (or null: the building cannot be entered); the room is built on the next scan. releaseInterior lets it go again.
 export function pinInterior(b) { const rec = b && planReady(b) ? planOf(b) : null; if (!rec || !rec.ok) return null; S.pinned.add(b); return rec.plan; }
 export function releaseInterior(b) { S.pinned.delete(b); }
