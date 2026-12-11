@@ -392,5 +392,54 @@ t('kwaliteitsronde 0.70: een ronde met reeks: false (de krantenstapel in de cont
   S.quitSideJob(0);
 });
 
+t('G42 (besluit eigenaar 11-12): een dienst duurt 3-6 minuten; na de tijd eindigt hij na de lopende klus en het verdiende blijft', () => {
+  const s = sessie(1); s.step(2); S.updateSideJobs(0, s.hw);
+  let c = null;
+  assert.equal(S.startSideJobVoorTest({ ...NEPBAAN, start: (cc) => { c = cc; return true; } }, 0), true);
+  assert.ok(c.shiftLen >= 180 && c.shiftLen <= 360, `dienstduur ${c.shiftLen} s`);
+  S.rondSideJobVoorTest(0, { base: 60 });
+  const na1 = s.hw.money;
+  // de klok loopt door in een ronde; over de tijd heen maar binnen de uitloop blijft de lopende klus staan
+  c.betweenRounds = false;
+  c.shiftTime = c.shiftLen + 1;
+  S.updateSideJobs(0.1, s.hw);
+  assert.equal(c.ended, false, 'de lopende klus mag nog af');
+  S.rondSideJobVoorTest(0, { base: 60 });
+  const na2 = s.hw.money;
+  assert.ok(na2 > na1, 'de laatste klus betaalt gewoon');
+  S.updateSideJobs(0.1, s.hw);
+  assert.equal(c.ended, true, 'na de laatste klus zit de dienst erop');
+  assert.equal(s.hw.money, na2, 'het einde kost niets: verdiend blijft verdiend');
+});
+
+t('G42: een klus die blijft hangen na de diensttijd stopt na de uitloop, zonder boete', () => {
+  const s = sessie(1); s.step(2); S.updateSideJobs(0, s.hw);
+  let c = null;
+  assert.equal(S.startSideJobVoorTest({ ...NEPBAAN, start: (cc) => { c = cc; return true; } }, 0), true);
+  S.rondSideJobVoorTest(0, { base: 60 });
+  c.betweenRounds = false;
+  const voor = s.hw.money;
+  c.shiftTime = c.shiftLen + 200;
+  S.updateSideJobs(0.1, s.hw);
+  assert.equal(c.ended, true);
+  assert.equal(s.hw.money, voor);
+});
+
+t('G42: stoppen mag altijd en houdt wat je verdiend hebt; een baan zonder dienstklok (eigen boerderij, eenmalige rit) heeft er geen', () => {
+  const s = sessie(1); s.step(2); S.updateSideJobs(0, s.hw);
+  let c = null;
+  assert.equal(S.startSideJobVoorTest({ ...NEPBAAN, start: (cc) => { c = cc; return true; } }, 0), true);
+  S.rondSideJobVoorTest(0, { base: 60 });
+  const voor = s.hw.money;
+  assert.equal(S.quitSideJob(0), true);
+  assert.equal(s.hw.money, voor);
+  let c2 = null;
+  assert.equal(S.startSideJobVoorTest({ ...NEPBAAN, noShift: true, start: (cc) => { c2 = cc; return true; } }, 0), true);
+  assert.equal(c2.shiftLen, null);
+  S.quitSideJob(0);
+  assert.match(bron('sidejob_boerderij.js'), /noShift: true/, 'de eigen boerderij heeft geen dienstklok');
+  assert.match(bron('sidejob_pack.js'), /d\.plek = \{ x: c\.spot\.x, y: c\.spot\.y \}/, 'de marktkraam zet zijn plek (anders TypeError bij de eerste stap)');
+});
+
 console.log(`sidejobcontext_test: ${n} tests ok`);
 

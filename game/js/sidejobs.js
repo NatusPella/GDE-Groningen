@@ -74,7 +74,8 @@ import { sfeerVan } from './carrieresfeer.js'; // #631: de sfeer van het vak bij
 import { jobLevel as niveauVanRondes, titelVanNiveau, rondeWaarde, sidejobProfiel, accentVast } from './sidejobprofiel.js'; // #631/#667/#668
 import { bewaakGastWereld, spelerBeeld } from './sidejobwereld.js';
 import { tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst } from './sidejobfeel.js'; // game feel 22-11: tempo bonus and a streak that survives bad luck
-import { hoofdspeler } from './spelersregister.js'; // de speler achter dit scherm doet de dienst (#446); een gast heeft zijn eigen wereldstaat (contexts, #492) en ziet die via coopbijbaan.js
+import { hoofdspeler } from './spelersregister.js';
+import { shiftLengthFor, shiftState, shiftTail } from './shiftlength.js'; // G42 (#1460): een dienst duurt 3-6 minuten, stoppen mag altijd, verdiend blijft verdiend // de speler achter dit scherm doet de dienst (#446); een gast heeft zijn eigen wereldstaat (contexts, #492) en ziet die via coopbijbaan.js
 
 export const SIDE_JOBS = [bezorger, krantenwijk, taxi, bus, rondvaart, fietsdepot, verhuizing, rondvaarttour, boa, rechtbank, cabaret, vracht, loket, studiestaat, vigilantia, promotie, kamerkoning, wolkenhal, helix, niemeyer, bernard, energielabel, tjalke, lijn, ...BIJBAAN_JOBS, veerdienst, zeeschipLauwersoog, zeeschipEemshaven, binnenvaart, ...PANEEL_JOBS, ...STAD_JOBS, ...PACK_SIDE_JOBS, ...FARM_CHORE_JOBS, bietenoogst, boerderij, snackoverlast];
 const BY_ID = new Map(SIDE_JOBS.map((j) => [j.id, j]));
@@ -347,6 +348,7 @@ function makeCtx(job, spot, owner = 0, cw = null) {
     timeLeft: null, vehicle: null, vehicleWord: job.vehicleWord || 'je voertuig',
     data: {}, peds: [], meshes: [], vehicles: [], pub: null,
     nextRoundAt: 0, awayFor: 0, carrying: null, ended: false, flawless: true,
+    shiftLen: shiftLengthFor(job, sidejobProfiel(job.id).familie), shiftTime: 0, // G42: de dienstklok (shiftlength.js)
     msg: (text, s = 3) => w.addMessage(text, s),
     complete: (res) => completeRound(c, res),
     fail: (reason) => endShift('fail', reason, c),
@@ -631,19 +633,19 @@ function endShift(kind, reason = '', c2 = null) {
   if (owner === 0) {
     const best = rec(job.id).bestStreak;
     if (kind !== 'dead') {
-      const title = kind === 'fail' ? 'KLUS MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : 'DIENST VOORBIJ';
+      const title = kind === 'fail' ? 'KLUS MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : kind === 'done' ? 'DIENST ZIT EROP' : 'DIENST VOORBIJ';
       const stats = [['Klussen', String(c.round)], ['Verdiend', euro(c.earned)], ['Beste reeks', String(best)]];
       const slot = eindregel(job.id, { kind, streak: c.streak, rondes: c.round }); // AAA bijbanen: een slotregel die bij de lijn past
-      showBanner({ kind: kind === 'quit' ? 'pass' : 'fail', title, reason: `${job.name}: ${pretty}${slot ? `. ${slot}` : ''}`, reward: 0, stats, dienst: true }); // een lichte kaart, niet "Missie mislukt" (bigmoment.js)
+      showBanner({ kind: kind === 'quit' || kind === 'done' ? 'pass' : 'fail', title, reason: `${job.name}: ${pretty}${slot ? `. ${slot}` : ''}`, reward: 0, stats, dienst: true }); // een lichte kaart, niet "Missie mislukt" (bigmoment.js)
     } else if (reason) {
       world.addMessage(reason, 3);
     }
     if (c.streak > 0 && c.streak === best && best >= 3) world.addMessage(`Nieuw record bij ${job.name}: ${best} klussen op rij!`, 4);
     if (kind === 'fail' || kind === 'wanted') sayJobLine(job, 'fail');
-    else if (kind === 'quit' && c.streak > 0) sayDuoJobLine(hoofdspeler(world).character, 'end');
+    else if ((kind === 'quit' || kind === 'done') && c.streak > 0) sayDuoJobLine(hoofdspeler(world).character, 'end');
   } else {
     // de eigen dienst van een gast: het einde gaat als melding naar hem, zonder bord of stem van de host (#492)
-    const title = kind === 'fail' ? 'Klus mislukt' : kind === 'wanted' ? 'Dienst gestaakt' : 'Dienst voorbij';
+    const title = kind === 'fail' ? 'Klus mislukt' : kind === 'wanted' ? 'Dienst gestaakt' : kind === 'done' ? 'Dienst zit erop' : 'Dienst voorbij';
     c.world.addMessage(`${title}: ${job.name}${pretty ? `. ${pretty}` : ''}`, 4);
   }
   try { job.stop(c); } catch (e) { console.error(e); }
@@ -721,6 +723,9 @@ function updateContext(dt, w, c) {
       }
     }
     if (c.aaaKaart && !isCinematicActive()) toonRegelkaart(w, c.aaaKaart, dt); // na het intro, nooit eroverheen
+    // G42 (#1460): de dienstklok loopt niet tijdens een scène; is de tijd op, dan eindigt de dienst na de lopende klus (verdiend blijft verdiend)
+    if (c.shiftLen && !isCinematicActive()) c.shiftTime += dt;
+    if (shiftState(c.shiftTime, c.shiftLen, c.betweenRounds).end) { endShift('done', `de dienst zit erop: ${c.round} ${c.round === 1 ? 'klus' : 'klussen'} gedaan`, c); return; }
     if (c.betweenRounds) {
       if (w.time >= c.nextRoundAt) { c.betweenRounds = false; c.job.round(c); }
     } else {
@@ -942,7 +947,7 @@ function publish() {
 function vulStand(p, c) {
   p.active = !!c;
   if (!c) {
-    p.id = null; p.label = ''; p.marker = null; p.dots = []; p.progress = ''; p.timeLeft = null; p.goal = null; p.bus = null; p.help = false;
+    p.id = null; p.label = ''; p.marker = null; p.dots = []; p.progress = ''; p.timeLeft = null; p.goal = null; p.bus = null; p.help = false; p.shiftLeft = null;
     return;
   }
   let v = {};
@@ -963,10 +968,15 @@ function vulStand(p, c) {
   p.goal = v.goal || null;
   p.bus = v.bus || null;
   p.help = !!v.help;
+  // G42: hoe lang de dienst nog duurt, achter de voortgang ("dienst nog 3:20", daarna "laatste klus")
+  const st = shiftState(c.shiftTime, c.shiftLen, false);
+  p.shiftLeft = st.left;
+  const staart = shiftTail(st);
+  if (staart) p.progress = p.progress ? `${p.progress} · ${staart}` : staart;
   if (c.betweenRounds) {
     p.marker = null;
     p.dots = [];
-    p.progress = `Klus ${c.round} klaar · reeks ${c.streak}`;
+    p.progress = `Klus ${c.round} klaar · reeks ${c.streak}${staart ? ` · ${staart}` : ''}`;
     p.goal = { label: 'Even wachten', desc: 'De volgende klus komt eraan' };
     return;
   }

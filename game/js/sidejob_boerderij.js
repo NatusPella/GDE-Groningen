@@ -179,6 +179,7 @@ function stelTaakIn(c, taak) {
 export default {
   id: 'boerderij',
   name: 'Eigen boerderij',
+  noShift: true, // G42 (#1460): je eigen land werk je in je eigen tempo; geen dienstklok van 3-6 minuten (shiftlength.js)
   color: accentVan('boerderij'),
   glyph: 'suikerbieten',
   kicker: 'Boerderij',
