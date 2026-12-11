@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SAVE_VERSION } from '../game/js/savemigrate.js';
 import { ARC_ID } from '../game/js/storyarc.js';
-import { slotKey, slotRecoveryKey } from '../game/js/storagekeys.js';
+import { slotKey, slotRecoveryKey, KEYS } from '../game/js/storagekeys.js';
 import * as S from '../game/js/saveslots.js';
 import * as ST from '../game/js/savestore.js';
 import * as B from '../game/js/savebewaard.js';
@@ -202,7 +202,7 @@ ok(ST.makeSaveStore(null) === null, 'zonder opslag geen store (de lopende save w
   const home = fs.readFileSync(path.join(ROOT, 'game/js/home.js'), 'utf8');
   ok(/recordStat\(w, 'slept'\);\s*saveGame\(w, \{ toast: true, autoPunt: true \}\)/.test(home), 'slapen in je bed maakt een nieuwe automatische save');
   const idb = fs.readFileSync(path.join(ROOT, 'game/js/savestoreidb.js'), 'utf8');
-  ok(/DB_NAAM = 'gde-saves'/.test(idb), 'de database heet gde-* (AGENTS.md)');
+  ok(/DB_NAAM = KEYS\.saveStore/.test(idb) && KEYS.saveStore === 'gde-saves', 'de database heet gde-* en staat in storagekeys.js (AGENTS.md)');
 }
 
 console.log(fails ? `savestore_test: ${fails}/${n} FAIL` : `savestore_test: ${n}/${n} ok`);

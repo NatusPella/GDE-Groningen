@@ -1,11 +1,12 @@
-// De opslag van savestore.js in IndexedDB (database 'gde-saves'): twee tabellen, 'meta' (de lijst: naam, tijd, plaatje) en 'tekst'
+// De opslag van savestore.js in IndexedDB (database KEYS.saveStore): twee tabellen, 'meta' (de lijst: naam, tijd, plaatje) en 'tekst'
 // (de save zelf), en een eigen save is één transactie over beide, dus nooit een half geschreven save. De webversie en Electron gebruiken
 // dezelfde weg (Electron bewaart IndexedDB als bestanden in het profiel); de grens is een deel van de vrije schijf, niet de paar MB van
 // localStorage. Is IndexedDB er niet (een test in Node, een privévenster dat het weigert), dan is er geen store: de lopende save werkt
 // gewoon en de schermen zeggen dat bewaarde saves hier niet kunnen.
 import { makeSaveStore } from './savestore.js';
+import { KEYS } from './storagekeys.js';
 
-export const DB_NAAM = 'gde-saves';
+export const DB_NAAM = KEYS.saveStore;
 const DB_VERSIE = 1;
 
 export function idbBackend(idb = (typeof indexedDB !== 'undefined' ? indexedDB : null)) {

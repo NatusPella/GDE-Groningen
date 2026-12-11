@@ -23,7 +23,8 @@
  "wereldSleutels": [
   "save",
   "saveBackup",
-  "saveSlots"
+  "saveSlots",
+  "saveStore"
  ],
  "inSavegameToegestaan": [],
  "docNvt": {
@@ -1737,6 +1738,8 @@
     "storagekeys",
     "coopstate",
     "savescope*",
+    "savestore*",
+    "savebewaard",
     "unlockbase"
    ],
    "eigenaar": "gesynct",
@@ -2970,6 +2973,10 @@
   "garageOntdekt": {
    "scope": "speler",
    "reden": "Welke voertuigen deze speler kent voor de garage (22-11); per speler (#429), nooit in een savegame, niet gedeeld."
+  },
+  "saveStore": {
+   "scope": "wereld",
+   "reden": "De drie automatische, de snelle en de eigen savegames per spel (IndexedDB, savestore.js): van het spel van wie het opende, zoals de savegame zelf; een gast maakt er in een sessie geen (hij bewaart alleen zijn verdiensten) en laden kan niet tijdens Samen spelen."
   },
   "saveScope": {
    "scope": "speler",
