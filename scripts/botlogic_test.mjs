@@ -856,5 +856,28 @@ ok(L.decide({ ...b(), mission: { active: true, stage: 'hold' }, target: { x: 8, 
   ok(fc.next({ x: 8, y: 6 }) === fc.pts[2] && fk.next({ x: 8, y: 6 }) === fk.pts[1], 'PathFollower cut: false houdt de hoek, de gewone snijdt hem af');
 }
 
+// F4k (#1460): inhalen. De auto rijdt de middellijn (hoek 0, naar +x); rechts is +y.
+{
+  const car = { x: 0, y: 0, angle: 0, speed: 11 };
+  const aim = { x: 40, y: 0 };
+  const limo = { x: 18, y: 1.5, angle: 0, speed: 11, halfWid: 1.1 };
+  const p = L.passAim(car, aim, [limo], { want: 26 });
+  ok(p.passing === limo && p.aim.y < -1.5 && p.aim.x > limo.x, 'passAim: een tragere auto voor je in je baan: links erlangs', JSON.stringify(p.aim));
+  const fast = L.passAim(car, aim, [{ ...limo, speed: 25 }], { want: 26 });
+  ok(!fast.passing && fast.aim === aim, 'passAim: een auto die harder rijdt dan jij haalt de bot niet in');
+  const tegen = L.passAim(car, aim, [limo, { x: 80, y: -1.5, angle: Math.PI, speed: 15 }], { want: 26 });
+  ok(!tegen.passing && tegen.blocked === 'tegenligger' && tegen.aim === aim, 'passAim: een tegenligger op 80 m: achter hem blijven');
+  const nat = L.passAim(car, aim, [limo], { want: 26, dry: (x, y) => y > -1 });
+  ok(!nat.passing && nat.blocked === 'water', 'passAim: links ligt water: niet inhalen');
+  const naast = L.passAim({ ...car, speed: 14 }, aim, [{ ...limo, x: -3, speed: 13 }], { want: 26 });
+  ok(naast.passing && naast.aim.y < -1.5, 'passAim: naast hem: doorzetten tot je erlangs bent');
+  ok(!L.passAim(car, aim, [{ ...limo, angle: Math.PI }], { want: 26 }).passing, 'passAim: een tegenligger zelf haal je niet in');
+  ok(!L.passAim(car, aim, [{ ...limo, y: 6 }], { want: 26 }).passing, 'passAim: een auto naast de weg (6 m rechts) laat de bot staan');
+  const gelijk = { ...limo, speed: 14 };
+  ok(!L.passAim(car, aim, [gelijk], { want: 26 }).passing && L.passAim(car, aim, [gelijk], { want: 26, keep: gelijk }).passing === gelijk, 'passAim: wie al ingehaald wordt blijft ingehaald (geen flikkeren op de snelheidsgrens)');
+  const av = L.avoidance(car, [{ x: limo.x, y: limo.y, r: 1, k: 'rivaal', v: 11 }]);
+  ok(av.nearest && av.nearest.k === 'rivaal' && av.nearest.v === 11, 'avoidance: nearest zegt wat er voor staat (voor het log)');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

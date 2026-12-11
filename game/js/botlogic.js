@@ -87,9 +87,45 @@ export function avoidance(car, obstacles, { look = 24, half = 1.2, brake = 7, ma
     bias += side * Math.min(0.9, push * (0.35 + 0.9 * near));
     const room = f - r - 2.5;
     cap = Math.min(cap, room > 0 ? Math.max(4, Math.sqrt(2 * brake * room) + 3) : 2);
-    if (!nearest || f < nearest.f) nearest = { f, l, r };
+    if (!nearest || f < nearest.f) nearest = { f, l, r, k: o.k, v: o.v };
   }
   return { bias: Math.max(-1.1, Math.min(1.1, bias)), cap, nearest };
+}
+
+// Overtaking (F4k, #1460): a car that drives the road's centre line sits behind a slower vehicle in its lane (the trekker-limo of M14 at 0.55 x
+// its cruise while it leads, a tractor on the dyke) and avoidance() keeps it there: the cap follows the distance, so the bot tailed it at its pace
+// and the race was lost. A player overtakes: on the left (the Dutch drive on the right), only when nothing comes towards him over `clear` metres
+// and the passing lane is dry. vehicles: { x, y, angle, speed, halfWid }; aim: the point the car steers for. Returns { aim, passing, blocked }:
+// passing is the vehicle being passed (the aim moves `offset` metres to the left of it), blocked says why not (oncoming, water). keep: the
+// vehicle passed last time.
+export function passAim(car, aim, vehicles, { want = 20, look = 45, clear = 110, offset = 3.4, dry = null, keep = null } = {}) {
+  const c = Math.cos(car.angle), s = Math.sin(car.angle);
+  const sp = Math.max(0, car.speed || 0);
+  let slow = null;
+  for (const v of vehicles || []) {
+    const dx = v.x - car.x, dy = v.y - car.y;
+    const f = dx * c + dy * s, l = -dx * s + dy * c;
+    const same = Math.cos(normAngle((v.angle || 0) - car.angle));
+    const vs = Math.abs(v.speed || 0);
+    // in our lane (or the edge of it), ahead or just beside us, going our way and slower than we want
+    if (f < -6 || f > look || Math.abs(l) > 3.2 || same < 0.5) continue;
+    // (keep: the one already being passed stays passed until we are by, or the choice flickered every frame at the speed edge)
+    if (vs > Math.min(want, sp + 4) - 1.5 && f > 0 && v !== keep) continue;
+    if (!slow || f < slow.f) slow = { v, f, l };
+  }
+  if (!slow) return { aim, passing: null, blocked: null };
+  // nothing oncoming in the left lane over `clear` metres
+  for (const v of vehicles || []) {
+    if (v === slow.v) continue;
+    const dx = v.x - car.x, dy = v.y - car.y;
+    const f = dx * c + dy * s, l = -dx * s + dy * c;
+    if (f > 0 && f < clear && l < 1.5 && l > -8 && Math.cos(normAngle((v.angle || 0) - car.angle)) < 0.3) return { aim, passing: null, blocked: 'tegenligger' };
+  }
+  const o = slow.v, hw = o.halfWid || 1;
+  const px = o.x + c * Math.max(8, slow.f > 0 ? 10 : 6) + s * (offset + hw - 1);
+  const py = o.y + s * Math.max(8, slow.f > 0 ? 10 : 6) - c * (offset + hw - 1);
+  if (dry && (!dry(px, py) || !dry((px + car.x) / 2, (py + car.y) / 2))) return { aim, passing: null, blocked: 'water' };
+  return { aim: { ...aim, x: px, y: py }, passing: o, blocked: null };
 }
 
 // The speed a car can still keep for the bends of a planned route (#354: in the narrow streets the bot took every corner at full speed and
@@ -156,7 +192,7 @@ export function carControls(car, target, opts = {}) {
   if (speed < want - 1) throttle = 1;
   else if (speed > want + 3) throttle = opts.gentle ? -0.3 : -1;   // gentle: a load of eggs breaks above 13 m/s² of braking
   else if (want === 0 && speed > 0.8) throttle = -1;
-  return { steer, throttle, err, dist: d, want };
+  return { steer, throttle, err, dist: d, want, av };
 }
 
 // Wedged: the pedals are pushed but the car does not move (a wall, a kerb, another car).
