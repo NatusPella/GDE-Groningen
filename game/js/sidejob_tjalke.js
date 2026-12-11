@@ -17,6 +17,8 @@ import { hulpStap, hulpTip } from './bijbaanhulp.js';
 // een gewone middenklasser die de A7 aankan; mission-flags zorgt dat het verkeer er geen aanspraak op maakt
 const AUTO = { kind: 'car', model: { name: 'wagon', len: 4.8, wid: 1.9, maxSpeed: 40, accel: 6, brake: 14, turnRate: 2.4, color: '#6a8fa8' } };
 
+const BEMANNING_R = 8; // m: zo dicht bij de auto zit de bemanning (meerijden; een gast in de auto staat op een stoel binnen de auto)
+
 const km = (m) => Math.max(0, Math.round(m / 100) / 10).toString().replace('.', ',');
 
 export default {
@@ -117,9 +119,14 @@ export default {
   },
 
   // Samen spelen (#683): de bemanning leest de kaart en houdt de route bij (E vanuit de auto).
-  helperActie(c) {
-    const d = c.data;
+  // Samen spelen: de bemanning zit naast de chauffeur. G17 (#1460): alleen wie bij de auto is (meerijdt) leest mee; eerst telde een E van overal.
+  helperActie(c, h) {
+    const d = c.data, v = c.vehicle;
     if (!d.s || d.s.klaar) return false;
+    if (!h || !Number.isFinite(h.x) || !Number.isFinite(h.y) || !v || dist(h.x, h.y, v.x, v.y) > BEMANNING_R) {
+      if (h && h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, 'Stap in de auto om mee te lezen.');
+      return false;
+    }
     const r = hulpStap(d.help);
     if (!r.ok) return false;
     d.help = r.help;
