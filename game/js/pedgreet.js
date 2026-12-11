@@ -16,7 +16,9 @@ export function makeGreetState() { return { nextScanAt: 0, lastGreetAt: -99 }; }
 
 // Mag deze passant de speler nu groeten? Geen toeval hier: roll (0..1) komt van de aanroeper.
 // p: { state, isCop, scene, ragdoll, pose, carry, speechUntil, _greetedAt }, player: { x, y, speed, inVehicle }
-export function canGreet(g, now, p, player, { wanted = 0, armed = false, roll = 1, dist } = {}) {
+// G38: de reputatie van de speler stuurt de kans: greetMul (vaker groeten bij een goede naam) en stare (de kans dat iemand je nakijkt in
+// plaats van groet, bij een slechte naam). Zonder opties is alles zoals vroeger.
+export function canGreet(g, now, p, player, { wanted = 0, armed = false, roll = 1, dist, greetMul = 1 } = {}) {
   if (!player || player.inVehicle || wanted > 0 || armed) return false;
   if (Math.abs(player.speed || 0) > GREET_MAX_PLAYER_SPEED) return false;
   if (now - g.lastGreetAt < GREET_GLOBAL_GAP_S) return false;
@@ -25,7 +27,14 @@ export function canGreet(g, now, p, player, { wanted = 0, armed = false, roll = 
   if (now - (p._greetedAt ?? -99) < GREET_PED_COOLDOWN_S) return false;
   const d = dist ?? Math.hypot(p.x - player.x, p.y - player.y);
   if (!(d >= GREET_MIN_DIST && d <= GREET_MAX_DIST)) return false;
-  return roll < GREET_CHANCE;
+  return roll < GREET_CHANCE * greetMul;
+}
+
+// Groet, nakijken of niets, voor een passant die in bereik is (canGreet met roll 0 zei ja). Het nakijken gaat voor: wie je wantrouwt, zwaait niet.
+export const STARE_S = 2.6;
+export function greetOrStare(roll, { greetMul = 1, stare = 0 } = {}) {
+  if (stare > 0 && roll < stare * GREET_CHANCE * 2) return 'nakijken';
+  return roll < GREET_CHANCE * greetMul ? 'groet' : null;
 }
 
 // De groet zelf: { until, line }. line is soms null (alleen zwaaien); r1 en r2 zijn toeval 0..1.

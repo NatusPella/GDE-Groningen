@@ -15,6 +15,7 @@
 // Everything a job spawns that the core should tidy goes through ctx.
 
 import { SMS_SAY } from './smsvoice.js';
+import { devWarn } from './devwarn.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, addNavBadgeHider } from './scene3d.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from './worldmarker3d.js';
@@ -54,6 +55,7 @@ import boerderij from './sidejob_boerderij.js';
 import snackoverlast from './sidejob_snackbar.js';
 import { PACK_SIDE_JOBS } from './sidejob_pack.js'; // het bijbanenpakket van 22-11: vismarktkoerier, studentenfeest, marktkraam, toeristengids
 import { SIDEJOB_PAY_MULT, SIDEJOB_LEVEL_BONUS, SIDEJOB_ACCIDENT_FINE } from './economy.js';
+import { jobFactorNow, recordJobDone } from './reputationlive.js'; // G38: je reputatie maakt klussen beter (of minder) betaald
 import { registerBusyProbe } from './busy.js';
 import { gateWhy, registerGateStop } from './playergate.js';
 import { lichaamVan, invoerVan, bestuurLos } from './coopbestuur.js';
@@ -480,13 +482,16 @@ function introLines(job) {
 // --- rounds -----------------------------------------------------------------
 
 // Het loon voor de ronde voor de loopbaan (#381): wat de bijbaan zelf betaalt, en dat keer de factor van het vak.
-function basisFor(c, base) {
+// eigen = false: the base for the fellow players, without the reputation of this player (each player's reputation is his own, #429).
+function basisFor(c, base, eigen = true) {
   const f = loonFactoren(c);
-  return Math.max(1, Math.round(base * SIDEJOB_PAY_MULT * f.niveau * f.reeks * f.extra));
+  return Math.max(1, Math.round(base * SIDEJOB_PAY_MULT * f.niveau * f.reeks * f.extra * (eigen ? f.reputatie : 1)));
 }
 // The factors of basisFor, apart, for the build-up on the receipt (loonOpbouw in sidejobbeats.js).
 function loonFactoren(c) {
-  return { niveau: 1 + SIDEJOB_LEVEL_BONUS * (c.level - 1), reeks: 1 + 0.06 * Math.min(c.streak, 10), extra: jobBonusHook.get() * beleidBijbaanfactor() };
+  let reputatie = 1;
+  try { reputatie = jobFactorNow(); } catch (e) { reputatie = 1; }
+  return { niveau: 1 + SIDEJOB_LEVEL_BONUS * (c.level - 1), reeks: 1 + 0.06 * Math.min(c.streak, 10), extra: jobBonusHook.get() * beleidBijbaanfactor(), reputatie };
 }
 function payFor(c, base) {
   return Math.max(1, loopbaanLoon(vakVanBaan(c.job.id), basisFor(c, base)));
@@ -500,7 +505,7 @@ function completeRound(c, res = {}) {
   const pay = payFor(c, base);
   // kwaliteitsronde 0.70 (#1460): the build-up of the pay for the receipt, with the streak as it was for this round (before c.streak++)
   const fac = loonFactoren(c), zonderVak = basisFor(c, base);
-  const opbouw = loonOpbouw({ klus: base * SIDEJOB_PAY_MULT, niveau: fac.niveau, reeks: fac.reeks, vak: zonderVak > 0 ? pay / zonderVak : 1, extra: fac.extra });
+  const opbouw = loonOpbouw({ klus: base * SIDEJOB_PAY_MULT, niveau: fac.niveau, reeks: fac.reeks, vak: zonderVak > 0 ? pay / zonderVak : 1, extra: fac.extra, reputatie: fac.reputatie });
   // game feel 22-11: a round finished well within the time pays a tempo bonus; it counts as tip, so every participant gets it like the tip
   const tempo = c.job.tempo === false ? null : tempoBonus(pay, c.timeLeft, c.timeBudget); // job.tempo false: a timetable job, being early is no virtue
   c.timeBudget = 0;
@@ -518,11 +523,12 @@ function completeRound(c, res = {}) {
   if (hostMee) { noteMoney('Bijbaantjes'); world.money += total; }
   // samen spelen: een baan met samen-regels (coopbijbaan.js) betaalt elke meespeler het volle bedrag (#452); een andere baan deelt zoals eerst (#365).
   // De gast verdient volgens zijn eigen niveau (#381): hij krijgt de basis en past zijn eigen loonfactor toe. De groepsbonus zit in de basis.
-  const deelBasis = metGroepsbonus(basisFor(c, base) + tip, aantal);
+  const deelBasis = metGroepsbonus(basisFor(c, base, false) + tip, aantal);
   // res.coopSlots (bus en lijn): wie echt aan boord zat; een regel met betaaltZelf betaalt alleen die meespelers (S4b, #1481)
   const gedeeld = world.coopBijbaanBeloning ? world.coopBijbaanBeloning(c.job.id, deelBasis, vak, xp, c.round, owner, Array.isArray(res.coopSlots) ? res.coopSlots : null) : false;
   if (!gedeeld && host && world.coopDeel) world.coopDeel(total, Array.isArray(res.coopSlots) ? { ...loopbaanDeel(vak, deelBasis, xp), slots: res.coopSlots } : loopbaanDeel(vak, deelBasis, xp));
   if (hostMee) loopbaanTel(world, vak, { n: 1, xp, uniek: c.job.id });
+  if (hostMee) { try { recordJobDone(world); } catch (e) { devWarn('g38', e); /* de naam is bonus: het loon staat al */ } }
   c.earned += total;
   c.streak++;
   c.round++;

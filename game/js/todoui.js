@@ -34,6 +34,7 @@ import { getProfiel as loopbaanProfielNu } from './loopbaanlive.js';
 import { frameView } from './bezitframe.js';
 import { scaleIncome } from './difficulty.js';
 import { getOverzicht as gebiedenOverzicht } from './gebiedenlive.js';
+import { reputationEffectsNow } from './reputationlive.js'; // G38: de ene reputatie in het Overzicht
 
 const PART_IDS = Object.keys(PARTS);
 
@@ -299,6 +300,14 @@ function heldHtml(world, extra) {
     `${miniKaartHtml(world, it, waar)}</section>`;
 }
 
+// G38: de ene reputatie op één plek in het menu: de score, de trede en wat hij nu echt doet (reputation.js reputationEffects).
+export function reputatieBlokHtml(fx) {
+  if (!fx || !Number.isFinite(fx.score)) return '';
+  const volgende = fx.next ? `<p class="sp-hulp">Vanaf ${fx.next.at}: ${esc(fx.next.label)}. Een goede naam krijg je met klussen, missies en hulp aan de buurt; misdaad en de politie kosten hem.</p>` : '';
+  return `<section class="sp-reputatie" data-reputatie="${esc(fx.tier)}"><h3 class="ds-z-tussenkop">Reputatie</h3><div class="sp-voortgang__pct"><b>${fx.score}</b><span>van 100 · ${esc(fx.label)}</span></div><span class="m-bar on"><i style="width:${Math.max(0, Math.min(100, fx.score))}%"></i></span>` +
+    `<ul class="sp-hulp sp-reputatie__lijst">${fx.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${volgende}</section>`;
+}
+
 // Rechts: één groot percentage, één balk en vier platte regels, daaronder wat je bijna haalt.
 function voortgangBlokHtml(extra) {
   let info = null;
@@ -316,7 +325,9 @@ function voortgangBlokHtml(extra) {
   const bijna = ach.length
     ? `<section><h3 class="ds-z-tussenkop">Bijna gehaald</h3><div class="sp-lijst">${ach.map((a) => `<button type="button" class="ds-z-rij" data-goto="prestaties"><span class="sp-ikoon">${plekIcoon('prestaties')}</span><span><span class="ds-z-rij__naam">${dualHtml(a.title)}</span></span><span class="ds-z-rij__waarde">${achFmt(a.progress.cur, a.progress.unit)} van ${achFmt(a.progress.goal, a.progress.unit)}</span></button>`).join('')}</div></section>`
     : '';
-  return `<div class="sp-kol">${blok}${bijna}</div>`;
+  let rep = '';
+  try { rep = reputatieBlokHtml(reputationEffectsNow()); } catch (e) { rep = ''; }
+  return `<div class="sp-kol">${blok}${rep}${bijna}</div>`;
 }
 
 // De rustige voet: Vastgelopen? met de hulpknoppen die er nu zijn, en de stand van de opslag met de link om op te slaan.

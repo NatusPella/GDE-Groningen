@@ -9,7 +9,9 @@ import { hoofdspeler } from './players.js';
 //   saw it, or when the heat piles up far past the limit)
 
 import { noteWantedWhy, WANTED_OWN_CARD } from './wantedwhy.js';
+import { devWarn } from './devwarn.js';
 import { plekVan, wantedVan, zetWantedVan, getuigeDichtbij } from './coopgezocht.js';
+import { heatFactorNow, recordStar } from './reputationlive.js'; // G38: met een slechte naam let de politie beter op
 
 const STAR_HEAT = 100;
 const RAMPAGE_HEAT = 220;
@@ -58,10 +60,15 @@ export function reportCrime(world, kind, opts = {}) {
   const h = ownHeat(world, now);
   cool(h, now);
   const seen = opts.seen ?? policeSees(world);
-  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1);
+  // G38: onder een reputatie van 40 telt hetzelfde vergrijp zwaarder (tot x1,5): de politie kent je en let beter op. Alleen de eigen
+  // speler: de warmte van een gast (gastMisdaad) volgt zijn eigen reputatie in zijn eigen spel niet, die blijft zoals hij was.
+  let watch = 1;
+  try { watch = heatFactorNow(); } catch (e) { watch = 1; }
+  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1) * watch;
   const serious = h.heat >= STAR_HEAT;
   if ((seen && serious) || h.heat >= RAMPAGE_HEAT) {
     world.wanted = Math.min(5, (world.wanted || 0) + 1);
+    try { recordStar(world); } catch (e) { devWarn('g38', e); /* de ster staat al; de naam is bijzaak */ }
     world.wantedDecayTimer = 0;
     // the cause on the card (#391): what the police saw, or the pile of small offences that was never seen
     if (!WANTED_OWN_CARD.has(kind)) noteWantedWhy(world, seen ? kind : 'overlast');
