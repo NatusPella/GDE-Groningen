@@ -9,6 +9,14 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Te doen wijst niet meer naar "het pauzemenu" waar je al in staat: de rij Loopbanen heeft een knop Naar Loopbanen en het spaardoel van de boerderij een knop Naar Land en bedrijf. Samen spelen: Te doen is van ieder zelf.
+- Het hoofdmenu zegt het als er een nieuwe versie is, met een kleine rij "Nieuwe versie" die de downloadpagina opent. Samen spelen: het menu is van ieder zelf.
+- Vast in een voertuig: ook de claxon vasthouden zet je vrij, dus ook met een controller (de knop van de claxon); de hint noemt die knop. Samen spelen: ieder zet zichzelf vrij.
+- Welke evenementen je meemaakte staat nu in je opgeslagen spel en niet meer op de computer: een tweede spel begint ze niet al gezien. Oude spellen nemen de lijst van de computer één keer over. Samen spelen: per speler; wat je als medespeler meemaakt, komt in je eigen spel.
+- Het vliegbrevet levert iets op: met alle lessen van De Windwijzer krijg je 25% korting op een eigen helikopter. Samen spelen: het brevet en de korting zijn van ieder zelf.
+- Een boze bestuurder die na een ruzie opgeeft, laat geld achter voor je bumper (een paar keer per dag). Samen spelen: de verkeersruzie speelt bij wie het spel opende, en die krijgt het geld.
+- Een record dat je zette met eigen aanpassingen van de moeilijkheid, staat als "aangepast" in Te doen, bij de medailles en bij de minigame. Samen spelen: records zijn van ieder zelf.
+- Alle eierballen, de eierballen van het Ommeland, een hele gemeente of de hele provincie veroveren legt nu ook een kledingstuk in je kast. Samen spelen: per speler, in je eigen kast.
 - Kruisingen langs een vaart of sloot liggen niet meer met een hoek in het water: bij het bouwen van de wereld wijkt de oever tot net buiten het kruisingsvlak, zodat de stoeprand op het droge ligt en een auto die de bocht afsnijdt niet boven het water komt. Samen spelen: de wereld is voor iedereen dezelfde.
 - Vanuit de heli of van ver lag een weiland soms kaal, met een rechte naad door het gras (bij Essen): waar een pad of sloot door een groot grasvlak liep, verdween een hele punt gras. Nu gaat alleen het stukje op het pad of in het water weg. Samen spelen: ieder ziet het in het eigen beeld.
 - Gebouwen in de verte zijn geen grijze blokken meer: ze hebben de kleuren van dichtbij, ook de platte daken, en lopen zonder kleursprong over in het gedetailleerde gebouw. Samen spelen: ieder ziet het in het eigen beeld.
