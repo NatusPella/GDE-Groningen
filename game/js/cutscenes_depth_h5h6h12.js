@@ -62,6 +62,9 @@ S['h5d-hooi'] = spec('h5-loonwerker', ['foppe'], [
   ['Bui om vier uur', 'foppe', 'point'], ['Hoe weet je dat', 'tessa', 'look'], ['De zwaluwen vliegen', 'foppe', 'point'],
   ['Wat is de planning', 'tammo', 'shrug'], ['Wie het hooi droog', 'foppe', 'hips'],
 ], 'Een droge dag, volgens Foppe', 'dag');
+// #1146: de titelkaart van een diepte-scène is geen naamkaart; wie hier voor het eerst spreekt, krijgt een eigen kaart na de titel (die staat tot 3,2 s; de eerste kaart in de tijd wint)
+const naamNa = (id, text, t) => S[id].fx.push({ t, fx: 'naam', text, dur: 2.4 });
+naamNa('h5d-hooi', 'Boer Foppe, loonwerker', 3.3);
 S['h5d-hooi.2'] = spec('h5-loonwerker', ['foppe'], [
   ['Drie minuten voor', 'foppe', 'talk'], ['De bui komt toch', 'tammo', 'look'], ['De bui komt altijd', 'foppe', 'point'],
   ['Een zak aardappelen', 'foppe', 'nod'], ['Behalve in de middag', 'foppe', 'hips'],
@@ -72,6 +75,7 @@ S['h6d-tactiek'] = spec('h6-bord', ['eppo'], [
   ['Dit klontje is de keeper', 'eppo', 'point'], ['En de koekenpan', 'tessa', 'look'], ['Dat is de verdediging', 'eppo', 'talk'],
   ['Dat ben jij, Tammo', 'eppo', 'hips'], ['Twee trainingen. Een', 'eppo', 'point'],
 ], 'Suikerklontjes en een koekenpan', 'avond-buiten');
+naamNa('h6d-tactiek', 'Eppo Rozema, de trainer', 3.3);
 S['h6d-tactiek.2'] = spec('h6-bord', ['eppo'], [
   ['Twee trainingen, en', 'eppo', 'talk'], ['Dat heb ik van jou', 'tessa', 'nod'], ['Zondag is de wedstrijd', 'tammo', 'look'],
   ['Zondag ligt de links', 'eppo', 'point'], ['Ik wil.', 'tessa', 'nod'],
@@ -80,6 +84,7 @@ S['h6d-invaller'] = spec('h6-bord', ['eppo', 'femke', 'albert'], [
   ['Links ligt er niet', 'eppo', 'point'], ['Hoi. Sorry, sorry', 'femke', 'wave'], ['Jij speelt links', 'femke', 'point'],
   ['Twee wedstrijden vandaag', 'albert', 'talk'], ['Bij het hek', 'eppo', 'nod'], ['Tammo, je mag ook', 'femke', 'hips'],
 ], 'De invaller', 'dag');
+naamNa('h6d-invaller', 'Albert Teuben, de voorzitter', 'L4');
 S['h6d-invaller.2'] = spec('h6-bord', ['femke', 'albert', 'eppo'], [
   ['Twee wedstrijden. Eén', 'femke', 'talk'], ['Ik was er niet bij', 'tessa', 'shrug'], ['Een ereplaats op', 'albert', 'nod'],
   ['Het klontje. De laatste', 'eppo', 'point'], ['Dank je, Eppo', 'tessa', 'nod'], ['Bij de handschoen', 'tessa', 'hips'],

@@ -13,18 +13,16 @@
   "CS-V05",
   "CS-V06"
  ],
- "totaal": 37,
+ "totaal": 26,
  "telling": {
   "CS-C06": {
    "carriere-bezit-start": 2,
-   "carriere-voetbal-start": 1,
    "F6": 1,
    "M03.2": 1,
    "M09.intro": 1,
    "M13.outro": 1,
    "M14.intro": 1,
    "M16.outro": 1,
-   "M18.3": 1,
    "M18.intro": 2,
    "M18.outro": 1,
    "M20.intro": 1,
@@ -34,11 +32,6 @@
    "M30.2": 1,
    "story-opening-keuken": 2,
    "story-opening-verhuisdag": 1
-  },
-  "CS-C12": {
-   "F4": 5,
-   "M21.intro": 2,
-   "M22.4": 2
   },
   "CS-C14": {
    "M15.outro": 1,

@@ -168,8 +168,11 @@ export function footballSpec({ tessaLook = null } = {}) {
       { on: 'Jij bent de nieuwe', dt: 0.1, shot: 'dolly', from: [0.8, -3.2, 1.5], to: [1.6, -2.2, 1.55], look: 'mid:eppo,tessa@1.3', fov: 36 },
       CLOSE('Ik ben haar zaakwaarnemer', 'tammo', { dist: 1.25 }),
       CLOSE('Sinds vanochtend', 'tammo', { dist: 1.15 }),
+      // #1146 (CS-C06): de automatische orbit op Eppo begon hier aan de overkant van de as; een eigen shot aan de kant van zijn andere regels
+      { on: 'Zit er ook een bal in', dt: 0, shot: 'dolly', from: [-0.2, 1.9, 1.6], to: [0.6, 1.5, 1.62], look: 'speaker', fov: 30 },
+      { on: 'Het is een trainer', dt: 0, shot: 'dolly', from: [-0.2, 1.9, 1.6], to: [0.6, 1.5, 1.62], look: 'speaker', fov: 30 },
       CLOSE('Gestopt', 'tessa', { dist: 1.2 }),
-      CLOSE('Ik sta bij het hek', 'tammo', { dist: 1.3 }),
+      CLOSE('Ik sta bij het hek', 'tammo', { dist: 1.3, side: -0.5 }), // #1146 (CS-C06): aan de kant van de andere shots op het duo
       { on: 'Dat is niet slecht', dt: 0, shot: 'cut', at: [-1.0, 0.4, 1.35], look: 'tessa@1.55', fov: 30 },
       { on: 'Rennen, zaakwaarnemer', dt: 0, shot: 'dolly', from: [-2.2, -1.5, 1.7], to: [-0.9, -1.1, 1.8], look: 'mid:tessa,eppo@1.3', fov: 42 },
     ],

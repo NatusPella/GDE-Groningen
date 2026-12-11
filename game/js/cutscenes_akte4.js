@@ -650,7 +650,8 @@ S['M22.4'] = {
   // #861: Tinus liep dwars door de geparkeerde trekker; hij start nu verder weg en loopt er met een
   // boog omheen (t 0-6,25 s zat hij in de voetafdruk van de trekker).
   cast: { tinus: { key: 'tinus', at: [11.6, 4.4], face: 200, anim: 'idle', bg: true, gest: ['look', 'nod'] } },
-  props: { escapade: { kind: 'auto', at: [4.2, 0.2, 0], face: 90 }, trekker: { kind: 'trekker', at: [7.5, 3.2, 0], face: 150 } },
+  // #1146 (CS-C12): de Escapade stond pal achter Tessa en vulde haar close-ups voor 80-90% als achtergrond; nu schuin achter het duo
+  props: { escapade: { kind: 'auto', at: [4.8, 2.4, 0], face: 90 }, trekker: { kind: 'trekker', at: [7.5, 3.2, 0], face: 150 } },
   open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }, { t: 0, actor: 'tinus', walk: [[11.4, 0.0], [7.0, 0.6]], speed: 0.7 }],
   beats: [
     { on: 'We hebben een wagen', actor: 'tessa', walk: [[2.6, -0.9]], speed: 0.8 },
@@ -683,7 +684,7 @@ S['M22.4'] = {
     { on: 'Sorry. Dat ik nooit', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.3, side: 0.25, fov: 28 },
     { on: 'Ik moet je iets vertellen', dt: 0.2, shot: 'close', target: 'tessa', dist: 1.3, side: 0.2, fov: 28 },
     { on: 'Mem zegt elke zomer jas', dt: 0.3, shot: 'close', target: 'tessa', dist: 1.2, side: 0.3, fov: 26 },
-    { on: 'Je bleef nergens', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: 0.2, fov: 28 },
+    { on: 'Je bleef nergens', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: -0.5, fov: 28 }, // #1146: Tessa kijkt nu schuin naar de verplaatste Escapade; deze kant houdt de as
     { on: 'Ik ben gebleven', dt: 0.3, shot: 'dolly', from: [-3.4, 1.9, 1.3], to: [-2.2, 1.0, 1.45], look: 'mid:tammo,tessa@1.4', fov: 38 },
   ],
   wide: WIDE([-4.6, 3.6, 3], [-2.6, 2.8, 2.2], 'mid:tammo,tessa@1.2'),
@@ -1150,8 +1151,8 @@ S['M18.3'] = {
   ],
   shots: [
     { on: 'De update. Altijd om middernacht', dt: 0.2, shot: 'dolly', from: [-2.2, 2.6, 1.7], to: [-0.8, 1.6, 1.55], look: 'tessa@1.3', fov: 36 },
-    { on: 'En kijk', dt: 0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.05, side: 0.5, fov: 36 },
-    { on: 'De toegangspas', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: 0.2, fov: 28 },
+    { on: 'En kijk', dt: 0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.05, side: -0.5, fov: 36 }, // #1146 (CS-C06): aan dezelfde kant als de andere ots vanaf Tammo (-0,55)
+    { on: 'De toegangspas', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: -0.5, fov: 28 }, // #1146 (CS-C06): de close-up aan de kant van de ots-shots
     { on: 'Dus wij kraakten', dt: 0.2, shot: 'cut', at: [-1.2, -2.2, 1.6], look: 'tammo@1.3', fov: 34 },
     { on: 'Ik print dit', dt: 0, shot: 'close', target: 'tessa', dist: 1.25, side: 0.2, fov: 27 },
   ],
