@@ -22,6 +22,7 @@ let nieuws = null, nieuwsEnv = {}, nieuwsT = 0, nieuwsNow = 0;
 
 // Bronnen van de ticker die niet in de wereld hangen (main.js: de bruggen).
 export function setNieuwsBronnen(env) { nieuwsEnv = env || {}; }
+export const nieuwsBronnen = () => nieuwsEnv; // G44: het radionieuws (livingworld.js) leest dezelfde bronnen (de bruggen)
 
 const isFound = (f) => hasUnique(f.kind === 'geheim' ? SET_GEHEIM : SET_VERZAMEL, f.id);
 const foundIds = () => {

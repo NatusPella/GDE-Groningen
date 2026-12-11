@@ -322,6 +322,7 @@ import { initCheats, updateCheats } from './cheats.js';
 import { installGpuDiag, isTechInfoOpen } from './gpudiag.js'; // 0.64.1: Technische info (Ctrl+Shift+G)
 import { initScrollAanwijzing } from './dsscroll.js'; // 22-11: DS3-scrollbalk, vervaging waar meer inhoud staat
 import { updateRegioLeven, setNieuwsBronnen } from './regiolevenrt.js';
+import { updateLivingWorld } from './livingworld.js'; // G44: herkenning op straat, radionieuws over wat je deed
 import { syncLedger, getLedger } from './finance.js';
 import { devWarn } from './devwarn.js';
 
@@ -1713,6 +1714,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateVoetbalBeats(dt, world);
     updateCheats(dt, world);
     updateRegioLeven(dt, world);
+    frameGuard.run('livingworld', updateLivingWorld, dt, world); // G44: voorbijgangers herkennen je, je daden op de radio
     updateAchievementTracker(dt, world);
     updateRadio(dt, world);
     updateRadioVehicle(world); // de zender van het voertuig bij het instappen, de wereldradio bij het uitstappen (#988)
