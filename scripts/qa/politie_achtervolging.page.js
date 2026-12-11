@@ -29,16 +29,14 @@ w.addMessage = (text, ...rest) => { msgs.push({ t: +w.time.toFixed(1), text: Str
 const out = { fouten: [], beelden: [], stand: {} };
 const grab = async (naam) => { console.log('[capture] ' + naam); out.beelden.push(naam); await sleep(700); };
 const wacht = async () => { let n = 0; while (SC.streamPending().roads > 0 && n++ < 40) await sleep(500); };
-// een lange, rechte, berijdbare weg vanaf een plek in de stad: het verste punt in een rechte lijn op de weg
-const rechteWeg = (x, y) => {
-  let best = null;
-  for (let k = 0; k < 16; k++) {
-    const a = k * Math.PI / 8; let n = 0;
-    for (let s = 4; s <= 260; s += 4) { const q = map.nearestRoadPoint(x + Math.cos(a) * s, y + Math.sin(a) * s, 3, true); if (!q) break; n = s; }
-    if (!best || n > best.n) best = { a, n };
-  }
-  return best;
+// de lijn van de weg zelf (rp.road.pts) als pad heen en weer: zo blijft de auto op het asfalt (geen rechte lijn door een gracht)
+const wegPad = (rp) => {
+  const pts = (rp.road && rp.road.pts) || [];
+  const lens = [0]; for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const op = (d) => { for (let i = 1; i < pts.length; i++) if (lens[i] >= d) { const t = (d - lens[i - 1]) / Math.max(1e-6, lens[i] - lens[i - 1]); return { x: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, y: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t, a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } const n = pts.length - 1; return { x: pts[n][0], y: pts[n][1], a: 0 }; };
+  return { n: lens[lens.length - 1] || 0, op };
 };
+const LM = ((map.meta && map.meta.landmarks) || []).find((l) => /Grote Markt/i.test(l.name || '')) || ((map.meta && map.meta.landmarks) || []).find((l) => /Martini/i.test(l.name || '')) || w.spawnPoint;
 const tel = () => {
   const auto = (w.vehicles || []).filter((v) => v.isPolice && !v.wrecked && !v.hijacked && !v.isBoat);
   return { politie: auto.filter((v) => !v._roadblock).length, afsnijders: auto.filter((v) => v._cutoff && !v._roadblock).length, versperring: auto.filter((v) => v._roadblock).length,
@@ -51,26 +49,29 @@ for (const [naam, sterren, h, stand] of (CFG.runs || [['dag-3', 3, 14, 'standaar
   try {
     uur = h; fix();
     DIFF.setActiveLevel(stand);
-    const start = CFG.start || ((map.meta && map.meta.landmarks) || []).find((l) => /Grote Markt|Martini/i.test(l.name || '')) || w.spawnPoint;
+    const start = CFG.start || LM;
     r0.start = start.name || 'spawn';
     if (p.inVehicle) p.exitVehicle(map, w);
     p.x = start.x; p.y = start.y; p.vx = p.vy = 0; await sleep(5000); await wacht();
     const rp = map.nearestRoadPoint(p.x, p.y, 80, true); if (!rp) throw new Error('geen weg bij de start');
     p.x = rp.x; p.y = rp.y; await sleep(1500);
-    const weg = rechteWeg(rp.x, rp.y);
+    let rw = null; for (let k = 0; k < 12 && !(rw && rw.n > 150); k++) { const q = map.nearestRoadPoint(start.x + Math.cos(k) * k * 25, start.y + Math.sin(k) * k * 25, 80, true); if (q && q.road && !q.road.bridge) { const c = wegPad(q); if (!rw || c.n > rw.n) rw = c; } }
+    if (!rw || rw.n < 60) throw new Error('geen lange weg');
+    const weg = rw;
     const auto = (w.vehicles || []).filter((q) => q && !q.isPolice && !q.isBoat && !q.isBike && !q.wrecked && q.driver !== 'player').sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
     if (!auto) throw new Error('geen auto');
-    auto.x = rp.x; auto.y = rp.y; auto.angle = weg.a; auto.speed = 0; auto.road = null;
+    const p0 = weg.op(8); auto.x = p0.x; auto.y = p0.y; auto.angle = p0.a; auto.speed = 0; auto.road = null;
     p.x = auto.x + 2; p.y = auto.y; p.enterVehicle(auto, w); await sleep(600);
     if (!p.inVehicle) throw new Error('instappen mislukt');
     auto.health = 1e6;
     const r = { ...r0, stand, uur: h, nacht: PR.isNightWorld(w), tuning: PR.policeTuning(), weglengte: weg.n, log: [] };
     w.wanted = sterren; w.wantedDecayTimer = 0;
     // rijden: heen en weer over de rechte weg, hard genoeg om af te snijden (14 m/s)
-    let dir = 1, s0 = 0; const ox = rp.x, oy = rp.y;
+    let dir = 1, s0 = 8;
     for (let t = 0; t < 30000; t += 100) {
       s0 += dir * 14 * 0.1; if (s0 > weg.n - 8) dir = -1; if (s0 < 8 && dir < 0) dir = 1;
-      auto.x = ox + Math.cos(weg.a) * s0; auto.y = oy + Math.sin(weg.a) * s0; auto.angle = weg.a + (dir < 0 ? Math.PI : 0); auto.speed = 14;
+      const q = weg.op(s0); auto.x = q.x; auto.y = q.y; auto.angle = q.a + (dir < 0 ? Math.PI : 0); auto.speed = 14;
+      if (p.inVehicle !== auto) { r.uitgestapt = (r.uitgestapt || 0) + 1; p.x = auto.x + 2; p.y = auto.y; try { p.enterVehicle(auto, w); } catch (e) { /* volgende tik */ } }
       w.wanted = Math.max(w.wanted, sterren);
       if (t % 2000 === 0) r.log.push([t / 1000, tel()]);
       if (t === 12000 || t === 24000) await grab(`${naam}-rijden-${t / 1000}s`);
