@@ -189,7 +189,19 @@ const JOBS = {
   vracht: 'sidejob_vracht.js', bus: 'sidejob_bus.js', lijn: 'sidejob_lijn.js', rondvaart: 'sidejob_rondvaart.js', rondvaarttour: 'sidejob_rondvaarttour.js',
   boa: 'sidejob_boa.js', rechtbank: 'sidejob_rechtbank.js', cabaret: 'sidejob_cabaret.js', fietsdepot: 'sidejob_fietsdepot.js',
   snackoverlast: 'sidejob_snackbar.js', boerderij: 'sidejob_boerderij.js', tjalke: 'sidejob_tjalke.js',
+  nachtbezorger: 'sidejob_nightdelivery.js', snackwagen: 'sidejob_fryer.js', // G42 (#1460)
 };
+// de drie landklussen van G42 (#1460) staan samen in sidejob_farmchores.js (FARM_CHORE_JOBS), zonder default-export
+const { FARM_CHORE_JOBS } = await import('../game/js/sidejob_farmchores.js');
+for (const job of FARM_CHORE_JOBS) {
+  t(`bijbaan ${job.id} (landklus): de kaart is geldig`, () => {
+    const k = kaartVan({ kaart: BB.bijbaanKaart(job.id) });
+    assert.ok(k && k.doel && k.afloop, 'doel en afloop');
+    assert.ok(k.regels.length >= 1 && k.regels.length <= 3);
+    for (const r of k.regels) assert.ok(r.zin.length > 5 && r.zin.length <= 90, r.zin);
+  });
+}
+const LAND = FARM_CHORE_JOBS.map((j) => j.id);
 for (const [id, pad] of Object.entries(JOBS)) {
   const mod = await import('../game/js/' + pad);
   t(`bijbaan ${id}: het id klopt en de kaart is geldig`, () => {
@@ -203,7 +215,7 @@ for (const [id, pad] of Object.entries(JOBS)) {
 t('elke bijbaankaart heeft een bijbaan in deze test (behalve de veerdienst, die onder zijn eigen id staat)', () => {
   // het bijbanenpakket van 22-11 (sidejobpack_rules.js) heeft zijn eigen regels en tests; de kaart hoort hier niet bij een sidejob_*-module
   const PAKKET = ['vismarktkoerier', 'studentenfeest', 'marktkraam', 'toeristengids'];
-  for (const id of Object.keys(BB.BIJBAAN_KAARTEN)) assert.ok(id === 'veerdienst' || PAKKET.includes(id) || JOBS[id], id);
+  for (const id of Object.keys(BB.BIJBAAN_KAARTEN)) assert.ok(id === 'veerdienst' || PAKKET.includes(id) || LAND.includes(id) || JOBS[id], id);
   assert.ok(BB.bijbaanKaart('veerdienst'));
   assert.equal(BB.bijbaanKaart('bestaat-niet'), null);
   assert.equal(BB.bijbaanKaart('constructor'), null, 'geen prototype-sleutels');
