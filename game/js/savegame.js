@@ -34,6 +34,7 @@ import { quitTrainDrive } from './traindrive.js';
 import { statsFromSave } from './world.js';
 import { getRadioSave, applyRadioSave } from './radio.js';
 import { etenSave, applyEtenSave } from './eten.js';
+import { getHungerSave, applyHungerSave } from './hungerlive.js'; // G38: licht honger per save; een save zonder veld begint met een volle maag
 import { slotKey, slotRecoveryKey } from './storagekeys.js';
 import { applyGuestChanges, applyGuestStory, applyGuestAchievements } from './coopsave.js';
 import { verhaalStatus } from './coopverhaal.js';
@@ -316,6 +317,7 @@ function serialize(w) {
     ammo,
     // eten (#502): gekochte snacks en zelf gevangen vis, net als ammo een gewoon veld
     eten: veilig('eten', () => etenSave(w)),
+    honger: veilig('honger', () => getHungerSave(w)),
     stats: { ...w.stats },
     character: karakterVoorSave(w),   // het eigen personage, ook midden in een activiteit als Tessa (karakterbonus.js)
     pos,
@@ -713,6 +715,7 @@ function applySaveRaw(w, d) {
     w.ammo = ammo;
     // eten (#502): een save van vóór dit veld begint met een lege maag, zonder fout
     applyEtenSave(w, d.eten);
+    applyHungerSave(w, d.honger);
     // a weapon with unlimited rounds ('inf' in the save) is kept too, not swapped for fists (#1295)
     w.weapon = WEAPONS[d.weapon] && (WEAPONS[d.weapon].ammo === Infinity || Number.isFinite(ammo[d.weapon]) || ammo[d.weapon] === Infinity) ? d.weapon : 'fists';
     for (const k of Object.keys(w.stats)) delete w.stats[k];
