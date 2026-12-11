@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het nieuwe titelnummer Moi Grunn hoor je in het menu, de opening en de aftiteling; de vier varianten ervan staan niet meer op de radio. Samen spelen: muziek is lokaal per speler, geen verschil.
 - De AppImage-download heet nu GDE-Groningen-<versie>-x86_64.AppImage en kan zichzelf bijwerken met AppImageUpdate (het .zsync-bestand staat ernaast). Samen spelen: geen verschil.
 - Minder haperingen bij iets nieuws in beeld: het spel bereidt de grafische varianten van wat erbij komt nu vlot voor, in plaats van achter een rij van duizenden dubbele stukken te wachten. Ook een groot stuk stad dat groeit, blijft voorbereid. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
 - Samen spelen, de bolwerken van het proefbeleg: wie wat later J zegt op "Meedoen?" krijgt nu ook een eigen bolwerk en zijn melding ("Jij neemt het … bolwerk"). Eerder kregen alleen de spelers die meteen meededen een rol en stond een nakomer er zonder opdracht bij. Samen spelen: de verdeling is van wie het spel opende; elke gast die J zei krijgt zijn rol één keer, de vrije post die het dichtst bij hem ligt (alles bezet: hij helpt bij de dichtstbijzijnde); wie wegvalt houdt zijn post niet bezet. Test: samenposten_test, multiplayer_missionposts_test en samenmissies_tcp_test (4 spelers over TCP, J's één voor één).

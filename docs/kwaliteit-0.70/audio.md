@@ -61,7 +61,7 @@ Met koptelefoon, volume op een vaste stand, Ctrl+Shift+G open voor het blok Gelu
 2. **Motorgeluid.** Stationair, optrekken, schakelen, afremmen, achteruit in een gewone auto, een bus en een scooter. Klinkt het als een motor of als een zoemer? Is er een ruislaag die bij hoge snelheid te hard wordt?
 3. **Verkeer om je heen.** Sta 30 s op een drukke kruising. Klinkt een passerende auto als een auto?
 4. **Radio-overgang.** Laat G-Music twee nummers doorlopen: is er een gat, een klik of een afgekapte uitloop aan het einde van een nummer?
-5. **Zachtste tegen luidste nummer.** `Slik_en_zonnebril` en `Moi_Grunn_Motief` (zachtst, -15,8) tegen `Bruggen_van_turf_en_wind` (-13): moet je aan de knop draaien?
+5. **Zachtste tegen luidste nummer.** `Slik_en_zonnebril` (zachtst, -15,8; `Moi_Grunn_Motief` staat sinds 11-12 niet meer op de radio) tegen `Bruggen_van_turf_en_wind` (-13): moet je aan de knop draaien?
 6. **Radio tegen gesprek.** Rij met de radio aan en laat Tammo en Tessa praten: zakt de muziek genoeg (duck 0,5)? Komt hij daarna rustig terug?
 7. **Kleine zenders.** Luister 20 minuten naar Nachtjazz of Noordkust: hoe snel hoor je een nummer terug, en de DJ-zinnen?
 8. **Politie-achtervolging** (twee sterren, 2 minuten): hoe vaak hoor je dezelfde politiezin?

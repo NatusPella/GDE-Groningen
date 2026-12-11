@@ -62,7 +62,9 @@ ok(of('noordkust').status === 'open' && of('noordkust').tracks >= MIN_POOL, `Rad
   ok(inPool('wierde', 'Hete_Eierbal_Polka') && inPool('wierde', 'Hete_Eierbal_Polka_Tweede_Versie'), 'de polka staat op Wierde Radio');
   ok(inPool('nachtjazz', 'Tegenwind') && inPool('nachtstreek', 'Tegenwind_Tweede_Versie') && !inPool('noordkust', 'Tegenwind'), 'Tegenwind staat op Nachtjazz Radio en Nachtstreek, niet meer op Radio Noordkust');
   ok(['Moi_op_de_dijk', 'Windkracht_zeven', 'Slik_en_zonnebril', 'Zomer_op_het_wad'].every((id) => inPool('noordkust', id)) && channelTracks(channelById('noordkust'), tracks).length >= MIN_POOL, 'Radio Noordkust heeft de vier eigen kustnummers en haalt de minimale pool zonder leen-nummers');
-  ok(inPool('gmusic', 'Moi_Grunn_Stoere_Versie') && inPool('gmusic', 'Moi_Grunn_Trailerversie') && !inPool('noordkust', 'Moi_Grunn_Zanghaak'), 'de Moi Grunn-takes staan op G-Music');
+  // Moi Grunn is de themesong (titel, opening, aftiteling) en staat op geen enkele zender (eigenaar, 11-12)
+  ok(!tracks.some((t) => /^Moi_Grunn/i.test(t.id)) && !Object.keys(STYLES).some((id) => /^Moi_Grunn/i.test(id)), 'de Moi Grunn-takes staan niet op de radio');
+  ok(CHANNELS.every((c) => !channelTracks(c, tracks).some((t) => /moi_grunn/i.test(t.id))), 'geen zender draait een Moi Grunn-take');
   ok(inPool('veenvuur', 'Groninger_Storm') && inPool('veenvuur', 'Groninger_Storm_Tweede_Versie') && !inPool('gmusic', 'Groninger_Storm'), 'Groninger Storm staat alleen op Veenvuur FM');
 }
 // Veenvuur FM (22-11): het zendergezicht, de veilige terugval met een lege pool en het openen zodra er genoeg metalnummers zijn
