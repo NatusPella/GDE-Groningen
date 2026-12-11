@@ -896,6 +896,20 @@ const PHASES = {
     });
     for (let i = 0; i < rond; i++) { w.camYaw = i * Math.PI * 2 / rond; await sleep(500); shot(naam + '-' + i); await sleep(300); }
   },
+  // samen spelen (G46, #1499): de stadsdressing van de gastheer bij de gast (MISC_DRESSING). Meet welke props de gast bouwde en kijkt naar het
+  // plein bij de flat (bankje, bloembakken, buurtfeest liggen daar, 70 m van de startplek).
+  async dressing46({ naam = 'd46' }) {
+    const w = W();
+    if (CFG.role === 'host') { await sleep(4000); return; }
+    const CD = await import('./js/citydressing.js'), CD3 = await import('./js/citydressing3d.js'), X = await import('./js/coopextra.js');
+    const lijst = CD3.cityDressingDebug(), stand = X.standDressing(w.coopExtra, w.time || 0);
+    log('d46', { naam, items: lijst, gebouwd: lijst.filter((s) => s.built).map((s) => s.id), stand: stand ? stand.map((d) => d.id) : null, misc: w.coopExtra && w.coopExtra.misc ? [...w.coopExtra.misc.keys()] : null });
+    const c = CD.plekCenter('flatplein'), p = w.player;
+    const b = lijst.find((s) => s.built && s.spot && s.plek === 'flatplein');
+    const doel = b ? { x: b.spot[0], y: b.spot[1] } : c;
+    w.camYaw = Math.atan2(doel.y - p.y, doel.x - p.x);
+    await sleep(800); shot(naam); await sleep(300);
+  },
   // samen spelen (#428, duurtest): geheugen, scene en tabellen van de gast, elke `elke` seconden, `s` seconden lang (de gastheer laat voertuigen en voetgangers verlopen)
   async duurmeting({ s = 60, elke = 5 }) {
     if (CFG.role === 'host') { await sleep(s * 1000); return; }

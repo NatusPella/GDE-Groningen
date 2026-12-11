@@ -1,5 +1,5 @@
 // Startscript voor de levende wereld in beeld (G44, #1499): één Electron (slot uit gde-locks, wegwerpprofiel, BelowNormal), sluit zelf af.
-//   node scripts/qa/levendig_beeld.mjs [--out=<map>] [--max=300] [--geen-slot]
+//   node scripts/qa/levendig_beeld.mjs [--out=<map>] [--max=300] [--geen-slot] [--page=levendig2_beeld.page.js] [--audio-graph]
 // Omgeving: GDE_GAME_DIR=<map>\game (met backslashes) voor een gestagede build, ELECTRON_EXE=<pad> als desktop/node_modules ontbreekt.
 // Het page-script is levendig_beeld.page.js. Uitvoer: <out>/run.log, <out>/result.json (de [perf-script]-regel) en beelden <out>/shots-*.png.
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ process.on('SIGINT', () => { release(); process.exit(130); });
 // het wegwerpprofiel in de eigen worktree (de sandbox laat Electron alleen daar schrijven)
 const profile = path.join(ROOT, '.scr', `prof-levendig-${process.pid}`);
 const script = path.join(OUT, '_page.js');
-fs.writeFileSync(script, fs.readFileSync(path.join(HERE, 'levendig_beeld.page.js'), 'utf8'));
+fs.writeFileSync(script, fs.readFileSync(path.join(HERE, arg('page', 'levendig_beeld.page.js')), 'utf8')); // --page=levendig2_beeld.page.js: de controles van G46
 const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'Electron');
 const env = { ...process.env, GDE_TEST_PROFILE: profile };
 delete env.ELECTRON_RUN_AS_NODE;
@@ -43,7 +43,8 @@ delete env.ELECTRON_RUN_AS_NODE;
 await takeSlot();
 let out = '';
 try {
-  const child = spawn(electron, electronArgs(['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1600x900',
+  // --audio-graph: de geluidsgraaf loopt in een gedempte uitvoer, zodat window.__audio.state() de kroegmuziek laat zien (G46)
+  const child = spawn(electron, electronArgs(['.', '--windowed', '--stil', ...(process.argv.includes('--audio-graph') ? ['--audio-graph'] : []), '--force-device-scale-factor=1', '--window-size=1600x900',
     `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]), { cwd: path.join(ROOT, 'desktop'), env, windowsHide: false });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen rechten */ }
   child.stdout.on('data', (d) => { out += d; });
@@ -58,8 +59,10 @@ try {
 }
 fs.writeFileSync(path.join(OUT, 'run.log'), out);
 const lines = out.split('\n');
-const res = [...lines].reverse().find((l) => l.startsWith('[perf-script] '));
-if (res) fs.writeFileSync(path.join(OUT, 'result.json'), res.slice(14));
+// de regel komt als '[renderer] [perf-script] {...} (js/errorlog.js:159)'; daarna volgt nog een lege '[perf-script] undefined'
+const regel = [...lines].reverse().find((l) => l.includes('[perf-script] {'));
+const res = regel ? regel.slice(regel.indexOf('{'), regel.lastIndexOf('}') + 1) : null;
+if (res) fs.writeFileSync(path.join(OUT, 'result.json'), res);
 console.log(res ? res.slice(0, 3000) : 'geen [perf-script]-resultaat');
 console.log('[renderer]-regels:', lines.filter((l) => l.startsWith('[renderer]')).length, 'NaN:', lines.filter((l) => /NaN/.test(l) && !/perf-script/.test(l)).length);
 console.log('uitvoer:', OUT);

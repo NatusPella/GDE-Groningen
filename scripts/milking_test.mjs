@@ -34,6 +34,21 @@ ok(animalTarget({ ...cow, gate: null }, rnd, yes, 1) !== null, 'een dier zonder 
 const t = animalTarget(cow, rnd, (x, y) => Math.hypot(x - g[0], y - g[1]) > 6, 1);
 ok(t === null || Math.hypot(t[0] - g[0], t[1] - g[1]) > 6, 'een geblokkeerd hek: nooit de weg of de sloot op');
 
+// G46 (in beeld gezien): een hek in de sloot (de hoek van de graasrechthoek bij een schuin kavel). Dan schuift het doel naar binnen, de
+// kant van het hek op: dichter bij het hek dan het midden van de kudde, en nooit in het geblokkeerde stuk.
+{
+  const sloot = (x, y) => Math.hypot(x - g[0], y - g[1]) > 6;
+  let richting = 0, n2 = 0;
+  for (let i = 0; i < 300; i++) {
+    const t = animalTarget(cow, rnd, sloot, 1);
+    if (!t) continue;
+    n2++;
+    ok(sloot(t[0], t[1]), 'een doel in de sloot', t.join());
+    if (Math.hypot(t[0] - g[0], t[1] - g[1]) < Math.hypot(cow.hx - g[0], cow.hy - g[1]) * 0.75) richting++;
+  }
+  ok(n2 > 250 && richting / n2 > 0.9, 'een geblokkeerd hek: de koe loopt toch die kant op', `${richting} van ${n2}`);
+}
+
 const p3 = fs.readFileSync(new URL('../game/js/parcelambience3d.js', import.meta.url), 'utf8');
 ok(p3.includes("if (m.kind === 'cow') a.gate = A.herdGate(h);"), 'alleen koeien krijgen een hek');
 

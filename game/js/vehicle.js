@@ -63,6 +63,7 @@ import { slipAngle } from './drift.js';
 import { pickMotor, motorRoadAllowed, motorTarget } from './motortraffic.js';
 import { FLAGS } from './devflags.js';
 import { verkeerOpties } from './simlagen.js';
+import { simStreekAt } from './streekat.js'; // G46: na een sprong naar een dorp of de polder niet de stadsdichtheid
 import { roadSpawnWeight, pickWeighted } from './trafficrhythm.js'; // G44: de ring en de uitvalswegen druk, de binnenstad rustig
 import { SMOKE_HEALTH, kapRookt, schadeSnelheidFactor, valtOm, valOm, OMVAL_ROL } from './vehicledamage.js';
 import { rideFiets, rideMotorbike } from './vehicle/twowheeler.js';
@@ -903,7 +904,8 @@ export function manageTrafficPopulation(world, opts = {}) {
   const player = opts.focus || (world.cameraOverride && world.streamFocus ? world.streamFocus : hoofdspeler(world)); // in a cutscene the traffic fills round the camera's view (#157)
   if (!opts.focus) dedupeVehicles(vehicles);
   // ?simlagen (issue #18): doelaantal en afstanden per streek uit simlagen.js
-  const lagen = FLAGS.simlagen ? verkeerOpties(wijkProfileAt(map, player.x, player.y).key, hourOf(world), world.weather && world.weather.wet) : null;
+  const sa = FLAGS.simlagen ? simStreekAt(map, player.x, player.y) : null;
+  const lagen = sa ? verkeerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, sa.streek) : null;
   const { target: targetOpt = lagen ? lagen.target : 30, spawnMin = lagen ? lagen.spawnMin : 70, spawnMax = lagen ? lagen.spawnMax : 170, despawnDist = lagen ? lagen.despawnDist : 260 } = opts;
   if (!opts.focus) { pruneWrecks(world); vehicleHooks.manageParkedCars(world); }
   for (let i = vehicles.length - 1; i >= 0; i--) {

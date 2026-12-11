@@ -114,6 +114,7 @@ import { updateStreetLife, tryStreetLifeInteract } from './streetlife.js';
 import { bikeBoost, hourOf } from './streetlifedata.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { carTargetFactor, bikeTargetFactor, CENTRE_BIKE_EXTRA } from './trafficrhythm.js'; // G44: verkeer waar het hoort, 's nachts rustig
+import { simStreekAt } from './streekat.js'; // G46: dorp en platteland met hun eigen dichtheid (simlagen.js)
 import { motorTarget } from './motortraffic.js';
 import { updateParkingLots3D } from './parkinglots3d.js';
 import { updateMarinas3D } from './marinas3d.js';
@@ -1476,9 +1477,9 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
 
   // samen spelen, spelers uit elkaar (#429): verkeer rond een losse groep spelers, met zijn deel van het totaalbudget (coopfoci.js)
   function verkeerRondFocus(world, f, fa) {
-    const key = wijkProfileAt(world.map, f.x, f.y).key;
+    const sa = simStreekAt(world.map, f.x, f.y), key = sa.key;
     const fc = Math.hypot(f.x - CITY_CENTRE.x, f.y - CITY_CENTRE.y) < CITY_CENTRE.r;
-    manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa * carTargetFactor(hourOf(world), key, world.weather && world.weather.wet, fc)), focus: f, inCentre: fc });
+    manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa * carTargetFactor(hourOf(world), key, world.weather && world.weather.wet, fc, sa.streek)), focus: f, inCentre: fc });
     manageBikePopulation(world, { target: Math.round(scaledTarget(16) * MODS.bikes * trafficFactor() * fa), focus: f });
     manageScooterPopulation(world, { target: Math.round(scaledTarget(10) * MODS.scooters * trafficFactor() * fa), focus: f });
     manageMotorPopulation(world, { target: Math.round(scaledTarget(motorTarget(key, hourOf(world))) * MODS.motors * fa), focus: f });
@@ -1512,7 +1513,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       if (slot === 'cars') {
         // G44 (#1499): het uur en de binnenstad (trafficrhythm.js, nooit boven het oude doel); lage fps schaalt verder terug (scaledTarget)
         const hp0 = hoofdspeler(world), inCentre0 = Math.hypot(hp0.x - CITY_CENTRE.x, hp0.y - CITY_CENTRE.y) < CITY_CENTRE.r;
-        const rf = carTargetFactor(hourOf(world), wijkProfileAt(world.map, hp0.x, hp0.y).key, world.weather && world.weather.wet, inCentre0);
+        const sa0 = simStreekAt(world.map, hp0.x, hp0.y); // G46: in een dorp of op het platteland de dichtheid van simlagen.js (nooit boven het oude doel)
+        const rf = carTargetFactor(hourOf(world), sa0.key, world.weather && world.weather.wet, inCentre0, sa0.streek);
         manageTrafficPopulation(world, { target: Math.round(scaledTarget(30) * MODS.cars * trafficFactor() * fa * rf), inCentre: inCentre0 });
         probe.mark('pop-traffic');
       } else if (slot === 'bikes') {

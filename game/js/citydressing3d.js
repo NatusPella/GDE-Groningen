@@ -6,7 +6,9 @@
 // Kosten: hooguit een tiental props in de hele wereld, elk een handvol meshes; zoeken naar een plek gebeurt eens per seconde en alleen
 // voor een dressing in de buurt die nog geen plek heeft. Niets per beeld.
 //
-// Samen spelen: zie citydressing.js. De gastheer bouwt zijn eigen dressing; een gast bouwt niets (geen wereldwijziging bij een gast).
+// Samen spelen (G46): de dressing is van de wereld van de gastheer (zijn verhaal). Een gast bouwt dezelfde props zelf, uit de lijst van de
+// gastheer (coopextra.js standDressing, multiplayerdressing.js), niet uit zijn eigen stand; zijn eigen stand blijft zijn dagboek.
+// Dezelfde kaart en dezelfde plekzoeker geven dezelfde plekken. Later aansluiten: het stukje komt binnen anderhalve seconde.
 import { hoofdspeler } from './players.js';
 import { getScene } from './scene3d.js';
 import { kerbSpot } from './stadsplan.js';
@@ -17,6 +19,7 @@ import { getShopsForRender } from './shops.js';
 import { dressingItem, plekCenter, tries, SHOW_M, DROP_M } from './citydressing.js';
 import { devWarn } from './devwarn.js';
 import { perfOff } from './devflags.js';
+import { standDressing } from './coopextra.js';
 
 const SCAN_S = 1;
 const RETRY_S = 6;      // een plek die (nog) geen vrije grond had: zo lang wachten voor de volgende poging (de tegels komen binnen)
@@ -25,6 +28,15 @@ const NEAR_TRY_M = 180; // een plek wordt alleen gezocht als de speler in de buu
 const items = new Map(); // id -> { it, spot, prop, solids, nextTry }
 const solids = [];
 let scanT = 0, sig = '';
+let gastLijst = null; // de laatste dressing van de gastheer bij een gast (een verloren bericht laat hem staan)
+
+// Welke lijst telt: de eigen stand bij wie het spel opende of alleen speelt, die van de gastheer bij een gast.
+export function dressingBron(w) {
+  if (w.coopRole !== 'client') { gastLijst = null; return w.stadDressing; }
+  const l = standDressing(w.coopExtra, Number(w.time) || 0);
+  if (l) gastLijst = l;
+  return gastLijst || [];
+}
 
 const hashId = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 function groundAt(map, x, y) {
@@ -50,7 +62,8 @@ function build(w, s) {
 
 // De lijst volgt world.stadDressing: een nieuwe dressing komt erbij, een verdwenen (een andere save geladen) gaat weg.
 function sync(w) {
-  const list = Array.isArray(w.stadDressing) ? w.stadDressing : [];
+  const bron = dressingBron(w);
+  const list = Array.isArray(bron) ? bron : [];
   const s2 = list.map((d) => d && d.id).join('|');
   if (s2 === sig) return;
   sig = s2;
@@ -65,6 +78,21 @@ function sync(w) {
     if (!items.has(it.id)) items.set(it.id, { it, n, spot: null, prop: null, solids: null, nextTry: 0 });
   }
   for (const [id, s] of items) if (!keep.has(id)) { drop(s); items.delete(id); }
+}
+
+// G46 (in beeld gezien): de poster op de Grote Markt stond met zijn zijkant naar het midden van het plein. Op een stoep is dat goed (lokaal x
+// wijst naar de weg, het bord kijkt langs de stoep naar wie er loopt), maar op het plein wees de beeldkant (lokaal -z: de hoek a - 90 graden)
+// zo naar een gevel. Nu kiest het plein eerst de open kant waar de beeldkant heen moet (naar het midden als daar 6 m vrij is, anders de
+// dichtstbijzijnde vrije richting) en draait het rekwisiet zo dat zijn beeldkant die kant op wijst. Alleen bij het zoeken van een plek.
+export const FACE_OFFSET = { stad_poster: -Math.PI / 2, stad_bord: -Math.PI / 2 };   // beeldkant = a + offset (ommelandprops3d.js sign met ry = 90 graden)
+export const plazaAngle = (build, face) => face - (FACE_OFFSET[build] || 0);
+const FACE_TURNS = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, 3 * Math.PI / 4, -3 * Math.PI / 4, Math.PI];
+export function openFacing(map, x, y, toward, isOpen = (px, py) => openGround(map, px, py, { r: 1.2, road: false })) {
+  for (const d of FACE_TURNS) {
+    const a = toward + d;
+    if (isOpen(x + Math.cos(a) * 6, y + Math.sin(a) * 6)) return a;
+  }
+  return toward;
 }
 
 function resolve(w, s, now, px, py) {
@@ -87,13 +115,13 @@ function resolve(w, s, now, px, py) {
   for (const [x, y] of tries(c, s.n)) {
     if (!openGround(w.map, x, y, { r: 1.6, road: 2 })) continue;
     if (taken.some((t) => Math.hypot(t.x - x, t.y - y) < 6)) continue;
-    s.spot = { x, y, a: Math.atan2(c.y - y, c.x - x) || 0 };
+    s.spot = { x, y, a: plazaAngle(s.it.build, openFacing(w.map, x, y, Math.atan2(c.y - y, c.x - x) || 0)) };
     return;
   }
 }
 
 export function updateCityDressing(dt, w) {
-  if (!w || !w.map || w.paused || w.coopRole === 'client' || perfOff('levendig')) return; // ?perfoff=levendig: uit voor de A/B-meting
+  if (!w || !w.map || w.paused || perfOff('levendig')) return; // ?perfoff=levendig: uit voor de A/B-meting
   if ((scanT -= dt) > 0) return;
   scanT = SCAN_S;
   const p = hoofdspeler(w);
@@ -118,4 +146,4 @@ export function dressingSolids(out) {
   return out;
 }
 
-export const cityDressingDebug = () => [...items.values()].map((s) => ({ id: s.it.id, plek: s.it.plek, build: s.it.build, spot: s.spot ? [Math.round(s.spot.x), Math.round(s.spot.y)] : null, built: !!s.prop }));
+export const cityDressingDebug = () => [...items.values()].map((s) => ({ id: s.it.id, plek: s.it.plek, build: s.it.build, spot: s.spot ? [Math.round(s.spot.x), Math.round(s.spot.y), +(s.spot.a || 0).toFixed(2)] : null, built: !!s.prop }));

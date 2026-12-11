@@ -10,7 +10,7 @@
 //    (simload.js scaledTarget, cpuLevel van gfxprofile.js); dat blijft de aanroeper doen.
 //
 // Samen spelen: het verkeer is van de wereld van wie het spel opende; een gast ziet het via de snapshot.
-import { tijdFactor, streekVanProfiel } from './simlagen.js';
+import { tijdFactor, streekVanProfiel, autoStreekFactor } from './simlagen.js';
 import { perfOff } from './devflags.js'; // ?perfoff=levendig: het oude verkeer (uniform, het volle doel), voor de A/B-meting
 
 export const ROAD_CLASS_WEIGHT = { major: 4, normal: 1.6, minor: 0.6, service: 0.25 };
@@ -50,11 +50,13 @@ export function pickWeighted(weights, roll, total) {
   return n - 1;
 }
 
-// De factor op het oude autodoel: het uur van de streek, nooit boven 1, en minder in de binnenstad.
-export function carTargetFactor(hour, profileKey, wet = 0, inCentre = false) {
+// De factor op het oude autodoel: het uur van de streek, nooit boven 1, minder in de binnenstad en (G46) in een dorp of op het platteland
+// de dichtheid van simlagen.js. streek: die van de plek (streekat.js), anders die van het wijkprofiel.
+export function carTargetFactor(hour, profileKey, wet = 0, inCentre = false, streek = null) {
   if (perfOff('levendig')) return 1;
-  const f = Math.min(1, tijdFactor('auto', hour, streekVanProfiel(profileKey), wet) / 1.3 * 1.15);
-  return Math.max(0.15, f) * (inCentre ? CENTRE_CAR_FACTOR : 1);
+  const s = streek || streekVanProfiel(profileKey);
+  const f = Math.min(1, tijdFactor('auto', hour, s, wet) / 1.3 * 1.15);
+  return Math.max(0.15, f) * (inCentre ? CENTRE_CAR_FACTOR : 1) * autoStreekFactor(s);
 }
 // En op de fietsers: het uur, met een bodem voor de nacht.
 export function bikeTargetFactor(hour, profileKey, wet = 0) {
