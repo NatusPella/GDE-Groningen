@@ -257,7 +257,8 @@ export const ACHIEVEMENTS = [
 
   // #1460: Verhaal > Personages had geen doel; het ontmoeten (characters.js noteSpoken) telt de verzameling 'personages'
   { id: 'personages_half', cat: 'sociaal', title: 'Bekende gezichten', desc: `Ontmoet ${Math.ceil(PERSONAGES_TOTAL / 2)} mensen uit het verhaal`, set: 'personages', goal: Math.ceil(PERSONAGES_TOTAL / 2) },
-  // niet "alle": of elk van de 24 in één spel iets tegen je zegt, is nog niet nagelopen (Hilly, Hilje en Boer Roelf staan niet in script.json)
+  // niet "alle": Harm zegt nog nergens iets (scripts/personages_bereik_test.mjs; Hilly praat in M21, Roelf en Hilje in de carbid-intro). Als hij een
+  // ingesproken regel heeft, faalt die test en komt hier een prestatie voor alle personages bij.
   { id: 'personages_20', cat: 'sociaal', title: 'Half Grunn kent je', desc: 'Ontmoet 20 mensen uit het verhaal', set: 'personages', goal: Math.min(20, PERSONAGES_TOTAL) },
   { id: 'kusje_1', cat: 'sociaal', title: 'Moi schat', desc: 'Geef Tammo of Tessa een kusje', stat: 'kisses', goal: 1, hidden: true },
   { id: 'kusje_25', cat: 'sociaal', title: 'Tortelduifjes', desc: 'Geef 25 kusjes', stat: 'kisses', goal: 25, hidden: true },
