@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kruisingen langs een vaart of sloot liggen niet meer met een hoek in het water: bij het bouwen van de wereld wijkt de oever tot net buiten het kruisingsvlak, zodat de stoeprand op het droge ligt en een auto die de bocht afsnijdt niet boven het water komt. Samen spelen: de wereld is voor iedereen dezelfde.
+- Vanuit de heli of van ver lag een weiland soms kaal, met een rechte naad door het gras (bij Essen): waar een pad of sloot door een groot grasvlak liep, verdween een hele punt gras. Nu gaat alleen het stukje op het pad of in het water weg. Samen spelen: ieder ziet het in het eigen beeld.
+- Gebouwen in de verte zijn geen grijze blokken meer: ze hebben de kleuren van dichtbij, ook de platte daken, en lopen zonder kleursprong over in het gedetailleerde gebouw. Samen spelen: ieder ziet het in het eigen beeld.
+- De Sint-Jozefkathedraal en de Stadsschouwburg flikkeren niet meer: muren die dubbel op dezelfde plek stonden, zijn weg of staan een paar centimeter uit elkaar. Samen spelen: ieder ziet het in het eigen beeld.
 - Samen met de trein: rijden twee medespelers mee, dan staat de tweede in het gangpad van het rijtuig erachter, niet meer in de korte motorwagen tussen de rijtuigen. Een derde staat in hetzelfde gangpad als de eerste, een stuk verder. Samen spelen: wie het spel opende zet de figuren in de wagens; elke gast kijkt vanaf zijn eigen plek en ziet de anderen staan.
 - Samen met de trein: het vertrekbord van het perron ligt niet meer over je beeld als je bij een medespeler in de trein zit, ook niet met de camera van buiten ({C}). Samen spelen: geldt voor elke gast in de trein, zoals al voor de machinist.
 - Treinen: de trein die je zelf rijdt of waarin je meerijdt, is van buiten niet meer leeg achter de ramen. Je ziet banken, bagagerekken en het licht van de coupé, net als bij de andere treinen: dichtbij met meer, verder weg eenvoudiger. Samen spelen: elke speler ziet het in het eigen beeld, ook bij de trein van een medespeler.
