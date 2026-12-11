@@ -501,17 +501,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
-"Anita|De kat wil nergens in. Blijf bij hem staan tot de mand dicht is.": {
-"src": "anita/de_kat_wil_nergens_in_blijf_bij__92e13d56.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "De kat wil nergens in. Blijf bij hem staan tot de mand dicht is.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Anita|De kat wil nergens in. Wacht tot hij even stilzit, en dan het deurtje dicht.": {
 "src": "anita/de_kat_wil_nergens_in_wacht_tot__76eaea4c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -708,17 +697,6 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09"
-},
-"Anita|Drie vlaggen. Naar de poort, Berend wil binnenrijden.": {
-"src": "anita/drie_vlaggen_naar_de_poort_beren_a868d1cf.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Drie vlaggen. Naar de poort, Berend wil binnenrijden.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Anita|Drie zoutkuipen op de kwelder. Het water komt over een kleine vier minuten. Het licht van de kustwacht gaat heen en weer: bukken (Ctrl) als het komt.": {
 "src": "anita/drie_zoutkuipen_op_de_kwelder_he_0ba90726.mp3",
@@ -1112,17 +1090,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09"
 },
-"Anita|Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal.": {
-"src": "anita/het_leger_van_de_bisschop_komt_a_5c18047f.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Anita|Het logboek van 12 augustus. Blijf bij de server staan tot alles gelezen is.": {
 "src": "anita/het_logboek_van_12_augustus_blij_4d89f6cc.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -1274,17 +1241,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
-"Anita|Houd de snelheid erin. In de modder zakt hij weg als je stilstaat.": {
-"src": "anita/houd_de_snelheid_erin_in_de_modd_7c1d2904.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Houd de snelheid erin. In de modder zakt hij weg als je stilstaat.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Anita|Houd ook de tweede deur. Daarna de derde.": {
 "src": "anita/houd_ook_de_tweede_deur_daarna_d_a921c676.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -1371,17 +1327,6 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09"
-},
-"Anita|In de kooi van de kraan. Lammert belt: de bewaker kijkt bij het tweede piepje omhoog. Niet bewegen.": {
-"src": "anita/in_de_kooi_van_de_kraan_lammert__2c8123c9.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "In de kooi van de kraan. Lammert belt: de bewaker kijkt bij het tweede piepje omhoog. Niet bewegen.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Anita|Instappen bij Dijkstra. Spatie omhoog, W vooruit, A/D draaien. Dijkstra vliegt de lange stukken, jij houdt de heli stil naast de mand.": {
 "src": "anita/instappen_bij_dijkstra_spatie_om_101e075b.mp3",
@@ -1553,17 +1498,6 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09"
-},
-"Anita|Klaar. Terug naar de kade, voor het schip vertrekt.": {
-"src": "anita/klaar_terug_naar_de_kade_voor_he_52a29308.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Klaar. Terug naar de kade, voor het schip vertrekt.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Anita|Klaas zit bovenin en kijkt de andere kant op. Instappen, Tammo stuurt.": {
 "src": "anita/klaas_zit_bovenin_en_kijkt_de_an_dc509023.mp3",
@@ -1771,17 +1705,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Anita|Nait nou, die meeuw kiekt mit!": {
-"src": "anita/nait_nou_die_meeuw_kiekt_mit_3b702270.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Nait nou, die meeuw kiekt mit!",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-15"
-},
 "Anita|Nee, die klikte niet. Voel maar.": {
 "src": "anita/nee_die_klikte_niet_voel_maar_f06c94ea.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -1846,17 +1769,6 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
-},
-"Anita|Nog vol van de vorige eierbal. Even laten zakken": {
-"src": "anita/nog_vol_van_de_vorige_eierbal_ev_ff8c1fa7.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Nog vol van de vorige eierbal. Even laten zakken",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-15"
 },
 "Anita|Nu eieren. De kippen bij Berts duiventil leggen de beste van Grunn.": {
 "src": "anita/nu_eieren_de_kippen_bij_berts_du_c2a84375.mp3",
@@ -1966,17 +1878,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-15"
 },
-"Anita|Papieren eruit, papieren erin. Even rustig staan.": {
-"src": "anita/papieren_eruit_papieren_erin_eve_b9751011.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Papieren eruit, papieren erin. Even rustig staan.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Anita|Pasje binnen. Vlugge vingers, zeg.": {
 "src": "anita/pasje_binnen_vlugge_vingers_zeg_3cfc9b22.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -2007,17 +1908,6 @@
 "voice": "Callirrhoe",
 "input": "Piep! Die laser zag je. Terug naar het begin.",
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-15"
-},
-"Anita|Plons! Duiven kinnen nait zwemmen.": {
-"src": "anita/plons_duiven_kinnen_nait_zwemmen_eb5f019c.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Plons! Duiven kinnen nait zwemmen.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-15"
 },
@@ -2291,17 +2181,6 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09"
-},
-"Anita|Van boven zag je hem: de blauwe, naast de rode. Container 4471.": {
-"src": "anita/van_boven_zag_je_hem_de_blauwe_n_ff7df391.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Van boven zag je hem: de blauwe, naast de rode. Container 4471.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Anita|Varen! De Diepenring op, daar komt het skûtsje langs.": {
 "src": "anita/varen_de_diepenring_op_daar_komt_44fbd0d6.mp3",
@@ -3026,17 +2905,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
-"Tammo|De kat wil nergens in. Blijf bij hem staan tot de mand dicht is.": {
-"src": "tammo/de_kat_wil_nergens_in_blijf_bij__68e4842a.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "De kat wil nargens in. Blief bie hom stoan tot de mand dicht is.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Tammo|De kat wil nergens in. Wacht tot hij even stilzit, en dan het deurtje dicht.": {
 "src": "tammo/de_kat_wil_nergens_in_wacht_tot__ff6cf3bc.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -3223,17 +3091,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
-},
-"Tammo|Drie vlaggen. Naar de poort, Berend wil binnenrijden.": {
-"src": "tammo/drie_vlaggen_naar_de_poort_beren_1a9344a6.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "Drij vlaggen. Noar de poort, Berend wil binnenrieden.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Tammo|Drie zoutkuipen op de kwelder. Het water komt over een kleine vier minuten. Het licht van de kustwacht gaat heen en weer: bukken (Ctrl) als het komt.": {
 "src": "tammo/drie_zoutkuipen_op_de_kwelder_he_0a279425.mp3",
@@ -3614,17 +3471,6 @@
 "date": "2026-12-09",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
-"Tammo|Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal.": {
-"src": "tammo/het_leger_van_de_bisschop_komt_a_3df1c6c4.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "t Leger van de bisschop komt aan de aander kant. Ren noar de noordwal.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: kort, alert, tegen de ander naast je.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Tammo|Het logboek van 12 augustus. Blijf bij de server staan tot alles gelezen is.": {
 "src": "tammo/het_logboek_van_12_augustus_blij_86b32ed7.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -3774,17 +3620,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
-"Tammo|Houd de snelheid erin. In de modder zakt hij weg als je stilstaat.": {
-"src": "tammo/houd_de_snelheid_erin_in_de_modd_37cff950.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "Hol de snelheid der in. In de modder zakt hai weg as je stilstait.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: kort, alert, tegen de ander naast je.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Tammo|Houd ook de tweede deur. Daarna de derde.": {
 "src": "tammo/houd_ook_de_tweede_deur_daarna_d_c0796402.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -3867,17 +3702,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
-},
-"Tammo|In de kooi van de kraan. Lammert belt: de bewaker kijkt bij het tweede piepje omhoog. Niet bewegen.": {
-"src": "tammo/in_de_kooi_van_de_kraan_lammert__1683774a.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "In de kooi van de kraan. Lammert belt: de bewaker kikt bie t twijde piepje omhoog. Nait bewegen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Tammo|Instappen bij Dijkstra. Spatie omhoog, W vooruit, A/D draaien. Dijkstra vliegt de lange stukken, jij houdt de heli stil naast de mand.": {
 "src": "tammo/instappen_bij_dijkstra_spatie_om_64a6e3c8.mp3",
@@ -4049,17 +3873,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
-},
-"Tammo|Klaar. Terug naar de kade, voor het schip vertrekt.": {
-"src": "tammo/klaar_terug_naar_de_kade_voor_he_0e3246ab.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "Kloar. Weer noar de kade, veur t schip vertrekt.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Tammo|Kwart voor drie. De limo rijdt naar de notaris: zet de wagen dwars in de straat, voor drie uur.": {
 "src": "tammo/kwart_voor_drie_de_limo_rijdt_na_964ada11.mp3",
@@ -4249,16 +4062,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Tammo|Nait nou, die meeuw kiekt mit!": {
-"src": "tammo/nait_nou_die_meeuw_kiekt_mit_7647bcda.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
-"voice": "Orus",
-"input": "Nait nou, die meeuw kiekt mit!",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
-},
 "Tammo|Nee, die klikte niet. Voel maar.": {
 "src": "tammo/nee_die_klikte_niet_voel_maar_ee079d67.mp3",
 "model": "google/gemini-3.8-flash-tts",
@@ -4321,16 +4124,6 @@
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
-},
-"Tammo|Nog vol van de vorige eierbal. Even laten zakken": {
-"src": "tammo/nog_vol_van_de_vorige_eierbal_ev_4becc89a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
-"voice": "Orus",
-"input": "Nog vol van de vorige eierbal. Eefkes loaten zakken",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
 },
 "Tammo|Nu eieren. De kippen bij Berts duiventil leggen de beste van Grunn.": {
 "src": "tammo/nu_eieren_de_kippen_bij_berts_du_5469f8d8.mp3",
@@ -4437,17 +4230,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Tammo|Papieren eruit, papieren erin. Even rustig staan.": {
-"src": "tammo/papieren_eruit_papieren_erin_eve_b99da06f.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "Papieren der oet, papieren der in. Eefkes rustig stoan.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
-},
 "Tammo|Pasje binnen. Vlugge vingers, zeg.": {
 "src": "tammo/pasje_binnen_vlugge_vingers_zeg_febbe053.mp3",
 "model": "google/gemini-3.8-flash-tts",
@@ -4474,16 +4256,6 @@
 "lang": "gro",
 "voice": "Orus",
 "input": "Piep! Dij laser zag die. Terug noar t begin.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
-},
-"Tammo|Plons! Duiven kinnen nait zwemmen.": {
-"src": "tammo/plons_duiven_kinnen_nait_zwemmen_ae326d5e.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
-"voice": "Orus",
-"input": "Plons! Duiven kinnen nait zwemmen.",
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
@@ -4762,17 +4534,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-09",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
-},
-"Tammo|Van boven zag je hem: de blauwe, naast de rode. Container 4471.": {
-"src": "tammo/van_boven_zag_je_hem_de_blauwe_n_f4086149.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "gro",
-"voice": "Orus",
-"input": "Van boven zag je hom: de blauwe, noast de roade. Container 4471.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, adviserend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-21"
 },
 "Tammo|Varen! De Diepenring op, daar komt het skûtsje langs.": {
 "src": "tammo/varen_de_diepenring_op_daar_komt_b2fe627f.mp3",

@@ -80,5 +80,42 @@ t('#924 code: de runtime-lookups lezen de bank waar de opname staat', () => {
   assert.match(game('storytext.js'), /manifests\[l\.rec\]/);
 });
 
+{
+  // Bron: atc.js en radio.js (radioLine) vragen lineVoiceFor; die las alleen 'lines', dus 515 opnames zwegen.
+  const lv = game('linevoice.js');
+  t('#1071 code: atc en radio staan achter lines in lineVoiceFor', () => {
+    assert.match(lv, /export const EXTRA_LINE_BANKS = \['atc', 'radio'\]/);
+    assert.match(lv, /for \(const \[d, b\] of extraBanks\)/);
+    assert.match(game('atc.js'), /lineVoiceFor\(l\.speaker, l\.text\)/);
+    assert.match(game('radio.js'), /voice: \(\) => lineVoiceFor\(speaker, text\)/);
+  });
+  const extraSrc = (dir, src) => (src.startsWith(dir + '/') ? src.slice(dir.length + 1) : src);
+  const bank = (d) => json(`game/audio/voicelines/${d}/manifest.json`);
+  const banks = { atc: bank('atc'), radio: bank('radio') };
+  const resolve = (speaker, text) => {
+    const k = speaker + '|' + text;
+    if (manifests.lines[k]) return path.join(ROOT, 'game/audio/voicelines/lines', manifests.lines[k].src);
+    for (const d of ['atc', 'radio']) if (banks[d][k]) return path.join(ROOT, 'game/audio/voicelines', d, extraSrc(d, banks[d][k].src));
+    return null;
+  };
+  t('#1071 data: elke regel in atc en radio wijst naar een bestaand bestand', () => {
+    const kapot = [];
+    for (const d of ['atc', 'radio']) for (const [k, v] of Object.entries(banks[d])) {
+      if (!fs.existsSync(path.join(ROOT, 'game/audio/voicelines', d, extraSrc(d, v.src)))) kapot.push(`${d}: ${k}`);
+    }
+    assert.deepEqual(kapot, []);
+    assert.ok(Object.keys(banks.atc).length >= 150 && Object.keys(banks.radio).length >= 350, 'beide banken zijn gevuld');
+  });
+  const { ATC_LINES } = await import('../game/js/atcdata.js');
+  const { SPOTS } = await import('../game/js/radiospotsdata.js');
+  t('#1071 data: de torenregels en de radiospots die het spel zegt, hebben een opname', () => {
+    const atcStil = ATC_LINES.filter((l) => !resolve(l.speaker, l.text));
+    const spotStil = SPOTS.filter((s) => !resolve(s.voice, s.text));
+    // 11-12: 1 van de 156 torenregels is nooit ingesproken (TTS ATC: 155 van 156); geen spot zonder stem
+    assert.ok(atcStil.length <= 1, `${atcStil.length} torenregels zonder opname: ${atcStil.map((l) => l.id).join(', ')}`);
+    assert.deepEqual(spotStil.map((s) => s.id), []);
+  });
+}
+
 console.log(bad ? `voice_lookup_audit_test: ${n - bad}/${n} ok` : `voice_lookup_audit_test: ${n}/${n} ok`);
 process.exitCode = bad ? 1 : 0;

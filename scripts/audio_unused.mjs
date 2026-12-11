@@ -12,6 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { collect, manifest, REPO } from './voicelines_collect.mjs';
 import { BANTER, REACTIONS, SPEAKERS } from '../game/js/banterlines.js';
+import { dropMembers } from './lib/jsonmembers.mjs';
 
 const del = process.argv.includes('--delete');
 const voicelinesOnly = process.argv.includes('--voicelines-only');
@@ -72,6 +73,22 @@ for (const k of arr('SIKKOM_AUDIO_KEYS')) for (const v of [0, 1]) fixed.add(`nie
 const npcN = +audioJs.match(/NPC_PHRASE_AUDIO = Array\.from\(\{ length: (\d+) \}/)[1];
 for (let i = 0; i < npcN; i++) for (const v of [0, 1, 2]) fixed.add(`npc/phrase_${i}_v${v}.ogg`);
 for (const t of JSON.parse(fs.readFileSync(path.join(AUDIO, 'gmusic', 'manifest.json'), 'utf8')).tracks) fixed.add('gmusic/' + (typeof t === 'string' ? t : t.file));
+// Banks this scan does not judge (#1071): atc and radio (lineVoiceFor reads them after 'lines'), and any map
+// with its own manifest.json the collector does not know (dayroutine, loopbaan: recorded, shown as text for
+// now). Their clips are never deleted here; a src may carry the bank name in front ("atc/x.mp3").
+const FOREIGN_BANKS = fs.readdirSync(VL, { withFileTypes: true })
+  .filter((e) => e.isDirectory() && !MANIFESTS.includes(e.name) && fs.existsSync(path.join(VL, e.name, 'manifest.json')))
+  .map((e) => e.name);
+const foreignCount = {};
+for (const d of FOREIGN_BANKS) {
+  const m = JSON.parse(fs.readFileSync(path.join(VL, d, 'manifest.json'), 'utf8'));
+  for (const v of Object.values(m)) {
+    if (!v || typeof v.src !== 'string') continue;
+    const s = v.src.startsWith(d + '/') ? v.src.slice(d.length + 1) : v.src;
+    fixed.add(`voicelines/${d}/${s}`);
+    foreignCount[d] = (foreignCount[d] || 0) + 1;
+  }
+}
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const unusedFiles = [];
@@ -90,32 +107,32 @@ for (const e of unusedEntries) byM[e.m] = (byM[e.m] || 0) + 1;
 console.log('Unused manifest entries:', unusedEntries.length, JSON.stringify(byM));
 console.log('Kept (text still in code, not in the collector):', keptByText.length);
 for (const e of keptByText) console.log(`  [${e.m}] ${e.k}`);
+console.log('Not judged (own bank, kept):', JSON.stringify(foreignCount));
 console.log(`Unused files: ${unusedFiles.length} (${(size / 1048576).toFixed(1)} MB)`);
 if (process.argv.includes('-v')) {
   for (const e of unusedEntries) console.log(`  entry [${e.m}] ${e.k}`);
   for (const f of unusedFiles) console.log(`  file ${path.relative(REPO, f)}`);
 }
 
-// The generators write Python json.dump(indent=0): no indentation, floats keep their .0
-const fmt = (o) => JSON.stringify(o, null, 1).replace(/^ +/gm, '').replace(/^("dur": -?\d+)(,?)$/gm, '$1.0$2');
-
 if (del) {
+  // Every manifest is cut in memory first (scripts/lib/jsonmembers.mjs keeps the layout of the rest, #1071),
+  // then written: one that does not come out exactly right stops the run before anything changes.
+  const writes = [];
   for (const m of MANIFESTS) {
     const gone = unusedEntries.filter((e) => e.m === m).map((e) => e.k);
     if (!gone.length) continue;
     for (const name of ['manifest.json', 'tts.json']) {
       const p = path.join(VL, m, name);
       if (!fs.existsSync(p)) continue;
-      // a CRLF working tree (autocrlf) has the same layout: compare on LF, write back in the file's own EOL
+      // a CRLF working tree (autocrlf): cut on LF, write back in the file's own EOL
       const rawFile = fs.readFileSync(p, 'utf8');
       const crlf = rawFile.includes('\r\n');
-      const raw = rawFile.replace(/\r\n/g, '\n');
-      const o = JSON.parse(raw);
-      if (fmt(o) !== raw) throw new Error(`${p}: layout not reproducible, not touching it`);
-      for (const k of gone) delete o[k];
-      fs.writeFileSync(p, crlf ? fmt(o).replace(/\n/g, '\r\n') : fmt(o));
+      const out = dropMembers(rawFile.replace(/\r\n/g, '\n'), gone);
+      if (out == null) throw new Error(`${p}: entries could not be cut cleanly, nothing written`);
+      writes.push([p, crlf ? out.replace(/\n/g, '\r\n') : out]);
     }
   }
+  for (const [p, out] of writes) fs.writeFileSync(p, out);
   for (const f of unusedFiles) {
     if (voicelinesOnly && !path.relative(AUDIO, f).split(path.sep).join('/').startsWith('voicelines/')) continue;
     fs.unlinkSync(f);
