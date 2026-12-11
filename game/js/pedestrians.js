@@ -30,6 +30,9 @@ import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
 import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots } from './pedroutes.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
+import { venueTargets, groupSize, VENUE_MAX_M } from './venuelife.js'; // G44: volk bij open kroegen, snackbars en kerken
+import { zakenBinnen } from './horecazaken.js';
+import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 import { carStartle, STARTLE, STARTLE_LINES } from './trafficreact.js';
 import { reportCrime } from './crime.js';
 import { npcBudget, bystanderReaction } from './wantedlevels.js';
@@ -994,8 +997,49 @@ const POP_DAY = 36;
 const POP_NIGHT_OUT = 20;
 const POP_NIGHT_CENTRE = 30;
 const NIGHTLIFE_EXTRA = 18;
+const VENUE_PEDS_MAX = 14; // G44: zoveel mensen hooguit bij kroegen, snackbars en kerken rond de speler (bij volle fps)
 const rclock = { hour: 14, weekday: 3, wet: 0 };
 let popTimer = 0;
+
+// Volk bij open zaken (G44, #1499, venuelife.js): 's avonds groepjes voor de kroegen (overal, ook in de dorpen), na sluitingstijd een rij
+// bij de snackbar en overdag een paar mensen bij de open kerk (zondagochtend na de dienst meer). Een groepje staat er 2 tot 4 minuten.
+// 's Nachts zijn het uitgaansmensen (nightlife: buiten het wandelaarsbudget, met een eigen plafond via scaledTarget, dus minder bij lage
+// fps); overdag tellen ze als staand groepje mee in het gewone aantal wandelaars (dayGroup). Samen spelen: van de wereld van de gastheer.
+const CHURCHES = HERKENNINGSPUNTEN.filter((p) => p.soort === 'church'); // geen kapellen: daar zijn ook rouwkapellen bij
+const venueBuf = [];
+function venueCandidates(x, y) {
+  const out = zakenBinnen(x, y, VENUE_MAX_M, venueBuf).filter((z) => z.soort === 'cafe' || z.soort === 'snack');
+  for (const c of CHURCHES) if (Math.abs(c.x - x) < VENUE_MAX_M && Math.abs(c.y - y) < VENUE_MAX_M) out.push({ x: c.x, y: c.y, soort: 'kerk' });
+  return out;
+}
+function spawnVenueGroup(world, night) {
+  const { map } = world;
+  const player = hoofdspeler(world);
+  const targets = venueTargets(venueCandidates(player.x, player.y), player, rclock.hour, rclock.weekday, rclock.wet);
+  for (const t of targets) {
+    // niet twee groepjes voor dezelfde deur
+    if (world.pedestrians.some((p) => p.venueGroup && dist(p.x, p.y, t.c.x, t.c.y) < 16)) continue;
+    const kerk = t.c.soort === 'kerk';
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const a = Math.random() * Math.PI * 2, r = kerk ? 9 + Math.random() * 12 : 3 + Math.random() * 9;
+      const cx = t.c.x + Math.cos(a) * r, cy = t.c.y + Math.sin(a) * r;
+      if (isInsideBuilding(map, cx, cy) || isInWater(map, cx, cy) || isOnRoad(map, cx, cy, 0.5)) continue;
+      if (!isSpawnHidden(world, cx, cy)) continue;
+      const n = groupSize(t.crowd, Math.random());
+      const until = world.time + 120 + Math.random() * 120;
+      for (let k = 0; k < n; k++) {
+        const ang = (k / n) * Math.PI * 2;
+        const ped = new Pedestrian(cx + Math.cos(ang) * 0.8, cy + Math.sin(ang) * 0.8, ang + Math.PI);
+        ped.anchor = { x: cx, y: cy, r: 2.2 };
+        ped.venueGroup = until;
+        if (night) ped.nightlife = true; else ped.dayGroup = until;
+        world.pedestrians.push(ped);
+      }
+      return n;
+    }
+  }
+  return 0;
+}
 
 function hotspotNear(x, y) {
   return NIGHT_HOTSPOTS.find((h) => dist(x, y, h.x, h.y) < h.r + 60) || null;
@@ -1096,9 +1140,11 @@ function managePopulation(world, focus = null, n = 1) {
   const night = dayState(world).isNight;
   const inCentre = dist(player.x, player.y, CITY_CENTRE.x, CITY_CENTRE.y) < CITY_CENTRE.r;
   const hot = night && hotspotNear(player.x, player.y);
-  let walkers = 0, nightlife = 0, dayGroup = 0;
+  let walkers = 0, nightlife = 0, dayGroup = 0, venuePeds = 0;
   for (const p of world.pedestrians) {
     if (p.dayGroup && (world.time > p.dayGroup || night)) { p.dayGroup = 0; p.anchor = null; }   // het groepje gaat uiteen
+    if (p.venueGroup && (world.time > p.venueGroup || !p.anchor)) { p.venueGroup = 0; p.anchor = null; if (p.nightlife) p.nightlife = false; } // G44: het groepje bij de zaak gaat verder
+    if (p.venueGroup) venuePeds++;
     if (p.isCop || p.scene || p.state === 'dead') continue;
     if (dist(p.x, p.y, player.x, player.y) > 150) continue;
     if (p.nightlife) nightlife++;
@@ -1137,6 +1183,8 @@ function managePopulation(world, focus = null, n = 1) {
   if (hot && nightlife < Math.round(NIGHTLIFE_EXTRA * Math.max(0.3, nightlifeScale(rclock.hour, rclock.weekday)))) spawnNightGroup(world);
   // staande groepjes overdag, een deel van de wandelaars (dailyrhythm.js dayGroupShare)
   if (!night && dayGroup + 2 <= Math.round(desired * dayGroupShare(rclock.hour, rclock.weekday, rclock.wet))) spawnDayGroup(world);
+  // G44: volk bij open zaken, met een eigen plafond dat bij lage fps meeschaalt (scaledTarget); overdag binnen het wandelaarsbudget
+  else if (venuePeds + 2 <= Math.round(aandeel(n) * scaledTarget(VENUE_PEDS_MAX)) && (night || walkers < desired + 2)) spawnVenueGroup(world, night);
   if (world.eventsNow && world.eventsNow.length) {
     let inEvent = 0;
     for (const p of world.pedestrians) if (p.eventCrowd && p.state !== 'dead') inEvent++;
