@@ -41,3 +41,14 @@ export function omverEuro(stand, kind, now) {
   stand.lijst.push([now, bedrag]);
   return bedrag;
 }
+
+// Samen spelen (G14, #1460; geld per speler, #429): wat een gast met zijn voertuig omver rijdt, is zijn geld, met zijn eigen plafond
+// per venster. De gastheer telt het (het voertuig rijdt in zijn simulatie) en stuurt het bedrag; de gast boekt het in zijn eigen geld.
+export const OMVER_MAX_STUK = Math.max(...Object.values(OMVER_EURO));
+export function omverStandVan(standen, slot) {
+  if (!standen.has(slot)) standen.set(slot, nieuweOmverStand());
+  return standen.get(slot);
+}
+// Wat de gast van een bericht aanneemt: een heel bedrag van hooguit één ding (een kapot of vreemd bericht levert niets op).
+export const omverGastGeld = (geld) => (Number.isInteger(geld) && geld >= 1 && geld <= OMVER_MAX_STUK ? geld : 0);
+export const OMVER_GAST_TEKST = (e) => `+€${e} omver`;

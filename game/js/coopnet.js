@@ -53,6 +53,7 @@ import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted } from './coopgezocht.js';
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { bustFineIn } from './economy.js'; import { noteMoney } from './finance.js';
+import { gastFlitsBoete, FLITS_TEKST } from './flitspaalrules.js'; import { omverGastGeld, OMVER_GAST_TEKST } from './omverrules.js'; import { beleidBoetekorting } from './beleidswinkel.js'; // flitspaal en omverrijden per speler (G14, #429)
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js'; // beloningen per gebeurtenis, één keer toegekend (#448)
 import { bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js'; // #685: de groepsbonus zichtbaar splitsen in de beloning
 import { samenWaarschuwing } from './coopstatus.js'; // wat nog niet samen werkt: een melding voor de gast
@@ -285,7 +286,7 @@ function endCoop(world) {
   world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
-  world.coopMeld = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; // (#291, #434)
+  world.coopMeld = null; world.coopFlits = null; world.coopOmver = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; // (#291, #434)
   world.coopTreinMeld = null; world.coopTrein = null; world.coopTreinDeur = false; world.coopTreinWaak = false; world.coopTreinWalk = null; world.coopTreinWalkMeld = null; // de treinpassagier-haak, -stand, de deuren/waak en de looppositie van de conducteur horen bij de sessie (#492)
   world.coopVraag = null; world.coopStem = null; world.coopStemBeantwoord = null; world.coopKeuze = null; world.coopMoeilijkheidVoorstel = null; world.coopVerzoek = null; world.coopCheatsOk = false; // gezamenlijke keuzes (#452, #686, #1169)
   world.coopBezit = null; world.coopBezitVraag = null; // eigen voertuigen meenemen en delen (#449)
@@ -417,6 +418,8 @@ export function startHost(world, info, opts = {}) {
   world.coopRoster = lijst(hub.roster);
   world.coopUitslag = (ok, label, reden, loon, gestopt, id) => uitslagMelden(world, ok, label, reden, loon, gestopt, id || (world.mission && world.mission.id) || null); // gelukt, mislukt of gestopt, per groep (#371, #390, #452)
   world.coopDeel = (bedrag, info) => deelMetGasten(world, bedrag, info); // missies, bijbanen en prijzen: elke meespelende gast krijgt het volle bedrag (#365, #452)
+  world.coopFlits = (slot, ev) => hub.announce({ k: 'flits', w: ev && ev.soort === 'waarschuwing' ? 1 : 0, kmh: ev.kmh | 0, lim: ev.lim | 0 }, slot); // G14: de flitspaal zag een gast (flitspaalrules.js flitsGastenTik); hij betaalt zelf
+  world.coopOmver = (slot, geld) => hub.announce({ k: 'omver', geld: geld | 0 }, slot); // G14: een gast reed straatmeubilair om (omverrijden.js): zijn geld
   world.coopOpenLoon = (slot, geld, xp) => meldOpenLoon(world, slot, geld, xp); // wat een gast op de akker reed en nog niet kreeg (G11): bij wegvallen van de host boekt hij het zelf
   world.coopBijbaanStart = (id, label, starter, owner) => bijbaanStart(world, id, label, starter, owner); // een bijbaan met samen-regels: uitnodiging, doel en volledige beloning voor elke meespeler (#452, coopbijbaan.js); owner = de speler van wie de baan is (#492)
   world.coopBijbaanBeloning = (id, basis, vak, xp, ronde, owner, slots) => bijbaanBeloning(world, id, basis, vak, xp, ronde, owner, slots); // slots: wie aan boord zat (bus, lijn; S4b)
@@ -1711,6 +1714,27 @@ export function handleEvent(world, body, van = 0) {
       noteMoney('Boetes');
       world.money = Math.max(0, (world.money || 0) - boete);
       if (world.addMessage) world.addMessage(`Gepakt door de politie. Boete: €${boete.toLocaleString('nl-NL')}.`, 5);
+      return true;
+    }
+    case 'flits': { // G14 (#429): de flitspaal van de gastheer zag jou: een waarschuwing, of een boete uit je eigen geld
+      if (!n || n.role !== 'client') return false;
+      const uit = gastFlitsBoete({ soort: body.w === 1 ? 'waarschuwing' : 'boete', kmh: Number(body.kmh), lim: Number(body.lim), money: world.money || 0, korting: beleidBoetekorting() });
+      if (!uit) return false;
+      if (uit.waarschuwing) { if (world.addMessage) world.addMessage(FLITS_TEKST.waarschuwing(body.kmh, body.lim), 4); return true; }
+      if (!(uit.fine > 0)) return true; // geen geld: geen boete van €0 op het scherm (zoals bij de gastheer)
+      noteMoney('Boetes');
+      world.money = Math.max(0, (world.money || 0) - uit.fine);
+      if (world.addMessage) world.addMessage(FLITS_TEKST.boete(`€${uit.fine.toLocaleString('nl-NL')}`, body.kmh, body.lim), 4);
+      return true;
+    }
+    case 'omver': { // G14 (#429): je reed met je voertuig iets omver in het spel van de gastheer: een paar euro, in je eigen geld
+      if (!n || n.role !== 'client') return false;
+      const geld = omverGastGeld(body.geld);
+      if (!geld) return false;
+      noteMoney('Rijden');
+      world.money = (world.money || 0) + geld;
+      world.coopVerdiend = (world.coopVerdiend || 0) + geld; // savegame.js zet dit in de eigen save van de gast
+      if (world.addMessage) world.addMessage(OMVER_GAST_TEKST(geld), 2);
       return true;
     }
     case 'raak': { // #1290: jouw kogel raakte iets bij de gastheer: de streepjes op die plek, alleen op jouw scherm
