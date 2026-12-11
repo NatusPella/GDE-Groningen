@@ -87,8 +87,6 @@ export const ECHOES = [
 export const FAME_LINES = ['Hé, dat is {naam}!', 'Kijk, {naam}! Die ken ik van de radio.', '{naam}! Mag ik op de foto?', 'Ben jij niet {naam}? Ik zei het toch!'];
 export const FAME_MIN = 3; // zoveel echo's voor de stad je gezicht kent
 
-const BY_ID = new Map(ECHOES.map((e) => [e.id, e]));
-export const echoById = (id) => BY_ID.get(id) || null;
 
 // Geldt deze echo nu? ctx zoals citystate.voorwaardeKlaar: { stapId (de huidige verhaalstap), niveaus: { vak: niveau } }, of met
 // `done` (een Set met de gedane stappen, story.js getStorySteps): dan telt een stap als hij gedaan is. Dat is robuuster dan de huidige
@@ -108,12 +106,12 @@ export const activeEchoes = (ctx) => ORDERED.filter((e) => echoActive(e, ctx));
 // --- herkenning op straat ----------------------------------------------------------------------------------------------------------
 export const RECOG_SCAN_S = 1;        // hoe vaak de glue kijkt (echte seconden)
 export const RECOG_GAP_S = 50;        // nooit vaker dan eens per zoveel seconden: herkend worden is leuk, geen koor
-export const RECOG_MIN_DIST = 2.5;    // m
+const RECOG_MIN_DIST = 2.5;    // m
 export const RECOG_MAX_DIST = 13;     // m: roepen mag van een afstandje
-export const RECOG_MAX_SPEED = 7;     // m/s: te voet, op de fiets of stapvoets; wie scheurt wordt niet herkend
+const RECOG_MAX_SPEED = 7;     // m/s: te voet, op de fiets of stapvoets; wie scheurt wordt niet herkend
 export const RECOG_PED_COOLDOWN_S = 300;
 export const RECOG_SHOW_S = 3.4;      // zo lang staat de bel
-export const RECOG_RECENT = 6;        // zoveel laatste regels komen niet terug
+const RECOG_RECENT = 6;        // zoveel laatste regels komen niet terug
 
 export function makeRecogState() { return { lastAt: -1e9, recent: [] }; }
 

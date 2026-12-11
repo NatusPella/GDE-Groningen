@@ -13,7 +13,7 @@
 import { tijdFactor, streekVanProfiel } from './simlagen.js';
 
 export const ROAD_CLASS_WEIGHT = { major: 4, normal: 1.6, minor: 0.6, service: 0.25 };
-export const CENTRE_STREET_WEIGHT = 0.5;   // een gewone straat in de binnenstad: de helft (de ring rond het centrum houdt zijn gewicht)
+const CENTRE_STREET_WEIGHT = 0.5;   // een gewone straat in de binnenstad: de helft (de ring rond het centrum houdt zijn gewicht)
 export const CENTRE_CAR_FACTOR = 0.6;      // minder auto's in de binnenstad
 export const CENTRE_BIKE_EXTRA = 14;       // en meer fietsers (was 8)
 export const NIGHT_BIKE_FLOOR = 0.35;      // 's nachts fietst er altijd nog wat (de kroeg uit, naar huis)
@@ -25,7 +25,7 @@ export function roadLength(r) {
   let L = 0;
   const p = r && r.pts;
   if (Array.isArray(p)) for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-  if (r && typeof r === 'object') { try { r._len = L; } catch (e) { /* een bevroren weg: niet bewaren */ } }
+  if (r && typeof r === 'object' && Object.isExtensible(r)) r._len = L; // een bevroren weg: niet bewaren
   return L;
 }
 

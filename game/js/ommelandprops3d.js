@@ -714,7 +714,7 @@ Object.assign(BUILD, TOWN_BUILD);
 // (stadsplan.js kiest ze niet); het bord, de bank en de bloembak van de dressing zijn de gewone stad_bord, stad_bank en stad_bloembak.
 const DRESSING_BUILD = {
   stad_poster(k, o, def) {
-    k.sign(0, 0, [def.name || 'Poster', def.sub || ''], { w: 1.2, h: 1.6, y: 1.5, ry: Math.PI / 2, style: { bg: '#f2c230', fg: '#1b2a44', border: '#c8202a', big: 0.16, small: 0.12 } });
+    k.sign(0, 0, [def.name || 'Poster', def.sub || ''], { w: 1.2, h: 1.6, y: 1.5, ry: Math.PI / 2, style: { big: 0.16, small: 0.12 } });
     k.solid(0, 0, 0.4);
   },
   stad_kraam(k, o, def) {
@@ -723,7 +723,7 @@ const DRESSING_BUILD = {
     for (let i = 0; i < 3; i++) k.box(0.6, 1.0, -0.8 + i * 0.8, 0.6, 0.24, 0.6, [0xd98a2a, 0xe8d8a0, 0x3a7a3a][i]);
     for (const z of [-1.2, 1.2]) for (const x of [0.15, 1.05]) k.post(x, z, 2.2, WOOD, 0.04);
     for (let i = 0; i < 5; i++) k.box(0.6, 2.25, -1.2 + i * 0.6, 1.3, 0.05, 0.6, i % 2 ? WHITE : RED, 0, 0, -0.12);
-    k.sign(-0.3, 0, [def.name || 'Kraam', def.sub || ''], { w: 1.7, h: 0.6, y: 1.45, ry: Math.PI / 2, posts: false, style: { bg: '#f4f1e6', fg: '#1b2a44', border: '#c8202a', big: 0.26, small: 0.18 } });
+    k.sign(-0.3, 0, [def.name || 'Kraam', def.sub || ''], { w: 1.7, h: 0.6, y: 1.45, ry: Math.PI / 2, posts: false, style: { big: 0.26, small: 0.18 } });
     k.person('geesje', 1.5, 0.2, Math.PI);
     k.solid(0.6, 0, 1.3);
   },
@@ -735,7 +735,7 @@ const DRESSING_BUILD = {
     }
     for (const z of [-3, 3]) k.post(0.8, z, 2.8, WHITE, 0.04);
     for (let i = 0; i < 9; i++) k.box(0.8, 2.55 - Math.sin((i / 8) * Math.PI) * 0.35, -2.8 + i * 0.7, 0.03, 0.3, 0.3, [RED, WHITE, 0x1d4f9c][i % 3]);
-    k.sign(-0.8, 0, [def.name || 'Buurtfeest', def.sub || ''], { w: 1.6, h: 0.7, y: 1.4, ry: Math.PI / 2, style: { bg: '#f4f1e6', fg: '#1b2a44', border: '#1d4f9c', big: 0.26, small: 0.18 } });
+    k.sign(-0.8, 0, [def.name || 'Buurtfeest', def.sub || ''], { w: 1.6, h: 0.7, y: 1.4, ry: Math.PI / 2, style: { big: 0.26, small: 0.18 } });
     k.person('oma', 1.9, -1.4, Math.PI);
     k.person('menno', 1.9, 1.5, Math.PI * 1.1);
     k.person('tineke', -0.1, 2.2, 0.2);

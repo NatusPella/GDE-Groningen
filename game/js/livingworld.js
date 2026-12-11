@@ -163,5 +163,3 @@ export function updateLivingWorld(dt, w) {
   if (guest) guestRecognize(w, pl, now); else hostRecognize(w, pl, now);
 }
 
-// voor tests en de debugconsole
-export const livingWorldState = () => ({ echoes: S.echoes.map((e) => e.id), krant: [...S.krant], lastRecogAt: S.recog.lastAt, recent: [...S.recog.recent] });
