@@ -3923,7 +3923,6 @@ function skipAhead(world, st, S, v, lead, c) {
   resetVehicle(v, x, y, angle, gz);
   v.road = null;
   p.x = v.x; p.y = v.y; p.angle = angle; p.gz = gz;
-  world.camYaw = angle;
   warpGasten(world, { x: v.x, y: v.y }, { meeVoertuig: v });
   const at = { x: v.x, y: v.y, angle };
   chainState().convoy = startConvoy(world, undefined, at);

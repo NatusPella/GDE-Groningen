@@ -1,11 +1,12 @@
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { buildWeaponMesh } from './models3d_people.js';
-import { hasWeapon } from './combat.js';
+
 import { RAGE, pickupPlan, dropLabel } from './roadragerules.js';
 import { sfxEvent } from './sfx/haken.js';
-import { isPoliceDrop, policePickupWanted, POLICE_PICKUP_WHY, dropSub, guestDrops } from './policedrop.js';
+import { isPoliceDrop, policePickupWanted, POLICE_PICKUP_WHY, dropSub, guestDrops, applyPickup } from './policedrop.js';
 import { noteWantedWhy } from './wantedwhy.js';
+import { zetWantedVan } from './coopgezocht.js';
 import { standRekwisieten, standVers } from './coopextra.js';
 
 // Wapens oppakken (issue #52): wat een neergeslagen ruziemaker laat vallen
@@ -70,14 +71,12 @@ function guestDropPrompt(world) {
 function usePickup(world) {
   const d = nearestDrop(world);
   if (!d) return false;
-  const plan = pickupPlan(d.key, world.ammo[d.key] || 0);
+  const plan = applyPickup(world, d.key);
   if (!plan.ok) { world.addMessage(plan.msg, 3); return true; }
-  world.ammo[d.key] = plan.ammo;
-  if (world.weapon === 'fists' || !hasWeapon(world, world.weapon)) world.weapon = d.key;
   world.weaponDrops.splice(world.weaponDrops.indexOf(d), 1);
   world.addMessage(plan.msg, 4);
-  // een politiewapen meenemen is een misdrijf: een ster erbij, met de reden op de kaart (besluit eigenaar 11-12)
-  if (isPoliceDrop(d)) { world.wanted = policePickupWanted(world.wanted); noteWantedWhy(world, POLICE_PICKUP_WHY); }
+  // een politiewapen meenemen is een misdrijf: een ster erbij op je eigen niveau, met de reden op de kaart (besluit eigenaar 11-12)
+  if (isPoliceDrop(d)) { zetWantedVan(world, 0, policePickupWanted(world.wanted)); noteWantedWhy(world, POLICE_PICKUP_WHY); }
   sfxEvent(world, 'ui_item_pickup');   // SFX ronde 6: het voorwerp gaat mee (UI-bus, alleen jij hoort het)
   return true;
 }

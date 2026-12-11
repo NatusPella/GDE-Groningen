@@ -1535,9 +1535,9 @@
     },
     {
       "veld": "weapon",
-      "bestand": "game/js/weapondrops.js",
+      "bestand": "game/js/policedrop.js",
       "max": 1,
-      "reden": "wisselt het wapen",
+      "reden": "wisselt het wapen bij het oppakken van een drop (applyPickup, ook voor weapondrops.js; besluit eigenaar 11-12)",
       "issue": "#498"
     },
     {

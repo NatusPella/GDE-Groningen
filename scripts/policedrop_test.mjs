@@ -97,6 +97,10 @@ ok('Samen spelen: de gast krijgt het wapen in zijn eigen spel', () => {
   assert.ok(P.applyPickup(g, 'pistol').ok && g.ammo.pistol === 12 && g.weapon === 'pistol');
   const vol = { ammo: { pistol: 250 }, weapon: 'pistol' };
   assert.ok(!P.applyPickup(vol, 'pistol').ok && vol.ammo.pistol === 250);
+  const metKlomp = { ammo: { fists: Infinity, klomp: 1 }, weapon: 'klomp' };
+  assert.ok(P.applyPickup(metKlomp, 'pistol').ok && metKlomp.weapon === 'klomp', 'wie al een wapen in de hand heeft, houdt het');
+  const leeg = { ammo: { fists: Infinity }, weapon: 'uzi' };
+  assert.ok(P.applyPickup(leeg, 'pistol').ok && leeg.weapon === 'pistol', 'een wapen dat je niet meer hebt: het nieuwe in de hand');
 });
 
 ok('Samen spelen: de berichten via handleEvent', () => {});
@@ -125,7 +129,8 @@ ok('Samen spelen: de berichten via handleEvent', () => {});
 
 ok('bedrading', () => {
   const wd = lees('weapondrops.js');
-  assert.ok(/if \(isPoliceDrop\(d\)\) \{ world\.wanted = policePickupWanted\(world\.wanted\); noteWantedWhy\(world, POLICE_PICKUP_WHY\); \}/.test(wd), 'de opener: een ster erbij');
+  assert.ok(/if \(isPoliceDrop\(d\)\) \{ zetWantedVan\(world, 0, policePickupWanted\(world\.wanted\)\); noteWantedWhy\(world, POLICE_PICKUP_WHY\); \}/.test(wd), 'de opener: een ster erbij');
+  assert.ok(/const plan = applyPickup\(world, d\.key\);/.test(wd), 'de opener en de gast pakken op met dezelfde regel');
   assert.ok(/if \(world\.coopRole === 'client'\) return guestDropPrompt\(world\);/.test(wd), 'de gast ziet een prompt bij de drops van de host');
   assert.ok(/staat: dropState\(d\)/.test(lees('coopbronnen.js')), 'de soort gaat mee in het rekwisiet');
   const gl = lees('coopgastlokaal.js');

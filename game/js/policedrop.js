@@ -68,13 +68,15 @@ export function guestPickupAtHost(world, slot, body, deps = {}) {
 // Gast: het bericht van de host lezen (alleen een bekende soort).
 export const leesWapenOp = (b) => (b && b.k === 'wapenop' && typeof b.w === 'string' && DROP_INFO[b.w] ? { key: b.w, police: b.p === true } : null);
 
-// Gast: zet het opgepakte wapen in zijn eigen spel, met dezelfde regels als bij de opener (pickupPlan). Geeft het plan (met de melding).
+// Zet een opgepakt wapen in het eigen spel (de opener via weapondrops.js, een gast via het bericht 'wapenop'), met pickupPlan. Wie met
+// zijn vuisten loopt of het wapen in zijn hand niet (meer) heeft, krijgt het nieuwe in de hand. Geeft het plan (met de melding).
 export function applyPickup(world, key) {
-  const plan = pickupPlan(key, (world.ammo && world.ammo[key]) || 0);
+  if (!world.ammo) return { ok: false, msg: '' }; // (elk spel heeft een voorraad; zonder is er niets om in te doen)
+  const plan = pickupPlan(key, world.ammo[key] || 0);
   if (!plan.ok) return plan;
-  if (!world.ammo) world.ammo = {};
   world.ammo[key] = plan.ammo;
-  if (!world.weapon || world.weapon === 'fists' || !(world.ammo[world.weapon] > 0)) world.weapon = key;
+  const heeft = (k) => world.ammo[k] === Infinity || Number.isFinite(world.ammo[k]); // combat.js hasWeapon (zonder de wapentabel)
+  if (!world.weapon || world.weapon === 'fists' || !heeft(world.weapon)) world.weapon = key;
   return plan;
 }
 
