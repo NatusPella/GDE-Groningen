@@ -108,7 +108,7 @@ const BAAN_VAK = {
   taxi: 'taxi', taxinacht: 'taxi', bernard: 'taxi', bernardrit: 'taxi',
   bezorger: 'bezorg', krantenwijk: 'bezorg', fietssoep: 'bezorg', verhuizing: 'bezorg', vismarktkoerier: 'bezorg',
   vracht: 'vracht', melkrit: 'vracht', suikerbieten: 'vracht',
-  bietenoogst: 'landbouw', balenrit: 'landbouw', boerderij: 'landbouw', marktkraam: 'landbouw',
+  bietenoogst: 'landbouw', balenrit: 'landbouw', boerderij: 'landbouw', marktkraam: 'landbouw', hooien: 'landbouw', melken: 'landbouw', fruitplukken: 'landbouw',
   rondvaart: 'water', rondvaarttour: 'water', veerdienst: 'water', strandpost: 'water',
   zeeschipwad: 'water', zeeschipeems: 'water', binnenvaart: 'water',
   boa: 'handhaving', rechtbank: 'handhaving', fietsdepot: 'handhaving', berging: 'handhaving', brugdienst: 'handhaving', herstelploeg: 'handhaving',

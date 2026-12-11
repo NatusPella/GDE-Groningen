@@ -338,6 +338,7 @@
     "scripts/coop/bijbaanparallel_test.mjs",
     "scripts/coop/binnenvaartcrew_test.mjs",
     "scripts/sidejobpack_test.mjs",
+    "scripts/farmchores_test.mjs",
     "scripts/sidejobfeel_test.mjs",
     "scripts/coop/deliveryteam_test.mjs",
     "scripts/coopmeedoen_test.mjs",

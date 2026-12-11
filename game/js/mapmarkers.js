@@ -16,6 +16,7 @@ const PH_JOB_EXTRA = {
   krantenwijk: 'krant', rondvaarttour: 'boot', lijn: 'bus', fietssoep: 'kookpot', taxinacht: 'taxi', balenrit: 'tractor', berging: 'auto', schoolrit: 'bus',
   melkrit: 'koe', veerdienst: 'boot', zeeschipwad: 'boot', zeeschipeems: 'boot', binnenvaart: 'boot', strandpost: 'tent', kermisdraai: 'reuzenrad', brugdienst: 'anker',
   vismarktkoerier: 'vis', studentenfeest: 'bier', marktkraam: 'mand', toeristengids: 'kaart', bietenoogst: 'gewas', boerderij: 'boerderij', snackoverlast: 'burger',
+  hooien: 'tractor', melken: 'koe', fruitplukken: 'boom', // bijbanen op het land (sidejob_farmchores.js)
 };
 const PH_ACT_EXTRA = {
   'act-kermis': 'reuzenrad', 'act-hoogvlieger': 'parachute', 'act-drift': 'stuur', 'act-discgolf': 'golf', 'act-pitchputt': 'par', 'act-penalty': 'doel',

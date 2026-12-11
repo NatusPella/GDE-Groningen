@@ -53,6 +53,10 @@ export const BIJBAAN_REGELS = {
   marktkraam: { rol: 'kraamhulp', hulp: 'Loop mee naar de kraam en help met {E}: je pakt de zakjes aan en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
   toeristengids: { rol: 'mede-gids', hulp: 'Loop mee met de groep en help met {E}: je vult het verhaal aan en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
   bietenoogst: { rol: 'helper', hulp: 'Help met {E} op de akker: je trekt bieten los en laadt mee; elke hulp geeft extra loon.', positie: true, actie: true },
+  // bijbanen op het land (sidejob_farmchores.js, besluit eigenaar 11-12): elk een E-hulp met een fooi voor iedereen die meedoet
+  hooien: { rol: 'hooivorkhulp', hulp: 'Loop of rijd mee met de trekker. Blijft er hooi naast het zwad liggen, steek het dan met {E} op met de hooivork: een extra fooi.', positie: true, actie: true, alleenBijHulp: true },
+  melken: { rol: 'tweede melker', hulp: 'Loop mee naar de koeien in de wei en neem met {E} een koe over die nog niet gemolken is: een extra fooi voor jullie beiden.', positie: true, actie: true, alleenBijHulp: true },
+  fruitplukken: { rol: 'tweede plukker', hulp: 'Loop mee de boomgaard in. Sta je bij een boom met rood fruit, pluk dan met {E} mee in de kist: een extra fooi.', positie: true, actie: true, alleenBijHulp: true },
   // kwaliteitsronde 0.70 (#1481): de zes ritten van sidejob_bijbaan.js, met één gedeelde hulp (bijbaanregels.js kanHelpen en helpen)
   balenrit: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Staat hij stil, zet dan met {E} de balen vast met spanbanden: een tijd lang schuiven ze minder in de bochten.', positie: false, actie: true },
   melkrit: { rol: 'bijrijder', hulp: 'Rijd mee in de melkwagen. Bij een boerderij koppel je met {E} de slang aan: het pompen gaat twee keer zo snel en de tank koelt wat af.', positie: false, actie: true },

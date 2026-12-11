@@ -7,7 +7,7 @@ import { careerMinutes } from './playtime_model.mjs';
 // De tellers komen uit de bron (achievements.js, herkenningspunten.js, visdata.js, sidejobs.js, loopbaan.js); de test bewaakt dat ze kloppen.
 export const COUNTS = {
   vakken: 19,            // loopbaan.js VAKKEN
-  bijbanen: 52,          // sidejobs.js SIDE_JOBS
+  bijbanen: 55,          // sidejobs.js SIDE_JOBS
   herkenningspunten: 574, // herkenningspunten.js HERKENNINGSPUNTEN_TOTAAL
   wijken: 66,            // achievements.js WIJKEN_TOTAL
   eierballen: 30,        // achievements.js EIERBAL_TOTAL

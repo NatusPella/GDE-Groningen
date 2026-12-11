@@ -54,6 +54,13 @@ export const BIJBAAN_KAARTEN = {
     regels: [stappen('De rit', [stap('auto', 'Over de A7'), stap('hart', 'Pionnen ontwijken'), stap('pijl', 'Naar Tjalke')], { na: 6, duur: 9 })] },
   veerdienst: { doel: 'Vaar de veerdienst en breng de passagiers over', afloop: 'rustig varen, zonder haast',
     regels: [stappen('De overtocht', [stap('hand', 'Passagiers aan boord'), stap('pijl', 'Overvaren'), stap('hart', 'Aan wal')], { na: 6, duur: 9 })] },
+  // bijbanen op het land (sidejob_farmchores.js, besluit eigenaar 11-12)
+  hooien: { doel: 'Rij met de trekker over de zwaden en pik het hooi op', afloop: 'naast het zwad of te hard: dan blijft er hooi liggen',
+    regels: [stappen('Een weiland', [stap('pijl', 'Naar het zwad'), stap('hart', 'Op het zwad blijven'), stap('pakje', 'Balen')], { na: 6, duur: 9 })] },
+  melken: { doel: 'Melk de koeien in de wei en breng de emmer weg', afloop: 'mis je drie keer, dan loopt de koe even weg',
+    regels: [stappen('Een koe', [stap('pijl', 'Naar de koe'), stap('meter', 'Trekken op het gele vak'), stap('pakje', 'Emmer weg')], { na: 6, duur: 9 })] },
+  fruitplukken: { doel: 'Pluk het rode fruit en breng de kist naar de wagen', afloop: 'groen fruit plukken kost fooi',
+    regels: [stappen('Een kist', [stap('pijl', 'Naar een boom'), stap('hand', 'Rood plukken'), stap('pakje', 'Naar de wagen')], { na: 6, duur: 9 })] },
 };
 
 // Een bijbaan krijgt zijn kaart bij de eerste twee diensten; daarna kent de speler hem.
