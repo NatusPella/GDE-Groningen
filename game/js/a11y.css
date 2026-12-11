@@ -93,7 +93,9 @@ html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-minimap-wrap
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .gps-timer b { color: var(--mk-danger); }
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-race .hr-row[data-state="low"] b { color: var(--mk-danger); }
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-race .hr-row[data-state="low"] b::before { content: '! '; }
-html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-mm-sterren svg.on { fill: var(--mk-mission); stroke: var(--ds-c-creme); stroke-width: 1.4; }
+/* G39 (11-12, beeld per kleurenstand): de gevulde wantedster was de missiekleur, en die is in Tritanopie crème: op het crème
+   sterrenplaatje leek een volle ster leeg. Gezocht is gevaar: de gevarenkleur van elke stand (oranje of vermiljoen) met een inktrand. */
+html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-mm-sterren svg.on { fill: var(--mk-danger); stroke: var(--ds-c-ink-inkt); stroke-width: 1.4; }
 
 /* --- subtitle contrast "Hoog" (a11ylogic.js subtitleStyle): white on a nearly opaque dark box, heavier letters --- */
 html.subc-hoog #hud :is(.pf-say, .pf-sub, .pf-speaker) { color: var(--ds-zeef-tx); font-weight: 700; } /* #998: de telefoonkaart is papier */
@@ -112,7 +114,7 @@ html.reduce-flash #heist-ui .hx-flash { display: none !important; }
 
 /* --- Vormen bij kleur (21-11): de wantedsterren krijgen een cijfer en een zwaardere rand; nooit alleen kleur.
    Aan met de schakelaar en vanzelf in elke kleurenblindmodus (a11ylogic.js vormenAan). --- */
-html.vormen-extra #hud .hud-mm-sterren::after { content: attr(data-n); margin-left: 4px; font: 800 14px/1 var(--ds-font-tekst, sans-serif); color: var(--ds-c-creme); }
+html.vormen-extra #hud .hud-mm-sterren::after { content: attr(data-n); margin-left: 4px; font: 800 14px/1 var(--ds-font-tekst, sans-serif); color: var(--ds-c-ink-inkt); } /* G39: het cijfer staat op het crème plaatje (was crème op crème) */
 html.vormen-extra #hud .hud-mm-sterren svg.on { stroke-width: 2.2; stroke: var(--ds-c-ink-inkt); }
 html.vormen-extra #hud .hud-mm-sterren.searching svg.on { stroke-dasharray: 3 2; }
 html.vormen-extra #hud .hud-minimap-wrap.wanted { outline: 3px dashed var(--ds-c-creme); outline-offset: -3px; }

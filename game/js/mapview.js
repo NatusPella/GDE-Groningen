@@ -699,10 +699,10 @@ function drawWaas(c, d, x, y, w, h) {
     s.setTransform(1, 0, 0, 1, 0, 0);
     s.globalCompositeOperation = 'copy';
     s.imageSmoothingEnabled = true;
-    try { s.imageSmoothingQuality = 'high'; } catch (e) { /* niet elke ctx kent dit */ }
-    try { s.filter = 'blur(' + WAAS.blurPx + 'px)'; } catch (e) { /* zonder filter is de opschaling de blur */ }
+    s.imageSmoothingQuality = 'high'; // een ctx die dit niet kent negeert het
+    s.filter = 'blur(' + WAAS.blurPx + 'px)'; // zonder filter (oude browser) is de opschaling de blur
     s.drawImage(src, 0, 0, m.w, m.h);
-    try { s.filter = 'none'; } catch (e) { /* niets */ }
+    s.filter = 'none';
     l.setTransform(1, 0, 0, 1, 0, 0);
     l.globalAlpha = 1;
     l.globalCompositeOperation = 'copy';

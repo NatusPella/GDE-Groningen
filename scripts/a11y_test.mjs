@@ -146,6 +146,14 @@ ok(/toggle\('showSubtitles', 'Ondertitels aan'/.test(pmSrc), 'de schakelaar staa
   }
   ok(L.vormenAan({ markerVormen: true, colorBlind: 'uit' }) && L.vormenAan({ markerVormen: false, colorBlind: 'deuteranopie' }) && !L.vormenAan({ markerVormen: false, colorBlind: 'uit' }) && !L.vormenAan(null), 'vormen bij kleur: de schakelaar of elke kleurenblindmodus');
   ok(L.sterTeken(3, { vormen: true }) === '3' && L.sterTeken(0, { vormen: true }) === '' && L.sterTeken(3) === '' && L.sterTeken(9, { vormen: true }) === '5' && L.sterTeken(NaN, { vormen: true }) === '', 'het sterrencijfer: 1 tot 5, leeg bij 0');
+  { // G39 (11-12): de gevulde wantedster in een kleurenstand is de gevarenkleur, nooit de missiekleur (in Tritanopie crème op een crème plaatje)
+    const ac = readFileSync(new URL('../game/js/a11y.css', import.meta.url), 'utf8');
+    ok(/cb-tritanopie\) #hud \.hud-mm-sterren svg\.on \{ fill: var\(--mk-danger\)/.test(ac) && L.contrastRatio && L.contrastRatio('#d55e00', '#f3ead3') >= 3, 'wantedster in een kleurenstand: gevarenkleur, leesbaar op crème');
+    ok(/hud-mm-sterren::after \{[^}]*color: var\(--ds-c-ink-inkt\)/.test(ac), 'het sterrencijfer is inkt op het crème plaatje');
+    const sc = readFileSync(new URL('../game/js/subtitle.css', import.meta.url), 'utf8');
+    ok(/html:is\(\.sub-groot, \.sub-extragroot, \.sub-reuze\) \.ds-sub:not\(#cine \.ds-sub, #intro-montage \.ds-sub, #trailer \.ds-sub\) \{ bottom: max\(var\(--ds-sub-bottom\), calc\(310px/.test(sc), 'een grote ondertitel staat boven de minimap en de snelheidsmeter, de films houden hun plek');
+    ok(/html\.sub-box \.ds-sub \{ background: color-mix\(in srgb, var\(--ds-c-ink-inkt\)[^}]*color: var\(--ds-c-creme\)/.test(sc) && L.contrastRatio('#f0ede4', '#1d1b17') >= 7, 'Donker vlak: lichte letters op een donkere balk, minstens 7:1');
+  }
   ok(/geenFlits = flitsenUit\(getSettings\(\), /.test(readFileSync(new URL('../game/js/lowhealth.js', import.meta.url), 'utf8')), 'Flitsen beperken (en Minder beweging) raakt ook de rode klapflits en de kloppende rand');
   ok(/html\.reduce-flash #heist-ui \.hx-flash \{ display: none/.test(a11yCss), 'en de rode flits van de inbraakbalk');
   ok(/html\.vormen-extra #hud \.hud-mm-sterren::after \{ content: attr\(data-n\)/.test(a11yCss), 'vormen bij kleur: het cijfer bij de sterren staat in de css');

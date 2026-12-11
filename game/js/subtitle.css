@@ -55,6 +55,9 @@ body.pigeon-mode { --ds-sub-bottom: calc(198px * var(--ui, 1)); --ds-sub-max: mi
 /* Instellingen > Geluid & ondertitels, Toegankelijkheid */
 html.subc-hoog .ds-sub { font-weight: 700; background: var(--ds-c-ink-papier); }
 html:is(.sub-groot, .sub-extragroot, .sub-reuze) .ds-sub { --ds-sub-max: min(92vw, calc(980px * var(--sub-scale, 1))); } /* grotere regels hebben de breedte nodig */
+/* G39 (11-12, beeld Reuzegroot op 1600x900): zo breed liep de regel over de minimap en de straatkaart (zone F) en de snelheidsmeter.
+   Een grote ondertitel in het spel staat daarom boven die kolommen; de films, de intro en de trailer houden hun eigen plek. */
+html:is(.sub-groot, .sub-extragroot, .sub-reuze) .ds-sub:not(#cine .ds-sub, #intro-montage .ds-sub, #trailer .ds-sub) { bottom: max(var(--ds-sub-bottom), calc(310px * var(--ui, 1)), calc(env(safe-area-inset-bottom, 0px) + var(--ds-s-4))); }
 html.sub-uit .ds-sub { display: none !important; }
 /* 11-12 (besluit eigenaar): "Donker vlak erachter" is echt een donkere balk met lichte letters (het was het papieren plaatje met
    een andere dekking, dus nog steeds licht). Na subc-hoog, zodat Contrast hoog met het vlak ook donker blijft (vlakAlpha geeft dan 1). */
