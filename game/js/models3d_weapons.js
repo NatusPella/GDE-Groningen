@@ -368,7 +368,138 @@ function firework() {
   ];
 }
 
-const BUILDERS = { pistol, uzi, waterpistool: squirtGun, shotgun, jachtgeweer: huntingRifle, knuppel, hockeystick, bezem, fietspomp: bikePump, klomp, polsstok, carbidbus, vuurwerk: firework };
+// ---- G47 (owner's decisions 11-12): the fryer scoop and the rare guns --------------------------------------
+// A fryer scoop from behind the snack bar counter: a turned wooden handle, a steel neck and a wide, flat, perforated blade with a
+// low rim on three sides. The holes are dark insets on the top of the blade.
+function fryerScoop() {
+  const holes = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+    const f = 0.39 + r * 0.045, s = -0.05 + c * 0.05;
+    holes.push(['dark', box(f, f + 0.018, 0.0045, 0.0062, s - 0.009, s + 0.009)]);
+  }
+  return [
+    ['walnut', lathe([[-0.26, 0.0], [-0.255, 0.014], [-0.23, 0.018], [-0.06, 0.016], [0.0, 0.0145], [0.02, 0.0]], 0, 0, 8)], // handle
+    ['bright', cyl(-0.27, -0.255, 0.008, 0, 0, 0.008, 6)], // hanging ring
+    ['tulip', cyl(-0.05, -0.03, 0.0172, 0, 0, 0.0172, 8)], // red band: the snack bar's colour
+    ['pump', cyl(0.0, 0.33, 0.0065, 0, 0, 0.0065, 6)], // steel neck
+    ['pump', box(0.31, 0.35, -0.006, 0.006, -0.03, 0.03, { front: 1.6 })], // where the neck splits into the blade
+    ['pump', box(0.35, 0.58, -0.004, 0.0045, -0.085, 0.085, { front: 1.08 })], // the blade
+    ...mir([['pump', box(0.35, 0.58, 0.0045, 0.022, 0.083, 0.091)]]), // side rims
+    ['pump', box(0.345, 0.356, 0.0045, 0.03, -0.085, 0.085)], // back rim
+    ['bright', box(0.575, 0.585, -0.0045, 0.0005, -0.09, 0.09)], // the worn front edge
+    ...holes,
+  ];
+}
+
+// A six-shot revolver: a fluted cylinder that bulges out of the frame, a round barrel over an ejector lug, a hammer, and a
+// curved wooden grip that rakes back.
+function revolver() {
+  const flutes = [0, 1, 2, 3, 4, 5].map((i) => {
+    const a = (i / 6) * Math.PI * 2;
+    return ['dark', box(-0.02, 0.03, -0.004, 0.004, -0.004, 0.004).translate(0.045 + Math.cos(a) * 0.0255, 0, Math.sin(a) * 0.0255)];
+  });
+  return [
+    ['steel', cyl(0.04, 0.235, 0.0105, 0.05, 0, 0.0098, 9)], // barrel
+    ['steel', box(0.04, 0.215, 0.026, 0.042, -0.006, 0.006)], // ejector lug under the barrel
+    ['bright', cyl(0.235, 0.24, 0.0108, 0.05, 0, 0.0108, 9)], // crown
+    ['dark', cyl(0.24, 0.241, 0.005, 0.05, 0, 0.005, 6)],
+    ['steel', box(0.212, 0.226, 0.06, 0.072, -0.0025, 0.0025)], // front sight
+    ['steel', box(-0.055, 0.045, 0.0, 0.07, -0.014, 0.014)], // frame
+    ['steel', box(-0.05, 0.04, 0.07, 0.078, -0.007, 0.007)], // top strap with the rear notch
+    ['bright', cyl(-0.025, 0.035, 0.028, 0.045, 0, 0.028, 12)], // the cylinder
+    ...flutes,
+    ['dark', cylS(-0.03, 0.03, 0.004, 0.038, 0.016, 6)], // cylinder pin seen from the side
+    ['bright', box(-0.075, -0.05, 0.055, 0.082, -0.004, 0.004, { rake: -0.012 })], // hammer
+    ['walnut', loft([[-0.09, -0.125, -0.06, -0.0165, 0.0165], [-0.07, -0.06, 0.0, -0.0155, 0.0155], [-0.04, -0.03, 0.005, -0.014, 0.014]])], // grip
+    ['steel', box(-0.1, -0.06, -0.131, -0.12, -0.016, 0.016)], // butt cap
+    ['steel', box(0.005, 0.012, -0.04, -0.005, -0.0045, 0.0045)], // trigger guard front
+    ['steel', box(-0.03, 0.012, -0.045, -0.038, -0.0045, 0.0045)], // trigger guard bottom
+    ['bright', box(-0.018, -0.012, -0.036, -0.004, -0.003, 0.003)], // trigger
+  ];
+}
+
+// An automatic carbine: a slim barrel with a muzzle brake, a ribbed handguard, a receiver with a carry rail, a curved
+// magazine, a pistol grip and a skeleton stock.
+function carbine() {
+  const ribs = [0, 1, 2, 3, 4].map((i) => ['dark', box(0.21 + i * 0.04, 0.226 + i * 0.04, 0.02, 0.06, 0.0235, 0.0248)]);
+  return [
+    ['steel', cyl(0.42, 0.66, 0.0085, 0.045, 0, 0.0085, 8)], // barrel
+    ['bright', cyl(0.66, 0.7, 0.012, 0.045, 0, 0.012, 8)], // muzzle brake
+    ['dark', cylS(-0.013, 0.013, 0.004, 0.68, 0.045, 6)], // its ports
+    ['steel', box(0.6, 0.615, 0.045, 0.1, -0.004, 0.004)], // front sight post
+    ['poly', box(0.19, 0.42, 0.015, 0.072, -0.023, 0.023, { front: 0.86 })], // handguard
+    ...mir(ribs),
+    ['steel', box(-0.12, 0.2, -0.008, 0.078, -0.022, 0.022)], // receiver
+    ['steel', box(-0.08, 0.17, 0.078, 0.09, -0.009, 0.009)], // top rail
+    ['steel', box(-0.06, -0.035, 0.09, 0.11, -0.012, 0.012)], // rear sight
+    ['bright', box(0.06, 0.09, 0.04, 0.052, 0.022, 0.04)], // charging handle
+    ['dark', box(0.0, 0.08, 0.035, 0.062, 0.0215, 0.0228)], // ejection port
+    ['poly', box(0.07, 0.13, -0.1, -0.008, -0.016, 0.016, { rake: 0.03 })], // magazine, upper half
+    ['poly', box(0.1, 0.165, -0.18, -0.1, -0.016, 0.016, { rake: 0.04 }).translate(0, -0.03, 0)], // magazine, lower half: the curve
+    ['poly', box(-0.075, -0.03, -0.11, -0.008, -0.017, 0.017, { rake: 0.022 })], // pistol grip
+    ['steel', box(-0.02, -0.014, -0.034, -0.006, -0.0035, 0.0035)], // trigger
+    ['steel', box(-0.035, 0.045, -0.04, -0.034, -0.005, 0.005)], // trigger guard
+    // skeleton stock: two bars and a butt plate
+    ['poly', box(-0.4, -0.12, 0.04, 0.06, -0.012, 0.012)],
+    ['poly', box(-0.4, -0.12, -0.06, -0.04, -0.012, 0.012, { rake: -0.04 })],
+    ['rubber', box(-0.42, -0.4, -0.075, 0.065, -0.02, 0.02)],
+  ];
+}
+
+// A light machine gun: a heavy barrel in a perforated cooling jacket, a folded bipod under the front, a big box magazine on
+// the side, a carry handle on top and a solid stock.
+function machineGun() {
+  const holes = [];
+  for (let i = 0; i < 6; i++) holes.push(...mir([['dark', box(0.24 + i * 0.05, 0.262 + i * 0.05, 0.034, 0.052, 0.0248, 0.0262)]]));
+  return [
+    ['steel', cyl(0.5, 0.92, 0.0115, 0.044, 0, 0.0105, 9)], // barrel
+    ['bright', lathe([[0.92, 0.0115], [0.93, 0.017], [0.97, 0.016], [0.975, 0.0]], 0.044, 0, 9)], // flash hider
+    ['steel', cyl(0.2, 0.52, 0.025, 0.044, 0, 0.025, 10)], // cooling jacket
+    ...holes,
+    ['steel', box(0.88, 0.895, 0.055, 0.1, -0.004, 0.004)], // front sight
+    // bipod, folded back along the jacket
+    ...mir([['bright', box(0.3, 0.56, 0.006, 0.016, 0.018, 0.026, { front: 0.8 })]]),
+    ['bright', cylS(-0.028, 0.028, 0.009, 0.56, 0.015, 6)], // bipod hinge
+    ['steel', box(-0.16, 0.2, -0.015, 0.09, -0.03, 0.03)], // receiver
+    ['bright', box(0.04, 0.16, 0.09, 0.1, -0.006, 0.006)], // carry handle bar
+    ['bright', box(0.04, 0.055, 0.09, 0.125, -0.006, 0.006)], // carry handle posts
+    ['bright', box(0.145, 0.16, 0.09, 0.125, -0.006, 0.006)],
+    ['bright', box(0.04, 0.16, 0.12, 0.13, -0.008, 0.008)],
+    ['poly', box(-0.02, 0.13, -0.14, -0.015, -0.075, 0.03)], // box magazine, hanging left
+    ['dark', box(0.0, 0.11, -0.12, -0.03, -0.0765, -0.074)], // its window
+    ['poly', box(-0.11, -0.06, -0.12, -0.015, -0.017, 0.017, { rake: 0.02 })], // pistol grip
+    ['steel', box(-0.06, -0.054, -0.044, -0.015, -0.0035, 0.0035)], // trigger
+    ['steel', box(-0.075, 0.0, -0.05, -0.044, -0.005, 0.005)], // trigger guard
+    ['poly', loft([[-0.5, -0.09, 0.06, -0.022, 0.022], [-0.36, -0.06, 0.06, -0.021, 0.021], [-0.16, -0.02, 0.07, -0.024, 0.024]])], // stock
+    ['rubber', box(-0.51, -0.5, -0.09, 0.06, -0.023, 0.023)],
+  ];
+}
+
+// A side-by-side double: two barrels with a rib between them, a silver action with a top lever, a slim wooden forend, a
+// straight English stock and two triggers. Breaks open after the second shot (combat.js pair, sfx/foley.js).
+function doubleBarrel() {
+  return [
+    ...mir([['steel', cyl(0.13, 0.76, 0.0128, 0.046, 0.0132, 0.0118, 9)]]), // the two barrels
+    ...mir([['dark', cyl(0.76, 0.761, 0.0085, 0.046, 0.0132, 0.0085, 6)]]),
+    ['steel', box(0.13, 0.755, 0.056, 0.061, -0.005, 0.005)], // rib on top
+    ['bright', box(0.745, 0.755, 0.061, 0.068, -0.0025, 0.0025)], // bead
+    ['bright', box(-0.07, 0.14, 0.0, 0.066, -0.026, 0.026)], // the action, polished
+    ['dark', box(0.0, 0.1, 0.012, 0.05, 0.0262, 0.0272)], // engraving panel
+    ['bright', cylS(-0.028, 0.028, 0.008, 0.13, 0.02, 8)], // hinge pin
+    ['bright', box(-0.09, -0.04, 0.066, 0.074, -0.005, 0.005, { rake: -0.01 })], // top lever
+    ['walnut', box(0.15, 0.4, 0.008, 0.038, -0.022, 0.022, { front: 0.82 })], // forend
+    ['walnut', loft([[-0.45, -0.085, 0.05, -0.022, 0.022], [-0.3, -0.06, 0.05, -0.021, 0.021], [-0.14, -0.035, 0.05, -0.019, 0.019], [-0.07, -0.02, 0.058, -0.02, 0.02]])], // straight stock
+    ['rubber', box(-0.462, -0.45, -0.086, 0.051, -0.023, 0.023)],
+    ['bright', box(-0.03, -0.024, -0.036, -0.002, -0.003, 0.003)], // front trigger
+    ['bright', box(-0.055, -0.049, -0.034, -0.002, -0.003, 0.003)], // back trigger
+    ['steel', box(-0.07, 0.0, -0.042, -0.036, -0.005, 0.005)], // trigger guard
+  ];
+}
+
+const BUILDERS = {
+  pistol, uzi, waterpistool: squirtGun, shotgun, jachtgeweer: huntingRifle, knuppel, hockeystick, bezem, fietspomp: bikePump, klomp, polsstok, carbidbus, vuurwerk: firework,
+  frituurschep: fryerScoop, revolver, karabijn: carbine, mitrailleur: machineGun, dubbelloops: doubleBarrel,
+};
 export const WEAPON_MODEL_KEYS = Object.keys(BUILDERS);
 
 // Per wapen: { f0, f1, ... } de uitersten in f, voor de loopmond (tip) en voor de tests

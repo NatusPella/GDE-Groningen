@@ -2052,6 +2052,12 @@ const GUN_SPECS = {
   polsstok: { tip: 2.3, rest: 1.35, melee: true, two: true },
   carbidbus: { tip: 0.37, rest: 0, grip: { f: 0.22, s: -0.19 } },   // grip: waar de hand het voorwerp pakt (f voor, u boven, s opzij; de oren van de bus), niet in het midden van de bus
   vuurwerk: { tip: 0.26, rest: 2.8, lift: 0.02 },
+  // G47
+  frituurschep: { tip: 0.58, rest: 0.7, melee: true },
+  revolver: { tip: 0.24 },
+  karabijn: { tip: 0.7, two: true, lift: 0.02 },
+  mitrailleur: { tip: 0.97, two: true, lift: 0.025 },
+  dubbelloops: { tip: 0.76, two: true, lift: 0.015 },
 };
 
 // A loose weapon for the shop preview: length along +x, back of the hand up.
@@ -2102,7 +2108,8 @@ export function setHeldWeapon(mesh, weapon) {
 // weapon}; now = world.time.
 const PUNCH_S = 0.32;
 const AIM_HOLD_S = 0.7;
-const RECOIL = { pistol: [0.34, 0.5, 0.12], uzi: [0.16, 0.25, 0.06], shotgun: [0.62, 0.8, 0.22], jachtgeweer: [0.7, 0.7, 0.26], waterpistool: [0.05, 0.08, 0.01] };
+const RECOIL = { pistol: [0.34, 0.5, 0.12], uzi: [0.16, 0.25, 0.06], shotgun: [0.62, 0.8, 0.22], jachtgeweer: [0.7, 0.7, 0.26], waterpistool: [0.05, 0.08, 0.01],
+  revolver: [0.55, 0.62, 0.16], karabijn: [0.2, 0.3, 0.08], mitrailleur: [0.18, 0.36, 0.07], dubbelloops: [0.7, 0.85, 0.24] }; // G47
 
 // Melee swings, u = 0..1 over SWING_S[swing]; w = wind-up share. The curve
 // runs 0 -> -1 (cocked back) -> +1 (the hit) -> 0.

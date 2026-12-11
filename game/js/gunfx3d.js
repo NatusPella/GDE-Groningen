@@ -235,7 +235,9 @@ function init(sc) {
 
 // --- muzzle flash ------------------------------------------------------------
 
-const FLASH = { pistol: [0.8, 0.05, 1], uzi: [0.62, 0.035, 0.75], shotgun: [1.25, 0.07, 1.6], jachtgeweer: [1.1, 0.06, 1.4], police: [0.7, 0.05, 0.9] };
+const FLASH = { pistol: [0.8, 0.05, 1], uzi: [0.62, 0.035, 0.75], shotgun: [1.25, 0.07, 1.6], jachtgeweer: [1.1, 0.06, 1.4], police: [0.7, 0.05, 0.9],
+  revolver: [1.05, 0.06, 1.3], karabijn: [0.75, 0.04, 0.9], mitrailleur: [0.85, 0.04, 1.0], dubbelloops: [1.35, 0.075, 1.7] }; // G47
+const BIG_SMOKE = new Set(['shotgun', 'dubbelloops']);
 
 function spawnFlash(s) {
   const f = flashes.find((g) => !g.visible) || flashes.reduce((a, b) => (a.userData.born < b.userData.born ? a : b));
@@ -256,7 +258,7 @@ function spawnFlash(s) {
   flashMuzzleLight(s.x + Math.cos(s.angle) * 0.3, s.z + 0.1, s.y + Math.sin(s.angle) * 0.3, light);
   // smoke wisp and, on foot, a brass casing flicked out to the right
   const fx = Math.cos(s.angle), fy = Math.sin(s.angle);
-  spawnFxPuff(s.x + fx * 0.15, s.z, s.y + fy * 0.15, fx * 0.6, 0.35, fy * 0.6, rand(0.7, 1.1), 0.08, s.weapon === 'shotgun' ? 0.9 : 0.5, 0.78, 0.76, 0.72, s.weapon === 'shotgun' ? 0.3 : 0.18, 2.2, 0.35);
+  spawnFxPuff(s.x + fx * 0.15, s.z, s.y + fy * 0.15, fx * 0.6, 0.35, fy * 0.6, rand(0.7, 1.1), 0.08, BIG_SMOKE.has(s.weapon) ? 0.9 : 0.5, 0.78, 0.76, 0.72, BIG_SMOKE.has(s.weapon) ? 0.3 : 0.18, 2.2, 0.35);
   if (s.casing) spawnFxChip(s.x - fx * 0.3 - fy * 0.1, s.z + 0.05, s.y - fy * 0.3 + fx * 0.1, -fy * rand(1.5, 2.5) + rand(-0.3, 0.3), rand(1.5, 2.6), fx * rand(1.5, 2.5) + rand(-0.3, 0.3), s.weapon === 'shotgun' ? 0.045 : 0.025, s.weapon === 'shotgun' ? 0xb8322a : 0xc9a13c, rand(5, 8));
 }
 

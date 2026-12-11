@@ -555,22 +555,27 @@ function playPedSting(out) {
 // Sampled shot (sfx/dsp.js) with a sine sub-thump for weight and the
 // street's slap-back; the old synthesized version stays as the fallback
 // while the samples are still being rendered.
-const GUN_BUF = { pistol: ['gun_pistol_', 3, 0.85], uzi: ['gun_uzi_', 3, 0.6], shotgun: ['gun_shotgun_', 2, 0.95], jachtgeweer: ['gun_shotgun_', 2, 1] };
+// [sample prefix, variants, gain, pitch]: G47 gives the new guns their own voice from the existing recordings: the revolver a
+// lower, fuller pistol, the karabijn and the mitrailleur a deeper, heavier burst, the dubbelloops a slightly lower shotgun.
+const GUN_BUF = { pistol: ['gun_pistol_', 3, 0.85], uzi: ['gun_uzi_', 3, 0.6], shotgun: ['gun_shotgun_', 2, 0.95], jachtgeweer: ['gun_shotgun_', 2, 1, 0.72], revolver: ['gun_pistol_', 3, 0.95, 0.8], karabijn: ['gun_uzi_', 3, 0.72, 0.82], mitrailleur: ['gun_uzi_', 3, 0.78, 0.7], dubbelloops: ['gun_shotgun_', 2, 1, 0.9] };
+const HEAVY_SHOT = new Set(['shotgun', 'dubbelloops']);
+const RAPID_SHOT = new Set(['uzi', 'karabijn', 'mitrailleur']);
 function playGunshot(x, y, weapon, close = false) {
   const out = spatialOut(x, y, { ref: 8, rolloff: 0.8, prio: close ? 2 : 1 });
   if (!out) return;
-  const [pre, n, gain] = GUN_BUF[weapon] || GUN_BUF.pistol;
-  const r = (0.94 + Math.random() * 0.12) * (weapon === 'jachtgeweer' ? 0.72 : 1);
+  const [pre, n, gain, pitch = 1] = GUN_BUF[weapon] || GUN_BUF.pistol;
+  const r = (0.94 + Math.random() * 0.12) * pitch;
+  const heavy = HEAVY_SHOT.has(weapon), rapid = RAPID_SHOT.has(weapon);
   if (playBuf(pre + Math.floor(Math.random() * n), { out, gain, rate: r, prio: close ? 2 : 1 })) {
-    playTone({ freq: weapon === 'shotgun' ? 72 : 96, freqEnd: 36, type: 'sine', duration: weapon === 'shotgun' ? 0.3 : 0.16, gain: weapon === 'uzi' ? 0.22 : 0.4, out, prio: close ? 2 : 1 });
-    if (weapon !== 'uzi' || Math.random() < 0.3) playBuf('gun_echo', { out, gain: weapon === 'shotgun' ? 0.3 : 0.2, rate: r, delay: 0.03, lp: 2600 });
-    if (close) duckAmbience(weapon === 'shotgun' ? 0.55 : 0.3, 0.35);
+    playTone({ freq: heavy ? 72 : weapon === 'revolver' ? 80 : 96, freqEnd: 36, type: 'sine', duration: heavy ? 0.3 : weapon === 'revolver' ? 0.22 : 0.16, gain: weapon === 'uzi' ? 0.22 : rapid ? 0.28 : 0.4, out, prio: close ? 2 : 1 });
+    if (!rapid || Math.random() < 0.3) playBuf('gun_echo', { out, gain: heavy || weapon === 'revolver' ? 0.3 : 0.2, rate: r, delay: 0.03, lp: 2600 });
+    if (close) duckAmbience(heavy ? 0.55 : 0.3, 0.35);
     return;
   }
-  if (weapon === 'shotgun') {
+  if (heavy) {
     playNoiseBurst({ duration: 0.28, freq: 1600, freqEnd: 250, q: 0.6, gain: 0.6, out });
     playTone({ freq: 120, freqEnd: 40, type: 'triangle', duration: 0.2, gain: 0.45, out });
-  } else if (weapon === 'uzi') {
+  } else if (rapid) {
     playNoiseBurst({ duration: 0.06, freq: 2800, freqEnd: 900, q: 0.9, gain: 0.38, out });
     playTone({ freq: 200, freqEnd: 80, type: 'triangle', duration: 0.05, gain: 0.22, out });
   } else {
@@ -706,6 +711,14 @@ function playWeaponSfx(e, x, y) {
         playBuf('punch', { out, gain: 0.25, rate: 1.2 * r });
       } else if (m === 'broom') {
         playNoiseBurst({ duration: 0.18, freq: 4200, freqEnd: 2200, q: 0.6, gain: 0.12, type: 'highpass', out });
+      } else if (m === 'pan') {
+        // G47, the frituurschep: the flat clang of thin steel, lower and shorter than the bike pump's ring, and a short sizzle of
+        // the snack bar's fryer (sfx/sfxmap.js fryer_sizzle, its own gap keeps it from repeating on every hit)
+        playTone({ freq: 690 * r, freqEnd: 610 * r, type: 'triangle', duration: 0.16, gain: 0.09, out });
+        playTone({ freq: 1530 * r, freqEnd: 1450 * r, type: 'sine', duration: 0.1, gain: 0.035, out });
+        playNoiseBurst({ duration: 0.04, freq: 2600, freqEnd: 1200, q: 1.1, gain: 0.1, out });
+        playBuf('punch', { out, gain: 0.22, rate: 1.1 * r });
+        playFx('fryer_sizzle', x, y, { gain: 0.45 });
       } else {
         // the hollow "tok" of wood: a bat, a pole, the klomp even lower
         const f = m === 'klomp' ? 380 : 520;

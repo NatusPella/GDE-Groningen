@@ -11,8 +11,8 @@ const ICON_RULES = [
   ['kras', /kraskaart|krasloot|\bkras|loterij|lot\b|jackpot/],
   ['vest', /vest|pantser|bodywarmer|kogelwerend/],
   ['knaller', /carbid|vuurwerk|knal|spetter|waterpistool|oud en nieuw/],
-  ['wapen', /pistool|uzi|geweer|hagel|buks|jachtgeweer|munitie|patronen|wapen/],
-  ['knuppel', /knuppel|hockey|bezem|fietspomp|klomp|polsstok|slag- en stoot/],
+  ['wapen', /pistool|uzi|geweer|hagel|buks|jachtgeweer|revolver|karabijn|mitrailleur|dubbelloops|munitie|patronen|hulzen|wapen/],
+  ['knuppel', /knuppel|hockey|bezem|fietspomp|klomp|polsstok|frituurschep|slag- en stoot/],
   ['kapsel', /kapsel|haar|knippen|kuif|baard|kleur van je haar/],
   ['schoen', /schoen|laars|sneaker/],
   ['kleding', /jas|jack|shirt|broek|pet\b|outfit|kleding|stadjer|corps|incognito|boer op|keuning|wadloper|noorderzon|groen-wit|lente op|rode jas/],
@@ -34,7 +34,7 @@ const ICON_RULES = [
   ['geld', /pand|verkop|inkoop|inruil|poen|geld|\bpas\b/],
 ];
 const SHOP_ICON = {
-  wapens: 'wapen', pand: 'geld', kleding: 'kleding', kapper: 'kapsel', tabak: 'kras', super: 'eten', snack: 'eten', fietsen: 'fiets',
+  wapens: 'wapen', jacht: 'wapen', garagebox: 'wapen', pand: 'geld', kleding: 'kleding', kapper: 'kapsel', tabak: 'kras', super: 'eten', snack: 'eten', fietsen: 'fiets',
   fietsenmaker: 'reparatie', auto: 'auto', tuning: 'tuning', boot: 'boot', spuit: 'verf', eikea: 'meubel', heli: 'heli',
   supermarkt: 'eten', bakker: 'eten', slager: 'eten', snackbar: 'eten', bloemist: 'bloem', elektronica: 'elektronica', tweedehands: 'geld',
   souvenir: 'cadeau', kiosk: 'drank', kermiskraam: 'kras',
