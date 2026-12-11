@@ -9,6 +9,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De kaart is eerst wazig en zonder kleur, en kleurt in waar je geweest bent: de mist trekt weg zodra je er rijdt of loopt. Een nieuwe wijk met een echte naam krijgt nu ook een melding, net als een nieuw dorp. Wat je ontdekte zit in je opgeslagen spel (een bestaand spel houdt wat het al had). Samen spelen: per speler, ieder ontdekt op de eigen kaart.
+- HUD bij behoefte (standaard): geld en de wantedkaart komen alleen bij een verandering en even als je de kaart of het pauzemenu opent; de minimap met de sterren blijft altijd. In Instellingen > Interface kies je HUD: Bij behoefte, Altijd of Minimaal. Samen spelen: lokaal per speler.
+- Nieuws uit beeld: de Kiekdoar-koppen komen niet meer als kaartje in de HUD. Je hoort het nieuws op de radio (die noemt wat jij deed) en leest het terug in Telefoon > Berichten. Wie ze toch in beeld wil, zet Instellingen > Interface > Nieuws in beeld aan. Verhaal-, missie- en uitlegmeldingen blijven. Samen spelen: lokaal per speler.
+- Ondertitels kunnen nu ook Reuzegroot, en "Donker vlak erachter" is echt een donkere balk met lichte letters. Samen spelen: lokaal per speler.
+- Minder beweging (Instellingen > Toegankelijkheid) zet camera-schudden, schermflitsen en de bewegingsonscherpte bij snelheid uit. Samen spelen: lokaal per speler.
+- Toetsen overal aanpasbaar: de dienst in de bus, de trein en de rondvaartboot en de aftakas van de trekker (G) staan nu in Besturing, en werken ook in de browser (daar op B). Minigameborden tonen de toets die jij gekozen hebt. Samen spelen: lokaal per speler.
 - Het nieuwe titelnummer hoor je in het menu, de opening en de aftiteling; de vier andere versies ervan staan niet meer op de radio. Samen spelen: muziek is lokaal per speler, geen verschil.
 - De AppImage-download heet nu GDE-Groningen-<versie>-x86_64.AppImage en kan zichzelf bijwerken met AppImageUpdate (het .zsync-bestand staat ernaast). Samen spelen: geen verschil.
 - Minder haperingen bij iets nieuws in beeld: het spel bereidt de grafische varianten van wat erbij komt nu vlot voor, in plaats van achter een rij van duizenden dubbele stukken te wachten. Ook een groot stuk stad dat groeit, blijft voorbereid. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
