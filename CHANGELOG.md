@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het nieuwe titelnummer Moi Grunn hoor je in het menu, de opening en de aftiteling; de vier varianten ervan staan niet meer op de radio. Samen spelen: muziek is lokaal per speler, geen verschil.
 - De AppImage-download heet nu GDE-Groningen-<versie>-x86_64.AppImage en kan zichzelf bijwerken met AppImageUpdate (het .zsync-bestand staat ernaast). Samen spelen: geen verschil.
 - Op het water loopt het beeld iets soepeler: de verre grond en het verre water rekenen de vloer van een binnenkamer alleen nog mee als er zo'n kamer open is. Binnen blijft er niets van de straat of het gras door de vloer steken. Samen spelen: alleen beeld, in ieders eigen spel; er gaat niets over het net.
 - Samen spelen, meestemmen in bijbanen: bij de rechtbank, BOA voor een dag, Overlast bij de snackbar, het studentenfeest en de toeristengids stemt wie J zei nu mee over elk antwoord, met zijn cijfertoets, net als bij de kantoorklussen. De meerderheid wint, bij gelijkspel beslist wie de baan draait. Aan de bar en bij de gids sluit de stemming voor het geduld van de gast of de groep op is. Samen spelen: alleen wie J zei stemt mee; wie wegvalt telt niet mee; loon en voortgang blijven per speler.

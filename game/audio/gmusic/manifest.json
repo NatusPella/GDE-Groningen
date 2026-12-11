@@ -63,10 +63,6 @@
     { "file": "Moi_op_de_dijk.mp3", "stations": ["gmusic"], "artist": "Wadwind Wouter", "nieuw": true, "lufs": -16.1, "peak": -1.5, "end": 167.35 },
     { "file": "Windkracht_zeven.mp3", "stations": ["gmusic"], "artist": "Wadwind Wouter en de Slikkers", "nieuw": true, "lufs": -14.4, "peak": -1.5, "end": 164.25 },
     { "file": "Slik_en_zonnebril.mp3", "stations": ["gmusic"], "artist": "Zoutkamp Zomer", "nieuw": true, "lufs": -16.7, "peak": -1.4, "start": 0.9, "end": 158.6 },
-    { "file": "Zomer_op_het_wad.mp3", "stations": ["gmusic"], "artist": "Zoutkamp Zomer", "nieuw": true, "lufs": -15.7, "peak": -1.2, "end": 175.85 },
-    { "file": "Moi_Grunn_Stoere_Versie.mp3", "stations": ["gmusic"], "artist": "MC Moi Moi en de Stoere Stadjers", "nieuw": true, "lufs": -16.3, "peak": -1.5, "end": 179.85 },
-    { "file": "Moi_Grunn_Zanghaak.mp3", "stations": ["gmusic"], "artist": "Moi Moi Mieke", "nieuw": true, "lufs": -15.4, "peak": -1.1, "end": 140.7 },
-    { "file": "Moi_Grunn_Motief.mp3", "stations": ["gmusic"], "artist": "Het Moi Grunn Motiefkwartet", "nieuw": true, "lufs": -16.3, "peak": -1.3, "end": 176.65 },
-    { "file": "Moi_Grunn_Trailerversie.mp3", "stations": ["gmusic"], "artist": "Trailer Tammo", "nieuw": true, "lufs": -15.5, "peak": -1.9, "end": 172.45 }
+    { "file": "Zomer_op_het_wad.mp3", "stations": ["gmusic"], "artist": "Zoutkamp Zomer", "nieuw": true, "lufs": -15.7, "peak": -1.2, "end": 175.85 }
   ]
 }
