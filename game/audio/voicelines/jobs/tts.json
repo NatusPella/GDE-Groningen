@@ -471,16 +471,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Verhuisbedrijf Van Kamer naar Kamer|Het is KEI-week: half Nederland zoekt een kamer in Grunn en de andere helft verhuist er net uit.": {
-"src": "verhuizing/intro_0.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
-"voice": "Sadachbia",
-"input": "t Is KEI-week: half Nederland zoekt n kamer in Grunn en de aander helft verhoest der nèt oet.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gehaaste Groningse verhuizer, joviaal. Tone: harried, dramatic.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
-},
 "Verhuisbedrijf Van Kamer naar Kamer|Jij sjouwt als een beer. Een voorzichtige beer.": {
 "src": "verhuizing/level_0.mp3",
 "model": "google/gemini-3.8-flash-tts",

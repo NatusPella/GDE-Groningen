@@ -13,8 +13,23 @@ const DIR = bank.dir;
 const voices = bank.entries;
 export const NARRATOR = 'Rikus';
 
+// #1071: the TTS rounds of #1370 put the tower (atc.js) and the radio news and spots (radio.js radioLine) in
+// their own banks, but both ask lineVoiceFor, which only read 'lines': those 515 clips never played (subtitle
+// and a mumble instead). They are looked up after 'lines'. Their src carries the bank name in front
+// ("atc/atc_x.mp3", relative to audio/voicelines/); extraSrc also takes a src relative to the bank.
+export const EXTRA_LINE_BANKS = ['atc', 'radio'];
+const extraBanks = EXTRA_LINE_BANKS.map((d) => [d, openBank(d)]);
+export const extraSrc = (dir, src) => (src.startsWith(dir + '/') ? src.slice(dir.length + 1) : src);
+
 export function lineVoiceFor(speaker, text) {
-  return bank.lookup(speaker || NARRATOR, text);
+  const who = speaker || NARRATOR;
+  const hit = bank.lookup(who, text);
+  if (hit) return hit;
+  for (const [d, b] of extraBanks) {
+    const e = b.entry(who, text);
+    if (e) return { src: b.dir + extraSrc(d, e.src), dur: e.dur };
+  }
+  return null;
 }
 
 // #733: de bank laadt met retry (voicebank.js). Een scène kan hieraan zien of
