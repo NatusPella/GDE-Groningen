@@ -10,8 +10,12 @@
 // Vallen en verdrinken: het lichaam van een gast loopt altijd op de grond en komt niet in het water (companion.js moveFigure);
 // in de mand, de heli of het vliegtuig stapt hij alleen aan de grond uit (coopgast.js kanUitstappen). Die paden bestaan voor een
 // gast dus niet. Zakt zijn voertuig weg, dan zet de band hem op het droge (coopnet.js bandFiguren).
-// Oude spelers: een oude host kent 'neer' niet; dan staat de gast na TERUGVAL_S vanzelf weer op, zonder boete.
-import { deathFine } from './economy.js';
+// Tijdens een missie (G41, besluit eigenaar 11-12) kost neergaan of opgepakt worden ook een gast niets: de host weet of de gast
+// deelnemer is van een missiegroep (coopmissie.js) en zet dan m: 1 in 'opgestaan' en 'gepakt'; de gast rekent met missionFailFine.
+// Oude spelers: een oude host kent 'neer' niet; dan staat de gast na TERUGVAL_S vanzelf weer op, zonder boete. Een oude host stuurt
+// geen m: dan betaalt de gast zoals voorheen.
+import { deathFine, bustFineIn, NEER_MELDING } from './economy.js';
+import { missionFailFine } from './missioncheckpoint.js';
 import { scaleFine } from './difficulty.js';
 import { noteMoney } from './finance.js';
 import { devWarn } from './devwarn.js';
@@ -27,7 +31,15 @@ export const NEER_TEKST = {
   op: 'Je staat weer op bij de groep.',
   boete: (euro) => `Je staat weer op bij de groep. Boete (gezocht): €${euro.toLocaleString('nl-NL')}.`,
   rekening: (euro) => `Je staat weer op bij de groep. Rekening van de dokter: €${euro.toLocaleString('nl-NL')}.`,
+  missie: 'Je staat weer op bij de groep. Tijdens een missie kost dat niets.',
 };
+export const GEPAKT_TEKST = {
+  boete: (euro) => `Gepakt door de politie. Boete: €${euro.toLocaleString('nl-NL')}.`,
+  missie: 'Gepakt door de politie. Tijdens een missie kost dat niets.',
+};
+
+// Is deze groep (coopmissie.js groepVan) een missie? Alleen dan geldt "geen kosten" (een bijbaan of activiteit niet, net als bij de host).
+export const missieGroep = (g) => !!g && (g.activiteit || 'missie') === 'missie';
 
 // De schade van een auto die op een lopende gast af komt (zelfde formule als player.js knockedByVehicle).
 export const aanrijSchade = (closing) => (closing > AANRIJ_SNELHEID ? Math.round((closing - 4) * 3) : 0);
@@ -92,16 +104,18 @@ export function gastNeerHost(world, fig, haken = {}) {
   const cw = world.coopWanted;
   fig.neerSterren = cw ? (cw[slot] | 0) : 0;
   if (cw) cw[slot] = 0; // stil: geen "je bent de politie kwijt" (het opstaan zegt wat het kost)
+  // G41: neergaan tijdens een missie kost niets; nu vastleggen, want na NEER_S kan de groep (en de missie) al voorbij zijn
+  fig.neerInMissie = !!(haken.inMissie && haken.inMissie(slot));
   fig.coopDown = true; fig.neerTot = (world.time || 0) + NEER_S; fig.vx = 0; fig.vy = 0;
   if (world.addMessage) world.addMessage(NEER_TEKST.host(fig.naam || 'Een medespeler'), 3);
   return true;
 }
 
 function staOp(world, f, haken) {
-  const sterren = f.neerSterren | 0;
-  f.neerTot = null; f.neerSterren = 0; f.coopDown = false; f.vx = 0; f.vy = 0;
+  const sterren = f.neerSterren | 0, inMissie = !!f.neerInMissie;
+  f.neerTot = null; f.neerSterren = 0; f.neerInMissie = false; f.coopDown = false; f.vx = 0; f.vy = 0;
   if (haken.opstaan) haken.opstaan(world, f); // bij de groep, op een droge plek (coopnet.js zetBijGroep)
-  if (haken.meld) haken.meld(f.slot, { k: 'opgestaan', wanted: sterren });
+  if (haken.meld) haken.meld(f.slot, { k: 'opgestaan', wanted: sterren, ...(inMissie ? { m: 1 } : null) });
 }
 
 // Ligt dit lichaam neer? Dan beweegt het niet (coopnet.js stepFigures).
@@ -120,18 +134,31 @@ export function gastSchade(world, n, stuur) {
   if (world.health > 0) return true;
   world.health = 0;
   world.coopNeer = { t: world.time || 0 };
-  if (world.addMessage) world.addMessage('DOOD', 3.5);
+  if (world.addMessage) world.addMessage(NEER_MELDING, 3.5);
   try { if (stuur) stuur({ k: 'neer' }); } catch (e) { /* de verbinding is er even niet: de terugval zet hem overeind */ devWarn('coopgastneer', e); }
   return true;
 }
 
-// De host zet de gast weer overeind ('opgestaan'): volle gezondheid, en bij sterren de boete in zijn eigen spel.
+// De host zet de gast weer overeind ('opgestaan'): volle gezondheid, en bij sterren de boete in zijn eigen spel. Tijdens een missie
+// (m: 1 van de host, G41) kost het niets, net als bij de host (world.js requestRespawn).
 export function gastOpgestaan(world, body) {
   const sterren = Math.max(0, Math.min(5, (body && body.wanted) | 0));
-  const boete = Math.max(0, Math.floor(scaleFine(deathFine(sterren, world.money || 0, null))));
+  const inMissie = !!(body && body.m);
+  const boete = missionFailFine(Math.floor(scaleFine(deathFine(sterren, world.money || 0, null))), inMissie);
   world.coopNeer = null; world.health = 100; world.armor = 0;
   if (boete > 0) { noteMoney(sterren > 0 ? 'Boetes' : 'Ziekenhuis'); world.money = Math.max(0, (world.money || 0) - boete); }
-  if (world.addMessage) world.addMessage(boete > 0 ? (sterren > 0 ? NEER_TEKST.boete : NEER_TEKST.rekening)(boete) : NEER_TEKST.op, 4);
+  if (world.addMessage) world.addMessage(boete > 0 ? (sterren > 0 ? NEER_TEKST.boete : NEER_TEKST.rekening)(boete) : inMissie ? NEER_TEKST.missie : NEER_TEKST.op, 4);
+  return boete;
+}
+
+// De politie pakte de gast in het spel van de host ('gepakt', #434): de boete van zijn eigen aanhouding (police.js, met de boetefactor
+// van de moeilijkheid) uit zijn eigen geld. Tijdens een missie (m: 1, G41) kost het niets. Geeft de boete.
+export function gastGepaktBoete(world, body) {
+  const sterren = Math.max(1, Math.min(5, (body && body.wanted) | 0));
+  const inMissie = !!(body && body.m);
+  const boete = missionFailFine(Math.floor(scaleFine(bustFineIn(sterren, world.money || 0, null))), inMissie);
+  if (boete > 0) { noteMoney('Boetes'); world.money = Math.max(0, (world.money || 0) - boete); }
+  if (world.addMessage) world.addMessage(boete > 0 ? GEPAKT_TEKST.boete(boete) : GEPAKT_TEKST.missie, 5);
   return boete;
 }
 

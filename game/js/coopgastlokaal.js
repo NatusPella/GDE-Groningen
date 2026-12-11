@@ -7,7 +7,8 @@ import { hoofdspeler } from './players.js';
 import { tryShopInteract } from './shops.js';
 import { tryMachineInteract } from './snackautomaat.js';
 import { tryHorecaInteract } from './horeca.js';
-import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak } from './coopnet.js';
+import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak, gastOverspuit } from './coopnet.js';
+import { guestGarageAt } from './garages.js';
 import { guestDropNear } from './weapondrops.js';
 import { pickupPlan } from './roadragerules.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
@@ -128,6 +129,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   // meedrukken op de keuze of timing van de gastheer (#525): vóór E, want bij een timing is E een van de
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen
   if (gastPaneel(world, input)) { input.consume('e'); input.consume('f'); input.consume(' '); return true; }
+  if (input.wasPressed('r') && guestGarageAt(world)) { input.consume('r'); gastOverspuit(world); return true; } // G45: overspuiten in de werkplaats van een garage (de host beslist)
   if (!e) { tryShopInteract(world); return false; } // R: lak en tuning (een melding)
   if (gastZitKeuze(world, true)) { input.consume('e'); input.consume('f'); return gastZit(world, 'op'); } // wie zit, staat op met E: de gastheer laat hem opstaan (#1400)
   // in een voertuig van de gastheer is E uitstappen: geen winkel, horeca, activiteit, uitkijkpunt of bankje bij de stoeprand waar het voertuig

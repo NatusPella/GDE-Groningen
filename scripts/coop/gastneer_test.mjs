@@ -44,7 +44,7 @@ t('gastSchade: armor eerst, op 0 neer met één bericht; daarna telt schade niet
   G.gastSchade(w, 30, (b) => verstuurd.push(b));
   assert.equal(w.armor, 0); assert.equal(w.health, 30); assert.equal(verstuurd.length, 0);
   G.gastSchade(w, 30, (b) => verstuurd.push(b));
-  assert.equal(w.health, 0); assert.deepEqual(verstuurd, [{ k: 'neer' }]); assert.ok(w.coopNeer && w.messages.includes('DOOD'));
+  assert.equal(w.health, 0); assert.deepEqual(verstuurd, [{ k: 'neer' }]); assert.ok(w.coopNeer && w.messages.includes('Flauwgevallen'));
   G.gastSchade(w, 30, (b) => verstuurd.push(b));
   assert.equal(verstuurd.length, 1, 'niet twee keer neer');
 });
@@ -59,6 +59,24 @@ t('gastOpgestaan: zonder sterren de rekening van de dokter (G40), met sterren de
   const verwacht = Math.floor(scaleFine(deathFine(2, 1000, null)));
   assert.ok(verwacht > 0);
   w.health = 0; assert.equal(G.gastOpgestaan(w, { wanted: 2 }), verwacht); assert.equal(w.money, 1000 - verwacht);
+});
+t('G41 voor een gast: met m: 1 (tijdens een missie) kost opstaan en opgepakt worden niets, ook met sterren', () => {
+  const w = { money: 1000, health: 0, coopNeer: { t: 0 }, messages: [], addMessage(m) { this.messages.push(m); } };
+  assert.equal(G.gastOpgestaan(w, { wanted: 3, m: 1 }), 0); assert.equal(w.money, 1000); assert.equal(w.health, 100);
+  assert.ok(w.messages.includes(G.NEER_TEKST.missie));
+  assert.equal(G.gastGepaktBoete(w, { wanted: 2, m: 1 }), 0); assert.equal(w.money, 1000); assert.ok(w.messages.includes(G.GEPAKT_TEKST.missie));
+  const buiten = G.gastGepaktBoete(w, { wanted: 2 });
+  assert.ok(buiten > 0 && w.money === 1000 - buiten, 'buiten een missie blijft de boete');
+  assert.equal(G.missieGroep({ activiteit: 'missie' }), true); assert.equal(G.missieGroep({ activiteit: 'bijbaan' }), false); assert.equal(G.missieGroep(null), false);
+});
+t('gastNeerHost legt vast of de gast in een missie zat; staOp stuurt dan m: 1 mee', () => {
+  const w = { time: 0, coopWanted: { 2: 3 }, addMessage() {} }, fig = { slot: 2, naam: 'Gast' }, gemeld = [];
+  G.gastNeerHost(w, fig, { inMissie: (s) => s === 2 });
+  assert.equal(fig.neerInMissie, true);
+  w.time = G.NEER_S + 0.1;
+  G.gastNeerTik(w, 1 / 60, { 2: fig }, { meld: (slot, body) => gemeld.push([slot, body]) });
+  assert.deepEqual(gemeld, [[2, { k: 'opgestaan', wanted: 3, m: 1 }]]);
+  assert.equal(fig.neerInMissie, false);
 });
 t('terugval: een oude host antwoordt niet, de gast staat na 10 s zelf op zonder boete', () => {
   const w = { money: 500, health: 0, coopNeer: { t: 0 }, time: 5, addMessage() {} };
@@ -117,6 +135,28 @@ t('een auto rijdt een lopende gast aan: schade over het net, bij genoeg klappen 
   step(5);
   assert.equal(gw.health, 100); assert.equal(gw.money, 2000 - Math.floor(scaleFine(deathFine(0, 2000, null))), 'zonder sterren de rekening van de dokter');
   assert.ok(gw.messages.some((m) => /Rekening van de dokter/.test(m)));
+});
+
+t('G41 over het net: een gast die meedoet in een missiegroep gaat neer met sterren en betaalt niets; opgepakt worden ook niet', () => {
+  const { hw, gw, step } = sessie();
+  assert.ok(hw.coopGroepStart({ id: 'm|1', activiteit: 'missie', label: 'Test', deelnemers: [0, 1] }), 'een missiegroep met de gast');
+  const fig = hw.coopFigures[1];
+  fig.x = 40; fig.y = 0;
+  hw.coopWanted = { 1: 2 };
+  for (let i = 0; i < 4; i++) { hw.coopSchade(1, 30); step(0.2); }
+  assert.ok(gw.coopNeer, 'de gast ligt');
+  step(5);
+  assert.equal(gw.health, 100); assert.equal(gw.money, 2000, 'tijdens een missie geen boete');
+  assert.ok(gw.messages.includes(G.NEER_TEKST.missie));
+  hw.coopGepakt(1, 3); step(0.3);
+  assert.equal(gw.money, 2000, 'opgepakt tijdens een missie: geen boete');
+  assert.ok(gw.messages.includes(G.GEPAKT_TEKST.missie));
+});
+t('buiten een missie: opgepakt worden over het net kost de boete van de eigen aanhouding', () => {
+  const { hw, gw, step } = sessie();
+  hw.coopGepakt(1, 2); step(0.3);
+  assert.ok(gw.money < 2000, 'boete betaald: ' + gw.money);
+  assert.ok(gw.messages.some((m) => /^Gepakt door de politie. Boete: €/.test(m)));
 });
 
 console.log(`gastneer_test: ${n} tests ok`);
