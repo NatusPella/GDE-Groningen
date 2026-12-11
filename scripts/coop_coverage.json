@@ -2696,6 +2696,14 @@
   {
    "glob": "itemthumbblank",
    "reden": "Controle of het 3D-plaatje van een ding leeg blijft (01-12): alleen beeld in het eigen menu, geen state en geen net."
+  },
+  {
+   "glob": "camprops",
+   "reden": "camera-botsing van de volgcamera met bomen en props: puur beeld, lokaal per speler"
+  },
+  {
+   "glob": "dprwatch",
+   "reden": "Volgt de devicePixelRatio van het beeldscherm voor de renderschaal (#1459): puur beeld, lokaal per speler."
   }
  ],
  "opslag": {

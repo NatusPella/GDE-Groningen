@@ -89,7 +89,7 @@ import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
 import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop, swimMeshPose } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
-import { propsNearInto, buildBreakablesWarmup, setBodyWarmer } from './breakables.js';
+import { buildBreakablesWarmup, setBodyWarmer } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
@@ -201,7 +201,7 @@ import { queueNear } from './benchsettle.js';
 import { updateOmmelandLandmarks } from './ommelandlandmarks.js';
 import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
-import { countryRayHit } from './countrycam.js';
+import { propRayHit, CAM_PROP_PAD } from './camprops.js'; // camera trekt in voor bomen en vaste props
 import { probe } from './hitchprobe.js';
 import { applyDrunkCamera } from './drunk.js';
 // #833: de eerste-persoonstand, de camera en het interieur staan in firstpersoncam.js
@@ -436,37 +436,6 @@ let scopeBlend = 0;
 const CAM_SHAKE_TIME = 0.6;
 const DRIVER_FIGURE_DIST = 70;
 const CAM_SHAKE_MAX = 0.28;
-
-// Solid street props the follow camera pulls in for (breakables grid; tree
-// trunks come from the map). Thin poles are left out: a pull-in for every
-// lamp post would make the camera pump along a street.
-const CAM_PROP_KINDS = new Set(['abri', 'kiosk', 'zuil', 'stall', 'flitspaal', 'elecbox']);
-const CAM_PROP_PAD = 0.6;
-const _camProps = [];
-
-
-function propRayHit(map, ox, oy, oz, dx, dy, dz, len) {
-  const ux = dx / len, uy = dy / len, uz = dz / len;
-  const mx = ox + dx * 0.5, mz = oz + dz * 0.5, reach = len * 0.5 + 2;
-  let best = Infinity;
-  for (const t of map.treesNear(mx, mz, reach)) {
-    if (t._broken) continue;
-    const d = treeDims(t);
-    best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, t[0], t[1], d.tr + CAM_PROP_PAD, 0, d.trunkH));
-  }
-  for (const p of propsNearInto(mx, mz, reach, _camProps)) {
-    if (!CAM_PROP_KINDS.has(p.kind)) continue;
-    const r = p.r + CAM_PROP_PAD, yb = p.z || 0, yt = yb + p.h;
-    best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, p.x, p.y, r, yb, yt));
-    if (p.hx || p.hy) {
-      best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, p.x + p.hx, p.y + p.hy, r, yb, yt));
-      best = Math.min(best, rayCylinder(ox, oy, oz, ux, uy, uz, len, p.x - p.hx, p.y - p.hy, r, yb, yt));
-    }
-  }
-  best = Math.min(best, countryRayHit(ox, oy, oz, ux, uy, uz, len));
-  return best === Infinity ? null : best;
-}
-
 
 // Tree crowns can't be pulled in for (a street of trees would make the
 // camera pump in and out), so a crown the camera is inside of, or that hides
