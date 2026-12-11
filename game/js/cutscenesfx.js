@@ -444,6 +444,9 @@ S['story-F3'] = { amb: 'binnen:woning', cues: [] };
 S['story-F4'] = { amb: 'stad', cues: [] };
 S['story-F5'] = { amb: 'water', cues: [] };
 S['story-F6'] = { amb: 'stad', cues: [] };
+// de speelbare epiloog (canon eigenaar 11-12): de wagen op de Vismarkt, Tammo op het laatste bankje bij Beppe's huis
+S['story-h16-vrijdag'] = { amb: 'stad', cues: [] };
+S['story-h16-bankje'] = { amb: 'ommeland', cues: [] };
 
 // ===== H4 tot en met H6 (cutscenes_h4h6.js) =====
 S['story-T1@4'] = { amb: 'dorp', cues: [] };

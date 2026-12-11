@@ -21,7 +21,7 @@ Deze regels staan in het spel als tekst zonder opname (`textOnly`): een ondertit
 |---|---|
 | F3 | Oma, wat is dat voor schrift? |
 | F3 | Een recept hoeft niet getekend te worden. |
-| F5 | Dus. |
+| F5 | Dat duurde vijf jaar. |
 | F5 | Een stel met een wagen. Dat is een zaak. |
 | h13-bankje | Ik heb thee gezet. Uit haar pot. |
 | h13-bankje | Hij is te sterk. |

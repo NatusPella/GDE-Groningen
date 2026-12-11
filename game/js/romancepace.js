@@ -14,8 +14,8 @@
 // toon: wat het is en waarom het mag; `blijft`: de gesproken tekst zegt het zelf (niet te wijzigen zonder nieuwe opname).
 export const ROMANCE_MOMENTS = [
   // --- vrije wereld ---
-  { id: 'kus-vrij', soort: 'kus', bron: 'vrij', romantisch: true, vanafStap: 'F5', vervanger: 'hoge-vijf', toon: 'De toets K bij de metgezel: een kusje (+25 gezondheid). Opent als ze een stel zijn (F5, canon eigenaar 11-12); "Straks" (M26.7) wacht tot dan. Besluit eigenaar 29-11: de botsauto (M16) is een bijna.' },
-  { id: 'hoge-vijf', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'De toets K vóór F5: een hoge vijf met de metgezel (+10 gezondheid); een ster in plaats van een hart.' },
+  { id: 'kus-vrij', soort: 'kus', bron: 'vrij', romantisch: true, vanafStap: 'F5', vervanger: 'hoge-vijf', toon: 'De kustoets bij de metgezel: een kusje (+25 gezondheid). Opent als ze een stel zijn (de stille scène, canon eigenaar 11-12); "Straks" (M26.7) wacht tot dan. Besluit eigenaar 29-11: de botsauto (M16) is een bijna.' },
+  { id: 'hoge-vijf', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'De kustoets voor de stille scène: een hoge vijf met de metgezel (+10 gezondheid); een ster in plaats van een hart.' },
   { id: 'aaien', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'Een kat of hond aaien (aaien.js): geen romantiek.' },
   { id: 'emotes-samen', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'Snelle zinnen en emotes (multiplayerphrases.js, ADR 0047): zwaaien, duim, lachen, klappen, schouders ophalen, buigen; er is geen kus-, knuffel- of hartemote.' },
 
@@ -34,7 +34,7 @@ export const ROMANCE_MOMENTS = [
   { id: 'knuffel-verzoening', soort: 'knuffel', bron: 'scene', stap: 'M22', romantisch: true, vanafStap: 'M22', blijft: true, toon: 'De knuffel na de verontschuldiging in de schuur (M22.4), na de breuk van M20.' },
   { id: 'kus-roep', soort: 'bijna', bron: 'scene', stap: 'M26', romantisch: true, vanafStap: 'M16', blijft: true, toon: 'Een kind roept "Kus!" op de Markt en Tessa lacht het weg (M26.7).' },
   { id: 'hand-vasthouden-slot', soort: 'vriendschap', bron: 'scene', stap: 'h16-oudwoude', romantisch: false, vanafStap: 'M00', toon: 'Bij het graf van Beppe (na M06, canon eigenaar 11-12) pakt Tessa zijn hand en hij laat niet los: troost tussen vrienden, geen bekentenis.' },
-  { id: 'kus-stel', soort: 'kus', bron: 'scene', stap: 'F5', romantisch: true, vanafStap: 'F5', toon: 'De stille scène bij de wagen bij zonsondergang (F5, canon eigenaar 11-12): na de vijf woorden kust Tessa hem, kort; "Zijn we nu een stel?" "Een stel met een wagen."' },
+  { id: 'kus-stel', soort: 'kus', bron: 'scene', stap: 'F5', romantisch: true, vanafStap: 'F5', toon: 'De stille scène bij de wagen bij zonsondergang (canon eigenaar 11-12): na de vijf woorden kust Tessa hem, kort; "Zijn we nu een stel?" "Een stel met een wagen."' },
   { id: 'dansen-nazomer', soort: 'hand', bron: 'scene', stap: 'M29', romantisch: true, vanafStap: 'F5', blijft: true, toon: 'Op het feest in Loppersum dansen ze en legt Tessa haar hoofd tegen zijn schouder (nazomer, na het slot).' },
 ];
 

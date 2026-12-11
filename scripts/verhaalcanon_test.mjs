@@ -36,7 +36,7 @@ t('de nieuwe canon staat er: vierentwintig, vijf jaar', () => {
   const script = tekst.get('game/storydata/script.json');
   assert.ok(script.includes('Ik ben vierentwintig, oma'), 'Tammo zegt vierentwintig');
   assert.ok(script.includes('vijf jaar geloofd'), 'Tessa geloofde het vijf jaar');
-  assert.ok(script.includes('Dat duurde vijf jaar'), 'M26.7');
+  assert.ok(script.includes('Dat duurde vijf jaar'), 'F5: na de kus (canon eigenaar 11-12)');
 });
 
 t('Tessa komt van het platteland: dossier, karakterbonus en opening-bijbel zeggen hetzelfde', () => {

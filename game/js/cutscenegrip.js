@@ -26,7 +26,7 @@ const STYLES = {
 export const GRIP = {
   tas: { style: 'hang' }, koffer: { style: 'hang' }, aktetas: { style: 'hang' }, jas: { style: 'two' }, hesjes: { style: 'hang' },
   deken: { style: 'two' },
-  doos: { style: 'two' }, krat: { style: 'two' }, bal: { style: 'two' }, pan: { style: 'two' }, vuurwerk: { style: 'two' }, koelbox: { style: 'two' },
+  doos: { style: 'two' }, krat: { style: 'two' }, bal: { style: 'two' }, pan: { style: 'two' }, soepketel: { style: 'two' }, vuurwerk: { style: 'two' }, koelbox: { style: 'two' },
   vetvat: { style: 'two' }, broodtrommel: { style: 'two' }, radio: { style: 'two' }, dienblad: { style: 'two' }, matras: { style: 'two' },
   klembord: { style: 'read' }, briefje: { style: 'read' }, map: { style: 'read' }, kaart: { style: 'read', lift: 0.02 }, tablet: { style: 'read' },
   fotolijst: { style: 'read' }, bierviltje: { style: 'read' }, sticker: { style: 'read' },
