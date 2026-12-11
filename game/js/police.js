@@ -12,9 +12,9 @@ import { edgeDistance } from './countryfield.js';
 import { roadNetReady } from './roadgraph.js';
 import { isKnockedDown } from './ragdoll.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { decayFactor, profileOf, hintFor, ON_FOOT_HINT } from './signalement.js';
+import { decayFactor, profileOf, hintFor, ON_FOOT_HINT, vehicleSwapDrops, SWAP_TEXT } from './signalement.js';
 import { TIPS, tipOnce } from './policetips.js'; // de uitleg over het kwijtraken komt één keer per speler (29-11)
-import { levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase } from './wantedlevels.js';
+import { searchRadiusOf, levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase } from './wantedlevels.js';
 import { createShards, dropSpikes } from './roadshards.js';
 import { makeBeamGeometry, makeBeamMaterial, requestSearchlight } from './nightlights3d.js';
 import { trySpawnMounts, tryDeployCrew, adoptThrownRider, holdUnit, updateCrews, ejectMountRider, maybeBolt, updateBolting } from './policemounts.js';
@@ -22,6 +22,7 @@ import { waterNearby } from './waterlevels.js';
 import { hoofdspeler } from './players.js';
 import { countryRoadPoint, dryLine, solidAt, countryCopPed, countryFollow, countryPatrol, FIELD_RUN_DIST, COP_PED_MIN_DIST } from './police/ommeland.js';
 import { stuckClearable } from './vehicle/trafficstuck.js';
+import { policeTuning, roadblockPlan, isNightWorld, isCutoffSlot, chaseGoal, headingOf, searchPoint } from './police/pursuitrules.js'; // G40: besluiten eigenaar 11-12
 
 // search area, cooldown and roadblock timing per star: wantedlevels.js
 const SEE_RANGE_CAR = 55;
@@ -29,7 +30,6 @@ const SEE_RANGE_FOOT = 32;
 const HELI_SEE_RADIUS = 14;
 const HELI_SPOT_SPEED = 7.5;
 
-const ROADBLOCK_WANTED = 3;
 const ROADBLOCK_WAKE_DIST = 14;
 const ROADBLOCK_CAR_SPACING = 4.2;
 const ROADBLOCK_WIDE = 12;
@@ -234,7 +234,7 @@ function trySpawnPolice(world, state) {
   // bezetting met een langere aanlooptijd. De politie verschijnt alleen bij
   // daadwerkelijk gezocht/gevaar, niet omdat je toevallig in een weiland rijdt.
   const country = roadNetReady() && edgeDistance(p.x, p.y) > 0;
-  const density = policeSpawnAllowed(world.wanted, alive, world.time, state.nextSpawnAt, { country });
+  const density = policeSpawnAllowed(world.wanted, alive, world.time, state.nextSpawnAt, { country, night: isNightWorld(world) }); // G40: 's nachts iets meer
   if (!density) return;
   state.nextSpawnAt = world.time + 0.5;
   const c = pol && pol.searching && pol.searchCenter ? pol.searchCenter : p;
@@ -243,6 +243,7 @@ function trySpawnPolice(world, state) {
   const v = spawnPoliceVehicleAt(world, rp);
   if (!v) return;
   v._interceptor = isInterceptorSlot(world.wanted, alive);
+  v._cutoff = isCutoffSlot(alive); // G40: elke tweede wagen probeert je af te snijden (pursuitrules.js cutoffGoal)
   tunePoliceCar(v, world);
   world.vehicles.push(v);
   state.nextSpawnAt = world.time + density.stagger;
@@ -306,10 +307,8 @@ function hasLineOfSight(map, ax, ay, bx, by) {
   return true;
 }
 
-function randomPointInSearch(pol) {
-  const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * pol.searchRadius;
-  return { x: pol.searchCenter.x + Math.cos(a) * r, y: pol.searchCenter.y + Math.sin(a) * r };
-}
+// G40: vooral in de voorste helft van de cirkel, de kant op waar je het laatst heen ging (pursuitrules.js searchPoint)
+const randomPointInSearch = (pol) => searchPoint(pol);
 
 // Far away or around a corner the car drives the road network toward the
 // player; with a clear line of sight close by it goes straight for them.
@@ -348,7 +347,7 @@ function updateChase(v, dt, world) {
       v._searchGoalUntil = world.time + 12;
     }
     goal = v._searchGoal;
-  }
+  } else if (!v._direct) goal = chaseGoal(v, p, d, world.wanted); // G40: vooruitkijken, en elke tweede wagen snijdt je af
   let cruise = pursuitCruise(v, d, pv, pol.searching);
   if (!pv && !pol.searching && d < 25) cruise = Math.max(3, (d - FOOT_STOP_DIST) * 0.8);
   // out in the Ommeland (the player, or a unit without a city street) the
@@ -765,7 +764,7 @@ function updateSearch(dt, world, state, escalated) {
     pol.seenRecently = false;
     pol.unseenFor = loseAfterOf(levelOf(world.wanted));
     pol.searchCenter = { x: tip.x, y: tip.y };
-    pol.searchRadius = levelOf(1).searchRadius;
+    pol.searchRadius = searchRadiusOf(levelOf(1));
     world.wantedDecayTimer = 0;
     state.seen = false;
     state.seeTimer = 1;
@@ -779,9 +778,19 @@ function updateSearch(dt, world, state, escalated) {
   }
   if (state.seen || escalated) {
     world.wantedProfile = profileOf(world);
-    markSeen(pol, world, p.x, p.y);
+    markSeen(pol, world, p.x, p.y, headingOf(p));
     pol.hinted = false;
     return;
+  }
+
+  // G40: een ander voertuig buiten het zicht kost een ster (signalement.js vehicleSwapDrops)
+  if (vehicleSwapDrops(world.wantedProfile, world, pol, world.time)) {
+    pol.swapRef = profileOf(world).ref;
+    pol.swapAt = world.time;
+    world.wanted = Math.max(0, world.wanted - 1);
+    world.wantedDecayTimer = 0;
+    world.addMessage(world.wanted > 0 ? SWAP_TEXT : 'Je bent de politie kwijt', 3);
+    if (world.wanted === 0) return;
   }
 
   if (stepUnseen(pol, world, dt, p.x, p.y, decayFactor(world.wantedProfile, world))) world.addMessage('Je bent de politie kwijt', 3);
@@ -799,7 +808,8 @@ function tryRoadblock(world, state) {
   const pol = world.police;
   const p = hoofdspeler(world);
   const pv = p.inVehicle;
-  if (world.wanted < ROADBLOCK_WANTED || !pol.seenRecently || pol.searching) return;
+  const plan = roadblockPlan(world.wanted, levelOf, policeTuning()); // G40: Pittig eerder, Ontspannen later
+  if (!plan || !pol.seenRecently || pol.searching) return;
   if (!pv || pv.isBoat || pv.isHeli || Math.abs(pv.speed) < 6 || world.time < state.nextRoadblockAt) return;
   if (world.vehicles.some((v) => v._roadblock)) return;
   state.nextRoadblockAt = world.time + 3;
@@ -841,7 +851,7 @@ function tryRoadblock(world, state) {
     v.angle = Math.atan2(ny * side, nx * side) + side * (back ? 0.6 : 0.35) * towardPlayer;
     v.speed = 0;
     v.road = null;
-    v._roadblock = { until: world.time + levelOf(world.wanted).roadblockLife };
+    v._roadblock = { until: world.time + plan.life };
     const ex = Math.cos(v.angle) * v.halfLen, ey = Math.sin(v.angle) * v.halfLen;
     if (solidAt(world.map, v.x, v.y) || solidAt(world.map, v.x + ex, v.y + ey) || solidAt(world.map, v.x - ex, v.y - ey)) continue;
     if (!vehicleClearance(world, v.x, v.y, 2.5)) continue;
@@ -851,7 +861,7 @@ function tryRoadblock(world, state) {
   if (cars.length < 2) return;
   world.vehicles.push(...cars);
   // from 4 stars a spike strip lies on the road in front of the block (a flat tyre, nothing worse)
-  if (levelOf(world.wanted).spikes) dropSpikes(world.shards || (world.shards = createShards()), rp.x + fx * towardPlayer * 9, rp.y + fy * towardPlayer * 9, segA, world.time || 0);
+  if (plan.spikes) dropSpikes(world.shards || (world.shards = createShards()), rp.x + fx * towardPlayer * 9, rp.y + fy * towardPlayer * 9, segA, world.time || 0);
   const cops = spawnCopPedestriansNear(world.map, rp.x, rp.y, 2, Math.random);
   cops.forEach((c, i) => {
     const side = i === 0 ? 1 : -1;
@@ -864,7 +874,7 @@ function tryRoadblock(world, state) {
   });
   world.pedestrians.push(...cops);
   pol.roadblocks = [{ x: rp.x, y: rp.y }];
-  state.nextRoadblockAt = world.time + levelOf(world.wanted).roadblockEvery;
+  state.nextRoadblockAt = world.time + plan.every;
 }
 
 function updateRoadblocks(world, dt) {

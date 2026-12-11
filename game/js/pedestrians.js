@@ -33,6 +33,7 @@ import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dai
 import { carStartle, STARTLE, STARTLE_LINES } from './trafficreact.js';
 import { reportCrime } from './crime.js';
 import { npcBudget, bystanderReaction } from './wantedlevels.js';
+import { witnessSees, policeTuning } from './police/pursuitrules.js'; // G40: een getuige moet het zien
 import { hash2 } from './rng.js';
 import { seatedOf, clearSeated, reactSeated, exitOrder } from './occupants.js';
 import { hornSources, drivenVehicles, hornPedDodge, skimsPast, HORN_PED_SPEED, HORN_PED_COOLDOWN, SKIM_LOOK } from './hornreact.js';
@@ -795,14 +796,18 @@ function reactToEvent(ped, ev, world, d) {
 function startWitnessCall(world, ev) {
   if (activeCall || world.wanted > 0) return;
   let best = null, bestD = Infinity;
+  // G40 (besluit eigenaar 11-12): alleen wie het echt ziet belt: binnen bereik, die kant op kijkend bij een stille misdaad, en vrij zicht
+  const range = policeTuning().witnessRange;
   for (const p of world.pedestrians) {
     if (p.isCop || p.state === 'dead' || p === ev.victim || p.state === 'film' || p._vic) continue;
     const d = dist(p.x, p.y, ev.x, ev.y);
-    if (d > WITNESS_RADIUS || d < 4 || d >= bestD) continue;
+    if (d > WITNESS_RADIUS || d < 4 || d >= bestD || !witnessSees(p, ev, { range })) continue;
     if (!lineOfSight(world.map, p.x, p.y, ev.x, ev.y)) continue;
     best = p; bestD = d;
   }
-  if (!best && ev.witness && !ev.witness._vic) best = ev.witness;
+  // de bestuurder die uit zijn auto werd gezet zag het altijd; een voorbijganger bij een geparkeerde auto alleen als hij keek
+  const w0 = ev.witness;
+  if (!best && w0 && !w0._vic && (ev.hadDriver || (witnessSees(w0, ev, { range }) && lineOfSight(world.map, w0.x, w0.y, ev.x, ev.y)))) best = w0;
   if (!best) return;
   releaseFromScene(best);
   setState(best, 'call', world.time + CALL_MIN + Math.random() * (CALL_MAX - CALL_MIN), 'call');

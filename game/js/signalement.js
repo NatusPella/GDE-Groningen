@@ -42,3 +42,16 @@ export function hintFor(profile, world, hinted) {
   return profileOf(world).vehicle === null ? ON_FOOT_HINT : MISMATCH_HINT;
 }
 
+
+// G40 (besluit eigenaar 11-12): van voertuig wisselen buiten het zicht verlaagt het niveau. Zoekt de politie je (uit het zicht) en zit
+// je in een ander voertuig dan het signalement, dan gaat er één ster af; hetzelfde voertuig telt maar één keer en een volgende wissel
+// telt pas na SWAP_COOLDOWN s, zodat auto's hoppen geen gratis uitweg is. Uitstappen alleen is geen wissel (te voet koelt het al sneller af).
+export const SWAP_COOLDOWN = 60;
+export const SWAP_TEXT = 'Ander voertuig, uit het zicht: een ster minder';
+export function vehicleSwapDrops(profile, world, pol, now) {
+  if (!profile || !pol || !pol.searching || !(world && world.wanted > 0) || profile.vehicle === null) return false;
+  const cur = profileOf(world);
+  if (!cur.ref || cur.ref === profile.ref || cur.ref === pol.swapRef) return false;
+  if (!profile.ref && cur.vehicle === profile.vehicle) return false;
+  return !(Number.isFinite(pol.swapAt) && now - pol.swapAt < SWAP_COOLDOWN);
+}
