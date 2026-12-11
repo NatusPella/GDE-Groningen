@@ -118,13 +118,15 @@ if [ -n "$MAC" ]; then
 else
   npm run stage
 fi
-npx electron-builder --win --x64
+# GDE_WIN_PORTABLE_ONLY=1: lokaal alleen de portable (makensis faalt op sommige pc's); installer en zip daarna met .github/workflows/windows-release.yml
+if [ "${GDE_WIN_PORTABLE_ONLY:-}" = "1" ]; then npx electron-builder --win portable --x64; else npx electron-builder --win --x64; fi
 DMG="dist/GDE-Groningen-$VERSION-mac.dmg"
 # Windows (ADR 0061): installer en zip pakken maar één keer uit; de portable pakt bij elke start 575 MB uit (#1459) en blijft voor wie geen installatie wil
 SETUP="dist/GDE-Groningen-$VERSION-windows-setup.exe"
 WINZIP="dist/GDE-Groningen-$VERSION-windows.zip"
 EXE="dist/GDE-Groningen-$VERSION-windows-portable.exe"
-for f in "$SETUP" "$WINZIP" "$EXE"; do
+if [ "${GDE_WIN_PORTABLE_ONLY:-}" = "1" ]; then SETUP=""; WINZIP=""; fi
+for f in $SETUP $WINZIP "$EXE"; do
   [ -s "$f" ] || { echo "Build output missing: $f"; exit 1; }
 done
 UPLOADS="$SETUP $WINZIP $EXE"
