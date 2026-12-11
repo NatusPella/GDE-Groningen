@@ -6,7 +6,8 @@
 // - elk tijdsanker bestaat in de echte regels (script.json), en in akte 1 landt elke cue op de echte tijdlijn, zonder dubbel met de eigen fx;
 // - de host vuurt het plan (planEvent, warm) en zet het bed (world.cutsceneAmb); de omgeving telt een cutscene niet als pauzemenu.
 import { readFileSync } from 'node:fs';
-import { CUT_SFX, GATEN, cueTime, sceneSfx, sceneAmbience } from '../game/js/cutscenesfx.js';
+import { CUT_SFX, GATEN, cueTime, sceneSfx, sceneAmbience, setAmbience, SET_ROOM } from '../game/js/cutscenesfx.js';
+import { ROOM_KINDS } from '../game/js/roomspec.js';
 import { audioPlan, sceneCues, planEvent, warmKeys } from '../game/js/cutaudio.js';
 import { sfxIdEvent } from '../game/js/sfx/sfxlist.js';
 import { ROOM_TONES } from '../game/js/sfx/binnenklank.js';
@@ -162,6 +163,12 @@ ok(Math.abs(pe.x - 99) < 1e-9 && Math.abs(pe.y - 52) < 1e-9 && pe.kind === 'fx' 
 const wk = warmKeys(sceneCues('story-M02.intro', linesOf(['M02.1']).lines, 60));
 ok(wk.includes('tractor_start_0') && wk.some((k) => k.startsWith('stap_ren_')), 'warmKeys: de opnames van het plan', wk.join());
 ok(sceneAmbience('story-M03.intro').room === 'kantoor' && sceneAmbience('story-M01.intro').binnen === false && sceneAmbience('nope') === null, 'sceneAmbience');
+// #1327: een scène zonder eigen regel met een binnenset (K3, N12, h10-lamp, h11-inschrijving, ...) krijgt de kamertoon van die set, nooit het straatbed
+for (const [set, room] of Object.entries(SET_ROOM)) ok(!!ROOM_TONES[room] && setAmbience(set).binnen && setAmbience(set).amb === 'binnen:' + room, 'setAmbience ' + set + ' -> ' + room);
+for (const k of [...ROOM_KINDS, 'keuken', 'omakeuken', 'kantoor', 'serverkamer', 'loket']) ok(!!SET_ROOM[k], 'elke binnenset van cutscenehost heeft een kamertoon: ' + k);
+ok(sceneAmbience('story-K3', 'kantoor').room === 'kantoor' && sceneAmbience('story-h10-lamp', 'woonkamer').room === 'woning' && sceneAmbience('story-h11y-jury', 'loket').room === 'kantoor', 'sceneAmbience: terugval op de set');
+ok(sceneAmbience('story-zonder-regel', null) === null && setAmbience('straat') === null && sceneAmbience('story-M01.intro', 'kantoor').binnen === false, 'sceneAmbience: buiten blijft het eigen bed van de plek, een eigen regel gaat voor');
+ok(/sceneAmbience\(def\.id, def\.set\)/.test(read('cutscenehost.js')), 'cutscenehost geeft de set mee aan sceneAmbience');
 ok(cueTime({ on: 'end', dt: -1 }, [], 10) === 9 && cueTime({ t: 'L1+0.5' }, [{ at: 0 }, { at: 3 }], 10) === 3.5 && cueTime({ on: 'Bestaat niet' }, [{ text: 'x', at: 1 }], 10) === null, 'cueTime');
 
 // 7. samen spelen: de gast speelt dezelfde def (coopcut.js stuurt def mee) en dus hetzelfde plan, lokaal; er gaat geen geluid over het net

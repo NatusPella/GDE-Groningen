@@ -219,7 +219,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
   const plan = audioPlan(def, scene.lines, scene.duration);
   const planned = plan.map((p) => ({ t: p.t, t0: p.t, fx: 'sfx', kind: p.kind, name: p.name, plan: p }));
   // the ambience bed of the scene (cutscenesfx.js): sfx/ambience.js reads world.cutsceneAmb while the scene runs (binnen: the room tone)
-  const amb = sceneAmbience(def.id);
+  const amb = sceneAmbience(def.id, def.set); // #1327: zonder eigen regel de kamertoon van de eigen binnenset
   const warm = warmKeys(plan);
   if (w && warm.length) (w.audioEvents || (w.audioEvents = [])).push({ kind: 'warm', keys: warm, x: anchor.x, y: anchor.y });
   const fx = [...authored, ...planned].sort((a, b) => a.t0 - b.t0);
