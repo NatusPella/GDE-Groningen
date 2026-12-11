@@ -40,7 +40,7 @@ import { hash2 } from './rng.js';
 import { seatedOf, clearSeated, reactSeated, exitOrder } from './occupants.js';
 import { hornSources, drivenVehicles, hornPedDodge, skimsPast, HORN_PED_SPEED, HORN_PED_COOLDOWN, SKIM_LOOK } from './hornreact.js';
 import { dayState } from './daynight.js';
-import { FLAGS } from './devflags.js';
+import { FLAGS, perfOff } from './devflags.js';
 import { voetgangerOpties, stapSlaOver, AbstractPool } from './simlagen.js';
 import { getSimBridge } from './simbridge.js';
 import { wijkProfileAt } from './trafficfleet.js';
@@ -1013,6 +1013,7 @@ function venueCandidates(x, y) {
   return out;
 }
 function spawnVenueGroup(world, night) {
+  if (perfOff('levendig')) return 0; // ?perfoff=levendig: uit voor de A/B-meting
   const { map } = world;
   const player = hoofdspeler(world);
   const targets = venueTargets(venueCandidates(player.x, player.y), player, rclock.hour, rclock.weekday, rclock.wet);

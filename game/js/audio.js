@@ -1,7 +1,7 @@
 import { createBarkBag } from './barkbag.js';
 import { setStoryRadioCue } from './storyradio.js';
 import { clamp } from './util.js';
-import { FLAGS } from './devflags.js';
+import { FLAGS, perfOff } from './devflags.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { refreshThemeVolume } from './theme.js';
 import { vehicleContacts } from './vehicle.js';
@@ -3101,7 +3101,7 @@ function startBarVoice(venue) {
 function updateBarMusic(dt, world) {
   const B = barVoice;
   const mv = musicVolume(getSettings());
-  const on = !menuAudio && !muted && !world.paused && !world.insideKind && radioTrackEls().length > 0 && musicState.gain > 0.05 && mv >= 0.01;
+  const on = !perfOff('levendig') && !menuAudio && !muted && !world.paused && !world.insideKind && radioTrackEls().length > 0 && musicState.gain > 0.05 && mv >= 0.01;
   B.t -= dt;
   if (B.t <= 0) {
     B.t = 1;

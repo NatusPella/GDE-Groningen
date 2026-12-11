@@ -11,6 +11,7 @@
 //
 // Samen spelen: het verkeer is van de wereld van wie het spel opende; een gast ziet het via de snapshot.
 import { tijdFactor, streekVanProfiel } from './simlagen.js';
+import { perfOff } from './devflags.js'; // ?perfoff=levendig: het oude verkeer (uniform, het volle doel), voor de A/B-meting
 
 export const ROAD_CLASS_WEIGHT = { major: 4, normal: 1.6, minor: 0.6, service: 0.25 };
 const CENTRE_STREET_WEIGHT = 0.5;   // een gewone straat in de binnenstad: de helft (de ring rond het centrum houdt zijn gewicht)
@@ -31,6 +32,7 @@ export function roadLength(r) {
 
 // Het gewicht van een weg als spawnplek voor een auto.
 export function roadSpawnWeight(r, inCentre = false) {
+  if (perfOff('levendig')) return 1;
   const w = ROAD_CLASS_WEIGHT[r && r.cat] ?? 1;
   const len = Math.max(LEN_MIN, Math.min(LEN_MAX, roadLength(r)));
   return w * len * (inCentre && r.cat !== 'major' ? CENTRE_STREET_WEIGHT : 1);
@@ -50,10 +52,12 @@ export function pickWeighted(weights, roll, total) {
 
 // De factor op het oude autodoel: het uur van de streek, nooit boven 1, en minder in de binnenstad.
 export function carTargetFactor(hour, profileKey, wet = 0, inCentre = false) {
+  if (perfOff('levendig')) return 1;
   const f = Math.min(1, tijdFactor('auto', hour, streekVanProfiel(profileKey), wet) / 1.3 * 1.15);
   return Math.max(0.15, f) * (inCentre ? CENTRE_CAR_FACTOR : 1);
 }
 // En op de fietsers: het uur, met een bodem voor de nacht.
 export function bikeTargetFactor(hour, profileKey, wet = 0) {
+  if (perfOff('levendig')) return 1;
   return Math.max(NIGHT_BIKE_FLOOR, Math.min(1, tijdFactor('auto', hour, streekVanProfiel(profileKey), wet) / 1.3 * 1.15));
 }

@@ -148,7 +148,7 @@ function tickRadioNews(w, now) {
 }
 
 export function updateLivingWorld(dt, w) {
-  if (!w || w.paused) return;
+  if (!w || w.paused || perfOff('levendig')) return; // ?perfoff=levendig: uit voor de A/B-meting
   S.world = w;
   const now = Number(w.time) || 0;
   if ((S.ctxT -= dt) <= 0) { S.ctxT = CTX_EVERY_S; refreshCtx(w); }

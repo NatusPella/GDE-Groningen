@@ -16,6 +16,7 @@ import { waterGap, roadKind } from './tileplace.js';
 import { getShopsForRender } from './shops.js';
 import { dressingItem, plekCenter, tries, SHOW_M, DROP_M } from './citydressing.js';
 import { devWarn } from './devwarn.js';
+import { perfOff } from './devflags.js';
 
 const SCAN_S = 1;
 const RETRY_S = 6;      // een plek die (nog) geen vrije grond had: zo lang wachten voor de volgende poging (de tegels komen binnen)
@@ -85,7 +86,7 @@ function resolve(w, s, now, px, py) {
 }
 
 export function updateCityDressing(dt, w) {
-  if (!w || !w.map || w.paused || w.coopRole === 'client') return;
+  if (!w || !w.map || w.paused || w.coopRole === 'client' || perfOff('levendig')) return; // ?perfoff=levendig: uit voor de A/B-meting
   if ((scanT -= dt) > 0) return;
   scanT = SCAN_S;
   const p = hoofdspeler(w);
