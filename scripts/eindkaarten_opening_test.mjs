@@ -98,7 +98,8 @@ const woorden = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).lengt
   const credits = blok('CREDITS'), terugblik = blok('TERUGBLIK');
   ok(credits.length >= 10 && terugblik.length >= 7, 'de aftitelkaarten zijn gevonden', `${credits.length}/${terugblik.length}`);
   ok(credits.some(([t]) => t === 'Beppe'), 'Beppe heeft een naamkaart in de aftitels');
-  ok(terugblik.some(([t, k]) => /soep/i.test(t) && /Grunn en Fryslân/.test(k)), 'de verzoening van Grunn en Fryslân staat in de terugblik');
+  // canon eigenaar 11-12: de verzoening is niet meer de soep met Beppe (F3) maar Mem en Jelle achteraan de rij (F4): "om de snacks, niet om winnen"
+ok(terugblik.some(([t, k]) => /soep|snacks/i.test(t) && /Grunn en Fryslân/.test(k)), 'de verzoening van Grunn en Fryslân staat in de terugblik');
   for (const [t, k] of [...credits, ...terugblik]) {
     ok(!/\bde Grunn\b/i.test(`${t} ${k}`), `"Grunn", nooit "de Grunn": ${t}`);
     ok(woorden(k) <= 12, `kaart "${t}": de kicker is kort`, woorden(k));

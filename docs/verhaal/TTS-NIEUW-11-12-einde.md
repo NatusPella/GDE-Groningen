@@ -51,7 +51,7 @@ Deze regels staan in het spel als tekst zonder opname (`textOnly`): een ondertit
 | h16-vrijdag | Het was al open. |
 | h16-vrijdag | Hij piept al een week. |
 | h16-vrijdag | Dan wordt het een mooie zomer. |
-| h16-bankje | Dag, beppe. Ik heb twee eierballen bij me, van Tessa. |
+| h16-bankje | Dag, beppe. Twee eierballen, van Tessa. |
 | h16-bankje | We zijn samen. Je wist het al. |
 
 ## Mem Terpstra (3)
