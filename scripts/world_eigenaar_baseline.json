@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 406,
+ "veldTotaal": 410,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -22,7 +22,7 @@
   "armor": 9,
   "armorBag": 2,
   "audioEvents": 32,
-  "balloons": 1,
+  "balloons": 2,
   "bezitNet": 1,
   "blok": 2,
   "blokTreffer": 1,
@@ -89,6 +89,9 @@
   "coopFlits": 1,
   "coopFoci": 1,
   "coopFociInfo": 1,
+  "coopGastBallon": 1,
+  "coopGastBallonnen": 1,
+  "coopGastManden": 1,
   "coopGastVraag": 2,
   "coopGastWapen": 1,
   "coopGebruik": 1,

@@ -14,8 +14,10 @@ export function meerijCamVoertuig(world) {
   if (!world || world.coopRole !== 'client' || !world.coopInVoertuig || !world.coopHost) return null;
   const id = world.coopZitId;
   const v = (world.coopHost.voertuigen || []).find((q) => q && q.id === id);
-  if (!v || !Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.angle)) return null;
+  if (!v) return ballonCam(world);
+  if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.angle)) return null;
   const c = world.coopMeerijCam || (world.coopMeerijCam = { model: {} });
+  c.isBalloon = false;
   c.x = v.x; c.y = v.y; c.angle = v.angle;
   c.z = Number.isFinite(v.hoogteZ) && v.hoogteZ > 0 ? v.hoogteZ : 0;
   c.speed = Number.isFinite(v.snelheid) ? v.snelheid : 0;
@@ -25,6 +27,19 @@ export function meerijCamVoertuig(world) {
   c.model.len = Number.isFinite(v.len) ? v.len : 4.2;
   c.model.wid = Number.isFinite(v.wid) ? v.wid : 1.8;
   c.model.h = Number.isFinite(v.hoogte) ? v.hoogte : 1.5;
+  c.coopMeerij = true;
+  return c;
+}
+
+// G19 (#1460): een gast in de ballonmand van de gastheer. De mand staat niet in het snapshot (geen voertuig: world.balloonCrafts) maar in het
+// EXTRA-bericht (multiplayerballon.js gastBallonnenTik zet world.coopGastBallon); de camera volgt hem op zijn hoogte, zoals bij de piloot.
+function ballonCam(world) {
+  const b = world.coopGastBallon;
+  if (!b || !Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.z)) return null;
+  const c = world.coopMeerijCam || (world.coopMeerijCam = { model: {} });
+  c.x = b.x; c.y = b.y; c.angle = Number.isFinite(b.hoek) ? b.hoek : 0; c.z = Math.max(0, b.z); c.speed = 0;
+  c.isHeli = false; c.isBoat = false; c.isBus = false; c.isBike = false; c.isScooter = false; c.isBalloon = true;
+  c.model.name = 'meerij-ballon'; c.model.len = 3.2; c.model.wid = 3.2; c.model.h = 4;
   c.coopMeerij = true;
   return c;
 }

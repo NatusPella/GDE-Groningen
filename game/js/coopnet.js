@@ -71,6 +71,7 @@ import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
 import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast } from './coopbestuur.js';
+import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
 import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
@@ -164,7 +165,7 @@ export function spelerRecord(world, b, slot) {
   const q = posOf(b), veh = b.inVehicle || b.inVeh;
   const vo = veh && typeof veh === 'object' ? veh : null, inV = !!veh;
   const r = { slot, x: q.x, y: q.y, z: b.z || 0, angle: q.angle || 0, alive: slot === 0 ? !world.pendingRespawn : true, inVeh: inV, driver: (slot === 0 && inV) || bestuurt(b), run: false, health: gezondheidVan(slot === 0 ? world.health : b.health), down: ligtNeer(b) || !!b.coopDown,
-    vehicle: vo ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: slot === 0 || bestuurt(b) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0, ub: 0, ...sitRecord(b) }; // sit/sitH: wie op een bankje of stoel zit (#1400)
+    vehicle: vo && !vo.isBalloon ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: slot === 0 || bestuurt(b) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0, ub: 0, ...sitRecord(b) }; // sit/sitH: wie op een bankje of stoel zit (#1400)
   if (slot === 0 && !inV && !r.sit && !(b.swimming || b.vault)) r.ub = (b.coopUpper | 0) & 0x7f;   // bovenlijfactie van de gastheer (zwaaien, dragen, ...), zie net/codec.js; wie zit heeft er geen
   if (slot === 0 && !inV && !(b.swimming || b.vault)) { // wat de gastheer in de hand heeft en zijn laatste aanval: de gast tekent het op de figuur van de gastheer
     r.weapon = wapenCode(world.weapon);
@@ -578,7 +579,9 @@ export function stepFigures(world, dt) {
     const fig = f[slot];
     if (fig.coopBestuurt) continue; // een gast die zelf een voertuig bestuurt: bestuurTick (coopbestuur.js)
     if (ligtNeerGast(fig)) { fig.vx = 0; fig.vy = 0; continue; } // hij ging neer en ligt tot hij bij de groep opstaat (coopgastneer.js, S13)
-    if (fig.inVeh) { // een extra speler zit mee in het voertuig van de gastheer (#372)
+    if (fig.inVeh && fig.inVeh.isBalloon) { // G19 (#1460): in de ballonmand (world.balloonCrafts); de gastheer bestuurt hem vanuit updateBalloonRide, niet als inVehicle
+      if (ballonFiguur(world, fig, (t) => { if (world.coopMeld) world.coopMeld(fig.slot, t); })) continue;
+    } else if (fig.inVeh) { // een extra speler zit mee in het voertuig van de gastheer (#372)
       const v = fig.inVeh;
       if ((world.player && world.player.inVehicle !== v) || v.wrecked || v.sinking) figUit(world, fig);
       else { fig.x = v.x; fig.y = v.y; fig.angle = v.angle || 0; fig.vx = 0; fig.vy = 0; continue; }

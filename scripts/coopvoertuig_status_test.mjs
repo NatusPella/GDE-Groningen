@@ -7,6 +7,8 @@
 import assert from 'node:assert/strict';
 const { REGISTER, WERKT, DEELS, NEE, toelichtingVan } = await import('../game/js/coopstatus.js');
 const { coopVoertuig, REGISTER_NAMEN } = await import('../game/js/vehicleregister.js');
+const { BALLOON_CRAFT_MODEL } = await import('../game/js/vehicle_balloon.js');
+const MB = await import('../game/js/multiplayerballon.js');
 
 let n = 0, fout = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fout++; console.log('FAIL', naam, '\n  ', e.message); } };
@@ -28,11 +30,14 @@ const MODELLEN = {
   trekker: ['tractor', 'maaidorser', 'laadmachine'],
   trein: ['train'],
   heli: ['heli', 'plane'],
+  ballon: [],              // de mand is geen registervoertuig (vehicle_balloon.js BALLOON_CRAFT_MODEL): zie AFWIJKEND
 };
 // Soorten die bewust anders staan dan de afleiding, met de reden en een controle dat die reden nog klopt.
 const AFWIJKEND = {
   // een gast bestuurt de bus van een ander niet, maar in de buscoop (bijbaan lijn en bus, S4b #1481) heeft hij een eigen rol
   bus: { status: WERKT, reden: 'buscoop', klopt: () => REGISTER.bijbaan.bus === WERKT && REGISTER.bijbaan.lijn === WERKT },
+  // G19: de ballonmand staat niet in vehicleregister.js; een gast stapt in als passagier (multiplayerballon.js), de brander blijft bij de opener
+  ballon: { status: DEELS, reden: 'passagier in de mand', klopt: () => !REGISTER_NAMEN.includes(BALLOON_CRAFT_MODEL.name) && typeof MB.ballonGebruik === 'function' },
 };
 // Nog open: het register wijkt af zonder geldige reden. De test meldt ze (geen fout) en faalt zodra de afwijking weg is, zodat de regel
 // hier dan ook weg moet. Leeg sinds G17 (politie staat op deels, met TOELICHTING 'voertuig/politie').

@@ -10,6 +10,7 @@ import { createChoicePanel, keycap } from './choicepanel.js';
 import { pickBoaCase, boaOptions, boaVerdict, euroText, BOA_SAY, BOA_AFSTAND } from './casework.js';
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';
+import { bijbaanStemStap, bijbaanStemStop } from './bijbaanstem.js';
 
 // Samen spelen (G11, #1460): een tweede BOA (BIJBAAN_REGELS.boa) die bij de overtreder staat, leest met E mee in het wetboek: het goede bedrag
 // licht op in het paneel van de BOA en er komt een kleine fooi bij. Eén keer per boete.
@@ -50,6 +51,7 @@ function offenderSpot(c) {
 function closePanel(c) {
   if (panel) panel.hide();
   c.data.open = false;
+  bijbaanStemStop(c); // G19: weglopen, Backspace of stoppen sluit een lopende stemming
 }
 
 export default {
@@ -121,9 +123,14 @@ export default {
     world.minigameUntil = world.time + 0.25;
     const input = world.input;
     if (d.phase === 'case') {
-      const keys = ['1', '2', '3'];
-      for (let i = 0; i < d.options.length; i++) {
-        if (input.wasPressed(keys[i])) { input.consume(keys[i]); choose(c, i); return; }
+      // Samen spelen (G19, #1460): de tweede BOA (wie J zei) stemt mee over het bedrag (bijbaanstem.js); de vraag bevat de regel en de aantallen
+      const stem = bijbaanStemStap(c, `${c.round}`, d.options.map((o) => euroText(o.amount)), boaVraag(d.case), dt);
+      if (stem.vote) { if (stem.index != null) { choose(c, stem.index); return; } }
+      else {
+        const keys = ['1', '2', '3'];
+        for (let i = 0; i < d.options.length; i++) {
+          if (input.wasPressed(keys[i])) { input.consume(keys[i]); choose(c, i); return; }
+        }
       }
       if (input.wasPressed('backspace') || input.wasPressed('0')) {
         input.consume('backspace'); input.consume('0');
@@ -175,6 +182,13 @@ export default {
     c.msg(BOA_SAY.quit, 3);
   },
 };
+
+// De vraag voor wie meestemt (G19): hij ziet het paneel niet, dus de regel en de aantallen uit de zaak.
+export function boaVraag(cs) {
+  if (!cs) return 'Welke boete?';
+  const n = (cs.terms || []).map((t) => `${t.n} ${t.label}`).join(', ');
+  return n ? `${cs.rule} Hier: ${n}.` : cs.rule;
+}
 
 function choose(c, i) {
   const d = c.data;

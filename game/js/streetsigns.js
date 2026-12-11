@@ -184,7 +184,7 @@ function buildSignMesh(sign) {
 // #1426/#1324 (S8b, kwaliteitsronde 0.70): in een cutscene staat een op het wegdek geschilderde straatnaam als witte letters midden in
 // het beeld (M01.intro: "Martinikerkhof" tussen Berend en de camera). Een film is geen navigatie: dan geen naam op het wegdek. Het bordje
 // aan de gevel blijft, dat hoort bij de straat. Puur, voor de test.
-export const roadNameShown = (sign, { cinematic = false } = {}) => !(cinematic && sign && sign.kind === 'road');
+const roadNameShown = (sign, { cinematic = false } = {}) => !(cinematic && sign && sign.kind === 'road');
 
 // opts.cinematic: er loopt een film of cutscene (main.js isCinematicActive); elk beeld bijgewerkt, ook tussen de verversingen door
 export function updateStreetSigns(dt, world, scene, opts = {}) {

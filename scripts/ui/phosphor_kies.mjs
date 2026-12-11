@@ -22,7 +22,6 @@ const inner = (weight, n) => {
 const lines = names.map((n) => `  ${JSON.stringify(n)}: [${JSON.stringify(inner('regular', n))}, ${JSON.stringify(inner('bold', n))}],`);
 const out = `// GEGENEREERD door scripts/ui/phosphor_kies.mjs uit @phosphor-icons/core 2.1.1 (MIT, docs/ICONEN-LICENTIE.md).
 // Niet met de hand bewerken: zet een naam in iconmap.js en draai het script. Per naam [regular, bold], viewBox 0 0 256 256.
-export const PHOSPHOR_VERSION = '2.1.1';
 export const PHOSPHOR = {
 ${lines.join('\n')}
 };

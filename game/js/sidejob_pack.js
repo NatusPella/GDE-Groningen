@@ -11,6 +11,7 @@ import { hoofdspeler } from './players.js';
 import { pick, kerbSide, nearestOnStreet, spawnPed, pedAlive, holdPed, freePed, walkPed, say, euro, spawnJobVehicle, randomStreetPoint, vehicleSpeed } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
 import { hulpStap, hulpTip } from './bijbaanhulp.js';
+import { bijbaanStemStap, bijbaanStemStop } from './bijbaanstem.js';
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';
 import { ankerMetWeg, STAD } from './bijbaananker.js';
@@ -36,6 +37,7 @@ function closePanel(c) {
   const p = panels.get(c.job.id);
   if (p) p.hide();
   c.data.open = false;
+  bijbaanStemStop(c); // G19: weglopen, Backspace, falen of stoppen sluit een lopende stemming
 }
 
 // Een landmark uit de kaart (Vismarkt, Grote Markt, Martinitoren), met open grond ernaast; zonder landmark de vaste terugvalplek.
@@ -240,8 +242,12 @@ const partyJob = (() => {
         return;
       }
       if (dist(p.x, p.y, d.plek.x, d.plek.y) > FAR_LEAVE || p.inVehicle) { closePanel(c); d.phase = 'walk'; return; }
-      let pickKey = null;
-      for (let k = 0; k < 3; k++) if (input.wasPressed(String(k + 1))) { input.consume(String(k + 1)); pickKey = k; }
+      // Samen spelen (G19, #1460): de mede-barkeeper (wie J zei) stemt mee over het drankje; de stemming sluit vlak voor het geduld van de
+      // gast op is, en zonder stem beslist de klok van de bar (te laat), net als alleen
+      const bar = d.round.s, bestel = bar.orders[Math.min(bar.i, bar.orders.length - 1)];
+      const stem = bijbaanStemStap(c, `${c.round}|${bar.i}`, bestel.options.map((dr) => dr.label), bestel.guest.ask, dt, { sec: bar.time - bar.t - 0.3, leegIsGeen: true });
+      let pickKey = stem.vote ? stem.index : null;
+      if (!stem.vote) for (let k = 0; k < 3; k++) if (input.wasPressed(String(k + 1))) { input.consume(String(k + 1)); pickKey = k; }
       const before = d.round.s.i;
       if (pickKey != null) sfxEvent(world, 'bar_pour', p.x, p.y);
       for (const e of stepRound(d.round, { pick: pickKey }, dt)) {
@@ -422,7 +428,13 @@ const guideJob = (() => {
         }
       }
       let pickKey = null;
-      if (s.phase === 'tell') for (let k = 0; k < 3; k++) if (input.wasPressed(String(k + 1))) { input.consume(String(k + 1)); pickKey = k; }
+      if (s.phase === 'tell') {
+        // Samen spelen (G19, #1460): de mede-gids (wie J zei) stemt mee over het verhaal; de stemming sluit vlak voor de stilte valt
+        const halte = s.stopsOf[Math.min(s.i, s.stopsOf.length - 1)];
+        const stem = bijbaanStemStap(c, `${c.round}|${s.i}`, halte.options.map((o) => o.label), halte.tourist.ask, dt, { sec: s.time - s.t - 0.3, leegIsGeen: true });
+        if (stem.vote) pickKey = stem.index;
+        else for (let k = 0; k < 3; k++) if (input.wasPressed(String(k + 1))) { input.consume(String(k + 1)); pickKey = k; }
+      }
       const lead = crowd[0];
       const wasPhase = s.phase;
       for (const e of stepRound(d.round, { dist: dist(p.x, p.y, stop.x, stop.y), pick: pickKey }, dt)) {
