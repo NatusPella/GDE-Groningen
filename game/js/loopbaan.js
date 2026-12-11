@@ -221,7 +221,7 @@ export const STAT_VAK = {
   // premieBijMedaille (S1, #1475): de premie pas bij brons; de run telt wel mee voor de loopbaan. Het skatepark en het waterskiën
   // betalen hem zelf uit (loopbaanlive.js loopbaanPremie) en zetten hem in de uitslag; stilstaan leverde eerst €10 per run op.
   skateRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10, premieBijMedaille: true },
-  penaltySeries: { vak: 'buiten', xp: 12, n: 1, premie: 10 },
+  penaltySeries: { vak: 'buiten', xp: 12, n: 1, premie: 10, premieBijMedaille: true }, // G42: vijf schoten naast leverden ook €10 op
   footballMatches: { vak: 'buiten', xp: 14, n: 1, premie: 10 },
   skiRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10, premieBijMedaille: true },
   skatefietsRuns: { vak: 'buiten', xp: 8, n: 1 }, // G42: de fietsronde in het skatepark, alleen een ronde met punten (skatefiets.js); geen premie

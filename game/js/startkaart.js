@@ -33,7 +33,7 @@ export const STARTKAART = {
   },
   hoogvlieger: {
     titel: 'Reuzenrad', doel: 'Draai mee in het rad en kijk over de stad uit',
-    medailles: ['1 ritje', '3 ritjes', '5 ritjes'], beloning: 'een ritje kost €2; je teller staat in Te doen',
+    medailles: null, beloning: 'een ritje kost €2; prestaties bij 1 en 5 ritjes, je teller staat in Te doen', // G42: medailles voor ritjes bestonden niet
     kern: '[E] instappen · {MOUSE} of {ARROWS} om je heen kijken',
   },
   geheimen: {
@@ -53,12 +53,12 @@ export const STARTKAART = {
   },
   pitchputt: {
     titel: 'Pitch & putt', doel: 'Zes korte banen op de golfbaan',
-    medailles: ['7 boven par', '3 boven par', 'op par of beter'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['7 boven par', '3 boven par', 'op par of beter'], beloning: 'alleen €15 premie per ronde, samen prijzengeld per plek; plus loopbaanpunten',
     kern: '[A] [D] richten · houd {SPACE} en laat los',
   },
   penalty: {
     titel: 'Penaltyserie Euroborg', doel: 'Vijf penalty’s op de keeper van Grunn-achtig',
-    medailles: ['2 doelpunten', '3 doelpunten', '5 doelpunten'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['2 doelpunten', '3 doelpunten', '5 doelpunten'], beloning: '€10 premie vanaf brons, samen prijzengeld per plek; plus loopbaanpunten',
     kern: '[A] [D] [W] [S] richten · houd {SPACE} en laat los',
   },
   voetbal: {
