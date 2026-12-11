@@ -6,6 +6,7 @@ import { MOPED_LEGAL_SPEED } from '../motomodels.js';
 import { setSpeedCap } from '../breakables.js';
 import { heavyLoad } from './heavyload.js';
 import { driveMultipliers } from '../tuningplan.js';
+import { BIKE_ACCEL, BIKE_LATERAL_GRIP, bikeCoastDrag, bikeWindFactor } from '../bikefeel.js';
 
 // Two-wheelers and boats are tuned for the player separately from the AI
 // fleet's cruising speeds (m/s): a bike does a brisk 25 km/h (Shift: ~33),
@@ -54,7 +55,11 @@ function basePlayerTune(v) {
   // Shift on a bike: a short sprint of harder pedalling (player.js sprintT)
   const sprint = v.isBike && v.sprintT > 0 ? (m.fat ? FATBIKE_SPRINT_TOP : BIKE_SPRINT_TOP) : 1, sprintA = sprint > 1 ? BIKE_SPRINT_ACCEL : 1;
   if (v._mount === 'horse') return { top: (v.sprintT > 0 ? 13 : 7.5) * up, accel: (v.sprintT > 0 ? 5.5 : 3.4) * upA, brake: 7 };
-  if (v.isBike) return m.fat ? { top: 13.9 * up * sprint, accel: 6 * upA * sprintA, brake: 9 } : { top: 7 * up * sprint, accel: 3.6 * upA * sprintA, brake: 8.5 };
+  // G49: licht en wendbaar, en de wind langs de fiets (v.windAlong, player.js) telt: tegenwind iets trager, wind mee een beetje sneller
+  if (v.isBike) {
+    const wind = bikeWindFactor(v.windAlong || 0, { motor: !!m.fat });
+    return m.fat ? { top: 13.9 * up * sprint * wind.top, accel: 6 * upA * sprintA * wind.accel, brake: 9 } : { top: 7 * up * sprint * wind.top, accel: BIKE_ACCEL * upA * sprintA * wind.accel, brake: 8.5 };
+  }
   if (MODS.turbo && v.isHeroCar) return { top: Math.min(m.maxSpeed * 1.6, MAX_CAR_SPEED + 12), accel: m.accel * 1.9 * PLAYER_CAR_ACCEL, brake: m.brake * 1.2 };
   // vettruck 23-11: een volle tankwagen trekt traag op en remt lang (vehicle/heavyload.js)
   const heavy = heavyLoad(m);
@@ -83,6 +88,7 @@ export function coastDrag(v, isPlayer, s) {
   // a burnt-out engine or a car bailed out of rolls on for a good while
   if (!isPlayer) return v.rollingFree || v.disabled ? 0.9 + 0.05 * s : 3.2;
   if (v.isBoat) return 0.45 + 0.05 * s;
+  if (v.isBike && !v.model.fat && v._mount !== 'horse') return bikeCoastDrag(s); // G49: een trapfiets rolt licht uit
   if (v.isBike || v.isScooter) return 0.8 + 0.06 * s;
   if (v.isBus) return 1.1 + 0.05 * s;
   if (v.disabled) return 0.8 + 0.04 * s;
@@ -108,6 +114,7 @@ export function lateralGrip(m, player = false) {
   // a bus tips past about 0.4 g; the player's stays just under it
   if (m.name === 'bus') return player ? 3.9 : 4.5;
   if (m.name === 'midibus' && player) return 3.9;
+  if (m.name === 'bike' && player && !m.fat) return BIKE_LATERAL_GRIP; // G49: scherp sturen
   if (m.name === 'bike' || m.name === 'scooter') return player ? 11 : 5;
   if (m.name === 'motor') return player ? 17 : 8;
   if (m.name === 'boat') return player ? 5.5 : 2.5;

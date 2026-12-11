@@ -7,6 +7,7 @@
 // De verzamelingen zelf staan al in de save (geheimpjes, eierballen) of op het apparaat (streekvondsten, wereldeinden, het album), dus
 // een nieuwe save krijgt wat het apparaat al vond meteen terug, net als de kleding van de prestaties (achievementsmilestones.js).
 // Een beloningsstuk ligt niet meer in de winkel (REWARD_PIECES, clothing.js shopStock): wie het al kocht, houdt het.
+// G49: eierbalwijken telt de wijken waarvan je alle eierballen vond (cityfinds.js), met een kaart en een gouden kroket.
 // Samen spelen: per speler (#429): elke speler telt zijn eigen verzameling en krijgt zijn eigen beloning in zijn eigen kast en flat.
 // Test: scripts/collectrewards_test.mjs.
 
@@ -14,6 +15,7 @@
 export const SOURCES = {
   geheimen: { label: 'Geheimpjes', scope: 'save' },
   eierballen: { label: 'Eierballen', scope: 'save' },
+  eierbalwijken: { label: 'Wijken met al hun eierballen', scope: 'save' }, // G49: cityfinds.js wijkenVol
   dorpseierballen: { label: 'Ommelander eierballen', scope: 'apparaat' },
   streekverzamel: { label: 'Streekvondsten', scope: 'apparaat' },
   streekgeheimen: { label: 'Streekgeheimen', scope: 'apparaat' },
@@ -29,6 +31,8 @@ export const SOUVENIRS = {
   krantenknipsel: { label: 'Krantenknipsel van de badeendjesrace', mesh: 'krant', tint: null },
   ansichtkaart: { label: 'Ansichtkaart uit Grunn', mesh: 'kaart', tint: null },
   stripboek: { label: 'Stripboek van Tammo en de eierbal', mesh: 'strip', tint: null },
+  eierbalkaart: { label: 'Stadskaart met eierballen', mesh: 'kaart', tint: 0xe9c98a },
+  goudenkroket: { label: 'Gouden kroket', mesh: 'kroket', tint: 0xd4a017 },
 };
 export const SOUVENIR_IDS = Object.keys(SOUVENIRS);
 
@@ -53,6 +57,9 @@ export const REWARDS = [
   R('g-fiets', 'geheimen', { key: 'fiets' }, 'sticker', { field: 'finish', value: 'pearl' }, 'Afwerking Parelmoer', 'een fiets op een vreemde plek'),
   R('e-10', 'eierballen', { at: 10 }, 'kleding', { piece: 'stadjerspet.wit' }, 'Stadjerspet in wit', '10 eierballen'),
   R('e-20', 'eierballen', { at: 20 }, 'lak', { paint: 'eierbalgoud' }, 'Lak Eierbalgoud', '20 eierballen'),
+  R('ew-2', 'eierbalwijken', { at: 2 }, 'souvenir', { souvenir: 'eierbalkaart' }, 'Stadskaart met eierballen', 'alle eierballen van 2 wijken'),
+  R('ew-5', 'eierbalwijken', { at: 5 }, 'kleding', { piece: 'stadssjaal.groenwit' }, 'Stadssjaal', 'alle eierballen van 5 wijken'),
+  R('ew-8', 'eierbalwijken', { at: 8 }, 'souvenir', { souvenir: 'goudenkroket' }, 'Gouden kroket', 'alle eierballen van alle 8 wijken'),
   R('d-8', 'dorpseierballen', { at: 8 }, 'kleding', { piece: 'strandsjaal.mint' }, 'Strandsjaal in mint', '8 Ommelander eierballen'),
   R('s-8', 'streekverzamel', { at: 8 }, 'kleding', { piece: 'krans.oranje' }, 'Bloemenkrans in oranje', '8 streekvondsten'),
   R('s-16', 'streekverzamel', { at: 16 }, 'sticker', { field: 'decal', value: 'rally' }, 'Sticker Ommelanden Rally', '16 streekvondsten'),

@@ -70,6 +70,7 @@ import { rideFiets, rideMotorbike } from './vehicle/twowheeler.js';
 import { hoofdspeler } from './players.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
 import { steerFollowRate } from './pedalfeel.js';
+import { BIKE_ACCEL_FLOOR, BIKE_STEER_RATE, BIKE_STEER_RETURN } from './bikefeel.js';
 export { MOTORBIKE_MODELS, GEARED_MOPED_MODEL, MOPED_LEGAL_SPEED } from './motomodels.js';
 
 // every traffic model, for warming their meshes before they first spawn
@@ -275,7 +276,8 @@ export class Vehicle {
       const headroom = lim > 0 ? clamp(1 - absSpeed / lim, 0, 1) : 0;
       // player cars pull evenly through the gears (0-100 in ~6-8 s) and only run out of breath near top speed
       const playerCar = isPlayer && !this.isBike && !this.isScooter && !this.isBoat && !this.isBus;
-      const floor = playerCar ? 0.2 : isPlayer && this.isBus ? 0.12 : isPlayer && this.sailTop != null ? 0.6 : 0.3;
+      const pedalBike = isPlayer && this.isBike && !m.fat && !this._mount; // G49: de trapfiets van de speler trekt vlot door (bikefeel.js)
+      const floor = playerCar ? 0.2 : isPlayer && this.isBus ? 0.12 : isPlayer && this.sailTop != null ? 0.6 : pedalBike ? BIKE_ACCEL_FLOOR : 0.3;
       this.speed += throttle * (tune ? tune.accel : m.accel) * (floor + (1 - floor) * (playerCar ? Math.sqrt(headroom) : headroom)) * (manual && throttle > 0 ? gb.torque : 1) * dt;
     } else {
       const drag = (coastDrag(this, isPlayer, absSpeed) + (manual ? gb.engineBrake : 0)) * dt;
@@ -291,7 +293,8 @@ export class Vehicle {
     if (isPlayer) {
       const returning = Math.abs(target) < Math.abs(this.steer) || target * this.steer < 0;
       // #1288: a stick (steerAnalog, set by player.js) is followed more directly than a key
-      const rate = (returning ? PLAYER_STEER_RETURN : steerFollowRate(!!this.steerAnalog, PLAYER_STEER_RATE)) * (this.isBus || heavyLoad(m) ? 0.7 : 1) * dt;
+      const fiets = this.isBike && !m.fat && !this._mount; // G49: een fiets stuurt scherp (bikefeel.js)
+      const rate = (returning ? (fiets ? BIKE_STEER_RETURN : PLAYER_STEER_RETURN) : steerFollowRate(!!this.steerAnalog, fiets ? BIKE_STEER_RATE : PLAYER_STEER_RATE)) * (this.isBus || heavyLoad(m) ? 0.7 : 1) * dt;
       this.steer += clamp(target - this.steer, -rate, rate);
     } else {
       this.steer = target;

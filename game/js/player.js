@@ -15,6 +15,8 @@ import { zetRecht } from './vehicledamage.js'; // #1018: een omgevallen fiets re
 import { playAutoGejatLine } from './audio.js';
 import { requestRespawn } from './world.js';
 import { roadGrip } from './weather.js';
+import { windAlong, localWindGag, stepWindGag } from './bikefeel.js';
+import { isMissionActive } from './missionquery.js';
 import { getSettings } from './settings.js';
 import { firstPersonOn } from './firstperson.js';
 import { makeJumpAssist, jumpStep } from './gamefeel.js';
@@ -1177,6 +1179,17 @@ export class Player {
       }
     }
     v.gripK = world && !v.isBoat ? roadGrip(world, v.x, v.y, v.surface) * MODS.grip : 1;
+    // G49: de wind langs de fiets (bikefeel.js): tegenwind iets trager, en af en toe een droge opmerking (de running gag)
+    if (v.isBike && !v._mount) {
+      const wt = world && world.weather;
+      v.windAlong = wt ? windAlong(wt.windAngle, wt.windStrength, v.angle) : 0;
+      // alleen voor wie hier zelf fietst: het lichaam van een gast (coopbestuur.js) rijdt ook hier, maar zijn opmerking hoort niet op dit scherm
+      if (world && world.player === this && typeof world.addMessage === 'function') {
+        const gag = localWindGag();
+        const zin = stepWindGag(gag, { along: v.windAlong, speed: v.speed, dt, time: world.time, pedal: throttle > 0, quiet: !!world.uiPaused || isMissionActive() });
+        if (zin) world.addMessage(zin, 4, { kind: 'reis', kicker: v.windAlong < 0 ? 'Tegenwind' : 'Wind mee', key: 'fietswind' });
+      }
+    } else v.windAlong = 0;
     // bikes: Shift gives a short sprint, then a breather before the next one
     if (v.isBike) {
       v.sprintT = Math.max(0, (v.sprintT || 0) - dt);

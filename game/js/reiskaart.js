@@ -54,6 +54,28 @@ export function reisOptiesVoor(world, target) {
   return opts;
 }
 
+// G49 (snelreizen bij een halte of taxistandplaats, fasttravel.js): één vervoerswijze ('bus' of 'taxi') naar een doel, met dezelfde
+// prijs, reistijd en blokkades als Reis erheen hierboven, maar zonder de trein-, boot- en wegrouting uit te rekenen. null als die
+// vervoerswijze er niet heen gaat (geen buslijn, te dichtbij).
+export function reisOptieVoor(world, target, mode) {
+  const p = hoofdspeler(world);
+  const a = [p.x, p.y], b = [target.x, target.y];
+  const direct = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const routes = {};
+  if (mode === 'bus') {
+    if (direct < MIN_OV_M) return null;
+    try { routes.bus = busTrip(getBusLines(), a, b); } catch (e) { routes.bus = null; }
+    if (!routes.bus) return null;
+  } else if (mode === 'taxi') {
+    routes.taxi = { length: Math.max(1, direct * 1.25), etaS: travelSeconds(Math.max(1, direct * 1.25), 'auto') + TAXI_WAIT_S };
+  } else return null;
+  const o = reisOpties(routes, { directM: direct * 1.25, hemelsM: direct, money: world.money, wanted: world.wanted | 0 }).find((x) => x.id === mode && x.ride);
+  if (!o) return null;
+  const voordeel = travelFactorFor(target.x, target.y);
+  if (voordeel < 1) { o.etaS = Math.round(o.etaS * voordeel); o.eta = `${etaText(o.etaS)} · ${VOORDEEL_LABEL(voordeel)}`; o.voordeel = true; }
+  return o;
+}
+
 // Het canvas: lijnen, haltes en overstappen. toScreen(x, y) -> [sx, sy], ICON schaalt haltes.
 export function tekenLijnen(ctx, lagen, toScreen, scale = 1) {
   ctx.save();
