@@ -156,6 +156,7 @@ export function createAmbience(env) {
           a.hx = h.x; a.hy = h.y; a.spread = Math.max(h.kind === 'fowl' ? 3 : 6, w / 2);
           a.size = m.size;
           if (h.trough) a.trough = h.trough;
+          if (m.kind === 'cow') a.gate = A.herdGate(h);   // G44: met melktijd naar het hek, de kant van de stal
           list.push(a);
         }
         members.forEach((m, i) => { if (m.mother !== null && made[i] && made[m.mother] && m.mother !== i) made[i].follow = made[m.mother]; });

@@ -105,6 +105,21 @@ export function pickHerdKind(w, roll) {
   return 'cow';
 }
 
+// Melktijd (G44, #1499, besluit eigenaar 11-12: koeien lopen naar de stal): 's ochtends en aan het eind van de middag trekt de kudde
+// koeien naar het hek van de wei, de kant van het erf (0..1: hoe sterk). Puur, uit het uur van de klok; geen nieuwe modellen.
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export function milkingPull(hour) {
+  const h = ((Number(hour) || 0) % 24 + 24) % 24;
+  const morning = smoothstep(5, 5.75, h) * (1 - smoothstep(7, 7.75, h));
+  const evening = smoothstep(16.5, 17.25, h) * (1 - smoothstep(18.5, 19.25, h));
+  return Math.max(morning, evening);
+}
+// Het hek: een vaste hoek van de graasrechthoek (uit het zaad van de kudde), iets binnen de rand.
+export function herdGate(h) {
+  const r = h.rect, c = (h.seed >>> 3) & 3, m = 1.5;
+  return [c & 1 ? r[2] - m : r[0] + m, c & 2 ? r[3] - m : r[1] + m];
+}
+
 // De dieren van een kudde, een pure functie van de kudde (soort, zaad, oppervlak): [{ kind, variant, size, mother (index of null), ox, oy (-0.5..0.5) }].
 // Koe: kalfjes bij de koeien; schaap: lammeren; paard: 2 tot 6 (een kleine kudde, soms een veulen en soms een dekentje); pony en ezel; alpaca; fowl: kippen en ganzen.
 export function herdMembers(h) {
