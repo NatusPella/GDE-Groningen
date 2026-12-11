@@ -10,8 +10,8 @@ export const DIFFICULTY_DEFAULT = 'standaard';
 // slagen) betekent groter makkelijker, bij 'hoger is beter' (punten) delen we.
 export const DIFFICULTY = {
   ontspannen: { label: 'Ontspannen', time: 1.35, target: 1.25, damage: 0.85 },
-  standaard: { label: 'Standaard', time: 1, target: 1, damage: 1 },
-  uitdagend: { label: 'Uitdagend', time: 0.85, target: 0.8, damage: 1.1 },
+  standaard: { label: 'Normaal', time: 1, target: 1, damage: 1 },
+  uitdagend: { label: 'Pittig', time: 0.85, target: 0.8, damage: 1.1 },
 };
 
 export function cleanDifficulty(mode) {
@@ -90,6 +90,10 @@ export const OPTION_DEFS = Object.freeze([
     stappen: [stap(0.6, 'Veel sneller'), stap(0.8, 'Sneller'), stap(1, 'Gewoon'), stap(1.25, 'Langer'), stap(1.5, 'Veel langer')], presets: [0.8, 1, 1.25] },
   { key: 'policeUnits', groep: 'politie', scope: 'wereld', label: 'Politiemacht', uitleg: 'Hoeveel eenheden er bij een zoekniveau meedoen.',
     stappen: [stap(0.5, 'Half'), stap(0.75, 'Minder'), stap(1, 'Gewoon'), stap(1.25, 'Meer'), stap(1.5, 'Veel meer')], presets: [0.75, 1, 1.25] },
+  // 11-12 (besluit eigenaar): de politie is niet meteen achter je aan, maar als het gebeurt is ontsnappen lastig. Ontspannen: versperringen pas bij
+  // vier sterren en minder vaak; Pittig: al vanaf twee sterren en vaker. 'gewoon' is het gedrag van vóór deze optie (vanaf drie sterren).
+  { key: 'policeRoadblocks', groep: 'politie', scope: 'wereld', label: 'Wegversperringen', uitleg: 'Vanaf hoeveel sterren de politie de weg voor je afzet, en hoe vaak.',
+    stappen: [stap('minder', 'Pas bij vier sterren'), stap('gewoon', 'Vanaf drie sterren'), stap('meer', 'Al bij twee sterren')], presets: ['minder', 'gewoon', 'meer'] },
   { key: 'trafficDensity', groep: 'verkeer', scope: 'wereld', label: 'Verkeersdrukte', uitleg: 'Hoeveel auto\'s, fietsen en scooters er rondrijden.',
     stappen: [stap(0.5, 'Rustig'), stap(0.75, 'Minder'), stap(1, 'Gewoon'), stap(1.25, 'Drukker')], presets: [0.75, 1, 1.25] },
   { key: 'vehicleDamage', groep: 'rijden', scope: 'lokaal', label: 'Schade aan je voertuig', uitleg: 'Hoeveel een botsing je voertuig kost.',
@@ -107,7 +111,7 @@ export const OPTION_DEFS = Object.freeze([
   { key: 'targetFactor', groep: 'minigames', scope: 'lokaal', label: 'Medailles', uitleg: 'Hoe streng de eisen voor brons, zilver en goud zijn.',
     stappen: [stap(0.8, 'Strenger'), stap(1, 'Gewoon'), stap(1.25, 'Ruimer')], presets: [1.25, 1, 0.8] },
   { key: 'footballAi', groep: 'voetbal', scope: 'lokaal', label: 'Tegenstander in het voetbal', uitleg: 'Hoe slim en snel de computer voetbalt. Volgen = het niveau.',
-    stappen: [stap('volg', 'Volg het niveau'), stap('ontspannen', 'Ontspannen'), stap('standaard', 'Standaard'), stap('uitdagend', 'Uitdagend')], presets: ['volg', 'volg', 'volg'] },
+    stappen: [stap('volg', 'Volg het niveau'), stap('ontspannen', 'Ontspannen'), stap('standaard', 'Normaal'), stap('uitdagend', 'Pittig')], presets: ['volg', 'volg', 'volg'] },
   { key: 'footballDuration', groep: 'voetbal', scope: 'lokaal', label: 'Duur van een wedstrijd', uitleg: 'Eigen = wat je op het keuzescherm van de wedstrijd koos.',
     stappen: [stap('eigen', 'Eigen keuze'), stap('kort', 'Kort'), stap('normaal', 'Normaal')], presets: ['eigen', 'eigen', 'eigen'] },
   { key: 'income', groep: 'geld', scope: 'lokaal', label: 'Beloning van missies', uitleg: 'Hoeveel geld een missie, een herhaalde klus en een medaille opleveren. Prijzen in winkels en garages blijven gelijk, zodat de balans niet kantelt.',
@@ -130,9 +134,9 @@ const LEVEL_INDEX = { ontspannen: 0, standaard: 1, uitdagend: 2 };
 
 // De uitleg per niveau voor de kaart "Hoe pittig moet het zijn?" (spelertekst, Nederlands).
 export const LEVEL_TEXT = Object.freeze({
-  ontspannen: { naam: 'Ontspannen', uitleg: 'Meer tijd, rustige politie. Voor het verhaal.', kort: 'Meer tijd, rustige politie' },
-  standaard: { naam: 'Standaard', uitleg: 'Zoals bedoeld. Goed om mee te beginnen.', kort: 'Zoals bedoeld' },
-  uitdagend: { naam: 'Uitdagend', uitleg: 'Minder tijd, scherpe politie, druk verkeer.', kort: 'Krap en scherp' },
+  ontspannen: { naam: 'Ontspannen', uitleg: 'Meer tijd, en de politie raak je makkelijk kwijt. Voor het verhaal.', kort: 'Meer tijd, politie makkelijk kwijt' },
+  standaard: { naam: 'Normaal', uitleg: 'Zoals bedoeld. De politie is er niet meteen, maar laat je niet snel los.', kort: 'Zoals bedoeld' },
+  uitdagend: { naam: 'Pittig', uitleg: 'Minder tijd, wegversperringen al bij twee sterren, druk verkeer.', kort: 'Krap, met wegversperringen' },
 });
 
 export const optionDef = (key) => DEF_BY_KEY[key] || null;
@@ -240,6 +244,7 @@ export const profileFromSave = (raw, legacyLevel = DIFFICULTY_DEFAULT) => (raw &
 
 // --- de koppelingen die de gameplay gebruikt (alle met dezelfde standaardwaarden bij Standaard) ---
 export const policeEscapeFactor = () => activeOptions.policeEscape;
+export const policeRoadblockChoice = () => activeOptions.policeRoadblocks;
 export const trafficFactor = () => activeOptions.trafficDensity;
 export const vehicleDamageFactor = () => activeOptions.vehicleDamage;
 export const damageTakenFactor = () => activeOptions.damageTaken;
@@ -282,7 +287,8 @@ export function scaleUnits(base) {
   return f === 1 ? base : Math.max(1, Math.round(base * f));
 }
 
-// De tekst onder de knoppen: het niveau en of er iets is aangepast ("Standaard · aangepast").
+// De tekst onder de knoppen: het niveau en of er iets is aangepast ("Normaal · aangepast"). De sleutels blijven ontspannen/standaard/uitdagend
+// (saves, records en het netwerk); alleen wat de speler leest heet sinds 11-12 Ontspannen, Normaal en Pittig (besluit eigenaar).
 export function difficultySummary(profile = getDifficultyProfile()) {
   const p = cleanProfile(profile);
   return `${DIFFICULTY[p.level].label}${Object.keys(p.custom).length ? ' · aangepast' : ''}`;

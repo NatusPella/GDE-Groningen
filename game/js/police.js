@@ -14,7 +14,7 @@ import { isKnockedDown } from './ragdoll.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { decayFactor, profileOf, hintFor, ON_FOOT_HINT } from './signalement.js';
 import { TIPS, tipOnce } from './policetips.js'; // de uitleg over het kwijtraken komt één keer per speler (29-11)
-import { levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase } from './wantedlevels.js';
+import { levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase, roadblockPlan } from './wantedlevels.js';
 import { createShards, dropSpikes } from './roadshards.js';
 import { makeBeamGeometry, makeBeamMaterial, requestSearchlight } from './nightlights3d.js';
 import { trySpawnMounts, tryDeployCrew, adoptThrownRider, holdUnit, updateCrews, ejectMountRider, maybeBolt, updateBolting } from './policemounts.js';
@@ -29,7 +29,6 @@ const SEE_RANGE_FOOT = 32;
 const HELI_SEE_RADIUS = 14;
 const HELI_SPOT_SPEED = 7.5;
 
-const ROADBLOCK_WANTED = 3;
 const ROADBLOCK_WAKE_DIST = 14;
 const ROADBLOCK_CAR_SPACING = 4.2;
 const ROADBLOCK_WIDE = 12;
@@ -799,7 +798,8 @@ function tryRoadblock(world, state) {
   const pol = world.police;
   const p = hoofdspeler(world);
   const pv = p.inVehicle;
-  if (world.wanted < ROADBLOCK_WANTED || !pol.seenRecently || pol.searching) return;
+  const plan = roadblockPlan(world.wanted); // 11-12: vanaf welk niveau en hoe vaak volgt Moeilijkheid > Wegversperringen
+  if (!plan || !pol.seenRecently || pol.searching) return;
   if (!pv || pv.isBoat || pv.isHeli || Math.abs(pv.speed) < 6 || world.time < state.nextRoadblockAt) return;
   if (world.vehicles.some((v) => v._roadblock)) return;
   state.nextRoadblockAt = world.time + 3;
@@ -841,7 +841,7 @@ function tryRoadblock(world, state) {
     v.angle = Math.atan2(ny * side, nx * side) + side * (back ? 0.6 : 0.35) * towardPlayer;
     v.speed = 0;
     v.road = null;
-    v._roadblock = { until: world.time + levelOf(world.wanted).roadblockLife };
+    v._roadblock = { until: world.time + plan.life };
     const ex = Math.cos(v.angle) * v.halfLen, ey = Math.sin(v.angle) * v.halfLen;
     if (solidAt(world.map, v.x, v.y) || solidAt(world.map, v.x + ex, v.y + ey) || solidAt(world.map, v.x - ex, v.y - ey)) continue;
     if (!vehicleClearance(world, v.x, v.y, 2.5)) continue;
@@ -864,7 +864,7 @@ function tryRoadblock(world, state) {
   });
   world.pedestrians.push(...cops);
   pol.roadblocks = [{ x: rp.x, y: rp.y }];
-  state.nextRoadblockAt = world.time + levelOf(world.wanted).roadblockEvery;
+  state.nextRoadblockAt = world.time + plan.every;
 }
 
 function updateRoadblocks(world, dt) {

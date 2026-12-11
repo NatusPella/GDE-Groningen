@@ -22,7 +22,7 @@ const basis = { naam: 'Zomerrit', spelers: 2, max: 4, versie: '0.65.0', proto: 2
 
 // labels gelijk aan difficulty.js
 ok(Object.keys(L.NIVEAU_LABEL).join() === D.DIFFICULTY_MODES.join() && D.DIFFICULTY_MODES.every((m) => L.NIVEAU_LABEL[m] === D.DIFFICULTY[m].label), 'de labels van het net zijn die van difficulty.js');
-ok(L.wereldTekst('standaard') === 'Wereld: Standaard' && L.wereldTekst('uitdagend') === 'Wereld: Uitdagend' && L.wereldTekst('onzin') === '' && L.wereldTekst(undefined) === '', 'wereldTekst: "Wereld: Standaard", onbekend of ontbrekend is leeg');
+ok(L.wereldTekst('standaard') === 'Wereld: Normaal' && L.wereldTekst('uitdagend') === 'Wereld: Pittig' && L.wereldTekst('onzin') === '' && L.wereldTekst(undefined) === '', 'wereldTekst: "Wereld: Normaal", onbekend of ontbrekend is leeg');
 
 // codeer en decodeer
 const nieuw = L.codeer({ ...basis, niveau: 'uitdagend' });
@@ -75,11 +75,11 @@ ok(L.codeer({ ...basis, niveau: 'zwaar' }) && !('d' in JSON.parse(L.codeer({ ...
   const s0 = Lobby.createLobby({ direct: false, rtc: true, laatsteCode: '', versie: '0.65.0', lijst: true });
   const st = { ...s0, step: 'host-wacht', rol: Lobby.ROLES.HOST, route: Lobby.ROUTES.KAMER, code: 'ABC-DEF', wereld: 'standaard', lijst: [] };
   const v = Lobby.view(st);
-  ok(v.lines.some((l) => /^Wereld: Standaard\./.test(l)), 'de wachtkamer zegt "Wereld: Standaard"', v.lines);
+  ok(v.lines.some((l) => /^Wereld: Normaal\./.test(l)), 'de wachtkamer zegt "Wereld: Normaal"', v.lines);
   const v2 = Lobby.view({ ...st, wereld: '' });
   ok(!v2.lines.some((l) => /^Wereld:/.test(l)), 'zonder niveau (een oude host) geen regel');
   const gast = Lobby.view({ ...st, step: 'verbonden', rol: Lobby.ROLES.GAST, wereld: 'uitdagend', spelers: [], max: 4 });
-  ok(gast.lines.some((l) => /^Wereld: Uitdagend\./.test(l)), 'een gast ziet het niveau van de wereld na het meedoen');
+  ok(gast.lines.some((l) => /^Wereld: Pittig\./.test(l)), 'een gast ziet het niveau van de wereld na het meedoen');
   const lijstView = Lobby.view({ ...s0, step: 'lijst', rol: Lobby.ROLES.GAST, lijst: [
     { id: 'abcdefghij', naam: 'Zomerrit', spelers: 2, max: 4, versie: '0.65.0', anders: false, vol: false, kan: true, ouderdom: 1000, niveau: 'uitdagend', hostKey: KEY },
     { id: 'zzzzzzzzzz', naam: 'Oud', spelers: 1, max: 4, versie: '0.65.0', anders: false, vol: false, kan: true, ouderdom: 1000, niveau: null, hostKey: KEY },
@@ -101,8 +101,8 @@ ok(L.codeer({ ...basis, niveau: 'zwaar' }) && !('d' in JSON.parse(L.codeer({ ...
 // Opgeslagen spellen
 {
   const base = { savedAt: 1, money: 5, missions: { completed: [] } };
-  ok(SS.summarize({ ...base, moeilijkheid: { level: 'uitdagend', custom: {} } }).niveau === 'Uitdagend', 'Opgeslagen spellen: het niveau van de save');
-  ok(SS.summarize({ ...base, moeilijkheid: { level: 'standaard', custom: { income: 1.25 } } }).niveau === 'Standaard · aangepast', 'met "aangepast" als er opties afwijken');
+  ok(SS.summarize({ ...base, moeilijkheid: { level: 'uitdagend', custom: {} } }).niveau === 'Pittig', 'Opgeslagen spellen: het niveau van de save');
+  ok(SS.summarize({ ...base, moeilijkheid: { level: 'standaard', custom: { income: 1.25 } } }).niveau === 'Normaal · aangepast', 'met "aangepast" als er opties afwijken');
   ok(SS.summarize(base).niveau === '', 'een oude save zonder veld toont niets');
   ok(SS.summarize({ ...base, moeilijkheid: 'kapot' }).niveau === '', 'een kapot veld toont niets');
   ok(/sm\.niveau && !bad \? `<span class="sp-hulp"/.test(read('game/js/saveslotsui.js')), 'het niveau staat als klein label op de kaart (Spel-UI 24-11)');

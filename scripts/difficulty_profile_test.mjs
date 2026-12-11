@@ -24,7 +24,7 @@ const ok = (c, name, info) => { n++; if (!c) { fails++; console.log('FAIL', name
 D.setActiveDifficulty({ level: 'standaard' });
 const base = D.getDifficulty();
 ok(base.level === 'standaard' && !base.aangepast && Object.keys(base.custom).length === 0, 'het begin is Standaard zonder aanpassingen');
-const NEUTRAAL = { policeEscape: 1, policeUnits: 1, trafficDensity: 1, vehicleDamage: 1, damageTaken: 1, driveAssist: 'eigen', raceAi: 1, qte: 'eigen', timeFactor: 1, targetFactor: 1, footballAi: 'volg', footballDuration: 'eigen', income: 1, fines: 1, hints: 'eigen', storyMode: 'uit' };
+const NEUTRAAL = { policeEscape: 1, policeUnits: 1, policeRoadblocks: 'gewoon', trafficDensity: 1, vehicleDamage: 1, damageTaken: 1, driveAssist: 'eigen', raceAi: 1, qte: 'eigen', timeFactor: 1, targetFactor: 1, footballAi: 'volg', footballDuration: 'eigen', income: 1, fines: 1, hints: 'eigen', storyMode: 'uit' };
 ok(JSON.stringify(base.options) === JSON.stringify(NEUTRAAL), 'op Standaard is elke optie neutraal (factor 1, eigen instelling, verhaalmodus uit)', base.options);
 ok(D.OPTION_KEYS.length === Object.keys(NEUTRAAL).length && D.OPTION_KEYS.every((k) => k in NEUTRAAL), 'de lijst opties en de neutrale tabel zijn dezelfde');
 // de koppelingen laten Standaard ongemoeid
@@ -190,8 +190,8 @@ for (const [f, re, wat] of KOPPELINGEN) ok(re.test(src(f)), `${f} leest ${wat} u
 
 // --- 8. Samen spelen: de regel staat in het manifest en de docs --------------------------------------------------------------
 {
-  ok(D.OPTION_DEFS.filter((d) => d.scope === 'wereld').map((d) => d.key).sort().join() === 'policeEscape,policeUnits,trafficDensity', 'alleen politie en verkeer zijn van de wereld (de host)');
-  ok(D.OPTION_DEFS.filter((d) => d.scope === 'lokaal').length === D.OPTION_DEFS.length - 3, 'de rest is lokaal per speler');
+  ok(D.OPTION_DEFS.filter((d) => d.scope === 'wereld').map((d) => d.key).sort().join() === 'policeEscape,policeRoadblocks,policeUnits,trafficDensity', 'alleen politie en verkeer zijn van de wereld (de host)');
+  ok(D.OPTION_DEFS.filter((d) => d.scope === 'lokaal').length === D.OPTION_DEFS.length - 4, 'de rest is lokaal per speler');
 }
 
 // --- 9. boete bij aanhouding schaalt per niveau (besluit eigenaar 22-11) ----------------------------------------------------

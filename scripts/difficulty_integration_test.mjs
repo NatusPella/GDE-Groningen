@@ -76,7 +76,7 @@ t('de stand staat op de startkaart en in de instellingen', () => {
   const sk = lees('game/js/startkaart.js');
   assert.match(sk, /Stand: \$\{DIFFICULTY\[mode\]\.label\}/, 'de startkaart noemt de stand');
   const spec = SK.startkaartSpec('skatepark', { difficulty: 'standaard' });
-  assert.ok(spec && /Stand: Standaard/.test(spec.bodyHtml), 'Standaard staat op de kaart');
+  assert.ok(spec && /Stand: Normaal/.test(spec.bodyHtml), 'Normaal staat op de kaart');
   const zet = withTempSettings({ difficulty: 'ontspannen' });
   try {
     const ontspannen = SK.startkaartSpec('skatepark');
