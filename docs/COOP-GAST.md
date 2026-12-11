@@ -1163,3 +1163,5 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 **Aanhanger bij een gast (G24, #1342).** De aanhanger van de pinautomaatmissie (MISC_AANHANGER) staat ook bij een gast achter het busje. Test: testbanksuite `aanhanger` en `scripts/coop/gastkant_aanhanger.mjs`.
 
 **Wachtgebaren en softlockvangnet (G28).** De kleine gebaren van de speler in een missiecirkel (#963) zijn beeld en lokaal. Het softlockvangnet en zijn vraag (#1450) werken per speler, in het eigen spel.
+
+**Kaartmist, HUD bij behoefte en toegankelijkheid (G39, #990, #995).** De wazige kaart en de wijkmelding zijn per speler: eigen profiel en eigen kaart, niets over het net. De HUD-stand en "Nieuws in beeld" zijn instellingen per apparaat; de nieuwsregels van een gast gaan naar de eigen telefoon van de gast. Ondertitelgrootte en donker vlak, "Minder beweging", kleurmodi en toetsindeling zijn lokaal per speler en gaan nooit over het net.
