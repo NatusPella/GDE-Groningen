@@ -31,6 +31,7 @@ const tekst = (s, n) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f<>]/g,
 // actie: E doet iets in de baan (de host rekent het uit vanaf jouw plek).
 export const BIJBAAN_REGELS = {
   taxi: { rol: 'passagier', hulp: 'Stap met {E} in de taxi en rijd mee. Elke rit levert jou ook het volle loon op.', positie: false, actie: false },
+  nachtbezorger: { rol: 'tweede bezorger', hulp: 'Loop naar de zaak en haal samen op. Met meer bezorgers zijn er meer adressen: wie er het eerst staat geeft af.', positie: true, actie: false }, // G42: de nachtdienst, zelfde rol
   bezorger: { rol: 'tweede bezorger', hulp: 'Loop naar de zaak en haal samen op. Met meer bezorgers zijn er meer adressen: wie er het eerst staat geeft af.', positie: true, actie: false },
   krantenwijk: { rol: 'helper', hulp: 'Loop mee en gooi kranten met {E} naar de brievenbussen. De stapel is gedeeld.', positie: true, actie: true },
   vracht: { rol: 'bijrijder', hulp: 'Rijd mee in de truck van de chauffeur en help met {E} bij laden en lossen. De chauffeur rijdt.', positie: false, actie: true },
@@ -50,9 +51,14 @@ export const BIJBAAN_REGELS = {
   tjalke: { rol: 'bemanning', hulp: 'Zit naast de chauffeur en help met {E} met de kaart en de route; elke hulp maakt de rit meer waard.', positie: false, actie: true },
   // het bijbanenpakket van 22-11: drie banen te voet met een E-hulp (extra fooi, bijbaanhulp.js); de vismarktkoerier blijft in het eigen spel
   studentenfeest: { rol: 'tweede barkeeper', hulp: 'Loop mee naar de bar en help met {E}: je schenkt mee en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
+  snackwagen: { rol: 'tweede frituurder', hulp: 'Sta naast het luik. Is er een snack goudbruin die de klant nog nodig heeft, schep hem dan met {E} uit het vet: sneller klaar en een extra fooi voor jullie beiden.', positie: true, actie: true, alleenBijHulp: true }, // G42
   marktkraam: { rol: 'kraamhulp', hulp: 'Loop mee naar de kraam en help met {E}: je pakt de zakjes aan en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
   toeristengids: { rol: 'mede-gids', hulp: 'Loop mee met de groep en help met {E}: je vult het verhaal aan en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true },
   bietenoogst: { rol: 'helper', hulp: 'Help met {E} op de akker: je trekt bieten los en laadt mee; elke hulp geeft extra loon.', positie: true, actie: true },
+  // bijbanen op het land (sidejob_farmchores.js, besluit eigenaar 11-12): elk een E-hulp met een fooi voor iedereen die meedoet
+  hooien: { rol: 'hooivorkhulp', hulp: 'Loop of rijd mee met de trekker. Blijft er hooi naast het zwad liggen, steek het dan met {E} op met de hooivork: een extra fooi.', positie: true, actie: true, alleenBijHulp: true },
+  melken: { rol: 'tweede melker', hulp: 'Loop mee naar de koeien in de wei en neem met {E} een koe over die nog niet gemolken is: een extra fooi voor jullie beiden.', positie: true, actie: true, alleenBijHulp: true },
+  fruitplukken: { rol: 'tweede plukker', hulp: 'Loop mee de boomgaard in. Sta je bij een boom met rood fruit, pluk dan met {E} mee in de kist: een extra fooi.', positie: true, actie: true, alleenBijHulp: true },
   // kwaliteitsronde 0.70 (#1481): de zes ritten van sidejob_bijbaan.js, met één gedeelde hulp (bijbaanregels.js kanHelpen en helpen)
   balenrit: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Staat hij stil, zet dan met {E} de balen vast met spanbanden: een tijd lang schuiven ze minder in de bochten.', positie: false, actie: true },
   melkrit: { rol: 'bijrijder', hulp: 'Rijd mee in de melkwagen. Bij een boerderij koppel je met {E} de slang aan: het pompen gaat twee keer zo snel en de tank koelt wat af.', positie: false, actie: true },
@@ -247,7 +253,7 @@ export function doelEvent(pub, owner = 0) {
   if (!pub || !pub.active) return null;
   const m = pub.marker && fin(pub.marker.x) && fin(pub.marker.y) ? [Math.round(pub.marker.x * 10) / 10, Math.round(pub.marker.y * 10) / 10] : null;
   // Samen spelen (#983): bij de bezorgronde met verdeelde adressen gaan de andere open adressen als puntjes mee (hoogstens drie)
-  const o = pub.id === 'bezorger' && Array.isArray(pub.dots) ? pub.dots.slice(0, 3).filter((d) => d && fin(d.x) && fin(d.y)).map((d) => [Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10]) : [];
+  const o = (pub.id === 'bezorger' || pub.id === 'nachtbezorger') && Array.isArray(pub.dots) ? pub.dots.slice(0, 3).filter((d) => d && fin(d.x) && fin(d.y)).map((d) => [Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10]) : [];
   return { k: 'bijbaan', f: 'doel', owner: owner | 0, id: tekst(pub.id, 20), label: tekst(pub.label, 60), m, p: tekst(pub.progress, 80), g: pub.goal ? [tekst(pub.goal.label, 80), tekst(pub.goal.desc || '', 100)] : null, t: fin(pub.timeLeft) ? Math.round(pub.timeLeft) : null, c: tekst(pub.color, 9), h: pub.help ? 1 : 0, ...(o.length ? { o } : null) };
 }
 

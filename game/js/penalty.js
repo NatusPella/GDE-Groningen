@@ -12,7 +12,7 @@ import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js
 import { penaltyHudModel, schotPop, UITLEG_ID } from './penaltystatus.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, clamp } from './minigamekit.js';
 import { PENALTY_LINES } from './minigamelines.js';
-import { loopbaanVerdien } from './loopbaanlive.js';
+import { loopbaanVerdien, loopbaanPremie } from './loopbaanlive.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostPunt, wedGastPunt, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js';
 import { enterActivity, endActivity } from './karakterbonus.js';
@@ -388,12 +388,13 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const medal = penaltyMedaille(goals, g.mode);
   const rec = recordChallengeResult(w, difficultyRecordKey(g.mode, 'penalty'), { value: goals, medal });
   recordStat(w, 'penaltySeries');
+  const premie = loopbaanPremie(w, 'penaltySeries', medal); // G42: de premie pas bij brons (zoals skatepark en waterski, S1) en zichtbaar in de uitslag
   const stats = [['Doelpunten', goalsTekst(goals)], ['Gered', String(g.serie.schoten.filter((x) => x === 'redding').length)], ['Naast of over', String(g.serie.schoten.filter((x) => x === 'naast' || x === 'over' || x === 'paal' || x === 'lat').length)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   const volgende = medailleBij(g.mode).find((v) => goals < v);
   if (medal < 3 && volgende) stats.push(['Volgende', `${volgende} doelpunten`]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: medal ? 'pass' : 'fail', title: goals >= SCHOTEN ? 'ALLES BINNEN IN DE EUROBORG' : medal ? 'KOELBLOEDIG' : 'DE KEEPER WON', reason: medal ? `${goalsTekst(goals)} doelpunten tegen Grunn-achtig` : 'Mik in de hoek en schiet niet te hard of te zacht', reward: 0, stats });
+  showBanner({ kind: medal ? 'pass' : 'fail', title: goals >= SCHOTEN ? 'ALLES BINNEN IN DE EUROBORG' : medal ? 'KOELBLOEDIG' : 'DE KEEPER WON', reason: medal ? `${goalsTekst(goals)} doelpunten tegen Grunn-achtig` : 'Mik in de hoek en schiet niet te hard of te zacht', reward: premie, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
 }
 

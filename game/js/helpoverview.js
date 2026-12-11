@@ -32,7 +32,7 @@ export const HELP_TOPICS = [
   { id: 'streekuitdaging', title: 'Streekuitdaging: de Hogelandrit', lines: [
     'Rij met een voertuig naar Warffum (Pastorieweg) en druk daar in de buurt op {E}.',
     'De rit gaat via Usquert naar Uithuizen; de volgende etappe staat als routepunt. De klok loopt, dus snelheid loont.',
-    'Onderweg stoppen om uit te stappen beëindigt de rit; je kunt hem daarna opnieuw starten.',
+    'Uitstappen of {BACKSPACE} beëindigt de rit, en na een kwartier stopt hij vanzelf; je kunt hem daarna opnieuw starten. Brons vraagt 5:30, goud 3:00.',
   ] },
   { id: 'todo', title: 'Wat kan ik nog meer?', lines: [
     '{ESC} › Activiteiten laat zien wat er te doen is: klussen, minigames en evenementen. Bijbanen staan onder Loopbanen. Kies iets en de route gaat erheen.',

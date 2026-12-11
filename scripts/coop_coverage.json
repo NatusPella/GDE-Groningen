@@ -327,7 +327,10 @@
     "ridespots",
     "taxibord",
     "bootstoot",
-    "veerstatus"
+    "veerstatus",
+    "shiftlength",
+    "nightjobs",
+    "snackfryrules"
    ],
    "eigenaar": "wereld",
    "gast": "Start bij het startpunt: de host draait de baan met het lichaam van de gast (world.lokaalLichaam); de anderen krijgen Meedoen? J of N.",
@@ -339,6 +342,10 @@
     "scripts/coop/bijbaanparallel_test.mjs",
     "scripts/coop/binnenvaartcrew_test.mjs",
     "scripts/sidejobpack_test.mjs",
+    "scripts/farmchores_test.mjs",
+    "scripts/shiftlength_test.mjs",
+    "scripts/nightjobs_test.mjs",
+    "scripts/snackfry_test.mjs",
     "scripts/sidejobfeel_test.mjs",
     "scripts/coop/deliveryteam_test.mjs",
     "scripts/coopmeedoen_test.mjs",

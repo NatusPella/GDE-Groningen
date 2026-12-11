@@ -16,6 +16,8 @@ export const BIJBAAN_KAARTEN = {
     regels: [stappen('Een rit', [stap('hand', 'Ophalen'), stap('hart', 'Rustig rijden'), stap('pijl', 'Afzetten')], { na: 6, duur: 9 })] },
   bezorger: { doel: 'Haal het eten op en bezorg het voor het koud is', afloop: 'het eten moet bezorgd zijn voor het koud is',
     regels: [stappen('Een bestelling', [stap('pakje', 'Ophalen'), stap('pijl', 'Trappen'), stap('hand', 'Bezorgen')], { na: 6, duur: 9 })] },
+  nachtbezorger: { doel: 'Haal het eten op en bezorg het voor het koud is, alleen in de nacht', afloop: 'het eten moet bezorgd zijn voor het koud is; nachttoeslag per bestelling',
+    regels: [stappen('Een nachtbestelling', [stap('pakje', 'Ophalen'), stap('pijl', 'Trappen'), stap('hand', 'Bezorgen')], { na: 6, duur: 9 })] },
   krantenwijk: { doel: 'Gooi de krant op de stoep of in de brievenbus', afloop: 'mik op de brievenbus, {E} gooit',
     regels: [toets('Gooien', ['E'], 'tik', { na: 6, duur: 8 })] },
   verhuizing: { doel: 'Sjouw de spullen en lever alles heel af', afloop: 'alles moet heel aankomen: rij voorzichtig',
@@ -38,6 +40,8 @@ export const BIJBAAN_KAARTEN = {
     regels: [toets('Op het groen', ['Spatie'], 'tik', { na: 6, duur: 8 })] },
   fietsdepot: { doel: 'Haal de foutgeparkeerde fietsen weg bij het station', afloop: 'boze eigenaren: pas op',
     regels: [stappen('Een fiets', [stap('hand', 'Oranje label'), stap('pijl', 'Naar het depot'), stap('hart', 'Eigenaar sussen')], { na: 6, duur: 9 })] },
+  snackwagen: { doel: 'Bak wat de klant vraagt en schep het eruit als het goudbruin is', afloop: 'te vroeg, te laat of te veel kost fooi; de dienst mislukt nooit',
+    regels: [stappen('Een klant', [stap('hand', 'Erin met de toets'), stap('meter', 'Wachten op goudbruin'), stap('pakje', 'Eruit en uitgeven')], { na: 6, duur: 9 })] },
   snackoverlast: { doel: 'Stuur de fatbikers weg bij de snackbar', afloop: 'overslaan mag altijd',
     regels: [stappen('Een grap', [stap('pijl', 'Naar de fatbikers'), stap('hand', 'Kies een actie'), stap('hart', 'Ze fietsen weg')], { na: 6, duur: 9 })] },
   vismarktkoerier: { doel: 'Breng de verse vis van de Vismarkt naar de restaurants', afloop: 'rustig rijden: de kist wordt warm en schudden kost koeling',
@@ -54,6 +58,13 @@ export const BIJBAAN_KAARTEN = {
     regels: [stappen('De rit', [stap('auto', 'Over de A7'), stap('hart', 'Pionnen ontwijken'), stap('pijl', 'Naar Tjalke')], { na: 6, duur: 9 })] },
   veerdienst: { doel: 'Vaar de veerdienst en breng de passagiers over', afloop: 'rustig varen, zonder haast',
     regels: [stappen('De overtocht', [stap('hand', 'Passagiers aan boord'), stap('pijl', 'Overvaren'), stap('hart', 'Aan wal')], { na: 6, duur: 9 })] },
+  // bijbanen op het land (sidejob_farmchores.js, besluit eigenaar 11-12)
+  hooien: { doel: 'Rij met de trekker over de zwaden en pik het hooi op', afloop: 'naast het zwad of te hard: dan blijft er hooi liggen',
+    regels: [stappen('Een weiland', [stap('pijl', 'Naar het zwad'), stap('hart', 'Op het zwad blijven'), stap('pakje', 'Balen')], { na: 6, duur: 9 })] },
+  melken: { doel: 'Melk de koeien in de wei en breng de emmer weg', afloop: 'mis je drie keer, dan loopt de koe even weg',
+    regels: [stappen('Een koe', [stap('pijl', 'Naar de koe'), stap('meter', 'Trekken op het gele vak'), stap('pakje', 'Emmer weg')], { na: 6, duur: 9 })] },
+  fruitplukken: { doel: 'Pluk het rode fruit en breng de kist naar de wagen', afloop: 'groen fruit plukken kost fooi',
+    regels: [stappen('Een kist', [stap('pijl', 'Naar een boom'), stap('hand', 'Rood plukken'), stap('pakje', 'Naar de wagen')], { na: 6, duur: 9 })] },
 };
 
 // Een bijbaan krijgt zijn kaart bij de eerste twee diensten; daarna kent de speler hem.

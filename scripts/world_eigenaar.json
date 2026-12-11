@@ -716,6 +716,20 @@
     },
     {
       "veld": "minigameUntil",
+      "bestand": "game/js/sidejob_fryer.js",
+      "max": 1,
+      "reden": "zet de blokkade voor de volgende minigame (G42: eigen paneel van de bijbaan)",
+      "issue": "#498"
+    },
+    {
+      "veld": "minigameUntil",
+      "bestand": "game/js/sidejob_farmchores.js",
+      "max": 1,
+      "reden": "zet de blokkade voor de volgende minigame (G42: eigen paneel van de bijbaan)",
+      "issue": "#498"
+    },
+    {
+      "veld": "minigameUntil",
       "bestand": "game/js/sidejob_cabaret.js",
       "max": 1,
       "reden": "zet de blokkade voor de volgende minigame",

@@ -33,7 +33,7 @@ export const STARTKAART = {
   },
   hoogvlieger: {
     titel: 'Reuzenrad', doel: 'Draai mee in het rad en kijk over de stad uit',
-    medailles: ['1 ritje', '3 ritjes', '5 ritjes'], beloning: 'een ritje kost €2; je teller staat in Te doen',
+    medailles: null, beloning: 'een ritje kost €2; prestaties bij 1 en 5 ritjes, je teller staat in Te doen', // G42: medailles voor ritjes bestonden niet
     kern: '[E] instappen · {MOUSE} of {ARROWS} om je heen kijken',
   },
   geheimen: {
@@ -53,12 +53,12 @@ export const STARTKAART = {
   },
   pitchputt: {
     titel: 'Pitch & putt', doel: 'Zes korte banen op de golfbaan',
-    medailles: ['7 boven par', '3 boven par', 'op par of beter'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['7 boven par', '3 boven par', 'op par of beter'], beloning: 'alleen €15 premie per ronde, samen prijzengeld per plek; plus loopbaanpunten',
     kern: '[A] [D] richten · houd {SPACE} en laat los',
   },
   penalty: {
     titel: 'Penaltyserie Euroborg', doel: 'Vijf penalty’s op de keeper van Grunn-achtig',
-    medailles: ['2 doelpunten', '3 doelpunten', '5 doelpunten'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['2 doelpunten', '3 doelpunten', '5 doelpunten'], beloning: '€10 premie vanaf brons, samen prijzengeld per plek; plus loopbaanpunten',
     kern: '[A] [D] [W] [S] richten · houd {SPACE} en laat los',
   },
   voetbal: {
@@ -163,6 +163,23 @@ export const STARTKAART = {
   },
 };
 
+// G42 (kwaliteitsronde 0.70): spellen die geen eigen activiteit in activities.js zijn, maar wel een startkaart verdienen:
+// de fietsronde start bij het skatepark (skatepark.js), de Hogelandrit bij Warffum (streekuitdaginglive.js). Zelfde vorm als
+// STARTKAART; die tabel blijft één-op-één met de activiteitenlijst.
+export const STARTKAART_EXTRA = {
+  skatefiets: {
+    titel: 'Fietsronde', doel: 'Een minuut wheelies, sprongetjes en stoppies in het skatepark',
+    medailles: ['150 punten', '350 punten', '650 punten'], beloning: 'je record en loopbaanpunten',
+    kern: 'Wheelie, sprongetje of stoppie · {BACKSPACE} stopt',
+  },
+  hogelandrit: {
+    titel: 'Hogelandrit', doel: 'Met een voertuig van Warffum via Usquert naar Uithuizen',
+    medailles: ['binnen 5:30', 'binnen 4:00', 'binnen 3:00'], beloning: '€100, €150 of €200 per medaille, plus loopbaanpunten',
+    kern: 'Volg de vlag op de kaart · {BACKSPACE} stopt',
+  },
+};
+const kaart = (id) => STARTKAART[id] || STARTKAART_EXTRA[id] || null;
+
 // #800: de medaille-eisen per moeilijkheidsstand komen uit dezelfde schaalbron als het spel
 // (difficulty.js): punten delen door de target-factor, tijden en kilo's vermenigvuldigen. Alleen
 // activiteiten waarvan de regels de stand al toepassen staan hier; de rest houdt zijn vaste eis.
@@ -195,7 +212,7 @@ function medailleTekst(soort, waarde) {
 
 // De medailles voor deze stand. Zonder geschaalde drempel: de vaste teksten uit de tabel.
 export function medaillesVoorStand(id, difficulty = null) {
-  const k = STARTKAART[id];
+  const k = kaart(id);
   if (!k || !k.medailles) return null;
   // #800: dezelfde geschaalde bron als het spel (difficulty_medals.js); de tabel is de terugval.
   return medailleTeksten(id, difficulty) || k.medailles.slice();
@@ -203,7 +220,7 @@ export function medaillesVoorStand(id, difficulty = null) {
 
 // De regels onder de streep van de kaart: stand, medailles, beloning, samen en record.
 export function startkaartRegels(id, { record = null, difficulty = null } = {}) {
-  const k = STARTKAART[id];
+  const k = kaart(id);
   if (!k) return [];
   const mode = cleanDifficulty(difficulty || getSettings().difficulty);
   const regels = [`Stand: ${DIFFICULTY[mode].label}`]; // #800: de gekozen stand staat op elke startkaart
@@ -233,7 +250,7 @@ const rij = (label, waarde) => `<span class="sk-r"><span class="sk-l">${label}</
 const skChip = (tekst, soort = '') => `<span class="sk-chip${soort ? ' sk-chip--' + soort : ''}">${esc(tekst)}</span>`;
 
 export function startkaartSpec(id, { record = null, kicker = null, difficulty = null } = {}) {
-  const k = STARTKAART[id];
+  const k = kaart(id);
   if (!k) return null;
   const mode = cleanDifficulty(difficulty || getSettings().difficulty);
   const rijen = [rij('Doel', esc(k.doel))];
@@ -272,7 +289,7 @@ export function toonStartkaart(w, id, opts = {}) {
 // Dezelfde gegevens als regels voor "Te doen" en de kaart-hover (#678): doel, medailles en
 // beloning, zonder de samen-status (die staat al op de regel en in het detail).
 export function startkaartRijen(id, { difficulty = null } = {}) {
-  const k = STARTKAART[id];
+  const k = kaart(id);
   if (!k) return [];
   const rijen = [['Doel', k.doel]];
   const medailles = medaillesVoorStand(id, difficulty);
@@ -294,7 +311,7 @@ function trimWords(s, max) {
 }
 
 export function startkaartRegel(id, { difficulty = null } = {}) {
-  const k = STARTKAART[id];
+  const k = kaart(id);
   if (!k) return '';
   const medailles = medaillesVoorStand(id, difficulty);
   const brons = medailles ? `brons ${medailles[0]}` : '';

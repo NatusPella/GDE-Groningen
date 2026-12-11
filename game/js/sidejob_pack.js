@@ -313,6 +313,8 @@ const stallJob = (() => {
       closePanel(c);
       d.round = newRound(id, c.level);
       d.phase = 'walk'; d.help = 0; d.flash = ''; d.bad = false; d.line = '';
+      // G42: de kraam staat op het startpunt; zonder d.plek gaf update() een TypeError en stopte de dienst meteen ("de baas belt")
+      d.plek = { x: c.spot.x, y: c.spot.y };
       d.crowd = spawnCrowd(c, c.spot, 2);
       if (c.round === 0) c.msg('Loop naar de kraam, tot 5 meter.', 3);
     },
