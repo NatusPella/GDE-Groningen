@@ -2830,8 +2830,7 @@ const PHASES = {
           const pl = OV.treinPlek(optie);
           Object.assign(t, { c: pl.c, dir: pl.cab, target: optie.idx, v: 0, pv: 0 });
           RW.parkTrain(t); RW.placeTrain(t); RW.clearTrackFor(t, optie.s - 200, optie.s + 200, w, 900);
-          TD.board(w, { t, cab: pl.cab });
-          dienst = MC.startDienst(w, t, null) !== false;
+          TD.board(w, { t, cab: pl.cab }); // de dienst start pas als de gasten aan boord zijn: halverwege stapt niemand meer in (#492)
         } catch (e) { fout = String(e && e.message || e); }
       }
       log('treinrit-start', { trein: !!t, lijn: route.name, ri, van, naar, afstand: Math.round(Math.abs(sNaar - sVan)), richting, volgende: optie ? optie.volgende : null, ingestapt: !!(t && w.trainDriving === t), dienst, fout, wagens: t ? t.cars.length : 0, soort: t && t.cfg ? t.cfg.front : null, wanted: w.wanted || 0 });
@@ -2844,6 +2843,9 @@ const PHASES = {
       const tIn = performance.now(), aantal = figs().length;
       for (let i = 0; i < 480 && !figs().every((g) => inCrew(g.slot)); i++) await sleep(250); // hooguit 120 s (de gasten laden eerst het perron)
       await sleep(1500);
+      try { dienst = MC.startDienst(w, t, null) !== false; } catch (e) { fout = String(e && e.message || e); }
+      log('treinrit-dienst', { dienst, fout, crew: t.crew ? { m: t.crew.machinist, c: t.crew.conducteur, p: t.crew.passagiers } : null });
+      for (let i = 0; i < 30 && (w.cameraOverride || w.uiPaused); i++) { if (B) { B.down(' '); await sleep(600); B.up(' '); } await sleep(400); }
       const lay = L.trainLayout(t.cfg), cab = t.cab > 0 ? 0 : t.cars.length - 1;
       const figStand = (g) => {
         const ci = t.cars.reduce((b, k, i) => (Math.hypot(g.x - k.x, g.y - k.y) < Math.hypot(g.x - t.cars[b].x, g.y - t.cars[b].y) ? i : b), 0);

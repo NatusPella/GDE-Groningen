@@ -437,7 +437,8 @@ export function keurTreinRit(E) {
   const st = eerste(E, 'host', 'treinrit-start');
   if (!st) return ['treinrit: de host logde geen start'];
   if (!st.trein || !st.ingestapt) return ['treinrit: geen trein van ' + (st.van || 'Groningen') + ' naar ' + (st.naar || 'Zuidhorn') + ' of de host stapte niet in: ' + kort(st)];
-  if (!st.dienst) f.push('treinrit: de host rijdt geen dienst (zoals het stationsmenu): ' + kort(st));
+  const dst = eerste(E, 'host', 'treinrit-dienst'); // de dienst start na het instappen
+  if (!(dst ? dst.dienst : st.dienst)) f.push('treinrit: de host rijdt geen dienst (zoals het stationsmenu): ' + kort(st));
   if (!(st.afstand >= TREINRIT_MIN_M)) f.push('treinrit: de lijn is korter dan een echte rit naar Zuidhorn: ' + kort(st));
   const gs = gasten(E);
   if (!gs.length) return [...f, 'treinrit: geen gast in de run'];
