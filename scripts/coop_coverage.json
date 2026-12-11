@@ -2052,6 +2052,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "cameraroof",
+   "reden": "Daklift van de cutscenecamera (afgesplitst uit scene3d.js, #1460): pure rekenhulp zonder spelstaat, opslag of netwerk; elke speler rekent zijn eigen camera."
+  },
+  {
    "glob": "moneynorm",
    "reden": "De geldnorm (G12, 0.70): pure constanten zonder spelstaat, opslag of netwerk. Wie hem leest (de rem op passief inkomen in bezitprijs.js) rekent per speler met het eigen bezit (#429)."
   },
