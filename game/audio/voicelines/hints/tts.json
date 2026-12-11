@@ -282,7 +282,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
-"Anita|Brand geblust! Dat scheelt n boel": {
+"Anita|Brand geblust! Dat scheelt 'n boel": {
 "src": "anita/brand_geblust_dat_scheelt_n_boel_7b56e0ec.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
@@ -2813,7 +2813,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
-"Tammo|Brand geblust! Dat scheelt n boel": {
+"Tammo|Brand geblust! Dat scheelt 'n boel": {
 "src": "tammo/brand_geblust_dat_scheelt_n_boel_09071dc2.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",
