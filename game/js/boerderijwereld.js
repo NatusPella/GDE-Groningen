@@ -33,7 +33,7 @@ import { herdsOf } from './livestock.js';
 import { herdCenter } from './herdview.js';
 import { metGroepsbonus, groepsbonus } from './groepsbonus.js';
 import { reducedMotion } from './motion.js';
-import { sfxLinks } from './latehooks.js';
+import { sfxLinks, farmWageHook } from './latehooks.js';
 import { sfxEvent } from './sfx/haken.js';
 import { registreerVelden, standVelden, registreerWerktuigen, standWerktuigen, registreerRigs, standRig, registreerDoelen, WERKTUIG_SOORTEN } from './coopextra.js';
 import { stadiumVan, statusIdVan, veldStatus, STATUS_IDS, GEWAS_INDEX, zetMachinePlekken, zetAfnemerPlekken, zetGastVeldPlekken } from './farmstatus.js';
@@ -80,7 +80,7 @@ export function afnemerNaamBij(gewas, x, y) {
 
 const nieuweStaat = () => ({
   erven: new Map(), erfMeshes: new Map(), voertuigen: new Map(), werktuigen: new Map(), rigs: new Map(), pose: new Map(), velden: new Map(),
-  werk: new Map(), boeren: new Map(), huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), losplekken: new Map(),
+  werk: new Map(), boeren: new Map(), openGemeld: new Map(), huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), losplekken: new Map(),
 });
 let S = nieuweStaat();
 // S.werk: per perceel het werk dat er loopt ({ taak, id, werk, door, betaald, loon, t }), zodat twee machines op twee percelen elkaar niet stilzetten (#1476).
@@ -862,6 +862,42 @@ function betaalStrook(w, ws, slot, alles = false) {
   return bedrag;
 }
 
+// Hostwissel en wegvallen (G11, #1460): de halve strook hoort bij de gast die hem reed. Wat nog open staat (gewerkt, niet betaald) meldt de host aan die
+// gast (w.coopOpenLoon, coopnet.js 'boeropen') zodra het een hele euro verandert. Stopt de host netjes (spel stoppen of overdragen), dan betaalt hij
+// het open stuk eerst uit (betaalOpenLoon via farmWageHook); valt hij weg, dan boekt de gast het laatst gemelde bedrag zelf in zijn eigen geld.
+export function openLoon(slot) {
+  let ruw = 0, stroken = 0;
+  for (const ws of S.werk.values()) {
+    const open = (ws.door.get(slot) || 0) - (ws.betaald.get(slot) || 0);
+    if (open > 0) { ruw += open * celWaarde(ws); stroken += open / strookCellen(ws); }
+  }
+  ruw = Math.round(ruw);
+  if (!(ruw >= 1)) return { geld: 0, xp: 0 };
+  return { geld: metGroepsbonus(ruw, Math.max(1, boerDeelnemers().length)), xp: Math.max(1, Math.round(stroken * 2)) };
+}
+function meldOpen(w, slot) {
+  if (!(slot > 0) || !w || typeof w.coopOpenLoon !== 'function') return;
+  const o = openLoon(slot);
+  if (S.openGemeld.get(slot) === o.geld) return;
+  S.openGemeld.set(slot, o.geld);
+  w.coopOpenLoon(slot, o.geld, o.xp);
+}
+// Betaal het open loon uit (ook een halve strook), voor één gast of voor allemaal. Geeft het totaal.
+export function betaalOpenLoon(w, slot = null) {
+  let som = 0;
+  const slots = new Set();
+  for (const ws of S.werk.values()) for (const s of ws.door.keys()) if (slot == null || s === slot) { som += betaalStrook(w, ws, s, true); slots.add(s); }
+  for (const s of slots) meldOpen(w, s);
+  return som;
+}
+// Een gast verliet de sessie: zijn open stuk boekt hij zelf (coopnet.js stopCoopNet); de volgende speler op deze plek erft het niet.
+export function vergeetBoerSlot(slot) {
+  for (const ws of S.werk.values()) { ws.door.delete(slot); ws.betaald.delete(slot); ws.loon.delete(slot); }
+  S.boeren.delete(slot); S.openGemeld.delete(slot);
+}
+farmWageHook.payOpen = (w, slot) => betaalOpenLoon(w, slot);
+farmWageHook.forget = (slot) => vergeetBoerSlot(slot);
+
 function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   const b = getBoerderij();
   const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
@@ -894,7 +930,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
   if (!mag.ok) {
     const reden = taak === 'oogsten' && !B.schuurKanOver(b) ? 'De schuur en de opslag van je erven zijn vol: laad de oogst op de aanhanger bij je erf, of laat de loonwerker afleveren (menu: Boerderij > Perceel).' : mag.reden === 'Dat kan nu niet.' ? nietNuTekst(b, taak) : mag.reden;
     if (werkt && speed >= 1) zeg(w, 'mag-' + taak, reden, 7);
-    if (ws && ws.taak === taak) S.werk.delete(id);
+    if (ws && ws.taak === taak) { for (const s of ws.door.keys()) betaalStrook(w, ws, s, true); S.werk.delete(id); for (const s of ws.door.keys()) meldOpen(w, s); } // wat een gast al reed, blijft van hem (G11)
     return;
   }
   if (taak === 'oogsten' && !past.ok) { if (werkt && speed >= 1) zeg(w, 'past', past.reden, 7); return; }
@@ -923,7 +959,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
       if (veld) celKlaar(veld, e.rij, e.cel, b);
       ws.t = S.t;
       S.boeren.set(slot, S.t);
-      if (slot > 0) { ws.door.set(slot, (ws.door.get(slot) || 0) + (e.hard ? 0.5 : 1)); betaalStrook(w, ws, slot); }
+      if (slot > 0) { ws.door.set(slot, (ws.door.get(slot) || 0) + (e.hard ? 0.5 : 1)); betaalStrook(w, ws, slot); meldOpen(w, slot); }
     }
     else if (e.type === 'tehard') zeg(w, 'tehard', 'Te hard: het werk wordt slordig (de helft van die meters telt). Gas terug.', 3, 2.5);
     else if (e.type === 'scheef') zeg(w, 'scheef', 'Blijf in de rij.', 3, 2);
@@ -933,6 +969,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
       // De gasten die meewerkten krijgen het laatste stuk van hun loon (de rest kwam al per strook); alleen wie reed, niet elke verbonden gast.
       for (const s of ws.door.keys()) betaalStrook(w, ws, s, true);
       S.werk.delete(id);
+      for (const s of ws.door.keys()) meldOpen(w, s);
       bericht(w, (WERK_TEKST[taak] || (() => 'Klaar.'))(f, uit) + (slot > 0 && ws.loon.get(slot) ? ` Je loonwerk: ${euro(ws.loon.get(slot))}.` : ''), 6);
       boerderijHudKlaar(taak, f, uit);
       sfxEvent(w, taak === 'oogsten' ? 'harvest_cut' : taak === 'afleveren' || taak === 'bemesten' ? 'grain_pour' : 'dig_soil');   // SFX ronde 5: de klus klinkt (afsnijden, graan, spitten)
