@@ -370,6 +370,8 @@ who frees geometries and textures, `progcalls` how often three asks for a progra
 `PERF_PROFILE=r46` (CPU profile of the first `base` window), `r46:<variant>`, `heap:<variant>` (sampled allocations, `[heapprof] ms` from the page) and `r46trace` (a Chromium trace of all processes, `[trace] ms`;
 `GDE_TRACE_OUT=<dir>`, read with `scripts/perf/trace.mjs`; `GDE_TRACE_CATEGORIES` overrides the categories) are written to `GDE_PROFILE_OUT` / `GDE_TRACE_OUT`; run with `--enable-precise-memory-info` for the heap numbers.
 `scripts/perf/personbench.mjs` times `buildPersonMesh` in Node and hashes the geometry. `?perfoff=schaduwhaak` is the old shadow hook that ran for every `render()` call.
+
+F4l (#1460): `?perfoff=binnensnede` haalt de vloersnede van een binnenset uit de shaders, `straatsnede` de straatsnede, `snedever` de snede in de verre grond en het verre water (farlod.js). Meten met `scripts/perf/fpslaad.mjs` (rapport: docs/kwaliteit-0.70/fase4/F4l/README.md).
 A profile taken on a busy machine starts with a huge first time delta (the wait since the profiler started): `selftime.mjs` and `categories.mjs` cap deltas at 5 ms (`--cap=`).
 
 ## Trailer mode
