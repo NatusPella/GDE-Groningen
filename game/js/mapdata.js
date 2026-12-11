@@ -586,7 +586,9 @@ export class GameMap {
   // `drivableOnly` restricts candidates to cat !== 'foot'/'cycle' (car spawns).
   // `streetLevel` skips the ring's raised/sunken roads (spawn points).
   nearestRoadPoint(x, y, searchRadius = 400, drivableOnly = false, streetLevel = false) {
-    let r = 30, best = null, bestDist2 = Infinity;
+    // F4k (#1460): the first ring is at most the search radius; with r = 30 a search under 30 m (the limo of M14 landing back on a road at 25 m,
+    // offstagerun.js; the hand-over at the city edge; a parking lane at 6 m) never ran and always gave null
+    let r = Math.min(30, Math.max(1, searchRadius)), best = null, bestDist2 = Infinity;
     while (!best && r <= searchRadius) {
       for (const road of this.roadsNear(x, y, r)) {
         if (drivableOnly && (road.cat === 'foot' || road.cat === 'cycle')) continue;
