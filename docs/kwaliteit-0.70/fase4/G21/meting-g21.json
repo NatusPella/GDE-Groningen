@@ -1,0 +1,721 @@
+{
+ "datum": "2026-12-11",
+ "opmerking": "niet exclusief (--slot): op dezelfde machine draaiden Electron-processen van andere agents; fps-getallen alleen indicatief",
+ "fpslaad_batch8": {
+  "varianten": [
+   {
+    "name": "na",
+    "dir": "<repo>/desktop/build/game",
+    "flags": ""
+   },
+   {
+    "name": "oud",
+    "dir": "<repo>/desktop/build/game",
+    "flags": "perfoff=opwarmrij"
+   }
+  ],
+  "rounds": 3,
+  "dur": 15000,
+  "summary": {
+   "ref": "na",
+   "byVar": {
+    "na": {
+     "runs": 3,
+     "bootMs": 37266,
+     "bootAll": [
+      36434,
+      41480,
+      37266
+     ],
+     "phases": {
+      "binnen": {
+       "n": 3,
+       "fps": 19.8,
+       "p5": 15,
+       "p1": 12,
+       "maxMs": 100.1,
+       "over50": 47,
+       "cpuAvg": 20.7,
+       "cpuP95": 29.5
+      }
+     }
+    },
+    "oud": {
+     "runs": 3,
+     "bootMs": 33989,
+     "bootAll": [
+      33402,
+      33989,
+      38654
+     ],
+     "phases": {
+      "binnen": {
+       "n": 3,
+       "fps": 20.2,
+       "p5": 12,
+       "p1": 6,
+       "maxMs": 333.4,
+       "over50": 47,
+       "cpuAvg": 29.1,
+       "cpuP95": 55
+      }
+     }
+    }
+   },
+   "paired": {
+    "oud": {
+     "boot": {
+      "n": 3,
+      "meanMs": 3045,
+      "seMs": 2563
+     },
+     "phases": {
+      "binnen": {
+       "n": 3,
+       "p5": {
+        "mean": 27.9,
+        "se": 2.9
+       },
+       "fps": {
+        "mean": 21.8,
+        "se": 17.8
+       },
+       "p1": {
+        "mean": 111.1,
+        "se": 11.1
+       },
+       "cpuAvg": {
+        "mean": 8.9,
+        "se": 2.6
+       }
+      }
+     }
+    }
+   }
+  },
+  "runs": [
+   {
+    "round": 0,
+    "variant": "na",
+    "bootMs": 36434,
+    "before": {
+     "electron": 3,
+     "cpu": 8,
+     "freeGB": 4
+    },
+    "binnen": {
+     "opwarmMs": 7193,
+     "opwarmRij": {
+      "queued": 3540,
+      "examined": 1938,
+      "duplicate": 1421,
+      "dead": 1617,
+      "revived": 14,
+      "drawn": 502,
+      "batches": 36,
+      "queue": 0,
+      "waiting": 0,
+      "batch": false,
+      "covered": 504
+     }
+    }
+   },
+   {
+    "round": 0,
+    "variant": "oud",
+    "bootMs": 33402,
+    "before": {
+     "electron": 3,
+     "cpu": 10,
+     "freeGB": 3.8
+    },
+    "binnen": {
+     "opwarmMs": 12003,
+     "opwarmRij": {
+      "queued": 3814,
+      "examined": 0,
+      "duplicate": 0,
+      "dead": 74,
+      "revived": 0,
+      "drawn": 904,
+      "batches": 51,
+      "queue": 2828,
+      "waiting": 0,
+      "batch": true,
+      "covered": 0
+     }
+    }
+   },
+   {
+    "round": 1,
+    "variant": "oud",
+    "bootMs": 33989,
+    "before": {
+     "electron": 3,
+     "cpu": 8,
+     "freeGB": 4.6
+    },
+    "binnen": {
+     "opwarmMs": 12228,
+     "opwarmRij": {
+      "queued": 4127,
+      "examined": 0,
+      "duplicate": 0,
+      "dead": 62,
+      "revived": 0,
+      "drawn": 1024,
+      "batches": 52,
+      "queue": 3033,
+      "waiting": 0,
+      "batch": true,
+      "covered": 0
+     }
+    }
+   },
+   {
+    "round": 1,
+    "variant": "na",
+    "bootMs": 41480,
+    "before": {
+     "electron": 3,
+     "cpu": 30,
+     "freeGB": 6
+    },
+    "binnen": {
+     "opwarmMs": 12040,
+     "opwarmRij": {
+      "queued": 3742,
+      "examined": 2091,
+      "duplicate": 1579,
+      "dead": 1654,
+      "revived": 15,
+      "drawn": 507,
+      "batches": 45,
+      "queue": 1,
+      "waiting": 1,
+      "batch": true,
+      "covered": 511
+     }
+    }
+   },
+   {
+    "round": 2,
+    "variant": "na",
+    "bootMs": 37266,
+    "before": {
+     "electron": 3,
+     "cpu": 10,
+     "freeGB": 3.5
+    },
+    "binnen": {
+     "opwarmMs": 12080,
+     "opwarmRij": {
+      "queued": 3737,
+      "examined": 2002,
+      "duplicate": 1486,
+      "dead": 1615,
+      "revived": 13,
+      "drawn": 503,
+      "batches": 41,
+      "queue": 125,
+      "waiting": 3,
+      "batch": true,
+      "covered": 515
+     }
+    }
+   },
+   {
+    "round": 2,
+    "variant": "oud",
+    "bootMs": 38654,
+    "before": {
+     "electron": 3,
+     "cpu": 28,
+     "freeGB": 4
+    },
+    "binnen": {
+     "opwarmMs": 12201,
+     "opwarmRij": {
+      "queued": 3909,
+      "examined": 0,
+      "duplicate": 0,
+      "dead": 192,
+      "revived": 0,
+      "drawn": 1073,
+      "batches": 52,
+      "queue": 2636,
+      "waiting": 0,
+      "batch": true,
+      "covered": 0
+     }
+    }
+   }
+  ]
+ },
+ "fpslaad_def": {
+  "varianten": [
+   {
+    "name": "na",
+    "dir": "<repo>/desktop/build/game",
+    "flags": ""
+   },
+   {
+    "name": "oud",
+    "dir": "<repo>/desktop/build/game",
+    "flags": "perfoff=opwarmrij"
+   }
+  ],
+  "rounds": 3,
+  "dur": 15000,
+  "summary": {
+   "ref": "na",
+   "byVar": {
+    "na": {
+     "runs": 3,
+     "bootMs": 37584,
+     "bootAll": [
+      43945,
+      31119,
+      37584
+     ],
+     "phases": {
+      "binnen": {
+       "n": 3,
+       "fps": 27.1,
+       "p5": 20,
+       "p1": 15,
+       "maxMs": 100,
+       "over50": 13,
+       "cpuAvg": 14.7,
+       "cpuP95": 22.4
+      }
+     }
+    },
+    "oud": {
+     "runs": 3,
+     "bootMs": 36346,
+     "bootAll": [
+      40037,
+      36346,
+      36252
+     ],
+     "phases": {
+      "binnen": {
+       "n": 3,
+       "fps": 25.3,
+       "p5": 15,
+       "p1": 10,
+       "maxMs": 216.6,
+       "over50": 24,
+       "cpuAvg": 24.1,
+       "cpuP95": 40.1
+      }
+     }
+    }
+   },
+   "paired": {
+    "oud": {
+     "boot": {
+      "n": 3,
+      "meanMs": 4,
+      "seMs": 2719
+     },
+     "phases": {
+      "binnen": {
+       "n": 3,
+       "p5": {
+        "mean": 11.1,
+        "se": 11.1
+       },
+       "fps": {
+        "mean": 7.8,
+        "se": 15.5
+       },
+       "p1": {
+        "mean": 52.8,
+        "se": 7.1
+       },
+       "cpuAvg": {
+        "mean": 8.9,
+        "se": 0.4
+       }
+      }
+     }
+    }
+   }
+  },
+  "runs": [
+   {
+    "round": 0,
+    "variant": "na",
+    "bootMs": 43945,
+    "before": {
+     "electron": 3,
+     "cpu": 37,
+     "freeGB": 3.3
+    },
+    "binnen": {
+     "opwarmMs": 0,
+     "opwarmRij": {
+      "queued": 3398,
+      "examined": 2675,
+      "duplicate": 2149,
+      "dead": 725,
+      "revived": 11,
+      "drawn": 524,
+      "batches": 32,
+      "queue": 0,
+      "waiting": 0,
+      "batch": false,
+      "covered": 525
+     }
+    }
+   },
+   {
+    "round": 0,
+    "variant": "oud",
+    "bootMs": 40037,
+    "before": {
+     "electron": 3,
+     "cpu": 11,
+     "freeGB": 3.6
+    },
+    "binnen": {
+     "opwarmMs": 12056,
+     "opwarmRij": {
+      "queued": 4062,
+      "examined": 0,
+      "duplicate": 0,
+      "dead": 68,
+      "revived": 0,
+      "drawn": 1017,
+      "batches": 52,
+      "queue": 2969,
+      "waiting": 0,
+      "batch": true,
+      "covered": 0
+     }
+    }
+   },
+   {
+    "round": 1,
+    "variant": "oud",
+    "bootMs": 36346,
+    "before": {
+     "electron": 3,
+     "cpu": 13,
+     "freeGB": 4.3
+    },
+    "binnen": {
+     "opwarmMs": 12226,
+     "opwarmRij": {
+      "queued": 3954,
+      "examined": 0,
+      "duplicate": 0,
+      "dead": 161,
+      "revived": 0,
+      "drawn": 1072,
+      "batches": 58,
+      "queue": 2713,
+      "waiting": 0,
+      "batch": true,
+      "covered": 0
+     }
+    }
+   },
+   {
+    "round": 1,
+    "variant": "na",
+    "bootMs": 31119,
+    "before": {
+     "electron": 3,
+     "cpu": 22,
+     "freeGB": 4.6
+    },
+    "binnen": {
+     "opwarmMs": 0,
+     "opwarmRij": {
+      "queued": 3234,
+      "examined": 2548,
+      "duplicate": 2026,
+      "dead": 687,
+      "revived": 10,
+      "drawn": 521,
+      "batches": 33,
+      "queue": 0,
+      "waiting": 0,
+      "batch": false,
+      "covered": 521
+     }
+    }
+   },
+   {
+    "round": 2,
+    "variant": "na",
+    "bootMs": 37584,
+    "before": {
+     "electron": 3,
+     "cpu": 60,
+     "freeGB": 5.1
+    },
+    "binnen": {
+     "opwarmMs": 0,
+     "opwarmRij": {
+      "queued": 3294,
+      "examined": 2453,
+      "duplicate": 1929,
+      "dead": 844,
+      "revived": 11,
+      "drawn": 521,
+      "batches": 32,
+      "queue": 0,
+      "waiting": 0,
+      "batch": false,
+      "covered": 521
+     }
+    }
+   },
+   {
+    "round": 2,
+    "variant": "oud",
+    "bootMs": 36252,
+    "before": {
+     "electron": 3,
+     "cpu": 15,
+     "freeGB": 4.2
+    },
+    "binnen": {
+     "opwarmMs": 12159,
+     "opwarmRij": {
+      "queued": 4007,
+      "examined": 0,
+      "duplicate": 0,
+      "dead": 76,
+      "revived": 0,
+      "drawn": 1038,
+      "batches": 54,
+      "queue": 2885,
+      "waiting": 0,
+      "batch": true,
+      "covered": 0
+     }
+    }
+   }
+  ]
+ },
+ "rondrit": [
+  {
+   "tag": "na2",
+   "bootMs": 41313,
+   "programsEnd": 484,
+   "draws": 1,
+   "late": [
+    "treinrit:Mesh"
+   ],
+   "proxyPrograms": 48,
+   "opwarmWaits": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "opwarmWaitSum": 0,
+   "rij": {
+    "queued": 13920,
+    "examined": 11905,
+    "duplicate": 11207,
+    "dead": 2017,
+    "revived": 16,
+    "drawn": 696,
+    "batches": 107,
+    "queueEnd": 0
+   }
+  },
+  {
+   "tag": "na3",
+   "bootMs": 34931,
+   "programsEnd": 488,
+   "draws": 1,
+   "late": [
+    "treinrit:Mesh"
+   ],
+   "proxyPrograms": 47,
+   "opwarmWaits": [
+    0,
+    0,
+    214,
+    0
+   ],
+   "opwarmWaitSum": 214,
+   "rij": {
+    "queued": 12966,
+    "examined": 10822,
+    "duplicate": 10112,
+    "dead": 2156,
+    "revived": 19,
+    "drawn": 698,
+    "batches": 113,
+    "queueEnd": 0
+   }
+  },
+  {
+   "tag": "nb1",
+   "bootMs": 47454,
+   "programsEnd": 486,
+   "draws": 1,
+   "late": [
+    "treinrit:Mesh"
+   ],
+   "proxyPrograms": 49,
+   "opwarmWaits": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "opwarmWaitSum": 0,
+   "rij": {
+    "queued": 13179,
+    "examined": 12262,
+    "duplicate": 11540,
+    "dead": 922,
+    "revived": 15,
+    "drawn": 715,
+    "batches": 111,
+    "queueEnd": 2
+   }
+  },
+  {
+   "tag": "nb2",
+   "bootMs": 75336,
+   "programsEnd": 495,
+   "draws": 0,
+   "late": [],
+   "proxyPrograms": 55,
+   "opwarmWaits": [
+    0,
+    213,
+    0,
+    0
+   ],
+   "opwarmWaitSum": 213,
+   "rij": {
+    "queued": 11142,
+    "examined": 9879,
+    "duplicate": 9158,
+    "dead": 1280,
+    "revived": 12,
+    "drawn": 704,
+    "batches": 108,
+    "queueEnd": 0
+   }
+  },
+  {
+   "tag": "nb3",
+   "bootMs": 45336,
+   "programsEnd": 488,
+   "draws": 0,
+   "late": [],
+   "proxyPrograms": 56,
+   "opwarmWaits": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "opwarmWaitSum": 0,
+   "rij": {
+    "queued": 10534,
+    "examined": 9017,
+    "duplicate": 8286,
+    "dead": 1541,
+    "revived": 13,
+    "drawn": 707,
+    "batches": 112,
+    "queueEnd": 0
+   }
+  },
+  {
+   "tag": "voor1",
+   "bootMs": 37491,
+   "programsEnd": 483,
+   "draws": 1,
+   "late": [
+    "stad-nacht-auto:lod:train:wagen-wink-car-1#1:1"
+   ],
+   "proxyPrograms": 48,
+   "opwarmWaits": [
+    12161,
+    12151,
+    12036,
+    10605
+   ],
+   "opwarmWaitSum": 46953,
+   "rij": {
+    "queued": 13676,
+    "examined": 0,
+    "duplicate": 0,
+    "dead": 8103,
+    "revived": 0,
+    "drawn": 5562,
+    "batches": 587,
+    "queueEnd": 7
+   }
+  },
+  {
+   "tag": "voor2",
+   "bootMs": 34798,
+   "programsEnd": 483,
+   "draws": 1,
+   "late": [
+    "treinrit:Mesh"
+   ],
+   "proxyPrograms": 46,
+   "opwarmWaits": [
+    9869,
+    12064,
+    12124,
+    12026
+   ],
+   "opwarmWaitSum": 46083,
+   "rij": {
+    "queued": 13687,
+    "examined": 0,
+    "duplicate": 0,
+    "dead": 8145,
+    "revived": 0,
+    "drawn": 5511,
+    "batches": 564,
+    "queueEnd": 23
+   }
+  },
+  {
+   "tag": "voor3",
+   "bootMs": 38151,
+   "programsEnd": 491,
+   "draws": 2,
+   "late": [
+    "stad-nacht-auto:lod:train:wagen-wink-car-1#1:1",
+    "platteland-nacht:Mesh"
+   ],
+   "proxyPrograms": 46,
+   "opwarmWaits": [
+    13001,
+    12097,
+    10615,
+    12040
+   ],
+   "opwarmWaitSum": 47753,
+   "rij": {
+    "queued": 13611,
+    "examined": 0,
+    "duplicate": 0,
+    "dead": 8089,
+    "revived": 0,
+    "drawn": 5513,
+    "batches": 582,
+    "queueEnd": 8
+   }
+  }
+ ]
+}

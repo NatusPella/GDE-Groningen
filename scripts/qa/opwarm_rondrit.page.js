@@ -255,9 +255,11 @@ if (CFG.fase !== 'kort') {
   await step('ronde2-nacht-auto', async () => { await setClock(23.5); return drive(CITY[5][0], CITY[5][1], 8); });
 }
 clearInterval(freeze); clearInterval(skipper); releaseAll();
+// G21 (#1460): de tellers van de opwarmrij (bekeken, dubbel, dood, terug, getekend) en de rij aan het eind
+let opwarmRij = null; try { opwarmRij = PW.prewarmStats ? PW.prewarmStats(true) : null; } catch (e) { /* oudere build */ }
 const byObj = {};
 for (const l of late) { const k = `${l.obj} | ${l.mat} | ${l.par}`; byObj[k] = (byObj[k] || 0) + 1; }
 return JSON.stringify({
   bootMs, marks, programsAtStart: at0, programsEnd: r.info.programs.length, watch: window.__programWatch ? window.__programWatch.stats() : null,
-  counts, steps: log, draws: late.length, byObj, late, errs,
+  counts, steps: log, draws: late.length, byObj, late, errs, opwarmRij,
 });

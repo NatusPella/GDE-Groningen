@@ -43,6 +43,27 @@ let prewarmCursor = 0;
 let prewarmBatch = null;
 let prewarmCam = null;
 
+// G21 (#1460): the queue holds a stand-in per material (m.id), but many materials share one program (a clone per car, per
+// building, per pool copy): after the load screen the queue grew to 2500-3800 stand-ins, eight per batch of at least half a
+// second, and never ran empty (prewarmQueued() stayed true; whatever waited on it waited out its time-out). Now each stand-in
+// is first looked up on its own: a compile of one object against a scene of just the lights, a cache hit for a known program
+// (only the parameters, no link). A stand-in whose program and mesh layout are covered already (drawn, in the running batch
+// or waiting in the queue) is dropped; only the new ones go into a batch. ?perfoff=opwarmrij = the old behaviour (every stand-in in a batch).
+const PREWARM_EXAMINE = 48; // stand-ins looked up per frame at most
+const PREWARM_EXAMINE_MS = 1.5; // and for this long at most (after the first eight)
+const PREWARM_LIGHTS_MS = 500; // the light list for the lookups is refreshed this often
+// The links were started by the lookups (at most two new programs per frame), so a batch is only a draw of what is mostly linked
+// already: after the load screen three times the old batch of 8, and the first completion query after one poll instead of two.
+const PREWARM_WAITING = 4; // looked-up stand-ins waiting in the queue, in batches
+const dedupeBatchSize = () => { const n = prewarmBatchSize(); return n >= PREWARM_BATCH_BOOT ? n : 3 * n; };
+const prewarmCovered = new Set(); // `${program.id}|${kind}`: drawn, in the running batch, or looked up and waiting in the queue
+const prewarmDrawn = new WeakSet(); // programs a batch has drawn (linked for sure: no completion query for them)
+const prewarmCount = { queued: 0, examined: 0, duplicate: 0, dead: 0, revived: 0, drawn: 0, batches: 0 };
+let prewarmLights = null, prewarmLightsAt = -1e9;
+let prewarmWaiting = 0; // looked-up stand-ins in the queue (examinePrewarm), not yet in a batch
+let prewarmUnknown = 0;
+const dedupeOn = () => !perfOff('opwarmrij');
+
 function prewarmKind(o) {
   const g = o.geometry;
   let k = g.userData._pwKind;
@@ -68,6 +89,32 @@ function watchPrewarmSource(res) {
   res.addEventListener('dispose', onPrewarmSourceDispose);
 }
 const prewarmProxyDead = (p) => prewarmDisposed.has(p.geometry) || prewarmDisposed.has(p.material);
+
+// G21 (#1460): a pool (multidraw3d.js DrawPool) replaces its geometry when it grows (rebuildGeometry disposes the old one), and
+// its stand-in then counted as dead and never came back (the scan skips an object whose material it saw already): the pool's
+// program was not warmed. A stand-in whose source still draws the same material with the same mesh layout takes over the
+// source's current geometry (and the pool's matrices texture) instead. A source that is gone (a despawned car) stays dead.
+function reviveProxy(p) {
+  const o = p.userData.src;
+  if (!dedupeOn()) return !prewarmProxyDead(p);
+  if (o && o.isBatchedMesh && p.isBatchedMesh && o._matricesTexture && o._matricesTexture !== p._matricesTexture) p._matricesTexture = o._matricesTexture;
+  if (!prewarmProxyDead(p)) return true;
+  if (!o || !o.geometry || prewarmDisposed.has(p.material) || o.geometry === p.geometry || prewarmDisposed.has(o.geometry)) return false;
+  const mats = Array.isArray(o.material) ? o.material : [o.material];
+  if (!mats.some((m) => m && !prewarmDisposed.has(m))) return false;
+  if (!p.userData.depth && !mats.includes(p.material)) return false;
+  if (prewarmKind(o) !== p.userData.kind) return false;
+  p.geometry = o.geometry;
+  watchPrewarmSource(o.geometry);
+  prewarmCount.revived++;
+  return true;
+}
+
+// a stand-in that is not drawn: free what it owns (as drawPrewarmBatch does after the draw)
+function releaseProxy(p) {
+  if (p.isSkinnedMesh && p.skeleton) p.skeleton.dispose();
+  else if (p.isInstancedMesh) p.dispose();
+}
 
 function makePrewarmProxy(o, m) {
   const g = o.geometry;
@@ -98,6 +145,9 @@ function makePrewarmProxy(o, m) {
   proxy.receiveShadow = o.receiveShadow;
   proxy.frustumCulled = false;
   proxy.layers.set(PREWARM_LAYER);
+  // G21: the source (to take over a pool's new geometry, reviveProxy) and the mesh layout (part of the dedupe key)
+  proxy.userData.src = o;
+  proxy.userData.kind = prewarmKind(o);
   return proxy;
 }
 
@@ -130,6 +180,7 @@ function queuePrewarm(o, variant) {
       done.add(key);
       prewarmQueue.push({ proxy: makePrewarmProxy(o, m), variant });
       prewarmFound++;
+      prewarmCount.queued++;
     }
     // no depth programs while the preset has shadows off ('laag'): compiling
     // them only competes with the ones that will be drawn
@@ -143,6 +194,7 @@ function queuePrewarm(o, variant) {
         prewarmed[v].add(dkey);
         prewarmQueue.push({ proxy: depthProxy(makePrewarmProxy(o, dm)), variant: v });
         prewarmFound++;
+        prewarmCount.queued++;
       }
     }
   }
@@ -196,33 +248,135 @@ function prewarmCamera() {
   return prewarmCam;
 }
 
-function startPrewarmBatch() {
-  const variant = prewarmQueue[0].variant;
-  const depth = !!prewarmQueue[0].proxy.userData.depth;
-  const items = [];
-  for (let i = 0; i < prewarmQueue.length && items.length < prewarmBatchSize();) {
-    if (prewarmQueue[i].variant !== variant || !!prewarmQueue[i].proxy.userData.depth !== depth) { i++; continue; }
-    const { proxy } = prewarmQueue.splice(i, 1)[0];
-    if (!prewarmProxyDead(proxy)) items.push(proxy);
+// G21: the scene the lookups compile against: just the lights, the fog and the environment (the program depends on nothing
+// else of the scene). renderer.compile walks the whole target for its lights, ~9000 nodes, once per call; this list is
+// collected the way render() sees the lights (a hidden group hides its lights) and refreshed every PREWARM_LIGHTS_MS. A
+// light's own visible flag is read at compile time: that is how withLightRig switches the night rig.
+function collectLights(o, out) {
+  if (o.isLight) { o.layers.enable(PREWARM_LAYER); out.push(o); }
+  if (o.visible === false || o === prewarmRoot) return;
+  const kids = o.children;
+  for (let i = 0; i < kids.length; i++) collectLights(kids[i], out);
+}
+function prewarmLightScene() {
+  const now = performance.now();
+  if (!prewarmLights) { prewarmLights = new THREE.Scene(); prewarmLights.matrixAutoUpdate = false; prewarmLights.children = []; }
+  if (now - prewarmLightsAt > PREWARM_LIGHTS_MS) {
+    prewarmLightsAt = now;
+    const out = [];
+    const kids = host.scene.children;
+    for (let i = 0; i < kids.length; i++) collectLights(kids[i], out);
+    prewarmLights.children = out; // not add(): the lights stay where they are
   }
-  if (!items.length) return;
-  for (const p of items) prewarmRoot.add(p);
-  const camera = prewarmCamera();
+  prewarmLights.fog = host.scene.fog; // withoutFog has already run for a depth batch
+  prewarmLights.environment = host.scene.environment;
+  return prewarmLights;
+}
+
+// The program one stand-in gets (renderer.compile of just this stand-in): a known program is a cache hit, a new one starts
+// its link in the background (KHR_parallel_shader_compile), as in a batch.
+// (its own root: prewarmRoot holds the running batch)
+const prewarmLookRoot = new THREE.Group();
+function programOf(p, camera) {
+  prewarmLookRoot.add(p);
+  try { host.renderer.compile(prewarmLookRoot, camera, prewarmLightScene()); } finally { prewarmLookRoot.remove(p); }
+  const props = host.renderer.properties.get(p.material);
+  return props && props.currentProgram ? props.currentProgram : null;
+}
+
+// With the render target and the light rig / fog of a group (variant, depth) set, as for a compile of that group.
+function inGroup(variant, depth, fn) {
   // program keys depend on the target (tone mapping / output colour space
   // are only applied to the screen), so compile for the scene target
   const prevTarget = host.renderer.getRenderTarget();
   host.renderer.setRenderTarget(host.postfx.sceneTarget);
   try {
-    withLightRig(variant, () => withoutFog(depth, () => host.renderer.compile(prewarmRoot, camera, host.scene)));
+    return withLightRig(variant, () => withoutFog(depth, fn));
   } finally {
     host.renderer.setRenderTarget(prevTarget);
   }
+}
+const sameGroup = (q, variant, depth) => q.variant === variant && !!q.proxy.userData.depth === depth;
+
+// G21: look up the program of the stand-ins not looked up yet, of one group per frame (that of the first one), within a budget.
+// A stand-in whose program and layout are covered (drawn, waiting in the queue, or in the running batch) is dropped. This also
+// runs while a batch waits for its link, so duplicates never pile up behind it. New programs start their link here: at most a
+// per frame after the load screen (perf-r3: many new programs in one frame stall the GPU process; one in a frame in which the
+// game made programs itself), and at most PREWARM_WAITING batches of looked-up stand-ins wait in the queue.
+function examinePrewarm() {
+  let head = null;
+  for (let i = 0; i < prewarmQueue.length; i++) if (!prewarmQueue[i].proxy.userData.pwKey) { head = prewarmQueue[i]; break; }
+  if (!head) return;
+  const size = dedupeBatchSize();
+  if (prewarmWaiting >= PREWARM_WAITING * size) return;
+  const variant = head.variant, depth = !!head.proxy.userData.depth;
+  const camera = prewarmCamera();
+  const progs = host.renderer.info && host.renderer.info.programs;
+  const n0 = progs ? progs.length : 0;
+  const newCap = size >= PREWARM_BATCH_BOOT ? size : host.gpuBusy() ? 1 : 2;
+  inGroup(variant, depth, () => {
+    const t0 = performance.now();
+    let looked = 0;
+    for (let i = prewarmQueue.indexOf(head); i < prewarmQueue.length;) {
+      const q = prewarmQueue[i];
+      if (q.proxy.userData.pwKey || !sameGroup(q, variant, depth)) { i++; continue; }
+      if (looked >= PREWARM_EXAMINE || (looked >= 8 && performance.now() - t0 > PREWARM_EXAMINE_MS)) break;
+      if (prewarmWaiting >= PREWARM_WAITING * size || (progs && progs.length - n0 >= newCap)) break;
+      const { proxy } = q;
+      if (!reviveProxy(proxy)) { prewarmQueue.splice(i, 1); prewarmCount.dead++; releaseProxy(proxy); continue; }
+      looked++;
+      prewarmCount.examined++;
+      const prog = programOf(proxy, camera);
+      // no program to go by (a renderer that does not tell): never a duplicate
+      const key = prog ? prog.id + '|' + proxy.userData.kind : 'x' + (++prewarmUnknown);
+      if (prewarmCovered.has(key)) { prewarmQueue.splice(i, 1); prewarmCount.duplicate++; releaseProxy(proxy); continue; }
+      prewarmCovered.add(key);
+      proxy.userData.pwKey = key;
+      prewarmWaiting++;
+      i++;
+    }
+  });
+}
+
+function startPrewarmBatch() {
+  const dedupe = dedupeOn();
+  let head = prewarmQueue[0];
+  if (dedupe) { head = null; for (let i = 0; i < prewarmQueue.length; i++) if (prewarmQueue[i].proxy.userData.pwKey) { head = prewarmQueue[i]; break; } }
+  if (!head) return;
+  const variant = head.variant;
+  const depth = !!head.proxy.userData.depth;
+  const items = [];
+  const size = dedupe ? dedupeBatchSize() : prewarmBatchSize();
+  inGroup(variant, depth, () => {
+    for (let i = 0; i < prewarmQueue.length && items.length < size;) {
+      const q = prewarmQueue[i];
+      if (!sameGroup(q, variant, depth) || (dedupe && !q.proxy.userData.pwKey)) { i++; continue; }
+      const { proxy } = prewarmQueue.splice(i, 1)[0];
+      if (proxy.userData.pwKey) prewarmWaiting--;
+      if (!reviveProxy(proxy)) {
+        prewarmCount.dead++;
+        releaseProxy(proxy);
+        // its duplicates are gone already: the program counts as not covered again, for whatever brings it next
+        if (dedupe) prewarmCovered.delete(proxy.userData.pwKey);
+        continue;
+      }
+      items.push(proxy);
+    }
+    if (!items.length) return;
+    for (const p of items) prewarmRoot.add(p);
+    // (looked up already: the programs are compiled, examinePrewarm)
+    if (!dedupe) host.renderer.compile(prewarmRoot, prewarmCamera(), host.scene);
+  });
+  if (!items.length) return;
   const programs = new Set();
   for (const p of items) {
     const props = host.renderer.properties.get(p.material);
-    if (props.programs) for (const pr of props.programs.values()) programs.add(pr);
+    if (props.programs) for (const pr of props.programs.values()) if (!dedupe || !prewarmDrawn.has(pr)) programs.add(pr);
   }
-  prewarmBatch = { variant, depth, catalog: items.some((p) => p.userData.catalog), programs, since: performance.now(), nextCheck: performance.now() + 2 * PREWARM_POLL_MS };
+  // nothing left to link (every program was drawn before; only a new mesh layout): draw in the next frame
+  const now = performance.now();
+  prewarmBatch = { variant, depth, catalog: items.some((p) => p.userData.catalog), programs, since: now, nextCheck: !dedupe ? now + 2 * PREWARM_POLL_MS : programs.size ? now + PREWARM_POLL_MS : now };
+  prewarmCount.batches++;
 }
 
 function drawPrewarmBatch() {
@@ -230,7 +384,7 @@ function drawPrewarmBatch() {
   const target = host.postfx.sceneTarget;
   const prevTarget = host.renderer.getRenderTarget();
   const autoShadow = host.renderer.shadowMap.autoUpdate;
-  for (const p of [...prewarmRoot.children]) if (prewarmProxyDead(p)) prewarmRoot.remove(p);
+  for (const p of [...prewarmRoot.children]) if (!reviveProxy(p)) { prewarmRoot.remove(p); prewarmCount.dead++; releaseProxy(p); }
   host.scene.add(prewarmRoot);
   host.renderer.shadowMap.autoUpdate = false;
   host.renderer.setRenderTarget(target);
@@ -243,6 +397,9 @@ function drawPrewarmBatch() {
     host.renderer.shadowMap.autoUpdate = autoShadow;
     host.scene.remove(prewarmRoot);
     for (const p of prewarmRoot.children) {
+      const props = host.renderer.properties.get(p.material);
+      if (props && props.currentProgram) prewarmDrawn.add(props.currentProgram);
+      prewarmCount.drawn++;
       if (p.isSkinnedMesh) p.skeleton.dispose();
       else if (p.isInstancedMesh) p.dispose();
     }
@@ -261,7 +418,9 @@ function queueCatalog(variant) {
     proxy.layers.set(PREWARM_LAYER);
     proxy.userData.catalog = true;
     proxy.userData.depth = true; // de vaste lijst is schaduwdiepte: zonder mist, zoals de schaduwpas (withoutFog)
+    if (proxy.geometry && proxy.userData.kind === undefined) proxy.userData.kind = prewarmKind(proxy);
     prewarmQueue.push({ proxy, variant });
+    prewarmCount.queued++;
   }
 }
 
@@ -279,6 +438,7 @@ export function prewarmLightVariants() {
     const o = kids[prewarmCursor++];
     if (o !== prewarmRoot) scanForPrewarm(o, variant);
   }
+  if (dedupeOn()) examinePrewarm();
   if (prewarmBatch) {
     // A completion query is a synchronous round trip to the GPU process that
     // waits out its backlog (later ones in the same task are cheap), so ask
@@ -292,7 +452,7 @@ export function prewarmLightVariants() {
       // achterstand afwacht. Niet vragen in een beeld waarin het spel net nieuwe programma's liet compileren (dan is die achterstand
       // het grootst) of terwijl de compilewachtrij nog loopt; en via de gedeelde, gedoseerde vraag van scene3d.js (programLinked,
       // COMPLETION_STATUS, hoogstens één rondgang per 25 ms voor alles).
-      if (host.gpuBusy() && (B.skips = (B.skips || 0) + 1) <= 4) return; // hoogstens 4 keer (1 s) overslaan: de bootwacht hangt aan deze batch
+      if (B.programs.size && host.gpuBusy() && (B.skips = (B.skips || 0) + 1) <= 4) return; // hoogstens 4 keer (1 s) overslaan: de bootwacht hangt aan deze batch
       for (const p of B.programs) {
         if (!(host.linked ? host.linked(p) : p.isReady())) return;
         B.programs.delete(p);
@@ -307,3 +467,16 @@ export function prewarmLightVariants() {
 
 // Wat er nog te warmen valt: een wachtrij of een lopende batch (voor prewarmBusy en de opruimstap in scene3d.js).
 export const prewarmQueued = () => !!(prewarmQueue.length || prewarmBatch);
+
+// G21 (#1460): tellers voor de metingen (rondrit, fpslaad) en de tests: hoeveel stand-ins erbij kwamen, bekeken, als dubbel of dood
+// vervielen, terugkwamen (pool met nieuwe geometrie) en getekend werden; plus de rij nu en (detail) de grootste materiaalsoorten erin.
+export function prewarmStats(detail = false) {
+  const s = { ...prewarmCount, queue: prewarmQueue.length, waiting: prewarmWaiting, batch: !!prewarmBatch, covered: prewarmCovered.size };
+  if (detail) {
+    const by = {};
+    for (const q of prewarmQueue) { const m = q.proxy.material; const k = (q.proxy.userData.depth ? 'D:' : '') + (m ? m.type + (m.name ? ':' + m.name : '') : '?'); by[k] = (by[k] || 0) + 1; }
+    s.byMaterial = Object.fromEntries(Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 12));
+    s.materials = new Set(prewarmQueue.map((q) => q.proxy.material)).size;
+  }
+  return s;
+}
