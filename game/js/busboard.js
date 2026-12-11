@@ -30,7 +30,7 @@ export function placeOf(name, fallback = '') {
 
 // LED-tekst: hoofdletters, zonder accenten, op de breedte van het bord
 export function ledText(s, cols = BOARD_COLS) {
-  const t = String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 .\-/']/g, '').replace(/\s+/g, ' ').trim();
+  const t = String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 .\-/'+]/g, '').replace(/\s+/g, ' ').trim();
   return t.length > cols ? t.slice(0, cols - 1).trimEnd() + '.' : t;
 }
 

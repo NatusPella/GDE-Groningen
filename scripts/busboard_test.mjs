@@ -17,7 +17,7 @@ assert.notStrictEqual(f.key, b.key);
   const stad = prepareLine({ ...raw, ref: '10', from: 'Groningen, Hoofdstation', to: 'Groningen, P+R Hoogkerk A7' });
   assert.strictEqual(stopPartOf('Groningen, P+R Hoogkerk A7'), 'P+R Hoogkerk A7');
   assert.strictEqual(stopPartOf('Winsum'), '');
-  assert.strictEqual(boardText(stad, 1).dest, ledText('P+R Hoogkerk A7'));
+  assert.strictEqual(boardText(stad, 1).dest, 'P+R HOOGKERK A7');
   assert.strictEqual(boardText(stad, -1).dest, 'HOOFDSTATION');
   assert.deepStrictEqual([f.dest, b.dest], ['WINSUM', 'GRONINGEN'], 'een streeklijn houdt de plaats');
 }

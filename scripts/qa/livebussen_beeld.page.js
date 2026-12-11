@@ -31,15 +31,27 @@ let cam = null;
 const origRender = S3.renderer.render.bind(S3.renderer);
 S3.renderer.render = (sc, c) => {
   const k = cam && c === S3.cam ? cam() : null;
+  if (cam) out.camRenders = (out.camRenders || 0) + (k ? 1 : 0);
   if (k) { c.position.set(k.position.x, k.position.z, k.position.y); c.lookAt(k.lookAt.x, k.lookAt.z, k.lookAt.y); c.near = 0.1; c.fov = k.fov || 55; c.updateProjectionMatrix(); c.updateMatrixWorld(true); }
   origRender(sc, c);
 };
 w.cinematicHidePlayers = true;
 // vanaf de stoep schuin voor de bus, op ooghoogte van een bovenverdieping: het bord en de weg in beeld
-const busCam = (v) => () => {
-  if (!v || v.wrecked) return null;
-  const a = v.angle, gz = v.z || (map.groundHeightAt ? map.groundHeightAt(v.x, v.y, 0) || 0 : 0);
-  return { position: { x: v.x + Math.cos(a) * 19 + Math.cos(a + Math.PI / 2) * 6, y: v.y + Math.sin(a) * 19 + Math.sin(a + Math.PI / 2) * 6, z: gz + 4.5 }, lookAt: { x: v.x, y: v.y, z: gz + 2 }, fov: 50 };
+// in een smalle straat staat de camera anders in een gevel: kies de eerste plek (afstand, opzij) buiten elk gebouw, met een vrije lijn naar de bus
+const inGebouw = (x, y) => map.buildingsNear(x, y, 1).some((b) => { const pts = b.pts || b.poly || b.outline; return pts && pts.length > 2 && pip(pts, x, y); });
+const vrij = (x0, y0, x1, y1) => { for (let t = 0; t <= 1; t += 0.1) if (inGebouw(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false; return true; };
+const busCam = (v) => {
+  let keuze = null;
+  for (const [d, o] of [[19, 6], [19, -6], [16, 3], [16, -3], [24, 2], [24, -2], [12, 0], [30, 0]]) {
+    const a = v.angle, x = v.x + Math.cos(a) * d + Math.cos(a + Math.PI / 2) * o, y = v.y + Math.sin(a) * d + Math.sin(a + Math.PI / 2) * o;
+    if (!inGebouw(x, y) && vrij(x, y, v.x, v.y)) { keuze = [d, o]; break; }
+  }
+  const [d, o] = keuze || [19, 0];
+  return () => {
+    if (!v || v.wrecked) return null;
+    const a = v.angle, gz = v.z || (map.groundHeightAt ? map.groundHeightAt(v.x, v.y, 0) || 0 : 0);
+    return { position: { x: v.x + Math.cos(a) * d + Math.cos(a + Math.PI / 2) * o, y: v.y + Math.sin(a) * d + Math.sin(a + Math.PI / 2) * o, z: gz + 4 }, lookAt: { x: v.x, y: v.y, z: gz + 2 }, fov: 55 };
+  };
 };
 const out = { modus: CFG.modus, start: Date.now(), shots: [], fouten: [] };
 const teleport = (x, y, a = null) => {
@@ -102,7 +114,9 @@ if (CFG.modus === 'opname' || CFG.modus === 'echt') {
     // de bus een paar seconden laten rijden en volgen: geen sprong
     let vorige = { x: v.x, y: v.y }, maxStap = 0;
     for (let k = 0; k < 20; k++) { await sleep(150); maxStap = Math.max(maxStap, Math.hypot(v.x - vorige.x, v.y - vorige.y)); vorige = { x: v.x, y: v.y }; }
-    // de camera schuin voor de bus (het bord); de speler blijft achter de bus
+    // de speler op de weg 30 m voor de bus, met het gezicht naar de bus (de volgcamera heeft hem dan in beeld), plus een eigen camera
+    // schuin voor de bus (het bord)
+    teleport(v.x + Math.cos(v.angle) * 30, v.y + Math.sin(v.angle) * 30, v.angle + Math.PI);
     cam = busCam(v);
     await sleep(CFG.settle || 2500);
     const bord = BB.busLineOf(v) ? BB.boardText(BB.busLineOf(v).line, BB.busLineOf(v).dir) : null;
@@ -130,6 +144,7 @@ if (CFG.modus === 'opname' || CFG.modus === 'echt') {
     let v = null;
     for (let k = 0; k < 40 && !v; k++) { await sleep(500); v = w.vehicles.filter((q) => q.isBus && q.busRun && !q.wrecked).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; }
     if (!v) { out.fouten.push(`plek ${i + 1}: geen bus`); continue; }
+    teleport(v.x + Math.cos(v.angle) * 30, v.y + Math.sin(v.angle) * 30, v.angle + Math.PI);
     cam = busCam(v);
     await sleep(CFG.settle || 2500);
     const bord = BB.busLineOf(v) ? BB.boardText(BB.busLineOf(v).line, BB.busLineOf(v).dir) : null;
