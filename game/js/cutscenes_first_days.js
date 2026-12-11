@@ -109,6 +109,8 @@ S['h2x-stempel'] = {
 
 // --- h2x-duif: voor het portiek, Veldkamp met zijn duif, Sander die op zijn scooter filmt ---
 S['h2x-duif'] = {
+  // CS-R04: dichter op de spreker (34 naar 30 graden), zodat de ondertitel niet over een kwart van hem ligt
+  shotFix: [{ t: 'L2', shot: 'ots', from: 'tessa', target: 'veldkamp', dist: 1.7, side: -0.55, fov: 30 }],
   noEnd: true,
   place: { at: FLAT_AT, facing: FLAT_FACING }, // zelfde plek als h2-scooters
   coverage: 'ots',

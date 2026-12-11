@@ -266,12 +266,15 @@ const ACT_VERHUISDAG = {
   shots: [
     // who and where: the street, the Escapade with the mattress on the roof
     { t: 0, shot: 'dolly', from: [-6, -9, 7], to: [-1, -6.5, 2.4], look: 'escapade@1.2', fov: 44, offscreen: 'voice-over: Tammo praat vanuit de lift terwijl het kraanshot de straat toont' },
-    { t: 'L0+0.4', shot: 'follow', target: 'tammo', dist: 3.0, side: 0.9, h: 1.6, fov: 42 },
+    // CS-C13: Tammo komt met de koffer op de camera af en praat van voren (de follow-camera liep achter hem en zag zijn achterhoofd)
+    { t: 'L0+0.4', shot: 'dolly', from: [4.0, -2.6, 1.6], to: [5.0, -1.6, 1.6], look: 'tammo@1.3', fov: 40 },
     { t: 'L1', shot: 'cut', at: [3.4, -3.8, 1.5], look: 'mid:tammo,tessa@1.3', fov: 42 },
-    { t: 'L2', shot: 'dolly', from: [4.5, -0.2, 1.7], to: [5.8, 1.2, 1.35], look: 'tessa@1.2', fov: 30 },
+    // CS-C12: Tessa van rechtsvoor, zodat de Escapade niet als muur achter haar staat (van [4.5, -0.2] vulde hij 75% van het kader)
+    { t: 'L2', shot: 'dolly', from: [7.2, -0.9, 1.6], to: [6.9, -0.4, 1.4], look: 'tessa@1.2', fov: 30 },
     // releasecheck 28-11: Tessa's regel is langer geworden (11,8 s); een stilstaand shot mag niet langer dan de grens, dus een trage dolly
-    { t: 'L2+3.5', shot: 'dolly', from: [5.0, 0.4, 1.5], to: [5.4, 0.9, 1.45], look: 'tessa@1.3', fov: 36 },
-    { t: 'L3', shot: 'cut', at: [7.2, -2.8, 1.5], look: 'tammo@1.2', fov: 26 },
+    { t: 'L2+3.5', shot: 'dolly', from: [7.6, 0.2, 1.5], to: [7.5, 0.5, 1.45], look: 'tessa@1.3', fov: 36 },
+    // CS-C13: van voren, aan dezelfde kant van de as (op [7.2, -2.8] stond Tammo er 116 graden van af gedraaid)
+    { t: 'L3', shot: 'cut', at: [7.4, -0.2, 1.5], look: 'tammo@1.2', fov: 26 },
     { t: 'L4', shot: 'cut', at: [3.9, 3.6, 1.5], look: 'tessa@1.2', fov: 28 },
     // tijdens L5 blijft de camera bij Tessa (L4: dezelfde plek); pas na haar regel de Escapade die wegrijdt
     { t: 'L5', shot: 'cut', at: [3.9, 3.6, 1.5], look: 'tessa@1.2', fov: 30 },
@@ -440,6 +443,8 @@ const FLAT_VARIANTS = {
     shotFix: [
       { t: 'L5', shot: 'dolly', from: [0.32, -0.75, 1.5], to: [0.98, -0.49, 1.5], look: 'speaker', fov: 32 },
       { t: 'L9', shot: 'dolly', from: [-0.15, -1.66, 1.5], to: [0.32, -1.13, 1.5], look: 'speaker', fov: 32 },
+      // CS-C13: Tessa loopt op L3 door de kamer en praat naar Tammo; de camera hoog achter hem, op de as (geen assprong), zodat we haar van voren zien
+      { t: 'L3', shot: 'cut', at: [1.85, 2.1, 2.05], look: 'speaker', fov: 34 },
     ],
   },
 };

@@ -6,6 +6,7 @@ import { compileScene } from '../game/js/cutscript.js';
 import { propFoot } from '../game/js/cutscenemodels.js';
 import { lintUnit, kaderVulling, kaderVan, REGIE_DREMPELS } from './lib/cutscene_lint.mjs';
 import { regieTelling, vergelijkBaseline, REGIE_REGELS } from './cutscene_lint.mjs';
+import { gestureForText, missionScene } from '../game/js/cutscenes_akte1.js';
 
 let n = 0, fails = 0;
 const ok = (c, naam, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${naam}${info ? ` (${info})` : ''}`); } };
@@ -87,6 +88,18 @@ ok(vergelijkBaseline(t, { 'CS-C13': { X: 1 } }).stijging.length === 1, 'boven de
 ok(vergelijkBaseline(t, { 'CS-C13': { X: 3 } }).daling.length === 1, 'onder de baseline mag (en kan vastgezet worden)');
 ok(vergelijkBaseline({ 'CS-C12': { Y: 1 } }, {}).stijging.length === 1, 'een nieuwe cutscene met een vondst is een stijging');
 ok(REGIE_REGELS.includes('CS-C06') && REGIE_REGELS.includes('CS-V05'), 'de bestaande as- en kijkregel vallen onder de baseline');
+
+// --- CS-V04 (G6, #1460): wie zelf "Nee" zegt, knikt niet (en schudt geen nee bij "Ja"); de beat en het automatische gebaar volgen de tekst
+ok(gestureForText('nod', 'Nee. Maar je mag het geloven.') === 'shake', 'knikken bij een eigen "Nee" wordt hoofdschudden');
+ok(gestureForText('nod', 'Niet breken.') === 'shake' && gestureForText('nod', 'Nooit in de plantenbak.') === 'shake', 'ook bij "Niet" en "Nooit"');
+ok(gestureForText('shake', 'Ja, natuurlijk.') === 'nod', 'hoofdschudden bij een eigen "Ja" wordt knikken');
+ok(gestureForText('nod', 'Nietig is het niet.') === 'nod' && gestureForText('point', 'Nee.') === 'point', 'een ander woord of een ander gebaar blijft');
+{
+  const lines = [{ speaker: 'Anita', text: 'Doe jij het?', at: 0.5, dur: 2 }, { speaker: 'Tammo', text: 'Nee. Morgen.', at: 2.8, dur: 2 }];
+  const def = missionScene(null, lines, { spec: { cast: {}, props: {}, beats: [{ on: 'Nee. Morgen', actor: 'tammo', anim: 'nod' }], shots: [] } });
+  const knik = def.cues.filter((c) => c.actor === 'tammo' && c.t === 'L1' && c.anim === 'nod');
+  ok(def && knik.length === 0, 'missionScene: de knik-beat van de spreker op zijn eigen "Nee" is een hoofdschudden', JSON.stringify(def && def.cues.filter((c) => c.actor === 'tammo')));
+}
 
 console.log(fails ? `cutscene_regieregels_test: ${fails} van ${n} FOUT` : `cutscene_regieregels_test: ${n} controles ok`);
 process.exit(fails ? 1 : 0);

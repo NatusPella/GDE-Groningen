@@ -54,7 +54,8 @@ S.F2 = {
   // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
   shotFix: [
     { t: 'L2', shot: 'dolly', from: [4.1, 1.46, 1.5], to: [4.26, 0.19, 1.55], look: 'speaker', fov: 34 },
-    { t: 'L8+0.2', shot: 'dolly', from: [4.8, -2.6, 1.5], to: [3.6, -2, 1.55], look: 'mid:tammo,tessa@1.35', fov: 36 },
+    // CS-C13: Tessa leunt en praat naar Tammo; van voren over zijn schouder (de dolly zag haar rug)
+    { t: 'L8+0.2', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.7, side: 1.0, fov: 42 },
     { t: 'L13+1', shot: 'dolly', from: [3.7, 1.8, 2.3], to: [2, 1.62, 3.2], look: 'mid:tammo,tessa@1.2', fov: 50 },
   ],
   duo: { tammo: { at: [3.8, 2.3], face: 200, anim: 'idle' }, tessa: { at: [2.3, -1.4], face: 0, anim: 'idle' } },
@@ -116,6 +117,8 @@ S.F3 = {
 
 // --- F4 Foar mem, achteraan de rij: Jelle zonder limo achteraan, Mem aan zijn arm; de doorslag is zijn oma ---
 S.F4 = {
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L9', shot: 'cut', at: [4.1, -0.7, 1.6], look: 'jelle@1.55', fov: 34 }],
   duo: { tammo: { at: [5.2, -1.3], face: 90, anim: 'idle' }, tessa: { at: [5.2, -0.1], face: 90, anim: 'idle' } },
   cast: {
     ...queue(5, 4.6, 0.7, 0.6),

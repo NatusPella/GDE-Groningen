@@ -127,7 +127,8 @@ S['M29.intro'] = {
 };
 S['M29.2'] = {
   // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
-  shotFix: [
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L1', shot: 'close', target: 'buurvrouw', dist: 1.6, side: 0.3, fov: 32 }, { t: 'L8', shot: 'close', target: 'tessa', dist: 1.6, side: -0.5, fov: 32 },
     { t: 'L5', shot: 'dolly', from: [2.53, 1.97, 1.6], to: [2.01, 1.33, 1.62], look: 'speaker', fov: 25 },
     { t: 'L11+0.6', shot: 'dolly', from: [3.6, 2.2, 1.5], to: [2.4, 1.2, 1.6], look: 'mid:tammo,tessa@1.4', fov: 38 },
     { t: 'L11+1.6', shot: 'dolly', from: [2.9, 3.2, 2.8], to: [1.2, 2.88, 3.7], look: 'mid:willemien,tammo@1', fov: 50 },
@@ -179,6 +180,8 @@ S['M29.outro'] = {
 
 // --- M30 Het proefbeleg: the haystack, the moat, the bridge, the gate, the snackwagen ---
 S['M30.intro'] = {
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L7', shot: 'close', target: 'geesje', dist: 1.6, side: 0.3, fov: 32 }],
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); het krijgsberaad in de ochtend
   coverage: 'ots',
   light: 'ochtend',

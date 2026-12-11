@@ -416,7 +416,8 @@ S.N8 = {
     { on: 12, actor: 'tessa', anim: 'look' },
   ],
   shots: [],
-  shotFix: [{ t: 'L6', shot: 'cut', at: [4.7, 1.2, 1.6], look: 'tessa@1.5', fov: 36 }],
+  // CS-R04: dichter op de spreker (34 naar 30 graden), zodat de ondertitel niet over een kwart van hem ligt
+  shotFix: [{ t: 'L2', shot: 'ots', from: 'tessa', target: 'trijntje', dist: 1.7, side: -0.55, fov: 30 }, { t: 'L6', shot: 'cut', at: [4.7, 1.2, 1.6], look: 'tessa@1.5', fov: 36 }],
   wide: WIDE([6.6, 4.8, 3.0], [5.4, 4.0, 2.5], 'mid:tessa,trijntje@1.3'),
 };
 

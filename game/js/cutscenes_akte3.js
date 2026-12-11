@@ -106,7 +106,8 @@ S['M14.intro'] = {
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); Jelle aan de dijk in de ochtend
   coverage: 'ots',
   // integratie 0.66: na 'Ik rij' loopt Tammo weg en draait de as; de laatste twee regels van de kant van het openingsbeeld
-  shotFix: [
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L11', shot: 'close', target: 'tammo', dist: 1.6, side: 0.3, fov: 32 },
     { t: 'L10', shot: 'cut', at: [-4.2, 3.8, 2.9], look: 'mid:tammo,tessa@1.3', fov: 44 },
     { t: 'L11', shot: 'cut', at: [-3.0, 4.6, 2.4], look: 'tammo@1.4', fov: 36 },
   ],
@@ -185,7 +186,8 @@ S['M15.intro'] = {
 // AAA akte 3: tien kermisgangers staan langs de strook om het vliegtuig te zien landen
 S['M15.outro'] = {
   // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
-  shotFix: [
+  // CS-C13: de spreker van voren, niet op zijn achterhoofd
+  shotFix: [{ t: 'L1', shot: 'close', target: 'jelle', dist: 1.6, side: 0.3, fov: 32 },
     { t: 'L9', shot: 'cut', at: [1.11, 1.25, 1.55], look: 'speaker', fov: 38 },
     { t: 'L14', shot: 'cut', at: [2.06, 1.8, 1.55], look: 'speaker', fov: 38 },
     { t: 'L22', shot: 'cut', at: [3.46, 1.74, 1.6], look: 'speaker', fov: 30 },

@@ -216,6 +216,8 @@ S.D3 = {
 
 // --- Z1 Wiebe valt uit: de rondvaartsteiger aan de Diepenring, Noor met de stroopwafels, de pet aan de haak ---
 S.Z1 = {
+  // CS-R04: dichter op de spreker (34 naar 30 graden), zodat de ondertitel niet over een kwart van hem ligt
+  shotFix: [{ t: 'L4', shot: 'ots', from: 'tessa', target: 'wiebe', dist: 1.7, side: -0.55, fov: 30 }],
   place: { at: [53.21271, 6.56705], facing: 100 }, // de steiger aan het water (OSM: 13 m tot het water, weg 4 m, 29 m tot een gevel)
   coverage: 'ots',
   fit: FIT,
@@ -496,7 +498,8 @@ S.J4 = {
   ],
   shots: [],
   // het wijdere beeld van de lange regel van Femke blijft over dezelfde schouder (CS-C06: de oude kant sprong over de as)
-  shotFix: [{ t: 'L9+3.66', shot: 'ots', from: 'tessa', target: 'femke', dist: 2.5, side: 0.55, fov: 42 }],
+  // CS-R04: dichter op de spreker (34 naar 30 graden), zodat de ondertitel niet over een kwart van hem ligt
+  shotFix: [{ t: 'L2', shot: 'ots', from: 'femke', target: 'tammo', dist: 1.9, side: -0.55, fov: 30 }, { t: 'L9+3.66', shot: 'ots', from: 'tessa', target: 'femke', dist: 2.5, side: 0.55, fov: 42 }],
   wide: WIDE([-1.6, -4.4, 2.8], [-0.4, -3.6, 2.4], 'mid:tammo,femke@0.9', { until: 1 }),
 };
 
