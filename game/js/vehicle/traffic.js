@@ -1288,7 +1288,10 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   v.stillFor = Math.abs(v.speed) < 0.5 ? (v.stillFor || 0) + dt : 0;
   if (yieldV < 0.5 && v.stillFor > 0) v.yieldWait = (v.yieldWait || 0) + dt;
   else if (Math.abs(v.speed) > 2) v.yieldWait = 0;
-  if (!chase) resolveDeadlocks(v, dt, world, follow, lightV);
+  // F4k (#1460): ook een voertuig van een missie (de racer van M14, een vluchtauto) haalt een stilstaand obstakel in zijn baan in (een
+  // achtergelaten auto, een wrak): anders stond de trekker-limo voor altijd achter een aangereden auto op de Bredeweg, op 200 m van een
+  // speler die niets deed (dichtbij gaat hij niet op papier), en verloor die nooit. Niet om de speler heen: die mag hem tegenhouden.
+  if (!chase || !follow.leader || follow.leader.driver !== 'player') resolveDeadlocks(v, dt, world, follow, lightV);
   if (Math.abs(alpha) > 1) vTarget = Math.min(vTarget, 3.5);
   if (v.waitTimer > 0) { v.waitTimer -= dt; vTarget = 0; }
   if (v.halteVmax != null && v.busRun) vTarget = Math.min(vTarget, v.halteVmax); // busstop.js: naar de halte toe remmen en er staan
@@ -1352,7 +1355,7 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   // following alone never closes in under the stop gap, so a gap this small means we ran into it. Waiting, passing or turning
   // around cannot work with the bumper against it (it stays the leader, 74 s at the Groningerweg in junction_sim_test):
   // back off with opposite lock like against a wall, so the nose swings towards the lane.
-  const wedged = !chase && o && follow.vmax < 0.5 && follow.gap < WEDGE_GAP && Math.abs(v.speed) < 0.5 &&
+  const wedged = o && follow.vmax < 0.5 && follow.gap < WEDGE_GAP && Math.abs(v.speed) < 0.5 &&
     (o.parked || !o.road || o.wrecked) && o.driver !== 'player';
   v.wedgedFor = wedged ? (v.wedgedFor || 0) + dt : 0;
   if (v.wedgedFor > 1.5 && world.time - (v.reverseAt || -99) > 4) { v.reverseAt = world.time; v.wedgedFor = 0; }

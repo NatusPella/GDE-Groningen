@@ -266,8 +266,33 @@ function plan(s, mode, tgt) {
     const rep = L.repairPath(line, footFree);
     if (rep.fixed) { B.log('omweg-plan', { stukken: rep.fixed, van: line.length, naar: rep.pts.length }); line = rep.pts; src += '+omweg'; }
   }
+  // F4k (#1460): no route yet in a car far from the goal (at the start of M14 the graph and the GPS line were not ready): plan again in a second
+  // instead of in 12 s; the straight line took the bot 400 m the wrong way across the fields
+  if (src === 'recht' && mode === 'drive' && L.distance(me, tgt) > 200) planAt -= 11;
   follower = new L.PathFollower(line, { reach: mode === 'drive' ? 7 : 2.5 });
   B.log('route', { mode, planned: !!pts, src, points: line.length, to: [Math.round(tgt.x), Math.round(tgt.y)] });
+}
+
+// the rival of a race (M14: the trekker-limo) or the car that flees: where it is, how far from the finish and from the player, how fast, on paper (offstagerun.js)
+function rivalInfo(s) {
+  const r = (world.vehicles || []).find((v) => v.chaseTarget && !v.wrecked);
+  if (!r) return null;
+  return { d: Math.round(Math.hypot(r.x - s.player.x, r.y - s.player.y)), doel: s.target ? Math.round(Math.hypot(r.x - s.target.x, r.y - s.target.y)) : null, v: Math.round(Math.abs(r.speed || 0) * 10) / 10, cruise: r.aiOpts ? Math.round((r.aiOpts.cruise || 0) * 10) / 10 : null, papier: !!r.offstage,
+    // why the AI holds it (traffic.js v._why: queue, light, walker, yield), its road and what drives in front of it
+    ...(r.offstage ? {} : { waarom: r._why || null, weg: r.road ? (r.road.name || r.road.type) + ' ' + (r.road.width || '?') + ' m' : null, plan: r.plan ? r.plan.length : null, kruip: (world.time || 0) < (r.creepUntil || 0), voor: leaderOf(r) }) };
+}
+
+// the nearest vehicle or walker within 20 m in front of v (for the log of the rival)
+function leaderOf(v) {
+  const c = Math.cos(v.angle), s = Math.sin(v.angle);
+  let best = null;
+  for (const q of [...(world.vehicles || []), ...(world.pedestrians || [])]) {
+    if (q === v || q.wrecked || q.state === 'dead') continue;
+    const dx = q.x - v.x, dy = q.y - v.y, f = dx * c + dy * s, l = -dx * s + dy * c;
+    if (f < 0 || f > 20 || Math.abs(l) > 3) continue;
+    if (!best || f < best.f) best = { f: Math.round(f), l: Math.round(l * 10) / 10, k: q.driver === 'player' ? 'speler' : q.kind || (q.model && q.model.name) || (world.pedestrians.includes(q) ? 'voetganger' : 'voertuig'), v: Math.round(Math.abs(q.speed || 0) * 10) / 10, geparkeerd: !!q.parked };
+  }
+  return best;
 }
 
 // what stands in the lane of a car at `me` that is chasing `tgt`: walkers, cyclists and moving traffic within 30 m (not the car it chases)
@@ -275,14 +300,14 @@ function trafficAhead(me, tgt) {
   const out = [];
   for (const p of world.pedestrians || []) {
     if (p.state === 'dead' || Math.hypot(p.x - me.x, p.y - me.y) > 30) continue;
-    out.push({ x: p.x, y: p.y, r: 0.45 });
+    out.push({ x: p.x, y: p.y, r: 0.45, k: 'voetganger' });
   }
   const own = player.inVehicle;
   for (const v of world.vehicles || []) {
     if (v === own || v.wrecked || v.sinking || Math.hypot(v.x - me.x, v.y - me.y) > 30) continue;
     if (Math.hypot(v.x - tgt.x, v.y - tgt.y) < 6) continue;        // the one we chase
     if (v.parked && !(Math.abs(v.speed || 0) > 0.5)) continue;     // a parked car stands at the kerb, not in the lane
-    out.push({ x: v.x, y: v.y, r: v.isBike || v.isScooter ? 0.6 : Math.max(0.9, (v.halfWid || 1) * 0.9) });
+    out.push({ x: v.x, y: v.y, r: v.isBike || v.isScooter ? 0.6 : Math.max(0.9, (v.halfWid || 1) * 0.9), k: v.chaseTarget ? 'rivaal' : v.isBike ? 'fiets' : 'voertuig', v: Math.round(Math.abs(v.speed || 0) * 10) / 10 });
   }
   return out;
 }
@@ -379,6 +404,20 @@ function steerTowards(s, mode, tgt, stopAt, top = 24, stopR = null, direct0 = fa
     // in a chase the lane is full of cyclists and walkers (M26, the Hoogstraatje): steer round them instead of through (#354)
     const avoid = mode === 'drive' && s.mission.active && (s.mission.stage === 'chase' || L.isStunt(s)) ? trafficAhead(me, tgt) : null;
     const car = { x: me.x, y: me.y, angle: s.player.vehicle.angle, speed: s.player.vehicle.speed };
+    // F4k (#1460): in a chase or a race the bot overtakes a slower vehicle in its lane (the trekker-limo of M14 that leads at half its cruise, a
+    // tractor) on the left, like a player, when nothing comes towards it and the passing lane is dry; behind it, avoidance() kept the bot at its pace
+    let pass = null;
+    if (avoid && s.mission.stage === 'chase' && !s.player.vehicle.boat && direct > 40) {
+      const own = player.inVehicle;
+      const vs = (world.vehicles || []).filter((v) => v !== own && !v.wrecked && !v.sinking && !(v.parked && !(Math.abs(v.speed || 0) > 0.5)) && Math.hypot(v.x - me.x, v.y - me.y) < 130);
+      pass = L.passAim(car, aim, vs, { want: top, dry, keep: mem.passV || null });
+      const nieuw = pass.passing && pass.passing !== mem.passV;
+      mem.passV = pass.passing;
+      if (pass.passing) aim = pass.aim;
+      const pk = pass.passing ? 'inhalen' : pass.blocked || '';
+      // one line per vehicle passed or per new reason to wait (not per frame)
+      if (nieuw || (pk !== (mem.passK || '') && pk !== 'inhalen')) { mem.passK = pk; if (pk) B.log('inhalen', { wat: pk, rivaal: !!(pass.passing && pass.passing.chaseTarget), v: Math.round((car.speed || 0) * 10) / 10, x: Math.round(me.x), y: Math.round(me.y) }); }
+    }
     const curve = avoid && follower ? L.curveCap(follower.pts, follower.i, car) : null;
     const water = mode === 'drive' && !s.player.vehicle.boat && !CFG.zonderWater ? waterAhead(car) : [];
     const obstacles = water.length ? [...(avoid || []), ...water] : avoid;
@@ -389,7 +428,7 @@ function steerTowards(s, mode, tgt, stopAt, top = 24, stopR = null, direct0 = fa
       if (mem.chaseT0 == null || s.t - mem.chaseLogT > 60) mem.chaseT0 = s.t;
       if (s.t - (mem.chaseLogT || -9) >= (s.t - mem.chaseT0 < 40 ? 1 : 3)) {
         mem.chaseLogT = s.t;
-        B.log('achtervolging', { x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, hoek: Math.round(car.angle * 100) / 100, v: Math.round((s.player.vehicle.speed || 0) * 10) / 10, afstand: Math.round(direct), aim: [Math.round(aim.x), Math.round(aim.y)], punt: follower ? follower.i + '/' + follower.length : '-', hindernis: avoid.filter((o) => Math.hypot(o.x - me.x, o.y - me.y) < 14).length, stuur: Math.round(c.steer * 100) / 100, gas: c.throttle, wens: Math.round(c.want * 10) / 10, bocht: curve === Infinity ? null : Math.round(curve) });
+        B.log('achtervolging', { x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, hoek: Math.round(car.angle * 100) / 100, v: Math.round((s.player.vehicle.speed || 0) * 10) / 10, afstand: Math.round(direct), aim: [Math.round(aim.x), Math.round(aim.y)], punt: follower ? follower.i + '/' + follower.length : '-', hindernis: avoid.filter((o) => Math.hypot(o.x - me.x, o.y - me.y) < 14).length, voor: c.av && c.av.nearest ? { k: c.av.nearest.k || 'water', f: Math.round(c.av.nearest.f), l: Math.round(c.av.nearest.l * 10) / 10, v: c.av.nearest.v } : null, inhalen: pass ? (pass.passing ? 1 : pass.blocked || 0) : 0, rivaal: rivalInfo(s), stuur: Math.round(c.steer * 100) / 100, gas: c.throttle, wens: Math.round(c.want * 10) / 10, bocht: curve === Infinity ? null : Math.round(curve) });
       }
     }
     if (!c.reverse && wedge.update(s.t, s.player.vehicle.speed, c.throttle)) wedge.reset(), wedgeOut = true;
@@ -1236,6 +1275,14 @@ while (true) {
     // eggs break on a rough road above 8.5 m/s (M09) and a convoy falls apart when the lead car runs away (M23)
     const mdef = (M.getMissionDefs() || [])[s.mission.index];
     top = L.stageTop(mdef, top);
+    // --chase-stil (F4k): de speler stapt in en doet daarna niets (wie niets doet hoort een race te verliezen); het log zegt elke 15 s waar de rivaal is
+    if (CFG.chaseStil && s.mission.stage === 'chase' && s.player.vehicle) {
+      B.stick(0, 0);
+      detector.hold(s.t);
+      if (s.t - (mem.stilLogT ?? -99) >= 15) { mem.stilLogT = s.t; B.log('stil', { x: Math.round(s.player.x), y: Math.round(s.player.y), afstand: Math.round(s.target.distance), rivaal: rivalInfo(s) }); }
+      await sleep(250);
+      continue;
+    }
     // #186/M13: de museumkraak en het containerlabyrint hebben wachters met een lichtbundel (heist.js
     // `sees`); de bot leest de bundels via window.__heist en schuift het mikpunt naar een plek
     // buiten de bundels, in plaats van er dwars doorheen te lopen.
@@ -1270,7 +1317,7 @@ while (true) {
     }
     // a chase: the fleeing car cruises at 14 and runs at 28, the snackwagen can do 50 (#354)
     // (far behind it, on a long run through a village like M14's 8 km, 36 m/s ended in a crash and a burning car: 26 until it is within 150 m)
-    if (s.mission.stage === 'chase' && s.player.vehicle && !s.player.vehicle.boat) top = Math.max(top, s.target.distance < 150 ? 36 : 26);
+    if (s.mission.stage === 'chase' && s.player.vehicle && !s.player.vehicle.boat) top = CFG.chaseTop && s.target.distance >= 150 ? CFG.chaseTop : Math.max(top, s.target.distance < 150 ? 36 : 26);
     if (act.stunt && s.player.vehicle) {
       let best = null, bd = Infinity;
       mem.stuntSkip = mem.stuntSkip || {};

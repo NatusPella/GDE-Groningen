@@ -1,0 +1,90 @@
+# F4k run6 (Electron, Normaal, --chase-stil: speler staat stil in de auto): stil-regels met de toestand van de limo, en het verlies
+{"t":0.501,"type":"doel","stage":"","label":"De dijk","doel":"De dijk","afstand":12,"veh":"te voet","eerste":true}
+{"t":0.709,"type":"doel","stage":"","label":"De dijk","doel":"De dijk","afstand":12,"veh":"te voet","eerste":true}
+{"t":22.899,"type":"doel","stage":"board","label":"De dijk","doel":"De dijk","afstand":2.5,"veh":"te voet","eerste":false}
+{"t":22.899,"type":"board-keuze","voertuig":{"kind":"auto","x":20268,"y":-19362,"afstand":3,"missie":true,"vrij":true},"waarom":"missievoertuig","doel":[20268,-19362]}
+{"t":23.582,"type":"instappen","kind":"auto","toegestaan":true,"binnen":true,"doel":{"x":20267.8,"y":-19361.7,"hl":2.25,"hw":0.9,"naam":"","hero":false,"wrak":false,"slot":false},"kan":{"x":20267.2,"y":-19362.9,"naam":""},"ik":[20267.8,-19361.7]}
+{"t":23.632,"type":"doel","stage":"chase","label":"De dijk","doel":"De dijk","afstand":8093.3,"veh":"auto","eerste":false}
+{"t":23.632,"type":"stil","x":20268,"y":-19362,"afstand":8093,"rivaal":{"d":24,"doel":8091,"v":2.1,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":4,"l":3,"k":"sedan","v":0,"geparkeerd":true}}}
+{"t":38.596,"type":"stil","x":20268,"y":-19362,"afstand":8093,"rivaal":{"d":167,"doel":8077,"v":20,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":null}}
+{"t":48.403,"type":"stuck","step":"M14","x":20270.5,"y":-19365.9,"idleFor":45,"goalDist":4,"rung":"nudge","doel":{"x":20273.8,"y":-19363.6,"vehicle":false,"source":"missiestart"},"dichtbij":[["fiets",3.8,true],["scooter",6.6,true],["scooter",9.4,true]],"omgeving":{"z":0,"ribbon":null,"mensen":[["maatje",20270.9,-19366.9]],"vrij"
+{"t":53.759,"type":"stil","x":20268,"y":-19362,"afstand":8093,"rivaal":{"d":470,"doel":8018,"v":19.6,"cruise":22,"papier":true}}
+{"t":68.804,"type":"stil","x":20268,"y":-19362,"afstand":8093,"rivaal":{"d":677,"doel":7828,"v":10.1,"cruise":22,"papier":true}}
+{"t":67.399,"type":"doel","stage":"board","label":"De dijk","doel":"De dijk","afstand":11,"veh":"auto","eerste":false}
+{"t":67.949,"type":"board-keuze","voertuig":{"kind":"auto","x":20266,"y":-19357,"afstand":10,"missie":true,"vrij":true},"waarom":"missievoertuig","doel":[20266,-19357]}
+{"t":71.082,"type":"instappen","kind":"auto","toegestaan":true,"binnen":true,"doel":{"x":20265.9,"y":-19357.3,"hl":2.25,"hw":0.9,"naam":"","hero":false,"wrak":false,"slot":false},"kan":null,"ik":[20265.9,-19357.3]}
+{"t":71.132,"type":"doel","stage":"chase","label":"De dijk","doel":"De dijk","afstand":8090.3,"veh":"auto","eerste":false}
+{"t":71.132,"type":"stil","x":20266,"y":-19357,"afstand":8090,"rivaal":{"d":21,"doel":8091,"v":1.3,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":4,"l":3,"k":"sedan","v":0,"geparkeerd":true}}}
+{"t":83.968,"type":"stil","x":20268,"y":-19362,"afstand":8093,"rivaal":{"d":938,"doel":7819,"v":19.8,"cruise":22,"papier":true}}
+{"t":86.096,"type":"stil","x":20266,"y":-19357,"afstand":8090,"rivaal":{"d":23,"doel":8091,"v":0.4,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":null}}
+{"t":99.198,"type":"stil","x":20268,"y":-19362,"afstand":8093,"rivaal":{"d":1118,"doel":7705,"v":19.8,"cruise":22,"papier":true}}
+{"t":114.294,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":1319,"doel":7426,"v":19.8,"cruise":22,"papier":true}}
+{"t":101.109,"type":"stil","x":20266,"y":-19357,"afstand":8090,"rivaal":{"d":23,"doel":8091,"v":0.3,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":null}}
+{"t":129.324,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":1478,"doel":7362,"v":14.9,"cruise":22,"papier":true}}
+{"t":116.239,"type":"stil","x":20266,"y":-19357,"afstand":8090,"rivaal":{"d":24,"doel":8090,"v":1.6,"cruise":22,"papier":false,"waarom":"queue","weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":6,"l":-1.6,"k":"hatch","v":0,"geparkeerd":true}}}
+{"t":144.453,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":1701,"doel":7170,"v":19.8,"cruise":22,"papier":true}}
+{"t":131.335,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":25,"doel":8091,"v":0.2,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":null}}
+{"t":159.616,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":1813,"doel":6875,"v":19.8,"cruise":22,"papier":true}}
+{"t":146.464,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":26,"doel":8090,"v":0.7,"cruise":22,"papier":false,"waarom":"queue","weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":5,"l":-1.4,"k":"hatch","v":0,"geparkeerd":true}}}
+{"t":174.862,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":1934,"doel":6600,"v":15.7,"cruise":22,"papier":true}}
+{"t":161.644,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":25,"doel":8091,"v":0.1,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":null}}
+{"t":190.007,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":2213,"doel":6448,"v":19.8,"cruise":22,"papier":true}}
+{"t":176.89,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":26,"doel":8090,"v":0.2,"cruise":22,"papier":false,"waarom":"queue","weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":5,"l":-1.5,"k":"hatch","v":0,"geparkeerd":true}}}
+{"t":205.203,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":2511,"doel":6280,"v":19.8,"cruise":22,"papier":true}}
+{"t":192.085,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":25,"doel":8091,"v":0.3,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":null}}
+{"t":220.399,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":2808,"doel":6108,"v":19.8,"cruise":22,"papier":true}}
+{"t":207.215,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":26,"doel":8090,"v":0,"cruise":22,"papier":false,"waarom":"queue","weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":5,"l":-1.8,"k":"hatch","v":0,"geparkeerd":true}}}
+{"t":235.361,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":2948,"doel":5956,"v":19.8,"cruise":22,"papier":true}}
+{"t":222.226,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":25,"doel":8092,"v":0.2,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":8,"l":-2.8,"k":"voetganger","v":1.3,"geparkeerd":false}}}
+{"t":250.49,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":3071,"doel":5668,"v":19.8,"cruise":22,"papier":true}}
+{"t":237.323,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":26,"doel":8090,"v":0,"cruise":22,"papier":false,"waarom":"queue","weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":5,"l":-2.2,"k":"hatch","v":0,"geparkeerd":true}}}
+{"t":265.802,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":3219,"doel":5378,"v":19.8,"cruise":22,"papier":true}}
+{"t":252.568,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":25,"doel":8091,"v":0.4,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":{"f":2,"l":-1.3,"k":"voetganger","v":1.3,"geparkeerd":false}}}
+{"t":280.897,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":3385,"doel":5094,"v":19.8,"cruise":22,"papier":true}}
+{"t":267.662,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":28,"doel":8088,"v":1.6,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":true,"voor":{"f":3,"l":-2.2,"k":"hatch","v":0,"geparkeerd":true}}}
+{"t":295.977,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":3568,"doel":4812,"v":19.8,"cruise":22,"papier":true}}
+{"t":282.925,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":245,"doel":8068,"v":21.7,"cruise":22,"papier":false,"waarom":null,"weg":"Bredeweg 6 m","plan":1,"kruip":false,"voor":null}}
+{"t":311.222,"type":"stil","x":20267,"y":-19361,"afstand":8093,"rivaal":{"d":3755,"doel":4537,"v":19.8,"cruise":22,"papier":true}}
+{"t":297.888,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":517,"doel":7964,"v":19.8,"cruise":22,"papier":true}}
+{"t":313.012,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":718,"doel":7838,"v":18.1,"cruise":22,"papier":true}}
+{"t":328.075,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":1000,"doel":7793,"v":14.6,"cruise":22,"papier":true}}
+{"t":343.405,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":1164,"doel":7639,"v":19.8,"cruise":22,"papier":true}}
+{"t":358.367,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":1361,"doel":7369,"v":12.6,"cruise":22,"papier":true}}
+{"t":373.479,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":1542,"doel":7330,"v":19.8,"cruise":22,"papier":true}}
+{"t":388.71,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":1724,"doel":7097,"v":19.8,"cruise":22,"papier":true}}
+{"t":403.923,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":1844,"doel":6802,"v":19.8,"cruise":22,"papier":true}}
+{"t":419.02,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":1988,"doel":6567,"v":19.5,"cruise":22,"papier":true}}
+{"t":434,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":2278,"doel":6410,"v":19.8,"cruise":22,"papier":true}}
+{"t":449.215,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":2574,"doel":6256,"v":19.8,"cruise":22,"papier":true}}
+{"t":464.345,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":2870,"doel":6065,"v":15.7,"cruise":22,"papier":true}}
+{"t":479.393,"type":"stil","x":20267,"y":-19358,"afstand":8090,"rivaal":{"d":2972,"doel":5889,"v":19.8,"cruise":22,"papier":true}}
+{"t":491.706,"type":"timeout","step":"M14:chase","what":"board: geen voortgang na het instappen","forS":420,"x":20267.1,"y":-19358.1,"goalDist":8090.4,"doel":{"x":23924,"y":-12141},"voertuig":{"kind":"auto","v":0}}
+{"t":494.539,"type":"stil","x":20264,"y":-19357,"afstand":8091,"rivaal":{"d":3099,"doel":5602,"v":19.8,"cruise":22,"papier":true}}
+{"t":509.685,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":3251,"doel":5316,"v":19.8,"cruise":22,"papier":true}}
+{"t":524.765,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":3421,"doel":5032,"v":19.8,"cruise":22,"papier":true}}
+{"t":540.061,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":3610,"doel":4747,"v":19.8,"cruise":22,"papier":true}}
+{"t":555.124,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":3792,"doel":4478,"v":19.8,"cruise":22,"papier":true}}
+{"t":570.27,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":3989,"doel":4212,"v":19.8,"cruise":22,"papier":true}}
+{"t":585.285,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":4244,"doel":3924,"v":19.8,"cruise":22,"papier":true}}
+{"t":600.398,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":4535,"doel":3626,"v":19.8,"cruise":22,"papier":true}}
+{"t":615.576,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":4834,"doel":3330,"v":19.8,"cruise":22,"papier":true}}
+{"t":630.732,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":5133,"doel":3035,"v":19.8,"cruise":22,"papier":true}}
+{"t":645.662,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":5428,"doel":2752,"v":19.8,"cruise":22,"papier":true}}
+{"t":660.977,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":5530,"doel":2621,"v":19.8,"cruise":22,"papier":true}}
+{"t":675.957,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":5505,"doel":2602,"v":18.7,"cruise":22,"papier":true}}
+{"t":691.054,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":5647,"doel":2447,"v":19.3,"cruise":22,"papier":true}}
+{"t":706.249,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":5825,"doel":2266,"v":15.5,"cruise":22,"papier":true}}
+{"t":721.462,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":6016,"doel":2077,"v":13.5,"cruise":22,"papier":true}}
+{"t":736.657,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":6167,"doel":1933,"v":13.2,"cruise":22,"papier":true}}
+{"t":751.854,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":6366,"doel":1744,"v":17.2,"cruise":22,"papier":true}}
+{"t":767.185,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":6592,"doel":1539,"v":19.8,"cruise":22,"papier":true}}
+{"t":782.382,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":6802,"doel":1359,"v":19.8,"cruise":22,"papier":true}}
+{"t":797.462,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":7062,"doel":1166,"v":18.4,"cruise":22,"papier":true}}
+{"t":812.592,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":7207,"doel":1055,"v":14.8,"cruise":22,"papier":true}}
+{"t":827.689,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":7380,"doel":946,"v":16.1,"cruise":22,"papier":true}}
+{"t":842.652,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":7567,"doel":684,"v":17.1,"cruise":22,"papier":true}}
+{"t":857.848,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":7775,"doel":394,"v":19.8,"cruise":22,"papier":true}}
+{"t":872.994,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":7833,"doel":273,"v":7.2,"cruise":22,"papier":true}}
+{"t":888.141,"type":"stil","x":20265,"y":-19358,"afstand":8091,"rivaal":{"d":8046,"doel":50,"v":17,"cruise":22,"papier":true}}
+{"t":888.524,"type":"doel","stage":"","label":"De dijk","doel":"De dijk","afstand":10.2,"veh":"auto","eerste":false}
+{"t":888.524,"type":"mission","event":"fail","id":"M14","label":"De dijk","msgs":["De dijk mislukt: Jelles deurwaarder was eerder bij de sluis. Het beslag is gelegd"],"phase":"cooldown"}
