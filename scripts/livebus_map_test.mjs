@@ -48,9 +48,9 @@ t('zonder bron vervalt het live-label van bestaande bussen', () => {
 });
 
 t('de kaarten tekenen de laag en geen willekeurige bussen', () => {
-  assert.match(lees('hud_panel.js'), /liveBusMarks\(player, 3\)/);
+  assert.match(lees('hud_panel.js'), /liveBusMarks\(player, 3, undefined, world\)/); // met world: een gast ziet de bussen van de host
   assert.match(lees('hud_panel.js'), /drawLiveBusMapIcon\(ctx, s, t\)/);
-  assert.match(lees('mapview.js'), /for \(const b of liveBusMarks\(hoofdspeler\(world\), 4\)\)/);
+  assert.match(lees('mapview.js'), /for \(const b of liveBusMarks\(hoofdspeler\(world\), 4, undefined, world\)\)/);
   const buspop = lees('vehicle/buspop.js');
   assert.ok(!/Math\.random\(\) < 0\.25/.test(buspop), 'geen willekeurige midibus meer');
   assert.ok(!/candidates = map\.roadsNear/.test(buspop), 'geen random hoofwegbussen meer');

@@ -3,7 +3,12 @@
 // icoon en label. Alleen bussen met een liveId horen hier; een gekaapte of
 // losgeraakte bus is een gewone spelbus en verdwijnt uit deze laag.
 // Puur: leest de bron uit buspop.js en tekent met canvas, geen THREE en geen DOM.
-import { getLiveBussen } from './vehicle/buspop.js';
+// Samen spelen (#922): een gast vraagt niets op; zijn kaart toont de bussen van de host (de voertuigen uit de snapshot plus het
+// stukje MISC_BUSSEN met lijn, richting en live of rooster; multiplayerbussen.js), dus dezelfde Live- en Rooster-bussen als de host.
+import { getLiveBussen, getBusLines } from './vehicle/buspop.js';
+import { isGast } from './players.js';
+import { standBussen } from './coopextra.js';
+import { gastBussen } from './multiplayerbussen.js';
 import { getSettings } from './settings.js';
 import { bronStand, busLabel, SOORT } from './busbron.js';
 import { hoofdspeler } from './players.js';
@@ -24,7 +29,8 @@ export function busBronNu(nu = Date.now()) {
 
 // De live bussen in de buurt van de speler, als markers voor de kaarten: lijn, richting en hoe oud de positie is.
 // { x, y, angle, line, ref, label, sub, soort: 'live' }
-export function liveBusMarks(player, max = 4, reach = 900) {
+export function liveBusMarks(player, max = 4, reach = 900, world = null) {
+  if (world && isGast(world)) return gastMarks(world, player, true, max, reach);
   const bron = getLiveBussen();
   if (!bron || !player) return [];
   let list = [];
@@ -40,6 +46,7 @@ export function liveBusMarks(player, max = 4, reach = 900) {
 // De terugval, duidelijk gemarkeerd: alleen als er GEEN live gegevens zijn (uit, niet bereikbaar, te oud of geen bussen) tonen we de bussen van het spel zelf als
 // 'Rooster'. Met live gegevens staan er op de kaart alleen echte bussen, geen verzonnen erbij (#922). Een bus die de speler bestuurt hoort er niet bij.
 export function roosterBusMarks(world, max = 3, reach = 700) {
+  if (world && isGast(world)) return gastMarks(world, hoofdspeler(world), false, max, reach);
   if (!world || !world.vehicles) return [];
   if (busBronNu().soort === SOORT.live) return [];
   const p = hoofdspeler(world) || {};
@@ -53,6 +60,19 @@ export function roosterBusMarks(world, max = 3, reach = 700) {
     uit.push({ d, x: v.x, y: v.y, angle: v.angle, line: t.label, ref: line.ref || '', label: t.label, sub: t.sub, soort: SOORT.rooster });
   }
   return uit.sort((a, b) => a.d - b.d).slice(0, max);
+}
+
+// De kaart van een gast: de bussen van de host. Live: de live bussen; anders (rooster) alleen als de host geen enkele live bus heeft.
+function gastMarks(world, player, live, max, reach) {
+  if (!player) return [];
+  let lijst = [];
+  try { lijst = gastBussen(world.coopHost && world.coopHost.voertuigen, standBussen(world.coopExtra, world.time), getBusLines(), player.x, player.y, reach); } catch (e) { return []; }
+  if (!live && lijst.some((b) => b.live)) return [];
+  return lijst.filter((b) => b.live === live).slice(0, max).map((b) => {
+    const soort = live ? SOORT.live : SOORT.rooster;
+    const t = busLabel(b.line, b.dir, soort, live ? b.leeftijd : null);
+    return { x: b.x, y: b.y, angle: b.angle, line: t.label, ref: b.line.ref || '', label: t.label, sub: t.sub, soort };
+  });
 }
 
 // Het icoon: een groene bus met een cream raamband en een rode live-stip.

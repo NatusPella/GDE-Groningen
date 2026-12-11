@@ -293,7 +293,7 @@ import { shopSignKind } from './shopsigns3d.js';
 import { loadBusLines } from './busroutes.js';
 import { markeerLijnVanDries } from './vervoer.js';
 import { setBusLines, attachToNearestRoad, getBusLines, setLiveBussen } from './vehicle.js';
-import { maakBusLive } from './buslive.js';
+import { maakBusLive, testBron } from './buslive.js';
 import { createTrainLive } from './trainlive.js';
 import { createServiceSource } from './trainservice.js';
 import { laadRooster as laadTreinRooster, codesUit as treinCodes, dayTypeOf as treinDagsoort } from './trainschedule.js';
@@ -360,9 +360,12 @@ registerActivityKind({ id: 'kaartjes', slot: 'uitje', interact: tryControle, tic
 // mix (boattypes.js), cheap meshes; Laag keeps a smaller fleet.
 // live bussen (#395): buslive.js kiest de opvraag (in Electron de brug van het main-proces, anders
 // direct), houdt de stand bij en respecteert de instelling. Zonder netwerk-opvraag in de testruns.
+// ?livebus=echt|opname|blok|traag (buslive.js testBron): een beeldrun met de echte bron, het opgenomen antwoord of een geblokkeerde
+// of trage bron; alleen met die vlag vraagt een testrun iets op.
+const liveBusTest = FLAGS.livebus ? testBron(FLAGS.livebus) : null;
 const liveBussenToegestaan = !(DEV || FLAGS.trailer);
 const updateArenaCrowd = (world, dt) => { const sc = getScene(); if (sc) updateArena3D(sc, world, dt, getSettings().quality === 'laag' ? 'laag' : getSettings().quality === 'middel' ? 'middel' : getSettings().quality === 'ultra' ? 'ultra' : 'hoog'); };
-const busLive = maakBusLive({ zetBron: setLiveBussen, instellingen: getSettings, toegestaan: () => liveBussenToegestaan });
+const busLive = maakBusLive({ ...(liveBusTest || {}), zetBron: setLiveBussen, instellingen: getSettings, toegestaan: () => liveBussenToegestaan || !!liveBusTest });
 // live treinen (#1085): het echte rooster (game/trainschedule.json) op de vertrekborden, met de live vertragingen uit trainlive.js (zelfde opzet
 // als de bussen: uitzetter liveTreinen in Instellingen, zonder opvraag in de testruns). Zonder rooster houden de stations hun eigen dienst.
 let treinRooster = null;

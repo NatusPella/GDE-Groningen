@@ -18,6 +18,7 @@ Math.random = () => {
 
 const V = await import('../game/js/vehicle.js');
 const B = await import('../game/js/busroutes.js');
+const { overTeNemen } = await import('../game/js/vehicle/buspop.js');
 let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log('FAIL', name, info); } };
 
@@ -154,8 +155,8 @@ const rondjeLive = (w, n = 20) => {
     ok(!nu.includes(bezet), 'de dienstbus die in de weg stond is weg');
     echt = null;
   }
-  // 6. staat er naast de dienstbus op de plek van de echte bus al een andere bus van dezelfde lijn en richting binnen 90 m, dan komt er geen live bus (lijnBezet);
-  // de dienstbus die op de plek stond blijft dan gewoon rijden in plaats van zonder vervanging weg te poppen (AI-review 30-11)
+  // 6. rijdt er al een bus van de eigen dienst op dezelfde lijn en in dezelfde richting bij de echte bus, dan wordt DIE de live bus
+  // (#922, overnemen): geen tweede bus erbij en niets dat verdwijnt of verschijnt (vroeger: geen live bus, lijnBezet)
   {
     const w3 = wereld(kaartje);
     const spot = V.spawnVehicleOnRoad(kaartje, hoofd, false, Math.random, false, true, { x: 150, y: 0 });
@@ -165,9 +166,16 @@ const rondjeLive = (w, n = 20) => {
     w3.vehicles.push(spot, buur);
     echt = { id: 'live-1', line: lijn, dir: 1, s: 750, x: 150, y: 0, angle: 0, speed: 0 };
     V.setLiveBussen({ positie: (id) => (echt && id === echt.id ? echt : null), kandidaten: () => [{ ...echt, d: 150 }] });
+    const voor = w3.vehicles.filter((v) => v.isBus).length;
     V.manageBusPopulation(w3);
-    ok(!w3.vehicles.some((v) => v.liveId === 'live-1'), 'er staat al een bus van de lijn binnen 90 m: geen live bus erbij');
-    ok(w3.vehicles.includes(spot) && w3.vehicles.includes(buur), 'de dienstbus op de plek verdwijnt niet zonder vervanging', String(w3.vehicles.filter((v) => v.isBus).length));
+    ok(spot.liveId === 'live-1' && buur.liveId == null, 'de dienstbus op de plek van de echte bus wordt de live bus (de dichtstbijzijnde langs de lijn)', `${spot.liveId} ${buur.liveId}`);
+    ok(w3.vehicles.includes(spot) && w3.vehicles.includes(buur), 'niets verdwijnt', String(w3.vehicles.filter((v) => v.isBus).length));
+    ok(w3.vehicles.filter((v) => v.liveId === 'live-1').length === 1, 'één live bus per echte bus');
+    ok(w3.vehicles.filter((v) => v.isBus).length >= voor, 'geen bus weg');
+    // een bus van een andere richting of een missiebus wordt nooit overgenomen
+    const tegen = { isBus: true, busRun: { line: lijn, dir: -1 }, x: 150, y: 0 }, missie = { isBus: true, missionCar: true, busRun: { line: lijn, dir: 1 }, x: 150, y: 0 };
+    ok(overTeNemen([tegen, missie], { line: lijn, dir: 1, s: 750 }) === null, 'tegenrichting of missiebus: niet overnemen');
+    ok(overTeNemen([{ isBus: true, busRun: { line: lijn, dir: 1 }, x: -400, y: 0 }], { line: lijn, dir: 1, s: 750 }) === null, 'te ver langs de lijn: niet overnemen');
     echt = null;
   }
   V.setLiveBussen(null);

@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { prepareLine } from '../game/js/busroutes.js';
-import { boardText, busLineOf, takeOverOffer, ledText, placeOf, lineColor, nextStopInfo, stopAnnouncement, lineEnds, stopLabel, roundDist, BOARD_COLS, LINE_COLORS } from '../game/js/busboard.js';
+import { boardText, stopPartOf, busLineOf, takeOverOffer, ledText, placeOf, lineColor, nextStopInfo, stopAnnouncement, lineEnds, stopLabel, roundDist, BOARD_COLS, LINE_COLORS } from '../game/js/busboard.js';
 
 const raw = { id: 1, ref: '75', from: 'Groningen, Hoofdstation', to: 'Winsum, Busstation', pts: [[0, 0], [2000, 0]], stops: [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 1300, y: 0 }, { x: 2000, y: 0 }] };
 const line = prepareLine(raw);
@@ -12,6 +12,15 @@ const f = boardText(line, 1), b = boardText(line, -1);
 assert.deepStrictEqual([f.ref, f.dest], ['75', 'WINSUM']);
 assert.strictEqual(b.dest, 'GRONINGEN');
 assert.notStrictEqual(f.key, b.key);
+// een stadslijn (zelfde plaats aan beide kanten): de eindhalte op het bord, niet de stad (#922)
+{
+  const stad = prepareLine({ ...raw, ref: '10', from: 'Groningen, Hoofdstation', to: 'Groningen, P+R Hoogkerk A7' });
+  assert.strictEqual(stopPartOf('Groningen, P+R Hoogkerk A7'), 'P+R Hoogkerk A7');
+  assert.strictEqual(stopPartOf('Winsum'), '');
+  assert.strictEqual(boardText(stad, 1).dest, 'P+R HOOGKERK A7');
+  assert.strictEqual(boardText(stad, -1).dest, 'HOOFDSTATION');
+  assert.deepStrictEqual([f.dest, b.dest], ['WINSUM', 'GRONINGEN'], 'een streeklijn houdt de plaats');
+}
 assert.strictEqual(lineColor('75'), lineColor('75'));
 assert.ok(LINE_COLORS.includes(f.color));
 assert.deepStrictEqual(lineEnds(line, -1), { from: 'Winsum', to: 'Groningen' });

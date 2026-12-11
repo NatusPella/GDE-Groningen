@@ -90,6 +90,7 @@ export const FLAGS = Object.freeze({
   dynvast: has('dynvast'),
   startkeuze: val('startkeuze'),
   moeilijkheid: val('moeilijkheid'),
+  livebus: val('livebus'),
 });
 
 // Prestatiestappen die voor een A/B-meting uit kunnen: ?perfoff=schaduw+actoren (scripts/perf/ab.mjs). Alles staat standaard aan.
@@ -155,6 +156,7 @@ export const FLAG_DOCS = Object.freeze({
   startkeuze: "Startkaart Alleen of Samen spelen (launchchoice.js): startkeuze=alleen slaat de kaart over en speelt alleen, zonder netwerk (devtools zet dit in elke testrun behalve --coop); startkeuze=vraag toont de kaart ook in een testrun (beeld en tests)",
   dynvast: 'dynvast: de adaptieve kwaliteit staat vast (renderschaal 1, cpuLevel 0): voor beeldtools onder last (beeldregressie, hertest, wereldbugs), zodat een beeld geen terugvalmist toont',
   benchwacht: 'benchwacht=0: de benchmark wacht tussen twee shots niet tot de volgende plek geladen is (de oude meting, om te vergelijken)',
+  livebus: 'Live bussen in een testrun (buslive.js testBron): livebus=echt vraagt de echte bron op, livebus=opname speelt het opgenomen antwoord af (livebus/opname-N.pb naast het spel), livebus=blok en livebus=traag doen een geblokkeerde of trage bron na; zonder deze vlag vraagt een testrun nooit iets op',
   perfoff: 'A/B-meting: zet prestatiestappen uit, namen gescheiden door +, bv. perfoff=schaduw+actoren (devflags.js, scripts/perf/ab.mjs)',
 });
 
