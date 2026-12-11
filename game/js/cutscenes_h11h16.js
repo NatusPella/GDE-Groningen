@@ -173,11 +173,12 @@ S['h13-bankje'] = {
     { on: 'Hij is te sterk', actor: 'tessa', anim: 'laugh' },
     { on: 'Dan klopt hij', actor: 'tammo', anim: 'nod' },
     { on: 'Dan klopt hij', dt: 0.8, actor: 'tessa', walk: [[0.0, -0.6]], speed: 0.8 },
-    { on: 'Ze zei: zeg het niet te laat', actor: 'tammo', face: 'actor:tessa' },
+    // hij kijkt voor zich uit, de weg op (niet naar Tessa: anders staat zij tussen hem en de camera)
+    { on: 'Ze zei: zeg het niet te laat', actor: 'tammo', face: 0 },
     { on: 'Wat?', actor: 'tessa', anim: 'look' },
     { on: 'Dat zei ze er niet bij', actor: 'tammo', anim: 'shrug' },
   ],
-  shots: [CLOSE('Ze zei: zeg het niet te laat', 'tammo', { dist: 1.2, fov: 26, side: -0.25 }), CLOSE('Wat?', 'tessa', { dist: 1.25, fov: 28 })],
+  shots: [{ on: 'Ze zei: zeg het niet te laat', dt: 0.2, shot: 'cut', at: [1.3, 0.35, 1.1], look: 'tammo@1.05', fov: 30 } /* hij zit: een gewone close mikt te hoog */, CLOSE('Wat?', 'tessa', { dist: 1.25, fov: 28 })],
   wide: WIDE([6.4, 4.4, 2.6], [5.6, 3.4, 2.2], 'mid:tammo,tessa@1.1'),
 };
 

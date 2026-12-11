@@ -125,7 +125,7 @@ S.F3 = {
     { on: 'Dat heb ik jou geleerd', actor: 'mem', anim: 'nod' },
     { on: 'Naast de mijne', actor: 'trijntje', anim: 'hips' },
   ],
-  shots: [],
+  shots: [{ on: 'De wagen is van jullie', dt: 0, shot: 'cut', at: [1.2, 0.7, 1.6], look: 'trijntje@1.5', fov: 32 }],
   wide: WIDE([-3.8, 2.4, 2.6], [-2.2, 1.6, 2.1], 'mid:mem,trijntje@1.2'),
 };
 
@@ -141,7 +141,7 @@ S.F4 = {
     { t: 'L6', shot: 'cut', at: [4.4, 4.6, 1.7], look: 'tammo@1.55', fov: 30 },
     { t: 'L7', shot: 'cut', at: [4.1, -0.7, 1.6], look: 'jelle@1.55', fov: 34 },
     // regel 8: Mem van voren, over Jelles schouder
-    { t: 'L8', shot: 'cut', at: [3.9, 0.2, 1.7], look: 'mem@1.5', fov: 32 },
+    { t: 'L8', shot: 'cut', at: [4.4, 0.3, 1.65], look: 'mem@1.5', fov: 32 },
     { t: 'L13', shot: 'cut', at: [3.3, 1.4, 1.6], look: 'tammo@1.55', fov: 34 },
   ],
   duo: { tammo: { at: [5.2, -1.3], face: 90, anim: 'idle' }, tessa: { at: [5.2, -0.1], face: 90, anim: 'idle' } },
@@ -200,7 +200,7 @@ S.F5 = {
     deken: { kind: 'deken', at: [3.0, 0.15, 0], face: 0 },
     duif: { kind: 'duif', at: [7.4, -4.6, 3.0], face: 0 },
     // de soeppan van Beppe (h15-jas) op de plank boven het luik, aan de kant van de kade
-    pan: { kind: 'soepketel', at: [6.6, -3.5, 1.55], face: 60 },
+    pan: { kind: 'soepketel', at: [6.0, -2.9, 1.2], face: 240 },
     // regie H11 tot H16 (28-11): de voorwerpen van de stille scène: het horloge van zijn opa, de handschoen en de koeienbel van de wagen
     horloge: { kind: 'zakhorloge', at: [3.4, 0.1, 0.45] },
     handschoen: { kind: 'handschoen', at: [3.3, -0.3, 0.45] },
@@ -226,7 +226,6 @@ S.F5 = {
     { on: 'Kon veel minder', actor: 'tessa', anim: 'lean' },
   ],
   shots: [
-    { on: 'Beppe\'s pan staat', dt: 0.1, shot: 'insert', target: 'prop:pan', dist: 1.4, fov: 32 },
     { on: 'Ik wil bij jou blijven', dt: 0.1, shot: 'dolly', from: [-0.6, 2.2, 1.4], to: [0.6, 1.6, 1.3], look: 'mid:tammo,tessa@0.95', fov: 34 },
     // ze zitten (kop op ca. 1,1 m): een gewone close mikt te hoog, dus eigen standpunten met een kijkhoogte
     { on: 'Vijf woorden', dt: 0.2, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 38 },
