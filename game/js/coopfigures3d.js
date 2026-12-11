@@ -8,11 +8,12 @@ import { getScene, getVehicleMesh } from './scene3d.js';
 import { syncZitters, aantalZitters } from './coopzitten3d.js';
 import { bestuurdersLijst } from './coopbestuur.js';
 import { isCinematicActive } from './cinematics.js';
-import { buildPersonMesh, animatePersonWalk, setHeldWeapon, applyAttackPose, seatPose, seatedY } from './models3d_people.js';
+import { buildPersonMesh, animatePersonWalk, setHeldWeapon, applyAttackPose, seatPose, seatedY, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { shareFeet } from './gait.js';
 import { swimMeshPose } from './swimcam.js';
 import { modularRemoteUpper } from './modularpeople.js';
-import { avatarVan, avatarLook, avatarLabel } from './coopspeler.js';
+import { avatarVan, avatarLook, avatarLabel, lookMeshArgs } from './coopspeler.js';
+import { figureKey } from './multiplayerfigure.js';
 import { ruimMeshOp } from './coopruim.js';
 import { syncBezig, hasBezigMeshes } from './coopbezig3d.js';
 import { planFigures, walkSpeed, remoteAim } from './coopfigures.js';
@@ -25,14 +26,14 @@ import { ligStand } from './coopfigures.js';
 const meshes = new Map(); // plek -> { mesh, char, label, prev }
 
 function build(scene, fig) {
-  const av = avatarVan(fig, fig.slot); // (#455) altijd de online-avatar, nooit Tammo of Tessa
+  const av = avatarVan(fig, fig.slot); // (#455) de online-avatar; G48: of Tammo of Tessa als de speler die figuur koos
   const look = avatarLook(av);
-  const mesh = buildPersonMesh(look.shirt, look.skin, look.opts);
+  const mesh = buildPersonMesh(...lookMeshArgs(look, { tammo: TAMMO_APPEARANCE, anita: ANITA_APPEARANCE }));
   mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   const label = makeLabel(avatarLabel(av));
   mesh.add(label);
   scene.add(mesh);
-  return { mesh, char: av.char, outfit: av.outfit || null, label, prev: null };
+  return { mesh, char: figureKey(av), outfit: av.outfit || null, label, prev: null };
 }
 function dispose(scene, e) {
   if (e.label) { e.mesh.remove(e.label); ruimMeshOp(null, e.label, { geometrie: false, materiaal: true }); } // het label heeft een eigen kaart en materiaal
@@ -55,7 +56,7 @@ export function syncFigures(world, dt) {
   for (const f of plan.add) meshes.set(f.slot, build(scene, f));
   for (const f of [...plan.keep, ...plan.add]) {
     let e = meshes.get(f.slot);
-    const avatarChar = avatarVan(f, f.slot).char; // (#455) de avatar bepaalt het model, niet de verhaalrol
+    const avatarChar = figureKey(avatarVan(f, f.slot)); // (#455) de avatar bepaalt het model; G48: met de gekozen figuur erin
     if (e.char !== avatarChar || (e.outfit || null) !== (avatarVan(f, f.slot).outfit || null)) { // ander model, of andere kleding (clothing.js, avatar.outfit)
        dispose(scene, e); e = build(scene, f); meshes.set(f.slot, e); }
     const map = world.map;

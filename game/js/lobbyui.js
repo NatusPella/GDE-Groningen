@@ -18,7 +18,7 @@ import { icoon } from './icons.js';
 import { oskKnop } from './oskview.js';
 import { keyTextHtml } from './keycap.js';
 import { KOPIEER, magStarten, startKnop } from './playerstatus.js';
-import { createLobby, reduce, view, profielNaam, ROLES, ROUTES, PROFIEL_KLEUREN, VERBIND_TIK_MS } from './lobby.js';
+import { createLobby, reduce, view, profielNaam, ROLES, ROUTES, PROFIEL_KLEUREN, VERBIND_TIK_MS, FIGUUR_WENSEN } from './lobby.js';
 import { consentOnthoudenHtml } from './onlineconsentui.js';
 import { getSettings, setSetting } from './settings.js';
 import { getDifficultyLevel } from './difficulty.js';
@@ -35,7 +35,6 @@ import { VORM_TEKEN } from './coopspelers.js';
 import { meet, beoordeel, foutrapport, verbindingslog } from './net/diagnose.js';
 import { maakEnv } from './net/diagnoseenv.js';
 import { VERSION } from './version.js';
-import { EXTRA_CHARS } from './coopplayers.js';
 import { createWizard, reduceWizard, wizTerug, wizStep, WSTEP, kanVerder } from './multiplayerwizard.js';
 import { wizardHtml } from './multiplayerwizardui.js';
 import { devWarn } from './devwarn.js';
@@ -282,7 +281,7 @@ export function mountLobby(root, hooks, opts = {}) {
       (klein ? wensen : '');
     // #1011: in het paneel Samen spelen tekent de wizard dezelfde stukken in stappen met een vaste voet
     const wzHtml = () => wizardHtml({
-      v, state, wz, icoon, keyTextHtml, kleurKlasse, VORM_TEKEN, EXTRA_CHARS, PROFIEL_KLEUREN,
+      v, state, wz, icoon, keyTextHtml, kleurKlasse, VORM_TEKEN, EXTRA_CHARS: FIGUUR_WENSEN, PROFIEL_KLEUREN, // G48: Tammo en Tessa staan ook in de keuze
       uitlegOpen: !!(root.querySelector && root.querySelector('.sw-info[open]')), meerOpen: !!(root.querySelector && root.querySelector('.sw-acties[open]')),
       stukken: { code, chips, startHint, sessies, ww, toestemming, invoer, profielFout: v.profiel && v.profiel.fout ? `<p class="coop-error" role="alert">${esc(v.profiel.fout)}</p>` : '', uitleg: v.lines },
     });
@@ -913,7 +912,7 @@ export function mountLobby(root, hooks, opts = {}) {
     if (e.target && e.target.classList && e.target.classList.contains('coop-profiel-naam')) {
       state = reduce(state, { t: 'profiel', naam: e.target.value });
       const voorbeeld = wizard && root.querySelector ? root.querySelector('.sw-voorbeeld-naam') : null; // het live voorbeeld volgt het typen
-      if (voorbeeld) voorbeeld.textContent = String(e.target.value || '').trim() || (state.wens && (EXTRA_CHARS.find((c) => c.id === state.wens) || {}).naam) || 'Je figuur';
+      if (voorbeeld) voorbeeld.textContent = String(e.target.value || '').trim() || (state.wens && (FIGUUR_WENSEN.find((c) => c.id === state.wens) || {}).naam) || 'Je figuur';
     } else if (wizard && e.target && e.target.classList && e.target.classList.contains('coop-sessienaam')) wz = reduceWizard(wz, { t: 'sessienaam', tekst: e.target.value });
     // het wachtwoord (#450): meteen bewaren en bij de gastheer meteen laten gelden voor de volgende kennismaking
     else if (e.target && e.target.classList && e.target.classList.contains('coop-wachtwoord')) { state = reduce(state, { t: 'wachtwoord', tekst: e.target.value }); pasWachtwoordToe(); }

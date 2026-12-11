@@ -192,6 +192,8 @@ const BASE_DEFAULTS = {
   // van je figuur.
   onlineNaam: '',
   onlineKleur: '#4fb3ff',
+  // G48 (Samen spelen): de figuur die je wilt zijn: 'tammo', 'anita' (Tessa), 'own' (je eigen figuur) of '' = wie je nu speelt
+  onlineFiguur: '',
   // Consent for Samen spelen (#528, ADR 0022): null = never asked, true = wants to
   // play with others, false = a private session for one. Null must never read as
   // "yes": it means the game still has to ask, and asks before any contact.
@@ -220,8 +222,9 @@ const DEFAULTS = { ...BASE_DEFAULTS, ...deckDefaults(isSteamDeck()) };
 // `multiplayerConsentRemembered` niet: na een herstel vroeg het spel opnieuw om toestemming
 // terwijl het antwoord bewaard bleef, en je kleur sprong terug (#985 punt 6).
 // #1169: de moeilijkheid hoort bij de save, niet bij de voorkeuren van het apparaat: herstellen zet hem niet terug.
-const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'padBinds', 'onlineMeedoen', 'samenZinnen', 'onlineNaam', 'onlineKleur', 'multiplayerConsentRemembered']);
+const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'padBinds', 'onlineMeedoen', 'samenZinnen', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'multiplayerConsentRemembered']);
 const SHIFT_CHOICES = ['auto', 'manual', 'clutch'];
+const ONLINE_FIGUREN = ['', 'tammo', 'anita', 'own']; // G48, zelfde lijst als multiplayerfigure.js FIGURES (plus '')
 // eigen sleutels, geen in-operator: "toString" of "constructor" uit een met de hand bewerkt bestand is geen keuze (review 22-11)
 const hasKey = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
 // 11-12 (besluit eigenaar, toegankelijkheid): Reuzegroot erbij voor wie verder van het scherm zit of slechter ziet
@@ -296,6 +299,7 @@ function load() {
     // de online-avatar (#455): een kleur blijft een kleur, anders de standaard
     if (!/^#[0-9a-f]{6}$/i.test(out.onlineKleur)) out.onlineKleur = DEFAULTS.onlineKleur;
     out.onlineNaam = cleanOnlineNaam(out.onlineNaam);
+    if (!ONLINE_FIGUREN.includes(out.onlineFiguur)) out.onlineFiguur = DEFAULTS.onlineFiguur; // G48: een onbekende figuur wordt 'wie je nu speelt'
     // toestemming voor Samen spelen (#528, ADR 0022): alleen een echte ja of nee telt.
     // De lus hierboven kopieert geen null (typeof null is 'object'), dus dit moet apart:
     // ontbrekend, null, "true", 1 of wat dan ook wordt null en dus "nog nooit gevraagd".
@@ -410,6 +414,7 @@ const CHOICES = {
   touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
   hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS,
+  onlineFiguur: ONLINE_FIGUREN,
 };
 const KEYED = { textSize: TEXT_SIZES, screenShake: SHAKE_STANDEN, subtitleVlak: SUBTITLE_VLAKKEN, subtitleSize: SUBTITLE_SIZES, quality: QUALITY_PRESETS, drawDistance: VIEW_DISTANCES };
 const RANGES = {

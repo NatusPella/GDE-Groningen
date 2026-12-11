@@ -35,7 +35,7 @@ import {
 } from './vehicle.js';
 import { DEAD_DURATION } from './pedconst.js';
 import { attachCarry, carryPose } from './streetlife3d.js';
-import { gastheerAvatar, metgezelSleutel } from './coopclient.js'; import { avatarLook, avatarLabel } from './coopspeler.js'; import { makeLabel } from './avatarlabel3d.js'; // de gastheer bij een gast als zijn online-avatar (#455)
+import { gastheerAvatar, metgezelSleutel, ownAvatarDraw, companionTaken } from './coopclient.js'; import { avatarLook, avatarLabel, lookMeshArgs } from './coopspeler.js'; import { figureKey } from './multiplayerfigure.js'; import { makeLabel } from './avatarlabel3d.js'; // de gastheer bij een gast als zijn online-avatar (#455)
 import { buildPersonMesh, setModularPlayerLooks, releasePersonGeometry, animatePersonWalk, plantFeet, applyAttackPose, applyHitReaction, setHeldWeapon, seatPose, seatedY, waveOverlay, juichOverlay, carryOverlay, TAMMO_APPEARANCE, ANITA_APPEARANCE, fistOverlay } from './models3d_people.js';
 import { syncDoorsNear, vraagVoorAnim } from './vehicledoors3d.js';
 import { syncCabins } from './cabin3d.js';
@@ -371,6 +371,14 @@ const staticProps = [];
 let policeHeliMesh = null;
 let playerMesh = null;
 let playerCharacter = 'tammo';
+let ownRiderAppearance = null; // G48: de eigen figuur op de fiets of scooter (anders Tammo of Tessa)
+// G48: het uiterlijk (buildPersonMesh-opties) van je eigen figuur, of null voor Tammo of Tessa
+function ownAvatarAppearance(av) {
+  if (!av) { ownRiderAppearance = null; return null; }
+  const [shirt, skin, opts] = lookMeshArgs(avatarLook(av), { tammo: TAMMO_APPEARANCE, anita: ANITA_APPEARANCE });
+  ownRiderAppearance = { ...(opts || {}), shirt, skin };
+  return ownRiderAppearance;
+}
 let companionMesh = null;
 let companionCharacter = null;
 const playerSeatTr = makeSeatTracker();
@@ -808,12 +816,12 @@ function syncPlayerRider(pv, pvMesh, hide, t = 0) {  const want = pv && (pv.isBi
     if (playerRider && playerRider.parent) playerRider.parent.remove(playerRider);
     return;
   }
-  if (!playerRider || playerRiderChar !== playerCharacter || !!playerRider.userData.qRig !== (mensenFase(FLAGS.mensen) >= 3 && modularReady())) {
+  if (!playerRider || playerRiderChar !== playerCharacter || (!ownRiderAppearance && !!playerRider.userData.qRig !== (mensenFase(FLAGS.mensen) >= 3 && modularReady()))) {
     if (playerRider) {
       if (playerRider.parent) playerRider.parent.remove(playerRider);
       disposeObject(playerRider); // #788: de oude look geeft zijn gedeelde rompgeometrie terug
     }
-    const app = playerCharacter === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE;
+    const app = ownRiderAppearance || (playerCharacter === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE);
     playerRider = enableShadows(buildPersonMesh(app.shirt, app.skin, app), false);
     playerRiderChar = playerCharacter;
   }
@@ -3446,12 +3454,15 @@ export function update3D(dt, world) {
   // spelerfase (?mensen=q3, ADR 0050): de speler wordt een modulaire mens zodra de rigs geladen zijn
   const playerQ = mensenFase(FLAGS.mensen) >= 3 && modularReady();
   if (playerQ) setModularPlayerLooks(true);
-  if (player.character !== playerCharacter || (playerQ && !playerMesh.userData.qRig)) {
-    playerCharacter = player.character;
+  // G48: koos je in Samen spelen je eigen figuur, dan ben je ook in je eigen beeld je online-avatar (zoals de anderen je zien)
+  const ownAv = ownAvatarDraw(world);
+  const playerKey = ownAv ? figureKey(ownAv) : player.character;
+  if (playerKey !== playerCharacter || (playerQ && !playerMesh.userData.qRig && !ownAv)) {
+    playerCharacter = playerKey;
     scene.remove(playerMesh);
     disposeObject(playerMesh); // #788: de oude look geeft zijn gedeelde rompgeometrie terug
-    const appearance = playerCharacter === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE;
-    const q = playerQ ? buildModularFromAppearance(appearance) : null;
+    const appearance = ownAvatarAppearance(ownAv) || (playerCharacter === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE);
+    const q = playerQ && !ownAv ? buildModularFromAppearance(appearance) : null;
     if (q) addBlobShadow(q, 0.85, 0.85);
     playerMesh = q ? enableShadows(q, false) : buildPersonActor(appearance.shirt, appearance.skin, appearance);
     scene.add(playerMesh);
@@ -3553,7 +3564,8 @@ export function update3D(dt, world) {
   // Samen spelen (#502): world.companion is de computermetgezel (cooproles.metgezelVoorSpeler). Een gast is een eigen
   // figuur (coopfigures3d.js) en wordt hier niet meer als Tessa/Tammo getekend; alleen een lokaal bestuurde metgezel
   // (world.coop.remote, de tweede speler achter hetzelfde toetsenbord) houdt dit lichaam.
-  const comp = world.coop && world.coop.remote ? null : world.companion;
+  // G48: is de andere verhaalrol de figuur van een medespeler, dan staat de computermetgezel niet in beeld (nooit twee keer dezelfde)
+  const comp = (world.coop && world.coop.remote) || companionTaken(world) ? null : world.companion;
   if (!comp && companionMesh) companionMesh.visible = false; // geen computermetgezel: geen tweede Tessa in beeld (#502)
   if (comp) {
     const compKey = metgezelSleutel(world); // op een gast is dit de gastheer: zijn online-avatar met naamlabel (#455), anders de verhaalrol
@@ -3562,8 +3574,8 @@ export function update3D(dt, world) {
       if (companionMesh) { scene.remove(companionMesh); disposeObject(companionMesh); } // #788
       const hostAv = gastheerAvatar(world);
       if (hostAv) {
-        const look = avatarLook(hostAv);
-        companionMesh = buildPersonActor(look.shirt, look.skin, look.opts);
+        const look = avatarLook(hostAv); // G48: Tammo of Tessa als de gastheer die figuur koos, anders zijn eigen figuur
+        companionMesh = buildPersonActor(...lookMeshArgs(look, { tammo: TAMMO_APPEARANCE, anita: ANITA_APPEARANCE }));
         companionMesh.add(makeLabel(avatarLabel(hostAv)));
       } else {
         const appearance = comp.character === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE;

@@ -97,6 +97,7 @@ const buiten = {
   onlineKleur: ['rood', 5, '#12', '#gggggg'],
   onlineNaam: [5, null, 'x'.repeat(5000)],
   onlineMeedoen: ['true', 1, 'ja', {}],
+  onlineFiguur: ['tessa', 5, null, 'Tammo', {}], // G48
 };
 for (const [k, lijst] of Object.entries(buiten)) {
   for (const v of lijst) {
@@ -122,6 +123,7 @@ for (const [k, lijst] of Object.entries(buiten)) {
         case 'keyBinds': case 'padBinds': assert.ok(s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])); break;
         case 'onlineKleur': assert.match(s.onlineKleur, /^#[0-9a-f]{6}$/i); break;
         case 'onlineNaam': assert.ok(typeof s.onlineNaam === 'string' && s.onlineNaam.length <= 16); break;
+        case 'onlineFiguur': assert.ok(['', 'tammo', 'anita', 'own'].includes(s.onlineFiguur), String(s.onlineFiguur)); break;
         case 'onlineMeedoen': assert.equal(s.onlineMeedoen, null, 'alleen een echte ja of nee telt (toestemming, ADR 0022)'); break;
         default: assert.fail('onbekende sleutel in de test');
       }

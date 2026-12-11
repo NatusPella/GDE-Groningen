@@ -297,13 +297,19 @@ t('N spelers: een verbroken speler staat in de lijst; de pauze noemt de naam', (
   const h = L.reduce(L.reduce(s, { t: 'hold', slot: 2, naam: 'Bram' }), { t: 'status', status: 'lost' });
   assert.match(L.view(h).lines[0], /Bram is niet meer bereikbaar/); assert.match(L.view(h).lines[1], /zonder Bram.*er wordt niemand verwijderd/);
 });
-t('N spelers: de gast ziet de lijst en kiest zijn eigen figuur; alleen figuren uit de lijst', () => {
+t('N spelers: de gast ziet de lijst en kiest zijn figuur: Tammo, Tessa of een eigen figuur uit de lijst (G48)', () => {
   let s = run(APP, { t: 'kies', rol: 'gast' });
   // (#516) elke gast, ook plek 1, kiest een eigen figuur: de lijst heeft er nu 16 (Roos erbij voor 16 spelers, Wout voor de gastheer zonder eigen keuze, #1474).
-  assert.equal(L.view(s).wensen.length, 16);
-  assert.ok(!L.view(s).wensen.some((w) => w.id === 'tammo' || w.id === 'anita'), 'Tammo en Tessa zijn niet te kiezen');
+  // G48 (besluit eigenaar 11-12): Tammo en Tessa staan er nu voor (wie het spel opende geeft een vrije als ze bezet zijn): 2 + 16.
+  assert.equal(L.view(s).wensen.length, 18);
+  assert.deepEqual(L.view(s).wensen.slice(0, 2).map((w) => w.id), ['tammo', 'anita'], 'Tammo en Tessa eerst');
   s = L.reduce(s, { t: 'wens', char: 'bram' }); assert.equal(s.wens, 'bram'); assert.equal(L.view(s).wensen.find((w) => w.id === 'bram').gekozen, true);
-  assert.equal(L.reduce(s, { t: 'wens', char: 'tammo' }).wens, null);
+  assert.equal(L.reduce(s, { t: 'wens', char: 'tammo' }).wens, 'tammo');
+  assert.equal(L.reduce(s, { t: 'wens', char: 'bestaatniet' }).wens, null);
+  // G48: Tessa gevraagd, maar die was van een ander: de gast leest wat hij kreeg
+  const sT = L.reduce(s, { t: 'wens', char: 'anita' });
+  assert.match(L.jijRegel(sT, [{ slot: 1, char: 'sanne', naam: 'Sanne', avatar: { fig: 'tammo' } }], 1), /Tessa.*bezet.*Tammo/);
+  assert.equal(L.jijRegel(sT, [{ slot: 1, char: 'sanne', naam: 'Sanne', avatar: { fig: 'anita' } }], 1), '');
   const v = L.reduce(L.reduce(s, { t: 'status', status: 'ok' }), { t: 'spelers', lijst: LIJST(3), max: 4 });
   assert.match(L.view(v).lines[0], /Spelers \(3 van 4\)/);
   // #642: een gast kan het spel ook verlaten én iedereen stoppen voorstellen
@@ -362,7 +368,7 @@ t('jouw figuur (#455): geen vaste rol per plek; je leest wat je kreeg als je wen
   assert.doesNotMatch(gast('bram', ['tammo', 'anita', 'bram'], 2), /Je koos/);
   assert.match(gast('bram', ['tammo', 'anita', 'bram', 'rik'], 3), /Je koos Bram, maar die was al bezet: je kreeg Rik/);
   const invoer = L.view(run(APP, { t: 'kies', rol: 'gast' })).lines.join(' ');
-  assert.match(invoer, /eigen verhaal/); assert.match(invoer, /de anderen zien je als je online-avatar/);
+  assert.match(invoer, /Tammo, Tessa of een eigen figuur/); assert.match(invoer, /vrije figuur/); // G48: elke speler kiest zijn figuur
 });
 t('in een sessie lees je hoe anderen je zien en dat je op passief staat (#455, #447)', () => {
   const v = L.view(L.reduce(run(APP, { t: 'kies', rol: 'host' }, { t: 'status', status: 'ok' }), { t: 'spelers', lijst: [{ slot: 0, char: 'tammo', naam: 'Tammo' }, { slot: 1, char: 'anita', naam: 'Tessa' }], max: 8 }));

@@ -4,6 +4,7 @@
 // Pure logica: de lijst met spelers (roster), plekken, figuren en kleuren,
 // verwijderen, en wat er gebeurt als iemand wegvalt. Geen DOM, geen netwerk.
 import { cleanOutfitCode } from './clothing.js';
+import { cleanFigure, freeFigure, holderOf, figureBlock, figureOf, dedupeFigures } from './multiplayerfigure.js';
 
 export const MIN_MAX = 4;   // de online modus laat minimaal 4 spelers toe
 export const ABS_MAX = 16;  // bovengrens van het protocol (plekken in de codec); in de praktijk bepaalt de verbinding van de host het
@@ -130,7 +131,9 @@ export function zetVerbinding(r, slot, v) { const s = speler(r, slot); if (s) s.
 // verhaalrol. De speler vult de naam zelf in bij Samen spelen; het filter zelf
 // (verboden woorden, geen echte personen) staat in coopspeler.avatarVan en
 // net/serverlijst.schoonNaam. Hier bewaren we alleen wat veilig door het net kan.
-export function zetAvatar(r, slot, avatar = {}) {
+// G48: het veld `fig` (Tammo, Tessa of de eigen figuur, multiplayerfigure.js). Bij aansluiten (opts.join) krijgt een
+// bezette wens een vrije figuur; later wisselen naar een bezette figuur verandert niets (zetFiguur geeft de reden).
+export function zetAvatar(r, slot, avatar = {}, opts = {}) {
   const s = speler(r, slot);
   if (!s || !avatar || typeof avatar !== 'object') return null;
   const c = charInfo(avatar.char);
@@ -138,9 +141,24 @@ export function zetAvatar(r, slot, avatar = {}) {
   const naam = typeof avatar.naam === 'string' && avatar.naam.trim() ? avatar.naam.trim().slice(0, 24) : null;
   const kleur = /^#[0-9a-f]{6}$/i.test(avatar.kleur || '') ? avatar.kleur : null;
   const outfit = cleanOutfitCode(avatar.outfit); // de kleding van de speler (clothing.js encodeOutfit): optioneel, een oude client kent hem niet
-  s.avatar = { ...(s.avatar || {}), ...(char ? { char } : {}), ...(naam ? { naam } : {}), ...(kleur ? { kleur } : {}), ...(outfit ? { outfit } : {}) };
+  const wens = cleanFigure(avatar.fig);
+  const fig = !wens ? null : opts.join ? freeFigure(r.spelers, slot, wens) : holderOf(r.spelers, wens, slot) ? null : wens;
+  s.avatar = { ...(s.avatar || {}), ...(char ? { char } : {}), ...(naam ? { naam } : {}), ...(kleur ? { kleur } : {}), ...(outfit ? { outfit } : {}), ...(fig ? { fig } : {}) };
   maakUniek(r, s);
   return s.avatar;
+}
+
+// G48: een speler wisselt van figuur in een lopende sessie. De host beslist (hij houdt de lijst): een bezette figuur,
+// een missie of iets waar de speler mee bezig is geeft een reden en verandert niets. ctx: { mission, busy } van die speler.
+export function zetFiguur(r, slot, want, ctx = {}) {
+  const s = speler(r, slot);
+  if (!s) return { ok: false, reason: 'Die speler is er niet meer.' };
+  const reason = figureBlock(r.spelers, slot, want, ctx);
+  if (reason) return { ok: false, reason };
+  const fig = cleanFigure(want);
+  const was = figureOf(s);
+  s.avatar = { ...(s.avatar || {}), fig };
+  return { ok: true, fig, changed: was !== fig };
 }
 
 // Twee keer "Sanne" in dezelfde kleur is in een lijst niet te volgen (#985): wie later komt krijgt een nummer achter
@@ -186,7 +204,7 @@ const jsonBytes = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
 const lijstBericht = (r, mode) => ({ k: 'spelers', max: r.max, lijst: lijst(r).map(({ slot, char, rol, verbinding, avatar }) => {
   let av = avatar;
   if (av && mode === 1) { const { outfit, ...rest } = av; av = Object.keys(rest).length ? rest : null; }
-  if (mode === 2) av = null;
+  if (mode === 2) av = avatar && cleanFigure(avatar.fig) ? { fig: avatar.fig } : null; // G48: de figuur (een paar bytes) gaat altijd mee
   return { slot, char, rol, verbinding, ...(av ? { avatar: av } : {}) };
 }) });
 export function lijstEvent(r, budget = LIJST_BUDGET) {
@@ -222,9 +240,9 @@ export function leesLijstEvent(b) {
     if (!s || !Number.isInteger(s.slot) || s.slot < 0 || s.slot >= ABS_MAX || seen.has(s.slot) || !charInfo(s.char)) return null;
     if (s.avatar !== undefined && (!s.avatar || typeof s.avatar !== 'object')) return null;
     const av = s.avatar && typeof s.avatar === 'object' ? s.avatar : null;
-    seen.add(s.slot); out.push({ slot: s.slot, char: s.char, rol: s.rol === 'host' ? 'host' : 'gast', verbinding: ['ok', 'lag', 'lost'].includes(s.verbinding) ? s.verbinding : 'ok', ...(av ? { avatar: { ...(charInfo(av.char) && !MAIN_CHARS.some((m) => m.id === av.char) ? { char: av.char } : {}), ...(typeof av.naam === 'string' ? { naam: av.naam.slice(0, 24) } : {}), ...(/^#[0-9a-f]{6}$/i.test(av.kleur || '') ? { kleur: av.kleur } : {}), ...(cleanOutfitCode(av.outfit) ? { outfit: av.outfit } : {}) } } : {}) });
+    seen.add(s.slot); out.push({ slot: s.slot, char: s.char, rol: s.rol === 'host' ? 'host' : 'gast', verbinding: ['ok', 'lag', 'lost'].includes(s.verbinding) ? s.verbinding : 'ok', ...(av ? { avatar: { ...(charInfo(av.char) && !MAIN_CHARS.some((m) => m.id === av.char) ? { char: av.char } : {}), ...(typeof av.naam === 'string' ? { naam: av.naam.slice(0, 24) } : {}), ...(/^#[0-9a-f]{6}$/i.test(av.kleur || '') ? { kleur: av.kleur } : {}), ...(cleanOutfitCode(av.outfit) ? { outfit: av.outfit } : {}), ...(cleanFigure(av.fig) ? { fig: av.fig } : {}) } } : {}) });
   }
-  return { max: clampMax(b.max), spelers: out };
+  return { max: clampMax(b.max), spelers: dedupeFigures(out) }; // G48: nooit twee keer Tammo of Tessa, ook niet van een oude of kapotte host
 }
 
 // Pauze bij wegvallen, per speler (#452): alle spelers zijn gelijkwaardig, dus een weggevallen speler houdt de rest niet op.

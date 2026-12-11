@@ -3,8 +3,8 @@
 // does the swap itself (the existing swapCharacter plus the short fade); scripts/freeswap_test.mjs runs the rule in node.
 //
 // Not allowed:
-//   - in Samen spelen: every player has a fixed character there (host Tammo, guest Tessa, coop.fixedChars), and
-//     {B} is "bij de groep komen" in a session (coopnet.js);
+//   - in Samen spelen: every player picks his own figure there (G48, multiplayerfigure.js: Tammo, Tessa or his own
+//     figure, each once in view), in Pauzemenu > Spelers; {B} is "bij de groep komen" in a session (coopnet.js);
 //   - during a mission, a side job, a race, a minigame, a scene, the pigeon or anything else playerBusy counts;
 //   - during farming or football, which Tessa does (karakterbonus.js activiteitKar);
 //   - on a story step that names its own character (step.player): that step is theirs and story.js would swap back.
@@ -15,7 +15,7 @@ export const FREE_SWAP_KEY = 'b';
 export const FREE_SWAP_HINT = 'hint:vrijwisselen';
 
 export function freeSwapBlock({ coop = false, busy = false, busyWhy = null, activity = false, stepPlayer = null, current = null, ragdoll = false } = {}) {
-  if (coop) return 'Wisselen kan niet in Samen spelen: ieder heeft daar een vast personage.';
+  if (coop) return 'In Samen spelen kies je je figuur bij Spelers in het pauzemenu.';
   if (activity) return 'Boeren en voetballen doet Tessa: wisselen kan daarna weer.';
   if (busy) return busyWhy === 'mission' || busyWhy === 'missionPhase' ? 'Wisselen kan niet tijdens een missie.' : 'Wisselen kan nu niet: maak eerst af waar je mee bezig bent.';
   if (ragdoll) return 'Wisselen kan nu niet.';

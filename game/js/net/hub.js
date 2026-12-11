@@ -106,7 +106,7 @@ export class HostHub {
         const p = wijsPlekToe(hub.roster, hello && hello.char);
         if (!p) return null;
         hub.pending.delete(ses); hub.sessions.set(p.slot, ses);
-        if (hello && hello.avatar) zetAvatar(hub.roster, p.slot, hello.avatar); // de online-avatar van de gast (#455)
+        if (hello && hello.avatar) zetAvatar(hub.roster, p.slot, hello.avatar, { join: true }); // de online-avatar van de gast (#455); een bezette figuur wordt een vrije (G48)
         const c = charInfo(p.char);
         return { slot: p.slot, extra: { char: p.char, naam: c.naam, kleur: c.kleur, max: hub.roster.max, lijst: lijstEvent(hub.roster, WELKOM_BUDGET).lijst, ...(typeof hub.cfg.niveau === 'function' ? { niveau: schoonNiveau(hub.cfg.niveau()) } : null) } }; // #1169: het niveau van de wereld (optioneel; een oude gast negeert het) // de korte lijst (zonder naam en kleur): met 16 spelers past de volle lijst niet in een welkomstbericht (MAX_JSON)
       },

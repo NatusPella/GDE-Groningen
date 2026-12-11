@@ -10,6 +10,7 @@ import { charInfo, standaardFiguur } from './coopplayers.js';
 import { schoonNaam } from './net/serverlijst.js';
 import { isVerhaalrol } from './cooproles.js';
 import { ownOutfitCode, decodeOutfit, outfitToLook } from './clothing.js';
+import { cleanFigure, isStoryFigure, OWN_FIGURE } from './multiplayerfigure.js';
 
 export const KNOP_RENNEN = 1, KNOP_HANDREM = 2, KNOP_SPRING = 4, KNOP_BUK = 8, KNOP_AANVAL = 16, KNOP_ZICHT = 32; // aanval: de aanvalsknop van een gast met een wapen (coopwapen.js); zicht: rechtermuisknop vast met een wapen met een kijker (jachtgeweer): richten door de kijker
 export const SPRONG_SNELHEID = 3.45; // m/s omhoog, zoals player.js (JUMP_SPEED): ongeveer 0,6 m hoog
@@ -42,6 +43,7 @@ export function avatarVan(speler = {}, slot = 0) {
     kleding: typeof av.kleding === 'string' && av.kleding.trim() ? av.kleding.slice(0, 40) : basis.kleding,
     huid: basis.huid, seed: basis.seed, variant: basis.variant,
     outfit: ownOutfitCode(av.outfit), // de kleding van de speler zelf (optioneel); zonder code, of met de beginkleding van Tammo of Tessa, de figuur uit de lobby (F3e)
+    fig: cleanFigure(av.fig) || cleanFigure(bron.fig) || OWN_FIGURE, // G48: Tammo, Tessa of de eigen figuur (multiplayerfigure.js); een oude client: de eigen figuur
   };
 }
 
@@ -51,13 +53,28 @@ export function avatarLook(avatar) {
   const a = avatar && avatar.seed != null ? avatar : avatarVan(avatar);
   // met een outfit-code draagt de medespeler zijn eigen kleding (zelfde modellen en compositie als de speler); zonder code de kleur van zijn avatar
   const worn = a.outfit ? decodeOutfit(a.outfit) : null;
+  // G48: koos de speler Tammo of Tessa, dan tekent iedereen het model van die verhaalrol (story), met zijn eigen kleding erover
+  if (isStoryFigure(a.fig)) {
+    const o = worn ? outfitToLook(worn, {}) : null;
+    const over = o ? { look: o.look, ...(o.shirtBands ? { shirtBands: o.shirtBands } : {}), ...(o.pants != null ? { pants: o.pants } : {}), ...(o.shoes != null ? { shoes: o.shoes } : {}), ...(o.cap != null ? { cap: o.cap } : {}), ...(o.body ? { body: o.body } : {}), ...(o.hairStyle ? { hairStyle: o.hairStyle } : {}), ...(o.hair != null ? { hair: o.hair } : {}) } : {};
+    return { karakter: a.fig, story: a.fig, shirt: o ? o.shirt : null, skin: null, opts: over };
+  }
   if (worn) {
     const o = outfitToLook(worn, {});
     return { karakter: null, shirt: o.shirt, skin: a.huid, opts: { speler: true, seed: a.seed, variant: a.variant, look: o.look, ...(o.shirtBands ? { shirtBands: o.shirtBands } : {}), ...(o.pants != null ? { pants: o.pants } : {}), ...(o.shoes != null ? { shoes: o.shoes } : {}), ...(o.cap != null ? { cap: o.cap } : {}), ...(o.body ? { body: o.body } : {}), ...(o.hairStyle ? { hairStyle: o.hairStyle } : {}), ...(o.hair != null ? { hair: o.hair } : {}) } };
   }
   return { karakter: null, shirt: hexInt(a.kleur), skin: a.huid, opts: { speler: true, seed: a.seed, variant: a.variant } };
 }
-export const avatarLabel = (avatar) => { const a = avatar && avatar.naam ? avatar : avatarVan(avatar); return { tekst: a.naam, kleur: a.kleur, vorm: a.vorm }; };
+// De drie argumenten voor buildPersonMesh(shirt, skin, opts): een verhaalfiguur op het uiterlijk van die rol
+// (appearances: { tammo, anita } uit models3d_people.js), anders de eigen figuur. Puur, zodat de 3D-kant niets hoeft te kiezen.
+export function lookMeshArgs(look, appearances = {}) {
+  if (look && look.story) {
+    const app = appearances[look.story] || {};
+    return [look.shirt != null ? look.shirt : app.shirt, app.skin, { ...app, ...(look.opts || {}), ...(look.shirt != null ? { shirt: look.shirt } : {}) }];
+  }
+  return [look.shirt, look.skin, look.opts];
+}
+export const avatarLabel =(avatar) => { const a = avatar && avatar.naam ? avatar : avatarVan(avatar); return { tekst: a.naam, kleur: a.kleur, vorm: a.vorm }; };
 
 // Knoppen van de gast: rennen, handrem (met het stuur), springen en bukken (te voet).
 export function knoppen({ rennen = false, handrem = false, springen = false, bukken = false, aanval = false, zicht = false } = {}) {
