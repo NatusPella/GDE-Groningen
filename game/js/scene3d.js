@@ -852,6 +852,10 @@ function syncPlayerRider(pv, pvMesh, hide, t = 0) {  const want = pv && (pv.isBi
     // spelerfase (?mensen=q3): de modulaire mens zit op het zadel met de rijclip, handen aan het stuur en voeten bij de trappers
     // (seating3d.js placeSeatedLocal); de ingebouwde procedurele fietser van het model wordt verborgen, zoals hieronder
     pvMesh.userData.vehicleRef = pv;   // snelheid voor de trappers (seating3d.js wheelCtx)
+    // een motor of schakelbrommer: met helm, op maat van het modulaire hoofd (models3d_vehicles.js attachHelmet, #1418)
+    const helm = pv.isScooter && (pv.model.motorbike || pv.model.geared);
+    if (helm && !ud.helmet) attachHelmet(playerRider, pv.model.motorbike === 'sport' ? 0xe8e6e0 : pv.model.geared ? 0xd8c8a0 : 0x1c1c1e);
+    else if (!helm && ud.helmet) { ud.head.remove(ud.helmet); ud.helmet = null; }
     placeSeatedLocal(playerRider, vehicleSeat(pv, true), t);
     const figQ = pvMesh.userData.riderFig || pvMesh.children.find((c) => c !== playerRider && c.userData && (c.userData.legL || c.userData.qRig));
     if (figQ && figQ !== playerRider) figQ.visible = false;
@@ -3154,7 +3158,7 @@ export function update3D(dt, world) {
       if (v.flat || mesh.userData.flatIdx >= 0) applyFlatTire(mesh, v);
       // fietsers van anderen trappen mee (#1337): alleen dichtbij, de modulaire mens kost per beeld een IK-ronde
       // de fatbikes van de missie (fatbikerider.js) trappen op elke afstand en ook het eerste beeld: nooit een rijder in T-houding
-      if (v.isBike && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && needsRiderSync(v, Math.hypot(v.x - player.x, v.y - player.y))) { if (v.missionFatbike) ensureRiderPosed(mesh, v, world.time, syncBikeRiderPedals); else syncBikeRiderPedals(mesh, v, world.time); }
+      if ((v.isBike || v.isScooter) && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && needsRiderSync(v, Math.hypot(v.x - player.x, v.y - player.y))) { if (v.missionFatbike) ensureRiderPosed(mesh, v, world.time, syncBikeRiderPedals); else syncBikeRiderPedals(mesh, v, world.time); }
       if (v.isBoat) {
         animateBoat(mesh, v, world, animDt);
         crewCtx.dist = Math.hypot(v.x - player.x, v.y - player.y);

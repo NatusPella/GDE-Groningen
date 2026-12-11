@@ -7,7 +7,7 @@
 // Alleen three.js en bestaande bouwers. Stoelen: 0 bestuurder, 1 bijrijder voorin, 2 en hoger de passagiers.
 import { buildPersonMesh } from './models3d_people.js';
 import { vehicleSeatAt, placeSeatedLocal } from './seating3d.js';
-import { riderSeatFor } from './models3d_vehicles.js';
+import { riderSeatFor, attachHelmet } from './models3d_vehicles.js';
 import { figuurLook } from './coopplayers.js';
 import { ruimMeshOp } from './coopruim.js';
 import { heeftAutoPortier } from './sfx/samples.js';
@@ -63,7 +63,17 @@ function trapMee(p, mesh, base) {
 
 function plaats(p, v, stoel, t = 0, seat = null) {
   const fiets = v.isBike || v.isScooter;
-  if (fiets && stoel === 0 && v._mount !== 'horse') return fietsHouding(p, v);
+  if (fiets && stoel === 0 && v._mount !== 'horse') {
+    if (!p.userData.qRig) return fietsHouding(p, v);
+    // een modulaire medespeler: dezelfde rijclip en IK als de speler zelf (scene3d.js syncPlayerRider): handen aan de grepen, voeten op de
+    // trappers of de steunen, op een motor met helm (#1418); de botten van het eigen model (fietsHouding) doen op dit model niets
+    if (p.parent) p.parent.userData.vehicleRef = v;
+    const helm = v.isScooter && v.model && (v.model.motorbike || v.model.geared);
+    if (helm && !p.userData.helmet) attachHelmet(p, v.model.motorbike === 'sport' ? 0xe8e6e0 : v.model.geared ? 0xd8c8a0 : 0x1c1c1e);
+    else if (!helm && p.userData.helmet) { p.userData.head.remove(p.userData.helmet); p.userData.helmet = null; }
+    placeSeatedLocal(p, seat || stoelVoor(v, 0), t);
+    return null;
+  }
   placeSeatedLocal(p, seat || stoelVoor(v, stoel), t);
   return null;
 }
@@ -128,7 +138,7 @@ export function syncZitters(lijst, zoek, world = null) {
     // een roeier of peddelaar moet elk beeld opnieuw in de houding (de armen en benen bewegen mee, #434)
     if (e.sleutel !== sleutel) {
       e.sleutel = sleutel;
-      try { e.seat = stoelVoor(r.v, z.stoel); e.trap = plaats(e.mesh, r.v, z.stoel, nu, e.seat); e.beweegt = levendig(e.seat); } catch (er) { e.trap = null; e.beweegt = false; /* een stoel die niet past: de zitter staat in het midden */ }
+      try { e.seat = stoelVoor(r.v, z.stoel); e.trap = plaats(e.mesh, r.v, z.stoel, nu, e.seat); e.beweegt = levendig(e.seat) || (!!e.mesh.userData.qRig && !!r.v.isBike && z.stoel === 0 && r.v._mount !== 'horse'); } catch (er) { e.trap = null; e.beweegt = false; /* een stoel die niet past: de zitter staat in het midden */ }
     } else if (e.beweegt) {
       try { plaats(e.mesh, r.v, z.stoel, nu, e.seat); } catch (er) { e.beweegt = false; /* houding mislukt: laat hem zo */ }
     }
