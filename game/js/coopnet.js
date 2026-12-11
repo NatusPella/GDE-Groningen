@@ -49,7 +49,9 @@ import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MA
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
-import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted } from './coopgezocht.js';
+import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js';
+import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; // een drop oppakken als gast (besluit eigenaar 11-12)
+import { noteWantedWhy } from './wantedwhy.js';
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { bustFineIn } from './economy.js'; import { noteMoney } from './finance.js';
@@ -70,7 +72,7 @@ import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent,
 import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
-import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast } from './coopbestuur.js';
+import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen } from './coopbestuur.js';
 import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
@@ -1763,6 +1765,21 @@ export function handleEvent(world, body, van = 0) {
       try { world.coopToonBeloning({ titel: String(body.titel || 'Klaar').slice(0, 60), basis: Number(body.basis) || 0, aantal: Math.max(1, namen.length), punten: Number(body.punten) || 0, mijnSlot: n.session ? n.session.slot : -1, uitslag: namen }); } catch (e) { return false; }
       return true;
     }
+    case 'oppak': { // {E} van een gast bij een drop (policedrop.js): de host zoekt de drop bij zijn lichaam, haalt hem weg en geeft hem het wapen
+      if (!n || n.role !== 'host' || van < 1) return false;
+      const lichaam = (gastLichamen(world).find(([s]) => s === van) || [])[1];
+      const uit = guestPickupAtHost(world, van, lichaam, { wantedVan, zetWantedVan });
+      if (uit && n.hub) n.hub.announce(uit, van);
+      return !!uit;
+    }
+    case 'wapenop': { // de host gaf je een opgepakt wapen: in je eigen spel, met je eigen patronen (een politiewapen: de ster zet de host)
+      if (!n || n.role !== 'client') return false;
+      const w = leesWapenOp(body); if (!w) return false;
+      const plan = applyPickup(world, w.key);
+      if (world.addMessage && plan.msg) world.addMessage(plan.msg, 4);
+      if (plan.ok && w.police) noteWantedWhy(world, POLICE_PICKUP_WHY);
+      return plan.ok;
+    }
     case 'melding': { // een korte melding van de host, alleen voor jou
       if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
       if (isMeerijtip(body.tekst)) { // F3e: de meerijtip met een vaste sleutel (weg zodra je instapt), en niet meer als je al in een voertuig zit
@@ -2082,6 +2099,11 @@ function gebruikGast(world, van) {
 export function gastGebruik(world) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
   return n.session.sendEvent({ k: 'trek' });
+}
+// E van de gast bij een drop die hij mag hebben (policedrop.js): een verzoek aan de host; een oudere host negeert het
+export function gastOppak(world) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
+  return n.session.sendEvent({ k: 'oppak' });
 }
 // O van de gast in een bus van de host: de deuren (als hulpje of chauffeur), #444
 export function gastBus(world, a = 'deur') {

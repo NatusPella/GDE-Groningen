@@ -7,7 +7,9 @@ import { hoofdspeler } from './players.js';
 import { tryShopInteract } from './shops.js';
 import { tryMachineInteract } from './snackautomaat.js';
 import { tryHorecaInteract } from './horeca.js';
-import { gastGebruik, gastBus, gastTrein, gastZit } from './coopnet.js';
+import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak } from './coopnet.js';
+import { guestDropNear } from './weapondrops.js';
+import { pickupPlan } from './roadragerules.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
 import { isShopOpen } from './shopui.js';
@@ -50,6 +52,16 @@ function gastPaneel(world, input) {
 }
 
 // meld de host (alleen bij een wisseling) dat deze gast een activiteit speelt: hij staat dan stil. Een host zonder dit bericht negeert het.
+// Een drop bij je figuur (een wapen van een ruziemaker, het dienstpistool van een agent): eerst je eigen spel nakijken (heb je hem al, zit
+// de voorraad vol, dan de melding en geen verzoek), anders het verzoek aan de host. Het wapen komt terug met het bericht 'wapenop'.
+function gastDropE(world) {
+  const d = guestDropNear(world);
+  if (!d) return false;
+  const plan = pickupPlan(d.key, (world.ammo && world.ammo[d.key]) || 0);
+  if (!plan.ok) { if (world.addMessage && plan.msg) world.addMessage(plan.msg, 3); return true; }
+  return gastOppak(world) !== false;
+}
+
 function meldBezig(world, id) {
   const nu = id || null;
   if ((world.coopBezig || null) === nu) return;
@@ -128,6 +140,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
+  if (!zitIn && gastDropE(world)) { input.consume('e'); input.consume('f'); return true; } // een drop van de host oppakken (policedrop.js, eigenaar 11-12)
   if (zitIn) { input.consume('e'); input.consume('f'); return gastGebruik(world); }
   if (tryActivityInteractGast(world)) { input.consume('e'); input.consume('f'); return true; } // een lokale activiteit start; de andere geven een melding
   if (tryAaien(world)) return true; // S15 (#1474): een kat of hond van wie het spel opende aaien; lokaal, het dier daar verandert niet

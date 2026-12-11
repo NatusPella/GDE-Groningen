@@ -22,6 +22,8 @@ import { getSettings } from './settings.js';
 import { assistDamage } from './assistlive.js';
 import { squirtWater, throwExplosive, updateThrowables } from './throwables.js';
 import { noteWantedWhy } from './wantedwhy.js';
+import { dropWeapon } from './weapondrops.js'; // een neergeslagen agent laat zijn dienstpistool vallen (policedrop.js, besluit eigenaar 11-12)
+import { copDropsWeapon, POLICE_WEAPON } from './policedrop.js';
 import { gastAanval, gastLichamen } from './coopbestuur.js';
 import { pvpSlag, pvpKogel } from './multiplayerpvpwereld.js'; // spelers tegen elkaar, alleen als beiden niet op passief staan (#447)
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
@@ -517,6 +519,14 @@ function hitPedestrians(world, b, x0, y0) {
 }
 
 // dader: de plek van een gast die slaat of schiet (samen spelen, #434); 0 is de speler zelf
+// Besluit eigenaar 11-12: een agent die een speler neerslaat of uitschakelt, laat zijn dienstpistool naast zich vallen (één keer per agent).
+// Wie het oppakt krijgt een ster erbij (weapondrops.js, policedrop.js). Er is niets aan geweld te zien: het wapen ligt op de grond.
+function copWeaponFalls(world, ped, byPlayer) {
+  if (!copDropsWeapon(ped, byPlayer)) return;
+  ped.weaponDropped = true;
+  dropWeapon(world, POLICE_WEAPON, ped.x, ped.y, ped.gz || 0, { police: true });
+}
+
 function damagePed(world, ped, damage, byPlayer, dx, dy, melee, weapon = WEAPONS.fists, dader = 0) {
   ped.health -= damage;
   if (byPlayer) markPlayerHit(ped, world.time || 0, dader); // pedestrians.js: de treffer, niet de zwaai, is het misdrijf
@@ -533,6 +543,7 @@ function damagePed(world, ped, damage, byPlayer, dx, dy, melee, weapon = WEAPONS
       if (!ped.ragdoll) { ped.x += dx * 0.18; ped.y += dy * 0.18; }
       if (!ped.ragdoll && damage >= 14 && Math.random() < 0.25) knockDown(ped, world, { kind: 'shot', vx: dx * 2, vy: dy * 2, lieFor: 1 + Math.random() });
     }
+    copWeaponFalls(world, ped, byPlayer);
     if (dader > 0 && ped.isCop) gastAanval(world, dader, ped); // een agent geraakt: de politie komt, voor deze gast
     return;
   }
@@ -540,6 +551,7 @@ function damagePed(world, ped, damage, byPlayer, dx, dy, melee, weapon = WEAPONS
   ped.deadUntil = world.time + DEAD_DURATION;
   const fling = melee ? Math.max(3, shove) : damage > 60 ? 4 : 2.4;
   knockDown(ped, world, { kind: melee ? 'punch' : 'shot', dead: true, vx: dx * fling, vy: dy * fling });
+  copWeaponFalls(world, ped, byPlayer);
   bleedPed(ped, world, { size: melee ? 0.7 : 1 });
   if (!byPlayer) return;
   if (dader > 0) { // een gast: zijn eigen gezocht-niveau, zijn misdaad (de teller van de speler blijft zoals hij was)

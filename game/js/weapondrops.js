@@ -4,12 +4,16 @@ import { buildWeaponMesh } from './models3d_people.js';
 import { hasWeapon } from './combat.js';
 import { RAGE, pickupPlan, dropLabel } from './roadragerules.js';
 import { sfxEvent } from './sfx/haken.js';
+import { isPoliceDrop, policePickupWanted, POLICE_PICKUP_WHY, dropSub, guestDrops } from './policedrop.js';
+import { noteWantedWhy } from './wantedwhy.js';
+import { standRekwisieten, standVers } from './coopextra.js';
 
 // Wapens oppakken (issue #52): wat een neergeslagen ruziemaker laat vallen
 // (roadrage.js) ligt op straat, draait zachtjes boven een gele ring, en gaat
-// met E mee. Een stuk speelgoed of knuppel, geen echt wapen. De drops worden
+// met E mee. Een stuk speelgoed of knuppel; sinds het besluit van de eigenaar van 11-12 ook het dienstpistool van een
+// neergeslagen agent (policedrop.js: oppakken geeft een ster erbij, ook in Samen spelen). De drops worden
 // niet bewaard: na twee minuten, of als je ver weg bent, zijn ze weg.
-// world.weaponDrops = [{ id, key, x, y, gz, t }].
+// world.weaponDrops = [{ id, key, x, y, gz, t, police? }].
 
 let seq = 0;
 let scene = null;
@@ -17,9 +21,9 @@ const meshes = new Map();
 let ringGeo = null;
 let ringMat = null;
 
-export function dropWeapon(world, key, x, y, gz = 0) {
+export function dropWeapon(world, key, x, y, gz = 0, { police = false } = {}) {
   const list = world.weaponDrops || (world.weaponDrops = []);
-  const d = { id: ++seq, key, x, y, gz, t: world.time || 0 };
+  const d = { id: ++seq, key, x, y, gz, t: world.time || 0, ...(police ? { police: true } : {}) };
   list.push(d);
   while (list.length > RAGE.dropMax) list.shift();
   return d;
@@ -37,10 +41,30 @@ function nearestDrop(world, reach = RAGE.pickupReach) {
 }
 
 export function weaponDropPrompt(world) {
+  if (world.coopRole === 'client') return guestDropPrompt(world);
   const d = nearestDrop(world);
   if (!d) return null;
   const plan = pickupPlan(d.key, world.ammo[d.key] || 0);
-  return { id: 'drop-' + d.id, x: d.x, y: d.y, h: 0.5, key: 'E', label: dropLabel(d.key), sub: plan.ok ? 'Van de grond' : plan.msg, ring: true, dim: !plan.ok };
+  return { id: 'drop-' + d.id, x: d.x, y: d.y, h: 0.5, key: 'E', label: dropLabel(d.key), sub: dropSub(d, plan), ring: true, dim: !plan.ok };
+}
+
+// Samen spelen (policedrop.js): de drops van de host die een gast ziet (rekwisieten), de dichtstbijzijnde binnen bereik van zijn eigen figuur.
+export function guestDropNear(world) {
+  const p = hoofdspeler(world), stand = world.coopExtra, nu = world.time || 0;
+  if (!p || p.inVehicle || world.coopInVoertuig || p.swimming || p.dead || !stand || !standVers(stand, nu)) return null;
+  let best = null, bd = RAGE.pickupReach;
+  for (const d of guestDrops(standRekwisieten(stand, nu))) {
+    if (!d.key) continue;
+    const dd = Math.hypot(d.x - p.x, d.y - p.y);
+    if (dd <= bd) { best = d; bd = dd; }
+  }
+  return best;
+}
+function guestDropPrompt(world) {
+  const d = guestDropNear(world);
+  if (!d) return null;
+  const plan = pickupPlan(d.key, (world.ammo && world.ammo[d.key]) || 0);
+  return { id: 'drop-g-' + d.id, x: d.x, y: d.y, h: 0.5, key: 'E', label: dropLabel(d.key), sub: dropSub(d, plan), ring: true, dim: !plan.ok };
 }
 
 function usePickup(world) {
@@ -52,6 +76,8 @@ function usePickup(world) {
   if (world.weapon === 'fists' || !hasWeapon(world, world.weapon)) world.weapon = d.key;
   world.weaponDrops.splice(world.weaponDrops.indexOf(d), 1);
   world.addMessage(plan.msg, 4);
+  // een politiewapen meenemen is een misdrijf: een ster erbij, met de reden op de kaart (besluit eigenaar 11-12)
+  if (isPoliceDrop(d)) { world.wanted = policePickupWanted(world.wanted); noteWantedWhy(world, POLICE_PICKUP_WHY); }
   sfxEvent(world, 'ui_item_pickup');   // SFX ronde 6: het voorwerp gaat mee (UI-bus, alleen jij hoort het)
   return true;
 }
