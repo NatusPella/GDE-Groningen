@@ -29,7 +29,7 @@ export const STOP = 1.5;   // m/s: zo langzaam sta je stil (STOP_SPEED in sidejo
 export const NABIJ = 30;   // m: vanaf hier wijst de strook op het stoppen
 export const COMFORT_LAAG = 50; // onder dit comfort is de fooi weg (sidejob_taxi.js: vanaf 50 een kleine fooi, vanaf 80 een grote)
 
-// g: { fase: 'ophalen'|'meerijden', rit, klant, naar (naam van het doel), afstand (m), snelheid (m/s), limiet (m/s), comfort (0..100), tijd (s of null), instap (bool: de klant loopt naar de auto),
+// g: { fase: 'ophalen'|'meerijden', aanBoord (bool: de klant zit achterin, #1535), rit, klant, naar (naam van het doel), afstand (m), snelheid (m/s), limiet (m/s), comfort (0..100), tijd (s of null), instap (bool: de klant loopt naar de auto),
 //      inTaxi (bool), uitleg }
 export function taxiHudModel(g) {
   if (!g || !g.fase) return null;
@@ -42,7 +42,7 @@ export function taxiHudModel(g) {
   const cijfers = [{ label: 'Afstand', waarde: afstand, icoon: I.vlag, primair: true }, { label: 'Rit', waarde: g.rit == null || g.rit === '' ? '1' : String(g.rit), icoon: I.ronde }];
   if (Number.isFinite(g.tijd)) cijfers.push({ label: 'Tijd', waarde: `${Math.max(0, Math.ceil(g.tijd))} s`, icoon: I.klok });
   return {
-    id: 'taxi', titel: 'Grunn Taxi', icoon: ICOON.taxi, plek: g.klant || '', stappen, meter, cijfers, uitleg: g.uitleg && g.fase === 'ophalen' ? UITLEG : [],
+    id: 'taxi', titel: 'Grunn Taxi', icoon: ICOON.taxi, plek: g.aanBoord && g.klant ? `Aan boord: ${g.klant}` : (g.klant || ''), stappen, meter, cijfers, uitleg: g.uitleg && g.fase === 'ophalen' ? UITLEG : [],
     nu: watNu(g), hulp: 'Rijd rustig en stop bij het doel', slecht: g.fase === 'meerijden' && comfort < COMFORT_LAAG,
   };
 }
