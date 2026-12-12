@@ -94,6 +94,7 @@ jobs:
           # --no-sandbox --in-process-gpu: zoals scripts/lib/electronrunner.cjs; een runner heeft geen echte GPU (software-GL)
           set +e
           timeout 900 "$EXE" . --no-sandbox --in-process-gpu --windowed --stil --force-device-scale-factor=1 --window-size=1280x720 \
+            --smoke-eval="new Promise((r)=>{const t=Date.now();const i=setInterval(()=>{if(!document.querySelector('#loading:not(.done)')||Date.now()-t>240000){clearInterval(i);r(1)}},500)})" \
             --smoke-test="$(cygpath -w "$RUNNER_TEMP/uit/smoke.png")" 2>&1 | tee "$RUNNER_TEMP/uit/smoke.log"
           code=${PIPESTATUS[0]}
           set -e
