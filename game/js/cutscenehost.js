@@ -19,8 +19,10 @@ import { crowdSpecToWorld, seedFromKey } from './crowdplan.js';
 import { duplicateOfProps } from './cinehide.js';
 import { buildCrowd, updateCrowd, disposeCrowd } from './crowd.js';
 import { roadPropPaths, pathClearCircles } from './cinetemplates.js';
-import { playCinematic, setNameCard, setCinematicRate, setCinematicTime, skipCinematic, isCinematicActive } from './cinematics.js';
-import { buildVehicleMesh, releaseVehicleGeometries } from './models3d_vehicles.js';
+import { playCinematic, setNameCard, setCallCard, setCinematicRate, setCinematicTime, skipCinematic, isCinematicActive } from './cinematics.js';
+import { buildVehicleMesh, releaseVehicleGeometries, updateVehicleWheelSpin } from './models3d_vehicles.js';
+import { callSource } from './sightline.js';
+import { onceAnim } from './gestureonce.js';
 import { treeBlocksPoint } from './greenery.js';
 import { buildWildlifeMesh3D } from './wildlife.js';
 import { HERO_CAR_MODEL, TRACTOR_MODEL, POLICE_MODEL, FOODTRUCK_MODEL, TRAFFIC_MODELS } from './vehicle.js';
@@ -327,6 +329,8 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
       if (actors[id] && cupKey[id] !== key) { cupKey[id] = key; kit.holdCups(actors[id], f.on !== false, 1.6, f.hands || 'LR'); }
     }
   };
+  const wheelPrevOf = {};
+  const gestureState = {}; // #1514: een gebaar speelt één keer (gestureonce.js)
   return {
     scene, group, actors, props, anchor, env, kit,
     frame(t, dt) {
@@ -351,16 +355,25 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
         m.rotation.set(0, -st.a, 0);
         if (m.userData.shadow) m.userData.shadow.visible = !st.sit;
         if (st.sit) seatedFrame(m, st, t);
-        else animateActor(m, { anim: st.anim, speed: st.speed, gaze: st.gaze, t, dt, rol: rolVan(id), voiced: st.speaking !== false });
+        else animateActor(m, { anim: onceAnim(gestureState, id, st.anim, t, !!st.speaking), speed: st.speed, gaze: st.gaze, t, dt, rol: rolVan(id), voiced: st.speaking !== false });
         // pose-clips (poseclips.js): a function of the scene time, on top of the base pose; moving, seated or carrying people only use their upper body
         if (st.clips && st.clips.length) applyClipsHuman(m.userData, st.clips, { upper: !!st.sit || st.speed > 0.05 || !!st.carrying });
       }
+      const wheelPrev = wheelPrevOf; // #1514: de wielen van een voertuig in de scène draaien met de afgelegde afstand
       const carriedNow = new Set(Object.values(s.actors).filter((a) => a && a.carrying && a.visible !== false).map((a) => a.carrying));
       for (const [id, m] of Object.entries(props)) {
         const st = s.props[id];
         m.visible = st.visible;
         m.position.set(st.x, st.h, st.y);
         m.rotation.y = -st.a;
+        if (m.userData.wheels && st.visible) {
+          const pv = wheelPrev[id];
+          if (pv && dt > 0) {
+            const mx = st.x - pv.x, my = st.y - pv.y, d = Math.hypot(mx, my);
+            if (d < 8) updateVehicleWheelSpin(m, ((mx * Math.cos(st.a) + my * Math.sin(st.a)) >= 0 ? 1 : -1) * d / dt, dt, 0); // een sprong van een cut draait niet mee
+          }
+          wheelPrev[id] = { x: st.x, y: st.y };
+        }
         // a pigeon's wings (the world's mesh) beat while it moves
         // the cat (Sien) is the world's cat mesh: a cat clip, or a quiet tail while nothing is cued
         if (def.props[id].kind === 'kat' && m.userData.tail && m.userData.legs && m.userData.bones) {
@@ -383,8 +396,10 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
         const kind = def.props[sa.carrying] && def.props[sa.carrying].kind;
         applyCarry(am, pm, kind, -sa.a, { seated: !!sa.sit, forearm: PERSON_RIG.FOREARM || 0.25 });
       }
+      this.last = s;
       return s.camera;
     },
+    last: null,
     dispose() {
       // #734 (F13): de keukenset heeft eigen materialen en canvas-textures (introkitchen3d.js `own`);
       // die gingen nooit mee de deur uit. `kit.dispose()` ruimt ze op, zoals intromontage.js al doet.
@@ -711,7 +726,7 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
       useDef = def; useScene = scene;
     }
   }
-  let run = null, lastT = 0, buildFailed = false, buildFailSkipped = false;
+  let run = null, lastT = 0, buildFailed = false, buildFailSkipped = false, offAir = 0;
   // camerabescherming (camguard.js, aaa30): buiten (geen kamerset, geen echt pand) gaat de camera nooit door een gebouw, boom of
   // geparkeerd voertuig, ook niet tijdens een dolly of kraan
   const guard = !indoors && !real && !def.set && env && env.solid ? createCamGuard({ blocked: (x, y, z) => env.solid(x, y, z) || (env.tree && env.tree(x, y, z)) || vehicleHit(w, x, y, z), nudge: (q) => nudgeFromWalls(env.solid, q) }) : null;
@@ -771,6 +786,9 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
         if (cur !== lineCardNow) { lineCardNow = cur; if (cur) showNameCard(cur.key); }
       }
       const pose = run.frame(t, dt);
+      // #1515: een stem zonder figuur in de scène (telefoon, radio) krijgt een zichtbare bron: een bel-kaart met de naam
+      const call = callSource(run.last, sceneLines, t);
+      if (call) { offAir += dt; if (offAir > 0.25) setCallCard(call.name, call.how); } else { offAir = 0; setCallCard(null); }
       // a hand-made camera for part of the scene (cine.shotOverride(t): a pose, or null to leave it to the script), e.g. the falling flag (M24.3)
       const own = cine.shotOverride ? cine.shotOverride(t) : null;
       const out = own || pose;
