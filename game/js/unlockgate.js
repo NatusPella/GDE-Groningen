@@ -12,6 +12,7 @@
 // `part` is de akte waarin het verhaal hem noemt: 'kop' (akte 1), 'romp' (2), 'staart' (3), 'zuid' (4), 'ontzet' (5).
 // Geen harde muur: een gesloten wereld geeft `gateHint(id)` terug, een zin van het personage dat hem introduceert.
 import { STEPS, PARTS } from './storyarc.js';
+import { vakVanBaan } from './loopbaan.js';
 
 export const GATE_VERSION = 1;
 export const PART_ORDER = ['kop', 'romp', 'staart', 'zuid', 'ontzet', 'nazomer'];
@@ -52,14 +53,33 @@ const EXTRA = [
   { id: 'voetbal', kind: 'wereld', part: 'romp', by: 'Tammo', hint: 'In Veendam speelt Tessa met het dorpsteam. Daar begint de voetbalcarrière.' },
 ];
 
+// #1537: een vak opent op de stap waar het verhaal het voor het eerst inleidt (`loopbanen`) of er voor het eerst werk in vraagt (een
+// bijbaan- of dienststap zonder proeverij): de vroegste van die twee. Zo hangt alles aan de voortgang en niet aan een heel hoofdstuk
+// (taxi: de inleidende stap staat achteraan in de lijn, maar de eerste taxidienst komt veel eerder). Een proeverij opent het vak
+// alleen tijdens die stap (story.js proeverijOpen).
+function firstStepOfTrade() {
+  const first = new Map();
+  STEPS.forEach((s, i) => {
+    for (const v of s.loopbanen || []) if (!first.has(v)) first.set(v, i);
+    const g = s.goal;
+    if (g && (g.type === 'sideJob' || g.type === 'dienst') && g.job && !g.proeverij) {
+      const v = vakVanBaan(g.job);
+      if (!first.has(v) || first.get(v) > i) first.set(v, i);
+    }
+  });
+  return first;
+}
+
 const registry = new Map();
 function seed() {
   registry.clear();
+  const first = firstStepOfTrade();
   for (const s of STEPS) {
     for (const v of s.loopbanen || []) {
       if (registry.has(v)) continue;
       const [by, hint] = CAREER_BY[v] || ['', ''];
-      registry.set(v, { id: v, kind: 'loopbaan', part: s.part, step: s.id, by, hint });
+      const at = STEPS[first.get(v)];
+      registry.set(v, { id: v, kind: 'loopbaan', part: at.part, step: s.id, atStep: at.id, by, hint });
     }
   }
   for (const w of EXTRA) registry.set(w.id, { ...w, step: null });

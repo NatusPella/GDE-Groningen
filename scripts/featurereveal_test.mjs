@@ -77,7 +77,7 @@ ok(r.notes[0] === 'Nieuw in je menu: Land en bedrijf' && r.told.includes('land')
 ok(nextReveals(r.told).notes.length === 0, 'dezelfde melding komt niet nog eens');
 bron(stapStaart);
 r = nextReveals(r.told);
-ok(r.notes.length === 1 && /Bedrijven en Te koop/.test(r.notes[0]), 'akte 3: een tak erbij noemt de tak', r.notes.join('|'));
+ok(r.notes.some((t) => /Bedrijven en Te koop/.test(t)) && r.notes.every((t) => /Bedrijven en Te koop|Visboek/.test(t)), 'akte 3: een tak erbij noemt de tak (het visboek volgt T2, #1537)', r.notes.join('|'));
 bron(stapZuid);
 r = nextReveals(r.told);
 ok(r.notes.length === 0, 'akte 4: niets nieuws in het menu (Voetbal kwam al in akte 2)', r.notes.join('|'));
