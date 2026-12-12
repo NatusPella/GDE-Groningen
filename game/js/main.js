@@ -1719,8 +1719,9 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateBalloonCrafts(dt, world);
     lap('duiven, heli en ballonnen');
     updatePadelWorld(dt, world);
+    lap('padel');
     tickActivityKinds(dt, world, 'world');
-    lap('padel en activiteiten');
+    lap('activiteiten');
     updatePoleVaults(dt, world);
     lap('polsstok');
     probe.mark('wildlife');

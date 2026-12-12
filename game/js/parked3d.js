@@ -37,6 +37,12 @@ const _nm = new THREE.Matrix3();
 // De sleutel van het model: de modelobjecten zelf zijn gedeeld; een gepimpte auto deelt zijn voorbeeld met elke auto met dezelfde look en lak.
 const protoKey = (v) => (v.look ? 't|' + [v.model.name, v.model.len, v.model.wid, v.model.color, lookCode(v.look, 'auto')].join('|') : v.model);
 
+// De lichtere LOD-niveaus van een voertuig (vehiclelod3d.js attachVehicleLods: meshes 'lod1' en 'lod2' onder de romp) zijn eenvoudiger kopieen
+// van niveau 0. Een gebakken blok heeft geen LOD-wissel, dus ze meebakken zette bij elke geparkeerde auto het volle model, een vereenvoudigde
+// romp en een silhouetblok over elkaar (#1548): ruim een derde meer driehoeken en bij het wekken van de auto (live model, niveau 0)
+// een andere vorm. Alleen niveau 0 wordt gebakken, zoals de speler het dichtbij ziet.
+export const lodDuplicate = (o) => o.name === 'lod1' || o.name === 'lod2';
+
 function protoFor(v, buildActor) {
   const key = protoKey(v);
   let p = protos.get(key);
@@ -46,10 +52,12 @@ function protoFor(v, buildActor) {
   actor.rotation.set(0, 0, 0);
   actor.updateMatrixWorld(true);
   const parts = [], shadows = [], glows = [];
+  let skippedTris = 0;
   const shadowMesh = actor.userData.shadow;
   actor.traverse((o) => {
     if (o.isMesh && o.name === 'lookGlow') { glows.push({ geo: o.geometry, matrix: o.matrixWorld.clone(), material: o.material }); return; } // de underglow: een eigen laag, alleen 's nachts
     if (!o.isMesh || !o.visible) return;
+    if (lodDuplicate(o)) { skippedTris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; return; } // #1548: de lichtere niveaus (lod1, lod2) hangen onder de romp en zijn kopieen van het volle model
     // parked: lamp lenses unlit (index 2 is the vehicles' unshaded lamp material)
     const lamp = Array.isArray(o.material) && o.material[2];
     if (lamp && lamp.isMeshBasicMaterial && lamp.vertexColors) {
@@ -62,7 +70,7 @@ function protoFor(v, buildActor) {
     const entry = { geo: o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, matrix: o.matrixWorld.clone(), material: o.material };
     (o === shadowMesh ? shadows : parts).push(entry);
   });
-  p = { parts, shadows, glows };
+  p = { parts, shadows, glows, skippedTris };
   protos.set(key, p);
   if (protos.size > PROTO_MAX) protos.delete(protos.keys().next().value);
   return p;
@@ -200,6 +208,17 @@ function collapse(chunk, car) {
 }
 
 const keyOf = (v) => Math.floor(v.x / CHUNK) + ',' + Math.floor(v.y / CHUNK);
+
+// De driehoeken per model (perf-meting #1548): gebakken (niveau 0) en wat het weglaten van lod1 en lod2 scheelt.
+export function parkedProtoTris() {
+  const out = [];
+  for (const p of protos.values()) {
+    let baked = 0;
+    for (const q of p.parts) baked += (q.geo.index ? q.geo.index.count : q.geo.attributes.position.count) / 3;
+    out.push({ baked: Math.round(baked), skipped: Math.round(p.skippedTris) });
+  }
+  return out;
+}
 
 // #1354: hoeveel brokken geparkeerde auto's nog gebakken moeten worden (een chunk met auto's zonder gebakken mesh)
 export function parkedPending() { let n = 0; for (const c of chunks.values()) if (c.dirty) n++; return n; }

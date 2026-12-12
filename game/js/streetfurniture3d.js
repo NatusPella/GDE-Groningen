@@ -382,10 +382,10 @@ function jobStillFresh(job) {
   return probe.has(job.key);
 }
 
-function pumpTileJobs(px, py) {
+function pumpTileJobs(px, py, all = false) {
   if (!tileJobs.size) return;
   const plan = streamPlanner();
-  const budget = plan.grant('road', TILE_JOB_MS);
+  const budget = all ? Infinity : plan.grant('road', TILE_JOB_MS);
   if (!(budget > 0)) return;
   const t0 = performance.now();
   const order = [...tileJobs.values()].sort((p, q) => (p.kind === q.kind ? 0 : p.kind === 'tile' ? -1 : 1)
@@ -411,7 +411,11 @@ function pumpTileJobs(px, py) {
     }
     if (performance.now() - t0 >= budget) break;
   }
-  plan.spend('road', performance.now() - t0);
+  if (!all) plan.spend('road', performance.now() - t0);
+}
+// Alle openstaande tegeltaken in een keer afmaken (tests, een film die de tegels vooraf nodig heeft, het laadscherm).
+export function flushFurnitureJobs(px = 0, py = 0) {
+  for (let guard = 0; tileJobs.size && guard < 50; guard++) pumpTileJobs(px, py, true);
 }
 
 // De detaillaag (streetdetail.js, #1353) hoort alleen bij wat dichtbij is (DETAIL_REACH) en komt per tegel, hoogstens één per keer

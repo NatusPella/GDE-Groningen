@@ -1665,6 +1665,50 @@ results.routes.blobab = await safe('blobab', async () => {
   sc.setBlobPool(true);
   return { names };
 });
+// geparkeerde auto's (#1548): alleen met PERF_ONLY=parkedlab. Staat op een rij geparkeerde auto's, kijkt ernaar op vaste afstanden (met een
+// beeld per afstand) en meldt wat de gebakken laag van de auto's tekent (driehoeken per auto, zichtbare materialen).
+results.routes.parkedlab = await safe('parkedlab', async () => {
+  if (!ONLY.includes('parkedlab')) return null;
+  fixWorld();
+  const PC = await imp('parkedcars');
+  const P3 = await imp('parked3d');
+  const out = { spots: [] };
+  const spots = [FOOT[3], FOOT[2], FOOT[1], FOOT[4], FOOT[0], FOOT[5]];
+  for (const sp of spots) {
+    teleport(sp[0], sp[1]);
+    await sleep(2500); fixWorld();
+    for (let k = 0; k < 40; k++) { await sleep(500); if (PC.sleepingParkedCars(w).size >= 6) break; }
+    const cars = [...PC.sleepingParkedCars(w)].map((c) => ({ c, d: Math.hypot(c.x - p.x, c.y - p.y) })).sort((a, b) => a.d - b.d);
+    out.spots.push({ at: sp, sleeping: cars.length, nearest: cars.slice(0, 3).map((q) => Math.round(q.d)) });
+    if (cars.length < 4) continue;
+    const car = cars[0].c;
+    // sta 12 m van de auto, kijk naar hem
+    const dx = p.x - car.x, dy = p.y - car.y, L = Math.hypot(dx, dy) || 1;
+    const view = (dist) => { p.x = car.x + dx / L * dist; p.y = car.y + dy / L * dist; p.gz = map.groundHeightAt ? map.groundHeightAt(p.x, p.y, 0) || 0 : 0; const yaw = Math.atan2(-dy, -dx); p.angle = yaw; w.camYaw = yaw; };
+    out.dists = {};
+    for (const dist of [10, 25, 45, 70, 110]) {
+      view(dist); await sleep(2500); fixWorld(); await sleep(500);
+      console.log('[capture] parked-' + dist);
+      await sleep(600);
+    }
+    for (let k = 0; k < 60 && P3.parkedPending() > 0; k++) await sleep(500); // wacht tot alle brokken gebakken zijn
+    // wat de gebakken laag tekent
+    const root = sc.scene.getObjectByName('parked-cars');
+    const lay = [];
+    if (root) for (const m of root.children) {
+      const g = m.geometry, n = g.attributes.position.count / 3;
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      lay.push({ name: m.name || 'chunk', tris: Math.round(n), groups: g.groups.length, mats: mats.map((q) => (q.visible ? 'v' : 'h') + (q.color ? q.color.getHexString() : '')).join(',') });
+    }
+    out.layer = lay.slice(0, 12);
+    out.layerTris = lay.reduce((a, q) => a + q.tris, 0);
+    out.cars = PC.sleepingParkedCars(w).size;
+    out.protos = P3.parkedProtoTris();
+    break;
+  }
+  return out;
+});
+
 results.routes.pause = await run('pause', async () => { teleport(...P(100, 77)); await sleep(4000); wantMenu = true; PM.openPauseMenu('game'); return {}; }, () => {}, async () => { wantMenu = false; PM.closePauseMenu(); });
 results.routes.sheet = await run('sheet', async () => { teleport(...P(100, 77)); await sleep(4000); wantMenu = true; PM.openPauseMenu('settings'); return {}; }, () => {}, async () => { wantMenu = false; PM.closePauseMenu(); });
 

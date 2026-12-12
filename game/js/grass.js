@@ -1030,6 +1030,7 @@ const chunkBounds = (c) => {
 // wijzigingen vast in map._greenDelta). Vroeger liep elke wissel over alle groenvlakken van de wereld.
 let chunksMap = null;
 function applyGreenDelta() {
+  const adT0 = performance.now();
   const d = map._greenDelta;
   map._greenDelta = [];
   const dirty = new Set(), fresh = [];
@@ -1051,6 +1052,7 @@ function applyGreenDelta() {
     }
   }
   assignSubLayers(map, fresh);
+  if (performance.now() - adT0 >= 25) hitchlog.note(`gras: sublagen voor ${fresh.length} nieuwe vlakken`, performance.now() - adT0); // #1534
   for (const c of dirty) {
     c.job = null; // de vlakken zijn veranderd: een halve bouw klopt niet meer (#1534)
     if (c.group) { disposeChunk(c); chunkStats.disposed++; }
@@ -1098,7 +1100,13 @@ function buildGrassChunks() {
 const grassCooler = createCooler();
 const GRASS_PREBUILD = 30;
 function syncChunks(px, py, dist) {
-  if (map && chunksGreenVer !== greenVerOf(map) && !holdGrass) buildGrassChunks(); // groenlaag veranderd (#314 C2); tijdens de film wacht de rebuild
+  if (map && chunksGreenVer !== greenVerOf(map) && !holdGrass) { // groenlaag veranderd (#314 C2); tijdens de film wacht de rebuild
+    const gvT0 = performance.now();
+    const delta = !!(chunks && chunksMap === map && map._greenDelta);
+    buildGrassChunks();
+    const gvMs = performance.now() - gvT0;
+    if (gvMs >= 25) hitchlog.note(`gras: groenlaag bijwerken (${delta ? 'delta' : 'volledig'})`, gvMs); // #1534
+  }
   // Na de film komen de vastgehouden tour-chunks terug in de gewone sync. Het
   // bouwen en opruimen deden dat in één frame (onder belasting grasperken van
   // 250-300 ms gezien). Nu hooguit twee chunks bouwen en vier opruimen per

@@ -1,3 +1,4 @@
+import { hitchlog } from './hitchlog.js';
 // The one registry for everything the player can do on the map: the activities
 // (activities.js and its minigames), bijbanen (sidejobs.js), the post-game
 // challenges (postgame.js) and the Ommelanden uitjes (ommelandfun.js). A kind
@@ -44,7 +45,12 @@ export function tickActivityKinds(dt, w, phase) {
   // `tickRank` orders ticks within a phase (default 0, registration order on a tie)
   let due = dueByPhase.get(phase);
   if (!due) dueByPhase.set(phase, due = KINDS.filter((k) => k.tickPhase === phase && k.tick).sort((a, b) => (a.tickRank || 0) - (b.tickRank || 0)));
-  for (let i = 0; i < due.length; i++) due[i].tick(dt, w);
+  for (let i = 0; i < due.length; i++) {
+    const t0 = performance.now();
+    due[i].tick(dt, w);
+    const ms = performance.now() - t0;
+    if (ms >= 25) hitchlog.note(`activiteit ${due[i].id || i}`, ms); // #1534: welke activiteit een beeld lang bezighoudt
+  }
 }
 
 // Samen spelen (#1476): een gast draait de wereld niet (main.js slaat de fasen 'world' en 'late' bij hem over), maar een kind met gastTick

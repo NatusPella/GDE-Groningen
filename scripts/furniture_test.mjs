@@ -197,7 +197,9 @@ const F3 = await import('../game/js/streetfurniture3d.js');
 const scene = new THREE.Scene();
 F3.initStreetFurniture3D(scene, map);
 const gantry = rep.counts.gantry ? FA.generateAll(data).flatMap((t) => t.items).find((it) => it.k === 'gantry') : null;
+// #1534: een tegel is een taak die per beeld een stukje vooruitgaat; de test maakt ze in een keer af (tileEntry start ze bij de eerste vraag)
 F3.updateStreetFurniture3D(gantry.x, gantry.y, true);
+for (let k = 0; k < 6; k++) { F3.flushFurnitureJobs(gantry.x, gantry.y); F3.updateStreetFurniture3D(gantry.x, gantry.y, true); }
 const st = F3.furnitureStats();
 // 28-11 (gate 0.67): sinds Straatdetail (#1353: tuinhagen, tuinpaden, bermpalen, heggen en meer soorten) tekent de laag 82 soorten in zes tegels, elk één instanced mesh (draw calls zijn goedkoop, zie de perf-meting van de gate); de grens is een vangnet tegen een mesh per stuk
 ok(st.drawn > 50 && st.kinds >= 3 && st.kinds <= 120, 'drawn: instanced meshes per soort, niet per stuk', JSON.stringify(st));
