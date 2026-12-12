@@ -86,7 +86,8 @@ await t('een gast stopt; de plek komt vrij en een nieuwe gast neemt hem; de host
   try { await until(() => nieuw.session.status === 'ok', 10000, 'nieuwe gast'); } catch (e) { throw new Error(e.message + ' ' + JSON.stringify({ st: nieuw.session.status, rej: nieuw.session.rejected, ros: world.coopRoster.map((r) => r.slot + r.verbinding), n: core.count(), pend: world.coopNet.hub.pending.size, ses: [...world.coopNet.hub.sessions.keys()].join(), now: nieuw.session.now, tr: { open: nieuw.transport.open, sent: nieuw.transport.sent, recv: nieuw.transport.recv } })); }
   assert.equal(nieuw.session.slot, slot, 'de nieuwe gast krijgt de vrijgekomen plek');
   N.stopCoopNet(world);
-  await sleep(1500);
+  // wacht tot de gasten het zien (een belaste CI-runner haalt 1,5 s niet altijd; #1505), in plaats van een vaste slaap
+  await until(() => guests.every((g) => g.session.status === 'verbroken' || !g.session.joined), 10000, 'gasten zien het vertrek van de host').catch(() => {});
   for (const g of guests) assert.ok(g.session.status === 'verbroken' || !g.session.joined, 'gast ziet het vertrek van de host: ' + g.session.status);
 });
 
