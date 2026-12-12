@@ -2,6 +2,7 @@
 // knock, and the home of a player (a choice or an assignment, kept per player). Model: flatbuilding.js. Design: docs/FLATS-ONTWERP.md.
 import { LIFT, FLOORS, FLOOR_H, PENTHOUSE_FLOOR, makeTower, findApartment, allApartments } from './flatbuilding.js';
 import { mulberry32 } from './rng.js';
+import { KEYS } from './storagekeys.js';
 
 // ---- vertical movement ----
 // The stair is a ramp walked on foot (no teleport): the height at progress t (0..1) up the flight between two adjacent floors.
@@ -38,13 +39,13 @@ export function doorResponse(apt, ctx = {}) {
 // a guest may enter another player's flat by ringing: the owner answers (a yes or a no); the answer opens the door for that guest only
 export function guestRing(ownerApt, ownerPresent, accepted) {
   if (!ownerApt) return { open: false, line: 'Hier woont niemand.' };
-  if (!ownerPresent) return { open: false, line: 'Niemand thuis. De deur blijft dicht.' };
+  if (!ownerPresent) return { open: false, line: 'Er wordt niet opengedaan; de bewoner is er niet.' };
   return accepted ? { open: true, line: null } : { open: false, line: 'Er wordt niet opengedaan.' };
 }
 
 // ---- the home of a player ----
 export const HOME_DEFAULT = '1101'; // the flat with the glass facade that Tammo and Tessa rent (home.js), top of the regular floors
-export const HOME_KEY = 'gde-flat-v1';
+export const HOME_KEY = KEYS.flat;
 // three apartments the story offers at the start: the fixed story flat, a cheaper lower one and a corner flat (never the penthouse)
 export function offerHomes(floors = makeTower(), seed = 1) {
   const rnd = mulberry32(seed >>> 0);

@@ -290,7 +290,9 @@
    "groep": "Verhaal",
    "modules": [
     "spawnbinnen",
-    "flatplan"
+    "flatplan",
+    "flatbuilding",
+    "flatnav"
    ],
    "eigenaar": "speler",
    "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast die aansluit komt naast de host (buiten), nooit in een woning waar de groep niet is; een gast die boven in de flat staat, zet de band niet in het torengebouw.",
@@ -3001,6 +3003,10 @@
   "voetbalCarriere": {
    "scope": "speler",
    "reden": "Voetbalcarrière per speler, nooit in een savegame."
+  },
+  "flat": {
+   "scope": "speler",
+   "reden": "De eigen woning in de woontoren (flatnav.js, #1556): per speler, nooit in een savegame en nooit over het net; een gast heeft zijn eigen appartement."
   },
   "terugkeer": {
    "scope": "apparaat",
