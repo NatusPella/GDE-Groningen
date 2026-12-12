@@ -12,7 +12,7 @@
 // the purchase and the progress are the local player's own (#429). A guest runs this too: it needs no host.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { devWarn } from './devwarn.js';
-import { hoofdspeler } from './players.js';
+import { hoofdspeler, medespelers } from './players.js';
 import { getScene, addCamTargetSource, disposeObject } from './scene3d.js';
 import { registerPortalBoxes, unregisterPortalBoxes, updatePortals } from './portalcut3d.js';
 import { planInterior, doorState, planReady } from './interiorrules.js';
@@ -49,10 +49,11 @@ import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js'
 import { entryOfPlan, setCounterLookup, FIND_RADIUS_M } from './interior_counter_goal.js'; // waypoint naar de deur en binnen naar de balie
 import { doorCue, spillAt, CUE_R } from './interior_door_cue.js';
 import { buildDoorCue } from './interior_door_cue3d.js';
+import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './interiordoor.js'; // de deur op scharnieren (#1554)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 
 export const BUILD_R = 24, DROP_R = 34, MAX_LIVE = 2, NPC_R = 24, MAX_NPC = 8;
-const OPEN_TIME = 0.3, OPEN_ANGLE = 1.75, DOOR_REACH = 3.0;
+const DOOR_REACH = 3.0;
 const BRON = 'interieur';
 let volumeSeq = 0;
 
@@ -222,6 +223,17 @@ function planOf(b) {
   return rec;
 }
 
+// who stands in the arc of the door besides the player who opens it: the companion, the other players, the people of the room
+function doorBlockers(w, ls) {
+  const out = [], fr = ls.plan.frame, hx = ls.hinge[0], hy = ls.hinge[1];
+  const add = (x, y, r) => { if (Number.isFinite(x) && Number.isFinite(y) && Math.hypot(x - hx, y - hy) < ls.leafW + r + 0.3) out.push({ x, y, r }); };
+  const c = w.companion;
+  if (c && c.state !== 'dead' && !c.inVehicle) add(c.x, c.y, 0.32);
+  try { for (const m of medespelers(w)) if (m && !m.inVehicle) add(m.x, m.y, 0.32); } catch (e) { /* no roster */ }
+  if (ls.npcsOn) for (const o of ls.npcs) if (o.fig && o.fig.visible) add(fr.ox + o.fig.position.x, fr.oy + o.fig.position.z, 0.3);
+  return out;
+}
+
 // --- building and dropping -------------------------------------------------------------------------------------
 
 function build(w, rec) {
@@ -259,7 +271,7 @@ function build(w, rec) {
     winBoxes.push({ cx: wx, cy: wy, ux: fr.nx, uy: fr.ny, hl: 0.6, hw: (c - a) / 2, top: ground + wd.y1, bottom: ground + wd.y0 });
   }
   winBoxes.sort((p, q) => q.hw - p.hw);
-  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: [box, ...winBoxes.slice(0, 7)], open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, walk: null };
+  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: [box, ...winBoxes.slice(0, 7)], open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, walk: null, dst: makeDoorState(), doorKind: doorType(plan), hinge: lf.hinge, leafW: plan.door.w - 0.04, leafSide: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1 };
   registerPortalBoxes(ls, ls.boxes);
   // the world keeps out of the hall: the fixed world layers do not draw in it, walkers and loose props are swept out (interiorisolation.js)
   ls.volumeId = `pand:${++volumeSeq}`;
@@ -437,11 +449,14 @@ function updateLive(w, ls, dt, p, onFoot) {
   // the door opens for someone who may come in, and for anyone inside who walks to it
   ls.target = (atDoor && (st.open || inside)) || (inside && dd < DOOR_REACH) ? 1 : 0;
   const was = ls.open;
-  ls.open += Math.sign(ls.target - ls.open) * Math.min(Math.abs(ls.target - ls.open), dt / OPEN_TIME);
-  if (ls.open !== was) ls.pivot.rotation.y = -ls.side * ls.open * OPEN_ANGLE;
-  if (was < 0.05 && ls.open > 0.05 && !plan.shop && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'door_wood_open', x: fr.ox, y: fr.oy }); }
-  if (was > 0.95 && ls.open < 0.95 && w.audioEvents && w.audioEvents.length < 64 && S.time - (ls.closeAt || -9) > 3) { ls.closeAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'door_wood_close', x: fr.ox, y: fr.oy }); }
-  if (was < 0.05 && ls.open > 0.05 && plan.shop && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'shop_bell', x: fr.ox, y: fr.oy }); }
+  // the leaf swings on its hinge (interiordoor.js): a damped spring, stopped in front of whoever stands in its arc (the player himself never)
+  const r = tickDoor(ls.dst, ls.target > 0.5, dt, { params: doorParams(ls.doorKind), hinge: ls.hinge, rest: [fr.tx, fr.ty], side: ls.leafSide, W: ls.leafW, obstacles: ls.dst.a > 0.001 || ls.target > 0 ? doorBlockers(w, ls) : null });
+  ls.open = r.open;
+  if (ls.open !== was) ls.pivot.rotation.y = -ls.side * ls.dst.a;
+  const snd = doorSounds(ls.doorKind);
+  // the sound of the door by type (sfx/fxbank.js): the opening when it starts to move, the slam when it falls shut
+  if (was < 0.05 && ls.open > 0.05 && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: snd.open, x: fr.ox, y: fr.oy }); }
+  if (was > 0.03 && ls.open <= 0.03 && w.audioEvents && w.audioEvents.length < 64 && S.time - (ls.closeAt || -9) > 1.5) { ls.closeAt = S.time; w.audioEvents.push({ kind: 'fx', name: snd.close, x: fr.ox, y: fr.oy }); }
   refreshDoorCue(w, ls, dd, inside, st.open);
   // a closed door says so, once per approach
   if (!st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {

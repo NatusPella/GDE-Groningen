@@ -148,6 +148,13 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     wallAtU(o.u1, 0, hall.v0, o.y0, o.y1, -1, c);
     q(P(o.u0, 0, o.y1), P(o.u1, 0, o.y1), P(o.u1, hall.v0, o.y1), P(o.u0, hall.v0, o.y1), DOWN, shade(wallC, 0.85));
     if (!o.door) q(P(o.u0, 0, o.y0), P(o.u1, 0, o.y0), P(o.u1, hall.v0, o.y0), P(o.u0, hall.v0, o.y0), UP, shade(wallC, 1.0)); // the sill
+    else {
+      // the architrave (kozijn) of the door seen from inside: two jambs and a lintel board, proud of the wall; the leaf swings in front of the opening
+      const tc = plan.shop ? (plan.frameColor ?? DARK) : WHITE, w2 = 0.08, dep = 0.03;
+      box(o.u0 - w2, o.u0, hall.v0, hall.v0 + dep, 0, o.y1 + w2, tc);
+      box(o.u1, o.u1 + w2, hall.v0, hall.v0 + dep, 0, o.y1 + w2, tc);
+      box(o.u0, o.u1, hall.v0, hall.v0 + dep, o.y1, o.y1 + w2, tc);
+    }
   }
 
   // --- partitions, lamps, items and rails, per floor -------------------------------------------------------
@@ -439,32 +446,73 @@ export const DRAWN_TYPES = Object.keys(DRAW);
 // ---------------------------------------------------------------------------------------------------------
 // The door leaf: a small geometry around its hinge (hinge at the left side of the door seen from outside),
 // closed along the facade. interiors.js rotates the mesh about the hinge.
+// The door leaf (hinged: interiordoor.js turns it on its pivot). A wooden door has a stile-and-rail frame with two raised panels, a small
+// glazed light, hinges and a lever handle with a rose on both faces; a shop door is a glass door in an aluminium frame with a push bar and a
+// kick plate. Every part is a box in the door frame, so a hinge, a handle or a panel is real thickness and catches the light.
 export function buildLeafGeometry(plan, baseY, color, shop, frameColor = 0x2a2b2d) {
   const { frame, door } = plan;
   const B = new GeoBuilder(3);
   const hinge = toWorld(frame, -door.w / 2, 0.1);
   const P = (a, v, y) => { const [x, z] = toWorld(frame, -door.w / 2 + a, 0.1 + v); return [x - hinge[0], baseY + y, z - hinge[1]]; };
-  const du = [frame.tx, 0, frame.ty], dv = [-frame.nx, 0, -frame.ny];
+  const du = [frame.tx, 0, frame.ty], dv = [-frame.nx, 0, -frame.ny], ndu = [-du[0], 0, -du[2]], ndv = [-dv[0], 0, -dv[2]];
   const t = 0.05, W = door.w - 0.04, Hh = door.h - 0.02;
-  const face = (a0, a1, y0, y1, side, c, grp = G_SOLID) => B.quadOut(P(a0, side * t / 2, y0), P(a1, side * t / 2, y0), P(a1, side * t / 2, y1), P(a0, side * t / 2, y1), side > 0 ? dv : [-dv[0], 0, -dv[2]], c, grp);
-  const edge = (a, y0, y1, side, c) => B.quadOut(P(a, -t / 2, y0), P(a, t / 2, y0), P(a, t / 2, y1), P(a, -t / 2, y1), side > 0 ? du : [-du[0], 0, -du[2]], c, G_SOLID);
-  const top = (a0, a1, y1, c) => B.quadOut(P(a0, -t / 2, y1), P(a1, -t / 2, y1), P(a1, t / 2, y1), P(a0, t / 2, y1), [0, 1, 0], c, G_SOLID);
+  // a box between a0..a1 along the leaf, v0..v1 through its thickness (centred on 0), y0..y1 in height
+  const box = (a0, a1, v0, v1, y0, y1, c, g = G_SOLID) => {
+    if (a1 - a0 < 1e-4 || v1 - v0 < 1e-4 || y1 - y0 < 1e-4) return;
+    B.quadOut(P(a0, v0, y1), P(a1, v0, y1), P(a1, v1, y1), P(a0, v1, y1), [0, 1, 0], c, g);
+    B.quadOut(P(a0, v1, y0), P(a1, v1, y0), P(a1, v1, y1), P(a0, v1, y1), dv, c, g);
+    B.quadOut(P(a0, v0, y0), P(a1, v0, y0), P(a1, v0, y1), P(a0, v0, y1), ndv, c, g);
+    B.quadOut(P(a1, v0, y0), P(a1, v1, y0), P(a1, v1, y1), P(a1, v0, y1), du, c, g);
+    B.quadOut(P(a0, v0, y0), P(a0, v1, y0), P(a0, v1, y1), P(a0, v0, y1), ndu, c, g);
+  };
+  const METAL = 0xb9bbb4, METAL_D = 0x6c6e6a;
   if (shop) {
-    // a glass door in a frame
+    // a glass door in a frame: stiles, a top rail, a deep bottom rail, glass on both faces, a push bar and a kick plate
     const f = 0.07;
+    box(0, f, -t / 2, t / 2, 0.02, Hh, frameColor); box(W - f, W, -t / 2, t / 2, 0.02, Hh, frameColor);
+    box(f, W - f, -t / 2, t / 2, 0.02, 0.22, frameColor); box(f, W - f, -t / 2, t / 2, Hh - f, Hh, frameColor);
+    for (const s of [1, -1]) B.quadOut(P(f, s * t * 0.3, 0.22), P(W - f, s * t * 0.3, 0.22), P(W - f, s * t * 0.3, Hh - f), P(f, s * t * 0.3, Hh - f), s > 0 ? dv : ndv, 0xcfe6f2, G_GLASS);
+    // the push bar at hand height, on both faces, on the free side; a kick plate in the bottom rail
     for (const s of [1, -1]) {
-      face(0, f, 0.02, Hh, s, frameColor); face(W - f, W, 0.02, Hh, s, frameColor); face(f, W - f, 0.02, 0.2, s, frameColor); face(f, W - f, Hh - f, Hh, s, frameColor);
-      face(f, W - f, 0.2, Hh - f, s, 0xcfe6f2, G_GLASS);
+      const v0 = s > 0 ? t / 2 : -t / 2 - 0.04, v1 = s > 0 ? t / 2 + 0.04 : -t / 2;
+      box(W - 0.62, W - f, v0, v1, 1.02, 1.06, METAL);
+      box(W - 0.62, W - 0.58, v0, v1, 0.98, 1.1, METAL_D); box(W - f - 0.04, W - f, v0, v1, 0.98, 1.1, METAL_D);
+      box(f + 0.02, W - f - 0.02, s > 0 ? t / 2 : -t / 2 - 0.004, s > 0 ? t / 2 + 0.004 : -t / 2, 0.04, 0.2, METAL_D);
     }
-    edge(0, 0.02, Hh, 1, frameColor); edge(W, 0.02, Hh, 1, frameColor); top(0, W, Hh, frameColor);
   } else {
-    for (const s of [1, -1]) face(0, W, 0.02, Hh, s, s > 0 ? color : B_shade(color));
-    edge(0, 0.02, Hh, 1, B_shade(color)); edge(W, 0.02, Hh, 1, B_shade(color)); top(0, W, Hh, B_shade(color));
-    // a small window and a handle
-    B.quadOut(P(W - 0.18, t / 2 + 0.002, 1.0), P(W - 0.1, t / 2 + 0.002, 1.0), P(W - 0.1, t / 2 + 0.002, 1.1), P(W - 0.18, t / 2 + 0.002, 1.1), dv, 0xd8d0b8, G_SOLID);
+    const wood = color, dark = shade(color, 0.8), light = shade(color, 1.12);
+    // the slab and, raised on both faces, the rails and stiles (lighter) around two panels (darker); a glazed light in the upper panel
+    box(0, W, -t / 2, t / 2, 0.02, Hh, dark);
+    const sf = 0.1, mid = Hh * 0.46;
+    for (const s of [1, -1]) {
+      const v0 = s > 0 ? t / 2 : -t / 2 - 0.012, v1 = s > 0 ? t / 2 + 0.012 : -t / 2;
+      box(0.0, sf, v0, v1, 0.02, Hh, light); box(W - sf, W, v0, v1, 0.02, Hh, light);          // stiles
+      box(sf, W - sf, v0, v1, 0.02, 0.2, light); box(sf, W - sf, v0, v1, mid - 0.05, mid + 0.05, light); box(sf, W - sf, v0, v1, Hh - sf, Hh, light); // rails
+      for (const [y0, y1] of [[0.2, mid - 0.05], [mid + 0.05, Hh - sf]]) box(sf + 0.02, W - sf - 0.02, v0, v1, y0 + 0.02, y1 - 0.02, wood);
+    }
+    // the glazed light: a pane through the upper panel, in a thin dark frame
+    const gx0 = sf + 0.12, gx1 = W - sf - 0.12, gy0 = mid + 0.2, gy1 = Hh - sf - 0.14;
+    if (gx1 - gx0 > 0.2 && gy1 - gy0 > 0.3) {
+      for (const s of [1, -1]) {
+        const v = s * (t / 2 + 0.013);
+        box(gx0 - 0.03, gx1 + 0.03, s > 0 ? t / 2 : -t / 2 - 0.016, s > 0 ? t / 2 + 0.016 : -t / 2, gy0 - 0.03, gy0, DARK);
+        box(gx0 - 0.03, gx1 + 0.03, s > 0 ? t / 2 : -t / 2 - 0.016, s > 0 ? t / 2 + 0.016 : -t / 2, gy1, gy1 + 0.03, DARK);
+        box(gx0 - 0.03, gx0, s > 0 ? t / 2 : -t / 2 - 0.016, s > 0 ? t / 2 + 0.016 : -t / 2, gy0, gy1, DARK);
+        box(gx1, gx1 + 0.03, s > 0 ? t / 2 : -t / 2 - 0.016, s > 0 ? t / 2 + 0.016 : -t / 2, gy0, gy1, DARK);
+        B.quadOut(P(gx0, v, gy0), P(gx1, v, gy0), P(gx1, v, gy1), P(gx0, v, gy1), s > 0 ? dv : ndv, 0xcfe6f2, G_GLASS);
+      }
+    }
+    // three hinges on the hinge edge, a lever handle with a rose on both faces on the free edge
+    for (const y of [0.25, Hh * 0.5, Hh - 0.25]) box(-0.012, 0.03, -t / 2 - 0.012, t / 2 + 0.012, y - 0.07, y + 0.07, METAL_D);
+    for (const s of [1, -1]) {
+      const p0 = s > 0 ? t / 2 + 0.012 : -t / 2 - 0.012 - 0.02, p1 = s > 0 ? t / 2 + 0.012 + 0.02 : -t / 2 - 0.012;
+      box(W - 0.09, W - 0.05, p0, p1, 0.96, 1.08, METAL);          // the rose
+      box(W - 0.2, W - 0.05, s > 0 ? p1 : p0 - 0.02, s > 0 ? p1 + 0.02 : p0, 1.0, 1.04, METAL); // the lever, pointing to the hinge
+    }
   }
   return { geometry: B.build(), hinge };
 }
+
 const B_shade = (hex) => shade(hex, 0.8);
 
 // the item types the drawer knows must be the ones the generator places (interior_budget_test.mjs)
