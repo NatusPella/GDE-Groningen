@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Alles volgt het verhaal: een vak (Klussen, Kantoor, Padel, Taxi en de rest) en zijn bijbanen gaan open op de stap waar het verhaal ze inleidt, niet al aan het begin van het hoofdstuk. Een nieuw spel begint dus zonder bijbanen. Ook hengelen, de vliegschool, de vlucht- en vaardienst, de regatta, de kermis, de penaltyserie en het boeren op de boerderij wachten op hun eigen deel van het verhaal; wat bewust vrij is (de minigames in het park, het zwembad, het skatepark en dergelijke) staat in één lijst met reden. Samen spelen: de ontgrendeling volgt de eigen verhaalstand van elke speler, een gast ontgrendelt voor zichzelf.
+- Winkels: elke winkel in een pand heeft nu een kassa, ook in een smal pand van vijf meter (daar ontbrak de kassa bij onder meer de supermarkt, de fietsenwinkel en de elektronicazaak). Een kapsalon in een pand opent nu het kappersmenu met kapsels en kleuren. Samen spelen: elke speler koopt met eigen geld en eigen kleding.
+- Loopbaan ontgrendeld? Dat is nu een rustige melding met één korte uitleg, geen keuzescherm dat het spel stopt. Verhaal en loopbaan lopen naast elkaar: het kaartje staat altijd in Overzicht, Loopbanen. De taxiproefritten beginnen met een duidelijke aanleiding: waar je moet zijn en dat het nog maar een proef is. Samen spelen: de loopbaanstand is per speler.
+- Eindscherm van een missie: de cijfers staan nu in grote tegels onder de gele band, label boven en getal groot, het belangrijkste cijfer geel gemarkeerd en schalend met het scherm; de gele band zelf is iets kleiner. Samen spelen: het eindscherm is lokaal en toont de cijfers van je eigen poging.
+
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.
