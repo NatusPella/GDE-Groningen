@@ -1241,7 +1241,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     context: () => {
       const p = hoofdspeler(world);
       let plek = '';
-      try { plek = placeLabel(world, p.x, p.y).name || ''; } catch (e) { /* de plek is een extra */ }
+      try { plek = placeLabel(world, p.x, p.y).name || ''; } catch (e) { plek = ''; /* de plek is een extra */ }
       const scene = [world.paused ? 'pauze' : '', world.cineJumpLoading || loadHeld(world) ? 'laden' : '', cineNuVlag() ? 'film' : '', p.inVehicle ? 'voertuig' : '', world.coopNet ? 'samen' : ''].filter(Boolean).join('+');
       return { plek, scene, x: Math.round(p.x), y: Math.round(p.y) };
     },

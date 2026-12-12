@@ -52,7 +52,7 @@ export function createHitchLog({ thresholdMs = HITCH_MS, maxEntries = MAX_ENTRIE
     };
     entries.push(entry);
     if (entries.length > maxEntries) entries.shift();
-    if (onEntry) { try { onEntry(entry); } catch (e) { /* een meetfout stoort het spel niet */ } }
+    if (onEntry) { try { onEntry(entry); } catch (e) { onEntry = null; /* een meetfout stoort het spel niet */ } }
     return entry;
   }
 

@@ -888,7 +888,7 @@ function pinShaderPrograms(r) {
   const programs = r.info.programs;
   const push = programs.push;
   programs.push = function (...added) {
-    for (const p of added) { p.usedTimes++; probe.program(p); hitchlog.note('shader ' + (p.type || '?')); programWatch.note(p); if (!perfOff('linkuitstel')) guardFirstUse(p); programsThisFrame++; }
+    for (const p of added) { p.usedTimes++; probe.program(p); programWatch.note(p); hitchlog.note('shader ' + (p.type || '?')); if (!perfOff('linkuitstel')) guardFirstUse(p); programsThisFrame++; }
     return push.apply(this, added);
   };
 }
