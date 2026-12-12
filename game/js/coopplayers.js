@@ -4,6 +4,7 @@
 // Pure logica: de lijst met spelers (roster), plekken, figuren en kleuren,
 // verwijderen, en wat er gebeurt als iemand wegvalt. Geen DOM, geen netwerk.
 import { cleanOutfitCode } from './clothing.js';
+import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
 
 export const MIN_MAX = 4;   // de online modus laat minimaal 4 spelers toe
 export const ABS_MAX = 16;  // bovengrens van het protocol (plekken in de codec); in de praktijk bepaalt de verbinding van de host het
@@ -53,7 +54,7 @@ const hexInt = (k) => parseInt(String(k).replace('#', ''), 16);
 export function figuurLook(id) {
   const c = charInfo(id);
   if (!c) return null;
-  if (id === 'tammo' || id === 'anita') return { karakter: id, shirt: hexInt(c.kleur), skin: 0xe0b48a, opts: { character: id } };
+  if (id === 'tammo' || id === 'anita') return { karakter: id, shirt: hexInt(c.kleur), skin: id === 'tammo' ? TAMMO_SKIN : TESSA_SKIN, opts: { character: id } };
   return { karakter: null, shirt: hexInt(c.kleur), skin: c.huid, opts: { seed: c.seed, variant: c.variant } };
 }
 const ALL = [...MAIN_CHARS, ...EXTRA_CHARS];
