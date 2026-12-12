@@ -1,6 +1,8 @@
 // Lokale haperingenlog (#1534, epic #1543): elk beeld dat 250 ms of langer duurt komt met tijdstempel, plek, geheugen, de zwaarste
 // onderdelen van dat beeld en de dingen die er net werden geladen of gebouwd in een ringbuffer. Alles blijft op dit apparaat
 // (constitutie 4): niets wordt verstuurd; "Hapering melden" in het pauzemenu bewaart de laatste metingen lokaal.
+import { KEYS } from './storagekeys.js';
+
 // Pure kern (createHitchLog) met een gedeelde instantie (hitchlog) die main.js voedt; scripts/hitchlog_test.mjs dekt de kern.
 
 export const HITCH_MS = 250; // een beeld (of een gat tussen twee beelden) vanaf zoveel ms is een hapering
@@ -89,8 +91,8 @@ export function createHitchLog({ thresholdMs = HITCH_MS, maxEntries = MAX_ENTRIE
 export const hitchlog = createHitchLog();
 
 // Lokale bewaarplek voor "Hapering melden": de laatste paar momentopnamen onder een eigen sleutel. Alleen als de aanroeper een opslag
-// meegeeft (tests geven er een in het geheugen mee; de echte sleutel 'gde-haperingen' blijft buiten de testbank).
-export const HITCH_STORE_KEY = 'gde-haperingen';
+// meegeeft (tests geven er een in het geheugen mee; de echte sleutel blijft buiten de testbank).
+export const HITCH_STORE_KEY = KEYS.hitchLog;
 const KEEP_SNAPSHOTS = 5;
 export function storeHitchSnapshot(ls, snap, key = HITCH_STORE_KEY) {
   try {

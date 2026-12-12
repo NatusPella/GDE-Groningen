@@ -1910,6 +1910,7 @@
     "logo",
     "whatsnew",
     "errorlog",
+    "hitchlog",
     "trailer*",
     "beeld*",
     "ghost*",
@@ -2877,6 +2878,10 @@
   "errorLog": {
    "scope": "apparaat",
    "reden": "Foutlog."
+  },
+  "hitchLog": {
+   "scope": "apparaat",
+   "reden": "Haperingmetingen (frametijden, plek, geheugen); lokaal, nooit verstuurd."
   },
   "snapshots": {
    "scope": "apparaat",

@@ -49,6 +49,7 @@ export const BASE_KEYS = {
   radioChannel: 'gde-radio-zender', // de gekozen radiozender (radio.js, radiochannels.js): alleen dit apparaat, nieuw, geen oude naam
   fog: 'gde-fog',
   errorLog: 'gde-foutlog',
+  hitchLog: 'gde-haperingen', // de laatste haperingmetingen van Hapering melden (hitchlog.js, #1534): alleen dit apparaat, nieuw
   snapshots: 'gde-snapshots',
   placeshots: 'gde-placeshots',
   ghosts: 'gde-ghosts-v1',
