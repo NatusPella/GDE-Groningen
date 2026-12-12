@@ -18,6 +18,8 @@ import {
   getLaterMoments,
   isCareerChainCompleted,
   getCareerChainDuration,
+  isCalmCareerMoment,
+  careerIntroNote,
 } from '../game/js/career_choice.js';
 
 import {
@@ -271,8 +273,28 @@ function testDurations() {
   console.log('  ✓ Speelduur berekeningen kloppen');
 }
 
+// #1531: een kennismaking is een rustige melding, een echte beslissing houdt de keuzekaart
+function testRustigeIntro() {
+  console.log('test: rustige kennismaking (#1531)');
+  const intro = CAREER_CHOICE_MOMENTS.filter((m) => m.moment === 'intro');
+  const rest = CAREER_CHOICE_MOMENTS.filter((m) => m.moment !== 'intro');
+  assert(intro.length > 0, 'er zijn kennismakingsmomenten');
+  for (const m of intro) {
+    assert(isCalmCareerMoment(m), `intro ${m.loopbaan} is rustig`);
+    const note = careerIntroNote(m);
+    assert(note && note.tekst.length > 20, `intro ${m.loopbaan} heeft een melding`);
+    const zinnen = note.tekst.split(/(?<=\.)\s+/);
+    assert(zinnen.every((z) => z.split(/\s+/).length <= 18), `intro ${m.loopbaan}: korte zinnen`);
+    assert(/Overzicht/.test(note.tekst) && /verhaal wacht/.test(note.tekst), 'de melding zegt waar het staat en dat het verhaal wacht');
+  }
+  for (const m of rest) assert(!isCalmCareerMoment(m), `${m.moment} houdt de keuzekaart`);
+  assert(careerIntroNote(null) === null, "geen moment, geen melding");
+  console.log('  ok');
+}
+
 // Draai alle tests
 console.log('=== Test: loopbaan-keuzemomenten ===\n');
+testRustigeIntro();
 
 testValidation();
 testKoppeltabel();
