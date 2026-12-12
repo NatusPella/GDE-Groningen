@@ -349,7 +349,7 @@ export function applyAkte4(list) {
     },
     { kind: 'scene', target: ll('zuidhornOverweg', { label: 'De overweg' }), label: 'De klomp', kicker: 'De overweg bij Zuidhorn', script: { ids: ['M21.3'] }, scriptIf: [{ tag: 'bal', ids: ['M21.6'] }], cast: [{ key: 'berend', pose: 'arms', at: [3.2, 0.8] }] },
     { kind: 'scene', target: ll('tinusSchuur', { label: 'Tinus\' schuur' }), label: 'Tammo', kicker: 'Woensdag 26 augustus', big: 'Tammo, bij Tinus\' schuur', solo: true, lines: [] },
-    { kind: 'goto', target: ll('tinusSchuur', { label: 'Tinus\' schuur' }), mode: 'any', radius: 25, label: 'Naar Tinus\' schuur bij Zuidhorn', say: 'Oma heeft alle vrienden met hun ingrediënten naar de schuur geroepen. Jelles advocaten bellen ze terug.' },
+    { kind: 'goto', target: ll('tinusSchuur', { label: 'Tinus\' schuur' }), mode: 'any', radius: 12, label: 'Naar Tinus\' schuur bij Zuidhorn', say: 'Oma heeft alle vrienden met hun ingrediënten naar de schuur geroepen. Jelles advocaten bellen ze terug.' },
     // #962: de vier gesprekken bij Tinus' schuur waren een keuzepuzzel waarin elk antwoord
     // "fout" was en die daarna alsnog door de scène werd verteld. De scène M21.4 zegt het
     //zelfde, met de vrienden zelf: de keuzepuzzel is weg, het verhaal blijft.

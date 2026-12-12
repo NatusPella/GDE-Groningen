@@ -311,7 +311,7 @@ export function buildDefsNaMuseum({ walk, drive }) {
       start: drive(-46.69, 874.85),
       stages: [
         {
-          kind: 'goto', target: { at: [-156.33, 913.89], snap: 'walk', label: 'De Westerhaven' }, mode: 'any', radius: 14, label: 'Naar de Westerhaven: daar zag Jelmers chat een rode auto', say: 'Jelmers chat zag een rode auto bij de Westerhaven. Erheen, en vraag rond.',
+          kind: 'goto', target: { at: [-156.33, 913.89], snap: 'walk', label: 'De Westerhaven' }, mode: 'any', radius: 10, label: 'Naar de Westerhaven: daar zag Jelmers chat een rode auto', say: 'Jelmers chat zag een rode auto bij de Westerhaven. Erheen, en vraag rond.',
           // Mem Terpstra calls Nachtstreek while Tessa looks
           radio: { caller: 'Gerda Terpstra, Ljouwert', lines: [
             ['mem', 'Rikus. Gerda Terpstra, Ljouwert. Myn soan hat dy reade auto op de trein nei Ljouwert set. Zeg tegen dat famke: perron 3.', { card: 'mem', clue: true }],

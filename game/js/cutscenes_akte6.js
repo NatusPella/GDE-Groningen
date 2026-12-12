@@ -198,7 +198,7 @@ S['M30.intro'] = {
     durk: { key: 'durk', at: [7.2, 2.4], face: 190, anim: 'idle', bg: true, gest: ['talk', 'shrug'] },
     douwe: { key: 'douwe', at: [7.6, 1.6], face: 190, anim: 'idle', bg: true, gest: ['shrug'] },
   },
-  props: { bord: { kind: 'bord', at: [4.2, 0, 0], face: 180 } },
+  props: { bord: { kind: 'bord', at: [2.0, -2.8, 0], face: 180 } }, // #1514: stond midden in het groepje, in de zichtlijn naar Klaas (11 s)
   open: [{ actor: 'tessa', face: 'actor:berend' }, { actor: 'tammo', face: 'actor:berend' }],
   beats: [
     { on: 0, dt: 0.4, actor: 'berend', walk: [[2.4, 0.4]], speed: 0.8 },
