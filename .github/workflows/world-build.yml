@@ -72,11 +72,13 @@ env:
 jobs:
   ruwe-data:
     name: Ruwe data (OSM-caches)
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
       SLEUTEL: ${{ inputs.ruwe_sleutel || 'v1' }}
+      RUWE_RELEASE: ${{ inputs.ruwe_release }}
     steps:
       - uses: actions/checkout@v4
 
@@ -93,7 +95,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true' && inputs.ruwe_release != ''
         run: |
           mkdir -p data/cache
-          gh release download "${{ inputs.ruwe_release }}" --pattern gde-province-cache.tgz --dir "$RUNNER_TEMP"
+          gh release download "$RUWE_RELEASE" --pattern gde-province-cache.tgz --dir "$RUNNER_TEMP"
           tar xzf "$RUNNER_TEMP/gde-province-cache.tgz" -C data/cache
 
       - name: Vers uit Geofabrik (alleen bij een koude cache)
@@ -133,6 +135,7 @@ jobs:
   bouwen:
     name: Wereld bouwen
     needs: ruwe-data
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -195,7 +198,7 @@ jobs:
   testen:
     name: ${{ matrix.taak }}
     needs: bouwen
-    if: github.event_name != 'workflow_dispatch' || inputs.testen
+    if: github.actor == github.repository_owner && (github.event_name != 'workflow_dispatch' || inputs.testen)
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -271,17 +274,18 @@ jobs:
   publiceren:
     name: gde-world.tgz aan een release hangen
     needs: [bouwen]
-    if: inputs.publiceer_tag != '' && github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && inputs.publiceer_tag != ''
     runs-on: ubuntu-latest
     environment: release
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      PUBLICEER_TAG: ${{ inputs.publiceer_tag }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: gde-world
           path: uit
       - name: Uploaden
-        run: gh release upload "${{ inputs.publiceer_tag }}" uit/gde-world.tgz uit/SHA256SUMS-wereld.txt --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$PUBLICEER_TAG" uit/gde-world.tgz uit/SHA256SUMS-wereld.txt --clobber --repo "$GITHUB_REPOSITORY"

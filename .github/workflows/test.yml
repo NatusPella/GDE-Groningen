@@ -51,7 +51,7 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
 
       - uses: actions/setup-python@v5
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         with:
           python-version: '3.x'
 
@@ -87,11 +87,11 @@ jobs:
       # Een geheim dat één keer in een commit staat, staat voor altijd in de geschiedenis: een repo
       # kan push protection missen, dus deze scan is het vangnet achter de pre-commit-haak.
       - name: Geheimenscan (werkboom en geschiedenis)
-        if: matrix.shard == 1 && runner.os == 'Linux'
+        if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
         run: node scripts/secrets_scan.mjs --require-history
 
       - name: Python-tests
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         shell: bash
         run: |
           python -I scripts/world/rdnew_test.py
