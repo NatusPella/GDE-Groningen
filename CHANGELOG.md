@@ -9,6 +9,13 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Scène-regie (epic #1539, playtest 11-12): geen voertuig meer tussen de camera en wie praat. Tijdens een scène gaat een auto, bus of trekker van de wereld die in de zichtlijn staat uit beeld (ook geparkeerd), en hoge stadsrekwisieten zoals een glascontainer of kraam gaan in de zichtlijn ook weg; na de scène staat alles er weer precies zoals het was. Zo staat de container niet meer voor Tammo en Jelmer op de Grote Markt.
+- Een stem zonder zichtbaar figuur (Jelmer, Jelle, de radio) krijgt een kleine bel-kaart met zijn naam en "aan de telefoon" of "op de radio", zodat je altijd ziet wie praat.
+- Voertuigen in een scène laten hun wielen meedraaien met de afgelegde afstand, een gebaar (zwaaien, juichen, wijzen) speelt één keer in plaats van de hele regel, en de camera in gesprekken hangt op ooghoogte in plaats van er van boven op te kijken.
+- Kleine regiefixes: de camera bij Berends rondje om de bakkie kijkt er niet meer dwars doorheen, de politieauto rijdt bij de pinautomaat niet meer door de Escapade, en bord en limo staan niet meer in de zichtlijn van M02 en M30. Scènes starten pas bij het doel: te ruime aankomstkringen vlak voor een scène zijn kleiner gemaakt.
+- Tammo heeft overal dezelfde, lichte huidskleur (wereld, scènes en Samen spelen).
+- Samen spelen: scènes en de bel-kaart zijn lokaal per speler (alleen beeld); de gast ziet dezelfde scène met zijn eigen camera en zijn eigen verborgen voertuigen, er wordt niets extra over het netwerk gestuurd en niemand krijgt een andere beloning of voortgang.
+
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.
