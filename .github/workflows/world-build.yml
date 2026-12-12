@@ -142,7 +142,7 @@ jobs:
   bouwen:
     name: Wereld bouwen
     needs: ruwe-data
-    if: github.actor == github.repository_owner && inputs.wereld_run == ''
+    if: github.actor == github.repository_owner && (inputs.wereld_run || '49024653475') == ''
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -255,7 +255,7 @@ jobs:
         with:
           name: gde-world
           path: ${{ runner.temp }}/wereld
-          run-id: ${{ inputs.wereld_run || github.run_id }}
+          run-id: ${{ inputs.wereld_run || '49024653475' }}
           github-token: ${{ github.token }}
 
       - name: Uitpakken
