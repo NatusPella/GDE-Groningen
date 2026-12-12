@@ -17,6 +17,7 @@ import { getScene, addCamTargetSource, disposeObject } from './scene3d.js';
 import { registerPortalBoxes, unregisterPortalBoxes, updatePortals } from './portalcut3d.js';
 import { planInterior, doorState, planReady } from './interiorrules.js';
 import { chooseLive } from './interiorplanner.js';
+import { sightOf, hasSight, wantBuild, mayDrop } from './interiorload.js'; // bouwen met zicht op een raam of deur (#1550)
 import { makeSpotIndex, spotFor } from './interiorspots.js';
 import { markNotEnterable } from './interiormap.js';
 import { passagesOf } from './passages.js';
@@ -271,7 +272,7 @@ function build(w, rec) {
     winBoxes.push({ cx: wx, cy: wy, ux: fr.nx, uy: fr.ny, hl: 0.6, hw: (c - a) / 2, top: ground + wd.y1, bottom: ground + wd.y0 });
   }
   winBoxes.sort((p, q) => q.hw - p.hw);
-  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: [box, ...winBoxes.slice(0, 7)], open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, walk: null, dst: makeDoorState(), doorKind: doorType(plan), hinge: lf.hinge, leafW: plan.door.w - 0.04, leafSide: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1 };
+  const ls = { b, plan, group, mesh, pivot, leaf, ground, box, boxes: [box, ...winBoxes.slice(0, 7)], open: 0, target: 0, npcs: [], npcsOn: false, triangles, side: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1, bellAt: 0, seenAt: S.time, walk: null, dst: makeDoorState(), doorKind: doorType(plan), hinge: lf.hinge, leafW: plan.door.w - 0.04, leafSide: Math.sign(fr.tx * -fr.ny + fr.ty * fr.nx) || 1 };
   registerPortalBoxes(ls, ls.boxes);
   // the world keeps out of the hall: the fixed world layers do not draw in it, walkers and loose props are swept out (interiorisolation.js)
   ls.volumeId = `pand:${++volumeSeq}`;
@@ -398,6 +399,7 @@ function dropNpcs(ls) {
 
 function scan(w, p) {
   installFloorHook(w.map);
+  const camYaw = Number.isFinite(w.camYaw) ? w.camYaw : Number.isFinite(p.angle) ? p.angle : null;
   const near = w.map.buildingsNear(p.x, p.y, DROP_R + 12);
   const want = [];
   let computed = 0;
@@ -408,12 +410,27 @@ function scan(w, p) {
     if (rec === undefined) { if (computed >= 1) continue; computed++; rec = planOf(b); }
     if (!rec.ok) continue;
     const d = Math.hypot(rec.plan.frame.ox - p.x, rec.plan.frame.oy - p.y);
-    if (d <= BUILD_R) want.push({ id: rec.b, d, rec });
+    if (d <= BUILD_R && wantBuild(sightOf(rec.plan.frame, p, camYaw), { buildR: BUILD_R, pinned: S.pinned.has(b) })) want.push({ id: rec.b, d, rec });
+  }
+  // a scene (mission, cutscene) that pinned a building gets its room wherever the player is: loaded ahead, not only when he walks by (#1550)
+  for (const b of S.pinned) {
+    if (S.live.has(b) || want.some((x) => x.id === b) || !planReady(b)) continue;
+    const rec = S.plans.get(b);
+    if (rec && rec.ok) want.push({ id: b, d: 0, rec });
   }
   want.sort((a, c) => a.d - c.d);
-  const live = [...S.live.values()].map((ls) => ({ id: ls.b, d: Math.hypot(ls.plan.frame.ox - p.x, ls.plan.frame.oy - p.y), inside: S.inside === ls || S.pinned.has(ls.b) }));
+  const live = [];
+  const early = [];
+  for (const ls of S.live.values()) {
+    const sg = sightOf(ls.plan.frame, p, camYaw);
+    if (hasSight(sg)) ls.seenAt = S.time;
+    const holds = S.inside === ls || S.pinned.has(ls.b) || S.sceneHeld.has(ls.b);
+    // out of sight for a few seconds (and not close): the room goes, the window shows the stand-in room of the glass again
+    if (!holds && mayDrop(sg, { dropR: DROP_R, now: S.time, seenAt: ls.seenAt ?? S.time })) { early.push(ls.b); continue; }
+    live.push({ id: ls.b, d: sg.d, inside: holds });
+  }
   const { drops, build: pick } = chooseLive(want, live, { buildR: BUILD_R, dropR: DROP_R, max: MAX_LIVE });
-  for (const id of drops) { const ls = S.live.get(id); if (ls) drop(w, ls); }
+  for (const id of [...early, ...drops]) { const ls = S.live.get(id); if (ls) drop(w, ls); }
   if (pick && !computed) { const rec = want.find((x) => x.id === pick).rec; const ls = build(w, rec); if (ls) S.live.set(rec.b, ls); }
 }
 
