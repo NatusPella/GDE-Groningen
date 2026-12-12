@@ -7,7 +7,7 @@
 //  - een Escape vlak nadat een weggevallen lock het menu opende, telt niet als sluiten (dezelfde druk);
 //  - focusverlies of terugkeer zet nooit zelf een menutoestand om.
 export const GATE_MS = 350; // twee bronnen voor dezelfde druk komen binnen deze tijd (ms)
-export const BLUR_MS = 600; // een lock die vlak na een blur wegvalt, viel door het focusverlies
+const BLUR_MS = 600; // een lock die vlak na een blur wegvalt, viel door het focusverlies
 
 export function makeMenuGate() {
   return { openedByLockAt: -Infinity, closedAt: -Infinity, blurAt: -Infinity, focused: true };

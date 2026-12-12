@@ -6,9 +6,9 @@
 //   boxes    [{ x0, y0, z0, x1, y1, z1 }] de meubels en wanden waar de camera niet in of door mag
 // scene3d.js past `clearCamera` toe op de gewenste camerapositie, vlak voor de vloer- en plafondgrenzen.
 export const INTERIOR_ARM = 0.62; // de arm in een kamer: ruim een derde korter dan buiten
-export const INTERIOR_ARM_MIN_M = 2.4; // nooit korter dan dit in meters (anders zit de camera op het hoofd van de speler)
-export const CAM_BOX_PAD = 0.3; // de marge rond een meubel (m)
-export const MIN_PULL = 0.3; // de camera blijft minstens zo ver van het oog (deel van de oorspronkelijke arm)
+const INTERIOR_ARM_MIN_M = 2.4; // nooit korter dan dit in meters (anders zit de camera op het hoofd van de speler)
+const CAM_BOX_PAD = 0.3; // de marge rond een meubel (m)
+const MIN_PULL = 0.3; // de camera blijft minstens zo ver van het oog (deel van de oorspronkelijke arm)
 
 /** De armfactor voor een straal (m): INTERIOR_ARM, maar de arm blijft minstens INTERIOR_ARM_MIN_M. */
 export function interiorArmFactor(radius, arm = INTERIOR_ARM) {
