@@ -100,8 +100,10 @@ jobs:
           echo "afsluitcode: $code"
           grep -F '[smoke]' "$RUNNER_TEMP/uit/smoke.log" || { echo 'Geen [smoke]-regel: het spel kwam niet op'; exit 1; }
           INFO=$(grep -F '[smoke]' "$RUNNER_TEMP/uit/smoke.log" | tail -1)
-          echo "$INFO" | grep -q "ready: true" || { echo 'window.__debug ontbreekt: het spel is niet gestart'; exit 1; }
-          echo "$INFO" | grep -q "canvas: true" || { echo 'geen canvas'; exit 1; }
+          echo "$INFO" | grep -q '"ready":true' || { echo 'window.__debug ontbreekt: het spel is niet gestart'; exit 1; }
+          echo "$INFO" | grep -q '"canvas":true' || { echo 'geen canvas'; exit 1; }
+          # het laadscherm is weg (de status stond op: Klaar, Grunn staat te wachten) en het spel draait
+          echo "$INFO" | grep -q '"started":true,"loading":false' || { echo 'laadscherm blijft staan of het spel is niet gestart'; exit 1; }
           test -s "$RUNNER_TEMP/uit/smoke.png" || { echo 'geen screenshot'; exit 1; }
           [ "$code" = 0 ] || { echo "Electron sloot met code $code"; exit 1; }
           { echo '## Rooktest Windows'; echo; echo '```'; echo "$INFO"; grep -F '[renderer]' "$RUNNER_TEMP/uit/smoke.log" | head -20; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
