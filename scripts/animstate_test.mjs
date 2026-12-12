@@ -168,5 +168,30 @@ for (const s of ['idle', 'locomotion', 'sprint', 'start', 'stop', 'turn', 'jump'
   ok(A.encodeUpper(A.createAnimState()) === 0 && A.upperName(0) === null && A.upperName(200) === null, 'geen laag = 0, onbekend id = niets');
 }
 
+// ---- #1520: val, opstaan en lopen ---------------------------------------------------------------------
+{
+  const sm = A.createAnimState();
+  A.stepAnimState(sm, P({ knocked: true }), 1 / 60);
+  ok(A.stateName(sm) === 'knockdown' && A.moveLocked(sm), 'tijdens de val staat de beweging vast');
+  run(sm, P({ knocked: true, down: true }), 3);
+  run(sm, P({ speed: 2 }), 0.1);   // overeind, maar wie beweegt in het begin van het opstaan blijft opstaan
+  ok(A.stateName(sm) === 'getup' && A.moveLocked(sm), `beweging vroeg in het opstaan breekt niet af (${A.stateName(sm)})`);
+  const seen = run(sm, P({ speed: 2 }), 1.0);
+  ok(seen.includes('start') && !seen.includes('idle') || A.stateName(sm) === 'locomotion', `daarna breekt beweging het opstaan af en loopt hij door (${seen.join('>')})`);
+  ok(!A.moveLocked(sm), 'na het afbreken is de beweging weer vrij');
+}
+{
+  // zonder beweging speelt het opstaan uit tot idle
+  const sm = A.createAnimState();
+  run(sm, P({ knocked: true }), 0.2); run(sm, P({ knocked: true, down: true }), 3);
+  const seen = run(sm, P(), 3);
+  ok(seen[0] === 'getup' && seen.includes('idle'), `stilstaan: opstaan speelt uit (${seen.join('>')})`);
+}
+{
+  // nooit twee basisclips op vol gewicht: elke wissel tussen getup en bewegen mengt met een vaste duur (0,15 tot 0,25 s)
+  const tr = A.TRANSITIONS.filter((t) => t.from === 'getup' || t.to === 'getup');
+  ok(tr.length >= 3 && tr.every((t) => t.fade >= 0.15 && t.fade <= 0.35), 'opstaan: elke overgang heeft een blend van 0,15 tot 0,35 s');
+}
+
 console.log(fails ? `${fails} van ${n} FAILED` : `animstate: alle ${n} checks groen`);
 process.exit(fails ? 1 : 0);

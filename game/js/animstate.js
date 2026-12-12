@@ -59,6 +59,18 @@ export const UPPER_ACTIONS = {
 };
 export const UPPER_MASK = ['Abdomen', 'Torso', 'Chest', 'Neck', 'Head', 'ShoulderL', 'UpperArmL', 'LowerArmL', 'WristL', 'ShoulderR', 'UpperArmR', 'LowerArmR', 'WristR'];
 
+// #1520: vanaf dit deel van de opstaaclip mag beweging hem afbreken; ervoor houdt de machine de opstaaclip vast (zie moveLocked)
+export const GETUP_ABORT_FROM = 0.55;
+// Moet de beweging nu wachten op een one-shot? Waar of niet: de beller (gameplay, cutscene) houdt het lopen vast zolang dit waar is.
+// De val en het eerste deel van het opstaan zijn vergrendeld; daarna breekt beweging het opstaan af. enter en exit blijven aan de
+// instapregels van het voertuig (vehicle/enter.js).
+export function moveLocked(sm) {
+  const n = STATE_IDS[sm.s];
+  if (n === 'knockdown') return true;
+  if (n === 'getup') return sm.t < GETUP_ABORT_FROM * STATES.getup.dur;
+  return false;
+}
+
 // ---- overgangen ------------------------------------------------------------------------------------
 // Van boven naar beneden: de eerste die past wint. from '*' = vanuit elke toestand (behalve to zelf). fade = mengduur in seconden; 0 mag
 // alleen voor een harde knip (cutscene, of een toestand die zelf een beweging is die op 0 begint). done = de vorige niet-lus-toestand is klaar.
@@ -69,6 +81,8 @@ export const TRANSITIONS = [
   T('*', 'knockdown', (p) => p.knocked && !p.down, 0.12),
   T('knockdown', 'getup', (p, s) => s.done && !p.knocked, 0.3),   // wie uitgeschakeld blijft (dood, opgepakt) blijft liggen
   T('getup', 'idle', (p, s) => s.done, 0.3),
+  // #1520: wie na een val al loopt breekt het opstaan netjes af (korte blend) in plaats van de opstaaclip onder het lopen te laten doorspelen
+  T('getup', 'start', (p, s) => p.speed > 0.3 && s.t >= GETUP_ABORT_FROM * STATES.getup.dur, 0.2),
   T('*', 'enter', (p, s) => p.vehicle && !s.inVehicle && !p.seated, 0.2),
   T('enter', 'drive', (p, s) => s.done && p.vehicle === 'car', 0.25),
   T('enter', 'ride', (p, s) => s.done && p.vehicle === 'bike', 0.25),
