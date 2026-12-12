@@ -230,7 +230,7 @@ function doorBlockers(w, ls) {
   const add = (x, y, r) => { if (Number.isFinite(x) && Number.isFinite(y) && Math.hypot(x - hx, y - hy) < ls.leafW + r + 0.3) out.push({ x, y, r }); };
   const c = w.companion;
   if (c && c.state !== 'dead' && !c.inVehicle) add(c.x, c.y, 0.32);
-  try { for (const m of medespelers(w)) if (m && !m.inVehicle) add(m.x, m.y, 0.32); } catch (e) { /* no roster */ }
+  try { for (const m of medespelers(w)) if (m && !m.inVehicle) add(m.x, m.y, 0.32); } catch (e) { devWarn('interiors.doorBlockers', e); }
   if (ls.npcsOn) for (const o of ls.npcs) if (o.fig && o.fig.visible) add(fr.ox + o.fig.position.x, fr.oy + o.fig.position.z, 0.3);
   return out;
 }
