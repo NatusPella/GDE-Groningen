@@ -34,7 +34,7 @@ import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseS
 import { FAC } from './facilities.js';
 import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, homeLine, FITTING, HAIRCUT, CHURCH_CANDLE, TICKET_LINES, LEZEN, BOUGHT, TOO_POOR, NOT_FOR_SALE, FULL } from './interiortexts.js';
 import { productFor, buyProduct, DESK_SUBS } from './interiorbuy.js';
-import { getShopsForRender, openShopFromInterior, setShopInteriorCheck, setShopEntrySource, openFittingRoom, openClothingCounter } from './shops.js';
+import { getShopsForRender, openShopFromInterior, setShopInteriorCheck, setShopEntrySource, openFittingRoom, openClothingCounter, openHairCounter } from './shops.js';
 import { setHorecaInteriorCheck } from './horeca.js';
 import { distToRing, pointInPolygon, countryShopFits } from './shopbind.js';
 import { noteMoney } from './finance.js';
@@ -615,6 +615,7 @@ function useSpot(w, hit) {
     case 'kappen': {
       const gameShop = gameShopOf(ls.b);
       if (gameShop && openShopFromInterior(w, gameShop)) return true;
+      if (openHairCounter(w, 'Kapsalon')) return true; // #1525: a salon in a building cuts hair too (same menu as the barber of the game)
       sfxEvent(w, ['scissors_snip', 'hair_clipper', 'hairdryer_blast'][n % 3], hit.x, hit.y);   // SFX ronde 6: de kapper knipt, trimt of föhnt, om de beurt
       say(w, HAIRCUT[n % HAIRCUT.length]);
       return true;

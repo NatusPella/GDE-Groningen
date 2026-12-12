@@ -203,11 +203,18 @@ function shopRecipe(p, sub) {
     }
   } else {
     // self-service: a cash desk by the door at one side wall, wares on the walls and in the middle
-    const sideLeft = p.rnd() < 0.5;
+    let sideLeft = p.rnd() < 0.5;
     const cl = Math.min(2.6, Math.max(1.6, D * 0.3));
-    const cv = H.v0 + 1.4 + cl / 2;
-    const cu = sideLeft ? H.u0 + 1.5 : H.u1 - 1.5;
-    const counter = p.add('counter', cu, cv, cl, 0.7, sideLeft ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, p.hall);
+    let cv = H.v0 + 1.4 + cl / 2;
+    let cu = sideLeft ? H.u0 + 1.5 : H.u1 - 1.5;
+    let counter = p.add('counter', cu, cv, cl, 0.7, sideLeft ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, p.hall);
+    // #1525: in a narrow hall (5 m) the desk by the door clips the free door space and the shop had no till at all: try just behind the door clearance
+    // (same side, then the other side), so every shop that is entered has a place to pay
+    for (const [sl, back] of counter ? [] : [[sideLeft, true], [!sideLeft, false], [!sideLeft, true]]) {
+      const v2 = H.v0 + (back ? DOOR_CLEAR_D + 0.2 : 1.4) + cl / 2, u2 = sl ? H.u0 + 1.5 : H.u1 - 1.5;
+      counter = p.add('counter', u2, v2, cl, 0.7, sl ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, p.hall);
+      if (counter) { sideLeft = sl; cv = v2; cu = u2; break; }
+    }
     if (counter) {
       p.npcAt('winkelier', sideLeft ? H.u0 + 0.5 : H.u1 - 0.5, cv, sideLeft ? FACE.E : FACE.W, 'stand');
       p.useAt('kopen', sideLeft ? cu + 0.35 + 0.8 : cu - 0.35 - 0.8, cv, 1.4, { face: sideLeft ? FACE.W : FACE.E, target: sub });
