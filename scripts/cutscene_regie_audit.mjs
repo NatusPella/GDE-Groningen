@@ -28,6 +28,7 @@ export const ALLOW = {
   'M15.outro|spreker-wegkijkend': 'de jurylid zegt "Ik stap eruit" terwijl hij wegloopt',
   // beoordeeld 12-12 (epic #1539): een regel over een reactieshot van de andere figuur
   'M26.4#7-14|zichtlijn-geblokkeerd': 'Jelle loopt een seconde achter de punt van de limo langs terwijl de camera hem volgt; hij is daar even half gedekt',
+  'M01.outro|zichtlijn-geblokkeerd': 'Berend loopt zijn ronde om de bakkie (1,3 s staat de bakkie tussen camera en hem); de runtime verbergt alleen wereldvoertuigen, de bakkie is het onderwerp van de scène',
   'M26.5|spreker-buiten-beeld': 'Tammo zegt een korte regel over het reactieshot van Jelle (1 s)',
   'missions_akte2.js|trigger-te-ruim': 'M11: de boot vaart in de baai van de zandplaat (boot, 45 m is de aanlegkom, geen voetgangersdoel)',
   'story-opening-keuken|spreker-buiten-beeld': 'Anita antwoordt over het shot van Tammo aan tafel (1,5 s)',

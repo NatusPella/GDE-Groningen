@@ -24,7 +24,7 @@ export function propBox(pr) {
 
 // Snijdt het lijnstuk a -> b (camera naar doel, { x, y, z }) de doos? `bijDoel` m vlak voor het doel tellen niet mee (het doel hoort bij zijn
 // omgeving), en een doos waar de camera of het doel zelf in staat ook niet. Geeft de afstand langs het stuk terug, of -1.
-export function boxOnSightline(b, a, t, { bijDoel = 0.8, stap = 0.15, marge = 0.1, doelMarge = 0.6 } = {}) {
+function boxOnSightline(b, a, t, { bijDoel = 0.8, stap = 0.15, marge = 0.1, doelMarge = 0.6 } = {}) {
   const L = Math.hypot(t.x - a.x, t.y - a.y, t.z - a.z);
   if (L < 0.5) return -1;
   if (insideBox(b, a.x, a.y, null, 0.1) || insideBox(b, t.x, t.y, null, doelMarge)) return -1;
@@ -36,7 +36,7 @@ export function boxOnSightline(b, a, t, { bijDoel = 0.8, stap = 0.15, marge = 0.
 }
 
 // Een voertuig van de wereld ({ x, y, z, angle, model: { len, wid }, isBus }) als doos
-export function vehicleBox(v) {
+function vehicleBox(v) {
   const m = v.model || {};
   return { x: v.x, y: v.y, a: v.angle || 0, h: v.z || 0, len: m.len || 4.5, wid: m.wid || 1.9, hgt: v.isBus ? 3.4 : (m.hgt || m.height || 1.9) };
 }

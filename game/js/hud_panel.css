@@ -514,12 +514,12 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
   border-radius: 6px;
   opacity: 0;
   transform: translateY(-6px);
-  transition: opacity 0.3s, transform 0.3s;
+  transition: opacity var(--ds-m) var(--ds-ease), transform var(--ds-m) var(--ds-ease);
   pointer-events: none;
   zoom: var(--ui, 1);
 }
 #cine .cine-call.visible { opacity: 1; transform: none; }
-#cine .cine-call .cc-ring { width: 10px; height: 10px; border-radius: 50%; background: var(--ds-c-licht-groen); animation: cc-puls 1.4s ease-in-out infinite; }
+#cine .cine-call .cc-ring { width: 10px; height: 10px; border-radius: 50%; background: var(--ds-c-licht-groen); animation: cc-puls var(--ds-m-max) ease-in-out infinite; }
 #cine .cine-call .cc-name { font-size: 20px; letter-spacing: 3px; text-transform: uppercase; }
 #cine .cine-call .cc-how { font-size: 15px; letter-spacing: 1px; opacity: 0.8; }
 @keyframes cc-puls { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }

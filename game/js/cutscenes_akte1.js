@@ -164,8 +164,6 @@ Object.assign(SPECS, SPECS_AKTE2);
   };
 
   SPECS['M01.outro'] = {
-    // #1514: de gegenereerde camera bij Berends ronde stond achter Tammo, dwars door de bakkie heen; de camera loopt nu mee achter Berend
-    shotFix: [{ t: 'L2', shot: 'follow', target: 'berend', dist: 3.0, side: 0.8, h: 1.55, fov: 42 }],
     cast: {
       berend: { key: 'berend', at: [2.8, -0.3], face: 190, anim: 'hips', gest: ['hips', 'talk', 'point', 'shrug'] },
       ...cyclist('fietser', 'harm', [-20, -7], [40, -7], 0.2, 4).cast,
@@ -580,7 +578,7 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M01.3'] = {
     // akte 1 op eindniveau (23-11, CS-C06): het beeld van het terras bij de regel van Jelmer is een hoog overzicht, geen gespreksshot
     // aan de verkeerde kant van Jelmer en Tammo
-    shotFix: [{ t: 'L5+0.3', shot: 'cut', at: [1, 3.4, 2.2], look: 'mid:jelmer,gast1@1.3', fov: 46 }], // #1514: op 3,4 m een bovenaanzicht; 2,2 m houdt het terras in beeld op ooghoogte
+    shotFix: [{ t: 'L5+0.3', shot: 'cut', at: [1, 3.4, 3.4], look: 'mid:jelmer,gast1@1.3', fov: 46 }],
     cast: { jelmer: { key: 'jelmer', at: [3.4, 1.2], face: 195, anim: 'phone', gest: ['cheer', 'point', 'talk', 'wave'] }, ...terras.cast },
     props: { statief: { kind: 'statief', at: [2.4, 0.2, 0], face: 180 }, ...terras.props },
     open: [{ actor: 'jelmer', gaze: 'camera' }, ...terras.cues],
@@ -688,8 +686,7 @@ const CAMS = {
   dolly: (side, toward) => ({ shot: 'dolly', from: toward ? [3.0, side * 1.9, 1.5] : [-0.8, side * 2.4, 1.5], to: toward ? [2.0, side * 1.1, 1.55] : [0.4, side * 1.5, 1.55], look: 'speaker', fov: 34 }),
   orbit: (side, toward, start) => ({ shot: 'orbit', target: 'speaker', radius: 2.6, start, sweep: 38 * -side, h0: 1.5, h1: 1.8, look: 'speaker', fov: 38 }),
   // a high, wider angle that shows the street around the talkers (the coverage looked the same in every scene, #136)
-  // (#1514: op 2,8 m keek hij 20 tot 60 graden omlaag op het gesprek; 2,1 m laat de straat zien en blijft bij de ogen)
-  high: (side, toward) => ({ shot: 'cut', at: toward ? [4.6, side * 2.6, 2.1] : [-2.8, side * 2.4, 2.1], look: 'speaker', fov: 44 }),
+  high: (side, toward) => ({ shot: 'cut', at: toward ? [4.6, side * 2.6, 2.8] : [-2.8, side * 2.4, 2.8], look: 'speaker', fov: 44 }),
   // a slow push-in on the face: the punch line of a speech
   close: (side, toward) => ({ shot: 'dolly', from: toward ? [3.4, side * 0.6, 1.6] : [-0.4, side * 1.6, 1.6], to: toward ? [2.6, side * 0.4, 1.62] : [0.4, side * 1.3, 1.62], look: 'speaker', fov: 25 }),
 };

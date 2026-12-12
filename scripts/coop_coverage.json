@@ -2113,6 +2113,18 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "sightline",
+   "reden": "Zichtlijn van de filmcamera (epic #1539): pure rekenhulp zonder spelstaat, opslag of netwerk; elke speler verbergt in zijn eigen beeld de voertuigen die in zijn eigen zichtlijn staan, en de bel-kaart voor een stem zonder figuur is alleen beeld."
+  },
+  {
+   "glob": "gestureonce",
+   "reden": "Een gebaar speelt één keer (epic #1539): pure rekenhulp voor de animatie van een scène, zonder spelstaat, opslag of netwerk; elke speler speelt zijn eigen kopie van de scène."
+  },
+  {
+   "glob": "castskin",
+   "reden": "De huidtint van Tammo en Tessa (#1516): twee constanten zonder spelstaat, opslag of netwerk; bij Samen spelen gebruiken de eigen en de gastfiguur dezelfde waarde."
+  },
+  {
    "glob": "cameraroof",
    "reden": "Daklift van de cutscenecamera (afgesplitst uit scene3d.js, #1460): pure rekenhulp zonder spelstaat, opslag of netwerk; elke speler rekent zijn eigen camera."
   },
