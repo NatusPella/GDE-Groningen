@@ -1,14 +1,15 @@
 // Regie-audit van alle geregisseerde scènes zonder wereld (docs/CUTSCENE-ISSUES-23-11.md): personages die in een voertuig of in
-// elkaar staan, een camera binnen een figuur, sprekers die van hun gesprekspartner wegkijken en dekplekken op een boot die
+// elkaar staan (en per shot, #1539: zichtlijn, bron van de stem, cast in rekwisieten, dubbele voertuigen, gebaren; scripts/lib/scene_audit.mjs), een camera binnen een figuur, sprekers die van hun gesprekspartner wegkijken en dekplekken op een boot die
 // onder het dak of buiten de romp vallen.
 //   node scripts/cutscene_regie_audit.mjs [--json] [--strict] [--top=30] [id-filter]
 // --strict: uitgang 1 als er een vondst overblijft die niet in ALLOW staat.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { buildCatalog } from '../game/js/cutpreview.js';
 import { propFoot } from '../game/js/cutscenemodels.js';
 import { deckPlan, spotIssues, canopyOf } from '../game/js/boatdeck.js';
 import { quickScene } from '../game/js/cutscenes_akte1.js';
 import { BOAT_KINDS } from '../game/js/boattypes.js';
+import { auditScene, decorGebouwen, ruimeTriggers } from './lib/scene_audit.mjs'; // de generieke scène-audit (epic #1539): zichtlijn, bron, doorsnijding, dubbel, gebaren
 
 const script = JSON.parse(readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
 const npcSource = readFileSync(new URL('../game/js/missionstory.js', import.meta.url), 'utf8');
@@ -25,7 +26,14 @@ export const ALLOW = {
   'M01.5|spreker-wegkijkend': 'Jelmer leest de chat van zijn stream voor van zijn telefoon',
   'M10.intro|spreker-wegkijkend': 'Tessa roept Tammo toe terwijl ze wegrent naar de quad ("Op de quad, Tammo. Nu.")',
   'M15.outro|spreker-wegkijkend': 'de jurylid zegt "Ik stap eruit" terwijl hij wegloopt',
+  // beoordeeld 12-12 (epic #1539): een regel over een reactieshot van de andere figuur
+  'M26.4#7-14|zichtlijn-geblokkeerd': 'Jelle loopt een seconde achter de punt van de limo langs terwijl de camera hem volgt; hij is daar even half gedekt',
+  'M26.5|spreker-buiten-beeld': 'Tammo zegt een korte regel over het reactieshot van Jelle (1 s)',
+  'missions_akte2.js|trigger-te-ruim': 'M11: de boot vaart in de baai van de zandplaat (boot, 45 m is de aanlegkom, geen voetgangersdoel)',
+  'story-opening-keuken|spreker-buiten-beeld': 'Anita antwoordt over het shot van Tammo aan tafel (1,5 s)',
 };
+// waarschuwingen: komen in het rapport en tellen niet mee voor --strict (de eigenaar wil ooghoogte, maar de data laat soms een hoger shot toe)
+export const WAARSCHUWING = new Set(['camera-te-hoog', 'opening-te-lang-hoog', 'gebaar-herhaald']);
 
 // ligt (x, y) in de voetafdruk van een prop (lengte, breedte, +x naar voren, om het midden)?
 function insideFoot(pr, x, y, margin = 0) {
@@ -40,7 +48,9 @@ const VEHICLE = new Set(['auto', 'bestelbus', 'bakkie', 'trekker', 'politie', 'f
 const cat = buildCatalog({ script, npcSource }).filter((e) => e.scene && e.duration > 0 && (!filter || e.id.startsWith(filter)));
 const found = [];
 const add = (id, kind, severity, text) => found.push({ id, kind, severity, text });
+const belkaart = []; // stemmen zonder figuur: het spel toont een bel-kaart met de naam (cinematics.js setCallCard), geen vondst
 for (const e of cat) {
+  for (const f of auditScene(e, { anchor: ANCHOR })) (f.kind === 'stem-zonder-figuur' ? belkaart : found).push({ id: e.id, ...f });
   const sc = e.scene;
   const seen = {};
   const speakFacing = {};
@@ -168,9 +178,15 @@ for (const [kind, model] of Object.entries(BOAT_KINDS)) {
   }
 }
 
+// de bronscan van de triggers (#1523): een goto/hold-stap met een grote straal vlak voor een scène-stap start de scène terwijl het doel nog niet in beeld is
+const missionSources = {};
+for (const fn of readdirSync(new URL('../game/js/', import.meta.url))) if (/^missions.*\.js$/.test(fn)) missionSources[fn] = readFileSync(new URL('../game/js/' + fn, import.meta.url), 'utf8');
+for (const r of ruimeTriggers(missionSources)) found.push({ id: r.file, kind: 'trigger-te-ruim', severity: 2, text: `straal ${r.radius} m (regel ${r.line}, ${r.label || 'zonder label'}) vlak voor een scène: de scène begint terwijl het doel nog ver is` });
+const decor = cat.map((e) => [e.id, decorGebouwen(e)]).filter(([, l]) => l.length);
+
 const bad = found.filter((f) => !ALLOW[`${f.id}|${f.kind}`]);
 bad.sort((a, b) => b.severity - a.severity || a.id.localeCompare(b.id));
-if (args.includes('--json')) console.log(JSON.stringify({ found: bad, boat: boatFound }, null, 1));
+if (args.includes('--json')) console.log(JSON.stringify({ found: bad, boat: boatFound, belkaart, decor }, null, 1));
 else {
   console.log(`cutscene_regie_audit: ${cat.length} scenes, ${bad.length} vondsten (${bad.filter((f) => f.severity >= 3).length} ernstig)`);
   const byKind = {};
@@ -178,6 +194,8 @@ else {
   console.log('  ' + Object.entries(byKind).map(([k, n]) => `${k} ${n}`).join(', '));
   for (const f of bad.slice(0, top)) console.log(`  [${f.severity}] ${f.id.padEnd(22)} ${f.kind.padEnd(20)} ${f.text}`);
   for (const b of boatFound) console.log(`  [boot] ${b.kind}: ${b.issue}`);
+  console.log(`  ${belkaart.length} stemmen zonder figuur in ${new Set(belkaart.map((b) => b.id)).size} scènes krijgen een bel-kaart (telefoon of radio); ${decor.length} scènes zetten een decor-gebouw (winkelpui, kraam, huisje, hokje) neer: ${decor.map(([id]) => id).join(' ')}`);
+  if (args.includes('--all')) for (const b of belkaart) console.log(`  [bel] ${b.id.padEnd(22)} ${b.text}`);
 }
 if (args.includes('--boot-strict') && boatFound.length) process.exit(1);
-if (args.includes('--strict') && (bad.length || boatFound.length)) process.exit(1);
+if (args.includes('--strict') && (bad.some((f) => !WAARSCHUWING.has(f.kind)) || boatFound.length)) process.exit(1);
