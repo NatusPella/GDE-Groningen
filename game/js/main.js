@@ -1237,6 +1237,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   let hitchHiddenAt = -1e9;
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { hitchHiddenAt = performance.now(); });
   hitchlog.configure({
+    onEntry: FLAGS.hitch ? (e) => console.log('[hitchlog] ' + JSON.stringify(e)) : null,
     context: () => {
       const p = hoofdspeler(world);
       let plek = '';

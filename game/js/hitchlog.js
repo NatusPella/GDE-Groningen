@@ -13,6 +13,7 @@ export function createHitchLog({ thresholdMs = HITCH_MS, maxEntries = MAX_ENTRIE
   let threshold = thresholdMs;
   let context = () => ({});
   let memory = () => null;
+  let onEntry = null; // meetrun (?hitch): elke vastgelegde hapering ook naar de console van de run
   const entries = [];
   const notes = []; // { at (ms, klok van now()), label, ms }
   let totalSeen = 0;
@@ -49,6 +50,7 @@ export function createHitchLog({ thresholdMs = HITCH_MS, maxEntries = MAX_ENTRIE
     };
     entries.push(entry);
     if (entries.length > maxEntries) entries.shift();
+    if (onEntry) { try { onEntry(entry); } catch (e) { /* een meetfout stoort het spel niet */ } }
     return entry;
   }
 
@@ -66,6 +68,7 @@ export function createHitchLog({ thresholdMs = HITCH_MS, maxEntries = MAX_ENTRIE
       if (opts.threshold) threshold = opts.threshold;
       if (opts.context) context = opts.context;
       if (opts.memory) memory = opts.memory;
+      if (opts.onEntry !== undefined) onEntry = opts.onEntry;
     },
     get on() { return on; },
     get threshold() { return threshold; },

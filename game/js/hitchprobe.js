@@ -130,6 +130,7 @@ export const probe = {
     if (enabled && !inputAt) inputAt = performance.now();
   },
   end(gapMs = 0, hidden = false) {
+    const hiddenNow = hidden;
     if (!enabled) {
       if (!light) return;
       const cpuL = performance.now() - t0;
@@ -162,6 +163,7 @@ export const probe = {
       if (glTime[k] > 2) sections.push(['gl:' + k, glTime[k]]);
       glTime[k] = 0;
     }
+    if (hitchlog.on) hitchlog.frame({ gap: gaps.length ? gaps[gaps.length - 1] : 0, cpu, top: sections.filter((s) => s[1] > 2).sort((a, b) => b[1] - a[1]).slice(0, 6), hidden: hiddenNow, programs: programs.length }); // #1534: ook in een ?hitch-run
     prev = { at, cpu, top: topSections(sections), programs: programs.length ? programs.slice(0, 8).map((r) => r.who || r.name) : undefined };
     if (glBig.length) { prev.uploads = glBig.slice(0, 4).map((u) => u.label + (u.who ? ' ' + u.who : '')); glBig.length = 0; }
     if (mem0) {
