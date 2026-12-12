@@ -31,12 +31,36 @@ const PRODUCTS = [0xd8423a, 0xf2c24a, 0x4f9a52, 0xf2efe6, 0x3a6ad8, 0xd88a3a, 0x
 
 // ---------------------------------------------------------------------------------------------------------
 
+// Baked warm light (#1554, 'flets en lelijk'): the hall has no real lights, so the lamps are baked into the vertex colours of the solid group:
+// a warm tint overall, and a pool of brighter, warmer light around every lamp (a smooth falloff), so a room has light and shade and not one flat
+// colour. Costs nothing at run time (the colours are in the geometry already). strength 0 switches it off (the contact sheet compares).
+export const WARM = [1.06, 0.99, 0.87], AMBIENT = 0.88, POOL_GAIN = 0.34, POOL_R = 5.2;
+export function bakeWarmLight(group, lamps, strength = 1) {
+  if (!group || !group.p || !strength) return;
+  const p = group.p, c = group.c, n = p.length / 3;
+  for (let i = 0; i < n; i++) {
+    let pool = 0;
+    for (const L of lamps) {
+      const dx = p[i * 3] - L[0], dy = p[i * 3 + 1] - L[1], dz = p[i * 3 + 2] - L[2], d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 >= POOL_R * POOL_R) continue;
+      const d = Math.sqrt(d2);
+      { const t = 1 - d / POOL_R; pool += t * t; }
+    }
+    const k = AMBIENT + POOL_GAIN * Math.min(1, pool);
+    for (let a = 0; a < 3; a++) {
+      const w = 1 + (WARM[a] - 1) * strength * (0.6 + 0.4 * Math.min(1, pool));
+      c[i * 3 + a] = Math.min(1, c[i * 3 + a] * (1 + (k - 1) * strength) * w);
+    }
+  }
+}
+
 export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
   const { frame, hall, layout, door } = plan;
   const H = plan.height;
   const up = layout.upper || null, st = plan.stairs || null;
   const Hw = up ? plan.topY : H; // the walls go up to the ceiling of the highest floor
   let yOff = 0;
+  const lampPts = []; // where the lamps hang, for the baked warm light below
   const B = new GeoBuilder(3);
   const pal = layout.palette;
   const P = (u, v, y) => { const [x, z] = toWorld(frame, u, v); return [x - origin.x, baseY + yOff + y, z - origin.y]; };
@@ -113,6 +137,12 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     if (wain) { wallAtV(hall.v1, hall.u0, hall.u1, 0.12, wainH, -1, wain); wallAtV(hall.v1, hall.u0, hall.u1, wainH, Hw, -1, wallC); } else wallAtV(hall.v1, hall.u0, hall.u1, 0.12, Hw, -1, wallC);
   };
   backWall();
+  // a ceiling cornice round the hall (a strip a little lighter than the wall: the room gets an edge instead of meeting its ceiling in one flat line)
+  if (!st && plan.kind !== 'garage') {
+    const cc = shade(pal.ceil, 0.97), ch = 0.09, cd = 0.07;
+    box(hall.u0, hall.u0 + cd, hall.v0, hall.v1, H - ch, H, cc); box(hall.u1 - cd, hall.u1, hall.v0, hall.v1, H - ch, H, cc);
+    box(hall.u0 + cd, hall.u1 - cd, hall.v1 - cd, hall.v1, H - ch, H, cc); box(hall.u0 + cd, hall.u1 - cd, hall.v0, hall.v0 + cd, H - ch, H, cc);
+  }
 
   // the front wall with its openings (door gap, the windows of the facade)
   const opens = [{ u0: -door.w / 2, u1: door.w / 2, y0: 0, y1: door.h, door: true }];
@@ -147,8 +177,21 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     wallAtU(o.u0, 0, hall.v0, o.y0, o.y1, 1, c);
     wallAtU(o.u1, 0, hall.v0, o.y0, o.y1, -1, c);
     q(P(o.u0, 0, o.y1), P(o.u1, 0, o.y1), P(o.u1, hall.v0, o.y1), P(o.u0, hall.v0, o.y1), DOWN, shade(wallC, 0.85));
-    if (!o.door) q(P(o.u0, 0, o.y0), P(o.u1, 0, o.y0), P(o.u1, hall.v0, o.y0), P(o.u0, hall.v0, o.y0), UP, shade(wallC, 1.0)); // the sill
-    else {
+    if (!o.door) {
+      q(P(o.u0, 0, o.y0), P(o.u1, 0, o.y0), P(o.u1, hall.v0, o.y0), P(o.u0, hall.v0, o.y0), UP, shade(wallC, 1.0)); // the sill
+      // the window seen from inside: a white sill board and trim, and in a home or a cafe curtains in the accent colour, so a window is a window
+      const dep = 0.03;
+      box(o.u0 - 0.05, o.u1 + 0.05, hall.v0, hall.v0 + 0.08, o.y0 - 0.035, o.y0, WHITE);
+      box(o.u0 - 0.04, o.u0, hall.v0, hall.v0 + dep, o.y0, o.y1 + 0.04, WHITE);
+      box(o.u1, o.u1 + 0.04, hall.v0, hall.v0 + dep, o.y0, o.y1 + 0.04, WHITE);
+      box(o.u0 - 0.04, o.u1 + 0.04, hall.v0, hall.v0 + dep, o.y1, o.y1 + 0.04, WHITE);
+      if ((plan.kind === 'woning' || plan.sub === 'cafe') && o.u1 - o.u0 > 0.7) {
+        const cw = Math.min(0.32, (o.u1 - o.u0) * 0.2), cy0 = Math.max(0.5, o.y0 - 0.45), cy1 = Math.min(Hw - 0.1, o.y1 + 0.2), cc = shade(pal.accent, 1.0);
+        box(o.u0 - 0.04, o.u0 - 0.04 + cw, hall.v0 + 0.03, hall.v0 + 0.07, cy0, cy1, cc);
+        box(o.u1 + 0.04 - cw, o.u1 + 0.04, hall.v0 + 0.03, hall.v0 + 0.07, cy0, cy1, cc);
+        box(o.u0 - 0.06, o.u1 + 0.06, hall.v0 + 0.03, hall.v0 + 0.06, cy1, cy1 + 0.03, DARK); // the rail
+      }
+    } else {
       // the architrave (kozijn) of the door seen from inside: two jambs and a lintel board, proud of the wall; the leaf swings in front of the opening
       const tc = plan.shop ? (plan.frameColor ?? DARK) : WHITE, w2 = 0.08, dep = 0.03;
       box(o.u0 - w2, o.u0, hall.v0, hall.v0 + dep, 0, o.y1 + w2, tc);
@@ -168,6 +211,7 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     }
     const lm = pal.lamp || { color: 0xfff1d6, pendant: false };
     for (const [u, v] of lay.lamps) {
+      lampPts.push(P(u, v, hh - 0.35));
       if (lm.pendant) {
         // a hanging lamp: a cord and a shade that glows
         box(u - 0.01, u + 0.01, v - 0.01, v + 0.01, hh - 0.55, hh - 0.01, 0x2c2f33, G_SOLID, true);
@@ -217,6 +261,7 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     else q(P(u0, v0, y0), P(u0, v1, y0), P(u0, v1, y1), P(u0, v0, y1), neg(du), shade(color, 0.9), grp);
   }
 
+  bakeWarmLight(B.groups[G_SOLID], lampPts, opts.warm ?? 1);
   const geometry = B.build();
   return { geometry, triangles: B.triangleCount, plan };
 }

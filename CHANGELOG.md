@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Deuren van gebouwen met een interieur draaien nu echt op hun scharnieren: ze versnellen en remmen af in plaats van in één klap open te gaan, en een deur stopt voor een metgezel, medespeler of figuur die in de zwaaiboog staat (wie te lang in de weg blijft wordt na ruim een seconde doorgelaten, dus je loopt nergens op vast). Het deurblad heeft panelen, een raampje, scharnieren en een klink; een winkeldeur is een glazen deur met een duwstang; binnen zit een kozijn om de deur en om de ramen, met gordijnen in woningen en cafés en een sierlijst langs het plafond. De deur klinkt per soort: een winkeldeur belt, een houten deur klapt dicht. Samen spelen: lokaal per speler; de deur wordt op elk scherm zelf berekend en er gaat niets over het net.
+- Interieurs zijn warmer: het licht van de lampen is in de kamer ingebakken (een warme gloed rond elke lamp en wat schaduw verder weg), zonder extra kosten tijdens het spel. Samen spelen: lokaal, puur beeld.
+- Interieurs worden alleen gebouwd als je er door een raam of de deur in kunt kijken (of er vlakbij staat, erin staat, of een scène het pand nodig heeft) en blijven nog zes seconden staan nadat je ze uit het oog verliest, zodat er niets flikkert; scènes en missies laden hun pand vooraf. Samen spelen: lokaal per speler; elke speler laadt zijn eigen interieurs.
+- House of Groningen: de flat en de garage gebruiken in elke LOD dezelfde voetafdruk, zodat de flat niet meer door de garage heen steekt. Samen spelen: de wereld is voor iedereen gelijk, geen netwerkstand.
+
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.
