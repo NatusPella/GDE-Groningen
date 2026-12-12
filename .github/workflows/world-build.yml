@@ -36,6 +36,11 @@ on:
         required: false
         default: true
         type: boolean
+      wereld_run:
+        description: 'Run-ID van een eerdere world-build-run: sla het bouwen over en test de wereld (artifact gde-world) van die run'
+        required: false
+        default: ''
+        type: string
       publiceer_tag:
         description: 'Alleen de eigenaar: tag van een bestaande release waaraan gde-world.tgz en SHA256SUMS-wereld.txt komen (leeg = niet publiceren)'
         required: false
@@ -44,7 +49,7 @@ on:
   # bij een wijziging aan de wereldbouw op main (niet bij elke commit: dit kost een paar uur)
   push:
     # ci/actions: de proefbranch waarop deze workflow wordt beproefd (een nieuwe workflow is pas met de hand te starten als hij op main staat)
-    branches: [main, 'ci/actions']
+    branches: [main, 'ci/**']
     paths:
       - 'game/js/worldbuilder.js'
       - 'game/js/gdt.js'
@@ -81,6 +86,8 @@ jobs:
       RUWE_RELEASE: ${{ inputs.ruwe_release }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Cache van de ruwe data
         id: cache
@@ -135,7 +142,7 @@ jobs:
   bouwen:
     name: Wereld bouwen
     needs: ruwe-data
-    if: github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && inputs.wereld_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -197,8 +204,9 @@ jobs:
 
   testen:
     name: ${{ matrix.taak }}
-    needs: bouwen
-    if: github.actor == github.repository_owner && (github.event_name != 'workflow_dispatch' || inputs.testen)
+    needs: [ruwe-data, bouwen]
+    # bouwen mag overgeslagen zijn (invoer wereld_run): dan test deze job de wereld van die eerdere run
+    if: github.actor == github.repository_owner && !cancelled() && needs.ruwe-data.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.bouwen.result) && (github.event_name != 'workflow_dispatch' || inputs.testen)
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -212,11 +220,15 @@ jobs:
           - taak: ring_probe
             cmd: node scripts/ring_probe.mjs
           - taak: wereldtests deel 1
-            cmd: node scripts/run_tests.mjs --shard=1/3 --jobs=3 --json=rapport/wereldtests-1.json
+            cmd: node scripts/run_tests.mjs --shard=1/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-1.json
           - taak: wereldtests deel 2
-            cmd: node scripts/run_tests.mjs --shard=2/3 --jobs=3 --json=rapport/wereldtests-2.json
+            cmd: node scripts/run_tests.mjs --shard=2/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-2.json
           - taak: wereldtests deel 3
-            cmd: node scripts/run_tests.mjs --shard=3/3 --jobs=3 --json=rapport/wereldtests-3.json
+            cmd: node scripts/run_tests.mjs --shard=3/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-3.json
+          - taak: wereldtests deel 4
+            cmd: node scripts/run_tests.mjs --shard=4/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-4.json
+          - taak: wereldtests deel 5
+            cmd: node scripts/run_tests.mjs --shard=5/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-5.json
     steps:
       - uses: actions/checkout@v4
 
@@ -243,6 +255,8 @@ jobs:
         with:
           name: gde-world
           path: ${{ runner.temp }}/wereld
+          run-id: ${{ inputs.wereld_run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Uitpakken
         run: |
@@ -251,6 +265,13 @@ jobs:
           (cd "$RUNNER_TEMP/wereld" && sha256sum -c SHA256SUMS-wereld.txt)
           tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
           test -f desktop/build/game/world/index-provincie.json
+
+      # de stadsbouw-cache (os.tmpdir()/gde-stad-cache) kost bij een koude start ca. 5 min en laat drie tegelijk gestarte
+      # tests alle drie de bouw doen en op de tijdslimiet stukgaan (eerste proefrun): eerst een keer vullen, dan pas parallel
+      - name: Stadscache opwarmen
+        if: startsWith(matrix.taak, 'wereldtests')
+        continue-on-error: true
+        run: node scripts/stad_test.mjs
 
       - name: ${{ matrix.taak }}
         env:
