@@ -519,11 +519,9 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
   zoom: var(--ui, 1);
 }
 #cine .cine-call.visible { opacity: 1; transform: none; }
-#cine .cine-call .cc-ring { width: 10px; height: 10px; border-radius: 50%; background: var(--ds-c-licht-groen); animation: cc-puls var(--ds-m-max) ease-in-out infinite; }
+#cine .cine-call .cc-ring { width: 10px; height: 10px; border-radius: 50%; background: var(--ds-c-licht-groen); }
 #cine .cine-call .cc-name { font-size: 20px; letter-spacing: 3px; text-transform: uppercase; }
 #cine .cine-call .cc-how { font-size: 15px; letter-spacing: 1px; opacity: 0.8; }
-@keyframes cc-puls { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { #cine .cine-call .cc-ring { animation: none; } }
 
 /* The result screen (cinematics.js showBanner), as in Menu-Resultaat: a quiet
    column on the left over the darkened scene, an accent bar in the result's own
