@@ -2113,6 +2113,14 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "entrancecheck",
+   "reden": "Ingangsregels voor de audit en de test (#1554): pure rekenhulp zonder spelstaat, opslag of netwerk; het spel draait hem niet."
+  },
+  {
+   "glob": "homefootprint",
+   "reden": "Vaste voetafdruk van de House of Groningen voor alle LOD's (#1554): constanten en een pure reshape van een kaartrij; de wereld is voor iedereen gelijk, geen netwerkstand."
+  },
+  {
    "glob": "cameraroof",
    "reden": "Daklift van de cutscenecamera (afgesplitst uit scene3d.js, #1460): pure rekenhulp zonder spelstaat, opslag of netwerk; elke speler rekent zijn eigen camera."
   },

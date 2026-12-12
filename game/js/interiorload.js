@@ -10,8 +10,8 @@
 // Samen spelen: lokaal per speler; niets gaat over het net.
 
 export const NEAR_R = 10;          // m: binnen zoveel meter bouwt het altijd (de speler kan zo draaien en erin kijken)
-export const SIGHT_COS = 0.26;     // de hoek tussen de gevelnormaal en de richting naar de speler: kleiner dan ~75 graden
-export const CAM_COS = 0.2;        // de camera kijkt binnen ~78 graden van de gevel
+const SIGHT_COS = 0.26;     // de hoek tussen de gevelnormaal en de richting naar de speler: kleiner dan ~75 graden
+const CAM_COS = 0.2;        // de camera kijkt binnen ~78 graden van de gevel
 export const LOSE_AFTER = 6;       // s: zo lang zonder zicht blijft een interieur staan (hysterese tegen flikkeren, ook bij een hoek om)
 
 // frame: { ox, oy, nx, ny } (nx, ny wijst naar buiten); p: { x, y }; camYaw in radialen of null.

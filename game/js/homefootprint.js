@@ -6,7 +6,7 @@ import { pointInPolygon } from './polygon.js';
 
 export const HOME_TOWER = [[-1303.66, -1090.58], [-1291.84, -1097.21], [-1285.79, -1100.63], [-1272.27, -1076.59], [-1290.35, -1066.43]];
 export const HOME_PLINTH = [[-1319.65, -1081.66], [-1303.66, -1090.58], [-1290.35, -1066.43], [-1292.23, -1065.4], [-1293.33, -1064.77], [-1291.22, -1058.16], [-1290.79, -1056.76], [-1309.84, -1051.02]];
-export const HOME_PROBE = [-1289.19, -1082.05]; // een punt in de toren
+const HOME_PROBE = [-1289.19, -1082.05]; // een punt in de toren
 export const GARAGE_HEIGHT = 3.4;               // m: de plint (home.js GARAGE_H)
 
 export const boundsOfRing = (pts) => {
