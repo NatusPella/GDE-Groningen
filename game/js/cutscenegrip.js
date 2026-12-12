@@ -33,8 +33,16 @@ export const GRIP = {
   stempel: { style: 'hold', anchor: 'center' }, pinpas: { style: 'hold', anchor: 'center' }, zakhorloge: { style: 'hold', anchor: 'center' },
   handschoen: { style: 'hold', anchor: 'center' }, klomp: { style: 'hold', anchor: 'center' },
   theekop: { style: 'hold' }, wijnglas: { style: 'hold' }, bierglas: { style: 'hold' }, jeneverglas: { style: 'hold' }, mosterdpot: { style: 'hold' },
+  beker: { style: 'hold' },
   duif: { style: 'hold' },
 };
+
+// Houdingsregel per voorwerp (#1532): een vat met een opening (beker, glas, kop, pot, pan, ketel) blijft in de wereld rechtop, met de
+// opening naar boven, wat de pols, de onderarm of de animatie (praten, wijzen, zwaaien, lopen) ook doen. Het voorwerp heeft een eigen
+// wereldoriëntatie (alleen de draai om de hoogteas van de mens), dus het kantelt niet mee met de hand: de hand en de arm passen zich aan
+// via de IK naar het greeppunt (de tegenrotatie zit in die vaste oriëntatie), en een kanteling uit de stijl (lezen) geldt hier nooit.
+export const UPRIGHT = new Set(['beker', 'theekop', 'wijnglas', 'bierglas', 'jeneverglas', 'mosterdpot', 'soepketel', 'pan']);
+export const isUpright = (kind) => UPRIGHT.has(kind);
 
 // de soorten die een scène draagt maar die (nog) geen eigen regel hebben, krijgen 'hold': gedekt door gripFor
 function gripFor(kind) {
@@ -83,7 +91,7 @@ function carryPlan(kind, box, { left = false, seated = false, drop = 0 } = {}) {
   const anchor = style === g.style ? g.anchor : base.anchor;
   const anchorLocal = anchor === 'top' ? [cx, box.max[1], cz] : anchor === 'bottom' ? [cx, box.min[1], cz] : [cx, cy, cz];
   let tilt = 0;
-  if (style === 'read' && sy < 0.45 * Math.max(sx, sz)) tilt = 0.9;   // plat ding: voorkant omhoog, de bovenkant naar de lezer
+  if (style === 'read' && sy < 0.45 * Math.max(sx, sz) && !UPRIGHT.has(kind)) tilt = 0.9;   // plat ding: voorkant omhoog, de bovenkant naar de lezer
   let at = base.at.slice();
   at[1] += g.lift || 0;   // een eigen hoogtecorrectie per soort (de kaart raakte anders net de heup)
   at[1] -= drop;   // zittend: de romp zit lager in de eigen assen van de mens (de heup zakt naar de zitting)
@@ -95,7 +103,7 @@ function carryPlan(kind, box, { left = false, seated = false, drop = 0 } = {}) {
     ? [{ side: 'R', at: [at[0], at[1], at[2]] }, { side: 'L', at: [at[0], at[1], -at[2]] }]
     : [{ side, at: [at[0], at[1], k * at[2]] }];
   const grip = style === 'two' ? [at[0], at[1], 0] : hands[0].at;
-  return { style, hands, grip, tilt, anchorLocal, size: [sx, sy, sz] };
+  return { style, hands, grip, tilt, anchorLocal, size: [sx, sy, sz], upright: UPRIGHT.has(kind) };
 }
 
 const _e = new THREE.Euler(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _w = new THREE.Vector3(), _yaw = new THREE.Quaternion(), _tilt = new THREE.Quaternion();
@@ -149,8 +157,8 @@ export function applyCarry(actor, prop, kind, yaw, { seated = false, forearm = 0
     if (!hand) return null;
   }
   propPlace(plan, _w, yaw, prop.position);
-  prop.rotation.set(0, yaw, 0);
-  if (plan.tilt) prop.rotateZ(plan.tilt);
+  prop.rotation.set(0, yaw, 0);   // alleen de draai om de hoogteas: een vat staat nooit scheef, ook niet als de pols draait (#1532)
+  if (plan.tilt && !plan.upright) prop.rotateZ(plan.tilt);
   return plan;
 }
 

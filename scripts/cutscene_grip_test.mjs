@@ -97,6 +97,42 @@ for (const kind of [...kinds].sort()) {
     }
   }
 }
+// #1532: een vat (beker, glas, kop, pot, pan, ketel) blijft rechtop, met de opening naar boven, in een reeks animaties (ook zwaaien, wijzen
+// en juichen, waar de pols en onderarm veel draaien), en de hand blijft aan het voorwerp
+{
+  ok(G.isUpright('beker') && G.isUpright('soepketel') && !G.isUpright('briefje') && !!G.GRIP.beker, 'de greeptabel kent de beker en de houdingsregel');
+  let maxScheef = 0, nUp = 0;
+  for (const kind of [...G.UPRIGHT].filter((k) => propSource(k) || DECOR_MAKERS[k])) {
+    for (const anim of ['idle', 'talk', 'walk', 'wave', 'point', 'cheer', 'laugh']) {
+      for (const seated of [false, true]) {
+        const m = M.buildModularPerson(1001, {});
+        const src = propSource(kind);
+        const prop = src ? new THREE.Group() : DECOR_MAKERS[kind]();
+        if (src) prop.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.08).translate(0, 0.05, 0), new THREE.MeshBasicMaterial()));
+        m.position.set(1, 0, 2); m.rotation.y = 0.9;
+        const tag = `${kind} ${anim}${seated ? ' zittend' : ''}`;
+        for (let f = 0; f < 50; f++) { A.animateActor(m, { anim, speed: anim === 'walk' ? 1.4 : 0, gaze: 0, t: f / 60, dt: 1 / 60, seated }); m.updateMatrixWorld(true); }
+        const plan = G.applyCarry(m, prop, kind, m.rotation.y, { seated });
+        if (!plan) { ok(false, `${tag}: een plan`); continue; }
+        prop.updateMatrixWorld(true);
+        const up = V().set(0, 1, 0).transformDirection(prop.matrixWorld);
+        const scheef = Math.acos(Math.min(1, up.y));
+        maxScheef = Math.max(maxScheef, scheef); nUp++;
+        ok(scheef < 0.01, `${tag}: de opening wijst ${(scheef * 57.3).toFixed(1)} graden scheef`);
+        ok(plan.upright && plan.tilt === 0, `${tag}: het plan is rechtop`);
+        const grip = V().fromArray(plan.anchorLocal).applyMatrix4(prop.matrixWorld);
+        for (const h of plan.hands) {
+          const palm = G.palmOf(m, h.side);
+          const bb = G.propBounds(prop, kind), box = new THREE.Box3(V().fromArray(bb.min), V().fromArray(bb.max));
+          const d = plan.style === 'two' ? box.distanceToPoint(prop.worldToLocal(palm.clone())) : palm.distanceTo(grip);
+          ok(d < 0.06, `${tag}: de ${h.side}-hand is ${(d * 100).toFixed(1)} cm van het voorwerp`);
+        }
+      }
+    }
+  }
+  ok(nUp >= 28, `genoeg rechtopstaande vaten gecontroleerd (${nUp})`);
+  console.log(`vaten rechtop: ${nUp} controles, grootste afwijking ${(maxScheef * 57.3).toFixed(2)} graden`);
+}
 // #1403: één hand dicht verschuift alleen de vingers van die hand; na het neerleggen (geen qCarryGrip) gaat hij weer open
 {
   const m = M.buildModularPerson(1001, {});
