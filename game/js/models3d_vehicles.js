@@ -123,7 +123,7 @@ function toHex(c, fallback) {
 }
 
 // Glass is a see-through tint so the people inside show; a burnt-out
-// wreck gets sooty, matt paint and darker (but still see-through) windows.
+// wreck gets sooty, matt paint and dark windows that cabin3d.js opens up (see-through) once the wreck cabin exists.
 // no metalness: a mirror sheen turns windscreens into opaque grey sheets against the sky
 // #463 (beeldronde): bij 0,42 dekking scheen het verlichte interieur er zo helder doorheen dat een
 // cabine van buiten op een open doos leek; de Knakker leek geen voorruit en geen zijruiten te hebben
@@ -132,7 +132,6 @@ function toHex(c, fallback) {
 // met een lage ruwheid werd de ruit bij een schuine blik op de lucht een witte plaat.
 const GLASS_OPACITY = 0.62;
 const GLASS_ROUGHNESS = 0.55;
-export const WRECK_GLASS_OPACITY = 0.7;
 // #1536: een ruit die barst wordt dichter, maar nooit ondoorzichtig: de bovengrens houdt passagiers en bestuurder zichtbaar
 export const DAMAGED_GLASS_MAX_OPACITY = 0.82;
 export function damagedGlassOpacity(k) {
@@ -142,8 +141,8 @@ export function damagedGlassOpacity(k) {
 export function vehicleMaterials(wrecked = false) {
   return [
     vcMaterial(wrecked ? { roughness: 0.95, metalness: 0.05 } : { roughness: 0.5, metalness: 0.1 }),
-    // #1536: ook een wrak houdt doorzichtig glas (donker en dichter, maar nooit ondoorzichtig): de speler kijkt er nog doorheen
-    vcMaterial(wrecked ? { roughness: 0.9, metalness: 0, color: 0x3a3a3a, envMapIntensity: 0.05, transparent: true, opacity: WRECK_GLASS_OPACITY, depthWrite: false } : { roughness: GLASS_ROUGHNESS, metalness: 0, envMapIntensity: 0.12, transparent: true, opacity: GLASS_OPACITY, depthWrite: false }),
+    // een wrak: donker glas; cabin3d.js zet het open (doorzichtig, wrakGlasOrigineel) zodra de wrakcabine bestaat (#1536)
+    wrecked ? vcMaterial({ roughness: 0.9, metalness: 0, color: 0x3a3a3a }) : vcMaterial({ roughness: GLASS_ROUGHNESS, metalness: 0, envMapIntensity: 0.12, transparent: true, opacity: GLASS_OPACITY, depthWrite: false }),
     new THREE.MeshBasicMaterial({ vertexColors: true, color: wrecked ? 0x202020 : 0xffffff }),
   ];
 }

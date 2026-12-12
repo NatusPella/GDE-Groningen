@@ -1,13 +1,14 @@
 // Voertuigglas blijft doorzichtig op elk schadeniveau (#1536): ook een wrak heeft transparante ruiten
-// (donker en dichter, maar nooit ondoorzichtig), zodat je er nog doorheen kijkt.
+// (de wrakruit opent cabin3d.js, zie cabin_test.mjs), zodat je er nog doorheen kijkt.
 //   node scripts/vehicle_glass_test.mjs
 import './node3d.mjs';
-const { vehicleMaterials, WRECK_GLASS_OPACITY, damagedGlassOpacity, DAMAGED_GLASS_MAX_OPACITY } = await import('../game/js/models3d_vehicles.js');
+const { vehicleMaterials, damagedGlassOpacity, DAMAGED_GLASS_MAX_OPACITY } = await import('../game/js/models3d_vehicles.js');
 
 let bad = 0;
 const check = (name, ok, info = '') => { if (!ok) { bad++; console.log('FAIL', name, info); } };
 
-for (const wrecked of [false, true]) {
+// een wrak: cabin3d.js zet het glas open zodra de wrakcabine bestaat (cabin_test.mjs); hier alleen het heel gebleven glas
+for (const wrecked of [false]) {
   const g = vehicleMaterials(wrecked)[1];
   const w = wrecked ? 'wrak' : 'heel';
   check(`${w}: glas is transparant`, g.transparent === true);
@@ -15,7 +16,6 @@ for (const wrecked of [false, true]) {
   check(`${w}: glas schrijft geen diepte`, g.depthWrite === false);
   check(`${w}: glas heeft geen alphaTest`, !(g.alphaTest > 0));
 }
-check('wrakglas blijft onder 0,9', WRECK_GLASS_OPACITY < 0.9);
 // Op elk schadeniveau blijft het glas doorzichtig: de dekking stijgt met de schade maar blijft onder de grens
 let prev = 0;
 for (let k = 0; k <= 3; k += 0.25) {

@@ -9,9 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Voertuigschade laat de ruiten doorzichtig: een gebarsten ruit wordt dichter maar blijft transparant, en ook een wrak heeft donker, doorzichtig glas, zodat je er nog doorheen kijkt (#1536). Samen spelen: lokaal per speler, het beeld van een voertuig volgt zijn schade.
+- Voertuigschade laat de ruiten doorzichtig: een gebarsten ruit wordt dichter maar blijft transparant (#1536). Samen spelen: lokaal per speler, het beeld van een voertuig volgt zijn schade.
 - Remgeluid volgt de rem: het schuren en het handremgeluid gaan binnen ongeveer 0,1 seconde uit als je loslaat of bijna stilstaat, in plaats van helemaal uit te spelen (#1528). Samen spelen: lokaal per speler, ieders eigen geluid.
-- Taxirit: je klant zit zichtbaar achterin en in de strook staat "Aan boord" met wie je rijdt (#1535). Samen spelen: de host ziet de klant; een gast ziet hem nog niet (vervolg: een EXTRA-bericht met zitplaats, zie docs/COOP-GAST.md).
+- Taxirit: je klant zit zichtbaar achterin en in de strook staat "Aan boord" met wie je rijdt (#1535). Samen spelen: de spelleider ziet de klant; een gast ziet hem nog niet (vervolg: een EXTRA-bericht met zitplaats, zie docs/COOP-GAST.md).
 - Voorwerpen in de hand: een beker, glas, kop, pot, pan of ketel blijft rechtop met de opening naar boven, ook als het personage praat, zwaait, wijst of loopt (#1532). Samen spelen: lokaal per speler, elke speler rekent dezelfde scène zelf uit.
 - Opstaan na een val: wie al loopt breekt het opstaan na ruim de helft netjes af (korte overgang), in plaats van de opstaaclip onder het lopen te laten doorspelen (#1520). Samen spelen: alleen de toestand gaat over het netwerk, elke speler leidt de overgang zelf af.
 
