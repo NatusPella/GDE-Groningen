@@ -7,11 +7,16 @@
 
 import { FLAGS } from './devflags.js';
 import { latencyStats } from './benchstats.js';
+import { hitchlog } from './hitchlog.js';
 
 const SLOW_MS = 40;
 const KEEP = 2000; // perf-r3: ruim genoeg voor de eerste seconden van een benchmark (alleen met ?hitch)
 
 const enabled = FLAGS.hitch || !!globalThis.__hitchOn;
+// #1534: licht meetpad voor de lokale haperingenlog (hitchlog.js): alleen de sectietijden (geen GL-omwikkeling, geen totalen); aan zolang
+// de log aan staat. Een gat tussen twee beelden krijgt de zwaarste onderdelen van het vorige beeld, want daar zat het werk.
+let light = false;
+let lightPrevTop = [];
 
 let t0 = 0;
 let tLast = 0;
@@ -39,8 +44,12 @@ function topSections(list) {
 
 export const probe = {
   on: enabled,
+  setLight(on) { light = !!on; if (!light) lightPrevTop = []; },
   begin(now) {
-    if (!enabled) return;
+    if (!enabled) {
+      if (light) { t0 = tLast = performance.now(); sections = []; programs = []; }
+      return;
+    }
     const gap = rafPrev ? now - rafPrev : 0;
     if (rafPrev) gaps.push(gap);
     if (gaps.length > 20000) gaps.splice(0, 10000);
@@ -59,7 +68,7 @@ export const probe = {
     if (enabled) wrapGL(r.getContext());
   },
   mark(label) {
-    if (!enabled) return;
+    if (!enabled && !light) return;
     const t = performance.now();
     sections.push([label, t - tLast]);
     tLast = t;
@@ -67,12 +76,12 @@ export const probe = {
   // #804: begin een nieuw (genest) meetblok zonder de tijd sinds de vorige
   // mark aan dat blok toe te rekenen; daarna markeer je de fasen gewoon.
   split() {
-    if (!enabled) return;
+    if (!enabled && !light) return;
     tLast = performance.now();
   },
   // called by scene3d for every shader program three.js creates
   program(p) {
-    if (!enabled) return;
+    if (!enabled) { if (light) programs.push(null); return; }
     const key = p.cacheKey || '';
     const rec = { at: +(performance.now() / 1000).toFixed(2), name: `${p.type || '?'} ${key.slice(-24)}`, p };
     if (p.type === 'MeshDepthMaterial' || p.type === 'MeshDistanceMaterial') {
@@ -120,8 +129,18 @@ export const probe = {
   input() {
     if (enabled && !inputAt) inputAt = performance.now();
   },
-  end() {
-    if (!enabled) return;
+  end(gapMs = 0, hidden = false) {
+    if (!enabled) {
+      if (!light) return;
+      const cpuL = performance.now() - t0;
+      const top = topSections(sections);
+      const split = (l) => { const i = l.lastIndexOf(' '); return [l.slice(0, i), +l.slice(i + 1)]; };
+      // gat zonder eigen werk: de schuld ligt bij het vorige beeld
+      const blame = gapMs > cpuL * 1.5 && lightPrevTop.length ? lightPrevTop : top;
+      hitchlog.frame({ gap: gapMs, cpu: cpuL, top: blame.map(split), hidden, programs: programs.length });
+      lightPrevTop = top;
+      return;
+    }
     if (inputAt) {
       latencies.push(performance.now() - inputAt);
       if (latencies.length > 5000) latencies.splice(0, 2500);

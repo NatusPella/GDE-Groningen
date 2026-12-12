@@ -98,6 +98,7 @@ import { CAT_ICOON, ICOON_TERUGVAL } from './spullenmodel.js';
 import { phoneClick, phoneUnread, characterForSender } from './phone.js';
 import { takeNoticeThread } from './phonefeed.js';
 import { getErrorLog, errorReport, clearErrorLog, onErrorLogChange } from './errorlog.js';
+import { hitchlog, storeHitchSnapshot } from './hitchlog.js';
 import { KEYS } from './storagekeys.js';
 import { renderFotoPanel, fotoClick, isPhotoMode } from './fotomodusui.js';
 import { kopStatus, verliesSinds, verliesTekst, euro } from './spelstatus.js';
@@ -830,6 +831,8 @@ function settingsHtml() {
       ${toggle('luchtverkeersleiding', 'Luchtverkeersleiding', 'In een vliegtuig of heli praat de toren mee: toestemming voor opstijgen en landen, verkeer en weer in de buurt en waarschuwingen. Uit: geen meldingen en geen ondertitels van de toren. Alleen voor jezelf, niemand anders hoort jouw toren')}
       <div class="m-gh"><span>Thuis</span></div>
       ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
+      <div class="m-gh"><span>Haperingen</span></div>
+      ${toggle('haperlog', 'Haperingen vastleggen', 'Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Er wordt niets verstuurd. Onder Over > Problemen bewaar je de laatste metingen met Hapering melden')}
       <div class="m-gh"><span>Privacy</span></div>
       ${toggle('webTelling', 'Anoniem tellen', 'Telt alleen dat de webpagina is geopend of de app is gestart (één keer per start). Geen cookies, geen naam, geen versie, geen speelgegeven; je IP-adres wordt niet opgeslagen.')}
       ${toggle('updateControle', 'Nieuwe versie melden', 'Kijkt bij het starten op GitHub of er een nieuwere versie is en meldt dat. Er gaat niets van jou mee: geen naam, versie of speelgegeven; GitHub ziet alleen dat er een verzoek komt, zoals bij elke website. Alleen in de app, niet in de webversie.')}`,
@@ -1037,6 +1040,7 @@ function problemsHtml() {
       <p class="pm-errsum" data-errsum role="status"></p>
       <div class="m-acts pm-errlog-actions">
         <button type="button" class="m-bg" data-action="errlog-copy">Kopieer het rapport</button>
+        <button type="button" class="m-bg" data-action="hitch-save" title="Bewaart de laatste haperingen op dit apparaat en kopieert ze">Hapering melden</button>
         ${DESKTOP && DESKTOP.saveTextFile ? '<button type="button" class="m-bg" data-action="errlog-save">Opslaan als bestand</button>' : ''}
         <button type="button" class="m-bt" data-action="errlog-clear">Wissen</button>
         <button type="button" class="m-bg" data-action="meld" title="Opent GitHub in je browser">Fout of idee? Meld het op GitHub</button>
@@ -2476,6 +2480,13 @@ function runAction(a) {
       if (!prep.ok) { status(prep.reason === 'opslaan' ? BENCH_SAVE_FIRST_TEXT : BENCH_RELOAD_FAIL_TEXT); return; }
       benchmarkViaReload();
     }
+  } else if (a === 'hitch-save') {
+    // #1534: de laatste haperingen lokaal bewaren (gde-haperingen) en als tekst op het klembord, om bij een melding te plakken
+    const n = hitchlog.entries().length;
+    if (!hitchlog.on) { errlogStatus('Haperingen vastleggen staat uit. Zet het aan onder Instellingen > Spel.'); return; }
+    if (!n) { errlogStatus('Nog geen hapering van een kwart seconde of meer gezien. Mooi zo.'); return; }
+    storeHitchSnapshot(localStorage, hitchlog.snapshot());
+    copyText(hitchlog.report()).then((ok) => errlogStatus(`${n} ${n === 1 ? 'hapering' : 'haperingen'} bewaard op dit apparaat${ok ? ' en gekopieerd: plak ze in je melding' : ''}. Er is niets verstuurd.`));
   } else if (a === 'errlog-copy') {
     copyText(errorReport()).then((ok) => errlogStatus(ok ? 'Gekopieerd. Plak het in je bericht.' : 'Kopiëren lukte niet. Opslaan als bestand kan wel in de desktopversie.'));
   } else if (a === 'errlog-save' && DESKTOP && DESKTOP.saveTextFile) {

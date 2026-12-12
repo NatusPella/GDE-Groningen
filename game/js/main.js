@@ -101,7 +101,7 @@ import { updateContextHints } from './contexthints.js';
 import { updateRadioHint } from './radiowielhint.js';
 import { updatePractice } from './practice.js';
 import { initMotion } from './motion.js';
-import { initHud, updateHud } from './hud_panel.js';
+import { initHud, updateHud, placeLabel } from './hud_panel.js';
 import { initGarages, initCountryGarages, updateGarages, tryGarageInteract } from './garages.js';
 import { initParkeergarages, updateParkeergarages } from './parkeergarage.js';
 import { initHoreca, initCountryHoreca, updateHoreca, tryHorecaInteract } from './horeca.js';
@@ -270,6 +270,7 @@ import { setGateProgress } from './bezitgate.js';
 import { updateBezitMarkers } from './bezitmarker3d.js';
 import { BOERDERIJ_WERELD_KIND } from './boerderijwereld.js';
 import { probe } from './hitchprobe.js';
+import { hitchlog } from './hitchlog.js';
 import { initSafety, updateSafety } from './safety.js';
 import { updateCinematics, isCinematicActive, sinceCinematic, setCinematicLinks } from './cinematics.js';
 import { getGrenzen } from './gebiedenbronnen.js';
@@ -1056,6 +1057,7 @@ async function boot() {
   setBootStep('systemen', 0.5);
   initStory(world);
   let gpuClass = '';
+  addReportExtra(() => (hitchlog.entries().length ? hitchlog.report().split('\n') : [])); // #1534: de laatste haperingen in het foutrapport (alleen lokaal)
   addReportExtra(() => saveDiagLines(localStorage, readSlot, { failText: saveFailReason() })); // opslagstand in het foutrapport (22-11)
   initGpuHerstelInfo(); // beeldcontext-teller en laatste herbouw (foutrapport en Technische info)
   setErrorContext(() => {
@@ -1230,6 +1232,30 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   // #937: the frame budget for the tile work (streambudget.js): low in the first
   // seconds after a jump or a new part of the world, and at high speed.
   const streamBudget = createStreamBudget();
+  // #1534: de lokale haperingenlog (hitchlog.js): aan met de instelling Haperingen vastleggen (standaard aan) of in dev; een lang gat terwijl het
+  // tabblad verborgen was (of net terug is) telt niet. De plek wordt pas gezocht als er echt een hapering is.
+  let hitchHiddenAt = -1e9;
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { hitchHiddenAt = performance.now(); });
+  hitchlog.configure({
+    context: () => {
+      const p = hoofdspeler(world);
+      let plek = '';
+      try { plek = placeLabel(world, p.x, p.y).name || ''; } catch (e) { /* de plek is een extra */ }
+      const scene = [world.paused ? 'pauze' : '', world.cineJumpLoading || loadHeld(world) ? 'laden' : '', cineNuVlag() ? 'film' : '', p.inVehicle ? 'voertuig' : '', world.coopNet ? 'samen' : ''].filter(Boolean).join('+');
+      return { plek, scene, x: Math.round(p.x), y: Math.round(p.y) };
+    },
+    memory: () => {
+      const pm = typeof performance !== 'undefined' ? performance.memory : null;
+      const r = getRenderer();
+      const inf = r && r.info && r.info.memory;
+      return { heapMB: pm ? pm.usedJSHeapSize / 1048576 : undefined, extra: inf ? { geometries: inf.geometries, textures: inf.textures } : undefined };
+    },
+  });
+  const cineNuVlag = () => document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud');
+  function syncHitchlog() {
+    const aan = DEV || getSettings().haperlog !== false;
+    if (aan !== hitchlog.on) { hitchlog.configure({ on: aan }); probe.setLight(aan); }
+  }
   function frame(now) {
     // #804: plan het volgende beeld meteen, vóór al het werk van dit beeld. Een lange staart (of een
     // fout in de staart) kan de aanvraag dan niet meer overslaan; de browser houdt de cadans vast en
@@ -1243,6 +1269,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // (noteFrame doet dezelfde aftrek) en het tegelbudget mogen de cap niet als GPU-drukte lezen.
     laatsteFrameMs = frameWorkMs(frameMs, zuinig);
     last = now;
+    syncHitchlog();
     probe.begin(now);
     probe.mark('frame'); // #804: het gat tussen twee frames (GPU-wacht) krijgt een eigen naam, zodat de volgende sectie niet van de vorige frame-mark erft
     const t0 = performance.now();
@@ -1255,7 +1282,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     if (!world.paused && noteFrame(frameMs, performance.now() - t0)) refreshRenderScale();
     checkFrame(getRenderer(), canvasFrameCount() !== drawnBefore, blackFrameState);
     input.endFrame();
-    probe.end();
+    probe.end(frameMs, document.hidden || performance.now() - hitchHiddenAt < 1500);
     frameStats.workMs = performance.now() - t0;
     frameStats.frameMs = frameMs;
     frameStats.at = performance.now();

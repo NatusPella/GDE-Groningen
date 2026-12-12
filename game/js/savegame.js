@@ -54,7 +54,8 @@ import { makeSafe, healthForSave, moneyForSave } from './saveveilig.js';
 import { maakCheckpoint } from './coopcheckpoint.js';
 import { registerSaveGame, registerSaveTimers, registerGastVerhaal, registerGastBoek } from './savehook.js';
 import { karakterVoorSave, clearActivity } from './karakterbonus.js';
-import { STEPS, PARTS, stepDone, stepAvailable, nextStoryStep, chapterLineMigrate, electiveMigrate, ARC_ID } from './storyarc.js';
+import { hitchlog } from './hitchlog.js';
+import { STEPS, PARTS, stepDone,stepAvailable, nextStoryStep, chapterLineMigrate, electiveMigrate, ARC_ID } from './storyarc.js';
 
 // Several saves (saveslots.js): slot 1 is the old single save under its old key, the version inside
 // the save is what counts (savemigrate.js). All reads and writes here go to the active slot.
@@ -399,6 +400,7 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   if (w.ritBezig) return true;
   keepNewerSave();
   const target = saveTarget();
+  const hitchT0 = performance.now(); // #1534: de duur van deze save in de haperingenlog
   // #784: stond er bij het begin van deze poging al een save op de plek? Alleen dan mag een latere
   // retry opgeven wanneer een andere tab de plek intussen heeft gewist (retryGiveUp).
   const hadSave = slotHasSave(localStorage, target);
@@ -419,6 +421,7 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
     if (toast) markSaveBroken(saveFailText(e));
     return false;
   }
+  hitchlog.note('opslaan', performance.now() - hitchT0);
   dirtyIn = -1;
   retrySlot = 0;
   retryHadSave = false;

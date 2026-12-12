@@ -15,6 +15,7 @@
 //   FrameQueue   work for the main thread, run with a time budget per frame
 import { decodeBlob, tileIndexOf, tileKey, tileOrigin, tileIndexX, tileIndexY, tileOriginX, tileOriginY, TILE_M } from './gdt.js';
 import { serialQueue } from './decodequeue.js';
+import { hitchlog } from './hitchlog.js';
 
 // #582: a hanging tile fetch or a dead decoder worker must never freeze the
 // world or leave the four load slots taken. Every bound is in milliseconds and
@@ -177,6 +178,7 @@ export class FrameQueue {
       if (spent > 5) ks.over5++;
       if (spent > 20) ks.over20++;
       if (spent > 50) ks.over50++;
+      if (spent >= 25) hitchlog.note('tegelwerk ' + (it.label || '-'), spent); // #1534: een enkel stuk dat het tegelbudget ver overschrijdt
       if (now() - t0 >= budgetMs) break;
     }
     this.stats.ran += n;
