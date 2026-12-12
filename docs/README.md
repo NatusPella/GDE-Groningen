@@ -149,6 +149,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [PERF-PLEISTERS.md](<PERF-PLEISTERS.md>) | Inventaris van prestatie-pleisters sinds 0.54.0 (schadelijk, maskerend, legitiem) met oorzaken en een schrapvolgorde. |
 | [PERF-CODE-21-11.md](<PERF-CODE-21-11.md>) | Code-ronde prestaties (#1015 benchmarkadvies, #1016 vooruitkijken, #1039 losse meshes): wijzigingen en meetpunten voor de eindsweep. |
 | [PERF-CODE2-22-11.md](<PERF-CODE2-22-11.md>) | Code-ronde prestaties 22-11 (#1039, #1046, #1067, #1074): wat er is gedaan, wat al op main stond en de meetpunten voor de Electron-run. |
+| [PERF-HAPERINGEN-12-12.md](<PERF-HAPERINGEN-12-12.md>) | Haperingen bij rijden en lopen (#1534, #1548): oorzaken (gras, meubilair, sites, interieur, geparkeerde auto's), meting voor en na en wat open staat. |
 | [PERF-CODE3-22-11.md](<PERF-CODE3-22-11.md>) | Code-ronde snelheid 22-11 (#1184, #1040, #1046): kaartvragen zonder afval, bewaarde rasterlijst, benchmark-advies met proefmetingen en de meetpunten voor de Electron-run. |
 | [SPRINT-22-11-SNELHEID-RENDER.md](<SPRINT-22-11-SNELHEID-RENDER.md>) | Sprint 22-11 snelheid: voor en na, en wat in beeld bekeken moet worden. |
 | [SPRINT-22-11-GEBIED.md](<SPRINT-22-11-GEBIED.md>) | Sprint 22-11, snelheid van de spellogica: buslijnen, minimapsporen en wegroutes sneller met microbenchmarks, en wat in beeld bekeken moet worden. |
