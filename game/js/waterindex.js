@@ -243,6 +243,36 @@ export function waterIndexAt(map, x, y) {
   return heelIndex(t) && t.inWater(x, y) ? t : getWaterIndex(map);
 }
 
+// Raakt een rand van de watervlakken (de tegel of de stad) de doos [x0, y0, x1, y1]? Een doos zonder rand is overal even nat of even
+// droog (#1534): de zwaarste groenvlakken bewijzen er dat een groot stuk meer onder water ligt. Een doos over twee tegels telt niet
+// als leeg, want daar kiest waterIndexAt per punt een andere index.
+function segTouchesBox(ax, ay, bx, by, x0, y0, x1, y1) {
+  if (Math.max(ax, bx) < x0 || Math.min(ax, bx) > x1 || Math.max(ay, by) < y0 || Math.min(ay, by) > y1) return false;
+  let t0 = 0, t1 = 1;
+  const dx = bx - ax, dy = by - ay;
+  const P = [-dx, dx, -dy, dy], Q = [ax - x0, x1 - ax, ay - y0, y1 - ay];
+  for (let k = 0; k < 4; k++) {
+    const p = P[k], q = Q[k];
+    if (p === 0) { if (q < 0) return false; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+  }
+  return true;
+}
+function indexTouchesBox(idx, x0, y0, x1, y1) {
+  let hit = false;
+  idx.edgesIn(x0, y0, x1, y1, (i) => { if (!hit && segTouchesBox(idx.ax[i], idx.ay[i], idx.bx[i], idx.by[i], x0, y0, x1, y1)) hit = true; });
+  return hit;
+}
+export function waterBoxClear(map, x0, y0, x1, y1) {
+  const ti0 = Math.floor((x0 - GRID_X0) / TILE_M), tj0 = Math.floor((y0 - GRID_Y0) / TILE_M);
+  if (ti0 !== Math.floor((x1 - GRID_X0) / TILE_M) || tj0 !== Math.floor((y1 - GRID_Y0) / TILE_M)) return false;
+  const t = tileWaterIndex(map, x0, y0);
+  if (t && heelIndex(t) && indexTouchesBox(t, x0, y0, x1, y1)) return false;
+  const c = getWaterIndex(map);
+  return !(heelIndex(c) && indexTouchesBox(c, x0, y0, x1, y1));
+}
+
 let LEGE_INDEX = null;
 function staticPolyWaterIndex(map, poly) {
   const b = poly.bounds || [Infinity, Infinity, -Infinity, -Infinity];
