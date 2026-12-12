@@ -38,6 +38,7 @@
 
 import { noteSleep } from './calendarday.js';
 import { pointInPolygon, closestPointOnSegment, isInWater } from './util.js';
+import { HOME_TOWER, HOME_PLINTH } from './homefootprint.js';
 import { addStaticCollider } from './breakables.js';
 import { getScene, setBuildingHidden } from './scene3d.js';
 import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu } from './shops.js';
@@ -104,8 +105,8 @@ const PAD_R = 7.5;
 const PAD_DECK = 1.2;
 
 // OSM (House of Groningen, way 749915414): the tower and its parking plinth.
-const TOWER = [[-1303.66, -1090.58], [-1291.84, -1097.21], [-1285.79, -1100.63], [-1272.27, -1076.59], [-1290.35, -1066.43]];
-const PLINTH = [[-1319.65, -1081.66], [-1303.66, -1090.58], [-1290.35, -1066.43], [-1292.23, -1065.4], [-1293.33, -1064.77], [-1291.22, -1058.16], [-1290.79, -1056.76], [-1309.84, -1051.02]];
+const TOWER = HOME_TOWER;
+const PLINTH = HOME_PLINTH; // één bron voor alle LOD's: homefootprint.js (#1554)
 // Pleiadenlaan kerb in front of the tower (long vehicles), the canal bank behind it (planting only; the boats lie at MOORING)
 const KERB = [[-1294.68, -1111.66], [-1333.42, -1090.4], [-1365.2, -1072.78]];
 // "Jouw steiger" (boot-flat-22-11): the water behind the tower is a dead end (no vaarnet edge within 690 m, no route out, the old mooring
@@ -284,6 +285,7 @@ export function prepareHomeMap(map) {
   const [hx, hy] = [-1289.19, -1082.05];
   const t = map.buildingsNear(hx, hy, 20).find((b) => pointInPolygon(hx, hy, b.pts) && b.h >= 12);
   if (t) {
+    t._homeTower = true; // homefootprint.js: de rij is al de toren alleen
     t.pts = TOWER.map((p) => [...p]);
     t.bounds = boundsOf(t.pts);
     t._geo3dParts = null;
