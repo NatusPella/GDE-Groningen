@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Flats en woontorens (#1556, begin).** Het gebouwmodel voor meerlaagse woongebouwen staat: per verdieping een gang, een trappenhuis en een lift, appartementen met een eigen nummer en voordeur, en vier indelingen (studio, tweekamer, hoek, penthouse). Een vreemde deur blijft dicht met een korte reactie van de bewoner; de verhaalflat en wat de verhaalstappen openen gaan open. Bij de opening kies je een appartement of krijg je er een toegewezen (de huur door twee); de keuze staat per speler in de eigen opslag en oude saves blijven werken. De camera blijft op je eigen verdieping en wat erboven zit verdwijnt uit beeld. De flat en de garage van House of Groningen delen één omtrek voor alle detailniveaus. Samen spelen: elke speler heeft een eigen appartement in het eigen spel; een gast belt aan bij een medespeler en komt binnen als die thuis is en opendoet; wie binnen is zie je via het bestaande binnen-bericht. Interieurs, liftanimatie en de opening zelf volgen nog (docs/FLATS-ONTWERP.md).
+
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.

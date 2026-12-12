@@ -1189,3 +1189,10 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 **Verhaaleinde (G43, canon 11-12).** De verhaalstappen zijn per speler. F3 tot en met F5 en de twee epiloogstappen (h16-vrijdag, h16-bankje) spelen lokaal bij wie de stap speelt; een gast ziet geen verhaalgesprek van een ander. Oudwoude, de finalekaart en de aftiteling blijven zoals ze waren.
 
 **Fietsen, eierballen en snelreizen (G49, #1501).** Snelreizen bij een bushalte of taxistandplaats: alleen wie E drukt reist, zonder stemming en zonder klokSprong; een gast heeft dat E-menu niet en gebruikt Reis erheen (multiplayerreis.js). Fietsen is lokaal per speler; iedereen voelt de wind van wie het spel opende en de tegenwindopmerking verschijnt alleen bij wie fietst. Eierballen horen bij de save van wie het spel opende; de kaart en de beloning gaan naar wie er een vindt.
+
+## Flats en woontorens (#1556)
+
+- **Van wie is het.** De toren zelf is van de wereld (van wie het spel opende). De eigen woning is per speler: `gde-flat-v1` in de eigen opslag, lokaal; niets gaat over het net. Elke speler kiest of krijgt een eigen appartement in het eigen spel (`flatnav.js` `assignHome`), het verhaalappartement 1101 is de terugval.
+- **Bezoeken.** Een vreemde deur blijft dicht met een korte melding. Een gast die bij een medespeler aanbelt (`guestRing`) komt alleen binnen als de eigenaar thuis is en opendoet; de deur gaat dan alleen voor die gast open. Wie binnen is, zie je via het bestaande binnen-bericht.
+- **Camera en laden.** Per verdieping en lokaal: de verdiepingen boven de eigen zijn verborgen en alleen de eigen verdieping bouwt interieurs (`flatbuilding.js` `loadSet`). Wie wegvalt of later aansluit verandert niets aan andermans verdieping.
+- Tests: `scripts/flatbuilding_test.mjs`, `scripts/flatnav_test.mjs`.
