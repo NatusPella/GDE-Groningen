@@ -9,6 +9,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het pauzemenu, de kaart, het radiowiel en andere schermen laten de camera nu stilstaan: de muis draait de wereld erachter niet meer, ook niet nadat je het menu sluit (#1519).
+- Escape opent of sluit het menu precies één keer, ook nadat je even in een ander venster was; je muis wordt na het sluiten meteen weer gevangen (#1526).
+- Escape werkt ook tijdens scènes: het pauzemenu opent, met de knop Scène overslaan (#1530).
+- Radio: de laatst gekozen zender blijft bij het instappen en uitstappen, in elk voertuig. Houd {N} vast voor het radiowiel en beweeg de muis (of de rechterstick) naar een zender; loslaten kiest hem. De toetsen blijven werken. Samen spelen: ieder heeft zijn eigen radio en zijn eigen menu (#1518).
+- In een woning of winkel van binnen hangt de camera dichterbij en gaat hij niet meer in of achter meubels (#1517).
+
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.

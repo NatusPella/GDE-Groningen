@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { makeMenuGate, noteMenuOpened, noteMenuClosed, noteBlur, noteFocus, lockLossMayOpen, escapeCounts, lookAllowed, GATE_MS } from '../game/js/menugate.js';
 import { lockVerlorenOpentMenu } from '../game/js/input.js';
 import { enterVehicleKeep, exitVehicleKeep, outsideState } from '../game/js/radiovehicle.js';
+import { interiorArmFactor, clearCamera, furnitureBoxes, INTERIOR_ARM } from '../game/js/interiorcam.js';
 import { wheelPointerStep, angleToSegment, MOUSE_DEAD } from '../game/js/radiowiel.js';
 
 let n = 0, fails = 0;
@@ -135,6 +136,34 @@ ok(GATE_MS >= 200 && GATE_MS <= 600, 'het poortvenster is kort genoeg om een sne
   ok(Number.isFinite(nan.x) && Number.isFinite(nan.y), 'een kapotte waarde breekt de stand niet');
   const ui = read('game/js/actionradialui.js');
   ok(/document\.pointerLockElement/.test(ui) && /wheelPointerStep\(lockVec, e\.movementX, e\.movementY\)/.test(ui), 'actionradialui.js: bij een gevangen muis kiest de beweging het vak');
+}
+
+// #1517 de camera in een binnenruimte
+{
+  const eye = [0, 1.6, 0];
+  const bank = { x0: -0.5, x1: 0.5, z0: -3.0, z1: -2.0, y0: 0, y1: 0.9 }; // een bank achter de speler
+  ok(interiorArmFactor(8) < 1 && interiorArmFactor(8) >= 0.3, 'de arm in een kamer is korter dan buiten');
+  ok(interiorArmFactor(3) === 1 || interiorArmFactor(3) > 0.7, 'een al korte arm blijft bijna gelijk (nooit onder de minimale armlengte)', interiorArmFactor(3));
+  ok(Math.abs(interiorArmFactor(8) * 8 - Math.max(8 * INTERIOR_ARM, 2.4)) < 1e-9, 'de armfactor volgt INTERIOR_ARM en het minimum');
+  // de camera achter de speler, laag, midden in de bank
+  const cam = [0, 0.6, -2.5];
+  const q = clearCamera(eye, cam, [bank]);
+  const inB = (p) => p[0] > bank.x0 && p[0] < bank.x1 && p[1] > bank.y0 && p[1] < bank.y1 && p[2] > bank.z0 && p[2] < bank.z1;
+  ok(inB(cam) && !inB(q), 'een camera in een meubel komt eruit', q);
+  ok(q[1] >= bank.y1 || Math.abs(q[2]) < Math.abs(bank.z0) - 0.2, 'omhoog erboven, of dichterbij vóór het meubel', q);
+  // een meubel tussen oog en camera: de camera trekt vóór het meubel in
+  const verder = clearCamera(eye, [0, 1.0, -6], [bank]);
+  ok(verder[2] > bank.z1 - 0.1 || verder[1] >= bank.y1, 'achter het meubel: de camera komt ervoor of erboven', verder);
+  const vrij = clearCamera(eye, [0, 3.0, -2.5], [bank]);
+  ok(vrij[0] === 0 && vrij[1] === 3.0 && vrij[2] === -2.5, 'een camera die al vrij hangt blijft staan');
+  ok(clearCamera(eye, cam, [])[2] === cam[2] && clearCamera(eye, cam, null)[1] === cam[1], 'zonder meubels verandert er niets');
+  const top = clearCamera(eye, cam, [bank], { maxY: 1.2 });
+  ok(top[1] <= 1.2, 'nooit door het plafond (maxY)', top);
+  const bx = furnitureBoxes([{ u: 1, v: 2, w: 2, d: 1, h: 0.8, solid: true }, { u: 0, v: 0, w: 1, d: 1, h: 1, solid: false }], (it) => ({ u0: it.u - 1, u1: it.u + 1, v0: it.v - 0.5, v1: it.v + 0.5 }), (u, v) => [10 + u, 20 + v], 5, 0);
+  ok(bx.length === 1 && bx[0].y0 === 5 && Math.abs(bx[0].y1 - 5.8) < 1e-9 && bx[0].x0 === 10 && bx[0].x1 === 12, 'dozen uit een indeling: alleen vaste meubels, op de vloer');
+  const src = read('game/js/scene3d.js');
+  ok(/clearCamera\(\[eyeX, eyeY, eyeZ\]/.test(src) && /interiorArmFactor\(/.test(src), 'scene3d.js: de camera gebruikt de arm en de meubels van de binnenruimte');
+  ok(/w\.camInterior = ls\.camInterior \|\| \(ls\.camInterior = camInteriorOf\(ls\)\)/.test(read('game/js/interiors.js')), 'interiors.js: een binnenruimte zet zijn camerastand');
 }
 
 console.log(`invoer_menu_test: ${n} controles, ${fails} mislukt`);
