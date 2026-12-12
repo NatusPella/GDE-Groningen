@@ -107,7 +107,7 @@ jobs:
           echo "$INFO" | grep -q '"started":true,"loading":false' || { echo 'laadscherm blijft staan of het spel is niet gestart'; exit 1; }
           test -s "$RUNNER_TEMP/uit/smoke.png" || { echo 'geen screenshot'; exit 1; }
           [ "$code" = 0 ] || { echo "Electron sloot met code $code"; exit 1; }
-          { echo '## Rooktest Windows'; echo; echo '```'; echo "$INFO"; grep -F '[renderer]' "$RUNNER_TEMP/uit/smoke.log" | head -20; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '## Rooktest Windows'; echo; echo '```'; echo "$INFO"; { grep -F '[renderer]' "$RUNNER_TEMP/uit/smoke.log" || true; } | head -20; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: always()
