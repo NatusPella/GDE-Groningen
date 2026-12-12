@@ -30,6 +30,7 @@ import { EDGE_CLASSES, edgeColour, edgeHeight } from './edgeclasses.js';
 import { applyInteriorCut } from './interiorcut3d.js';
 import { propGeometry } from './propmodels3d.js'; // de gedeelde props (propregister.js)
 import { detailForTile } from './streetdetail.js'; // de detaillaag voor wijken en dorpen (#1353)
+import { hitchlog } from './hitchlog.js';
 
 // the game draws its own lamps and path bollards (see above)
 export const GAME_OPTS = { lamps: false, bollards: false, livingBumps: false };
@@ -442,7 +443,13 @@ export function updateStreetFurniture3D(px, py, force = false) {
       if (t && !t.detail) want.push([i, j, Math.hypot(GRID_X0 + (i + 0.5) * TILE_M - px, GRID_Y0 + (j + 0.5) * TILE_M - py)]);
     }
     want.sort((p, q) => p[2] - q[2]);
-    if (want.length) { if (ensureDetail(want[0][0], want[0][1])) near = itemsNear(px, py, LOD.gantry); if (want.length > 1) dirty = true; }
+    if (want.length) {
+      const detT0 = performance.now();
+      if (ensureDetail(want[0][0], want[0][1])) near = itemsNear(px, py, LOD.gantry);
+      const detMs = performance.now() - detT0;
+      if (detMs >= 25) hitchlog.note(`straatdetail tegel ${want[0][0]},${want[0][1]}`, detMs); // #1534: de detaillaag van een tegel wordt in één beeld gebouwd
+      if (want.length > 1) dirty = true;
+    }
   }
   const gantries = [], boards = [];
   const ground = (it) => (it.z !== undefined ? it.z : map.groundHeightAt ? map.groundHeightAt(it.x, it.y, 0) : 0);

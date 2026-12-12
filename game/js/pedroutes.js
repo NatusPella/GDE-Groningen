@@ -14,6 +14,7 @@ import { haltesInBeeld, halteplek } from './boarding.js';
 import { freeTerraceSeat, claimTerraceSeat, releaseTerraceSeat } from './terraceseats.js';
 import { createCalmGate } from './tilestream.js';
 import { tileOrigin, TILE_M } from './gdt.js';
+import { hitchlog } from './hitchlog.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 export { zebraSpeedLimit };
 
@@ -1043,7 +1044,10 @@ export function walkRoute(ped, world, dt, dPlayer) {
         const intro = typeof document !== 'undefined' && document.body && (document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud'));
         const tilesCalm = tilesCalmGate(map);
         probe.mark("t-voetgangers:route");
+        const siteT0 = performance.now();
         if (tilesCalm && !intro && !sitesBuild && !patchSites(map)) sitesBuild = buildSitesSteps(map); // ook de eerste keer in stappen (profiel: 194 ms); tot dan geen sites
+        const siteMs = performance.now() - siteT0;
+        if (siteMs >= 25) hitchlog.note('voetgangerssites bijwerken', siteMs); // #1534
         probe.mark("t-voetgangers:sites");
       }
       r.cross.site = siteKind(r.cross);

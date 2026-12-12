@@ -1251,6 +1251,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       return { heapMB: pm ? pm.usedJSHeapSize / 1048576 : undefined, extra: inf ? { geometries: inf.geometries, textures: inf.textures } : undefined };
     },
   });
+  window.__hitchlog = hitchlog; // metingen (spelbot, perf-runs): window.__hitchlog.entries()
   const cineNuVlag = () => document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud');
   function syncHitchlog() {
     const aan = DEV || getSettings().haperlog !== false;
