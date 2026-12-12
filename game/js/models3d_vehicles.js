@@ -133,6 +133,12 @@ function toHex(c, fallback) {
 const GLASS_OPACITY = 0.62;
 const GLASS_ROUGHNESS = 0.55;
 export const WRECK_GLASS_OPACITY = 0.7;
+// #1536: een ruit die barst wordt dichter, maar nooit ondoorzichtig: de bovengrens houdt passagiers en bestuurder zichtbaar
+export const DAMAGED_GLASS_MAX_OPACITY = 0.82;
+export function damagedGlassOpacity(k) {
+  const t = Number.isFinite(k) ? Math.max(0, Math.min(1, k)) : 0;
+  return Math.min(DAMAGED_GLASS_MAX_OPACITY, GLASS_OPACITY + t * 0.4);
+}
 export function vehicleMaterials(wrecked = false) {
   return [
     vcMaterial(wrecked ? { roughness: 0.95, metalness: 0.05 } : { roughness: 0.5, metalness: 0.1 }),
@@ -4412,8 +4418,10 @@ function syncDamageMaterials(mesh, v) {
   const k = Math.min(1, v.damage.glass);
   mats[1].color.setScalar(1 - k * 0.3);
   mats[1].roughness = GLASS_ROUGHNESS + k * 0.4;
-  // crazed glass is harder to see through
-  if (mats[1].transparent) mats[1].opacity = Math.min(1, GLASS_OPACITY + k * 0.4);
+  // crazed glass is harder to see through, but never opaque (#1536): the opacity is capped and the glass stays transparent
+  mats[1].transparent = true;
+  mats[1].depthWrite = false;
+  mats[1].opacity = damagedGlassOpacity(k);
   mats[0].roughness = 0.5 + Math.min(1, v.damage.total / 3) * 0.25;
 }
 
