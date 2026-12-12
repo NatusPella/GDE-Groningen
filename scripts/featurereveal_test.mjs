@@ -29,7 +29,7 @@ ok(!sectionVisible('voetbal') && !sectionVisible('visboek'), 'M01: voetbal en vi
 ok(['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'snack', 'club'].every((s) => !subVisible('boerderij', s)), 'M01: geen tabblad van Land en bedrijf');
 ok(!markerVisible('percelen') && !markerVisible('tekoop') && !markerVisible('standplaats'), 'M01: geen percelen, te koop of standplaatsen op de kaart');
 ok(!activityVisible('voetbaltraining') && !activityVisible('snackketen'), 'M01: geen voetbaltraining of snackketen in de lijst');
-ok(activityVisible('carbid') && activityVisible('hengelen') && sectionVisible('spel') && sectionVisible('garage') && sectionVisible('settings'), 'wat niets met het verhaal te maken heeft staat er altijd');
+ok(activityVisible('carbid') && activityVisible('discgolf') && !activityVisible('hengelen') && sectionVisible('spel') && sectionVisible('garage') && sectionVisible('settings'), 'wat niets met het verhaal te maken heeft staat er altijd');
 ok(nextReveals([]).notes.length === 0 && nextReveals([]).told.length === 0, 'M01: niets te melden');
 
 // per akte opent precies zijn onderdeel (de poort van unlockgate.js bepaalt de akte)

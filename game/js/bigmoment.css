@@ -114,7 +114,7 @@ html.rustig-drukwerk .bm-ster:not(.aan) { background-color: var(--ds-c-ink-papie
 /* #1529 (playtest 11-12): de cijfers vielen weg naast de grote gele band. Elk cijfer is nu een eigen tegel met het label erboven en het getal groot
    eronder, schalend met het scherm (1280x800 tot 3840x2160); de eerste, belangrijkste waarde (kernCijfers: positie, medaille, punten, tijd) is geel
    gemarkeerd. Contrast: inkt op papier en inkt op geel (WCAG AA, scripts/missie_eindscherm_test.mjs). */
-#cine .cine-banner.bm-vervangen .cb-col { max-width: 78%; }
+#cine .cine-banner.bm-vervangen .cb-col { max-width: 56%; }
 #cine .cine-banner.bm-vervangen .cb-stats { flex-direction: row; flex-wrap: wrap; gap: clamp(10px, 1.1vw, 24px); }
 #cine .cine-banner.bm-vervangen .cb-stats div { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; min-width: clamp(120px, 11vw, 250px); padding: clamp(10px, 1vw, 22px) clamp(16px, 1.5vw, 32px); background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: 3px solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
 #cine .cine-banner.bm-vervangen .cb-stats div:first-child { background: var(--ds-c-ink-geel); }
