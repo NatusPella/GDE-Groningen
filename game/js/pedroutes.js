@@ -375,7 +375,9 @@ export function stepPedSites() { stepSitesBuild(); }
 // bouw waren: een site verandert alleen op een punt van een weg die erbij kwam of wegging. In de box van zo'n weg gaan de sites eruit en
 // leveren alle wegen die die box raken de knopen opnieuw (een knoop in de box heeft al zijn wegen in die zoekvraag). False: alles opnieuw.
 const inRect = (R, x, y) => x >= R[0] && x <= R[2] && y >= R[1] && y <= R[3];
-function patchSites(map) {
+// Als generator (#1534): na een nieuwe wegentegel kostte het bijwerken van de sites tot 380 ms in één beeld. Een yield per stukje werk; stepSitesBuild
+// geeft het SITES_BUDGET_MS per beeld. Zolang het loopt start er geen tweede bouw (sitesBuild is bezet); sitesGeo wordt pas aan het eind gezet.
+function* patchSitesSteps(map) {
   const log = map.geoLog, since = sitesGeo && sitesGeo.geo;
   if (!sites || !sitesGeo || sitesGeo.map !== map || since == null || !map.roadGrid || !log || !log.length || !(log[0] <= since + 1)) return false;
   const known = sitesGeo.roads;
@@ -395,10 +397,13 @@ function patchSites(map) {
     const T = [ox - 0.5, oy - 0.5, ox + TILE_M + 0.5, oy + TILE_M + 0.5];
     rects.push(T);
     for (const r of map.roadGrid.query(T[0], T[1], T[2], T[3])) now.add(r);
+    yield;
   }
   const gone = [];
   if (rects.length) {
+    let kn = 0;
     for (const r of known) {
+      if (++kn % 3000 === 0) yield;
       if (now.has(r)) continue;
       const b = r.bounds;
       if (!b) continue;
@@ -407,15 +412,20 @@ function patchSites(map) {
   }
   for (const r of gone) { known.delete(r); changed.push(r); }
   for (const r of now) if (!known.has(r)) { known.add(r); changed.push(r); }
+  yield;
+  let cn = 0;
   for (const r of changed) {
     const b = r.bounds;
     if (!b) return false;
     const R = [b[0] - 0.5, b[1] - 0.5, b[2] + 0.5, b[3] + 0.5];
     for (const st of sites.query(R[0], R[1], R[2], R[3])) if (inRect(R, st.x, st.y)) sites.removePoint(st, st.x, st.y);
+    if (++cn % 30 === 0) yield;
   }
   // perf-r3 (24-11): de oversteeklichten één keer uitzoeken, niet alle lichten opnieuw per gewijzigde weg (een tegel brengt honderden wegen)
   const crossHeads = changed.length ? getTrafficLights().filter((h) => h.crossing || h.bike) : [];
+  cn = 0;
   for (const r of changed) {
+    if (++cn % 20 === 0) yield;
     const b = r.bounds;
     const R = [b[0] - 0.5, b[1] - 0.5, b[2] + 0.5, b[3] + 0.5];
     // geen dubbele sites: een knoop in de box van twee gewijzigde wegen komt er één keer bij
@@ -424,6 +434,10 @@ function patchSites(map) {
   }
   sitesGeo = { map, ver: map._roadVer !== undefined ? map._roadVer : map.geoVer, geo: map.geoVer, roads: known };
   return true;
+}
+
+function* siteWork(map) {
+  if (!(yield* patchSitesSteps(map))) yield* buildSitesSteps(map);
 }
 
 function addSiteOnce(x, y, kind) {
@@ -1045,7 +1059,7 @@ export function walkRoute(ped, world, dt, dPlayer) {
         const tilesCalm = tilesCalmGate(map);
         probe.mark("t-voetgangers:route");
         const siteT0 = performance.now();
-        if (tilesCalm && !intro && !sitesBuild && !patchSites(map)) sitesBuild = buildSitesSteps(map); // ook de eerste keer in stappen (profiel: 194 ms); tot dan geen sites
+        if (tilesCalm && !intro && !sitesBuild) sitesBuild = siteWork(map); // bijwerken of de eerste keer bouwen, beide in stappen (profiel: 194 ms); tot dan geen sites
         const siteMs = performance.now() - siteT0;
         if (siteMs >= 25) hitchlog.note('voetgangerssites bijwerken', siteMs); // #1534
         probe.mark("t-voetgangers:sites");
@@ -1130,4 +1144,4 @@ export function makeCompanion(ped, leader) {
 
 
 // voor scripts/pedsites_test.mjs: de site-index alles opnieuw tegen alleen de gewijzigde tegels
-export const pedSitesForTest = { build: (map) => buildSites(map), patch: (map) => patchSites(map), list: (R) => (sites ? sites.query(R[0], R[1], R[2], R[3]).map((s) => `${s.kind}@${s.x},${s.y}`).sort() : []) };
+export const pedSitesForTest = { build: (map) => buildSites(map), patch: (map) => { const g = patchSitesSteps(map); for (;;) { const r = g.next(); if (r.done) return r.value; } }, list: (R) => (sites ? sites.query(R[0], R[1], R[2], R[3]).map((s) => `${s.kind}@${s.x},${s.y}`).sort() : []) };
