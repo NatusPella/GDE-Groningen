@@ -4,7 +4,7 @@
 import { glyphHtml } from './keycap.js';
 import { onRadialChange, radialPick, radialIsOpen, radialStep, radialChoose, closeRadial, radialAim, radialModel } from './actionradial.js';
 import { wheelHtml, wheelCenterHtml } from './radiowielview.js';
-import { MOUSE_DEAD } from './radiowiel.js';
+import { MOUSE_DEAD, wheelPointerStep } from './radiowiel.js';
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
@@ -164,8 +164,15 @@ function hideWheel() {
 }
 
 // De muis: de richting vanaf het midden van het wiel kiest het vak; in het midden zelf blijft de keuze staan.
+let lockVec = { x: 0, y: 0 };
 function onMouseMove(e) {
   if (!radialIsOpen() || !wheelEl) return;
+  // gevangen muis (tijdens het spelen): de cursor staat stil, dus de beweging zelf kiest het vak (#1518)
+  if (typeof document !== 'undefined' && document.pointerLockElement) {
+    lockVec = wheelPointerStep(lockVec, e.movementX, e.movementY);
+    radialAim(lockVec.x, lockVec.y, MOUSE_DEAD, 0);
+    return;
+  }
   const svg = wheelEl.querySelector('.rw-svg');
   if (!svg) return;
   const r = svg.getBoundingClientRect();
@@ -208,5 +215,6 @@ export function initActionRadialUi() {
   if (ready) return;
   ready = true;
   onRadialChange(draw);
+  onRadialChange((m) => { if (!m.open) lockVec = { x: 0, y: 0 }; });
   if (typeof window !== 'undefined' && window.addEventListener) { window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true); window.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') onMouseMove(e); }); }
 }

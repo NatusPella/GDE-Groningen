@@ -21,7 +21,7 @@ import { NACHTSTREEK, KROLBRUG_FAULTS, COW_FEED, PLANTSOEN_NEWS, EVENT_DAYS } fr
 import { RADIO_HOST, RADIO_GRUNN, KERMIS_NEWS } from './funlines.js';
 import { STATION_NAME, normalizeRadio } from './musicpick.js';
 import { channelById, channelStatus, listChannels, openChannels, nextChannel, validChannel, programmeFor, isUnlocked, DEFAULT_CHANNEL } from './radiochannels.js';
-import { outsideState, enterVehicle, exitVehicle, rememberChoice, cleanRemembered, radioNotice, hudName } from './radiovehicle.js';
+import { outsideState, enterVehicleKeep, exitVehicleKeep, radioNotice, hudName } from './radiovehicle.js';
 import { radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT } from './radiocontrol.js';
 import { openRadialPages, setRadialAction, radialRelease, onRadialChange } from './actionradial.js';
 import { cardModel, createSettle, tapAction, wheelSlowStep, IDENT_SETTLE_S, SHARE_SETTLE_S } from './radiocard.js';
@@ -157,8 +157,7 @@ export function selectChannel(id, { announce: show = true, auto = false, groep =
   const was = channelId;
   channelId = id;
   if (!auto && !groep) { // de zender van het voertuig (Samen spelen) en de automatische wissel overschrijven je eigen keuze niet
-    if (vehState.kind) rememberVehicle(id);
-    else if (!inOthersVehicle()) { wanted = id; saveChannel(); } // F4j: aan het stuur van de auto van de gastheer is het de zender van dat voertuig, niet je wereldradio
+    if (!inOthersVehicle()) { wanted = id; saveChannel(); } // #1518: één eigen keuze per speler, ook in een voertuig // F4j: aan het stuur van de auto van de gastheer is het de zender van dat voertuig, niet je wereldradio
   }
   if (!on && !auto && !groep) setRadio(true, { announce: false });
   if (was !== id) {
@@ -201,12 +200,6 @@ let vehState = outsideState();
 let vehSeen = null;
 // what the HUD chip beside the speedometer shows (hud_panel.js): the short channel name and when it last changed
 const hudRadio = { name: '', at: 0, icon: 'muziek' };
-const remembered = () => cleanRemembered(getSettings().radioVehicle);
-function rememberVehicle(id) {
-  const cur = remembered();
-  const next = rememberChoice(cur, vehState, id, openChannelIds());
-  if (next !== cur) setSetting('radioVehicle', next);
-}
 // The notice: 'channel · DJ' with the playing title and artist under it when known (a channel that just started has no title yet:
 // the record that follows replaces this card and keeps the channel line, audio/radio.js).
 function channelNotice(w, z, fresh) {
@@ -226,14 +219,14 @@ export function updateRadioVehicle(w) {
   const open = openChannelIds();
   if (!open.length) return; // the records are not loaded yet: try again next frame
   if (vehSeen && vehState.kind) {
-    const r = exitVehicle(vehState, wanted, open);
+    const r = exitVehicleKeep(vehState, wanted, open); // #1518: de zender blijft, behalve na een zender die het verhaal oplegde
     vehState = r.state;
-    const switched = r.channel !== channelId;
+    const switched = !!r.channel && r.channel !== channelId;
     if (switched) selectChannel(r.channel, { announce: false, auto: true });
     channelNotice(w, channelById(channelId), switched);
   }
   if (v) {
-    const r = enterVehicle(vehState, v, open, remembered());
+    const r = enterVehicleKeep(vehState, v, open); // #1518: de zender blijft bij instappen
     vehState = r.state;
     const switched = !!r.channel && r.channel !== channelId;
     if (switched) selectChannel(r.channel, { announce: false, auto: true });

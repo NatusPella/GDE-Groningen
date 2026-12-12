@@ -59,6 +59,8 @@ import { eigenSpec, findParkingSpot } from './ownedvehicles.js';
 import { ensureCountryEdge } from './countryplan.js';
 import { warmCountryMaps } from './countrymap.js';
 import { Input, lockVerlorenOpentMenu } from './input.js';
+import { menuGate, lockLossMayOpen, noteMenuOpened } from './menugate.js';
+import { radialIsOpen } from './actionradial.js';
 import { initGamepad } from './gamepad.js';
 import { initOnscreenKeyboard } from './onscreenkeyboard.js';
 import { initTextFields } from './textfield.js';
@@ -1089,8 +1091,13 @@ async function boot() {
   initGamepad(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen(), phoneOpen: isPhoneOpen, pauseOpen: isPauseMenuOpen, mapOpen: () => isMapOpen() });
   initTouch(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen() });
   document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement && lockVerlorenOpentMenu({ gestart: document.body.classList.contains('game-started'), menuOpen: menuOpen(), vraagOpen: isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen() })) openPauseMenu();
+    // #1526: een lock die wegvalt door een blur, of vlak na een sluiting met Escape, opent het menu niet (menugate.js)
+    if (!document.pointerLockElement && lockVerlorenOpentMenu({ gestart: document.body.classList.contains('game-started'), menuOpen: menuOpen(), vraagOpen: isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen() }) && lockLossMayOpen(menuGate, performance.now())) {
+      openPauseMenu();
+      noteMenuOpened(menuGate, performance.now(), true);
+    }
   });
+  input.lookBlocked = () => radialIsOpen(); // #1519: het radiowiel (en elk wiel) houdt de camera stil
   initDayNight(world);
   initCalendar(world);
   initCityDay(world);

@@ -19,6 +19,18 @@ export function angleToSegment(x, y, n, dead = STICK_DEAD) {
   return Math.round(ang / (Math.PI * 2 / n)) % n;
 }
 
+// Het wiel met de muis terwijl de muis gevangen is (pointer lock: de cursor staat stil, alleen de beweging telt, #1518): een onzichtbare
+// cursor start in het midden en volgt de beweging; buiten de straal blijft hij op de rand. Geeft de nieuwe stand (x naar rechts, y omlaag,
+// in wielstralen: 1 is de rand) voor angleToSegment / radialAim.
+export const POINTER_RADIUS_PX = 130;
+export function wheelPointerStep(v, dx, dy, radiusPx = POINTER_RADIUS_PX) {
+  let x = (v && Number.isFinite(v.x) ? v.x : 0) + (Number.isFinite(dx) ? dx : 0) / radiusPx;
+  let y = (v && Number.isFinite(v.y) ? v.y : 0) + (Number.isFinite(dy) ? dy : 0) / radiusPx;
+  const len = Math.hypot(x, y);
+  if (len > 1) { x /= len; y /= len; }
+  return { x, y };
+}
+
 // De vakken uit de zenderlijst van radio.js (channelList: { id, name, dj, sub, status, icon, frequency }). Alleen een zender met status 'open'
 // komt erin. Het laatste vak is Uit.
 export function segmentsFromList(list, { currentId = null, on = true } = {}) {

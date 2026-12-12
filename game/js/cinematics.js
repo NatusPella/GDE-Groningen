@@ -344,6 +344,9 @@ export function playCinematic(spec) {
 export const setCinematicRate = (r) => { if (active && Number.isFinite(r)) active.rate = Math.max(0, Math.min(3, r)); };
 export const setCinematicTime = (t) => { if (active && Number.isFinite(t)) active.t = Math.max(0, Math.min(active.duration - 0.05, t)); };
 
+/** #1530: staat er een scène die over te slaan is? (het pauzemenu toont dan Scène overslaan) */
+export const isCinematicSkippable = () => !!(active && active.skippable);
+
 export function skipCinematic() {
   if (active) finish(true);
 }
