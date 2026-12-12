@@ -23,7 +23,7 @@ import { attachVehicleLods } from './vehiclelod3d.js';
 import { measureHead } from './headphones.js';
 import { DitherLOD } from './lod3d.js';
 import * as VAN from './vehicle_van.js'; // bestelbus, ambulance en de cabine van de foodtruck (24-11)
-import { richWheelGeometry, splitGroupAtX } from './vehicle_kit.js';
+import { richWheelGeometry, splitGroupAtX, markMapper } from './vehicle_kit.js';
 import { buildBakwagen } from './vehicle_truck.js'; // de bakwagen (24-11)
 import { foodtruckOnderdelen } from './vehicle_foodtruck.js'; // de opbouw van de foodtruck (24-11)
 import { wagonOnderdelen } from './vehicle_wagon.js'; // de stationwagen: opbouw op de SUV-romp (24-11)
@@ -326,10 +326,12 @@ function hboxSplit(B, cx, cy, z, sx, sy, sz, color, gaten) {
 }
 // Haalt uit de lakgroep van B alle driehoeken (vanaf vertex `vanaf`) die in een echt deurgat op de buitenkant van de flank liggen,
 // en geeft ze per deur terug: die versiering hoort bij het deurblad. { deurId: [[a, b, c, kleur], ...] }
-function moveDoorDecor(B, vanaf, gaten, hw) {
+function moveDoorDecor(B, vanaf, gaten, hw, marks = null) {
   const G = B.groups[G_BODY], p = G.p, c = G.c, uv = G.uv;
   const per = {}, kp = [], kc = [], ku = [];
+  const mk = markMapper(marks || []);
   for (let t = vanaf; t < p.length / 9; t++) {
+    mk.at(t * 3, vanaf * 3 + kp.length / 3); // de bumperbereiken schuiven mee (#1527)
     const o = t * 9;
     const cx = (p[o] + p[o + 3] + p[o + 6]) / 3, cy = (p[o + 1] + p[o + 4] + p[o + 7]) / 3, cz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3;
     const g = Math.abs(cz) > hw * 0.75 ? gaten.find((q) => cx > q.rect[0] && cx < q.rect[2] && cy > q.rect[1] && cy < q.rect[3]) : null;
@@ -344,6 +346,7 @@ function moveDoorDecor(B, vanaf, gaten, hw) {
   p.length = vanaf * 9; c.length = vanaf * 9; uv.length = vanaf * 6;
   for (let k = 0; k < kp.length; k++) { p.push(kp[k]); c.push(kc[k]); }
   for (let k = 0; k < ku.length; k++) uv.push(ku[k]);
+  if (marks) { const m = mk.done(vanaf * 3 + kp.length / 3); for (let i = 0; i < marks.length; i++) marks[i] = m[i]; }
   return per;
 }
 
@@ -630,11 +633,17 @@ function buildCarGeometry(type, L, W, paint, opts) {
   if (type === 'wagon' && !opts.police) {
     for (const s of [1, -1]) B.box((P.xB + P.xC) / 2, P.roof + 0.065, s * W * 0.36, (P.xB - P.xC) * 0.8, 0.04, 0.04, TRIM); // boven het bolle dak
   }
-  const deurDecor = gaten.length ? moveDoorDecor(B, decorVanaf, gaten, hw) : {};
+  const bumperMarks = [f0, f1, r1]; // de bereiken van de bumpers (userData.parts): ze volgen elke herschrijving van de romp hieronder (#1527)
+  const deurDecor = gaten.length ? moveDoorDecor(B, decorVanaf, gaten, hw, bumperMarks) : {};
   // de bus knipt zijn cabinedeuren uit de flank (zoals de trekker): het uitgeknipte stuk is het deurblad, het interieur zit erachter
   if (globalThis.__TEL) console.log("TEL pre-knip", B.triangleCount);
-  const knip = P.van ? knipDeurgaten(B, opts.doorName, L, W) : null;
-  if (P.van) for (const gi of [G_BODY, G_GLASS]) splitGroupAtX(B, gi, [hl - 0.55, hl - 0.28]); // de afronding van neus en kont (hieronder) kantelt anders de grote vlakken
+  const knip = P.van ? knipDeurgaten(B, opts.doorName, L, W, bumperMarks) : null;
+  if (P.van) {
+    // de afronding van neus en kont (hieronder) kantelt anders de grote vlakken. De bumperbereiken schuiven mee met het knippen (#1527):
+    // zonder dat wees 'voorbumper' naar een stuk dak en kont en zweefden die bij schade (een hangende bumper) als losse delen naast de bus
+    [f0, f1, r1] = splitGroupAtX(B, G_BODY, [hl - 0.55, hl - 0.28], 0.7, bumperMarks);
+    splitGroupAtX(B, G_GLASS, [hl - 0.55, hl - 0.28]);
+  }
   if (globalThis.__TEL) console.log("TEL post-split", B.triangleCount);
   const geo = B.build();
   if (vanI) geo.userData.interieurGeo = vanI.build();
@@ -1510,7 +1519,7 @@ function binnenDoos(B, x, y, z, sx, sy, sz, color) {
   for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++) { const t = a[i + 3 + k]; a[i + 3 + k] = a[i + 6 + k]; a[i + 6 + k] = t; } // omgekeerde winding
   B.geo(g0, composeMatrix(x, y, z), color);
 }
-function knipDeurgaten(B, doorName, L, W) {
+function knipDeurgaten(B, doorName, L, W, marks = null) {
   const defs = (DEUR_DEFS_REF[doorName] || []).filter((d) => d.soort === 'scharnier' || d.soort === 'achterscharnier');
   const rects = {}, zs = {}, shells = {};
   for (const d of defs) {
@@ -1534,7 +1543,9 @@ function knipDeurgaten(B, doorName, L, W) {
   for (const gi of [G_BODY, G_GLASS]) {
     const G = B.groups[gi], p = G.p.slice(), c = G.c.slice();
     G.p.length = 0; G.c.length = 0; G.uv.length = 0;
+    const mk = markMapper(gi === G_BODY && marks ? marks : []);
     for (let o = 0; o < p.length; o += 9) {
+      mk.at(o / 3, G.p.length / 3);
       const v = [[p[o], p[o + 1], p[o + 2]], [p[o + 3], p[o + 4], p[o + 5]], [p[o + 6], p[o + 7], p[o + 8]]], rgb = [c[o], c[o + 1], c[o + 2]];
       const u = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], w = [v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]];
       const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], nl = Math.hypot(...n) || 1;
@@ -1556,6 +1567,7 @@ function knipDeurgaten(B, doorName, L, W) {
       const mid = knip(knip(v, 0, x0, gr), 0, x1, kl);
       for (const t of [...fan(knip(mid, 1, y0, kl)), ...fan(knip(mid, 1, y1, gr))]) houd(t);
     }
+    if (gi === G_BODY && marks) { const m = mk.done(G.p.length / 3); for (let i = 0; i < marks.length; i++) marks[i] = m[i]; }
   }
   return { defs, rects, zs, shells };
 }

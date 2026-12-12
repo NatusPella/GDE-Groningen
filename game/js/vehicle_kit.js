@@ -114,8 +114,13 @@ export function taillight(B, x, y, z, h, K, w = 0.14) {
 // Knipt de driehoeken van een groep langs vlakken x = c (de plekken waar de plattegrondafronding van neus en kont begint). Een
 // driehoek van de hele flank kantelt anders mee als alleen zijn hoeken verschuiven en geeft diagonale lichtbanden; met een knip op
 // elke plek van de afronding blijft de rest van het vlak vlak. Alleen driehoeken die een vlak kruisen krijgen er een of twee bij.
-export function splitGroupAtX(B, gi, xs, minEdge = 0.7) {
+//
+// marks (#1527): hoekpuntindexen van de groep van vóór het knippen (bv. het begin en eind van de bumpers); door het knippen komen er
+// hoekpunten bij en schuiven alle latere indexen op. De teruggegeven lijst geeft dezelfde plekken na het knippen, zodat de bumperbereiken
+// (userData.parts) de bumpers blijven dekken en niet een stuk van het dak of de kont dat bij schade losraakt.
+export function splitGroupAtX(B, gi, xs, minEdge = 0.7, marks = []) {
   const G = B.groups[gi], p = G.p.slice(), c = G.c.slice();
+  const mk = markMapper(marks);
   G.p.length = 0; G.c.length = 0; G.uv.length = 0;
   const lang = (t) => Math.max(Math.hypot(t[1][0] - t[0][0], t[1][1] - t[0][1], t[1][2] - t[0][2]), Math.hypot(t[2][0] - t[1][0], t[2][1] - t[1][1], t[2][2] - t[1][2]), Math.hypot(t[0][0] - t[2][0], t[0][1] - t[2][1], t[0][2] - t[2][2]));
   const cut = (t, k, rgb) => {
@@ -131,7 +136,23 @@ export function splitGroupAtX(B, gi, xs, minEdge = 0.7) {
     const ab = lerp(a, b), ae = lerp(a, e);
     cut([a, ab, ae], k + 1, rgb); cut([ab, b, e], k + 1, rgb); cut([ab, e, ae], k + 1, rgb);
   };
-  for (let o = 0; o < p.length; o += 9) cut([[p[o], p[o + 1], p[o + 2]], [p[o + 3], p[o + 4], p[o + 5]], [p[o + 6], p[o + 7], p[o + 8]]], 0, [c[o], c[o + 1], c[o + 2]]);
+  for (let o = 0; o < p.length; o += 9) {
+    mk.at(o / 3, G.p.length / 3);
+    cut([[p[o], p[o + 1], p[o + 2]], [p[o + 3], p[o + 4], p[o + 5]], [p[o + 6], p[o + 7], p[o + 8]]], 0, [c[o], c[o + 1], c[o + 2]]);
+  }
+  return mk.done(G.p.length / 3);
+}
+
+// Volgt hoekpuntindexen (marks, oplopend of niet) door een herschreven groep: at(oud, nieuw) bij elke driehoek die gelezen wordt (oud = de
+// index van zijn eerste hoekpunt, nieuw = het aantal hoekpunten dat er nu geschreven is), done(nieuw) voor wat achter het laatste ligt.
+export function markMapper(marks = []) {
+  const mapped = marks.slice();
+  const todo = marks.map((m, i) => [m, i]).sort((a, b) => a[0] - b[0]);
+  let mi = 0;
+  return {
+    at(oud, nieuw) { while (mi < todo.length && todo[mi][0] <= oud) mapped[todo[mi++][1]] = nieuw; },
+    done(nieuw) { while (mi < todo.length) mapped[todo[mi++][1]] = nieuw; return mapped; },
+  };
 }
 
 // Een lage rib op de flank (z = het vlak van de flank, s = kant, th = hoogte van de rib): alleen de buitenkant en de boven- en
