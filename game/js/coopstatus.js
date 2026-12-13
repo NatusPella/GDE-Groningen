@@ -185,9 +185,9 @@ export const DEELS_ROUTES = ['lokaal', 'wedstrijd', 'host-only'];
 export const DEELS_KEUZE = {
   vluchtdienst: { route: 'host-only', rol: 'passagier', reden: 'De rondvlucht is van wie het spel opende; als passagier meerijden mag, besturen niet.', kandidaat: 'wedstrijd', nodig: 'Een gedeelde rondvlucht met een eigen toestel per speler.' },
   vaardienst: { route: 'host-only', rol: 'passagier', reden: 'De rondvaart langs de kades draait op het bord van wie het spel opende; een gast vaart mee als passagier.', kandidaat: 'lokaal', nodig: 'Een eigen dienst per speler met een eigen boot en bord, zoals hengelen.' },
-  // G17 (#1460): gelijkgetrokken met de kop van safehuizen.js. Elke speler ziet aan het bord zijn eigen huizen (eigen profiel, eigen sleutel),
-  // maar de deur (kopen, de kamer, slapen, voertuigen, onderduiken) gebruikt alleen wie het spel opende.
-  safehuis: { route: 'host-only', rol: 'eigen sleutel', reden: 'Je ziet aan het bord welke huizen van jou zijn, maar de deur, de kamer en het menu zijn er alleen voor wie het spel opende; je eigen huis gebruik je in je eigen spel.', kandidaat: 'lokaal', nodig: 'De kamer en het menu op het eigen scherm van een gast, zonder voertuigen of onderduiken in de wereld van de ander; op bezoek bij een medespeler.' },
+  // #1561: de deur is voor elke speler: kopen met je eigen geld, kleren, slapen en onderduiken (via de stemming van de groep) op je eigen scherm,
+  // met je eigen sleutel uit je eigen profiel. De kamer erachter en de garage blijven voor een gast uit: voertuigen laten brengen zet ze in de wereld van een ander.
+  safehuis: { route: 'lokaal', rol: 'eigen sleutel', reden: 'De deur van een veilig huis gebruikt elke speler op zijn eigen scherm met zijn eigen sleutel: kopen, kleren, slapen en onderduiken (de klok na akkoord van de groep). De kamer erachter en de garage zijn er voor een gast nog niet.', kandidaat: 'lokaal', nodig: 'De kamer op het eigen scherm van een gast, de garage met zijn eigen voertuigen en op bezoek bij een medespeler.' },
   // G17 (#1460): thuis (home.js, de flat in Paddepoel) had geen regel. Je flat en je binnenspawn zijn van je eigen spel; in een sessie staat
   // een gast buiten naast wie het spel opende en komt hij niet in diens flat (home.js coopVrij).
   thuis: { route: 'lokaal', rol: 'eigen huis', reden: 'Je flat en je binnenspawn zijn van je eigen spel; in een sessie start je buiten naast wie het spel opende en de flat van de ander is van hem.', kandidaat: 'lokaal', nodig: 'Op bezoek in de flat van een medespeler.' },

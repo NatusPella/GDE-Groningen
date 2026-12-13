@@ -536,7 +536,7 @@ export function tryActivityInteractGast(w) {
   if (!input || current() || isShopOpen() || isCinematicActive() || w.coopInVoertuig) return false;
   for (const a of LIST) {
     if (!a.interact || !activityVisible(a.id)) continue;
-    if (GAST_ACTIVITEITEN.has(a.id)) { if (a.interact(w)) return true; continue; }
+    if (GAST_ACTIVITEITEN.has(a.id) || a.gastDeur) { if (a.interact(w)) return true; continue; } // gastDeur: de deur van een veilig huis (#1561), zonder minigame
     let dichtbij = false;
     try { dichtbij = !!(a.prompt && a.prompt(w)); } catch (e) { dichtbij = false; }
     if (dichtbij) {

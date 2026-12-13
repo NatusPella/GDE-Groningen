@@ -13,7 +13,7 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 | Bevinding | Wat alleen de host kan | Issue |
 |---|---|---|
 | Kopen en verkopen van voertuigen, wapens, tuning en lak | `shops.js` (693, 718, 731, 760, 863), `garages.js` 338, `ownedvehicles.js` 528; regel `voertuig-kopen` = nee | #1560 |
-| Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401) | #1561 |
+| Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401). Deels opgelost 13-12: de deur (kopen, kleren, slapen en onderduiken via de stemming) werkt voor een gast; de kamer, de garage en bezoek bij een medespeler staan nog open | #1561 |
 | Gesprekken | praten met voorbijgangers en personages (regel `gesprekken`; opgelost 13-12: er bestaat geen gesprek dat alleen de host kan voeren, het register zei het verkeerd, nu ja) | #1562 |
 | Reizen en toestellen | de E bij een halte (`fasttravel.js`), kaartteleport (`mapview.js`), vluchtdienst, vaardienst, vliegschool, hogelandrit | #1563 |
 | Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen (host-only); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
@@ -39,7 +39,7 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | activiteit | geheimen | deels (host-only) |
 | activiteit | hogelandrit | nee |
 | activiteit | kermis | nee |
-| activiteit | safehuis | deels (host-only) |
+| activiteit | safehuis | deels (lokaal) |
 | activiteit | snackketen | deels (host-only) |
 | activiteit | thuis | deels (lokaal) |
 | activiteit | vaardienst | deels (host-only) |
@@ -71,6 +71,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 105 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (143 rolcontroles, 38 zinnen, 49 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 105 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (144 rolcontroles, 36 zinnen, 48 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->

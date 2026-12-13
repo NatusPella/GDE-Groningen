@@ -8,8 +8,10 @@
 // van home.js); bij de deur binnen ga je weer naar buiten. Het is een activiteit van activities.js (prompt, E, kaart en minimap).
 // Per speler: wat je bezit staat in je eigen profiel (gebiedenlive.js); in Samen spelen ziet iedereen dezelfde huizen op dezelfde
 // plek en ziet aan het bord welke van hem zijn (zijn eigen sleutel, uit zijn eigen profiel). De deur gebruiken (kopen, de kamer,
-// slapen, kleren, voertuigen, onderduiken) doet alleen wie het spel opende: een gast krijgt bij E dat het deels samen werkt en doet
-// het in zijn eigen spel (coopstatus.js DEELS_KEUZE.safehuis, G17). Niet door een mens in beeld bekeken.
+// slapen, kleren, onderduiken) doet elke speler op zijn eigen scherm, met zijn eigen geld en zijn eigen sleutel (#1561): een gast
+// koopt, kleedt zich om en stelt slapen of onderduiken voor aan de groep (dezelfde stemming). De kamer erachter en de garage
+// (voertuigen laten brengen zet ze in de wereld van een ander) blijven voor een gast nog uit (coopstatus.js DEELS_KEUZE.safehuis).
+// Niet door een mens in beeld bekeken.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';
 import { getIndeling, getProfiel, koopHuisLive, heeftHuisLive } from './gebiedenlive.js';
@@ -486,7 +488,7 @@ function menu(w, h) {
       { title: 'Kledingkast', note: 'Alles wat je ooit kocht, in de kast bij de deur', items: [{
         id: 'kast', label: 'Kleren aantrekken', desc: 'Zelfde kast als thuis', verb: 'Openen', price: 0, plain: true, preview: { kind: 'product', product: 'bed' },
         buy() { setTimeout(() => openShopMenu(w, wardrobeMenu(w)), 0); return 'Kast open'; } }] },
-      { title: 'Garage', note: h.pand ? 'Geen eigen garage in dit pand: je voertuigen komen voor de deur te staan' : 'Je voertuigen komen hier voor de deur te staan', items: laatBrengen(w, h) },
+      { title: 'Garage', note: h.pand ? 'Geen eigen garage in dit pand: je voertuigen komen voor de deur te staan' : 'Je voertuigen komen hier voor de deur te staan', items: isGast(w) ? [] : laatBrengen(w, h) }, // een gast zet geen voertuig in de wereld van een ander
       { title: 'Snelreisanker', note: 'Vanuit Veroverd in het pauzemenu kom je hier meteen terecht', items: [{ id: 'anker', label: 'Snelreisanker', desc: 'Pauzemenu › Veroverd › Reis erheen', verb: 'Bekijken', price: 0, disabled: 'Via Veroverd', preview: { kind: 'product', product: 'bed' }, buy: () => 'Jouw huis staat op de kaart' }] },
       stappen,
     ].filter((s) => s.items.length),
@@ -506,6 +508,7 @@ function dichtbij(w) {
   }
   return best;
 }
+const isGast = (w) => !!w && w.coopRole === 'client'; // #1561: een gast gebruikt de deur op zijn eigen scherm, zonder kamer en garage
 const kanNiet = (w) => {
   const p = hoofdspeler(w);
   if (!wereld || bezig || isShopOpen() || w.pigeonMode || w.heliRun || p.inVehicle || p.swimming) return 'x';
@@ -515,6 +518,7 @@ const kanNiet = (w) => {
 export const SAFEHUIS = {
   id: 'safehuis',
   layer: 'safehuis',
+  gastDeur: true, // #1561: ook de deur (menu) werkt op het scherm van een gast, zie activities.js tryActivityInteractGast
   gastTick: true, // ook bij een gast bouwen: het losse huisje heeft muren die zijn lichaam tegenhouden (#434), een bestaand pand is al solide
   legend: { kind: 'act-safehuis', label: 'Safehouse', note: 'een woning om te kopen of te krijgen in elk gebied dat je kunt veroveren' },
   // #679: teller van je eigen veilige huizen, uit je eigen profiel. Het plafond is het aantal
@@ -551,8 +555,8 @@ export const SAFEHUIS = {
     const eigen = heeftHuisLive(h.id), d = deur(h);
     if (policeWatching(w)) return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: 'Safehouse', sub: 'Deur op slot: politie op je hielen', ring: true, dim: true };
     if (eigen) {
-      const pand = h.soort === 'pand' && h.pand;
-      return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: pand ? 'Naar binnen' : h.naam, sub: pand ? `${h.naam}: slapen, kleren, onderduiken en je voertuigen` : `${h.adres}: slapen, kleren, garage, onderduiken`, ring: true };
+      const pand = h.soort === 'pand' && h.pand && !isGast(w);
+      return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: pand ? 'Naar binnen' : h.naam, sub: pand ? `${h.naam}: slapen, kleren, onderduiken en je voertuigen` : isGast(w) ? `${h.adres}: slapen, kleren, onderduiken` : `${h.adres}: slapen, kleren, garage, onderduiken`, ring: true };
     }
     const prijs = G.huisPrijs(getProfiel(), getIndeling(), h.id);
     return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `${h.naam} bekijken`, sub: `${h.adres} · €${prijs.toLocaleString('nl-NL')}`, ring: true };
@@ -585,7 +589,7 @@ export const SAFEHUIS = {
     if (k) { w.addMessage(k, 3); return true; }
     if (policeWatching(w)) { w.addMessage('Deur op slot: eerst de politie kwijt', 3); return true; }
     // je eigen pand: de kamer in (#458); te koop of een los huisje: het menu bij de deur
-    if (heeftHuisLive(h.id) && h.soort === 'pand' && h.pand) { binnen(w, h); return true; }
+    if (heeftHuisLive(h.id) && h.soort === 'pand' && h.pand && !isGast(w)) { binnen(w, h); return true; }
     huisMenuOpen = true;
     openShopMenu(w, menu(w, h));
     return true;

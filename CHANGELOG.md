@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, veilig huis (#1561): ook een gast gebruikt de deur van een veilig huis op zijn eigen scherm: kopen met zijn eigen geld, de kledingkast, en slapen of onderduiken via de gezamenlijke stemming. Per speler: de sleutel, het geld en de kleren zijn van hemzelf. De kamer achter de deur en de garage zijn voor een gast er nog niet; daarvoor blijft het issue open.
 - Samen spelen, gesprekken (#1562): de lijst met wat een gast mag zegt niet meer dat praten alleen voor wie het spel opende is; er bestaat geen gesprek dat alleen de host kan voeren, en de tekstbellen van voorbijgangers zie je al op je eigen scherm. Per speler: keuzegesprekken stem je mee, een gesprek thuis voer je in je eigen spel.
 - Samen spelen, laden en overdragen voor iedereen (#1566): ook een gast kan voorstellen dat iedereen stopt zodat hij een ander spel laadt (dezelfde stemming, J of N, 20 s), en een gast kan bij de spelerslijst vragen of de host het spel wil overdragen (de host krijgt een melding en beslist zelf). Per speler: wie het voorstel doet laadt zelf; de anderen gaan terug naar hun eigen spel.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
