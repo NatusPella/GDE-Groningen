@@ -53,4 +53,15 @@ assert.ok(a.totaal >= 3);
 assert.equal(new Set(SCREENS.map((s) => s.id)).size, SCREENS.length, 'id\'s zijn uniek');
 for (const s of SCREENS) { assert.ok(CATEGORIES.includes(s.categorie), s.id); assert.ok(s.module && s.setup, s.id); }
 assert.deepEqual(RESOLUTIONS.map((r) => r.id), ['720p', '1080p', 'ui15']);
+// #1260: de schermen die de winkelronde miste staan in de catalogus en wijzen naar bestaande exports van de echte modules
+import { readFileSync } from 'node:fs';
+const nieuw = { 'winkel-kapper': ['shops.js', 'openHairCounter'], 'winkel-kledingkast': ['shops.js', 'wardrobeMenu'], 'winkel-pashokje': ['shops.js', 'openFittingRoom'],
+  'winkel-tuning': ['tuningworkshopui.js', 'openTuningWorkshop'], 'hud-vertrekbord': ['departuretimelineui.js', 'createTimeline'] };
+for (const [id, [mod, fn]] of Object.entries(nieuw)) {
+  const sc = SCREENS.find((s) => s.id === id);
+  assert.ok(sc, 'catalogus mist ' + id);
+  assert.ok(sc.setup.includes(fn), id + ' roept ' + fn + ' niet aan');
+  const src = readFileSync(new URL('../game/js/' + mod, import.meta.url), 'utf8');
+  assert.ok(src.includes('export function ' + fn + '(') || src.includes('export async function ' + fn + '('), mod + ' exporteert ' + fn + ' niet');
+}
 console.log('ui_critic_test: ok (' + SCREENS.length + ' schermen in de catalogus)');
