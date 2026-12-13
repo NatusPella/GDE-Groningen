@@ -1,3 +1,4 @@
+# Proefmeting p18 (13-12): deze regel dwingt een run af.
 # Meetmachine in Actions (#1300, #1301, #1302, #1284, #1505): de kwaliteitsmachine van docs/KWALITEITSMACHINE.md op een Linux-runner,
 # Electron onder Xvfb, uitvoer als artifact. Onderdelen (invoer `onderdelen`, komma-gescheiden of "alles"):
 #   fps        scripts/perf/stille_meting.mjs  fps, frametijden en draw calls per fase naar JSON, exit 1 onder de drempel (#1300)
@@ -134,10 +135,10 @@ jobs:
         run: |
           [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
           set +e
-          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/stille_meting.mjs --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --out="$GITHUB_WORKSPACE/meetmachine-uit/fps" --profiel=software --rounds=1 --dur=8000
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/stille_meting.mjs --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --out="$HOME/mm/fps" --profiel=software --rounds=1 --dur=8000
           code=$?
           set -e
-          cat "$GITHUB_WORKSPACE/meetmachine-uit/fps/stille-meting.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          cat "$HOME/mm/fps/stille-meting.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           exit $code
 
       - name: regressie (referenties van een eerdere run ophalen)
@@ -155,16 +156,16 @@ jobs:
           [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
           mkdir -p "$RUNNER_TEMP/referentie"
           set +e
-          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/kwaliteit/beeldregressie.mjs --run --out="$GITHUB_WORKSPACE/meetmachine-uit/regressie" --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --ref="$RUNNER_TEMP/referentie" --limiet-min=90
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/kwaliteit/beeldregressie.mjs --run --out="$HOME/mm/regressie" --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --ref="$RUNNER_TEMP/referentie" --limiet-min=90
           code=$?
           if [ "$VERVERS" = "true" ]; then
-            node ../scripts/kwaliteit/beeldregressie.mjs --ververs --out="$GITHUB_WORKSPACE/meetmachine-uit/regressie" --ref="$RUNNER_TEMP/referentie"
-            mkdir -p "$GITHUB_WORKSPACE/meetmachine-uit/referentie" && cp -r "$RUNNER_TEMP/referentie/." "$GITHUB_WORKSPACE/meetmachine-uit/referentie/"
+            node ../scripts/kwaliteit/beeldregressie.mjs --ververs --out="$HOME/mm/regressie" --ref="$RUNNER_TEMP/referentie"
+            mkdir -p "$HOME/mm/referentie" && cp -r "$RUNNER_TEMP/referentie/." "$HOME/mm/referentie/"
           fi
           set -e
           echo "afsluitcode beeldregressie: $code (zonder referentie_run: alleen 'geen-referentie'; gebruik ververs voor een eerste referentie)" | tee -a "$GITHUB_STEP_SUMMARY"
-          # zonder referenties is exit 1 niet te vermijden; met ververs is dit een referentie-run en geen keuring
-          [ "$VERVERS" = "true" ] && exit 0
+          # zonder referenties is exit 1 niet te vermijden; met ververs is dit een referentie-run en geen keuring (maar zonder beelden is het mislukt)
+          if [ "$VERVERS" = "true" ]; then n=$(ls "$HOME/mm/regressie/nieuw"/*.png 2>/dev/null | wc -l); echo "beelden: $n"; [ "$n" -gt 0 ] && exit 0 || exit 1; fi
           exit $code
 
       - name: videoqa (video-QA met frame-analyse)
@@ -174,10 +175,10 @@ jobs:
         run: |
           [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
           set +e
-          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/videoqa/run.mjs --minuten="$VIDEOQA_MIN" --out="$GITHUB_WORKSPACE/meetmachine-uit/videoqa" --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --min-vrij-gb=3
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/videoqa/run.mjs --minuten="$VIDEOQA_MIN" --out="$HOME/mm/videoqa" --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --min-vrij-gb=3
           code=$?
           set -e
-          [ -f "$GITHUB_WORKSPACE/meetmachine-uit/videoqa/samenvatting.json" ] && { echo '## Video-QA'; echo '```'; head -c 4000 "$GITHUB_WORKSPACE/meetmachine-uit/videoqa/samenvatting.json"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ -f "$HOME/mm/videoqa/samenvatting.json" ] && { echo '## Video-QA'; echo '```'; head -c 4000 "$HOME/mm/videoqa/samenvatting.json"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $code
 
       - name: jacht (screenshotjacht)
@@ -187,10 +188,17 @@ jobs:
         run: |
           [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
           set +e
-          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/screenshotjacht.mjs --game="$GITHUB_WORKSPACE/desktop/build/game" --seed=1 --tijd="$JACHT_MIN" --doel=150 --out="$GITHUB_WORKSPACE/meetmachine-uit/jacht"
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/screenshotjacht.mjs --game="$GITHUB_WORKSPACE/desktop/build/game" --seed=1 --tijd="$JACHT_MIN" --doel=150 --out="$HOME/mm/jacht"
           code=$?
           set -e
           exit $code
+
+      # Electron maakt zijn socket in de profielmap en die moet kort zijn (Linux: 107 tekens): de uitvoer staat daarom onder $HOME/mm en wordt hier naast de werkmap gelegd
+      - name: Uitvoer verzamelen
+        if: always() && steps.aan.outputs.aan == 'ja'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/meetmachine-uit"
+          [ -d "$HOME/mm" ] && cp -r "$HOME/mm/." "$GITHUB_WORKSPACE/meetmachine-uit/" || true
 
       # de videobeelden van videoqa zijn groot: alleen rapport, analyse en contactvellen mee
       - uses: actions/upload-artifact@v4
