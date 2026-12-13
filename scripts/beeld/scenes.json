@@ -381,6 +381,42 @@
           "wacht": 40
         }
       ]
+    },
+    {
+      "id": "horizon-oost",
+      "titel": "Horizon vanaf een dak bij de Grote Markt: dorpen op 2 tot 10 km, richting oost (#1320)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        0,
+        0,
+        60
+      ],
+      "kijk": [
+        9000,
+        0,
+        50
+      ]
+    },
+    {
+      "id": "horizon-noord",
+      "titel": "Horizon vanaf een dak bij de Grote Markt: richting noord (#1320)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        0,
+        0,
+        60
+      ],
+      "kijk": [
+        0,
+        9000,
+        50
+      ]
     }
   ]
 }
