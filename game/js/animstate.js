@@ -36,6 +36,11 @@ export const STATES = {
   getup: { loop: false, dur: 1.2, ik: { feet: true }, layers: { blink: true, breath: true } },
   emote: { loop: false, dur: 1.8, ik: { feet: true }, layers: { ...ALL } },
   cutscene: { loop: true, ik: { feet: true }, layers: { upper: true, ...ALL } },
+  // #1310: bukken, een deur of knop bedienen, iets pakken en duwen (achteraan: het id gaat over het net)
+  crouch: { loop: true, ik: { feet: true }, layers: { look: true, blink: true, breath: true } },
+  interact: { loop: false, dur: 0.9, ik: { feet: true }, layers: { blink: true, breath: true, look: true } },
+  pickup: { loop: false, dur: 1.1, ik: { feet: true }, layers: { blink: true, breath: true, look: true } },
+  push: { loop: true, ik: { feet: true }, layers: { blink: true, breath: true, look: true } },
 };
 export const STATE_IDS = Object.keys(STATES);            // volgorde = netwerk-id; alleen achteraan toevoegen
 // Bovenlijflagen (met een botmasker: borst, armen, nek en hoofd; benen en heup blijven van de basislaag).
@@ -102,10 +107,19 @@ export const TRANSITIONS = [
   T('fall', 'land', (p) => p.grounded, 0.06),
   T('land', 'locomotion', (p, s) => s.done && p.speed > 0.3, 0.2),
   T('land', 'idle', (p, s) => s.done, 0.2),
+  // #1310: bukken, bedienen, pakken en duwen; elke overgang mengt kort (0,12 tot 0,2 s) en alleen op de grond, buiten voertuig, water en stoel
+  T('*', 'crouch', (p) => !!p.crouch && p.grounded && !p.vehicle && !p.seated && !p.water && !p.climbing, 0.15),
+  T('crouch', 'idle', (p) => !p.crouch, 0.2),
+  T('*', 'interact', (p) => p.interact === 'open' && p.speed < 0.3 && p.grounded && !p.vehicle, 0.12),
+  T('interact', 'idle', (p, s) => s.done, 0.2),
+  T('*', 'pickup', (p) => p.interact === 'pickup' && p.speed < 0.3 && p.grounded && !p.vehicle, 0.12),
+  T('pickup', 'idle', (p, s) => s.done, 0.2),
+  T('*', 'push', (p) => !!p.push && p.grounded && !p.vehicle && !p.water && !p.climbing, 0.15),
+  T('push', 'idle', (p) => !p.push, 0.2),
   T('*', 'emote', (p) => !!p.emote && p.speed < 0.3, 0.25),
   T('emote', 'idle', (p, s) => s.done, 0.3),
   T('locomotion', 'sprint', (p) => p.speed > 6.5, 0.25),
-  T('sprint', 'locomotion', (p) => p.speed < 6.0, 0.3),
+  T('sprint', 'locomotion', (p) => p.speed < 6.0, 0.25),
   T('idle', 'start', (p) => p.speed > 0.3, 0.12),
   T('start', 'locomotion', (p, s) => s.done || p.speed > 2, 0.18),
   T('start', 'idle', (p) => p.speed < 0.1, 0.2),
