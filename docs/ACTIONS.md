@@ -103,6 +103,11 @@ De CLI start `gh workflow run beeld.yml`, wacht (elke 30 s, standaard hooguit 90
 
 **Een scene toevoegen** is een object in `scripts/beeld/scenes.json`, zonder code: `id` (bestandsnaam), `titel`, `soort` (`wereld`, `menu`, `rijden`, `winkel`, `cutscene`), `plek` (`thuis`, `{landmark:"Grote Markt"}` of `{x,y}` in spelmeters), `cam` en `kijk` als `[dx,dy,dz]` ten opzichte van de plek, en `acties`: `{toets:"e"}`, `{wacht:30}` (beelden), `{klok:20}`, `{weer:"regen"}`, `{eval:"..."}` (alleen in dev-runs; de hulpfuncties staan op `window.__clip`). `node scripts/beeld_test.mjs` keurt de lijst; de workflow draait die test eerst. Voor een eigen soort scene: `scripts/beeld/scenes.page.js` (gebouwd op `scripts/trailer/lib/clip.page.js`, dezelfde helpers als de beeldregressie).
 
+**Een scene aanvragen of toevoegen als squad.** Zet een object in scripts/beeld/scenes.json op je eigen branch (kopieer een bestaande scene van dezelfde soort; plek en cam zijn de enige verplichte velden, 
+ode scripts/beeld_test.mjs keurt het, ook de preset: quality is laag, middel of hoog, een onbekende waarde liet het pauzemenu crashen). Laat de coördinator de branch als ci/<naam> pushen en draai dan 
+ode scripts/beeld/run.mjs --ref=ci/<naam> --scenes=<jouw-id>. Voor een scene die een eigen handeling nodig heeft: cties (toets, wacht, klok, weer, eval) of een nieuwe soort in scripts/beeld/scenes.page.js. Looptijd: ca. 30 tot 80 s per scene op de runner; 
+aSettle en settle bovenaan scenes.json bepalen hoeveel beelden na het laden worden afgewacht.
+
 **Wat het wel en niet is.** Software-GL op een runner: de beelden laten zien wat er staat (plek, camera, HUD, menu, auto, winkeldeur), maar zijn niet bruikbaar voor pixelvergelijking met beelden van een echte GPU, en fps is er niet te meten. Een scene die omvalt houdt de rest niet tegen; zijn fout staat in het overzicht. De openingsfilm en de lange cutscenes zitten er niet in (`cutscene` toont de missie-intro); de beeldregressie op vaste camerapunten (`scripts/kwaliteit/beeldregressie.mjs`) blijft de plek voor vergelijken met referenties.
 
 ## Meetmachine (`meetmachine.yml`, #1300, #1301, #1302, #1284)
