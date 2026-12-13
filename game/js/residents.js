@@ -16,7 +16,7 @@ export const DAY_START = 6;   // een "rooster-dag" loopt van 06.00 tot 06.00 de 
 
 // Voornamen: gewone Nederlandse voornamen, zonder achternaam, dus nooit een echt persoon.
 const FIRST = ['Gerrit', 'Annelies', 'Wiebe', 'Hilda', 'Roelof', 'Marijke', 'Jelmer', 'Fenna', 'Sietse', 'Roos', 'Ate', 'Lieke', 'Harm', 'Tineke', 'Klaas', 'Nienke', 'Auke', 'Geertje', 'Bote', 'Iris',
-  'Menno', 'Ellen', 'Douwe', 'Sanne', 'Rienk', 'Janna', 'Jurre', 'Wilma', 'Egbert', 'Hanneke', 'Siebren', 'Femke', 'Tjeerd', 'Anita', 'Remco', 'Yara', 'Evert', 'Mirjam', 'Dirk', 'Noor'];
+  'Menno', 'Ellen', 'Douwe', 'Sanne', 'Rienk', 'Janna', 'Jurre', 'Wilma', 'Egbert', 'Hanneke', 'Siebren', 'Femke', 'Tjeerd', 'Anita', 'Remco', 'Yara', 'Evert', 'Mirjam', 'Ruud', 'Noor'];
 
 // Soorten bewoners: werkplek, werkuren op een werkdag (null = geen), zaterdag, wat hij 's avonds doet.
 // stam: waar hij 's avonds naartoe gaat (horeca of park); uit: gaat hij uit in het weekend (donderdag tot zaterdag)?

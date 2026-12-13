@@ -10,7 +10,7 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 // --- soorten ------------------------------------------------------------------------------------------------
-ok(EVENT_IDS.length >= 7, 'minstens zeven soorten', String(EVENT_IDS.length));
+ok(EVENT_IDS.length >= 10 && EVENT_IDS.length <= 15, 'tien tot vijftien soorten', String(EVENT_IDS.length));
 for (const id of EVENT_IDS) {
   const k = EVENT_KINDS[id];
   ok(!!k.nl && k.uren.length === 2 && k.duur[0] > 0 && k.duur[1] >= k.duur[0] && k.gewicht > 0, id + ': naam, uren, duur, gewicht');
@@ -27,7 +27,7 @@ for (const id of EVENT_IDS) {
   ok(!/\b(sla|slaan|schiet|schieten|mes|bloed|vermoord|klap|klappen)\b/.test(all), 'geen geweld in de regels');
   ok(/\bklap\b/.test('een klap') && !/\b(sla)\b/.test('slagroom'), 'de woordgrens werkt (slagroom is geen geweld)');
   const poses = EVENT_IDS.flatMap((id) => EVENT_KINDS[id].rollen.map((r) => r.pose));
-  ok(poses.every((p) => p == null || ['muziek', 'vendor', 'phone', 'angry', 'crouch', 'talk'].includes(p)), 'alleen bestaande houdingen', poses.join());
+  ok(poses.every((p) => p == null || ['muziek', 'vendor', 'phone', 'angry', 'crouch', 'talk', 'call', 'horloge', 'krabben'].includes(p)), 'alleen bestaande houdingen', poses.join());
 }
 
 // --- uren en omstandigheden -----------------------------------------------------------------------------------
