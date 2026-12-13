@@ -104,6 +104,8 @@ jobs:
           set +e
           node scripts/verkeer_alloc_test.mjs 2>&1 | tee meting-uit/verkeer/verkeer_alloc.txt; c1=${PIPESTATUS[0]}
           GDE_ALLOC_PROFILE=1 node scripts/verkeer_alloc_test.mjs 2>&1 | tail -40 | tee meting-uit/verkeer/verkeer_alloc_profiel.txt
+          # de verkeerstests die game/world nodig hebben (lokaal slaan ze over)
+          for t in trafficpath_test verkeer_wereld_test junction_sim_test; do node scripts/$t.mjs 2>&1 | tail -3 | tee -a meting-uit/verkeer/wereldtests.txt; done
           { echo '## verkeer_alloc_test'; echo '```'; cat meting-uit/verkeer/verkeer_alloc.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           meld "$c1" verkeer_alloc_test
 
