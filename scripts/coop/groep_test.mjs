@@ -122,7 +122,7 @@ t('stemming over slapen: alle gasten ja, dan springt de tijd', () => {
   assert.equal(G.groepAkkoord(s.hw, 'slapen', 'Tammo', () => ok++, () => nee++), true);
   assert.equal(ok, 0, 'nog niet: de gasten hebben nog niet geantwoord');
   s.step(1);
-  for (const g of s.gs) { assert.ok(g.gw.coopStem, 'elke gast krijgt de vraag'); assert.ok(tekstIn(g.gw, /Tammo wil slapen.*J = ja, N = nee/)); }
+  for (const g of s.gs) { assert.ok(g.gw.coopStem, 'elke gast krijgt de vraag'); assert.ok(tekstIn(g.gw, /Tammo wil slapen.*{J} = ja, {N} = nee/)); }
   s.gs[0].gw.input.s.add('j'); s.step(1);
   assert.equal(ok, 0, 'één gast is niet genoeg');
   s.gs[1].gw.input.s.add('j'); s.step(1);
@@ -207,6 +207,24 @@ t('cheats en testmenu: uit in een sessie met meer spelers, aan met één speler'
   s.gs[0].link.cut(); s.step(8);
   assert.equal(G.cheatsUit(s.hw), false, 'de gast is weggevallen: weer alleen');
   assert.match(G.CHEATS_UIT_TEKST, /Samen spelen/);
+});
+
+// P28: zes seconden was te kort om te lezen en te stemmen; de hulpinstelling Meer tijd rekt de stemming op
+t('P28: de keuzestemming duurt 12 tot 15 s en rekt op met Meer tijd (grens 30 s)', () => {
+  assert.ok(G.KEUZE_SEC >= 12 && G.KEUZE_SEC <= 15, 'standaardtijd ' + G.KEUZE_SEC);
+  assert.equal(G.keuzeStemSec(undefined, {}), G.KEUZE_SEC);
+  assert.equal(G.keuzeStemSec(undefined, { helpTime: 'ruim' }), Math.round(G.KEUZE_SEC * 1.5));
+  assert.equal(G.keuzeStemSec(undefined, { helpTime: 'heel ruim' }), Math.min(30, G.KEUZE_SEC * 2));
+  assert.equal(G.keuzeStemSec(25, { helpTime: 'heel ruim' }), 30, 'de grens van 30 s blijft');
+  assert.equal(G.keuzeStemSec(25, {}), 25, 'een bijbaanvraag houdt zijn eigen tijd');
+  // P28: de keuzetijd volgt de langzaamste speler (de Meer tijd van een gast reist mee naar de host)
+  assert.equal(G.keuzeStemSec(undefined, {}, [1.5]), Math.round(G.KEUZE_SEC * 1.5), 'een gast met Meer tijd rekt de keuzetijd');
+  assert.equal(G.keuzeStemSec(undefined, { helpTime: 'heel ruim' }, [1]), Math.min(30, G.KEUZE_SEC * 2), 'de host die al meer tijd heeft blijft');
+  assert.equal(G.keuzeStemSec(undefined, {}, [NaN, 0.2, 'x']), G.KEUZE_SEC, 'rare waarden tellen als 1');
+  assert.equal(G.keuzeStemSec(undefined, {}, [99]), 30, 'ook met een absurde factor blijft de grens van 30 s');
+  assert.equal(G.schoneHelptijd(99), G.HELPTIJD_MAX);
+  const cn = fs.readFileSync(new URL('../../game/js/coopnet.js', import.meta.url), 'utf8');
+  assert.ok(/case 'helptijd'/.test(cn) && /k: 'helptijd'/.test(cn) && /n\.helptijd\[g\]/.test(cn), 'coopnet: de gast meldt, de host leest en gebruikt de factor');
 });
 
 // #686: de groep stemt over een verhaal-keuze: meerderheid wint, gelijkspel beslist de opener, geen antwoord telt niet

@@ -100,7 +100,7 @@ ok(toastGeluid(msg('Een tip', 'tip')) === 'ui_toast' && toastGeluid(msg('Missie'
 ok(toastGeluid(msg('3')) === null && toastGeluid(msg('Hengelen klaar', 'prestatie', 'Hengelen')) === null && toastGeluid(null) === null, 'tellers, prestaties en niets blijven stil');
 ok(toastGeluid(msg('Tessa doet mee.')) === 'ui_speler_binnen' && toastGeluid(msg('Je doet mee.')) === null, 'Samen spelen: een speler komt binnen, je eigen bevestiging blijft stil');
 ok(toastGeluid(msg('Tessa heeft het spel verlaten.')) === 'ui_speler_weg' && toastGeluid(msg('Tammo is weggevallen. Het spel wacht.')) === 'ui_speler_weg', 'Samen spelen: een speler vertrekt of valt weg');
-ok(toastGeluid(msg('Meedoen met de klus? J = ja, N = nee.')) === 'ui_uitnodiging' && toastGeluid(msg('De klus is begonnen: je doet mee.')) === 'ui_uitnodiging', 'Samen spelen: een uitnodiging');
+ok(toastGeluid(msg('Meedoen met de klus? {J} = ja, {N} = nee.')) === 'ui_uitnodiging' && toastGeluid(msg('De klus is begonnen: je doet mee.')) === 'ui_uitnodiging', 'Samen spelen: een uitnodiging');
 { // de nieuwe Samen-spelen-geluiden zijn zachter dan de missie-stings (docs/SFX-GAPS.md, e)
   const niv = (n) => FX_INFO[n].gain * categoryLevel(FX_INFO[n].cat) * (UI_NIVEAU[n.replace(/_\d$/, '')] ?? 1);
   const stap = Math.min(niv('missie_stap_0'), niv('missie_geslaagd_0'));

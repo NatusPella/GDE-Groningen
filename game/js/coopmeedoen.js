@@ -1,5 +1,5 @@
 // Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. Pure logica.
-// Bij het begin van een opdracht krijgt elke gast "Meedoen?" (J = ja, N = nee). Geen antwoord is nee (#452): wie afwezig is of
+// Bij het begin van een opdracht krijgt elke gast "Meedoen?" ({J} = ja, {N} = nee). Geen antwoord is nee (#452): wie afwezig is of
 // niet reageert kijkt mee als toeschouwer, zonder deel van de beloning; de uitnodiging blijft in beeld tot de gast antwoordt
 // of de opdracht voorbij is (een late J telt, behalve bij een opdracht die geen late instap kent, zie coopnet.js nodigLaatUit).
 // Wie nee zegt wordt niet vastgezet ("je kijkt even mee") en krijgt geen deel van de beloning:
@@ -263,5 +263,5 @@ export function uitnodigingTekst(u, naam = 'De ander') {
   if (!u) return '';
   if (u.start) return `${u.label} is begonnen: je doet mee.`;
   if (u.status && !u.verplicht) return statusTekst(u.status, u.label, u.rest);
-  return u.verplicht ? `${naam} speelt ${u.label}. Het verhaal heeft jou nodig: je doet mee.` : `Meedoen met ${u.label}? J = ja, N = nee.`;
+  return u.verplicht ? `${naam} speelt ${u.label}. Het verhaal heeft jou nodig: je doet mee.` : `Meedoen met ${u.label}? {J} = ja, {N} = nee.`;
 }

@@ -177,10 +177,10 @@ t('meedoen: een spoilerwaarschuwing krijgt geen standaard-ja en geen deel zolang
   assert.deepEqual(M.meespelers(st), [2]); assert.equal(M.krijgtDeel(st, 2), true);
   const u = M.maakUitnodiging({ k: 'meedoen', label: 'Museumkraak', stap: 'M06' }, 'vooruit');
   assert.equal(u.status, 'vooruit'); assert.equal(u.rest, V.BEVESTIG_GAST);
-  assert.match(M.uitnodigingTekst(u, 'Tammo'), /Spoilerwaarschuwing.*springt jouw verhaal mee.*J = ja, N = nee/);
+  assert.match(M.uitnodigingTekst(u, 'Tammo'), /Spoilerwaarschuwing.*springt jouw verhaal mee.*{J} = ja, {N} = nee/);
   assert.match(M.uitnodigingTekst(M.maakUitnodiging({ k: 'meedoen', label: 'X', stap: 'M06' }, 'gedaan')), /al gedaan: je krijgt alleen de beloning/);
   assert.equal(M.maakUitnodiging({ k: 'meedoen', label: 'X', stap: 'nietbestaand' }, 'vooruit').status, null, 'een onbekende stap is gewoon een opdracht');
-  assert.match(M.uitnodigingTekst(M.maakUitnodiging({ k: 'meedoen', label: 'X' }), 'Tammo'), /Meedoen met X\? J = ja, N = nee/);
+  assert.match(M.uitnodigingTekst(M.maakUitnodiging({ k: 'meedoen', label: 'X' }), 'Tammo'), /Meedoen met X\? {J} = ja, {N} = nee/);
 });
 
 // ---- over het net: een host met twee gasten
@@ -219,7 +219,7 @@ t('host plus twee gasten: dezelfde stand telt mee, wie nog niet zover is bevesti
   const { hw, gs, step } = avond([saveVoor('M06'), saveVoor('M02')]);
   const [a, b] = [gs[0].gw, gs[1].gw];
   startM06(hw); step(1);
-  assert.ok(a.messages.some((m) => /Meedoen met Museumkraak\? J = ja, N = nee/.test(m)), 'gast A: gewone uitnodiging');
+  assert.ok(a.messages.some((m) => /Meedoen met Museumkraak\? {J} = ja, {N} = nee/.test(m)), 'gast A: gewone uitnodiging');
   assert.ok(b.messages.some((m) => /Spoilerwaarschuwing/.test(m)), 'gast B: spoilerwaarschuwing');
   assert.equal(hw.coopNet.meedoen.keuze[1], 'wacht'); assert.equal(hw.coopNet.meedoen.keuze[2], 'wacht');
   assert.equal(hw.coopNet.meedoen.spoiler[2], true, 'de host weet dat B moet bevestigen'); assert.equal(hw.coopNet.meedoen.spoiler[1], undefined);

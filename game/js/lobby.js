@@ -473,12 +473,12 @@ export function view(s) {
       });
     case 'methode': {
       const buttons = [{ act: 'route-kamer', label: 'Kamercode', primary: true }];
-      if (s.caps.direct) buttons.push({ act: 'route-direct', label: 'IP-adres (direct)' });
+      if (s.caps.direct) buttons.push({ act: 'route-direct', label: 'Rechtstreeks verbinden' });
       buttons.push({ act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Terug' });
       return V({
         title: 'Iemand uitnodigen',
         lines: ['Kamercode: werkt overal, ook in de browser, via openbare servers.',
-          s.caps.direct ? 'IP-adres: rechtstreeks naar jou, zonder servers van anderen. Je router moet UPnP hebben.' : 'Het IP-adres (direct) kan alleen in de desktop-app.'],
+          s.caps.direct ? 'Rechtstreeks verbinden: zonder tussenserver, voor spelers die elkaar al kennen. Het lukt niet op elk netwerk; lukt het niet, kies dan Kamercode.' : 'Rechtstreeks verbinden kan alleen in de desktop-app.'],
         profiel,
         buttons,
       });
@@ -493,7 +493,7 @@ export function view(s) {
         buttons: [{ act: 'akkoord', label: 'Akkoord en verbinden', primary: true }, { act: 'terug', label: 'Annuleren' }],
       });
     case 'host-maakt-code':
-      return V({ title: 'Iemand uitnodigen', lines: [s.route === ROUTES.DIRECT ? 'Je router wordt gevraagd een poort te openen…' : 'Je kamercode wordt gemaakt…'], buttons: [{ act: 'terug', label: 'Annuleren' }] });
+      return V({ title: 'Iemand uitnodigen', lines: [s.route === ROUTES.DIRECT ? 'De rechtstreekse verbinding wordt voorbereid…' : 'Je kamercode wordt gemaakt…'], buttons: [{ act: 'terug', label: 'Annuleren' }] });
     case 'host-wacht': {
       const lines = [s.route === ROUTES.DIRECT ? 'Kopieer de koppelcode en geef hem aan je medespeler. Je IP-adres staat erin, daarom tonen we hem niet. Zodra je medespeler verbindt, komt die naast je staan.' : 'Geef deze kamercode aan je medespeler. Zodra die hem invoert, komt je medespeler naast je staan.'];
       if (s.note) lines.push(s.note);

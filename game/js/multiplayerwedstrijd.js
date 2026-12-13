@@ -65,7 +65,7 @@ export const WED_TEKST = {
   plek: 'Ga bij het startpunt staan en druk op E.',
   vraagt: (label) => `Je vraagt ${label} te starten.`,
   loopt: (label) => `${label} loopt al, de volgende ronde doe je mee.`, // een laatkomer (#443): geen instap halverwege de visie
-  hostMee: (naam, label) => `${naam} start ${label}. Doe je mee? J = ja, N = nee.`,
+  hostMee: (naam, label) => `${naam} start ${label}. Doe je mee? {J} = ja, {N} = nee.`,
   hostNee: 'Je doet niet mee: de wedstrijd loopt zonder jou door.',
   weg: (naam) => `${naam} is weg: de wedstrijd gaat niet door.`,
   vol: 'De wedstrijd zit vol. Je doet de volgende keer mee.',
@@ -310,7 +310,7 @@ export const klaarMetUitnodiging = (u) => !!u && Object.values(u.keuze).every((k
 export const jaSlots = (u) => Object.keys(u.keuze).map(Number).filter((s) => u.keuze[s] === 'ja').sort((a, b) => a - b);
 
 // De gast zelf: wat hij van de uitnodiging toont.
-export const uitnodigingTekst = (u, naam = 'De ander') => `${u.wie || naam} nodigt je uit voor ${u.label}. Meedoen? J = ja, N = nee (zonder antwoord kijk je mee). Nog ${Math.ceil(u.rest)} seconden.`;
+export const uitnodigingTekst = (u, naam = 'De ander') => `${u.wie || naam} nodigt je uit voor ${u.label}. Meedoen? {J} = ja, {N} = nee (zonder antwoord kijk je mee). Nog ${Math.ceil(u.rest)} seconden.`;
 
 // ---------------------------------------------------------------- de gast: de race die de host rekent, vloeiend getekend
 

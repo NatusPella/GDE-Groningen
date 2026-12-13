@@ -2111,7 +2111,8 @@
    },
    "status": "OK",
    "prio": "-"
-  },  {
+  },
+  {
    "id": "zitten",
    "naam": "Zitten op bankjes, stoelen en banken",
    "groep": "Wereld",
@@ -2261,7 +2262,7 @@
    "prio": "-"
   }
  ],
-  "nietCoopRelevant": [
+ "nietCoopRelevant": [
   {
    "glob": "poolwater",
    "reden": "Zwembadwater (#1580): canvastexturen, offsets en ringen voor het eigen beeld per speler, zonder spelstaat, opslag of netwerk; het zwemmen zelf staat onder zijn eigen systeem."
@@ -3001,6 +3002,22 @@
   {
    "glob": "wachtkring",
    "reden": "Kleine wachtgebaren van de speler in een missiecirkel (#963, G28): puur beeld, lokaal per speler."
+  },
+  {
+   "glob": "placenear",
+   "reden": "Plaatsing van het eigen lichaam wachten op de eigen tegels (P28): per speler, geen spelstaat, opslag of netwerk; elke speler plaatst zichzelf in zijn eigen spel."
+  },
+  {
+   "glob": "pandwacht",
+   "reden": "Vangnet dat de eigen speler uit een pandvoetafdruk zonder interieur zet (P28): per speler, geen spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "schuiflogica",
+   "reden": "Wanneer een schuifregelaar in het menu zijn instelling toepast (P28): pure UI-regel voor het eigen scherm, zonder spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "camerahouder",
+   "reden": "Wie de eigen camerastand houdt (P28): puur, per speler en per scherm, zonder spelstaat, opslag of netwerk."
   }
  ],
  "opslag": {

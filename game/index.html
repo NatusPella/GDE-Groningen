@@ -83,8 +83,8 @@
   #loading .ld-fill { height: 100%; background: var(--ds-c-ink-bord); border-right: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-sizing: border-box; transform-origin: left; transform: scaleX(0.04); transition: transform 0.1s linear; }
   #loading .ld-status { font: 400 20px/1.3 var(--ds-font-zeef-tekst); letter-spacing: 0.01em; color: var(--ds-c-ink-inkt); min-height: 1.3em; max-width: min(calc(100% - 96px), 900px); box-sizing: border-box; text-align: center; padding: 0 24px; transition: opacity 0.25s; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   #loading .ld-status.swap { opacity: 0; }
-  #loading .ld-status.error { color: var(--ds-c-rood-tx); font-weight: 700; }
-  #loading.ready .ld-bar, #loading.ready .ld-status { opacity: 0.55; }
+  #loading .ld-status.error { color: var(--ds-c-rood-tx); font-weight: 700; display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+  #loading.ready .ld-bar { opacity: 0.55; } /* P28: alleen de balk dimt; tekst blijft op volle inkt (contrast) */
   #loading .bt-foot { position: absolute; left: 46px; right: 46px; bottom: 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 33px; }
   #loading .bt-age { display: flex; gap: 13px; align-items: center; }
   #loading .bt-pegi { width: 53px; height: 63px; box-sizing: border-box; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-roze); display: flex; align-items: center; justify-content: center; color: var(--ds-c-ink-inkt); font: 800 36px/0.9 var(--ds-font-zeef-kop); }
@@ -192,7 +192,7 @@
   <div class="gm-stage">
     <div class="ss-logo">
       <h1 class="gde-logo" aria-label="GDE Groningen – Zomer vol misdaad"><span class="gde-mark">GDE</span><span class="gde-sign">Groningen</span><span class="gde-sub">Zomer vol misdaad</span><span class="gde-meaning">Grootste Diefstal Ever</span></h1>
-      <p class="ss-tag">Moi! Welkom in Grunn. Nait soezen, gas geven.</p>
+      <p class="ss-tag">Moi! Welkom in Grunn. Nait soezen, gas geven. <span class="ss-vert">(Hallo! Welkom in Groningen. Niet treuzelen, gas geven.)</span></p>
     </div>
     <nav class="ss-menu" role="menu" aria-label="Hoofdmenu"></nav>
     <aside class="ss-save" aria-label="Je savegame" hidden></aside>
@@ -217,6 +217,30 @@
   }
 }
 </script>
-<script type="module" src="js/main.js"></script>
+<!-- P28: de wachter vóór de modules. Laadt js/main.js (of een van zijn imports, bijvoorbeeld three via het CDN) niet, dan draait er
+     geen regel van het spel en bleef het laadscherm eeuwig staan. Dit kleine script zegt het dan zelf: direct bij een mislukte
+     modulegrafiek, anders na BOOT_SEC zonder dat main.js startte (window.__gdeBoot, gezet door boot()). Zodra main.js draait
+     neemt zijn eigen wachter het over (main.js armBootWatchdog) en haalt deze regel weg. -->
+<script>
+(function () {
+  var BOOT_SEC = 45, done = false;
+  function toon(wat) {
+    if (done || window.__gdeBoot) return;
+    done = true;
+    var st = document.querySelector('#loading .ld-status'), box = document.querySelector('#loading .bt-load');
+    if (st) { st.textContent = wat + ' Opnieuw laden lost het meestal op. Blijft het misgaan, controleer je verbinding of meld het.'; st.className += ' error'; }
+    if (box && !document.getElementById('boot-reload')) {
+      var k = document.createElement('button');
+      k.id = 'boot-reload'; k.type = 'button'; k.className = 'ds-z-knop'; k.textContent = 'Opnieuw laden';
+      k.onclick = function () { location.reload(); };
+      box.appendChild(k); if (k.focus) k.focus();
+    }
+  }
+  window.__gdeModuleFout = function () { toon('Het spel kon niet worden geladen (een bestand ontbreekt of de verbinding viel weg).'); };
+  var t = setTimeout(function () { toon('Het laden duurt te lang of is mislukt.'); }, BOOT_SEC * 1000);
+  window.__gdeBootGezien = function () { clearTimeout(t); done = true; };
+})();
+</script>
+<script type="module" src="js/main.js" onerror="window.__gdeModuleFout()"></script>
 </body>
 </html>

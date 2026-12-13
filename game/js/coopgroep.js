@@ -7,6 +7,7 @@
 //   spelers loopt de wereld door (main.js, coopWereldDoorloop); een filmpje dat iedereen ziet blijft pauzeren (world.uiHard).
 // - Stemming: een tijdsprong vraagt akkoord van alle andere spelers (J of N, STEM_SEC seconden, geen antwoord is nee). Wie alleen is, beslist zelf.
 
+import { scaleTime } from './assist.js'; // Meer tijd rekt de keuzestemming op (P28)
 import { kickUitslagTekst } from './multiplayerkick.js'; // pure teksten en regels van de kickstemming (#1569)
 
 export const STEM_SEC = 20; // 20 s (kwaliteitsronde 0.70): met vier spelers haalde een voorstel het in 10 s zelden
@@ -98,7 +99,7 @@ export const STEM_TEKST = {
   kick: (naam) => `Stem om ${naam} uit de sessie te verwijderen.`,
   overslaan: (naam) => `${naam} wil het filmpje overslaan, voor iedereen.`, // #1565: overslaan is een groepsvoorstel, geen hostrecht
 };
-export const stemVraagTekst = (tekst) => `${tekst} Akkoord? J = ja, N = nee (geen antwoord is nee).`;
+export const stemVraagTekst = (tekst) => `${tekst} Akkoord? {J} = ja, {N} = nee (geen antwoord is nee).`;
 export const STEM_HOST = {
   wacht: 'Even wachten: de anderen kiezen of de tijd mag verspringen.',
   ja: 'Iedereen is akkoord.',
@@ -124,7 +125,20 @@ export const stemUitslagTekst = (ok, reden = '', soort = '') => {
 // Meerderheid wint; bij een gelijkspel beslist de stem van de opener; wie niet antwoordt telt niet mee.
 // Zonder enige stem is er geen meerderheid en valt de stemming terug op de standaardkeuze van de ronde
 // (fallback, dezelfde als de tijdslimiet van de stap: round.timeoutPick of de laatste optie).
-export const KEUZE_SEC = 6;
+// P28: 6 s was te kort om een keuze te lezen en te stemmen (de bijbaanvraag kreeg om dezelfde reden 25 s). Nu 14 s, en de hulpinstelling
+// Meer tijd van de host rekt hem op (assist.js scaleTime, grens 30 s). De host zet de tijd van de stemming voor iedereen; de
+// instelling van een gast reist niet mee (open: de langste factor van alle deelnemers, zie het issue).
+export const KEUZE_SEC = 14;
+// gastFactoren: de tijdfactor (Meer tijd) van elke verbonden gast, door het bericht 'helptijd' bij de host gekomen (P28): de keuzetijd volgt de
+// langzaamste speler, want een gast die meer tijd nodig heeft kan niet wachten op de klok van de host.
+export const HELPTIJD_MAX = 4;
+export const schoneHelptijd = (f) => (Number.isFinite(f) && f >= 1 ? Math.min(HELPTIJD_MAX, Math.round(f * 100) / 100) : 1);
+export const keuzeStemSec = (sec, instellingen, gastFactoren = []) => {
+  const basis = Number.isFinite(sec) ? sec : KEUZE_SEC;
+  const eigen = basis > 0 ? scaleTime(basis, instellingen || {}) : basis;
+  const f = Math.max(1, ...(Array.isArray(gastFactoren) ? gastFactoren : []).map(schoneHelptijd));
+  return Math.max(1, Math.min(30, Math.round(eigen * f)));
+};
 export const KEUZE_TEKST = {
   stem: (naam, opties) => `${naam} laat de groep kiezen: ${(opties || []).map((o, i) => `${i + 1} ${o}`).join(' · ')}.`,
   wacht: 'Jullie kiezen samen. Even wachten op de anderen.',
