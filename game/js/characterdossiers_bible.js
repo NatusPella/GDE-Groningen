@@ -235,8 +235,8 @@ export const BIBLE = [
     want: "dat de eerste vracht op tijd op de weegbrug staat", need: "een bocht in het kanaal", fear: "een bruggetje dat niet gelooft in vrachtwagens", habits: ["telt de tonnen hardop", "vindt rechte kanalen mooi"],
     dialect: "Gronings (niveau 1)", rhythm: "droog, bedaard", phrases: ["Dat is toeval."],
     voiceTag: "nieuwe stem nog te kiezen: bedaarde bietenbaas", look: "bodywarmer, koffiekop, pet", outfitRole: NA, outfitByAct: stays("vast: bodywarmer en pet"),
-    firstStep: "h14-kanaal", lastStep: "h14-kanaal", introducedBy: "Hij stelt zichzelf voor bij de weegbrug op het kanaalfeest", storyRole: "de bieten en de vrachtroutes van de Veenkoloniën (vervoer en boer); wijst hen naar Ter Apel",
-    mapLink: "de kade in Stadskanaal", canonNotes: "Hoofdstuk 14 (#1382), bijbel 28-11 (03 §1.2 B): bietenbaas en vrachtroutes; naam verzonnen.", canon: [] }),
+    firstStep: "h14-kanaal", lastStep: "h14-kanaal", introducedBy: "Hij stelt zichzelf voor bij de weegbrug op het kanaalfeest", storyRole: "de bieten en de truckpathings van de Veenkoloniën (vervoer en boer); wijst hen naar Ter Apel",
+    mapLink: "de kade in Stadskanaal", canonNotes: "Hoofdstuk 14 (#1382), bijbel 28-11 (03 §1.2 B): bietenbaas en truckpathings; naam verzonnen.", canon: [] }),
   card({
     ...NEW, speakerKey: "gea", id: "gea", tier: 'cameo', name: "Gea", nick: "de terreinbeheerder", aliases: ["Gea", "terreinbeheerder Gea"], age: 70, pronoun: "zij",
     homePlace: "Ter Apel, Groningen", homeAddress: "een huisje naast het dorpsveld (verzonnen)", household: "alleen, met een handmaaier", homeByAct: stays("altijd Ter Apel"),

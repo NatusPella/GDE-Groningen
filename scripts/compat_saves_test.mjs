@@ -478,5 +478,31 @@ ok(() => {
   assert.doesNotThrow(() => HOME.applyHomeOnLoad(w, d), 'applyHomeOnLoad zonder woning in de wereld doet niets');
 }, 'thuis.binnen: nieuw veld, oude save blijft heel');
 
+// Vrachtloopbaan (#1575): de sectie `vracht` is nieuw. Een oude save zonder het veld laadt met een leeg wagenpark en een volle tank; een save met
+// een wagenpark, tachograaf en tank geeft die na een herstart terug; een kapotte sectie breekt de rest van de save niet.
+{
+  const VR = await import('../game/js/vrachtstaat.js');
+  const BD = await import('../game/js/vrachtbedrijf.js');
+  ok(() => {
+    schoon(); zet(BASIS); VR.resetVracht(); VR.vracht().driver.fuelL = 7;
+    const info = SG.readSaveInfo(1);
+    assert.equal(info.data.vracht, undefined, 'een oude save heeft het veld niet');
+    assert.equal(laad(mk(), info), true);
+    assert.equal(VR.vracht().fleet.trucks.length, 0); assert.ok(VR.vracht().driver.fuelL > 100, 'een volle tank, niet de stand van een vorig spel');
+  }, 'vracht: een oude save zonder sectie laadt met een leeg wagenpark');
+  ok(() => {
+    schoon(); VR.resetVracht(); BD.buyTruck(VR.vracht().fleet, 'bakwagen', 0, 0, 3); VR.vracht().driver.fuelL = 222; VR.vracht().driver.fines = 90;
+    const w = mk(); assert.equal(sla(w, { toast: false, manual: true }), true);
+    const bewaard = lees(); assert.equal(bewaard.vracht.fleet.trucks.length, 1);
+    VR.resetVracht(); assert.equal(laad(mk(), SG.readSaveInfo(1)), true);
+    assert.equal(VR.vracht().fleet.trucks.length, 1); assert.equal(VR.vracht().driver.fuelL, 222); assert.equal(VR.vracht().driver.fines, 90);
+  }, 'vracht: wagenpark, tank en boetes blijven na opslaan en laden');
+  ok(() => {
+    schoon(); const kapot = kloon(BASIS); kapot.vracht = { fleet: 'kapot', driver: 12, chosen: [], assist: 'x' }; zet(kapot);
+    const w = mk({ money: 5 }); const [r, meld] = (() => [zonderMelding(() => laad(w))[0], 0])();
+    assert.equal(r, true, 'de rest van de save laadt gewoon'); assert.ok(zinnig(w)); assert.equal(VR.vracht().fleet.trucks.length, 0);
+  }, 'vracht: een kapotte sectie breekt de save niet');
+}
+
 console.log(`compat_saves_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

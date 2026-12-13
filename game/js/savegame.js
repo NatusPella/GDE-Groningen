@@ -16,6 +16,7 @@ import { getPostgameSave, applyPostgameSave } from './postgame.js';
 import { applyHomeOnLoad, homeSaveContext, getHomeSave } from './home.js';
 import { getFurnitureSave, applyFurnitureSave } from './furniture.js';
 import { getFinanceSave, applyFinanceSave } from './finance.js';
+import { getVrachtSave, applyVrachtSave } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank van de vrachtdienst (#1575)
 import { abortHeliRun } from './helirun.js';
 import { quitPadel } from './padel.js';
 import { stopVillageMini } from './dorpsuitjes.js';
@@ -357,6 +358,8 @@ function serialize(w) {
     postgame: veilig('postgame', () => getPostgameSave()),
     meubels: veilig('meubels', () => getFurnitureSave()),
     financien: veilig('financien', () => getFinanceSave()),
+    // de vrachtdienst (#1575): wagenpark, tachograaf, tank; een save zonder veld start met een leeg wagenpark en een volle tank (geen versieverhoging nodig)
+    vracht: veilig('vracht', () => getVrachtSave()),
     thuis: veilig('thuis', () => getHomeSave()),
     // de aangekondigde en doorgevoerde stadsveranderingen van deze speler (#1371); een save zonder veld start leeg
     stad: veilig('stad', () => getStadSave()),
@@ -846,6 +849,7 @@ function applySaveRaw(w, d) {
     applyPostgameSave(d.postgame);
     applyFurnitureSave(d.meubels);
     applyFinanceSave(d.financien, w.money);
+    applyVrachtSave(d.vracht);
     applyGoalSave(d.doel);
     loadStadSave(d.stad);
     loadDagenSave(d.dagen);

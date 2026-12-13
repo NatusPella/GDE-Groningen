@@ -62,7 +62,7 @@ const GEBIEDEN = [
       { id: 'baflo', naam: 'Baflo', soort: 'dorp', at: [53.3589, 6.5011], wat: 'Dorpsleven en het café na afloop' },
       { id: 'bedum', naam: 'Bedum', soort: 'dorp', at: [53.3, 6.6], wat: 'De scheve toren en dorpse verontwaardiging over een boete' },
       { id: 'veendam', naam: 'Veendam', soort: 'stad', at: [53.1056, 6.8794], wat: 'Bruggen en kanalen; onder brug elf de frituurwagen' },
-      { id: 'stadskanaal', naam: 'Stadskanaal', soort: 'stad', at: [52.9894, 6.9542], wat: 'Lange kanalen, dorpsfeest en vrachtroutes' },
+      { id: 'stadskanaal', naam: 'Stadskanaal', soort: 'stad', at: [52.9894, 6.9542], wat: 'Lange kanalen, dorpsfeest en truckpathings' },
       { id: 'winschoten', naam: 'Winschoten', soort: 'stad', at: [53.1442, 7.0361], wat: 'Molens, grote velden, bietenoogst en kermisrit' },
       { id: 'ter-apel', naam: 'Ter Apel', soort: 'dorp', at: [52.8764, 7.0619], wat: 'Stil en groen; het veld waar het dorpsteam traint' },
             { id: 'kropswolde', naam: 'Kropswolde', soort: 'water', at: [53.1494, 6.7253], wat: 'Aan de rand: zwemplas en picknickterras bij het Zuidlaardermeer' },
