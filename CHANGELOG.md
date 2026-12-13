@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Toegankelijkheid, Leestijd (#1655): de instelling Leestijd (ruim) geldt nu ook voor verhaalregels zonder stem in gesprekken, niet alleen voor kaarten. De instelling is van elke speler zelf.
 - Cutscenes, adem (#1658): een scène eindigt niet meer een harde 0,4 s na het laatste woord maar met een adempauze, en een regel kan een eigen stilte krijgen. Alleen timing en beeld: wie de scène ziet, ziet dezelfde pauze; er verandert niets aan wie de scène start of wat je ervoor krijgt.
 - Foutrapport (#1653): opgevangen fouten tellen nu altijd per plek, ook als het spel ze niet meldt, en het foutrapport toont die telling. Elke speler heeft zijn eigen rapport; er gaat niets naar buiten.
 - Geluid, verstaanbaar gesprek (#1649): onder een gesprek of ondertitelde scène zakt de muziek nu 12 dB in plaats van 6, zodat je Tammo en Tessa verstaat zonder de ondertitel. Elke speler hoort dit in zijn eigen mix; de luistersessie van de eigenaar stelt de waarde bij.
