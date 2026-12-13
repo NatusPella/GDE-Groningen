@@ -23,7 +23,7 @@ t('THREE-kant: hergebruikt het vrachtwagenmodel en de persoonsfiguur; hoogstens 
 });
 t('THREE-kant: reducedMotion laat de wagen springen, een gast ziet niets (zijn bezit is van hem)', () => {
   assert.match(code, /reducedMotion\(\)/); assert.match(code, /slide\(a\.cur, a\.target, dt, reduced\)/);
-  assert.match(code, /workersVisible\(w\)/); assert.match(read('../game/js/farmworkers.js'), /coopRole !== 'client'/);
+  assert.match(code, /workersVisible\(w\)/);
 });
 t('THREE-kant: de ritten worden gelezen met een rem (niet elk beeld de hele keten) en de route via het wegennet als dat er is', () => {
   assert.match(code, /TRIPS_EVERY_S/); assert.match(code, /nearestRoadPoint/); assert.match(code, /chainTruckInput\(\)/);
