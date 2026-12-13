@@ -150,7 +150,7 @@ ok(!/egg: \{\s*begin: \(st, b\) => \{ b\.eggs = eggsFound\(\); \},\s*met: \(st, 
   ok(S.SOFTLOCK_TEXT.ask === 'Zit je vast?' && S.SOFTLOCK_TEXT.askNo && S.SOFTLOCK_TEXT.askBring, 'de vraag en de knoppen hebben een tekst');
   const tick = story.slice(story.indexOf('function softlockTick'), story.indexOf('const gateOpenNow'));
   ok(tick.includes('filter(needsAsk)') && tick.includes('rt.stuckAsk = {') && !tick.includes('coopRole'), 'softlockTick vraagt eerst, voor iedereen (ook in Samen spelen: geen rol, nooit zonder vraag)');
-  ok(tick.includes('inputTrying(') && tick.includes('activity, input });'), 'softlockTick geeft de invoer door aan de teller');
+  ok(tick.includes('inputTrying(') && tick.includes('activity, input, paused:'), 'softlockTick geeft de invoer door aan de teller');
   const answer = story.slice(story.indexOf('function answerStuck(yes)'), story.indexOf('function updateStuckUi'));
   ok(answer.includes('declineStall(stall)') && answer.includes('runAssist('), 'ja voert de hulp uit, nee zet de teller terug');
   ok(story.includes("ask.id = 'story-stuck'") && read('game/js/hud_panel.css').includes('#story-stuck {'), 'de vraag heeft een element en een stijl');

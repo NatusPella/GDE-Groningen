@@ -98,7 +98,7 @@ import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { isWaitKey, waitInfo } from './waitstep.js';
 import { groepAkkoord } from './coopgroep.js';
-import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
+import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, NEAR_RING_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
 import { playerBusy } from './busy.js';
 import { freeSwapBlock, otherOfDuo, FREE_SWAP_KEY, FREE_SWAP_HINT, inSamenSessie } from './freeswap.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
@@ -1864,12 +1864,15 @@ function softlockTick(dt, w, step, opt = {}) {
   // #1450: alleen stilstand met invoer telt (lopen, sturen, een toets); rondkijken, AFK of praten met een vriend niet. quiet: de QA-simulatie
   const inp = w.input;
   const input = opt.quiet ? true : inputTrying({ axis: inp.axis ? inp.axis() : null, keys: (inp.keys ? inp.keys.size : 0) + (inp.padKeys ? inp.padKeys.size : 0), mouseDown: inp.mouse && inp.mouse.down });
-  const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity, input });
+  const g0 = w.storyGuide;
+  const nearRing = !!g0 && stepHasPlace(step) && Number.isFinite(g0.x) && Number.isFinite(g0.y) && Math.hypot(g0.x - body.x, g0.y - body.y) <= NEAR_RING_M;
+  const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity, input, paused: !!w.paused || !!w.uiPaused, nearRing: nearRing && !busy && input });
   if (!r.fire) return;
   if (r.fire === 'hint') { w.addMessage(SOFTLOCK_TEXT.hint, 8); return; }
   if (r.fire === 'unblock-narrative') {
     // een missie die zelf vastzit (een fase die nooit eindigt): stoppen, geen mislukking; opnieuw beginnen kan via de startmarker
     if (isMissionActive() && cancelActiveMission(w)) w.addMessage(SOFTLOCK_TEXT.missionStopped, 8);
+    else if (activity) w.addMessage(SOFTLOCK_TEXT.activityStopped, 8); // P28 (B7): een bezigheid zonder missie eindigt niet meer zonder uitleg
     releaseAllPlay(w);
     return;
   }
