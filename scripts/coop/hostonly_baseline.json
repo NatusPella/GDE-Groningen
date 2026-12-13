@@ -548,6 +548,11 @@
    "zin": 0,
    "host": 0
   },
+  "vehicle/nitro.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
+  },
   "vliegschool.js": {
    "rol": 4,
    "zin": 0,
