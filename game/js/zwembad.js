@@ -18,6 +18,7 @@ import { POOL_LINES } from './minigamelines2.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { zwemHudModel, duikPop, keerPop, UITLEG_ID } from './zwemstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
+import { buildPoolWater } from './poolwater.js'; // helder water met caustics en golfjes (#1580)
 import { POOL, SWIM, createSwim, stepSwim, diveMarker, swimMedal, MEDAL_AT, scaledMedalAt } from './swimrules.js';
 
 // Zwembad Het Natte Papier (invented name) at the Papiermolenlaan: a small
@@ -46,26 +47,6 @@ const guardLook = { shirt: 0xe8523a, skin: 0xd8a47c, variant: 'male', seed: 4412
 
 // --- meshes ---------------------------------------------------------------------------------------
 
-function poolTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 256;
-  const g = c.getContext('2d');
-  const grad = g.createLinearGradient(0, 0, 512, 256);
-  grad.addColorStop(0, '#4fc3e8'); grad.addColorStop(1, '#2a9ac8');
-  g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
-  g.strokeStyle = '#17273a'; g.lineWidth = 5;
-  for (let i = 0; i < POOL.lanes; i++) {
-    const y = 26 + i * 51;
-    g.beginPath(); g.moveTo(14, y); g.lineTo(498, y); g.stroke();
-    g.beginPath(); g.moveTo(14, y - 12); g.lineTo(14, y + 12); g.moveTo(498, y - 12); g.lineTo(498, y + 12); g.stroke();
-  }
-  g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 2;
-  for (let i = 0; i < 24; i++) { g.beginPath(); g.arc(Math.random() * 512, Math.random() * 256, 8 + Math.random() * 18, 0, Math.PI * 1.4); g.stroke(); }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 function signTexture() {
   return canvasTex(384, 128, (g) => {
     g.fillStyle = '#2f9fd0'; g.fillRect(0, 0, 384, 128);
@@ -89,10 +70,7 @@ function buildPool() {
   add(new THREE.BoxGeometry(0.5, WATER_H + 0.18, W), wall, -L / 2 - 0.25, (WATER_H + 0.18) / 2, 0);
   add(new THREE.BoxGeometry(0.5, WATER_H + 0.18, W), wall, L / 2 + 0.25, (WATER_H + 0.18) / 2, 0);
   add(new THREE.BoxGeometry(L, 0.04, W), std(0x4a8ca8), 0, 0.02, 0);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(L, W), new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, opacity: 0.88 }));
-  water.rotation.x = -Math.PI / 2;
-  water.position.set(0, WATER_H, 0);
-  grp.add(water);
+  const poolWater = buildPoolWater(grp, { len: L, wid: W, lanes: POOL.lanes, waterH: WATER_H }); // bodem met tegels en baanlijnen, caustics, wateroppervlak met glinstering
   // the lane ropes
   const rope = std(0xe8523a);
   for (let i = 1; i < POOL.lanes; i++) {
@@ -117,7 +95,7 @@ function buildPool() {
   guard.position.set(GUARD.x, 1.55, GUARD.y);
   guard.rotation.y = -(ROT - Math.PI / 2);
   getScene().add(grp, guard);
-  return { grp, guard, water };
+  return { grp, guard, water: poolWater.water, poolWater };
 }
 
 function updateLod(w) {
@@ -351,6 +329,7 @@ export const ZWEMBAD = standActivity({
   tick(dt, w) {
     if ((lodT -= dt) <= 0) { lodT = 0.5; updateLod(w); }
     if (built && built.guard.visible) animatePersonWalk(built.guard, 0, dt);
+    if (built && built.grp.visible && built.poolWater) { const p = hoofdspeler(w), zw = p && Math.abs(p.x - ORIGIN.x) < POOL.len / 2 && Math.abs(p.y - ORIGIN.y) < POOL.width / 2 && (p.swimming || game); built.poolWater.update(w.time || 0, zw ? { x: p.x - ORIGIN.x, z: p.y - ORIGIN.y, speed: Math.hypot(p.vx || 0, p.vy || 0) } : null, getSettings().quality === 'laag' ? 0 : 2); }
     updateHud();
   },
   camera,

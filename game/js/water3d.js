@@ -182,6 +182,11 @@ void main() {
   color += mix(uSunColor, vec3(1.0), 0.45) * uSunStrength * spec; // de zon in het water is wit met een zweem, niet geel
 
   float alpha = uOpacity + fresnel * 0.1;
+#if WATER_Q > 0
+  // doorzicht (#1580): ondiep water bij de oever laat de bodem zien en diep water niet; onder een scherpe hoek (fresnel) spiegelt en sluit het
+  alpha = mix(alpha * 0.5, alpha, deep);
+  alpha = mix(alpha, 0.96, fresnel * 0.85);
+#endif
 
 #if WATER_Q > 0
   float foam = wtrFoam(p, vEdge, fl, uTime);

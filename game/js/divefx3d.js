@@ -16,6 +16,7 @@ onSettingsChange((st) => { quality = QUALITY[st.quality] ?? 2; });
 
 let overlay = null, group = null, bed = null, plants = null, fish = null, bubbles = null, bedTex = null, bedMat = null;
 const dummy = new THREE.Object3D();
+const ZICHT_HOOGTE = 30, ZICHT_R = 25; // m: tot zo hoog boven het water en zo dicht bij water zie je de bodem erdoorheen
 const R = 38, GRID = 5, FISH_N = 12, BUBBLE_N = 14, PLANT_N = 70;
 
 function ensure(scene) {
@@ -40,22 +41,43 @@ function ensure(scene) {
   return true;
 }
 
+// De waterlijn in de camera: een lichte band op de horizon van het wateroppervlak terwijl de lens door de spiegel gaat (#1580).
+let lijn = null;
+function setWaterline(cam, below) {
+  if (!overlay) return;
+  if (!lijn) { lijn = document.createElement('div'); lijn.style.cssText = 'position:absolute;left:0;right:0;height:6px;margin-top:-3px;background:linear-gradient(transparent,rgba(235,250,255,.75),transparent);opacity:0'; overlay.appendChild(lijn); }
+  if (Math.abs(below) > 0.3) { lijn.style.opacity = '0'; return; }
+  const dirY = new THREE.Vector3(); cam.getWorldDirection(dirY);
+  const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), pitch = Math.asin(Math.max(-1, Math.min(1, dirY.y)));
+  const y = 50 + Math.tan(pitch) / half * 50;
+  lijn.style.top = Math.max(-5, Math.min(105, y)) + '%'; lijn.style.opacity = String((1 - Math.abs(below) / 0.3).toFixed(2));
+}
+
 export function updateDiveFx(world, dt = 1 / 60) {
   const scene = getScene(), cam = getCamera && getCamera();
   const p = hoofdspeler(world);
   if (!scene || !cam || !p || !world.map) { if (world) world.underwaterHz = 20000; return; }
   const surface = waterSurfaceAt(world.map, p.x, p.y);
-  const below = p.swimming && p.water === 'swim' ? surface - cam.position.y : -1;
-  if (below <= 0 && !group) { world.underwaterHz = 20000; return; }
+  const swimming = p.swimming && p.water === 'swim';
+  const below = swimming ? surface - cam.position.y : -1;
+  // doorzicht van boven (#1580): bij open water in de buurt en een lage camera tekent de bodem mee, het wateroppervlak (water3d.js) is er ondiep doorzichtig
+  let w = swimming ? waterAt(world.map, p.x, p.y) : null, zicht = false;
+  if (!(below > 0) && quality > 0 && cam.position.y < surface + ZICHT_HOOGTE && world.map.waterNear) {
+    w = w || waterAt(world.map, p.x, p.y);
+    if (!w) { const near = world.map.waterNear(p.x, p.y, ZICHT_R); const q = near && near[0]; if (q) w = { kind: q.kind || 'diep', depth: q.dp, level: q.lv }; }
+    zicht = !!w;
+  }
+  if (below <= 0 && !zicht && !group) { world.underwaterHz = 20000; return; }
   if (!ensure(scene)) return;
-  const w = below > 0 ? waterAt(world.map, p.x, p.y) : null;
   const depth = waterDepthOf(w);
   const look = underwaterLook(below, depth);
   world.underwaterHz = look.muffleHz;
   const [r, g, b] = look.tint;
-  overlay.style.opacity = look.opacity > 0.001 ? '1' : '0';
-  overlay.style.background = `radial-gradient(ellipse at 50% 45%, rgba(${r},${g},${b},${(look.opacity * 0.75).toFixed(3)}), rgba(${Math.round(r * 0.4)},${Math.round(g * 0.5)},${Math.round(b * 0.6)},${Math.min(0.97, look.opacity + look.vignette * 0.5).toFixed(3)}) 100%)`;
-  group.visible = look.amount > 0;
+  overlay.style.opacity = '1';
+  overlay.style.background = look.opacity <= 0.001 ? 'none' : `radial-gradient(ellipse at 50% 45%, rgba(${r},${g},${b},${(look.opacity * 0.75).toFixed(3)}), rgba(${Math.round(r * 0.4)},${Math.round(g * 0.5)},${Math.round(b * 0.6)},${Math.min(0.97, look.opacity + look.vignette * 0.5).toFixed(3)}) 100%)`;
+  group.visible = look.amount > 0 || zicht;
+  bubbles.visible = look.amount > 0;
+  setWaterline(cam, below);
   if (!group.visible) return;
   const t = world.time || 0, floorY = surface - Math.min(depth, 12);
   const col = bedColor(w ? w.kind : 'diep');
