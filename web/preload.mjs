@@ -72,8 +72,9 @@ export function preloadStats(relFiles, sizeOf = () => 0, opts = null) {
 // Zet de hints in een gestagede index.html, vlak vóór het module-script van main.js (desktop en web delen dit).
 // `replacement` is wat er voor het main-script in de plaats komt (web: ook web.js); standaard blijft het script staan.
 export function withModulePreload(page, relFiles, replacement = null, opts = null) {
-  const main = '<script type="module" src="js/main.js"></script>';
-  if (!page.includes(main)) throw new Error('index.html: main.js script tag not found');
+  const found = page.match(/<script type="module" src="js\/main\.js"[^>]*><\/script>/); // P28: het script heeft een onerror-attribuut
+  if (!found) throw new Error('index.html: main.js script tag not found');
+  const main = found[0];
   const tags = modulePreloadTags(relFiles, opts).join('\n');
   return page.replace(main, () => tags + '\n' + (replacement === null ? main : replacement));
 }

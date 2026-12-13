@@ -219,8 +219,9 @@ async function main() {
   console.log('modulepreload: ' + stats.files + ' modules, ' + mb(stats.bytes) + ' in één golf');
   const html = path.join(OUT, 'index.html');
   let page = fs.readFileSync(html, 'utf8');
-  const main = '<script type="module" src="js/main.js"></script>';
-  if (!page.includes(main)) throw new Error('index.html: main.js script tag not found');
+  const found = page.match(/<script type="module" src="js\/main\.js"[^>]*><\/script>/); // P28: het script heeft een onerror-attribuut
+  if (!found) throw new Error('index.html: main.js script tag not found');
+  const main = found[0];
   page = page.replace(main, tags + '\n<script src="web.js"></script>');
   fs.writeFileSync(html, page);
 
