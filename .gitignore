@@ -95,3 +95,6 @@ tmp_r7/
 scripts/ai/ledger.json
 scripts/ai/ledger.json.tmp
 scripts/ai/cache/
+
+# optionele bouwgereedschappen (esbuild, ADR 0066): losse installatie, niet in git
+.tools/
