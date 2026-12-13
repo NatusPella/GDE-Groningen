@@ -859,6 +859,8 @@ function showBootFailure(msg) {
   if (knop.focus) knop.focus();
 }
 
+if (typeof window !== 'undefined') window.__gdeBootFout = showBootFailure; // P28: de beeldservice (scripts/beeld p28-bootfout) toont zo de foutkaart
+
 function armBootWatchdog() {
   let seenMs = 0; // zichtbare tijd sinds de boot begon
   let visibleSince = document.hidden ? 0 : performance.now();
