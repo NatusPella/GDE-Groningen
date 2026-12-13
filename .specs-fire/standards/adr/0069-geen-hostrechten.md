@@ -88,7 +88,7 @@ De gekickte krijgt een duidelijke melding en speelt weer zijn eigen spel; hij ve
   opener) blijft bij de opener, maar zonder eigen akkoord. De code volgt dit nog: tot dan doet de opener het zelf (open punt).
 - Elke nieuwe functie krijgt bij "Samen spelen" de vraag: wat is hier uitvoering en gaat dat bij een hostwissel vanzelf over? Een
   "alleen de host" in een regel, test of tekst is een fout, tenzij het uitvoering of een serverinstelling is zoals hierboven beschreven. Ook een "alleen de host mag kicken" is nu een fout.
-- **De code volgt nog** (zie het issue "Kickstemming"): het huidige pad (`removeGuest` in `coopnet.js`, de knop "Uit het spel zetten" in
+- **De code volgt nog** (zie #1569): het huidige pad (`removeGuest` in `coopnet.js`, de knop "Uit het spel zetten" in
   `coopspelersui.js`, `kick` en `verbied` in `nodehost.mjs`) is een hostrecht en wordt vervangen door een stemming (nieuwe soort in
   `STEM_SOORTEN`, berichten `stem`, `stemantwoord`, `stemuitslag`), met de cooldowns en het sessieverbod. Tot dan blijft het oude pad
   werken (open punt). `kick` en `verbied` in de CLI van een dedicated server blijven bestaan als beheeruitweg buiten het spel.

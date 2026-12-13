@@ -84,7 +84,7 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   terug in dezelfde sessie (token op de verbodenlijst, kamercode rouleert; per token, niet per persoon, zonder IP-opslag). Het werkt
   zonder host-speler, dus ook op een dedicated server (`nodehost.mjs`); de uitvoering (verbinding verbreken) doet wie de sessie draait
   zonder eigen akkoord. De beheerder van een dedicated server houdt `kick` en `verbied` in de serverconsole als technische uitweg
-  buiten het spel om: geen spelersrecht en niet zichtbaar in het spel. Tests (te schrijven, zie het issue Kickstemming):
+  buiten het spel om: geen spelersrecht en niet zichtbaar in het spel. Tests (te schrijven, zie #1569):
   `scripts/coop/` met twee, drie en vier spelers, cooldown en sessieverbod. Constanten: `KICK_COOLDOWN_MS` (3 min) en
   `KICK_VERBOD_MS` (10 min).
 - **Pauzeren is voor jezelf (#687).** Het pauzemenu, de kaart en een winkel zetten
