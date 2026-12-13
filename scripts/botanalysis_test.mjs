@@ -91,7 +91,7 @@ ok(M.minigames === 2 && M.minigamesStarted === 1, 'minigamecijfers');
 // de start een monster van de mix; de analyse hangt dat monster aan dat ene effect. Hier met dezelfde
 // events als een echte run: een hoorbaar effect, een stil effect (twee keer) en een effect zonder meting.
 {
-  const B = await import(pathToFileURL(path.join(root, 'game', 'js', 'botaudio.js')).href);
+  const B = await import(pathToFileURL(path.join(root, 'game/js/botaudio.js')).href);
   ok(B.sfxLabel({ __sfx: 'deur', length: 96000, sampleRate: 48000 }) === 'deur', 'buffer met een naam geeft de naam');
   ok(B.sfxLabel({ length: 96000, sampleRate: 48000 }) === 'buf96000@48000', 'zonder naam de oude bufferlengte');
   ok(B.sfxLabel(null) === 'buf?', 'geen buffer');

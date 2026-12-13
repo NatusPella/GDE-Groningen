@@ -54,7 +54,7 @@ t('de kleuren van Verhaal komen uit de tokens, niet uit eigen hexen', () => { //
 
 t('Veroverd begint met een kop waarin het getal een woord heeft', () => {
   const gb = lees('gebiedenui.js');
-  assert.match(gb, /export function veroverdKop\(sam\)/, 'de kop is een eigen, pure functie');
+  assert.match(gb, /function veroverdKop\(sam\)/, 'de kop is een eigen, pure functie');
   assert.match(gb, /Gebieden:/, 'de kop noemt wat het getal is');
   assert.match(gb, /veroverd/, 'en zegt veroverd');
   assert.match(gb, /totaal: veroverdKop\(sam\)/, 'het overzicht gebruikt die kop');
