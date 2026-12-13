@@ -97,7 +97,7 @@ ok(() => {
   assert.match(m[1], /het verhaal van de sessie staat in het opgeslagen spel van wie het spel opende/);
   assert.match(sg, /export const GAST_BEWAARD_TEKST =/);
   assert.match(pm, /else if \(world && world\.coopRole === 'client'\) status\(GAST_BEWAARD_TEKST\)/, 'de pauzemenu zegt het bij Spel opslaan');
-  assert.match(ui, /const saveMelding = \(ok, normaal\) => \(ok \? \(gastInSessie\(\) \? GAST_BEWAARD_TEKST : normaal\) : 'Opslaan mislukt\.'\)/);
+  assert.match(ui, /const saveMelding = \(ok, normaal\) => \(ok \? \(gastInSessie\(\) \? GAST_BEWAARD_TEKST : normaal\) : S\.opslaanMisluktTekst\(saveFailReason\(\)\)\)/);
   assert.match(ui, /saveMelding\(saveGame\(world, \{ toast: false, manual: true \}\), 'Opgeslagen\.'\)/);
   assert.match(ui, /saveMelding\(saveGame\(world, \{ toast: false, manual: true \}\), 'Overschreven\.'\)/);
   assert.doesNotMatch(pm, /Opslaan mislukt'\)[^;]*Opgeslagen om/, 'geen algemene bevestiging meer in het gastpad');
