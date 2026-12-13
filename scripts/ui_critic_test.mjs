@@ -56,7 +56,8 @@ assert.deepEqual(RESOLUTIONS.map((r) => r.id), ['720p', '1080p', 'ui15']);
 // #1260: de schermen die de winkelronde miste staan in de catalogus en wijzen naar bestaande exports van de echte modules
 import { readFileSync } from 'node:fs';
 const nieuw = { 'winkel-kapper': ['shops.js', 'openHairCounter'], 'winkel-kledingkast': ['shops.js', 'wardrobeMenu'], 'winkel-pashokje': ['shops.js', 'openFittingRoom'],
-  'winkel-tuning': ['tuningworkshopui.js', 'openTuningWorkshop'], 'hud-vertrekbord': ['departuretimelineui.js', 'createTimeline'] };
+  'winkel-tuning': ['tuningworkshopui.js', 'openTuningWorkshop'], 'hud-vertrekbord': ['departuretimelineui.js', 'createTimeline'],
+  'kaart-loopbaankeuze': ['career_choice_ui.js', 'showCareerChoiceCard'] }; // #1236
 for (const [id, [mod, fn]] of Object.entries(nieuw)) {
   const sc = SCREENS.find((s) => s.id === id);
   assert.ok(sc, 'catalogus mist ' + id);
