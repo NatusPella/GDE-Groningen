@@ -1106,6 +1106,22 @@
       "steamApiNaam": ""
     },
     {
+      "id": "album_100",
+      "titel": "Stadsgids",
+      "omschrijving": "Zie honderd herkenbare plekken van de provincie en zet ze in je album",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_ALBUM_100",
+      "steamApiNaam": ""
+    },
+    {
+      "id": "album_alles",
+      "titel": "Het volledige album",
+      "omschrijving": "Zie alle 574 herkenbare plekken van de provincie en zet ze in je album",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_ALBUM_ALLES",
+      "steamApiNaam": ""
+    },
+    {
       "id": "onderdelen_5",
       "titel": "Eigen Maaksel",
       "omschrijving": "Vind alle vijf onderdelen voor de Knutselwagen",
