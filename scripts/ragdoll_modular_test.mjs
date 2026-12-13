@@ -59,5 +59,35 @@ for (const female of [false, true]) for (const kind of ['hit', 'shot', 'blast'])
   ok(bb.bad === 0 && bb.lo > -0.05, `${tag}: na de overgang eindig en op de grond (${bb.lo.toFixed(2)})`);
   ok(!m.userData.qBlendFrom, `${tag}: overgang klaar`);
 }
+// #1350: overreden door een auto: een voertuig als vaste doos rijdt over een neergeslagen mens heen; geen deeltje in de doos, geen sprong door de grond, ledematen houden hun lengte
+for (const speed of [6, 14]) {
+  const tag = `overreden ${speed} m/s`;
+  const m = P.buildPersonMesh(0x3f6ea8, 0xd9a47a, { seed: 91, variant: 'male', role: 'voetganger' });
+  const car = { x: -8, y: 0, angle: 0, speed, halfLen: 2.2, halfWid: 0.9, driftX: 0, driftY: 0 };
+  const world = { time: 0, map: { elev: { has: false } }, vehicles: [car], pedestrians: [], particles: [] };
+  const actor = { x: 0, y: 0, angle: Math.PI / 2, state: 'alive', speed: 0, gz: 0 };
+  m.position.set(actor.x, 0, actor.y);
+  for (let f = 0; f < 40; f++) P.animatePersonWalk(m, 0, 1 / 30);
+  m.updateMatrixWorld(true);
+  const rest = LIMBS.map(([a, b]) => wp(m, a).distanceTo(wp(m, b)));
+  R.knockDown(actor, world, { kind: 'hit', vx: speed * 0.5, vy: 0, vz: 2, lieFor: 1.2 });
+  let inBox = 0, minLo = 9, maxHi = 0, frames = 0, badLen = 0, bad = 0;
+  for (let f = 0; f < 60 * 8; f++) {
+    world.time += 1 / 60; car.x += car.speed / 60;
+    if (car.x > 30) car.speed = 0;
+    if (!R.driveRagdoll(actor, m, world, 1 / 60)) break;
+    frames++;
+    const bb = lowest(m); bad += bb.bad; minLo = Math.min(minLo, bb.lo); maxHi = Math.max(maxHi, bb.hi);
+    // de heup en het hoofd mogen niet midden in de doos van de auto staan (onder het dak)
+    for (const nm of ['Hips', 'Head']) { const p = wp(m, nm); if (Math.abs(p.x - car.x) < car.halfLen - 0.3 && Math.abs(p.z - car.y) < car.halfWid - 0.25 && p.y < 1.2) inBox++; }
+    if (f % 20 === 0) LIMBS.forEach(([a, b], i) => { if (Math.abs(wp(m, a).distanceTo(wp(m, b)) - rest[i]) >= 0.08 * m.scale.y + 0.02) badLen++; });
+  }
+  ok(frames > 30, `${tag}: de ragdoll draait (${frames} beelden)`);
+  ok(bad === 0, `${tag}: eindige hoekpunten`);
+  ok(minLo > -0.12, `${tag}: niet door de grond (${minLo.toFixed(2)})`);
+  ok(maxHi < 6, `${tag}: niet de lucht in (${maxHi.toFixed(2)})`);
+  ok(inBox === 0, `${tag}: niet in de doos van de auto (${inBox} beelden)`);
+  ok(badLen === 0, `${tag}: ledematen behouden hun lengte (${badLen} fouten)`);
+}
 console.log(`${n} controles, ${fails} fouten`);
 process.exit(fails ? 1 : 0);
