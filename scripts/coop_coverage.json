@@ -588,7 +588,9 @@
     "chaintrucks*",
     "sponsorpanden",
     "parcelcare",
-    "parceloutline"
+    "parceloutline",
+    "freightchain",
+    "freightlive"
    ],
    "eigenaar": "speler",
    "gast": "Eigen bezit in de eigen progress; medespelers zien jouw percelen als gekleurde omtrek met naam (ID-verzameling); een gast kan op andermans perceel meewerken voor loon.",
@@ -603,7 +605,9 @@
     "scripts/bezit_perf_test.mjs",
     "scripts/multiplayer_pandclaim_test.mjs",
     "scripts/snackcatering_test.mjs",
-    "scripts/coop/snackhandel_net_test.mjs"
+    "scripts/coop/snackhandel_net_test.mjs",
+    "scripts/freightchain_test.mjs",
+    "scripts/coop/freightchain_net_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
