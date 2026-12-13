@@ -52,6 +52,9 @@ jobs:
       SOAK_MIN: ${{ inputs.soak_minuten || '60' }}
       WERELD_RUN: ${{ inputs.wereld_run }}
       ONDERDEEL: ${{ matrix.onderdeel }}
+      # de scripts zoeken anders .../dist/Electron (macOS-naam); op Linux heet het binaire bestand electron
+      ELECTRON_EXE: ${{ github.workspace }}/desktop/node_modules/electron/dist/electron
+      TMPDIR: /tmp
     steps:
       - uses: actions/checkout@v4
       - name: Staat dit onderdeel aan?
@@ -117,7 +120,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/meting-uit/shaders"
           meld() { code=$1; [ "$code" -eq 0 ] && return 0; echo "MISLUKT: $2 (afsluitcode $code)" | tee -a "$GITHUB_STEP_SUMMARY"; [ "$code" -ge 2 ] && return "$code"; return 0; } # meetfout of drempel (1) maakt de job niet rood, alleen een infrastructuurfout (>=2)
           set +e
-          GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/qa/tester_bugs.mjs --check=shaders --geen-slot --out="$GITHUB_WORKSPACE/meting-uit/shaders" 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/shaders/shaders.txt"; c1=${PIPESTATUS[0]}
+          GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/qa/tester_bugs.mjs --check=shaders --geen-slot --out=/tmp/sh 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/shaders/shaders.txt"; c1=${PIPESTATUS[0]}; cp -r /tmp/sh/. "$GITHUB_WORKSPACE/meting-uit/shaders/" 2>/dev/null
           meld "$c1" shaders
 
       - name: soak (duurtest op lekken, #1065 #1040 #1074)
@@ -153,7 +156,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/meting-uit/popin"
           meld() { code=$1; [ "$code" -eq 0 ] && return 0; echo "MISLUKT: $2 (afsluitcode $code)" | tee -a "$GITHUB_STEP_SUMMARY"; [ "$code" -ge 2 ] && return "$code"; return 0; } # meetfout of drempel (1) maakt de job niet rood, alleen een infrastructuurfout (>=2)
           set +e
-          GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/qa/popin.mjs --tag=actions --out="$GITHUB_WORKSPACE/meting-uit/popin" 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/popin/popin.txt"; meld "${PIPESTATUS[0]}" popin
+          GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/qa/popin.mjs --tag=actions --out=/tmp/pi 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/popin/popin.txt"; c=${PIPESTATUS[0]}; cp -r /tmp/pi/. "$GITHUB_WORKSPACE/meting-uit/popin/" 2>/dev/null; meld "$c" popin
 
       - name: bench (benchmark van de trailerroute, #1015)
         if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'bench'
@@ -163,7 +166,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/meting-uit/bench"
           meld() { code=$1; [ "$code" -eq 0 ] && return 0; echo "MISLUKT: $2 (afsluitcode $code)" | tee -a "$GITHUB_STEP_SUMMARY"; [ "$code" -ge 2 ] && return "$code"; return 0; } # meetfout of drempel (1) maakt de job niet rood, alleen een infrastructuurfout (>=2)
           set +e
-          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/ultrabench.mjs --builds="stage:$GITHUB_WORKSPACE/desktop/build/game" --rounds=2 --out="$GITHUB_WORKSPACE/meting-uit/bench" --onder-last 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/bench/bench.txt"; meld "${PIPESTATUS[0]}" bench
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/ultrabench.mjs --builds="stage:$GITHUB_WORKSPACE/desktop/build/game" --rounds=2 --out=/tmp/ub --onder-last 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/bench/bench.txt"; c=${PIPESTATUS[0]}; cp -r /tmp/ub/. "$GITHUB_WORKSPACE/meting-uit/bench/" 2>/dev/null; meld "$c" bench
 
       - uses: actions/upload-artifact@v4
         if: always() && steps.aan.outputs.aan == 'ja'
