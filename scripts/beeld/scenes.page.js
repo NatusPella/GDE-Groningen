@@ -141,7 +141,11 @@ async function bsMain() {
         await wacht(s.beelden || 90);
         await acties(s.acties);
       } else throw new Error('onbekende soort: ' + s.soort);
+      // een foutmelding van het spel (fouttoast.js) in beeld: de tekst in de uitslag zetten en de kaart weghalen, zodat de volgende scene schoon is
+      const fe = document.querySelector('.frame-error');
+      if (fe) { const pre = fe.querySelector('pre'); extra.paginafout = pre ? pre.textContent.slice(0, 400) : 'foutmelding'; }
       await png(s.id);
+      if (fe && fe.parentNode) fe.parentNode.removeChild(fe);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }
     uit.scenes[s.id] = { ok, fout, ms: Math.round(rt.now() - t0), ...extra };
   }
