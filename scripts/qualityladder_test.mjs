@@ -34,7 +34,7 @@ for (const name of [...LADDER_ORDER, ...PROFILE_ORDER]) {
   ok(st.quality in QUALITY_PRESETS, `${name}: bestaande kwaliteitstrap`);
 }
 ok(Object.values(DEVICE_PROFILES).every((p) => LADDER_ORDER.includes(p.base)), 'elk profiel is op een stand gebouwd');
-ok(PROFILE_ORDER.every((p) => BUDGETS[p].measured === 'none'), 'de profielen zijn niet op hun eigen hardware gemeten en zeggen dat');
+ok(PROFILE_ORDER.every((p) => BUDGETS[p].ownHardware === false) && LADDER_ORDER.every((p) => BUDGETS[p].ownHardware === undefined), 'de profielen zijn niet op hun eigen hardware gemeten en zeggen dat');
 // oplopend: een zwaardere stand mag nergens minder mogen dan een lichtere
 for (let i = 1; i < LADDER_ORDER.length; i++) {
   const a = BUDGETS[LADDER_ORDER[i - 1]], b = BUDGETS[LADDER_ORDER[i]];
@@ -98,7 +98,7 @@ ok(describeChanges('laag', LEVEL_SETTINGS.hoog).includes('straat rustig'), 'wat 
 // --- budget toetsen -------------------------------------------------------
 {
   const b = BUDGETS.vlot;
-  const binnen = { drawCalls: b.drawCalls, triangles: b.triangles, textures: b.textures, vehicles: b.vehicles, peds: b.peds, frameMs: b.frameMs, cpuMs: b.cpuMs, gpuMs: b.gpuMs };
+  const binnen = { drawCalls: b.drawCalls, triangles: b.triangles, textures: b.textures, texMB: b.texMB, vehicles: b.vehicles, peds: b.peds, frameMs: b.frameMs, cpuMs: b.cpuMs, gpuMs: b.gpuMs };
   eq('op het budget: goed', checkBudget('vlot', binnen).ok, true);
   eq('binnen de tolerantie: goed', checkBudget('vlot', { ...binnen, drawCalls: Math.floor(b.drawCalls * BUDGET_TOLERANCE) }).ok, true);
   const over = checkBudget('vlot', { ...binnen, drawCalls: Math.ceil(b.drawCalls * BUDGET_TOLERANCE) + 1 });

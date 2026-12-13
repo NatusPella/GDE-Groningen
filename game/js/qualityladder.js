@@ -65,26 +65,30 @@ export function deviceProfileFor({ deck = false, gpuWhy = '' } = {}) {
 }
 
 // --- budgets --------------------------------------------------------------
-// What a level may cost in the reference scene of scripts/perf/ladder.mjs (the city centre on foot, 1920x1080, clock 14:00).
-// The counts (draw calls, triangles, textures, people, vehicles) do not depend on how busy the machine is and are hard limits;
-// the times are the target of the level on its reference machine. `measured` says where each number comes from: 'counts' = the
-// counts were measured on the RTX 3060 of the build machine and the times are a target, 'none' = nothing was measured on this
-// profile's own hardware. The checker reports such a budget as "niet gemeten", never as "gehaald".
+// What a level may cost in the reference scene of scripts/perf/ladder.mjs (the walk through the city centre, 1920x1080 window,
+// clock 14:00). Two kinds of numbers, and `measured` says which were really measured:
+//  - counts (draw calls, triangles, textures, texture memory, vehicles, walkers) do not depend on how busy the machine is. They
+//    were measured on 13-12 on the build machine (RTX 3060, docs/PERF-LADDER-13-12.md): the highest window of the runs, rounded
+//    up. They are hard limits: over a count times the tolerance is a failure, also on a busy machine.
+//  - times (frameMs, cpuMs, gpuMs) are the TARGET of the level on the machine it is meant for. They were not measured on a quiet
+//    machine (the build machine ran at 100% CPU with other work all day) and never on a Steam Deck or an integrated GPU, so the
+//    checker only counts them on a quiet machine and reports a profile that never ran on its own hardware (ownHardware: false) as
+//    "niet gemeten op de eigen hardware".
 //   frameMs: the frame interval the level aims for      cpuMs: main-thread work per frame      gpuMs: GPU timer per frame
-//   drawCalls, triangles: per frame, scene plus post chain     textures: live GPU textures     shadowMap: px (0 = off)
-//   viewDist: m      vehicles, peds: simulated around the player      postfx: what the post chain does at this level
-// The counts come from the run of 13-12 (docs/PERF-LADDER-13-12.md, table "Gemeten per niveau"): the highest window, rounded up.
+//   drawCalls, triangles: per frame, scene plus post chain     textures: live GPU textures     texMB: the textures on the scene's
+//   materials as RGBA8 with mipmaps (an estimate, no render targets)     shadowMap: px (0 = off)     viewDist: m
+//   vehicles, peds: everything in world.vehicles and world.pedestrians around the player     postfx: what the post chain does
 export const BUDGET_TOLERANCE = 1.25;
 export const BUDGETS = {
-  laag: { machine: 'ingebouwde videokaart of oude laptop, 1080p op 75%', frameMs: 33.3, cpuMs: 20, gpuMs: 12, drawCalls: 330, triangles: 1100000, textures: 260, shadowMap: 0, viewDist: 150, vehicles: 24, peds: 30, postfx: 'alleen kleur en vignet', measured: 'counts' },
-  middel: { machine: 'instapvideokaart of sterke ingebouwde, 1080p', frameMs: 16.7, cpuMs: 14, gpuMs: 10, drawCalls: 400, triangles: 1300000, textures: 280, shadowMap: 2048, viewDist: 350, vehicles: 30, peds: 36, postfx: 'kleur, vignet, lichte gloed', measured: 'counts' },
-  vlot: { machine: 'gangbare videokaart, 1080p of 1440p', frameMs: 16.7, cpuMs: 14, gpuMs: 12, drawCalls: 450, triangles: 1400000, textures: 300, shadowMap: 4096, viewDist: 350, vehicles: 36, peds: 46, postfx: 'volledige keten: gloed, kleur, korrel', measured: 'counts' },
-  hoog: { machine: 'sterke videokaart, 1440p of hoger', frameMs: 16.7, cpuMs: 15, gpuMs: 14, drawCalls: 600, triangles: 1750000, textures: 310, shadowMap: 4096, viewDist: 900, vehicles: 36, peds: 46, postfx: 'volledige keten: gloed, kleur, korrel', measured: 'counts' },
-  steamdeck: { machine: 'Steam Deck, 1280x800, 40 Hz', frameMs: 25, cpuMs: 18, gpuMs: 16, drawCalls: 400, triangles: 1300000, textures: 280, shadowMap: 2048, viewDist: 350, vehicles: 30, peds: 36, postfx: 'kleur, vignet, lichte gloed', measured: 'none' },
-  igpu: { machine: 'ingebouwde videokaart, 1080p op 60%', frameMs: 33.3, cpuMs: 20, gpuMs: 24, drawCalls: 400, triangles: 1300000, textures: 280, shadowMap: 0, viewDist: 350, vehicles: 24, peds: 30, postfx: 'alleen kleur en vignet', measured: 'none' },
+  laag: { machine: 'ingebouwde videokaart of oude laptop, 1080p op 75%', frameMs: 33.3, cpuMs: 20, gpuMs: 12, drawCalls: 360, triangles: 1050000, textures: 290, texMB: 70, shadowMap: 0, viewDist: 150, vehicles: 46, peds: 50, postfx: 'alleen kleur en vignet', measured: 'counts' },
+  middel: { machine: 'instapvideokaart of sterke ingebouwde, 1080p', frameMs: 16.7, cpuMs: 14, gpuMs: 10, drawCalls: 500, triangles: 1300000, textures: 290, texMB: 72, shadowMap: 2048, viewDist: 350, vehicles: 56, peds: 58, postfx: 'kleur, vignet, lichte gloed', measured: 'counts' },
+  vlot: { machine: 'gangbare videokaart, 1080p of 1440p', frameMs: 16.7, cpuMs: 14, gpuMs: 12, drawCalls: 500, triangles: 1400000, textures: 290, texMB: 72, shadowMap: 4096, viewDist: 350, vehicles: 66, peds: 66, postfx: 'volledige keten: gloed, kleur, korrel', measured: 'counts' },
+  hoog: { machine: 'sterke videokaart, 1440p of hoger', frameMs: 16.7, cpuMs: 15, gpuMs: 14, drawCalls: 720, triangles: 1700000, textures: 300, texMB: 76, shadowMap: 4096, viewDist: 900, vehicles: 66, peds: 66, postfx: 'volledige keten: gloed, kleur, korrel', measured: 'counts' },
+  steamdeck: { machine: 'Steam Deck, 1280x800, 40 Hz', frameMs: 25, cpuMs: 18, gpuMs: 16, drawCalls: 550, triangles: 1450000, textures: 290, texMB: 72, shadowMap: 2048, viewDist: 350, vehicles: 56, peds: 58, postfx: 'kleur, vignet, lichte gloed', measured: 'counts', ownHardware: false },
+  igpu: { machine: 'ingebouwde videokaart, 1080p op 60%', frameMs: 33.3, cpuMs: 20, gpuMs: 24, drawCalls: 480, triangles: 1400000, textures: 290, texMB: 72, shadowMap: 0, viewDist: 350, vehicles: 46, peds: 50, postfx: 'alleen kleur en vignet', measured: 'counts', ownHardware: false },
 };
-// the keys the checker compares, and whether a busy machine changes them
-export const COUNT_KEYS = ['drawCalls', 'triangles', 'textures', 'vehicles', 'peds'];
+// the keys the checker compares: counts always, times only on a quiet machine
+export const COUNT_KEYS = ['drawCalls', 'triangles', 'textures', 'texMB', 'vehicles', 'peds'];
 export const TIME_KEYS = ['frameMs', 'cpuMs', 'gpuMs'];
 
 // Pure: a measured row against the budget of its level. measured: { drawCalls, triangles, textures, vehicles, peds, frameMs, cpuMs,
@@ -106,6 +110,6 @@ export function checkBudget(level, measured, { busy = false, tolerance = BUDGET_
     if (busy) remarks.push(`${k} ${v} boven ${b[k]} (belaste machine: telt niet)`);
     else over.push({ key: k, value: v, limit: b[k], hard: false });
   }
-  if (b.measured === 'none') remarks.push('niet gemeten op de eigen hardware van dit profiel');
+  if (b.ownHardware === false) remarks.push('niet gemeten op de eigen hardware van dit profiel');
   return { ok: over.length === 0, over, remarks };
 }

@@ -9,7 +9,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) { fail++; console.log('FAIL '
 const eq = (name, got, want) => ok(JSON.stringify(got) === JSON.stringify(want), name, `${JSON.stringify(got)} (want ${JSON.stringify(want)})`);
 
 const variants = [{ name: 'laag', label: 'Laag', variant: 'set:quality:laag' }, { name: 'hoog', label: 'Ultra', variant: 'set:quality:hoog' }, { name: 'igpu', label: 'Ingebouwde videokaart', variant: 'set:x' }];
-const row = (name, round, o) => ({ name, round, avg: 20, p50: 16.7, p99: 40, cpuAvg: 10, gpuAvg: 5, over50: 1, low1Fps: 25, callsPerFrame: 200, trisPerFrame: 500000, textures: 200, texMB: 300, vehicles: 20, peds: 20, pixels: [1904, 993], alloc: { kbPerFrame: 100, perSecond: 2 }, ...o });
+const row = (name, round, o) => ({ name, round, avg: 20, p50: 16.7, p99: 40, cpuAvg: 10, gpuAvg: 5, over50: 1, low1Fps: 25, callsPerFrame: 200, trisPerFrame: 500000, textures: 200, texMB: 60, vehicles: 20, peds: 20, pixels: [1904, 993], alloc: { kbPerFrame: 100, perSecond: 2 }, ...o });
 const json = (busyPct = 10) => ({
   machine: { cpuBusyBeforePct: busyPct, cpuBusyAfterPct: busyPct }, gl: { renderer: 'ANGLE (test)' }, css: [1904, 993],
   threadCpu: { 'r46:set:quality:laag:0': { mainMsPerFrame: 11 }, 'r46:set:quality:laag:1': { mainMsPerFrame: 13 }, 'r46:set:quality:laag:2': { mainMsPerFrame: 12 } },
