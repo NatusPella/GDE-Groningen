@@ -63,6 +63,7 @@ import { SETS, setKeyFor, parsePiece } from './clothingdata.js';
 import { shopSections, wardrobeSections, fittingSections, outfitMessageFor } from './clothingpanel.js';
 import { clothingSfx } from './clothingsfx.js';
 import { sfxEvent } from './sfx/haken.js';
+import { tikEigenSlaap, vergeetSlaap, isEigenSlaap } from './eigenslaap.js'; // verre eigen voertuigen slapen in (#1043)
 import { wantedClearCooldownLeft, markWantedCleared } from './heatcooldown.js'; // #838: spuiterij-cooldown
 import { munitieWinst, munitiePrijs, gunResale, vestResale } from './ammorules.js'; // een bijna vol magazijn kost evenredig
 
@@ -1894,6 +1895,7 @@ export function bootSteigers(map, horeca = []) {
 
 function removeFromWorld(world, v) {
   if (!v || v.driver === 'player') return;
+  vergeetSlaap(world, v);
   const i = world.vehicles.indexOf(v);
   if (i >= 0) world.vehicles.splice(i, 1);
 }
@@ -2217,9 +2219,15 @@ export function updateShops(dt, world) {
       continue;
     }
     // the ambient population managers sweep far-away bikes and cars; an
-    // owned one is simply put back where it stood
-    if (!world.vehicles.includes(v)) world.vehicles.push(v);
+    // owned one is simply put back where it stood, unless it sleeps (eigenslaap.js: far from every player and left alone)
+    if (!world.vehicles.includes(v) && !isEigenSlaap(world, v)) world.vehicles.push(v);
     o.x = v.x; o.y = v.y; o.angle = v.angle;
+  }
+  // #1043: een eigen voertuig ver van elke speler slaapt in (eigenslaap.js), en komt terug als iemand dichtbij komt; elke speler en het camerapunt tellen mee
+  {
+    const p = hoofdspeler(world);
+    const foci = [p, world.streamFocus, ...(world.coopFoci || []).filter((f) => f && !f.host)].filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y));
+    tikEigenSlaap(world, state.vehicles, foci);
   }
   const hero = world.vehicles.find((v) => v.isHeroCar);
   if (hero && pendingHeroDamage) {

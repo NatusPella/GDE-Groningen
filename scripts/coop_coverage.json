@@ -839,6 +839,7 @@
     "tuningplan",
     "garage*",
     "ownedvehicles",
+    "eigenslaap",
     "coopbezit",
     "vehiclepreview",
     "vehicleregister",
@@ -860,6 +861,7 @@
    "wegval": "Een bezorgde kopie verdwijnt met zijn eigenaar; het origineel blijft in de eigen opslag.",
    "test": [
     "scripts/coopbezit_test.mjs",
+    "scripts/eigenslaap_test.mjs",
     "scripts/tuningplan_test.mjs",
     "scripts/garage_zone_test.mjs",
     "scripts/garageknown_test.mjs",
