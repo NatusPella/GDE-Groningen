@@ -54,6 +54,7 @@ on:
     branches: ['ci/**']
     paths:
       - '.github/workflows/meetmachine.yml'
+      - 'scripts/meetmachine_alles.txt'
 
 permissions:
   contents: read
@@ -83,14 +84,20 @@ jobs:
       VIDEOQA_MIN: ${{ inputs.videoqa_minuten || '10' }}
       JACHT_MIN: ${{ inputs.jacht_minuten || '30' }}
       ONDERDEEL: ${{ matrix.onderdeel }}
+      EVENT: ${{ github.event_name }}
     steps:
+      - uses: actions/checkout@v4
+
       - name: Staat dit onderdeel aan?
         id: aan
         run: |
+          # bij een push (geen invoer) kan scripts/meetmachine_alles.txt de onderdelen kiezen, bv. een regel: onderdelen=alles
+          if [ "$EVENT" = push ] && [ -s scripts/meetmachine_alles.txt ]; then
+            v=$(sed -n 's/^onderdelen=//p' scripts/meetmachine_alles.txt | head -1 | tr -d '[:space:]')
+            [ -n "$v" ] && ONDERDELEN="$v"
+          fi
+          echo "onderdelen: $ONDERDELEN"
           case ",$ONDERDELEN," in *",alles,"*|*",$ONDERDEEL,"*) echo "aan=ja" >> "$GITHUB_OUTPUT" ;; *) echo "aan=nee" >> "$GITHUB_OUTPUT"; echo "onderdeel $ONDERDEEL staat uit" ;; esac
-
-      - uses: actions/checkout@v4
-        if: steps.aan.outputs.aan == 'ja'
 
       - uses: actions/setup-node@v4
         if: steps.aan.outputs.aan == 'ja'
