@@ -6,6 +6,7 @@ import { KIJK_SLOT_S, KIJK_STAP, kijkBlok, kijkSeed, kijkTeams, makeKijkMatch, k
 import * as D from '../game/js/voetbalcommentaardata.js';
 import { makeMatch, snapVoetbal, makeFootballMirror, voerInVoetbal } from '../game/js/voetbalmatch.js';
 import { guestEvents, guestState } from '../game/js/voetbalpresentatie.js';
+import { planHerhaling } from '../game/js/voetbalregie.js';
 import * as F from '../game/js/footballkickoffflow.js';
 
 let n = 0;
@@ -162,6 +163,14 @@ t('een gast ziet kaarten en wissels ook in de balk: bits in de momentopname, gee
   assert.equal(guestEvents(guestState(gast), guestState(gast)).length, 0, 'geen herhaling bij dezelfde stand');
   const hoek = host.spelers[3].face;
   assert.ok(Math.abs(((gast.spelers[3].face - hoek + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) < 0.11, 'de hoek blijft kloppen naast de kaartbits');
+});
+
+t('herhaling na een rode kaart: alleen in de uitzending', () => {
+  const op = { t: 50 };
+  assert.deepEqual(planHerhaling(op, { type: 'kaart', kleur: 'rood' }, { uitzending: true }), { van: 46, tot: 50.8, soort: 'rood' });
+  assert.equal(planHerhaling(op, { type: 'kaart', kleur: 'rood' }, {}), null);
+  assert.equal(planHerhaling(op, { type: 'kaart', kleur: 'geel' }, { uitzending: true }), null);
+  assert.match(fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8'), /uitzending: !!g\.kijk \}\)/);
 });
 
 console.log(`voetbal_kijken_test: ${n} groepen, 0 fouten`);

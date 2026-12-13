@@ -482,7 +482,7 @@ function handleEvents(w, evs) {
     balkVoeg(g.balken, balkVan(e, g.sim));   // kaarten, wissels en doelpunten onderin beeld (uitzending, #1179)
     commentaarVoor(g.com, e, comCtx(g));
     try { arenaEvent(w, e, g.sim); } catch (err) { /* het publiek mag de wedstrijd nooit stoppen */ devWarn('voetbal', err); }
-    const hh = planHerhaling(g.op, e, { klok: g.sim.klok, laatste: g.lastKans });
+    const hh = planHerhaling(g.op, e, { klok: g.sim.klok, laatste: g.lastKans, uitzending: !!g.kijk });
     if (hh) { g.replayWacht = hh; if (hh.soort === 'kans') g.lastKans = g.op.t; }
     if (e.type === 'schop') { const q = toWorld(e.x, e.y); pushAudioEvent(w, { kind: 'golf', sub: 'slag', strength: 0.25 + 0.5 * (e.sterkte || 0.5), x: q.x, y: q.y }); sfxEvent(w, 'football_kick', q.x, q.y); }
     else if (e.type === 'paal' || e.type === 'lat') { const b = toWorld(g.sim.bal.x, g.sim.bal.y); pushAudioEvent(w, { kind: 'golf', sub: 'rand', strength: 0.7, x: b.x, y: b.y }); sfxEvent(w, 'football_post', b.x, b.y); sfxEvent(w, 'crowd_groan', b.x, b.y); }

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voetbal als uitzending (#1179): na een rode kaart toont de uitzending een herhaling, zoals de tv dat doet. In een gewone wedstrijd verandert er niets.
 - Voetbal in Samen spelen (#1179): ook een gast ziet kaarten en wissels nu onderin beeld, niet alleen de doelpunten. De momentopname is even lang gebleven; de kaart en het aantal wissels zitten in bits van een bestaand getal per speler.
 - Voetbal als uitzending (#1179): Hilbrand en Roelie openen de uitzending met een eigen aanloop (tien nieuwe regels) in plaats van de gewone aftrapregel, zodat je hoort dat je naar Terpzender Sport kijkt en niet zelf speelt.
 - Voetbal als uitzending (#1179): de wedstrijdkaart bij de Euroborg toont nu een regel van Terpzender Sport: of de uitzending nu live is en over hoeveel minuten de volgende begint.
