@@ -31,7 +31,9 @@ Drie fasen, elke fase is los terug te draaien:
 
    **Wat de bundel niet kan:** harnassen en devtools die een module met een vast pad importeren (`import('/js/cinematics.js')` in `desktop/devtools.js`, `scripts/perf/geocheck.js`) werken niet op een gebundelde stage; die draaien op de ongebundelde stage. Alleen de release-Actions en de webbouw zetten `GDE_BUNDLE=1`.
 
-   **Nog niet gemeten:** parse- en laadtijd van bundel tegen losse modules (op deze machine bij 100% CPU onbruikbaar; `scripts/perf/loadcheck.mjs` op een stille machine of in Actions). Tot die meting ligt, blijft de bundel uit in de standaardbouw en in de uitgaande releases.
+   **Gemeten (fase 2, Actions-run 49114708724, `perf-laadmeting.yml`, ubuntu-latest, Xvfb, software-GL, vijf runs per variant, mediaan):** tot het titelscherm base 9,18 s, min 9,01 s, bundel 8,44 s (-8 % tegen base); de start van de pagina tot `boot` (modules laden en uitvoeren) 1,12 s tegen 1,08 s en 0,61 s (bijna de helft); het stuk daarna (kaart, wereld, systemen) is in alle drie gelijk (8,07, 7,93 en 7,80 s, binnen de spreiding). Heap bij het titelscherm: 1.141, 1.124 en 864 MB. Dus: per bestand verkleinen levert op de laadtijd nauwelijks iets (het scheelt bytes, geen parse-tijd), de bundel haalt de modulewaterval weg (-0,5 s) en bespaart heap. De winst is bescheiden (~0,75 s van 9) en software-GL op een runner zegt weinig over een echte GPU; de eerste run van base was een koude start (14,5 s) en telt zo mee in het maximum, niet in de mediaan.
+
+   **Besluit:** de bundel blijft standaard uit tot de eigenaar hem goedkeurt (afweging: 0,5 tot 0,75 s sneller laden en 250 MB minder heap tegen foutmeldingen zonder sourcemap en harnassen die modules met een vast pad importeren). Een speelrun op de bundel (haperingen, interieurs) is nog niet gedaan; `perf-metingen.yml` kan dat op een gestagede bundel doen.
 
 ## Afgewezen
 
