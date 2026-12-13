@@ -95,6 +95,8 @@ jobs:
           if [ "$EVENT" = push ] && [ -s scripts/meetmachine_alles.txt ]; then
             v=$(sed -n 's/^onderdelen=//p' scripts/meetmachine_alles.txt | head -1 | tr -d '[:space:]')
             [ -n "$v" ] && ONDERDELEN="$v"
+            w=$(sed -n 's/^wereld_run=//p' scripts/meetmachine_alles.txt | head -1 | tr -d '[:space:]')
+            [ -n "$w" ] && echo "WERELD_RUN=$w" >> "$GITHUB_ENV"
           fi
           echo "onderdelen: $ONDERDELEN"
           case ",$ONDERDELEN," in *",alles,"*|*",$ONDERDEEL,"*) echo "aan=ja" >> "$GITHUB_OUTPUT" ;; *) echo "aan=nee" >> "$GITHUB_OUTPUT"; echo "onderdeel $ONDERDEEL staat uit" ;; esac

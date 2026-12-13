@@ -1,3 +1,4 @@
 # Onderdelen van meetmachine.yml bij een push naar ci/** (wijzig dit bestand om een run te starten): fps, regressie, videoqa, jacht, wereldtests of alles.
 # Batch 2 (13-12): wereldtests (#1511), jacht (#1284) en videoqa (#1302). Hou het aantal gelijktijdige jobs laag (Free: 20 voor het hele account).
 onderdelen=wereldtests,jacht,videoqa
+wereld_run=49106213622
