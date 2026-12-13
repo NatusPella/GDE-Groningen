@@ -101,8 +101,24 @@ export function busMagWeg(road, line, wid = BUS_WID) {
 // Ruwe lijn uit de data naar het model: opgeschoonde punten, boogafstanden,
 // haltes op boogafstand (gesorteerd, samengevoegd), lus ja/nee. null als de lijn
 // niet te gebruiken is.
+export const MAX_LENGTH = 70000;    // m: langer is een lijn dwars door het land (de provincie is 60 km breed)
+
+// Een doorgaande touringcar naar het buitenland (OSM-relaties van een langeafstandsdienst, bv. Calais-Hamburg): geen
+// stads- of streeklijn, dus geen rooster- of livebus op de kaart en geen bestemming als "Calais Zentrum" op het bord (#1495).
+// Herkend aan de naam van de relatie, aan een lijn die langer is dan de provincie of aan een eindpunt dat ver buiten de kaart ligt.
+export function isDoorgaandeBus(raw) {
+  if (!raw) return false;
+  if (/flixbus|\bzob\b|eurolines/i.test(`${raw.name || ''} ${raw.from || ''} ${raw.to || ''}`)) return true;
+  const P = raw.pts;
+  if (!Array.isArray(P) || P.length < 2) return false;
+  let len = 0;
+  for (let i = 1; i < P.length; i++) len += dist(P[i], P[i - 1]);
+  return len > MAX_LENGTH;
+}
+
 export function prepareLine(raw) {
   if (!raw || !Array.isArray(raw.pts)) return null;
+  if (isDoorgaandeBus(raw)) return null;
   const pts = [];
   for (const p of raw.pts) if (!pts.length || dist(p, pts[pts.length - 1]) > 0.5) pts.push([p[0], p[1]]);
   if (pts.length < 2) return null;

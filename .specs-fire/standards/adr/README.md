@@ -114,3 +114,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0063](0063-live-bussen-host-haalt-op.md) | Live bussen: koppelen op lijnnummer, alleen de host vraagt op, terugval meteen | voorgesteld |
 | [0064](0064-savegames-in-indexeddb.md) | Bewaarde savegames in IndexedDB, de lopende savegame in localStorage | voorgesteld |
 | [0065](0065-fietser-omver-met-letsel-naar-snelheid.md) | Een fietser omver duwen of slaan: ragdoll met letsel naar snelheid | besloten |
+| [0067](0067-live-ov-leesopvraag-constitutie-4.md) | Live treinen en bussen: een openbare leesopvraag, met uitzetter en terugval (constitutie 4) | besloten |

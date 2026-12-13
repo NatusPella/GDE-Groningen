@@ -17,7 +17,7 @@ import { LATER_IN_VERHAAL } from './sidejobgate.js';
 import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
 import { zetGarageKorting } from './economy.js';
-import { barkNaKlus, nieuweBarkState } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
+import { barkNaKlus, nieuweBarkState, isGesproken } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
 import { playerBusy } from './busy.js';
 import { hoofdspeler } from './players.js';
 import * as L from './loopbaan.js';
@@ -190,10 +190,19 @@ function meldOmhoog(w, o) {
 const barkState = nieuweBarkState();
 function barkNaKlusMelden(w, vak) {
   if (!w || !w.addMessage || w.paused || !Number.isFinite(w.time)) return;
-  const tekst = barkNaKlus(barkState, vak, L.niveauVoorVak(getProfiel(), vak), w.time, { bezig: playerBusy(w, ['cinematic']).busy });
+  const niveau = L.niveauVoorVak(getProfiel(), vak);
+  const tekst = barkNaKlus(barkState, vak, niveau, w.time, { bezig: playerBusy(w, ['cinematic']).busy });
   if (!tekst) return;
   const ik = hoofdspeler(w);
-  w.addMessage(`${ik && ik.character === 'anita' ? 'Tessa' : 'Tammo'}: ${tekst}`, 3.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-bark' });
+  const anita = !!(ik && ik.character === 'anita');
+  w.addMessage(`${anita ? 'Tessa' : 'Tammo'}: ${tekst}`, 3.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-bark' });
+  // de eerste zes zinnen per set hebben een opname in de lines-manifest ("Tammo|<zin>", "Anita|<zin>"); zonder opname blijft het de ondertitel
+  if (isGesproken(vak, niveau, tekst)) {
+    Promise.all([import('./linevoice.js'), import('./audio.js')]).then(([lv, au]) => {
+      const v = lv.lineVoiceFor(anita ? 'Anita' : 'Tammo', tekst);
+      if (v) au.playLineVoice(v.src, v.dur, 'react');
+    }).catch(() => {});
+  }
 }
 
 // Tel een gebeurtenis in een vak: teller (n), punten en een nieuwe plek. Geeft de punten terug (voor de gasten).
