@@ -2,6 +2,7 @@
 // van calendarday.js (de klok die meer dan vier uur terugspringt) en betaalt geld uit via loopbaanVerdien (nooit world.money +=). Geen DOM en geen THREE: scripts/voetbal_carrierelive_test.mjs.
 // Samen spelen: de carrière is van de speler zelf (nooit gedeeld); een gast betaalt zijn eigen uitslag uit zijn eigen profiel (zie voetbalsamen.js). Zonder profiel (nog niet gestart) doet dit bestand niets.
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
+import { devWarn } from './devwarn.js';
 import { hoofdspeler } from './players.js';
 import { noteWedstrijd, noteTraining } from './football_count.js';
 import { KEYS } from './storagekeys.js';
@@ -274,7 +275,7 @@ export function buildTribune(w, clubId, id) {
   const paid = betaalBanenUitgave(w, r.price, 'Overig uitgaven');
   if (paid < r.price) { if (paid > 0 && w) w.money += paid; return { career: c, ok: false, reason: 'Het geld is er niet' }; }
   career = r.career; mark();
-  try { tribuneHaken.send({ id: B.stadiumClaimKey(clubId), action: 'claim' }); } catch (e) { /* geen sessie */ }
+  try { tribuneHaken.send({ id: B.stadiumClaimKey(clubId), action: 'claim' }); } catch (e) { devWarn('tribuneHaken', e); } // geen sessie
   if (w && w.addMessage) w.addMessage(`Nieuwe tribune: ${euro(r.price)}, plaats voor ${r.capacity} toeschouwers`, 4, { kind: 'geld', key: 'voetbal-tribune' });
   return r;
 }
@@ -301,7 +302,7 @@ export function sellShare(w, clubId) {
   const had = B.tribunesOf(((getCareer().bezit || {}).clubs || {})[clubId]).length > 0;
   const r = C.sellClubShare(getCareer(), clubId);
   if (!r.ok) return r;
-  if (had) { try { tribuneHaken.send({ id: B.stadiumClaimKey(clubId), action: 'release' }); } catch (e) { /* geen sessie */ } }   // het stadionpand is weer vrij
+  if (had) { try { tribuneHaken.send({ id: B.stadiumClaimKey(clubId), action: 'release' }); } catch (e) { devWarn('tribuneHaken', e); } }   // het stadionpand is weer vrij
   career = r.career; mark();
   if (w && r.price > 0) { noteMoney('Verkoop'); w.money += r.price; if (w.addMessage) w.addMessage(`Aandeel verkocht: ${euro(r.price)}`, 4, { kind: 'geld', key: 'voetbal-aandeel' }); }
   return r;

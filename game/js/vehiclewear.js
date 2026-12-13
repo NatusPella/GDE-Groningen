@@ -20,9 +20,9 @@ export function wearRng(seed) {
   };
 }
 
-// Komt dit voertuig in aanmerking? Geen wrak, geen politie of ambulance, geen eigen of getunede auto, geen held.
+// Komt dit voertuig in aanmerking? Geen wrak, geen politie of ambulance, geen eigen of getunede auto, geen held, geen voorbeeld in de garage of winkel (pristine).
 export function wearEligible(v) {
-  if (!v || !v.model || v.wrecked || v.isPolice || v.isAmbulance || v.isHeroCar || v.playerOwned || v.look) return false;
+  if (!v || !v.model || v.wrecked || v.isPolice || v.isAmbulance || v.isHeroCar || v.playerOwned || v.pristine || v.look) return false;
   if (v.isBike || v.isScooter || v.isBoat || v.isHeli || v.isPlane || v._mount) return false;
   const n = v.model.name;
   return n !== 'foodtruck' && n !== 'taxi' && n !== 'cashvan' && n !== 'police';

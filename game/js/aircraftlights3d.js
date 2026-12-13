@@ -7,7 +7,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { bend } from './aircraftdamage.js';
 import {
-  ANCHORS, COLORS, BASE_SIZE, MIN_ANGLE_K, SPRITES_PER_AIRCRAFT, aircraftLightLevels, lampSize, spotAhead,
+  ANCHORS, COLORS, BASE_SIZE, MIN_ANGLE_K, aircraftLightLevels, lampSize, spotAhead,
 } from './aircraftlights.js';
 
 const LIGHT_DRAW_DIST = 5000; // m: further away the lamps are skipped
@@ -123,5 +123,3 @@ function aircraftLightSpriteCount(mesh) {
   const L = mesh && mesh.userData && mesh.userData.airLights;
   return L ? L.grp.children.length : 0;
 }
-
-export { SPRITES_PER_AIRCRAFT };

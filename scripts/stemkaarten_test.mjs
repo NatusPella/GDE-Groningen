@@ -72,7 +72,7 @@ ok(bladen.filter((b) => b.dialect === '0' && !['Tammo'].includes(b.naam)).every(
 ok(bladen.find((b) => b.id === 'beppe').proef.filter((p) => /\b(ite|meitsje|hast)\b/.test(p.tekst)).length <= 2 && bladen.find((b) => b.id === 'beppe').dialect === 'F2', 'Beppe: Fries-getint met een Friese zin per proef');
 ok(kaart('beppe').klasse === 'zeer oud' && kaart('beppe').tempo === 'langzaam' && /Friese vrouw/.test(kaart('beppe').wie), 'Beppe volgt uit het blad: hele oude Friese vrouw, langzaam', kaart('beppe').wie);
 ok(kaart('tessa').tempo === 'snel' && kaart('tessa').taal === 'own', 'Tessa: snel en standaard Nederlands');
-ok(kaart('tammo').taal === 'gro', 'Tammo wordt uit de Groningse spreektekst opgenomen');
+ok(kaart('tammo').taal === 'own', 'Tammo wordt uit de geschreven tekst opgenomen: gewoon Nederlands (besluit eigenaar 11-12)');
 
 // 4. overeenkomst met wat al is opgenomen: de stem van een bestaande rol is de stem van zijn clips
 const opgenomen = new Map();

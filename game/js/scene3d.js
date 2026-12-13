@@ -988,14 +988,11 @@ export function init3D(map) {
   scene.add(sun);
   scene.add(sun.target);
 
-  // Real terrain mesh built from the map's actual bounds (vertices/faces,
-  // not a flat "magic floor") with its own shader - replaces the old
-  // infinite flat plane per feedback. Tried removing the backdrop entirely
-  // first, but real map data (roads/sidewalks/green/buildings) doesn't
-  // cover 100% of the navigable area, so gaps showed the sky-colored scene
-  // background right at ground level - looked like holes in the world.
-  // Sits below WATER_Y (-0.35) so it never hides water the way the old
-  // plane did (that one rendered at y=0, right over water's -0.35).
+  // Real terrain mesh built from the map's actual bounds (vertices/faces, not a flat "magic floor") with its
+  // own shader - replaces the old infinite flat plane per feedback. Tried removing the backdrop entirely first,
+  // but real map data (roads/sidewalks/green/buildings) doesn't cover 100% of the navigable area, so gaps showed
+  // the sky-colored scene background right at ground level - looked like holes in the world. Sits below
+  // WATER_Y (-0.35) so it never hides water the way the old plane did (that one rendered at y=0, right over water's -0.35).
   // in the geometry worker while the game loads (main.js awaits terrainReady)
   if (geoWorkerActive()) {
     setCountryBounds(map.meta.bounds);
@@ -1402,18 +1399,15 @@ const ROAD_COLORS3D = { cycle: 0x94412f, foot: 0x837d71, major: 0x57595c, normal
 const GREEN_COLOR = 0x5c8a4d;
 const SIDEWALK_COLOR = 0x7b776d;
 
-// three's shadow pass recurses through every node of the scene (~0.5 to 1 us
-// each: 2 to 3 ms for the ~9000 of this one) and asks each mesh whether it
-// casts. Groups at the top of the scene that cast nothing sit this pass out as
-// hidden groups, and are back right after it:
-// - people, vehicles and animals beyond ACTOR_SHADOW_DIST (limitActorShadows
-//   switches their casters off; castNear tells), about 1600 nodes;
-// - the terrain (~500 meshes), the loose roads, the far LOD, the road and
-//   shore batches, the flavour props: groups without a single caster, found
-//   by looking through each once (shadowKinds), again when its number of
-//   children changes, and every SHADOW_KIND_AGE passes anyway (staggered: a
-//   group that only gets casters later, like the countryside's trees that
-//   cast from a distance on, is back in the pass within a second).
+// three's shadow pass recurses through every node of the scene (~0.5 to 1 us each: 2 to 3 ms for the ~9000 of
+// this one) and asks each mesh whether it casts. Groups at the top of the scene that cast nothing sit this pass
+// out as hidden groups, and are back right after it:
+// - people, vehicles and animals beyond ACTOR_SHADOW_DIST (limitActorShadows switches their casters off;
+//   castNear tells), about 1600 nodes;
+// - the terrain (~500 meshes), the loose roads, the far LOD, the road and shore batches, the flavour props:
+//   groups without a single caster, found by looking through each once (shadowKinds), again when its number of
+//   children changes, and every SHADOW_KIND_AGE passes anyway (staggered: a group that only gets casters later,
+//   like the countryside's trees that cast from a distance on, is back in the pass within a second).
 const shadowHidden = [];
 const shadowKinds = new WeakMap();
 const SHADOW_KIND_AGE = 45;

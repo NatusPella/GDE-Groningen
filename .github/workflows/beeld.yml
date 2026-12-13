@@ -41,7 +41,7 @@ concurrency:
 jobs:
   beeld:
     # alleen de eigenaar en wie via zijn push meeloopt (ci/**) start dit; een fork-PR heeft geen toegang tot de release-assets
-    if: github.repository == 'NatusPella/GDE-Groningen'
+    if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
