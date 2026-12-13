@@ -101,6 +101,8 @@ export const recordNewsChoice = (goodwill, w = null) => changeReputation(Math.ma
 export const recordMissionDone = (w = null) => changeReputation(1.5, w);
 export const recordJobDone = (w = null) => changeReputation(0.5, w);
 export const recordStar = (w = null) => changeReputation(-2, w);
+// golf4-g2: voor de plekken die zelf een ster zetten (getuige, aangifte, inbraak, agent aangevallen): een fout in de naam mag de ster niet breken
+export function recordStarSafe(w = null) { try { return recordStar(w); } catch (e) { return null; } }
 export const recordBusted = (w = null) => changeReputation(-3, w);
 export const recordShowroomRide = (w = null) => changeReputation(0.5, w);
 

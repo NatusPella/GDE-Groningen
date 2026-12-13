@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
+import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import { probe } from './hitchprobe.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { disableVehicle } from './vehiclewreck.js';
@@ -475,6 +476,7 @@ function raiseWanted(p, hit) {
     return;
   }
   world.wanted = Math.min(5, (world.wanted || 0) + 1);
+  recordStarSafe(world);
   world.addMessage(`De politie zag je dat ${what} slopen!`, 3);
 }
 

@@ -30,6 +30,8 @@ import { updatePhoneFeed } from './phonefeed.js';
 import { updateSikkomFeed } from './sikkomfeed.js';
 import { updateNieuws } from './regiolevenrt.js';
 import { updateLivingWorld } from './livingworld.js';
+import { makeStarWatch, starsRisen } from './gastnaam.js'; // golf4-g2: een ster raakt ook de naam van een gast
+import { recordStarSafe } from './reputationlive.js';
 import { updateCityDressing } from './citydressing3d.js';
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryBeppeGardenInteract } from './beppe_garden.js';
@@ -56,6 +58,8 @@ function gastPaneel(world, input) {
   }
   return true;
 }
+
+const starWatch = makeStarWatch();
 
 // meld de host (alleen bij een wisseling) dat deze gast een activiteit speelt: hij staat dan stil. Een host zonder dit bericht negeert het.
 // Een drop bij je figuur (een wapen van een ruziemaker, het dienstpistool van een agent): eerst je eigen spel nakijken (heb je hem al, zit
@@ -120,6 +124,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
     try { updateSikkomFeed(dt, world); updatePhoneFeed(dt, world); } catch (e) { /* de telefoon is bijzaak: de gastlus loopt door */ devWarn('coopgastlokaal', e); }
   }
   try { updateNieuws(dt, world); } catch (e) { /* het nieuws is bijzaak */ } // S15 (#1474): de nieuwsticker ook bij een gast, met de wereld van wie het spel opende
+  try { if (starsRisen(starWatch, world.wanted)) recordStarSafe(world); } catch (e) { devWarn('coopgastlokaal.naam', e); } // elke nieuwe ster kost deze gast zelf een stukje van zijn naam
   try { updateLivingWorld(dt, world); } catch (e) { devWarn('coopgastlokaal.livingworld', e); } // G44: herkend worden naar je eigen verhaal, je eigen radionieuws
   try { updateCityDressing(dt, world); } catch (e) { devWarn('coopgastlokaal.dressing', e); } // G46: de posters, borden en kramen van de stad van de gastheer
   const input = world.input;

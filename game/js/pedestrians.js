@@ -66,6 +66,7 @@ import { takeRiderOff, riderInjury } from './bikerider.js'; // een fietser van d
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
 import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES, greetOrStare, STARE_S } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
 import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
+import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam
 import { effectiveWorn } from './clothing.js'; // golf4-g2: de straat reageert op wat je draagt
 import { outfitLine, outfitStare, outfitSpeaks } from './outfitreact.js';
 import { PED_CLOTHING, PED_SKIN_TONES } from './pedlooks.js';
@@ -437,7 +438,7 @@ function gatherEvents(world) {
     if (ped._hp !== undefined && ped.health < ped._hp) {
       // alleen een treffer van de speler zelf (combat.js markeert die): een lege zwaai, een slag tegen een muur of een voorbijganger die door iets anders gewond raakt is geen misdrijf (#1356)
       const treffer = classifyPlayerHit(ped, world.time);
-      if (treffer && treffer.kind === 'cop') { if (world.wanted === 0) { world.wanted = 1; noteWantedWhy(world, 'agentAangevallen'); } }
+      if (treffer && treffer.kind === 'cop') { if (world.wanted === 0) { world.wanted = 1; noteWantedWhy(world, 'agentAangevallen'); recordStarSafe(world); } }
       else if (treffer) events.push({ kind: 'hit', x: ped.x, y: ped.y, r: 25, crime: treffer.crime, victim: ped }); // hitting a road-rager is self-defence
     }
     ped._hp = ped.health;
@@ -612,7 +613,7 @@ function blastAt(world, v, scale = 1) {
       if (ped.isCop) world.stats.copKills++;
       else world.stats.pedKills++;
       if (v.reportKills) {
-        if (ped.isCop) { world.wanted = Math.min(5, world.wanted + 2); noteWantedWhy(world, 'copAanval'); }
+        if (ped.isCop) { world.wanted = Math.min(5, world.wanted + 2); noteWantedWhy(world, 'copAanval'); recordStarSafe(world); }
         else reportCrime(world, 'pedKill', { vehicle: v });
       }
     }
@@ -851,6 +852,7 @@ function updateWitnessCall(world) {
   if (world.time < ped.stateUntil) return;
   if (!witnessCallStands(activeCall, world)) { activeCall = null; setState(ped, 'wander'); return; }
   world.wanted = 1;
+  recordStarSafe(world); // de getuige heeft gebeld: ook dat is een ster voor je naam
   world.policeTip = { x: activeCall.x, y: activeCall.y, time: world.time };
   world.wantedProfile = profileOf(world);
   noteWantedWhy(world, activeCall.kind === 'theft' ? theftWhyKind(activeCall.vehicle) : 'getuige');
@@ -891,6 +893,7 @@ function reportCarTheft(world, ped, car) {
   if (world.wanted > 0 || hoofdspeler(world).inVehicle !== car) return;
   if (rijdtDienst(world, car)) return; // geen aangifte van wie de dienst van deze bus overnam
   world.wanted = 1;
+  recordStarSafe(world); // de bestuurder deed aangifte
   world.policeTip = { x: ped.x, y: ped.y, time: world.time };
   world.wantedProfile = profileOf(world);
   noteWantedWhy(world, 'bestuurder');

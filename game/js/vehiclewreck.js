@@ -2,6 +2,7 @@
 // zodat railway.js en breakables.js geen cyclus met vehicle.js vormen (#108).
 import { createShards, dropShards } from './roadshards.js';
 import { noteWantedWhy } from './wantedwhy.js';
+import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 
 // world.stats.playerWrecks is a monotonic counter (sikkomfeed diffs it), so
 // each vehicle may only add to it once. Callers without a world (the
@@ -66,5 +67,6 @@ export function wreckVehicle(world, v, byPlayer) {
     world.stats.copKills++;
     world.wanted = Math.min(5, world.wanted + 2);
     noteWantedWhy(world, 'copAanval');
+    recordStarSafe(world);
   }
 }
