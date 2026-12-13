@@ -2349,6 +2349,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "bewegingsbonus",
+   "reden": "Golf 7 #1641: de bewegingsbonus van de eigen verzamelingen (adem, loopsnelheid), per speler en lokaal berekend uit de eigen save; niets in de snapshot, geen hostrecht."
+  },
+  {
    "glob": "levelheight",
    "reden": "Golf 7 #1662: een constante (3,1 m per bouwlaag), voor elke speler gelijk; geen spelstaat, opslag of netwerk."
   },

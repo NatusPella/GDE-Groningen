@@ -121,3 +121,15 @@ export function rewardSummary(have) {
   const got = new Set(earnedIds(have));
   return REWARDS.map((r) => ({ id: r.id, kind: r.kind, label: r.label, got: got.has(r.id), hint: r.hint }));
 }
+
+// #1641 (G4): een verzameling die je bewegen beter maakt. Elke vier verdiende beloningen geven een trede (hoogstens 5):
+// per trede houdt je adem in het water 5% langer (zwemmen en algen kosten minder) en loop je 1% sneller. Klein en rustig, geen
+// voordeel dat een missie breekt. Puur; per speler uit de eigen verzamelingen (collectHave), niets in de snapshot.
+export const BEWEGING_TREDEN_MAX = 5;
+export const BEWEGING_PER_TREDE = 4;
+export function bewegingsBonus(have) {
+  const n = earnedRewards(have).length;
+  const trede = Math.min(BEWEGING_TREDEN_MAX, Math.floor(n / BEWEGING_PER_TREDE));
+  return { trede, adem: Math.round((1 - 0.05 * trede) * 100) / 100, loop: Math.round((1 + 0.01 * trede) * 100) / 100 };
+}
+export const bewegingsTekst = (b) => (b.trede > 0 ? `Door al je vondsten houd je langer adem en loop je een tikje sneller (trede ${b.trede} van ${BEWEGING_TREDEN_MAX}).` : '');

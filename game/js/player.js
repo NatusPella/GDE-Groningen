@@ -51,6 +51,7 @@ import { buildingAt } from './tileplace.js';
 import { isMissieVoertuig } from './missievoertuig.js';
 import { bedienTrekker } from './voertuigbediening.js';
 import { roadUnder as roadUnderForHold } from './trafficlaw.js';
+import { getBewegingsBonus } from './bewegingsbonus.js';
 import { toggleHold, holdThrottle, limitHold } from './snelheidhouden.js'; // golf4-g1 (vracht 7, boerderij 1): snelheid vasthouden op 0
 import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // golf4-g1 (B9)
 import { seatedOf } from './occupants.js';
@@ -259,7 +260,7 @@ export class Player {
     // the movement; while attacking/aiming the body faces the camera instead
     // this.carrying: speed factor while hauling a side-job load (sidejobs.js)
     const stick = input.padAxis ? Math.hypot(input.padAxis[0], input.padAxis[1]) : 0;
-    const pace = input.isDown('shift') ? RUN_SPEED : stick > 0 && stick < STROLL_STICK ? STROLL_SPEED : WALK_SPEED;
+    const pace = input.isDown('shift') ? RUN_SPEED * getBewegingsBonus().loop : stick > 0 && stick < STROLL_STICK ? STROLL_SPEED : WALK_SPEED;
     // wading through a ditch or the shallow edge of open water
     // (waterlevels.js waterAt, the one water rule): slower, ankle to knee deep
     const wq = world && world.map && !this.water && this.z <= 0 ? waterAt(world.map, this.x, this.y) : null;
@@ -719,7 +720,7 @@ export class Player {
     const throttle = dir ? 1 : 0;
     const sprint = input.isDown('shift') && throttle > 0 && this.swimStamina > 0;
     if (input.isDown('shift') && throttle > 0 && this.swimStamina <= 0 && input.wasPressed && input.wasPressed('shift')) world.addMessage('Buiten adem: zwem even rustig door.', 2, { kind: 'tip' }); // (#435)
-    this.swimStamina = clamp(this.swimStamina + (sprint ? -dt / 6 : dt / 5), 0, 1);
+    this.swimStamina = clamp(this.swimStamina + (sprint ? -dt / 6 * getBewegingsBonus().adem : dt / 5), 0, 1); // #1641: vondsten geven adem
     const algae = world.algaeAt && world.algaeAt(this.x, this.y);
     if (algae) this.swimStamina = clamp(this.swimStamina - dt * 0.32, 0, 1);
     const speed = (sprint ? SWIM_SPRINT : SWIM_SPEED) * throttle * (algae ? ALGAE.speed : 1);
