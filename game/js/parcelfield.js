@@ -4,7 +4,7 @@
 // rekenen hetzelfde uit en zien hetzelfde zonder één bericht (Samen spelen). Gekochte percelen krijgen geen decor (dat bepaalt parcelambience3d.js).
 // De tekenlaag (instancing, afstandsgrenzen, plafonds) staat in parcelfield3d.js. Geen echte merken: alles is een algemene boerderijvorm.
 import { hash32, rngOf, toWorld } from './parcelambience.js';
-import { landStreek, profileOf } from './ruralarea.js';
+import { ruralAreaAt, profileOf } from './ruralarea.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -54,7 +54,7 @@ export function fenceOf(a, q) {
 }
 
 // ---- het veld van een perceel ----
-// d: het ontwerp (parcelambience.designParcel, evt. gefilterd); streek: de streek-id (ruralarea.landStreek van het midden van het perceel).
+// d: het ontwerp (parcelambience.designParcel, evt. gefilterd); streek: de streek-id (ruralarea.ruralAreaAt van het midden van het perceel).
 // blocked(x, y, margin): optioneel, zoals bij filterDesign: wat op een weg, water, spoor of huis valt komt er niet. Geeft null zonder kavels, anders:
 // { id, streek, ditches, fences, troughs, shelters, poles, wires, silos, barns, ricks, pumps, goats, lying, birds, excl }
 //  ditches: [{ x, y, len, ang }]            sloot in de strook tussen twee kavels (ang = d.a)
@@ -68,7 +68,7 @@ export function fenceOf(a, q) {
 //  excl: [[x, y, r]]                         plekken waar geen gewas groeit (erf, hooiberg)
 export function fieldDesign(d, streek, blocked = null) {
   if (!d || !d.plots || !d.plots.length) return null;
-  const st = streek || landStreek(d.plots[0].cx, d.plots[0].cy), P = profileOf(st);
+  const st = streek || ruralAreaAt(d.plots[0].cx, d.plots[0].cy), P = profileOf(st);
   const ok = (x, y, m = 3) => !blocked || !blocked(x, y, m);
   const out = { id: d.id, streek: st, ditches: [], fences: [], troughs: [], shelters: [], poles: [], wires: [], silos: [], barns: [], ricks: [], pumps: [], goats: [], lying: [], birds: [], excl: [] };
   const a = d.a;
@@ -181,7 +181,7 @@ export function fieldDesign(d, streek, blocked = null) {
 // Een speluur is 60 echte seconden (DAY_LENGTH_S / 24), dus bij een vliegsnelheid van 14 m/s trekt een V in een speluur 840 m. Alleen 's ochtends en aan
 // het eind van de middag, een celraster van 1200 m. -> [{ key, x, y, z, ang, n, phase }]
 export const SKY_CELL = 1200, SKY_SPEED = 14, SKY_SPAN = 2600, SKY_HOURS = 2.2;
-export function skyFlocks(view, tH, { streekOf = landStreek, radius = 1100 } = {}) {
+export function skyFlocks(view, tH, { streekOf = ruralAreaAt, radius = 1100 } = {}) {
   const hr = ((tH % 24) + 24) % 24;
   const win = hr >= 6.3 && hr <= 10 ? 0 : hr >= 16.5 && hr <= 21 ? 1 : -1;
   if (win < 0) return [];

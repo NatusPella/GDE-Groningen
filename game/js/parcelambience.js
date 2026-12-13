@@ -9,7 +9,7 @@
 import { GEWASSEN } from './boerderij.js';
 import { stadiumVan } from './farmstatus.js';
 import { streekAt } from './regioleven.js';
-import { landStreek, cropSetOf } from './ruralarea.js';
+import { ruralAreaAt, cropSetOf } from './ruralarea.js';
 
 export const MIN_HA = 2;               // vanaf deze grootte krijgt een perceel een ontwerp
 export const INSET_M = 8;              // de omtrek (bezit-vormen.json) is op ca. 8 m nauwkeurig: kavels blijven zo ver van de rand
@@ -208,7 +208,7 @@ function designWith(p, poly, INSET, MIN_PLOT) {
   raw.sort((m, n) => (n.u1 - n.u0) * (n.v1 - n.v0) - (m.u1 - m.u0) * (m.v1 - m.v0) || m.k - n.k || m.u0 - n.u0);
   const kept = raw.slice(0, MAX_PLOTS).sort((m, n) => m.k - n.k || m.u0 - n.u0);
   if (!kept.length) return null;
-  const crops = cropSetOf(landStreek(p.x, p.y));   // de gewassen van de streek (ruralarea.js)
+  const crops = cropSetOf(ruralAreaAt(p.x, p.y));   // de gewassen van de streek (ruralarea.js)
   const plots = kept.map((r, i) => {
     const Rp = rngOf(hash32(`amb|${p.id}|${i}`));
     const roll = Rp();

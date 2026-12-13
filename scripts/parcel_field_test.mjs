@@ -17,13 +17,13 @@ let fail = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
 
 // ---- de streek en de gewassen
-const at = (la, lo) => { const [x, y] = RD.wgsToWorld(la, lo); return LS.landStreek(x, y); };
+const at = (la, lo) => { const [x, y] = RD.wgsToWorld(la, lo); return LS.ruralAreaAt(x, y); };
 ok(at(53.15, 7.05) === 'oldambt', 'Winschoten ligt in het Oldambt');
 ok(at(53.12, 6.87) === 'veenkolonien', 'Veendam ligt in de Veenkoloniën');
 ok(at(53.44, 6.5) === 'waddenkust', 'de dijk bij de Waddenzee is Waddenkust');
 ok(at(53.02, 6.74) === 'hondsrug', 'Gieten ligt op de Hondsrug');
 ok(at(53.17, 6.4) === 'westerkwartier', 'Leek ligt in het Westerkwartier');
-ok(LS.landStreek(NaN, 0) === 'default', 'geen getal geeft default');
+ok(LS.ruralAreaAt(NaN, 0) === 'default', 'geen getal geeft default');
 for (const [s, set] of Object.entries(LS.CROP_SETS)) ok(set.length >= 3 && set.every((c) => A.LOOK[c]), `elk gewas in de rotatie van ${s} heeft een uiterlijk`);
 ok(!B.GEWAS_IDS.includes('koolzaad') && !B.GEWAS_IDS.includes('mais'), 'koolzaad en mais zijn alleen beeld, niet in de markt van de boerderij');
 ok(Object.keys(LS.FIELD_PROFILE).every((s) => Object.values(LS.FIELD_PROFILE[s]).every((v) => v >= 0 && v <= 1)), 'alle kansen liggen tussen 0 en 1');
@@ -95,7 +95,7 @@ ok(F.vFormation(7).length === 7 && F.gullsAround(0, 0, 10, 5, 'k').every((q) => 
 // ---- de tekenlaag met een nepscene
 const L = await import('../game/js/parcelfield3d.js');
 const finiteMesh = (m) => { const a = m.instanceMatrix.array; for (let i = 0; i < m.count * 16; i++) if (!Number.isFinite(a[i])) return false; return true; };
-for (const [name, fn] of Object.entries({ pole: L.poleGeometry, shelter: L.shelterGeometry, barn: L.barnGeometry, pump: L.windpumpGeometry, rotor: L.windpumpRotorGeometry, trough: L.troughGeometry, cow: L.lyingCowGeometry, sheep: L.lyingSheepGeometry, horse: L.lyingHorseGeometry, goat: () => L.goatGeometry(false), goatL: () => L.goatGeometry(true), goose: L.gooseGeometry, lapwing: L.lapwingGeometry, heron: L.heronGeometry, small: L.smallBirdGeometry, wing: () => L.wingGeometry() })) {
+for (const [name, fn] of Object.entries({ pole: L.poleGeometry, shelter: L.shelterGeometry, barn: L.barnGeometry, pump: L.pumpMillGeometry, rotor: L.pumpRotorGeometry, trough: L.troughGeometry, cow: L.lyingCowGeometry, sheep: L.lyingSheepGeometry, horse: L.lyingHorseGeometry, goat: () => L.goatGeometry(false), goatL: () => L.goatGeometry(true), goose: L.gooseGeometry, lapwing: L.lapwingGeometry, heron: L.heronGeometry, small: L.smallBirdGeometry, wing: () => L.wingGeometry() })) {
   const g2 = fn(), p = g2.attributes.position.array; g2.computeBoundingBox();
   ok(p.length > 0 && p.every(Number.isFinite), `geometrie ${name} is eindig`);
   if (['goose', 'lapwing', 'heron', 'small', 'goat', 'goatL', 'cow', 'sheep', 'horse'].includes(name)) ok(g2.boundingBox.max.y < 1.6 && g2.boundingBox.max.x - g2.boundingBox.min.x < 3, `dier ${name} heeft de maat van een dier`);

@@ -5,14 +5,14 @@ import { wgsToWorld } from './rdnew.js';
 import { streekAt } from './regioleven.js';
 
 // Landschapsstreken die regioleven.js niet kent. Het hart is een lijn van punten (lat, lon); wint van de gewone streek binnen `reach` meter.
-export const LANDSCHAP = [
+export const EXTRA_AREAS = [
   { id: 'waddenkust', name: 'Waddenkust', at: [[53.44, 6.30], [53.45, 6.50], [53.44, 6.70], [53.43, 6.85]], reach: 3800 },
   { id: 'hondsrug', name: 'Hondsrug', at: [[53.10, 6.70], [53.02, 6.74], [52.95, 6.80], [52.85, 6.88]], reach: 5500 },
 ];
-const centers = LANDSCHAP.map((s) => ({ ...s, pts: s.at.map(([la, lo]) => wgsToWorld(la, lo)) }));
+const centers = EXTRA_AREAS.map((s) => ({ ...s, pts: s.at.map(([la, lo]) => wgsToWorld(la, lo)) }));
 
 // -> de streek-id voor het landschap: een landschapsstreek als je er dichtbij bent, anders de streek van regioleven.js, anders 'default'.
-export function landStreek(x, y) {
+export function ruralAreaAt(x, y) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return 'default';
   let best = null, bd = Infinity;
   for (const c of centers) for (const [cx, cy] of c.pts) { const d = Math.hypot(cx - x, cy - y); if (d <= c.reach && d < bd) { bd = d; best = c.id; } }

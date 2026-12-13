@@ -50,7 +50,7 @@ export function barnGeometry() {      // kapschuur: een dak op palen met hooi er
   for (let i = 0; i < 5; i++) box(B, -6.4 + i * 2.1, 3.5, 0.4, 1.9, 0.5, 5.2, 0xb59c52);
   return done(B);
 }
-export function windpumpGeometry() {   // windpomp: roosterwerk van vier poten, platform en staartvin; het rad is een eigen mesh
+export function pumpMillGeometry() {   // windpomp: roosterwerk van vier poten, platform en staartvin; het rad is een eigen mesh
   const B = new GeoBuilder(), steel = 0x7c8288;
   for (const [x, z] of [[-0.7, -0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]]) B.geo(new THREE.CylinderGeometry(0.05, 0.1, 8.2, 4), new THREE.Matrix4().compose(new THREE.Vector3(x * 0.8, 4.1, z * 0.8), new THREE.Quaternion().setFromEuler(new THREE.Euler(-z * 0.04, 0, x * 0.04)), new THREE.Vector3(1, 1, 1)), steel);
   for (const y of [2.2, 4.6, 7.0]) box(B, 0, y, 0, 1.2, 0.07, 1.2, steel);
@@ -60,7 +60,7 @@ export function windpumpGeometry() {   // windpomp: roosterwerk van vier poten, 
   box(B, 0, 0.4, 0.8, 0.06, 0.06, 0.06, steel);
   return done(B);
 }
-export function windpumpRotorGeometry() {   // rad in het YZ-vlak, draait om x; 18 bladen
+export function pumpRotorGeometry() {   // rad in het YZ-vlak, draait om x; 18 bladen
   const B = new GeoBuilder();
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2;
@@ -187,8 +187,8 @@ export function createFieldLayer(env, parent) {
     silo: instanced(towerSiloGeometry(), mat, CAP.silo, true),
     barn: instanced(barnGeometry(), mat, CAP.barn, true),
     rick: instanced(barrackGeometry(), mat, CAP.rick, true),
-    pump: instanced(windpumpGeometry(), mat, CAP.pump, true),
-    rotor: instanced(windpumpRotorGeometry(), mat, CAP.pump),
+    pump: instanced(pumpMillGeometry(), mat, CAP.pump, true),
+    rotor: instanced(pumpRotorGeometry(), mat, CAP.pump),
     trough: instanced(troughGeometry(), mat, CAP.trough),
     cow: instanced(lyingCowGeometry(), mat, CAP.cow), sheep: instanced(lyingSheepGeometry(), mat, CAP.sheep), horse: instanced(lyingHorseGeometry(), mat, CAP.horse),
     goatS: instanced(goatGeometry(false), mat, CAP.goatS), goatL: instanced(goatGeometry(true), mat, CAP.goatL),

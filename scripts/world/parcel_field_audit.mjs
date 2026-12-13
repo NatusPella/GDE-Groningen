@@ -30,7 +30,7 @@ export function distribution(ix) {
   const res = { streek: {}, total: 0, designed: 0, msMax: 0 };
   for (const p of ix.all()) {
     if (p.ha < A.MIN_HA || p.kind === 'b') continue;
-    const st = LS.landStreek(p.x, p.y);
+    const st = LS.ruralAreaAt(p.x, p.y);
     const s = (res.streek[st] ||= { parcels: 0, ha: 0, designed: 0, crops: {}, plots: 0, ...Object.fromEntries(KEYS.map((k) => [k, 0])) });
     s.parcels++; s.ha += p.ha; res.total++;
     const poly = ix.shapeOf(p.id);
