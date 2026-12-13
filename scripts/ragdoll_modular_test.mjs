@@ -10,6 +10,14 @@ const R = await import('../game/js/ragdoll.js');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 P.setModularPlayerLooks(true);
 
+// Deterministisch (Actions is trager dan lokaal, #1350): de ragdoll kiest met Math.random en houdt een klok bij (performance.now) om verlaten
+// ragdolls uit de actieve set te halen. Vaste klok, die per scenario 5 s opschuift, en een vaste reeks: geen invloed van volgorde of snelheid.
+let seed = 12345;
+Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+let klok = 0;
+performance.now = () => klok;
+const knock = (...a) => { klok += 5000; return R.knockDown(...a); };
+
 let fails = 0, n = 0;
 const ok = (c, msg) => { n++; if (!c) { fails++; console.log('FAIL', msg); } };
 const v = new THREE.Vector3();
@@ -28,7 +36,7 @@ for (const female of [false, true]) for (const kind of ['hit', 'shot', 'blast'])
   m.updateMatrixWorld(true);
   const rest = LIMBS.map(([a, b]) => wp(m, a).distanceTo(wp(m, b)));
   const headBefore = wp(m, 'Head');
-  R.knockDown(actor, world, { kind, vx: 3.2 * Math.cos(actor.angle), vy: 3.2 * Math.sin(actor.angle), vz: kind === 'blast' ? 5 : 1.5, lieFor: 1.2 });
+  knock(actor, world, { kind, vx: 3.2 * Math.cos(actor.angle), vy: 3.2 * Math.sin(actor.angle), vz: kind === 'blast' ? 5 : 1.5, lieFor: 1.2 });
   let maxJump = 0, prev = headBefore.clone(), minHead = 9, driven = false, finishedAt = -1, sawLie = false;
   for (let f = 0; f < 60 * 14; f++) {
     world.time += 1 / 60;
@@ -70,7 +78,7 @@ for (const speed of [6, 14]) {
   for (let f = 0; f < 40; f++) P.animatePersonWalk(m, 0, 1 / 30);
   m.updateMatrixWorld(true);
   const rest = LIMBS.map(([a, b]) => wp(m, a).distanceTo(wp(m, b)));
-  R.knockDown(actor, world, { kind: 'hit', vx: speed * 0.5, vy: 0, vz: 2, lieFor: 1.2 });
+  knock(actor, world, { kind: 'hit', vx: speed * 0.5, vy: 0, vz: 2, lieFor: 1.2 });
   let inBox = 0, minLo = 9, maxHi = 0, frames = 0, badLen = 0, bad = 0;
   for (let f = 0; f < 60 * 8; f++) {
     world.time += 1 / 60; car.x += car.speed / 60;
