@@ -292,6 +292,11 @@ function injectStyles() {
       padding: 2px 8px; border-radius: 3px; background: ink(dark 0.7);
       font: 13px 'Arial Narrow', Arial, sans-serif; font-size: max(13px, var(--menu-min, 13px)); letter-spacing: 0.2px; color: ink(cream 0.7);
     }
+    .mv-padhint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; display: none; pointer-events: none; padding: 4px 12px; border-radius: 999px; background: ink(dark 0.8); color: ink(cream); font: 15px 'Arial Narrow', Arial, sans-serif; font-size: max(15px, var(--menu-min, 15px)); white-space: nowrap; }
+    html.pad-active .mapview-overlay.open .mv-padhint { display: block; }
+    .mv-padhint .pf { display: none; }
+    html[data-map-pad="focus"] .mv-padhint .pf { display: inline; }
+    html[data-map-pad="focus"] .mv-padhint .pp { display: none; }
     .mapview-tp {
       position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none;
       padding: 7px 16px 5px; border-radius: 999px; background: linear-gradient(180deg, ink(greenLight), ink(green)); color: ink(dark);
@@ -3523,6 +3528,7 @@ export function initMapView(world) {
     '<div class="mapview-zoom"><button type="button" class="m-bg" data-act="in" aria-label="Inzoomen">' + icoon('plus') + '</button><button type="button" class="m-bg" data-act="out" aria-label="Uitzoomen">' + icoon('min') + '</button><button type="button" class="m-bg" data-act="centre" aria-label="Naar jezelf">' + icoon('doel') + '</button><button type="button" class="m-bg" data-act="hulp" aria-label="Uitleg bij de kaart" title="Uitleg bij de kaart">' + icoon('vraag') + '</button></div>' +
     '<div class="mv-goal"><span class="m-eb">Je route</span><span class="mapview-route"></span><button type="button" class="m-bt" data-act="clear" hidden>Haal routepunt weg</button><button type="button" class="m-bt" data-act="avoid" aria-pressed="false" hidden>Snelwegen vermijden</button></div>' +
     '<div class="mapview-osm">© OpenStreetMap-bijdragers</div>' +
+    '<div class="mv-padhint" aria-hidden="true"><span class="pp">' + keyTextHtml('Stick: kaart schuiven · {TAB}: knoppen kiezen') + '</span><span class="pf">' + keyTextHtml('Stick: knoppen kiezen · {TAB} of {ESC}: terug naar de kaart') + '</span></div>' +
     '<div class="mapview-tp" hidden>Kies een plek: daar sta je meteen · ' + keyTextHtml('{ESC}') + ' stopt</div><div class="mapview-tooltip"></div><div class="mapview-card" hidden></div><div class="mv-naamkaart" hidden aria-live="polite"></div><aside class="mapview-legend" id="mv-legend" hidden></aside></div>';
   document.body.appendChild(overlay);
   initKaartUitleg(overlay);
