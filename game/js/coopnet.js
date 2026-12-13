@@ -43,6 +43,8 @@ import { maakMeedoen, opdrachtSleutel, standVan, begin as meedoenBegin, einde as
 import { stapVanMissie, geldigeStap, uitslagTekst } from './coopverhaal.js';
 import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds } from './savehook.js';
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId, BEZIG_NAAM } from './coopbezig.js';
+import { duelLokaal, brugVraagEvent, leesBrugVraag, brugVraagMag, kiesBrug } from './coopduel.js'; // de duels van Jelle bij een gast (golf2 p22b)
+import { getMovableBridges, requestOpening } from './movablebridges.js';
 import { WEER_EVERY, weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { loopbaanGast } from './loopbaanlive.js';
 import { farmWageHook } from './latehooks.js'; // het open loon van een gast op de akker van de gastheer (G11, boerderijwereld.js)
@@ -438,6 +440,7 @@ export function startHost(world, info, opts = {}) {
   world.coopHelpers = () => bijbaanHelpers(world); // waar de meespelers staan, voor ophalen en afgeven te voet
   world.coopBijbaanHelpers = (owner) => bijbaanHelpers(world, owner); // hetzelfde voor de eigen baan van een gast (#492)
   world.coopBijbaanStemmers = (owner) => bijbaanStemmers(world, owner); // G17: wie bij een meerkeuzebaan meestemt (J gezegd, verbonden)
+  world.coopHostBezig = (id) => hostBezig(world, id); // de host speelt zelf een duel van Jelle: de gasten zien hem bezig (postgame.js, golf2 p22b)
   world.coopVraag = (soort, tekst, naAkkoord, naNee) => stemStart(world, soort, tekst, naAkkoord, naNee); // een tijdsprong vraagt akkoord van alle anderen (#452)
   // #686: een verhaal-keuze is van de groep: de host opent de stemming en de gasten stemmen met hun cijfertoets
   // (paneel-bericht); de keuze van de meerderheid wint, gelijkspel beslist de stem van de opener.
@@ -567,6 +570,7 @@ export function startClient(world, transport, info, opts = {}) {
   };
   // de beloningen die al in zijn eigen save staan (#429): een bericht dat nog eens langskomt geeft nooit twee keer geld
   world.coopBoek = maakBoekhouding([...(world.coopBoek ? world.coopBoek.ids() : []), ...gastBoekIds()]);
+  world.coopBrugVraag = (brug) => gastBrugVraag(world, brug); // een gast in zijn eigen skûtsje vraagt de brug open (pg_skutsje.js, coopduel.js)
   world.coopBezitVraag = (g) => bezorgVraag(world, g); // je eigen voertuig bij de gastheer laten bezorgen (#449, ownedvehicles.js)
   return session;
 }
@@ -1288,7 +1292,7 @@ export function tickCoopNet(world, dt) {
     if (world.coopHeistDial) { m.mx = 0; m.my = 0; m.buttons = 0; }
     if (inp && inp.wasPressed && inp.wasPressed('y')) wielGebaar(world); // Y: om het stuur vragen (#291)
     if (inp && inp.wasPressed && inp.wasPressed('b') && !world.paused) bijGroepGebaar(world); // B: bij de groep komen (#429)
-    if ((world.coopScene && world.coopScene.filmpje) || world.paused || world.coopHeistDial) s.setInput(0, 0, 0, m.yaw); // de gastheer kijkt een filmpje, de gast zit zelf in een menu, de kaart of een winkel, of draait de kluis (#373, #438)
+    if ((world.coopScene && world.coopScene.filmpje) || world.paused || world.coopHeistDial || duelLokaal(world)) s.setInput(0, 0, 0, m.yaw); /* een duel van Jelle op zijn eigen scherm: zijn stuur is voor zijn eigen boot of brommer, zijn lichaam bij de host staat stil (coopduel.js) */ // de gastheer kijkt een filmpje, de gast zit zelf in een menu, de kaart of een winkel, of draait de kluis (#373, #438)
     else s.setInput(m.mx, m.my, m.buttons, m.yaw);
     s.tick(dt);
     n.lokaal += dt;
@@ -1463,6 +1467,7 @@ export function handleEvent(world, body, van = 0) {
       return gastSchade(world, Math.max(0, Math.min(max, body.n)), (b) => n.session && n.session.sendEvent && n.session.sendEvent(b));
     }
     case 'bezig': return !!n && n.role === 'host' && van >= 1 && bezigMelden(world, n, van, body.a); // een gast hengelt, bakt of speelt de beiaard: de anderen zien het (#429)
+    case 'brug': return !!n && n.role === 'host' && van >= 1 && brugHost(world, n, van, body); // een gast zeilt zijn eigen skûtsje en vraagt de brug open te gaan (coopduel.js)
     case 'bezigvan': { // van de host: een andere gast is bezig (of niet meer)
       const b = leesBezigVan(body); if (!n || n.role !== 'client' || !b) return false;
       zetBezig(world, b.slot, b.a); return true;
@@ -2161,6 +2166,25 @@ export function gastOverspuit(world) {
 export function gastOppak(world) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
   return n.session.sendEvent({ k: 'oppak' });
+}
+// Een gast in zijn eigen skûtsje (de sprint van Jelle, coopduel.js) vraagt de brug voor zich open te gaan: de brugcyclus is van de wereld, dus de host draait hem.
+// Per gast hoogstens eens per BRUG_MIN_S; alleen een brug vlak bij de gevraagde plek. Geeft true als er een brug werd gevraagd.
+function brugHost(world, n, slot, body) {
+  const q = leesBrugVraag(body); if (!q) return false;
+  if (!brugVraagMag(n.brugAt || (n.brugAt = {}), slot, now(world))) return false;
+  const b = kiesBrug(getMovableBridges(), q.x, q.y); if (!b) return false;
+  requestOpening(b, null, true, false);
+  return true;
+}
+export function gastBrugVraag(world, brug) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined || !brug) return false;
+  if (!brugVraagMag(n.brugVraagT || (n.brugVraagT = {}), 1, now(world))) return false; // ook bij de gast zelf niet elk beeld: hoogstens eens per BRUG_MIN_S
+  try { return !!n.session.sendEvent(brugVraagEvent(brug.x, brug.y)); } catch (e) { return false; }
+}
+// De host meldt zijn eigen duel ook aan de gasten (gelijkwaardig: elke speler is voor de anderen zichtbaar bezig), zoals een gast dat bij de host doet.
+export function hostBezig(world, id) {
+  const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return false;
+  return bezigMelden(world, n, 0, id || null);
 }
 // O van de gast in een bus van de host: de deuren (als hulpje of chauffeur), #444
 export function gastBus(world, a = 'deur') {

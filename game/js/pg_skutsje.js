@@ -105,6 +105,13 @@ const bridgeAsks = (state) => state === 'closed' || state === 'closing' || state
 export function bridgeInTime(voor, speed) {
   return !!voor && voor.w / Math.max(3, Math.abs(speed || 0)) <= openingLead() + 5;
 }
+// Samen spelen (golf2 p22b): een gast zeilt zijn eigen skûtsje op zijn eigen scherm, maar de brugcyclus is van de wereld. Hij vraagt de host
+// de brug te openen (coopnet.js, bericht 'brug'); de stand van de brug komt gewoon uit de snapshot van de host terug. Zonder sessie of als
+// host: de brug gaat zelf open voor de boot.
+function vraagBrug(w, b, boot) {
+  if (w && w.coopRole === 'client') return typeof w.coopBrugVraag === 'function' ? w.coopBrugVraag(b) : false;
+  return requestOpening(b, boot);
+}
 // The nearest movable bridge before the boat, or null. `w` is the distance to
 // the deck's edge along the water (see boatFrame), also when it lies behind.
 export function bridgeBefore(v, reach = BRIDGE_ASK_M) {
@@ -284,7 +291,7 @@ export const SKUTSJE = {
     const p = hoofdspeler(w);
     p.x = boat.x; p.y = boat.y;
     p.enterVehicle(boat, w);
-    const c = w.companion;
+    const c = w.coopRole === 'client' ? null : w.companion; // bij een gast is de metgezel het lichaam van de host: dat blijft bij de host
     if (c && c.state !== 'dead' && !c.inVehicle) { c.x = boat.x; c.y = boat.y; c.water = null; c.swimming = false; c.inVehicle = boat; boat.passenger = 'companion'; }
     w.noLookBack = true;
     ruimFinishBeeld();
@@ -320,7 +327,7 @@ export const SKUTSJE = {
     const voor = bridgeBefore(boat);
     if (voor) {
       if (bridgeAsks(voor.b.state) && bridgeInTime(voor, boat.speed)) {
-        requestOpening(voor.b, boat);
+        vraagBrug(w, voor.b, boat);
         if (d.go && brugSeinNodig(d.bruggen, voor.b, voor.b.state)) { stingen.push(w, 'stap'); haakFx(w, 'startsein_fluit'); } // het brugsein: de brug gaat open, wacht even
       }
       if (d.go && bridgeWaits(voor.b.state, voor.w) && run.t - (d.bridgeSaid || -99) > 8) {
@@ -454,7 +461,7 @@ function placeJelle(run, dt, wf) {
   const voor = want > 0 ? bridgeBefore(probe) : null;
   let hold = false;
   if (voor) {
-    if (bridgeAsks(voor.b.state) && bridgeInTime(voor, d.jspeed)) requestOpening(voor.b, v);
+    if (bridgeAsks(voor.b.state) && bridgeInTime(voor, d.jspeed)) vraagBrug(w, voor.b, v);
     hold = bridgeWaits(voor.b.state, voor.w);
     if (hold) want = 0;
   }
