@@ -1,7 +1,7 @@
 // De poort van een cutscene (game/js/cutsceneready.js, tileready.js, #1354): node scripts/cutsceneready_test.mjs
 // Een scène is niet klaar zolang een tegel of job op het shotpad openstaat, wordt zwart bij een voelbare wacht, en valt na de maximumtijd
 // terug (de film gaat door). Met een nepwereld: een eigen klok, een eigen frame-lus en tellers die we zelf leegmaken.
-import { ensureCutsceneReady, posesFromScene, gateCounts, START } from '../game/js/cutsceneready.js';
+import { ensureCutsceneReady, posesFromScene, gateCounts, gateChained, START } from '../game/js/cutsceneready.js';
 import { CUT, emptyCounts, shotRegions } from '../game/js/tileready.js';
 import { collectReady, legacyPending, toReadinessQuery } from '../game/js/readysensors.js';
 import { readiness } from '../game/js/cutscenewarm.js';
@@ -181,6 +181,16 @@ ok(!readiness(toReadinessQuery(c), true).ready && readiness(toReadinessQuery(c),
 ok(readiness(toReadinessQuery(collectReady({ far: () => 2 })), false).reason === 'verre laag' && readiness(toReadinessQuery(collectReady({ peopleMissing: () => 1 })), false).reason === 'bevolking', 'ook de snelle check kijkt naar verre laag en bevolking');
 ok(readiness(toReadinessQuery(collectReady({})), true).ready, 'lege bronnen: klaar');
 ok(collectReady({ buildings: () => { throw new Error('x'); }, roads: () => NaN }).total === 0, 'een gooiende of NaN-bron telt als 0');
+
+// #1522: een scène direct na een andere, op dezelfde plek, krijgt geen zwarte poort
+{
+  const A = [{ position: { x: 0, y: 0, z: 3 } }], B = [{ position: { x: 30, y: 10, z: 9 } }], FAR = [{ position: { x: 900, y: 0, z: 3 } }];
+  ok(gateChained(A, B, 0.2), 'een scène die direct volgt op dezelfde plek: geen poort');
+  ok(!gateChained(A, B, 5), 'na een pauze van seconden: wel de poort');
+  ok(!gateChained(A, FAR, 0.2), 'een scène ver weg: wel de poort');
+  ok(!gateChained(null, B, 0.2) && !gateChained(A, [], 0.2), 'zonder vorige scène of zonder standen: wel de poort');
+  ok(!gateChained(A, B, -Infinity) && !gateChained(A, B, NaN), 'een onbekende tijd telt niet als direct');
+}
 
 console.log(`${n - fails}/${n} controles in orde`);
 process.exit(fails ? 1 : 0);

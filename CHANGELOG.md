@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Openingscènes lopen door (#1522): een scène die binnen 2,5 seconde na een andere begint, op dezelfde plek (de drie delen van de opening, een scène direct na een scène), duikt niet meer naar zwart en krijgt geen wachtpoort ertussen, zodat het einde van het ene deel niet als een echt einde voelt. Samen spelen: de opening hoort bij wie het spel opende; gasten zien haar niet opnieuw.
 - Soep bij Beppe (#1524): in de scène staat geen tweede huisje meer naast het echte huis van Beppe; het echte huis is de achtergrond. Samen spelen: een filmscène hoort bij wie de stap speelt, de gasten zien het huis zoals het in de wereld staat.
 - Telefoonrecap bij een mijlpaal (#1363): na de hoofdstukkaart krijg je een kort appje van Tessa met wat net klaar was en wat er straks komt, nooit met een datum en nooit met een naam die je nog niet kent. Het komt niet tijdens een missie of film en gaat uit met Terugkeerscène in Instellingen. Samen spelen: lokaal per speler, uit je eigen verhaalvoortgang; niets over het net.
 - Padel met meer potjes (#1546): de wachttijd van de baan blokkeert een opdracht als "Speel 2 potjes" niet meer; potje 2 kan direct. Na potje 1 meldt het spel "Potje 1 van 2 gespeeld. Nog 1 te gaan", in het potje staat "Potje 2 van 2" en de navigatie wijst alleen naar een baan die kan. Buiten een opdracht zegt de baan hoe lang het nog duurt ("Baan bezet: nog 3:59") en wijst de navigatie naar een vrije baan. Samen spelen: voortgang en wachttijd per speler, lokaal.
