@@ -22,6 +22,7 @@ import {
 } from './tuningdraft.js';
 import { tuneId, tuneKind, partsKindOf, readState, readBuilds, installState, saveBuild, deleteBuild } from './tuningbind.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { sterrenVanLook, sterTekst, sterPlaatje } from './sterren.js'; // sterren op je auto
 import { rollenbankMet, rollenbankRijen } from './vehicle/rollenbank.js'; // Henks rollenbank: 0-100, top en remweg voor en na
 
 // De pimp-werkplaats (epic Autotuning, #1155): een DS3-paneel (zeefdruk) met links de keuzes per tabblad en rechts
@@ -234,7 +235,7 @@ function renderCard() {
   const q = quote(draft, installed, ctx);
   const chk = canInstall(draft, installed, ctx, world.money);
   root.querySelector('.tm-ctitle').textContent = summaryText(q);
-  root.querySelector('.tm-chips').innerHTML = (() => { const s = Math.round(showiness(draft) * 100); return s > 0 ? `<span class="ds-z-chip tm-flash" title="Hoe in het oog springend je uiterlijk is">Opvallend ${s}%</span>` : ''; })();
+  root.querySelector('.tm-chips').innerHTML = (() => { const s = Math.round(showiness(draft) * 100), st = sterrenVanLook(draft.look); return s > 0 ? `<span class="ds-z-chip tm-flash" title="Hoe in het oog springend je uiterlijk is: ${esc(sterTekst(st))}">Opvallend ${s}% <span class="tm-sterren" aria-label="${esc(sterTekst(st))}">${sterPlaatje(st)}</span></span>` : ''; })();
   root.querySelector('.tm-lines').innerHTML = q.lines.length ? q.lines.map((l) => `<div class="tm-line${l.locked ? ' locked' : ''}"><span class="nm">${esc(l.label)}</span><span class="v">${l.locked ? esc(l.locked) : l.price > 0 ? euro(l.price) : 'Gratis'}${l.deal ? ' <i class="tm-dealmark">korting</i>' : ''}</span></div>`).join('') : '<p class="tm-empty">Kies links iets. Je ziet het meteen op je voertuig; betalen doe je pas bij Installeren.</p>';
   const fx = changedEffectRows(installed.parts, draft.parts);
   root.querySelector('.tm-fx').innerHTML = fx.map((r) => `<div class="tm-stat"><span>${esc(r.label)}</span><small>${r.before} → ${r.after}${r.unit === '%' ? '%' : ''}</small><span class="tm-bar" aria-hidden="true"><b style="width:${Math.min(100, Math.max(0, Math.min(r.before, r.after) / 1.5))}%"></b><em class="${r.delta < 0 ? 'down' : ''}" style="left:${Math.min(100, Math.min(r.before, r.after) / 1.5)}%;width:${Math.min(100, Math.abs(r.delta) / 1.5)}%"></em></span></div>`).join('');
