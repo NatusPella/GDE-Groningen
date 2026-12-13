@@ -172,8 +172,6 @@ const BASE_DEFAULTS = {
   showSubtitles: true,
   // [sirene], [claxon]...: korte tekst bij belangrijke geluiden (soundcaptions.js)
   soundCaptions: false,
-  // Mono-geluid (monoaudio.js, #1617): links en rechts samen op beide luidsprekers; lokaal per speler. Een oud bestand zonder de sleutel valt op de standaard terug.
-  monoAudio: false,
   // schermnarratie (#802): statuswijzigingen (doel, gezondheid, politie, plaats) in een aria-live-regio
   screenNarration: false,
   // ondertitels op wit-op-zwart met een zwaardere letter ('normaal' | 'hoog'), kaart- en meldingstekst ('normaal' | 'groot' | 'extragroot') en geen schermflitsen (a11y.js)
