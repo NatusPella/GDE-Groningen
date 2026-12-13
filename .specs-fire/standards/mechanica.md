@@ -274,7 +274,7 @@ Nieuw geluid koppel je via de centrale tabel `game/js/sfx/sfxmap.js` (gebeurteni
 **Doel.** Levenslange prestaties per speler, en beeld dat zich aanpast.
 
 **Regels.** Prestaties staan in `gde-prestaties-v1` (`storagekeys.js:27`); tellers lopen via
-`recordStat` (`game/js/achievements.js:516`) en de gate (`:384`) zet ze stil bij een streek. De kwaliteitsladder
+`recordStat` (`game/js/achievements.js:580`) en de gate (`:500`) zet ze stil bij een streek. De kwaliteitsladder
 staat in één tabel: vier standen laag, middel, vlot en hoog (`game/js/qualityladder.js:20`), twee
 apparaatprofielen (Steam Deck en ingebouwde videokaart, `:34`) en per stand een budget (`:82`) dat
 `scripts/perf/ladder.mjs` op de echte videokaart toetst; `gfxprofile.js` bouwt zijn voorinstellingen

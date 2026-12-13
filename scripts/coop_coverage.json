@@ -2459,6 +2459,22 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "ochtendkaart",
+   "reden": "Ochtendkaart (#1623): pure regels voor een kaartje per speler uit de eigen kalender; niets bewaard of verstuurd (golf7-wens-6)."
+  },
+  {
+   "glob": "freighthud",
+   "reden": "Vracht-urgentie en etappes (#1630): pure functies voor de ritregel van de eigen speler; een bijrijder ziet de regel via de bestaande snapshot, niets bij de host (golf7-wens-6)."
+  },
+  {
+   "glob": "duikstatus",
+   "reden": "Duikstatus (#1637): pure meterdata en adem-waarschuwing op het eigen scherm; de adem van een gast zit niet in de snapshot en niets wordt verstuurd (golf7-wens-6)."
+  },
+  {
+   "glob": "avondoverzicht",
+   "reden": "Avondoverzicht (#1638): pure regels in het geheugen; elke speler bouwt zijn eigen overzicht uit de beloningskaarten die hij zelf zag; niets bewaard of verstuurd, geen hostrecht (golf7-wens-6)."
+  },
+  {
    "glob": "stappenklok",
    "reden": "Een lokale stappenklok in het geheugen (world.stappenklok) die speelseconden en pogingen per missie telt voor pacingmetingen; niets bewaard of verstuurd, per speler (golf7-wens-5, #1613)."
   },
