@@ -86,6 +86,8 @@ export function groupSpot(ev, rand = Math.random) {
 }
 // Hoeveel evenementsvoetgangers rond de speler mogen staan: de menigtedichtheid van het evenement.
 export const crowdPedCap = (ev) => Math.round(KINDS[ev.kind].crowd * 24);
+// Na afloop (geen evenement meer actief) is het publiek gewone voetgangers: geen anker, geen kringetje (golf5-h5, audit npc-verkeer 7).
+export const crowdReleased = (p, eventsNow) => !!p.eventCrowd && !(eventsNow && eventsNow.length);
 
 export const crowdCount = (ev) => Math.round(KINDS[ev.kind].crowd * MAX_CROWD);
 

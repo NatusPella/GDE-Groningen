@@ -117,7 +117,7 @@ export function budgetOccupants(items, budget = OCCUPANT_BUDGET) {
 // Wat gebeurt er met wie blijft zitten? ev: { kind, strength?, dist?, byPlayer? }
 // kind: 'theft' | 'crash' | 'shot' | 'fire' | 'honk' | 'wanted-near'
 // -> { driver: null | { act, delay }, passengers: [{ slot, act, delay }] }
-// act: 'stay' (blijft zitten), 'pulled' (uit de auto getrokken), 'exit' (stapt uit),
+// act: 'stay' (blijft zitten), 'gas' (een bestuurder in het verkeer geeft gas), 'pulled' (uit de auto getrokken), 'exit' (stapt uit),
 // 'flee' (stapt uit en rent weg), 'duck' (zakt weg achter het stuur, blijft zitten)
 export function reactSeated(occ, ev) {
   const res = { driver: null, passengers: [] };
@@ -135,6 +135,8 @@ export function reactSeated(occ, ev) {
     for (const p of occ.passengers) res.passengers.push({ slot: p.slot, act: 'stay', delay: 0 });
   } else if (ev.kind === 'shot') {
     if (occ.driver === 'waiting' && dist < 30) res.driver = { act: 'duck', delay: d('driver', 0.1) };
+    // golf5-h5: wie in het verkeer rijdt kiest, vast per auto, tussen gas geven en wegduiken en stilstaan (vehicle/shotreact.js)
+    else if (occ.driver === 'ai' && dist < 45) res.driver = { act: hash2(occ.key, 43) < 0.55 ? 'gas' : 'duck', delay: d('driver', 0.3) };
     for (const p of occ.passengers) if (dist < 30) res.passengers.push({ slot: p.slot, act: 'duck', delay: d(p.slot, 0.1) });
   } else if (ev.kind === 'honk') {
     if (occ.driver === 'waiting' && dist < 6) res.driver = { act: 'exit', delay: d('driver', 1) };
@@ -146,7 +148,7 @@ export function reactSeated(occ, ev) {
 // Hoe lang een stap uit de auto duurt, hangt van de rol: wie aan de straatkant zit, stapt als eerste uit.
 export function exitOrder(react) {
   const list = [];
-  if (react.driver && react.driver.act !== 'stay' && react.driver.act !== 'duck') list.push({ who: 'driver', ...react.driver });
+  if (react.driver && react.driver.act !== 'stay' && react.driver.act !== 'duck' && react.driver.act !== 'gas') list.push({ who: 'driver', ...react.driver });
   for (const p of react.passengers) if (p.act !== 'stay' && p.act !== 'duck') list.push({ who: p.slot, act: p.act, delay: p.delay });
   return list.sort((a, b) => a.delay - b.delay);
 }

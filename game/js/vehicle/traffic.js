@@ -12,6 +12,7 @@ import { roadPriority, junctionArm } from '../junctions.js';
 import { sirenYield, zebraSpeedLimit } from '../trafficyield.js';
 import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_DELAY, HORN_BACK_LEN, HORN_BACK_COOLDOWN } from '../hornreact.js';
 import { classify, reaction } from '../trafficreact.js';
+import { shotCruise } from './shotreact.js';
 import { bridgeSpeedLimit } from '../movablebridges.js';
 import { vehicleHooks } from '../vehiclehooks.js';
 import { hoofdspeler, elkeSpeler } from '../players.js';
@@ -1273,6 +1274,7 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
   // F3n: een eigen tempo zonder jacht (de colonne van M23): wel voorrang, lichten en het oplossen van een patstelling
   else if (opts && opts.cruise) cruise = opts.cruise;
+  cruise = shotCruise(v, world.time, cruise); // golf5-h5: een schot in de buurt (gas erop of even stilstaan, shotreact.js)
   cruise = Math.min(cruise, m.maxSpeed * (small ? 0.9 : 0.95));
 
   // (a bochtboog under the car now, or less than 2,5 s ago: buildPathInto sets _onArc)
