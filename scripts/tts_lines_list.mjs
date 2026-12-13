@@ -48,6 +48,8 @@ const CAST = {
   'Dokter Dijkstra': { voice: 'Sadachbia', who: 'nuchtere Groningse traumaarts en helikopterpiloot', pool: ['droog, zakelijk', 'streng, stiekem geamuseerd', 'nuchter, laconiek'] },
   Femke: { voice: 'Leda', who: 'energieke Groningse festivalmaker', pool: ['gehaast, enthousiast', 'opgelucht, vrolijk', 'verontwaardigd, snel'] },
   Harm: { voice: 'Alnilam', who: 'oude Groningse wegwerker, gemoedelijk', pool: ['gemoedelijk, trots', 'samenzweerderig, droog'] },
+  // de baas van de rondvaartbijbaan (was Schipper Geert; hernoemd in #1362 omdat Geert de kroegbaas is): dezelfde stem als zijn clips
+  'Schipper Lubbert': { voice: 'Algieba', who: 'oude Groningse schipper met rugpijn, bromstem', pool: ['groaning, apologetic'] },
   Geert: { voice: 'Zubenelgenubi', who: 'Groningse kroegbaas, joviaal', pool: ['joviaal, roddelend', 'droog, grinnikend'] },
   Hilly: { voice: 'Despina', who: 'Groningse vrouw op leeftijd, praat plat Gronings, nieuwsgierig', pool: ['kletserig, nieuwsgierig', 'stellig, wijzend'], accent: 'spoken in the Gronings dialect of Groningen, Netherlands' },
   'Oma Trijntje': { voice: 'Sulafat', who: 'oude Groningse oma, warm en stellig', pool: ['warm, ontroerd', 'stellig, liefdevol'] },
@@ -268,8 +270,12 @@ if (fs.existsSync(scriptFile)) {
       const lang = langOf(accent);
       const have = l.textOnly ? null : recorded(key);
       // a take in the other language is wrong even when its model is current: Tessa's old
-      // Gronings takes stayed "current" and kept playing (#924)
-      if (have?.fresh && have.lang === lang) continue;
+      // Gronings takes stayed "current" and kept playing (#924). Without a Gronings spoken text the job is
+      // voiced in standard Dutch (the fallback below), so a take in that language ('own', logged 'nl' by older
+      // runs) is the best there is: it is not a re-recording until the spoken text exists (#1388)
+      const fallback = lang === TTS_LANG && !(l.text in spoken);
+      const wantLang = fallback ? 'own' : lang;
+      if (have?.fresh && (have.lang === wantLang || (fallback && have.lang === 'nl'))) continue;
       if (!c) { waiting.cast.push(`${sp} (${l.text})`); wacht.push({ reason: 'stemkeuze', speaker: sp, text: l.text, scene: sc.id }); continue; }
       // Dialect fallback (29-11): when Gronings spoken text is missing, create job with standard Dutch (lang='own')
       // marked for later re-recording with proper Gronings. gemini_tts.py will mark it as dialect-nog-te-doen.

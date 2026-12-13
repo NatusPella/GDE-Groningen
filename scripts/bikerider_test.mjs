@@ -3,7 +3,7 @@
 //   node scripts/bikerider_test.mjs
 import './node3d.mjs';
 import assert from 'node:assert/strict';
-import { hasRider, requestRiderOff, takeRiderOff, meleeWeapon } from '../game/js/bikerider.js';
+import { hasRider, requestRiderOff, takeRiderOff, meleeWeapon, riderInjury } from '../game/js/bikerider.js';
 import { WEAPONS } from '../game/js/weapons.js';
 const { knockOffRiders } = await import('../game/js/pedestrians.js');
 const { updateCombat } = await import('../game/js/combat.js');
@@ -150,6 +150,27 @@ t('de aanrijding-tak blijft werken (een botsing zet de fietser nog steeds op str
   // of de botsing precies hard genoeg is hangt van de meetkunde af; als er niets gebeurde is dat
   // geen fout, maar dan moet de fiets nog heel zijn
   if (!b.riderOff) assert.equal(world.pedestrians.length, 0, 'geen worp zonder echte botsing');
+});
+
+// --- letsel naar snelheid (#944, ADR 0065) ---------------------------------------------------
+t('letsel groeit met de snelheid: schram, letsel, zwaar, dood; kinderen nooit bloed', () => {
+  const rij = [0, 1, 3, 6, 12].map((v) => riderInjury({ bikeSpeed: v, closing: 3, melee: true }));
+  assert.deepEqual(rij.map((r) => r.tier), ['schram', 'schram', 'letsel', 'zwaar', 'dood']);
+  for (let i = 1; i < rij.length; i++) assert.ok(rij[i].damage > rij[i - 1].damage && rij[i].lieFor >= rij[i - 1].lieFor, 'harder is erger');
+  assert.equal(rij[0].bloed, 0, 'een schram bloedt niet');
+  assert.ok(rij[2].bloed > 0 && rij[3].bloed >= rij[2].bloed, 'letsel bloedt');
+  assert.ok(rij[3].spray > 0 && rij[2].spray === 0, 'bloedspatten pas bij een zware val');
+  assert.ok(rij[3].hinkt > rij[2].hinkt && rij[0].hinkt === 0);
+  const kind = riderInjury({ bikeSpeed: 14, closing: 5, melee: true, isMinor: true });
+  assert.equal(kind.bloed, 0); assert.equal(kind.spray, 0);
+  assert.equal(riderInjury({ bikeSpeed: NaN, closing: undefined }).tier, 'schram', 'rommel in, schram uit');
+});
+t('een klap op een snelle fiets doet meer dan op een stilstaande: de snelheid van de fiets telt mee', () => {
+  const uit = (snelheid) => { const b = fiets({ speed: snelheid }); const world = wereld(b); requestRiderOff(b, 1, 0, meleeWeapon('fists')); knockOffRiders(world); return world.pedestrians[0]; };
+  const traag = uit(0), snel = uit(4);
+  assert.ok(snel.health < traag.health, 'meer schade bij tempo');
+  assert.ok(snel.ragdoll && traag.ragdoll);
+  assert.ok(snel.koUntil > traag.koUntil, 'ligt langer neer');
 });
 
 console.log(`bikerider_test: ${n}/${n} ok`);

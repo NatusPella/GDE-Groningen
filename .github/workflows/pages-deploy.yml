@@ -126,6 +126,12 @@ jobs:
           [ -d ~/.cache/gde-pages/opus ] && cp -a ~/.cache/gde-pages/opus/. web/.cache/opus/ || true
           [ -d ~/.cache/gde-pages/vendor-cache ] && cp -a ~/.cache/gde-pages/vendor-cache/. desktop/vendor-cache/ || true
 
+      # #1072 (ADR 0066): optionele bouwstap. esbuild verkleint elke module per bestand (geen bundel). Lukt de installatie niet,
+      # dan valt web/build.mjs terug op web/strip.mjs; de bouw faalt er niet om. Vastgezette versie, losse map (.tools, niet in git).
+      - name: esbuild (optioneel, vastgezette versie)
+        continue-on-error: true
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --prefix .tools esbuild@0.25.5
+
       - name: Webversie bouwen
         env:
           GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world

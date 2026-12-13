@@ -261,7 +261,7 @@ S.N5 = {
     { on: 'Dag Tammo. Dag Tessa', actor: 'aaltje', face: 'actor:tammo' },
     { on: 'Ik kan het best nog', actor: 'hindrik', anim: 'hips' },
     { on: 'En wie doet de koeien', actor: 'tessa', anim: 'shrug' },
-    { on: 'Dat regel ik bij de notaris', actor: 'aaltje', anim: 'point' },
+    { on: 'Dat regel ik met papieren', actor: 'aaltje', anim: 'point' },
     // Hindrik stapt achterin en zwaait
     { on: 'Pas goed op de bel', actor: 'hindrik', walk: [[8.4, -3.2], [10.2, -5.4]], speed: 0.9 },
     { on: 'Hij zwaait', actor: 'tessa', anim: 'wave' },

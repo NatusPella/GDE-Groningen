@@ -10,6 +10,7 @@
 // is er niet: status 'closed' (30-11: geen Binnenkort-zender; hij staat nergens in de lijst en is niet te kiezen), nooit in de rotatie. Een geheime zender is er pas als de speler hem heeft
 // gevonden (`unlock`): status 'hidden'. Alles is verzonnen: geen echte zenders, merken of personen.
 import { programmeAt, MIN_POOL } from './musicpick.js';
+import { FOOTBALL_AVAILABLE } from './footballmusic.js';
 
 // Stijl per nummer (bestandsnaam zonder .mp3). Bron: de stijlprompts in docs/verhaal/MUZIEK-LYRICS-21-11.md en docs/MUZIEK.md, de
 // act en de titel. Een nummer mag meer stijlen hebben; een nieuw nummer zonder regel hier hoort alleen bij G-Music.
@@ -181,6 +182,19 @@ export const CHANNELS = [
       '106,6, waar de klei trilt.',
     ],
   },
+  {
+    // Stadion FM (#1496): de voetbalmuziek als zender. Geen nummers uit het G-Music-manifest: de lus en de wedstrijdfasen komen uit
+    // game/audio/voetbal/ (footballmusic.js, de scenario-laag), en de radio schakelt er bij een wedstrijd vanzelf naartoe (footballradio.js).
+    id: 'stadion', name: 'Stadion FM', dj: 'Kapitein Koen', frequency: '88,8', sub: 'Opkomst, aftrap en clublied',
+    ident: 'Stadion FM: de aftrap is altijd nu.',
+    scenario: true, face: { icon: 'plaats', color: 'var(--ds-c-groen-tx)' },
+    pool: { scenario: 'voetbal' }, minPool: 1, minMinutes: 0,
+    programme: { id: 'stadion', every: 99, jingles: false, talk: ['dj'], music: 'gmusic' },
+    lines: [
+      'Stadion FM. Kapitein Koen op de zijlijn, het gras net gemaaid.',
+      'Een groet aan elke dorpsclub met een kantine en een kapotte krijtwagen.',
+    ],
+  },
 ];
 
 export const channelById = (id) => CHANNELS.find((c) => c.id === id) || null;
@@ -204,7 +218,7 @@ export function isUnlocked(channel, { found = [], dev = false } = {}) {
 // 'hidden' (geheim en nog niet gevonden: staat nergens in de lijst). `tracks`: de genormaliseerde manifestnummers.
 export function channelStatus(tracks, ctx = {}) {
   return CHANNELS.map((c) => {
-    const n = channelTracks(c, tracks).length;
+    const n = c.scenario ? FOOTBALL_AVAILABLE.length : channelTracks(c, tracks).length;   // een scenariozender (Stadion FM) telt zijn eigen bestanden
     const status = !isUnlocked(c, ctx) ? 'hidden' : n >= c.minPool ? 'open' : 'closed';
     return { id: c.id, name: c.name, sub: c.sub, dj: c.dj, tracks: n, status, ...(c.face ? { icon: c.face.icon, color: c.face.color } : {}) };
   });

@@ -1,0 +1,134 @@
+# Gedeelde beeldservice (#1300, #1301, #1505): een vaste lijst scenes (scripts/beeld/scenes.json) wordt in Electron onder Xvfb op een
+# Linux-runner tot screenshots gespeeld, met GDE_DEV=1 en een wegwerpprofiel. Uitvoer: artifact `beeld` (de png's, overzicht.html en
+# uitslag.json). Zo hoeft geen agent zelf een Electron te starten: `node scripts/beeld/run.mjs --ref=ci/<naam>` start de workflow,
+# wacht en downloadt de beelden naar de eigen .scr. Uitleg: docs/ACTIONS.md, sectie "Beeldservice".
+#
+# De wereld komt uit een eerdere bouw, nooit uit een live-opvraag: standaard het asset gde-world.tgz van de nieuwste release, of de
+# artifact gde-world van een world-build-run (invoer `wereld_run`, gaat voor) of van een andere release (`wereld_tag`).
+# Software-GL (geen GPU): de beelden zijn bedoeld om te zien wat er staat (plek, camera, HUD, menu), niet voor pixelvergelijking met
+# beelden van een echte GPU.
+name: beeld
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: 'Scene-ids uit scripts/beeld/scenes.json, komma-gescheiden; "alles" = alle'
+        required: false
+        default: 'alles'
+        type: string
+      wereld_run:
+        description: 'Run-ID van een world-build-run: neem daarvan de artifact gde-world (gaat voor op wereld_tag)'
+        required: false
+        default: ''
+        type: string
+      wereld_tag:
+        description: 'Release waarvan gde-world.tgz de wereld levert; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches: ['ci/**']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: beeld-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  beeld:
+    # alleen de eigenaar en wie via zijn push meeloopt (ci/**) start dit; een fork-PR heeft geen toegang tot de release-assets
+    if: github.repository == 'NatusPella/GDE-Groningen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SCENES: ${{ inputs.scenes || 'alles' }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+      WERELD_TAG: ${{ inputs.wereld_tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Xvfb en bibliotheken voor Electron
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+
+      - name: Scenes controleren
+        run: node scripts/beeld_test.mjs
+
+      - name: De wereld
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          if [ -n "$WERELD_RUN" ]; then
+            gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+            echo "wereld uit run $WERELD_RUN" > "$RUNNER_TEMP/wereld-bron.txt"
+          else
+            TAG="$WERELD_TAG"
+            [ -n "$TAG" ] || TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' --repo "$GITHUB_REPOSITORY")
+            gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+            echo "wereld uit release $TAG" > "$RUNNER_TEMP/wereld-bron.txt"
+          fi
+          cat "$RUNNER_TEMP/wereld-bron.txt"
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+          echo "GDE_PREBUILT_WORLD=$RUNNER_TEMP/gde-world/world" >> "$GITHUB_ENV"
+
+      # met scripts: Electron haalt zijn binary hier op
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci
+
+      - name: npm run stage
+        working-directory: desktop
+        run: npm run stage
+
+      - name: Scenes naar screenshots (Electron onder Xvfb)
+        working-directory: desktop
+        env:
+          GDE_DEV: '1'
+          CI: 'true'
+        run: |
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          mkdir -p "$GITHUB_WORKSPACE/beeld-uit"
+          set +e
+          # --no-sandbox staat standaard in scripts/lib/electronrunner.cjs; software-GL via Mesa onder Xvfb
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/beeld/run_scenes.mjs --out="$GITHUB_WORKSPACE/beeld-uit" --scenes="$SCENES" --game-dir="$GITHUB_WORKSPACE/desktop/build/game"
+          code=$?
+          set -e
+          echo "afsluitcode run_scenes: $code"
+          cp "$RUNNER_TEMP/wereld-bron.txt" "$GITHUB_WORKSPACE/beeld-uit/beelden/wereld-bron.txt" 2>/dev/null || true
+          {
+            echo '## Beeldservice'; echo
+            echo "Scenes: \`$SCENES\`, $(cat "$RUNNER_TEMP/wereld-bron.txt"), afsluitcode $code"; echo
+            echo 'De beelden en `overzicht.html` zitten in de artifact `beeld`.'; echo
+            echo '```'; tail -20 "$GITHUB_WORKSPACE/beeld-uit/run.log" 2>/dev/null; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beeld
+          path: beeld-uit/beelden/*
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beeld-logs
+          path: |
+            beeld-uit/run.log
+            beeld-uit/electron.log
+          if-no-files-found: ignore
+          retention-days: 7

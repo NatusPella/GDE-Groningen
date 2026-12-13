@@ -6,6 +6,13 @@
 
 <!-- Wat heb je gedraaid of gespeeld? Bijv. node scripts/save_migration_test.mjs, een stuk van het verhaal via ?dev. -->
 
+## Beelden (geen branch zonder bekeken beelden, #1304)
+
+<!-- Raakt dit iets wat de speler ziet? Plak hier screenshots of een videolink, of de link naar een beeldservice-run (node scripts/beeld/run.mjs). -->
+
+- [ ] Beelden gecontroleerd en screenshots, video of een beeldservice-run toegevoegd
+- [ ] Geen visuele wijzigingen (alleen docs, tests, logica zonder zichtbaar effect)
+
 ## Controle
 
 - [ ] `node --check` op gewijzigd JavaScript, en de tests uit CONTRIBUTING.md draaien

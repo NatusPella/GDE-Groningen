@@ -163,7 +163,7 @@ const CSS = `
 #trailer .tr-black.on { opacity: 1; transition: opacity 0.12s; }
 #trailer .tr-black.fade { opacity: 1; transition: opacity 0.4s; }
 #trailer .tr-black.dim { opacity: 0.55; transition: opacity 0.9s; }
-#trailer .tr-flash { inset: 0; background: #fff6e6; opacity: 0; display: none; }
+#trailer .tr-flash { inset: 0; background: var(--ds-c-creme); opacity: 0; display: none; }
 #trailer .tr-flash.go, #trailer .tr-flash.big { display: block; }
 #trailer .tr-flash.go { animation: tr-flash 0.28s ease-out; }
 #trailer .tr-flash.big { animation: tr-flash-big 0.5s ease-out; }

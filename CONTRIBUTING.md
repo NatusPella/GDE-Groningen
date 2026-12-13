@@ -62,6 +62,12 @@ Draai `node --check` op JavaScript dat je aanpast.
   een migratie toe in `game/js/savemigrate.js` en een fixture in
   `scripts/fixtures/saves/`. Nieuwe opslagsleutels komen in
   `game/js/storagekeys.js`.
+- **Geen branch zonder bekeken beelden** (#1304). Raakt je pull request iets
+  wat de speler ziet (`game/js`, `game/css`, modellen, de wereld), vink dan in
+  de beschrijving "Beelden gecontroleerd" aan en voeg beelden, een video of de
+  link naar een beeldservice-run toe (`node scripts/beeld/run.mjs`, zie
+  [docs/ACTIONS.md](docs/ACTIONS.md)); raakt hij niets zichtbaars, vink "Geen
+  visuele wijzigingen" aan. De check `pr-beelden` keurt dat bij elke PR.
 - **Nieuwe gesproken tekst** heeft een opname nodig; zeg in je pull request
   als die er nog niet is, dan regelen we dat.
 - **Kaartdata** komt uit OpenStreetMap (ODbL). Verbeter liever OSM zelf en

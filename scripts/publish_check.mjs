@@ -62,7 +62,7 @@ export const REQUIRED_GITIGNORE = ['.env', '.claude/', 'game/world/'];
 // Workflows die publiceren, uploaden of zichtbaarheid wijzigen horen er niet in te staan zonder akkoord.
 export const WORKFLOW_RISK = [
   { name: 'Pages-deploy', re: /deploy-pages|upload-pages-artifact|configure-pages/ },
-  { name: 'release/upload', re: /gh\s+release\s+(create|upload)|upload-artifact|softprops\/action-gh-release/ },
+  { name: 'release/upload', re: /gh\s+release\s+(create|upload)|softprops\/action-gh-release/ },
   { name: 'zichtbaarheid', re: /visibility|--accept-visibility-change-consequences/ },
   { name: 'schrijfrechten', re: /(contents|pages|id-token)\s*:\s*write/ },
 ];

@@ -90,8 +90,16 @@ function aandeelHtml(c, money, getClub) {
     const r = B.canBuy(c, c.club, div, x, money), prijs = B.priceOf(div, x, B.ownedCount(c.bezit));
     return askOr('koop', `${c.club}|${x}`, `${Math.round(x * 100)}% voor ${euro(prijs)}`, `${Math.round(x * 100)}% kopen voor ${euro(prijs)}?`, '', !r.ok);
   }).join(' ');
+  // de tribunes (#1113): een verbouwing van het stadionpand van je eigen club, vanaf 51% van de club
+  const mine = c.bezit.clubs[c.club], tribs = B.tribunesOf(mine);
+  const tribRows = B.TRIBUNES.map((t) => {
+    const staat = tribs.includes(t.id), r = staat ? null : B.canBuildTribune(c, c.club, t.id, money);
+    const wat = staat ? '<span class="vb-ja">✓ Gebouwd</span>' : askOr('tribune', t.id, `Bouw voor ${euro(B.tribunePrice(t.id))}`, `${esc(t.naam)} bouwen voor ${euro(B.tribunePrice(t.id))}?`, '', !r.ok);
+    return `<div class="vb-sponsor${staat ? ' vb-sponsor--aan' : ''}"><span><b>${esc(t.naam)}</b><small>${t.capaciteit} zitplaatsen${!staat && !r.ok ? ' · ' + esc(r.reason) : ''}</small></span><span class="vb-sponsor__bedrag">${euro(B.tribunePrice(t.id))}</span>${wat}</div>`;
+  }).join('');
+  const stadion = mine ? `${tussen('Stadion', `<small>plaats voor ${B.capacityOf(tribs)} toeschouwers</small>`)}${tribRows}<p class="vb-tip">Een tribune is een verbouwing van het stadionpand: hij vult de kassa per competitieronde, naar je aandeel. Dat kan vanaf 51% van de club. In Samen spelen heeft een stadion één eigenaar; wie het eerst claimt, bouwt.</p>` : '';
   return `<article>${tussen('Aandeel en dividend')}${tiles}<p class="vb-tip">Een aandeel keert na elke competitieronde een deel van de winst uit, meer als je club hoger staat. Je koopt nooit je spaargeld leeg: een kwart van je geld blijft over. Verkopen levert 75% op.</p>` +
-    `${rows || '<p class="vb-tip">Nog geen aandelen.</p>'}<div class="vb-acties" style="margin-top:var(--ds-s-3)">${buy || '<span class="vb-tip">Je bezit de hele club.</span>'}</div></article>`;
+    `${rows || '<p class="vb-tip">Nog geen aandelen.</p>'}<div class="vb-acties" style="margin-top:var(--ds-s-3)">${buy || '<span class="vb-tip">Je bezit de hele club.</span>'}</div>${stadion}</article>`;
 }
 
 // De sponsors van dit seizoen: elk aanbod met bedrag en doel; aangenomen rijen staan gemarkeerd.
@@ -185,6 +193,7 @@ export function clubAct(world, d) {
   const ask = (name) => { if (!ok) { cui.confirm = key(name, id); cui.msg = ''; return true; } cui.confirm = null; return false; };
   if (a === 'annuleer') cui.confirm = null;
   else if (a === 'koop') { if (!ask(a)) { const [club, share] = id.split('|'); const r = V.buyShare(world, club, Number(share)); cui.msg = r.ok ? `Aandeel gekocht voor ${euro(r.price)}.` : r.reason || 'Dat lukt nu niet.'; } }
+  else if (a === 'tribune') { if (!ask(a)) { const r = V.buildTribune(world, V.getCareer().club, id); cui.msg = r.ok ? `Tribune gebouwd: plaats voor ${r.capacity} toeschouwers.` : r.reason || 'Dat lukt nu niet.'; } }
   else if (a === 'kitvar') { V.replaceCareer(KIT.withKitChoice(V.getCareer(), { variant: id })); cui.msg = ''; }
   else if (a === 'kitnum') { const c = V.getCareer(), nu = KIT.kitChoice(c).number, n = Math.max(1, Math.min(99, nu + (Number(id) || 0))); V.replaceCareer(KIT.withKitChoice(c, { number: n })); }
   else if (a === 'verkoop') { if (!ask(a)) { const r = V.sellShare(world, id); cui.msg = r.ok ? `Aandeel verkocht voor ${euro(r.price)}.` : r.reason || 'Dat lukt nu niet.'; } }

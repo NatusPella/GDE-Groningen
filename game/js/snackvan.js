@@ -597,10 +597,11 @@ export const GOALS = [
 export const goalStatus = (S, ctx = {}) => GOALS.map((g) => ({ id: g.id, label: g.label, done: !!g.test(S, { day: Math.floor(finite(ctx.day, 0)) }) }));
 
 // De eindscore "Snackimperium" (0 tot 100): aandeel plekken t.o.v. Us Mem (60), wagens (15), eigen ketens (10), naam (10), het beste plekje (5).
-export function empireScore(S, day, { chains = 0 } = {}) {
+// Kroketkoning (#1378, S7): elke drie snackbars tellen als één keten erbij (hoogstens twee), binnen hetzelfde plafond van 10 punten voor ketens.
+export function empireScore(S, day, { chains = 0, bars = 0 } = {}) {
   const held = SP.heldIds(S.permits, day).length;
   const share = RV.shareOf(held, S.rival);
   const wagons = (S.own.spot ? 1 : 0) + S.fleet.filter((w) => w.spot).length;
-  const parts = { aandeel: Math.round(60 * share), wagens: Math.min(15, Math.round(wagons * 2.5)), ketens: Math.min(10, Math.round(clamp(chains, 0, 3) * 3.4)), naam: Math.round(S.rep / 10), plek: SP.permitHeld(S.permits, BEST_SPOT, day) ? 5 : 0 };
+  const parts = { aandeel: Math.round(60 * share), wagens: Math.min(15, Math.round(wagons * 2.5)), ketens: Math.min(10, Math.round(clamp(chains + Math.min(2, Math.floor(clamp(bars, 0, 99) / 3)), 0, 3) * 3.4)), naam: Math.round(S.rep / 10), plek: SP.permitHeld(S.permits, BEST_SPOT, day) ? 5 : 0 };
   return { score: clamp(Object.values(parts).reduce((a, b) => a + b, 0), 0, 100), share, held, wagons, parts, rival: S.rival.spots.length };
 }

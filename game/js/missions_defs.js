@@ -14,6 +14,7 @@
 import { KEI_ROUTE, KEI_CHECKPOINTS } from './keiroute.js';
 import { identityModel } from './vehicle_identity.js';
 import { findWalkPath } from './routing.js';
+import { KAART_M02 } from './uitlegkaarten.js'; // #989: uitleg met iconen
 
 // Fixed spots in and around the binnenstad, picked so every leg is a real
 // route on the road graph: car legs on the drivable network (the inner city
@@ -134,7 +135,7 @@ export function buildDefsVoorMuseum({ map, walk, drive }) {
       start: drive(235.26, 401.14),
       stages: [
         { kind: 'board', label: 'Stap in de auto met de pinautomaat', say: 'Instappen: de automaat ligt achterin, met mijn pas erin. Hij piept een beetje.' },
-        { kind: 'garage', stars: 1, target: { garage: true }, label: 'Naar Spuit & Klaar (automaat zit achterin)', say: 'Alarm! Eén ster. Rij een garage in: Spuit & Klaar spuit hem om en de pliesie is je kwijt.' },
+        { kind: 'garage', kaart: KAART_M02, stars: 1, target: { garage: true }, label: 'Naar Spuit & Klaar (automaat zit achterin)', say: 'Alarm! Eén ster. Rij een garage in: Spuit & Klaar spuit hem om en de pliesie is je kwijt.' },
         { kind: 'goto', target: { shop: 'pand' }, mode: 'vehicle', radius: 14, stop: 1.2, label: 'Breng de automaat naar Pand & Poen', say: 'Nieuwe kleur, nieuw leven. Door naar Pand & Poen, Sjabbe wacht achterom.' },
       ],
     },
