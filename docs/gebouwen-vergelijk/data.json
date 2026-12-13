@@ -1,0 +1,1193 @@
+{
+ "made": "2026-12-13",
+ "places": [
+  {
+   "name": "Binnenstad (Grote Markt)",
+   "lat": 53.2194,
+   "lon": 6.5665,
+   "r": 500,
+   "x": 99.52251884981524,
+   "y": 9.820402582059614,
+   "playtester": false,
+   "buildings": 2519,
+   "bagMatched": 2450,
+   "before": {
+    "n": 2450,
+    "off": 1509,
+    "share": 61.6,
+    "top": [
+     [
+      "woning>flat",
+      343
+     ],
+     [
+      "winkelpand>overig",
+      285
+     ],
+     [
+      "bijgebouw>overig",
+      256
+     ],
+     [
+      "woning>overig",
+      141
+     ],
+     [
+      "winkelpand>flat",
+      98
+     ]
+    ]
+   },
+   "after": {
+    "n": 2450,
+    "off": 396,
+    "share": 16.2,
+    "top": [
+     [
+      "flat>winkel",
+      79
+     ],
+     [
+      "woning>winkel",
+      65
+     ],
+     [
+      "winkelpand>flat",
+      50
+     ],
+     [
+      "kantoor>winkel",
+      45
+     ],
+     [
+      "winkelpand>woning",
+      26
+     ]
+    ]
+   },
+   "types": {
+    "terrace": 435,
+    "commercial": 59,
+    "apartments": 465,
+    "semidetached_house": 104,
+    "retail": 719,
+    "school": 26,
+    "detached": 194,
+    "civic": 26,
+    "university": 13,
+    "church": 7,
+    "public": 41,
+    "houseboat": 64,
+    "garage": 251,
+    "industrial": 56,
+    "yes": 9,
+    "house": 2,
+    "office": 6,
+    "hospital": 4,
+    "hotel": 30,
+    "roof": 2,
+    "construction": 6
+   },
+   "eras": {
+    "0": 69,
+    "1": 986,
+    "2": 913,
+    "3": 136,
+    "4": 231,
+    "5": 184
+   },
+   "monuments": 348
+  },
+  {
+   "name": "Helpman (jaren 30)",
+   "lat": 53.2085,
+   "lon": 6.556,
+   "r": 500,
+   "x": -582.0866485314909,
+   "y": 1234.1984336051391,
+   "playtester": false,
+   "buildings": 1409,
+   "bagMatched": 1406,
+   "before": {
+    "n": 1406,
+    "off": 943,
+    "share": 67.1,
+    "top": [
+     [
+      "bijgebouw>overig",
+      479
+     ],
+     [
+      "woning>flat",
+      391
+     ],
+     [
+      "woning>overig",
+      17
+     ],
+     [
+      "winkelpand>flat",
+      12
+     ],
+     [
+      "bijgebouw>industrie",
+      12
+     ]
+    ]
+   },
+   "after": {
+    "n": 1406,
+    "off": 38,
+    "share": 2.7,
+    "top": [
+     [
+      "bijgebouw>industrie",
+      12
+     ],
+     [
+      "woning>winkel",
+      8
+     ],
+     [
+      "winkelpand>flat",
+      5
+     ],
+     [
+      "kantoor>winkel",
+      4
+     ],
+     [
+      "bijgebouw>overig",
+      4
+     ]
+    ]
+   },
+   "types": {
+    "school": 4,
+    "terrace": 387,
+    "apartments": 268,
+    "detached": 45,
+    "retail": 20,
+    "semidetached_house": 57,
+    "commercial": 5,
+    "sports_centre": 2,
+    "office": 6,
+    "public": 3,
+    "civic": 4,
+    "industrial": 13,
+    "yes": 6,
+    "garage": 566,
+    "shed": 19,
+    "warehouse": 1,
+    "guardhouse": 1,
+    "construction": 2
+   },
+   "eras": {
+    "0": 3,
+    "1": 130,
+    "2": 617,
+    "3": 340,
+    "4": 72,
+    "5": 247
+   },
+   "monuments": 1
+  },
+  {
+   "name": "Noordwest-flatwijk (1955-75)",
+   "lat": 53.2276,
+   "lon": 6.5256,
+   "r": 600,
+   "x": -2646.613672049629,
+   "y": -858.7220110024791,
+   "playtester": false,
+   "buildings": 2754,
+   "bagMatched": 2751,
+   "before": {
+    "n": 2751,
+    "off": 724,
+    "share": 26.3,
+    "top": [
+     [
+      "bijgebouw>overig",
+      613
+     ],
+     [
+      "woning>overig",
+      49
+     ],
+     [
+      "woning>flat",
+      30
+     ],
+     [
+      "kantoor>winkel",
+      6
+     ],
+     [
+      "zorg>woning",
+      5
+     ]
+    ]
+   },
+   "after": {
+    "n": 2751,
+    "off": 98,
+    "share": 3.6,
+    "top": [
+     [
+      "woning>overig",
+      49
+     ],
+     [
+      "bijgebouw>overig",
+      27
+     ],
+     [
+      "kantoor>winkel",
+      6
+     ],
+     [
+      "zorg>woning",
+      5
+     ],
+     [
+      "bijgebouw>industrie",
+      4
+     ]
+    ]
+   },
+   "types": {
+    "apartments": 139,
+    "school": 4,
+    "yes": 2,
+    "semidetached_house": 92,
+    "detached": 26,
+    "terrace": 1360,
+    "garage": 586,
+    "sports_centre": 1,
+    "commercial": 9,
+    "hospital": 3,
+    "shed": 440,
+    "industrial": 4,
+    "public": 1,
+    "civic": 2,
+    "retail": 6,
+    "office": 1,
+    "church": 1,
+    "roof": 1,
+    "construction": 76
+   },
+   "eras": {
+    "0": 3,
+    "1": 2,
+    "2": 2,
+    "3": 433,
+    "4": 1463,
+    "5": 851
+   },
+   "monuments": 1
+  },
+  {
+   "name": "Zuid-flatwijk (1955-75)",
+   "lat": 53.1951,
+   "lon": 6.5694,
+   "r": 500,
+   "x": 337.5973695428693,
+   "y": 2710.7226322644856,
+   "playtester": false,
+   "buildings": 1604,
+   "bagMatched": 1570,
+   "before": {
+    "n": 1570,
+    "off": 364,
+    "share": 23.2,
+    "top": [
+     [
+      "bijgebouw>overig",
+      286
+     ],
+     [
+      "woning>flat",
+      24
+     ],
+     [
+      "bijgebouw>industrie",
+      12
+     ],
+     [
+      "publiek>overig",
+      7
+     ],
+     [
+      "kantoor>winkel",
+      5
+     ]
+    ]
+   },
+   "after": {
+    "n": 1570,
+    "off": 32,
+    "share": 2,
+    "top": [
+     [
+      "bijgebouw>industrie",
+      12
+     ],
+     [
+      "kantoor>winkel",
+      5
+     ],
+     [
+      "flat>overig",
+      3
+     ],
+     [
+      "woning>overig",
+      3
+     ],
+     [
+      "industrie>publiek",
+      1
+     ]
+    ]
+   },
+   "types": {
+    "civic": 6,
+    "houseboat": 10,
+    "garage": 576,
+    "sports_centre": 3,
+    "apartments": 247,
+    "commercial": 7,
+    "terrace": 555,
+    "shed": 116,
+    "industrial": 15,
+    "detached": 10,
+    "hospital": 1,
+    "retail": 9,
+    "school": 8,
+    "yes": 23,
+    "roof": 1,
+    "construction": 7,
+    "church": 1,
+    "semidetached_house": 9
+   },
+   "eras": {
+    "0": 34,
+    "2": 23,
+    "3": 725,
+    "4": 309,
+    "5": 513
+   },
+   "monuments": 0
+  },
+  {
+   "name": "Beijum (bloemkool)",
+   "lat": 53.237,
+   "lon": 6.607,
+   "r": 500,
+   "x": 2771.326686312328,
+   "y": -1993.7444955818355,
+   "playtester": false,
+   "buildings": 771,
+   "bagMatched": 769,
+   "before": {
+    "n": 769,
+    "off": 269,
+    "share": 35,
+    "top": [
+     [
+      "bijgebouw>overig",
+      251
+     ],
+     [
+      "kantoor>winkel",
+      7
+     ],
+     [
+      "onderwijs>overig",
+      3
+     ],
+     [
+      "publiek>overig",
+      2
+     ],
+     [
+      "kantoor>publiek",
+      1
+     ]
+    ]
+   },
+   "after": {
+    "n": 769,
+    "off": 13,
+    "share": 1.7,
+    "top": [
+     [
+      "kantoor>winkel",
+      7
+     ],
+     [
+      "kantoor>publiek",
+      1
+     ],
+     [
+      "overig>industrie",
+      1
+     ],
+     [
+      "woning>winkel",
+      1
+     ],
+     [
+      "flat>winkel",
+      1
+     ]
+    ]
+   },
+   "types": {
+    "school": 4,
+    "civic": 1,
+    "detached": 38,
+    "terrace": 275,
+    "semidetached_house": 32,
+    "industrial": 5,
+    "sports_centre": 1,
+    "apartments": 11,
+    "commercial": 9,
+    "shed": 94,
+    "garage": 294,
+    "yes": 3,
+    "office": 2,
+    "public": 1,
+    "farm_auxiliary": 1
+   },
+   "eras": {
+    "0": 2,
+    "4": 556,
+    "5": 213
+   },
+   "monuments": 0
+  },
+  {
+   "name": "Lewenborg (bloemkool)",
+   "lat": 53.21,
+   "lon": 6.638,
+   "r": 500,
+   "x": 4893.131898688618,
+   "y": 975.2644870756194,
+   "playtester": false,
+   "buildings": 224,
+   "bagMatched": 223,
+   "before": {
+    "n": 223,
+    "off": 112,
+    "share": 50.2,
+    "top": [
+     [
+      "bijgebouw>overig",
+      112
+     ]
+    ]
+   },
+   "after": {
+    "n": 223,
+    "off": 9,
+    "share": 4,
+    "top": [
+     [
+      "bijgebouw>overig",
+      9
+     ]
+    ]
+   },
+   "types": {
+    "detached": 48,
+    "semidetached_house": 39,
+    "terrace": 22,
+    "garage": 104,
+    "yes": 10,
+    "office": 1
+   },
+   "eras": {
+    "0": 1,
+    "2": 40,
+    "3": 20,
+    "4": 25,
+    "5": 138
+   },
+   "monuments": 0
+  },
+  {
+   "name": "Meerstad (Vinex)",
+   "lat": 53.228,
+   "lon": 6.633,
+   "r": 500,
+   "x": 4524.465304387297,
+   "y": -1021.9534481414594,
+   "playtester": false,
+   "buildings": 116,
+   "bagMatched": 115,
+   "before": {
+    "n": 115,
+    "off": 61,
+    "share": 53,
+    "top": [
+     [
+      "bijgebouw>overig",
+      59
+     ],
+     [
+      "woning>flat",
+      1
+     ],
+     [
+      "bijgebouw>woning",
+      1
+     ]
+    ]
+   },
+   "after": {
+    "n": 115,
+    "off": 1,
+    "share": 0.9,
+    "top": [
+     [
+      "bijgebouw>woning",
+      1
+     ]
+    ]
+   },
+   "types": {
+    "semidetached_house": 33,
+    "detached": 14,
+    "garage": 56,
+    "terrace": 7,
+    "farm_auxiliary": 3,
+    "yes": 1,
+    "static_caravan": 1,
+    "school": 1
+   },
+   "eras": {
+    "0": 1,
+    "2": 13,
+    "3": 63,
+    "4": 3,
+    "5": 36
+   },
+   "monuments": 0
+  },
+  {
+   "name": "Hoogkerk (dorp)",
+   "lat": 53.22,
+   "lon": 6.461,
+   "r": 500,
+   "x": -6947.8555083920655,
+   "y": 53.27444983634632,
+   "playtester": false,
+   "buildings": 17,
+   "bagMatched": 17,
+   "before": {
+    "n": 17,
+    "off": 10,
+    "share": 58.8,
+    "top": [
+     [
+      "bijgebouw>overig",
+      10
+     ]
+    ]
+   },
+   "after": {
+    "n": 17,
+    "off": 0,
+    "share": 0,
+    "top": []
+   },
+   "types": {
+    "detached": 6,
+    "farm_auxiliary": 3,
+    "garage": 7,
+    "industrial": 1
+   },
+   "eras": {
+    "1": 3,
+    "2": 9,
+    "3": 1,
+    "4": 3,
+    "5": 1
+   },
+   "monuments": 0
+  },
+  {
+   "name": "Zuidhorn (dorp)",
+   "lat": 53.247,
+   "lon": 6.402,
+   "r": 500,
+   "x": -10930.821632587002,
+   "y": -2894.217087258934,
+   "playtester": false,
+   "buildings": 1709,
+   "bagMatched": 1696,
+   "before": {
+    "n": 1696,
+    "off": 696,
+    "share": 41,
+    "top": [
+     [
+      "bijgebouw>overig",
+      638
+     ],
+     [
+      "zorg>overig",
+      8
+     ],
+     [
+      "winkelpand>woning",
+      7
+     ],
+     [
+      "winkelpand>overig",
+      7
+     ],
+     [
+      "zorg>woning",
+      6
+     ]
+    ]
+   },
+   "after": {
+    "n": 1696,
+    "off": 31,
+    "share": 1.8,
+    "top": [
+     [
+      "zorg>woning",
+      8
+     ],
+     [
+      "bijgebouw>overig",
+      8
+     ],
+     [
+      "kantoor>winkel",
+      6
+     ],
+     [
+      "kantoor>publiek",
+      2
+     ],
+     [
+      "winkelpand>woning",
+      2
+     ]
+    ]
+   },
+   "types": {
+    "detached": 262,
+    "civic": 3,
+    "industrial": 3,
+    "semidetached_house": 148,
+    "terrace": 584,
+    "hospital": 8,
+    "retail": 23,
+    "apartments": 8,
+    "garage": 630,
+    "yes": 12,
+    "public": 4,
+    "commercial": 7,
+    "church": 1,
+    "school": 1,
+    "service": 2,
+    "shed": 3,
+    "kindergarten": 1,
+    "roof": 7,
+    "construction": 2
+   },
+   "eras": {
+    "0": 13,
+    "1": 35,
+    "2": 207,
+    "3": 203,
+    "4": 903,
+    "5": 348
+   },
+   "monuments": 16
+  },
+  {
+   "name": "Winschoten (stad)",
+   "lat": 53.144,
+   "lon": 7.035,
+   "r": 500,
+   "x": 31581.12713730766,
+   "y": 7785.271344308043,
+   "playtester": false,
+   "buildings": 1887,
+   "bagMatched": 1872,
+   "before": {
+    "n": 1872,
+    "off": 971,
+    "share": 51.9,
+    "top": [
+     [
+      "bijgebouw>overig",
+      699
+     ],
+     [
+      "winkelpand>overig",
+      63
+     ],
+     [
+      "woning>flat",
+      47
+     ],
+     [
+      "woning>overig",
+      36
+     ],
+     [
+      "winkelpand>woning",
+      33
+     ]
+    ]
+   },
+   "after": {
+    "n": 1872,
+    "off": 59,
+    "share": 3.2,
+    "top": [
+     [
+      "kantoor>winkel",
+      11
+     ],
+     [
+      "flat>winkel",
+      9
+     ],
+     [
+      "woning>winkel",
+      8
+     ],
+     [
+      "zorg>woning",
+      7
+     ],
+     [
+      "winkelpand>woning",
+      6
+     ]
+    ]
+   },
+   "types": {
+    "hospital": 6,
+    "apartments": 63,
+    "church": 5,
+    "retail": 175,
+    "detached": 301,
+    "semidetached_house": 203,
+    "terrace": 287,
+    "garage": 767,
+    "public": 15,
+    "civic": 8,
+    "commercial": 15,
+    "school": 6,
+    "office": 4,
+    "yes": 23,
+    "industrial": 3,
+    "shed": 1,
+    "hotel": 1,
+    "sports_centre": 1,
+    "construction": 2,
+    "pavilion": 1
+   },
+   "eras": {
+    "0": 15,
+    "1": 70,
+    "2": 869,
+    "3": 259,
+    "4": 287,
+    "5": 387
+   },
+   "monuments": 30
+  },
+  {
+   "name": "Veendam (stad)",
+   "lat": 53.107,
+   "lon": 6.878,
+   "r": 500,
+   "x": 21162.784440661373,
+   "y": 12131.020710943849,
+   "playtester": false,
+   "buildings": 1536,
+   "bagMatched": 1521,
+   "before": {
+    "n": 1521,
+    "off": 761,
+    "share": 50,
+    "top": [
+     [
+      "bijgebouw>overig",
+      591
+     ],
+     [
+      "winkelpand>overig",
+      41
+     ],
+     [
+      "woning>flat",
+      30
+     ],
+     [
+      "woning>overig",
+      21
+     ],
+     [
+      "winkelpand>woning",
+      19
+     ]
+    ]
+   },
+   "after": {
+    "n": 1521,
+    "off": 51,
+    "share": 3.4,
+    "top": [
+     [
+      "kantoor>winkel",
+      10
+     ],
+     [
+      "bijgebouw>overig",
+      9
+     ],
+     [
+      "winkelpand>woning",
+      8
+     ],
+     [
+      "zorg>woning",
+      6
+     ],
+     [
+      "winkelpand>flat",
+      6
+     ]
+    ]
+   },
+   "types": {
+    "church": 1,
+    "apartments": 41,
+    "detached": 288,
+    "commercial": 18,
+    "terrace": 269,
+    "retail": 97,
+    "industrial": 5,
+    "semidetached_house": 189,
+    "garage": 588,
+    "hospital": 4,
+    "yes": 22,
+    "civic": 6,
+    "office": 1,
+    "school": 3,
+    "public": 3,
+    "construction": 1
+   },
+   "eras": {
+    "0": 15,
+    "1": 98,
+    "2": 563,
+    "3": 160,
+    "4": 444,
+    "5": 256
+   },
+   "monuments": 21
+  },
+  {
+   "name": "Delfzijl (haven)",
+   "lat": 53.33,
+   "lon": 6.92,
+   "r": 600,
+   "x": 23446.93709167774,
+   "y": -12741.65625024517,
+   "playtester": false,
+   "buildings": 2303,
+   "bagMatched": 2287,
+   "before": {
+    "n": 2287,
+    "off": 1136,
+    "share": 49.7,
+    "top": [
+     [
+      "bijgebouw>overig",
+      946
+     ],
+     [
+      "woning>overig",
+      51
+     ],
+     [
+      "winkelpand>overig",
+      40
+     ],
+     [
+      "publiek>overig",
+      19
+     ],
+     [
+      "woning>flat",
+      18
+     ]
+    ]
+   },
+   "after": {
+    "n": 2287,
+    "off": 106,
+    "share": 4.6,
+    "top": [
+     [
+      "bijgebouw>overig",
+      32
+     ],
+     [
+      "woning>overig",
+      26
+     ],
+     [
+      "woning>winkel",
+      12
+     ],
+     [
+      "kantoor>winkel",
+      10
+     ],
+     [
+      "kantoor>publiek",
+      4
+     ]
+    ]
+   },
+   "types": {
+    "apartments": 50,
+    "sports_centre": 2,
+    "church": 3,
+    "industrial": 8,
+    "commercial": 15,
+    "semidetached_house": 332,
+    "terrace": 366,
+    "detached": 326,
+    "garage": 962,
+    "shed": 36,
+    "yes": 18,
+    "public": 14,
+    "retail": 98,
+    "school": 3,
+    "civic": 6,
+    "hotel": 3,
+    "hospital": 5,
+    "office": 1,
+    "roof": 1,
+    "houseboat": 3,
+    "construction": 51
+   },
+   "eras": {
+    "0": 16,
+    "1": 5,
+    "2": 581,
+    "3": 585,
+    "4": 236,
+    "5": 880
+   },
+   "monuments": 6
+  },
+  {
+   "name": "Appingedam (oud)",
+   "lat": 53.32,
+   "lon": 6.858,
+   "r": 400,
+   "x": 19339.55494397608,
+   "y": -11542.689046135521,
+   "playtester": false,
+   "buildings": 1466,
+   "bagMatched": 1346,
+   "before": {
+    "n": 1346,
+    "off": 716,
+    "share": 53.2,
+    "top": [
+     [
+      "bijgebouw>overig",
+      559
+     ],
+     [
+      "woning>flat",
+      44
+     ],
+     [
+      "winkelpand>woning",
+      28
+     ],
+     [
+      "winkelpand>overig",
+      26
+     ],
+     [
+      "woning>winkel",
+      12
+     ]
+    ]
+   },
+   "after": {
+    "n": 1346,
+    "off": 40,
+    "share": 3,
+    "top": [
+     [
+      "woning>winkel",
+      11
+     ],
+     [
+      "bijgebouw>overig",
+      6
+     ],
+     [
+      "zorg>woning",
+      4
+     ],
+     [
+      "winkelpand>woning",
+      3
+     ],
+     [
+      "kantoor>winkel",
+      3
+     ]
+    ]
+   },
+   "types": {
+    "church": 2,
+    "detached": 144,
+    "apartments": 34,
+    "garage": 563,
+    "semidetached_house": 249,
+    "retail": 99,
+    "terrace": 257,
+    "public": 7,
+    "hotel": 2,
+    "yes": 70,
+    "civic": 2,
+    "industrial": 4,
+    "office": 2,
+    "commercial": 4,
+    "hospital": 1,
+    "shed": 20,
+    "house": 4,
+    "roof": 1,
+    "construction": 1
+   },
+   "eras": {
+    "0": 120,
+    "1": 51,
+    "2": 440,
+    "3": 127,
+    "4": 326,
+    "5": 402
+   },
+   "monuments": 45
+  },
+  {
+   "name": "Warffum (platteland)",
+   "lat": 53.392,
+   "lon": 6.561,
+   "r": 600,
+   "x": -581.0571207271423,
+   "y": -19191.579783578054,
+   "playtester": false,
+   "buildings": 1443,
+   "bagMatched": 1422,
+   "before": {
+    "n": 1422,
+    "off": 594,
+    "share": 41.8,
+    "top": [
+     [
+      "bijgebouw>overig",
+      541
+     ],
+     [
+      "publiek>overig",
+      20
+     ],
+     [
+      "woning>overig",
+      12
+     ],
+     [
+      "winkelpand>woning",
+      6
+     ],
+     [
+      "onderwijs>overig",
+      2
+     ]
+    ]
+   },
+   "after": {
+    "n": 1422,
+    "off": 25,
+    "share": 1.8,
+    "top": [
+     [
+      "bijgebouw>overig",
+      8
+     ],
+     [
+      "woning>overig",
+      5
+     ],
+     [
+      "woning>winkel",
+      3
+     ],
+     [
+      "kantoor>winkel",
+      2
+     ],
+     [
+      "publiek>woning",
+      2
+     ]
+    ]
+   },
+   "types": {
+    "school": 4,
+    "apartments": 1,
+    "detached": 390,
+    "hospital": 2,
+    "sports_centre": 1,
+    "civic": 7,
+    "church": 1,
+    "retail": 14,
+    "terrace": 211,
+    "yes": 23,
+    "garage": 565,
+    "semidetached_house": 185,
+    "commercial": 2,
+    "shed": 12,
+    "industrial": 4,
+    "public": 13,
+    "greenhouse": 1,
+    "roof": 1,
+    "static_caravan": 1,
+    "construction": 5
+   },
+   "eras": {
+    "0": 21,
+    "1": 79,
+    "2": 267,
+    "3": 205,
+    "4": 337,
+    "5": 534
+   },
+   "monuments": 25
+  }
+ ]
+}

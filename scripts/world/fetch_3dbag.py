@@ -344,7 +344,7 @@ def extract_tile(zpath, tmpdir=None):
 PROV_OUT = os.path.join(ROOT, "data", "world", "3dbag_province.json.gz")
 PROV_SRC = os.path.join(ROOT, "data", "cache", "province", "province.json.gz")
 BUFFER_M = 3000
-PROV_COLS = ["id", "x", "y", "a", "hmax", "h50", "hg", "roof"]
+PROV_COLS = ["id", "x", "y", "a", "hmax", "h50", "hg", "roof", "lv", "year"]
 
 
 def province_ring():
@@ -407,7 +407,8 @@ def compact(r, roofs):
     if roof and roof not in roofs:
         roofs.append(roof)
     return [int(r["id"]), round(r["c"][0], 1), round(r["c"][1], 1), round(r["a"], 1), round(r["hmax"], 1),
-            round(r["h50"], 1) if "h50" in r else None, round(r["hg"], 1), roofs.index(roof) if roof else None]
+            round(r["h50"], 1) if "h50" in r else None, round(r["hg"], 1), roofs.index(roof) if roof else None,
+            int(r["lv"]) if r.get("lv") else None, int(r["year"]) if r.get("year") else None]
 
 
 def run_province(a):
@@ -499,7 +500,7 @@ def merge_province(ex_dir, tiles, rings, version):
             roof = d["roofs"][r[7]] if r[7] is not None else None
             if roof and roof not in roofs:
                 roofs.append(roof)
-            rows.append(r[:7] + [roofs.index(roof) if roof else None])
+            rows.append(r[:7] + [roofs.index(roof) if roof else None] + (list(r[8:10]) if len(r) >= 10 else [None, None]))
     rows.sort(key=lambda r: r[0])
     os.makedirs(os.path.dirname(PROV_OUT), exist_ok=True)
     with gzip.GzipFile(PROV_OUT, "wb", compresslevel=9, mtime=0) as f:

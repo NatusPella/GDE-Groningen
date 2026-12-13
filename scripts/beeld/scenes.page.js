@@ -223,6 +223,38 @@ async function bsMain() {
         camOp(d, { cam: s.cam || [5, -6, 2], kijk: [0, 0, 1.5], fov: s.fov || 60 });
         await acties(s.acties);
         await wacht(5);
+      } else if (s.soort === 'winkelfp') {
+        // #1076: eerste persoon op `afstand` m van een winkelpui, kijkend naar de gevel met de ramen. Zoekt een kijkrichting waarop de lijn naar de
+        // deur vrij is van gebouwen (de plek volgt uit de gebouwdata, zoals bij de deurscenes) en zet de camerahoek (world.camYaw) op de deur.
+        const lijst = SH.getShopsForRender ? SH.getShopsForRender() : [];
+        const BH = await import('/js/buildinghit.js');
+        const FP = await import('/js/firstperson.js');
+        let gekozen = null;
+        for (let i = (s.winkel || 0); i < lijst.length && !gekozen; i++) {
+          const w = lijst[i];
+          const e = SH.shopEntryOf ? SH.shopEntryOf(w) : null;
+          const d = { x: (e && e.door && e.door.x) || w.x, y: (e && e.door && e.door.y) || w.y };
+          placePlayer(d.x, d.y);
+          await rustig();
+          for (let k = 0; k < 72 && !gekozen; k++) {
+            const a = (k / 72) * Math.PI * 2, D = s.afstand || 6;
+            const px = d.x + Math.cos(a) * D, py = d.y + Math.sin(a) * D;
+            let vrij = !BH.insideBuilding(world.map, px, py);
+            for (let t = 1.8; vrij && t < D; t += 1.5) vrij = !BH.insideBuilding(world.map, d.x + Math.cos(a) * t, d.y + Math.sin(a) * t);
+            if (vrij) gekozen = { d, a, px, py, w };
+          }
+        }
+        if (!gekozen) throw new Error('geen vrije kijklijn naar een winkelpui op ' + (s.afstand || 6) + ' m');
+        extra.winkel = gekozen.w.id || gekozen.w.name || gekozen.w.kind || null;
+        FP.setFirstPerson(world, true);
+        placePlayer(gekozen.px, gekozen.py);
+        const yaw = Math.atan2(gekozen.d.y - gekozen.py, gekozen.d.x - gekozen.px);
+        player.angle = yaw; world.camYaw = yaw;
+        hud(!!s.hud);
+        await rustig();
+        player.angle = yaw; world.camYaw = yaw;
+        await acties(s.acties);
+        await wacht(5);
       } else if (s.soort === 'menu') {
         const d = plek(s.plek);
         placePlayer(d.x, d.y);

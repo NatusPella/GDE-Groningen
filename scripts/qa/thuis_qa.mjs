@@ -1,7 +1,7 @@
 // Thuis in beeld en in beweging (#1335, #1343): één Electron (wegwerpprofiel) draait thuis_<page>.page.js (garage: loop en rij de
 // privégarage in en uit; flat: de gevel en het interieur). Via de veilige runner (scripts/lib/electronrunner.cjs: slot, --no-sandbox,
 // profiel en TEMP in de uitvoermap, alleen het eigen kind stoppen).
-//   node scripts/qa/thuis_qa.mjs --out=<map binnen de worktree> [--page=garage|flat|poort] [--settle=9000] [--size=1920x1080] [--game-dir=<stage>]
+//   node scripts/qa/thuis_qa.mjs --out=<map binnen de worktree> [--page=garage|flat|poort|hal|fp] [--timeout=<min>] [--settle=9000] [--size=1920x1080] [--game-dir=<stage>]
 // Uitvoer: <out>/shots-*.png, thuis_<page>.json, run.log, electron.log.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +24,7 @@ const args = ['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--w
   `--smoke-test=${path.join(out, 'shots.png')}`, `--perf-script=${script}`];
 const env = R.electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir, extra: { GDE_NO_THROTTLE: '1' } });
 try {
-  const r = await R.runElectron({ electron: R.findElectron(ROOT), args, cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, out, log, slot: { label: 'thuis-qa', maxOthers: 1 }, timeoutMin: 4 });
+  const r = await R.runElectron({ electron: R.findElectron(ROOT), args, cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, out, log, slot: { label: 'thuis-qa', maxOthers: 1 }, timeoutMin: Number(arg('timeout', 4)) });
   R.removeProfile(dirs.profile);
   if (r.perfScript) fs.writeFileSync(path.join(out, `thuis_${page}.json`), r.perfScript);
   log(`pagina: ${r.perfScript ? r.perfScript.slice(0, 4000) : 'geen [perf-script]-resultaat'}; exit ${r.code}`);

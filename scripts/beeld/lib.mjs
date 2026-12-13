@@ -1,6 +1,6 @@
 // Pure hulpfuncties van de beeldservice (scripts/beeld/run_scenes.mjs, run.mjs en de workflow beeld.yml); getest door scripts/beeld_test.mjs.
 
-export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'cutscene', 'benchmark', 'figuren', 'regiescene', 'boot'];
+export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'cutscene', 'benchmark', 'figuren', 'regiescene', 'boot', 'winkelfp'];
 const FORMAAT_RE = /^\d{3,4}x\d{3,4}$/;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const isPlek = (p) => p === 'thuis' || p === 'scene' || (p && typeof p === 'object' && (typeof p.landmark === 'string' || (Number.isFinite(p.x) && Number.isFinite(p.y))));
@@ -24,7 +24,7 @@ export function validateScenes(cfg) {
     ids.add(s.id);
     if (!SOORTEN.includes(s.soort)) fouten.push(`${w}: soort moet een van ${SOORTEN.join(', ')} zijn`);
     if (typeof s.titel !== 'string' || !s.titel) fouten.push(`${w}: titel ontbreekt`);
-    if (s.soort !== 'winkel' && s.soort !== 'boot' && !isPlek(s.plek)) fouten.push(`${w}: plek moet 'thuis', {landmark} of {x,y} zijn`);
+    if (s.soort !== 'winkel' && s.soort !== 'boot' && s.soort !== 'winkelfp' && !isPlek(s.plek)) fouten.push(`${w}: plek moet 'thuis', {landmark} of {x,y} zijn`);
     if (s.formaat !== undefined && !FORMAAT_RE.test(s.formaat)) fouten.push(`${w}: formaat moet BxH zijn, bv. 1920x1080 of 3840x2160`);
     if (s.cam !== undefined && !isVec(s.cam)) fouten.push(`${w}: cam moet [dx,dy,dz] zijn`);
     if (s.kijk !== undefined && !isVec(s.kijk)) fouten.push(`${w}: kijk moet [dx,dy,dz] zijn`);

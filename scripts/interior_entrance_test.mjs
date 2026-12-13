@@ -2,6 +2,8 @@
 // kijkt naar de straat en niets overlapt. Plus de voetafdruk van de House of Groningen (homefootprint.js): flat en garage overlappen niet.
 // Draai: node scripts/interior_entrance_test.mjs     (de echte wereld: node scripts/interior_entrance_audit.mjs --strict)
 import * as EC from '../game/js/entrancecheck.js';
+import { edgeNearSpot, distToEdge } from '../game/js/facadefront.js';
+import { setShopSpots, spotsFrom, placePointFor, clearShopSpots } from '../game/js/shopspots.js';
 import { HOME_TOWER, HOME_PLINTH, overlapArea, reshapeHomeTowerRow } from '../game/js/homefootprint.js';
 
 let bad = 0, n = 0;
@@ -17,6 +19,8 @@ void ring;
 ok(codes(EC.checkEntrance(base(), {})) === '', 'een gezonde ingang geeft niets');
 ok(codes(EC.checkEntrance({ ...base(), marker: { x: 5, y: -EC.MARKER_DOOR_MAX - 1 } }, {})) === 'marker-ver', 'een plek ver van de deur wordt gemeld');
 ok(codes(EC.checkEntrance({ ...base(), marker: { x: 5, y: -EC.MARKER_DOOR_MAX + 0.5 } }, {})) === '', 'net binnen de grens is goed');
+ok(codes(EC.checkEntrance({ ...base(), t: { x: 1, y: 0 }, marker: { x: 5.5, y: 5 } }, {})) === '', 'een plek diep in het eigen pand telt alleen langs de gevel');
+ok(codes(EC.checkEntrance({ ...base(), t: { x: 1, y: 0 }, marker: { x: 5 + EC.MARKER_DOOR_MAX + 1, y: 5 } }, {})) === 'marker-ver', 'een plek ver langs de gevel blijft een bevinding');
 ok(codes(EC.checkEntrance({ ...base(), n: { x: 0, y: 1 } }, {})) === 'deur-binnenwaarts', 'een normaal naar binnen wordt gemeld');
 ok(codes(EC.checkEntrance(base(), { blocked: (x, y) => (y < -0.5 ? 'een ander pand' : null) })) === 'voorkant-geblokkeerd', 'een pand voor de deur wordt gemeld');
 ok(codes(EC.checkEntrance(base(), { blocked: () => null })) === '', 'een vrije voorkant is goed');
@@ -33,6 +37,24 @@ ok(by.get('a').length === 1 && by.get('b').length === 1 && by.get('c').length ==
 // props in de deurzone
 ok(codes(EC.checkEntrance(base(), { props: [{ x: 5.2, y: -1, r: 0.3, kind: 'bin' }] })) === 'prop-in-deurzone', 'een prop op de looplijn wordt gemeld');
 ok(codes(EC.checkEntrance(base(), { props: [{ x: 8, y: -1, r: 0.3, kind: 'bin' }] })) === '', 'een prop opzij is goed');
+
+// de deur bij de plek (#1554): de gevel het dichtst bij de winkel of het café, op een gevel die naar een straat kijkt
+const E = (ax, ay, tx, ty, nx, ny, len) => ({ ax, ay, tx, ty, nx, ny, len });
+const south = E(0, 0, 1, 0, 0, -1, 40), north = E(40, 12, -1, 0, 0, 1, 40), west = E(0, 12, 0, -1, -1, 0, 12);
+const streetMap = (roads) => ({ roadsNear: () => roads, buildingsNear: () => [] });
+const roadSouth = { cat: 'normal', type: 'residential', pts: [[-50, -10], [90, -10]] }; // een straat vóór de zuidgevel
+const roadNorth = { cat: 'normal', type: 'residential', pts: [[-50, 22], [90, 22]] };
+ok(distToEdge(south, 10, 5) === 5, 'afstand tot een gevel');
+ok(edgeNearSpot(streetMap([roadSouth]), null, [south, north], south, { x: 20, y: 3 }) === south, 'een plek vlak bij de huidige gevel laat de deur staan');
+ok(edgeNearSpot(streetMap([roadSouth, roadNorth]), null, [south, north], south, { x: 20, y: 11 }) === north, 'een plek bij de andere straatgevel zet de deur daar');
+ok(edgeNearSpot(streetMap([roadSouth]), null, [south, north], south, { x: 20, y: 11 }) === south, 'de deur blijft op de straatgevel als de plek diep in het pand ligt en de andere gevel geen straat ziet');
+ok(edgeNearSpot(streetMap([]), null, [south, north], south, { x: 20, y: 11 }) === north, 'zonder straat in zicht volgt de deur de plek');
+ok(edgeNearSpot(streetMap([]), null, [south, north], south, null) === south, 'zonder plek verandert er niets');
+clearShopSpots();
+setShopSpots(spotsFrom([{ x: 5, y: 5, kind: 'bakery' }, { x: 100, y: 100, kind: 'cafe', name: 'x' }]));
+ok(placePointFor([[0, 0], [10, 0], [10, 10], [0, 10]]) && placePointFor([[0, 0], [10, 0], [10, 10], [0, 10]]).x === 5, 'een winkel in het pand is de plek van de deur');
+ok(placePointFor([[200, 200], [210, 200], [210, 210], [200, 210]]) === null, 'zonder plek in of vlak bij het pand is er geen plek');
+clearShopSpots();
 
 // de House of Groningen: de OSM-rij (toren plus plint) overlapt de garage, na de reshape niet meer, en twee keer reshapen verandert niets
 const osm = { pts: [...HOME_PLINTH.slice(0, 2), ...HOME_TOWER.slice(1, 4), ...HOME_PLINTH.slice(2)].map((p) => [...p]), h: 23 };

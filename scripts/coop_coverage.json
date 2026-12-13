@@ -301,9 +301,9 @@
     "flatnav"
    ],
    "eigenaar": "speler",
-   "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast die aansluit komt naast de host (buiten), nooit in een woning waar de groep niet is; een gast die boven in de flat staat, zet de band niet in het torengebouw.",
+   "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast laadt en sluit aan zoals iedere speler: in zijn eigen woning of op zijn laatste plek (eigen opslag, 13-12, elke speler gelijk); een gast die boven in de flat staat, zet de band niet in het torengebouw.",
    "beloning": "Geen: een plek verandert geen voortgang, geld of einde.",
-   "wegval": "Niets te herstellen: de plek is lokaal. Hostwissel verplaatst niemand; later aansluiten komt naast de host. Een save die buiten stond blijft buiten.",
+   "wegval": "Niets te herstellen: de plek is lokaal. Hostwissel verplaatst niemand; later aansluiten houdt de eigen plek van de speler. Een save die buiten stond blijft buiten.",
    "test": [
     "scripts/spawnbinnen_test.mjs",
     "scripts/interior_coop_test.mjs",
@@ -2196,7 +2196,8 @@
    "groep": "Wereld",
    "modules": [
     "startwoning",
-    "startwoningui"
+    "startwoningui",
+    "woonpalet"
    ],
    "eigenaar": "speler",
    "gast": "Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.",
@@ -2217,6 +2218,10 @@
   {
    "glob": "shoreitems",
    "reden": "Oeveritems voor de shoreBatcher (scene3d.js): alleen tekenwerk van het waterbeeld, geen spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "buildingtype",
+   "reden": "Gebouwsoort en gevelstijl uit BAG-data bij het bouwen van de wereld (#1504): pure regels op vaste data zonder spelstaat, opslag of netwerk; host en gast bouwen dezelfde wereld uit dezelfde tegels."
   },
   {
    "glob": "castoutfits",

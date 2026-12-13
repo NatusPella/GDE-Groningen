@@ -2,7 +2,7 @@
 // binnengaan-bordje en de deur-cue), de afstand tot de plek van de zaak, de voorkant van de deur, de kant van de straat, overlap met
 // andere deuren en props in de deurzone. De regels staan in game/js/entrancecheck.js (zelfde getallen als de test).
 //   node scripts/interior_entrance_audit.mjs [--world=<map met index-provincie.json>] [--sample=15] [--tiles=<max>] [--json] [--strict]
-//                                            [--max-marker=8] [--rapport=<bestand.md>]
+//                                            [--max-marker=8] [--rapport=<bestand.md>] [--all]
 // Alle panden met een winkel of voorziening erin worden volledig gemeten; de rest steekproefsgewijs (elk N-de pand). --strict: afsluitcode 1
 // als er een bevinding van de harde soorten is (marker-ver, voorkant-geblokkeerd, deur-binnenwaarts, overlap). Zonder game/world: SKIP.
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ const MAX_TILES = Number(arg('tiles', 1e9));
 
 await import('./node3d.mjs');
 const { loadTiles, mapOf, judge } = await import('./world/prop_conflict_audit.mjs');
-const { buildBuildingMesh } = await import('../game/js/models3d_buildings.js');
+const { buildBuildingMesh, setBuildingMap } = await import('../game/js/models3d_buildings.js');
 const { planInterior } = await import('../game/js/interiorrules.js');
 const { makeSpotIndex, spotFor } = await import('../game/js/interiorspots.js');
 const { pointInPolygon, distToRing } = await import('../game/js/shopbind.js');
@@ -29,6 +29,7 @@ const Fac = await import('../game/js/facilities.js');
 const { setShopSpots, spotsFrom } = await import('../game/js/shopspots.js');
 const G = await import('../game/js/gdt.js');
 const EC = await import('../game/js/entrancecheck.js');
+const { isStreet } = await import('../game/js/facadefront.js');
 const MAXM = Number(arg('max-marker', EC.MARKER_DOOR_MAX));
 
 const index = JSON.parse(fs.readFileSync(path.join(WORLD, 'index-provincie.json'), 'utf8'));
@@ -47,10 +48,11 @@ let cnt = 0, pand = 0;
 for (let i = 0; i < keys.length; i += 8) {
   const tiles = loadTiles(WORLD, index, keys.slice(i, i + 8));
   const map = mapOf(tiles), J = judge(map);
+  setBuildingMap(map); // as in the game (scene3d.js): the door goes on the street side, not on the longest wall
   const roadDist = (x, y) => {
     let best = Infinity;
     for (const r of map.roadsNear(x, y, 60)) {
-      if (r.cat === 'foot' || r.bridge) continue;
+      if (r.bridge || !isStreet(r)) continue; // the same streets a door may face as in the game (facadefront.js), not a lane, track or path
       for (let k = 0; k < r.pts.length - 1; k++) {
         const [ax, ay] = r.pts[k], [bx, by] = r.pts[k + 1];
         const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9;
@@ -87,7 +89,7 @@ for (let i = 0; i < keys.length; i += 8) {
       for (const [x, y] of ring) deep = Math.max(deep, -((x - fr.ox) * fr.nx + (y - fr.oy) * fr.ny));
       const e = {
         id: `${b.gid}${spot && spot.name ? ' (' + spot.name + ')' : ''}`, kind: p.kind, gid: b.gid,
-        door: { x: fr.ox, y: fr.oy }, n: { x: fr.nx, y: fr.ny },
+        door: { x: fr.ox, y: fr.oy }, n: { x: fr.nx, y: fr.ny }, t: { x: fr.tx, y: fr.ty },
         marker: spot ? { x: spot.x, y: spot.y } : null,
         own: (x, y) => pointInPolygon(x, y, ring),
         back: { x: fr.ox - fr.nx * (deep + 6), y: fr.oy - fr.ny * (deep + 6) },
@@ -126,7 +128,7 @@ else {
   const L = [];
   L.push(`${res.ingangen} ingangen gemeten (${res.panden} panden gezien; alle panden met een zaak erin, de rest 1 op ${SAMPLE}); ${res.seconden} s`);
   L.push(`bevindingen: ${res.bevindingen} ` + Object.entries(res.perCode).map(([k, v]) => `${k} ${v}`).join(', '));
-  for (const [code, list] of Object.entries(byCode)) { L.push(`\n## ${code} (${list.length})`); for (const f of list.slice(0, 15)) L.push(`- ${f.id} [${f.kind}] op ${f.at.join(',')}: ${f.text}`); }
+  for (const [code, list] of Object.entries(byCode)) { L.push(`\n## ${code} (${list.length})`); for (const f of list.slice(0, process.argv.includes('--all') ? 1e9 : 15)) L.push(`- ${f.id} [${f.kind}] op ${f.at.join(',')}: ${f.text}`); }
   console.log(L.join('\n'));
   if (arg('rapport')) fs.writeFileSync(arg('rapport'), L.join('\n') + '\n');
 }
