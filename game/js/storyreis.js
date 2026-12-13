@@ -14,7 +14,7 @@ import { wgsToWorld } from './rdnew.js';
 // Een doel aan het water (steiger, haven, sluis, veer, oever): de boot meert niet op het punt zelf, dus iets ruimer (SCENE_TRIGGER_WATER_R).
 export const SCENE_TRIGGER_R = 25;
 export const SCENE_TRIGGER_WATER_R = 60;
-const AAN_HET_WATER = /steiger|haven|sluis|veer|pont|oever|reddingspost|meer/i;
+const AAN_HET_WATER = /steiger|haven|sluis|veer|pont|oever|reddingspost|meer\b/i;
 export const sceneTriggerR = (st) => {
   const g = (st && st.goal) || {};
   const r = g.r || 300;

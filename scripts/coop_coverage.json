@@ -2134,6 +2134,14 @@
    "reden": "Oeveritems voor de shoreBatcher (scene3d.js): alleen tekenwerk van het waterbeeld, geen spelstaat, opslag of netwerk."
   },
   {
+   "glob": "castoutfits",
+   "reden": "Kleding van de verhaalcast, afgeleid uit het personageblad (#1366): pure regels op vaste data zonder spelstaat, opslag of netwerk; elke speler leidt dezelfde outfit lokaal af uit hetzelfde blad."
+  },
+  {
+   "glob": "zitcam",
+   "reden": "Camera van wie zit (#1400): pure rekenhulp, lokaal per speler zonder bericht; wat een ander ziet verandert er niet door."
+  },
+  {
    "glob": "entrancecheck",
    "reden": "Ingangsregels voor de audit en de test (#1554): pure rekenhulp zonder spelstaat, opslag of netwerk; het spel draait hem niet."
   },

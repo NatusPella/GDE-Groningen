@@ -273,12 +273,14 @@ kenner.
 
 ## Actions-minuten en platformbijlagen
 
-De repo is privé op het Free-plan: **2000 gratis Actions-minuten per maand** (Linux 1×,
-Windows 2×, macOS 10×). Die zijn deze maand op. Daardoor hebben **v0.60.1 tot en met v0.60.7**
+**Stand 13-12: opgelost.** De repo is publiek en de standaard runners zijn gratis; de limiet is nu het aantal
+gelijktijdige jobs (20, waarvan 5 macOS), zie [ACTIONS.md](ACTIONS.md) "Limieten en beleid". Wat hieronder
+volgt is de situatie van november, toen de repo nog privé was: **2000 gratis Actions-minuten per maand** (Linux 1×,
+Windows 2×, macOS 10×) waren op. Daardoor hebben **v0.60.1 tot en met v0.60.7**
 alleen de lokaal gebouwde Windows-exe, `gde-world.tgz` en `SHA256SUMS.txt`; de platformbijlagen
 (macOS-dmg, Linux-AppImage/tar, Android-APK) staan nog op **v0.60.0**.
 
-**Wat de eigenaar doet:** wachten op de maandelijkse reset, of extra minuten bijkopen. Daarna
+**Wat de eigenaar deed (historie):** wachten op de maandelijkse reset, of extra minuten bijkopen. Daarna
 `node scripts/release_builds.mjs` voor de nieuwste tag (bijvoorbeeld
 `node scripts/release_builds.mjs v0.60.7`) om de platformbijlagen alsnog te maken, of een
 release met `--only`-keuze. Windows bouwt lokaal altijd door met `desktop/release.sh`; een

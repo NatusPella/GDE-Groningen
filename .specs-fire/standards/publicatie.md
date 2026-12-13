@@ -59,8 +59,8 @@ De tag is `v<versie in desktop/package.json>`, of meegegeven (`v0.38.1`).
 Opties: `--only`, `--arm64`, `--notes-only`, `--droog` en `--ref <branch>`
 (`scripts/release_builds.mjs:5-14`). Het script start per build
 `gh workflow run <workflow> -f tag=<tag>` (`dispatch`, `:184`), wacht tot de run klaar is
-(`wait`, `:199`), start een geannuleerde run één keer opnieuw (`:221`), rekent de gratis minuten
-uit (`billable`, `:97`) en zet een beheerd blok installatieregels onderaan de
+(`wait`, `:199`), start een geannuleerde run één keer opnieuw (`:221`), rekent de gebruikte minuten
+uit (`billable`, `:97`; alleen informatief, de repo is publiek) en zet een beheerd blok installatieregels onderaan de
 notities (`applyBlock`, `:84`). Alleen bijlagen die er echt staan komen erin
 (`notesFor`, `:43`).
 
@@ -122,8 +122,10 @@ anders meet dan de lichte fase. Sinds #482 draait hij ook `undef_check` en
 Wat hij niet kent: de zware en de Electron-fase, dode-code-bewaking en het rapport
 met trend. Die draait de coördinator lokaal.
 
-**CI draait** `.github/workflows/test.yml` bij `pull_request` en met de hand
-(niet bij elke push), op Linux en Windows: `npm ci --ignore-scripts`,
+**CI draait** `.github/workflows/test.yml` (beleid: alleen op `main`, `ci/integratie`,
+`ci/release-proef` en `ci/zware-audits`, bij fork-PR's en met de hand; niet op elke
+squadbranch, vanwege de limiet van 20 gelijktijdige jobs, zie docs/ACTIONS.md
+"Limieten en beleid"), op Linux en Windows: `npm ci --ignore-scripts`,
 `npm run stage` en `node scripts/run_tests.mjs`, plus drie Python-tests in
 `scripts/world/`. De checkout haalt de volle geschiedenis op (`fetch-depth: 0`),
 zodat de geheimenscan over alle commits echt iets ziet (#593); die stap draait met

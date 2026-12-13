@@ -84,7 +84,8 @@ t('de scènes bestaan, zijn kort en laten de bijfiguren zichzelf noemen', () => 
   assert.ok(sp('D1').has('Dries') && sp('D1').has('Mevrouw Wassink'), 'D1: Dries en mevrouw Wassink');
   assert.ok(sp('D2').has('Annemarie') && !sp('D2').has('Dries'), 'D2: Annemarie aan de telefoon, Dries ligt op de bank');
   assert.ok(sp('D3').has('Jochem Luiken'), 'D3: Jochem');
-  assert.ok(scenes.get('D1').lines.some((l) => /centrale/.test(l.text)), 'de centrale is al genoemd voor Annemarie belt (aankondiging)');
+  // de namenronde (#1362) haalde haar naam uit D1 (geen naam vóór de inleiding): D1 noemt de centrale, D2 geeft haar een naamkaart
+  assert.ok(scenes.get('D1').lines.some((l) => /centrale/.test(l.text)) && scenes.get('D2').regie.some((r) => /Naamkaart: ANNEMARIE/.test(r)), 'Annemarie is aangekondigd voor ze belt (de centrale in D1, naamkaart in D2)');
   assert.ok(scenes.get('D2').lines.some((l) => /Jochem/.test(l.text)), 'Jochem is al genoemd voor hij spreekt');
   assert.ok(scenes.get('D2').lines.filter((l) => l.speaker === 'Annemarie').every((l) => l.channel === 'telefoon'), 'Annemarie is alleen een stem op de telefoon');
   assert.ok(scenes.get('D1').lines.some((l) => /getrouwd/.test(l.text)) && scenes.get('D1').lines.some((l) => /Dat zeiden wij ook/.test(l.text)), 'de vraag van mevrouw Wassink');

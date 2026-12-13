@@ -38,7 +38,8 @@ for (const p of profiles) {
 const allIds = [...NEWS_LINES.map((l) => l.id), ...STORY_NEWS.map((l) => l.id), ...SPOTS.map((s) => s.id)];
 ok(new Set(allIds).size === allIds.length, 'alle id\'s zijn uniek');
 ok(SPOTS.length >= 40, 'minstens 40 spots', SPOTS.length);
-for (const c of CHANNELS) ok(Object.values(NEWS_PROFILES).some((p) => p.channels.includes(c.id)), 'zender ' + c.id + ' heeft een nieuwsprofiel');
+// een scenariozender (Stadion FM, #1496) brengt geen nieuws (every: 99); profileOf valt voor hem veilig terug op 'stad'
+for (const c of CHANNELS) ok(c.scenario || Object.values(NEWS_PROFILES).some((p) => p.channels.includes(c.id)), 'zender ' + c.id + ' heeft een nieuwsprofiel');
 for (const c of CHANNELS) ok(profiles.includes(F.profileOf(c.id)), 'profileOf geeft een bestaand profiel voor ' + c.id);
 ok(F.profileOf('onbekend') === 'stad', 'een onbekende zender valt terug op de stad');
 
