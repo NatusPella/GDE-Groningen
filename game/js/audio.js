@@ -3295,7 +3295,7 @@ export function updateAudio(dt, world) {
   guarded('diag', () => audioDiag.tick());
   guarded('watchdog', () => watchdog(world));
   if (worldIn) {
-    const hz = world.menuMuffle ? MENU_MUFFLE_HZ : 20000;
+    const hz = world.menuMuffle ? MENU_MUFFLE_HZ : Math.min(20000, world.underwaterHz || 20000); // onder water (divefx3d.js) klinkt de stad gedempt
     if (Math.abs(worldIn.frequency.value - hz) > 50) worldIn.frequency.setTargetAtTime(hz, ctx.currentTime, 0.06);
   }
   const lpHz = musicLowpassHz(world);
@@ -3425,6 +3425,7 @@ function musicLowpassHz(world) {
   let hz = Number.isFinite(lvl) ? 20000 * Math.pow(0.045, clamp(lvl, 0, 1)) : 20000;
   // G-Music keeps playing, softly, behind the unfolded phone
   if (world.menuMuffle) hz = Math.min(hz, MENU_MUSIC_HZ);
+  if (world.underwaterHz < 19999) hz = Math.min(hz, world.underwaterHz * 1.5); // onder water ook de muziek
   if (world.insideKind) hz = Math.min(hz, roomMusicHz(world.insideKind, world.insideSub)); // in a pand: the music through the walls, per kind (#1164)
   return radioProg.music === 'nachtstreek' ? Math.min(hz, 3400) : hz;
 }

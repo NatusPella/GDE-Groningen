@@ -1,0 +1,91 @@
+// Het onderwaterbeeld van een duiker (#1578): waas en dempers, een bodem met planten, vissen en luchtbellen.
+// Alleen lokaal getekend (Samen spelen: elke speler ziet zijn eigen onderwaterwereld; niets over het net).
+// Goedkoop: één waas (CSS), één bodemschijf, drie InstancedMesh; alles uit zodra de camera boven water is.
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { getScene, getCamera } from './scene3d.js';
+import { hoofdspeler } from './players.js';
+import { waterAt, waterSurfaceAt } from './waterlevels.js';
+import { inMapWater } from './util.js';
+import { onSettingsChange, getSettings } from './settings.js';
+import { waterDepthOf, underwaterLook, bedColor, lifeCounts, cellHash } from './dive.js';
+
+const QUALITY = { laag: 0, middel: 1, hoog: 2 };
+let quality = 2;
+try { quality = QUALITY[getSettings().quality] ?? 2; } catch (e) { /* geen instellingen: hoog */ }
+onSettingsChange((st) => { quality = QUALITY[st.quality] ?? 2; });
+
+let overlay = null, group = null, bed = null, plants = null, fish = null, bubbles = null, bedTex = null, bedMat = null;
+const dummy = new THREE.Object3D();
+const R = 38, GRID = 5, FISH_N = 12, BUBBLE_N = 14, PLANT_N = 70;
+
+function ensure(scene) {
+  if (group) return true;
+  if (typeof document === 'undefined') return false;
+  overlay = document.createElement('div');
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:none';
+  document.body.appendChild(overlay);
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = 200 + Math.round(cellHash(x, y, 7) * 55 - Math.sin((x + y * 0.4) * 0.5) * 12); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 1, 1); }
+  bedTex = new THREE.CanvasTexture(c); bedTex.wrapS = bedTex.wrapT = THREE.RepeatWrapping; bedTex.repeat.set(R / 3, R / 3);
+  bedMat = new THREE.MeshBasicMaterial({ map: bedTex, color: 0x888866, fog: false });
+  group = new THREE.Group(); group.visible = false; group.name = 'duikwereld';
+  bed = new THREE.Mesh(new THREE.CircleGeometry(R, 24), bedMat); bed.rotation.x = -Math.PI / 2; group.add(bed);
+  plants = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 1, 5), new THREE.MeshBasicMaterial({ color: 0x3f7a3a, fog: false }), PLANT_N);
+  fish = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 0.5, 5), new THREE.MeshBasicMaterial({ color: 0xc9d6d0, fog: false }), FISH_N);
+  bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 5, 4), new THREE.MeshBasicMaterial({ color: 0xd8f4ff, transparent: true, opacity: 0.7, fog: false }), BUBBLE_N);
+  for (const m of [plants, fish, bubbles]) { m.frustumCulled = false; group.add(m); }
+  scene.add(group);
+  return true;
+}
+
+export function updateDiveFx(world, dt = 1 / 60) {
+  const scene = getScene(), cam = getCamera && getCamera();
+  const p = hoofdspeler(world);
+  if (!scene || !cam || !p || !world.map) { if (world) world.underwaterHz = 20000; return; }
+  const surface = waterSurfaceAt(world.map, p.x, p.y);
+  const below = p.swimming && p.water === 'swim' ? surface - cam.position.y : -1;
+  if (below <= 0 && !group) { world.underwaterHz = 20000; return; }
+  if (!ensure(scene)) return;
+  const w = below > 0 ? waterAt(world.map, p.x, p.y) : null;
+  const depth = waterDepthOf(w);
+  const look = underwaterLook(below, depth);
+  world.underwaterHz = look.muffleHz;
+  const [r, g, b] = look.tint;
+  overlay.style.opacity = look.opacity > 0.001 ? '1' : '0';
+  overlay.style.background = `radial-gradient(ellipse at 50% 45%, rgba(${r},${g},${b},${(look.opacity * 0.75).toFixed(3)}), rgba(${Math.round(r * 0.4)},${Math.round(g * 0.5)},${Math.round(b * 0.6)},${Math.min(0.97, look.opacity + look.vignette * 0.5).toFixed(3)}) 100%)`;
+  group.visible = look.amount > 0;
+  if (!group.visible) return;
+  const t = world.time || 0, floorY = surface - Math.min(depth, 12);
+  const col = bedColor(w ? w.kind : 'diep');
+  bedMat.color.setRGB(col[0] / 255 * 0.8, col[1] / 255 * 0.8, col[2] / 255 * 0.8);
+  bed.position.set(p.x, floorY, p.y);
+  bedTex.offset.set(p.x / 3, -p.y / 3);
+  const cnt = lifeCounts(depth, quality);
+  // planten: vaste cellen rond de duiker, alleen waar water is
+  let n = 0;
+  const ci = Math.floor(p.x / GRID), cj = Math.floor(p.y / GRID);
+  for (let di = -3; di <= 3 && n < cnt.plants; di++) for (let dj = -3; dj <= 3 && n < cnt.plants; dj++) {
+    const i = ci + di, j = cj + dj, x = (i + cellHash(i, j, 1)) * GRID, y = (j + cellHash(i, j, 2)) * GRID;
+    if (cellHash(i, j, 3) < 0.35 || !inMapWater(world.map, x, y)) continue;
+    const h = 0.6 + cellHash(i, j, 4) * 1.4;
+    dummy.position.set(x, floorY + h / 2, y); dummy.rotation.set(Math.sin(t * 1.3 + i) * 0.08, 0, Math.cos(t * 1.1 + j) * 0.08); dummy.scale.set(1, h, 1); dummy.updateMatrix(); plants.setMatrixAt(n++, dummy.matrix);
+  }
+  plants.count = n; plants.instanceMatrix.needsUpdate = true;
+  fish.count = cnt.fish;
+  for (let k = 0; k < cnt.fish; k++) {
+    const rr = 4 + cellHash(k, 0, 9) * 10, a = t * (0.25 + cellHash(k, 0, 8) * 0.2) * (k % 2 ? 1 : -1) + k * 1.7;
+    const fy = surface - 0.8 - cellHash(k, 0, 5) * Math.max(0.5, Math.min(depth, 12) - 1.4);
+    dummy.position.set(p.x + Math.cos(a) * rr, fy, p.y + Math.sin(a) * rr);
+    dummy.rotation.set(0, -a, Math.PI / 2 * (k % 2 ? 1 : -1)); dummy.scale.setScalar(1); dummy.updateMatrix(); fish.setMatrixAt(k, dummy.matrix);
+  }
+  fish.instanceMatrix.needsUpdate = true;
+  bubbles.count = cnt.bubbles;
+  for (let k = 0; k < cnt.bubbles; k++) {
+    const life = (t * 0.7 + cellHash(k, 0, 6)) % 1;
+    dummy.position.set(p.x + (cellHash(k, 0, 1) - 0.5) * 1.6, (cam.position.y - 1.2) + life * (surface - cam.position.y + 1.2), p.y + (cellHash(k, 0, 2) - 0.5) * 1.6);
+    dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(0.6 + cellHash(k, 0, 3)); dummy.updateMatrix(); bubbles.setMatrixAt(k, dummy.matrix);
+  }
+  bubbles.instanceMatrix.needsUpdate = true;
+}

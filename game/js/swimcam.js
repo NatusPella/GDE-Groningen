@@ -74,12 +74,12 @@ export function makeSwimCam() { return { h: 0, w: 0, s: null, mode: 'walk', sett
 // mode: 'walk' | 'swim' | 'fall' | 'climb'; surface: de waterspiegel onder de speler (m); feet: gz + z van de speler;
 // walkBase: de hoogte waar de gewone volgcam op volgt. Geeft st terug: st.h is de ankerhoogte (gelijk aan walkBase
 // zolang de speler niet in of uit het water gaat), st.w het zwemgewicht 0..1.
-export function stepSwimCam(st, { mode = 'walk', surface = 0, feet = 0, walkBase = 0 }, dt) {
+export function stepSwimCam(st, { mode = 'walk', surface = 0, feet = 0, walkBase = 0, dive = 0 }, dt) {
   const inWater = mode === 'swim' || mode === 'fall';
   if (st.s === null || !Number.isFinite(st.s)) st.s = surface;
   else st.s += (surface - st.s) * ease(SWIM_CAM.surfaceRate, dt);
   st.mode = mode;
-  const anchor = st.s - SWIM_CAM.anchorBelow;
+  const anchor = st.s - SWIM_CAM.anchorBelow - (mode === 'swim' ? Math.max(0, dive) : 0); // een duiker: het anker zakt mee (dive.js)
   const wGoal = inWater ? 1 : 0;
   st.w += (wGoal - st.w) * ease(SWIM_CAM.blendRate, dt);
   if (Math.abs(wGoal - st.w) < 0.002) st.w = wGoal;
@@ -95,7 +95,8 @@ export function stepSwimCam(st, { mode = 'walk', surface = 0, feet = 0, walkBase
 }
 
 // De kijkhoek van de zwemmer is naar onderen begrensd.
-export function swimPitchFloor(pitch, w) {
+export function swimPitchFloor(pitch, w, dive = 0) {
+  if (dive > 0.35) return pitch; // een duiker mag omlaag kijken
   const floor = SWIM_CAM.pitchMinDeg * Math.PI / 180;
   return w > 0.001 ? lerp(pitch, Math.max(pitch, floor), clamp(w, 0, 1)) : pitch;
 }
@@ -104,11 +105,11 @@ export function swimPitchFloor(pitch, w) {
 // clearance: de afstand tot de dichtstbijzijnde oever of kade (waterindex.js waterClearance; <= 0 is op land);
 // oldFloor: de gewone ondergrens te voet; w: het zwemgewicht. Boven open water mag de lens laag bij het water hangen,
 // boven land of vlak bij een kade blijft hij op straathoogte: de kademuur staat tussen lens en water.
-export function swimCamMinY({ surface, ground = 0, clearance = 0, w = 1, oldFloor = 0.6 }) {
-  const water = surface + SWIM_CAM.minAbove + SWIM_CAM.wave;
+export function swimCamMinY({ surface, ground = 0, clearance = 0, w = 1, oldFloor = 0.6, dive = 0 }) {
+  const water = surface + SWIM_CAM.minAbove + SWIM_CAM.wave - Math.max(0, dive);
   const land = ground + SWIM_CAM.landAbove;
   const t = smooth(clearance / SWIM_CAM.shoreBand);
-  const swimFloor = Math.max(water, lerp(land, water, t));
+  const swimFloor = lerp(Math.max(water, lerp(land, water, t)), water, smooth(dive / 0.8)); // onder water zegt de kade niets meer
   return lerp(oldFloor, swimFloor, clamp(w, 0, 1));
 }
 

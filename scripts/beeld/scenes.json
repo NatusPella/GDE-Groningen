@@ -300,6 +300,126 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "duik-lauwersmeer-onder",
+      "titel": "Onder water in het Lauwersmeer: bodem, planten, vissen (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": -22744.8,
+        "y": -14141.8
+      },
+      "cam": [
+        -4,
+        -3,
+        -4.2
+      ],
+      "kijk": [
+        3,
+        2,
+        -5
+      ],
+      "acties": [
+        {
+          "eval": "player.x=-22744.8; player.y=-14141.8; player.startWaterFall(); player.enterSwim(); player.dive.hold=3;"
+        },
+        {
+          "wacht": 60
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "duik-wadden-onder",
+      "titel": "Onder water in de Waddenzee bij Lauwersoog (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": -24210.3,
+        "y": -20486.6
+      },
+      "cam": [
+        -4,
+        -3,
+        -6
+      ],
+      "kijk": [
+        3,
+        2,
+        -7
+      ],
+      "acties": [
+        {
+          "eval": "player.x=-24210.3; player.y=-20486.6; player.startWaterFall(); player.enterSwim(); player.dive.hold=5;"
+        },
+        {
+          "wacht": 60
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "duik-eems-onder",
+      "titel": "Onder water in de Eems bij Delfzijl (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": 23587.8,
+        "y": -12194.8
+      },
+      "cam": [
+        -4,
+        -3,
+        -4.5
+      ],
+      "kijk": [
+        3,
+        2,
+        -5.5
+      ],
+      "acties": [
+        {
+          "eval": "player.x=23587.8; player.y=-12194.8; player.startWaterFall(); player.enterSwim(); player.dive.hold=3;"
+        },
+        {
+          "wacht": 60
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "duik-lauwersmeer-boven",
+      "titel": "Aan de oppervlakte van het Lauwersmeer: zwemmer met waterlijn (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": -22744.8,
+        "y": -14141.8
+      },
+      "cam": [
+        -6,
+        -5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        -0.5
+      ],
+      "acties": [
+        {
+          "eval": "player.x=-22744.8; player.y=-14141.8; player.startWaterFall(); player.enterSwim(); player.dive.hold=0;"
+        },
+        {
+          "wacht": 60
+        },
+        {
+          "wacht": 30
+        }
+      ]
     }
   ]
 }
