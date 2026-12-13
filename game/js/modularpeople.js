@@ -1038,7 +1038,7 @@ export function animateModular(mesh, speed, dt) {
 // pack is ingebakken), dus de voet schuift naar zijn grond en het been draait met analytische twee-bot-IK naar de voet toe.
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c3 = new THREE.Vector3(), _t = new THREE.Vector3(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const _qw = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _n = new THREE.Vector3();
-const _plant = { drop: 0, liftL: 0, liftR: 0 }, _ank = [new THREE.Vector3(), new THREE.Vector3()], _d = [0, 0];
+const _plant = { drop: 0, liftL: 0, liftR: 0 }, _ank = [new THREE.Vector3(), new THREE.Vector3()], _d = [0, 0], _bl = [[0, 0], [0, 0]];   // _bl: de botlengtes dij en scheen, gemeten vóór het zakken van de heup
 
 // Draai bot `bone` in wereldruimte met quaternion r (om zijn eigen oorsprong).
 function rotateWorld(bone, r) {
@@ -1402,6 +1402,9 @@ export function plantFeetModular(mesh, ground, w = 1) {
   mesh.updateMatrixWorld(true);
   for (let k = 0; k < 2; k++) {
     B[k === 0 ? I.footL : I.footR].getWorldPosition(_ank[k]);
+    // de lengtes van dij en scheen uit de houding van nu: na het zakken van de heup klopt de afstand tot de oude enkel niet meer (een sloot van 20 cm bleef 18 cm te hoog)
+    B[k === 0 ? I.upL : I.upR].getWorldPosition(_a); B[k === 0 ? I.loL : I.loR].getWorldPosition(_b);
+    _bl[k][0] = _a.distanceTo(_b); _bl[k][1] = _b.distanceTo(_ank[k]);
     const g = ground(_ank[k].x, _ank[k].z);
     _d[k] = Number.isFinite(g) ? g - mesh.position.y : 0;
   }
@@ -1418,7 +1421,7 @@ export function plantFeetModular(mesh, ground, w = 1) {
     const up = B[k === 0 ? I.upL : I.upR], lo = B[k === 0 ? I.loL : I.loR], foot = B[k === 0 ? I.footL : I.footR];
     _t.copy(_ank[k]); _t.y += _d[k] * w;
     up.getWorldPosition(_a); lo.getWorldPosition(_b); _c3.copy(_ank[k]);
-    const l1 = _a.distanceTo(_b), l2 = _b.distanceTo(_c3);
+    const l1 = _bl[k][0], l2 = _bl[k][1];
     const d = Math.min(l1 + l2 - 1e-4, Math.max(Math.abs(l1 - l2) + 1e-4, _a.distanceTo(_t)));
     // buiten bereik: de voet komt zo ver als het gestrekte been reikt en blijft aan de scheen vast
     if (Math.abs(_a.distanceTo(_t) - d) > 1e-4) _t.sub(_a).setLength(d).add(_a);
