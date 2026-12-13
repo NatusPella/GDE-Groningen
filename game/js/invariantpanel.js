@@ -39,7 +39,7 @@ function tick() {
     current = watch.check(world, { busy: playerBusy(world).busy, cinematic: isCinematicActive(), menuOpen: isPauseMenuOpen() || isMapOpen() }, TICK_MS / 1000);
     draw();
     summary.tick();
-  } catch (e) { /* de keuring zelf mag het spel niet storen */ }
+  } catch (e) { return; }
 }
 
 function toon(aan) {

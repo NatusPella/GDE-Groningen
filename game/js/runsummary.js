@@ -73,7 +73,7 @@ export function initRunSummary(world, deps) {
     const key = summaryKey(s);
     if (!force && key === last) return;
     last = key;
-    try { console.log('[run-samenvatting] ' + JSON.stringify(s)); } catch (e) { /* een samenvatting die niet te schrijven is, is geen fout van het spel */ }
+    try { console.log('[run-samenvatting] ' + JSON.stringify(s)); } catch (e) { last = null; }
   };
   if (typeof window !== 'undefined') {
     window.__runSummary = build;

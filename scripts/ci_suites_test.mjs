@@ -11,7 +11,7 @@ import { kiesTests, status, samenvatting, leesPlan } from './ci/kleine_suite.mjs
 import { zaadVan, taken, oordeel, kernRegels } from './ci/nacht.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lees = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const lees = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').split(String.fromCharCode(13)).join('');
 let n = 0, fails = 0;
 const ok = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log(`FAIL ${name}: ${e.message}`); } };
 
