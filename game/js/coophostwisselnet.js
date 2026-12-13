@@ -13,7 +13,7 @@ import { hoofdspeler } from './players.js';
 let N = {};
 export function zetCoopNet(api) { N = api; }
 import { jnAntwoord } from './jnvraag.js';
-import { wantedVan } from './coopgezocht.js';
+import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
   HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
 import { weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
@@ -132,6 +132,20 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
   import('./cinematics.js').then((c) => { if (c.isCinematicActive('intro') || c.isCinematicActive('start')) c.skipCinematic(); }).catch(() => {});
   erf.klaar = true;
   return uit;
+}
+
+// Het gezocht-niveau van de ANDERE spelers verhuist mee (audit 13-12, ADR 0069): de nieuwe host kent ze uit de momentopname op naam
+// (`wie`; plekken zijn bij de nieuwe sessie opnieuw uitgedeeld). Een speler die aansluit krijgt zijn oude niveau terug; is de naam niet
+// eenduidig (twee spelers met dezelfde naam) of al opgehaald, dan blijft het bij nul: liever te mild dan het niveau van een ander.
+export function erfGezocht(world, slot, naam) {
+  const erf = world && world.coopOverdracht;
+  if (!erf || !Array.isArray(erf.spelers) || !(slot > 0) || !naam) return 0;
+  const gelijk = erf.spelers.filter((s) => s.wie === naam);
+  if (gelijk.length !== 1 || gelijk[0].erfd) return 0;
+  gelijk[0].erfd = true;
+  const n = gelijk[0].wanted | 0;
+  if (n > 0) zetWantedVan(world, slot, n, true);
+  return n;
 }
 
 // (#452, #1474) De meedoen-stand van de hervatte opdracht gaat mee: de nieuwe gastheer speelt hem alleen voor zichzelf mee als hij als gast

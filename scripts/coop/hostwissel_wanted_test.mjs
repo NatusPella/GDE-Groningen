@@ -2,7 +2,7 @@
 // van de oude host gaat niet mee. node scripts/coop/hostwissel_wanted_test.mjs
 import assert from 'node:assert/strict';
 import { maakMomentopname } from '../../game/js/coophostwissel.js';
-import { pasMomentopnameToe } from '../../game/js/coophostwisselnet.js';
+import { pasMomentopnameToe, erfGezocht } from '../../game/js/coophostwisselnet.js';
 
 const speler = (slot, wanted) => ({ slot, naam: 'S' + slot, char: 'tammo', geld: 10, health: 100, x: slot, y: 0, z: 0, voertuig: null, wie: 'S' + slot, mee: '', wanted });
 const m = maakMomentopname({
@@ -26,4 +26,16 @@ assert.equal(w.police.heat, 7);
 // een oude momentopname zonder per-speler niveau: valt terug op 0 voor de eigen plek, niet op een gok
 const oud = maakMomentopname({ ver: {}, tijd: {}, wanted: { niveau: 2, hitte: 0 }, spelers: [{ slot: 1, x: 0, y: 0 }], kapot: [], voertuigen: [] });
 assert.equal(oud.spelers[0].wanted, 0);
+// de ANDERE spelers: wie aansluit bij de nieuwe host krijgt zijn eigen niveau terug, op zijn nieuwe plek (ADR 0069)
+{
+  const w = { player: { x: 0, y: 0 }, wanted: 0, police: { heat: 0 }, calendar: { day: 1 }, clock: 1, coopWanted: {} };
+  pasMomentopnameToe(w, m, {}, { slot: 2, eigenPlek: true, eigenKlokWeer: true });
+  assert.equal(erfGezocht(w, 1, 'S0'), 4, 'de oude host sluit aan als plek 1: zijn vier sterren');
+  assert.equal(w.coopWanted[1], 4);
+  assert.equal(erfGezocht(w, 2, 'S1'), 1); assert.equal(w.coopWanted[2], 1, 'een andere gast, andere plek: zijn eigen niveau');
+  assert.equal(erfGezocht(w, 3, 'S1'), 0, 'hetzelfde niveau wordt niet twee keer uitgedeeld');
+  assert.equal(erfGezocht(w, 3, 'onbekend'), 0); assert.equal(erfGezocht(w, 0, 'S0'), 0, 'plek 0 is de host zelf');
+  const dubbel = { coopOverdracht: { spelers: [{ wie: 'X', wanted: 3 }, { wie: 'X', wanted: 5 }] } };
+  assert.equal(erfGezocht(dubbel, 1, 'X'), 0, 'twee spelers met dezelfde naam: niet gokken');
+}
 console.log('hostwissel_wanted_test: ok');
