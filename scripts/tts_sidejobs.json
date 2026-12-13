@@ -103,9 +103,9 @@
  },
  {
   "file": "rondvaart/intro_0.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
-  "text": "Moi, ik ben Geert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.",
+  "text": "Moi, ik ben Lubbert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.",
   "tag": "groaning, apologetic",
   "voice": "Algieba",
   "who": "oude Groningse schipper met rugpijn, bromstem",
@@ -114,7 +114,7 @@
  },
  {
   "file": "rondvaart/intro_1.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
   "text": "Vaar van steiger naar steiger. Bij elk mooi plekje: gas eraf, dan vertel ik het verhaal via de speaker.",
   "tag": "explaining, warm",
@@ -125,7 +125,7 @@
  },
  {
   "file": "rondvaart/intro_2.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
   "text": "Te hard langs? Dan missen ze het. En toeristen die iets missen, geven geen fooi.",
   "tag": "grumpy, warning",
@@ -372,7 +372,7 @@
  },
  {
   "file": "rondvaart/greet_0.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
   "text": "Ah, mijn gids. Mijn rug doet nog steeds pijn, dus jij vaart.",
   "tag": "groaning, weary",
@@ -383,7 +383,7 @@
  },
  {
   "file": "rondvaart/done_0.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
   "text": "Mooi verteld. Ze hingen aan je lippen.",
   "tag": "warm, proud",
@@ -394,7 +394,7 @@
  },
  {
   "file": "rondvaart/done_1.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
   "text": "Die toeristen gaan dit thuis nog jaren vertellen.",
   "tag": "chuckling",
@@ -405,7 +405,7 @@
  },
  {
   "file": "rondvaart/fail_0.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
   "text": "Au. Nee, niet mijn rug. Mijn boot! Wat heb je gedaan?",
   "tag": "pained, then shocked",
@@ -416,7 +416,7 @@
  },
  {
   "file": "rondvaart/level_0.mp3",
-  "speaker": "Schipper Geert",
+  "speaker": "Schipper Lubbert",
   "cast": "rondvaart",
   "text": "Jij kent het water beter dan ik. En ik vaar hier al veertig jaar.",
   "tag": "impressed, nostalgic",

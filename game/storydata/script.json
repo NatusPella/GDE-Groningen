@@ -2165,11 +2165,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Fijn, die nieuwe band van Henk van de garage. Hij vroeg niks.",
+     "text": "Fijn, die nieuwe band van de garage. Ze vroegen niks.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -8156,11 +8155,10 @@
     {
      "speaker": "Tante Aaltje",
      "key": "tante_aaltje",
-     "text": "Dat regel ik bij de notaris. Eén ding tegelijk.",
+     "text": "Dat regel ik met papieren. Eén ding tegelijk.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Oom Hindrik",
@@ -8819,11 +8817,10 @@
     {
      "speaker": "Dries",
      "key": "dries",
-     "text": "Annemarie van de centrale zegt hetzelfde. Zij belt me morgen.",
+     "text": "De centrale zegt hetzelfde. Die belt me morgen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -9268,14 +9265,13 @@
     {
      "speaker": "Geesje",
      "key": "geesje",
-     "text": "Jelles oma, Gerda, belt Trijntje elk jaar op haar verjaardag.",
+     "text": "Jelles oma belt Trijntje elk jaar op haar verjaardag.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
+     "textOnly": true,
      "form": {
       "pause": 0.7
-     },
-     "rec": "lines"
+     }
     },
     {
      "speaker": "Geesje",
@@ -10046,11 +10042,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "De Escapade? Henk heeft een zender erin. Die raken we niet kwijt.",
+     "text": "De Escapade? Er zit een zender in. Die raken we niet kwijt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {

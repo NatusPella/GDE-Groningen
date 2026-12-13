@@ -203,7 +203,7 @@ export const LEADS = [
     look: "marineblauwe jas met witte kraag, bril, grijze knot, pompeblêd-rode sjaal",
     outfitRole: 'n.v.t.', outfitByAct: { all: "vast: MEM_LOOK (storycast.js)" },
     arc: { 1: "n.v.t. (alleen genoemd als iemand uit Friesland)", 2: "stille appjes aan Tessa", 3: "belt Nachtstreek; blijft op afstand", 4: "in persoon in Bourtange: neemt Jelle de bal af", 5: "laat Jelle de eierbal proeven; haar naam op het bordje", 6: "n.v.t." },
-    firstStep: 'M07', lastStep: 'M26', introducedBy: "Tessa's appjes (\"iemand uit Friesland\"); eerste gesproken regel in M20",
+    firstStep: 'M10', lastStep: 'M26', introducedBy: "Tessa belt haar in O5 (M10); later de appjes en de ontmoeting in M20",
     storyRole: "tweede gezicht van Jelle; zijn oma, de enige naar wie hij luistert; vriendin van Trijntje uit 1953",
     needsFromDuo: "Tessa als bondgenote tegen haar kleinzoons plannen, stilletjes",
     mapLink: "Ljouwert (buiten de provincie), de trein perron 3",
