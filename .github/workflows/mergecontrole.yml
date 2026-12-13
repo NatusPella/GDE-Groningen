@@ -21,6 +21,7 @@ permissions:
 
 jobs:
   controle:
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -32,13 +33,17 @@ jobs:
         with:
           node-version: 22
       - name: Branch op de basis mergen (zonder commit)
+        env:
+          BRANCH: ${{ inputs.branch }}
         run: |
           git config user.email "ci@invalid.example"
           git config user.name "mergecontrole"
-          git merge --no-commit --no-ff "origin/${{ inputs.branch }}"
+          git merge --no-commit --no-ff "origin/$BRANCH"
       - name: Poorten draaien
+        env:
+          BASIS: ${{ inputs.basis }}
         run: |
-          node scripts/ci/mergecontrole.mjs --rules-base="origin/${{ inputs.basis }}" --json=mergecontrole.json | tee mergecontrole.txt
+          node scripts/ci/mergecontrole.mjs --rules-base="origin/$BASIS" --json=mergecontrole.json | tee mergecontrole.txt
           { echo '## Mergecontrole'; echo; echo '```'; cat mergecontrole.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

@@ -35,7 +35,7 @@ jobs:
   nacht:
     name: ${{ matrix.taak }}
     # niet in een fork
-    if: github.repository_owner == 'NatusPella'
+    if: github.actor == github.repository_owner && github.repository_owner == 'NatusPella'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
