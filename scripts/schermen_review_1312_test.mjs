@@ -53,4 +53,22 @@ t('B8 Cheats: de omrande rijen beginnen op de bladmarge', () => {
   assert.ok(read('game/js/pausemenu.css').includes('#pause-menu [data-panel="streken"] .m-list.pm-slist { margin-left: 0; }'));
 });
 
+t('U2 opstartfout: de knop Opnieuw laden staat in de laadkaart (.bt-load) in zeefdrukstijl, niet wit op papier', () => {
+  const js = read('game/js/main.js');
+  const blok = js.slice(js.indexOf('function showBootFailure'), js.indexOf('function armBootWatchdog'));
+  assert.ok(blok.includes("box.querySelector('.bt-load')"));
+  assert.ok(!blok.includes('var(--ds-c-wit)'));
+  assert.ok(blok.includes('var(--ds-c-ink-papier'));
+});
+
+t('U3 laadscherm: alleen de balk dimt na het laden, de statusregel niet', () => {
+  const html = read('game/index.html');
+  assert.ok(html.includes('#loading.ready .ld-bar { opacity: 0.55; }'));
+  assert.ok(!html.includes('#loading.ready .ld-bar, #loading.ready .ld-status'));
+});
+
+t('U4 focusring met controller: de terugval volgt --ds-focus (inkt op papier), niet vast crème', () => {
+  assert.ok(read('game/js/a11y.css').includes('outline: 2px solid var(--ink, var(--ds-focus, #f0ede4)) !important;'));
+});
+
 console.log(`schermen_review_1312_test: ${n} controles ok`);

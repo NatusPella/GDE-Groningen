@@ -16,12 +16,15 @@ Opdracht: elk scherm en HUD-element in beeld bekijken, beoordelen en naar AAA-ni
 | B6 winkel: geen minimap onder het blad, voetregel als kaart | `game/js/hud_panel.css`, `game/js/shopui.css` | idem | 0d2163a35 |
 | B7 Voetbal: bladbrede bordkaart recht | `game/js/voetbalcarriereui.js` | idem, `scripts/voetbal_ui_test.mjs` | zie git log |
 | B8 Cheats: rijen op de bladmarge | `game/js/pausemenu.css` | idem | zie git log |
+| U2 opstartfout: knop Opnieuw laden in de laadkaart, zeefdruk (audit-uiux 2) | `game/js/main.js` | `schermen_review_1312_test.mjs` | zie git log |
+| U3 laadscherm: statusregel niet gedimd (audit-uiux 18) | `game/index.html` | idem | zie git log |
+| U4 controller-focusring volgt `--ds-focus` (audit-uiux 3, deels) | `game/js/a11y.css` | idem | zie git log |
 
 Geen van de reparaties B1 tot B8 is na de reparatie opnieuw in beeld bekeken (nog niet bekeken). De fouten zelf zijn wel in beeld gezien.
 
 ## BEZIG
 
-- Lokale beeldrun van alle ui-scenes: `.scr/b2/` (niet in git). Gestart 13-12 rond 17:24 (logtijd), vier Electron-groepen na elkaar. Kijk in `.scr/b2/run.log` en `.scr/b2/beelden/uitslag.json`. Is de run afgebroken, start hem opnieuw (zie "Zo draai je de beelden").
+- (14-12, Sonnet-overname) De lokale beeldrun `.scr/b2/` stond na 10 minuten op 0/218 beelden (netwerkservice herstart) en is niet afgemaakt; er is niets nieuws in beeld bekeken. Oorspronkelijk: lokale beeldrun van alle ui-scenes: `.scr/b2/` (niet in git). Gestart 13-12 rond 17:24 (logtijd), vier Electron-groepen na elkaar. Kijk in `.scr/b2/run.log` en `.scr/b2/beelden/uitslag.json`. Is de run afgebroken, start hem opnieuw (zie "Zo draai je de beelden").
 - Het oordeel per beeld staat in `docs/SCHERMEN-REVIEW-13-12.md`; dat bestand groeit per bekeken beeld.
 
 ## VOLGENDE STAPPEN
@@ -32,6 +35,9 @@ Geen van de reparaties B1 tot B8 is na de reparatie opnieuw in beeld bekeken (no
 4. Stage opnieuw en draai alleen de geraakte scenes om B1 tot B7 en nieuwe reparaties in beeld te bevestigen: `menu-settings-a11y`, `menu-verhaal-personages`, `menu-boerderij-snack`, `menu-spullen`, `menu-over`, `hud-lopen`, `ui-winkel-wapens`, `menu-voetbal`.
 5. Changelog: de Nederlandse regels staan onder `[Unreleased]`; vul aan bij elke nieuwe spelerzichtbare reparatie.
 6. Vraag de coördinator om een beeldrun op Actions (`ci/beeld-ui`) voor alles wat lokaal niet in beeld kwam.
+
+- Open uit audit-uiux.md, klein: 9 (Minder beweging / Beweging beperken: één naam kiezen, WOORDENLIJST), 10 (foutmeldingen met oorzaak: opslag, instellingen), 3 (`cp-overlay` zet `--ink` op crème op een papieren kaart; DESIGN-SCHULD rij 10 terug naar open), 4 (J/N-glyphs in Samen spelen; golf3-p28 raakt dit), 1 en 5 (controller: gamepad.js, groter, apart).
+- U2 tot U4 zijn alleen als broncontrole getest, niet in beeld bekeken (nog niet bekeken).
 
 ## BESLUITEN EN VALKUILEN
 

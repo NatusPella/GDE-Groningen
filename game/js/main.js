@@ -850,9 +850,9 @@ function showBootFailure(msg) {
   knop.id = 'boot-reload';
   knop.type = 'button';
   knop.textContent = 'Opnieuw laden';
-  knop.style.cssText = 'display:block;margin:18px auto 0;padding:10px 22px;font:inherit;cursor:pointer;border:1px solid color-mix(in srgb, var(--ds-c-wit) 40%, transparent);border-radius:6px;background:color-mix(in srgb, var(--ds-c-wit) 13%, transparent);color:var(--ds-c-wit)';
+  knop.style.cssText = 'display:block;margin:6px auto 0;padding:10px 22px;font:700 18px var(--ds-font-zeef-tekst, sans-serif);cursor:pointer;position:relative;z-index:2;border:var(--ds-lijn-zeef, 2px) solid var(--ds-c-ink-inkt, #1d2420);border-radius:0;background:var(--ds-c-ink-bord, #0e6b3c);color:var(--ds-c-ink-papier, #f3ead3);box-shadow:var(--ds-schaduw-hard, 3px 3px 0 #1d2420)';
   knop.addEventListener('click', () => { try { location.reload(); } catch (e) { devWarn('main', e); } });
-  box.appendChild(knop);
+  (box.querySelector('.bt-load') || box).appendChild(knop); // onder de foutregel, boven de schermvullende laag
   if (knop.focus) knop.focus();
 }
 
