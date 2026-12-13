@@ -1,5 +1,6 @@
 // Samen spelen (#1586, #443): de pure regels van de heli-ringtocht (game/js/heliringrules.js).
 //   node scripts/heliringrules_test.mjs
+import assert from 'node:assert/strict';
 import * as R from '../game/js/heliringrules.js';
 import * as P from '../game/js/heliplan.js';
 
@@ -66,5 +67,16 @@ check('de tour heeft elf ringen', ringen.length === 11);
   check('ver weg geen voortgang', R.tikVlieger(v, ringen, { x: 5000, y: 5000, z: 60 }, 1) === null && v.st.ring === 0);
 }
 
+// audit 13-12 (bug 21): een bezette wedstrijdheli blijft staan en gaat alsnog weg zodra hij leeg is
+{
+  const bezet = { heliRingCar: true, driver: {} }, leeg = { heliRingCar: true }, ander = { id: 'auto' };
+  const lijst = [bezet, leeg, ander];
+  assert.equal(R.ruimHelisOp(lijst), 1, 'de lege heli gaat meteen weg'); assert.deepEqual(lijst, [bezet, ander]);
+  assert.equal(bezet.heliRingCar, false); assert.equal(bezet.heliRingOpruim, true, 'de bezette krijgt een opruimvlag');
+  assert.equal(R.heeftOpruimHeli(lijst), true); assert.equal(R.ruimHelisOp(lijst), 0, 'nog bezet: blijft');
+  bezet.driver = null;
+  assert.equal(R.ruimHelisOp(lijst), 1, 'leeg geworden: nu weg'); assert.deepEqual(lijst, [ander]); assert.equal(R.heeftOpruimHeli(lijst), false);
+  assert.equal(R.ruimHelisOp(null), 0);
+}
 console.log(bad ? `${bad} van ${n} controles faalden` : `ok: ${n} controles`);
 process.exit(bad ? 1 : 0);

@@ -17,7 +17,7 @@ import { helipadInfo } from './skyprops.js';
 import { makeHeli, HELI_MODEL } from './heliflight.js';
 import { makePlan, clearRings, RING_R } from './heliplan.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { kodeerRingen, leesRingen, maakVlieger, tikVlieger, startRij, ringTekst, TOCHT_CAP_S, NA_EERSTE_S } from './heliringrules.js';
+import { ruimHelisOp, heeftOpruimHeli, kodeerRingen, leesRingen, maakVlieger, tikVlieger, startRij, ringTekst, TOCHT_CAP_S, NA_EERSTE_S } from './heliringrules.js';
 import { devWarn } from './devwarn.js';
 
 const NAAM = 'Heli-ringtocht';
@@ -95,14 +95,7 @@ function autoVan(w, d) {
   return l ? l.inVeh || l.inVehicle || null : null;
 }
 
-function ruimHelis(w) {
-  for (const v of [...(w.vehicles || [])]) {
-    if (!v.heliRingCar) continue;
-    if (v.driver || v.coopBestuurder != null) { v.heliRingCar = false; continue; } // wie er nog in zit vliegt door
-    const i = w.vehicles.indexOf(v);
-    if (i >= 0) w.vehicles.splice(i, 1);
-  }
-}
+function ruimHelis(w) { ruimHelisOp(w.vehicles || []); }
 
 function start(w, sc) {
   if (run) return false;
@@ -250,6 +243,7 @@ export function heliRingInteract(w) {
 export function heliRingTik(w, dt) {
   wereld = w;
   if (run) { tik(w, dt); return; }
+  if (w.vehicles && heeftOpruimHeli(w.vehicles)) ruimHelisOp(w.vehicles); // een heli met een inzittende van een eerdere tocht gaat weg zodra hij leeg is (audit 13-12)
   const G = w.coopWedGast;
   const B = G && G.baan && G.baan.id === 'heli' ? G.baan : null;
   if (!B) { if (tekening && tekening.sleutel !== 'host') wisTekening(); return; }
