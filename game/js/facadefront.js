@@ -95,3 +95,27 @@ export function streetFrontEdge(map, self, open, minLen = 1.6) {
   }
   return best;
 }
+
+// Where on the ring the door should go when a place (shop, cafe, pharmacy) stands in the building: the marker, the map icon and the E prompt of the
+// place are at `spot`, so the door goes on the facade nearest it (#1554). Keeps `current` when its wall is already within `near` m of the spot;
+// otherwise the nearest wall that looks onto a street within `slack` m of the nearest wall at all, else the nearest wall. `open` as in streetFrontEdge.
+export function distToEdge(e, x, y) {
+  const t = Math.max(0, Math.min(e.len, (x - e.ax) * e.tx + (y - e.ay) * e.ty));
+  return Math.hypot(x - (e.ax + e.tx * t), y - (e.ay + e.ty * t));
+}
+export function edgeNearSpot(map, self, open, current, spot, near = 5, slack = 6, minLen = 1.6) {
+  if (!spot || !open || !open.length) return current;
+  if (current && distToEdge(current, spot.x, spot.y) <= near) return current;
+  const cur = current ? edgeStreet(map, self, current) : null;
+  let nearest = null, nd = Infinity, best = null, bd = Infinity;
+  for (const e of open) {
+    if (e.len < minLen) continue;
+    const d = distToEdge(e, spot.x, spot.y);
+    if (d < nd) { nd = d; nearest = e; }
+    if (d < bd && edgeStreet(map, self, e)) { bd = d; best = e; }
+  }
+  // the door of a building that looks onto a street stays on a wall that does (an other street wall nearer the place is fine);
+  // only a building without a street wall puts the door on the wall nearest the place
+  if (cur) return best && bd < distToEdge(current, spot.x, spot.y) ? best : current;
+  return best && bd <= nd + slack ? best : nearest || current;
+}

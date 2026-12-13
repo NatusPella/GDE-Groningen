@@ -3,7 +3,7 @@ import { HABBO_PALETTE, habboMaterial, vcMaterial, GeoBuilder, createBrickDetail
 import { getLandmarkModel, setLandmarkModelNight } from './landmarkmodels.js';
 import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, LANDMARK_MATERIALS, setLandmarkNight } from './landmarks3d.js';
 import { facadeLook, rankForType } from './winkelkit.js';
-import { shopSpotFor } from './shopspots.js';
+import { shopSpotFor, placePointFor } from './shopspots.js';
 import { capBuilding, ringArea } from './buildingcap.js';
 import { glassMaterial, setGlassNight, paneUV, PANE_HOME, PANE_GROUND, PANE_SHOP, PANE_OFFICE } from './interiorglass.js';
 import { pointInPolygon, segDist as segDistXY, WATER_Y } from './util.js';
@@ -18,7 +18,7 @@ import { hash2 } from './rng.js';
 import { paneKey } from './interiorlook.js';
 import { poiLayerPlace } from './facilities.js';
 import { woonbootY, WOONBOOT_DIEPTE } from './waterlevels.js';
-import { streetFrontEdge, towardStreetEdge } from './facadefront.js';
+import { streetFrontEdge, towardStreetEdge, edgeNearSpot } from './facadefront.js';
 import { storyFacadeOf } from './storyfacades.js';
 import { dsWereld } from './worldpalette.js';
 
@@ -304,6 +304,18 @@ function rectangularFrame(edges) {
   }
   if (!best || edges.area / best.area < RIDGE_MIN_FILL) return null;
   return best;
+}
+
+// The walls of `open` a door can be reached on: no other building within 1 m in front of the wall (probes at a fifth, half and four fifths of its length).
+// The walls that fail are dropped; when all fail the list stays as it is (a building boxed in still gets its door somewhere).
+function doorWalls(map, b, open) {
+  if (!map || !map.buildingsNear || !b.bounds || open.length < 2) return open;
+  const [minx, miny, maxx, maxy] = b.bounds;
+  const near = map.buildingsNear((minx + maxx) / 2, (miny + maxy) / 2, Math.max(maxx - minx, maxy - miny) / 2 + 3).filter((o) => o !== b && o.pts && o.bounds);
+  if (!near.length) return open;
+  const hit = (x, y) => near.some((o) => x >= o.bounds[0] && x <= o.bounds[2] && y >= o.bounds[1] && y <= o.bounds[3] && pointInPolygon(x, y, o.pts));
+  const free = open.filter((e) => !(e.len > 3 ? [0.2, 0.5, 0.8] : [0.5]).some((t) => hit(e.ax + e.tx * e.len * t + e.nx * 1.0, e.ay + e.ty * e.len * t + e.ny * 1.0)));
+  return free.length ? free : open;
 }
 
 function markPartyWalls(b, edges) {
@@ -607,7 +619,7 @@ function addKraam(B, e, s0, s1, top, seed) {
   }
 }
 
-function addShopfront(B, e, s0, s1, top, S, seed, poiType = null, signHex = null) {
+function addShopfront(B, e, s0, s1, top, S, seed, poiType = null, signHex = null, wantC = null) {
   const panes = []; // the glass of the front, for the interior (b.entrance.windows)
   const span = s1 - s0;
   wallBox(B, e, s0, s1, 0, 0.4, 0, 0.075, HARDSTONE, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
@@ -615,7 +627,8 @@ function addShopfront(B, e, s0, s1, top, S, seed, poiType = null, signHex = null
   wallBox(B, e, s0, s1, 0.4, top, 0, 0.04, frameC, G_DETAIL, FACE_FRONT | FACE_SIDES);
   const n = Math.max(1, Math.round(span / 1.9));
   const bw = span / n;
-  const doorBay = Math.floor(hash2(seed, 2.2) * n);
+  // the door in the bay nearest the place (the marker and the E prompt stand there, #1554); without a place the old random bay
+  const doorBay = wantC != null ? Math.max(0, Math.min(n - 1, Math.floor((wantC - s0) / bw))) : Math.floor(hash2(seed, 2.2) * n);
   const shopRank = poiType ? rankForType(poiType, seed) : hash2(seed, 5.5);
   // gevelreclame en markies van hetzelfde winkeltype als het interieur in de ruit (winkelkit.js)
   const look = facadeLook(shopRank);
@@ -1121,7 +1134,14 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   const floorH = depth / floorCount;
   const open = edges.filter((e) => !e.party && e.len >= 1.6);
   // de voordeur en de winkelpui aan de straatkant (AI-tells 23-11, facadefront.js); zonder straat in zicht de oude keuze
-  const mainEdge = streetFrontEdge(mapRef(), b, open) || towardStreetEdge(mapRef(), b, open) || (open.length ? open : edges).slice().sort((p, q) => q.len - p.len)[r(8) < 0.75 || open.length < 2 ? 0 : 1];
+  // a door never goes on a wall with another building (or its shed) against it 1 m out: nobody can walk up to it (#1554)
+  const doorOpen = doorWalls(mapRef(), b, open);
+  let mainEdge = streetFrontEdge(mapRef(), b, doorOpen) || towardStreetEdge(mapRef(), b, doorOpen) || (open.length ? open : edges).slice().sort((p, q) => q.len - p.len)[r(8) < 0.75 || open.length < 2 ? 0 : 1];
+  // a place (shop, cafe) in the building: its marker and prompt stand there, so the door goes on the facade nearest it (#1554)
+  const placePt = houseboat ? null : placePointFor(edges.map((e) => [e.ax, e.ay]));
+  if (placePt && doorOpen.length > 1) mainEdge = edgeNearSpot(mapRef(), b, doorOpen, mainEdge, placePt);
+  // where along that wall the place is: the door goes in the bay nearest (null without a place)
+  const placeC = placePt && mainEdge ? Math.max(0, Math.min(mainEdge.len, (placePt.x - mainEdge.ax) * mainEdge.tx + (placePt.y - mainEdge.ay) * mainEdge.ty)) : null;
 
   const tallHistoric = centre && r(9) < 0.5;
   let style;
@@ -1176,7 +1196,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     let w = Math.min(glassWall ? 1.7 : style.w, bw - 0.55);
     if (w < 0.45) continue;
     const doorHere = e === mainEdge && !shopEdge && !houseboat;
-    const doorBay = doorWide ? Math.floor(n / 2) : (r(13) < 0.5 ? 0 : n - 1);
+    const doorBay = e === mainEdge && placeC != null ? Math.max(0, Math.min(n - 1, Math.floor(placeC / bw))) : doorWide ? Math.floor(n / 2) : (r(13) < 0.5 ? 0 : n - 1);
     for (let f = 0; f < floorCount; f++) {
       if (f === 0 && e === shopEdge) continue;
       if (industrial && f < floorCount - 1 && floorCount > 1) continue;
@@ -1219,7 +1239,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
       if (dw > 0.7) entrance = { e, c: e.len / 2, w: dw, h: dh, shop: false };
     }
   }
-  const front = shopEdge ? addShopfront(B, shopEdge, 0.15, shopEdge.len - 0.15, shopTop, S, seed, poiType, storyFacadeOf(b) ? storyFacadeOf(b).sign : null) : null;
+  const front = shopEdge ? addShopfront(B, shopEdge, 0.15, shopEdge.len - 0.15, shopTop, S, seed, poiType, storyFacadeOf(b) ? storyFacadeOf(b).sign : null, placeC) : null;
   if (front && front.door) entrance = { e: shopEdge, c: front.door.c, w: front.door.w, h: front.door.h, shop: true };
   // The door of this building as the interior needs it (epic Interieurs, #1150): the facade edge, where on it and how big, the
   // room behind the window next to it (the interior shows the same room), and the heights of the ground floor.
