@@ -267,6 +267,22 @@ export const PROP_REGISTER = {
     nl: 'Rietpol', bouwer: 'rietpol', gebruik: ['buiten'],
     norm: { tris: [100, 220], kleuren: 5, maat: [0.65, 2.03, 0.64], eisen: ['negen bladeren in drie groentinten', 'pluimen', 'grondkluit'] },
   },
+  brievenbus: {
+    nl: 'Brievenbus op een paal', bouwer: 'brievenbus', gebruik: ['buiten'],
+    norm: { tris: [60, 130], kleuren: 5, maat: [0.32, 1.3, 0.44], eisen: ['stalen paal met voet', 'rode bus met gebogen dak', 'gleuf en klep', 'naambordje'] },
+  },
+  carport: {
+    nl: 'Carport', bouwer: 'carport', gebruik: ['buiten'],
+    norm: { tris: [110, 220], kleuren: 5, maat: [5.4, 2.5, 3.0], eisen: ['vier stalen palen', 'licht hellend dak', 'balken en een dakgoot', 'tegelvloer met voegen'] },
+  },
+  pallets: {
+    nl: 'Pallets met lading', bouwer: 'pallets', gebruik: ['buiten'],
+    norm: { tris: [300, 500], kleuren: 4, maat: [1.2, 1.25, 0.8], eisen: ['drie pallets op elkaar met dragers', 'dekplanken', 'dozenlading', 'spanbanden en krimpfolie'] },
+  },
+  speeltoestel: {
+    nl: 'Speeltoestel met glijbaan', bouwer: 'speeltoestel', gebruik: ['buiten'],
+    norm: { tris: [150, 260], kleuren: 5, maat: [3.4, 1.6, 1.6], eisen: ['vier palen met platform', 'dakje en borstwering', 'glijbaan met zijkanten', 'ladder en zandvlak'] },
+  },
 };
 
 export const PROP_IDS = Object.keys(PROP_REGISTER);
