@@ -3,7 +3,7 @@
 # uitslag.json). Zo hoeft geen agent zelf een Electron te starten: `node scripts/beeld/run.mjs --ref=ci/<naam>` start de workflow,
 # wacht en downloadt de beelden naar de eigen .scr. Uitleg: docs/ACTIONS.md, sectie "Beeldservice".
 #
-# De wereld komt uit een eerdere bouw, nooit uit een live-opvraag: standaard het asset gde-world.tgz van de nieuwste release, of de
+# De wereld komt uit een eerdere bouw, nooit uit een live-opvraag: standaard de artifact van de nieuwste geslaagde world-build-run van dezelfde branch, anders het asset gde-world.tgz van de nieuwste release, of de
 # artifact gde-world van een world-build-run (invoer `wereld_run`, gaat voor) of van een andere release (`wereld_tag`).
 # Software-GL (geen GPU): de beelden zijn bedoeld om te zien wat er staat (plek, camera, HUD, menu), niet voor pixelvergelijking met
 # beelden van een echte GPU.
@@ -46,11 +46,15 @@ jobs:
     timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
-      SCENES: ${{ inputs.scenes || 'alles' }}
+      SCENES_INVOER: ${{ inputs.scenes }}
+      EVENT: ${{ github.event_name }}
+      REF_NAME: ${{ github.ref_name }}
       WERELD_RUN: ${{ inputs.wereld_run }}
       WERELD_TAG: ${{ inputs.wereld_tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -63,12 +67,27 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
 
+      # slim (scripts/beeld/select.mjs): bij een push alleen de nieuwe of gewijzigde scenes van deze branch ten opzichte van ci/integratie plus de rooktest (appartement, hud-lopen); 
+      # alles bij een handmatige start zonder invoer en op ci/integratie zelf; een handmatige start met scenes-invoer doet precies die scenes
+      - name: Welke scenes?
+        run: |
+          git fetch origin ci/integratie:refs/remotes/origin/ci/integratie --no-tags 2>/dev/null || true
+          SCENES=$(node scripts/beeld/select.mjs --event="$EVENT" --ref="$REF_NAME" --invoer="$SCENES_INVOER")
+          echo "SCENES=$SCENES" >> "$GITHUB_ENV"
+          echo "scenes: $SCENES"
+
       - name: Scenes controleren
         run: node scripts/beeld_test.mjs
 
       - name: De wereld
         run: |
           mkdir -p "$RUNNER_TEMP/gde-world"
+          # zonder invoer: de wereld van de nieuwste geslaagde world-build-run van DEZE branch (de wereld hoort bij de JS: een wijziging
+          # aan de wereldbouw, zoals #1504, laat de beelden anders de oude wereld van de release zien), anders het asset van de release
+          if [ -z "$WERELD_RUN" ] && [ -z "$WERELD_TAG" ]; then
+            WERELD_RUN=$(gh run list --workflow world-build.yml --branch "$REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' --repo "$GITHUB_REPOSITORY" || true)
+            [ -z "$WERELD_RUN" ] || echo "eigen wereldbouw van $REF_NAME gevonden: run $WERELD_RUN"
+          fi
           if [ -n "$WERELD_RUN" ]; then
             gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
             echo "wereld uit run $WERELD_RUN" > "$RUNNER_TEMP/wereld-bron.txt"
@@ -113,6 +132,13 @@ jobs:
             echo 'De beelden en `overzicht.html` zitten in de artifact `beeld`.'; echo
             echo '```'; tail -20 "$GITHUB_WORKSPACE/beeld-uit/run.log" 2>/dev/null; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # scene- en meetfouten (exit 1) maken de run niet rood (geen mail): ze staan als MISLUKT in de samenvatting en in uitslag.json;
+          # alleen een infrastructuurfout (verkeerd gebruik, geen game, Electron niet te starten: exit 2 of hoger) laat de job falen
+          if [ "$code" != 0 ]; then
+            { echo; echo "**$(node ../scripts/beeld/mislukt.mjs "$GITHUB_WORKSPACE/beeld-uit/beelden" || echo MISLUKT: zie run.log)**"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::beeldservice MISLUKT (afsluitcode $code), zie de samenvatting"
+          fi
+          [ "$code" -le 1 ] && exit 0
           exit $code
 
       - uses: actions/upload-artifact@v4

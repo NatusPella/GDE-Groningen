@@ -358,7 +358,7 @@ export function buildBuilding(src, ctx = {}) {
     const wall = src.wall !== undefined ? src.wall : osmLv ? osmLv * LEVEL_M : form === 'block' ? 3 * LEVEL_M : form === 'barn' ? 4.4 : form === 'shed' ? 3 : 2 * LEVEL_M;
     h = levelsOf(type, wall);
   }
-  // BAG (#1504, ADR 0069): the use, the count of objects and the year of the pand decide the kind where the OSM tag does not say
+  // BAG (#1504, ADR 0070): the use, the count of objects and the year of the pand decide the kind where the OSM tag does not say
   // (GDE_BAGTYPE=0: the old rules, for the audit's baseline); a farm, church or hand-made building keeps its own
   const rec = src.bag3d;
   let bagType = null, floors = 1;

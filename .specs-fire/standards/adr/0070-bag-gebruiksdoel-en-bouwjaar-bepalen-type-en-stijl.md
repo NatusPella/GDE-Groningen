@@ -1,4 +1,4 @@
-# 0069 - BAG-gebruiksdoel en bouwjaar bepalen het soort en de stijl van een gebouw
+# 0070 - BAG-gebruiksdoel en bouwjaar bepalen het soort en de stijl van een gebouw
 
 - **Status:** besloten
 - **Datum:** 2026-12-13

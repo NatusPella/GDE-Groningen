@@ -1,6 +1,6 @@
 // Pure hulpfuncties van de beeldservice (scripts/beeld/run_scenes.mjs, run.mjs en de workflow beeld.yml); getest door scripts/beeld_test.mjs.
 
-export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'cutscene'];
+export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'cutscene', 'benchmark'];
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const isPlek = (p) => p === 'thuis' || (p && typeof p === 'object' && (typeof p.landmark === 'string' || (Number.isFinite(p.x) && Number.isFinite(p.y))));
 const isVec = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);

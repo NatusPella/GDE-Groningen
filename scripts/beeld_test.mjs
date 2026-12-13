@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { mislukt } from './beeld/mislukt.mjs';
+import { kiesScenes, gewijzigdeScenes, ROOKTEST } from './beeld/select.mjs';
 import { validateScenes, selectScenes, overviewHtml, workflowArgs, SOORTEN } from './beeld/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,7 +35,7 @@ ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], cam: [1, 2] }] }).l
 ok(validateScenes({ ...basis, scenes: [{ id: 'm', titel: 'M', soort: 'menu', plek: 'thuis' }] }).length > 0, 'menu zonder tab');
 ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], acties: [{ kapot: 1 }] }] }).length > 0, 'onbekende actie');
 ok(validateScenes({ ...basis, scenes: [{ id: 'w', titel: 'W', soort: 'winkel', winkel: 0 }] }).length === 0, 'winkel heeft geen plek nodig');
-ok(SOORTEN.length === 5, 'vijf soorten');
+ok(SOORTEN.length === 6, 'zes soorten');
 
 // selectie
 ok(selectScenes(cfg, 'alles').length === cfg.scenes.length, 'alles');
@@ -68,6 +70,32 @@ ok(/upload-artifact@v4[\s\S]*name: beeld\b/.test(wf), 'artifact beeld');
 ok(!/gh release (create|upload)|contents:\s*write/.test(wf), 'de workflow publiceert niets');
 ok(/permissions:\s*\n\s+contents: read/.test(wf), 'alleen leesrechten');
 ok(/\$\{\{ inputs\.scenes/.test(wf) && !/run:[^\n]*\$\{\{ inputs\./.test(wf), 'invoer gaat via env, niet in een shellregel');
+
+// slimme selectie bij een push (select.mjs)
+const sc = (id, extra = {}) => ({ id, titel: id, soort: 'wereld', plek: 'thuis', ...extra });
+const B = { schema: 1, formaat: '1280x720', preset: 'a', scenes: ['appartement', 'hud-lopen', 'x', 'y', 'z'].map((i) => sc(i)) };
+const N = (scenes, kop = {}) => ({ ...B, ...kop, scenes });
+ok(gewijzigdeScenes(B, B).length === 0, 'niets veranderd');
+ok(gewijzigdeScenes(B, N([...B.scenes, sc('nieuw')])).join() === 'nieuw', 'een nieuwe scene');
+ok(gewijzigdeScenes(B, N(B.scenes.map((s) => (s.id === 'x' ? sc('x', { cam: [1, 2, 3] }) : s)))).join() === 'x', 'een gewijzigde scene');
+ok(gewijzigdeScenes(B, N(B.scenes, { preset: 'b' })).length === 5, 'een andere preset raakt alles');
+ok(gewijzigdeScenes(null, B).length === 5, 'zonder basis is alles nieuw');
+ok(gewijzigdeScenes(B, N([...B.scenes].reverse())).length === 0, 'alleen de volgorde veranderen telt niet');
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: B }) === ROOKTEST.join(), 'push zonder nieuws: alleen de twee rooktest-scenes', kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: B }));
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([...B.scenes, sc('nieuw')]) }) === 'appartement,hud-lopen,nieuw', 'push met een nieuwe scene: rooktest plus nieuw');
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N(B.scenes.map((s) => (s.id === 'hud-lopen' ? sc('hud-lopen', { cam: [0, 0, 5] }) : s))) }) === 'appartement,hud-lopen', 'gewijzigde rooktest-scene komt niet dubbel');
+ok(kiesScenes({ event: 'push', ref: 'ci/integratie', basis: B, nieuw: B }) === 'alles', 'ci/integratie zelf: alles');
+ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: '', basis: B, nieuw: B }) === 'alles', 'handmatig zonder invoer: alles');
+ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: 'x,y', basis: B, nieuw: B }) === 'x,y', 'handmatig met invoer: precies die scenes');
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([sc('appartement'), sc('hud-lopen')]) }) === 'alles', 'als de selectie alle scenes is, is het alles');
+ok(/select\.mjs/.test(read('.github/workflows/beeld.yml')) && /fetch-depth: 0/.test(read('.github/workflows/beeld.yml')), 'workflow kiest slim en haalt de basis op');
+// scene- en meetfouten maken de run niet rood (besluit 13-12, geen mails): MISLUKT in de samenvatting
+ok(mislukt({ mist: ['a'], faalde: ['b: boem'] }) === 'MISLUKT: a ontbreekt; b: boem', 'mislukt() noemt wat ontbreekt en faalde');
+ok(mislukt({ mist: [], faalde: [] }) === '' && /geen uitslag/.test(mislukt(null)), 'mislukt(): leeg bij alles in beeld, melding zonder uitslag');
+const wfs = ['beeld', 'meetmachine', 'pr-beelden'].map((n) => [n, read('.github/workflows/' + n + '.yml')]);
+for (const [n, w] of wfs) ok(/MISLUKT/.test(w), n + ': meldt MISLUKT in de samenvatting');
+ok(/-le 1 \] && exit 0/.test(read('.github/workflows/beeld.yml')) && (read('.github/workflows/meetmachine.yml').match(/-le 1 \] && exit 0/g) || []).length === 4, 'beeld en meetmachine: exit 1 (meetfout) is groen, hogere codes (infrastructuur) rood');
+ok(!/exit 1\b/.test(read('.github/workflows/pr-beelden.yml').replace(/#.*/g, '')), 'pr-beelden is adviserend');
 
 // de meetmachine-workflow (fps, regressie, videoqa, jacht)
 const mm = read('.github/workflows/meetmachine.yml');

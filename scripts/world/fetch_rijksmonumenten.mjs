@@ -1,5 +1,5 @@
 // Rijksmonumenten (#1504): de puntlocaties uit het openbare register van de Rijksdienst voor het Cultureel Erfgoed
-// (PDOK, CC BY 4.0), voor de wereldbouw. Alleen tijdens het BOUWEN van de wereld (constitution 4, ADR 0069).
+// (PDOK, CC BY 4.0), voor de wereldbouw. Alleen tijdens het BOUWEN van de wereld (constitution 4, ADR 0070).
 // Alleen de plek en het monumentnummer; geen omschrijvingen, geen eigenaren.
 //
 //   node scripts/world/fetch_rijksmonumenten.mjs            de hele provincie (vakken van 5 km, paginering)

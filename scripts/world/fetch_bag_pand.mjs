@@ -1,5 +1,5 @@
 // BAG per pand (#1504): bouwjaar, gebruiksdoel en aantal verblijfsobjecten uit de openbare BAG-pandlaag van PDOK
-// (Kadaster, CC0), voor de wereldbouw. Alleen tijdens het BOUWEN van de wereld (constitution 4, ADR 0069); het
+// (Kadaster, CC0), voor de wereldbouw. Alleen tijdens het BOUWEN van de wereld (constitution 4, ADR 0070); het
 // spel haalt hier niets van op. Geen adressen en geen huisnummers: alleen de pandlaag, nooit de verblijfsobjectlaag.
 //
 //   node scripts/world/fetch_bag_pand.mjs                 de hele provincie (cellen van 2 km waar 3D BAG panden heeft)

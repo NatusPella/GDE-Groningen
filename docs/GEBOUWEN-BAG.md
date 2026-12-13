@@ -1,6 +1,6 @@
 # Gebouwsoort en gevelstijl uit BAG en RCE (#1504)
 
-Naslag bij [ADR 0069](../.specs-fire/standards/adr/0069-bag-gebruiksdoel-en-bouwjaar-bepalen-type-en-stijl.md). Alleen tijdens het bouwen van de wereld; het spel haalt niets op.
+Naslag bij [ADR 0070](../.specs-fire/standards/adr/0070-bag-gebruiksdoel-en-bouwjaar-bepalen-type-en-stijl.md). Alleen tijdens het bouwen van de wereld; het spel haalt niets op.
 
 ## Data
 

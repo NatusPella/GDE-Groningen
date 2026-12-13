@@ -1,4 +1,4 @@
-// Het soort en de stijl van een pand uit de BAG (#1504, ADR 0069). Puur: geen DOM, geen three.js.
+// Het soort en de stijl van een pand uit de BAG (#1504, ADR 0070). Puur: geen DOM, geen three.js.
 // De wereldbouw (worldbuilder.js buildBuilding, scripts/world/build_province.mjs) leest hier het gebruiksdoel, het aantal
 // verblijfsobjecten en het bouwjaar per pand; het spel zelf haalt niets op, het ziet alleen de rijvelden in de tegel:
 //   type   het soort (de namen die models3d_buildings.js archetypeOf kent)

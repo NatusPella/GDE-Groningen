@@ -69,7 +69,7 @@ per pand het gebruiksdoel, het aantal verblijfsobjecten en het bouwjaar uit de B
 monumentenregister van de Rijksdienst voor het Cultureel Erfgoed via PDOK, onder
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.nl) (`scripts/world/fetch_rijksmonumenten.mjs`
 naar `data/world/rijksmonumenten.json.gz`). Alleen opgehaald tijdens het bouwen van de wereld, nooit door het
-spel zelf (ADR 0069).
+spel zelf (ADR 0070).
 
 ## Terreinhoogte — AHN (PDOK)
 
