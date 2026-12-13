@@ -260,6 +260,8 @@ export const ACHIEVEMENTS = [
   { id: 'onweer', cat: 'spoor', title: 'Donder en bliksem', desc: 'Maak een onweersbui mee' },
 
   // #1460: Verhaal > Personages had geen doel; het ontmoeten (characters.js noteSpoken) telt de verzameling 'personages'
+  // #1619: erbij geweest bij zeldzame straatscènes (streetevents.js isZeldzaam)
+  { id: 'straatscenes_3', cat: 'verkennen', title: 'Erbij geweest', desc: 'Sta erbij als er iets zeldzaams op straat gebeurt (3 verschillende scènes)', set: 'straatscenes', goal: 3 },
   { id: 'personages_half', cat: 'sociaal', title: 'Bekende gezichten', desc: `Ontmoet ${Math.ceil(PERSONAGES_TOTAL / 2)} mensen uit het verhaal`, set: 'personages', goal: Math.ceil(PERSONAGES_TOTAL / 2) },
   // niet "alle": Harm zegt nog nergens iets (scripts/personages_bereik_test.mjs; Hilly praat in M21, Roelf en Hilje in de carbid-intro). Als hij een
   // ingesproken regel heeft, faalt die test en komt hier een prestatie voor alle personages bij.

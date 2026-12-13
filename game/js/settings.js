@@ -39,6 +39,7 @@ const BASE_DEFAULTS = {
   ritCamera: 'cabine', // de camera van de taxi- en treinrit (C of Y tijdens de rit): cabine, achter, zij of boven; lokaal per speler (ritpad.js)
   masterVolume: 1,
   musicVolume: 1,
+  voetbalIndeling: 'standaard', // #1634: de toetsen van de voetbalwedstrijd: standaard of klassiek (J K L); lokaal per speler (voetbalrules.js INDELINGEN)
   footballCameraCuts: FOOTBALL_CUTS_DEFAULT, // camerawisselingen in de voetbalwedstrijd (footballcam.js): uit, bij een dode bal of tv-uitzending; lokaal per speler
   sfxVolume: 0.75,
   voiceVolume: 1,
@@ -300,6 +301,7 @@ function load() {
     if (!COLOR_BLIND_MODES.includes(out.colorBlind)) out.colorBlind = DEFAULTS.colorBlind;
     if (!WORLD_COLOR_MODES.includes(out.worldColor)) out.worldColor = DEFAULTS.worldColor;
     if (!FOOTBALL_CUTS.includes(out.footballCameraCuts)) out.footballCameraCuts = DEFAULTS.footballCameraCuts;
+    if (out.voetbalIndeling !== 'klassiek') out.voetbalIndeling = 'standaard';
     if (!PAD_LAYOUT_CHOICES.includes(out.padLayout)) out.padLayout = DEFAULTS.padLayout;
     if (!HINT_SOURCE_CHOICES.includes(out.hintSource)) out.hintSource = DEFAULTS.hintSource;
     if (!TOUCH_CONTROLS_CHOICES.includes(out.touchControls)) out.touchControls = DEFAULTS.touchControls;
@@ -439,7 +441,7 @@ const CHOICES = {
   subtitleContrast: SUBTITLE_CONTRASTS, colorBlind: COLOR_BLIND_MODES, padLayout: PAD_LAYOUT_CHOICES, hintSource: HINT_SOURCE_CHOICES,
   touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
   vliegstand: ['volg', 'ontspannen', 'pittig'], hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
-  ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS,
+  ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS, voetbalIndeling: ['standaard', 'klassiek'],
   onlineFiguur: ONLINE_FIGUREN,
 };
 const KEYED = { textSize: TEXT_SIZES, screenShake: SHAKE_STANDEN, subtitleVlak: SUBTITLE_VLAKKEN, subtitleSize: SUBTITLE_SIZES, quality: QUALITY_PRESETS, drawDistance: VIEW_DISTANCES, worldDensity: DENSITIES };

@@ -12,6 +12,7 @@ import { narrativeBusy } from './narrative.js';
 import { isCinematicActive } from './cinematics.js';
 import { isTrailerRunning } from './trailerstate.js';
 import { playerBusy } from './busy.js';
+import { ochtendKaart } from './ochtendkaart.js'; // #1623
 
 const NIGHT_JUMP = 4;
 const CARD_FROM = 6, CARD_UNTIL = 22;
@@ -91,10 +92,17 @@ export function noteSleep(w, fromHour, toHour) {
 function maybeCard(w, c, h) {
   if (h < CARD_FROM || h >= CARD_UNTIL || (w.time || 0) < graceUntil) return;
   const s = cardFor(c.day, c.seen);
-  if (!s) return;
+  // #1623: zonder speciale kaart krijgt elke ochtend toch een kaartje (hooguit vier regels uit wat er al is), één keer per dag
+  const o = s ? null : ochtendKaart({ info: formatDay(c.day), special: specialDay(c.day), komt: upcomingSpecials(c.day, 3), dag: c.day });
+  if (!s && (!o || c.seen.includes(o.id))) return;
   if (typeof document !== 'undefined' && !document.body.classList.contains('game-started')) return;
   if (playerBusy(w, ['missionPhase', 'sideJob', 'challenge', 'race', 'pigeon', 'heliRun']).busy) return;
   if (isCinematicActive() || narrativeBusy() || cardsBusy()) return;
+  if (o) {
+    c.seen = c.seen.filter((id) => !/^ochtend-/.test(id)); c.seen.push(o.id);
+    showCard(w, { kind: 'tip', kicker: 'Vandaag in Grunn', title: o.titel, body: o.regels.join(' '), voice: false, key: 'cal-' + o.id });
+    return;
+  }
   c.seen.push(s.id);
   showCard(w, { kind: 'tip', kicker: 'Vandaag in Grunn', title: s.card[0], body: s.card[1], icon: 'cal-' + s.icon, important: true, voice: false, key: 'cal-' + s.id });
 }

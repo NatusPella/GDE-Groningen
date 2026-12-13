@@ -21,7 +21,8 @@ import { playerBusy } from './busy.js';
 import { setLeashHolder } from './models3d_people.js';
 import { registreerRekwisieten } from './coopextra.js';
 import { readClock } from './dailyrhythm.js';
-import { EVENT, EVENT_KINDS, mayStart, rollsStart, pickKind, durationOf, layout, endReason, nextLine, gebiedOf } from './streetevents.js';
+import { EVENT, EVENT_KINDS, mayStart, rollsStart, pickKind, durationOf, layout, endReason, nextLine, gebiedOf, telErbij, erbijGeweest } from './streetevents.js';
+import { recordUnique } from './achievements.js';
 import { streekAt } from './regioleven.js';
 
 const BUSY = ['cinematic', 'respawn', 'heliRun', 'pigeon', 'train', 'padel', 'activityGame', 'race', 'challenge', 'mission'];
@@ -206,6 +207,12 @@ function finish(world, ev, far) {
 function stepActive(world, ev, dt, p) {
   const now = world.time;
   const dPlayer = dist(ev.x, ev.y, p.x, p.y);
+  // #1619: erbij geweest bij een zeldzame scène (de speler van dit apparaat; een gast krijgt het via zijn eigen scherm niet, zie het issue)
+  if (ev.phase === 'speelt' && !ev.erbij) {
+    const eigen = hoofdspeler(world);
+    ev.nearS = telErbij(ev.nearS, dist(ev.x, ev.y, eigen.x, eigen.y), dt);
+    if (erbijGeweest(ev.id, ev.nearS)) { ev.erbij = true; recordUnique(world, 'straatscenes', ev.id); }
+  }
   const why = endReason(ev, now, dPlayer);
   if (why === 'weg') { finish(world, ev, true); return; }
   if (why === 'tijd' && ev.phase === 'speelt') {

@@ -2,7 +2,7 @@
 // drie tot vijf), opstelling, einde en tekst; plus de bedrading (propregister, rekwisieten voor gasten, alleen de host).
 // Pure test, zonder wereld.   node scripts/streetevents_test.mjs
 import fs from 'node:fs';
-import { EVENT, EVENT_KINDS, EVENT_IDS, EVENT_LINES, mayStart, rollsStart, eligibleKinds, pickKind, durationOf, layout, endReason, nextLine, LINE_GAP, simulateCount, gebiedOf, GEBIEDEN } from '../game/js/streetevents.js';
+import { EVENT, EVENT_KINDS, EVENT_IDS, EVENT_LINES, mayStart, rollsStart, eligibleKinds, pickKind, durationOf, layout, endReason, nextLine, LINE_GAP, simulateCount, gebiedOf, GEBIEDEN, isZeldzaam, telErbij, erbijGeweest, ERBIJ_SECONDEN } from '../game/js/streetevents.js';
 import { streekAt } from '../game/js/regioleven.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
 import { NAME_INTRO } from '../game/js/dayroutine.js';
@@ -31,6 +31,15 @@ for (const id of EVENT_IDS) {
   ok(/\bklap\b/.test('een klap') && !/\b(sla)\b/.test('slagroom'), 'de woordgrens werkt (slagroom is geen geweld)');
   const poses = EVENT_IDS.flatMap((id) => EVENT_KINDS[id].rollen.map((r) => r.pose));
   ok(poses.every((p) => p == null || ['muziek', 'vendor', 'phone', 'angry', 'crouch', 'talk', 'call', 'horloge', 'krabben'].includes(p)), 'alleen bestaande houdingen', poses.join());
+}
+
+// --- #1619: kortere stilte en "erbij geweest" bij zeldzame scènes
+ok(EVENT.minGap <= 150, 'pauze tussen scènes hooguit 150 s', String(EVENT.minGap));
+ok(isZeldzaam('duo') && !isZeldzaam('muzikant') && !isZeldzaam('bestaatniet'), 'zeldzaam: duo ja, muzikant nee');
+{
+  let t = 0; for (let i = 0; i < 20; i++) t = telErbij(t, 10, 1);
+  ok(erbijGeweest('duo', t) && !erbijGeweest('muzikant', t), 'wie lang dichtbij staat bij een zeldzame scène was erbij; een gewone telt niet');
+  ok(!erbijGeweest('duo', ERBIJ_SECONDEN - 1) && telErbij(5, 80, 1) === 5, 'te kort of te ver weg telt niet');
 }
 
 // --- uren en omstandigheden -----------------------------------------------------------------------------------

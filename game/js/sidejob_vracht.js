@@ -28,6 +28,7 @@ import { planRun, roadStep, runHandling } from './vrachtrit.js';
 import { settle, KIND_NAMES } from './vrachtbeurs.js';
 import { newDriver, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
+import { urgentie } from './freighthud.js'; // #1630
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
 import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
 import { truckStats } from './vrachtbedrijf.js';
@@ -474,7 +475,7 @@ export default {
       const h = dockHulp(tr, d.dock);
       return { help, regels, marker: { x: d.dock.x, y: d.dock.y }, progress: `Rit ${c.streak + 1} · laaddeur · ${Math.round(h.dist)} m, ${d.hulpTekst || h.tip}`, goal: { label: `Achteruit tegen de laaddeur van ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
     }
-    return { help, regels, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.order.what} · ${d.order.tons} t · tank ${Math.round((d.driver.fuelL / d.driver.tankL) * 100)}% · moe ${Math.round(fatigue(d.driver) * 100)}%`, goal: { label: `Naar ${d.contract.klant}`, desc: `${signLabel(d.dest.street, d.nav && d.nav.route ? Math.max(0, d.nav.route.length - (d.navS || 0)) : Math.hypot(v0(c).x - d.dest.x, v0(c).y - d.dest.y))} · ${d.navText || d.contract.vracht}` } };
+    return { help, regels, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.order.what} · ${d.order.tons} t · ${urgentie({ deadlineS: d.order.deadlineS, verstrekenS: d.road && d.road.t }).tekst || 'onderweg'} · tank ${Math.round((d.driver.fuelL / d.driver.tankL) * 100)}% · moe ${Math.round(fatigue(d.driver) * 100)}%`, goal: { label: `Naar ${d.contract.klant}`, desc: `${signLabel(d.dest.street, d.nav && d.nav.route ? Math.max(0, d.nav.route.length - (d.navS || 0)) : Math.hypot(v0(c).x - d.dest.x, v0(c).y - d.dest.y))} · ${d.navText || d.contract.vracht}` } };
   },
 
   stop(c) {

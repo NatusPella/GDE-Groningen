@@ -1,3 +1,5 @@
+import { kanTitel } from './todokan.js';
+import { furnitureCatalog, furnitureOwned } from './furniture.js'; // #1623: Thuis als spaardoel
 import { hoofdspeler } from './players.js';
 // "Te doen": one catalogue of everything there is to do, for the pause menu
 // (Overzicht, Te doen), the map's marker card and search. Read only
@@ -54,7 +56,7 @@ import { samenWaarschuwing } from './coopstatus.js';
 import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
 import { snackSpaardoel } from './snackketen.js'; // S12: de volgende snackbar als spaardoel
-import { akteDoelen } from './spaardoelakten.js'; // golf 3 (p29): een voertuig per akte om voor te sparen
+import { akteDoelen, thuisDoelen } from './spaardoelakten.js'; // golf 3 (p29): een voertuig per akte om voor te sparen
 import { VEHICLE_STOCK } from './shopdata.js';
 import { getOwnedEntries } from './shops.js';
 import { storyGateProgress, storyFlag } from './storyquery.js';
@@ -683,15 +685,16 @@ function spaardoelItems(world) {
   let extra = [];
   try { const s = snackSpaardoel(); if (s) extra = [s]; } catch (e) { extra = []; }
   try { const p = storyGateProgress(); extra = extra.concat(akteDoelen({ akte: (p && p.partNow) || null, vehicles: VEHICLE_STOCK, eigen: getOwnedEntries().map((o) => o.key) })); } catch (e) { extra = extra || []; }
+  try { extra = extra.concat(thuisDoelen({ meubels: furnitureCatalog(), eigen: furnitureOwned().map((f) => f.id) })); } catch (e) { extra = extra || []; }
   const d = kiesSpaardoel({ geld: world.money, eigen: eigenTypen(bd), open: revealOpen(WORLD.land), extra });
   if (!d) return [];
-  const snack = d.id === 'snackbar', voertuig = d.id.startsWith('voertuig:');
+  const snack = d.id === 'snackbar', voertuig = d.id.startsWith('voertuig:'), thuis = d.id.startsWith('meubel:');
   return [{
     key: 'sp:' + d.id, group: 'loopbanen', icon: 'landmark', title: `Sparen voor: ${d.naam}`, status: '', medal: null,
     meta: `${euro(d.prijs)} · nog ${euro(d.nog)}`, record: `${d.pct}%`, goal: null,
     // menu-meta 0.70: geen doodlopende rij; de machine koop je onder Land en bedrijf, een snackbar aan de toonbank (geen scherm)
-    goto: snack || voertuig ? null : { tab: 'boerderij', label: 'Naar Land en bedrijf' },
-    detail: { kicker: snack ? 'Spaardoel · Kroketkoning' : voertuig ? 'Spaardoel · voertuig' : 'Spaardoel · boerderij', text: d.waar, rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
+    goto: snack || voertuig || thuis ? null : { tab: 'boerderij', label: 'Naar Land en bedrijf' },
+    detail: { kicker: snack ? 'Spaardoel · Kroketkoning' : thuis ? 'Spaardoel · thuis' : voertuig ? 'Spaardoel · voertuig' : 'Spaardoel · boerderij', text: d.waar, rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
   }];
 }
 
@@ -742,7 +745,7 @@ function electiveItems() {
   let open = [];
   try { open = getOpenElectives(); } catch (e) { return []; }
   const out = open.filter((o) => !o.picked).map((o) => ({
-    key: 'kan:' + o.id, group: 'verhaal', icon: 'missionIdle', title: o.title, meta: 'Verhaal · kan', status: '',
+    key: 'kan:' + o.id, group: 'verhaal', icon: 'missionIdle', title: kanTitel(o.title), meta: 'Verhaal · kan', status: '',
     medal: null, record: '', x: o.x, y: o.y, goal: { kind: 'elective', id: o.id, name: o.title },
     detail: { kicker: 'Verhaal · kan', text: o.lead, rows: [['Hoeft niet', 'Het verhaal gaat ook zonder door'], ...(o.to ? [['Waar', o.to]] : [])] },
   }));

@@ -2,7 +2,7 @@
 // jouw doelpunten, de adem als meter, een paar cijfers, één zin "wat nu" en de uitleg met animaties) en het bord bovenin (minigamekit.js createBoard: de stand en de klok, een
 // krachtmeter voor schot en voorzet, en de flits van een doelpunt). Toetsen staan als {TOKEN}: de HUD toont een toetsplaatje dat de echte keymap en de controller volgt.
 import { SIMICOON as I } from './simicoon.js';
-import { clockText } from './voetbalrules.js';
+import { clockText, hintsVoor } from './voetbalrules.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
 const ICOON = { aanval: 'worp', verdedig: 'schild', herstart: 'vlag', score: 'plaats', schoten: 'doel', tijd: I.klok, adem: 'rennen', bezit: 'stand' };
@@ -22,7 +22,7 @@ export const UITLEG = [
 const HELP_TEXT = '{WASD} lopen · {F} pass · {E} lang · {SPATIE} schot · {CTRL} tackle · {Q} wissel · {3} camera';
 // De toetsregel in groepen (Club-UI 24-11): een groep heeft een naam en hoort bij elkaar, zodat de regel nooit midden in een groep breekt. `render` maakt van een tekst met {TOKEN}s toetsplaatjes (keycap.js keyTextHtml).
 export const TOETS_GROEPEN = [['Lopen', '{WASD} lopen'], ['Bal', '{F} pass · {E} lang · {SPATIE} schot'], ['Verdedigen', '{CTRL} tackle · {Q} wissel'], ['Tactiek', '{1} stijl · {2} vorming'], ['Verder', '{3} camera · {BACKSPACE} stopt']];
-export const toetsGroepenHtml = (render) => TOETS_GROEPEN.map(([naam, tekst]) => `<span class="vb-hint__groep"><span class="vb-hint__naam">${esc(naam)}</span>${render(tekst)}</span>`).join('');
+export const toetsGroepenHtml = (render) => TOETS_GROEPEN.map(([naam, tekst]) => `<span class="vb-hint__groep"><span class="vb-hint__naam">${esc(naam)}</span>${render(hintsVoor(tekst))}</span>`).join('');
 
 const PHASE_WORD = { intro: 'Aanstaande', aftrap: 'Aftrap', spel: '', hervat: 'Herstart', goal: 'Doelpunt', rust: 'Rust', eind: 'Einde', klaar: 'Einde' };
 const helftTekst = (h) => `${h === 2 ? 'Tweede' : 'Eerste'} helft`;
@@ -51,7 +51,7 @@ export function voetbalHudModel(g0) {
   if (g.eigen != null) cijfers.push({ label: 'Jouw doelpunten', waarde: String(g.eigen), icoon: ICOON.schoten, primair: true });
   return {
     id: 'voetbal', controller: 'voetbal', titel: 'Voetbal Euroborg', icoon: ICOON.aanval, plek: g.formaatNaam || '5 tegen 5', stappen: steps, meter, cijfers, uitleg: g.uitleg && (g.fase === 'aftrap' || g.fase === 'hervat') ? UITLEG : [],
-    nu: watNu(g), hulp: HELP_TEXT, slecht: false,
+    nu: hintsVoor(watNu(g)), hulp: hintsVoor(HELP_TEXT), slecht: false,
   };
 }
 

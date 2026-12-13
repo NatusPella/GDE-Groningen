@@ -33,3 +33,11 @@ export function akteDoelen({ akte, vehicles, eigen = [] } = {}) {
   return uit;
 }
 export const uurPrijs = (prijs) => Math.round((prijs / ACTIVE_PER_HOUR) * 10) / 10;
+
+// #1623: Thuis is ook een spaardoel: het volgende meubel voor de flat (EIKEA) dat je nog niet hebt, als `extra` voor kiesSpaardoel.
+// meubels: furniture.js furnitureCatalog(); eigen: de id's van wat je al hebt of nog krijgt (furnitureOwned). Het goedkoopste kiest kiesSpaardoel zelf.
+export function thuisDoelen({ meubels = [], eigen = [] } = {}) {
+  const heb = new Set(eigen);
+  return meubels.filter((m) => m && m.id && !heb.has(m.id) && Number.isFinite(m.price) && m.price > 0)
+    .map((m) => ({ id: 'meubel:' + m.id, naam: m.label, prijs: m.price, waar: 'EIKEA: ' + (m.perk || 'iets voor je flat') + '. Bezorgd als je weer thuiskomt.' }));
+}

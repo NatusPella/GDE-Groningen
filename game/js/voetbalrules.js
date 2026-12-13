@@ -51,11 +51,33 @@ export const LAAD_S = 0.9;                // zoveel seconden houd je Schot of La
 
 // Welke canonieke toets welke knop is: dezelfde tabel voor het toetsenbord (de echte keymap, controls.js) en de uitleg. De controller gebruikt PAD_MAPS.voetbal.
 export const TOETSEN = { sprint: 'shift', schot: ' ', pass: 'f', lang: 'e', tackle: 'control', wissel: 'q' };
+// #1634: de indeling Klassiek: de knoppen naast elkaar op J K L, zoals wie ooit een voetbalspel speelde ze verwacht (J pass, K schot, L lang,
+// U tackle, I wissel). Een lokale keuze (Instellingen, Besturing): de invoerbyte blijft gelijk, dus geen protocolwijziging en de gast kiest zelf.
+export const INDELINGEN = Object.freeze({
+  standaard: TOETSEN,
+  klassiek: Object.freeze({ sprint: 'shift', schot: 'k', pass: 'j', lang: 'l', tackle: 'u', wissel: 'i' }),
+});
+export const INDELING_NAMEN = Object.freeze({ standaard: 'Standaard', klassiek: 'Klassiek (J K L)' });
+export const cleanIndeling = (i) => (INDELINGEN[i] ? i : 'standaard');
+let huidigeIndeling = 'standaard';
+export const zetIndeling = (i) => { huidigeIndeling = cleanIndeling(i); return huidigeIndeling; };
+export const huidigIndeling = () => huidigeIndeling;
+// De hinttekst van de standaardindeling met de letters van een andere indeling ({F} wordt {J}); geen verandering bij standaard.
+const HINT_TOKENS = { pass: 'F', lang: 'E', schot: 'SPATIE', tackle: 'CTRL', wissel: 'Q' };
+const TOKEN_NAAR_TOETS = (t) => (t === 'shift' ? 'SHIFT' : t === ' ' ? 'SPATIE' : t === 'control' ? 'CTRL' : t.toUpperCase());
+export function hintsVoor(tekst, indeling = huidigeIndeling) {
+  const ind = INDELINGEN[cleanIndeling(indeling)];
+  if (ind === TOETSEN || typeof tekst !== 'string') return tekst;
+  const naar = {};
+  for (const [knop, token] of Object.entries(HINT_TOKENS)) naar[token] = TOKEN_NAAR_TOETS(ind[knop]);
+  return tekst.replace(/\{(F|E|SPATIE|CTRL|Q)\}/g, (m, t) => `{${naar[t]}}`);
+}
 // Wat een speler van het toetsenbord of de controller aan invoer maakt: puur; isDown(k) en axis() zijn de functies van input.js.
-export function leesInvoer(isDown, axis) {
+export function leesInvoer(isDown, axis, indeling = huidigeIndeling) {
+  const T = INDELINGEN[cleanIndeling(indeling)];
   const [ax, ay] = axis ? axis() : [0, 0];
   return { mx: Number.isFinite(ax) ? ax : 0, my: Number.isFinite(ay) ? ay : 0, buttons: knopBits({
-    sprint: isDown(TOETSEN.sprint), schot: isDown(TOETSEN.schot), pass: isDown(TOETSEN.pass), lang: isDown(TOETSEN.lang), tackle: isDown(TOETSEN.tackle), wissel: isDown(TOETSEN.wissel),
+    sprint: isDown(T.sprint), schot: isDown(T.schot), pass: isDown(T.pass), lang: isDown(T.lang), tackle: isDown(T.tackle), wissel: isDown(T.wissel),
   }) };
 }
 // De invoer als bedoeling op het veld: richting (x dwars, y vooruit voor wie naar +y kijkt) en de knoppen als vlaggen.

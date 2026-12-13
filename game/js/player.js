@@ -1,4 +1,5 @@
 import { devWarn } from './devwarn.js';
+import { ademWaarschuwing } from './duikstatus.js'; // #1637
 import { swimDepth } from './swimcam.js';
 import { makeDive, stepDive, maxDiveDepth, DIVE } from './dive.js'; // vrij duiken (#1578)
 import { lookTurn, turnAngle } from './cammotion.js';
@@ -756,11 +757,13 @@ export class Player {
     // duiken (#1578): Ctrl zakt, Spatie stijgt; waterdiepte uit waterlevels.js, adem is arcade
     const wq = waterAt(map, this.x, this.y), maxD = maxDiveDepth(wq);
     if (maxD > 0 && !this.diveHinted) { this.diveHinted = true; world.addMessage('{CTRL}: onder water duiken, {SPACE}: stijgen', 3.5, { kind: 'tip' }); }
-    const dv = this.dive;
+    const dv = this.dive, ademVoor = dv.air;
     for (const e of stepDive(dv, { down: input.isDown('control'), up: input.isDown(' ') && dv.depth > DIVE.surfaceBand }, maxD, dt)) {
       if (e.type === 'dive') world.particles.push({ kind: 'splash', x: this.x, y: this.y, until: world.time + SPLASH_LIFE });
       else if (e.type === 'breathless') world.addMessage('Adem op: je komt vanzelf boven.', 2.5, { kind: 'tip' });
     }
+    const ademTip = ademWaarschuwing(ademVoor, dv.air); // #1637: de klok van de duik hoorbaar in tekst, op de helft en bij een kwart
+    if (ademTip) world.addMessage(ademTip, 2.5, { kind: 'tip' });
     this.diveDepth = dv.depth;
     this.z += (swimDepth(this.swimTilt, world.time, 0, surfaceLiftAt(map, this.x, this.y)) - dv.depth - this.z) * Math.min(1, dt * 5);
 
