@@ -1,3 +1,4 @@
+import { holdStartLock } from './startlock.js';
 import { devWarn } from './devwarn.js';
 import { SMS_SAY } from './smsvoice.js';
 import { missionStartWaits } from './loadlogic.js'; // S9: de startpoort
@@ -3202,13 +3203,13 @@ function holdWacht(world, S) {
   if (t && S.rivalHold) { t.speed = 0; t.throttle = 0; t.x = S.rivalHold.x; t.y = S.rivalHold.y; t.angle = S.rivalHold.angle; }
   const v = hoofdspeler(world).inVehicle;
   if (v) { v.speed = 0; v.throttle = 0; }
-  world.startLockUntil = world.time + 0.25;
+  holdStartLock(world, [v, S.target], world.time + 0.25);
 }
 function holdDijk(world, r) {
   for (const slot in r.auto) { const v = r.auto[slot]; if (v) { v.speed = 0; v.throttle = 0; } }
   const t = r.S.target;
   if (t && r.rival) { t.speed = 0; t.throttle = 0; t.x = r.rival.x; t.y = r.rival.y; t.angle = r.rival.angle; }
-  world.startLockUntil = world.time + 0.25;
+  holdStartLock(world, [...Object.values(r.auto), t], world.time + 0.25);
 }
 
 // Elke frame van de host: het aftellen, de tussenstand per deelnemer en de finish. Loopt door tot iedereen binnen is,

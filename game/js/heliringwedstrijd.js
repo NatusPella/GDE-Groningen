@@ -5,6 +5,7 @@
 // ringen bij met dezelfde ringregel als de solo-vlucht (heliringrules.js) en meldt de voortgang aan de baanlaag, die de stand, de uitslag en de prijs per plek
 // (in ieders eigen portemonnee en loopbaan Lucht) rekent. De gast tekent de ringen zelf uit het bericht van de gastheer (kodeerRingen).
 // Alleen is het gewoon de Ballonjacht met Dokter Dijkstra (helirun.js, `solo`).
+import { holdStartLock } from './startlock.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
@@ -147,7 +148,7 @@ function tik(w, dt) {
   if (r.af > 0) {
     r.af -= dt;
     for (const d of r.deeln) if (d.auto) { d.auto.speed = 0; d.auto.vz = 0; }
-    w.startLockUntil = r.af > 0 ? w.time + 0.25 : 0;
+    holdStartLock(w, r.deeln.map((d) => d.auto), r.af > 0 ? w.time + 0.25 : 0);
     const sec = Math.max(0, Math.ceil(r.af - 0.5));
     if (r.said !== sec) {
       r.said = sec;
