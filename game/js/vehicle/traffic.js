@@ -820,7 +820,8 @@ function followSpeedLimit(v, path, world, decel, chase) {
   const fx = Math.cos(v.angle), fy = Math.sin(v.angle);
   const stopGap = chase ? 1 : v.isBike || v.isScooter ? 0.8 : 1.8;
   const timeGap = chase ? 0.35 : 0.9;
-  const corridor = v.halfLen + 3 + Math.abs(v.speed) * 0.8;
+  const vHL = v.halfLen, vHW = v.halfWid; // #1048: de getters een keer per auto, niet per buur en meetpunt (elk geeft een getal op de heap)
+  const corridor = vHL + 3 + Math.abs(v.speed) * 0.8;
   const creeping = world.time < (v.creepUntil || 0);
   // #653: alleen de buren uit de index; de checks binnen de lus blijven gelijk
   // #1048: geindexeerde lus en een vaste lijst voor de drie meetpunten: geen iterator en geen array-literal per buur
@@ -829,6 +830,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
   for (let ni = 0; ni < nAll; ni++) {
     const o = ni < nNear ? near[ni] : _opl[ni - nNear];
     if (o === v || o.isBoat || o.sinking || o.id === ignoring || Math.abs((o.z || 0) - (v.z || 0)) > 3) continue;   // (a car in the garage under the street is no leader, parkeergarage.js)
+    const oHL = o.halfLen, oHW = o.halfWid;
     if (chase && v.chaseDodge && o.driver === 'player') continue;
     const dx = o.x - v.x, dy = o.y - v.y;
     if (dx * dx + dy * dy > (PATH_LEN + 5) ** 2) continue;
@@ -838,7 +840,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
     // vehicles side by side must not both wait for each other)
     if (rel > 0.8 && dx * Math.cos(v.angle) + dy * Math.sin(v.angle) < 0) continue;
     const ofx = Math.cos(o.angle), ofy = Math.sin(o.angle);
-    const reach = v.halfWid + o.halfWid + (rel < -0.5 ? 0.1 : 0.3);
+    const reach = vHW + oHW + (rel < -0.5 ? 0.1 : 0.3);
     const passing = v.laneMode === 'pass' && o.id === v.passId;
     // #1049: a creeping car (gridlock breaker) no longer brakes for a parked or abandoned car beside its path just because its
     // own nose points at it (a car askew after keren); it still brakes for one on its path (the projection below)
@@ -847,7 +849,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
     const probes = o.isTrailerBody ? _PROBE_K_LONG : _PROBE_K;
     for (let ki = 0; ki < probes.length; ki++) {
       const k = probes[ki];
-      const qx = o.x + ofx * o.halfLen * k, qy = o.y + ofy * o.halfLen * k;
+      const qx = o.x + ofx * oHL * k, qy = o.y + ofy * oHL * k;
       const fwd = (qx - v.x) * fx + (qy - v.y) * fy;
       if (fwd < 0.3) continue;
       const pr = projectOnPathInto(path, qx, qy, _prK[ki]);
@@ -860,11 +862,11 @@ function followSpeedLimit(v, path, world, decel, chase) {
     let along = (ofx * o.speed + o.driftX) * hit.tx + (ofy * o.speed + o.driftY) * hit.ty;
     if (along < -1) {
       const pc = projectOnPathInto(path, o.x, o.y, _prD);
-      if (!pc || pc.lat > v.halfWid + o.halfWid - 0.1) continue;
+      if (!pc || pc.lat > vHW + oHW - 0.1) continue;
       along = 0;
     }
     const lead = Math.max(0, along);
-    const gap = hit.s - v.halfLen - Math.max(o.halfWid, o.halfLen * 0.2);
+    const gap = hit.s - vHL - Math.max(oHW, oHL * 0.2);
     const vf = Math.max(0, Math.min(
       lead + 0.5 * (gap - stopGap - timeGap * Math.max(0, v.speed)),
       Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap))) + lead * 0.7,
