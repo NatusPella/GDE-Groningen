@@ -2349,6 +2349,18 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "parkedsyncguard",
+   "reden": "Golf 7 (#1590): pure idle-guard van de lokale tekenlaag van geparkeerde auto's; elke speler tekent zijn eigen wereld, geen spelstaat of netwerk, geen hostrecht."
+  },
+  {
+   "glob": "dedupeguard",
+   "reden": "Golf 7 (#1591): pure teller die bepaalt wanneer dubbele voertuigen worden weggewerkt; draait bij wie de wereld simuleert, geen spelstaat of netwerk, geen hostrecht."
+  },
+  {
+   "glob": "monoaudio",
+   "reden": "Golf 7 (#1617): mono-geluid is een lokale audio-instelling per speler (gde-settings); niets gaat over het net, geen hostrecht."
+  },
+  {
    "glob": "sportplekken",
    "reden": "Golf 3 F8: pure kaartdata van echte sport- en vrijetijdsplekken (zelfde bestand bij elke speler, geen spelstaat, opslag of netwerk); elke speler leest dezelfde plekken, geen hostrecht."
   },

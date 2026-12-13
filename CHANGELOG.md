@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Politie en rokende auto's: een agent in de buurt van een rokende auto die jij bestuurt houdt een korte preek (geen ster, geen boete), een keer per rookpluim (#1628). Samen spelen: elke speler krijgt de preek voor zijn eigen auto, ook een gast achter het stuur. Niet in beeld gezien.
 - Toetsen in meldingen: Snel laden en opslaan ({F5}, {F9}), duiken, het voorstel om een filmpje over te slaan en de vraag om mee te rijden in een konvooi tonen hun toets nu als toetsplaatje in plaats van als losse letter (#1597).
 - Samen spelen, gepakt worden: ook een gast die in het spel van de host wordt gepakt verliest zijn eigen verse buit en staat acht minuten bekend bij de politie, net als wie het spel opende; tijdens een missie kost het niets (#1597). Per speler, in zijn eigen spel.
 - Lijnbus: bij elke halte krijg je een oordeel (Netjes gehalteerd, Op tijd, Te vroeg, Ruim te laat) uit je aankomsttijd, de voordeur en de lage instap, en de drukte volgt de dag: spits 's ochtends en aan het eind van de middag, een lege bus 's nachts (#1631). Samen spelen: het oordeel is van de chauffeur, het hulpje houdt deuren en kaartjes; per speler in de eigen rit. Niet in beeld gezien.
