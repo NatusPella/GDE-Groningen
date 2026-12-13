@@ -23,7 +23,7 @@ export function wearRng(seed) {
 // Komt dit voertuig in aanmerking? Geen wrak, geen politie of ambulance, geen eigen of getunede auto, geen held.
 export function wearEligible(v) {
   if (!v || !v.model || v.wrecked || v.isPolice || v.isAmbulance || v.isHeroCar || v.playerOwned || v.look) return false;
-  if (v.isBike || v.isScooter || v.isBoat || v.isHeli || v.isPlane || v.isBus || v._mount) return false;
+  if (v.isBike || v.isScooter || v.isBoat || v.isHeli || v.isPlane || v._mount) return false;
   const n = v.model.name;
   return n !== 'foodtruck' && n !== 'taxi' && n !== 'cashvan' && n !== 'police';
 }
@@ -37,6 +37,7 @@ export function wearFor(v) {
   const dirt = DIRT_STEPS[Math.min(3, Math.floor(r() * (r() < 0.3 + oud * 0.3 ? 4 : 2)))];
   const rust = r() < 0.1 + oud * 0.35 ? 1 + Math.floor(r() * 3) : 0;
   const sticker = r() < 0.14 + oud * 0.1 ? WEAR_STICKERS[Math.floor(r() * WEAR_STICKERS.length)] : null;
+  if (v.isBus) return { dirt: Math.min(dirt, 0.5), rust: 0, sticker: null }; // een bus: alleen wat vuil, elke bus een beetje anders (#1422)
   return { dirt, rust, sticker };
 }
 

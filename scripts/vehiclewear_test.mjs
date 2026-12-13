@@ -58,7 +58,8 @@ ok(a.userData.body.material[0].color.getHex() === b.userData.body.material[0].co
 ok(!!a.userData.wearOverlay === !!b.userData.wearOverlay, 'dezelfde id, dezelfde overlay');
 // bussen, fietsen en boten raken we niet aan
 const bus = buildVehicleMesh({ id: 5, isBus: true, model: { name: 'midibus', len: 8.4, wid: 2.3, color: '#132a44' }, health: 100 });
-ok(!bus.userData.wearOverlay && !bus.userData.wearDirt, 'bus blijft zoals hij is');
+ok(!bus.userData.wearOverlay, 'een bus krijgt geen roest of plakker');
+ok(wearFor({ id: 5, isBus: true, model: { name: 'midibus' } }).dirt <= 0.5 && wearFor({ id: 5, isBus: true, model: { name: 'midibus' } }).rust === 0, 'een bus krijgt hoogstens wat vuil');
 
 console.log(`vehiclewear_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

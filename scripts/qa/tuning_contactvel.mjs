@@ -15,12 +15,12 @@ const TYPES = { hatch: [3.9, 1.7], sedan: [4.6, 1.8], wagon: [4.8, 1.8], sport: 
 const types = (process.argv[4] || 'hatch,sedan,sport,suv').split(',');
 const TW = field === 'plane' ? 640 : 320, TH = field === 'plane' ? 380 : 190, SKY = [200, 215, 230];
 
-function render(mesh, az, el, W, Hh) {
+function render(mesh, az, el, W, Hh, sc = 0) {
   mesh.updateMatrixWorld(true);
   const buf = new Uint8Array(W * Hh * 3), zb = new Float32Array(W * Hh).fill(Infinity);
   for (let i = 0; i < W * Hh; i++) { buf[i * 3] = SKY[0]; buf[i * 3 + 1] = SKY[1]; buf[i * 3 + 2] = SKY[2]; }
   const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
-  const scale = Math.min(W, Hh * 1.9) / (field === 'plane' ? 12 : 5.2);
+  const scale = Math.min(W, Hh * 1.9) / (sc || (field === 'plane' ? 12 : 5.2));
   const P = (x, y, z) => { // wereld naar scherm: draai om y (az), kantel (el)
     const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
     const y1 = y * ce - z1 * se, d = x * sa * ce - y * se - z * ca * ce; // d kleiner = dichterbij
@@ -69,7 +69,7 @@ function render(mesh, az, el, W, Hh) {
   return buf;
 }
 
-const opts = field === 'plane' ? [{ id: 'plane' }] : field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
+const opts = field === 'variant' ? ['hatch', 'ev', 'tokkie', 'rust', 'bus'].map((id) => ({ id })) : field === 'plane' ? [{ id: 'plane' }] : field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
 const cols = types.length * 2, rows = opts.length;
 const SW = cols * TW, SH = rows * TH;
 const sheet = new Uint8Array(SW * SH * 3);
@@ -80,10 +80,16 @@ for (const o of opts) {
     const [len, wid] = TYPES[t] || [4, 2];
     const veh = { id: 7, model: { name: t, len, wid, color: '#2e5f9e', maxSpeed: 20, accel: 5, brake: 9 }, health: 100, look: field === 'wear' ? undefined : { [field]: o.id, color2: '#f9c80e' } };
     if (field === 'wear') veh.id = o.id;
+    if (field === 'variant') {
+      delete veh.look; veh.id = 5; veh.model.name = t; veh.model.len = 4.0;
+      if (o.id === 'ev') veh.model.electric = true; else if (o.id === 'tokkie') veh.model.tokkie = true; else if (o.id === 'rust') veh.model.rusty = true;
+      if (o.id === 'bus') { veh.isBus = true; veh.model = { name: 'bus', len: 11.5, wid: 2.5, color: '#2e5f9e' }; }
+    }
     if (field === 'plane') { veh.isPlane = true; veh.model = { name: 'plane', color: '#e9e4d3', len: 7, wid: 11 }; delete veh.look; }
     const m = buildVehicleMesh(veh);
-    for (const [az, el] of (field === 'wear' || field === 'plane' ? [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.03]] : [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]])) {
-      const tile = render(m, az, el, TW, TH);
+    for (const [az, el] of (field === 'wear' || field === 'plane' || field === 'variant' ? [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.03]] : [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]])) {
+      const isBus = field === 'variant' && o.id === 'bus';
+      const tile = render(m, isBus ? Math.PI * (c % 2 ? 0.25 : 1.25) : az, isBus ? 0.12 : el, TW, TH, isBus ? 15 : 0);
       for (let y = 0; y < TH; y++) sheet.set(tile.subarray(y * TW * 3, (y + 1) * TW * 3), ((r * TH + y) * SW + c * TW) * 3);
       c++;
     }
