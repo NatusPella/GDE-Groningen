@@ -67,6 +67,7 @@ async function bsMain() {
       else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld);
       else if (a.bezitKaart) await bezit.kaart();
       else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); placePlayer(bezit.eerste.x, bezit.eerste.y); await rustig(); if (a.cam) camOp(bezit.eerste, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
+      else if (a.werkplaats) { const TW = await import('/js/tuningworkshopui.js'); if (!TW.openTuningWorkshop(world, player.inVehicle, {})) throw new Error('werkplaats opent niet (geen eigen voertuig?)'); await wacht(a.beelden || 30); }
       else if (a.toets) await press(a.toets, a.beelden || 2);
       else if (a.wacht) await wacht(a.wacht);
       else if (a.klok != null) clock(a.klok);
@@ -124,6 +125,19 @@ async function bsMain() {
         for (let k = 0; k < NA + 30; k++) { v.speed = 0; v.vx = 0; v.vy = 0; await advance({ capture: false }); }
         if (player.inVehicle !== v) throw new Error('niet in de auto');
         await acties(s.acties);
+      } else if (s.soort === 'voertuig') {
+        // een winkelvoertuig (sleutel uit VEHICLE_STOCK) los in beeld, met een camera ten opzichte van het voertuig
+        const d = plek(s.plek);
+        placePlayer(d.x, d.y);
+        hud(false);
+        await rustig();
+        clearArea(d.x, d.y, 60);
+        const v = spawn(s.voertuig, d.x, d.y, s.hoek ?? 0);
+        if (s.kleur) v.model.color = s.kleur;
+        for (let k = 0; k < NA; k++) { v.speed = 0; await advance({ capture: false }); }
+        camOp({ x: v.x, y: v.y }, { cam: s.cam || [-6, -5, 2], kijk: s.kijk || [0, 0, 0.8], fov: s.fov || 45 });
+        await acties(s.acties);
+        await wacht(5);
       } else if (s.soort === 'cutscene') {
         const d = plek(s.plek);
         placePlayer(d.x, d.y);
