@@ -34,10 +34,11 @@ const by = (label) => defs.find((d) => d.label === label);
     ok(Array.isArray(intake.rounds) && intake.rounds.length === 3, 'drie korte vragen');
     ok(intake.rounds.every((r) => r.options.some((o) => o.ok !== false)), 'elke vraag heeft een goed antwoord');
   }
+  // #962: de gang langs de camera's is een scène (M18.8 ongezien, M18.9 met manager), geen timingbalk meer
   const timings = stages.filter((s) => s.kind === 'timing');
-  ok(timings.length === 2, 'twee sluipstappen langs de camera\'s', String(timings.length));
-  ok(timings.every((s) => s.failAt === undefined && s.failText === undefined), 'een misser laat de missie niet meer mislukken (#962)');
-  ok(timings.every((s) => Number.isFinite(s.goodAt)), 'de tag voor een schone sluip blijft');
+  ok(timings.length === 0, 'geen timingbalk meer in M18', String(timings.length));
+  const gang = stages.filter((s) => s.kind === 'scene' && s.script && s.script.ids.some((i) => i === 'M18.8' || i === 'M18.9'));
+  ok(gang.length === 2 && gang.some((s) => s.tagGood === 'sluip-top'), 'de gang langs de camera\'s is een scène en geeft de sluip-tag zelf');
   const hold = stages.find((s) => s.kind === 'hold' && /logboek/i.test(s.label || ''));
   ok(!!hold && hold.set === 'serverkamer', 'het logboek wordt in de serverkamer gelezen (#956)', hold && hold.set);
   const logboek = stages.find((s) => s.kind === 'scene' && s.script && s.script.ids && s.script.ids.includes('M18.3'));
@@ -133,11 +134,11 @@ const by = (label) => defs.find((d) => d.label === label);
   applyAkte5(list);
   const all = [...defs, ...buildAkte5Defs({ map: { nearestRoadPoint: () => null }, walk: (x, y) => ({ x, y }), drive: (x, y) => ({ x, y }) }), ...list];
   const timings = all.flatMap((d) => (d.stages || []).filter((s) => s.kind === 'timing').map((s) => ({ d: d.label, s })));
-  ok(timings.length >= 4 && timings.length <= 6, 'er blijven een paar korte actie-QTE\'s over', String(timings.length));
+  ok(timings.length >= 2 && timings.length <= 6, 'er blijven een paar korte actie-QTE\'s over', String(timings.length));
   ok(timings.every(({ s }) => s.failAt === undefined && s.failText === undefined), 'geen enkele QTE laat de missie nog mislukken (#962)');
   ok(timings.every(({ s }) => Array.isArray(s.rounds) && s.rounds.length <= 3), 'elke QTE is kort: hooguit drie rondes');
   const kinds = timings.map(({ s }) => s.kicker || '').join(' | ');
-  ok(/Fierljep|wagons|modder|gang/.test(kinds), 'de overgebleven QTE\'s zijn actie (klimmen, springen, wippen, sluipen)', kinds);
+  ok(/Fierljep|wagons|modder|kat|kraankooi/.test(kinds), 'de overgebleven QTE\'s zijn actie (klimmen, springen, wippen, sluipen)', kinds);
   ok(!/wind|duiven|straten|vrienden/i.test(kinds), 'verhaal-QTE\'s zijn weg', kinds);
 }
 
