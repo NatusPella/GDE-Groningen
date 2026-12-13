@@ -37,6 +37,9 @@ const KEEP = {
   'storysteps_depth_city_air.js': 'plan van de verdieping H10, H11, H16 en Lucht (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
   'scheduledline.js': 'wagenpark (#1375): de vaste lijndienst van een crew als pure logica (scripts/crewroles_test.mjs); de koppeling met de busdienst en het net volgt',
   'woonpalet.js': 'woning (#1424): zomerse kleurpaletten per sfeer als gegevens (scripts/woonpalet_test.mjs); de koppeling met startwoning.js en de interieurbouwer volgt',
+  'papi.js': 'PAPI (#1635): de vier lampen van de glijhoek als pure functies (scripts/papi_test.mjs); de lampen in beeld volgen later',
+  'stoplichtsprint.js': 'stoplichtsprint (#1155, pakket 2): de regels van de dragrace als pure logica (scripts/stoplichtsprint_test.mjs); de activiteit met route, lichten en camera volgt',
+  'zomeravondreeks.js': 'Zomeravondreeks (#1155, pakket 2): de ladder van vijf races als data en pure regels (scripts/zomeravondreeks_test.mjs); de routes zijn nog niet getekend, de koppeling volgt',
   'storysteps_loopbanen.js': 'plan van de twintig loopbaandiensten (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
 };
 
