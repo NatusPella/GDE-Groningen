@@ -19,6 +19,7 @@ import { brakeSoundOn, brakeFollow, brakeReleaseTimes, squealLevelStep, SQUEAL_H
 import { createSamples, SAMPLE_INFO, vervangSleutel, variatie, autoDeurPlan, slipLoopNiveau, slipLoopRate, grindNodig, DRIFT_SLIP, driftLoopNiveau, driftLoopRate, HANDREM_MIN_V, SLIPSTOOT_SLIP } from './sfx/samples.js';
 import { initAmbience, updateAmbience, ambienceStats, getPlace, playAnimalCall } from './sfx/ambience.js';
 import { musicLowpassFor } from './sfx/binnenklank.js';
+import { createVoicePreloader } from './voiceprewarm.js';
 import { initFoley, updateFoley, propHit, foleyStats } from './sfx/foley.js';
 import { speel as speelMissieSting, stingVanEvent, medailleSting } from './sfx/stingen.js';
 import { isSfxEvent, eventCoolOk } from './sfx/sfxmap.js';
@@ -1269,6 +1270,12 @@ function newVoiceEl(src) {
   liveVoiceEls++;
   el.gdeLive = true;
   return el;
+}
+// de eerstvolgende stemmen van een scène alvast binnenhalen (voiceprewarm.js); stil, kost niets als er geen geluid is
+const voicePreloader = createVoicePreloader((src) => { const el = new Audio(); el.preload = 'auto'; el.src = src; return el; }, (el) => { try { el.removeAttribute('src'); el.load(); } catch (e) { devWarn('audio', e); } });
+export function preloadVoices(srcs) {
+  if (!ctx || muted) return 0;
+  return voicePreloader.preload(srcs);
 }
 function releaseEl(el) {
   if (!el || !el.gdeLive) return;
