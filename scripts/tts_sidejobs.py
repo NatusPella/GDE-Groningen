@@ -46,11 +46,18 @@ def job(l):
 
 
 lines = json.load(open(os.path.join(REPO, 'scripts', 'tts_sidejobs.json'), encoding='utf-8'))
-if len(sys.argv) > 1:
+if len(sys.argv) > 1 and sys.argv[1].isdigit():
     lines = lines[:int(sys.argv[1])]
 man_path = f'{OUT}/manifest.json'
 man = json.load(open(man_path, encoding='utf-8')) if os.path.exists(man_path) else {}
 log = load_log(OUT)
+if '--dry-run' in sys.argv:
+    # no key, no network: which lines a real run would record (a new or edited text, or a clip not yet logged)
+    todo = [l for l in lines if not current(log, f"{l['speaker']}|{l['text']}", f"{OUT}/{l['file']}", l.get('lang', LANG))]
+    for l in todo:
+        print(f"  {l['file']} ({l['voice']}): {l['text']}")
+    print(f'droogloop: {len(todo)} van {len(lines)} bijbaanregels te doen, ca. {sum(len(l.get("say") or l["text"]) for l in todo)} tekens')
+    sys.exit(0)
 u0 = usage()
 res = []
 with ThreadPoolExecutor(4) as ex:

@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { fieldsFor, lookKind, sanitizeLook } from './vehiclelook.js';
 import { forgetWheelPool } from './wheelinstances3d.js';
 import { glowBudget, MAX_GLOW_VISIBLE } from './tuningworld.js';
+import { wearFor, wearRng, dirtMix, DIRT_COLOR } from './vehiclewear.js';
 
 // Het beeld van de uiterlijk-tuning (epic Autotuning, #1155): vehiclelook.js zegt wat er op zit, dit bouwt
 // het op een gebouwd voertuigmodel (models3d_vehicles.js roept applyVehicleLook aan aan het eind van buildVehicleMesh).
@@ -140,6 +141,13 @@ class Acc {
     const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2, white = [1, 1, 1];
     if (side > 0) this.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], white, [u0, vBot, u1, vTop]);
     else this.quad([x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z], [0, 0, -1], white, [u0, vBot, u1, vTop]);
+  }
+  // een plakker op de achterkant (kofferklep): kijkt naar -x, de tekst leest van achteren van links naar rechts (+z)
+  decalRear(x, cy, cz, w, h, cell) {
+    const u0 = (cell % 2) * CELL_W / ATLAS_W, u1 = u0 + CELL_W / ATLAS_W;
+    const vTop = 1 - (CELL_Y0 + Math.floor(cell / 2) * CELL_H) / ATLAS_H, vBot = vTop - CELL_H / ATLAS_H;
+    const z0 = cz - w / 2, z1 = cz + w / 2, y0 = cy - h / 2, y1 = cy + h / 2;
+    this.quad([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0], [-1, 0, 0], [1, 1, 1], [u0, vBot, u1, vTop]);
   }
   geometry() {
     const g = new THREE.BufferGeometry();
@@ -573,6 +581,54 @@ export function applyVehicleLook(group, v, fit = null) {
   return calls;
 }
 const lookSig = (l) => Object.keys(l).sort().map((k) => k + ':' + l[k]).join(',');
+
+// Slijtage en variatie (#1421, vehiclewear.js): vuil kleurt en matteert de lak van dit voertuig (de materialen zijn per voertuig,
+// geen drawcall erbij); roestplekken bij de wielkasten en een plakker achterop zijn één gedeelde overlay (hoogstens 1 drawcall,
+// gedeeld per variant). Geeft het aantal extra drawcalls.
+const RUST = [0x8a4a22, 0x6b3a1c, 0x9b5a2a];
+export function applyVehicleWear(group, v, fit = null) {
+  const w = wearFor(v);
+  if (!w.dirt && !w.rust && !w.sticker) return 0;
+  const ud = group.userData;
+  let calls = 0;
+  try {
+    const body = ud.body;
+    const mats = body && Array.isArray(body.material) ? body.material : null;
+    if (mats && mats[0] && mats[0].color && w.dirt) {
+      const { mix, rough } = dirtMix(w.dirt);
+      mats[0].color.r += (DIRT_COLOR[0] - mats[0].color.r) * mix;
+      mats[0].color.g += (DIRT_COLOR[1] - mats[0].color.g) * mix;
+      mats[0].color.b += (DIRT_COLOR[2] - mats[0].color.b) * mix;
+      if (mats[0].roughness != null) mats[0].roughness = Math.min(1, mats[0].roughness + rough);
+      mats[0].needsUpdate = true;
+      ud.wearDirt = w.dirt;
+    }
+    if ((w.rust || w.sticker) && fit && body) {
+      const L = ud.deurLen || v.model.len || 4, W = ud.deurWid || v.model.wid || 1.8, hl = L / 2, hw = W / 2, variant = ((v.id ?? 0) % 5 + 5) % 5; // hybriden: de getekende maat
+      const key = ['wear', v.model.name || '', L, W, w.rust, w.sticker || '', variant].join('|');
+      const geo = cached(key, () => {
+        const A = new Acc(), r = wearRng(variant * 7919 + w.rust * 31 + 11), wr = fit.wr ?? 0.32;
+        for (let i = 0; i < w.rust; i++) {
+          const x = (i % 2 ? fit.fw : fit.rw) + (r() - 0.5) * 0.3, y = wr + 0.1 + r() * 0.18, s = r() < 0.5 ? 1 : -1; // vlak boven de wielkast tot de drempel
+          const col = RUST[Math.floor(r() * RUST.length)];
+          A.box(x, y, s * (hw + 0.004), 0.16 + r() * 0.2, 0.05 + r() * 0.08, 0.008, col);
+          A.box(x + (r() - 0.5) * 0.2, y - 0.06, s * (hw + 0.004), 0.07 + r() * 0.1, 0.05, 0.008, RUST[(i + 1) % RUST.length]);
+        }
+        if (w.sticker) A.decalRear(-hl - 0.012, 0.66, (variant % 2 ? 1 : -1) * W * 0.22, 0.34, 0.12, DECAL_CELLS[w.sticker]);
+        return A.geometry();
+      });
+      if (geo.attributes.position.count) {
+        const mesh = new THREE.Mesh(geo, addonMaterial());
+        mesh.name = 'wearOverlay';
+        body.add(mesh);
+        ud.wearOverlay = mesh;
+        calls++;
+      }
+    }
+  } catch (e) { /* slijtage mag het voertuig nooit kosten */ }
+  ud.wearCalls = calls;
+  return calls;
+}
 
 // Per frame voor een voertuig met een look: de underglow volgt de nacht en de lucht van de snackwagen drijft (alleen dichtbij aanroepen).
 export function tickVehicleLook(group, t, night, near = true) {

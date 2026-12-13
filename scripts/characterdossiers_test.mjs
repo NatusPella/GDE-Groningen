@@ -270,6 +270,8 @@ t('gereserveerde registernamen zonder dossier botsen niet met de cast (voor- en 
 t('de vervallen namen uit het register staan nergens meer als personage', () => {
   const all = D.DOSSIERS.map((d) => d.name + ' ' + d.nick).join(' | ');
   for (const gone of ['Marit Hoogland', 'Tante Gesina', 'Harm Veldkamp', 'Schipper Okke', 'Schipper Geert', 'Albert Bos', 'Wubbo Hoekstra', 'Pieter Luiken']) assert.ok(!all.includes(gone), `${gone} is vervallen (namenregister)`);
+  // #1362: ook de bijbaanbaas heet niet Geert (botst met Geert Hulshof, de kroegbaas van de Poelestraat)
+  assert.ok(!/Geert/.test(read('game/js/sidejob_rondvaart.js')), 'de baas van de rondvaartbijbaan heet Schipper Lubbert, niet Geert');
   assert.ok(!D.dossierOf('marit'), 'Marit is vervallen: Femke is de keeper');
   assert.match(D.dossierOf('femke').work, /keeper/, 'Femke is de keeper en vriendin van Tessa');
 });

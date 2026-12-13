@@ -944,18 +944,35 @@ function assignSubLayers(map, only = null) {
   const list = only || (map.greenGrid ? gridItems(map.greenGrid) : []);
   const seen = only ? { has: (o) => o._gSub !== undefined && !!o.bounds && o.pts.length >= 3, add() {} } : new Set();
   if (!only) for (const g of list) if (g._gSub !== undefined && g.bounds && g.pts.length >= 3) seen.add(g);
-  for (const g of list) {
-    if (g._gSub !== undefined || !g.bounds || g.pts.length < 3) continue;
-    const b = g.bounds;
-    const used = [false, false];
-    for (const o of map.greenNear((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, Math.max(b[2] - b[0], b[3] - b[1]) / 2 + 2)) {
-      if (o === g || !seen.has(o) || kindOf(o) !== kindOf(g) || !polysOverlap(g, o)) continue;
-      used[o._gSub || 0] = true;
-    }
-    g._gSub = used[0] ? 1 : 0;
-    seen.add(g);
-  }
+  for (const g of list) subLayerOf(map, g, seen);
 }
+function subLayerOf(map, g, seen) {
+  if (g._gSub !== undefined || !g.bounds || g.pts.length < 3) return;
+  const b = g.bounds;
+  const used = [false, false];
+  for (const o of map.greenNear((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, Math.max(b[2] - b[0], b[3] - b[1]) / 2 + 2)) {
+    if (o === g || !seen.has(o) || kindOf(o) !== kindOf(g) || !polysOverlap(g, o)) continue;
+    used[o._gSub || 0] = true;
+  }
+  g._gSub = used[0] ? 1 : 0;
+  seen.add(g);
+}
+
+// De sublagen van nieuwe vlakken uit een tegelwissel (#1534): in plaats van alles in het beeld van de wissel (355 tot 585 ms voor
+// 13 000 vlakken) loopt de wachtrij over beelden, binnen een tijdbudget. Dezelfde volgorde en dezelfde toets als assignSubLayers
+// met `only`, dus dezelfde uitkomst. Een chunk met een vlak dat nog in de rij staat wordt niet gebouwd (hij verschijnt een paar
+// beelden later, binnen de voorbouwmarge) en een chunk die al staat is bij een wissel al weggegooid.
+const subQueue = [];
+let subHead = 0;
+const SUB_SEEN = { has: (o) => o._gSub !== undefined && !!o.bounds && o.pts.length >= 3, add() {} };
+export function subLayersPending() { return subQueue.length - subHead; }
+function stepSubLayers(budgetMs) {
+  const t0 = performance.now();
+  while (subHead < subQueue.length && performance.now() - t0 < budgetMs) subLayerOf(map, subQueue[subHead++], SUB_SEEN);
+  if (subHead >= subQueue.length) { subQueue.length = 0; subHead = 0; }
+  else if (subHead > 4096) { subQueue.splice(0, subHead); subHead = 0; }
+}
+const chunkWaitsForSub = (c) => { for (const g of c.polys) if (g._gSub === undefined && g.bounds && g.pts.length >= 3) return true; return false; };
 
 // Een chunk bouwen als generator (#1534): de groenvlakken één voor één, elk met zijn eigen yields in fillIntoSteps, zodat
 // een groot vlak (honderden meters, met meren en wegen) de beelden niet vastzet. Geeft de groep terug als hij klaar is.
@@ -1051,8 +1068,8 @@ function applyGreenDelta() {
       dirty.add(c);
     }
   }
-  assignSubLayers(map, fresh);
-  if (performance.now() - adT0 >= 25) hitchlog.note(`gras: sublagen voor ${fresh.length} nieuwe vlakken`, performance.now() - adT0); // #1534
+  for (const g of fresh) subQueue.push(g); // de sublagen volgen in stappen (stepSubLayers, #1534)
+  if (performance.now() - adT0 >= 25) hitchlog.note(`gras: groenvlakken verwerken voor ${fresh.length} nieuwe vlakken`, performance.now() - adT0); // #1534
   for (const c of dirty) {
     c.job = null; // de vlakken zijn veranderd: een halve bouw klopt niet meer (#1534)
     if (c.group) { disposeChunk(c); chunkStats.disposed++; }
@@ -1081,6 +1098,7 @@ function buildGrassChunks() {
     c.bounds[2] = Math.max(c.bounds[2], g.bounds[2]); c.bounds[3] = Math.max(c.bounds[3], g.bounds[3]);
   }
   for (const c of chunks.values()) c.polys.sort((a, b) => kindOf(a).prio - kindOf(b).prio);
+  subQueue.length = 0; subHead = 0; // de volledige toets hieronder dekt ook wat nog in de rij stond
   assignSubLayers(map);
   // Elke tegel met groen veranderde de groenlaag en liet vroeger ALLE chunkmeshes weggooien en opnieuw bouwen
   // (3d:grass 22 tot 33 ms per frame tijdens het stromen). Een chunk met dezelfde vlakken houdt zijn mesh.
@@ -1117,13 +1135,15 @@ function syncChunks(px, py, dist) {
   const plan = streamPlanner(), budget = plan.grant('ground', 3);
   grassCooler.beginFrame();
   const toBuild = [];
+  if (subQueue.length) stepSubLayers(Math.max(1, budget)); // #1534: sublagen van nieuwe vlakken over beelden
+  const subWait = subQueue.length > 0;
   for (const c of chunks.values()) {
     const d = rectDist(c.bounds, px, py);
     // #1016: een chunk wordt GRASS_PREBUILD m voor zijn tekenstraal verborgen gebouwd en pas op de straal getoond,
     // zodat het bouwbudget (2 per frame) niet bepaalt wanneer hij verschijnt
     if (d < dist + GRASS_PREBUILD) {
       grassCooler.wanted(c);
-      if (!c.group) toBuild.push([d, c]);
+      if (!c.group && !(subWait && chunkWaitsForSub(c))) toBuild.push([d, c]);
       if (c.group) c.group.visible = d < dist;
     } else if (!c.group && c.job) {
       c.job = null; // buiten bereik: een halve bouw gaat niet door (#1534)

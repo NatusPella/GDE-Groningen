@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import { BUILD_ONLY } from '../scripts/lib/buildonly.mjs';
 import { checkWorld, checkAudio, checkOffline, checkModularRigs, formatProblems } from '../scripts/lib/stagecheck.mjs';
 import { withModulePreload, reachableFromMain } from '../web/preload.mjs';
+import { loadEsbuild, minifyMode, minifyFiles } from '../scripts/lib/esbuildstep.mjs';
 import { assertStageOut } from '../scripts/lib/stageout.mjs';
 import { loadLock, lockProblem, serializeLock, sha256, LOCK_FILE } from '../scripts/lib/vendorlock.mjs';
 
@@ -301,6 +302,21 @@ async function main() {
   // BUILD_DEV (display only, VERSION stays the release number for saves and Samen spelen): an untagged commit that release.sh did not build is a development build
   const releaseBuild = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '') || spawnSync('git', ['describe', '--tags', '--exact-match', 'HEAD'], { cwd: HERE, stdio: 'ignore' }).status === 0;
   fs.writeFileSync(path.join(OUT, 'js', 'version.js'), `export const VERSION = '${version}';\nexport const BUILD_DEV = ${!releaseBuild};\n`);
+
+  // 5-bis. optioneel (#1072, ADR 0066): de spelmodules per bestand verkleinen met esbuild (--minify of GDE_MINIFY=1|veilig|namen). Geen
+  // bundel: elk bestand blijft een eigen module. Zonder esbuild blijft de stage zoals hij was. web/build.mjs doet dit zelf (GDE_MINIFY=0 hier).
+  {
+    const mode = minifyMode();
+    if (mode === 'veilig' || mode === 'namen') {
+      const esbuild = await loadEsbuild(path.join(HERE, '..'));
+      if (!esbuild) console.warn('minify: esbuild niet gevonden (npm install --no-save --prefix desktop/.tools esbuild); de stage blijft onverkleind');
+      else {
+        const files = walk(OUT).filter((f) => /\.m?js$/.test(f) && path.relative(OUT, f).split(path.sep).join('/').startsWith('js/'));
+        const r = await minifyFiles(esbuild, files, mode);
+        console.log(`minify (${mode}): ${r.n} modules, ${(r.rawBytes / 1e6).toFixed(2)} -> ${(r.outBytes / 1e6).toFixed(2)} MB${r.skipped.length ? `; ${r.skipped.length} overgeslagen: ${r.skipped.slice(0, 3).join(' | ')}` : ''}`);
+      }
+    }
+  }
 
   // 5a. modulepreload-hints voor de gewone modules (zoals web/build.mjs, #757): de ~1000 modules gaan in één
   // parallelle golf i.p.v. via de ontdekkingswaterfall van losse imports

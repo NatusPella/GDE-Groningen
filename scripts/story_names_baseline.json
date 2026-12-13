@@ -1,11 +1,6 @@
 {
  "_": "Bekende overtredingen van de naamregel (scripts/story_names_test.mjs): stap|personage|soort. Alleen laten krimpen; schrijf opnieuw met --write-baseline.",
  "order": "bible",
- "violations": [
-  "M02|henk|noemt",
-  "M09|mem|noemt",
-  "M10|henk|noemt",
-  "M10|mem|spreekt",
-  "M15|geert|noemt"
- ]
+ "violations": [],
+ "veelNieuweNamen": []
 }

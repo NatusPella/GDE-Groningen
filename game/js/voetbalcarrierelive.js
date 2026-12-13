@@ -6,6 +6,7 @@ import { hoofdspeler } from './players.js';
 import { noteWedstrijd, noteTraining } from './football_count.js';
 import { KEYS } from './storagekeys.js';
 import * as C from './voetbalcarriere.js';
+import * as B from './voetbalclub_bezit.js';   // de tribunes en het stadionpand (#1113)
 import { nightPassed } from './voetbalagenda.js';
 import { makeParkIndex, fallbackIndex, HOME_WGS } from './voetbalparken.js';
 import { wgsToWorld } from './rdnew.js';
@@ -259,9 +260,48 @@ export function buyShare(w, clubId, share) {
   if (w && w.addMessage) w.addMessage(`Aandeel in ${r.club}: ${euro(r.price)}`, 4, { kind: 'geld', key: 'voetbal-aandeel' });
   return r;
 }
+// De claim van het stadionpand (Samen spelen, bezitcoop.js): main.js zet de haken van Bezit; zonder sessie is er geen claim.
+let tribuneHaken = { lookup: () => null, send: () => {} };
+export function zetTribuneClaimHaken(h) { tribuneHaken = { lookup: h && typeof h.lookup === 'function' ? h.lookup : () => null, send: h && typeof h.send === 'function' ? h.send : () => {} }; }
+// Een tribune bouwen: het bedrag gaat van het saldo af; staat het stadion al op naam van een medespeler dan lukt het niet; daarna claimt dit apparaat het stadionpand.
+export function buildTribune(w, clubId, id) {
+  const c = getCareer();
+  const money = w ? Math.max(0, Math.floor(w.money || 0)) : 0;
+  let taken = false;
+  try { taken = !!tribuneHaken.lookup(B.stadiumClaimKey(clubId)); } catch (e) { taken = false; }
+  const r = C.buildClubTribune(c, clubId, id, money, { taken });
+  if (!r.ok) return r;
+  const paid = betaalBanenUitgave(w, r.price, 'Overig uitgaven');
+  if (paid < r.price) { if (paid > 0 && w) w.money += paid; return { career: c, ok: false, reason: 'Het geld is er niet' }; }
+  career = r.career; mark();
+  try { tribuneHaken.send({ id: B.stadiumClaimKey(clubId), action: 'claim' }); } catch (e) { /* geen sessie */ }
+  if (w && w.addMessage) w.addMessage(`Nieuwe tribune: ${euro(r.price)}, plaats voor ${r.capacity} toeschouwers`, 4, { kind: 'geld', key: 'voetbal-tribune' });
+  return r;
+}
+// Verloor deze speler de claim op het stadionpand (twee kopers binnen dezelfde seconde), dan draait de tribune terug en krijgt hij het geld volledig terug.
+export function revertTribune(w, clubId, id) {
+  const r = B.revertTribune(getCareer(), clubId, id);
+  if (!r.ok) return r;
+  career = r.career; mark();
+  if (w && r.refund > 0) { noteMoney('Verkoop'); w.money += r.refund; if (w.addMessage) w.addMessage(`Een medespeler was eerder met dit stadion: je krijgt ${euro(r.refund)} terug`, 5, { kind: 'geld', key: 'voetbal-tribune' }); }
+  return r;
+}
+// Het stadionpand ging naar een medespeler (de claim verloor): alle tribunes van die club draaien terug. Geeft { ok, text } voor de melding van Bezit.
+export function stadionVerloren(w, key) {
+  const clubs = ((getCareer().bezit || {}).clubs) || {};
+  for (const clubId of Object.keys(clubs)) {
+    if (B.stadiumClaimKey(clubId) !== key) continue;
+    let refund = 0;
+    for (const id of B.tribunesOf(clubs[clubId]).slice()) { const r = revertTribune(w, clubId, id); if (r.ok) refund += r.refund; }
+    return refund > 0 ? { ok: true, refund, text: 'Een medespeler was eerder met dit stadion: je tribunes zijn teruggedraaid en je geld is terug.' } : { ok: false };
+  }
+  return { ok: false };
+}
 export function sellShare(w, clubId) {
+  const had = B.tribunesOf(((getCareer().bezit || {}).clubs || {})[clubId]).length > 0;
   const r = C.sellClubShare(getCareer(), clubId);
   if (!r.ok) return r;
+  if (had) { try { tribuneHaken.send({ id: B.stadiumClaimKey(clubId), action: 'release' }); } catch (e) { /* geen sessie */ } }   // het stadionpand is weer vrij
   career = r.career; mark();
   if (w && r.price > 0) { noteMoney('Verkoop'); w.money += r.price; if (w.addMessage) w.addMessage(`Aandeel verkocht: ${euro(r.price)}`, 4, { kind: 'geld', key: 'voetbal-aandeel' }); }
   return r;
