@@ -900,7 +900,11 @@ function gastStap(dt, w) {
   if (isCinematicActive() || w.challengeHoldPlayer || !w.input) return;
   const p = hoofdspeler(w);
   if (!p || typeof p.update !== 'function') return;
+  // de gastlus draaide de muis al (updateGastLokaal): Player.update draait de camera te voet nog eens, dus die krijgt dit beeld geen muisbeweging
+  const m = w.input.mouse, dx = m && m.dx, dy = m && m.dy;
+  if (m && !p.inVehicle) { m.dx = 0; m.dy = 0; }
   try { p.update(dt, w); } catch (e) { devWarn('postgame.gast', e); }
+  if (m) { m.dx = dx; m.dy = dy; }
 }
 
 // Elk beeld in de gastlus (coopgastlokaal.js): de toetsen van het lopende duel, en welk duel het is (voor het bezig-bericht aan de host).

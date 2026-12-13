@@ -144,6 +144,16 @@ await t('een gast vraagt een brug open voor zijn eigen skûtsje: de host draait 
   lijst.length = 0;
 });
 
+await t('een gast die de sessie verlaat midden in een duel: het duel stopt, zijn boot of brommer is weg en de vlag is uit (hij speelt weer in zijn eigen spel)', async () => {
+  let gestopt = 0; g2.postgameActions = { stop: () => { gestopt++; return true; } };
+  D.zetLokaalDuel(g2); assert.equal(D.duelLokaal(g2), true);
+  s.N.stopCoopNet(g2);
+  assert.equal(gestopt, 1); assert.equal(D.duelLokaal(g2), false); assert.ok(!(g2.coopLichaamLokaal > g2.time));
+  let nogEens = 0; g1.postgameActions = { stop: () => { nogEens++; } };
+  s.N.stopCoopNet(g1);
+  assert.equal(nogEens, 0, 'zonder duel is er niets te stoppen');
+});
+
 await t('in de bron: gastTick, de gastlus, de gast-takken van postgame.js en het skûtsje', () => {
   assert.match(bron('main.js'), /id: 'postgame'[^\n]*tick: updatePostgame, gastTick: true/, 'tickActivityKindsGast roept de hub aan');
   const gl = bron('coopgastlokaal.js');
