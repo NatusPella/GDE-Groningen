@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Straatdetail, Nederlandse straatdingen (#1663): laadpalen voor elektrische auto's langs woonstraten en parkeerautomaten langs drukkere straten tussen gebouwen, nooit op de rijbaan. Samen spelen: decor dat uit de tegel volgt, voor elke speler gelijk; geen state over het net.
 - Nederlandse straatdingen (#1663): in woonstraten staan nu laadpalen (verzonnen aanbieder Stroom Noord) en langs drukkere straten tussen gebouwen parkeerautomaten; een lokale decorlaag, voor elke speler hetzelfde uit dezelfde tegelzaad, geen netwerk of voortgang.
 - Landingsuitdagingen (#1635): na een landing op een baan staan zes kleine uitdagingen op de landingskaart (Boterzacht, Op het mikpunt, Op de streep, Rustig aan, Schoon, Driemaal netjes); wat je voor het eerst haalt staat als nieuw, per speler onthouden. Samen spelen: van wie vloog; een gast ziet ze op zijn eigen kaart, geen hostrecht.
 - Opstartfout en laadscherm: de knop Opnieuw laden staat nu onder de foutregel in zeefdrukstijl (eerder wit op papier en onder de laag verstopt), de statusregel blijft na het laden op volle inkt en de focusring van een controller volgt de kleur van het vlak (inkt op papier, niet crème).

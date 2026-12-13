@@ -2529,6 +2529,10 @@
    "reden": "Pure rekenregel voor het landingscijfer (planeflight.js toont de kaart): het cijfer en het record zijn van de speler die vloog; de host rekent de kist van een gast met dezelfde regels en stuurt hem het cijfer als korte melding (world.coopMeld), zijn record blijft in zijn eigen save en niets is een hostrecht; valt iemand weg, dan is er geen kaart en geen verlies."
   },
   {
+   "glob": "landingchallenges",
+   "reden": "Pure lijst van zes landingsuitdagingen (planeflight.js zet ze op de landingskaart): gehaald of niet volgt uit het landingscijfer van de speler die vloog en wordt per speler onthouden (recordUnique, eigen save); een gast krijgt zijn eigen kaart of de korte melding van landinggrade; niets gaat over het net en niets is een hostrecht."
+  },
+  {
    "glob": "heliauto",
    "reden": "Pure daalregels voor een heli met motorstoring (heliflight.js): de heli draait op het toestel van de host en een gast bestuurt hem met zijn eigen toetsen (bestuurInvoer), dus dezelfde regels en zijn eigen flare; niets gaat over het net, niets is een hostrecht en niets staat in een save."
   },
