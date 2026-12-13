@@ -119,5 +119,8 @@ let gooit = false;
 try { interiorProp('kaboutertje'); } catch (e) { gooit = true; }
 ok('een meubel buiten het register gooit', gooit);
 
+// golf10 pakket 3 stap 4: de meubelkleuren (glb-palet) lopen door het wereldpalet
+ok(/setHex\(dsWereld\(kleuren/.test(fs.readFileSync(new URL('../game/js/interiorprops3d.js', import.meta.url), 'utf8')), 'interiorPropGeometry zet de meubelkleur door dsWereld');
+
 console.log(bad ? `interiorprops_test: ${bad} fout(en)` : 'interiorprops_test: ok');
 process.exit(bad ? 1 : 0);

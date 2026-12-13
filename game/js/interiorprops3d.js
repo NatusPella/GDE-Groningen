@@ -10,6 +10,7 @@ import { INTERIOR_PROP_DATA } from './interiorprops_data.js';
 import { isInterieurProp } from './propregister.js';
 import { makeLodObject } from './lodkit3d.js';
 import { propGeometry } from './propmodels3d.js';
+import { dsWereld } from './worldpalette.js';
 
 const cache = new Map();
 
@@ -45,7 +46,7 @@ export function interiorPropGeometry(id, lod = 0, kleuren = null) {
   if (g) return g;
   const r = interiorPropRaw(id, lod);
   const namen = INTERIOR_PROP_DATA[id].namen || [];
-  const kleur = r.palet.map((h, i) => new THREE.Color().setHex(kleuren && kleuren[namen[i]] != null ? kleuren[namen[i]] : h));
+  const kleur = r.palet.map((h, i) => new THREE.Color().setHex(dsWereld(kleuren && kleuren[namen[i]] != null ? kleuren[namen[i]] : h)));
   const perSoort = [[], [], []];
   for (let k = 0; k < r.idx.length; k += 3) perSoort[r.soort[r.col[r.idx[k]]] || 0].push(k);
   const n = r.idx.length;

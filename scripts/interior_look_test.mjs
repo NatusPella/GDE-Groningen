@@ -22,9 +22,16 @@ ok(L.hash24(0) >= 0 && L.hash24(12345) < 1 && L.hash24(1) !== L.hash24(2), 'hash
 // bekende waarden (vastgezet: een wijziging van de hash breekt de overeenkomst met de shader)
 ok(L.hashU(1) === L.hashU(1) && L.hashU(0) === 0, 'hashU(0) is 0');
 // de paletten staan letterlijk in de shader
-const glslVec = (a) => `vec3(${a.map((v) => v.toFixed(2)).join(', ')})`;
-for (const [name, pal] of [['IG_WALL', L.IG_WALL], ['IG_FABRIC', L.IG_FABRIC], ['IG_WOOD', L.IG_WOOD]]) for (const c of pal) ok(src.includes(glslVec(c)), `${name} ${glslVec(c)} staat in de shader`);
-ok(src.includes('vec3(0.88, 0.89, 0.9)') && src.includes('vec3(0.22, 0.24, 0.26)'), 'het kantoorpalet staat in de shader');
+const { glslVec, glslPalette, OFFICE_WALL, OFFICE_FLOOR } = L;
+for (const [name, pal] of [['IG_WALL', L.IG_WALL], ['IG_FABRIC', L.IG_FABRIC], ['IG_WOOD', L.IG_WOOD]]) for (const c of pal) ok(glslPalette().includes(glslVec(c)), `${name} ${glslVec(c)} staat in de shader`);
+ok(src.includes('${glslPalette()}') && src.includes('${glslVec(OFFICE_WALL)}') && src.includes('${glslVec(OFFICE_FLOOR)}'), 'de shader bouwt zijn paletten uit interiorlook.js (één bron)');
+// golf10 pakket 3 stap 4: de interieurpaletten lopen door het wereldpalet (dsWereld); bij menging 0 zijn ze de oude waarden
+{
+  const mix = L.IG_WALL_RAW.some((c, i) => c.some((v, j) => Math.abs(v - L.IG_WALL[i][j]) > 0.004));
+  ok(mix, 'de wandpaletten wijken (subtiel) af van de ruwe waarden: ze lopen door dsWereld');
+  ok(L.IG_WALL.every((c, i) => c.every((v, j) => Math.abs(v - L.IG_WALL_RAW[i][j]) < 0.2)), 'subtiel: elke wandkleur blijft binnen 0,2 van het origineel');
+  ok(L.glslPalette().includes(L.glslVec(L.IG_WALL[0])), 'glslPalette gebruikt de paletten');
+}
 
 // de paneelsleutel is die van paneUV
 let same = 0;

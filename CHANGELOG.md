@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Binnenruimtes: de wand-, stof- en houtkleuren achter het raam, de kleuren binnen (kantoor, woonkamer) en die van de meubels lopen nu door het wereldpalet, zodat binnen niet meer met pastel afsteekt tegen buiten; raam en kamer erachter blijven gelijk (één bron voor de shader). Samen spelen: kleur is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Kleur: spoor, padelbaan, voetbalveld, sluizen, binnenruimtes (huis, kantoor, museum, keuken), garages, krantenwijk, overval, helikoptermissie en nog acht plekken gebruiken nu hetzelfde wereldpalet als de straat, zodat de randen van de wereld niet meer afsteken (157 losse kleuren minder). Samen spelen: kleur is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Stijlbewaking: de kleuraudit telt nu in alle spelbestanden de losse materialen met een eigen kleur (420) en canvaskleuren buiten het wereldpalet (487) en mag alleen dalen; tintverschil naast helderheidsverschil. Geen spelerzichtbare wijziging. Refs #1663
 - Kleur: losse onderdelen van straatmeubilair en bruggen (hectometerpaal, drempel, brugdek, leuning) en egale vlakken zonder licht lopen nu door hetzelfde wereldpalet als de rest, zodat ze niet meer fel uit de toon vallen. Samen spelen: kleur is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663

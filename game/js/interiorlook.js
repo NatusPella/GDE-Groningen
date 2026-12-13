@@ -11,14 +11,29 @@
 // Shops need no hash: the window of a shop shows the winkelkit table of its type, and so does the
 // inside (interiorlayout.js reads the same WINKEL rows).
 import { WINKEL } from './winkelkit.js';
+import { dsWereld } from './worldpalette.js';
 
 export const PANE = { HOME: 0, GROUND: 1, SHOP: 2, OFFICE: 3 };
 
-// the palettes of the window shader (linear-looking sRGB values 0..1, as in the GLSL)
-export const IG_WALL = [[0.96, 0.91, 0.74], [0.96, 0.82, 0.66], [0.76, 0.90, 0.78], [0.70, 0.84, 0.94], [0.97, 0.88, 0.52], [0.94, 0.72, 0.68], [0.82, 0.76, 0.92], [0.55, 0.82, 0.80]];
-export const IG_FABRIC = [[0.80, 0.22, 0.20], [0.30, 0.62, 0.30], [0.95, 0.76, 0.25], [0.20, 0.42, 0.72], [0.16, 0.62, 0.62], [0.90, 0.42, 0.55], [0.92, 0.50, 0.20], [0.52, 0.38, 0.72]];
-export const IG_WOOD = [[0.82, 0.58, 0.30], [0.90, 0.76, 0.52], [0.58, 0.36, 0.20], [0.62, 0.74, 0.76]];
-export const OFFICE_WALL = [0.88, 0.89, 0.9], OFFICE_FLOOR = [0.22, 0.24, 0.26];
+// The palettes of the window shader (sRGB values 0..1, as in the GLSL). They pass through the world palette (dsWereld, golf10 pakket 3),
+// like the street outside: the interior has its own light, but not its own colours. The shader text is built from these same arrays
+// (glslPalette, glslVec), so the window and the room behind the door stay equal. Values are rounded to two decimals, as the GLSL text.
+const hexOf = (c) => (Math.round(c[0] * 255) << 16) | (Math.round(c[1] * 255) << 8) | Math.round(c[2] * 255);
+const soft = (c) => { const h = dsWereld(hexOf(c)); return [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((v) => Math.round(v / 255 * 100) / 100); };
+export const IG_WALL_RAW = [[0.96, 0.91, 0.74], [0.96, 0.82, 0.66], [0.76, 0.90, 0.78], [0.70, 0.84, 0.94], [0.97, 0.88, 0.52], [0.94, 0.72, 0.68], [0.82, 0.76, 0.92], [0.55, 0.82, 0.80]];
+export const IG_FABRIC_RAW = [[0.80, 0.22, 0.20], [0.30, 0.62, 0.30], [0.95, 0.76, 0.25], [0.20, 0.42, 0.72], [0.16, 0.62, 0.62], [0.90, 0.42, 0.55], [0.92, 0.50, 0.20], [0.52, 0.38, 0.72]];
+export const IG_WOOD_RAW = [[0.82, 0.58, 0.30], [0.90, 0.76, 0.52], [0.58, 0.36, 0.20], [0.62, 0.74, 0.76]];
+export const IG_WALL = IG_WALL_RAW.map(soft), IG_FABRIC = IG_FABRIC_RAW.map(soft), IG_WOOD = IG_WOOD_RAW.map(soft);
+export const OFFICE_WALL = soft([0.88, 0.89, 0.9]), OFFICE_FLOOR = soft([0.22, 0.24, 0.26]);
+
+export const glslVec = (a) => `vec3(${a.map((v) => v.toFixed(2)).join(', ')})`;
+// the three palette constants of the window shader (interiorglass.js puts this text in the shader)
+export const glslPalette = () => `const vec3 IG_WALL[8] = vec3[8](
+  ${IG_WALL.map(glslVec).join(', ')});
+const vec3 IG_FABRIC[8] = vec3[8](
+  ${IG_FABRIC.map(glslVec).join(', ')});
+const vec3 IG_WOOD[4] = vec3[4](
+  ${IG_WOOD.map(glslVec).join(', ')});`;
 
 export const hex = (c) => (Math.round(c[0] * 255) << 16) | (Math.round(c[1] * 255) << 8) | Math.round(c[2] * 255);
 const f = Math.fround;
