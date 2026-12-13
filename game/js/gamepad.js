@@ -14,7 +14,7 @@ import { padOverride, PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots
 import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
-import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
+import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, OUTER_DEAD, padLookYSign, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
 import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
 import { createSituationFilter, ctxAlive, padSignal } from './controlsituation.js';
@@ -427,7 +427,7 @@ function leaveTextField(el) {
   if (document.activeElement === el) el.blur();
 }
 
-const dz = (x, y) => radialDeadzone(x, y, stickDead()); // #1288: de dode zone is een instelling
+const dz = (x, y) => radialDeadzone(x, y, stickDead(), OUTER_DEAD); // #1288: de dode zone is een instelling
 function stickDead() { const d = getSettings().padDeadzone; return d >= 0.05 && d <= 0.35 ? d : DEAD; }
 
 function holdStick(k, on) {
@@ -492,7 +492,7 @@ function sticks(pad, dt) {
   if (rx || ry) {
     const k = LOOK_PX_PER_S * (getSettings().padLookSensitivity || 1) * dt;
     input.mouse.dx += rx * Math.abs(rx) * k;
-    input.mouse.dy += ry * Math.abs(ry) * k * 0.7;
+    input.mouse.dy += ry * Math.abs(ry) * k * 0.7 * padLookYSign(getSettings().invertPadY);
   }
 }
 

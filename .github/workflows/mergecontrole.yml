@@ -1,0 +1,49 @@
+# Mergecontrole (#1505): merget een branch (zonder te committen) op een basis en draait de vaste poorten van
+# scripts/ci/mergecontrole.mjs. De uitslag is één regel per falende poort in de samenvatting van de run. Schrijft niets terug:
+# geen push, geen commit; de coördinator merget zelf. Starten: gh workflow run mergecontrole.yml -f branch=<naam> -f basis=integratie-0.73
+name: Mergecontrole
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch die op de basis gemerged wordt'
+        required: true
+        type: string
+      basis:
+        description: 'Basis (integratiebranch of main)'
+        required: false
+        default: 'main'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.basis }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Branch op de basis mergen (zonder commit)
+        run: |
+          git config user.email "ci@invalid.example"
+          git config user.name "mergecontrole"
+          git merge --no-commit --no-ff "origin/${{ inputs.branch }}"
+      - name: Poorten draaien
+        run: |
+          node scripts/ci/mergecontrole.mjs --rules-base="origin/${{ inputs.basis }}" --json=mergecontrole.json | tee mergecontrole.txt
+          { echo '## Mergecontrole'; echo; echo '```'; cat mergecontrole.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mergecontrole
+          path: |
+            mergecontrole.json
+            mergecontrole.txt

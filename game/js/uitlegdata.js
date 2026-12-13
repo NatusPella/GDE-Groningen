@@ -58,9 +58,9 @@ export const UITLEG_DATA = Object.freeze({
   'basis-telefoon': {
     titel: 'De telefoon', controller: 'foot',
     stappen: [
-      { toets: 'T', animatie: 'druk', tekst: 'Telefoon open' },
+      { toets: 'ESC', animatie: 'druk', tekst: 'Telefoon open' },
       { icoon: 'telefoon', animatie: 'beweeg', tekst: 'Kies een app' },
-      { toets: 'ESC', animatie: 'druk', tekst: 'Weer weg' },
+      { toets: 'ESC', animatie: 'druk', tekst: 'Nog eens: weer weg' },
     ],
     meer: 'In de telefoon staan berichten, de kaart en je klussen.',
   },

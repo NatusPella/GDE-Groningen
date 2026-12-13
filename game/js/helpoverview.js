@@ -8,7 +8,7 @@ export const HELP_TOPICS = [
   { id: 'doel', title: 'Waar moet ik heen?', lines: [
     'Bovenin, in het midden, staat je doel. Volg de gele route op de minimap tot in de gele marker.',
     'Open de kaart met {M}, kies een plek of missie en de route gaat erheen. Het verhaal wacht zolang.',
-    '{SHIFT} + {LMB} op de kaart zet je meteen op die plek (uit te zetten bij {ESC} › Instellingen › Spelregels).',
+    'Liever meteen op een plek staan? Zet bij {ESC} › Instellingen › Spel "Verplaatsen met de kaart" aan: dan zet {SHIFT} + {LMB} je daar neer (niet tijdens een missie, met de politie achter je aan of in Samen spelen).',
   ] },
   { id: 'kaart', title: 'De kaart: routepunt en reizen', lines: [
     'Klik op een plek of een icoon op de kaart en kies uit drie dingen: Zet routepunt, Reis erheen (met de kosten en de duur) of Info. Met een controller kies je een plek met {ENTER} onder het kruisje.',

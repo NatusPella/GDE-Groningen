@@ -9,6 +9,7 @@ import { pasGepaktToe } from './gepaktinzet.js';
 import { isMissionActive } from './missionquery.js';
 import { syncCollectRewards, resetCollectRewards } from './collectrewardslive.js';
 import { today } from './calendarday.js';
+import { nieuweStappenklok, tikStappenklok } from './stappenklok.js'; // #1613
 
 const POLL_S = 2;
 let wired = null, t = 0, missions = null, loads = null;
@@ -23,6 +24,9 @@ function wire(w) {
 export function updateProgression(dt, w) {
   if (!w) return;
   if (wired !== w) wire(w);
+  // #1613: lokale stappenklok, alleen in het geheugen (world.stappenklok), niets bewaard of verstuurd
+  if (!w.stappenklok) w.stappenklok = nieuweStappenklok();
+  tikStappenklok(w.stappenklok, dt, w.mission && w.mission.phase === 'active' ? String(w.mission.code || '') : '', !!w.paused);
   t -= dt || 0;
   if (t > 0) return;
   t = POLL_S;

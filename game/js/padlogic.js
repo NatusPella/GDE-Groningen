@@ -4,11 +4,17 @@
 
 export const DEAD = 0.2;
 
-// Radiale dode zone: onder `dead` niets, daarboven stijgt de uitslag weer vanaf 0.
-export function radialDeadzone(x, y, dead = DEAD) {
+// Radiale dode zone: onder `dead` niets, daarboven stijgt de uitslag weer vanaf 0. Met `outer` (#1616) is de stick al volledig
+// uitgeslagen als hij `outer` van de rand af is: een versleten stick of een vierkante poort haalt de 1.0 anders nooit, en dan
+// sprint of draait de speler nooit op volle snelheid. outer = 0 is het oude gedrag.
+export const OUTER_DEAD = 0.04;
+// #1616: de rechterstick kan los van de muis omgekeerd worden; de verbruikers passen invertY nog toe, dus dit is het verschil
+export const padLookYSign = (invertPadY) => (invertPadY === true ? -1 : 1);
+export function radialDeadzone(x, y, dead = DEAD, outer = 0) {
   const m = Math.hypot(x, y);
   if (!(m >= dead)) return [0, 0];
-  const k = Math.min(1, (m - dead) / (1 - dead)) / m;
+  const span = Math.max(0.05, 1 - dead - Math.max(0, outer));
+  const k = Math.min(1, (m - dead) / span) / m;
   return [x * k, y * k];
 }
 
