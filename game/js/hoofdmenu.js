@@ -23,7 +23,7 @@ export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web 
   items.push({ id: 'instellingen', label: 'Instellingen', uitleg: 'Beeld, geluid, besturing en moeilijkheid', icoon: 'instellingen' });
   if (web) items.push(DOWNLOAD_RIJ); // 29-11: alleen in de webbouw: Downloaden opent de downloadpagina (downloadlink.js)
   if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang' });
-  items.push(MELD_RIJ); // 29-11: Fout of idee? Meld het op GitHub (reportlink.js), klein en als laatste rij
+  items.push(MELD_RIJ); // 29-11: Fout of idee? Meld het ons (reportlink.js), klein en als laatste rij
   const u = updateRij(update);
   if (u) items.push(u);
   return items;

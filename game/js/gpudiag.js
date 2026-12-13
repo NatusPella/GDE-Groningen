@@ -359,7 +359,7 @@ export async function showTechInfo(opts) {
     dlg.setAttribute('role', 'dialog');
     dlg.setAttribute('aria-modal', 'true');
     dlg.setAttribute('aria-labelledby', 'gpudiag-t');
-    dlg.innerHTML = '<div class="gd-box ds-zeef ds-z-kaart ds-z-kaart--recht"><div class="ds-z-kaart__kop"><h2 id="gpudiag-t" class="ds-z-kaart__titel">Technische info</h2></div><pre data-gd-text>Meten, een paar seconden…</pre><div class="gd-row ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-gd="close">Sluiten</button><button type="button" class="ds-z-knop ds-z-knop--secundair" data-gd="meld" title="Opent GitHub in je browser">Melden op GitHub</button><button type="button" class="ds-z-knop" data-gd="copy">Kopiëren</button></div></div>';
+    dlg.innerHTML = '<div class="gd-box ds-zeef ds-z-kaart ds-z-kaart--recht"><div class="ds-z-kaart__kop"><h2 id="gpudiag-t" class="ds-z-kaart__titel">Technische info</h2></div><pre data-gd-text>Meten, een paar seconden…</pre><div class="gd-row ds-z-kaart__voet"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-gd="close">Sluiten</button><button type="button" class="ds-z-knop ds-z-knop--secundair" data-gd="meld" title="Opent de meldpagina in je browser">Melden</button><button type="button" class="ds-z-knop" data-gd="copy">Kopiëren</button></div></div>';
     dlg.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-gd]');
       if (!b) return;

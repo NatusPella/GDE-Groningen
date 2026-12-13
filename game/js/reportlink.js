@@ -7,10 +7,10 @@
 export const MELD_URL = 'https://github.com/NatusPella/GDE-Groningen/issues/new/choose';
 
 export const MELD_TEKST = {
-  regel: 'Fout of idee? Meld het op GitHub',
-  uitleg: 'Opent GitHub in je browser',
-  knop: 'Melden op GitHub',
-  hint: 'Melden: open een melding op GitHub en plak hier de technische info in het formulier.',
+  regel: 'Fout of idee? Meld het ons',
+  uitleg: 'Opent de meldpagina in je browser',
+  knop: 'Melden',
+  hint: 'Melden: open een melding en plak hier de technische info in het formulier.',
 };
 
 // De hoofdmenu-rij: klein, rustig, als laatste rij zodat pijltjes, Tab, Enter en de controller er gewoon bij kunnen.

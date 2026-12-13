@@ -788,7 +788,7 @@ function settingsHtml() {
         <p data-bench-text></p>
         <div class="m-acts"><button type="button" class="m-bp" data-action="bench-go">Starten</button><button type="button" class="m-bt" data-action="bench-cancel">Annuleren</button></div>
       </div>
-      <div class="m-li pm-row">${rowName('Diagnose', keyText('Videokaart, schermverversing en snelheid in één blok om te kopiëren of door te sturen ({CTRL}+{SHIFT}+{G})'))}<button type="button" class="m-bg" data-action="gpuinfo">Technische info kopiëren</button><button type="button" class="m-bt" data-action="meld" title="Opent GitHub in je browser">Melden op GitHub</button></div>
+      <div class="m-li pm-row">${rowName('Diagnose', keyText('Videokaart, schermverversing en snelheid in één blok om te kopiëren of door te sturen ({CTRL}+{SHIFT}+{G})'))}<button type="button" class="m-bg" data-action="gpuinfo">Technische info kopiëren</button><button type="button" class="m-bt" data-action="meld" title="Opent de meldpagina in je browser">Melden</button></div>
       <div class="pm-confirm" data-gpu-warn hidden>
         <p data-gpu-warn-text></p>
         <p data-gpu-help hidden>Zo kies je de snelle videokaart in Windows: open Instellingen › Systeem › Beeldscherm › Graphics, kies GDE Groningen in de lijst (of voeg de app toe met Bladeren), klik op Opties en kies Hoge prestaties. Start het spel daarna opnieuw. Zit je beeldscherm aan het moederbord in plaats van aan de videokaart, steek de kabel dan in de videokaart.</p>
@@ -1057,7 +1057,7 @@ function problemsHtml() {
         <button type="button" class="m-bg" data-action="hitch-save" title="Bewaart de laatste haperingen op dit apparaat en kopieert ze">Hapering melden</button>
         ${DESKTOP && DESKTOP.saveTextFile ? '<button type="button" class="m-bg" data-action="errlog-save">Opslaan als bestand</button>' : ''}
         <button type="button" class="m-bt" data-action="errlog-clear">Wissen</button>
-        <button type="button" class="m-bg" data-action="meld" title="Opent GitHub in je browser">Fout of idee? Meld het op GitHub</button>
+        <button type="button" class="m-bg" data-action="meld" title="Opent de meldpagina in je browser">Fout of idee? Meld het ons</button>
       </div>
       <p class="pm-status" data-errlog-status role="status"></p>
       <details class="pm-errfold"><summary>Ruwe meldingen <span class="mut">voor wie wil meelezen</span></summary><ol class="pm-errlog" data-errlog></ol></details>
