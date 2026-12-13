@@ -3,6 +3,7 @@ import { adoptSetLight } from './setlights.js';
 import { canvasTex as sharedCanvasTex } from './canvastex.js';
 import { interiorProp, registeredProp } from './interiorprops3d.js';
 import { KITCHEN_DRESSING, KITCHEN_ROOM, KITCHEN_HALL } from './akte1sets.js';
+import { dsWereld } from './worldpalette.js';
 
 // Tessa's kitchen in the Oosterparkwijk at dawn, for the opening of a new
 // game: a closed room staged high above the street (only its inside is ever
@@ -163,7 +164,7 @@ export function buildKitchen(x, y, z) {
   const R = KITCHEN_ROOM, HL = KITCHEN_HALL, RH = R.h;
   const plaster = keep(plasterTex()); plaster.repeat.set(2, 1.2);
   const wallM = keep(new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.95 }));
-  const ceilM = keep(new THREE.MeshStandardMaterial({ color: 0xf2ede2, roughness: 1 }));
+  const ceilM = keep(new THREE.MeshStandardMaterial({ color: dsWereld(0xf2ede2), roughness: 1 }));
   // a wall piece from (u1, v1) to (u2, v2) between heights h0 and h1, facing into the room (normal: n = [nu, nv])
   const wallPiece = (u1, v1, u2, v2, h0, h1, n, mat = wallM) => {
     const len = Math.hypot(u2 - u1, v2 - v1);
@@ -245,7 +246,7 @@ export function buildKitchen(x, y, z) {
   drawing.position.y += 0.003;
   const pen = box(0.14, 0.012, 0.012, std(0x1e9e56), -0.12, KITCHEN.tableH + 0.008, 0.2);
   pen.rotation.y = 0.6;
-  const screen = keep(new THREE.MeshStandardMaterial({ color: 0x0b0d0c, emissive: 0x3fc97a, emissiveIntensity: 0 }));
+  const screen = keep(new THREE.MeshStandardMaterial({ color: dsWereld(0x0b0d0c), emissive: 0x3fc97a, emissiveIntensity: 0 }));
   const phone = add(geoBox(0.075, 0.01, 0.15), [std(0x1a1a1a), std(0x1a1a1a), screen, std(0x1a1a1a), std(0x1a1a1a), std(0x1a1a1a)], KITCHEN.phone.u, KITCHEN.tableH + 0.006, KITCHEN.phone.v);
   phone.rotation.y = 0.3;
 
@@ -337,7 +338,7 @@ export function buildAtmTrailer() {
   box(1.3, 0.16, 0.04, 0x55595e, 0, 0.53, -0.47);
   box(1.0, 0.05, 0.05, 0x2a2b2d, 1.1, 0.42, 0);
   for (const z of [0.52, -0.52]) {
-    const geo = new THREE.CylinderGeometry(0.22, 0.22, 0.1, 16), mat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 });
+    const geo = new THREE.CylinderGeometry(0.22, 0.22, 0.1, 16), mat = new THREE.MeshStandardMaterial({ color: dsWereld(0x151515), roughness: 0.9 });
     own.push(geo, mat);
     const wh = new THREE.Mesh(geo, mat);
     wh.rotation.x = Math.PI / 2; wh.position.set(0, 0.22, z);
@@ -361,8 +362,8 @@ export function buildAtmTrailer() {
 // A dripping bike on a rope, fished out of the Diepenring.
 export function buildWetBike() {
   const g = new THREE.Group(), own = [];
-  const mat = new THREE.MeshStandardMaterial({ color: 0x2b2f2a, roughness: 0.5, metalness: 0.4 });
-  const weed = new THREE.MeshStandardMaterial({ color: 0x3f5a2a, roughness: 1 });
+  const mat = new THREE.MeshStandardMaterial({ color: dsWereld(0x2b2f2a), roughness: 0.5, metalness: 0.4 });
+  const weed = new THREE.MeshStandardMaterial({ color: dsWereld(0x3f5a2a), roughness: 1 });
   own.push(mat, weed);
   const wheel = new THREE.TorusGeometry(0.33, 0.025, 6, 22);
   own.push(wheel);
@@ -384,7 +385,7 @@ export function buildWetBike() {
   for (const [x, y] of [[0.5, -0.3], [-0.1, 0.25], [-0.55, 0.28]]) { const m = new THREE.Mesh(wg, weed); m.position.set(x, y, 0.02); m.scale.set(1, 1.8, 0.5); g.add(m); }
   const rope = new THREE.CylinderGeometry(0.012, 0.012, 6, 4);
   own.push(rope);
-  const rm = new THREE.Mesh(rope, new THREE.MeshStandardMaterial({ color: 0xc9b68a, roughness: 1 }));
+  const rm = new THREE.Mesh(rope, new THREE.MeshStandardMaterial({ color: dsWereld(0xc9b68a), roughness: 1 }));
   own.push(rm.material);
   rm.position.set(0, 3.45, 0);
   g.add(rm);
@@ -395,7 +396,7 @@ export function buildWetBike() {
 // A frikandel, for a gull to steal.
 export function buildFrikandel() {
   const geo = new THREE.CapsuleGeometry(0.022, 0.16, 4, 8);
-  const mat = new THREE.MeshStandardMaterial({ color: 0x7a3b1c, roughness: 0.6 });
+  const mat = new THREE.MeshStandardMaterial({ color: dsWereld(0x7a3b1c), roughness: 0.6 });
   const m = new THREE.Mesh(geo, mat);
   m.rotation.x = Math.PI / 2;
   m.userData.own = [geo, mat];
@@ -405,7 +406,7 @@ export function buildFrikandel() {
 // A rope from a helicopter's belly down to a person's raised hands.
 export function buildRope() {
   const geo = new THREE.CylinderGeometry(0.02, 0.02, 1, 5).translate(0, -0.5, 0);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xd8c9a0, roughness: 1 });
+  const mat = new THREE.MeshStandardMaterial({ color: dsWereld(0xd8c9a0), roughness: 1 });
   const m = new THREE.Mesh(geo, mat);
   m.userData.own = [geo, mat];
   return m;
