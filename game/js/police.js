@@ -579,7 +579,9 @@ function despawnFarCopPeds(world) {
     const p = world.pedestrians[i];
     if (!p.isCop || p.state === 'dead') continue;
     // officers out of a car walk back to it first (policemounts.updateCrews)
-    if ((world.wanted === 0 && !p._unit) || Math.hypot(p.x - px, p.y - py) > COP_PED_DESPAWN_DIST) world.pedestrians.splice(i, 1);
+    // zonder ster blijft een agent te voet staan zolang hij in beeld kan zijn; hij verdwijnt pas buiten beeld (#1605)
+    const far = Math.hypot(p.x - px, p.y - py) > COP_PED_DESPAWN_DIST;
+    if (far || (world.wanted === 0 && !p._unit && spawnSpotHidden(world, p.x, p.y))) world.pedestrians.splice(i, 1);
   }
 }
 

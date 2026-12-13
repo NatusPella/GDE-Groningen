@@ -534,7 +534,7 @@ function* networkSteps(world) {
     const c = live[i];
     assignAxes(c);
     buildPhases(c);
-    c.t = Math.random() * c.cycle;
+    c.t = trafficInitialPhase(c.x, c.y, c.cycle);
     stepController(c);
     for (const a of c.approaches) {
       placePoles(a);
@@ -577,6 +577,15 @@ function stepNetwork(budgetMs = NETWORK_BUDGET_MS) {
   } while (performance.now() - t0 < budgetMs);
   return false;
 }
+// Where in its cycle a controller starts: a hash of its place, so a tile that loads again (or the
+// same junction on the host and on a guest) starts at the same moment instead of a random one (#1605).
+export function trafficInitialPhase(x, y, cycle) {
+  let h = (Math.round(x * 10) * 73856093) ^ (Math.round(y * 10) * 19349663);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return ((h >>> 0) / 4294967296) * cycle;
+}
+
 export const trafficNetworkBuilding = () => !!building;
 
 // AI traffic reads the lights itself (see trafficLightLimit in vehicle.js).
