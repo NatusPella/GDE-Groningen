@@ -199,7 +199,7 @@ export function regionAt(x, y) {
 // De leesbare naam van een streek-id (voor de hover bij de buren, #887).
 export const regionName = (id) => (REGIONS[id] ? REGIONS[id].name : '');
 
-// De landstreek buiten de provincie op een plek (friesland, drenthe of duitsland) en
+// De landregion buiten de provincie op een plek (friesland, drenthe of duitsland) en
 // 'groningen' binnen de provincie. Voor de hover bij de buren (#887).
 export function landRegionAt(x, y) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;

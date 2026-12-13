@@ -37,7 +37,7 @@ export function borderPlaceLabels(x0, y0, x1, y1, taken = [], opts = {}) {
   return all.length ? pickNeighbours(all, [x0, y0, x1, y1], taken, opts) : [];
 }
 
-// Alle buurplaatsen met hun landstreek (ook de eilanden, die op de kaart land
+// Alle buurplaatsen met hun landregion (ook de eilanden, die op de kaart land
 // zijn maar buiten de provinciegrens liggen), voor de hover (#887).
 function everyPlace() {
   if (!rows) { load(); return []; }

@@ -196,6 +196,7 @@ async function bsMain() {
       else if (a.toets) await press(a.toets, a.beelden || 2);
       else if (a.wacht) await wacht(a.wacht);
       else if (a.klok != null) clock(a.klok);
+      else if (a.dag != null) { world.calendar = world.calendar || { day: 1 }; world.calendar.day = Math.max(1, Math.floor(a.dag)); }   // de speldag (landelijkheid: de gewasstand en het werk van de boer hangen aan de dag)
       else if (a.weer) weather(a.weer);
       else if (a.instelling) { M.set.setSetting(a.instelling.sleutel, a.instelling.waarde); await wacht(a.wacht || 20); } // een instelling voor deze run, bv. worldColor (#1168)
       else if (a.eval) await (0, eval)(`(async () => { ${a.eval}\n})()`); // alleen in dev-runs (GDE_DEV=1, constitutie 9)

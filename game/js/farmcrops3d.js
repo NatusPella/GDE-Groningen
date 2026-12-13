@@ -57,6 +57,22 @@ function bouwPlant(id, gewas, stadium) {
       if (stadium >= 2) for (let i = 0; i < (stadium === 3 ? 5 : 3); i++) voegToe(d, BOL(0.045), Math.cos(hoek[i]) * kroon * 0.85, hoogte * (0.7 + 0.05 * (i % 2)), Math.sin(hoek[i]) * kroon * 0.85, 0, 0, 0, 1, 1, 1, stadium === 3 ? 0xc8503a : 0x9bb04a);
       break;
     }
+    case 'raap': { // koolzaad (decor, #1438): stevige stengels met zijtakken; zomers hangen er groene tot bruine peulen in, geen bloei
+      const hoogte = [0.14, 0.45, 0.95, 1.15][stadium];
+      const peul = stadium === 3 ? 0xb89a4a : stadium === 2 ? 0xa4a84a : blad;
+      voegToe(d, KEGEL(0.035, hoogte, 4), 0, 0, 0, 0, 0, 0, 1, 1, 1, blad);
+      if (stadium >= 1) for (let i = 0; i < (stadium === 1 ? 3 : 5); i++) voegToe(d, KEGEL(0.03, hoogte * 0.55, 3), Math.cos(hoek[i]) * 0.04, hoogte * 0.35, Math.sin(hoek[i]) * 0.04, 0.55 * Math.sin(hoek[i]), 0, -0.55 * Math.cos(hoek[i]), 1, 1, 1, stadium === 1 ? blad : peul);
+      if (stadium >= 2) voegToe(d, BOL(0.11), 0, hoogte * 0.92, 0, 0, 0, 0, 1, 0.8, 1, peul);
+      break;
+    }
+    case 'mais': { // voermais (decor): een hoge stengel met brede, overhangende bladeren; rijp met een kolf
+      const hoogte = [0.2, 0.8, 1.55, 1.95][stadium];
+      voegToe(d, KEGEL(0.03, hoogte, 4), 0, 0, 0, 0, 0, 0, 1, 1, 1, stadium === 3 ? 0xa8b04a : blad);
+      const bladeren = stadium === 0 ? 2 : 4;
+      for (let i = 0; i < bladeren; i++) voegToe(d, KEGEL(0.07, hoogte * 0.5, 3), Math.cos(hoek[i]) * 0.05, hoogte * (0.35 + 0.1 * (i % 2)), Math.sin(hoek[i]) * 0.05, 0.9 * Math.sin(hoek[i]), 0, -0.9 * Math.cos(hoek[i]), 1, 0.4, 1, stadium === 3 ? lerpHex(blad, 0xb4a548, 0.4) : blad);
+      if (stadium === 3) voegToe(d, KEGEL(0.05, 0.3, 4), 0.05, hoogte * 0.5, 0, 0.3, 0, 0.2, 1, 1, 1, 0xe3c25a);
+      break;
+    }
     case 'struik': { // aardappelen: een lage bol van loof; bijna rijp en rijp slaat het loof om naar geel
       const hoogte = [0.12, 0.26, 0.38, 0.34][stadium];
       const loof = stadium >= 2 ? lerpHex(0x6aa043, 0xb7b04a, stadium === 3 ? 1 : 0.4) : blad;
@@ -129,6 +145,8 @@ const LAYOUT = {
   graan: { lijnen: [-2.8, -1.4, 0, 1.4, 2.8], stap: 1.6, schaal: 1.15 },
   gras: { lijnen: [-2.8, -1.4, 0, 1.4, 2.8], stap: 1.6, schaal: 1.2 },
   fruit: { lijnen: [-2.6, 0, 2.6], stap: 3.2, schaal: 1.15 },
+  koolzaad: { lijnen: [-2.8, -1.4, 0, 1.4, 2.8], stap: 1.4, schaal: 1.1 },
+  mais: { lijnen: [-2.7, -0.9, 0.9, 2.7], stap: 1.2, schaal: 1.15 },
 };
 export const plantLayout = (id) => LAYOUT[id] || { lijnen: [-2.2, 0, 2.2], stap: 2.5, schaal: 1 };
 

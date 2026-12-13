@@ -9,6 +9,7 @@
 import { GEWASSEN } from './boerderij.js';
 import { stadiumVan } from './farmstatus.js';
 import { streekAt } from './regioleven.js';
+import { ruralAreaAt, cropSetOf } from './ruralarea.js';
 
 export const MIN_HA = 2;               // vanaf deze grootte krijgt een perceel een ontwerp
 export const INSET_M = 8;              // de omtrek (bezit-vormen.json) is op ca. 8 m nauwkeurig: kavels blijven zo ver van de rand
@@ -18,7 +19,9 @@ export const MIN_PLOT_M = 14;          // kleinere kavels vervallen
 export const MAX_PLOT_LEN = 220;       // langere stukken worden gedeeld
 export const MAX_HERD = 14;            // dieren per weide
 export const WORK_FROM = 7.5, WORK_TO = 18.5;   // de boer werkt overdag (wereldklok in uren)
-export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkergewassen van de boerderij die hier groeien (rotatie)
+export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkergewassen van de boerderij die hier groeien (rotatie) waar de streek er geen eigen heeft (ruralarea.js)
+// Het uiterlijk van alle gewassen op het decor: die van de boerderij plus koolzaad en mais (alleen als beeld, niet in de markt; zomers: peulen en kolven, geen bloei).
+export const LOOK = { ...GEWASSEN, koolzaad: { naam: 'Koolzaad', jong: 0x6aa043, rijp: 0xb4a548, vorm: 'raap', soort: 'akker' }, mais: { naam: 'Mais', jong: 0x5fb04a, rijp: 0xa8b04a, vorm: 'mais', soort: 'akker' } };
 export const CYCLE_DAYS = [7, 8, 9, 10];
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -205,6 +208,7 @@ function designWith(p, poly, INSET, MIN_PLOT) {
   raw.sort((m, n) => (n.u1 - n.u0) * (n.v1 - n.v0) - (m.u1 - m.u0) * (m.v1 - m.v0) || m.k - n.k || m.u0 - n.u0);
   const kept = raw.slice(0, MAX_PLOTS).sort((m, n) => m.k - n.k || m.u0 - n.u0);
   if (!kept.length) return null;
+  const crops = cropSetOf(ruralAreaAt(p.x, p.y));   // de gewassen van de streek (ruralarea.js)
   const plots = kept.map((r, i) => {
     const Rp = rngOf(hash32(`amb|${p.id}|${i}`));
     const roll = Rp();
@@ -212,7 +216,7 @@ function designWith(p, poly, INSET, MIN_PLOT) {
       : p.kind === 'b' ? (roll < 0.6 ? 'hay' : 'rough')
       : (roll < 0.78 ? 'crop' : roll < 0.9 ? 'hay' : 'fallow');
     const [cx, cy] = toWorld(a, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2);
-    return { key: `${p.id}#${i}`, i, k: r.k, u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1, role, cx, cy, len: r.u1 - r.u0, wid: r.v1 - r.v0, cycle: CYCLE_DAYS[Math.floor(Rp() * CYCLE_DAYS.length)], off: Math.floor(Rp() * 40), crop0: Math.floor(Rp() * CROPS.length), tint: Rp() };
+    return { key: `${p.id}#${i}`, i, k: r.k, u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1, role, cx, cy, len: r.u1 - r.u0, wid: r.v1 - r.v0, cycle: CYCLE_DAYS[Math.floor(Rp() * CYCLE_DAYS.length)], off: Math.floor(Rp() * 40), crop0: Math.floor(Rp() * CROPS.length), tint: Rp(), crops };
   });
   // een weide met vee heeft altijd minstens een graasplek (een perceel van weiland zonder dieren is precies wat we willen vullen)
   if (p.kind === 'w' && !plots.some((q) => q.role === 'graze')) plots[Math.floor(R() * plots.length)].role = 'graze';
@@ -255,9 +259,9 @@ const mix = (c0, c1, t) => {
   const f = clamp(t, 0, 1), r = ((c0 >> 16) & 255) * (1 - f) + ((c1 >> 16) & 255) * f, g = ((c0 >> 8) & 255) * (1 - f) + ((c1 >> 8) & 255) * f, b = (c0 & 255) * (1 - f) + (c1 & 255) * f;
   return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
 };
-const cropAt = (q, cycleNo) => CROPS[(((q.crop0 + cycleNo) % CROPS.length) + CROPS.length) % CROPS.length];
+const cropAt = (q, cycleNo) => { const set = q.crops || CROPS; return set[(((q.crop0 + cycleNo) % set.length) + set.length) % set.length]; };
 const plantLook = (crop, growth) => ({ crop, stadium: stadiumVan(growth), growth });
-const groundUnder = (crop, growth) => mix(SOWN, GEWASSEN[crop].rijp, 0.15 + 0.5 * clamp(growth, 0, 1));
+const groundUnder = (crop, growth) => mix(SOWN, LOOK[crop].rijp, 0.15 + 0.5 * clamp(growth, 0, 1));
 
 // De staat van een kavel op speltijd tH (uren): { work: null | 'ploegen'|'zaaien'|'oogsten'|'maaien'|'hooien'|'persen', f (0..1 hoeveel van het werk gedaan is),
 // done, todo: { ground (hex), plant: {crop, stadium, growth}|null, bales: bool } (het deel dat al bewerkt is en het deel dat nog moet), cycleNo, day (dag in de cyclus) }.
@@ -269,15 +273,15 @@ export function plotState(q, tH) {
   const base = { work: null, f: 0, cycleNo, day: k };
   if (q.role === 'crop') {
     const crop = cropAt(q, cycleNo), prev = cropAt(q, cycleNo - 1);
-    const stub = { ground: mix(STUBBLE, GEWASSEN[prev].rijp, 0.12), plant: null, bales: false };
+    const stub = { ground: mix(STUBBLE, LOOK[prev].rijp, 0.12), plant: null, bales: false };
     const ploughed = { ground: PLOUGHED, plant: null, bales: false };
     if (k === 0) return { ...base, work: wf > 0 && wf < 1 ? 'ploegen' : null, f: wf, todo: stub, done: ploughed, ...(wf >= 1 ? { todo: ploughed } : {}) };
     if (k === 1) { const sown = { ground: SOWN, plant: null, bales: false }; return { ...base, work: wf > 0 && wf < 1 ? 'zaaien' : null, f: wf, todo: ploughed, done: sown, ...(wf >= 1 ? { todo: sown } : {}) }; }
     const growth = clamp((d - 2) / (N - 4), 0, 1);
     const grown = { ground: groundUnder(crop, growth), plant: plantLook(crop, growth), bales: false };
-    if (k >= N - 1) { const sc = { ground: mix(STUBBLE, GEWASSEN[crop].rijp, 0.12), plant: null, bales: false }; return { ...base, todo: sc, done: sc }; }   // stoppel tot de cyclus rondt
+    if (k >= N - 1) { const sc = { ground: mix(STUBBLE, LOOK[crop].rijp, 0.12), plant: null, bales: false }; return { ...base, todo: sc, done: sc }; }   // stoppel tot de cyclus rondt
     if (k === N - 2) {
-      const ripe = { ground: groundUnder(crop, 1), plant: plantLook(crop, 1), bales: false }, cutS = { ground: mix(STUBBLE, GEWASSEN[crop].rijp, 0.12), plant: null, bales: false };
+      const ripe = { ground: groundUnder(crop, 1), plant: plantLook(crop, 1), bales: false }, cutS = { ground: mix(STUBBLE, LOOK[crop].rijp, 0.12), plant: null, bales: false };
       return { ...base, work: wf > 0 && wf < 1 ? 'oogsten' : null, f: wf, todo: wf >= 1 ? cutS : ripe, done: cutS };
     }
     return { ...base, todo: grown, done: grown };
