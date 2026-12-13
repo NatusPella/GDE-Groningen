@@ -40,7 +40,7 @@ export const PROP_KINDS = [
   'duiventil', 'zuil', 'klembord', 'briefje', 'kat', 'botsauto', 'koe', 'schaap', 'snackwagen',
   'tankwagen', 'limo', 'klomp', 'stempel', 'pinpas', 'map', 'bierviltje', 'fotolijst',
   'statief', 'krat', 'pan', 'vuurwerk', 'koelbox', 'jas', 'aktetas', 'hesjes',
-  'container', 'scherm', 'prikbord', 'broodtrommel', 'kantoorwagen', 'frituuraanhanger', 'friteuse', 'deken',
+  'container', 'scherm', 'prikbord', 'kantoorwagen', 'frituuraanhanger', 'friteuse', 'deken',
   'soepketel', 'mosterdpot', 'kaart', 'hek', 'pinautomaat', 'goudbal', 'polsstok',
   'bierglas', 'jeneverglas', 'wijnglas', 'kiosk', 'sticker', 'streekbus', 'luchtballon',
   'marktkraam', 'standplaatsbord', 'winkelpui', 'kopieermachine', 'scooter', 'balie', 'omroepbel', 'terrastafel', 'dienblad', 'tablet', 'boerenhuisje', // regie H1 tot H3

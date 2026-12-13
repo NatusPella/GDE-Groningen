@@ -709,7 +709,71 @@ function bolder() {
   return B.build();
 }
 
-const MAKERS = { bank, afvalbak, fietsenrek: () => fietsenrek(4), bushokje, paaltje, autostoel, dashboard, vetvat, jerrycan, kraampje, ijscokar, gitaarkoffer, gitaar, tv, frituurpan, buisradio, boekenkast, droogrek, verhuisdozen, lijst, poster, laptop, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, kophalsromp, werktuigloods, balenwagen , container20: () => zeecontainer(6.06), container40: () => zeecontainer(12.19), havenkraan, havenhek, lichtmast, heftruck, kabelhaspel, bolder , ...STREETDETAIL_MAKERS };
+// Een kaars in een glazen potje op een schoteltje (J4, het terras in Veendam): was met een zwart lontje en een vlam, een rand van
+// glas met een lichte band, een metalen schoteltje met opstaande rand. Staat op tafel; de scène zet hem op tafelhoogte.
+function kaars() {
+  const B = new GeoBuilder(1);
+  const glas = 0xcfe3e6, was = 0xf1e6c2, schaal = 0xb9b6ae, vlam = 0xffc94a;
+  B.geo(new THREE.CylinderGeometry(0.058, 0.058, 0.008, 12), composeMatrix(0, 0.004, 0), schaal);               // schoteltje
+  B.geo(new THREE.CylinderGeometry(0.066, 0.058, 0.012, 12, 1, true), composeMatrix(0, 0.012, 0), 0x8e8b84);       // opstaande rand
+  B.geo(new THREE.CylinderGeometry(0.04, 0.036, 0.075, 12, 1, true), composeMatrix(0, 0.0475, 0), glas);          // glazen potje
+  B.geo(new THREE.CylinderGeometry(0.043, 0.043, 0.008, 12, 1, true), composeMatrix(0, 0.082, 0), 0xe8f2f3);      // lichte bovenrand
+  B.geo(new THREE.CylinderGeometry(0.036, 0.036, 0.006, 12), composeMatrix(0, 0.013, 0), glas);                    // bodem van het potje
+  B.geo(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 10), composeMatrix(0, 0.04, 0), was);                         // kaars
+  B.geo(new THREE.CylinderGeometry(0.014, 0.03, 0.006, 10), composeMatrix(0, 0.068, 0), 0xe0d3a8);                 // gesmolten rand
+  B.box(0, 0.073, 0, 0.004, 0.014, 0.004, 0x2a2622);                                                              // lont
+  B.geo(new THREE.ConeGeometry(0.01, 0.034, 6), composeMatrix(0, 0.097, 0), vlam);                                 // vlam
+  B.geo(new THREE.ConeGeometry(0.005, 0.018, 5), composeMatrix(0, 0.09, 0), 0xfff2c0);                             // lichte kern
+  return B.build();
+}
+
+// De gele wielklem van de deurwaarder (J5, Stadskanaal): een beugel die over het wiel klemt, een slotkast met sleutelgat,
+// twee klauwen met rubber, een dwarsstang en het stickerlabel. Ligt of hangt als een klem van ca. 0,55 m breed.
+function wielklem() {
+  const B = new GeoBuilder(1);
+  const geel = 0xf2c21b, donker = 0x2b2f2a, staal = 0x8a8f94, rood = 0xc8261e;
+  B.box(0, 0.3, 0, 0.05, 0.05, 0.56, geel);                                                  // hoofdbalk dwars voor het wiel
+  B.box(0, 0.15, 0.27, 0.05, 0.3, 0.05, geel);                                               // linkerbeugel naar beneden
+  B.box(0, 0.15, -0.27, 0.05, 0.3, 0.05, geel);                                              // rechterbeugel
+  B.box(0.09, 0.04, 0.27, 0.2, 0.04, 0.05, geel);                                            // voetklauw links, onder het loopvlak
+  B.box(0.09, 0.04, -0.27, 0.2, 0.04, 0.05, geel);                                           // voetklauw rechts
+  B.box(-0.09, 0.04, 0.27, 0.16, 0.04, 0.05, geel);
+  B.box(-0.09, 0.04, -0.27, 0.16, 0.04, 0.05, geel);
+  for (const z of [0.27, -0.27]) B.box(0.0, 0.02, z, 0.07, 0.025, 0.07, donker);           // rubber
+  B.box(0.0, 0.36, 0, 0.1, 0.12, 0.2, staal);                                                // slotkast
+  B.box(0.052, 0.36, 0, 0.012, 0.025, 0.05, donker);                                        // sleutelgat
+  B.box(0.053, 0.33, 0, 0.012, 0.03, 0.08, 0xf2efe4);                                       // wit label met nummer
+  B.box(0.052, 0.4, 0, 0.012, 0.012, 0.16, rood);                                           // rode strook (stickerband)
+  B.box(0.0, 0.22, 0, 0.03, 0.03, 0.5, staal);                                               // dwarsstang tegen de band
+  B.geo(new THREE.CylinderGeometry(0.018, 0.018, 0.07, 8), composeMatrix(0, 0.15, 0.15, Math.PI / 2, 0, 0), geel); // spanstang
+  B.geo(new THREE.CylinderGeometry(0.018, 0.018, 0.07, 8), composeMatrix(0, 0.15, -0.15, Math.PI / 2, 0, 0), geel);
+  B.box(0.0, 0.3, 0.2, 0.052, 0.055, 0.052, rood);                                           // bout met rode kop
+  B.box(0.0, 0.3, -0.2, 0.052, 0.055, 0.052, rood);
+  return B.build();
+}
+
+// De blikken broodtrommel van Mem (M11.3 en J5): blauw blik met een klepdeksel op scharnieren, een gouden knipslot, een omlopende
+// rand, een handgreep en een wit etiket met een rode streep. Zo groot als een gewone trommel (28 x 12 x 18 cm).
+function broodtrommel() {
+  const B = new GeoBuilder(1);
+  const blauw = 0x3b6aa0, rand = 0x2d5584, deksel = 0xd9d4c4, goud = 0xd8b45a, donker = 0x2b2f2a;
+  B.box(0, 0.055, 0, 0.28, 0.11, 0.18, blauw);                                                // romp
+  B.box(0, 0.015, 0, 0.292, 0.03, 0.192, rand);                                               // voetrand
+  B.box(0, 0.105, 0, 0.292, 0.016, 0.192, rand);                                              // sierrand onder het deksel
+  B.box(0, 0.128, 0, 0.286, 0.03, 0.186, deksel);                                             // deksel
+  B.box(0, 0.146, 0, 0.26, 0.008, 0.16, 0xbfb9a7);                                            // verhoogd paneel op het deksel
+  B.box(0.0, 0.1, -0.098, 0.05, 0.012, 0.012, donker, 0);                                    // scharnier achter
+  B.box(0.0, 0.12, -0.098, 0.05, 0.012, 0.012, donker, 0);
+  B.box(0.095, 0.095, 0, 0.012, 0.05, 0.05, goud);                                           // knipslot op de voorkant
+  B.box(0.101, 0.1, 0, 0.004, 0.018, 0.02, donker);
+  B.box(0.0, 0.148, 0, 0.12, 0.012, 0.012, goud);                                            // greep op het deksel
+  B.box(0.0, 0.158, 0, 0.12, 0.008, 0.03, goud);
+  B.box(0.141, 0.06, 0, 0.004, 0.06, 0.1, 0xf2efe4);                                          // etiket
+  B.box(0.144, 0.06, 0, 0.003, 0.012, 0.1, 0xc8261e);                                         // rode streep
+  return B.build();
+}
+
+const MAKERS = { kaars, wielklem, broodtrommel, bank, afvalbak, fietsenrek: () => fietsenrek(4), bushokje, paaltje, autostoel, dashboard, vetvat, jerrycan, kraampje, ijscokar, gitaarkoffer, gitaar, tv, frituurpan, buisradio, boekenkast, droogrek, verhuisdozen, lijst, poster, laptop, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, kophalsromp, werktuigloods, balenwagen , container20: () => zeecontainer(6.06), container40: () => zeecontainer(12.19), havenkraan, havenhek, lichtmast, heftruck, kabelhaspel, bolder , ...STREETDETAIL_MAKERS };
 // de props met lichtere LOD-niveaus (de opgave staat in propregister.js PROP_REGISTER[id].lod)
 const LOD_MAKERS = new Set(['vetvat', 'jerrycan']);
 const cache = new Map();

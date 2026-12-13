@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/verhaal_props_audit.mjs --write` (#1121). De audit haalt uit alle scène- en missiedata (cutscene-specs, aankleding, wachtstappen, sets, cast) de gebruikte soorten en controleert dat elk bestaat in de modelbouwers, binnen zijn polygoonbudget valt (2 tot 6 materialen, geen NaN, op de grond, niet dubbel), dat de verwijzingen kloppen en dat geen figuur aan het begin in een voertuig of groot voorwerp staat. Alle modellen zijn procedureel laag-poly (`game/js/storyprops.js`); voertuigen en dieren komen uit de wereld. Niets is in beeld gezien: dat blijft "nog niet bekeken" tot de Electron-sweep van de coördinator.
 
-Telling: 276 scènes, 581 props, 87 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
+Telling: 276 scènes, 582 props, 89 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
 
 ## Decor (storyprops.js)
 
@@ -20,7 +20,7 @@ Telling: 276 scènes, 581 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | bord | decor | 36 | 400 | 3 | 0.74 x 1.545 x 0.05 | 42 |
 | botsauto | decor | 48 | 300 | 4 | 1.74 x 0.95 x 1.04 | 2 |
 | briefje | decor | 24 | 400 | 2 | 0.21 x 0.016 x 0.15 | 20 |
-| broodtrommel | decor | 36 | 400 | 3 | 0.29 x 0.145 x 0.195 | 3 |
+| broodtrommel | decor | 156 | 500 | 1 | 0.292 x 0.162 x 0.2 | 3 |
 | busdeksel | decor | 340 | 420 | 1 | 0.23 x 0.111 x 0.236 | 0 |
 | bushokje | decor | 514 | 900 | 1 | 4.14 x 2.76 x 1.76 | 2 |
 | carbidbok | decor | 276 | 400 | 1 | 0.646 x 0.555 x 0.549 | 0 |
@@ -43,6 +43,7 @@ Telling: 276 scènes, 581 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | jas | decor | 48 | 400 | 3 | 0.44 x 0.13 x 0.49 | 1 |
 | jeneverglas | decor | 80 | 400 | 2 | 0.043 x 0.076 x 0.045 | 0 |
 | jerrycan | decor | 152 | 260 | 1 | 0.191 x 0.502 x 0.33 | 4 |
+| kaars | decor | 293 | 300 | 1 | 0.132 x 0.114 x 0.132 | 1 |
 | kaart | decor | 516 | 600 | 3 | 0.9 x 0.025 x 0.65 | 3 |
 | kantoorwagen | decor | 352 | 400 | 8 | 5.9 x 3.05 x 2.49 | 1 |
 | kiosk | decor | 48 | 300 | 4 | 3.02 x 2.42 x 2.4 | 0 |
@@ -88,7 +89,8 @@ Telling: 276 scènes, 581 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | vitrinedoek | decor | 180 | 400 | 5 | 0.78 x 1.75 x 0.78 | 1 |
 | vuurwerk | decor | 150 | 400 | 3 | 0.52 x 0.675 x 0.36 | 1 |
 | weidehek | decor | 214 | 320 | 1 | 0.18 x 1.43 x 4.22 | 6 |
-| wijnglas | decor | 80 | 400 | 2 | 0.058 x 0.12 x 0.061 | 2 |
+| wielklem | decor | 256 | 500 | 1 | 0.36 x 0.42 x 0.61 | 1 |
+| wijnglas | decor | 80 | 400 | 2 | 0.058 x 0.12 x 0.061 | 1 |
 | winkelpui | decor | 110 | 400 | 6 | 1.5 x 3.275 x 2.6 | 1 |
 | zakhorloge | decor | 212 | 400 | 4 | 0.181 x 0.024 x 0.064 | 2 |
 | zuil | decor | 36 | 400 | 3 | 0.4 x 1.305 x 0.42 | 1 |

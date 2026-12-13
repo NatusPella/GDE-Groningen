@@ -75,10 +75,12 @@ async function bsMain() {
     }
   };
 
+  let bsCat = null;
   for (const s of B.scenes) {
     const t0 = rt.now();
     let ok = true, fout = null, extra = {};
     try {
+      try { if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); } catch (er) { /* niets te slaan */ }
       await resetUi();
       releaseCam();
       leave();
@@ -131,6 +133,33 @@ async function bsMain() {
         await rustig();
         M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
         await wacht(s.beelden || 90);
+        await acties(s.acties);
+      } else if (s.soort === 'regiescene') {
+        // een geregisseerde verhaalscène (cutscenes_*.js) zoals het spel hem speelt, op de plek van de scène: cutpreview.buildCatalog levert
+        // def, regels en duur (dezelfde bron als de proefrun en de verhaaltest).  Een still is `beelden` beelden na het begin; meerdere stills van één scène zijn meerdere scenes met een eigen `beelden`.
+        const CH = await import('/js/cutscenehost.js'), PV = await import('/js/cutpreview.js');
+        if (!bsCat) {
+          const script = await (await fetch('/storydata/script.json')).json();
+          const msrc = await (await fetch('/js/missionstory.js')).text();
+          bsCat = PV.buildCatalog({ script, npcSource: msrc });
+        }
+        const e = bsCat.find((q) => q.id === s.regie);
+        if (!e || !e.def) throw new Error('regiescene ontbreekt of heeft geen regie: ' + s.regie);
+        let d = null, hoek = null;
+        if (s.plek === 'scene') {
+          // de vaste plek van de scène (spec.place, zoals het spel zelf): zonder plek speelt hij thuis
+          const A1 = await import('/js/cutscenes_akte1.js'), SF = await import('/js/storyfun.js');
+          const spec = (A1.SPECS && A1.SPECS[s.regie]) || (A1.MORE_SPECS && A1.MORE_SPECS[s.regie]) || null;
+          const pl = spec && SF.scenePlace ? SF.scenePlace(spec, null, {}) : null;
+          if (pl) { d = { x: pl.x, y: pl.y }; hoek = pl.facing; } else d = plek('thuis');
+        } else d = plek(s.plek);
+        placePlayer(d.x, d.y);
+        hud(false);
+        await rustig();
+        const anchor = { x: d.x, y: d.y, facing: s.facing != null ? s.facing : (hoek != null ? hoek : 0.3), z: (player && player.gz) || 0 };
+        if (!CH.playScript(world, e.def, { lines: e.lines, duration: e.duration, anchor, cine: { id: 'beeld-' + s.regie }, realSet: s.realSet !== false })) throw new Error('playScript weigerde ' + s.regie);
+        extra.duur = Math.round(e.duur || e.duration || 0);
+        await wacht(s.beelden || 240);
         await acties(s.acties);
       } else throw new Error('onbekende soort: ' + s.soort);
       await png(s.id);
