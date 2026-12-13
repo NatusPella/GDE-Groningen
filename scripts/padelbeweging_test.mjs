@@ -115,15 +115,15 @@ const WEST = { mx: 1, my: 0, buttons: 0 };   // team 0 loopt met mx 1 naar +u, d
   check('de animatie van de gast volgt zijn eigen verplaatsing, niet de oude stand', maxSnelheidsfout < 1e-9, maxSnelheidsfout);
 }
 
-// --- 6. de solowedstrijd (padel.js) gebruikt dezelfde regel ------------------------------------
-// padel.js laadt three.js van een CDN en is hier niet te importeren; deze controle bewaakt de regel
-// in de bron, zodat hij niet terugvalt naar "snelheid uit de invoer".
+// --- 6. de solowedstrijd (padel.js) draait op dezelfde simulatie ---------------------------------
+// Golf 4: padel.js heeft geen eigen bal, slag, AI of loopregel meer; een potje alleen is maakPadel met één mens. De regel
+// voor de snelheid van de benen staat dus alleen nog in padelmatch.js (hierboven getest). padel.js laadt three.js van een
+// CDN en is hier niet te importeren; deze controle bewaakt de bron.
 {
   const bron = readFileSync(path.join(ROOT, 'game/js/padel.js'), 'utf8');
-  check('padel.js haalt de snelheid van de speler uit zijn verplaatsing', /me\.speed = stapSnelheid\(me\.u - u0, me\.v - v0, dt\)/.test(bron));
-  check('de oude snelheid uit de invoer is weg', !/me\.speed = \(mu \|\| mv\)/.test(bron));
-  check('padel.js haalt de gedeelde regel uit padelmatch.js', /import \{[^}]*stapSnelheid[^}]*\} from '\.\/padelmatch\.js'/.test(bron));
-  check('ook de tegenstander en je maatje lopen op hun eigen verplaatsing', /function moveTo\(a, u, v, speed, dt\) \{[\s\S]*?a\.speed = stapSnelheid\(a\.u - u0, a\.v - v0, dt\)/.test(bron));
+  check('padel.js draait een potje alleen op maakPadel en tikPadel', /maakPadel\(\[\{ slot: 0/.test(bron) && /tikPadel\(sim, dt/.test(bron));
+  check('de oude eigen simulatie in padel.js is weg', !/function moveTo\(|function hitBall\(|function aiSwing\(|me\.speed = \(mu \|\| mv\)/.test(bron));
+  check('padelmatch.js zet de snelheid van elke stoel uit zijn verplaatsing', /s\.speed = stapSnelheid\(s\.u - ou, s\.v - ov, dt\)/.test(readFileSync(path.join(ROOT, 'game/js/padelmatch.js'), 'utf8')));
 }
 
 console.log(bad ? `padelbeweging: ${bad} van ${n} controles mislukt` : `ok: ${n} controles`);
