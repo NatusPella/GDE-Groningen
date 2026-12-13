@@ -17,3 +17,8 @@ Bijna elk punt van deze twaalf issues staat al in de integratie; wat open staat 
 | #1490 | al gebouwd waar mogelijk (#1071, #1427, #1390, #1428 deels) | 552ce53b3, bbab9e843, 7fe4cbbcd | voice_lookup_audit_test e.a. | #1072 en #1074 vragen Electron en een leaksoak; #1048 loopt in een andere sessie |
 | #1434 | epic: meetharnas en geluidswerk staan er | 92c534b76 | audio_eerste_uren | luisterlijst, beeld per scene |
 | #1460 | epic: dient als paraplu | 693 commits | - | doorspelen met bot en echte vensters |
+
+## Aanvulling (13-12, tweede squad)
+- #1533: gastkant van de wacht staat nu in `gastInstapWacht(world, v)` (instapketen.js), aangeroepen door bestuurTick; test in instapketen_test (104 controles) en coop/instapdeur_test (20).
+- #1504: de pure laag (buildingtype.js: typeFromBag, eraOf, gevelstijl) en haar tests bestaan al (buildingtype_test, buildingtype_render_test groen); vervolgstap: wereldbouw, wereldchecks en beeld vragen Electron/bouw, niet hier.
+- Overig (#1434 #1438 #1460 #1474 #1476 #1482 #1483 #1490 #1501 #1503): stand-comment op elk issue; wat wacht staat in de tabel hierboven.
