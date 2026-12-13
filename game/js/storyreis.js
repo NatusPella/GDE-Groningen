@@ -10,12 +10,16 @@ import { hoofdspeler } from './players.js';
 import { wgsToWorld } from './rdnew.js';
 
 // #1523: een stap met een scène begint die pas als je zichtbaar bij het doel bent. De straal `r` van het doel (150 tot 450 m) telt alleen voor
-// 'aangekomen' zonder scène; met een scène geldt hooguit SCENE_TRIGGER_R vanaf het doel (de markering), tenzij de stap zelf `sceneR` zegt.
+// 'aangekomen' zonder scène; met een scène geldt hooguit SCENE_TRIGGER_R (aan het water SCENE_TRIGGER_WATER_R) vanaf het doel (de markering), tenzij de stap zelf `sceneR` zegt.
+// Een doel aan het water (steiger, haven, sluis, veer, oever): de boot meert niet op het punt zelf, dus iets ruimer (SCENE_TRIGGER_WATER_R).
 export const SCENE_TRIGGER_R = 25;
+export const SCENE_TRIGGER_WATER_R = 60;
+const AAN_HET_WATER = /steiger|haven|sluis|veer|pont|oever|reddingspost|meer/i;
 export const sceneTriggerR = (st) => {
   const g = (st && st.goal) || {};
   const r = g.r || 300;
-  return g.scene ? Math.min(r, g.sceneR > 0 ? g.sceneR : SCENE_TRIGGER_R) : r;
+  if (!g.scene) return r;
+  return Math.min(r, g.sceneR > 0 ? g.sceneR : AAN_HET_WATER.test(g.to || '') ? SCENE_TRIGGER_WATER_R : SCENE_TRIGGER_R);
 };
 
 const placeOf = (st) => {

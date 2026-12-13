@@ -123,7 +123,7 @@ const pose = (cx, cy, tx, ty, shotIndex = 0) => ({ position: { x: cx, y: cy, z: 
 
 // --- #1523: een reisstap met een scène begint die pas als je bij het doel bent (niet binnen de ruime aankomststraal van 150 tot 450 m)
 {
-  const { makeReisGoals, sceneTriggerR, SCENE_TRIGGER_R } = await import('../game/js/storyreis.js');
+  const { makeReisGoals, sceneTriggerR, SCENE_TRIGGER_R, SCENE_TRIGGER_WATER_R } = await import('../game/js/storyreis.js');
   const { wgsToWorld } = await import('../game/js/rdnew.js');
   const { STEPS } = await import('../game/js/storyarc_nieuw.js');
   const stap = STEPS.find((q) => q.id === 'h3-omroeper');
@@ -141,8 +141,9 @@ const pose = (cx, cy, tx, ty, shotIndex = 0) => ({ position: { x: cx, y: cy, z: 
   ok(goals.reis.met(stap, b) === true && gespeeld.length === 1, '24 m van het doel: de scène speelt, één keer');
   w.player.x = x + 60; ok(goals.reis.met(stap, b) === true && gespeeld.length === 1, 'daarna blijft de stap af zonder tweede scène');
   // elke reis- of dienststap met een scène die langer dan SCENE_TRIGGER_R nodig heeft, vraagt dat expliciet (sceneR) en blijft binnen zijn r
-  const ruim = STEPS.filter((q) => q.goal && (q.goal.type === 'reis' || q.goal.type === 'dienst') && q.goal.scene && sceneTriggerR(q) > 40);
-  ok(ruim.length === 0, 'geen enkele reis- of dienststap met een scène begint die op meer dan 40 m', ruim.map((q) => q.id).join(','));
+  const ruim = STEPS.filter((q) => q.goal && (q.goal.type === 'reis' || q.goal.type === 'dienst') && q.goal.scene && sceneTriggerR(q) > SCENE_TRIGGER_WATER_R);
+  ok(ruim.length === 0, 'geen enkele reis- of dienststap met een scène begint die op meer dan 60 m', ruim.map((q) => q.id).join(','));
+  ok(sceneTriggerR({ goal: { r: 300, scene: 'x', to: 'de rondvaartsteiger bij de Diepenring' } }) === SCENE_TRIGGER_WATER_R, 'aan het water meert de boot niet op het punt: iets ruimer');
 }
 
 console.log(fails ? `scene_regie_test: ${fails} van ${n} faalden` : `scene_regie_test: ${n} checks ok`);
