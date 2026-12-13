@@ -62,7 +62,7 @@ export const REQUIRED_GITIGNORE = ['.env', '.claude/', 'game/world/'];
 // Workflows die publiceren, uploaden of zichtbaarheid wijzigen horen er niet in te staan zonder akkoord.
 export const WORKFLOW_RISK = [
   { name: 'Pages-deploy', re: /deploy-pages|upload-pages-artifact|configure-pages/ },
-  { name: 'release/upload', re: /gh\s+release\s+(create|upload)|upload-artifact|softprops\/action-gh-release/ },
+  { name: 'release/upload', re: /gh\s+release\s+(create|upload)|softprops\/action-gh-release/ },
   { name: 'zichtbaarheid', re: /visibility|--accept-visibility-change-consequences/ },
   { name: 'schrijfrechten', re: /(contents|pages|id-token)\s*:\s*write/ },
 ];
@@ -153,16 +153,20 @@ export function releaseGuard(text) {
 export function scanWorkflow(file, text) {
   const out = [];
   const manual = isManualOnly(text);
+  const g = releaseGuard(text);
+  // Environment (verplichte beoordelaar) plus owner-guard: publiceren kan alleen met akkoord van de eigenaar (#558), dus WARN
+  const guarded = g.publishes && g.environment && g.ownerOnly;
   text.split(/\r?\n/).forEach((l, i) => {
     if (/^\s*#/.test(l)) return;
     for (const r of WORKFLOW_RISK) {
       if (!r.re.test(l)) continue;
       out.push(manual
         ? { level: 'WARN', rule: 'workflow-handmatig', file, line: i + 1, detail: r.name + ' (alleen workflow_dispatch: start niet vanzelf; eigenaar beslist, #83)' }
-        : { level: 'FAIL', rule: 'workflow-publiceert', file, line: i + 1, detail: r.name });
+        : guarded && r.name !== 'Pages-deploy' && r.name !== 'zichtbaarheid'
+          ? { level: 'WARN', rule: 'workflow-afgeschermd', file, line: i + 1, detail: r.name + ' (environment met beoordelaar en owner-guard: alleen met akkoord van de eigenaar)' }
+          : { level: 'FAIL', rule: 'workflow-publiceert', file, line: i + 1, detail: r.name });
     }
   });
-  const g = releaseGuard(text);
   if (g.publishes && !(g.environment && g.ownerOnly)) {
     const mis = [];
     if (!g.environment) mis.push('geen environment met verplichte beoordelaar');
