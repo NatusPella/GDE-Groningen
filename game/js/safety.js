@@ -73,7 +73,9 @@ function safeSpot(map, x, y) {
   if (!spot && inMap) spot = map.findOpenSpawn(x, y, 800);
   if (!spot && lastSafe) spot = { ...lastSafe };
   if (!spot) {
-    const lm = (map.meta.landmarks || [])[0] || world.spawnPoint;
+    // P28 (B23): de uiterste plek is thuis (spawnPoint), niet het ruwe punt of een willekeurig herkenningspunt; met een regel in het foutrapport
+    const lm = world.spawnPoint || (map.meta.landmarks || [])[0];
+    console.warn(`[safety] safeSpot: geen open plek bij ${Math.round(x)},${Math.round(y)}; terugval op thuis`);
     spot = map.findOpenSpawn(lm.x, lm.y, 400) || { x: lm.x, y: lm.y };
   }
   if (spot.road && spot.road.pts && spot.road.pts.length > 1) {
