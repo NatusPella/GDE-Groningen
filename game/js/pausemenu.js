@@ -852,6 +852,7 @@ function settingsHtml() {
       <div class="m-gh"><span>Muis</span></div>
       ${slider('mouseSensitivity', 'Muisgevoeligheid', 0.3, 2.5, 0.05, 'Hoe snel de camera draait als je de muis beweegt', 'keer')}
       ${toggle('invertY', 'Omhoog en omlaag omkeren', 'Geldt voor de muis en de rechterstick')}
+      ${toggle('invertPadY', 'Rechterstick andersom dan de muis', 'Draait alleen de stick nog eens om, los van de muis')}
       <div class="m-gh"><span>Toetsenbord</span></div>
       <div class="m-li pm-row">${rowName('Toetsen aanpassen', 'Elke toets een andere functie geven; zit een toets al op iets anders, dan ruilen ze')}<button type="button" class="m-bg" data-goto-sub="controls:toetsen">Aanpassen</button></div>
       ${keyChangedRow()}

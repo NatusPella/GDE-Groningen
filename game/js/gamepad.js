@@ -14,7 +14,7 @@ import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
 import { markPress } from './attackbuffer.js';
-import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, OUTER_DEAD, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
+import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, OUTER_DEAD, padLookYSign, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
 import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
 import { createSituationFilter, ctxAlive, padSignal } from './controlsituation.js';
@@ -469,7 +469,7 @@ function sticks(pad, dt) {
   if (rx || ry) {
     const k = LOOK_PX_PER_S * (getSettings().padLookSensitivity || 1) * dt;
     input.mouse.dx += rx * Math.abs(rx) * k;
-    input.mouse.dy += ry * Math.abs(ry) * k * 0.7;
+    input.mouse.dy += ry * Math.abs(ry) * k * 0.7 * padLookYSign(getSettings().invertPadY);
   }
 }
 

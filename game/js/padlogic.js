@@ -8,6 +8,8 @@ export const DEAD = 0.2;
 // uitgeslagen als hij `outer` van de rand af is: een versleten stick of een vierkante poort haalt de 1.0 anders nooit, en dan
 // sprint of draait de speler nooit op volle snelheid. outer = 0 is het oude gedrag.
 export const OUTER_DEAD = 0.04;
+// #1616: de rechterstick kan los van de muis omgekeerd worden; de verbruikers passen invertY nog toe, dus dit is het verschil
+export const padLookYSign = (invertPadY) => (invertPadY === true ? -1 : 1);
 export function radialDeadzone(x, y, dead = DEAD, outer = 0) {
   const m = Math.hypot(x, y);
   if (!(m >= dead)) return [0, 0];
