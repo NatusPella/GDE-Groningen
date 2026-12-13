@@ -5749,6 +5749,487 @@
       ]
     },
     {
+      "id": "f4-atmo-ochtendmist-hoog",
+      "titel": "Dampkring Hoog: weiland bij zonsopgang, hoogtenevel in de verte (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        300,
+        120,
+        20
+      ],
+      "acties": [
+        {
+          "klok": 6.5
+        },
+        {
+          "weer": "mist"
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-atmo-lage-zon-hoog",
+      "titel": "Dampkring Hoog: lage avondzon, gloed richting de zon (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        300,
+        -120,
+        25
+      ],
+      "acties": [
+        {
+          "klok": 19
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-atmo-lage-zon-laag",
+      "titel": "Dampkring Laag: dezelfde avondzon zonder gloed (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        300,
+        -120,
+        25
+      ],
+      "acties": [
+        {
+          "klok": 19
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "laag",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-wolkschaduw-hoog",
+      "titel": "Wolkenschaduwen Hoog: licht en schaduw over het land, van boven (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        -250,
+        160
+      ],
+      "kijk": [
+        0,
+        400,
+        0
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-wolkschaduw-laag",
+      "titel": "Wolkenschaduwen Laag: dezelfde plek zonder schaduwpatroon (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        -250,
+        160
+      ],
+      "kijk": [
+        0,
+        400,
+        0
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "laag",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-boomwind-hoog",
+      "titel": "Wind in de bomen Hoog: Noorderplantsoen, kronen in een vlaag (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Noorderplantsoen"
+      },
+      "cam": [
+        -25,
+        -25,
+        6
+      ],
+      "kijk": [
+        0,
+        0,
+        8
+      ],
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "normaal"
+    },
+    {
+      "id": "f3-menu-beeld",
+      "titel": "Instellingen > Beeld: één keuze Beeldkwaliteit, voor welke computer de stand bedoeld is (kwaliteitsladder 13-12)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "f3-menu-beeld-geavanceerd",
+      "titel": "Instellingen > Beeld, Geavanceerd open: resolutie, schaduwen, zichtafstand, Drukte op straat en de apparaatprofielen",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 120,
+      "acties": [
+        {
+          "eval": "const b = document.querySelector('[data-fold=\"video\"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); const body = document.querySelector('[data-fold-body=\"video\"]'); if (body) body.scrollIntoView({ block: 'center' });"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "f3-menu-beeld-profiel",
+      "titel": "Instellingen > Beeld met het profiel Ingebouwde videokaart gekozen: naam en uitleg in plaats van Eigen instellingen",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 120,
+      "voor": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyDeviceProfile('igpu');"
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "acties": [
+        {
+          "wacht": 30
+        },
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('vlot');"
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-laag",
+      "titel": "De stand Laag op de Grote Markt: schaduwen uit, 150 m zicht, 75% resolutie, rustige straat",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('laag');"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-midden",
+      "titel": "De stand Midden op de Grote Markt: schaduwen aan, 350 m zicht, normale drukte",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('middel');"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-ultra",
+      "titel": "De stand Ultra op de Grote Markt: 900 m zicht, volle straat",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('hoog');"
+        },
+        {
+          "wacht": 300
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-hoog",
+      "titel": "De stand Hoog (de standaard) op de Grote Markt, als laatste zodat de run weer op de standaard staat",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('vlot');"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
+      "id": "qa-invariantenpaneel",
+      "titel": "Ontwikkelpaneel met de invarianten open, linksonder (QA 13-12; alleen met ?dev)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "window.__invarianten && window.__invarianten.toon(true)"
+        },
+        {
+          "wacht": 40
+        }
+      ]
+    },
+    {
+      "id": "f1ux-zoek",
+      "titel": "Pauzemenu: de zoeker vindt een activiteit op naam (golf 3, F1)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); if(![...document.querySelectorAll('#pause-menu .pm-find-r')].some(x=>/Activiteit/i.test(x.innerText))) throw new Error('geen activiteit als treffer');"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "f1ux-zoek-gekozen",
+      "titel": "Pauzemenu: de gekozen activiteit staat gekozen in Activiteiten (golf 3, F1)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); const r=[...document.querySelectorAll('#pause-menu .pm-find-r')].find(x=>/Activiteit/i.test(x.innerText)); if(!r) throw new Error('geen activiteit als treffer'); r.click(); await sl(700); if(![...document.querySelectorAll('#pause-menu [data-todo][aria-current=\"true\"]')].some(x=>x.getClientRects().length)) throw new Error('de gekozen rij staat niet in de lijst');"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "f1ux-retour",
+      "titel": "Werkplaats: na een upgrade staat Terugdraaien onder de bon en in de voet (golf 3, F1)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const PM=await import('/js/pausemenu.js'); PM.closePauseMenu(); await sl(400); const SH=await import('/js/shops.js'); const SHU=await import('/js/shopui.js'); const s=SH.getShopsForRender().find(q=>q.type==='tuning'); if(!s) throw new Error('geen tuningwinkel'); const p=w.player; const v=SH.spawnStockVehicle(w,'mug',p.x+3,p.y+3,0); if(!v) throw new Error('geen voertuig'); v.playerOwned=true; p.x=v.x; p.y=v.y; p.enterVehicle(v,w); w.money=5000; await sl(500); SHU.openShopMenu(w,SH.shopMenuFor(w,s)); await sl(800); const rij=[...document.querySelectorAll('#shop-menu .sm-item')].find(b=>/^u-/.test(b.dataset.id)&&b.dataset.id!=='u-fix'&&b.dataset.id!=='u-pimp'&&b.getAttribute('aria-disabled')!=='true'); if(!rij) throw new Error('geen upgrade te koop'); rij.click(); await sl(300); const k=document.querySelector('#shop-menu .sm-buy'); const voor=w.money; k.click(); await sl(600); if(w.money===voor){k.click(); await sl(600);} const u=document.querySelector('#shop-menu .sm-undo'); if(!(u&&u.getClientRects().length)) throw new Error('geen knop Terugdraaien'); u.focus();"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-bootfout",
+      "titel": "Bootfout met leesbare regel en knop Opnieuw laden (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "const l=document.getElementById('loading'); if(l){l.style.display='flex'; l.style.opacity='1'; l.classList.remove('hidden','weg','done','ready');} window.__gdeBootFout('Het laden duurt te lang. Controleer je verbinding en probeer het opnieuw.'); await new Promise(r=>setTimeout(r,300));"
+        },
+        {
+          "wacht": 10
+        }
+      ]
+    },
+    {
+      "id": "p28-focusring",
+      "titel": "Focusring in inkt op papier, pauzemenu met controller (P28)",
+      "soort": "menu",
+      "tab": "overzicht",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "document.documentElement.classList.add('pad-active'); const b=document.querySelector('#pause-menu button'); if(b) b.focus(); await new Promise(r=>setTimeout(r,300));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-vraag-toetsenbord",
+      "titel": "Samen spelen: Meedoen-kaart met J en N als toetsen (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-vraag-controller",
+      "titel": "Samen spelen: Meedoen-kaart met controllerknoppen (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "document.documentElement.classList.add('pad-active'); const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-controller-weg",
+      "titel": "Controller weg: pauzemenu met de melding (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.dispatchEvent(new Event('gamepaddisconnected')); const w=window.__debug.world; w.addMessage('Je controller is losgekoppeld. Het spel is gepauzeerd.',8); await new Promise(r=>setTimeout(r,500));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-wachtkamer",
+      "titel": "Wachtkamer Samen spelen: Rechtstreeks verbinden zonder routerjargon (P28)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "const b=[...document.querySelectorAll('button')].find(x=>/Samen spelen/.test(x.textContent)); if(b) b.click(); await new Promise(r=>setTimeout(r,500));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-foutmelding",
+      "titel": "Foutkaart met oorzaak en vervolgstap (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const m=await import('./js/fouttoast.js'); m.showFrameError(new Error('Voorbeeldfout voor de beeldservice')); await new Promise(r=>setTimeout(r,500));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
       "id": "ui-startkeuze",
       "titel": "Startkeuze: Hoe wil je spelen?",
       "soort": "wereld",
@@ -10306,487 +10787,6 @@
         }
       ],
       "formaat": "1280x800"
-    },
-    {
-      "id": "f4-atmo-ochtendmist-hoog",
-      "titel": "Dampkring Hoog: weiland bij zonsopgang, hoogtenevel in de verte (golf3-f4)",
-      "soort": "wereld",
-      "plek": {
-        "x": 12769,
-        "y": 2591
-      },
-      "cam": [
-        0,
-        0,
-        3
-      ],
-      "kijk": [
-        300,
-        120,
-        20
-      ],
-      "acties": [
-        {
-          "klok": 6.5
-        },
-        {
-          "weer": "mist"
-        },
-        {
-          "wacht": 60
-        }
-      ],
-      "quality": "hoog",
-      "zicht": "ver"
-    },
-    {
-      "id": "f4-atmo-lage-zon-hoog",
-      "titel": "Dampkring Hoog: lage avondzon, gloed richting de zon (golf3-f4)",
-      "soort": "wereld",
-      "plek": {
-        "x": 12769,
-        "y": 2591
-      },
-      "cam": [
-        0,
-        0,
-        3
-      ],
-      "kijk": [
-        300,
-        -120,
-        25
-      ],
-      "acties": [
-        {
-          "klok": 19
-        },
-        {
-          "wacht": 60
-        }
-      ],
-      "quality": "hoog",
-      "zicht": "ver"
-    },
-    {
-      "id": "f4-atmo-lage-zon-laag",
-      "titel": "Dampkring Laag: dezelfde avondzon zonder gloed (golf3-f4)",
-      "soort": "wereld",
-      "plek": {
-        "x": 12769,
-        "y": 2591
-      },
-      "cam": [
-        0,
-        0,
-        3
-      ],
-      "kijk": [
-        300,
-        -120,
-        25
-      ],
-      "acties": [
-        {
-          "klok": 19
-        },
-        {
-          "wacht": 60
-        }
-      ],
-      "quality": "laag",
-      "zicht": "ver"
-    },
-    {
-      "id": "f4-wolkschaduw-hoog",
-      "titel": "Wolkenschaduwen Hoog: licht en schaduw over het land, van boven (golf3-f4)",
-      "soort": "wereld",
-      "plek": {
-        "x": 12769,
-        "y": 2591
-      },
-      "cam": [
-        0,
-        -250,
-        160
-      ],
-      "kijk": [
-        0,
-        400,
-        0
-      ],
-      "acties": [
-        {
-          "klok": 13
-        },
-        {
-          "wacht": 60
-        }
-      ],
-      "quality": "hoog",
-      "zicht": "ver"
-    },
-    {
-      "id": "f4-wolkschaduw-laag",
-      "titel": "Wolkenschaduwen Laag: dezelfde plek zonder schaduwpatroon (golf3-f4)",
-      "soort": "wereld",
-      "plek": {
-        "x": 12769,
-        "y": 2591
-      },
-      "cam": [
-        0,
-        -250,
-        160
-      ],
-      "kijk": [
-        0,
-        400,
-        0
-      ],
-      "acties": [
-        {
-          "klok": 13
-        },
-        {
-          "wacht": 60
-        }
-      ],
-      "quality": "laag",
-      "zicht": "ver"
-    },
-    {
-      "id": "f4-boomwind-hoog",
-      "titel": "Wind in de bomen Hoog: Noorderplantsoen, kronen in een vlaag (golf3-f4)",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Noorderplantsoen"
-      },
-      "cam": [
-        -25,
-        -25,
-        6
-      ],
-      "kijk": [
-        0,
-        0,
-        8
-      ],
-      "acties": [
-        {
-          "klok": 14
-        },
-        {
-          "wacht": 60
-        }
-      ],
-      "quality": "hoog",
-      "zicht": "normaal"
-    },
-    {
-      "id": "f3-menu-beeld",
-      "titel": "Instellingen > Beeld: één keuze Beeldkwaliteit, voor welke computer de stand bedoeld is (kwaliteitsladder 13-12)",
-      "soort": "menu",
-      "tab": "settings",
-      "opts": {
-        "sub": "video"
-      },
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "beelden": 150
-    },
-    {
-      "id": "f3-menu-beeld-geavanceerd",
-      "titel": "Instellingen > Beeld, Geavanceerd open: resolutie, schaduwen, zichtafstand, Drukte op straat en de apparaatprofielen",
-      "soort": "menu",
-      "tab": "settings",
-      "opts": {
-        "sub": "video"
-      },
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "beelden": 120,
-      "acties": [
-        {
-          "eval": "const b = document.querySelector('[data-fold=\"video\"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); const body = document.querySelector('[data-fold-body=\"video\"]'); if (body) body.scrollIntoView({ block: 'center' });"
-        },
-        {
-          "wacht": 30
-        }
-      ]
-    },
-    {
-      "id": "f3-menu-beeld-profiel",
-      "titel": "Instellingen > Beeld met het profiel Ingebouwde videokaart gekozen: naam en uitleg in plaats van Eigen instellingen",
-      "soort": "menu",
-      "tab": "settings",
-      "opts": {
-        "sub": "video"
-      },
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "beelden": 120,
-      "voor": [
-        {
-          "eval": "await (await import('/js/gfxprofile.js')).applyDeviceProfile('igpu');"
-        },
-        {
-          "wacht": 60
-        }
-      ],
-      "acties": [
-        {
-          "wacht": 30
-        },
-        {
-          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('vlot');"
-        }
-      ]
-    },
-    {
-      "id": "f3-stand-laag",
-      "titel": "De stand Laag op de Grote Markt: schaduwen uit, 150 m zicht, 75% resolutie, rustige straat",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "hud": true,
-      "acties": [
-        {
-          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('laag');"
-        },
-        {
-          "wacht": 240
-        }
-      ]
-    },
-    {
-      "id": "f3-stand-midden",
-      "titel": "De stand Midden op de Grote Markt: schaduwen aan, 350 m zicht, normale drukte",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "hud": true,
-      "acties": [
-        {
-          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('middel');"
-        },
-        {
-          "wacht": 240
-        }
-      ]
-    },
-    {
-      "id": "f3-stand-ultra",
-      "titel": "De stand Ultra op de Grote Markt: 900 m zicht, volle straat",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "hud": true,
-      "acties": [
-        {
-          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('hoog');"
-        },
-        {
-          "wacht": 300
-        }
-      ]
-    },
-    {
-      "id": "f3-stand-hoog",
-      "titel": "De stand Hoog (de standaard) op de Grote Markt, als laatste zodat de run weer op de standaard staat",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "hud": true,
-      "acties": [
-        {
-          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('vlot');"
-        },
-        {
-          "wacht": 240
-        }
-      ]
-    },
-    {
-      "id": "qa-invariantenpaneel",
-      "titel": "Ontwikkelpaneel met de invarianten open, linksonder (QA 13-12; alleen met ?dev)",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Martinitoren"
-      },
-      "acties": [
-        {
-          "wacht": 60
-        },
-        {
-          "eval": "window.__invarianten && window.__invarianten.toon(true)"
-        },
-        {
-          "wacht": 40
-        }
-      ]
-    },
-    {
-      "id": "f1ux-zoek",
-      "titel": "Pauzemenu: de zoeker vindt een activiteit op naam (golf 3, F1)",
-      "soort": "menu",
-      "tab": "spel",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "acties": [
-        {
-          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); if(![...document.querySelectorAll('#pause-menu .pm-find-r')].some(x=>/Activiteit/i.test(x.innerText))) throw new Error('geen activiteit als treffer');"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "f1ux-zoek-gekozen",
-      "titel": "Pauzemenu: de gekozen activiteit staat gekozen in Activiteiten (golf 3, F1)",
-      "soort": "menu",
-      "tab": "spel",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "acties": [
-        {
-          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); const r=[...document.querySelectorAll('#pause-menu .pm-find-r')].find(x=>/Activiteit/i.test(x.innerText)); if(!r) throw new Error('geen activiteit als treffer'); r.click(); await sl(700); if(![...document.querySelectorAll('#pause-menu [data-todo][aria-current=\"true\"]')].some(x=>x.getClientRects().length)) throw new Error('de gekozen rij staat niet in de lijst');"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "f1ux-retour",
-      "titel": "Werkplaats: na een upgrade staat Terugdraaien onder de bon en in de voet (golf 3, F1)",
-      "soort": "menu",
-      "tab": "spel",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "acties": [
-        {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const PM=await import('/js/pausemenu.js'); PM.closePauseMenu(); await sl(400); const SH=await import('/js/shops.js'); const SHU=await import('/js/shopui.js'); const s=SH.getShopsForRender().find(q=>q.type==='tuning'); if(!s) throw new Error('geen tuningwinkel'); const p=w.player; const v=SH.spawnStockVehicle(w,'mug',p.x+3,p.y+3,0); if(!v) throw new Error('geen voertuig'); v.playerOwned=true; p.x=v.x; p.y=v.y; p.enterVehicle(v,w); w.money=5000; await sl(500); SHU.openShopMenu(w,SH.shopMenuFor(w,s)); await sl(800); const rij=[...document.querySelectorAll('#shop-menu .sm-item')].find(b=>/^u-/.test(b.dataset.id)&&b.dataset.id!=='u-fix'&&b.dataset.id!=='u-pimp'&&b.getAttribute('aria-disabled')!=='true'); if(!rij) throw new Error('geen upgrade te koop'); rij.click(); await sl(300); const k=document.querySelector('#shop-menu .sm-buy'); const voor=w.money; k.click(); await sl(600); if(w.money===voor){k.click(); await sl(600);} const u=document.querySelector('#shop-menu .sm-undo'); if(!(u&&u.getClientRects().length)) throw new Error('geen knop Terugdraaien'); u.focus();"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "p28-bootfout",
-      "titel": "Bootfout met leesbare regel en knop Opnieuw laden (P28)",
-      "soort": "wereld",
-      "plek": "thuis",
-      "acties": [
-        {
-          "eval": "const l=document.getElementById('loading'); if(l){l.style.display='flex'; l.style.opacity='1'; l.classList.remove('hidden','weg','done','ready');} window.__gdeBootFout('Het laden duurt te lang. Controleer je verbinding en probeer het opnieuw.'); await new Promise(r=>setTimeout(r,300));"
-        },
-        {
-          "wacht": 10
-        }
-      ]
-    },
-    {
-      "id": "p28-focusring",
-      "titel": "Focusring in inkt op papier, pauzemenu met controller (P28)",
-      "soort": "menu",
-      "tab": "overzicht",
-      "plek": "thuis",
-      "acties": [
-        {
-          "eval": "document.documentElement.classList.add('pad-active'); const b=document.querySelector('#pause-menu button'); if(b) b.focus(); await new Promise(r=>setTimeout(r,300));"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "p28-vraag-toetsenbord",
-      "titel": "Samen spelen: Meedoen-kaart met J en N als toetsen (P28)",
-      "soort": "wereld",
-      "plek": "thuis",
-      "hud": true,
-      "acties": [
-        {
-          "eval": "const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "p28-vraag-controller",
-      "titel": "Samen spelen: Meedoen-kaart met controllerknoppen (P28)",
-      "soort": "wereld",
-      "plek": "thuis",
-      "hud": true,
-      "acties": [
-        {
-          "eval": "document.documentElement.classList.add('pad-active'); const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "p28-controller-weg",
-      "titel": "Controller weg: pauzemenu met de melding (P28)",
-      "soort": "wereld",
-      "plek": "thuis",
-      "hud": true,
-      "acties": [
-        {
-          "eval": "window.dispatchEvent(new Event('gamepaddisconnected')); const w=window.__debug.world; w.addMessage('Je controller is losgekoppeld. Het spel is gepauzeerd.',8); await new Promise(r=>setTimeout(r,500));"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "p28-wachtkamer",
-      "titel": "Wachtkamer Samen spelen: Rechtstreeks verbinden zonder routerjargon (P28)",
-      "soort": "menu",
-      "tab": "spel",
-      "plek": "thuis",
-      "acties": [
-        {
-          "eval": "const b=[...document.querySelectorAll('button')].find(x=>/Samen spelen/.test(x.textContent)); if(b) b.click(); await new Promise(r=>setTimeout(r,500));"
-        },
-        {
-          "wacht": 20
-        }
-      ]
-    },
-    {
-      "id": "p28-foutmelding",
-      "titel": "Foutkaart met oorzaak en vervolgstap (P28)",
-      "soort": "wereld",
-      "plek": "thuis",
-      "hud": true,
-      "acties": [
-        {
-          "eval": "const m=await import('./js/fouttoast.js'); m.showFrameError(new Error('Voorbeeldfout voor de beeldservice')); await new Promise(r=>setTimeout(r,500));"
-        },
-        {
-          "wacht": 20
-        }
-      ]
     }
   ]
 }
