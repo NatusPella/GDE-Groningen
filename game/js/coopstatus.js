@@ -64,7 +64,7 @@ const STAP = {
 // als bij de stappen goto en hold. deliver staat op 'werkt' sinds #525: de motor leest teamActor en een gast mag de
 // opdrachtauto nu besturen; fatbike staat op 'werkt' sinds #525 (elke fiets kiest de dichtstbijzijnde
 // meespeler te voet en elke meespeler houdt zijn eigen gezondheid), boat 'nee'.
-const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt: DEELS, boat: NEE };
+const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt: DEELS, boat: DEELS }; // #1565: de rondvaart: een meespeler in de boot is de schipper (rondvaartchase.js), de toeristenshow draait bij de host
 
 // Bijbanen (sidejobs.js, job.id): taxi, bezorger, krantenwijk en vracht (coopbijbaan.js) zijn samen te doen.
 // Kwaliteitsronde 0.70: de buscoöp (buscoop.js, coopbus.js: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus
@@ -167,7 +167,7 @@ export const REGISTER = {
 // De sleutel is `soort/id`; zonder toelichting blijft het bij de gewone tekst.
 export const TOELICHTING = {
   'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
-  'voertuig/politie': 'Meerijden in de politieauto van de ander mag; zelf besturen niet.',
+  'voertuig/politie': 'Je eigen politieauto bestuur je zelf (ook bij de ander in de sessie); in een dienstwagen van de politie rijd je mee, zelf besturen niet.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
   'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedien je samen (Spatie omhoog, Shift omlaag).',
   'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',

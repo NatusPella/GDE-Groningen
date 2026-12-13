@@ -5,6 +5,7 @@ import { hoofdspeler } from './players.js';
 // rustig langs bezienswaardigheden varen (de gids vertelt) maakt ze blij.
 // missions.js blijft de baas over checkpoints, timer en slagen/zakken.
 
+import { teamActor } from './stagegroep.js';
 import { paintSpeaker } from './speakers.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { boatDryPoints, inMapWater, keepBoatOffShore, normalizeAngle, pointInPolygon, clamp } from './util.js';
@@ -1160,7 +1161,8 @@ function updateWiebe(dt, world) {
 export function updateRondvaart(dt, world) {
   if (!st) return null;
   st.t += dt;
-  const v = st.boat, p = hoofdspeler(world);
+  const v = st.boat;
+  const p = teamActor(world, v, (a) => a.inVehicle === v) || hoofdspeler(world); // #1565: de schipper is wie in de boot staat, ook een meespeler
   const driving = p.inVehicle === v;
   if (driving) {
     const tr = track(v.x, v.y, st.pi);

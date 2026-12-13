@@ -81,7 +81,7 @@ export const COOP_STANDAARD = Object.freeze({
 const COOP_AFWIJKING = {
   bus: { passagiers: 6, bestuur: 'nee' },
   midibus: { passagiers: 6, bestuur: 'nee' },
-  police: { bestuur: 'nee' },
+  police: { bestuur: 'gast' }, // #1565: een eigen politieauto (gekocht of meegenomen, coopBezit) bestuurt zijn eigenaar; de dienstwagens blijven 'niet' (coopbestuur.js weigerReden: v.isPolice)
   ambulance: { bestuur: 'nee' },
   escort: { bestuur: 'nee' },
   heli: { bestuur: 'gast', passagiers: 1 },

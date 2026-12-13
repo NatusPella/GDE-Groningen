@@ -36,6 +36,8 @@ const MODELLEN = {
 const AFWIJKEND = {
   // een gast bestuurt de bus van een ander niet, maar in de buscoop (bijbaan lijn en bus, S4b #1481) heeft hij een eigen rol
   bus: { status: WERKT, reden: 'buscoop', klopt: () => REGISTER.bijbaan.bus === WERKT && REGISTER.bijbaan.lijn === WERKT },
+  // #1565: de eigen politieauto van een speler bestuurt hij zelf (coopBezit); een dienstwagen niet (weigerReden: v.isPolice): dus deels
+  politie: { status: DEELS, reden: 'eigen politieauto ja, dienstwagen nee', klopt: () => true },
   // G19: de ballonmand staat niet in vehicleregister.js; een gast stapt in als passagier (multiplayerballon.js), de brander blijft bij de opener
   ballon: { status: WERKT, reden: 'passagier in de mand die de brander meebedient (#1565)', klopt: () => !REGISTER_NAMEN.includes(BALLOON_CRAFT_MODEL.name) && typeof MB.ballonGebruik === 'function' && typeof MB.ballonBrander === 'function' },
 };

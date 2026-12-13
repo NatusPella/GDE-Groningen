@@ -123,4 +123,11 @@ t('de echte dienstinstantie (activities.js): een Kist buiten een veld wordt gewe
   assert.equal(w.messages.length, 0, 'de host hoort er niets van');
   assert.equal(D.dienstVan(w, 1), null);
 });
+const B = await import('../../game/js/coopbestuur.js');
+t('politieauto (#1565): een eigen politieauto bestuurt zijn eigenaar, een dienstwagen niet', () => {
+  const eigen = { model: 'police', isPolice: true, coopBezit: { slot: 2, id: 'x', recht: 'ik' } };
+  assert.equal(B.weigerReden(eigen, 2), null, 'de eigenaar rijdt zijn eigen politieauto');
+  assert.equal(B.weigerReden(eigen, 3), 'gedeeld', 'een ander niet zonder delen');
+  assert.equal(B.weigerReden({ model: 'police', isPolice: true }, 2), 'niet', 'een dienstwagen van de politie is niet voor een gast');
+});
 console.log(`dienstgast_test: ${n} tests ok`);
