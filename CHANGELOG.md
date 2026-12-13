@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bouwers: node scripts/tests_voor.mjs laat bij een wijziging zien welke tests erbij horen (via de importgrafiek; met --direct alleen tests die het bestand zelf laden, met --run draait hij ze) (#1654). Geen gedrag in het spel.
 - Code lichter (#1654, eerste stap): seededRandom woont in een eigen klein bestand, zodat devflags.js de spelbot-logica (82 kB) niet meer voor elke speler laadt; bots en tests importeren hem nog uit botlogic.js. Samen spelen: geen gedragsverandering, dezelfde seed geeft dezelfde reeks voor alle spelers.
 - Opstartfout en laadscherm: de knop Opnieuw laden staat nu onder de foutregel in zeefdrukstijl (eerder wit op papier en onder de laag verstopt), de statusregel blijft na het laden op volle inkt en de focusring van een controller volgt de kleur van het vlak (inkt op papier, niet crème).
 - Menu's en HUD, afwerking uit de beeldreview van 13-12: de streep onder een tabblad staat weer precies onder het gekozen tabblad (ook op 1280x720 en ultrabreed); op Land en bedrijf, Snackwagen zijn de kaarten niet meer geplet tot groene balken; bij Spullen blijft het plaatje met je geld binnen het blad; bij Over staat de datum los van het versienummer; de naam van de afzender op een telefoonbericht is weer leesbaar; in een winkel steekt de minimap niet meer onder het winkelblad uit; het aanbod bij Voetbal raakt de knop Aannemen niet meer. Samen spelen: alleen weergave, voor elke speler gelijk in zijn eigen beeld. De reparaties zijn nog niet opnieuw in beeld bekeken.
