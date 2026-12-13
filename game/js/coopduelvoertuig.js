@@ -2,8 +2,10 @@
 // De gast vaart of rijdt in zijn eigen spel (eigen physics, coopduel.js); de gastheer houdt per gast een volger bij in
 // zijn eigen voertuigenlijst. Die volger gaat mee in de gewone snapshot (zo zien alle spelers het voertuig, ook de host),
 // en telt voor de brug mee zoals elke boot (movablebridges.js kijkt in world.vehicles). Dezelfde regels voor iedereen.
-import { Vehicle, makeTwoWheeler } from './vehicle.js';
-import { BOAT_KINDS } from './boattypes.js';
+// Zonder three.js: coopnet.js importeert dit bestand, en elke Node-test die coopnet laadt mag geen https-import binnenhalen. Het echte
+// voertuig bouwt postgame.js (zetVolgerMaker); zonder maker maken we een kaal object.
+let volgerMaker = null;
+export const zetVolgerMaker = (f) => { volgerMaker = typeof f === 'function' ? f : null; };
 
 export const DUEL_SOORTEN = ['skutsje', 'moped'];
 export const POSE_EVERY_S = 0.1;
@@ -24,9 +26,7 @@ export function leesDuelPose(b) {
 }
 
 function maakVolger(soort, x, y, a) {
-  let v;
-  if (soort === 'moped') v = makeTwoWheeler('moped', x, y, a);
-  else { v = new Vehicle(x, y, a, { ...BOAT_KINDS.skutsje, color: '#1b1d1f' }); v.isBoat = true; }
+  const v = volgerMaker ? volgerMaker(soort, x, y, a) : { x, y, angle: a, speed: 0, isBoat: soort !== 'moped', isScooter: soort === 'moped' };
   v.scripted = true; v.missionCar = true; v.ghost = true; v.driver = 'moored'; // geen verkeer, geen overname, geen botsing met de host
   return v;
 }

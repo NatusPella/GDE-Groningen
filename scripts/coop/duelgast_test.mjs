@@ -38,7 +38,7 @@ await t('de drie duels zijn lokale minigames van een gast, met een naam voor de 
   assert.equal(D.duelVanBezigId('pg_bruggenrace'), null); assert.equal(D.duelVanBezigId('hengelen'), null); assert.equal(D.duelVanBezigId(null), null);
   assert.match(S.SAMEN_KAN_REGEL, /fierljeppen/); assert.match(S.SAMEN_KAN_REGEL, /koe-uitdaging/); assert.match(S.SAMEN_KAN_REGEL, /skûtsje-sprint/);
   // de rest die een voertuig van de wereld nodig heeft blijft nee (squad 22a)
-  for (const id of ['racers', 'kermis', 'heli']) assert.equal(S.samenStatus('minigame', id), 'nee', id);
+  for (const id of ['racers', 'kermis', 'heli']) assert.equal(S.samenStatus('minigame', id), 'werkt', id); // sinds p22a (#1581, #1582, #1586) werken ze met een eigen voertuig per speler
 });
 
 await t('de hub is open per speler: het eigen slotbeeld of de ontwikkelaarsschakelaar; de host heeft geen extra recht', () => {
