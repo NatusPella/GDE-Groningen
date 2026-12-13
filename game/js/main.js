@@ -273,6 +273,7 @@ import { updateBezitMarkers } from './bezitmarker3d.js';
 import { BOERDERIJ_WERELD_KIND } from './boerderijwereld.js';
 import { probe } from './hitchprobe.js';
 import { hitchlog } from './hitchlog.js';
+import { camJumpLog } from './camjumplog.js';
 import { initSafety, updateSafety } from './safety.js';
 import { updateCinematics, isCinematicActive, sinceCinematic, setCinematicLinks } from './cinematics.js';
 import { getGrenzen } from './gebiedenbronnen.js';
@@ -1062,6 +1063,7 @@ async function boot() {
   initStory(world);
   let gpuClass = '';
   addReportExtra(() => (hitchlog.entries().length ? hitchlog.report().split('\n') : [])); // #1534: de laatste haperingen in het foutrapport (alleen lokaal)
+  addReportExtra(() => camJumpLog.lines()); // #1553: camerasprongen boven 30 graden (alleen lokaal)
   addReportExtra(() => saveDiagLines(localStorage, readSlot, { failText: saveFailReason() })); // opslagstand in het foutrapport (22-11)
   initGpuHerstelInfo(); // beeldcontext-teller en laatste herbouw (foutrapport en Technische info)
   setErrorContext(() => {
