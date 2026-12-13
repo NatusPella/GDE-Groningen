@@ -114,7 +114,12 @@ ok((aud.match(/cat: info\.cat/g) || []).length >= 2, 'playFx en playSample geven
 ok(/declick\(buffer\.duration/.test(aud) && /linearRampToValueAtTime\(level, t0 \+ dk\.fadeIn\)/.test(aud), 'audio.js playBuf past declick toe');
 
 // 8. muziek onder dialoog
-ok(musicDuckGain(0) === 1 && Math.abs(musicDuckGain(1) - MUSIC_DUCK_KEEP) < 1e-9, 'duck: 0 laat staan, 1 tot de helft');
+ok(musicDuckGain(0) === 1 && Math.abs(musicDuckGain(1) - MUSIC_DUCK_KEEP) < 1e-9, 'duck: 0 laat staan, 1 tot MUSIC_DUCK_KEEP');
+// audit 13-12 (pakket A1): een gesprek buiten een cutscene dempt de muziek minstens 12 dB, radio en scenario even diep
+ok(20 * Math.log10(musicDuckGain(1)) <= -12 + 1e-9, 'duck: een gesprek dempt minstens 12 dB', (20 * Math.log10(musicDuckGain(1))).toFixed(1));
+ok(musicDuckGain(0.4) > 0.65, 'duck: een bubbel of radioregel (0,4) blijft licht', musicDuckGain(0.4).toFixed(2));
+const radioSrc = src('../game/js/audio/radio.js');
+ok(/GMUSIC_VOLUME \* musicDuckGain\(duck\)/.test(radioSrc) && !/GMUSIC_DUCK_VOLUME/.test(radioSrc), 'radio volgt dezelfde dempregel als de scenariomuziek');
 ok(musicDuckGain(NaN) === 1 && musicDuckGain(7) === MUSIC_DUCK_KEEP, 'duck: NaN en buiten bereik');
 {
   let l = 0;

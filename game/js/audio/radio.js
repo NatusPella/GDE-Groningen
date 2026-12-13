@@ -17,12 +17,12 @@ import { createMusicWatch } from '../musicwatch.js';
 import * as speech from '../speech.js';
 import { tickCutMusic, cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
 import { GMUSIC_VOLUME, musicBusGain } from '../sfx/volume.js';
+import { musicDuckGain } from '../sfx/mixplan.js';
 import { trackTrim, jingleTrim, trackCutDue } from '../radiolevel.js';
 import { createGmusicPreloadWindow } from './gmusicpreload.js';
 
 import { devWarn } from '../devwarn.js';
 const GMUSIC_MANIFEST_URL = './audio/gmusic/manifest.json';
-const GMUSIC_DUCK_VOLUME = 0.5;
 const GMUSIC_JINGLES = {
   station_id: './audio/gmusic/jingles/station_id.ogg',
   nummerovergang: './audio/gmusic/jingles/nummerovergang.ogg',
@@ -622,7 +622,7 @@ export function updateGMusic(dt, world) {
   // G-Music out and pauses it; it resumes where it was afterwards.
   const duck = cutMusicActive() ? 0 : speech.musicDuck(); // in een cutscene stuurt de cutscenemix, niet de gespreksdemping erbij
   const ducked = duck > 0;
-  const targetGain = scene ? 0 : GMUSIC_VOLUME + (GMUSIC_DUCK_VOLUME - GMUSIC_VOLUME) * duck;
+  const targetGain = scene ? 0 : GMUSIC_VOLUME * musicDuckGain(duck); // dezelfde diepte als de scenariomuziek (mixplan.js): 12 dB onder een gesprek
   const quick = nowSec() < quickFadeUntil && !scenarioPlaying();
   const lerpRate = quick ? dt * 6 : scene ? dt * 1.8 : gmusicFadingIn || gmusicHeld ? dt * 0.8 : dt * (ducked ? 1.5 : 0.8);
   musicState.gain += (targetGain - musicState.gain) * Math.min(1, lerpRate);
