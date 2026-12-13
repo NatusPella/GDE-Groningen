@@ -30,7 +30,7 @@
   "regel/missies": "deels",
   "regel/moeilijkheid": "deels",
   "regel/sturen": "deels",
-  "regel/voertuig-kopen": "nee",
+  "regel/voertuig-kopen": "deels",
   "stap/blast": "deels",
   "stap/train": "nee",
   "voertuig/ballon": "deels",
@@ -469,7 +469,7 @@
    "host": 0
   },
   "shops.js": {
-   "rol": 7,
+   "rol": 10,
    "zin": 0,
    "host": 0
   },

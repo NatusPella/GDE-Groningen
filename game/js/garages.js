@@ -335,7 +335,6 @@ export function garagePrompt(w) {
     const lk = loketAt(w);
     if (!lk) return null;
     const l = lk.loket;
-    if (w.coopRole === 'client') return { id: 'loket-' + lk.name, x: l.fx, y: l.fy, h: 1.6, key: 'E', label: 'Alleen eigen spel', sub: 'Voertuigen kopen doet wie het spel opende', ring: true, dim: true };
     return { id: 'loket-' + lk.name, x: l.fx, y: l.fy, h: 1.6, key: 'E', label: 'Voertuigen kopen', sub: `${lk.name}: auto's, fietsen, trekkers, ook te huur`, ring: true };
   }
   const v = hoofdspeler(w).inVehicle;
@@ -539,6 +538,17 @@ function garageMenu(w, site) {
   };
   // Auto's hebben geen brandstof (alleen trekker, ballon en de vrachtritkosten): de pomp belooft dus geen tanken, maar Henk en zijn werkplaats.
   return { name: site.name, type: 'tuning', tagline: site.kind === 'pomp' ? 'Een sponsje over de ruit en Henk aan de sleutel' : 'Sleutelen en spuiten. Nait zeuren', color: GARAGE_COLOR, sections };
+}
+
+// #1560: een gast koopt ook een voertuig aan het loket (eigen geld, eigen garage; de host zet een kopie bij hem neer).
+export function gastLoketE(w) {
+  const input = w.input;
+  if (!input || w.coopRole !== 'client' || w.coopInVoertuig || isShopOpen() || isCinematicActive() || !(input.wasPressed('e') || input.wasPressed('f'))) return false;
+  const lk = loketAt(w);
+  if (!lk) return false;
+  input.consume('e'); input.consume('f');
+  openShopFromInterior(w, loketShop(lk));
+  return true;
 }
 
 export function tryGarageInteract(w) {

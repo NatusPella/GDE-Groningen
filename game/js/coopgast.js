@@ -8,7 +8,8 @@
 // voorbijganger, een bijbaan of minigame starten) kan niet; de gast hoort dat in een korte melding.
 
 // winkels waar een gast zelf iets koopt: alleen spullen voor hemzelf (geen voertuigen of wapens)
-export const WINKELS_GAST = new Set(['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea']);
+// #1560: ook wapens en voertuigen (auto, fietsen, boot, heli): je koopt voor je eigen bezit met je eigen geld; een voertuig laat de host als kopie bij je neerzetten (coopbezit.js)
+export const WINKELS_GAST = new Set(['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli']);
 export const winkelMagVoorGast = (type) => WINKELS_GAST.has(type);
 
 export const ALLEEN_EIGEN_SPEL = 'Dat kan alleen in je eigen spel.';
@@ -160,7 +161,7 @@ export const GAST_REGELS = [
   // S15 en G17 (#1460): de telefoon is geen "deels" meer (register: activiteit telefoon werkt)
   { actie: 'telefoon', mag: 'ja', regel: 'Je telefoon is van jezelf en loopt op je eigen scherm: berichten, meldingen, Kiekdoar en de nieuwsticker, met de wereld van wie het spel opende als nieuws (bruggen, sterren, evenementen). Wat je leest en tikt blijft in je eigen opslag; er gaat niets over het net. Een opdracht start je bij het startpunt (zie Missies).' },
   { actie: 'eten', mag: 'ja', regel: 'Eten en drinken bij een horecaplek en de muurkroket: met je eigen geld en je eigen gezondheid.' },
-  { actie: 'voertuig-kopen', mag: 'nee', regel: 'Voertuigen, boten, helikopters, wapens, tuning en lak kopen kan alleen in je eigen spel: ze zouden in de wereld van de ander verschijnen.' },
+  { actie: 'voertuig-kopen', mag: 'deels', regel: 'Voertuigen, boten, helikopters en wapens koop je zelf, met je eigen geld, voor je eigen bezit: het voertuig staat in je eigen garage (je eigen opslag) en wie het spel opende zet een kopie bij je neer (coopbezit.js); de anderen zien en gebruiken hem volgens jouw recht (alleen ik of iedereen). Verkopen kan ook: de kopie verdwijnt uit de sessie. Huren, tuning en lak bij een werkplaats blijven voor een gast nog uit.' },
   { actie: 'bijrijden', mag: 'ja', regel: 'De eerste gast (Tessa) stapt zelf in met E als wie het spel opende in een voertuig zit en dicht bij is (ze gaat niet vanzelf mee); met E stap je uit (als het voertuig bijna stilstaat). In een vliegtuig of helikopter rijd je als passagier mee, nooit als piloot; uitstappen kan daar alleen op de grond, bij bijna stilstand. Blijft ze te ver achter, dan rijdt ze na een paar seconden mee. De derde en vierde speler stappen ook met E in (auto: drie extra plekken, bus: zes) en zijn dan niet meer te zien; fietsen, scooters, vliegtuigen en helikopters hebben geen plek voor hen.' },
   { actie: 'sturen', mag: 'deels', regel: 'Met Y (controller: D-pad omhoog) geeft de bestuurder het stuur aan zijn bijrijder (en neemt het terug); de bijrijder kan met Y om het stuur vragen. De bestuurder blijft de bestuurder: schade en politie zijn van hem.' },
   { actie: 'eigen-voertuig', mag: 'deels', regel: 'Met E bij een vrij voertuig (geparkeerde auto, fiets, scooter, boot) stap je in als bestuurder en met E bij bijna stilstand weer uit; een vrije helikopter of een vliegtuig ook (#525), niet een van wie het spel opende. Schade, politie en diefstal zijn van jou.' },

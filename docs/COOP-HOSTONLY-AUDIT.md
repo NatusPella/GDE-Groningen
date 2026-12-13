@@ -12,7 +12,7 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 
 | Bevinding | Wat alleen de host kan | Issue |
 |---|---|---|
-| Kopen en verkopen van voertuigen, wapens, tuning en lak | `shops.js` (693, 718, 731, 760, 863), `garages.js` 338, `ownedvehicles.js` 528; regel `voertuig-kopen` = nee | #1560 |
+| Kopen en verkopen van voertuigen, wapens, tuning en lak | `shops.js` (693, 718, 731, 760, 863), `garages.js` 338, `ownedvehicles.js` 528; regel `voertuig-kopen`. Opgelost 13-12: voertuigen, boten, heli's en wapens kopen en verkopen voor een gast (eigen garage, kopie bij de host, test `scripts/coop/gastbezit_test.mjs`); tuning, lak en huren in een werkplaats staan nog open | #1560 |
 | Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401). Deels opgelost 13-12: de deur (kopen, kleren, slapen en onderduiken via de stemming) werkt voor een gast; de kamer, de garage en bezoek bij een medespeler staan nog open | #1561 |
 | Gesprekken | praten met voorbijgangers en personages (regel `gesprekken`; opgelost 13-12: er bestaat geen gesprek dat alleen de host kan voeren, het register zei het verkeerd, nu ja) | #1562 |
 | Reizen en toestellen | de E bij een halte (`fasttravel.js`; deels opgelost 13-12: bushalte en taxistandplaats werken voor een gast, de kaartautomaat van de trein nog niet), kaartteleport (`mapview.js`, een cheat), vluchtdienst, vaardienst, vliegschool, hogelandrit (eigen toestel voor een gast: nog open) | #1563 |
@@ -64,13 +64,13 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | regel | missies | deels |
 | regel | moeilijkheid | deels |
 | regel | sturen | deels |
-| regel | voertuig-kopen | nee |
+| regel | voertuig-kopen | deels |
 | stap | blast | deels |
 | stap | train | nee |
 | voertuig | ballon | deels |
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 104 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (148 rolcontroles, 35 zinnen, 48 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 104 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (151 rolcontroles, 35 zinnen, 48 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->

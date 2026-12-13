@@ -75,7 +75,7 @@ import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesL
 import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
-import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
+import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg, bezorgIntrek, bezorgIntrekHost } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
 import { crewEvent, crewLeave, crewReset, crewTik } from './loopbaansamennet.js'; // samen in een club of op een erf (#1380): een gebeurtenis met k 'crew'; een oude client negeert hem
 import { bezitEvent, bezitLeave, openBezitNet, stopBezitNet } from './bezitnet.js'; // de claims van Bezit (epic #1095, #1104): een gebeurtenis met k 'bezit'; een oude client negeert hem
 import { lichaamVan, startPlek, isKoploos } from './net/koploos.js'; // een gastheer zonder lokale speler (#450)
@@ -558,6 +558,7 @@ export function startClient(world, transport, info, opts = {}) {
   };
   // de beloningen die al in zijn eigen save staan (#429): een bericht dat nog eens langskomt geeft nooit twee keer geld
   world.coopBoek = maakBoekhouding([...(world.coopBoek ? world.coopBoek.ids() : []), ...gastBoekIds()]);
+  world.coopBezitIntrek = (id) => bezorgIntrek(world, id); // een verkocht voertuig uit de sessie halen (#1560)
   world.coopBezitVraag = (g) => bezorgVraag(world, g); // je eigen voertuig bij de gastheer laten bezorgen (#449, ownedvehicles.js)
   return session;
 }
@@ -1681,6 +1682,7 @@ export function handleEvent(world, body, van = 0) {
     case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
     case 'reis': return !!n && n.role === 'host' && van >= 1 && reisHost(world, van, body).ok; // een gast reist via de kaart: de host zet zijn lichaam op de landingsplek (G4, multiplayerreis.js)
     case 'reisok': return !!n && n.role === 'client' && (reisOk(world, body), true); // de host zette je neer: nu betaal je de rit
+    case 'bezorgweg': return !!n && n.role === 'host' && van >= 1 && bezorgIntrekHost(world, van, body.id, (s) => bestuurLos(world, s)); // een gast verkocht zijn voertuig (#1560)
     case 'bezorg': return !!n && n.role === 'host' && van >= 1 && bezorgHost(world, van, body); // een gast brengt zijn eigen voertuig mee (#449)
     case 'startverzoek': { // #642: een gast wil de wachtkamer starten (alleen de host luistert)
       if (!n || n.role !== 'host' || van < 1) return false;

@@ -63,12 +63,15 @@ t('een afgeschreven voertuig slopen levert sloopwaarde en zegt slopen', () => {
   assert.match(w.msgs.at(-1), /gesloopt voor/);
 });
 
-t('de Escapade, een gast in een sessie en een bestuurder kunnen niet verkopen', () => {
+t('de Escapade en een bestuurder kunnen niet verkopen; een gast wel en dan gaat de kopie in de sessie weg (#1560)', () => {
   const w = wereld();
   zet(w, [{ key: sleutel, garage: true }]);
   assert.equal(verkoopVoertuig(w, 'hero').ok, false);
-  assert.equal(verkoopVoertuig({ ...w, coopRole: 'client' }, sleutel).ok, false);
-  assert.equal(getOwnedEntries().some((o) => o.key === sleutel), true);
+  let weg = null;
+  const gast = { ...w, coopRole: 'client', coopBezitIntrek: (id) => { weg = id; } };
+  assert.equal(verkoopVoertuig(gast, sleutel).ok, true);
+  assert.equal(weg, sleutel, 'de host haalt de kopie weg');
+  assert.equal(getOwnedEntries().some((o) => o.key === sleutel), false);
   assert.equal(verkoopVoertuig(w, 'bestaatniet').ok, false);
 });
 

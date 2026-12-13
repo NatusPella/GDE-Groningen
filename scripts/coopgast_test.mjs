@@ -20,8 +20,8 @@ t('de regels: elke actie een regel; winkels voor jezelf mogen, voertuigen en wap
   const doc = fs.readFileSync(new URL('../docs/COOP-GAST.md', import.meta.url), 'utf8');
   assert.match(doc, /\| Telefoon, meldingen, Kiekdoar en nieuws \(S15, G17\) \| ja \|/, 'COOP-GAST heeft de telefoonregel');
   assert.match(doc, /de telefoon is geen deels meer/);
-  for (const type of ['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea']) assert.equal(G.winkelMagVoorGast(type), true, type);
-  for (const type of ['wapens', 'pand', 'fietsen', 'fietsenmaker', 'auto', 'tuning', 'boot', 'spuit', 'heli']) assert.equal(G.winkelMagVoorGast(type), false, type);
+  for (const type of ['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'fietsen', 'auto', 'boot', 'heli']) assert.equal(G.winkelMagVoorGast(type), true, type); // #1560: ook wapens en voertuigen
+  for (const type of ['pand', 'fietsenmaker', 'tuning', 'spuit']) assert.equal(G.winkelMagVoorGast(type), false, type);
   for (const type of G.WINKELS_GAST) assert.ok(SHOP_TYPES[type], 'bestaat in shopdata: ' + type);
   assert.match(G.MELDING_WINKEL('Pang & Zo'), /alleen in je eigen spel/);
 });

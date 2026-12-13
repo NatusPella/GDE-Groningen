@@ -152,6 +152,28 @@ export function bezorgVraag(world, g) {
   return { ok: true, tekst: `Wie het spel opende ${werkwoord} je ${naam} klaar.` };
 }
 
+// #1560: een gast verkoopt (of sloopt) een eigen voertuig dat als kopie in de sessie staat: de host haalt alleen die kopie weg.
+export function bezorgIntrek(world, id) {
+  const n = world && world.coopNet;
+  if (!n || n.role !== 'client' || !n.session || !n.session.sendEvent || typeof id !== 'string' || !SLEUTEL.test(id)) return false;
+  try { return !!n.session.sendEvent({ k: 'bezorgweg', id }); } catch (e) { return false; }
+}
+// De host: de kopie van deze gast met dit id weghalen (wie erin zit stapt eerst uit). Geeft true als er een kopie was.
+export function bezorgIntrekHost(world, slot, id, uitstappen = null) {
+  const n = world && world.coopNet;
+  if (!n || n.role !== 'host' || !(slot >= 1) || typeof id !== 'string' || !SLEUTEL.test(id) || !Array.isArray(world.vehicles)) return false;
+  let gedaan = false;
+  for (let i = world.vehicles.length - 1; i >= 0; i--) {
+    const v = world.vehicles[i];
+    if (!v || !v.coopBezit || v.coopBezit.slot !== slot || v.coopBezit.id !== id) continue;
+    for (const [s, r] of Object.entries(world.coopRijders || {})) if (r && r.v === v && uitstappen) uitstappen(+s);
+    world.vehicles.splice(i, 1); gedaan = true;
+  }
+  const lijst = world.coopBezit && world.coopBezit.bezorgd && world.coopBezit.bezorgd[slot];
+  if (lijst) { const j = lijst.indexOf(id); if (j >= 0) lijst.splice(j, 1); }
+  return gedaan;
+}
+
 // De gast: vraag de gastheer om je pand (de deur van je safehouse, boerderij of
 // huis) in de sessie te zetten. Alleen de plek gaat mee; je interieur, je
 // inrichting en je sleutel blijven in je eigen save.

@@ -66,6 +66,7 @@ import {
   PAINTS,
   upgradeListForStock,
   REDELIVERY_FEE,
+  setKoopBezorger,
 } from './shops.js';
 import { VEHICLE_STOCK } from './shopdata.js';
 
@@ -519,17 +520,16 @@ function verkoopVelden({ hero, key, spec, v, lost, status }) {
   };
 }
 
-// Verkopen of slopen: weg uit de garage, geld erbij. In de wereld van een ander (gast) kan het niet:
-// je collectie is van jouw eigen spel, daar regel je het zelf.
+// Verkopen of slopen: weg uit de garage, geld erbij. Een gast kan het ook (#1560): de collectie is van hem en de kopie in de sessie gaat weg.
 export function verkoopVoertuig(world, id) {
   const e = getGarageList(world).find((x) => x.id === id);
   if (!e || !e.owned) return { ok: false, text: 'Dat voertuig heb je niet' };
   if (e.hero) return { ok: false, text: 'De Escapade houd je: die is van de familie' };
-  if (world.coopRole === 'client') return { ok: false, text: 'Verkopen doe je in je eigen spel, niet in dat van een ander' };
   if (e.status === 'driving') return { ok: false, text: `Stap eerst uit je ${e.model}` };
   if (!e.canSell) return { ok: false, text: `Je ${e.model} kun je niet verkopen` };
   const o = removeOwnedEntry(world, id);
   if (!o) return { ok: false, text: `Je ${e.model} kun je nu niet verkopen` };
+  if (world.coopRole === 'client' && typeof world.coopBezitIntrek === 'function') world.coopBezitIntrek(id); // #1560: de kopie in de sessie van de host gaat ook weg
   noteMoney('Verkoop');
   world.money += e.sellValue;
   sfxEvent(world, 'shop_sell_bills');   // SFX ronde 5: biljetten geteld
@@ -823,6 +823,14 @@ function deliverHere(world, id) {
   return { ok: true, text, x: spot.x, y: spot.y };
 }
 
+
+// #1560: een gast koopt een voertuig: het staat meteen in zijn garage en de host zet een kopie bij hem neer (geen bezorgkosten, geen wachttijd).
+setKoopBezorger((world, id) => {
+  const g = bezorgGegevens(world, id);
+  if (!g || typeof world.coopBezitVraag !== 'function') return { ok: false, text: '' };
+  const res = world.coopBezitVraag(g) || { ok: false };
+  return { ok: !!res.ok, text: res.tekst || '' };
+});
 
 // Samen spelen (#449): bezorgen in de wereld van de gastheer. De eigen auto,
 // boot of heli blijft thuis (in je eigen save); de host zet zijn eigen kopie bij

@@ -878,10 +878,10 @@ export function vehiclePreviewOf(v, color) {
 function shopMenu(world, s, werf = false) {
   const build = {
     wapens: weaponSections, kleding: (w) => clothingShopSections(w, s), kapper: hairSections, tabak: tabakSections,
-    fietsen: (w) => vehicleSections(w, 'fietsen', s), auto: (w) => [...hireSections(w, s), ...vehicleSections(w, 'auto', s)],
+    fietsen: (w) => vehicleSections(w, 'fietsen', s), auto: (w) => [...(w.coopRole === 'client' ? [] : hireSections(w, s)), ...vehicleSections(w, 'auto', s)], // een gast huurt niet: een huurauto zou in de wereld van de host staan (#1560)
     super: (w) => [...foodSections(w, 'Uit de schappen', SUPER_ITEMS), ...dierenSections(w), ...hengelSections(w)], snack: (w) => foodSections(w, 'Uit het vet', SNACK_ITEMS),
     fietsenmaker: (w) => workshopSections(w, s, true), tuning: (w) => workshopSections(w, s, false),
-    pand: (w) => pandSections(w, s), boot: (w) => (werf ? workshopSections(w, s, 'boat') : [...bootSections(w, s), ...hengelSections(w)]), eikea: eikeaSections,
+    pand: (w) => pandSections(w, s), boot: (w) => (werf ? workshopSections(w, s, 'boat') : [...(w.coopRole === 'client' ? vehicleSections(w, 'boot', s) : bootSections(w, s)), ...hengelSections(w)]), eikea: eikeaSections,
     heli: (w) => vehicleSections(w, 'heli', s),
   }[s.type];
   const view = () => markStoryItems(world, s.type, metNaamKorting(build(world)));
@@ -1628,6 +1628,7 @@ function stockItem(world, key, sp, shop) {
       if (state.vehicles.some((o) => o.key === key) || !pay(world, prijs)) return null;
       const v = deliver(world, key, sp.color, shop);
       if (!v) { world.money += prijs; return 'Bezorging mislukt, geld terug'; }
+      if (v === GAST_KOOP) return `${sp.label} is van jou. ${GAST_KOOP.tekst}`;
       if (sp.kind === 'heli') return `${sp.label} staat op het platform achter de kiosk. Stap in en vlieg hem naar het helidek op jullie flat`;
       return `${sp.label} ${sp.kind === 'boat' ? 'ligt aan de steiger' : 'staat voor de deur'}. Van jou, voorgoed: via je telefoon laat je hem overal afleveren`;
     },
@@ -2015,8 +2016,18 @@ function deliveryPoint(map, shop, car) {
   return { x: rp.x + dx / l * step, y: rp.y + dy / l * step };
 }
 
+// #1560: een gast koopt voor zijn eigen bezit; het voertuig komt niet in zijn eigen (dunne) wereld maar als kopie bij de host (coopbezit.js).
+let koopBezorger = null;
+export function setKoopBezorger(fn) { koopBezorger = typeof fn === 'function' ? fn : null; }
+export const GAST_KOOP = { gast: true, tekst: '' };
 function deliver(world, key, color, shop) {
   const o = { key, spec: VEHICLE_STOCK[key], color, upgrades: [], v: null, lost: false };
+  if (world.coopRole === 'client') {
+    state.vehicles.push(o);
+    let res = null; try { res = koopBezorger ? koopBezorger(world, key) : null; } catch (e) { res = null; }
+    GAST_KOOP.tekst = res && res.ok ? res.text : 'Hij staat in je garage: laat hem bezorgen via je telefoon of het pauzemenu als je op een open plek staat.';
+    return GAST_KOOP;
+  }
   const heli = o.spec.kind === 'heli' && shop.pad;
   const at = heli ? { ...shop.pad, z: PAD_DECK } : o.spec.kind === 'boat' && shop.water ? shop.water : deliveryPoint(world.map, shop, o.spec.kind === 'car');
   o.v = heli ? spawnOwned(world, o, at.x, at.y, at.angle, at.z) : spawnOwned(world, o, at.x, at.y);
