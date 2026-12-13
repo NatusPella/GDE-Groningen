@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Brandweerkazerne (#1152): de kazerne heeft nu een binnenkant met brandweermannen in werkkleding. Samen spelen: lokaal, iedereen ziet hem in zijn eigen spel.
+- Vracht tussen spelers (#1379): het blok staat nu ook bij Binnenvaart en Vrachtwagen in Loopbanen, zodat je een lading van een medespeler kunt meenemen.
 - Kleding (#1152): de brandweerman heeft een eigen kledingpool (werkbroek, veiligheidsjas, veiligheidsschoenen) en een eigen rol voor binnenpersonen; een kazerne staat nog niet in de interieurs.
 - Vracht tussen spelers (#1379): in het Snackwagen-tabblad staat een blok om een lading te laten brengen, een aanbod aan te nemen (met vrachtloon) of af te wijzen, de keten te volgen en je ruim te zien. Elke speler ziet hetzelfde blok en doet het in zijn eigen spel.
 - Ballon (#1377): wie als eerste in een lege mand stapt bedient de brander, ook een medespeler; de brander van een gast werkt met zijn eigen spatie en shift. Stapt de piloot uit, dan neemt de passagier de brander over. Samen spelen: geen hostrecht meer; iedereen krijgt zijn eigen loon.
