@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een auto, motor of fiets rijdt niet meer door een trein heen: bij korte wagens duwde de trein je lengteswaarts in de buurwagen, waar je bleef staan, en bij een verhoogd spoor werd een voertuig op dezelfde hoogte niet geraakt (#1558). Nieuwe test op de echte spoorlijnen van de wereld (voertuigen op elke wagen en geen twee treinen in elkaar, op werkdag, zaterdag en zondag). Samen spelen: de trein is van de wereld; elke speler en elk voertuig botst met dezelfde stand.
 - De vaarroutelijn op het water ligt nu boven de golftoppen in plaats van er half doorheen te steken (#1037). Samen spelen: de lijn is per speler.
 - Een trein die op station Eemshaven begint stond niet op het perron op de tijd van het vertrekbord: het eindstation lag 2 meter voorbij het spoor. Nu staat hij er, op elke dag van de week (#1085). Samen spelen: de treinen volgen voor iedereen dezelfde klok en hetzelfde rooster.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.

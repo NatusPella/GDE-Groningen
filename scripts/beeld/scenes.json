@@ -405,6 +405,23 @@
         "landmark": "Grote Markt"
       },
       "beelden": 300
+    },
+    {
+      "id": "p12-auto-tegen-trein",
+      "titel": "Een auto rijdt tegen een trein en gaat er niet doorheen; twee treinen staan niet in elkaar (#1558)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "klok": 9
+        },
+        {
+          "eval": "const RW = await import('/js/railway.js');\nlet t = null;\nfor (let k = 0; k < 900 && !t; k++) { await advance({ capture: false }); t = RW.getTrains().find((q) => q.cars && q.cars.length > 1 && q.v < 0.5 && q.state === 'dwell') || null; if (!t && k % 60 === 59) { const q = RW.getTrains().find((x) => x.cars && x.cars.length > 1); if (q) { const c = q.cars[0]; placePlayer(c.x + 20, c.y + 20); await settle({ frames: 20, max: 1200 }); } } }\nif (!t) throw new Error('geen stilstaande trein gevonden');\nconst car = t.cars[t.cars.length >> 1];\nconst nx = -Math.sin(car.angle), ny = Math.cos(car.angle);\nconst v = spawn('hero', car.x + nx * 9, car.y + ny * 9, car.angle + Math.PI / 2, { onRoad: false });\nv.x = car.x + nx * 9; v.y = car.y + ny * 9; v.angle = Math.atan2(-ny, -nx);\nplacePlayer(v.x, v.y); enter(v);\ncam({ x: car.x + nx * 16 + Math.cos(car.angle) * 10, y: car.y + ny * 16 + Math.sin(car.angle) * 10, z: groundZ(car.x, car.y) + 5 }, { x: car.x, y: car.y, z: groundZ(car.x, car.y) + 1.5 }, 60);\nfor (let k = 0; k < 90; k++) { v.speed = 14; v.vx = Math.cos(v.angle) * 14; v.vy = Math.sin(v.angle) * 14; await advance({ capture: false }); }\nconst dx = v.x - car.x, dy = v.y - car.y, lx = dx * Math.cos(car.angle) + dy * Math.sin(car.angle), ly = -dx * Math.sin(car.angle) + dy * Math.cos(car.angle);\nif (Math.abs(lx) < car.len / 2 - 0.1 && Math.abs(ly) < 1.35) throw new Error('de auto staat in de trein');"
+        }
+      ]
     }
   ]
 }
