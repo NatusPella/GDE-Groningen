@@ -37,7 +37,7 @@ import { registerLocalMap } from './localmap.js';
 import { maakVoetbalKaart } from './localmapvelden.js';
 import { KEYS } from './storagekeys.js';
 import {
-  PITCH, DUREN, FORMATEN, OPPONENTS, TEAMS, STIJLEN, zetFormaat, formationNames, cleanFormation, cleanStijl, leesVoorkeur, LAAD_S, leesInvoer, recordValue, recordTekst, MEDAILLE_TEKSTEN, voetbalBeloning,
+  PITCH, DUREN, FORMATEN, OPPONENTS, TEAMS, STIJLEN, zetFormaat, formationNames, cleanFormation, cleanStijl, leesVoorkeur, LAAD_S, leesInvoer, zetIndeling, recordValue, recordTekst, MEDAILLE_TEKSTEN, voetbalBeloning,
 } from './voetbalrules.js';
 import {
   makeMatch, tikWedstrijd, zetTactiek, verlaatVoetbal, uitslagVoetbal, medailleUitRij, liveVoetbal, makeFootballMirror, voerInVoetbal, tikVoetbalSpiegel,
@@ -443,7 +443,7 @@ const eigenId = (g) => { const m = ownHuman(g); return g.online === 'gast' ? g.s
 
 // De stick draait mee met de camera (footballcam.js stickToField): omhoog is van de camera af, ook bij de tv-camera aan de zijlijn. Bij de camera langs de lengteas is dit de identiteit.
 function stickNaarVeld(g, mx, my) { const s = g && g.camFwd ? stickToField(g.camFwd, mx, my, mijnTeam(g)) : { mx, my }; return s; }
-function invoer(w) { const inv = leesInvoer((k) => w.input.isDown(k), () => w.input.axis()); const s = stickNaarVeld(game, inv.mx, inv.my); inv.mx = s.mx; inv.my = s.my; return inv; }
+function invoer(w) { zetIndeling(getSettings().voetbalIndeling); const inv = leesInvoer((k) => w.input.isDown(k), () => w.input.axis()); const s = stickNaarVeld(game, inv.mx, inv.my); inv.mx = s.mx; inv.my = s.my; return inv; }
 
 function updateSolo(w, dt) {
   const g = game;
@@ -532,7 +532,7 @@ function gastTik(w, dt) {
 
 // Een gast stuurt zijn knoppen mee in dezelfde byte als altijd (coopnet.js zet ze om); alleen de betekenis van de bits verschilt tijdens de wedstrijd.
 function installeerGastKnoppen(w) {
-  w.coopKnoppenHaak = (inp) => (game && game.online === 'gast' ? leesInvoer((k) => inp.isDown(k), () => [0, 0]).buttons : null);
+  w.coopKnoppenHaak = (inp) => (game && game.online === 'gast' ? (zetIndeling(getSettings().voetbalIndeling), leesInvoer((k) => inp.isDown(k), () => [0, 0]).buttons) : null);
   w.coopAxisHaak = (inp) => { if (!game || game.online !== 'gast' || !inp || !inp.axis) return null; const a = inp.axis(), s = stickNaarVeld(game, a[0], a[1]); return [s.mx, s.my]; };   // de stick van de gast draait mee met zijn eigen camera
 }
 

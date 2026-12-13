@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voetbal (#1634): in Instellingen, Besturing kies je de toetsen van de wedstrijd: Standaard of Klassiek (J pass, K schot, L lang, U tackle, I wissel); de uitleg en de hints in beeld volgen je keuze. Lokaal per speler en ook voor een gast: de invoerbyte over het net blijft gelijk, dus geen protocolwijziging. Nog niet in beeld bekeken.
 - Vracht (#1630): tijdens een rit staat in de regel bovenin hoeveel tijd er nog is voor de deadline ("nog 9 min", "het wordt krap" of "3 min te laat"). Per speler en lokaal. De berekening van etappes (een lange rit in stukken van hooguit 35 minuten) bestaat als pure regel maar is nog niet aan de rit gekoppeld. Nog niet in beeld bekeken.
 - Racen en rijden (#1629): het beeld wordt bij hoge snelheid nog wijder: boven 130 km/u loopt de FOV-toeslag door tot 12 graden bij 220 km/u (voorheen stopte hij bij 8). Lokaal per speler; uit bij bewegingsreductie. Nog niet in beeld bekeken.
 - Politie en verkeer (#1624): de flitspaal en het verkeersbureau gebruiken nu dezelfde marge voor te hard rijden (20 km/u boven de limiet; voorheen 35 en 15), voor ieder voertuig, ook dat van een gast. Nog niet in beeld bekeken.
