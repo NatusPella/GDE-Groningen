@@ -2295,6 +2295,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "sportplekken",
+   "reden": "Golf 3 F8: pure kaartdata van echte sport- en vrijetijdsplekken (zelfde bestand bij elke speler, geen spelstaat, opslag of netwerk); elke speler leest dezelfde plekken, geen hostrecht."
+  },
+  {
    "glob": "invariantswatch",
    "reden": "QA (13-12): pure regels over de spelstaat (NaN, exclusieve modi, tellers), zonder spelstaat, opslag of netwerk; elke speler keurt zijn eigen wereld, geen hostrecht."
   },
