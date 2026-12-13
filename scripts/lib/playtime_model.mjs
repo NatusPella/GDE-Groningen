@@ -103,7 +103,7 @@ const GOAL_ACTION = {
 // instappen en de rit zelf (SPATIE slaat hem over, dus de snelle speler doet er twee minuten over).
 export const DIENST_EENHEID = {
   krantenwijk: [100, 220, 400], fietssoep: [100, 220, 400], balenrit: [120, 260, 450], schoolrit: [120, 260, 450], lijn: [150, 300, 500], taxinacht: [120, 260, 450],
-  bietenoogst: [150, 270, 480], boerderij: [360, 780, 1200], snackoverlast: [150, 330, 540], studentenfeest: [180, 360, 600],
+  bietenoogst: [150, 270, 480], boerderij: [360, 780, 1200], snackoverlast: [150, 330, 540], snackwagen: [150, 330, 540], studentenfeest: [180, 360, 600],
   rondvaart: [150, 300, 500], rondvaarttour: [240, 480, 780], veerdienst: [180, 360, 600], zeeschipwad: [300, 540, 840], binnenvaart: [300, 540, 900],
   wedstrijd: [420, 780, 1200], training: [90, 200, 360], trein: [120, 300, 540],
   vlucht: [240, 420, 720], // een heli-rit vanaf het UMCG (helirun.js): opstijgen, route of ringen, landen op het dek; telt als stat heliRuns
