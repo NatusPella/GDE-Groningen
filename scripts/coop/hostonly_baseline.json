@@ -258,6 +258,11 @@
    "zin": 0,
    "host": 0
   },
+  "inbraakuitkijk.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
   "invariants.js": {
    "rol": 1,
    "zin": 0,
@@ -428,9 +433,9 @@
    "zin": 0,
    "host": 1
   },
-  "praatterug.js": {
-   "rol": 0,
-   "zin": 1,
+  "praatteruglive.js": {
+   "rol": 1,
+   "zin": 0,
    "host": 0
   },
   "radio.js": {
