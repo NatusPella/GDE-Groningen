@@ -29,7 +29,7 @@ try {
   assert.ok(tags.length > 500, 'veel modulepreload-hints in de stage: ' + tags.length);
   assert.ok(tags.some((t) => t.includes('href="js/main.js"')), 'main.js is erbij');
   assert.ok(!tags.some((t) => /js\/testmenu\.js|js\/trailer\.js/.test(t)), 'dev-hulpen niet');
-  assert.ok(html.includes('<script type="module" src="js/main.js"></script>'), 'main-script blijft');
+  assert.ok(/<script type="module" src="js\/main\.js"[^>]*><\/script>/.test(html), 'main-script blijft (met een onerror-attribuut van P28)');
   for (const t of tags) assert.ok(fs.existsSync(path.join(dest, decodeURI(t.match(/href="([^"]+)"/)[1]))), 'hint wijst naar een bestaand bestand: ' + t);
   console.log(`desktop_preload_test ok (${tags.length} hints)`);
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
