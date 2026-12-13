@@ -286,6 +286,12 @@ node scripts/qa/readme_shots.mjs --lijst
 
 `node scripts/qa/benchmark_run.mjs [--modus=kaart|annuleer|vergelijk] [--out=<map>]` (één Electron, slot, wegwerpprofiel, `GDE_MENU_TEST=1`): start de benchmark vanaf het titelscherm met hetzelfde event als de knop (`gde-benchmark`, de route van de speler: `BENCH_ROUTE`) en legt de resultaatkaart vast. `kaart`: een volledige run, screenshot en tekst; `annuleer`: na 20 s Escape, de overlay hoort weg te zijn en er hoort geen kaart te komen; `vergelijk`: een run, dan 'Nog een keer', de tweede kaart noemt de vorige. **Gebruik `--benchmark` niet voor de speler-route:** die vlag draait de lange trailerroute (`vol`) en sluit het spel daarna. `scripts/qa/benchmark_card.page.js` toont de kaart met verzonnen frametijden (geen meting). De fps in een run op een druk bezette machine zeggen niets over de computer.
 
+## Meekijken met een testrun (GDE_TEST_VISIBLE)
+
+De testlanceerders (spelbot, `--story-test`, `--clip`, testbank) starten het venster met `show: false` en wachten op `ready-to-show`. Met `--in-process-gpu` (verplicht op deze pc) komt die gebeurtenis soms nooit: de pagina is klaar en `capturePage` geeft een goed beeld, maar het venster zelf wordt niet getoond (vastgesteld: na 60 s nog steeds onzichtbaar). Een venster dat wel getoond wordt maar achter een ander staat, geminimaliseerd is of op een tweede scherm, wordt bovendien niet doorgetekend (achtergrond-throttling, afdekkingsdetectie). Wie meekijkt ziet dan niets of wit.
+
+Zet `GDE_TEST_VISIBLE=1` in de omgeving vóór je een lanceerder start (alle lanceerders geven de omgeving door): het venster wordt direct getoond, linksboven (0,0), windowed 1280x720 (CSS-px), bovenop andere vensters, zonder throttling; een minimaliseeractie wordt na 0,3 s teruggezet. Een eigen `--window-size`, `--clip` of `--trailer` houdt zijn maat. Het werkt alleen met het debugharnas (ongepackaged of `GDE_DEV=1`); een spelersbuild negeert de variabele. Code: `desktop/testvisible.cjs`, test: `node scripts/testvisible_test.mjs`. Fps-metingen horen er niet mee (een venster bovenop kost niets, maar het laat de speler-GPU-route niet zien).
+
 ## Brug-QA (#235, #9, #154)
 
 Beeld voor beeld vanaf een vaste camera; zonder de cinematic-camera van het spel, want die tilt zichzelf over gebouwen en duwt zich van muren en staat dus niet stil. Eén Electron-slot, wegwerpprofiel, `GDE_GAME_DIR` naar een gestagede map met de provinciewereld.
