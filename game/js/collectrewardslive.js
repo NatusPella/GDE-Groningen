@@ -8,6 +8,7 @@ import { givePiece } from './clothing.js';
 import { earnedRewards, newlyEarned, rewardText, lookLock, paintLock, souvenirsOf, rewardSummary } from './collectrewards.js';
 import { collectHook } from './latehooks.js';
 import { wijkenVol } from './cityfinds.js';
+import { getOverzicht as gebiedenOverzicht } from './gebiedenlive.js';
 
 export function collectHave() {
   return {
@@ -19,9 +20,14 @@ export function collectHave() {
     streekgeheimen: uniqueCount('streekgeheimen'),
     wereldeinden: uniqueCount('wereldeinden'),
     herkenningspunten: uniqueCount('herkenningspunten'),
+    gebieden: veroverdeGebieden(),
   };
 }
-const signature = (h) => JSON.stringify([[...h.geheimen].sort(), h.eierballen, h.eierbalwijken, h.dorpseierballen, h.streekverzamel, h.streekgeheimen, h.wereldeinden, h.herkenningspunten]);
+// #1482: het aantal gebieden dat deze speler helemaal veroverde (eigen profiel, per speler); 0 zolang de indeling er nog niet is
+function veroverdeGebieden() {
+  try { const o = gebiedenOverzicht(); return o ? o.overzicht.reduce((a, nv) => a + (nv.voltooid || 0), 0) : 0; } catch (e) { return 0; }
+}
+const signature = (h) => JSON.stringify([[...h.geheimen].sort(), h.eierballen, h.eierbalwijken, h.dorpseierballen, h.streekverzamel, h.streekgeheimen, h.wereldeinden, h.herkenningspunten, h.gebieden]);
 
 let seen = null;        // de beloningen die deze sessie al kende (null: na het laden stil opnieuw tellen)
 let lastSig = '';
