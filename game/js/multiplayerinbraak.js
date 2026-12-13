@@ -5,6 +5,7 @@
 //                         stukje MISC_INBRAAK (coopextra.js) aan elke gast; een gast meldt zijn inbraak met het event { k: 'inbraak', a, s }.
 //   Het gezocht-niveau is per speler: 'politie' zet het niveau van de speler die inbrak (coopgezocht.js zetWantedVan), niet dat van de rest.
 //   De buit en de voortgang zijn van de speler zelf (#429): niets daarvan gaat over het net.
+import { noteInbreker } from './inbraakuitkijk.js'; // wie welke woning opende: de uitkijk van een medespeler zoekt de inbreker
 export const MAX_INBRAAK = 40;
 export const I_OPEN = 1, I_NEER = 2;
 
@@ -25,6 +26,7 @@ export function genomenVan(world, seed) {
 export function wisInbraak(world) {
   if (world.inbraakGeopend instanceof Map) world.inbraakGeopend.clear();
   if (world.inbraakGenomen instanceof Map) world.inbraakGenomen.clear();
+  if (world.inbraakDoor instanceof Map) world.inbraakDoor.clear();
   world.inbraakEpoch = ((world.inbraakEpoch | 0) + 1) | 0;
 }
 
@@ -77,7 +79,7 @@ export function inbraakRateOk(world, van, nu) {
 export function verwerkInbraak(world, van, body, deps = {}) {
   if (!body || !(van >= 1) || !Number.isFinite(body.s)) return false;
   if (!inbraakRateOk(world, van, world.time)) return false;
-  if (body.a === 'open') { zetInbraak(world, body.s, I_OPEN); return true; }
+  if (body.a === 'open') { zetInbraak(world, body.s, I_OPEN); noteInbreker(world, van, body.s, world.time); return true; }
   if (body.a === 'neer') { zetInbraak(world, body.s, I_NEER); return true; }
   if (body.a === 'politie') {
     if (deps.zetWantedVan) deps.zetWantedVan(world, van, Math.max(POLITIE_NIVEAU, deps.wantedVan ? deps.wantedVan(world, van) : 0)); // alleen het niveau van deze gast

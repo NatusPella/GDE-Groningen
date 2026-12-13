@@ -3,7 +3,7 @@
 // gast praat lokaal met de voorbijgangers uit de snapshot van de host (gastPraatTerug) en groet ook zelf de voorbijgangers die hem
 // groeten, zodat hij niet door een stille stad loopt (updatePraatTerugGast). Zie praatterug.js voor de regels en de Samen-spelen-regel.
 import { hoofdspeler } from './players.js';
-import { talkTo, witnessSorry } from './pedestrians.js';
+import { talkTo, witnessSorry, witnessSorryGast } from './pedestrians.js';
 import { residentRoster } from './pedroutes.js';
 import { noteBekend } from './bekendenlive.js';
 import { effectiveWorn } from './clothing.js';
@@ -14,8 +14,9 @@ import { reputationScore, changeReputation, greetFactorNow, stareChanceNow } fro
 import { makeGreetState, canGreet, greetOrStare, greetOutcome, markGreeted, GREET_SCAN_S } from './pedgreet.js';
 import { STARE_LINES } from './reputation.js';
 import { outfitLine, outfitStare, outfitSpeaks } from './outfitreact.js';
-import { TALK_KEY, TALK_GAP_S, TALK_SHOW_S, nearestTalkable, talkReply, SORRY_TEXT, sorryReply } from './praatterug.js';
+import { TALK_KEY, TALK_GAP_S, TALK_SHOW_S, nearestTalkable, talkReply, SORRY_TEXT, SORRY_REACH, sorryReply } from './praatterug.js';
 import { devWarn } from './devwarn.js';
+import { SORRY_WACHT_S } from './multiplayersorry.js';
 
 const CHAR_NAME = { tammo: 'Tammo', anita: 'Tessa' };
 let lastTalkAt = -99, talkDay = -1, tipShown = false;
@@ -39,8 +40,14 @@ function ctxFor(w, pl, res, gezien) {
   return { res, speler: nameOf(pl), gezien, score: reputationScore(), sterren: w.wanted || 0, worn, ch: pl.character, hour, streekId: sk ? sk.id : null, y: pl.y, weer: weatherOf(w), roll: Math.random(), roll2: Math.random(), roll3: Math.random() };
 }
 
+// #1692: de host laat een gast de bellende getuige sussen (coopnet.js 'sorry'): de getuige is van zijn wereld, het geld van de gast.
+function bindGetuigeSust(world) {
+  if (world.coopGetuigeSust !== witnessSorryGast) world.coopGetuigeSust = (speler, geld, sterren) => witnessSorryGast(world, speler, geld, sterren);
+}
+
 // Toets 0 te voet: eerst een bellende getuige sorry zeggen, anders de dichtstbijzijnde voorbijganger aanspreken. true = de toets is gebruikt.
 export function tryPraatTerug(world) {
+  bindGetuigeSust(world);
   const input = world.input;
   if (!input || !input.wasPressed || !input.wasPressed(TALK_KEY)) return false;
   const pl = hoofdspeler(world);
@@ -69,6 +76,7 @@ export function tryPraatTerug(world) {
 
 // Eenmalig een tip als er iemand binnen bereik staat (per sessie; de toets staat verder in Hulp en in het wiel).
 export function maybeTalkTip(world) {
+  bindGetuigeSust(world);
   if (tipShown || !world.addMessage || !world.input) return;
   const pl = hoofdspeler(world);
   if (!pl || pl.inVehicle || (world.wanted || 0) > 0 || Math.hypot(pl.vx || 0, pl.vy || 0) > 0.5) return;
@@ -80,7 +88,7 @@ export function maybeTalkTip(world) {
 }
 
 // ---- de gast: lokaal praten en groeten met de voorbijgangers uit de snapshot van de host ----
-const G = { greet: makeGreetState(), scanT: 0, bubble: null, bubbleUntil: 0, pedId: -1 };
+const G = { greet: makeGreetState(), scanT: 0, bubble: null, bubbleUntil: 0, pedId: -1, sorryAt: null };
 function guestBubble(w, v, text, now) {
   const b = G.bubble || (G.bubble = { x: 0, y: 0, h: 2.1, speechText: '', speechUntil: 0, livingEcho: true, pedId: -1 });
   b.x = v.x; b.y = v.y; b.pedId = v.id; b.speechText = text; b.speechUntil = now + TALK_SHOW_S;
@@ -97,10 +105,30 @@ function followBubble(w, now) {
 const guestPeds = (w) => ((w.coopHost && w.coopHost.voetgangers) || []).filter((v) => v && !v.agent);
 const asProbe = (v, now) => ({ x: v.x, y: v.y, id: v.id, state: 'wander', speechUntil: 0, _talkedAt: G.talked && G.talked.get(v.id), _greetedAt: G.talked && G.talked.get(v.id) });
 
-// Toets 0 bij een gast: de dichtstbijzijnde voorbijganger uit de snapshot antwoordt in een los ballonnetje. Sorry kan een gast niet (de getuige is van de host).
+// Toets 0 bij een gast: eerst vraagt hij de host of er een getuige belt die hij kan sussen (#1692, multiplayersorry.js: de gast betaalt zelf); is er geen,
+// of antwoordt een oude host niet binnen SORRY_WACHT_S, dan antwoordt de dichtstbijzijnde voorbijganger uit de snapshot in een los ballonnetje.
 export function gastPraatTerug(world) {
   const input = world.input;
   if (!input || !input.wasPressed || !input.wasPressed(TALK_KEY)) return false;
+  const pl = hoofdspeler(world);
+  if (!pl || world.coopInVoertuig || pl.swimming) return false;
+  const now = Number(world.time) || 0;
+  if (G.sorryAt != null) { input.consume(TALK_KEY); return true; } // het antwoord van de host komt nog
+  if (typeof world.coopSorryStuur === 'function' && world.coopRole === 'client' && guestPeds(world).some((v) => Math.hypot(v.x - pl.x, v.y - pl.y) <= SORRY_REACH)) { // alleen met iemand bij je: geen bericht voor niets
+    let gestuurd = false;
+    try { gestuurd = world.coopSorryStuur(world.money || 0) !== false; } catch (e) { devWarn('praatteruglive', e); /* het net mag het praten niet breken */ }
+    if (gestuurd) {
+      input.consume(TALK_KEY);
+      G.sorryAt = now;
+      world.coopSorryPraat = () => { G.sorryAt = null; world.coopSorryPraat = null; gastPraatLokaal(world); };
+      return true;
+    }
+  }
+  return gastPraatLokaal(world);
+}
+// Het antwoord 'geen telefoontje' of het uitblijven daarvan: gewoon praten met wie dichtbij staat.
+function gastPraatLokaal(world) {
+  const input = world.input;
   const pl = hoofdspeler(world);
   if (!pl || world.coopInVoertuig || pl.swimming) return false;
   const now = Number(world.time) || 0;
@@ -108,7 +136,7 @@ export function gastPraatTerug(world) {
   const probes = guestPeds(world).map((v) => Object.assign(asProbe(v, now), { _v: v }));
   const p = nearestTalkable(probes, pl.x, pl.y, now);
   if (!p) return false;
-  input.consume(TALK_KEY);
+  if (input && input.consume) input.consume(TALK_KEY);
   lastTalkAt = now;
   if (!G.talked) G.talked = new Map();
   G.talked.set(p.id, now);
@@ -123,6 +151,7 @@ export function gastPraatTerug(world) {
 // host (pedgreet.js), met zijn eigen reputatie, kleren en teller.
 export function updatePraatTerugGast(w, dt) {
   const now = Number(w.time) || 0;
+  if (G.sorryAt != null && now - G.sorryAt > SORRY_WACHT_S) { G.sorryAt = null; w.coopSorryPraat = null; gastPraatLokaal(w); } // een oude host antwoordt niet: gewoon praten
   followBubble(w, now);
   try { maybeTalkTip(w); } catch (e) { devWarn('g2tip', e); }
   if ((G.scanT -= dt) > 0) return;

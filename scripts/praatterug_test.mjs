@@ -50,7 +50,7 @@ ok(sorryPlan(call, { x: 0, y: 0 }, 500, 2).why === 'telaat', 'te laat als je al 
 ok(sorryPlan(call, { x: 30, y: 0 }, 500, 0).why === 'ver', 'je moet erbij staan');
 ok(sorryPlan(null, { x: 0, y: 0 }, 500, 0).why === 'geen' && sorryPlan(call, null, 500, 0).why === 'geen', 'zonder getuige of speler niets');
 ok(sorryFee('onbekend') === SORRY_FEE.default && sorryFee('boom') > sorryFee('bike'), 'het bedrag volgt het vergrijp');
-ok(SORRY_TEXT.ok(120).includes('120') && SORRY_TEXT.arm(120).includes('120') && SORRY_TEXT.gast().includes('host'), 'meldingen noemen het bedrag');
+ok(SORRY_TEXT.ok(120).includes('120') && SORRY_TEXT.arm(120).includes('120'), 'meldingen noemen het bedrag');
 ok(SORRY_REPLIES.length >= 3 && SORRY_REPLIES.every((l) => !/Grunn|winter|sneeuw/.test(l)), 'antwoorden van de getuige zijn schoon');
 
 // de toets staat overal waar hij hoort: het toetsenbord, het wiel, het menu, de bedrading

@@ -31,7 +31,7 @@ export const KEY_ACTIONS = [
   ['q', 'Achterom kijken; skûtsje: zeil aanhalen; vliegtuig: roer links', 'actie'],
   ['z', 'Skûtsje: zeil vieren', 'actie'],
   ['0', 'Snelheid vasthouden aan of uit (gas of rem laat los); op de trekker en in de truck een rustig stuk rijden', 'actie'],
-  ['h', 'Toeteren', 'actie'],
+  ['h', 'Toeteren; te voet in een sessie bij een inbraak van een medespeler: de bewoner afleiden (met Shift: de inbreker waarschuwen)', 'actie'],
   ['l', 'Zwaailicht en sirene', 'actie'],
   ['[', 'Richtingaanwijzer links (nog eens: uit)', 'actie'],
   [']', 'Richtingaanwijzer rechts (nog eens: uit)', 'actie'],
