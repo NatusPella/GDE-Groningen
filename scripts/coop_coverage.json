@@ -748,7 +748,15 @@
     "marktgebouwen",
     "beleid*",
     "vrachtmarkt",
-    "vrachtkosten"
+    "vrachtkosten",
+    "vrachtbeurs",
+    "vrachtplaatsen",
+    "vrachtgedrag",
+    "vrachtrijden",
+    "vrachtnav",
+    "vrachtbedrijf",
+    "vrachtkonvooi",
+    "truckcareer"
    ],
    "eigenaar": "speler",
    "gast": "Winkels met spullen voor jezelf (kleding, kapper, avondwinkel, horeca) draaien op je eigen scherm met je eigen geld; voertuigen en tuning kopen kan alleen in je eigen spel.",
