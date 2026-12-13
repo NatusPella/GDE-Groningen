@@ -232,5 +232,7 @@ registerCoop('minigame', 'padel', { spelers: 'twee', max: 4 });             // d
 registerCoop('minigame', 'kartrace', { spelers: 'twee', max: 8 });
 registerCoop('minigame', 'racers', { spelers: 'twee', max: 8 });
 registerCoop('minigame', 'pg_bruggenrace', { spelers: 'twee', max: 4 });
-for (const id of ['carbid', 'kermis', 'pg_fierljep', 'pg_foodtruck', 'pg_koe', 'pg_skutsje']) registerCoop('minigame', id, { spelers: 'een' });
+registerCoop('minigame', 'heli', { spelers: 'twee', max: 4 }); // #1586: de heli-ringtocht tegen elkaar, een eigen heli per speler
+registerCoop('minigame', 'kermis', { spelers: 'twee', max: 4 }); // #1581: botsauto's tegen elkaar, een eigen auto per speler
+for (const id of ['carbid', 'pg_fierljep', 'pg_foodtruck', 'pg_koe', 'pg_skutsje']) registerCoop('minigame', id, { spelers: 'een' });
 for (const [id, stoelen] of Object.entries({ auto: 2, bakkie: 2, bus: 2, vrachtwagen: 2, trekker: 2, politie: 2, taxi: 2, motor: 2, scooter: 2, boot: 2, skutsje: 2, heli: 2, ballon: 2, fiets: 1, step: 1, trein: 1 })) registerCoop('voertuig', id, { stoelen });

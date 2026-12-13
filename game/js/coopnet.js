@@ -12,13 +12,14 @@ import { ClientSession, PROTO } from './net/session.js';
 import { interpDelayVoorPvp } from './net/interp.js';
 import { HostHub } from './net/hub.js';
 import { VERSION } from './version.js';
-import { setFixedCharacters, applyHostState, makeClientInput, ensureFigure, removeFigure, figures } from './coopclient.js';
+import { setFixedCharacters, applyHostState, makeClientInput, ensureFigure, removeFigure, figures, applyOwnFigure, ownSlot } from './coopclient.js';
+import { figureWish, figureBlock, figureName, joinNotice, cleanFigure, figureOf, holderOf, takenReason, OWN_FIGURE } from './multiplayerfigure.js';
 import { bindCoop } from './coopglue.js';
 import { ververs } from './spelersregister.js';
 import { partnersInfo, createPings, addPing, tickPings, pingEvent, vergeetPings } from './partnerhud.js';
 import { getDifficultyLevel } from './difficulty.js'; // #1169: het niveau van de wereld in het welkom
 import { WORLD_OPTIONS, cleanWorldProposal, applyWorldProposal, describeWorldProposal } from './difficultyvote.js'; // #1169: een gast stelt de wereldmoeilijkheid voor
-import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsSamen, leesWelkomstLijst, lijst, zetAvatar } from './coopplayers.js';
+import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsSamen, leesWelkomstLijst, lijst, zetAvatar, zetFiguur } from './coopplayers.js';
 import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
 import { coopStep, missieGastVerzoek } from './coopglue.js';
 import { gateOn, setGate, hekBericht } from './coopgate.js';
@@ -64,6 +65,7 @@ import { verrekenBeloning, verrekenEinde } from './coopdeel.js'; // verrekening 
 import { saveGame as bewaarNu } from './savehook.js';
 import { coopVanModel } from './vehicleregister.js'; // de stoelen en passagiers per voertuigmodel (#452)
 import { getSettings } from './settings.js';
+import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } from './multiplayerwedstrijd.js';
 import { wedKaartTik } from './coopwedstrijd3d.js';
@@ -79,6 +81,7 @@ import { treinGebruik, treinUit, treinTick, treinStop, treinVan, treinVanSlot, g
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
 import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
 import { convoyEvent, convoyPlayerLeft, convoyReset, convoyTick } from './vrachtkonvooinet.js'; // het konvooi en de overdracht van een oplegger van de vrachtloopbaan (#1576): een gebeurtenis met k 'vk'; een oude client negeert hem
+import { handelEvent, handelLeave, handelReset, handelTik } from './loopbaanhandelnet.js'; // handel tussen spelers (#1380): een gebeurtenis met k 'handel', net als 'crew'
 import { crewEvent, crewLeave, crewReset, crewTik } from './loopbaansamennet.js'; // samen in een club of op een erf (#1380): een gebeurtenis met k 'crew'; een oude client negeert hem
 import { clubEvent, clubLeave, clubStop } from './voetbalclubnet.js'; // de clubberichten tussen spelers (#1374, voetbalclubnet.js): voorstellen, antwoorden, overdrachten; een oudere client negeert ze
 import { bezitEvent, bezitLeave, openBezitNet, stopBezitNet } from './bezitnet.js'; // de claims van Bezit (epic #1095, #1104): een gebeurtenis met k 'bezit'; een oude client negeert hem
@@ -395,6 +398,7 @@ export function startHost(world, info, opts = {}) {
       try { clubLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn open clubvoorstellen vervallen
       try { bezitLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn claims verdwijnen
       try { convoyPlayerLeft(world, slot); } catch (e) { devWarn('coopnet', e); } // hij rijdt niet meer mee in een konvooi; een aanbod van hem vervalt (#1576)
+      try { handelLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // een handel met wie wegvalt wordt teruggedraaid, niemand verliest geld of goederen (#1380)
       try { crewLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // een lid telt niet meer mee; valt de eigenaar weg, dan eindigt het gezelschap (#1380)
       try { farmWageHook.forget(slot); } catch (e) { devWarn('coopnet', e); } // zijn halve strook boekt hij zelf (stopCoopNet); de volgende op deze plek erft hem niet (G11)
       bezorgWeg(world, slot, (s) => bestuurLos(world, s)); // zijn eigen voertuig gaat mee terug (#449)
@@ -420,9 +424,10 @@ export function startHost(world, info, opts = {}) {
       }
     },
   });
-  hub.onchange = (roster) => { world.coopRoster = lijst(roster); if (onChange) onChange(roster); };
+  hub.onchange = (roster) => { world.coopRoster = lijst(roster); figuurToepassen(world); if (onChange) onChange(roster); };
   zetKetenSleutel(world, hub.id); // #523: de missieketen van de gastheer hangt vanaf nu aan deze sessie
-  if (info && info.avatar) zetAvatar(hub.roster, 0, info.avatar); // je eigen online-avatar in de lijst voor de anderen (#455)
+  // je eigen online-avatar in de lijst voor de anderen (#455), met je figuur (G48): de instelling, anders wie je nu speelt
+  zetAvatar(hub.roster, 0, { ...((info && info.avatar) || {}), fig: figureWish({ setting: huidigeFiguur(world) || figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character }) });
   if (!solo) { setFixedCharacters(world, 0); if (world.coop) world.coop.leash = Infinity; } // geen harde lijn van 38 m om Tessa: ze kon niet verder dan dat van de gastheer, en hij kon niet weten waarom (#388); bandMetgezel doet het werk
   world.coopRole = 'host';
   world.coopRoster = lijst(hub.roster);
@@ -469,6 +474,7 @@ export function startHost(world, info, opts = {}) {
   world.coopGepakt = (slot, level) => gastGepakt(world, slot, level);
   world.coopNet = { role: 'host', hub, fade, route, removing: {}, info, koploos, solo, sessieId: maakSessieId(), tKlok: 0, tHash: 0, tWeer: 0, tSpelers: 1, hashN: 0, scene, tScene: 0, filmpjeT: 0, sceneNu: null, meedoen: maakMeedoen(), foci: maakRegister(), groepen: maakGroepen(), groepId: null };
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
+  figuurToepassen(world, { stil: true }); // G48: je lichaam is de figuur die je koos
   try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } // de claimlaag staat er vanaf het begin, met de eigen percelen (review 22-11, B5)
   world.coopGroepen = world.coopNet.groepen; // de opdrachtstand per groep (#452), ook voor de tests en de kaart
   // Een groep kan ook buiten de missie bestaan: iedereen mag een activiteit starten en is dan de leider van die groep.
@@ -534,7 +540,10 @@ export function startClient(world, transport, info, opts = {}) {
   try { bewaarNu(world, { toast: false }); } catch (e) { devWarn('coopnet', e); }
   const { onHold = null, fade = null, route = null, wens = null, code = '', wachtwoord = '' } = opts;
   const ww = schoonWachtwoord(wachtwoord);
-  const session = new ClientSession(transport, { info: { ...info, char: wens || undefined, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
+  // G48: de figuur die deze speler wil (de lobby, de instelling of wie hij nu speelt); de gastheer geeft een vrije als die bezet is
+  const figWens = figureWish({ lobbyWish: wens, setting: huidigeFiguur(world) || figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character });
+  const charWens = wens && !cleanFigure(wens) ? wens : undefined; // Tammo of Tessa is geen figuur uit de vaste lijst van plekken
+  const session = new ClientSession(transport, { info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
   world.coopInbraakStuur = (a, s) => gastInbraak(world, a, s); // #1401
   const p = hoofdspeler(world);
@@ -549,7 +558,7 @@ export function startClient(world, transport, info, opts = {}) {
   session.onresync = (st) => { if (st && Number.isFinite(st.wanted)) world.wanted = st.wanted | 0; };
   world.coopRole = 'client';
   world.coopBezit = nieuweDeelStaat(); // de rechten van je eigen voertuigen in deze sessie (#449)
-  world.coopNet = { role: 'client', wens, code, session, stash, fade, joined: false, fixed: false, route, info, klok: new KlokVolger(), desync: new DesyncMonitor(), lokaal: 0, tSpelers: 1 };
+  world.coopNet = { role: 'client', wens, figWens, code, session, stash, fade, joined: false, fixed: false, route, info, klok: new KlokVolger(), desync: new DesyncMonitor(), lokaal: 0, tSpelers: 1 };
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
   world.coopBijbaanStop = () => bijbaanGastStop(world); // Stoppen in het pausemenu stopt je eigen baan bij de host (#492)
   world.coopDienstVraag = (body) => { const n0 = world.coopNet; return !!(n0 && n0.role === 'client' && n0.joined && n0.session.sendEvent({ k: 'dienst', ...body })); }; // #1568: een gast start of stopt zijn dienst, of meldt zijn moeilijkheidsstand
@@ -1258,6 +1267,7 @@ export function tickCoopNet(world, dt) {
   }
   outfitLijstTik(world);
   convoyTick(world, dt); // een vraag om mee te rijden verloopt als nee, J of N antwoordt; de konvooiklok loopt op de plekken van de spelers (#1576)
+  handelTik(world, dt); // een aanbod verloopt als nee, J of N antwoordt; onbevestigde betalingen worden herhaald (#1380)
   crewTik(world, dt); // een vraag "Meedoen in mijn club?" verloopt als nee, J of N antwoordt (#1380)
   if (n.role === 'host') { n.tZender = (n.tZender || 0) + dt; if (n.tZender >= 1) { n.tZender = 0; tuneBoardTick(world, n); } }
   n.tSpelers += dt;
@@ -1316,6 +1326,7 @@ export function tickCoopNet(world, dt) {
       zetKetenSleutel(world, s.sessie && s.sessie.id ? s.sessie.id : null);
       const welkomst = leesWelkomstLijst(s.welcome); // #592: het welkomstbericht van de host is geen vertrouwd kanaal
       if (!n.rosterEvent && welkomst) world.coopRoster = welkomst; // een 'spelers'-bericht dat vóór het welkom aankwam is nieuwer
+      figuurToepassen(world, { aansluiten: true }); // G48: de figuur die de gastheer je gaf (je wens, of een vrije)
     }
     if (n.fixed && (s.status === 'ok' || s.status === 'lag')) {
       const sample = s.world();
@@ -1440,6 +1451,7 @@ export function handleEvent(world, body, van = 0) {
   const n = world.coopNet;
   switch (body.k) {
     case 'vk': return convoyEvent(world, body, van); // konvooi en oplegger overdragen (vrachtkonvooinet.js): niemand is host-only, de host geeft alleen door met de echte afzender
+    case 'handel': return handelEvent(world, body, van); // een aanbod, levering of betaling tussen twee spelers (loopbaanhandelnet.js)
     case 'crew': return crewEvent(world, body, van); // een club of erf met meer spelers: uitnodiging, antwoord, teambonus (loopbaansamennet.js)
     case 'club': return clubEvent(world, body, van); // een clubbericht van een speler naar een andere (voetbalclubnet.js); de host geeft het alleen door
     case 'bezit': return bezitEvent(world, body, van); // claims van Bezit (bezitnet.js)
@@ -1899,7 +1911,26 @@ export function handleEvent(world, body, van = 0) {
       if (!n || n.role !== 'client') return false;
       const l = leesLijstEvent(body); if (!l) return false;
       n.rosterEvent = true;
-      world.coopRoster = l.spelers.map((s) => ({ ...s })); return true;
+      world.coopRoster = l.spelers.map((s) => ({ ...s }));
+      if (n.fixed) figuurToepassen(world); // G48: de gastheer zette je figuur (aansluiten of wisselen)
+      return true;
+    }
+    case 'figuur': { // G48: een gast wil een andere figuur; de gastheer houdt de lijst en beslist (een oudere gastheer kent het bericht niet)
+      if (!n || n.role !== 'host' || van < 1) return false;
+      const want = cleanFigure(body.f); if (!want) return false;
+      const inMissie = meespelers(n.meedoen).includes(van);
+      const r = zetFiguur(n.hub.roster, van, want, { mission: inMissie });
+      if (!r.ok) { try { const h = holderOf(n.hub.roster.spelers, want, van); n.hub.announce({ k: 'figuurNee', f: want, m: inMissie ? 1 : 0, ...(h ? { h: h.slot } : null) }, van); } catch (e) { devWarn('coopnet', e); } return false; }
+      if (r.changed) n.hub._announceList();
+      return true;
+    }
+    case 'figuurNee': { // G48: de gastheer weigerde; de reden komt uit de eigen lijst (geen tekst van het net in beeld)
+      if (!n || n.role !== 'client') return false;
+      const want = cleanFigure(body.f); if (!want) return false;
+      const houder = Number.isInteger(body.h) ? (world.coopRoster || []).find((x) => x && x.slot === body.h) : null; // de lijst kan nog onderweg zijn: de naam komt van de plek
+      const reden = body.m === 1 ? figureBlock([], ownSlot(world), want, { mission: true }) : houder ? takenReason(want, houder) : figureBlock(world.coopRoster || [], ownSlot(world), want) || `${figureName(want)} is nu niet vrij.`;
+      if (world.addMessage) world.addMessage(reden, 3.5, { key: 'figuur' });
+      return true;
     }
     case 'beloning': { // alleen de host mag de gast betalen; het geld is van de gast
       if (!n || n.role !== 'client') return false;
@@ -2408,6 +2439,59 @@ export function stuurOutfit(world) {
   }
   try { return !!n.session.sendEvent({ k: 'outfit', o: code }); } catch (e) { return false; }
 }
+// ---- G48: je eigen figuur (Tammo, Tessa of je eigen figuur, multiplayerfigure.js)
+// De keuze van dit apparaat (Pauzemenu > Spelers), '' = wie je nu speelt.
+// Wie al in een sessie speelde (hostwissel: opnieuw verbinden) houdt zijn figuur; anders kreeg wie 'eigen figuur' was bij de nieuwe host de verhaalrol van zijn save.
+function huidigeFiguur(world) {
+  const ik = hoofdspeler(world); if (!ik) return '';
+  if (ik.coopFig) return cleanFigure(ik.coopFig) || '';
+  const l = world.coopFigLaatst; // net uit een sessie (hostwissel: stoppen en meteen opnieuw verbinden): niet langer dan twee minuten geleden
+  return l && Math.abs((world.time || 0) - l.t) < 120 ? cleanFigure(l.fig) || '' : '';
+}
+function figuurInstelling() {
+  try { return getSettings().onlineFiguur || ''; } catch (e) { return ''; }
+}
+// Zet het eigen lichaam op de figuur uit de lijst en zeg het als hij veranderde; bij aansluiten ook als je wens bezet was.
+function figuurToepassen(world, opts = {}) {
+  const fig = applyOwnFigure(world);
+  const n = world.coopNet;
+  if (!fig || opts.stil || !world.addMessage) return fig;
+  if (opts.aansluiten && n && n.figWens) {
+    const regel = joinNotice(n.figWens, fig, world.coopRoster || [], ownSlot(world));
+    if (regel) { world.addMessage(regel, 5, { key: 'figuur' }); return fig; }
+    if (fig === n.figWens) return fig; // gekregen wat je vroeg: geen extra melding bij binnenkomst
+  }
+  world.addMessage(fig === OWN_FIGURE ? 'Je speelt nu als je eigen figuur.' : `Je speelt nu als ${figureName(fig)}.`, 3, { key: 'figuur' });
+  if (n && n.fade && !opts.aansluiten) { try { n.fade('in'); } catch (e) { devWarn('coopnet', e); } } // een korte overgang, zoals een nieuwe speler binnenkomt
+  return fig;
+}
+// Is de eigen speler bezig met een missie of iets anders? Een gast kijkt naar zijn Meedoen-antwoord (de missie is van de gastheer).
+function figuurBezig(world) {
+  const n = world.coopNet;
+  if (n && n.role === 'client') return { mission: !!(world.coopGroep && world.coopGroep.deelnemer), busy: false }; // coopGroep valt weg als de opdracht voorbij is
+  const b = playerBusy(world);
+  return { mission: b.busy && (b.why === 'mission' || b.why === 'missionPhase'), busy: b.busy && b.why !== 'mission' && b.why !== 'missionPhase' };
+}
+// Wissel naar een andere figuur. Zonder sessie bewaart alleen de UI de instelling; in een sessie beslist de gastheer.
+// Geeft { ok, reason?, pending? }: een gast krijgt het antwoord als nieuwe spelerslijst (of figuurNee).
+export function requestFigure(world, want) {
+  const f = cleanFigure(want);
+  if (!f) return { ok: false, reason: 'Die figuur bestaat niet.' };
+  const n = world && world.coopNet;
+  if (!n || n.solo || world.coopSolo) return { ok: true, local: true };
+  const slot = ownSlot(world);
+  const eigen = (world.coopRoster || []).find((x) => x && x.slot === slot);
+  if (eigen && figureOf(eigen) === f) return { ok: true };
+  const reason = figureBlock(world.coopRoster || [], slot, f, figuurBezig(world));
+  if (reason) { if (world.addMessage) world.addMessage(reason, 3.5, { key: 'figuur' }); return { ok: false, reason }; }
+  if (n.role === 'host') {
+    const r = zetFiguur(n.hub.roster, 0, f, figuurBezig(world));
+    if (r.ok && r.changed) n.hub._announceList(); // de lijst gaat naar iedereen; hub.onchange zet je eigen lichaam
+    return r;
+  }
+  try { return { ok: !!n.session.sendEvent({ k: 'figuur', f }), pending: true }; } catch (e) { return { ok: false, reason: 'De verbinding is weg.' }; }
+}
+
 let outfitKoppeling = null;
 function koppelOutfit(world) {
   if (outfitKoppeling) outfitKoppeling();
@@ -2433,6 +2517,7 @@ export function stopCoopNet(world) {
   if (n.role === 'host') { try { n.hub.announce({ k: 'weg', reden: 'spel gestopt' }); n.hub.closeAll(); } catch (e) { devWarn('coopnet', e); } } else { try { if (n.session.status !== 'geweigerd' && n.session.status !== 'verbroken') n.session.leave(); } catch (e) { devWarn('coopnet', e); } }
   world.coopNet = null;
   convoyReset(world); // een konvooi bestaat alleen in een sessie; elke betaling is per sleutel geboekt, dus niets gaat verloren (#1576)
+  handelReset(world); // wat nog gereserveerd was komt terug bij de verkoper (#1380)
   crewReset(world); // een gezelschap bestaat alleen in een sessie; alles is per gebeurtenis geboekt, dus niemand verliest iets (#1380)
   try { clubStop(world); } catch (e) { devWarn('coopnet', e); }
   try { stopBezitNet(world); } catch (e) { devWarn('coopnet', e); } // buiten een sessie is er geen claim: de palen van medespelers verdwijnen en alles is weer te koop (review 22-11, B4)
@@ -2453,6 +2538,7 @@ export function stopCoopNet(world) {
     if (n.fade && n.joined) n.fade('uit');
   }
   zetKetenSleutel(world, null); // #523: de keten gaat terug naar de eigen wereld; de volgende sessie erft niets
+  { const ik = hoofdspeler(world); if (ik) { if (ik.coopFig) world.coopFigLaatst = { fig: ik.coopFig, t: world.time || 0 }; ik.coopFig = null; } } // G48: buiten een sessie is er geen figuurkeuze; het lichaam blijft de verhaalrol
   endCoop(world);
   world.coopRole = null; // eigen save mag weer (gast: met zijn eigen voortgang)
 }

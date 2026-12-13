@@ -5040,6 +5040,78 @@
           "wacht": 90
         }
       ]
+    },
+    {
+      "id": "samen-ping-kaart",
+      "titel": "Samen spelen: pings van twee medespelers op de kaart (#1159, nagebootst, alleen de weergave)",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "eval": "const w = window.__debug.world, p = w.player; w.coopPingMarks = [{ id: 'beeld-1', x: p.x + 24, y: p.y - 10, soort: 'doel', kleur: '#5bd6a0', vorm: 'driehoek', naam: 'Sanne', tekst: 'Kijk daar', rest: 30 }, { id: 'beeld-2', x: p.x - 30, y: p.y + 18, soort: 'hier', kleur: '#f2b134', vorm: 'cirkel', naam: 'Rik', tekst: 'Kom hier', rest: 30 }];"
+        }
+      ]
+    },
+    {
+      "id": "samen-ping-wereld",
+      "titel": "Samen spelen: de bakens van twee pings in de wereld (#1159, nagebootst, alleen de weergave)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -14,
+        -12,
+        9
+      ],
+      "kijk": [
+        10,
+        -4,
+        2
+      ],
+      "acties": [
+        {
+          "eval": "const w = window.__debug.world, p = w.player; w.coopPingMarks = [{ id: 'beeld-1', x: p.x + 24, y: p.y - 10, soort: 'doel', kleur: '#5bd6a0', vorm: 'driehoek', naam: 'Sanne', tekst: 'Kijk daar', rest: 30 }, { id: 'beeld-2', x: p.x - 30, y: p.y + 18, soort: 'hier', kleur: '#f2b134', vorm: 'cirkel', naam: 'Rik', tekst: 'Kom hier', rest: 30 }];"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "samen-botsauto-gast",
+      "titel": "Samen spelen: de botsauto's met drie spelers, gezien door een gast (#1581, nagebootst, alleen de weergave)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "window.__kermis.samenDemo(2)"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
+      "id": "samen-heli-gast",
+      "titel": "Samen spelen: de heli-ringtocht, drie helis op de startlijn met de ringen erachter, gezien door een gast (#1586, nagebootst, alleen de weergave)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "window.__heliring.samenDemo(3)"
+        },
+        {
+          "wacht": 120
+        }
+      ]
     }
   ]
 }

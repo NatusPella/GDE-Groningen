@@ -34,6 +34,9 @@ import { hoofdspeler } from './players.js';
 import { animateActor } from './actoranim.js';
 import { stingen } from './sfx/stingen.js';
 import { uitslagReactie, publiekAnim, tikReactie } from './kermis_uitslag.js'; // A2: het publiek reageert op de uitslag
+import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js'; // #1581: botsauto's tegen elkaar
+import { maakBotsauto, maakBotsautoSpiegel, voerInBotsauto, tikBotsautoSpiegel, tikBotsauto, snapBotsauto, liveBotsauto, medailleVan, RIT_S as ONLINE_RIT_S, steer } from './botsautowedstrijd.js';
+import { figuurLook } from './coopplayers.js';
 
 // Kermis op de Grote Markt. The botsautotent of kermisbaas Jan stands on
 // the south side of the square all the time (always open, €3 a ride);
@@ -423,6 +426,11 @@ function secondary(w) {
 
 function interact(w) {
   if (!nearStand(w)) return false;
+  // samen spelen (#1581): met gasten eerst "Meedoen?", daarna het ritje met allemaal een eigen botsauto (gratis voor de groep); alleen is het het gewone ritje
+  if (!storyRide(w) && !activityBlock(w)) {
+    const uit = wedNodigUit(w, 'kermis');
+    if (uit.ok) { if (uit.reden === 'wacht') wedNuStarten(w); return true; }
+  }
   const why = blockReason(w);
   if (why) { w.addMessage(why, 2.5); return true; }
   start(w, { free: storyRide(w) || loopbaanKermisGratis() });
@@ -483,21 +491,6 @@ function start(w, { free = false, revealed = false } = {}) {
 }
 
 // --- the ride ----------------------------------------------------------------------------------
-
-function steer(car, thr, turn, dt, max = 5) {
-  const ca = Math.cos(car.a), sa = Math.sin(car.a);
-  // a bumper car turns on the spot and slides a lot
-  car.va += (turn * 2.6 - car.va) * Math.min(1, dt * 6);
-  car.a += car.va * dt;
-  if (car.a > Math.PI) car.a -= Math.PI * 2;
-  else if (car.a < -Math.PI) car.a += Math.PI * 2;
-  car.vu += ca * thr * 7 * dt;
-  car.vv += sa * thr * 7 * dt;
-  const sp = Math.hypot(car.vu, car.vv);
-  if (sp > max) { car.vu *= max / sp; car.vv *= max / sp; }
-  const f = Math.exp(-dt * (thr ? 0.9 : 1.8));
-  car.vu *= f; car.vv *= f;
-}
 
 function aiDrive(car, cars, dt, t) {
   const ai = car.ai;
@@ -750,7 +743,7 @@ function sync3D(w, dt) {
 function camera(w) {
   const g = game;
   if (!g || !built) return;
-  const me = built.cars[0];
+  const me = built.cars[g.mine || 0];
   const a = K.rot + me.a;
   const mp = toW(me.u, me.v);
   // above and behind the car, kept inside the tent's footprint
@@ -771,6 +764,7 @@ function camera(w) {
 function updateHud() {
   const g = game;
   if (!g) return;
+  if (g.online) { updateHudOnline(); return; }
   const reeks = g.phase === 'ride' && g.t - g.comboT < 2.2 ? g.combo : 0;
   simHudTik(0, kermisHudModel({ fase: g.phase, links: g.phase === 'ride' ? g.phaseT : g.phase === 'intro' ? g.rideS : 0, duur: g.rideS, score: g.score, reeks, flash: '', slecht: false, uitleg: !uitlegGezien(UITLEG_ID) }));
   if (!built) return;
@@ -781,6 +775,183 @@ function updateHud() {
   zetSimKolom(built.kolom, g.phase === 'ride' && dichtst ? toW(dichtst.u, dichtst.v) : null, 0, g.t, false);
 }
 
+// --- samen spelen (#1581, #443): botsauto's tegen elkaar --------------------------------------------------------------------
+// Iedereen die ja zei rijdt zijn eigen botsauto in de tent; de rest van de zes plekken is AI (botsautowedstrijd.js). De gastheer rekent alle auto's
+// uit met de invoer van elke speler en stuurt momentopnamen; een gast stuurt alleen zijn stick en tekent de spiegel. Het ritje is voor de groep
+// gratis, de prijs is per speler naar zijn eigen punten en gaat in zijn eigen portemonnee en loopbaan.
+
+function lookVoorAuto(a) {
+  if (a.slot === null) {
+    const d = DRIVERS.find((x) => x.name === a.naam) || DRIVERS[0];
+    return { shirt: d.shirt, skin: 0xe2b48c, variant: d.variant, seed: 6400 + d.name.length, look: { age: d.age, hat: null, bag: null, umbrella: null } };
+  }
+  if (a.char === 'anita') return ANITA_APPEARANCE;
+  if (a.char === 'tammo' || !a.char) return TAMMO_APPEARANCE;
+  const fl = figuurLook(a.char);
+  return fl ? { shirt: fl.shirt, skin: fl.skin, ...fl.opts } : TAMMO_APPEARANCE;
+}
+
+// sim: de wedstrijd van de gastheer, of de spiegel van een gast (beide hebben autos met slot, naam en char)
+function startOnline(w, sim, online) {
+  if (game) return false;
+  if (!built) built = buildTent();
+  const mine = online === 'gast' ? sim.mijn : Math.max(0, sim.autos.findIndex((c) => c.slot === 0));
+  if (online === 'host') { const p = hoofdspeler(w); if (p.inVehicle) p.exitVehicle(w.map, w); }
+  built.cars.forEach((car, i) => {
+    const a = sim.autos[i];
+    const l = lookVoorAuto(a);
+    car.rider = buildPersonMesh(l.shirt, l.skin, l);
+    seatPerson(car.rider, true);
+    getScene().add(car.rider);
+    car.name = a.naam; car.mate = false; car.player = i === mine; car.twin = null;
+    car.u = a.u; car.v = a.v; car.a = a.a; car.vu = car.vv = car.va = 0;
+    placeCar(car);
+  });
+  game = { online, sim, mine, phase: 'online', t: 0, dt: 0, cam: null, exit: { ...STAND }, flash: null };
+  w.cinematicHidePlayers = true;
+  if (built.roof) built.roof.visible = false;
+  document.body.classList.add('kermis-on');
+  janSay(w, 'start');
+  rides++;
+  return true;
+}
+
+// de toetsen van de gastheer zelf, in dezelfde vorm als een gast ze stuurt (my < 0 is vooruit)
+function hostInvoerKermis(input) {
+  const l = input.isDown('a') || input.isDown('arrowleft'), r = input.isDown('d') || input.isDown('arrowright');
+  const u = input.isDown('w') || input.isDown('arrowup'), d = input.isDown('s') || input.isDown('arrowdown');
+  return { mx: (r ? 1 : 0) - (l ? 1 : 0), my: (d ? 1 : 0) - (u ? 1 : 0), buttons: 0 };
+}
+
+function placeOnline(w, dt) {
+  const g = game, sim = g.sim;
+  g.dt = dt; g.t += dt;
+  sim.autos.forEach((a, i) => {
+    const car = built.cars[i];
+    car.u = a.u; car.v = a.v; car.a = a.a;
+    placeCar(car);
+    if (Math.hypot(a.vu || 0, a.vv || 0) > 3.5 && Math.random() < dt * 3) {
+      const tp = toW(a.u - Math.cos(a.a) * 0.62, a.v - Math.sin(a.a) * 0.62);
+      spawnFxSpark(tp.x, 4.12, tp.y, rand(-1, 1), -0.5, rand(-1, 1), 0.3);
+    }
+  });
+  if (g.online === 'host') { const p = hoofdspeler(w), mp = toW(built.cars[g.mine].u, built.cars[g.mine].v); p.x = mp.x; p.y = mp.y; p.angle = K.rot + built.cars[g.mine].a; p.speed = 0; p.moving = false; }
+  camera(w);
+}
+
+function updateOnlineHost(w, dt) {
+  const g = game, sim = g.sim, n = w.coopNet;
+  w.minigameUntil = w.time + 0.25; // Spatie en de looptoetsen horen bij het ritje (player.js: niet springen)
+  if (!n || !n.wed || n.wed.lv !== sim) { endOnline(w, { quit: true, extern: true }); return; } // de sessie is weg
+  if (w.input.wasPressed('backspace')) { w.input.consume('backspace'); endOnline(w, { quit: true }); return; }
+  const ev = wedLiveTik(w, sim, dt, () => hostInvoerKermis(w.input));
+  let klaar = false;
+  for (const e of ev) {
+    if (e.type === 'bel') { pushAudioEvent(w, { kind: 'bumper', x: K.x, y: K.y, strength: 0.5 }); pushAudioEvent(w, { kind: 'bell', x: K.x, y: K.y }); }
+    else if (e.type === 'laatste') { janSay(w, 'last'); stingen.push(w, 'bijna'); }
+    else if (e.type === 'outro') { janSay(w, 'end'); pushAudioEvent(w, { kind: 'bell', x: K.x, y: K.y }); }
+    else if (e.type === 'bump') bumpSfx(w, { u: e.u, v: e.v }, e.k);
+    else if (e.type === 'stoot') {
+      { const q = toW(e.u, e.v); pushAudioEvent(w, { kind: 'fx', name: 'kermis_ding', x: q.x, y: q.y }); }
+      if (e.i === g.mine) { const pp = botsPop(e.flank, e.pts, e.combo); simHudPop(pp.tekst, pp.geluid); w.lastImpact = { strength: Math.min(0.5, 0.12 + e.into * 0.07), time: w.time, x: hoofdspeler(w).x, y: hoofdspeler(w).y }; }
+    } else if (e.type === 'geraakt' && e.i === g.mine) w.lastImpact = { strength: 0.2, time: w.time, x: hoofdspeler(w).x, y: hoofdspeler(w).y };
+    else if (e.type === 'klaar') klaar = true;
+  }
+  if (klaar) { endOnline(w); return; }
+  placeOnline(w, dt);
+  updateHudOnline();
+}
+
+// een gast: de gastheer startte het ritje en deze gast zei ja; het scherm loopt naast zijn lichaam, gevoed door de momentopnamen
+function gastTik(w, dt) {
+  if (!game || game.online !== 'gast') return false;
+  w.minigameUntil = w.time + 0.25;
+  if (!w.coopNet || w.coopRole !== 'client') { wedGastReset(w); endOnline(w, { quit: true, extern: true }); return true; } // de verbinding is weg
+  if (w.input.wasPressed('backspace')) { w.input.consume('backspace'); wedGastVerlaat(w); endOnline(w, { quit: true, extern: true }); return true; } // de AI neemt zijn auto, de rest rijdt door
+  const sp = game.sim, me = sp.autos[game.mine];
+  tikBotsautoSpiegel(sp, dt);
+  if (me && me.pts > 0) { simHudPop(`+${me.pts}${me.combo > 1 ? ` · reeks ${me.combo}` : ''}`, 'ui_verzameld'); me.pts = 0; }
+  placeOnline(w, dt);
+  updateHudOnline();
+  return true;
+}
+
+// Beeldscene (#1581, window.__kermis.samenDemo): het scherm van een gast, gevoed door een lokaal gerekende tent met botmensen, zonder net.
+function demoTik(w, dt) {
+  const g = game, d = g.demo;
+  d.t += dt;
+  tikBotsauto(d.sim, dt, (slot) => ({ mx: Math.sin(d.sim.t * 1.3 + slot), my: -1, buttons: 0 }));
+  if (++d.n % 5 === 0) voerInBotsauto(g.sim, snapBotsauto(d.sim, d.n));
+  tikBotsautoSpiegel(g.sim, dt);
+  placeOnline(w, dt);
+  updateHudOnline();
+  if (d.sim.fase === 'klaar') endOnline(w, { quit: true, extern: true });
+}
+
+function updateHudOnline() {
+  const g = game;
+  if (!g || !built) return;
+  const sim = g.sim, me = sim.autos[g.mine] || sim.autos[0];
+  const fase = sim.phase === 'klaar' ? 'outro' : sim.phase;
+  simHudTik(0, kermisHudModel({ fase, links: fase === 'ride' ? sim.phaseT : fase === 'intro' ? ONLINE_RIT_S : 0, duur: ONLINE_RIT_S, score: me.score, reeks: me.combo, flash: '', slecht: false, uitleg: false }));
+}
+
+// Het ritje is voorbij of gestopt. quit: gestopt (door de gastheer voor iedereen, of door een gast voor zichzelf); extern: de andere kant weet het al
+// (de verbinding is weg of het stopbericht kwam binnen). Bij een gewoon einde krijgt de gastheer de uitslag van wedHostLiveEind; de gasten krijgen
+// hun uitslag en prijs van de gastheer.
+function endOnline(w, { quit = false, extern = false } = {}) {
+  const g = game;
+  if (!g) return;
+  game = null;
+  let res = null;
+  const mijnScore = (g.sim.autos[g.mine] || {}).score | 0;
+  if (g.online === 'host' && !extern) res = wedHostLiveEind(w, g.sim, { gestopt: quit });
+  w.cinematicHidePlayers = false;
+  w.cameraOverride = null;
+  document.body.classList.remove('kermis-on');
+  simHudTik(0, null);
+  if (built) {
+    if (built.kolom) { getScene().remove(built.kolom); built.kolom.geometry.dispose(); built.kolom.material.dispose(); built.kolom = null; }
+    if (built.roof) built.roof.visible = true;
+    built.cars.forEach((car, i) => {
+      if (car.rider) { getScene().remove(car.rider); disposeObject(car.rider); car.rider = null; }
+      car.player = false;
+      parkCar(car, i);
+    });
+  }
+  if (g.online === 'host') { const p = hoofdspeler(w); p.x = g.exit.x; p.y = g.exit.y; p.angle = K.rot; }
+  if (w.extraSpeakers) w.extraSpeakers = w.extraSpeakers.filter((e) => !e.kermis);
+  if (quit) { w.addMessage("Botsauto's: eruit gestapt", 2.5); return; }
+  if (g.online === 'gast' || !res) return; // een gast: de uitslagkaart en de prijs komen van de gastheer
+  recordStat(w, 'botsautoRides');
+  unlockAchievement(w, 'botsauto_klaar');
+  if (medailleVan(mijnScore) >= 3) unlockAchievement(w, 'botsauto_goud');
+  const jij = res.jij || { plek: 0, geld: 0, xp: 0 };
+  loopbaanVerdien(w, 'kermis', jij.geld, { xp: jij.xp, n: 1, uniek: 'botsauto-samen', deel: false }); // de prijs is per speler; de gasten krijgen de hunne van de gastheer
+  if (jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  w.addMessage(`Botsauto's: ${mijnScore} punten${res.rijen && res.rijen.length > 1 ? `, plek ${jij.plek}` : ''}`, 4);
+}
+
+registreerWedstrijd('kermis', {
+  naam: "Botsauto's", soort: 'live', live: liveBotsauto, minSpelers: 1,
+  maak: (deeln) => maakBotsauto(deeln),
+  start: (w, sim) => startOnline(w, sim, 'host'),
+  plek: () => ({ ...STAND }),
+  extra: () => ({ v: 'tent' }),
+  eind: () => {},
+  solo: (w) => start(w, { free: storyRide(w) || loopbaanKermisGratis() }),
+  // een gast vraagt het bij de kassa (#452); een verhaalritje of een ritje dat al loopt gaat voor
+  gastPlek: (w, x, y) => !game && Math.hypot(x - STAND.x, y - STAND.y) <= USE_RADIUS + 1.5,
+  blok: (w) => (storyRide(w) ? "Er loopt een verhaalritje in de botsauto's." : null),
+});
+zetWedGastHaken('kermis', {
+  dichtbij: (w) => !game && nearStand(w),
+  spiegel: (st, mijn) => maakBotsautoSpiegel(st, mijn),
+  voerIn: voerInBotsauto,
+  start: (w, st, sp) => startOnline(w, sp, 'gast'),
+  eind: (w, uit) => { if (game && game.online === 'gast') endOnline(w, { quit: !!uit.gestopt, extern: true }); if (uit.gestopt && w.addMessage) w.addMessage('Het ritje is gestopt.', 3); },
+  tik: (w, dt) => gastTik(w, dt),
+});
 // --- the activity --------------------------------------------------------------------------
 
 export const KERMIS = {
@@ -797,7 +968,15 @@ export const KERMIS = {
       start: (free = true) => start(w, { free }),
       state: () => (game ? { phase: game.phase, t: game.t, left: game.phaseT, score: game.score, hits: game.hits, combo: game.combo, twins: built ? built.cars.filter((c) => c.twin).map((c) => c.twin) : [], me: built ? { u: built.cars[0].u, v: built.cars[0].v, a: built.cars[0].a } : null } : null),
       finish: () => { if (!game) return false; game.phase = 'ride'; game.phaseT = 0.01; return true; },
-      quit: () => { if (!game) return false; end(w, { quit: true }); return true; },
+      quit: () => { if (!game) return false; if (game.online) endOnline(w, { quit: true, extern: game.online === 'gast' }); else end(w, { quit: true }); return true; },
+      samenDemo: (gasten = 2) => { // beeldscene (#1581): het ritje met meer spelers zoals een gast het ziet, nagebootst
+        if (game) return false;
+        const deeln = [{ slot: 0, naam: 'Tammo', char: 'tammo' }, { slot: 1, naam: 'Tessa', char: 'anita' }, { slot: 2, naam: 'Sanne', char: 'sanne' }, { slot: 3, naam: 'Rik', char: 'rik' }].slice(0, 1 + Math.max(1, Math.min(3, gasten)));
+        const sim = maakBotsauto(deeln), sp = maakBotsautoSpiegel({ deeln }, 1);
+        if (!startOnline(w, sp, 'gast')) return false;
+        game.demo = { sim, t: 0, n: 0 };
+        return true;
+      },
     };
   },
   spots(all = false) {
@@ -807,9 +986,10 @@ export const KERMIS = {
   secondary,
   interact,
   active: () => !!game,
-  quit: (w) => end(w, { quit: true }),
+  quit: (w) => { if (game && game.online) endOnline(w, { quit: true, extern: game.online === 'gast' }); else end(w, { quit: true }); },
   update(dt, w) {
     if (!game) return;
+    if (game.online) { if (w.pendingRespawn) endOnline(w, { quit: true, extern: game.online === 'gast' }); else if (game.online === 'host') updateOnlineHost(w, dt); else if (game.demo) demoTik(w, dt); return; }
     if (w.pendingRespawn) { end(w, { quit: true }); return; }
     updateRide(w, dt);
   },

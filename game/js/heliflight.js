@@ -539,7 +539,9 @@ export function updateHelis(dt, w) {
   const pv = hoofdspeler(w).inVehicle;
   for (const v of w.vehicles) {
     if (!v.isHeli) continue;
-    if (v !== pv || v.wrecked) {
+    // een gast die vliegt (coopbestuur.js, #1586) houdt zijn heli in de lucht: zijn proxy draait flyHeli, hier valt er dan niets
+    const gastVliegt = Number.isInteger(v.coopBestuurder) && !!v.driver;
+    if ((v !== pv && !gastVliegt) || v.wrecked) {
       // nobody flying it: the rotor runs down, a wreck or a heli left in the air comes down
       v.rotor = Math.max(0, (v.rotor || 0) - dt / SPOOL_DOWN);
       if (!v.sinking) {
