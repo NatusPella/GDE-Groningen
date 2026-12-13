@@ -107,7 +107,8 @@ function buildLeg(nummer, deel, routes, stopMap, { splitsing = false, deelIdx = 
   }
   if (!best) return null;
   const railLine = routes[best.ri], map = stopMap[best.ri];
-  const halten = best.gedekt.map((r) => ({ st: r.st, code: r.code, s: map.get(r.st).s, idx: map.get(r.st).i, offmap: map.get(r.st).offmap, aan: r.aan, weg: r.weg, spoor: r.spoor, soort: r.soort, dest: r.dest }));
+  // s binnen de lijn: de eindhalte Eemshaven lag 2 m voorbij het spoor, dan was legState null en stond er geen trein bij de eerste vertrektijd (#1085)
+  const halten = best.gedekt.map((r) => ({ st: r.st, code: r.code, s: Math.max(0, Math.min(railLine.len, map.get(r.st).s)), idx: map.get(r.st).i, offmap: map.get(r.st).offmap, aan: r.aan, weg: r.weg, spoor: r.spoor, soort: r.soort, dest: r.dest }));
   // een leg begint als de rit er begint (soort 2) of als hij de tweede helft van een rit over de knoop is; hij eindigt als de rit er eindigt (soort 1) of als hij de eerste helft is
   halten[0].aan = Math.min(halten[0].aan, halten[0].weg);
   return {
