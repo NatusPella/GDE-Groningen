@@ -3,7 +3,7 @@
 // De regels (morsen bij hard remmen en scherpe bochten) staan in bijbaanregels.js (fietsbezorger); dit bestand leest de stand van de ronde en verzint niets.
 import { missieFeedbackModel, maatStaat } from './missiefeedback.js';
 
-export const SOEP_ID = 'soep';
+const SOEP_ID = 'soep';
 
 // s: de stand van de ronde ({ drops, done, spill, maxSpill }); knoeiNu: er is net gemorst (een paar tellen lang, vanuit de knoei-gebeurtenis)
 export function soepHudModel(s, { knoeiNu = false } = {}) {
@@ -12,7 +12,7 @@ export function soepHudModel(s, { knoeiNu = false } = {}) {
   const staat = maatStaat(fractie);
   let nu;
   if (knoeiNu) nu = 'Gemorst! Rem zachter en neem bochten rustiger';
-  else if (staat === 'laag') nu = 'De pan is bijna leeg: nu écht rustig rijden';
+  else if (staat === 'laag') nu = 'De pan is bijna leeg: nu extra rustig rijden';
   else if (staat === 'let-op') nu = 'Er is soep gemorst: rustig aan, dan blijft de fooi';
   else nu = s.spill < 0.3 ? 'Mooi rustig: de fooi blijft intact' : 'Rustig remmen en bochten ruim nemen';
   return missieFeedbackModel({
