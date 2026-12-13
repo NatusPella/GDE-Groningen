@@ -4,6 +4,8 @@
 // (Ctrl+Shift+G, gpudiag.js). De console krijgt de eerste fout en daarna elke 600e, niet elk beeld (60 per seconde met een stack is zelf een last).
 // Zuiver en zonder DOM; scripts/framesafe_test.mjs bewaakt het.
 
+import { devWarn } from './devwarn.js';
+
 // escalate: { after, fn(naam, aantal) }: valt hetzelfde systeem `after` beelden achter elkaar uit, dan roept de guard fn één keer aan
 // (P28, B5): een systeem dat elk beeld faalt wordt anders alleen geteld, en updateMissions of updateStory die elk beeld gooien betekenen
 // een missie die nooit verder komt met één kaart in beeld.
@@ -30,7 +32,7 @@ export function createFrameGuard({ onFirst = null, log = null, every = 600, keep
       e.n++;
       if (escalate && !quiet) {
         e.streak = (e.streak || 0) + 1;
-        if (e.streak >= escalate.after && !e.escalated) { e.escalated = true; try { escalate.fn(name, e.streak); } catch (e2) { /* de escalatie mag niet zelf falen */ } }
+        if (e.streak >= escalate.after && !e.escalated) { e.escalated = true; try { escalate.fn(name, e.streak); } catch (e2) { devWarn('framesafe', e2); /* de escalatie mag niet zelf falen */ } }
       }
       e.last = String((err && err.message) || err).slice(0, 160);
       if (e.first) { e.first = false; if (onFirst && !quiet) { try { onFirst(err, name); } catch (e2) { /* het melden mag niet zelf falen */ } } }

@@ -110,6 +110,7 @@ import { toonRecapNu } from './recapcardrun.js';
 import { isTechInfoOpen } from './gpudiag.js';
 import { woordenVan, past } from './zoektekst.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { devWarn } from './devwarn.js';
 // Running inside the desktop app (desktop/preload.js): window mode + quit.
 const DESKTOP = typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? window.gdeDesktop : null;
 
@@ -1372,7 +1373,7 @@ export function initPauseMenu(w) {
   window.addEventListener('keydown', onKey, true);
   // ?stil marks an automated test session, whose tab is often hidden
   if (!FLAGS.stil) {
-    window.addEventListener('instellingen-niet-bewaard', (e) => { try { status(String((e && e.detail) || '')); } catch (err) { /* menu nog niet gebouwd */ } });
+    window.addEventListener('instellingen-niet-bewaard', (e) => { try { status(String((e && e.detail) || '')); } catch (err) { devWarn('pausemenu', err); /* menu nog niet gebouwd */ } });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && started() && !isShopOpen() && !isSaveSlotsOpen() && !isPhotoMode() && !document.getElementById('load-screen')) setOpen(true, HOME);
     });

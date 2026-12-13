@@ -1,6 +1,7 @@
 import { normalizeKeyBinds, normalizePadBinds } from './controls.js';
 import { migrateSettings, SETTINGS_VERSION } from './savemigrate.js';
 import { VIEW_DISTANCES } from './viewdist.js';
+import { devWarn } from './devwarn.js';
 import { KEYS } from './storagekeys.js';
 import { WORLD_COLOR_MODES } from './worldcolormode.js';
 import { CUTS as FOOTBALL_CUTS, DEFAULT_CUTS as FOOTBALL_CUTS_DEFAULT } from './footballcam.js';
@@ -391,7 +392,7 @@ function writeSettingsNow() {
     if (!schrijfFoutGemeld) {
       schrijfFoutGemeld = true; console.warn("Instellingen: bewaren mislukt (" + ((e && e.name) || "fout") + ")");
       // P28: ook de speler hoort het (het pauzemenu toont de regel): na een herstart waren de instellingen anders stil weg
-      try { if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('instellingen-niet-bewaard', { detail: INSTELLINGEN_NIET_BEWAARD })); } catch (e2) { /* geen melding mogelijk */ }
+      try { if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('instellingen-niet-bewaard', { detail: INSTELLINGEN_NIET_BEWAARD })); } catch (e2) { devWarn('settings', e2); /* geen melding mogelijk */ }
     }
   }
 }
