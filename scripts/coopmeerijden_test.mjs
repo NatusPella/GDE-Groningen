@@ -10,6 +10,7 @@
 // De fout die eraan voorafging: een gast die uitstapt terwijl de gastheer intussen wegvalt, mag niet gooien.
 //   node scripts/coopmeerijden_test.mjs
 import './node3d.mjs'; // player.js/vehicle.js komen via three binnen
+import { KRAAK_S } from '../game/js/autoslot.js';
 
 // De repo-regel: een test schrijft nooit naar de echte save, instellingen of prestaties. Alles wat naar die sleutels wil,
 // blijft in dit geheugen en telt als fout (onderaan gecontroleerd).
@@ -113,6 +114,8 @@ function sessie({ kaart = platteKaart(), net = {} } = {}) {
     try { r = updateGastLokaal(gw, 1 / 60); } finally { gw.toetsen.delete(toets); }
     return r;
   };
+  // Een geparkeerde auto zit op slot (autoslot.js): eerst morrelen (E), na KRAAK_S gaat hij met een tweede E open.
+  s.instap = () => { s.druk('e'); s.step(KRAAK_S + 0.2); return s.druk('e'); };
   s.verbind = () => { for (let k = 0; k < 240 && !(gw.coopNet && gw.coopNet.session.slot === 1); k++) s.step(1 / 60); };
   s.figuur = () => hw.coopFigures[1];
   s.rijders = () => hw.coopRijders || {};
@@ -162,7 +165,7 @@ t('een gast stapt in bij de gastheer, rijdt een paar frames en stapt naast de de
   eindig(s, 'voor het instappen');
 
   // instappen: E op het scherm van de gast, uitgevoerd door de gastheer
-  assert.doesNotThrow(() => s.druk('e'), 'instappen mag niet gooien');
+  assert.doesNotThrow(() => s.instap(), 'instappen mag niet gooien');
   s.step(0.5);
   const r = s.rijders()[1];
   assert.ok(r, 'de gastheer houdt een rijdersregel bij voor de gast');
@@ -255,7 +258,7 @@ t('de gastheer valt weg terwijl de gast uitstapt: geen exception, geen halve toe
   v.parked = true;
   s.hw.vehicles.push(v);
   s.step(0.3);
-  s.druk('e');
+  s.instap();
   s.step(0.5);
   assert.ok(s.rijders()[1], 'de gast zit in de auto');
   eindig(s, 'voor het wegvallen');
@@ -284,7 +287,7 @@ t('de gast komt terug, stapt weer in, en de gastheer stopt het spel: geen except
   v.parked = true;
   s.hw.vehicles.push(v);
   s.step(0.3);
-  s.druk('e');
+  s.instap();
   s.step(0.4);
   assert.ok(s.rijders()[1]);
   // kabel eruit en terug: de gast komt met hetzelfde token terug op zijn plek
@@ -296,7 +299,7 @@ t('de gast komt terug, stapt weer in, en de gastheer stopt het spel: geen except
   assert.equal(s.gw.coopNet.session.status, 'ok', 'de gast is terug');
   eindig(s, 'na het terugkomen');
   // weer instappen (E) en dan stopt de gastheer met het spel terwijl de gast rijdt
-  assert.doesNotThrow(() => s.druk('e'), 'weer instappen');
+  assert.doesNotThrow(() => s.instap(), 'weer instappen');
   s.step(0.5);
   assert.ok(s.rijders()[1], 'de gast rijdt weer');
   assert.doesNotThrow(() => N.stopCoopNet(s.hw), 'de gastheer stopt het spel');
@@ -318,7 +321,7 @@ t('een rijdersregel zonder voertuig (de oude crash) ruimt zichzelf op zonder te 
   v.parked = true;
   s.hw.vehicles.push(v);
   s.step(0.3);
-  s.druk('e');
+  s.instap();
   s.step(0.4);
   const r = s.rijders()[1];
   assert.ok(r);
