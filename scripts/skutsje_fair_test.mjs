@@ -88,7 +88,7 @@ ok(spoken[0].x === 0 && spoken[1].x === 0.5 && spoken[0].y === 0 && spoken[1].y 
 const src = fs.readFileSync(new URL('../game/js/pg_skutsje.js', import.meta.url), 'utf8');
 ok(/jv\.ghost = true/.test(src), 'Jelle\'s skûtsje is een spookschip');
 ok(/bridgeWaits\(voor\.b\.state, voor\.w\)/.test(src), 'Jelle wacht bij een dichte brug');
-ok(/requestOpening\(voor\.b, boat\)/.test(src), 'de speler vraagt de brug op tijd open');
+ok(/vraagBrug\(w, voor\.b, boat\)/.test(src) && /return requestOpening\(b, boot\)/.test(src), 'de speler vraagt de brug op tijd open (een gast via de host, golf2 p22b)');
 
 console.log(`${n - fails}/${n} skutsje_fair`);
 process.exit(fails ? 1 : 0);
