@@ -16,6 +16,8 @@ import { pickupPlan } from './roadragerules.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
 import { isShopOpen } from './shopui.js';
+import { groepAkkoord } from './coopgroep.js';
+import { ballonBranderEvent } from './multiplayerballon.js';
 import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets, keuzePaneel } from './coopgast.js';
 import { gastWapenTik } from './coopwapen.js';
 import { openerNaam } from './coopplayers.js';
@@ -121,6 +123,11 @@ export function updateGastLokaal(world, dt = 1 / 60) {
     const omgekeerd = getSettings().invertY ? -1 : 1; // dezelfde richting als bij de gastheer (scene3d.js)
     gastKijkHoogte(world, input.mouse.dy, getSettings().mouseSensitivity * scoped * omgekeerd); // omhoog en omlaag kijken (#434)
   }
+  if (world.coopGastBallon && n0 && n0.role === 'client' && n0.session && n0.session.sendEvent) { // #1565: de brander van de mand: Spatie omhoog, Shift omlaag, elke 0,2 s ververst zolang je drukt
+    const brand = !!input.isDown(' '), klep = !!input.isDown('shift');
+    if ((brand || klep) && (world.time || 0) - (world.coopBranderT || -9) > 0.2) { world.coopBranderT = world.time || 0; try { n0.session.sendEvent(ballonBranderEvent(brand, klep)); } catch (e) { /* de verbinding is er even niet */ } }
+  }
+  if (input.wasPressed('o') && world.coopCutBezig != null) { input.consume('o'); if (!groepAkkoord(world, 'overslaan', null, () => {}, null)) world.addMessage('Het voorstel is niet verstuurd. Je kunt het filmpje voor jezelf overslaan met Spatie vasthouden.', 4); } // #1565: een filmpje voor iedereen overslaan stel je voor, het is geen recht van wie het spel opende
   if (input.wasPressed('o') && world.coopHostMissie && world.coopHostMissie.actief) world.addMessage(`${openerNaam(world.coopRoster, true)} bepaalt of de verhaalstap wordt overgeslagen.`, 3); // een verhaalstap overslaan kan alleen wie het spel opende (#434)
   if (input.wasPressed('o') && world.coopInVoertuig && !(world.coopHostMissie && world.coopHostMissie.actief)) { input.consume('o'); gastBus(world, 'deur'); } // de deuren van de bus: alleen het hulpje of de chauffeur (coopbus.js, #444)
   const inTrein = !!(world.coopTrein && world.coopTrein.aan); // je rijdt mee in de trein van de gastheer (#492)

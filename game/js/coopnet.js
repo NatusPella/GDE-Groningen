@@ -72,7 +72,7 @@ import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
 import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen } from './coopbestuur.js';
-import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
+import { ballonFiguur, ballonBrander } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
 import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg, bezorgIntrek, bezorgIntrekHost } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
@@ -1075,6 +1075,7 @@ export function stemActieHost(world, v) {
     if (v.soort === 'slapen' || v.soort === 'reizen') { world.clock = v.uur != null ? v.uur : 7.5; }
     else if (v.soort === 'onderduiken') { world.clock = (((world.clock + (v.uren != null ? v.uren : 6)) % 24) + 24) % 24; }
     else if (v.soort === 'cheats') world.coopCheatsOk = true;
+    else if (v.soort === 'overslaan') import('./cinematics.js').then((c) => { if (c.isCinematicActive()) c.skipCinematic(); }).catch(() => {}); // #1565: het filmpje stopt voor iedereen, na akkoord
     else if (v.soort === 'stoppen') stopCoopNet(world);
     else if (v.soort === 'laden' && world.coopNet) world.coopNet.stopOver = 1.5; // de uitslag gaat eerst naar de gasten; de voorsteller laadt daarna zelf zijn spel
   };
@@ -1682,6 +1683,7 @@ export function handleEvent(world, body, van = 0) {
     case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
     case 'reis': return !!n && n.role === 'host' && van >= 1 && reisHost(world, van, body).ok; // een gast reist via de kaart: de host zet zijn lichaam op de landingsplek (G4, multiplayerreis.js)
     case 'reisok': return !!n && n.role === 'client' && (reisOk(world, body), true); // de host zette je neer: nu betaal je de rit
+    case 'ballonbrander': return !!n && n.role === 'host' && van >= 1 && ballonBrander(world, van, body); // een gast bedient de brander van de mand (#1565)
     case 'bezorgweg': return !!n && n.role === 'host' && van >= 1 && bezorgIntrekHost(world, van, body.id, (s) => bestuurLos(world, s)); // een gast verkocht zijn voertuig (#1560)
     case 'bezorg': return !!n && n.role === 'host' && van >= 1 && bezorgHost(world, van, body); // een gast brengt zijn eigen voertuig mee (#449)
     case 'startverzoek': { // #642: een gast wil de wachtkamer starten (alleen de host luistert)

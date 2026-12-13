@@ -87,7 +87,7 @@ t('bewaren: wat de gast zelf kocht komt in zijn eigen save, de rest blijft; zond
   assert.equal(applyGuestChanges(data, { money: -5 }, 0).money, 0, 'geld nooit negatief'); assert.equal(applyGuestChanges(null, mine, 0), null);
 });
 
-t('een gast begint zijn opdracht niet vanuit de telefoon of het menu (#452)', () => {
+t('een gast kiest zijn opdracht aan de telefoon of in het menu en begint hem bij het startpunt (#452, #1565)', () => {
   assert.equal(G.missieMagVanuitMenu(null), true);
   assert.equal(G.missieMagVanuitMenu({}), true);
   assert.equal(G.missieMagVanuitMenu({ coopRole: 'host' }), true);
@@ -95,8 +95,8 @@ t('een gast begint zijn opdracht niet vanuit de telefoon of het menu (#452)', ()
   assert.match(G.MISSIE_VIA_STARTPUNT, /startpunt/);
   assert.doesNotMatch(G.MISSIE_VIA_STARTPUNT, /gastheer|host/i);
   const bron = (p) => fs.readFileSync(new URL('../game/js/' + p, import.meta.url), 'utf8');
-  assert.match(bron('todo.js'), /!missieMagVanuitMenu\(world\)[\s\S]{0,140}MISSIE_VIA_STARTPUNT/, 'het menu (Te doen) blokkeert');
-  assert.match(bron('phone.js'), /missieMagVanuitMenu\(w\)[\s\S]{0,400}Wijs het startpunt/, 'de telefoon (Berend) verwijst naar het startpunt');
+  assert.match(bron('todo.js'), /gastNa = missieMagVanuitMenu\(world\)[\s\S]{0,160}MISSIE_VIA_STARTPUNT/, 'het menu (Te doen) zet het doel en zegt dat beginnen bij het startpunt is (#1565)');
+  assert.doesNotMatch(bron('phone.js'), /Wijs het startpunt/, 'de telefoon (Berend) biedt een gast dezelfde klus aan als ieder ander (#1565)');
   assert.match(G.GAST_REGELS.find((r) => r.actie === 'missies').regel, /startpunt en druk daar op E/, 'de regel zegt hetzelfde');
 });
 

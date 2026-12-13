@@ -38,7 +38,7 @@ const MELDING = {
   vol: 'De mand zit vol.',
   uitLucht: 'Uitstappen kan pas als de ballon op de grond staat.',
   geenPiloot: 'Een gast stapt alleen in als iemand de brander bedient.',
-  gastPiloot: 'In een ballon zit je als gast mee; de brander bedient wie het spel opende.',
+  gastPiloot: 'In een ballon zit je mee en bedien je de brander met Spatie (omhoog) en Shift (omlaag), net als de piloot.',
 };
 export const BALLON_MELDING = MELDING;
 

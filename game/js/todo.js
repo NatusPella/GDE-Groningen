@@ -789,12 +789,9 @@ export function playMission(world, i, after = null) {
   const list = getMissionList();
   const m = list[i];
   if (!m) return false;
-  // Samen spelen: een gast start de opdracht niet op zijn eigen scherm (dat is een dunne client); hij vraagt
-  // hem bij het startpunt met E (#452). Zo begint de telefoon of het menu geen opdracht die de wereld niet kent.
-  if (!missieMagVanuitMenu(world)) {
-    world.addMessage(MISSIE_VIA_STARTPUNT, 4);
-    return false;
-  }
+  // Samen spelen (#1565): ook een gast kiest zijn opdracht via de telefoon of het menu, precies zoals wie het spel opende: dat zet alleen het doel
+  // en de route (hier begint niets). Beginnen doet hij bij het startpunt met E (coopglue.js missieGastE); daar zegt de melding het erbij.
+  const gastNa = missieMagVanuitMenu(world) ? null : () => world.addMessage(MISSIE_VIA_STARTPUNT, 4);
   if (isMissionActive()) {
     world.addMessage(activeMissionIndex() === i ? 'Deze missie loopt al' : 'Maak eerst je huidige missie af', 3);
     return false;
@@ -806,12 +803,14 @@ export function playMission(world, i, after = null) {
     clearGoal({ quiet: true });
     world.addMessage(`Route naar ${m.label}`, 3, { kind: 'missie', key: 'goal' });
     if (after) after();
+    if (gastNa) gastNa();
     return true;
   }
   const go = () => {
     trackMission(world, i);
     world.addMessage(m.done ? `Klus: ${m.label} (${'€' + m.klusloon})` : `Doel: ${m.label}`, 3, { kind: 'missie', key: 'goal' });
     if (after) after();
+    if (gastNa) gastNa();
   };
   const ahead = storyMissionAhead(i);
   if (ahead) confirmPlayAhead(world, ahead, go);

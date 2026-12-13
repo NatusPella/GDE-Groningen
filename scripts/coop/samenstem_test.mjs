@@ -108,7 +108,7 @@ t('de opener doet een voorstel op dezelfde manier als een gast: de anderen stemm
 });
 t('achterwaarts compatibel: een nieuwe soort gaat als oude soort over de draad, een oude client leest hem en een nieuwe client leest het echte woord', () => {
   const OUD = ['slapen', 'onderduiken', 'stoppen', 'keuze', 'moeilijkheid']; // wat een oude client accepteert
-  for (const soort of ['laden', 'cheats', 'reizen']) {
+  for (const soort of ['laden', 'cheats', 'reizen', 'overslaan']) {
     const ev = G.stemEvent({ id: 1, soort, tekst: 'Iris wil iets.', rest: 10 });
     assert.ok(OUD.includes(ev.soort), `${soort} gaat als ${ev.soort} over de draad`);
     assert.equal(typeof ev.tekst, 'string');
@@ -118,6 +118,19 @@ t('achterwaarts compatibel: een nieuwe soort gaat als oude soort over de draad, 
   const gewoon = G.stemEvent({ id: 2, soort: 'slapen', tekst: 'x', rest: 10 });
   assert.equal(gewoon.wat, undefined, 'een oude soort heeft geen extra veld');
   assert.equal(G.leesStemEvent({ k: 'stem', id: 3, soort: 'moeilijkheid', wat: 'slapen', tekst: 't' }).soort, 'moeilijkheid', 'een wat dat niet bij de draadsoort hoort wordt genegeerd');
+});
+t('een filmpje overslaan voor iedereen is een voorstel van elke speler (#1565): de gast stelt voor, de host stemt mee, bij nee loopt het door', () => {
+  const s = sessie(1); s.step(1);
+  assert.equal(G.groepAkkoord(s.gs[0].gw, 'overslaan', null, () => {}), true);
+  s.step(0.3);
+  assert.ok(s.hw.coopNet.stem && s.hw.coopNet.stem.st.soort === 'overslaan', 'de host legt het voor');
+  assert.match(s.hw.coopStem.tekst, /filmpje overslaan/);
+  N.hostStem(s.hw, false); s.step(0.6);
+  assert.equal(s.hw.coopNet.stem, null, 'de stemming is klaar');
+  assert.match(s.gs[0].gw.messages.join(' | '), /filmpje loopt door/, 'bij nee hoort de voorsteller dat het doorloopt');
+  // en de host stelt zelf voor: de gast stemt
+  G.groepAkkoord(s.hw, 'overslaan', null, () => {}); s.step(0.3);
+  assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de vraag van de host');
 });
 t('het stemverzoek en het afwezig-antwoord worden gecontroleerd bij ontvangst', () => {
   assert.equal(G.leesStemVerzoek({ k: 'stemverzoek', soort: 'hacken' }), null);

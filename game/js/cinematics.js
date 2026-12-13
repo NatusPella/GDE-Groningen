@@ -663,12 +663,16 @@ function clearCinematicUi() {
   }
 }
 
+// #1565: met meer spelers is overslaan een voorstel aan de groep (geen hostrecht): coopnet/main zet hier de haak; true = er loopt een stemming en het filmpje loopt door.
+let skipVoteHook = null;
+export const setSkipVoteHook = (fn) => { skipVoteHook = typeof fn === 'function' ? fn : null; };
+
 function updateSkipHold() {
   const k = 0;
   // a fresh press (keydown handler) skips the scene it was pressed in, once. A press in the first 0.5 s waits for 0.5 s instead of
   // vanishing (09-12: a tap at the start of a scene, while its first frames still load, did nothing); another scene drops it
   if (skipHoldSince != null) {
-    if (active && active === skipFor && active.skippable && active.t > 0.5) { skipHoldSince = null; skipFor = null; finish(true); }
+    if (active && active === skipFor && active.skippable && active.t > 0.5) { skipHoldSince = null; skipFor = null; let stem = false; try { stem = !!(skipVoteHook && skipVoteHook(active)); } catch (e) { stem = false; } if (!stem) finish(true); }
     else if (!active || active !== skipFor || !active.skippable) { skipHoldSince = null; skipFor = null; }
   }
   const shown = Math.round(k * 100);

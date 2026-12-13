@@ -17,7 +17,7 @@ import { isInWater } from './util.js';
 import * as VB from './vehicle_balloon.js';
 import { driftHeading, BALLOON_MODEL } from './balloonflight.js';
 import { nearestClearSpot } from './missionplace.js';
-import { gastBallonPrompt } from './multiplayerballon.js'; // G19: een gast ziet de manden van de gastheer
+import { gastBallonPrompt, metGastInvoer } from './multiplayerballon.js'; // G19: een gast ziet de manden van de gastheer
 
 import { devWarn } from './devwarn.js';
 export const SPAWN_R = 450;      // m: een mand verschijnt als de speler zo dichtbij komt
@@ -266,7 +266,7 @@ export function updateBalloonRide(dt, w) {
   if (!r) return;
   const c = r.craft;
   r.t += dt;
-  const input = c.driver ? kijkInput(w) : { burn: false, vent: false };
+  const input = c.driver ? metGastInvoer(w, c, kijkInput(w)) : { burn: false, vent: false }; // #1565: ook een gast in de mand bedient de brander
   const ev = stepCraft(w, c, dt, input);
   handleEvents(w, c, ev);
   syncBodies(w, c);

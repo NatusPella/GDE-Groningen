@@ -8,12 +8,12 @@
 // - Stemming: een tijdsprong vraagt akkoord van alle andere spelers (J of N, STEM_SEC seconden, geen antwoord is nee). Wie alleen is, beslist zelf.
 
 export const STEM_SEC = 20; // 20 s (kwaliteitsronde 0.70): met vier spelers haalde een voorstel het in 10 s zelden
-export const STEM_SOORTEN = ['slapen', 'onderduiken', 'stoppen', 'keuze', 'moeilijkheid', 'laden', 'cheats', 'reizen'];
+export const STEM_SOORTEN = ['slapen', 'onderduiken', 'stoppen', 'keuze', 'moeilijkheid', 'laden', 'cheats', 'reizen', 'overslaan'];
 // Wat elke speler kan voorstellen (24-11, besluit coördinator): geen hostrecht. Een gast stuurt een `stemverzoek`, de host legt het de groep voor.
-export const VOORSTEL_SOORTEN = ['slapen', 'onderduiken', 'reizen', 'laden', 'cheats', 'stoppen'];
+export const VOORSTEL_SOORTEN = ['slapen', 'onderduiken', 'reizen', 'laden', 'cheats', 'stoppen', 'overslaan'];
 // Achterwaarts compatibel: een oude client kent de nieuwe soorten niet en negeert dan het hele bericht. Daarom gaat een nieuwe soort over de draad
 // als een oude soort (de tekst staat er toch bij) met het echte woord in `wat`; een nieuwe client leest `wat`. Het protocol en CODEC_VERSION blijven gelijk.
-export const OUDE_SOORT = { laden: 'stoppen', cheats: 'moeilijkheid', reizen: 'slapen' };
+export const OUDE_SOORT = { laden: 'stoppen', cheats: 'moeilijkheid', reizen: 'slapen', overslaan: 'moeilijkheid' };
 
 // ---- wie speelt er mee
 // Host: minstens een verbonden gast. Gast: altijd (hij zit in iemands sessie). Zonder sessie: nee.
@@ -93,6 +93,7 @@ export const STEM_TEKST = {
   laden: (naam) => `${naam} wil een ander spel laden. De sessie stopt dan voor iedereen.`,
   cheats: (naam) => `${naam} wil cheats aanzetten voor deze sessie. Iedereen moet ja zeggen.`,
   reizen: (naam) => `${naam} wil reizen. De tijd springt dan voor iedereen vooruit.`,
+  overslaan: (naam) => `${naam} wil het filmpje overslaan, voor iedereen.`, // #1565: overslaan is een groepsvoorstel, geen hostrecht
 };
 export const stemVraagTekst = (tekst) => `${tekst} Akkoord? J = ja, N = nee (geen antwoord is nee).`;
 export const STEM_HOST = {
@@ -107,6 +108,7 @@ export const STEM_HOST = {
 export const stemUitslagTekst = (ok, reden = '', soort = '') => {
   if (soort === 'stoppen') return ok ? 'Iedereen is akkoord: het spel stopt.' : (reden === 'geen antwoord' ? 'Niet iedereen antwoordde; het spel gaat door.' : 'Niet iedereen is akkoord; het spel gaat door.');
   if (soort === 'laden') return ok ? 'Iedereen is akkoord: de sessie stopt zodat er een ander spel geladen kan worden.' : 'Niet iedereen is akkoord; er wordt niets geladen.';
+  if (soort === 'overslaan') return ok ? 'Iedereen is akkoord: het filmpje wordt overgeslagen.' : 'Niet iedereen is akkoord; het filmpje loopt door. Je kunt het voor jezelf overslaan door Spatie vast te houden.';
   if (soort === 'cheats') return ok ? 'Iedereen is akkoord: cheats staan aan voor deze sessie.' : 'Niet iedereen is akkoord; cheats blijven uit.';
   if (soort === 'moeilijkheid') return ok ? 'De groep is akkoord: de moeilijkheid van de wereld is aangepast.' : (reden === 'geen antwoord' ? 'Er kwam te weinig antwoord; de moeilijkheid van de wereld blijft zoals hij was.' : 'De groep is het niet eens; de moeilijkheid van de wereld blijft zoals hij was.');
   return ok ? STEM_HOST.ja : reden === 'geen antwoord' ? STEM_HOST.geenAntwoord : STEM_HOST.nee;

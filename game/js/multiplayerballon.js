@@ -44,6 +44,25 @@ function zetNaastMand(world, l, c) {
   l.inVeh = null; l.coopVoertuig = false; l.stoel = undefined; l.vx = 0; l.vy = 0; l.z = 0;
 }
 
+// #1565: de brander is van iedereen in de mand. Een gast aan boord stuurt zijn Spatie (burn) en Shift (vent) als { k: 'ballonbrander' }; de host
+// telt ze erbij op bij die van de piloot (balloonride.js updateBalloonRide). Een invoer die niet ververst wordt, verloopt na BRANDER_S.
+export const BRANDER_S = 0.45;
+export const ballonBranderEvent = (burn, vent) => ({ k: 'ballonbrander', burn: !!burn, vent: !!vent });
+export function ballonBrander(world, slot, body) {
+  if (!world || !(slot >= 1) || !body || body.k !== 'ballonbrander') return false;
+  const c = ballonVan(world, slot);
+  if (!c || c.onGround) return false;
+  (c.gastInvoer || (c.gastInvoer = {}))[slot] = { burn: body.burn === true, vent: body.vent === true, tot: (Number(world.time) || 0) + BRANDER_S };
+  return true;
+}
+// De invoer van alle gasten in deze mand die nog vers is, bij die van de piloot opgeteld.
+export function metGastInvoer(world, c, invoer) {
+  const nu = Number(world && world.time) || 0;
+  let burn = !!(invoer && invoer.burn), vent = !!(invoer && invoer.vent);
+  for (const g of Object.values((c && c.gastInvoer) || {})) if (g && g.tot > nu) { burn = burn || g.burn; vent = vent || g.vent; }
+  return { burn, vent };
+}
+
 // De E van een gast bij een mand (host). l is zijn lichaam (een figuur, #502), meld(tekst) een melding aan hem.
 // Geeft { gedaan: true } als de E hier hoorde (in, uit of een reden), anders { gedaan: false }.
 export function ballonGebruik(world, slot, l, meld = () => {}) {

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import * as VB from '../game/js/vehicle_balloon.js';
 import { bestuurGebruik, bestuurLos } from '../game/js/coopbestuur.js';
 import { stepFigures, spelerRecord } from '../game/js/coopnet.js';
-import { ballonVan, ballonFiguur, verzamelBallonnen, codeerBallonnen, leesBallonnen, gastBallonnenTik, gastBallonPrompt, BALLON_GAST_TEKST, MAX_BALLONNEN, BALLON_BYTES } from '../game/js/multiplayerballon.js';
+import { ballonVan, ballonFiguur, verzamelBallonnen, codeerBallonnen, leesBallonnen, gastBallonnenTik, gastBallonPrompt, ballonBrander, ballonBranderEvent, metGastInvoer, BALLON_GAST_TEKST, MAX_BALLONNEN, BALLON_BYTES } from '../game/js/multiplayerballon.js';
 import { verzamelExtra, codeerExtra, leesExtra, pasExtraToe, nieuwGeheugen, nieuweStand, standBallonnen, MISC_BALLON } from '../game/js/coopextra.js';
 import { meerijCamVoertuig } from '../game/js/multiplayermeerijcam.js';
 
@@ -179,6 +179,21 @@ t('bedrading: coopbestuur, stepFigures, coopextra3d, de prompt en het 3D-zitten'
   assert.match(lees('coopextra3d.js'), /gastBallonnenTik\(world, /);
   assert.match(lees('balloonride.js'), /coopRole === 'client'\) return gastBallonPrompt\(/);
   assert.match(lees('coopfigures3d.js'), /!f\.inVeh\.isBalloon/, 'een gast in de mand zit niet op een stoel van een auto met hetzelfde id');
+});
+
+t('de brander is van iedereen in de mand (#1565): een gast aan boord stuurt Spatie en Shift, de host telt ze erbij en ze verlopen', () => {
+  const { w, c } = wereld();
+  VB.stapIn(c, { x: 501, y: -300, slot: 0 }, w);
+  bestuurGebruik(w, 1); later(w);
+  assert.equal(ballonBrander(w, 1, ballonBranderEvent(true, false)), false, 'op de grond doet de brander niets');
+  c.onGround = false;
+  assert.equal(ballonBrander(w, 1, ballonBranderEvent(true, false)), true, 'in de lucht neemt de host het aan');
+  assert.deepEqual(metGastInvoer(w, c, { burn: false, vent: false }), { burn: true, vent: false });
+  assert.deepEqual(metGastInvoer(w, c, { burn: false, vent: true }), { burn: true, vent: true }, 'de piloot en de gast tellen op');
+  w.time += 1;
+  assert.deepEqual(metGastInvoer(w, c, { burn: false, vent: false }), { burn: false, vent: false }, 'zonder verversing valt de brander uit');
+  assert.equal(ballonBrander(w, 2, ballonBranderEvent(true, false)), false, 'wie niet aan boord is, stuurt niets');
+  assert.match(fs.readFileSync(new URL('../game/js/balloonride.js', import.meta.url), 'utf8'), /metGastInvoer\(w, c, kijkInput\(w\)\)/, 'de host gebruikt het');
 });
 
 console.log(`multiplayerballon_test: ${n} groepen ok`);

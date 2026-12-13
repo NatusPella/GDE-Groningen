@@ -274,7 +274,8 @@ import { BOERDERIJ_WERELD_KIND } from './boerderijwereld.js';
 import { probe } from './hitchprobe.js';
 import { hitchlog } from './hitchlog.js';
 import { initSafety, updateSafety } from './safety.js';
-import { updateCinematics, isCinematicActive, sinceCinematic, setCinematicLinks } from './cinematics.js';
+import { groepAkkoord, meerSpelers, isGast } from './coopgroep.js';
+import { updateCinematics, isCinematicActive, sinceCinematic, setCinematicLinks, setSkipVoteHook } from './cinematics.js';
 import { getGrenzen } from './gebiedenbronnen.js';
 import { initFlavour, updateFlavour } from './flavour.js';
 import { updateAtc } from './atc.js';
@@ -1201,6 +1202,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   setNieuwsBronnen({ bridges: getMovableBridges });
   setAudioCamera(getCamera);
   setRouteLinks({ getActiveRoute, getRouteAhead, getUserWaypoint: () => getGoalBeacon(world) }); // het 3D-baken wijst naar de deur en binnen naar de balie (interior_counter_goal.js)
+  // #1565: een filmpje overslaan met meer spelers is een voorstel aan de groep (J of N, 20 s), ook voor wie het spel opende; een gast slaat zijn eigen weergave over (Spatie vasthouden)
+  setSkipVoteHook(() => { if (!meerSpelers(world) || isGast(world)) return false; groepAkkoord(world, 'overslaan', null, () => {}, null); return true; });
   setCinematicLinks({ getFollowPose, prewarmStreamAt, getGrenzen, prewarmPending, streamPending, readyCounts });
   // #1052: een lopende missie, bijbaan, wedstrijd of minigame heeft zijn plaatsingsvensters nu nodig (placementurgency.js)
   installActivityProbe(() => playerBusy(world, ['sideJob', 'challenge', 'race', 'padel', 'activityGame', 'heliRun', 'missionPhase', 'mission', 'activity', 'activeRace']).busy);

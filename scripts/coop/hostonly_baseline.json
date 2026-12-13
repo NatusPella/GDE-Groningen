@@ -33,7 +33,6 @@
   "regel/voertuig-kopen": "deels",
   "stap/blast": "deels",
   "stap/train": "nee",
-  "voertuig/ballon": "deels",
   "voertuig/politie": "deels",
   "voertuig/trein": "deels"
  },
@@ -170,7 +169,7 @@
   },
   "coopgast.js": {
    "rol": 1,
-   "zin": 2,
+   "zin": 1,
    "host": 0
   },
   "coopgastlokaal.js": {
