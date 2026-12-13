@@ -1853,7 +1853,8 @@
     "samenplan",
     "samenspelen",
     "multiplayerlaunchtiming",
-    "coopgastneer"
+    "coopgastneer",
+    "coopzwem"
    ],
    "eigenaar": "gesynct",
    "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen.",
@@ -1867,7 +1868,8 @@
     "scripts/net_protocol_test.mjs",
     "scripts/net_rejoin_test.mjs",
     "scripts/samen_sweep_test.mjs",
-    "scripts/coop/gastneer_test.mjs"
+    "scripts/coop/gastneer_test.mjs",
+    "scripts/coop/duik_gast_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
