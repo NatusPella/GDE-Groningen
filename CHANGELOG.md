@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, kermis (#1581): de botsauto's zijn er nu voor iedereen. Elke speler start het ritje zelf met E bij de kassa (ook een gast), de anderen krijgen "Meedoen?" (J of N) en wie ja zegt rijdt zijn eigen botsauto in de tent, met de AI voor de lege plekken. Eigen punten per speler, een prijs naar je eigen medaille in je eigen portemonnee en loopbaan (gratis voor de groep, plus een bonus voor de winnaar); wie wegvalt of stopt krijgt niets en de rest rijdt door; zegt wie het spel opende nee, dan loopt het ritje zonder hem door. Per speler: punten, prijs en loopbaan; van de wereld: de tent en de AI-auto's.
+
 - Samen spelen, handel (#1380): twee spelers kunnen goederen tegen geld ruilen via een aanbod (J = kopen, N = laten, geen antwoord is nee na 20 s); beide kassen worden geboekt, niemand betaalt dubbel en wie wegvalt verliest niets. Per speler: ieder boekt zijn eigen geld en goederen. Nog zonder eigen scherm en nog niet aan de boerderijvoorraad gekoppeld.
 
 - Samen spelen: je figuur (Tammo, Tessa of je eigen figuur) blijft van jou als het spel wordt overgedragen; voorheen kregen spelers bij de overname een andere figuur dan ze hadden. Per speler, ook voor wie later aansluit; test scripts/coop/figuur_net_test.mjs over TCP en met hostwissel (#1502).

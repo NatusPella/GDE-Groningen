@@ -117,9 +117,10 @@ const ACTIVITEIT = {
   // een voertuig bestuurt met eigen physics; dat kan hij nog niet (hij draait updateGameplay niet). Doel: een wedstrijd via multiplayerwedstrijd.js.
   hogelandrit: NEE,
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
-  // G17 (#1460): kermis (botsauto's), drift en waterski blijven nee met reden: alle drie zetten een eigen voertuig met physics (botsauto,
-  // driftauto, de trekkende boot) in de wereld van wie het spel opende, en een gast bestuurt nog geen eigen voertuig (COOP-GAST).
-  kermis: NEE, drift: NEE, skatepark: WERKT, waterski: NEE,
+  // G17 (#1460): drift en waterski blijven nee met reden: ze zetten een eigen voertuig met physics (driftauto, de trekkende boot) in de wereld
+  // van wie het spel opende, en een gast bestuurt nog geen eigen voertuig (COOP-GAST). De kermis (botsauto's) werkt sinds #1581: een live wedstrijd
+  // (botsautowedstrijd.js), iedereen start hem zelf, met een eigen auto en eigen punten en prijs per speler.
+  kermis: WERKT, drift: NEE, skatepark: WERKT, waterski: NEE,
   // G11 (11-12): iedereen lokaal (GAST_ACTIVITEITEN, LICHAAM_LOKAAL): zwemmen en het reuzenrad op je eigen scherm, je eigen records en je eigen €2
   zwembad: WERKT, hoogvlieger: WERKT,
   // G11: de lessen vliegen een eigen toestel (Vehicle) in de wereld van wie het spel opende; een gast heeft geen eigen vlieg-physics (hij draait
@@ -133,7 +134,7 @@ const MINIGAME = {
   // G17 (#1460): racers, kermis, heli en de duels van Jelle (fierljep, koe, skûtsje) blijven nee met reden (COOP-GAST, Open activiteiten):
   // de racers en het skûtsje vragen een eigen voertuig per speler; fierljeppen, de koe en de heli-uitdaging draaien in postgame.js/heli op de
   // wereld van wie het spel opende (Jelle, de koeien, de heli), en een gast heeft die hub niet. Klein genoeg voor lokaal was geen van alle.
-  racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: NEE, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
+  racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: WERKT, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
   heli: NEE,
   // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
   // camera blijven bij de eigenaar. Dat is deels, geen nee (de pigeon-stap van een missie werkt; G2, #1460).

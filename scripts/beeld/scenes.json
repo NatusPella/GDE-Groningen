@@ -341,6 +341,22 @@
         }
       ]
     },
+    {
+      "id": "samen-botsauto-gast",
+      "titel": "Samen spelen: de botsauto's met drie spelers, gezien door een gast (#1581, nagebootst, alleen de weergave)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "window.__kermis.samenDemo(2)"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
     { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" }
   ]
 }

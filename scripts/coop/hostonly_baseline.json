@@ -4,7 +4,6 @@
   "activiteit/evenementen": "deels (host-only)",
   "activiteit/geheimen": "deels (host-only)",
   "activiteit/hogelandrit": "nee",
-  "activiteit/kermis": "nee",
   "activiteit/safehuis": "deels (host-only)",
   "activiteit/snackketen": "deels (host-only)",
   "activiteit/thuis": "deels (lokaal)",
@@ -16,7 +15,6 @@
   "activiteit/waterski": "nee",
   "minigame/duif": "deels",
   "minigame/heli": "nee",
-  "minigame/kermis": "nee",
   "minigame/pg_fierljep": "nee",
   "minigame/pg_foodtruck": "deels",
   "minigame/pg_koe": "nee",
@@ -285,6 +283,11 @@
    "host": 0
   },
   "kartbaan.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "kermis.js": {
    "rol": 1,
    "zin": 0,
    "host": 0
