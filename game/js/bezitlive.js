@@ -304,6 +304,8 @@ export function buildingsNear(x, y, r = 250, max = 12) {
   if (!index) return [];
   return index.buildings.near(x, y, r).map((b) => ({ b, d: Math.hypot(b.x - x, b.y - y) })).sort((a, c) => a.d - c.d).slice(0, max).map((e) => ({ ...buildingOffer(e.b.osm), dist: Math.round(e.d) }));
 }
+// De pandrijen rond een punt (voor het woningbord, bezitwoningen.js): de ruwe rijen { osm, x, y, m2, type, h }, zonder aanbod.
+export const buildingRowsNear = (x, y, r = 900) => (index ? index.buildings.near(x, y, r) : []);
 export function koopPand(w, osm) {
   if (coopEnsure) { try { coopEnsure(w); } catch (e) { devWarn('bezitlive', e); } }   // Samen spelen: het transport van de claims staat klaar voor de koop
   if (!branchOpen('business')) return { ok: false, why: 'dicht', text: branchClosedText('business') };

@@ -1,0 +1,48 @@
+// Het woningbord in Bezit (#1409, golf 10): pure sectie en knoppen, plus de bronscan van de koppeling in bezitui.js.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { woningenSectie, woningActie, bordAanbod } from '../game/js/bezitwoningen.js';
+import { readMarkt } from '../game/js/woningmarkt.js';
+
+const rows = Array.from({ length: 30 }, (_, i) => ({ osm: 1000 + i, x: 100 + i * 20, y: 50, m2: 80, type: i % 3 === 0 ? 'apartments' : 'house', h: 6 }));
+const base = { rows, x: 100, y: 50, wijkVan: () => 'Helpman' };
+let n = 0; const t = (naam, f) => { f(); n++; console.log('ok', naam); };
+
+t('sectie bevat het bord en data-wb-knoppen', () => {
+  const h = woningenSectie({ ...base, st: null, money: 1e7 });
+  assert.match(h, /data-bz-woningen/); assert.match(h, /data-wb="(koop|huur)"/); assert.match(h, /Helpman/);
+});
+t('aanbod is gelijk voor elke speler (alleen geld en markt verschillen)', () => {
+  assert.deepEqual(bordAanbod(rows, 100, 50, () => 'Helpman'), bordAanbod(rows, 100, 50, () => 'Helpman'));
+});
+t('lege streek geeft het lege bord', () => assert.match(woningenSectie({ rows: [], x: 0, y: 0 }), /Geen woningen in de buurt/));
+t('koop en huur gaan van het geld van de speler en gebruiken het aanbod uit de rij', () => {
+  for (const o of bordAanbod(rows, 100, 50, base.wijkVan)) {
+    const r = woningActie({ wb: o.modus, id: o.id }, { ...base, st: readMarkt(null), money: 1e7, dag: 3 });
+    assert.equal(r.ok, true); assert.equal(r.money, 1e7 - (o.modus === 'huur' ? o.huurPerDag : o.prijs));
+    assert.ok(r.text.length > 5);
+  }
+});
+t('te weinig geld: melding, geld ongewijzigd', () => {
+  const o = bordAanbod(rows, 100, 50, base.wijkVan)[0];
+  const r = woningActie({ wb: o.modus, id: o.id }, { ...base, st: readMarkt(null), money: 1 });
+  assert.equal(r.ok, false); assert.equal(r.money, 1); assert.match(r.text, /geld/);
+});
+t('onbekend id of knop verandert niets', () => {
+  const r = woningActie({ wb: 'koop', id: 'nep' }, { ...base, st: readMarkt(null), money: 1e7 });
+  assert.equal(r.ok, false); assert.equal(r.money, 1e7);
+  assert.equal(woningActie({ wb: 'raar', id: 1000 }, { ...base, money: 5 }).ok, false);
+});
+t('opzeggen en verhuizen', () => {
+  const huurId = bordAanbod(rows, 100, 50, base.wijkVan).find((o) => o.modus === 'huur').id;
+  const a = woningActie({ wb: 'huur', id: huurId }, { ...base, st: readMarkt(null), money: 1e6 });
+  const z = woningActie({ wb: 'zegop', id: huurId }, { ...base, st: a.state, money: a.money });
+  assert.equal(z.ok, true); assert.equal(z.money, a.money);
+  assert.equal(woningActie({ wb: 'verhuis', id: huurId }, { ...base, st: a.state, money: a.money }).ok, true);
+});
+t('bronscan: bezitui koppelt het bord en de data-wb-knoppen', () => {
+  const src = fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8');
+  assert.match(src, /from '\.\/bezitwoningen\.js'/); assert.match(src, /woningenSectie\(/); assert.match(src, /closest\('\[data-wb\]'\)/);
+  assert.match(src, /woningActie\(/);
+});
+console.log(`${n} tests`);

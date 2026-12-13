@@ -32,12 +32,15 @@ import { veldenHtml, teamHtml } from './bezitvelden.js';
 import { koopItems, koopHtml, SOORTEN, SORTEN, HOUD_MS } from './bezitkoop.js';
 import { bedrijvenHtml, knopStap } from './bezitbedrijven.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { woningenSectie, woningActie } from './bezitwoningen.js';
+import { getMarkt, setMarkt } from './woningmarkt.js';
+import { districtAt } from './districtat.js';
 
 const ha = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 export const SORT_NAME = { ripe: 'Rijp eerst', name: 'Naam', ha: 'Grootte', income: 'Opbrengst', region: 'Streek' };
 const MAX_ROWS = 40;
 
-export const ui = { veld: null, ontsla: null, bk: null, koop: { sel: null, soort: 'alles', sort: 'terug', bevestig: false }, sort: 'ripe', filter: { region: '', soort: '', level: '' }, sel: H.newSelection(), confirm: null, msg: '', msgAt: 0, more: false, product: 'aardappelen' };
+export const ui = { veld: null, ontsla: null, bk: null, koop: { sel: null, soort: 'alles', sort: 'terug', bevestig: false }, sort: 'ripe', filter: { region: '', soort: '', level: '' }, sel: H.newSelection(), confirm: null, msg: '', msgAt: 0, more: false, product: 'aardappelen', woning: null };
 // Een melding onder aan een tabblad blijft niet eeuwig staan (en niet op een ander tabblad hangen): na MSG_TTL_MS is hij weg. msgAt 0 = geen klok (tests).
 export const MSG_TTL_MS = 20000;
 export const msgNow = () => (ui.msg && (!ui.msgAt || Date.now() - ui.msgAt < MSG_TTL_MS) ? ui.msg : '');
@@ -287,6 +290,8 @@ export function renderBezitPanels(els, world) {
       }
       const bk = e.target.closest('[data-bk]');
       if (bk) { ui.bk = Number(bk.dataset.osm); ui.msg = ''; if (curEls && curEls.rerender) curEls.rerender(); return; }
+      const wb = e.target.closest('[data-wb]');
+      if (wb) { woningKnop(curWorld, wb.dataset); if (curEls && curEls.rerender) curEls.rerender(); return; }
       const kp = e.target.closest('[data-kp]');
       if (kp) { koopActie(curWorld, kp.dataset); if (curEls && curEls.rerender) curEls.rerender(); return; }
       const b = e.target.closest('[data-bz]');
@@ -401,6 +406,25 @@ export function bedrijvenView(world, view) {
   return bedrijvenHtml({ mine, sel: ui.bk, day, owned: view ? Object.keys(view.bezit.parcels).filter((k) => !view.bezit.parcels[k].lg).length + view.bezit.buildings.size : 0, rentView: L.rentView,
     renoHtml: (m) => renoBtn('reno', m.osm, m.biz, money), verkoopHtml: (m) => askOr('verkoop-pand', m.osm, `Verkopen · ${euro(P.sellValue(m.biz.p))}`, 'Zeker?'), melding: msgNow() });
 }
+// Het woningbord (#1409, golf 10): rijen uit de pandindex, de wijk uit de buurtpunten, het geld en de markt van de speler zelf.
+const woningWijk = (world) => (x, y) => { const b = districtAt((world && world.map && world.map.meta && world.map.meta.neighbourhoodPoints) || [], x, y); return (b && b.name) || ''; };
+function woningCtx(world, d, p) {
+  const pos = p || playerPos(world);
+  const ctx = { rows: L.buildingRowsNear(pos.x, pos.y, 900), x: pos.x, y: pos.y, wijkVan: woningWijk(world), st: getMarkt(), money: (world && world.money) || 0, dag: Math.floor(getBoerderij().uren / 24) };
+  return { ctx, html: d ? '' : woningenSectie({ ...ctx, sel: ui.woning }) };
+}
+export function woningKnop(world, d) {
+  const { ctx } = woningCtx(world, d);
+  const r = woningActie(d, ctx);
+  ui.woning = r.sel;
+  if (r.ok && d.wb !== 'kies') {
+    if (r.money !== ctx.money && world) { noteMoney('Overige uitgaven'); world.money = r.money; }
+    setMarkt(r.state);
+    if (world && world.addMessage && r.text) world.addMessage(r.text, 3);
+  }
+  ui.msg = d.wb === 'kies' ? '' : r.text;
+  ui.msgAt = ui.msg ? Date.now() : 0;
+}
 let koopLaatst = [];
 export function tekoopView(world, view) {
   if (!branchOpen('land')) return locked('land');
@@ -412,7 +436,7 @@ export function tekoopView(world, view) {
   koopLaatst = items;
   const rows = view ? view.rows : [];
   const vlakken = rows.map((r) => { const o = L.parcelOffer(r.id); return o && o.parcel ? { id: r.id, shape: o.shape, x: o.parcel.x, y: o.parcel.y, statusId: 'eigen', level: 'self', naam: r.name } : null; }).filter(Boolean);
-  return koopHtml({ items, sel: ui.koop.sel, soort: ui.koop.soort, sort: ui.koop.sort, money, bevestig: ui.koop.bevestig, dagNu: view ? view.w.perDag : null, vlakken }) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
+  return koopHtml({ items, sel: ui.koop.sel, soort: ui.koop.soort, sort: ui.koop.sort, money, bevestig: ui.koop.bevestig, dagNu: view ? view.w.perDag : null, vlakken }) + woningCtx(world, null, p).html + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
 }
 export function koopActie(world, d) {
   const k = ui.koop, a = d.kp;
