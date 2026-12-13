@@ -1702,17 +1702,28 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     probe.mark('combat');
     frameGuard.run('updatePedestrians', updatePedestrians, dt, world);
     probe.mark('peds');
+    // #1534: het blok 'wildlife' bevat veel losse systemen; elk stuk van 25 ms of meer komt als eigen regel in de haperingenlog
+    let lapT = performance.now();
+    const lap = (naam) => { const t = performance.now(); if (t - lapT >= 25) hitchlog.note('leven: ' + naam, t - lapT); lapT = t; };
     frameGuard.run('updateWildlife', updateWildlife, dt, world);
+    lap('dieren');
     takeAnimalHits(world, damagePlayer);   // a wolf bite on this device's player (provinceanimals.js; a guest queues its own in coopextra3d.js)
     tickSchaapontvoering(dt, world);
+    lap('dierenbeten en schapen');
     frameGuard.run('updateStreetLife', updateStreetLife, dt, world);
+    lap('straatleven');
     updateSkyProps(dt, world);
+    lap('luchtprops');
     updatePigeonSpots(dt, world);
     updateHeliSpot(dt);
     updateBalloonCrafts(dt, world);
+    lap('duiven, heli en ballonnen');
     updatePadelWorld(dt, world);
+    lap('padel');
     tickActivityKinds(dt, world, 'world');
+    lap('activiteiten');
     updatePoleVaults(dt, world);
+    lap('polsstok');
     probe.mark('wildlife');
     if (!world.pigeonMode && !world.heliRun && !world.balloonRide) {
       frameGuard.run('updateMissions', updateMissions, dt, world);

@@ -48,7 +48,14 @@ function segDist(x, y, ax, ay, bx, by) {
   return Math.hypot(ax + dx * t - x, ay + dy * t - y);
 }
 
-export function detailForTile({ x0, y0, size = 1000, roads = [], buildings = [], water = [], rails = [], trees = [], opts = {} }) {
+// Als generator (#1534): de detaillaag van een tegel kostte 150 tot 400 ms in één beeld. Een yield per DETAIL_SLICE gebouwen of wegen,
+// de volgorde en dus de uitvoer blijven gelijk; detailForTile draait hem in één keer uit.
+const DETAIL_SLICE = 12;
+export function detailForTile(args) {
+  const g = detailForTileSteps(args);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings = [], water = [], rails = [], trees = [], opts = {} }) {
   const items = [];
   const inTile = (x, y) => x >= x0 && x < x0 + size && y >= y0 && y < y0 + size;
   // dubbele plekken weren met een getal per soort en plek (10 cm); alleen wat een botsing krijgt heeft een sleutel (breakables.js)
@@ -185,10 +192,13 @@ export function detailForTile({ x0, y0, size = 1000, roads = [], buildings = [],
   blds.sort((p, q) => p.bounds[0] - q.bounds[0] || p.bounds[1] - q.bounds[1]);
   roadsList.sort((p, q) => p.pts[0][0] - q.pts[0][0] || p.pts[0][1] - q.pts[0][1]);
 
+  yield;
   // --- gebouwen ------------------------------------------------------------------------------------------------------------
   const R = DETAIL_RULES;
   const lo = (v) => v - 14;
+  let slice = 0;
   for (const b of blds) {
+    if (++slice % DETAIL_SLICE === 0) yield;
     const q = b.bounds;
     const cx = (q[0] + q[2]) / 2, cy = (q[1] + q[3]) / 2;
     if (cx < lo(x0) || cx >= x0 + size + 14 || cy < lo(y0) || cy >= y0 + size + 14) continue;
@@ -351,7 +361,9 @@ export function detailForTile({ x0, y0, size = 1000, roads = [], buildings = [],
   // --- straten: kabelkasten, borden, bermpalen ----------------------------------------------------------------------------
   const ends = new Map(); // eindpunt -> aantal wegen dat er eindigt of langskomt
   for (const r of roadsList) for (const p of [r.pts[0], r.pts[r.pts.length - 1]]) { const k = Math.round(p[0]) * 100003 + Math.round(p[1]); ends.set(k, (ends.get(k) || 0) + 1); }
+  yield;
   for (const r of roadsList) {
+    if (++slice % DETAIL_SLICE === 0) yield;
     if (!isStreet(r)) continue;
     const P = r.pts, hw = (r.width || 6) / 2;
     let total = 0;

@@ -188,8 +188,8 @@ if (!fs.existsSync(new URL('index-provincie.json', root))) {
 // --- de productieweg: de graschunk toetst per groenvlak, niet met één kleine toets rond het chunkmidden
 {
   const src = fs.readFileSync(new URL('../game/js/grass.js', import.meta.url), 'utf8');
-  ok(/fillInto\(B, g, polyGeometry\(g\)\)/.test(src), 'de graschunk toetst de verharding per groenvlak (#883)');
-  ok(!/fillInto\(B, g, polyGeometry\(g\), wT, pT\)/.test(src), 'geen chunkbrede verhardingstoets meer (#883)');
+  ok(/fillIntoSteps\(B, g, pg\)/.test(src) && /pg = polyGeometry\(g\)/.test(src), 'de graschunk toetst de verharding per groenvlak (#883)');
+  ok(!/fillInto(Steps)?\(B, g, polyGeometry\(g\), wT, pT\)/.test(src), 'geen chunkbrede verhardingstoets meer (#883)');
 }
 
 console.log(bad ? `${bad} van ${n} mislukt` : `grass_water_paved_test: ok (${n} controles)`);

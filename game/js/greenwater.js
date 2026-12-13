@@ -1,7 +1,7 @@
 // Water altijd boven groen (#918) en verharding boven groen (#883): de driehoeken van een
 // groenvlak die in water of op de verharding liggen gaan eruit, zodat gras de plek waar je zwemt
 // of rijdt nooit bedekt. Eén bron voor alle groenlezers (grass.js, tilegreenery.js).
-import { waterIndexAt } from './waterindex.js';
+import { waterIndexAt, waterBoxClear } from './waterindex.js';
 
 export function dryIndices(pos, idx, inWater) {
   const out = [];
@@ -47,6 +47,8 @@ function inTriangle(px, py, ax, ay, bx, by, cx, cy) {
 // of een kruisend tweetal lijnstukken. `onPaved` is de toets van pavedTester, die de segmenten in
 // een raster van SEG_CELL m houdt zodat een driehoekje alleen de segmenten in zijn buurt ziet.
 const SEG_CELL = 24;
+const COVER_PAVED_MAX = 40; // m: een driehoek die groter is past niet in één weg, daar hoeven we niet te zoeken
+const COVER_WATER_MAX = 200; // m: tot zo groot een driehoek onder water wordt bewezen (de doos raakt dan hoogstens ~170 cellen van de index)
 
 function segHitsTriangle(s, ax, ay, bx, by, cx, cy) {
   if (s.x1 < Math.min(ax, bx, cx) || s.x0 > Math.max(ax, bx, cx) || s.y1 < Math.min(ay, by, cy) || s.y0 > Math.max(ay, by, cy)) return false;
@@ -134,6 +136,25 @@ export function pavedTester(map, cx, cy, radius) {
     }
     return false;
   };
+  // Ligt de driehoek helemaal onder één weg? Een weg is hier een lijnstuk met een halve breedte h (een capsule, dus bol): staan alle
+  // drie de hoeken binnen h van hetzelfde lijnstuk, dan ligt de hele driehoek erin en is elk punt eronder verhard (#1534).
+  test.covers = (ax, ay, bx, by, cx, cy) => {
+    const x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), y0 = Math.min(ay, by, cy), y1 = Math.max(ay, by, cy);
+    if (x1 - x0 > COVER_PAVED_MAX || y1 - y0 > COVER_PAVED_MAX) return false;
+    const gx0 = Math.floor((x0 - maxH) / SEG_CELL), gx1 = Math.floor((x1 + maxH) / SEG_CELL);
+    const gy0 = Math.floor((y0 - maxH) / SEG_CELL), gy1 = Math.floor((y1 + maxH) / SEG_CELL);
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gy = gy0; gy <= gy1; gy++) {
+        const list = grid.get(gx * 100003 + gy);
+        if (!list) continue;
+        for (const k of list) {
+          const q = segs[k];
+          if (pointSeg2(ax, ay, q.ax, q.ay, q.bx, q.by) <= q.h2 && pointSeg2(bx, by, q.ax, q.ay, q.bx, q.by) <= q.h2 && pointSeg2(cx, cy, q.ax, q.ay, q.bx, q.by) <= q.h2) return true;
+        }
+      }
+    }
+    return false;
+  };
   // de segmenten met hun raster voor de driehoeksproef (#883)
   test.segs = segs;
   test.grid = grid;
@@ -163,8 +184,19 @@ export function dryPavedIndices(pos, idx, inWater, onPaved) {
 // pos: [x, y, z, ...] van de vlakpunten. -> { idx, extra }: extra zijn de nieuwe punten [x, 0, z, ...], met de nummers
 // vanaf pos.length / 3.
 export const SPLIT_MIN = 1.5, SPLIT_DEPTH = 14;
-export function dryPavedSplit(pos, idx, inWater, onPaved, minEdge = SPLIT_MIN) {
+export const splitStats = { nodes: 0, wet: 0, paved: 0, pruned: 0, ms: 0 }; // tellers van de laatste splitsing (haperingenlog, #1534)
+// Het splitsen als generator (#1534): elke SPLIT_SLICE knopen een yield, zodat de aanroeper het werk over beelden kan spreiden
+// (grass.js buildChunkSteps). Zonder prune (opts.prune === false) loopt elke knoop tot aan zijn blad, zoals voorheen; met prune
+// (standaard) valt een driehoek die aantoonbaar helemaal onder water ligt (inWater.covers) of helemaal onder een weg (onPaved.covers)
+// in zijn geheel weg: elk blad eronder zou toch weggevallen zijn, dus de uitvoer is gelijk, alleen zonder de miljoenen tussenstappen.
+export const SPLIT_SLICE = 4000;
+export function* dryPavedSplitSteps(pos, idx, inWater, onPaved, minEdge = SPLIT_MIN, opts = {}) {
   const out = [], extra = [];
+  const prune = opts.prune !== false, slice = opts.slice || SPLIT_SLICE;
+  const waterCovers = prune && inWater && inWater.covers ? inWater.covers : null;
+  const pavedCovers = prune && onPaved && onPaved.covers ? onPaved.covers : null;
+  const sT0 = performance.now();
+  splitStats.nodes = splitStats.wet = splitStats.paved = splitStats.pruned = 0;
   const nv = pos.length / 3;
   const X = (k) => (k < nv ? pos[k * 3] : extra[(k - nv) * 3]), Z = (k) => (k < nv ? pos[k * 3 + 2] : extra[(k - nv) * 3 + 2]);
   const mid = new Map();
@@ -174,19 +206,33 @@ export function dryPavedSplit(pos, idx, inWater, onPaved, minEdge = SPLIT_MIN) {
     if (m === undefined) { m = nv + extra.length / 3; extra.push((X(a) + X(b)) / 2, 0, (Z(a) + Z(b)) / 2); mid.set(key, m); }
     return m;
   };
-  const walk = (a, b, c, depth) => {
-    const ax = X(a), az = Z(a), bx = X(b), bz = Z(b), cx = X(c), cz = Z(c);
-    // (water: wet as soon as a corner or the centre lies in it, so a cut bank keeps no green teeth over the water)
-    const wet = inWater && (inWater((ax + bx + cx) / 3, (az + bz + cz) / 3) || inWater(ax, az) || inWater(bx, bz) || inWater(cx, cz));
-    const paved = !wet && onPaved && triangleOnPaved(onPaved, ax, az, bx, bz, cx, cz);
-    if (!wet && !paved) { out.push(a, b, c); return; }
-    const L2 = Math.max((ax - bx) ** 2 + (az - bz) ** 2, (bx - cx) ** 2 + (bz - cz) ** 2, (cx - ax) ** 2 + (cz - az) ** 2);
-    if (L2 <= minEdge * minEdge || depth >= SPLIT_DEPTH) return;
-    const ab = midOf(a, b), bc = midOf(b, c), ca = midOf(c, a);
-    walk(a, ab, ca, depth + 1); walk(ab, b, bc, depth + 1); walk(ca, bc, c, depth + 1); walk(ab, bc, ca, depth + 1);
-  };
-  for (let i = 0; i + 2 < idx.length; i += 3) walk(idx[i], idx[i + 1], idx[i + 2], 0);
+  // een expliciete stapel in plaats van recursie, in dezelfde volgorde (diepte eerst, kinderen 1 tot 4): dezelfde uitvoer
+  const stack = [];
+  let count = 0;
+  for (let i = 0; i + 2 < idx.length; i += 3) {
+    stack.push(idx[i], idx[i + 1], idx[i + 2], 0);
+    while (stack.length) {
+      const depth = stack.pop(), c = stack.pop(), b = stack.pop(), a = stack.pop();
+      const ax = X(a), az = Z(a), bx = X(b), bz = Z(b), cx = X(c), cz = Z(c);
+      // (water: wet as soon as a corner or the centre lies in it, so a cut bank keeps no green teeth over the water)
+      const wet = inWater && (inWater((ax + bx + cx) / 3, (az + bz + cz) / 3) || inWater(ax, az) || inWater(bx, bz) || inWater(cx, cz));
+      const paved = !wet && onPaved && triangleOnPaved(onPaved, ax, az, bx, bz, cx, cz);
+      splitStats.nodes++; if (wet) splitStats.wet++; else if (paved) splitStats.paved++;
+      if (++count >= slice) { count = 0; yield; }
+      if (!wet && !paved) { out.push(a, b, c); continue; }
+      if ((wet && waterCovers && waterCovers(ax, az, bx, bz, cx, cz)) || (pavedCovers && pavedCovers(ax, az, bx, bz, cx, cz))) { splitStats.pruned++; continue; }
+      const L2 = Math.max((ax - bx) ** 2 + (az - bz) ** 2, (bx - cx) ** 2 + (bz - cz) ** 2, (cx - ax) ** 2 + (cz - az) ** 2);
+      if (L2 <= minEdge * minEdge || depth >= SPLIT_DEPTH) continue;
+      const ab = midOf(a, b), bc = midOf(b, c), ca = midOf(c, a);
+      stack.push(ab, bc, ca, depth + 1, ca, bc, c, depth + 1, ab, b, bc, depth + 1, a, ab, ca, depth + 1);
+    }
+  }
+  splitStats.ms = performance.now() - sT0;
   return { idx: out, extra };
+}
+export function dryPavedSplit(pos, idx, inWater, onPaved, minEdge = SPLIT_MIN, opts = {}) {
+  const g = dryPavedSplitSteps(pos, idx, inWater, onPaved, minEdge, opts);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
 }
 
 // Een watertoets over de buurt van een vlak of cel (#918): eerst de (goedkope) doos van elk
@@ -209,7 +255,7 @@ export function waterTester(map, cx, cy, r) {
     boxes.push([x0, y0, x1, y1]);
   }
   if (!boxes.length) return null;
-  return (x, y) => {
+  const test = (x, y) => {
     let inside = false;
     for (let i = 0; i < boxes.length; i++) {
       const b = boxes[i];
@@ -217,4 +263,14 @@ export function waterTester(map, cx, cy, r) {
     }
     return inside ? waterIndexAt(map, x, y).inWater(x, y) : false;
   };
+  // Ligt de driehoek aantoonbaar helemaal onder water (#1534)? Het middelpunt staat in het water en geen rand van de index van de
+  // tegel of van de stad raakt de doos om de driehoek: dan is het antwoord van test overal in die doos hetzelfde. De grote
+  // meren van een groot vlak kostten zo miljoenen splitsingen tot op 1,5 m, om elk stukje daarna toch weg te laten.
+  test.covers = (ax, ay, bx, by, cx, cy) => {
+    const x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), y0 = Math.min(ay, by, cy), y1 = Math.max(ay, by, cy);
+    if (x1 - x0 > COVER_WATER_MAX || y1 - y0 > COVER_WATER_MAX) return false;
+    if (!test((ax + bx + cx) / 3, (ay + by + cy) / 3)) return false;
+    return waterBoxClear(map, x0, y0, x1, y1);
+  };
+  return test;
 }

@@ -313,12 +313,22 @@ export function spotFreeOnMap(map, x, y, { house = 0.35, road = 0.25 } = {}) {
 // junction signposts, placesigns.js),
 // lamps (emit lamps; the game draws its own, nightlights3d.js),
 // bollards (cycle path entrances), livingBumps (plateaus in woonerven)
-export function furnitureForTile({ x0, y0, size = 1000, roads = [], mapped = [], water = [], rails = [], buildings = [], places = DESTINATIONS, opts = {} }) {
+// Als generator (#1534): een tegel van een kilometer kostte 300 tot 450 ms in één beeld. Elke FURNITURE_SLICE wegen (en tussen de
+// zware stappen) een yield, zodat streetfurniture3d.js het werk over beelden kan spreiden; de volgorde en dus de uitvoer blijven gelijk.
+// furnitureForTile hieronder draait hem in één keer uit (tests, de oude aanroepen).
+const FURNITURE_SLICE = 6;
+export function furnitureForTile(args) {
+  const g = furnitureForTileSteps(args);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+export function* furnitureForTileSteps({ x0, y0, size = 1000, roads = [], mapped = [], water = [], rails = [], buildings = [], places = DESTINATIONS, opts = {} }) {
   const items = [];
   const inTile = (x, y) => x >= x0 && x < x0 + size && y >= y0 && y < y0 + size;
   const add = (it) => { if (inTile(it.x, it.y)) { it.key = itemKey(it.k, it.x, it.y); items.push(it); } };
   const shared = sharedNodes(roads);
+  yield;
   const axes = refAxes(roads);
+  yield;
   // carriageways and cycle paths by cell: nothing a rule puts down may stand on another way
   const RG = 24, rgrid = new Map();
   for (const r of roads) {
@@ -346,6 +356,7 @@ export function furnitureForTile({ x0, y0, size = 1000, roads = [], mapped = [],
     return false;
   };
 
+  yield;
   // water polygons (with .bounds or not) holding a point
   const wet = (x, y) => !!waterPolyIn(water, x, y);
   // the track (its ballast is 4.2 m wide), a footway's own width and a house: a fence or hedge is not drawn through them (#124)
@@ -387,8 +398,11 @@ export function furnitureForTile({ x0, y0, size = 1000, roads = [], mapped = [],
   // a gap in the data, not something to put there
   const freeSpot = (x, y, reach = 0.35) => !onOtherRoad(null, x, y, CAR) && !wet(x, y) && !onRail(x, y) && houseGap(buildings, x, y, reach) > reach;
 
+  yield;
   // mapped objects (OSM)
+  let slice = 0;
   for (const m of mapped) {
+    if (++slice % 40 === 0) yield;
     if (m.pts && m.pts.length > 1) {
       const k = m.k === 'guard_rail' ? 'guardrail' : m.k === 'noise_barrier' ? 'noise' : m.k === 'wall' ? 'noise' : m.k;
       if (!['guardrail', 'fence', 'noise', 'hedge'].includes(k)) continue;
@@ -416,6 +430,7 @@ export function furnitureForTile({ x0, y0, size = 1000, roads = [], mapped = [],
   }
 
   for (const r of roads) {
+    if (++slice % FURNITURE_SLICE === 0) yield;
     const P = r.pts;
     if (!P || P.length < 2) continue;
     const L = len(P);
@@ -543,6 +558,7 @@ export function furnitureForTile({ x0, y0, size = 1000, roads = [], mapped = [],
     const boardTowns = opts.towns.filter((t) => Math.hypot(t.x - cx, t.y - cy) < entryOf(t) + boardsReach);
     for (const it of placeSignItems({ roads, towns: opts.towns, boardTowns, inTile, blocked })) add(it);
   }
+  yield;
   items.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   // a narrow central reserve gets one rail, not one from each carriageway;
   // one item per key

@@ -6,7 +6,7 @@ import { applyCutMask } from './cutmask3d.js';
 import { applyInteriorCut } from './interiorcut3d.js';
 import { onSettingsChange, QUALITY_PRESETS } from './settings.js';
 import { pointInPolygon, markInstancesDirty } from './util.js';
-import { dryPavedSplit, pavedTester, waterTester } from './greenwater.js';
+import { dryPavedSplitSteps, pavedTester, waterTester, splitStats } from './greenwater.js';
 import { dsWereld } from './worldpalette.js';
 import { streamPlanner } from './streamplanner.js';
 import { createCooler } from './lodstable.js';
@@ -325,7 +325,10 @@ const edgeMat = withUniforms(new THREE.MeshStandardMaterial({
 
 // ---------------------------------------------------------------- chunk geometry
 
-function fillInto(B, g, geo) {
+// Als generator (#1534): het splitsen rond water en wegen van een groot vlak kon seconden in één beeld duren; nu geeft het elke
+// GRASS_SPLIT_SLICE knopen de controle terug en bouwt syncChunks de chunk over een aantal beelden (buildChunkSteps).
+const GRASS_SPLIT_SLICE = 800;
+function* fillIntoSteps(B, g, geo) {
   const info = polyInfo(g);
   const pos = geo.attributes.position.array;
   const base = B.pos.length / 3;
@@ -350,13 +353,19 @@ function fillInto(B, g, geo) {
   const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, reach = Math.hypot(bx1 - bx0, by1 - by0) / 2;
   // (waterTester: eerst de dozen van het water in de buurt, dan pas de index van de tegel, zodat
   // het water van een gestroomde tegel meetelt zonder dat elk driehoekje een indexopzoek kost, #918)
+  yield;
   const inWater = waterTester(map, cx, cy, reach + 4);
   const onPaved = map && map.roadsNear ? pavedTester(map, cx, cy, reach + 8) : null;
+  yield;
   let idx = geo.index ? geo.index.array : null;
   if (!idx) { idx = new Array(nv); for (let i = 0; i < nv; i++) idx[i] = i; }
   // (#1460 G10: een grote driehoek over een pad of sloot wordt gedeeld, niet in zijn geheel weggelaten; de nieuwe punten erachter)
   if (inWater || onPaved) {
-    const cut = dryPavedSplit(pos, idx, inWater, onPaved);
+    const split = dryPavedSplitSteps(pos, idx, inWater, onPaved, undefined, { slice: GRASS_SPLIT_SLICE });
+    let step;
+    while (!(step = split.next()).done) yield;
+    const cut = step.value;
+    if (splitStats.nodes >= 20000) hitchlog.note(`gras: splitsing ${splitStats.nodes} knopen (${splitStats.pruned} gesnoeid)`, splitStats.ms); // #1534
     idx = cut.idx;
     for (let i = 0; i < cut.extra.length; i += 3) { B.pos.push(cut.extra[i], 0, cut.extra[i + 2]); B.attr.push(info.angle, info.hash, info.mow, info.wild); }
   }
@@ -948,20 +957,25 @@ function assignSubLayers(map, only = null) {
   }
 }
 
-function buildChunk(c) {
+// Een chunk bouwen als generator (#1534): de groenvlakken één voor één, elk met zijn eigen yields in fillIntoSteps, zodat
+// een groot vlak (honderden meters, met meren en wegen) de beelden niet vastzet. Geeft de groep terug als hij klaar is.
+function* buildChunkSteps(c) {
+  const polys = c.polys.slice();
   const groups = new Map();
   const E = { pos: [], attr: [], idx: [] };
   // Geen water- of verhardingstoets voor de hele chunk (#918/#883): de chunk hangt aan het
   // zwaartepunt van een groenvlak en kan dus een akker van honderden meters zijn. Een toets rond
   // het chunkmidden zou de wegen en sloten aan de rand van dat vlak niet zien, terwijl fillInto
   // de hele polygoon tekent. fillInto bouwt de toets daarom per vlak om zijn eigen omhullende doos.
-  for (const g of c.polys) {
+  for (const g of polys) {
     const K = kindOf(g);
     const key = K.layer * 2 + (g._gSub || 0);
     let B = groups.get(key);
     if (!B) groups.set(key, B = { kind: g.kind, sub: g._gSub || 0, pos: [], attr: [], idx: [] });
-    fillInto(B, g, polyGeometry(g));
+    const pg = polyGeometry(g);
+    yield* fillIntoSteps(B, g, pg);
     edgesInto(E, g, map);
+    yield;
   }
   const group = new THREE.Group();
   group.name = 'green-chunk';
@@ -1016,6 +1030,7 @@ const chunkBounds = (c) => {
 // wijzigingen vast in map._greenDelta). Vroeger liep elke wissel over alle groenvlakken van de wereld.
 let chunksMap = null;
 function applyGreenDelta() {
+  const adT0 = performance.now();
   const d = map._greenDelta;
   map._greenDelta = [];
   const dirty = new Set(), fresh = [];
@@ -1037,7 +1052,9 @@ function applyGreenDelta() {
     }
   }
   assignSubLayers(map, fresh);
+  if (performance.now() - adT0 >= 25) hitchlog.note(`gras: sublagen voor ${fresh.length} nieuwe vlakken`, performance.now() - adT0); // #1534
   for (const c of dirty) {
+    c.job = null; // de vlakken zijn veranderd: een halve bouw klopt niet meer (#1534)
     if (c.group) { disposeChunk(c); chunkStats.disposed++; }
     if (!c.polys.length) { chunks.delete(c.key); continue; }
     c.polys.sort((a, b) => kindOf(a).prio - kindOf(b).prio);
@@ -1083,7 +1100,13 @@ function buildGrassChunks() {
 const grassCooler = createCooler();
 const GRASS_PREBUILD = 30;
 function syncChunks(px, py, dist) {
-  if (map && chunksGreenVer !== greenVerOf(map) && !holdGrass) buildGrassChunks(); // groenlaag veranderd (#314 C2); tijdens de film wacht de rebuild
+  if (map && chunksGreenVer !== greenVerOf(map) && !holdGrass) { // groenlaag veranderd (#314 C2); tijdens de film wacht de rebuild
+    const gvT0 = performance.now();
+    const delta = !!(chunks && chunksMap === map && map._greenDelta);
+    buildGrassChunks();
+    const gvMs = performance.now() - gvT0;
+    if (gvMs >= 25) hitchlog.note(`gras: groenlaag bijwerken (${delta ? 'delta' : 'volledig'})`, gvMs); // #1534
+  }
   // Na de film komen de vastgehouden tour-chunks terug in de gewone sync. Het
   // bouwen en opruimen deden dat in één frame (onder belasting grasperken van
   // 250-300 ms gezien). Nu hooguit twee chunks bouwen en vier opruimen per
@@ -1093,23 +1116,42 @@ function syncChunks(px, py, dist) {
   const t0 = performance.now();
   const plan = streamPlanner(), budget = plan.grant('ground', 3);
   grassCooler.beginFrame();
+  const toBuild = [];
   for (const c of chunks.values()) {
     const d = rectDist(c.bounds, px, py);
     // #1016: een chunk wordt GRASS_PREBUILD m voor zijn tekenstraal verborgen gebouwd en pas op de straal getoond,
     // zodat het bouwbudget (2 per frame) niet bepaalt wanneer hij verschijnt
     if (d < dist + GRASS_PREBUILD) {
       grassCooler.wanted(c);
-      if (!c.group && gebouwd < 2 && budget > 0 && performance.now() - t0 < budget) {
-        c.group = buildChunk(c);
-        chunkStats.built++;
-        c.group.visible = d < dist;
-        scene.add(c.group);
-        gebouwd++;
-      }
+      if (!c.group) toBuild.push([d, c]);
       if (c.group) c.group.visible = d < dist;
+    } else if (!c.group && c.job) {
+      c.job = null; // buiten bereik: een halve bouw gaat niet door (#1534)
     } else if (c.group && d > dist + GRASS_PREBUILD + 30 && !holdGrass && opgeruimd < 4) {
       c.group.visible = false;
       if (grassCooler.unwanted(c, t0)) { disposeChunk(c); opgeruimd++; }
+    }
+  }
+  // #1534: de chunks die nog gebouwd moeten worden, de dichtstbijzijnde eerst, elk als taak die over beelden wordt uitgevoerd binnen
+  // het budget van het beeld (een groot vlak met meren en wegen kostte vroeger seconden in één beeld). Hoogstens twee klaar per beeld.
+  if (toBuild.length && budget > 0) {
+    toBuild.sort((p, q) => p[0] - q[0]);
+    for (const [d, c] of toBuild) {
+      if (gebouwd >= 2 || performance.now() - t0 >= budget) break;
+      if (!c.job) c.job = buildChunkSteps(c);
+      let done = false;
+      while (performance.now() - t0 < budget) {
+        const sT = performance.now();
+        const r = c.job.next();
+        const sMs = performance.now() - sT;
+        if (sMs >= 25) hitchlog.note(`gras: bouwstap van ${sMs.toFixed(0)} ms (${c.polys.length} vlakken)`, sMs);
+        if (r.done) { c.job = null; c.group = r.value; done = true; break; }
+      }
+      if (!done) continue;
+      chunkStats.built++;
+      c.group.visible = d < dist;
+      scene.add(c.group);
+      gebouwd++;
     }
   }
   plan.spend('ground', performance.now() - t0);

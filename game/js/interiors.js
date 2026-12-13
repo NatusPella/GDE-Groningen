@@ -50,6 +50,7 @@ import { entryOfPlan, setCounterLookup, FIND_RADIUS_M } from './interior_counter
 import { doorCue, spillAt, CUE_R } from './interior_door_cue.js';
 import { buildDoorCue } from './interior_door_cue3d.js';
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
+import { hitchlog } from './hitchlog.js';
 
 export const BUILD_R = 24, DROP_R = 34, MAX_LIVE = 2, NPC_R = 24, MAX_NPC = 8;
 const OPEN_TIME = 0.3, OPEN_ANGLE = 1.75, DOOR_REACH = 3.0;
@@ -191,9 +192,19 @@ export function counterEntryNear(x, y) {
 // the game shop whose counter this building has (tests, docs/VOERTUIGEN-KOOP-29-11.md)
 export const interiorShopOf = (b) => gameShopOf(b);
 const markerFits = (m, plan) => !m.country || countryShopFits(m.type, plan);
+// #1534: buildingOfMarker zoekt het gebouw binnen 9 m van de markering en maakt daarvoor het plan van elk gebouw in de buurt; voor ALLE winkels
+// van de provincie bij de eerste deurmarkering was dat 1,1 tot 1,6 s in een beeld. Een markering die van dit gebouw kan zijn ligt binnen 9 m
+// van zijn contour, dus binnen zijn omhullende doos plus 10 m: alleen die winkels hoeven te kiezen (dezelfde uitkomst).
 function gameShopOf(b) {
   const rec = S.plans.get(b);
-  for (const s of getShopsForRender()) if (buildingOfMarker(s) === b && (!s.country || (rec && rec.ok && markerFits(s, rec.plan)))) return s;
+  let q = null;
+  if (b.pts && b.pts.length) {
+    q = b._shopBox || (b._shopBox = (() => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of b.pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return [x0 - 10, y0 - 10, x1 + 10, y1 + 10]; })());
+  }
+  for (const s of getShopsForRender()) {
+    if (q && (s.x < q[0] || s.x > q[2] || s.y < q[1] || s.y > q[3])) continue;
+    if (buildingOfMarker(s) === b && (!s.country || (rec && rec.ok && markerFits(s, rec.plan)))) return s;
+  }
   return null;
 }
 
@@ -393,7 +404,7 @@ function scan(w, p) {
   for (const b of near) {
     if (b.dropped || !planReady(b)) continue;
     let rec = restyleIfStale(b, S.plans.get(b), epoch);
-    if (rec === undefined) { if (computed >= 1) continue; computed++; rec = planOf(b); }
+    if (rec === undefined) { if (computed >= 1) continue; computed++; const pT0 = performance.now(); rec = planOf(b); const pMs = performance.now() - pT0; if (pMs >= 25) hitchlog.note('interieur: plan maken', pMs); } // #1534
     if (!rec.ok) continue;
     const d = Math.hypot(rec.plan.frame.ox - p.x, rec.plan.frame.oy - p.y);
     if (d <= BUILD_R) want.push({ id: rec.b, d, rec });
@@ -402,7 +413,7 @@ function scan(w, p) {
   const live = [...S.live.values()].map((ls) => ({ id: ls.b, d: Math.hypot(ls.plan.frame.ox - p.x, ls.plan.frame.oy - p.y), inside: S.inside === ls || S.pinned.has(ls.b) }));
   const { drops, build: pick } = chooseLive(want, live, { buildR: BUILD_R, dropR: DROP_R, max: MAX_LIVE });
   for (const id of drops) { const ls = S.live.get(id); if (ls) drop(w, ls); }
-  if (pick && !computed) { const rec = want.find((x) => x.id === pick).rec; const ls = build(w, rec); if (ls) S.live.set(rec.b, ls); }
+  if (pick && !computed) { const rec = want.find((x) => x.id === pick).rec; const bT0 = performance.now(); const ls = build(w, rec); const bMs = performance.now() - bT0; if (bMs >= 25) hitchlog.note(`interieur: bouwen (${rec.plan.kind || '?'})`, bMs); if (ls) S.live.set(rec.b, ls); } // #1534
 }
 
 // De deur-cue (interior_door_cue.js): het kader, de mat, het bordje en de lichtvlek van een betreedbare ingang. Opnieuw gebouwd alleen als wat er
@@ -413,14 +424,20 @@ function cueName(ls) {
 }
 function refreshDoorCue(w, ls, dd, inside, open) {
   const hour = hourOf(w);
-  const cue = doorCue(ls.plan, { hour, owned: S.hooks.owned(ls.b), name: cueName(ls) });
+  const rT0 = performance.now();
+  const own = S.hooks.owned(ls.b), rT1 = performance.now();
+  const nm = cueName(ls), rT2 = performance.now();
+  if (rT2 - rT0 >= 25) hitchlog.note(`interieur: deurmarkering eigendom ${Math.round(rT1 - rT0)} ms, naam ${Math.round(rT2 - rT1)} ms`, rT2 - rT0); // #1534
+  const cue = doorCue(ls.plan, { hour, owned: own, name: nm });
   const sig = cue ? [cue.sign, cue.glow, cue.mat, cue.spill > 0].join('|') : '';
   if (sig !== ls.cueSig) {
     if (ls.cueObj) { ls.group.remove(ls.cueObj.group); disposeObject(ls.cueObj.group); ls.cueObj = null; }
     ls.cueSig = sig;
     if (cue) {
       const fr = ls.plan.frame;
+      const bT0 = performance.now();
       ls.cueObj = buildDoorCue(ls.plan, cue, ls.ground, { x: fr.ox, y: fr.oy });
+      if (performance.now() - bT0 >= 25) hitchlog.note('interieur: deurmarkering bouwen', performance.now() - bT0); // #1534
       ls.group.add(ls.cueObj.group);
     }
   }
@@ -442,7 +459,10 @@ function updateLive(w, ls, dt, p, onFoot) {
   if (was < 0.05 && ls.open > 0.05 && !plan.shop && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'door_wood_open', x: fr.ox, y: fr.oy }); }
   if (was > 0.95 && ls.open < 0.95 && w.audioEvents && w.audioEvents.length < 64 && S.time - (ls.closeAt || -9) > 3) { ls.closeAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'door_wood_close', x: fr.ox, y: fr.oy }); }
   if (was < 0.05 && ls.open > 0.05 && plan.shop && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'shop_bell', x: fr.ox, y: fr.oy }); }
+  const cueT0 = performance.now();
   refreshDoorCue(w, ls, dd, inside, st.open);
+  const cueMs = performance.now() - cueT0;
+  if (cueMs >= 25) hitchlog.note('interieur: deurmarkering', cueMs); // #1534
   // a closed door says so, once per approach
   if (!st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
     S.closedAt.set(ls.b, S.time);
@@ -471,14 +491,17 @@ function updateLive(w, ls, dt, p, onFoot) {
   else if (!inside && S.inside === ls) { S.inside = null; emit({ type: 'leave', plan, b: ls.b }); }
   // the people: only when open (or you are in), and only close by
   const wantNpcs = (st.open || inside) && dd < NPC_R && !S.sceneHeld.has(ls.b); // een pand dat een scène vasthoudt heeft alleen de figuren van de scène
-  if (wantNpcs && !ls.npcsOn) addNpcs(ls);
+  if (wantNpcs && !ls.npcsOn) { const nT0 = performance.now(); addNpcs(ls); const nMs = performance.now() - nT0; if (nMs >= 25) hitchlog.note('interieur: figuren zetten', nMs); } // #1534
   else if (!wantNpcs && ls.npcsOn) dropNpcs(ls);
   if (ls.npcsOn && ls.npcTodo && ls.npcTodo.length) {
     const plan2 = streamPlanner(), g = plan2.grant('actors', 6);
-    if (g > 0) { const t0 = performance.now(); buildNextNpc(ls); plan2.spend('actors', performance.now() - t0); }
+    if (g > 0) { const t0 = performance.now(); buildNextNpc(ls); const nms = performance.now() - t0; plan2.spend('actors', nms); if (nms >= 25) hitchlog.note('interieur: figuur bouwen', nms); } // #1534
   }
   if (ls.npcsOn && dd < NPC_R) {
+    const crT0 = performance.now();
     applyCrowd(w, ls);
+    const crMs = performance.now() - crT0;
+    if (crMs >= 25) hitchlog.note('interieur: publiek', crMs); // #1534
     // Seen from outside only what shows through a window or the door; the rest is behind a wall and costs nothing (no draw, no animation)
     let eye = null;
     if (!inside) { if (!ls.spans) ls.spans = sightSpans(plan); eye = toLocal(fr, p.x, p.y); }
@@ -510,8 +533,8 @@ export function updateInteriors(dt, w) {
   S.world = w;
   S.time += dt;
   const onFoot = !p.inVehicle && !p.swimming && !p.dead;
-  if ((S.scan -= dt) <= 0) { S.scan = 0.3; scan(w, p); }
-  for (const ls of S.live.values()) updateLive(w, ls, dt, p, onFoot);
+  if ((S.scan -= dt) <= 0) { S.scan = 0.3; const sT0 = performance.now(); scan(w, p); const sMs = performance.now() - sT0; if (sMs >= 25) hitchlog.note('interieur: scan', sMs); } // #1534
+  for (const ls of S.live.values()) { const uT0 = performance.now(); updateLive(w, ls, dt, p, onFoot); const uMs = performance.now() - uT0; if (uMs >= 25) hitchlog.note('interieur: pand bijwerken', uMs); } // #1534
   w.insideBuilding = !!S.inside || !!w.insideExternal; // read by police.js (the walls are the sight lines) and worldevents.js (indoor sound)
   w.insideKind = S.inside ? S.inside.plan.kind : w.insideExternal ? 'woning' : null; // read by sfx/ambience.js and audio.js: the room tone and the muffled music per kind (sfx/binnenklank.js)
   w.insideSub = S.inside ? S.inside.plan.sub || null : null;

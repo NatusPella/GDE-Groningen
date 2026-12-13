@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Haperingen vastleggen (#1534): het spel noteert op jouw apparaat elk beeld dat een kwart seconde of langer duurt, met de plek, het geheugen en wat er net werd geladen of opgeslagen. Onder Over > Problemen bewaart Hapering melden de laatste metingen en kopieert ze om in je melding te plakken; de regels staan ook in het foutrapport. Aan of uit onder Instellingen > Spel; er wordt niets verstuurd. Samen spelen: lokaal per speler, elke speler houdt een eigen log.
+- Minder haperingen bij het rijden en lopen door de stad (#1534, #1548): het grasland rond water en wegen, het straatmeubilair en straatdetail van een nieuwe wijk, de oversteekplekken van voetgangers en de deurmarkering van winkels worden nu in kleine stukjes per beeld opgebouwd in plaats van in een keer (voorheen seconden stilstand). Geparkeerde auto's tekenen alleen nog hun volle model, zonder de onzichtbare lichtere kopieen eroverheen: een derde minder driehoeken per auto en geen andere vorm meer als je er dichtbij komt. Samen spelen: lokaal per speler, ieders spel bouwt zijn eigen omgeving.
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.

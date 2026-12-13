@@ -14,7 +14,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { lensActive, lensBlocks, lensPaal, lensVersion } from './cinelens.js';
 import { devWarn } from './devwarn.js';
 import { plainBack } from './canvastex.js';
-import { furnitureForTile, furnitureColliders, spotFreeOnMap, LAMP_AWNING, DESTINATIONS } from './streetfurniture.js';
+import { furnitureForTileSteps, furnitureColliders, spotFreeOnMap, LAMP_AWNING, DESTINATIONS } from './streetfurniture.js';
 import { worldSignPlaces, worldTownSigns } from './worldplaces.js';
 import { boardQuads, bordTekst, paneelTekst, bordHeeftTekst } from './boardquad.js';
 import { mergeGeometries, tint } from './geomerge.js';
@@ -29,7 +29,8 @@ const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij v
 import { EDGE_CLASSES, edgeColour, edgeHeight } from './edgeclasses.js';
 import { applyInteriorCut } from './interiorcut3d.js';
 import { propGeometry } from './propmodels3d.js'; // de gedeelde props (propregister.js)
-import { detailForTile } from './streetdetail.js'; // de detaillaag voor wijken en dorpen (#1353)
+import { detailForTile, detailForTileSteps } from './streetdetail.js'; // de detaillaag voor wijken en dorpen (#1353)
+import { streamPlanner } from './streamplanner.js';
 import { hitchlog } from './hitchlog.js';
 
 // the game draws its own lamps and path bollards (see above)
@@ -309,7 +310,14 @@ function rebuildBoards(boards) {
 // weg (tilecache.js). Zonder log (of als de log niet ver genoeg teruggaat) alles, zoals voorheen.
 const STALE_REACH_M = 300;
 
-function tileItems(i, j) {
+// #1534: een tegel bouwen (furnitureForTile met alle kaartvragen) kostte 300 tot 450 ms in één beeld, en dichtbij een tegelrand komen er tot
+// vier tegels tegelijk bij (de gantry-straal is 650 m). Nu is een tegel een taak (generator) die pumpTileJobs per beeld een paar
+// milliseconden vooruit helpt, de dichtstbijzijnde eerst, binnen het budget van de gedeelde planner (klasse 'road'). Dezelfde regels,
+// dezelfde uitvoer; tot een tegel klaar is staan er geen items van (zoals vroeger buiten het bereik), en de volgende bouw van het
+// beeld pakt ze op. Een taak die klaar is terwijl de kaart in die buurt veranderde, wordt weggegooid en opnieuw gedaan.
+const tileJobs = new Map(); // sleutel 'i,j' (of 'd:i,j' voor de detaillaag) -> { gen, ver, i, j, kind }
+const TILE_JOB_MS = 3;
+function syncStaleTiles() {
   // #314 C2: komt er een tegel bij of gaat die weg (map.geoVer), dan is de cache oud.
   // Tijdens een reeks streamende tegels (of de opening, die van plek naar plek springt)
   // wacht de opruiming tot de tegelwachtrij leeg is: de bestaande meubels blijven dan
@@ -318,11 +326,12 @@ function tileItems(i, j) {
     const tilesCalm = tilesCalmGate(map);
     if (tilesCalm) { dropStaleTiles(tiles, map.geoLog, tilesGeoVer, STALE_REACH_M); tilesGeoVer = map.geoVer; }
   }
-  const key = `${i},${j}`;
-  let t = tiles.get(key);
-  if (t) return t.items;
+}
+
+function* tileSteps(i, j, intro) {
   const x0 = GRID_X0 + i * TILE_M, y0 = GRID_Y0 + j * TILE_M;
   const roads = map.roadsNear(x0 + TILE_M / 2, y0 + TILE_M / 2, TILE_M * 0.71 + 220);
+  yield;
   // #314 C2b: het gecombineerde straatmeubilair uit het meubelraster (pinned stad
   // plus gestroomde tegels), niet uit de hele array.
   const mapped = (map.furnitureGrid ? map.furnitureGrid.query(x0 - 50, y0 - 50, x0 + TILE_M + 50, y0 + TILE_M + 50) : []).filter((m) => {
@@ -332,44 +341,110 @@ function tileItems(i, j) {
   // (the tiles' flat water too: a fence is not drawn across it)
   const wx = x0 + TILE_M / 2, wy = y0 + TILE_M / 2, wr = TILE_M * 0.71 + 60;
   const water = map.waterNear(wx, wy, wr).concat(map.flatWaterNear ? map.flatWaterNear(wx, wy, wr) : []);
+  yield;
   // the track and the houses of the tiles round it: a mapped fence is not drawn through them (#124)
   const rails = map.railNear ? map.railNear(wx, wy, wr) : gridItems(map.railGrid);
   const buildings = map.buildingsNear ? map.buildingsNear(wx, wy, wr) : [];
+  yield;
   // In de openingsfilm geen plaatsnaam-/wegwijzerborden per nieuwe wijk bouwen:
   // die regel (alle plaatsen langs de wegen) is de duurste stap van de tegel en
   // valt in het niet bij wat de film laat zien (#4).
-  const intro = typeof document !== 'undefined' && document.body && document.body.classList.contains('intro-montage');
-  const res = furnitureForTile({ x0, y0, size: TILE_M, roads, mapped: intro ? [] : mapped, water, rails, buildings, places: worldSignPlaces() || DESTINATIONS, opts: { ...GAME_OPTS, towns: intro ? [] : worldTownSigns() } });
+  const res = yield* furnitureForTileSteps({ x0, y0, size: TILE_M, roads, mapped: intro ? [] : mapped, water, rails, buildings, places: worldSignPlaces() || DESTINATIONS, opts: { ...GAME_OPTS, towns: intro ? [] : worldTownSigns() } });
   // nothing that stands on one spot goes on the asphalt, into a house or into
   // the water: the map answers for what is drawn (#463)
-  const all = res.items;
-  const items = all.filter((it) => !POINT_KINDS.has(it.k) || spotFreeOnMap(map, it.x, it.y, it.k === 'lamp' ? { house: LAMP_AWNING } : undefined));
-  tiles.set(key, t = { items, colliders: items.length === res.items.length ? res.colliders : furnitureColliders(items), detail: !DETAIL_ON() || intro });
-  return t.items;
+  const all = res.items, items = [];
+  let n = 0;
+  for (const it of all) {
+    if (!POINT_KINDS.has(it.k) || spotFreeOnMap(map, it.x, it.y, it.k === 'lamp' ? { house: LAMP_AWNING } : undefined)) items.push(it);
+    if (++n % 120 === 0) yield;
+  }
+  return { items, colliders: items.length === all.length ? res.colliders : furnitureColliders(items), detail: !DETAIL_ON() || intro };
+}
+
+// De tegel als hij klaar is; anders null en (als dat nog niet gebeurde) de taak starten.
+function tileEntry(i, j) {
+  syncStaleTiles();
+  const key = `${i},${j}`;
+  const t = tiles.get(key);
+  if (t) return t;
+  if (!map || tileJobs.has(key)) return null;
+  const intro = typeof document !== 'undefined' && document.body && document.body.classList.contains('intro-montage');
+  tileJobs.set(key, { gen: tileSteps(i, j, !!intro), ver: map.geoVer, i, j, kind: 'tile', key });
+  return null;
+}
+const tileItems = (i, j) => { const t = tileEntry(i, j); return t ? t.items : []; };
+
+// Is wat een taak met gegevens van versie ver bouwde nog goed? Dezelfde regel als de cache (dropStaleTiles), op een los kaartje.
+function jobStillFresh(job) {
+  if (!map || job.ver === map.geoVer) return true;
+  const probe = new Map([[job.key, 1]]);
+  dropStaleTiles(probe, map.geoLog, job.ver, STALE_REACH_M);
+  return probe.has(job.key);
+}
+
+function pumpTileJobs(px, py, all = false) {
+  if (!tileJobs.size) return;
+  const plan = streamPlanner();
+  const budget = all ? Infinity : plan.grant('road', TILE_JOB_MS);
+  if (!(budget > 0)) return;
+  const t0 = performance.now();
+  const order = [...tileJobs.values()].sort((p, q) => (p.kind === q.kind ? 0 : p.kind === 'tile' ? -1 : 1)
+    || Math.hypot(GRID_X0 + (p.i + 0.5) * TILE_M - px, GRID_Y0 + (p.j + 0.5) * TILE_M - py) - Math.hypot(GRID_X0 + (q.i + 0.5) * TILE_M - px, GRID_Y0 + (q.j + 0.5) * TILE_M - py));
+  for (const job of order) {
+    let r = null;
+    while (performance.now() - t0 < budget) {
+      const sT = performance.now();
+      r = job.gen.next();
+      const sMs = performance.now() - sT;
+      if (sMs >= 25) hitchlog.note(`straatmeubilair ${job.kind} ${job.i},${job.j}: stap van ${sMs.toFixed(0)} ms`, sMs);
+      if (r.done) break;
+    }
+    if (r && r.done) {
+      tileJobs.delete(job.key);
+      if (!jobStillFresh(job)) { dirty = true; continue; } // de kaart veranderde in de buurt: de volgende bouw start de taak opnieuw
+      if (job.kind === 'tile') tiles.set(`${job.i},${job.j}`, r.value);
+      else {
+        const t = tiles.get(`${job.i},${job.j}`);
+        if (t && !t.detail) { for (const it of r.value.mine) t.items.push(it); for (const c of r.value.colliders) t.colliders.push(c); t.detail = true; }
+      }
+      dirty = true;
+    }
+    if (performance.now() - t0 >= budget) break;
+  }
+  if (!all) plan.spend('road', performance.now() - t0);
+}
+// Alle openstaande tegeltaken in een keer afmaken (tests, een film die de tegels vooraf nodig heeft, het laadscherm).
+export function flushFurnitureJobs(px = 0, py = 0) {
+  for (let guard = 0; tileJobs.size && guard < 50; guard++) pumpTileJobs(px, py, true);
 }
 
 // De detaillaag (streetdetail.js, #1353) hoort alleen bij wat dichtbij is (DETAIL_REACH) en komt per tegel, hoogstens één per keer
 // (en pas als de meubelitems van de tegel er zijn): de tegel van een dorp kost enkele tientallen ms. De items gaan in de lijst van
 // de tegel (itemsNear en de botsingen lezen die), dus ze verdwijnen ook mee met de cache (dropStaleTiles).
 const DETAIL_REACH = 175;
-function ensureDetail(i, j) {
-  const t = tiles.get(`${i},${j}`);
-  if (!t || t.detail) return false;
-  t.detail = true;
+function* detailSteps(i, j, lin) {
   const x0 = GRID_X0 + i * TILE_M, y0 = GRID_Y0 + j * TILE_M;
   const wx = x0 + TILE_M / 2, wy = y0 + TILE_M / 2, wr = TILE_M * 0.71 + 60;
   const roads = map.roadsNear(wx, wy, TILE_M * 0.71 + 220);
+  yield;
   const water = map.waterNear(wx, wy, wr).concat(map.flatWaterNear ? map.flatWaterNear(wx, wy, wr) : []);
   const rails = map.railNear ? map.railNear(wx, wy, wr) : gridItems(map.railGrid);
+  yield;
   const buildings = map.buildingsNear ? map.buildingsNear(wx, wy, wr) : [];
-  const det = detailForTile({ x0, y0, size: TILE_M, roads, buildings, water, rails, trees: map.treesNear ? map.treesNear(wx, wy, wr) : [] });
-  if (!det.length) return true;
+  const trees = map.treesNear ? map.treesNear(wx, wy, wr) : [];
+  yield;
+  const det = yield* detailForTileSteps({ x0, y0, size: TILE_M, roads, buildings, water, rails, trees });
   // een gemapte heg of hek op dezelfde plek gaat voor (geen dubbele rand)
-  const lin = t.items.filter((it) => it.k === 'hedge' || it.k === 'fence');
   const mine = det.filter((it) => !(it.k === 'tuinhaag' || it.k === 'fence' || it.k === 'lattenhek') || !lin.some((o) => Math.abs(o.x - it.x) < 3 && Math.abs(o.y - it.y) < 3));
-  for (const it of mine) t.items.push(it);
-  for (const c of furnitureColliders(mine)) t.colliders.push(c);
-  return true;
+  return { mine, colliders: furnitureColliders(mine) };
+}
+// De detaillaag van een tegel als taak starten (hoogstens een per tegel); true als hij al klaar is.
+function ensureDetail(i, j) {
+  const t = tiles.get(`${i},${j}`);
+  if (!t || t.detail) return true;
+  const key = `d:${i},${j}`;
+  if (!tileJobs.has(key)) tileJobs.set(key, { gen: detailSteps(i, j, t.items.filter((it) => it.k === 'hedge' || it.k === 'fence')), ver: map.geoVer, i, j, kind: 'detail', key });
+  return false;
 }
 
 // the items within reach of (x, y), from the tiles round it
@@ -430,6 +505,7 @@ const inLens = (it) => !LENS_LIJN.has(it.k) && (LENS_PAAL.has(it.k) ? lensPaal(i
 let lastLens = -1;
 export function updateStreetFurniture3D(px, py, force = false) {
   if (!scene || !map) return;
+  pumpTileJobs(px, py); // #1534: de tegeltaken een paar milliseconden verder; een klaar geworden tegel zet dirty
   if (lensVersion() !== lastLens) { lastLens = lensVersion(); force = true; }
   if (!force && !dirty && Math.hypot(px - lastX, py - lastY) < REBUILD_MOVE) return;
   lastX = px; lastY = py; dirty = false;
@@ -443,13 +519,7 @@ export function updateStreetFurniture3D(px, py, force = false) {
       if (t && !t.detail) want.push([i, j, Math.hypot(GRID_X0 + (i + 0.5) * TILE_M - px, GRID_Y0 + (j + 0.5) * TILE_M - py)]);
     }
     want.sort((p, q) => p[2] - q[2]);
-    if (want.length) {
-      const detT0 = performance.now();
-      if (ensureDetail(want[0][0], want[0][1])) near = itemsNear(px, py, LOD.gantry);
-      const detMs = performance.now() - detT0;
-      if (detMs >= 25) hitchlog.note(`straatdetail tegel ${want[0][0]},${want[0][1]}`, detMs); // #1534: de detaillaag van een tegel wordt in één beeld gebouwd
-      if (want.length > 1) dirty = true;
-    }
+    for (const w of want.slice(0, 2)) ensureDetail(w[0], w[1]); // #1534: de detaillaag komt als taak, de dichtstbijzijnde eerst
   }
   const gantries = [], boards = [];
   const ground = (it) => (it.z !== undefined ? it.z : map.groundHeightAt ? map.groundHeightAt(it.x, it.y, 0) : 0);
@@ -501,8 +571,8 @@ function streamFurnitureProps(world, px, py) {
     const wasNew = !tiles.has(`${i},${j}`);
     if (wasNew && newTiles >= PROP_NEW_TILES_PER_CALL) continue;
     if (wasNew) newTiles++;
-    tileItems(i, j);
-    const t = tiles.get(`${i},${j}`);
+    const t = tileEntry(i, j); // #1534: een tegel is een taak; zijn botsingen komen zodra hij klaar is
+    if (!t) continue;
     for (const c of t.colliders) {
       if (Math.abs(c.x - px) > PROP_REACH || Math.abs(c.y - py) > PROP_REACH) continue;
       want.add(c.key);

@@ -27,6 +27,7 @@ import { dierVanKind, ONTDEK_M, SET_DIEREN, biotoopVanPlek, veeVoorPlek } from '
 import { urbanWeight } from './provinceworld.js';
 import { inBebouwdeKom } from './worldplaces.js';
 import { recordUnique } from './achievements.js';
+import { hitchlog } from './hitchlog.js';
 
 // Ambient trailer-parody wildlife: seagulls over the Diepenring,
 // ducks and geese on the canals, pigeon flocks on the squares, the odd
@@ -305,8 +306,11 @@ function maintain(world, focus = null, n = 1) {
   const count = { seagull: 0, grazer: 0, duck: 0, pigeon: 0, cat: 0, dog: 0, reiger: 0, zeehond: 0, vis: 0, ree: 0, vos: 0, wolf: 0, ezel: 0, alpaca: 0, varken: 0, haas: 0 };
   for (const a of list) if (!lokaal || hier(a)) count[a.kind === 'cow' || a.kind === 'sheep' || a.kind === 'gans' ? 'grazer' : a.kind]++;
   const rng = Math.random;
+  let wT = performance.now();
+  const stap = (naam) => { const t = performance.now(); if (t - wT >= 25) hitchlog.note('dieren: ' + naam, t - wT); wT = t; }; // #1534: welk stuk van het onderhoud duurt lang
   const waterClose = waterNearby(map, player.x, player.y, BIAS_SEARCH_RADIUS);
   const greenPolys = map.greenNear(player.x, player.y, BIAS_SEARCH_RADIUS);
+  stap('water en groen zoeken');
 
   for (let n = count.seagull; n < LIMITS.seagull; n++) {
     const spot = waterClose ? waterPointNear(map, player.x, player.y, rng, 10, SPAWN_RADIUS) : null;
@@ -316,7 +320,9 @@ function maintain(world, focus = null, n = 1) {
       list.push(newSeagull(player.x + Math.cos(ang) * rad, player.y + Math.sin(ang) * rad, rng));
     }
   }
+  stap('meeuwen');
   const green = greenPolys.length && count.grazer < LIMITS.grazer && rng() < 0.3 ? layerPointNear(map, 'greenNear', player.x, player.y, rng, 15, SPAWN_RADIUS) : null;
+  stap('plek voor vee');
   const biotoop = green ? biotoopVanPlek(streekId, urbanWeight(green.x, green.y), inBebouwdeKom(green.x, green.y)) : null;
   const vee = green ? veeVoorPlek(streekId, biotoop, ((world.clock % 24) + 24) % 24, rng()) : null;   // #330: nooit in de bebouwde kom
   if (vee === 'gans') {
@@ -329,10 +335,15 @@ function maintain(world, focus = null, n = 1) {
     for (let k = 0; k < herd && count.grazer + k < LIMITS.grazer; k++) if (openGround(map, green.x + k * 1.5, green.y + k * 0.8)) list.push(newGrazer(vee, green.x + k * 1.5, green.y + k * 0.8, rng));
   }
   if (waterClose) list.push(...spawnWaterLife(map, player, streekId, count, getSettings().quality, rng));
-  for (const p of spawnProvinceAnimals(spawnCtx(world, player, streekId, rng), count)) list.push(p);   // ree, vos, wolf, erfdieren (provinceanimals.js)
+  stap('waterdieren');
+  for (const p of spawnProvinceAnimals(spawnCtx(world, player, streekId, rng), count)) list.push(p);
+  stap('streekdieren');   // ree, vos, wolf, erfdieren (provinceanimals.js)
   if (count.duck < LIMITS.duck - 1 && waterClose) list.push(...spawnDucks(map, player.x, player.y, rng));
+  stap('eenden');
   if (count.pigeon < LIMITS.pigeon * MODS.pigeons - 5) list.push(...spawnPigeonFlock(map, player.x, player.y, rng));
+  stap('duiven');
   if (count.cat < LIMITS.cat && rng() < 0.35) list.push(...spawnCat(map, player.x, player.y, rng));
+  stap('katten');
   if (!focus && count.dog < LIMITS.dog && rng() < 0.5) list.push(...spawnDog(world, rng));
 }
 
