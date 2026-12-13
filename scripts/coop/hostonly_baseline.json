@@ -26,7 +26,6 @@
   "missie/stunt": "deels",
   "regel/bijbanen": "deels",
   "regel/eigen-voertuig": "deels",
-  "regel/gesprekken": "nee",
   "regel/minigames": "deels",
   "regel/missies": "deels",
   "regel/moeilijkheid": "deels",
@@ -171,7 +170,7 @@
   },
   "coopgast.js": {
    "rol": 1,
-   "zin": 1,
+   "zin": 2,
    "host": 0
   },
   "coopgastlokaal.js": {

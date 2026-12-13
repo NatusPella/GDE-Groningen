@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, gesprekken (#1562): de lijst met wat een gast mag zegt niet meer dat praten alleen voor wie het spel opende is; er bestaat geen gesprek dat alleen de host kan voeren, en de tekstbellen van voorbijgangers zie je al op je eigen scherm. Per speler: keuzegesprekken stem je mee, een gesprek thuis voer je in je eigen spel.
 - Samen spelen, laden en overdragen voor iedereen (#1566): ook een gast kan voorstellen dat iedereen stopt zodat hij een ander spel laadt (dezelfde stemming, J of N, 20 s), en een gast kan bij de spelerslijst vragen of de host het spel wil overdragen (de host krijgt een melding en beslist zelf). Per speler: wie het voorstel doet laadt zelf; de anderen gaan terug naar hun eigen spel.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
 - De cast heeft kleding die bij zijn personageblad past (#1366): wie een pet, overall, schort, uniform, pak of vest draagt volgens het blad, draagt dat nu ook in de scènes (73 van de 94 figuren, met bril, baard en leeftijd waar het blad dat noemt). Samen spelen: de kleding hangt aan het personage; een gast ziet dezelfde kleding als wie het spel opende.
