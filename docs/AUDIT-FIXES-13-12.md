@@ -12,7 +12,7 @@ Samen spelen bij elke regel: zie [COOP-GAST.md](COOP-GAST.md), sectie "Audit 13-
 | Heli-ringtocht Backspace stopt iedereen (ook regatta, ringrace) | `heliringwedstrijd.js`, `regatta.js`, `ringrace.js`, `multiplayerwedstrijd.js` | `wedHostStopRegel`: stopt alleen jezelf | `scripts/coop/wedstop_test.mjs` |
 | Trein van weggevallen gast-machinist blijft in dienst | `coopnet.js` (`ruimRijderOp`) | opruimen in `onLost` | `scripts/coop/treinlost_test.mjs` |
 | Aanbod vrachtkonvooi zonder handnee en dubbele levering | `vrachtkonvooinet.js` | handnee bij verlopen of bezet, tweede aanbod geweigerd | `vrachtkonvooinet_test.mjs` |
-| `guestsave_test` kan niet falen | `scripts/guestsave_test.mjs` | zie noot hieronder | zelf |
+| `guestsave_test` kan niet falen | `scripts/guestsave_test.mjs` | de test faalt nu bij een fout (exit 1, eerder altijd 0 door de GEDEKT-regel) | zelf |
 | `cutdeel`: vrije tekst en willekeurige audio-URL naar iedereen | `coopcut.js` | vaste vorm, alleen eigen stemmappen, frequentielimiet 30 s | `scripts/coopcut_test.mjs` |
 | IP-opzoeking bij openbare host: oneerlijke tekst, wachtwoord pas later | `joingate.js`, `lobbyui.js`, `lobby.js`, `onlineconsent.js` | wachtwoord versleuteld in het verzoek, eerlijke tekst | `scripts/net_joingate_test.mjs` |
 | Gast geeft op bij onleesbaar aanbod | `net/brokers.js`, `net/rtcroom.js` | negeren zoals de host | `scripts/net_rtcroom_test.mjs`, `net_brokers_test.mjs` |
@@ -24,5 +24,4 @@ Samen spelen bij elke regel: zie [COOP-GAST.md](COOP-GAST.md), sectie "Audit 13-
 | Electron geeft elke toestemming | `desktop/guards.cjs`, `desktop/main.js` | alleen volledig scherm en pointerlock; kapot %-teken is een 400 | `scripts/desktop_guards_test.mjs` |
 | Gast-heliringen elk beeld herbouwd; HUD-JSON elk beeld | `heliringwedstrijd.js`, `treinrijders.js` | cache en tijdcontrole eerst | `heliringrules_test.mjs` (alleen regressie) |
 
-Noot guestsave_test: zie de commit; wat niet kon falen is niet apart bewezen.
 Niet getest: echte netwerken en Electron-vensters; CSP is alleen een kop, niet in een echte browser bekeken.
