@@ -45,6 +45,7 @@ import { toggleChoice } from './difficulty.js'; // #1169: Rij-assist per save
 import { reportCrime } from './crime.js';
 import { shift as shiftGear } from './gearbox.js';
 import { wielInvoer } from './coopgast.js';
+import { driveTaps } from './multiplayerdrivebuttons.js';
 import { buildingAt } from './tileplace.js';
 import { isMissieVoertuig } from './missievoertuig.js';
 import { bedienTrekker } from './voertuigbediening.js';
@@ -207,7 +208,7 @@ export class Player {
       if (v.wrecked) { this.exitVehicle(map, world); if (v.blewUp && !v.isBike && !v.isScooter) this.blownOut(world, v); }
       else { // samen spelen (#291): een gast heeft het stuur; zijn invoer staat op zijn eigen figuur (#502)
         const stuur = world && world.coopWielSlot != null && world.coopFigures ? world.coopFigures[world.coopWielSlot] : null;
-        this.driveVehicle(dt, stuur && stuur.inVeh === v ? wielInvoer(stuur.input) : input, map, world); this.gz = v.z || 0; return; }
+        this.driveVehicle(dt, stuur && stuur.inVeh === v ? wielInvoer(stuur.input, (stuur.wielTaps = driveTaps(stuur.wielKeep || (stuur.wielKeep = {}), stuur.input && stuur.input.buttons))) : input, map, world); this.gz = v.z || 0; return; }
     }
 
     // Het dek van een boot is solide: wie erop staat is boven water, niet erin
@@ -1227,15 +1228,16 @@ export class Player {
     // #801: Stuurgevoeligheid onder Besturing; geldt voor de speler, niet voor bots of gasten
     const steerS = steerScale(steerIn, st.steerSensitivity);
     v.steerAnalog = isAnalogSteer(ax, input.padAxis ? input.padAxis[0] : 0); // #1288: the wheel follows a stick more directly than a key (pedalfeel.js)
-    v.shiftMode = st.shiftMode;
+    // golf4-g1 (B1): een gast aan het stuur rijdt niet op de schakelstand van de host: automaat, tot hij zelf schakelt (coopbestuur.js)
+    v.shiftMode = v.coopBestuurder ? (v.coopHandmatig ? 'manual' : 'auto') : st.shiftMode;
     v.driftAssist = toggleChoice('driveAssist', st.driftAssist);
     v.bikeAssist = toggleChoice('driveAssist', st.bikeAssist);
-    v.clutchIn = st.shiftMode === 'clutch' && input.isDown('j');
+    v.clutchIn = v.shiftMode === 'clutch' && input.isDown('j');
     // motorbikes: Shift pops a wheelie on the throttle or a stoppie on the brake
     // (a pedal bike: Ctrl lifts the front wheel, bewegingrules.js)
     v.trick = v.model && v.model.motorbike ? input.isDown('shift') : !!v.isBike && input.isDown('control');
     const motoSpeed = v.model && v.model.motorbike ? Math.abs(v.speed) : 0;
-    if (v.gb && st.shiftMode !== 'auto' && !held) {
+    if (v.gb && v.shiftMode !== 'auto' && !held) {
       const dir = input.wasPressed('.') ? 1 : input.wasPressed(',') ? -1 : 0;
       if (dir) {
         const res = shiftGear(v.gb, dir, Math.abs(v.speed) / speedCap(v));

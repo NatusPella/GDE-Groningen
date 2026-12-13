@@ -8,6 +8,7 @@ import { zetRoer } from './crewroles.js'; // het roer van het gezelschap (ADR 00
 // Schade, politie en diefstalgevolgen horen bij de gast: voertuig.coopBestuurder is zijn plek (coopgezocht.js).
 import { figures } from './coopclient.js';
 import { kanUitstappen, wielInvoer, recenteDruk, onthoudDruk, vergeetDruk } from './coopgast.js';
+import { driveTaps } from './multiplayerdrivebuttons.js';
 import { seatedOf } from './occupants.js'; // wie er op de stoelen zit (AI-passagiers)
 import { isPassief } from './cooppvp.js'; // een medespeler eruit trekken kan alleen buiten de passieve stand (#447)
 import { trekKandidaat, openDeurVoor, openDeurVoorRol, trekPunt, deurNaam } from './vehicledoors.js'; // deur, bereik en stilstand (#459)
@@ -241,7 +242,7 @@ function klaar(world, slot, r, l) {
   delete rijders(world)[slot];
   if (v) { // het wrak van een gast (ook als het pas daarna zinkt of ontploft) is zijn zaak, geen getuige voor de host
     if (v.wrecked || v.sinking || v.disabled) v.wreckedByGast = slot;
-    v.coopBestuurder = null; if (v.driver === 'player') v.driver = null; v.horn = false; v.throttle = 0;
+    v.coopBestuurder = null; v.coopHandmatig = false; if (v.driver === 'player') v.driver = null; v.horn = false; v.throttle = 0;
   }
   if (!l) return;
   l.coopBestuurt = false;
@@ -361,7 +362,11 @@ export function bestuurTick(world, dt) {
       stoot(world, +slot, BESTUUR_TEKST.ver);
       continue;
     }
-    const inv = geblokkeerd ? wielInvoer({ mx: 0, my: 0, buttons: 2 }) : wielInvoer(invoerVan(world, +slot));
+    // golf4-g1 (B1): wat de gast dit beeld indrukte (richtingaanwijzer, schakelen) uit zijn knoppenbyte; r.taps is ook voor indicators.js
+    const ruw = invoerVan(world, +slot);
+    r.taps = geblokkeerd ? {} : driveTaps(r, ruw && ruw.buttons);
+    v.coopHandmatig = v.coopHandmatig || !!(r.taps['.'] || r.taps[',']); // hij schakelt zelf: deze rit is handgeschakeld (player.js)
+    const inv = geblokkeerd ? wielInvoer({ mx: 0, my: 0, buttons: 2 }) : wielInvoer(ruw, r.taps);
     if (haken.drive) haken.drive(r.proxy, dt, inv, world.map, world);
     if (r.proxy.inVehicle !== v) { klaar(world, +slot, r, l); continue; } // een motor gooide zijn rijder af
     l.x = v.x; l.y = v.y; l.angle = v.angle || 0; l.gz = v.z || 0; l.vx = 0; l.vy = 0; r.proxy.gz = v.z || 0;

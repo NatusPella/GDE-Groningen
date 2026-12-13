@@ -7,6 +7,8 @@
 // Alles wat de wereld van de host zou veranderen buiten zijn lichaam (een voertuig kopen, een gesprek met een
 // voorbijganger, een bijbaan of minigame starten) kan niet; de gast hoort dat in een korte melding.
 
+import { DRIVE_HORN } from './multiplayerdrivebuttons.js';
+
 // winkels waar een gast zelf iets koopt: alleen spullen voor hemzelf (geen voertuigen of wapens)
 // #1560: ook wapens en voertuigen (auto, fietsen, boot, heli): je koopt voor je eigen bezit met je eigen geld; een voertuig laat de host als kopie bij je neerzetten (coopbezit.js)
 export const WINKELS_GAST = new Set(['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']); // besluit eigenaar 13-12: ook voertuigen, in je eigen collectie (geen hostrecht)
@@ -246,17 +248,20 @@ export const WIEL_VERZOEK_S = 12;
 
 // De invoer van de bijrijder (stick en knoppen van het net) als invoer voor het voertuig van de bestuurder:
 // zelfde vorm als world.input (axis, isDown, wasPressed). bit 1 = rennen (hier: sprinten op een fiets), bit 2 = handrem.
-export function wielInvoer(r) {
+// golf4-g1 (B1): de overige bits zijn achter het stuur de toeter, de fietstruc, de richtingaanwijzers en het schakelen
+// (multiplayerdrivebuttons.js). taps: wat de gast dit beeld indrukte ({ '[': true, '.': true, ... } uit driveTaps); zonder taps
+// drukt hij niets in, zoals voorheen.
+export function wielInvoer(r, taps = null) {
   const mx = r && Number.isFinite(r.mx) ? Math.max(-1, Math.min(1, r.mx)) : 0;
   const my = r && Number.isFinite(r.my) ? Math.max(-1, Math.min(1, r.my)) : 0;
   const b = (r && r.buttons) | 0;
   return {
     axis: () => [mx, my],
-    isDown: (k) => (k === ' ' ? !!(b & 2) : k === 'shift' ? !!(b & 1) : k === 'control' ? !!(b & 8) :
+    isDown: (k) => (k === ' ' ? !!(b & 2) : k === 'shift' ? !!(b & 1) : k === 'control' ? !!(b & 8) : k === 'h' ? !!(b & DRIVE_HORN) :
       k === 'w' || k === 'arrowup' ? my < -0.3 : k === 's' || k === 'arrowdown' ? my > 0.3 :
       k === 'a' || k === 'arrowleft' ? mx < -0.3 : k === 'd' || k === 'arrowright' ? mx > 0.3 : false),
-    wasPressed: () => false,
-    consume: () => {},
+    wasPressed: (k) => !!(taps && taps[k]),
+    consume: (k) => { if (taps) delete taps[k]; },
   };
 }
 

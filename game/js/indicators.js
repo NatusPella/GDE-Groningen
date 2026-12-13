@@ -84,8 +84,19 @@ export function updateIndicators(dt, world) {
       if (pv.indTickT <= 0) { pv.indTickT = 0.66; sfxEvent(world, 'car_blinker', pv.x, pv.y); }
     } else pv.indTickT = 0;
   }
+  // Samen spelen (golf4-g1, B1): een gast die zelf rijdt (coopbestuur.js world.coopRijders) of het stuur kreeg (world.coopWielSlot)
+  // knippert met zijn eigen toetsen; de host telt de bocht en zet hem weer uit, de lampen gaan via de snapshot naar iedereen.
+  for (const r of Object.values(world.coopRijders || {})) {
+    const gv = r && r.v; if (!gv || gv === pv || gv.coopBestuurder !== r.slot || !canBlink(gv)) continue;
+    const t = r.taps || {};
+    tickPlayerIndicator(gv, dt, world.paused ? {} : { left: !!t['['], right: !!t[']'], hazard: !!t.p });
+    delete t['[']; delete t[']']; delete t.p;
+  }
+  const stuur = world.coopWielSlot != null && world.coopFigures ? world.coopFigures[world.coopWielSlot] : null;
+  const wt = stuur && stuur.inVeh === pv ? stuur.wielTaps : null;
+  if (wt && pv && canBlink(pv) && !world.paused) { tickPlayerIndicator(pv, 0, { left: !!wt['['], right: !!wt[']'], hazard: !!wt.p }); delete wt['[']; delete wt[']']; delete wt.p; }
   for (const v of world.vehicles) {
-    if (v === pv || !canBlink(v)) continue;
+    if (v === pv || v.coopBestuurder || !canBlink(v)) continue;
     if (Math.abs(v.x - p.x) + Math.abs(v.y - p.y) > AI_RANGE * 1.5) { if (v.indicator && v.indicator !== 'hazard') v.indicator = null; continue; }
     if (v.driver === 'player') continue;
     tickAiIndicator(v, dt);

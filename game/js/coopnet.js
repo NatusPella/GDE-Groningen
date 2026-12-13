@@ -71,6 +71,7 @@ import { saveGame as bewaarNu } from './savehook.js';
 import { coopVanModel } from './vehicleregister.js'; // de stoelen en passagiers per voertuigmodel (#452)
 import { assistFactors } from './assist.js';
 import { getSettings } from './settings.js';
+import { driveButtons, resetDriveButtons } from './multiplayerdrivebuttons.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } from './multiplayerwedstrijd.js';
@@ -1395,6 +1396,10 @@ export function tickCoopNet(world, dt) {
     const inp = world.input;
     const m = makeClientInput(inp && inp.axis ? inp.axis() : [0, 0], !!(inp && inp.isDown && inp.isDown('shift')), world.camYaw, !!((world.coopWiel || world.coopBestuurder || world.coopWedstrijd) && inp && inp.isDown && inp.isDown(' ')), !world.coopInVoertuig && springKnop(n, inp, dt), !world.coopInVoertuig && !!(inp && inp.isDown && inp.isDown('control')), !world.coopInVoertuig && !!world.coopAanvalKnop, !world.coopInVoertuig && !!world.coopZichtKnop); // zicht: de kijker van het jachtgeweer; // springen en bukken te voet, de aanvalsknop met een wapen (#434)
     // voetbal (#981): tijdens de wedstrijd krijgen de bits van dezelfde byte de betekenis van de voetbalknoppen (voetbalrules.js KNOP); geen nieuw bericht, wel andere bits
+    // golf4-g1 (B1): achter het stuur (zelf rijden of het stuur gekregen) dragen de vrije bits van dezelfde byte de toeter, de fietstruc,
+    // de richtingaanwijzers en het schakelen (multiplayerdrivebuttons.js); geen nieuw bericht. Een bijrijder zonder stuur stuurt ze niet.
+    if (world.coopInVoertuig && (world.coopWiel || world.coopBestuurder)) m.buttons = driveButtons(n.rijKnoppen || (n.rijKnoppen = {}), inp, dt, { manual: getSettings().shiftMode !== 'auto' });
+    else if (n.rijKnoppen) resetDriveButtons(n.rijKnoppen);
     if (world.coopKnoppenHaak) { const kb = world.coopKnoppenHaak(inp); if (kb != null) m.buttons = kb & 0xff; }
     if (world.coopAxisHaak) { const ax = world.coopAxisHaak(inp); if (ax) { m.mx = ax[0]; m.my = ax[1]; } }   // voetbal: de stick draait mee met de camera van deze speler (footballcam.js)
     // de kluis draaien (#438): Spatie zet het cijfer vast, dus je springt of schiet niet en je blijft staan
