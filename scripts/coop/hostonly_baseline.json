@@ -150,7 +150,7 @@
    "host": 0
   },
   "coopclient.js": {
-   "rol": 6,
+   "rol": 1,
    "zin": 0,
    "host": 0
   },
@@ -395,8 +395,8 @@
    "host": 0
   },
   "pausemenu.js": {
-   "rol": 3,
-   "zin": 0,
+   "rol": 4,
+   "zin": 1,
    "host": 0
   },
   "penalty.js": {
@@ -455,7 +455,7 @@
    "host": 0
   },
   "saveslotsui.js": {
-   "rol": 4,
+   "rol": 5,
    "zin": 0,
    "host": 2
   },

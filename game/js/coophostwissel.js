@@ -83,7 +83,7 @@ export function leesMomentopname(json) {
 }
 
 // ---- de berichten (JSON-gebeurtenissen; k begint met 'hw-') -------------------------------------------------------------
-export const HW = { PAUZE: 'hw-pauze', BOD: 'hw-bod', STUK: 'hw-stuk', JA: 'hw-ja', NEE: 'hw-nee', GELADEN: 'hw-geladen', DRAAIT: 'hw-draait', VERBIND: 'hw-verbind', ANNULEER: 'hw-annuleer', AANGESLOTEN: 'hw-aangesloten' };
+export const HW = { PAUZE: 'hw-pauze', BOD: 'hw-bod', STUK: 'hw-stuk', JA: 'hw-ja', NEE: 'hw-nee', GELADEN: 'hw-geladen', DRAAIT: 'hw-draait', VERBIND: 'hw-verbind', ANNULEER: 'hw-annuleer', AANGESLOTEN: 'hw-aangesloten', VRAAG: 'hw-vraag' };
 export const HERSTEL = { KOP: 'hw-hk', STUK: 'hw-hs' }; // variant 2: de herstelmomentopname voor als wie het spel opende wegvalt (JSON-gebeurtenissen, PROTO blijft 2)
 const KIND = new Set(Object.values(HW));
 export const isHostwissel = (b) => !!b && typeof b === 'object' && KIND.has(b.k);

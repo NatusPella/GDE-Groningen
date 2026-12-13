@@ -1006,7 +1006,7 @@ function spelHtml() {
           </section>
           <div class="pm-confirm" data-coop-load-confirm hidden>
             <p data-coop-load-text></p>
-            <div class="m-acts"><button type="button" class="m-bp" data-action="coop-load-go">Ja, sessie beëindigen en laden</button><button type="button" class="m-bt" data-action="coop-load-cancel">Annuleren</button></div>
+            <div class="m-acts"><button type="button" class="m-bp" data-action="coop-load-go">Ja, sessie beëindigen en laden</button><button type="button" class="m-bg" data-action="coop-load-voorstel" data-coop-load-voorstel hidden>Stel voor aan iedereen</button><button type="button" class="m-bt" data-action="coop-load-cancel">Annuleren</button></div>
           </div>
           <div class="pm-confirm" data-coop-new-confirm hidden>
             <p data-coop-new-text></p>
@@ -2242,6 +2242,7 @@ function runAction(a) {
       const box = root.querySelector('[data-coop-load-confirm]');
       if (!box) return;
       box.querySelector('[data-coop-load-text]').textContent = coopLoadTekst(world, 'Het laatste opgeslagen spel');
+      box.querySelector('[data-coop-load-voorstel]').hidden = !(world.coopRole === 'client' && meerSpelers(world)); // een gast kan ook voorstellen dat iedereen stopt (geen hostrecht, #1566)
       box.hidden = false;
       confirmEl.hidden = true;
       root.querySelector('[data-coop-new-confirm]').hidden = true;
@@ -2265,6 +2266,15 @@ function runAction(a) {
     // wie het laden de sessie voor iedereen laat stoppen, stelt het eerst voor: een gezamenlijke keuze (24-11); een gast verlaat alleen zelf de sessie
     if (world.coopRole === 'host' && meerSpelers(world)) groepAkkoord(world, 'laden', null, doe, () => status('Niet iedereen is akkoord; er wordt niets geladen.'));
     else doe();
+  } else if (a === 'coop-load-voorstel') {
+    // #1566: elke speler kan het laden voorstellen, niet alleen wie het spel opende; dezelfde stemming (J of N, 20 s). Zonder sessie met anderen: gewoon laden.
+    root.querySelector('[data-coop-load-confirm]').hidden = true;
+    const doe = () => {
+      const res = runCoopLoad(world, currentSlot(), { stop: stopCoopNet, save: saveGame, load: loadSlot });
+      if (res.ok) setOpen(false);
+      else status(COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.');
+    };
+    if (!groepAkkoord(world, 'laden', null, doe, () => status('Niet iedereen is akkoord; er wordt niets geladen.'))) status('Het voorstel is niet verstuurd. Probeer het zo nog eens.');
   } else if (a === 'coop-new-cancel') {
     root.querySelector('[data-coop-new-confirm]').hidden = true;
     confirmEl.hidden = false;

@@ -361,5 +361,18 @@ await t("F3i: de oude host zegt iedereen 'weg' (spel gestopt) zodra hij zijn hub
   assert.ok(!g1.messages.some((m) => /gestopt|verwijderd/.test(m)), 'geen melding dat het spel gestopt is: ' + g1.messages.slice(-3).join(' | '));
 });
 
-console.log(`hostwissel_test: ${n}/24 ok`);
+await t('#1566: een gast vraagt de host het spel over te dragen; de host krijgt een melding en beslist zelf, niets gaat vanzelf over', async () => {
+  const s = avond({ gasten: 2 }); const [g1] = s.gs;
+  await s.step(3);
+  assert.equal(W.vraagOverdracht(s.hw).ok, false, 'de host zelf hoeft niet te vragen');
+  const r = W.vraagOverdracht(g1); assert.ok(r.ok, 'de gast kan vragen');
+  assert.ok(tekstIn(g1, /gevraagd het spel aan jou over te dragen/), 'de gast hoort dat de vraag weg is');
+  assert.ok(await s.step(3, () => tekstIn(s.hw, /vraagt of jij het spel wilt overdragen/)), 'de host krijgt de vraag: ' + s.hw.messages.slice(-3).join(' | '));
+  assert.equal(rol(s.hw), 'host', 'de host blijft host zolang hij niets kiest');
+  assert.ok(!s.hw.coopHold && !g1.coopHold, 'niemand staat stil');
+  const aantal = s.hw.messages.length; W.vraagOverdracht(g1); await s.step(1);
+  assert.equal(s.hw.messages.length, aantal, 'een tweede vraag direct erna geeft geen tweede melding');
+});
+
+console.log(`hostwissel_test: ${n}/25 ok`);
 process.exit(0);

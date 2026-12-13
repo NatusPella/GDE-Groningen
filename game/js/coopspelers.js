@@ -91,6 +91,11 @@ export const kanEruitZetten = (rol, r) => rol === 'host' && !!r && !r.jij && r.s
 // Het spel overdragen (#439): de knop bij een speler (coophostwisselnet.js doet de overdracht, coophostwissel.js is de pure basis).
 export const kanOverdragen = (rol, r) => kanEruitZetten(rol, r);
 export const overdragenKnopTekst = 'Spel overdragen';
+// #1566: een gast kan het niet zelf overdragen (het spel loopt op de computer van wie het opende), maar wel vragen: de host beslist alleen of hij het doet.
+export const kanOverdrachtVragen = (rol, r) => rol !== 'host' && !!r && !r.jij && r.slot === 0;
+export const vraagOverdrachtKnopTekst = 'Vraag het spel over te dragen';
+export const vraagOverdrachtVerstuurd = (naam) => `Je hebt ${naam} gevraagd het spel aan jou over te dragen. ${naam} beslist zelf.`;
+export const vraagOverdrachtBinnen = (naam) => `${naam} vraagt of jij het spel wilt overdragen. Open de spelerslijst en kies Spel overdragen bij ${naam}, of doe niets.`;
 export const eruitKnopTekst = (bevestig) => (bevestig ? 'Zeker weten?' : 'Eruit zetten');
 export const eruitGezetTekst = (r) => `${r.naam} is uit het spel gezet. De anderen spelen door.`;
 // #971: de grijze knop rechtsonder heette alleen "Spelers" en niemand wist wat hij deed.

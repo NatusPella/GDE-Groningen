@@ -14,6 +14,7 @@ let N = {};
 export function zetCoopNet(api) { N = api; }
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
   HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, weggevallenTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
+import { vraagOverdrachtVerstuurd, vraagOverdrachtBinnen } from './coopspelers.js';
 import { weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { figures } from './coopclient.js';
 import { sceneLeeg } from './coopworld.js';
@@ -169,6 +170,13 @@ function eindPauze(world) { const w = st(world); w.pauze = null; ui(world).pauze
 const naamVan = (world, slot) => { const p = (world.coopRoster || []).find((x) => x && x.slot === slot); return (p && (p.naam || (charInfo(p.char) || {}).naam)) || 'De ander'; };
 
 // ---- wie het spel opende ----------------------------------------------------------------------------------------------
+// #1566: een gast vraagt de host het spel over te dragen. { ok } of { ok: false }.
+export function vraagOverdracht(world) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.session) return { ok: false };
+  let ok = false; try { ok = !!n.session.sendEvent({ k: HW.VRAAG }); } catch (e) { ok = false; }
+  if (ok) meld(world, vraagOverdrachtVerstuurd(naamVan(world, 0)), 5);
+  return { ok };
+}
 // Kan het nu? { ok } of { ok: false, tekst } (een Nederlandse reden voor de speler).
 export function kanOverdragen(world, slot) {
   const n = world.coopNet, w = st(world), d = w.deps;
@@ -542,6 +550,12 @@ export function wisselEvent(world, body, van = 0) {
   if (!body || typeof body.k !== 'string' || !body.k.startsWith('hw-')) return false;
   const w = st(world), n = world.coopNet;
   if (n && n.role === 'host') { // een antwoord van de speler die het spel krijgt
+    if (body.k === HW.VRAAG) { // #1566: een gast vraagt het spel over te nemen; de host krijgt alleen een melding en beslist zelf (hooguit eens per 30 s)
+      if (!(van > 0)) return false;
+      const nu = w.nu || 0; if (w.vraagTot && nu < w.vraagTot) return true;
+      w.vraagTot = nu + 30; meld(world, vraagOverdrachtBinnen(naamVan(world, van)), 8);
+      return true;
+    }
     if (body.k === HW.AANGESLOTEN) { if (w.aansluit && body.id === w.aansluit.id && van > 0) w.aansluit.aangesloten = true; return true; } // wie het spel opende is bij de nieuwe host aangekomen
     if (!w.oud || !w.oud.bezig) return false;
     const r = w.oud.ontvang(body, van, w.nu);

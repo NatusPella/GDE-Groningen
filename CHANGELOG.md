@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, laden en overdragen voor iedereen (#1566): ook een gast kan voorstellen dat iedereen stopt zodat hij een ander spel laadt (dezelfde stemming, J of N, 20 s), en een gast kan bij de spelerslijst vragen of de host het spel wil overdragen (de host krijgt een melding en beslist zelf). Per speler: wie het voorstel doet laadt zelf; de anderen gaan terug naar hun eigen spel.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
 - De cast heeft kleding die bij zijn personageblad past (#1366): wie een pet, overall, schort, uniform, pak of vest draagt volgens het blad, draagt dat nu ook in de scènes (73 van de 94 figuren, met bril, baard en leeftijd waar het blad dat noemt). Samen spelen: de kleding hangt aan het personage; een gast ziet dezelfde kleding als wie het spel opende.
 - Namen en inleidingen in het verhaal (#1362): niemand wordt nog genoemd voor je hem hebt ontmoet (Henk, Mem en Geert, en twee scènes met drie nieuwe namen tegelijk), en de baas van de rondvaartbijbaan heet nu Schipper Lubbert, zodat hij niet meer lijkt op een bestaande naam. Een paar gewijzigde regels zijn tot de volgende opnameronde alleen ondertitel. Samen spelen: voor iedereen gelijk, geen netwerkgegevens.

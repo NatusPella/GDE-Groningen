@@ -198,9 +198,10 @@ export function openSaveSlots(opts = {}) {
     if (!over || (over.kind !== 'coop-load' && over.kind !== 'coop-actie')) return '';
     const tekst = over.kind === 'coop-load' ? coopLoadTekst(world) : coopActieTekst(world, over.wat || 'Dit');
     const okDo = over.kind === 'coop-load' ? 'coop-load-ok' : 'coop-actie-ok';
+    const voorstel = over.kind === 'coop-load' && world.coopRole === 'client' && meerSpelers(world) ? '<button type="button" class="m-bg" data-grp="menu" data-do="coop-load-voorstel">Stel voor aan iedereen</button>' : ''; // #1566: ook een gast kan het laden voorstellen
     const okLabel = over.kind === 'coop-load' ? 'Ja, sessie beëindigen en laden' : over.act === 'new' ? 'Ja, sessie beëindigen en nieuw spel' : 'Ja, sessie beëindigen en verwijderen';
     return `<div class="ssl-over ssl-modal" role="alertdialog" aria-label="Sessie beëindigen"><div class="ssl-box"><p>${esc(tekst)}</p>` +
-      `<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee</button><button type="button" class="m-bg danger" data-grp="menu" data-do="${okDo}">${esc(okLabel)}</button></div></div></div>`;
+      `<div class="ssl-qacts"><button type="button" class="m-bp" data-grp="menu" data-do="back">Nee</button><button type="button" class="m-bg danger" data-grp="menu" data-do="${okDo}">${esc(okLabel)}</button>${voorstel}</div></div></div>`;
   };
 
   // 22-11: de kaart "Nieuw verhaal": een save van een eerdere versie, eenmaal per save, vóór het laden. Doorgaan laadt hem zoals hij is
@@ -651,6 +652,16 @@ export function openSaveSlots(opts = {}) {
       over = null;
       message = COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.';
       render({ slot: cur.n });
+      return;
+    }
+    if (act === 'coop-load-voorstel' && cur) { // #1566: een gast stelt voor dat iedereen stopt en hij laadt; dezelfde stemming als bij de host
+      const gaLaden = () => {
+        const res = runCoopLoad(world, cur.n, { stop: stopCoopNet, save: saveGame, load: loadSlot });
+        if (res.ok) { close(() => { if (opts.onLoad) opts.onLoad(cur.n); }); return; }
+        over = null; message = COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.'; render({ slot: cur.n });
+      };
+      over = null; message = 'Je stelt voor om te laden. Iedereen moet akkoord zijn.'; render({ slot: cur.n });
+      if (!groepAkkoord(world, 'laden', null, gaLaden, () => { message = 'Niet iedereen is akkoord; er wordt niets geladen.'; render({ slot: cur.n }); })) { message = 'Het voorstel is niet verstuurd. Probeer het zo nog eens.'; render({ slot: cur.n }); }
       return;
     }
     if (act === 'rename' && cur) { over = { n: cur.n, kind: 'rename' }; render(); return; }

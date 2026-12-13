@@ -3,7 +3,7 @@
 // (Ga erheen, Spel overdragen, Dempen of blokkeren, Uit het spel zetten) en niet drie keer per rij. Verbinding staat in gewone woorden (samensignaal.js);
 // nooit milliseconden, nooit een IP-adres. Kleur is nooit het enige: de vorm en het woord staan er altijd naast.
 import { keyTextHtml } from './keycap.js';
-import { VORM_TEKEN, kanEruitZetten, kanOverdragen, overdragenKnopTekst, eruitGezetTekst, veiligeKleur } from './coopspelers.js';
+import { VORM_TEKEN, kanEruitZetten, kanOverdragen, overdragenKnopTekst, kanOverdrachtVragen, vraagOverdrachtKnopTekst, eruitGezetTekst, veiligeKleur } from './coopspelers.js';
 import { NIVEAU_TEKST, verbindingUitleg } from './samensignaal.js';
 import { escapeHtml as esc } from './htmlescape.js';
 export { esc };
@@ -44,7 +44,7 @@ export function detailHtml(r, { rol = null, muteStaat = () => 'gewoon', openerNa
   const kop = `<div class="ss-detailkop">${vormHtml(r, 'ss-vorm--groot')}<div><h3>${esc(r.naam)}${r.jij ? ' <span class="ss-jij">JIJ</span>' : ''}</h3><small>${wie}${r.doet ? ' · ' + esc(r.doet) : ''}${afstand(r) ? ' · ' + afstand(r) : ''}</small></div></div>`;
   const verb = `<div class="ss-regel"><span class="ss-label">Verbinding</span>${signaalHtml(n)}</div>${uitleg}`;
   if (r.jij) return `<aside class="ss-detail" data-detail="${r.slot}">${kop}${verb}<p class="ss-hulp">Dit ben jij. Je stand en je roepjes staan onder de tabel.</p></aside>`;
-  const acties = `<div class="ss-acties">${r.x != null ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-naar="${r.slot}">Ga erheen</button>` : ''}${kanOverdragen(rol, r) ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-geef="${r.slot}">${esc(overdragenKnopTekst)}</button>` : ''}</div>`;
+  const acties = `<div class="ss-acties">${r.x != null ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-naar="${r.slot}">Ga erheen</button>` : ''}${kanOverdragen(rol, r) ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-geef="${r.slot}">${esc(overdragenKnopTekst)}</button>` : ''}${kanOverdrachtVragen(rol, r) ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-vraag-over="${r.slot}">${esc(vraagOverdrachtKnopTekst)}</button>` : ''}</div>`;
   const mute = `<div class="ss-veld"><span class="ss-label">Alleen voor jou</span>${segment(r.slot, muteStaat(r.slot))}<span class="ss-hulp">Dempen en blokkeren zijn alleen voor jou. De ander merkt het niet.</span></div>`;
   const voet = kanEruitZetten(rol, r)
     ? `<div class="ss-voet"><span class="ss-hulp">Alleen jij, die het spel opende, kunt spelers verwijderen.</span><button type="button" class="ds-z-link ss-eruit" data-eruit="${r.slot}">Uit het spel zetten</button></div>`

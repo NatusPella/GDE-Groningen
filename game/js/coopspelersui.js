@@ -21,7 +21,7 @@ import { PVP_TEKST } from './cooppvp.js';
 import { PING_TOETSEN } from './coopping.js';
 import { VORM_TEKEN, kanEruitZetten, kanOverdragen, overdragenKnopTekst, eruitKnopTekst, eruitGezetTekst, veiligeKleur, SPELERS_KNOP } from './coopspelers.js';
 import { removeGuest } from './coopnet.js';
-import { biedOver } from './coophostwisselnet.js';
+import { biedOver, vraagOverdracht } from './coophostwisselnet.js';
 import { setUserWaypoint } from './routing.js';
 import { getSettings, setSetting } from './settings.js';
 import { PROFIEL_KLEUREN, ONLINE_NAAM_MAX, profielNaam, profielKleur, profielTekst } from './lobby.js';
@@ -366,6 +366,7 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
       }
       const geef = e.target.closest('[data-geef]');
       if (geef) { if (biedOver(world, +geef.getAttribute('data-geef')).ok) sluit(); return; } // #439: het spel overdragen; bij een reden blijft het menu staan (de melding staat al in beeld)
+      if (e.target.closest('[data-vraag-over]')) { vraagOverdracht(world); return; } // #1566: een gast vraagt de host het spel over te dragen
       const n = e.target.closest('[data-naar]');
       if (n) {
         const r = (world.coopSpelers || []).find((x) => x.slot === +n.getAttribute('data-naar'));
