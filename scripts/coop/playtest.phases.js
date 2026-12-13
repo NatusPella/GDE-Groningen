@@ -295,8 +295,8 @@ window.__coopPhases = (c) => {
         await esc(); await until(() => document.querySelector('.ra[data-goto="spel"]'), 8000, 'rail Spel'); document.querySelector('.ra[data-goto="spel"]').click(); await sleep(400);
         await until(() => document.querySelector('#pause-menu [data-of="spel"][data-subtab="samen"]'), 8000, 'tab Samen spelen'); document.querySelector('#pause-menu [data-of="spel"][data-subtab="samen"]').click(); await sleep(400);
         await until(() => document.querySelector('#pause-menu [data-of="spel"][data-subtab="spelers"]'), 8000, 'tab Spelers'); document.querySelector('#pause-menu [data-of="spel"][data-subtab="spelers"]').click(); await sleep(1500);
-        const k = await until(() => document.querySelector(`#pause-menu [data-eruit="${sl}"]`), 8000, 'knop eruit zetten'); shot('kick-menu');
-        k.click(); await sleep(600); const k2 = await until(() => document.querySelector(`#pause-menu [data-eruit="${sl}"]`), 4000, 'bevestigen'); k2.click(); await sleep(2500);
+        const k = await until(() => document.querySelector(`#pause-menu [data-kick="${sl}"]`), 8000, 'knop stem om te verwijderen'); shot('kick-menu');
+        k.click(); await sleep(600); const k2 = await until(() => document.querySelector(`#pause-menu [data-kick="${sl}"]`), 4000, 'bevestigen'); k2.click(); await sleep(2500);
         await closeMenu(); await sleep(3000);
         // de code voor het terugkomen: het paneel Samen spelen
         let code = await haal('code'); if (!code) { await openSamen(); code = (panel() && panel().querySelector('.coop-code') || {}).textContent; log('kick-code', { paneel: !!code, titel: title(), tekst: panel() ? panel().innerText.slice(0, 200) : '' }); if (code) await zet('code', code.trim()); shot('kick-samen'); await closeMenu(); }

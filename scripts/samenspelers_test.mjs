@@ -19,13 +19,13 @@ t('nooit milliseconden of een IP-adres in beeld, ook niet in het detail', () => 
   const alles = tabelHtml(RIJEN, { sel: 2 }) + RIJEN.map((r) => detailHtml(r, { rol: 'host' })).join('');
   assert.doesNotMatch(alles, /\bms\b|\b420\b|ping/i); assert.doesNotMatch(alles, /\b\d{1,3}(\.\d{1,3}){3}\b|GDE2-/);
 });
-t('wie het spel opende ziet Spel overdragen en Uit het spel zetten bij een ander, nooit bij zichzelf; een gast ziet ze niet', () => {
+t('Spel overdragen bij wie host is; Stem om te verwijderen bij elke speler voor een ander, nooit bij zichzelf (ADR 0069)', () => {
   const host = detailHtml(RIJEN[2], { rol: 'host' });
-  assert.match(host, /data-geef="2"/); assert.match(host, /data-eruit="2"/); assert.match(host, /Uit het spel zetten/);
+  assert.match(host, /data-geef="2"/); assert.match(host, /data-kick="2"/); assert.match(host, /Stem om te verwijderen/);
   const gast = detailHtml(RIJEN[2], { rol: 'gast', openerNaam: 'Sem' });
-  assert.doesNotMatch(gast, /data-geef|data-eruit/); assert.match(gast, /kan alleen wie het spel opende \(Sem\)/);
+  assert.doesNotMatch(gast, /data-geef/); assert.match(gast, /data-kick="2"/, 'ook een gast kan een stemming voorstellen');
   const zelf = detailHtml(RIJEN[0], { rol: 'host' });
-  assert.doesNotMatch(zelf, /data-geef|data-eruit|data-stand/);
+  assert.doesNotMatch(zelf, /data-geef|data-kick|data-stand/);
 });
 t('dempen en blokkeren zijn één segment met de huidige keuze, voor iedereen behalve jezelf', () => {
   const h = detailHtml(RIJEN[1], { rol: 'gast', muteStaat: () => 'gedempt' });
@@ -37,9 +37,9 @@ t('Matig, Slecht en Weg krijgen een uitleg, Goed niet', () => {
   assert.match(detailHtml(RIJEN[2], { rol: 'gast' }), /ss-uitleg--matig/); assert.match(detailHtml(RIJEN[3], { rol: 'gast' }), /ss-uitleg--weg/);
   assert.match(detailHtml(rij(5, { niveau: 'matig', jij: true }), { rol: 'gast' }), /Anderen zien je soms schokken/);
 });
-t('Uit het spel zetten is een link bij wie het spel opende; de bevestiging (verliest, blijft, vasthouden) komt van spelbevestig.js', () => {
-  assert.match(detailHtml(RIJEN[2], { rol: 'host' }), /class="ds-z-link ss-eruit" data-eruit="2"/);
-  assert.doesNotMatch(detailHtml(RIJEN[2], { rol: 'gast' }), /data-eruit/);
+t('Stem om te verwijderen is een link voor elke speler; de bevestiging (verliest, blijft, vasthouden) komt van spelbevestig.js', () => {
+  assert.match(detailHtml(RIJEN[2], { rol: 'host' }), /class="ds-z-link ss-eruit" data-kick="2"/);
+  assert.match(detailHtml(RIJEN[2], { rol: 'gast' }), /data-kick="2"/);
 });
 t('de aandacht noemt wie weg is, jouw eigen verbinding en wie op Actief staat, hoogstens drie', () => {
   const a = aandachtRegels(RIJEN);

@@ -1,9 +1,10 @@
 // Samen spelen: het tabblad Spelers als tabel met een detailpaneel (ontwerp 24-11, docs/ontwerp/MULTIPLAYER-UI-24-11.md hoofdstuk 5h).
 // Pure HTML-functies, geen DOM en geen netwerk: coopspelersui.js zet het resultaat in het paneel en bindt de knoppen. De acties staan bij de gekozen speler
-// (Ga erheen, Spel overdragen, Dempen of blokkeren, Uit het spel zetten) en niet drie keer per rij. Verbinding staat in gewone woorden (samensignaal.js);
+// (Ga erheen, Spel overdragen, Dempen of blokkeren, Stem om te verwijderen) en niet drie keer per rij. Verbinding staat in gewone woorden (samensignaal.js);
 // nooit milliseconden, nooit een IP-adres. Kleur is nooit het enige: de vorm en het woord staan er altijd naast.
 import { keyTextHtml } from './keycap.js';
-import { VORM_TEKEN, kanEruitZetten, kanOverdragen, overdragenKnopTekst, eruitGezetTekst, veiligeKleur } from './coopspelers.js';
+import { VORM_TEKEN, kanKickVoorstellen, kanOverdragen, overdragenKnopTekst, veiligeKleur } from './coopspelers.js';
+import { KICK_TEKST } from './multiplayerkick.js'; // verwijderen is een stemming van de anderen (#1569)
 import { NIVEAU_TEKST, verbindingUitleg } from './samensignaal.js';
 import { escapeHtml as esc } from './htmlescape.js';
 export { esc };
@@ -46,9 +47,10 @@ export function detailHtml(r, { rol = null, muteStaat = () => 'gewoon', openerNa
   if (r.jij) return `<aside class="ss-detail" data-detail="${r.slot}">${kop}${verb}<p class="ss-hulp">Dit ben jij. Je stand en je roepjes staan onder de tabel.</p></aside>`;
   const acties = `<div class="ss-acties">${r.x != null ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-naar="${r.slot}">Ga erheen</button>` : ''}${kanOverdragen(rol, r) ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-geef="${r.slot}">${esc(overdragenKnopTekst)}</button>` : ''}</div>`;
   const mute = `<div class="ss-veld"><span class="ss-label">Alleen voor jou</span>${segment(r.slot, muteStaat(r.slot))}<span class="ss-hulp">Dempen en blokkeren zijn alleen voor jou. De ander merkt het niet.</span></div>`;
-  const voet = kanEruitZetten(rol, r)
-    ? `<div class="ss-voet"><span class="ss-hulp">Alleen jij, die het spel opende, kunt spelers verwijderen.</span><button type="button" class="ds-z-link ss-eruit" data-eruit="${r.slot}">Uit het spel zetten</button></div>`
-    : `<div class="ss-voet"><span class="ss-hulp">Spelers verwijderen kan alleen wie het spel opende (${esc(openerNaam)}). Verder ben je gelijk.</span></div>`;
+  // #1569 (ADR 0069): elke speler kan een stemming starten om een ander te verwijderen; de speler die de sessie draait (plek 0) niet
+  const voet = kanKickVoorstellen(r)
+    ? `<div class="ss-voet"><span class="ss-hulp">${esc(KICK_TEKST.knopHulp)}</span><button type="button" class="ds-z-link ss-eruit" data-kick="${r.slot}">${esc(KICK_TEKST.knop)}</button></div>`
+    : `<div class="ss-voet"><span class="ss-hulp">${esc(r.slot === 0 ? `${openerNaam} draait de sessie en kun je niet wegstemmen. Verder ben je gelijk.` : 'Iedereen is gelijk.')}</span></div>`;
   return `<aside class="ss-detail" data-detail="${r.slot}">${kop}${verb}${acties}${mute}${voet}</aside>`;
 }
 
@@ -71,7 +73,6 @@ export function aandachtRegels(rijen) {
 // de strook Aandacht van het Spel-ontwerp (sp-strook, ds-spel.css): hetzelfde uiterlijk als op Overzicht
 export const aandachtHtml = (regels) => (regels.length ? `<div class="sp-strook" role="status"><div class="sp-strook__kop"><span>Aandacht</span></div>${regels.map((a) => `<div class="sp-klus sp-klus--${a.urg}"><span class="ds-z-status${a.urg === 'nu' ? ' ds-z-status--probleem' : a.urg === 'nieuw' ? ' ds-z-status--goed' : ''}">${a.urg === 'nu' ? 'NU' : a.urg === 'vandaag' ? 'VANDAAG' : 'NIEUW'}</span><span class="sp-klus__tekst"><b>${esc(a.kop)}</b><span>${esc(a.sub)}</span></span></div>`).join('')}</div>` : '');
 
-export { eruitGezetTekst };
 
 // ---- Uitnodigen en Sessie (ontwerp 24-11, hoofdstuk 5i). Pure HTML; de knoppen bindt samenkamerui.js.
 // Uitnodigen: de kamercode groot met Kopieer, drie stappen en wie er al is. Een openbare sessie heeft geen code nodig en een gast kent de kamercode dan ook niet.

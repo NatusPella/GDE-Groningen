@@ -19,8 +19,9 @@ import { pingGebaar, zetPassiefGebaar, kanPassiefKiezen, passiefStandVan, setPla
 import { isSoloHost } from './coopsolo.js';
 import { PVP_TEKST } from './cooppvp.js';
 import { PING_TOETSEN } from './coopping.js';
-import { VORM_TEKEN, kanEruitZetten, kanOverdragen, overdragenKnopTekst, eruitKnopTekst, eruitGezetTekst, veiligeKleur, SPELERS_KNOP } from './coopspelers.js';
-import { removeGuest } from './coopnet.js';
+import { VORM_TEKEN, kanKickVoorstellen, kanOverdragen, overdragenKnopTekst, veiligeKleur, SPELERS_KNOP } from './coopspelers.js';
+import { kickVoorstel } from './coopnet.js';
+import { KICK_TEKST } from './multiplayerkick.js'; // verwijderen is een stemming van de anderen (#1569)
 import { biedOver } from './coophostwisselnet.js';
 import { setUserWaypoint } from './routing.js';
 import { getSettings, setSetting } from './settings.js';
@@ -327,7 +328,7 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
       const rij = e.target && e.target.closest ? e.target.closest('.cs-rij[data-slot]') : null;
       if (!rij || e.ctrlKey || e.metaKey || e.altKey || (e.target.matches && e.target.matches('input, textarea, select'))) return;
       const k = String(e.key || '').toUpperCase();
-      const sel = k === CARD_KEYS.gedempt ? '[data-stand="gedempt"]' : k === CARD_KEYS.geblokkeerd ? '[data-stand="geblokkeerd"]' : k === CARD_KEYS.eruit ? '[data-eruit]' : '';
+      const sel = k === CARD_KEYS.gedempt ? '[data-stand="gedempt"]' : k === CARD_KEYS.geblokkeerd ? '[data-stand="geblokkeerd"]' : k === CARD_KEYS.eruit ? '[data-kick]' : '';
       const knop = sel ? rij.querySelector(sel) : null;
       if (knop) { e.preventDefault(); knop.click(); }
     });
@@ -353,15 +354,15 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
         if (magStarten(knop, startBezig) && opts.startSpel) { if (isHost) startBezig = true; else startGevraagd = true; opts.startSpel(); root.dataset.klaar = ''; teken(); }
         return;
       }
-      const k = e.target.closest('[data-eruit]');
-      if (k) { // Uit het spel zetten (alleen wie het spel opende): wat hij verliest en wat blijft, de veilige keuze eerst, het onomkeerbare vraagt vasthouden (spelbevestig.js, 600 ms)
-        const slot = +k.getAttribute('data-eruit'), r = (world.coopSpelers || []).find((x) => x.slot === slot);
-        if (!r) return;
+      const k = e.target.closest('[data-kick]');
+      if (k) { // Stem om te verwijderen (#1569, ADR 0069): elke speler kan het voorstellen, de anderen stemmen; veilige keuze eerst, het voorstel zelf vraagt vasthouden (spelbevestig.js, 600 ms)
+        const slot = +k.getAttribute('data-kick'), r = (world.coopSpelers || []).find((x) => x.slot === slot);
+        if (!r || !kanKickVoorstellen(r)) return;
         toonBevestiging({
-          titel: `${r.naam} uit het spel zetten?`, tekst: 'Hij verlaat de sessie en speelt weer zijn eigen spel.',
-          verlies: [{ soort: 'weg', label: 'Hij verliest', tekst: 'de sessie; hij speelt weer zijn eigen spel' }, { soort: 'blijft', label: 'Blijft', tekst: 'zijn geld, zijn voortgang en zijn eigen spel. Hij kan later opnieuw meedoen.' }],
-          acties: [{ label: 'Nee, laat hem', soort: 'veilig' }, { label: 'Houd vast om hem uit het spel te zetten', soort: 'gevaar', vasthouden: true }],
-        }).then((i) => { if (i === 1 && removeGuest(world, slot) && world.addMessage) world.addMessage(eruitGezetTekst(r), 4); root.dataset.klaar = ''; teken(); });
+          titel: KICK_TEKST.bevestigTitel(r.naam), tekst: 'De andere spelers stemmen mee. Een meerderheid beslist.',
+          verlies: [{ soort: 'weg', label: 'Bij ja verliest hij', tekst: 'de sessie; hij speelt weer zijn eigen spel en kan tien minuten niet terug' }, { soort: 'blijft', label: 'Blijft', tekst: 'zijn geld, zijn voortgang en zijn eigen spel.' }],
+          acties: [{ label: 'Nee, laat hem', soort: 'veilig' }, { label: 'Houd vast om te laten stemmen', soort: 'gevaar', vasthouden: true }],
+        }).then((i) => { if (i === 1) kickVoorstel(world, slot); root.dataset.klaar = ''; teken(); });
         return;
       }
       const geef = e.target.closest('[data-geef]');

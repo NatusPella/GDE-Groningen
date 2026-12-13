@@ -10,7 +10,7 @@
 // de lijst draagt geen kamercode meer, zodat niemand met alleen de lijst het aanbod kan ontsleutelen.
 //
 // hooks: { startHost(route, onChange) -> hub, addGuest(transport), startClient(transport, route, wens, { wachtwoord }) -> session,
-//          setMax(n), kick(slot), overdragen(slot) -> { ok } | { ok: false, tekst } (#439), joined(rol), disconnect(act, rol, slot), onCode(code), canJoin() -> {ok, reason}, laatsteCode, resumed() }
+//          setMax(n), overdragen(slot) -> { ok } | { ok: false, tekst } (#439), joined(rol), disconnect(act, rol, slot), onCode(code), canJoin() -> {ok, reason}, laatsteCode, resumed() }
 // Het wachtwoord van een sessie (#450) hoort bij de hub: de gastheer zet het hier, een gast geeft het mee aan de kennismaking.
 // opts:  { start: 'verbroken', rol, route, session (gast), hub (host), holdSlot, holdNaam }  (hervatten in het spel)
 //        { adopt: { code, route }, rol, session | hub }  (de sessie loopt al: na het overdragen van het spel kent het paneel rol, kamercode en spelers)
@@ -254,10 +254,10 @@ export function mountLobby(root, hooks, opts = {}) {
     const uitlegOpen = !!(root.querySelector && root.querySelector('.coop-uitleg[open]'));
     const uitlegHtml = uitleg.length ? `<details class="coop-uitleg"${uitlegOpen ? ' open' : ''}><summary>Meer uitleg</summary>${uitleg.map((l) => `<p>${esc(l)}</p>`).join('')}</details>` : '';
     const startHint = v.startInfo && v.startInfo.hint ? `<p class="coop-starthint" id="coop-starthint" role="status"${v.startInfo.busy ? ' aria-busy="true"' : ''}>${v.startInfo.busy ? icoon('zandloper', { maat: 's' }) + ' ' : ''}${esc(v.startInfo.hint)}</p>` : '';
-    // (#874) eruit zetten en overdragen horen bij de speler op het tabblad Spelers; de
+    // (#874) stemmen om iemand te verwijderen en overdragen horen bij de speler op het tabblad Spelers; de
     // wachtkamer zegt waar je dat vindt in plaats van vijftien knoppen te tonen.
     const beheerHint = state.rol === ROLES.HOST && v.spelers && v.spelers.length > 1
-      ? '<p class="coop-beheer-hint">Spelers eruit zetten of het spel overdragen: open het tabblad Spelers.</p>' : '';
+      ? '<p class="coop-beheer-hint">Iemand verwijderen (een stemming van de anderen) of het spel overdragen: open het tabblad Spelers.</p>' : '';
     // een hertekening (verbindingsstatus, de lijst) mag het avatarblok niet dichtklappen
     const vouwOpen = !!(root.querySelector && root.querySelector('.coop-profiel-vouw[open]'));
     const profielBlok = klein && prof ? `<details class="coop-profiel-vouw"${vouwOpen ? ' open' : ''}><summary>Je online-avatar</summary>${prof}</details>` : prof;
@@ -859,8 +859,6 @@ export function mountLobby(root, hooks, opts = {}) {
         const kb = root.querySelector && root.querySelector(`[data-act="${a}"] .ss-label`);
         const label = kb ? kb.textContent : '';
         if (kb) { kb.textContent = gelukt ? KOPIEER.klaar : (/^GDE2/i.test(tekst || '') ? KOPIEER.misluktDirect : KOPIEER.mislukt); setTimeout(() => { if (kb.isConnected) kb.textContent = label || KOPIEER.knop; }, 2500); }
-      } else if (a.startsWith('kick-')) {
-        if (hooks.kick) hooks.kick(+a.slice(5));
       } else if (a === 'overdragen') {
         set({ t: 'overdragen' }); // wie het spel opende kiest een speler (#439)
       } else if (a === 'overdragen-terug') {

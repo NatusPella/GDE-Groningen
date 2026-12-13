@@ -159,8 +159,8 @@ if (sw) {
     overlap: [...overlap(kaarten)],
     kopTekens: 0,
     alineas: [...sp.querySelectorAll('p')].filter((p) => zichtbaar(p) && p.textContent.trim().length > 110).map((p) => p.textContent.trim().slice(0, 40)),
-    eruit: sp.querySelectorAll('[data-eruit]').length, overdragen: sp.querySelectorAll('[data-geef]').length,
-    eruitBijJij: !!sp.querySelector('.ss-detail[data-detail] [data-eruit], .ss-detail[data-detail] [data-geef]') && !!sp.querySelector('tr:has(.ss-jij)[aria-selected="true"]'),
+    eruit: sp.querySelectorAll('[data-kick]').length, overdragen: sp.querySelectorAll('[data-geef]').length,
+    eruitBijJij: !!sp.querySelector('.ss-detail[data-detail] [data-kick], .ss-detail[data-detail] [data-geef]') && !!sp.querySelector('tr:has(.ss-jij)[aria-selected="true"]'),
     muteKnoppen: [...sp.querySelectorAll('[data-stand]')].map((b) => ({ tekst: b.textContent.trim(), titel: true, toets: 'x' })),
     ms: /\b\d+ ?ms\b/i.test(sp.textContent),
     scrollbalk: scrollt(sp), hoogte: sp.scrollHeight, zichtbaar: sp.clientHeight, ip: /\b\d{1,3}(\.\d{1,3}){3}\b|GDE2-/i.test(sp.textContent),
@@ -257,8 +257,8 @@ export function keur(m, sc) {
     if (s.horizontaal.length) f.push('afgekapt: ' + s.horizontaal.join(', '));
     if (s.kopTekens > 120) f.push('de kop heeft te veel tekst (' + s.kopTekens + ' tekens)');
     if (s.alineas.length) f.push('alinea\'s in beeld: ' + s.alineas.join(' | '));
-    if (host && s.eruit < 1) f.push('wie het spel opende ziet Uit het spel zetten bij de gekozen speler');
-    if (!host && (s.eruit || s.overdragen)) f.push('een gast ziet Eruit zetten of Overdragen');
+    if (s.eruit < 1) f.push('elke speler ziet Stem om te verwijderen bij de gekozen speler (ADR 0069)');
+    if (!host && s.overdragen) f.push('een gast ziet Overdragen');
     if (s.eruitBijJij) f.push('acties bij jezelf');
     if (s.muteKnoppen.length !== 3) f.push('Dempen en blokkeren zijn één segment met drie keuzes'); if (s.ms) f.push('milliseconden staan in beeld');
     if (s.ip) f.push('een IP-adres staat in beeld');
