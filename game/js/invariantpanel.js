@@ -1,10 +1,10 @@
-// Invariant panel (?dev, desktop --dev; F7): checks the rules of invariants.js twice a second on the running game and shows
+// Invariant panel (?dev, desktop --dev; F7): checks the rules of invariantswatch.js twice a second on the running game and shows
 // what is broken, so a NaN, two modes at once or a camera nobody owns is a line on screen at the moment it happens instead
 // of a bug report a week later. Closed, a small badge appears as soon as a rule of kind 'fout' breaks. Also feeds the run
 // summary (runsummary.js). Dev only: main.js loads this file only with DEV, a player never sees it.
 // Samen spelen: local per device; a guest checks his own world (the host's world arrives over the net and is checked there
 // too, as the guest sees it). Nothing is sent, no progress, no host right.
-import { createInvariantWatch } from './invariants.js';
+import { createInvariantWatch } from './invariantswatch.js';
 import { initRunSummary, panelLines } from './runsummary.js';
 import { playerBusy } from './busy.js';
 import { isCinematicActive } from './cinematics.js';

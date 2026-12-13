@@ -2261,7 +2261,7 @@
  ],
   "nietCoopRelevant": [
   {
-   "glob": "invariants",
+   "glob": "invariantswatch",
    "reden": "QA (13-12): pure regels over de spelstaat (NaN, exclusieve modi, tellers), zonder spelstaat, opslag of netwerk; elke speler keurt zijn eigen wereld, geen hostrecht."
   },
   {

@@ -51,7 +51,10 @@ export const MUTANTEN = Object.freeze(['samen-nan', 'samen-gooit']);
 let NS = null;
 export async function maakSamenKern(opt = {}) {
   if (!NS) NS = await import('../../coop/netsessie.mjs');
-  const { checkState } = await import('../../../game/js/invariants.js');
+  const { checkState } = await import('../../../game/js/invariantswatch.js');
+  // De betekenisregels van golf3-p30 (game/js/invariants.js: geld zonder dief, stemming zonder gasten, ...) doen mee zodra dat bestand er is (na de merge); op deze branch bestaat het niet.
+  let betekenis = null;
+  try { const m = await import('../../../game/js/invariants.js'); if (typeof m.brokenNow === 'function') betekenis = m.brokenNow; } catch (e) { /* nog niet gemerged */ }
   const echt = { random: Math.random, error: console.error, warn: console.warn, log: console.log };
   Math.random = mulberry((opt.seed | 0) ^ 0x51ced);
   const stil = () => {}; console.error = stil; console.warn = stil; console.log = stil;
@@ -62,7 +65,8 @@ export async function maakSamenKern(opt = {}) {
   const bereikt = new Set(), eersteHost = S.host;
 
   const keur = (uit = []) => {
-    S.werelden.forEach((w, i) => { for (const v of checkState(w)) uit.push({ ...v, tekst: `wereld ${i} (${S.rol(w) || 'los'}): ${v.tekst}` }); });
+    S.werelden.forEach((w, i) => { for (const v of checkState(w)) uit.push({ ...v, tekst: `wereld ${i} (${S.rol(w) || 'los'}): ${v.tekst}` });
+      if (betekenis) for (const b of betekenis(w)) uit.push({ id: b.id, ernst: 'fout', tekst: `wereld ${i} (${S.rol(w) || 'los'}): ${b.detail}` }); });
     return uit;
   };
 

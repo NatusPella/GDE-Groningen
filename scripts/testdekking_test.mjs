@@ -77,7 +77,7 @@ ok('de echte repo: de ratel is groen (geen nieuwe module zonder test)', () => {
 });
 ok('de echte repo: de graaf is niet leeg en de bekende koppels kloppen', () => {
   assert.ok(echt.modules.length > 1500 && echt.tests.length > 1500, `${echt.modules.length} modules, ${echt.tests.length} tests`);
-  for (const [m, t] of [['game/js/invariants.js', 'scripts/toestand_fuzz_test.mjs'], ['game/js/runsummary.js', 'scripts/runsummary_test.mjs'], ['game/js/invariantpanel.js', 'scripts/invariantpanel_test.mjs'], ['game/js/busy.js', 'scripts/busy_test.mjs']]) {
+  for (const [m, t] of [['game/js/invariantswatch.js', 'scripts/toestand_fuzz_test.mjs'], ['game/js/runsummary.js', 'scripts/runsummary_test.mjs'], ['game/js/invariantpanel.js', 'scripts/invariantpanel_test.mjs'], ['game/js/busy.js', 'scripts/busy_test.mjs']]) {
     assert.equal(dek.get(m).soort, 'direct', m);
     assert.ok(testsVoor(echt, [m]).some((x) => x.test === t && x.afstand === 1), `${t} hoort bij ${m}`);
   }

@@ -1,7 +1,7 @@
 // Toestands-fuzz, de headless spelkern voor één speler (QA 13-12). De ECHTE modules van het spel (Player, Vehicle, Input, World,
 // GameMap, safety.js, cinematics.js, savegame.js) op een kleine kunstkaart: twee wegen, een pand, een vijver, drie voertuigen.
 // Geen three-scene, geen verkeer, geen verhaal: wat hier draait is lopen, in- en uitstappen, rijden, zwemmen, een filmpje,
-// neergaan en terugkomen, pauze (menu), bewaren en laden, en het vangnet (Vastgelopen). De keuring is game/js/invariants.js,
+// neergaan en terugkomen, pauze (menu), bewaren en laden, en het vangnet (Vastgelopen). De keuring is game/js/invariantswatch.js,
 // na elk beeld en vóór het vangnet van safety.js (een NaN die het vangnet zou herstellen telt hier dus wel).
 // De opslag is die van node3d.mjs (geheugen): nooit de echte sleutels.
 import '../../node3d.mjs';
@@ -59,7 +59,7 @@ async function laad() {
   document.body.classList = { contains: (c) => klassen.has(c), add: (...c) => c.forEach((x) => klassen.add(x)), remove: (...c) => c.forEach((x) => klassen.delete(x)), toggle: (c, aan) => ((aan === undefined ? !klassen.has(c) : aan) ? klassen.add(c) : klassen.delete(c)) };
   const imp = (f) => import(new URL('../../../game/js/' + f, import.meta.url).href);
   const [mapdata, player, input, world, vehicle, safety, cinematics, savegame, home, sidejobs, busy, inv] = await Promise.all(
-    ['mapdata.js', 'player.js', 'input.js', 'world.js', 'vehicle.js', 'safety.js', 'cinematics.js', 'savegame.js', 'home.js', 'sidejobs.js', 'busy.js', 'invariants.js'].map(imp));
+    ['mapdata.js', 'player.js', 'input.js', 'world.js', 'vehicle.js', 'safety.js', 'cinematics.js', 'savegame.js', 'home.js', 'sidejobs.js', 'busy.js', 'invariantswatch.js'].map(imp));
   M = { mapdata, player, input, world, vehicle, safety, cinematics, savegame, home, sidejobs, busy, inv };
   return M;
 }

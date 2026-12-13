@@ -1,6 +1,6 @@
 // Run summary (QA, 13-12; dev runs only): one object per run with what went wrong, so a test run, a bot run or an evening
 // of playing with ?dev ends with a short report instead of a console to scroll through. Collects the error log (errorlog.js),
-// the frame guard counters (framesafe.js) and the invariants (invariants.js). The model is pure (buildRunSummary,
+// the frame guard counters (framesafe.js) and the invariants (invariantswatch.js). The model is pure (buildRunSummary,
 // summaryMarkdown, summaryVerdict); initRunSummary wires it to the page.
 // Where it goes: window.__runSummary() gives the object; every change is logged as one line "[run-samenvatting] <json>",
 // which Electron writes to a file with --run-summary=<bestand> (desktop/devtools.js) and the bot reads from its events.

@@ -1,5 +1,5 @@
 {
- "_uitleg": "De regressieset van de spelbot (scripts/bot/regressie.mjs): vaste routes met een vast zaad, bovenop de borging (scripts/bot/borging.mjs). Elke route is één Electron-run. De velden zijn de GRENZEN van scripts/bot/borging_keur.mjs; wat ontbreekt komt daarvandaan. 'opTijd' betekent dat de route op speltijd stopt (maxGameS) in plaats van op een stap: dan telt hoeveel stappen gehaald zijn (minStappen; null = nog niet gemeten, de eerste goede run levert het getal). 'maxInvariantFouten' is het aantal verschillende geschonden invarianten (game/js/invariants.js, ernst fout) dat de run mag hebben.",
+ "_uitleg": "De regressieset van de spelbot (scripts/bot/regressie.mjs): vaste routes met een vast zaad, bovenop de borging (scripts/bot/borging.mjs). Elke route is één Electron-run. De velden zijn de GRENZEN van scripts/bot/borging_keur.mjs; wat ontbreekt komt daarvandaan. 'opTijd' betekent dat de route op speltijd stopt (maxGameS) in plaats van op een stap: dan telt hoeveel stappen gehaald zijn (minStappen; null = nog niet gemeten, de eerste goede run levert het getal). 'maxInvariantFouten' is het aantal verschillende geschonden invarianten (game/js/invariantswatch.js, ernst fout) dat de run mag hebben.",
  "routes": [
   {
    "id": "opening",

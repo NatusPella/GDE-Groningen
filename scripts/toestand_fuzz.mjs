@@ -1,4 +1,4 @@
-// Toestands-fuzz (QA 13-12): willekeurige invoerreeksen tegen een headless spelkern, met de invarianten van game/js/invariants.js.
+// Toestands-fuzz (QA 13-12): willekeurige invoerreeksen tegen een headless spelkern, met de invarianten van game/js/invariantswatch.js.
 //   node scripts/toestand_fuzz.mjs [--kern=solo|samen|alles] [--seed=1] [--runs=20] [--acties=120] [--uit=<map>] [--mutant=<naam>]
 //   --stop-na=<n>: stop na n runs met een schending (standaard: alle runs)
 //   node scripts/toestand_fuzz.mjs --replay=<bestand.json>      speelt een bewaarde (verkleinde) reeks opnieuw af

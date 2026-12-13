@@ -3,7 +3,7 @@
 //   node scripts/bot/regressie.mjs --keur=<map>      keurt bestaande uitvoer opnieuw (zonder Electron); <map>/<route>/events.jsonl
 // Bouwt op de borging (scripts/bot/borging.mjs en borging_keur.mjs): dezelfde bot, dezelfde bijbaanronde en hetzelfde vrij rijden,
 // met per route eigen grenzen uit scripts/bot/regressieset.json. Erbij komt de invariantenwacht van het spel
-// (game/js/invariants.js via game/js/invariantpanel.js): elke nieuwe schending wordt een 'invariant'-regel in events.jsonl en aan het
+// (game/js/invariantswatch.js via game/js/invariantpanel.js): elke nieuwe schending wordt een 'invariant'-regel in events.jsonl en aan het
 // eind staat het totaal in 'invarianten'. Een schending met ernst fout maakt de route NEE.
 // De routes draaien NA elkaar, elk in één Electron (slot, wegwerpprofiel in de uitvoermap). Vereist een gestagede build
 // (cd desktop && npm run stage). Uitvoer: <out>/<route>/ (de gewone botuitvoer plus regressie.json) en <out>/regressie.md.

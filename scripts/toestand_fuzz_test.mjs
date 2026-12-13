@@ -1,6 +1,6 @@
 // Toestands-fuzz (QA 13-12):  node scripts/toestand_fuzz_test.mjs
 // 1. het pure deel (fuzzlib.mjs): zelfde zaad zelfde reeks, de verkleining vindt de kleinste reeks, een worp telt als schending;
-// 2. de invarianten (game/js/invariants.js) op nepwerelden: elke regel slaat aan op zijn fout en zwijgt op een gezonde wereld;
+// 2. de invarianten (game/js/invariantswatch.js) op nepwerelden: elke regel slaat aan op zijn fout en zwijgt op een gezonde wereld;
 // 3. de solokern met de echte spelmodules: herhaalbaar (twee keer hetzelfde zaad geeft dezelfde eindstaat), geen schending op
 //    de vaste zaden, de reeksen bereiken rijden, zwemmen, film, neergaan, pauze, bewaren en laden;
 // 4. het bewijs dat de fuzz iets vangt: vier ingeplante fouten (mutanten) worden elk gevonden en tot een handvol acties verkleind;
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { maakReeks, maakRng, speel, verklein, fuzzZaad, handtekening, reproBestand } from './qa/fuzz/fuzzlib.mjs';
-import { checkState, createInvariantWatch, fouten, MODES } from '../game/js/invariants.js';
+import { checkState, createInvariantWatch, fouten, MODES } from '../game/js/invariantswatch.js';
 import { skipIfThreeMissing } from './lib/threeskip.mjs';
 
 let n = 0, fails = 0;

@@ -3,7 +3,7 @@
 // van het paneel. De koppeling aan de pagina (initRunSummary, invariantpanel.js) is niet in beeld bekeken door deze test.
 import assert from 'node:assert/strict';
 import { buildRunSummary, summaryVerdict, summaryKey, summaryMarkdown, panelLines, initRunSummary } from '../game/js/runsummary.js';
-import { createInvariantWatch } from '../game/js/invariants.js';
+import { createInvariantWatch } from '../game/js/invariantswatch.js';
 import { createFrameGuard } from '../game/js/framesafe.js';
 
 let n = 0, fails = 0;
