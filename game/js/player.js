@@ -1,3 +1,4 @@
+import { devWarn } from './devwarn.js';
 import { swimDepth } from './swimcam.js';
 import { makeDive, stepDive, maxDiveDepth, DIVE } from './dive.js'; // vrij duiken (#1578)
 import { lookTurn, turnAngle } from './cammotion.js';
@@ -987,7 +988,7 @@ export class Player {
     if (rolAlarm(v, world.time || 0)) {
       world.addMessage(ALARM_TEKST.alarm, 3, { key: 'autoalarm' });
       world.addMessage(ALARM_TEKST.buurman, 4, { key: 'autoburen' });
-      try { reportCrime(world, 'inbraakLawaai', { seen: false }); } catch (e) { /* de misdaadmeter mag het instappen niet breken */ }
+      try { reportCrime(world, 'inbraakLawaai', { seen: false }); } catch (e) { devWarn('player', e); /* de misdaadmeter mag het instappen niet breken */ }
     }
     return false;
   }
