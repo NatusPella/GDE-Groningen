@@ -8,15 +8,17 @@ import { travelModeOf, vehicleMode, oneWayFor } from './roadaccess.js';
 import { gastVrijgesteld } from './flitspaalrules.js';
 import { exempt, charge, agentWatching, roadUnder } from './trafficlaw.js';
 import { hoofdspeler } from './players.js';
+import { signalTick } from './signalcheck.js'; // golf4-g1 (B8): a sharp turn without a signal gets a word from the agent, no fine
 import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
 
-export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45 };
+export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45, zonderKnipper: 0 }; // zonderKnipper: only a word (B8); the kinds go over the wire by index, so new ones go at the end
 const OFFENCE_TEXT = {
   roodLicht: 'Door rood gereden',
   tegenVerkeer: 'Tegen het verkeer in gereden',
   teHard: 'Te hard gereden',
+  zonderKnipper: 'Agent: afslaan zonder te knipperen, meneer? Dat kost niks, doe het toch',
 };
-const COOLDOWN_S = { roodLicht: 20, tegenVerkeer: 45, teHard: 60 };
+const COOLDOWN_S = { roodLicht: 20, tegenVerkeer: 45, teHard: 60, zonderKnipper: 90 };
 const WATCH_M = 45;
 const MOVING_MS = 3;
 const LINE_REACH_M = 5; // sideways reach of a stop line
@@ -64,7 +66,13 @@ export function resetOffences() { Object.assign(st, mkState()); }
 // Returns the amount paid (0: not seen, paused or no money).
 function reportOffence(world, kind, x, y) {
   if (!seenOffence(st, world, kind, x, y)) return 0;
-  return charge(world, OFFENCE_FINE[kind], OFFENCE_TEXT[kind]);
+  return settle(world, kind);
+}
+// the fine, or for a kind without one (OFFENCE_FINE 0) only the agent's word: no money, no star
+function settle(world, kind) {
+  if (OFFENCE_FINE[kind] > 0) return charge(world, OFFENCE_FINE[kind], OFFENCE_TEXT[kind]);
+  world.addMessage(OFFENCE_TEXT[kind], 4, { kind: 'politie', key: 'roadword' });
+  return 0;
 }
 // seen by an agent and not in its pause: starts the pause of that kind for this driver
 function seenOffence(s, world, kind, x, y) {
@@ -90,6 +98,7 @@ function stepOffences(s, dt, world, v, mode, probes, report) {
     }
   }
   s.px = v.x; s.py = v.y;
+  if (mode === 'auto' && signalTick(s.sig || (s.sig = {}), dt, v, world.time || 0)) report('zonderKnipper', v.x, v.y);
   s.scanT -= dt;
   if (s.scanT <= 0) {
     s.scanT = 0.25;
@@ -143,5 +152,5 @@ export function guestOffences(dt, world, probes = {}) {
 // De gast: het bericht van de gastheer wordt een boete uit zijn eigen geld. Geeft het betaalde bedrag (0: onbekende soort).
 export function gastVerkeersboete(world, kind) {
   if (!world || !Object.hasOwn(OFFENCE_FINE, kind)) return 0;
-  return charge(world, OFFENCE_FINE[kind], OFFENCE_TEXT[kind]);
+  return settle(world, kind);
 }
