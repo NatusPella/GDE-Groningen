@@ -190,12 +190,12 @@ export function wedstrijdLoopt(world) {
 
 // Waarom deze wereld nu geen opdracht van een gast kan beginnen, of null. Dezelfde poort als elke andere start (busy.js): een
 // gastheer die zelf in een opdracht, bijbaan, wedstrijd of filmpje zit, houdt de wereld bezet.
-// golf 4 (audit B4, B5): `van` is de gast die het vraagt. Zijn eigen gezochtniveau telt, niet dat van de host (gezocht is per speler), en wat de
+// golf 4 (audit B4, B5): `van` is de gast die het vraagt (null: de gast zelf kent zijn niveau niet zeker, de gastheer beslist; sterren zijn per speler, besluit 8, #1608). Zijn eigen gezochtniveau telt, niet dat van de host (gezocht is per speler), en wat de
 // host zelf in zijn eigen spel doet (hengelen, padel, een duif zijn, in de trein zitten) is geen wereldslot: de host telt dan als N (EIGEN_BEZIG,
 // hostEigenBezig). Zonder `van` (de host zelf, de oude aanroepen) blijft alles een blok.
 export function verzoekBlok(world, van = 0) {
   if (!world) return MISSIE_TEKST.wacht;
-  if (wantedVan(world, van >= 1 ? van : 0) > 0) return MISSIE_TEKST.politie;
+  if (van !== null && wantedVan(world, van >= 1 ? van : 0) > 0) return MISSIE_TEKST.politie;
   if (wedstrijdLoopt(world)) return MISSIE_TEKST.wedstrijd;
   if (playerBusy(world, ['cinematic']).busy) return MISSIE_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return MISSIE_TEKST.bezig;

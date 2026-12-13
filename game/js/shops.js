@@ -31,6 +31,7 @@ import { voegEtenToe, etenVol, ETEN_MAX } from './eten.js';
 import { isCinematicActive } from './cinematics.js';
 import { bakeBezig } from './bakeround.js';
 import { recordStat, recordUnique, isUnlocked } from './achievements.js';
+import { UNDO_MS_LANG, terugHouder, weaponUndo } from './purchaseundo.js';
 import { brevetPrijs } from './vliegschoolrules.js'; // G16: het vliegbrevet geeft korting op een helikopter
 import { cleanBase, baselineNow, earnedThisSave } from './unlockbase.js'; // prestatie-voertuigen tellen per save, niet per profiel
 import { isMissionCompleted, missionIndexById } from './missionquery.js';
@@ -57,7 +58,7 @@ import { shopReach, shopSpot, nearStoryShop, makeStoryShopWait, STORY_SHOP_RADIU
 import { hoofdspeler } from './spelersregister.js';
 import {
   effectiveWorn, outfitToLook, getClothingSave, applyClothingSave, forceStoryLook, storyLookKey, ownsAll, ownedPieces, givePiece, setBonus,
-  completeSetIds, wornSet, cooldownBusy, wearPiece, takeOffSlot, setLocalCharProvider, emitLocalOutfitChange, cyclePreset, getHair, setHair, wornPieces, onKitChange, kitActive, kitExtrasOf,
+  completeSetIds, wornSet, cooldownBusy, wearPiece, wardrobeSnapshot, wardrobeRestore, takeOffSlot, setLocalCharProvider, emitLocalOutfitChange, cyclePreset, getHair, setHair, wornPieces, onKitChange, kitActive, kitExtrasOf,
 } from './clothing.js';
 import { HAIR_COLORS, HAIR_STYLES, hairPrice, parseHair, hairReaction } from './clothinghair.js';
 import { stukSpec, setSpec, haarSpec } from './spullen3d.js';
@@ -1476,17 +1477,21 @@ export function hireInfoItem() {
 }
 
 function weaponItem(world, w) {
+  const h = terugHouder(); // besluit 13 (13-12): een wapen of munitie draait binnen 60 s terug en geeft je geld terug; de aankoop telt niet in de tellers
+  const prev = world.ammo[w.key], prevWeapon = world.weapon;
+  const terug = { undoMs: UNDO_MS_LANG, undo: () => h.undo(), settle: () => h.settle() };
   const have = world.ammo[w.key] || 0;
   const owned = Number.isFinite(world.ammo[w.key]) && (have > 0 || !w.melee); // een wapen met 0 patronen blijft van jou (#437)
   if (w.melee) {
     return {
       id: 'w-' + w.key, label: w.label, desc: w.desc, price: owned ? 0 : w.gun, tag: owned ? 'In bezit' : '',
       preview: { kind: 'weapon', weapon: w.key }, stats: weaponStats(w.key, w),
-      disabled: owned ? 'Heb je al' : broke(world, w.gun),
+      disabled: owned ? 'Heb je al' : broke(world, w.gun), ...terug,
       buy() {
         if (!pay(world, w.gun)) return null;
         world.ammo[w.key] = 1;
         if (world.weapon === 'fists') world.weapon = w.key;
+        h.zet(() => weaponUndo(world, w.key, prev, prevWeapon, 1));
         return `${w.label} gekocht. Toets 1 om te wisselen`;
       },
     };
@@ -1501,10 +1506,11 @@ function weaponItem(world, w) {
     desc: owned ? `+${winst} ${unit}${winst < w.ammo ? ' (past nog)' : ''} · nu ${have}` : `${w.desc} · met ${w.ammo} ${unit}`,
     price, preview: { kind: 'weapon', weapon: w.key }, stats: weaponStats(w.key, w),
     effect: owned ? `${have} → ${have + winst} ${unit}` : '',
-    disabled: have >= w.cap ? 'Zak zit vol' : broke(world, price),
+    disabled: have >= w.cap ? 'Zak zit vol' : broke(world, price), ...terug,
     buy() {
       if (!pay(world, price)) return null;
       world.ammo[w.key] = Math.min(w.cap, have + w.ammo);
+      h.zet(() => weaponUndo(world, w.key, prev, prevWeapon, world.ammo[w.key]));
       // een net gekocht wapen neem je meteen in de hand; patronen erbij laten je wapen zoals het was
       if (!owned || world.weapon === 'fists' || !(world.ammo[world.weapon] > 0)) world.weapon = w.key;
       return owned ? `${w.ammo} ${unit} erbij` : `${w.label} gekocht. Voorzichtig ermee, jong`;
@@ -1583,6 +1589,10 @@ function clothingCtx(world, shopKey = null) {
     // the kraak's black is bought for both of them, and both wear it at once
     onSet: (set) => { if (set.key === 'incognito') for (const c of ['tammo', 'anita']) for (const q of setKeyFor(c, 'incognito').pieces) givePiece(c, q); },
     onWear: (piece) => { recordUnique(world, 'kledingStukken', piece); noteClothingAchievements(world); const x = parsePiece(piece); if (x && x.item.slot === 'outer') sfxEvent(world, 'zipper_pull'); },   // SFX ronde 6: een jas gaat dicht
+    // besluit 12 (13-12): een kledingaankoop draait binnen 60 s terug (clothingpanel.js); de prestaties (wearRecord) tellen pas daarna
+    undoMs: UNDO_MS_LANG, terug: terugHouder, snapshot: wardrobeSnapshot, restore: wardrobeRestore,
+    wearSfx: (piece) => { const x = parsePiece(piece); if (x && x.item.slot === 'outer') sfxEvent(world, 'zipper_pull'); },
+    wearRecord: (piece) => { recordUnique(world, 'kledingStukken', piece); noteClothingAchievements(world); },
   };
 }
 
@@ -1668,7 +1678,7 @@ const shopKeyOf = (k) => (k && typeof k === 'object' ? `${k.name}|${Math.round(k
 export function fittingRoomMenu(world, key) {
   const ch = currentChar(world);
   const name = ch === 'anita' ? 'Tessa' : 'Tammo';
-  return { name: 'Pashokje', type: 'kleding', tagline: `Gordijn dicht, spiegel aan: ${name} past en bewaart`, color: '#2f6fb0', sections: () => fittingSections(clothingCtx(world, key || 'kleding')) };
+  return { name: 'Pashokje', type: 'kleding', tagline: `Gordijn dicht, spiegel aan: ${name} past en bewaart`, color: '#2f6fb0', sections: () => fittingSections(clothingCtx(world, key || 'kleding')), refund: (paid) => refundPurchase(world, paid) };
 }
 // Opens it from an interior: the curtain sounds, the menu comes up. The police at the door keep you out (like at the counter); a guest of a
 // Samen spelen game has his own wardrobe, so the room is open to him too (nothing here is the host's).
@@ -1686,7 +1696,7 @@ export function openClothingCounter(world, key, name = 'Kledingwinkel') {
   if (!world || isShopOpen() || isCinematicActive()) return false;
   if (policeWatching(world)) { world.addMessage(`${name} gooit de deur op slot. Eerst de politie kwijt!`, 3); return true; }
   prepareStoryShop();
-  openShopMenu(world, { name, type: 'kleding', tagline: 'Losse stukken in elke kleur, passen kan in het pashokje', color: '#2f6fb0', sections: () => shopSections(clothingCtx(world, key)) });
+  openShopMenu(world, { name, type: 'kleding', tagline: 'Losse stukken in elke kleur, passen kan in het pashokje', color: '#2f6fb0', sections: () => shopSections(clothingCtx(world, key)), refund: (paid) => refundPurchase(world, paid) });
   return true;
 }
 
@@ -1695,7 +1705,7 @@ export function openHairCounter(world, name = 'Kapsalon') {
   if (!world || isShopOpen() || isCinematicActive()) return false;
   if (policeWatching(world)) { world.addMessage(`${name} gooit de deur op slot. Eerst de politie kwijt!`, 3); return true; }
   prepareStoryShop();
-  openShopMenu(world, { name, type: 'kapper', tagline: SHOP_TYPES.kapper.tagline, color: SHOP_TYPES.kapper.color, sections: () => hairSections(world) });
+  openShopMenu(world, { name, type: 'kapper', tagline: SHOP_TYPES.kapper.tagline, color: SHOP_TYPES.kapper.color, sections: () => hairSections(world), refund: (paid) => refundPurchase(world, paid) });
   return true;
 }
 
@@ -1715,11 +1725,14 @@ function hairSections(world) {
   const cur = parseHair(getHair(ch));
   const naturel = baseLook[ch].hair;
   const reaction = (style, color) => hairReaction(ch, style, color);
+  // besluit 12 (13-12): een kapsel draait binnen 60 s terug; het telt pas in de prestaties (kapsels) als dat niet meer kan
+  const h = terugHouder();
+  const terug = { undoMs: UNDO_MS_LANG, undo: () => h.undo(), settle: () => h.settle() };
   const change = (style, color, price, text) => {
     if (!pay(world, price)) return null;
     setHair(ch, style, color);
     applyLooks();
-    recordUnique(world, 'kapsels', `${ch}:${style}.${color}`);
+    h.zet(() => { setHair(ch, cur.style, cur.color); applyLooks(); return true; }, () => recordUnique(world, 'kapsels', `${ch}:${style}.${color}`));
     playHair(world, style, color !== cur.color); // schaar, tondeuse of föhn
     return `${cutLine(style, color !== cur.color, Math.floor(world.time || 0))} ${text} ${reaction(style, color)}`;
   };
@@ -1727,14 +1740,14 @@ function hairSections(world) {
     id: 'h-' + c.id, label: c.label, desc: c.id === 'naturel' ? 'Terug naar je eigen kleur' : 'Verven, föhnen, klaar',
     price: c.price, tag: cur.color === c.id ? 'Nu' : '', swatch: [hexCss(c.hair ?? naturel)],
     preview: haarSpec(cur.style, ch, c.hair ?? naturel), // het kapsel op een neutrale kop: de kleur zie je, niet het gezicht van Tammo
-    disabled: cur.color === c.id ? 'Heb je al' : colorBlock(cur.style) || broke(world, c.price),
+    disabled: cur.color === c.id ? 'Heb je al' : colorBlock(cur.style) || broke(world, c.price), ...terug,
     buy: () => change(cur.style, c.id, c.price, `Haar ${c.label.toLowerCase()}.`),
   }));
   const styleItem = ([id, label]) => ({
     id: 'hs-' + id, label, desc: ch === 'tammo' ? 'Onder de pet, maar jij weet het' : 'Knippen en stylen',
     price: hairPrice(id), tag: cur.style === id ? 'Nu' : '',
     preview: haarSpec(id, ch, parseHair(`${id}.${cur.color}`).hex ?? naturel),
-    disabled: cur.style === id ? 'Heb je al' : broke(world, hairPrice(id)),
+    disabled: cur.style === id ? 'Heb je al' : broke(world, hairPrice(id)), ...terug,
     buy: () => change(id, cur.color, hairPrice(id), `${label}: de kapper is tevreden.`),
   });
   // de kapsels in groepen (kort, lang, krullen, opgestoken), zodat 17 stijlen geen muur worden

@@ -111,3 +111,7 @@ Afgewezen: een hostrecht om te blokkeren (tegen deze ADR), en een IP-ban (consti
 ## Aanvulling 13-12: kamercode-topic is niet gezouten
 
 Het topic van een kamercode is een SHA-256 van de code zonder zout. Dat is bewust zo gelaten: wie de code al kent, kent ook het topic, en iemand die alle topics wil raden moet de code (32^8 mogelijkheden bij de TCP-route, bij de brokerroute een langere code) kunnen raden; het aanbod zelf is end-to-end versleuteld met de code. Een gezout topic zou de handdruk tussen oude en nieuwe clients breken (protocolverhoging) zonder winst tegen iemand die de code heeft. Heroverwegen bij een volgende protocolverhoging. Afgewezen alternatief: nu een zout meesturen, dat vooraf een onversleuteld veld vraagt.
+
+## Aanvulling 13-12: een afwezige host heeft geen aparte kickregel (#1607)
+
+Besluit van de eigenaar (13-12, ja op het voorstel): als de host afwezig is, beslissen de resterende spelers met dezelfde stemming als altijd: minimaal drie spelers, of beide spelers (voorsteller en doel) minstens twee minuten in de sessie. Er komt geen aparte hostregel bij. Een host in een scene of lading telt niet mee als kiezer (`kickAfwezig`); zijn plek is voor de regels een plek als elke andere. Afgewezen: een versnelde regel voor een afwezige host (een hostrecht onder een andere naam).

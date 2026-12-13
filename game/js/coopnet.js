@@ -1142,6 +1142,7 @@ export function stemActieHost(world, v) {
     else if (v.soort === 'onderduiken') { world.clock = (((world.clock + (v.uren != null ? v.uren : 6)) % 24) + 24) % 24; }
     else if (v.soort === 'cheats') world.coopCheatsOk = true;
     else if (v.soort === 'overslaan') import('./cinematics.js').then((c) => { if (c.isCinematicActive()) c.skipCinematic(); }).catch(() => {}); // #1565: het filmpje stopt voor iedereen, na akkoord
+    else if (v.soort === 'verhaalstap') import('./story.js').then((s) => { s.skipCurrent({ confirmed: true }); }).catch(() => {}); // besluit 11 (13-12): de verhaalstap gaat voor iedereen over, na akkoord; geen hostrecht
     else if (v.soort === 'stoppen') stopCoopNet(world);
     else if (v.soort === 'laden' && world.coopNet) world.coopNet.stopOver = 1.5; // de uitslag gaat eerst naar de gasten; de voorsteller laadt daarna zelf zijn spel
   };

@@ -4,7 +4,17 @@
 // en de rem op passief inkomen (bezitprijs.js compressPassive) lezen allebei deze getallen; zet nergens een tweede norm naast.
 // Puur: geen DOM, geen THREE, geen klok, geen opslag.
 
+import { groepsbonus } from './groepsbonus.js';
+
 export const MONEY_NORM = Object.freeze({ active: Object.freeze([1500, 2500]), cap: 3000, sidejobMin: 800, passiveShare: 0.5 });
+
+// Besluit 11 (13-12): de groepsbonus van Samen spelen (1+1=3, groepsbonus.js) mag boven de geldnorm uitkomen. De norm hierboven is voor
+// één speler; met meer spelers schaalt hij voor elke speler met dezelfde factor, ongeacht wie het spel opende (geen slot als invoer).
+// Het tegenspel blijft staan: de herhaalbare bron (cap) en het passieve deel (passiveShare) zijn verhoudingen van dezelfde norm.
+export function normVoorGroep(aantal) {
+  const f = groepsbonus(aantal);
+  return Object.freeze({ active: Object.freeze(MONEY_NORM.active.map((x) => Math.round(x * f))), cap: Math.round(MONEY_NORM.cap * f), sidejobMin: Math.round(MONEY_NORM.sidejobMin * f), passiveShare: MONEY_NORM.passiveShare });
+}
 
 export const GAME_DAY_S = 24 * 60;                                                   // een speldag in echte seconden (daynight.js DAY_LENGTH_S)
 export const GAME_DAY_HOURS = GAME_DAY_S / 3600;                                      // 0,4 echt uur

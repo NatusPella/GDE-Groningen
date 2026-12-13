@@ -76,7 +76,7 @@ export const WED_TEKST = {
 // golf 4 (audit B4, B5): zie coopmissie.js verzoekBlok: `van` is de gast die vraagt; zijn gezocht-niveau telt en de eigen bezigheid van de host is geen slot.
 export function verzoekBlok(world, van = 0) {
   if (!world) return WED_TEKST.wacht;
-  if (wantedVan(world, van >= 1 ? van : 0) > 0) return WED_TEKST.politie;
+  if (van !== null && wantedVan(world, van >= 1 ? van : 0) > 0) return WED_TEKST.politie;
   if (playerBusy(world, ['cinematic']).busy) return WED_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return WED_TEKST.opdracht;
   if (playerBusy(world, ['sideJob']).busy || gastSideJob(world)) return WED_TEKST.bijbaan;

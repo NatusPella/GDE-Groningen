@@ -55,16 +55,18 @@ t('weigerReden: alleen vrije voertuigen, geen vliegtuig, geen verkeer; de opdrac
   assert.equal(B.weigerReden(auto(1, 0, 0, { driver: 'player' })), 'bezet');
   assert.equal(B.weigerReden(auto(1, 0, 0, { passenger: 'companion' })), 'bezet');
   assert.equal(B.weigerReden(auto(1, 0, 0, { road: {} })), 'verkeer');
-  for (const k of ['isPolice', 'isBus', 'isHeroCar', 'playerOwned']) assert.equal(B.weigerReden(auto(1, 0, 0, { [k]: true })), 'niet', k);
+  for (const k of ['isHeroCar', 'playerOwned']) assert.equal(B.weigerReden(auto(1, 0, 0, { [k]: true })), 'niet', k);
+  // besluit 11 (13-12): politieauto, bus en ambulance bestuurt elke speler; een bezette of door het verkeer bestuurde blijft dicht
+  for (const k of ['isPolice', 'isBus', 'isAmbulance']) { assert.equal(B.weigerReden(auto(1, 0, 0, { [k]: true })), null, k); assert.equal(B.weigerReden(auto(1, 0, 0, { [k]: true, driver: 'ai' })), 'bezet', k); assert.equal(B.weigerReden(auto(1, 0, 0, { [k]: true, road: {} })), 'verkeer', k); }
   // #525: de opdrachtauto van de missie mag door de groep bestuurd worden (de motor leest teamActor);
   // een scripted/story-auto blijft buiten de groep.
   assert.equal(B.weigerReden(auto(1, 0, 0, { missionCar: true })), null, 'opdrachtauto');
   // de regel uit het voertuigregister (#452): ook zonder de oude vlaggen
-  assert.equal(B.weigerReden(auto(1, 0, 0, { model: { name: 'bus' } })), 'niet', 'bus');
+  assert.equal(B.weigerReden(auto(1, 0, 0, { model: { name: 'bus' } })), null, 'bus (besluit 11: elke speler mag sturen)');
   assert.equal(B.weigerReden(auto(1, 0, 0, { model: { name: 'train' } })), 'niet', 'trein');
   assert.equal(B.weigerReden(auto(1, 0, 0, { model: { name: 'taxi' } })), null, 'taxi');
   assert.equal(B.weigerReden(auto(1, 0, 0, { model: { name: 'bike' } })), null, 'fiets');
-  assert.deepEqual(B.coopRegelVoor({ model: { name: 'bus' } }), { stoelen: 2, passagiers: 6, bestuur: 'nee', model: 'bus' });
+  assert.deepEqual(B.coopRegelVoor({ model: { name: 'bus' } }), { stoelen: 2, passagiers: 6, bestuur: 'gast', model: 'bus' });
   assert.deepEqual(B.coopRegelVoor({}), B.COOP_STANDAARD_VOERTUIG, 'onbekend model: veilige standaard');
   assert.equal(N.figuurPlekken({ model: { name: 'bus' } }), 6, 'de bus heeft zes plekken');
   assert.equal(N.figuurPlekken({ model: { name: 'hatch' } }), 3, 'een auto drie');

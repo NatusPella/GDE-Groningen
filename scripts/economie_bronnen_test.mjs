@@ -24,8 +24,12 @@ t('de sim kent elke bron uit de kwaliteitsronde: carbid, Kroketkoning, Fjord, ge
 });
 
 t('plafond: geen herhaalbare bron betaalt meer dan €3.000 per uur bij goed spel', () => {
-  const te = Object.entries(uur).filter(([id]) => S.BRON_NORM[id].soort !== 'passief').filter(([, v]) => v > S.NORM.plafond);
+  const te = Object.entries(uur).filter(([id]) => S.BRON_NORM[id].soort !== 'passief').filter(([id, v]) => v > (S.BRON_NORM[id].plafond || S.NORM.plafond));
   assert.deepEqual(te.map(([id, v]) => `${id} ${euro(v)}`), []);
+});
+
+t('een bron met een eigen plafond heeft er een reden bij en blijft binnen 20 procent boven de norm (besluit 15)', () => {
+  for (const [id, b] of Object.entries(S.BRON_NORM)) if (b.plafond) { assert.ok(b.plafondReden, `${id}: reden ontbreekt`); assert.ok(b.plafond <= S.NORM.plafond * 1.2, `${id}: plafond te hoog`); }
 });
 
 t('de banen met een keuzepaneel en de vluchtdienst liggen in de norm voor actief werk (€1.500-2.500 per uur)', () => {

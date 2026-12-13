@@ -141,8 +141,8 @@ const MINIGAME = {
 
 // Voertuigen en loopbanen (cooproles.js, registerCoop('voertuig')): wat een meespeler als bestuurder of bijrijder nog niet kan
 const VOERTUIG = {
-  // G17 (#1460): politie deels: een gast rijdt mee, maar bestuurt geen politieauto (vehicleregister.js police; coopvoertuig_status_test)
-  auto: WERKT, bakkie: WERKT, bus: WERKT, vrachtwagen: WERKT, politie: DEELS, taxi: WERKT, motor: WERKT, scooter: WERKT, boot: WERKT, fiets: WERKT, step: WERKT, skutsje: WERKT,
+  // besluit 11 (13-12): politie werkt: elke speler bestuurt ook een politieauto, bus of ambulance (vehicleregister.js; coopvoertuig_status_test)
+  auto: WERKT, bakkie: WERKT, bus: WERKT, vrachtwagen: WERKT, politie: WERKT, taxi: WERKT, motor: WERKT, scooter: WERKT, boot: WERKT, fiets: WERKT, step: WERKT, skutsje: WERKT,
   // trekker: een gast bestuurt de machines van de boerderij van wie het spel opende op diens akker; koppelen, hef en aftakas gaan
   // vanzelf en hij krijgt het loonwerkdeel (boerderijwereld.js autoBediening, #415 stap 3). Sinds S2 (#1476) laadt, lost, tankt en koppelt
   // een gast ook met E, ziet iedereen werktuigen en aanhangers (EXTRA-tags 14 en 15) en loopt het werk per perceel: werkt.
@@ -165,7 +165,7 @@ export const REGISTER = {
 // De sleutel is `soort/id`; zonder toelichting blijft het bij de gewone tekst.
 export const TOELICHTING = {
   'activiteit/vaardienst': 'Elke speler kan de Kadedienst varen in een rondvaartboot bij de haven (G); de klaarliggende dienstboot verschijnt alleen bij wie het spel opende.',
-  'voertuig/politie': 'Je eigen politieauto bestuur je zelf (ook bij de ander in de sessie); in een dienstwagen van de politie rijd je mee, zelf besturen niet.',
+  'voertuig/politie': 'Een politieauto, bus of ambulance bestuurt elke speler, ook een dienstwagen die niemand bestuurt; een voertuig dat het verkeer of de politie-AI bestuurt blijft bezet.',
   'voertuig/trein': 'Iedereen kan bij de kaartautomaat een eigen dienst als machinist starten; in de trein van een ander rijd je als passagier mee, zelf besturen niet.',
   'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
   'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',

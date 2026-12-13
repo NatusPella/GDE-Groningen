@@ -51,4 +51,29 @@ t('soorten: elke plek is een punt [x, y(, r)] of een rechthoek [x, y, rot, l, w]
   for (const naam of ['tennis', 'voetbal', 'hockey', 'korfbal']) for (const r of s.soort(naam)) { assert.ok([2, 3, 5].includes(r.length), naam); if (r.length === 5) assert.ok(r[3] > 0 && r[4] > 0, naam); }
   assert.equal(maakSportplekken(null).golfBanen().length, 0);
 });
+t('besluit 17: de kartbaan bij Zernike is zelf getekend (ontwerp: 1), gesloten, 400 tot 700 m en blijft binnen het open terrein', () => {
+  const k = s.kartBanen().find((c) => c.ontwerp);
+  assert.ok(k && k.plaats === 'Zernike' && k.rond === 1);
+  assert.ok(k.len > 400 && k.len < 700, String(k.len));
+  assert.equal(s.kartBanen().filter((c) => c.ontwerp).length, 1);
+  assert.ok(s.kartBanen().some((c) => !c.ontwerp), 'de echte baan van Ulrum is niet als eigen ontwerp gemarkeerd');
+  for (const [x, y] of k.lijn) assert.ok(Math.abs(x - k.x) <= 110 && Math.abs(y - k.y) <= 60, `${x},${y}`);
+  assert.ok(s.dichtbij('kart', [k.x, k.y], 5));
+});
+t('besluit 18: elk padelpark heeft banen; een park zonder echte kooi heeft er twee van 20 x 10 m, geschat: 1', () => {
+  for (const p of s.padelParken()) {
+    assert.ok(p.banen.length >= 2, p.id);
+    if (p.geschat) { assert.equal(p.banen.length, 2); for (const b of p.banen) assert.ok(b[3] === 20 && b[4] === 10); }
+  }
+  assert.ok(s.padelParken().filter((p) => p.geschat).length >= 6);
+  assert.ok(s.padelParken().some((p) => !p.geschat && p.banen.length >= 2), 'echte kooien blijven echt');
+});
+t('besluit 19: Eelde en Losdorp hebben negen holes, geschat; geen andere baan is aangeraakt', () => {
+  for (const id of ['w96562216', 'w93109089']) {
+    const b = s.golfBanen().find((q) => q.id === id);
+    assert.equal(b.holes.length, 9); assert.equal(b.geschat, 1); assert.equal(s.golfRonde(b), 9);
+    for (const h of b.holes) assert.ok(h.len >= 20 && h.len <= 120, `${id} ${h.n} ${h.len}`);
+  }
+  assert.equal(s.golfBanen().find((q) => q.id === 'r1390372').geschat, undefined);
+});
 console.log(`sportplekken_test: ${n} stappen OK`);

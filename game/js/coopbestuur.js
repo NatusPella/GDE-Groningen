@@ -89,7 +89,7 @@ export const COOP_STANDAARD_VOERTUIG = Object.freeze({ stoelen: 2, passagiers: 3
 export const coopRegelVoor = (v) => coopVanModel(v && v.model) || COOP_STANDAARD_VOERTUIG;
 
 // Mag een gast dit voertuig besturen? Eerst de regel uit het register: een bus, trein of politieauto
-// staat op 'nee'; een vrije helikopter of vliegtuig mag (#525, de invoer komt van zijn eigen as en knoppen); daarna de toestand van dit exemplaar (bezet, verkeer,
+// staat op 'nee' (sinds besluit 11, 13-12, geldt dat niet meer voor een bus, politieauto of ambulance); een vrije helikopter of vliegtuig mag (#525, de invoer komt van zijn eigen as en knoppen); daarna de toestand van dit exemplaar (bezet, verkeer,
 // opdrachtauto, eigen auto van de host). Een eigen voertuig dat een gast meenam (#449, coopbezit.js)
 // mag wel, als die hem deelt (recht 'ik' is alleen voor de eigenaar). Geeft null als het mag, anders de reden.
 export function weigerReden(v, slot = null) {
@@ -104,7 +104,7 @@ export function weigerReden(v, slot = null) {
   if (v.driver || v.passenger || v.wrecked || v.sinking || v.disabled) return 'bezet';
   if (v.road || v.countryDrive) return 'verkeer';
   if (v.coopBezit) return magGebruiken(v.coopBezit.recht, slot, v.coopBezit.slot) ? null : 'gedeeld';
-  if (v.isPolice || v.isBus || v.isHeroCar || (v.playerOwned && !v.farm) || v.storyCar || v.scripted || v.racer || v.cineTemp || v.homeStored || v._mount || v.isAmbulance) return 'niet';
+  if (v.isHeroCar || (v.playerOwned && !v.farm) || v.storyCar || v.scripted || v.racer || v.cineTemp || v.homeStored || v._mount) return 'niet';
   return null;
 }
 export const magBesturen = (v, slot = null) => weigerReden(v, slot) === null;

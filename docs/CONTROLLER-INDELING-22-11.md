@@ -9,6 +9,7 @@ Gegenereerd met `node scripts/controller_ingame_doc.mjs --schrijf` uit `game/js/
 - Wie niet kan houden zet bij Instellingen de tikstand (rennen, richten of beide) aan: dan opent één tik op Overzicht het wiel en staat de kaart er als eerste onderdeel in.
 - **Menu** (Start) opent en sluit het pauzemenu met de telefoon. In het menu is B terug, LB en RB wisselen van onderdeel, de triggers zoomen op de kaart.
 - Elke knop is te verplaatsen bij Instellingen > Besturing; het wiel volgt dat vanzelf, want het stuurt dezelfde toetsen als het toetsenbord. Een oude herbinding blijft gewoon werken: er is niets aan opslag of knopnamen veranderd.
+- **LT vasthouden** (besluit 14, 13-12): **LT + A** herhaalt je laatste actie (de laatste losse actietoets van die situatie, bijvoorbeeld E of K) en **LT + Y** wisselt snel van voertuig (uit je auto en in je dichtstbijzijnde andere eigen voertuig, hooguit 14 meter verder). Alleen te voet en in een auto, bus of trekker; rijd je nog, dan is LT de rem en blijven A en Y zoals ze waren. Een gast in Samen spelen heeft LT + A ook; LT + Y wisselt daar nog niet (Y blijft uitstappen).
 - Het wiel blijft in menu's en minigames weg: daar is Overzicht gewoon de kaart of de eigen knop van het spel.
 
 ## Per situatie
@@ -227,7 +228,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | A | Neus omhoog | SPATIE |  |
 | B | Neus omlaag | CTRL |  |
 | X | Vliegtuig: landingsgestel | G |  |
-| Y | Zwaailicht en sirene | L |  |
+| Y | Tweede gebruikstoets (uitstappen) | F |  |
 | LB | Vliegtuig: kleppen | K |  |
 | RB | Remmen op de baan | SHIFT |  |
 | LT | Neus omlaag | CTRL |  |
@@ -475,7 +476,7 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Bewegen | Koppeling indrukken | J | - | - | - | L3 | - | - | - | - | - | - | - |
 | Bewegen | Achterom kijken | Q | - | - | R3 | R3 | R3 | - | R3 | - | - | - | - |
 | Acties | Instappen, praten, gebruiken | E | Y | Y | Y | Y | Y | Y | Y | Y | - | Y | Y |
-| Acties | Tweede gebruikstoets (uitstappen) | F | X | Y | - | - | - | - | - | - | - | - | - |
+| Acties | Tweede gebruikstoets (uitstappen) | F | X | Y | - | - | - | - | - | - | Y | - | - |
 | Acties | Kusje | K | D-pad ↓ | D-pad ↓ | - | - | - | - | - | - | - | - | - |
 | Acties | Groeten of aanspreken (toets 0) | 0 | Wiel | Wiel | - | - | - | - | - | - | - | - | - |
 | Acties | Andere kleren (toets 6) | 6 | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - | - | - |

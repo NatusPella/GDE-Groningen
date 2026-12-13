@@ -101,7 +101,8 @@ const { initGamepad } = await import('../game/js/gamepad.js');
 
 const input = new Input(win);
 const world = { player: { inVehicle: null }, time: 0, health: 100 };
-initGamepad(input, world, { menuOpen: () => false, phoneOpen: () => false, pauseOpen: () => false, mapOpen: () => false });
+let wissels = 0;
+initGamepad(input, world, { voertuigWissel: () => { wissels++; return true; }, menuOpen: () => false, phoneOpen: () => false, pauseOpen: () => false, mapOpen: () => false });
 const seen = [];
 win.addEventListener('keydown', (e) => seen.push(e.key));
 win.addEventListener('keyup', () => {});
@@ -196,6 +197,36 @@ ok(druk('left').includes('q'), 'vliegtuig: D-pad links is het roer links (Q)', s
 ok(druk('right').includes('e'), 'vliegtuig: D-pad rechts is het roer rechts (E)', seen);
 ok(druk('up').includes('o'), 'vliegtuig: D-pad omhoog slaat een verhaalstap over (O)', seen);
 ok(druk('down').includes('Backspace'), 'vliegtuig: D-pad omlaag stopt de vlucht (Backspace)', seen);
+ok(druk('y').includes('f') && !druk('y').includes('e'), 'vliegtuig (besluit 10, #1664): Y is uitstappen (F), niet het roer (E)', seen);
+ok(PAD_MAPS.plane.y === 'f' && PAD_MAPS.plane.left === 'q' && PAD_MAPS.plane.right === 'e', 'vliegtuig: Y uitstappen, roer op de D-pad');
+
+// 7. besluit 14 (13-12): LT + A herhaalt je laatste actie, LT + Y wisselt snel van voertuig
+zet({});
+ok(ctx() === 'foot', 'combinaties: te voet');
+ok(druk('a').includes(' ') && !druk('a').includes('e'), 'zonder LT is A gewoon springen');
+{
+  zet({ player: { inVehicle: null } });
+  press('lt'); frame(2);
+  ok(!druk('a').includes('e'), 'LT + A zonder eerdere actie herhaalt niets', seen);
+  press('lt', false); frame(2);
+  ok(druk('y').includes('e'), 'te voet is Y de gebruikstoets (E): dat is nu de laatste actie');
+  press('lt'); frame(2);
+  const h = druk('a');
+  ok(h.includes('e') && !h.includes(' '), 'LT + A herhaalt de laatste actie (E) in plaats van te springen', h);
+  press('lt', false); frame(2);
+  zet({ player: { inVehicle: { speed: 0, isPlane: false, model: { name: 'sedan' } } } });
+  ok(ctx() === 'vehicle', 'combinaties: in een auto', ctx());
+  const voor = wissels;
+  press('lt'); frame(2);
+  const w = druk('y');
+  ok(wissels === voor + 1 && !w.includes('e'), 'LT + Y bij stilstand wisselt van voertuig (en stapt niet gewoon uit)', w);
+  press('lt', false); frame(2);
+  zet({ player: { inVehicle: { speed: 20, isPlane: false, model: { name: 'sedan' } } } });
+  press('lt'); frame(2);
+  const w2 = druk('y');
+  ok(wissels === voor + 1 && w2.includes('e'), 'rijdend blijft Y gewoon uitstappen: LT is dan de rem', w2);
+  press('lt', false); frame(2);
+}
 
 ok(threw === null, 'de hele run zonder uitzondering', threw && String(threw));
 if (fails) { console.log(`${fails} mislukt`); process.exit(1); }

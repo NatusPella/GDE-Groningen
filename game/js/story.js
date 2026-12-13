@@ -1568,7 +1568,8 @@ function updateStuckUi() {
 
 // Op het scherm: de eerste druk op O vraagt het, de tweede (binnen 8 seconden) slaat over. Zo gaat het nooit per ongeluk.
 function pressSkipHud() {
-  if (rt.skipAskUntil > world.time) { rt.skipAskUntil = -1; skipCurrent({ confirmed: true }); return; }
+  // Samen spelen (besluit 11, 13-12): met anderen in de sessie is overslaan een voorstel aan de groep (J of N), voor elke speler hetzelfde; alleen of zonder sessie meteen
+  if (rt.skipAskUntil > world.time) { rt.skipAskUntil = -1; groepAkkoord(world, 'verhaalstap', null, () => skipCurrent({ confirmed: true }), null); return; }
   rt.skipAskUntil = world.time + 8;
 }
 

@@ -47,6 +47,7 @@ for (const id of IDS) {
 t('de gastheer die zelf in een opdracht zit houdt de wereld bezet (de gast krijgt een zin, geen stilte)', () => {
   const g = { ...w, wanted: 1 };
   assert.equal(C.verzoekBlok(g), C.MISSIE_TEKST.politie);
+  assert.equal(C.verzoekBlok(g, 1), null, 'besluit 8 (#1608): de sterren van de gastheer blokkeren de gast niet');
 });
 t('elke wachtzin voor een gast is Nederlands en kort', () => {
   for (const [k, v] of Object.entries(C.MISSIE_TEKST)) { const s = typeof v === 'function' ? v('Het Loket') : v; assert.ok(s.length > 8 && s.length < 140 && /[a-z]/.test(s), k); }

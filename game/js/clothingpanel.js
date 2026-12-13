@@ -215,7 +215,14 @@ export function wardrobeSections(ctx) {
 }
 
 // ------------------------------------------------------------------------------------------------ de winkel
+// Besluit 12 (13-12): een gekocht stuk is binnen een minuut terug te draaien; de prestaties (wearRecord) tellen pas als dat niet meer kan.
+function woreLater(ctx, t, snap, piece) {
+  ctx.sound && ctx.sound(soundForSlot(pieceSlot(piece)));
+  ctx.wearSfx && ctx.wearSfx(piece);
+  t.zet(() => { ctx.restore(snap); ctx.apply(0); return true; }, () => ctx.wearRecord && ctx.wearRecord(piece));
+}
 function shopItem(ctx, piece, shopKey) {
+  const t = ctx.terug && ctx.snapshot && ctx.restore ? ctx.terug() : null;
   const x = parsePiece(piece);
   const ch = ctx.ch;
   const owned = ownsPiece(ch, piece);
@@ -235,7 +242,9 @@ function shopItem(ctx, piece, shopKey) {
     swatch: swatchOf(piece, ctx.hexCss),
     preview: shopViewPiece(ctx, piece, withPiece(effectiveWorn(ch), piece)),
     disabled: on ? 'Heb je al aan' : owned ? '' : ctx.broke(price),
+    ...(t && !owned ? { undoMs: ctx.undoMs, undo: () => t.undo(), settle: () => t.settle() } : {}),
     buy() {
+      const snap = t && !owned ? ctx.snapshot() : null;
       if (!owned) {
         if (!ctx.pay(price)) return null;
         givePiece(ch, piece, { fromShop: true });
@@ -243,7 +252,7 @@ function shopItem(ctx, piece, shopKey) {
       const r = wearPiece(ch, piece);
       if (!r.ok) return null;
       const lost = ctx.apply(pieceDisguises(x.item.slot) ? 1 : 0);
-      wore(ctx, piece);
+      if (snap) woreLater(ctx, t, snap, piece); else wore(ctx, piece);
       return (owned ? `${x.item.label} aangetrokken` : `${x.item.label} gekocht en meteen aan`) + (lost ? '. ' + DISGUISE_TEXT : '');
     },
   };
@@ -256,6 +265,7 @@ export function setSaving(missing, price) {
 }
 
 function shopSetItem(ctx, s) {
+  const t = ctx.terug && ctx.snapshot && ctx.restore ? ctx.terug() : null;
   const ch = ctx.ch;
   const price = setPriceFor(ch, s);
   const miss = missingOf(ch, s.pieces);
@@ -273,7 +283,9 @@ function shopSetItem(ctx, s) {
     swatch: s.pieces.map((p) => parsePiece(p)).filter(Boolean).slice(0, 4).map((x) => ctx.hexCss(x.hex)),
     preview: shopViewSet(ctx, s, wornAfterSet(ch, { pieces: s.pieces })),
     disabled: on ? 'Heb je al aan' : miss.length ? ctx.broke(price) : '',
+    ...(t && miss.length ? { undoMs: ctx.undoMs, undo: () => t.undo(), settle: () => t.settle() } : {}),
     buy() {
+      const snap = t && miss.length ? ctx.snapshot() : null;
       if (miss.length) {
         if (!ctx.pay(price)) return null;
         for (const p of miss) givePiece(ch, p, { fromShop: true });
@@ -281,7 +293,7 @@ function shopSetItem(ctx, s) {
       const r = wearSet(ch, s);
       if (!r.ok) return null;
       const lost = ctx.apply(s.bonus && s.bonus.stealth ? s.bonus.stealth : 1);
-      wore(ctx, s.pieces[0]);
+      if (snap) woreLater(ctx, t, snap, s.pieces[0]); else wore(ctx, s.pieces[0]);
       ctx.onSet && ctx.onSet(s);
       return (miss.length ? `${s.label} gekocht en meteen aan` : `${s.label} aangetrokken`) + (lost ? '. De politie herkent je niet meer zo goed!' : '');
     },

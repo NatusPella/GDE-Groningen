@@ -68,6 +68,19 @@ export const ownedCount = (ch) => W(ch).owned.size;
 export const wornPieces = (ch) => ({ ...W(ch).worn });
 export const presetsOf = (ch) => W(ch).presets.map((p) => (p ? { name: p.name, worn: { ...p.worn } } : null));
 export const boughtCount = () => store.bought;
+// Besluit 12 (13-12): een kledingaankoop is binnen een minuut terug te draaien (purchaseundo.js). De momentopname bevat wat een aankoop
+// kan veranderen: wat je bezit, wat je aanhebt, wat je gezien hebt en de teller van winkelaankopen; het terugzetten brengt precies dat terug.
+export function wardrobeSnapshot() {
+  const per = {};
+  for (const c of CHARS) { const w = store[c]; per[c] = { owned: [...w.owned], seen: [...w.seen], worn: { ...w.worn } }; }
+  return { per, bought: store.bought };
+}
+export function wardrobeRestore(snap) {
+  if (!snap || !snap.per) return false;
+  for (const c of CHARS) { const s = snap.per[c]; if (!s) continue; const w = store[c]; w.owned = new Set(s.owned); w.seen = new Set(s.seen); w.worn = { ...s.worn }; }
+  store.bought = snap.bought;
+  return true;
+}
 
 // Wat je nu echt aan hebt voor het beeld: het verhaaloutfit (tijdelijk) of je eigen kleding.
 export function effectiveWorn(ch) {

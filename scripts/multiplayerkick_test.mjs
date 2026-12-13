@@ -1,6 +1,7 @@
 // Samen spelen (#1569, ADR 0069): de pure regels van de kickstemming. Geen DOM, geen netwerk.
 //   node scripts/multiplayerkick_test.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as K from '../game/js/multiplayerkick.js';
 
 let n = 0;
@@ -112,5 +113,17 @@ t('kickNoteer en kickMag met een lijst sleutels: token en plek; oude afkoelingen
   assert.equal(K.kickMag({ staat, sleutel: ['tC', 's7'], voorsteller: 2, doel: 1, spelers: [0, 1, 2], nu: nu + 1000 }).ok, true);
   K.kickNoteer(staat, ['tZ'], nu + K.KICK_COOLDOWN_MS + 1);
   assert.deepEqual(Object.keys(staat.laatste), ['tZ'], 'wat verlopen is, wordt opgeruimd');
+});
+t('besluit 9 (#1607): een afwezige host heeft geen eigen kickregel, de stemming is dezelfde', () => {
+  // de host (plek 0) is een speler als ieder ander: dezelfde grens op spelers en verblijf, dezelfde meerderheid
+  const jong = { 0: 30, 1: 30 }, oud = { 0: 200, 1: 200 };
+  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: jong }).reden, 'weinig');
+  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: oud }).ok, true, 'beiden langer dan twee minuten');
+  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1, 2], sinds: jong }).ok, true, 'minimaal drie spelers');
+  // een host die in een scene zit (kickAfwezig) telt niet mee, precies als elke andere kiezer
+  const st = begin([0, 1, 2, 3], 1, 3); assert.equal(K.kickAfwezig(st, 0), true); K.kickAntwoord(st, 2, true); assert.equal(st.uitslag, 'ja');
+  // geen aparte hostregel in de pure module
+  const src = fs.readFileSync(new URL('../game/js/multiplayerkick.js', import.meta.url), 'utf8');
+  assert.ok(!/hostAfwezig|afwezigeHost|kickHostAfwezig/i.test(src), 'geen aparte regel voor een afwezige host');
 });
 console.log(`multiplayerkick_test: ${n}/${n} ok`);

@@ -76,7 +76,7 @@ export function missieGastE(world) {
   if (m.needs) { if (world.addMessage) world.addMessage(m.needs, 4); return true; } // je eigen verhaal vraagt eerst iets anders
   const nu = Number.isFinite(world.time) ? world.time : 0;
   if (Number.isFinite(world.coopMissieVraagT) && nu - world.coopMissieVraagT < MISSIE_VRAAG_S) return true;
-  const blok = verzoekBlok(world); // dezelfde poort als de gastheer gebruikt
+  const blok = verzoekBlok(world, null); // dezelfde poort als de gastheer, zonder sterrencheck: de gastheer kent de sterren van deze gast
   if (blok) { if (world.addMessage) world.addMessage(blok, 3); return true; }
   world.coopMissieVraagT = nu;
   n.session.sendEvent(verzoekEvent(m.index, m.label));
