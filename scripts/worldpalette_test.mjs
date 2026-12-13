@@ -87,5 +87,13 @@ setWereldMeng(null);
 const ms = await import('../game/js/mapstyle.js');
 ok(/^#[0-9a-f]{6}$/.test(ms.MINI_PALETTE.park) && ms.MINI_PALETTE.buildings.length === 5, 'mapstyle laadt met de wereldkleuren');
 ok(ms.MINI_PALETTE.park !== '#5a8445', 'minikaartpark volgt de wereld (standaardmenging)');
+// golf10 pakket 3 stap 1: tint() en habboFlatMaterial() lopen ook door het wereldpalet (bronscan; THREE laadt niet in Node)
+{
+  const { readFileSync } = await import('node:fs');
+  const gm = readFileSync(new URL('../game/js/geomerge.js', import.meta.url), 'utf8');
+  const pa = readFileSync(new URL('../game/js/pixelart3d.js', import.meta.url), 'utf8');
+  ok(/import \{ dsWereld \} from '\.\/worldpalette\.js'/.test(gm) && /_c\.setHex\(dsWereld\(hex\)\)/.test(gm), 'tint() zet de kleur door dsWereld');
+  ok(/habboFlatMaterial[\s\S]{0,160}color: dsWereld\(color\)/.test(pa), 'habboFlatMaterial zet de kleur door dsWereld');
+}
 console.log(`worldpalette_test: ${n - fail}/${n} ok`);
 process.exit(fail ? 1 : 0);

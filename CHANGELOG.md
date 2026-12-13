@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kleur: losse onderdelen van straatmeubilair en bruggen (hectometerpaal, drempel, brugdek, leuning) en egale vlakken zonder licht lopen nu door hetzelfde wereldpalet als de rest, zodat ze niet meer fel uit de toon vallen. Samen spelen: kleur is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Samen spelen: ook de pionnen van de afzetting op de A7 gaan nu mee in de lijst van kapotte dingen (eigen sleutelvorm vervangen door de gewone), dus een gast ziet ze ook omgetikt.
 - Evenementen hebben botsers: kramen, parasols, stoelen, kisten en dranghekken van kermis, markt, optocht, concert en wielerronde vliegen om als je ertegenaan rijdt of ertegen schopt (licht spul zet je niet stil), en het podium, de optochtwagen en de draaimolen zijn vast. Samen spelen: het evenement staat zolang iemand van de sessie erbij is (ook een gast ver van de host), de plekken zijn voor iedereen gelijk en wat kapotgaat gaat mee in de kapotlijst naar gasten.
 - Straatbeeld: op het krijtbord staat nu "verse aardbeien!" in plaats van snert (altijd zomer), en alle verkeersborden hangen met hun onderrand op dezelfde hoogte (2,2 m) in plaats van elk op een eigen hoogte. Samen spelen: gelijk voor elke speler, het is kaart- en atlasdata.

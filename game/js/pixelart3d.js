@@ -56,7 +56,7 @@ export function habboMaterial(color, opts = {}) {
 }
 
 export function habboFlatMaterial(color, opts = {}) {
-  return new THREE.MeshBasicMaterial({ color, ...opts });
+  return new THREE.MeshBasicMaterial({ color: dsWereld(color), ...opts });
 }
 
 // Vertex-coloured variant: GeoBuilder bakes each part's colour into the
