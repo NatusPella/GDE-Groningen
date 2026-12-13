@@ -3,6 +3,7 @@
 // bericht dat niets dubbel boekt, te weinig geld dat niets verandert, wegvallen voor de betaling dat alles terugzet, en dat het totaal aan geld en goederen in de sessie nooit verandert.
 //   node scripts/coop/loopbaanhandel_net_test.mjs
 import assert from 'node:assert/strict';
+import { zetInloop } from '../../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: deze test antwoordt direct na het openen (B058, INLOOP_MS geldt in het spel)
 import '../node3d.mjs';
 import { installeerOpslag, startTcp, until, sleep } from './netsessie.mjs';
 

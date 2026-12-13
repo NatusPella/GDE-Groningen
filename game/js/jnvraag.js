@@ -8,11 +8,14 @@ export const VERS_MS = 600;
 // koppeling hield met J, of gewoon al een toets indrukte, beantwoordt een stemming over stoppen, cheats of kicken zo niet per ongeluk. De druk
 // blijft dan staan en wordt niet verbruikt, dus een antwoord na de inlooptijd telt gewoon.
 export const INLOOP_MS = 400;
+let inloopNu = INLOOP_MS;
+// Alleen voor tests die een vraag openen en meteen antwoorden: zetInloop(0). Het spel zelf gebruikt INLOOP_MS.
+export const zetInloop = (ms) => { inloopNu = Number.isFinite(ms) && ms >= 0 ? ms : INLOOP_MS; };
 const rijen = new WeakMap(); // wereld -> Map vraag-id -> { eerst, gezien }
 
 // Geeft 'j', 'n' of null. id: vaste naam van de vraag. nu: ms (alleen voor tests).
 // voorrang: lager gaat voor (de overname van het spel gaat voor een stemming, zoals de bestaande regel "een vraag om het spel over te nemen gaat voor").
-export function jnAntwoord(w, id, nu = Date.now(), voorrang = 5, inloop = INLOOP_MS) {
+export function jnAntwoord(w, id, nu = Date.now(), voorrang = 5, inloop = inloopNu) {
   const inp = w && w.input;
   if (!inp || typeof inp.wasPressed !== 'function') return null;
   let m = rijen.get(w); if (!m) rijen.set(w, (m = new Map()));

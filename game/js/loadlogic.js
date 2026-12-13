@@ -113,7 +113,7 @@ export const BOOT_STEPS = [
   { id: 'systemen', weight: 0.13, label: 'Wegen en voertuigen worden klaargezet' },
   { id: 'buurt', weight: 0.18, label: 'Wegen en gebouwen rond je worden geladen', when: 'warm' },
   { id: 'openingsbeelden', weight: 0.12, label: 'De openingsbeelden worden klaargezet', when: 'openings' },
-  { id: 'shaders', weight: 0.33, weightEenLicht: 0.16, label: 'De shaders worden klaargezet (dit duurt even)', when: 'warm' },
+  { id: 'shaders', weight: 0.33, weightEenLicht: 0.16, label: 'Het beeld wordt klaargezet (dit duurt even)', when: 'warm' },
   { id: 'geluid', weight: 0.04, label: 'Het geluid wordt klaargemaakt', when: 'geluid' },
   { id: 'beeld', weight: 0.06, label: 'De eerste beelden worden getekend', when: 'warm' },
 ];

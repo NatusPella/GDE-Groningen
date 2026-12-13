@@ -4,6 +4,7 @@
 // Dekt: uitnodiging (J of N, geen antwoord is nee), later aansluiten pas bij de volgende ronde, de eerlijke verdeling (op de cent, niemand legt iets in, de eigenaar houdt zijn eigen opbrengst),
 // nooit dubbel, wegvallen van een lid en van de eigenaar, de eigenaar als gast (host alleen als doorgever), de echte afzender, hostwissel zonder verlies en een oude client die 'crew' niet kent.
 import assert from 'node:assert/strict';
+import { zetInloop } from '../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: deze test antwoordt direct na het openen (B058, INLOOP_MS geldt in het spel)
 import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
 import * as S from '../game/js/loopbaansamen.js';

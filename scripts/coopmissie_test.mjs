@@ -2,6 +2,7 @@
 // per groep, zodat twee opdrachten die tegelijk lopen elkaars stap, doelen en keuzes niet overschrijven.
 //   node scripts/coopmissie_test.mjs
 import assert from 'node:assert/strict';
+import { zetInloop } from '../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: deze test antwoordt direct na het openen (B058, INLOOP_MS geldt in het spel)
 import fs from 'node:fs';
 import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';

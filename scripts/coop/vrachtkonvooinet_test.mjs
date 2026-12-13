@@ -3,6 +3,7 @@
 // eigen kant één keer, en wie wegvalt breekt niets voor de rest. Geen Electron, geen echte opslag.
 //   node scripts/coop/vrachtkonvooinet_test.mjs
 import assert from 'node:assert/strict';
+import { zetInloop } from '../../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: deze test antwoordt direct na het openen (B058, INLOOP_MS geldt in het spel)
 import '../node3d.mjs';
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';

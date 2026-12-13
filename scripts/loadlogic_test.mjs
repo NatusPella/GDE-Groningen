@@ -99,7 +99,7 @@ const plans = {
 };
 ok(BOOT_STEPS.every((st) => st.label.length > 12 && st.weight > 0 && /^[A-Z]/.test(st.label) && !/[.!?]$/.test(st.label)), 'every boot step has a plain label and a weight');
 ok(BOOT_STEPS.map((st) => st.id).join() === 'kaart,wereld,systemen,buurt,openingsbeelden,shaders,geluid,beeld', 'the boot steps follow the order of the start', BOOT_STEPS.map((st) => st.id).join());
-ok(/shaders worden klaargezet \(dit duurt even\)/.test(BOOT_STEPS.find((st) => st.id === 'shaders').label) && /openingsbeelden worden klaargezet/.test(BOOT_STEPS.find((st) => st.id === 'openingsbeelden').label) && /geluid wordt klaargemaakt/.test(BOOT_STEPS.find((st) => st.id === 'geluid').label), 'the long steps say what they do');
+ok(/beeld wordt klaargezet \(dit duurt even\)/.test(BOOT_STEPS.find((st) => st.id === 'shaders').label) && /openingsbeelden worden klaargezet/.test(BOOT_STEPS.find((st) => st.id === 'openingsbeelden').label) && /geluid wordt klaargemaakt/.test(BOOT_STEPS.find((st) => st.id === 'geluid').label), 'the long steps say what they do');
 ok(BOOT_DONE_LABEL.startsWith('Klaar'), 'the end has its own words');
 for (const [naam, plan] of Object.entries(plans)) {
   ok(Math.abs(plan.steps.reduce((t, st) => t + st.weight, 0) - 1) < 1e-9, 'weights add up to 1: ' + naam);

@@ -231,7 +231,7 @@ export function runDiagnosis({ avg, shots, current, presetFps } = {}) {
 }
 export const DIAG_TEXT = {
   'preset-insensitive': 'Een lagere stand maakt het hier niet merkbaar sneller: de rem zit waarschijnlijk niet in de grafische stand (laden, processor, stuurprogramma of een druk systeem). Zet de stand daarom niet lager; start het spel opnieuw en meet nog een keer.',
-  uneven: 'Een paar scènes haperen (laden of shaders), de meeste lopen gewoon soepel. Een lagere stand lost dat niet op; start het spel opnieuw en meet nog een keer.',
+  uneven: 'Een paar scènes haperen (laden of beeld opbouwen), de meeste lopen gewoon soepel. Een lagere stand lost dat niet op; start het spel opnieuw en meet nog een keer.',
 };
 
 // #1184: de metingen per stand (presetFps: de proefshots op elke stand) sturen het advies bij. Een stap omhoog mag alleen als de
