@@ -120,7 +120,7 @@ function medeHtml(view) {
   const eigen = (view && view.eigen) || [];
   const handel = (m) => eigen.map((q) => knop('mede', `Verkoop ${q.naam} (${q.rating}) voor ${euro(q.prijs)}`, ` data-id="handel|${m.slot}|${esc(q.id)}|${q.prijs}" data-ok="1"`)).join(' ');
   const rijen = mede.map((m) => `<li class="vb-tip"><b>${esc(m.naam)}</b> ${knop('mede', 'Gift van €50', ` data-id="gift|${m.slot}" data-ok="1"`)} ${knop('mede', 'Vriendschappelijk', ` data-id="vriend|${m.slot}" data-ok="1"`)}${eigen.length ? `<div>${handel(m)}</div>` : ''}</li>`).join('');
-  return `<article>${tussen('Medespelers')}${vragen ? `<ul>${vragen}</ul>` : ''}${rijen ? `<ul>${rijen}</ul>` : ''}<p class="vb-tip">Elke speler beheert zijn eigen club. Een gift, een verkoop of een wedstrijd gaat pas door als de ander ja zegt; bij een verkoop houd je je speler tot de koper hem heeft ontvangen.</p></article>`;
+  return `<article>${tussen('Medespelers')}${vragen ? `<ul>${vragen}</ul>` : ''}${rijen ? `<ul>${rijen}</ul>` : ''}<p class="vb-tip">Iedereen beheert een eigen club. Een gift, een verkoop of een wedstrijd gaat pas door als de ander ja zegt; bij een verkoop houd je je speler tot de koper hem heeft ontvangen.</p></article>`;
 }
 
 function sponsorsHtml(c) {

@@ -118,7 +118,7 @@ function verwerk(w, t, b) {
     case 'aanbod': { // een medespeler biedt iets aan: J om te kopen, N om te laten
       if (h.vraag || !H.GOED_RE.test(String(b.goed))) return true;
       h.vraag = { aanbod: { id: b.id, goed: String(b.goed), aantal: b.aantal, prijs: b.prijs }, van: from, sinds: klok(w) };
-      if (w.addMessage) w.addMessage(`${naamVan(w, from)} biedt ${b.aantal}x ${b.goed} voor €${b.prijs}. J = kopen, N = laten.`, AANBOD_S);
+      if (w.addMessage) w.addMessage(`${naamVan(w, from)} biedt ${b.aantal}x ${b.goed} voor €${b.prijs}. {J} kopen, {N} laten.`, AANBOD_S);
       return true;
     }
     case 'neem': { // de verkoper: de eerste wint, de goederen gaan naar de reservering
