@@ -23,18 +23,27 @@ Alles hieronder is alleen met node-tests en bronscans gecontroleerd: niets in be
 - A037 één druk één vraag: `jnvraag.js` (`jnAntwoord`) met verbruik van de druk.
 - A034 pad-kant: `controls.js` `vraagOverlay` en `VRAAG_INLOOP_MS` (P28), test `vraag_voertuig_test`.
 
+## GEDAAN (vervolg)
+
+5. B058 inlooptijd op J/N (,  400,  voor tests). Test: ; zeven coop-tests die direct na het openen antwoorden roepen  aan (groep, hostwissel, overname_hard, loopbaanhandel_net, vrachtkonvooinet, coopmissie, loopbaansamen).
+6. Taalfouten en jargon (audit2 14, 15, 17 deels): coopnet (word je), Leest (Schermnarratie), [gespetter], startplek binnen, passieve stand, Het beeld wordt klaargezet, Draagbare spelcomputer, Gezocht-sterren, beletselteken in de vliegles.
+7. Leestijd voor verhaalregels zonder stem (bevinding 6): . Test: .
+8. Landingsregel heli volgt de kleurenstand (bevinding 18): . Test: .
+9. Contrast ondertitels naar de ondertitelgroep (bevinding 13): .
+10. Mono-geluid (bevinding 11): , ,  (monoGeluid), , . Test: , . : attackbuffer en monoaudio als niet-coop-relevant.
+
 ## BEZIG
 
-- B058 inlooptijd van het toetsenbord-antwoord (J/N) in `jnvraag.js` (`INLOOP_MS`): nog te controleren tegen de coop-tests die direct na het verschijnen een J sturen.
+Niets.
 
 ## VOLGENDE STAPPEN
 
-1. B058 afronden: `scripts/coop/jnvraag_test.mjs` uitbreiden (antwoord binnen 400 ms telt niet, daarna wel; de druk blijft staan) en de coop-tests die J direct sturen laten de tijd vooruit lopen.
-2. Audit2 bevinding 14 en 15 (taalfouten en jargon): `coopnet.js:901,937` "word je", `pausemenu.js:924`, `soundcaptions.js:15`, `coopstatus.js:189`, `unlockrule.js:45`, `loadlogic.js:116`, `benchstats.js:234`, `pausemenu.js:904,854-856,915`. Test: bronscan.
-3. Bevinding 17 (drie puntjes): `vliegschool.js:835`; regel in `text_audit`.
-4. Bevinding 6: Leestijd ook voor verhaalregels (`story.js:729,770,1126`).
-5. Bevinding 8: `jaNeeTekst()` met {J} en {N} (M, groot: 22 regels in 13 bestanden).
-6. Bevinding 13 (ondertitelopties bij elkaar), 18 (`markerColors` in `heliflight.js`), 19 (middenstip).
+1. Bevinding 17: regel in  voor '...' in UI-teksten (met de 17 gesproken regels op de allowlist).
+2. Bevinding 19: middenstip als schakelaar onder Toegankelijkheid (, , ; test: bronscan plus settingsrules).
+3. Bevinding 8:  met {J} en {N} (M: 22 regels in 13 bestanden), daarna  uitbreiden.
+4. Meer tijd voor de bijbanen die hun klok uit een eigen simulatie afleiden (, ) en voor de races met een tijdslimiet.
+5. Bevinding 10 (bijbaan tegenover klus) en 'Quicktime-events' hernoemen: raakt veel plekken en zoektermen, eerst besluit over de woorden.
+6. Beeldscenes voor de nieuwe plek van Contrast ondertitels en de Mono-schakelaar in  (nog niet toegevoegd).
 
 ## BESLUITEN EN VALKUILEN
 
@@ -42,4 +51,7 @@ Alles hieronder is alleen met node-tests en bronscans gecontroleerd: niets in be
 - Meer tijd voor de bijbanen werkt via de aftelling in `sidejobs.js` (dt gedeeld door de factor) en de afnamesnelheid van de bezorger. De bijbanen die hun `timeLeft` elk frame uit een eigen simulatie afleiden (`sidejob_binnenvaart.js`, `sidejob_zeeschip.js`) nemen de factor nog niet mee: dat is een eigen stap. De 28 bestanden uit de audit zijn dus niet allemaal gedekt.
 - De gast: de host rekent een bijbaan van een gast met de factor die die gast stuurde (`n.helptijd[slot]`), niet met die van wie het spel opende.
 - `scripts/coop/loopbaanhandel_net_test.mjs` had vóór en na mijn wijziging een rode stap ("een gast verkoopt aan een andere gast", kas 0 !== -80); de tekstwijziging in `loopbaanhandelnet.js` (J en N als token) raakt dat niet. Niet onderzocht (valt buiten dit pakket).
+-  faalt op "proxy.dive ontbreekt en player.js leest hem": komt van de duikwijziging van p30/zwemcamera op , niet van dit pakket (niet onderzocht).
+-  heeft nu een inlooptijd van 400 ms: nieuwe tests die een vraag openen en meteen J sturen moeten  aanroepen.
+- Niet gedaan en uitgezocht: A023/A009/A089/A053/A037/A034 waren deels al door anderen gedaan (zie boven); A089 en A053 hoefden niet. Bevinding 14 "Een pallet teveel" () is niet aangeraakt omdat de regel mogelijk is ingesproken (eigenaar-akkoord nodig voor een nieuwe opname).
 - Gewijzigde bestaande regels in de CHANGELOG ([Unreleased]) kunnen conflicteren met andere squads; houd de woorden, niet de zinsvolgorde.
