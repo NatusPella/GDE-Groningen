@@ -6,6 +6,7 @@ import { applyCutMask } from './cutmask3d.js';
 import { followWaterQuality } from './water3d.js';
 import { mergeTerrainTiles } from './terrainmerge.js';
 import { perfOff } from './devflags.js';
+import { aoWindow, AO_WINDOW, AO_CELL } from './bakedao.js';
 
 // Replaces the old flat 2-triangle "fallback floor" PlaneGeometry(6000,6000)
 // + single-color MeshLambertMaterial that used to live in scene3d.js's
@@ -86,13 +87,23 @@ vec3 terrainAlbedo(vec2 p, vec2 fwp) {
 
 // Wet-ground layer shared by the terrain and every road/sidewalk material:
 // one uniform set, so rain darkens and glosses all ground in one write.
+// #1319: het gebakken licht (bakedao.js) als texture over de grond: 512 x 512 cellen van 8 m, wrap-around, één waarde per cel (255 = open).
+// Het venster verandert alleen als een tegel binnenkomt of wegvalt; de texture gaat dan opnieuw naar de GPU (262 kB).
+const AO_TEX = new THREE.DataTexture(aoWindow.data, AO_WINDOW, AO_WINDOW, THREE.RedFormat, THREE.UnsignedByteType);
+AO_TEX.wrapS = AO_TEX.wrapT = THREE.RepeatWrapping; AO_TEX.magFilter = AO_TEX.minFilter = THREE.LinearFilter; AO_TEX.generateMipmaps = false; AO_TEX.needsUpdate = true;
+export const AO_UNIFORMS = { uAoTex: { value: AO_TEX }, uAoOn: { value: 0 } };
+aoWindow.onChange = (w) => { AO_TEX.needsUpdate = true; AO_UNIFORMS.uAoOn.value = w.count > 0 && !perfOff('bakedao') ? 1 : 0; };
+
 export const WET_UNIFORMS = {
+  ...AO_UNIFORMS,
   uWet: { value: 0 },
   uRainTime: { value: 0 },
   uPuddle: { value: 1 },   // 0..1 per kwaliteitsprofiel (weatherlook.js)
 };
 
 const WET_GLSL = `
+uniform sampler2D uAoTex;
+uniform float uAoOn;
 uniform float uWet;
 uniform float uRainTime;
 uniform float uPuddle;
@@ -129,6 +140,7 @@ function wetOnBeforeCompile(shader, surf) {
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\n' + WET_GLSL + (shader.__terrain ? ALBEDO_GLSL + COUNTRY_GLSL : '') + (surf ? surf.fragmentCommon : ''))
     .replace('#include <color_fragment>', `#include <color_fragment>
+      if (uAoOn > 0.5) diffuseColor.rgb *= texture2D(uAoTex, (vWetXZ - vec2(330.0, 75.0)) / ${AO_WINDOW * AO_CELL}.0).r;
       float sDip = 0.0, sRough = 0.0, sHeight = 0.0;
       vec2 sWaterN = vec2(0.0);
       ${shader.__terrain ? `vec2 tFw = fwidth(vWetXZ);

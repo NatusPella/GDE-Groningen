@@ -80,7 +80,7 @@ t('diffHerds: nieuw, veranderd (ander aantal of soort) en weg', () => {
   assert.deepEqual(d.remove, ['c']);
 });
 t('een gast ziet geen vee; de THREE-kant volgt de afspraken (broncontrole)', () => {
-  assert.equal(H.herdsVisible({ coopRole: 'client' }), false);
+  assert.equal(H.herdsVisible({ coopRole: 'client' }), true, 'ook een gast ziet zijn eigen vee');
   assert.equal(H.herdsVisible({}), true);
   const src = fs.readFileSync('game/js/herdview3d.js', 'utf8');
   assert.ok(/herdsVisible\(w\)/.test(src) && /disposeObject/.test(src) && /planHerds/.test(src) && /buildCowMesh3D/.test(src) && /buildSheepMesh3D/.test(src), 'bestaande modellen, opruimen');

@@ -6,6 +6,7 @@ import { LANDMARK_MATERIALS } from './landmarks3d.js';
 import { interiorProp, registeredProp } from './interiorprops3d.js';
 import { FLAT_WALL_H, FRONT_DOOR, BALCONY, wallBlocksView } from './flatplan.js';
 import { FLAT_DRESSING } from './akte1sets.js';
+import { growthDressing } from './homegrowth.js';
 import { adoptSetLight } from './setlights.js';
 
 // Meshes for Tammo and Tessa's home (home.js): the private garage in the
@@ -391,7 +392,7 @@ export function buildLowerTower3D(tower, levels) {
 // Interior in the flat's local frame (x along the facade, z inward, y up),
 // placed at the flat's origin. flat: layout from home.js; skip: the stock
 // pieces an EIKEA piece replaces (furniture.js).
-export function buildFlat3D(flat, skip = new Set()) {
+export function buildFlat3D(flat, skip = new Set(), groei = null) {
   const g = new THREE.Group();
   const W = flat.w, D = flat.d, T = flat.tower;
   const low = WALL_H;
@@ -438,19 +439,25 @@ export function buildFlat3D(flat, skip = new Set()) {
   // bell beside it, a lamp over it, and the doormat. The lift stays behind it in the corridor.
   const fd = flat.spots.door, FD = FRONT_DOOR;
   const dz = fd.z + 0.02;
-  box(g, M.doorFrame, fd.x - FD.w / 2 - 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
-  box(g, M.doorFrame, fd.x + FD.w / 2 + 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
-  box(g, M.doorFrame, fd.x, FD.h + 0.05, dz, FD.w + 0.2, 0.1, 0.2);
-  g.add(interiorProp('deur', { x: fd.x, y: 0, z: dz - 0.02, rot: Math.PI / 2, fit: { h: FD.h - 0.05, d: FD.w - 0.06 }, kleuren: { White: 0xa23b2e } }));
+  // the door, its frame, plate, bell and lamp sink with the back wall while that wall is cut (setFlatWalls): the door leaf, 2,1 m high, stood
+  // full height in the cut wall and hid the player in the hall when the camera hung behind it (#1343, hal)
+  const doorG = new THREE.Group();
+  doorG.name = 'voordeur';
+  g.add(doorG);
+  box(doorG, M.doorFrame, fd.x - FD.w / 2 - 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
+  box(doorG, M.doorFrame, fd.x + FD.w / 2 + 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
+  box(doorG, M.doorFrame, fd.x, FD.h + 0.05, dz, FD.w + 0.2, 0.1, 0.2);
+  doorG.add(interiorProp('deur', { x: fd.x, y: 0, z: dz - 0.02, rot: Math.PI / 2, fit: { h: FD.h - 0.05, d: FD.w - 0.06 }, kleuren: { White: 0xa23b2e } }));
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), new THREE.MeshBasicMaterial({ map: signTexture('11.03', '') }));
   plate.position.set(fd.x + FD.w / 2 + 0.3, 1.55, dz - 0.115);
   plate.rotation.y = Math.PI;
-  g.add(plate);
-  box(g, M.brass, fd.x + FD.w / 2 + 0.3, 1.25, dz - 0.1, 0.07, 0.07, 0.04);
-  box(g, M.lampOn, fd.x, FD.h + 0.3, dz - 0.18, 0.3, 0.1, 0.1);
+  doorG.add(plate);
+  box(doorG, M.brass, fd.x + FD.w / 2 + 0.3, 1.25, dz - 0.1, 0.07, 0.07, 0.04);
+  box(doorG, M.lampOn, fd.x, FD.h + 0.3, dz - 0.18, 0.3, 0.1, 0.1);
   const doorLamp = adoptSetLight(new THREE.PointLight(0xffdcb0, 3, 4.5, 1.5));
   doorLamp.position.set(fd.x, FD.h + 0.2, dz - 0.5);
-  g.add(doorLamp);
+  doorG.add(doorLamp);
+  g.userData.doorCut = { grp: doorG, wall: flat.walls.findIndex((w) => w[1] === w[3] && w[1] >= flat.d - 0.01) };
   box(g, M.steel, fd.x, CUT_H / 2, D + cor - 0.35, 1.6, CUT_H, 0.5);
   box(g, M.rug, fd.x, 0.025, fd.z - 0.6, 1.1, 0.01, 0.7);
   // the door to the roof stairs on the hall's side wall, with its sign
@@ -464,8 +471,10 @@ export function buildFlat3D(flat, skip = new Set()) {
   }
   // the furniture (23-11, akte 1 op eindniveau): registered props from the Quaternius packs (akte1sets.js FLAT_DRESSING, one LOD
   // each), on the spots of flatplan.js. A piece an EIKEA one replaces (furniture.js) is skipped.
-  for (const e of FLAT_DRESSING) {
-    if (e.vervangt && skip.has(e.vervangt)) continue;
+  // #1372: thuis groeit mee (homegrowth.js): na het opknappen verdwijnen de verhuisdozen en komen de voorwerpen van het verhaal erbij
+  const groeiZet = groei ? growthDressing(groei) : null;
+  for (const e of groeiZet ? [...FLAT_DRESSING, ...groeiZet.items] : FLAT_DRESSING) {
+    if (e.vervangt && (skip.has(e.vervangt) || (groeiZet && groeiZet.weg.has(e.vervangt)))) continue;
     // a prop from the prop register (the tv, the fryer, the books, the laundry, the prints) or a piece from the interior register
     g.add(e.prop ? registeredProp(e.id, { x: e.u, y: e.h, z: e.v, rot: e.rot, scale: e.scale || 1 }) : interiorProp(e.id, { x: e.u, y: e.h, z: e.v, rot: e.rot, fit: e.fit, scale: e.scale, kleuren: e.kleuren }));
   }
@@ -514,6 +523,9 @@ export function setFlatWalls(root, cam, player, dt) {
     e.m.scale.y = WALL_H * e.m.userData.cur;
     e.m.position.y = e.m.scale.y / 2;
   }
+  // the front door follows the back wall it stands in (#1343)
+  const dc = root.userData.doorCut, bw = dc && (root.userData.wallList || [])[dc.wall];
+  if (bw) dc.grp.scale.y = Math.max(0.01, bw.m.userData.cur);
 }
 
 // k 0..1: the glass facade from full height down to the cutaway walls.

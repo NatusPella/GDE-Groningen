@@ -297,7 +297,7 @@ function horecaRecipe(p, sub) {
     p.rooms.push({ id: 'keuken', role: 'keuken', u0: H.u0, u1: H.u1, v0: kv + PART_T / 2, v1: H.v1 });
   }
   seats.slice(0, 4).forEach((c, i) => { if (p.rnd() < 0.7) p.npcAt('gast', c.u, c.v, c.face, 'sit', { seat: i }); });
-  p.palette = { wall: dark ? 0x6b4a32 : 0xe9dcc2, floor: dark ? 0x3a2a1e : 0x9a7a52, floorPattern: 0, accent: dark ? 0xb8402a : 0xd0652a, ceil: dark ? 0x3a2a22 : 0xf0e6d4 };
+  p.palette = { wall: dark ? 0x7a3f34 : 0xf0d3a0, floor: dark ? 0x5a3326 : 0xd9a05a, floorPattern: 0, accent: dark ? 0xb8402a : 0xd0652a, ceil: dark ? 0x3a2a22 : 0xf0e6d4 };
 }
 
 function officeRecipe(p) {
@@ -335,7 +335,7 @@ function officeRecipe(p) {
   p.add('plant', H.u1 - 0.5, H.v0 + 0.6, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
   p.add('cabinet', H.u0 + 0.3, H.v0 + 3.4 + 0.8, 1.2, 0.5, FACE.E, { h: 1.9 }, work);
   seatsAt.slice(0, 3).forEach((c, i) => p.npcAt('medewerker', c.u, c.v, c.face, 'sit', { seat: i }));
-  p.palette = { wall: 0xe2e5e9, floor: 0x5a6068, floorPattern: 1, accent: 0x3a6ad8, ceil: 0xf4f5f7 };
+  p.palette = { wall: 0xd4e4ee, floor: 0x6f8aa8, floorPattern: 1, accent: 0x3a6ad8, ceil: 0xf4f5f7 };
 }
 
 // The communal entrance of an apartment building (r7): a portico with letterboxes, bikes and a plant, a partition with a door to the ground-floor flat behind it.
@@ -497,7 +497,7 @@ function terminalRecipe(p, sub) {
   }
   if (W >= 10) { p.add('pillar', H.u0 + W * 0.2, H.v0 + D * 0.5, 0.7, 0.7, FACE.DOOR, { h: p.height }); p.add('pillar', H.u0 + W * 0.8, H.v0 + D * 0.5, 0.7, 0.7, FACE.DOOR, { h: p.height }); }
   scatterPeople(p, 'reiziger', Math.min(4, 1 + Math.floor(W * D / 60)));
-  p.palette = { wall: 0xe6e2d6, floor: 0xb8b4a8, floorPattern: 1, accent: 0x2f4f8a, ceil: 0xf1efe8 };
+  p.palette = { wall: 0xdfe8e0, floor: 0xa8c8b8, floorPattern: 1, accent: 0x2f4f8a, ceil: 0xf1efe8 };
   void sub;
 }
 
@@ -628,7 +628,7 @@ function publicRecipe(p, sub) {
   if (sub === 'borg') return borgRecipe(p, sub);
   const H = p.hall, W = p.W, D = p.D;
   const n = Math.max(1, Math.min(3, Math.floor((W - 1) / 2.6)));
-  const clerk = sub === 'apotheek' ? 'apotheker' : 'baliemedewerker';
+  const clerk = sub === 'apotheek' ? 'apotheker' : sub === 'brandweer' ? 'brandweerman' : 'baliemedewerker';
   for (let i = 0; i < n; i++) {
     const u = H.u0 + (i + 0.5) * W / n;
     const c = p.add('counter', u, H.v1 - 2.0, Math.min(2.2, W / n - 0.5), 0.7, FACE.DOOR, { h: 1.1, glass: sub === 'politie', color: sub === 'politie' ? 0x2a3f6a : sub === 'apotheek' ? 0x2e9a5a : 0x6a5a48 }, H);
@@ -642,10 +642,11 @@ function publicRecipe(p, sub) {
   }
   if (sub === 'school') p.run(H, 'left', 'locker', 0.5, 0.5, H.v0 + 2, H.v1 - 3, { h: 1.9 }, 0.02);
   if (sub === 'hotel') { const sf = p.add('sofa', H.u0 + 1.4, H.v0 + 3.4, 1.8, 0.9, FACE.E, { h: 0.85 }); p.add('plant', H.u1 - 0.5, H.v0 + 1.4, 0.6, 0.6, FACE.W, { h: 1.2 }); if (sf) p.npcAt('hotelgast', H.u0 + 1.4, H.v0 + 3.4, FACE.E, 'sit'); }
+  if (sub === 'brandweer') { p.add('locker', H.u1 - 0.5, H.v0 + 1.6, 0.5, 0.5, FACE.W, { h: 1.9 }); p.npcAt('brandweerman', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   if (sub === 'politie') { p.add('flag', H.u1 - 0.4, H.v1 - 0.5, 0.2, 0.2, FACE.W, { h: 2.4 }); p.npcAt('agent', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
   scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 40)), 'sit');
-  p.palette = { wall: sub === 'politie' ? 0xdfe6ee : 0xe8e4da, floor: 0x8a8e92, floorPattern: 1, accent: sub === 'politie' ? 0x2a3f6a : 0x6a5a48, ceil: 0xf4f4f2 };
+  p.palette = { wall: sub === 'politie' ? 0xdfe6ee : 0xe8e4da, floor: 0x8a8e92, floorPattern: 1, accent: sub === 'politie' ? 0x2a3f6a : sub === 'brandweer' ? 0xb8322a : 0x6a5a48, ceil: 0xf4f4f2 };
 }
 
 // A cross-wall with a doorway when the hall is deep and wide enough and no stair stands in the way; the back zone is returned (or null).
@@ -815,7 +816,7 @@ function officeCorridor(p, w) {
   corridorEnd(p, w);
   p.add('plant', H.u0 + 0.5, H.v0 + 0.6, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
   p.add('plant', H.u1 - 0.5, H.v0 + 0.6, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
-  p.palette = { wall: 0xe2e5e9, floor: 0x5a6068, floorPattern: 1, accent: 0x3a6ad8, ceil: 0xf4f5f7 };
+  p.palette = { wall: 0xd4e4ee, floor: 0x6f8aa8, floorPattern: 1, accent: 0x3a6ad8, ceil: 0xf4f5f7 };
 }
 
 // A school (round 5): an entrance hall with a desk and lockers, a classroom at the back with rows of desks facing the board, a teacher and pupils.

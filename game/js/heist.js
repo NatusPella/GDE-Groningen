@@ -39,6 +39,7 @@ import {
   rolStand, beginRolstap, rolGate, rolRegel, maakDraai, draaiKluis, KLUISCODE, zetHeistHaken, rolSlots,
   MODI, buitVerdelen, rolPunt } from './heistrollen.js';
 import { gastheerMee, opdrachtId, deelnemers } from './coopmissie.js';import * as UI from './heistui.js';
+import { gezienStap } from './heistzicht.js'; // #989: de gezien-meter
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { getSettings } from './settings.js';
 import { qteStandVan, heistHulp, heistBreedte } from './qte.js'; // #962: Normaal / Makkelijk / Overslaan: ruimere zone en eerder hulp van de metgezel
@@ -213,7 +214,7 @@ export function startHeist(world, opts = {}) {
   root.name = 'heist';
   scene.add(root);
   H = {
-    world, root, watchers: [], group: -1, spotted: 0, distracted: false, seen: null, zap: null,
+    world, root, watchers: [], group: -1, spotted: 0, gezien: 0, distracted: false, seen: null, zap: null,
     fuse: null, fuseAt: null, fuseLamp: null, approach: 'sluip', doors: {}, lasers: null, alarm: false,
     boat: null, look: null, stageT: 0, trouble: 0, skipT: 0, hold: false, planT: 0,
     modus: 'samen', punten: {}, // samen delen of tegen elkaar (#438): de stand en wat elke rolhouder deed
@@ -630,7 +631,7 @@ export function heistEnterStage(world, st, S, k) {
   if (H.seen) { H.seen.w.cone.userData.mat.color.setHex(0xffe3a0); H.seen = null; }
   H.zap = null;
   H.group = k;
-  H.spotted = 0;
+  H.spotted = 0; H.gezien = 0; UI.gezienMeter(0);
   H.distracted = false;
   H.stageT = 0;
   H.trouble = 0;
@@ -751,9 +752,15 @@ export function updateHeist(dt, world, st, S) {
   if (!st) return false;
   if (st.distract) updateDistraction(world);
   const watched = !!(st.watch || st.post);
-  if (!watched || H.distracted || p.inVehicle || world.pigeonMode || isCinematicActive()) return false;
-  for (const w of H.watchers) {
-    if (w.group !== H.group || !sees(w, world)) continue;
+  if (!watched || H.distracted || p.inVehicle || world.pigeonMode || isCinematicActive()) { if (H.gezien) { H.gezien = 0; UI.gezienMeter(0); } return false; }
+  // #989: eerst loopt de gezien-meter vol (en zichtbaar in beeld), dan pas ben je gezien
+  let ziener = null;
+  for (const w of H.watchers) if (w.group === H.group && sees(w, world)) { ziener = w; break; }
+  const g = gezienStap(H.gezien, !!ziener, dt);
+  H.gezien = g.m;
+  UI.gezienMeter(H.gezien);
+  for (const w of ziener && g.gezien ? [ziener] : []) {
+    H.gezien = 0; UI.gezienMeter(0);
     H.spotted++;
     H.trouble++;
     H.seen = { w, t: 0, back: S.here };

@@ -146,27 +146,17 @@ export function buildAkte4Defs() {
         },
         { kind: 'goto', target: ll('wiebelwerkServers', { label: 'De serverkamer' }), mode: 'foot', radius: 5, label: 'Naar de serverkamer', say: 'De accountmanager belt een collega. Nu snel naar de serverkamer.' },
         {
-          // a wary manager walks along and the guard looks out: the same hall, a faster sweep, a narrower dark zone.
-          // #962: een gemiste druk kost de stap (de manager kijkt om), maar laat de missie niet meer mislukken:
-          // het verhaal gaat door, met de argwaan-tag als gevolg.
-          kind: 'timing', ifTag: 'argwaan1', kicker: 'De gang, met de accountmanager achter je', help: 'druk als de camera wegdraait', goodAt: 3, tagGood: 'sluip-top',
-          label: 'Glip langs de camera\'s, de manager volgt', say: 'Hij loopt twee stappen achter je. De camera\'s draaien sneller en het groen is smaller.',
-          rounds: [
-            { text: 'Camera één kijkt naar de koffieautomaat. De accountmanager vraagt of je koffie wilt.', speed: 0.85, zone: [0.39, 0.61], ok: 'Door, achter de plant.', bad: 'Camera één piept. Hij kijkt om.' },
-            { text: 'Camera twee draait over de deuren. Hij zegt: "Hier lang, hoor."', speed: 1.0, zone: [0.42, 0.58], ok: 'Door, terwijl hij naar de verkeerde deur wijst.', bad: 'Camera twee zwenkt je kant op. Hij kijkt om.' },
-            { text: 'Camera drie hangt boven de serverdeur. Hij belt zijn collega.', speed: 1.15, zone: [0.44, 0.56], ok: 'Binnen. De deur valt zacht dicht.', bad: 'Camera drie ziet een schoen.' },
-          ],
+          // #962: de gang langs de camera's is een scène in plaats van een timingbalk: je ziet het sluipen gebeuren. Wie de intake zonder
+          // foute antwoorden haalde, glipt ongezien langs (tag sluip-top, +100); anders loopt de manager mee (M18.9) en blijft het bij
+          // de argwaan van de intake. Een druk op een knop kan hier niets meer missen.
+          kind: 'scene', unlessTag: 'argwaan1', target: ll('wiebelwerkServers', { label: 'De gang naar de serverkamer' }), label: 'Glip langs de camera\'s',
+          kicker: 'De gang naar de serverkamer', script: { ids: ['M18.8'] }, tagGood: 'sluip-top',
+          say: 'Drie camera\'s in de gang. Wacht tot ze wegdraaien en glip door.',
         },
         {
-          // #962: ook hier geen afloop meer op twee missers: de camera ziet je, de manager wordt
-          // wantrouwig (en dat merk je in de scène), maar de missie loopt door.
-          kind: 'timing', unlessTag: 'argwaan1', kicker: 'De gang naar de serverkamer', help: 'druk als de camera wegdraait', goodAt: 3, tagGood: 'sluip-top',
-          label: 'Glip langs als de camera wegdraait', say: 'Drie camera\'s in de gang. Wacht tot de streep in het vak staat, dan sluip je door.',
-          rounds: [
-            { text: 'Camera één kijkt naar de koffieautomaat.', speed: 0.7, zone: [0.36, 0.64], ok: 'Door, achter de plant.', bad: 'Camera één piept. Terug achter de plant.' },
-            { text: 'Camera twee draait langzaam over de deuren.', speed: 0.85, zone: [0.4, 0.6], ok: 'Door, onder de camera.', bad: 'Camera twee zwenkt je kant op.' },
-            { text: 'Camera drie hangt boven de serverdeur.', speed: 1.0, zone: [0.42, 0.58], ok: 'Binnen. De deur valt zacht dicht.', bad: 'Camera drie ziet een schoen.' },
-          ],
+          kind: 'scene', ifTag: 'argwaan1', target: ll('wiebelwerkServers', { label: 'De gang naar de serverkamer' }), label: 'Loop mee met de accountmanager',
+          kicker: 'De gang, met de accountmanager achter je', script: { ids: ['M18.9'] },
+          say: 'Hij loopt twee stappen achter je. Laat hem bellen en glip door.',
         },
         {
           // #956: het logboek wordt in de serverkamer gelezen, in de hal van M18.3 (office3d.js)

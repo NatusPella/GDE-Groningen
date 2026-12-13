@@ -8,6 +8,9 @@ import { noteWedstrijd, noteTraining } from './football_count.js';
 import { KEYS } from './storagekeys.js';
 import * as C from './voetbalcarriere.js';
 import * as B from './voetbalclub_bezit.js';   // de tribunes en het stadionpand (#1113)
+import * as SIM from './voetbalseizoensim.js';
+import * as SC from './voetbalscout.js';
+import * as SD from './voetbalsportdag.js';
 import { nightPassed } from './voetbalagenda.js';
 import { makeParkIndex, fallbackIndex, HOME_WGS } from './voetbalparken.js';
 import { wgsToWorld } from './rdnew.js';
@@ -180,6 +183,46 @@ export function finishMatch(w, result) {
   kitSync(w);
   mark();
   return { ...r, paid };
+}
+// De rest van het seizoen in een keer uitrekenen (#1374 V4, voetbalseizoensim.js): geld, ervaring en het seizoensrapport zoals bij een voor een uitrekenen.
+export function simulateSeason(w) {
+  const c = getCareer();
+  if (!C.hasCareer(c)) return { ok: false, reason: 'Nog geen carrière' };
+  const r = SIM.simulateRest(c, getClub);
+  if (!r.rounds && !r.newSeason) return { ok: false, reason: 'Er is geen wedstrijd om uit te rekenen' };
+  career = r.career;
+  const paid = payEarn(w, r.earn, { label: 'Seizoen uitgerekend', xp: 8 });
+  unlockFor(w, career, { report: r.report || null });
+  kitSync(w);
+  if (w && w.addMessage) for (const n of r.notes.slice(0, 3)) w.addMessage(n, 4);
+  mark();
+  return { ...r, ok: true, paid };
+}
+// Een speler van de markt laten scouten (#1374 V5): de tip van mevrouw De Vries-Jansen is gratis, de rest kost SCOUT_COST uit je eigen zak.
+export function scoutPlayer(w, playerId) {
+  const c = getCareer();
+  const tip = SC.freeTip(c);
+  const free = !!(tip && tip.id === playerId);
+  const r = SC.scout(c, playerId, { free });
+  if (!r.ok) return r;
+  if (r.cost > 0) {
+    const paid = betaalBanenUitgave(w, r.cost, 'Overig uitgaven');
+    if (paid < r.cost) { if (paid > 0 && w) w.money += paid; return { ok: false, reason: 'Het geld is er niet' }; }
+  }
+  career = r.career; mark();
+  if (w && w.addMessage) w.addMessage(`${SC.SCOUT_NAME}: ${r.report.zin}`, 4);
+  return r;
+}
+// De sportdag van dit seizoen (#1374 V9, voetbalsportdag.js): vier onderdelen, een medaille en een bescheiden beloning; een keer per seizoen.
+export function playSportdag(w, scores = {}) {
+  const c = getCareer();
+  const r = SD.play(c, c && c.started ? c.day - c.seasonStart : 0, scores);
+  if (!r.ok) return r;
+  career = r.career;
+  payEarn(w, r.earn, { label: 'Sportdag', xp: 6 });
+  if (w && w.addMessage) w.addMessage(`Sportdag: ${r.medal.naam.toLowerCase()} met gemiddeld ${r.total} punten`, 4);
+  mark();
+  return r;
 }
 export function trainNow(w, focus, score = 0.8) {
   const r = C.train(getCareer(), focus, score);

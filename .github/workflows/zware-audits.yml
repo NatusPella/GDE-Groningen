@@ -21,7 +21,7 @@ on:
         default: ''
         type: string
       alleen:
-        description: 'Alleen deze taak (drive_audit, network_drive_test, ring_probe, province_test, junction_sim_test, seat_audit, verhaaltest); leeg = alles'
+        description: 'Alleen deze taak (drive_audit, network_drive_test, ring_probe, province_test, junction_sim_test, seat_audit, zfight_audit, verhaaltest); leeg = alles'
         required: false
         default: ''
         type: string
@@ -63,6 +63,10 @@ jobs:
             cmd: node scripts/junction_sim_test.mjs
           - taak: seat_audit
             cmd: node scripts/seat_audit.mjs
+          # #917: Z-fighting over de hele stad (coplanaire gebouwvlakken), op de wereld van de nieuwste world-build; het rapport staat in de log en het artifact
+          - taak: zfight_audit
+            cmd: node scripts/zfight_audit.mjs --all --top=40
+            ruw: true
     env:
       GH_TOKEN: ${{ github.token }}
       WERELD_RUN: ${{ inputs.wereld_run }}

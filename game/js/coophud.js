@@ -7,6 +7,7 @@ import { uitnodigingVorm, MEEDOEN_WACHT } from './coopmeedoen.js';
 import { beloningHtml } from './samenbeloning.js';
 import { sendKey } from './input.js';
 import { updateSamenHints } from './contexthints.js';
+import { KICK_TEKST } from './multiplayerkick.js';
 
 let fadeEl = null;
 
@@ -92,9 +93,10 @@ function updateStemKaart(world) {
   if (stemId !== q.id) {
     stemId = q.id; stemT0 = Date.now();
     stemEl.textContent = '';
-    const kop = document.createElement('div'); kop.className = 'cp-meedoen-kop'; kop.textContent = 'Samen kiezen';
+    const kick = q.soort === 'kick'; // #1569: een kickstemming is geen eenstemmige keuze: een meerderheid van de anderen beslist
+    const kop = document.createElement('div'); kop.className = 'cp-meedoen-kop'; kop.textContent = kick ? KICK_TEKST.kop : 'Samen kiezen';
     const tekst = document.createElement('span'); tekst.className = 'cp-meedoen-tekst'; tekst.textContent = q.tekst;
-    const uitleg = document.createElement('span'); uitleg.className = 'cp-meedoen-uitleg'; uitleg.textContent = 'Iedereen moet akkoord zijn. Geen antwoord is nee.';
+    const uitleg = document.createElement('span'); uitleg.className = 'cp-meedoen-uitleg'; uitleg.textContent = kick ? KICK_TEKST.uitleg : 'Iedereen moet akkoord zijn. Geen antwoord is nee.';
     const bar = document.createElement('div'); bar.className = 'cp-meedoen-tijd'; bar.setAttribute('aria-hidden', 'true'); bar.appendChild(document.createElement('b'));
     const rij = document.createElement('div'); rij.className = 'cp-meedoen-knoppen';
     for (const kn of uitnodigingVorm({ label: '' }).knoppen) {

@@ -12,6 +12,7 @@ export const WANTED_WHY = {
   copAanval: 'Politie aangevallen: twee sterren',
   agentAangevallen: 'Een agent aangevallen: de politie komt',
   politiewapen: 'Een politiewapen opgepakt', // besluit eigenaar 11-12 (policedrop.js)
+  gunfire: 'Er werd geschoten: de politie komt', // G47: een salvo is zelf een vergrijp (gunfirerules.js)
   fietspad: 'Auto op het fietspad: de politie zag het',
   voetpadAuto: 'Auto op het voetpad: de politie zag het',
   voetpadFiets: 'Fiets op het voetpad: de politie zag het',
@@ -21,6 +22,8 @@ export const WANTED_WHY = {
   getuigeDiefstalScooter: 'Een getuige heeft de politie gebeld: je stal een scooter',
   getuigeDiefstalBoot: 'Een getuige heeft de politie gebeld: je stal een boot',
   getuige: 'Een getuige heeft de politie gebeld: ze zagen wat je deed',
+  inbraakBewoner: 'De bewoner belde de politie: er wordt ingebroken',
+  inbraakLawaai: 'Een buurman hoorde een inbraak: de politie komt',
   bestuurder: 'De bestuurder heeft de diefstal gemeld: de politie komt',
 };
 

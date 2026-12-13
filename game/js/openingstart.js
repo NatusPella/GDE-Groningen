@@ -118,3 +118,10 @@ export function openingCover({ phase, sinceStartS, sincePlayS = null, filmOn = f
   if (phase === 'play') { if (sincePlayS != null && sincePlayS >= 5) return false; return !filmOn || sincePlayS == null || sincePlayS < 0.5; }
   return false;
 }
+
+// #1559 (Samen spelen, geen host-only): een gast speelt de opening niet in de wereld van de ander (de klok en de plek zijn van de
+// gezamenlijke wereld), maar zijn eigen verhaal blijft ook niet op die stap hangen met een verborgen HUD. Wacht de opening langer dan
+// dit aantal seconden terwijl hij een gast is, dan telt de stap als gedaan; zijn eigen opening kan hij later in zijn eigen spel
+// bekijken (Verhaal > Opening opnieuw bekijken). Voortgang per speler (#429): het raakt niemand anders.
+export const GAST_OPENING_WACHT_S = 20;
+export const openingGastVrij = ({ client, wachtS }) => !!client && Number.isFinite(wachtS) && wachtS > GAST_OPENING_WACHT_S;

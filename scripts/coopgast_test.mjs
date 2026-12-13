@@ -21,8 +21,8 @@ t('de regels: elke actie een regel; winkels voor jezelf mogen, voertuigen en wap
   const doc = fs.readFileSync(new URL('../docs/COOP-GAST.md', import.meta.url), 'utf8');
   assert.match(doc, /\| Telefoon, meldingen, Kiekdoar en nieuws \(S15, G17\) \| ja \|/, 'COOP-GAST heeft de telefoonregel');
   assert.match(doc, /de telefoon is geen deels meer/);
-  for (const type of ['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'fietsen', 'auto', 'boot', 'heli']) assert.equal(G.winkelMagVoorGast(type), true, type); // #1560: ook wapens en voertuigen
-  for (const type of ['pand', 'fietsenmaker', 'tuning', 'spuit']) assert.equal(G.winkelMagVoorGast(type), false, type);
+  for (const type of ['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']) assert.equal(G.winkelMagVoorGast(type), true, type); // #1560: ook wapens
+  for (const type of ['pand', 'spuit']) assert.equal(G.winkelMagVoorGast(type), false, type);
   for (const type of G.WINKELS_GAST) assert.ok(SHOP_TYPES[type], 'bestaat in shopdata: ' + type);
   assert.match(G.MELDING_WINKEL('Pang & Zo'), /alleen in je eigen spel/);
 });
@@ -162,7 +162,9 @@ t('de knoppen van de gast: Spatie is alleen handrem als hij het stuur heeft', ()
 });
 t('lokale activiteiten van een gast: hengelen, pannenkoeken en de beiaard; de rest blijft bij wie het spel opende', () => {
   for (const id of ['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid']) assert.equal(G.activiteitMagLokaal(id), true, id);   // carbid: G4 (10-12)
-  for (const id of ['discgolf', 'pitchputt', 'skatepark', 'kartbaan', 'klimtoren', 'waterski', 'vliegschool', 'kermis', 'snackketen']) assert.equal(G.activiteitMagLokaal(id), false, id);
+  assert.ok(G.activiteitMagLokaal('waterski') && G.LICHAAM_LOKAAL.has('waterski'), 'waterski is een eigen run van de gast op zijn eigen scherm (#1568)');
+  for (const id of ['discgolf', 'pitchputt', 'skatepark', 'kartbaan', 'klimtoren', 'kermis', 'snackketen']) assert.equal(G.activiteitMagLokaal(id), false, id);
+  assert.equal(G.activiteitMagLokaal('vliegschool'), true, 'vliegschool (#1568)');
   assert.equal(G.MELDING_ALLEEN_OPENER, 'Alleen bij wie het spel opende; doe intussen je eigen ding.');
   assert.doesNotMatch(G.MELDING_ALLEEN_OPENER, /gastheer|host/i);
 });

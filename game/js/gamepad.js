@@ -21,6 +21,7 @@ import { hapticScale, hapticFrame, makeHapticState, eventProfile, drainHapticEve
 import { reducedMotion } from './motion.js';
 import { openRadial, closeRadial, radialIsOpen, radialAim, radialStep, radialPage, radialChoose, setRadialRunner, itemKeys } from './actionradial.js';
 import { initActionRadialUi } from './actionradialui.js';
+import { kaartPadStand, kaartPadKnop, pijlVerplaatstFocus, KAART_PAD_FOCUS, KAART_PAD_PANNEN } from './kaartpad.js';
 import { isRondvaartboot } from './kadedienst.js'; // het wiel toont 'Kadedienst starten' alleen in een rondvaartboot
 
 const TRIGGER_ON = 0.35;
@@ -263,6 +264,7 @@ function press(slot) {
   if (a == null) return;
   if (ctx === 'menu') a = menuKey(slot, a);
   if (a == null) return;
+  if (ctx === 'menu' && ((slot === 'ls' && mapKnop('wissel')) || (a === 'escape' && slot === 'b' && mapKnop('terug')))) return; // #1545
   heldAction[slot] = a;
   if (a === '@fire') { input.mouse.down = true; return; }
   if (a === '@aim') { input.setAim ? input.setAim(true) : (input.mouse.rightDown = true); return; }
@@ -301,6 +303,32 @@ function menuKey(slot, a) {
   return a;
 }
 
+// #1545: de kaart met een controller. De stick en de D-pad schuiven de kaart (kaartpad.js: pannen); L3 wisselt naar de focusstand
+// (door de knoppen boven de kaart) en B gaat daaruit eerst terug. Een popup, een plekkaart met focus of een zoekveld houdt zijn eigen bediening.
+let mapHandmatig = false;
+function mapFacts() {
+  const open = !!(hooks.mapOpen && hooks.mapOpen());
+  if (!open) { if (mapHandmatig) { mapHandmatig = false; delete document.documentElement.dataset.mapPad; } return { open: false }; }
+  const root = document.querySelector('.mapview-overlay.open') || document.querySelector('.mapview-overlay');
+  const el = document.activeElement;
+  const kaart = root && root.querySelector('.mapview-card:not([hidden])');
+  return {
+    open: true,
+    popup: !!(root && root.querySelector('.mv-reispop, .mv-help, .mv-naamkaart:not([hidden])')), // een venster op de kaart houdt zijn eigen bediening
+    kaartFocus: !!(kaart && el && kaart.contains(el)),
+    zoekveld: !!(el && el.tagName === 'INPUT'),
+    handmatig: mapHandmatig,
+  };
+}
+function mapKnop(knop) {
+  const r = kaartPadKnop(knop, mapFacts());
+  if (!r.afgehandeld) return false;
+  mapHandmatig = r.handmatig;
+  if (!mapHandmatig && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); // terug naar de kaart: geen focus meer op een knop
+  document.documentElement.dataset.mapPad = mapHandmatig ? KAART_PAD_FOCUS : KAART_PAD_PANNEN;
+  return true;
+}
+
 // summary (uitklapper) en textarea horen erbij: zonder die twee sloeg de D-pad ze over (de uitleg bij een toestemmingsvinkje, een tekstvak)
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
@@ -326,6 +354,7 @@ function menuFallback(a, ev) {
     return;
   }
   if (!a.startsWith('arrow')) return;
+  if (!pijlVerplaatstFocus(kaartPadStand(mapFacts()))) return; // #1545: op de kaart schuift de pijl de kaart (mapview.js), niet de focus
   stepFocus(a);
 }
 
@@ -361,7 +390,8 @@ function leaveTextField(el) {
   if (document.activeElement === el) el.blur();
 }
 
-const dz = (x, y) => radialDeadzone(x, y, DEAD);
+const dz = (x, y) => radialDeadzone(x, y, stickDead()); // #1288: de dode zone is een instelling
+function stickDead() { const d = getSettings().padDeadzone; return d >= 0.05 && d <= 0.35 ? d : DEAD; }
 
 function holdStick(k, on) {
   if (on === stickKeys.has(k)) return;
@@ -383,7 +413,7 @@ function sticks(pad, dt) {
   const [rx, ry] = dz(ax[2] || 0, ax[3] || 0);
   const lt = trig(pad, 'lt'), rt = trig(pad, 'rt');
   let axis = [0, 0];
-  const mode = map.stick;
+  const mode = ctx === 'menu' && kaartPadStand(mapFacts()) === KAART_PAD_PANNEN ? 'arrows' : map.stick; // #1545: de kaart pant ook diagonaal
   if (mode === 'move') {
     axis = [lx, ly];
     holdStick('w', past(-ly, 'w')); holdStick('s', past(ly, 's'));
@@ -394,7 +424,7 @@ function sticks(pad, dt) {
     const gas = map.rt === '@gas' ? rt : 0;
     const brake = map.lt === '@brake' ? lt : 0;
     // analog pedals and an expo curve on the steering stick (pedalfeel.js); the keys below keep the raw values
-    axis = [stickSteerCurve(lx), pedalAxis(gas, brake)];
+    axis = [stickSteerCurve(lx, getSettings().padSteerCurve), pedalAxis(gas, brake)];
     holdStick('w', past(gas, 'w')); holdStick('s', past(brake, 's'));
     holdStick('a', past(-lx, 'a')); holdStick('d', past(lx, 'd'));
   } else if (mode === 'arrows') {
@@ -407,9 +437,13 @@ function sticks(pad, dt) {
     holdStick('arrowup', !horiz && past(-ly, 'arrowup')); holdStick('arrowdown', !horiz && past(ly, 'arrowdown'));
   }
   input.padAxis = axis;
+  input.padZoom = 0;
   if (menuLike()) {
+    // #1545: op de kaart (pannenstand) zoomt de rechterstick: omhoog is inzoomen; mapview.js leest input.padZoom
+    const kaartZoom = ctx === 'menu' && kaartPadStand(mapFacts()) === KAART_PAD_PANNEN;
+    input.padZoom = kaartZoom ? -ry : 0;
     // right stick scrolls whatever list has the focus
-    if (ry) {
+    if (ry && !kaartZoom) {
       let el = document.activeElement;
       while (el && el !== document.body && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
       // 22-11: staat de focus buiten het scrollgebied (bv. op de rail), dan scrolt de stick het eerste zichtbare gebied met meer inhoud
@@ -536,6 +570,7 @@ function poll(now) {
     releaseAll();
     closeRadial();
     ctx = nctx;
+    mapHandmatig = false; delete document.documentElement.dataset.mapPad; // #1545: een nieuwe situatie begint weer in de pannenstand
     document.documentElement.dataset.padCtx = ctx;
     emit();
   }

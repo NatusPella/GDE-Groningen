@@ -8,6 +8,7 @@ import { noteMoney } from './finance.js'; // #1460: elke post met een naam in he
 import { sessionTransport } from './bezitnet.js';
 import { maakBoekhouding } from './coopbeloning.js';
 import * as S from './loopbaansamen.js';
+import { rolVoorSpeler, bestuurder, infoVoor } from './crewroles.js';   // #1375 #1376 #1377: rollen op het scherm en aan het roer
 
 export const RATE_BURST = 20;
 export const RATE_PER_S = 2;
@@ -67,6 +68,31 @@ export function crewStop(w) {
   w.crew = null;
 }
 
+// De eigenaar vertelt elk lid zijn rol en wie aan het roer zit (bij aansluiten, bij het doorgeven van het roer en als iemand weggaat).
+export function crewRollenStuur(w) {
+  const c = w.crew;
+  if (!c || c.eigenaar !== eigenSlot(w) || !S.SOORTEN[c.soort] || !S.SOORTEN[c.soort].rollen) return 0;
+  let n = 0;
+  for (const s of S.meeLeden(c)) if (s !== c.eigenaar && stuur(w, s, { a: 'rol', crew: c.id, rol: S.rolVan(c, s), roer: c.roer })) n++;
+  return n;
+}
+// Het roer doorgeven aan een lid dat meedoet (alleen wie het roer heeft); iedereen hoort daarna zijn nieuwe rol.
+export function crewGeefRoer(w, naar) {
+  const c = w.crew;
+  if (!c || c.eigenaar !== eigenSlot(w)) return false;
+  if (!S.geefRoer(c, c.roer, naar)) return false;
+  crewRollenStuur(w);
+  return true;
+}
+// Mijn rol voor het scherm: { rol, steers, seat, duty, text } of null. De eigenaar rekent hem uit, een lid kreeg hem van de eigenaar.
+export function crewMijnRol(w) {
+  if (w.crew && w.crew.eigenaar === eigenSlot(w)) { const r = rolVoorSpeler(w.crew, eigenSlot(w)); return r && { ...r, soort: w.crew.soort }; }
+  const l = w.crewLid;
+  if (!l || l.status !== 'mee' || !l.rol) return null;
+  const info = (S.SOORTEN[l.soort] && S.SOORTEN[l.soort].rollen && S.SOORTEN[l.soort].rollen.includes(l.rol)) ? infoVoor(l.soort, l.rol) : null;
+  return info ? { rol: l.rol, soort: l.soort, ...info, text: `Jij bent ${l.rol.toLowerCase()}: ${info.duty}` } : null;
+}
+export { bestuurder as crewBestuurder };
 // ---- een lid ----
 export function crewAntwoord(w, ja) {
   const u = w.crewUitnodiging;
@@ -147,7 +173,7 @@ function verwerk(w, b) {
     case 'antwoord': { // alleen de eigenaar van dit gezelschap luistert
       const c = w.crew;
       const st = c && c.id === b.crew ? S.antwoord(c, from, b.ja === true) : null;
-      if (st === 'mee' || st === 'later') stuur(w, from, { a: 'welkom', crew: c.id, status: st });
+      if (st === 'mee' || st === 'later') { stuur(w, from, { a: 'welkom', crew: c.id, status: st, rol: S.rolVan(c, from) }); crewRollenStuur(w); }
       else if (b.ja === true) stuur(w, from, { a: 'stop', crew: b.crew });   // een late of onbekende ja: het lid mag niet in 'wacht' blijven hangen
       return true;
     }
@@ -155,7 +181,13 @@ function verwerk(w, b) {
       const l = w.crewLid;
       if (!l || l.crew !== b.crew || l.eigenaar !== from) return true;
       l.status = b.status === 'later' ? 'later' : 'mee';
+      l.rol = typeof b.rol === 'string' ? b.rol.slice(0, 24) : null;
       if (w.addMessage) w.addMessage(l.status === 'later' ? 'Je doet mee vanaf de volgende ronde.' : 'Je doet mee.', 3.5);
+      return true;
+    }
+    case 'rol': { // de eigenaar meldt de rol van dit lid en wie aan het roer zit (na het doorgeven van het roer of het weggaan van iemand)
+      const l = w.crewLid;
+      if (l && l.crew === b.crew && l.eigenaar === from) { l.rol = typeof b.rol === 'string' ? b.rol.slice(0, 24) : null; l.roer = Number.isInteger(b.roer) ? b.roer : null; }
       return true;
     }
     case 'uitkering': {
@@ -164,7 +196,7 @@ function verwerk(w, b) {
       return true;
     }
     case 'stop': { const l = w.crewLid; if (l && l.crew === b.crew && l.eigenaar === from) { w.crewLid = null; if (w.addMessage) w.addMessage('Het samenwerken is afgelopen.', 3.5); } return true; }
-    case 'weg': { if (w.crew && w.crew.id === b.crew) S.verlaat(w.crew, from); return true; }
+    case 'weg': { if (w.crew && w.crew.id === b.crew) { S.verlaat(w.crew, from); crewRollenStuur(w); } return true; }
     case 'weggevallen': { // de host meldt: deze plek is weg (alleen van de host, from 0)
       if (from !== 0 || !Number.isInteger(b.slot)) return true;
       if (w.crew) { if (S.verlaat(w.crew, b.slot)) w.crew = null; }
@@ -179,7 +211,7 @@ function verwerk(w, b) {
 // De host hoort dat een speler weggaat (coopnet.js onLeave): de eigenaar die wegvalt beëindigt het gezelschap, een lid dat wegvalt telt niet meer mee. De host is soms zelf de eigenaar;
 // is de eigenaar een gast, dan hoort die het via 'weg'.
 export function crewLeave(w, slot) {
-  if (w.crew) { if (S.verlaat(w.crew, slot)) w.crew = null; }
+  if (w.crew) { if (S.verlaat(w.crew, slot)) w.crew = null; else crewRollenStuur(w); }
   if (w.crewLid && w.crewLid.eigenaar === slot) { w.crewLid = null; w.crewUitnodiging = null; }
   if (w.crewUitnodiging && w.crewUitnodiging.eigenaar === slot) w.crewUitnodiging = null;
   const t = sessionTransport(w);

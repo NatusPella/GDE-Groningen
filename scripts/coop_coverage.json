@@ -100,6 +100,8 @@
     "characterdossiers*",
     "dialogueform*",
     "homebase*",
+    "homegrowth*",
+    "castoutfits*",
     "reputation*",
     "unlockgate*",
     "storymultiplayer",
@@ -134,6 +136,8 @@
    "modules": [
     "cut*",
     "cinematics",
+    "skiphold",
+    "camjumplog",
     "scenevehicle",
     "facadesnap",
     "cine*",
@@ -297,9 +301,9 @@
     "flatnav"
    ],
    "eigenaar": "speler",
-   "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast die aansluit komt naast de host (buiten), nooit in een woning waar de groep niet is; een gast die boven in de flat staat, zet de band niet in het torengebouw.",
+   "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast laadt en sluit aan zoals iedere speler: in zijn eigen woning of op zijn laatste plek (eigen opslag, 13-12, elke speler gelijk); een gast die boven in de flat staat, zet de band niet in het torengebouw.",
    "beloning": "Geen: een plek verandert geen voortgang, geld of einde.",
-   "wegval": "Niets te herstellen: de plek is lokaal. Hostwissel verplaatst niemand; later aansluiten komt naast de host. Een save die buiten stond blijft buiten.",
+   "wegval": "Niets te herstellen: de plek is lokaal. Hostwissel verplaatst niemand; later aansluiten houdt de eigen plek van de speler. Een save die buiten stond blijft buiten.",
    "test": [
     "scripts/spawnbinnen_test.mjs",
     "scripts/interior_coop_test.mjs",
@@ -505,6 +509,7 @@
    "groep": "Werk en vermaak",
    "modules": [
     "loopbaansamen*",
+    "evenementtaken",
     "loopbaanhandel*"
    ],
    "eigenaar": "speler",
@@ -598,7 +603,12 @@
     "chaintrucks*",
     "sponsorpanden",
     "parcelcare",
-    "parceloutline"
+    "parceloutline",
+    "freightchain",
+    "freightlive",
+    "freightui",
+    "crewroles",
+    "scheduledline"
    ],
    "eigenaar": "speler",
    "gast": "Eigen bezit in de eigen progress; medespelers zien jouw percelen als gekleurde omtrek met naam (ID-verzameling); een gast kan op andermans perceel meewerken voor loon.",
@@ -611,7 +621,13 @@
     "scripts/parcelcare_test.mjs",
     "scripts/bezitzorg_test.mjs",
     "scripts/bezit_perf_test.mjs",
-    "scripts/multiplayer_pandclaim_test.mjs"
+    "scripts/multiplayer_pandclaim_test.mjs",
+    "scripts/snackcatering_test.mjs",
+    "scripts/coop/snackhandel_net_test.mjs",
+    "scripts/freightchain_test.mjs",
+    "scripts/coop/freightchain_net_test.mjs",
+    "scripts/crewroles_test.mjs",
+    "scripts/loopbaansamen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -644,6 +660,10 @@
     "voetbalplayers",
     "voetbalsponsors",
     "voetbaltransfers",
+    "voetbalreis",
+    "voetbalscout",
+    "voetbalsportdag",
+    "voetbalseizoensim",
     "voetbalworld",
     "voetbalkarakter",
     "voetbalcompetitie",
@@ -672,7 +692,7 @@
    "status": "deels",
    "prio": "middel",
    "issue": "#1157",
-   "gat": "Ratings van een gast reizen mee en worden geklemd, de gastbeloning is per speler (voetbal_samen_test, samenwedstrijd_tcp_test). Open: sponsorpanden wachten op Bezit, uitwedstrijd als reis is niet gebouwd (geen Samen-regel nodig tot dan) en de gastbeloning is niet in een venster bekeken.",
+   "gat": "Ratings van een gast reizen mee en worden geklemd, de gastbeloning is per speler (voetbal_samen_test, samenwedstrijd_tcp_test). Sponsorpanden lopen via de Bezit-pandindex (voetbal_bezit_test), de uitwedstrijd als reis is er (voetbalreis.js, alleen de reiziger reist; voetbal_reis_test), een hostwissel midden in een wedstrijd wacht tot hij voorbij is (scripts/coop/hostwissel_test.mjs, wed.lv) en handel of een vriendschappelijke tussen clubs gaat alleen na een ja van de ander (voetbal_clubsessie_test). De clubberichten (k club: voorstel, antwoord, overdracht, bevestiging, vertrek) lopen over coopnet.js met de host als doorgever (voetbalclubnet.js, scripts/coop/voetbalclub_tcp_test.mjs: gast met gast, gast met host, weigeren, nagemaakte berichten, wegvallen). Een gast speelt zijn eigen competitieronde, coacht, traint, scout en doet de sportdag in zijn eigen spel (GAST_ACTIVITEITEN voetbal en voetbaltraining), en ziet net als de host een eigen herhaling en dezelfde statistieken (balbezit en doelpunten). Niemand heeft een hostrecht. Niet in een venster bekeken.",
    "venster": [
     "wedstrijd/voetbal-gast"
    ]
@@ -759,7 +779,21 @@
     "marktgebouwen",
     "beleid*",
     "vrachtmarkt",
-    "vrachtkosten"
+    "vrachtkosten",
+    "vrachtbeurs",
+    "vrachtplaces",
+    "vrachtgedrag",
+    "vrachtrijden",
+    "vrachtnav",
+    "vrachtbedrijf",
+    "vrachtkonvooi",
+    "vrachtkonvooinet",
+    "vrachtstaat",
+    "vrachtui",
+    "vrachtmodel",
+    "truckpathing",
+    "vrachtrit",
+    "truckcareer"
    ],
    "eigenaar": "speler",
    "gast": "Winkels met spullen voor jezelf (kleding, kapper, avondwinkel, horeca) draaien op je eigen scherm met je eigen geld; voertuigen en tuning kopen kan alleen in je eigen spel.",
@@ -848,6 +882,7 @@
     "tuningplan",
     "garage*",
     "ownedvehicles",
+    "eigenslaap",
     "coopbezit",
     "vehiclepreview",
     "vehicleregister",
@@ -869,6 +904,7 @@
    "wegval": "Een bezorgde kopie verdwijnt met zijn eigenaar; het origineel blijft in de eigen opslag.",
    "test": [
     "scripts/coopbezit_test.mjs",
+    "scripts/eigenslaap_test.mjs",
     "scripts/tuningplan_test.mjs",
     "scripts/garage_zone_test.mjs",
     "scripts/garageknown_test.mjs",
@@ -942,6 +978,8 @@
     "meerijden",
     "seating3d",
     "instapketen",
+    "zitcam",
+    "goresync",
     "seatiles",
     "voertuigbediening",
     "heli*",
@@ -1244,6 +1282,7 @@
     "coophold",
     "pausestate",
     "pausemenu",
+    "menuniveau",
     "timewarn",
     "daynight",
     "sunrules",
@@ -1266,6 +1305,29 @@
    "regel": {
     "doc": "docs/COOP-GAST.md",
     "zoek": "## Gezamenlijke keuzes (#452)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "kicken",
+   "naam": "Een speler verwijderen (stemming, geen hostrecht)",
+   "groep": "Wereld",
+   "modules": [
+    "multiplayerkick"
+   ],
+   "eigenaar": "gesynct",
+   "gast": "Elke speler kan een stemming starten om een ander te verwijderen; de anderen (niet het doel) stemmen J of N op dezelfde kaart als de tijdstemming. Strikte meerderheid van de overigen, de voorsteller telt als ja.",
+   "beloning": "Geen; de verwijderde speler verliest niets en speelt weer zijn eigen spel.",
+   "wegval": "Een stemmer die wegvalt telt niet meer mee; valt de voorsteller of het doel weg, dan vervalt de stemming; hostwissel of stoppen laat de stemming vervallen; een stemming tegen de host is zelf een hostwissel (de cooldown begint dan leeg). Op een dedicated server stemmen alleen de gasten.",
+   "test": [
+    "scripts/multiplayerkick_test.mjs",
+    "scripts/coop/kickstem_test.mjs",
+    "scripts/coop/hostwissel_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "### Kicken en verbannen"
    },
    "status": "OK",
    "prio": "-"
@@ -1460,6 +1522,7 @@
    "groep": "Wereld",
    "modules": [
     "dailyrhythm",
+    "residents",
     "terraceseats",
     "trafficreact",
     "streetevents",
@@ -1472,6 +1535,8 @@
    "wegval": "Niets te bewaren: een gast die later aansluit ziet de lopende scène; bij een hostwissel begint de nieuwe host met een lege scène op zijn eigen klok.",
    "test": [
     "scripts/dailyrhythm_test.mjs",
+    "scripts/residents_test.mjs",
+    "scripts/residents_wereld_test.mjs",
     "scripts/trafficreact_test.mjs",
     "scripts/streetevents_test.mjs",
     "scripts/levendestad_wereld_test.mjs"
@@ -1490,6 +1555,7 @@
    "modules": [
     "weapon*",
     "combat*",
+    "gunfirerules",
     "cooppvp",
     "coopwapen",
     "pvparena",
@@ -1744,6 +1810,7 @@
     "a11y*",
     "controls",
     "gamepad",
+    "kaartpad",
     "input*",
     "touch*",
     "uiscale",
@@ -1786,6 +1853,7 @@
     "savescope*",
     "savestore*",
     "savebewaard",
+    "snelladen*",
     "unlockbase"
    ],
    "eigenaar": "gesynct",
@@ -1796,7 +1864,8 @@
     "scripts/coopsave_test.mjs",
     "scripts/guestsave_test.mjs",
     "scripts/coopladen_test.mjs",
-    "scripts/compat_saves_test.mjs"
+    "scripts/compat_saves_test.mjs",
+    "scripts/snelladen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-OPSLAAN.md",
@@ -1868,6 +1937,7 @@
     "samenspelen",
     "multiplayerlaunchtiming",
     "coopgastneer",
+    "coopzwem",
     "multiplayerfigure"
    ],
    "eigenaar": "gesynct",
@@ -1883,7 +1953,8 @@
     "scripts/net_protocol_test.mjs",
     "scripts/net_rejoin_test.mjs",
     "scripts/samen_sweep_test.mjs",
-    "scripts/coop/gastneer_test.mjs"
+    "scripts/coop/gastneer_test.mjs",
+    "scripts/coop/duik_gast_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1913,6 +1984,7 @@
     "stad*",
     "street*",
     "parked3d",
+    "lightpatch",
     "parkedprebuild",
     "postfx3d",
     "fx3d",
@@ -2015,6 +2087,29 @@
    "prio": "-"
   },
   {
+   "id": "inbreken",
+   "naam": "Inbreken in woningen (#1401, ADR 0068)",
+   "groep": "Wereld",
+   "modules": [
+    "inbraak",
+    "inbraakregels",
+    "multiplayerinbraak"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Elke speler kan inbreken. Een gast meldt zijn inbraak met het event inbraak (open, neer, politie); de host houdt world.inbraakGeopend bij en stuurt hem als MISC_INBRAAK mee in het EXTRA-bericht, zodat elke speler de woning open en de bewoner neer ziet. Twee spelers mogen in dezelfde woning zijn.",
+   "beloning": "De buit gaat in de portemonnee van wie hem pakt (per speler, #429). Het gezocht-niveau is per speler: alleen de speler die inbrak krijgt de politie (coopgezocht.js).",
+   "wegval": "De lijst met open woningen staat bij de host en gaat elke seconde mee in het EXTRA-bericht: een gast die later aansluit leest hem direct, een gast die wegvalt laat niets achter. Een hostwissel neemt de lijst niet mee (de woningen zijn dan weer dicht). Niet bewaard in een save.",
+   "test": [
+    "scripts/inbraak_test.mjs",
+    "scripts/coop/inbraak_coop_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Inbreken in woningen"
+   },
+   "status": "OK",
+   "prio": "-"
+  },  {
    "id": "zitten",
    "naam": "Zitten op bankjes, stoelen en banken",
    "groep": "Wereld",
@@ -2139,9 +2234,52 @@
    "status": "OK",
    "prio": "-",
    "issue": "#1499"
+  },
+  {
+   "id": "startwoning",
+   "naam": "Startwoning: welk appartement Tammo en Tessa huren",
+   "groep": "Wereld",
+   "modules": [
+    "startwoning",
+    "startwoningui",
+    "woonpalet"
+   ],
+   "eigenaar": "speler",
+   "gast": "Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.",
+   "beloning": "Geen: de keuze is eenmalig en per speler.",
+   "wegval": "Niets te herstellen: de keuze staat in de eigen save (veld startwoning); wie later aansluit leest zijn eigen save, geen dubbele keuze.",
+   "test": [
+    "scripts/startwoning_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Startwoning: welk appartement Tammo en Tessa huren"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
- "nietCoopRelevant": [
+  "nietCoopRelevant": [
+  {
+   "glob": "poolwater",
+   "reden": "Zwembadwater (#1580): canvastexturen, offsets en ringen voor het eigen beeld per speler, zonder spelstaat, opslag of netwerk; het zwemmen zelf staat onder zijn eigen systeem."
+  },
+  {
+   "glob": "heistzicht",
+   "reden": "Zicht-meter van de heist (#989): pure getallen (vultijd, legen) per speler voor het eigen beeld, zonder spelstaat, opslag of netwerk; de heist zelf staat al onder zijn eigen systeem."
+  },
+  {
+   "glob": "jobregels",
+   "reden": "Regelwidgets van bijbanen (#989): pure omzetting van de eigen klusstand naar de invoer van de HUD-widgets, per speler lokaal, zonder spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "shoreitems",
+   "reden": "Oeveritems voor de shoreBatcher (scene3d.js): alleen tekenwerk van het waterbeeld, geen spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "buildingtype",
+   "reden": "Gebouwsoort en gevelstijl uit BAG-data bij het bouwen van de wereld (#1504): pure regels op vaste data zonder spelstaat, opslag of netwerk; host en gast bouwen dezelfde wereld uit dezelfde tegels."
+  },
   {
    "glob": "castoutfits",
    "reden": "Kleding van de verhaalcast, afgeleid uit het personageblad (#1366): pure regels op vaste data zonder spelstaat, opslag of netwerk; elke speler leidt dezelfde outfit lokaal af uit hetzelfde blad."
@@ -2347,6 +2485,14 @@
    "reden": "Koppeling van het landelijke decor aan het spel (#1438): leest de Bezit-index, het eigen bezit, de wereldklok en de tegels en stuurt alleen lokale beelden en vee aan; geen netwerkbericht en geen opslag. Elke speler ziet het decor van percelen die hij zelf niet bezit."
   },
   {
+   "glob": "parcelfield",
+   "reden": "Pure ontwerp- en tijdfuncties van het veld- en dierendecor op niet-gekochte percelen (#1438, golf 2): sloten, hekken, palen, schuilhutten, silo, kapschuur, geiten, liggend vee en vogels volgen uit perceel-id, streek en speltijd (kalenderdag en wereldklok), zonder state, opslag of bericht. Host en gast rekenen hetzelfde uit en zien hetzelfde (scripts/coop/landveld_test.mjs); alleen het opvliegen van vogels voor de eigen camera is lokaal. Gekochte percelen krijgen nooit decor."
+  },
+  {
+   "glob": "ruralarea",
+   "reden": "Pure data en een afstandsfunctie: de streek van een punt en per streek de gewasrotatie en de kansen op veldobjecten (#1438). Geen state, geen opslag, geen bericht; elke client rekent hetzelfde uit dezelfde coordinaten."
+  },
+  {
    "glob": "eatery*",
    "reden": "Wereldlaag van vaste data (game/horecazaken.json, uit OSM): uithangbord, luifel, ramen en terras bij elke echte horecaplek rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk. Wat je er koopt blijft in horeca.js (per speler)."
   },
@@ -2369,6 +2515,10 @@
   {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
+  },
+  {
+   "glob": "dive*",
+   "reden": "Pure duikregels (diepte uit de waterdata, adem, bodem) en het lokale onderwaterbeeld (divefx3d.js, waas en gedempt geluid): elke speler duikt en ziet zijn eigen onderwaterwereld, niets gaat over het net behalve de z van de speler in het gewone snapshot; medespelers zien de duiker diep in het water (stepRemoteSwim, scripts/dive_test.mjs). Een gast zwemt en duikt via zijn figuur bij de gastheer (coopzwem.js, scripts/coop/duik_gast_test.mjs). Er verdwijnt of komt niets in de wereld van wie het spel opende."
   },
   {
    "glob": "swimcam",
@@ -2705,6 +2855,22 @@
   {
    "glob": "lodregistry",
    "reden": "Alleen beeld: LOD-afstanden per client."
+  },
+  {
+   "glob": "horizonplan",
+   "reden": "Alleen beeld: verre plaatsen als blokken aan de horizon, uit dezelfde provinciegegevens op elke client."
+  },
+  {
+   "glob": "horizon3d",
+   "reden": "Alleen beeld: de horizonlaag is lokaal per speler."
+  },
+  {
+   "glob": "parkedfade",
+   "reden": "Alleen beeld: het inzetten van geparkeerde auto's is lokaal; elke client bakt zijn eigen blokken."
+  },
+  {
+   "glob": "bakedao",
+   "reden": "Alleen beeld: gebakken licht zit in de tegel en wordt per client over de grond gelegd."
   },
   {
    "glob": "lodlevels",

@@ -8,7 +8,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { applyInteriorCut } from './interiorcut3d.js';
 import * as A from './parcelambience.js';
 import { plantGeometrie, plantMateriaal } from './farmcrops3d.js';
-import { GEWASSEN } from './boerderij.js';
 import { Vehicle, MACHINE_MODELLEN } from './vehicle.js';
 import { buildVehicleMesh, updateVehicleWheelSpin } from './models3d_vehicles.js';
 import { buildPersonMesh } from './models3d_people.js';
@@ -16,6 +15,7 @@ import { vehicleSeat, placeSeatedLocal } from './seating3d.js';
 import { bouwWerktuig, ruimWerktuig } from './werktuigen3d.js';
 import { baleGeometry } from './countrymodels.js';
 import { workerLook, slide } from './farmworkers.js';
+import { createFieldLayer } from './parcelfield3d.js';
 
 export const GROUND_R = 720;       // m: kavels als kleurvlak
 export const DESIGN_R = 760;       // m: ontwerpen in het geheugen
@@ -92,13 +92,14 @@ export function createAmbience(env) {
   for (const m of [quads, bales, shrubs, troughs]) applyInteriorCut(m.material, { street: true }); // F3s: geen maaistroken, balen of struiken door de vloer van een binnenset
   // F4g (#1460): deze laag ontstaat na de opwarm bij de start (de eerste frame van het spel): de programma's gaan meteen naar de opwarm (env.warm),
   // anders linkten ze bij het eerste weiland in beeld. Hetzelfde voor elke plantmesh die later bijkomt.
+  const field = createFieldLayer(env, group);   // sloten, hekken, palen, schuilhutten, silo's, geiten, liggende dieren en vogels (parcelfield.js)
   if (env.warm) env.warm(group);
   const plantMat = plantMateriaal();
   const plantMeshes = new Map();
   const plantMesh = (crop, stadium) => {
     const k = crop + ':' + stadium;
     let m = plantMeshes.get(k);
-    if (!m) { m = instanced(plantGeometrie(crop, GEWASSEN[crop], stadium), plantMat, 900); group.add(m); plantMeshes.set(k, m); if (env.warm) env.warm(m); }
+    if (!m) { m = instanced(plantGeometrie(crop, A.LOOK[crop], stadium), plantMat, 900); group.add(m); plantMeshes.set(k, m); if (env.warm) env.warm(m); }
     return m;
   };
   const BALE_COLORS = [0xe8e8e2, 0x2a2a2a, 0x9fb58a, 0xc9b26a, 0xc9b26a];
@@ -176,6 +177,7 @@ export function createAmbience(env) {
     for (const d of shown) {
       const sh = shrinkOf(d.id);
       if (sh <= 0) continue;
+      const fdx = field.fieldOf(d), exl = fdx && fdx.excl.length ? fdx.excl : null;   // erf en hooiberg: daar groeit geen gewas
       for (const q of d.plots) {
         const dist = Math.hypot(q.cx - S.viewX, q.cy - S.viewY);
         if (dist > GROUND_R) continue;
@@ -197,6 +199,7 @@ export function createAmbience(env) {
               for (let u = q.u0 + 1.5; u <= q.u1 - 1.5 && n < 900 && np < PLANT_CAP; u += lay.along) {
                 const h = hash01(np * 7 + Math.round(u) + Math.round(v) * 3);
                 const [px, py] = A.toWorld(d.a, u + (h - 0.5) * 0.6, v + (hash01(h * 91) - 0.5) * 0.5);
+                if (exl && exl.some(([ex, ey, er]) => Math.hypot(px - ex, py - ey) < er)) continue;
                 if (Math.hypot(px - S.viewX, py - S.viewY) > (pl.sparse ? PLANT_R * 0.5 : PLANT_R)) continue;
                 const mesh = plantMesh(pl.crop, pl.stadium), k = pl.crop + ':' + pl.stadium, c = plantCount.get(k) || 0;
                 if (c >= 900) continue;
@@ -248,6 +251,7 @@ export function createAmbience(env) {
     for (const [k, m] of plantMeshes) { m.count = plantCount.get(k) || 0; m.instanceMatrix.needsUpdate = true; }
     void plantLists;
     S.stats.quads = nq; S.stats.bales = nb; S.stats.shrubs = ns; S.stats.plants = np;
+    field.rebuild(shown.map((d) => ({ d, sh: shrinkOf(d.id) })), { x: S.viewX, y: S.viewY }, tH);
   }
 
   // ---- trekkers en boeren ----
@@ -303,6 +307,7 @@ export function createAmbience(env) {
       setImplement(a, w.job.work);
       a.target = { x: w.job.x, y: w.job.y, heading: w.job.heading };
     }
+    S.farmerList = farmers;
     S.stats.farmers = farmers.length; S.stats.tractors = S.actors.size;
     void world;
   }
@@ -322,7 +327,7 @@ export function createAmbience(env) {
   }
   const shrinkOfNear = (a) => { const id = a.key.split(':')[1].split('#')[0]; return shrinkOf(id); };
 
-  const layoutOf = (crop, sparse) => (sparse ? { across: 5.5, along: 5.0, scale: 1.3 } : crop === 'gras' ? { across: 3.0, along: 2.6, scale: 1.25 } : crop === 'graan' ? { across: 2.8, along: 2.4, scale: 1.2 } : { across: 3.0, along: 2.6, scale: 1.4 });
+  const layoutOf = (crop, sparse) => (sparse ? { across: 5.5, along: 5.0, scale: 1.3 } : crop === 'gras' ? { across: 3.0, along: 2.6, scale: 1.25 } : crop === 'graan' ? { across: 2.8, along: 2.4, scale: 1.2 } : crop === 'koolzaad' ? { across: 3.0, along: 2.6, scale: 1.15 } : crop === 'mais' ? { across: 2.6, along: 2.2, scale: 1.15 } : { across: 3.0, along: 2.6, scale: 1.4 });
 
   // view: { x, y (speler of camera), day, clock }
   function update(dt, view) {
@@ -359,6 +364,7 @@ export function createAmbience(env) {
       }
     }
     if (S.actors.size) moveActors(dt);
+    field.frame(dt, { x: view.x, y: view.y }, S.tH, (S.farmerList || []).map((f) => { const a = S.actors.get('w:' + f.key); return a ? { key: f.key, work: f.work, x: a.cur.x, y: a.cur.y } : { key: f.key, work: f.work, x: f.x, y: f.y }; }));
   }
 
   function clear() {
@@ -368,8 +374,9 @@ export function createAmbience(env) {
     S.actors.clear();
     quads.count = bales.count = shrubs.count = troughs.count = 0;
     for (const m of plantMeshes.values()) m.count = 0;
-    S.shown = new Set(); S.designs.clear(); S.fades.clear();
+    S.shown = new Set(); S.designs.clear(); S.fades.clear(); S.farmerList = [];
+    field.clear();
   }
   function dispose() { clear(); env.scene.remove(group); }
-  return { update, clear, dispose, stats: () => ({ ...S.stats, herds: S.herds.size, fades: S.fades.size }), _state: S, group };
+  return { update, clear, dispose, stats: () => ({ ...S.stats, herds: S.herds.size, fades: S.fades.size, field: field.stats() }), _state: S, group, field };
 }

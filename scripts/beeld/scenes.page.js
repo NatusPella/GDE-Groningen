@@ -40,12 +40,53 @@ async function bsMain() {
       const v = BL.forSaleView([player.x - r, player.y - r, player.x + r, player.y + r], 0.3);
       return { BL, lijst: (v.shapes || []).filter((q) => { const o = BL.parcelOffer(q.id); return o && o.forSale && o.shape; }) };
     },
-    koop: async (n, geld) => {
-      const { BL, lijst } = await bezit.dichtbij(8000);
+    koop: async (n, geld, soort) => {
+      const { BL, lijst: alle } = await bezit.dichtbij(8000);
+      const lijst = soort ? alle.filter((q) => q.kind === soort) : alle;
       world.money = Math.max(world.money || 0, geld || 100000);
       bezit.eerste = lijst[0] || null;
       let k = 0; for (const q of lijst) { if (k >= n) break; if (BL.koopPerceel(world, q.id).ok) k++; }
       if (k < n) throw new Error('maar ' + k + ' van ' + n + ' percelen gekocht');
+    },
+    // Vee op het eerste gekochte perceel (een weide): melkvee, schapen of kippen
+    vee: async (soort, n) => {
+      if (!bezit.eerste) throw new Error('nog geen perceel gekocht');
+      const BL = await import('/js/bezitlive.js'), LS = await import('/js/livestock.js');
+      const r = LS.stockHerd(BL.getBezit(), bezit.eerste.id, soort, n || 5);
+      if (!r.ok) throw new Error('vee niet geplaatst: ' + (r.why || '?'));
+    },
+    // Een gevulde kaasketen: melkvee op het eerste perceel, een verwerker (industrie) en een verkooppunt (winkel) in de buurt gekocht en gekoppeld
+    keten: async () => {
+      if (!bezit.eerste) throw new Error('nog geen perceel gekocht');
+      const BL = await import('/js/bezitlive.js'), LS = await import('/js/livestock.js');
+      world.money = Math.max(world.money || 0, 5e9);
+      LS.stockHerd(BL.getBezit(), bezit.eerste.id, 'melkvee', 8);
+      const winkels = ['supermarkt', 'winkel', 'kiosk', 'souvenir', 'bakker', 'slager'];
+      for (const [schakel, test] of [['kaasmakerij', (o) => o.kind && o.kind.cls === 'industry'], ['verkoop', (o) => o.kind && winkels.includes(o.kind.type)]]) {
+        let gevonden = null;
+        for (const r of [1500, 5000, 12000]) { gevonden = BL.buildingsNear(player.x, player.y, r, 600).find((o) => o.forSale && test(o)); if (gevonden) break; }
+        if (!gevonden) throw new Error('geen pand voor ' + schakel);
+        const k = BL.koopPand(world, gevonden.osm); if (!k.ok) throw new Error('pand kopen: ' + (k.text || k.why));
+        const c = BL.koppelSchakel('kaas', schakel, gevonden.osm); if (!c.ok) throw new Error('koppelen: ' + (c.text || c.why));
+      }
+    },
+    // Scrol een sectie van Land en bedrijf in beeld (data-sectie) en klik er eventueel op een knop in
+    scroll: async (sectie, klik) => {
+      const el = document.querySelector(sectie[0] === '[' || sectie[0] === '.' ? sectie : '[data-sectie="' + sectie + '"]'); if (!el) throw new Error('sectie niet gevonden: ' + sectie);
+      el.scrollIntoView({ block: 'start' }); await wacht(10);
+      if (klik === 'zelf') { el.click(); await wacht(20); return; }
+      if (klik) { const k = el.querySelector(klik); if (!k) throw new Error('knop niet gevonden: ' + klik); k.click(); await wacht(20); el.scrollIntoView({ block: 'start' }); }
+    },
+    // Een winkel in de buurt kopen (Bedrijven-tak): het eerste te koop staande pand van een winkeltype
+    pand: async () => {
+      const BL = await import('/js/bezitlive.js'); await BL.ensureIndex();
+      world.money = Math.max(world.money || 0, 2000000);
+      const winkels = ['supermarkt', 'winkel', 'kiosk', 'souvenir', 'bakker', 'slager', 'snackbar'];
+      let o = null;
+      for (const r of [800, 3000, 10000]) { o = BL.buildingsNear(player.x, player.y, r, 600).filter((q) => q.forSale && q.kind && winkels.includes(q.kind.type)).sort((a, b) => (a.price || 0) - (b.price || 0))[0] || null; if (o) break; }
+      if (!o) throw new Error('geen winkel te koop in de buurt');
+      const k = BL.koopPand(world, o.osm); if (!k.ok) throw new Error('pand kopen: ' + (k.text || k.why));
+      bezit.pand = o;
     },
     kaart: async () => {
       const { lijst } = await bezit.dichtbij(8000);
@@ -61,24 +102,120 @@ async function bsMain() {
       await wacht(40);
     },
   };
+  // Golf 1, pakket 2 (animatie en interactie): scenes voor fietser omver (#944), klimmen (#959), zitten (#1400), gezichten (#1311) en instappen (#1533).
+  // Alleen in de beeldrun (wegwerpprofiel). Elke actie gebruikt de echte code van het spel; wat niet lukt, wordt een fout in de uitslag van die scene.
+  const golf2 = {
+    fietserOmver: async (a) => {
+      try { M.set.setSetting('gore', true); } catch (e) { /* oudere instellingen */ }
+      const BR = await import('/js/bikerider.js'), WP = await import('/js/weapons.js');
+      const d = { x: player.x, y: player.y };
+      clearArea(d.x, d.y, 60);
+      const v = spawn(a.fiets || 'stadsfiets', d.x + 7, d.y, Math.PI);   // de fiets komt op je af
+      v.road = v.road || {}; v.speed = a.snelheid ?? 5; v.angle = Math.PI;
+      await wacht(a.voor || 6);
+      v.road = v.road || {};
+      const w = (WP.WEAPONS && WP.WEAPONS[a.wapen || 'fists']) || null;
+      if (!BR.requestRiderOff(v, 1, 0, BR.meleeWeapon(a.wapen || 'fists'))) throw new Error('fiets heeft geen berijder');
+      golf2.v = v;
+      await wacht(a.na || 20);
+    },
+    klim: async (a) => {
+      const d = { x: player.x, y: player.y };
+      clearArea(d.x, d.y, 60);
+      const v = spawn(a.voertuig || 'mug', d.x + 3, d.y, 0, { onRoad: false });
+      v.speed = 0; v.road = null; v.parked = true;
+      player.x = v.x - Math.cos(v.angle) * 2.4; player.y = v.y - Math.sin(v.angle) * 2.4; player.angle = v.angle;
+      await wacht(5);
+      if (a.opdak) { player.startPerch(world, v, 0, 0); await wacht(20); }
+      else { await press(' ', 3); await wacht(a.na || 10); }
+    },
+    zit: async (a) => {
+      const S = await import('/js/sitspots.js');
+      const zoek = S.seatsNear(player.x, player.y, a.straal || 30, { w: world, b: player });
+      const plek = zoek.find((q) => (!a.soort || q.kind === a.soort) && !S.seatBusy(world, q, player, player));
+      if (!plek) throw new Error('geen vrije zitplek' + (a.soort ? ' van soort ' + a.soort : '') + ' binnen ' + (a.straal || 30) + ' m');
+      placePlayer(plek.x - Math.cos(plek.angle) * 1.1, plek.y - Math.sin(plek.angle) * 1.1);
+      await rustig();
+      await press('e', 3); await wacht(a.na || 90);
+      if (!player.zit) throw new Error('niet gaan zitten: ' + plek.kind);
+    },
+    gezicht: async (a) => {
+      const CH = await import('/js/cutscenehost.js');
+      const regels = [{ speaker: 'Tessa', text: a.tekst || 'Rijden, niet praten.', at: 0.6, dur: a.duur || 6 }];
+      const def = {
+        id: 'beeld-gezicht-' + a.mood,
+        actors: {
+          tessa: { look: 'anita', at: [0, 0], face: 0, anim: a.gebaar || 'talk', speaker: ['Anita', 'Tessa'], mood: a.mood },
+          tammo: { look: 'tammo', at: [1.5, -0.2], face: 180, anim: 'idle', mood: a.tammo || 'neutraal' },
+        },
+        cues: [],
+        shots: [{ t: 0, shot: 'cut', at: a.cam || [1.0, -1.7, 1.6], look: a.kijk || 'tessa@1.55', fov: a.fov || 26 }],
+      };
+      if (!CH.playScript(world, def, { lines: regels, duration: (a.duur || 6) + 2 })) throw new Error('scene niet gestart');
+      await wacht(a.na || 150);
+    },
+    instap: async (a) => {
+      const d = { x: player.x, y: player.y };
+      clearArea(d.x, d.y, 60);
+      const v = spawn(a.voertuig, d.x, d.y, 0, { onRoad: false });
+      v.speed = 0; v.road = null; v.parked = true; v.driver = null;
+      const k = a.kant === 'rechts' ? 1 : -1, r = (v.model.wid || 1.8) / 2 + (a.afstand ?? 2.0);
+      placePlayer(v.x + Math.cos(v.angle + Math.PI / 2) * k * r + Math.cos(v.angle) * (a.langs || 0.4), v.y + Math.sin(v.angle + Math.PI / 2) * k * r + Math.sin(v.angle) * (a.langs || 0.4));
+      player.angle = Math.atan2(v.y - player.y, v.x - player.x);
+      await rustig();
+      golf2.v = v;
+      await press('e', 2);
+      await wacht(a.na ?? 8);   // een paar beelden na het indrukken: de keten loopt (naderen, deur open, instappen)
+    },
+  };
   const acties = async (lijst) => {
     for (const a of lijst || []) {
-      if (a.bezitOpen) await bezit.open();
-      else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld);
+      if (a.fietserOmver) await golf2.fietserOmver(a.fietserOmver);
+      else if (a.klim) await golf2.klim(a.klim);
+      else if (a.zit) await golf2.zit(a.zit);
+      else if (a.gezicht) await golf2.gezicht(a.gezicht);
+      else if (a.instap) await golf2.instap(a.instap);
+      else if (a.camRel) camOp({ x: player.x, y: player.y }, a.camRel);   // een camera ten opzichte van waar de speler nu staat (ook in een voertuig)
+      else if (a.bezitOpen) await bezit.open();
+      else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld, a.soort);
+      else if (a.bezitPand) await bezit.pand();
+      else if (a.bezitVee) await bezit.vee(a.bezitVee, a.n);
+      else if (a.bezitKeten) await bezit.keten();
+      else if (a.bezitScroll) await bezit.scroll(a.bezitScroll, a.klik);
       else if (a.bezitKaart) await bezit.kaart();
-      else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); placePlayer(bezit.eerste.x, bezit.eerste.y); await rustig(); if (a.cam) camOp(bezit.eerste, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
+      else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); let d = bezit.eerste; if (a.paal) { const r = (await import('/js/bezitlive.js')).getBezit().parcels[bezit.eerste.id]; const c = r && (r.c || r.a); if (c) d = { x: c[0], y: c[1] }; } placePlayer(d.x, d.y); await rustig(); if (a.cam) camOp(d, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
+      else if (a.werkplaats) { const TW = await import('/js/tuningworkshopui.js'); if (!TW.openTuningWorkshop(world, player.inVehicle, {})) throw new Error('werkplaats opent niet (geen eigen voertuig?)'); await wacht(a.beelden || 30); }
+      else if (a.straatEvent) {   // #1316, #1381-#1384: een straatscene van soort id bij de speler zetten en de camera erop richten
+        const SE = await import('/js/streeteventlive.js');
+        const ev = SE.forceStreetEvent(world, a.straatEvent);
+        if (!ev) throw new Error('geen plek voor straatscene ' + a.straatEvent);
+        await wacht(a.beelden || 60);
+        camOp({ x: ev.x, y: ev.y }, { cam: a.cam || [-6, 5, 2.2], kijk: a.kijk || [0, 0, 1.2], fov: a.fov || 55 });
+        await wacht(15);
+      }
       else if (a.toets) await press(a.toets, a.beelden || 2);
       else if (a.wacht) await wacht(a.wacht);
       else if (a.klok != null) clock(a.klok);
+      else if (a.dag != null) { world.calendar = world.calendar || { day: 1 }; world.calendar.day = Math.max(1, Math.floor(a.dag)); }   // de speldag (landelijkheid: de gewasstand en het werk van de boer hangen aan de dag)
       else if (a.weer) weather(a.weer);
+      else if (a.instelling) { M.set.setSetting(a.instelling.sleutel, a.instelling.waarde); await wacht(a.wacht || 20); } // een instelling voor deze run, bv. worldColor (#1168)
       else if (a.eval) await (0, eval)(`(async () => { ${a.eval}\n})()`); // alleen in dev-runs (GDE_DEV=1, constitutie 9)
     }
   };
 
+  let bsCat = null;
   for (const s of B.scenes) {
     const t0 = rt.now();
     let ok = true, fout = null, extra = {};
     try {
+      try { if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); } catch (er) { /* niets te slaan */ }
+      // per scene een eigen kwaliteit en zichtafstand (scenes.json: quality, zicht), anders die van de preset
+      for (const [sleutel, veld] of [['quality', 'quality'], ['drawDistance', 'zicht']]) {
+        const basis = new RegExp('(?:^|,)' + sleutel + ':([^,]+)').exec(B.preset || '');
+        const w = s[veld] || (basis && basis[1]);
+        if (w) { try { M.set.setSetting(sleutel, w); } catch (e) { /* onbekende instelling */ } }
+      }
+      await wacht(10);
       await resetUi();
       releaseCam();
       leave();
@@ -104,6 +241,38 @@ async function bsMain() {
         camOp(d, { cam: s.cam || [5, -6, 2], kijk: [0, 0, 1.5], fov: s.fov || 60 });
         await acties(s.acties);
         await wacht(5);
+      } else if (s.soort === 'winkelfp') {
+        // #1076: eerste persoon op `afstand` m van een winkelpui, kijkend naar de gevel met de ramen. Zoekt een kijkrichting waarop de lijn naar de
+        // deur vrij is van gebouwen (de plek volgt uit de gebouwdata, zoals bij de deurscenes) en zet de camerahoek (world.camYaw) op de deur.
+        const lijst = SH.getShopsForRender ? SH.getShopsForRender() : [];
+        const BH = await import('/js/buildinghit.js');
+        const FP = await import('/js/firstperson.js');
+        let gekozen = null;
+        for (let i = (s.winkel || 0); i < lijst.length && !gekozen; i++) {
+          const w = lijst[i];
+          const e = SH.shopEntryOf ? SH.shopEntryOf(w) : null;
+          const d = { x: (e && e.door && e.door.x) || w.x, y: (e && e.door && e.door.y) || w.y };
+          placePlayer(d.x, d.y);
+          await rustig();
+          for (let k = 0; k < 72 && !gekozen; k++) {
+            const a = (k / 72) * Math.PI * 2, D = s.afstand || 6;
+            const px = d.x + Math.cos(a) * D, py = d.y + Math.sin(a) * D;
+            let vrij = !BH.insideBuilding(world.map, px, py);
+            for (let t = 1.8; vrij && t < D; t += 1.5) vrij = !BH.insideBuilding(world.map, d.x + Math.cos(a) * t, d.y + Math.sin(a) * t);
+            if (vrij) gekozen = { d, a, px, py, w };
+          }
+        }
+        if (!gekozen) throw new Error('geen vrije kijklijn naar een winkelpui op ' + (s.afstand || 6) + ' m');
+        extra.winkel = gekozen.w.id || gekozen.w.name || gekozen.w.kind || null;
+        FP.setFirstPerson(world, true);
+        placePlayer(gekozen.px, gekozen.py);
+        const yaw = Math.atan2(gekozen.d.y - gekozen.py, gekozen.d.x - gekozen.px);
+        player.angle = yaw; world.camYaw = yaw;
+        hud(!!s.hud);
+        await rustig();
+        player.angle = yaw; world.camYaw = yaw;
+        await acties(s.acties);
+        await wacht(5);
       } else if (s.soort === 'menu') {
         const d = plek(s.plek);
         placePlayer(d.x, d.y);
@@ -119,17 +288,76 @@ async function bsMain() {
         hud(true);
         await rustig();
         clearArea(d.x, d.y, 60);
-        const v = spawn('hero', d.x, d.y);
+        const v = spawn(s.voertuig || 'hero', d.x, d.y);
+        if (s.voertuig) v.playerOwned = true;
         enter(v);
         for (let k = 0; k < NA + 30; k++) { v.speed = 0; v.vx = 0; v.vy = 0; await advance({ capture: false }); }
         if (player.inVehicle !== v) throw new Error('niet in de auto');
         await acties(s.acties);
-      } else if (s.soort === 'cutscene') {
+      } else if (s.soort === 'voertuig') {
+        // een winkelvoertuig (sleutel uit VEHICLE_STOCK) los in beeld, met een camera ten opzichte van het voertuig
         const d = plek(s.plek);
+        placePlayer(d.x, d.y);
+        hud(false);
+        await rustig();
+        clearArea(d.x, d.y, 60);
+        const v = spawn(s.voertuig, d.x, d.y, s.hoek ?? 0);
+        if (s.kleur) v.model.color = s.kleur;
+        for (let k = 0; k < NA; k++) { v.speed = 0; await advance({ capture: false }); }
+        camOp({ x: v.x, y: v.y }, { cam: s.cam || [-6, -5, 2], kijk: s.kijk || [0, 0, 0.8], fov: s.fov || 45 });
+        await acties(s.acties);
+        await wacht(5);
+      } else if (s.soort === 'cutscene') {
+        // scene.auto: de plek (spec.place.at) en de regels komen uit de echte scènedata van het spel; anders wgs [lat, lon] of plek
+        let wgs = s.wgs;
+        if (!wgs && s.scene && s.scene.auto) { const sp = (await import('/js/cutscenes_akte1.js')).sceneSpec(s.scene.id); if (sp && sp.place && Array.isArray(sp.place.at)) wgs = sp.place.at; }
+        const d = wgs ? (await import('/js/rdnew.js')).wgsToWorld(wgs[0], wgs[1]) : plek(s.plek); // wgs: [lat, lon] voor een plek buiten de landmarks
+        if (Array.isArray(d)) { const [x, y] = d; d.x = x; d.y = y; }
         placePlayer(d.x, d.y);
         hud(true);
         await rustig();
-        M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
+        if (s.missie) { // de echte intro van een missie (missionstory.js playStoryIntro): missie = id uit storyarc MISSION_IDS, bv. 'bakkiestunt' (M01)
+          const SA = await import('/js/storyarc.js');
+          const MS = await import('/js/missionstory.js');
+          const i = SA.MISSION_IDS.indexOf(s.missie);
+          if (i < 0) throw new Error('missie onbekend: ' + s.missie);
+          if (!MS.playStoryIntro(world, i)) throw new Error('intro niet gestart: ' + s.missie);
+        } else if (s.film === 'delen') { // de drie delen van de opening achter elkaar (#1522), zoals story.js playOpening: stills vlak na het begin van elk deel en direct na elk einde
+          const CS = await import('/js/cutscenes.js');
+          const SH = await import('/js/cutscenehost.js');
+          const ST = await import('/js/storytext.js');
+          const regels = []; let at = 1.2;
+          for (const id of ['C00.1', 'C00.2', 'C00.3']) { for (const l of ST.storyLines(id, {})) { const dur = Math.max(2.2, Math.min(6, String(l.text || '').length * 0.06)); regels.push({ speaker: l.speaker, text: l.text, at, dur }); at += dur + 0.12; } at += 0.9; }
+          const acts = CS.openingActs(regels);
+          const kamer = 345;
+          const gaan = (i) => new Promise((klaar) => {
+            const act = acts[i];
+            if (!act) { klaar(); return; }
+            const ok = SH.playScript(world, act.def, {
+              lines: act.lines, duration: act.duration,
+              anchor: act.def.set === 'keuken' ? { x: d.x, y: d.y, facing: 0, z: kamer } : { x: d.x, y: d.y, facing: 0, z: 0 },
+              cine: { id: 'story-opening', onEnd: () => { gaan(i + 1).then(klaar); } }, // zoals story.js: het volgende deel begint in dezelfde aanroep
+            });
+            if (!ok) throw new Error('deel ' + (i + 1) + ' niet gestart');
+            (async () => { if (i > 0) { await wacht(2); await png('opening-naad-' + i); } await wacht(i === 0 ? 40 : 60); await png('opening-deel-' + (i + 1)); await wacht(20); M.cine.skipCinematic(); })();
+          });
+          await gaan(0);
+        } else if (s.film) { // de openingsmontage (intromontage.js): film 'trailer' (C00.1) of 'montage' (de hele oude montage); seekShot springt naar dat shot (bv. 7 = de limo, #1201)
+          const IM = await import('/js/intromontage.js');
+          const ok = s.film === 'trailer' ? IM.playTrailerMontage(world, {}) : IM.playIntroMontage(world, {});
+          if (!ok) throw new Error('montage niet gestart');
+          if (Number.isFinite(s.seekShot)) {
+            await wacht(10);
+            const tl = IM.introTimeline();
+            const sh = tl && tl[s.seekShot];
+            if (!sh) throw new Error('shot ' + s.seekShot + ' niet in de montage');
+            IM.introSeek(sh.start + (s.seekPlus || 1.5));
+          }
+        } else if (s.scene) {// een geregisseerde stapscène (storyfun.js playStepScene): scene = { id, lines: [[wie, tekst], ...] }
+          const SF = await import('/js/storyfun.js');
+          const regels = s.scene.lines || (await import('/js/storytext.js')).storyLines(s.scene.id, {});
+          if (!SF.playStepScene(world, s.scene.id, regels)) throw new Error('scene niet gestart: ' + s.scene.id + ' (' + (regels ? regels.length : 0) + ' regels)');
+        } else M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
         await wacht(s.beelden || 90);
         await acties(s.acties);
       } else if (s.soort === 'benchmark') {
@@ -149,9 +377,70 @@ async function bsMain() {
         await Promise.race([p, sleep(1500)]);
         uit.scenes[s.id] = { ok: true, ms: Math.round(rt.now() - t0), ...extra };
         continue;
+      } else if (s.soort === 'figuren') {
+        // #1366: een rij verhaalfiguren (sleutels uit de NPC-tabel van missionstory.js) naast elkaar, om hun kleding te zien
+        const d = plek(s.plek);
+        placePlayer(d.x, d.y);
+        hud(true);
+        await rustig();
+        const MS = await import('/js/missionstory.js');
+        const cast = (s.figuren || []).map((key, k) => ({ key, pose: 'idle', at: [2.2 + (k % 4) * 1.3, -2 + Math.floor(k / 4) * 2.2] }));
+        MS.playCastScene(world, { at: d, cast, lines: s.lines || (s.figuren || []).map((key) => [key, 'Goedemorgen.']), kicker: s.titel || '' });
+        await wacht(s.beelden || 150);
+        await acties(s.acties);
+      } else if (s.soort === 'regiescene') {
+        // een geregisseerde verhaalscène (cutscenes_*.js) zoals het spel hem speelt, op de plek van de scène: cutpreview.buildCatalog levert
+        // def, regels en duur (dezelfde bron als de proefrun en de verhaaltest).  Een still is `beelden` beelden na het begin; meerdere stills van één scène zijn meerdere scenes met een eigen `beelden`.
+        const CH = await import('/js/cutscenehost.js'), PV = await import('/js/cutpreview.js');
+        if (!bsCat) {
+          const script = await (await fetch('/storydata/script.json')).json();
+          const msrc = await (await fetch('/js/missionstory.js')).text();
+          bsCat = PV.buildCatalog({ script, npcSource: msrc });
+        }
+        const e = bsCat.find((q) => q.id === s.regie);
+        if (!e || !e.def) throw new Error('regiescene ontbreekt of heeft geen regie: ' + s.regie);
+        let d = null, hoek = null;
+        if (s.plek === 'scene') {
+          // de vaste plek van de scène (spec.place, zoals het spel zelf): zonder plek speelt hij thuis
+          const A1 = await import('/js/cutscenes_akte1.js'), SF = await import('/js/storyfun.js');
+          const spec = (A1.SPECS && A1.SPECS[s.regie]) || (A1.MORE_SPECS && A1.MORE_SPECS[s.regie]) || null;
+          const pl = spec && SF.scenePlace ? SF.scenePlace(spec, null, {}) : null;
+          if (pl) { d = { x: pl.x, y: pl.y }; hoek = pl.facing; } else d = plek('thuis');
+        } else d = plek(s.plek);
+        placePlayer(d.x, d.y);
+        hud(false);
+        await rustig();
+        const anchor = { x: d.x, y: d.y, facing: s.facing != null ? s.facing : (hoek != null ? hoek : 0.3), z: (player && player.gz) || 0 };
+        if (!CH.playScript(world, e.def, { lines: e.lines, duration: e.duration, anchor, cine: { id: 'beeld-' + s.regie }, realSet: s.realSet !== false })) throw new Error('playScript weigerde ' + s.regie);
+        extra.duur = Math.round(e.duur || e.duration || 0);
+        await wacht(s.beelden || 240);
+        await acties(s.acties);
+      } else if (s.soort === 'boot') {
+        // #1376: een bootmodel op 5, 20 of 60 m van de rand van de romp (de LOD-afstand telt vanaf de rand). s.model = sleutel in BOAT_KINDS, s.afstand = m vanaf de rand.
+        const BT = await import('/js/boattypes.js'), SG = await import('/js/spatialgrid.js');
+        const model = BT.BOAT_KINDS[s.model];
+        if (!model) throw new Error('onbekend bootmodel: ' + s.model);
+        const polys = SG.gridItems(world.map.waterGrid).filter((q) => q.bounds).sort((p, q) => (q.bounds[2] - q.bounds[0]) * (q.bounds[3] - q.bounds[1]) - (p.bounds[2] - p.bounds[0]) * (p.bounds[3] - p.bounds[1]));
+        let v = null;
+        for (const poly of polys.slice(0, 40)) { v = M.veh.spawnBoatOnWater(world.map, poly, () => 0.5, { model, plek: false }); if (v) break; }
+        if (!v) throw new Error('geen water waar ' + s.model + ' past');
+        v.speed = 0; v.parked = false; world.vehicles.push(v);
+        extra.boot = s.model; extra.afstand = s.afstand;
+        placePlayer(v.x, v.y);
+        hud(false);
+        await rustig();
+        const rand = (model.wid || 2) / 2 + (s.afstand || 5), h = v.angle + Math.PI / 2;   // dwars op de romp
+        camOp({ x: v.x, y: v.y }, { cam: [Math.cos(h) * rand, Math.sin(h) * rand, Math.max(1.6, (model.len || 5) * 0.08)], kijk: [0, 0, 1.5], fov: s.fov || 55 });
+        await acties(s.acties);
+        await wacht(5);
       } else throw new Error('onbekende soort: ' + s.soort);
+      // een foutmelding van het spel (fouttoast.js) in beeld: de tekst in de uitslag zetten en de kaart weghalen, zodat de volgende scene schoon is
+      const fe = document.querySelector('.frame-error');
+      if (fe) { const pre = fe.querySelector('pre'); extra.paginafout = pre ? pre.textContent.slice(0, 400) : 'foutmelding'; }
       await png(s.id);
+      if (fe && fe.parentNode) fe.parentNode.removeChild(fe);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }
+    { const fe = document.querySelector('.frame-error pre'); if (fe && fe.textContent && !uit.frameError) { uit.frameError = fe.textContent; uit.frameErrorBij = s.id; logc('FOUTKAART bij ' + s.id + ': ' + fe.textContent); } } // de foutkaart van het spel (fouttoast.js): welke fout en bij welke scene
     uit.scenes[s.id] = { ok, fout, ms: Math.round(rt.now() - t0), ...extra };
   }
   uit.eind = new Date().toISOString();

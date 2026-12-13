@@ -195,10 +195,22 @@ export function bezoekPlek(w) {
   const x = pl.x, y = pl.y;
   const ids = G.bezoekRoute(p, ind, laatstePlek, x, y);
   laatstePlek = { x, y };
+  bezoekHerkenbarePlek(w, ind, x, y);
   if (!ids.length) return null;
   markeer();
   meldNieuwGebied(w, ind, voor, ids);
   return ids[ids.length - 1];
+}
+
+// #1482: een herkenbare plek in een gebied dat anders niets te doen had telt als gedaan zodra je er binnen PLEK_STRAAL staat. Eén keer per seconde,
+// alleen de reservetaken (hooguit een paar honderd), dus goedkoop. Per speler: elke speler telt voor zijn eigen profiel.
+function bezoekHerkenbarePlek(w, ind, x, y) {
+  if (!ind.plekken || !ind.plekken.length) return;
+  const gedaan = new Set(getProfiel().gedaan);
+  for (const t of ind.plekken) {
+    if (Math.abs(t.x - x) > G.PLEK_STRAAL || Math.abs(t.y - y) > G.PLEK_STRAAL || gedaan.has(t.id)) continue;
+    if (Math.hypot(t.x - x, t.y - y) <= G.PLEK_STRAAL) doeTaak(w, t.id);
+  }
 }
 
 // #990: een nieuwe woonplaats of gemeente op de kaart krijgt één rustige melding met de teller (niet per buurt).

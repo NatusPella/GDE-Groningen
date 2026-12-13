@@ -30,7 +30,8 @@ import { encodeRoadNet } from '../../game/js/roadgraph.js';
 import { Raster, paint, writePyramid, FINE_M } from './province_map.mjs';
 import { bakeCityRoutes, railLines } from './cityroutes.mjs';
 import { collectFarNodes, finishFarProps } from './farprops.mjs';
-import { loadProvinceBag, bagMatcher } from './bag3d.mjs';
+import { loadProvinceBag, bagMatcher, monumentMatcher } from './bag3d.mjs';
+import { refineByNeighbours } from '../../game/js/buildingtype.js';
 import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
@@ -441,7 +442,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const urbanAt = urbanFromGrid(prov.urban);
   // 3D BAG heights and roofs (bag3d.mjs): the same OSM buildings, measured where the BAG has them
   const bag3d = bag.length ? bagMatcher(bag) : null;
-  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, signs: true };
+  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), signs: true };
   // tiles per pack
   const byPack = new Map();
   const city = [];
@@ -516,6 +517,8 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   // a pack's features as far as the derivation (the pack loop, and the pass over the pack edges before it)
   const packFeats = (pk, els, want, quiet = false) => {
     let feats = features(els, ctx);
+    // one or two homes by the BAG: a row, corner, semi-detached or detached house by the walls it shares (buildingtype.js, #1504)
+    refineByNeighbours(feats.filter((f) => f.kind === 'buildings').map((f) => f.row));
     // the water keeps `flat` (the far LOD draws it so) and gets the city
     // water's kind, lv, dp and nav: tileworld.js puts annotated rows in the
     // water grid, so boats, swimmers and waterAt see them
@@ -656,7 +659,13 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
         continue;
       }
       const flags = FLAG.LAND | FLAG.BUILT | FLAG.PROVINCE | (t.buffer ? FLAG.BUFFER : 0) | (ommelandBox(t.i, t.j, root) ? FLAG.OLD : 0);
-      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (terrain && terrain.has(k)) ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: terrain ? terrain.get(k) : null } : null);
+      // #1319: de gebouwen van de tegel en haar acht buren in dit pak (over de pakgrens heen ontbreken de buren: daar mist de rand wat schaduw)
+      let aoRows = null;
+      if (process.env.GDE_BAKE_AO === '1') {
+        aoRows = [];
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const f of idx.get(G.tileKey(t.i + di, t.j + dj)) || []) if (f.kind === 'buildings') aoRows.push(f.row);
+      }
+      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (terrain && terrain.has(k)) || aoRows ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: terrain ? terrain.get(k) : null, ao: aoRows } : null);
       if (!tb) { empty.push(k); continue; }
       blobs.set(k, { ...tb, src: 'pbf' });
     }

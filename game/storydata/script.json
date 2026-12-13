@@ -17478,6 +17478,152 @@
    ]
   },
   {
+   "id": "M18.8",
+   "title": "Wie draaide de camera's uit?: langs de camera's",
+   "act": 4,
+   "region": "De Stad, Hoornse Meer, Wiebelwerk",
+   "vehicle": "te voet",
+   "step": "M18",
+   "kind": "key",
+   "regie": [
+    "de gang naar de serverkamer, na een geslaagde intake. Drie camera's draaien langzaam boven de deuren. Tammo en Tessa lopen langs de muur, zonder haast; een plant, een koffieautomaat, een serverdeur. #962: dit was een timingbalk; nu zie je het gebeuren."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Camera één kijkt naar de koffieautomaat. Wacht tot hij wegdraait.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Nu. Achter de plant.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Camera twee draait langzaam over de deuren. Onder hem door.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik voel me een kat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Camera drie hangt boven de serverdeur. Ik tel tot drie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Eén, twee, binnen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat was netjes.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "M18.9",
+   "title": "Wie draaide de camera's uit?: de manager loopt mee",
+   "act": 4,
+   "region": "De Stad, Hoornse Meer, Wiebelwerk",
+   "vehicle": "te voet",
+   "step": "M18",
+   "kind": "key",
+   "regie": [
+    "dezelfde gang, na een of twee foute antwoorden. De accountmanager loopt twee stappen achter hen met zijn tablet; de camera's draaien sneller. #962: dit was een timingbalk; nu zie je het gebeuren."
+   ],
+   "lines": [
+    {
+     "speaker": "Accountmanager",
+     "key": "accountmanager",
+     "text": "Hier lang, hoor. De koffieautomaat is die kant op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dank u. Wij kijken even rond.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Accountmanager",
+     "key": "accountmanager",
+     "text": "Camera één piept soms. Niet schrikken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wij schrikken nooit.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Accountmanager",
+     "key": "accountmanager",
+     "text": "Ik bel even een collega. Loopt u maar door.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is onze kans. Deur drie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij belt écht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "M18.3",
    "title": "Wie draaide de camera's uit?: de servers",
    "act": 4,

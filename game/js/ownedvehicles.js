@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { sfxEvent } from './sfx/haken.js';
+import { inWereld, wekEigen, vergeetSlaap } from './eigenslaap.js'; // een slapend eigen voertuig staat nog in de wereld (#1043)
 // Owned vehicles ("Mijn voertuigen"): the red Fjord Escapade plus everything
 // bought at Ome Harm Occasions / Trap & Toeter (the bought collection itself
 // lives in shops.js and is saved with it). Rentals and side-job/mission
@@ -383,6 +384,7 @@ function parkAt(world, v, spot) {
   v.homeStored = false;
   v.homeSlot = null;
   if (!v.isBoat && !v.isHeli) { v.z = world.map.spawnZ ? world.map.spawnZ(spot.x, spot.y) : 0; v.vz = 0; v.airborne = false; }
+  wekEigen(world, v); // een slapend voertuig dat hier wordt neergezet is wakker
   if (!world.vehicles.includes(v)) world.vehicles.push(v);
 }
 
@@ -466,7 +468,7 @@ function statusOf(world, v, lost, kind, key) {
   if (lost) return { key: 'lost', label: 'Afgeschreven' };
   const speler = hoofdspeler(world);
   if (speler && v && speler.inVehicle === v) return { key: 'driving', label: 'Je zit erin' };
-  if (!v || !world.vehicles.includes(v) || v.homeStored) return { key: 'garage', label: homeWhereLabel(key) || (kind === 'heli' ? 'Thuis op het helidek' : kind === 'boat' ? 'Thuis aan jouw steiger' : 'Thuis in de garage') };
+  if (!v || !inWereld(world, v) || v.homeStored) return { key: 'garage', label: homeWhereLabel(key) || (kind === 'heli' ? 'Thuis op het helidek' : kind === 'boat' ? 'Thuis aan jouw steiger' : 'Thuis in de garage') };
   const d = Math.hypot(v.x - (speler ? speler.x : 0), v.y - (speler ? speler.y : 0));
   return d < NEAR_M ? { key: 'near', label: 'In de buurt', dist: d } : { key: 'far', label: ommelandArea(v.x, v.y) ? 'In het Ommeland' : 'Ergens in Grunn', dist: d };
 }
@@ -687,7 +689,7 @@ export function getOwnedVehiclesForMap(world) {
   if (hero && hero !== pv) out.push({ x: hero.x, y: hero.y, angle: hero.angle, kind: 'car', label: 'Fjord Escapade', hero: true, color: look.color || HERO_SPEC.color });
   for (const o of getOwnedEntries()) {
     const v = o.v;
-    if (!v || v.wrecked || v === pv || !world.vehicles.includes(v)) continue;
+    if (!v || v.wrecked || v === pv || !inWereld(world, v)) continue;
     out.push({ x: v.x, y: v.y, angle: v.angle, kind: o.spec.kind, label: o.spec.label, hero: false, color: o.color });
   }
   return out;
@@ -722,7 +724,7 @@ function placeEntry(world, id, pick) {
   }
   const o = getOwnedEntries().find((x) => x.key === id);
   if (!o) return null;
-  if (o.v && world.vehicles.includes(o.v) && !o.lost) {
+  if (o.v && inWereld(world, o.v) && !o.lost) {
     const spot = pick(o.spec.kind, o.v.model, o.v);
     if (spot) parkAt(world, o.v, spot);
     return spot;
@@ -910,6 +912,7 @@ function homeDelivery(world, e) {
     o.health = Number.isFinite(v.health) ? v.health : 100;
     o.flat = !!v.flat;
     o.dents = v.dentLog && v.dentLog.length ? v.dentLog.slice(0, 12) : [];
+    vergeetSlaap(world, v);
     const i = world.vehicles.indexOf(v);
     if (i >= 0) world.vehicles.splice(i, 1);
     o.v = null;
@@ -952,7 +955,7 @@ function eigenJobVoertuig(world, past) {
     if (v) {
       // kapot of bezet: die truck leent de baan niet (en wordt niet stiekem gemaakt)
       if (v.wrecked || v.disabled || v.sinking || v.driver || v.passenger || v === inGebruik) continue;
-      if (world.vehicles.includes(v)) return { entry: o, v };
+      if (inWereld(world, v)) return { entry: o, v };
       if (!leeg) leeg = { entry: o, v: null }; // thuis gestald: de baan zet hem neer
       continue;
     }

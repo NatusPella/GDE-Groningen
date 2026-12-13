@@ -52,7 +52,7 @@ export function distribution(ix) {
   return res;
 }
 
-function setupWindow(out, index, key) {
+export function setupWindow(out, index, key) {
   const t = index.tiles[key];
   const keys = [];
   for (let i = t.i - 2; i <= t.i + 2; i++) for (let j = t.j - 2; j <= t.j + 2; j++) keys.push(G.tileKey(i, j));

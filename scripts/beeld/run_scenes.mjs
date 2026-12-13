@@ -49,7 +49,7 @@ async function main() {
   let nr = 0;
   for (const [formaat, groep] of groepen) {
     nr++;
-    const bs = { scenes: groep, klok: cfg.klok, weer: cfg.weer, naSettle: cfg.naSettle, settle: cfg.settle };
+    const bs = { scenes: groep, preset: cfg.preset, klok: cfg.klok, weer: cfg.weer, naSettle: cfg.naSettle, settle: cfg.settle };
     const script = path.join(out, `_page${nr}.js`);
     fs.writeFileSync(script, `window.__bs = ${JSON.stringify(bs)};\n${lib}\n${page}\nreturn await bsMain();\n`);
     const gdirs = R.prepareRunDir(out);

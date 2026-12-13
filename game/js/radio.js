@@ -34,7 +34,7 @@ import { playerBusy } from './busy.js';
 import { radioMayTalk } from './speech.js';
 import { createAdState, noteBreak } from './radioads.js';
 import { showRadioSub, hideRadioSub } from './radiosub.js';
-import { kiesVers, leesPraatStaat, schrijfPraatStaat } from './radiopraat.js';
+import { kiesVers, kiesAankondiging, leesPraatStaat, schrijfPraatStaat } from './radiopraat.js';
 import { KEYS } from './storagekeys.js';
 import { createManifestStore } from './radiomanifest.js';
 import { createFlow, noteRecords, planBreak, planSpot, speakSeconds, newsDueNow, noteDynamicNews } from './radioflow.js';
@@ -79,6 +79,12 @@ let subUntil = 0;
 // a line that did not just go out when the pool has another one; the rotation, the recent lines and the played adverts
 // are kept between sessions (radiopraat.js, #985), like the music history
 const fresh = (a) => kiesVers(a, R.recent);
+// een aankondiging met één opgenomen regel (verkeer, koeien, Rikus) komt om de andere keer: [] of [host(regel)] (radiopraat.js kiesAankondiging)
+const LAATSTE_AANKONDIGING = {};
+function aankondiging(soort, pool) {
+  const t = kiesAankondiging(pool, soort, LAATSTE_AANKONDIGING, R.recent);
+  return t ? [host(t)] : [];
+}
 function loadTalkState() {
   try {
     const st = leesPraatStaat(localStorage.getItem(KEYS.radioTalk));
@@ -549,14 +555,14 @@ function segment(kind, w) {
     const spot = planSpot(FLOW, { channel: channelId, blocked: false, force: true });
     return spot ? spotLines(spot) : [host(fresh(G.ads))];
   }
-  if (kind === 'traffic') { const t = fresh(KROLBRUG_FAULTS); return [host(fresh(G.traffic)), { speaker: 'Verkeersinformatie', text: t, voice: () => lineVoiceFor('Verkeersinformatie', t) }]; }
+  if (kind === 'traffic') { const t = fresh(KROLBRUG_FAULTS); return [...aankondiging('traffic', G.traffic), { speaker: 'Verkeersinformatie', text: t, voice: () => lineVoiceFor('Verkeersinformatie', t) }]; }
   if (kind === 'weather') return storm ? [host(fresh(G.weatherRain)), clip(STORM_CLIP)] : [host(fresh(wet ? G.weatherRain : G.weatherSun))];
   if (kind === 'cows') {
     const [cow, t] = fresh(Object.values(COW_FEED).flat());
-    return [host(fresh(G.cows)), { speaker: 'Koe ' + cow, text: t, voice: () => lineVoiceFor('Koe ' + cow, t) }];
+    return [...aankondiging('cows', G.cows), { speaker: 'Koe ' + cow, text: t, voice: () => lineVoiceFor('Koe ' + cow, t) }];
   }
   // at night Rikus presents himself; by day Geesje passes him on
-  if (kind === 'rikus') return prog.id === 'nacht' || prog.channel === 'nachtstreek' ? [rikus()] : [host(fresh(G.rikus)), rikus()];
+  if (kind === 'rikus') return prog.id === 'nacht' || prog.channel === 'nachtstreek' ? [rikus()] : [...aankondiging('rikus', G.rikus), rikus()];
   return [host(fresh(G.ident))];
 }
 

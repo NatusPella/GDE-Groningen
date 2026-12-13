@@ -47,4 +47,9 @@ t('controller: wie zit houdt met LB de T vast, Y is E (opstaan), A staat op; gee
   assert.equal(z.stick, 'move', 'de stick blijft de beweging (opstaan door te lopen)');
 });
 
+t('aanraakbediening en pad kiezen dezelfde zit-indeling (bron)', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['gamepad.js', 'touchlogic.js']) assert.ok(/zit && !hoofdspeler\(w\)\.zit\.remote\) return 'zit'/.test(readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8')), f);
+});
+
 console.log(`zitcam_test: ${n} controles ok`);

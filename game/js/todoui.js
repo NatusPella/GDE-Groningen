@@ -466,7 +466,7 @@ function storyHtml() {
       return stepRow(s);
     }).join('');
     const more = rest > 0 ? `<button type="button" class="m-more" data-part-more="${part}">Nog ${rest} ${rest === 1 ? 'stap' : 'stappen'} tot ${esc(list[list.length - 1].title)}</button>` : '';
-    const why = nu && WHY[part] ? `<p class="m-note td-why"><b>Waar het om draait:</b> ${esc(WHY[part])}</p>` : '';
+    const why = nu && WHY[part] ? `<details class="m-note td-why"><summary><b>Waar het om draait</b></summary><p>${esc(WHY[part])}</p></details>` : '';
     return `<section class="td-chapter td-chapter-open${nu ? ' td-here' : ''}${af ? ' td-done' : ''}">` +
       `<button type="button" class="m-gh m-ghbtn td-chapter-head" data-part-toggle="${part}" aria-expanded="true"><span class="cur">${esc(naam)}</span><span>${esc(stand)}</span></button>` +
       `<div class="m-bar td-pbar on"><i data-bar="part-${part}" data-w="${list.length ? Math.round((done / list.length) * 100) : 0}"></i></div>` +

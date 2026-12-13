@@ -44,6 +44,13 @@ if (g) {
   ok(wm && Math.abs(wm.m.scale.y - 1.05) < 0.01, 'een muur in de weg zakt tot heuphoogte', wm && wm.m.scale.y.toFixed(2));
   setFlatWalls(g, null, null, 10);
   ok(wm && Math.abs(wm.m.scale.y - FLAT_WALL_H) < 0.01, 'zonder camera staat hij weer op plafondhoogte');
+  // de voordeur zakt mee met de achtermuur als de camera erachter hangt (#1343: de speler in de hal zat achter de volle deur)
+  const vd = g.getObjectByName('voordeur');
+  ok(!!vd && Math.abs(vd.scale.y - 1) < 0.01, 'de voordeur staat op volle hoogte zonder camera');
+  setFlatWalls(g, { lx: 1.7, lz: 11.2 }, { lx: 1.7, lz: 8.3 }, 10);
+  ok(vd && vd.scale.y < 0.5, 'de voordeur zakt mee met de achtermuur als de camera erachter hangt', vd && vd.scale.y.toFixed(2));
+  setFlatWalls(g, null, null, 10);
+  ok(vd && Math.abs(vd.scale.y - 1) < 0.01, 'de voordeur staat daarna weer op volle hoogte');
   const balkon = g.getObjectByName('balkon');
   ok(!!balkon, 'het balkon staat in de gebouwde flat');
   if (balkon) {

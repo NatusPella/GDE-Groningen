@@ -40,9 +40,10 @@ export function terugvalWapen(keys, hasWeapon, hasAmmo, huidig, voorkeur = []) {
 
 // De melding bij een cijfertoets: niets in dat slot (de toets deed stil niets), of het gekozen wapen is leeg. Een gewone wissel zegt
 // niets (het wapen in de HUD verandert al). '' = geen melding.
-export function slotMessage(slot, gelukt, leeg) {
+// winkel: the chain that sells this weapon's rounds (G47: the jachtwinkel and the garagebox sell their own).
+export function slotMessage(slot, gelukt, leeg, winkel = 'Pang & Zo') {
   if (!gelukt) return `Niets in slot ${slot}`;
-  if (leeg) return 'Dit wapen is leeg. Munitie koop je bij Pang & Zo';
+  if (leeg) return `Dit wapen is leeg. Munitie koop je bij ${winkel}`;
   return '';
 }
 

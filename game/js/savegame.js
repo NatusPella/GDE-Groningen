@@ -16,11 +16,13 @@ import { getPostgameSave, applyPostgameSave } from './postgame.js';
 import { applyHomeOnLoad, homeSaveContext, getHomeSave } from './home.js';
 import { getFurnitureSave, applyFurnitureSave } from './furniture.js';
 import { getFinanceSave, applyFinanceSave } from './finance.js';
+import { getVrachtSave, applyVrachtSave } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank van de vrachtdienst (#1575)
 import { abortHeliRun } from './helirun.js';
 import { quitPadel } from './padel.js';
 import { stopVillageMini } from './dorpsuitjes.js';
 import { quitRunningActivities } from './busy.js';
 import { getGoalSave, applyGoalSave } from './goal.js';
+import { getStartwoningSave, loadStartwoning } from './startwoning.js'; // #1409: welk appartement de speler koos (veld ontbreekt bij een speler die niets koos)
 import { getStadSave, loadStadSave } from './citystate.js'; // #1371: stadsstand en thuisstanden per speler
 import { getDagenSave, loadDagenSave } from './dayroutine.js'; // #1370: gewone dagen en flashbacks per speler
 import { getCalendarSave, applyCalendarSave } from './calendarday.js';
@@ -357,7 +359,10 @@ function serialize(w) {
     postgame: veilig('postgame', () => getPostgameSave()),
     meubels: veilig('meubels', () => getFurnitureSave()),
     financien: veilig('financien', () => getFinanceSave()),
+    // de vrachtdienst (#1575): wagenpark, tachograaf, tank; een save zonder veld start met een leeg wagenpark en een volle tank (geen versieverhoging nodig)
+    vracht: veilig('vracht', () => getVrachtSave()),
     thuis: veilig('thuis', () => getHomeSave()),
+    startwoning: veilig('startwoning', () => getStartwoningSave()),
     // de aangekondigde en doorgevoerde stadsveranderingen van deze speler (#1371); een save zonder veld start leeg
     stad: veilig('stad', () => getStadSave()),
     // de gespeelde gewone-dagenfragmenten en flashbacks van deze speler (#1370); een save zonder veld start leeg
@@ -499,6 +504,21 @@ export async function laadBewaard(w, id, { opslaan = true } = {}) {
     return r;
   }
   return loadSlot(w, r.n) ? r : { ok: false, why: 'kapot' };
+}
+
+// Snel laden (F9, #1043): de snelle savegame van dit spel (F5 maakt hem) laden; eerst wordt de stand van nu bewaard (laadBewaard).
+export async function heeftSnel(w = world) {
+  const store = getSaveStore();
+  if (!store) return false;
+  try { return !!(await store.lijst(zorgSpelId())).snel; } catch (e) { return false; }
+}
+export async function laadSnel(w = world) {
+  const store = getSaveStore();
+  if (!store) return { ok: false, why: 'geen-store' };
+  let snel = null;
+  try { snel = (await store.lijst(zorgSpelId())).snel; } catch (e) { snel = null; }
+  if (!snel) return { ok: false, why: 'weg' };
+  return laadBewaard(w, snel.id, { opslaan: true });
 }
 
 // #590: after a failed write the same state is tried again by the autosave, in 20 s. A mission save
@@ -846,8 +866,10 @@ function applySaveRaw(w, d) {
     applyPostgameSave(d.postgame);
     applyFurnitureSave(d.meubels);
     applyFinanceSave(d.financien, w.money);
+    applyVrachtSave(d.vracht);
     applyGoalSave(d.doel);
     loadStadSave(d.stad);
+    loadStartwoning(d.startwoning);
     loadDagenSave(d.dagen);
     applyRadioSave(d.radio);
     applyCheatSave(d.streken, d);

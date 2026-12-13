@@ -476,7 +476,7 @@ S.J4 = {
     kruk2: { kind: 'krat', at: [3.4, 1.15, 0] },
     kruk3: { kind: 'krat', at: [2.6, -1.15, 0] },
     kruk4: { kind: 'krat', at: [3.4, -1.15, 0] },
-    kaars: { kind: 'wijnglas', at: [3.0, 0, 0.74] },
+    kaars: { kind: 'kaars', at: [3.0, 0, 0.74] },
     bonnetje: { kind: 'bierviltje', at: [3.0, 0.15, 0.74], hidden: true },
     boekje: { kind: 'map', at: [3.4, -0.5, 0.74], hidden: true },
     tas: { kind: 'tas', at: [2.4, 1.6, 0] },

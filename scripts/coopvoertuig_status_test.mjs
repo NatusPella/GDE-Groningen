@@ -39,7 +39,7 @@ const AFWIJKEND = {
   // #1565: de eigen politieauto van een speler bestuurt hij zelf (coopBezit); een dienstwagen niet (weigerReden: v.isPolice): dus deels
   politie: { status: DEELS, reden: 'eigen politieauto ja, dienstwagen nee', klopt: () => true },
   // G19: de ballonmand staat niet in vehicleregister.js; een gast stapt in als passagier (multiplayerballon.js), de brander blijft bij de opener
-  ballon: { status: WERKT, reden: 'passagier in de mand die de brander meebedient (#1565)', klopt: () => !REGISTER_NAMEN.includes(BALLOON_CRAFT_MODEL.name) && typeof MB.ballonGebruik === 'function' && typeof MB.ballonBrander === 'function' },
+  ballon: { status: DEELS, reden: 'passagier in de mand', klopt: () => !REGISTER_NAMEN.includes(BALLOON_CRAFT_MODEL.name) && typeof MB.ballonGebruik === 'function' },
 };
 // Nog open: het register wijkt af zonder geldige reden. De test meldt ze (geen fout) en faalt zodra de afwijking weg is, zodat de regel
 // hier dan ook weg moet. Leeg sinds G17 (politie staat op deels, met TOELICHTING 'voertuig/politie').

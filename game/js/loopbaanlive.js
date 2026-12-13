@@ -11,13 +11,15 @@ import { careerTalk } from './careerbeats.js';
 import { terugblikTalk, VERVOER_VLAG } from './vervoer.js'; // ook: meldt de rangmomenten van bus, taxi en trein aan (rankmoments.js)
 import { luchtTerugblikTalk, BALLON_VLAG } from './airstory.js'; // ook: meldt de rangmomenten van Lucht aan (rankmoments.js)
 import { terugblikTalk as waterTerugblik, WATER_VLAG } from './boatcareer.js'; // idem voor het vak Water (rondvaart en binnenvaart)
+import { rangHook as vrachtRangHook, introTalk as vrachtIntro } from './truckcareer.js'; // meldt de rangmomenten van het vak Vrachtwagen aan (rankmoments.js)
 import { storyWorldOpen, storyGateHint, storyFlag, storyEarlyPay } from './storyquery.js';
 import { KEYS } from './storagekeys.js';
+import { loonFactor as evenementFactor } from './evenementtaken.js';   // #1379: een taak bij een gezamenlijk evenement betaalt iets meer
 import { LATER_IN_VERHAAL } from './sidejobgate.js';
 import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
 import { zetGarageKorting } from './economy.js';
-import { barkNaKlus, nieuweBarkState, isGesproken } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
+import { barkNaKlus, nieuweBarkState, isGesproken, spreekBark } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
 import { playerBusy } from './busy.js';
 import { hoofdspeler } from './players.js';
 import * as L from './loopbaan.js';
@@ -52,8 +54,11 @@ function playRankMoment(m, w) {
     w.addMessage(`${s.wie}: ${s.tekst}`, 6.5, { kind: 'missie', kicker: 'Loopbaan', key: 'rangmoment-' + m.id });
     return true;
   }
-  const regels = s.regels.map(([speaker, text]) => ({ speaker, text, voice: null, channel: 'stem', textOnly: true }));
-  import('./storytalk.js').then((x) => x.playTalk(regels, { id: 'rangmoment:' + m.id })).catch(() => {});
+  // #1373: een regel met een opname (de boer, sinds de stemronde) wordt ingesproken; zonder opname blijft hij tekst. Tessa heet in de bank Anita.
+  const BANK_NAAM = { Tessa: 'Anita', Ypie: 'Ypie Boekema', Jorrit: 'Jorrit Tilma' };
+  const bouw = (rec) => s.regels.map(([speaker, text]) => { const v = rec ? rec(BANK_NAAM[speaker] || speaker, text) : null; return { speaker, text, voice: v, channel: 'stem', textOnly: !v }; });
+  import('./missionstory.js').then((ms) => bouw(ms.lineRecording), () => bouw(null)).catch(() => bouw(null))
+    .then((regels) => import('./storytalk.js').then((x) => x.playTalk(regels, { id: 'rangmoment:' + m.id }))).catch(() => {});
   return true;
 }
 export const rankHook = makeRankHook({
@@ -84,6 +89,9 @@ export function getProfiel() {
   if (!profiel) profiel = lees();
   return profiel;
 }
+
+// De baan Hunze Vrachtvervoer leest de rang van deze speler in het vak Vrachtwagen (sidejob_vracht.js, vrachtbeurs per rang).
+vrachtRangHook.haal = () => L.niveauVoorVak(getProfiel(), 'vracht');
 
 export function schrijfNu() {
   timer = 0;
@@ -158,11 +166,19 @@ function eersteKlussenBijwerken(w) {
   return bedrag;
 }
 
+// De kalenderdag van het spel voor de evenementen (main.js zet hem; zonder spel is het dag 0 en is er geen evenement). Een haak, zodat dit bestand de kalender niet hoeft te importeren.
+let kalenderDag = () => 0;
+export const setEvenementDag = (fn) => { kalenderDag = typeof fn === 'function' ? fn : () => 0; };
+
 // Het loon voor een bedrag in dit vak, met de factor van het niveau van deze speler.
 export function loopbaanLoon(vak, basis) {
   const loon = L.loon(getProfiel(), vak, basis);
   const f = storyEarlyPay(vak);   // een vroeg gestarte loopbaan betaalt 75 procent tot het verhaal de wereld zelf opent (career_early.js)
-  return f < 1 && loon > 0 ? Math.max(1, Math.round(loon * f)) : loon;
+  const betaald = f < 1 && loon > 0 ? Math.max(1, Math.round(loon * f)) : loon;
+  // #1379: bij een gezamenlijk evenement (Oogstfeest, Dag van de Vaart, kermis, ...) betaalt het werk dat erbij hoort 15 procent meer; per speler, via de eigen loopbaan
+  let ev = 1;
+  try { ev = evenementFactor(vak, kalenderDag()); } catch (e) { ev = 1; }
+  return ev > 1 && betaald > 0 ? Math.max(1, Math.round(betaald * ev)) : betaald;
 }
 
 // Een prijs die je zelf betaalt (een treinkaartje): vaste reizigers krijgen korting, omgekeerd evenredig met de loonfactor.
@@ -198,10 +214,7 @@ function barkNaKlusMelden(w, vak) {
   w.addMessage(`${anita ? 'Tessa' : 'Tammo'}: ${tekst}`, 3.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-bark' });
   // de eerste zes zinnen per set hebben een opname in de lines-manifest ("Tammo|<zin>", "Anita|<zin>"); zonder opname blijft het de ondertitel
   if (isGesproken(vak, niveau, tekst)) {
-    Promise.all([import('./linevoice.js'), import('./audio.js')]).then(([lv, au]) => {
-      const v = lv.lineVoiceFor(anita ? 'Anita' : 'Tammo', tekst);
-      if (v) au.playLineVoice(v.src, v.dur, 'react');
-    }).catch(() => {});
+    Promise.all([import('./linevoice.js'), import('./audio.js')]).then(([lv, au]) => spreekBark({ anita, vak, niveau, tekst, lookup: lv.lineVoiceFor, speel: au.playLineVoice })).catch(() => {});
   }
 }
 
@@ -244,7 +257,7 @@ export function startLoopbaan(w, vak) {
     w.addMessage(`Loopbaan begonnen: ${info.naam}. Eerste klus: ${r.start.klus}`, 4.5, { kind: 'prestatie', kicker: 'Loopbaan', key: 'loopbaan-start-' + vak });
   }
   // de terugblik van vervoer (vervoer.js, bijbel 02 §0b): wie de aanleiding niet zelf speelde hoort in twee regels wie Dries is en wat er gebeurde
-  const terug = [...terugblikTalk(vak, { gezien: storyFlag(VERVOER_VLAG) }), ...luchtTerugblikTalk(vak, { gezien: storyFlag(BALLON_VLAG) }), ...waterTerugblik(vak, { gezien: storyFlag(WATER_VLAG) })]; // lucht en water idem: Gerlof en de ballon (airstory.js)
+  const terug = [...terugblikTalk(vak, { gezien: storyFlag(VERVOER_VLAG) }), ...luchtTerugblikTalk(vak, { gezien: storyFlag(BALLON_VLAG) }), ...waterTerugblik(vak, { gezien: storyFlag(WATER_VLAG) }), ...vrachtIntro(vak, { naLoket: L.isGestart(getProfiel(), 'kantoor') })]; // lucht en water idem: Gerlof en de ballon (airstory.js)
   if (terug.length) import('./storytalk.js').then((m) => m.playTalk(terug, { id: 'loopbaan-terugblik:' + vak, delay: 2 })).catch(() => {});
   // de vraag van de dag (careerbeats.js): Tammo en Tessa over het vak, als korte ondertitelpraat; nooit een eis
   import('./storytalk.js').then((m) => m.playTalk(careerTalk(vak, 'vraag'), { id: 'loopbaan-vraag:' + vak, delay: 4 })).catch(() => {});
@@ -262,13 +275,6 @@ export function loopbaanDeel(vak, basis, xp = 0) {
 // Verdien geld in een vak: het basisbedrag keer de loonfactor gaat in de portemonnee, de punten in het vak, en de gasten
 // krijgen hun deel (met hun eigen factor). Geeft het uitbetaalde bedrag terug.
 export function loopbaanVerdien(w, vak, basis, { xp = 0, n = 0, uniek = null, rubriek = null, deel = true } = {}) {
-  // #1563: een dienst of baan van een gast draait op een schaduwwereld bij de host; het loon en de punten gaan als bericht naar zijn eigen kas
-  // en loopbaan (zijn eigen factor), en raken het geld en de loopbaan van de host niet.
-  if (w && w.gastWereld && (w.sideJobOwner | 0) > 0) {
-    const basisBedrag = Math.max(0, Math.floor(basis || 0));
-    if (basisBedrag > 0 && typeof w.coopDeel === 'function') w.coopDeel(basisBedrag, { ...loopbaanDeel(vak, basisBedrag, xp), slots: [w.sideJobOwner | 0] });
-    return basisBedrag;
-  }
   const betaald = loopbaanLoon(vak, basis);
   if (betaald > 0) {
     // audit werk-kader 09-12: 'Overig inkomsten' (of geen rubriek) boekt in het kasboek op de naam van het vak (Landbouw, Vissen, ...), zodat de boer ziet wat zijn land oplevert

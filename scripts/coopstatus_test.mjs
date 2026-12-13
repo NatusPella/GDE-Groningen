@@ -99,7 +99,7 @@ t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de w
   for (const f of alleJs) for (const m of lees(f).matchAll(/registreerWedstrijd\('([a-z]+)'/g)) wed.add(m[1]);
   assert.ok(wed.size >= 5, 'de wedstrijden zijn gevonden: ' + [...wed].join());
   for (const id of wed) assert.equal(S.samenStatus('activiteit', id) || S.samenStatus('minigame', id), 'werkt', 'wedstrijd: ' + id);
-  for (const id of ['drift', 'vliegschool', 'waterski']) assert.equal(S.samenStatus('activiteit', id), 'nee', id);
+  for (const id of ['kermis', 'drift', 'waterski', 'vliegschool']) assert.equal(S.samenStatus('activiteit', id), 'werkt', id);
 });
 
 t('elke minigame en elk voertuig uit cooproles.js heeft een status', () => {
@@ -139,19 +139,13 @@ t('een missie krijgt de slechtste status van zijn stappen', () => {
   assert.equal(S.missieStatus(null), null);
 });
 
-t('de vliegschool blijft nee, maar de tekst noemt het meerijden (#492)', () => {
-  assert.equal(S.samenStatus('activiteit', 'vliegschool'), 'nee', 'de lessen zijn host-only');
-  const w = S.samenWaarschuwing(samen(), 'activiteit', 'vliegschool');
-  assert.equal(w.status, 'nee'); assert.equal(w.grijs, true);
-  assert.equal(w.toelichting, S.TOELICHTING['activiteit/vliegschool']);
-  assert.match(w.toelichting, /meerijden/); assert.match(w.toelichting, /besturen niet/);
-  assert.match(w.tekst, /meerijden/, 'de kaarttekst noemt het meerijden echt');
-  assert.match(w.start, /meerijden/, 'de waarschuwing vóór de start noemt het meerijden echt');
-  assert.equal(S.toelichtingVan('activiteit', 'vliegschool'), w.toelichting);
-  assert.equal(S.toelichtingVan('activiteit', 'drift'), null, 'de andere nee-onderdelen houden de gewone tekst');
+t('de vliegschool werkt voor elke speler, de andere nee-onderdelen houden de gewone tekst (#1568)', () => {
+  assert.equal(S.samenStatus('activiteit', 'vliegschool'), 'werkt', 'elke speler volgt de lessen');
+  assert.equal(S.toelichtingVan('activiteit', 'vliegschool'), null, 'geen uitzonderingstekst meer');
+  assert.equal(S.toelichtingVan('activiteit', 'kermis'), null, 'de andere nee-onderdelen houden de gewone tekst');
   assert.equal(S.toelichtingVan('activiteit', 'toString'), null);
   assert.equal(S.toelichtingVan('activiteit', null), null);
-  assert.equal(S.samenWaarschuwing(samen(), 'activiteit', 'drift').toelichting, null);
+  assert.equal(S.samenWaarschuwing(samen(), 'minigame', 'pg_foodtruck').toelichting, null);
 });
 
 t('onbekende onderdelen: geen status en geen waarschuwing', () => {
@@ -167,7 +161,7 @@ t('onbekende onderdelen: geen status en geen waarschuwing', () => {
 t('eenspeler: nooit een waarschuwing, ook niet bij een nee-onderdeel', () => {
   const w = wereld(0);
   assert.equal(S.meerdereSpelers(w), false);
-  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'vismarktkoerier'], ['stap', 'train'], ['minigame', 'pg_fierljep']]) {
+  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'vismarktkoerier'], ['stap', 'train'], ['stap', 'train']]) {
     assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
     assert.equal(S.waarschuwVoorStart(w, soort, id), null, id);
   }
@@ -217,7 +211,7 @@ t('twee of meer spelers: nee grijs, deels met markering, werkt niets; de start m
   for (const extra of [1, 2, 3]) {
     const w = wereld(extra);
     assert.equal(S.meerdereSpelers(w), true, 'spelers ' + (extra + 1));
-    const nee = S.samenWaarschuwing(w, 'activiteit', 'drift');
+    const nee = S.samenWaarschuwing(w, 'stap', 'train');
     assert.deepEqual([nee.status, nee.grijs, nee.deels, nee.tekst], ['nee', true, false, 'Dit kan alleen in je eigen spel; samen kan hengelen, boeren en de beiaard.']);
     const deels = S.samenWaarschuwing(w, 'activiteit', 'safehuis');
     assert.deepEqual([deels.status, deels.grijs, deels.deels, deels.tekst], ['deels', false, true, 'Dit werkt nog maar deels samen.']);
@@ -237,10 +231,10 @@ t('een gast ziet hetzelfde: alleen de host-partner telt als tweede speler', () =
   const w = { player: { x: 0, y: 0 }, coopPartners: [{ slot: 0, x: 3, y: 3, naam: 'Host' }], meldingen: [], addMessage(t) { this.meldingen.push(t); } };
   ververs(w, 1);
   assert.equal(S.meerdereSpelers(w), true);
-  assert.equal(S.samenWaarschuwing(w, 'activiteit', 'waterski').status, 'nee');
+  assert.equal(S.samenWaarschuwing(w, 'stap', 'train').status, 'nee');
   w.coopPartners = []; // de host viel weg: weer een sessie van één
   assert.equal(S.meerdereSpelers(w), false);
-  assert.equal(S.samenWaarschuwing(w, 'activiteit', 'waterski'), null);
+  assert.equal(S.samenWaarschuwing(w, 'stap', 'train'), null);
 });
 
 console.log(`coopstatus_test: ${n} groepen ok`);

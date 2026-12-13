@@ -340,6 +340,11 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .td-chapter-open .td-pbar { margin: 0 24px 10px; }
 #pause-menu .td-current { background: color-mix(in srgb, var(--ds-c-licht-groen) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-c-licht-groen) 45%, transparent); }
 #pause-menu .td-why { max-width: 640px; padding-bottom: 8px; }
+/* #1010 punt 8: de uitleg per hoofdstuk is een vouw (dicht), zodat de lijst met stappen bovenaan blijft; Verhaal telt zo één alinea minder */
+#pause-menu .td-why > summary { cursor: pointer; min-height: var(--ds-doel-aanraken, 44px); display: flex; align-items: center; }
+#pause-menu .td-why > summary:hover { color: var(--g); }
+#pause-menu .td-why > summary:focus-visible { outline: var(--ds-focus-dikte, 3px) solid var(--ds-focus, currentColor); outline-offset: var(--ds-focus-afstand, 2px); }
+#pause-menu .td-why > p { margin: 4px 0 0; }
 /* Activiteiten (#907, #999): bovenaan de filters (soort en Dichtbij), daaronder Begin hier en de lijst per soort; de telling staat in de bladregel. */
 /* Activiteiten (#907): een kop met de telling, daaronder de filters en de lijst per soort. */
 #pause-menu .td-acthero { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px 16px; margin: 0 24px 12px; padding: 4px 0; flex: none; }
@@ -1521,3 +1526,11 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 8px; }
 #pause-menu.gm .m-tablist .m-tab:focus-visible, html.pad-active #pause-menu.gm .m-tablist .m-tab:focus { outline-offset: 2px; border-radius: 4px; }
 @media (min-width: 1600px) and (min-height: 900px) { #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 12px; } }
+/* #1547: twee focusniveaus. In het scherm is de markering van de sidebar gedempt (zichtbaar, niet actief); in de sidebar is het gekozen onderdeel gevuld. */
+#pause-menu[data-niveau="scherm"] .ra[aria-current="true"] { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-c-ink-bord) 45%, transparent); }
+#pause-menu[data-niveau="scherm"] .ra[aria-current="true"]::before { opacity: 0.45; }
+#pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: -3px; }
+/* #1010: de soortchips van Activiteiten staan in één rij die zijwaarts scrolt, naast Dichtbij, in plaats van in vier rijen op 720p */
+#pause-menu .td-acthero { flex-wrap: nowrap; align-items: center; }
+#pause-menu .td-acthero .m-chips:not([role="group"]) { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding-bottom: 4px; }
+#pause-menu .td-acthero .m-chips:not([role="group"]) > * { flex: none; scroll-snap-align: start; }

@@ -32,7 +32,7 @@ export const GRIP = {
   fotolijst: { style: 'read' }, bierviltje: { style: 'read' }, sticker: { style: 'read' },
   stempel: { style: 'hold', anchor: 'center' }, pinpas: { style: 'hold', anchor: 'center' }, zakhorloge: { style: 'hold', anchor: 'center' },
   handschoen: { style: 'hold', anchor: 'center' }, klomp: { style: 'hold', anchor: 'center' },
-  theekop: { style: 'hold' }, wijnglas: { style: 'hold' }, bierglas: { style: 'hold' }, jeneverglas: { style: 'hold' }, mosterdpot: { style: 'hold' },
+  theekop: { style: 'hold' }, wijnglas: { style: 'hold' }, kaars: { style: 'hold' }, wielklem: { style: 'two' }, bierglas: { style: 'hold' }, jeneverglas: { style: 'hold' }, mosterdpot: { style: 'hold' },
   beker: { style: 'hold' },
   duif: { style: 'hold' },
 };

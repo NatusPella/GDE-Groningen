@@ -557,22 +557,27 @@ function playPedSting(out) {
 // Sampled shot (sfx/dsp.js) with a sine sub-thump for weight and the
 // street's slap-back; the old synthesized version stays as the fallback
 // while the samples are still being rendered.
-const GUN_BUF = { pistol: ['gun_pistol_', 3, 0.85], uzi: ['gun_uzi_', 3, 0.6], shotgun: ['gun_shotgun_', 2, 0.95], jachtgeweer: ['gun_shotgun_', 2, 1] };
+// [sample prefix, variants, gain, pitch]: G47 gives the new guns their own voice from the existing recordings: the revolver a
+// lower, fuller pistol, the karabijn and the mitrailleur a deeper, heavier burst, the dubbelloops a slightly lower shotgun.
+const GUN_BUF = { pistol: ['gun_pistol_', 3, 0.85], uzi: ['gun_uzi_', 3, 0.6], shotgun: ['gun_shotgun_', 2, 0.95], jachtgeweer: ['gun_shotgun_', 2, 1, 0.72], revolver: ['gun_pistol_', 3, 0.95, 0.8], karabijn: ['gun_uzi_', 3, 0.72, 0.82], mitrailleur: ['gun_uzi_', 3, 0.78, 0.7], dubbelloops: ['gun_shotgun_', 2, 1, 0.9] };
+const HEAVY_SHOT = new Set(['shotgun', 'dubbelloops']);
+const RAPID_SHOT = new Set(['uzi', 'karabijn', 'mitrailleur']);
 function playGunshot(x, y, weapon, close = false) {
   const out = spatialOut(x, y, { ref: 8, rolloff: 0.8, prio: close ? 2 : 1 });
   if (!out) return;
-  const [pre, n, gain] = GUN_BUF[weapon] || GUN_BUF.pistol;
-  const r = (0.94 + Math.random() * 0.12) * (weapon === 'jachtgeweer' ? 0.72 : 1);
+  const [pre, n, gain, pitch = 1] = GUN_BUF[weapon] || GUN_BUF.pistol;
+  const r = (0.94 + Math.random() * 0.12) * pitch;
+  const heavy = HEAVY_SHOT.has(weapon), rapid = RAPID_SHOT.has(weapon);
   if (playBuf(pre + Math.floor(Math.random() * n), { out, gain, rate: r, prio: close ? 2 : 1 })) {
-    playTone({ freq: weapon === 'shotgun' ? 72 : 96, freqEnd: 36, type: 'sine', duration: weapon === 'shotgun' ? 0.3 : 0.16, gain: weapon === 'uzi' ? 0.22 : 0.4, out, prio: close ? 2 : 1 });
-    if (weapon !== 'uzi' || Math.random() < 0.3) playBuf('gun_echo', { out, gain: weapon === 'shotgun' ? 0.3 : 0.2, rate: r, delay: 0.03, lp: 2600 });
-    if (close) duckAmbience(weapon === 'shotgun' ? 0.55 : 0.3, 0.35);
+    playTone({ freq: heavy ? 72 : weapon === 'revolver' ? 80 : 96, freqEnd: 36, type: 'sine', duration: heavy ? 0.3 : weapon === 'revolver' ? 0.22 : 0.16, gain: weapon === 'uzi' ? 0.22 : rapid ? 0.28 : 0.4, out, prio: close ? 2 : 1 });
+    if (!rapid || Math.random() < 0.3) playBuf('gun_echo', { out, gain: heavy || weapon === 'revolver' ? 0.3 : 0.2, rate: r, delay: 0.03, lp: 2600 });
+    if (close) duckAmbience(heavy ? 0.55 : 0.3, 0.35);
     return;
   }
-  if (weapon === 'shotgun') {
+  if (heavy) {
     playNoiseBurst({ duration: 0.28, freq: 1600, freqEnd: 250, q: 0.6, gain: 0.6, out });
     playTone({ freq: 120, freqEnd: 40, type: 'triangle', duration: 0.2, gain: 0.45, out });
-  } else if (weapon === 'uzi') {
+  } else if (rapid) {
     playNoiseBurst({ duration: 0.06, freq: 2800, freqEnd: 900, q: 0.9, gain: 0.38, out });
     playTone({ freq: 200, freqEnd: 80, type: 'triangle', duration: 0.05, gain: 0.22, out });
   } else {
@@ -726,6 +731,14 @@ function playWeaponSfx(e, x, y) {
         playBuf('punch', { out, gain: 0.25, rate: 1.2 * r });
       } else if (m === 'broom') {
         playNoiseBurst({ duration: 0.18, freq: 4200, freqEnd: 2200, q: 0.6, gain: 0.12, type: 'highpass', out });
+      } else if (m === 'pan') {
+        // G47, the frituurschep: the flat clang of thin steel, lower and shorter than the bike pump's ring, and a short sizzle of
+        // the snack bar's fryer (sfx/sfxmap.js fryer_sizzle, its own gap keeps it from repeating on every hit)
+        playTone({ freq: 690 * r, freqEnd: 610 * r, type: 'triangle', duration: 0.16, gain: 0.09, out });
+        playTone({ freq: 1530 * r, freqEnd: 1450 * r, type: 'sine', duration: 0.1, gain: 0.035, out });
+        playNoiseBurst({ duration: 0.04, freq: 2600, freqEnd: 1200, q: 1.1, gain: 0.1, out });
+        playBuf('punch', { out, gain: 0.22, rate: 1.1 * r });
+        playFx('fryer_sizzle', x, y, { gain: 0.45 });
       } else {
         // the hollow "tok" of wood: a bat, a pole, the klomp even lower
         const f = m === 'klomp' ? 380 : 520;
@@ -860,6 +873,32 @@ function playBell(x, y) {
     playTone({ freq: f * 2.43, type: 'sine', duration: 0.25, gain: 0.025, delay: d, out });
     playNoiseBurst({ duration: 0.012, freq: 5200, q: 2, gain: 0.1, type: 'bandpass', delay: d, out });
   }
+}
+
+// Straatgeluiden van de straatscènes (#1316, streeteventlive.js), allemaal procedureel (geen sample): een straatmuzikant tokkelt een
+// korte pentatonische frase op een gitaar (driehoeksgolf met snel wegvallend filter), een duo voegt een tweede, hogere stem toe die
+// de hoofdstem een terts hoger volgt, en een rommelmarkt geeft het geroezemoes van kramen: ruis door een bandfilter en af en toe een
+// kassabelletje of een muntje. De frases zijn kort (hooguit 3 s) en worden door de aanroeper met pauzes gestuurd.
+const BUSKER_SCALE = [0, 2, 4, 7, 9];   // majeur pentatonisch
+const BUSKER_PATTERNS = [[0, 2, 3, 2, 4, 3, 2, 0], [2, 4, 3, 2, 0, 2, 1, 0], [0, 1, 2, 4, 3, 2, 1, 2]];
+export function busk(note, octave) { return 196 * Math.pow(2, (BUSKER_SCALE[((note % 5) + 5) % 5] + 12 * (octave + Math.floor(note / 5))) / 12); }
+function playBusker(x, y, e) {
+  const out = spatialOut(x, y, { ref: 4, rolloff: 1.1, range: 40, h: 1.2 });
+  if (!out) return;
+  const pat = BUSKER_PATTERNS[(e.pat | 0) % BUSKER_PATTERNS.length], step = 0.26 + (e.pat % 3) * 0.04;
+  pat.forEach((n, i) => {
+    const fr = busk(n, 0);
+    playTone({ freq: fr, type: 'triangle', duration: 0.5, gain: 0.07, delay: i * step, filterFreq: 1900, out, prio: 0 });
+    playTone({ freq: fr * 2, type: 'sine', duration: 0.22, gain: 0.025, delay: i * step, out, prio: 0 });
+    playNoiseBurst({ duration: 0.012, freq: 3200, q: 1.2, gain: 0.03, type: 'bandpass', delay: i * step, out, prio: 0 });
+  });
+  if (e.duo) pat.forEach((n, i) => { if (i % 2 === 0) playTone({ freq: busk(n + 2, 1), type: 'sine', duration: 0.6, gain: 0.05, delay: i * step + 0.02, filterFreq: 2400, out, prio: 0 }); });
+}
+function playMarktGeroezemoes(x, y) {
+  const out = spatialOut(x, y, { ref: 5, rolloff: 1.1, range: 38, h: 1.3 });
+  if (!out) return;
+  for (let k = 0; k < 6; k++) playNoiseBurst({ duration: 0.22 + Math.random() * 0.25, freq: 500 + Math.random() * 700, q: 1.6, gain: 0.05, type: 'bandpass', delay: k * 0.4 + Math.random() * 0.2, out, prio: 0 });
+  if (Math.random() < 0.6) { const f = 2300 + Math.random() * 400; playTone({ freq: f, type: 'sine', duration: 0.35, gain: 0.04, delay: 0.3 + Math.random() * 1.5, out, prio: 0 }); playTone({ freq: f * 1.5, type: 'sine', duration: 0.2, gain: 0.02, delay: 0.3, out, prio: 0 }); }
 }
 
 // De reclametaxi (#404, reklametaxi3d.js): een noot van het goedkope deuntje op de plek van de taxi, met afstandsdemping
@@ -2134,7 +2173,7 @@ const ENGINE_SPECS = [
 // Deelsteps are electric (kind 7); the police motor and the Snorscooter
 // (model.moped) are a real two-stroke brommer.
 function engineKind(v) {
-  if (v.isScooter && v.model.motorbike) return v.model.motorbike === 'sport' ? 8 : v.model.motorbike === 'naked' ? 9 : 10;
+  if (v.isScooter && v.model.motorbike) return v.model.motorbike === 'sport' ? 8 : v.model.motorbike === 'naked' || v.model.motorbike === 'enduro' ? 9 : 10;
   if (v.isScooter) return v.isPolice || v.model.moped ? 3 : 7;
   if (v.isBoat) return 4;
   if (v.isBus) return 2;
@@ -2710,6 +2749,8 @@ function playAudioEvents(world) {
     noteSound(e.kind, { sub: e.kind === 'weapon' ? e.sub : e.kind === 'fx' ? e.name : e.kind === 'sample' ? e.key : '', dist: Math.hypot(x - speler.x, y - speler.y) });
     switch (e.kind) {
       case 'bell': playBell(x, y); break;
+      case 'busker': playBusker(x, y, e); break;   // #1316: straatmuzikant en duo
+      case 'marktgeroezemoes': playMarktGeroezemoes(x, y); break;   // #1316: rommelmarkt
       case 'crossing_bell': playCrossingBell(x, y); break;
       case 'train_horn': playTrainHorn(x, y, !!e.steam); break;
       case 'train_clack': playTrainClack(x, y, clamp(e.strength ?? 0.5, 0, 1)); break;
@@ -3295,7 +3336,7 @@ export function updateAudio(dt, world) {
   guarded('diag', () => audioDiag.tick());
   guarded('watchdog', () => watchdog(world));
   if (worldIn) {
-    const hz = world.menuMuffle ? MENU_MUFFLE_HZ : 20000;
+    const hz = world.menuMuffle ? MENU_MUFFLE_HZ : Math.min(20000, world.underwaterHz || 20000); // onder water (divefx3d.js) klinkt de stad gedempt
     if (Math.abs(worldIn.frequency.value - hz) > 50) worldIn.frequency.setTargetAtTime(hz, ctx.currentTime, 0.06);
   }
   const lpHz = musicLowpassHz(world);
@@ -3425,6 +3466,7 @@ function musicLowpassHz(world) {
   let hz = Number.isFinite(lvl) ? 20000 * Math.pow(0.045, clamp(lvl, 0, 1)) : 20000;
   // G-Music keeps playing, softly, behind the unfolded phone
   if (world.menuMuffle) hz = Math.min(hz, MENU_MUSIC_HZ);
+  if (world.underwaterHz < 19999) hz = Math.min(hz, world.underwaterHz * 1.5); // onder water ook de muziek
   if (world.insideKind) hz = Math.min(hz, roomMusicHz(world.insideKind, world.insideSub)); // in a pand: the music through the walls, per kind (#1164)
   return radioProg.music === 'nachtstreek' ? Math.min(hz, 3400) : hz;
 }

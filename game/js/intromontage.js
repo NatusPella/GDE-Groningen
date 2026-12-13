@@ -349,6 +349,13 @@ export function introClock() {
   return run ? run.lastT + run.offset : null;
 }
 
+// Beeldservice (scripts/beeld/scenes.page.js): springt naar tijdstip t (s) van de montage, bv. naar de limo (#1201). false zonder lopende montage.
+export function introSeek(t) {
+  if (!run || !Number.isFinite(t)) return false;
+  run.offset = Math.max(0, t - run.lastT);
+  return true;
+}
+
 export function introTimeline() {
   return run && run.shots.map((s, i) => ({ i, start: run.starts[i], dur: s.dur, cams: s.camAt || [0], lines: s.timed.map((l) => [l.who, +l.at.toFixed(2), +l.dur.toFixed(2)]) }));
 }

@@ -69,6 +69,8 @@ import('./fierljep.js').then((m) => { fjMod = m; }).catch(() => {});
 const VOICE_DIR = openBank('story').dir;
 const voices = openBank('story').entries;
 const voiceFor = (speaker, text) => voices[speaker + '|' + text] || storyLineVoice(speaker, text) || storyDirRecording(speaker, text);
+// De opname van een regel voor een andere laag (rangmomenten, #1373): { src, dur } of null, zodat een regel zonder opname gewoon tekst blijft.
+export function lineRecording(speaker, text) { const v = voiceFor(speaker, text); return v ? { src: VOICE_DIR + v.src, dur: v.dur } : null; }
 
 const SKIN = HABBO_PALETTE;
 export const NPC = {
@@ -1613,7 +1615,7 @@ function outroNow(w, i, { stage = i, short = false, reward = 0, stats = [], reas
         playStaged(w, split.key, timeline(lines.slice(cut), wantNpc ? NPC[outroKey] : null, 0.5), {
           anchor: anchor2, facing: facing2, banner, queue: true,
           onStart: () => {
-            if (split.clock != null && typeof w.clock === 'number') { w.clock = split.clock; try { refreshDayNight(w); } catch (e) { /* geen dag/nacht */ } }
+            if (split.clock != null && typeof w.clock === 'number') { w.clock = split.clock; w.klokGezet = true; try { refreshDayNight(w); } catch (e) { /* geen dag/nacht */ } }
           },
         });
         return true;

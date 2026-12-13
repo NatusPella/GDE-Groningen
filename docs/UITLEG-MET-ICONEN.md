@@ -86,17 +86,17 @@ is impact op een speler die het voor het eerst ziet, gedeeld door de bouwkosten.
 | **Stuntavond Grote Markt (M01)** | wat levert punten op (de eigenaar: te weinig punten, wagen sloopt snel) | g (legenda) | parasol +160, kliko +110, reclamebord +80 in het paneel | **gedaan** (legenda); schade nog open |
 | **Klimtoren** | de prompts wisselen en de uitleg is een lap van 11 s | f | A en D met een vasthoud-lus, daarna stil | **gedaan** |
 | **Bakronde (M25, M26)** | de toetsen staan als tekstlijst en het recept is onzichtbaar tot je fout zit | g (stappen en legenda) | recept als genummerde stappen die een icoon krijgen, de zes ingrediënten met hun toets | **gedaan** |
-| Skûtsje-sprint (brug) | de brug gaat niet open, en waarom wachten | d + b | pijl en afstandsringen naar de brug, ring "brug open over N s"; de trimbalk (e) bestaat al | hoog |
+| Skûtsje-sprint (brug) | de brug gaat niet open, en waarom wachten | d + b | pijl en afstandsringen naar de brug, ring "brug open over N s"; de trimbalk (e) bestaat al | **gedaan** (golf 2: strook "Brug dicht, opent over N s" / "Wacht: brug opent", pg_skutsje_brug.js; de trimbalk bestond al)  |
 | Timing-minigames (M18, M20, M21, M26) | wat doet de balk en welke toets, na een misser wordt de zone ruimer | e + f | toets Spatie met tik-lus naast de balk, zone zichtbaar ruimer na een misser | **gedaan** (stagetiming.js: toetsplaatje met druk-lus, stippen per ronde, zone ruimer na een misser) |
-| Politiezoekcirkel | hoe lang nog tot de ster weg is | b | bestaande zoekbalk als ring met afteltekst, cirkel op de kaart als wijzer | midden |
+| Politiezoekcirkel | hoe lang nog tot de ster weg is | b | bestaande zoekbalk als ring met afteltekst, cirkel op de kaart als wijzer | **gedaan** (zoekteller, updateZoekTeller; #1557: geen uitgangsmarkering buiten de zone) |
 | Wanted-niveaus | waarom ben ik gezocht en wat is het niveau | c (sterren) + g | sterren die vol raken, het waarom als icoon (voetganger, getuige, schade) | midden |
-| Fierljepbalk (`pg_fierljep`) | vaste zone 38 tot 62 procent met een tekstreeks 1 tot 3 | e + g | drie stappen (aanloop, springen, klimmen) met een toets-lus | midden |
+| Fierljepbalk (`pg_fierljep`) | vaste zone 38 tot 62 procent met een tekstreeks 1 tot 3 | e + g | drie stappen (aanloop, springen, klimmen) met een toets-lus | **gedaan** (golf 2: stappenstrook aanloop, polsstok, klimmen; de zone blijft 38 tot 62 procent) |
 | Hulpaanbod (`assist.js`) | een lap tekst: meer tijd, minder schade, ruimere poorten | g (legenda) | drie iconen (klok, auto, poort) met hun effect, geen zin | **gedaan** (22-11: legenda in het aanbodscherm, de zin is kort; de volle tekst blijft voor de schermlezer) |
 | M02 Even pinnen | "Schud de politie af: rij een garage in" | d + g | wijzer naar Spuit & Klaar, twee stappen (garage, afwachten) | **gedaan** (13-12: regelkaart met drie stappen als iconen, uitlegkaarten.js; de wijzer volgt de GPS-pijl) |
-| Duif-modus | zeven toetsregels per stand | f | alleen de toets die nu telt, met lus | midden |
-| Stealth en zichtlijn (`heist.js`) | het gezien-percentage is alleen een zin of een kegel in de wereld | a | meter "gezien" met arcering, oog-icoon dat dichtgaat | midden |
-| Vrachtmissies | koppelen, laden, rijden, lossen, in tekst | g + a | vier stappen met vrachtwagen, pakje, lading-meter | laag |
-| Bietencampagne | snelheidsband 2 tot N m/s en kwaliteit van de lading in tekst | a + c | meter met onder- en bovengrens, bieten die van de kar rollen | laag |
+| Duif-modus | zeven toetsregels per stand | f | alleen de toets die nu telt, met lus | **gedaan** (golf 2: pigeonhints.js, drie of vier kernregels, de rest na 10 s weg) |
+| Stealth en zichtlijn (`heist.js`) | het gezien-percentage is alleen een zin of een kegel in de wereld | a | meter "gezien" met arcering, oog-icoon dat dichtgaat | **gedaan** (golf 2: heistzicht.js, gezien-meter met oog; gameplay: pas gezien na 0,7 s in het zicht) |
+| Vrachtmissies | koppelen, laden, rijden, lossen, in tekst | g + a | vier stappen met vrachtwagen, pakje, lading-meter | **gedaan** (golf 2: jobregels.js, vier stappen en ladingmeter) |
+| Bietencampagne | snelheidsband 2 tot N m/s en kwaliteit van de lading in tekst | a + c | meter met onder- en bovengrens, bieten die van de kar rollen | **gedaan** (golf 2: jobregels.js, rooisnelheid-meter en bieten op de kar) |
 
 **Gevonden tegenspraak (niet opgelost in deze ronde).** De opdracht van M01 in `missions_nieuw.js` zegt dat mensen en krassen
 punten kosten, terwijl `stunthud.js` en `stuntavond.js` zeggen dat mensen opzij springen en niets kosten. De puntenwaarden in

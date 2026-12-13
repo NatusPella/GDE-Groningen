@@ -207,7 +207,8 @@ export function updateLodObjects(camera) {
     if (!o.visible) continue;
     const lod = o.userData.lod;
     o.getWorldPosition(_wp);
-    const d = _wp.distanceTo(camera.position);
+    // een lang model (een schip van 50 m) meet de afstand vanaf zijn rand, niet vanaf zijn midden: anders staat de boeg op 20 m al in een lichter niveau (userData.lodRadius, boten)
+    const d = Math.max(0, _wp.distanceTo(camera.position) - (o.userData.lodRadius || 0));
     for (const levels of lod.entries) {
       const on = lodLevelsForFade(lod.kind, d, { levels: levels.length, scale, slack: 0 });
       for (let L = 0; L < levels.length; L++) levels[L].visible = on.includes(L);

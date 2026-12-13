@@ -16,8 +16,6 @@ import { gastTreinTik } from './cooptrein.js';
 import { gastCabineTik } from './gastcabine.js'; // het eigen cabine-HUD van een gast die zelf een trein bestuurt (#1584)
 import { isShopOpen } from './shopui.js';
 import { groepAkkoord } from './coopgroep.js';
-import { ballonBranderEvent } from './multiplayerballon.js';
-import { dienstEvent } from './coopdienst.js';
 import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets, keuzePaneel } from './coopgast.js';
 import { gastWapenTik } from './coopwapen.js';
 import { openerNaam } from './coopplayers.js';
@@ -139,14 +137,6 @@ export function updateGastLokaal(world, dt = 1 / 60) {
     world.camYaw = gastKijkHoek(world.camYaw ?? (hoofdspeler(world) && hoofdspeler(world).angle), input.mouse.dx, getSettings().mouseSensitivity * scoped);
     const omgekeerd = getSettings().invertY ? -1 : 1; // dezelfde richting als bij de gastheer (scene3d.js)
     gastKijkHoogte(world, input.mouse.dy, getSettings().mouseSensitivity * scoped * omgekeerd); // omhoog en omlaag kijken (#434)
-  }
-  if (world.coopGastBallon && n0 && n0.role === 'client' && n0.session && n0.session.sendEvent) { // #1565: de brander van de mand: Spatie omhoog, Shift omlaag, elke 0,2 s ververst zolang je drukt
-    const brand = !!input.isDown(' '), klep = !!input.isDown('shift');
-    if ((brand || klep) && (world.time || 0) - (world.coopBranderT || -9) > 0.2) { world.coopBranderT = world.time || 0; try { n0.session.sendEvent(ballonBranderEvent(brand, klep)); } catch (e) { /* de verbinding is er even niet */ } }
-  }
-  if (world.coopInVoertuig && n0 && n0.role === 'client' && typeof world.coopDienst === 'function') { // #1563: G start de rondvlucht of de Kadedienst in je Kist of rondvaartboot, Backspace stopt hem
-    if (input.wasPressed('g')) { input.consume('g'); world.coopDienst(dienstEvent('start')); }
-    else if (input.wasPressed('backspace')) { input.consume('backspace'); world.coopDienst(dienstEvent('stop')); }
   }
   if (input.wasPressed('o') && world.coopCutBezig != null) { input.consume('o'); if (!groepAkkoord(world, 'overslaan', null, () => {}, null)) world.addMessage('Het voorstel is niet verstuurd. Je kunt het filmpje voor jezelf overslaan met Spatie vasthouden.', 4); } // #1565: een filmpje voor iedereen overslaan stel je voor, het is geen recht van wie het spel opende
   if (input.wasPressed('o') && world.coopHostMissie && world.coopHostMissie.actief) world.addMessage(`${openerNaam(world.coopRoster, true)} bepaalt of de verhaalstap wordt overgeslagen.`, 3); // een verhaalstap overslaan kan alleen wie het spel opende (#434)

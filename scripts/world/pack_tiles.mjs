@@ -24,6 +24,7 @@ import { poiLayers } from './poilagen.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { GameMap, applyMapExtras } = await import('../../game/js/mapdata.js');
 const G = await import('../../game/js/gdt.js');
+const { bakeAoGrid, AO_NAME } = await import('../../game/js/bakedao.js');
 const { edgeRows, globalChains } = await import('../../game/js/navgraph.js');
 const { heightRows } = await import('../../game/js/roadprofile.js');
 const { junctionRows } = await import('../../game/js/junctions.js');
@@ -32,6 +33,9 @@ const { polygonBounds } = await import('../../game/js/util.js');
 const { heightOf, bagKey, pitchedFits } = await import('../../game/js/buildingheights.js');
 
 export const BUILDER = 1;
+// #1319: gebakken licht per tegel (bakedao.js); standaard uit, aan met GDE_BAKE_AO=1 (de wereldbouw in Actions zet het aan). Een tegel zonder
+// schaduwgevend gebouw krijgt geen blob; een wereld zonder blobs werkt zoals voorheen.
+const BAKE_AO = process.env.GDE_BAKE_AO === '1';
 // what a road row gets from the heights section besides its z (tileworld.js attachProfiles)
 export const PROFILE_KEYS = ['pnet', 'st', 'ly', 'zt', 'stt', 'zf'];
 export const PACK_TILES = 8;
@@ -272,6 +276,12 @@ export function build({ map }, attrs = loadAttrs(), terrain = loadTerrainRasters
   for (const t of [...tiles.values()].sort((a, b) => a.i - b.i || a.j - b.j)) {
     const sections = [...KINDS, ['heights', G.SECTION.HEIGHTS], ['junctions', G.SECTION.JUNCTIONS], ['nav', G.SECTION.NAV], ['pois', G.SECTION.POIS]].filter(([kind]) => t.kinds[kind]).map(([kind, type]) => ({ type, rows: t.kinds[kind] }));
     if (terrain.has(t.key)) sections.push({ type: G.SECTION.RASTER, raster: terrain.get(t.key) });
+    if (BAKE_AO) {
+      const near = [];
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { const q = tiles.get(G.tileKey(t.i + di, t.j + dj)); if (q && q.kinds.buildings) near.push(...q.kinds.buildings); }
+      const ao = bakeAoGrid(near, t.i, t.j);
+      if (ao) sections.push({ type: G.SECTION.BLOB, name: AO_NAME, bytes: ao });
+    }
     const maxH = Math.max(0, ...(t.kinds.buildings || []).map((b) => b.h || 0));
     const n = Object.fromEntries([...KINDS, ['heights'], ['junctions'], ['nav'], ['pois']].filter(([k]) => t.kinds[k]).map(([k]) => [k, t.kinds[k].length]));
     blobs.set(t.key, { i: t.i, j: t.j, flags: 1, bytes: G.encodeBlob({ i: t.i, j: t.j, flags: 1, builder: BUILDER, sections }), n, maxH });

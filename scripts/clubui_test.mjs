@@ -86,6 +86,9 @@ t('het stadion (#1113): zonder meerderheid staat de reden erbij, met 51% een bou
   const gebouwd = C.buildClubTribune(groot, groot.club, 'klein', 1e8).career;
   h = U.clubHtml({ career: gebouwd, money: 1e8, getClub });
   assert.match(h, /Gebouwd/); assert.match(h, /plaats voor 1200 toeschouwers/);
+  assert.ok(!/Vriendencompetitie/.test(h), 'zonder vriendschappelijke wedstrijden geen tabel');
+  const vr = { ...gebouwd, friendlies: [{ home: gebouwd.club, away: 'ander', gf: 2, ga: 1, vs: 'p2' }] };
+  const vh = U.clubHtml({ career: vr, money: 1e8, getClub }); assert.ok(vh.includes("Vriendencompetitie") && vh.includes("3 punten uit 1, doelsaldo +1"));
 });
 
 t('de menuregels: het tabblad staat in het pausemenu en de bezit-koppeling kent els.club', () => {
@@ -131,6 +134,15 @@ t('het shirtvoorbeeld is robuust: een 2D-shirt in de clubkleuren staat er altijd
   assert.ok(css.includes('.vb-shirt2d__rand') && css.includes('.vb-shirtvak img[hidden]'));
   // 24-11 (rooktest integratie-0.66): de wereld bouwt mensen modulair (ADR 0051); het stukvoorbeeld heeft de meetlagen van het procedurele model nodig, anders blijft het leeg
   assert.ok(fs.readFileSync(new URL('../game/js/clothingpreview.js', import.meta.url), 'utf8').includes('{ ...opts, procedural: true }'), 'buildProbe bouwt het procedurele model');
+});
+
+t('Medespelers: een gift, een vriendschappelijke en een Handel-knop per reserve, en een openstaand voorstel met Ja en Nee', () => {
+  const c = V.getCareer();
+  const eigen = [{ id: 'x:1', naam: 'Test Reserve', rating: 40, prijs: 300 }];
+  const h = U.clubHtml({ career: c, money: 1000, getClub, mede: [{ slot: 2, id: 's2', naam: 'Femke' }], open: [{ id: 's2-1', van: 'Femke', kind: 'handel', payload: { price: 400 } }], eigen });
+  assert.match(h, /data-cl="mede"[^>]*data-id="gift\|2"/); assert.match(h, /data-id="vriend\|2"/); assert.match(h, /data-id="handel\|2\|x:1\|300"/); assert.match(h, /Verkoop Test Reserve/);
+  assert.match(h, /data-id="ja\|s2-1"/); assert.match(h, /data-id="nee\|s2-1"/);
+  assert.ok(!/Medespelers/.test(U.clubHtml({ career: c, money: 1000, getClub })), 'zonder sessie geen lijstje');
 });
 
 console.log(`clubui_test ok (${n} groepen)`);

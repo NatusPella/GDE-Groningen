@@ -141,6 +141,26 @@ TAMMO: Is dat gratis? [NIEUW]
 ACCOUNTMANAGER: Bij Wiebelwerk is alles gratis, behalve de website. [NIEUW]
 TESSA: Loop maar voor. Wij volgen. [NIEUW]
 
+## [M18.8] Wie draaide de camera's uit?: langs de camera's – De Stad, Hoornse Meer, Wiebelwerk – te voet
+(regie: de gang naar de serverkamer, na een geslaagde intake. Drie camera's draaien langzaam boven de deuren. Tammo en Tessa lopen langs de muur, zonder haast; een plant, een koffieautomaat, een serverdeur. #962: dit was een timingbalk; nu zie je het gebeuren.)
+TESSA: Camera één kijkt naar de koffieautomaat. Wacht tot hij wegdraait. [NIEUW]
+TAMMO: Nu. Achter de plant. [NIEUW]
+TESSA: Camera twee draait langzaam over de deuren. Onder hem door. [NIEUW]
+TAMMO: Ik voel me een kat. [NIEUW]
+TESSA: Camera drie hangt boven de serverdeur. Ik tel tot drie. [NIEUW]
+TAMMO: Eén, twee, binnen. [NIEUW]
+TESSA: Dat was netjes. [NIEUW]
+
+## [M18.9] Wie draaide de camera's uit?: de manager loopt mee – De Stad, Hoornse Meer, Wiebelwerk – te voet
+(regie: dezelfde gang, na een of twee foute antwoorden. De accountmanager loopt twee stappen achter hen met zijn tablet; de camera's draaien sneller. #962: dit was een timingbalk; nu zie je het gebeuren.)
+ACCOUNTMANAGER: Hier lang, hoor. De koffieautomaat is die kant op. [NIEUW]
+TESSA: Dank u. Wij kijken even rond. [NIEUW]
+ACCOUNTMANAGER: Camera één piept soms. Niet schrikken. [NIEUW]
+TAMMO: Wij schrikken nooit. [NIEUW]
+ACCOUNTMANAGER: Ik bel even een collega. Loopt u maar door. [NIEUW]
+TESSA: Dat is onze kans. Deur drie. [NIEUW]
+TAMMO: Hij belt écht. [NIEUW]
+
 ## [M18.3] Wie draaide de camera's uit?: de servers – De Stad, Hoornse Meer, Wiebelwerk – te voet
 TAMMO: De update. Altijd om middernacht, drie minuten. [NIEUW]
 TESSA: Behalve twaalf augustus. Dan stond hij op elf minuten. Aangevraagd door: Us Mem Snacks. [NIEUW]

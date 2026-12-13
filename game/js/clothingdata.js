@@ -423,6 +423,14 @@ export const ROLE_POOLS = {
     shoes: [['veiligheidsschoen', 80], ['gympen', 20]],
     hat: [[null, 80], ['pet', 20]],
   },
+  // een brandweerman (#1152): werkbaar en opvallend, zonder de vaste look van de politie of de ambulance
+  brandweerman: {
+    top: [['tshirt', 60], ['polo', 40]],
+    outer: [['veiligheidsjas', 60], [null, 40]],
+    bottom: [['werkbroek', 100]],
+    shoes: [['veiligheidsschoen', 85], ['gympen', 15]],
+    hat: [[null, 85], ['pet', 15]],
+  },
   // een chauffeur van een bus of taxi: netjes, een bril tegen de zon
   chauffeur: {
     top: [['overhemd', 55], ['polo', 35], ['lange_mouw', 10]],

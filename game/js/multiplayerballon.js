@@ -17,6 +17,7 @@ import { hoofdspeler } from './players.js';
 
 export const BALLON_GAST_TEKST = Object.freeze({
   in: 'Je staat in de mand. Met {E} stap je uit als de ballon op de grond staat.',
+  piloot: 'Jij bedient de brander: spatie brandt, shift opent de klep.',
   uit: 'Je stapt uit de mand.',
   weg: 'De mand is leeg: je staat weer op de grond.',
 });
@@ -34,6 +35,15 @@ function dichtsteMand(world, x, y, r = INSTAP_AFSTAND) {
   return best;
 }
 
+// De invoer van de piloot van een mand: { burn, vent }. Is de piloot een gast, dan komt die van zijn eigen plek (spatie = brander, shift = klep, zoals bij een stuur
+// dat een gast kreeg); is het de speler van deze machine, dan geeft de aanroeper zijn eigen toetsen. Zonder gast als piloot: null.
+export function pilootInvoer(world, c) {
+  const d = c && c.driver;
+  if (!d || !d.gast) return null;
+  const l = (world && world.coopFigures || {})[d.slot], bits = (l && l.input && l.input.buttons) | 0;   // dezelfde knoppen als wielInvoer (coopgast.js): bit 1 = spatie, bit 0 = shift
+  return { burn: !!(bits & 2), vent: !!(bits & 1) };
+}
+
 // Het lichaam van de gast naast de mand. Op het water (de grondploeg haalde de mand op) bij wie het spel opende: die staat al aan de kant.
 function zetNaastMand(world, l, c) {
   const p = hoofdspeler(world); // wie het spel opende: hij staat al aan de kant
@@ -42,25 +52,6 @@ function zetNaastMand(world, l, c) {
   if (opWater && p && Number.isFinite(p.x)) { l.x = p.x + 1.4 * zijde; l.y = p.y + 0.8; l.gz = p.gz || 0; }
   else { l.x = c.x + 2.6 * zijde; l.y = c.y - 0.6; l.gz = c.gz || 0; }
   l.inVeh = null; l.coopVoertuig = false; l.stoel = undefined; l.vx = 0; l.vy = 0; l.z = 0;
-}
-
-// #1565: de brander is van iedereen in de mand. Een gast aan boord stuurt zijn Spatie (burn) en Shift (vent) als { k: 'ballonbrander' }; de host
-// telt ze erbij op bij die van de piloot (balloonride.js updateBalloonRide). Een invoer die niet ververst wordt, verloopt na BRANDER_S.
-export const BRANDER_S = 0.45;
-export const ballonBranderEvent = (burn, vent) => ({ k: 'ballonbrander', burn: !!burn, vent: !!vent });
-export function ballonBrander(world, slot, body) {
-  if (!world || !(slot >= 1) || !body || body.k !== 'ballonbrander') return false;
-  const c = ballonVan(world, slot);
-  if (!c || c.onGround) return false;
-  (c.gastInvoer || (c.gastInvoer = {}))[slot] = { burn: body.burn === true, vent: body.vent === true, tot: (Number(world.time) || 0) + BRANDER_S };
-  return true;
-}
-// De invoer van alle gasten in deze mand die nog vers is, bij die van de piloot opgeteld.
-export function metGastInvoer(world, c, invoer) {
-  const nu = Number(world && world.time) || 0;
-  let burn = !!(invoer && invoer.burn), vent = !!(invoer && invoer.vent);
-  for (const g of Object.values((c && c.gastInvoer) || {})) if (g && g.tot > nu) { burn = burn || g.burn; vent = vent || g.vent; }
-  return { burn, vent };
 }
 
 // De E van een gast bij een mand (host). l is zijn lichaam (een figuur, #502), meld(tekst) een melding aan hem.
@@ -82,6 +73,7 @@ export function ballonGebruik(world, slot, l, meld = () => {}) {
   if (!r.ok) { meld(r.tekst); return { gedaan: true }; }
   l.inVeh = c; l.coopVoertuig = true; l.stoel = r.plaats; l.vx = 0; l.vy = 0; l.x = c.x; l.y = c.y;
   meld(BALLON_GAST_TEKST.in);
+  if (r.rol === 'piloot') meld(BALLON_GAST_TEKST.piloot);
   return { gedaan: true, voertuig: c };
 }
 

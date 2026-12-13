@@ -16,7 +16,8 @@
 // De host blijft leidend; een gast leest alleen. Posities van dieren staan als i16 in 0,05 m ten opzichte van het lichaam
 // van de gast (bereik 1,6 km: wat verder weg is, gaat niet mee).
 import { pedId, kiesVoetgangers, voertuigId } from './coopworld.js';
-import { codeerInstappers, leesInstappers } from './instapketen.js';
+import { codeerInstappers, leesInstappers, gastKetenFase, MAX_INSTAPPERS } from './instapketen.js';
+import { verzamelGore, codeerGore, leesGore, nieuweGore } from './goresync.js';
 
 export { codeerInstappers, leesInstappers };
 import { doorsFor } from './vehicledoors.js';
@@ -26,6 +27,7 @@ import { verzamelBallonnen, codeerBallonnen, leesBallonnen } from './multiplayer
 import { verzamelBussen, codeerBussen, leesBussen } from './multiplayerbussen.js';
 import { getLiveBussen } from './vehicle/buspop.js';
 import { codeerDressing, leesDressing, telDressing } from './multiplayerdressing.js';
+import { codeerInbraak, leesInbraak } from './multiplayerinbraak.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
 export const EXTRA_VERSIE = 1;
@@ -89,6 +91,11 @@ export const MISC_BUSSEN = 18;
 export const MISC_DRESSING = 19;
 // wie instapt of uitstapt (instapketen.js, #1533): voertuig, stoel, deur, fase en voortgang van de host, zodat een gast iemand de deur ziet openen
 export const MISC_INSTAP = 20;
+// bloed en gore (goresync.js, #944): spatten, plassen en uiteenspatten van de host; elke speler tekent ze met zijn eigen instelling gore. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_GORE = 21;
+export { leesGore, nieuweGore };
+// #1401: de woningen waar ingebroken is (pandzaad en of de bewoner neerligt; multiplayerinbraak.js): elke speler ziet ze open. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_INBRAAK = 22;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -219,8 +226,11 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   st(MISC_BUSSEN, codeerBussen(bu), !bu.length);
   // wie nu instapt of uitstapt (#1533): scene3d.js zet de lopende ketens van de speler en Tessa op world.instapFasen
   const ib = verzamelInstappers(world); st(MISC_INSTAP, codeerInstappers(ib), !ib.length);
+  const gl = verzamelGore(world); st(MISC_GORE, codeerGore(gl), !gl.length);
   // de stadsdressing van de gastheer (G46): de hele stad, niet alleen dichtbij (een paar bytes); een leeg stukje ruimt hem bij de gast op
   st(MISC_DRESSING, codeerDressing(world.stadDressing), !telDressing(world.stadDressing));
+  // de woningen waar ingebroken is (#1401): een leeg stukje ruimt bij de gast op (de lijst valt weg)
+  const ibk = world.inbraakGeopend instanceof Map ? world.inbraakGeopend : null; st(MISC_INBRAAK, codeerInbraak(ibk), !ibk || !ibk.size);
   geheugen.n++;
   return uit;
 }
@@ -490,6 +500,14 @@ export function verzamelInstappers(world) {
     const id = voertuigId(f.v, 0); if (id == null) continue;
     uit.push({ id, stoel: f.stoel, uit: f.uit, deur: f.deur, fase: f.fase, p: f.p });
   }
+  // gasten die instappen of uitstappen (coopbestuur.js, world.instapGasten): ook hun deur gaat voor iedereen open en dicht (#1533)
+  const lijst = (world && world.instapGasten) || [];
+  for (let i = lijst.length - 1; i >= 0; i--) {
+    const f = gastKetenFase(lijst[i], (world && world.time) || 0);
+    if (!f) { lijst.splice(i, 1); continue; }
+    const id = voertuigId(f.v, 0); if (id == null || uit.length >= MAX_INSTAPPERS) continue;
+    uit.push({ id, stoel: f.stoel, uit: f.uit, deur: f.deur, fase: f.fase, p: f.p });
+  }
   return uit;
 }
 // De deuren die bij een instapper open horen te staan: id van het voertuig -> bitmasker (deurindex van doorsFor), zoals deurMasker.
@@ -618,7 +636,7 @@ export function maakMisc(bronnen, geheugen, now) {
 // Modules melden wat ze tijdelijk in de wereld zetten met registreerRekwisieten(naam, (bij) => [{ x, y, z, hoek, staat, klein, kleur, id, soort }]);
 // die modules zelf blijven zoals ze zijn. De host kiest per gast de MAX_REKWISIETEN dichtstbijzijnde binnen REKW_RADIUS van wie dan ook (de
 // foci van coopfoci.js zitten al in bij: de lichamen van alle spelers) en pakt ze in twee stukken van hoogstens 255 bytes.
-export const REKW_SOORTEN = ['laser', 'zekering', 'kluis', 'vlag', 'carbid', 'raket', 'wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan', 'taxibord', 'taxiklant']; // achteraan toevoegen: de index gaat over de draad (kraampje-gitaarkoffer: straatgebeurtenissen, streeteventlive.js; balenwagen-soeppan: de ritten van sidejob_rideworld.js, #1481; taxibord: taxibord.js, S4b; taxiklant: taxipassagier3d.js, #1535). Hooguit 32 soorten (5 bits).
+export const REKW_SOORTEN = ['laser', 'zekering', 'kluis', 'vlag', 'carbid', 'raket', 'wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan', 'taxibord', 'taxiklant', 'paaltje']; // achteraan toevoegen: de index gaat over de draad (kraampje-gitaarkoffer: straatgebeurtenissen, streeteventlive.js; balenwagen-soeppan: de ritten van sidejob_rideworld.js, #1481; taxibord: taxibord.js, S4b; taxiklant: taxipassagier3d.js, #1535). Hooguit 32 soorten (5 bits).
 export const MAX_REKWISIETEN = 40;
 export const REKW_RADIUS = 200;
 const REKW_KOP = 9, REKW_ITEM = 11, REKW_MAX_BYTES = 255;
@@ -950,6 +968,12 @@ export function standDressing(stand, nu) {
   const m = versStuk(stand, MISC_DRESSING, nu);
   if (!m) return null;
   return m.dressing !== undefined ? m.dressing : (m.dressing = leesDressing(m.data));
+}
+// De woningen waar ingebroken is (#1401): Map pandzaad -> toestand, of null zonder vers stukje (dan houdt de gast wat hij had)
+export function standInbraak(stand, nu) {
+  const m = versStuk(stand, MISC_INBRAAK, nu);
+  if (!m) return null;
+  return m.inbraak !== undefined ? m.inbraak : (m.inbraak = leesInbraak(m.data));
 }
 // Alle doelen voor kaart en minimap van een gast; zonder doelenbericht (oudere host) het ene doel uit de snapshot
 export function gastDoelen(world) {

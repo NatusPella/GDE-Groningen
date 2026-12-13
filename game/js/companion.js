@@ -497,7 +497,7 @@ export function moveFigure(f, dt, world) {
   if (!Number.isFinite(f.radius)) f.radius = RADIUS;
   // Staat hij al in het water (na een sprong van de gastheer of een plek naast de gracht)? Dan terug naar de laatste
   // droge plek in de buurt en niet verder het water in; is die er niet, dan blijft hij staan tot de band hem terugzet.
-  if (isInWater(map, f.x, f.y)) {
+  if (!f.zwemt && isInWater(map, f.x, f.y)) { // f.zwemt: een gast die zwemt en duikt (coopzwem.js) mag het water in
     const terug = Number.isFinite(f.droogX) && Number.isFinite(f.droogY) && !isInWater(map, f.droogX, f.droogY)
       && dist(f.x, f.y, f.droogX, f.droogY) <= FIGUUR_DROOG_TERUG_M;
     if (terug) { f.x = f.droogX; f.y = f.droogY; }
@@ -512,7 +512,7 @@ export function moveFigure(f, dt, world) {
     [nx, ny] = pushOutOfPeds(nx, ny, f.radius, world);
     [nx, ny] = resolveRailings(nx, ny, f.radius, map);
     [nx, ny] = resolveBuildingCollisions(nx, ny, f.radius, map, 0, true);
-    if (isInWater(map, nx, ny)) { // de kant op, niet erin: langs de waterkant schuiven
+    if (!f.zwemt && isInWater(map, nx, ny)) { // de kant op, niet erin: langs de waterkant schuiven
       if (!isInWater(map, nx, f.y)) ny = f.y;
       else if (!isInWater(map, f.x, ny)) nx = f.x;
       else { nx = f.x; ny = f.y; }

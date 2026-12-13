@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
 import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
@@ -14,6 +15,7 @@ import { MODS } from './cheatmods.js';
 import { gridItems } from './spatialgrid.js';
 import { terrainHoleRows } from './terraincache.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import './lightpatch.js'; // de nachtlichtenpool slaat uitgedoofde lichten over in elke shader (zie daar)
 
 const _camHits = [];
 const _camSphere = new THREE.Sphere();
@@ -102,7 +104,7 @@ import { roofTopNear } from './cameraroof.js';
 import { buildRailDecks, disposeStructureGeometries } from './roadstructures3d.js';
 import { snapShadowCenter, shadowPassSkipped } from './shadowsnap.js';
 import { buildPoliceHeliMesh3D, updatePoliceHeliMesh3D } from './police.js';
-import { updateSkyProps3D, buildBalloonWarmup } from './skyprops3d.js';
+import { updateSkyProps3D, buildBalloonWarmup } from './skyprops3d.js'; import { updateHorizon } from './horizon3d.js';
 import { WATER_Y, isInWater } from './util.js';
 import { buildingAt } from './tileplace.js';
 import { preloadLandmarkModels, onLandmarkModelLoaded } from './landmarkmodels.js';
@@ -113,7 +115,7 @@ import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
 import { dynamicScale, cpuLevel, currentPreset } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
-import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js';
+import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
 import { registerLodModel, lodSpec } from './lodregistry.js';
 import { adaptedShadowLevel } from './shadowlevel.js';
@@ -136,7 +138,7 @@ import { lifeTier } from './actorlife.js';
 import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js';
 import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper, modularUpper } from './modularpeople.js';
 import { walkingUpper } from './dailyrhythm.js';
-import { encodeUpper } from './animstate.js';
+import { encodeUpper, zetHandelingParams } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } from './staticbatch3d.js';
@@ -246,17 +248,6 @@ const waterNearDrawn = (map, x, y, r) => {
   return map.duplicateWater ? list.filter((w) => !map.duplicateWater.has(w)) : list;
 };
 
-// The night-light pool keeps a fixed number of point/spot lights in every lit
-// shader. A light that is dark (daytime) or out of range contributes exactly
-// zero, so its BRDF evaluation is skipped per fragment instead of summed.
-(() => {
-  const call = '\t\tRE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
-  const parts = THREE.ShaderChunk.lights_fragment_begin.split(call);
-  if (parts.length !== 4) return; // point, spot, directional
-  THREE.ShaderChunk.lights_fragment_begin = parts[0] + '\t\tif ( directLight.visible )\n' + call
-    + parts[1] + '\t\tif ( directLight.visible )\n' + call + parts[2] + call + parts[3];
-})();
-
 const LEVEL_HEIGHT = 3.1;
 let DRAW_DIST = DETAIL_BASE; // the high-detail radius (viewdist.js detailDistanceFor)
 // Canals/Diepenring sit visibly below street level (a real quay is a step
@@ -337,11 +328,8 @@ let lookBackWas = false;
 const _fpLook = { x: 0, y: 0, z: 0 };
 
 const buildingMeshes = new Map();
-// Buildings are only ever built once and cached above - if a landmark's real
-// model finishes loading (async) after its building already got its
-// procedural-fallback mesh cached, drop that cache entry so the next
-// syncBuildings() call rebuilds it with the real model instead of leaving
-// it procedural for the rest of the session.
+// Buildings are built once and cached above: if a landmark's real model loads (async) after its procedural fallback was cached,
+// drop that entry so the next syncBuildings() rebuilds it with the real model.
 onLandmarkModelLoaded((name) => {
   for (const [b, mesh] of buildingMeshes) {
     if (b.name !== name) continue;
@@ -587,7 +575,7 @@ function camRaycastObject(o, rc) {
 function swimFloorAt(map, x, z, w) {
   const clearance = waterClearance(map, x, z, 4);
   const ground = map.groundHeightAt ? map.groundHeightAt(x, z, 1.5) : 0;
-  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6 });
+  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6, dive: player.diveDepth || 0 });
 }
 function camNearestHit(targets) {
   _camHits.length = 0;
@@ -894,10 +882,8 @@ function buildPersonActor(shirt, skin, appearance) {
   return enableShadows(mesh, false);
 }
 
-// three.js destroys a shader program as soon as its last material is
-// disposed, so every despawned actor type (and the PMREM re-bake's temporary
-// material) would recompile - a sync stall - the next time it appears. An
-// extra reference per program keeps each compiled variant for the session.
+// three.js destroys a shader program when its last material is disposed, so every despawned actor type would recompile (a sync stall)
+// on its next appearance. An extra reference per program keeps each compiled variant for the session.
 function pinShaderPrograms(r) {
   const programs = r.info.programs;
   const push = programs.push;
@@ -970,12 +956,8 @@ export function init3D(map) {
   scene.userData.sky = { uniforms: skyUniforms };
   scene.userData.lightBase = lightBase;
 
-  // near=0.5 on the ground (not something tiny like 0.15) keeps depth-buffer precision
-  // usable out at DRAW_DIST - too-small a near plane collapses the ground
-  // vs. road/water/green y-offsets into the same depth bucket at range,
-  // which read as "roads just don't render" (ground always won the z-test)
-  // fov is de VERTICALE kijkhoek (three.js): op een breed scherm blijft die
-  // gelijk, de horizontale volgt uit de verhouding (#463)
+  // near=0.5 (not 0.15) keeps depth precision out at DRAW_DIST: a tiny near plane collapses ground/road/water y-offsets into one depth bucket
+  // fov is de VERTICALE kijkhoek (three.js): op een breed scherm blijft die gelijk (#463)
   cam = new THREE.PerspectiveCamera(cameraVerticalFov(getSettings().fov), cameraAspect(innerWidth, innerHeight), NEAR_MIN, DRAW_DIST * 1.4);
   setFxCamera(cam);
   // de route-ribbon (scene3d/routeribbon3d.js) krijgt scene en camera via een
@@ -1356,28 +1338,6 @@ let waterMaterial = null;
 // Water polygons in the scene that do not wear the shared material (#181): {total, shared, stray}
 export function auditWater() { return auditWaterMeshes(scene, waterMaterial); }
 // the shore meshes of the water in the scene, for the shore batcher (item { mesh, bounds } -> mesh)
-const shoreItems = new Map();
-const shoreOfPoly = new Map();
-function registerShoreItems(poly, shore) {
-  if (shoreOfPoly.has(poly)) return;
-  const items = [];
-  for (const m of shore.children) {
-    if (m.userData.noBatch || !m.geometry.attributes.position) continue;
-    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-    const bb = m.geometry.boundingBox;
-    const it = { mesh: m, bounds: [bb.min.x, bb.min.z, bb.max.x, bb.max.z] };
-    // the item's holder stays visible while its mesh is merged (the batcher hides the mesh itself)
-    shoreItems.set(it, { mesh: m, parent: shore, visible: true, userData: {} });
-    items.push(it);
-  }
-  shoreOfPoly.set(poly, items);
-}
-function dropShoreItems(poly) {
-  const items = shoreOfPoly.get(poly);
-  if (!items) return;
-  for (const it of items) shoreItems.delete(it);
-  shoreOfPoly.delete(poly);
-}
 function buildWaterMesh(poly, y, map) {
   if (!poly._geoWater) poly._geoWater = buildWaterGeometry(poly, getWaterIndex(map, poly), null);
   const group = new THREE.Group();
@@ -3018,7 +2978,7 @@ export function update3D(dt, world) {
   // vraagt in die volgorde; de worker krijgt per frame een nieuwe beurt
   noteStreamFocus(focus.x, focus.y, dt);
   noteStreamView(streamAhead, -cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10], pace.viewBias); // waar de camera naar kijkt gaat voor (lodpace.js)
-  focusSpeed = streamAhead.speed;
+  focusSpeed = streamAhead.speed; setLodViewSpeed(focusSpeed); // #1423: de LOD-wissel schuift bij snelheid naar buiten
   geoFrame();
   initBlobPool();
   // #804: met PERF_BUILD_MARKS splitst de hitchprobe het bouwwerk in fasen
@@ -3329,7 +3289,7 @@ export function update3D(dt, world) {
   }
 
   probe.mark('3d:props+wildlife');
-  updateSkyProps3D(world, scene, animDt);
+  updateSkyProps3D(world, scene, animDt); updateHorizon(scene, cam, viewDist >= 350 && !perfOff('horizon')); // #1320
 
   // de camera van dít beeld eerst: de marker meet zijn afstand (en dus zijn kolom,
   // worldmarker3d.js) aan de hand van deze stand, dus een frame oude stand geeft een
@@ -3512,13 +3472,14 @@ export function update3D(dt, world) {
       playerMesh.rotation.x = 0;
       playerMesh.rotation.z = player.swimTilt || 0;
       playerMesh.position.set(player.x, (player.gz || 0) + (player.z || 0) - (player.wade || 0), player.y);
-      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
+      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water, player.diveDepth || 0); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
       playerMesh.rotation.y = -player.angle;
       playerMesh.scale.y = 1;
       playerMesh.userData.crouch = !!player.crouching;
       if (playerMesh.userData.qRig) { // de parameters van de state-machine (ADR 0051): water, in de lucht, op de bank
         const qp = playerMesh.userData.qPlayerP || (playerMesh.userData.qPlayerP = {});
         qp.water = !!player.swimming; qp.grounded = !(player.z > 0.25) && !player.vault; qp.vy = player.vz || 0; qp.jump = player.z > 0.05 && player.vz > 0; qp.seated = player.sofaSeat != null; qp.climbing = player.water === 'climb';
+        zetHandelingParams(qp, player.crouching, world.input.isDown('e') || world.input.isDown('f'), world.time, world.paused);   // bukken en E/F (#1310)
         playerMesh.userData.qParams = qp;
       }
       playerMesh.userData.air = player.vault ? player.airPose || 0 : !player.perch && !player.swimming && player.z > 0.25 ? 0.45 : 0;
@@ -3659,7 +3620,7 @@ export function update3D(dt, world) {
   const walkBaseH = camVeh ? camVeh.z || 0 : (player.gz || 0) + Math.max(0, player.z || 0);
   // een zwemmer volgt op de waterspiegel (swimcam.js), niet op straathoogte; te voet is baseH gelijk aan walkBaseH
   const swimMode = camVeh || !player.swimming ? 'walk' : player.water === 'climb' ? 'climb' : player.water === 'fall' ? 'fall' : 'swim';
-  stepSwimCam(swimCam, { mode: swimMode, surface: swimMode === 'walk' && swimCam.w === 0 ? 0 : waterSurfaceAt(world.map, player.x, player.y), feet: (player.gz || 0) + (player.z || 0), walkBase: walkBaseH }, dt);
+  stepSwimCam(swimCam, { mode: swimMode, surface: swimMode === 'walk' && swimCam.w === 0 ? 0 : waterSurfaceAt(world.map, player.x, player.y), feet: (player.gz || 0) + (player.z || 0), walkBase: walkBaseH, dive: player.diveDepth || 0 }, dt);
   const baseH = swimCam.h;
   const swimW = swimCam.w;
   if (world.camYaw == null) world.camYaw = targetAngle;
@@ -3723,7 +3684,7 @@ export function update3D(dt, world) {
     const radius = zitCam.radius;
     const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam + zitCam.lift, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
-    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW), radius });
+    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW, player.diveDepth || 0), radius });
     let desiredX = pose.x;
     let desiredZ = pose.z;
     let desiredY = pose.y;

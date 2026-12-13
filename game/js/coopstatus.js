@@ -102,11 +102,11 @@ const BIJBAAN = {
 const ACTIVITEIT = {
   discgolf: WERKT, pitchputt: WERKT, penalty: WERKT, voetbal: WERKT, kartbaan: WERKT, klimtoren: WERKT, hengelen: WERKT, pannenkoek: WERKT, carillon: WERKT, boeren: WERKT, regatta: WERKT, bruggenrace: WERKT, ringrace: WERKT,
   dijkrace: WERKT, // de straatrace van M14 (De dijk): iedereen dezelfde auto, één gezamenlijke start (#443)
-  vluchtdienst: WERKT, // #1563: elke speler vliegt zijn eigen rondvlucht in zijn Kist (G, coopdienst.js); de dienst en het loon zijn die van hem
-  vaardienst: WERKT, // #1563: elke speler vaart zijn eigen Kadedienst in een rondvaartboot (G, coopdienst.js)
+  vluchtdienst: WERKT, // #1568: elke speler doet zijn eigen vlucht in een eigen toestel; wie het spel opende rekent per speler, uitslag en beloning in de eigen save
+  vaardienst: DEELS, // #1568: een gast vaart zijn eigen kadedienst in een vrije rondvaartboot bij de haven (G); alleen de klaarliggende dienstboot verschijnt nog bij de speler zelf
   safehuis: DEELS, thuis: DEELS, geheimen: DEELS, wandeling: DEELS, snackketen: DEELS, evenementen: DEELS,
   pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
-  voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
+  voetbaltraining: WERKT, // de trainingsoefening (#1109) is lokaal per speler; een gast doet dezelfde oefening in zijn eigen spel (GAST_ACTIVITEITEN)
   telefoon: WERKT, // S3 (#1474): telefoon, meldingen en Kiekdoar lopen lokaal in de gastlus (#1473); S15: de nieuwsticker ook (updateNieuws, eigen rij per speler)
   // F3q (#1460): de radio. Zenderkaart en wissel zijn lokaal; in een gedeeld voertuig kiest de bestuurder en gaat zijn keuze 1,6 s na de
   // laatste tik over het net (radiogroup.js), de meerijder hoort die zender en ziet de kaart met "de bestuurder kiest" (zijn N wisselt niet).
@@ -115,25 +115,23 @@ const ACTIVITEIT = {
   wrakduik: WERKT, // G17 (#1460): iedereen lokaal: een gast duikt op zijn eigen scherm (coopgastlokaal.js), de vondst gaat in zijn eigen album
   // G17 (#1460): blijft nee met reden (COOP-GAST, Open activiteiten): een rit met een eigen voertuig per speler vraagt dat een gast zelf
   // een voertuig bestuurt met eigen physics; dat kan hij nog niet (hij draait updateGameplay niet). Doel: een wedstrijd via multiplayerwedstrijd.js.
-  hogelandrit: NEE,
+  hogelandrit: WERKT, // #1568: elke speler rijdt zijn eigen rit in zijn eigen auto; de gastheer houdt de klok per speler, record en prijs in de eigen save
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
-  // G17 (#1460): drift en waterski blijven nee met reden: ze zetten een eigen voertuig met physics (driftauto, de trekkende boot) in de wereld
-  // van wie het spel opende, en een gast bestuurt nog geen eigen voertuig (COOP-GAST). De kermis (botsauto's) werkt sinds #1581: een live wedstrijd
-  // (botsautowedstrijd.js), iedereen start hem zelf, met een eigen auto en eigen punten en prijs per speler.
-  kermis: WERKT, drift: NEE, skatepark: WERKT, waterski: NEE,
+  // G17 (#1460): drift en waterski werken sinds #1568 (drift per speler in een eigen auto, driftzone.js; waterski een eigen run op het eigen scherm, GAST_ACTIVITEITEN, lichaam lokaal);
+  // de kermis (botsauto's) werkt sinds #1581: een live wedstrijd (botsautowedstrijd.js), iedereen start hem zelf, met een eigen auto en eigen punten en prijs per speler.
+  kermis: WERKT, drift: WERKT, skatepark: WERKT, waterski: WERKT,
   // G11 (11-12): iedereen lokaal (GAST_ACTIVITEITEN, LICHAAM_LOKAAL): zwemmen en het reuzenrad op je eigen scherm, je eigen records en je eigen €2
   zwembad: WERKT, hoogvlieger: WERKT,
   // G11: de lessen vliegen een eigen toestel (Vehicle) in de wereld van wie het spel opende; een gast heeft geen eigen vlieg-physics (hij draait
   // updateGameplay niet). Blijft passagier (TOELICHTING); het doel 'een eigen toestel per speler' staat in COOP-GAST.
-  vliegschool: NEE,
+  vliegschool: WERKT, // #1568: elke speler volgt de lessen: een gast kiest in zijn eigen menu, de gastheer zet een eigen lesvliegtuig voor hem neer en rekent per speler (vliegschool.js gastSessies); medaille, record en geld zijn van de gast
 };
 
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
 const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
-  // G17 (#1460): racers, kermis en heli blijven nee met reden (COOP-GAST, Open activiteiten): ze vragen een eigen voertuig per speler.
-  // De duels van Jelle (fierljep, koe, skûtsje) werken sinds golf2 p22b (#1583, #1585): de hub van postgame.js draait bij elke speler zelf,
-  // met een eigen voertuig en physics op zijn eigen scherm (coopduel.js); de anderen zien hem bezig (coopbezig.js).
+  // G17 (#1460): de duels van Jelle (fierljep, koe, skûtsje) werken sinds golf2 p22b (#1583, #1585): de hub van postgame.js draait bij elke speler zelf,
+  // met een eigen voertuig en physics op zijn eigen scherm (coopduel.js); de anderen zien hem bezig (coopbezig.js). De heli werkt sinds #1586 (heliringwedstrijd.js).
   racers: WERKT, pg_bruggenrace: WERKT, carbid: WERKT, kermis: WERKT, pg_fierljep: WERKT, pg_foodtruck: DEELS, pg_koe: WERKT, pg_skutsje: WERKT, // #675: de Fjord is lokaal (eigen wagen/omzet)
   heli: WERKT,
   // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
@@ -151,8 +149,8 @@ const VOERTUIG = {
   // Medeboer bij de kudde werkt ook: E (voeren, melken) voor iedereen, de ervaring naar wie de klus deed, de bonus naar de boer.
   // heli: een vrije helikopter of een vliegtuig bestuurt een gast sinds #525 zelf (vehicleregister.js bestuur 'gast').
   trekker: WERKT, trein: DEELS, heli: WERKT,
-  // G19 (#1460): de ballon. Een gast stapt in als passagier in de mand van wie het spel opende (multiplayerballon.js); #1565: de brander is van iedereen in de mand (Spatie omhoog, Shift omlaag).
-  ballon: WERKT,
+  // G19 (#1460): de ballon. Een gast stapt in als passagier in de mand van wie het spel opende (multiplayerballon.js); de brander blijft bij de opener.
+  ballon: DEELS,
 };
 
 // Alleen beeld, lokaal per speler en zonder netwerkbericht; daarom geen status hier (wel een regel in docs/COOP-GAST.md):
@@ -166,10 +164,10 @@ export const REGISTER = {
 // zijn voor wie het spel opende, maar in het lesvliegtuig of de leshelikopter mag een gast als passagier mee.
 // De sleutel is `soort/id`; zonder toelichting blijft het bij de gewone tekst.
 export const TOELICHTING = {
-  'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
+  'activiteit/vaardienst': 'Elke speler kan de Kadedienst varen in een rondvaartboot bij de haven (G); de klaarliggende dienstboot verschijnt alleen bij wie het spel opende.',
   'voertuig/politie': 'Je eigen politieauto bestuur je zelf (ook bij de ander in de sessie); in een dienstwagen van de politie rijd je mee, zelf besturen niet.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
-  'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedien je samen (Spatie omhoog, Shift omlaag).',
+  'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
   'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
   'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
@@ -182,6 +180,7 @@ export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHT
 // volgende sessie wat er nog moet gebeuren.
 export const DEELS_ROUTES = ['lokaal', 'wedstrijd', 'host-only'];
 export const DEELS_KEUZE = {
+  vaardienst: { route: 'lokaal', rol: 'eigen dienst', reden: 'Iedere speler vaart zijn eigen dienst in een rondvaartboot bij de haven; alleen de klaarliggende dienstboot verschijnt bij de speler van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen dienst per speler met een eigen boot en bord, zoals hengelen.' },
   // #1561: de deur is voor elke speler: kopen met je eigen geld, kleren, slapen en onderduiken (via de stemming van de groep) op je eigen scherm,
   // met je eigen sleutel uit je eigen profiel. De kamer erachter en de garage blijven voor een gast uit: voertuigen laten brengen zet ze in de wereld van een ander.
   safehuis: { route: 'lokaal', rol: 'eigen sleutel', reden: 'De deur van een veilig huis gebruikt elke speler op zijn eigen scherm met zijn eigen sleutel: kopen, kleren, slapen en onderduiken (de klok na akkoord van de groep). De kamer erachter loopt een gast op zijn eigen scherm en de garage laat zijn eigen voertuigen bij hem neerzetten (bezorg-route). Op bezoek bij het huis van een medespeler kan als die bezoek toestaat (E bij zijn deur; zijn bed, kast en garage blijven van hem).', kandidaat: 'lokaal', nodig: 'Niets meer: kamer, garage en bezoek werken per speler (coophuizen.js)' },
@@ -192,7 +191,6 @@ export const DEELS_KEUZE = {
   wandeling: { route: 'host-only', rol: 'wandelaar', reden: 'De wandeling zet je lichaam en de camera in de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen wandeling op het eigen scherm, zoals hengelen.' },
   snackketen: { route: 'host-only', rol: 'klant', reden: 'De snackketen draait op de voorraad en de keten van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen ketenstand per speler in de eigen opslag.' },
   evenementen: { route: 'host-only', rol: 'bezoeker', reden: 'De evenementen hangen aan de kalender en de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Per speler bijhouden welke evenementen hij meemaakte.' },
-  voetbaltraining: { route: 'lokaal', rol: 'eigen speler', reden: 'De oefening is van jouw eigen carrière en spel; een gast traint in zijn eigen spel, nu zonder oefening (snelle training).', kandidaat: 'lokaal', nodig: 'De oefening zelf voor een gast, zonder zijn lichaam bij wie het spel opende vast te zetten (#1109).' },
   // #675: de snackwagen is van de speler, niet van de wereld. Een gast opent zijn eigen wagen in
   // zijn eigen spel; de dagomzet en de upgrades horen bij zijn eigen save, dus er is geen gedeelde pot.
   fjord: { route: 'lokaal', rol: 'eigen wagen', reden: 'De snackwagen en zijn dagomzet zijn van jouw eigen opgeslagen spel; een gast opent zijn eigen wagen in zijn eigen spel.', kandidaat: 'lokaal', nodig: 'Een eigen Fjord per speler in de eigen opslag.' },

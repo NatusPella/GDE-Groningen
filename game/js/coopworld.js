@@ -143,10 +143,10 @@ export function verzamelEntiteiten(world, bij, { radius = RADIUS, max = MAX_ENTI
 }
 
 // ----------------------------------------------------------- staat en uiterlijk van een voertuig (#428)
-export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
+export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine', 'pickup']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
 export const BOOT_SOORTEN = Object.keys(BOAT_KINDS); // idem: de volgorde in boattypes.js is de code
 const UV = { police: 1, bus: 2, bike: 4, scooter: 8, boat: 16, heli: 32, plane: 64, ambulance: 128, taxi: 256, hero: 512, fat: 1024, moped: 2048, rusty: 4096, electric: 8192, tokkie: 16384, tank: 32768 };
-const MOTOR_VARIANTEN = ['', 'sport', 'naked', 'old'];
+const MOTOR_VARIANTEN = ['', 'sport', 'naked', 'old', 'enduro', 'toer']; // alleen aan het eind aanvullen: de index gaat over het net (#1420)
 const hexGetal = (c, terug) => {
   if (typeof c === 'number' && Number.isFinite(c)) return c & 0xffffff;
   if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) return parseInt(c.slice(1), 16);

@@ -25,9 +25,11 @@ export const MOOD_IDS = Object.freeze(['wad', 'lauwers', 'veen']);
 // horizon (the veil over the Lauwersmeer), golden how much stronger the tint is with a low sun (the listed tint is
 // the low-sun one; at noon it is 1 / (1 + golden) of that).
 export const MOOD_LOOK = Object.freeze({
-  wad: Object.freeze({ tint: [0.92, 1.0, 1.1], haze: 0.12, glow: 1.3, lowSun: 0, golden: 0.4 }),
-  lauwers: Object.freeze({ tint: [0.93, 1.06, 1.0], haze: 0.08, glow: 1.15, lowSun: 0.08, golden: 0.4 }),
-  veen: Object.freeze({ tint: [1.1, 1.0, 0.86], haze: 0.06, glow: 1.1, lowSun: 0, golden: 0.7 }),
+  // #1291 (hertest 3, 24-11: de drie streken zagen er bij 21.00 bijna hetzelfde uit): sterkere tinten (tot 15 %) en een eigen
+  // kleur voor de zonsondergangsgloed (glowTint): koel zilverviolet aan het wad, zachtgoud boven het meer, diep amber in het veen.
+  wad: Object.freeze({ tint: [0.86, 0.99, 1.15], haze: 0.14, glow: 1.35, lowSun: 0, golden: 0.4, glowTint: [0.82, 0.9, 1.25] }),
+  lauwers: Object.freeze({ tint: [0.88, 1.08, 1.0], haze: 0.09, glow: 1.2, lowSun: 0.08, golden: 0.4, glowTint: [0.95, 1.12, 0.78] }),
+  veen: Object.freeze({ tint: [1.15, 1.0, 0.85], haze: 0.06, glow: 1.15, lowSun: 0, golden: 0.7, glowTint: [1.12, 0.92, 0.55] }),
 });
 export const MOOD_HAZE_MAX = 0.22; // the fog never shortens more than this, however the zones stack
 export const MOOD_EASE_S = 5;      // seconds the weights take to follow a jump in position
@@ -62,9 +64,12 @@ const _w = {};
 //   tint  multiplier per channel for the fog and horizon colour (1,1,1 = unchanged)
 //   haze  0..MOOD_HAZE_MAX, the share the fog distance shortens
 //   glow  multiplier for the sunrise and sunset glow at the horizon
+//   glowTint  multiplier per channel for the colour of that glow (the sunset is cool over the sea, amber over the peat)
 export function areaMoodLook(weights, elevation = 30, out = {}) {
   const tint = out.tint || (out.tint = [1, 1, 1]);
   tint[0] = 1; tint[1] = 1; tint[2] = 1;
+  const gt = out.glowTint || (out.glowTint = [1, 1, 1]);
+  gt[0] = 1; gt[1] = 1; gt[2] = 1;
   let haze = 0, glow = 1;
   const e = Number.isFinite(elevation) ? elevation : 30;
   const low = smooth(25, 4, Math.abs(e));      // 1 with the sun near the horizon, 0 high in the sky or deep at night
@@ -77,6 +82,7 @@ export function areaMoodLook(weights, elevation = 30, out = {}) {
     for (let i = 0; i < 3; i++) tint[i] += (L.tint[i] - 1) * k;
     haze += w * (L.haze + L.lowSun * low);
     glow += (L.glow - 1) * w;
+    for (let i = 0; i < 3; i++) gt[i] += (L.glowTint[i] - 1) * w;
   }
   out.haze = Math.min(MOOD_HAZE_MAX, haze);
   out.glow = glow;

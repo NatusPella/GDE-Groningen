@@ -555,7 +555,7 @@ export function tryGarageInteract(w) {
   const input = w.input;
   if (input && !isShopOpen() && !isCinematicActive() && (input.wasPressed('e') || input.wasPressed('f'))) {
     const lk = loketAt(w);
-    if (lk && w.coopRole !== 'client') {
+    if (lk) {
       input.consume('e'); input.consume('f');
       openShopFromInterior(w, loketShop(lk));
       return true;

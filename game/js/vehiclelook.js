@@ -101,6 +101,12 @@ export const OPTIONS = {
     O('side', 'Zij-uitlaat', 50, 'Onder de drempel, naast het portier'),
     O('stack', 'Schoorsteenpijpen', 55, 'Twee pijpen omhoog achter het dak'),
   ],
+  // #1420: een aanhanger achter de auto: een open kar of een caravan (alleen beeld, hij zit vast aan de achterkant)
+  tow: [
+    O('none', 'Geen aanhanger', 0),
+    O('kar', 'Open aanhanger', 70, 'Een kar met lage randen voor de tuin en de verhuizing'),
+    O('caravan', 'Caravan', 120, 'Voor de camping bij het Lauwersmeer'),
+  ],
   hanger: [
     O('none', 'Geen hanger', 0),
     O('dice', 'Dobbelsteen', 8, 'Aan de spiegel'),
@@ -148,9 +154,11 @@ export const COLOR_PRICE = { color2: 18, rimColor: 20, lampColor: 15, glow: 55 }
 
 // Velden in codevolgorde. Voeg alleen achteraan toe en bump LOOK_VERSION bij een andere betekenis.
 const ENUMS = ['finish', 'stripe', 'decal', 'rimStyle', 'rimSize', 'tire', 'spoiler', 'kit', 'diffuser', 'roof', 'lamps', 'tint', 'exhaust', 'hanger', 'awning', 'display', 'beacon', 'air', 'snackName'];
+// Velden die ná de kleuren in de code staan (#1420): zo blijft elke bewaarde buildcode van voor deze velden zijn oude betekenis houden
+const TAIL_ENUMS = ['tow'];
 const COLORS = ['color2', 'rimColor', 'lampColor', 'glow'];
-export const ENUM_FIELDS = ENUMS;
-export const LOOK_FIELDS = [...ENUMS, ...COLORS, 'plate'];
+export const ENUM_FIELDS = ENUMS; // de velden vóór de kleuren in de code
+export const LOOK_FIELDS = [...ENUMS, ...TAIL_ENUMS, ...COLORS, 'plate'];
 
 const idsOf = (f) => OPTIONS[f].map((o) => o.id);
 export const optionOf = (field, id) => (OPTIONS[field] || []).find((o) => o.id === id) || null;
@@ -163,7 +171,7 @@ export const CATEGORIES = [
   { id: 'velgen', label: 'Velgen en banden', fields: ['rimStyle', 'rimColor', 'rimSize', 'tire'] },
   { id: 'carrosserie', label: 'Carrosserie', fields: ['spoiler', 'kit', 'diffuser', 'roof', 'exhaust'] },
   { id: 'licht', label: 'Licht en ruiten', fields: ['lamps', 'lampColor', 'glow', 'tint'] },
-  { id: 'details', label: 'Details', fields: ['plate', 'hanger'] },
+  { id: 'details', label: 'Details', fields: ['plate', 'hanger', 'tow'] },
   { id: 'snack', label: 'Snackwagen', fields: ['awning', 'display', 'beacon', 'air', 'snackName'] },
 ];
 
@@ -171,7 +179,7 @@ export const FIELD_LABELS = {
   finish: 'Afwerking', color2: 'Tweede kleur', stripe: 'Strepen', decal: 'Sticker', rimStyle: 'Velgstijl', rimColor: 'Velgkleur',
   rimSize: 'Velgmaat', tire: 'Banden', spoiler: 'Spoiler', kit: 'Bodykit', diffuser: 'Diffuser', roof: 'Dak', lamps: 'Koplampen',
   lampColor: 'Lampkleur', glow: 'Underglow', tint: 'Raamfolie', exhaust: 'Uitlaat', hanger: 'Hanger', plate: 'Nummerbord',
-  awning: 'Luifel', display: 'Uitstalling', beacon: 'Bakkenlicht', air: 'Lucht', snackName: 'Belettering',
+  awning: 'Luifel', display: 'Uitstalling', beacon: 'Bakkenlicht', air: 'Lucht', snackName: 'Belettering', tow: 'Aanhanger',
 };
 
 // De soorten voertuig die je kunt pimpen en wat erop kan. 'boot' is alleen cosmetisch, een NPC-bus kan niet.
@@ -250,7 +258,7 @@ export function sanitizeLook(look, kind = 'auto') {
   const out = {};
   if (!look || typeof look !== 'object') return out;
   const allowed = new Set(fieldsFor(kind));
-  for (const f of ENUMS) {
+  for (const f of [...ENUMS, ...TAIL_ENUMS]) {
     const id = look[f];
     if (!allowed.has(f) || typeof id !== 'string' && typeof id !== 'number') continue;
     const o = optionOf(f, String(id));
@@ -317,6 +325,7 @@ export function lookCode(look, kind = 'auto') {
   let s = CODE_PREFIX;
   for (const f of ENUMS) s += Math.max(0, idsOf(f).indexOf(l[f] ?? defaultOf(f))).toString(36);
   for (const f of COLORS) s += l[f] ? l[f].slice(1) : '-';
+  for (const f of TAIL_ENUMS) s += Math.max(0, idsOf(f).indexOf(l[f] ?? defaultOf(f))).toString(36);
   if (l.plate) s += '~' + l.plate.replace(/ /g, '_');
   return s;
 }
@@ -336,6 +345,11 @@ export function parseLook(code, kind = 'auto') {
     const c = cleanColor('#' + code.slice(i, i + 6));
     if (!c) return null;
     out[f] = c; i += 6;
+  }
+  for (const f of TAIL_ENUMS) { // ontbreekt bij een oude code: dan blijft het de standaard
+    const idx = /[0-9a-z]/.test(code[i] || '') ? parseInt(code[i++], 36) : NaN;
+    const list = idsOf(f);
+    if (Number.isFinite(idx) && idx > 0 && idx < list.length) out[f] = list[idx];
   }
   if (code[i] === '~') out.plate = code.slice(i + 1).replace(/_/g, ' ');
   return sanitizeLook(out, kind);
@@ -412,7 +426,7 @@ export function withField(look, field, value, kind = 'auto') {
   if (value != null && value !== defaultOf0(field) && clean[field] === undefined) return null; // onzinwaarde
   return clean;
 }
-function defaultOf0(field) { return ENUMS.includes(field) ? defaultOf(field) : null; }
+function defaultOf0(field) { return [...ENUMS, ...TAIL_ENUMS].includes(field) ? defaultOf(field) : null; }
 
 // Hoeveel velden van de look staan op "iets anders dan standaard" (voor 'Hele show' en de HUD).
 export const lookDepth = (look) => Object.keys(look || {}).length;

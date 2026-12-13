@@ -47,8 +47,9 @@ function launchExercise(w, focus) {
   const p = hoofdspeler(w);
   if (!C.hasCareer(c) || !drill) return false;
   if (!O.canTrain(c, c.day - c.seasonStart)) { if (w.addMessage) w.addMessage(c.injury ? c.injury.text : 'Vandaag al getraind of gespeeld', 3); return false; }
-  if (w.coopRole === 'client' || p.inVehicle || p.swimming) { V.trainNow(w, focus, 0.8); return true; }   // een gast traint lokaal zonder oefening
-  const veld = trainingField(c);
+  if (p.inVehicle || p.swimming) { V.trainNow(w, focus, 0.8); return true; }   // in een voertuig of in het water kan de oefening niet: snel trainen
+  // een gast doet dezelfde oefening als wie het spel opende (gelijkwaardig, geen hostrecht): hij blijft alleen waar hij staat, want zijn lichaam gaat niet door een teleport van het veld
+  const veld = w.coopRole === 'client' ? null : trainingField(c);
   if (veld) { p.x = veld.x; p.y = veld.y; p.vx = p.vy = 0; }
   const heading = veld ? veld.heading : (Number.isFinite(p.angle) ? p.angle : 0) - Math.PI / 2;
   const grond = veld ? groundAt(w, veld.x, veld.y) : null;

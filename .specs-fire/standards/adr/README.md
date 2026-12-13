@@ -115,4 +115,6 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0064](0064-savegames-in-indexeddb.md) | Bewaarde savegames in IndexedDB, de lopende savegame in localStorage | voorgesteld |
 | [0065](0065-fietser-omver-met-letsel-naar-snelheid.md) | Een fietser omver duwen of slaan: ragdoll met letsel naar snelheid | besloten |
 | [0067](0067-live-ov-leesopvraag-constitutie-4.md) | Live treinen en bussen: een openbare leesopvraag, met uitzetter en terugval (constitutie 4) | besloten |
+| [0068](0068-inbreken-geweld-tegen-wakkere-bewoner.md) | Inbreken in woningen: getoond geweld tegen een wakkere bewoner | besloten |
 | [0069](0069-geen-hostrechten.md) | Geen hostrechten: kicken is een stemming van de anderen, uitvoering is geen recht | besloten |
+| [0070](0070-bag-gebruiksdoel-en-bouwjaar-bepalen-type-en-stijl.md) | BAG-gebruiksdoel en bouwjaar bepalen het soort en de stijl van een gebouw | besloten |

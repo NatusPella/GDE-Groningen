@@ -1,0 +1,120 @@
+{
+  "bron": "#1043 (restpunt 32 van #985): de radiopoelen van Radio Proat zijn te klein",
+  "status": "voorstel voor een latere TTS-ronde: deze regels zijn nog niet ingesproken en staan nog niet in de game",
+  "werkwijze": "Bij de opnameronde: de regels in de genoemde poel zetten (game/js/funlines.js of flavourlines.js), de opnames maken (scripts/voicelines_collect.mjs pakt ze op) en node scripts/voice_coverage.mjs --quiet draaien. Zolang een regel geen stem heeft, hoort hij niet in de poel: voice_coverage eist een stem per regel.",
+  "ondertussen": "Zonder nieuwe opnames komt de aankondiging met één regel (verkeer, koeien, Rikus) nog maar om de andere keer (radiopraat.js kiesAankondiging).",
+  "richtlijn": "Kort (hoogstens 14 woorden), droog, Nederlands, altijd zomer, geen echte merken of personen, 'Grunn' nooit 'de Grunn'.",
+  "pools": [
+    {
+      "id": "traffic",
+      "poel": "RADIO_GRUNN.traffic",
+      "bestand": "game/js/funlines.js",
+      "spreker": "Geesje (Radio Proat)",
+      "nu": 1,
+      "doel": 4,
+      "nieuw": [
+        "Even het verkeer, voor wie nog ergens heen moet.",
+        "Het verkeer. Kijk uit, Stad is weer eens bezig.",
+        "En dan het verkeer. Kort samengevat: druk."
+      ]
+    },
+    {
+      "id": "cows",
+      "poel": "RADIO_GRUNN.cows",
+      "bestand": "game/js/funlines.js",
+      "spreker": "Geesje (Radio Proat)",
+      "nu": 1,
+      "doel": 4,
+      "nieuw": [
+        "Dan de koeien. Zij weten er alles van.",
+        "En de koeien hebben weer iets te zeggen.",
+        "Terug naar het platteland, waar de koeien meekijken."
+      ]
+    },
+    {
+      "id": "rikus",
+      "poel": "RADIO_GRUNN.rikus",
+      "bestand": "game/js/funlines.js",
+      "spreker": "Geesje (Radio Proat)",
+      "nu": 1,
+      "doel": 4,
+      "nieuw": [
+        "Hier is Rikus van Nachtstreek, met weer een groet uit de nacht.",
+        "Rikus van Nachtstreek stuurt ons wat de nacht hem gaf.",
+        "Dit komt van Rikus, die de dag nooit helemaal vertrouwt."
+      ]
+    },
+    {
+      "id": "news",
+      "poel": "RADIO_GRUNN.news",
+      "bestand": "game/js/funlines.js",
+      "spreker": "Geesje (Radio Proat)",
+      "nu": 2,
+      "doel": 4,
+      "nieuw": [
+        "Het nieuws. Kiekdoar was er weer als eerste.",
+        "Hier is het nieuws, voor zover het nieuws is."
+      ]
+    },
+    {
+      "id": "ident",
+      "poel": "RADIO_GRUNN.ident",
+      "bestand": "game/js/funlines.js",
+      "spreker": "Geesje (Radio Proat)",
+      "nu": 3,
+      "doel": 5,
+      "nieuw": [
+        "Radio Proat. Zomer in Stad, en wij draaien gewoon door.",
+        "Je luistert naar Radio Proat. Praten kunnen wij."
+      ]
+    },
+    {
+      "id": "weatherSun",
+      "poel": "RADIO_GRUNN.weatherSun",
+      "bestand": "game/js/funlines.js",
+      "spreker": "Geesje (Radio Proat)",
+      "nu": 1,
+      "doel": 3,
+      "nieuw": [
+        "Het weer: zon, en toch een jas voor de zekerheid.",
+        "Het weer: warm, met een briesje dat nergens vandaan komt."
+      ]
+    },
+    {
+      "id": "weatherRain",
+      "poel": "RADIO_GRUNN.weatherRain",
+      "bestand": "game/js/funlines.js",
+      "spreker": "Geesje (Radio Proat)",
+      "nu": 1,
+      "doel": 3,
+      "nieuw": [
+        "Het weer: een bui. Zomerregen, dus je droogt vanzelf.",
+        "Het weer: nat. Het Diep staat er trots bij."
+      ]
+    },
+    {
+      "id": "cowsWater",
+      "poel": "COW_FEED.water",
+      "bestand": "game/js/flavourlines.js",
+      "spreker": "Koe Grietje of Koe Aaltje",
+      "nu": 1,
+      "doel": 3,
+      "nieuw": [
+        ["Aaltje", "Alweer een auto in het water. Wij zwemmen liever zelf."],
+        ["Grietje", "Het Diep slikt alles. Zelfs een auto."]
+      ]
+    },
+    {
+      "id": "cowsMission",
+      "poel": "COW_FEED.mission",
+      "bestand": "game/js/flavourlines.js",
+      "spreker": "Koe Grietje of Koe Aaltje",
+      "nu": 1,
+      "doel": 3,
+      "nieuw": [
+        ["Grietje", "Een klus klaar. Wij hebben alleen gekauwd."],
+        ["Aaltje", "Weer iemand die rent. Wij blijven staan."]
+      ]
+    }
+  ]
+}

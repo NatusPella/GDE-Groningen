@@ -153,6 +153,9 @@ const BASE_DEFAULTS = {
   padBinds: {},
   padLayout: 'auto',
   padLookSensitivity: 1,
+  // #1288: de dode zone van de sticks (aandeel van de uitslag dat niets doet) en de stuurcurve (0 lineair, 1 sterk kubisch: fijner sturen bij kleine uitslag)
+  padDeadzone: 0.2,
+  padSteerCurve: 0.45,
   rumble: true,
   // sterkte van het trillen (haptics.js): 0.5 zacht, 1 normaal, 1.4 sterk
   rumbleStrength: 1,
@@ -309,6 +312,8 @@ function load() {
     out.startKeuze = raw.startKeuze === 'alleen' || raw.startKeuze === 'samen' ? raw.startKeuze : null; // alleen de voorselectie van de startkaart
     out.samenRol = raw.samenRol === 'host' || raw.samenRol === 'gast' || raw.samenRol === 'lijst' ? raw.samenRol : null; // alleen de voorselectie van de sessiekeuze
     if (!(out.padLookSensitivity >= 0.3 && out.padLookSensitivity <= 2.5)) out.padLookSensitivity = DEFAULTS.padLookSensitivity;
+    if (!(out.padDeadzone >= 0.05 && out.padDeadzone <= 0.35)) out.padDeadzone = DEFAULTS.padDeadzone;
+    if (!(out.padSteerCurve >= 0 && out.padSteerCurve <= 1)) out.padSteerCurve = DEFAULTS.padSteerCurve;
     // 22-11: ook deze twee werden niet gecontroleerd; een handmatig bestand met drunkFx "zzz" of rumbleStrength 1e9 bleef gewoon staan
     delete out.cheatsTonen; // 22-11: Cheats is vrijspeelbaar in het verhaal, geen instelling meer; een oud bestand met deze sleutel wordt opgeschoond en laat niets zien
     if (!DRUNK_FX_CHOICES.includes(out.drunkFx)) out.drunkFx = DEFAULTS.drunkFx;
@@ -419,7 +424,7 @@ const CHOICES = {
 };
 const KEYED = { textSize: TEXT_SIZES, screenShake: SHAKE_STANDEN, subtitleVlak: SUBTITLE_VLAKKEN, subtitleSize: SUBTITLE_SIZES, quality: QUALITY_PRESETS, drawDistance: VIEW_DISTANCES };
 const RANGES = {
-  brightness: [0.6, 1.6], uiScale: [0.8, 1.5], fov: [50, 90], cameraDistance: [0.8, 1.6], mouseSensitivity: [0.3, 2.5], padLookSensitivity: [0.3, 2.5],
+  brightness: [0.6, 1.6], uiScale: [0.8, 1.5], fov: [50, 90], cameraDistance: [0.8, 1.6], mouseSensitivity: [0.3, 2.5], padLookSensitivity: [0.3, 2.5], padDeadzone: [0.05, 0.35], padSteerCurve: [0, 1],
   steerSensitivity: [0.5, 1.5], minimapZoom: [0.6, 1.6], resolution: [0.5, 1], rumbleStrength: RUMBLE_STRENGTH_RANGE,
 };
 export function isValidSetting(key, value) {

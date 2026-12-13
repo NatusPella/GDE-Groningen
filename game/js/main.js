@@ -121,6 +121,7 @@ import { motorTarget } from './motortraffic.js';
 import { updateParkingLots3D } from './parkinglots3d.js';
 import { updateMarinas3D } from './marinas3d.js';
 import { updateWaterplekken3D } from './waterplekken3d.js';
+import { updateDiveFx } from './divefx3d.js'; // onderwaterbeeld van een duiker (#1578)
 import { updateStreekplekken3D } from './streekplekken3d.js';
 import { loadVaarnet, vaarPrefetch } from './vaarload.js';
 import { isShopOpen } from './shopui.js';
@@ -197,6 +198,7 @@ import { updateGunFx3D } from './gunfx3d.js';
 import { initCityProps, updateCityProps } from './cityprops.js';
 import { updateMonumentDecor } from './monumentdecor3d.js';
 import { initPhone, updatePhone, isPhoneOpen } from './phone.js';
+import { initSnelLaden } from './snelladen.js';
 import { initSaveGame, updateSaveGame, readSaveInfo, ensureLatestSlot, saveFailReason } from './savegame.js';
 import { START_MONEY } from './economy.js';
 import { initWeather, updateWeather } from './weather.js';
@@ -264,9 +266,11 @@ import { updateArena3D } from './arenacrowd3d.js';   // publiek, scorebord en vu
 import { updateSnackVans } from './snackvans3d.js';
 import { updateChainTrucks } from './chaintrucks3d.js';
 import { setSnackFlagProvider } from './snackstory.js';
-import { setSnackWorkSend, setSnackRankSend, receiveWork as snackReceiveWork } from './snacklive.js';
-import { rankHook, loopbaanVerdien } from './loopbaanlive.js';
-import { sendSnackWork, setSnackWorkHandler } from './bezitnet.js';
+import { setRolBron } from './loopbaanui.js'; // #1375 #1376 #1377: je rol in de bemanning, het wagenpark of de luchtploeg bij de kaart van het vak
+import { crewMijnRol } from './loopbaansamennet.js';
+import { setSnackWorkSend, setSnackRankSend, receiveWork as snackReceiveWork, setSnackHandelSend, handelOntvang, handelWeggevallen, handelOpnieuw, setSnackKermisSend, kermisOntvang } from './snacklive.js';
+import { rankHook, loopbaanVerdien, setEvenementDag } from './loopbaanlive.js';
+import { sendSnackWork, setSnackWorkHandler, sendSnackHandel, setSnackHandelHandler, setSnackHandelPresence, sendSnackKermis, setSnackKermisHandler } from './bezitnet.js';
 import { updateHerds } from './herdview3d.js';
 import { updatePets } from './pets.js'; // je kat of hond loopt met je mee (V10, #1463)
 import { setGateProgress } from './bezitgate.js';
@@ -274,6 +278,7 @@ import { updateBezitMarkers } from './bezitmarker3d.js';
 import { BOERDERIJ_WERELD_KIND } from './boerderijwereld.js';
 import { probe } from './hitchprobe.js';
 import { hitchlog } from './hitchlog.js';
+import { camJumpLog } from './camjumplog.js';
 import { initSafety, updateSafety } from './safety.js';
 import { groepAkkoord, meerSpelers, isGast } from './coopgroep.js';
 import { updateCinematics, isCinematicActive, sinceCinematic, setCinematicLinks, setSkipVoteHook } from './cinematics.js';
@@ -1064,6 +1069,7 @@ async function boot() {
   initStory(world);
   let gpuClass = '';
   addReportExtra(() => (hitchlog.entries().length ? hitchlog.report().split('\n') : [])); // #1534: de laatste haperingen in het foutrapport (alleen lokaal)
+  addReportExtra(() => camJumpLog.lines()); // #1553: camerasprongen boven 30 graden (alleen lokaal)
   addReportExtra(() => saveDiagLines(localStorage, readSlot, { failText: saveFailReason() })); // opslagstand in het foutrapport (22-11)
   initGpuHerstelInfo(); // beeldcontext-teller en laatste herbouw (foutrapport en Technische info)
   setErrorContext(() => {
@@ -1089,6 +1095,7 @@ async function boot() {
   // browser swallows that Esc keypress), which opens the pause menu instead
   const menuOpen = () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen() || isTechInfoOpen() || !!world.devPanelOpen;
   input.canLock = () => document.body.classList.contains('game-started') && !menuOpen() && !world.uiPaused;
+  input.onLockHint = () => world.addMessage('Klik in het spel om je muis weer te vangen.', 4); // #1526
   // tik in plaats van ingedrukt houden (holdlatch.js): een tikstand blijft alleen te voet en zonder menu of pauze staan
   input.latchOk = () => !menuOpen() && !world.uiPaused && !world.paused && !(hoofdspeler(world) && hoofdspeler(world).inVehicle);
   initInputDevice();
@@ -1112,6 +1119,7 @@ async function boot() {
   initFlavour3D(world, getScene());
   initPhone(world);
   initSaveGame(world);
+  initSnelLaden(world); // F9: de snelle savegame laden (#1043)
 
   // #827: kleine, alleen-lezen framecijfers voor de latentiemeting; geen invloed
 // op de spellus zelf.
@@ -1130,7 +1138,14 @@ window.__debug = { player, map, input, world, frameStats };
   // de snackwagen opent in fasen met de stille verhaalvlaggen wagen:* (snackstory.js); een oude save (geen gate) laat alles open
   setSnackFlagProvider(() => { const p = storyGateProgress(); return { flags: storyBridgeView().flags, gate: p.gate, ended: p.ended, dev: p.dev }; });
   // meewerken in de snackwagen van een medespeler (bezitnet.js: gast -> host -> eigenaar)
+  setEvenementDag(() => calendarToday(world));   // #1379: de gezamenlijke evenementen betalen het werk dat erbij hoort 15 procent meer
   setSnackWorkSend((m) => sendSnackWork(world, m));
+  setSnackHandelSend((m) => sendSnackHandel(world, m));
+  setRolBron(() => crewMijnRol(world));
+  setSnackHandelHandler((m, w) => handelOntvang(m, w || world));
+  setSnackHandelPresence((slot, w) => handelWeggevallen(w || world, slot), (slot, w) => handelOpnieuw(w || world, slot));
+  setSnackKermisSend((m) => sendSnackKermis(world, m));
+  setSnackKermisHandler((m) => kermisOntvang(m));
   setSnackRankSend((o) => rankHook.omhoog(world, o));       // een rang van de snackwagen speelt zijn verhaalmoment via de gedeelde haak (snackrankscenes.js, lokaal per speler)
   setSnackWorkHandler((m) => snackReceiveWork(m));
   initBoerderij();
@@ -1749,6 +1764,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateParkingLots3D(world);
       updateMarinas3D(world);
       updateWaterplekken3D(world);
+      frameGuard.run('updateDiveFx', updateDiveFx, world, dt);
       updateStreekplekken3D(world);
       updateFlitspaal(dt, world);
       updateFlavour(dt, world);

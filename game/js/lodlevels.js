@@ -57,3 +57,37 @@ export function lodDither(choice) {
 
 // Hoeveel niveaus een opgave heeft (grenzen + 1).
 export const lodLevelCount = (lod) => (lod && lod.grenzen ? lod.grenzen.length + 1 : 1);
+
+// ---- snelheidsafhankelijke wissel (#1423, #1548) ----
+// Wie snel rijdt of vliegt loopt door een band van 8 m in een kwart seconde: de overgang springt dan in beeld. Daarom schuiven de
+// grenzen bij snelheid naar buiten (het detail komt eerder) en wordt de band breder (de overgang duurt even lang in seconden).
+// Factor 1 tot LOD_SPEED_FROM m/s, oplopend tot LOD_SPEED_MAX_FACTOR bij LOD_SPEED_TO m/s. De band groeit mee, nooit smaller.
+export const LOD_SPEED_FROM = 10;          // m/s: tot hier verandert er niets
+export const LOD_SPEED_TO = 35;            // m/s: hier is de factor op zijn grootst
+export const LOD_SPEED_MAX_FACTOR = 1.4;   // grenzen en band hoogstens zoveel keer zo groot
+const LOD_SPEED_STEP = 0.05;               // de factor wordt afgerond: een opgave per stap, geen nieuw object per beeld
+
+export function lodSpeedFactor(speed) {
+  const s = Number.isFinite(speed) ? Math.abs(speed) : 0;
+  if (s <= LOD_SPEED_FROM) return 1;
+  const f = 1 + (LOD_SPEED_MAX_FACTOR - 1) * Math.min(1, (s - LOD_SPEED_FROM) / (LOD_SPEED_TO - LOD_SPEED_FROM));
+  return Math.round(f / LOD_SPEED_STEP) * LOD_SPEED_STEP;
+}
+
+// De opgave bij snelheid `speed`: dezelfde opgave bij factor 1, anders een gecachete kopie met grenzen, weg en band met de factor
+// vermenigvuldigd. Een geldige opgave blijft geldig (alles schaalt even mee).
+const speedSpecs = new WeakMap();
+export function lodSpecAtSpeed(lod, speed) {
+  const f = lodSpeedFactor(speed);
+  if (f === 1) return lod;
+  let per = speedSpecs.get(lod);
+  if (!per) speedSpecs.set(lod, per = new Map());
+  const key = Math.round(f / LOD_SPEED_STEP);
+  let out = per.get(key);
+  if (!out) {
+    out = { ...lod, grenzen: lod.grenzen.map((g) => g * f), band: (lod.band ?? LOD_BAND) * f };
+    if (lod.weg != null) out.weg = lod.weg * f;
+    per.set(key, out);
+  }
+  return out;
+}

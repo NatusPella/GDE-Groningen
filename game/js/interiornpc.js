@@ -46,6 +46,7 @@ export const ROLES = {
   apotheker: { top: 'coat', shirt: 0xf2f4f6 },
   hotelgast: {},
   boer: { top: 'jacket', shirt: 0x4a6a3a },
+  brandweerman: { top: 'jacket', shirt: 0xb8322a }, // #1152: de kazerne
   molenaar: { top: 'jacket', shirt: 0xcdb98a }, // 28-11: the miller in a windmill
 };
 
@@ -62,7 +63,7 @@ export const CLOTHING_ROLE = {
   lezer: 'student', monteur: 'bouwvakker', baliemedewerker: 'zakenman',
   kapper: 'winkelier', knipklant: 'voetganger', bakker: 'bakker', student: 'student', sporter: 'sporter', trainer: 'sporter',
   arts: 'zakenman', leraar: 'zakenman', leerling: 'student', suppoost: 'zakenman', museumbezoeker: 'toerist', filmbezoeker: 'voetganger',
-  agent: 'ambtenaar', apotheker: 'zakenman', hotelgast: 'toerist', boer: 'boer', molenaar: 'boer',
+  agent: 'ambtenaar', apotheker: 'zakenman', hotelgast: 'toerist', boer: 'boer', molenaar: 'boer', brandweerman: 'brandweerman',
 };
 function clothingRole(role, sub = null) {
   if (role === 'winkelier' && sub === 'bakker') return 'bakker';

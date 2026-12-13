@@ -22,6 +22,11 @@ import * as BL from './boerderijlive.js';
 import * as DL from './deliveries.js';
 import { rankView, raiseRank, rankTitle } from './snackrang.js';
 import { devWarn } from './devwarn.js';
+import * as SC from './snackcatering.js';
+import * as BK from './snackbakronde.js';
+import * as HD from './snackhandel.js';
+import * as LH from './loopbaanhandel.js';
+import * as FL from './freightlive.js';                  // #1379: goederen tussen loopbanen (afzender, vervoerder, ontvanger)
 import './snackrankscenes.js';                       // meldt de rangmomenten aan bij de gedeelde haak (rankmoments.js)
 
 export const snackOpen = () => branchOpen('snack');
@@ -55,7 +60,7 @@ export function checkRank(w, S = L.snackState()) {
   try { rankSend({ vak: 'horeca', van: r.van, naar: r.naar }); } catch (e) { /* het moment is bonus: de rang staat al */ devWarn('snacklive', e); }
   return r;
 }
-L.setSnackAfterTick((w, S) => { syncRecipes(w, S); checkRank(w, S); });
+L.setSnackAfterTick((w, S) => { syncRecipes(w, S); checkRank(w, S); SC.ververs(S.cat, L.calToday()); handelVerval(w); });
 // De recepten van het verhaal: 'oma' met de fase menu (wagen:menu), 'gerda' met de fase gerda (wagen:gerda). Pas als de snackwagen zelf open is; zonder verhaal (oude save, dev) is alles open.
 export function syncRecipes(w, S = L.snackState()) {
   if (!snackOpen()) return [];
@@ -115,7 +120,7 @@ export function snackView(w) {
   const sc = SN.empireScore(S, day, { chains: L.chainViews().filter((c) => c.closedDays > 0 || c.margin >= 0.3).length, bars: barCount() });
   return { open: snackOpen(), hint: snackOpen() ? '' : snackHint(), day, money: money(w), active: SN.isActive(S), rep: S.rep, effRep: SN.effRep(S, day), up: S.up, spots, own, fleet: S.fleet.map((f) => ({ ...f, tierDef: SN.TIERS[f.tier], wage: SN.staffWage(f.staff.skill, f.wageUp), spotName: f.spot ? SP.spotDef(f.spot).short : null })),
     rival: { name: RV.RIVAL_NAME, owner: RV.RIVAL_OWNER, spots: S.rival.spots.length, pand: S.rival.pand, chain: S.rival.chain, mood: S.rival.mood, rep: S.rival.rep }, gw: neighbourhood(S, day), score: sc, goals: SN.goalStatus(S, { day }), pending: SN.pendingEvent(S), war: S.ev.war && S.ev.war.until >= day ? S.ev.war : null,
-    rang: rankView(S), pantry: pantryView(S),
+    rang: rankView(S), pantry: pantryView(S), catering: cateringView(S, day), handel: handelView(w), kermis: kermisView(S, day),
     menu: SN.ITEM_IDS.filter((id) => !SN.ITEMS[id].recipe || S.recipes.includes(SN.ITEMS[id].recipe)).map((id) => ({ id, ...SN.ITEMS[id], on: S.own.menu.includes(id), unlocked: SN.offeringUnlocked(S, id), chainOwn: SN.ITEMS[id].chain ? owner(SN.ITEMS[id].chain) : 0 })),
     wagonPrice: SN.wagonPrice(S.fleet.length), stats: S.stats, stages: SS.stageView(), reputatie: reputationNow() };
 }
@@ -215,10 +220,142 @@ export function workAlong(w, spot, hours = 6) {
 // De eigenaarskant: een medespeler werkte mee in jouw wagen (het ontvangen bericht van meewerken). Geeft { ok } of { ok: false, why }.
 export function receiveWork(msg) {
   if (!msg || msg.type !== 'snack-work' || !SP.isSpot(msg.spot)) return { ok: false, why: 'onbekend' };
-  const r = SN.receiveHelper(L.snackState(), msg.spot, Number(msg.hours) || 0, L.calToday());
+  const r = SN.receiveHelper(L.snackState(), msg.spot, Number(msg.hours) || 0, L.calToday(), Number.isInteger(msg.from) ? msg.from : undefined);
   if (r.ok) L.markeer();
   return r;
 }
+
+// ---- catering en bakronde (#1378) ----
+// Opdrachten voor een feest (snackcatering.js): aannemen, leveren uit de voorraad in de wagen en het bedrag krijgen. Per speler; een gast gebruikt zijn eigen wagen.
+export function cateringView(S = L.snackState(), day = L.calToday()) {
+  SC.ververs(S.cat, day);
+  return { aanbod: SC.openAanbod(S.cat), actief: S.cat.actief.map((c) => ({ ...c, kgInWagen: S.own.stock[c.goed] || 0, dagenOver: Math.max(0, c.tot - day) })), klaar: S.cat.klaar, max: SC.MAX_ACTIEF };
+}
+export function neemCateringAan(w, id) {
+  const c = closed() || stage('menu'); if (c) return c;
+  const S = L.snackState(), day = L.calToday();
+  SC.ververs(S.cat, day);
+  const r = SC.neemAan(S.cat, id, day);
+  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'vol' ? `Je hebt al ${SC.MAX_ACTIEF} feesten lopen.` : 'Die opdracht is er niet meer.' };
+  L.markeer();
+  return { ok: true, text: `${r.opdracht.label} aangenomen: ${r.opdracht.kg} kilo ${DL.GOODS[r.opdracht.goed].label.toLowerCase()} voor ${euro(r.opdracht.bedrag)}, binnen ${r.opdracht.tot - day} speldagen.` };
+}
+export function leverCatering(w, id) {
+  const c = closed(); if (c) return c;
+  const S = L.snackState(), r = SC.lever(S.cat, S.own.stock, id, L.calToday());
+  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig' ? `Je mist nog ${r.tekort} kilo ${DL.GOODS[r.goed].label.toLowerCase()} in de wagen.` : 'Die opdracht loopt niet meer.' };
+  earn(w, r.bedrag); S.rep = Math.min(100, Math.round((S.rep + 0.5) * 10) / 10); L.markeer();
+  return { ok: true, bedrag: r.bedrag, text: `${r.label} geleverd: ${euro(r.bedrag)}.` };
+}
+// De bakronde (snackbakronde.js): vijf slagen op de maat; de slagen komen van het scherm, het resultaat is een bonus op de porties van deze dag (hoogstens eenmaal per speldag).
+export function bakRonde(w, slagen) {
+  const c = closed(); if (c) return c;
+  const S = L.snackState(), day = L.calToday();
+  if (S.bak && S.bak.dag === day) return { ok: false, why: 'al-gedaan', text: 'Vandaag heb je al een bakronde gedraaid.' };
+  const r = BK.beoordeel(slagen);
+  S.bak = { dag: day, score: r.score };
+  if (r.bonus > 0) S.ev.mods.push({ k: 'omzet', wagon: 'own', until: day, mult: 1 + r.bonus, d: 0, ev: 0 });
+  L.markeer();
+  return { ok: true, score: r.score, bonus: r.bonus, text: r.tekst };
+}
+
+
+// ---- handel in ingrediënten (#1378, S8; #1379) ----
+// Handel alleen na een voorstel dat de ander accepteert (snackhandel.js op loopbaanhandel.js, besluit eigenaar 13-12). De berichten gaan met setSnackHandelSend(fn) (main.js, bezitnet.sendSnackHandel);
+// fn krijgt { op, id, goed, aantal, prijs, to }. De openstaande handel staat in snack.hd (save); de voorstellen die je nog niet nam staan alleen in deze sessie.
+const handelInkomend = {};
+let handelSend = () => false;
+export const setSnackHandelSend = (fn) => { handelSend = typeof fn === 'function' ? fn : () => false; FL.setSend(fn); };
+// Een handelsstap met het geld van de speler: de handelaar rekent met een kopie van het geld; het verschil gaat via earn of spend op de echte portemonnee.
+function metHandel(w, fn) {
+  const S = L.snackState(), voor = money(w), P = HD.speler(S.hd, S, voor);
+  const r = fn(P);
+  const delta = P.money - voor;
+  if (delta > 0) earn(w, delta); else if (delta < 0) spend(w, -delta, 'Winkels');
+  L.markeer();
+  return r;
+}
+export const handelOpenVoorstellen = () => HD.overzicht(HD.speler(L.snackState().hd, L.snackState(), 0), handelInkomend);
+const verstuur = (b, to) => handelSend({ ...b, to });
+export function handelVoorstel(w, to, goed, kg, prijs) {
+  const c = closed(); if (c) return c;
+  const id = `h${L.calToday()}-${Math.abs(Math.floor(Number(kg) * 31 + Number(prijs) * 7 + to * 131)) % 99991}-${Object.keys(L.snackState().hd.journaal).length}`;
+  const r = metHandel(w, (P) => HD.bied(P, { id, goed, aantal: kg, prijs }));
+  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig' ? 'Zo veel heb je niet in de wagen.' : r.why === 'vol' ? 'Je hebt al genoeg voorstellen open staan.' : 'Dat voorstel kan niet.' };
+  if (!verstuur(r.bericht, to)) { const S = L.snackState(); delete S.hd.aanbod[id]; return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet.' }; }
+  return { ok: true, id, text: `Voorstel verstuurd: ${r.bericht.aantal} kilo ${DL.GOODS[goed].label.toLowerCase()} voor ${euro(r.bericht.prijs)}. Het gaat pas door als de ander ja zegt.` };
+}
+export function handelAccepteer(w, id) {
+  const c = closed(); if (c) return c;
+  const r = metHandel(w, (P) => HD.accepteer(P, handelInkomend, id, SN.FARM_STOCK_MAX));
+  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'vol' ? 'Zo veel past er niet meer in je wagen.' : 'Dat voorstel is er niet meer.' };
+  if (!verstuur(r.bericht, r.to)) { const S = L.snackState(); LH.geefOp(HD.speler(S.hd, S, 0), id); return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet meer.' }; }
+  return { ok: true, text: 'Je hebt ja gezegd. Zodra de ander levert, betaal je en staat het in je wagen.' };
+}
+export function handelWeiger(w, id) {
+  const r = HD.weigerInkomend(handelInkomend, id);
+  if (r.ok) verstuur(r.bericht, r.to);
+  return r.ok ? { ok: true, text: 'Voorstel afgewezen.' } : { ok: false, text: 'Dat voorstel is er niet meer.' };
+}
+// Een bericht van de ander (bezitnet.setSnackHandelHandler): msg = { op, id, goed, aantal, prijs, from, naam }.
+export function handelOntvang(msg, w) {
+  if (msg && FL.isChainId(msg.id)) return FL.receive(msg, w);   // een keten tussen loopbanen (k-...), niet de snackhandel
+  if (!msg || !snackOpen() || !HD.OPS.includes(msg.op)) return { ok: false, why: 'dicht' };
+  const tell = (t) => { if (w && typeof w.addMessage === 'function') w.addMessage(t, 6, { kind: 'tip', key: 'snack-handel-' + msg.id }); };
+  const r = metHandel(w, (P) => HD.verwerk(P, handelInkomend, msg, msg.from));
+  for (const u of r.uit) verstuur(u.bericht, u.to);
+  const wie = msg.naam || 'Een medespeler', soort = (DL.GOODS[msg.goed] || { label: msg.goed || '' }).label.toLowerCase();
+  if (r.tekst === 'aanbod' && handelInkomend[msg.id]) handelInkomend[msg.id].naam = String(wie).slice(0, 24);
+  if (r.tekst === 'aanbod') tell(`${wie} wil je ${msg.aantal} kilo ${soort} verkopen voor ${euro(msg.prijs)}. Kijk in je snackmenu bij Handel.`);
+  else if (r.tekst === 'klaar') tell('De handel is rond: je kreeg de goederen in de wagen.');
+  else if (r.tekst === 'afgewezen') tell('De handel gaat niet door. Alles staat weer zoals het was.');
+  else if (r.tekst === 'geld') tell('Je had niet genoeg geld voor de handel. Er is niets afgeschreven.');
+  return { ok: true, tekst: r.tekst };
+}
+// Een medespeler valt weg of sluit aan (main.js, via het rooster): reserveringen terug, of een onbevestigde betaling opnieuw sturen.
+export function handelWeggevallen(w, slot) { FL.dropout(w, slot); return metHandel(w, (P) => HD.wegGevallen(P, handelInkomend, slot)); }
+export function handelOpnieuw(w, slot) { FL.rejoin(w, slot); const S = L.snackState(); for (const b of HD.heropen(HD.speler(S.hd, S, 0), slot)) verstuur(b, slot); }
+// Elke speldag: wat nog openstaat blijft staan (een betaling wordt herhaald bij de volgende ontmoeting); er valt niets stilletjes weg.
+export const handelVerval = () => 0;
+
+// De kermiswedstrijd: op een kermisdag vergelijken wagens hun verwachte verkoop (forecastOwn). Tegen Us Mem Snacks en tegen medespelers die hun score stuurden; eenmaal per speldag een prijs.
+const kermisScores = new Map();            // slot -> { dag, score, naam }, alleen van deze sessie
+let kermisSend = () => false;
+export const setSnackKermisSend = (fn) => { kermisSend = typeof fn === 'function' ? fn : () => false; };
+export const kermisOntvang = (m) => { if (m && Number.isInteger(m.from)) kermisScores.set(m.from, { dag: m.dag, score: m.score, naam: String(m.naam || 'Medespeler').slice(0, 24) }); };
+export function kermisDoeMee(w) {
+  const c = closed(); if (c) return c;
+  const S = L.snackState(), day = L.calToday();
+  if (!L.kermisAtOn(day)) return { ok: false, why: 'geen-kermis', text: 'Er is vandaag geen kermis.' };
+  if (S.kermis && S.kermis.dag === day) return { ok: false, why: 'al-gedaan', text: 'Je deed vandaag al mee aan de kermiswedstrijd.' };
+  const f = forecastOwn();
+  if (!f) return { ok: false, why: 'geen-wagen', text: 'Zet eerst je wagen op een standplaats.' };
+  const entries = [{ id: 'jij', naam: 'Jij', score: f.sold }, { id: 'usmem', naam: RV.RIVAL_NAME, score: HD.usMemScore(S.rival.spots.length) }];
+  for (const [slot, e] of kermisScores) if (e.dag === day) entries.push({ id: 's' + slot, naam: e.naam, score: e.score });
+  const uit = HD.kermisUitslag(entries), mijn = uit.find((e) => e.id === 'jij');
+  kermisSend({ dag: day, score: f.sold });
+  S.kermis = { dag: day, plek: mijn.plek };
+  if (mijn.prijs > 0) earn(w, mijn.prijs);
+  L.markeer();
+  return { ok: true, plek: mijn.plek, prijs: mijn.prijs, uitslag: uit, text: mijn.plek === 1 ? `Jij wint de kermiswedstrijd: ${euro(mijn.prijs)}.` : mijn.prijs > 0 ? `Plek ${mijn.plek} op de kermis: ${euro(mijn.prijs)}.` : `Plek ${mijn.plek} op de kermis. Volgend jaar beter.` };
+}
+
+
+// Wat het scherm van de handel en de kermis toont. Elke speler (host of gast) ziet dezelfde regels: de medespelers uit de lijst van de sessie, behalve jezelf.
+export function mijnSlot(w) { const n = w && w.coopNet; return n ? (n.role === 'host' ? 0 : (n.session && n.session.slot) || 0) : null; }
+export function handelPartners(w) {
+  const me = mijnSlot(w);
+  return me === null || !Array.isArray(w.coopRoster) ? [] : w.coopRoster.filter((s) => s && Number.isInteger(s.slot) && s.slot !== me && s.verbinding !== 'lost').map((s) => ({ slot: s.slot, naam: String(s.naam || s.name || `Speler ${s.slot}`).slice(0, 24) }));
+}
+export function handelView(w) {
+  const S = L.snackState(), o = handelOpenVoorstellen(), lbl = (g) => (DL.GOODS[g] ? DL.GOODS[g].label : g);
+  return { partners: handelPartners(w),
+    open: [...o.inkomend.map((x) => ({ id: x.id, rol: 'koper', good: x.goed, label: lbl(x.goed), kg: x.aantal, prijs: x.prijs, naam: x.naam || '', borg: false })),
+      ...o.bezig.map((x) => ({ id: x.id, rol: x.rol === 'koper' ? 'bezig-koper' : 'verkoper', good: x.goed, label: lbl(x.goed), kg: x.aantal, prijs: x.prijs, naam: '', borg: true })),
+      ...o.uit.map((x) => ({ id: x.id, rol: 'verkoper', good: x.goed, label: lbl(x.goed), kg: x.aantal, prijs: x.prijs, naam: '', borg: false }))],
+    voorraad: SN.FARM_GOODS.map((g) => ({ id: g, label: DL.GOODS[g].label, kg: S.own.stock[g] || 0 })) };
+}
+export function kermisView(S, day) { return { vandaag: !!L.kermisAtOn(day), gedaan: !!(S.kermis && S.kermis.dag === day), plek: S.kermis && S.kermis.dag === day ? S.kermis.plek : 0, bak: !!(S.bak && S.bak.dag === day) }; }
 
 
 // Goederen van je eigen boerderij naar de wagen (farmdelivery.js, #1379 X1): één pad over twee opslagen, per speler. Een gast gebruikt zijn eigen boerderij en wagen,

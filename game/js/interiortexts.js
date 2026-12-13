@@ -2,6 +2,7 @@
 // counter say, the closed-door lines. Text only, Dutch, invented names; nothing is voiced. Code in interiors.js reads these.
 import { euro } from './geldtekst.js';
 export const PROMPT = {
+  buit: { label: 'Meenemen', sub: 'Stil, dan merkt niemand het' },
   kopen: { label: 'Kopen', sub: 'Bij de kassa' },
   bestellen: { label: 'Bestellen', sub: 'Aan de bar' },
   kappen: { label: 'Plaatsnemen', sub: 'In de kappersstoel' },
@@ -35,6 +36,7 @@ const CLERK_SUB = {
 };
 // r6 (22-11): ook de balies die iets verkopen of vooral wachten hebben eigen regels
 CLERK_SUB.hotel = ['Welkom. Uw kamer is klaar. Of bijna. Of een andere kamer.', 'Ontbijt is van zeven tot tien. Meestal tot half elf.', 'Het ontbijtbuffet is gratis als u het niet opeet.'];
+CLERK_SUB.brandweer = ['Als het piept, staan we binnen een minuut in de auto.', 'De koffie is hier altijd klaar. Het alarm ook.', 'Rustig aan met de glijpaal, dat is geen speeltuin.'];
 CLERK_SUB.politie = ['Zegt u het maar. Is het een aangifte of een klacht over de fietsenstalling?', 'Pak een nummertje. Misdaad is druk deze zomer.', 'Koffie is voor onze eigen mensen. Maar vooruit.'];
 CLERK_SUB.apotheek = ['Heeft u een recept? Een pleister kan ook zonder.', 'Even wachten, graag. We tellen de pillen nog een keer.', 'Het medicijn is op, maar de goede raad is gratis.'];
 CLERK_SUB.sportschool = ['Een dagkaart? Dan mag u alles, behalve de gewichten die te zwaar zijn.', 'Kluisje zoekt u zelf. De sleutel zoekt u ook zelf.', 'De douche is warm. Meestal.'];

@@ -213,6 +213,11 @@ Tests die in een worktree zonder wereld overgeslagen worden (needs-world, gemete
 | `world_tiles_test.mjs` | Error: ENOENT: no such file or directory, open 'data/cache/province/province.json.gz' |
 | `world_versie_test.mjs` | geen game/world (cd desktop && npm run stage) |
 
+## Gebakken licht per tegel (#1319)
+
+De wereldbouw kan per tegel een occlusieraster van de grond rond de gebouwen bakken (`game/js/bakedao.js`, BLOB `ao1` in de tegel; 125 x 125 cellen van 8 m, ca. 10 kB in de drukste stadstegel, 67 ms bouwtijd). Het staat achter `GDE_BAKE_AO=1` (de workflow `world-build.yml` zet het aan; lokaal: `GDE_BAKE_AO=1 npm run stage`). Zonder de vlag of met een oude wereld verandert er niets. Het spel (`tileworld.js`) zet de rasters in een toroidaal venster van 4096 m (`aoWindow`) en `terrain3d.js` vermenigvuldigt de grondkleur van terrein, wegen en gras ermee (een texture, geen extra pass). Tegelranden: in de provinciebouw zien tegels hun buren binnen hetzelfde pak van 8 x 8 tegels; over een pakgrens mist de buurschaduw (hooguit 28 m rand).
+Controle: `node scripts/bakedao_test.mjs` (bak, venster, bedrading). Meting voor en na: hitchlog en fps met `scripts/perf/` op de meetmachine, met en zonder `?perfoff=bakedao`.
+
 ## Visuele sweep
 
 `node scripts/qa/sweep.mjs --seed=<n> [--part=wereld,verhaal,cut] [--wereld=45] [--verhaal=26] [--cut=14] [--slot] [--plan]` maakt met een vaste seed minstens 150 beelden op willekeurige momenten en beoordeelt ze. Met dezelfde seed krijg je hetzelfde plan (`plan.json`); een nieuwe seed geeft nieuwe plekken, tijden en weersoorten.

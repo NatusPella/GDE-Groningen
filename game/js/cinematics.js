@@ -21,7 +21,7 @@ import { momentReason } from './cutgates.js';
 import { registerNarrative } from './narrative.js';
 import { beginCutMusic, clockCutMusic, endCutMusic } from './sfx/cutmusic.js';
 import { lineVoiceFor, lineVoicesFailed } from './linevoice.js';
-import { ensureCutsceneReady, gateCounts } from './cutsceneready.js'; // #1354: de strenge poort voor het begin van een scène (tileready.js)
+import { ensureCutsceneReady, gateCounts, gateChained } from './cutsceneready.js'; // #1354: de strenge poort voor het begin van een scène (tileready.js)
 import { emptyCounts, CUT } from './tileready.js';
 import { queueNear } from './benchsettle.js';
 import { perfOff } from './devflags.js';
@@ -56,6 +56,7 @@ import { markVehiclesInShot, markSightline, clearSightline, clearVehicleHiding }
 import { setLensPose } from './cinelens.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { naSceneEinde } from './scenevehicle.js';
+import { holdProgress, holdDone } from './skiphold.js';
 
 // world.cameraOverride poses use map coordinates: x/y on the map, z = height in metres.
 export function setCameraOverride(world, pose) {
@@ -74,6 +75,7 @@ const WIJK_KEY = KEYS.wijkenSeen;
 // cinematics that book their own attention.js moment
 const OWN_MOMENTS = new Set(['wijk', 'landmark', 'crash', 'wanted5']);
 let endedAt = -Infinity;
+let lastGatePoses = null; // de camerastanden van de vorige scène (gateChained)
 // Real seconds since the last cinematic ended (the HUD needs a beat before the next text).
 export const sinceCinematic = () => (performance.now() - endedAt) / 1000;
 const WIJK_DWELL = 1.5;
@@ -162,7 +164,7 @@ export function initCinematics(w) {
     '<div class="cine-name"></div>' +
     '<div class="ds-sub ds-sub--film cine-sub">' + subtitleMarkup({ speaker: 'cine-speaker', line: 'cine-line' }) + '</div>' + // het gedeelde ondertitelcomponent (subtitleui.js)
     '<div class="cine-skip"><svg class="cine-skip-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="fill" cx="12" cy="12" r="10"/></svg>' +
-    '<span class="hud-key">SPATIE</span> <span>om over te slaan</span></div>' +
+    '<span>Houd</span> <span class="hud-key">SPATIE</span> <span>vast om over te slaan</span></div>' +
     '<div class="cine-banner" hidden><div class="cb-col"><span class="cb-bar"></span><div class="cb-title"></div>' +
     '<div class="cb-reason"></div><div class="cb-fact"><span>Beloning</span><div class="cb-reward"></div></div><div class="cb-stats"></div></div></div>' +
     '<div class="cine-call" aria-hidden="true"><span class="cc-ring"></span><span class="cc-name"></span><span class="cc-how"></span></div>' +
@@ -203,17 +205,31 @@ export function initCinematics(w) {
     e.preventDefault();
     e.stopImmediatePropagation();
     swallowSpace = true;
-    skipHoldSince = active.skippable ? performance.now() : null; // the press waits for the next tick (updateSkipHold)
+    skipHoldSince = active.skippable ? performance.now() : null; // #1551: skipping needs the key held for SKIP_HOLD_MS (updateSkipHold shows the ring)
     skipFor = active;
   }, true);
   window.addEventListener('keyup', (e) => {
     if (e.key !== ' ') return;
     swallowSpace = false;
     spaceHeld = false;
-    // the keyup does not cancel a fresh press: on a slow frame (a scene that is still building) a short tap went down and up
-    // between two ticks and was lost (kwaliteitsronde 09-12); the press stays for its own scene (skipFor)
+    // #1551: letting go before the hold is full cancels it (a tap does nothing); the ring runs back to empty
+    if (skipHoldSince != null) { skipHoldSince = null; skipFor = null; }
   }, true);
   window.addEventListener('blur', () => { swallowSpace = false; spaceHeld = false; skipHoldSince = null; });
+  // #1551: ook met de muis of een vinger telt overslaan alleen na vasthouden (dezelfde ring): linkermuisknop of een aanraking op de scène
+  // houden. Een knop of kaart in beeld (menu, melding) houdt zijn eigen klik; een toets-hold loopt er ongemoeid naast.
+  let pointerHold = false;
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !active || !active.skippable || skipHoldSince != null) return;
+    if (!cutsceneTakesSpace(active, { repeat: false, started: gameStarted(), menuOpen: isPauseMenuOpen() || isMapOpen() })) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, input, select, [role="dialog"], #pause-menu')) return;
+    pointerHold = true;
+    skipHoldSince = performance.now();
+    skipFor = active;
+  }, true);
+  const pointerEnd = () => { if (pointerHold) { pointerHold = false; if (skipHoldSince != null) { skipHoldSince = null; skipFor = null; } } };
+  window.addEventListener('pointerup', pointerEnd, true);
+  window.addEventListener('pointercancel', pointerEnd, true);
 
   w.onRespawn.push((wd, { busted }) => {
     if (respawnFromCine) return;
@@ -518,6 +534,8 @@ function readyEnv(secs, { indoor = false } = {}) {
 function startReadyGate(spec) {
   const poses = Array.isArray(spec.shotPoses) && spec.shotPoses.length ? spec.shotPoses : (spec.prewarm || []).filter(Boolean).map((p) => ({ position: p, lookAt: p }));
   if (!poses.length || spec.noReadyGate || !map_ok() || perfOff('cutpoort')) return null; // ?perfoff=cutpoort: de oude start zonder poort (A/B)
+  const prev = lastGatePoses; lastGatePoses = poses;
+  if (gateChained(prev, poses, sinceCinematic())) return null; // #1522: een scène die direct op een andere volgt, op dezelfde plek: geen zwarte duik ertussen
   const env = readyEnv(30, { indoor: !!spec.indoorSet });
   // een gast (cutId) warmt wel maar wacht niet: zijn klok volgt de gastheer
   const g = ensureCutsceneReady(poses, { env, black: spec.cutId == null });
@@ -668,12 +686,16 @@ let skipVoteHook = null;
 export const setSkipVoteHook = (fn) => { skipVoteHook = typeof fn === 'function' ? fn : null; };
 
 function updateSkipHold() {
-  const k = 0;
-  // a fresh press (keydown handler) skips the scene it was pressed in, once. A press in the first 0.5 s waits for 0.5 s instead of
-  // vanishing (09-12: a tap at the start of a scene, while its first frames still load, did nothing); another scene drops it
+  // #1551: a fresh press (keydown handler) that is held for SKIP_HOLD_MS skips the scene it was pressed in, once; the ring fills
+  // while it is held. Another scene (or no scene) drops the press.
+  let k = 0;
   if (skipHoldSince != null) {
-    if (active && active === skipFor && active.skippable && active.t > 0.5) { skipHoldSince = null; skipFor = null; let stem = false; try { stem = !!(skipVoteHook && skipVoteHook(active)); } catch (e) { stem = false; } if (!stem) finish(true); }
-    else if (!active || active !== skipFor || !active.skippable) { skipHoldSince = null; skipFor = null; }
+    if (!active || active !== skipFor || !active.skippable) { skipHoldSince = null; skipFor = null; }
+    else {
+      const now = performance.now();
+      k = holdProgress(skipHoldSince, now);
+      if (holdDone(skipHoldSince, now) && active.skippable && active.t > 0.5) { skipHoldSince = null; skipFor = null; let stem = false; try { stem = !!(skipVoteHook && skipVoteHook(active)); } catch (e) { stem = false; } if (!stem) finish(true); k = 0; } // #1565: met meer spelers is overslaan een voorstel aan de groep
+    }
   }
   const shown = Math.round(k * 100);
   if (shown === skipShown) return;

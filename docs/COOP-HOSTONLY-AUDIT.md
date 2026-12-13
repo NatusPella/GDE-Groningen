@@ -39,17 +39,13 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 
 | Register | Onderdeel | Stand |
 |---|---|---|
-| activiteit | drift | nee |
 | activiteit | evenementen | deels (host-only) |
 | activiteit | geheimen | deels (host-only) |
-| activiteit | hogelandrit | nee |
 | activiteit | safehuis | deels (lokaal) |
 | activiteit | snackketen | deels (host-only) |
 | activiteit | thuis | deels (lokaal) |
-| activiteit | vliegschool | nee |
-| activiteit | voetbaltraining | deels (lokaal) |
+| activiteit | vaardienst | deels (lokaal) |
 | activiteit | wandeling | deels (host-only) |
-| activiteit | waterski | nee |
 | minigame | duif | deels |
 | minigame | pg_foodtruck | deels |
 | missie | boat | deels |
@@ -60,12 +56,12 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | regel | missies | deels |
 | regel | moeilijkheid | deels |
 | regel | sturen | deels |
-| regel | voertuig-kopen | deels |
 | stap | blast | deels |
 | stap | train | nee |
+| voertuig | ballon | deels |
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 107 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (160 rolcontroles, 34 zinnen, 45 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 114 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (173 rolcontroles, 33 zinnen, 55 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->

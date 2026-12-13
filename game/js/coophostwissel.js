@@ -323,6 +323,9 @@ export const mislukTekst = (reden) => ({
 }[reden] || 'De overdracht is mislukt. Jij houdt het spel.');
 export const weggevallenTekst = (naam) => `Wie het spel opende is weggevallen. ${naam || 'De ander'} neemt het over. Even wachten.`;
 export const jijOvernameTekst = 'Wie het spel opende is weggevallen. Jij neemt het over: de anderen verbinden nu met jou.';
+// De groep stemde de host weg (#1569, ADR 0069): dezelfde overname als bij wegvallen, met een eerlijke tekst.
+export const weggestemdTekst = (naam) => `De groep heeft wie het spel opende weggestemd. ${naam || 'De ander'} neemt het over. Even wachten.`;
+export const jijWeggestemdTekst = 'De groep heeft wie het spel opende weggestemd. Jij neemt het over: de anderen verbinden nu met jou.';
 export const sluitAanTekst = (naam) => `${naam || 'De ander'} heeft het spel overgenomen. Je speelt weer mee.`;
 export const overnameMisluktTekst = 'Wie het spel opende is weggevallen en niemand kon het overnemen. Je speelt weer in je eigen spel.';
 export const terugHostTekst = 'Verbinden met het nieuwe spel lukte niet. Jij houdt het spel weer.';

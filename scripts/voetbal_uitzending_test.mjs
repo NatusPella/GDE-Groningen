@@ -11,7 +11,7 @@ import { makeCommentaar, commentaarVoor, tikCommentaar, allLines, countLines, vu
 import { hasForbiddenWord } from './voetbal_verboden.mjs';
 import { CAMERA_MODI, SHOTS, cleanModus, nextMode, makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling, herhalingShot } from '../game/js/voetbalregie.js';
 import * as _status from '../game/js/voetbalstatus.js';
-import { scoreboardRow, clubLogo, cardIcon, hex, opstellingHtml, rustHtml, eindHtml, eindModel, radarModel, radarHtml, guestEvents, leesTvVoorkeur, subtitleHtml } from '../game/js/voetbalpresentatie.js';
+import { scoreboardRow, clubLogo, cardIcon, hex, opstellingHtml, rustHtml, eindHtml, eindModel, radarModel, radarHtml, guestEvents, gastStatTik, newGastStat, gastStatRijen, leesTvVoorkeur, subtitleHtml } from '../game/js/voetbalpresentatie.js';
 import { CLUBS } from '../game/js/voetbalclubs.js';
 
 let n = 0;
@@ -304,7 +304,7 @@ t('herhaling: opname, clip, tussenbeeld, zetten en terugzetten van de sim', () =
 t('herhaling: bij een doelpunt altijd, bij een paal hoogstens een per anderhalve minuut, nooit online of vlak voor het fluitsignaal', () => {
   const op = makeOpname(); op.t = 100;
   const g = planHerhaling(op, { type: 'goal' }, {}); assert.deepEqual([g.soort, g.van, g.tot], ['goal', 95, 101.2]);
-  assert.equal(planHerhaling(op, { type: 'goal' }, { online: true }), null);
+  assert.equal(planHerhaling(op, { type: 'goal' }, { online: true }).soort, 'goal'); // Samen spelen: elke speler ziet zijn eigen herhaling lokaal
   assert.equal(planHerhaling(op, { type: 'paal' }, { klok: 60, laatste: -999 }).soort, 'kans');
   assert.equal(planHerhaling(op, { type: 'paal' }, { klok: 60, laatste: 50 }), null);
   assert.equal(planHerhaling(op, { type: 'lat' }, { klok: 10, laatste: -999 }), null);
@@ -340,6 +340,26 @@ t('presentatie: opstelling, rustpauze en eindsamenvatting met Man van de match',
   assert.ok(op.includes('Aftrap in de Euroborg'), 'zonder plek: de Euroborg'); assert.ok(opstellingHtml(m, 'op het sportpark in <Ten Boer>').includes('Aftrap op het sportpark in &lt;Ten Boer&gt;'), 'een park: de plaats, ontsnapt');
   const spiegel = makeFootballMirror({ deeln: [{ slot: 0, naam: 'Jij' }] }, 0, { formaat: 'groot' });
   assert.equal(eindModel(spiegel).mvp, null, 'een gast heeft geen statistieken (die zijn van de host)'); assert.ok(!eindHtml(spiegel).includes('vbtv-stats'));
+});
+t('een gast telt zelf balbezit en doelpunten uit de momentopnamen en ziet ze in de rust en het eindverslag (#1179); schoten en kaarten blijven van de host', () => {
+  const spiegel = makeFootballMirror({ deeln: [{ slot: 0, naam: 'Jij' }] }, 0, { formaat: 'groot' });
+  const stat = newGastStat();
+  assert.deepEqual(gastStatRijen(stat).map((r) => r.a), ['50%', '0']);
+  spiegel.fase = 'spel';
+  const van = (team) => spiegel.spelers.findIndex((p) => p.team === team);
+  spiegel.bal.owner = van(0); for (let i = 0; i < 30; i++) gastStatTik(stat, spiegel, 0.1);
+  spiegel.bal.owner = van(1); for (let i = 0; i < 10; i++) gastStatTik(stat, spiegel, 0.1);
+  spiegel.bal.owner = -1; gastStatTik(stat, spiegel, 5);
+  spiegel.fase = 'rust'; spiegel.bal.owner = van(0); gastStatTik(stat, spiegel, 5);
+  gastStatTik(stat, spiegel, 0, []); gastStatTik(stat, spiegel, 1, [{ type: 'goal', team: 1 }, { type: 'goal', team: 0 }, { type: 'iets' }]);
+  const rijen = gastStatRijen(stat);
+  assert.equal(rijen[0].a, '75%'); assert.equal(rijen[0].b, '25%'); assert.deepEqual([rijen[1].a, rijen[1].b], ['1', '1']);
+  assert.ok(!eindHtml(spiegel).includes('vbtv-stats'), 'zonder eigen telling geen tabel');
+  spiegel.gastStat = stat;
+  assert.ok(eindHtml(spiegel).includes('vbtv-stats') && eindHtml(spiegel).includes('Balbezit') && !eindHtml(spiegel).includes('Schoten'));
+  assert.ok(rustHtml(spiegel).includes('75%'));
+  assert.equal(eindModel(spiegel).mvp, null, 'de man van de match blijft van de host');
+  assert.deepEqual(gastStatRijen(null), []); assert.equal(gastStatTik(null, spiegel, 1), null);
 });
 t('presentatie: de radar blijft binnen 0 tot 1, jouw speler is gemarkeerd, een uitgesloten speler staat er niet op', () => {
   const m = newName({ seed: 43 });

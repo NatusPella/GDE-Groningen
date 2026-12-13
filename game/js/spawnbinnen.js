@@ -28,11 +28,11 @@ export function interieurType(home) {
   return 'geen';
 }
 
-// inv: { situatie, instelling (startBinnen, standaard aan), thuis (een homebase-thuis of null), rol ('solo' | 'host' | 'gast'),
+// inv: { situatie, instelling (startBinnen, standaard aan), thuis (een homebase-thuis of null), rol (alleen nog voor de aanroeper: geen regel hangt eraan, elke speler is gelijk),
 //        saveCtx ('home' | 'busy' | 'free' | undefined, uit de save), binnenSave (true | false | undefined: stond de speler binnen
 //        toen hij opsloeg?), verhaalThuis (true: de volgende verhaalstap speelt thuis, zie stepPlaysAtHome), interieurKlaar (false: het pand kon niet worden gebouwd) }
 export function chooseSpawn(inv = {}) {
-  const { situatie, instelling = true, thuis = null, rol = 'solo', saveCtx, binnenSave, verhaalThuis = false, interieurKlaar = true } = inv;
+  const { situatie, instelling = true, thuis = null, saveCtx, binnenSave, verhaalThuis = false, interieurKlaar = true } = inv;
   const type = interieurType(thuis);
   const uit = (plek, reden) => ({ plek, type, reden });
   switch (situatie) {
@@ -41,7 +41,7 @@ export function chooseSpawn(inv = {}) {
       return uit('buiten', 'De openingsfilm en de eerste missie beginnen voor de deur, bij de Escapade in de garage.');
     case 'laden':
       if (saveCtx === 'busy' || saveCtx === 'free') return uit('houd', 'Een spel midden in een missie of ergens anders in de provincie houdt zijn plek.');
-      if (rol === 'gast') return uit('buiten', 'Een gast staat bij wie het spel opende (de Samen-regel), niet in zijn eigen woning.');
+      // elke speler is gelijkwaardig (besluit eigenaar 13-12): een gast laadt zoals iedereen in zijn eigen woning of op zijn laatste plek (eigen opslag, #429)
       // Doorgaan terwijl de volgende stap thuis speelt (een avond in de flat): de scene hoort boven, dus ook een save van buiten komt binnen
       if (binnenSave === false && !verhaalThuis) return uit('buiten', 'Dit spel stond buiten bij het huis en blijft buiten.');
       return homeIndoors(type, instelling, interieurKlaar, uit);
@@ -59,7 +59,9 @@ export function chooseSpawn(inv = {}) {
     case 'ziekenhuis':
       return uit('buiten', 'Na het ziekenhuis of het bureau sta je daar, niet thuis.');
     case 'gast-aansluit':
-      return uit('buiten', 'Een gast die aansluit wordt naast wie het spel opende gezet, nooit in een woning waar de groep niet is.');
+      // de woning en het interieur zijn per speler lokaal: een gast die aansluit houdt zijn laatste plek of komt in zijn eigen woning
+      if (saveCtx === 'busy' || saveCtx === 'free') return uit('houd', 'Een gast houdt zijn laatste plek (eigen opslag).');
+      return homeIndoors(type, instelling, interieurKlaar, uit);
     default:
       return uit('buiten', 'Onbekende situatie: de oude regel (buiten).');
   }
@@ -83,9 +85,9 @@ export function stepPlaysAtHome(step) {
 // Mag een cutscene nu starten? `speeltThuis`: hij speelt in de woning (flat of pand). `binnen`: de speler staat daar nu.
 // Een cutscene in een pand terwijl de speler buiten staat start nooit stil: de speler wordt eerst naar binnen gebracht
 // ('breng-binnen', als dat mag en kan) of de scene wacht tot hij zelf binnen is ('wacht').
-export function playRule({ speeltThuis = false, binnen = false, instelling = true, thuis = null, rol = 'solo', interieurKlaar = true } = {}) {
+export function playRule({ speeltThuis = false, binnen = false, instelling = true, thuis = null, interieurKlaar = true } = {}) {
   if (!speeltThuis || binnen) return { actie: 'start', reden: speeltThuis ? 'De speler staat al in de woning.' : 'Deze scene speelt op straat of in een eigen set.' };
-  if (rol !== 'gast' && instelling && interieurType(thuis) !== 'geen' && interieurKlaar) return { actie: 'breng-binnen', reden: 'De scene speelt thuis; de speler staat buiten en wordt eerst naar binnen gebracht.' };
+  if (instelling && interieurType(thuis) !== 'geen' && interieurKlaar) return { actie: 'breng-binnen', reden: 'De scene speelt thuis; de speler staat buiten en wordt eerst naar binnen gebracht.' };
   return { actie: 'wacht', reden: 'De scene speelt thuis; de speler staat buiten en loopt zelf naar boven.' };
 }
 

@@ -125,6 +125,32 @@ ok(items.filter((it) => it.k === 'bermpaal' && it.y > 190 && it.y < 215).length 
   ok(paal.every((it) => gap(it) >= 40 - 5), 'geen bermpaal binnen 40 m van een gebouw (ook diagonaal)', paal.map((it) => gap(it).toFixed(1)).join());
 }
 
+// nieuwe soorten (kwaliteitsronde 0.70): brievenbus, carport, pallets en speeltoestel (alleen waar ruimte is, nooit in de weg)
+{
+  const roads = [{ pts: line(100, 900, 200, 25), type: 'residential', cat: 'normal', width: 6 }];
+  const buildings = [];
+  for (let i = 0; i < 40; i++) buildings.push({ pts: rect(130 + i * 17, 200 - 18.5, 8, 9), h: 2, bounds: null });          // ruime voortuinen
+  for (let i = 0; i < 6; i++) buildings.push({ pts: rect(130 + i * 60, 200 + 21, 40, 12), h: 4, bounds: null });          // flats met gras ervoor
+  for (let i = 0; i < 8; i++) buildings.push({ pts: rect(130 + i * 90, 200 + 90 + 0, 30, 20), h: 1, bounds: null });       // bedrijven (ver van de weg: geen front)
+  for (let i = 0; i < 6; i++) buildings.push({ pts: rect(620 + i * 40, 200 + 21, 30, 20), h: 1, bounds: null });          // bedrijven met front
+  const d = detailForTile({ x0: 0, y0: 0, size: 1000, roads, buildings, water: [], rails: [] });
+  const c = kinds(d);
+  ok((c.brievenbus || 0) >= 2, 'voortuinen krijgen brievenbussen', JSON.stringify(c));
+  ok((c.huisnummer || 0) >= 3, 'huizen krijgen een huisnummerpaaltje naast de deur', JSON.stringify(c));
+  ok((c.carport || 0) >= 1, 'een ruim huis krijgt soms een carport', JSON.stringify(c));
+  ok((c.pallets || 0) >= 1, 'een bedrijfsterrein krijgt pallets', JSON.stringify(c));
+  ok((c.speeltoestel || 0) >= 1, 'een flat met gras krijgt een speeltoestel', JSON.stringify(c));
+  const nieuw = d.filter((it) => ['brievenbus', 'carport', 'pallets', 'speeltoestel'].includes(it.k));
+  const mm = { roads, buildings, water: [], rails: [] };
+  const opWeg = nieuw.filter((it) => roads.some((r) => { for (let i = 0; i < r.pts.length - 1; i++) { const A = r.pts[i], B = r.pts[i + 1]; if (Math.abs(it.y - A[1]) < r.width / 2 - 0.05 && it.x >= A[0] && it.x <= B[0]) return true; } return false; }));
+  ok(opWeg.length === 0, 'de nieuwe soorten staan nooit op de rijbaan', opWeg.length);
+  ok(nieuw.filter((it) => buildings.some((b) => pointInPolygon(it.x, it.y, b.pts))).length === 0, 'en nooit in een gebouw');
+  const nieuwSig = JSON.stringify(nieuw.map((it) => [it.k, +it.x.toFixed(2), +it.y.toFixed(2)]).sort());
+  const again = detailForTile({ x0: 0, y0: 0, size: 1000, roads: [...roads].reverse(), buildings: [...buildings].reverse().map((b) => ({ ...b, bounds: null })), water: [], rails: [] }).filter((it) => ['brievenbus', 'carport', 'pallets', 'speeltoestel'].includes(it.k));
+  ok(JSON.stringify(again.map((it) => [it.k, +it.x.toFixed(2), +it.y.toFixed(2)]).sort()) === nieuwSig, 'de nieuwe soorten zijn deterministisch en onafhankelijk van de volgorde');
+  console.log('  nieuwe soorten:', JSON.stringify({ brievenbus: c.brievenbus || 0, carport: c.carport || 0, pallets: c.pallets || 0, speeltoestel: c.speeltoestel || 0 }));
+}
+
 // het budget: het aantal items per woonhuis blijft binnen de maat
 const huizen = m.buildings.filter((b) => b.h <= 3).length;
 ok(items.length / huizen <= 14, 'hoogstens 14 items per woonhuis gemiddeld', (items.length / huizen).toFixed(1));

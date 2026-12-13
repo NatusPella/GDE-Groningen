@@ -2,7 +2,10 @@
 // drie tot vijf), opstelling, einde en tekst; plus de bedrading (propregister, rekwisieten voor gasten, alleen de host).
 // Pure test, zonder wereld.   node scripts/streetevents_test.mjs
 import fs from 'node:fs';
-import { EVENT, EVENT_KINDS, EVENT_IDS, EVENT_LINES, mayStart, rollsStart, eligibleKinds, pickKind, durationOf, layout, endReason, nextLine, LINE_GAP, simulateCount } from '../game/js/streetevents.js';
+import { EVENT, EVENT_KINDS, EVENT_IDS, EVENT_LINES, mayStart, rollsStart, eligibleKinds, pickKind, durationOf, layout, endReason, nextLine, LINE_GAP, simulateCount, gebiedOf, GEBIEDEN } from '../game/js/streetevents.js';
+import { streekAt } from '../game/js/regioleven.js';
+import { wgsToWorld } from '../game/js/rdnew.js';
+import { NAME_INTRO } from '../game/js/dayroutine.js';
 import { PROP_REGISTER } from '../game/js/propregister.js';
 
 let n = 0, fails = 0;
@@ -10,7 +13,7 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 // --- soorten ------------------------------------------------------------------------------------------------
-ok(EVENT_IDS.length >= 7, 'minstens zeven soorten', String(EVENT_IDS.length));
+ok(EVENT_IDS.filter((i) => !EVENT_KINDS[i].gebied).length >= 10 && EVENT_IDS.length >= 25, 'minstens tien algemene soorten en per gebied eigen scenes', String(EVENT_IDS.length));
 for (const id of EVENT_IDS) {
   const k = EVENT_KINDS[id];
   ok(!!k.nl && k.uren.length === 2 && k.duur[0] > 0 && k.duur[1] >= k.duur[0] && k.gewicht > 0, id + ': naam, uren, duur, gewicht');
@@ -27,7 +30,7 @@ for (const id of EVENT_IDS) {
   ok(!/\b(sla|slaan|schiet|schieten|mes|bloed|vermoord|klap|klappen)\b/.test(all), 'geen geweld in de regels');
   ok(/\bklap\b/.test('een klap') && !/\b(sla)\b/.test('slagroom'), 'de woordgrens werkt (slagroom is geen geweld)');
   const poses = EVENT_IDS.flatMap((id) => EVENT_KINDS[id].rollen.map((r) => r.pose));
-  ok(poses.every((p) => p == null || ['muziek', 'vendor', 'phone', 'angry', 'crouch', 'talk'].includes(p)), 'alleen bestaande houdingen', poses.join());
+  ok(poses.every((p) => p == null || ['muziek', 'vendor', 'phone', 'angry', 'crouch', 'talk', 'call', 'horloge', 'krabben'].includes(p)), 'alleen bestaande houdingen', poses.join());
 }
 
 // --- uren en omstandigheden -----------------------------------------------------------------------------------
@@ -119,6 +122,62 @@ ok(endReason({ until: 100 }, 50, EVENT.despawnDist + 1) === 'weg', 'weggereden: 
   ok(/updateStreetEvents, dt, world/.test(gp), 'main.js: updateStreetEvents in updateGameplay (alleen de host)');
   ok(/updateStreetEvents3D\(world, getScene\(\)\)/.test(main), 'main.js tekent de props');
   ok(/state === 'loose'/.test(src('wildlife.js')), 'wildlife.js kent de losgebroken hond');
+}
+
+// --- scenes per gebied (#1381 kust, #1382 hogeland en veen, #1383 stad, #1384 west) ---------------------------------------------
+{
+  const op = (lat, lon) => { const [x, y] = wgsToWorld(lat, lon); const st = streekAt(x, y); return gebiedOf(st && st.id, false); };
+  ok(op(53.365, 6.32) === 'kust', 'Lauwerskust is kust', String(op(53.365, 6.32)));
+  ok(op(53.40, 6.65) === 'hogeland', 'Hogeland');
+  ok(op(53.12, 6.87) === 'veen', 'Veenkolonien');
+  ok(op(53.17, 6.4) === 'west', 'Westerkwartier');
+  ok(gebiedOf('hogeland', true) === 'stad' && gebiedOf(null, false) === null, 'in de stad is het stad, zonder streek niets');
+  const AREA = EVENT_IDS.filter((id) => EVENT_KINDS[id].gebied);
+  ok(AREA.length >= 14, 'minstens veertien gebiedsscenes', String(AREA.length));
+  for (const g of GEBIEDEN) {
+    const ids = eligibleKinds({ hour: 14, wet: 0, inCity: g === 'stad', gebied: g }).filter((id) => EVENT_KINDS[id].gebied === g);
+    ok(ids.length >= 3, 'gebied ' + g + ': minstens drie eigen scenes overdag', ids.join());
+    // een eigen scene komt vaak: minstens een derde van de keuzes
+    let eigen = 0; const N = 600; const r = rng(31 + g.length);
+    for (let i = 0; i < N; i++) { const id = pickKind({ hour: 14, wet: 0, inCity: g === 'stad', gebied: g }, r()); if (EVENT_KINDS[id].gebied === g) eigen++; }
+    ok(eigen / N >= 0.33, 'gebied ' + g + ': eigen scenes komen vaak voor', (eigen / N).toFixed(2));
+    // nooit in een ander gebied
+    for (const andere of GEBIEDEN) if (andere !== g) ok(!eligibleKinds({ hour: 14, wet: 0, inCity: andere === 'stad', gebied: andere }).some((id) => EVENT_KINDS[id].gebied === g), g + ' scenes niet in ' + andere);
+  }
+  ok(!eligibleKinds({ hour: 14, wet: 0, inCity: true }).some((id) => EVENT_KINDS[id].gebied), 'zonder gebied geen gebiedsscenes');
+  // de bijfiguren hebben geen eigennaam in hun regels (namen worden in de verhaalstappen ingeleid)
+  const namen = Object.keys(NAME_INTRO);
+  const regels = AREA.flatMap((id) => Object.values(EVENT_LINES[id] || {}).flat()).join(' ');
+  ok(!namen.some((nm) => new RegExp('\\b' + nm + '\\b').test(regels)), 'geen verhaalnaam in de regels van een gebiedsscene');
+  ok(AREA.every((id) => !/sneeuw|winter|\bijs\b|vorst/i.test(JSON.stringify(EVENT_LINES[id]))), 'altijd zomer in de regels');
+}
+
+// geluid (#1316): de ijscokar belt via het bestaande belgeluid, met een pauze; geen nieuw sample nodig
+{
+  const live = fs.readFileSync(new URL('../game/js/streeteventlive.js', import.meta.url), 'utf8');
+  ok(live.includes("ev.id === 'ijscokar' && dPlayer < 60") && live.includes("pushAudioEvent(world, { kind: 'bell'"), 'de ijscokar belt zo nu en dan');
+  ok(live.includes('ev.bellAt = now + 14'), 'met een pauze tussen twee belletjes');
+}
+
+// geluid (#1316): muzikant, duo en rommelmarkt hebben een eigen procedureel geluid (audio.js), met pauzes; zonder sample
+{
+  const live = fs.readFileSync(new URL('../game/js/streeteventlive.js', import.meta.url), 'utf8');
+  const au = fs.readFileSync(new URL('../game/js/audio.js', import.meta.url), 'utf8');
+  const lijst = fs.readFileSync(new URL('../game/js/sfx/sfxlist.js', import.meta.url), 'utf8');
+  ok(live.includes("(ev.id === 'muzikant' || ev.id === 'duo')") && live.includes("kind: 'busker'") && live.includes('ev.musicAt = now + 7'), 'muzikant en duo spelen met pauzes');
+  ok(live.includes("ev.id === 'rommelmarkt'") && live.includes("kind: 'marktgeroezemoes'") && live.includes('ev.marktAt = now + 4'), 'rommelmarkt geroezemoes met pauzes');
+  ok(au.includes("case 'busker': playBusker") && au.includes("case 'marktgeroezemoes': playMarktGeroezemoes"), 'audio.js speelt beide gebeurtenissen');
+  ok(!/\.(mp3|ogg|wav)/.test(au.slice(au.indexOf('function playBusker'), au.indexOf('// De reclametaxi'))), 'procedureel: geen sample');
+  ok(lijst.includes("kind: 'busker'") && lijst.includes("kind: 'marktgeroezemoes'"), 'in de geluidenlijst voor de luistertest');
+}
+
+// gelijkwaardig (besluit 13-12): de scène begint bij een willekeurige speler en de gast hoort het geluid zelf
+{
+  const live = fs.readFileSync(new URL('../game/js/streeteventlive.js', import.meta.url), 'utf8');
+  const c3 = fs.readFileSync(new URL('../game/js/coopextra3d.js', import.meta.url), 'utf8');
+  ok(live.includes('medespelers') && live.includes('plekken[Math.floor(Math.random() * plekken.length)]'), 'een scène kan bij elke speler beginnen');
+  ok(live.includes('dichtstbij(plekken, st.active.x, st.active.y)'), 'de scène blijft zolang iemand dichtbij is');
+  ok(c3.includes('gastStraatgeluid(world, r, nu)') && c3.includes("kind: 'busker'") && c3.includes("kind: 'bell'"), 'de gast speelt muziek en ijscobel lokaal');
 }
 
 console.log(fails ? `streetevents_test: ${fails} van ${n} mislukt` : `streetevents_test: ok (${n} controles)`);

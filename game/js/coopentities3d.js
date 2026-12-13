@@ -12,7 +12,8 @@ import { updatePlaneGear } from './planegear.js';
 import { uiterlijkSpec, gokUiterlijk } from './coopworld.js';
 import { doorsFor, ensureDoors, wantDoor } from './vehicledoors.js';
 import { syncVehicleDoors } from './vehicledoors3d.js';
-import { standVers, MISC_DEUREN, MISC_INSTAP, leesDeuren, leesInstappers, instapDeurMasker, gastDoelen } from './coopextra.js';
+import { speelGore } from './gore3d.js';
+import { standVers, MISC_DEUREN, MISC_INSTAP, MISC_GORE, leesGore, nieuweGore, leesDeuren, leesInstappers, instapDeurMasker, gastDoelen } from './coopextra.js';
 import { doelMarker } from './coopmissie.js';
 import { buildWorldMarker3D, setWorldMarkerKind, updateWorldMarker3D, disposeWorldMarker3D } from './worldmarker3d.js';
 import { markerBaseY } from './beacon_base.js';
@@ -240,6 +241,8 @@ export function syncHostEntities(world, dt = 1 / 60) {
   const instappers = mi ? (mi.lijst || (mi.lijst = leesInstappers(mi.data) || [])) : [];
   instapMasker = instapDeurMasker(instappers);
   world.coopInstappers = instappers;   // voor de tekening van wie instapt (fase en voortgang van de host)
+  const mg = stand && standVers(stand, world.time) ? stand.misc.get(MISC_GORE) : null;   // bloed en gore van de host (#944): met de eigen instelling getekend
+  if (mg) { const gs = world.coopGoreStand || (world.coopGoreStand = { laatste: null }); for (const r of nieuweGore(gs, mg.lijst || (mg.lijst = leesGore(mg.data) || []))) speelGore(world, r); }
   deurenOpen = 0;
   for (const v of host.voertuigen) {
     seen.add(v.id);

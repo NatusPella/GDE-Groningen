@@ -65,7 +65,7 @@ export const ICON_MAP = {
   tune_lak: 'palette', tune_afwerking: 'drop', tune_kleur2: 'palette', tune_strepen: 'flag-checkered', tune_sticker: 'stamp',
   tune_velgen: 'steering-wheel', tune_banden: 'circle-notch', tune_velgmaat: 'gauge', tune_spoiler: 'rocket', tune_kit: 'car-profile',
   tune_diffuser: 'wind', tune_dak: 'package', tune_uitlaat: 'gas-pump', tune_koplampen: 'lightbulb', tune_underglow: 'lightning',
-  tune_tint: 'sunglasses', tune_plaat: 'ticket', tune_hanger: 'leaf', tune_onderdelen: 'wrench', tune_builds: 'stack',
+  tune_tint: 'sunglasses', tune_plaat: 'ticket', tune_hanger: 'leaf', tune_aanhanger: 'truck', tune_onderdelen: 'wrench', tune_builds: 'stack',
   tune_motor: 'gauge', tune_ophanging: 'steering-wheel', tune_stoel: 'armchair', tune_geluid: 'speaker-high', tune_licht: 'lightbulb',
   tune_luifel: 'tent', tune_uitstalling: 'storefront', tune_bakkenlicht: 'siren', tune_lucht: 'cloud', tune_belettering: 'megaphone',
   tune_snack: 'hamburger', tune_details: 'ticket', tune_carrosserie: 'car-profile', tune_camera: 'camera', tune_voorna: 'arrows-left-right',

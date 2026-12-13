@@ -78,6 +78,8 @@ S.F2 = {
     { on: 'Ik bak. Jij rijdt', actor: 'tessa', anim: 'point' },
     { on: 'Ik bak. Jij rijdt', dt: 1.0, actor: 'tessa', anim: 'lean' },
     { on: 'Dat was mijn plan al', actor: 'tammo', anim: 'nod' },
+    { on: 'Sinds wanneer', actor: 'tessa', anim: 'hips' },
+    { on: 'Sinds de Escapade', actor: 'tammo', anim: 'shrug' },
   ],
   shots: [CLOSE('Is dat een knop of een gebed', 'tammo', { dist: 1.3, side: 0.6 }), { on: 'Ik bak. Jij rijdt', dt: 0.2, shot: 'dolly', from: [-0.2, -2.6, 1.5], to: [1.0, -2.0, 1.55], look: 'mid:tammo,tessa@1.35', fov: 36 }],
   wide: WIDE([-1.2, 2.6, 2.4], [0.4, 1.8, 2.0], 'mid:tammo,tessa@1.2'),
@@ -276,7 +278,7 @@ S['h16-vrijdag'] = {
     { on: 'Ik heb het nagekeken', actor: 'jelle', anim: 'point' },
     { on: 'Dan wordt het een mooie zomer', actor: 'tammo', anim: 'nod' },
   ],
-  shots: [CLOSE('Eén. Met mosterd', 'berend', { dist: 1.3 }), CLOSE('Het luik piept', 'henk', { dist: 1.3 }), { on: 'Goedemorgen, buren', dt: 0, shot: 'cut', at: [-2.4, 2.4, 1.7], look: 'jelle@1.55', fov: 34 }, { on: 'Dan wordt het een mooie zomer', dt: 0, shot: 'cut', at: [3.6, -2.4, 1.6], look: 'tammo@1.55', fov: 34 }],
+  shots: [CLOSE('Eén. Met mosterd', 'berend', { dist: 1.3, dt: -0.1 }), CLOSE('Het luik piept', 'henk', { dist: 1.3, dt: -0.1 }), { on: 'Goedemorgen, buren', dt: 0, shot: 'cut', at: [-2.4, 2.4, 1.7], look: 'jelle@1.55', fov: 34 }, { on: 'Dan wordt het een mooie zomer', dt: 0, shot: 'cut', at: [3.6, -2.4, 1.6], look: 'tammo@1.55', fov: 34 }],
   // de laatste regel blijft op Tammo's close (geen kraanshot dat hem uit beeld haalt, CS-R03)
   noEnd: true,
   crowd: { shape: 'line', pts: [[12, -8], [12, 10]], count: 10, side: 3, spread: 2.5, seed: 1611, key: 'cut:epiloog' },

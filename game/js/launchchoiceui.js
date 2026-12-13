@@ -190,9 +190,14 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   // Geeft false als de speler met Escape of B terugging: dan blijft het menu staan en begint er niets (fase 3, #1484).
   let kiestNiveau = false;
   const kiesNiveau = async () => {
-    if (!moeilijkheid) return true;
     kiestNiveau = true;
-    try { const D = await import('./difficultyui.js'); return (await D.askDifficultyInMenu({ plan: moeilijkheid })) !== false; } catch (e) { console.warn('moeilijkheid in het hoofdmenu', e); return true; } finally { kiestNiveau = false; }
+    try {
+      if (moeilijkheid) {
+        try { const D = await import('./difficultyui.js'); if ((await D.askDifficultyInMenu({ plan: moeilijkheid })) === false) return false; } catch (e) { console.warn('moeilijkheid in het hoofdmenu', e); }
+      }
+      // #1409: na het niveau de startwoning (alleen bij een nieuw spel; Escape gaat terug naar het menu, een fout slaat de kaart over)
+      try { const K = await import('./startwoningui.js'); return (await K.openStartwoningKaart({ overMenu: true })) !== null; } catch (e) { console.warn('startwoning in het hoofdmenu', e); return true; }
+    } finally { kiestNiveau = false; }
   };
   const doe = (id) => {
     if (kiestNiveau) return;

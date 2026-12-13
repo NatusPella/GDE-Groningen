@@ -63,6 +63,20 @@ export function posesFromScene(scene, anchor, duration, { stepS = 1, maxN = 120 
   return out;
 }
 
+// #1522: een scène die vlak na een andere begint, op dezelfde plek (de acts van de opening, een scène die op een scène volgt), heeft geen poort nodig:
+// de wereld rond dat pad stond er net nog en een duik naar zwart zou het einde van de vorige scène juist laten lijken. Puur.
+//   prev: de camerastanden van de vorige scène (of null), poses: die van de nieuwe, sinceS: seconden sinds de vorige eindigde.
+export const CHAIN_MAX_S = 2.5, CHAIN_MAX_M = 120;
+export function gateChained(prev, poses, sinceS, { maxS = CHAIN_MAX_S, maxM = CHAIN_MAX_M } = {}) {
+  if (!Array.isArray(prev) || !prev.length || !Array.isArray(poses) || !poses.length) return false;
+  if (!(sinceS >= 0 && sinceS <= maxS)) return false;
+  const pt = (q) => { const c = q && q.position; return c && Number.isFinite(c.x) && Number.isFinite(c.y) ? c : null; };
+  const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= maxM;
+  const pp = prev.map(pt).filter(Boolean);
+  if (!pp.length) return false;
+  return poses.every((q) => { const c = pt(q); return !!c && pp.some((b) => near(c, b)); });
+}
+
 export function ensureCutsceneReady(poses, { env, shot = false, p = CUT, black = true, regions: given = null, start = START } = {}) {
   const regions = given || shotRegions(poses, p);
   const cg = createCutsceneGate({ shot, p });

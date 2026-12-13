@@ -39,6 +39,7 @@ import { wedNodigUit, wedNuStarten } from './multiplayerwedstrijd.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
 import { hoofdspeler } from './players.js';
+import { inWereld } from './eigenslaap.js';
 import { FAREWELL } from './beppe_texts.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { noteMoney } from './finance.js';
@@ -524,6 +525,7 @@ const CSS = `
 #pg-panel .pg-order { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 #pg-panel .pg-order span { padding: 3px 8px; border-radius: 4px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
 #pg-panel .pg-order span.ok { background: var(--ds-c-groen-vlak); border-color: var(--ds-c-ink-bord); }
+#pg-panel .pg-order span.nu { border-width: 4px; font-weight: 800; background: var(--ds-c-ink-geel); }
 #pg-panel .pg-order span.bad { background: var(--ds-c-rood-vlak); border-color: var(--ds-c-rood); }
 #pg-panel .pg-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: 8px; font-size: 13px; color: var(--ds-c-ink-inkt); }
 #pg-panel .pg-menu kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; margin-right: 5px; box-sizing: border-box; background: var(--ds-c-toets-vlak); border: 0; border-radius: 5px; color: var(--ds-c-glas); font-weight: bold; text-shadow: none; box-shadow: 0 2px 0 var(--ds-c-toets-rand), 0 0 0 1px color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent); font: bold 12px var(--ds-font-tekst); }
@@ -649,7 +651,7 @@ function medalOf(id) {
 
 function ownTruck(w) {
   const o = getOwnedEntries().find((e) => e.key === 'fjordfrituur');
-  return o && o.v && !o.lost && w.vehicles.includes(o.v) && !o.v.wrecked ? o.v : null;
+  return o && o.v && !o.lost && inWereld(w, o.v) && !o.v.wrecked ? o.v : null;
 }
 
 function guideCandidates(w) {

@@ -192,6 +192,390 @@
       "regel": "CS-T04",
       "reden": "Zeven sprekers: de speelbare epiloog is een gewone vrijdag aan het luik, waar bekende gezichten één voor één langskomen voor een eierbal (canon 11-12). Elke klant zegt één of twee korte regels; de rij is de inhoud.",
       "akkoord": "G43 verhaaleinde (#1460, voorstel van de agent op de canon van de eigenaar van 11-12; verhaal-lead kan hem intrekken)"
+    },
+    {
+      "cutscene": "D1",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Dries, Tammo, Mevrouw Wassink, Anita): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "J2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Lammert, Anita, Durk, Douwe, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "J4",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Anita, Femke, Tammo, Rikus): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "J5",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Jelle Terpstra, Anita, Tammo, Deurwaarder, Douwe): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M09.outro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Geesje, Anita, Durk, Douwe): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M10.intro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Jelle Terpstra, Anita, Tammo, Durk): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M14.outro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Lammert, Deurwaarder, Tammo, Anita, Jelle Terpstra): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M16.outro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Durk, Douwe, Tammo, Anita, Kermisexploitant): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M17.outro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Tammo, Edzo, Anita, Stien): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M19.intro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Anita, Tammo, Durk, Douwe): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M19.outro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Jurylid, Mevrouw Hoving, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M20.intro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Berend Bos, Tammo, Anita, Durk, Douwe): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M21.4",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Tammo, Geesje, Kapitein Klaas, Tinus): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M22.intro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Tinus, Henk, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M25.intro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Anita, Oma Trijntje, Tammo, Mem Terpstra): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M26.4#7-14",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Durk, Douwe, Anita, Jelle Terpstra, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M26.5",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Anita, Jelle Terpstra, Tammo, Mem Terpstra): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M29.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Buurvrouw, Boer, Anita, Willemien, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M30.outro",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Geesje, Berend Bos, Jelle Terpstra, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "N5",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Anita, Tammo, Oom Hindrik, Tante Aaltje): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "N5.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (De notaris, Tammo, Tante Aaltje, Anita): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "W2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Durk, Anita, Douwe, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "Z1",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Wiebe Hazenberg, Tammo, Anita, Noor): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "d16x-hindrik",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Oom Hindrik, Anita, Tante Aaltje, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "d16x-route",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Wijkagent Bolhuis, Anita, Agent Joost, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "d7x-wassink",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Mevrouw Wassink, Dries, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h10-euroborg",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Hilbrand, Anita, Tammo, Jelle Terpstra): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h10x-feest",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Sander Poelman, Anita, Hilbrand, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h10x-feest.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Sander Poelman, Hilbrand, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h10x-stand",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Sander Poelman, Jelle Terpstra, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h11y-jury",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Mevrouw Hoving, Jurylid, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h11y-proef",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Beppe, Oma Trijntje, Tammo, Geesje, Anita): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h12d-joost",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Hoofdagent Wolthuis, Agent Joost, Tammo, Anita): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h14-terapel",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Berend Bos, Gea, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h2-scooters",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Meneer Veldkamp, Sander Poelman, Tammo, Anita): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h4-beheer",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Hayo Prins, Tammo, Anita, Geesje): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h4x-bel",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Oom Hindrik, Anita, Tammo, Tante Aaltje): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h5d-joost",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Agent Joost, Meneer Veldkamp, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6-bord",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Albert Teuben, Hayo Prins, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6-cafe",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Harmke, Anita, Eppo Rozema, Tammo, Albert Teuben): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6-scheids",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Marten, Eppo Rozema, Anita, Albert Teuben, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6d-invaller",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Eppo Rozema, Femke, Anita, Albert Teuben, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6d-invaller.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Femke, Anita, Albert Teuben, Eppo Rozema, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6x-bekerduel",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Eppo Rozema, Albert Teuben, Anita, Tammo, Hilbrand): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6x-bekerduel.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Eppo Rozema, Albert Teuben, Hilbrand, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6x-oefenduel",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Eppo Rozema, Hilbrand, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h6x-oefenduel.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Eppo Rozema, Hilbrand, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h7-wijziging",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Jelle Terpstra, Anita, Mevrouw Wassink, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h7x-dienstrooster",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Dries, Annemarie, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h7x-lijn",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Annemarie, Dries, Anita, Mevrouw Wassink, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h8-rubberboot",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Kapitein Klaas, Anita, Tammo, Jelle Terpstra): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h8x-binnenvaart",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Schipper Lammert, Dina, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h8x-binnenvaart.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Dina, Schipper Lammert, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h8x-rondvaart",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Noor, Wiebe Hazenberg, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h8x-rondvaart.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Noor, Wiebe Hazenberg, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M12.3",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 6 sprekers (Anita, Tammo, Dokter Dijkstra, Jelle Terpstra, Durk, Douwe): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M19.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Tammo, Anita, Jurylid, Douwe): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "J6",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Beppe, Anita, Tammo, Oma Trijntje): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "T4.1",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Berend Bos, Anita, Tammo, Tinus): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M20.4",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 5 sprekers (Oma Trijntje, Tammo, Anita, Berend Bos, Mem Terpstra): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "M26.3",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Tammo, Anita, Durk, Douwe): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "h16-oudwoude.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Jelle Terpstra, Mem Terpstra, Anita, Tammo): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "V1.1",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Albert Teuben, Eppo Rozema, Tammo, Anita): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "V1.2",
+      "regel": "CS-T04",
+      "reden": "Bewuste groepsscène met 4 sprekers (Eppo Rozema, Tammo, Anita, Albert Teuben): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
+      "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
     }
   ]
 }

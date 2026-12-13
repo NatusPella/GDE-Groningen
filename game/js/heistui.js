@@ -3,6 +3,8 @@
 // museum for the plan scene with the choice of approach, the card on the
 // empty cushion, the alarm vignette and the "hold O to skip" chip.
 import { dualHtml } from './subtitles.js';
+import { maakWidget } from './regelwidget.js';
+import { gezienInvoer } from './heistzicht.js';
 
 let root = null;
 let panel = null;
@@ -12,6 +14,8 @@ let note = null;
 let alarmEl = null;
 let flashEl = null;
 let skipEl = null;
+let gezienW = null;
+let gezienEl = null;
 
 const key = (k) => `<span class="hud-key">${k}</span>`;
 const pad = () => '<span class="hx-pad" aria-hidden="true">&#9679;&#9711;</span>'; // pad-glyph naast de toets (#629)
@@ -396,7 +400,26 @@ export function skipChip(show, hold = 0) {
   skipEl.style.setProperty('--hold', String(Math.max(0, Math.min(1, hold))));
 }
 
+// #989: de gezien-meter (oog-icoon, balk, "bijna gezien"); alleen zichtbaar zolang hij niet leeg is
+export function gezienMeter(m) {
+  if (!m && !gezienW) return;
+  ensureRoot();
+  if (!gezienW) {
+    gezienEl = document.createElement('div');
+    gezienEl.className = 'hx-gezien';
+    root.appendChild(gezienEl);
+    gezienW = maakWidget('limiet', gezienEl, gezienInvoer(0));
+    if (!gezienW) { gezienEl.remove(); gezienEl = null; return; }
+  }
+  Object.assign(gezienW.inv, gezienInvoer(m));
+  gezienW.inv.waarde = m > 0 ? Math.max(1, gezienW.inv.waarde) : 0;
+  gezienW.ververs();
+  gezienEl.hidden = !(m > 0.001);
+  gezienW.root.hidden = gezienEl.hidden;
+}
+
 export function disposeHeistUi() {
+  if (gezienEl) { gezienEl.remove(); gezienEl = null; gezienW = null; }
   closePanel();
   hidePlan(true);
   if (note) { note.remove(); note = null; }

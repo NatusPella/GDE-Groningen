@@ -47,7 +47,7 @@ De test `scripts/muziekdekking_test.mjs` leest de tabellen hieronder en controle
 | C17 | akte 3: de kus op de kermis | muziek valt weg, zachte stilte | n.v.t. | niets, alleen verre kermis | 20 s | nee | Stilte Noord / Na de Botsauto's | bestaat | stilte:story-M16.outro |
 | C18 | akte 4: de bruggenrace (bijbaan) | feestelijk, racend | 128 bpm | draaiorgel, trompet, trommel | 3 min | ja | Orgel Oosterhaven / Brugwachter Wacht Niet | bestaat | sfeer:missie_feest |
 | C19 | akte 4: de bruggen, elf slagen | één ritme, elf slagen | 66 bpm | kerkklok, pauken | 1 min | nee | De Elf Bruggen / Eén Maat, Elf Slagen | ontbreekt | - |
-| C20 | akte 4: de kruitkelder | alleen een druppel | n.v.t. | waterdruppel, galm | 30 s | ja | Stilte Noord / Druppel in de Kelder | ontbreekt | - |
+| C20 | akte 4: de kruitkelder | alleen een druppel | n.v.t. | waterdruppel, galm | 30 s | ja | Stilte Noord / Druppel in de Kelder | bestaat | stilte:story-M20.3 |
 | C21 | akte 4: het skûtsje, M11 en de sprint | zondags, varend, wedstrijd | 96 bpm | mandoline, accordeon, fluit | 3 min | ja | Zeilclub Zuidpier / Zondag Aan de Kade | bestaat | sfeer:missie_water |
 | C22 | akte 5: de knuffel | intiem | 60 bpm | piano | 1,5 min | nee | Tessa & Tammo / Net Te Dichtbij | ontbreekt | - |
 | C23 | akte 5: de colonne | blaaskapel van Oma's vrienden | 108 bpm | koper, bastuba, trommel | 2 min | nee | Oma's Vrienden Harmonie / Colonne naar de Dijk | ontbreekt | - |

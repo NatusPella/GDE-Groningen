@@ -178,7 +178,7 @@ export const TOUCH_ICONS = ICONS;
 const PH_TOUCH = {
   Spring: 'pijl_omhoog', Omhoog: 'pijl_omhoog', Omlaag: 'pijl_omlaag', Hoger: 'pijl_omhoog', Lager: 'pijl_omlaag', Vlieg: 'vliegtuig',
   Stop: 'stop', Start: 'afspelen', Overslaan: 'vooruit', Volgend: 'vooruit', Vuur: 'doel', Doel: 'doel', Richt: 'oog', Gebruik: 'hand',
-  Rennen: 'rennen', Sprint: 'rennen', Kusje: 'hart', Kaart: 'kaart', Radio: 'muziek', Zenders: 'koptelefoon', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
+  Rennen: 'rennen', Sprint: 'rennen', Kusje: 'hart', Kaart: 'kaart', Routepunt: 'kaart', Radio: 'muziek', Zenders: 'koptelefoon', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
   Achteruit: 'pijl_omlaag', Pauze: 'pauze', Meer: 'rooster', Alarm: 'waarschuwing', Noodrem: 'waarschuwing', Toeter: 'geluid', Gas: 'toerental', Film: 'camera',
   OK: 'vinkje', Ja: 'vinkje', Kies: 'vinkje', Nee: 'kruis', Dienst: 'schild', Links: 'pijl_links', Rechts: 'pijl_rechts',
   Linkerhand: 'pijl_links', Rechterhand: 'pijl_rechts', Mens: 'speler', 'Zeil vieren': 'zeilboot',
@@ -388,6 +388,7 @@ export function touchContext(w, { started = true, menuOpen = false, shiftMode = 
   // cijfers 1-4, Tab en Backspace: de minigame-indeling zet die op de D-pad, dus achter "Meer" (#151)
   if (w.minigameUntil > w.time) return 'minigame';
   if (hengel) return 'hengelen';
+  if (hoofdspeler(w) && hoofdspeler(w).zit && !hoofdspeler(w).zit.remote) return 'zit';   // een bankje of stoel (#1400): dezelfde indeling als op het pad
   return 'foot';
 }
 
@@ -466,9 +467,13 @@ export function touchMore(ctx) {
   // Andere kleren (#1154): op de controller staat het in het acties-wiel (WHEEL_ITEMS 'kleren', toets 6); een aanraakscherm heeft geen wiel
   // en geen vrije knop op de voetindeling, dus staat het achter Meer: een tik is de volgende outfit, te voet en in een voertuig.
   if (KLEREN_CTX.has(padCtx(ctx)) && !seen.has('6')) out.push({ slot: 'kleren', action: '6', label: 'Kleren' });
+  // Eigen doel (#1043): toets 5 zet een routepunt naar je doel op de kaart (nog eens: weg). Op de controller staat hij in het acties-wiel (WHEEL_ITEMS 'waypoint');
+  // een aanraakscherm heeft geen wiel en geen vrije knop, dus staat hij achter Meer: een tik zet of wist het routepunt, te voet, in een voertuig en in de lucht.
+  if (DOEL_CTX.has(padCtx(ctx)) && !seen.has('5')) out.push({ slot: 'doel', action: '5', label: 'Routepunt' });
   return out;
 }
 const KLEREN_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'kleren') || { ctx: [] }).ctx);
+const DOEL_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'waypoint') || { ctx: [] }).ctx);
 // de situaties waarin de radio bestaat: dezelfde als het zenderwiel van het acties-wiel (controls.js WHEEL_ITEMS)
 const RADIO_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'zenderwiel') || { ctx: [] }).ctx);
 

@@ -36,9 +36,13 @@ t('knoppen: prijs, voorraad, renoveren; onbekende acties weigeren', () => {
   assert.equal(M.manageAction(w, 111, 'raar', 1).ok, false);
   assert.equal(typeof M.manageAction(w, 111, 'renoveer').ok, 'boolean');
 });
-t('een gast beheert nooit (andermans spel) en een medespeler ziet Van <naam>', () => {
-  assert.equal(M.canManage({ coopRole: 'client' }, 111), false);
-  assert.equal(M.manageAction({ coopRole: 'client', money: 1e6 }, 111, 'prijs', 1).ok, false);
+t('een gast beheert zijn eigen pand net als de host, niet het pand van een ander; een medespeler ziet Van <naam>', () => {
+  const gast = { coopRole: 'client', money: 1e6, addMessage() {} };
+  assert.equal(M.canManage(gast, 111), true, 'het pand is van jou (eigen bezit, #429)');
+  assert.ok(M.manageAction(gast, 111, 'prijs', 1).ok, 'een gast stelt zijn eigen prijs in');
+  assert.equal(M.manageView(111, gast).canManage, true);
+  assert.equal(M.canManage(gast, 222), false, 'andermans pand beheer je niet');
+  assert.equal(M.manageAction(gast, 222, 'prijs', 1).ok, false);
   assert.equal(M.ownerOf(222, 'Lotte').label, 'Van Lotte');
 });
 t('verkopen via het pand levert 75%', () => {

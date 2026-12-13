@@ -8,7 +8,8 @@
 // Soorten (k): hedge (voortuinhaag, s m lang, h hoog; dezelfde soort en botsing als de gemapte heggen), lattenhek, schutting en
 // tuinpad (stukken van 2 m, 2 m en 1 m, `a` is de looprichting), fence (hekwerk voor bedrijven), klikogrijs/klikogroen/
 // klikoblauw, fietszwart/fietsrood/fietsblauw, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord (voorkant langs +a),
-// bermpaal, rietpol en hooibaal.
+// bermpaal, rietpol en hooibaal; brievenbus (op een paal aan de rand van de voortuin), carport (naast een woonhuis met ruimte),
+// pallets (op het terrein van een bedrijf, binnen het hek) en speeltoestel (bij een flat met ruimte).
 // Regels per buurttype (wat een gebouw is, volgt uit zijn voetafdruk en verdiepingen):
 //   woonhuis (25-450 m2, tot 3 lagen) met een straat ervoor: een voortuin met haag, lattenhek of open, een tuinpad naar de deur met
 //     een opening in de haag, kliko's, een fiets, een plantenbak; staat de gevel aan de stoep, dan hoogstens een kliko en een fiets;
@@ -23,7 +24,7 @@ import { boxOf } from './tileplace.js';
 import { pointInPolygon, polygonBounds } from './util.js';
 import { mulberry32 } from './rng.js';
 
-export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel'];
+export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer'];
 export const DETAIL_RULES = {
   houseMin: 25, houseMax: 450, houseLevels: 3, flatMin: 450, yardMin: 180, yardMax: 1500,
   sidewalk: 1.7,            // m tussen het hekje en de rand van de weg
@@ -239,6 +240,11 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
     const doorU = Math.round((rnd() - 0.5) * halfT * 0.9 * 2 * 2) / 2;
     const gd = Math.min(space - R.sidewalk, R.gardenMax);
     const style = rnd();
+    // huisnummerbord naast de voordeur, tegen de gevel (een laag paaltje, alleen waar ruimte is)
+    if (halfT >= 2 && rnd() < 0.85) {
+      const u = doorU + (doorU > 0 ? -0.8 : 0.8), [x, y] = at(u, 0.5);
+      if (Math.abs(u) < halfT - 0.2 && rowOk(u, 0.5, { house: 0.2, road: 0.4 }) && !taken(x, y, 0.6)) { put({ k: 'huisnummer', x, y, a: faceA }); claim(x, y); }
+    }
     if (gd >= 1.5 && halfT >= 2) {
       // voortuin: de haag of het hekje op gd van de gevel, over de hele breedte met een opening bij het tuinpad
       const u0 = -halfT - 0.1, u1 = halfT + 0.1, gate = 0.65;
@@ -266,6 +272,18 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
       if (rnd() < 0.3 && gd >= 2) {
         const side = rnd() < 0.5 ? -1 : 1, u = doorU + side * 1.5, [x, y] = at(u, 0.4);
         if (Math.abs(u) < halfT - 0.4 && rowOk(u, 0.4, { house: 0.2 }) && !taken(x, y, 0.9)) { put({ k: 'plantenbak', x, y, a: faceA }); claim(x, y); }
+      }
+      // brievenbus op een paal aan de rand van de tuin, naast het hek
+      if (rnd() < 0.45) {
+        const side = rnd() < 0.5 ? -1 : 1, u = doorU + side * 1.2, d = gd - 0.35, [x, y] = at(u, d);
+        if (Math.abs(u) < halfT && rowOk(u, d, { house: 0.4, road: 0.4 }) && !taken(x, y, 0.8)) { put({ k: 'brievenbus', x, y, a: faceA }); claim(x, y); }
+      }
+      // carport naast het huis (alleen met ruimte aan de zijkant: de lange kant loopt langs het huis, tot net voor de gevel uit)
+      if (space >= 4 && halfT >= 3 && rnd() < 0.18) {
+        const side = rnd() < 0.5 ? -1 : 1, u = side * (halfT + 2.1), d = -1.8, [x, y] = at(u, d);
+        const corners = [[-2.6, -1.4], [-2.6, 1.4], [2.6, -1.4], [2.6, 1.4]];
+        const ok = clear(x, y, { house: 0.5, road: 0.6 }) && corners.every(([cu, cv]) => clear(x + nx * cu + tx * cv, y + ny * cu + ty * cv, { house: 0.5, road: 0.6 })) && !taken(x, y, 3);
+        if (ok) { put({ k: 'carport', x, y, a: faceA }); claim(x, y); }
       }
       // kliko's: één of twee in de tuin, aan de kant van de gevel zonder deur
       const kn = rnd() < 0.78 ? (rnd() < 0.42 ? 2 : 1) : 0;
@@ -320,6 +338,12 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
       const u = (rnd() < 0.5 ? -1 : 1) * Math.min(halfT - 1.5, 4 + rnd() * 4), [x, y] = at(u, space - 3.2);
       if (clear(x, y, { house: 1, road: 0.8 }) && !taken(x, y, 2)) { put({ k: 'afvalzuil', x, y, a: Math.atan2(ny, nx) }); claim(x, y); }
     }
+    // een speeltoestel op het grasveld voor de flat (alleen met ruimte)
+    if (space >= 11 && halfT >= 6 && rnd() < 0.3) {
+      const u = (rnd() < 0.5 ? -1 : 1) * (2 + rnd() * Math.max(0, halfT - 6)), [x, y] = at(u, 5.2);
+      const corners = [[-1.8, -0.9], [-1.8, 0.9], [1.8, -0.9], [1.8, 0.9]];
+      if (clear(x, y, { house: 1.5, road: 1.5 }) && corners.every(([cu, cv]) => clear(x + nx * cu + tx * cv, y + ny * cu + ty * cv, { house: 1.2, road: 1.2 })) && !taken(x, y, 3)) { put({ k: 'speeltoestel', x, y, a: Math.atan2(ny, nx) }); claim(x, y); }
+    }
   }
 
   function worksDetail(b, box, f, rnd) {
@@ -328,6 +352,14 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
     const at = (u, d) => [box.x + nx * (half + d) + tx * u, box.y + ny * (half + d) + ty * u];
     const d = space - 2.4, gate = 3.2, tAng = Math.atan2(ty, tx);
     if (d < 2.5) return;
+    // pallets met lading op het terrein, tussen gevel en hek
+    const stacks = rnd() < 0.7 ? 1 + Math.floor(rnd() * 3) : 0;
+    for (let i = 0; i < stacks; i++) {
+      const u = (rnd() < 0.5 ? -1 : 1) * (gate + 1.2 + rnd() * Math.max(0, halfT - gate - 2.4)), dd = 1.4 + rnd() * Math.max(0, d - 3), [x, y] = at(u, dd);
+      if (Math.abs(u) > halfT - 0.4 || !clear(x, y, { house: 0.7, road: 0.8 }) || taken(x, y, 1.6)) continue;
+      put({ k: 'pallets', x, y, a: tAng + (rnd() - 0.5) * 0.3 });
+      claim(x, y);
+    }
     for (const [a0, a1] of [[-halfT - 0.5, -gate], [gate, halfT + 0.5]]) {
       if (a1 - a0 < 3) continue;
       const n = Math.ceil((a1 - a0) / 4), len = (a1 - a0) / n;

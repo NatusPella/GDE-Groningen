@@ -157,6 +157,8 @@ for (const k of ['mm-gevaar', 'mm-rival', 'mm-halte', 'mm-ring', 'mm-pad', 'mm-b
   const e = escapeSpot({ x: 0, y: 0, r: 100 }, { x: 50, y: 0 });
   ok(e && Math.abs(e.x - 140) < 1e-6 && Math.abs(e.y) < 1e-6 && e.r === 30, 'escape lies margin outside the circle on the player side');
   ok(escapeSpot({ x: 0, y: 0, r: 100 }, { x: 0, y: 0, angle: Math.PI / 2 }).y > 100, 'at the centre: ahead of the heading');
+  ok(escapeSpot({ x: 0, y: 0, r: 100 }, { x: 150, y: 0 }) === null && escapeSpot({ x: 0, y: 0, r: 100 }, { x: 0, y: -101 }) === null, '#1557: buiten de zone geen uitgangsmarkering');
+  ok(escapeSpot({ x: 0, y: 0, r: 100 }, { x: 99, y: 0 }) !== null, '#1557: net binnen de zone wel');
   ok(escapeSpot(null, { x: 0, y: 0 }) === null && escapeSpot({ x: 0, y: 0, r: 0 }, { x: 1, y: 1 }) === null, 'no circle, no escape');
 }
 

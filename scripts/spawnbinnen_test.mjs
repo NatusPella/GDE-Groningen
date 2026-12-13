@@ -28,7 +28,8 @@ ok(k({ situatie: 'laden', saveCtx: 'home', binnenSave: true }).plek === 'binnen'
 ok(k({ situatie: 'laden', saveCtx: 'home', binnenSave: false }).plek === 'buiten', 'laden: een save die buiten stond blijft buiten');
 ok(k({ situatie: 'laden', saveCtx: 'busy' }).plek === 'houd' && k({ situatie: 'laden', saveCtx: 'free' }).plek === 'houd', 'laden: midden in een missie of ergens anders houdt de plek');
 ok(k({ situatie: 'laden', saveCtx: 'busy', binnenSave: true }).plek === 'houd', 'laden: een missie gaat voor binnen');
-ok(k({ situatie: 'laden', saveCtx: 'home', rol: 'gast' }).plek === 'buiten', 'laden: een gast staat bij de host, niet in zijn woning');
+ok(k({ situatie: 'laden', saveCtx: 'home', rol: 'gast' }).plek === 'binnen', 'laden: een gast laadt in zijn eigen woning (elke speler gelijk)');
+ok(k({ situatie: 'laden', saveCtx: 'busy', rol: 'gast' }).plek === 'houd', 'laden: een gast midden in een missie houdt zijn laatste plek');
 ok(k({ situatie: 'laden', saveCtx: 'home', rol: 'host' }).plek === 'binnen', 'laden: de host begint zelf boven');
 ok(k({ situatie: 'laden', saveCtx: 'home', instelling: false }).plek === 'buiten', 'laden: met Start binnen uit begint hij buiten');
 // nieuw spel en opening
@@ -41,7 +42,7 @@ ok(k({ situatie: 'reis-thuis' }).plek === 'buiten', 'een taxi of kaartreis naar 
 ok(k({ situatie: 'missie-thuis' }).plek === 'buiten', 'een missie die thuis eindigt: bij de deur');
 ok(k({ situatie: 'ziekenhuis' }).plek === 'buiten', 'na het ziekenhuis sta je niet thuis');
 ok(k({ situatie: 'hostwissel' }).plek === 'houd', 'een hostwissel verplaatst niemand');
-ok(k({ situatie: 'gast-aansluit' }).plek === 'buiten', 'een gast die aansluit komt naast de host');
+ok(k({ situatie: 'gast-aansluit' }).plek === 'binnen' && k({ situatie: 'gast-aansluit', saveCtx: 'free' }).plek === 'houd', 'een gast die aansluit komt in zijn eigen woning of houdt zijn laatste plek');
 ok(k({ situatie: 'bestaat-niet' }).plek === 'buiten', 'een onbekende situatie valt terug op buiten');
 ok(SITUATIES.every((s) => ['binnen', 'buiten', 'houd'].includes(k({ situatie: s, saveCtx: 'home' }).plek) && k({ situatie: s }).reden.length > 10), 'elke situatie geeft een plek en een reden');
 // de woning bestaat niet of kan niet gebouwd worden: terugval
@@ -191,7 +192,7 @@ ok(k({ situatie: 'laden', saveCtx: 'home', binnenSave: false, verhaalThuis: true
 ok(k({ situatie: 'laden', saveCtx: 'home', binnenSave: false, verhaalThuis: false }).plek === 'buiten', 'Doorgaan: zonder thuisstap blijft een save van buiten buiten');
 ok(k({ situatie: 'laden', saveCtx: 'busy', binnenSave: false, verhaalThuis: true }).plek === 'houd', 'Doorgaan: een missie gaat voor de thuisstap');
 ok(k({ situatie: 'laden', saveCtx: 'home', binnenSave: false, verhaalThuis: true, instelling: false }).plek === 'buiten', 'Doorgaan: Start binnen uit blijft buiten (de scene wacht dan)');
-ok(k({ situatie: 'laden', saveCtx: 'home', binnenSave: false, verhaalThuis: true, rol: 'gast' }).plek === 'buiten', 'Doorgaan als gast: lokaal buiten bij de host');
+ok(k({ situatie: 'laden', saveCtx: 'home', binnenSave: false, verhaalThuis: true, rol: 'gast' }).plek === 'binnen', 'Doorgaan als gast: net als ieder ander boven als de stap thuis speelt');
 ok(k({ situatie: 'opening-na-laden' }).plek === 'binnen' && k({ situatie: 'opening-na-laden', instelling: false }).plek === 'buiten', 'na de opening van een geladen spel ga je weer naar boven (instelling aan)');
 ok(stepPlaysAtHome({ goal: { type: 'home' } }) && stepPlaysAtHome({ goal: { type: 'night' }, homeScene: { id: 'M06.0' } }), 'een home-stap en een stap met homeScene spelen thuis');
 ok(!stepPlaysAtHome({ goal: { type: 'opening' } }) && !stepPlaysAtHome({ goal: { type: 'train' } }) && !stepPlaysAtHome(null), 'de opening en andere stappen spelen niet thuis');
@@ -199,7 +200,7 @@ ok(playRule({ speeltThuis: true, binnen: true }).actie === 'start', 'cutscene th
 ok(playRule({ speeltThuis: false, binnen: false }).actie === 'start', 'cutscene op straat: start');
 ok(playRule({ speeltThuis: true, binnen: false, thuis: flat }).actie === 'breng-binnen', 'cutscene thuis, speler buiten: eerst naar binnen brengen');
 ok(playRule({ speeltThuis: true, binnen: false, thuis: flat, instelling: false }).actie === 'wacht', 'cutscene thuis, instelling uit: wachten, nooit stil starten');
-ok(playRule({ speeltThuis: true, binnen: false, thuis: flat, rol: 'gast' }).actie === 'wacht', 'cutscene thuis, gast buiten: wachten');
+ok(playRule({ speeltThuis: true, binnen: false, thuis: flat, rol: 'gast' }).actie === 'breng-binnen', 'cutscene thuis, gast buiten: ook naar binnen gebracht');
 ok(playRule({ speeltThuis: true, binnen: false, thuis: null }).actie === 'wacht', 'cutscene thuis zonder interieur: wachten');
 {
   const home = fs.readFileSync(new URL('../game/js/home.js', import.meta.url), 'utf8');

@@ -401,6 +401,7 @@ S.J5 = {
   },
   props: {
     autootje: { kind: 'auto', at: [1.8, 4.6, 0], face: 0 },
+    klem: { kind: 'wielklem', at: [3.2, 3.5, 0], face: 270 }, // om het voorwiel aan de kant van de straat
     limo: { kind: 'limo', at: [14.0, -7.5, 0], face: 120 },
     map: { kind: 'map', at: [3.8, -0.2, 1.1] },
     trommel: { kind: 'broodtrommel', at: [8.4, -2.9, 1.0], hidden: true },

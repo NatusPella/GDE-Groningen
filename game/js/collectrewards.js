@@ -21,6 +21,7 @@ export const SOURCES = {
   streekgeheimen: { label: 'Streekgeheimen', scope: 'apparaat' },
   wereldeinden: { label: 'Wereldeinden', scope: 'apparaat' },
   herkenningspunten: { label: 'Herkenningspunten', scope: 'apparaat' },
+  gebieden: { label: 'Veroverde gebieden', scope: 'apparaat' }, // #1482: gebiedenlive.js, de gebieden die helemaal gedaan zijn
 };
 
 // De souvenirs: een bestaand productmodel (shopmodels3d.js BUILD) met soms een eigen tint, op het dressoir achter de bank.
@@ -71,6 +72,11 @@ export const REWARDS = [
   R('a-50', 'herkenningspunten', { at: 50 }, 'souvenir', { souvenir: 'ansichtkaart' }, 'Ansichtkaart uit Grunn', '50 herkenningspunten in het album'),
   R('a-150', 'herkenningspunten', { at: 150 }, 'souvenir', { souvenir: 'stripboek' }, 'Stripboek van Tammo en de eierbal', '150 herkenningspunten in het album'),
   R('a-300', 'herkenningspunten', { at: 300 }, 'kleding', { piece: 'colbert.bordeaux' }, 'Colbert in bordeaux', '300 herkenningspunten in het album'),
+  // #1482: kleding als beloning ook voor veroverde gebieden en de hele eierbalverzameling (zeldzame stukken die de winkel niet verkoopt)
+  R('v-3', 'gebieden', { at: 3 }, 'kleding', { piece: 'parels.wit' }, 'Parelsnoer in wit', '3 veroverde gebieden'),
+  R('v-10', 'gebieden', { at: 10 }, 'kleding', { piece: 'kroontje.mosterd' }, 'Gouden kroontje', '10 veroverde gebieden'),
+  R('v-30', 'gebieden', { at: 30 }, 'kleding', { piece: 'ketting.mosterd' }, 'Gouden ketting', '30 veroverde gebieden'),
+  R('e-30', 'eierballen', { at: 30 }, 'kleding', { piece: 'feestoren.roze' }, 'Feestoren in roze', 'alle 30 eierballen van de stad'),
 ];
 export const REWARD_BY_ID = Object.fromEntries(REWARDS.map((r) => [r.id, r]));
 // De kledingstukken die alleen te verdienen zijn: de winkel verkoopt ze niet (clothing.js shopStock).

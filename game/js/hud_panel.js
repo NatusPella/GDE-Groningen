@@ -1568,9 +1568,10 @@ const WEAPON_LABELS = {
   fists: 'VUISTEN', pistol: 'PISTOOL', uzi: 'MACHINEPISTOOL', shotgun: 'HAGELGEWEER',
   knuppel: 'HONKBALKNUPPEL', hockeystick: 'HOCKEYSTICK', bezem: 'BEZEM', fietspomp: 'FIETSPOMP', klomp: 'KLOMP', polsstok: 'POLSSTOK',
   jachtgeweer: 'JACHTGEWEER', waterpistool: 'WATERPISTOOL', carbidbus: 'CARBIDBUS', vuurwerk: 'VUURWERKPIJLEN',
+  frituurschep: 'FRITUURSCHEP', revolver: 'REVOLVER', karabijn: 'KARABIJN', mitrailleur: 'MITRAILLEUR', dubbelloops: 'DUBBELLOOPS',
 };
 // melee weapons never run out: no count next to the name
-const NO_COUNT = new Set(['knuppel', 'hockeystick', 'bezem', 'fietspomp', 'klomp', 'polsstok']);
+const NO_COUNT = new Set(['knuppel', 'hockeystick', 'bezem', 'fietspomp', 'klomp', 'polsstok', 'frituurschep']);
 // Simple original silhouettes (48x24 viewBox), drawn in the HUD foreground colour.
 const WEAPON_ICONS = {
   // front-on fist: four knuckles, thumb wrapped across, wrist below
@@ -1592,6 +1593,12 @@ const WEAPON_ICONS = {
   waterpistool: '<path d="M8 7h26c2 0 3 1 3 2.5v1.8H44V14h-7v.4c0 1-1 1.6-2.2 1.6H22l-2 6h-7l2-6H10c-1.8 0-3-1.2-3-2.8V9.5C7 8 7.4 7 8 7z"/><circle cx="18" cy="5.2" r="4.4"/>',
   carbidbus: '<path d="M8 6h22c1.4 0 2.4 1 2.4 2.4v.4h4v6.4h-4v.4c0 1.4-1 2.4-2.4 2.4H8c-1.4 0-2.4-1-2.4-2.4V8.4C5.6 7 6.6 6 8 6z"/><rect x="37" y="10.2" width="4" height="3.6" rx="1"/><path d="M42 12l3-3M42 12l3.4 1.2M42 12l2 3.4" stroke="currentColor" stroke-width="1.1"/><path d="M14 6v12M24 6v12" stroke="rgba(0,0,0,.35)" stroke-width="1"/>',
   vuurwerk: '<path d="M28 7h10l6 5-6 5H28z"/><rect x="2" y="11" width="27" height="2" rx="1"/><path d="M26 12H8" stroke="rgba(0,0,0,.35)"/><path d="M28 9.5v5" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/>',
+  // G47: the scoop with its holes, a revolver with its drum, a carbine with a curved magazine, a machine gun with its jacket and bipod, two barrels
+  frituurschep: '<rect x="2" y="10.8" width="20" height="2.6" rx="1.3"/><rect x="21" y="11.3" width="9" height="1.6"/><path d="M30 6h14v12H30z"/><path d="M33 9h2v2h-2zM38 9h2v2h-2zM33 13.5h2v2h-2zM38 13.5h2v2h-2z" fill="rgba(0,0,0,.45)"/>',
+  revolver: '<path d="M10 6h30v4.5H22v2h-4l-3 9H9l2.4-9H10z"/><rect x="16" y="4.5" width="9" height="8.5" rx="2.5"/><path d="M18 6.5v5M21 6.5v5" stroke="rgba(0,0,0,.4)" stroke-width="1"/><rect x="39" y="4.5" width="2" height="2"/>',
+  karabijn: '<path d="M2 7.5h4l2-1h30v1.5h8v2h-8v1.5H30v1.5h-8l-2 6h-5l1.6-6H12l-3 1.5H2z"/><path d="M23 13h5l2 8-4.5 1.2z"/>',
+  mitrailleur: '<path d="M1 8h6l2-1.5h12v-2h8v2h3v-.5h15v3H32v2H22l-1.6 6h-4.6l1-6H9l-2.5 2H1z"/><path d="M22 12h7v6h-7z"/><path d="M36 11l-3 9M38 11l3 9" stroke="currentColor" stroke-width="1.3"/><path d="M23.5 7.5v3M26 7.5v3M28.5 7.5v3" stroke="rgba(0,0,0,.4)" stroke-width="1"/>',
+  dubbelloops: '<path d="M1 11.5l8-.6 8-1.2h29v1.8H22v.8h24v1.8H22v1h-6l-6 3.5H3.5l2.2-4.8H1z"/><rect x="20" y="9" width="3.5" height="1.6" rx=".8"/>',
 };
 
 let moneyShown = null;
@@ -1810,9 +1817,10 @@ function updateRegelwidgets(world, kind) {
   const limo = kind === 'mission' && m && m.phase === 'active' && Number.isFinite(m.limoAfstand) ? m : null;
   updateLimoMeter(limo);
   const zoek = updateZoekTeller(world, kind);
+  const jobRegels = updateJobRegels(world, kind);
   if (!egg) {
     if (els.rwEgg) { els.rwEgg.verberg(); els.rwEggen.verberg(); }
-    if (!limo && !zoek) els.objRegel.hidden = true;
+    if (!limo && !zoek && !jobRegels) els.objRegel.hidden = true;
     return;
   }
   const vracht = egg.eggsVracht || { label: 'Eieren', icoon: 'ei' }; // V3c (#1460): M28 rijdt dozen
@@ -1832,6 +1840,25 @@ function updateRegelwidgets(world, kind) {
   v.heel = heel; v.totaal = egg.eggsTotaal;
   els.rwEgg.ververs();
   els.rwEggen.ververs();
+}
+
+// #989: de regelwidgets die een bijbaan zelf meegeeft (sidejobs.js p.regels, jobregels.js): bieten, vracht. Eén widget per id;
+// wat de klus niet (meer) meegeeft wordt verborgen. Geeft waar als er iets te zien is.
+function updateJobRegels(world, kind) {
+  const lijst = kind === 'job' && world.sideJob && world.sideJob.active ? world.sideJob.regels : null;
+  const wid = els.rwJob || (els.rwJob = new Map());
+  if (!lijst || !lijst.length) { for (const w of wid.values()) w.verberg(); return false; }
+  const nu = new Set();
+  for (const r of lijst) {
+    nu.add(r.id);
+    let w = wid.get(r.id);
+    if (!w) { zetAankondiger(announce); w = maakWidget(r.type, els.objRegel, { ...r.opt }); if (!w) continue; wid.set(r.id, w); }
+    Object.assign(w.inv, r.inv);
+    w.ververs();
+  }
+  for (const [id, w] of wid) if (!nu.has(id)) w.verberg();
+  els.objRegel.hidden = false;
+  return true;
 }
 
 // #989: de zoektocht van de politie als teller: hoe lang nog tot er een ster af gaat. Alleen bij de doelregel Blijf uit

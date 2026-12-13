@@ -9,6 +9,7 @@ import { spawnFxPuff } from './fx3d.js';
 import { inPassage } from './collision.js';
 import { rand } from './rng.js';
 import { isMinorPed, GORE_QUEUE_MAX, GORE_LIFE_MAX } from './vehiclehit.js';
+import { meldGore, GORE_SPRAY, GORE_PLAS, GORE_GIB } from './goresync.js';
 
 // Carmageddon-style gore behind the "Bloed en ledematen" setting: people hit
 // hard enough burst into chunky body parts, blood sprays and splats on the
@@ -76,6 +77,7 @@ function sfx(world, kind, x, y, strength) {
 export function splatterPed(ped, world, o = {}) {
   if (!goreOn() || ped.gibbed || isMinorPed(ped)) return false;
   ped.gibbed = true;
+  if (world.coopRole !== 'client') meldGore(world, GORE_GIB, ped.x, ped.y, o.vx || 0, o.vy || 0, o.vz ?? 4); // een gast ziet het ook (goresync.js)
   ped.ragdoll = null;
   ped.knockVX = 0;
   ped.knockVY = 0;
@@ -89,17 +91,28 @@ export function splatterPed(ped, world, o = {}) {
 // A body that bleeds out: a pool grows under it once the ragdoll settles.
 export function bleedPed(ped, world, o = {}) {
   ped._diedAt = world.time;
-  if (!goreOn() || ped.gibbed || isMinorPed(ped)) return;
+  if (ped.gibbed || isMinorPed(ped)) return;
+  if (world.coopRole !== 'client') meldGore(world, GORE_PLAS, ped.x, ped.y, 0, 0, o.size ?? 1); // ook als dit scherm geen gore toont: een gast kiest zelf (goresync.js)
+  if (o.spray) bloodSpray(world, ped.x, ped.y, o.spray.dx || 0, o.spray.dy || 0, o.spray.k ?? 0.5); // meldt zelf, tekent alleen met gore aan
+  if (!goreOn()) return;
   if (bleeders.length > 16) bleeders.shift();
   bleeders.push({ ped, t0: world.time, size: o.size ?? 1 });
   if (o.vehicle) enqueue({ kind: 'car', vehicle: o.vehicle, n: 1 + (Math.random() < 0.6 ? 1 : 0), x: ped.x, y: ped.y });
-  if (o.spray) bloodSpray(world, ped.x, ped.y, o.spray.dx || 0, o.spray.dy || 0, o.spray.k ?? 0.5);
 }
 
 // Short burst of droplets at (x, y), thrown along (dx, dy); k 0..1.
 export function bloodSpray(world, x, y, dx, dy, k = 0.4, h = 1.15) {
+  if (world.coopRole !== 'client') meldGore(world, GORE_SPRAY, x, y, dx, dy, k);
   if (!goreOn()) return;
   enqueue({ kind: 'spray', x, y, dx, dy, k, h });
+}
+
+// Gast (Samen spelen): een gebeurtenis van de host tekenen, met de eigen instelling (bij uit doet drain() niets). goresync.js
+export function speelGore(world, r) {
+  if (!r || !goreOn()) return;
+  if (r.soort === GORE_SPRAY) enqueue({ kind: 'spray', x: r.x, y: r.y, dx: r.a, dy: r.b, k: r.c, h: 1.15 });
+  else if (r.soort === GORE_PLAS) enqueue({ kind: 'plas', x: r.x, y: r.y, size: r.c || 1 });
+  else if (r.soort === GORE_GIB) enqueue({ kind: 'gib', x: r.x, y: r.y, vx: r.a, vy: r.b, vz: r.c || 4, vehicle: null, pal: paletteOf({}), blast: false });
 }
 
 // An animal run over. burst: it comes apart like a pedestrian does (small
@@ -814,6 +827,7 @@ export function updateGore3D(dt, world, sc) {
       else if (e.kind === 'spray') doSpray(e, world);
       else if (e.kind === 'car') splatVehicle(e.vehicle, e.n);
       else if (e.kind === 'animal') doAnimal(e);
+      else if (e.kind === 'plas') addDecal(pools, e.x + rand(-0.15, 0.15), e.y + rand(-0.15, 0.15), rand(1.1, 1.5) * e.size, { grow: rand(5, 7), life: POOL_LIFE, alpha: 0.9 });
     }
     queue.length = 0;
     updateBleeders(world);

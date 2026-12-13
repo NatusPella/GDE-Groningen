@@ -18,6 +18,7 @@ import { makeHeli, HELI_MODEL } from './heliflight.js';
 import { makePlan, clearRings, RING_R } from './heliplan.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { kodeerRingen, leesRingen, maakVlieger, tikVlieger, startRij, ringTekst, TOCHT_CAP_S, NA_EERSTE_S } from './heliringrules.js';
+import { devWarn } from './devwarn.js';
 
 const NAAM = 'Heli-ringtocht';
 const COUNTDOWN = 4;
@@ -61,7 +62,7 @@ function maakRingen(w) {
 function wisTekening() {
   if (!tekening) return;
   const sc = getScene();
-  if (sc && tekening.groep) { sc.remove(tekening.groep); try { disposeObject(tekening.groep); } catch (e) { /* al weg */ } }
+  if (sc && tekening.groep) { sc.remove(tekening.groep); try { disposeObject(tekening.groep); } catch (e) { devWarn('heliringwedstrijd', e); } }
   tekening = null;
 }
 function zetTekening(sleutel, ringen) {

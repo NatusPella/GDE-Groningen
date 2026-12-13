@@ -11,6 +11,7 @@ import { applyInteriorCut } from './interiorcut3d.js'; // F4m: geen regen binnen
 import { updateWorldLife } from './worldlife3d.js'; // wereld levend (21-11): dagelijkse evenementen en dieren, 3 instanced meshes
 import { summerLayer, combineSummer, rainbowStrength } from './summerday.js'; // zomervariatie per kalenderdag (21-11)
 import { createWeatherState, stepWeather, regionWeather, regionAt } from './weatherstate.js';
+import { monumentTintAt } from './heritagearea.js'; // #1221: een monumentgebied krijgt een warmer papier
 import { areaMoodWeights, areaMoodLook, MOOD_EASE_S } from './areamood.js'; // streeksfeer (22-11): Waddenkust, Lauwersmeer, Veenkoloniën
 import { qualityLook, regionHaze, sunGlow, createStormPlanner, stepStorm, flashAt, mistAtHeight, MIST_NEAR, MIST_FAR, SKYLINE_FOG, skylineFogCaps } from './weatherlook.js';
 
@@ -385,7 +386,8 @@ export function applyWeatherToScene3D(scene, renderer, world, dt, px, py, cam = 
   _moodW.lauwers = easeTo(_moodW.lauwers, _moodTarget.lauwers, dt, MOOD_EASE_S);
   _moodW.veen = easeTo(_moodW.veen, _moodTarget.veen, dt, MOOD_EASE_S);
   areaMoodLook(_moodW, world.dayNight ? world.dayNight.sunElevation : 30, _mood);
-  _moodTint.setRGB(_mood.tint[0], _mood.tint[1], _mood.tint[2]);
+  const warm = monumentTintAt(px, py);   // 0 buiten een monumentgebied; Bourtange 0,06 in de kern, zacht uitdovend
+  _moodTint.setRGB(_mood.tint[0] * (1 + warm), _mood.tint[1] * (1 + warm * 0.3), _mood.tint[2] * (1 - warm));
   _moodZenith.setRGB(1 + (_mood.tint[0] - 1) * MOOD_ZENITH_K, 1 + (_mood.tint[1] - 1) * MOOD_ZENITH_K, 1 + (_mood.tint[2] - 1) * MOOD_ZENITH_K);
   scene.userData.areaMood = _mood;
 
@@ -435,7 +437,8 @@ export function applyWeatherToScene3D(scene, renderer, world, dt, px, py, cam = 
     }
     const glow = sunGlow(world.dayNight ? streekZonHoogte(region, world.dayNight.hour) : 30, cloud);
     if (glow.strength > 0.01) {
-      _glow.setRGB(glow.color[0], glow.color[1], glow.color[2]);
+      const gt = _mood.glowTint || [1, 1, 1];   // #1291: de gloed heeft per streek een eigen kleur
+      _glow.setRGB(Math.min(1, glow.color[0] * gt[0]), Math.min(1, glow.color[1] * gt[1]), Math.min(1, glow.color[2] * gt[2]));
       u.uHorizon.value.lerp(_glow, Math.min(0.5, glow.strength * 0.35 * _mood.glow));
     }
     u.uSunStrength.value = base.sunStrength * (1 - cloud);

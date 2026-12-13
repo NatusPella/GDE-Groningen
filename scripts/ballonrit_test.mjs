@@ -65,13 +65,13 @@ const vlieg = (c, input, secs, w) => { for (let t = 0; t < secs; t += 0.1) V.ste
   ok(pos.every((p) => Number.isFinite(p.x) && Number.isFinite(p.z)) && (pos[0].x !== pos[1].x || pos[0].y !== pos[1].y), 'eindig en niet op dezelfde plek');
 }
 
-// 5) een gast is nooit piloot: zonder piloot stapt hij niet in, met piloot als passagier
+// 5) elke speler is gelijk (ADR 0069): in een lege mand is ook een gast piloot, met een piloot is hij passagier
 {
   const c = V.makeBalloonCraft(site);
-  eq(V.kanInstappen(c, naast({ slot: 1, gast: true }), world()).reden, 'geenPiloot', 'gast zonder piloot: niet');
-  ok(!magBesturen(c, 1) && weigerReden(c, 1) === 'niet', 'coopbestuur: een gast bestuurt de ballon niet');
+  eq(V.kanInstappen(c, naast({ slot: 1, gast: true }), world()).rol, 'piloot', 'gast in een lege mand: piloot');
+  ok(!magBesturen(c, 1) && weigerReden(c, 1) === 'niet', 'coopbestuur: de mand is geen voertuig om te besturen, de brander loopt via multiplayerballon.js');
   ok(weigerReden(c, 0) === 'niet', 'ook niet als gewoon voertuig (de brander is geen stuur)');
-  ok(/ballon/.test(BESTUUR_TEKST.ballon) && /gast/.test(BESTUUR_TEKST.ballon), 'er is een eigen melding in het Nederlands');
+  ok(/ballon/.test(BESTUUR_TEKST.ballon) && !/wie het spel opende/.test(BESTUUR_TEKST.ballon), 'er is een eigen melding in het Nederlands');
 }
 
 // 6) uitstappen alleen op de grond, voor iedereen
@@ -87,7 +87,7 @@ const vlieg = (c, input, secs, w) => { for (let t = 0; t < secs; t += 0.1) V.ste
   ok(c.passengers.length === 1, 'de passagier zit er nog');
 }
 
-// 7) de piloot stapt uit op de grond: een eigen medespeler neemt de brander, een los gast gaat mee uit
+// 7) de piloot stapt uit op de grond: de eerste passagier neemt de brander, host of gast
 {
   const c = V.makeBalloonCraft(site);
   V.stapIn(c, naast(), world()); V.stapIn(c, naast({ slot: 2 }), world());
@@ -95,7 +95,7 @@ const vlieg = (c, input, secs, w) => { for (let t = 0; t < secs; t += 0.1) V.ste
   const d = V.makeBalloonCraft(site);
   V.stapIn(d, naast(), world()); V.stapIn(d, naast({ slot: 1, gast: true }), world());
   V.stapUit(d, 0);
-  ok(d.driver === null && d.passengers.length === 0, 'alleen een gast over: iedereen stapt uit');
+  ok(d.driver && d.driver.slot === 1 && d.passengers.length === 0, 'een gast als enige over neemt de brander');
   ok(V.stapUit(d, 9).ok === false, 'wie er niet zit kan niet uitstappen');
 }
 

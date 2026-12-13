@@ -138,6 +138,7 @@ export const ACHIEVEMENTS = [
   { id: 'landmarks', cat: 'verkennen', title: 'Toerist in eigen stad', desc: 'Bezoek 14 bezienswaardigheden in en om de stad', set: 'landmarks', goal: 14 },
   { id: 'kaart_25', cat: 'verkennen', title: 'Kaartlezer', desc: 'Bezoek een kwart van alle buurten van de provincie', stat: 'kaartVerkend', goal: 25, unit: '%' },
   { id: 'kaart_50', cat: 'verkennen', title: 'Halve kaart gezien', desc: 'Bezoek de helft van alle buurten van de provincie', stat: 'kaartVerkend', goal: 50, unit: '%' },
+  { id: 'kaart_75', cat: 'verkennen', title: 'Driekwart verkend', desc: 'Bezoek driekwart van alle buurten van de provincie', stat: 'kaartVerkend', goal: 75, unit: '%' },
   { id: 'kaart_alle', cat: 'verkennen', title: 'De hele kaart verkend', desc: 'Bezoek elk deelgebied van de provincie, tot in de uiterste hoek', stat: 'kaartVerkend', goal: 100, unit: '%' },
   { id: 'gebied_buurt', cat: 'verkennen', title: 'Deelgebied-held', desc: 'Verover een deelgebied: doe alles wat er te doen is (Veroverd, op de kaart)', stat: 'gebied_buurt', goal: 1 },
   { id: 'gebied_wijk', cat: 'verkennen', title: 'Wijkheld', desc: 'Verover een hele wijk', stat: 'gebied_wijk', goal: 1 },
@@ -215,6 +216,9 @@ export const ACHIEVEMENTS = [
   { id: 'ski_sprong', cat: 'verkennen', title: 'Hoog en schoon', desc: 'Land een sprong met een draai en een grab', hidden: true },
   { id: 'geheimen_alle', cat: 'verkennen', title: 'Stadjer met geheimen', desc: 'Vind alle 8 geheimpjes van Grunn in één spel', save: 'geheimen', goal: 8, hidden: true },
   { id: 'streek_verzameld', cat: 'verzamelen', title: 'Streekverzamelaar', desc: 'Vind alle vierentwintig streekvondsten van de provincie', set: 'streekverzamel', goal: 24 },
+  // #1482: album-mijlpalen als prestatie (de beloningen in collectrewards.js zitten op 50, 150 en 300; de prestaties op 100 en op het hele album)
+  { id: 'album_100', cat: 'verzamelen', title: 'Stadsgids', desc: 'Zie honderd herkenbare plekken van de provincie en zet ze in je album', set: 'herkenningspunten', goal: 100 },
+  { id: 'album_alles', cat: 'verzamelen', title: 'Het volledige album', desc: 'Zie alle 574 herkenbare plekken van de provincie en zet ze in je album', set: 'herkenningspunten', goal: 574 },
   { id: 'onderdelen_5', cat: 'verzamelen', title: 'Eigen Maaksel', desc: 'Vind alle vijf onderdelen voor de Knutselwagen', set: 'autodelen', goal: 5 },
   { id: 'wrakduiken_3', cat: 'verzamelen', title: 'Waddengeheimen', desc: 'Duik bij alle drie de wrakken in de Wadden en het Lauwersmeer', set: 'wrakvondsten', goal: 3 },
   { id: 'dierenboek', cat: 'verzamelen', title: 'Dierenvriend', desc: 'Zie alle twintig dieren van de provincie en schrijf ze op in je dierenboek', set: 'dierenboek', goal: 20 },

@@ -10,6 +10,7 @@
 //   - two doors, or a door and a marker of another building, never lie closer than DOOR_GAP (their cues and prompts would overlap);
 //   - a prop (tree, lamp, bin, sign, bench) never stands in the door zone: DOOR_PROP_CLEAR m around the door and APPROACH m in front of it.
 export const MARKER_DOOR_MAX = 8;   // m: marker to door
+export const MARKER_DEPTH_MAX = 30;  // m: a place inside the own footprint counts by its offset along the wall up to this depth
 export const APPROACH = 1.6;        // m: how far in front of the door the walker must be able to stand (props)
 export const BLOCK_AT = 1.0;        // m: a building, water or a rail this close in front of the door blocks it
 export const DOOR_GAP = 2.2;        // m: nearest other door or marker
@@ -18,14 +19,17 @@ export const BACK_MARGIN = 8;       // m: the back side counts as 'the street' o
 
 const R = (n) => Math.round(n * 10) / 10;
 
-// e: { id, door: {x, y}, n: {x, y} (outward), marker: {x, y} | null, own: (x, y) -> bool (inside the own footprint) }
+// e: { id, door: {x, y}, n: {x, y} (outward), t: {x, y} (along the wall, optional), marker: {x, y} | null, own: (x, y) -> bool (inside the own footprint) }
 // world: { blocked(x, y) -> 'building'|'water'|'rail'|null (outside the own footprint), roadDist(x, y) -> m, back: {x, y} | null,
 //          props: [{ x, y, r, kind }], others: [{ id, x, y, what }] }
 export function checkEntrance(e, world = {}) {
   const out = [];
   const add = (code, text, extra = {}) => out.push({ code, id: e.id, text, ...extra });
   if (e.marker) {
-    const d = Math.hypot(e.marker.x - e.door.x, e.marker.y - e.door.y);
+    let d = Math.hypot(e.marker.x - e.door.x, e.marker.y - e.door.y);
+    // a place deeper inside the building is no distance to the door (the prompt and the icon stand on the same facade): only the offset
+    // along the wall counts, as long as the place lies in the own footprint and at most MARKER_DEPTH_MAX m behind the door
+    if (e.t && e.own && e.own(e.marker.x, e.marker.y) && d <= MARKER_DEPTH_MAX) d = Math.abs((e.marker.x - e.door.x) * e.t.x + (e.marker.y - e.door.y) * e.t.y);
     if (d > MARKER_DOOR_MAX) add('marker-ver', `de plek staat ${R(d)} m van de deur (max ${MARKER_DOOR_MAX} m)`, { d });
   }
   const ax = e.door.x + e.n.x * APPROACH, ay = e.door.y + e.n.y * APPROACH;

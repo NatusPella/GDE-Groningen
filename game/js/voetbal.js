@@ -32,6 +32,7 @@ import { arenaEvent } from './arenalive.js';   // het publiek van de Euroborg re
 import { sfxEvent } from './sfx/haken.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './players.js';
+import { reisDoel, moetReizen, kiesRit, reisMelding } from './voetbalreis.js';
 import { registerLocalMap } from './localmap.js';
 import { maakVoetbalKaart } from './localmapvelden.js';
 import { KEYS } from './storagekeys.js';
@@ -47,7 +48,7 @@ import { startStand, springNaar } from './footballkickoffflow.js';
 import { makeCommentaar, commentaarVoor, tikCommentaar, commentMvp, derbyVan } from './voetbalcommentaar.js';
 import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling } from './voetbalregie.js';
 import { nextView, VIEW_NAMES, cleanCuts, makeCamState, makeLead, leadStep, stepCam, boxPose, stadiumBox, forwardOf, stickToField, replaySegment, replayRate } from './footballcam.js';   // de uitzendcamera (29-11): footballcam.js
-import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
+import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, gastStatTik, newGastStat, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
 import { matchMvp, statistiekenVan } from './voetbalextrarules.js';
 import { besteOntvanger } from './voetbalai.js';
 import { makeTvLayer } from './voetbaltvlayer.js';
@@ -457,6 +458,7 @@ function updateHost(w, dt) {
   if (!n || !n.wed || n.wed.lv !== g.sim) { end(w, { quit: true, extern: true }); return; } // de sessie is weg
   const inv = invoer(w);
   g.evs = wedLiveTik(w, g.sim, dt, () => inv);
+  g.sim.gastStat = gastStatTik(g.sim.gastStat || newGastStat(), g.sim, dt, g.evs);   // dezelfde cijfers als bij de gasten: niemand ziet meer dan een ander
   handleEvents(w, g.evs);
 }
 
@@ -469,7 +471,7 @@ function handleEvents(w, evs) {
     g.vis.event(e);
     commentaarVoor(g.com, e, comCtx(g));
     try { arenaEvent(w, e, g.sim); } catch (err) { /* het publiek mag de wedstrijd nooit stoppen */ devWarn('voetbal', err); }
-    const hh = planHerhaling(g.op, e, { online: !!g.online, klok: g.sim.klok, laatste: g.lastKans });
+    const hh = planHerhaling(g.op, e, { klok: g.sim.klok, laatste: g.lastKans });
     if (hh) { g.replayWacht = hh; if (hh.soort === 'kans') g.lastKans = g.op.t; }
     if (e.type === 'schop') { const q = toWorld(e.x, e.y); pushAudioEvent(w, { kind: 'golf', sub: 'slag', strength: 0.25 + 0.5 * (e.sterkte || 0.5), x: q.x, y: q.y }); sfxEvent(w, 'football_kick', q.x, q.y); }
     else if (e.type === 'paal' || e.type === 'lat') { const b = toWorld(g.sim.bal.x, g.sim.bal.y); pushAudioEvent(w, { kind: 'golf', sub: 'rand', strength: 0.7, x: b.x, y: b.y }); sfxEvent(w, 'football_post', b.x, b.y); sfxEvent(w, 'crowd_groan', b.x, b.y); }
@@ -499,6 +501,7 @@ function gastTik(w, dt) {
   if (w.input.wasPressed('backspace')) { w.input.consume('backspace'); wedGastVerlaat(w); end(w, { quit: true, extern: true }); return true; } // de computer neemt zijn speler over
   game.t += dt; game.dt = dt;
   tikVoetbalSpiegel(game.sim, dt);
+  if (game.replay) { tikHerhaling(w, dt); return true; }
   // de gast ziet de kracht van zijn eigen schot lokaal (de host rekent het echte laden met zijn invoer)
   const inv = invoer(w), b = inv.buttons | 0;
   const heeft = game.sim.bal.owner >= 0 && game.sim.bal.owner === game.sim.mijnId;
@@ -512,6 +515,14 @@ function gastTik(w, dt) {
   game.evs = guestEvents(game.gastPrev, toest);       // commentaar en regie zijn lokaal: ze lezen het verschil tussen twee momentopnamen
   game.gastPrev = toest;
   for (const e of game.evs) { game.vis.event(e); commentaarVoor(game.com, e, comCtx(game)); }
+  opnameTik(game.op, game.sim, dt);   // elke speler neemt zijn eigen herhaling lokaal op (de spiegel is zijn eigen weergave van de wedstrijd)
+  for (const e of game.evs) {
+    const hh = planHerhaling(game.op, e, { klok: game.sim.klok, laatste: game.lastKans });
+    if (hh) { game.replayWacht = hh; if (hh.soort === 'kans') game.lastKans = game.op.t; }
+  }
+  if (game.replayWacht && (game.sim.fase === 'aftrap' || game.sim.fase === 'hervat')) launchReplay(w);
+  else if (game.replayWacht && (game.sim.fase === 'rust' || game.sim.fase === 'eind' || game.sim.fase === 'klaar')) game.replayWacht = null;
+  game.sim.gastStat = gastStatTik(game.sim.gastStat || newGastStat(), game.sim, dt, game.evs);   // balbezit en doelpunten voor de rust en het eindverslag van de gast (#1179)
   tvRegie(w, dt);
   teken(w, dt);
   updateHud(w);
@@ -533,7 +544,10 @@ function updateGame(w, dt) {
   g.t += dt; g.dt = dt;
   w.minigameUntil = w.time + 0.25; // Spatie en de looptoetsen horen bij de wedstrijd (geen sprong)
   if (stopPressed(w.input)) { end(w, { quit: true }); return; }
-  if (g.replay) { tikHerhaling(w, dt); return; }
+  if (g.replay) { // een lokale herhaling: bij Samen spelen loopt de wedstrijd voor iedereen door (niemand zet tijd stil voor een ander), alleen jouw beeld toont de opname
+    if (g.online === 'host') { updateHost(w, dt); if (!game) return; if (g.sim.fase === 'klaar') { end(w); return; } }
+    tikHerhaling(w, dt); return;
+  }
   if (w.input.wasPressed('3')) { w.input.consume('3'); const tv = leesTv(); tv.view = nextView(g.regie.view); g.regie.view = tv.view; schrijfTv(tv); g.cam = null; w.addMessage(VIEW_NAMES[tv.view], 2.5); }   // elke speler kiest zijn eigen camera (lokaal, niets over het net)
   if (g.faseVorig !== g.sim.fase) { g.faseVorig = g.sim.fase; g.faseSinds = 0; } else g.faseSinds += dt;
   g.sindsSprong = (g.sindsSprong == null ? 9 : g.sindsSprong) + dt;
@@ -560,7 +574,7 @@ function updateGame(w, dt) {
   const p = hoofdspeler(w), id = eigenId(g);
   if (id >= 0) { const q = toWorld(g.sim.spelers[id].x, g.sim.spelers[id].y); p.x = q.x; p.y = q.y; p.angle = Math.PI / 2; } // de wereld streamt rond het veld
   opnameTik(g.op, g.sim, dt);
-  if (g.replayWacht && !g.online && (g.sim.fase === 'aftrap' || g.sim.fase === 'hervat')) launchReplay(w);
+  if (g.replayWacht && (g.sim.fase === 'aftrap' || g.sim.fase === 'hervat')) launchReplay(w);
   else if (g.replayWacht && (g.sim.fase === 'rust' || g.sim.fase === 'eind' || g.sim.fase === 'klaar')) g.replayWacht = null;
   tvRegie(w, dt);
   teken(w, dt);
@@ -866,13 +880,32 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
 
 // --- de carrièrewedstrijd (#1110, #1117): de sim met de clubs en ratings van de carrière, op het sportpark van de thuisploeg (of de Euroborg); het resultaat gaat naar het profiel -------------------
 
-// Start de wedstrijd van de volgende ronde van de carrière. Geeft true als hij begon.
-export function launchCareerMatch(w) {
+let uitReisBezig = false;
+function uitReis(w, c, m) {
+  if (uitReisBezig || typeof document === 'undefined') return false;
+  const doel = reisDoel(m, nameOfClub(c, m));
+  const p = hoofdspeler(w);
+  if (!moetReizen(m, p, doel)) return false;
+  Promise.all([import('./reiskaart.js'), import('./reisrit.js')]).then(([K, R]) => {
+    const optie = kiesRit(K.reisOptiesVoor(w, doel));
+    if (!optie) { launchCareerMatch(w, true); return; }
+    uitReisBezig = true;
+    w.addMessage(reisMelding(doel, optie), 4);
+    R.startMeerijden(w, optie, doel).then((res) => { uitReisBezig = false; if (res && res.aangekomen) launchCareerMatch(w, true); }, () => { uitReisBezig = false; launchCareerMatch(w, true); });
+  }).catch(() => launchCareerMatch(w, true));
+  return true;
+}
+const nameOfClub = (c, m) => { const k = CL.getClub(m.opponent || ''); return (k && (k.naam || k.name)) || m.opponentName || ''; };
+
+// Start de wedstrijd van de volgende ronde van de carrière. Geeft true als hij begon (of als de reis ernaartoe begon).
+export function launchCareerMatch(w, aangekomen = false) {
   if (game || !CL.hasCareer()) return false;
   const c = CL.getCareer(), v = leesOpslag();
   const setup = matchSetup(c, CL.getClub, formationList('groot', cleanFormation('groot', v.vorming)));
   if (!setup) return false;
   const m = setup.match;
+  // een uitwedstrijd ver weg (#1117): eerst erheen reizen met de rit van Reis erheen en bij aankomst afschoppen; zonder rit het oude gedrag
+  if (!aangekomen && uitReis(w, c, m)) return true;
   const venue = m.park ? m.park : null;
   let site = null;
   if (venue) { const pp = pitchPlacement(venue, undefined, voetbalveldenLijst()); site = { x: pp.x, y: pp.y, a: pp.angle - Math.PI / 2 }; }
@@ -1017,7 +1050,7 @@ zetWedGastHaken('voetbal', {
   spiegel: (st, mijn) => makeFootballMirror(st, mijn, decodeKickoff(st.v)),
   ratings: () => guestRatingsText(),
   voerIn: voerInVoetbal,
-  start: (w, st, sp) => { if (!sp) return false; return launch(w, { online: 'gast', force: true, sim: sp }); },
+  start: (w, st, sp) => { if (!sp) return false; if (game && !game.online) end(w, { quit: true }); return launch(w, { online: 'gast', force: true, sim: sp }); },
   eind: (w, uit) => { if (game && game.online === 'gast') end(w, uit.gestopt ? { quit: true, extern: true } : { uitslag: uit, extern: true }); if (uit.gestopt && w.addMessage) w.addMessage('De wedstrijd is gestopt.', 3); },
   tik: (w, dt) => gastTik(w, dt),
 });

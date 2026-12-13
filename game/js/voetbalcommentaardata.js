@@ -5,6 +5,7 @@
 // Een regel zonder accolade is vast en kan ingesproken worden (stem `Hilbrand|tekst` of `Roelie|tekst`, scripts/tts_cast.mjs); een regel met {speler}, {team}, {ander} of {stand} is een
 // sjabloon en blijft ondertitel (de naam verandert per wedstrijd). De humor is bewust droog: grappen die al in de eerste versie stonden (de thermosfles, de pepermunt, de klompen) blijven.
 import { KINDS_CARRIER, COMMENTAAR_CARRIER } from './voetbalcommentarycareer.js';
+import { COMMENTAAR_OMROEP } from './voetbalcommentaaromroep.js';
 
 export const COMMENTATOREN = {
   h: { id: 'h', naam: 'Hilbrand', stem: 'Hilbrand', rol: 'Verslaggever' },
@@ -162,6 +163,8 @@ export const COMMENTAAR = {
 // De seizoens- en carrièreregels (#1179) horen bij dezelfde tabellen: zelfde zakken, zelfde geheugen, zelfde tests.
 Object.assign(KINDS, KINDS_CARRIER);
 Object.assign(COMMENTAAR, COMMENTAAR_CARRIER);
+// De omroep en de humorronde (#1179, voetbalcommentaaromroep.js) komen bij de bestaande soorten erbij.
+for (const [soort, pool] of Object.entries(COMMENTAAR_OMROEP)) for (const k of ['h', 'r']) if (COMMENTAAR[soort]) COMMENTAAR[soort][k] = [...(COMMENTAAR[soort][k] || []), ...(pool[k] || [])];
 
 // Een aantal regels dat er altijd moet zijn (de test eist een ondergrens per soort en in totaal).
 export const MIN_PER_KIND = 5;

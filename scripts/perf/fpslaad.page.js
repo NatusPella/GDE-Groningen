@@ -2,7 +2,8 @@
 // laadtijd tot spel-gestart (window.__loadMarks.gameStart, met de echte opwarm via ?warm) en daarna een vaste route met vaste
 // klok en weer, per fase de frametijden (hook.js: interval tussen beelden en hoofdthreadtijd per beeld):
 //   stad-dag (te voet, 14:00), stad-nacht (dezelfde weg, 23:00), platteland (auto, Loppersum-Appingedam), water (boot bij Zoutkamp)
-//   en binnen (de kamerset van M18.intro als tussenfilmpje: een kamer met eigen vloer, dus de binnensnede staat aan).
+//   en binnen (de kamerset van M18.intro als tussenfilmpje: een kamer met eigen vloer, dus de binnensnede staat aan)
+//   en voetbal-wedstrijd (11 tegen 11 in de Euroborg met publiek, #1115).
 // De speler wordt elk beeld langs een vaste lijn gezet (zoals routes.js), zodat elke run dezelfde plekken ziet.
 // window.__fl = { dur: <ms per fase>, only: 'stad-dag,...' }. Raakt geen opslag (wegwerpprofiel van de runner).
 const H = window.__perfHook;
@@ -206,6 +207,22 @@ await phase('binnen', 14, async () => {
     await sleep(1500);
   },
   note: () => ({ cineActive: cine.isCinematicActive(), opwarmMs, opwarmRij }),
+});
+
+// voetbal-wedstrijd (#1115): een elf-tegen-elf-wedstrijd in de Euroborg op een thuiswedstrijddag (zaterdag, 18:36): 22 spelers, het scorebord en het publiek op de tribunes
+// (arenacrowd3d.js). De computer speelt zelf, er is geen invoer; het budget van het publiek is 0,3 ms (docs/VOETBAL-CARRIERE-21-11.md, Performance).
+await phase('voetbal-wedstrijd', 18.6, async () => {
+  const V = await imp('voetbal');
+  if (!window.__voetbal) throw new Error('window.__voetbal ontbreekt (VOETBAL.init draaide niet)');
+  const g = window.__voetbal.spot();
+  teleport(g.x, g.y);
+  if (w.calendar) w.calendar.day = 2;   // zaterdag 15 augustus: thuis, dus het publiek zit er
+  const started = window.__voetbal.start(true, { formaat: 'groot' });
+  if (!started) throw new Error('de wedstrijd begon niet');
+  return { V };
+}, null, async (c) => { try { c.V.VOETBAL.quit(w); } catch (e) { /* de wedstrijd is al weg */ } await sleep(800); }, {
+  dur: Math.min(DUR, 8000),
+  note: () => ({ actief: !!(window.__voetbal && window.__voetbal.state && window.__voetbal.state()) }),
 });
 
 done = true; clearInterval(skipper);

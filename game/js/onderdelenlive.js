@@ -71,9 +71,17 @@ function maakAuto(world) {
 }
 
 export function bouwAuto(world) {
-  if (!world || world.coopRole === 'client') return { ok: false, reden: 'Alleen in je eigen spel.' };
+  if (!world) return { ok: false, reden: 'Geen wereld.' };
   if (!heeftAlle(gezien)) return { ok: false, reden: 'Je mist nog onderdelen.' };
   if (gebouwd) return { ok: false, reden: 'Je auto staat er al.' };
+  if (world.coopRole === 'client') {
+    // Samen spelen (besluit eigenaar 13-12): een gast bouwt zijn eigen auto; hij komt in zijn eigen collectie en in de wereld van de ander via de bezorging
+    gebouwd = true;
+    addToSaveSet(world, 'knutselwagen', 'gebouwd');
+    import('./shops.js').then((S) => S.addOwnedStock(ONDERDEEL_AUTO.basis in VEHICLE_STOCK ? ONDERDEEL_AUTO.basis : 'mug', ONDERDEEL_AUTO.kleur)).catch(() => {});
+    world.addMessage(`Je ${autoNaam()} staat in je garage. Laat hem bezorgen via je telefoon!`, 4, { kind: 'prestatie' });
+    return { ok: true, auto: null, record: null };
+  }
   const v = maakAuto(world);
   if (!v) return { ok: false, reden: 'Dit model is niet beschikbaar.' };
   gebouwd = true;
@@ -93,6 +101,7 @@ export function updateOnderdelen(world) {
   // Een slotwissel kan de per-save set vervangen: haal de oude auto weg of zet de
   // auto van deze save terug.
   if (!inSave) { world.vehicles = world.vehicles.filter((v) => !v.knutselwagen); return; }
+  if (world.coopRole === 'client') return; // een gast heeft hem in zijn collectie (bouwAuto), niet als wereldvoertuig
   if (!world.vehicles.some((v) => v.knutselwagen || v.name === autoNaam())) maakAuto(world);
 }
 

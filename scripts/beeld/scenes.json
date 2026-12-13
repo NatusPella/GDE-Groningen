@@ -649,7 +649,5104 @@
         }
       ]
     },
-    { "id": "p24-bezoek-huis", "titel": "Bij de voordeur van een veilig huis: de plek waar een medespeler op bezoek komt (#1561, alleen de straat, de kamer en de Op-bezoek-melding nog niet bekeken)", "soort": "wereld", "plek": "thuis", "cam": [-8, -6, 2.2], "kijk": [0, 0, 2] },
-    { "id": "p24-vlucht-gastdienst", "titel": "Het veld van de rondvlucht van bovenaf: de plek waar een gast G drukt in zijn Kist (#1563, nagebootst, de dienst zelf nog niet bekeken)", "soort": "wereld", "plek": {"x": 1820, "y": 10025}, "cam": [-120, -90, 70], "kijk": [0, 0, 0] }
+    {
+      "id": "p24-bezoek-huis",
+      "titel": "Bij de voordeur van een veilig huis: de plek waar een medespeler op bezoek komt (#1561, alleen de straat, de kamer en de Op-bezoek-melding nog niet bekeken)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "p24-vlucht-gastdienst",
+      "titel": "Het veld van de rondvlucht van bovenaf: de plek waar een gast G drukt in zijn Kist (#1563, nagebootst, de dienst zelf nog niet bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1820,
+        "y": 10025
+      },
+      "cam": [
+        -120,
+        -90,
+        70
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "regie-j4-a",
+      "titel": "J4 Dubbele date in Veendam: de kaars op tafel, begin",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J4",
+      "beelden": 420
+    },
+    {
+      "id": "regie-j4-b",
+      "titel": "J4 Dubbele date in Veendam: bonnetje en kasboekje, midden",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J4",
+      "beelden": 1500
+    },
+    {
+      "id": "regie-j5-a",
+      "titel": "J5 Wielklem in Stadskanaal: de gele klem om het voorwiel, begin",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J5",
+      "beelden": 420
+    },
+    {
+      "id": "regie-j5-b",
+      "titel": "J5 Wielklem in Stadskanaal: de broodtrommel van Mem, einde",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J5",
+      "beelden": 2400
+    },
+    {
+      "id": "regie-a4-m17-intro",
+      "titel": "Akte 4: M17 intro",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M17.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m18-intro",
+      "titel": "Akte 4: M18 intro (kantoor)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M18.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m19-intro",
+      "titel": "Akte 4: M19 intro",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M19.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m20-3",
+      "titel": "Akte 4: M20.3 (Jelle zichtbaar)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M20.3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m22-2",
+      "titel": "Akte 4: M22.2",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M22.2",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m23-3",
+      "titel": "Akte 4: M23.3",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M23.3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m24-3",
+      "titel": "Akte 4: M24.3",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M24.3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m26-12",
+      "titel": "Akte 4: M26.12 (de vrienden als gesprek)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M26.12",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f1",
+      "titel": "Akte 5: F1",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F1",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f2",
+      "titel": "Akte 5: F2",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F2",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f3",
+      "titel": "Akte 5: F3 (De Gerda, keuken)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f4",
+      "titel": "Akte 5: F4",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F4",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f5",
+      "titel": "Akte 5: F5 (de stille scène)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F5",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f6",
+      "titel": "Akte 5: F6 (de kaart)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F6",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-vrijdag",
+      "titel": "Akte 5: h16 vrijdag",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h16-vrijdag",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m01-intro",
+      "titel": "Eerste uur: M01.intro (Berend en het bakkie)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M01.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-vismarkt",
+      "titel": "Eerste uur: h1-vismarkt",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h1-vismarkt",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n1",
+      "titel": "Eerste uur: N1 (de eerste klus)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N1",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n3",
+      "titel": "Eerste uur: N3 (soep bij Beppe)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-scooters",
+      "titel": "Eerste uur: h2-scooters",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h2-scooters",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-bon",
+      "titel": "Eerste uur: h2-bon",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h2-bon",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m02-intro",
+      "titel": "Eerste uur: M02.intro (pinnen)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M02.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m03-2",
+      "titel": "Eerste uur: M03.2 (het Loket)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M03.2",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-omroeper",
+      "titel": "Eerste uur: h3-omroeper",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h3-omroeper",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m05-intro",
+      "titel": "Eerste uur: M05.intro (de fietsrace)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M05.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n8",
+      "titel": "Eerste uur: N8 (avond bij Oma)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N8",
+      "beelden": 420
+    },
+    {
+      "id": "p01-menu-loopbaan",
+      "titel": "Pauzemenu, Loopbanen (#1010)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-activiteiten",
+      "titel": "Pauzemenu, Activiteiten met de soortchips in één rij (#1010)",
+      "soort": "menu",
+      "tab": "todo",
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-besturing",
+      "titel": "Pauzemenu, Besturing als eigen onderdeel in de rail (#1010 punt 7)",
+      "soort": "menu",
+      "tab": "controls",
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-instellingen-besturing",
+      "titel": "Pauzemenu, Instellingen > Besturing met dode zone en stuurcurve (#1288)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "besturing"
+      },
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-spullen",
+      "titel": "Pauzemenu, Spullen met plaatjes (#1010)",
+      "soort": "menu",
+      "tab": "spullen",
+      "plek": "thuis",
+      "beelden": 300
+    },
+    {
+      "id": "p01-menu-niveau-scherm",
+      "titel": "Pauzemenu, focus in het scherm: sidebar gedempt, B-label terug naar de lijst (#1547)",
+      "soort": "menu",
+      "tab": "settings",
+      "plek": "thuis",
+      "acties": [
+        {
+          "toets": "arrowright",
+          "beelden": 3
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p01-kaart-pad",
+      "titel": "Kaart met de controllerhint onderin (#1545)",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "acties": [
+        {
+          "eval": "document.documentElement.classList.add('pad-active')"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p01-skip-ring",
+      "titel": "Cutscene: Spatie vasthouden vult de ring (#1551)",
+      "soort": "cutscene",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "intro": {
+        "title": "Vasthouden",
+        "kicker": "Proef",
+        "lines": [
+          "Houd Spatie vast om over te slaan."
+        ],
+        "objective": "Zie de ring"
+      },
+      "beelden": 60,
+      "acties": [
+        {
+          "eval": "window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true})); await new Promise(r=>setTimeout(r,380));"
+        }
+      ]
+    },
+    {
+      "id": "p01b-menu-verhaal-opdrachten",
+      "titel": "Pauzemenu, Verhaal > Opdrachten: de uitleg per hoofdstuk is een dichte vouw (#1010 punt 8)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "opdrachten"
+      },
+      "plek": "thuis"
+    },
+    {
+      "id": "p01b-menu-verhaal-personages",
+      "titel": "Pauzemenu, Verhaal > Personages (#1010 punt 8)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "personages"
+      },
+      "plek": "thuis"
+    },
+    {
+      "id": "p01b-menu-loopbaan-vakken",
+      "titel": "Pauzemenu, Loopbanen in de weergave Vakken (#1010 punt 8)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "const b=document.querySelector('[data-lb-weergave=\"vakken\"]'); if(b) b.click(); await new Promise(r=>setTimeout(r,300));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p01b-snelladen-vraag",
+      "titel": "F5 en dan F9: de vraag om nog eens op F9 te drukken (#1043)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "for (const k of ['F5','F9']) { window.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:k,bubbles:true})); window.dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k,bubbles:true})); await new Promise(r=>setTimeout(r,900)); }"
+        },
+        {
+          "wacht": 10
+        }
+      ]
+    },
+    {
+      "id": "fietser-schram",
+      "titel": "Fietser van de fiets geslagen: schram (fietssnelheid 0 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 0,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "fietser-letsel",
+      "titel": "Fietser van de fiets geslagen: letsel (fietssnelheid 3 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 3,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "fietser-zwaar",
+      "titel": "Fietser van de fiets geslagen: zwaar (fietssnelheid 5 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 5,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "fietser-dood",
+      "titel": "Fietser van de fiets geslagen: dood (fietssnelheid 9 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 9,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "klim-auto-springen",
+      "titel": "Over een geparkeerde auto proberen (SPATIE) (#959)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        1.5,
+        -6,
+        2.6
+      ],
+      "kijk": [
+        2.5,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "klim": {
+            "voertuig": "mug",
+            "na": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "klim-auto-dak",
+      "titel": "Op het dak van een auto (#959)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2,
+        -6.5,
+        3.2
+      ],
+      "kijk": [
+        3,
+        0,
+        1.6
+      ],
+      "acties": [
+        {
+          "klim": {
+            "voertuig": "mug",
+            "opdak": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zit-bankje",
+      "titel": "Zitten op een bankje, camera lager en dichterbij (#1400)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "zit": {
+            "soort": "bench",
+            "straal": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "zit-kerkbank",
+      "titel": "Zitten in een kerkbank, camera boven de rug uit (#1400)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "acties": [
+        {
+          "zit": {
+            "soort": "pew",
+            "straal": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "zit-bank",
+      "titel": "Zitten op een bank binnen (#1400)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "zit": {
+            "soort": "sofa",
+            "straal": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-boos",
+      "titel": "Gezicht van Tessa: boos (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "boos",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-blij",
+      "titel": "Gezicht van Tessa: blij (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "blij",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-verdrietig",
+      "titel": "Gezicht van Tessa: verdrietig (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "verdrietig",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-verbaasd",
+      "titel": "Gezicht van Tessa: verbaasd (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "verbaasd",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-neutraal",
+      "titel": "Gezicht van Tessa: neutraal (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "neutraal",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-gebaar-mond",
+      "titel": "Tessa wijst en praat: de mond beweegt tijdens het gebaar (#1311, #1515)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "neutraal",
+            "gebaar": "point",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-auto-1",
+      "titel": "Auto: naar de deur lopen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "mug",
+            "na": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-auto-2",
+      "titel": "Auto: deur open, instappen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "mug",
+            "na": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-auto-3",
+      "titel": "Auto: zit, deur gaat dicht (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "mug",
+            "na": 44
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-bestelbus",
+      "titel": "Bestelbus: deur open (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "klusbus",
+            "na": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-taxi",
+      "titel": "Taxi: deur open (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "taxi",
+            "na": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-vrachtwagen",
+      "titel": "Vrachtwagen: opstap naar de cabine (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "bakwagen",
+            "na": 30,
+            "afstand": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-trekker",
+      "titel": "Trekker: opstap (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "trekker",
+            "na": 30,
+            "afstand": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-fiets",
+      "titel": "Fiets: opstappen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "stadsfiets",
+            "na": 20,
+            "afstand": 1.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-scooter",
+      "titel": "Scooter: opstappen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "snorscooter",
+            "na": 20,
+            "afstand": 1.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ik-stuur",
+      "titel": "Handen aan het stuur in een auto, van binnen (#1309)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "camRel": {
+            "cam": [
+              -2.2,
+              -1.6,
+              1.9
+            ],
+            "kijk": [
+              0.4,
+              0,
+              1.2
+            ],
+            "fov": 45
+          }
+        },
+        {
+          "wacht": 10
+        }
+      ]
+    },
+    {
+      "id": "scene-n3-soep",
+      "titel": "Soep bij Beppe (N3), zonder tweede huisje (#1524)",
+      "soort": "cutscene",
+      "wgs": [
+        53.240486,
+        6.494661
+      ],
+      "plek": "thuis",
+      "scene": {
+        "id": "N3",
+        "lines": [
+          [
+            "beppe",
+            "Goedemiddag, jongens. De soep staat al te pruttelen."
+          ],
+          [
+            "tammo",
+            "Dat ruik ik tot op de weg."
+          ],
+          [
+            "beppe",
+            "Die ketel is van mijn moeder geweest."
+          ],
+          [
+            "tessa",
+            "Hij is prachtig."
+          ],
+          [
+            "tammo",
+            "En die gaat straks mee?"
+          ],
+          [
+            "beppe",
+            "Eerst eten, dan praten."
+          ],
+          [
+            "tessa",
+            "Dat is een goed plan."
+          ],
+          [
+            "beppe",
+            "Neem maar een bord."
+          ],
+          [
+            "tessa",
+            "Graag, beppe."
+          ],
+          [
+            "beppe",
+            "Zout zit in het kastje."
+          ],
+          [
+            "tammo",
+            "Ik pak het wel."
+          ],
+          [
+            "beppe",
+            "Goed zo."
+          ]
+        ]
+      },
+      "beelden": 240
+    },
+    {
+      "id": "opening-trailer",
+      "titel": "Opening C00.1: de trailer in de straat (#1522)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "film": "trailer",
+      "beelden": 300
+    },
+    {
+      "id": "opening-limo",
+      "titel": "Introlimo met vullicht (#1201)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "film": "montage",
+      "seekShot": 7,
+      "seekPlus": 0.8,
+      "beelden": 15
+    },
+    {
+      "id": "m01-intro",
+      "titel": "M01.intro: Tammo en Tessa bij de Grote Markt (#1515, #1514)",
+      "soort": "cutscene",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "missie": "bakkiestunt",
+      "beelden": 300
+    },
+    {
+      "id": "opening-delen",
+      "titel": "Opening: de overgangen tussen de drie delen (#1522), stills bij elk begin en elk einde",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "film": "delen",
+      "beelden": 20
+    },
+    {
+      "id": "scene-d2",
+      "titel": "D2 (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "D2",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-n1",
+      "titel": "N1 (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "N1",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-h1-vismarkt",
+      "titel": "Vismarkt (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "h1-vismarkt",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-h14-kanaal",
+      "titel": "Kanaal (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "h14-kanaal",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-h3-koos",
+      "titel": "Koos (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "h3-koos",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-h3x-dobbe",
+      "titel": "Dobbe (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "h3x-dobbe",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-h4y-markt",
+      "titel": "Markt (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "h4y-markt",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-h2-bon",
+      "titel": "Wolthuis-balie (#1514)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "h2-bon",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "scene-f5",
+      "titel": "F5 zit op de kratten (#1507)",
+      "soort": "cutscene",
+      "plek": "thuis",
+      "scene": {
+        "id": "F5",
+        "auto": true
+      },
+      "beelden": 220
+    },
+    {
+      "id": "cast-kleding-1",
+      "titel": "Cast in eigen kleding (boer, tante, notaris, accountmanager)",
+      "soort": "figuren",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "figuren": [
+        "boer_hindrik",
+        "tante_aaltje",
+        "notaris",
+        "accountmanager",
+        "sander",
+        "hayo",
+        "dries",
+        "jochem"
+      ]
+    },
+    {
+      "id": "cast-kleding-2",
+      "titel": "Cast in eigen kleding (Mem, Beppe, Jelle, Durk, Douwe)",
+      "soort": "figuren",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "figuren": [
+        "mem",
+        "beppe",
+        "jelle",
+        "durk",
+        "douwe",
+        "veldkamp",
+        "jaap",
+        "hilda"
+      ]
+    },
+    {
+      "id": "thuis-groei-kaal",
+      "titel": "Thuis kaal (na de opening)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('M01'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "thuis-groei-opgeknapt",
+      "titel": "Thuis opgeknapt (na het werkbewijs)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('h3-omroeper'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "thuis-groei-hoeve",
+      "titel": "Thuis met de hoeve (na A1)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('h5-loonwerker'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "thuis-groei-museum",
+      "titel": "Thuis als museum (na F5)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('h16-vrijdag'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "p06-snack-feesten",
+      "titel": "Snackwagen: feesten, bakronde, kermis en handel (#1378)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "snack"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "p06-loopbanen",
+      "titel": "Loopbanen: de kaarten met een plek en een eerste klus, en hoeveel er begonnen zijn (#846, #1531)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "p06-veroverd",
+      "titel": "Veroverd: gebieden en wat meetelt, ook in het Ommeland (#1482)",
+      "soort": "menu",
+      "tab": "veroverd",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "p06-boot-sloep-5m",
+      "titel": "Boot sloep (5,5 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-sloep-20m",
+      "titel": "Boot sloep (5,5 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-sloep-60m",
+      "titel": "Boot sloep (5,5 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 60
+    },
+    {
+      "id": "p06-boot-spits-5m",
+      "titel": "Boot spits (38,5 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-spits-20m",
+      "titel": "Boot spits (38,5 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-spits-60m",
+      "titel": "Boot spits (38,5 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 60
+    },
+    {
+      "id": "p06-boot-zeevracht-5m",
+      "titel": "Boot kustvaarder (86 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-zeevracht-20m",
+      "titel": "Boot kustvaarder (86 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-zeevracht-60m",
+      "titel": "Boot kustvaarder (86 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 60
+    },
+    {
+      "id": "p19-dienstkaart",
+      "titel": "Vrachtwagenchauffeur: Dienstkaart in het Loopbanen-paneel",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('beurs'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-beurs",
+      "titel": "Vrachtbeurs met opdrachten, hulp voor achteruit",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('beurs'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-wagenpark",
+      "titel": "Wagenpark: trucks, onderdelen, chauffeurs",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('park'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-konvooi",
+      "titel": "Konvooischerm (alleen in Samen spelen met medespelers, anders de lege staat)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('konvooi'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-truck-op-weg",
+      "titel": "Vrachtwagen op weg, stilstaand op de weg, HUD",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      }
+    },
+    {
+      "id": "p19-overmaats",
+      "titel": "Overmaatse lading, de truck van opzij (voertuig truck)",
+      "soort": "rijden",
+      "plek": {
+        "landmark": "Grote Markt"
+      }
+    },
+    {
+      "id": "p19-truckstop",
+      "titel": "Truckstop (bij Groningen, De Zwaaikom): geparkeerde truck",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "cam": [
+        -30,
+        20,
+        10
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "p07-eindkaart-missie",
+      "titel": "Eindkaart van een missie met cijfertegels (#1529)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ]
+    },
+    {
+      "id": "p07-eindkaart-mislukt",
+      "titel": "Eindkaart mislukt met cijfertegels (#1529)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ]
+    },
+    {
+      "id": "p07-dienstkaart",
+      "titel": "Dienstkaart met slotregel (#1286)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ]
+    },
+    {
+      "id": "p07-inbraak-lockpick",
+      "titel": "Lockpickbalkje bij een woning op slot (#1401)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } const m=await import('/js/inbraak.js'); m.toonPick({pos:0.46,zone:[0.4,0.52],pen:1,pennen:3,missers:1,kapot:false,tekst:'Druk E als de tikker in het groen staat'});"
+        },
+        {
+          "wacht": 140
+        }
+      ]
+    },
+    {
+      "id": "p07-inbraak-deurprompt",
+      "titel": "Deurprompt bij een woning op slot (#1401)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=(ms)=>new Promise(r=>setTimeout(r,ms));\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');"
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "p07-inbraak-bewoner",
+      "titel": "Open woning met wakkere bewoner (#1401)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=(ms)=>new Promise(r=>setTimeout(r,ms));\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);"
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "p07-inbraak-neer",
+      "titel": "Bewoner neergeslagen ligt neer (#1401)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=(ms)=>new Promise(r=>setTimeout(r,ms));\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);\nawait sl(1500); IB.inbraakForceer(w, liveLs(), 'neer'); await sl(1500);"
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "p07-800-eindkaart-missie",
+      "titel": "Eindkaart van een missie met cijfertegels (#1529) 1280x800",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1280x800"
+    },
+    {
+      "id": "p07-1080-eindkaart-missie",
+      "titel": "Eindkaart van een missie met cijfertegels (#1529) 1920x1080",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1920x1080"
+    },
+    {
+      "id": "p07-4k-eindkaart-missie",
+      "titel": "Eindkaart van een missie met cijfertegels (#1529) 3840x2160",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "3840x2160"
+    },
+    {
+      "id": "p07-800-eindkaart-mislukt",
+      "titel": "Eindkaart mislukt met cijfertegels (#1529) 1280x800",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1280x800"
+    },
+    {
+      "id": "p07-1080-eindkaart-mislukt",
+      "titel": "Eindkaart mislukt met cijfertegels (#1529) 1920x1080",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1920x1080"
+    },
+    {
+      "id": "p07-4k-eindkaart-mislukt",
+      "titel": "Eindkaart mislukt met cijfertegels (#1529) 3840x2160",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "3840x2160"
+    },
+    {
+      "id": "p07-800-dienstkaart",
+      "titel": "Dienstkaart met slotregel (#1286) 1280x800",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1280x800"
+    },
+    {
+      "id": "p07-1080-dienstkaart",
+      "titel": "Dienstkaart met slotregel (#1286) 1920x1080",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1920x1080"
+    },
+    {
+      "id": "p07-4k-dienstkaart",
+      "titel": "Dienstkaart met slotregel (#1286) 3840x2160",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "3840x2160"
+    },
+    {
+      "id": "p07b-eindkaart-missie",
+      "titel": "Eindkaart met impact: geslaagd, beloning en tegels (#1081)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 70
+        }
+      ]
+    },
+    {
+      "id": "p07b-eindkaart-mislukt",
+      "titel": "Eindkaart met impact: mislukt, Opnieuw proberen rechts (#1081)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 70
+        }
+      ]
+    },
+    {
+      "id": "bezit-paal-dichtbij",
+      "titel": "Het paaltje met bord van dichtbij (#1100)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        },
+        {
+          "bezitNaarPerceel": true,
+          "paal": true,
+          "cam": [
+            -1.5,
+            4.5,
+            2.9
+          ],
+          "kijk": [
+            0,
+            0,
+            2.9
+          ]
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "bezit-vee-wereld",
+      "titel": "Melkvee op een eigen weide (#1101)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitVee": "melkvee",
+          "n": 8
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -18,
+            18,
+            4
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "bezit-vee-menu",
+      "titel": "Percelen met een kudde in het beheer (#1101)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "boerderij"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitVee": "melkvee",
+          "n": 8
+        }
+      ],
+      "acties": [
+        {
+          "bezitScroll": "[data-vd=\"kies\"]",
+          "klik": "zelf"
+        }
+      ]
+    },
+    {
+      "id": "bezit-keten-menu",
+      "titel": "Gevulde kaasketen in Land en bedrijf (#1103)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitKeten": true
+        }
+      ],
+      "acties": [
+        {
+          "bezitScroll": "ketens"
+        }
+      ]
+    },
+    {
+      "id": "bezit-pand-menu",
+      "titel": "Bedrijven: een eigen winkel met omzet en beheer (#1102)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "bedrijven"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitPand": true
+        }
+      ]
+    },
+    {
+      "id": "land-weide-niet-gekocht",
+      "titel": "Landelijkheid: een niet gekochte weide met kavels, vee en hooibalen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2293,
+        "y": 3093
+      },
+      "cam": [
+        -45,
+        -45,
+        10
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "land-akker-niet-gekocht",
+      "titel": "Landelijkheid: een niet gekochte akker met gewassen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2293,
+        "y": 3093
+      },
+      "cam": [
+        60,
+        -40,
+        14
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "boer-akker-wereld",
+      "titel": "Boerderij: een gekochte akker in de wereld met veldmarkering (#1005)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "a"
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -30,
+            -30,
+            12
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "voetbal-euroborg-binnen-oost",
+      "titel": "Euroborg binnen: vanaf het veld naar de oostelijke tribune met publiek (#1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.3,
+        "y": 1554
+      },
+      "cam": [
+        0,
+        0,
+        22
+      ],
+      "kijk": [
+        60,
+        0,
+        10
+      ],
+      "acties": [
+        {
+          "eval": "world.calendar.day = 2;"
+        },
+        {
+          "klok": 18.6
+        },
+        {
+          "wacht": 150
+        }
+      ]
+    },
+    {
+      "id": "voetbal-euroborg-binnen-noord",
+      "titel": "Euroborg binnen: naar de noordelijke tribune (#1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.3,
+        "y": 1554
+      },
+      "cam": [
+        0,
+        0,
+        22
+      ],
+      "kijk": [
+        0,
+        60,
+        10
+      ],
+      "acties": [
+        {
+          "eval": "world.calendar.day = 2;"
+        },
+        {
+          "klok": 18.6
+        },
+        {
+          "wacht": 150
+        }
+      ]
+    },
+    {
+      "id": "voetbal-euroborg-gevel",
+      "titel": "Euroborg van boven op een thuiswedstrijddag (zaterdag, 18:36): dak, tribunes en publiek (#1115, #1118)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.54,
+        "y": 1457.51
+      },
+      "cam": [
+        -70,
+        -90,
+        95
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "eval": "world.calendar.day = 2;"
+        },
+        {
+          "klok": 18.6
+        },
+        {
+          "wacht": 150
+        }
+      ]
+    },
+    {
+      "id": "voetbal-veld-zijlijn",
+      "titel": "Voetbalveld in de provincie, vanaf de westelijke zijlijn (publiek langs het pad en borden, #1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 2520.1,
+        "y": -2473.3
+      },
+      "cam": [
+        -42,
+        8,
+        3.5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ]
+    },
+    {
+      "id": "voetbal-veld-hoog",
+      "titel": "Voetbalveld van boven (shirtkleuren en lijnen, #1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 2520.1,
+        "y": -2473.3
+      },
+      "cam": [
+        -20,
+        -70,
+        55
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "voetbal-menu-club",
+      "titel": "Pauzemenu, Club met Stadion en tribunes (#1113; vraagt een carrière, dev-run)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "club"
+      },
+      "plek": "thuis",
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "eval": "const V = await import('/js/voetbalcarrierelive.js'); if (!V.getCareer().started) { V.createNew(null, 'tammo', 0); }"
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p10-deur-2",
+      "titel": "Ingang: de deur van de tweede winkel op de kaart (deur bij de plek, vrije voorkant)",
+      "soort": "winkel",
+      "winkel": 1,
+      "cam": [
+        5,
+        -6,
+        2
+      ]
+    },
+    {
+      "id": "p10-deur-3",
+      "titel": "Ingang: de deur van de derde winkel op de kaart",
+      "soort": "winkel",
+      "winkel": 2,
+      "cam": [
+        -5,
+        -6,
+        2
+      ]
+    },
+    {
+      "id": "p10-deur-4",
+      "titel": "Ingang: de deur van de vierde winkel op de kaart",
+      "soort": "winkel",
+      "winkel": 3,
+      "cam": [
+        4,
+        -5,
+        2
+      ]
+    },
+    {
+      "id": "p10-hal-lift",
+      "titel": "Hal van het flat bij de liftdeur: speler in beeld, voordeur zakt mee met de achtermuur (#1343)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.__home.enter();"
+        },
+        {
+          "wacht": 90
+        },
+        {
+          "eval": "const f = window.__home.home.flat; const [x, y] = f.fl(1.7, 8.3); const p = window.__debug.world.player; p.x = x; p.y = y; p.vx = p.vy = 0;"
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "p10-hal-midden",
+      "titel": "Hal van het flat, midden van de hal",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.__home.enter();"
+        },
+        {
+          "wacht": 90
+        },
+        {
+          "eval": "const f = window.__home.home.flat; const [x, y] = f.fl(1.7, 7.0); const p = window.__debug.world.player; p.x = x; p.y = y; p.vx = p.vy = 0;"
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "p10-woonkamer",
+      "titel": "Woonkamer van het flat met de volgcamera",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.__home.enter();"
+        },
+        {
+          "wacht": 90
+        },
+        {
+          "eval": "const f = window.__home.home.flat; const [x, y] = f.fl(5.9, 2.6); const p = window.__debug.world.player; p.x = x; p.y = y; p.vx = p.vy = 0;"
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "p10-nepinterieur-6",
+      "titel": "Nepinterieurs in de ramen op 6 m, eerste persoon (#1076)",
+      "soort": "winkelfp",
+      "winkel": 1,
+      "afstand": 6,
+      "acties": [
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "p10-nepinterieur-90",
+      "titel": "Nepinterieurs in de ramen op 90 m, eerste persoon (#1076)",
+      "soort": "winkelfp",
+      "winkel": 1,
+      "afstand": 90,
+      "acties": [
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "p10-nepinterieur-140",
+      "titel": "Nepinterieurs in de ramen op 140 m, eerste persoon (#1076)",
+      "soort": "winkelfp",
+      "winkel": 1,
+      "afstand": 140,
+      "acties": [
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "gebouwen-binnenstad",
+      "titel": "Gebouwen (#1504): Binnenstad (Grote Markt), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 100,
+        "y": 10
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-binnenstad-straat",
+      "titel": "Gebouwen (#1504): Binnenstad (Grote Markt), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": 100,
+        "y": 10
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-helpman",
+      "titel": "Gebouwen (#1504): Helpman (jaren 30), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -582,
+        "y": 1234
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-helpman-straat",
+      "titel": "Gebouwen (#1504): Helpman (jaren 30), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": -582,
+        "y": 1234
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-noordwest-flatwijk",
+      "titel": "Gebouwen (#1504): Noordwest-flatwijk (1955-75), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -2647,
+        "y": -859
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-noordwest-flatwijk-straat",
+      "titel": "Gebouwen (#1504): Noordwest-flatwijk (1955-75), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": -2647,
+        "y": -859
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-zuid-flatwijk",
+      "titel": "Gebouwen (#1504): Zuid-flatwijk (1955-75), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 338,
+        "y": 2711
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-beijum",
+      "titel": "Gebouwen (#1504): Beijum (bloemkool), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 2771,
+        "y": -1994
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-lewenborg",
+      "titel": "Gebouwen (#1504): Lewenborg (bloemkool), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 4893,
+        "y": 975
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-meerstad",
+      "titel": "Gebouwen (#1504): Meerstad (Vinex), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 4524,
+        "y": -1022
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-meerstad-straat",
+      "titel": "Gebouwen (#1504): Meerstad (Vinex), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": 4524,
+        "y": -1022
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-hoogkerk",
+      "titel": "Gebouwen (#1504): Hoogkerk (dorp), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -6948,
+        "y": 53
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-zuidhorn",
+      "titel": "Gebouwen (#1504): Zuidhorn (dorp), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -10931,
+        "y": -2894
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-winschoten",
+      "titel": "Gebouwen (#1504): Winschoten (stad), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 31581,
+        "y": 7785
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-veendam",
+      "titel": "Gebouwen (#1504): Veendam (stad), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 21163,
+        "y": 12131
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-delfzijl",
+      "titel": "Gebouwen (#1504): Delfzijl (haven), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 23447,
+        "y": -12742
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-appingedam",
+      "titel": "Gebouwen (#1504): Appingedam (oud), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 19340,
+        "y": -11543
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-warffum",
+      "titel": "Gebouwen (#1504): Warffum (platteland), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -581,
+        "y": -19192
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "v-pickup",
+      "titel": "Pick-up Laadbak met open bak (#1420)",
+      "soort": "voertuig",
+      "voertuig": "laadbak",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        -7,
+        -5,
+        2.2
+      ]
+    },
+    {
+      "id": "v-enduro",
+      "titel": "Enduro Dwarsligger (#1420)",
+      "soort": "voertuig",
+      "voertuig": "dwarsligger",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        -3.5,
+        -2.5,
+        1.4
+      ],
+      "kijk": [
+        0,
+        0,
+        0.6
+      ]
+    },
+    {
+      "id": "v-toermotor",
+      "titel": "Toermotor Landloper (#1420)",
+      "soort": "voertuig",
+      "voertuig": "landloper",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        -3.5,
+        -2.5,
+        1.4
+      ],
+      "kijk": [
+        0,
+        0,
+        0.6
+      ]
+    },
+    {
+      "id": "tuning-builds",
+      "titel": "Pimp-werkplaats, tabblad Builds met de Bewaar- en Terugzetrij (#1155)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "werkplaats": true
+        },
+        {
+          "toets": "["
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "tuning-werkplaats",
+      "titel": "Pimp-werkplaats, eerste tabblad (#1155)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "werkplaats": true,
+          "beelden": 40
+        }
+      ]
+    },
+    {
+      "id": "fp-wendbus",
+      "titel": "Eerste persoon in de bestelbusje (#833)",
+      "soort": "rijden",
+      "voertuig": "wendbus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-laadbak",
+      "titel": "Eerste persoon in de pick-up (#833)",
+      "soort": "rijden",
+      "voertuig": "laadbak",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-klusbus",
+      "titel": "Eerste persoon in de bestelbus (#833)",
+      "soort": "rijden",
+      "voertuig": "klusbus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-taxi",
+      "titel": "Eerste persoon in de taxi (#833)",
+      "soort": "rijden",
+      "voertuig": "taxi",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-midibus",
+      "titel": "Eerste persoon in de midibus (#833)",
+      "soort": "rijden",
+      "voertuig": "midibus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-stormvogel",
+      "titel": "Eerste persoon in de sportmotor (#833)",
+      "soort": "rijden",
+      "voertuig": "stormvogel",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-omafiets",
+      "titel": "Eerste persoon in de fiets (#833)",
+      "soort": "rijden",
+      "voertuig": "omafiets",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-landjonker",
+      "titel": "Eerste persoon in de SUV (#833)",
+      "soort": "rijden",
+      "voertuig": "landjonker",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "bourtange-bolwerk",
+      "titel": "Bourtange: kanonnen en tonnen op een bolwerk (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 42574,
+        "y": 22729
+      },
+      "cam": [
+        -12,
+        7,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "wacht": 40
+    },
+    {
+      "id": "bourtange-plein",
+      "titel": "Bourtange: Marktplein met linden en klinkers, warmer papier (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 42470,
+        "y": 22806
+      },
+      "cam": [
+        -30,
+        22,
+        8
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 16.5
+        }
+      ]
+    },
+    {
+      "id": "bourtange-straat",
+      "titel": "Bourtange: klinkerstraat zonder auto en lantaarnpaal (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 42440,
+        "y": 22806
+      },
+      "cam": [
+        -18,
+        0,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "avond-wad",
+      "titel": "Avondlucht Waddenkust (Pieterburen) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "x": -11304,
+        "y": -19919
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "avond-meer",
+      "titel": "Avondlucht Lauwersmeer (Zoutkamp) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "x": -18426,
+        "y": -12311
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "avond-veen",
+      "titel": "Avondlucht Veenkoloniën (Veendam) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "x": 20966,
+        "y": 12358
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "avond-stad",
+      "titel": "Avondlucht de stad (Grote Markt) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "markt-groepjes",
+      "titel": "Grote Markt overdag met staande groepjes (#1483)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -34,
+        26,
+        12
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "klok": 12
+        },
+        {
+          "wacht": 400
+        }
+      ]
+    },
+    {
+      "id": "scene-wadgids",
+      "titel": "Wadgids met een groepje bij Zoutkamp (#1381)",
+      "soort": "wereld",
+      "plek": {
+        "x": -18426,
+        "y": -12311
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "wadgids"
+        }
+      ]
+    },
+    {
+      "id": "scene-zeehond",
+      "titel": "Zeehondenkijkers aan de kust (#1381)",
+      "soort": "wereld",
+      "plek": {
+        "x": -11304,
+        "y": -19919
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "zeehondenkijkers"
+        }
+      ]
+    },
+    {
+      "id": "scene-hekpraatje",
+      "titel": "Praatje bij het hek op het Hogeland (#1382)",
+      "soort": "wereld",
+      "plek": {
+        "x": 6940,
+        "y": -20934
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "hekpraatje"
+        }
+      ]
+    },
+    {
+      "id": "scene-oogstkraam",
+      "titel": "Oogstkraam op het Hogeland (#1382)",
+      "soort": "wereld",
+      "plek": {
+        "x": 6940,
+        "y": -20934
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "oogstkraam"
+        }
+      ]
+    },
+    {
+      "id": "scene-aardappelkraam",
+      "titel": "Aardappelkraam in Veendam (#1382)",
+      "soort": "wereld",
+      "plek": {
+        "x": 20966,
+        "y": 12358
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "aardappelkraam"
+        }
+      ]
+    },
+    {
+      "id": "scene-dorpsdichter",
+      "titel": "Dorpsdichter in Leek (#1384)",
+      "soort": "wereld",
+      "plek": {
+        "x": -12109,
+        "y": 6082
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "dorpsdichter"
+        }
+      ]
+    },
+    {
+      "id": "scene-pannenkoek",
+      "titel": "Pannenkoekenkraam in Leek (#1384)",
+      "soort": "wereld",
+      "plek": {
+        "x": -12109,
+        "y": 6082
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "pannenkoekenkraam"
+        }
+      ]
+    },
+    {
+      "id": "scene-fietsenmaker",
+      "titel": "Fietsenmaker met een filosofie in de stad (#1383)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "fietsenmaker"
+        }
+      ]
+    },
+    {
+      "id": "scene-borrel",
+      "titel": "Borrelcommissie in de stad (#1383)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 17
+        },
+        {
+          "straatEvent": "borrelcommissie"
+        }
+      ]
+    },
+    {
+      "id": "scene-muzikant",
+      "titel": "Straatmuzikant met gitaar en open koffer (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "muzikant"
+        }
+      ]
+    },
+    {
+      "id": "scene-duo",
+      "titel": "Muzikanten als duo (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "duo"
+        }
+      ]
+    },
+    {
+      "id": "scene-rommelmarkt",
+      "titel": "Rommelmarktje met twee kraampjes (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "rommelmarkt"
+        }
+      ]
+    },
+    {
+      "id": "scene-ijscokar",
+      "titel": "IJscokar met wachtenden (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "ijscokar"
+        }
+      ]
+    },
+    {
+      "id": "straatdetail-wijk",
+      "titel": "Wijk met voortuinen, brievenbussen, kliko's en fietsen (#1353)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -26,
+        -20,
+        4
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "wacht": 60
+    },
+    {
+      "id": "zomer-mist",
+      "titel": "Ochtendmist boven de wei (#1180)",
+      "soort": "wereld",
+      "plek": {
+        "x": 6940,
+        "y": -20934
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        80,
+        40,
+        10
+      ],
+      "acties": [
+        {
+          "klok": 6.5
+        },
+        {
+          "weer": "mist"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "zomer-bui",
+      "titel": "Zomerbui boven de stad (#1180)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -30,
+        25,
+        8
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ],
+      "acties": [
+        {
+          "klok": 15
+        },
+        {
+          "weer": "regen"
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "appingedam-diep",
+      "titel": "Appingedam: oude kern langs het Damsterdiep, zonder auto (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 19305,
+        "y": -11609
+      },
+      "cam": [
+        -25,
+        15,
+        4
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "scene-veldvoetbal",
+      "titel": "Voetballers op een veldje (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "veldvoetbal",
+          "cam": [
+            -9,
+            7,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leven-vismarkt",
+      "titel": "Wereld levend: Vismarkt (#1181)",
+      "soort": "wereld",
+      "plek": {
+        "x": 21.21,
+        "y": 245.59
+      },
+      "cam": [
+        -20,
+        14,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 200
+        }
+      ]
+    },
+    {
+      "id": "leven-kermis",
+      "titel": "Wereld levend: kermis Nieuwe Markt (#1181)",
+      "soort": "wereld",
+      "plek": {
+        "x": 290,
+        "y": 74
+      },
+      "cam": [
+        -18,
+        12,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "klok": 20
+        },
+        {
+          "wacht": 200
+        }
+      ]
+    },
+    {
+      "id": "leven-plantsoen",
+      "titel": "Wereld levend: Noorderplantsoen (#1181)",
+      "soort": "wereld",
+      "plek": {
+        "x": 120.88,
+        "y": -725.14
+      },
+      "cam": [
+        -24,
+        16,
+        6
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 200
+        }
+      ]
+    },
+    {
+      "id": "politie-buiten-zone",
+      "titel": "Minimap met zoekgebied op 300 m: geen uitgangsmarkering buiten de zone (#1557)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "eval": "const p = world.player; world.wanted = 2; const o = world.police; o.searching = true; o.searchCenter = { x: p.x + 300, y: p.y }; o.searchRadius = 150;"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "heist-gezien-meter",
+      "titel": "Heist: de gezien-meter (oog, bijna gezien) (#989)",
+      "acties": [
+        {
+          "eval": "const U = await import('/js/heistui.js'); U.gezienMeter(0.75);"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "bijbaan-bieten",
+      "titel": "Bietenoogst: rooisnelheid-meter (#989)",
+      "acties": [
+        {
+          "eval": "const sj = world.sideJob || (world.sideJob = {}); const J = await import('/js/jobregels.js'); Object.assign(sj, { active: true, id: 'bijbaan-bieten', label: 'Bietenoogst: rooisnelheid-meter (#989)', progress: 'Bietenoogst · rij 2/6 · geoogst 30%', goal: {\"label\":\"Rooi de rij tot het eind\",\"desc\":\"Rij recht door met 2 tot 6 meter per seconde\"}, regels: J.bietenRegels({ phase: 'rooien', vMax: 6.2, kwaliteit: 90 }, 5.6, 2) }); "
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "bijbaan-vracht",
+      "titel": "Vrachtrit: vier stappen en ladingmeter (#989)",
+      "acties": [
+        {
+          "eval": "const sj = world.sideJob || (world.sideJob = {}); const J = await import('/js/jobregels.js'); Object.assign(sj, { active: true, id: 'bijbaan-vracht', label: 'Vrachtrit: vier stappen en ladingmeter (#989)', progress: 'Rit 1 · laden 4 s · lading 80% heel', goal: {\"label\":\"Laden bij de oplegger\",\"desc\":\"blijf staan, de laadploeg is bezig\"}, regels: J.vrachtRegels('load', 80) }); "
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "duif-toetsen",
+      "titel": "Duif-modus: kernregels (#989)",
+      "acties": [
+        {
+          "eval": "const P = await import('/js/pigeonmode.js'); P.startPigeonMode(world);"
+        },
+        {
+          "wacht": 40
+        }
+      ]
+    },
+    {
+      "id": "menu-verhaal-opdrachten",
+      "titel": "Verhaal: opdrachten in zeefdruk (#999, #997)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "opdrachten"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-verhaal-personages",
+      "titel": "Verhaal: personages en telefoon (#998)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "personages"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-verhaal-dagboek",
+      "titel": "Verhaal: dagboek (#999)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "dagboek"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-todo",
+      "titel": "Activiteiten (Te doen) (#999, #1013)",
+      "soort": "menu",
+      "tab": "todo",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-loopbaan",
+      "titel": "Loopbanen en bijbanen (#999)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-spullen",
+      "titel": "Spullen (#1013)",
+      "soort": "menu",
+      "tab": "spullen",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-veroverd",
+      "titel": "Veroverd (#999)",
+      "soort": "menu",
+      "tab": "veroverd",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-prestaties",
+      "titel": "Prestaties (#999)",
+      "soort": "menu",
+      "tab": "prestaties",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-fotos",
+      "titel": "Foto's (#1492)",
+      "soort": "menu",
+      "tab": "fotos",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-spel-samen",
+      "titel": "Spel: Samen spelen (#1001)",
+      "soort": "menu",
+      "tab": "spel",
+      "opts": {
+        "sub": "samen"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-spel-acties",
+      "titel": "Spel: opslaan en stoppen (#1492)",
+      "soort": "menu",
+      "tab": "spel",
+      "opts": {
+        "sub": "acties"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-video",
+      "titel": "Instellingen: Beeld (#997)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-display",
+      "titel": "Instellingen: Interface (#1497)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "display"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-a11y",
+      "titel": "Instellingen: Toegankelijkheid met Rustig drukwerk (#992)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "a11y"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-online",
+      "titel": "Instellingen: Samen spelen (#1001)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "online"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-controls",
+      "titel": "Besturing (#1492)",
+      "soort": "menu",
+      "tab": "controls",
+      "opts": {
+        "sub": "toetsen"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-voetbal",
+      "titel": "Voetbal (#1497)",
+      "soort": "menu",
+      "tab": "voetbal",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-over",
+      "titel": "Over (#1497)",
+      "soort": "menu",
+      "tab": "over",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-streken",
+      "titel": "Cheats (#1497)",
+      "soort": "menu",
+      "tab": "streken",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-boerderij-snack",
+      "titel": "Land en bedrijf: Snackwagen (#1013)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "snack"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-pashok",
+      "titel": "Pashokje in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openFittingRoom(world, 'beeld-pashok', p.x, p.y);"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-kleding",
+      "titel": "Kledingbalie in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openClothingCounter(world, 'beeld-kleding', 'Kledingwinkel');"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-kapper",
+      "titel": "Kapper in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openHairCounter(world, 'Kapsalon');"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-slapen",
+      "titel": "Slaapmenu in zeefdruk (#1260)",
+      "acties": [
+        {
+          "eval": "const F = await import('/js/furniture.js'); F.openSleepMenu(world, { sleep() {}, hours: 8 });"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-wanted-achtervolging",
+      "titel": "HUD: drie sterren, achtervolging (#995, #1213)",
+      "acties": [
+        {
+          "eval": "world.wanted = 3;"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-wanted-zoeken",
+      "titel": "HUD: zoeken, teller en zoekbalk, minimap met zoekcirkel (#995, #989, #1213)",
+      "acties": [
+        {
+          "eval": "const p = world.player; world.wanted = 2; const o = world.police; o.searching = true; o.searchCenter = { x: p.x + 20, y: p.y }; o.searchRadius = 150;"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-nacht-rijden",
+      "titel": "HUD bij schemer (#993)",
+      "klok": 19.5,
+      "acties": [
+        {
+          "klok": 19.5
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "wereldkleur-uit",
+      "titel": "Wereldkleur Uit: Grote Markt, schuin van boven (licht en korrel; gevels na herstart)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "uit"
+          },
+          "wacht": 40
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "wereldkleur-subtiel",
+      "titel": "Wereldkleur Subtiel: Grote Markt, schuin van boven (licht en korrel; gevels na herstart)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "subtiel"
+          },
+          "wacht": 40
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "wereldkleur-drukwerk",
+      "titel": "Wereldkleur Drukwerk: Grote Markt, schuin van boven (licht en korrel; gevels na herstart)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "drukwerk"
+          },
+          "wacht": 40
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "horizon-oost",
+      "titel": "Horizon vanaf een dak bij de Grote Markt: dorpen op 2 tot 10 km, richting oost (#1320)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        0,
+        0,
+        60
+      ],
+      "kijk": [
+        9000,
+        0,
+        50
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "horizon-noord",
+      "titel": "Horizon vanaf een dak bij de Grote Markt: richting noord (#1320)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        0,
+        0,
+        60
+      ],
+      "kijk": [
+        0,
+        9000,
+        50
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "wereldkleur-ultra-drukwerk",
+      "titel": "Wereldkleur Drukwerk op Ultra (hoog, heel ver): Grote Markt",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "quality": "hoog",
+      "zicht": "heelver",
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "drukwerk"
+          },
+          "wacht": 40
+        }
+      ]
+    },
+    {
+      "id": "parkeer-straat",
+      "titel": "Geparkeerde auto's langs de straat (gebakken laag met zachte intrede, #1423)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -30,
+        -22,
+        2.5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "gebakken-licht-markt",
+      "titel": "Gebakken licht: contactschaduw tegen gevels, Grote Markt (alleen zinvol na een wereldbouw met GDE_BAKE_AO=1, #1319)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "gebakken-licht-straat",
+      "titel": "Gebakken licht: smalle straat op ooghoogte (alleen na GDE_BAKE_AO=1, #1319)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -60,
+        10,
+        2.2
+      ],
+      "kijk": [
+        -20,
+        10,
+        2
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "duik-lauwersmeer-onder",
+      "titel": "Onder water in het Lauwersmeer: bodem, planten, vissen, wrak (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": -22744.8,
+        "y": -14141.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-wadden-onder",
+      "titel": "Onder water in de Waddenzee bij Lauwersoog (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": -24210.3,
+        "y": -20486.6
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 5; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -4.4 }, { x: b[0] + 3, y: b[1] + 2, z: s + -5 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-eems-onder",
+      "titel": "Onder water in de Eems bij Delfzijl (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": 23587.8,
+        "y": -12194.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-kanaal-onder",
+      "titel": "Onder water in het Eemskanaal bij Groningen (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": 18571.6,
+        "y": -9740.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-haven-onder",
+      "titel": "Onder water in een jachthaven in de stad (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1933.3,
+        "y": -359.7
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 2; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -2.5, y: b[1] + -3, z: s + -1.8 }, { x: b[0] + 3, y: b[1] + 2, z: s + -2.4 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-lauwersmeer-boven",
+      "titel": "Aan de oppervlakte van het Lauwersmeer: zwemmer en doorzicht op de bodem (#1580)",
+      "soort": "wereld",
+      "plek": {
+        "x": -22744.8,
+        "y": -14141.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 0; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -6, y: b[1] + -5, z: s + 2.4 }, { x: b[0] + 0, y: b[1] + 0, z: s + -0.6 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-kanaal-doorzicht",
+      "titel": "Doorzicht in het water vanaf de kant van het Eemskanaal (#1580)",
+      "soort": "wereld",
+      "plek": {
+        "x": 18571.6,
+        "y": -9740.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 0; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -9, y: b[1] + -7, z: s + 4 }, { x: b[0] + 0, y: b[1] + 0, z: s + -1.5 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "zwembad-boven",
+      "titel": "Zwembad Het Natte Papier: helder water, baanlijnen en caustics (#1580)",
+      "soort": "wereld",
+      "plek": {
+        "x": 430,
+        "y": 1785
+      },
+      "cam": [
+        -9,
+        -13,
+        4.5
+      ],
+      "kijk": [
+        0,
+        0,
+        0.8
+      ],
+      "acties": [
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "zwembad-onder",
+      "titel": "Zwembad onder de waterlijn: tegels, baanlijnen en lichtkringen (#1580)",
+      "soort": "wereld",
+      "plek": {
+        "x": 430,
+        "y": 1785
+      },
+      "cam": [
+        -11,
+        -3,
+        0.45
+      ],
+      "kijk": [
+        3,
+        0,
+        0.25
+      ],
+      "acties": [
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "kickstem-kaart",
+      "titel": "Samen spelen: de stemkaart om een speler te verwijderen (J of N, aftelbalk, meerderheid van de anderen)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "acties": [
+        {
+          "eval": "world.coopStem = { id: 1, soort: 'kick', tekst: 'Stem om Tessa uit de sessie te verwijderen.', rest: 10 };"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-westerkwartier",
+      "titel": "Westerkwartier: kleine weide met geiten, hek, drinkbak en schuilhut (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -9803,
+        "y": -3591
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        23.2,
+        -19,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-hogeland-avond",
+      "titel": "Hogeland: weide met schuilhut en vee in de avondzon (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 7868,
+        "y": -13063
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        27.6,
+        1.3,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 19
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-waddenkust",
+      "titel": "Waddenkust: dijkweide met liggend en grazend vee, hekken en schuilhutten (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 11992,
+        "y": -25738
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        37,
+        -13.7,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-windpomp",
+      "titel": "Hunsingo: weide met windpomp, hek en vee (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 7188,
+        "y": -8378
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        33.6,
+        -3.4,
+        5
+      ],
+      "acties": [
+        {
+          "klok": 10
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-oldambt",
+      "titel": "Oldambt: weide met geiten, vee en een elektriciteitslijn (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 25993,
+        "y": 6365
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        20.1,
+        -29.3,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 12
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-oldambt",
+      "titel": "Oldambt klei: grote akker met koolzaad en graan, silo en kapschuur (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 25085,
+        "y": 2277
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        45.5,
+        -30.4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-veenkolonien",
+      "titel": "Veenkoloniën: aardappelen en bieten met sloot, kapschuur en silo (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 23136,
+        "y": 4413
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        -48.1,
+        -27.4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 15
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-hogeland-avond",
+      "titel": "Hogeland: tarwe en koolzaad met silo in het avondlicht (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -250,
+        "y": -18481
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        59.9,
+        6.4,
+        6
+      ],
+      "acties": [
+        {
+          "klok": 18
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-hondsrug",
+      "titel": "Hondsrug: voermais en aardappelen met kapschuur (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 10950,
+        "y": 10780
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        -47.4,
+        -28.4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 10
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-westerkwartier-mais",
+      "titel": "Westerkwartier: mais op zand- en veengrond met silo (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -17054,
+        "y": 11608
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        10,
+        -48.7,
+        5
+      ],
+      "acties": [
+        {
+          "klok": 9
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-waddenkust",
+      "titel": "Waddenkust: zeeklei met graan en uien, sloot en kapschuur (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 18155,
+        "y": -22344
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        54.8,
+        4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-palen-sloot",
+      "titel": "Hunsingo: laagspanningslijn langs een sloot tussen twee akkers (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -7109,
+        "y": -13152
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        15.1,
+        30.3,
+        5
+      ],
+      "acties": [
+        {
+          "klok": 18.4
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-boer-ploegen",
+      "titel": "Eemsdelta: een boer ploegt met een trekker, meeuwen volgen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 24258,
+        "y": -5844
+      },
+      "cam": [
+        0,
+        0,
+        4
+      ],
+      "kijk": [
+        22.7,
+        8.1,
+        1.5
+      ],
+      "acties": [
+        {
+          "dag": 1
+        },
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-boer-maaien",
+      "titel": "Een boer maait een hooikavel met een maaier (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        4
+      ],
+      "kijk": [
+        -22.7,
+        -8.8,
+        1.5
+      ],
+      "acties": [
+        {
+          "dag": 6
+        },
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-boer-balen-persen",
+      "titel": "Een boer perst balen na het hooien, de balen liggen in rijen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        4
+      ],
+      "kijk": [
+        -22.7,
+        -8.8,
+        1.5
+      ],
+      "acties": [
+        {
+          "dag": 8
+        },
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-vogels-ganzen-v",
+      "titel": "Lauwerskust: ganzen trekken in een V over de weilanden in de avond (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -11981,
+        "y": -11537
+      },
+      "cam": [
+        0,
+        0,
+        2
+      ],
+      "kijk": [
+        -673.1,
+        -1268.5,
+        41.22409315267578
+      ],
+      "acties": [
+        {
+          "dag": 4
+        },
+        {
+          "klok": 18
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-vogels-ganzen-weide",
+      "titel": "Lauwerskust: ganzen in de weide, ze vliegen op als je dichterbij komt (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -12465,
+        "y": -11989
+      },
+      "cam": [
+        0,
+        0,
+        2.2
+      ],
+      "kijk": [
+        34.9,
+        -15.3,
+        0.6
+      ],
+      "acties": [
+        {
+          "klok": 9
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    }
   ]
 }

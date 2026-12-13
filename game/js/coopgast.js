@@ -9,7 +9,7 @@
 
 // winkels waar een gast zelf iets koopt: alleen spullen voor hemzelf (geen voertuigen of wapens)
 // #1560: ook wapens en voertuigen (auto, fietsen, boot, heli): je koopt voor je eigen bezit met je eigen geld; een voertuig laat de host als kopie bij je neerzetten (coopbezit.js)
-export const WINKELS_GAST = new Set(['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli']);
+export const WINKELS_GAST = new Set(['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']); // besluit eigenaar 13-12: ook voertuigen, in je eigen collectie (geen hostrecht)
 export const winkelMagVoorGast = (type) => WINKELS_GAST.has(type);
 
 export const ALLEEN_EIGEN_SPEL = 'Dat kan alleen in je eigen spel.';
@@ -24,8 +24,8 @@ export const ALLEEN_EIGEN_SPEL = 'Dat kan alleen in je eigen spel.';
 // de instap. Records zijn van hem, het ritje van €2 betaalt hij uit zijn eigen geld; het rad draait bij een gast al mee (coopextra3d.js syncGastKermis).
 // De duels van Jelle (fierljeppen, de koe van Ome Jan, het skûtsje; golf2 p22b, #1583, #1585) ook: de hub van postgame.js draait bij elke speler zelf, met een eigen
 // voertuig en physics op zijn eigen scherm (coopduel.js); zijn lichaam blijft daar lokaal (LICHAAM_LOKAAL) en de anderen zien hem bezig.
-export const GAST_ACTIVITEITEN = new Set(['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid', 'zwembad', 'hoogvlieger', 'pg_fierljep', 'pg_koe', 'pg_skutsje']);
-export const LICHAAM_LOKAAL = new Set(['zwembad', 'hoogvlieger', 'pg_fierljep', 'pg_koe', 'pg_skutsje']);
+export const GAST_ACTIVITEITEN = new Set(['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid', 'zwembad', 'hoogvlieger', 'vliegschool', 'waterski', 'voetbal', 'voetbaltraining', 'pg_fierljep', 'pg_koe', 'pg_skutsje']); // vliegschool (#1568): het menu en de uitslag zijn van de gast, de gastheer zet het toestel neer en rekent; voetbal: een gast speelt zijn eigen competitieronde en zijn eigen vriendschappelijke wedstrijd lokaal (#1567)
+export const LICHAAM_LOKAAL = new Set(['zwembad', 'hoogvlieger', 'waterski', 'voetbal', 'pg_fierljep', 'pg_koe', 'pg_skutsje']);
 export const activiteitMagLokaal = (id) => GAST_ACTIVITEITEN.has(id);
 // Wat een gast aan de host meldt als hij zo'n activiteit speelt (alleen bij een wisseling; een oudere host negeert het bericht)
 export const bezigEvent = (id) => ({ k: 'bezig', a: GAST_ACTIVITEITEN.has(id) ? id : null });
@@ -163,7 +163,8 @@ export const GAST_REGELS = [
   // S15 en G17 (#1460): de telefoon is geen "deels" meer (register: activiteit telefoon werkt)
   { actie: 'telefoon', mag: 'ja', regel: 'Je telefoon is van jezelf en loopt op je eigen scherm: berichten, meldingen, Kiekdoar en de nieuwsticker, met de wereld van wie het spel opende als nieuws (bruggen, sterren, evenementen). Wat je leest en tikt blijft in je eigen opslag; er gaat niets over het net. Een opdracht start je bij het startpunt (zie Missies).' },
   { actie: 'eten', mag: 'ja', regel: 'Eten en drinken bij een horecaplek en de muurkroket: met je eigen geld en je eigen gezondheid.' },
-  { actie: 'voertuig-kopen', mag: 'deels', regel: 'Voertuigen, boten, helikopters en wapens koop je zelf, met je eigen geld, voor je eigen bezit: het voertuig staat in je eigen garage (je eigen opslag) en wie het spel opende zet een kopie bij je neer (coopbezit.js); de anderen zien en gebruiken hem volgens jouw recht (alleen ik of iedereen). Verkopen kan ook: de kopie verdwijnt uit de sessie. Huren, tuning en lak bij een werkplaats blijven voor een gast nog uit.' },
+  { actie: 'voertuig-kopen', mag: 'ja', regel: 'Voertuigen, boten en helikopters koop je bij een dealer voor je eigen collectie (je eigen geld, je eigen garage); in de wereld van de ander komen ze via de bezorging, met jouw rechten. Wapens koop je ook zelf, met je eigen geld (#1560).' },
+  { actie: 'tuning', mag: 'ja', regel: 'Tunen en onderdelen doe je in een werkplaats op wat in je eigen collectie staat; het uiterlijk en de onderdelen reizen mee bij de volgende bezorging. Een boot of helikopter laat je hier nog niet tunen.' },
   { actie: 'bijrijden', mag: 'ja', regel: 'De eerste gast (Tessa) stapt zelf in met E als wie het spel opende in een voertuig zit en dicht bij is (ze gaat niet vanzelf mee); met E stap je uit (als het voertuig bijna stilstaat). In een vliegtuig of helikopter rijd je als passagier mee, nooit als piloot; uitstappen kan daar alleen op de grond, bij bijna stilstand. Blijft ze te ver achter, dan rijdt ze na een paar seconden mee. De derde en vierde speler stappen ook met E in (auto: drie extra plekken, bus: zes) en zijn dan niet meer te zien; fietsen, scooters, vliegtuigen en helikopters hebben geen plek voor hen.' },
   { actie: 'sturen', mag: 'deels', regel: 'Met Y (controller: D-pad omhoog) geeft de bestuurder het stuur aan zijn bijrijder (en neemt het terug); de bijrijder kan met Y om het stuur vragen. De bestuurder blijft de bestuurder: schade en politie zijn van hem.' },
   { actie: 'eigen-voertuig', mag: 'deels', regel: 'Met E bij een vrij voertuig (geparkeerde auto, fiets, scooter, boot) stap je in als bestuurder en met E bij bijna stilstand weer uit; een vrije helikopter of een vliegtuig ook (#525), niet een van wie het spel opende. Schade, politie en diefstal zijn van jou.' },

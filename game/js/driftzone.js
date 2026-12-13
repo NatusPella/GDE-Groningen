@@ -13,7 +13,8 @@ import { getSettings } from './settings.js';
 import { cleanDifficulty, difficultyRecordKey, scaleTarget } from './difficulty.js'; // #800
 import { recordChallengeResult, getChallengeRecord, recordStat, unlockAchievement, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
-import { activityBlock, iconDisc } from './activitykit.js';
+import { activityBlock, iconDisc, DIENST_API } from './activitykit.js';
+import { rijders } from './coopbestuur.js'; // Samen spelen (#1568): de driftsessie van een gast in zijn eigen auto
 import { createRecorder, recordGhost, finishGhost, ghostAt, loadGhost, saveGhost } from './ghostreplay.js';
 import { showGhostCar } from './ghostmesh.js';
 import { KEYS } from './storagekeys.js';
@@ -31,7 +32,7 @@ const MAX_RUN = 90;
 const EXIT_GRACE = 3;
 const ACCENT = '#e8523a';
 
-const drift = createDrift();
+let drift = createDrift();
 let run = null;
 let outside = 0;
 let lastVehicle = null;
@@ -40,6 +41,25 @@ let chip = null;
 let chipKey = '';
 let chipMult = 1;
 let world = null;
+
+// Samen spelen (#1568): elke speler drift in zijn eigen sessie. De variabelen hierboven zijn die van de sessie die nu stapt; metSessie wisselt ze
+// in en uit, zodat de regels van een speler (en solo) niet veranderen. De gastheer rekent voor een gast (zijn auto draait bij de gastheer) en
+// stuurt hem zijn bord (chip) en zijn uitslag; records, prijs en prestaties boekt de gast zelf in zijn eigen save (gastBericht).
+let gastSlot = 0;   // 0: de speler zelf; >0: een gast waarvoor de gastheer rekent
+let huidig = null;  // de opgeslagen sessie die nu stapt (alleen voor een gast)
+const sessies = new Map();
+const nieuweSessie = () => ({ drift: createDrift(), run: null, outside: 0, lastVehicle: null, lastHealth: 100, deniedZone: null, gk: '', zt: 1, tip: null });
+function metSessie(slot, f) {
+  if (!sessies.has(slot)) sessies.set(slot, nieuweSessie());
+  const s = sessies.get(slot);
+  const o = [drift, run, outside, lastVehicle, lastHealth, deniedZone, gastSlot, huidig];
+  drift = s.drift; run = s.run; outside = s.outside; lastVehicle = s.lastVehicle; lastHealth = s.lastHealth; deniedZone = s.deniedZone; gastSlot = slot; huidig = s;
+  try { return f(s); } finally {
+    s.drift = drift; s.run = run; s.outside = outside; s.lastVehicle = lastVehicle; s.lastHealth = lastHealth; s.deniedZone = deniedZone;
+    [drift, run, outside, lastVehicle, lastHealth, deniedZone, gastSlot, huidig] = o;
+  }
+}
+const naarGast = (w, body) => { if (w.coopDienstNaar) w.coopDienstNaar(gastSlot, { id: 'drift', ...body }); };
 
 function driftEligible(v) {
   return !!v && !v.isBoat && !v.isHeli && !v.isBus && !v.isBike && !v.isScooter && !v.wrecked && !(v.model && (v.model.motorbike || v.model.name === 'tractor' || v.model.name === 'quad'));
@@ -65,7 +85,15 @@ function ensureChip() {
   return chip;
 }
 
+function gastChip(d, key) {
+  if (huidig.gk === key) return;
+  if (d && huidig.zt < 0.2) return; // het bord van een gast ververst vijf keer per seconde
+  huidig.gk = key; huidig.zt = 0;
+  naarGast(world, { a: 'chip', d });
+}
+
 function showChip(d, key) {
+  if (gastSlot) return gastChip(d, key);
   const c = ensureChip();
   if (!c) return;
   if (key === chipKey) return;
@@ -99,6 +127,7 @@ function ghostStore() {
 
 let deniedZone = null;   // de zone waar het kaartje "Eerst tunen" al stond (tot je hem verlaat)
 function startRun(w, zone) {
+  if (gastSlot) { run = { zone, score: 0, time: 0, rec: null, ghost: null }; outside = 0; naarGast(w, { a: 'start', zone: zone.id }); return; }
   run = { zone, score: 0, time: 0, rec: createRecorder(), ghost: loadGhost(ghostStore(), 'drift-' + zone.id, KEYS.ghosts) };
   outside = 0;
   w.driftRun = zone.id;
@@ -113,10 +142,15 @@ function finalize(w, why) {
   const zone = run.zone;
   const rec0 = run.rec;
   run = null;
-  showGhostCar(null);
-  w.driftRun = null;
+  if (!gastSlot) { showGhostCar(null); w.driftRun = null; }
   drift.cur = 0; drift.chain = false; drift.mult = 1; drift.t = 0; drift.flips = 0; drift.sign = 0; drift.active = false;
   if (pts < 50) return;
+  if (gastSlot) { naarGast(w, { a: 'eind', zone: zone.id, pts, why }); return; } // de gast boekt zijn eigen uitslag (gastBericht)
+  beloon(w, zone, pts, why, rec0);
+}
+
+// De uitslag van een run in de save van wie hem reed: de speler zelf, of een gast op zijn eigen scherm.
+function beloon(w, zone, pts, why, rec0) {
   const id = 'drift-' + zone.id;
   // de prijs is eenmalig per trede: lees de medaille onder dezelfde sleutel als recordChallengeResult hieronder, anders betaalde
   // een andere stand dan Standaard elke gouden run opnieuw €120 (de kale sleutel zag die records nooit)
@@ -125,7 +159,7 @@ function finalize(w, why) {
   const at = DRIFT_MEDAL_AT.map((v) => Math.round(scaleTarget(v, mode, false))); // punten: hoger is beter
   const medal = driftMedal(pts, at);
   const rec = recordChallengeResult(w, difficultyRecordKey(mode, id), { value: pts, medal });
-  const ghostSaved = saveGhost(ghostStore(), id, finishGhost(rec0, pts, { higher: true }), KEYS.ghosts);
+  const ghostSaved = rec0 ? saveGhost(ghostStore(), id, finishGhost(rec0, pts, { higher: true }), KEYS.ghosts) : false;
   recordStat(w, 'driftRuns');
   if (medal >= 3) unlockAchievement(w, 'drift_goud');
   if (pts >= 5000) unlockAchievement(w, 'drift_5000');
@@ -139,7 +173,15 @@ function finalize(w, why) {
 
 function tick(dt, w) {
   world = w;
-  const v = hoofdspeler(w) && hoofdspeler(w).inVehicle;
+  if (w.coopRole === 'client') return; // een gast rekent niet zelf: zijn auto draait bij wie het spel opende
+  stap(dt, w, hoofdspeler(w) && hoofdspeler(w).inVehicle);
+  // de gasten in een auto: elk zijn eigen sessie
+  const rij = rijders(w);
+  for (const k of Object.keys(rij)) metSessie(+k, (sess) => { sess.zt += dt; stap(dt, w, rij[k] && rij[k].v); });
+  for (const k of [...sessies.keys()]) if (k > 0 && !rij[k]) { metSessie(k, () => stap(dt, w, null)); sessies.delete(k); }
+}
+
+function stap(dt, w, v) {
   if (!driftEligible(v) || w.paused || !dt) {
     if (run) finalize(w, 'uit');
     if (!v || !driftEligible(v)) { drift.cur = 0; drift.chain = false; drift.active = false; drift.mult = 1; }
@@ -154,20 +196,22 @@ function tick(dt, w) {
   if (run) {
     run.score += res.banked;
     run.time += dt;
-    recordGhost(run.rec, run.time, v.x, v.y, v.angle);
-    const gp = run.ghost ? ghostAt(run.ghost, run.time) : null;
-    showGhostCar(gp ? { x: gp.x, y: gp.y, z: v.z, a: gp.a } : null);
+    if (!gastSlot) {
+      recordGhost(run.rec, run.time, v.x, v.y, v.angle);
+      const gp = run.ghost ? ghostAt(run.ghost, run.time) : null;
+      showGhostCar(gp ? { x: gp.x, y: gp.y, z: v.z, a: gp.a } : null);
+    }
     const here = zoneAt(v.x, v.y);
     outside = here && here === run.zone ? 0 : outside + dt;
-    if (activityBlock(w) || w.pendingRespawn) finalize(w, 'uit');
+    if (!gastSlot && (activityBlock(w) || w.pendingRespawn)) finalize(w, 'uit');
     else if (res.crashed && run.score + drift.cur < 1) finalize(w, 'crash');
     else if (outside > EXIT_GRACE || run.time > MAX_RUN) finalize(w, 'tijd');
-  } else if (!activityBlock(w)) {
+  } else if (gastSlot || !activityBlock(w)) {
     const z = zoneAt(v.x, v.y);
     // G38: alleen met een getunede auto (twee prestatie-onderdelen); anders één kaartje per bezoek aan de zone, nooit een run
     const tune = z ? tuneCheck('driftzone', v) : null;
     if (z && !tune.ok) {
-      if (deniedZone !== z.id) { deniedZone = z.id; showCard(w, { kind: 'tip', kicker: 'Driftzone: ' + z.name, title: 'Eerst tunen', body: tune.text, duration: 6, key: 'drift-tune-' + z.id, voice: false }); }
+      if (deniedZone !== z.id) { deniedZone = z.id; (gastSlot ? naarGast(w, { a: 'tip', zone: z.id, tekst: tune.text }) : showCard(w, { kind: 'tip', kicker: 'Driftzone: ' + z.name, title: 'Eerst tunen', body: tune.text, duration: 6, key: 'drift-tune-' + z.id, voice: false })); }
     } else if (z && driftRunMayStart(drift, v.speed)) startRun(w, z);
     if (!z) deniedZone = null;
   }
@@ -180,6 +224,21 @@ function tick(dt, w) {
     if (key !== chipKey) showChip({ titel: run ? 'Drift · ' + run.zone.name : 'Drift', pts, mult, actief: drift.active, links: run ? left : null, p: vg.p }, key);
   } else showChip(null, '');
 }
+
+// De gast: wat de gastheer meldt over zijn drift (bord, start, tip, uitslag). Records, prijs en prestaties gaan in zijn eigen save.
+const zoneVan = (id) => DRIFT_ZONES.find((z) => z.id === id) || null;
+DIENST_API.set('drift', {
+  bericht(w, b) {
+    if (!b) return false;
+    if (b.a === 'chip') { showChip(b.d && typeof b.d === 'object' ? b.d : null, b.d ? JSON.stringify(b.d) : ''); return true; }
+    if (b.a === 'start') { toonStartkaart(w, 'drift'); return true; }
+    const z = zoneVan(b.zone);
+    if (!z) return false;
+    if (b.a === 'tip') { showCard(w, { kind: 'tip', kicker: 'Driftzone: ' + z.name, title: 'Eerst tunen', body: String(b.tekst || '').slice(0, 160), duration: 6, key: 'drift-tune-' + z.id, voice: false }); return true; }
+    if (b.a === 'eind') { beloon(w, z, Math.max(0, Math.min(1e6, Math.round(Number(b.pts) || 0))), b.why === 'crash' ? 'crash' : 'uit', null); return true; }
+    return false;
+  },
+});
 
 function drawIcon(ctx, s) {
   iconDisc(ctx, s, ACCENT);
@@ -219,6 +278,7 @@ export const DRIFT_ZONE = {
       feed: (inp) => stepDrift(drift, inp),
     };
   },
+  get tickAlways() { return !!world && (sessies.size > 0 || Object.keys(rijders(world)).length > 0); }, // de driftsessie van een gast loopt ook als de speler zelf ver weg is (#1568)
   spots: () => DRIFT_ZONES.map((z) => ({ id: 'drift-' + z.id, name: z.name, x: z.spot.x, y: z.spot.y, mode: 'drive' })),
   prompt: () => null,
   secondary(w) {

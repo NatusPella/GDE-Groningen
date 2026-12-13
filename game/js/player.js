@@ -1,5 +1,7 @@
 import { swimDepth } from './swimcam.js';
+import { makeDive, stepDive, maxDiveDepth, DIVE } from './dive.js'; // vrij duiken (#1578)
 import { lookTurn, turnAngle } from './cammotion.js';
+import { camJumpLog } from './camjumplog.js';
 import { closestPointOnSegment, normalizeAngle, pointInPolygon, isInWater, inMapWater, WATER_Y, clamp } from './util.js';
 import { heeftAutoPortier } from './sfx/samples.js';
 import { wallAhead, solidAhead } from './countrywalls.js';
@@ -54,6 +56,7 @@ import { noteSeated } from './garageknown.js'; // instappen telt als ontdekt voo
 import { makeSputter, sputterStep } from './enginesputter.js'; // een beschadigde motor sputtert (22-11)
 import { stepWalkVelocity } from './footfeel.js'; // on-foot weight: ease into and out of the pace
 import { hoofdspeler } from './players.js'; // G49: de windopmerking alleen voor wie hier zelf fietst
+import { instapVast } from './instapketen.js'; // #1533: het voertuig wacht tot de instapper zit
 export { resolveBuildingCollisions };
 
 const BIKE_SPRINT_S = 2.5;
@@ -134,6 +137,8 @@ export class Player {
     this.swimming = false;
     this.swimTilt = 0;
     this.swimStamina = 1;
+    this.dive = makeDive(); // zakken, adem en diepte onder water (dive.js)
+    this.diveDepth = 0;
     this.waterTime = 0;
     this.canClimbOut = false;
     this.climb = null;
@@ -150,6 +155,7 @@ export class Player {
     if (!this.inVehicle && input.lookActive()) {
       world.camYaw = turnAngle(world.camYaw, lookTurn(input.mouse.dx, MOUSE_TURN_PER_PX, getSettings().mouseSensitivity, world.scoped ? 0.3 : 1)); // #1553: een glitch-delta draait de camera nooit in één frame ver weg
     }
+    if (!this.inVehicle && !world.cameraOverride && !world.paused) camJumpLog.track(world.camYaw, { mouseDx: input.mouse.dx, locked: input.mouse.locked, dt }, 'voet'); else camJumpLog.reset(); // #1553: een sprong boven 30 graden per beeld wordt lokaal genoteerd
     tickSinkingVehicles(world);
     if (this.ragdoll) {
       this.vault = null;
@@ -169,7 +175,7 @@ export class Player {
       else if (!inHomeFlat()) this.interact(world);
     }
     // Space (A) climbs out of the water; E stays for boarding a boat
-    if (input.wasPressed(' ') && this.water === 'swim' && !this.inVehicle && this.climbSpot) this.startClimb(this.climbSpot);
+    if (input.wasPressed(' ') && this.water === 'swim' && !this.inVehicle && this.climbSpot && this.dive.depth <= DIVE.surfaceBand) this.startClimb(this.climbSpot);
     // kissing has its own key (K): E next to a car used to kiss instead of
     // getting in whenever the companion stood close
     if (input.wasPressed('k') && !this.inVehicle && !this.water) this.tryKiss(world);
@@ -625,6 +631,7 @@ export class Player {
     this.z = 0;
     this.vz = 0;
     this.swimTilt = 0;
+    this.dive = makeDive(); this.diveDepth = 0;
     this.canClimbOut = false;
     this.climb = null;
     this.climbSpot = null;
@@ -737,14 +744,23 @@ export class Player {
 
     const tiltTarget = this.moving ? SWIM_TILT_MOVING : SWIM_TILT_IDLE;
     this.swimTilt += (tiltTarget - this.swimTilt) * Math.min(1, dt * 4);
-    this.z += (swimDepth(this.swimTilt, world.time, 0, surfaceLiftAt(map, this.x, this.y)) - this.z) * Math.min(1, dt * 5);
+    // duiken (#1578): Ctrl zakt, Spatie stijgt; waterdiepte uit waterlevels.js, adem is arcade
+    const wq = waterAt(map, this.x, this.y), maxD = maxDiveDepth(wq);
+    if (maxD > 0 && !this.diveHinted) { this.diveHinted = true; world.addMessage('Ctrl: onder water duiken, Spatie: stijgen', 3.5, { kind: 'tip' }); }
+    const dv = this.dive;
+    for (const e of stepDive(dv, { down: input.isDown('control'), up: input.isDown(' ') && dv.depth > DIVE.surfaceBand }, maxD, dt)) {
+      if (e.type === 'dive') world.particles.push({ kind: 'splash', x: this.x, y: this.y, until: world.time + SPLASH_LIFE });
+      else if (e.type === 'breathless') world.addMessage('Adem op: je komt vanzelf boven.', 2.5, { kind: 'tip' });
+    }
+    this.diveDepth = dv.depth;
+    this.z += (swimDepth(this.swimTilt, world.time, 0, surfaceLiftAt(map, this.x, this.y)) - dv.depth - this.z) * Math.min(1, dt * 5);
 
     if (world.time >= this.climbScanAt) {
       this.climbScanAt = world.time + CLIMB_SCAN_INTERVAL;
       this.climbSpot = findClimbSpot(map, this.x, this.y, this.angle);
     }
-    this.canClimbOut = !!this.climbSpot;
-    if (this.climbSpot && this.climbSpot.bank && blocked && throttle > 0) this.startClimb(this.climbSpot);
+    this.canClimbOut = !!this.climbSpot && dv.depth <= DIVE.surfaceBand;
+    if (this.climbSpot && dv.depth <= DIVE.surfaceBand && this.climbSpot.bank && blocked && throttle > 0) this.startClimb(this.climbSpot);
 
     this.waterTime += dt;
     if (this.waterTime > SWIM_EXHAUSTED_AFTER) {
@@ -1162,7 +1178,7 @@ export class Player {
     const [ax, ay] = input.axis();
     // race countdown (world.startLockUntil) or a snackwagen shift (v.shiftParked):
     // engine idles, handbrake on, no creeping over the line
-    const held = !!v.shiftParked || (!!world && world.startLockUntil > world.time);
+    const held = !!v.shiftParked || (!!world && world.startLockUntil > world.time) || instapVast(v); // ook: een instapper is nog niet klaar (#1533)
     // a key gives 1 or -1 as before; an analog trigger feathers the gas and the brake (pedalfeel.js)
     const throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
     const brake = held || input.isDown(' ');
