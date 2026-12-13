@@ -351,6 +351,8 @@ S['story-M18.2'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.3'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.6'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.7'] = { amb: 'binnen:kantoor', cues: [] };
+S['story-M18.8'] = { amb: 'binnen:kantoor', cues: [] };
+S['story-M18.9'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M19.intro'] = {
   amb: 'stad',
   cues: [
