@@ -31,6 +31,7 @@ import { isHoldOpen, checkHold, openHold } from './coophold.js';
 import { sessionBootTick, sessionBootDone, sessionBootBezig } from './sessionboot.js'; // een sessie vanaf de start (#528, ADR 0022)
 import { updatePartnerChip, toonBeloningKaart } from './coophud.js';
 import { beloningGegevens } from './samenbeloning.js';
+import { noteBeloning } from './avondoverzicht.js'; // #1638
 import { syncFigures, hasFigureMeshes } from './coopfigures3d.js';
 import { syncHostEntities, hasHostEntities, clearHostEntities } from './coopentities3d.js';
 import { syncExtra, hasExtra, clearExtra } from './coopextra3d.js';
@@ -1529,7 +1530,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     if (world.coopNet || world.coopWissel) fg('tickCoopNet', () => tickCoopNet(world, dt)); // samen spelen (#95), alleen na een bewuste uitnodiging
     if (isHoldOpen()) fg('checkHold', () => checkHold(world));
     if (world.coopNet || world.coopPartner !== undefined) {
-      if (!world.coopToonBeloning) world.coopToonBeloning = (d) => { const rijen = world.coopSpelers || []; toonBeloningKaart(beloningGegevens({ ...d, mijnSlot: 0, uitslag: (d.slots || [0]).map((s) => rijen.find((r) => r.slot === s)).filter(Boolean).map((r) => ({ slot: r.slot, naam: r.naam, kleur: r.kleur, vorm: r.vorm })), kijkers: rijen.filter((r) => !(d.slots || [0]).includes(r.slot)).map((r) => r.naam) })); }; // de beloningskaart (samenbeloning.js)
+      if (!world.coopToonBeloning) world.coopToonBeloning = (d) => { const rijen = world.coopSpelers || []; { const kaart = beloningGegevens({ ...d, mijnSlot: 0, uitslag: (d.slots || [0]).map((s) => rijen.find((r) => r.slot === s)).filter(Boolean).map((r) => ({ slot: r.slot, naam: r.naam, kleur: r.kleur, vorm: r.vorm })), kijkers: rijen.filter((r) => !(d.slots || [0]).includes(r.slot)).map((r) => r.naam) }); noteBeloning(world, kaart); toonBeloningKaart(kaart); } }; // de beloningskaart (samenbeloning.js); het avondoverzicht onthoudt hem (#1638)
       fg('updatePartnerChip', () => updatePartnerChip(world));
     }
     if (world.coopNet || hasFigureMeshes()) fg('syncFigures', () => syncFigures(world, dt)); // de figuren van de andere spelers (#95)
