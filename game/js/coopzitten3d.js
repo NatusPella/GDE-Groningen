@@ -11,6 +11,7 @@ import { riderSeatFor, attachHelmet } from './models3d_vehicles.js';
 import { figuurLook } from './coopplayers.js';
 import { ruimMeshOp } from './coopruim.js';
 import { heeftAutoPortier } from './sfx/samples.js';
+import { instapPunten, instapStandLokaal, gastKetenFase } from './instapketen.js';
 
 const zitters = new Map(); // plek -> { mesh, char, ouder, sleutel, seat, trap, beweegt, verborgen }
 const deurGezien = new Map(); // plek -> { voertuig, x, y, auto }: wie we zagen instappen, voor het portiergeluid van een medespeler (#460)
@@ -137,12 +138,19 @@ export function syncZitters(lijst, zoek, world = null) {
     e.stoel = z.stoel | 0;
     // een roeier of peddelaar moet elk beeld opnieuw in de houding (de armen en benen bewegen mee, #434)
     if (e.sleutel !== sleutel) {
-      e.sleutel = sleutel;
+      e.sleutel = sleutel; e.eind = null;
       try { e.seat = stoelVoor(r.v, z.stoel); e.trap = plaats(e.mesh, r.v, z.stoel, nu, e.seat); e.beweegt = levendig(e.seat) || (!!e.mesh.userData.qRig && !!r.v.isBike && z.stoel === 0 && r.v._mount !== 'horse'); } catch (er) { e.trap = null; e.beweegt = false; /* een stoel die niet past: de zitter staat in het midden */ }
     } else if (e.beweegt) {
       try { plaats(e.mesh, r.v, z.stoel, nu, e.seat); } catch (er) { e.beweegt = false; /* houding mislukt: laat hem zo */ }
     }
     e.mesh.visible = true;
+    // wie instapt loopt eerst van de deur naar zijn stoel (instapketen.js, #1533): de host ziet het in world.instapGasten, een gast in MISC_INSTAP
+    if (e.sleutel === sleutel && !e.eind) e.eind = { x: e.mesh.position.x, y: e.mesh.position.y, z: e.mesh.position.z };
+    const stap = world && e.eind ? instapStapVan(world, r.v, z.stoel) : null;
+    if (stap) {
+      const pos = instapStandLokaal(stap.fase, stap.p, instapPunten(r.v, z.stoel === 0 ? 'bestuurder' : 'bijrijder').approach, e.eind);
+      if (pos) { e.mesh.position.set(pos.x, pos.y, pos.z); e.opLoop = true; }
+    } else if (e.opLoop) { e.opLoop = false; e.sleutel = ''; e.eind = null; } // de keten is af: de stoel opnieuw zetten
     if (e.trap != null) trapMee(e.mesh, r.mesh, e.trap); // de bestuurder van een fiets trapt mee met de kruk (#434)
     // de ingebouwde bestuurder van een fiets (een voorbijganger) maakt plaats voor de speler
     if ((r.v.isBike || r.v.isScooter) && z.stoel === 0) {
@@ -152,6 +160,13 @@ export function syncZitters(lijst, zoek, world = null) {
   }
   for (const [slot, e] of zitters) if (!gezien.has(slot)) { haal(e); zitters.delete(slot); }
   return zitters.size;
+}
+
+// De lopende instapfase van wie deze stoel van dit voertuig neemt: bij de host uit world.instapGasten (coopbestuur.js), bij een gast uit MISC_INSTAP.
+function instapStapVan(world, v, stoel) {
+  for (const ev of world.instapGasten || []) if (ev.v === v && !ev.uit && stoel === 0) { const f = gastKetenFase(ev, world.time || 0); if (f) return f; }
+  for (const x of world.coopInstappers || []) if (v && x.id === v.id && !x.uit && x.stoel === stoel) return x;
+  return null;
 }
 
 export const aantalZitters = () => zitters.size;

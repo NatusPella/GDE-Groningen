@@ -172,6 +172,16 @@ export function leesInstappers(b) {
 
 // Een gast die instapt of uitstapt (coopbestuur.js) is voor de host een stap in een tel; de andere spelers zien toch de deur opengaan en
 // dichtvallen (MISC_INSTAP), net als bij wie het spel opende. Gebeurtenis: { v, uit, t0 }; levert de keten-fase voor verzamelInstappers.
+// De plek van een figuur die instapt, voor wie hem van buiten ziet (coopzitten3d.js): voertuig-lokaal, van het loopdoel bij de deur naar de
+// stoel (eind). Alleen tijdens naderen, deur-open en instappen; daarna of bij een andere fase null (de figuur zit al op zijn stoel).
+export function instapStandLokaal(fase, p, approach, eind) {
+  if (!approach || !eind) return null;
+  let t;
+  if (fase === 'naderen' || fase === 'deur-open') t = 0;
+  else if (fase === 'instappen') { const k = Math.max(0, Math.min(1, p || 0)); t = k * k * (3 - 2 * k); }
+  else return null;
+  return { x: approach.x + (eind.x - approach.x) * t, y: eind.y * t, z: approach.z + (eind.z - approach.z) * t };
+}
 export const GAST_KETEN_S = 0.6;
 export function gastKetenFase(ev, nu) {
   if (!ev || !ev.v) return null;

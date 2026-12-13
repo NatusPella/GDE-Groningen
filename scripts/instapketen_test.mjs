@@ -169,4 +169,17 @@ t('een gast die instapt of uitstapt laat ook de deur zien (geen hostrecht)', () 
   assert.ok(f.p >= 0 && f.p <= 1 && f.deur >= 0);
 });
 
+t('een figuur die instapt loopt van de deur naar zijn stoel (zichtbaar voor medespelers)', () => {
+  const ap = { x: 0.4, z: -1.5 }, eind = { x: 0.2, y: 0.5, z: -0.4 };
+  assert.deepEqual(K.instapStandLokaal('naderen', 0, ap, eind), { x: 0.4, y: 0, z: -1.5 });
+  assert.deepEqual(K.instapStandLokaal('deur-open', 0.5, ap, eind), { x: 0.4, y: 0, z: -1.5 });
+  const m = K.instapStandLokaal('instappen', 0.5, ap, eind);
+  assert.ok(m.z > -1.5 && m.z < -0.4 && m.y > 0 && m.y < 0.5);
+  const e1 = K.instapStandLokaal('instappen', 1, ap, eind);
+  assert.ok(Math.abs(e1.x - eind.x) < 1e-9 && Math.abs(e1.y - eind.y) < 1e-9 && Math.abs(e1.z - eind.z) < 1e-9);
+  assert.equal(K.instapStandLokaal('zitten', 0, ap, eind), null);
+  assert.equal(K.instapStandLokaal('uitstappen', 0, ap, eind), null);
+  assert.equal(K.instapStandLokaal('instappen', 0, null, eind), null);
+});
+
 console.log(`instapketen_test:${n} controles ok`);
