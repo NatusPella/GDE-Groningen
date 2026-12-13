@@ -1,0 +1,30 @@
+// Duiken leesbaar (#1637): de adem en de diepte als gegevens voor een meter en als waarschuwing op vaste drempels, zodat de klok van de duik niet
+// onzichtbaar is. Pure functies, zonder DOM; de regels van de duik zelf staan in dive.js. Samen spelen: elke speler rekent zijn eigen adem lokaal
+// (dive.js); de adem van een gast zit niet in de snapshot, dus de waarschuwing is altijd voor het eigen scherm.
+// Test: scripts/duikstatus_test.mjs.
+import { DIVE } from './dive.js';
+
+// De waarschuwingen in aflopende volgorde van adem (deel 0..1) en hun tekst.
+export const ADEM_DREMPELS = Object.freeze([
+  { bij: 0.5, tekst: 'Adem: de helft is op' },
+  { bij: 0.25, tekst: 'Adem bijna op: tijd om te stijgen' },
+]);
+
+// Gegevens voor een meter: pct 0..100, resterende seconden onder water, stand 'ruim' | 'laag' | 'kritiek' en de diepte in hele meters.
+// Aan de oppervlakte is er niets te tonen (null), want daar vult de adem zich aan.
+export function duikMeter(dive) {
+  if (!dive || !Number.isFinite(dive.air) || !(dive.depth > DIVE.surfaceBand)) return null;
+  const air = Math.max(0, Math.min(1, dive.air));
+  return {
+    pct: Math.round(air * 100), seconden: Math.ceil(air * DIVE.air),
+    stand: air <= 0.25 ? 'kritiek' : air <= 0.5 ? 'laag' : 'ruim', diepte: Math.round(dive.depth),
+    label: `Adem ${Math.ceil(air * DIVE.air)} s · ${Math.round(dive.depth)} m diep`,
+  };
+}
+
+// De waarschuwing die hoort bij de stap van adem `voor` naar `na` (alleen bij dalen door een drempel), of null.
+export function ademWaarschuwing(voor, na) {
+  if (!Number.isFinite(voor) || !Number.isFinite(na) || na >= voor) return null;
+  for (const d of ADEM_DREMPELS) if (voor > d.bij && na <= d.bij) return d.tekst;
+  return null;
+}
