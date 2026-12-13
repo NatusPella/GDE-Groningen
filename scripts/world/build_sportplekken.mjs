@@ -145,6 +145,85 @@ export function plaatsBij(plaatsen, x, y) {
   return b ? b.name : null;
 }
 
+// --- eigen tekenwerk en schattingen (besluit 17, 18 en 19 van de eigenaar, 13-12) ---------------------------------
+// Wat de bron niet heeft, vult het spel zelf aan en MARKEERT dat: een eigen baan heeft ontwerp: 1 (zelf getekend, geen echte baan), een park of
+// baan waarvan het aantal geschat is heeft geschat: 1. Niets hiervan is een echte baan of een echt aantal en het spel claimt dat ook niet.
+// Besluit 17: een kartbaan op het terrein achter Zernike. De bron heeft daar geen buitenbaan (alleen een karthal bij Hunzepark en de echte baan
+// van Ulrum). Het terrein is een open stuk van 220 x 130 m zonder gebouw, weg of water (gemeten op de gebouwde wereld, zie sportplekken_test.mjs).
+export const EIGEN_KART_ZERNIKE = Object.freeze({
+  id: 'eigen-zernike', plaats: 'Zernike', x: -1720, y: -2925, rot: 0,
+  // het middenlijnpunt van de baan in meters ten opzichte van het middelpunt (u langs de lengteas, v dwars): één ronde met een rechte stuk,
+  // een haarspeld, een S-bocht en een lange bocht terug. Zo blijft de baan binnen u -102..102 en v -52..52 van het terrein.
+  punten: [[-90, -46], [-30, -50], [40, -50], [86, -42], [101, -16], [88, 10], [56, 22], [26, 10], [6, 28], [-20, 44], [-60, 50], [-96, 38], [-102, 8], [-98, -22]],
+});
+// Een gesloten Catmull-Rom-lus door de punten, 10 stappen per stuk: glad genoeg voor een kart, deterministisch.
+export function gladLus(punten, stappen = 10) {
+  const n = punten.length, uit = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = punten[(i + n - 1) % n], p1 = punten[i], p2 = punten[(i + 1) % n], p3 = punten[(i + 2) % n];
+    for (let k = 0; k < stappen; k++) {
+      const t = k / stappen, t2 = t * t, t3 = t2 * t;
+      uit.push([0, 1].map((a) => 0.5 * ((2 * p1[a]) + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2 + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3)));
+    }
+  }
+  return uit;
+}
+export function eigenKart(o = EIGEN_KART_ZERNIKE) {
+  const c = Math.cos(o.rot), s = Math.sin(o.rot);
+  const lus = gladLus(o.punten).map(([u, v]) => [Math.round((o.x + u * c - v * s) * 100) / 100, Math.round((o.y + u * s + v * c) * 100) / 100]);
+  let len = 0;
+  for (let i = 0; i < lus.length; i++) { const a = lus[i], b = lus[(i + 1) % lus.length]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  return { id: o.id, soort: 'kart', plaats: o.plaats, x: o.x, y: o.y, len: Math.round(len), lijn: lus, rond: 1, ontwerp: 1 };
+}
+
+// Besluit 18: een padelpark zonder ingetekende kooi (een sportcentrum of een knoop in de bron) krijgt twee banen van 20 x 10 m naast elkaar, om
+// het middelpunt, geschat: 1. Wagenborgen, waar de bron twee vlakken van 18 x 14,5 m heeft die geen padelmaat zijn, krijgt ze ook (het aantal is daar onbekend).
+export const PADEL_GESCHAT = 2;
+export const PADEL_L = 20, PADEL_B = 10;
+export function schatPadel(park) {
+  const afwijkend = park.banen.some((b) => b[3] < 15 || b[3] > 25 || b[4] < 7 || b[4] > 13);
+  if (park.banen.length && !afwijkend) return false;
+  const rot = park.banen.length ? park.banen[0][2] : 0; // een afwijkend vlak houdt zijn richting
+  const c = Math.cos(rot), s = Math.sin(rot);
+  const nieuw = [];
+  for (let i = 0; i < PADEL_GESCHAT; i++) {
+    const d = (i - (PADEL_GESCHAT - 1) / 2) * (PADEL_B + 1); // een meter tussen de twee banen, dwars op de lengteas
+    const b = [r1(park.x - d * s), r1(park.y + d * c), r3(rot), PADEL_L, PADEL_B];
+    if (park.binnen) b.push(1);
+    nieuw.push(b);
+  }
+  park.banen = nieuw;
+  park.geschat = 1;
+  return true;
+}
+
+// Besluit 19: een golfbaan zonder ingetekende holes en zonder greens of tees (Eelde en Losdorp) krijgt negen korte holes, geschat: 1, verdeeld over een
+// raster van 3 x 3 binnen het terrein: een heen en terug (slang) langs de lengteas van de kleinste omhullende rechthoek, elke hole ongeveer 40 tot 55 m.
+export function schatGolf(baan, w) {
+  if (baan.holes.length || baan.greens || baan.tees) return false;
+  const r = minRect(w);
+  if (!r) return false;
+  const c = Math.cos(r.a), s = Math.sin(r.a);
+  const punt = (u, v) => [r.x + u * c - v * s, r.y + u * s + v * c];
+  const holes = [];
+  const kolom = r.L / 3, rij = r.B / 3;
+  for (let j = 0; j < 3; j++) {
+    for (let i = 0; i < 3; i++) {
+      const ci = j % 2 ? 2 - i : i; // de volgende rij loopt terug: de hole eindigt waar de volgende begint
+      const u0 = (ci - 1) * kolom, v = (j - 1) * rij;
+      const richting = j % 2 ? -1 : 1;
+      const tee = punt(u0 - richting * kolom * 0.3, v), cup = punt(u0 + richting * kolom * 0.3, v);
+      const len = Math.round(Math.hypot(cup[0] - tee[0], cup[1] - tee[1]));
+      const green = []; for (let q = 0; q < 8; q++) { const t = (q / 8) * Math.PI * 2; green.push(p1([cup[0] + Math.cos(t) * 7, cup[1] + Math.sin(t) * 7])); }
+      holes.push({ n: j * 3 + i + 1, tee: p1(tee), cup: p1(cup), len, lijn: [p1(tee), p1(cup)], green });
+    }
+  }
+  baan.holes = holes;
+  baan.geschat = 1;
+  baan.negenGeschat = 1;
+  return true;
+}
+
 // --- bouwen ------------------------------------------------------------------------------------
 const SITE_GAP = 90, CENTRE_GAP = 150;
 
@@ -176,6 +255,7 @@ export function bouw(raw, plaatsen = [], oudePlaats = () => null) {
   for (const s of parken) {
     if (s.banen.length) { s.x = r1(s.banen.reduce((a, b) => a + b[0], 0) / s.banen.length); s.y = r1(s.banen.reduce((a, b) => a + b[1], 0) / s.banen.length); }
     s.plaats = plaats(s.x, s.y);
+    schatPadel(s);
   }
   parken.sort((a, b) => a.x - b.x || a.y - b.y);
 
@@ -250,6 +330,7 @@ export function bouw(raw, plaatsen = [], oudePlaats = () => null) {
     const uit = { id: b.id, plaats: b.plaats, x: b.x, y: b.y, ha: b.ha, ring: b.ring, holes, greens: b.greens.length, tees: b.tees.length, fairways: b.fairways, bunkers: b.bunkers, water: b.water, ranges: b.ranges };
     if (geschat) uit.geschat = 1;
     if (zonderNummer) uit.zonderNummer = zonderNummer;
+    schatGolf(uit, b.o.w);
     return uit;
   }).sort((a, b) => a.x - b.x || a.y - b.y);
 
@@ -266,6 +347,7 @@ export function bouw(raw, plaatsen = [], oudePlaats = () => null) {
     if (o.t.surface) rec.grond = o.t.surface;
     circuits.push(rec);
   }
+  circuits.push(eigenKart());
   circuits.sort((a, b) => a.x - b.x || a.y - b.y);
   // een karthal zonder baanlijn (gebouw): alleen de plek
   const karthallen = objs.filter((o) => o.t.highway !== 'raceway' && (sporten(o.t).includes('karting') || (o.hint === 'kart' && o.t.leisure))).map((o) => ({ id: o.id, plaats: plaats(o.x, o.y), x: r1(o.x), y: r1(o.y), binnen: 1 }));
