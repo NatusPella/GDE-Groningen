@@ -1,4 +1,7 @@
 import { hoofdspeler } from './players.js';
+import { dayState } from './daynight.js';
+import { phoneReaction } from './bellenreactie.js'; // golf4-g2: wie je belt noemt eerst je wanted, je naam in de stad of het uur
+import { reputationScore } from './reputationlive.js';
 import { sfxEvent } from './sfx/haken.js';
 // The phone: Tammo and Tessa's foldable, the Pixie Vouw 11. Unfolded it IS
 // the pause menu (pausemenu.js draws the frame); this module fills its
@@ -198,6 +201,10 @@ function talk(c) {
   const res = c.contact.talk(world, c) || {};
   c.phase = 'talk';
   c.line = res.line || '';
+  if (c.line && !c.reageerde && c.contact.id !== 'jelle') { // golf4-g2: één keer per gesprek, de stem van Jelle blijft ongemoeid
+    c.reageerde = true;
+    try { const r = phoneReaction(c.contact.id, { wanted: world.wanted || 0, score: reputationScore(), hour: dayState(world).hour }); if (r) c.line = `${r} ${c.line}`; } catch (e) { /* een reactie mag het gesprek niet breken */ }
+  }
   c.actions = [...(res.actions || []), { label: 'Ophangen', hangup: true, run: () => { hangUp(); renderDetail(true); } }];
   if (c.line) noteSpoken(world, c.contact.speaker || c.contact.name);
   // Jelle answers in his own voice (the lines manifest)

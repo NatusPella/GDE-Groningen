@@ -34,6 +34,9 @@ import { crowdAt, phaseOf, presentAt } from './interiorcrowd.js';
 import { sightSpans, seenThrough } from './interiorsight.js';
 import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseSource } from './models3d_people.js';
 import { FAC } from './facilities.js';
+import { clerkKnowsLine } from './bekenden.js'; // golf4-g2: een winkelier of baliemedewerker kent je na een paar dagen
+import { noteBekend } from './bekendenlive.js';
+import { reputationScore } from './reputationlive.js';
 import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, homeLine, FITTING, HAIRCUT, CHURCH_CANDLE, TICKET_LINES, LEZEN, BOUGHT, TOO_POOR, NOT_FOR_SALE, FULL } from './interiortexts.js';
 import { productFor, buyProduct, DESK_SUBS } from './interiorbuy.js';
 import { getShopsForRender, openShopFromInterior, setShopInteriorCheck, setShopEntrySource, openFittingRoom, openClothingCounter, openHairCounter } from './shops.js';
@@ -656,6 +659,16 @@ export function doorPrompt(w) {
 
 function say(w, text) { if (w.addMessage) w.addMessage(text, 3.6, { kind: 'tip' }); }
 
+// golf4-g2: wat de man of vrouw achter de balie zegt als hij je kent (drie verschillende dagen in dit pand), als je gezocht wordt of als je
+// een slechte naam hebt. null = de balie zegt zijn gewone zin. Telt dit bezoek (één per dag, in de eigen opslag van deze speler, ook voor een gast).
+function clerkKnows(w, plan) {
+  try {
+    const day = w.calendar && Number.isFinite(w.calendar.day) ? w.calendar.day : -1;
+    const bezoeken = noteBekend('pand', plan.seed, day);
+    return clerkKnowsLine({ bezoeken, sterren: w.wanted || 0, score: reputationScore(), roll: Math.random() });
+  } catch (e) { return null; }
+}
+
 // SFX ronde 6: wat er bij de balie klinkt na een gelukte koop of bestelling, per soort pand (de UI-kassa en bij bestellen de hap van horeca_hap
 // blijven zoals ze waren; dit is het geluid van de handeling zelf). Eén geluid per handeling, op de plek van de balie.
 const COUNTER_SFX = {
@@ -695,6 +708,8 @@ function useSpot(w, hit) {
       else {
         if (r.drunk > 0) addDrunk(w, r.drunk); // #1460: een pilsje in de kroeg
         w.kassaKlik = true; counterSound(w, hit, plan); say(w, BOUGHT(prod.item, prod.price) + (r.healed ? ` +${Math.round(r.healed)} gezondheid` : ''));
+        const kent = clerkKnows(w, plan);
+        if (kent) say(w, kent);
       }
       return true;
     }
@@ -727,7 +742,7 @@ function useSpot(w, hit) {
         else { w.kassaKlik = true; S.sfx(w, 'shop_buy_coins', hit.x, hit.y); say(w, BOUGHT(dayCard.item, dayCard.price) + (r.healed ? ` +${Math.round(r.healed)} gezondheid` : '')); }
         return true;
       }
-      say(w, clerkLine(plan.kind, seed, n, plan.sub));
+      say(w, clerkKnows(w, plan) || clerkLine(plan.kind, seed, n, plan.sub));
       return true;
     }
     case 'kaars': say(w, CHURCH_CANDLE[n % CHURCH_CANDLE.length]); return true;

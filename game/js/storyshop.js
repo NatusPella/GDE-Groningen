@@ -21,7 +21,7 @@ const REQ_BUY = {
   racecar: { shops: ['tuning', 'auto'], what: 'een snelle auto', act: 'voer de Escapade op of koop een sportwagen', prefer: 'u-motor', ok: (id) => id === 'u-motor' || id === 'u-turbo' || (() => { const sp = stockOf(id); return !!sp && sp.kind === 'car' && (sp.model.name === 'sport' || sp.model.maxSpeed >= 200 / 3.6); })() },
   car: { shops: ['auto'], what: 'een auto', prefer: 'v-mug', ok: (id) => { const sp = stockOf(id); return !!sp && sp.kind === 'car' && !sp.unlock; } },
   boat: { shops: ['boot'], what: 'een huurboot', act: 'huur een boot', prefer: 'r-sloep', ok: (id) => id.startsWith('r-') },
-  heist: { shops: ['kleding', 'boot'], what: 'zwart incognito of een huurboot', act: 'koop zwart incognito of huur een boot', prefer: 'r-sloep', ok: (id) => id === 'o-incognito' || id.startsWith('r-') },
+  heist: { shops: ['kleding', 'boot'], what: 'zwart incognito of een huurboot', act: 'koop zwart incognito of huur een boot', prefer: 'r-sloep', ok: (id) => id === 'o-incognito' || /^cs-(tammo|anita):incognito$/.test(id) || id.startsWith('r-') }, // golf4-g2: de kledingwinkel geeft de set als cs-<personage>:incognito
 };
 
 const WHY_NOT = {

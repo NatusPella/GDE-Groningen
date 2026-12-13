@@ -2853,11 +2853,17 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
       if (farCrowd.add(p.x, p.gz || 0, p.y, p.angle || 0, sd, (sd & 1) === 1)) { _pedFar.add(p); continue; }
     }
     seen.add(p);
-    if (pedMeshes.has(p)) continue;
+    if (pedMeshes.has(p)) {
+      // golf4-g2: een vaste bewoner kreeg zijn eigen uiterlijk (pedroutes.js applyResidentLook): bouw hem opnieuw, maar alleen uit het zicht
+      const oud = pedMeshes.get(p);
+      if (!((oud.userData.lookStamp || 0) !== (p._lookStamp || 0) && !p.pose && !(world.pedView && world.pedView.inView(p.x, p.y)))) continue;
+      disposePedMesh(oud); pedMeshes.delete(p);
+    }
     const over = built > 0 && performance.now() > deadline;
     if (over && (!instant || performance.now() > deadline + PED_INSTANT_EXTRA_MS)) continue;
     if (modularWaiting()) continue; // #1354: wacht op de rigs, geen tijdelijk model dat voorgoed blijft
     const mesh = buildPedActor(p, world);
+    mesh.userData.lookStamp = p._lookStamp || 0;
     mesh.userData.fade = (instant && !over) || p.noFade ? 1 : 0;
     scene.add(mesh);
     pedMeshes.set(p, mesh);

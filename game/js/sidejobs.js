@@ -74,6 +74,7 @@ import { openingVan, klantPraatje, draaiPraatje, reeksMelding, reeksTekst, eindr
 import { noteMoney } from './finance.js';
 import { loopbaanLoon, loopbaanTel, loopbaanDeel } from './loopbaanlive.js';
 import { vakVanBaan } from './loopbaan.js';
+import { werkkledingAan, werkkledingUit } from './werkkleding.js'; // golf4-g2: werkkleding aan bij de start van een dienst en uit bij het einde
 import { storyWorldOpen, storyGateHint, currentStep } from './storyquery.js';
 import { isLoopbaanGestart } from './loopbaanlive.js';
 import { sideJobGate } from './sidejobgate.js'; // #1131: a side job opens through the story (unlockgate.js); closed = dimmed, with the character's line
@@ -440,6 +441,7 @@ function startJob(job, takeover = null, owner = 0, cw = null) {
   }
   contexts.zet(c);
   if (owner === 0) ctx = c;
+  if (owner === 0) { try { const wk = werkkledingAan(p.character, job.id); if (wk) w.addMessage(`${wk} aan voor deze dienst`, 2.6); } catch (e) { console.error(e); } } // golf4-g2: je trekt de kleren van het vak aan
   c.opVerzoek = verzoekVan != null || owner > 0; // een gast vroeg erom: de host staat misschien ver weg, dus geen afbreken om de afstand voor iemand in het voertuig zit (#452)
   if (owner === 0) rec(job.id).shifts++;
   // AAA bijbanen: een regelkaart (doel, regel, afloop) bij de eerste twee diensten van een baan; lokaal beeld, niets over het net
@@ -652,6 +654,7 @@ function endShift(kind, reason = '', c2 = null) {
   const job = c.job;
   const pretty = reason ? reason[0].toUpperCase() + reason.slice(1) : '';
   if (owner === 0) {
+    try { if (werkkledingUit(hoofdspeler(world).character)) world.addMessage('Je eigen kleren weer aan', 2.4); } catch (e) { console.error(e); } // golf4-g2
     const best = rec(job.id).bestStreak;
     if (kind !== 'dead') {
       const title = kind === 'fail' ? 'KLUS MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : kind === 'done' ? 'DIENST ZIT EROP' : 'DIENST VOORBIJ';

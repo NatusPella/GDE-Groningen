@@ -6,6 +6,7 @@
 // pedestrians created by the cityprops.js slots (kinds seller, beggar, bernard,
 // magnet); this module dresses them, gives them lines and the E prompt.
 // Text only: no recordings, no voice. All names are invented.
+import { recordHelp } from './reputationlive.js'; // golf4-g2: straatvriendelijkheid raakt je naam
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { dist, isInWater } from './util.js';
 import { makeTick } from './tickbudget.js';
@@ -33,7 +34,7 @@ const MAGNET_PAUSE_S = 5;
 const ASK_RANGE = 5;
 const MAX_CARRIERS = 2;
 
-const state = { grenade: false, coins: 0, papers: 0, junk: 0, reported: 0, bernardAt: 0 };
+const state = { grenade: false, coins: 0, papers: 0, junk: 0, reported: 0, bernardAt: 0, helpDay: -1 };
 let readyAt = 0;
 let moverTimer = 20;
 let lineAt = -Infinity;
@@ -48,7 +49,7 @@ export function getStreetLifeState() {
   return { ...state };
 }
 export function resetStreetLife() {
-  Object.assign(state, { grenade: false, coins: 0, papers: 0, junk: 0, reported: 0, bernardAt: 0 });
+  Object.assign(state, { grenade: false, coins: 0, papers: 0, junk: 0, reported: 0, bernardAt: 0, helpDay: -1 });
   readyAt = 0;
   moverTimer = 20;
   lineAt = -Infinity;
@@ -136,6 +137,17 @@ export function streetLifePrompt(world) {
   return null;
 }
 
+// golf4-g2: straatvriendelijkheid telt voor je naam (reputationlive.js recordHelp). Een muntje geeft hoogstens één keer per speldag iets,
+// anders koop je een goede naam met kleingeld. De reputatie staat in de eigen opslag van deze speler.
+function helpName(world, size) {
+  try {
+    const day = world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : -1;
+    if (size < 2 && day >= 0 && state.helpDay === day) return false;
+    if (size < 2) state.helpDay = day;
+    return recordHelp(null, size, world);
+  } catch (e) { return false; }
+}
+
 function giveCoin(world, ped) {
   if ((world.money || 0) < COIN) return false;
   noteMoney('Cadeaus');
@@ -153,6 +165,7 @@ export function useStreetLife(world, rng = Math.random) {
     noteMoney('Vondsten');
     world.money = (world.money || 0) + GRENADE_REWARD;
     world.addMessage(`${GRENADE_REPORTED} +€${GRENADE_REWARD}`, 5, { kind: 'politie', key: 'granaat' });
+    helpName(world, 2); // golf4-g2: een granaat melden is de buurt helpen
     if (rep.ped) say(rep.ped, world, 'Goed gedaan. Wij nemen het over.', 3.5);
     return true;
   }
@@ -172,6 +185,7 @@ export function useStreetLife(world, rng = Math.random) {
     if (giveCoin(world, ped)) {
       say(ped, world, pick(BEGGAR_THANKS, rng), 3);
       world.addMessage(`Je geeft €${COIN}. Hij knikt dankbaar.`, 3);
+      helpName(world, 1); // golf4-g2: een muntje is aardig, maar je koopt geen naam: één keer per speldag
     } else world.addMessage(BEGGAR_NO_COIN, 3);
   } else if (k === 'bernard') {
     const paid = giveCoin(world, ped);

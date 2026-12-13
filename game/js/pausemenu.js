@@ -128,6 +128,7 @@ const CONTROL_GROUPS = [
     [['E'], 'Word een duif'],
     [['K'], 'Kusje geven'],
     [['6'], 'Andere kleren'],
+    [['0'], 'Groeten of aanspreken'],
     [['I'], 'Hengelen'],
   ]],
   ['vervoer', 'Vervoer', [

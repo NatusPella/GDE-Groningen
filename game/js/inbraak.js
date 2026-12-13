@@ -16,6 +16,7 @@ import { noteWantedWhy } from './wantedwhy.js';
 import { noteMoney } from './finance.js';
 import { sfxEvent } from './sfx/haken.js';
 import { devWarn } from './devwarn.js';
+import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import {
   hash01, bewonerVan, maakBewoner, bewonerTik, bewonerNeer, LAWAAI, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK,
   buitVan, vrijePlekken, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
@@ -43,7 +44,7 @@ function deel(w, a, seed) {
 }
 function gezocht(w, ls) {
   if (isGast(w)) deel(w, 'politie', ls.plan.seed); // de host zet het niveau van deze gast (coopgezocht.js)
-  else { w.wanted = Math.max(w.wanted || 0, GEZOCHT_BIJ_BELLEN); w.wantedDecayTimer = 0; }
+  else { const was = w.wanted || 0; w.wanted = Math.max(w.wanted || 0, GEZOCHT_BIJ_BELLEN); w.wantedDecayTimer = 0; if (w.wanted > was) recordStarSafe(w); }
 }
 function meld(w, tekst, s = 3.4) { if (w.addMessage) w.addMessage(tekst, s, { kind: 'tip' }); }
 function geluid(w, naam, x, y) { try { sfxEvent(w, naam, x, y); } catch (e) { devWarn('inbraak', e); /* geluid is bijzaak */ } }

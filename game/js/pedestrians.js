@@ -29,7 +29,12 @@ import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
-import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots } from './pedroutes.js';
+import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots, residentRoster } from './pedroutes.js';
+import { sorryPlan, sorryReply } from './praatterug.js'; // golf4-g2: praten met voorbijgangers en sorry zeggen tegen een bellende getuige
+import { noteMoney } from './finance.js';
+import { residentGreeting } from './residents.js'; // golf4-g2: een vaste bewoner groet met zijn naam, en met de jouwe als hij je kent
+import { noteBekend } from './bekendenlive.js';
+import { displayName } from './speakers.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
 import { venueTargets, groupSize, VENUE_MAX_M } from './venuelife.js'; // G44: volk bij open kroegen, snackbars en kerken
 import { zakenBinnen } from './horecazaken.js';
@@ -63,6 +68,10 @@ import { takeRiderOff, riderInjury } from './bikerider.js'; // een fietser van d
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
 import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES, greetOrStare, STARE_S } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
 import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
+import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam
+import { effectiveWorn } from './clothing.js'; // golf4-g2: de straat reageert op wat je draagt
+import { outfitLine, outfitStare, outfitSpeaks } from './outfitreact.js';
+import { PED_CLOTHING, PED_SKIN_TONES } from './pedlooks.js';
 import { STARE_LINES } from './reputation.js';
 
 const WANDER_SPEED = 1.3;
@@ -111,11 +120,8 @@ const CALL_LINES = {
   theft: 'Politie? Der wordt hier een auto jat!',
 };
 
-const CLOTHING = [
-  '#2b2f36', '#3a3f47', '#54463c', '#1f3a52', '#4a3a54',
-  '#5c1f1f', '#1f4a2e', '#c94b3a', '#c9a227', '#3f5c8a', '#6b6b6b', '#e8e6e0',
-];
-const SKIN_TONES = ['#e8b48a', '#caa06f', '#8a5a3c', '#5c3d28', '#f0c9a0'];
+const CLOTHING = PED_CLOTHING;     // golf4-g2: de lijsten staan in pedlooks.js (ook de vaste bewoners kiezen eruit)
+const SKIN_TONES = PED_SKIN_TONES;
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -434,7 +440,7 @@ function gatherEvents(world) {
     if (ped._hp !== undefined && ped.health < ped._hp) {
       // alleen een treffer van de speler zelf (combat.js markeert die): een lege zwaai, een slag tegen een muur of een voorbijganger die door iets anders gewond raakt is geen misdrijf (#1356)
       const treffer = classifyPlayerHit(ped, world.time);
-      if (treffer && treffer.kind === 'cop') { if (world.wanted === 0) { world.wanted = 1; noteWantedWhy(world, 'agentAangevallen'); } }
+      if (treffer && treffer.kind === 'cop') { if (world.wanted === 0) { world.wanted = 1; noteWantedWhy(world, 'agentAangevallen'); recordStarSafe(world); } }
       else if (treffer) events.push({ kind: 'hit', x: ped.x, y: ped.y, r: 25, crime: treffer.crime, victim: ped }); // hitting a road-rager is self-defence
     }
     ped._hp = ped.health;
@@ -609,7 +615,7 @@ function blastAt(world, v, scale = 1) {
       if (ped.isCop) world.stats.copKills++;
       else world.stats.pedKills++;
       if (v.reportKills) {
-        if (ped.isCop) { world.wanted = Math.min(5, world.wanted + 2); noteWantedWhy(world, 'copAanval'); }
+        if (ped.isCop) { world.wanted = Math.min(5, world.wanted + 2); noteWantedWhy(world, 'copAanval'); recordStarSafe(world); }
         else reportCrime(world, 'pedKill', { vehicle: v });
       }
     }
@@ -848,6 +854,7 @@ function updateWitnessCall(world) {
   if (world.time < ped.stateUntil) return;
   if (!witnessCallStands(activeCall, world)) { activeCall = null; setState(ped, 'wander'); return; }
   world.wanted = 1;
+  recordStarSafe(world); // de getuige heeft gebeld: ook dat is een ster voor je naam
   world.policeTip = { x: activeCall.x, y: activeCall.y, time: world.time };
   world.wantedProfile = profileOf(world);
   noteWantedWhy(world, activeCall.kind === 'theft' ? theftWhyKind(activeCall.vehicle) : 'getuige');
@@ -888,6 +895,7 @@ function reportCarTheft(world, ped, car) {
   if (world.wanted > 0 || hoofdspeler(world).inVehicle !== car) return;
   if (rijdtDienst(world, car)) return; // geen aangifte van wie de dienst van deze bus overnam
   world.wanted = 1;
+  recordStarSafe(world); // de bestuurder deed aangifte
   world.policeTip = { x: ped.x, y: ped.y, time: world.time };
   world.wantedProfile = profileOf(world);
   noteWantedWhy(world, 'bestuurder');
@@ -955,6 +963,46 @@ function greetPassingBoat(world) {
   }
 }
 
+// golf4-g2: toets 0 (praatteruglive.js): de voorbijganger draait zich om en antwoordt. Een voorbijganger in een scène, op de grond of aan de telefoon niet.
+export function talkTo(world, ped, line) {
+  const pl = hoofdspeler(world);
+  ped._talkedAt = world.time; ped._greetedAt = world.time;
+  if (ped.state === 'wander') { setState(ped, 'gawk', world.time + 3.4, null); if (pl) ped.fleeFrom = pl; }   // gawk draait hem naar de speler toe
+  ped.greetUntil = world.time + 2.2;
+  say(ped, world, line, 3.6, null);
+}
+// golf4-g2: "Sorry, hier": een getuige die nog belt (7 tot 11 s) laat het zitten voor een bedrag naar het vergrijp, zonder geweld. Geeft het plan
+// terug ({ ok, why, fee }) of null als er niemand belt. Het geld is van de speler zelf; de getuige hoort bij de wereld van wie het spel opende.
+export function witnessSorry(world) {
+  if (!activeCall || !activeCall.ped || activeCall.ped.state !== 'call') return null;
+  const plan = sorryPlan(activeCall, hoofdspeler(world), world.money || 0, world.wanted || 0);
+  if (!plan.ok) return plan;
+  noteMoney('Goedmaken');
+  world.money = (world.money || 0) - plan.fee;
+  const ped = activeCall.ped;
+  setState(ped, 'wander');
+  ped._talkedAt = world.time; ped._greetedAt = world.time;
+  say(ped, world, sorryReply(Math.random()), 3.2, null);
+  activeCall = null;
+  return plan;
+}
+
+// golf4-g2: een vaste bewoner (residents.js) groet met zijn naam en wat hij doet; kent hij je (op drie verschillende dagen ontmoet,
+// bekenden.js), dan met jouw naam. De teller is van deze speler en lokaal; zonder bewoner geeft dit null (gewone groet).
+const CHAR_NAME = { tammo: 'Tammo', anita: 'Tessa' };
+function residentGreetNow(p, world, pl) {
+  if (p.resId === undefined || p.resId === null) return null;
+  let line = null;
+  try {
+    const res = residentRoster(world.map)[p.resId];
+    if (!res) return null;
+    const day = world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : -1;
+    const gezien = noteBekend('bewoner', res.id, day);
+    line = residentGreeting(res, CHAR_NAME[pl.character] ? displayName(CHAR_NAME[pl.character]) : '', gezien, Math.random());
+  } catch (e) { devWarn('g2resident', e); }
+  return line;
+}
+
 // People walking past a player on foot sometimes wave or say moi (pedgreet.js has the rules; scene3d draws the arm from greetUntil).
 const greetState = makeGreetState();
 function greetWalkingPlayer(world) {
@@ -967,6 +1015,9 @@ function greetWalkingPlayer(world) {
   // G38: je reputatie (reputationlive.js): een goede naam geeft vaker een groet, een slechte laat mensen stilstaan en je nakijken
   let rep = { greetMul: 1, stare: 0 };
   try { rep = { greetMul: greetFactorNow(), stare: stareChanceNow() }; } catch (e) { devWarn('g38', e); /* zonder reputatie: groeten zoals vroeger */ }
+  // golf4-g2: wat je draagt telt mee: zwart incognito 's nachts wordt nagekeken, een hele set of look krijgt soms een zin over de kleren
+  let worn = null;
+  try { worn = effectiveWorn(pl.character); rep.stare = Math.max(rep.stare, outfitStare(worn, dayState(world).hour, pl.character)); } catch (e) { devWarn('g2outfit', e); }
   for (const p of world.pedestrians) {
     if (!canGreet(greetState, world.time, p, view, { wanted: world.wanted, armed, roll: 0 })) continue;
     const kind = greetOrStare(Math.random(), rep);
@@ -980,7 +1031,11 @@ function greetWalkingPlayer(world) {
     }
     const o = greetOutcome(world.time, Math.random(), Math.random());
     p.greetUntil = o.until;
-    if (o.line) say(p, world, o.line, 2.2, null);
+    const kleren = worn && outfitSpeaks(Math.random()) ? outfitLine(worn, Math.random(), pl.character) : null;
+    const naam = residentGreetNow(p, world, pl);
+    if (naam) say(p, world, naam, 3.4, null);
+    else if (kleren) say(p, world, kleren, 2.8, null);
+    else if (o.line) say(p, world, o.line, 2.2, null);
     break;
   }
 }

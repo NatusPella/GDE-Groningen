@@ -272,7 +272,7 @@ function collect(w) {
     out.push({ key: 's:' + set.id, cat: 'kleding', viewer: setSpec(set.pieces), icon: 'kleding', title: `Set: ${set.label}`, sub: `${set.pieces.length} stukken`, side: on ? 'Aan' : '',
       desc: set.desc, how: set.price ? `Kledingwinkel, ${euro(set.price)}` : 'Van jezelf',
       perk: set.bonus && set.bonus.stealth ? 'Onopvallend: de politie raakt je sneller kwijt' : 'Alle stukken bij elkaar',
-      act: storyOn || on ? null : { label: 'Hele set aantrekken', run: () => { const r = wearSet(ch, set); if (!r.ok) return r.reason; wearClothing(w, ch, set.pieces[0]); return `${set.label} aan`; } } });
+      act: storyOn || on ? null : { label: 'Hele set aantrekken', run: () => { const r = wearSet(ch, set); if (!r.ok) return r.reason; wearClothing(w, ch, set.pieces[0], { heleSet: true }); return `${set.label} aan`; } } });
   }
 
   const furn = furnitureOwned();

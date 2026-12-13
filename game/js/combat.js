@@ -1,5 +1,6 @@
 import { normalizeAngle, isInWater, WATER_Y, closestPointOnSegment, frameDecay } from './util.js';
 import { requestRespawn } from './world.js';
+import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import { damageTakenFactor } from './difficulty.js'; // #1169
 import { surfaceUnder } from './vehicle.js';
 import { wallOnPath } from './wallpath.js';
@@ -585,6 +586,7 @@ function damagePed(world, ped, damage, byPlayer, dx, dy, melee, weapon = WEAPONS
     world.stats.copKills++;
     world.wanted = Math.min(5, world.wanted + 2);
     noteWantedWhy(world, 'copAanval');
+    recordStarSafe(world);
   } else {
     world.stats.pedKills++;
     reportCrime(world, 'pedKill');

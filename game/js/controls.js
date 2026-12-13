@@ -20,6 +20,7 @@ export const KEY_ACTIONS = [
   ['e', 'Instappen (ook vanuit het water in een boot), praten, gebruiken, gaan zitten op een bankje of stoel en weer opstaan; duif: pikken; vliegtuig: roer rechts', 'actie'],
   ['f', 'Instappen (tweede toets); duif: poepen', 'actie'],
   ['k', 'Kusje', 'actie'],
+  ['0', 'Iemand groeten of aanspreken (de dichtstbijzijnde voorbijganger); bij een bellende getuige: sorry zeggen en het goedmaken met geld', 'actie'],
   ['6', 'Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5); te voet en in een voertuig, niet in een menu of minigame', 'actie'],
   ['i', 'Hengelen: aan de waterkant of in een boot die stilligt', 'actie'],
   ['y', 'Samen spelen: het stuur aan je bijrijder geven of terugnemen; als bijrijder om het stuur vragen of het teruggeven', 'actie'],
@@ -55,7 +56,7 @@ export const KEY_ACTIONS = [
   ['backspace', 'Minigame stoppen', 'menu'],
 ];
 // Acties die er later bij kwamen: een bewaarde indeling van daarvoor kan hun standaardtoets al gebruiken (normalizeKeyBinds ruilt dan)
-const LATER_ACTIONS = ['g'];
+const LATER_ACTIONS = ['g', '0'];
 export const KEY_GROUPS = [['beweging', 'Bewegen'], ['actie', 'Acties'], ['wapens', 'Wapens'], ['menu', 'Telefoon & menu']];
 const CANON = new Set(KEY_ACTIONS.map(([k]) => k));
 // keys that can never be bound: they open menus, confirm or are the fixed alternatives
@@ -537,6 +538,7 @@ export const WHEEL_ITEMS = Object.freeze([
   { id: 'overslaan', key: 'o', label: 'Verhaalstap overslaan', group: 'spelen', ctx: [...WV, 'vehicle', 'vehicleManual', 'trekker'] },
   { id: 'garage', key: 'r', label: 'Lak of garagemenu', group: 'spelen', ctx: [...WV, 'vehicle', 'vehicleManual'] },
   { id: 'kusje', key: 'k', label: 'Kusje', group: 'spelen', ctx: WV },
+  { id: 'groeten', key: '0', label: 'Groeten of aanspreken', group: 'spelen', ctx: WV },   // golf4-g2 (praatteruglive.js)
   // vrij wisselen (V5f, freeswap.js): B op het toetsenbord. Te voet heeft elke knop al een taak en in Samen spelen is B "bij de groep komen"
   // (PAD_COOP foot: D-pad omhoog), dus op de controller staat het hier, alleen buiten een sessie (solo).
   { id: 'wisselen', key: 'b', label: 'Wissel Tammo en Tessa', group: 'spelen', ctx: WV, solo: true },

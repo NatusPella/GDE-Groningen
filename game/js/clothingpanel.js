@@ -6,10 +6,11 @@
 // vijf outfits, en de sets die compleet zijn.
 import { SLOTS, SLOT_IDS, SPORT_IDS, PROFILES, RARITY, SETS, LOOKS, setsFor, parsePiece, pieceLabel, pieceSlot, colorHex, colorName } from './clothingdata.js';
 import { soundForSlot } from './clothingsfx.js';
+import { disguiseStars, pieceDisguises, DISGUISE_TEXT } from './disguise.js'; // golf4-g2: alleen een ander bovenstuk of een hele set haalt een ster weg
 import {
   ownsPiece, ownedPieces, givePiece, effectiveWorn, wornPieces, wearPiece, takeOffSlot, takeOffBlock, wearSet, setPriceFor, missingOf, setBonus,
   presetsOf, presetCode, savePreset, wearPreset, getBody, setBody, shopStock, shopProfiles, shopPrice, saleOn, wornMatches, ownsAll, clothingStats,
-  presetIsWorn, presetHolding, suggestPresetName, canUndoPreset, undoPreset,
+  presetIsWorn, presetHolding, suggestPresetName, canUndoPreset, undoPreset, clearPreset,
 } from './clothing.js';
 import { euro } from './geldtekst.js';
 import { BODY_IDS, BODY_TYPES } from './clothinghair.js';
@@ -97,9 +98,9 @@ function wardrobeItem(ctx, piece) {
       }
       const r = wearPiece(ch, piece);
       if (!r.ok) return null;
-      const lost = ctx.apply(1);
+      const lost = ctx.apply(pieceDisguises(x.item.slot) ? 1 : 0);
       wore(ctx, piece);
-      return `${x.item.label} aan${lost ? '. De politie herkent je niet meer zo goed!' : ''}`;
+      return `${x.item.label} aan${lost ? '. ' + DISGUISE_TEXT : ''}`;
     },
   };
 }
@@ -163,7 +164,7 @@ export function wardrobeSections(ctx) {
         tag: presetIsWorn(ch, i) ? 'Aan' : '',
         preview: ctx.previewOf({ ...p.worn }),
         disabled: presetIsWorn(ch, i) ? 'Heb je al aan' : '',
-        buy() { const r = wearPreset(ch, i); if (!r.ok) return null; ctx.apply(1); ctx.sound && ctx.sound('clothes_rustle'); return outfitMessageFor(p.name, r.missing); },
+        buy() { const voor = wornPieces(ch); const r = wearPreset(ch, i); if (!r.ok) return null; ctx.apply(disguiseStars(voor, wornPieces(ch), { ch, stealth: setBonus(ch).stealth })); ctx.sound && ctx.sound('clothes_rustle'); return outfitMessageFor(p.name, r.missing); },
       } : null)).filter(Boolean),
     });
   }
@@ -183,6 +184,8 @@ export function wardrobeSections(ctx) {
       },
     };
   });
+  // golf4-g2: een bewaarde outfit weer weggooien (clearPreset bestond al, de kast kende hem niet)
+  presets.forEach((p, i) => { if (p) saveItems.push({ id: 'cx-' + i, icon: 'kl_outfit', label: `Gooi ${p.name} weg`, desc: 'De stukken blijven in je kast, alleen de bewaarde outfit verdwijnt', price: 0, keepFocus: true, verb: 'Weggooien', preview: ctx.previewOf({ ...p.worn }), buy() { return clearPreset(ch, i) ? `${p.name} weggegooid` : null; } }); });
   if (canUndoPreset(ch)) {
     saveItems.push({
       id: 'cu', icon: 'kl_outfit', label: 'Zet de vorige outfit terug', desc: 'Je laatste overschrijving ongedaan maken', price: 0, keepFocus: true, verb: 'Terugzetten',
@@ -239,9 +242,9 @@ function shopItem(ctx, piece, shopKey) {
       }
       const r = wearPiece(ch, piece);
       if (!r.ok) return null;
-      const lost = ctx.apply(1);
+      const lost = ctx.apply(pieceDisguises(x.item.slot) ? 1 : 0);
       wore(ctx, piece);
-      return (owned ? `${x.item.label} aangetrokken` : `${x.item.label} gekocht en meteen aan`) + (lost ? '. De politie herkent je niet meer zo goed!' : '');
+      return (owned ? `${x.item.label} aangetrokken` : `${x.item.label} gekocht en meteen aan`) + (lost ? '. ' + DISGUISE_TEXT : '');
     },
   };
 }
