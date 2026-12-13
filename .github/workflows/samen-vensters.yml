@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       suites:
-        description: 'Testbank-suites, komma-gescheiden (venster = Fatbikes, penaltyserie, duivenspot, plaatsbord en Besloten; filmpjewissel; figuren; ping/waypoint zitten in alles)'
+        description: 'Testbank-suites, komma-gescheiden (venster = Fatbikes, penaltyserie, duivenspot, plaatsbord en Besloten; filmpjewissel; figuurkeuze; ping/waypoint zitten in alles)'
         required: false
-        default: 'venster,filmpjewissel,alles'
+        default: 'venster,filmpjewissel,figuurkeuze,alles'
         type: string
       gasten:
         description: 'Aantal Electron-gasten naast de host (1 of 2)'
@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      SUITES: ${{ inputs.suites || 'venster,filmpjewissel,alles' }}
+      SUITES: ${{ inputs.suites || 'venster,filmpjewissel,figuurkeuze,alles' }}
       GASTEN: ${{ inputs.gasten || '2' }}
       WERELD_RUN: ${{ inputs.wereld_run }}
     steps:

@@ -697,6 +697,31 @@ const PHASES = {
       shot('aanhanger-gast-weg-' + CFG.name);
     }
   },
+  // #1502 (G48): wie speel je, in echte vensters. De host is Tammo; een gast die ook Tammo vraagt krijgt hem niet (bezet, met reden); kiest de host zijn eigen figuur, dan kan het wel.
+  // Elk venster logt de lijst met figuren (nooit twee keer dezelfde verhaalfiguur) en zijn eigen lichaam; keuring: vensterstappen_check.mjs keurFiguur.
+  async figuurkeuze({ s = 30 }) {
+    const w = W(), F = await imp('multiplayerfigure'), N = await imp('coopnet');
+    const stand = () => (w.coopRoster || []).map((r) => [r.slot, F.figureOf(r)]);
+    await sleep(5000);
+    log('figuur-stand', { roster: stand(), lichaam: w.player && w.player.character, rol: w.coopNet && w.coopNet.role });
+    shot('figuur-begin-' + CFG.name);
+    if (CFG.name === 'gast') {
+      await sleep(3000);
+      let r = null; try { r = N.requestFigure(w, 'tammo'); } catch (e) { r = { ok: false, reason: 'fout ' + e.message }; }
+      log('figuur-vraag-bezet', { ok: r && r.ok, pending: !!(r && r.pending), reden: r && r.reason });
+      await sleep(10000);
+      try { r = N.requestFigure(w, 'tammo'); } catch (e) { r = { ok: false, reason: 'fout ' + e.message }; }
+      log('figuur-vraag-vrij', { ok: r && r.ok, pending: !!(r && r.pending), reden: r && r.reason });
+    } else if (CFG.role === 'host') {
+      await sleep(8000);
+      let r = null; try { r = N.requestFigure(w, 'own'); } catch (e) { r = { ok: false, reason: 'fout ' + e.message }; }
+      log('figuur-host-eigen', { ok: r && r.ok, reden: r && r.reason });
+    }
+    await sleep(Math.max(2, s - 22) * 1000);
+    log('figuur-eind', { roster: stand(), lichaam: w.player && w.player.character, coopFig: w.player && w.player.coopFig });
+    shot('figuur-eind-' + CFG.name);
+    await sleep(2000);
+  },
   // #1061: een echt plaatsbord of een wegwijzer omver (de testbank brak eerder alleen lampen, die in dezelfde kapot-lijst staan). De host zoekt het dichtstbijzijnde bord, loopt erheen,
   // breekt het; de gasten melden of dezelfde sleutel bij hen kapot staat.
   async plaatsbord({ s = 24 }) {

@@ -159,6 +159,7 @@ const P = {
   aanhanger: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'aanhanger', { s: 50 }], ...(me === 'host' ? [[66, 'stopHost', {}]] : [])]])), // #1342: de aanhanger van de host bij de gast
   plaatsbord: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'plaatsbord', { s: 24 }], ...(me === 'host' ? [[36, 'stopHost', {}]] : [])]])), // een echt plaatsbord of wegwijzer omver
   filmpjewissel: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'filmpjewissel', { s: 12 }], [70, 'wacht', { s: 8 }]]])), // hostwissel tijdens een filmpje (route kamer)
+  figuurkeuze: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'figuurkeuze', { s: 34 }], ...(me === 'host' ? [[46, 'stopHost', {}]] : [])]])), // #1502 (G48): wie speel je: bezet kan niet met reden, na het vrijgeven wel (keuring: vensterstappen_check.mjs keurFiguur)
   besloten: { host: [[0, 'wacht', { s: 6 }], [8, 'stopHost', {}], [20, 'besloten', {}], [34, 'wacht', { s: 2 }]], gast: [[0, 'wacht', { s: 36 }]], gast2: [[0, 'wacht', { s: 36 }]] }, // het keuzescherm Besloten spelen buiten een sessie
   venster: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [
     [0, 'wacht', { s: 6 }], [8, 'plaatsbord', { s: 24 }], [36, 'duivenspot', { s: 40 }], [80, 'penaltyserie', { s: 100 }], [186, 'fatbikes', { s: 150 }],
