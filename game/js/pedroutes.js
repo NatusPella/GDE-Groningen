@@ -9,7 +9,7 @@ import { walkPathHook } from './latehooks.js';
 import { markZebraUser, zebraSpeedLimit } from './trafficyield.js';
 import { poiLayerPlaces, FAC } from './facilities.js';
 import { buildRoster, residentDest, claimResident, touchResident, releaseResident } from './residents.js';
-import { DEST_KINDS, NIGHTLIFE_SPOTS, pickDestKind, paceFor, arrivalPlan, destRange, routeStop } from './dailyrhythm.js';
+import { DEST_KINDS, NIGHTLIFE_SPOTS, pickDestKind, paceFor, arrivalPlan, destRange, routeStop, isMarketTime } from './dailyrhythm.js';
 import { PARKS } from './parkplekken.js';
 import { haltesInBeeld, halteplek } from './boarding.js';
 import { freeTerraceSeat, claimTerraceSeat, releaseTerraceSeat } from './terraceseats.js';
@@ -85,14 +85,19 @@ function destPool(map) {
 // Waar overdag een staand groepje kan staan (pedestrians.js spawnDayGroup, #1314): het station, scholen en de universiteit,
 // parken, cafés en winkels, en de pleinen en markten van de landmarks (Grote Markt, Vismarkt, de bibliotheek in het Forum).
 const PLEIN_RE = /markt|plein|forum|bibliotheek|station/i;
-let groupSpots = null, groupSpotsPool = null;
+let groupSpots = null, groupSpotsMarket = null, groupSpotsPool = null;
 export function dayGroupSpots(map) {
   const P = destPool(map);
-  if (groupSpots && groupSpotsPool === P) return groupSpots;
-  groupSpotsPool = P;
-  groupSpots = [...P.station, ...P.school, ...P.park, ...P.horeca, ...P.winkel];   // ook voor een café of een winkel
-  for (const l of (map.meta && map.meta.landmarks) || []) if (PLEIN_RE.test(l.name || '')) groupSpots.push({ x: l.x, y: l.y, kind: 'plein' });
-  return groupSpots;
+  if (!groupSpots || groupSpotsPool !== P) {
+    groupSpotsPool = P;
+    groupSpots = [...P.station, ...P.school, ...P.park, ...P.horeca, ...P.winkel];   // ook voor een café of een winkel
+    const pleinen = [];
+    for (const l of (map.meta && map.meta.landmarks) || []) if (PLEIN_RE.test(l.name || '')) pleinen.push({ x: l.x, y: l.y, kind: 'plein' });
+    groupSpots.push(...pleinen);
+    // op marktdag (dailyrhythm.js isMarketTime) tellen de pleinen drie keer mee: de markt trekt de groepjes
+    groupSpotsMarket = [...groupSpots, ...pleinen, ...pleinen];
+  }
+  return isMarketTime(clock.hour, clock.weekday) ? groupSpotsMarket : groupSpots;
 }
 
 // De klok van de dagritmes: pedestrians.js zet hem één keer per beeld (speluur, weekdag van de kalender, nat 0..1).

@@ -208,9 +208,18 @@ export function routeStop(hour, weekday, interval, r = [], ctx = {}) {
 // spawnNightGroup), overdag nergens. Nu ook op pleinen, bij het station, de bibliotheek en scholen: 2 tot 4 mensen die praten
 // en drinken. Hoeveel van de wandelaars rond de speler in zo'n groepje staan, per dagdeel (0 = geen); de aanroeper begrenst.
 const DAY_GROUP = { nacht: 0, vroeg: 0, ochtendspits: 0.03, ochtend: 0.08, lunch: 0.16, middag: 0.14, avondspits: 0.08, avond: 0.06, laat: 0 };
+// Marktdag (kwaliteitsronde 0.70, #1483): op dinsdag, vrijdag en zaterdag is de markt op de Grote Markt van 8.30 tot 17.00. Dan staan
+// er meer groepjes, vooral op de pleinen, binnen het gewone aantal wandelaars (dus geen extra mensen en geen extra kosten).
+export const MARKET_DAYS = [2, 5, 6];
+export const MARKET_BOOST = 1.7;
+export function isMarketTime(hour, weekday) {
+  const h = normHour(hour);
+  return h >= 8.5 && h < 17 && MARKET_DAYS.includes(effectiveWeekday(hour, weekday));
+}
 export function dayGroupShare(hour, weekday, wet = 0) {
   const part = dayPartOf(hour);
   let s = DAY_GROUP[part] ?? 0;
+  if (s > 0 && isMarketTime(hour, weekday)) s *= MARKET_BOOST;
   if (s > 0 && isWeekend(effectiveWeekday(hour, weekday))) s *= 1.3;
   const w = Math.max(0, Math.min(1, Number(wet) || 0));
   return s * (1 - 0.85 * w);
