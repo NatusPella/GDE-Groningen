@@ -31,3 +31,17 @@ export function brakeFollow(state, on) {
 export function brakeReleaseTimes(now) {
   return { rampEnd: now + BRAKE_RELEASE_S, stopAt: now + BRAKE_RELEASE_S + 0.02 };
 }
+
+// Bandenpiep onder het remmen (#1528): ook de synth en de opname van de slip houden zich aan ca. 0,1 s na de rem.
+export const SQUEAL_HOLD_S = 0.05;       // een slip die even wegvalt (één tot drie frames) breekt de piep nog niet af
+export const SQUEAL_FADE_TAU = 0.025;    // tijdconstante van het uitfaden van de opname
+export const SQUEAL_STOP_AFTER_S = 0.15; // daarna stopt de bron echt
+export const SQUEAL_MAX_LEVEL = 0.4;     // boven het hoogste synthniveau (0,34)
+
+// Het niveau van de synthpiep na dt seconden: omhoog zacht (exponentieel, snelheid 12 per s), omlaag lineair zodat het
+// ook vanaf het hoogste niveau binnen BRAKE_RELEASE_S stil is (voorheen een staart van meer dan een halve seconde).
+export function squealLevelStep(level, target, dt) {
+  const d = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  if (target > level) return level + (target - level) * Math.min(1, d * 12);
+  return Math.max(target, level - d * SQUEAL_MAX_LEVEL / BRAKE_RELEASE_S);
+}
