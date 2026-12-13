@@ -183,7 +183,7 @@ export function leesStemVerzoek(b) {
 }
 
 // ---- het bericht naar de gasten en hun antwoord (gecontroleerd bij ontvangst)
-export const stemEvent = (st, ik = false) => ({ k: 'stem', ...(ik ? { ik: true } : {}), id: st.id, soort: OUDE_SOORT[st.soort] || st.soort, ...(OUDE_SOORT[st.soort] ? { wat: st.soort } : {}), tekst: st.tekst, sec: Math.max(1, Math.ceil(st.rest)), ...(st.soort === 'keuze' ? { opties: st.opties } : {}) });
+export const stemEvent = (st, ik = false) => ({ k: 'stem', ...(ik ? { ik: true } : {}), id: st.id, soort: OUDE_SOORT[st.soort] || st.soort, ...(OUDE_SOORT[st.soort] ? { wat: st.soort } : {}), tekst: st.tekst, sec: Math.max(1, Math.ceil(st.rest)), ...(st.soort === 'keuze' ? { opties: st.opties } : {}), ...(st.soort === 'kick' && Number.isInteger(st.doel) ? { doel: st.doel } : {}) });
 export function leesStemEvent(b) {
   if (!b || b.k !== 'stem' || !Number.isInteger(b.id) || !STEM_SOORTEN.includes(b.soort)) return null;
   if (b.soort === 'keuze') { // #686: een keuze-stemming draagt de opties mee in plaats van een ja/nee-tekst
@@ -193,7 +193,8 @@ export function leesStemEvent(b) {
     return { id: b.id, soort: 'keuze', opties, tekst: typeof b.tekst === 'string' ? b.tekst.slice(0, 90) : '', rest: Number.isFinite(b.sec) ? Math.min(30, Math.max(1, b.sec)) : KEUZE_SEC };
   }
   if (typeof b.tekst !== 'string') return null;
-  return { ik: b.ik === true, id: b.id, soort: STEM_SOORTEN.includes(b.wat) && OUDE_SOORT[b.wat] === b.soort ? b.wat : b.soort, tekst: b.tekst.slice(0, 90), rest: Number.isFinite(b.sec) ? Math.min(30, Math.max(1, b.sec)) : STEM_SEC };
+  const doel = Number.isInteger(b.doel) && b.doel >= 0 && b.doel < 64 ? b.doel : null; // alleen bij een kickstemming: de gast weet dan of de host het doel is (#1569)
+  return { ik: b.ik === true, id: b.id, ...(doel != null ? { doel } : {}), soort: STEM_SOORTEN.includes(b.wat) && OUDE_SOORT[b.wat] === b.soort ? b.wat : b.soort, tekst: b.tekst.slice(0, 90), rest: Number.isFinite(b.sec) ? Math.min(30, Math.max(1, b.sec)) : STEM_SEC };
 }
 export const stemAntwoordEvent = (id, ja, keuze = null, afwezig = false) => ({ k: 'stemantwoord', id, ja: !!ja, ...(afwezig ? { afwezig: true } : {}), ...(Number.isInteger(keuze) && keuze >= 0 ? { keuze } : {}) });
 export function leesStemAntwoord(b) { return b && b.k === 'stemantwoord' && Number.isInteger(b.id) ? { id: b.id, ja: !!b.ja, afwezig: b.afwezig === true, ...(Number.isInteger(b.keuze) && b.keuze >= 0 ? { keuze: b.keuze } : {}) } : null; }

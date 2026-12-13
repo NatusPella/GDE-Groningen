@@ -4,6 +4,7 @@
 // - De speler om wie het gaat stemt niet mee en telt niet mee in de noemer.
 // - Een strikte meerderheid van de overige spelers beslist; het voorstel telt als de J van de voorsteller.
 //   Twee spelers: de voorsteller beslist alleen. Drie: twee van twee overigen. Vier: twee van drie.
+// - Ook de speler die de sessie draait (plek 0) kan het doel zijn: dan is een geslaagde stemming een hostwissel en daarna zijn verwijdering (coopnet.js, coophostwisselnet.js hostWeggestemd).
 // - Geen antwoord binnen KICK_SEC is nee. Wie wegvalt tijdens de stemming telt niet meer mee.
 // - Misbruik: een speler doet hooguit een voorstel per KICK_COOLDOWN_MS (ook als het niet slaagde); een gekickte speler kan
 //   KICK_VERBOD_MS niet terug in dezelfde sessie. De waarden mogen na een playtest bijgesteld worden zonder nieuwe ADR.
@@ -63,14 +64,13 @@ export function kickTik(st, dt) {
 }
 export const kickWachtOp = (st) => Object.keys(st.keuze).map(Number).filter((s) => st.keuze[s] === 'wacht');
 
-// ---- mag dit voorstel? Elke speler kan, behalve tegen zichzelf, tegen de speler die de sessie draait (plek 0), of te snel na een vorig voorstel.
+// ---- mag dit voorstel? Elke speler kan tegen elke andere speler, ook tegen wie de sessie draait (plek 0, ADR 0069: geen hostrecht); niet tegen zichzelf en niet te snel na een vorig voorstel.
 // staat: { laatste: { sleutel: ms } } (alleen op de host, in het geheugen). sleutel: het token van de voorsteller, anders zijn plek.
 export const maakKickStaat = () => ({ laatste: {} });
 export function kickMag({ staat, sleutel, voorsteller, doel, spelers = [], bezig = false, nu = Date.now() } = {}) {
   if (bezig) return { ok: false, reden: 'bezig', tekst: KICK_TEKST.bezig };
   if (voorsteller === doel) return { ok: false, reden: 'zelf', tekst: KICK_TEKST.zelf };
   if (!spelers.includes(doel)) return { ok: false, reden: 'doel', tekst: KICK_TEKST.doel };
-  if (doel === 0) return { ok: false, reden: 'host', tekst: KICK_TEKST.host };
   if (!spelers.includes(voorsteller)) return { ok: false, reden: 'alleen', tekst: KICK_TEKST.alleen };
   const was = staat && staat.laatste ? staat.laatste[sleutel] : undefined;
   if (was != null && nu - was < KICK_COOLDOWN_MS) { const rest = Math.ceil((KICK_COOLDOWN_MS - (nu - was)) / 1000); return { ok: false, reden: 'cooldown', rest, tekst: KICK_TEKST.cooldown(rest) }; }
@@ -103,7 +103,6 @@ export const KICK_TEKST = {
   bezig: 'Er loopt al een stemming. Even geduld.',
   zelf: 'Je kunt jezelf niet verwijderen. Wil je weg, verlaat dan de sessie.',
   doel: 'Die speler zit niet meer in de sessie.',
-  host: 'Wie de sessie draait kun je niet wegstemmen; hij kan het spel overdragen of stoppen. Wil je weg, verlaat dan de sessie.',
   alleen: 'Er is niemand om over te stemmen.',
   cooldown: (sec) => `Je deed net een voorstel. Over ${sec > 60 ? `${Math.ceil(sec / 60)} minuten` : `${sec} seconden`} mag dat weer.`,
   geenReactie: 'Niemand reageerde op je voorstel. Misschien draait de ander een oudere versie van het spel.',
@@ -113,6 +112,9 @@ export const KICK_TEKST = {
   vervallen: 'De stemming is vervallen: de speler of de voorsteller is al weg.',
   // wat de verwijderde speler ziet; hij verliest niets en speelt weer zijn eigen spel (constitutie 6, ADR 0007)
   weg: 'De andere spelers hebben gestemd: je bent uit deze sessie gezet. Je speelt weer in je eigen spel, waar je gebleven was. Je geld en je voortgang zijn niet aangeraakt. Over tien minuten kun je weer meedoen.',
+  // de stemming slaagt tegen wie de sessie draait: het spel gaat eerst over naar de volgende speler (hostwissel), daarna is hij uit de sessie
+  hostWeg: 'De groep heeft gestemd: het spel gaat over naar de volgende speler.',
+  wegHost: 'De andere spelers hebben gestemd: je bent uit deze sessie gezet en het spel gaat verder zonder jou. Je speelt weer in je eigen spel, waar je gebleven was. Je geld en je voortgang zijn niet aangeraakt.',
   knop: 'Stem om te verwijderen',
   knopHulp: 'De andere spelers stemmen mee: een meerderheid beslist. Er verdwijnt niets uit zijn eigen spel.',
   bevestigTitel: (naam) => `Stemming starten om ${schoonNaam(naam)} te verwijderen?`,

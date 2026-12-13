@@ -134,7 +134,7 @@ punt('de politie jaagt op een gast met een eigen gezocht-niveau', () => {
 punt('kicken: de knop per speler, en wat de gast te lezen krijgt', () => {
   assert.equal(P.kanKickVoorstellen({ slot: 2, naam: 'Nikky' }), true, 'elke speler kan een stemming voorstellen (ADR 0069)');
   assert.equal(P.kanKickVoorstellen({ slot: 2, naam: 'Ik', jij: true }), false, 'jezelf niet');
-  assert.equal(P.kanKickVoorstellen({ slot: 0, naam: 'Host' }), false, 'wie de sessie draait niet');
+  assert.equal(P.kanKickVoorstellen({ slot: 0, naam: 'Host' }), true, 'ook wie de sessie draait kan het doel zijn (ADR 0069)');
   const m = P.wegMelding('gekickt', 'Tammo', 'ABCDE-FGHJK');
   assert.match(m, /uit het spel gezet/);
   // de host rouleert de kamer meteen bij het kicken, dus de oude code is al ongeldig: geen belofte meer

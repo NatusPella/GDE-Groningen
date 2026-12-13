@@ -115,7 +115,7 @@ t('eruit zetten', () => {
   const jij = r.find((x) => x.jij), anderen = r.filter((x) => !x.jij);
   // #1569 (ADR 0069): geen hostrecht meer; elke speler kan een stemming voorstellen, niet tegen zichzelf en niet tegen plek 0
   assert.equal(kanKickVoorstellen(jij), false);
-  assert.ok(anderen.length === 3 && anderen.filter((x) => x.slot !== 0).every((x) => kanKickVoorstellen(x)));
+  assert.ok(anderen.length === 3 && anderen.every((x) => kanKickVoorstellen(x)), 'ook de speler op plek 0 (ADR 0069)');
   assert.equal(kanKickVoorstellen(null), false);
   assert.match(wegMelding('stemming', 'Tammo'), /andere spelers hebben gestemd/);
   assert.match(wegMelding('verwijderd', 'Tammo'), /Tammo heeft je uit het spel gezet. Je speelt weer in je eigen spel/);

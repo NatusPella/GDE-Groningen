@@ -10,6 +10,9 @@ const begin = (kiezers, voorsteller, doel, extra = {}) => K.kickBegin({ id: 1, d
 t('constanten: tien seconden, drie minuten cooldown, tien minuten verbod', () => {
   assert.equal(K.KICK_SEC, 10); assert.equal(K.KICK_COOLDOWN_MS, 180000); assert.equal(K.KICK_VERBOD_MS, 600000);
 });
+t('twee spelers waarvan de host het doel is: de gast beslist alleen',() => {
+  const st = begin([0, 1], 1, 0); assert.equal(st.uitslag, 'ja'); assert.deepEqual(Object.keys(st.keuze), ['1']);
+});
 t('twee spelers: de voorsteller beslist alleen (de ander is het doel en stemt niet mee)', () => {
   const st = begin([0, 1], 0, 1);
   assert.equal(st.uitslag, 'ja'); assert.deepEqual(Object.keys(st.keuze), ['0']);
@@ -58,7 +61,7 @@ t('een stemming zonder voorsteller onder de kiezers komt niet op gang', () => {
 t('voorstel mag niet: zelf, plek 0, onbekend doel, bezig', () => {
   const staat = K.maakKickStaat(), spelers = [0, 1, 2];
   assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 1, spelers }).reden, 'zelf');
-  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers }).reden, 'host');
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers }).ok, true, 'ook wie de sessie draait kan worden weggestemd (ADR 0069)');
   assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 9, spelers }).reden, 'doel');
   assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 2, spelers, bezig: true }).reden, 'bezig');
   assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 2, spelers }).ok, true);
@@ -86,6 +89,7 @@ t('teksten: Nederlands, geen markup, korte naam', () => {
   assert.match(K.kickUitslagTekst(true, '', 'Tessa'), /Tessa is uit de sessie gezet/);
   assert.match(K.kickUitslagTekst(false, 'geen antwoord', 'Tessa'), /blijft in de sessie/);
   assert.match(K.KICK_TEKST.weg, /geld en je voortgang zijn niet aangeraakt/);
+  assert.match(K.KICK_TEKST.wegHost, /Je geld en je voortgang zijn niet aangeraakt/);
   for (const v of Object.values(K.KICK_TEKST)) if (typeof v === 'string') assert.doesNotMatch(v, /\bhost\b.*\bmag\b|alleen de host/i);
 });
 console.log(`multiplayerkick_test: ${n}/${n} ok`);

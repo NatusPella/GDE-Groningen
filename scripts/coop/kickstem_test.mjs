@@ -44,13 +44,22 @@ t('twee spelers: de host stelt voor en de ander beslist niet mee: de gast wordt 
   assert.equal(g.money, 777, 'hij verliest niets');
   assert.equal(verboden(s).size, 1, 'zijn token staat tijdelijk op de verbodenlijst');
 });
-t('een gast kan de speler die de sessie draait niet wegstemmen, en niemand zichzelf', () => {
+t('ook wie de sessie draait kan worden weggestemd: de host stemt niet mee; zonder bekende opvolger stopt de sessie voor de gasten en de oude host speelt weer solo', () => {
   const s = sessie(2); stap(s, 1);
-  assert.equal(N.kickVoorstel(s.gs[0].gw, 0), true, 'het verzoek gaat weg');
-  stap(s, 1);
-  assert.ok(tekstIn(s.gs[0].gw, /de sessie draait/), 'afgewezen met uitleg: ' + s.gs[0].gw.messages.join(' | '));
-  assert.equal(s.hw.coopNet.kick, undefined, 'geen stemming'); assert.deepEqual(roster(s), [0, 1, 2]);
-  assert.equal(N.kickVoorstel(s.hw, 0), false, 'jezelf niet');
+  s.hw.money = 4321;
+  assert.equal(N.kickVoorstel(s.gs[0].gw, 0), true); stap(s, 0.5);
+  const st = s.hw.coopNet.kick.st;
+  assert.equal(st.doel, 0); assert.ok(!(0 in st.keuze), 'het doel stemt niet mee'); assert.ok(!s.hw.coopStem, 'geen stemvraag voor de host');
+  assert.equal(st.keuze[1], 'ja'); assert.equal(st.keuze[2], 'wacht');
+  assert.equal(N.gastStem(s.gs[1].gw, true), true); stap(s, 3);
+  assert.equal(s.hw.coopNet, null, 'de oude host is uit de sessie'); assert.ok(tekstIn(s.hw, /je bent uit deze sessie gezet/));
+  assert.equal(s.hw.money, 4321, 'hij verliest niets');
+  assert.ok(tekstIn(s.gs[1].gw, /Er is geen opvolger bereikbaar|spel gestopt|weggestemd/), s.gs[1].gw.messages.join(' | ')); // de echte overname staat in hostwissel_test.mjs
+});
+t('niemand kan zichzelf wegstemmen, ook de host niet', () => {
+  const s = sessie(2); stap(s, 1);
+  assert.equal(N.kickVoorstel(s.hw, 0), false); assert.equal(N.kickVoorstel(s.gs[0].gw, slotVan(s, 0)), true, 'het verzoek gaat weg');
+  stap(s, 1); assert.ok(tekstIn(s.gs[0].gw, /jezelf niet verwijderen/), s.gs[0].gw.messages.join('|')); assert.ok(!s.hw.coopNet.kick);
 });
 t('drie spelers, de host stelt voor: de derde moet instemmen; een nee houdt iedereen in de sessie, het doel krijgt geen stemvraag', () => {
   const s = sessie(2); stap(s, 1);

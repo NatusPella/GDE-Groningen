@@ -361,5 +361,60 @@ await t("F3i: de oude host zegt iedereen 'weg' (spel gestopt) zodra hij zijn hub
   assert.ok(!g1.messages.some((m) => /gestopt|verwijderd/.test(m)), 'geen melding dat het spel gestopt is: ' + g1.messages.slice(-3).join(' | '));
 });
 
-console.log(`hostwissel_test: ${n}/24 ok`);
+// ---- #1569 (ADR 0069): de host is niet onaantastbaar: een stemming tegen hem is een hostwissel naar de volgende speler en daarna is hij uit de sessie
+await t('host weggestemd met 3 spelers: de twee gasten stemmen, de beste verbinding wordt host, de oude host speelt weer solo met zijn eigen geld', async () => {
+  const s = avond({ gasten: 2, snel: 1 }); const [g1, g2] = s.gs;
+  await s.step(14);
+  const geldVoor = s.hw.money, eerste = g1.coopWissel.herstel.laatst.rang[0].slot;
+  assert.equal(N.kickVoorstel(g1, 0), true, 'een gast mag de host voorstellen');
+  await s.step(1);
+  assert.ok(s.hw.coopNet.kick && s.hw.coopNet.kick.st.doel === 0, 'de stemming loopt bij de host');
+  assert.ok(!s.hw.coopStem, 'de host is het doel en stemt niet mee');
+  assert.ok(g2.coopStem && g2.coopStem.soort === 'kick', 'de andere gast stemt'); assert.ok(!g1.coopStem, 'de voorsteller telt als ja');
+  assert.equal(N.gastStem(g2, true), true);
+  assert.ok(await s.step(40, () => (rol(g1) === 'host' || rol(g2) === 'host') && geen(g1, g2)), 'een gast is host geworden: ' + [g1, g2].map(gastRol));
+  await s.step(6);
+  const nieuw = [g1, g2].find((w) => rol(w) === 'host'), ander = [g1, g2].find((w) => w !== nieuw);
+  assert.equal(nieuw.coopNet.session ? 0 : nieuw.coopNet.hub.sessions.size, 1, 'de ander is bij de nieuwe host');
+  assert.equal(nieuw.coopNet.hub.roster.spelers.length, 2, 'de nieuwe sessie heeft twee spelers; de oude host zit er niet in');
+  assert.equal(gastRol(ander), 'client'); assert.ok(verbondenMet(ander, nieuw));
+  assert.equal(s.hw.coopNet, null, 'de oude host heeft geen sessie meer'); assert.ok(tekstIn(s.hw, /je bent uit deze sessie gezet en het spel gaat verder zonder jou/), s.hw.messages.join(' | '));
+  assert.equal(s.hw.money, geldVoor, 'hij verliest niets'); assert.equal(s.hw.coop.local, true, 'hij speelt weer in zijn eigen spel');
+  assert.ok(tekstIn(g1, /weggestemd/) || tekstIn(g2, /weggestemd/), 'de gasten horen waarom'); assert.ok(eerste >= 1);
+});
+await t('host weggestemd met 2 spelers: de gast beslist alleen en neemt het spel over', async () => {
+  const s = avond({ gasten: 1 }); const [g1] = s.gs;
+  await s.step(14);
+  assert.equal(N.kickVoorstel(g1, 0), true);
+  assert.ok(await s.step(40, () => rol(g1) === 'host' && geen(g1)), 'de gast is host: ' + gastRol(g1));
+  await s.step(3);
+  assert.equal(s.hw.coopNet, null, 'de oude host is uit de sessie'); assert.ok(tekstIn(s.hw, /uit deze sessie gezet/));
+  assert.equal(g1.coopNet.hub.roster.spelers.length, 1, 'de nieuwe host speelt nu zelf (de oude host zit er niet meer in)');
+});
+await t('een lopende stemming tegen een gast en dan valt de host weg (hostwissel-keten): de stemming verdwijnt, niemand wordt verwijderd, de nieuwe host begint schoon en kan zelf een voorstel krijgen', async () => {
+  const s = avond({ gasten: 3, snel: 2 }); const [g1, g2, g3] = s.gs;
+  await s.step(14);
+  assert.equal(N.kickVoorstel(s.hw, 3), true); await s.step(0.5);
+  assert.ok(s.hw.coopNet.kick, 'de stemming loopt'); assert.ok(g1.coopStem && g1.coopStem.soort === 'kick');
+  s.valWeg(); // de host valt midden in de stemming hard weg
+  assert.ok(await s.step(60, () => rol(g3) === 'host' && verbondenMet(g1, g3) && verbondenMet(g2, g3)), 'de snelste verbinding is host: ' + s.werelden.map(gastRol));
+  await s.step(2);
+  assert.ok(!g3.coopNet.kick, 'de nieuwe host begint zonder stemming'); assert.equal(g3.coopNet.hub.roster.spelers.length, 3, 'niemand is verwijderd');
+  assert.equal(N.hostStem(g3, true), false, 'een late stem op het oude voorstel doet niets');
+  g1.coopStem = null; // de oude kaart van gast 1 is verlopen of weg; een nieuwe stemming werkt gewoon (de cooldown begint na een hostwissel leeg)
+  assert.equal(N.kickVoorstel(g3, 2), true); await s.step(0.5);
+  assert.ok(g3.coopNet.kick && g3.coopNet.kick.st.doel === 2, 'bij de nieuwe host loopt een nieuwe stemming');
+});
+await t('een vrijwillige overdracht tijdens een lopende stemming: de stemming verdwijnt met de oude hub', async () => {
+  const s = avond({ gasten: 2 }); const [g1, g2] = s.gs;
+  await s.step(14);
+  N.kickVoorstel(s.hw, 2); await s.step(0.5);
+  assert.ok(s.hw.coopNet.kick);
+  const r = W.biedOver(s.hw, 1); assert.equal(r.ok, true);
+  await s.step(1.5, () => g1.coopWisselUi && g1.coopWisselUi.vraag); g1.input.s.add('j');
+  assert.ok(await s.step(30, () => rol(g1) === 'host' && rol(s.hw) === 'client' && verbondenMet(g2, g1)), 'overdracht klaar: ' + s.werelden.map(gastRol));
+  assert.ok(!g1.coopNet.kick, 'de nieuwe host heeft geen stemming'); assert.equal(g1.coopNet.hub.roster.spelers.length, 3, 'niemand is verwijderd');
+});
+
+console.log(`hostwissel_test: ${n}/28 ok`);
 process.exit(0);

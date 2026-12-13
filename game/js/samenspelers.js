@@ -47,10 +47,10 @@ export function detailHtml(r, { rol = null, muteStaat = () => 'gewoon', openerNa
   if (r.jij) return `<aside class="ss-detail" data-detail="${r.slot}">${kop}${verb}<p class="ss-hulp">Dit ben jij. Je stand en je roepjes staan onder de tabel.</p></aside>`;
   const acties = `<div class="ss-acties">${r.x != null ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-naar="${r.slot}">Ga erheen</button>` : ''}${kanOverdragen(rol, r) ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-geef="${r.slot}">${esc(overdragenKnopTekst)}</button>` : ''}</div>`;
   const mute = `<div class="ss-veld"><span class="ss-label">Alleen voor jou</span>${segment(r.slot, muteStaat(r.slot))}<span class="ss-hulp">Dempen en blokkeren zijn alleen voor jou. De ander merkt het niet.</span></div>`;
-  // #1569 (ADR 0069): elke speler kan een stemming starten om een ander te verwijderen; de speler die de sessie draait (plek 0) niet
+  // #1569 (ADR 0069): elke speler kan een stemming starten om een ander te verwijderen; ook tegen wie de sessie draait (dan eerst een hostwissel)
   const voet = kanKickVoorstellen(r)
     ? `<div class="ss-voet"><span class="ss-hulp">${esc(KICK_TEKST.knopHulp)}</span><button type="button" class="ds-z-link ss-eruit" data-kick="${r.slot}">${esc(KICK_TEKST.knop)}</button></div>`
-    : `<div class="ss-voet"><span class="ss-hulp">${esc(r.slot === 0 ? `${openerNaam} draait de sessie en kun je niet wegstemmen. Verder ben je gelijk.` : 'Iedereen is gelijk.')}</span></div>`;
+    : `<div class="ss-voet"><span class="ss-hulp">Iedereen is gelijk.</span></div>`;
   return `<aside class="ss-detail" data-detail="${r.slot}">${kop}${verb}${acties}${mute}${voet}</aside>`;
 }
 

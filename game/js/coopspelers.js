@@ -87,8 +87,8 @@ export function rijTekst(r) {
 }
 
 // Verwijderen (#434, ADR 0069, #1569): geen hostrecht meer maar een stemming van de anderen. Elke speler kan een voorstel doen voor een ander, nooit voor
-// zichzelf; wie de sessie draait (plek 0) kun je niet wegstemmen. Het voorstel zelf wordt op de host gecontroleerd (multiplayerkick.js kickMag).
-export const kanKickVoorstellen = (r) => !!r && !r.jij && r.slot !== 0;
+// zichzelf. Ook wie de sessie draait (plek 0) kan het doel zijn: dan volgt eerst een hostwissel. Het voorstel zelf wordt op de host gecontroleerd (multiplayerkick.js kickMag).
+export const kanKickVoorstellen = (r) => !!r && !r.jij;
 // Het spel overdragen (#439): de knop bij een speler (coophostwisselnet.js doet de overdracht, coophostwissel.js is de pure basis).
 export const kanOverdragen = (rol, r) => rol === 'host' && !!r && !r.jij && r.slot !== 0; // overdragen is een uitvoering van het hosten, geen recht (ADR 0069)
 export const overdragenKnopTekst = 'Spel overdragen';
