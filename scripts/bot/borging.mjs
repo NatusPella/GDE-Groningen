@@ -124,9 +124,12 @@ const VRIJ = (sec) => `
 }
 `;
 
-export function paginaScript(grenzen = GRENZEN) {
+// grenzen.bijbaan: \u00E9\u00E9n id of een lijst (elk een ronde). extra.voor draait naast de bot vanaf het begin (een meter), extra.na na het
+// rijden en v\u00F3\u00F3r het einde (de regressieset, scripts/bot/regressie.mjs).
+export function paginaScript(grenzen = GRENZEN, extra = {}) {
   const bot = fs.readFileSync(path.join(HERE, 'bot.page.js'), 'utf8').replace(/^\uFEFF/, '');
-  return `${METER}const __borgingBot = await (async () => {\n${bot}\n})();\n${grenzen.bijbaan ? BIJBAAN(grenzen.bijbaan) : ''}${grenzen.vrijRijdenS ? VRIJ(grenzen.vrijRijdenS) : ''}return __borgingBot;\n`;
+  const bijbanen = [].concat(grenzen.bijbaan || []);
+  return `${METER}${extra.voor || ''}const __borgingBot = await (async () => {\n${bot}\n})();\n${bijbanen.map(BIJBAAN).join('')}${grenzen.vrijRijdenS ? VRIJ(grenzen.vrijRijdenS) : ''}${extra.na || ''}return __borgingBot;\n`;
 }
 
 // Hoeveel Electron-slots (~/gde-locks/electron-N) er tegelijk bezet waren: de eigen run telt als één.
