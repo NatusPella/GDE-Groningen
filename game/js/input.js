@@ -308,6 +308,10 @@ export class Input {
     this.mouse.wheel = 0;
     this.mouse.dx = 0;
     this.mouse.dy = 0;
+    // #1606 (40): ook de tikstand (rennen en richten blijven na een tik aan) en de stand van de controller vallen weg, anders blijft het rennen na Alt-Tab aan staan
+    this._tikWis();
+    this.padAxis = [0, 0];
+    this.padLook = false;
   }
 
   endFrame() {
