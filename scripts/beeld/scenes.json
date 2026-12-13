@@ -5885,6 +5885,42 @@
         0,
         1
       ]
+    },
+    {
+      "id": "w10-palet-spoor-sport",
+      "titel": "Spoor, sportveld en binnenruimte in het gedeelde wereldpalet (golf10-wereldpalet, nog niet bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -14,
+        12,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2.0
+      ]
+    },
+    {
+      "id": "w10-etalage-markt",
+      "titel": "Winkelpui met etalageruiten, voor en na een kogel of aanrijding (golf10-wereldpalet, nog niet bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -9,
+        8,
+        2.0
+      ],
+      "kijk": [
+        0,
+        0,
+        1.6
+      ]
     }
   ]
 }
