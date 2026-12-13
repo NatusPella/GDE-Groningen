@@ -140,7 +140,7 @@ async function bsMain() {
         await rustig();
         const MS = await import('/js/missionstory.js');
         const cast = (s.figuren || []).map((key, k) => ({ key, pose: 'idle', at: [2.2 + (k % 4) * 1.3, -2 + Math.floor(k / 4) * 2.2] }));
-        MS.playCastScene(world, { at: d, cast, lines: s.lines || [['T', 'Even kijken wie er allemaal is.']], kicker: s.titel || '' });
+        MS.playCastScene(world, { at: d, cast, lines: s.lines || (s.figuren || []).map((key) => [key, 'Goedemorgen.']),   // elke figuur een regel: de camera snijdt naar hem toe kicker: s.titel || '' });
         await wacht(s.beelden || 150);
         await acties(s.acties);
       } else throw new Error('onbekende soort: ' + s.soort);
