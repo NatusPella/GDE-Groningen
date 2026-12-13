@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Mensen: shirts, broeken en schoenen van de voorbijgangers lopen nu door het wereldpalet (iets gedempter, passend bij de straat); huid en haar blijven zoals ze waren. Samen spelen: kleding komt uit het zaad en is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Binnenruimtes: de wand-, stof- en houtkleuren achter het raam, de kleuren binnen (kantoor, woonkamer) en die van de meubels lopen nu door het wereldpalet, zodat binnen niet meer met pastel afsteekt tegen buiten; raam en kamer erachter blijven gelijk (één bron voor de shader). Samen spelen: kleur is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Kleur: spoor, padelbaan, voetbalveld, sluizen, binnenruimtes (huis, kantoor, museum, keuken), garages, krantenwijk, overval, helikoptermissie en nog acht plekken gebruiken nu hetzelfde wereldpalet als de straat, zodat de randen van de wereld niet meer afsteken (157 losse kleuren minder). Samen spelen: kleur is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Stijlbewaking: de kleuraudit telt nu in alle spelbestanden de losse materialen met een eigen kleur (420) en canvaskleuren buiten het wereldpalet (487) en mag alleen dalen; tintverschil naast helderheidsverschil. Geen spelerzichtbare wijziging. Refs #1663

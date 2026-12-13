@@ -382,5 +382,12 @@ for (const female of [false, true]) {
   ok(/companionMesh\.userData\.qParams = qc;[\s\S]{0,80}animatePersonWalk\(companionMesh, Math\.hypot\(comp\.vx, comp\.vy\)/.test(s3), 'scene3d.js: de metgezel zet eigen qParams vóór het lopen (#1178)');
 }
 
+// golf10 pakket 3 stap 5: shirt, broek en schoenen lopen door het wereldpalet, huid en haar niet
+{
+  const src = fs.readFileSync(new URL('../game/js/modularpeople.js', import.meta.url), 'utf8');
+  ok(/setHex\(dsWereld\(look\.shirt\)\)/.test(src) && /setHex\(dsWereld\(look\.pants\)\)/.test(src) && /setHex\(dsWereld\(look\.shoes\)\)/.test(src), 'kleding (shirt, broek, schoenen) door dsWereld');
+  ok(/setHex\(look\.skin\)/.test(src) && /setHex\(look\.hair\)/.test(src) && !/dsWereld\(look\.(skin|hair)/.test(src), 'huid en haar niet door dsWereld');
+}
+
 console.log(fails ? `${fails} van ${n} FAILED` : `modularpeople: alle ${n} checks groen`);
 process.exit(fails ? 1 : 0);
