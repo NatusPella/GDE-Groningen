@@ -41,7 +41,7 @@ Geen van de reparaties B1 tot B8 is na de reparatie opnieuw in beeld bekeken (no
 
 ## BESLUITEN EN VALKUILEN
 
-- **Zo draai je de beelden lokaal.** Stage: `GDE_PREBUILT_WORLD=<worktree>/.scr/world node desktop/build.mjs` (de wereld is een kopie in `.scr/world`; `build.mjs` wist eerst `desktop/build`, dus wijs nooit naar de build van een andere worktree die net herbouwt). Draaien: `ELECTRON_EXE='C:\Users\abuis\GIT\GDE-Groningen\desktop\node_modules\electron\dist\electron.exe' node scripts/beeld/run_scenes.mjs --out=.scr/<map> "--scenes=ui-*" --limiet-min=100`. De runner neemt zelf een slot en wacht als er twee bezet zijn (de proefrun wachtte 20 minuten). Tien scenes kosten ongeveer zes minuten.
+- **Zo draai je de beelden lokaal.** Stage: `GDE_PREBUILT_WORLD=<worktree>/.scr/world node desktop/build.mjs` (de wereld is een kopie in `.scr/world`; `build.mjs` wist eerst `desktop/build`, dus wijs nooit naar de build van een andere worktree die net herbouwt). Draaien: `ELECTRON_EXE='<hoofdmap>\desktop\node_modules\electron\dist\electron.exe' node scripts/beeld/run_scenes.mjs --out=.scr/<map> "--scenes=ui-*" --limiet-min=100`. De runner neemt zelf een slot en wacht als er twee bezet zijn (de proefrun wachtte 20 minuten). Tien scenes kosten ongeveer zes minuten.
 - **`GDE_STAGE_OUT` binnen de repo mag alleen `desktop/build` of `web-dist` zijn**; een map onder `.scr` wordt geweigerd.
 - **Schrijven in een andere worktree** blokkeert het harnas; ga er met EnterWorktree (pad) in.
 - **Backslashes in een Bash-heredoc verdwijnen**: schrijf regexen met de Write- of Edit-tool.

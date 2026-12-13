@@ -9,7 +9,7 @@ Branch `golf3-f7-streaming` (vanaf `integratie-0.73`, met `golf3-p27` en `golf3-
 | Wat | Bestand | Test | Commit |
 |---|---|---|---|
 | p27 en p28 gemerged (conflict in `scripts/beeld/scenes.json` opgelost: onze kant, alle 7 `p28-`-scenes aanwezig) | - | - | merges `6c8d8d696`, `f2a444de7` |
-| Meting: een tegel uit de decoder-werker kost op de hoofdthread 7,7 ms (mediaan stadstegel), p95 21 ms, max 37 ms aan deserialiseren, buiten elk budget | `scripts/perf/tileparts_meet.mjs` | draait los: `node scripts/perf/tileparts_meet.mjs C:/Users/abuis/GIT/GDE-Groningen/game/world` | zie git log |
+| Meting: een tegel uit de decoder-werker kost op de hoofdthread 7,7 ms (mediaan stadstegel), p95 21 ms, max 37 ms aan deserialiseren, buiten elk budget | `scripts/perf/tileparts_meet.mjs` | draait los: `node scripts/perf/tileparts_meet.mjs <hoofdmap>/game/world` | zie git log |
 | Tegel in begrensde delen (pure module: wegen, splitsen, samenvoegen, werker-kant, hoofdthread-kant met pomp) | `game/js/tileparts.js` | nog geen test (stap 1) | zie git log |
 | Bedrading decoder: `makeWorkerDecoder(..., { parts: true })`, `decode.pump`, de werker bedient `pull` en `drop` | `game/js/tilestore.js`, `game/js/tileworker.js` | `tilestore_test` 4/4, `tilestore_timeout_test` 11/11 (bestaand gedrag zonder `parts`) | zie git log |
 

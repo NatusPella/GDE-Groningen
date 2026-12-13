@@ -37,9 +37,9 @@ Niets lopends. Stap 1 en 2 van de lijst hieronder zijn gedaan (bouwscript, data,
 
 ## BESLUITEN EN VALKUILEN
 
-- **Bron en pijplijn:** dezelfde als `scripts/world/echteplekken.py` (#174): de lokale OSM-extracten `data/cache/groningen-latest.osm.pbf` en `data/cache/drenthe-latest.osm.pbf` in de HOOFDMAP (`C:/Users/abuis/GIT/GDE-Groningen/data/cache`, niet in de worktree). Niets opgehaald van internet. Drenthe alleen binnen de packs van `data/cache/province-drenthe`.
+- **Bron en pijplijn:** dezelfde als `scripts/world/echteplekken.py` (#174): de lokale OSM-extracten `data/cache/groningen-latest.osm.pbf` en `data/cache/drenthe-latest.osm.pbf` in de HOOFDMAP (`<hoofdmap>/data/cache`, niet in de worktree). Niets opgehaald van internet. Drenthe alleen binnen de packs van `data/cache/province-drenthe`.
 - **Draaien (duurt ongeveer 15 minuten, de pc is vol):**
-  `M=C:/Users/abuis/GIT/GDE-Groningen/data/cache; $M/venv/Scripts/python.exe scripts/world/sportplekken.py --pbf "$M/groningen-latest.osm.pbf,$M/drenthe-latest.osm.pbf" --drenthe-packs $M/province-drenthe`
+  `M=<hoofdmap>/data/cache; $M/venv/Scripts/python.exe scripts/world/sportplekken.py --pbf "$M/groningen-latest.osm.pbf,$M/drenthe-latest.osm.pbf" --drenthe-packs $M/province-drenthe`
   Daarna alles in node op `data/sportplekken_raw.json.gz` (staat in git, dus de pbf is alleen nodig om te verversen).
 - **Verworpen:** de pack-caches (`data/cache/province/c*.json.gz`) als bron: die zijn gefilterd (20 padelobjecten tegenover 39 in de pbf, geen `golf=*`).
 - **Namen:** de ruwe bron bewaart geen `name`, `operator`, `brand` of contact; alleen een `hint` (padel, kart, midgetgolf, pitchputt) die uit de naam is afgeleid.

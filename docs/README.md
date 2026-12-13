@@ -478,3 +478,63 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BUGTRIAGE-30-11-ui.md](<BUGTRIAGE-30-11-ui.md>) | Bugtriage 30-11, cluster ui (ronde 4): #1433, #1297, #1075, #1198, #990, #1021 met oordeel en bewijs. |
 | [BEELD-QA-29-11-wereld.md](<BEELD-QA-29-11-wereld.md>) | Beeld-QA wereld en voertuigen 29-11: wat in het draaiende spel is bekeken (stuurwielen, brug, loket, luchtverkeer), de bevinding over Kist Kees en het ambient verkeer, en wat niet is bekeken |
 - [SOFTLOCK-VRIJ-01-12.md](SOFTLOCK-VRIJ-01-12.md): geen enkele missie kan softlocken: invarianten, vangnet, testdekking en wat niet gedekt is (01-12)
+- [golf10-huizen-STAND.md](golf10-huizen-STAND.md): Stand golf10-huizen (#1409, vervolg op golf9-huizen-huren)
+- [golf10-inbreken-STAND.md](golf10-inbreken-STAND.md): golf10-inbreken: stand (#1401, #1692)
+- [golf10-racen-STAND.md](golf10-racen-STAND.md): golf10-racen: stand (Racen en tuning, pakket 2 "Iets om mee te racen", #1155)
+- [golf10-voetbaltv-STAND.md](golf10-voetbaltv-STAND.md): golf10-voetbaltv: stand (#1179, voetbal als uitzending)
+- [golf10-wereldpalet-STAND.md](golf10-wereldpalet-STAND.md): Stand golf10-wereldpalet (één palet, ook aan de randen)
+- [golf11-hostonly-gelijk-STAND.md](golf11-hostonly-gelijk-STAND.md): golf11-hostonly-gelijk: stand (13-12)
+- [golf3-f1-ux-STAND.md](golf3-f1-ux-STAND.md): Stand golf3-f1-ux (UI/UX en QoL), overgenomen door Sonnet 5.5 op 13-12
+- [golf3-f2-qa-STAND.md](golf3-f2-qa-STAND.md): golf3-f2-qa: STAND (13-12, overgenomen door Sonnet 5.5)
+- [golf3-f3-perf-STAND.md](golf3-f3-perf-STAND.md): Stand golf3-f3-perf (Sonnet 5.5 heeft overgenomen van Fable, 13-12)
+- [golf3-f4-visuals-STAND.md](golf3-f4-visuals-STAND.md): STAND golf3-f4-visuals (13-12)
+- [golf3-f5-fun-STAND.md](golf3-f5-fun-STAND.md): STAND golf3-f5-fun (game feel en fun, per speler)
+- [golf3-f6-schermen-STAND.md](golf3-f6-schermen-STAND.md): Stand golf3-f6-schermen (beeldreview van elk scherm en HUD-element)
+- [golf3-f7-streaming-STAND.md](golf3-f7-streaming-STAND.md): Stand squad F7 wereldstreaming (golf 3)
+- [golf3-f8-echteplekken-STAND.md](golf3-f8-echteplekken-STAND.md): Stand squad ECHTE PLEKKEN (branch golf3-f8-echteplekken)
+- [golf3-p30-STAND.md](golf3-p30-STAND.md): Stand pakket 30 (golf3-p30): toestandsmachines en houders
+- [golf4-g1-voertuigen-STAND.md](golf4-g1-voertuigen-STAND.md): golf4-g1-voertuigen: stand
+- [golf4-g2-npc-STAND.md](golf4-g2-npc-STAND.md): golf4-g2-npc: stand (NPCs en kleding)
+- [golf4-g3-balsport-STAND.md](golf4-g3-balsport-STAND.md): Stand golf 4, pakket BALSPORTEN (branch golf4-g3-balsport)
+- [golf4-g4-vliegen-samen-STAND.md](golf4-g4-vliegen-samen-STAND.md): Stand golf 4, g4 vliegen en samen spelen
+- [golf5-h1-wereldfysica-STAND.md](golf5-h1-wereldfysica-STAND.md): Stand golf5-h1-wereldfysica (wereldfysica: botsklassen en de hele straat)
+- [golf5-h2-audiomix-STAND.md](golf5-h2-audiomix-STAND.md): golf5-h2-audiomix: stand (13-12)
+- [golf5-h3-racen-STAND.md](golf5-h3-racen-STAND.md): golf5-h3-racen: stand (Racen en tuning, pakket 1 "De auto telt")
+- [golf5-h4-toegankelijk-STAND.md](golf5-h4-toegankelijk-STAND.md): golf5-h4-toegankelijk: stand
+- [golf5-h5-politie-gevaar-STAND.md](golf5-h5-politie-gevaar-STAND.md): golf5-h5-politie-gevaar: stand
+- [golf7-wens-1-STAND.md](golf7-wens-1-STAND.md): Stand golf7-wens-1
+- [golf7-wens-10-STAND.md](golf7-wens-10-STAND.md): golf7-wens-10: stand per issue
+- [golf7-wens-11-STAND.md](golf7-wens-11-STAND.md): golf7-wens-11: stand per issue
+- [golf7-wens-12-STAND.md](golf7-wens-12-STAND.md): golf7-wens-12: stand per issue (13-12)
+- [golf7-wens-13-STAND.md](golf7-wens-13-STAND.md): golf7-wens-13: stand
+- [golf7-wens-14-STAND.md](golf7-wens-14-STAND.md): golf7-wens-14: stand (13-12)
+- [golf7-wens-15-STAND.md](golf7-wens-15-STAND.md): golf7-wens-15: stand per issue
+- [golf7-wens-16b-STAND.md](golf7-wens-16b-STAND.md): Stand golf7-wens-16b (tweede werktak van squad golf7-wens-16)
+- [golf7-wens-17-STAND.md](golf7-wens-17-STAND.md): Golf 7, pakket wens-17: stand
+- [golf7-wens-18-STAND.md](golf7-wens-18-STAND.md): golf7-wens-18: stand
+- [golf7-wens-19-STAND.md](golf7-wens-19-STAND.md): golf7-wens-19: stand
+- [golf7-wens-2-STAND.md](golf7-wens-2-STAND.md): golf7-wens-2: stand per issue
+- [golf7-wens-3-STAND.md](golf7-wens-3-STAND.md): golf7-wens-3: stand per issue
+- [golf7-wens-4-STAND.md](golf7-wens-4-STAND.md): golf7-wens-4: stand per issue
+- [golf7-wens-5-STAND.md](golf7-wens-5-STAND.md): golf7-wens-5: stand
+- [golf7-wens-6-STAND.md](golf7-wens-6-STAND.md): golf7-wens-6: stand
+- [golf7-wens-7-STAND.md](golf7-wens-7-STAND.md): golf7-wens-7: stand per issue
+- [golf7-wens-8-STAND.md](golf7-wens-8-STAND.md): golf7-wens-8: stand per issue
+- [golf7-wens-9-STAND.md](golf7-wens-9-STAND.md): golf7-wens-9: stand per issue (13-12)
+- [golf8-besluiten-regels-STAND.md](golf8-besluiten-regels-STAND.md): golf8-besluiten-regels: stand (13-12)
+- [golf8-besluiten-tekst-STAND.md](golf8-besluiten-tekst-STAND.md): golf8-besluiten-tekst: stand (13-12)
+- [golf9-huizen-huren-STAND.md](golf9-huizen-huren-STAND.md): Stand golf9-huizen-huren (#1409)
+- [golf9-inbreken-STAND.md](golf9-inbreken-STAND.md): golf9-inbreken: stand (#1401)
+- [golf9-voetbaltv-STAND.md](golf9-voetbaltv-STAND.md): golf9-voetbaltv: stand (#1179, voetbal als uitzending)
+- [INVARIANTEN-FUZZ-13-12.md](INVARIANTEN-FUZZ-13-12.md): Invarianten voor de fuzz-test (afstemming pakket 30 en golf3-f2-qa)
+- [MODULES.md](MODULES.md): Modules van game/js
+- [PERF-LADDER-13-12.md](PERF-LADDER-13-12.md): Kwaliteitsladder, meting 13-12 (golf3-f3-perf)
+- [PLAN-13-12-golf3-f1-ux.md](PLAN-13-12-golf3-f1-ux.md): Plan 13-12: golf 3, squad F1 (UI/UX en QoL)
+- [PLAN-13-12-golf3-f2-qa.md](PLAN-13-12-golf3-f2-qa.md): Plan 13-12: QA-infrastructuur (squad golf3-f2-qa)
+- [PLAN-13-12-golf3-f3-perf.md](PLAN-13-12-golf3-f3-perf.md): Plan 13-12, squad golf3-f3-perf: performance op elk kwaliteitsniveau
+- [PLAN-13-12-golf3-f4-visuals.md](PLAN-13-12-golf3-f4-visuals.md): Plan 13-12: golf3-f4-visuals (visuele fideliteit bij optimale performance)
+- [PLAN-13-12-golf3-f5-fun.md](PLAN-13-12-golf3-f5-fun.md): Plan 13-12, golf3-f5-fun: game feel en fun, per speler
+- [SCHERMEN-INVENTARIS-13-12.md](SCHERMEN-INVENTARIS-13-12.md): Inventaris van schermen en HUD-elementen (13-12)
+- [SCHERMEN-REVIEW-13-12.md](SCHERMEN-REVIEW-13-12.md): Beeldreview van schermen en HUD (13-12)
+- [STATEMACHINE-FIXES-13-12.md](STATEMACHINE-FIXES-13-12.md): Audit toestandsmachines 13-12: wat is gerepareerd
+- [VISUEEL-AAA-13-12.md](VISUEEL-AAA-13-12.md): Visuele fideliteit bij optimale performance (13-12, golf3-f4)
