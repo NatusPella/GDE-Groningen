@@ -52,6 +52,7 @@ import { summarize, saveFailText, newSlotName, takenNames, readSlot, writeSlotRa
 import { readOwner as readScopeOwner } from './savescope.js'; // 22-11: voortgang per save
 import { isLegacyStorySave, legacyCardNeeded } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { logError } from './errorlog.js';
+import { placeNear, herplaats } from './placenear.js'; // P28: plaatsen met wachten op de tegels
 import { makeSafe, healthForSave, moneyForSave } from './saveveilig.js';
 import { maakCheckpoint } from './coopcheckpoint.js';
 import { registerSaveGame, registerSaveTimers, registerGastVerhaal, registerGastBoek } from './savehook.js';
@@ -723,7 +724,15 @@ export function saveSoon(delay = 1.5) {
 function placeAt(w, x, y) {
   const map = w.map;
   const p = hoofdspeler(w);
-  const spot = map.findOpenSpawn(x, y, 80) || map.findOpenSpawn(x, y, 800) || { x, y };
+  // P28: na het laden van een save op een verre plek zijn de tegels er nog niet; placeNear herplaatst zodra ze binnen zijn (B1/B15)
+  const spot = placeNear(map, x, y, {
+    radius: [80, 800], token: 'laden',
+    settled: (next, first) => {
+      if (!herplaats(p)(next, first)) return;
+      const c0 = w.companion;
+      if (c0 && !c0.inVehicle) { const [cx, cy] = map.escapeBuilding(next.x + Math.cos(p.angle + Math.PI / 2) * 0.9, next.y + Math.sin(p.angle + Math.PI / 2) * 0.9); c0.x = cx; c0.y = cy; }
+    },
+  });
   const sx = spot.x, sy = spot.y;
   if (p.inVehicle) {
     const v = p.inVehicle;
