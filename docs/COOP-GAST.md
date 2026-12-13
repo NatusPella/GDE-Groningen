@@ -1243,6 +1243,19 @@ Elke speler kan inbreken, host en gast (#1401, ADR 0068): een woning op slot ope
 - **Wegvallen en later aansluiten.** De stand staat in de eigen save: geen dubbele keuze, niets te herstellen.
 - Tests: `scripts/startwoning_test.mjs`.
 
+## Woningen te koop of te huur (#1409, golf 9)
+
+- **Van wie is het.** Het aanbod is van niemand: het volgt uit de id, de grootte en de wijk van een gebouw (`woningaanbod.js`), dus host en gast zien hetzelfde bord zonder bericht. Een koop of huur is van de speler zelf: het veld `woningmarkt` in de eigen save (`woningmarkt.js`, #429). Geen hostrechten.
+- **Wat ziet een gast.** Hetzelfde aanbod en prijzen als de host, met zijn eigen geld en zijn eigen contracten. Een gast koopt of huurt voor zichzelf; niemand koopt voor een ander. Gesynthetiseerde woningen (`housing.js`) kopen via Bezit (`viaBezit`), zodat niets dubbel gekocht wordt.
+- **Voortgang en beloning.** Geen beloning. Een koop kost eenmalig het bedrag, een huur het dagbedrag. Kun je de huur niet betalen, dan vervalt het contract zonder boete of schuld (geen blijvend verlies).
+- **Wegvallen en later aansluiten.** Alles staat in de eigen save; geen dubbele koop, niets te herstellen. Een save zonder veld leest als een lege markt.
+- Bezit-scherm (golf 10): het bord staat als sectie onder Te koop (`bezitwoningen.js`, koppeling in `bezitui.js`); een knop rekent met het geld en de markt van de speler zelf en het aanbod komt opnieuw uit de rij, nooit uit de knop. Dezelfde regels voor host en gast.
+- Dagtik (golf 10): `bezitlive.dayTick` roept `woningHuurTik` aan, per speler en los van het bezit; de laatst betaalde speldag staat in de eigen save (`woningmarkt.dag`), dus wie later aansluit of een save laadt betaalt niet dubbel en niet langer dan 30 dagen terug.
+- Palen (golf 10): `woningMarkers` in `bezitwoningen.js` geeft alleen de woningen uit de eigen markt aan `planMarkers`; elke speler ziet de palen van zijn eigen woningen (medespelers zien jouw contracten niet, dus ook geen claim: huren is niet exclusief, het aanbod blijft voor iedereen).
+- Hoofdwoning als thuis (golf 10): `woonthuis.js` zet de hoofdwoning uit de eigen markt als thuis (kind pand) in `homebase.js`, per speler. De plek van het contract staat in de eigen save. Het fysieke thuis in `home.js` blijft de flat tot Homebase aanhangt; een gast heeft zijn eigen hoofdwoning, niemand beslist voor een ander waar die slaapt.
+- Verkopen en dagrapport (golf 10): een gekochte woning verkoop je voor 90% (`woningmarkt.verkoop`) en het geld gaat naar de eigen portemonnee; de betaalde huur staat in het eigen dagrapport (`huurInRapport`). Geen verlies buiten dat verschil, geen schuld, geen hostrecht.
+- Tests: `scripts/woningaanbod_test.mjs`, `scripts/woningmarkt_test.mjs`, `scripts/bezitwoningen_test.mjs`, `scripts/woonthuis_test.mjs`.
+
 ### Audit 13-12: Samen spelen en veiligheid (golf 3, p26)
 
 Een Samen-spelen-regel per aanpassing (volledige lijst met bestand, oplossing en test: [AUDIT-FIXES-13-12.md](AUDIT-FIXES-13-12.md)):

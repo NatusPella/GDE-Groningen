@@ -6472,6 +6472,50 @@
       ]
     },
     {
+      "id": "woningbord-tekoop",
+      "titel": "Land en bedrijf, Te koop met het woningbord eronder (#1409)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "tekoop"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ],
+      "beelden": 240
+    },
+    {
+      "id": "woningbord-huren",
+      "titel": "Woningbord: een woning huren en je hoofdwoning zien (#1409)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "tekoop"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ],
+      "beelden": 240,
+      "acties": [
+        {
+          "eval": "const b=[...document.querySelectorAll('[data-wb=\"huur\"]')][0]; if(b) b.click(); await new Promise(r=>setTimeout(r,300));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
       "id": "ui-startkeuze",
       "titel": "Startkeuze: Hoe wil je spelen?",
       "soort": "wereld",

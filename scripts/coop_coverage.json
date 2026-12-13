@@ -2300,6 +2300,35 @@
    "issue": "#1499"
   },
   {
+   "id": "woningmarkt",
+   "naam": "Woningen te koop of te huur (alle huizen en appartementen)",
+   "groep": "Wereld",
+   "modules": [
+    "woningaanbod",
+    "woningmarkt",
+    "woningbord",
+    "bezitwoningen",
+    "woonthuis"
+   ],
+   "eigenaar": "speler",
+   "gast": "Het aanbod volgt uit de id, de grootte en de wijk van een gebouw, dus host en gast zien hetzelfde bord zonder bericht. Een gast koopt of huurt voor zichzelf met zijn eigen geld; geen hostrechten.",
+   "beloning": "Geen beloning: een koop kost het bedrag eenmalig, een huur het dagbedrag. Het geld, de huur en de koop zijn per speler (#429).",
+   "wegval": "Alles staat in de eigen save (veld woningmarkt); wie wegvalt en later aansluit leest zijn eigen save. Kun je de huur niet betalen, dan vervalt het contract zonder boete of schuld.",
+   "test": [
+    "scripts/woningaanbod_test.mjs",
+    "scripts/woningmarkt_test.mjs",
+    "scripts/bezitwoningen_test.mjs",
+    "scripts/woonthuis_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Woningen te koop of te huur"
+   },
+   "status": "OK",
+   "prio": "-",
+   "issue": "#1409"
+  },
+  {
    "id": "startwoning",
    "naam": "Startwoning: welk appartement Tammo en Tessa huren",
    "groep": "Wereld",

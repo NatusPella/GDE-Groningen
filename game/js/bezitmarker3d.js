@@ -7,6 +7,8 @@ import { getScene } from './scene3d.js';
 import { getBezit, getIndexNow, parcelOffer } from './bezitlive.js';
 import { planMarkers, diffMarkers, applyDiff, needsReplan, bezitVersion, planOutlines, outlineSegments } from './bezitmarker.js';
 import { hoofdspeler } from './players.js';
+import { getMarkt } from './woningmarkt.js';
+import { woningMarkers, woningVersie } from './bezitwoningen.js';
 import { INK } from './mapstyle.js';
 
 const POST = new THREE.CylinderGeometry(0.07, 0.09, 3.0, 5);
@@ -82,11 +84,11 @@ export function updateBezitMarkers(w, dt) {
   const bezit = getBezit();
   const claims = (w.bezitClaims && w.bezitClaims()) || [];
   const ix = getIndexNow();
-  const version = bezitVersion(bezit, claims) + (ix && ix.parcels.hasShapes && ix.parcels.hasShapes() ? 7919 : 0);   // de omtrekken komen lui: bij het laden opnieuw plannen
+  const version = bezitVersion(bezit, claims, woningVersie(getMarkt())) + (ix && ix.parcels.hasShapes && ix.parcels.hasShapes() ? 7919 : 0);   // de omtrekken komen lui: bij het laden opnieuw plannen
   const now = { x: pl.x, y: pl.y };
   if (!needsReplan(S.last, now, version)) return;
   S.last = { ...now, version };
-  const next = planMarkers({ player: now, bezit, index: getIndexNow(), claims, labelOf: (id) => { const o = parcelOffer(id); return o ? { name: o.name, sub: 'Van jou' } : null; } });
+  const next = planMarkers({ player: now, bezit, index: getIndexNow(), claims, woningen: woningMarkers(getMarkt()), labelOf: (id) => { const o = parcelOffer(id); return o ? { name: o.name, sub: 'Van jou' } : null; } });
   const d = diffMarkers(S.sig, next);
   for (const k of d.remove) { drop(S.groups.get(k)); S.groups.delete(k); }
   for (const m of [...d.update, ...d.add]) { drop(S.groups.get(m.key)); const g = build(w, m); S.groups.set(m.key, g); sc.add(g); }

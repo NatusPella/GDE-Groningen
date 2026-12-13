@@ -5,7 +5,7 @@ import { euro } from './geldtekst.js';
 
 const fin = (x) => (Number.isFinite(x) ? Math.round(x) : 0);
 export const signed = (n) => (n < 0 ? '-' : '+') + euro(Math.abs(n));
-const PARTS = [['parcels', 'percelen'], ['business', 'bedrijven'], ['snack', 'snackwagen'], ['chains', 'ketens'], ['eventMoney', 'bijzonder']];
+const PARTS = [['parcels', 'percelen'], ['business', 'bedrijven'], ['snack', 'snackwagen'], ['chains', 'ketens'], ['eventMoney', 'bijzonder'], ['huur', 'huur']];
 
 // De regel voor het rapport of null als er niets te melden valt (geen verandering). moneyAfter: het geld na de dagtik (voor de waarschuwing bij een leeg budget).
 export function dayReportLine(rep, moneyAfter = null) {
