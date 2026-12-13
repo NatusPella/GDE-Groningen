@@ -5,6 +5,8 @@
 //
 // Samen spelen: per speler en per apparaat, ook voor een gast (zijn eigen opslag, zijn eigen scherm); nooit in de verhaalsave en nooit
 // over het net. Wat een winkelier of bewoner zegt hangt van de eigen teller en reputatie van wie er staat, niet van de host.
+import { devWarn } from './devwarn.js';
+
 export const BEKENDEN_VERSION = 1;
 export const KENNEN_VAST = 3;      // zoveel verschillende dagen: een vaste klant, een bekende
 export const KENNEN_GOED = 7;      // en dit: een goede bekende
@@ -83,7 +85,7 @@ export function saveBekenden(storage, key, state, playerId = 'lokaal') {
   try {
     if (!storage || !storage.setItem) return false;
     let j = { v: BEKENDEN_VERSION, perSpeler: {} };
-    try { const raw = storage.getItem ? storage.getItem(key) : null; if (raw) j = JSON.parse(raw) || j; } catch (e) { /* een kapotte opslag wordt overschreven */ }
+    try { const raw = storage.getItem ? storage.getItem(key) : null; if (raw) j = JSON.parse(raw) || j; } catch (e) { devWarn('bekenden', e); /* een kapotte opslag wordt overschreven */ }
     const per = { ...(j && typeof j.perSpeler === 'object' && j.perSpeler ? j.perSpeler : {}), [playerId]: readBekenden(state) };
     storage.setItem(key, JSON.stringify({ v: BEKENDEN_VERSION, perSpeler: per }));
     return true;

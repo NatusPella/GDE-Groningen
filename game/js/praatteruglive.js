@@ -131,7 +131,7 @@ export function updatePraatTerugGast(w, dt) {
   if (!pl || w.coopInVoertuig || pl.inVehicle) return;
   const view = { x: pl.x, y: pl.y, speed: Math.hypot(pl.vx || 0, pl.vy || 0), inVehicle: null };
   let rep = { greetMul: 1, stare: 0 }, worn = null;
-  try { rep = { greetMul: greetFactorNow(), stare: stareChanceNow() }; } catch (e) { /* zonder reputatie: gewoon groeten */ }
+  try { rep = { greetMul: greetFactorNow(), stare: stareChanceNow() }; } catch (e) { devWarn('praatteruglive', e); /* zonder reputatie: gewoon groeten */ }
   try { worn = effectiveWorn(pl.character); rep.stare = Math.max(rep.stare, outfitStare(worn, dayState(w).hour, pl.character)); } catch (e) { devWarn('g2gastoutfit', e); }
   for (const v of guestPeds(w)) {
     const probe = asProbe(v, now);
