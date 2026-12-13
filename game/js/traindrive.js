@@ -11,7 +11,7 @@ import { isShopOpen } from './shopui.js';
 import { isInWater } from './util.js';
 import { stationPrompt } from './stationtravel.js';
 import { updateMachinist, endService, doorsAreOpen, deadmanHit, bewakingHit, dienstLimiet, serviceRunning, getService } from './machinist.js';
-import { newCab, stepCab, stepBewaking, cabCtl } from './treincabine.js';
+import { newCab, stepCab, stepBewaking, stepRemopbouw, cabCtl } from './treincabine.js';
 import { trainLayout, hasInterior, carPoint, walkMove, driverEye, cabDoorSpot, inCabZone, doorNear, WALK_SPEED } from './treinlayout.js';
 import { uitslagUitPunten } from './simdienst.js';
 import { currentStation } from './stationlife.js';
@@ -347,6 +347,7 @@ export function updateTrainDriving(dt, world) {
     const waakWandelen = !!world.coopTreinWaak; // K van de conducteur, ook als de machinist rondloopt (#492)
     world.coopTreinWaak = false;
     stepCab(cab, dt, { ack: waakWandelen, doorsOpen: doorsAreOpen(world) }, 0);
+    stepRemopbouw(cab, dt);
     Object.assign(t.ctl, cabCtl(cab, false));
     t.ctl.throttle = t.ctl.power > 0;
     t.ctl.brake = t.ctl.brakeF > 0;
@@ -380,6 +381,7 @@ export function updateTrainDriving(dt, world) {
     else if (e.kind === 'waak-vraag') world.addMessage('Waakzaamheid: druk {K}', 3);
     else if (e.kind === 'waak-rem') { world.addMessage('Waakzaamheidsrem: de trein remt vanzelf', 3.5); deadmanHit(world); }
   }
+  stepRemopbouw(cab, dt); // #1632 (G8): de rem bouwt op
   Object.assign(t.ctl, cabCtl(cab, input.isDown(' ')));
   t.ctl.throttle = t.ctl.power > 0;
   t.ctl.brake = t.ctl.brakeF > 0;

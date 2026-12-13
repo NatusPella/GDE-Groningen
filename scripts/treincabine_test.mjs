@@ -172,5 +172,21 @@ const frame = (svc, c, v, time, extra = {}) => R.stepService(svc, dt, { c, v, ti
   ok(unsafe.result.score === good.result.score, 'dezelfde rit geeft dezelfde score');
 }
 
+// #1632 (G8): de remkracht bouwt op en laat sneller los; de bewakingsrem staat meteen vol
+{
+  const cab = C.newCab(); cab.lever = -3;
+  C.stepRemopbouw(cab, 0.5);
+  ok(C.cabCtl(cab, false).brakeF > 0 && C.cabCtl(cab, false).brakeF < 0.5, 'na een halve seconde staat de rem niet vol: ' + C.cabCtl(cab, false).brakeF);
+  for (let i = 0; i < 40; i++) C.stepRemopbouw(cab, 0.05);
+  ok(C.cabCtl(cab, false).brakeF === 1, 'na twee seconden staat de rem vol');
+  cab.lever = 0; C.stepRemopbouw(cab, 0.25);
+  ok(Math.abs(C.cabCtl(cab, false).brakeF - 0.5) < 1e-9, 'loslaten gaat sneller dan opbouwen');
+  const b = C.newCab(); b.lever = -1; C.stepRemopbouw(b, 5);
+  ok(Math.abs(C.cabCtl(b, false).brakeF - 1 / 3) < 1e-9, 'nooit meer dan de hendel vraagt');
+  const w = C.newCab(); w.lever = 0; w.bewRem = true; C.stepRemopbouw(w, 0.01);
+  ok(C.cabCtl(w, false).brakeF === 1, 'de bewakingsrem staat meteen vol');
+  ok(C.cabCtl(C.newCab(), true).emergency, 'de noodrem blijft direct');
+}
+
 console.log(`${n - fails}/${n} treincabine ok`);
 process.exit(fails ? 1 : 0);

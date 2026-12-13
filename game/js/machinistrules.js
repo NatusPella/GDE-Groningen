@@ -3,7 +3,7 @@
 // timetable, the speed boards, the platform stop and the score. No THREE, no
 // DOM, so scripts/machinist_test.mjs can drive it headless.
 import { medalFrom, clamp } from './minigamekit.js';
-import { seinBeeld, seinRood } from './blokseinen.js';
+import { seinKleur, seinRood } from './blokseinen.js';
 import { roostertijdOp } from './dienstregeling.js';
 import { scaleTarget } from './difficulty.js'; // #800: medailles en vensters per stand
 
@@ -383,7 +383,7 @@ function stepStoringen(svc, s, ev) {
 // sein-storing en het voorbijrijden is dezelfde veiligheidsfout; is het vak vrij, dan springt
 // het sein op groen. s = { nose, time, treinen }.
 function stepBlokseinen(svc, s, ev) {
-  const beeld = seinBeeld({ vakken: svc.blokken, punten: svc.blokPunten, treinen: s.treinen || [], c: s.nose, dir: svc.dir });
+  const beeld = seinKleur({ vakken: svc.blokken, punten: svc.blokPunten, treinen: s.treinen || [], c: s.nose, dir: svc.dir });
   const vorig = svc.blokLaatst;
   // een rood sein dat je voorbij reed: dezelfde fout als bij de gescripte storing. Per sein
   // hooguit één keer, en het beeld op het moment van passeren telt (niet dat van de vorige frame).
@@ -394,10 +394,11 @@ function stepBlokseinen(svc, s, ev) {
       addFault(svc, 'sein-genegeerd', SEIN_PEN, s.time, ev, 'Sein op rood genegeerd');
     }
   }
-  svc.blokLaatst = beeld.sein == null ? null : { sein: beeld.sein, rood: beeld.rood };
+  svc.blokLaatst = beeld.sein == null ? null : { sein: beeld.sein, rood: beeld.rood, geel: beeld.kleur === 'geel' }; // #1632 (G5): geel = het sein daarna is rood
   if (beeld.sein == null) return { limit: Infinity, sein: null };
   if (!beeld.rood) {
     if (vorig && vorig.rood && vorig.sein === beeld.sein) ev.push({ kind: 'sein-groen' });
+    if (beeld.kleur === 'geel') return { limit: Infinity, sein: `Geel sein, over ${Math.max(0, Math.round(beeld.afstand))} m: het volgende sein staat op rood, rem af` };
     return { limit: Infinity, sein: null };
   }
   if (!vorig || !vorig.rood || vorig.sein !== beeld.sein) ev.push({ kind: 'sein-rood' });
@@ -464,7 +465,7 @@ export function boardView(svc, s) {
     dueIn: Math.round(st.due - s.time), depIn: open && svc.served ? Math.max(0, Math.round(svc.served.dep - s.time)) : null,
     storing: svc.sein, faults: svc.faults.length, vmaxKmh: kmh(svc.vmax), stopIndex: svc.i, stopCount: svc.plan.length,
     // het bloksein (#492): rood of groen, voor het bord van de machinist
-    bloksein: svc.blokLaatst ? (svc.blokLaatst.rood ? 'rood' : 'groen') : null,
+    bloksein: svc.blokLaatst ? (svc.blokLaatst.rood ? 'rood' : svc.blokLaatst.geel ? 'geel' : 'groen') : null,
     // de reizigers (#492): wie er nu meerijdt en wat er op de vorige halte in- en uitstapte
     reizigers: svc.reizigers || 0, kaart: svc.kaart || 0,
     lastStop: served ? { name: served.name, alight: served.alight, board: served.board } : null,

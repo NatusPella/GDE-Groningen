@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Trein, seinen: een geel sein (het volgende sein staat op rood: rem af, ook op het cabinebord), de rem bouwt op in anderhalve seconde en laat in een halve los (de bewakings- en noodrem staan meteen vol), en de plekken voor seinpalen en stopmarkers naast het spoor zijn berekend (#1632). Samen spelen: het seinbeeld volgt uit de treinen in de snapshot, dus voor iedereen gelijk; de machinist heeft zijn eigen cabine. Seinpalen en stopmarker zijn nog niet getekend.
 - Prestatie, geheugen: het naamlabel van de gastheer bij een gast lekte zijn canvaskaart bij elke wissel van metgezel; materiaalkaarten die een mesh zelf bezit gaan nu mee bij het opruimen (#1593). Samen spelen: lokaal bij de gast.
 - Prestatie, Samen spelen: de snapshot wordt voor alle gasten één keer gecodeerd (elke gast krijgt zijn eigen kop), een vol datakanaal laat snapshots vervallen in plaats van op te stapelen, en de Meedoen-kaart en de scène van de gastheer maken geen JSON-tekst meer per beeld (#1592). Voor iedereen gelijk: de gasten krijgen dezelfde bytes als voorheen, de host heeft geen extra rechten.
 - Prestatie, huisdieren en verkeer: de dierenhoek-opslag wordt maar opnieuw ontleed als hij veranderd is, het wegwerken van dubbele voertuigen werkt met een raster in plaats van elk paar en draait alleen als de lijst groeit (#1591). Samen spelen: lokaal bij wie het spel opende, de gast merkt er niets van.

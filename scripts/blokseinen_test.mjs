@@ -4,7 +4,7 @@
 //   node scripts/blokseinen_test.mjs
 import assert from 'node:assert/strict';
 import {
-  SEIN_OP_ETAPPE, SEIN_MARGE, SEIN_HALF_W, blokgrenzen, baanvakken, vakPunten, wagenOpPunt, vakBezet, seinBeeld,
+  SEIN_OP_ETAPPE, SEIN_MARGE, SEIN_HALF_W, blokgrenzen, baanvakken, vakPunten, wagenOpPunt, vakBezet, seinBeeld, seinKleur, seinPalen, stopMarkers, SEIN_OPZIJ,
 } from '../game/js/blokseinen.js';
 
 let n = 0, fails = 0;
@@ -113,6 +113,34 @@ const trein = (...cars) => ({ cars });
   // en de neus kan al in het volgende vak staan: dan telt het sein daarna
   const voorbij = seinBeeld({ vakken, punten, treinen: [], c: 1505, halfLen: 40, dir: 1 });
   ok(voorbij.sein === 2250, `met de neus in het volgende vak is het sein daarna aan de beurt: ${voorbij.sein}`);
+}
+
+// --- 6. #1632 (G5): geel sein: groen voor jou, maar het sein daarna staat op rood
+{
+  const c = 1200, a = { vakken, punten, c, halfLen: 15 };
+  ok(seinKleur({ ...a, treinen: [], dir: 1 }).kleur === 'groen', 'een vrije lijn: groen');
+  ok(seinKleur({ ...a, treinen: [trein(wagen(2600, 20))], dir: 1 }).kleur === 'geel', 'een trein twee vakken verder: geel');
+  const g = seinKleur({ ...a, treinen: [trein(wagen(2600, 20))], dir: 1 });
+  ok(!g.rood && g.volgendeBezetter, 'geel is niet rood en kent de bezetter erachter');
+  ok(seinKleur({ ...a, treinen: [trein(wagen(1700, 20))], dir: 1 }).kleur === 'rood', 'een trein in het vak achter het sein: rood (geen geel)');
+  ok(seinKleur({ ...a, treinen: [trein(wagen(2600, 20, 6))], dir: 1 }).kleur === 'groen', 'een trein op een ander spoor: groen');
+  ok(seinKleur({ ...a, treinen: [trein(wagen(2600, 20))], dir: -1 }).kleur === 'groen', 'de andere kant op telt een trein die achter je rijdt niet');
+  ok(seinKleur({ vakken, punten, c: 3500, halfLen: 15, treinen: [trein(wagen(1800, 20))], dir: -1 }).kleur === 'geel', 'terug: een trein een vak voorbij het volgende sein geeft geel');
+  ok(seinKleur({ vakken, punten, c: 6000, halfLen: 0, treinen: [], dir: 1 }).kleur === null, 'voorbij het laatste sein: geen kleur');
+}
+
+// --- 7. #1632 (G4, G6): seinpalen en stopmarkers staan naast het spoor, aan de kant van de rijrichting
+{
+  const palen = seinPalen(vakken, recht);
+  ok(palen.length === vakken.length * 2, 'elk vak heeft een paal voor elke rijrichting');
+  const omhoog = palen.find((p) => p.dir === 1 && p.vak === vakken[1]);
+  ok(bijna(omhoog.at, vakken[1].van) && bijna(omhoog.x, vakken[1].van), 'een paal omhoog staat bij het begin van het vak');
+  ok(bijna(Math.abs(omhoog.y), SEIN_OPZIJ), 'de paal staat naast het spoor');
+  const terug = palen.find((p) => p.dir === -1 && p.vak === vakken[1]);
+  ok(bijna(terug.at, vakken[1].tot) && Math.sign(terug.y) === -Math.sign(omhoog.y), 'een paal terug staat aan de overkant (rechts van zijn eigen rijrichting)');
+  const m = stopMarkers(stops, recht);
+  ok(m.length === stops.length * 2 && m.filter((x) => x.name === 'B').every((x) => bijna(x.x, 3000)), 'bij elke halte een marker per rijrichting, op de plek van de neus');
+  ok(stopMarkers([null, { name: 'x' }], recht).length === 0, 'een halte zonder plek krijgt geen marker');
 }
 
 console.log(fails ? `${fails} failure(s) van ${n}` : `blokseinen: ${n} checks ok`);
