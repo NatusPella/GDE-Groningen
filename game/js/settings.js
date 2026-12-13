@@ -16,7 +16,7 @@ import { deckDefaults, isSteamDeck } from './deck.js';
 import { cleanRemembered } from './radiovehicle.js';
 import { VOLUME_KEYS, normalizeVolumes, volumeValue } from './sfx/volume.js';
 import { DRUNK_FX_CHOICES, RUMBLE_STRENGTH_RANGE } from './settingsrules.js';
-import { DENSITIES, legacyDensity } from './qualityladder.js';
+import { DENSITIES, legacyDensity, levelSettings } from './qualityladder.js';
 
 // Player settings, persisted per browser. Modules read getSettings() and
 // subscribe with onSettingsChange() to apply changes live.
@@ -355,8 +355,12 @@ function load() {
 
 // ?preset=quality:laag,drawDistance:kort (desktop --preset=...): settings for
 // this run only, for perf runs on a throwaway profile
+// 13-12: een kale naam (?preset=laag, --preset=steamdeck) is die hele stand of dat apparaatprofiel van de ladder (qualityladder.js);
+// tot nu toe deed zo'n naam niets en draaiden de zwakke-hardware-runs van scripts/perf/zwak.mjs ongemerkt op de standaard.
 function urlOverrides(out) {
   if (!FLAGS.preset) return out;
+  const whole = levelSettings(FLAGS.preset);
+  if (whole) return Object.assign(out, whole);
   for (const pair of FLAGS.preset.split(',')) {
     const [k, v] = pair.split(':');
     if (!hasKey(DEFAULTS, k) || v === undefined) continue;

@@ -1150,6 +1150,8 @@ results.routes.r46 = await safe('r46', async () => {
         row.trisPerFrame = Math.round((tris - tr0) / Math.max(1, res.frames)); row.textures = r.info.memory.textures; row.geometries = r.info.memory.geometries; row.programs = r.info.programs.length;
         row.vehicles = w.vehicles.length; row.peds = w.pedestrians.length; row.simLevel = window.__simLoad ? window.__simLoad.level() : null; row.dyn = window.__gfxDyn || null;
         row.low1Fps = worst > 0 ? +(1000 / worst).toFixed(1) : null; row.heapMB = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null;
+        // texMB: an estimate, the unique textures on the materials of the scene as RGBA8 (mipmaps a third extra); render targets and the shadow map are not in it
+        { const seen = new Set(); let bytes = 0; sc.scene.traverse((o) => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const m of ms) for (const k in m) { const t = m[k]; if (t && t.isTexture && !seen.has(t)) { seen.add(t); const im = t.image; if (im && im.width) bytes += im.width * im.height * 4 * (t.generateMipmaps ? 4 / 3 : 1); } } }); row.texMB = +(bytes / 1048576).toFixed(1); row.texUnique = seen.size; }
         const cv = r.domElement; row.pixels = [cv.width, cv.height]; const d = sc.dists ? sc.dists() : null; row.viewDist = d ? [Math.round(d.DRAW_DIST), Math.round(d.viewDist || 0)] : null; }
       out.push(row);
     }
