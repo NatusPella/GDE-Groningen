@@ -146,7 +146,10 @@ t('te lang weg (over het hervatvenster): de plek komt vrij en een nieuwe gast ne
   assert.deepEqual(s.hw.coopRoster.map((r) => r.slot), [0, 2], 'plek 1 is vrij');
   const nieuw = s.voegToe(); s.step(5);
   assert.equal(nieuw.gw.coopNet.session.slot, 1, 'de nieuwe gast krijgt de vrije plek (Tessa)');
-  assert.equal(nieuw.gw.player.character, 'anita');
+  // G48 (besluit eigenaar 11-12): de host speelt hier Tessa (zijn figuur) en de vertrokken gast gaf Tammo vrij: de nieuwe krijgt Tammo
+  assert.equal(nieuw.gw.player.character, 'tammo');
+  const figs = s.hw.coopRoster.map((r) => r.avatar && r.avatar.fig).filter((f) => f === 'tammo' || f === 'anita');
+  assert.equal(new Set(figs).size, figs.length, 'nooit twee keer dezelfde in beeld');
   assert.equal(s.gs[1].gw.coopNet.session.status, 'ok');
   assert.equal(s.hw.coopRoster.length, 3);
 });

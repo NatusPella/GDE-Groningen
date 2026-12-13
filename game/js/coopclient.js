@@ -13,6 +13,7 @@ import { stepRemoteSwim } from './swimcam.js';
 import { knoppen, wapenNaam, leesAanval, avatarVan } from './coopspeler.js';
 import { applySitRecord } from './sitspots.js'; // wie op een bankje of stoel zit (#1400)
 import { eigenVerhaalrol, andereVerhaalrol } from './cooproles.js';
+import { figureOf, figureKey, bodyCharacter, companionHidden, OWN_FIGURE } from './multiplayerfigure.js';
 
 // 'host' = plek 0, 'client' = plek 1 (zoals voor er meer spelers waren), een getal is de plek zelf
 export const mySlotOf = (me) => (me === 'host' ? 0 : me === 'client' ? 1 : me | 0);
@@ -54,8 +55,51 @@ export function gastheerAvatar(world) {
 // De sleutel waarop scene3d.js het model van world.companion opnieuw bouwt: de verhaalrol, of de avatar van de gastheer.
 export function metgezelSleutel(world) {
   const av = gastheerAvatar(world);
-  if (av) return `avatar:${av.char}:${av.naam}:${av.kleur}:${av.outfit || ''}`;
+  if (av) return figureKey(av); // G48: koos de gastheer Tammo of Tessa, dan is het dat model (met naamlabel)
   return world && world.companion ? world.companion.character || null : null;
+}
+
+// ---- G48: elke speler kiest zijn eigen figuur (multiplayerfigure.js)
+// Een echte sessie (geen sessie van één, coopsolo.js): alleen dan geldt de figuur uit de spelerslijst.
+const inSessie = (world) => !!(world && world.coopNet && !world.coopSolo && !world.coopNet.solo && (world.coopRole === 'host' || world.coopRole === 'client'));
+// De eigen plek: 0 bij wie het spel opende, de plek uit het welkom bij een gast.
+export function ownSlot(world) {
+  if (!world || world.coopRole !== 'client') return 0;
+  const s = world.coopNet && world.coopNet.session;
+  return s && Number.isInteger(s.slot) ? s.slot : null;
+}
+const eigenRij = (world) => { const slot = ownSlot(world); return slot == null ? null : (world.coopRoster || []).find((x) => x && x.slot === slot) || null; };
+// De eigen figuur in deze sessie, of null buiten een sessie.
+export function ownFigure(world) {
+  if (!inSessie(world)) return null;
+  const r = eigenRij(world);
+  return r ? figureOf(r) : null;
+}
+// Met de eigen figuur tekent scene3d.js je lichaam als je online-avatar (zoals de anderen je zien); anders null (Tammo of Tessa).
+export function ownAvatarDraw(world) {
+  if (ownFigure(world) !== OWN_FIGURE) return null;
+  return avatarVan(eigenRij(world), ownSlot(world));
+}
+// Is de computermetgezel (de andere verhaalrol op het scherm van wie het spel opende) de figuur van een medespeler? Dan niet tekenen.
+export function companionTaken(world) {
+  if (!inSessie(world) || world.coopRole === 'client' || !world.companion) return false;
+  return companionHidden(world.coopRoster || [], 0, world.companion.character);
+}
+// Zet het eigen lichaam op de figuur uit de lijst. Tammo of Tessa: het lichaam is die rol en de computermetgezel de ander
+// (alleen bij wie het spel opende: op een gast is world.companion de gastheer). De eigen figuur houdt de verhaalrol van de save.
+// Geeft de nieuwe figuur als die veranderde, anders null.
+export function applyOwnFigure(world) {
+  if (!inSessie(world)) return null;
+  const r = eigenRij(world), ik = hoofdspeler(world);
+  if (!r || !ik) return null;
+  const fig = figureOf(r), was = ik.coopFig || null;
+  ik.coopFig = fig;
+  const rol = bodyCharacter(fig, ik.character);
+  if (ik.character !== rol) {
+    ik.character = rol;
+    if (world.coopRole !== 'client' && world.companion) world.companion.character = andereVerhaalrol(rol);
+  }
+  return was === fig ? null : fig;
 }
 
 // Zet de lichamen op hun eigen verhaalrol (#455): de rol hoort bij de speler, niet
