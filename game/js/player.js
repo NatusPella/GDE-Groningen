@@ -1202,8 +1202,8 @@ export class Player {
     let throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
     const brake = held || input.isDown(' ');
     // snelheid vasthouden (0): een zachte gas houdt de snelheid, meer gas of de rem laat los (snelheidhouden.js); alleen een rijdend voertuig op de grond
-    if ((v.hold || (input.wasPressed && input.wasPressed('0'))) && map && !v.isBoat && (v._limitT = (v._limitT || 0) - dt) <= 0) { v._limitT = 0.25; const rw = roadUnderForHold(map, v); v.limitMs = rw && rw.speed > 0 && !v.farm ? rw.speed : 0; } // de limiet van de weg: de begrenzer van het vasthouden (speedlimit.js)
-    if (input.wasPressed && input.wasPressed('0') && !v.isBoat && !v.disabled) { const t = toggleHold(v, v.limitMs || 0); if (t && world) world.addMessage(t, 2, { kind: 'tip', key: 'snelheidhouden' }); }
+    if ((v.hold || (input.wasPressed && input.wasPressed('-'))) && map && !v.isBoat && (v._limitT = (v._limitT || 0) - dt) <= 0) { v._limitT = 0.25; const rw = roadUnderForHold(map, v); v.limitMs = rw && rw.speed > 0 && !v.farm ? rw.speed : 0; } // de limiet van de weg: de begrenzer van het vasthouden (speedlimit.js)
+    if (input.wasPressed && input.wasPressed('-') && !v.isBoat && !v.disabled) { const t = toggleHold(v, v.limitMs || 0); if (t && world) world.addMessage(t, 2, { kind: 'tip', key: 'snelheidhouden' }); }
     if (v.hold) {
       limitHold(v, v.limitMs || 0);
       const h = holdThrottle(v, throttle, { brake });

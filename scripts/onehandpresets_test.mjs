@@ -25,3 +25,8 @@ const eigen = applyOneHandPreset({ m: 'b' }, 'rechts');
 assert.equal(physicalKey(eigen, 'm'), 'b');
 assert.deepEqual(applyOneHandPreset({ x: 'z' }, 'bestaatniet'), { x: 'z' }.x ? applyOneHandPreset({ x: 'z' }, 'bestaatniet') : {});
 console.log('onehandpresets_test OK');
+import fs from 'node:fs';
+const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
+assert.match(pm, /binds-preset-\$\{n\}/, 'de knoppen staan in Besturing');
+assert.match(pm, /applyOneHandPreset\(getSettings\(\)\.keyBinds/, 'de knop past de voorinstelling toe');
+console.log('onehandpresets_test pausemenu OK');
