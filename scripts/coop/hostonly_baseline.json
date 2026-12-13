@@ -192,12 +192,12 @@
   },
   "coopspelers.js": {
    "rol": 1,
-   "zin": 1,
+   "zin": 0,
    "host": 0
   },
   "coopspelersui.js": {
    "rol": 0,
-   "zin": 1,
+   "zin": 0,
    "host": 3
   },
   "coopstatus.js": {
@@ -450,11 +450,6 @@
    "zin": 1,
    "host": 0
   },
-  "samenspelers.js": {
-   "rol": 0,
-   "zin": 1,
-   "host": 0
-  },
   "savegame.js": {
    "rol": 6,
    "zin": 0,
@@ -509,11 +504,6 @@
    "rol": 1,
    "zin": 0,
    "host": 0
-  },
-  "storymultiplayer.js": {
-   "rol": 0,
-   "zin": 0,
-   "host": 1
   },
   "streekuitdaginglive.js": {
    "rol": 2,

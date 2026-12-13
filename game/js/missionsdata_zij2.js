@@ -8,7 +8,7 @@
 // Samen spelen: elke zijmissie is van de wereld, dus van wie het spel opende. Een gast ziet het doel van de gastheer op de kaart en doet
 // mee door erbij te zijn (goto en hold tellen als 'werkt', de keuze is een groepsstem, de timingtoets van een gast gaat naar de gastheer, coopstatus.js).
 // De beloning gaat via succeed() door world.coopDeel naar iedereen die meedeed (per speler, in de eigen save); valt iemand weg of sluit hij later aan,
-// dan verandert dat niets aan wat een speler al kreeg. Geen eigen voertuig, rekwisiet of scherm dat alleen de gastheer heeft.
+// dan verandert dat niets aan wat een speler al kreeg. Geen eigen voertuig, rekwisiet of scherm dat bij één speler hoort.
 import { wgsToWorld } from './rdnew.js';
 
 // De defs die missions.js achter de eerste drie zijmissies toevoegt, in deze volgorde (missionicons.js volgt hem).

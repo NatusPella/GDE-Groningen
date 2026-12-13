@@ -116,7 +116,7 @@ blijft als keeper en vriendin van Tessa in akte 4 (besluit coördinator 23-11).
    (`game/js/storytext.js:53`).
 7. **Eén functie per missie** met een oorzaak-gevolg-beat, anders wordt het een
    zijmissie of reisbeat (`docs/verhaal/nieuw/00-OVERZICHT.md:142`).
-8. **Samen spelen en film**: elke scène met een scènebeschrijving (`playScript`) gaat als data naar de gasten en speelt een gast lokaal na; alle andere momenten (`playCinematic`: wijkflyover, landmerk, crash, wanted5, missie-intro's, intocht, thuiskomst, dood, aftiteling) zijn **host-only** en hebben minstens één regel voor de gastkaart (#712, `COOP-GAST.md`). Eén regel per missie of scène — doet een gast mee (J of N), wat
+8. **Samen spelen en film**: elke scène met een scènebeschrijving (`playScript`) gaat als data naar de gasten en speelt een gast lokaal na; alle andere momenten (`playCinematic`: wijkflyover, landmerk, crash, wanted5, missie-intro's, intocht, thuiskomst, dood, aftiteling) spelen **per speler, lokaal** (niets alleen de host, ADR 0069) en hebben minstens één regel voor de gastkaart (#712, `COOP-GAST.md`). Eén regel per missie of scène — doet een gast mee (J of N), wat
    ziet hij (snapshot of EXTRA-bericht), wie krijgt de beloning en de eigen voortgang
    (#429), wat gebeurt er bij wegvallen of later aansluiten, en welke test het dekt.
    Een gast krijgt geen gesprekken met personages en geen verhaalstap van een ander
