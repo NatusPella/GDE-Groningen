@@ -5,9 +5,15 @@ import { hoofdspeler } from './players.js';
 import { playerBusy } from './busy.js';
 import { canEnterVehicle } from './vehicle/enter.js';
 import { volgendVoertuig, COMBO_TEKST } from './padcombo.js';
+import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achter het stuur (F3b)
 
 export function wisselVoertuig(world, map) {
-  if (!world || world.coopRole === 'client') return false; // een gast stapt via de haken van de host (coopbestuur.js): daar blijft Y gewoon uitstappen
+  if (!world) return false;
+  if (world.coopRole === 'client') { // een gast stapt via de haken van de host: de host wisselt hem (coopbestuur.js bestuurWissel); zit hij niet achter het stuur, dan blijft Y gewoon Y
+    const n = world.coopNet;
+    if (!gastStuurVoertuig(world) || !n || !n.joined || !n.session) return false;
+    return !!n.session.sendEvent({ k: 'wissel' });
+  }
   const p = hoofdspeler(world);
   const v = p && p.inVehicle;
   if (!v || typeof p.exitVehicle !== 'function' || typeof p.enterVehicle !== 'function') return false;

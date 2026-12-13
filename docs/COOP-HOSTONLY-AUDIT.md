@@ -16,7 +16,7 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 | Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401) | #1561 |
 | Gesprekken | praten met voorbijgangers en personages (regel `gesprekken` = nee) | #1562 |
 | Reizen en toestellen | de E bij een halte (`fasttravel.js`), kaartteleport (`mapview.js`), vluchtdienst, vaardienst, vliegschool, hogelandrit | #1563 |
-| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen (host-only); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
+| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen: opgelost in golf11 (`GAST_ACTIVITEITEN`, `hostonly_gelijk_test.mjs`); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
 | Kermis, drift, waterski, hogelandrit | botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende (onderdeel van #1564, #1559) | #1581 |
 | Racers (De Fjord) | een eigen voertuig per speler | #1582 |
 | Fierljeppen en koe-uitdaging | opgelost (golf2 p22b): de hub draait per speler (`gastTick`), zie COOP-GAST.md | #1583 |
@@ -39,13 +39,9 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 
 | Register | Onderdeel | Stand |
 |---|---|---|
-| activiteit | evenementen | deels (host-only) |
-| activiteit | geheimen | deels (host-only) |
 | activiteit | safehuis | deels (lokaal) |
-| activiteit | snackketen | deels (host-only) |
 | activiteit | thuis | deels (lokaal) |
 | activiteit | vaardienst | deels (lokaal) |
-| activiteit | wandeling | deels (host-only) |
 | minigame | duif | deels |
 | minigame | pg_foodtruck | deels |
 | missie | boat | deels |
@@ -60,6 +56,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | voertuig | ballon | deels |
 | voertuig | trein | deels |
 
-Code: 118 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (177 rolcontroles, 35 zinnen, 55 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 118 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (177 rolcontroles, 35 zinnen, 51 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->

@@ -1,12 +1,8 @@
 {
  "registers": {
-  "activiteit/evenementen": "deels (host-only)",
-  "activiteit/geheimen": "deels (host-only)",
   "activiteit/safehuis": "deels (lokaal)",
-  "activiteit/snackketen": "deels (host-only)",
   "activiteit/thuis": "deels (lokaal)",
   "activiteit/vaardienst": "deels (lokaal)",
-  "activiteit/wandeling": "deels (host-only)",
   "minigame/duif": "deels",
   "minigame/pg_foodtruck": "deels",
   "missie/boat": "deels",
@@ -200,7 +196,7 @@
   "coopstatus.js": {
    "rol": 0,
    "zin": 1,
-   "host": 7
+   "host": 3
   },
   "coopzwem.js": {
    "rol": 0,

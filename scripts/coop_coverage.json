@@ -457,6 +457,7 @@
     "scripts/coop/duelgast_test.mjs",
     "scripts/coop/duelgast_hub_test.mjs",
     "scripts/coopstatus_test.mjs",
+    "scripts/coop/hostonly_gelijk_test.mjs",
     "scripts/simhud_layout_test.mjs",
     "scripts/missiefeedback_test.mjs",
     "scripts/standtabel_test.mjs",
@@ -985,6 +986,8 @@
     "vehicle*",
     "bikefeel",
     "coopbestuur",
+    "padcombo",
+    "voertuigwissel",
     "coopboot",
     "coopzitten3d",
     "multiplayermeerijcam",
@@ -1011,7 +1014,7 @@
     "multiplayerballon"
    ],
    "eigenaar": "wereld",
-   "gast": "E bij een vrij voertuig: je stapt in als bestuurder of bijrijder; Y geeft het stuur; schade en politie zijn van de bestuurder. De luchtroute-HUD (airguide, airguidecard) en de vaarlijn zijn lokaal per speler: elke speler ziet zijn eigen route, er gaat niets over het net. De radiozender in een gedeeld voertuig kiest de bestuurder (radiogroup.js).",
+   "gast": "E bij een vrij voertuig: je stapt in als bestuurder of bijrijder; Y geeft het stuur; schade en politie zijn van de bestuurder. LT + Y wisselt een rijdende gast naar zijn andere meegenomen voertuig (bericht wissel, de gastheer rekent: coopbestuur.js bestuurWissel). De luchtroute-HUD (airguide, airguidecard) en de vaarlijn zijn lokaal per speler: elke speler ziet zijn eigen route, er gaat niets over het net. De radiozender in een gedeeld voertuig kiest de bestuurder (radiogroup.js).",
    "beloning": "Geen.",
    "wegval": "De bestuurder valt weg: het voertuig wordt vrij of de bijrijder krijgt het stuur; niets blijft hangen.",
    "test": [

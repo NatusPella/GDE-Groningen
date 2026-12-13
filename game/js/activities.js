@@ -633,7 +633,7 @@ export function updateActivityGame(dt, w) {
 export function tickActivitiesGast(dt, w) {
   for (const a of DIENST_API.values()) if (a.gastTick) { try { a.gastTick(w, dt); } catch (e) { console.error('dienst', e); } }
   for (const a of LIST) {
-    if (!a.gastTick && !(GAST_ACTIVITEITEN.has(a.id) && (a.active() || !w.coopInVoertuig || (a.id === 'hengelen' && w.coopBoot)))) continue; // hengelen, pannenkoek, beiaard: ook bij een gast (#429)
+    if (!a.gastTick && !(GAST_ACTIVITEITEN.has(a.id) && (a.active() || a.tickAlways || !w.coopInVoertuig || (a.id === 'hengelen' && w.coopBoot)))) continue; // hengelen, pannenkoek, beiaard: ook bij een gast (#429)
     try { a.tick(dt, w); } catch (e) { console.error('activity', a.id, e); }
   }
 }

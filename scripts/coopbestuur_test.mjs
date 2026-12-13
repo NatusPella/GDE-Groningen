@@ -463,6 +463,26 @@ t('een gast pakt een rekfiets: de haak krijgt zijn plek voor de buurfiets, en ee
   assert.ok(meldingen.some(([s, m]) => s === 1 && /staat vast/.test(m)), 'de gast hoort waarom er niets gebeurt: ' + JSON.stringify(meldingen));
 });
 
+t('golf11 (besluit 14): LT + Y van een gast wisselt hem naar zijn eigen andere voertuig; een ander voertuig of een bezet voertuig niet', () => {
+  B.zetBestuurHaken(haken()); ingevoerd = []; meldingen.length = 0;
+  const w = mkWorld(); const a = auto(5, 2, 1, { coopBezit: { slot: 1, id: 'a', recht: 'ik' } });
+  const b = auto(6, 10, 1, { coopBezit: { slot: 1, id: 'b', recht: 'ik' } });
+  const vreemd = auto(7, 4, 1, { coopBezit: { slot: 2, id: 'c', recht: 'ik' } }), hostAuto = auto(8, 5, 1, { playerOwned: true });
+  w.vehicles = [a, b, vreemd, hostAuto];
+  assert.equal(B.bestuurWissel(w, 1).gedaan, false, 'te voet: niets te wisselen');
+  B.bestuurGebruik(w, 1); assert.equal(w.coopFigures[1].inVeh, a, 'hij zit in zijn eerste auto');
+  const r = B.bestuurWissel(w, 1);
+  assert.equal(r.gedaan, true); assert.equal(r.voertuig, b, 'zijn andere auto, niet die van een medespeler of de host');
+  assert.equal(a.driver, null); assert.equal(a.coopBestuurder, null); assert.equal(b.coopBestuurder, 1); assert.equal(w.coopFigures[1].inVeh, b);
+  assert.equal(B.bestuurWissel(w, 1).voertuig, a, 'nog een keer: terug naar de eerste');
+  assert.equal(B.bestuurWissel(w, 1).voertuig, b);
+  w.vehicles = [b, vreemd, hostAuto]; meldingen.length = 0; // geen ander eigen voertuig: de melding, hij blijft zitten
+  assert.equal(B.bestuurWissel(w, 1).gedaan, true);
+  assert.equal(w.coopFigures[1].inVeh, b); assert.ok(meldingen.some(([s, m]) => s === 1 && /Geen ander voertuig/.test(m)), JSON.stringify(meldingen));
+  w.vehicles = [a, b]; b.speed = 9; // rijdend: uitstappen kan niet, dus ook niet wisselen
+  B.bestuurWissel(w, 1); assert.equal(w.coopFigures[1].inVeh, b);
+});
+
 t('formaat: PROTO en CODEC_VERSION zijn niet veranderd', () => {
   assert.equal(PROTO, 2); assert.equal(CODEC_VERSION, 2);
 });
