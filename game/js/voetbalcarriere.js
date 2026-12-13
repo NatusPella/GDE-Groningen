@@ -324,6 +324,12 @@ export function finishSeason(c, getClub) {
   const tk = T.tickContracts(ai.market, s.club);
   s.market = tk.market;
   for (const p of tk.left) notes.push(`${p.name} vertrekt: het contract loopt af`);
+  // de jeugdacademie (#1111): alleen met de rol Manager en een academie; de lichting krijgt een contract en komt in de selectie
+  if (s.roles && s.roles.manager && T.academyLevel(s.market, s.club)) {
+    const lichting = T.academyIntake(s.market, getClub(s.club) || { id: s.club, budget: 0 }, T.rosterOf(s.market, s.club, baseOf(s.club)), seed, s.market.nr);
+    s.market = lichting.market;
+    if (lichting.added.length) notes.push(`Uit de jeugdacademie komt${lichting.added.length === 1 ? '' : 'en'} ${lichting.added.map((x) => x.name).join(', ')}`);
+  }
   s.market.pool = T.freeAgents(seed, s.market.nr + 1, 8);
   s.europeQ = S.divisionOf(world, s.club) === 'kroon' && before === 'kroon' && report.champions.kroon === s.club;
   s.seasonNr++;
@@ -516,6 +522,14 @@ export function managerSell(c, playerId, getClub) {
   const r = T.sellPlayer(c.market, getClub(c.club), p);
   return { career: { ...c, market: r.market }, ok: true, price: r.price };
 }
+// De jeugdacademie (#1111): de manager betaalt het volgende niveau uit de clubkas, alleen in de pauze.
+export function managerAcademy(c, getClub) {
+  if (!c.roles.manager) return { career: c, ok: false, reason: 'Nog geen manager' };
+  if (!T.inBreak(c)) return { career: c, ok: false, reason: 'Alleen in de pauze tussen de seizoenen' };
+  const r = T.upgradeAcademy(c.market, getClub(c.club) || { id: c.club, budget: 0 });
+  return r.ok ? { career: { ...c, market: r.market }, ok: true, cost: r.cost, level: r.level } : { career: c, ok: false, reason: r.reason };
+}
+export const managerBudget = (c, getClub) => (c && c.roles && c.roles.manager && c.market ? T.budgetOverview(c.market, getClub(c.club) || { id: c.club, budget: 0 }, squadOf(c, c.club, getClub)) : null);
 export const clubCash = (c, getClub) => T.cashOf(c.market || T.emptyMarket(), getClub(c.club) || { id: c.club, budget: 0 });
 
 // ---- opslag ----
@@ -530,7 +544,8 @@ function normMarket(m) {
   const cash = {}; for (const [k, v] of Object.entries(m.cash && typeof m.cash === 'object' ? m.cash : {}).slice(0, 60)) if (Number.isFinite(v)) cash[String(k).slice(0, 40)] = Math.max(0, Math.round(v));
   const imports = {}; for (const [k, v] of Object.entries(m.imports && typeof m.imports === 'object' ? m.imports : {}).slice(0, 60)) imports[String(k).slice(0, 40)] = (Array.isArray(v) ? v : []).map((p) => { const r = readPlayer(p); return r ? { ...r, boughtFor: Number.isFinite(p.boughtFor) ? p.boughtFor : undefined, contract: Number.isInteger(p.contract) ? Math.min(T.CONTRACT_MAX, Math.max(0, p.contract)) : undefined } : null; }).filter(Boolean).slice(0, 12);
   const gone = {}; for (const [k, v] of Object.entries(m.gone && typeof m.gone === 'object' ? m.gone : {}).slice(0, 60)) gone[String(k).slice(0, 40)] = (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string').slice(0, 30);
-  return { ...e, cash, imports, gone, pool: (Array.isArray(m.pool) ? m.pool : []).map(readPlayer).filter(Boolean).slice(0, 20), sinks: Number.isFinite(m.sinks) ? Math.round(m.sinks) : 0, nr: Math.max(0, Math.min(999, m.nr | 0)) };
+  const academy = {}; for (const [k, v] of Object.entries(m.academy && typeof m.academy === 'object' ? m.academy : {}).slice(0, 60)) if (Number.isFinite(v)) academy[String(k).slice(0, 40)] = Math.max(0, Math.min(T.ACADEMY_MAX, Math.round(v)));
+  return { ...e, cash, imports, gone, academy, pool: (Array.isArray(m.pool) ? m.pool : []).map(readPlayer).filter(Boolean).slice(0, 20), sinks: Number.isFinite(m.sinks) ? Math.round(m.sinks) : 0, nr: Math.max(0, Math.min(999, m.nr | 0)) };
 }
 export const serialize = (c) => JSON.stringify(c);
 const isLeague = (l) => !!l && typeof l === 'object' && Array.isArray(l.clubs) && l.clubs.every((x) => typeof x === 'string') && l.rows && typeof l.rows === 'object' && Number.isInteger(l.round) && l.round >= 0 && l.round <= S.ROUNDS && Array.isArray(l.results) && l.clubs.every((id) => Array.isArray(l.rows[id]) && l.rows[id].length === 6 && l.rows[id].every((v) => Number.isInteger(v) && v >= 0 && v < 1000));

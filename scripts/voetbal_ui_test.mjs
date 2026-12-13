@@ -183,7 +183,8 @@ t('Manager: het segment Transfers staat er alleen met de rol, en alleen met wat 
   assert.match(h, /data-vb="deel:transfers"/); assert.equal((h.match(/role="tab"/g) || []).length, 7);
   ui.deel = 'transfers'; h = viewHtml(mg, 'selectie', env);
   assert.match(h, /Clubkas<[/]small><b>€/); assert.match(h, /ds-z-leeg/); assert.match(h, /data-vb="sell:/); assert.match(h, /title="Alleen in de pauze/);
-  assert.ok(!/jeugdacademie|budgetscherm|bieding/i.test(h), 'niets wat niet bestaat');
+  assert.match(h, /Budget en jeugdacademie/); assert.match(h, /Omzet per seizoen/); assert.match(h, /data-vb="academy"/, 'de academie en het budget bestaan sinds #1111');
+  assert.ok(!/bieding/i.test(h), 'geen biedingen in het scherm: die lopen tussen de AI-clubs');
   const bod = viewHtml({ ...c, offer: { club: c.world.terp[0], seasons: 2, salaryBonus: 90 } }, 'overzicht', env);
   assert.match(bod, /data-vb="offer:accept"/); assert.match(bod, /2 seizoenen/); assert.match(bod, /geen druk/);
 });
