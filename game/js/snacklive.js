@@ -281,15 +281,15 @@ export function handelVoorstel(w, to, goed, kg, prijs) {
   const c = closed(); if (c) return c;
   const id = `h${L.calToday()}-${Math.abs(Math.floor(Number(kg) * 31 + Number(prijs) * 7 + to * 131)) % 99991}-${Object.keys(L.snackState().hd.journaal).length}`;
   const r = metHandel(w, (P) => HD.bied(P, { id, goed, aantal: kg, prijs }));
-  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig' ? 'Zo veel heb je niet in de wagen.' : r.why === 'vol' ? 'Je hebt al genoeg voorstellen open staan.' : 'Dat voorstel kan niet.' };
+  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig' ? 'Zo veel zit er niet in de wagen.' : r.why === 'vol' ? 'Je hebt al genoeg voorstellen open staan.' : 'Dat voorstel kan niet.' };
   if (!verstuur(r.bericht, to)) { const S = L.snackState(); delete S.hd.aanbod[id]; return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet.' }; }
   return { ok: true, id, text: `Voorstel verstuurd: ${r.bericht.aantal} kilo ${DL.GOODS[goed].label.toLowerCase()} voor ${euro(r.bericht.prijs)}. Het gaat pas door als de ander ja zegt.` };
 }
 export function handelAccepteer(w, id) {
   const c = closed(); if (c) return c;
   const r = metHandel(w, (P) => HD.accepteer(P, handelInkomend, id, SN.FARM_STOCK_MAX));
-  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'vol' ? 'Zo veel past er niet meer in je wagen.' : 'Dat voorstel is er niet meer.' };
-  if (!verstuur(r.bericht, r.to)) { const S = L.snackState(); LH.geefOp(HD.speler(S.hd, S, 0), id); return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet meer.' }; }
+  if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'vol' ? 'Zo veel past er niet in de wagen.' : 'Dat voorstel is er niet meer.' };
+  if (!verstuur(r.bericht, r.to)) { const S = L.snackState(); LH.geefOp(HD.speler(S.hd, S, 0), id); return { ok: false, why: 'geen-verbinding', text: 'Die speler is al weg.' }; }
   return { ok: true, text: 'Je hebt ja gezegd. Zodra de ander levert, betaal je en staat het in je wagen.' };
 }
 export function handelWeiger(w, id) {

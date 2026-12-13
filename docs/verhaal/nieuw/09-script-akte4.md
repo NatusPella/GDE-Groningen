@@ -159,7 +159,7 @@ ACCOUNTMANAGER: Camera één piept soms. Niet schrikken. [NIEUW]
 TAMMO: Wij schrikken nooit. [NIEUW]
 ACCOUNTMANAGER: Ik bel even een collega. Loopt u maar door. [NIEUW]
 TESSA: Dat is onze kans. Deur drie. [NIEUW]
-TAMMO: Hij belt écht. [NIEUW]
+TAMMO: Hij belt echt. [NIEUW]
 
 ## [M18.3] Wie draaide de camera's uit?: de servers – De Stad, Hoornse Meer, Wiebelwerk – te voet
 TAMMO: De update. Altijd om middernacht, drie minuten. [NIEUW]

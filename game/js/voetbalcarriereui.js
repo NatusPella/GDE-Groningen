@@ -334,7 +334,7 @@ export function uitReden(b) { return b && b.getAttribute && b.getAttribute('aria
 const TRAIN_REDEN = { blessure: 'Je bent geblesseerd', 'vandaag al bezig': 'Vandaag al getraind of gespeeld' };
 export function actieBericht(a, r) {
   if (!r) return null;
-  if (a === 'sim' && r.ok !== false && r.summary === null) return 'Er is geen wedstrijd om uit te rekenen';
+  if (a === 'sim' && r.ok !== false && r.summary === null) return 'Er valt geen wedstrijd uit te rekenen';
   if (r.ok === false) return TRAIN_REDEN[r.reason] || r.reason || 'Dat kan nu niet';
   if (a.startsWith('buy:') && r.ok) return `Gekocht voor ${euro(r.price)}`;
   if (a.startsWith('sell:') && r.ok) return `Verkocht voor ${euro(r.price)}`;

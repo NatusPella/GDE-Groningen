@@ -32,7 +32,7 @@ const TYPES = [
     id: 'bak', naam: 'Kipper', trailer: 'bak',
     tariefPerKm: 66, toeslag: 52, laadSeconden: 10, losSeconden: 7,
     vrachten: [
-      { klant: 'Zandhandel Hoogkerk', vracht: 'zand voor de zandbak van een rotonde' },
+      { klant: 'Zandhandel Hoogkerk', vracht: 'zand voor een zandbak op een rotonde' },
       { klant: 'Loonbedrijf Hooiland', vracht: 'een lading compost voor de volkstuintjes' },
     ],
   },

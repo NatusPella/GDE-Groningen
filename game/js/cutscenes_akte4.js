@@ -945,7 +945,7 @@ S['M18.9'] = {
     { on: 'Wij schrikken nooit', actor: 'tammo', anim: 'shrug' },
     { on: 'Ik bel even', actor: 'accountmanager', walk: [[3.8, -0.6]], speed: 0.8 },
     { on: 'Dat is onze kans', actor: 'tessa', anim: 'point' },
-    { on: 'Hij belt écht', actor: 'tammo', anim: 'look' },
+    { on: 'Hij belt echt', actor: 'tammo', anim: 'look' },
   ],
   shots: [
     { on: 'Hier lang, hoor', dt: 0.2, shot: 'close', target: 'accountmanager', dist: 1.35, side: 0.2, fov: 30 },

@@ -661,7 +661,7 @@ export function openSaveSlots(opts = {}) {
         over = null; message = COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.'; render({ slot: cur.n });
       };
       over = null; message = 'Je stelt voor om te laden. Iedereen moet akkoord zijn.'; render({ slot: cur.n });
-      if (!groepAkkoord(world, 'laden', null, gaLaden, () => { message = 'Niet iedereen is akkoord; er wordt niets geladen.'; render({ slot: cur.n }); })) { message = 'Het voorstel is niet verstuurd. Probeer het zo nog eens.'; render({ slot: cur.n }); }
+      if (!groepAkkoord(world, 'laden', null, gaLaden, () => { message = 'Niet iedereen is akkoord; er wordt niets geladen.'; render({ slot: cur.n }); })) { message = 'Het voorstel is niet verstuurd. Probeer het zo opnieuw.'; render({ slot: cur.n }); }
       return;
     }
     if (act === 'rename' && cur) { over = { n: cur.n, kind: 'rename' }; render(); return; }

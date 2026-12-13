@@ -103,7 +103,7 @@ export function vrachtActie(world, act, data, rank) {
     case 'konvooi-weg': convoyLeave(world); return meld(true, 'Je rijdt niet meer mee.');
     case 'oplegger-ja': return meld(trailerAnswer(world, true), '');
     case 'oplegger-nee': return meld(trailerAnswer(world, false), '');
-    case 'overdragen': { const job = world && world.vrachtJob; return job ? meld(trailerOffer(world, Math.round(Number(data)), job), '') : meld(false, 'Je hebt geen oplegger aan je truck.'); }
+    case 'overdragen': { const job = world && world.vrachtJob; return job ? meld(trailerOffer(world, Math.round(Number(data)), job), '') : meld(false, 'Je hebt geen oplegger achter je truck.'); }
     default: return meld(false, '');
   }
 }

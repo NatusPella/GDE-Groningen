@@ -206,7 +206,7 @@ function eind(w, res) {
     if (jij && jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
     gameUi.showBanner({
       kind: jij && jij.plek === 1 ? 'pass' : 'fail',
-      title: jij && jij.plek === 1 ? 'WINNAAR VAN DE HELI-RINGTOCHT' : 'DE HELI-RINGTOCHT IS GEVLOGEN',
+      title: jij && jij.plek === 1 ? 'WINNAAR VAN DE HELI-RINGTOCHT' : 'De heli-ringtocht is gevlogen',
       reason: jij && jij.weg ? 'Je stopte onderweg: de rest vloog door.' : jij && jij.fin ? 'Iedereen dezelfde ringen, elk een eigen heli' : 'Niet alle ringen gehad voor de tijd om was',
       reward: jij ? jij.geld : 0, stats: res.rijen.map((x) => [`${x.plek}. ${x.naam}`, x.tekst || '']),
     });

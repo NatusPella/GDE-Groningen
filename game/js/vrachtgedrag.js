@@ -96,7 +96,7 @@ export function reverseAdvice(tractor, tr, dock, level = ASSIST.hints) {
   const steer = clamp(-1.8 * eTheta, -1, 1);
   const done = u <= 2.2 && Math.abs(psi) <= 0.35;
   let text = 'Achteruit, rustig';
-  if (done) text = 'Stop: je staat tegen de laaddeur';
+  if (done) text = 'Stop: je staat bij de laaddeur';
   else if (Math.abs(w) > 1.5) text = w > 0 ? 'Je achterkant staat links van de deur: stuur de oplegger naar rechts' : 'Je achterkant staat rechts van de deur: stuur de oplegger naar links';
   else if (Math.abs(psi) > 0.3) text = 'Zet de oplegger recht';
   const out = { steer: level >= ASSIST.steer ? Math.round(steer * 1000) / 1000 : 0, text: level >= ASSIST.hints ? text : '', done, u, w, psi };
