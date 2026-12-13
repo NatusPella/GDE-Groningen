@@ -10,8 +10,8 @@ import { isCinematicActive } from './cinematics.js';
 import { isShopOpen } from './shopui.js';
 import { isInWater } from './util.js';
 import { stationPrompt } from './stationtravel.js';
-import { updateMachinist, endService, doorsAreOpen, deadmanHit, serviceRunning, getService } from './machinist.js';
-import { newCab, stepCab, cabCtl } from './treincabine.js';
+import { updateMachinist, endService, doorsAreOpen, deadmanHit, bewakingHit, dienstLimiet, serviceRunning, getService } from './machinist.js';
+import { newCab, stepCab, stepBewaking, cabCtl } from './treincabine.js';
 import { trainLayout, hasInterior, carPoint, walkMove, driverEye, cabDoorSpot, inCabZone, doorNear, WALK_SPEED } from './treinlayout.js';
 import { uitslagUitPunten } from './simdienst.js';
 import { currentStation } from './stationlife.js';
@@ -371,7 +371,11 @@ export function updateTrainDriving(dt, world) {
     ack: input.wasPressed('k') || waakGast, doorsOpen: doorsAreOpen(world),
   }, t.v);
   if (input.wasPressed('k')) input.consume('k');
+  evs.push(...stepBewaking(cab, dt, t.v, dienstLimiet())); // golf4-g1 (G7): te hard rijden kost een bel, daarna grijpt de bewaking in
   for (const e of evs) {
+    if (e.kind === 'bew-bel') world.addMessage('Bewakingsbel: je rijdt te hard, remmen!', 3);
+    else if (e.kind === 'bew-rem') { world.addMessage('Snelheidsbewaking: de trein remt vanzelf tot de limiet', 3.5); bewakingHit(world); }
+    else if (e.kind === 'bew-los') world.addMessage('Bewaking los: je zit weer onder de limiet', 2.5);
     if (e.kind === 'hendel') cab.since = 1;
     else if (e.kind === 'waak-vraag') world.addMessage('Waakzaamheid: druk {K}', 3);
     else if (e.kind === 'waak-rem') { world.addMessage('Waakzaamheidsrem: de trein remt vanzelf', 3.5); deadmanHit(world); }
