@@ -9,7 +9,7 @@
 // Repeats of the same message count up on one entry.
 import { VERSION } from './version.js';
 import { KEYS } from './storagekeys.js';
-import { recoveredCounts } from './devwarn.js'; // #1653: opgevangen fouten per plek in het rapport
+import { recoveredCounts, devWarn } from './devwarn.js'; // #1653: opgevangen fouten per plek in het rapport
 
 const STORE_KEY = KEYS.errorLog;
 const MAX = 40;
@@ -126,7 +126,7 @@ export function errorReport() {
   let ctx = {};
   try { ctx = context() || {}; } catch (e) { /* ignore */ }
   let recovered = [];
-  try { recovered = recoveredCounts(); } catch (e) { /* het rapport blijft werken */ }
+  try { recovered = recoveredCounts(); } catch (e) { devWarn('errorlog', e); /* het rapport blijft werken */ }
   const head = [
     `GDE Groningen ${VERSION} · foutrapport ${new Date().toISOString()}`,
     `Platform: ${typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? 'desktop (' + window.gdeDesktop.platform + ')' : 'browser'}`,
