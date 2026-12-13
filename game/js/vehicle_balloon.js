@@ -4,12 +4,12 @@
 // hoogte met de brander en de klep, en de wind doet de rest. Het decor (`world.balloons`, skyprops.js)
 // blijft ongemoeid: dit is een eigen object in `world.balloonCrafts`.
 //
-// Samen spelen: de mand heeft twee plaatsen (basketrider.js SLOTS). Plaats 0 is de piloot, en dat is
-// altijd een speler uit het spel dat de ballon bedient (de brander draait bij de host, net als de
-// helikopter-simulator); een gast stapt in als PASSAGIER op plaats 1 en krijgt zijn eigen loon en
-// punten (per speler, zie coopbeloning.js). Uitstappen kan alleen op de grond (coopgast.js
-// kanUitstappen). Valt de piloot weg terwijl de ballon in de lucht is, dan blijft de gast aan boord en
-// brandt de ballon zelf zacht bij vlak boven de grond: hij landt rustig en de gast stapt daarna uit.
+// Samen spelen: de mand heeft twee plaatsen (basketrider.js SLOTS). Alle spelers zijn gelijk (ADR 0069): wie als eerste in een lege mand stapt is de
+// piloot en bedient de brander, welke speler dat ook is; een tweede speler stapt in als passagier en krijgt zijn eigen loon en punten (per speler, zie
+// coopbeloning.js). De simulatie draait bij wie het spel host (uitvoering, geen recht); de invoer van een gast als piloot (spatie = brander, shift = klep)
+// komt van zijn eigen plek (multiplayerballon.js pilootInvoer). Stapt de piloot uit op de grond, dan wordt de eerste passagier de piloot, wie dat ook is.
+// Uitstappen kan alleen op de grond (coopgast.js kanUitstappen). Valt de piloot weg terwijl de ballon in de lucht is, dan blijft iedereen aan boord en
+// brandt de ballon zelf zacht bij vlak boven de grond: hij landt rustig en de passagier stapt daarna uit.
 // Wat nog niet gebouwd is: het model in beeld (skyprops3d.js), de camera en de HUD in de scène, en de
 // hook in vehicle.js; dit bestand is de regelkant waar die op aansluiten.
 // Tests: scripts/ballonrit_test.mjs.
@@ -37,8 +37,6 @@ const MELDING = {
   lucht: 'De ballon is al in de lucht.',
   vol: 'De mand zit vol.',
   uitLucht: 'Uitstappen kan pas als de ballon op de grond staat.',
-  geenPiloot: 'Een gast stapt alleen in als iemand de brander bedient.',
-  gastPiloot: 'In een ballon zit je als gast mee; de brander bedient wie het spel opende.',
 };
 export const BALLON_MELDING = MELDING;
 
@@ -75,7 +73,6 @@ export function kanInstappen(craft, who, world) {
   if (bezetPlaatsen(craft) >= SLOTS.length) return nee('vol');
   const w = ballonWeer(world);
   if (w) return nee(w);
-  if (who.gast) return craft.driver ? { ok: true, rol: 'passagier' } : nee('geenPiloot');
   return craft.driver ? { ok: true, rol: 'passagier' } : { ok: true, rol: 'piloot' };
 }
 
@@ -87,16 +84,13 @@ export function stapIn(craft, who, world) {
   return { ok: true, rol: r.rol, plaats: r.rol === 'piloot' ? 0 : craft.passengers.length };
 }
 
-// Uitstappen: alleen op de grond (de gast blijft anders aan boord). Stapt de piloot uit en zitten er
-// passagiers, dan wordt de eerste speler uit het eigen spel de nieuwe piloot; zit er alleen een gast, dan
-// stapt die ook uit (er is niemand om de brander te bedienen).
+// Uitstappen: alleen op de grond (de passagier blijft anders aan boord). Stapt de piloot uit en zitten er
+// passagiers, dan wordt de eerste passagier de nieuwe piloot, host of gast.
 export function stapUit(craft, slot) {
   if (!craft.onGround) return { ok: false, reden: 'uitLucht', tekst: MELDING.uitLucht };
   if (craft.driver && craft.driver.slot === slot) {
     craft.driver = null;
-    const eigen = craft.passengers.findIndex((p) => !p.gast);
-    if (eigen >= 0) craft.driver = craft.passengers.splice(eigen, 1)[0];
-    else craft.passengers.length = 0;
+    if (craft.passengers.length) craft.driver = craft.passengers.shift();
     return { ok: true };
   }
   const i = craft.passengers.findIndex((p) => p.slot === slot);

@@ -26,7 +26,7 @@ export const BESTUUR_TEKST = {
   kraak: 'Je rammelt aan het slot. Blijf staan en druk over een tel nog eens op {E}.',
   vast: 'Deze fiets staat vast, probeer een andere.',
   vlieg: 'Dit toestel bestuur je niet: het hoort bij de politie, het verhaal of een rondvlucht.',
-  ballon: 'In een ballon zit je als gast mee; de brander bedient wie het spel opende.',
+  ballon: 'In een ballon bedient de eerste in de mand de brander; de tweede zit mee.',
   gedeeld: 'Deze is van een ander en wordt niet gedeeld.',
   kapot: 'Je voertuig is kapot. Je staat weer buiten.',
   zinkt: 'Je voertuig zinkt. Je staat weer bij de groep.',
@@ -95,7 +95,7 @@ export function weigerReden(v, slot = null) {
   if (Number.isInteger(v.jobOwner)) return v.jobOwner === slot ? null : 'niet';
   // een gezelschap met rollen (crewroles.js, #1375 #1376 #1377): het voertuig is van wie aan het roer zit, welke speler dat ook is (geen hostrecht, ADR 0069)
   if (Number.isInteger(v.crewRoer)) return v.crewRoer === slot ? null : 'niet';
-  if (v.isBalloon) return 'niet'; // de brander draait bij de host: een gast zit mee als passagier (vehicle_balloon.js)
+  if (v.isBalloon) return 'niet'; // een mand is geen auto: instappen en de brander lopen via multiplayerballon.js (elke speler kan piloot zijn)
   if (coopRegelVoor(v).bestuur === 'nee') return 'niet'; // de regel van het model, ook zonder de oude vlaggen
   if (v.driver || v.passenger || v.wrecked || v.sinking || v.disabled) return 'bezet';
   if (v.road || v.countryDrive) return 'verkeer';

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import * as VB from '../game/js/vehicle_balloon.js';
 import { bestuurGebruik, bestuurLos } from '../game/js/coopbestuur.js';
 import { stepFigures, spelerRecord } from '../game/js/coopnet.js';
-import { ballonVan, ballonFiguur, verzamelBallonnen, codeerBallonnen, leesBallonnen, gastBallonnenTik, gastBallonPrompt, BALLON_GAST_TEKST, MAX_BALLONNEN, BALLON_BYTES } from '../game/js/multiplayerballon.js';
+import { pilootInvoer, ballonVan, ballonFiguur, verzamelBallonnen, codeerBallonnen, leesBallonnen, gastBallonnenTik, gastBallonPrompt, BALLON_GAST_TEKST, MAX_BALLONNEN, BALLON_BYTES } from '../game/js/multiplayerballon.js';
 import { verzamelExtra, codeerExtra, leesExtra, pasExtraToe, nieuwGeheugen, nieuweStand, standBallonnen, MISC_BALLON } from '../game/js/coopextra.js';
 import { meerijCamVoertuig } from '../game/js/multiplayermeerijcam.js';
 
@@ -32,13 +32,22 @@ function wereld() {
 }
 const later = (w, s = 3) => { w.time += s; }; // voorbij de demping van een dubbele E (coopgast.js INSTAP_DEMPING_S)
 
-t('zonder piloot stapt een gast niet in: hij hoort waarom', () => {
+t('een gast in een lege mand wordt piloot en bedient de brander met zijn eigen knoppen (geen hostrecht, ADR 0069)', () => {
   const { w, c, gast, meldingen } = wereld();
   const r = bestuurGebruik(w, 1);
   assert.equal(r.gedaan, true, 'de E hoorde bij de mand');
-  assert.equal(gast.inVeh, undefined);
-  assert.equal(c.passengers.length, 0);
-  assert.equal(meldingen.at(-1).tekst, VB.BALLON_MELDING.geenPiloot);
+  assert.equal(gast.inVeh, c); assert.deepEqual(c.driver, { slot: 1, gast: true }); assert.equal(c.passengers.length, 0);
+  assert.match(meldingen.at(-1).tekst, /brander/);
+  gast.input = { mx: 0, my: 0, buttons: 2 };                    // spatie
+  assert.deepEqual(pilootInvoer(w, c), { burn: true, vent: false });
+  gast.input = { mx: 0, my: 0, buttons: 1 };                    // shift
+  assert.deepEqual(pilootInvoer(w, c), { burn: false, vent: true });
+  gast.input = null; assert.deepEqual(pilootInvoer(w, c), { burn: false, vent: false });
+  assert.equal(pilootInvoer(w, { driver: { slot: 0, gast: false } }), null, 'de piloot van deze machine geeft zijn eigen toetsen');
+  // de ballon stijgt echt op de invoer van de gast
+  const hoogte0 = c.flight.z; gast.input = { buttons: 2 };
+  for (let k = 0; k < 600; k++) VB.stepBalloonCraft(c, pilootInvoer(w, c), 0.1, w);
+  assert.ok(c.flight.z > hoogte0 + 5, 'de ballon steeg door de brander van de gast: ' + c.flight.z);
 });
 
 t('de gast stapt in als passagier bij een piloot in de mand (de bug: hij vond de mand nooit)', () => {
@@ -51,7 +60,7 @@ t('de gast stapt in als passagier bij een piloot in de mand (de bug: hij vond de
   assert.deepEqual(c.passengers, [{ slot: 1, gast: true }]);
   assert.equal(ballonVan(w, 1), c);
   assert.equal(meldingen.at(-1).tekst, BALLON_GAST_TEKST.in);
-  assert.equal(c.driver.slot, 0, 'de brander blijft bij wie het spel opende');
+  assert.equal(c.driver.slot, 0, 'de eerste in de mand is piloot');
 });
 
 t('te ver van de mand: de E gaat door naar de gewone voertuigen', () => {
@@ -85,14 +94,13 @@ t('meevliegen, niet uitstappen in de lucht, wel op de grond', () => {
   assert.equal(meldingen.at(-1).tekst, BALLON_GAST_TEKST.uit);
 });
 
-t('de piloot stapt uit: de gast staat ook weer op de grond', () => {
-  const { w, c, gast, meldingen } = wereld();
+t('de piloot stapt uit: de gast neemt de brander over en blijft in de mand (geen hostrecht)', () => {
+  const { w, c, gast } = wereld();
   VB.stapIn(c, { x: 501, y: -300, slot: 0 }, w);
   bestuurGebruik(w, 1);
   assert.equal(VB.stapUit(c, 0).ok, true); // balloonride.js stopBalloonRide
   stepFigures(w, 0.1);
-  assert.equal(gast.inVeh, null);
-  assert.equal(meldingen.at(-1).tekst, BALLON_GAST_TEKST.weg);
+  assert.equal(gast.inVeh, c); assert.equal(c.driver.slot, 1); assert.equal(c.passengers.length, 0);
   // de mand is weg (de grondploeg haalde hem van het water): bij wie het spel opende, niet op het water
   const b = wereld(); VB.stapIn(b.c, { x: 501, y: -300, slot: 0 }, b.w); bestuurGebruik(b.w, 1);
   b.w.balloonCrafts.length = 0; b.host.x = 800; b.host.y = 10;

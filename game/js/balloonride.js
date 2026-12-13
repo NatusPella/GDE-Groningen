@@ -17,7 +17,7 @@ import { isInWater } from './util.js';
 import * as VB from './vehicle_balloon.js';
 import { driftHeading, BALLOON_MODEL } from './balloonflight.js';
 import { nearestClearSpot } from './missionplace.js';
-import { gastBallonPrompt } from './multiplayerballon.js'; // G19: een gast ziet de manden van de gastheer
+import { gastBallonPrompt, pilootInvoer } from './multiplayerballon.js'; // G19: een gast ziet de manden van de gastheer
 
 import { devWarn } from './devwarn.js';
 export const SPAWN_R = 450;      // m: een mand verschijnt als de speler zo dichtbij komt
@@ -256,7 +256,8 @@ export function updateBalloonCrafts(dt, w) {
   if (w._balloonSpawnT <= 0) { w._balloonSpawnT = 1; ensureCrafts(w); }
   for (const c of w.balloonCrafts) {
     if (w.balloonRide && w.balloonRide.craft === c) continue;
-    if (!c.onGround || (c.visual && c.visual.burn > 0.01)) { const ev = stepCraft(w, c, dt, { burn: false, vent: false }); handleEvents(w, c, ev); }
+    const gastInv = pilootInvoer(w, c);   // een gast als piloot bedient de brander vanaf zijn eigen plek (ADR 0069: elke speler kan piloot zijn)
+    if (gastInv || !c.onGround || (c.visual && c.visual.burn > 0.01)) { const ev = stepCraft(w, c, dt, gastInv || { burn: false, vent: false }); handleEvents(w, c, ev); }
   }
 }
 
@@ -266,7 +267,7 @@ export function updateBalloonRide(dt, w) {
   if (!r) return;
   const c = r.craft;
   r.t += dt;
-  const input = c.driver ? kijkInput(w) : { burn: false, vent: false };
+  const input = c.driver ? (c.driver.gast ? (pilootInvoer(w, c) || { burn: false, vent: false }) : kijkInput(w)) : { burn: false, vent: false };
   const ev = stepCraft(w, c, dt, input);
   handleEvents(w, c, ev);
   syncBodies(w, c);
