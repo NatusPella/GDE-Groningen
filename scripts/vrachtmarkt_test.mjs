@@ -132,21 +132,23 @@ for (const raar of [null, undefined, NaN, Infinity, -Infinity, 'veel', {}, []]) 
 
 // --- de koppeling met de vrachtbijbaan (broncheck) ---------------------------
 const src = readFileSync(new URL('../game/js/sidejob_vracht.js', import.meta.url), 'utf8');
-ok(/import \{[^}]*maakAanbod[^}]*\} from '\.\/vrachtmarkt\.js'/.test(src), 'de baan haalt het aanbod uit vrachtmarkt.js');
-ok(/maakAanbod\(/.test(src), 'de baan vraagt de markt om een aanbod');
-ok(/const contract = markt\[/.test(src), 'de baan kiest een aanbod van de markt');
+// De baan haalt zijn opdrachten sinds de loopbaan Vrachtwagenchauffeur (#1570) van de vrachtbeurs per rang (vrachtbeurs.js, via vrachtrit.js planRun);
+// vrachtmarkt.js blijft de markt van de laad- en lostijden (laadTijd, losTijd, helpLaadTijd).
+ok(/import \{[^}]*planRun[^}]*\} from '\.\/vrachtrit\.js'/.test(src), 'de baan plant de rit uit de vrachtbeurs (vrachtrit.js)');
+ok(/planRun\(/.test(src), 'de baan vraagt de vrachtbeurs om een opdracht');
+ok(/const order = plan\.order/.test(src), 'de baan kiest de opdracht van de beurs');
 ok(/newTrailer\(contract\.trailer/.test(src), 'de oplegger volgt het contracttype');
 ok(/laadTijd\(/.test(src) && /losTijd\(/.test(src), 'de baan gebruikt de laad- en lostijd van het contract');
 ok(/d\.phase = 'load'/.test(src), 'laadfase na het koppelen');
 ok(/d\.phase = 'unload'/.test(src), 'losfase bij de afnemer');
 ok(/d\.loadLeft -= dt/.test(src) && /d\.losLeft -= dt/.test(src), 'de laad- en losfase lopen af');
-ok(/c\.timeLeft[^;]*loadLeft[^;]*losLeft/.test(src), 'de laad- en lostijd zitten in de tijdslimiet');
-ok(/const base = contractLoon\(d\.contract\)/.test(src), 'de basis van het loon komt uit contractLoon');
+ok(/c\.timeLeft[^;]*deadlineS/.test(src), 'de deadline van de opdracht (met laad- en lostijd) zit in de tijdslimiet');
+ok(/const base = uitslag\.pay/.test(src) && /settle\(d\.order/.test(src), 'de basis van het loon komt uit de uitslag van de beurs (settle)');
 ok(/c\.complete\(\{\s*base\b/.test(src), 'het loon gaat via de bestaande c.complete-haak');
 ok(!/world\.money\s*\+=/.test(src), 'geen eigen kasboek in de baan');
 ok(!/Math\.random\(/.test(src), 'het contract hangt niet van Math.random af');
-ok(/contract\.tariefPerKm/.test(src), 'de opdrachttekst toont het tarief');
-ok(/contract\.naam/.test(src), 'de opdrachttekst toont het type');
+ok(/€\$\{order\.price\}/.test(src), 'de opdrachttekst toont de prijs');
+ok(/KIND_NAMES\[order\.kind\]/.test(src), 'de opdrachttekst toont het type');
 // de bijrijder (#492): een hulpactie met de pure stap, alleen in de laad- en losfase en bij de trekker
 ok(/helpLaadTijd\(/.test(src), 'de bijrijder gebruikt de pure hulpstap uit vrachtmarkt.js');
 ok(/helperActie\(c, h\) \{/.test(src), 'de baan heeft een hulpactie voor een meespeler');

@@ -17,6 +17,8 @@ import * as L from './loopbaan.js';
 import { classesAt, CLASS_NAMES, CARGOS, KIND_NAMES } from './vrachtbeurs.js';
 
 export const TRUCK_VAK = 'vracht';
+// De haak voor de baan (sidejob_vracht.js): de rang van deze speler in het vak. loopbaanlive.js zet hem; zonder haak is het rang 1.
+export const rangHook = { haal: () => 1 };
 export const COMPANY = 'Hunze Vrachtvervoer';
 export const SHORT_TOT = 2;       // rank 1 and 2: short runs
 export const REGIONAL_TOT = 4;    // rank 3 and 4: regional; above that national

@@ -11,7 +11,7 @@ import { careerTalk } from './careerbeats.js';
 import { terugblikTalk, VERVOER_VLAG } from './vervoer.js'; // ook: meldt de rangmomenten van bus, taxi en trein aan (rankmoments.js)
 import { luchtTerugblikTalk, BALLON_VLAG } from './airstory.js'; // ook: meldt de rangmomenten van Lucht aan (rankmoments.js)
 import { terugblikTalk as waterTerugblik, WATER_VLAG } from './boatcareer.js'; // idem voor het vak Water (rondvaart en binnenvaart)
-import './truckcareer.js'; // meldt de rangmomenten van het vak Vrachtwagen aan (rankmoments.js)
+import { rangHook as vrachtRangHook } from './truckcareer.js'; // meldt de rangmomenten van het vak Vrachtwagen aan (rankmoments.js)
 import { storyWorldOpen, storyGateHint, storyFlag, storyEarlyPay } from './storyquery.js';
 import { KEYS } from './storagekeys.js';
 import { LATER_IN_VERHAAL } from './sidejobgate.js';
@@ -85,6 +85,9 @@ export function getProfiel() {
   if (!profiel) profiel = lees();
   return profiel;
 }
+
+// De baan Hunze Vrachtvervoer leest de rang van deze speler in het vak Vrachtwagen (sidejob_vracht.js, vrachtbeurs per rang).
+vrachtRangHook.haal = () => L.niveauVoorVak(getProfiel(), 'vracht');
 
 export function schrijfNu() {
   timer = 0;
