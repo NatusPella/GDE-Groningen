@@ -141,7 +141,7 @@ export const BRON_NORM = {
   carbid: { naam: 'carbidschieten (goud)', soort: 'actief', bron: 'carbid.js, economy.js carbidPrize', loon: carbidPrize(3, true), ronde: 60, perDag: { n: 1, daarna: carbidPrize(3, false) }, nul: carbidPrize(0, true) },
   geldwagen: { naam: 'geldwagen (twee sterren)', soort: 'misdaad', bron: 'cashvan.js, economy.js cashVanLoot', loon: cashVanLoot(2), ronde: 300, perDag: { n: CASHVAN_PER_DAY, daarna: 0 }, nul: 0 },
   heler: { naam: 'pandjeszaak: gejatte auto verkopen', soort: 'misdaad', bron: 'shops.js pandSections', loon: PAWN_RESALE, ronde: 180, perDag: { n: PAWN_PER_DAY, daarna: 0 }, nul: 0 },
-  hogelandrit: { naam: 'Hogelandrit (goud)', soort: 'actief', bron: 'streekuitdaginglive.js', loon: HOGELAND_PRIZE[3], ronde: 420, nul: HOGELAND_PRIZE[0] },
+  hogelandrit: { naam: 'Hogelandrit (goud)', soort: 'actief', bron: 'streekuitdaginglive.js', loon: HOGELAND_PRIZE[3], ronde: 420, nul: HOGELAND_PRIZE[0], plafond: 3600, plafondReden: 'besluit eigenaar 13-12 (racebeloningen verdubbeld, scripts/racebeloning_test.mjs): ruim boven de norm van 3.000, nooit boven 3.600' },
   vluchtdienst: { naam: 'vluchtdienst (goud)', soort: 'bijbaan', bron: 'luchtverkeer.js', loon: VLUCHT_LOON[3], ronde: 450, nul: VLUCHT_LOON[0] },
   kart: { naam: 'karten in Ulrum (winst)', soort: 'actief', bron: 'kartbaan.js, kartrace.js', loon: KART_PRIJS[1], ronde: 200, nul: 0 },
   regatta: { naam: 'zeilregatta (goud)', soort: 'actief', bron: 'regatta.js, regattaplas.js', loon: REGATTA_PRIJS[3], ronde: 300, nul: REGATTA_PRIJS[0] },

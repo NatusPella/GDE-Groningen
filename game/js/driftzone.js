@@ -19,6 +19,7 @@ import { createRecorder, recordGhost, finishGhost, ghostAt, loadGhost, saveGhost
 import { showGhostCar } from './ghostmesh.js';
 import { KEYS } from './storagekeys.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
+import { DRIFT_PRIZE } from './economy.js';
 import { tuneCheck } from './tuningpurpose.js'; // G38: een driftzone vraagt een getunede auto
 
 const DRIFT_ZONES = [
@@ -27,7 +28,7 @@ const DRIFT_ZONES = [
   { id: 'hoendiep', name: 'Rotonde Hoendiep', x: -1392, y: 929, r: 60, spot: { x: -1364, y: 936.5 } },
 ];
 export const DRIFT_MEDAL_AT = [1500, 3500, 7000];
-const PRIZE = [0, 25, 60, 120];
+const PRIZE = DRIFT_PRIZE; // economy.js, besluit 15: verdubbeld
 const MAX_RUN = 90;
 const EXIT_GRACE = 3;
 const ACCENT = '#e8523a';

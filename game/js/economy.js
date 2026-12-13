@@ -118,7 +118,12 @@ export const PAWN_RESALE = { bike: 15, scooter: 60, hatch: 150, sedan: 200, wago
 export const PAWN_BEST = Math.max(...Object.entries(PAWN_RESALE).filter(([k]) => k !== 'police').map(([, v]) => v));
 
 // De Hogelandrit (S1): alleen een medaille betaalt; een rit zonder medaille levert alleen de rit op.
-export const HOGELAND_PRIZE = [0, 100, 150, 200];
+// Besluit 15 (13-12): racebeloningen zijn verdubbeld, de prijzen van tuning niet verlaagd (alles opvoeren kost 4.755 euro en een ringrace
+// leverde 250 op). Eén tabel per race, hier, zodat een test ze tegen de oude waarden kan leggen. Het bedrag per plek of medaille, eigen geld.
+export const RACE_PRIZE_FACTOR = 2;
+export const HOGELAND_PRIZE = [0, 200, 300, 400];                 // was 0, 100, 150, 200
+export const DRIFT_PRIZE = [0, 50, 120, 240];                     // was 0, 25, 60, 120 (per medaillesprong, eenmalig per trede)
+export const RING_PRIZE = [0, 500, 300, 160, 60];                 // per plek 1 t/m 4, was 0, 250, 150, 80, 30
 
 // Beppe's tuinbankje geeft de wapens één keer per speldag; gezondheid en reparatie blijven er altijd.
 export const BEPPE_WEAPONS_PER_DAY = 1;
