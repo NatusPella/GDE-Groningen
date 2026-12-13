@@ -90,6 +90,23 @@ function statRijen(sim) {
   return rijen;
 }
 const statTabel = (rijen) => `<ul class="vbtv-stats">${rijen.map((r) => `<li><span class="vbtv-sa">${esc(r.a)}</span><span class="vbtv-sl">${esc(r.label)}<i style="--vbtv-deel:${Math.round(r.deel * 100)}%"></i></span><span class="vbtv-sb">${esc(r.b)}</span></li>`).join('')}</ul>`;
+// Statistieken voor een gast (#1179): de gast heeft alleen de momentopname, dus hij telt zelf mee wat daaruit te lezen is: balbezit (wie de bal heeft per tik) en doelpunten
+// (uit het verschil tussen twee momentopnamen). Schoten, kaarten en wissels weet alleen wie het spel opende; die staan er bij een gast niet. Lokaal, niets over het net.
+export const newGastStat = () => ({ bezit: [0, 0], goals: [0, 0] });
+export function gastStatTik(stat, sim, dt, evs = []) {
+  if (!stat || !sim || !(dt > 0)) return stat;
+  const o = sim.bal ? sim.bal.owner : -1, p = o >= 0 && sim.spelers ? sim.spelers[o] : null;
+  if (p && (p.team === 0 || p.team === 1) && sim.fase === 'spel') stat.bezit[p.team] += dt;
+  for (const e of evs) if (e && e.type === 'goal' && (e.team === 0 || e.team === 1)) stat.goals[e.team]++;
+  return stat;
+}
+export function gastStatRijen(stat) {
+  if (!stat) return [];
+  const tot = stat.bezit[0] + stat.bezit[1];
+  const a = tot > 0 ? Math.round((stat.bezit[0] / tot) * 100) : 50;
+  return [{ label: 'Balbezit', a: `${a}%`, b: `${100 - a}%`, deel: a / 100 }, { label: 'Doelpunten', a: String(stat.goals[0]), b: String(stat.goals[1]), deel: stat.goals[0] + stat.goals[1] > 0 ? stat.goals[0] / (stat.goals[0] + stat.goals[1]) : 0.5 }];
+}
+const rijenVoor = (sim) => (sim.spiegel ? (sim.gastStat ? gastStatRijen(sim.gastStat) : []) : statRijen(sim));
 const goalList = (sim, t) => (sim.verloop || []).filter((e) => e.type === 'goal' && e.team === t).map((e) => {
   const who = e.eigen ? 'eigen doelpunt' : (sim.spelers[e.speler] ? sim.spelers[e.speler].naam : '?');
   return `${esc(who)} ${e.min}'`;
@@ -97,12 +114,12 @@ const goalList = (sim, t) => (sim.verloop || []).filter((e) => e.type === 'goal'
 export function rustHtml(sim) {
   const [a, b] = sim.score, thuis = goalList(sim, 0), uit = goalList(sim, 1);
   return `<div class="vbtv-kop"><span class="vbtv-eyebrow">Rust</span><h2>${clubLogo(sim.teams[0], 34)} ${esc(sim.teams[0].kort)} <b>${a | 0}</b> - <b>${b | 0}</b> ${esc(sim.teams[1].kort)} ${clubLogo(sim.teams[1], 34)}</h2></div>` +
-    `<div class="vbtv-scorers"><p>${thuis.join(', ') || '&nbsp;'}</p><p>${uit.join(', ') || '&nbsp;'}</p></div>${sim.spiegel ? '' : statTabel(statRijen(sim))}`;
+    `<div class="vbtv-scorers"><p>${thuis.join(', ') || '&nbsp;'}</p><p>${uit.join(', ') || '&nbsp;'}</p></div>${rijenVoor(sim).length ? statTabel(rijenVoor(sim)) : ''}`;
 }
 export function eindModel(sim) {
   const mvp = sim.spiegel ? null : matchMvp(sim);
   const uitslag = sim.score[0] > sim.score[1] ? 'Gewonnen' : sim.score[0] < sim.score[1] ? 'Verloren' : 'Gelijkspel';
-  return { uitslag, score: sim.score.slice(), mvp, rijen: sim.spiegel ? [] : statRijen(sim), thuis: goalList(sim, 0), uit: goalList(sim, 1), minuut: speelMinuut(sim) };
+  return { uitslag, score: sim.score.slice(), mvp, rijen: rijenVoor(sim), thuis: goalList(sim, 0), uit: goalList(sim, 1), minuut: speelMinuut(sim) };
 }
 export function eindHtml(sim) {
   const m = eindModel(sim);

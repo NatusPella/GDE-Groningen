@@ -48,7 +48,7 @@ import { startStand, springNaar } from './footballkickoffflow.js';
 import { makeCommentaar, commentaarVoor, tikCommentaar, commentMvp, derbyVan } from './voetbalcommentaar.js';
 import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling } from './voetbalregie.js';
 import { nextView, VIEW_NAMES, cleanCuts, makeCamState, makeLead, leadStep, stepCam, boxPose, stadiumBox, forwardOf, stickToField, replaySegment, replayRate } from './footballcam.js';   // de uitzendcamera (29-11): footballcam.js
-import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
+import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, gastStatTik, newGastStat, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
 import { matchMvp, statistiekenVan } from './voetbalextrarules.js';
 import { besteOntvanger } from './voetbalai.js';
 import { makeTvLayer } from './voetbaltvlayer.js';
@@ -513,6 +513,7 @@ function gastTik(w, dt) {
   game.evs = guestEvents(game.gastPrev, toest);       // commentaar en regie zijn lokaal: ze lezen het verschil tussen twee momentopnamen
   game.gastPrev = toest;
   for (const e of game.evs) { game.vis.event(e); commentaarVoor(game.com, e, comCtx(game)); }
+  game.sim.gastStat = gastStatTik(game.sim.gastStat || newGastStat(), game.sim, dt, game.evs);   // balbezit en doelpunten voor de rust en het eindverslag van de gast (#1179)
   tvRegie(w, dt);
   teken(w, dt);
   updateHud(w);
