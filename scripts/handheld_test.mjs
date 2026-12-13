@@ -208,6 +208,21 @@ for (const act of ['drink', 'eat', 'bag']) {
   ok(worst < 0.08, `lopen + ${act}: geen sprong (max ${(worst * 100).toFixed(1)} cm per beeld)`);
 }
 {
+  // #1532: het glas in de hand blijft rechtop (opening omhoog) bij staan en lopen; het kantelt alleen tijdens het nippen bij de mond, nooit voorbij 60 graden
+  for (const speed of [0, 1.4]) {
+    const m = M.buildModularPerson(3141, { female: true });
+    let outside = 0, sip = 0;
+    frame(m, 300, speed, (f) => {
+      M.modularUpper(m, 'drink'); m.updateMatrixWorld(true);
+      const pr = m.userData.qProps && m.userData.qProps['up-drink']; if (!pr || !pr.visible) return;
+      const a = Math.acos(Math.max(-1, Math.min(1, V().set(0, 1, 0).transformDirection(pr.matrixWorld).y))) * 57.3, c = (f / 60) % 4;
+      if (c < 0.7 || c > 2.4) outside = Math.max(outside, a); else sip = Math.max(sip, a);
+    });
+    ok(outside < 6, `glas bij ${speed ? 'lopen' : 'staan'}: rechtop buiten het nippen (${outside.toFixed(1)} graden)`);
+    ok(sip < 60, `glas bij ${speed ? 'lopen' : 'staan'}: tijdens het nippen hooguit 60 graden gekanteld (${sip.toFixed(0)})`);
+  }
+}
+{
   // linkshandig (1 op 10): telefoon in de linkerhand
   let seed = 0; for (let s = 1; s < 400; s++) { const q = M.buildModularPerson(s, {}); if (q.userData.qLeft) { seed = s; break; } }
   ok(seed > 0, 'er bestaan linkshandigen onder de zaden');

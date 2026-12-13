@@ -29,6 +29,7 @@ import { propGeometry } from './propmodels3d.js';
 import { buildHayWagon, setWagonBales, buildFallenBale, buildChurnGroup, buildSchoolKid, buildSoupPot, releaseRideProp } from './sidejobprops3d.js';
 import { hoofdspeler } from './spelersregister.js';
 import { devWarn } from './devwarn.js';
+import { bouwKlantFiguur } from './taxipassagier3d.js';
 import { gastBallonnenTik } from './multiplayerballon.js'; // de ballonmanden van de gastheer (G19)
 import { lieLift } from './ragdollrest.js';
 
@@ -371,8 +372,10 @@ const REKW_BOUW = {
   soeppan: () => buildSoupPot(),
   // het dakbord van een taxi van de host (taxibord.js, S4b): gedeelde doos en kleur uit de rekwisietenvoorraad
   taxibord() { const g = new THREE.Group(); rDoos(g, 0.55, 0.17, 0.28, 0xf2b705, 0, 0, 0, true); return g; },
+  // de klant op de achterbank van de taxi van de host (taxipassagier3d.js, #1535): staat = stoelhoogte in cm
+  taxiklant: (r) => bouwKlantFiguur(r.id, (r.staat || 50) / 100),
 };
-const RIT_REKW = new Set(['balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan']); // bezitten (deels) eigen geometrie: releaseRideProp bij het weghalen
+const RIT_REKW = new Set(['balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan', 'taxiklant']); // bezitten (deels) eigen geometrie: releaseRideProp bij het weghalen
 let propRekwMat = null;
 function propRekwisiet(id) {
   const g = new THREE.Group();

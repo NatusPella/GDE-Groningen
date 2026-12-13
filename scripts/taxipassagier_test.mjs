@@ -5,7 +5,8 @@ import fs from 'node:fs';
 const THREE = await import('three');
 const { buildPersonMesh } = await import('../game/js/models3d_people.js');
 const { vehicleSeatAt, placeSeatedLocal } = await import('../game/js/seating3d.js');
-const { klantLook, zetKlantAanBoord, ruimKlantOp, KLANT_STOEL } = await import('../game/js/taxipassagier3d.js');
+const { klantLook, klantId, klantLookVanId, klantRekwisiet, bouwKlantFiguur, taxiKlantRekwisieten, zetKlantAanBoord, ruimKlantOp, KLANT_STOEL } = await import('../game/js/taxipassagier3d.js');
+const X = await import('../game/js/coopextra.js');
 
 let bad = 0;
 const check = (name, ok, info = '') => { if (!ok) { bad++; console.log('FAIL', name, info); } };
@@ -47,5 +48,31 @@ const baan = fs.readFileSync(new URL('../game/js/sidejob_taxi.js', import.meta.u
 check('baan zet de klant aan boord tijdens de rit', /zetKlantAanBoord\(c, d\.phase === 'ride'/.test(baan));
 check('baan ruimt de klant op bij stop', /ruimKlantOp\(c\)/.test(baan));
 
+// 6) Samen spelen: een gast ziet de klant als rekwisiet 'taxiklant' op de stoel, met hetzelfde uiterlijk en binnen de carrosserie
+{
+  const w = { name: 'sedan', len: 4.3, wid: 1.8 };
+  const auto = { id: 9, x: 100, y: 200, z: 0, angle: 0.7, model: w };
+  const r = klantRekwisiet(auto, 'Oma Aaltje met rollator');
+  check('rekwisiet voor de klant bestaat', r && r.soort === 'taxiklant' && X.REKW_SOORTEN.includes('taxiklant'));
+  check('taxiklant staat achteraan in de lijst (nummering blijft gelijk)', X.REKW_SOORTEN.indexOf('taxiklant') === X.REKW_SOORTEN.length - 1 && X.REKW_SOORTEN.indexOf('taxibord') === X.REKW_SOORTEN.length - 2);
+  const st = vehicleSeatAt(auto, KLANT_STOEL), c = Math.cos(0.7), sn = Math.sin(0.7);
+  check('de plek in de wereld = stoel gedraaid met de auto', Math.abs(r.x - (100 + st.x * c - st.z * sn)) < 1e-6 && Math.abs(r.y - (200 + st.x * sn + st.z * c)) < 1e-6, JSON.stringify(r));
+  check('plek binnen 1,2 m van het midden van de auto', Math.hypot(r.x - 100, r.y - 200) < 1.2);
+  check('zelfde uiterlijk bij host en gast', JSON.stringify(klantLookVanId(r.id)) === JSON.stringify(klantLook('Oma Aaltje met rollator')) && klantId('a') === klantId('a') && klantId('a') !== klantId('b'));
+  // over de draad: soort, id, plek en stoelhoogte komen aan
+  const bij = [{ x: 100, y: 200 }];
+  const lijst = X.verzamelRekwisieten(bij, () => [r]);
+  check('de host stuurt de klant mee', lijst.length === 1 && lijst[0].soort === X.REKW_SOORTEN.indexOf('taxiklant'));
+  const terug = X.leesRekwisieten(X.codeerRekwisieten(lijst)[0]);
+  check('de klant komt over de draad aan: soort, id, stoelhoogte, plek', terug && terug.length === 1 && terug[0].soort === 'taxiklant' && terug[0].id === r.id && terug[0].staat === r.staat && Math.hypot(terug[0].x - r.x, terug[0].y - r.y) < 0.06, JSON.stringify(terug));
+  // het figuur van de gast: zittend op de stoelhoogte, binnen de lengte en breedte van de auto
+  const g = bouwKlantFiguur(r.id, r.staat / 100);
+  g.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(g);
+  check('figuur van de gast heeft een omvang en zit niet in de grond', b.max.y - b.min.y > 0.5 && b.min.y > 0.05, JSON.stringify(b));
+  check('figuur van de gast binnen de breedte van de auto (los van de carrosserie)', b.max.z - b.min.z < 0.9 && b.max.x - b.min.x < 1.2, JSON.stringify(b));
+  check('zonder klant aan boord geen rekwisiet', taxiKlantRekwisieten().length === 0);
+  check('zonder voertuig geen rekwisiet', klantRekwisiet(null, 'x') === null);
+}
 console.log(bad ? `${bad} mislukt` : 'taxipassagier_test: alles goed');
 process.exit(bad ? 1 : 0);
