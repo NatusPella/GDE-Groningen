@@ -856,7 +856,7 @@ function settingsHtml() {
       ${slider('padDeadzone', 'Dode zone van de sticks', 0.05, 0.35, 0.01, 'Hoeveel een stick moet bewegen voor hij iets doet; hoger tegen een stick die zelf drift')}
       ${slider('padSteerCurve', 'Stuurcurve van de stick', 0, 1, 0.05, 'Links is de uitslag evenredig, rechts stuurt een kleine uitslag fijner')}
       ${toggle('rumble', 'Trillen', 'Bij klappen, schoten en botsingen, als je controller dat kan')}
-      ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Beweging beperken', 'keer')}
+      ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Minder beweging', 'keer')}
       <div class="m-li pm-row">${rowName('Knoppen indelen', 'Elke knop een andere functie geven')}<button type="button" class="m-bg" data-goto-sub="controls:knoppen">Indelen</button></div>
       <div class="m-li pm-row">${rowName('Controller testen', 'Welk pad wordt herkend en welke knop doet wat')}<button type="button" class="m-bg" data-pad-test>Testen</button></div>
       <div class="m-gh"><span>Aanraken</span></div>
@@ -917,7 +917,7 @@ ${keyReuseHtml()}
       ${picker('textSize', 'Tekstgrootte', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extragroot', 'Extra groot']], 'Groter voor meldingen, toetshints en berichten')}
       ${picker('subtitleContrast', 'Contrast ondertitels', [['normaal', 'Normaal'], ['hoog', 'Hoog']], 'Hoog: wit op bijna zwart, met zwaardere letters')}
       ${toggle('reduceMotion', 'Minder beweging', 'Geen camera-schudden, schermflitsen of bewegingsonscherpte bij snelheid. Staat ook aan als je systeem om minder beweging vraagt')}
-      ${picker('screenShake', 'Schermschudden', [['aan', 'Aan'], ['minder', 'Minder'], ['uit', 'Uit']], 'Het schudden van het beeld bij klappen, botsingen en aardbevingen; bij Beweging beperken staat het uit')}
+      ${picker('screenShake', 'Schermschudden', [['aan', 'Aan'], ['minder', 'Minder'], ['uit', 'Uit']], 'Het schudden van het beeld bij klappen, botsingen en aardbevingen; bij Minder beweging staat het uit')}
       ${toggle('rustigDrukwerk', 'Rustig drukwerk', 'Geen schuine kaarten, dubbele randen of rasters, en scherper contrast in tekst')}
       ${toggle('stapAnimatie', 'Instap- en uitstapanimatie', 'Uit: je staat meteen op je stoel, zonder deur open en dicht')}
       ${toggle('reduceFlash', 'Flitsen beperken', 'Geen witte schermflitsen in filmpjes en intro')}
@@ -2772,7 +2772,7 @@ function syncControls() {
   syncSettingsExtras(st);
 }
 
-// Proef het schudden (22-11): het voorbeeldvak schudt zoals de stand van Schermschudden en Beweging beperken nu is; bij uit blijft het stil en zegt de regel dat.
+// Proef het schudden (22-11): het voorbeeldvak schudt zoals de stand van Schermschudden en Minder beweging nu is; bij uit blijft het stil en zegt de regel dat.
 function proefSchudden() {
   const st = getSettings();
   const factor = effectsFor({ reduceMotion: st.reduceMotion || reducedMotion(), reduceFlash: st.reduceFlash, shake: st.screenShake }).cameraShake;
