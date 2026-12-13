@@ -18,6 +18,7 @@ import { findOpenSpot, openGround, waterNear, shoreFrom } from './ommelandplace.
 import { buildProp, disposeProp, animateProp, eierbalMesh, personMesh } from './ommelandprops3d.js';
 import { speak, duoSpeaker } from './ommelandtalk.js';
 import { VILLAGES, QUIZ, DUO } from './ommelandlines.js';
+import { LES, ZONE, ballHoogte, lesSlag, lesGoed, lesRegel } from './balles.js'; // golf 4: de ballenmachine is de padelles (dezelfde slagregels als de wedstrijd)
 import { gateWhy } from './playergate.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { noteMoney } from './finance.js'; // #1460: de posten van de dorpsuitjes in het kasboek
@@ -501,14 +502,14 @@ function quiz(w, a) {
 }
 
 function tennis(w, a) {
-  if (!pay(w, TENNIS_PRICE)) { w.addMessage('Te weinig geld: ballen slaan kost €8', 2.5); return; }
+  if (!pay(w, TENNIS_PRICE)) { w.addMessage('Te weinig geld: de les kost €8', 2.5); return; }
   const [px, py] = toWorld(a, a.L.use[0], a.L.use[1]);
   stand(w, px, py, a.a);
   say(w, a, a.def.lines.start);
   const [mx, my] = toWorld(a, 8.8, 0);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd8f050, roughness: 0.6 }));
   getScene().add(ball);
-  mini = { kind: 'tennis', a, n: 0, hits: 0, t: -2.4, ball, from: [mx, my], to: [px, py], hit: false, done: false, el: miniUi('Ballen slaan'), px, py };
+  mini = { kind: 'tennis', a, n: 0, hits: 0, t: -2.4, ball, from: [mx, my], to: [px, py], hit: false, done: false, el: miniUi('Padelles'), px, py, tekst: '' };
 }
 
 function updateTennis(dt, w) {
@@ -521,34 +522,41 @@ function updateTennis(dt, w) {
   if (m.t >= 0) {
     const [fx, fy] = m.hit ? m.to : m.from, [tx, ty] = m.hit ? m.from : m.to;
     const u = Math.min(1.1, m.hit ? (m.t - m.hitAt) / 0.8 : k);
-    m.ball.position.set(fx + (tx - fx) * u, 0.9 + Math.sin(Math.min(1, u) * Math.PI) * 1.6, fy + (ty - fy) * u);
+    m.ball.position.set(fx + (tx - fx) * u, m.hit ? 0.9 + Math.sin(Math.min(1, u) * Math.PI) * 1.6 : ballHoogte(LES[Math.min(m.n, LES.length - 1)], u), fy + (ty - fy) * u);
     m.ball.visible = true;
   } else m.ball.visible = false;
-  const zone = k > 0.78 && k < 0.98;
+  const zone = k > ZONE[0] && k < ZONE[1];
+  const bal = LES[Math.min(m.n, LES.length - 1)];
   if (!m.hit && w.input && (w.input.wasPressed('e') || w.input.wasPressed(' '))) {
     w.input.consume('e');
-    if (m.t >= 0 && zone) {
-      m.hit = true; m.hitAt = m.t; m.hits++;
-      (w.audioEvents || (w.audioEvents = [])).push({ kind: 'bonk', x: m.px, y: m.py, strength: 0.7 });
-    } else if (m.t >= 0) m.t = FLY;
+    if (m.t >= 0) {
+      // dezelfde slagregels als in de wedstrijd (padelmatch.js): de bal bepaalt welke slag erbij hoort, Shift is de lob
+      const r = lesSlag({ bal, k, shift: !!(w.input.isDown && w.input.isDown('shift')) });
+      if (r.raak) {
+        m.hit = true; m.hitAt = m.t; m.hits++; m.tekst = r.tekst;
+        (w.audioEvents || (w.audioEvents = [])).push({ kind: 'pala', x: m.px, y: m.py, strength: 0.35 + r.q * 0.4, pitch: 0.86 + 0.34 * r.q });
+      } else { m.t = FLY; m.tekst = r.tekst; }
+    }
   }
   const over = m.hit ? m.t - m.hitAt > 0.8 : k > 1.08;
   if (over) {
     m.n++;
+    m.vorige = m.tekst || (m.hit ? 'Raak' : 'Gemist');
+    m.tekst = '';
     m.hit = false;
     m.t = -0.7;
-    if (m.n >= 6) {
-      const good = m.hits >= 4;
+    if (m.n >= LES.length) {
+      const good = lesGoed(m.hits);
       say(w, m.a, good ? m.a.def.lines.good : m.a.def.lines.bad);
       heal(w, good ? 100 : 30);
       w.padelFitUntil = w.time + (good ? FIT_S : FIT_S / 3);
-      w.addMessage(`Ballen slaan: ${m.hits} van 6 raak${good ? ' · volle gezondheid, lekker fit' : ''}`, 4);
+      w.addMessage(`Padelles: ${m.hits} van ${LES.length} raak${good ? ' · volle gezondheid, lekker fit' : ''}`, 4);
       doneSpecial(w, m.a);
       endMini();
       return;
     }
   }
-  setMini(`Bal ${Math.min(6, m.n + 1)} van 6 · raak: ${m.hits}`, m.t < 0 ? -1 : k, zone);
+  setMini(`${lesRegel(m.n, m.hits)}${m.t < 0 ? ` · ${m.vorige ? `${m.vorige}. ` : ''}${bal.tip}` : m.tekst ? ` · ${m.tekst}` : ''}`, m.t < 0 ? -1 : k, zone);
 }
 
 // the ride: out from the jetty, along the canal, back again (a cutscene)

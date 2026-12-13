@@ -40,7 +40,7 @@ export const WORLD_END_FINAL = {
 export const VILLAGES = {
   Haren: {
     gro: 'Hoaren', teaser: 'Tennis bij TC De Gladde Bal en een bakje in het dorpscafé',
-    special: { kind: 'tennis', name: 'TC De Gladde Bal', label: 'Ballen slaan', sub: 'Tegen de ballenmachine: €8, daarna een poos fit', who: 'Trainer Bouke', tag: 'enthousiast, een tikje bekakt',
+    special: { kind: 'tennis', name: 'TC De Gladde Bal', label: 'Padelles', sub: 'Les van Trainer Bouke: €8, zes ballen met smash, bandeja en lob, daarna een poos fit', who: 'Trainer Bouke', tag: 'enthousiast, een tikje bekakt',
       lines: { start: 'Zes ballen. Raak ze als ze in het groene vak zijn. Witte sokken zijn verplicht, maar ik kijk even niet.', good: 'Strak! Jij moet lid worden. De wachtlijst is maar vier jaar.', bad: 'Nou ja. De ballenmachine vond het gezellig.' } },
     amenity: { kind: 'cafe', name: 'Café De Hoarnster Hoek', who: 'Kroegbaas Roelf', tag: 'joviaal, gemoedelijk',
       lines: ['Moi! n Bakje kovvie en n plak kouk? Doar wordst weer mens van.', 'Stadjers in Hoaren. Kiek, dat mag ook wel es.'] },
