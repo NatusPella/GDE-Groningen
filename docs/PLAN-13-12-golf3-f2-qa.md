@@ -41,3 +41,29 @@ Doel: het vangnet dat de foutklassen uit de audits van 13-12 (bugs, robuustheid,
 
 Elke claim krijgt een test of een gemeten getal in het eindrapport. Wat Electron of Actions nodig heeft en niet gedraaid is, staat
 als "nog niet bekeken".
+
+## Stand (13-12, einde van de ronde)
+
+Alle zeven punten staan; draaien en lezen: docs/TESTEN.md ("QA-infrastructuur") en docs/ACTIONS.md ("Kleine suite en nachtsuite").
+
+Gemeten (lokaal, Windows, machine gedeeld met andere squads):
+
+- Fuzz: solo 40 reeksen van 150 acties in ca. 10 s, samen 40 van 120 in ca. 31 s, 0 schendingen; alle zes ingebouwde fouten
+  (mutanten) gevonden en verkleind tot 2 tot 4 acties. De Samen-kern stuurt 92 soorten berichten, van host en van gasten.
+- Testdekking: 2080 modules, 1740 direct door een test geladen, 271 alleen indirect, 50 alleen als tekst gelezen, 19 zonder test;
+  de basislijn van de ratel is 69.
+- Flaky-scan: 15 verdachte tests (poorten, klok, timers) elk 5 keer: 15 stabiel, 0 flaky.
+- Kleine suite op deze branch: 316 s met een budget van 300 s (terwijl er een Electron meedraaide); 73 tests stonden als
+  NIET GEDRAAID omdat de wijziging `main.js` raakt en veel tests die tekst lezen.
+- Regressieset: de route `bijbanen` in Electron: vier bijbaanrondes goed, de invariantenwacht keurde 125 en 1875 keer zonder
+  schending. De run zelf was NEE door een tegel die op de belaste machine niet binnen 30 s gelezen werd (drie Electrons tegelijk).
+- Het paneel is in beeld bekeken (scene `qa-invariantenpaneel`).
+
+Gevonden en niet opgelost (buiten de opdracht):
+
+- In de clipmodus (beeldservice) loopt `world.time` één keer terug (van 2,26 naar -33,62): de lus telt een negatieve dt op als de
+  virtuele klok ingaat. Het paneel meldt dat terecht als `tijd-terug`. In een gewone botrun kwam het niet voor.
+- `scripts/bezitinterior_test.mjs` faalt op deze basis ("een gast in andermans spel kan niets sturen"); niet door deze branch.
+
+Nog niet bekeken: de routes `opening` en `halfuur` in Electron (`minStappen` van `halfuur` is daardoor nog leeg), `--run-summary`
+in Electron, `klein.yml` en `nacht.yml` op Actions (niet gepusht), en het rooster van de nachtsuite (uit tot de eigenaar het aanzet).
