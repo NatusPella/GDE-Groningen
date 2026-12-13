@@ -723,10 +723,8 @@ function syncVehicleMeshes(world, player) {
     disposeObject(mesh);
     vehicleMeshes.delete(id);
   }
-  if (!built && !cine) parkedPre.tick(sleepingParkedCars(world), player, deadline);
-  plan.spend('actors', performance.now() - vt0);
+  if (!built && !cine) parkedPre.tick(sleepingParkedCars(world), player, deadline); plan.spend('actors', performance.now() - vt0);
 }
-
 const parkedPre = createParkedPrebuild({ build: (v) => enableShadows(buildVehicleActor(v), false), dispose: disposeObject, hasMesh: (id) => vehicleMeshes.has(id), slow: (ms) => { if (ms >= 25) hitchlog.note('geparkeerde auto voorbouwen', ms); } });
 // A driver figure is a full person mesh (several ms to build), so it is
 // prepared a little ahead - one per frame - while the car is still beyond
