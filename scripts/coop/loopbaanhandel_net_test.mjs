@@ -35,7 +35,7 @@ await t('een gast verkoopt aan een andere gast via de host: twee kassen, goedere
     assert.equal(g1.handelVoorraad.zaad, 6, 'de verkoper leverde 4'); assert.equal(g2.handelVoorraad.zaad, 4, 'de koper kreeg 4');
     assert.deepEqual(totaal([hw, g1, g2]), voor, 'er is geld noch zaad bijgekomen of verdwenen');
     assert.equal(hw.money, hostVoor, 'de host raakte niets'); assert.deepEqual(voorraad(hw), hostVoorraad);
-    assert.equal(g1.coopVerdiend || 0, 80, 'de save van een gast boekt zijn verdienste'); assert.equal(g2.coopVerdiend || 0, -80);
+    assert.equal(g1.coopVerdiend || 0, 80, 'de save van een gast boekt zijn verdienste'); assert.equal(g2.coopVerdiend || 0, 0, 'een aankoop trekt de verdienteller niet onder nul (audit 13-12)');
   } finally { await s.stop(); }
 });
 
