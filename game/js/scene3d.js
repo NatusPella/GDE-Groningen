@@ -14,6 +14,7 @@ import { MODS } from './cheatmods.js';
 import { gridItems } from './spatialgrid.js';
 import { terrainHoleRows } from './terraincache.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import './lightpatch.js'; // de nachtlichtenpool slaat uitgedoofde lichten over in elke shader (zie daar)
 
 const _camHits = [];
 const _camSphere = new THREE.Sphere();
@@ -245,17 +246,6 @@ const waterNearDrawn = (map, x, y, r) => {
   const list = map.waterNear(x, y, r);
   return map.duplicateWater ? list.filter((w) => !map.duplicateWater.has(w)) : list;
 };
-
-// The night-light pool keeps a fixed number of point/spot lights in every lit
-// shader. A light that is dark (daytime) or out of range contributes exactly
-// zero, so its BRDF evaluation is skipped per fragment instead of summed.
-(() => {
-  const call = '\t\tRE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
-  const parts = THREE.ShaderChunk.lights_fragment_begin.split(call);
-  if (parts.length !== 4) return; // point, spot, directional
-  THREE.ShaderChunk.lights_fragment_begin = parts[0] + '\t\tif ( directLight.visible )\n' + call
-    + parts[1] + '\t\tif ( directLight.visible )\n' + call + parts[2] + call + parts[3];
-})();
 
 const LEVEL_HEIGHT = 3.1;
 let DRAW_DIST = DETAIL_BASE; // the high-detail radius (viewdist.js detailDistanceFor)
