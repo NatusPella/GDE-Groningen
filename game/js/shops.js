@@ -37,7 +37,7 @@ import { registerShopIcon } from './shopicon.js';
 import { furnitureShopHook as furnitureShop, collectHook } from './latehooks.js';
 import { prepareStoryShop, currentStep } from './storyquery.js';
 import { markStoryItems, noteStoryPurchase } from './storyshop.js';
-import { discountedNow, shopFactorNow } from './reputationlive.js'; // G38: korting voor een goede naam
+import { discountedNow, shopFactorNow, winkelierGroetNow } from './reputationlive.js'; // G38: korting voor een goede naam
 import { REWARD_PAINTS } from './collectrewards.js'; // G38: lakken die je met verzamelen vindt
 import { isPeckish, hungerAte } from './hungerlive.js'; // G38: licht honger: eten zet de maag op nul, met trek eet je meteen
 import { jobLevel } from './sidejobs.js';
@@ -781,6 +781,8 @@ export function tryShopInteract(world) {
   }
   if (boxShut(world, s)) { world.addMessage(BOX_SHUT(s.name), 3); return true; }
   noteerBezoek(world, s.type);
+  const groet = winkelierGroetNow(shopVisits[s.type]); // #1642: de winkelier kent je (alleen tekst, per speler)
+  if (groet) world.addMessage(`${s.name}: ${groet}`, 3.5);
   prepareStoryShop();
   if (world.audioEvents && world.audioEvents.length < 64) world.audioEvents.push({ kind: 'fx', name: 'shop_bell', x: s.x, y: s.y });
   openShopMenu(world, shopMenu(world, s));

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Reputatie, de winkelier kent je (#1642): bij het openen van een winkel zegt de verkoper iets naar je naam in de stad (wantrouwig onder 30, hartelijk vanaf 70, vaste klant vanaf het vierde bezoek), als tekst zonder stem. Per speler en lokaal; een gast krijgt dezelfde haak. Nog niet in beeld bekeken; de burgemeestersgroet in een veroverde wijk en meer reputatiehaken op straat volgen.
 - Inbreken, schone klus (#1625): een inbraak waarbij niemand je hoorde of zag (stil slot, geen schop of schot, bewoner slaapt of is er niet) levert de helft meer buit op; de melding zegt het. Per speler, lokaal; de inbraakstatistieken staan al in de opslag (STAT_DEFAULTS, getest). Nog niet in beeld bekeken; gezien-meter, belklok en slaapbalk volgen.
 - Bijbanen, rapportcijfer en Soepel-teller (#1622): na een dienst staat er een rapportcijfer (1 tot 10, met komma) op basis van de betaalde rondes, de rondes met Vlot of Bliksemsnel (Soepel) en aanrijdingen; staken of mislukken blijft onder de 6. Per speler en lokaal in zijn eigen dienst. Nog niet in beeld bekeken; klant dichtbij, lopende fooi en meer taxiklanten volgen in een eigen issue.
 - Fotomodus, de klik klopt (#1640): een foto geeft het sluitergeluid, in de app gaat de foto zonder bewaarvenster naar Afbeeldingen/GDE Groningen (met een knop Map openen) en B zet de balk onderin weg voor een schone kijk. Lokaal per speler, niets het net op. Nog niet in beeld of geluid bekeken.

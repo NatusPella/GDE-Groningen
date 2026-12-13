@@ -113,6 +113,21 @@ export function stareChance(score) {
 }
 export const STARE_LINES = ['Is dat niet die van de krant?', 'Ik hou je in de gaten, hoor.', 'Daar heb je die weer.', 'Hou je handen maar thuis.'];
 
+// #1642: de winkelier kent je. Een korte regel bij het openen van de winkel, naar je naam in de stad en hoe vaak je er kwam
+// (bezoeken telt dit bezoek mee). Alleen tekst, geen stem; leeg als er niets te zeggen valt (een eerste bezoek met een gewone naam).
+// De regel wisselt per bezoek, zonder toeval, zodat hij niet elke keer hetzelfde klinkt.
+export const WINKELIER_LAAG = ['Jij weer. Handen in je zakken, graag.', 'Ik heb je naam gehoord. Niet van de leuke kant.', 'Kijk maar, maar aanraken kost geld.'];
+export const WINKELIER_HOOG = ['Als dat niet de burgemeester van de straat is! Fijn dat je er bent.', 'Voor jou doe ik de deur open. Zeg het maar.', 'Iedereen praat over je. Ik heb nog wat achter de hand.'];
+export const WINKELIER_VAST = ['Dag, vaste klant. Het gewone?', 'Daar is ons trouwe publiek weer.', 'Weer langs? Gezellig. Zeg het maar.'];
+export function winkelierGroet(score, bezoeken = 1) {
+  const s = clampScore(score);
+  const n = Math.max(1, Math.floor(fin(bezoeken, 1)));
+  if (s < 30) return WINKELIER_LAAG[(n - 1) % WINKELIER_LAAG.length];
+  if (s >= 70) return WINKELIER_HOOG[(n - 1) % WINKELIER_HOOG.length];
+  if (n >= 4 && s >= 40) return WINKELIER_VAST[(n - 4) % WINKELIER_VAST.length];
+  return '';
+}
+
 // Wat de speler leest: de trede en per gevolg één korte regel, alleen wat nu echt geldt (het menu toont dit op één plek).
 export function reputationEffects(score) {
   const s = clampScore(score);

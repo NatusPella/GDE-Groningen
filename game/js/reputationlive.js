@@ -9,7 +9,7 @@
 // rekent met dezelfde score. Test: scripts/reputation_test.mjs.
 import {
   saveReputation, loadReputation, storedLegacyState, migrateReputation, adjustReputation, driftReputation,
-  reputationView, reputationEffects, scoreOf, tierOf, shopFactor, jobFactor, heatFactor, greetFactor, stareChance, discounted,
+  reputationView, reputationEffects, scoreOf, tierOf, shopFactor, jobFactor, heatFactor, greetFactor, stareChance, discounted, winkelierGroet,
 } from './reputation.js';
 import { KEYS } from './storagekeys.js';
 
@@ -111,5 +111,6 @@ export const jobFactorNow = () => jobFactor(reputationScore());
 export const heatFactorNow = () => heatFactor(reputationScore());
 export const greetFactorNow = () => greetFactor(reputationScore());
 export const stareChanceNow = () => stareChance(reputationScore());
+export const winkelierGroetNow = (bezoeken) => winkelierGroet(reputationScore(), bezoeken); // #1642
 export const reputationEffectsNow = () => reputationEffects(reputationScore());
 export const reputationNow = () => reputationView(currentReputation());
