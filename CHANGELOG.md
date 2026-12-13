@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een medespeler kan een scène starten, niet alleen de gastheer: zet een gast een verhaalscène in gang, dan speelt de gastheer hem mee en krijgen de andere spelers hem ook te zien (elk op zijn eigen klok, en iedereen kan zijn eigen weergave overslaan met Spatie). Samen spelen: de scène is gedeeld voor wie in de sessie zit; voortgang en beloning blijven van de speler die de stap speelt.
 - Overslaan van een scène is geen hostrecht meer: slaat de gastheer een gedeelde scène over, dan spelen de medespelers hem gewoon uit op hun eigen klok; wie niet wil kijken, houdt zelf Spatie vast. Samen spelen: elke speler beslist alleen over zijn eigen weergave.
 - Openingscènes lopen door (#1522): een scène die binnen 2,5 seconde na een andere begint, op dezelfde plek (de drie delen van de opening, een scène direct na een scène), duikt niet meer naar zwart en krijgt geen wachtpoort ertussen, zodat het einde van het ene deel niet als een echt einde voelt. Samen spelen: de opening hoort bij wie het spel opende; gasten zien haar niet opnieuw.
 - Soep bij Beppe (#1524): in de scène staat geen tweede huisje meer naast het echte huis van Beppe; het echte huis is de achtergrond. Samen spelen: een filmscène hoort bij wie de stap speelt, de gasten zien het huis zoals het in de wereld staat.

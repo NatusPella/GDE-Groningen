@@ -23,7 +23,7 @@ import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
 import { coopStep, missieGastVerzoek } from './coopglue.js';
 import { gateOn, setGate, hekBericht } from './coopgate.js';
 import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
-import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
+import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
 import { wapenCode, aanvalCode, volgendeStoel, stapSprong, BUK_TEMPO, KNOP_SPRING } from './coopspeler.js'; import { figureSit, stepSit, sitRecord } from './sitspots.js'; // zitten op stoelen, banken en bankjes (#1400)
@@ -1642,9 +1642,16 @@ export function handleEvent(world, body, van = 0) {
       if (sc.filmpje && !was && world.addMessage && world.coopCutBezig == null) world.addMessage(filmpjeTekst(openerNaam(world.coopRoster, true)), 4);
       return true;
     }
+    case 'cutdeel': { // een gast start een scène (13-12): de host speelt hem ook en geeft hem door aan de andere gasten
+      if (!n || n.role !== 'host' || van < 1) return false;
+      const p = cutDeelDoorgeven(world, body, van);
+      if (p && !cutGastBezet(world)) cutGastSpeel(world, p); else if (p) cutGastWacht(world, p);
+      return true;
+    }
     case 'cut': { // de scène van de gastheer (coopcut.js): in stukjes; compleet = meteen mee afspelen
       if (!n || n.role !== 'client') return false;
       const v = n.cutVerzamelaar || (n.cutVerzamelaar = nieuwCutVerzamelaar());
+      if (body.van != null && body.van === (n.session && n.session.slot)) return true; // de eigen scène die de host doorgeeft: de afzender speelt hem al
       const p = v.voegToe(body); if (body.i === 0) cutSpoor(world, 'gast-stuk0', body.id, body.n); if (!p) return true;
       cutSpoor(world, 'gast-compleet', p.id);
       // (#714) zit de gast in zijn eigen menu, kaart, winkel, telefoon of minigame, dan wacht de kopie tot hij vrij is

@@ -54,7 +54,7 @@ import { plannedVoiceLines } from './voicetiming.js';
 import { applyShotLight, resolveShotLight, rimOf, rimPosition } from './shotlight.js';
 import { adoptSetLight } from './setlights.js';
 import { getSettings } from './settings.js';
-import { cutPakket, cutHostId, cutHostStart, cutHostEnd, cutHostTik, cutGastTik, cutsceneScene, cutsceneVerdeling, acteurRol, cutSpoor } from './coopcut.js';
+import { cutPakket, cutHostId, cutHostStart, cutGastStartDeel, cutHostEnd, cutHostTik, cutGastTik, cutsceneScene, cutsceneVerdeling, acteurRol, cutSpoor } from './coopcut.js';
 
 import { devWarn } from './devwarn.js';
 const STEL = { tempo: setCinematicRate, tijd: setCinematicTime };
@@ -813,6 +813,7 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   });
   // samen spelen: de gasten spelen dezelfde scène (na de start, zodat een scène die niet begint ook niet wordt doorgestuurd)
   if (!ok && real) real.release();
+  if (ok && !replay && w.coopNet && w.coopNet.role === 'client') cutGastStartDeel(w, cutPakket({ def: useDef, lines: sceneLines, duration: sceneDur, anchor: real ? anchor0 : at, cine, voices })); // een gast die een scène start deelt hem (13-12)
   if (ok && !replay && w.coopNet && w.coopNet.role === 'host') cutHostStart(w, cutId, cutPakket({ def: useDef, lines: sceneLines, duration: sceneDur, anchor: real ? anchor0 : at, cine, voices }));
   return ok;
 }
