@@ -332,6 +332,106 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "bezit-vee-wereld",
+      "titel": "Melkvee op een eigen weide (#1101)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitVee": "melkvee",
+          "n": 8
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -18,
+            -18,
+            4
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "bezit-vee-menu",
+      "titel": "Percelen met een kudde in het beheer (#1101)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitVee": "melkvee",
+          "n": 8
+        }
+      ],
+      "acties": [
+        {
+          "bezitScroll": "percelen",
+          "klik": "[data-vd=\"kies\"]"
+        }
+      ]
+    },
+    {
+      "id": "bezit-keten-menu",
+      "titel": "Gevulde kaasketen in Land en bedrijf (#1103)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitKeten": true
+        }
+      ],
+      "acties": [
+        {
+          "bezitScroll": "ketens"
+        }
+      ]
     }
   ]
 }

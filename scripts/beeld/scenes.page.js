@@ -40,12 +40,41 @@ async function bsMain() {
       const v = BL.forSaleView([player.x - r, player.y - r, player.x + r, player.y + r], 0.3);
       return { BL, lijst: (v.shapes || []).filter((q) => { const o = BL.parcelOffer(q.id); return o && o.forSale && o.shape; }) };
     },
-    koop: async (n, geld) => {
-      const { BL, lijst } = await bezit.dichtbij(8000);
+    koop: async (n, geld, soort) => {
+      const { BL, lijst: alle } = await bezit.dichtbij(8000);
+      const lijst = soort ? alle.filter((q) => q.kind === soort) : alle;
       world.money = Math.max(world.money || 0, geld || 100000);
       bezit.eerste = lijst[0] || null;
       let k = 0; for (const q of lijst) { if (k >= n) break; if (BL.koopPerceel(world, q.id).ok) k++; }
       if (k < n) throw new Error('maar ' + k + ' van ' + n + ' percelen gekocht');
+    },
+    // Vee op het eerste gekochte perceel (een weide): melkvee, schapen of kippen
+    vee: async (soort, n) => {
+      if (!bezit.eerste) throw new Error('nog geen perceel gekocht');
+      const BL = await import('/js/bezitlive.js'), LS = await import('/js/livestock.js');
+      const r = LS.stockHerd(BL.getBezit(), bezit.eerste.id, soort, n || 5);
+      if (!r.ok) throw new Error('vee niet geplaatst: ' + (r.why || '?'));
+    },
+    // Een gevulde kaasketen: melkvee op het eerste perceel, een verwerker (industrie) en een verkooppunt (winkel) in de buurt gekocht en gekoppeld
+    keten: async () => {
+      if (!bezit.eerste) throw new Error('nog geen perceel gekocht');
+      const BL = await import('/js/bezitlive.js'), LS = await import('/js/livestock.js');
+      world.money = Math.max(world.money || 0, 2000000);
+      LS.stockHerd(BL.getBezit(), bezit.eerste.id, 'melkvee', 8);
+      const winkels = ['supermarkt', 'winkel', 'kiosk', 'souvenir', 'bakker', 'slager'];
+      for (const [schakel, test] of [['kaasmakerij', (o) => o.kind && o.kind.cls === 'industry'], ['verkoop', (o) => o.kind && winkels.includes(o.kind.type)]]) {
+        let gevonden = null;
+        for (const r of [1500, 5000, 12000]) { gevonden = BL.buildingsNear(player.x, player.y, r, 600).find((o) => o.forSale && test(o)); if (gevonden) break; }
+        if (!gevonden) throw new Error('geen pand voor ' + schakel);
+        const k = BL.koopPand(world, gevonden.osm); if (!k.ok) throw new Error('pand kopen: ' + (k.text || k.why));
+        const c = BL.koppelSchakel('kaas', schakel, gevonden.osm); if (!c.ok) throw new Error('koppelen: ' + (c.text || c.why));
+      }
+    },
+    // Scrol een sectie van Land en bedrijf in beeld (data-sectie) en klik er eventueel op een knop in
+    scroll: async (sectie, klik) => {
+      const el = document.querySelector('[data-sectie="' + sectie + '"]'); if (!el) throw new Error('sectie niet gevonden: ' + sectie);
+      el.scrollIntoView({ block: 'start' }); await wacht(10);
+      if (klik) { const k = el.querySelector(klik); if (!k) throw new Error('knop niet gevonden: ' + klik); k.click(); await wacht(20); el.scrollIntoView({ block: 'start' }); }
     },
     kaart: async () => {
       const { lijst } = await bezit.dichtbij(8000);
@@ -64,7 +93,10 @@ async function bsMain() {
   const acties = async (lijst) => {
     for (const a of lijst || []) {
       if (a.bezitOpen) await bezit.open();
-      else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld);
+      else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld, a.soort);
+      else if (a.bezitVee) await bezit.vee(a.bezitVee, a.n);
+      else if (a.bezitKeten) await bezit.keten();
+      else if (a.bezitScroll) await bezit.scroll(a.bezitScroll, a.klik);
       else if (a.bezitKaart) await bezit.kaart();
       else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); let d = bezit.eerste; if (a.paal) { const r = (await import('/js/bezitlive.js')).getBezit().parcels[bezit.eerste.id]; const c = r && (r.c || r.a); if (c) d = { x: c[0], y: c[1] }; } placePlayer(d.x, d.y); await rustig(); if (a.cam) camOp(d, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
       else if (a.toets) await press(a.toets, a.beelden || 2);
