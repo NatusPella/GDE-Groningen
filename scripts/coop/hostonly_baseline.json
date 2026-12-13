@@ -1,23 +1,14 @@
 {
  "registers": {
-  "activiteit/drift": "nee",
   "activiteit/evenementen": "deels (host-only)",
   "activiteit/geheimen": "deels (host-only)",
-  "activiteit/hogelandrit": "nee",
   "activiteit/safehuis": "deels (host-only)",
   "activiteit/snackketen": "deels (host-only)",
   "activiteit/thuis": "deels (lokaal)",
-  "activiteit/vaardienst": "deels (host-only)",
-  "activiteit/vliegschool": "nee",
-  "activiteit/vluchtdienst": "deels (host-only)",
-  "activiteit/voetbaltraining": "deels (lokaal)",
+  "activiteit/vaardienst": "deels (lokaal)",
   "activiteit/wandeling": "deels (host-only)",
-  "activiteit/waterski": "nee",
   "minigame/duif": "deels",
-  "minigame/pg_fierljep": "nee",
   "minigame/pg_foodtruck": "deels",
-  "minigame/pg_koe": "nee",
-  "minigame/pg_skutsje": "nee",
   "missie/boat": "nee",
   "missie/stunt": "deels",
   "regel/bijbanen": "deels",
@@ -27,7 +18,6 @@
   "regel/missies": "deels",
   "regel/moeilijkheid": "deels",
   "regel/sturen": "deels",
-  "regel/voertuig-kopen": "nee",
   "stap/blast": "deels",
   "stap/train": "nee",
   "voertuig/ballon": "deels",
@@ -46,7 +36,7 @@
    "host": 0
   },
   "activities.js": {
-   "rol": 1,
+   "rol": 2,
    "zin": 0,
    "host": 0
   },
@@ -65,11 +55,6 @@
    "zin": 0,
    "host": 0
   },
-  "bezitbeheer.js": {
-   "rol": 1,
-   "zin": 0,
-   "host": 0
-  },
   "bezitmarker3d.js": {
    "rol": 1,
    "zin": 0,
@@ -78,7 +63,7 @@
   "bezitnet.js": {
    "rol": 0,
    "zin": 0,
-   "host": 9
+   "host": 14
   },
   "bezitui.js": {
    "rol": 1,
@@ -146,13 +131,13 @@
    "host": 0
   },
   "coopclient.js": {
-   "rol": 6,
+   "rol": 7,
    "zin": 0,
    "host": 0
   },
   "coopcut.js": {
-   "rol": 1,
-   "zin": 1,
+   "rol": 2,
+   "zin": 0,
    "host": 0
   },
   "coopfigures3d.js": {
@@ -193,7 +178,7 @@
   "coopnet.js": {
    "rol": 1,
    "zin": 11,
-   "host": 0
+   "host": 1
   },
   "coopscene.js": {
    "rol": 1,
@@ -218,7 +203,12 @@
   "coopstatus.js": {
    "rol": 0,
    "zin": 2,
-   "host": 12
+   "host": 8
+  },
+  "coopzwem.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
   },
   "cutpreview.js": {
    "rol": 0,
@@ -230,12 +220,12 @@
    "zin": 0,
    "host": 0
   },
-  "evenementenlive.js": {
+  "driftzone.js": {
    "rol": 1,
    "zin": 0,
    "host": 0
   },
-  "farmworkers.js": {
+  "evenementenlive.js": {
    "rol": 1,
    "zin": 0,
    "host": 0
@@ -256,6 +246,11 @@
    "host": 0
   },
   "garages.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "gore3d.js": {
    "rol": 3,
    "zin": 0,
    "host": 0
@@ -267,11 +262,6 @@
   },
   "hengelen.js": {
    "rol": 2,
-   "zin": 0,
-   "host": 0
-  },
-  "herdview.js": {
-   "rol": 1,
    "zin": 0,
    "host": 0
   },
@@ -371,9 +361,14 @@
    "host": 0
   },
   "onderdelenlive.js": {
-   "rol": 3,
+   "rol": 4,
    "zin": 0,
    "host": 0
+  },
+  "openingstart.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
   },
   "ovhintlive.js": {
    "rol": 2,
@@ -410,6 +405,11 @@
    "zin": 0,
    "host": 0
   },
+  "pg_skutsje.js": {
+   "rol": 3,
+   "zin": 0,
+   "host": 0
+  },
   "phone.js": {
    "rol": 2,
    "zin": 0,
@@ -424,6 +424,11 @@
    "rol": 1,
    "zin": 0,
    "host": 0
+  },
+  "postgame.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 1
   },
   "radio.js": {
    "rol": 1,
@@ -476,11 +481,16 @@
    "host": 0
   },
   "shops.js": {
-   "rol": 7,
+   "rol": 13,
    "zin": 0,
    "host": 0
   },
   "skatepark.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "snelladen.js": {
    "rol": 1,
    "zin": 0,
    "host": 0
@@ -491,7 +501,7 @@
    "host": 0
   },
   "story.js": {
-   "rol": 4,
+   "rol": 5,
    "zin": 0,
    "host": 0
   },
@@ -515,11 +525,6 @@
    "zin": 1,
    "host": 0
   },
-  "taxirank.js": {
-   "rol": 1,
-   "zin": 0,
-   "host": 0
-  },
   "terugkeerrun.js": {
    "rol": 1,
    "zin": 0,
@@ -530,8 +535,18 @@
    "zin": 0,
    "host": 0
   },
+  "treindienststart.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
   "uitjepaneel.js": {
    "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "vliegschool.js": {
+   "rol": 4,
    "zin": 0,
    "host": 0
   },
@@ -540,10 +555,35 @@
    "zin": 0,
    "host": 0
   },
+  "voetbalclubnet.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "voetbalpresentatie.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
   "voetbaltrainingrun.js": {
    "rol": 1,
    "zin": 0,
    "host": 0
+  },
+  "vrachtkonvooi.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
+  },
+  "vrachtkonvooinet.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
+  },
+  "vrachtstaat.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
   },
   "weapondrops.js": {
    "rol": 1,

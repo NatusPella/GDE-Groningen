@@ -19,8 +19,8 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 | Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen (host-only); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
 | Kermis, drift, waterski, hogelandrit | botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende (onderdeel van #1564, #1559) | #1581 |
 | Racers (De Fjord) | een eigen voertuig per speler | #1582 |
-| Fierljeppen en koe-uitdaging | postgame.js draait alleen in de lus van wie het spel opende | #1583 |
-| Skûtsje-duel | een eigen boot per speler | #1585 |
+| Fierljeppen en koe-uitdaging | opgelost (golf2 p22b): de hub draait per speler (`gastTick`), zie COOP-GAST.md | #1583 |
+| Skûtsje-duel | opgelost (golf2 p22b): een eigen skûtsje met eigen physics per speler, de brug via de host | #1585 |
 | Heli-uitdaging en vliegschool | een eigen toestel en eigen uitdagingsstaat per speler | #1586 |
 | Missiestappen en voertuigrollen | trein en boot (nee), blast en stunt (deels), politieauto, trein, ballonbrander, bus- en lijndienst, een opdracht via de telefoon, filmpje overslaan | #1565 |
 | Interface voor laden, overdragen en bewaren | een laad-stemming starten (`pausemenu.js`, `saveslotsui.js`: alleen host), overdragen aanbieden (`coophostwisselnet.js`: "Alleen wie het spel opende kan het overdragen") | #1566 |
@@ -39,24 +39,15 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 
 | Register | Onderdeel | Stand |
 |---|---|---|
-| activiteit | drift | nee |
 | activiteit | evenementen | deels (host-only) |
 | activiteit | geheimen | deels (host-only) |
-| activiteit | hogelandrit | nee |
 | activiteit | safehuis | deels (host-only) |
 | activiteit | snackketen | deels (host-only) |
 | activiteit | thuis | deels (lokaal) |
-| activiteit | vaardienst | deels (host-only) |
-| activiteit | vliegschool | nee |
-| activiteit | vluchtdienst | deels (host-only) |
-| activiteit | voetbaltraining | deels (lokaal) |
+| activiteit | vaardienst | deels (lokaal) |
 | activiteit | wandeling | deels (host-only) |
-| activiteit | waterski | nee |
 | minigame | duif | deels |
-| minigame | pg_fierljep | nee |
 | minigame | pg_foodtruck | deels |
-| minigame | pg_koe | nee |
-| minigame | pg_skutsje | nee |
 | missie | boat | nee |
 | missie | stunt | deels |
 | regel | bijbanen | deels |
@@ -66,13 +57,12 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | regel | missies | deels |
 | regel | moeilijkheid | deels |
 | regel | sturen | deels |
-| regel | voertuig-kopen | nee |
 | stap | blast | deels |
 | stap | train | nee |
 | voertuig | ballon | deels |
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 106 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (147 rolcontroles, 36 zinnen, 49 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 116 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (166 rolcontroles, 38 zinnen, 56 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->

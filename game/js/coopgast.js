@@ -21,8 +21,10 @@ export const ALLEEN_EIGEN_SPEL = 'Dat kan alleen in je eigen spel.';
 // Zwemmen in het zwembad en een ritje in het reuzenrad Hoogvlieger (G11, 11-12) ook: ze zetten het lichaam van de gast alleen op ZIJN eigen scherm in het
 // water of in een gondel (LICHAAM_LOKAAL: de host-snapshot verplaatst zijn eigen lichaam dan niet terug, coopclient.js); bij de host staat hij stil bij
 // de instap. Records zijn van hem, het ritje van €2 betaalt hij uit zijn eigen geld; het rad draait bij een gast al mee (coopextra3d.js syncGastKermis).
-export const GAST_ACTIVITEITEN = new Set(['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid', 'zwembad', 'hoogvlieger', 'vliegschool', 'waterski', 'voetbal', 'voetbaltraining']); // vliegschool (#1568): het menu en de uitslag zijn van de gast, de gastheer zet het toestel neer en rekent; voetbal: een gast speelt zijn eigen competitieronde en zijn eigen vriendschappelijke wedstrijd lokaal (#1567)
-export const LICHAAM_LOKAAL = new Set(['zwembad', 'hoogvlieger', 'waterski', 'voetbal']);
+// De duels van Jelle (fierljeppen, de koe van Ome Jan, het skûtsje; golf2 p22b, #1583, #1585) ook: de hub van postgame.js draait bij elke speler zelf, met een eigen
+// voertuig en physics op zijn eigen scherm (coopduel.js); zijn lichaam blijft daar lokaal (LICHAAM_LOKAAL) en de anderen zien hem bezig.
+export const GAST_ACTIVITEITEN = new Set(['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid', 'zwembad', 'hoogvlieger', 'vliegschool', 'waterski', 'voetbal', 'voetbaltraining', 'pg_fierljep', 'pg_koe', 'pg_skutsje']); // vliegschool (#1568): het menu en de uitslag zijn van de gast, de gastheer zet het toestel neer en rekent; voetbal: een gast speelt zijn eigen competitieronde en zijn eigen vriendschappelijke wedstrijd lokaal (#1567)
+export const LICHAAM_LOKAAL = new Set(['zwembad', 'hoogvlieger', 'waterski', 'voetbal', 'pg_fierljep', 'pg_koe', 'pg_skutsje']);
 export const activiteitMagLokaal = (id) => GAST_ACTIVITEITEN.has(id);
 // Wat een gast aan de host meldt als hij zo'n activiteit speelt (alleen bij een wisseling; een oudere host negeert het bericht)
 export const bezigEvent = (id) => ({ k: 'bezig', a: GAST_ACTIVITEITEN.has(id) ? id : null });

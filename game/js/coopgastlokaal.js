@@ -36,6 +36,7 @@ import { tryControle } from './kaartjescontrole.js';
 import { tryWrakduikInteract } from './wrakduikenlive.js';
 import { gesprekActive } from './beppe_gesprek.js';
 import { devWarn } from './devwarn.js';
+import { tryPostgameInteract, postgameGastBezig } from './postgame.js'; // de duels van Jelle (fierljeppen, de koe, het skûtsje) doet een gast zelf (golf2 p22b, #1583, #1585)
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
@@ -144,7 +145,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (input.wasPressed('o') && inTrein && !(world.coopHostMissie && world.coopHostMissie.actief)) { input.consume('o'); gastTrein(world, 'deur'); } // de deuren: de conducteur (#492)
   if (input.wasPressed('k') && inTrein) { input.consume('k'); gastTrein(world, 'waak'); } // de waakzaamheidsknop: de conducteur (#492)
   if ((inTrein || world.trainWalk) && gastTreinTik(world, dt)) return true; // T: lopen door de trein, E: een kaartje controleren (#492)
-  const bezig = updateActivitiesGast(dt, world); // hengelen, pannenkoeken bakken, de beiaard: op je eigen scherm (#429)
+  const bezig = updateActivitiesGast(dt, world) || postgameGastBezig(world); // hengelen, pannenkoeken bakken, de beiaard (#429) en een duel van Jelle: op je eigen scherm
   meldBezig(world, bezig);
   if (bezig) return true;
   if (gesprekActive()) return true; // F4j: een gesprek met Beppe loopt (E, Enter, 1-3: beppe_gesprek.js tickGesprek, uit Beppe's tik); de E hoort bij het gesprek, niet bij instappen
@@ -161,6 +162,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;
   if (!zitIn && tryBeppeGardenInteract(world)) return true;
   if (!zitIn && tryControle(world)) return true; // G17 (#1460): de perronronde van een gast loopt op zijn eigen scherm, met zijn eigen loopbaan en geld (kaartjescontrole.js) // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
+  if (!zitIn && tryPostgameInteract(world)) return true; // een duel van Jelle starten bij zijn plek: eigen start, eigen voertuig, eigen score en beloning (golf2 p22b)
   if (tryWrakduikInteract(world)) return true; // G17 (#1460): wrakduiken op je eigen scherm, ook vanuit de boot van een ander; de vondst is van jou
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)

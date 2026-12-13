@@ -5112,6 +5112,87 @@
           "wacht": 120
         }
       ]
+    },
+    {
+      "id": "samen-duel-fierljep",
+      "titel": "Samen spelen: de plek van het fierljep-duel met Jelle, zoals elke speler hem ziet, ook een gast (golf2 p22b, #1583, nagebootst: de hub is geforceerd open, niet met een tweede venster)",
+      "soort": "wereld",
+      "plek": {
+        "x": -261.4,
+        "y": 1154.9
+      },
+      "cam": [
+        -9,
+        -7,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.6
+      ],
+      "acties": [
+        {
+          "eval": "window.__postgame.unlock();"
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "samen-duel-skutsje",
+      "titel": "Samen spelen: de kade van de skûtsje-sprint met de twee klaarliggende skûtsjes, zoals elke speler hem ziet (golf2 p22b, #1585, nagebootst: de hub is geforceerd open)",
+      "soort": "wereld",
+      "plek": {
+        "x": 747.3,
+        "y": 394.5
+      },
+      "cam": [
+        -14,
+        -10,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "eval": "window.__postgame.unlock();"
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "samen-duel-koe",
+      "titel": "Samen spelen: de plek van Ome Jan bij Ten Boer, zoals elke speler hem ziet (golf2 p22b, #1583, nagebootst: de hub is geforceerd open)",
+      "soort": "wereld",
+      "plek": {
+        "x": 8572.75,
+        "y": -6583.23
+      },
+      "cam": [
+        -10,
+        -8,
+        3.4
+      ],
+      "kijk": [
+        0,
+        0,
+        1.6
+      ],
+      "acties": [
+        {
+          "eval": "window.__postgame.unlock();"
+        },
+        {
+          "wacht": 90
+        }
+      ]
     }
   ]
 }
