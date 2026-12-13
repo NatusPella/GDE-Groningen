@@ -80,7 +80,7 @@ await t('overdracht aan gast 2: de nieuwe host draait de wereld, de anderen verb
   assert.ok(geen(...s.werelden), 'de pauze is bij iedereen weer weg: ' + s.werelden.map((w) => w.coopHold));
   // niets is verloren
   assert.deepEqual(s.werelden.map((w) => w.money), geld, 'ieders geld is van zichzelf en blijft gelijk');
-  assert.equal(g2.wanted, 2, 'gezocht blijft 2'); assert.ok(g2.coopOverdracht.klaar);
+  assert.equal(g2.wanted, 0, 'gezocht is per speler (audit 13-12): de nieuwe host houdt zijn eigen niveau (0), niet de 2 van de oude host'); assert.ok(g2.coopOverdracht.klaar);
   assert.equal(g2.calendar.day, 12, 'dezelfde dag');
   assert.ok(Math.abs(g2.clock - klokVoor) < 1.5, `dezelfde tijd van de dag (${g2.clock} tegen ${klokVoor})`);
   assert.ok(Math.hypot(g2.player.x - plekVoor.x, g2.player.y - plekVoor.y) < 5, `de nieuwe host blijft staan, geen sprong (${g2.player.x},${g2.player.y} tegen ${plekVoor.x},${plekVoor.y})`);
@@ -89,7 +89,7 @@ await t('overdracht aan gast 2: de nieuwe host draait de wereld, de anderen verb
   const wv = weerEvent(g2.weatherState); assert.equal(JSON.stringify(wv), weerVoor, 'hetzelfde weer');
   // de anderen zien de wereld van de nieuwe host: gezocht en klok volgen hem
   await s.step(4);
-  for (const w of [s.hw, g1, g3]) { const sm = w.coopNet.session.world(); assert.ok(sm, 'snapshot'); assert.equal(sm.shared.wanted, 2, 'gezocht bij de gast: ' + w.coopNet.role); }
+  for (const w of [s.hw, g1, g3]) { const sm = w.coopNet.session.world(); assert.ok(sm, 'snapshot'); assert.equal(sm.shared.wanted, 0, 'gezocht bij de gast: ' + w.coopNet.role); }
   assert.ok(tekstIn(g2, /overgenomen/), 'melding bij de nieuwe host'); assert.ok(g2.coopWisselUi.einde);
   // beloningen lopen nu via de nieuwe host naar ieders eigen portemonnee
   const slotVanOud = s.hw.coopNet.session.slot; assert.ok(slotVanOud >= 1, 'wie het spel opende heeft een plek als gast');
@@ -235,13 +235,13 @@ await t('de host valt weg met 3 gasten: de gast met de beste verbinding neemt he
   assert.ok(geen(g1, g2, g3), 'geen pauze meer: ' + [g1, g2, g3].map((w) => w.coopHold));
   assert.equal(s.kamers.size, 1, 'precies één opvolger opende een kamer'); assert.equal([...s.kamers.values()][0].door, 3);
   // de wereld van wie het spel opende staat bij de nieuwe host
-  assert.equal(g3.calendar.day, 12, 'dezelfde dag'); assert.equal(g3.wanted, 2, 'dezelfde sterren');
+  assert.equal(g3.calendar.day, 12, 'dezelfde dag'); assert.equal(g3.wanted, 0, 'sterren zijn per speler (audit 13-12): de nieuwe host erft die van de weggevallen host niet');
   assert.ok(Math.abs(g3.clock - klokVoor) < 25, 'de klok loopt door vanaf de laatste stand (' + g3.clock + ' tegen ' + klokVoor + ')');
   assert.deepEqual(g3.mission, { phase: 'active', label: 'Het Loket', index: 3, t: 41, deel: 2, timeLeft: 95 }, 'de lopende opdracht is hervat, op dezelfde stage'); assert.deepEqual(g3.kapot, ['kliko@3', 'bord@9', 'stoel@14'], 'kapotte objecten');
   assert.equal(g3.coopOverdracht.spelers.length, 4, 'de spelerslijst van de momentopname'); assert.ok(g3.coopOverdracht.klaar);
   assert.equal(g1.money, 100, 'ieders eigen geld blijft'); assert.equal(g3.money, 120);
   // het spel loopt echt: snapshots van de nieuwe host, en hij zorgt zelf weer voor een herstelmomentopname
-  for (const w of [g1, g2]) { const sm = w.coopNet.session.world(); assert.ok(sm, 'snapshot'); assert.equal(sm.shared.wanted, 2); }
+  for (const w of [g1, g2]) { const sm = w.coopNet.session.world(); assert.ok(sm, 'snapshot'); assert.equal(sm.shared.wanted, 0); }
   await s.step(14); assert.ok(g1.coopWissel.herstel.laatst && g1.coopWissel.herstel.net === g1.coopNet, 'de nieuwe host stuurt zelf weer herstelmomentopnames'); assert.ok(g3.coopWissel.hostHerstel.stuurde >= 2);
 });
 
