@@ -3507,7 +3507,7 @@ export function update3D(dt, world) {
       playerMesh.rotation.x = 0;
       playerMesh.rotation.z = player.swimTilt || 0;
       playerMesh.position.set(player.x, (player.gz || 0) + (player.z || 0) - (player.wade || 0), player.y);
-      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
+      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water, player.diveDepth || 0); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
       playerMesh.rotation.y = -player.angle;
       playerMesh.scale.y = 1;
       playerMesh.userData.crouch = !!player.crouching;

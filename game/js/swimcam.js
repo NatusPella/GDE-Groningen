@@ -33,8 +33,11 @@ export function swimMeshOffset(clip, tilt) {
   return clip ? SWIM_CLIP_REST + (SWIM_CLIP_MOVING - SWIM_CLIP_REST) * swimMoveBlend(tilt) : 0.1 - 1.6 * Math.cos(tilt || 0);
 }
 // de mesh-hoogte en -kanteling van een zwemmer: z is de waterlijn (swimDepth); bij het uit het water klimmen (water 'climb') staan de voeten op z, die van de waterlijn naar de kade loopt
-export function swimMeshPose(z, tilt, clip, water) {
-  return { y: z + (water === 'climb' ? 0 : swimMeshOffset(clip, tilt)), tilt: clip ? 0 : tilt || 0 };
+// dive (m onder de waterlijn): een duiker met de zwemclip (Quaternius UAL_Swim_Fwd_Loop) leunt voorover, kop omlaag, zodat hij naar de diepte zwemt (#1578)
+export const DIVE_LEAN = -0.75;
+export function swimMeshPose(z, tilt, clip, water, dive = 0) {
+  const lean = dive > 0.3 ? DIVE_LEAN * smooth(dive / 1.2) : 0;
+  return { y: z + (water === 'climb' ? 0 : swimMeshOffset(clip, tilt)), tilt: clip ? lean : (tilt || 0) + lean };
 }
 
 // Een zwemmer van een ander (Samen spelen): alleen z en de plek komen binnen, de kanteling en de zwemstand rekent de ontvanger zelf uit.

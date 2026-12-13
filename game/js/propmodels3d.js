@@ -709,7 +709,35 @@ function bolder() {
   return B.build();
 }
 
-const MAKERS = { bank, afvalbak, fietsenrek: () => fietsenrek(4), bushokje, paaltje, autostoel, dashboard, vetvat, jerrycan, kraampje, ijscokar, gitaarkoffer, gitaar, tv, frituurpan, buisradio, boekenkast, droogrek, verhuisdozen, lijst, poster, laptop, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, kophalsromp, werktuigloods, balenwagen , container20: () => zeecontainer(6.06), container40: () => zeecontainer(12.19), havenkraan, havenhek, lichtmast, heftruck, kabelhaspel, bolder , ...STREETDETAIL_MAKERS };
+// Een scheepswrak op de bodem (#839, #1578): een houten kotter die zijn kiel in het zand heeft, met open spanten, een
+// ingestorte dekhelft, een afgebroken mast met giek, een anker en wier. Voorkant +x, oorsprong op de bodem.
+function scheepswrak() {
+  const B = new GeoBuilder(1);
+  const HOUT = 0x5a4631, NAT = 0x3f3326, PLANK = 0x6b5640, ALG = 0x3d5e34, ZAND = 0x9c8c66, ROEST = 0x6a4a36, KOOL = 0x2a2a28;
+  B.box(0, 0.12, 0, 7.4, 0.24, 0.26, NAT);                                                        // kiel
+  B.box(3.9, 0.55, 0, 0.3, 1.1, 0.24, HOUT, 0, 0, 0, 0.45);                                         // voorsteven
+  B.box(-3.7, 0.5, 0, 0.3, 0.9, 0.3, HOUT, 0, 0, 0, -0.2);                                          // spiegel
+  for (let i = -3; i <= 3; i++) {                                                                  // spanten: open ribben
+    const h = 1.5 - Math.abs(i) * 0.12;
+    for (const s of [-1, 1]) B.box(i * 1.0, 0.78, s * 0.55, 0.12, h, 0.1, i % 2 ? HOUT : NAT, 0, s * 0.35, 0, 0);
+  }
+  for (const s of [-1, 1]) for (const [y, w] of [[0.35, 0.9], [0.7, 0.8], [1.05, 0.6]]) B.box(0.2, y, s * 0.78, 6.6 * w, 0.16, 0.06, PLANK, 0, s * 0.4, 0, 0); // huidplanken, deels weg
+  B.box(1.6, 1.25, -0.5, 2.4, 0.08, 0.7, PLANK, 0, 0, 0, -0.18);                                    // ingestort dek
+  B.box(-1.6, 0.9, 0.3, 1.6, 0.1, 0.6, PLANK, 0, 0, 0.3, 0.22);
+  B.box(-1.9, 0.7, 0, 1.0, 0.7, 0.9, NAT);                                                          // stuurhut, ingestort
+  B.box(-1.9, 1.08, 0, 1.12, 0.06, 1.0, KOOL);
+  B.box(0.4, 1.6, 0.4, 0.14, 2.6, 0.14, HOUT, 0, 0, 0, 0.7);                                       // afgebroken mast
+  B.box(1.9, 0.95, 1.1, 2.0, 0.08, 0.08, HOUT, 0, 0, 0.5, -0.1);                                    // giek
+  B.box(2.9, 0.56, 1.3, 0.1, 0.9, 0.1, ROEST, 0, 0, 0, 0.3);                                         // anker: schacht, arm en stok
+  B.box(2.9, 0.12, 1.3, 0.7, 0.08, 0.08, ROEST);
+  B.box(3.15, 0.55, 1.25, 0.5, 0.06, 0.06, ROEST, 0, 0, 0, 0.3);
+  B.box(0, 0.03, 0, 9.0, 0.06, 3.2, ZAND);                                                          // zandkom rond de kiel
+  for (const [x, z, s] of [[1.5, 0.9, 1], [-2.5, -0.9, 1.3], [3.2, -0.6, 0.8], [0, 1.1, 1.1]]) B.box(x, 0.3 * s, z, 0.5 * s, 0.6 * s, 0.4 * s, ALG); // wier
+  for (const [x, z] of [[-1, -1.2], [2.4, 1.2]]) B.box(x, 0.18, z, 0.4, 0.34, 0.3, ZAND, 0, 0, 0.5, 0); // opgewaaid zand
+  return B.build();
+}
+
+const MAKERS = { scheepswrak, bank, afvalbak, fietsenrek: () => fietsenrek(4), bushokje, paaltje, autostoel, dashboard, vetvat, jerrycan, kraampje, ijscokar, gitaarkoffer, gitaar, tv, frituurpan, buisradio, boekenkast, droogrek, verhuisdozen, lijst, poster, laptop, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, kophalsromp, werktuigloods, balenwagen , container20: () => zeecontainer(6.06), container40: () => zeecontainer(12.19), havenkraan, havenhek, lichtmast, heftruck, kabelhaspel, bolder , ...STREETDETAIL_MAKERS };
 // de props met lichtere LOD-niveaus (de opgave staat in propregister.js PROP_REGISTER[id].lod)
 const LOD_MAKERS = new Set(['vetvat', 'jerrycan']);
 const cache = new Map();

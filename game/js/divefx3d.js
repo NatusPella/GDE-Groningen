@@ -7,6 +7,8 @@ import { hoofdspeler } from './players.js';
 import { waterAt, waterSurfaceAt } from './waterlevels.js';
 import { inMapWater } from './util.js';
 import { onSettingsChange, getSettings } from './settings.js';
+import { propGeometry } from './propmodels3d.js'; // het wrak komt uit het propregister (propregister.js, scheepswrak)
+import { duikplekken } from './wrakduiken.js';
 import { waterDepthOf, underwaterLook, bedColor, lifeCounts, cellHash } from './dive.js';
 
 const QUALITY = { laag: 0, middel: 1, hoog: 2 };
@@ -14,6 +16,7 @@ let quality = 2;
 try { quality = QUALITY[getSettings().quality] ?? 2; } catch (e) { /* geen instellingen: hoog */ }
 onSettingsChange((st) => { quality = QUALITY[st.quality] ?? 2; });
 
+let wrakken = null;
 let overlay = null, group = null, bed = null, plants = null, fish = null, bubbles = null, bedTex = null, bedMat = null;
 const dummy = new THREE.Object3D();
 const ZICHT_HOOGTE = 30, ZICHT_R = 25; // m: tot zo hoog boven het water en zo dicht bij water zie je de bodem erdoorheen
@@ -37,6 +40,8 @@ function ensure(scene) {
   fish = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 0.5, 5), new THREE.MeshBasicMaterial({ color: 0xc9d6d0, fog: false }), FISH_N);
   bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 5, 4), new THREE.MeshBasicMaterial({ color: 0xd8f4ff, transparent: true, opacity: 0.7, fog: false }), BUBBLE_N);
   for (const m of [plants, fish, bubbles]) { m.frustumCulled = false; group.add(m); }
+  const wm = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xbfd8cc, fog: false });
+  wrakken = duikplekken().map((pl) => { const m = new THREE.Mesh(propGeometry('scheepswrak'), wm); m.userData.plek = pl; m.rotation.y = (pl.x * 0.37) % 6.28; m.rotation.z = 0.12; m.visible = false; group.add(m); return m; });
   scene.add(group);
   return true;
 }
@@ -84,6 +89,7 @@ export function updateDiveFx(world, dt = 1 / 60) {
   bedMat.color.setRGB(col[0] / 255 * 0.8, col[1] / 255 * 0.8, col[2] / 255 * 0.8);
   bed.position.set(p.x, floorY, p.y);
   bedTex.offset.set(p.x / 3, -p.y / 3);
+  for (const m of wrakken) { const pl = m.userData.plek; m.visible = Math.hypot(pl.x - p.x, pl.y - p.y) < 90; if (m.visible) m.position.set(pl.x, floorY, pl.y); } // de wrakken van wrakduiken.js, op de bodem
   const cnt = lifeCounts(depth, quality);
   // planten: vaste cellen rond de duiker, alleen waar water is
   let n = 0;

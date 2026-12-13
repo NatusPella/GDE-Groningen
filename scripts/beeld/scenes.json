@@ -303,31 +303,21 @@
     },
     {
       "id": "duik-lauwersmeer-onder",
-      "titel": "Onder water in het Lauwersmeer: bodem, planten, vissen (#1578)",
+      "titel": "Onder water in het Lauwersmeer: bodem, planten, vissen, wrak (#1578)",
       "soort": "wereld",
       "plek": {
         "x": -22744.8,
         "y": -14141.8
       },
-      "cam": [
-        -4,
-        -3,
-        -4.2
-      ],
-      "kijk": [
-        3,
-        2,
-        -5
-      ],
       "acties": [
-        {
-          "eval": "player.x=-22744.8; player.y=-14141.8; player.startWaterFall(); player.enterSwim(); player.dive.hold=3;"
-        },
         {
           "wacht": 60
         },
         {
-          "wacht": 30
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+        },
+        {
+          "wacht": 60
         }
       ]
     },
@@ -339,25 +329,15 @@
         "x": -24210.3,
         "y": -20486.6
       },
-      "cam": [
-        -4,
-        -3,
-        -6
-      ],
-      "kijk": [
-        3,
-        2,
-        -7
-      ],
       "acties": [
-        {
-          "eval": "player.x=-24210.3; player.y=-20486.6; player.startWaterFall(); player.enterSwim(); player.dive.hold=5;"
-        },
         {
           "wacht": 60
         },
         {
-          "wacht": 30
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 5; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -4.4 }, { x: b[0] + 3, y: b[1] + 2, z: s + -5 }, 60);"
+        },
+        {
+          "wacht": 60
         }
       ]
     },
@@ -369,55 +349,143 @@
         "x": 23587.8,
         "y": -12194.8
       },
-      "cam": [
-        -4,
-        -3,
-        -4.5
-      ],
-      "kijk": [
-        3,
-        2,
-        -5.5
-      ],
       "acties": [
-        {
-          "eval": "player.x=23587.8; player.y=-12194.8; player.startWaterFall(); player.enterSwim(); player.dive.hold=3;"
-        },
         {
           "wacht": 60
         },
         {
-          "wacht": 30
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-kanaal-onder",
+      "titel": "Onder water in het Eemskanaal bij Groningen (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": 18571.6,
+        "y": -9740.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-haven-onder",
+      "titel": "Onder water in een jachthaven in de stad (#1578)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1933.3,
+        "y": -359.7
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 2; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -2.5, y: b[1] + -3, z: s + -1.8 }, { x: b[0] + 3, y: b[1] + 2, z: s + -2.4 }, 60);"
+        },
+        {
+          "wacht": 60
         }
       ]
     },
     {
       "id": "duik-lauwersmeer-boven",
-      "titel": "Aan de oppervlakte van het Lauwersmeer: zwemmer met waterlijn (#1578)",
+      "titel": "Aan de oppervlakte van het Lauwersmeer: zwemmer en doorzicht op de bodem (#1580)",
       "soort": "wereld",
       "plek": {
         "x": -22744.8,
         "y": -14141.8
       },
-      "cam": [
-        -6,
-        -5,
-        2.2
-      ],
-      "kijk": [
-        0,
-        0,
-        -0.5
-      ],
       "acties": [
-        {
-          "eval": "player.x=-22744.8; player.y=-14141.8; player.startWaterFall(); player.enterSwim(); player.dive.hold=0;"
-        },
         {
           "wacht": 60
         },
         {
-          "wacht": 30
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 0; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -6, y: b[1] + -5, z: s + 2.4 }, { x: b[0] + 0, y: b[1] + 0, z: s + -0.6 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "duik-kanaal-doorzicht",
+      "titel": "Doorzicht in het water vanaf de kant van het Eemskanaal (#1580)",
+      "soort": "wereld",
+      "plek": {
+        "x": 18571.6,
+        "y": -9740.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 0; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -9, y: b[1] + -7, z: s + 4 }, { x: b[0] + 0, y: b[1] + 0, z: s + -1.5 }, 60);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "zwembad-boven",
+      "titel": "Zwembad Het Natte Papier: helder water, baanlijnen en caustics (#1580)",
+      "soort": "wereld",
+      "plek": {
+        "x": 430,
+        "y": 1785
+      },
+      "cam": [
+        -9,
+        -13,
+        4.5
+      ],
+      "kijk": [
+        0,
+        0,
+        0.8
+      ],
+      "acties": [
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "zwembad-onder",
+      "titel": "Zwembad onder de waterlijn: tegels, baanlijnen en lichtkringen (#1580)",
+      "soort": "wereld",
+      "plek": {
+        "x": 430,
+        "y": 1785
+      },
+      "cam": [
+        -11,
+        -3,
+        0.45
+      ],
+      "kijk": [
+        3,
+        0,
+        0.25
+      ],
+      "acties": [
+        {
+          "wacht": 90
         }
       ]
     }

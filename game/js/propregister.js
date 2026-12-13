@@ -130,6 +130,11 @@ export const PROP_REGISTER = {
     nl: 'Kabelhaspel', bouwer: 'kabelhaspel', gebruik: ['haven'],
     norm: { tris: [500, 1100], kleuren: 5, maat: [2.6, 2.4, 2.2], eisen: ['twee houten flenzen met planknaden', 'opgerolde kabel met windingen', 'as-einden en een los kabeleinde'] },
   },
+  // #839, #1578: het wrak op de bodem bij een duikplek (wrakduiken.js), gezien door een duiker (divefx3d.js)
+  scheepswrak: {
+    nl: 'Scheepswrak', bouwer: 'scheepswrak', gebruik: ['onderwater'],
+    norm: { tris: [250, 700], kleuren: 7, maat: [9, 2.9, 3.2], eisen: ['kiel met voorsteven en spiegel', 'open spanten aan beide kanten', 'huidplanken die deels weg zijn en een ingestort dek', 'afgebroken mast met giek', 'anker, wier en een zandkom'] },
+  },
   bolder: {
     nl: 'Bolder', bouwer: 'bolder', gebruik: ['haven'],
     norm: { tris: [80, 220], kleuren: 4, maat: [0.6, 0.71, 0.6], eisen: ['voetplaat met bouten', 'gietijzeren paal', 'kraag en kop'] },

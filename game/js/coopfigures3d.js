@@ -81,7 +81,7 @@ export function syncFigures(world, dt) {
     } else {
       e.mesh.position.set(f.x, (f.gz || 0) + (f.z || 0), f.y);
       e.mesh.rotation.set(0, -(f.angle || 0), 0); // ook weer rechtop na een val (#369)
-      if (f.swimming) { const sp = swimMeshPose(e.mesh.position.y, f.swimTilt || 0, !!e.mesh.userData.qRig, null); e.mesh.position.y = sp.y; e.mesh.rotation.z = sp.tilt; } // een zwemmer ligt op de waterlijn, niet onder water (swimcam.js)
+      if (f.swimming) { const sp = swimMeshPose(e.mesh.position.y, f.swimTilt || 0, !!e.mesh.userData.qRig, null, f.diveDepth || 0); e.mesh.position.y = sp.y; e.mesh.rotation.z = sp.tilt; } // een zwemmer ligt op de waterlijn, niet onder water (swimcam.js)
       if (e.mesh.userData.qRig) { // de zwemclip van de state-machine (animstate.js: water)
         if (f.swimming) { const qp = e.mesh.userData.qSwimP || (e.mesh.userData.qSwimP = { water: true }); e.mesh.userData.qParams = qp; e.swimSet = true; }
         else if (e.swimSet) { e.mesh.userData.qParams = null; e.swimSet = false; }
