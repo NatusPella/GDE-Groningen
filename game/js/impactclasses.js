@@ -76,6 +76,15 @@ export function hedgeDragSpeed(speed, dt) {
   return Math.sign(speed) * Math.max(HEDGE_BRAKE.top, sp - HEDGE_BRAKE.drag * dt);
 }
 
+// Grens per kwaliteitsniveau (settings.quality: laag, middel, hoog) voor wat een botsing laat rondvliegen: losse lichamen, deeltjes, en of die
+// lichamen een schaduw werpen. Voorheen voor iedereen 40 lichamen en 260 deeltjes met schaduw, ook op een zwakke machine. Nog niet gemeten.
+export const BODY_BUDGET = Object.freeze({
+  laag: Object.freeze({ maxBodies: 12, partMax: 80, bodyShadow: false }),
+  middel: Object.freeze({ maxBodies: 24, partMax: 160, bodyShadow: false }),
+  hoog: Object.freeze({ maxBodies: 40, partMax: 260, bodyShadow: true }),
+});
+export const bodyBudget = (quality) => BODY_BUDGET[quality] || BODY_BUDGET.hoog;
+
 const META = new Set(['klasse', 'bron']);
 // de standaardwaarden van een soort (zonder klasse en bron), of undefined als de soort niet bestaat
 export function propDefaults(kind) {

@@ -78,7 +78,7 @@ const allJs = [];
   ok(g && g.children[0].isMesh && g.children[0].material === mat, 'de kopie gebruikt het materiaal van de prop zelf (dezelfde programmasleutel)');
   ok(B.buildBodyWarm({ makeMesh: () => { throw new Error('stuk'); } }) === null && B.buildBodyWarm({ makeMesh: () => null }) === null, 'een kapotte maker breekt de opwarm niet');
   const b = src('breakables.js');
-  ok(/mesh\.traverse\(\(o\) => \{ if \(o\.isMesh\) o\.castShadow = true; \}\);/.test(b.slice(b.indexOf('function spawnBody'), b.indexOf('const inner', b.indexOf('function spawnBody')))), 'spawnBody zet de schaduw zoals de kopie (anders verschilt de sleutel)');
+  ok(/mesh\.traverse\(\(o\) => \{ if \(o\.isMesh\) o\.castShadow = bud\.bodyShadow; \}\);/.test(b.slice(b.indexOf('function spawnBody'), b.indexOf('const inner', b.indexOf('function spawnBody')))), 'spawnBody zet de schaduw zoals de kopie (anders verschilt de sleutel)');
   const s3 = src('scene3d.js');
   ok(/setBodyWarmer\(\(obj\) => \{ obj\.updateMatrixWorld\(true\); scanForPrewarm\(obj, !isLightRigOn\(\), true\); \}\)/.test(s3), 'scene3d.js warmt de kopieën in beide lichtstanden (scanForPrewarm met hidden)');
 }

@@ -101,5 +101,17 @@ t('elke soort die breekt gaat in de kapotlijst naar de gasten (Samen spelen)', a
   assert.deepEqual(KAPOT_SOORTEN.slice(0, 16), ['bench', 'bin', 'chair', 'table', 'parasol', 'bike', 'rail', 'stall', 'lamp', 'trafficlight', 'flitspaal', 'tree', 'vangrail', 'hek', 'placesign', 'wegwijzer'], 'de oude indexen blijven');
 });
 
+t('grens per kwaliteitsniveau: 12, 24, 40 lichamen; 80, 160, 260 deeltjes; schaduw alleen op hoog', async () => {
+  const { BODY_BUDGET, bodyBudget } = await import('../game/js/impactclasses.js');
+  assert.deepEqual(Object.keys(BODY_BUDGET), ['laag', 'middel', 'hoog']);
+  assert.deepEqual(['laag', 'middel', 'hoog'].map((q) => BODY_BUDGET[q].maxBodies), [12, 24, 40]);
+  assert.deepEqual(['laag', 'middel', 'hoog'].map((q) => BODY_BUDGET[q].partMax), [80, 160, 260]);
+  assert.deepEqual(['laag', 'middel', 'hoog'].map((q) => BODY_BUDGET[q].bodyShadow), [false, false, true]);
+  assert.equal(bodyBudget('onbekend'), BODY_BUDGET.hoog, 'een onbekend niveau valt terug op het oude gedrag');
+  const src = bron('breakables.js');
+  assert.ok(!/MAX_BODIES/.test(src) && /bud\.maxBodies/.test(src) && /bud\.bodyShadow/.test(src) && /budget\(\)\.partMax/.test(src), 'breakables.js leest de grenzen uit de tabel');
+  assert.ok(!/castShadow = true/.test(src), 'geen schaduw meer op elk lichaam');
+});
+
 await Promise.all(lopend);
 console.log('impactclasses_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));

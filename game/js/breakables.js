@@ -12,7 +12,8 @@ import { rand as rnd } from './rng.js';
 import { SpatialGrid } from './spatialgrid.js';
 import { touchesProp } from './flightrules.js';
 import { buildingAt } from './tileplace.js';
-import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE, WALK_KICK_MASS } from './impactclasses.js';
+import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE, WALK_KICK_MASS, bodyBudget, BODY_BUDGET } from './impactclasses.js';
+import { getSettings } from './settings.js';
 
 // Breakable street props. Owning modules register colliders near the player
 // (addProp/removeProp); vehicles test against them each frame. Below a prop's
@@ -22,7 +23,7 @@ import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE, WALK_KICK_MASS } from './impa
 
 const GRID = 8;
 const VEHICLE_RANGE = 60;
-const MAX_BODIES = 40;
+const budget = () => bodyBudget(getSettings().quality); // lichamen, deeltjes en schaduw per kwaliteitsniveau (impactclasses.js BODY_BUDGET)
 const BODY_LIFE = 26;
 const FADE_TIME = 1.2;
 const RESPAWN_AFTER = 180;
@@ -151,7 +152,8 @@ export function buildBodyWarm(p) {
   let mesh = null;
   try { mesh = p.makeMesh(p); } catch (e) { mesh = null; }
   if (!mesh) return null;
-  mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const schaduw = budget().bodyShadow; // dezelfde stand als spawnBody, zodat het opgewarmde programma het echte is
+  mesh.traverse((o) => { if (o.isMesh) o.castShadow = schaduw; });
   const g = new THREE.Group();
   g.add(mesh);
   return g;
@@ -503,8 +505,9 @@ function spawnBody(p, hit) {
   if (!root || !p.makeMesh) return;
   const mesh = p.makeMesh(p);
   if (!mesh) return;
-  while (bodies.length >= MAX_BODIES) removeBody(bodies[0]);
-  mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const bud = budget();
+  while (bodies.length >= bud.maxBodies) removeBody(bodies[0]);
+  mesh.traverse((o) => { if (o.isMesh) o.castShadow = bud.bodyShadow; });
   const inner = new THREE.Group();
   inner.add(mesh);
   inner.updateMatrixWorld(true);
@@ -751,7 +754,7 @@ function kickBodies() {
 
 // --- particles --------------------------------------------------------------
 
-const PART_MAX = 260;
+const PART_MAX = BODY_BUDGET.hoog.partMax; // de pool is zo groot als de zwaarste stand; spawnParticle gebruikt hooguit het deel van het kwaliteitsniveau
 function makePool(material, max) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, max);
   mesh.frustumCulled = false;
@@ -783,8 +786,10 @@ const _c = new THREE.Color();
 
 function spawnParticle(pool, x, y, z, vx, vy, vz, size, color, life, drag = 0, flat = 0) {
   if (!pool) return;
+  const lim = Math.max(1, Math.min(pool.max, pool === debris ? budget().partMax : pool.max));
+  if (pool.next >= lim) pool.next = 0;
   const i = pool.next;
-  pool.next = (pool.next + 1) % pool.max;
+  pool.next = (pool.next + 1) % lim;
   if (pool.n < pool.max) pool.n++;
   pool.p[i * 3] = x; pool.p[i * 3 + 1] = y; pool.p[i * 3 + 2] = z;
   pool.v[i * 3] = vx; pool.v[i * 3 + 1] = vy; pool.v[i * 3 + 2] = vz;

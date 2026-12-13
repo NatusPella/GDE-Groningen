@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Omgevallen rommel kost op een zwakke machine minder: op Laag vliegen er hooguit 12 losse stukken en 80 deeltjes rond, op Midden 24 en 160, op Hoog 40 en 260 (de oude grens), en alleen op Hoog werpen ze schaduw. Nog niet gemeten op een echte machine. Samen spelen: elke speler gebruikt zijn eigen kwaliteitsniveau; wat er breekt blijft voor iedereen gelijk.
 - Straatdetail in wijken en dorpen is niet meer van lucht: klikos, fietsen, lattenhekken, schuttingen, kabelkasten, plantenbakken, afvalzuilen, zone-30- en voorrangsborden, bermpalen, brievenbussen en pallets botsen en vallen om of schuiven weg zoals hun stadse varianten (licht zet je niet stil), het speeltoestel is vast. Samen spelen: elk kapot stuk gaat mee naar gasten, ook de borden met een cijfer in de naam; carport en hooibaal volgen nog.
 - Samen spelen: een prop die bij de host kapotgaat valt bij de gast dezelfde kant op en even hard als bij de host (richting en snelheid gaan mee in een nieuw EXTRA-stukje); een oudere host of gast blijft werken met de vaste richting.
 - Samen spelen: de straat doet mee rond elke speler. Bomen, verkeerslichten, flitspalen en het straatmeubilair staan nu ook bij een gast die ver van wie het spel opende rijdt, en een voertuig van een gast botst daar tegen losse props; tot nu toe bestond de wereld alleen rond de speler van het eigen apparaat. Dit is voor iedere speler gelijk en een gast die wegvalt of later aansluit krijgt de props van zijn buurt zoals die zijn.
