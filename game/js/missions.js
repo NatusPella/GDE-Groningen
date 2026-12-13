@@ -78,6 +78,7 @@ import { cueStoryRadio } from './storyradio.js';
 import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
+import { buildZij2Defs } from './missionsdata_zij2.js';
 import { actiefVenster, vensterSleutel } from './missionwindow.js'; // G3 B2: meer vensters, vanaf de eerste stap, alleen als (M24)
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
 import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RECIPE_PRACTICE, RECIPE_CONTEST } from './bakeround.js';
@@ -266,6 +267,7 @@ function buildDefs(world) {
   applyNieuw(list);
   // losse zijmissies (#400): achter de verhaaldefs, zodat de indices van het verhaal niet schuiven
   list.push(...buildZijDefs({ map, walk }));
+  list.push(...buildZij2Defs({ map, walk })); // golf 3 (p29): twaalf zijmissies, alleen achteraan toevoegen
   return list;
 }
 

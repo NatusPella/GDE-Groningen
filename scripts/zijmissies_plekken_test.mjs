@@ -16,6 +16,8 @@ const G = await import('../game/js/gdt.js');
 const { isInWater, pointInPolygon } = await import('../game/js/util.js');
 const { wgsToWorld } = await import('../game/js/rdnew.js');
 const { PLANTSOEN } = await import('../game/js/missionsdata_zij.js');
+const { ZIJ2_PLEKKEN } = await import('../game/js/missionsdata_zij2.js');
+const { roadSpot } = await import('../game/js/missiontarget.js');
 
 const files = new Proxy({}, { get: (o, f) => (typeof f === 'string' ? (o[f] || (o[f] = new Uint8Array(fs.readFileSync(new URL(f, root))))) : undefined) });
 const T = await TW.loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, extra: ['index-provincie.json'] });
@@ -69,5 +71,20 @@ ok(afst > 20 && afst < 120, 'picknick en vijver liggen op loopafstand', `${afst.
 let natOnderweg = 0;
 for (let u = 0.05; u < 0.95; u += 0.05) if (isInWater(map, px + (vx - px) * u, py + (vy - py) * u)) natOnderweg++;
 ok(natOnderweg === 0, 'de rechte lijn van de picknick naar de vijver gaat niet door water', `${natOnderweg} natte punten`);
+
+// golf 3 (p29): de plekken van de twaalf nieuwe zijmissies. Elke plek wordt zoals bij het starten gesnapt (roadSpot): moet dicht bij de
+// echte plek landen, niet in water of een gebouw, en te voet bereikbaar. Tegels die niet gebouwd zijn tellen als SKIP voor die plek.
+for (const [naam, [la, lo]] of Object.entries(ZIJ2_PLEKKEN)) {
+  const [wx, wy] = wgsToWorld(la, lo);
+  const [i, j] = G.tileIndexOf(wx, wy); const k = G.tileKey(i, j);
+  if (!T.index.tiles[k]) { console.log(`  ${naam}: geen tegel in deze wereld, overgeslagen`); continue; }
+  await T.store.request(k, { priority: -1 }); map.tileQueue.run(1e9);
+  const p = roadSpot(map, wx, wy);
+  const d = Math.hypot(p.x - wx, p.y - wy);
+  ok(d < 120, `${naam}: de gesnapte plek ligt dicht bij de echte plek`, `${d.toFixed(0)} m`);
+  ok(!isInWater(map, p.x, p.y) && !inBuilding(p.x, p.y), `${naam}: gesnapt niet in water of gebouw`, `${p.x.toFixed(0)},${p.y.toFixed(0)}`);
+  ok(map.canWalkOut(p.x, p.y, 3), `${naam}: te voet bereikbaar`, `${p.x.toFixed(0)},${p.y.toFixed(0)}`);
+  console.log(`  ${naam}: gesnapt op ${d.toFixed(0)} m van de echte plek`);
+}
 console.log(`zijmissies_plekken_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

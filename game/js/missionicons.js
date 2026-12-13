@@ -62,6 +62,19 @@ const ZIJ_ICONS = {
   // V3f (#1460): een gans op de picknick (kop, hals en lijf) en een trouwfoto (een camera)
   picknickgans: { stroke: 'M7 6a2 2 0 1 1 3 1.7V12c0 2 1.5 3 4 3h3a3 3 0 0 1-3 3H9a4 4 0 0 1-4-4M5 6.5H3.5' },
   trouwfoto: { fill: 'M4 7h3l1.5-2h7L17 7h3v12H4z', stroke: 'M12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6' },
+  // golf 3 (p29): twaalf zijmissies uit missionsdata_zij2.js, in dezelfde volgorde (eenvoudige lijnfiguren)
+  vismarktkat: { stroke: 'M4 18c0-5 3-8 8-8s8 3 8 8zM6 9l1-4 3 3M18 9l-1-4-3 3' },
+  hangendekeuken: { stroke: 'M5 10h14l-1.5 8h-11zM9 6c0-2 3-2 3-4M14 6c0-2 3-2 3-4' },
+  schansbeleg: { stroke: 'M3 19V9l3 2 3-2 3 2 3-2 3 2v10zM8 19v-4h8v4' },
+  kwelderselfie: { fill: 'M4 8h3l1.5-2h7L17 8h3v11H4z', stroke: 'M12 11a3 3 0 1 0 0 6a3 3 0 1 0 0-6' },
+  kanoinhaven: { stroke: 'M2 14c6 4 14 4 20 0M5 13l14-3M2 19c3 1.5 6 1.5 9 0s6-1.5 9 0' },
+  havenmeeuw: { stroke: 'M2 11c4-5 8-5 10 0 2-5 6-5 10 0M12 11v8' },
+  veenwagen: { stroke: 'M3 15h18v-5H8l-2 5M7 18a2 2 0 1 0 0 .1M17 18a2 2 0 1 0 0 .1' },
+  zernikeusb: { stroke: 'M8 4h8v6H8zM9 10v10h6V10M10 6h4' },
+  stationskoffer: { stroke: 'M5 8h14v11H5zM9 8V5h6v3M5 13h14' },
+  pauwbijnienoord: { stroke: 'M12 20V9M12 9c-5-1-8-4-9-7 5 0 8 3 9 7zM12 9c5-1 8-4 9-7-5 0-8 3-9 7z' },
+  koefietspad: { stroke: 'M5 9h14v8H5zM5 9L3 6M19 9l2-3M8 17v3M16 17v3M9 12h.1M15 12h.1' },
+  aakerkklok: { stroke: 'M12 3l7 5v3H5V8zM7 11v9h10v-9M12 14v3' },
 };
 const ZIJ_IDS = Object.keys(ZIJ_ICONS);
 function missionIcon(i) {
