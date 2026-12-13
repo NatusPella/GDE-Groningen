@@ -57,7 +57,8 @@ import { snackSpaardoel } from './snackketen.js'; // S12: de volgende snackbar a
 import { akteDoelen } from './spaardoelakten.js'; // golf 3 (p29): een voertuig per akte om voor te sparen
 import { VEHICLE_STOCK } from './shopdata.js';
 import { getOwnedEntries } from './shops.js';
-import { storyGateProgress } from './storyquery.js';
+import { storyGateProgress, storyFlag } from './storyquery.js';
+import { verzameling, SOORTEN } from './souvenirs.js'; // golf 3 (p29): aandenkens van de scènestappen
 import { getBoerderij, boerderijTodo } from './boerderijlive.js';
 import { eerstePerceelTodo } from './bezitlive.js';
 import { PLAS } from './regattaplas.js';
@@ -694,6 +695,17 @@ function spaardoelItems(world) {
   }];
 }
 
+// Golf 3 (p29): de verzameling aandenkens van de scènestappen als één rij (voorwerp, foto, recept, contact); alleen als er al iets in zit.
+function verzamelingItems() {
+  let z; try { z = verzameling((v) => storyFlag(v)); } catch (e) { return []; }
+  if (!z.n) return [];
+  return [{
+    key: 'verzameling', group: 'loopbanen', icon: 'landmark', title: `Verzameling: ${z.n} van ${z.totaal}`, status: '', medal: null,
+    meta: z.items.slice(-2).map((i) => i.naam).join(' · '), record: `${Math.floor((z.n / z.totaal) * 100)}%`, goal: null, goto: null,
+    detail: { kicker: 'Verzameling', text: 'Elke plek in het verhaal laat iets achter. Dit heb je tot nu toe.', rows: z.items.map((i) => [SOORTEN[i.soort], i.naam]) },
+  }];
+}
+
 // Audit bezit 0.70: "Koop je eerste perceel" zodra de tak Land open is, tot het eerste perceel gekocht is (bezitlive.js).
 function eerstePerceelItems() { try { return eerstePerceelTodo(); } catch (e) { return []; } }
 
@@ -748,7 +760,7 @@ export function getTodoItems(world) {
   worldRef = world;
   const p = hoofdspeler(world);
   const acts = activityMapIcons(world);
-  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...eerstePerceelItems(), ...boerderijTodo(world), ...akkerItems(), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
+  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...verzamelingItems(), ...eerstePerceelItems(), ...boerderijTodo(world), ...akkerItems(), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
   // #985: een onbekende streek lekt niet via Te doen (de kaart verbergt hem ook, #825)
   const items = hideUnknownAreas([...basis, ...loopbaanItems(world, basis, acts)], isAreaHidden);
   items.push(...electiveItems());
