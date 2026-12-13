@@ -82,4 +82,19 @@ t('#1350: een neergeslagen medespeler wordt eenmaal een lappenpop, blijft liggen
   assert.match(bron, /knockDown\(f, world, \{ kind: 'collapse', dead: true \}\)/);
   assert.match(bron, /f\.coopPop && f\.ragdoll[^\n]*driveRagdoll\(f, e\.mesh, world, dt\)/, 'alleen de eigen pop; een gevechtsragdoll bij de gastheer blijft zoals hij was');
 });
+t('een medespeler krijgt voeten-IK op een helling of trap: grondvraag per voet, alleen dichtbij en alleen als hij loopt (#1350)', () => {
+  const map = { elev: { has: true }, surfaceAt: (x, y, st) => ({ z: (st.z || 0) + (y > 0 ? 0.2 : 0) }) };
+  const g = F.voetGrond(map, { gz: 1, z: 0 }, 5);
+  assert.equal(typeof g, 'function');
+  assert.equal(g(0, 1), 1.2); assert.equal(g(0, -1), 1);
+  assert.equal(F.voetGrond(map, { gz: 1, z: 0 }, 80), null, 'ver weg: geen IK');
+  assert.equal(F.voetGrond(map, { swimming: true }, 1), null, 'zwemmend: geen IK');
+  assert.equal(F.voetGrond(map, { coopDown: true }, 1), null, 'neer: geen IK');
+  assert.equal(F.voetGrond(map, { coopVoertuig: true }, 1), null, 'in een voertuig: geen IK');
+  assert.equal(F.voetGrond(map, { z: 0.5 }, 1), null, 'in de lucht (sprong): geen IK');
+  assert.equal(F.voetGrond({ elev: { has: false }, surfaceAt: () => ({ z: 0 }) }, {}, 1), null, 'zonder hoogtekaart: geen IK');
+  assert.equal(F.voetGrond(null, {}, 1), null);
+  const bron = fsMod.readFileSync(new URL('../game/js/coopfigures3d.js', import.meta.url), 'utf8');
+  assert.match(bron, /plantFeet\(e\.mesh, g, 1\)/, 'de figuur wordt geplant na de loopanimatie');
+});
 console.log(`coopfigures_test: ${n}/${n} ok`);

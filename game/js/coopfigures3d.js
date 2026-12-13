@@ -8,14 +8,14 @@ import { getScene, getVehicleMesh } from './scene3d.js';
 import { syncZitters, aantalZitters } from './coopzitten3d.js';
 import { bestuurdersLijst } from './coopbestuur.js';
 import { isCinematicActive } from './cinematics.js';
-import { buildPersonMesh, animatePersonWalk, setHeldWeapon, applyAttackPose, seatPose, seatedY } from './models3d_people.js';
+import { buildPersonMesh, animatePersonWalk, plantFeet, setHeldWeapon, applyAttackPose, seatPose, seatedY } from './models3d_people.js';
 import { shareFeet } from './gait.js';
 import { swimMeshPose } from './swimcam.js';
 import { modularRemoteUpper } from './modularpeople.js';
 import { avatarVan, avatarLook, avatarLabel } from './coopspeler.js';
 import { ruimMeshOp } from './coopruim.js';
 import { syncBezig, hasBezigMeshes } from './coopbezig3d.js';
-import { planFigures, walkSpeed, remoteAim } from './coopfigures.js';
+import { planFigures, walkSpeed, remoteAim, voetGrond } from './coopfigures.js';
 import { cutsceneSpeelt } from './coopcut.js';
 import { makeLabel } from './avatarlabel3d.js';
 
@@ -88,6 +88,7 @@ export function syncFigures(world, dt) {
       e.mesh.userData.crouch = !!f.crouching; // bukken (#434)
       const ws = walkSpeed(e.prev, f, dt);
       animatePersonWalk(e.mesh, ws, dt);
+      if (!f.sofaSeat && world.player) { const g = voetGrond(map, f, Math.abs(f.x - world.player.x) + Math.abs(f.y - world.player.y)); if (g) { try { plantFeet(e.mesh, g, 1); } catch (er) { devWarn('coopfigures3d', er); } } } // voeten op een helling of trap (#1350)
       shareFeet(f, e.mesh.userData, world.time || 0); f.footRun = ws > 4.5; // het hielcontact voor sfx/foley.js: je hoort je medespelers lopen (gait.js)
       if (f.sofaSeat != null) { seatPose(e.mesh); e.mesh.position.y = seatedY(e.mesh, (f.gz || 0) + f.sofaSeat); } // een medespeler op een bankje of stoel zit in zijn zit-houding (sitspots.js, #1400)
     }
