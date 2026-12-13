@@ -72,7 +72,7 @@ export const THIRD_PARTY_CARDS = [
   ['Kadaster (BAG) · RCE', 'gebouwsoort, bouwjaar en rijksmonumenten (CC0, CC BY 4.0) · pdok.nl'],
   ['AHN', 'terreinhoogte (CC0) · ahn.nl · pdok.nl'],
   ['Kadaster · CBS', 'gemeente-, woonplaats-, wijk- en buurtgrenzen (CC BY 4.0, Public Domain) · pdok.nl'],
-  ['three.js · Bebas Neue · Big Shoulders Display', 'MIT-licentie · SIL Open Font License'],
+  ['three.js · Bebas Neue · Big Shoulders Display · Atkinson Hyperlegible · Barlow Condensed', 'MIT-licentie · SIL Open Font License'],
   ['Phosphor Icons', 'alle iconen (MIT-licentie) · phosphoricons.com'],
   ['Quaternius', 'modulaire mensen, hun animaties en de Universal Animation Library (CC0) · quaternius.com'],
   ['Fanparodie', 'alles verzonnen'],
@@ -104,6 +104,8 @@ ${geluidenHtml()}
 <li>Quaternius (quaternius.com), Ultimate Modular Men, Ultimate Modular Women en Universal Animation Library, CC0: de modulaire mensen en hun animaties (ADR 0050)</li>
 <li>Bebas Neue, © 2010 Dharma Type, SIL Open Font License 1.1</li>
 <li>Big Shoulders Display (het logo), © 2019 The Big Shoulders Project Authors, SIL Open Font License 1.1</li>
+<li>Atkinson Hyperlegible, © 2020 Braille Institute of America, Inc., SIL Open Font License 1.1</li>
+<li>Barlow Condensed, © 2017 The Barlow Project Authors, SIL Open Font License 1.1</li>
 <li>Desktopversie: Electron en electron-builder (MIT), met Chromium (diverse open-sourcelicenties, zie LICENSES.chromium.html bij de app)</li>
 </ul>
 `;
