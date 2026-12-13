@@ -121,5 +121,29 @@ const pose = (cx, cy, tx, ty, shotIndex = 0) => ({ position: { x: cx, y: cy, z: 
   ok(r.length === 1 && r[0].label === 'Ver' && r[0].radius === 40, 'een goto met straal 40 vlak voor een scène wordt gemeld, een van 5 niet', JSON.stringify(r));
 }
 
+// --- #1523: een reisstap met een scène begint die pas als je bij het doel bent (niet binnen de ruime aankomststraal van 150 tot 450 m)
+{
+  const { makeReisGoals, sceneTriggerR, SCENE_TRIGGER_R } = await import('../game/js/storyreis.js');
+  const { wgsToWorld } = await import('../game/js/rdnew.js');
+  const { STEPS } = await import('../game/js/storyarc_nieuw.js');
+  const stap = STEPS.find((q) => q.id === 'h3-omroeper');
+  ok(stap && stap.goal.type === 'reis' && stap.goal.scene && stap.goal.r >= 150, 'h3-omroeper is een reisstap met een scène en een ruime aankomststraal');
+  ok(sceneTriggerR(stap) === SCENE_TRIGGER_R && SCENE_TRIGGER_R <= 30, 'met een scène geldt de korte straal', String(sceneTriggerR(stap)));
+  ok(sceneTriggerR({ goal: { r: 400 } }) === 400, 'zonder scène blijft de aankomststraal van de stap');
+  ok(sceneTriggerR({ goal: { r: 10, scene: 'x' } }) === 10 && sceneTriggerR({ goal: { r: 300, scene: 'x', sceneR: 8 } }) === 8, 'nooit ruimer dan r, sceneR mag strakker');
+  const [x, y] = wgsToWorld(stap.goal.at[0], stap.goal.at[1]);
+  const w = { player: { x: x + 120, y, angle: 0 } };
+  const gespeeld = [];
+  const goals = makeReisGoals({ getWorld: () => w, busy: () => false, playLines: (id) => gespeeld.push(id) });
+  const b = {}; goals.reis.begin(stap, b);
+  ok(goals.reis.met(stap, b) === false && gespeeld.length === 0, '120 m van het doel: geen scène en de stap is niet af');
+  w.player.x = x + 24;
+  ok(goals.reis.met(stap, b) === true && gespeeld.length === 1, '24 m van het doel: de scène speelt, één keer');
+  w.player.x = x + 60; ok(goals.reis.met(stap, b) === true && gespeeld.length === 1, 'daarna blijft de stap af zonder tweede scène');
+  // elke reis- of dienststap met een scène die langer dan SCENE_TRIGGER_R nodig heeft, vraagt dat expliciet (sceneR) en blijft binnen zijn r
+  const ruim = STEPS.filter((q) => q.goal && (q.goal.type === 'reis' || q.goal.type === 'dienst') && q.goal.scene && sceneTriggerR(q) > 40);
+  ok(ruim.length === 0, 'geen enkele reis- of dienststap met een scène begint die op meer dan 40 m', ruim.map((q) => q.id).join(','));
+}
+
 console.log(fails ? `scene_regie_test: ${fails} van ${n} faalden` : `scene_regie_test: ${n} checks ok`);
 process.exit(fails ? 1 : 0);

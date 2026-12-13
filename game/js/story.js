@@ -107,7 +107,7 @@ import { DOSSIERS } from './characterdossiers.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn, scaleIncome } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
-import { makeReisGoals, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
+import { makeReisGoals, sceneTriggerR, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
 import { plakjesState } from './plakjes.js';
 import { registerStoryQueries } from './storyquery.js';
 import { isLastMissionOfDay } from './calendar.js';
@@ -354,7 +354,7 @@ const GOALS = {
       if (b.phase === 'reis') {
         const p = sp.inVehicle || sp;
         const d = reisPlace(st);
-        if (Math.hypot(p.x - d.x, p.y - d.y) > (g.r || 300)) return false;
+        if (Math.hypot(p.x - d.x, p.y - d.y) > sceneTriggerR(st)) return false; // #1523: de scène begint bij het doel, niet binnen de ruime aankomststraal
         b.phase = 'werk'; b.base = dienstTelling(st);
         if (g.scene) dienstScene(g.scene);
         return false;

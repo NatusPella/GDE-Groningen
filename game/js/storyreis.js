@@ -9,6 +9,15 @@ import { hoofdspeler } from './players.js';
 // Pure apart from the world and talk hooks story.js hands in.
 import { wgsToWorld } from './rdnew.js';
 
+// #1523: een stap met een scène begint die pas als je zichtbaar bij het doel bent. De straal `r` van het doel (150 tot 450 m) telt alleen voor
+// 'aangekomen' zonder scène; met een scène geldt hooguit SCENE_TRIGGER_R vanaf het doel (de markering), tenzij de stap zelf `sceneR` zegt.
+export const SCENE_TRIGGER_R = 25;
+export const sceneTriggerR = (st) => {
+  const g = (st && st.goal) || {};
+  const r = g.r || 300;
+  return g.scene ? Math.min(r, g.sceneR > 0 ? g.sceneR : SCENE_TRIGGER_R) : r;
+};
+
 const placeOf = (st) => {
   const [x, y] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
   return { x, y, name: st.goal.to };
@@ -27,7 +36,7 @@ export function makeReisGoals({ getWorld, busy, playLines, talking = () => false
         if (b.arrived) return !busy() && !talking();
         const p = hoofdspeler(w).inVehicle || hoofdspeler(w);
         const dest = placeOf(st);
-        if (Math.hypot(p.x - dest.x, p.y - dest.y) > (st.goal.r || 300)) return false;
+        if (Math.hypot(p.x - dest.x, p.y - dest.y) > sceneTriggerR(st)) return false;
         b.arrived = true;
         if (st.goal.scene) playLines(st.goal.scene, st.goal.from || 0);
         return !busy() && !talking();
