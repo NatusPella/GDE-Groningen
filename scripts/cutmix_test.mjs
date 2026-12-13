@@ -132,7 +132,7 @@ ok(/export function whenSpeechQuiet/.test(cm), 'whenSpeechQuiet bestaat');
 // de stem in een cutscene staat op het speelniveau: geen volumeknop op het element, geen gain onder 1
 const px = audio.slice(audio.indexOf('function playExclusive'), audio.indexOf('export function playStoryVoice'));
 ok(px.length > 200 && !/\.volume\s*=/.test(px) && !/gain\.value\s*=\s*0\./.test(px), 'playExclusive (verhaalstem) laat het niveau van de opname staan');
-ok(/v\.node\.connect\(voiceBus\)/.test(px), 'de verhaalstem gaat rechtstreeks naar de stembus, zoals de spelstemmen');
+ok(/v\.node\.connect\(cls === 'call' \? voiceDry \|\| voiceBus : voiceBus\)/.test(px), 'de verhaalstem gaat rechtstreeks naar de stembus (alleen een telefoongesprek loopt via de droge stembus), zoals de spelstemmen');
 // de omgeving en de effecten blijven hoorbaar maar onder de stem (mixplan): niet onder -20 dB, wel onder 1
 const amb = (1 - 0.5) * speechDuckFactor('omgeving', 1);
 ok(amb < 1 && 20 * Math.log10(amb) > -20, 'de omgeving onder een stem blijft hoorbaar (boven -20 dB)', (20 * Math.log10(amb)).toFixed(1));
