@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Boerenloopbaan (#1373): de rangmomenten met Ypie, Lutje, mevrouw Hofstra en Jorrit worden ingesproken zodra de opnamen er zijn (21 regels); tot die tijd blijven ze tekst. Samen spelen: lokaal per speler, een gast speelt zijn eigen moment.
 - Samen spelen, Bezit: wie meespeelt beheert zijn eigen panden, personeel en vee net als wie het spel opende (prijs, voorraad, aannemen), en ziet zijn eigen vee en personeel in de wereld. Alleen kicken blijft een hostrecht. Samen spelen: het bezit is van de speler zelf (#429); niemand beheert het pand van een ander.
 - Startwoning (#1409, eerste stap): de basis voor de keuze tussen vier appartementen in Paddepoel; de keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal. Samen spelen: de keuze staat in de eigen save van elke speler; een gast kiest zelf.
 - Land en bedrijf > Boerderij: een veld dat je kocht heet op zijn kaart nog maar "Terpweide bij Oostwold" en niet meer "Terpweide bij Oostwold (K9862)": de kadastrale code is weg uit de titel, zoals al in Te koop. Samen spelen: alleen weergave, per speler.

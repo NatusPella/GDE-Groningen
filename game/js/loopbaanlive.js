@@ -52,8 +52,11 @@ function playRankMoment(m, w) {
     w.addMessage(`${s.wie}: ${s.tekst}`, 6.5, { kind: 'missie', kicker: 'Loopbaan', key: 'rangmoment-' + m.id });
     return true;
   }
-  const regels = s.regels.map(([speaker, text]) => ({ speaker, text, voice: null, channel: 'stem', textOnly: true }));
-  import('./storytalk.js').then((x) => x.playTalk(regels, { id: 'rangmoment:' + m.id })).catch(() => {});
+  // #1373: een regel met een opname (de boer, sinds de stemronde) wordt ingesproken; zonder opname blijft hij tekst. Tessa heet in de bank Anita.
+  const BANK_NAAM = { Tessa: 'Anita', Ypie: 'Ypie Boekema', Jorrit: 'Jorrit Tilma' };
+  const bouw = (rec) => s.regels.map(([speaker, text]) => { const v = rec ? rec(BANK_NAAM[speaker] || speaker, text) : null; return { speaker, text, voice: v, channel: 'stem', textOnly: !v }; });
+  import('./missionstory.js').then((ms) => bouw(ms.lineRecording), () => bouw(null)).catch(() => bouw(null))
+    .then((regels) => import('./storytalk.js').then((x) => x.playTalk(regels, { id: 'rangmoment:' + m.id }))).catch(() => {});
   return true;
 }
 export const rankHook = makeRankHook({

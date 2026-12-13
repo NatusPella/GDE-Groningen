@@ -153,6 +153,10 @@ const CAST = {
   Buurvrouw: { voice: 'Despina', who: 'buurvrouw die voor twintig kookt, hartelijk en kletserig', pool: ['hartelijk, kletserig', 'nuchter, gastvrij'], accent: GRO_ACCENT },
   // Stemronde 29-11: ontbrekende personages uit diepte-scenes en verhaal, stemmen toegewezen op basis van naam/rol
   'Ypie Boekema': { voice: 'Sadaltager', who: 'Groningse buurboer, gemoedelijk en praktisch', pool: ['gemoedelijk, praktisch', 'nuchter, vriendelijk'], accent: GRO_ACCENT },
+  // #1373: de rangmomenten van de boer (farmrankscenes.js)
+  Lutje: { voice: 'Puck', who: 'Lutje, vrolijke Groningse melkrijder die alles weet, kletserig', pool: ['kletserig, opgewekt', 'samenzweerderig, grinnikend'], accent: GRO_ACCENT },
+  'Mevrouw Hofstra': { voice: 'Despina', who: 'mevrouw Hofstra, zakelijke inkoper van een coöperatie, correct en kortaf', pool: ['zakelijk, vriendelijk', 'streng, correct'] },
+  'Jorrit Tilma': { voice: 'Fenrir', who: 'Jorrit Tilma, jonge zelfverzekerde loonwerker uit Oldambt met grote machines', pool: ['zelfverzekerd, brutaal', 'opschepperig, droog'] },
   'Boer Foppe': { voice: 'Charon', who: 'oude Groningse boer, nuchter en kortaf', pool: ['nuchter, kortaf', 'droog, gemoedelijk'], accent: GRO_ACCENT },
   Eelko: { voice: 'Puck', who: 'jonge Groningse man', pool: ['vriendelijk, opgewekt', 'joviaal'], accent: GRO_ACCENT },
   Mintje: { voice: 'Leda', who: 'Groningse vrouw, hartelijk', pool: ['hartelijk, warm', 'vriendelijk'], accent: GRO_ACCENT },
