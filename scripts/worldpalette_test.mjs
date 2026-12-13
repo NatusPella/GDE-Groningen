@@ -95,5 +95,13 @@ ok(ms.MINI_PALETTE.park !== '#5a8445', 'minikaartpark volgt de wereld (standaard
   ok(/import \{ dsWereld \} from '\.\/worldpalette\.js'/.test(gm) && /_c\.setHex\(dsWereld\(hex\)\)/.test(gm), 'tint() zet de kleur door dsWereld');
   ok(/habboFlatMaterial[\s\S]{0,160}color: dsWereld\(color\)/.test(pa), 'habboFlatMaterial zet de kleur door dsWereld');
 }
+// golf10 pakket 3 stap 6: de kleuren van het verre vlak (gazon, wegen, stoep in farlod) lopen door het palet, net als de nabije grond
+{
+  const { readFileSync } = await import('node:fs');
+  const sc = readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');
+  ok(/const GREEN_COLOR = dsWereld\(0x5c8a4d, 'groen'\)/.test(sc), 'het verre gazon (GREEN_COLOR) loopt door dsWereld met rol groen');
+  ok(/const ROAD_COLORS3D = \{[^}]*dsWereld\(0x57595c\)/.test(sc) && /const SIDEWALK_COLOR = dsWereld\(/.test(sc), 'de verre wegen en stoep lopen door dsWereld');
+  ok(dsWereld(0x5c8a4d, 'groen', 0.4) !== 0x5c8a4d, 'het gazongroen verschuift naar het palet');
+}
 console.log(`worldpalette_test: ${n - fail}/${n} ok`);
 process.exit(fail ? 1 : 0);
