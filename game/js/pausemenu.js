@@ -178,6 +178,7 @@ const CONTROL_GROUPS = [
     [['ESC'], 'Pauzemenu'],
     // #985 punt 9: snelopslaan, zodat een save niet elke keer via het menu hoeft.
     [['F5'], 'Snel opslaan'],
+    [['F9'], 'Snel laden (twee keer drukken)'],
     [['M'], 'Kaart'],
     // #985 punt 1: toets 5 stond wel in KEY_ACTIONS (en werkt), maar niet in dit overzicht: een
     // speler kon hem dus niet vinden. Hij staat bij de kaart, want hij zet een doel op de kaart.

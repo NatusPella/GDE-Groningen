@@ -1776,6 +1776,7 @@
     "savescope*",
     "savestore*",
     "savebewaard",
+    "snelladen*",
     "unlockbase"
    ],
    "eigenaar": "gesynct",
@@ -1786,7 +1787,8 @@
     "scripts/coopsave_test.mjs",
     "scripts/guestsave_test.mjs",
     "scripts/coopladen_test.mjs",
-    "scripts/compat_saves_test.mjs"
+    "scripts/compat_saves_test.mjs",
+    "scripts/snelladen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-OPSLAAN.md",

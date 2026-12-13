@@ -90,3 +90,7 @@ Na **Spel starten** speelt de opening (alleen bij een nieuw spel), en iedereen k
 `node scripts/coopcut_test.mjs` (de scène in stukjes door de echte codec, volgorde, slechte stukjes, wachtrij), `scripts/lobby_test.mjs`,
 `scripts/textfield_test.mjs`. In Electron: `node scripts/coop/testbank.mjs --suite=opening` (host en gast in twee Electron-instanties,
 zie COOP-TESTBANK.md).
+
+## Snel laden (F9, #1043)
+
+F5 bewaart de snelle savegame van je eigen spel, F9 laadt hem (twee keer drukken, `snelladen.js`, regels in `snelladenregels.js`). Laden in Samen spelen is een gezamenlijke keuze, geen hostrecht (ADR 0069): wie de sessie draait stelt het voor (`groepAkkoord` soort `laden`) en de sessie stopt pas na akkoord van de anderen; een speler die de sessie van een ander verlaat, gaat zonder stemming en kost de anderen niets. Een gast heeft geen snelle savegame (hij bewaart alleen zijn verdiensten), dus voor hem zegt F9 dat er geen is. Test: `scripts/snelladen_test.mjs`.
