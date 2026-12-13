@@ -3,7 +3,7 @@
 # uitslag.json). Zo hoeft geen agent zelf een Electron te starten: `node scripts/beeld/run.mjs --ref=ci/<naam>` start de workflow,
 # wacht en downloadt de beelden naar de eigen .scr. Uitleg: docs/ACTIONS.md, sectie "Beeldservice".
 #
-# De wereld komt uit een eerdere bouw, nooit uit een live-opvraag: standaard het asset gde-world.tgz van de nieuwste release, of de
+# De wereld komt uit een eerdere bouw, nooit uit een live-opvraag: standaard de artifact van de nieuwste geslaagde world-build-run van dezelfde branch, anders het asset gde-world.tgz van de nieuwste release, of de
 # artifact gde-world van een world-build-run (invoer `wereld_run`, gaat voor) of van een andere release (`wereld_tag`).
 # Software-GL (geen GPU): de beelden zijn bedoeld om te zien wat er staat (plek, camera, HUD, menu), niet voor pixelvergelijking met
 # beelden van een echte GPU.
@@ -82,6 +82,12 @@ jobs:
       - name: De wereld
         run: |
           mkdir -p "$RUNNER_TEMP/gde-world"
+          # zonder invoer: de wereld van de nieuwste geslaagde world-build-run van DEZE branch (de wereld hoort bij de JS: een wijziging
+          # aan de wereldbouw, zoals #1504, laat de beelden anders de oude wereld van de release zien), anders het asset van de release
+          if [ -z "$WERELD_RUN" ] && [ -z "$WERELD_TAG" ]; then
+            WERELD_RUN=$(gh run list --workflow world-build.yml --branch "$REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' --repo "$GITHUB_REPOSITORY" || true)
+            [ -z "$WERELD_RUN" ] || echo "eigen wereldbouw van $REF_NAME gevonden: run $WERELD_RUN"
+          fi
           if [ -n "$WERELD_RUN" ]; then
             gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
             echo "wereld uit run $WERELD_RUN" > "$RUNNER_TEMP/wereld-bron.txt"

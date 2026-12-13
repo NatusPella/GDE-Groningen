@@ -17,6 +17,7 @@ import { hash2 } from './greenery.js';
 import { segDist } from './util.js';
 import { ACC } from './navgraph.js';
 import { EDGE_CLASSES } from './edgeclasses.js';
+import { typeFromBag, floorsOf } from './buildingtype.js';
 
 export const WB_VERSION = 1;
 export const LEVEL_M = 3.1;
@@ -332,6 +333,9 @@ export function levelsOf(type, wall) {
 // One building row. src: { pts, code?, tag?, form?, levels? (OSM), height?
 // (OSM, m), roofLevels?, roofShape?, wall? (m, a modelled wall), roofH?,
 // hip?, row?, urban?, tint?, roofTint?, name?, bag3d? }.
+// the build's switch for the BAG kind rules (the audit builds once with and once without)
+const process_env_bagtype = () => typeof process === 'undefined' || !process.env || process.env.GDE_BAGTYPE !== '0';
+
 export function buildBuilding(src, ctx = {}) {
   if (!src.pts || src.pts.length < 3) return null;
   const code = src.code !== undefined ? src.code : BUILDING_CODE[src.tag] || 0;
@@ -354,7 +358,29 @@ export function buildBuilding(src, ctx = {}) {
     const wall = src.wall !== undefined ? src.wall : osmLv ? osmLv * LEVEL_M : form === 'block' ? 3 * LEVEL_M : form === 'barn' ? 4.4 : form === 'shed' ? 3 : 2 * LEVEL_M;
     h = levelsOf(type, wall);
   }
+  // BAG (#1504, ADR 0070): the use, the count of objects and the year of the pand decide the kind where the OSM tag does not say
+  // (GDE_BAGTYPE=0: the old rules, for the audit's baseline); a farm, church or hand-made building keeps its own
+  const rec = src.bag3d;
+  let bagType = null, floors = 1;
+  if (rec && src.tag !== undefined && process_env_bagtype()) {
+    const wall = rec.hmax !== undefined && rec.hg !== undefined ? (rec.h50 !== undefined ? rec.h50 : rec.hmax) - rec.hg : 0;
+    floors = floorsOf(rec, wall);
+    bagType = typeFromBag(src.tag, rec, { a: area, floors, urban });
+    if (bagType) {
+      type = bagType.type;
+      // a flat's storeys from the data: the generators draw what the BAG says is there
+      if (rec.lv && (type === 'apartments' || type === 'retail' || type === 'office')) h = Math.max(h, Math.min(rec.lv, 14));
+    }
+  }
   const b = { pts: src.pts, h, type, name: src.name !== undefined ? src.name : '' };
+  if (rec) {
+    if (rec.year) b.year = rec.year;
+    if (rec.ug !== undefined) b.ug = rec.ug;
+    if (rec.vo !== undefined) b.vo = rec.vo;
+    b._fl = floors;
+    if (bagType) { b.tsrc = 'bag'; if (bagType.bk) b.bk = bagType.bk; if (bagType.single) b.single = true; }
+  }
+  if (src.monument) b.mon = src.monument;
   if (src.tint !== undefined) b.tint = src.tint;
   if (src.roofTint !== undefined) b.roofTint = src.roofTint;
   const hf = heightFields(src.bag3d, { h: src.height, lv: osmLv, rl: src.roofLevels }, b.h);
@@ -579,6 +605,7 @@ export function fromOsm(el, ctx = {}) {
       roofLevels: num(tags['roof:levels']) || 0, roofShape: tags['roof:shape'], name: tags.name || null,
       urban: ctx.urbanAt ? ctx.urbanAt(c[0], c[1]) : 1,
       bag3d: ctx.bag3d ? ctx.bag3d(P, tags) : undefined,
+      monument: ctx.monument ? ctx.monument(P) : 0,
     });
     if (row) { if (el.id !== undefined) row.osm = el.id; out.push({ kind: 'buildings', row }); }
     return out;
