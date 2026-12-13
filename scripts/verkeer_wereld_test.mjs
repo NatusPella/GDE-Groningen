@@ -141,11 +141,12 @@ if (jsonArg) (await import('node:fs')).writeFileSync(jsonArg.slice(7), JSON.stri
 // 09-12 S14 (#1049): na de garage-inritten, de doodlopende ketens, vrachtwagens van de smalle dienstwegen, LANE_GAP/MARGE 0,5 m, uitwijken binnen de
 // gevelruimte en geen spawn in een knik: 0 tot 5 schaafjes per zaad (8 zaden, 180 s; was gemiddeld 20) en 0 tot 2 naast het wegdek; het
 // standaardzaad (240 s) gaf 10 en 0. Grenzen 50 naar 20 en 20 naar 6. Het restant zit op de krappe hoek van de Pelsterstraat (eigenaar 30-11: open).
+// 13-12 (#1049, golf 1): 8 zaden van 180 s op de wereld van main: 8 schaafjes in totaal (gemiddeld 1,0 per zaad, hoogstens 3), 7 naast het wegdek, 0 in een gebouw, in het water of vast; grens schaafjes 20 naar 6.
 const strict = !!process.env.STRICT;
 const lim = (k, v) => (strict ? 0 : v);
 ok(total.water <= lim('water', 3), 'geen (of bijna geen) AI-auto in het water', String(total.water));
 ok(total.inside <= lim('inside', 3), 'geen AI-auto met het midden in een gebouw', String(total.inside));
-ok(total.wall <= lim('wall', 20), 'AI-autos schaven zelden langs een gevel', String(total.wall));
+ok(total.wall <= lim('wall', 6), 'AI-autos schaven zelden langs een gevel', String(total.wall));
 ok(total.offroad <= lim('offroad', 6), 'geen AI-auto ver van zijn weg', String(total.offroad));
 ok(total.stuck <= lim('stuck', 4), 'geen AI-auto die lang vastzit zonder reden', String(total.stuck));
 ok(total.overlapLong === 0, 'geen blijvende overlap tussen AI-autos', String(total.overlapLong));
