@@ -6,6 +6,7 @@ import { MOPED_LEGAL_SPEED } from '../motomodels.js';
 import { setSpeedCap } from '../breakables.js';
 import { heavyLoad } from './heavyload.js';
 import { driveMultipliers } from '../tuningplan.js';
+import { nitroFactor } from './nitro.js';
 import { BIKE_ACCEL, BIKE_LATERAL_GRIP, bikeCoastDrag, bikeWindFactor } from '../bikefeel.js';
 
 // Two-wheelers and boats are tuned for the player separately from the AI
@@ -24,7 +25,8 @@ const MAX_CAR_SPEED = 76; // m/s (~275 km/h): even a turbo-tuned sports car stop
 // G38 (besluit eigenaar 11-12): de onderdelen van de werkplaats (v.tuning, tuningplan.js) veranderen het rijden merkbaar: trek en gewicht
 // het optrekken, banden het remmen. De bochten (banden en vering) zitten in maxYawRate. Boten, bussen en het paard hebben geen onderdelen.
 export function playerTune(v) {
-  const t = basePlayerTune(v);
+  let t = basePlayerTune(v);
+  if (v.nitro && v.nitro.active) { const nf = nitroFactor(v.nitro); t = { ...t, top: Math.min(t.top * nf.top, MAX_CAR_SPEED * nf.top), accel: t.accel * nf.accel }; } // Bruis (vehicle/nitro.js)
   if (!v.tuning || v.isBoat || v.isBus || v._mount === 'horse') return t;
   const d = driveMultipliers(v.tuning);
   return d.accel === 1 && d.brake === 1 ? t : { ...t, accel: t.accel * d.accel, brake: t.brake * d.brake };

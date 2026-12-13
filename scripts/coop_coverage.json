@@ -2388,6 +2388,73 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "nitro-bruis",
+   "naam": "Nitro Bruis: lef wordt snelheid",
+   "groep": "Rijden",
+   "modules": [
+    "vehicle/nitro"
+   ],
+   "eigenaar": "speler",
+   "gast": "Een gast drukt zijn eigen Shift; zijn lichaam bij de host rijdt door dezelfde driveVehicle-stap, dus de boost werkt zonder nieuw bericht. De balk is van het voertuig en wie erin rijdt.",
+   "beloning": "Geen: er wordt niets bewaard of betaald.",
+   "wegval": "De balk verdwijnt met het voertuig; niets te herstellen.",
+   "test": [
+    "scripts/nitro_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Nitro Bruis (#1155)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "stoplichtsprint",
+   "naam": "Stoplichtsprint: drag op de handbak",
+   "groep": "Rijden",
+   "modules": [
+    "stoplichtsprint"
+   ],
+   "eigenaar": "wedstrijd",
+   "gast": "Twee spelers rijden naast elkaar elk in de eigen auto en handbak; iedereen mag starten (Meedoen? J of N). Een gast ziet lichten, rivaal en uitslag.",
+   "beloning": "Prijzengeld per plek in ieders eigen geld, record per speler.",
+   "wegval": "Wie wegvalt verliest op forfait; niets blijvend verloren. De bedrading met de wedstrijdlaag is nog niet gedaan.",
+   "test": [
+    "scripts/stoplichtsprint_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Stoplichtsprint (#1155)"
+   },
+   "status": "deels",
+   "prio": "middel",
+   "issue": "#1155",
+   "gat": "De pure dragregels en hun test zijn groen, maar de bedrading met de wedstrijdlaag (Meedoen? J of N, lichten en uitslag voor een gast) is nog niet gedaan en niet met twee echte instanties bekeken."
+  },
+  {
+   "id": "zomeravondreeks",
+   "naam": "Zomeravondreeks: ladder van races met tune-eisen en prijzengeld",
+   "groep": "Rijden",
+   "modules": [
+    "zomeravondreeks"
+   ],
+   "eigenaar": "wedstrijd",
+   "gast": "Per speler: eis met het eigen voertuig, ladder en voortgang per speler; iedereen mag een trede starten via Meedoen?.",
+   "beloning": "Prijzengeld per plek in ieders eigen geld; herhalen betaalt alleen het verschil.",
+   "wegval": "Wie wegvalt telt niet mee; niets blijvend verloren. Routes en bedrading ontbreken nog.",
+   "test": [
+    "scripts/zomeravondreeks_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Zomeravondreeks (#1155)"
+   },
+   "status": "deels",
+   "prio": "middel",
+   "issue": "#1155",
+   "gat": "De pure ladder, tune-eisen en prijzengeld per speler zijn getest, maar de koppeling met de wedstrijdlaag en een echte race met meerdere spelers is nog niet gedaan en niet bekeken."
   }
  ],
  "nietCoopRelevant": [

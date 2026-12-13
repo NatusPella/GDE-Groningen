@@ -10,6 +10,7 @@ import { flashiness } from './vehiclelook.js';
 export const TUNE_REQUIREMENTS = {
   driftzone: { level: 2, label: 'Driftzone' },
   hogelandrit: { level: 1, label: 'Hogelandrit' },
+  stoplichtsprint: { level: 1, label: 'Stoplichtsprint' }, // #1155: drag vraagt trek
 };
 export const levelOf = (v) => (v ? tuneLevel(v.tuning, v.upgrades) : 0);
 

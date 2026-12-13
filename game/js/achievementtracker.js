@@ -22,6 +22,7 @@ import { getMissionList, payMedalBonus } from './missionquery.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, scaleTarget, difficultyFactors } from './difficulty.js'; // #800: medailledrempels per stand
 import { getScene } from './scene3d.js';
+import { nitroFill } from './vehicle/nitro.js'; // Bruis: rakelings vult de nitrobalk van wie hier rijdt
 import { makeDriveFeel, driveFeelHit, driveFeelJump, driveFeelNear, nearText, jumpText } from './rakelings.js'; // rakelings and the jump bonus: one rule set for every driver (multiplayerfeel.js runs it for guests)
 import { chipPopup } from './stunthud.js';
 import { noteMoney } from './finance.js';
@@ -231,7 +232,10 @@ function trackVehicle(dt, w, pv) {
 }
 const nearHooks = {
   near() { recordStat(world, 'nearMiss'); },
-  bonus(amount, n) { setStatMax(world, 'nearMissReeks', n); noteMoney('Rijden'); world.money += amount; chipPopup(nearText(amount, n)); },
+  bonus(amount, n) { setStatMax(world, 'nearMissReeks', n);
+    const rijder = world.player && world.player.inVehicle;
+    if (rijder && rijder.nitro) nitroFill(rijder.nitro, 'nearMiss', n);
+    noteMoney('Rijden'); world.money += amount; chipPopup(nearText(amount, n)); },
 };
 
 function trackMovement(dt, w, p, pv) {
