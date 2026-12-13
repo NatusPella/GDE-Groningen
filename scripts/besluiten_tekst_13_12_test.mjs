@@ -17,5 +17,9 @@ for (const f of ['hoofdmenu.js', 'pausemenu.js', 'gpudiag.js', 'reportlink.js'])
 }
 ok(keyName('enter') === 'Enter', `keyName(enter) is ${keyName('enter')}`);
 ok(keyName(' ') === 'SPATIE', 'spatie blijft Nederlands');
+// besluit 16: AGENTS.md volgt de huidige situatie (repo publiek, Pages aan), nergens meer "privé"
+const agents = fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8');
+ok(/De repo is publiek en GitHub Pages staat aan/.test(agents), 'constitution 8 noemt niet dat de repo publiek is en Pages aan staat');
+ok(!/repo is privé/i.test(agents), 'AGENTS.md zegt nog dat de repo privé is');
 if (fail) process.exit(1);
 console.log('besluiten_tekst_13_12_test OK');
