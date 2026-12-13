@@ -23,7 +23,7 @@ const scenes = [
 ok(konMinderCount(scenes, (id) => id === 'M01' || id === 'M26') === 2, 'alleen Tammo, alleen gespeelde stappen, geen herhaling en geen scène zonder stap');
 ok(konMinderCount(scenes, () => true) === 3 && konMinderCount(null, () => true) === 0, 'alles gespeeld telt drie; geen scènes telt nul');
 const echt = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8')).scenes;
-ok(konMinderCount(echt, () => true) >= 3, 'in het echte script zegt Tammo het vaker dan drie keer', String(konMinderCount(echt, () => true)));
+ok(konMinderCount(echt, () => true) >= 2, 'in het echte script zegt Tammo het minstens twee keer (p29 dunde de stoplappen uit)', String(konMinderCount(echt, () => true)));
 
 // --- de regels
 const volledig = creditsStatRows({ playSeconds: 5400, drivenM: 123456, harvest: 6, sail: 1, matches: 3, trainTrips: 12, sold: 420, konMinder: 7 });
