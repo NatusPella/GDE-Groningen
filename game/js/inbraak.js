@@ -84,6 +84,13 @@ function zetBewoner(w, ls, h, grid, reach) {
   ped.health = 30; h.hp0 = ped.health;
   w.pedestrians.push(ped);
   h.ped = ped;
+  if (h.bewoner.fase === 'neer') legNeer(w, ped); // een andere speler sloeg hem al neer: ook de figuur ligt
+}
+
+// De bewoner ligt neer, ook bij een speler die hem niet zelf sloeg (gedeelde wereldtoestand): dezelfde stand als pedestrians.js killPed.
+function legNeer(w, ped) {
+  if (!ped || ped.state === 'dead') return;
+  setPedPose(ped, null); ped.state = 'dead'; ped.health = 0; ped._hp = 0; ped.speed = 0; ped.deadUntil = (w.time || 0) + 60;
 }
 
 function draaiNaar(ped, x, y) {
@@ -105,7 +112,7 @@ export function inbraakTik(w, ls, dt, ctx) {
   if (isGast(w)) { const l = standInbraak(w.coopExtra, w.time || 0); if (l) for (const [s, t] of l) zetInbraak(w, s, t); }
   const gedeeld = inbraakMap(w).get(ls.plan.seed >>> 0) || 0;
   if (gedeeld >= I_OPEN && !h.open) { h.open = true; h.pick = null; }
-  if (gedeeld >= I_NEER && h.bewoner.fase !== 'neer') { bewonerNeer(h.bewoner); if (h.ped) { h.ped.health = 0; } }
+  if (gedeeld >= I_NEER && h.bewoner.fase !== 'neer') { bewonerNeer(h.bewoner); legNeer(w, h.ped); }
   const bijDeur = ctx.onFoot && !ctx.inside && ctx.dd < REIKWIJDTE && !h.open && ctx.ready;
   // ---- de deur openmaken --------------------------------------------------------------------------------------------------------
   if (!h.open) {
