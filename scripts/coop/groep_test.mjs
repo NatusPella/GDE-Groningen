@@ -122,7 +122,7 @@ t('stemming over slapen: alle gasten ja, dan springt de tijd', () => {
   assert.equal(G.groepAkkoord(s.hw, 'slapen', 'Tammo', () => ok++, () => nee++), true);
   assert.equal(ok, 0, 'nog niet: de gasten hebben nog niet geantwoord');
   s.step(1);
-  for (const g of s.gs) { assert.ok(g.gw.coopStem, 'elke gast krijgt de vraag'); assert.ok(tekstIn(g.gw, /Tammo wil slapen.*J = ja, N = nee/)); }
+  for (const g of s.gs) { assert.ok(g.gw.coopStem, 'elke gast krijgt de vraag'); assert.ok(tekstIn(g.gw, /Tammo wil slapen.*{J} = ja, {N} = nee/)); }
   s.gs[0].gw.input.s.add('j'); s.step(1);
   assert.equal(ok, 0, 'één gast is niet genoeg');
   s.gs[1].gw.input.s.add('j'); s.step(1);

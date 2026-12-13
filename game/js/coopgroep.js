@@ -97,7 +97,7 @@ export const STEM_TEKST = {
   reizen: (naam) => `${naam} wil reizen. De tijd springt dan voor iedereen vooruit.`,
   kick: (naam) => `Stem om ${naam} uit de sessie te verwijderen.`,
 };
-export const stemVraagTekst = (tekst) => `${tekst} Akkoord? J = ja, N = nee (geen antwoord is nee).`;
+export const stemVraagTekst = (tekst) => `${tekst} Akkoord? {J} = ja, {N} = nee (geen antwoord is nee).`;
 export const STEM_HOST = {
   wacht: 'Even wachten: de anderen kiezen of de tijd mag verspringen.',
   ja: 'Iedereen is akkoord.',

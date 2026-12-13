@@ -34,7 +34,7 @@ t('verplicht waar het verhaal de gast-hoofdrol eist (beide spelers of needsTwo),
 t('de uitnodiging van de gast: gelezen, begrensd en in het Nederlands', () => {
   assert.equal(M.maakUitnodiging({ k: 'x' }), null); assert.equal(M.maakUitnodiging({ k: 'meedoen', label: 5 }), null);
   const u = M.maakUitnodiging({ k: 'meedoen', label: 'Bezorgen', sec: 999 });
-  assert.equal(u.rest, 30); assert.match(M.uitnodigingTekst(u, 'Tammo'), /Meedoen met Bezorgen\? J = ja, N = nee/);
+  assert.equal(u.rest, 30); assert.match(M.uitnodigingTekst(u, 'Tammo'), /Meedoen met Bezorgen\? {J} = ja, {N} = nee/);
   assert.match(M.uitnodigingTekst({ ...u, verplicht: true }, 'Tammo'), /je doet mee/);
   const s = M.maakUitnodiging({ k: 'meedoen', label: 'Bezorgen', verplicht: true, start: true });
   assert.equal(s.start, true); assert.equal(u.start, false);
@@ -59,7 +59,7 @@ t('een gast die N drukt wordt niet vastgezet, geen "je kijkt even mee" en geen d
   const { hw, gw, step } = sessie();
   hw.companionHold = { x: 5, y: 5, face: 0 }; // de opdracht parkeert Tessa
   opdracht(hw); step(1);
-  assert.ok(gw.messages.some((m) => /Meedoen met Bezorgen\? J = ja, N = nee/.test(m)), 'uitnodiging bij het begin');
+  assert.ok(gw.messages.some((m) => /Meedoen met Bezorgen\? {J} = ja, {N} = nee/.test(m)), 'uitnodiging bij het begin');
   assert.equal(hw.coopVrijLopen, true, 'tijdens het vragen loopt hij vrij');
   druk(gw, 'n'); step(1);
   assert.equal(hw.coopNet.meedoen.keuze[1], 'nee'); assert.equal(hw.coopVrijLopen, true);
@@ -186,7 +186,7 @@ t('een laatkomer bij een race wordt toeschouwer ("loopt al, de volgende doe je m
   const o = sessie(); o.hw.mission = { phase: 'active', label: 'Bezorgen', type: 'stages', index: 3, progressText: 'Naar de kerk' }; o.step(1);
   const link2 = createLink({ latency: 0.02, seed: 11 }); N.addGuest(o.hw, link2.a); const l2 = mkWorld(); N.startClient(l2, link2.b, INFO, {});
   for (let k = 0; k < 120; k++) { N.tickCoopNet(o.hw, 1 / 60); N.tickCoopNet(o.gw, 1 / 60); N.tickCoopNet(l2, 1 / 60); link2.advance(1 / 60); o.hw.time += 1 / 60; o.gw.time += 1 / 60; l2.time += 1 / 60; }
-  assert.ok(l2.messages.some((m) => /Meedoen met Bezorgen\? J = ja, N = nee/.test(m)), 'open stuk: gewone uitnodiging'); assert.ok(l2.coopUitnodiging);
+  assert.ok(l2.messages.some((m) => /Meedoen met Bezorgen\? {J} = ja, {N} = nee/.test(m)), 'open stuk: gewone uitnodiging'); assert.ok(l2.coopUitnodiging);
 });
 
 // ---- kwaliteitsronde 0.70 (#1474): krijgtDeel en meespelers zijn hetzelfde; een tweede kans bij de volgende open stap

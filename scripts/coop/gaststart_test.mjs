@@ -38,7 +38,7 @@ const uitSlots = (log) => log.filter(([, b]) => b.f === 'uit').map(([s]) => s).s
   const { world, log } = nepWereld();
   check('de gast start de race', vraag(world, 2, 'kartbaan'));
   check('de starter krijgt geen uitnodiging, de andere gast wel (met zijn naam)', uitSlots(log) === '1,3' && log.find(([, b]) => b.f === 'uit')[1].wie === 'Rik', uitSlots(log));
-  check('de host krijgt Meedoen? op zijn scherm met J en N', kaartModel(world) && kaartModel(world).titel === 'Meedoen?' && /J = ja/.test(kaartModel(world).voet), JSON.stringify(kaartModel(world)));
+  check('de host krijgt Meedoen? op zijn scherm met J en N', kaartModel(world) && kaartModel(world).titel === 'Meedoen?' && /{J} = ja/.test(kaartModel(world).voet), JSON.stringify(kaartModel(world)));
   check('de host hoort wie het startte', world.messages.some((t) => /Rik start Karten in Ulrum\. Doe je mee/.test(t)), world.messages.join('|'));
   check('de gast ziet wie hem uitnodigt', /Rik nodigt je uit/.test(W.uitnodigingTekst(W.leesWed(log[0][1]) && { ...W.leesWed(log[0][1]), rest: 10 })), '');
   W.wedHandleGast(world, { k: 'wedgast', a: 'ja' }, 1); W.wedHandleGast(world, { k: 'wedgast', a: 'nee' }, 3);
