@@ -48,6 +48,8 @@ export const KIND_CLASS = Object.freeze({
   dranghek: E('L', 'prop', { r: 0.1, half: 1.5, h: 0.9, mass: 22, material: 'metal', breakSpeed: 0.4, breakCost: 0 }),
   kist: E('L', 'prop', { r: 0.5, h: 0.7, mass: 15, material: 'wood', breakSpeed: 0.3, breakCost: 0 }),
   hek: E('M', 'prop', { r: 0.08, half: 1, h: 1.1, mass: 40, material: 'metal', breakSpeed: 3.4, breakCost: 0.6, glance: 0.25, minBreakKg: 400 }),
+  // de etalageruit van een winkelpui (etalage.js): een kogel of een voertuig vanaf 5 m/s breekt hem, glas spat, na 180 s is hij heel
+  ruit: E('M', 'prop', { r: 0.15, half: 0.9, h: 2.2, mass: 60, material: 'metal', breakSpeed: 5, breakCost: 1.5, burst: 'glass', minBreakKg: 300 }),
 
   scooter: E('M', 'clutter', { r: 0.3, half: 0.5, h: 1.15, mass: 95, material: 'metal', breakSpeed: 1.5, breakCost: 0.4 }),
   kliko: E('L', 'clutter', { r: 0.36, h: 1.1, mass: 25, material: 'plastic', breakSpeed: 0.3, breakCost: 0.1, burst: 'litter' }),

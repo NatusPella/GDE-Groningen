@@ -24,7 +24,7 @@ t('propDefaults geeft voor elke oude soort exact de oude waarde', () => {
       assert.equal(KIND_CLASS[kind].bron, bronNaam, kind + ' bron');
     }
   }
-  const nieuw = ['heg', 'lattenhek', 'schutting', 'bermpaal', 'brievenbus', 'pallets', 'dranghek', 'kist'];
+  const nieuw = ['heg', 'lattenhek', 'schutting', 'bermpaal', 'brievenbus', 'pallets', 'dranghek', 'kist', 'ruit'];
   assert.equal(Object.keys(KIND_CLASS).length, Object.keys(OUD.prop).length + Object.keys(OUD.clutter).length + nieuw.length, 'geen extra of verloren soort');
   for (const k of nieuw) assert.ok(KIND_CLASS[k] && !OUD.prop[k] && !OUD.clutter[k], k + ' is nieuw');
 });

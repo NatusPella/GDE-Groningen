@@ -2698,6 +2698,14 @@
    "reden": "Laadscherm-compilatie op dit apparaat; geen spelstaat."
   },
   {
+   "glob": "etalage*",
+   "reden": "De etalageruiten van winkelpuien komen uit de gebouwdata en zijn voor elke speler gelijk (sleutel ruit@x10,y10); het breken rekent de host voor elk voertuig, gasten breken de sleutel lokaal en krijgen hem in de kapotlijst (coopextra.js)."
+  },
+  {
+   "glob": "worldscale",
+   "reden": "Constanten voor maten (verdiepingshoogte, stijlgids); data, bij elke speler identiek."
+  },
+  {
    "glob": "impactclasses",
    "reden": "Tabel (data) van botsklassen per propsoort; bij elke speler identiek, het breken rekent de host en gasten krijgen de sleutels (kapotlijst)."
   },
