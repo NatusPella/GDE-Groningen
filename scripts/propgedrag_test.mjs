@@ -10,7 +10,9 @@ const B = await import('../game/js/breakables.js');
 const JS = fileURLToPath(new URL('../game/js/', import.meta.url));
 const bron = (f) => fs.readFileSync(JS + f, 'utf8');
 let n = 0;
-const t = (naam, f) => { n++; try { f(); } catch (e) { console.log('FAIL', naam, '\n  ', String(e.message).split('\n')[0]); process.exitCode = 1; } };
+const lopend = [];
+const fout = (naam, e) => { console.log('FAIL', naam, '\n  ', String(e && e.message).split('\n')[0]); process.exitCode = 1; };
+const t = (naam, f) => { n++; try { const r = f(); if (r && r.then) lopend.push(r.catch((e) => fout(naam, e))); } catch (e) { fout(naam, e); } };
 
 t('een gemapte lantaarn heeft een vallende paal (furniturePiece kent lamp)', () => {
   const src = bron('streetfurniture3d.js');
@@ -113,4 +115,18 @@ t('een kogel dooft een lantaarn (onShot) en laat de paal staan; een donkere lamp
   assert.match(bron('nightlights3d.js'), /onShot:/, 'nightlights3d.js zet de haak op de lampprop');
 });
 
+t('het rood-witte hek van een wereldeinde is vast over de hele wegbreedte', async () => {
+  const M = await import('../game/js/ommelandprops3d.js');
+  for (const kind of ['bord', 'fries']) {
+    const hw = 3;
+    const p = M.buildProp(kind, { hw }, { sign: ['Doodlopende weg'] });
+    const rij = p.solids.filter((s) => Math.abs(s[0] - (kind === 'bord' ? 1.5 : 2.5)) < 1e-6); // de cirkels op de hekplaats
+    assert.ok(rij.length >= 8, kind + ': een rij cirkels over het hek, kreeg ' + rij.length);
+    const zs = rij.map((s) => s[1]).sort((a, b) => a - b);
+    assert.ok(zs[0] <= -hw && zs[zs.length - 1] >= hw, kind + ': van rand tot rand');
+    for (let i = 1; i < zs.length; i++) assert.ok(zs[i] - zs[i - 1] <= 0.8 + 1e-9, kind + ': geen gat waar een auto doorheen past');
+  }
+});
+
+await Promise.all(lopend);
 console.log('propgedrag_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));
