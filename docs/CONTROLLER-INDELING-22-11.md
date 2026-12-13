@@ -495,6 +495,7 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Menu | Waypoint naar je eigen doel | 5 | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - |
 | Menu | Verhaalstap overslaan | O | D-pad ← | D-pad ← | Wiel | Wiel | - | - | Wiel | - | - | - | - |
 | Menu | Minigame of vluchtdienst stoppen | BACKSPACE | - | - | - | - | - | - | - | D-pad → | D-pad ↓ | - | B |
+| Bewegen | Snelheid vasthouden | 0 | - | - | Wiel | Wiel | Wiel | - | Wiel | - | - | - | - |
 | Camera | Filmcamera | V | Wiel | Wiel | Wiel | Wiel | D-pad ↓ | Wiel | Wiel | D-pad ↓ | - | - | - |
 | Camera | Eerste persoon aan of uit | C | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - |
 | Camera | Cabinecamera (trein) | C | - | - | - | - | - | - | - | - | - | - | L3 |

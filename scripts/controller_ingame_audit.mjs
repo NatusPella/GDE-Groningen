@@ -60,6 +60,7 @@ export const ACTIES = [
   A('Menu', 'overslaan', 'Verhaalstap overslaan', 'o', [...VOET, 'vehicle', 'vehicleManual', 'trekker']),
   A('Menu', 'stop', 'Minigame of vluchtdienst stoppen', 'backspace', ['plane', 'heli', 'train']),
   // camera
+  A('Bewegen', 'vasthouden', 'Snelheid vasthouden', '0', ['vehicle', 'vehicleManual', 'bus', 'trekker']),
   A('Camera', 'film', 'Filmcamera', 'v', [...VOET, 'vehicle', 'vehicleManual', 'bus', 'skutsje', 'trekker', 'heli']),
   A('Camera', 'eerstepersoon', 'Eerste persoon aan of uit', 'c', [...VOET, ...AUTO, 'skutsje', 'trekker', 'heli', 'plane']),
   A('Camera', 'cabinecamera', 'Cabinecamera (trein)', 'c', ['train']),
