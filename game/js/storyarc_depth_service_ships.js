@@ -31,12 +31,12 @@ export const DIEPTE_BLOKKEN = {
   'h7-toren': [
     A('d7x-wassink', 'romp', 'De laatste bus voor mevrouw Wassink', place(WINSUM, 'd7x-wassink'), { ...H7, scenes: ['d7x-wassink'],
       lead: ['A', 'Mevrouw Wassink staat bij de halte in Winsum met bloemen en een probleem: haar zus wordt negentig en de bus rijdt te laat. Ga erheen.'] }),
-    A('d7x-wassinkrit', 'romp', 'Op tijd in Baflo', job('lijn', 3), { ...H7,
+    A('d7x-wassinkrit', 'romp', 'Op tijd in Baflo', { ...job('lijn', 3), draai: { job: 'lijn', klant: 'Mevrouw Wassink', praatjes: ['Mevrouw Wassink kijkt op haar horloge, en dan op het jouwe.', 'Mevrouw Wassink: op tijd is een mening.', 'Mevrouw Wassink stapt uit en bedankt de bus.'] } }, { ...H7,
       lead: ['T', 'Dries zegt: gewoon de lijn rijden, maar op tijd, en zonder te schudden. Drie ritten, en mevrouw Wassink zit achterin met haar bloemen.'],
       done: ['A', 'Drie ritten, en mevrouw Wassink stapte in Baflo uit met alle bloemen nog heel. Dries stuurt een duim.'] }),
     A('d7x-megafoon', 'romp', 'Een stem op de Diepenring', place(STEIGER, 'd7x-megafoon'), { ...H7, scenes: ['d7x-megafoon'],
       lead: ['A', 'Annemarie zegt dat je de schipper van de rondvaart op de Diepenring al van ver hoort. Kom, we kijken even wie dat is.'] }),
-    A('d7x-koffie', 'romp', 'De koffiekan van Dries', job('bezorger', 3), { ...H7,
+    A('d7x-koffie', 'romp', 'De koffiekan van Dries', { ...job('bezorger', 3), draai: { job: 'bezorger', klant: 'Dries', praatjes: ['Een kan met een deksel dat niet past.', 'Dries: schenk niet te vol, dat doet de bus voor je.', 'Dries: een kan koffie is een dienstrooster in vloeistof.'] } }, { ...H7,
       lead: ['A', 'Dries heeft zijn koffiekan bij de centrale laten staan en wil hem thuis. Wij nemen hem mee op drie bezorgrondes; wat onderweg moet, nemen we ook mee.'],
       done: ['T', 'De koffiekan staat weer bij Dries thuis en hij zegt niets. Dat is zijn manier van bedanken.'] }),
     A('d7x-rooster', 'romp', 'Een goed koppel op de lijn', place(BUSSTATION, 'd7x-rooster'), { ...H7, scenes: ['d7x-rooster'],
@@ -76,10 +76,10 @@ export const DIEPTE_BLOKKEN = {
       lead: ['A', 'Henk wil weten hoe de wagen heet voordat hij de kwast pakt. Naar de loods in Hoogkerk.'] }),
   ],
   F2: [
-    A('d15x-eerstebak', 'ontzet', 'De eerste bak', job('snackwagen', 3), {
+    A('d15x-eerstebak', 'ontzet', 'De eerste bak', { ...job('snackwagen', 3), draai: { job: 'snackwagen', klant: 'Oma Trijntje', praatjes: ['Niet te donker. Goudbruin, zoals vroeger.', 'Een beetje zout, geen zakje vol.', 'Dat ruikt als de keuken van vroeger.'] } }, {
       lead: ['A', 'Het beslag van Oma, de friteuse van Henk en een rij die niet wil wachten. Achter het luik van de wagen op de Grote Markt: bak drie klanten goudbruin.'],
       done: ['T', 'Drie rondes gebakken. De eerste bak is gelukt, al ruiken we er een uur naar.'] }),
-    A('d15x-proefdag', 'ontzet', 'Een proefdag met de wagen', job('snackwagen', 4), {
+    A('d15x-proefdag', 'ontzet', 'Een proefdag met de wagen', { ...job('snackwagen', 4), draai: { job: 'snackwagen', klant: 'Henk', praatjes: ['Hij kijkt naar de friteuse en knikt een halve millimeter.', 'Hij proeft. Hij zegt niks. Dat is een goed teken.', 'Hij pakt zelf een servetje. Dat is een toespraak.', 'Hij loopt weg en komt terug met zijn zus.'] } }, {
       lead: ['T', 'Henk wil een proefdag met de wagen: vier klanten bedienen achter het luik, met alles wat uit de loopbanen kwam. Hij kijkt, en zegt niks.'],
       done: ['A', 'Vier klanten bediend, en niemand klaagde. Henk zei dat het een goede dag was. Voor Henk is dat een toespraak.'] }),
   ],

@@ -174,6 +174,16 @@ export function klantPraatje(id, ronde = 0, seed = 0) {
   return b.klant[i];
 }
 
+// Golf 3 (p29): een eigen draai van een verhaalstap op een gewone bijbaan (goal.draai = { job, klant, praatjes: [...] }): een vaste klant met een
+// eigen praatje per klus, in de plaats van het gewone klantpraatje zolang die verhaalstap loopt. De baan zelf, de loon en de reeks blijven gelijk;
+// alleen de tekst bij de klant verandert (geen balansgevolg). Zonder draai, voor een andere baan of zonder lijn: null.
+export function draaiPraatje(draai, jobId, ronde = 0) {
+  if (!draai || draai.job !== jobId || !Array.isArray(draai.praatjes) || !draai.praatjes.length) return null;
+  const n = draai.praatjes.length;
+  const regel = draai.praatjes[(((Math.floor(ronde) || 0) % n) + n) % n];
+  return draai.klant ? `${draai.klant}: ${regel}` : regel;
+}
+
 // Een mijlpaal in de reeks (3, 5, 8, 10 klussen op rij) met wat de volgende klus extra betaalt; anders null.
 export function reeksMelding(streak) {
   const s = Math.floor(streak) || 0;
