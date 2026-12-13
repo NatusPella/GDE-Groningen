@@ -2323,6 +2323,14 @@
    "reden": "Koppeling van het landelijke decor aan het spel (#1438): leest de Bezit-index, het eigen bezit, de wereldklok en de tegels en stuurt alleen lokale beelden en vee aan; geen netwerkbericht en geen opslag. Elke speler ziet het decor van percelen die hij zelf niet bezit."
   },
   {
+   "glob": "parcelfield",
+   "reden": "Pure ontwerp- en tijdfuncties van het veld- en dierendecor op niet-gekochte percelen (#1438, golf 2): sloten, hekken, palen, schuilhutten, silo, kapschuur, geiten, liggend vee en vogels volgen uit perceel-id, streek en speltijd (kalenderdag en wereldklok), zonder state, opslag of bericht. Host en gast rekenen hetzelfde uit en zien hetzelfde (scripts/coop/landveld_test.mjs); alleen het opvliegen van vogels voor de eigen camera is lokaal. Gekochte percelen krijgen nooit decor."
+  },
+  {
+   "glob": "landstreek",
+   "reden": "Pure data en een afstandsfunctie: de streek van een punt en per streek de gewasrotatie en de kansen op veldobjecten (#1438). Geen state, geen opslag, geen bericht; elke client rekent hetzelfde uit dezelfde coordinaten."
+  },
+  {
    "glob": "eatery*",
    "reden": "Wereldlaag van vaste data (game/horecazaken.json, uit OSM): uithangbord, luifel, ramen en terras bij elke echte horecaplek rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk. Wat je er koopt blijft in horeca.js (per speler)."
   },

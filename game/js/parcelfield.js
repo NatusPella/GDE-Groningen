@@ -209,9 +209,9 @@ export function vFormation(n) {
 export function gullsAround(cx, cy, tH, n = 5, key = '') {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const h = hash32(`gull|${key}|${i}`), r = 5 + (h % 700) / 100, w = (0.35 + ((h >> 8) % 100) / 400) * (i % 2 ? 1 : -1);
+    const h = hash32(`gull|${key}|${i}`), r = 5 + (h % 700) / 100, w = (0.35 + ((h >>> 8) % 100) / 400) * (i % 2 ? 1 : -1);
     const t = tH * 60 * w + i * 1.9;
-    out.push({ x: cx + Math.cos(t) * r, y: cy + Math.sin(t) * r, z: 2.5 + ((h >> 4) % 40) / 10, ang: t + (w > 0 ? Math.PI / 2 : -Math.PI / 2) });
+    out.push({ x: cx + Math.cos(t) * r, y: cy + Math.sin(t) * r, z: 2.5 + ((h >>> 4) % 40) / 10, ang: t + (w > 0 ? Math.PI / 2 : -Math.PI / 2) });
   }
   return out;
 }

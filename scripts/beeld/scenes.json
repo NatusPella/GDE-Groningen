@@ -300,6 +300,477 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "veld-weide-westerkwartier",
+      "titel": "Westerkwartier: kleine weide met geiten, hek, drinkbak en schuilhut (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -9803,
+        "y": -3591
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        23.2,
+        -19,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-hogeland-avond",
+      "titel": "Hogeland: weide met schuilhut en vee in de avondzon (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 7868,
+        "y": -13063
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        27.6,
+        1.3,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 19
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-waddenkust",
+      "titel": "Waddenkust: dijkweide met liggend en grazend vee, hekken en schuilhutten (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 11992,
+        "y": -25738
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        37,
+        -13.7,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-windpomp",
+      "titel": "Hunsingo: weide met windpomp, hek en vee (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 7188,
+        "y": -8378
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        33.6,
+        -3.4,
+        5
+      ],
+      "acties": [
+        {
+          "klok": 10
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-weide-oldambt",
+      "titel": "Oldambt: weide met geiten, vee en een elektriciteitslijn (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 25993,
+        "y": 6365
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        20.1,
+        -29.3,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 12
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-oldambt",
+      "titel": "Oldambt klei: grote akker met koolzaad en graan, silo en kapschuur (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 25085,
+        "y": 2277
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        45.5,
+        -30.4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-veenkolonien",
+      "titel": "Veenkoloniën: aardappelen en bieten met sloot, kapschuur en silo (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 23136,
+        "y": 4413
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        -48.1,
+        -27.4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 15
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-hogeland-avond",
+      "titel": "Hogeland: tarwe en koolzaad met silo in het avondlicht (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -250,
+        "y": -18481
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        59.9,
+        6.4,
+        6
+      ],
+      "acties": [
+        {
+          "klok": 18
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-hondsrug",
+      "titel": "Hondsrug: voermais en aardappelen met kapschuur (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 10950,
+        "y": 10780
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        -47.4,
+        -28.4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 10
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-westerkwartier-mais",
+      "titel": "Westerkwartier: mais op zand- en veengrond met silo (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -17054,
+        "y": 11608
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        10,
+        -48.7,
+        5
+      ],
+      "acties": [
+        {
+          "klok": 9
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-akker-waddenkust",
+      "titel": "Waddenkust: zeeklei met graan en uien, sloot en kapschuur (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 18155,
+        "y": -22344
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        54.8,
+        4,
+        3
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-palen-sloot",
+      "titel": "Hunsingo: laagspanningslijn langs een sloot tussen twee akkers (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -7109,
+        "y": -13152
+      },
+      "cam": [
+        0,
+        0,
+        6
+      ],
+      "kijk": [
+        15.1,
+        30.3,
+        5
+      ],
+      "acties": [
+        {
+          "klok": 18.4
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-boer-ploegen",
+      "titel": "Eemsdelta: een boer ploegt met een trekker, meeuwen volgen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 24258,
+        "y": -5844
+      },
+      "cam": [
+        0,
+        0,
+        4
+      ],
+      "kijk": [
+        22.7,
+        8.1,
+        1.5
+      ],
+      "acties": [
+        {
+          "dag": 1
+        },
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-boer-maaien",
+      "titel": "Een boer maait een hooikavel met een maaier (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        4
+      ],
+      "kijk": [
+        -22.7,
+        -8.8,
+        1.5
+      ],
+      "acties": [
+        {
+          "dag": 6
+        },
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-boer-balen-persen",
+      "titel": "Een boer perst balen na het hooien, de balen liggen in rijen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        4
+      ],
+      "kijk": [
+        -22.7,
+        -8.8,
+        1.5
+      ],
+      "acties": [
+        {
+          "dag": 8
+        },
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-vogels-ganzen-v",
+      "titel": "Lauwerskust: ganzen trekken in een V over de weilanden in de avond (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -11981,
+        "y": -11537
+      },
+      "cam": [
+        0,
+        0,
+        2
+      ],
+      "kijk": [
+        -673.1,
+        -1268.5,
+        41.22409315267578
+      ],
+      "acties": [
+        {
+          "dag": 4
+        },
+        {
+          "klok": 18
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "veld-vogels-ganzen-weide",
+      "titel": "Lauwerskust: ganzen in de weide, ze vliegen op als je dichterbij komt (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -12465,
+        "y": -11989
+      },
+      "cam": [
+        0,
+        0,
+        2.2
+      ],
+      "kijk": [
+        34.9,
+        -15.3,
+        0.6
+      ],
+      "acties": [
+        {
+          "klok": 9
+        },
+        {
+          "wacht": 120
+        }
+      ]
     }
   ]
 }
