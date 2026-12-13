@@ -19,11 +19,11 @@ const finite = (v) => Number.isFinite(v);
 const lines = [];
 for (let i = 0; i < 18; i++) {
   lines.push({ speaker: i % 2 ? 'Tessa' : 'Tammo', text: 'Dit is regel ' + i + ' van de opening, lang genoeg voor de ondertitel.', at: 1 + i * 2.5, dur: 2.2,
-    ...(i === 2 ? { own: true, voice: 'audio/voicelines/story/a.ogg' } : {}),
-    ...(i === 5 ? { own: true, voice: 'audio/voicelines/story/c.ogg' } : {}),
+    ...(i === 2 ? { own: true, voice: '../lines/story/a.ogg' } : {}),
+    ...(i === 5 ? { own: true, voice: '../lines/story/c.ogg' } : {}),
     ...(i === 4 ? { clue: true, card: 'Tessa' } : {}),
     ...(i === 6 ? { radio: true } : {}),
-    ...(i % 3 === 0 ? { voice: 'audio/voicelines/story/b.ogg' } : {}) });
+    ...(i % 3 === 0 ? { voice: '../lines/story/b.ogg' } : {}) });
 }
 const acts = openingActs(lines);
 const ROLE = { character: 'anita' }; // de gast speelt Tessa; de scène vraagt Tammo
