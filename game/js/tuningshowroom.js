@@ -6,6 +6,7 @@ import {
   envFor, viewPreset, nextView, orbitPosition, stepCamera, turntableAz, clamp, ZOOM_MIN, ZOOM_MAX, EL_MIN, EL_MAX, effectLevel, EFFECT_MS, flashSpot,
   splitViewports, SHOWROOM_BUDGET,
 } from './showroomplan.js';
+import { dsWereld } from './worldpalette.js';
 
 // De showroom van de pimp-werkplaats (epic Autotuning, #1155, ronde 3): één renderer en één scène met een draaitafel, studiolicht
 // (key, fill, rim), een spiegelende vloer (een omgekeerde kopie met lage alpha), een garagewand met neonlijnen en halogeenstrips
@@ -44,24 +45,24 @@ export function createShowroom(canvas, { active = () => true, pixelRatio = () =>
     parts.fx = new THREE.PointLight(0xffffff, 0, 6, 1.6); // het enige effectlicht: staat uit, geen herbouw van shaders
     S.scene.add(parts.hemi, parts.key, parts.fill, parts.rim, parts.fx);
     // vloer: een rond podium dat licht doorlaat (de omgekeerde kopie schijnt erdoor), met een lichte rand
-    parts.floor = new THREE.Mesh(new THREE.CircleGeometry(7, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0c140e, roughness: 0.25, metalness: 0.5, transparent: true, opacity: 0.78 }));
+    parts.floor = new THREE.Mesh(new THREE.CircleGeometry(7, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: dsWereld(0x0c140e), roughness: 0.25, metalness: 0.5, transparent: true, opacity: 0.78 }));
     parts.floor.renderOrder = 1;
-    parts.ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.32, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf9c80e }));
+    parts.ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.32, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: dsWereld(0xf9c80e) }));
     parts.ring.position.y = 0.01; parts.ring.renderOrder = 2;
-    parts.ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x0c140e }));
+    parts.ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: dsWereld(0x0c140e) }));
     parts.ground.position.y = -0.02;
     S.scene.add(parts.floor, parts.ring, parts.ground);
     // de wand: een grote vlakke plaat met neonlijnen en een rij halogeenstrips (MeshBasic, geen lichten)
-    parts.wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshLambertMaterial({ color: 0x17301f }));
+    parts.wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshLambertMaterial({ color: dsWereld(0x17301f) }));
     parts.wall.position.set(-12, 6, 0); parts.wall.rotation.y = Math.PI / 2;
     S.scene.add(parts.wall);
     parts.neon = [];
     for (let i = 0; i < SHOWROOM_BUDGET.neonStrips; i++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 16 - i * 1.6), new THREE.MeshBasicMaterial({ color: 0xf9c80e }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 16 - i * 1.6), new THREE.MeshBasicMaterial({ color: dsWereld(0xf9c80e) }));
       m.position.set(-11.9, 1.2 + i * 1.1, 0); parts.neon.push(m); S.scene.add(m);
     }
     parts.halogen = [];
-    for (let i = -4; i <= 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.06, 0.22), new THREE.MeshBasicMaterial({ color: 0xfff2cc })); m.position.set(-8, 8.4, i * 2.2); parts.halogen.push(m); S.scene.add(m); }
+    for (let i = -4; i <= 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.06, 0.22), new THREE.MeshBasicMaterial({ color: dsWereld(0xfff2cc) })); m.position.set(-8, 8.4, i * 2.2); parts.halogen.push(m); S.scene.add(m); }
     // deeltjes voor de spuitbus (één Points, hergebruikt)
     const n = SHOWROOM_BUDGET.particles;
     const pg = new THREE.BufferGeometry();
