@@ -1,0 +1,10 @@
+# Inbreken in woningen (#1401, ADR 0068)
+
+Een woning van een ander die op slot zit, is te openen. Code: `game/js/inbraakregels.js` (puur, getest in `scripts/inbraak_test.mjs`) en `game/js/inbraak.js` (koppeling met `interiors.js`).
+
+- **Openen:** F schopt (kans loopt op met elke poging, de buren horen het soms), een schot op het slot met een vuurwapen in de hand (luid), of E lockpickt: een timingspel met drie pennen, stil; vier missers breken de dietrich.
+- **Bewoner:** uit het pandzaad (thuis, slapend, wakker), vaker thuis 's nachts. Na de inbraak is hij een echte voetganger: te slaan en neer te schieten, met getoond geweld volgens de instelling "Geweld en bloed tonen" (constitution 6, ADR 0068).
+- **Wakker en ziet je:** na ruim een seconde pakt hij de telefoon, na vier seconden is de politie gebeld: gezocht-niveau 3. Neerslaan voor die tijd voorkomt het. Sluipen (Control) maakt bijna geen lawaai.
+- **Buit:** 3 tot 5 kleine stukken per woning (E bij de plek), samen ruim onder 500 euro.
+- **Samen spelen:** elke speler kan inbreken; de open woning en de neergeslagen bewoner worden gedeeld (EXTRA-bericht), het gezocht-niveau is per speler. Zie docs/COOP-GAST.md.
+- **Niet bewaard:** na een herstart is de woning weer dicht.

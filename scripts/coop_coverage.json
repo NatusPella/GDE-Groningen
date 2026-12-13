@@ -297,9 +297,9 @@
     "flatnav"
    ],
    "eigenaar": "speler",
-   "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast die aansluit komt naast de host (buiten), nooit in een woning waar de groep niet is; een gast die boven in de flat staat, zet de band niet in het torengebouw.",
+   "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast laadt en sluit aan zoals iedere speler: in zijn eigen woning of op zijn laatste plek (eigen opslag, 13-12, elke speler gelijk); een gast die boven in de flat staat, zet de band niet in het torengebouw.",
    "beloning": "Geen: een plek verandert geen voortgang, geld of einde.",
-   "wegval": "Niets te herstellen: de plek is lokaal. Hostwissel verplaatst niemand; later aansluiten komt naast de host. Een save die buiten stond blijft buiten.",
+   "wegval": "Niets te herstellen: de plek is lokaal. Hostwissel verplaatst niemand; later aansluiten houdt de eigen plek van de speler. Een save die buiten stond blijft buiten.",
    "test": [
     "scripts/spawnbinnen_test.mjs",
     "scripts/interior_coop_test.mjs",
@@ -1999,6 +1999,29 @@
    "prio": "-"
   },
   {
+   "id": "inbreken",
+   "naam": "Inbreken in woningen (#1401, ADR 0068)",
+   "groep": "Wereld",
+   "modules": [
+    "inbraak",
+    "inbraakregels",
+    "multiplayerinbraak"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Elke speler kan inbreken. Een gast meldt zijn inbraak met het event inbraak (open, neer, politie); de host houdt world.inbraakGeopend bij en stuurt hem als MISC_INBRAAK mee in het EXTRA-bericht, zodat elke speler de woning open en de bewoner neer ziet. Twee spelers mogen in dezelfde woning zijn.",
+   "beloning": "De buit gaat in de portemonnee van wie hem pakt (per speler, #429). Het gezocht-niveau is per speler: alleen de speler die inbrak krijgt de politie (coopgezocht.js).",
+   "wegval": "De lijst met open woningen staat bij de host en gaat elke seconde mee in het EXTRA-bericht: een gast die later aansluit leest hem direct, een gast die wegvalt laat niets achter. Een hostwissel neemt de lijst niet mee (de woningen zijn dan weer dicht). Niet bewaard in een save.",
+   "test": [
+    "scripts/inbraak_test.mjs",
+    "scripts/coop/inbraak_coop_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Inbreken in woningen"
+   },
+   "status": "OK",
+   "prio": "-"
+  },  {
    "id": "zitten",
    "naam": "Zitten op bankjes, stoelen en banken",
    "groep": "Wereld",
