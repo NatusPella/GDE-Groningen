@@ -2625,7 +2625,11 @@
   },
   {
    "glob": "footballmusic",
-   "reden": "Fasemuziek tijdens voetbal; een lokale instelling en lokaal geluid per speler."
+   "reden": "Fasemuziek tijdens voetbal; lokaal geluid per speler (sinds #1496 de radiozender Stadion FM)."
+  },
+  {
+   "glob": "footballradio",
+   "reden": "De automatische zenderkeuze van Stadion FM bij het voetbal (#1496): lokaal per speler, uit het eigen scherm; wie meedoet krijgt de keuze, de anderen houden hun eigen zender, er gaat niets over het net."
   },
   {
    "glob": "firststeps",
