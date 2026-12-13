@@ -27,6 +27,7 @@ import {
   GREEN_R, CUP_R, MAX_OVER_PAR, PITCH_MAX, MEDAL_REL,
 } from './puttinglogic.js';
 import { hoofdspeler } from './players.js';
+import { holeWind, kortePutlijn, windOpSlag } from './golfslag.js'; // #1666: wind per hole en een ingekorte putlijn
 
 // Pitch & putt on the real courses of the province (#174; at the Concourslaan without that data): six short holes laid out on the open
 // ground inside the Concours oval at the Stadspark (no pitch & putt course is
@@ -313,6 +314,7 @@ function beginHole(w) {
   const g = game;
   const h = HOLES[g.hole];
   g.strokes = 0;
+  g.wind = holeWind(g.online ? makeRng(443 + g.hole * 97 + 5) : Math.random); // tegen elkaar dezelfde wind voor iedereen (#443), zoals bij discgolf
   g.lie = { x: h.tee.x, y: h.tee.y };
   g.volgende = null;
   if (g.b) {
@@ -388,7 +390,7 @@ function shoot(w, power, over = {}) {
   const yaw = over.yaw ?? g.yaw;
   const kind = over.mode || mode(g);
   const from = { ...g.lie };
-  const opts = { groundAt: groundAtFor(w) };
+  const opts = { groundAt: groundAtFor(w), wind: g.wind };
   let res;
   if (kind === 'putt') res = putt(h, from, yaw, power, opts);
   else res = pitch(h, from, yaw, power, g.online ? makeRng(443 + g.hole * 101 + g.strokes * 7919) : g.rng, g.bunker, opts);
@@ -664,12 +666,12 @@ function previewLine(w) {
   const putting = mode(g) === 'putt';
   const dist = Math.hypot(h.cup.x - g.lie.x, h.cup.y - g.lie.y);
   const power = g.charging ? Math.max(0.04, g.charge) : putting ? straightPower(dist) : powerForCarry(dist);
-  const sig = [g.yaw.toFixed(3), power.toFixed(2), g.lie.x.toFixed(2), g.lie.y.toFixed(2), putting ? 1 : 0].join('|');
+  const sig = [g.yaw.toFixed(3), power.toFixed(2), g.lie.x.toFixed(2), g.lie.y.toFixed(2), putting ? 1 : 0, g.wind ? g.wind.x.toFixed(2) + g.wind.y.toFixed(2) : ''].join('|');
   if (aimLine === sig) return;
   aimLine = sig;
-  const opts = { groundAt: groundAtFor(w) };
+  const opts = { groundAt: groundAtFor(w), wind: g.wind };
   const res = putting ? putt(h, g.lie, g.yaw, power, opts) : pitch(h, g.lie, g.yaw, power, () => 0.5, g.bunker, opts);
-  const tr = res.trace;
+  const tr = putting ? kortePutlijn(res.trace) : res.trace; // de putlijn toont alleen het begin van de rol: het slot (en dus het antwoord) moet je zelf lezen (#1666)
   const pos = built.line.geometry.attributes.position;
   const n = Math.min(PREVIEW_PTS, tr.length);
   for (let i = 0; i < n; i++) {
@@ -679,7 +681,8 @@ function previewLine(w) {
   built.line.geometry.setDrawRange(0, n);
   pos.needsUpdate = true;
   built.line.visible = true;
-  const mark = putting ? res.end : res.landing;
+  const laatste = tr[tr.length - 1];
+  const mark = putting ? { x: laatste[0], y: laatste[1] } : res.landing; // putt: de ring staat aan het eind van de ingekorte lijn, niet bij de plek waar hij blijft liggen
   built.ring.visible = true;
   built.ring.scale.setScalar(putting ? 0.35 : 1);
   built.ring.position.set(mark.x, 0.1, mark.y);
@@ -782,7 +785,7 @@ function updateHud(w) {
     const mk = putting ? straightPower(dist) : powerForCarry(dist);
     simHudTik(0, pitchHudModel({
       fase: g.phase, laden: g.charging, putten: putting, baan: h.n, banen: HOLES.length, par: h.par, slag: g.phase === 'aim' ? g.strokes + 1 : g.strokes, vlag: dist, club: putting ? 'Putter' : 'Wedge', zand: g.bunker,
-      lading: g.charge, doel: clamp(mk, 0, 1), totaal: relText(cardTotals(g.card).rel), flash: g.flash ? g.flash.text : '', slecht: !!(g.flash && g.flash.bad), helling: g.phase === 'aim' && putting ? slopeText(g) : '', uitleg: !uitlegGezien(UITLEG_ID),
+      lading: g.charge, doel: clamp(mk, 0, 1), totaal: relText(cardTotals(g.card).rel), flash: g.flash ? g.flash.text : '', slecht: !!(g.flash && g.flash.bad), helling: g.phase === 'aim' ? (putting ? slopeText(g) : windOpSlag(g.wind, g.yaw)) : '', uitleg: !uitlegGezien(UITLEG_ID),
     }));
     return;
   }
@@ -803,7 +806,7 @@ function updateHud(w) {
     }),
   }) : '';
   const mark = putting ? straightPower(dist) : powerForCarry(dist);
-  const flash = g.flash ? g.flash.text : g.phase === 'wacht' ? 'Alle banen af: wachten op de anderen' : g.phase === 'aim' ? (putting ? slopeText(g) : g.bunker ? 'Uit het zand: meer spreiding' : 'Mik op de vlag') : '';
+  const flash = g.flash ? g.flash.text : g.phase === 'wacht' ? 'Alle banen af: wachten op de anderen' : g.phase === 'aim' ? (putting ? slopeText(g) : g.bunker ? 'Uit het zand: meer spreiding' : `Mik op de vlag. ${windOpSlag(g.wind, g.yaw)}`) : '';
   // #597: de hulptekst noemt hooguit zes toetsen; de rest staat in Besturing > Hulp.
   const help = g.phase === 'aim'
     ? `${key('A')}${key('D')} richten (${key('SHIFT')}: fijn) · ${key('SPATIE')} kracht · ${key('BACKSPACE')} stoppen · totaal ${relText(t.rel)}${g.hole === 0 && g.b.spelers.every((s) => s.slagen === 0) ? ' · met 2-4 spelers samen op dit scherm' : ''}`

@@ -15,6 +15,7 @@ export const CUP_SPEED = 1.7;     // m/s: sneller dan dit (aan de rand) rolt de 
 const DT = 0.005;
 export const SAMPLE = 0.02;       // één punt van de baan per 20 ms
 const MAX_T = 24;
+export const WIND_K = 0.1;        // 1/s: hoe hard de wind de bal in de lucht meeneemt (#1666); op de grond doet de wind niets
 export const LOFT = 0.62;         // rad: de lanceerhoek van een pitch (wedge)
 
 // mu: rollende wrijving (verlies in g); e: terugkaatsing loodrecht; keep: hoeveel van de zijwaartse snelheid een harde inslag behoudt
@@ -38,7 +39,7 @@ export function lanceer(yaw, carry, loft = LOFT) {
 
 // Laat de bal lopen tot hij ligt, in de hole valt of in het water plonst.
 // bal: { x, y, z?, vx, vy, vz? } (z is de hoogte van het midden boven de grond; staat de bal op de grond: BALL_R)
-// opties: { maxT, sterkte (slag), drag }
+// opties: { maxT, sterkte (slag), drag, wind: { x, y } (m/s, waarheen hij waait) }
 // Geeft { end, holed, water, rest, passed, landing, t, trace: [[x, y, hoogte, snelheid] per SAMPLE], events: [{ t, kind, x, y, k }] }
 // events: 'slag' (k = kracht 0..1), 'stuiter' (k = inslag 0..1), 'zand', 'plons', 'rand' (de bal tikt de rand en gaat eroverheen), 'hole', 'rust'.
 export function simulate(T, bal, o = {}) {
@@ -46,6 +47,7 @@ export function simulate(T, bal, o = {}) {
   const cup = T.cup, cupR = T.cupR || CUP_R;
   const maxT = o.maxT || MAX_T;
   const drag = o.drag ?? 0.012;
+  const wind = o.wind && (o.wind.x || o.wind.y) ? o.wind : null;
   const trace = [], events = [];
   let t = 0, nextS = 0, holed = false, water = false, rest = false, passed = 0, landing = null, inCup = false, plugged = false;
   const ev = (kind, k = 0) => events.push({ t: Math.round(t * 1000) / 1000, kind, x, y, k: Math.round(k * 100) / 100 });
@@ -58,6 +60,7 @@ export function simulate(T, bal, o = {}) {
       vz -= G * DT;
       const f = 1 - drag * DT;
       vx *= f; vy *= f;
+      if (wind) { vx += wind.x * WIND_K * DT; vy += wind.y * WIND_K * DT; }
       x += vx * DT; y += vy * DT; z += vz * DT; t += DT;
       if (z <= BALL_R && vz < 0) {
         const sf = T.surface(x, y);

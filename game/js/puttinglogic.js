@@ -9,6 +9,7 @@
 // par 2 or 3; a hole ends in the cup or after par + 4 strokes.
 import { geo, medalFrom } from './minigamekit.js';
 import { simulate, lanceer, SURFACE, G, CUP_SPEED } from './golfphysics.js';
+import { raakFout } from './golfslag.js';
 
 // tee and green (the cup) as WGS84; slope: where the green falls to (rad on
 // the map) and by how much (m per m); bunkers: [along, across, radius] from
@@ -35,6 +36,7 @@ export const MEDAL_REL = [7, 3, 0];
 import { scaleTargetSignedRound } from './difficulty.js'; // #800
 export const medalRelFor = (mode = 'standaard') => MEDAL_REL.map((v) => scaleTargetSignedRound(v, mode, true));
 const BOWL = 0.0011;
+const clamp1 = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
 
 export const parFor = (len) => (len < 60 ? 2 : 3);
 
@@ -100,15 +102,17 @@ export function holeTerrain(h, groundAt = null) {
 // Rolls a ball from (x, y) with velocity (vx, vy) on this hole's ground until it stops, drops in the cup or splashes (the motor of
 // golfphysics.js, fixed time step). Returns { end, holed, path, t, passed, water, trace, events }.
 export function rollBall(h, x, y, vx, vy, opts = {}) {
-  const r = simulate(holeTerrain(h, opts.groundAt), { x, y, vx, vy }, { maxT: opts.maxT || 14, sterkte: opts.sterkte });
+  const r = simulate(holeTerrain(h, opts.groundAt), { x, y, vx, vy }, { maxT: opts.maxT || 14, sterkte: opts.sterkte, wind: opts.wind });
   return { end: r.end, holed: r.holed, path: r.trace.map((p) => [p[0], p[1]]), t: r.t, passed: r.passed, water: r.water, trace: r.trace, events: r.events };
 }
 
 // A putt: power 0..1 along a heading.
 export function putt(h, from, yaw, power, opts = {}) {
-  const p = Math.max(0.02, Math.min(1, power));
+  const rk = opts.raak != null ? raakFout(opts.raak) : null; // #1666: de raakfout zit in de invoer, niet in een zaad
+  const p = Math.max(0.02, Math.min(1, power * (rk ? rk.kracht : 1)));
+  const a = rk ? yaw + rk.yaw : yaw;
   const v = PUTT_VMAX * p;
-  return rollBall(h, from.x, from.y, Math.cos(yaw) * v, Math.sin(yaw) * v, { ...opts, sterkte: p });
+  return rollBall(h, from.x, from.y, Math.cos(a) * v, Math.sin(a) * v, { ...opts, sterkte: p });
 }
 
 // A pitch: the carry in metres is power times PITCH_MAX; the ball flies on a parabola, bounces (the grass takes the speed out, the
@@ -118,10 +122,12 @@ export function pitch(h, from, yaw, power, rng = Math.random, bunker = false, op
   const carry = PITCH_MAX * p;
   const k = bunker ? 2 : 1;
   const gauss = () => (rng() + rng() + rng() - 1.5) / 0.75;
-  const dist = Math.max(1, carry * (1 + gauss() * 0.025 * k));
-  const dyaw = gauss() * 0.012 * k;
+  // met een raakfout in de invoer (#1666) is er geen willekeur: dezelfde invoer geeft op elk scherm dezelfde bal; uit een bunker dubbel
+  const rk = opts.raak != null ? raakFout(clamp1(opts.raak * k)) : null;
+  const dist = Math.max(1, rk ? carry * rk.kracht : carry * (1 + gauss() * 0.025 * k));
+  const dyaw = rk ? rk.yaw : gauss() * 0.012 * k;
   const a = yaw + dyaw;
-  const r = simulate(holeTerrain(h, opts.groundAt), { x: from.x, y: from.y, ...lanceer(a, dist) }, { sterkte: p });
+  const r = simulate(holeTerrain(h, opts.groundAt), { x: from.x, y: from.y, ...lanceer(a, dist, opts.loft) }, { sterkte: p, wind: opts.wind });
   const landing = r.landing || { x: r.end.x, y: r.end.y };
   return {
     landing, end: r.end, holed: r.holed, carry: dist, onGreen: onGreen(h, landing.x, landing.y), water: r.water,
