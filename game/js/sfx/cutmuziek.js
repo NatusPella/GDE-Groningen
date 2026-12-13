@@ -7,4 +7,5 @@ export const SCENE_MUSIC = {
   'story-M06.3#0-4': 'uit', // C05: de lege vitrine
   'story-M16.outro': 'uit', // C17: de botsauto's en het bijna op de kermis (de kermis zelf blijft als omgeving)
   'story-F5': 'uit', // C24: de vijf woorden
+  'story-M20.3': 'uit', // C20: de kruitkelder, alleen het druppelen van de plek (geen nummer)
 };
