@@ -756,6 +756,12 @@
     "vrachtnav",
     "vrachtbedrijf",
     "vrachtkonvooi",
+    "vrachtkonvooinet",
+    "vrachtstaat",
+    "vrachtui",
+    "vrachtmodel",
+    "truckroute",
+    "vrachtrit",
     "truckcareer"
    ],
    "eigenaar": "speler",
