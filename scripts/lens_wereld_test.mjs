@@ -86,7 +86,7 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
   ok(/from '\.\/cinelens\.js'/.test(mf) && /lensActive\(\) && lensPaal\(x, y, 0\.35\)/.test(mf), 'marktfiets: een bord in de lens of vlak naast het onderwerp telt als in de weg');
   ok(/g\.visible = !signInLens\(g\.position\.x, g\.position\.z\)/.test(mf), 'marktfiets: het bord verdwijnt (spel-y is three-z)');
   ok(/export function updateMarktSigns\(dt, w\) \{\s*syncMarktSignsLens\(\);/.test(mf), 'marktfiets: ook als de borden al staan, elke frame');
-  ok(/^\s*syncMarktSignsLens\(\);/m.test(fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8')), 'main.js: de bordjes volgen de lens ook als de scène de wereld stilzet');
+  ok(/^\s*fg\('syncMarktSignsLens', \(\) => syncMarktSignsLens\(\)\);/m.test(fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8')), 'main.js: de bordjes volgen de lens ook als de scène de wereld stilzet');
   L.setLensPose({ position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 6, y: 0, z: 1.6 } });
   ok(L.lensBlocks(3, 0.2, 0.35) && !L.lensBlocks(3, 1.2, 0.35), 'een bordpaal midden in de zichtlijn wel, een meter opzij niet');
   L.setLensPose(null);
