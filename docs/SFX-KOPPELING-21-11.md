@@ -2,6 +2,8 @@
 
 > **Naslag.** De regels staan in de canonieke spec [`.specs-fire/standards/mechanica.md`](../.specs-fire/standards/mechanica.md); dit document is het vervolg op [SFX-DEKKING-21-11.md](SFX-DEKKING-21-11.md) (ronde 5: 100 gebeurtenissen, 39 gekoppeld). Issue #1166.
 
+**Stand 13-12 (golf1-p05): 83 van 100 gekoppeld** (sinds ronde 6 zijn onder meer tractor_start, neon_buzz_on en bucket_water via cues in cutscenesfx.js gekoppeld). Nog 16 zonder aanleiding in het spel: ui_button_press, ui_button_hover, ui_tick_soft (bewust niet gewisseld, de huidige klik heeft toonhoogte), ui_notify_pop, ui_popup_open, ui_bag_open, ui_page_turn (er is geen boek of dagboek), elevator_ding en elevator_doors (geen liften), step_tile, step_parquet, step_carpet (stappen per ondergrond staan al in foley.js), fence_hammer (geen paal plaatsen), tram_doors (geen tram), cutscene_hit en cutscene_riser (een tussenscene roept ze aan met een cue; schrijfwerk per scene). Ze staan klaar in sfxmap.js en kosten niets zolang niemand ze aanroept.
+
 **Stand: 76 van 100 gebeurtenissen gekoppeld** (was 39). Alleen code die in `origin/main` staat is gekoppeld; de epic-branches (kleding, tuning, interieurs, Bezit, verhaal) bevatten geen eigen koppelpunten voor de resterende 24 (hun commits raken menu's, haar, kaartstijlen, verhaalregels en changelog), dus er is geen patchbestand nodig. Gecontroleerd met `git merge-tree`: deze branch merget schoon met de vijf epic-branches en voetbal-fifa op de code na; alleen `CHANGELOG.md` botst met epic Bezit (beide voegen een regel onder `[Unreleased]` toe, houd ze allebei).
 
 Niet beluisterd door een mens en geen Electron gedraaid: alles hieronder is "nog niet bekeken" in beeld en op het gehoor.

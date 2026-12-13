@@ -16,6 +16,44 @@ Stand 22-11 (0.65.0): zie [PUBLICATIECHECKLIST.md](PUBLICATIECHECKLIST.md) §12.
 De actuele volgorde, de per-issue checklists en de comment-teksten voor #37, #83, #72, #60, #64,
 #65, #62, #63, #57, #59 en #116 staan in [1.0-TRACK.md](1.0-TRACK.md).
 
+## Checklist 1.0: wat de eigenaar nog zelf doet (stand 13-12-2026, 0.70.0)
+
+Besluit eigenaar (13-12): de negen issues onder "Publiceren en 1.0" sluiten met deze checklist; wat daarna nog te doen staat, doet
+alleen de eigenaar (een account, geld, een besluit of een echt apparaat), en komt niet meer als issue op het bord. Alles wat een
+agent kon doen is gedaan en gemeten; er is niets gepost, geüpload of ingediend. De detailstukken blijven naslag:
+[1.0-TRACK.md](1.0-TRACK.md), [PUBLICATIECHECKLIST.md](PUBLICATIECHECKLIST.md), [STEAM-CHECKLIST.md](STEAM-CHECKLIST.md),
+[IARC-ANTWOORDEN.md](IARC-ANTWOORDEN.md), [SOCIAL-EN-WEBSITE.md](SOCIAL-EN-WEBSITE.md), [PLAYTESTPLAN.md](PLAYTESTPLAN.md), [ONBOARDING.md](ONBOARDING.md).
+
+**Meting van 13-12 (agent, lokaal, `main` 2bc3167c8):**
+
+| Controle | Uitslag |
+|---|---|
+| `node scripts/publish_check.mjs --history` | 0 FAIL, 26 WARN (de WARN zijn handmatige of door environment en owner-guard afgeschermde workflows). Was 8 FAIL: `upload-artifact` (een testartifact, geen publicatie) telde ten onrechte als release-upload; een workflow met environment en owner-guard is nu WARN. Test: `publish_check_test.mjs` |
+| `node scripts/secrets_scan.mjs` | 0 treffers (werkboom en 12.779 commits) |
+| `node scripts/text_audit.mjs` / `merkenregister_check.mjs` | 0 bevindingen / 47 rijen, 0 afwijkingen |
+| `node scripts/steam_test.mjs` / `release_builds_test.mjs` | 126/126 / 37/37 ok |
+| `node steam/make-steam-files.mjs --check` | actueel: 261 prestaties (23 verborgen), gelijk aan `game/js/achievements.js` |
+| `node scripts/spec_check.mjs` | 77 verwijzingen, 24 tellers, 0 fouten |
+| `node scripts/audio_herkomst.mjs` | 20 stemclips zonder `tts.json`-regel (`voicelines/atc/atc_ballon*`): geen publicatieblokkade, wel herkomst die de TTS-werkstroom nog moet loggen |
+
+Niet vervangen: `gitleaks detect` vlak voor een echte 1.0 (staat hier niet geïnstalleerd).
+
+| Issue | Klaar in de repo | Alleen de eigenaar |
+|---|---|---|
+| **#83** Publiceren: checklist | Dit blad; instellingen en volgorde in PUBLICATIECHECKLIST §2 en §4; de meting hierboven | De instellingen op GitHub afvinken (branch protection, Dependabot-alerts, private vulnerability reporting, Pages-bron) |
+| **#72** Social preview, website, credits | `docs/social-preview.png` (1280x640), generieke disclaimer in README, NOTICE en credits, `website/` met `pages.yml` (marketingpagina staat live) | Social preview uploaden (Settings > Social preview); het website-veld op de Pages-URL zetten; de credits van een gameontwikkelaar en een uitgever staan niet meer in de repo (de disclaimer is generiek) |
+| **#65** 1.0 | Eindspel als checklist in [RELEASEN.md](RELEASEN.md) ("1.0.0-release"): twee weken alleen bugfixes, trailer definitief, versie 1.0.0 in `desktop/package.json`, `android` en CHANGELOG, builds via `release.yml`/`release_builds.mjs`, webversie, hashes | Het startmoment van de bugfixperiode kiezen, de definitieve trailer goedkeuren, de release publiceren (environment `release` vraagt zijn akkoord) |
+| **#64** Steam | Regelcheck: STEAM-CHECKLIST §1 (leeftijd 18+, winkelpagina, maten van alle beelden, geen merken, AI-melding). SteamPipe: `steam/scripts/*.vdf`, `copy-builds.mjs`, `make-build-vdf.mjs` (droog: `"Preview" "1"`). Achievements: `steam/achievements.json` (261, verborgen gemarkeerd, API-naamvoorstel per prestatie), Steam Input-actiebestand. Alles bewaakt door `steam_test` | $100-besluit en Steamworks-account; app-id en depot-ids invullen met `make-build-vdf.mjs`; in Steamworks de prestaties aanmaken met de API-namen uit `achievements.json`; de upload (`steamcmd`, eigen bouwaccount met Steam Guard); overlaytest (Shift+Tab) en Deck-test op een echt apparaat; zelf live zetten |
+| **#63** YouTube | Kanaalteksten, tags, brandingbeelden en uploadchecklist in `docs/youtube/kanaal.md`; trailerscripts in `docs/youtube/trailers.md` | Kanaal aanmaken, branding en video's uploaden; besluiten over shot 11 (lege vitrine) |
+| **#62** Merken, secrets-scan, muziekproduct | Meting hierboven; merkenregister; audio-herkomst | De merkenregisters (EUIPO, TMview, BOIP) met de hand doorzoeken (zoektermen in MERKENCHECK.md, ca. 15 min); het muziekproduct in LICENTIES.md §4.3 invullen; laten staan of herschrijven van de naam in de historie |
+| **#60** IARC | Antwoorden en onderbouwing in IARC-ANTWOORDEN.md en LEEFTIJD.md (doel PEGI 18 / USK 18; ook voor de Steam Content Survey) | De vragenlijst invullen en indienen (accounthouder) |
+| **#59** Onbekende spelers en controllers | Draaiboek in ONBOARDING.md en PLAYTESTPLAN.md; controllerlogica en -audits in de suite (`pad_input_audit`, `controller_dom_test`) | Testers uitnodigen, Xbox-, PlayStation- en Deck-controllers proberen; de feedback komt in een volgende versie mee |
+| **#116** Playtest | Het releaseproces (`release.yml`, `desktop/release.sh`) plaatst per pre-release een comment met de link | Testers aanspreken en reacties beoordelen; dit blijft een lopend gesprek, geen issue om te sluiten voor 1.0 |
+
+Menselijke controles die geen agent kan doen (#353, #357, #358): wat meetbaar is, is gemeten (niveaus en clipping:
+`audio_volume_test`, `audio_peaks_test`, `weapon_audio_test`, `audiosirene_test`; Gronings: woordenlijst en spellingcontrole in
+`DIALECT-CONTROLE.md`); de luisterronde en de nalezing door een kenner komen met de volgende versie mee en blokkeren niets.
+
 ## Gedaan (stand 15-17 okt 2026, 0.34)
 
 - **Licenties:** code GPL-3.0-or-later (`LICENSE`), eigen inhoud CC BY-NC-SA 4.0

@@ -472,6 +472,29 @@ t('snelwisseltoets: door de gevulde outfits heen, per personage, de toets zit aa
   const CT = D; void CT;
 });
 
+t('snelwisseltoets (#1154): in een voertuig en te voet, niet in een menu, minigame of pauze', async () => {
+  const SH = await import('../game/js/shops.js');
+  assert.equal(SH.outfitKeyBusy({}), false, 'een gewone wereld: de toets wisselt');
+  assert.equal(SH.outfitKeyBusy({ inVehicle: { id: 1 } }), false, 'in een voertuig: de auto is je pashokje');
+  for (const veld of ['activityGame', 'paused', 'uiPaused', 'padelGame', 'pigeonMode']) assert.equal(SH.outfitKeyBusy({ [veld]: true }), true, `${veld}: de toets staat uit`);
+  const pl = src('../game/js/player.js');
+  assert.ok(/wasPressed\('6'\) && !this\.water/.test(pl), 'player.js: alleen niet in het water');
+  assert.ok(!/inVehicle[^\n]{0,80}wasPressed\('6'\)/.test(pl), 'player.js: de toets is niet aan het lopen gebonden');
+});
+
+t('snelwissel op controller en aanraak (#1154): wiel-item en een knop achter Meer', async () => {
+  const CT = await import('../game/js/controls.js');
+  const TL = await import('../game/js/touchlogic.js');
+  const wiel = CT.wheelItemsFor('foot').flatMap((g) => g.items);
+  assert.ok(wiel.some((it) => it.id === 'kleren' && it.key === '6'), 'te voet: Andere kleren staat in het acties-wiel');
+  assert.ok(CT.wheelItemsFor('vehicle').flatMap((g) => g.items).some((it) => it.id === 'kleren'), 'in een voertuig ook');
+  for (const ctx of ['foot', 'vehicle']) {
+    const meer = TL.touchMore(ctx).find((b) => b.action === '6');
+    assert.ok(meer && meer.label === 'Kleren', `${ctx}: aanraak heeft een Kleren-knop achter Meer`);
+  }
+  assert.ok(!TL.touchMore('minigame').some((b) => b.action === '6'), 'in een minigame geen kledingknop (6 is daar een cijfer)');
+});
+
 t('mix en match: elk stuk los te kiezen en te combineren, sets zijn een snelkoppeling', () => {
   // elke combinatie van één stuk per slot (willekeurig 300 keer) is een geldige outfit voor beide personages
   const r = C.rng('mix');

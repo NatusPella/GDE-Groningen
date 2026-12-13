@@ -1,0 +1,27 @@
+// Test van de stille meetmachine (#1300): pure kern (compact, keur, tegenBasis) en de drempelbestanden; geen Electron.
+import fs from 'node:fs';
+import { compact, keur, tegenBasis, samenvattingMd } from './perf/stille_meting_lib.mjs';
+let fails = 0;
+const ok = (c, m, e) => { if (!c) { fails++; console.error('FAIL', m, e === undefined ? '' : JSON.stringify(e)); } };
+const fase = (avg, extra = {}) => ({ frames: 400, avg, p50: avg, p95: avg * 1.5, p99: avg * 2, max: avg * 4, over50: 0, over100: 0, calls: 900, ...extra });
+const run = (avg, boot = 5000) => ({ bootMs: boot, phases: { 'stad-dag': fase(avg), binnen: fase(avg / 2, { calls: 300 }) } });
+const res = compact([run(16.7), run(20), run(25)]);
+ok(res.runs === 3 && res.laadMs === 5000, 'mediaan van de runs', res);
+ok(res.fases['stad-dag'].fps === 50 && res.fases['stad-dag'].calls === 900, 'fps uit de mediaan frametijd (20 ms = 50 fps)', res.fases['stad-dag']);
+ok(res.fases.binnen.fps === 100 && res.fases.binnen.calls === 300, 'tweede fase', res.fases.binnen);
+ok(compact([]).runs === 0 && keur(compact([]), {}).uitslag === 'niets-gemeten', 'geen runs is niets gemeten, geen stille groene run');
+ok(keur(compact([{ phases: { a: { error: 'boem' } } }]), {}).uitslag === 'niets-gemeten', 'alleen foutfases is niets gemeten');
+const D = JSON.parse(fs.readFileSync('scripts/perf/stille_meting_drempels.json', 'utf8'));
+ok(keur(res, D.gpu).uitslag === 'onder-drempel' && keur(res, D.gpu).fouten.some((f) => /binnen|stad-dag/.test(f)) === true || keur(res, D.gpu).uitslag === 'goed', 'gpu-profiel keurt');
+ok(keur(res, D.software).uitslag === 'goed', 'software-profiel laat 50 fps door', keur(res, D.software));
+const traag = compact([run(2000)]);
+ok(keur(traag, D.software).uitslag === 'onder-drempel', 'een fase onder 1 fps faalt ook op software', keur(traag, D.software));
+ok(keur(res, { standaard: { maxCalls: 500 } }).fouten.some((f) => /stad-dag.*draw calls/.test(f)), 'maxCalls');
+ok(keur(res, { standaard: { minFps: 60 }, fases: { 'stad-dag': { minFps: 10 } } }).fouten.every((f) => !/^stad-dag/.test(f)), 'drempel per fase overschrijft de standaard');
+const traagBinnen = compact([{ bootMs: 1, phases: { a: fase(10), b: { error: 'geen set' } } }]);
+ok(keur(traagBinnen, {}).uitslag === 'onder-drempel' && keur(traagBinnen, {}).fouten.some((f) => /b: geen set/.test(f)), 'een fase met een fout is een fout');
+ok(tegenBasis(compact([run(40)]), res).length === 2 && tegenBasis(compact([run(17)]), res).length === 0, 'basislijn: veel langzamer wel, iets sneller niet');
+ok(/Uitslag: \*\*goed\*\*/.test(samenvattingMd(res, { uitslag: 'goed' }, [])), 'markdown');
+ok(Object.keys(D).includes('software') && Object.keys(D).includes('gpu'), 'drempelbestand heeft beide profielen');
+console.log(fails ? `stille_meting_test: ${fails} FOUT` : 'stille_meting_test: ok');
+process.exit(fails ? 1 : 0);

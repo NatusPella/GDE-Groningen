@@ -41,6 +41,10 @@
     richten: [C('pistool zij', null, 'aim', { weapon: 'pistol', view: 'side' }), C('shotgun zij', null, 'aim', { weapon: 'shotgun', view: 'side' }), C('jachtgeweer zij', null, 'aim', { weapon: 'jachtgeweer', view: 'side' }), C('jachtgeweer vrouw zij', null, 'aim', { weapon: 'jachtgeweer', view: 'side', female: true }),
       C('pistool', null, 'aim', { weapon: 'pistol' }), C('shotgun', null, 'aim', { weapon: 'shotgun' }), C('jachtgeweer', null, 'aim', { weapon: 'jachtgeweer' }), C('shotgun vrouw', null, 'aim', { weapon: 'shotgun', female: true }),
       C('shotgun schouder', null, 'aim', { weapon: 'shotgun', view: 'shoulder' }), C('jachtgeweer schouder', null, 'aim', { weapon: 'jachtgeweer', view: 'shoulder' }), C('shotgun vrouw schouder', null, 'aim', { weapon: 'shotgun', view: 'shoulder', female: true }), C('pistool van voren', null, 'aim', { weapon: 'pistol', view: 'front' })],
+    // bovenlijflagen in het spel (modularpeople.js modularUpper: telefoneren, drinken, eten, een tas), staand en lopend; tijd = seconden in de laag
+    lagen: [C('bellen staan', null, 'idle', { upper: 'phone' }), C('bellen lopen', null, 'walk', { upper: 'phone', speed: 1.4 }), C('bellen zij', null, 'idle', { upper: 'phone', view: 'side' }), C('bellen vrouw', null, 'idle', { upper: 'phone', female: true }),
+      C('drinken bij de mond', null, 'idle', { upper: 'drink', tijd: 1.5 }), C('drinken lopen', null, 'walk', { upper: 'drink', speed: 1.4, tijd: 1.2 }), C('drinken zij', null, 'idle', { upper: 'drink', view: 'side', tijd: 1.5 }), C('drinken laag', null, 'idle', { upper: 'drink', tijd: 0.3 }),
+      C('eten bij de mond', null, 'idle', { upper: 'eat', tijd: 1.5 }), C('eten zij', null, 'idle', { upper: 'eat', view: 'side', tijd: 1.5 }), C('tas staan', null, 'idle', { upper: 'bag' }), C('tas lopen', null, 'walk', { upper: 'bag', speed: 1.4, female: true })],
   };
   const CELLEN = SHEETS[sheetNaam];
   if (!CELLEN) throw new Error('onbekend blad ' + sheetNaam);
@@ -69,6 +73,9 @@
       for (let f = 0; f < 30; f++) P.animatePersonWalk(m, 0, 1 / 60);
       P.setHeldWeapon(m, o.weapon);
       for (let f = 0; f < 60; f++) { P.animatePersonWalk(m, 0, 1 / 60); P.applyAttackPose(m, null, 5, true); }
+    } else if (o.upper) {
+      for (let f = 0; f < 30; f++) P.animatePersonWalk(m, o.speed || 0, 1 / 60);
+      for (let f = 0; f < Math.round(60 * (o.tijd || 1.2)); f++) { P.animatePersonWalk(m, o.speed || 0, 1 / 60); MP.modularUpper(m, o.upper); }
     } else for (let f = 0; f < 50; f++) {
       const seated = !!o.seated;
       A.animateActor(m, { anim, speed: o.speed || 0, gaze: 0, t: f / 60, dt: 1 / 60, seated });

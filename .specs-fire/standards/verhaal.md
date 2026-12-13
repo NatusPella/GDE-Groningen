@@ -31,7 +31,7 @@ zomer en in de stem van de vaste cast; tekst is data (canon, script, build, spel
 4. **Spel**: `game/js/storytext.js` leest `game/storydata/script.json`;
    `game/js/storyarc.js` is de enige facade voor de rest van het spel (`:7`, `:16`).
 
-De data: 448 scènes, 3.678 regels in act 1 tot en met 6; 64 zijn stille appjes en 124 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
+De data: 448 scènes, 3.678 regels in act 1 tot en met 6; 64 zijn stille appjes en 122 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
 1.390 andere gesproken regels hebben een opname, stand 21-11). Een regel zonder opname toont
 het spel als ondertitel met leestijd (`game/js/storytext.js:53`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
 letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 0019,
@@ -252,3 +252,12 @@ Deze canon wint van oudere afspraken (zoals het bijna van 29-11 als enige moment
 - **De speelbare epiloog** (dag 29): `h16-vrijdag` (een gewone vrijdag op de Vismarkt met Berend, Henk, Veldkamp en Hoofdagent Wolthuis; Jelle opent zijn kraam aan de overkant) en `h16-bankje` (Tammo alleen op het laatste bankje bij Beppe's huis). Daarna E (finalekaart, aftiteling, vrij spel).
 - **Opnames:** de nieuwe regels staan als tekst zonder opname (`textOnly`) in `docs/verhaal/OPNAMELIJST.md`; de lijst per spreker staat in [docs/verhaal/TTS-NIEUW-11-12-einde.md](../../docs/verhaal/TTS-NIEUW-11-12-einde.md).
 - **Samen spelen:** de verhaalstappen zijn per speler (#429). F3 tot en met F5 en de epiloogstappen zijn reisstappen met een scène: ze spelen lokaal bij wie de stap speelt, en een gast ziet geen verhaalgesprek van een ander. Oudwoude, de finalekaart en de aftiteling blijven zoals ze waren (zie docs/COOP-GAST.md).
+
+## Ontgrendeling: één regel (besluit eigenaar 12-12, #1537)
+
+Alles loopt via de verhaalvoortgang; vrij speelbaar is alleen een kleine, bewuste lijst met reden.
+
+- **De regel** staat als data in `game/js/unlockrule.js`: een vak (loopbaan) en zijn bijbanen openen op de stap waar het verhaal ze inleidt (`unlockgate.js`, `firstStepOfTrade`), een activiteit bij zo'n vak of wereld volgt dezelfde poort (`ACTIVITY_WORLD`), en wat bewust vrij is staat in `FREE_FROM_START`, in één groep met een reden (minigames en plekken buiten het verhaal, besluit 11-12 'vrij wisselen buiten missies').
+- **Een nieuw spel** begint met alleen de eerste verhaalstap en de vrije lijst speelbaar; al het andere is dicht en geeft een hint.
+- **Bewaking:** `node scripts/unlock_audit.mjs` toont per stap, vak, bijbaan en activiteit de voorwaarde en wat bij stap 1 speelbaar is; `scripts/unlock_audit_test.mjs` faalt op een onderdeel dat bij stap 1 open staat zonder uitzondering, op een dichte wereld zonder hint, en op een vak dat op een hele akte opent in plaats van op een stap.
+- **Samen spelen:** de poort leest de eigen verhaalstand van elke speler (#429); wat een gast ontgrendelt is van hem, de host beslist niets.

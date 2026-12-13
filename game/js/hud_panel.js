@@ -986,6 +986,7 @@ function updateVisibility(dt, world) {
     timer: !!gpsState.timer, gps: !!(gpsState.turn || gpsState.card), place: sightingShowing(),
     specialDay: !!els.clockSpecial, timeGoal: !!gpsState.timer,
     objective: !els.mission.hidden, subtitle: !!(sub && sub.style.opacity === '1'),
+    mission: !els.mission.hidden && (els.mission.dataset.kind === 'mission' || els.mission.dataset.kind === 'job'), // #1552: missiefocus
     cardA: card ? card.prio : null, cardE: cardE ? cardE.prio : null,
     keys: hintCount(),
   };

@@ -14,6 +14,7 @@ import crypto from 'crypto';
 import { execFile, execFileSync } from 'child_process';
 import { shellFiles } from './precache.mjs';
 import { stripJs, tokens } from './strip.mjs';
+import { loadEsbuild, minifyMode, minifyFiles } from '../scripts/lib/esbuildstep.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
@@ -72,14 +73,27 @@ async function pool(items, n, fn) {
 async function main() {
   console.log(`web build GDE Groningen ${version}`);
   execFileSync(process.execPath, [path.join(ROOT, 'desktop', 'build.mjs')], {
-    stdio: 'inherit', env: { ...process.env, GDE_STAGE_OUT: OUT, GDE_STAGE_RELATIVE: '1', ...(process.env.GDE_DEV_BUILD === '1' ? {} : { GDE_RELEASE_BUILD: '1' }) }, // de webversie is wat spelers openen: nooit 'ontwikkelbouw' in het menu (alleen GDE_DEV_BUILD=1 voor een eigen proefbouw)
+    stdio: 'inherit', env: { ...process.env, GDE_MINIFY: '0', GDE_STAGE_OUT: OUT, GDE_STAGE_RELATIVE: '1', ...(process.env.GDE_DEV_BUILD === '1' ? {} : { GDE_RELEASE_BUILD: '1' }) }, // de webversie is wat spelers openen: nooit 'ontwikkelbouw' in het menu (alleen GDE_DEV_BUILD=1 voor een eigen proefbouw)
   });
   const before = walk(OUT);
   const beforeBytes = sizeOf(before);
 
   // 0. #1428: the modules without comments and indentation (a third less to download); every file is
   // checked to still have exactly the same tokens. --no-strip (or GDE_WEB_NO_STRIP=1) keeps the source as it is.
-  if (!(process.argv.includes('--no-strip') || process.env.GDE_WEB_NO_STRIP === '1')) {
+  // #1072 (ADR 0066): is esbuild er (de release-Actions installeren hem los), dan verkleint hij elke module per bestand (zonder bundelen);
+  // anders blijft het bij de strip hieronder. --minify=namen (of GDE_MINIFY=namen) verkort ook lokale namen; --no-minify slaat esbuild over.
+  const minMode = minifyMode();
+  let minified = false;
+  if (minMode !== 'uit') {
+    const esbuild = await loadEsbuild(ROOT);
+    if (esbuild) {
+      const files = before.filter((p) => /\.m?js$/.test(p) && rel(p).startsWith('js/'));
+      const r = await minifyFiles(esbuild, files, minMode === 'namen' ? 'namen' : 'veilig');
+      minified = r.n > 0;
+      console.log(`minify (${minMode === 'namen' ? 'namen' : 'veilig'}): ${r.n} modules, ${mb(r.rawBytes)} -> ${mb(r.outBytes)}${r.skipped.length ? `; ${r.skipped.length} overgeslagen` : ''}`);
+    } else if (minMode !== 'auto') console.warn('minify: esbuild niet gevonden, terugval op strip');
+  }
+  if (!minified && !(process.argv.includes('--no-strip') || process.env.GDE_WEB_NO_STRIP === '1')) {
     let rawBytes = 0, strippedBytes = 0, n = 0;
     for (const f of before.filter((p) => /\.m?js$/.test(p) && rel(p).startsWith('js/'))) {
       const src = fs.readFileSync(f, 'utf8');

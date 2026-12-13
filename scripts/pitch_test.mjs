@@ -61,8 +61,19 @@ t('winkeldichtheid: meer winkelplekken in de buurt is drukker, begrensd', () => 
 t('deterministisch: dezelfde plek en dag geven dezelfde vraag, andere dagen ruis tot 6%', () => {
   const a = S.demandAt('markt', { day: 9, from: 11, hours: 10 }).demand;
   assert.equal(a, S.demandAt('markt', { day: 9, from: 11, hours: 10 }).demand);
-  const vals = [1, 2, 3, 4, 5, 6, 7, 8].map((d) => S.demandAt('markt', { day: d, from: 11, hours: 10 }).demand);
+  const vals = [1, 2, 3, 4, 5, 6, 7].map((d) => S.demandAt('markt', { day: d, from: 11, hours: 10 }).demand);
   assert.ok(Math.max(...vals) / Math.min(...vals) < 1.13);
+});
+t('seizoenspieken (#1378 S6): Dag van de Vaart, Oogstfeest en Zomerkermis maken de juiste plekken drukker, andere dagen niet', () => {
+  const vaart = S.SEIZOENSPIEKEN.find((p) => p.id === 'vaart'), oogst = S.SEIZOENSPIEKEN.find((p) => p.id === 'oogst');
+  assert.equal(S.seasonPeak('reitdiep', vaart.van).id, 'vaart');
+  assert.equal(S.seasonPeak('stadion', vaart.van).id, 'zomerkermis', 'de kermisdagen raken elke plek, maar de vaart alleen het water');
+  assert.equal(S.seasonPeak('dorp', oogst.van).id, 'oogst');
+  assert.equal(S.seasonPeak('markt', 1), null, 'een gewone dag heeft geen piek');
+  const gewoon = S.demandAt('reitdiep', { day: vaart.van - 4, from: 11, hours: 10 }), piek = S.demandAt('reitdiep', { day: vaart.van, from: 11, hours: 10 });
+  assert.ok(piek.piek && piek.parts.piek === 1.5 && piek.demand > gewoon.demand * 1.3, 'de vraag stijgt op de piekdag');
+  assert.equal(gewoon.piek, undefined);
+  for (const p of S.SEIZOENSPIEKEN) assert.ok(p.mult >= 1 && p.mult <= 1.6 && p.tot >= p.van && (!p.plekken || p.plekken.every((id) => S.SPOTS.some((x) => x.id === id))), p.id);
 });
 t('concurrentie: een goede naam drukt hem, de concurrent in hetzelfde cluster kost 3% per plek (hoogstens 15%)', () => {
   const laag = S.competitionFactor('markt', { rep: 0 }), hoog = S.competitionFactor('markt', { rep: 100 });

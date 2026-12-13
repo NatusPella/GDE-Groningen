@@ -913,7 +913,11 @@ export function releaseLostClaim(w, id) {
 }
 
 // Samen spelen (G4): een medespeler kocht hetzelfde pand net eerder (claim 'pd:<osm>'). Het pand gaat terug en je krijgt de volle koopprijs terug, niet de verkoopwaarde; nooit verlies.
+// Het stadionpand van een voetbalclub (voetbalclub_bezit.js stadiumClaimKey, #1113) is geen Bezit-pand: verliest deze speler die claim, dan draait de voetbalcarrière zijn tribunes terug (met volledige terugbetaling).
+let stadionVerlies = null;
+export const setStadionVerliesHaak = (fn) => { stadionVerlies = typeof fn === 'function' ? fn : null; };
 export function releaseLostBuilding(w, key) {
+  if (stadionVerlies && buildingOfClaim(key) >= 9000000000000) { try { return stadionVerlies(w, key) || { ok: false }; } catch (e) { devWarn('bezitlive', e); return { ok: false }; } }
   const osm = buildingOfClaim(key), b = getBezit();
   if (osm === null || !Z.ownsBuilding(b, osm)) return { ok: false };
   const refund = Math.max(0, Math.round((b.bstate[osm] && b.bstate[osm].p) || 0));

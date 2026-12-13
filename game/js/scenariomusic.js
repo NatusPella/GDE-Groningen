@@ -21,7 +21,7 @@ const MENU_START_S = 8;
 const MENU_STOP_S = 2;
 
 import { isPauseMenuOpen, getPauseMenuTab } from './pausestate.js';
-import { FOOTBALL_KEYS, footballMusicKey } from './footballmusic.js';
+import { FOOTBALL_KEYS, footballMusicKey, stadionIdleKey } from './footballmusic.js';
 import { SFEER_KEYS, missieMuziekKey, bijbaanMuziekKey, sfeerBeschikbaar } from './missiesfeer.js';
 
 export const ACTIVITY_KEYS = ['kart', 'padel', 'golf', 'klimtoren', 'trein', 'bus', 'boerderij', 'vlucht', 'thuis', 'missie', 'fiets', 'menu', 'pvp', 'thema', ...FOOTBALL_KEYS, ...SFEER_KEYS];
@@ -82,7 +82,8 @@ export function activityMusicKey(world, settings = null) {
   if (probed('thuis', world) || probed('foto', world)) return 'thuis';
   // the bike (a relaxed loop); a story moment and the side-job races are handled above, everything else is the radio
   if (pv && (pv.isBike || pv.isScooter)) return 'fiets';
-  return null;
+  // Stadion FM (#1496): de radio staat op de voetbalzender, ook buiten het voetbal: de rustige lus is de zender zelf
+  return stadionIdleKey();
 }
 
 // A heavy chase (three stars or more) is a flight out of the city: its own driving record instead of the
