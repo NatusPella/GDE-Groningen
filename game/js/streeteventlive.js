@@ -21,7 +21,8 @@ import { playerBusy } from './busy.js';
 import { setLeashHolder } from './models3d_people.js';
 import { registreerRekwisieten } from './coopextra.js';
 import { readClock } from './dailyrhythm.js';
-import { EVENT, EVENT_KINDS, mayStart, rollsStart, pickKind, durationOf, layout, endReason, nextLine } from './streetevents.js';
+import { EVENT, EVENT_KINDS, mayStart, rollsStart, pickKind, durationOf, layout, endReason, nextLine, gebiedOf } from './streetevents.js';
+import { streekAt } from './regioleven.js';
 
 const BUSY = ['cinematic', 'respawn', 'heliRun', 'pigeon', 'train', 'padel', 'activityGame', 'race', 'challenge', 'mission'];
 const st = { lastEndAt: -Infinity, active: null, checkAt: 0 };
@@ -123,7 +124,8 @@ function placeable(world, lay) {
 // --- starten en stoppen -------------------------------------------------------------------------------------
 function start(world, p) {
   const inCity = dist(p.x, p.y, CITY_CENTRE.x, CITY_CENTRE.y) < CITY_CENTRE.r + 1200;
-  const id = pickKind({ hour: clock.hour, wet: clock.wet, inCity }, Math.random());
+  const streek = streekAt(p.x, p.y);
+  const id = pickKind({ hour: clock.hour, wet: clock.wet, inCity, gebied: gebiedOf(streek && streek.id, inCity) }, Math.random());
   if (!id) return false;
   const k = EVENT_KINDS[id];
   const spot = spotFor(world, p, k.plek);
