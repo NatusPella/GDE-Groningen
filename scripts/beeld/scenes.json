@@ -300,6 +300,87 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "wereldkleur-uit",
+      "titel": "Wereldkleur Uit: Grote Markt, schuin van boven (licht en korrel; gevels na herstart)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "uit"
+          },
+          "wacht": 40
+        }
+      ]
+    },
+    {
+      "id": "wereldkleur-subtiel",
+      "titel": "Wereldkleur Subtiel: Grote Markt, schuin van boven (licht en korrel; gevels na herstart)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "subtiel"
+          },
+          "wacht": 40
+        }
+      ]
+    },
+    {
+      "id": "wereldkleur-drukwerk",
+      "titel": "Wereldkleur Drukwerk: Grote Markt, schuin van boven (licht en korrel; gevels na herstart)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "drukwerk"
+          },
+          "wacht": 40
+        }
+      ]
     }
   ]
 }

@@ -113,7 +113,7 @@ import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
 import { dynamicScale, cpuLevel, currentPreset } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
-import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js';
+import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
 import { registerLodModel, lodSpec } from './lodregistry.js';
 import { adaptedShadowLevel } from './shadowlevel.js';
@@ -3016,7 +3016,7 @@ export function update3D(dt, world) {
   // vraagt in die volgorde; de worker krijgt per frame een nieuwe beurt
   noteStreamFocus(focus.x, focus.y, dt);
   noteStreamView(streamAhead, -cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10], pace.viewBias); // waar de camera naar kijkt gaat voor (lodpace.js)
-  focusSpeed = streamAhead.speed;
+  focusSpeed = streamAhead.speed; setLodViewSpeed(focusSpeed); // #1423: de LOD-wissel schuift bij snelheid naar buiten
   geoFrame();
   initBlobPool();
   // #804: met PERF_BUILD_MARKS splitst de hitchprobe het bouwwerk in fasen
