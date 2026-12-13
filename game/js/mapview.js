@@ -3146,6 +3146,7 @@ function handleKeys(dt, world) {
     updateTransform();
   }
   if (input.wasPressed(' ')) { const ik = jijVan(world); centreOn(ik.x, ik.y, 3); }
+  if (input.padZoom) zoomAt(Math.pow(2.2, input.padZoom * Math.min(dt, 0.1)), state.cw / 2, state.ch / 2); // #1545: de rechterstick zoomt (omhoog is inzoomen)
   padCursor(!!(px || py));
 }
 
@@ -3528,7 +3529,7 @@ export function initMapView(world) {
     '<div class="mapview-zoom"><button type="button" class="m-bg" data-act="in" aria-label="Inzoomen">' + icoon('plus') + '</button><button type="button" class="m-bg" data-act="out" aria-label="Uitzoomen">' + icoon('min') + '</button><button type="button" class="m-bg" data-act="centre" aria-label="Naar jezelf">' + icoon('doel') + '</button><button type="button" class="m-bg" data-act="hulp" aria-label="Uitleg bij de kaart" title="Uitleg bij de kaart">' + icoon('vraag') + '</button></div>' +
     '<div class="mv-goal"><span class="m-eb">Je route</span><span class="mapview-route"></span><button type="button" class="m-bt" data-act="clear" hidden>Haal routepunt weg</button><button type="button" class="m-bt" data-act="avoid" aria-pressed="false" hidden>Snelwegen vermijden</button></div>' +
     '<div class="mapview-osm">© OpenStreetMap-bijdragers</div>' +
-    '<div class="mv-padhint" aria-hidden="true"><span class="pp">' + keyTextHtml('Stick: kaart schuiven · {TAB}: knoppen kiezen') + '</span><span class="pf">' + keyTextHtml('Stick: knoppen kiezen · {TAB} of {ESC}: terug naar de kaart') + '</span></div>' +
+    '<div class="mv-padhint" aria-hidden="true"><span class="pp">' + keyTextHtml('Stick: kaart schuiven · rechterstick: zoomen · {TAB}: knoppen kiezen') + '</span><span class="pf">' + keyTextHtml('Stick: knoppen kiezen · {TAB} of {ESC}: terug naar de kaart') + '</span></div>' +
     '<div class="mapview-tp" hidden>Kies een plek: daar sta je meteen · ' + keyTextHtml('{ESC}') + ' stopt</div><div class="mapview-tooltip"></div><div class="mapview-card" hidden></div><div class="mv-naamkaart" hidden aria-live="polite"></div><aside class="mapview-legend" id="mv-legend" hidden></aside></div>';
   document.body.appendChild(overlay);
   initKaartUitleg(overlay);

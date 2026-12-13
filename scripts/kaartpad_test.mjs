@@ -97,6 +97,14 @@ ok(input.isDown('arrowright') && input.isDown('arrowdown'), 'diagonaal pannen: t
 ok(focusCalls.length === 0, 'ook diagonaal beweegt de focus niet');
 pad.axes = [0, 0, 0, 0]; frame(4);
 
+// de rechterstick zoomt de kaart (omhoog is inzoomen) in de pannenstand
+pad.axes = [0, 0, 0, -1]; frame(4);
+ok(input.padZoom > 0.5, 'rechterstick omhoog: inzoomen (padZoom positief)');
+pad.axes = [0, 0, 0, 1]; frame(4);
+ok(input.padZoom < -0.5, 'rechterstick omlaag: uitzoomen');
+pad.axes = [0, 0, 0, 0]; frame(4);
+ok(input.padZoom === 0, 'stick los: geen zoom');
+
 // L3 wisselt naar focus: nu loopt de stick wel door de knoppen
 press('ls'); frame(2); press('ls', false); frame(2);
 ok(doc.documentElement.dataset.mapPad === 'focus', 'L3: de focusstand staat op <html> (voor de hint)');
