@@ -48,10 +48,7 @@ require('./envcompat.js'); // GTE_* -> GDE_*
 
 // the name everywhere, also when run unpackaged (npm start): menu, About
 // panel, Dock, Windows taskbar grouping
-// proefbuild (scripts/proefbuild.mjs): een bestand proefbuild.json naast de gestagede game maakt van deze
-// bouw een los exemplaar: andere naam en een eigen profiel, los van de geïnstalleerde app en haar saves
-const PROEF = (() => { try { return JSON.parse(fsSync.readFileSync(path.join(GAME_DIR, 'proefbuild.json'), 'utf8')); } catch (e) { return null; } })();
-const APP_NAME = PROEF ? 'GDE Proefbuild' : 'GDE Groningen';
+const APP_NAME = 'GDE Groningen';
 app.setName(APP_NAME);
 // the debug harness (devtools.js: test switches, benchmark, perf script, story
 // test, trailer) only runs unpackaged or with GDE_DEV=1
@@ -63,16 +60,13 @@ if (devtools && (devtools.isTestRun || (process.env.GDE_DEV === '1' && process.e
   // don't block each other through the single-instance lock
   // een absolute GDE_TEST_PROFILE blijft absoluut (testharnassen in de werkmap; %TEMP% is hier soms niet schrijfbaar)
   app.setPath('userData', path.isAbsolute(process.env.GDE_TEST_PROFILE || '') ? process.env.GDE_TEST_PROFILE : path.join(require('os').tmpdir(), process.env.GDE_TEST_PROFILE || 'gde-test-profile'));
-} else if (PROEF) {
-  // altijd het eigen proefprofiel (nooit "GDE Groningen"); GDE_PROEF_PROFILE kan het verleggen, bv. voor een rooktest
-  app.setPath('userData', process.env.GDE_PROEF_PROFILE || path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'GDE-Proefbuild'));
 } else {
   // saves, settings and prestaties: "GDE Groningen", copied once from the
   // pre-0.29 folder (userdata.js; on any error it keeps using that one)
   const { chooseUserData } = require('./userdata.js');
   app.setPath('userData', chooseUserData(app.getPath('appData'), APP_NAME, { log: console.log }).dir);
 }
-if (process.platform === 'win32') app.setAppUserModelId(PROEF ? 'nl.natuspella.gde-proefbuild' : 'nl.natuspella.gde-groningen');
+if (process.platform === 'win32') app.setAppUserModelId('nl.natuspella.gde-groningen');
 
 // codeCache: V8-codecache voor de ~1000 modules ook op het eigen schema (standaard alleen http(s); Electron 45, map 'Code Cache' in userData).
 // Winst nog niet gemeten: vergelijk de tijd tot het titelscherm bij een tweede start.
