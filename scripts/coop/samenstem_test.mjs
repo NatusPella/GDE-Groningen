@@ -187,4 +187,22 @@ t('de beloningskaart van een gast: zijn eigen bedrag, de namen gecontroleerd, de
   assert.equal(kaart.basis, 180); assert.equal(kaart.aantal, 2); assert.equal(kaart.mijnSlot, g.coopNet.session.slot);
   assert.equal(N.handleEvent(s.hw, { k: 'beloningkaart', titel: 'x', namen: [], basis: 1 }, 1), false, 'een host luistert hier niet naar');
 });
+t('een verhaalstap overslaan is een voorstel van elke speler (besluit 11): de gast stelt voor, de host stemt mee, het filmpje blijft apart', () => {
+  const s = sessie(1); s.step(1);
+  assert.equal(G.groepAkkoord(s.gs[0].gw, 'verhaalstap', null, () => {}), true);
+  s.step(0.3);
+  assert.ok(s.hw.coopNet.stem && s.hw.coopNet.stem.st.soort === 'verhaalstap', 'de host legt het voor, het is geen hostrecht');
+  assert.match(s.hw.coopStem.tekst, /verhaalstap overslaan/);
+  N.hostStem(s.hw, false); s.step(0.6);
+  assert.match(s.gs[0].gw.messages.join(' | '), /verhaalstap loopt door/, 'bij nee hoort de voorsteller dat het doorloopt');
+  G.groepAkkoord(s.hw, 'verhaalstap', null, () => {}); s.step(0.3);
+  assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de vraag van de host');
+  const ev = G.stemEvent({ id: 9, soort: 'verhaalstap', tekst: 'Iris wil de verhaalstap overslaan.', rest: 10 });
+  assert.equal(ev.soort, 'moeilijkheid', 'een oude client leest hem als een oude soort'); assert.equal(G.leesStemEvent(ev).soort, 'verhaalstap');
+  const lees = (f) => fs.readFileSync(new URL('../../game/js/' + f, import.meta.url), 'utf8');
+  assert.ok(lees('coopgastlokaal.js').includes("groepAkkoord(world, 'verhaalstap'"), 'gast: O stelt de verhaalstap voor');
+  assert.ok(lees('story.js').includes("groepAkkoord(world, 'verhaalstap'"), 'host: O vraagt de groep');
+  assert.ok(lees('coopnet.js').includes("v.soort === 'verhaalstap'"), 'de uitslag slaat de stap over');
+  assert.ok(!/bepaalt of de verhaalstap wordt overgeslagen/.test(lees('coopgastlokaal.js')), 'geen recht van wie het spel opende meer');
+});
 console.log(`samenstem_test: ${n} tests ok`);

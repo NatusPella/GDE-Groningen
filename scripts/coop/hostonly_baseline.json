@@ -18,9 +18,7 @@
   "regel/moeilijkheid": "deels",
   "regel/sturen": "deels",
   "stap/blast": "deels",
-  "stap/train": "nee",
   "voertuig/ballon": "deels",
-  "voertuig/politie": "deels",
   "voertuig/trein": "deels"
  },
  "code": {
@@ -151,11 +149,6 @@
   },
   "coopgast.js": {
    "rol": 1,
-   "zin": 1,
-   "host": 0
-  },
-  "coopgastlokaal.js": {
-   "rol": 0,
    "zin": 1,
    "host": 0
   },
@@ -347,6 +340,11 @@
   "net/joingate.js": {
    "rol": 0,
    "zin": 2,
+   "host": 0
+  },
+  "offences.js": {
+   "rol": 0,
+   "zin": 1,
    "host": 0
   },
   "omverrijden.js": {

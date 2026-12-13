@@ -80,7 +80,7 @@ export const COOP_STANDAARD = Object.freeze({
 // groep, een politieauto, bus of ambulance bestuurt elke speler (besluit 11), en de machines van de boerderij
 // bestuurt hij wel als de boer ze deelt (#415).
 const COOP_AFWIJKING = {
-  // besluit 11 (13-12): politieauto, bus en ambulance bestuurt elke speler, niet alleen wie het spel opende; wat AI of verkeer bestuurt blijft bezet
+  // besluit 11 (13-12): politieauto, bus en ambulance bestuurt elke speler; wat AI of verkeer bestuurt blijft bezet
   bus: { passagiers: 6, bestuur: 'gast' },
   midibus: { passagiers: 6, bestuur: 'gast' },
   police: { bestuur: 'gast' }, // #1565: ook de dienstwagens (besluit 11, coopbestuur.js weigerReden)
