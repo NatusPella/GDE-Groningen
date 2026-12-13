@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Te doen (#1620): stappen waar het verhaal ook zonder kan beginnen nu met "Als je wilt:", zodat je ziet dat ze vrij zijn. Lokale weergave; niets verandert aan voortgang per speler. Nog niet in beeld bekeken.
 - Straatscènes (#1619): de stilte tussen twee straatscènes is korter (150 in plaats van 330 seconden), en wie 15 seconden bij een zeldzame scène staat (duo, bezorger, wachtrij, portemonnee kwijt) was erbij: prestatie "Erbij geweest" bij drie verschillende. Samen spelen: de scène speelt in het spel van wie hem draait en telt voor de speler van dat apparaat; een gast krijgt het nog niet (open). Nog niet in beeld bekeken.
 - Samen spelen, op bezoek (#1561): je ziet welke veilige huizen van medespelers zijn en kunt bij een huis dat een medespeler openstelt de kamer in (E bij de deur). Zijn bed, kast en garage blijven van hem; in het menu van je eigen huis kies je of bezoek mag. Een eigen politieauto bestuur je ook in andermans sessie, en bij de rondvaart kan een meespeler de schipper zijn (#1565). Nog niet in beeld bekeken.
 - Samen spelen, rondvlucht en Kadedienst (#1563, #1568): een gast vliegt of vaart zijn eigen dienst; zie de regel bij #1568. Nog niet in beeld bekeken.

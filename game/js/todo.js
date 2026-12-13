@@ -1,3 +1,4 @@
+import { kanTitel } from './todokan.js';
 import { hoofdspeler } from './players.js';
 // "Te doen": one catalogue of everything there is to do, for the pause menu
 // (Overzicht, Te doen), the map's marker card and search. Read only
@@ -742,7 +743,7 @@ function electiveItems() {
   let open = [];
   try { open = getOpenElectives(); } catch (e) { return []; }
   const out = open.filter((o) => !o.picked).map((o) => ({
-    key: 'kan:' + o.id, group: 'verhaal', icon: 'missionIdle', title: o.title, meta: 'Verhaal · kan', status: '',
+    key: 'kan:' + o.id, group: 'verhaal', icon: 'missionIdle', title: kanTitel(o.title), meta: 'Verhaal · kan', status: '',
     medal: null, record: '', x: o.x, y: o.y, goal: { kind: 'elective', id: o.id, name: o.title },
     detail: { kicker: 'Verhaal · kan', text: o.lead, rows: [['Hoeft niet', 'Het verhaal gaat ook zonder door'], ...(o.to ? [['Waar', o.to]] : [])] },
   }));
