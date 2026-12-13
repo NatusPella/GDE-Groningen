@@ -11,7 +11,8 @@ const STATE_WORD = { own: 'Van jou', claimed: 'Medespeler' };
 
 // player: { x, y }; bezit: uit bezit.js; index: { parcels, buildings } uit parcelindex.js (mag ontbreken); claims: [{ id, name, color }] van medespelers;
 // labelOf(id) -> { name, sub } voor een eigen perceel (naam en stand); geeft een gesorteerde lijst { key, kind, x, y, label, sub, state, color, d }.
-export function planMarkers({ player, bezit, index = null, claims = [], labelOf = null, radius = MARKER_RADIUS, max = MAX_MARKERS } = {}) {
+// woningen: de gehuurde en gekochte woningen van de speler zelf (woningMarkers in bezitwoningen.js) als { id, x, y, h, label, sub }; een bord met 'Hoofdwoning' of 'Huurwoning'.
+export function planMarkers({ player, bezit, index = null, claims = [], labelOf = null, radius = MARKER_RADIUS, max = MAX_MARKERS, woningen = [] } = {}) {
   const out = [];
   if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.y) || !bezit) return out;
   const near = (x, y) => { const d = Math.hypot(x - player.x, y - player.y); return d <= radius ? d : -1; };
@@ -40,6 +41,12 @@ export function planMarkers({ player, bezit, index = null, claims = [], labelOf 
       if (d < 0) continue;
       out.push({ key: 'b:' + osm, kind: 'building', x: b.x, y: b.y, h: b.h || 6, label: 'Van jou', sub: (bezit.bstate[osm] && bezit.bstate[osm].kind) || 'pand', state: 'own', color: null, d });
     }
+  }
+  for (const w of woningen) {
+    if (!w || !Number.isFinite(w.x) || !Number.isFinite(w.y)) continue;
+    const d = near(w.x, w.y);
+    if (d < 0) continue;
+    out.push({ key: 'w:' + w.id, kind: 'building', x: w.x, y: w.y, h: w.h || 6, label: w.label || 'Jouw woning', sub: w.sub || '', state: 'own', color: null, d });
   }
   return out.sort((a, b) => a.d - b.d || (a.key < b.key ? -1 : 1)).slice(0, max);
 }
@@ -70,10 +77,10 @@ export function needsReplan(last, now, version) {
 }
 
 // De versie van wat de markeringen beïnvloedt: aantallen en een som over de id's; goedkoop genoeg voor elk beeld.
-export function bezitVersion(bezit, claims = []) {
+export function bezitVersion(bezit, claims = [], extra = 0) {
   let n = 0, s = 0;
   for (const id in bezit.parcels) { n++; s = (s + id.charCodeAt(id.length - 1) * 3 + id.charCodeAt(1)) | 0; }
-  return (n * 31 + bezit.buildings.size * 17 + claims.length * 7 + s) | 0;
+  return (n * 31 + bezit.buildings.size * 17 + claims.length * 7 + s + extra) | 0;
 }
 
 // ---- de grenslijn van je percelen (#1100): de omtrek van de vorm zelf, als dunne lijn op de grond ----

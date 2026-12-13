@@ -7,6 +7,26 @@ import { bordHtml, redenTekst } from './woningbord.js';
 import { huur, koop, zegOp, verhuis, readMarkt } from './woningmarkt.js';
 import { euro } from './geldtekst.js';
 
+// De markeringen voor de woningen van deze speler: byId(id) geeft de pandrij { x, y, h } of niets. Alleen eigen contracten; het aanbod van anderen krijgt geen paal.
+export function woningMarkers(st, byId) {
+  const s = readMarkt(st), uit = [];
+  for (const modus of ['huur', 'koop']) {
+    for (const k of Object.keys(s[modus])) {
+      const row = typeof byId === 'function' ? byId(Number.isSafeInteger(Number(k)) ? Number(k) : k) : null;
+      if (!row || !Number.isFinite(row.x) || !Number.isFinite(row.y)) continue;
+      uit.push({ id: k, x: row.x, y: row.y, h: row.h, label: s.woon === k ? 'Hoofdwoning' : modus === 'huur' ? 'Huurwoning' : 'Jouw woning', sub: modus === 'huur' ? 'Huur per speldag' : 'Gekocht' });
+    }
+  }
+  return uit;
+}
+// Een getal dat verandert als de contracten of de hoofdwoning veranderen (voor bezitVersion, zodat de palen opnieuw gepland worden).
+export function woningVersie(st) {
+  const s = readMarkt(st);
+  let v = 0;
+  for (const k of [...Object.keys(s.huur), ...Object.keys(s.koop)]) v = (v * 31 + k.length * 7 + Number(k.charCodeAt(k.length - 1))) | 0;
+  return (v + (s.woon ? 131 : 0) + Object.keys(s.huur).length * 3) | 0;
+}
+
 export const BORD_STRAAL = 800;   // meter rond de speler
 export const BORD_MAX = 12;
 

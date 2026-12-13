@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Je gehuurde en gekochte woningen krijgen in de wereld een paal met een bord: Hoofdwoning, Huurwoning of Jouw woning. Anderen zien alleen hun eigen woningen; het aanbod van de buurt blijft in het woningbord.
 - Huur voor een gehuurde woning gaat elke speldag van je eigen geld af (ook als je geen land of pand hebt). Kun je de huur niet betalen, dan zegt een melding dat het contract vervallen is, zonder boete of schuld.
 - Woningen te koop of te huur staan nu onder het tabblad Te koop van Land en bedrijf: de woningen binnen 800 meter met prijs of huur per speldag, en de knoppen Kopen, Huren, Hier wonen en Huur opzeggen. Je betaalt met je eigen geld en elke speler heeft zijn eigen contracten; een gast ziet hetzelfde aanbod.
 - Woningen te koop of te huur (eerste stap, nog niet in het spel te zien): elk huis en elke flat krijgt een vast aanbod (koop of huur) met een prijs uit grootte en wijk, een woningbord met de knoppen Kopen en Huren, en huur of koop met het geld van jezelf. Je huur betaal je per speldag; kun je hem niet betalen, dan vervalt het contract zonder boete. Samen spelen: iedereen ziet hetzelfde aanbod en koopt of huurt voor zichzelf. Nog niet in beeld bekeken en nog niet aan het Bezit-scherm gekoppeld.
