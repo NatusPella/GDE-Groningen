@@ -8,6 +8,7 @@ import { FLAT_WALL_H, FRONT_DOOR, BALCONY, wallBlocksView } from './flatplan.js'
 import { FLAT_DRESSING } from './akte1sets.js';
 import { growthDressing } from './homegrowth.js';
 import { adoptSetLight } from './setlights.js';
+import { dsWereld } from './worldpalette.js';
 
 // Meshes for Tammo and Tessa's home (home.js): the private garage in the
 // plinth of their flat, the lobby door with the bike rack, the flat's floor
@@ -21,14 +22,14 @@ const lit = (hex, glow = 0.18) => {
 };
 const M = {
   concrete: lit(0x8d8f8c), floor: lit(0x5d6062, 0.12), wall: lit(0xd39b55, 0.14), roof: lit(0x80868c), // AAA-30: het afdak, het garagedak en de dakplaat waren bijna zwart (RGB 5-11)
-  cement: lit(0xe8d9b8, 0.16), party: lit(0xb7b1a6), vent: lit(0x2a2622, 0.05), door: lit(0x5a5f64, 0.12), trim: lit(0x2f6fb0), line: new THREE.MeshBasicMaterial({ color: 0xe9e6dc }),
-  hero: lit(0x8e2323, 0.1), lamp: new THREE.MeshBasicMaterial({ color: 0xfff1cf }), steel: lit(0x8a9096, 0.1),
-  glass: new THREE.MeshLambertMaterial({ color: 0x9fc4d6, transparent: true, opacity: 0.28, depthWrite: false }),
-  frame: lit(0x2b2d30, 0.1), doorFrame: lit(0xf1efe9, 0.2), doorLeaf: lit(0xa23b2e, 0.2), brass: lit(0xd9a53a, 0.3), lobbyFrame: lit(0x2f7f78, 0.15), lobbyGlow: new THREE.MeshBasicMaterial({ color: 0xcfe3d8 }), lampOn: new THREE.MeshBasicMaterial({ color: 0xfff1cf }), screen: new THREE.MeshBasicMaterial({ color: 0x3fc97a }),
+  cement: lit(0xe8d9b8, 0.16), party: lit(0xb7b1a6), vent: lit(0x2a2622, 0.05), door: lit(0x5a5f64, 0.12), trim: lit(0x2f6fb0), line: new THREE.MeshBasicMaterial({ color: dsWereld(0xe9e6dc) }),
+  hero: lit(0x8e2323, 0.1), lamp: new THREE.MeshBasicMaterial({ color: dsWereld(0xfff1cf) }), steel: lit(0x8a9096, 0.1),
+  glass: new THREE.MeshLambertMaterial({ color: dsWereld(0x9fc4d6), transparent: true, opacity: 0.28, depthWrite: false }),
+  frame: lit(0x2b2d30, 0.1), doorFrame: lit(0xf1efe9, 0.2), doorLeaf: lit(0xa23b2e, 0.2), brass: lit(0xd9a53a, 0.3), lobbyFrame: lit(0x2f7f78, 0.15), lobbyGlow: new THREE.MeshBasicMaterial({ color: dsWereld(0xcfe3d8) }), lampOn: new THREE.MeshBasicMaterial({ color: dsWereld(0xfff1cf) }), screen: new THREE.MeshBasicMaterial({ color: dsWereld(0x3fc97a) }),
   laminate: lit(0xb88d5f, 0.22), tiles: lit(0xd9d6cf, 0.22), carpet: lit(0x6f86a3, 0.2), innerWall: lit(0xece6da, 0.25),
   sofa: lit(0x3f5d4a, 0.2), wood: lit(0x7a5436, 0.2), white: lit(0xf1efe9, 0.25), black: lit(0x1d1f22, 0.1),
   bed: lit(0xe4dccb, 0.25), duvet: lit(0x2f6fb0, 0.2), rug: lit(0xa8452f, 0.2), oil: lit(0xd9a53a, 0.35),
-  fridge: lit(0xdfe3e6, 0.25), tvScreen: new THREE.MeshBasicMaterial({ color: 0x1b2a38 }), plant: lit(0x3c7a3a, 0.2),
+  fridge: lit(0xdfe3e6, 0.25), tvScreen: new THREE.MeshBasicMaterial({ color: dsWereld(0x1b2a38) }), plant: lit(0x3c7a3a, 0.2),
 };
 for (const m of Object.values(M)) m.userData.shared = true;
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -282,7 +283,7 @@ export function buildSafehouseMarker3D({ x, y, ang, eigen = false, kleur = '#8a3
   const g = new THREE.Group();
   g.position.set(x, 0, y);
   g.rotation.y = Math.PI / 2 - ang;
-  const frame = new THREE.MeshLambertMaterial({ color: 0x2b2d30 });
+  const frame = new THREE.MeshLambertMaterial({ color: dsWereld(0x2b2d30) });
   const deurMat = new THREE.MeshLambertMaterial({ color: eigen ? kleur : 0x8a3b2e });
   box(g, frame, 0, 1.12, 0.05, 1.36, 2.24, 0.1);
   box(g, deurMat, 0, 1.05, 0.11, 1.1, 2.1, 0.08);
