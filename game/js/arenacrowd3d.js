@@ -12,6 +12,7 @@ import { hoofdspeler } from './players.js';
 import { reducedMotion } from './motion.js';
 
 import { devWarn } from './devwarn.js';
+import { dsWereld } from './worldpalette.js';
 const MAX_FILL = 0.95;
 let S = null;             // de opgebouwde stand (null = niets in de scène)
 let tmp = null;
@@ -66,7 +67,7 @@ function inst(geo, mat, n, name) {
 // ---- opbouw ------------------------------------------------------------------------------------------------------------------------------------------------
 function build(scene, world, quality, seed) {
   const occ = occupants(seed, MAX_FILL, quality), n = occ.n, G = figureGeometries();
-  const lam = new THREE.MeshLambertMaterial({ color: 0xffffff }), lamV = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
+  const lam = new THREE.MeshLambertMaterial({ color: dsWereld(0xffffff) }), lamV = new THREE.MeshLambertMaterial({ color: dsWereld(0xffffff), vertexColors: true });
   const root = new THREE.Group(); root.name = 'arenacrowd';
   let ground = 0;
   try { const r = world.map.surfaceAt(ARENA.x, ARENA.y, { z: 0, ribbon: null }); if (r && Number.isFinite(r.z)) ground = r.z; } catch (e) { ground = 0; }
@@ -89,7 +90,7 @@ function buildBoards(s) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-  const g = new THREE.PlaneGeometry(13, 4.9), back = new THREE.MeshBasicMaterial({ color: 0x0b0f14 });
+  const g = new THREE.PlaneGeometry(13, 4.9), back = new THREE.MeshBasicMaterial({ color: dsWereld(0x0b0f14) });
   s.board = { cv, tex, mat, meshes: [] };
   for (const sz of [-1, 1]) {
     const m = new THREE.Mesh(g, mat); m.position.set(0, 17.5, sz * (ARENA.halfL + 3.2)); m.rotation.y = sz < 0 ? 0 : Math.PI; m.name = 'stadium-bord';
@@ -109,7 +110,7 @@ function drawBoard(s, lines) {
 }
 const FLOOD_I = 2.2;   // de sterkte van het vloedlicht bij een avondwedstrijd (hemisphere; het daglicht staat dan op 1,3 tot 1,6)
 function buildLights(s) {
-  const mat = new THREE.MeshBasicMaterial({ color: 0xfff1c9, toneMapped: false }), g = new THREE.BoxGeometry(1.4, 0.8, 0.3);
+  const mat = new THREE.MeshBasicMaterial({ color: dsWereld(0xfff1c9), toneMapped: false }), g = new THREE.BoxGeometry(1.4, 0.8, 0.3);
   const lights = new THREE.InstancedMesh(g, mat, 24); lights.frustumCulled = false; lights.name = 'stadium-licht';
   const m = new THREE.Matrix4(); let k = 0;
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
@@ -150,7 +151,7 @@ function updateFx(s, since) {
 }
 function buildWalkers(s, quality) {
   const cap = WALKERS[quality] || 0; if (!cap) return;
-  const lam = new THREE.MeshLambertMaterial({ color: 0xffffff }), lamV = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
+  const lam = new THREE.MeshLambertMaterial({ color: dsWereld(0xffffff) }), lamV = new THREE.MeshLambertMaterial({ color: dsWereld(0xffffff), vertexColors: true });
   const body = merge([box(0.46, 0.78, 0.28, 0, 1.0, 0), box(0.36, 0.7, 0.2, 0, 0.35, 0, 0x2b3544)]), head = box(0.22, 0.24, 0.22, 0, 1.55, 0);
   const sc = merge([box(0.3, 0.1, 0.34, 0, 1.4, 0.01, 0xf2f2ee), box(0.12, 0.45, 0.04, 0.07, 1.15, 0.16, 0x1f8a4c)]);
   const w = { body: inst(body, lamV, cap, 'stadium-lopers'), head: inst(head, lam, cap, 'stadium-lopers-hoofd'), scarf: inst(sc, lamV, cap, 'stadium-lopers-sjaal'), n: cap };
@@ -177,7 +178,7 @@ function updateWalkers(s, world, dayN) {
 function buildStalls(s, quality) {
   const n = STALLS[quality] || 0; if (!n) return;
   const g = merge([box(2.4, 1.1, 1.5, 0, 0.55, 0), box(2.8, 0.12, 1.9, 0, 2.2, 0, 0xf2f2ee), box(0.1, 1.2, 0.1, -1.2, 1.6, 0.8, 0x555a60), box(0.1, 1.2, 0.1, 1.2, 1.6, 0.8, 0x555a60)]);
-  const m = inst(g, new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), n, 'stadium-kraampjes'), c = new THREE.Color();
+  const m = inst(g, new THREE.MeshLambertMaterial({ color: dsWereld(0xffffff), vertexColors: true }), n, 'stadium-kraampjes'), c = new THREE.Color();
   for (let k = 0; k < n; k++) { const st = stallAt(k); setM(m.instanceMatrix.array, k, st.x, 0, st.y, st.yaw, 0, 1); m.setColorAt(k, c.setHex(st.color)); }
   m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.count = 0; s.root.add(m); s.stalls = m; s.stallN = n;
 }
