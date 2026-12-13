@@ -5749,6 +5749,182 @@
       ]
     },
     {
+      "id": "f4-atmo-ochtendmist-hoog",
+      "titel": "Dampkring Hoog: weiland bij zonsopgang, hoogtenevel in de verte (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        300,
+        120,
+        20
+      ],
+      "acties": [
+        {
+          "klok": 6.5
+        },
+        {
+          "weer": "mist"
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-atmo-lage-zon-hoog",
+      "titel": "Dampkring Hoog: lage avondzon, gloed richting de zon (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        300,
+        -120,
+        25
+      ],
+      "acties": [
+        {
+          "klok": 19
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-atmo-lage-zon-laag",
+      "titel": "Dampkring Laag: dezelfde avondzon zonder gloed (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        300,
+        -120,
+        25
+      ],
+      "acties": [
+        {
+          "klok": 19
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "laag",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-wolkschaduw-hoog",
+      "titel": "Wolkenschaduwen Hoog: licht en schaduw over het land, van boven (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        -250,
+        160
+      ],
+      "kijk": [
+        0,
+        400,
+        0
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-wolkschaduw-laag",
+      "titel": "Wolkenschaduwen Laag: dezelfde plek zonder schaduwpatroon (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "x": 12769,
+        "y": 2591
+      },
+      "cam": [
+        0,
+        -250,
+        160
+      ],
+      "kijk": [
+        0,
+        400,
+        0
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "laag",
+      "zicht": "ver"
+    },
+    {
+      "id": "f4-boomwind-hoog",
+      "titel": "Wind in de bomen Hoog: Noorderplantsoen, kronen in een vlaag (golf3-f4)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Noorderplantsoen"
+      },
+      "cam": [
+        -25,
+        -25,
+        6
+      ],
+      "kijk": [
+        0,
+        0,
+        8
+      ],
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "quality": "hoog",
+      "zicht": "normaal"
+    },
+    {
       "id": "f3-menu-beeld",
       "titel": "Instellingen > Beeld: één keuze Beeldkwaliteit, voor welke computer de stand bedoeld is (kwaliteitsladder 13-12)",
       "soort": "menu",

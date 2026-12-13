@@ -199,7 +199,9 @@ async function bsMain() {
       else if (a.dag != null) { world.calendar = world.calendar || { day: 1 }; world.calendar.day = Math.max(1, Math.floor(a.dag)); }   // de speldag (landelijkheid: de gewasstand en het werk van de boer hangen aan de dag)
       else if (a.weer) weather(a.weer);
       else if (a.instelling) { M.set.setSetting(a.instelling.sleutel, a.instelling.waarde); await wacht(a.wacht || 20); } // een instelling voor deze run, bv. worldColor (#1168)
-      else if (a.eval) await (0, eval)(`(async () => { ${a.eval}\n})()`); // alleen in dev-runs (GDE_DEV=1, constitutie 9)
+      // een directe eval: dit script draait in een functie (desktop/devtools.js), dus alleen zo ziet de scene de helpers (advance, groundZ, cam, M, world, player);
+      // met (0, eval) gaf een scene die er een gebruikte 'advance is not defined' (13-12)
+      else if (a.eval) await eval(`(async () => { ${a.eval}\n})()`); // alleen in dev-runs (GDE_DEV=1, constitutie 9)
     }
   };
 

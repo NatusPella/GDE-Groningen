@@ -4,6 +4,7 @@ import { onSettingsChange } from './settings.js';
 import { WATER_TONES as TONES, WATER_SHARED_GLSL } from './watertones.js';
 import { KIELZOG_GLSL, kielzogVeld, veldHoogte } from './kielzogveld.js';
 import { CLOUD_SKY_GLSL, createCloudUniforms } from './cloudsky.js';
+import { ATMO_UNIFORM } from './atmosphere3d.js';
 
 // #865: gebouwen die in het water staan (werelddata: de waterpolygoon ligt over
 // de gebouwvoet). tilewatermask.js bakt de voeten van die gebouwen in een masker
@@ -260,6 +261,7 @@ export function createWaterMaterial(sky = null) {
       fogColor: { value: new THREE.Color(0xffffff) },
       fogNear: { value: 1 },
       fogFar: { value: 2000 },
+      gdeAtmo: ATMO_UNIFORM, // atmosphere3d.js: de hoogtenevel ligt ook over het water
     },
     defines: { WATER_Q: quality },
     vertexShader: VERTEX_SHADER,

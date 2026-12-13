@@ -2894,6 +2894,26 @@
    "reden": "Alleen beeld: gebakken licht zit in de tegel en wordt per client over de grond gelegd."
   },
   {
+   "glob": "atmosphere",
+   "reden": "Alleen beeld: hoogtenevel en zonnegloed volgen de klok en het weer van de wereld (al gedeeld) en worden per client getekend."
+  },
+  {
+   "glob": "atmosphere3d",
+   "reden": "Alleen beeld: de mist- en lichtchunks en hun gedeelde uniform zijn lokaal per speler."
+  },
+  {
+   "glob": "cloudshadow",
+   "reden": "Alleen beeld: wolkenschaduwen volgen de lokale wolkendrift van de hemel; een gast kan de schaduw elders zien, zonder gevolg voor het spel."
+  },
+  {
+   "glob": "treewind",
+   "reden": "Alleen beeld: bomen wuiven per client op de wereldtijd en het weer."
+  },
+  {
+   "glob": "treewind3d",
+   "reden": "Alleen beeld: de vertexshader van de bomen is lokaal per speler."
+  },
+  {
    "glob": "lodlevels",
    "reden": "Alleen beeld: LOD-afstanden per client."
   },
