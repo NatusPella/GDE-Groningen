@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { toonStartkaart } from './startkaart.js';
@@ -550,7 +551,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (!g) return;
   game = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'discgolf');
   document.body.classList.remove('discgolf-on');
   if (board) board.hide();
   simHudTik(0, null);
@@ -692,7 +693,7 @@ function camera(w) {
   }
   const k = g.phase === 'flight' ? 0.22 : 0.1;
   const c = easeCamera(g, pos, at, k);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: 58, cut: true };
+  claimCamera(w, 'discgolf', { position: c.position, lookAt: c.lookAt, fov: 58, cut: true });
 }
 
 function ensureBoard() {

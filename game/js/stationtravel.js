@@ -1,3 +1,4 @@
+import { releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
@@ -1095,7 +1096,7 @@ export function startRideBetween(w, fromName, toName) {
 function arrive(w) {
   // ook zonder reis (afgebroken, of al opgeruimd) mogen de spelers weer te zien zijn (#435)
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
   if (!trip) return;
   const { to, legs, info, saved, ride: rode } = trip;
   // #927: de aankomstplek van een landhalte hangt aan de sporen van de tegels;
@@ -1135,7 +1136,7 @@ function arrive(w) {
     c.water = null; c.swimming = false; c.climb = null;
   }
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
   // no new-wijk flyover straight after the train cutscene
   w.quietUntil = Math.max(w.quietUntil || 0, w.time + 60);
   // a ride ran on the game clock; a skipped one adds what was left

@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, prewarmStreamAt, disposeObject } from './scene3d.js';
@@ -667,7 +668,7 @@ function cleanup(aborted) {
     w.heliRunTarget = null;
     w.cinematicHidePlayers = r.prevCine.hide || false;
     w.cinematicHideNav = r.prevCine.nav || false;
-    w.cameraOverride = null;
+    releaseCamera(w, 'heli');
     document.body.classList.remove('heli-run');
     hud.root.hidden = true;
     hud.card.classList.remove('on');
@@ -937,7 +938,7 @@ export function updateHeliRun(dt, w) {
       console.error('heli run opruimen', e3);
       run = null;
       w.heliRun = false;
-      w.cameraOverride = null;
+      releaseCamera(w, 'heli');
       document.body.classList.remove('heli-run');
       if (hud) hud.root.hidden = true;
     }
@@ -1084,14 +1085,14 @@ function updateCamera(dt) {
     r.cam = step.cam;
     r.fov = step.cam.fov;
     world.camYaw = step.yaw;
-    if (step.override) world.cameraOverride = step.override;
+    if (step.override) claimCamera(world, 'heli', step.override);
     // Koos de speler een filmstand, dan staat die er al (cinematics.js) maar op straathoogte: de
     // standen rekenen in hoogte boven de grond, en in de lucht moet de hoogte van de heli erbij.
     // Dat tillen gebeurt hier en niet in main.js, zodat dit veld één eigenaar houdt (#498).
     else if (world.cameraOverride) world.cameraOverride = liftPose(world.cameraOverride, v);
     return;
   }
-  if (!shot) { r.cam = null; r.fov = null; world.cameraOverride = null; return; }
+  if (!shot) { r.cam = null; r.fov = null; releaseCamera(world, 'heli'); return; }
   const pos = shot.pos;
   if (!r.cam) r.cam = { ...pos };
   else {
@@ -1101,7 +1102,7 @@ function updateCamera(dt) {
   }
   // de beeldhoek glijdt van het vorige shot naar dit shot (geen sprong van 55 naar 58 graden)
   r.fov = r.fov == null ? shot.fov : r.fov + (shot.fov - r.fov) * (1 - Math.exp(-HELI_CAM.fovRate * dt));
-  world.cameraOverride = { position: { ...r.cam }, lookAt: shot.look, fov: r.fov, cut: true };
+  claimCamera(world, 'heli', { position: { ...r.cam }, lookAt: shot.look, fov: r.fov, cut: true });
   world.camYaw = v.angle;
 }
 

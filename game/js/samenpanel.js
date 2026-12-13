@@ -1,6 +1,7 @@
 // Samen spelen (#95): het onderdeel "Samen" in het pauzemenu (alleen met ?coop).
 // Hier komen de uitnodiging (host) en het aansluiten (gast) samen; geen keuze bij
 // Nieuw spel of Doorgaan. Dit is lijm tussen lobbyui.js en coopnet.js; niet in beeld bekeken.
+import { releaseCamera } from './camerahouder.js';
 import { mountLobby } from './lobbyui.js';
 import { startStartMeting, markeerStartStap } from './multiplayerlaunchtiming.js';
 import { startHost, startClient, addGuest, stopCoopNet, handshakeInfo, canJoin, setMaxPlayers, openHek, genoegSpelers, vraagStart, vraagStop } from './coopnet.js';
@@ -36,7 +37,7 @@ const samenLeegHtml = () => '<div class="cs-leeg"><span class="cs-leeg-beeld">' 
 function eigenFilmpjeOverslaan(world, kan) {
   if (kan.ok || !kan.filmpje || !isCinematicActive()) return kan;
   try { skipCinematic(); } catch (e) { return kan; }
-  if (world.cameraOverride) world.cameraOverride = null;
+  if (world.cameraOverride) releaseCamera(world); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
   return canJoin(world);
 }
 

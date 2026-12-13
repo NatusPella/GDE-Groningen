@@ -11,7 +11,7 @@ const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 
 t('de helper heeft één standaard met dezelfde vlaggen en opruiming', () => {
   const s = read('game/js/uitjescene.js');
-  for (const v of ['pause: true', 'letterbox: true', 'skippable: true', 'hideHud: true', 'cameraOverride = null', 'cinematicHidePlayers = false']) assert.ok(s.includes(v), v);
+  for (const v of ['pause: true', 'letterbox: true', 'skippable: true', 'hideHud: true', 'releaseCamera(w)', 'cinematicHidePlayers = false']) assert.ok(s.includes(v), v);
   assert.match(s, /export function uitjeScene/);
   assert.match(s, /export function onthullingScene/);
 });

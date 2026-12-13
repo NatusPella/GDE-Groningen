@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { districtAt } from './districtat.js';
 import { duifMeeInvoer } from './coopgast.js';
@@ -1495,12 +1496,12 @@ function introCamera(w) {
   const lx0 = P.x, ly0 = P.y, lz0 = P.z + 0.25;
   const lx1 = P.x + Math.cos(P.yaw) * 4, ly1 = P.y + Math.sin(P.yaw) * 4, lz1 = P.z + 1.1;
   const mix = (u, v) => u + (v - u) * k;
-  w.cameraOverride = {
+  claimCamera(w, 'duif', {
     position: { x: mix(ax, bx), y: mix(ay, by), z: mix(az, bz) + Math.sin(k * Math.PI) * 0.6 },
     lookAt: { x: mix(lx0, lx1), y: mix(ly0, ly1), z: mix(lz0, lz1) },
     fov: 55 + k * 5,
     cut: false,
-  };
+  });
 }
 
 export function updatePigeonCamera(dt, w) {
@@ -1560,7 +1561,7 @@ export function updatePigeonCamera(dt, w) {
     fov = flying ? clamp(62 + (P.speed - CRUISE) * 0.9, 55, 82) : 58;
   }
   if (camBlend > 0) camBlend -= dt;
-  w.cameraOverride = { position: { x: pos.x, y: pos.y, z: pos.z }, lookAt: look, fov, cut: camBlend <= 0 };
+  claimCamera(w, 'duif', { position: { x: pos.x, y: pos.y, z: pos.z }, lookAt: look, fov, cut: camBlend <= 0 });
 }
 
 // --- main ------------------------------------------------------------------
@@ -1777,7 +1778,7 @@ export function stopPigeonMode(w = world) {
   pl.inVehicle = null;
   pl.water = null; pl.swimming = false; pl.climb = null;
   placeCompanion(w, spot.x, spot.y, angle);
-  w.cameraOverride = null;
+  releaseCamera(w, 'duif');
   w.input.reset();
 
   if (flew) {
@@ -1905,7 +1906,7 @@ export function startPigeonMode(w, spot = null) {
   pigeon.visible = true;
   hud.hintKey = '';
   hud.root.hidden = true;
-  w.cameraOverride = null;
+  releaseCamera(w, 'duif');
 
   if (spot) {
     P.x = spot.x; P.y = spot.y;

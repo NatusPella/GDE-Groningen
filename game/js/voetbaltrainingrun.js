@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
 import { createBoard, key, easeCamera, stopPressed } from './minigamekit.js';
@@ -67,7 +68,7 @@ function end(w, { quit = false } = {}) {
   const g = game;
   if (!g) return;
   game = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'voetbaltrainingrun');
   w.companionHold = null;
   const p = hoofdspeler(w);
   if (p) { p.moving = false; p.speed = 0; }
@@ -126,7 +127,7 @@ function camera(w) {
   const a = toWorld(g, fx * 0.5, fz - 10), b = toWorld(g, fx * 0.6, fz + 9);
   g.dt = 1 / 60;
   const c = easeCamera(g, { x: a.x, y: a.y, z: g.ground + 5.2 }, { x: b.x, y: b.y, z: g.ground + 0.6 }, 0.1);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: 58, cut: true };
+  claimCamera(w, 'voetbaltrainingrun', { position: c.position, lookAt: c.lookAt, fov: 58, cut: true });
 }
 
 export const TRAINING_ACT = {

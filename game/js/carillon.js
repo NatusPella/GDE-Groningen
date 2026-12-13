@@ -1,3 +1,4 @@
+import { releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -40,7 +41,7 @@ function end(w, { quit = false } = {}) {
   const g = game;
   if (!g) return;
   game = null;
-  w.cameraOverride = null;
+  releaseCamera(w); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
   if (board) board.hide();
   clearBubbles(w, 'carillon');
   if (quit) { w.addMessage('Klokkenspel gestopt', 2.5); return; }

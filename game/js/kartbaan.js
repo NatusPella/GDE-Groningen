@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { toonStartkaart } from './startkaart.js';
 import { raceSkillFactor } from './difficulty.js'; // #1169
@@ -623,7 +624,7 @@ function end(w, { quit = false } = {}) {
   if (!g) return;
   game = null;
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w, 'kartbaan');
   w.companionHold = null;
   if (board) board.hide();
   simHudTik(0, null);
@@ -808,7 +809,7 @@ function camera(w) {
     fov = 64 + Math.min(14, Math.abs(me.f) * 0.5) + (me.boostT > 0 ? 8 : 0);
   }
   const c = easeCamera(g, pos, at, g.phase === 'grid' ? 0.2 : 0.2);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov, cut: true };
+  claimCamera(w, 'kartbaan', { position: c.position, lookAt: c.lookAt, fov, cut: true });
 }
 
 function ensureBoard() {

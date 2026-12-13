@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -440,7 +441,7 @@ function enterRoom(w) {
 function dropRoom(w) {
   room = null;
   if (roomScene) roomScene.visible = false;
-  if (w.cameraOverride && w.cameraOverride.kamer) w.cameraOverride = null;
+  if (w.cameraOverride && w.cameraOverride.kamer) releaseCamera(w, 'geheimen');
 }
 
 function leaveRoom(w) {
@@ -454,10 +455,10 @@ function roomCamera(w) {
   if (!room) return;
   const k = Math.min(1, room.t / 6);
   const sway = Math.sin(room.t * 0.6) * 0.15;
-  w.cameraOverride = {
+  claimCamera(w, 'geheimen', {
     position: { x: DOOR.x - 1.7 + k * 0.6, y: DOOR.y + 0.9 - k * 0.5 + sway, z: ROOM_Z + 1.65 },
     lookAt: { x: DOOR.x + 2.27, y: DOOR.y + sway * 0.3, z: ROOM_Z + 1.5 }, fov: 55, cut: true, kamer: true,
-  };
+  });
 }
 
 // --- prompts --------------------------------------------------------------------------------
@@ -568,7 +569,7 @@ export const GEHEIMEN = {
     }
   },
   tick(dt, w) {
-    if (!room && w.cameraOverride && w.cameraOverride.kamer) w.cameraOverride = null;
+    if (!room && w.cameraOverride && w.cameraOverride.kamer) releaseCamera(w, 'geheimen');
     if ((lodT -= dt) <= 0) { lodT = 0.5; lod(w); proximity(w, dt); }
     updateUfo(w, dt);
     updateDucks(w, dt);

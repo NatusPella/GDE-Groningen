@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler } from './players.js';
 import { toonStartkaart } from './startkaart.js';
@@ -94,7 +95,7 @@ function end(w, { quit = false } = {}) {
   pushAudioEvent(w, { kind: 'fx', name: 'bridge_clunk', x: LOAD.x, y: LOAD.y, gain: 0.3 });
   ride = null;
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w, 'reuzenrad');
   document.body.classList.remove('kermis-on');
   simHudTik(0, null);
   const p = hoofdspeler(w);
@@ -137,7 +138,7 @@ function camera(w) {
   // het mikpunt loopt rustig achter de muis aan, per seconde (#436)
   const f = easeStep(0.2, g.dt);
   g.aim = g.aim ? { x: g.aim.x + (at.x - g.aim.x) * f, y: g.aim.y + (at.y - g.aim.y) * f, z: g.aim.z + (at.z - g.aim.z) * f } : at;
-  w.cameraOverride = { position: { x: pos.x, y: pos.y, z: s.h + EYE }, lookAt: { ...g.aim }, fov: 70, cut: true };
+  claimCamera(w, 'reuzenrad', { position: { x: pos.x, y: pos.y, z: s.h + EYE }, lookAt: { ...g.aim }, fov: 70, cut: true });
 }
 
 // --- de kaart en Activiteiten (#436) -------------------------------------------------------

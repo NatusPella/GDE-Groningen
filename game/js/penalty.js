@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { toonStartkaart } from './startkaart.js';
 import { getSettings } from './settings.js';
@@ -370,7 +371,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   kitOff();
   karakterEind(w, g.bon);
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'penalty');
   const p = hoofdspeler(w);
   p.z = 0; p.moving = false; p.speed = 0;
   if (board) board.hide();
@@ -423,7 +424,7 @@ function camera(w) {
   const pos = { x: SPOT.x - 0.9, y: SPOT.y - 5.2, z: ground + 1.9 };
   const at = { x: GOAL.x - g.u * 0.9, y: GOAL.y, z: ground + 1.1 };
   const c = easeCamera(g, pos, at, 0.12);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: 56, cut: true };
+  claimCamera(w, 'penalty', { position: c.position, lookAt: c.lookAt, fov: 56, cut: true });
 }
 
 function ensureBoard() {

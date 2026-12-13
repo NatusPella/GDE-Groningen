@@ -56,6 +56,18 @@ const ped = src('pedestrians.js');
 check('nr. 24: een getuige wiens melding vervalt stopt met bellen', /const drop = \(\) => \{ activeCall = null; if \(ped\.state === 'call'\) setState\(ped, 'wander'\); \};/.test(ped) && /world\.time > ped\.stateUntil \+ CALL_STALE_S/.test(ped));
 check('nr. 34: laden en Vastgelopen laten het water via leaveWater los', /if \(p\.water && p\.leaveWater\) p\.leaveWater\(\)/.test(save) && /leaveWater\(\)/.test(safety));
 
+// camerahouder.js (P28) uitgerold: alleen de beheerders van de camera schrijven world.cameraOverride nog rechtstreeks
+{
+  const MAG = new Set(['camerahouder.js', 'cinematics.js', 'safety.js', 'scene3d.js', 'savegame.js', 'missions.js', 'trailer.js', 'startscreen.js', 'menuachtergrond.js', 'beppe_binnen.js', 'padel.js', 'traindrive.js', 'interiors.js']);
+  const UITZONDERING = /liftPose\(world\.cameraOverride|__vbQaCam/; // helirun tilt de stand van de houder op; de QA-camera van het voetbal is een testhaak
+  const los = [];
+  for (const f of fs.readdirSync(new URL('../game/js/', import.meta.url))) {
+    if (!f.endsWith('.js') || MAG.has(f)) continue;
+    src(f).split('\n').forEach((l, i) => { if (/\.cameraOverride = /.test(l) && !/^\s*\/\//.test(l) && !UITZONDERING.test(l)) los.push(`${f}:${i + 1}`); });
+  }
+  check('geen losse schrijver van world.cameraOverride buiten camerahouder.js: ' + los.join(' '), los.length === 0);
+}
+
 // de invarianten draaien alleen in dev, achter de frameGuard
 check('de invariantenchecker draait per beeld in dev-modus', /if \(DEV\) frameGuard\.run\('invariants', invariantTick,/.test(main));
 

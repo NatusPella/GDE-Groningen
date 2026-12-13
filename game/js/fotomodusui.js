@@ -6,6 +6,7 @@
 // Spatie/Ctrl omhoog/omlaag, Shift sneller, F filter, G raster, T weer,
 // , en . tijd, [ en ] zoom, C en V kantelen, H terug bij Tammo, Z en X
 // scherptediepte, Enter/klik foto, Esc of F8 terug.
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { icoon } from './icons.js';
 import * as F from './fotomodus.js';
 import { glyphHtml, keyLabelHtml, braceKeysHtml } from './keycap.js';
@@ -113,7 +114,7 @@ function stopPhotoMode(world) {
   if (!photo) return;
   const w = photo.world || world;
   for (const t of ['keydown', 'keyup']) window.removeEventListener(t, onKey, true);
-  w.cameraOverride = null;
+  releaseCamera(w, 'fotomodus');
   w.uiPaused = saved.uiPaused;
   setLoadHold(w, 'fotomodus', false);
   setPhotoModeOpen(false);
@@ -238,7 +239,7 @@ export function updatePhotoMode(dt, world) {
     const g = w.map && w.map.groundHeightAt ? w.map.groundHeightAt(p.cam.x, p.cam.y, 0) : 0;
     if (Number.isFinite(g) && p.cam.z < g + 0.8) p.cam.z = g + 0.8;
   } catch (e) { /* zonder hoogte blijft de laagste stand van clampPhoto */ }
-  w.cameraOverride = pose(p);
+  claimCamera(w, 'fotomodus', pose(p));
   const r = getRenderer();
   if (r) { r.domElement.style.filter = F.filterCss(p); r.domElement.style.transform = rollCss(p); }
   if (noteT > 0) noteT -= dt;

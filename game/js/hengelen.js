@@ -1,3 +1,4 @@
+import { releaseCamera } from './camerahouder.js';
 import { showBanner, isCinematicActive } from './cinematics.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -140,7 +141,7 @@ function einde(w, { quit = false, extern = false, uitslag = null } = {}) {
     if (g.online === 'host') wedHostPunt(w, 0, gram); else wedGastPunt(w, 0, gram);
   }
   game = null;
-  w.cameraOverride = null;
+  releaseCamera(w); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
   if (g.anim) { g.anim.dispose(); g.anim = null; }
   stopHouding();
   if (board) board.hide();

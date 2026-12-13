@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -242,7 +243,7 @@ function end(w, { quit = false } = {}) {
   if (!g) return;
   game = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'waterski');
   const p = hoofdspeler(w);
   p.z = 0; p.gz = undefined; p.swimming = false; p.water = null; p.swimTilt = 0; p.vx = p.vy = 0; p.speed = 0; p.moving = false; p.crouching = false;
   if (board) board.hide();
@@ -280,7 +281,7 @@ function camera(w) {
   const pos = { x: q.x - Math.cos(h) * 9, y: q.y - Math.sin(h) * 9, z: SURF + 3.4 + Math.max(0, s.z) * 0.5 };
   const at = { x: q.x + Math.cos(h) * 6, y: q.y + Math.sin(h) * 6, z: SURF + 1.2 + Math.max(0, s.z) * 0.6 };
   const c = easeCamera(g, pos, at, 0.1);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: 64, cut: true };
+  claimCamera(w, 'waterski', { position: c.position, lookAt: c.lookAt, fov: 64, cut: true });
 }
 
 function ensureBoard() {

@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -210,7 +211,7 @@ function end(w, { quit = false } = {}) {
   if (!g) return;
   game = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'zwembad');
   const p = hoofdspeler(w);
   p.z = 0; p.swimming = false; p.water = null; p.swimTilt = 0; p.vx = p.vy = 0; p.speed = 0; p.moving = false;
   simHudTik(0, null);
@@ -245,7 +246,7 @@ function camera(w) {
   const pos = { x: q.x - 2.5 * (g.s.dir > 0 ? 1 : -1), y: q.y + 8.2, z: 3.4 };
   const at = { x: q.x + 4 * (g.s.dir > 0 ? 1 : -1), y: q.y, z: WATER_H + 0.2 };
   const c = easeCamera(g, pos, at, 0.07);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: 58, cut: true };
+  claimCamera(w, 'zwembad', { position: c.position, lookAt: c.lookAt, fov: 58, cut: true });
 }
 
 function updateHud() {
