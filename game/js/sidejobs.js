@@ -957,7 +957,7 @@ function publish() {
 function vulStand(p, c) {
   p.active = !!c;
   if (!c) {
-    p.id = null; p.label = ''; p.marker = null; p.dots = []; p.progress = ''; p.timeLeft = null; p.goal = null; p.bus = null; p.help = false; p.shiftLeft = null;
+    p.id = null; p.label = ''; p.marker = null; p.dots = []; p.progress = ''; p.timeLeft = null; p.goal = null; p.regels = null; p.bus = null; p.help = false; p.shiftLeft = null;
     return;
   }
   let v = {};
@@ -976,6 +976,7 @@ function vulStand(p, c) {
   p.progress = v.progress || '';
   p.timeLeft = c.timeLeft;
   p.goal = v.goal || null;
+  p.regels = v.regels || null; // #989: regelwidgets van de klus (jobregels.js)
   p.bus = v.bus || null;
   p.help = !!v.help;
   // G42: hoe lang de dienst nog duurt, achter de voortgang ("dienst nog 3:20", daarna "laatste klus")

@@ -1810,9 +1810,10 @@ function updateRegelwidgets(world, kind) {
   const limo = kind === 'mission' && m && m.phase === 'active' && Number.isFinite(m.limoAfstand) ? m : null;
   updateLimoMeter(limo);
   const zoek = updateZoekTeller(world, kind);
+  const jobRegels = updateJobRegels(world, kind);
   if (!egg) {
     if (els.rwEgg) { els.rwEgg.verberg(); els.rwEggen.verberg(); }
-    if (!limo && !zoek) els.objRegel.hidden = true;
+    if (!limo && !zoek && !jobRegels) els.objRegel.hidden = true;
     return;
   }
   const vracht = egg.eggsVracht || { label: 'Eieren', icoon: 'ei' }; // V3c (#1460): M28 rijdt dozen
@@ -1832,6 +1833,25 @@ function updateRegelwidgets(world, kind) {
   v.heel = heel; v.totaal = egg.eggsTotaal;
   els.rwEgg.ververs();
   els.rwEggen.ververs();
+}
+
+// #989: de regelwidgets die een bijbaan zelf meegeeft (sidejobs.js p.regels, jobregels.js): bieten, vracht. Eén widget per id;
+// wat de klus niet (meer) meegeeft wordt verborgen. Geeft waar als er iets te zien is.
+function updateJobRegels(world, kind) {
+  const lijst = kind === 'job' && world.sideJob && world.sideJob.active ? world.sideJob.regels : null;
+  const wid = els.rwJob || (els.rwJob = new Map());
+  if (!lijst || !lijst.length) { for (const w of wid.values()) w.verberg(); return false; }
+  const nu = new Set();
+  for (const r of lijst) {
+    nu.add(r.id);
+    let w = wid.get(r.id);
+    if (!w) { zetAankondiger(announce); w = maakWidget(r.type, els.objRegel, { ...r.opt }); if (!w) continue; wid.set(r.id, w); }
+    Object.assign(w.inv, r.inv);
+    w.ververs();
+  }
+  for (const [id, w] of wid) if (!nu.has(id)) w.verberg();
+  els.objRegel.hidden = false;
+  return true;
 }
 
 // #989: de zoektocht van de politie als teller: hoe lang nog tot er een ster af gaat. Alleen bij de doelregel Blijf uit

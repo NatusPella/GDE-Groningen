@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Uitleg met iconen (#989): de fierljepsprong toont zijn drie stappen (aanloop, polsstok, klimmen) als strook; de duif-modus toont per stand de drie of vier toetsen die nu tellen en laat de rest na tien seconden weg; de bietenoogst toont de rooisnelheid als meter met een grens en de lading als bieten op de kar; vrachtritten tonen koppelen, laden, rijden en lossen als vier stappen met een ladingmeter. Samen spelen: lokaal, elke speler ziet zijn eigen widget.
 - Museumroof, sluipen (#989): een bewaker of camera ziet je niet meer in één beeld. Een gezien-meter met een oog loopt vol zolang je in zijn zicht staat (ongeveer 0,7 s), meldt “bijna gezien” en loopt leeg als je weer in het donker bent (1,6 s); pas bij vol word je teruggestuurd. Samen spelen: de meter is lokaal bij wie de heist draait; het terugsturen is ongewijzigd.
 - Minimap bij een politiezoekactie (#1557): staat je al buiten het zoekgebied, dan verdwijnt de grote ontsnappingsmarkering; die verschijnt alleen nog zolang je binnen de cirkel zit. Samen spelen: lokaal per speler.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.

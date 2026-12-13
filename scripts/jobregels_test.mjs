@@ -1,0 +1,22 @@
+// #989: regelwidgets voor bijbanen (bieten, vracht): pure invoer en de bedrading naar de HUD.
+import fs from 'node:fs';
+import { bietenRegels, vrachtRegels } from '../game/js/jobregels.js';
+import { limietVorm, voorraadVorm, stappenVorm, ICONEN } from '../game/js/regelwidget.js';
+let n = 0, fails = 0;
+const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL', m); } };
+const s = { phase: 'rooien', vMax: 6.2, kwaliteit: 100 };
+const r1 = bietenRegels(s, 5.6, 2);
+ok(r1.length === 1 && r1[0].type === 'limiet' && limietVorm({ ...r1[0].opt, ...r1[0].inv }).stand === 'let-op', 'bieten: vlak onder de grens waarschuwt');
+ok(limietVorm({ ...r1[0].opt, ...bietenRegels(s, 7, 2)[0].inv }).stand === 'over', 'bieten: te snel is over de grens');
+const r2 = bietenRegels({ phase: 'brengen', vMax: 6, kwaliteit: 54 }, 0, 2);
+ok(r2[0].type === 'voorraad' && voorraadVorm({ ...r2[0].opt, ...r2[0].inv }).hele === 5, 'bieten: 54% lading is 5 van 10 bieten');
+ok(bietenRegels(null, 0, 2).length === 0, 'geen ronde, geen regels');
+const v = vrachtRegels('load', 80);
+ok(v[0].type === 'stappen' && stappenVorm(v[0].inv).klaar === 1 && v.length === 2, 'vracht: laden is stap twee, met ladingmeter');
+ok(vrachtRegels('hook', NaN).length === 1 && stappenVorm(vrachtRegels('hook', NaN)[0].inv).klaar === 0, 'vracht: koppelen heeft nog geen lading');
+ok(stappenVorm(vrachtRegels('rit', 100)[0].inv).klaar === 2 && stappenVorm(vrachtRegels('unload', 100)[0].inv).klaar === 3, 'vracht: rijden en lossen');
+for (const i of ['biet', 'vracht', 'haak', 'pakje', 'kliko', 'oog']) ok(ICONEN[i], 'icoon ' + i);
+const hud = fs.readFileSync(new URL('../game/js/hud_panel.js', import.meta.url), 'utf8');
+ok(/function updateJobRegels/.test(hud) && /updateJobRegels\(world, kind\)/.test(hud), 'hud_panel tekent de regels van de klus');
+console.log(`${n - fails}/${n} ok`);
+process.exit(fails ? 1 : 0);

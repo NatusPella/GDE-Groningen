@@ -237,6 +237,9 @@ export const ICONEN = {
   bloem: '<path d="M12 21V8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9c-3 0-4-3-4-5 3 0 4 2 4 5zm0 0c3 0 4-3 4-5-3 0-4 2-4 5zm0 5c-3 0-4-3-4-5 3 0 4 2 4 5zm0 0c3 0 4-3 4-5-3 0-4 2-4 5z"/>',
   poort: '<path d="M3.5 21V5h2.5v16z"/><path d="M18 21V5h2.5v16z"/><path d="M6 8.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2"/>',
   oog: '<path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2"/>',
+  biet: '<path d="M12 21c-4.4 0-7-3.2-7-7 0-3.4 2.6-6 7-6s7 2.6 7 6c0 3.8-2.6 7-7 7z"/><path d="M12 8C11 5 9 3.5 6.5 3.5M12 8c1-3 3-4.500 5.500-4.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  vracht: '<path d="M2 7h12v9H2z"/><path d="M14 10h4.500l3 3v3H14z"/><circle cx="7" cy="17.500" r="2"/><circle cx="17.500" cy="17.500" r="2"/>',
+  haak: '<path d="M12 3v9a3.500 3.500 0 1 0 7 0v-2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path d="M16.500 11.500L19 9l2.500 2.500z"/>',
   pijl: '<path d="M12 2.5l6.5 12H13v7h-2v-7H5.5z"/>',
   stuk: '<path d="M12 4l-2.5 5 3.5 2.5-3 4 2.5 4" fill="none" stroke="var(--rw-gat, #0c140e)" stroke-width="1.8" stroke-linejoin="round"/>',
 };

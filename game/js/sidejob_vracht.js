@@ -1,6 +1,7 @@
 import { hoofdspeler } from './players.js';
 import { accentVan } from './sidejobprofiel.js';
 import { devWarn } from './devwarn.js';
+import { vrachtRegels } from './jobregels.js'; // #989
 // Bijbaantje: vrachtwagenchauffeur voor "Hunze Vrachtvervoer". Eerst achteruit
 // onder een oplegger koppelen, dan laden, de lading rustig naar de klant brengen en
 // daar lossen: geen inklappers, geen harde klappen. De scharnierlogica staat in
@@ -340,21 +341,22 @@ export default {
     const d = c.data, tr = d.tr;
     if (!tr) return { help: false };
     const help = kanHelpen(c); // de bijrijder kan nu met E helpen (#492)
+    const regels = vrachtRegels(d.phase, d.phase === 'hook' ? NaN : d.cargo); // #989
     if (d.phase === 'hook') {
       const h = koppelHulp(c.vehicle, tr, KP_BACK);
-      return { help, marker: { x: tr.kx, y: tr.ky }, progress: `Rit ${c.streak + 1} · koppelen · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Koppel de ${tr.spec.name.toLowerCase()}`, desc: d.laadDeur ? 'Hij staat bij de laaddeur: draai en rij er achteruit onder' : 'Achteruit, rechtdoor onder de oplegger' } };
+      return { help, regels, marker: { x: tr.kx, y: tr.ky }, progress: `Rit ${c.streak + 1} · koppelen · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Koppel de ${tr.spec.name.toLowerCase()}`, desc: d.laadDeur ? 'Hij staat bij de laaddeur: draai en rij er achteruit onder' : 'Achteruit, rechtdoor onder de oplegger' } };
     }
     if (d.phase === 'load') {
-      return { help, marker: { x: tr.kx, y: tr.ky }, progress: `Rit ${c.streak + 1} · laden ${Math.max(0, Math.ceil(d.loadLeft))} s · lading ${d.cargo}% heel`, goal: { label: 'Laden bij de oplegger', desc: `${d.contract.vracht} · blijf staan, de laadploeg is bezig` } };
+      return { help, regels, marker: { x: tr.kx, y: tr.ky }, progress: `Rit ${c.streak + 1} · laden ${Math.max(0, Math.ceil(d.loadLeft))} s · lading ${d.cargo}% heel`, goal: { label: 'Laden bij de oplegger', desc: `${d.contract.vracht} · blijf staan, de laadploeg is bezig` } };
     }
     if (d.phase === 'unload') {
-      return { help, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · lossen ${Math.max(0, Math.ceil(d.losLeft))} s · lading ${d.cargo}% heel`, goal: { label: `Lossen bij ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
+      return { help, regels, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · lossen ${Math.max(0, Math.ceil(d.losLeft))} s · lading ${d.cargo}% heel`, goal: { label: `Lossen bij ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
     }
     if (d.dock && Math.hypot(v0(c).x - d.dock.x, v0(c).y - d.dock.y) < 45) {
       const h = dockHulp(tr, d.dock);
-      return { help, marker: { x: d.dock.x, y: d.dock.y }, progress: `Rit ${c.streak + 1} · laaddeur · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Achteruit tegen de laaddeur van ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
+      return { help, regels, marker: { x: d.dock.x, y: d.dock.y }, progress: `Rit ${c.streak + 1} · laaddeur · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Achteruit tegen de laaddeur van ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
     }
-    return { help, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.contract.naam} · €${d.contract.tariefPerKm} per km`, goal: { label: `Naar ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}. Geen inklappers!` } };
+    return { help, regels, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.contract.naam} · €${d.contract.tariefPerKm} per km`, goal: { label: `Naar ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}. Geen inklappers!` } };
   },
 
   stop(c) {
