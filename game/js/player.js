@@ -751,7 +751,7 @@ export class Player {
     this.swimTilt += (tiltTarget - this.swimTilt) * Math.min(1, dt * 4);
     // duiken (#1578): Ctrl zakt, Spatie stijgt; waterdiepte uit waterlevels.js, adem is arcade
     const wq = waterAt(map, this.x, this.y), maxD = maxDiveDepth(wq);
-    if (maxD > 0 && !this.diveHinted) { this.diveHinted = true; world.addMessage('{CTRL}: onder water duiken, {SPACE}: stijgen', 3.5, { kind: 'tip' }); }
+    if (maxD > 0 && !this.diveHinted) { this.diveHinted = true; world.addMessage('Ctrl: onder water duiken, Spatie: stijgen', 3.5, { kind: 'tip' }); }
     const dv = this.dive;
     for (const e of stepDive(dv, { down: input.isDown('control'), up: input.isDown(' ') && dv.depth > DIVE.surfaceBand }, maxD, dt)) {
       if (e.type === 'dive') world.particles.push({ kind: 'splash', x: this.x, y: this.y, until: world.time + SPLASH_LIFE });
