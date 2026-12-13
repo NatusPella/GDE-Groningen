@@ -16,6 +16,8 @@ import { REST_S, hangendeTeken, restMelding, telRest } from './scenerest.js';
 import { cinematicLimit } from './cinelimit.js';
 import { nieuwVast, stapVast, vastHint, VAST_TOETSEN } from './vastlopen.js';
 import { getDevice } from './inputdevice.js';
+import { pandScan, zetBuiten } from './pandwacht.js';
+import { logError } from './errorlog.js';
 import { abortHeliRun } from './helirun.js';
 import { quitPadel } from './padel.js';
 import { stopVillageMini } from './dorpsuitjes.js';
@@ -37,6 +39,7 @@ let respawnT = 0;
 let deadT = 0;
 let lastSafe = null;
 let safeScanT = 0;
+const pandStaat = { n: 0 }; // P28: opeenvolgende scans in een voetafdruk (pandwacht.js)
 // per teken van een achtergebleven scène: hoe vaak het al opviel (#435)
 const restTeller = new Map();
 const vast = nieuwVast(); // een voertuig dat klem zit met gas ingedrukt (#985)
@@ -301,6 +304,12 @@ function watchPlayer(dt, w) {
   if (safeScanT <= 0) {
     safeScanT = 2;
     const street = !(w.map.offStreetLevel && w.map.offStreetLevel(p.x, p.y));
+    // P28 (B2): te voet in een voetafdruk zonder interieur (na een plaatsing vóór de tegels, of een duw): naar buiten zetten en loggen
+    const bezig = isCinematicActive() || isShopOpen() || isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || playerBusy(w, ['padel', 'activityGame', 'heliRun', 'challenge']).busy;
+    if (pandScan(pandStaat, w.map, p, { voet: !v && !p.water && !p.swimming && !p.climb, binnen: !!w.insideBuilding, gz: p.gz, bezig }) === 'weg') {
+      const r = zetBuiten(w.map, p); pandStaat.n = 0;
+      logError('warn', `[safety] speler stond in een voetafdruk zonder interieur op ${r.van.x.toFixed(1)}, ${r.van.y.toFixed(1)}; naar buiten gezet (${r.naar.x.toFixed(1)}, ${r.naar.y.toFixed(1)})`);
+    }
     if (!v && !p.water && Math.abs(p.gz || 0) < 0.3 && street && !isInWater(w.map, p.x, p.y)) lastSafe = { x: p.x, y: p.y };
   }
 }
