@@ -22,7 +22,7 @@ import { startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.
 import { DEALER, EELDE_STRIP } from './planeclear.js';
 import { instrumentData, maakPaneel, zomerWind, windRichting, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
 import { getDifficultyLevel } from './difficulty.js';
-import { hasAssist, landingGuide, cockpitData, makeTutorial, stepTutorial, TUTORIAL_SKIP, TUTORIAL_ID } from './planeassist.js';
+import { assistFor, landingGuide, cockpitData, makeTutorial, stepTutorial, TUTORIAL_SKIP, TUTORIAL_ID } from './planeassist.js';
 import { maakCockpit } from './planecockpit.js';
 import { physicalKey, keyName, tokenKey } from './controls.js';
 import { getSettings } from './settings.js';
@@ -160,7 +160,7 @@ export function windNu(w, v) {
 
 // De ontspannen modus (hulp) geldt voor Ontspannen en Standaard, niet voor Uitdagend (Pittig) en niet voor de schoolkist van de
 // vliegschool: die lessen zijn op de gevorderde besturing afgesteld. Op de host bepaalt zijn stand het voor elke speler (de kist is van de wereld).
-export const assistVoor = (v) => !!v && !v.schoolKist && hasAssist(getDifficultyLevel());
+export const assistVoor = (v) => assistFor(v, getDifficultyLevel(), getSettings().vliegstand);
 
 // De strips waar een landing telt: de eigen strip en de gemeten velden (opBaan).
 const strips = (w) => [w.planeStrip, ...(w.planeVelden || []).map((f) => f.strip)].filter(Boolean);

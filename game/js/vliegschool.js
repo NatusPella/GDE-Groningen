@@ -373,6 +373,7 @@ function maakKist(w, les, baan) {
   v.missionCar = true;
   v.playerOwned = false;
   v.schoolKist = true;
+  v.schoolLes = les.id; // planeassist.js assistFor: de eerste lessen volgen de vlieginstelling van de speler
   v.health = SCHOOL_HEALTH;
   w.vehicles.push(v);
   return v;

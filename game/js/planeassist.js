@@ -19,6 +19,22 @@ export function flightMode(level) {
 }
 export const hasAssist = (level) => flightMode(level) === 'ontspannen';
 
+// Een eigen vlieginstelling los van de moeilijkheid (golf 4 g4): 'volg' houdt de moeilijkheid aan, 'ontspannen' en 'pittig' zijn een eigen keuze.
+// Zo vlieg je Pittig terwijl de rest van het spel op Standaard staat, of andersom. De eerste vijf lessen van de vliegschool (opstijgen tot
+// rondje) volgen een uitdrukkelijk gekozen Ontspannen; de rest van de lessen blijft op het gevorderde model afgesteld.
+export const FLIGHT_SETTING = ['volg', 'ontspannen', 'pittig'];
+export const EERSTE_LESSEN = ['vt-opstijgen', 'vt-recht', 'vt-hoogte', 'vt-bocht', 'vt-rondje'];
+export const cleanFlightSetting = (s) => (FLIGHT_SETTING.includes(s) ? s : 'volg');
+export function flightModeFor(level, setting = 'volg') {
+  return setting === 'ontspannen' || setting === 'pittig' ? setting : flightMode(level);
+}
+// v: het toestel ({ schoolKist, schoolLes }), level: de moeilijkheid, setting: de vlieginstelling.
+export function assistFor(v, level, setting = 'volg') {
+  if (!v) return false;
+  if (v.schoolKist) return setting === 'ontspannen' && EERSTE_LESSEN.includes(v.schoolLes);
+  return flightModeFor(level, setting) === 'ontspannen';
+}
+
 // De veilige band van de snelheidsmeter, in km/u: rood onder de overtreksnelheid + 10%, oranje tot de hulp zelf gas bijgeeft,
 // groen tot 62 m/s en daarboven weer oranje (te snel voor een rustige bocht).
 export function speedBand(spec = PLANE) {
