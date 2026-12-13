@@ -300,6 +300,493 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "bourtange-bolwerk",
+      "titel": "Bourtange: kanonnen en tonnen op een bolwerk (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 42574,
+        "y": 22729
+      },
+      "cam": [
+        -12,
+        7,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "wacht": 40
+    },
+    {
+      "id": "bourtange-plein",
+      "titel": "Bourtange: Marktplein met linden en klinkers, warmer papier (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 42470,
+        "y": 22806
+      },
+      "cam": [
+        -30,
+        22,
+        8
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "acties": [
+        {
+          "klok": 16.5
+        }
+      ]
+    },
+    {
+      "id": "bourtange-straat",
+      "titel": "Bourtange: klinkerstraat zonder auto en lantaarnpaal (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 42440,
+        "y": 22806
+      },
+      "cam": [
+        -18,
+        0,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "avond-wad",
+      "titel": "Avondlucht Waddenkust (Pieterburen) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "x": -11304,
+        "y": -19919
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "avond-meer",
+      "titel": "Avondlucht Lauwersmeer (Zoutkamp) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "x": -18426,
+        "y": -12311
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "avond-veen",
+      "titel": "Avondlucht Veenkoloniën (Veendam) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "x": 20966,
+        "y": 12358
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "avond-stad",
+      "titel": "Avondlucht de stad (Grote Markt) om 20.30 uur (#1291)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        60,
+        -90,
+        22
+      ],
+      "acties": [
+        {
+          "klok": 20.5
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "markt-groepjes",
+      "titel": "Grote Markt overdag met staande groepjes (#1483)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -22,
+        16,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "klok": 12
+        },
+        {
+          "wacht": 400
+        }
+      ]
+    },
+    {
+      "id": "scene-wadgids",
+      "titel": "Wadgids met een groepje bij Zoutkamp (#1381)",
+      "soort": "wereld",
+      "plek": {
+        "x": -18426,
+        "y": -12311
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "wadgids"
+        }
+      ]
+    },
+    {
+      "id": "scene-zeehond",
+      "titel": "Zeehondenkijkers aan de kust (#1381)",
+      "soort": "wereld",
+      "plek": {
+        "x": -11304,
+        "y": -19919
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "zeehondenkijkers"
+        }
+      ]
+    },
+    {
+      "id": "scene-hekpraatje",
+      "titel": "Praatje bij het hek op het Hogeland (#1382)",
+      "soort": "wereld",
+      "plek": {
+        "x": 6940,
+        "y": -20934
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "hekpraatje"
+        }
+      ]
+    },
+    {
+      "id": "scene-oogstkraam",
+      "titel": "Oogstkraam op het Hogeland (#1382)",
+      "soort": "wereld",
+      "plek": {
+        "x": 6940,
+        "y": -20934
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "oogstkraam"
+        }
+      ]
+    },
+    {
+      "id": "scene-aardappelkraam",
+      "titel": "Aardappelkraam in Veendam (#1382)",
+      "soort": "wereld",
+      "plek": {
+        "x": 20966,
+        "y": 12358
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "aardappelkraam"
+        }
+      ]
+    },
+    {
+      "id": "scene-dorpsdichter",
+      "titel": "Dorpsdichter in Leek (#1384)",
+      "soort": "wereld",
+      "plek": {
+        "x": -12109,
+        "y": 6082
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "dorpsdichter"
+        }
+      ]
+    },
+    {
+      "id": "scene-pannenkoek",
+      "titel": "Pannenkoekenkraam in Leek (#1384)",
+      "soort": "wereld",
+      "plek": {
+        "x": -12109,
+        "y": 6082
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "pannenkoekenkraam"
+        }
+      ]
+    },
+    {
+      "id": "scene-fietsenmaker",
+      "titel": "Fietsenmaker met een filosofie in de stad (#1383)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "fietsenmaker"
+        }
+      ]
+    },
+    {
+      "id": "scene-borrel",
+      "titel": "Borrelcommissie in de stad (#1383)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 17
+        },
+        {
+          "straatEvent": "borrelcommissie"
+        }
+      ]
+    },
+    {
+      "id": "scene-muzikant",
+      "titel": "Straatmuzikant met gitaar en open koffer (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "muzikant"
+        }
+      ]
+    },
+    {
+      "id": "scene-duo",
+      "titel": "Muzikanten als duo (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "duo"
+        }
+      ]
+    },
+    {
+      "id": "scene-rommelmarkt",
+      "titel": "Rommelmarktje met twee kraampjes (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "rommelmarkt"
+        }
+      ]
+    },
+    {
+      "id": "scene-ijscokar",
+      "titel": "IJscokar met wachtenden (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "ijscokar"
+        }
+      ]
+    },
+    {
+      "id": "straatdetail-wijk",
+      "titel": "Wijk met voortuinen, brievenbussen, kliko's en fietsen (#1353)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -26,
+        -20,
+        4
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "wacht": 60
+    },
+    {
+      "id": "zomer-mist",
+      "titel": "Ochtendmist boven de wei (#1180)",
+      "soort": "wereld",
+      "plek": {
+        "x": 6940,
+        "y": -20934
+      },
+      "cam": [
+        0,
+        0,
+        3
+      ],
+      "kijk": [
+        80,
+        40,
+        10
+      ],
+      "acties": [
+        {
+          "klok": 6.5
+        },
+        {
+          "weer": "mist"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "zomer-bui",
+      "titel": "Zomerbui boven de stad (#1180)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -30,
+        25,
+        8
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ],
+      "acties": [
+        {
+          "klok": 15
+        },
+        {
+          "weer": "regen"
+        },
+        {
+          "wacht": 90
+        }
+      ]
     }
   ]
 }

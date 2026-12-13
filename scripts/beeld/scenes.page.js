@@ -67,6 +67,14 @@ async function bsMain() {
       else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld);
       else if (a.bezitKaart) await bezit.kaart();
       else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); placePlayer(bezit.eerste.x, bezit.eerste.y); await rustig(); if (a.cam) camOp(bezit.eerste, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
+      else if (a.straatEvent) {   // #1316, #1381-#1384: een straatscene van soort id bij de speler zetten en de camera erop richten
+        const SE = await import('/js/streeteventlive.js');
+        const ev = SE.forceStreetEvent(world, a.straatEvent);
+        if (!ev) throw new Error('geen plek voor straatscene ' + a.straatEvent);
+        await wacht(a.beelden || 60);
+        camOp({ x: ev.x, y: ev.y }, { cam: a.cam || [-6, 5, 2.2], kijk: a.kijk || [0, 0, 1.2], fov: a.fov || 55 });
+        await wacht(15);
+      }
       else if (a.toets) await press(a.toets, a.beelden || 2);
       else if (a.wacht) await wacht(a.wacht);
       else if (a.klok != null) clock(a.klok);
