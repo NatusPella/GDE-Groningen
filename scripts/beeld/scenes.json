@@ -158,150 +158,6 @@
       }
     },
     {
-      "id": "bezit-menu-overzicht",
-      "titel": "Land en bedrijf, Overzicht (poort open)",
-      "soort": "menu",
-      "tab": "boerderij",
-      "opts": {
-        "sub": "overzicht"
-      },
-      "plek": "thuis",
-      "voor": [
-        {
-          "bezitOpen": true
-        }
-      ]
-    },
-    {
-      "id": "bezit-menu-tekoop",
-      "titel": "Land en bedrijf, Te koop met het zoomkaartje (#1098)",
-      "soort": "menu",
-      "tab": "boerderij",
-      "opts": {
-        "sub": "tekoop"
-      },
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "voor": [
-        {
-          "bezitOpen": true
-        }
-      ],
-      "beelden": 240
-    },
-    {
-      "id": "bezit-kaart-tekoop",
-      "titel": "Kaartlaag Te koop met de perceelkaart (#1098, #1233)",
-      "soort": "menu",
-      "tab": "map",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "voor": [
-        {
-          "bezitOpen": true
-        }
-      ],
-      "acties": [
-        {
-          "bezitKaart": true
-        }
-      ]
-    },
-    {
-      "id": "bezit-menu-beheer",
-      "titel": "Land en bedrijf, Boerderij na twee gekochte percelen (#1101)",
-      "soort": "menu",
-      "tab": "boerderij",
-      "opts": {
-        "sub": "boerderij"
-      },
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "voor": [
-        {
-          "bezitOpen": true
-        },
-        {
-          "bezitKoop": 2,
-          "geld": 100000
-        }
-      ]
-    },
-    {
-      "id": "bezit-menu-bedrijven",
-      "titel": "Land en bedrijf, Bedrijven met ketens (#1103)",
-      "soort": "menu",
-      "tab": "boerderij",
-      "opts": {
-        "sub": "bedrijven"
-      },
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "voor": [
-        {
-          "bezitOpen": true
-        }
-      ]
-    },
-    {
-      "id": "bezit-overzicht-bezit",
-      "titel": "Land en bedrijf, Overzicht met Mijn bezit (#1099, #1101)",
-      "soort": "menu",
-      "tab": "boerderij",
-      "opts": {
-        "sub": "overzicht"
-      },
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "voor": [
-        {
-          "bezitOpen": true
-        },
-        {
-          "bezitKoop": 2,
-          "geld": 100000
-        }
-      ]
-    },
-    {
-      "id": "bezit-palen",
-      "titel": "Paaltjes met bord op een eigen perceel (#1100)",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "acties": [
-        {
-          "bezitOpen": true
-        },
-        {
-          "bezitKoop": 2,
-          "geld": 100000
-        },
-        {
-          "bezitNaarPerceel": true,
-          "cam": [
-            -25,
-            -25,
-            8
-          ],
-          "kijk": [
-            0,
-            0,
-            1
-          ]
-        },
-        {
-          "wacht": 60
-        }
-      ]
-    },
-    {
       "id": "regie-j4-a",
       "titel": "J4 Dubbele date in Veendam: de kaars op tafel, begin",
       "soort": "regiescene",
@@ -452,6 +308,238 @@
       "plek": "scene",
       "regie": "h16-vrijdag",
       "beelden": 420
+    },
+    {
+      "id": "regie-u1-m01-intro",
+      "titel": "Eerste uur: M01.intro (Berend en het bakkie)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M01.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-vismarkt",
+      "titel": "Eerste uur: h1-vismarkt",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h1-vismarkt",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n1",
+      "titel": "Eerste uur: N1 (de eerste klus)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N1",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n3",
+      "titel": "Eerste uur: N3 (soep bij Beppe)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-scooters",
+      "titel": "Eerste uur: h2-scooters",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h2-scooters",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-bon",
+      "titel": "Eerste uur: h2-bon",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h2-bon",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m02-intro",
+      "titel": "Eerste uur: M02.intro (pinnen)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M02.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m03-2",
+      "titel": "Eerste uur: M03.2 (het Loket)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M03.2",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-omroeper",
+      "titel": "Eerste uur: h3-omroeper",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h3-omroeper",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m05-intro",
+      "titel": "Eerste uur: M05.intro (de fietsrace)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M05.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n8",
+      "titel": "Eerste uur: N8 (avond bij Oma)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N8",
+      "beelden": 420
+    },
+    {
+      "id": "bezit-menu-overzicht",
+      "titel": "Land en bedrijf, Overzicht (poort open)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": "thuis",
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "bezit-menu-tekoop",
+      "titel": "Land en bedrijf, Te koop met het zoomkaartje (#1098)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "tekoop"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ],
+      "beelden": 240
+    },
+    {
+      "id": "bezit-kaart-tekoop",
+      "titel": "Kaartlaag Te koop met de perceelkaart (#1098, #1233)",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ],
+      "acties": [
+        {
+          "bezitKaart": true
+        }
+      ]
+    },
+    {
+      "id": "bezit-menu-beheer",
+      "titel": "Land en bedrijf, Boerderij na twee gekochte percelen (#1101)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "boerderij"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        }
+      ]
+    },
+    {
+      "id": "bezit-menu-bedrijven",
+      "titel": "Land en bedrijf, Bedrijven met ketens (#1103)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "bedrijven"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "bezit-overzicht-bezit",
+      "titel": "Land en bedrijf, Overzicht met Mijn bezit (#1099, #1101)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        }
+      ]
+    },
+    {
+      "id": "bezit-palen",
+      "titel": "Paaltjes met bord op een eigen perceel (#1100)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -25,
+            -25,
+            8
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 60
+        }
+      ]
     }
   ]
 }
