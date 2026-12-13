@@ -14,7 +14,8 @@ verwijst bovenaan naar zijn spec. Wijkt een doc af van de code, dan is de doc de
 | weten hoe je het spel bouwt en draait | [ONTWIKKELEN.md](ONTWIKKELEN.md) |
 | weten hoe je test | [TESTEN.md](TESTEN.md) en [AGENTS.md](../AGENTS.md#testen) |
 | een release maken | [RELEASEN.md](RELEASEN.md), [PUBLICATIECHECKLIST.md](PUBLICATIECHECKLIST.md) |
-| de publicatie of 1.0 voorbereiden | [1.0-TRACK.md](1.0-TRACK.md) |
+| de publicatie of 1.0 voorbereiden | [1.0-TRACK.md](1.0-TRACK.md), de actuele checklist van de eigenaar in [PUBLICEREN.md](PUBLICEREN.md#checklist-10-wat-de-eigenaar-nog-zelf-doet-stand-13-12-2026-0700) |
+| een scene laten fotograferen in Actions (zonder eigen Electron) | [ACTIONS.md](ACTIONS.md) (Beeldservice) |
 | de canonieke regels van een systeem | [.specs-fire/standards/](../.specs-fire/standards/) (wereld, mechanica, verhaal, multiplayer, ui-taal, publicatie) |
 | het verhaal, de personages en de scripts | [verhaal/README.md](verhaal/README.md) |
 | de architectuur in één kaart | [../ARCHITECTURE.md](../ARCHITECTURE.md) |

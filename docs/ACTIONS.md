@@ -64,6 +64,19 @@ De CLI start `gh workflow run beeld.yml`, wacht (elke 30 s, standaard hooguit 90
 
 **Wat het wel en niet is.** Software-GL op een runner: de beelden laten zien wat er staat (plek, camera, HUD, menu, auto, winkeldeur), maar zijn niet bruikbaar voor pixelvergelijking met beelden van een echte GPU, en fps is er niet te meten. Een scene die omvalt houdt de rest niet tegen; zijn fout staat in het overzicht. De openingsfilm en de lange cutscenes zitten er niet in (`cutscene` toont de missie-intro); de beeldregressie op vaste camerapunten (`scripts/kwaliteit/beeldregressie.mjs`) blijft de plek voor vergelijken met referenties.
 
+## Meetmachine (`meetmachine.yml`, #1300, #1301, #1302, #1284)
+
+De kwaliteitsmachine van [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md) op een Linux-runner, Electron onder Xvfb, elk onderdeel als eigen leg van een matrix en elk met een eigen artifact (`meetmachine-<onderdeel>`, 14 dagen). Alleen met de hand te starten door de eigenaar: `gh workflow run meetmachine.yml --ref <branch> -f onderdelen=fps,regressie [-f wereld_run=<id>] -R NatusPella/GDE-Groningen`.
+
+| Onderdeel | Script | Uitvoer |
+|---|---|---|
+| `fps` | `scripts/perf/stille_meting.mjs` (`--profiel=software`) | `stille-meting.json` en `.md`: per fase fps, p5, p1, frametijden, draw calls en de laadtijd; exit 1 onder de drempels van `stille_meting_drempels.json`, 3 als niets gemeten is. De samenvatting staat in de job-summary. Lokaal met `--profiel=gpu` en `--basislijn=<eerdere json>` voor een daling van meer dan 20% |
+| `regressie` | `scripts/kwaliteit/beeldregressie.mjs` | `rapport.html`, `afwijkingen.html`, beelden en diffs. Referenties van een eerdere run (`-f referentie_run=<id>`); een eerste referentie maak je met `-f ververs=true` (artifact `meetmachine-referentie`, 90 dagen). `GDE_BEELDMANIFEST=geen` zorgt dat de goedgekeurde hashes van de GPU-machine hier niet meetellen |
+| `videoqa` | `scripts/videoqa/run.mjs --minuten=10` | `rapport.html`, `samenvatting.json`, contactvellen (de video's zelf gaan niet mee: de runner heeft weinig schijf) |
+| `jacht` | `scripts/screenshotjacht.mjs --seed=1` | `galerij.html`, `index.json`, de beelden, `crashes.md`: de galerij staat zo buiten een worktree die verdwijnt (#1284) |
+
+**Wat het niet bewijst.** Software-GL: fps van de runner zeggen iets over "loopt het en niet instorten", niet over de snelheid op een echte GPU; pixelvergelijking is alleen zinvol tegen een referentie van dezelfde runner. De fps-meting blijft exclusief op de eigen machine voor echte cijfers (AGENTS.md). Of dit in Actions groen draait is bewezen zodra de workflow op een `ci/*`-branch of `main` staat en gestart is; tot dan is alleen de statische test (`scripts/beeld_test.mjs`) en de pure kern (`scripts/stille_meting_test.mjs`) gedraaid.
+
 ## Minuten
 
 Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een limiet.

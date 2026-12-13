@@ -67,6 +67,16 @@ ok(!/gh release (create|upload)|contents:\s*write/.test(wf), 'de workflow public
 ok(/permissions:\s*\n\s+contents: read/.test(wf), 'alleen leesrechten');
 ok(/\$\{\{ inputs\.scenes/.test(wf) && !/run:[^\n]*\$\{\{ inputs\./.test(wf), 'invoer gaat via env, niet in een shellregel');
 
+// de meetmachine-workflow (fps, regressie, videoqa, jacht)
+const mm = read('.github/workflows/meetmachine.yml');
+for (const o of ['fps', 'regressie', 'videoqa', 'jacht']) ok(new RegExp(`onderdeel: \\[[^\\]]*\\b${o}\\b`).test(mm), 'meetmachine heeft onderdeel ' + o);
+ok((mm.match(/xvfb-run/g) || []).length >= 4, 'elk onderdeel draait onder Xvfb');
+ok(/stille_meting\.mjs/.test(mm) && /beeldregressie\.mjs/.test(mm) && /videoqa\/run\.mjs/.test(mm) && /screenshotjacht\.mjs/.test(mm), 'alle vier de scripts staan erin');
+ok(/GDE_BEELDMANIFEST: geen/.test(mm), 'regressie telt het manifest van de GPU-machine niet mee');
+ok(!/gh release (create|upload)|contents:\s*write/.test(mm) && /permissions:\s*\n\s+contents: read/.test(mm), 'meetmachine publiceert niets');
+ok(!/run:[^\n]*\$\{\{ inputs\./.test(mm), 'meetmachine: invoer niet in een shellregel');
+for (const f of ['scripts/perf/stille_meting.mjs', 'scripts/kwaliteit/beeldregressie.mjs', 'scripts/videoqa/run.mjs', 'scripts/screenshotjacht.mjs']) ok(fs.existsSync(path.join(ROOT, f)), f + ' bestaat');
+
 // de uitleg
 const doc = read('docs/ACTIONS.md');
 ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.json/.test(doc), 'docs/ACTIONS.md legt de beeldservice uit');

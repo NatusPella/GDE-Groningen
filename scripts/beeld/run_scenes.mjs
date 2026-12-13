@@ -45,7 +45,7 @@ async function main() {
   const args = ['.', ...extra, `--smoke-test=${path.join(out, '_smoke.png')}`, `--perf-script=${script}`, `--autoplay=${cfg.seed || 7}`, '--stil',
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion',
     `--clip=${nieuwMap}`, `--clip-size=${cfg.formaat}`, `--preset=${cfg.preset}`, '--url-flags=dynvast'];
-  const env = R.electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir, extra: { GDE_NIEUW_VERHAAL: '1', GDE_DEV: '1' } });
+  const env = R.electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir, extra: { GDE_NIEUW_VERHAAL: '1', GDE_DEV: '1', GDE_SMOKE_WAIT_S: process.env.GDE_SMOKE_WAIT_S || '600' } }); // wachten tot het laadscherm weg is: op een drukke of softwarematige machine duurt het laden minuten
   delete env.GDE_MENU_TEST;
   log(`beeldservice: ${scenes.length} scenes (${scenes.map((s) => s.id).join(', ')}), ${cfg.formaat}`);
   let pagina = null;
