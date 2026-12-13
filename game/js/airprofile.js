@@ -28,7 +28,7 @@ export const AIR_RELOOK_S = 1.5;        // hoe vaak de tegelstand gecontroleerd 
 export const AIR_REBUILD_S = 1.0;       // minimale tijd tussen twee herberekeningen (zonder routewissel)
 export const AIR_DRIFT_M = 50;          // verder dan dit van de basislijn: het profiel wordt opnieuw gelegd
 const SMOOTH_W = 3;                     // glad: opblazen en dubbel middelen over 3 stappen (60 m)
-const LEVEL_HEIGHT = 3.1;               // zoals heliflight.js en models3d_buildings.js
+import { LEVEL_HEIGHT } from './levelheight.js'; // #1662: één bouwlaaghoogte
 const PITCHED_RIDGE = 2.6;
 // herkenbare hoge dingen die als gebouw in de tegels staan met een lage waarde h (de hoogte komt uit het model)
 const KIND_TOP = { tower: 97, church: 45, mill: 25, castle: 28, station: 22 };

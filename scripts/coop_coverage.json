@@ -2349,6 +2349,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "levelheight",
+   "reden": "Golf 7 #1662: een constante (3,1 m per bouwlaag), voor elke speler gelijk; geen spelstaat, opslag of netwerk."
+  },
+  {
    "glob": "seededrandom",
    "reden": "Golf 7 #1654: pure seed-functie (mulberry32), dezelfde reeks bij dezelfde seed voor elke speler; geen spelstaat, opslag of netwerk."
   },
