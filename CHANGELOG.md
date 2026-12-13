@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Ontwikkelmodus: een paneel linksonder (F7) toont of het spel in een toestand staat die niet mag (een positie die geen getal is, tegelijk rijden en zwemmen, een teller die terugloopt, een speler die te lang vastgehouden wordt), en elke run krijgt een samenvatting van fouten en vangnetten. Spelers zien dit niet. Samen spelen: lokaal per apparaat, ieder keurt zijn eigen spel; er wordt niets verstuurd en het is geen hostrecht.
+
 - Inbreken in woningen (#1401): een woning van een ander die op slot zit, open je met een schop (F), een schot op het slot of een dietrich (E, een timingspel); binnen sluip je (Control), want een slapende bewoner wordt wakker van lawaai. Een wakkere bewoner die je ziet belt de politie (gezocht-niveau 3), tenzij je hem eerst neerslaat of neerschiet, met getoond geweld volgens de instelling Geweld en bloed tonen (constitution 6 aangepast, ADR 0068). In elke woning ligt kleine buit. Samen spelen: elke speler, host en gast, kan inbreken; de open woning en de neergeslagen bewoner zien alle spelers (EXTRA-bericht), het gezocht-niveau is per speler en de buit is van wie hem pakt.
 - Boerenloopbaan (#1373): de rangmomenten met Ypie, Lutje, mevrouw Hofstra en Jorrit worden ingesproken zodra de opnamen er zijn (21 regels); tot die tijd blijven ze tekst. Samen spelen: lokaal per speler, een gast speelt zijn eigen moment.
 - Samen spelen, Bezit: wie meespeelt beheert zijn eigen panden, personeel en vee net als wie het spel opende (prijs, voorraad, aannemen), en ziet zijn eigen vee en personeel in de wereld. Alleen kicken blijft een hostrecht. Samen spelen: het bezit is van de speler zelf (#429); niemand beheert het pand van een ander.

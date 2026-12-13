@@ -22,7 +22,7 @@ const schoon = { type: 'invarianten', checks: 400, lijst: [] };
 
 ok('de set: drie routes met een eigen id, een vast zaad en bijbanen en stappen die in het spel bestaan', () => {
   assert.deepEqual(set.routes.map((r) => r.id), ['opening', 'bijbanen', 'halfuur']);
-  const arc = fs.readFileSync(path.join(ROOT, 'game/js/storyarc_nieuw.js'), 'utf8');
+  const arc = ['storyarc_nieuw.js', 'storysteps.js', 'first_days_data.js'].map((f) => fs.readFileSync(path.join(ROOT, 'game/js', f), 'utf8')).join(' ');
   for (const r of set.routes) {
     assert.ok(Number.isInteger(r.seed), r.id + ' zaad');
     for (const b of r.bijbaan) assert.ok(fs.readFileSync(path.join(ROOT, `game/js/sidejob_${b}.js`), 'utf8').includes(`id: '${b}'`), `bijbaan ${b}`);
@@ -51,8 +51,8 @@ ok('een geschonden invariant (fout) is NEE; een waarschuwing is een melding; gee
 });
 ok('bijbanen: alle vier de rondes moeten slagen; een ontbrekende of mislukte ronde is NEE met de naam erbij', () => {
   const r = route('bijbanen');
-  const ev = (weg) => [fps, { type: 'einde', result: 'KLAAR', reason: 'tot stap M01', gameS: 5 }, ...r.bijbaan.filter((b) => b !== weg).map(ronde), schoon];
-  const uit = { result: 'KLAAR', reason: 'tot stap M01', gameSeconds: 5, wallSeconds: 200 };
+  const ev = (weg) => [fps, { type: 'einde', result: 'KLAAR', reason: 'tot stap ' + r.tot, gameS: 5 }, ...r.bijbaan.filter((b) => b !== weg).map(ronde), schoon];
+  const uit = { result: 'KLAAR', reason: 'tot stap ' + r.tot, gameSeconds: 5, wallSeconds: 200 };
   const k = keurRoute(r, { events: ev(), result: uit });
   assert.equal(k.ok, true, k.redenen.join('; ')); assert.equal(k.getallen.bijbaan, 1); assert.equal(k.getallen.vrijRijdenM, null);
   assert.deepEqual(keurRoute(r, { events: ev('taxi'), result: uit }).redenen, ['bijbaan taxi: niet gespeeld']);

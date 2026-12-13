@@ -5689,6 +5689,25 @@
           "wacht": 120
         }
       ]
+    },
+    {
+      "id": "qa-invariantenpaneel",
+      "titel": "Ontwikkelpaneel met de invarianten open, linksonder (QA 13-12; alleen met ?dev)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "window.__invarianten && window.__invarianten.toon(true)"
+        },
+        {
+          "wacht": 40
+        }
+      ]
     }
   ]
 }

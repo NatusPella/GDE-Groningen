@@ -98,6 +98,14 @@ Bij een push naar `main` (en met de hand) draaien de wereldchecks die niet in `t
 - Rapport: elk deel schrijft een JSON (`--json`) en een Markdown-samenvatting in de job-summary (`scripts/ci/test_summary.mjs`: totalen, mislukte tests met uittreksel, flaky, traagste). De job `Rapport` voegt alle delen samen (summary en artifact `testrapport`, 7 dagen) en is rood als een deel rood is.
 - Handmatig: `gh workflow run test.yml --ref <branch> -R NatusPella/GDE-Groningen`.
 
+## Kleine suite (`klein.yml`) en nachtsuite (`nacht.yml`) (QA 13-12)
+
+- **`klein.yml`** draait bij elke push naar een branch waar de volledige suite volgens het beleid niet hoort te draaien (alles behalve `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits`): één Linux-job, een nieuwe push annuleert de vorige, limiet 14 minuten. Hij draait `node scripts/ci/kleine_suite.mjs --budget=300`: de syntaxcheck van de gewijzigde JS, vier poorten (de ratel van de testdekking, `rules_audit` op de diff, `coop_coverage_audit`, `spec_check`), de vaste kern uit `scripts/ci/kleine_suite.json` (de toestands-fuzz, opslag, vangnet, de kern van Samen spelen) en daarna de tests die de wijziging raken, de dichtstbijzijnde eerst (`scripts/lib/testgraaf.mjs`), tot het budget op is. Wat niet meer draaide staat als `NIET GEDRAAID` in de samenvatting. Rood is hier een echte `FAIL` of `TIMEOUT`, geen meting.
+- Zolang `test.yml` nog op elke branch start (het bestand is de stand van nu, het beleid het doel), draait `klein.yml` ernaast: één job extra per push. Twintig squadbranches tegelijk pushen is twintig jobs; push dus in batches (beleid 2).
+- **`nacht.yml`** heeft drie Linux-jobs (`fuzz`, `flaky`, `dekking`) via `node scripts/ci/nacht.mjs --taak=<taak>`: de toestands-fuzz met nieuwe zaden (runnummer x 1000), de flaky-scan (`scripts/flaky_scan.mjs`: verdachte tests elk 5 keer) en het rapport van de testdekking per systeem. Het zijn metingen: een schending of een flaky test maakt de run niet rood, maar staat als **MISLUKT** in de samenvatting, als waarschuwing bij de run en in het artifact (7 dagen). Alleen een script dat niet draait (exit 2 of hoger) is rood.
+- **Het rooster van `nacht.yml` staat uit.** Het besluit van 20-10 was "geen nachtelijke geplande testrun"; dat ging over de pc van de eigenaar en dit draait in Actions, maar het besluit is niet herzien. Tot dan alleen met de hand: `gh workflow run nacht.yml --ref <branch> [-f zaad=123]`. Aanzetten is de twee uitgecommentarieerde regels onder `on:` terugzetten.
+- Geen van beide is op Actions gedraaid (zie "Niet gedaan"); de duur hieronder is lokaal gemeten.
+
 ## Wereld bouwen (`world-build.yml`)
 
 De wereld (`game/world`, niet in git) komt uit `data/cache/province` en `data/cache/province-drenthe`, de pakketten van `scripts/world/extract_province.py` uit de Geofabrik-extracten van Groningen en Drenthe (ODbL, openbare leesbare data; docs/PROVINCIE-PLAN.md). Drie jobs:
@@ -178,6 +186,7 @@ Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een maandli
 ## Niet gedaan
 
 - Code signing en notarisatie (geen certificaten), de AI-review en de TTS in Actions (sleutel mag er niet in), en bewijs dat de Actions-builds van macOS, Linux en Android op echte hardware starten.
+- `klein.yml` en `nacht.yml` (QA 13-12) zijn nog niet op Actions gedraaid: de branch is niet gepusht. De scripts erachter zijn lokaal gedraaid (Windows); de duur op een Linux-runner is niet gemeten.
 - Bit-voor-bit gelijkheid met de lokale wereld is niet bewezen: de lokale bouw gebruikte een Geofabrik-extract van een andere datum. Vergelijk met `SHA256SUMS-bestanden.txt` zodra de ruwe data is vastgepind.
 
 ## Gemeten (12-12, eerste proefruns op ci/actions)

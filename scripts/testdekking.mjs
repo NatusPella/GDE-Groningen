@@ -66,7 +66,10 @@ export function ratel(r, basis) {
 }
 
 export function gewijzigdSinds(basis, root = ROOT) {
-  const r = spawnSync('git', ['diff', '--name-only', '--diff-filter=ACMR', basis, '--'], { cwd: root, encoding: 'utf8' });
+  // vanaf het punt waar deze branch van de basis aftakte: wat de basis sindsdien zelf veranderde is niet onze wijziging
+  const mb = spawnSync('git', ['merge-base', basis, 'HEAD'], { cwd: root, encoding: 'utf8' });
+  const vanaf = mb.status === 0 && mb.stdout.trim() ? mb.stdout.trim() : basis;
+  const r = spawnSync('git', ['diff', '--name-only', '--diff-filter=ACMR', vanaf, '--'], { cwd: root, encoding: 'utf8' });
   if (r.status !== 0) throw new Error('git diff mislukt: ' + String(r.stderr).trim());
   const u = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' });
   return [...new Set([...r.stdout.split(/\r?\n/), ...String(u.stdout || '').split(/\r?\n/)].filter(Boolean))];

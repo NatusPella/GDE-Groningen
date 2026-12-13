@@ -1,0 +1,78 @@
+# Kleine suite (QA 13-12): bij elke push naar een branch die de volledige suite niet draait, in één job en onder tien minuten.
+# Syntax van de gewijzigde JS, de poorten (ratel van de testdekking, regels en design op de diff, coop-dekking, specs), de vaste
+# kern (de toestands-fuzz, opslag, vangnet, de kern van Samen spelen) en de tests die de wijziging raken, tot het budget op is
+# (scripts/ci/kleine_suite.mjs). De volledige suite (test.yml) blijft de poort op main, ci/integratie, ci/release-proef en
+# ci/zware-audits; daar draait deze workflow niet, zodat een push nooit twee keer hetzelfde meet.
+# Limieten (docs/ACTIONS.md): één job per push, een nieuwe push annuleert de vorige, geen matrix, geen macOS of Windows.
+# Rood betekent dat een test of poort faalt; wat door het budget niet draaide staat als NIET GEDRAAID in de samenvatting.
+# Geen geheimen; alleen leesrechten. Lokaal: node scripts/ci/kleine_suite.mjs --from=<basis>
+name: Klein
+
+on:
+  push:
+    branches-ignore: [main, 'ci/integratie', 'ci/release-proef', 'ci/zware-audits']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: klein-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  klein:
+    name: Kleine suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      # volledige geschiedenis: de suite zoekt het punt waar de branch van main aftakte
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci --ignore-scripts
+
+      - uses: actions/cache@v4
+        with:
+          path: desktop/vendor-cache
+          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
+
+      - name: npm run stage (zonder wereld)
+        working-directory: desktop
+        run: npm run stage -- --no-world
+
+      - name: Kleine suite
+        env:
+          # de vorige commit van de branch; een nieuwe branch (before = nullen) valt terug op de merge-base met origin/main
+          GDE_RULES_BASE: ${{ (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
+        shell: bash
+        run: |
+          mkdir -p rapport
+          node scripts/ci/kleine_suite.mjs --budget=300 --json=rapport/klein.json
+
+      - name: Samenvatting
+        if: always()
+        shell: bash
+        run: |
+          if [ -f rapport/klein.json ]; then
+            node scripts/ci/test_summary.mjs rapport --titel="Kleine suite" >> "$GITHUB_STEP_SUMMARY" || true
+          else
+            echo "Geen rapport: de suite is afgebroken voor hij klaar was." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: klein-rapport
+          path: rapport/*.json
+          if-no-files-found: ignore
+          retention-days: 7

@@ -9,8 +9,8 @@
   },
   {
    "id": "bijbanen",
-   "titel": "Vier bijbanen: starten, uitbetalen, opnieuw starten (zonder verhaal: de run stopt bij de eerste missie)",
-   "seed": 11, "missies": [], "tot": "M01", "bijbaan": ["krantenwijk", "taxi", "bezorger", "vracht"], "vrijRijdenS": 0,
+   "titel": "Vier bijbanen: starten, uitbetalen, opnieuw starten (zonder verhaal: de run stopt bij de eerste stap na de opening)",
+   "seed": 11, "missies": [], "tot": "h1x-flat", "bijbaan": ["krantenwijk", "taxi", "bezorger", "vracht"], "vrijRijdenS": 0,
    "maxGameS": 600, "maxWallS": 900,
    "maxInvariantFouten": 0
   },

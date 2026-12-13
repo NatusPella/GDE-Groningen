@@ -1,0 +1,83 @@
+# Nachtsuite (QA 13-12): wat te lang duurt voor een push en niets blokkeert. Draait in Actions, niet op de pc van de eigenaar.
+#   - fuzz:    de toestands-fuzz met elke nacht NIEUWE zaden (het runnummer bepaalt het zaad): 400 reeksen tegen de solokern en
+#              200 tegen de Samen-spelen-kern. Een gevonden schending komt als verkleinde reproductie (JSON) in het artifact.
+#   - flaky:   de flakiness-detector: de bekende flakes en de tests die van klok, toeval, timers of poorten afhangen, elk 5 keer.
+#   - dekking: het rapport van de testdekking per systeem.
+# Dit zijn metingen en een zoektocht, geen poort: een schending of een flaky test maakt de run NIET rood (geen mail), maar staat
+# als MISLUKT in de samenvatting, als waarschuwing bij de run en in het artifact (docs/ACTIONS.md, "Wanneer een run rood wordt").
+# Alleen een infrastructuurfout (het script start niet, exit 2 of hoger) is rood. De poort blijft de vaste zaden in
+# scripts/toestand_fuzz_test.mjs (test.yml en klein.yml).
+# Drie jobs tegelijk, alleen Linux, hooguit 45 minuten. Geen geheimen; alleen leesrechten.
+# Met de hand (ook de enige manier zolang het rooster uit staat): gh workflow run nacht.yml --ref <branch> [-f zaad=123]
+name: Nacht
+
+on:
+  # Het rooster staat UIT tot de eigenaar het aanzet: het besluit van 20-10 was "geen nachtelijke geplande testrun" (toen omdat de
+  # pc 's nachts uit staat; dit draait in Actions, maar het besluit is niet herzien). Aanzetten = de twee regels hieronder terugzetten.
+  # schedule:
+  #   - cron: '17 2 * * *' # 02:17 UTC, buiten het hele uur (dan is de wachtrij van Actions het langst)
+  workflow_dispatch:
+    inputs:
+      zaad:
+        description: 'Eerste zaad van de fuzz (leeg = runnummer x 1000)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nacht-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nacht:
+    name: ${{ matrix.taak }}
+    # niet in een fork
+    if: github.repository_owner == 'NatusPella'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        taak: [fuzz, flaky, dekking]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci --ignore-scripts
+
+      - uses: actions/cache@v4
+        with:
+          path: desktop/vendor-cache
+          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
+
+      - name: npm run stage (zonder wereld)
+        working-directory: desktop
+        run: npm run stage -- --no-world
+
+      - name: ${{ matrix.taak }}
+        env:
+          TAAK: ${{ matrix.taak }}
+          ZAAD_INVOER: ${{ inputs.zaad }}
+          RUNNUMMER: ${{ github.run_number }}
+        shell: bash
+        run: |
+          mkdir -p rapport
+          node scripts/ci/nacht.mjs --taak="$TAAK" --zaad="${ZAAD_INVOER:-}" --runnummer="$RUNNUMMER" --uit=rapport
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nacht-${{ matrix.taak }}
+          path: rapport/
+          if-no-files-found: ignore
+          retention-days: 7
