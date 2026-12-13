@@ -1,0 +1,161 @@
+// Samen spelen (#1569, ADR 0069): kicken is een stemming van de anderen, geen hostrecht. De volledige koppeling (coopnet.js, hub, sessies) op een
+// nep-wereld per speler over een geheugentransport: host plus gasten, ook op een koploze (dedicated) host. Geen DOM, geen Electron.
+//   node scripts/coop/kickstem_test.mjs
+import assert from 'node:assert/strict';
+import { createLink } from '../../game/js/net/memtransport.js';
+import * as N from '../../game/js/coopnet.js';
+import { koplozeWereld } from '../../game/js/net/koploos.js';
+import * as K from '../../game/js/multiplayerkick.js';
+let n = 0;
+const t = (name, f) => { f(); n++; };
+const INFO = N.handshakeInfo({ tiles: 'abc', story: 'oud' });
+const toets = () => { const s = new Set(); return { s, wasPressed: (k) => s.delete(k), isDown: () => false, axis: () => [0, 0] }; };
+const mkWorld = (extra = {}) => ({ player: { x: 0, y: 0, angle: 0, character: 'tammo', vx: 0, vy: 0 }, companion: { x: 1, y: 1, angle: 0, character: 'anita' }, coop: { local: true }, money: 0, wanted: 0, camYaw: 0, time: 0, clock: 12, messages: [], addMessage(m) { this.messages.push(m); }, input: toets(), ...extra });
+const tekstIn = (w, re) => w.messages.some((m) => re.test(m));
+
+// een sessie met een host en `gasten` (elk met eigen wereld en eigen link)
+function sessie(gasten = 1, { koploos = false } = {}) {
+  const hw = koploos ? koplozeWereld() : mkWorld(), gs = [];
+  N.startHost(hw, INFO, { seed: 5, max: 6, ...(koploos ? { koploos: true } : {}) });
+  for (let i = 0; i < gasten; i++) {
+    const link = createLink({ latency: 0.03, jitter: 0.01, seed: 2 + i });
+    N.addGuest(hw, link.a);
+    const gw = mkWorld({ player: { x: 0, y: 0, angle: 0, character: 'anita', vx: 0, vy: 0 }, companion: { x: 1, y: 1, angle: 0, character: 'tammo' } });
+    N.startClient(gw, link.b, INFO, {});
+    gs.push({ gw, link });
+  }
+  const step = (secs, f) => { for (let k = 0; k < 60 * secs; k++) { if (f) f(k); N.tickCoopNet(hw, 1 / 60); for (const g of gs) { if (g.gw.coopNet) N.tickCoopNet(g.gw, 1 / 60); g.link.advance(1 / 60); g.gw.time += 1 / 60; } hw.time += 1 / 60; } };
+  return { hw, gs, step };
+}
+
+
+const slotVan = (s, i) => s.gs[i].gw.coopNet.session.slot;
+const roster = (s) => s.hw.coopNet.hub.roster.spelers.map((p) => p.slot).sort();
+const stap = (s, secs = 1) => s.step(secs);
+const verboden = (s) => s.hw.coopNet.hub.cfg.verboden;
+
+t('twee spelers: de host stelt voor en de ander beslist niet mee: de gast wordt direct verwijderd, met een duidelijke melding en zonder verlies', () => {
+  const s = sessie(1); stap(s, 1);
+  const g = s.gs[0].gw; g.money = 777;
+  assert.equal(N.kickVoorstel(s.hw, 1), true);
+  stap(s, 2);
+  assert.ok(!g.coopNet || g.coopNet.status === 'verbroken' || !g.coopNet.joined, 'de gast zit niet meer in de sessie');
+  assert.ok(tekstIn(g, /andere spelers hebben gestemd/), 'de gast hoort wat er gebeurde: ' + g.messages.join(' | '));
+  assert.equal(g.money, 777, 'hij verliest niets');
+  assert.equal(verboden(s).size, 1, 'zijn token staat tijdelijk op de verbodenlijst');
+});
+t('een gast kan de speler die de sessie draait niet wegstemmen, en niemand zichzelf', () => {
+  const s = sessie(2); stap(s, 1);
+  assert.equal(N.kickVoorstel(s.gs[0].gw, 0), true, 'het verzoek gaat weg');
+  stap(s, 1);
+  assert.ok(tekstIn(s.gs[0].gw, /de sessie draait/), 'afgewezen met uitleg: ' + s.gs[0].gw.messages.join(' | '));
+  assert.equal(s.hw.coopNet.kick, undefined, 'geen stemming'); assert.deepEqual(roster(s), [0, 1, 2]);
+  assert.equal(N.kickVoorstel(s.hw, 0), false, 'jezelf niet');
+});
+t('drie spelers, de host stelt voor: de derde moet instemmen; een nee houdt iedereen in de sessie, het doel krijgt geen stemvraag', () => {
+  const s = sessie(2); stap(s, 1);
+  N.kickVoorstel(s.hw, 2); stap(s, 0.5);
+  assert.ok(s.hw.coopNet.kick, 'de stemming loopt');
+  assert.ok(s.gs[0].gw.coopStem && s.gs[0].gw.coopStem.soort === 'kick', 'gast 1 stemt');
+  assert.ok(!s.gs[1].gw.coopStem, 'het doel stemt niet mee en krijgt geen vraag');
+  assert.equal(N.gastStem(s.gs[0].gw, false), true); stap(s, 1);
+  assert.ok(!s.hw.coopNet.kick); assert.deepEqual(roster(s), [0, 1, 2], 'niemand verwijderd');
+  assert.ok(tekstIn(s.hw, /Alles blijft zoals het was/));
+});
+t('drie spelers, een gast stelt voor en de host stemt ja: twee van twee, het doel gaat eruit', () => {
+  const s = sessie(2); stap(s, 1);
+  N.kickVoorstel(s.gs[0].gw, slotVan(s, 1)); stap(s, 0.5);
+  const st = s.hw.coopNet.kick.st;
+  assert.equal(st.keuze[1], 'ja', 'de voorsteller telt als ja'); assert.equal(st.keuze[0], 'wacht', 'de host stemt mee, hij beslist niet alleen');
+  assert.ok(!s.gs[0].gw.coopStem, 'de voorsteller krijgt geen vraag');
+  assert.equal(N.hostStem(s.hw, true), true); stap(s, 1.5);
+  assert.deepEqual(roster(s), [0, 1]); assert.ok(tekstIn(s.gs[1].gw, /andere spelers hebben gestemd/));
+  assert.ok(tekstIn(s.gs[0].gw, /uit de sessie gezet/), 'de voorsteller hoort de uitslag');
+});
+t('vier spelers: twee van de drie is genoeg en een nee van een derde houdt hem niet tegen', () => {
+  const s = sessie(3); stap(s, 1);
+  N.kickVoorstel(s.hw, 3); stap(s, 0.5);
+  N.gastStem(s.gs[0].gw, false); stap(s, 0.2);
+  assert.ok(s.hw.coopNet.kick, 'een nee is nog geen einde');
+  N.gastStem(s.gs[1].gw, true); stap(s, 1.5);
+  assert.deepEqual(roster(s), [0, 1, 2], 'de host en gast 2 stemden ja, gast 1 nee: twee van drie');
+});
+t('een stemmer valt weg tijdens de stemming: hij telt niet meer mee', () => {
+  const s = sessie(3); stap(s, 1);
+  N.kickVoorstel(s.hw, 3); stap(s, 0.5);
+  N.stopCoopNet(s.gs[1].gw); stap(s, 1.5);
+  assert.ok(s.hw.coopNet.kick, 'de stemming loopt nog: gast 1 beslist met de host');
+  N.gastStem(s.gs[0].gw, true); stap(s, 1.5);
+  assert.ok(!roster(s).includes(3), 'het doel is verwijderd');
+});
+t('het doel valt weg tijdens de stemming: het voorstel vervalt en niemand anders gaat eruit', () => {
+  const s = sessie(3); stap(s, 1);
+  N.kickVoorstel(s.hw, 3); stap(s, 0.5);
+  N.stopCoopNet(s.gs[2].gw); stap(s, 1.5);
+  assert.ok(!s.hw.coopNet.kick); assert.deepEqual(roster(s).filter((x) => x !== 3), [0, 1, 2]);
+  assert.ok(tekstIn(s.hw, /stemming is vervallen/));
+  assert.ok(!s.gs[0].gw.coopStem, 'de stemvraag is weg bij de stemmers');
+});
+t('geen antwoord is nee: na tien seconden blijft het doel', () => {
+  const s = sessie(2); stap(s, 1);
+  N.kickVoorstel(s.hw, 2); stap(s, K.KICK_SEC + 1);
+  assert.ok(!s.hw.coopNet.kick); assert.deepEqual(roster(s), [0, 1, 2]);
+  assert.ok(tekstIn(s.hw, /te weinig antwoord/));
+});
+t('dubbel voorstel: tijdens een lopende stemming komt er geen tweede, en de cooldown houdt een nieuw voorstel tegen tot er drie minuten voorbij zijn', () => {
+  const s = sessie(3); stap(s, 1);
+  N.kickVoorstel(s.hw, 3); stap(s, 0.3);
+  const eerste = s.hw.coopNet.kick.st.id;
+  N.kickVoorstel(s.gs[0].gw, 2); stap(s, 0.5);
+  assert.equal(s.hw.coopNet.kick.st.id, eerste, 'een tweede voorstel start niets'); assert.ok(tekstIn(s.gs[0].gw, /loopt al een stemming/), s.gs[0].gw.messages.join('|'));
+  stap(s, K.KICK_SEC + 1); // de eerste vervalt als nee
+  assert.ok(!s.hw.coopNet.kick);
+  N.kickVoorstel(s.hw, 3); stap(s, 0.3);
+  assert.equal(s.hw.coopNet.kick, null, 'de host zit in zijn cooldown'); assert.ok(tekstIn(s.hw, /Je deed net een voorstel/));
+  s.hw.coopNet.kickStaat.laatste.h0 -= K.KICK_COOLDOWN_MS + 1000; // drie minuten later
+  N.kickVoorstel(s.hw, 3); stap(s, 0.3);
+  assert.ok(s.hw.coopNet.kick, 'weer een voorstel mogelijk');
+});
+t('de cooldown geldt ook voor een gast en telt per voorsteller, niet voor iedereen samen', () => {
+  const s = sessie(3); stap(s, 1);
+  N.kickVoorstel(s.gs[0].gw, 3); stap(s, 0.5); N.hostStem(s.hw, false); N.gastStem(s.gs[1].gw, false); stap(s, 1);
+  assert.ok(!s.hw.coopNet.kick);
+  N.kickVoorstel(s.gs[0].gw, 2); stap(s, 0.5);
+  assert.ok(!s.hw.coopNet.kick); assert.ok(tekstIn(s.gs[0].gw, /Je deed net een voorstel/), s.gs[0].gw.messages.join('|'));
+  N.kickVoorstel(s.gs[1].gw, 3); stap(s, 0.5);
+  assert.ok(s.hw.coopNet.kick, 'gast 2 mag wel');
+});
+t('hostwissel of stoppen tijdens een stemming: de stemming verdwijnt met de oude hub en een late stem doet niets', () => {
+  const s = sessie(3); stap(s, 1);
+  N.kickVoorstel(s.hw, 3); stap(s, 0.3);
+  const id = s.hw.coopNet.kick.st.id;
+  N.stopCoopNet(s.hw);
+  assert.equal(s.hw.coopNet, null, 'de oude host stopt');
+  // een nieuwe host begint zonder stemming: een antwoord op het oude id doet niets
+  const nw = mkWorld(); N.startHost(nw, INFO, { seed: 5, max: 6 });
+  assert.equal(nw.coopNet.kick, undefined);
+  assert.equal(N.hostStem(nw, true), false);
+});
+t('een koploze (dedicated) host: gasten kiezen zelf, er is geen speler op plek 0 om te stemmen of te beslissen', () => {
+  const s = sessie(3, { koploos: true }); stap(s, 1);
+  assert.deepEqual(roster(s).filter((x) => x >= 1), [1, 2, 3]);
+  N.kickVoorstel(s.gs[0].gw, 3); stap(s, 0.5);
+  const st = s.hw.coopNet.kick.st;
+  assert.ok(!(0 in st.keuze), 'geen stem van een speler die er niet is'); assert.equal(st.keuze[1], 'ja'); assert.equal(st.keuze[2], 'wacht');
+  assert.ok(!s.gs[2].gw.coopStem, 'het doel stemt niet mee');
+  N.gastStem(s.gs[1].gw, true); stap(s, 1.5);
+  assert.deepEqual(roster(s).filter((x) => x >= 1), [1, 2], 'twee van twee overigen: het doel is weg');
+});
+t('een koploze host met twee gasten: de voorsteller beslist alleen', () => {
+  const s = sessie(2, { koploos: true }); stap(s, 1);
+  N.kickVoorstel(s.gs[0].gw, 2); stap(s, 2);
+  assert.deepEqual(roster(s).filter((x) => x >= 1), [1]);
+});
+t('de beheerder van een server houdt kick en verbied buiten het spel om; verbied blijft de hele sessie, een stemming tien minuten', () => {
+  const s = sessie(2, { koploos: true }); stap(s, 1);
+  const tok = (i) => s.gs[i].gw.coopNet.session.guest ? null : null; void tok;
+  assert.equal(N.removeGuest(s.hw, 1), true); assert.equal(N.verbiedGast(s.hw, 2), true); stap(s, 2);
+  assert.deepEqual(roster(s).filter((x) => x >= 1), []);
+  assert.equal(verboden(s).size, 2);
+});
+console.log(`kickstem_test: ${n}/${n} ok`);

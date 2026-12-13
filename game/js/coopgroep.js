@@ -1,4 +1,4 @@
-// Samen spelen (#452): wat de spelers samen beslissen. Alle spelers zijn gelijkwaardig; de host is alleen wie de game host en mag alleen kicken.
+// Samen spelen (#452): wat de spelers samen beslissen. Alle spelers zijn gelijkwaardig; de host is alleen wie de game host en heeft geen enkel extra recht (ADR 0069; kicken is een stemming, multiplayerkick.js).
 // Tijd verspringen (slapen, onderduiken), cheats, pauzeren en reizen zijn dus geen hostrechten. Pure logica, geen DOM, geen netwerk, geen imports:
 // de spelmodules (safehuizen.js, home.js, cheats.js, ...) gebruiken dit zonder coopnet.js te importeren; coopnet.js haakt de stemming aan world.coopVraag.
 //
@@ -7,13 +7,15 @@
 //   spelers loopt de wereld door (main.js, coopWereldDoorloop); een filmpje dat iedereen ziet blijft pauzeren (world.uiHard).
 // - Stemming: een tijdsprong vraagt akkoord van alle andere spelers (J of N, STEM_SEC seconden, geen antwoord is nee). Wie alleen is, beslist zelf.
 
+import { kickUitslagTekst } from './multiplayerkick.js'; // pure teksten en regels van de kickstemming (#1569)
+
 export const STEM_SEC = 20; // 20 s (kwaliteitsronde 0.70): met vier spelers haalde een voorstel het in 10 s zelden
-export const STEM_SOORTEN = ['slapen', 'onderduiken', 'stoppen', 'keuze', 'moeilijkheid', 'laden', 'cheats', 'reizen'];
+export const STEM_SOORTEN = ['slapen', 'onderduiken', 'stoppen', 'keuze', 'moeilijkheid', 'laden', 'cheats', 'reizen', 'kick'];
 // Wat elke speler kan voorstellen (24-11, besluit coördinator): geen hostrecht. Een gast stuurt een `stemverzoek`, de host legt het de groep voor.
-export const VOORSTEL_SOORTEN = ['slapen', 'onderduiken', 'reizen', 'laden', 'cheats', 'stoppen'];
+export const VOORSTEL_SOORTEN = ['slapen', 'onderduiken', 'reizen', 'laden', 'cheats', 'stoppen', 'kick'];
 // Achterwaarts compatibel: een oude client kent de nieuwe soorten niet en negeert dan het hele bericht. Daarom gaat een nieuwe soort over de draad
 // als een oude soort (de tekst staat er toch bij) met het echte woord in `wat`; een nieuwe client leest `wat`. Het protocol en CODEC_VERSION blijven gelijk.
-export const OUDE_SOORT = { laden: 'stoppen', cheats: 'moeilijkheid', reizen: 'slapen' };
+export const OUDE_SOORT = { laden: 'stoppen', cheats: 'moeilijkheid', reizen: 'slapen', kick: 'slapen' }; // kick (#1569): een oude client toont de tekst met J/N en antwoordt gewoon; de soort kent hij niet
 
 // ---- wie speelt er mee
 // Host: minstens een verbonden gast. Gast: altijd (hij zit in iemands sessie). Zonder sessie: nee.
@@ -93,6 +95,7 @@ export const STEM_TEKST = {
   laden: (naam) => `${naam} wil een ander spel laden. De sessie stopt dan voor iedereen.`,
   cheats: (naam) => `${naam} wil cheats aanzetten voor deze sessie. Iedereen moet ja zeggen.`,
   reizen: (naam) => `${naam} wil reizen. De tijd springt dan voor iedereen vooruit.`,
+  kick: (naam) => `Stem om ${naam} uit de sessie te verwijderen.`,
 };
 export const stemVraagTekst = (tekst) => `${tekst} Akkoord? J = ja, N = nee (geen antwoord is nee).`;
 export const STEM_HOST = {
@@ -105,6 +108,7 @@ export const STEM_HOST = {
   geenReactie: 'Niemand reageerde op je voorstel. Misschien draait de ander een oudere versie van het spel.',
 };
 export const stemUitslagTekst = (ok, reden = '', soort = '') => {
+  if (soort === 'kick') return kickUitslagTekst(ok, reden, 'De speler');
   if (soort === 'stoppen') return ok ? 'Iedereen is akkoord: het spel stopt.' : (reden === 'geen antwoord' ? 'Niet iedereen antwoordde; het spel gaat door.' : 'Niet iedereen is akkoord; het spel gaat door.');
   if (soort === 'laden') return ok ? 'Iedereen is akkoord: de sessie stopt zodat er een ander spel geladen kan worden.' : 'Niet iedereen is akkoord; er wordt niets geladen.';
   if (soort === 'cheats') return ok ? 'Iedereen is akkoord: cheats staan aan voor deze sessie.' : 'Niet iedereen is akkoord; cheats blijven uit.';
@@ -169,11 +173,13 @@ export function stemKeuzeVerval(st, slot) {
 
 
 // ---- een voorstel van een gast: elke speler kan een gezamenlijke keuze voorstellen (geen hostrecht)
-export const stemVerzoekEvent = (soort, p = {}) => ({ k: 'stemverzoek', soort, ...(Number.isFinite(p.uur) ? { uur: p.uur } : {}), ...(Number.isFinite(p.uren) ? { uren: p.uren } : {}) });
+export const stemVerzoekEvent = (soort, p = {}) => ({ k: 'stemverzoek', soort, ...(Number.isFinite(p.uur) ? { uur: p.uur } : {}), ...(Number.isFinite(p.uren) ? { uren: p.uren } : {}), ...(Number.isInteger(p.doel) ? { doel: p.doel } : {}) });
 export function leesStemVerzoek(b) {
   if (!b || b.k !== 'stemverzoek' || !VOORSTEL_SOORTEN.includes(b.soort)) return null;
   const uur = Number.isFinite(b.uur) ? ((b.uur % 24) + 24) % 24 : null, uren = Number.isFinite(b.uren) ? Math.min(24, Math.max(0, b.uren)) : null;
-  return { soort: b.soort, uur, uren };
+  const doel = Number.isInteger(b.doel) && b.doel >= 0 && b.doel < 64 ? b.doel : null;
+  if (b.soort === 'kick' && doel == null) return null;
+  return { soort: b.soort, uur, uren, doel };
 }
 
 // ---- het bericht naar de gasten en hun antwoord (gecontroleerd bij ontvangst)
@@ -191,8 +197,8 @@ export function leesStemEvent(b) {
 }
 export const stemAntwoordEvent = (id, ja, keuze = null, afwezig = false) => ({ k: 'stemantwoord', id, ja: !!ja, ...(afwezig ? { afwezig: true } : {}), ...(Number.isInteger(keuze) && keuze >= 0 ? { keuze } : {}) });
 export function leesStemAntwoord(b) { return b && b.k === 'stemantwoord' && Number.isInteger(b.id) ? { id: b.id, ja: !!b.ja, afwezig: b.afwezig === true, ...(Number.isInteger(b.keuze) && b.keuze >= 0 ? { keuze: b.keuze } : {}) } : null; }
-export const stemUitslagEvent = (id, ok, reden = '', keuze = null) => ({ k: 'stemuitslag', id, ok: !!ok, reden: reden === 'geen antwoord' ? 'geen antwoord' : '', ...(Number.isInteger(keuze) && keuze >= 0 ? { keuze } : {}) });
-export function leesStemUitslag(b) { return b && b.k === 'stemuitslag' && Number.isInteger(b.id) ? { id: b.id, ok: !!b.ok, reden: b.reden === 'geen antwoord' ? 'geen antwoord' : '', ...(Number.isInteger(b.keuze) && b.keuze >= 0 ? { keuze: b.keuze } : {}) } : null; }
+export const stemUitslagEvent = (id, ok, reden = '', keuze = null) => ({ k: 'stemuitslag', id, ok: !!ok, reden: reden === 'geen antwoord' || reden === 'vervallen' ? reden : '', ...(Number.isInteger(keuze) && keuze >= 0 ? { keuze } : {}) });
+export function leesStemUitslag(b) { return b && b.k === 'stemuitslag' && Number.isInteger(b.id) ? { id: b.id, ok: !!b.ok, reden: b.reden === 'geen antwoord' || b.reden === 'vervallen' ? b.reden : '', ...(Number.isInteger(b.keuze) && b.keuze >= 0 ? { keuze: b.keuze } : {}) } : null; }
 
 // De naam van wie het vraagt: de speler op plek 0 in de lijst (coopplayers.js lijst), anders 'Een speler'.
 export function eigenNaam(world) {

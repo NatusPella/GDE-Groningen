@@ -132,11 +132,9 @@ punt('de politie jaagt op een gast met een eigen gezocht-niveau', () => {
 });
 
 punt('kicken: de knop per speler, en wat de gast te lezen krijgt', () => {
-  assert.equal(P.kanEruitZetten('host', { slot: 2, naam: 'Nikky' }), true);
-  assert.equal(P.kanEruitZetten('host', { slot: 2, naam: 'Ik', jij: true }), false, 'jezelf niet');
-  assert.equal(P.kanEruitZetten('client', { slot: 2 }), false, 'alleen wie het spel opende');
-  assert.equal(P.eruitKnopTekst(false), 'Eruit zetten');
-  assert.equal(P.eruitKnopTekst(true), 'Zeker weten?');
+  assert.equal(P.kanKickVoorstellen({ slot: 2, naam: 'Nikky' }), true, 'elke speler kan een stemming voorstellen (ADR 0069)');
+  assert.equal(P.kanKickVoorstellen({ slot: 2, naam: 'Ik', jij: true }), false, 'jezelf niet');
+  assert.equal(P.kanKickVoorstellen({ slot: 0, naam: 'Host' }), false, 'wie de sessie draait niet');
   const m = P.wegMelding('gekickt', 'Tammo', 'ABCDE-FGHJK');
   assert.match(m, /uit het spel gezet/);
   // de host rouleert de kamer meteen bij het kicken, dus de oude code is al ongeldig: geen belofte meer
@@ -160,7 +158,7 @@ punt('spel starten, de limietknop 4/8/12/16 en de openbare sessielijst', () => {
 punt('Spelers is een tabblad onder Samen spelen', () => {
   const ui = lees('../game/js/coopspelersui.js') + lees('../game/js/samenspelers.js');
   assert.match(ui, /tabblad Spelers/, 'de lijst hoort bij het tabblad Spelers');
-  assert.match(ui, /data-eruit=/, 'met de knop per speler');
+  assert.match(ui, /data-kick=/, 'met de stemknop per speler (ADR 0069)');
   assert.match(P.rijTekst({ naam: 'Nikky', doet: 'loopt mee', verbindingTekst: 'goed', jij: true }), /Nikky \(jij\)/);
 });
 

@@ -8,6 +8,7 @@ import { verbindingNiveau } from './samensignaal.js';
 import { pvpInSpel, isPassief } from './cooppvp.js';
 import { groepen as groepenLijst } from './coopmissie.js';
 import { richtingVan } from './playerstatus.js';
+import { KICK_TEKST } from './multiplayerkick.js'; // wat de verwijderde speler ziet (#1569)
 
 export const VORM_TEKEN = { driehoek: '▲', ruit: '◆', vierkant: '■', cirkel: '●', vijfhoek: '⬟', ster: '★', plus: '✚', kruis: '✖', maan: '☾', hart: '♥', bliksem: 'ϟ', druppel: '◖', blok: '▮', golf: '≈', schild: '⬢', bloem: '✿', zeshoek: '⬣' };
 export const VERBINDING_TEKST = { ok: 'goed', lag: 'hapert', lost: 'weg' };
@@ -85,14 +86,12 @@ export function rijTekst(r) {
   return [naam, r.doet, r.groep, r.verbindingTekst + (r.ms != null ? ` ${r.ms} ms` : ''), r.afstandTekst, r.pvpInSpel ? (r.passief ? 'passief' : 'actief') : ''].filter(Boolean).join(' · ');
 }
 
-// Eruit zetten (#434): alleen wie het spel opende, en nooit zichzelf of plek 0. Daarna speelt iedereen gewoon door:
-// een plek heeft geen verhaalrol die terug moet (#455).
-export const kanEruitZetten = (rol, r) => rol === 'host' && !!r && !r.jij && r.slot !== 0;
+// Verwijderen (#434, ADR 0069, #1569): geen hostrecht meer maar een stemming van de anderen. Elke speler kan een voorstel doen voor een ander, nooit voor
+// zichzelf; wie de sessie draait (plek 0) kun je niet wegstemmen. Het voorstel zelf wordt op de host gecontroleerd (multiplayerkick.js kickMag).
+export const kanKickVoorstellen = (r) => !!r && !r.jij && r.slot !== 0;
 // Het spel overdragen (#439): de knop bij een speler (coophostwisselnet.js doet de overdracht, coophostwissel.js is de pure basis).
-export const kanOverdragen = (rol, r) => kanEruitZetten(rol, r);
+export const kanOverdragen = (rol, r) => rol === 'host' && !!r && !r.jij && r.slot !== 0; // overdragen is een uitvoering van het hosten, geen recht (ADR 0069)
 export const overdragenKnopTekst = 'Spel overdragen';
-export const eruitKnopTekst = (bevestig) => (bevestig ? 'Zeker weten?' : 'Eruit zetten');
-export const eruitGezetTekst = (r) => `${r.naam} is uit het spel gezet. De anderen spelen door.`;
 // #971: de grijze knop rechtsonder heette alleen "Spelers" en niemand wist wat hij deed.
 // Een duidelijke naam plus uitleg; de teller staat erbij zodat je ziet dat het een lijst is.
 export const SPELERS_KNOP = { label: 'Spelerslijst', title: 'Bekijk wie er meespeelt (of houd Tab ingedrukt)' };
@@ -100,11 +99,8 @@ export function spelersKnopTekst(aantal = 0) {
   const n = Number.isFinite(aantal) ? Math.max(0, Math.round(aantal)) : 0;
   return n > 1 ? `${SPELERS_KNOP.label} · ${n}` : SPELERS_KNOP.label;
 }
-// wat de weggestuurde gast ziet; 'spel gestopt' is stoppen voor iedereen
-// Geen kamercode meer in de melding (#QoL): de host laat bij het eruit zetten meteen een nieuwe kamer
-// rouleren (coopnet.js removeGuest), dus de code die de gast hier kreeg was al ongeldig en hij wachtte
-// 30 s op een verbinding die nooit kwam. Alleen een koppelcode van de IP-route komt hier nooit in beeld:
-// die bevat een adres.
+// wat de weggestuurde gast ziet; 'spel gestopt' is stoppen voor iedereen, 'stemming' is verwijderd door de andere spelers (#1569)
 export const wegMelding = (reden, opener) => (reden === 'spel gestopt'
   ? `${opener} heeft het spel gestopt. Je speelt weer in je eigen spel.`
-  : `${opener} heeft je uit het spel gezet. Je speelt weer in je eigen spel, waar je gebleven was. Vraag ${opener} om de nieuwe kamercode als je weer mee wilt doen.`);
+  : reden === 'stemming' ? KICK_TEKST.weg
+  : `${opener} heeft je uit het spel gezet. Je speelt weer in je eigen spel, waar je gebleven was. Vraag ${opener} om de nieuwe kamercode als je weer mee wilt doen.`); // een beheerder van een server (#450) zet nog zo iemand eruit
