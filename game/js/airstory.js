@@ -95,7 +95,7 @@ export const MOMENTEN = {
   ],
   6: [
     ['Gerlof Hamminga', 'Luchtbaas van het Noorden. De heli, het vliegtuig en een ballon zonder stuur. Dat is een mooie dag.'],
-    ['Dokter Dijkstra', 'Het stond niet in het rooster, maar het is gelukt.'],
+    ['Dokter Dijkstra', 'Het stond niet in het rooster. Het is gelukt.'],
     ['Roelfien', 'Mijn graan heeft er geen last van gehad.'],
     ['Tammo', 'Dan nu het moeilijkste: zacht landen.'],
   ],

@@ -191,7 +191,7 @@ const SPECIAL_BASE = [
   { id: 'trekkertrek', name: 'Trekkertrek in het Westerkwartier', from: day(9, 26), to: day(9, 26), rank: 6, icon: 'trekker', open: false,
     card: ['Trekkertrek in het Westerkwartier', 'De finale op het sportveld bij Niekerk. Wie het verst trekt, wint.'] },
   { id: 'zuidhornkermis', name: 'Kermis in Zuidhorn', from: day(9, 26), to: day(9, 27), rank: 6, icon: 'rad', open: false,
-    card: ['Kermis in Zuidhorn', 'Het is geen Uithuizen, maar het draait. Zondag is er een rally.'] },
+    card: ['Kermis in Zuidhorn', 'Het is Uithuizen niet, en het draait. Zondag is er een rally.'] },
   { id: 'nienoord', name: 'Open dag in Nienoord', from: day(9, 27), to: day(9, 27), rank: 5, icon: 'bloem', open: false,
     card: ['Open dag in park Nienoord', 'Het Rijtuigenhuis is open. De koetsen staan klaar, de paarden ook.'] },
   { id: 'oogstfeest', name: 'Oogstfeest in Beerta', from: day(9, 28), to: day(9, 30), rank: 6, icon: 'aar', open: false,
