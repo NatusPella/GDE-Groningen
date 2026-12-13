@@ -167,6 +167,7 @@ const BASE_DEFAULTS = {
   showSubtitles: true,
   // [sirene], [claxon]...: korte tekst bij belangrijke geluiden (soundcaptions.js)
   soundCaptions: false,
+  monoGeluid: false, // beide kanalen samengevoegd (monoaudio.js); lokaal per speler
   // schermnarratie (#802): statuswijzigingen (doel, gezondheid, politie, plaats) in een aria-live-regio
   screenNarration: false,
   // ondertitels op wit-op-zwart met een zwaardere letter ('normaal' | 'hoog'), kaart- en meldingstekst ('normaal' | 'groot' | 'extragroot') en geen schermflitsen (a11y.js)

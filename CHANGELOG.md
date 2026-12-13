@@ -182,6 +182,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Leestijd (toegankelijkheid): de instelling Leestijd (Ruim, Geen timer) geldt nu ook voor ondertitels van verhaalregels zonder stem in het vrije verhaal; ze blijven niet meer even kort in beeld als bij Normaal. Lokaal bij elke speler. Nog niet in beeld bekeken.
 - Kleurenstanden (toegankelijkheid): de landingsregel in de helikopter (groen, geel, oranje, rood) volgt nu de gekozen kleurenstand voor kleurenblindheid in plaats van vaste kleuren; de tekst blijft de betekenis dragen. Lokaal bij elke speler. Nog niet in beeld bekeken.
 - Menu (toegankelijkheid): Contrast ondertitels staat nu bij de andere ondertitelopties onder Geluid & ondertitels, naast het voorbeeld, in plaats van op een ander tabblad. Lokaal bij elke speler. Nog niet in beeld bekeken.
+- Geluid (toegankelijkheid): nieuwe schakelaar Mono-geluid onder Geluid & ondertitels voegt links en rechts samen, voor wie aan één oor hoort of één luidspreker heeft. Standaard uit; lokaal bij elke speler, niets over het net. Nog niet beluisterd.
 ## [0.71.0] - 2026-12-13
 
 - Over deze versie: de beeld- en verhaalronde na 0.70. Scènes zijn rustiger in beeld en dichter bij de speler, voertuigen en mensen zien er beter uit, een vak opent pas op het moment dat het verhaal het inleidt, de stad hapert minder, en flats, deuren en interieurs hebben een eerste echte vorm. Per onderdeel staat erbij wat het voor Samen spelen betekent.

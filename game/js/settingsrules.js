@@ -7,7 +7,7 @@
 // the audit (scripts/instellingen_audit_test.mjs) keeps this list and the rows in pausemenu.js equal, so there is no hidden and no double option.
 export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'brightness', 'worldColor', 'quality'],
-  sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'soundCaptions'],
+  sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'soundCaptions', 'monoGeluid'],
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'startBinnen', 'webTelling', 'updateControle', 'haperlog'],
   besturing: ['mouseSensitivity', 'invertY', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'steerSensitivity'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
@@ -105,6 +105,7 @@ export const SYNONYMS = {
   subtitleContrast: 'ondertitel contrast leesbaar wit zwart',
   reduceMotion: 'beweging bewegingsziekte misselijk duizelig draaien animatie',
   screenShake: 'schudden trillen camera schok beving',
+  monoGeluid: 'mono gehoor oor links rechts doof slechthorend balans luidspreker',
   reduceFlash: 'flits flitsen epilepsie licht knipper fotosensitief',
   rustigDrukwerk: 'rustig drukwerk schuin raster contrast',
   masterVolume: 'volume harder zachter geluid',
