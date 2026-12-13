@@ -6,7 +6,7 @@
 // The keys per tab of Instellingen. A key that has no tab here has no row in Instellingen (NO_ROW) or has its own screen (OWN_SCREEN);
 // the audit (scripts/instellingen_audit_test.mjs) keeps this list and the rows in pausemenu.js equal, so there is no hidden and no double option.
 export const TAB_KEYS = {
-  video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'brightness', 'worldColor', 'quality'],
+  video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'soundCaptions'],
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'startBinnen', 'webTelling', 'updateControle', 'haperlog'],
   besturing: ['mouseSensitivity', 'invertY', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'steerSensitivity'],
@@ -125,6 +125,7 @@ export const SYNONYMS = {
   zuinig: 'batterij warm zuinig stroom 30 fps',
   haperlog: 'haperen hapering hang vastlopen vastlegging log lag',
   drawDistance: 'zichtafstand ver kijken mist',
+  worldDensity: 'drukte verkeer voetgangers mensen auto rustig druk',
   brightness: 'helderheid licht donker',
 };
 export const synonymsFor = (key) => SYNONYMS[key] || '';

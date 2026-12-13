@@ -7,29 +7,32 @@ import { KEYS } from './storagekeys.js';
 import { FLAGS } from './devflags.js';
 import { frameWorkMs } from './framecap.js';
 import { escapeHtml } from './htmlescape.js';
+import { LEVEL_SETTINGS, LADDER_ORDER, LEVEL_LABELS, DENSITY_LABELS, DEVICE_PROFILES, deviceProfileFor, profileOf } from './qualityladder.js';
 
+// 13-12: de standen staan in qualityladder.js (met hun budget en de apparaatprofielen); dit is dezelfde tabel onder de oude naam.
+//   laag: schaduwen uit, 150 m, 75% resolutie, rustige straat      middel: schaduwen aan, 350 m, normale drukte
 export const GFX_PRESETS = {
-  laag: { quality: 'laag', shadows: false, drawDistance: 'kort', resolution: 0.75, autoResolution: true },
-  middel: { quality: 'middel', shadows: true, drawDistance: 'normaal', resolution: 1, autoResolution: true },
+  laag: { ...LEVEL_SETTINGS.laag },
+  middel: { ...LEVEL_SETTINGS.middel },
   // Hoog (sleutel 'vlot'): Ultra's look with a view of 350 m ('normaal') instead of 900 m (far LOD, soft haze from 40% of the view), so
   // clearly lighter than Ultra. Until 23-11 this was 'kort' (150 m, a haze wall at 63 to 153 m); 'ver' (600 m) was as heavy as Ultra.
-  vlot: { quality: 'hoog', shadows: true, drawDistance: 'normaal', resolution: 1, autoResolution: true },
-  hoog: { quality: 'hoog', shadows: true, drawDistance: 'heelver', resolution: 1, autoResolution: true },
+  vlot: { ...LEVEL_SETTINGS.vlot },
+  hoog: { ...LEVEL_SETTINGS.hoog },
 };
-export const PRESET_ORDER = ['laag', 'middel', 'vlot', 'hoog'];
+export const PRESET_ORDER = [...LADDER_ORDER];
 // #893: één heldere reeks van licht naar zwaar. De sleutels blijven zoals ze zijn (bestaande
 // instellingen, de benchmark en ?preset= verwijzen ernaar), maar de namen die de speler ziet
 // lopen op: Laag, Midden, Hoog, Ultra. 'vlot' is de soepele stand met de look van de zwaarste
 // stand en een ruime (maar kortere) zichtafstand; daarom heet die Hoog, en de zwaarste heet Ultra.
 // "Gemiddeld" en "Vlot" klonken als twee losse maten naast Laag en Hoog, terwijl het er vier
 // op één lijn zijn.
-const LABELS = { laag: 'Laag', middel: 'Midden', vlot: 'Hoog', hoog: 'Ultra' };
+const LABELS = LEVEL_LABELS;
 export const presetLabel = (name) => LABELS[name] || name;
 // Eén regel per stand, voor de segmented control in Instellingen > Beeld: wat je kiest, niet
 // alleen hoe het heet.
 export const PRESET_HINTS = {
-  laag: 'Lichtste stand: minder detail, korte zichtafstand, schaduwen uit',
-  middel: 'Middenweg: schaduwen aan, normale zichtafstand, 1,5x resolutie',
+  laag: 'Lichtste stand: minder detail, korte zichtafstand, schaduwen uit, een rustige straat',
+  middel: 'Middenweg: schaduwen aan, normale zichtafstand, iets minder verkeer en voetgangers',
   vlot: 'De look van Ultra met een normale zichtafstand en zachte mist: duidelijk lichter dan Ultra',
   hoog: 'Alles op zijn mooist: verste zichtafstand en de grootste schaduwkaart',
 };
@@ -38,7 +41,7 @@ export const PRESET_HINTS = {
 export function describePreset(name) {
   const p = GFX_PRESETS[name];
   const res = `resolutie ${Math.round(p.resolution * 100)}%${p.autoResolution ? ', automatisch' : ''}`;
-  return [p.shadows ? 'schaduwen aan' : 'schaduwen uit', res, `zichtafstand ${DRAW_DISTANCE_LABELS[p.drawDistance]}`].join(' · ');
+  return [p.shadows ? 'schaduwen aan' : 'schaduwen uit', res, `zichtafstand ${DRAW_DISTANCE_LABELS[p.drawDistance]}`, `straat ${DENSITY_LABELS[p.worldDensity].toLowerCase()}`].join(' · ');
 }
 
 const SETTING_WORDS = {
@@ -47,6 +50,7 @@ const SETTING_WORDS = {
   resolution: (v) => `resolutie ${Math.round(v * 100)}%`,
   autoResolution: (v) => (v ? 'automatische resolutie aan' : 'automatische resolutie uit'),
   drawDistance: (v) => `zichtafstand ${DRAW_DISTANCE_LABELS[v] || v}`,
+  worldDensity: (v) => `straat ${(DENSITY_LABELS[v] || v).toLowerCase()}`,
 };
 // what applying a preset changes compared with the current settings
 export function describeChanges(name, st = getSettings()) {
@@ -58,6 +62,27 @@ export const GEAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1
 
 export function applyPreset(name) {
   for (const [k, v] of Object.entries(GFX_PRESETS[name])) setSetting(k, v);
+}
+
+// --- device profiles (qualityladder.js) ------------------------------------
+// A level tuned for one kind of machine (Steam Deck, an integrated GPU). Not a step of the slider: the first start applies one when
+// it recognises the machine, and Instellingen names it while the settings still match. Per device, like every graphics setting.
+export function applyDeviceProfile(name) {
+  const p = DEVICE_PROFILES[name];
+  if (!p) return false;
+  for (const [k, v] of Object.entries(p.settings)) setSetting(k, v);
+  return true;
+}
+export const currentDeviceProfile = (st = getSettings()) => profileOf(st);
+export const deviceProfileLabel = (name) => (DEVICE_PROFILES[name] ? DEVICE_PROFILES[name].label : '');
+// Pure: what the first start applies after its measurement picked `pick`. The measurement stays the judge (a profile was never
+// measured on every machine of its kind): a profile only replaces a pick that is at least as heavy as the level the profile is
+// built on, so it never makes a machine work harder than the measurement allowed. Today that is the Steam Deck (Midden or
+// better -> the Deck profile: Midden at 85% resolution); the profile for an integrated GPU is a choice in Geavanceerd.
+export function refineFirstRunPick(pick, { deck = false, gpu = null } = {}) {
+  const name = deviceProfileFor({ deck, gpuWhy: gpu ? classifyGpu(gpu).why : '' });
+  if (name !== 'steamdeck' || !GFX_PRESETS[pick]) return pick;
+  return PRESET_ORDER.indexOf(pick) >= PRESET_ORDER.indexOf(DEVICE_PROFILES[name].base) ? name : pick;
 }
 
 // the preset the settings match exactly, else null (the player tuned them)
@@ -88,11 +113,11 @@ export const firstRunMeasureDue = ({ hasSave = false, isDefault = true, advice =
 // Touch devices start lighter than a desktop: the same settings as a preset,
 // tuned for a small screen with a shared GPU and a battery.
 export const MOBILE_PROFILES = {
-  telefoon: { quality: 'laag', shadows: false, drawDistance: 'kort', resolution: 0.6, autoResolution: true },
+  telefoon: { quality: 'laag', shadows: false, drawDistance: 'kort', resolution: 0.6, autoResolution: true, worldDensity: 'rustig' },
   // a phone with little memory or few cores (deviceMemory <= 3 or <= 4 cores): the same, a smaller render
-  telefoonZwak: { quality: 'laag', shadows: false, drawDistance: 'kort', resolution: 0.5, autoResolution: true },
-  tablet: { quality: 'laag', shadows: false, drawDistance: 'normaal', resolution: 0.75, autoResolution: true },
-  tabletKrachtig: { quality: 'middel', shadows: true, drawDistance: 'normaal', resolution: 0.8, autoResolution: true },
+  telefoonZwak: { quality: 'laag', shadows: false, drawDistance: 'kort', resolution: 0.5, autoResolution: true, worldDensity: 'rustig' },
+  tablet: { quality: 'laag', shadows: false, drawDistance: 'normaal', resolution: 0.75, autoResolution: true, worldDensity: 'rustig' },
+  tabletKrachtig: { quality: 'middel', shadows: true, drawDistance: 'normaal', resolution: 0.8, autoResolution: true, worldDensity: 'normaal' },
 };
 
 // Pure: which profile a touch device gets from its screen (CSS px) and
@@ -417,20 +442,39 @@ const CPU_WARM_MS = 45000, CPU_SLOW_SECONDS = 3;
 // #1046: de eerste seconden na de spelstart (shaders die nog linken, texture-uploads) zijn geen maat voor de GPU: tijdens de startgrace telt een frame
 // langer dan GRACE_HITCH_MS niet mee, zodat de renderschaal en de schaduwkaart niet midden in de opening wisselen.
 const GRACE_HITCH_MS = 100;
-const dyn = { grace: 0, scale: 1, cpuLevel: 0, ms: [], cpu: [], sum: 0, slowGpu: 0, slowCpu: 0, good: 0, cool: 0, upWait: UP_WAIT_MS, upAt: 0, lastUp: -1e9, now: 0 };
+// 13-12, bewezen stappen: een lagere renderschaal kost beeld, dus hij moet zich terugbetalen. Een reeks stappen omlaag is een
+// proef: de frametijd van elke beoordeelde seconde erna (het gemiddelde zonder de traagste tiende) wordt vergeleken met die van
+// vlak voor de eerste stap. Wint het beeld PROBE_MIN_GAIN, dan is de reeks bewezen en blijft de schaal staan. Eén stap zegt nog
+// niets: met vsync blijft een beeld van 40 ms op 90% schaal (32 ms) in dezelfde emmer. Maar is de schaal PROBE_DEPTH gezakt (de
+// helft van de pixels minder) of staat hij op de bodem, en is er PROBE_SECONDS seconden later nog niets gewonnen, dan was de
+// videokaart de rem niet: de processor zit net over een vsync-grens (17 tot 21 ms werk op 60 Hz leest als 33 ms met een gat van
+// 12 tot 16 ms), of iets buiten het spel remt. De hele reeks gaat terug en de schaal blijft SCALE_LOCK_MS met rust (verdubbelt
+// tot SCALE_LOCK_MAX zolang het niet helpt); trage seconden tellen in die tijd voor cpuLevel. Een reeks die blijft hangen (geen
+// winst, ook geen volgende stap) gaat na PROBE_STALL seconden terug. Zo eindigt een processor-gebonden machine niet meer op 50%
+// resolutie zonder een beeld per seconde te winnen (scripts/qualityladder_test.mjs speelt de machines na).
+const PROBE_SECONDS = 3, PROBE_STALL = 9, PROBE_DEPTH = 0.3, PROBE_MIN_GAIN = 0.08, SCALE_LOCK_MS = 60000, SCALE_LOCK_MAX = 600000;
+const dyn = { grace: 0, scale: 1, cpuLevel: 0, ms: [], cpu: [], sum: 0, slowGpu: 0, slowCpu: 0, good: 0, cool: 0, upWait: UP_WAIT_MS, upAt: 0, lastUp: -1e9, now: 0, probe: null, scaleLockUntil: 0, scaleLockMs: SCALE_LOCK_MS, lastMeans: [] };
 export const dynamicScale = () => dyn.scale;
 export const startGrace = (ms) => { dyn.grace = Math.max(0, ms); };
 export const cpuLevel = () => dyn.cpuLevel;
 
 // back to full scale (a new run in scripts/gfx_profile_test.mjs)
 export function resetDynamic() {
-  Object.assign(dyn, { grace: 0, scale: 1, cpuLevel: 0, ms: [], cpu: [], sum: 0, slowGpu: 0, slowCpu: 0, good: 0, cool: 0, upWait: UP_WAIT_MS, upAt: 0, lastUp: -1e9, now: 0 });
+  Object.assign(dyn, { grace: 0, scale: 1, cpuLevel: 0, ms: [], cpu: [], sum: 0, slowGpu: 0, slowCpu: 0, good: 0, cool: 0, upWait: UP_WAIT_MS, upAt: 0, lastUp: -1e9, now: 0, probe: null, scaleLockUntil: 0, scaleLockMs: SCALE_LOCK_MS, lastMeans: [] });
 }
 
 function median(a) {
   a.sort((x, y) => x - y);
   return a[a.length >> 1];
 }
+// the mean without the slowest tenth (a sorted array): hitches do not move it, a shift between two vsync buckets does
+function trimmedMean(sorted) {
+  const n = Math.max(1, Math.floor(sorted.length * 0.9));
+  let s = 0;
+  for (let i = 0; i < n; i++) s += sorted[i];
+  return s / n;
+}
+export const scaleLocked = () => dyn.now < dyn.scaleLockUntil;
 
 // --- per-frame counter (development and measurement only) ----------------
 // ?dev, ?testmenu, ?benchmark or ?perf (or window.__gfxPerfAan = true in a run)
@@ -531,6 +575,7 @@ export function noteFrame(ms, cpuMs) {
   if (perfCounterOn()) notePerfFrame(ms, cpuMs);
   const st = getSettings();
   if (!st.autoResolution || FLAGS.dynvast) { // ?dynvast: beeldtools onder last (beeldregressie, hertest, wereldbugs): geen terugval
+    dyn.probe = null;
     if (dyn.scale === 1 && dyn.cpuLevel === 0) return false;
     dyn.scale = 1; dyn.cpuLevel = 0;
     return true;
@@ -547,9 +592,31 @@ export function noteFrame(ms, cpuMs) {
   dyn.ms.push(meetMs); dyn.cpu.push(cpuMs); dyn.sum += meetMs;
   if (dyn.sum < 1000) return false;
   const med = median(dyn.ms), cpu = median(dyn.cpu);
+  const mean = trimmedMean(dyn.ms); // median() sorted it
   dyn.ms = []; dyn.cpu = []; dyn.sum = 0;
   const was = dyn.scale + dyn.cpuLevel * 10;
-  const gpuBound = med - cpu > Math.max(6, med * 0.35);
+  // a chain of scale steps under test: has it paid for itself yet?
+  if (dyn.probe) {
+    const pr = dyn.probe;
+    pr.n++;
+    const deep = dyn.scale <= pr.from - PROBE_DEPTH + 1e-9 || dyn.scale <= DYN_MIN;
+    if ((pr.before - mean) / pr.before >= PROBE_MIN_GAIN) {
+      dyn.probe = null;
+      dyn.scaleLockMs = SCALE_LOCK_MS; // it helped: the next doubt starts short again
+    } else if ((deep && pr.n >= PROBE_SECONDS) || pr.n >= PROBE_STALL) {
+      dyn.probe = null;
+      dyn.scale = pr.from;
+      dyn.scaleLockUntil = dyn.now + dyn.scaleLockMs;
+      dyn.scaleLockMs = Math.min(SCALE_LOCK_MAX, dyn.scaleLockMs * 2);
+      dyn.slowGpu = dyn.slowCpu = 0; dyn.good = 0;
+      dyn.cool = COOL_MS;
+      if (typeof window !== 'undefined') window.__gfxDyn = { scale: dyn.scale, cpuLevel: dyn.cpuLevel, median: +med.toFixed(1), cpu: +cpu.toFixed(1), reverted: true };
+      return true;
+    }
+  }
+  dyn.lastMeans.push(mean); if (dyn.lastMeans.length > 2) dyn.lastMeans.shift();
+  // while the scale is locked (it did not help a moment ago) a slow second is the processor's
+  const gpuBound = med - cpu > Math.max(6, med * 0.35) && !scaleLocked();
   const hoog = st.quality === 'hoog';
   if (med > SLOW_MS) {
     dyn.good = 0;
@@ -557,8 +624,11 @@ export function noteFrame(ms, cpuMs) {
     const sev = med > SLOW_MS * 2.5 ? 2 : 1;
     if (gpuBound) { dyn.slowGpu += sev; dyn.slowCpu = 0; } else { dyn.slowCpu += sev; dyn.slowGpu = 0; }
     if (dyn.slowGpu >= (hoog ? 3 : 2) && dyn.scale > DYN_MIN) {
+      const from = dyn.scale;
       dyn.scale = Math.max(DYN_MIN, dyn.scale - 0.1);
       dyn.slowGpu = 0;
+      if (dyn.probe) dyn.probe.n = 0;
+      else dyn.probe = { from, before: dyn.lastMeans.reduce((a, b) => a + b, 0) / dyn.lastMeans.length, n: 0 };
     } else if (dyn.slowCpu >= CPU_SLOW_SECONDS && dyn.cpuLevel < CPU_LEVEL_MAX && dyn.now >= CPU_WARM_MS) {
       dyn.cpuLevel++;
       dyn.slowCpu = 0;
