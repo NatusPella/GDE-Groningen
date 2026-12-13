@@ -3578,6 +3578,25 @@ function sloepFit(B, st, L, W, hull, cabin, police) {
   cityFlag(B, -hl + 0.05, 0.5, 0);
 }
 
+// De watertaxi (#1420): een kap op vier stijlen boven de banken, een taxibord erop en een gele band langs de romp
+function watertaxiExtra(B, L, W, hull, cabin) {
+  const hl = L / 2, cw = W * 0.8, x0 = -hl + 0.5, x1 = -hl * 0.1, xm = (x0 + x1) / 2;
+  for (const x of [x0, x1]) for (const s of [1, -1]) B.box(x, 0.95, s * (cw / 2 - 0.04), 0.05, 1.2, 0.05, 0x2a2a2b);
+  B.box(xm, 1.58, 0, x1 - x0 + 0.4, 0.06, cw + 0.1, shadeHex(hull, 0.9));
+  B.box(xm, 1.7, 0, 0.5, 0.16, 0.7, 0xf6f0d6, G_LAMP);
+  B.box(xm, 1.62, 0, 0.52, 0.04, 0.72, 0x2a2a2b);
+}
+
+// De kajuitboot (#1420): een kajuit over de halve lengte met slaapraampjes, een voordek met reling en een achterdek
+function kajuitExtra(B, L, W, hull, cabin) {
+  const hl = L / 2, cw = W * 0.74;
+  B.box(-hl * 0.1, 1.45, 0, hl * 0.9, 0.08, cw + 0.08, shadeHex(cabin, 0.85));
+  for (const s of [1, -1]) for (const f of [-0.45, -0.1, 0.25]) B.box(-hl * 0.1 + hl * f, 0.95, s * (cw / 2 + 0.005), 0.4, 0.2, 0.02, GLASS, G_GLASS);
+  for (const s of [1, -1]) B.box(hl * 0.62, 0.5, s * (W / 2 - 0.2), hl * 0.6, 0.04, 0.03, 0xc9ccd0);
+  B.box(hl * 0.9, 0.5, 0, 0.03, 0.04, W - 0.4, 0xc9ccd0);
+  B.box(-hl + 0.4, 0.55, 0, 0.4, 0.5, 0.5, shadeHex(hull, 0.8));
+}
+
 // Inland barge: decks fore and aft, a coaming with hatch covers over the
 // hold, a wheelhouse with a radar mast aft, bollards and a bow winch. The
 // livery colour is the hull; `cabin` paints the wheelhouse and the hatches.
@@ -4006,6 +4025,8 @@ function buildBoatGeometry(kind, L, W, hull, trim, cabin, police, soort = '') {
       case 'sleper': sleperFit(B, st, L, W, hull, cabin || 0xe8e6e0, SHIP_K); break;
       default: sloepFit(B, st, L, W, hull, cabin, police);
     }
+    if (kind === 'sloep' && soort === 'watertaxi') watertaxiExtra(B, L, W, hull, cabin);
+    else if (kind === 'sloep' && soort === 'kajuitboot') kajuitExtra(B, L, W, hull, cabin);
     if (rich) boatFinish(B, kind, st, L, W, hull, trim, cabin, SHIP_K, police);
     if (kind === 'kano' || kind === 'kajak') {
       const x = -hl * 0.72;

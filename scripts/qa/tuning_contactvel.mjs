@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 const THREE = await import('three');
 const { buildVehicleMesh } = await import('../../game/js/models3d_vehicles.js');
+const { BOAT_KINDS } = await import('../../game/js/boattypes.js');
 const { MOTORBIKE_MODELS } = await import('../../game/js/motomodels.js');
 const { OPTIONS } = await import('../../game/js/vehiclelook.js');
 
@@ -70,7 +71,7 @@ function render(mesh, az, el, W, Hh, sc = 0) {
   return buf;
 }
 
-const opts = field === 'kinds' ? ['pickup', 'enduro', 'toer'].map((id) => ({ id })) : field === 'variant' ? ['hatch', 'ev', 'tokkie', 'rust', 'bus'].map((id) => ({ id })) : field === 'plane' ? [{ id: 'plane' }] : field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
+const opts = field === 'kinds' ? ['pickup', 'enduro', 'toer', 'wendbus', 'watertaxi', 'kajuitboot'].map((id) => ({ id })) : field === 'variant' ? ['hatch', 'ev', 'tokkie', 'rust', 'bus'].map((id) => ({ id })) : field === 'plane' ? [{ id: 'plane' }] : field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
 const cols = types.length * 2, rows = opts.length;
 const SW = cols * TW, SH = rows * TH;
 const sheet = new Uint8Array(SW * SH * 3);
@@ -89,6 +90,8 @@ for (const o of opts) {
     if (field === 'kinds') {
       delete veh.look; veh.id = 9;
       if (o.id === 'pickup') veh.model = { name: 'pickup', len: 5.2, wid: 1.95, color: '#c9541e', maxSpeed: 30, accel: 8, brake: 20 };
+      else if (o.id === 'wendbus') veh.model = { name: 'van', len: 4.4, wid: 1.85, color: '#e8e6e0', maxSpeed: 20, accel: 5, brake: 9 };
+      else if (o.id === 'watertaxi' || o.id === 'kajuitboot') { veh.isBoat = true; veh.model = { ...BOAT_KINDS[o.id] }; }
       else { veh.isScooter = true; veh.model = { ...MOTORBIKE_MODELS[o.id] }; }
     }
     if (field === 'plane') { veh.isPlane = true; veh.model = { name: 'plane', color: '#e9e4d3', len: 7, wid: 11 }; delete veh.look; }

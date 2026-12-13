@@ -50,6 +50,23 @@ ok(VOERTUIGEN.motor.winkel.includes('dwarsligger') && VOERTUIGEN.motor.winkel.in
   const cm = carModel('pickup', () => 0.3);
   ok(cm && cm.name === 'pickup' && cm.len > 5, 'verkeer: pickup is een verkeersauto', JSON.stringify(cm));
 }
+// de watertaxi, de kajuitboot en de kleine bestelbus
+{
+  const { BOAT_KINDS, boatHasCabin } = await import('../game/js/boattypes.js');
+  for (const k of ['watertaxi', 'kajuitboot']) {
+    const bm = buildVehicleMesh({ id: 11, isBoat: true, model: { ...BOAT_KINDS[k] }, health: 100 });
+    const bg = bm.children[0].geometry; bg.computeBoundingBox();
+    ok(Array.from(bg.attributes.position.array).every(Number.isFinite), k + ': eindig');
+    const pid = [1,2,3,4,5,6,7,8,9,10].find((i) => !boatHasCabin({ id: i, model: { ...BOAT_KINDS[k], soort: '' } })); const plain = buildVehicleMesh({ id: pid, isBoat: true, model: { ...BOAT_KINDS[k], soort: '' }, health: 100 }).children[0].geometry;
+    ok(bg.attributes.position.count > plain.attributes.position.count, k + ': meer onderdelen dan de gewone sloep');
+    ok(bg.boundingBox.max.y > 1.4 && bg.boundingBox.max.y < 2.4, k + ': hoogte', String(bg.boundingBox.max.y));
+    ok(!!VEHICLE_STOCK[k] && VEHICLE_STOCK[k].model.soort === k, 'winkel: ' + k);
+  }
+  const wv = buildVehicleMesh({ id: 6, model: { ...VEHICLE_STOCK.wendbus.model }, health: 100 });
+  const wg = wv.userData.body.geometry; wg.computeBoundingBox();
+  ok(Array.from(wg.attributes.position.array).every(Number.isFinite) && wg.boundingBox.max.x <= 2.3, 'wendbus: eindig en kort');
+  ok(VEHICLE_STOCK.wendbus.model.len < 4.6 && VEHICLE_STOCK.wendbus.model.name === 'van', 'wendbus: kleiner dan de klusbus');
+}
 const seen = new Set();
 for (let i = 0; i < 400; i++) for (const w of ['standaard', 'student', 'chic', 'industrie']) seen.add(pickMotor(w, Math.random).kind);
 ok(seen.has('enduro') && seen.has('toer'), 'verkeer: beide komen voor', [...seen].join(','));

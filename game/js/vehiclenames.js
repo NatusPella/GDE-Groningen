@@ -5,7 +5,7 @@ const NAMES = {
   hatch: [['Dollard', 'Knakker'], ['Eemsmond', 'Pienter'], ['Hunze', 'Mug']],
   sedan: [['Wadden', 'Statig'], ['Hunze', 'Kanselier'], ['Reitdiep', 'Regent']],
   wagon: [['Reitdiep', 'Koopman'], ['Dollard', 'Stationair']],
-  van: [['Oldambt', 'Klusbus'], ['Hunze', 'Pakezel']],
+  van: [['Oldambt', 'Klusbus'], ['Hunze', 'Pakezel'], ['Hunze', 'Wendbus']],
   sport: [['Wadden', 'Wervelwind'], ['Eemshaven', 'Raket']],
   police: [['Politie', 'Achtervolger']],
   bus: [['Stadsbus', 'Diepenrinkel']],

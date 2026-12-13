@@ -28,7 +28,7 @@ export const VOERTUIGEN = {
   wagon: { klasse: 'auto', spawn: [wijk('wagon')], winkel: ['koopman', 'stationair'], tuning: 'auto', cutscene: true },
   suv: { klasse: 'auto', spawn: [wijk('suv')], winkel: ['landjonker', 'borgheer'], tuning: 'auto', cutscene: true },
   sport: { klasse: 'auto', spawn: [wijk('sport')], winkel: ['wervelwind', 'raket'], tuning: 'auto', cutscene: true },
-  van: { klasse: 'auto', spawn: [wijk('van', 'delivery'), beheer('vehicle.js', 'newsvan')], winkel: ['klusbus', 'pakezel', 'bezorgbus'], tuning: 'auto', cutscene: true },
+  van: { klasse: 'auto', spawn: [wijk('van', 'delivery'), beheer('vehicle.js', 'newsvan')], winkel: ['klusbus', 'pakezel', 'bezorgbus', 'wendbus'], tuning: 'auto', cutscene: true },
   truck: { klasse: 'auto', spawn: [wijk('truck')], winkel: ['bakwagen', 'sjouwer', 'tankwagen'], tuning: 'auto', cutscene: true },
   taxi: { klasse: 'auto', spawn: [wijk('taxi')], winkel: ['taxi', 'nachtbraker'], tuning: 'auto', cutscene: true },
   cashvan: { klasse: 'auto', spawn: [wijk('cashvan')], winkel: ['poen'], tuning: 'auto', cutscene: true },
@@ -46,7 +46,7 @@ export const VOERTUIGEN = {
   bike: { klasse: 'tweewieler', spawn: [beheer('vehicle.js', 'manageBikePopulation')], winkel: ['omafiets', 'stadsfiets', 'fatbike', 'transportfiets', 'barrel', 'bakfiets'], tuning: 'tweewieler', cutscene: true },
   scooter: { klasse: 'tweewieler', spawn: [beheer('vehicle.js', 'SCOOTER_MODELS')], winkel: ['brommer', 'deelstep', 'snorscooter', 'pruttelaar'], tuning: 'tweewieler', cutscene: true },
   motor: { klasse: 'tweewieler', spawn: [beheer('motortraffic.js', 'motor')], winkel: ['stormvogel', 'knetter', 'klassieker', 'dwarsligger', 'landloper'], tuning: 'tweewieler', cutscene: true },
-  boat: { klasse: 'boot', spawn: [beheer('vehicle.js', 'spawnBoatOnWater')], winkel: ['kano', 'kajak', 'waterfiets', 'bijboot', 'rubberboot', 'sloep', 'speedboot', 'roeiboot', 'zeilboot', 'rondvaartboot', 'politieboot'], tuning: 'boot', cutscene: true },
+  boat: { klasse: 'boot', spawn: [beheer('vehicle.js', 'spawnBoatOnWater')], winkel: ['kano', 'kajak', 'waterfiets', 'bijboot', 'rubberboot', 'sloep', 'watertaxi', 'kajuitboot', 'speedboot', 'roeiboot', 'zeilboot', 'rondvaartboot', 'politieboot'], tuning: 'boot', cutscene: true },
   heli: { klasse: 'lucht', spawn: [beheer('police.js', 'policeHeli')], winkel: ['wiekenwubbo'], tuning: 'lucht', cutscene: true },
   // --- uitzonderingen: niet te koop of te verzamelen, met reden ---
   plane: { klasse: 'attractie', spawn: [beheer('planeflight.js', 'PLANE_MODEL')], winkel: [], tuning: null, cutscene: false, uitzondering: 'Het vliegtuig is een rondvlucht-attractie (planeflight.js), geen bezit' },
