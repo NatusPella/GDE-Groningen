@@ -103,7 +103,7 @@ body.hide-minimap #hud .sc-phone { max-height: calc(100vh / var(--ui, 1) - var(-
 #hud .sc-likes { font-size: 13px; color: color-mix(in srgb, var(--ds-c-wit) 55%, transparent); margin-top: 4px; }
 #sc-card { position: fixed; left: 50%; top: 44%; z-index: 14; width: min(420px, 82vw); transform: translate(-50%, -40%) rotate(-3deg); opacity: 0;
   transition: transform .45s ease, opacity .35s ease; pointer-events: none; background: var(--ds-c-papier); color: var(--ds-c-inkt); border-radius: 4px; /* ds3-film: scene */
-  padding: 22px 26px 18px; box-shadow: 0 18px 40px color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; }
+  padding: 22px 26px 18px; box-shadow: 0 18px 40px color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: var(--ds-font-zeef-tekst); }
 #sc-card.show { opacity: 1; transform: translate(-50%, -50%) rotate(-2deg); }
 #sc-card .sc-cardkick { font-family: var(--ds-font-tekst); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--ds-c-amber); }
 #sc-card .sc-cardtext { font-size: 21px; line-height: 1.35; margin-top: 8px; }

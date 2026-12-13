@@ -11,6 +11,7 @@ import { unlockAchievement } from './achievements.js';
 import { saveGame } from './savehook.js';
 import { pointInPolygon, isInWater, clamp, angleLerp, normalizeAngle, WATER_Y } from './util.js';
 import { KEYS } from './storagekeys.js';
+import { hintRijen, HINT_MEER_S } from './pigeonhints.js';
 import { mgThema } from './minigamekit.js';
 import { quitRunningActivities } from './busy.js';
 import { waterNearby } from './waterlevels.js';
@@ -592,6 +593,7 @@ html.reduce-motion #pigeon-hud .ph-card, html.reduce-motion #pigeon-hud .ph-sikk
 #pigeon-hud .ph-boost i { background: var(--ds-c-ink-bord); }
 #pigeon-hud .ph-hints { font-family: var(--ds-font-zeef-tekst); font-size: 14px; letter-spacing: 0; }
 #pigeon-hud .ph-hints span { color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-tekst); font-size: 14px; }
+#pigeon-hud .ph-hints.kort .meer { display: none; }
 #pigeon-hud .ph-hints .hot { color: var(--ds-c-ink-bord); font-weight: 700; }
 #pigeon-hud .ph-hints .ph-gast, #pigeon-hud .ph-hints .ph-touch { color: var(--ds-c-inkt-zacht); }
 #pigeon-hud .ph-pop { color: var(--ds-c-ink-inkt); font-weight: 800; text-shadow: var(--ds-misdruk); background: var(--ds-c-ink-papier); padding: 0 12px; border: 2px solid var(--ds-c-ink-inkt); border-radius: 6px; }
@@ -676,7 +678,7 @@ function sikkom(text) {
 
 // De toetsen als toetsplaatje (keycap.js): ze lopen mee met herbinden en pad; A / D zijn twee plaatjes.
 const K_TOKEN = { WASD: 'WASD', Spatie: 'SPACE', Shift: 'SHIFT', E: 'E', F: 'F', Q: 'Q', X: 'X', C: 'C' };
-const K = (k, label, hot = false) => `<span${hot ? ' class="hot"' : ''}>${k === 'A / D' ? glyphHtml('A') + glyphHtml('D') : K_TOKEN[k] ? glyphHtml(K_TOKEN[k]) : `<kbd class="hud-key">${k}</kbd>`}${label}</span>`;
+const K = (k, label, hot = false, meer = false) => `<span${hot || meer ? ` class="${[hot ? 'hot' : '', meer ? 'meer' : ''].filter(Boolean).join(' ')}"` : ''}>${k === 'A / D' ? glyphHtml('A') + glyphHtml('D') : K_TOKEN[k] ? glyphHtml(K_TOKEN[k]) : `<kbd class="hud-key">${k}</kbd>`}${label}</span>`;
 
 function updateHud(dt) {
   if (!hud) return;
@@ -703,18 +705,15 @@ function updateHud(dt) {
   key += flock.length ? '-f' : '';
   if (key !== hud.hintKey) {
     hud.hintKey = key;
-    const zw = K('Q', flock.length ? 'zwerm wegsturen' : 'zwerm roepen');
-    let html;
-    const stop = K('X', 'stoppen');
-    if (key.startsWith('fly')) html = K('WASD', 'sturen') + K('Spatie', 'klapwieken') + K('Shift', 'duiken') + K('F', 'poepen') + K('E', 'landen') + zw + stop;
-    else if (key.startsWith('landing')) html = K('E', 'landen afbreken', true) + K('Spatie', 'klapwieken') + K('F', 'poepen') + stop;
-    else if (key.startsWith('ride')) html = K('Spatie', 'opstijgen') + K('A / D', 'draaien') + K('F', 'poepen') + K('C', 'koeren') + stop;
-    else html = K('WASD', 'lopen') + K('Spatie', 'opstijgen') + (key.startsWith('ground-food') ? K('E', 'patat pikken', true) : key.startsWith('ground-carry') ? K('E', 'opeten', true) : K('E', 'pikken')) + K('C', 'koeren') + K('F', 'poepen') + zw + K('X', 'weer mens worden', true);
+    const html0 = hintRijen(key, flock.length > 0).map((x) => K(x.k, x.label, x.hot, x.meer)).join('');
+    let html = html0;
+    hud.hintT = HINT_MEER_S; hud.hints.classList.remove('kort'); // #989: de kernregels blijven, de rest verdwijnt na een tijdje
     // #630: de duif gaat alleen op toetsenbord en pad, en een gast hoort wat hij doet.
     html += '<span class="ph-touch">Toetsenbord of pad</span>';
     if (world && world.coopNet && world.coopNet.role === 'client') html += '<span class="ph-gast">Je vliegt mee; de eigenaar landt.</span>';
     hud.hints.innerHTML = html;
   }
+  if (hud.hintT > 0 && (hud.hintT -= dt) <= 0) hud.hints.classList.add('kort');
   if (hud.cardT > 0 && (hud.cardT -= dt) <= 0) { hud.card.classList.remove('on'); document.body.classList.remove('pg-melding'); }
   if (hud.sikkomT > 0 && (hud.sikkomT -= dt) <= 0) hud.sikkom.classList.remove('on');
 }

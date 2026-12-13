@@ -19236,6 +19236,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Dries|De centrale zegt hetzelfde. Die belt me morgen.": {
+"src": "dries/de_centrale_zegt_hetzelfde_die_b_311d6231.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "De centrale zegt hetzelfde. Die belt me morgen.",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend. Tone: joviaal, kletsend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-13"
+},
 "Dries|Een rug heeft een mening. Ik luister er niet naar.": {
 "src": "dries/een_rug_heeft_een_mening_ik_luis_a7539924.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -38614,286 +38625,311 @@
 },
 "Tammo (gids)|Achter de Trompsingel: de Oosterpoort. Nu een wijk en een concertgebouw, ooit een echte stadspoort.": {
 "src": "tammo_gids/achter_de_trompsingel_de_oosterp_29407c8a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Achter de Trompsingel: de Oosterpoort. Nou n wiek en n concertgebouw, ooit n echte stadspoort.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Achter de Trompsingel: de Oosterpoort. Nu een wijk en een concertgebouw, ooit een echte stadspoort.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Dat bedoelde ik ook.": {
 "src": "tammo_gids/dat_bedoelde_ik_ook_26710718.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
 "input": "Dat bedoelde ik ook.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Dat was het rondje, dames en heren. Er gaat niets boven Groningen.": {
 "src": "tammo_gids/dat_was_het_rondje_dames_en_here_e4e00b60.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Dat was t rondje, dames en heren. Der gaait niks boven Grunn.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Dat was het rondje, dames en heren. Er gaat niets boven Groningen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|De Maagdenbrug. Waar die naam vandaan komt? Geen idee. En ik ga het ook niet verzinnen.": {
 "src": "tammo_gids/de_maagdenbrug_waar_die_naam_van_30afa75d.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "De Maagdenbrug. Woar dij naam vandaan komt? Gain ideë. En ik goa t ook nait verzinnen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "De Maagdenbrug. Waar die naam vandaan komt? Geen idee. En ik ga het ook niet verzinnen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|De Visserbrug. Of eigenlijk, volgens de kaart: de tijdelijke Visserbrug.": {
 "src": "tammo_gids/de_visserbrug_of_eigenlijk_volge_eca636fb.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "De Visserbrug. Of aigenlk, volgens de kaart: de tiedelke Visserbrug.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "De Visserbrug. Of eigenlijk, volgens de kaart: de tijdelijke Visserbrug.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Dit is het Schuitendiep. Hier legden de schuiten aan, platte vrachtschepen die de stad bevoorraadden. Rechts de Poelestraat: overdag stil, om vier uur 's nachts het drukste stukje Stad.": {
 "src": "tammo_gids/dit_is_het_schuitendiep_hier_leg_de7554ec.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Dit is t Schuitendiep. Hier leggen de schuten aan, platte vrachtschepen dij de stad bevoorraadden. Rechts de Poelestraat: overdag still, om vier uur s nachts t drokste stukje Stad.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Dit is het Schuitendiep. Hier legden de schuiten aan, platte vrachtschepen die de stad bevoorraadden. Rechts de Poelestraat: overdag stil, om vier uur 's nachts het drukste stukje Stad.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-23"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Dus ik had half gelijk.": {
 "src": "tammo_gids/dus_ik_had_half_gelijk_2f6bd196.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Dus ik har half gelieke.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Dus ik had half gelijk.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Fietsen.": {
 "src": "tammo_gids/fietsen_47f4da79.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
 "input": "Fietsen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Geeft niks. Is al even geleden.": {
 "src": "tammo_gids/geeft_niks_is_al_even_geleden_b65de25b.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Geeft niks. Is al eefkes leden.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "Geeft niks. Is al even geleden.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Goed. Waar was ik. Dames en heren, aan uw rechterhand: Schipper Wiebe. Ook een bezienswaardigheid.": {
 "src": "tammo_gids/goed_waar_was_ik_dames_en_heren__69380f64.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Goud. Woar was ik. Dames en heren, aan uw rechterhand: Schipper Wiebe. Ook n bezienswaardigheid.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: door de microfoon van een rondvaartboot, alsof er niks gebeurd is.",
+"input": "Goed. Waar was ik. Dames en heren, aan uw rechterhand: Schipper Wiebe. Ook een bezienswaardigheid.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: door de microfoon van een rondvaartboot, alsof er niks gebeurd is.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Handig, voor als je ooit snel de stad uit moet.": {
 "src": "tammo_gids/handig_voor_als_je_ooit_snel_de__68038726.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Handig, veur as je ooit gaauw de stad oet mout.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Handig, voor als je ooit snel de stad uit moet.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Het is allemaal één ring, mevrouw. Je kunt niet verdwalen.": {
 "src": "tammo_gids/het_is_allemaal_e_e_n_ring_mevro_35665ad0.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "t Is aals ain ring, mevrouw. Je kinnen nait verdwoalen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Het is allemaal één ring, mevrouw. Je kunt niet verdwalen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Het is ook gewoon waar.": {
 "src": "tammo_gids/het_is_ook_gewoon_waar_54014e67.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "t Is ook gewoon woar.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "Het is ook gewoon waar.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Het riviertje heet de A, omdat ze in de Stad geen tijd hebben voor lange namen.": {
 "src": "tammo_gids/het_riviertje_heet_de_a_omdat_ze_4142736a.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "t Riviertje hait de A, omdat ze in de Stad gain tied hebben veur lange nammen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Het riviertje heet de A, omdat ze in de Stad geen tijd hebben voor lange namen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-23"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Hier langs het water: het Ebbingekwartier. Vroeger stond hier onder meer de gasfabriek.": {
 "src": "tammo_gids/hier_langs_het_water_het_ebbinge_7f36fcce.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Hier langs t woater: t Ebbingekwartier. Veurheen stun hier onder aander de gasfabriek.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Hier langs het water: het Ebbingekwartier. Vroeger stond hier onder meer de gasfabriek.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Hier vlakbij ligt het Noorderplantsoen, aangelegd op de oude vestingwallen.": {
 "src": "tammo_gids/hier_vlakbij_ligt_het_noorderpla_f827d9ff.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Hier vlak bie ligt t Noorderplantsoen, aanleggd op de olle vestingwallen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "Hier vlakbij ligt het Noorderplantsoen, aangelegd op de oude vestingwallen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Hoogste toren van Nederland, trouwens.": {
 "src": "tammo_gids/hoogste_toren_van_nederland_trou_19d5b9a5.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
 "input": "Hoogste toren van Nederland, trouwens.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Ik had geen Latijn. Wel een fiets.": {
 "src": "tammo_gids/ik_had_geen_latijn_wel_een_fiets_00bdf6fe.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Ik har gain Latijn. Wel n fiets.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Ik had geen Latijn. Wel een fiets.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|In 1672 lag Bommen Berend voor de stad. Niet onze Berend met z'n bakkie, hè: de bisschop van Münster, met een leger en heel veel kanonskogels.": {
 "src": "tammo_gids/in_1672_lag_bommen_berend_voor_d_dd86433c.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "In 1672 lag Bommen Berend veur de stad. Nait onze Berend mit zien bakkie, hè: de bisschop van Münster, mit n leger en hail veul kanonskogels.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "In 1672 lag Bommen Berend voor de stad. Niet onze Berend met z'n bakkie, hè: de bisschop van Münster, met een leger en heel veel kanonskogels.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Kijk. Dat noem ik nou een duidelijke straatnaam.": {
 "src": "tammo_gids/kijk_dat_noem_ik_nou_een_duideli_2843d601.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Kiek. Dat nuim ik nou n dudelke stroatnaam.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "Kijk. Dat noem ik nou een duidelijke straatnaam.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Links het Gedempte Kattendiep. Vroeger een gracht, nu een straat. Groningers dempen iets en zetten dat dan gewoon in de naam.": {
 "src": "tammo_gids/links_het_gedempte_kattendiep_vr_569f0c54.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Links t Gedempte Kattendiep. Veurheen n gracht, nou n stroat. Grunnegers dempen wat en zetten dat dan gewoon in de naam.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Links het Gedempte Kattendiep. Vroeger een gracht, nu een straat. Groningers dempen iets en zetten dat dan gewoon in de naam.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Net als mijn fiets in de schuur.": {
 "src": "tammo_gids/net_als_mijn_fiets_in_de_schuur_39a595b4.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Net as mien fiets in de schuur.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Net als mijn fiets in de schuur.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Nu vooral de weg naar een visje in Zoutkamp.": {
 "src": "tammo_gids/nu_vooral_de_weg_naar_een_visje__9e78b042.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Nou vooral de weg noar n visje in Zoutkamp.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Nu vooral de weg naar een visje in Zoutkamp.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Precies.": {
 "src": "tammo_gids/precies_a93eb57c.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
 "input": "Precies.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Te veel.": {
 "src": "tammo_gids/te_veel_4bfaca6b.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Te veul.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "Te veel.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Vragen over de kroegen aan mij.": {
 "src": "tammo_gids/vragen_over_de_kroegen_aan_mij_38eb54cb.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Vroagen over de kroegen aan mie.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
+"input": "Vragen over de kroegen aan mij.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, als rondvaartgids door een bootspeaker.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|We varen nu over het Verbindingskanaal. Een kanaal dat dingen verbindt. Daar hebben ze lang over nagedacht.": {
 "src": "tammo_gids/we_varen_nu_over_het_verbindings_d794bcf0.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Wie vaaren nou over t Verbindingskanaal. N kanaal dat dingen verbindt. Doar hebben ze lang over nedocht.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "We varen nu over het Verbindingskanaal. Een kanaal dat dingen verbindt. Daar hebben ze lang over nagedacht.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo (gids)|Welkom aan boord! We varen een rondje over de Diepenring, de gracht rond de binnenstad, grotendeels gegraven in de zeventiende eeuw toen de Stad werd uitgebreid en een nieuwe vestinggordel kreeg.": {
 "src": "tammo_gids/welkom_aan_boord_we_varen_een_ro_f27d6e64.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Welkom aan boord! Wie vaaren n rondje over de Diepenring, de gracht om de binnenstad, grotendeels groeven in de zeventiende eeuw toen de Stad oetbreid wer en n nije vestinggordel kreeg.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
+"input": "Welkom aan boord! We varen een rondje over de Diepenring, de gracht rond de binnenstad, grotendeels gegraven in de zeventiende eeuw toen de Stad werd uitgebreid en een nieuwe vestinggordel kreeg.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, vertellend door de microfoon van een rondvaartboot, stiekem trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-23"
+"date": "2026-12-13"
 },
 "Tammo|\"Iemand uit Friesland.\" Dat was zijn oma.": {
 "src": "tammo/iemand_uit_friesland_dat_was_zij_8e0a74d6.mp3",
@@ -39136,13 +39172,14 @@
 },
 "Tammo|Behalve nu.": {
 "src": "tammo/behalve_nu_cc056e9e.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Behalve nou.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: schreeuwend, dan pijnlijk kreunend.",
+"input": "Behalve nu.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: schreeuwend, dan pijnlijk kreunend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Beleefd.": {
 "src": "tammo/beleefd_031d0dc5.mp3",
@@ -39268,13 +39305,14 @@
 },
 "Tammo|Binnen hangt kunst. Buiten hangen meeuwen.": {
 "src": "tammo/binnen_hangt_kunst_buiten_hangen_073ea079.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Binnen hangt kunst. Buten hangen meeuwen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Binnen hangt kunst. Buiten hangen meeuwen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Boven de stad is het stil.": {
 "src": "Tammo_1fb66bf9.mp3",
@@ -39562,23 +39600,23 @@
 "src": "tammo/dan_is_het_een_groot_nat_erfgoed_30b97353.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Dan is t n groot nat erfgoed.",
-"style": "sarcastisch, zuchtend",
+"input": "Dan is het een groot nat erfgoed.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Dan is het een grote molen.": {
 "src": "tammo/dan_is_het_een_grote_molen_8568dbd0.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Dan is t n grote molen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"input": "Dan is het een grote molen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Dan is het niet Wiebelwerk.": {
 "src": "tammo/dan_is_het_niet_wiebelwerk_9a501059.mp3",
@@ -39825,12 +39863,12 @@
 "src": "tammo/dan_zet_ik_mijn_friteuse_daar_9f65225e.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Dan zet ik mien friteuse doar.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Dan zet ik mijn friteuse daar.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Dan zijn wij een tweetal?": {
 "src": "tammo/dan_zijn_wij_een_tweetal_a98c143e.mp3",
@@ -40373,13 +40411,14 @@
 },
 "Tammo|Dat is vandaag mijn werk.": {
 "src": "tammo/dat_is_vandaag_mijn_werk_cb7e15fc.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Dat is vandoage mien wark.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: zacht, warm, een beetje uitdagend.",
+"input": "Dat is vandaag mijn werk.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zacht, warm, een beetje uitdagend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Dat is veel aandacht.": {
 "src": "tammo/dat_is_veel_aandacht_9e83dc09.mp3",
@@ -40714,12 +40753,12 @@
 "src": "tammo/dat_wist_ik_019f3db2.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Dat wust ik.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"input": "Dat wist ik.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Dat wisten wij ook.": {
 "src": "tammo/dat_wisten_wij_ook_4ae3ffc1.mp3",
@@ -40802,12 +40841,12 @@
 "src": "tammo/de_dollard_een_bocht_in_de_zee_f8eb40bc.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "De Dollard. N bocht in de zee.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "De Dollard. Een bocht in de zee.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|De Escapade is van mij.": {
 "src": "tammo/de_escapade_is_van_mij_e4d4e6ad.mp3",
@@ -40822,13 +40861,14 @@
 },
 "Tammo|De Oosterhaven: woonboten, sloepen en één eend die hier al jaren de baas is.": {
 "src": "tammo/de_oosterhaven_woonboten_sloepen_5ef56989.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "De Oosterhaven: woonboten, sloepen en ain aend dij hier al joaren de baas is.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "De Oosterhaven: woonboten, sloepen en één eend die hier al jaren de baas is.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|De Oude Ebbingestraat: smal, druk, en vol fatbikes die van twee kanten komen, over de stoep. Remmen hebben ze wel, gebruiken doen ze ze niet.": {
 "src": "tammo/de_oude_ebbingestraat_smal_druk__99a3369a.mp3",
@@ -41018,13 +41058,14 @@
 },
 "Tammo|De laatste frituur voor het einde van de wereld. En hij is dicht. Dit is pas echt het einde.": {
 "src": "tammo/de_laatste_frituur_voor_het_eind_f415745e.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "De lèste frituur veur t aind van de wereld. En hai is dicht. Dit is pas echt t aind.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: teleurgesteld, dramatisch.",
+"input": "De laatste frituur voor het einde van de wereld. En hij is dicht. Dit is pas echt het einde.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: teleurgesteld, dramatisch.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|De ladder past niet in de auto.": {
 "src": "tammo/de_ladder_past_niet_in_de_auto_469cb583.mp3",
@@ -41657,13 +41698,14 @@
 },
 "Tammo|Dus hier eindigen al die gejatte fietsen. Die rode is van mij. Kwijt sinds 2014.": {
 "src": "tammo/dus_hier_eindigen_al_die_gejatte_f1e125a6.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Dus hier aindigen aal dij jatte fietsen. Dij rode is van mie. Kwiet zied 2014.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, verontwaardigd.",
+"input": "Dus hier eindigen al die gejatte fietsen. Die rode is van mij. Kwijt sinds 2014.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, verontwaardigd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Dus je hebt geen stuur.": {
 "src": "tammo/dus_je_hebt_geen_stuur_415a4dbe.mp3",
@@ -41691,12 +41733,12 @@
 "src": "tammo/dus_we_gaan_eerst_naar_huis_8a804bdc.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Dus wie goan aarst noar hoes.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"input": "Dus we gaan eerst naar huis.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Dus we moeten zwemmen.": {
 "src": "tammo/dus_we_moeten_zwemmen_9a4aba23.mp3",
@@ -41800,12 +41842,12 @@
 "src": "tammo/een_beetje_9011892c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "N beetje.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"input": "Een beetje.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Een begrafenis.": {
 "src": "tammo/een_begrafenis_a4d1ad17.mp3",
@@ -41822,12 +41864,12 @@
 "src": "tammo/een_bocht_met_ambitie_8acfa9c2.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "N bocht mit ambitie.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Een bocht met ambitie.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Een broodtrommel. Geen bal.": {
 "src": "tammo/een_broodtrommel_geen_bal_01ea8101.mp3",
@@ -41975,12 +42017,12 @@
 "src": "tammo/een_groot_nat_veld_fde19033.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "N groot nat veld.",
-"style": "mompelend, stiekem trots",
+"input": "Een groot nat veld.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Een grote. Zodat jij hem ziet.": {
 "src": "tammo/een_grote_zodat_jij_hem_ziet_d9bbeb81.mp3",
@@ -42041,12 +42083,12 @@
 "src": "tammo/een_kermis_in_de_provincie_fb12f845.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "N kermis. In de provincie.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"input": "Een kermis. In de provincie.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Een kip.": {
 "src": "tammo/een_kip_9a2eb06a.mp3",
@@ -42172,12 +42214,12 @@
 "src": "tammo/een_spits_van_achtendertig_meter_6b26e798.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "n Spits van achtendertig meter. Ik kin n rubberboot.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Een spits van achtendertig meter. Ik kan een rubberboot.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Een spuiterij. Slim.": {
 "src": "tammo/een_spuiterij_slim_fc1e0800.mp3",
@@ -42194,12 +42236,12 @@
 "src": "tammo/een_tante_van_mij_kookte_erin_ze_030c6fcd.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "N tante van mie kokte der in. Zai gooide de schillen in t woater. De eenden kenden heur.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"input": "Een tante van mij kookte erin. Ze gooide de schillen in het water. De eenden kenden haar.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Een tegeltje.": {
 "src": "tammo/een_tegeltje_651cb7f2.mp3",
@@ -42259,12 +42301,12 @@
 "src": "tammo/een_vliegtuigje_357c40d1.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "N vliegtuigje.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "Een vliegtuigje.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Een wat?": {
 "src": "tammo/een_wat_1880e53e.mp3",
@@ -42280,12 +42322,12 @@
 "src": "tammo/een_week_en_daarna_18ec5386.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "n Week. En doarnoa?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"input": "Een week. En daarna?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Een zandbank.": {
 "src": "tammo/een_zandbank_98b94242.mp3",
@@ -42410,12 +42452,12 @@
 "src": "tammo/eigenlijk_heet_een_groep_van_die_4edc6370.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Aigenlk hait n groep van dij dingen n windpark.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"input": "Eigenlijk heet een groep van die dingen een windpark.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Elf hoog. Met een lift. Ik voel me rijk.": {
 "src": "tammo/elf_hoog_met_een_lift_ik_voel_me_990dee52.mp3",
@@ -42430,13 +42472,14 @@
 },
 "Tammo|Elk jaar vissen ze er honderden uit. De rest heeft zich aangepast.": {
 "src": "tammo/elk_jaar_vissen_ze_er_honderden__7ce375d6.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Elk joar vissen ze der honderden oet. De rest het zich aanpast.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
+"input": "Elk jaar vissen ze er honderden uit. De rest heeft zich aangepast.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|En Jelle?": {
 "src": "tammo/en_jelle_32685490.mp3",
@@ -42723,13 +42766,14 @@
 },
 "Tammo|En om vier uur zegt heel Grunn hier \"nog één\".": {
 "src": "tammo/en_om_vier_uur_zegt_heel_grunn_h_98cc0de4.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "En om vier uur zegt hail Grunn hier \"nog ain\".",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
+"input": "En om vier uur zegt heel Grunn hier \"nog één\".",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|En samen?": {
 "src": "tammo/en_samen_acb8d612.mp3",
@@ -42766,13 +42810,14 @@
 },
 "Tammo|En waar moet hij staan? Jij kunt hier niet eens rechtop staan.": {
 "src": "tammo/en_waar_moet_hij_staan_jij_kunt__c5e4a5ac.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "En woar mout hai stoan? Doe kinst hier nait ains rechtop stoan.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, kijkt omhoog naar het schuine dak.",
+"input": "En waar moet hij staan? Jij kunt hier niet eens rechtop staan.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, kijkt omhoog naar het schuine dak.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|En waarom Jelle in augustus een colbert draagt.": {
 "src": "tammo/en_waarom_jelle_in_augustus_een__77e1348b.mp3",
@@ -42986,23 +43031,23 @@
 "src": "tammo/ee_n_f2b225c3.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Ain.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"input": "Eén.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Eén. En zeventig jaar.": {
 "src": "tammo/ee_n_en_zeventig_jaar_a5991b8d.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Ain. En zeventig joar.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"input": "Eén. En zeventig jaar.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Fatbikes tellen niet als fiets, oma.": {
 "src": "tammo/fatbikes_tellen_niet_als_fiets_o_1a38666a.mp3",
@@ -43059,13 +43104,14 @@
 },
 "Tammo|Gaat die open, dan staan boven honderd fietsers te wachten.": {
 "src": "tammo/gaat_die_open_dan_staan_boven_ho_3e74ec6c.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Gaait dij open, dan stoan der boven de honderd fietsers te wachten.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
+"input": "Gaat die open, dan staan boven honderd fietsers te wachten.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Geen idee.": {
 "src": "tammo/geen_idee_2e3afc6f.mp3",
@@ -43232,13 +43278,14 @@
 },
 "Tammo|Het Schuitendiep. Vroeger kwamen hier turfschepen binnen.": {
 "src": "tammo/het_schuitendiep_vroeger_kwamen__3a8bf2a3.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "t Schuitendiep. Veurheen kwamen hier turfschepen binnen.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Het Schuitendiep. Vroeger kwamen hier turfschepen binnen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Het bovenstuk is blauw. Dat was niet afgesproken.": {
 "src": "tammo/het_bovenstuk_is_blauw_dat_was_n_801ec107.mp3",
@@ -43342,23 +43389,23 @@
 "src": "tammo/het_is_een_begin_7cd43b40.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "t Is n begin.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"input": "Het is een begin.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Het is een eenheid.": {
 "src": "tammo/het_is_een_eenheid_8ac9190e.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "t Is n aindheid.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Het is een eenheid.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Het is een eerlijk antwoord.": {
 "src": "tammo/het_is_een_eerlijk_antwoord_9f34899b.mp3",
@@ -43506,23 +43553,23 @@
 "src": "tammo/het_is_niet_van_ons_het_is_van_o_88cc7125.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "t Is nait van ons. t Is van Oma.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "Het is niet van ons. Het is van Oma.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Het is ook iets. Een park.": {
 "src": "tammo/het_is_ook_iets_een_park_97f9758d.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "t Is ook wat. N park.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Het is ook iets. Een park.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Het is tweeëntwintig graden.": {
 "src": "tammo/het_is_tweee_ntwintig_graden_631b8d35.mp3",
@@ -43560,12 +43607,12 @@
 "src": "tammo/het_koopboek_plakje_zes_bloem_en_242783ab.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "t Koopboek. Plakje zes: bloem en jury. Proeverij, kermis Winschoten.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"input": "Het koopboek. Plakje zes: bloem en jury. Proeverij, kermis Winschoten.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Het liep vijf minuten voor. Opa zei: dat zijn de goede minuten.": {
 "src": "tammo/het_liep_vijf_minuten_voor_opa_z_055a7def.mp3",
@@ -43656,13 +43703,14 @@
 },
 "Tammo|Het theehuis is open. Als het niet regent. Dus bijna nooit.": {
 "src": "tammo/het_theehuis_is_open_als_het_nie_6e2ddb48.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "t Theehoes is open. As t nait regent. Dus bieno nooit.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Het theehuis is open. Als het niet regent. Dus bijna nooit.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Het voelde raar.": {
 "src": "tammo/het_voelde_raar_96696100.mp3",
@@ -43742,13 +43790,14 @@
 },
 "Tammo|Hier houdt Grunn op. Kon minder. Eerlijk bord.": {
 "src": "tammo/hier_houdt_grunn_op_kon_minder_e_8751dfc9.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Hier hold Grunn op. Kon minder. Eerlk bord.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, knikkend, onder de indruk.",
+"input": "Hier houdt Grunn op. Kon minder. Eerlijk bord.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, knikkend, onder de indruk.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Hier zat ik vroeger. Als het thuis te druk was.": {
 "src": "tammo/hier_zat_ik_vroeger_als_het_thui_08798569.mp3",
@@ -44306,12 +44355,12 @@
 "src": "tammo/hoeveel_melk_je_in_je_koffie_doe_38ff886d.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Hou veul melk je in je koffie doun. Twij scheuten.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"input": "Hoeveel melk je in je koffie doet. Twee scheuten.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-23"
+"date": "2026-12-13"
 },
 "Tammo|Hoeveel?": {
 "src": "tammo/hoeveel_f6b424a2.mp3",
@@ -45057,12 +45106,12 @@
 "src": "tammo/ik_kan_een_boot_sturen_een_keer__6019a10a.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Ik kin n boot sturen. n Keer, in n rubberboot.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"input": "Ik kan een boot sturen. Een keer, in een rubberboot.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Ik kan een bus parkeren. Meer niet.": {
 "src": "tammo/ik_kan_een_bus_parkeren_meer_nie_d824b64d.mp3",
@@ -45155,12 +45204,12 @@
 "src": "tammo/ik_kijk_naar_de_kade_032acc1a.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Ik kiek noar de kade.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "Ik kijk naar de kade.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Ik kook nergens.": {
 "src": "tammo/ik_kook_nergens_aac14438.mp3",
@@ -45197,13 +45246,14 @@
 },
 "Tammo|Ik lees alles van een bierviltje.": {
 "src": "tammo/ik_lees_alles_van_een_bierviltje_8f61847e.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Ik lees aals van n bierviltje.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: zacht, verlegen, privé.",
+"input": "Ik lees alles van een bierviltje.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zacht, verlegen, privé.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Ik luisterde naar Rikus. En ik ben de trein achterna gefietst. Wind tegen.": {
 "src": "tammo/ik_luisterde_naar_rikus_en_ik_be_ff9bed5b.mp3",
@@ -45219,12 +45269,12 @@
 "src": "tammo/ik_navigeer_op_gevoel_8e76e445.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Ik navigeer op gevoel.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Ik neem hem aan.": {
 "src": "tammo/ik_neem_hem_aan_d011ecf8.mp3",
@@ -45480,12 +45530,12 @@
 "src": "tammo/ik_weet_het_wel_44e31a1c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Ik wait t wel.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"input": "Ik weet het wel.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Ik weet het.": {
 "src": "tammo/ik_weet_het_b309795e.mp3",
@@ -45556,12 +45606,12 @@
 "src": "tammo/ik_wist_het_al_lang_ik_wist_alle_43c988a0.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Ik wus t al lang. Ik wus aleen nait hoe doe dat zegst.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"input": "Ik wist het al lang. Ik wist alleen niet hoe je dat zegt.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Ik wist het.": {
 "src": "tammo/ik_wist_het_25161c8a.mp3",
@@ -45644,12 +45694,12 @@
 "src": "tammo/ik_zei_genoeg_95ba89a9.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Ik zee genoeg.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"input": "Ik zei genoeg.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
+"date": "2026-12-13"
 },
 "Tammo|Ik zei toch: morgen.": {
 "src": "tammo/ik_zei_toch_morgen_597766da.mp3",
@@ -45831,12 +45881,12 @@
 "src": "tammo/in_de_stad_hebben_we_de_martinit_440e8896.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "In de Stad hebben wie de Martinitoren.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "In de Stad hebben we de Martinitoren.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-23"
+"date": "2026-12-13"
 },
 "Tammo|In de botsauto mocht ik niet sturen.": {
 "src": "tammo/in_de_botsauto_mocht_ik_niet_stu_c8a41b33.mp3",
@@ -46104,12 +46154,12 @@
 "src": "tammo/je_hoeft_niet_te_schreeuwen_we_s_6e72e156.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Doe hoeft nait te schreeuwen, wie stoan vlak veur die.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "Je hoeft niet te schreeuwen, we staan vlak voor je.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Je hoort niets hier boven.": {
 "src": "tammo/je_hoort_niets_hier_boven_651d965e.mp3",
@@ -46126,12 +46176,12 @@
 "src": "tammo/je_kijkt_al_een_kwartier_naar_da_76b85b4a.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Doe kiekst al n kwartier noar dat bordje.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"input": "Je kijkt al een kwartier naar dat bordje.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Je kijkt de hele rit uit het raam.": {
 "src": "Tammo_a850679c.mp3",
@@ -46419,12 +46469,12 @@
 "src": "tammo/jij_ook_niet_421865b6.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Doe ook nait.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Jij ook niet.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Jij telde ze?": {
 "src": "tammo/jij_telde_ze_70d005ca.mp3",
@@ -46495,12 +46545,12 @@
 "src": "tammo/keukens_75178e14.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Keukens.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Kijk allemaal. Hij rijdt.": {
 "src": "tammo/kijk_allemaal_hij_rijdt_5cfddcdf.mp3",
@@ -46525,13 +46575,14 @@
 },
 "Tammo|Kijk rechts over de daken: d'Olle Grieze, de Martinitoren.": {
 "src": "tammo/kijk_rechts_over_de_daken_d_olle_e4b7dc8b.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Kiek rechts over de daken: d'Olle Grieze, de Martinitoren.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Kijk rechts over de daken: d'Olle Grieze, de Martinitoren.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Kippen hebben een bon?": {
 "src": "tammo/kippen_hebben_een_bon_ba4c5002.mp3",
@@ -46557,13 +46608,14 @@
 },
 "Tammo|Klaas zei dat hij tot vieren in de kroeg zat.": {
 "src": "tammo/klaas_zei_dat_hij_tot_vieren_in__6bbe128a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Klaas zee dat hai tot vieren in de kroeg zat.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verontwaardigd, schreeuwend door een megafoon.",
+"input": "Klaas zei dat hij tot vieren in de kroeg zat.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verontwaardigd, schreeuwend door een megafoon.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Klein gedrukt telt ook.": {
 "src": "tammo/klein_gedrukt_telt_ook_a708e47d.mp3",
@@ -46601,12 +46653,12 @@
 "src": "tammo/koe_4ab375ce.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Koe.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Koffie staat klaar.": {
 "src": "tammo/koffie_staat_klaar_027f0493.mp3",
@@ -46683,13 +46735,14 @@
 },
 "Tammo|Laatste lichting: nooit. Eindelijk een brievenbus die eerlijk is.": {
 "src": "tammo/laatste_lichting_nooit_eindelijk_faefae64.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Lèste lichting: nooit. Aindelk n brievenbus dij eerlk is.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, geamuseerd.",
+"input": "Laatste lichting: nooit. Eindelijk een brievenbus die eerlijk is.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, geamuseerd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Later?": {
 "src": "tammo/later_43dcfebc.mp3",
@@ -46704,23 +46757,25 @@
 },
 "Tammo|Links de Prinsentuin, uit de zeventiende eeuw.": {
 "src": "tammo/links_de_prinsentuin_uit_de_zeve_eea49195.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Links de Prinsentuin, oet de zeventiende eeuw.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
+"input": "Links de Prinsentuin, uit de zeventiende eeuw.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Links het Groninger Museum.": {
 "src": "tammo/links_het_groninger_museum_46a0be80.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Links t Groninger Museum.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Links het Groninger Museum.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Links of rechts?": {
 "src": "tammo/links_of_rechts_660d10ad.mp3",
@@ -47102,13 +47157,14 @@
 },
 "Tammo|Nee, het is niet ingestort. Het hoort zo, dat heeft een architect bedacht.": {
 "src": "tammo/nee_het_is_niet_ingestort_het_ho_54edc6a1.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Nee, t is nait inzakt. t Heurt zo, dat het n architect bedocht.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Nee, het is niet ingestort. Het hoort zo, dat heeft een architect bedacht.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Nee. Dit. Alles.": {
 "src": "tammo/nee_dit_alles_7ea1851f.mp3",
@@ -47179,12 +47235,12 @@
 "src": "tammo/net_zo_hoog_als_zijn_frikandel_7167ca90.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Net zo hoog as zien frikandel.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+"input": "Net zo hoog als zijn frikandel.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Niemand haalt het.": {
 "src": "tammo/niemand_haalt_het_25694e9d.mp3",
@@ -47209,13 +47265,14 @@
 },
 "Tammo|Niemand klaagt. Nou ja: iedereen klaagt, maar in het Gronings.": {
 "src": "tammo/niemand_klaagt_nou_ja_iedereen_k_5cff85b5.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Niemand klaagt. Nou ja: ieder klaagt, mor in t Gronings.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
+"input": "Niemand klaagt. Nou ja: iedereen klaagt, maar in het Gronings.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Niemand rijdt hem. Alleen ik.": {
 "src": "tammo/niemand_rijdt_hem_alleen_ik_53381bc0.mp3",
@@ -47359,13 +47416,14 @@
 },
 "Tammo|Nu komen hier vooral fietsen binnen. In het water.": {
 "src": "tammo/nu_komen_hier_vooral_fietsen_bin_104c5c75.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Nou komen hier vooral fietsen binnen. In t woater.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
+"input": "Nu komen hier vooral fietsen binnen. In het water.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Oei. Dat zag de pliesie.": {
 "src": "tammo/oei_dat_zag_de_pliesie_d8c06d61.mp3",
@@ -47649,13 +47707,14 @@
 },
 "Tammo|Overdag slaapt het hier. Om twaalf uur 's nachts zegt heel Grunn hier \"moi\".": {
 "src": "tammo/overdag_slaapt_het_hier_om_twaal_0a796e23.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Overdag slaapt t hier. Om twaalf uur s nachts zegt hail Grunn hier \"moi\".",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
+"input": "Overdag slaapt het hier. Om twaalf uur 's nachts zegt heel Grunn hier \"moi\".",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Ow.": {
 "src": "tammo/ow_65167695.mp3",
@@ -47755,13 +47814,14 @@
 },
 "Tammo|Rechts, net om de hoek: de Poelestraat en de Peperstraat.": {
 "src": "tammo/rechts_net_om_de_hoek_de_poelest_72bf360f.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
 "input": "Rechts, net om de hoek: de Poelestraat en de Peperstraat.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Regels, vergunningen, trucs.": {
 "src": "tammo/regels_vergunningen_trucs_c439de34.mp3",
@@ -47822,12 +47882,12 @@
 "src": "tammo/roelfien_1ec1df60.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Roelfien?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Roerei of spiegelei?": {
 "src": "tammo/roerei_of_spiegelei_fbb82d0d.mp3",
@@ -47874,13 +47934,14 @@
 },
 "Tammo|Rozen, buxus en een zonnewijzer die hier weinig te doen heeft.": {
 "src": "tammo/rozen_buxus_en_een_zonnewijzer_d_e2f30b4a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Rozen, buxus en n zonnewiezer dij hier weinig te doun het.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Rozen, buxus en een zonnewijzer die hier weinig te doen heeft.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Schrijft u dat op?": {
 "src": "tammo/schrijft_u_dat_op_430523bd.mp3",
@@ -48023,13 +48084,14 @@
 },
 "Tammo|Sympathiek is toch goed?": {
 "src": "tammo/sympathiek_is_toch_goed_5f906362.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Sympathiek is toch goud?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: hoopvol, een beetje naïef.",
+"input": "Sympathiek is toch goed?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: hoopvol, een beetje naïef.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Tammo's Escapade is gejat. Op zijn plek staat een klomp. Jelmers chat zag een rode auto bij de Westerhaven.": {
 "src": "tammo/tammo_s_escapade_is_gejat_op_zij_7195175c.mp3",
@@ -48197,12 +48259,12 @@
 "src": "tammo/tijdens_het_rijden_2a61c644.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Onder t rieden?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"input": "Tijdens het rijden?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-23"
+"date": "2026-12-13"
 },
 "Tammo|Toen vergat ik het.": {
 "src": "tammo/toen_vergat_ik_het_03179ed1.mp3",
@@ -48250,13 +48312,14 @@
 },
 "Tammo|Twaalf keer het einde van de wereld. En we staan er nog. Kon minder.": {
 "src": "tammo/twaalf_keer_het_einde_van_de_wer_8c8bf3b8.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Twaalf keer t aind van de wereld. En wie stoan der nog. Kon minder.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, stiekem trots.",
+"input": "Twaalf keer het einde van de wereld. En we staan er nog. Kon minder.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Twaalf pakketten, tien minuten te vroeg.": {
 "src": "tammo/twaalf_pakketten_tien_minuten_te_a301ef3f.mp3",
@@ -48392,12 +48455,12 @@
 "src": "tammo/veertig_702a0214.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Veertig?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Vergelijkbaar.": {
 "src": "tammo/vergelijkbaar_e4a5539b.mp3",
@@ -48545,12 +48608,12 @@
 "src": "tammo/voor_honderd_mensen_a5bea9be.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Veur honderd mensen?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"input": "Voor honderd mensen?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Voor jou niks. Voor mij een euro.": {
 "src": "Tammo_9ba1b286.mp3",
@@ -48567,12 +48630,12 @@
 "src": "tammo/voor_mij_was_het_veel_24d24b34.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Veur mie was t völ.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Voor mij was het veel.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Voor ons.": {
 "src": "tammo/voor_ons_a9d62008.mp3",
@@ -48753,12 +48816,12 @@
 "src": "tammo/waarom_ken_je_dit_allemaal_d65e636d.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Woarom ken je dit allemoal?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"input": "Waarom ken je dit allemaal?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Waarom per schip?": {
 "src": "tammo/waarom_per_schip_ddea1d18.mp3",
@@ -48917,12 +48980,12 @@
 "src": "tammo/wat_draait_daar_84103f1b.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Wat draait doar?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"input": "Wat draait daar?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Wat gaan we doen?": {
 "src": "tammo/wat_gaan_we_doen_51afdcbd.mp3",
@@ -49003,13 +49066,14 @@
 },
 "Tammo|Wat is ermee?": {
 "src": "tammo/wat_is_ermee_41ae2f1c.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Wat is der mit?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: zacht, aarzelend, bijna fluisterend.",
+"input": "Wat is ermee?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zacht, aarzelend, bijna fluisterend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Wat is mijn taak?": {
 "src": "tammo/wat_is_mijn_taak_6f8c49d7.mp3",
@@ -49091,12 +49155,12 @@
 "src": "tammo/wat_neem_je_wel_aan_3830a245.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Wat nimst doe wel aan?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"input": "Wat neem je wel aan?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Wat wil hij?": {
 "src": "tammo/wat_wil_hij_b7780f76.mp3",
@@ -49211,12 +49275,12 @@
 "src": "tammo/we_hebben_geen_haast_81714140.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Wie hebben gain haast.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"input": "We hebben geen haast.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|We hebben nog nooit een kraak gedaan.": {
 "src": "tammo/we_hebben_nog_nooit_een_kraak_ge_0807c653.mp3",
@@ -49231,13 +49295,14 @@
 },
 "Tammo|We varen onder de Herebrug door.": {
 "src": "tammo/we_varen_onder_de_herebrug_door_481908a1.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Wie vaaren onder de Herebrug deur.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "We varen onder de Herebrug door.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|We waren er wel.": {
 "src": "tammo/we_waren_er_wel_5a250bfc.mp3",
@@ -49348,12 +49413,12 @@
 "src": "tammo/wel_1d98e767.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Wel.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-07"
+"date": "2026-12-13"
 },
 "Tammo|Welk huisnummer?": {
 "src": "Tammo_dd32ffea.mp3",
@@ -49478,13 +49543,14 @@
 },
 "Tammo|Welkom in Friesland? Die pijl wijst gewoon terug naar Grunn.": {
 "src": "tammo/welkom_in_friesland_die_pijl_wij_8bbe118b.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Welkom in Fryslân? Dij pijl wiest gewoon terug noar Grunn.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: ongelovig, lacherig.",
+"input": "Welkom in Friesland? Die pijl wijst gewoon terug naar Grunn.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: ongelovig, lacherig.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Welkom in de bus, Tinus.": {
 "src": "tammo/welkom_in_de_bus_tinus_1754584e.mp3",
@@ -49532,13 +49598,14 @@
 },
 "Tammo|Wie de trap op loopt, krijgt uitzicht. En spierpijn.": {
 "src": "tammo/wie_de_trap_op_loopt_krijgt_uitz_f1978d1a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Wel de trap op lopt, kriegt oetzicht. En spierpien.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
+"input": "Wie de trap op loopt, krijgt uitzicht. En spierpijn.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: vertellend, trots op de stad.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Wie heb je verteld waar we waren?": {
 "src": "tammo/wie_heb_je_verteld_waar_we_waren_a7262ac7.mp3",
@@ -49563,13 +49630,14 @@
 },
 "Tammo|Wie hier woont, heeft een tuin die meebeweegt.": {
 "src": "tammo/wie_hier_woont_heeft_een_tuin_di_909d2e7b.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Wel hier woont, het n tuun dij metbeweegt.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
+"input": "Wie hier woont, heeft een tuin die meebeweegt.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: grappig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Wie is die man.": {
 "src": "tammo/wie_is_die_man_391f1b51.mp3",
@@ -49706,12 +49774,12 @@
 "src": "tammo/wie_zijn_dat_4aea1793.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Wie binnen dat?",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
+"input": "Wie zijn dat?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-28"
+"date": "2026-12-13"
 },
 "Tammo|Wie zijn die twee?": {
 "src": "tammo/wie_zijn_die_twee_eb720bf9.mp3",
@@ -50078,13 +50146,14 @@
 },
 "Tammo|Zevenennegentig meter. De langste Stadjer die nooit verhuist.": {
 "src": "tammo/zevenennegentig_meter_de_langste_0b75afcc.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Zevenennegentig meter. De langste Stadjer dij nooit verhoest.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
+"input": "Zevenennegentig meter. De langste Stadjer die nooit verhuist.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Zij kreeg de bal.": {
 "src": "tammo/zij_kreeg_de_bal_c8d11a69.mp3",
@@ -50145,12 +50214,12 @@
 "src": "tammo/zo_langzaam_lees_je_niet_b99ef348.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
-"input": "Zo langzoam leest doe nait.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"input": "Zo langzaam lees je niet.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-22"
+"date": "2026-12-13"
 },
 "Tammo|Zo werkt verkopen niet.": {
 "src": "tammo/zo_werkt_verkopen_niet_162c762f.mp3",
@@ -50242,13 +50311,14 @@
 },
 "Tammo|Zwaai maar. Ze zwaaien terug. Of ze gooien een brood.": {
 "src": "tammo/zwaai_maar_ze_zwaaien_terug_of_z_d6a7f924.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Zwaai mor. Zai zwaaien weer. Of ze gooien n brood.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
+"input": "Zwaai maar. Ze zwaaien terug. Of ze gooien een brood.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: enthousiaste rondvaartgids door een bootspeaker, speels.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Zwaaien we terug?": {
 "src": "tammo/zwaaien_we_terug_179580fe.mp3",
@@ -50379,13 +50449,14 @@
 },
 "Tammo|…Straks.": {
 "src": "tammo/straks_624071a2.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
 "input": "…Straks.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: zacht, warm, een beetje uitdagend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zacht, warm, een beetje uitdagend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|…Voor de grip.": {
 "src": "tammo/voor_de_grip_1848a5dc.mp3",
@@ -50571,6 +50642,17 @@
 "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-28"
+},
+"Tante Aaltje|Dat regel ik met papieren. Eén ding tegelijk.": {
+"src": "tante_aaltje/dat_regel_ik_met_papieren_ee_n_d_6e28055d.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Achernar",
+"input": "Dat regel ik met papieren. Eén ding tegelijk.",
+"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-13"
 },
 "Tante Aaltje|Dat zeg ik ook. Maar de bieten luisteren niet.": {
 "src": "tante_aaltje/dat_zeg_ik_ook_maar_de_bieten_lu_8f955326.mp3",
@@ -52889,7 +52971,7 @@
 "input": "Ach, wat een dikke duif.",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw. Tone: geamuseerd, koerend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~f|Ahoi!": {
@@ -53204,7 +53286,7 @@
 "input": "Dat was mijn kroket!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw. Tone: woedend, schreeuwend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~f|De Kiekdeuse. Je kunt er niet omheen kijken.": {
@@ -53866,7 +53948,7 @@
 "input": "Hé! Mijn jas!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw. Tone: berustend, droog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~f|Hé! Mijn patat!": {
@@ -53878,7 +53960,7 @@
 "input": "Hé! Mijn patat!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw. Tone: die boos is, jammerend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~f|Hé! Rot op, joh!": {
@@ -54319,7 +54401,7 @@
 "input": "Kijk, een duifje!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw. Tone: geamuseerd, koerend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~f|Kom d'r ook in!": {
@@ -54411,7 +54493,7 @@
 "input": "Kreng van een duif!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw. Tone: berustend, droog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~f|Kun je me met de toren erop zetten?": {
@@ -55588,7 +55670,7 @@
 "input": "Ach, wat een dikke duif.",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse man. Tone: geamuseerd, koerend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|Afstappen, de tied is om!": {
@@ -55743,13 +55825,14 @@
 },
 "~m|Bijna thuis. d’Olle Grieze wacht al.": {
 "src": "bubbles/m/bijna_thuis_d_olle_grieze_wacht__f339b7e8.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Bieno thoes. d’Olle Grieze wacht al.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "Bijna thuis. d’Olle Grieze wacht al.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "~m|Bist betoeterd?": {
 "src": "bubbles/m/bist_betoeterd_87b210e3.mp3",
@@ -55803,13 +55886,14 @@
 },
 "~m|Daar is d’Olle Grieze weer. Dan zit het goed.": {
 "src": "bubbles/m/daar_is_d_olle_grieze_weer_dan_z_60649a59.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "Doar is d’Olle Grieze weer. Dan zit t goud.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"input": "Daar is d’Olle Grieze weer. Dan zit het goed.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "~m|Daar is mijn busje! Voorzichtig, hè!": {
 "src": "bubbles/m/daar_is_mijn_busje_voorzichtig_h_5cc89b32.mp3",
@@ -55931,7 +56015,7 @@
 "input": "Dat was mijn kroket!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse man. Tone: die boos is, jammerend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|De Kiekdeuse. Je kunt er niet omheen kijken.": {
@@ -56582,7 +56666,7 @@
 "input": "Hé! Belediging van een ambtenaar!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse agent. Tone: woedend, pompeus.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|Hé! Dat is mijn fiets! Ik stond er maar vijf minuutjes!": {
@@ -56644,7 +56728,7 @@
 "input": "Hé! Mijn jas!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse man. Tone: geschrokken, jammerend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|Hé! Mijn patat!": {
@@ -56656,7 +56740,7 @@
 "input": "Hé! Mijn patat!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse man. Tone: woedend, schreeuwend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|Hé! Niet zo hard, wij zijn groot!": {
@@ -57146,7 +57230,7 @@
 "input": "Kijk, een duifje!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse man. Tone: lacherig, vertederd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|Kom d'r ook in!": {
@@ -57268,7 +57352,7 @@
 "input": "Kreng van een duif!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse man. Tone: vol walging, verontwaardigd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|Kun je me met de toren erop zetten?": {
@@ -57464,7 +57548,7 @@
 "input": "Mijn pet! Mijn nieuwe pet!",
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse agent. Tone: beledigd, verontwaardigd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-09",
+"date": "2026-12-13",
 "dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "~m|Mis. Mor t geluud was goud.": {
@@ -58567,12 +58651,13 @@
 },
 "~m|d’Olle Grieze in zicht. Bijna thuis.": {
 "src": "bubbles/m/d_olle_grieze_in_zicht_bijna_thu_5b9e154b.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
 "voice": "Orus",
-"input": "d’Olle Grieze in zicht. Bieno thoes.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "d’Olle Grieze in zicht. Bijna thuis.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 }
 }

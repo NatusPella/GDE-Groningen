@@ -89,7 +89,7 @@ Deze lijst komt uit dezelfde telling als de ratel en `node scripts/ds3_dekkingli
 
 <!-- ds3-dekkinglijst:begin -->
 
-Totaal nog te doen: kleur 1, glas 111, oud 0, font 15, klein 1, lus 0, lang 0, emoji 0, svg 31 in 55 bestanden (bewust buiten de telling: 21).
+Totaal nog te doen: kleur 1, glas 111, oud 0, font 11, klein 1, lus 0, lang 0, emoji 0, svg 31 in 54 bestanden (bewust buiten de telling: 21).
 
 | bestand | kleur | glas | oud | font | klein | lus | lang | emoji | svg |
 |---|---|---|---|---|---|---|---|---|---|
@@ -103,11 +103,10 @@ Totaal nog te doen: kleur 1, glas 111, oud 0, font 15, klein 1, lus 0, lang 0, e
 | `game/js/heist.css` |  | 4 |  |  |  |  |  |  |  |
 | `game/js/regelwidget.js` |  |  |  |  |  |  |  |  | 4 |
 | `game/js/trailer.js` |  | 2 |  | 2 |  |  |  |  |  |
-| `game/js/furniture.js` |  |  |  | 3 |  |  |  |  |  |
 | `game/js/intromontage.js` |  | 3 |  |  |  |  |  |  |  |
 | `game/js/onlineconsent.css` |  | 3 |  |  |  |  |  |  |  |
 | `game/js/startscreen.css` |  | 3 |  |  |  |  |  |  |  |
-| `game/js/storycontact.js` |  | 2 |  | 1 |  |  |  |  |  |
+| `game/js/furniture.js` |  |  |  | 2 |  |  |  |  |  |
 | `game/js/loopbaanui.js` |  |  |  |  |  |  |  |  | 2 |
 | `game/js/lowhealth.js` |  | 2 |  |  |  |  |  |  |  |
 | `game/js/missionicons.js` |  |  |  |  |  |  |  |  | 2 |
@@ -115,7 +114,7 @@ Totaal nog te doen: kleur 1, glas 111, oud 0, font 15, klein 1, lus 0, lang 0, e
 | `game/js/pigeonmode.js` |  |  |  |  |  |  |  |  | 2 |
 | `game/js/reisrit.js` |  |  |  | 1 | 1 |  |  |  |  |
 | `game/js/sfx/menunav.js` |  | 2 |  |  |  |  |  |  |  |
-| `game/js/treincabine.js` |  | 1 |  | 1 |  |  |  |  |  |
+| `game/js/storycontact.js` |  | 2 |  |  |  |  |  |  |  |
 | `game/js/achievementicons.js` |  |  |  |  |  |  |  |  | 1 |
 | `game/js/achievements.js` |  |  |  |  |  |  |  |  | 1 |
 | `game/js/achievementsui.js` |  |  |  |  |  |  |  |  | 1 |
@@ -144,7 +143,7 @@ Totaal nog te doen: kleur 1, glas 111, oud 0, font 15, klein 1, lus 0, lang 0, e
 | `game/js/shopui.js` |  | 1 |  |  |  |  |  |  |  |
 | `game/js/simhud.js` |  |  |  |  |  |  |  |  | 1 |
 | `game/js/story.js` |  | 1 |  |  |  |  |  |  |  |
-| `game/js/touch.js` |  |  |  | 1 |  |  |  |  |  |
+| `game/js/treincabine.js` |  | 1 |  |  |  |  |  |  |  |
 | `game/js/uitjepaneel.js` |  | 1 |  |  |  |  |  |  |  |
 | `game/js/visboekui.js` |  |  |  |  |  |  |  |  | 1 |
 | `game/js/wrakduikenlive.js` |  | 1 |  |  |  |  |  |  |  |

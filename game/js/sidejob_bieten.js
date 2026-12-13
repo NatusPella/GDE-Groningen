@@ -13,6 +13,7 @@ import {
 import { wgsToWorld } from './rdnew.js';
 import { hulpStap, hulpTip } from './bijbaanhulp.js';
 import { spawnJobVehicle, vehicleSpeed } from './sidejobkit.js';
+import { bietenRegels } from './jobregels.js'; // #989
 import { TRACTOR_MODEL } from './vehicle.js';
 import { ankerMetWeg } from './bijbaananker.js';
 import { heeftEigenAkker } from './boerderijlive.js';
@@ -254,6 +255,7 @@ export default {
         marker: naarBegin ? { x: rij.ax, y: rij.ay } : { x: rij.bx, y: rij.by },
         dots: d.rijen.slice(s.rij + 1).map((r) => ({ x: r.ax, y: r.ay })),
         help: true,
+        regels: bietenRegels(s, d.prev ? d.prev.speed : 0, V_MIN),
         progress: `Bietenoogst · rij ${Math.min(s.rij + 1, RIJEN)}/${RIJEN} · geoogst ${Math.round(oogstFractie(s) * 100)}%`,
         goal: { label: naarBegin ? 'Naar het begin van de rij' : 'Rooi de rij tot het eind', desc: `Rij recht door met ${V_MIN} tot ${Math.floor(s.vMax)} meter per seconde` },
       };
@@ -261,6 +263,7 @@ export default {
     return {
       marker: { x: d.hoop.x, y: d.hoop.y },
       help: true,
+      regels: bietenRegels(s, 0, V_MIN),
       progress: `Bietenoogst · lading ${Math.round(s.kwaliteit)}% · geoogst ${Math.round(oogstFractie(s) * 100)}%`,
       goal: { label: 'Naar de bietenhoop', desc: 'Rustig rijden: de bieten rollen van de kar' },
     };

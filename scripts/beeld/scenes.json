@@ -4104,6 +4104,540 @@
           "wacht": 200
         }
       ]
+    },
+    {
+      "id": "politie-buiten-zone",
+      "titel": "Minimap met zoekgebied op 300 m: geen uitgangsmarkering buiten de zone (#1557)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "eval": "const p = world.player; world.wanted = 2; const o = world.police; o.searching = true; o.searchCenter = { x: p.x + 300, y: p.y }; o.searchRadius = 150;"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "heist-gezien-meter",
+      "titel": "Heist: de gezien-meter (oog, bijna gezien) (#989)",
+      "acties": [
+        {
+          "eval": "const U = await import('/js/heistui.js'); U.gezienMeter(0.75);"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "bijbaan-bieten",
+      "titel": "Bietenoogst: rooisnelheid-meter (#989)",
+      "acties": [
+        {
+          "eval": "const sj = world.sideJob || (world.sideJob = {}); const J = await import('/js/jobregels.js'); Object.assign(sj, { active: true, id: 'bijbaan-bieten', label: 'Bietenoogst: rooisnelheid-meter (#989)', progress: 'Bietenoogst · rij 2/6 · geoogst 30%', goal: {\"label\":\"Rooi de rij tot het eind\",\"desc\":\"Rij recht door met 2 tot 6 meter per seconde\"}, regels: J.bietenRegels({ phase: 'rooien', vMax: 6.2, kwaliteit: 90 }, 5.6, 2) }); "
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "bijbaan-vracht",
+      "titel": "Vrachtrit: vier stappen en ladingmeter (#989)",
+      "acties": [
+        {
+          "eval": "const sj = world.sideJob || (world.sideJob = {}); const J = await import('/js/jobregels.js'); Object.assign(sj, { active: true, id: 'bijbaan-vracht', label: 'Vrachtrit: vier stappen en ladingmeter (#989)', progress: 'Rit 1 · laden 4 s · lading 80% heel', goal: {\"label\":\"Laden bij de oplegger\",\"desc\":\"blijf staan, de laadploeg is bezig\"}, regels: J.vrachtRegels('load', 80) }); "
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "duif-toetsen",
+      "titel": "Duif-modus: kernregels (#989)",
+      "acties": [
+        {
+          "eval": "const P = await import('/js/pigeonmode.js'); P.startPigeonMode(world);"
+        },
+        {
+          "wacht": 40
+        }
+      ]
+    },
+    {
+      "id": "menu-verhaal-opdrachten",
+      "titel": "Verhaal: opdrachten in zeefdruk (#999, #997)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "opdrachten"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-verhaal-personages",
+      "titel": "Verhaal: personages en telefoon (#998)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "personages"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-verhaal-dagboek",
+      "titel": "Verhaal: dagboek (#999)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "dagboek"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-todo",
+      "titel": "Activiteiten (Te doen) (#999, #1013)",
+      "soort": "menu",
+      "tab": "todo",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-loopbaan",
+      "titel": "Loopbanen en bijbanen (#999)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-spullen",
+      "titel": "Spullen (#1013)",
+      "soort": "menu",
+      "tab": "spullen",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-veroverd",
+      "titel": "Veroverd (#999)",
+      "soort": "menu",
+      "tab": "veroverd",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-prestaties",
+      "titel": "Prestaties (#999)",
+      "soort": "menu",
+      "tab": "prestaties",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-fotos",
+      "titel": "Foto's (#1492)",
+      "soort": "menu",
+      "tab": "fotos",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-spel-samen",
+      "titel": "Spel: Samen spelen (#1001)",
+      "soort": "menu",
+      "tab": "spel",
+      "opts": {
+        "sub": "samen"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-spel-acties",
+      "titel": "Spel: opslaan en stoppen (#1492)",
+      "soort": "menu",
+      "tab": "spel",
+      "opts": {
+        "sub": "acties"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-video",
+      "titel": "Instellingen: Beeld (#997)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-display",
+      "titel": "Instellingen: Interface (#1497)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "display"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-a11y",
+      "titel": "Instellingen: Toegankelijkheid met Rustig drukwerk (#992)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "a11y"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-settings-online",
+      "titel": "Instellingen: Samen spelen (#1001)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "online"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-controls",
+      "titel": "Besturing (#1492)",
+      "soort": "menu",
+      "tab": "controls",
+      "opts": {
+        "sub": "toetsen"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-voetbal",
+      "titel": "Voetbal (#1497)",
+      "soort": "menu",
+      "tab": "voetbal",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-over",
+      "titel": "Over (#1497)",
+      "soort": "menu",
+      "tab": "over",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-streken",
+      "titel": "Cheats (#1497)",
+      "soort": "menu",
+      "tab": "streken",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "menu-boerderij-snack",
+      "titel": "Land en bedrijf: Snackwagen (#1013)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "snack"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-pashok",
+      "titel": "Pashokje in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openFittingRoom(world, 'beeld-pashok', p.x, p.y);"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-kleding",
+      "titel": "Kledingbalie in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openClothingCounter(world, 'beeld-kleding', 'Kledingwinkel');"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-kapper",
+      "titel": "Kapper in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openHairCounter(world, 'Kapsalon');"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-slapen",
+      "titel": "Slaapmenu in zeefdruk (#1260)",
+      "acties": [
+        {
+          "eval": "const F = await import('/js/furniture.js'); F.openSleepMenu(world, { sleep() {}, hours: 8 });"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-wanted-achtervolging",
+      "titel": "HUD: drie sterren, achtervolging (#995, #1213)",
+      "acties": [
+        {
+          "eval": "world.wanted = 3;"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-wanted-zoeken",
+      "titel": "HUD: zoeken, teller en zoekbalk, minimap met zoekcirkel (#995, #989, #1213)",
+      "acties": [
+        {
+          "eval": "const p = world.player; world.wanted = 2; const o = world.police; o.searching = true; o.searchCenter = { x: p.x + 20, y: p.y }; o.searchRadius = 150;"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-nacht-rijden",
+      "titel": "HUD bij schemer (#993)",
+      "klok": 19.5,
+      "acties": [
+        {
+          "klok": 19.5
+        },
+        {
+          "wacht": 20
+        }
+      ]
     }
   ]
 }
