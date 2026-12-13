@@ -226,6 +226,8 @@ BUITEN.add('balloonride3d.js'); // de ballonrit-regel (#1377): een tekstregel on
 BUITEN.add('sightingnotice.js'); // de ontdekmelding (#1415): zet alleen tekst in het element van de plaatsnaam; de kleuren staan in hud_panel.css (tokens)
 BUITEN.add('gpudiag.js');
 BUITEN.add('gpuherstel.js'); // de donkere sluier bij een verloren beeldcontext: een vlak, geen HUD-chroom
+BUITEN.add('divefx3d.js'); // het beeld onder water: een effect op de camera (#1578), geen HUD-chroom
+BUITEN.add('invariantpanel.js'); // het ontwikkelpaneel (F7): alleen met ?dev, niet voor de speler
 BUITEN.add('recapcardrun.js'); // de recapkaart Waar waren we? bouwt op de ds-kaartstijl; eigen kleuren komen uit tokens
 BUITEN.add('departuretimelineui.js'); // de tijdlijn in het vertrekbord: een element van het bord, geen HUD-chroom
 BUITEN.add('voetbalcarriereui.js'); // een paneel in het pauzemenu (Loopbanen), geen HUD-chroom

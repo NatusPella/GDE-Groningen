@@ -350,7 +350,7 @@ export const SURFACES = {
   menu: { files: ['pausemenu.js', 'career_choice_ui.js', 'menumelding.js', 'veroverdpanel.js', 'beleidswinkel.js', 'mapview.js', 'phone.js', 'todoui.js', 'garageui.js', 'spullen.js', 'shopui.js', 'verhaalui.js', 'profileoverlay.js', 'loopbaanui.js', 'boerderijui.js', 'farmcards.js', 'visboekui.js', 'startscreen.js', 'furniture.js', 'gfxprofile.js', 'samenkeuze.js', 'textfield.js', 'achievementsui.js', 'cheatsui.js', 'fotomodusui.js'], own: 'de speler opent het zelf; het is modaal en de rest wacht. Prestaties, Cheats en de fotomodus zetten hun eigen opmaak op (zetCss in elk bestand) maar zijn panelen van ditzelfde menu, dus ze staan hier en niet als eigen surface' },
   diagnose: { files: ['gpudiag.js'], zone: 'B', p: P1, own: 'het venster Technische info (Instellingen > Beeld): de speler opent het zelf en sluit het weer' },
   invoer: { files: ['input.js', 'touch.js', 'aimassist.js'], own: 'invoer en richtkruis; vragen de aandacht niet' },
-  dev: { files: ['storydev.js', 'storytest.js', 'testmenu.js', 'padtest.js', 'trailer.js'], own: 'ontwikkel- en promohulpen; niet voor de speler' },
+  dev: { files: ['storydev.js', 'storytest.js', 'testmenu.js', 'padtest.js', 'trailer.js', 'invariantpanel.js'], own: 'ontwikkel- en promohulpen; niet voor de speler' },
   effect: { files: ['postfx3d.js', 'drunk.js', 'gpuherstel.js'], own: 'schermeffect zonder tekst (flits, kleur); geen informatie; gpuherstel.js is de donkere sluier als de beeldkaart even wegvalt' },
 };
 
