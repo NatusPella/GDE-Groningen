@@ -10,7 +10,7 @@ import { disguiseStars, pieceDisguises, DISGUISE_TEXT } from './disguise.js'; //
 import {
   ownsPiece, ownedPieces, givePiece, effectiveWorn, wornPieces, wearPiece, takeOffSlot, takeOffBlock, wearSet, setPriceFor, missingOf, setBonus,
   presetsOf, presetCode, savePreset, wearPreset, getBody, setBody, shopStock, shopProfiles, shopPrice, saleOn, wornMatches, ownsAll, clothingStats,
-  presetIsWorn, presetHolding, suggestPresetName, canUndoPreset, undoPreset,
+  presetIsWorn, presetHolding, suggestPresetName, canUndoPreset, undoPreset, clearPreset,
 } from './clothing.js';
 import { euro } from './geldtekst.js';
 import { BODY_IDS, BODY_TYPES } from './clothinghair.js';
@@ -184,6 +184,8 @@ export function wardrobeSections(ctx) {
       },
     };
   });
+  // golf4-g2: een bewaarde outfit weer weggooien (clearPreset bestond al, de kast kende hem niet)
+  presets.forEach((p, i) => { if (p) saveItems.push({ id: 'cx-' + i, icon: 'kl_outfit', label: `Gooi ${p.name} weg`, desc: 'De stukken blijven in je kast, alleen de bewaarde outfit verdwijnt', price: 0, keepFocus: true, verb: 'Weggooien', preview: ctx.previewOf({ ...p.worn }), buy() { return clearPreset(ch, i) ? `${p.name} weggegooid` : null; } }); });
   if (canUndoPreset(ch)) {
     saveItems.push({
       id: 'cu', icon: 'kl_outfit', label: 'Zet de vorige outfit terug', desc: 'Je laatste overschrijving ongedaan maken', price: 0, keepFocus: true, verb: 'Terugzetten',
