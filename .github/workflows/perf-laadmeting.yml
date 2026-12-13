@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   laadmeting:
-    if: github.repository == 'NatusPella/GDE-Groningen'
+    if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
