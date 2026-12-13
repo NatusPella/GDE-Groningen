@@ -841,6 +841,8 @@ function speakerName(key, npc) {
 // Lines are [who, text, opts?] (a Frisian line's Dutch subtitle comes from
 // subtitles.js, keyed by its text);// Frisian line (shown under it), opts.clue marks a story clue (camera
 // push-in, a soft sting, a highlighted subtitle).
+// #1658: een scène eindigt niet 0,4 s na het laatste woord maar met een adempauze (0,9 s); een regel kan met opts.pause een stilte krijgen (dialogueform.js, 0,2 tot 3 s)
+export const SCENE_END_BREATH = 0.8;
 function timeline(lines, npc, lead = 0.5) {
   let t = lead;
   const out = lines.map(([who, text, o]) => {
@@ -850,10 +852,10 @@ function timeline(lines, npc, lead = 0.5) {
     const d = voice ? Math.max(lineDur(text), voice.dur + 0.25) : readingTime(text, getSettings().readingTime);
     const l = { who, speaker, text, at: t, dur: d, voice, radio: !!(o && o.radio), clue: !!(o && o.clue), look: (o && o.look) || null, cam: (o && o.cam) || null, card: (o && o.card) || null, kiss: !!(o && o.kiss) };
     // ov (dialoogvorm.js): de volgende regel begint zoveel seconden voor het einde van deze (een reactie die erdoorheen valt)
-    t += d + 0.1 - (o && Number.isFinite(o.ov) ? Math.max(0, Math.min(1.2, o.ov, d - 0.5)) : 0);
+    t += d + (o && Number.isFinite(o.pause) ? Math.max(0.2, Math.min(3, o.pause)) : 0.1) - (o && Number.isFinite(o.ov) ? Math.max(0, Math.min(1.2, o.ov, d - 0.5)) : 0);
     return l;
   });
-  return { lines: out, total: t + 0.3 };
+  return { lines: out, total: t + SCENE_END_BREATH };
 }
 
 // --- props: the trekker-limo and the (golden or chocolate) Eierbal ----------------
