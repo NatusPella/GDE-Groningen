@@ -38,3 +38,7 @@ Elke verhuizing krijgt een kort moment, geen losse missie: een overgangsscène o
 ## Nog niet bekeken
 
 Niets hiervan is in beeld gezien: de interieurvarianten bestaan alleen als naam (`interior`) tot ze in het flat-interieursysteem zijn gebouwd; zie docs/VERHAAL-VERIFICATIE-21-11.md.
+
+## Thuis groeit mee (#1372, 13-12)
+
+`game/js/homegrowth.js` bepaalt de thuisstand uit het verhaal: kaal (opening), opgeknapt (na het werkbewijs M03, met verf, kast en na de soep de foto van Beppe), de hoeve als tweede huis (A1, nooit verplicht; de flat blijft bezoekbaar) en het museum bij het slot (F5). Test: `scripts/homegrowth_test.mjs`. Nog niet gekoppeld aan home3d/thuis3d en niet in beeld gezien; elke stand moet op 720p en 1080p bekeken worden zodra de beeldservice het interieur toont. Samen spelen: de stand is per speler, de wereld verandert er niet door.
