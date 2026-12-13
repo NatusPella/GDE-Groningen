@@ -321,12 +321,12 @@ function squashHair(rig, p, P, v0, face, kind) {
 // Uitdrukkingen (personages 2): het pack heeft geen mond in de kleuren en platte ogen; mond en wenkbrauwen komen als dunne vlakken
 // op het hoofdbot. look.mood: 'neutraal', 'vrolijk' (mondhoeken omhoog, wenkbrauwen iets op), 'mokkend' (mondhoeken omlaag, wenkbrauwen
 // schuin naar binnen omlaag) of 'verbaasd' (ronde open mond, wenkbrauwen hoog). Per look gekozen uit het zaad; setModularMood wisselt.
-export const MOODS = ['neutraal', 'vrolijk', 'mokkend', 'verbaasd'];
+export const MOODS = ['neutraal', 'vrolijk', 'mokkend', 'verbaasd', 'verdrietig'];   // verdrietig: mondhoeken omlaag en de binnenkant van de wenkbrauwen omhoog (#1311); mokkend is ook de boze blik
 // Wenkbrauwen: drie punten per brauw (een zachte boog); de ogen van een lead (look.warm) krijgen daarbovenop een wit oogvlak, een ronde iris en een glansje.
 const MOOD_SEG = 6, MOOD_V = (MOOD_SEG + 1) * 2 + 12, MOOD_I = MOOD_SEG * 6 + 24;
 // De wenkbrauwen van het pack (haar- en brauwvertices vlak boven het oog) staan laag en schuin naar binnen omlaag: dat is de sneaky blik van Tammo en Tessa.
 // Een lead (look.warm) tilt ze op en richt ze recht (binnenkant iets hoger); bij mokkend blijven ze zoals ze zijn, zodat het verschil met blij blijft.
-const WARM_PACK_BROW = { neutraal: 0.006, vrolijk: 0.006, verbaasd: 0.014, mokkend: 0 };
+const WARM_PACK_BROW = { neutraal: 0.006, vrolijk: 0.006, verbaasd: 0.014, mokkend: 0, verdrietig: 0.008 };
 function liftBrow(P, k, face, lift) {
   const px = P[k], py = P[k + 1], pz = P[k + 2], zm = (face.eyes[0].c[2] + face.eyes[1].c[2]) / 2;
   for (const e of face.eyes) {
@@ -359,7 +359,7 @@ function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
     const pts = [];
     for (let k = 0; k <= MOOD_SEG; k++) {
       const u = k / MOOD_SEG, e = (2 * u - 1) ** 2;
-      pts.push([mood === 'vrolijk' ? my + (look.warm ? WARM_FACE.smile : 0.011) * e - 0.004 : mood === 'mokkend' ? my - 0.009 * e + 0.003 : my - 0.002, mz - hw + 2 * hw * u]);
+      pts.push([mood === 'vrolijk' ? my + (look.warm ? WARM_FACE.smile : 0.011) * e - 0.004 : mood === 'mokkend' ? my - 0.009 * e + 0.003 : mood === 'verdrietig' ? my - 0.006 * e + 0.002 : my - 0.002, mz - hw + 2 * hw * u]);
     }
     strip(pts, mood === 'neutraal' ? 0.0035 : 0.0045, lip);
   }
@@ -371,7 +371,7 @@ function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
     // een lead (look.warm) kijkt open en vriendelijk: de wenkbrauwen hoger, met een zachte boog en de binnenkant iets hoger dan de buitenkant (niet schuin naar binnen omlaag: dat is de sneaky blik); mokkend blijft zoals het was
     const warm = !!look.warm && mood !== 'mokkend', W = WARM_FACE;
     const cz = e.c[2], by = e.c[1] + e.h / 2 + 0.017 + (mood === 'verbaasd' ? 0.013 + 0 : warm ? W.browLift : mood === 'vrolijk' ? 0.005 : 0), inner = cz > zm ? -1 : 1;   // inner = de kant van het midden langs z
-    const lo = mood === 'mokkend' ? -0.007 : warm ? W.browTilt : 0, hi = mood === 'mokkend' ? 0.004 : warm ? 0 : mood === 'vrolijk' ? 0.003 : 0;
+    const lo = mood === 'mokkend' ? -0.007 : mood === 'verdrietig' ? 0.007 : warm ? W.browTilt : 0, hi = mood === 'mokkend' ? 0.004 : mood === 'verdrietig' ? -0.002 : warm ? 0 : mood === 'vrolijk' ? 0.003 : 0;
     const yz = (side) => (side === inner ? lo : hi);   // side -1 = kleine z, +1 = grote z
     const z0 = cz - 0.017, z1 = cz + 0.017, y0 = by + yz(-1), y1 = by + yz(1), t = 0.004, ym = (y0 + y1) / 2 + (warm ? W.browArch : 0);
     put(x, y0 + t / 2, z0, brow); put(x, ym + t / 2, cz, brow); put(x, y1 + t / 2, z1, brow); put(x, y1 - t / 2, z1, brow); put(x, ym - t / 2, cz, brow); put(x, y0 - t / 2, z0, brow);
@@ -832,7 +832,7 @@ function addProceduralAliases(group) {
 
 const NB = 22;
 const _acc = new Float32Array(NB * 4), _pacc = new Float32Array(NB * 3), _pw = new Float32Array(NB);
-const _sp = { speed: 0, dir: 0, turn: 0, grounded: true, vy: 0, jump: false, water: false, climbing: false, seated: false, vehicle: null, cutscene: false, knocked: false, emote: null };
+const _sp = { speed: 0, dir: 0, turn: 0, grounded: true, vy: 0, jump: false, water: false, climbing: false, seated: false, vehicle: null, cutscene: false, knocked: false, emote: null, crouch: false, interact: null, push: false };
 
 // Telt clip `c` op tijd u (0..1 van de cyclus) met gewicht w op bij de accumulatoren (quaternion met tekencorrectie, positie).
 function accumulate(rig, c, u, w) {
@@ -890,6 +890,7 @@ export const STATE_CLIPS = {
   drive: ['UAL_Driving_Loop'], ride: ['UAL_Driving_Loop'], swim: ['UAL_Swim_Idle_Loop', 'UAL_Swim_Fwd_Loop'],
   jump: ['UAL_Jump_Start'], fall: ['UAL_Jump_Loop'], land: ['UAL_Jump_Land'], climb: ['UAL_Push_Loop'],
   knockdown: ['UAL_Death01'], getup: ['UAL_Sitting_Exit'], emote: ['Wave'], cutscene: null,
+  crouch: ['UAL_Crouch_Idle_Loop'], interact: ['UAL_Interact'], pickup: ['UAL_PickUp_Table'], push: ['UAL_Push_Loop'],
 };
 const LOCO = new Set(['idle', 'locomotion', 'sprint', 'start', 'stop', 'turn', 'cutscene']);
 // Telt de pose van state si (tijd t in die state) met gewicht w op bij de accumulatoren.
@@ -1038,7 +1039,7 @@ export function animateModular(mesh, speed, dt) {
 // pack is ingebakken), dus de voet schuift naar zijn grond en het been draait met analytische twee-bot-IK naar de voet toe.
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c3 = new THREE.Vector3(), _t = new THREE.Vector3(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const _qw = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _n = new THREE.Vector3();
-const _plant = { drop: 0, liftL: 0, liftR: 0 }, _ank = [new THREE.Vector3(), new THREE.Vector3()], _d = [0, 0];
+const _plant = { drop: 0, liftL: 0, liftR: 0 }, _ank = [new THREE.Vector3(), new THREE.Vector3()], _d = [0, 0], _bl = [[0, 0], [0, 0]];   // _bl: de botlengtes dij en scheen, gemeten vóór het zakken van de heup
 
 // Draai bot `bone` in wereldruimte met quaternion r (om zijn eigen oorsprong).
 function rotateWorld(bone, r) {
@@ -1402,6 +1403,9 @@ export function plantFeetModular(mesh, ground, w = 1) {
   mesh.updateMatrixWorld(true);
   for (let k = 0; k < 2; k++) {
     B[k === 0 ? I.footL : I.footR].getWorldPosition(_ank[k]);
+    // de lengtes van dij en scheen uit de houding van nu: na het zakken van de heup klopt de afstand tot de oude enkel niet meer (een sloot van 20 cm bleef 18 cm te hoog)
+    B[k === 0 ? I.upL : I.upR].getWorldPosition(_a); B[k === 0 ? I.loL : I.loR].getWorldPosition(_b);
+    _bl[k][0] = _a.distanceTo(_b); _bl[k][1] = _b.distanceTo(_ank[k]);
     const g = ground(_ank[k].x, _ank[k].z);
     _d[k] = Number.isFinite(g) ? g - mesh.position.y : 0;
   }
@@ -1418,7 +1422,7 @@ export function plantFeetModular(mesh, ground, w = 1) {
     const up = B[k === 0 ? I.upL : I.upR], lo = B[k === 0 ? I.loL : I.loR], foot = B[k === 0 ? I.footL : I.footR];
     _t.copy(_ank[k]); _t.y += _d[k] * w;
     up.getWorldPosition(_a); lo.getWorldPosition(_b); _c3.copy(_ank[k]);
-    const l1 = _a.distanceTo(_b), l2 = _b.distanceTo(_c3);
+    const l1 = _bl[k][0], l2 = _bl[k][1];
     const d = Math.min(l1 + l2 - 1e-4, Math.max(Math.abs(l1 - l2) + 1e-4, _a.distanceTo(_t)));
     // buiten bereik: de voet komt zo ver als het gestrekte been reikt en blijft aan de scheen vast
     if (Math.abs(_a.distanceTo(_t) - d) > 1e-4) _t.sub(_a).setLength(d).add(_a);
