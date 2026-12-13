@@ -6,3 +6,4 @@ Branch `golf7-wens-17` (van integratie-0.73). Per issue: status, commit, test, w
 |---|---|---|---|---|
 | #1654 | gedeeltelijk (seededRandom verhuisd) | zie git log | scripts/seededrandom_test.mjs | geen laadtijd of heap gemeten |
 | #1670 | gedeeltelijk (verkeer, voetgangers en dieren schalen al mee in integratie-0.73 via worldDensity, simload en TOTAL_BUDGET; nu ook rook, vonken en losse lichamen per stand) | zie git log | scripts/fx_laag_test.mjs | geen meting op een zwakke pc; kleine allocaties per beeld niet gedaan |
+| #1656 | gedeeltelijk (voorinstellingen Rechterhand en Linkerhand in Besturing; bug gevonden: Snelheid vasthouden en Praat terug stonden allebei op 0, waardoor herbinden nooit werkte, nu het minteken) | zie git log | scripts/onehandpresets_test.mjs, controls_test, controls_dekking_test, snelheidhouden_test | niet in beeld; muisknoppen herbinden, geluidsrichting, schermnarratie, aanraakvariabelen, middenstip nog open |
