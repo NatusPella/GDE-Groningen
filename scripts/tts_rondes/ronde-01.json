@@ -1316,6 +1316,32 @@
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem trots."
  },
  {
+  "key": "Tante Aaltje|Dat regel ik met papieren. Eén ding tegelijk.",
+  "speaker": "Tante Aaltje",
+  "text": "Dat regel ik met papieren. Eén ding tegelijk.",
+  "area": "N5",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Achernar",
+  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
+  "tag": "rustig, administratief",
+  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
+  "file": "tante_aaltje/dat_regel_ik_met_papieren_ee_n_d_6e28055d.mp3"
+ },
+ {
+  "key": "Dries|De centrale zegt hetzelfde. Die belt me morgen.",
+  "speaker": "Dries",
+  "text": "De centrale zegt hetzelfde. Die belt me morgen.",
+  "area": "D1",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Sadaltager",
+  "who": "gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend",
+  "tag": "joviaal, kletsend",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend. Tone: joviaal, kletsend.",
+  "file": "dries/de_centrale_zegt_hetzelfde_die_b_311d6231.mp3"
+ },
+ {
   "key": "Tammo|Een groot nat veld.",
   "speaker": "Tammo",
   "text": "Een groot nat veld.",

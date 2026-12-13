@@ -1,5 +1,70 @@
 [
  {
+  "key": "Tammo|Fijn, die nieuwe band van de garage. Ze vroegen niks.",
+  "speaker": "Tammo",
+  "text": "Fijn, die nieuwe band van de garage. Ze vroegen niks.",
+  "area": "M02.5",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Orus",
+  "who": "dry, deadpan man in his thirties",
+  "tag": "mompelend, stiekem trots",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+  "file": "tammo/fijn_die_nieuwe_band_van_de_gara_373d6691.mp3"
+ },
+ {
+  "key": "Tante Aaltje|Dat regel ik met papieren. Eén ding tegelijk.",
+  "speaker": "Tante Aaltje",
+  "text": "Dat regel ik met papieren. Eén ding tegelijk.",
+  "area": "N5",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Achernar",
+  "who": "Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief",
+  "tag": "rustig, administratief",
+  "style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
+  "file": "tante_aaltje/dat_regel_ik_met_papieren_ee_n_d_6e28055d.mp3"
+ },
+ {
+  "key": "Dries|De centrale zegt hetzelfde. Die belt me morgen.",
+  "speaker": "Dries",
+  "text": "De centrale zegt hetzelfde. Die belt me morgen.",
+  "area": "D1",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Sadaltager",
+  "who": "gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend",
+  "tag": "joviaal, kletsend",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend. Tone: joviaal, kletsend.",
+  "file": "dries/de_centrale_zegt_hetzelfde_die_b_311d6231.mp3"
+ },
+ {
+  "key": "Geesje|Jelles oma belt Trijntje elk jaar op haar verjaardag.",
+  "speaker": "Geesje",
+  "text": "Jelles oma belt Trijntje elk jaar op haar verjaardag.",
+  "area": "M09.1",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Pulcherrima",
+  "who": "Groningse radiopresentatrice van praatzender Radio Proat, warm en droog",
+  "tag": "warm, ontspannen, als radiopresentatrice",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse radiopresentatrice van praatzender Radio Proat, warm en droog. Tone: warm, ontspannen, als radiopresentatrice.",
+  "file": "geesje/jelles_oma_belt_trijntje_elk_jaa_a0cdd06c.mp3"
+ },
+ {
+  "key": "Anita|De Escapade? Er zit een zender in. Die raken we niet kwijt.",
+  "speaker": "Anita",
+  "text": "De Escapade? Er zit een zender in. Die raken we niet kwijt.",
+  "area": "M10.5",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Callirrhoe",
+  "who": "Nederlandse vrouw, lacherig en ad rem",
+  "tag": "lacherig, ad rem",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+  "file": "anita/de_escapade_er_zit_een_zender_in_caa30816.mp3"
+ },
+ {
   "key": "Tammo|Twee.",
   "speaker": "Tammo",
   "text": "Twee.",
@@ -6318,6 +6383,20 @@
   "who": "dry, deadpan man in his thirties",
   "tag": "zacht, warm, een beetje uitdagend",
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zacht, warm, een beetje uitdagend."
+ },
+ {
+  "key": "Schipper Lubbert|Moi, ik ben Lubbert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.",
+  "speaker": "Schipper Lubbert",
+  "text": "Moi, ik ben Lubbert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.",
+  "area": "Bijbaantjes (baas)",
+  "out": "lines",
+  "lang": "gro",
+  "say": "Moi, ik ben Lubbert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.",
+  "file": "schipper_lubbert/moi_ik_ben_lubbert_mijn_rug_doet_09066c36.mp3",
+  "voice": "Algieba",
+  "who": "oude Groningse schipper met rugpijn, bromstem",
+  "tag": "groaning, apologetic",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse schipper met rugpijn, bromstem. Tone: groaning, apologetic."
  },
  {
   "key": "Tammo|Links het Groninger Museum.",
