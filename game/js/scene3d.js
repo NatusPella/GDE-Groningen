@@ -104,7 +104,7 @@ import { roofTopNear } from './cameraroof.js';
 import { buildRailDecks, disposeStructureGeometries } from './roadstructures3d.js';
 import { snapShadowCenter, shadowPassSkipped } from './shadowsnap.js';
 import { buildPoliceHeliMesh3D, updatePoliceHeliMesh3D } from './police.js';
-import { updateSkyProps3D, buildBalloonWarmup } from './skyprops3d.js';
+import { updateSkyProps3D, buildBalloonWarmup } from './skyprops3d.js'; import { updateHorizon } from './horizon3d.js';
 import { WATER_Y, isInWater } from './util.js';
 import { buildingAt } from './tileplace.js';
 import { preloadLandmarkModels, onLandmarkModelLoaded } from './landmarkmodels.js';
@@ -115,7 +115,7 @@ import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
 import { dynamicScale, cpuLevel, currentPreset } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
-import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js';
+import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
 import { registerLodModel, lodSpec } from './lodregistry.js';
 import { adaptedShadowLevel } from './shadowlevel.js';
@@ -328,11 +328,8 @@ let lookBackWas = false;
 const _fpLook = { x: 0, y: 0, z: 0 };
 
 const buildingMeshes = new Map();
-// Buildings are only ever built once and cached above - if a landmark's real
-// model finishes loading (async) after its building already got its
-// procedural-fallback mesh cached, drop that cache entry so the next
-// syncBuildings() call rebuilds it with the real model instead of leaving
-// it procedural for the rest of the session.
+// Buildings are built once and cached above: if a landmark's real model loads (async) after its procedural fallback was cached,
+// drop that entry so the next syncBuildings() rebuilds it with the real model.
 onLandmarkModelLoaded((name) => {
   for (const [b, mesh] of buildingMeshes) {
     if (b.name !== name) continue;
@@ -877,10 +874,8 @@ function buildPersonActor(shirt, skin, appearance) {
   return enableShadows(mesh, false);
 }
 
-// three.js destroys a shader program as soon as its last material is
-// disposed, so every despawned actor type (and the PMREM re-bake's temporary
-// material) would recompile - a sync stall - the next time it appears. An
-// extra reference per program keeps each compiled variant for the session.
+// three.js destroys a shader program when its last material is disposed, so every despawned actor type would recompile (a sync stall)
+// on its next appearance. An extra reference per program keeps each compiled variant for the session.
 function pinShaderPrograms(r) {
   const programs = r.info.programs;
   const push = programs.push;
@@ -953,12 +948,8 @@ export function init3D(map) {
   scene.userData.sky = { uniforms: skyUniforms };
   scene.userData.lightBase = lightBase;
 
-  // near=0.5 on the ground (not something tiny like 0.15) keeps depth-buffer precision
-  // usable out at DRAW_DIST - too-small a near plane collapses the ground
-  // vs. road/water/green y-offsets into the same depth bucket at range,
-  // which read as "roads just don't render" (ground always won the z-test)
-  // fov is de VERTICALE kijkhoek (three.js): op een breed scherm blijft die
-  // gelijk, de horizontale volgt uit de verhouding (#463)
+  // near=0.5 (not 0.15) keeps depth precision out at DRAW_DIST: a tiny near plane collapses ground/road/water y-offsets into one depth bucket
+  // fov is de VERTICALE kijkhoek (three.js): op een breed scherm blijft die gelijk (#463)
   cam = new THREE.PerspectiveCamera(cameraVerticalFov(getSettings().fov), cameraAspect(innerWidth, innerHeight), NEAR_MIN, DRAW_DIST * 1.4);
   setFxCamera(cam);
   // de route-ribbon (scene3d/routeribbon3d.js) krijgt scene en camera via een
@@ -2979,7 +2970,7 @@ export function update3D(dt, world) {
   // vraagt in die volgorde; de worker krijgt per frame een nieuwe beurt
   noteStreamFocus(focus.x, focus.y, dt);
   noteStreamView(streamAhead, -cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10], pace.viewBias); // waar de camera naar kijkt gaat voor (lodpace.js)
-  focusSpeed = streamAhead.speed;
+  focusSpeed = streamAhead.speed; setLodViewSpeed(focusSpeed); // #1423: de LOD-wissel schuift bij snelheid naar buiten
   geoFrame();
   initBlobPool();
   // #804: met PERF_BUILD_MARKS splitst de hitchprobe het bouwwerk in fasen
@@ -3290,7 +3281,7 @@ export function update3D(dt, world) {
   }
 
   probe.mark('3d:props+wildlife');
-  updateSkyProps3D(world, scene, animDt);
+  updateSkyProps3D(world, scene, animDt); updateHorizon(scene, cam, viewDist >= 350 && !perfOff('horizon')); // #1320
 
   // de camera van dít beeld eerst: de marker meet zijn afstand (en dus zijn kolom,
   // worldmarker3d.js) aan de hand van deze stand, dus een frame oude stand geeft een

@@ -197,6 +197,7 @@ async function bsMain() {
       else if (a.wacht) await wacht(a.wacht);
       else if (a.klok != null) clock(a.klok);
       else if (a.weer) weather(a.weer);
+      else if (a.instelling) { M.set.setSetting(a.instelling.sleutel, a.instelling.waarde); await wacht(a.wacht || 20); } // een instelling voor deze run, bv. worldColor (#1168)
       else if (a.eval) await (0, eval)(`(async () => { ${a.eval}\n})()`); // alleen in dev-runs (GDE_DEV=1, constitutie 9)
     }
   };
@@ -207,6 +208,13 @@ async function bsMain() {
     let ok = true, fout = null, extra = {};
     try {
       try { if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); } catch (er) { /* niets te slaan */ }
+      // per scene een eigen kwaliteit en zichtafstand (scenes.json: quality, zicht), anders die van de preset
+      for (const [sleutel, veld] of [['quality', 'quality'], ['drawDistance', 'zicht']]) {
+        const basis = new RegExp('(?:^|,)' + sleutel + ':([^,]+)').exec(B.preset || '');
+        const w = s[veld] || (basis && basis[1]);
+        if (w) { try { M.set.setSetting(sleutel, w); } catch (e) { /* onbekende instelling */ } }
+      }
+      await wacht(10);
       await resetUi();
       releaseCam();
       leave();

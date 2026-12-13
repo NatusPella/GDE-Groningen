@@ -26,12 +26,14 @@ export function validateScenes(cfg) {
     if (typeof s.titel !== 'string' || !s.titel) fouten.push(`${w}: titel ontbreekt`);
     if (s.soort !== 'winkel' && s.soort !== 'boot' && s.soort !== 'winkelfp' && !isPlek(s.plek)) fouten.push(`${w}: plek moet 'thuis', {landmark} of {x,y} zijn`);
     if (s.formaat !== undefined && !FORMAAT_RE.test(s.formaat)) fouten.push(`${w}: formaat moet BxH zijn, bv. 1920x1080 of 3840x2160`);
+    if (s.quality !== undefined && !['laag', 'middel', 'hoog'].includes(s.quality)) fouten.push(`${w}: quality moet laag, middel of hoog zijn`);
+    if (s.zicht !== undefined && !['kort', 'normaal', 'ver', 'heelver'].includes(s.zicht)) fouten.push(`${w}: zicht moet kort, normaal, ver of heelver zijn`);
     if (s.cam !== undefined && !isVec(s.cam)) fouten.push(`${w}: cam moet [dx,dy,dz] zijn`);
     if (s.kijk !== undefined && !isVec(s.kijk)) fouten.push(`${w}: kijk moet [dx,dy,dz] zijn`);
     if (s.soort === 'regiescene' && !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(s.regie || '')) fouten.push(`${w}: regiescene heeft een regie (scene-id uit cutpreview) nodig`);
     if (s.soort === 'boot' && (typeof s.model !== 'string' || !Number.isFinite(s.afstand))) fouten.push(`${w}: boot heeft een model en een afstand nodig`);
     if (s.soort === 'menu' && typeof s.tab !== 'string') fouten.push(`${w}: menu heeft een tab nodig`);
-    if (s.acties !== undefined && !(Array.isArray(s.acties) && s.acties.every((a) => a && typeof a === 'object' && ['toets', 'wacht', 'klok', 'weer', 'eval', 'bezitOpen', 'bezitKoop', 'bezitKaart', 'bezitNaarPerceel', 'fietserOmver', 'klim', 'zit', 'gezicht', 'instap', 'camRel', 'werkplaats', 'bezitVee', 'bezitKeten', 'bezitScroll', 'bezitPand', 'straatEvent'].some((k) => k in a)))) fouten.push(`${w}: acties moeten {toets|wacht|klok|weer|eval} zijn`);
+    if (s.acties !== undefined && !(Array.isArray(s.acties) && s.acties.every((a) => a && typeof a === 'object' && ['toets', 'wacht', 'klok', 'weer', 'instelling', 'eval', 'bezitOpen', 'bezitKoop', 'bezitKaart', 'bezitNaarPerceel', 'fietserOmver', 'klim', 'zit', 'gezicht', 'instap', 'camRel', 'werkplaats', 'bezitVee', 'bezitKeten', 'bezitScroll', 'bezitPand', 'straatEvent'].some((k) => k in a)))) fouten.push(`${w}: acties moeten {toets|wacht|klok|weer|eval} zijn`);
   }
   return fouten;
 }

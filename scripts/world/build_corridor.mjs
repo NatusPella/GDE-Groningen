@@ -19,6 +19,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import * as G from '../../game/js/gdt.js';
+import { bakeAoGrid, AO_NAME } from '../../game/js/bakedao.js'; // #1319
 import * as WB from '../../game/js/worldbuilder.js';
 import { registerBuilderHooks } from '../../game/js/builderhooks.js';
 import { RULES } from '../../game/js/junctions.js';
@@ -458,6 +459,8 @@ export function tileBlob(i, j, list, gid, flags, builder, stats = null, extras =
   if (!sections.length) return null;
   // the AHN terrain of the tile (build_province.mjs --terrain; #78)
   if (extras && extras.terrain) sections.push({ type: G.SECTION.RASTER, raster: extras.terrain });
+  // #1319: gebakken licht (GDE_BAKE_AO=1): extras.ao zijn de gebouwen van deze tegel en haar buren; geen schaduwgevend gebouw, geen blob
+  if (extras && extras.ao) { const ao = bakeAoGrid(extras.ao, i, j); if (ao) sections.push({ type: G.SECTION.BLOB, name: AO_NAME, bytes: ao }); }
   const n = Object.fromEntries(PER_TILE.filter((q) => rows[q].length).map((q) => [q, rows[q].length]));
   if (mapped.length) n.furniture = mapped.length;
   if (junctions.length) n.junctions = junctions.length;

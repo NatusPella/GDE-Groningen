@@ -5,6 +5,7 @@
 #   regressie  scripts/kwaliteit/beeldregressie.mjs  beeldregressie op vaste camerapunten tegen referenties van een eerdere run (#1301)
 #   videoqa    scripts/videoqa/run.mjs  video-QA met frame-analyse, standaard 10 minuten (#1302)
 #   jacht      scripts/screenshotjacht.mjs  screenshotjacht met vaste seed, galerij als artifact (#1284)
+#   popin      scripts/qa/popin.mjs  pop-in voor en na op dezelfde build (A/B met ?perfoff=parkedfade+lodsnelheid: #1423, #1548), tabel in de samenvatting
 # Software-GL (Mesa) op een runner: fps en pixels zijn niet vergelijkbaar met een echte GPU. Daarom bewaart `regressie` zijn eigen
 # referenties (artifact meetmachine-referentie, bij `ververs`) en vergelijkt hij alleen tegen referenties van een eerdere run van deze
 # workflow (invoer `referentie_run`), nooit tegen de goedgekeurde beelden van de GPU-machine (GDE_BEELDMANIFEST=geen).
@@ -15,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       onderdelen:
-        description: 'fps, regressie, videoqa, jacht (komma-gescheiden) of alles'
+        description: 'fps, regressie, videoqa, jacht, popin (komma-gescheiden) of alles'
         required: false
         default: 'fps'
         type: string
@@ -72,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        onderdeel: [fps, regressie, videoqa, jacht]
+        onderdeel: [fps, regressie, videoqa, jacht, popin]
     env:
       GH_TOKEN: ${{ github.token }}
       # bij een push naar ci/** (proef: raak dit bestand aan) zijn er geen invoer: fps en regressie, en de regressie maakt dan zijn eigen referentie
@@ -216,6 +217,23 @@ jobs:
           [ "$code" -le 1 ] && exit 0
           exit $code
 
+      - name: popin (pop-in voor en na, #1423 #1548)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'popin'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          export GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game"
+          UIT="$GITHUB_WORKSPACE/meetmachine-uit/popin"
+          mkdir -p "$UIT"
+          set +e
+          # voor: de nieuwe regels uit (parkedfade, lodsnelheid); na: aan. Zelfde build, zelfde routes (autorit door het centrum, een dorp).
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/qa/popin.mjs --tag=voor --flags=perfoff=parkedfade+lodsnelheid --only=cdrive,dorp --dur=30000 --shots=0 --out="$UIT"
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/qa/popin.mjs --tag=na --only=cdrive,dorp --dur=30000 --shots=0 --out="$UIT"
+          code=$?
+          set -e
+          { echo '## Pop-in voor en na (software-GL: tellingen tellen, frametijden niet)'; node ../scripts/qa/popin_table.mjs "$UIT" voor na; } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          exit $code
       # Electron maakt zijn socket in de profielmap en die moet kort zijn (Linux: 107 tekens): de uitvoer staat daarom onder $HOME/mm en wordt hier naast de werkmap gelegd
       - name: Uitvoer verzamelen
         if: always() && steps.aan.outputs.aan == 'ja'

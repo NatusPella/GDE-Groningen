@@ -2803,6 +2803,22 @@
    "reden": "Alleen beeld: LOD-afstanden per client."
   },
   {
+   "glob": "horizonplan",
+   "reden": "Alleen beeld: verre plaatsen als blokken aan de horizon, uit dezelfde provinciegegevens op elke client."
+  },
+  {
+   "glob": "horizon3d",
+   "reden": "Alleen beeld: de horizonlaag is lokaal per speler."
+  },
+  {
+   "glob": "parkedfade",
+   "reden": "Alleen beeld: het inzetten van geparkeerde auto's is lokaal; elke client bakt zijn eigen blokken."
+  },
+  {
+   "glob": "bakedao",
+   "reden": "Alleen beeld: gebakken licht zit in de tegel en wordt per client over de grond gelegd."
+  },
+  {
    "glob": "lodlevels",
    "reden": "Alleen beeld: LOD-afstanden per client."
   },

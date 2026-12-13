@@ -659,7 +659,13 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
         continue;
       }
       const flags = FLAG.LAND | FLAG.BUILT | FLAG.PROVINCE | (t.buffer ? FLAG.BUFFER : 0) | (ommelandBox(t.i, t.j, root) ? FLAG.OLD : 0);
-      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (terrain && terrain.has(k)) ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: terrain ? terrain.get(k) : null } : null);
+      // #1319: de gebouwen van de tegel en haar acht buren in dit pak (over de pakgrens heen ontbreken de buren: daar mist de rand wat schaduw)
+      let aoRows = null;
+      if (process.env.GDE_BAKE_AO === '1') {
+        aoRows = [];
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const f of idx.get(G.tileKey(t.i + di, t.j + dj)) || []) if (f.kind === 'buildings') aoRows.push(f.row);
+      }
+      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (terrain && terrain.has(k)) || aoRows ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: terrain ? terrain.get(k) : null, ao: aoRows } : null);
       if (!tb) { empty.push(k); continue; }
       blobs.set(k, { ...tb, src: 'pbf' });
     }

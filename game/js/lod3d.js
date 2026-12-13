@@ -8,7 +8,12 @@
 // dithert alleen als het echt fading- of indooft. Materialen moeten per model-exemplaar zijn (de uniform hoort bij het materiaal);
 // het programma wordt gedeeld (zelfde programmasleutel), dus een LOD kost geen extra shaders per voertuig.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { lodChoice, lodDither } from './lodlevels.js';
+import { lodChoice, lodDither, lodSpecAtSpeed } from './lodlevels.js';
+import { perfOff } from './devflags.js';
+
+// De snelheid van de camera of het aandachtspunt (m/s), door de spellus gezet: bij snelheid wisselen de niveaus eerder en zachter (#1423).
+let viewSpeed = 0;
+export function setLodViewSpeed(v) { viewSpeed = Number.isFinite(v) && !perfOff('lodsnelheid') ? Math.abs(v) : 0; } // ?perfoff=lodsnelheid: de A/B-stand "voor"
 
 const KEY = '|loddither';
 
@@ -56,7 +61,7 @@ export class DitherLOD extends THREE.LOD {
       _c.setFromMatrixPosition(camera.matrixWorld);
       d = _p.distanceTo(_c);
     }
-    const choice = lodChoice(d ?? 0, this.spec);
+    const choice = lodChoice(d ?? 0, lodSpecAtSpeed(this.spec, viewSpeed));
     const prev = this.choice;
     if (prev && prev.a === choice.a && prev.b === choice.b && prev.t === choice.t) return;
     this.choice = choice;
