@@ -1239,6 +1239,14 @@ Elke speler kan inbreken, host en gast (#1401, ADR 0068): een woning op slot ope
 - **Wegvallen en later aansluiten.** De stand staat in de eigen save: geen dubbele keuze, niets te herstellen.
 - Tests: `scripts/startwoning_test.mjs`.
 
+## Woningen te koop of te huur (#1409, golf 9)
+
+- **Van wie is het.** Het aanbod is van niemand: het volgt uit de id, de grootte en de wijk van een gebouw (`woningaanbod.js`), dus host en gast zien hetzelfde bord zonder bericht. Een koop of huur is van de speler zelf: het veld `woningmarkt` in de eigen save (`woningmarkt.js`, #429). Geen hostrechten.
+- **Wat ziet een gast.** Hetzelfde aanbod en prijzen als de host, met zijn eigen geld en zijn eigen contracten. Een gast koopt of huurt voor zichzelf; niemand koopt voor een ander. Gesynthetiseerde woningen (`housing.js`) kopen via Bezit (`viaBezit`), zodat niets dubbel gekocht wordt.
+- **Voortgang en beloning.** Geen beloning. Een koop kost eenmalig het bedrag, een huur het dagbedrag. Kun je de huur niet betalen, dan vervalt het contract zonder boete of schuld (geen blijvend verlies).
+- **Wegvallen en later aansluiten.** Alles staat in de eigen save; geen dubbele koop, niets te herstellen. Een save zonder veld leest als een lege markt.
+- Tests: `scripts/woningaanbod_test.mjs`, `scripts/woningmarkt_test.mjs`.
+
 ### Audit 13-12: Samen spelen en veiligheid (golf 3, p26)
 
 Een Samen-spelen-regel per aanpassing (volledige lijst met bestand, oplossing en test: [AUDIT-FIXES-13-12.md](AUDIT-FIXES-13-12.md)):

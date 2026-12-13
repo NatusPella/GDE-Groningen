@@ -1,0 +1,117 @@
+// De woningmarkt van één speler (#1409, golf 9): welke woningen deze speler huurt of heeft gekocht via het bord van woningaanbod.js. Puur datamodel plus
+// één singleton voor de opslag (zoals startwoning.js): geen DOM, geen wereld, geen klok, geen Math.random (scripts/woningmarkt_test.mjs).
+//
+// Per speler (#429): het geld, de huur en de koop staan in de eigen save (veld woningmarkt); een gast koopt of huurt voor zichzelf. Er is geen blijvend
+// verlies: kun je de huur niet betalen, dan loopt het contract gewoon af (zonder boete of schuld) en kun je later opnieuw huren.
+// De eerste speldag huur betaal je bij het tekenen; daarna per speldag via dagHuur. Een koop is eenmalig en loopt via een gewoon bedrag (geen hypotheek).
+export const MARKT_VERSIE = 1;
+export const MAX_CONTRACTEN = 40;
+
+const leeg = () => ({ v: MARKT_VERSIE, huur: {}, koop: {}, woon: null });
+const sleutelOk = (k) => typeof k === 'string' && k.length > 0 && k.length <= 40;
+const getal = (v, d = 0) => (Number.isFinite(v) ? v : d);
+
+// Tolerant lezen: een save zonder veld of met rommel geeft een lege markt; kapotte rijen vallen weg, de rest blijft.
+export function readMarkt(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const uit = leeg();
+  const neem = (van, naar, velden) => {
+    if (!van || typeof van !== 'object') return;
+    for (const k of Object.keys(van).slice(0, MAX_CONTRACTEN)) {
+      const r = van[k];
+      if (!sleutelOk(k) || !r || typeof r !== 'object') continue;
+      const rij = { sinds: Math.max(0, Math.floor(getal(r.sinds))) };
+      let goed = true;
+      for (const f of velden) { rij[f] = Math.max(0, Math.round(getal(r[f], -1))); if (!(getal(r[f], -1) > 0)) goed = false; }
+      if (goed) naar[k] = rij;
+    }
+  };
+  neem(s.huur, uit.huur, ['perDag']);
+  neem(s.koop, uit.koop, ['prijs']);
+  if (sleutelOk(s.woon) && (uit.huur[s.woon] || uit.koop[s.woon])) uit.woon = s.woon;
+  return uit;
+}
+
+const sleutel = (id) => String(id);
+const aantal = (st) => Object.keys(st.huur).length + Object.keys(st.koop).length;
+export const heeftWoning = (st, id) => { const s = readMarkt(st); return !!(s.huur[sleutel(id)] || s.koop[sleutel(id)]); };
+
+// Huren: de eerste dag betaal je meteen. Geeft { ok, state, money } of { ok: false, reden }. reden: geen-aanbod, geen-huur, via-bezit, al-van-jou, geld, vol.
+export function huur(state, offer, money, dag = 0) {
+  const st = readMarkt(state);
+  if (!offer || offer.id === undefined) return { ok: false, reden: 'geen-aanbod', state: st, money };
+  if (offer.modus !== 'huur') return { ok: false, reden: 'geen-huur', state: st, money };
+  if (offer.viaBezit) return { ok: false, reden: 'via-bezit', state: st, money };
+  const k = sleutel(offer.id);
+  if (st.huur[k] || st.koop[k]) return { ok: false, reden: 'al-van-jou', state: st, money };
+  if (aantal(st) >= MAX_CONTRACTEN) return { ok: false, reden: 'vol', state: st, money };
+  const perDag = Math.max(1, Math.round(offer.huurPerDag));
+  if (getal(money) < perDag) return { ok: false, reden: 'geld', state: st, money };
+  st.huur[k] = { sinds: Math.max(0, Math.floor(dag)), perDag };
+  if (!st.woon) st.woon = k;
+  return { ok: true, state: st, money: money - perDag };
+}
+
+// Kopen: het hele bedrag in één keer.
+export function koop(state, offer, money, dag = 0) {
+  const st = readMarkt(state);
+  if (!offer || offer.id === undefined) return { ok: false, reden: 'geen-aanbod', state: st, money };
+  if (offer.modus !== 'koop') return { ok: false, reden: 'geen-koop', state: st, money };
+  if (offer.viaBezit) return { ok: false, reden: 'via-bezit', state: st, money };
+  const k = sleutel(offer.id);
+  if (st.huur[k] || st.koop[k]) return { ok: false, reden: 'al-van-jou', state: st, money };
+  if (aantal(st) >= MAX_CONTRACTEN) return { ok: false, reden: 'vol', state: st, money };
+  const prijs = Math.max(1, Math.round(offer.prijs));
+  if (getal(money) < prijs) return { ok: false, reden: 'geld', state: st, money };
+  st.koop[k] = { sinds: Math.max(0, Math.floor(dag)), prijs };
+  if (!st.woon) st.woon = k;
+  return { ok: true, state: st, money: money - prijs };
+}
+
+// Opzeggen van een huur (gratis, geen boete). Een koop blijft staan (verkopen loopt via Bezit).
+export function zegOp(state, id) {
+  const st = readMarkt(state);
+  const k = sleutel(id);
+  if (!st.huur[k]) return { ok: false, reden: 'geen-huur', state: st };
+  delete st.huur[k];
+  if (st.woon === k) st.woon = Object.keys(st.koop)[0] || Object.keys(st.huur)[0] || null;
+  return { ok: true, state: st };
+}
+
+// Je hoofdwoning: een woning die jij huurt of bezit.
+export function verhuis(state, id) {
+  const st = readMarkt(state);
+  const k = sleutel(id);
+  if (!st.huur[k] && !st.koop[k]) return { ok: false, reden: 'niet-van-jou', state: st };
+  st.woon = k;
+  return { ok: true, state: st };
+}
+
+// De huur van dagen speldagen: elk contract betaalt per dag zolang je geld hebt; wie niet kan betalen, verliest dat contract (geen boete, geen schuld).
+// Geeft { state, money, betaald, vervallen: [id] }. Een contract wordt in volgorde van sinds betaald, zodat de uitkomst niet van de sleutelvolgorde afhangt.
+export function dagHuur(state, money, dagen = 1) {
+  const st = readMarkt(state);
+  let m = getal(money), betaald = 0;
+  const vervallen = [];
+  const keys = Object.keys(st.huur).sort((a, b) => st.huur[a].sinds - st.huur[b].sinds || (a < b ? -1 : 1));
+  for (let d = 0; d < Math.max(0, Math.floor(dagen)); d++) {
+    for (const k of keys) {
+      if (!st.huur[k]) continue;
+      const p = st.huur[k].perDag;
+      if (m >= p) { m -= p; betaald += p; } else { delete st.huur[k]; vervallen.push(k); if (st.woon === k) st.woon = Object.keys(st.koop)[0] || Object.keys(st.huur)[0] || null; }
+    }
+  }
+  return { state: st, money: m, betaald, vervallen };
+}
+
+export function marktSave(state) {
+  const st = readMarkt(state);
+  if (!aantal(st)) return undefined;                         // een speler die niets deed houdt een save zonder veld, zoals vroeger
+  return { v: st.v, huur: st.huur, koop: st.koop, woon: st.woon };
+}
+
+let stand = leeg();
+export const getMarkt = () => stand;
+export const setMarkt = (st) => { stand = readMarkt(st); return stand; };
+export const getMarktSave = () => marktSave(stand);
+export function loadMarkt(raw) { stand = readMarkt(raw); return stand; }

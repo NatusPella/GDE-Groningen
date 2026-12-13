@@ -23,6 +23,7 @@ import { stopVillageMini } from './dorpsuitjes.js';
 import { quitRunningActivities } from './busy.js';
 import { getGoalSave, applyGoalSave } from './goal.js';
 import { getStartwoningSave, loadStartwoning } from './startwoning.js'; // #1409: welk appartement de speler koos (veld ontbreekt bij een speler die niets koos)
+import { getMarktSave, loadMarkt } from './woningmarkt.js'; // #1409: huur en koop van woningen per speler (veld ontbreekt bij wie niets deed)
 import { getStadSave, loadStadSave } from './citystate.js'; // #1371: stadsstand en thuisstanden per speler
 import { getDagenSave, loadDagenSave } from './dayroutine.js'; // #1370: gewone dagen en flashbacks per speler
 import { getCalendarSave, applyCalendarSave } from './calendarday.js';
@@ -373,6 +374,7 @@ function serialize(w) {
     vracht: veilig('vracht', () => getVrachtSave()),
     thuis: veilig('thuis', () => getHomeSave()),
     startwoning: veilig('startwoning', () => getStartwoningSave()),
+    woningmarkt: veilig('woningmarkt', () => getMarktSave()),
     // de aangekondigde en doorgevoerde stadsveranderingen van deze speler (#1371); een save zonder veld start leeg
     stad: veilig('stad', () => getStadSave()),
     // de gespeelde gewone-dagenfragmenten en flashbacks van deze speler (#1370); een save zonder veld start leeg
@@ -895,6 +897,7 @@ function applySaveRaw(w, d) {
     applyGoalSave(d.doel);
     loadStadSave(d.stad);
     loadStartwoning(d.startwoning);
+    loadMarkt(d.woningmarkt);
     loadDagenSave(d.dagen);
     applyRadioSave(d.radio);
     applyCheatSave(d.streken, d);
