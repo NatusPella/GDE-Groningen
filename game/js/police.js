@@ -22,6 +22,7 @@ import { waterNearby } from './waterlevels.js';
 import { hoofdspeler } from './players.js';
 import { countryRoadPoint, dryLine, solidAt, countryCopPed, countryFollow, countryPatrol, FIELD_RUN_DIST, COP_PED_MIN_DIST } from './police/ommeland.js';
 import { stuckClearable } from './vehicle/trafficstuck.js';
+import { boatSees } from './police/copfoot.js';
 import { isNightWorld, isCutoffSlot, chaseGoal, headingOf, searchPoint } from './police/pursuitrules.js'; // G40: besluiten eigenaar 11-12
 
 // search area, cooldown and roadblock timing per star: wantedlevels.js
@@ -706,7 +707,7 @@ function anyUnitSees(world) {
   }
   for (const v of world.vehicles) {
     if (!v.isBoat || !v.isPolice || v.hijacked || v.wrecked) continue;
-    if (Math.hypot(v.x - p.x, v.y - p.y) < 30) return true;
+    if (boatSees(Math.hypot(v.x - p.x, v.y - p.y), hasLineOfSight(world.map, v.x, v.y, p.x, p.y))) return true; // golf5-h5: een boot ziet je niet door de huizen heen
   }
   const h = world.policeHeli;
   if (h && Math.hypot(h.spotX - p.x, h.spotY - p.y) < HELI_SEE_RADIUS && !hiddenFromAbove(world.map, p.x, p.y)) return true;

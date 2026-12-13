@@ -7,6 +7,7 @@
 // roadblocks, bystanders) stay bounded so nothing grows per frame.
 //   node scripts/pursuit_sim_test.mjs
 import { levelOf, chaseLayers, npcBudget, markSeen, stepUnseen, SEARCH_MIN_RADIUS } from '../game/js/wantedlevels.js';
+import { COPFOOT, copWalkTarget, routeStale, straightBlocked, grabApplies, applyGrab, stumbleMul, makeBreath, stepBreath, sprintPace } from '../game/js/police/copfoot.js';
 
 let fails = 0, n = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log('FAIL', name, info); } };
@@ -100,6 +101,57 @@ for (let s = 2; s <= 5; s++) {
     ok(s < 3 ? made === 0 : made > 0 && made <= 600 / L.roadblockEvery + 1, `${s} stars: roadblocks come on schedule (${made} in 10 min)`);
     ok(npcBudget(s, 8) >= 1 && npcBudget(s, 8) <= 8 && npcBudget(s, 40) >= 1, `${s} stars: bystander budget bounded and never zero`);
   }
+}
+
+// --- te voet (golf5-h5, audit npc-verkeer 1 en 2): een agent te voet tegen een sprintende speler ----------------------------------------
+// De agent loopt 6,0 m/s en alleen binnen 8 m (pedestrians.js), de speler sprint 6,8. Zonder adem is hij niet te pakken (de oude stand); met
+// sprintadem tijdens gezocht raakt de speler na COPFOOT.breathMax seconden uitgeput (4,2 m/s), de agent komt binnen 1,2 m en de greep laat hem struikelen.
+function footChase({ hunted, seconds = 40, dt = 0.05, start = 7, runMs = 6.8, copMs = 6.0 }) {
+  const b = makeBreath(), body = { x: start, y: 0, vx: 0, vy: 0 };
+  let cop = 0, grabbedAt = null, now = 0;
+  for (; now < seconds; now += dt) {
+    stepBreath(b, true, hunted, dt);
+    const v = sprintPace(b, hunted, runMs) * stumbleMul(body, now);
+    body.vx = v; body.x += v * dt;
+    const d = body.x - cop;
+    if (d < 8) cop += copMs * dt; // de agent rent alleen binnen 8 m mee
+    if (grabApplies({ d: body.x - cop, targetSpeed: v, now, readyAt: body.grabReadyAt || 0 })) { if (grabbedAt === null) grabbedAt = now; applyGrab(body, now); }
+  }
+  return { grabbedAt, body, b };
+}
+{
+  const vrij = footChase({ hunted: false });
+  ok(vrij.grabbedAt === null, 'te voet, niet gezocht: een sprintende speler is niet te pakken (de adem kost niets)');
+  const jacht = footChase({ hunted: true });
+  ok(jacht.b.tired || jacht.body.x > 0, 'te voet, gezocht: de adem raakt op');
+  const tired = makeBreath(); let t = 0; while (!tired.tired && t < 30) { stepBreath(tired, true, true, 0.1); t += 0.1; }
+  ok(Math.abs(t - COPFOOT.breathMax) < 0.3, `de adem is op na ca. ${COPFOOT.breathMax} s sprinten (${t.toFixed(1)} s)`);
+  ok(sprintPace(tired, true, 6.8) === COPFOOT.tiredPace && sprintPace(tired, false, 6.8) === 6.8, 'uitgeput: 4,2 m/s, niet gezocht: topsnelheid');
+  while (tired.tired && t < 60) { stepBreath(tired, true, true, 0.1); t += 0.1; }
+  ok(!tired.tired, 'ook met Shift vast komt de adem terug (langzaam)');
+  const rest = makeBreath(); stepBreath(rest, true, true, 3); stepBreath(rest, false, true, 2);
+  ok(rest.left > COPFOOT.breathMax - 3, 'rust herstelt adem sneller dan sprinten kost');
+  // de greep: alleen een sprinter, alleen binnen bereik, met afkoeltijd, en een seconde trager
+  ok(grabApplies({ d: 1, targetSpeed: 6.8, now: 10 }) && !grabApplies({ d: 2, targetSpeed: 6.8, now: 10 }), 'greep: binnen 1,2 m');
+  ok(!grabApplies({ d: 1, targetSpeed: 3, now: 10 }) && grabApplies({ d: 1, targetSpeed: 4.2, now: 10 }), 'greep: wie rustig loopt wordt gewoon aangehouden, niet gegrepen');
+  ok(!grabApplies({ d: 1, targetSpeed: 6.8, onFoot: false, now: 10 }), 'greep: niet in een voertuig');
+  const g = applyGrab({ x: 0, y: 0 }, 10);
+  ok(stumbleMul(g, 10.5) === COPFOOT.stumbleMul && stumbleMul(g, 11.3) === 1 && 3.0 * COPFOOT.stumbleMul < 3.4, 'struikelen duurt iets meer dan een seconde en is trager dan het arrestatietempo');
+  ok(!grabApplies({ d: 1, targetSpeed: 6.8, now: 12, readyAt: g.grabReadyAt }) && grabApplies({ d: 1, targetSpeed: 6.8, now: 16.5, readyAt: g.grabReadyAt }), 'greep: afkoeltijd tegen een greep in de rij');
+  // het eindresultaat: tijdens gezocht wordt een sprinter binnen een halve minuut gegrepen als de agent vlak achter hem begint, zonder gezocht nooit
+  const dichtbij = footChase({ hunted: true, start: 3 });
+  ok(dichtbij.grabbedAt !== null && dichtbij.grabbedAt < 30, `gezocht en sprintend: de agent grijpt hem (na ${dichtbij.grabbedAt && dichtbij.grabbedAt.toFixed(1)} s)`);
+  ok(footChase({ hunted: false, start: 3 }).grabbedAt === null, 'niet gezocht en sprintend: nooit gegrepen');
+  // de route: een muur tussen agent en speler
+  const muur = (x, y) => x > 9 && x < 11 && y > -20 && y < 20;
+  ok(straightBlocked(muur, 0, 0, 20, 0) && !straightBlocked(muur, 0, 0, 8, 0) && !straightBlocked(muur, 0, 25, 20, 25), 'rechte lijn dicht door een muur, open ernaast');
+  ok(routeStale({ x: 0, y: 0 }, { x: 30, y: 0 }) && !routeStale({ x: 0, y: 0 }, { x: 10, y: 0 }) && routeStale(null, { x: 0, y: 0 }), 'een route naar een doel dat is opgeschoven wordt vernieuwd');
+  // de laatst geziene plek: deterministisch, binnen de spreiding, geen doel zonder jacht
+  const pol = { lastSeen: { x: 100, y: -50 } };
+  const a = copWalkTarget(pol, () => 0.5), c = copWalkTarget(pol, () => 1);
+  ok(a.x === 100 && a.y === -50 && a.cop === true, 'agent loopt naar de laatst geziene plek');
+  ok(Math.hypot(c.x - 100, c.y + 50) <= COPFOOT.patrolSpread * Math.SQRT2 + 1e-9, 'agenten verdelen zich binnen de spreiding');
+  ok(copWalkTarget({ lastSeen: null }) === null && copWalkTarget(null) === null, 'zonder laatst geziene plek geen jachtdoel');
 }
 
 console.log(`${n - fails}/${n} ok`);

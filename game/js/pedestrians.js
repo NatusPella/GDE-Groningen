@@ -29,6 +29,7 @@ import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
+import { straightBlocked, grabApplies, applyGrab } from './police/copfoot.js';
 import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots } from './pedroutes.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
 import { venueTargets, groupSize, VENUE_MAX_M } from './venuelife.js'; // G44: volk bij open kroegen, snackbars en kerken
@@ -343,6 +344,7 @@ function pickWaypoint(map, x, y, radius = WAYPOINT_RADIUS, cx = x, cy = y) {
 function setState(ped, state, until = 0, pose = null) {
   ped.state = state;
   ped.stateUntil = until;
+  if (state !== 'seek') ped._copDest = null; // de route naar de speler hoort bij de jacht
   setPedPose(ped, pose);
   if (state === 'wander') { ped.waypoint = null; ped.waypointTimer = 0; }
 }
@@ -1600,7 +1602,20 @@ export function updatePedestrians(dt, world) {
       case 'seek': {
         const doel = world.coopJachtDoel || player, dDoel = doel === player ? dPlayer : dist(ped.x, ped.y, doel.x, doel.y);
         faceToward(ped, doel.x, doel.y);
-        if (dDoel < COP_HOLD_DIST) { moving = false; break; }
+        // golf5-h5 (audit npc-verkeer 2): een greep zonder geweld bij een sprintende speler te voet, en de routeplanner als een gebouw of water de rechte lijn dichthoudt
+        const spd = Math.hypot(doel.vx || 0, doel.vy || 0);
+        if (grabApplies({ d: dDoel, targetSpeed: spd, onFoot: !doel.inVehicle && !doel.water && !(doel.z > 0.3), now: t, readyAt: doel.grabReadyAt || 0 })) {
+          applyGrab(doel, t);
+          if (doel === player && world.addMessage) world.addMessage('Een agent grijpt je vast: je struikelt.', 2, { kind: 'tip' });
+        }
+        if (dDoel < COP_HOLD_DIST) { moving = false; ped._copDest = null; break; }
+        if (t >= (ped._seekLos || 0)) { ped._seekLos = t + 0.5; ped._seekBlocked = dDoel > 4 && dDoel < 90 && straightBlocked((x, y) => isInsideBuilding(map, x, y) || isInWater(map, x, y), ped.x, ped.y, doel.x, doel.y); }
+        if (ped._seekBlocked) {
+          ped._copDest = { x: doel.x, y: doel.y, kind: 'street', cop: true };
+          moving = walkRoute(ped, world, dt, dDoel) === true;
+          break;
+        }
+        ped._copDest = null;
         ped.angle = steerClear(map, ped, ped.angle);
         ped.speed = dDoel < COP_SPRINT_RADIUS ? COP_SPRINT_SPEED : COP_JOG_SPEED;
         break;
