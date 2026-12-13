@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { zetInloop } from '../../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: de testbank antwoordt direct na het openen van een vraag (B058, INLOOP_MS geldt in het spel)
 
 const require = createRequire(import.meta.url);
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');

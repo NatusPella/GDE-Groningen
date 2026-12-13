@@ -64,3 +64,27 @@ Volgorde en uitkomst per branch (alle in integratie-0.73, elke merge-commit eind
 Valkuil voor een volgende merge: `scripts/beeld/ui_scenes.mjs` herschrijft alles vanaf de eerste `ui-`-scene; zet nieuwe scenes dus vóór de ui-scenes
 (of union per id en dan de ui-scenes achteraan) voordat je het script draait, anders verdwijnen scenes. `scene3d.js` staat op 4487 regels (grens 4500).
 Niet bekeken: de volledige suite, `province_test`, zware audits, Electron.
+
+## MERGEROUTINE RONDE 2 (13-12, tweede merge-agent)
+
+Alle merges in integratie-0.73, elke merge-commit eindigt op de Co-Authored-By-regel. Na elke merge: `node --input-type=module --check` op geraakte JS, import_cycles, coop_coverage_audit, beeld, spec_check, streamsoepel_wiring, empty_catch (budget 389) en de tests die de branch meebracht.
+
+| Branch | Gemerged | Conflicten en oplossing | Reparaties na de merge |
+|---|---|---|---|
+| golf3-p30 (state-machines, houders) | ja | `coopnet.js` (import `runReset` erbij), `hostwissel_test.mjs` (dynamische imports van HEAD plus `HW`), dekkingsdoc opnieuw gegenereerd | lege catch in `lifecycle.js` meldt via `console.warn` (de module is bewust zonder imports); verwijzing in `multiplayer.md` naar `coopnet.js:124-128`; `invariantpanel.js` en `scripts/qa/fuzz/kern_solo.mjs` laden nu de betekenisregels van p30 (`createInvariantChecker`, `brokenNow`) naast `invariantswatch.js` (kern_samen deed dat al); nieuwe `invariantslive_test.mjs` (testdekking-ratel eiste een test) |
+| golf3-p31 (CI-triage) | ja | `scene3d.js` (p31-kant: `swimFloorAt` met `dive = 0`; blijft 4487 regels), `bezitinterior_test.mjs` (p31-kant) | `script.json` opnieuw gebouwd (`build_story_data.mjs`) omdat p29 (canon) en de TTS-ronde van p31 elkaar kruisten; pins in `voice_lookup_audit_test` (3483 opgenomen, 131 autorit, 117 uit lines) en drie Kiezelweek-regels in `voice_wacht.json`; `sportplekken.js` in `BUILD_ONLY`; `threemock.mjs` kreeg `ShaderLib` (atmosphere3d.js uit golf3-f4 liep het door bij het laden: `bezit3d_mock_test` was rood) |
+| golf8-besluiten-tekst | ja | geen | groen |
+| golf5-h1-wereldfysica | ja | `COOP-GAST.md` (beide secties), `scenes.json` (union per id, ui-scenes achteraan) | groen |
+| golf5-h2-audiomix | ja | `cutscenesfx.js` (h2-cues voor M18.8 en M18.9) | `voiceprewarm.js`: lege catches melden via `devWarn`; nietCoopRelevant in `coop_coverage.json` |
+| golf5-h3-racen | ja | `flitspaal.js` (beide imports) | importkring garages, tuningworkshopui en routing: `routing.js` wordt lazy geladen (precedent `bezitui.js`); `flitsrecord`, `grotegarage`, `herkansing`, `sterren` in `coop_coverage.json` |
+| golf5-h4-toegankelijk | ja | 13 bestanden: teksten (h4-formulering waar h4 de tekst herschreef, HEAD waar HEAD de tekst bewust wijzigde), `settingsrules.js` (HEAD-lijsten plus `monoGeluid`), `coop_coverage.json` en `spelmenu_test.mjs` (union) | `subtitleContrast` staat in Instellingen op het tabblad Geluid (de rij stond er al in h4, `TAB_KEYS` niet); `vliegstand` in `spelmenu_test`; lege catch in `input.js`; `closeRadial` in `main.js` via `fg('radial.sluit', ...)` (framebody_guard_test) |
+| golf5-h5-politie-gevaar | ja | `pedestrians.js` (imports van beide kanten), `scenes.json` (union) | `gevaarlijst` in `coop_coverage.json` |
+| golf8-besluiten-regels | ja (worktree schoon, 13 min oud) | `clothingpanel.js` (`pieceDisguises` van HEAD met `woreLater` van de branch), `coopgast.js`, `coopgastlokaal.js` (h4-formulering, voorstel `verhaalstap` van de branch), `coopglue.js`, `coopgroep.js`, `coopmissie.js` en `multiplayerwedstrijd.js` (`verzoekBlok(world, van)`: `wantedVan` van de gast; `van === null` slaat de sterrencheck over), `controller_ingame_audit.mjs` | `coopcheck434_test`: een politieauto mag elke speler sturen (besluit 11); `hostStartVooruit` korter dan 140 tekens; `purchaseundo.js` lege catches via `devWarn`; `padcombo` en `voertuigwissel` in `coop_coverage.json` |
+
+Valkuilen deze ronde:
+- `git checkout --theirs <bestand>` neemt het hele bestand van de andere kant en gooit de automatisch samengevoegde stukken van HEAD weg; gebruik `git checkout -m -- <bestand>` om het conflict terug te halen (markers heten dan `ours`/`theirs`) en los per stuk op.
+- `scenes.json`: union per id door beide kanten te parsen (basis, HEAD, branch), de nieuwe scenes van de branch vóór de eerste `ui-`-scene te zetten en met 2 spaties terug te schrijven; daarna `node scripts/beeld/ui_scenes.mjs --check`.
+- Een module die een nieuwe `game/js/*.js` meebrengt heeft een regel nodig in `scripts/coop_coverage.json` (`nietCoopRelevant` met reden), anders is `coop_coverage_audit_test` rood.
+- `rules_audit` meldt drie 'belangrijk' (bestandsnaam `bijbaanklok.js`; 'Xbox'/'Switch' als sleutel in de padindeling-picker van h4): niet blokkerend, niet aangepast.
+- B058 (J en N tellen pas 400 ms na het openen van een vraag, `jnvraag.js`): testbank en tests die direct antwoorden moeten `zetInloop(0)` aanroepen; `scripts/coop/netsessie.mjs` en `viersp_hostwissel_test.mjs` doen dat nu (`muggings_net_test`, `figuur_net_test` en `viersp_hostwissel_test` waren rood sinds de merge van golf5-h4).
+- `hostonly_baseline.json` en `COOP-HOSTONLY-AUDIT.md` opnieuw geschreven: de vijf nieuwe meldingen zijn rolcontroles voor een gast (invariants, ringrace, streekuitdaginglive, voertuigwissel) en een commentaarregel ("niets host-only") in bijbaanklok.js, geen nieuw hostrecht. Let op: `voertuigwissel.js` (LT + Y) doet niets voor een gast ("een gast stapt via de haken van de host"): of dat past bij "elke speler gelijk" is aan de coördinator.

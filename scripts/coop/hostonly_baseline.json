@@ -67,6 +67,11 @@
    "zin": 0,
    "host": 0
   },
+  "bijbaanklok.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
+  },
   "boarding3d.js": {
    "rol": 1,
    "zin": 0,
@@ -257,6 +262,11 @@
    "zin": 0,
    "host": 0
   },
+  "invariants.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
   "kartbaan.js": {
    "rol": 1,
    "zin": 0,
@@ -442,6 +452,11 @@
    "zin": 0,
    "host": 0
   },
+  "ringrace.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
   "safehuizen.js": {
    "rol": 4,
    "zin": 0,
@@ -503,7 +518,7 @@
    "host": 0
   },
   "streekuitdaginglive.js": {
-   "rol": 2,
+   "rol": 3,
    "zin": 0,
    "host": 0
   },
@@ -534,6 +549,11 @@
   },
   "vliegschool.js": {
    "rol": 4,
+   "zin": 0,
+   "host": 0
+  },
+  "voertuigwissel.js": {
+   "rol": 1,
    "zin": 0,
    "host": 0
   },

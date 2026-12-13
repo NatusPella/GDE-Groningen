@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
 import * as W from '../../game/js/coophostwisselnet.js';
+import { zetInloop } from '../../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: deze test antwoordt direct na het openen (B058, INLOOP_MS geldt in het spel)
 
 let n = 0;
 const INFO = N.handshakeInfo({ tiles: 'abc', story: 'oud' });
