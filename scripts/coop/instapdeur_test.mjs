@@ -89,6 +89,20 @@ t('een gast stapt in: de deur gaat voor iedereen open en weer dicht', () => {
   eq(alsGastZietHet().size, 0, 'en een andere speler ziet de deur dicht');
 });
 
+t('een gast die nog instapt trekt niet op: het voertuig wacht tot de deur dicht is (geen hostrecht)', () => {
+  // opnieuw instappen met de gas open: eerst uit (het vorige blok liet de gast al zitten), dan zelf een tweede keten opwekken
+  const gas = { axis: () => [0, 1], isDown: () => false, wasPressed: () => false };
+  const r = host.coopRijders && host.coopRijders[1];
+  ok(r && r.v === auto, 'de gast zit in de auto');
+  auto.speed = 0; auto.instapHoldT = 0;
+  (host.instapGasten || (host.instapGasten = [])).push({ v: auto, uit: false, t0: host.time });
+  gw.input = gas;
+  stap(0.3);
+  ok(Math.abs(auto.speed) < 0.5, 'tijdens de keten trekt het voertuig niet op: ' + auto.speed.toFixed(2));
+  stap(0.6);
+  gw.input = leeg();
+});
+
 t('een gast stapt uit: ook dan gaat de deur voor iedereen open en dicht', () => {
   gw.input = rem();
   stap(3);

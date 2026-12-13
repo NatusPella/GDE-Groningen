@@ -190,6 +190,16 @@ export function instapStandLokaal(fase, p, approach, eind) {
   return { x: approach.x + (eind.x - approach.x) * t, y: eind.y * t, z: approach.z + (eind.z - approach.z) * t };
 }
 export const GAST_KETEN_S = 0.6;
+// Gastkant van de wacht (#1533): zit een gast nog in zijn instapketen (fase voor 'deur-dicht')? Dan zet dit de handrem (houdVast) en
+// geeft true terug; de gastheer rijdt hem niet weg. Per voertuig, geen hostrecht; zodra de keten af is valt de wacht meteen weg.
+export function gastInstapWacht(world, v) {
+  if (!world || !v) return false;
+  for (const ev of world.instapGasten || []) {
+    if (ev.v === v && !ev.uit && gastKetenFase(ev, world.time || 0)) { houdVast(v); v.gastInstapHold = true; return true; }
+  }
+  if (v.gastInstapHold) { v.gastInstapHold = false; v.instapHoldT = 0; }
+  return false;
+}
 export function gastKetenFase(ev, nu) {
   if (!ev || !ev.v) return null;
   const a = nu - ev.t0;

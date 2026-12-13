@@ -203,4 +203,20 @@ t('de speler en het verkeer lezen die wacht', () => {
   assert.ok(/houdVast\(a\.v\)/.test(lees('seating3d.js')), 'de keten houdt het voertuig vast');
 });
 
+t('gastInstapWacht: de gast trekt pas op als de deur dicht is (handrem per voertuig)', () => {
+  const v = voertuig('sedan');
+  const world = { time: 10, instapGasten: [{ v, uit: false, t0: 10 }] };
+  assert.equal(K.gastInstapWacht(world, v), true, 'midden in de keten: vast');
+  assert.equal(K.instapVast(v), true, 'de handrem staat');
+  world.time = 10 + K.GAST_KETEN_S + 0.01;
+  assert.equal(K.gastInstapWacht(world, v), false, 'deur dicht: hij mag rijden');
+  assert.equal(K.instapVast(v), false, 'de wacht is meteen weg');
+  const ander = voertuig('van');
+  world.time = 10.1;
+  assert.equal(K.gastInstapWacht(world, ander), false, 'een ander voertuig wacht niet');
+  assert.equal(K.gastInstapWacht({ time: 1, instapGasten: [{ v, uit: true, t0: 1 }] }, v), false, 'uitstappen houdt niet vast');
+  const lees = fs.readFileSync(new URL('../game/js/coopbestuur.js', import.meta.url), 'utf8');
+  assert.ok(lees.includes("gastInstapWacht(world, v)"), 'bestuurTick roept de wacht aan');
+});
+
 console.log(`instapketen_test: ${n} controles ok`);

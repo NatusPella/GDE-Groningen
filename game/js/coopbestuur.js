@@ -11,6 +11,7 @@ import { kanUitstappen, wielInvoer, recenteDruk, onthoudDruk, vergeetDruk } from
 import { driveTaps } from './multiplayerdrivebuttons.js';
 import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // golf4-g1 (B9): een geparkeerde auto zit voor een gast net zo op slot
 import { seatedOf } from './occupants.js'; // wie er op de stoelen zit (AI-passagiers)
+import { gastInstapWacht } from './instapketen.js'; // #1533: het voertuig wacht tot de instappende gast zit en de deur dicht is
 import { isPassief } from './cooppvp.js'; // een medespeler eruit trekken kan alleen buiten de passieve stand (#447)
 import { trekKandidaat, openDeurVoor, openDeurVoorRol, trekPunt, deurNaam } from './vehicledoors.js'; // deur, bereik en stilstand (#459)
 import { volgendVoertuig, COMBO_TEKST, WISSEL_AFSTAND } from './padcombo.js'; // LT + Y van een gast (golf11)
@@ -390,6 +391,8 @@ export function bestuurTick(world, dt) {
     const ruw = invoerVan(world, +slot);
     r.taps = geblokkeerd ? {} : driveTaps(r, ruw && ruw.buttons, { manual: !!v.coopHandmatig });
     v.coopHandmatig = v.coopHandmatig || !!(r.taps['.'] || r.taps[',']); // hij schakelt zelf: deze rit is handgeschakeld (player.js)
+    // een gast die nog instapt (deur open, naar zijn stoel) trekt niet op: zelfde wacht als bij de speler en de verkeers-AI (instapketen.js, geen hostrecht)
+    gastInstapWacht(world, v);
     const inv = geblokkeerd ? wielInvoer({ mx: 0, my: 0, buttons: 2 }) : wielInvoer(ruw, r.taps);
     if (haken.drive) haken.drive(r.proxy, dt, inv, world.map, world);
     if (r.proxy.inVehicle !== v) { klaar(world, +slot, r, l); continue; } // een motor gooide zijn rijder af
