@@ -1,5 +1,5 @@
 {
- "materialen": 420,
+ "materialen": 263,
  "cssKleuren": 487,
  "perBestand": {
   "game/js/achievementtracker.js": {
@@ -11,7 +11,7 @@
    "css": 0
   },
   "game/js/arenacrowd3d.js": {
-   "materialen": 7,
+   "materialen": 0,
    "css": 4
   },
   "game/js/beppe_garden.js": {
@@ -21,10 +21,6 @@
   "game/js/bezitmarker3d.js": {
    "materialen": 2,
    "css": 1
-  },
-  "game/js/boerderijwereld.js": {
-   "materialen": 7,
-   "css": 0
   },
   "game/js/breakables.js": {
    "materialen": 2,
@@ -102,10 +98,6 @@
    "materialen": 2,
    "css": 0
   },
-  "game/js/footballpitch3d.js": {
-   "materialen": 8,
-   "css": 0
-  },
   "game/js/footballscene.js": {
    "materialen": 1,
    "css": 0
@@ -119,7 +111,7 @@
    "css": 0
   },
   "game/js/garages.js": {
-   "materialen": 10,
+   "materialen": 0,
    "css": 6
   },
   "game/js/geheimen.js": {
@@ -138,10 +130,6 @@
    "materialen": 1,
    "css": 0
   },
-  "game/js/heist.js": {
-   "materialen": 11,
-   "css": 0
-  },
   "game/js/heli3d.js": {
    "materialen": 3,
    "css": 3
@@ -151,15 +139,11 @@
    "css": 0
   },
   "game/js/helirun.js": {
-   "materialen": 9,
+   "materialen": 0,
    "css": 4
   },
   "game/js/hengelanim.js": {
    "materialen": 2,
-   "css": 0
-  },
-  "game/js/home3d.js": {
-   "materialen": 8,
    "css": 0
   },
   "game/js/horeca.js": {
@@ -172,10 +156,6 @@
   },
   "game/js/interiorbuild3d.js": {
    "materialen": 2,
-   "css": 0
-  },
-  "game/js/introkitchen3d.js": {
-   "materialen": 8,
    "css": 0
   },
   "game/js/kartbaan.js": {
@@ -230,16 +210,8 @@
    "materialen": 5,
    "css": 2
   },
-  "game/js/museum3d.js": {
-   "materialen": 7,
-   "css": 0
-  },
   "game/js/nightlights3d.js": {
    "materialen": 2,
-   "css": 0
-  },
-  "game/js/office3d.js": {
-   "materialen": 7,
    "css": 0
   },
   "game/js/omakeuken3d.js": {
@@ -257,10 +229,6 @@
   "game/js/paddepoel3d.js": {
    "materialen": 0,
    "css": 20
-  },
-  "game/js/padel.js": {
-   "materialen": 13,
-   "css": 0
   },
   "game/js/parcelambience3d.js": {
    "materialen": 1,
@@ -331,7 +299,7 @@
    "css": 0
   },
   "game/js/racedecor.js": {
-   "materialen": 7,
+   "materialen": 0,
    "css": 3
   },
   "game/js/radiostudio.js": {
@@ -339,7 +307,7 @@
    "css": 7
   },
   "game/js/railway3d.js": {
-   "materialen": 15,
+   "materialen": 0,
    "css": 4
   },
   "game/js/regatta.js": {
@@ -402,10 +370,6 @@
    "materialen": 2,
    "css": 0
   },
-  "game/js/sidejob_krantenwijk.js": {
-   "materialen": 10,
-   "css": 0
-  },
   "game/js/sidejob_stad.js": {
    "materialen": 5,
    "css": 0
@@ -438,10 +402,6 @@
    "materialen": 7,
    "css": 0
   },
-  "game/js/sluizen3d.js": {
-   "materialen": 9,
-   "css": 0
-  },
   "game/js/snackautomaat.js": {
    "materialen": 3,
    "css": 2
@@ -455,7 +415,7 @@
    "css": 0
   },
   "game/js/stationtravel.js": {
-   "materialen": 6,
+   "materialen": 0,
    "css": 9
   },
   "game/js/storyprops.js": {
@@ -511,15 +471,11 @@
    "css": 0
   },
   "game/js/trailerprops.js": {
-   "materialen": 9,
+   "materialen": 0,
    "css": 8
   },
   "game/js/treininterieur.js": {
    "materialen": 1,
-   "css": 0
-  },
-  "game/js/tuningshowroom.js": {
-   "materialen": 6,
    "css": 0
   },
   "game/js/ufo3d.js": {
