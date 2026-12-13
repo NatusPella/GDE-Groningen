@@ -93,6 +93,8 @@ export function weigerReden(v, slot = null) {
   // Samen spelen (#492): het voertuig van je eigen bijbaan bestuur je zelf, ook al is het een
   // opdrachtauto. Een ander komt er niet mee weg: dat is diefstal van de dienst van een medespeler.
   if (Number.isInteger(v.jobOwner)) return v.jobOwner === slot ? null : 'niet';
+  // een gezelschap met rollen (crewroles.js, #1375 #1376 #1377): het voertuig is van wie aan het roer zit, welke speler dat ook is (geen hostrecht, ADR 0069)
+  if (Number.isInteger(v.crewRoer)) return v.crewRoer === slot ? null : 'niet';
   if (v.isBalloon) return 'niet'; // de brander draait bij de host: een gast zit mee als passagier (vehicle_balloon.js)
   if (coopRegelVoor(v).bestuur === 'nee') return 'niet'; // de regel van het model, ook zonder de oude vlaggen
   if (v.driver || v.passenger || v.wrecked || v.sinking || v.disabled) return 'bezet';

@@ -343,13 +343,21 @@ function landbouwGidsHtml(id) {
 }
 
 // De Dienstkaart van vervoer (vervoer.js) en de Vaarkaart van water (boatcareer.js): de kernlus en wat je rang nu is en straks wordt. Alleen bij bus, taxi, trein en water.
+// #1375 #1376 #1377: wie in een bemanning, wagenpark of luchtploeg zit leest zijn rol bij de kaart van het vak (main.js zet de bron; zonder bron staat er niets).
+let rolBron = () => null;
+export const setRolBron = (fn) => { rolBron = typeof fn === 'function' ? fn : () => null; };
+const ROL_SOORT = { water: 'bemanning', bus: 'wagenpark', taxi: 'wagenpark', trein: 'wagenpark', lucht: 'luchtploeg' };
+function rolRegel(vak) {
+  const r = rolBron();
+  return r && r.soort === ROL_SOORT[vak] ? `<p class="lb-kan"><b>In je ploeg:</b> ${esc(r.text)}${r.steers ? '' : ' Het roer geeft de eigenaar door.'}</p>` : '';
+}
 function vervoerGidsHtml(id, niveau) {
   const g = vervoerGids(id, niveau) || luchtGids(id, niveau) || waterGids(id, niveau); // ook de Dienstkaart van Lucht (airstory.js)
   if (!g) return '';
   return `<div class="lb-blok lb-gids"><h3 class="m-eb">${esc(g.titel)}</h3>` +
     `<ol class="lb-gids-lijst">${g.stappen.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` +
     `<p class="lb-kan"><b>${esc(g.nu.titel)}:</b> ${esc(g.nu.wat)}</p>` +
-    (g.volgende ? `<p class="mut">Volgende rang, ${esc(g.volgende.titel)}: ${esc(g.volgende.wat)}</p>` : '') + '</div>';
+    (g.volgende ? `<p class="mut">Volgende rang, ${esc(g.volgende.titel)}: ${esc(g.volgende.wat)}</p>` : '') + rolRegel(id) + '</div>';
 }
 
 // De ladder van dit vak als zichtbare trap: elk niveau staat een stap verder naar rechts, het huidige niveau heeft een

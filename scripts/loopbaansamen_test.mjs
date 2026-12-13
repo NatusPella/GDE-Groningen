@@ -292,5 +292,19 @@ t('bemanning, wagenpark en luchtploeg (#1375 tot en met #1377): rollen op volgor
   }
   assert.equal(S.rolVan(S.maakCrew({ id: 'c2', soort: 'club', eigenaar: 0 }), 0), null, 'een club kent geen rollen');
 });
+t('rollen op het scherm: de eigenaar is een gast, de leden horen hun rol, het roer gaat door en terug bij weggaan (geen hostrecht)', () => {
+  const s = sessie(2); const [g1, g2] = s.gw;
+  CN.crewUitnodigen(g1, 'bemanning', 'De Drie Zusters'); s.stap(1); g2.input.s.add('j'); s.hw.input.s.add('j'); s.stap(1);
+  assert.equal(CN.crewMijnRol(g1).rol, 'Kapitein'); assert.equal(CN.crewMijnRol(g1).steers, true);
+  const rollen = [CN.crewMijnRol(s.hw), CN.crewMijnRol(g2)].map((r) => r && r.rol).sort();
+  assert.deepEqual(rollen, ['Dekhulp', 'Stuurman'], 'elk lid kreeg een eigen rol van de eigenaar');
+  assert.match(CN.crewMijnRol(g2).text, /^Jij bent /);
+  assert.equal(CN.crewGeefRoer(g1, 0), true); s.stap(1);                       // de host krijgt het roer van een gast
+  assert.equal(CN.crewMijnRol(s.hw).rol, 'Kapitein'); assert.equal(CN.crewMijnRol(g1).rol, 'Stuurman');
+  assert.equal(CN.crewGeefRoer(g1, 0), false, 'wie het roer niet heeft kan het niet nog eens geven');
+  s.val(1); s.stap(2);                                                         // een lid valt weg: de rollen worden opnieuw verdeeld
+  assert.ok(CN.crewMijnRol(g1) && CN.crewMijnRol(g1).rol);
+  s.einde();
+});
 console.log(`loopbaansamen_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

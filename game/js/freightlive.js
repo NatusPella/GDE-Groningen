@@ -2,6 +2,7 @@
 // the shipper's and the consignee's goods are the stock of their snack van (snackhandel.speler), the same trader the snack trade uses. Messages are the ones of loopbaanhandel.js over the
 // existing channel (bezitnet 'snack-handel', ids start with k-). Every player does everything locally: a guest and the host are equal, nobody needs to be the host (ADR 0069).
 import { noteMoney } from './finance.js';
+import { crewBoek } from './loopbaansamennet.js';     // een bemanning of wagenpark deelt de teambonus van een levering (loopbaansamen.js)
 import * as L from './bezitlive.js';
 import * as FC from './freightchain.js';
 import * as HD from './snackhandel.js';
@@ -28,7 +29,7 @@ function booked(w, P, fn) {
 function afterCarrier(w, P) {
   const a = FC.advance(P, store());
   for (const u of a.uit) send({ ...u.bericht, to: u.to });
-  for (const b of a.betaal) { noteMoney('Vracht'); w.money += b.geld; }
+  for (const b of a.betaal) { noteMoney('Vracht'); w.money += b.geld; if (w.crew) crewBoek(w, b.id, b.geld); }   // wie met een bemanning of wagenpark vaart krijgt zijn deel van de teambonus, per speler
   if (a.betaal.length && w.addMessage) w.addMessage(`Vrachtloon voor de levering: €${a.betaal.reduce((s, b) => s + b.geld, 0)}.`, 5);
 }
 
