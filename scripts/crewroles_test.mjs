@@ -72,5 +72,12 @@ t('de invalchauffeur: valt de lijnchauffeur weg dan rijdt de eigenaar (het roer 
   assert.equal(LD.ritPlan(c).rijder, 0); S.verlaat(c, 0); assert.equal(LD.ritPlan(c).rijder, 2);
   assert.ok(LD.rondRitAf(c, lijn, 3, { passagiers: [2, 2, 2] }).boeking);
 });
+t('een dienst op een echte buslijn: haltes van de lijn, onzin geeft null', () => {
+  const echte = { id: 'b7', ref: '7', name: 'Lijn 7 Kleiboer', length: 9000, stops: [{ s: 0 }, { s: 3000 }, { s: 6000 }, { s: 9000 }] };
+  const d = LD.dienstVanLijn(echte, { eersteS: 120 });
+  assert.equal(d.haltes.length, 4); assert.equal(d.haltes[0].naam, 'Beginhalte'); assert.equal(d.haltes[3].naam, 'Eindhalte'); assert.equal(d.naam, 'Lijn 7 Kleiboer');
+  assert.ok(d.intervalS >= 600 && d.eersteS === 120); assert.ok(LD.volgendeRit(d, 0));
+  assert.equal(LD.dienstVanLijn({ id: 'x', stops: [{ s: 0 }] }), null); assert.equal(LD.dienstVanLijn(null), null);
+});
 console.log(`crewroles_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

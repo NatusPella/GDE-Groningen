@@ -17,6 +17,14 @@ export function maakDienst({ id, naam = '', haltes = [], intervalS = 600, eerste
   if (typeof id !== 'string' || !id || lijst.length < 2) return null;
   return { id: id.slice(0, 24), naam: String(naam).slice(0, 40), haltes: lijst, intervalS: Math.max(MIN_INTERVAL_S, whole(intervalS, 86400)), eersteS: whole(eersteS, 86400) };
 }
+// A service on a real bus line of the map (busroutes.prepareLine: { id, ref, name, stops: [{ s, x, y }] }): the stops of the line are the stops of the service, named by number
+// (the data has no usable stop names). Null for a line with fewer than two stops. The interval follows the length: about 1 km per minute at bus speed, with a minimum of 10 minutes.
+export function dienstVanLijn(line, { eersteS = 0, intervalS = null } = {}) {
+  if (!line || !Array.isArray(line.stops) || line.stops.length < 2) return null;
+  const haltes = line.stops.slice(0, MAX_STOPS).map((st, i) => ({ id: `${line.id || line.ref || 'lijn'}-h${i + 1}`, naam: i === 0 ? 'Beginhalte' : i === line.stops.length - 1 ? 'Eindhalte' : `Halte ${i + 1}` }));
+  const iv = intervalS != null ? intervalS : Math.max(600, Math.round(((line.length || 0) / 1000) * 60 / 60) * 60 + 600);
+  return maakDienst({ id: String(line.id || line.ref || 'lijn'), naam: line.name || 'De lijn', haltes, intervalS: iv, eersteS });
+}
 export const vertrek = (d, k) => d.eersteS + whole(k, 1e6) * d.intervalS;
 // The next run that has not left yet at time t (seconds of the game day): { k, om }.
 export function volgendeRit(d, t) {

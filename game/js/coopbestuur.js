@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { zetRoer } from './crewroles.js'; // het roer van het gezelschap (ADR 0069: een rol, geen hostrecht)
 // Samen spelen (#434): een gast bestuurt zelf een voertuig. Het voertuig blijft in de simulatie van wie het spel opende (de host); de
 // gast stuurt zijn invoer (stick, rennen, handrem: dezelfde bytes als bij het stuur van de bijrijder, coopgast.js wielInvoer) en de host
 // laat het voertuig rijden alsof een speler erin zit (driver 'player', dus geen verkeersAI). Elke gast is sinds #502 een eigen
@@ -184,6 +185,8 @@ export function wisKraak() { kraak.clear(); }
 
 export function bestuurInstappen(world, slot) {
   const l = lichaamVan(world, slot); if (!l || !haken.vind || !haken.enter) return { gedaan: false };
+  const eigen = hoofdspeler(world); const eigenV = eigen && eigen.inVehicle;
+  if (eigenV && !eigenV.isBalloon) zetRoer(eigenV, world.crew || null);   // het voertuig waar het gezelschap in zit: alleen wie het roer heeft stuurt (leeg gezelschap wist het)
   const alle = (world.vehicles || []).filter((q) => q && !q.wrecked && zelfdeNiveau(q, l));
   const vrij = alle.filter((q) => magBesturen(q, slot));
   let v = haken.vind(l.x, l.y, vrij);
