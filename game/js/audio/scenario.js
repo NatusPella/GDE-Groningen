@@ -195,7 +195,11 @@ export function updateScenarioMusic(dt, world) {
       if (cur === 'menu') parkScenarioTrack(); else stopScenarioTrack();
     }
     else if (scenarioBuffers[want].loop) { stopScenarioTrack(); startScenarioTrack(want); }
-    else if (scenarioBuffers[want].failed) want = null;
+    else if (scenarioBuffers[want].failed) {
+      // #1606 (31): een track die niet laadt laat de vorige niet doorlopen (anders komt de radio erbij)
+      want = null;
+      if (cur === 'menu') parkScenarioTrack(); else stopScenarioTrack();
+    }
   }
   scenarioDuck = musicDuckStep(scenarioDuck, cutMusicActive() ? 0 : speech.musicDuck(), dt);
   if (scenarioVol) scenarioVol.gain.value = SCENARIO_VOLUME * host.musicVolume(host.getSettings()) * (1 - 0.45 * host.stingDuck.level) * musicDuckGain(scenarioDuck) * cutMusicGain() * (want && want.startsWith('voetbal_') ? footballMusicVolume(host.getSettings()) * footballDucking(world) : 1);
