@@ -67,7 +67,9 @@ export function gateCheck(w, soort, opts = {}) {
   if (!id) return { ok: true, houder: null, reden: '', aanbod: null };
   const h = HOLDER.get(id);
   const aanbod = h.afbreekbaar && !(opts.owner > 0) ? { id, label: h.label, vraag: `${h.tekst}. Druk nog eens op {E} om te stoppen.` } : null;
-  return { ok: false, houder: id, reden: h.tekst, aanbod };
+  // Een gast die stopt of wacht heeft geen eigen missie: de opdracht is van de groep (golf 4, audit B6); "maak eerst je missie af" klopt dan niet.
+  const reden = id === 'missie' && opts.owner > 0 ? 'Er loopt een opdracht van de groep. Daarna kun je starten.' : h.tekst;
+  return { ok: false, houder: id, reden, aanbod };
 }
 
 // De reden als tekst, of null: de vorm van de oude blockReason-functies.

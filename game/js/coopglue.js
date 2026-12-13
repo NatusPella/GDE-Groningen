@@ -108,7 +108,7 @@ export function missieGastVerzoek(world, body, van) {
   const v = leesVerzoek(body);
   if (!n || n.role !== 'host' || !n.hub || !v || !(van >= 1)) return false;
   const meld = (t) => { if (world.coopMeld) world.coopMeld(van, t); };
-  const blok = verzoekBlok(world);
+  const blok = verzoekBlok(world, van); // het gezocht-niveau van de vrager, en de eigen bezigheid van de host is geen slot (audit B4, B5)
   if (blok) { meld(blok); return false; }
   const def = getMissionDefs()[v.i];
   const reden = startReden({ verzoek: v, def, lichaam: lichaamVan(world, van) });

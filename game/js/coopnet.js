@@ -73,6 +73,7 @@ import { assistFactors } from './assist.js';
 import { getSettings } from './settings.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
+import { gastResetAlles } from './gastreset.js';
 import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } from './multiplayerwedstrijd.js';
 import { wedKaartTik } from './coopwedstrijd3d.js';
 import { bijbaanStart, bijbaanBeloning, bijbaanEind, bijbaanHelpers, bijbaanStemmers, bijbaanHostTik, bijbaanGastTik, bijbaanGastReset, bijbaanGastStop, bijbaanHandleGast, bijbaanHandleHost, bijbaanVoorNieuwe, bijbaanWeg, bijbaanHostMee, bijbaanAantal, zetBijbaanHaken } from './coopbijbaan.js';
@@ -2675,6 +2676,7 @@ export function stopCoopNet(world) {
   if (outfitKoppeling) { outfitKoppeling(); outfitKoppeling = null; }
   if (n.role === 'client' && duelLokaal(world)) { try { world.postgameActions && world.postgameActions.stop && world.postgameActions.stop(); } catch (e) { devWarn('coopnet', e); } wisLokaalDuel(world); } // een duel van Jelle op zijn eigen scherm stopt met de sessie: zijn boot of brommer weg, zijn lichaam terug (golf2 p22b)
   zetEigenVoertuigenTerug(world, n); // de eigen voertuigen van de gast komen terug (ook na een overdracht: de volgende startHost of startClient ziet de eigen lijst)
+  if (n.role === 'client') gastResetAlles(world, (naam, e) => devWarn('coopnet', e)); // vliegles, vluchtdienst, kadedienst en Hogelandrit van de gast stoppen zonder host (audit B1)
   if (n.role === 'client') { wedGastReset(world); bijbaanGastReset(world); heistGastTik(world, 0, null); world.coopHeistRol = null; world.coopHeistGast = null; } // een race tegen elkaar op zijn scherm houdt op (#443); de rolstap van de inbraak ook (#438)
   if (n.role === 'client') gastVerhaalHerlaad(world); // een meegesprongen verhaal staat ook in het lopende spel, anders overschrijft de volgende save het (#429)
   if (n.role === 'client' && n.stash) {

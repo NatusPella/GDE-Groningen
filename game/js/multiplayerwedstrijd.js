@@ -15,7 +15,8 @@
 //     wedstrijd op de achtergrond mee zonder kart of figuur van de host (de AI vult op), ook als de host een menu of de kaart open heeft.
 //     Valt de starter weg, dan loopt de wedstrijd door voor de anderen; een verzoek dat niet kan krijgt een duidelijke melding bij de gast.
 // De berichten zijn gewone JSON-gebeurtenissen (k 'wed' van de host, k 'wedgast' van een gast): PROTO en CODEC_VERSION blijven 2.
-import { playerBusy, gastSideJob } from './busy.js';
+import { playerBusy, gastSideJob, hostEigenBezig } from './busy.js';
+import { wantedVan } from './coopgezocht.js';
 import { createKart, stepKart, updateProgress, collideKarts, aiInput, rankKarts, bestLap, LAPS } from './kartrace.js';
 import { KART_RIVALS } from './minigamelines.js';
 import { angDiff, clamp, fmtTime } from './minigamekit.js';
@@ -72,13 +73,14 @@ export const WED_TEKST = {
   tekort: (label, min) => `${label} heeft minstens ${min} spelers nodig: de wedstrijd gaat niet door.`,
 };
 // Waarom de host een verzoek van een gast nu niet kan uitvoeren, of null. Puur: alleen wat de wereld van de host weet (busy.js).
-export function verzoekBlok(world) {
+// golf 4 (audit B4, B5): zie coopmissie.js verzoekBlok: `van` is de gast die vraagt; zijn gezocht-niveau telt en de eigen bezigheid van de host is geen slot.
+export function verzoekBlok(world, van = 0) {
   if (!world) return WED_TEKST.wacht;
-  if (world.wanted > 0) return WED_TEKST.politie;
+  if (wantedVan(world, van >= 1 ? van : 0) > 0) return WED_TEKST.politie;
   if (playerBusy(world, ['cinematic']).busy) return WED_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return WED_TEKST.opdracht;
   if (playerBusy(world, ['sideJob']).busy || gastSideJob(world)) return WED_TEKST.bijbaan;
-  if (playerBusy(world, ['challenge', 'padel', 'activityGame', 'activity', 'heliRun', 'pigeon', 'train']).busy) return WED_TEKST.activiteit;
+  if (!(van >= 1) && hostEigenBezig(world)) return WED_TEKST.activiteit;
   if (playerBusy(world, ['respawn']).busy) return WED_TEKST.wacht;
   return null;
 }
@@ -440,7 +442,8 @@ export function wedNodigUit(world, id, { starter = null } = {}) {
     const wie = naamVan(world, starter);
     W.u = maakUitnodiging(id, regel.naam, [0, ...gasten.map((s) => s.slot)], UITNODIGING_S, { starter, wie });
     for (const s of gasten) if (s.slot !== starter) n.hub.announce(uitEvent(W.u), s.slot);
-    meld(world, 0, WED_TEKST.hostMee(wie, regel.naam));
+    if (hostEigenBezig(world)) { W.u.keuze[0] = 'nee'; meld(world, 0, WED_TEKST.hostNee); } // de host is met iets eigens bezig: hij telt als N, de wedstrijd loopt zonder hem (audit B4)
+    else meld(world, 0, WED_TEKST.hostMee(wie, regel.naam));
     return { ok: true, reden: 'uitgenodigd' };
   }
   W.u = maakUitnodiging(id, regel.naam, gasten.map((s) => s.slot));
@@ -484,7 +487,7 @@ export function wedVraagStart(world, van, id, { plekControle = true } = {}) {
   if (W.r || W.sc || W.lv) return nee(regel.lateInstap === true ? WED_TEKST.bezig : WED_TEKST.loopt(regel.naam)); // na de start geen instap: hij kijkt mee en doet de volgende ronde mee
   if (W.u) return nee(WED_TEKST.uitnodiging);
   if (n.bijbaan && n.bijbaan.id) return nee(WED_TEKST.bijbaan);
-  const blok = verzoekBlok(world);
+  const blok = verzoekBlok(world, van);
   if (blok) return nee(blok);
   if (plekControle && regel.gastPlek) { const l = lichaamVan(world, van); if (!l || !regel.gastPlek(world, l.x, l.y)) return nee(WED_TEKST.plek); }
   const blok2 = regel.blok ? regel.blok(world) : null; // de regel van de wedstrijd zelf (padel: de baan is nog bezet), na de plek van de gast

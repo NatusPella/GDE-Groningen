@@ -19,6 +19,7 @@ import { pointInPolygon, WATER_Y } from './util.js';
 import { waterAt } from './waterlevels.js';
 import { canvasTex } from './canvastex.js';
 import * as R from './vliegschoolrules.js';
+import { registreerGastReset } from './gastreset.js';
 import { bestuurInstappenIn, bestuurLos, lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): een gast krijgt zijn eigen lesvliegtuig
 
 // Vliegschool De Windwijzer bij Groningen Airport Eelde (#397), naast Rotor Roelf: twintig korte lessen met het
@@ -487,6 +488,18 @@ function eindig(w, { afgebroken = false } = {}) {
   openMenu(w);
 }
 
+// De gast zonder host (golf 4, audit B1): een les die de host niet meer afmaakt, stopt hier lokaal; het toestel was van de host en is weg.
+function gastReset(w) {
+  if (!game || !(game.fase === 'gvlucht' || game.fase === 'wacht')) return;
+  if (game.marks) ruimMarkeringenOp(game.marks);
+  game.marks = null; game.les = null; game.baan = null; game.st = null;
+  game.fase = 'menu';
+  w.coopVliegVraag = null;
+  sluitAlles(w);
+  w.addMessage('De les is gestopt: de verbinding met de groep is weg', 3.5);
+}
+registreerGastReset('vliegschool', gastReset);
+
 function sluitAlles(w) {
   if (!game) return;
   if (w.coopRole === 'client' && (game.fase === 'gvlucht' || game.fase === 'wacht') && w.coopVliegVraag) w.coopVliegVraag({ a: 'stop' });
@@ -828,7 +841,7 @@ function updateGastVlucht(w, dt) {
     if (g.wachtT <= 0 || stopPressed(w.input)) { g.fase = 'menu'; g.melding = g.wachtT <= 0 ? 'Geen antwoord, probeer het opnieuw' : ''; g.meldingT = 3; }
     return;
   }
-  if (stopPressed(w.input) && w.coopVliegVraag) w.coopVliegVraag({ a: 'stop' });
+  if (stopPressed(w.input)) { if (w.coopVliegVraag) w.coopVliegVraag({ a: 'stop' }); else gastReset(w); } // zonder verbinding sluit Backspace de les lokaal (audit B1)
 }
 function tekenGastVlucht(w, dt) {
   const g = game;
