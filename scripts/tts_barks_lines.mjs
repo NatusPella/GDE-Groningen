@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DUO, CLIP_CAST, langOf, styleOf } from './tts_cast.mjs';
+import { KIEKDOAR } from '../game/js/kiekdoarregels.js';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // key: [delivery tag, variant 0, 1, 2]
@@ -71,11 +72,8 @@ const spoken = (t) => {
   return s[0].toUpperCase() + s.slice(1) + (/[.!?"]$/.test(s) ? '' : '.');
 };
 const NEWS_TAG = 'als een regionale nieuwslezer, droog, licht ironisch';
-const feed = js('sikkomfeed.js');
-for (const [name, key] of [['WANTED_UP', 'wanted_up'], ['WRECKED_UP', 'wrecked_up'], ['COPKILL_UP', 'copkill_up'], ['PEDKILL_UP', 'pedkill_up'], ['KILL_UP', 'kill_up'], ['MISSION_UP', 'mission_up']]) {
-  const list = arr(feed, name);
-  list.forEach((t, i) => clip('news', `nieuws/${key}${list.length > 1 ? `_${i + 1}` : ''}`, t, NEWS_TAG, spoken(t)));
-}
+// the Kiekdoar headlines and which of them are voiced live in kiekdoarregels.js (KIEKDOAR[kind].audio, null = text only)
+for (const kind of Object.values(KIEKDOAR)) kind.headlines.forEach((t, i) => { if (kind.audio[i]) clip('news', `nieuws/${kind.audio[i]}`, t, NEWS_TAG, spoken(t)); });
 for (const m of js('weather.js').matchAll(/text: '(KIEKDOAR: [^']+)'[^\n]*\n\s*playSikkomLine\('(\w+)'\)/g)) clip('news', `nieuws/${m[2]}`, m[1], NEWS_TAG, spoken(m[1]));
 const JINGLES = {
   station_id: ['Dit is G-Music, de soundtrack van Grunn.', 'vlot en trots, als een radiojingle'],

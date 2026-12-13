@@ -5,7 +5,7 @@
 # that folder's tts.json. audio.js has the paths hard-coded, so there is no
 # manifest; clips logged with gemini_tts.MODEL are skipped.
 #   node scripts/tts_barks_lines.mjs && python3 scripts/tts_barks.py
-import json, os, subprocess, urllib.error, wave, time
+import json, os, sys, subprocess, urllib.error, wave, time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from gemini_tts import usage, speak, tries, check, current, load_log, save_log, logged, say_of, SAMPLE_RATE, LANG
@@ -56,6 +56,13 @@ def job(l):
 
 barks = json.load(open(os.path.join(REPO, 'scripts', 'tts_barks.json'), encoding='utf-8'))
 logs = defaultdict(dict, {d: load_log(f'{AUDIO}/{d}') for d in {os.path.dirname(l['file']) for l in barks}})
+if '--dry-run' in sys.argv:
+    # no key, no network: show which clips a real run would record (a new or edited text, or a clip not yet logged)
+    todo = [l for l in barks if not current(logs[os.path.dirname(l['file'])], f"{l['speaker']}|{l['text']}", f"{AUDIO}/{l['file']}", l.get('lang', LANG))]
+    for l in todo:
+        print(f"  {l['file']} ({l['voice']}): {l['text']}")
+    print(f'droogloop: {len(todo)} van {len(barks)} barks te doen, ca. {sum(len(l.get("say") or l["text"]) for l in todo)} tekens')
+    sys.exit(0)
 u0 = usage()
 with ThreadPoolExecutor(4) as ex:
     for l, st, style in ex.map(job, barks):
