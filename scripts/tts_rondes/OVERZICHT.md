@@ -4,7 +4,7 @@ Gemaakt door `node scripts/tts_rondes.mjs` uit `scripts/tts_lines.json`. Kosten 
 
 | Ronde | Fase | Regels | Tekens | Spraak (s) | Kosten ($) | Nalezing |
 |---|---|---|---|---|---|---|
-| 1 | 2 Bijbanen en wereld + 3 Loopbanen en hoofdstukken | 326 | 11802 | 1039 | 0.16 | Gronings 15 |
-| 2 | 4 Hoofdverhaal en missies + 5 Het slot + 6 Overig + 7 Hints en HUD | 516 | 22132 | 1890 | 0.28 | Gronings 5 |
+| 1 | 2 Bijbanen en wereld + 3 Loopbanen en hoofdstukken | 328 | 11894 | 1046 | 0.16 | Gronings 16, Fries 1 |
+| 2 | 4 Hoofdverhaal en missies + 5 Het slot + 6 Overig + 7 Hints en HUD | 520 | 22376 | 1910 | 0.29 | Gronings 7 |
 
-Totaal: 842 regels, ca. $0.44. Poort per ronde: `node scripts/tts_rondes.mjs --gate=<n>`.
+Totaal: 848 regels, ca. $0.45. Poort per ronde: `node scripts/tts_rondes.mjs --gate=<n>`.
