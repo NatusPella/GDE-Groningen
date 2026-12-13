@@ -62,6 +62,12 @@ export const EVENT_KINDS = {
     props: [],
     rollen: [{ rol: 'toerist', dx: 0, dy: 0, da: 0, pose: 'phone' }, { rol: 'toerist', dx: 0.9, dy: 0.5, da: -2.4, pose: 'talk' }, { rol: 'toerist', dx: 0.7, dy: -0.6, da: 2.6, pose: null, kans: 0.6 }],
   },
+  // voetballers op een veldje (#1316): vier paaltjes als doel en vijf spelers die om een bal denken; alleen bestaande rekwisieten en houdingen
+  veldvoetbal: {
+    nl: 'Voetballers op een veldje', uren: [10, 21], duur: [120, 220], gewicht: 2, plek: 'park', droog: true, centrum: false,
+    props: [{ id: 'paaltje', dx: -2.4, dy: -1.2, da: 0 }, { id: 'paaltje', dx: -2.4, dy: 1.2, da: 0 }, { id: 'paaltje', dx: 2.4, dy: -1.2, da: 0 }, { id: 'paaltje', dx: 2.4, dy: 1.2, da: 0 }],
+    rollen: [{ rol: 'spits', dx: -1.2, dy: 0.4, da: 0.3, pose: null }, { rol: 'verdediger', dx: 1.0, dy: -0.3, da: Math.PI + 0.3, pose: 'angry' }, { rol: 'keeper', dx: 3.5, dy: 0, da: Math.PI, pose: null }, { rol: 'spelverdeler', dx: -0.2, dy: -1.8, da: 0.5, pose: 'talk' }, { rol: 'wisselspeler', dx: 0.6, dy: 3.2, da: -1.6, pose: 'phone', kans: 0.7 }],
+  },
   // acht erbij (#1316, kwaliteitsronde): alleen bestaande houdingen en rekwisieten, zodat gasten ze zonder nieuw bericht zien
   afspraak: {
     nl: 'Te laat voor een afspraak', uren: [8.5, 22], duur: [60, 120], gewicht: 1.5, plek: 'plein', droog: false, centrum: false,
@@ -213,6 +219,7 @@ export const EVENT_LINES = {
   veerwachters: { wachtende: ['Hij zou er om half al zijn.', 'Altijd zomer, behalve voor de veerdienst.', 'Zou hij er al aankomen?'] },
   hekpraatje: { boer: ['Het wordt een beetje druilerig, dus storm.', 'Ik denk dat het morgen droog blijft.', 'Zo mooi weer, dat kan nooit lang duren.'], loonwerker: ['Mijn trekker heeft een naam, hoor.', 'Ze zeggen: morgen oogsten. Zeggen ze elk jaar.'] },
   oogstkraam: { verkoper: ['Verse bieten, zo van het land!', 'Pompoenen, drie voor een tientje!', 'Zelf geplukt, de bonen.'], klant: ['Zijn dit de grootste?', 'Doe maar een kilo.'] },
+  veldvoetbal: { spits: ['Geef hem hier!', 'Vrij, ik sta vrij!', 'Die was bijna goed.'], verdediger: ['Hands!', 'Dat was nooit buitenspel.', 'Scheids, zeg eens wat!'], keeper: ['Kom maar op!', 'Ik had hem, echt.'], spelverdeler: ['Rustig opbouwen, jongens.', 'Links, links!'], wisselspeler: ['Mag ik nu erin?', 'Mijn benen doen het nog.'] },
   dijkpicknick: { picknicker: ['Wie heeft de komkommer meegenomen?', 'Daar vliegt een vlieger!', 'Het waait heerlijk hier.'] },
   aardappelkraam: { verkoper: ['Aardappels, vandaag van het land!', 'Zakken van tien, ook per kilo!', 'Handelen mag, ik ben toch te goedkoop.'], klant: ['Zijn dit kruimige?', 'Mijn schoonmoeder wil vastkokende.'] },
   brugwachters: { brugwachter: ['Hij gaat zo open, geduld!', 'Eén schip, dan jullie.', 'De brug houdt van een beetje rust.'], fietser: ['Ik kom te laat!', 'Is dit nou echt nodig?'] },

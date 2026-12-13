@@ -30,7 +30,7 @@ export const PROP_REGISTER = {
     norm: { tris: [200, 560], kleuren: 4, maat: [0.13, 0.47, 2.9], eisen: ['twee leggers', 'beugels met dop en voetje', 'grondplaat', 'wielgeleiders tussen de beugels'] },
   },
   bushokje: {
-    nl: 'Bushokje', bouwer: 'bushokje', gebruik: ['buiten', 'cutscene'],
+    nl: 'Bushokje', bouwer: 'bushokje', gebruik: ['buiten', 'cutscene', 'straat'],
     norm: { tris: [380, 900], kleuren: 9, maat: [4.14, 2.76, 1.76], eisen: ['dak met rand en goot', 'glazen wanden in lijsten met een lichter weerspiegelvlak', 'zitbank', 'lichtbak met lijnkaart', 'haltepaal met rond bord en dienstregelingkastje'] },
   },
   autostoel: {
@@ -42,7 +42,7 @@ export const PROP_REGISTER = {
     norm: { tris: [250, 700], kleuren: 5, maat: [0.75, 0.48, 1.42], eisen: ['aflopende bovenkant en kap boven de meters', 'twee ronde meters en ventilatieroosters', 'middenconsole met radio en pook', 'stuur met spaak en naaf op een schuine kolom'] },
   },
   paaltje: {
-    nl: 'Paaltje', bouwer: 'paaltje', gebruik: ['buiten', 'cutscene'],
+    nl: 'Paaltje', bouwer: 'paaltje', gebruik: ['buiten', 'cutscene', 'straat'],
     norm: { tris: [100, 260], kleuren: 4, maat: [0.23, 0.92, 0.23], eisen: ['rode romp met twee witte reflectiebanden', 'bolle kop', 'voetkraag'] },
   },
   // vettruck 23-11: het frituurvet van M07 als echte verpakking in plaats van losse gele bollen

@@ -806,6 +806,27 @@
         0,
         2
       ]
+    },
+    {
+      "id": "scene-veldvoetbal",
+      "titel": "Voetballers op een veldje (#1316)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "klok": 14
+        },
+        {
+          "straatEvent": "veldvoetbal",
+          "cam": [
+            -9,
+            7,
+            3
+          ]
+        }
+      ]
     }
   ]
 }
