@@ -101,6 +101,9 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [GEBIEDEN.md](<GEBIEDEN.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/wereld.md`](../.specs-fire/standards/w… |
 | [GELUID.md](<GELUID.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/mechanica.md`](../.specs-fire/standard… |
 | [IARC-ANTWOORDEN.md](<IARC-ANTWOORDEN.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/publicatie.md`](../.specs-fire/standar… |
+| [AUDIT-FIXES-13-12.md](<AUDIT-FIXES-13-12.md>) | Naslag. Audit-fixes 13-12 (golf 3, p26): wat gerepareerd is na de veiligheids- en robuustheidsaudit. |
+| [INTEGRATIE-STAND-13-12.md](<INTEGRATIE-STAND-13-12.md>) | Overdracht. Integratiestand 13-12 van branch integratie-0.73: wat erin zit, wat getest is en wat open staat. |
+| [PERF-AUDIT-FIXES-13-12.md](<PERF-AUDIT-FIXES-13-12.md>) | Naslag. Prestatie-audit 13-12 (golf 3, p27): reparaties, de tellingen en de ruis van de Electron-meting. |
 | [INBREKEN.md](<INBREKEN.md>) | Ontwerp en naslag. Inbreken in woningen (#1401, ADR 0068): een woning op slot openen met een lockpickbalkje, de regels en de koppeling met interieurs. |
 | [MERGE-NOTITIES-13-12.md](<MERGE-NOTITIES-13-12.md>) | Naslag. Wat de merge-agent bij het samenvoegen van de squadbranches in integratie-0.73 besloot of liet staan (13-12). |
 | [MUZIEKBRIEF-AKTE4-C19.md](<MUZIEKBRIEF-AKTE4-C19.md>) | Muziekaanvraag C19 voor de eigenaar: de Elf Bruggen, één maat, elf slagen (akte 4, M17, #1128). |
