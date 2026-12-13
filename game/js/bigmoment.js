@@ -282,6 +282,9 @@ function ensureCss() {
   document.head.appendChild(impact);
 }
 
+// #1529: de opmaak van de eindkaart staat al klaar voor de eerste missie; anders flitste de eerste kaart even in het oude, ongestijlde scherm (en lagen de cijfers zonder tegels)
+if (typeof document !== 'undefined' && document.head && document.createElement) ensureCss();
+
 function sterrenHtml(n) {
   if (n == null) return '';
   // shape plus count, never colour alone: a filled star, a halftone-dotted outline for an empty one

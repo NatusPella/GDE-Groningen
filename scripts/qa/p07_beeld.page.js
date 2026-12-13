@@ -58,6 +58,19 @@ cine.skipCinematic && cine.skipCinematic();
 await sleep(1500);
 
 if (innerWidth !== 1600) { await sleep(1500); return JSON.stringify({ results: { p07: { ...out, mislukt: out.controles.filter((c) => !c.ok).map((c) => c.naam) } } }); } // andere resoluties: alleen de eindkaart (#1529)
+// ---- de soepstrook los van de dienst (#1544): zelfde model en strook als in het spel, drie standen
+await sectie('soephud', async () => {
+  const SH = await imp('simhud'), SS = await imp('soepstatus');
+  const s0 = { drops: 3, done: 1, spill: 0, maxSpill: 4 };
+  const standen = [['rustig', SS.soepHudModel(s0, { tijd: { restS: 70, totaalS: 100 } })], ['tijd-krimpt', SS.soepHudModel(s0, { tijd: { restS: 12, totaalS: 100 } })], ['gemorst', SS.soepHudModel({ ...s0, spill: 3.2 }, { knoeiNu: true })]];
+  for (const [naam, m] of standen) {
+    SH.simHudTik(0, m); await sleep(1500);
+    out['soephud_' + naam] = (document.querySelector('#sh-hud') || {}).textContent || '(geen strook)';
+    await grab('soephud-' + naam, 300);
+  }
+  SH.simHudTik(0, null);
+});
+
 // ---- de soepkoerier (#1544): meter, voortgang, zin ----------------------------------------------------------------------
 await sectie('soep', async () => {
   fix(13);
