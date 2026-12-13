@@ -10,6 +10,7 @@
 // all members), weg (a member leaves), stop (the convoy ends), hand (a trailer offered to a player), handja (accepted), handnee (refused).
 // scripts/coop/vrachtkonvooi_test.mjs.
 import { noteMoney } from './finance.js';
+import { jnAntwoord } from './jnvraag.js';
 import { sessionTransport } from './bezitnet.js';
 import * as K from './vrachtkonvooi.js';
 import { readOrder } from './vrachtbeurs.js';
@@ -78,11 +79,11 @@ export function convoyTick(w, dt = 0) {
   const q = w.vkAsk;
   if (q) {
     if (nu - q.since >= ASK_S) w.vkAsk = null;
-    else if (!w.paused && !w.uiPaused && w.input && typeof w.input.wasPressed === 'function') { if (w.input.wasPressed('j')) convoyAnswer(w, true); else if (w.input.wasPressed('n')) convoyAnswer(w, false); }
+    else if (!w.paused && !w.uiPaused && !w.coopUitnodiging) { const a = jnAntwoord(w, 'vk-nodig'); if (a) convoyAnswer(w, a === 'j'); }
   }
   const o = w.vkOffer;
   if (o && nu - o.since >= ASK_S) w.vkOffer = null;
-  if (o && w.vkOffer && !w.paused && !w.uiPaused && w.input && typeof w.input.wasPressed === 'function') { if (w.input.wasPressed('j')) trailerAnswer(w, true); else if (w.input.wasPressed('n')) trailerAnswer(w, false); }
+  if (o && w.vkOffer && !w.paused && !w.uiPaused && !w.coopUitnodiging) { const a = jnAntwoord(w, 'vk-hand'); if (a) trailerAnswer(w, a === 'j'); }
   // my own bonus clock: the members' speed from the position change between two frames
   const list = convoyMembers(w);
   if (list.length < 2 || !Array.isArray(w.players)) return;

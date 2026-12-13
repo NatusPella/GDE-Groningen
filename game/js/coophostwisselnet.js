@@ -12,6 +12,7 @@ import { hoofdspeler } from './players.js';
 // coopnet.js geeft zijn functies door met zetCoopNet (een vaste import terug maakte een kring met coopnet.js)
 let N = {};
 export function zetCoopNet(api) { N = api; }
+import { jnAntwoord } from './jnvraag.js';
 import { wantedVan } from './coopgezocht.js';
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
   HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
@@ -637,7 +638,7 @@ export function wisselTik(world, dt) {
     if (x.fase === 'gevraagd') {
       const u = ui(world).vraag; if (u) u.rest = Math.max(0, Math.ceil(TIJD.bod - (w.nu - x.sinds)));
       const inp = world.input;
-      if (inp && inp.wasPressed && !world.coopUitnodiging) { if (inp.wasPressed('j')) antwoordVraag(world, true); else if (inp.wasPressed('n')) antwoordVraag(world, false); }
+      if (inp && inp.wasPressed && !world.coopUitnodiging) { const a = jnAntwoord(world, 'wissel', Date.now(), 1); if (a) antwoordVraag(world, a === 'j'); }
     }
     const ov = w.overname;
     // F3i (#1474): de oude host verlaat zijn hub zodra hw-draait binnen is. Met maar één gast wacht hij op niemand (geen rest om te

@@ -11,6 +11,7 @@ import { sessionTransport } from './bezitnet.js';
 import { noteMoney } from './finance.js';
 import { devWarn } from './devwarn.js';
 import * as H from './loopbaanhandel.js';
+import { jnAntwoord } from './jnvraag.js';
 
 export const AANBOD_S = 20;       // zo lang staat een aanbod open bij de koper; geen antwoord is nee
 export const HERHAAL_S = 5;       // elke zoveel seconden herhaalt een koper de betalingen die nog niet bevestigd zijn
@@ -161,7 +162,7 @@ export function handelTik(w, dt = 0) {
     if (nu - h.vraag.sinds >= AANBOD_S) h.vraag = null;
     else {
       const inp = w.input;
-      if (!(w.paused || w.uiPaused || w.coopUitnodiging || !inp || typeof inp.wasPressed !== 'function')) { if (inp.wasPressed('j')) handelNeem(w); else if (inp.wasPressed('n')) handelWeiger(w); }
+      if (!(w.paused || w.uiPaused || w.coopUitnodiging || !inp || typeof inp.wasPressed !== 'function')) { const a = jnAntwoord(w, 'handel'); if (a === 'j') handelNeem(w); else if (a === 'n') handelWeiger(w); }
     }
   }
   h.t += dt;

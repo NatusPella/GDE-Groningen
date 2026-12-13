@@ -25,6 +25,7 @@ import { coopStep, missieGastVerzoek } from './coopglue.js';
 import { gateOn, setGate, hekBericht } from './coopgate.js';
 import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
+import { jnAntwoord } from './jnvraag.js';
 import { inbraakEvent, verwerkInbraak, wisInbraak } from './multiplayerinbraak.js';
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
@@ -1143,7 +1144,7 @@ function stemTikHost(world, n, dt) {
   const s = n.stem, st = s.st, nu = new Set(verbondenGasten(n));
   for (const slot of Object.keys(st.keuze).map(Number)) if (slot >= 1 && !nu.has(slot)) stemVerval(st, slot);
   const inp = world.input;
-  if (world.coopStem && world.coopStem.host && inp && inp.wasPressed) { if (inp.wasPressed('j')) hostStem(world, true); else if (inp.wasPressed('n')) hostStem(world, false); }
+  if (world.coopStem && world.coopStem.host) { const a = jnAntwoord(world, 'stem'); if (a) hostStem(world, a === 'j'); }
   stemTik(st, dt);
   if (!st.uitslag) return;
   n.stem = null;
@@ -1203,7 +1204,7 @@ function kickTikHost(world, n, dt) {
   const k = n.kick, st = k.st, nu = new Set(kickKiezers(n));
   for (const slot of [st.doel, ...Object.keys(st.keuze).map(Number)]) if (!st.uitslag && !nu.has(slot)) kickVerval(st, slot); // wie wegvalt telt niet meer mee
   const inp = world.input;
-  if (world.coopStem && world.coopStem.host && world.coopStem.id === st.id && inp && inp.wasPressed) { if (inp.wasPressed('j')) hostStem(world, true); else if (inp.wasPressed('n')) hostStem(world, false); }
+  if (world.coopStem && world.coopStem.host && world.coopStem.id === st.id) { const a = jnAntwoord(world, 'stem'); if (a) hostStem(world, a === 'j'); }
   kickTik(st, dt);
   if (st.uitslag) kickKlaar(world, n);
 }
@@ -1332,8 +1333,9 @@ export function tickCoopNet(world, dt) {
   // een gedeeld doel (multiplayergoal.js): J = volgen op je eigen kaart, N = negeren; een andere vraag (stemming, uitnodiging, overname) gaat voor
   const dv = goalProposal(world), andereVraag = !!(world.coopGastVraag || world.coopStem || world.coopUitnodiging || (world.coopWisselUi && world.coopWisselUi.vraag));
   world.coopDoelVraag = !!dv && !andereVraag;
-  if (world.coopDoelVraag && !world.paused && !world.uiPaused && world.input && world.input.wasPressed && (world.input.wasPressed('j') || world.input.wasPressed('n'))) {
-    const r = answerSharedGoal(world, world.input.wasPressed('j'));
+  const doelA = world.coopDoelVraag && !world.paused && !world.uiPaused ? jnAntwoord(world, 'doel') : null;
+  if (doelA) {
+    const r = answerSharedGoal(world, doelA === 'j');
     if (r && r.actie === 'volg') world.coopDoelVolg = r; // multiplayerphrasesradial.js zet het op de kaart (routing.js)
     world.coopDoelVraag = false;
   }
@@ -1358,10 +1360,10 @@ export function tickCoopNet(world, dt) {
   if (n.role === 'client') cutGastWachtTik(world); // (#714) een scène die wachtte tot de gast vrij was, begint nu
   wedKaartTik(world, dt); // Meedoen? J of N en de uitslag met een rematch
   pvpArenaGastTik(world, dt); // de PvP-arena op het scherm van een gast: zijn eigen bord en de klok (#454)
-  if (n.role === 'host' && world.pvpArenaUitn && world.pvpArenaUitn.keuze[0] === 'wacht' && !world.coopGastVraag && !(n.wed && n.wed.u) && !world.paused && !world.uiPaused && world.input && world.input.wasPressed) {
+  if (n.role === 'host' && world.pvpArenaUitn && world.pvpArenaUitn.keuze[0] === 'wacht' && !world.coopGastVraag && !(n.wed && n.wed.u) && !world.paused && !world.uiPaused) {
     // de host kreeg de vraag van een gast: ook hij kiest J of N (coopwedstrijd3d.js doet dat voor een wedstrijd, #454)
-    if (world.input.wasPressed('j')) pvpArenaAntwoord(world, 0, true);
-    else if (world.input.wasPressed('n')) pvpArenaAntwoord(world, 0, false);
+    const a = jnAntwoord(world, 'pvp');
+    if (a) pvpArenaAntwoord(world, 0, a === 'j');
   }
   if (n.role === 'client') {
     const s = n.session;
@@ -1386,7 +1388,7 @@ export function tickCoopNet(world, dt) {
     s.tick(dt);
     n.lokaal += dt;
     const stem = world.coopStem; // een stemming over een tijdsprong gaat voor Meedoen (#452)
-    if (stem) { stem.rest -= dt; if (stem.rest <= 0) world.coopStem = null; else if (inp && inp.wasPressed) { if (inp.wasPressed('j')) gastStem(world, true); else if (inp.wasPressed('n')) gastStem(world, false); } }
+    if (stem) { stem.rest -= dt; if (stem.rest <= 0) world.coopStem = null; else { const a = jnAntwoord(world, 'stem'); if (a) gastStem(world, a === 'j'); } }
     const uit = world.coopStem ? null : world.coopUitnodiging; // Meedoen met deze opdracht? J of N; zonder antwoord kijkt de gast mee (#429, #452)
     if (uit) { if (uit.status === 'vooruit') uit.rest -= dt; if (uit.status === 'vooruit' && uit.rest <= 0) gastMeedoen(world, false); /* een spoilerwaarschuwing zonder antwoord is nee; een gewone uitnodiging blijft staan: geen antwoord is nee (#452) */ else if (world.coopWisselUi && world.coopWisselUi.vraag) world.coopUitnodiging = null; /* een vraag om het spel over te nemen gaat voor: J en N zijn van die vraag (je doet dan mee) */ else if (inp && inp.wasPressed) { if (inp.wasPressed('j')) gastMeedoen(world, true); else if (inp.wasPressed('n')) gastMeedoen(world, false); } }
     // de gedeelde speelklok: de tijd van de dag volgt de host (net/speelklok.js)
