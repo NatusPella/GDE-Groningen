@@ -34,6 +34,7 @@
       "args.cjs",
       "steamflags.cjs",
       "gpuflags.cjs",
+      "testvisible.cjs",
       "coopcore.cjs",
       "livebussen.cjs",
       "updatecheck.cjs",

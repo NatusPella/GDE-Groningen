@@ -42,7 +42,7 @@ import { remindDue, remindText } from './storyremind.js';
 import { stepDoel, doelInZin } from './stepdoel.js'; import { warpGasten } from './groepwarp.js';
 import { isLoopbaanGestart, getProfiel as getLoopbaanProfiel } from './loopbaanlive.js';
 import { maybeCareerCards } from './loopbaankaarten.js';
-import { shouldShowCareerChoice, handleCareerChoice, momentKey, isCalmCareerMoment, careerIntroNote } from './career_choice.js';
+import { shouldShowCareerChoice, handleCareerChoice, momentKey, isCalmCareerMoment, careerIntroNote, careerIntroHint } from './career_choice.js';
 import { getMomentsForStep } from './career_choice_data.js';
 import { loadCareerChoiceProfile, recordChoice, saveCareerChoiceProfile, getSeenMoments, getLaterList } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
@@ -1744,6 +1744,7 @@ export function updateStory(dt, w) {
     const c = rt.milestonePending;
     rt.milestonePending = null;
     showBigMoment({ soort: 'mijlpaal', klein: c.klein, titel: c.titel, regelNl: c.regelNl, rijdend: rijdendVan(w), eigen: true });
+    w.phoneRecapDue = c.id;   // #1363: recapcardrun.js stuurt er één korte telefoonrecap bij (lokaal, per speler)
   }
   // Loopbaan-keuzemomenten: toon de keuzekaart wanneer het kalm is (#1393)
   if (rt.careerChoicePending && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
@@ -1752,7 +1753,10 @@ export function updateStory(dt, w) {
     // #1531: een kennismaking is een rustige melding, geen keuzescherm dat het spel stopt; het kaartje blijft in Overzicht > Loopbanen staan
     const note = isCalmCareerMoment(moment) ? careerIntroNote(moment) : null;
     if (note) {
-      w.addMessage(note.tekst, 9, { kind: 'loopbaan', key: `career-intro:${moment.loopbaan}` });
+      // besluit eigenaar 13-12: eerst een natuurlijke hint in de wereld: de partner stuurt een bericht met de plek en de eerste klus; de melding blijft als reserve
+      const hint = careerIntroHint(moment, hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita');
+      if (hint) phone(hint.wie, hint.tekst, 9, undefined, true);
+      else w.addMessage(note.tekst, 9, { kind: 'loopbaan', key: `career-intro:${moment.loopbaan}` });
       recordChoice(careerChoiceProfile, moment, 'later');
       saveCareerChoiceProfile(careerChoiceProfile);
     } else showCareerChoiceCard(moment, {

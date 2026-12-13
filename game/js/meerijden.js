@@ -143,6 +143,30 @@ export function landingsplek(dest, kandidaten = [], maxDrift = LANDING_DRIFT_M) 
   return { x: doel.x, y: doel.y, afstand: 0, road: null, terugval: true };
 }
 
+// #1506: een rit naar de Euroborg of naar een voetbalveld zette je midden op het gras (het herkenningspunt ligt op de middenstip).
+// Je stapt uit bij de ingang: voor de Euroborg de spelerspoort aan de zuidkant (voetbal.js GATE), voor een veld uit voetbalvelden.json
+// (x, y, L, B, a) net buiten de lijn, aan de kant waar je al het dichtst bij zat. Elders blijft de plek zoals hij was.
+export const STADION_INGANGEN = [{ x: 1797.54, y: 1457.51, r: 60, ingang: { x: 1797.3, y: 1554 } }];
+export const VELD_MARGE_M = 4;   // m buiten de rand van het veld waar je uitstapt
+export function buitenHetVeld(spot, { velden = [], stadions = STADION_INGANGEN } = {}) {
+  if (!spot || !Number.isFinite(spot.x) || !Number.isFinite(spot.y)) return spot;
+  for (const s of stadions) if (s && Math.hypot(spot.x - s.x, spot.y - s.y) <= s.r) return { ...spot, x: s.ingang.x, y: s.ingang.y, ingang: true };
+  for (const v of Array.isArray(velden) ? velden : []) {
+    if (!v || !Number.isFinite(v.x) || !Number.isFinite(v.L) || !Number.isFinite(v.B)) continue;
+    const a = Number.isFinite(v.a) ? v.a : 0, c = Math.cos(a), sn = Math.sin(a);
+    const dx = spot.x - v.x, dy = spot.y - v.y;
+    const u = dx * c + dy * sn, w = -dx * sn + dy * c;   // in de eigen ruimte van het veld (zie soccerfieldgeo.js)
+    const hl = v.L / 2 + VELD_MARGE_M, hb = v.B / 2 + VELD_MARGE_M;
+    if (Math.abs(u) >= hl || Math.abs(w) >= hb) continue;
+    // naar de dichtstbijzijnde rand duwen
+    const dU = hl - Math.abs(u), dW = hb - Math.abs(w);
+    let nu = u, nw = w;
+    if (dU <= dW) nu = (u >= 0 ? 1 : -1) * (hl + 1); else nw = (w >= 0 ? 1 : -1) * (hb + 1);
+    return { ...spot, x: v.x + nu * c - nw * sn, y: v.y + nu * sn + nw * c, ingang: true };
+  }
+  return spot;
+}
+
 // Ondertitel bij de scène (alleen tekst): wat je nu doet, aan de hand van de
 // haltes van de optie en hoe ver de scène is.
 export function ondertitel(rit) {

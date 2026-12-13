@@ -330,6 +330,7 @@
     "lijnloon",
     "ridespots",
     "taxibord",
+    "taxipassagier3d",
     "bootstoot",
     "veerstatus",
     "shiftlength",
@@ -1536,7 +1537,8 @@
    "wegval": "Een gast die opener wordt (hostwissel) krijgt zijn portemonnee terug; wie wegvalt verliest niets blijvends.",
    "test": [
     "scripts/muggings_test.mjs",
-    "scripts/muggings_gast_test.mjs"
+    "scripts/muggings_gast_test.mjs",
+    "scripts/coop/muggings_net_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -3361,7 +3363,8 @@
      "muggings"
     ],
     "tests": [
-     "scripts/muggings_gast_test.mjs"
+     "scripts/muggings_gast_test.mjs",
+     "scripts/coop/muggings_net_test.mjs"
     ]
    },
    {

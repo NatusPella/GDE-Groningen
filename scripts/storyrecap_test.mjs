@@ -2,7 +2,7 @@
 // for a player who played everything, a guest who joins later, and a scene reached too early. Real story data plus small data.
 // node scripts/storyrecap_test.mjs
 import fs from 'node:fs';
-import { buildRecap, diaryEntries, earlyArrival, earlyAnchorFor, introducedIds, unknownNames, currentStepOf, nameTokens } from '../game/js/storyrecap.js';
+import { buildRecap, diaryEntries, earlyArrival, earlyAnchorFor, introducedIds, unknownNames, currentStepOf, nameTokens, phoneRecapText, phoneRecapAllowed } from '../game/js/storyrecap.js';
 import { STEPS, PARTS, WHY } from '../game/js/storyarc.js';
 import { DOSSIERS } from '../game/js/characterdossiers.js';
 
@@ -109,6 +109,26 @@ const storySrc = fs.readFileSync(new URL('../game/js/story.js', import.meta.url)
 ok(/canStart: \(cw, i\) => \{ const ok = swapDone\(cw, i\); if \(ok\) anchorEarly\(cw, i\)/.test(storySrc) && /earlyAnchorFor\(\{/.test(storySrc), 'wired: story.js shows the anchor from the mission start hook');
 const runSrc = fs.readFileSync(new URL('../game/js/recapcardrun.js', import.meta.url), 'utf8');
 ok(/who: whoIsWho\(step\)/.test(runSrc) && /buildRecap\(/.test(runSrc), 'wired: the recap card gets "Wie is wie" from buildRecap');
+
+// #1363: telefoonrecap bij een mijlpaal: kort, zonder datum, zonder onbekende naam, nooit tijdens een missie of film, uit te zetten
+{
+  // elke stand van het verhaal: een telefoonrecap is leeg (de kaart zegt dan een neutrale zin) of kort, zonder datum en zonder onbekende naam
+  let given = 0;
+  for (let k = 1; k < STEPS.length; k++) {
+    const dn = STEPS.slice(0, k).map((x) => x.id);
+    const rcp = buildRecap({ steps: STEPS, done: dn, dossiers: DOSSIERS, parts: PARTS, why: WHY });
+    const txt = phoneRecapText(rcp);
+    if (!txt) continue;
+    given++;
+    ok(txt.split(/\s+/).length <= 29, 'phone recap: short', txt);
+    ok(!/\b(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b|\d{1,2}[-/]\d{1,2}/i.test(txt), 'phone recap: never a date', txt);
+    ok(!unknownNames(txt, { ...real, done: dn, stepId: rcp.stepId }).length, 'phone recap: names no character the player has not met', txt);
+  }
+  ok(given > STEPS.length / 3, 'phone recap: most states of the story have something to say', given);
+  ok(phoneRecapText(null) === '' && phoneRecapText({ vorige: ['x'], nu: '' }) === '', 'phone recap: nothing to say gives an empty text');
+  ok(phoneRecapAllowed({}) && !phoneRecapAllowed({ missionActive: true }) && !phoneRecapAllowed({ cinematicActive: true }) && !phoneRecapAllowed({ off: true }) && !phoneRecapAllowed(null), 'phone recap: never during a mission or film, off with the setting Terugkeerscène');
+  ok(/phoneRecapDue/.test(storySrc) && /phoneRecapDue/.test(runSrc) && runSrc.includes("notifyPhone(w, { from: 'Tessa'"), 'phone recap: wired from the milestone in story.js to recapcardrun.js');
+}
 
 const dAll = diaryEntries({ steps: STEPS, done: STEPS.map((s) => s.id) });
 ok(dAll.length === STEPS.filter((s) => s.lead).length && dAll.length > 40, 'real diary has an entry per step with a lead', dAll.length);

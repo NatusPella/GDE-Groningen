@@ -463,8 +463,12 @@ export function touchMore(ctx) {
     if (!seen.has('n')) out.push({ slot: 'radio', action: 'n', label: labelFor(ctx, 'n') || 'Radio' });
     out.push({ slot: 'radio', action: '@radiowiel', label: 'Zenders' });
   }
+  // Andere kleren (#1154): op de controller staat het in het acties-wiel (WHEEL_ITEMS 'kleren', toets 6); een aanraakscherm heeft geen wiel
+  // en geen vrije knop op de voetindeling, dus staat het achter Meer: een tik is de volgende outfit, te voet en in een voertuig.
+  if (KLEREN_CTX.has(padCtx(ctx)) && !seen.has('6')) out.push({ slot: 'kleren', action: '6', label: 'Kleren' });
   return out;
 }
+const KLEREN_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'kleren') || { ctx: [] }).ctx);
 // de situaties waarin de radio bestaat: dezelfde als het zenderwiel van het acties-wiel (controls.js WHEEL_ITEMS)
 const RADIO_CTX = new Set((WHEEL_ITEMS.find((it) => it.id === 'zenderwiel') || { ctx: [] }).ctx);
 
