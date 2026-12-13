@@ -6,7 +6,7 @@ import { hoofdspeler } from './players.js';
 // Onderaan staat de vaardienst (#444): een rondvaart of veerboot die bij elke halte aanlegt,
 // met een dienstregeling, voortgang en een uitslag met medaille.
 // Regels getest in scripts/zeilvaren_test.mjs en scripts/vaardienst_test.mjs.
-import { windOp, windHoek, polair, trimRendement, BOOT_SOORTEN, WIND, standTekst, roeiSlag } from './zeilrules.js';
+import { windOp, windHoek, polair, trimRendement, besteTrim, BOOT_SOORTEN, WIND, standTekst, roeiSlag } from './zeilrules.js';
 import { maakDienst, stapDienst, dienstVoortgang, dienstUitslag, dienstStand } from './simdienst.js';
 import { invoerVan } from './coopbestuur.js'; // de invoer van een gast die zelf een boot bestuurt (#436)
 
@@ -73,14 +73,16 @@ function toonWijzer(v, wind, hoek) {
     wijzer = document.createElement('div');
     wijzer.id = 'windwijzer';
     wijzer.setAttribute('role', 'img');
-    wijzer.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" class="ww-ring"/><path class="ww-pijl" d="M0 -13 L6 5 L0 1 L-6 5 Z"/></svg><b class="ww-snel"></b><span class="ww-trim"><i></i></span><span class="ww-keys"><span class="hud-key">Q</span> aan <span class="hud-key">Z</span> vieren</span>';
+    wijzer.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" class="ww-ring"/><path class="ww-pijl" d="M0 -13 L6 5 L0 1 L-6 5 Z"/></svg><b class="ww-snel"></b><span class="ww-trim"><i></i><b class="ww-doel"></b></span><span class="ww-keys"><span class="hud-key">Q</span> aan <span class="hud-key">Z</span> vieren</span>';
     document.body.appendChild(wijzer);
   }
   wijzer.hidden = false;
   wijzer.querySelector('.ww-pijl').style.transform = `rotate(${windPijlGraden(hoek).toFixed(0)}deg)`;
   wijzer.querySelector('.ww-snel').textContent = `${Math.round(wind.speed)} m/s`;
   wijzer.querySelector('.ww-trim i').style.width = `${Math.round((v.zeilTrim ?? 0.6) * 100)}%`;
-  wijzer.setAttribute('aria-label', `Wind ${Math.round(wind.speed)} meter per seconde, zeil ${Math.round((v.zeilTrim ?? 0.6) * 100)} procent aangehaald`);
+  const doel = Math.round(besteTrim(hoek) * 100); // #1636: de doelstreep op de trimbalk: zo strak staat de schoot het best bij deze koers
+  wijzer.querySelector('.ww-doel').style.left = `${doel}%`;
+  wijzer.setAttribute('aria-label', `Wind ${Math.round(wind.speed)} meter per seconde, zeil ${Math.round((v.zeilTrim ?? 0.6) * 100)} procent aangehaald, best ${doel} procent`);
 }
 function verbergWijzer() { if (wijzer) wijzer.hidden = true; }
 

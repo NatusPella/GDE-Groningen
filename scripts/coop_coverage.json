@@ -2349,6 +2349,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "zeilbeeld",
+   "reden": "Golf 7 #1636: pure rol (helling en omslaan) uit de bestaande velden van de boot; elke speler tekent de boten uit dezelfde momentopname, geen nieuw veld, geen hostrecht."
+  },
+  {
    "glob": "bewegingsbonus",
    "reden": "Golf 7 #1641: de bewegingsbonus van de eigen verzamelingen (adem, loopsnelheid), per speler en lokaal berekend uit de eigen save; niets in de snapshot, geen hostrecht."
   },
