@@ -109,6 +109,15 @@ const ctx = (world) => ({
   check('een auto verjaagt de wolf', wolf.state === 'vlucht');
 }
 {
+  // audit toestandsmachines 13-12, nr. 38: wie in een stilstaande auto zit is buiten bereik; de wolf beet door het portier heen
+  const w = mkWorld(0, 0);
+  const wolf = { kind: 'wolf', x: 1, y: 0, angle: 0, speed: 0, wanderTarget: { x: 1, y: 0 }, homeX: 1, homeY: 0, homeRadius: 40, waypointTimer: 5, state: 'aanval', bites: 0, biteT: 0, tracks: true };
+  w.player.inVehicle = { speed: 0 };
+  let hits = 0;
+  for (let i = 0; i < 60; i++) { P.updateProvinceAnimal(wolf, 0.1, ctx(w)); hits += P.takeAnimalHits(w, () => {}); }
+  check('een aanvallende wolf bijt niet wie in een geparkeerde auto stapt', hits === 0 && wolf.state !== 'aanval', `${hits} ${wolf.state}`);
+}
+{
   const w = mkWorld(500, 0);
   const schaap = { kind: 'sheep', x: 10, y: 0, speed: 0 };
   w.wildlife.push(schaap);

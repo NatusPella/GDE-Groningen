@@ -147,6 +147,7 @@ function updateWolf(a, dt, ctx) {
   if (a.bites >= 3) return driveOff();
   // tracks first: when someone comes within 50 m, they notice fresh paw prints
   if (body && d < 50 && !a.tracks) { a.tracks = true; ctx.message('Verse pootafdrukken in het zand. Hier loopt een wolf.'); }
+  if (a.state === 'aanval' && mv.kind === 'voertuig') a.state = 'loer'; // in a car you are out of reach: it bit on through the door of a parked car (audit state machines 13-12, nr. 38)
   if (body && d < WOLF_ATTACK_M && mv.kind !== 'voertuig') a.state = 'aanval';
   else if (body && d < WOLF_WATCH_M && a.state !== 'aanval') a.state = 'loer';
   else if (a.state !== 'aanval' || d > WOLF_WATCH_M) a.state = 'zwerf';
