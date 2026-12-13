@@ -134,6 +134,7 @@ let sfxBus = null;
 let worldBus = null;
 let worldIn = null;
 let voiceBus = null;
+let voiceDry = null;
 let voiceMeter = null, voiceMeterBuf = null, voiceMeterT = -1, voiceMeterV = null;
 // Het niveau (RMS, 0..1) van wat er nu gesproken wordt, of null als er geen stem klinkt of er geen geluid is (gedempt, geen context).
 // Eén meting per audioframe, ook als meerdere acteurs het vragen; geen allocaties. Voor de kaak in cutscenes (actoranim.js setVoiceLevelSource).
@@ -210,20 +211,34 @@ function buildReverb() {
   canyon.buffer = buildImpulse(ctx, 1.1, { decay: 3.2, damp: 0.25, seed: 7, early: [[0.011, 0.5], [0.019, 0.4], [0.031, 0.35], [0.047, 0.25]] });
   const open = ctx.createConvolver();
   open.buffer = buildImpulse(ctx, 2.2, { decay: 2.2, damp: 0.45, seed: 11, early: [[0.06, 0.2], [0.11, 0.12]] });
+  // binnen (audit 13-12): een kleine kamer en een hal of kerk in plaats van de straatgalm
+  const room = ctx.createConvolver();
+  room.buffer = buildImpulse(ctx, 0.45, { decay: 3.6, damp: 0.3, seed: 19, early: [[0.004, 0.6], [0.009, 0.45], [0.015, 0.3]] });
+  const hall = ctx.createConvolver();
+  hall.buffer = buildImpulse(ctx, 2.6, { decay: 2.4, damp: 0.35, seed: 23, early: [[0.02, 0.35], [0.045, 0.3], [0.08, 0.2]] });
+  const roomGain = ctx.createGain();
+  roomGain.gain.value = 0;
+  const hallGain = ctx.createGain();
+  hallGain.gain.value = 0;
+  send.connect(room).connect(roomGain).connect(worldIn);
+  send.connect(hall).connect(hallGain).connect(worldIn);
   const canyonGain = ctx.createGain();
   canyonGain.gain.value = 0.3;
   const openGain = ctx.createGain();
   openGain.gain.value = 0.15;
   send.connect(canyon).connect(canyonGain).connect(worldIn);
   send.connect(open).connect(openGain).connect(worldIn);
-  return { send, canyonGain, openGain };
+  return { send, canyonGain, openGain, roomGain, hallGain };
 }
 
-function setReverb(density, openness, closedCabin) {
+function setReverb(density, openness, closedCabin, inside = null) {
   if (!reverb) return;
   const t = ctx.currentTime;
-  reverb.canyonGain.gain.setTargetAtTime(0.08 + density * 0.55, t, 0.5);
-  reverb.openGain.gain.setTargetAtTime(0.05 + openness * 0.4 + (1 - density) * 0.05, t, 0.5);
+  const out = inside ? inside.outside : 1; // binnen: geen straatgalm, wel die van de kamer of hal
+  reverb.canyonGain.gain.setTargetAtTime((0.08 + density * 0.55) * out, t, 0.5);
+  reverb.openGain.gain.setTargetAtTime((0.05 + openness * 0.4 + (1 - density) * 0.05) * out, t, 0.5);
+  reverb.roomGain.gain.setTargetAtTime(inside ? inside.room : 0, t, 0.5);
+  reverb.hallGain.gain.setTargetAtTime(inside ? inside.hall : 0, t, 0.5);
   reverb.send.gain.setTargetAtTime(closedCabin ? 0.05 : 0.2, t, 0.3);
 }
 
@@ -297,6 +312,7 @@ onSettingsChange((st) => {
   if (scenarioOut && !muted) scenarioOut.gain.setTargetAtTime(masterLevel(), t, 0.05);
   if (worldBus) worldBus.gain.setTargetAtTime(volumeValue(st.sfxVolume, 0.75), t, 0.05);
   if (voiceBus) voiceBus.gain.setTargetAtTime(volumeValue(st.voiceVolume), t, 0.05);
+  if (voiceDry) voiceDry.gain.setTargetAtTime(volumeValue(st.voiceVolume), t, 0.05);
   // the music slider lands at once, also while no game runs (title screen) or
   // the theme song owns the music and updateGMusic does not touch the bus
   if (musicBus) musicBus.gain.setTargetAtTime(musicBusGain(st, musicState.gain) * stingDuckMul(0), t, 0.05);
@@ -1388,8 +1404,8 @@ function playExclusive(src, { cls, owner, radio = false, duck, strict, get, set,
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 240;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4600;
       const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1900; pk.Q.value = 0.8; pk.gain.value = 3;
-      v.node.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(voiceBus);
-    } else v.node.connect(voiceBus);
+      v.node.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(voiceDry || voiceBus);
+    } else v.node.connect(cls === 'call' ? voiceDry || voiceBus : voiceBus);
   } catch (e) { devWarn('audio', e); }
   set(v);
   const done = () => { if (get() === v) stop(); };
@@ -1959,6 +1975,11 @@ function buildGraph() {
   voiceMeter.fftSize = 512;
   voiceMeter.smoothingTimeConstant = 0;
   voiceBus.connect(voiceMeter);
+  // telefoon- en radiostemmen horen niet in de ruimte om je heen: droog, zonder zijn naar de galm (audit 13-12), met dezelfde schuif
+  voiceDry = ctx.createGain();
+  voiceDry.gain.value = voiceBus.gain.value;
+  voiceDry.connect(master);
+  voiceDry.connect(voiceMeter);
   voiceMeterBuf = new Float32Array(voiceMeter.fftSize);
 
   sfxBus = ctx.createGain();

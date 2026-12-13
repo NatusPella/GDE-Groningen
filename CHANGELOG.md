@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Geluid, binnen (audio-audit 13-12): in een woning, kantoor, winkel of kerk klinken stappen en stemmen met een eigen galm (een kleine kamer of een hal) in plaats van de straatgalm; telefoongesprekken en radiostemmen klinken droog, dicht bij je oor. Samen spelen: elke speler hoort de ruimte waarin hij zelf staat, er gaat niets over het netwerk.
 - Geluid, binnen (audio-audit 13-12): het dofe binnenfilter (woning, kantoor, kerk) en het smalle Nachtstreek-filter gelden nu alleen voor de radio; missie-, race- en thuismuziek klinkt ook in een woning of kerk helder (dronken, telefoonmenu en onder water blijven gelden). Samen spelen: lokaal per speler, wie buiten staat hoort het gewoon buiten.
 - Geluid, cutscenes M18.8 en M18.9 (de gang langs de camera's) hebben nu kantoortoon en effecten (scannerpiep, serverdeur); iedere speler hoort ze in zijn eigen scène. De cutscene-geluidstest is weer groen.
 - Geluid, gesprekken verstaanbaar (audio-audit 13-12): onder een gesprek, telefoontje of missieregel buiten een cutscene zakt de radio en de missiemuziek nu 12 dB in plaats van ongeveer 5 dB, net als in een cutscene; bubbels en radioregels blijven licht. Samen spelen: de demping volgt de stem die jij zelf hoort, per speler lokaal, dus ook een gast hoort zijn eigen duik en de host heeft er geen aparte rol in.
