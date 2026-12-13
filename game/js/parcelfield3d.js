@@ -166,7 +166,7 @@ function instanced(geo, mat, cap, shadow = false) {
   const m = new THREE.InstancedMesh(geo, mat, cap);
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
-  m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true;
+  m.count = 0; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true;
   return m;
 }
 
@@ -206,7 +206,8 @@ export function createFieldLayer(env, parent) {
     mesh.setMatrixAt(i, m4);
     if (col !== null) mesh.setColorAt(i, c3.setHex(col));
   };
-  // golf3-p27: een lege mesh is onzichtbaar en uploadt niets (de 24 meshes gingen elk beeld door de renderlijst en kregen een volle
+  // golf3-p27: (nieuw gemaakte meshes blijven zichtbaar tot de eerste flush: de opwarm van de programma's in parcelambience3d.js
+  // slaat onzichtbare meshes over) een lege mesh is onzichtbaar en uploadt niets (de 24 meshes gingen elk beeld door de renderlijst en kregen een volle
   // bufferSubData, ook met telling 0); een mesh met instanties uploadt alleen de eerste `count` (markInstancesDirty)
   const flush = (...ms) => {
     for (const o of ms) {
