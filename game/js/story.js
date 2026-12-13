@@ -750,7 +750,7 @@ function setNight() {
 }
 
 function setClock(h) {
-  world.clock = h;
+  world.clock = h; world.klokGezet = true;
   refreshDayNight(world);
 }
 
@@ -790,7 +790,7 @@ function playOpening(b) {
   // Zet de klok op dageraad vóór de acts en laat hem per act naar de ochtend lopen; het wereldlicht volgt.
   const zetKlok = (uur) => {
     if (typeof world.clock !== 'number') return;
-    world.clock = uur;
+    world.clock = uur; world.klokGezet = true;
     try { refreshDayNight(world); } catch (e) { /* nog geen dag/nacht */ }
   };
   zetKlok(5.75);
@@ -892,7 +892,7 @@ export function replayOpening(vooraf) { // vooraf: draait pas als de opening kan
     p.x = keep.x; p.y = keep.y;
     if ('vx' in p) { p.vx = 0; p.vy = 0; }
     if (c && keep.cx != null && !c.inVehicle) { c.x = keep.cx; c.y = keep.cy; }
-    if (typeof keep.clock === 'number') { world.clock = keep.clock; try { refreshDayNight(world); } catch (e) { /* nog geen dag/nacht */ } }
+    if (typeof keep.clock === 'number') { world.clock = keep.clock; world.klokGezet = true; try { refreshDayNight(world); } catch (e) { /* nog geen dag/nacht */ } }
   };
   const b = { phase: 'play', replay: true, onKlaar: terug };
   if (!playOpening(b)) { terug(); return 'De opening kon niet starten.'; }
@@ -2212,7 +2212,7 @@ export function devJumpTo(id, opts = {}) {
   for (const s of prior) if (s.waive === 'eikea') waiveEikea(); else if (s.waive && s.waive !== 'night') grantStoryItem(world, s.waive);
   const target = STEPS[k];
   const needsNight = target.id === 'H6' || target.id === 'M06';
-  world.clock = needsNight ? NIGHT_HOUR : target.id === 'k-nacht' ? 14 : 12;
+  world.clock = needsNight ? NIGHT_HOUR : target.id === 'k-nacht' ? 14 : 12; world.klokGezet = true;
   refreshDayNight(world);
   enter(target);
   if (target.player) swapCharacter(world, target.player);

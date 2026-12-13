@@ -68,6 +68,8 @@ export function updateCalendar(dt, w) {
   }
   const h = ((w.clock % 24) + 24) % 24;
   const was = c.day;
+  // #1297: een scène, missie of de fotomodus die de klok zelf zet (w.klokGezet) is geen nacht; slapen en reizen melden zich zelf of lopen vooruit
+  if (w.klokGezet) { w.klokGezet = false; prevClock = null; }
   if (prevClock != null && prevClock - h > NIGHT_JUMP) c.day++;
   prevClock = h;
   c.day = clampDay(c.day, boundsCached());

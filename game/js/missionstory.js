@@ -1613,7 +1613,7 @@ function outroNow(w, i, { stage = i, short = false, reward = 0, stats = [], reas
         playStaged(w, split.key, timeline(lines.slice(cut), wantNpc ? NPC[outroKey] : null, 0.5), {
           anchor: anchor2, facing: facing2, banner, queue: true,
           onStart: () => {
-            if (split.clock != null && typeof w.clock === 'number') { w.clock = split.clock; try { refreshDayNight(w); } catch (e) { /* geen dag/nacht */ } }
+            if (split.clock != null && typeof w.clock === 'number') { w.clock = split.clock; w.klokGezet = true; try { refreshDayNight(w); } catch (e) { /* geen dag/nacht */ } }
           },
         });
         return true;

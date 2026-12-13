@@ -116,7 +116,7 @@ function runShortcut(id) {
     const st = ((map && map.stations) || [])[0];
     return st ? teleport(st.x, st.y, st.name || 'het station') : say('Geen station gevonden');
   }
-  if (a.kind === 'clock') { world.clock = a.hour; return say(`Het is nu ${a.hour}:00`); }
+  if (a.kind === 'clock') { world.clock = a.hour; world.klokGezet = true; return say(`Het is nu ${a.hour}:00`); }
   if (a.kind === 'money') { world.money += a.amount; return say(`+€${a.amount}`); }
   if (a.kind === 'wanted') { world.wanted = a.level; world.wantedDecayTimer = 0; return say(a.level ? `Wanted op ${a.level} sterren` : 'Wanted weg'); }
   if (a.kind === 'story') {
