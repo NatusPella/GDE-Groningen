@@ -1205,3 +1205,11 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 - **Bezoeken.** Een vreemde deur blijft dicht met een korte melding. Een gast die bij een medespeler aanbelt (`guestRing`) komt alleen binnen als de eigenaar thuis is en opendoet; de deur gaat dan alleen voor die gast open. Wie binnen is, zie je via het bestaande binnen-bericht.
 - **Camera en laden.** Per verdieping en lokaal: de verdiepingen boven de eigen zijn verborgen en alleen de eigen verdieping bouwt interieurs (`flatbuilding.js` `loadSet`). Wie wegvalt of later aansluit verandert niets aan andermans verdieping.
 - Tests: `scripts/flatbuilding_test.mjs`, `scripts/flatnav_test.mjs`.
+
+## Startwoning: welk appartement Tammo en Tessa huren (#1409, golf1-p08)
+
+- **Van wie is het.** Van de speler zelf: het veld `startwoning` in de eigen save (`startwoning.js`), per speler (#429). De woning is die van de twee hoofdpersonen van wie het spel opende; een gast die meedoet houdt zijn eigen keuze in zijn eigen spel. Geen hostrechten: niemand kiest voor een ander.
+- **Wat ziet een gast.** Zijn eigen keuzekaart en zijn eigen woning; de wereld van de host blijft de toren (de ankers van de openingsscenes zijn voor iedereen gelijk). De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.
+- **Voortgang en beloning.** Geen beloning. De keuze kan één keer; een save zonder veld leest als de torenflat (niets verandert voor bestaande saves).
+- **Wegvallen en later aansluiten.** De stand staat in de eigen save: geen dubbele keuze, niets te herstellen.
+- Tests: `scripts/startwoning_test.mjs`.
