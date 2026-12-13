@@ -3430,8 +3430,8 @@ function drawMinimap(dt, world) {
     ctx.beginPath();
     kg.punten.forEach(([wx, wy], i) => { const [px, py] = toScreen(wx, wy); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255, 90, 70, 0.16)'; ctx.fill();
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255, 90, 70, 0.45)'; ctx.stroke();
+    ctx.fillStyle = inkA('policeCone', 0.16); ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = inkA('policeCone', 0.45); ctx.stroke();
     ctx.restore();
   }
   for (let i = 0; i < polities.length && i < MAX_POLITIE_ICONEN; i++) icon(polities[i].kind, polities[i].x, polities[i].y);
