@@ -34,6 +34,7 @@ import { truckStats } from './vrachtbedrijf.js';
 import { routeBetween } from './truckpathing.js';
 import { follow, needsReroute, announceLevel } from './vrachtnav.js';
 import { reverseAdvice, shockDamage, ASSIST } from './vrachtgedrag.js';
+import { afleverStaat, staatTekst } from './afleverstaat.js'; // golf4-g1 (vracht 8)
 import { konvooiBonusVoorRit, konvooiRitEinde } from './vrachtkonvooinet.js';
 
 const TRACTOR = { name: 'truck', len: 6.6, wid: 2.5, maxSpeed: 24, accel: 3.6, brake: 12, turnRate: 1.5, color: '#2f5c8a' };
@@ -437,8 +438,10 @@ export default {
           konvooiRitEinde(world);
           const controle = inspect(d.driver, { payloadT: d.order.tons });
           for (const f of controle) { betaalBanenUitgave(world, f.euro, 'Overige uitgaven', noteMoney); addFine(d.driver, f.euro); c.msg(`Controle: ${f.text}. Boete €${f.euro}.`, 4); }
-          if (uitslag.late > 0) c.msg(`${uitslag.late} min te laat: €${uitslag.lateCut} korting.`, 3.5);
-          else if (uitslag.bonus > 0) c.msg(`Ruim op tijd: €${uitslag.bonus} bonus.`, 3.5);
+          // golf4-g1 (audit vracht 8): één afleverstaat in plaats van losse meldingen; de boetes van de controle staan er al in
+          const staat = afleverStaat(uitslag, { prijs: d.order.price, kbonus, controle: controle.reduce((a, f) => a + f.euro, 0), schadePct: 100 - d.cargo, urgentie: d.order.urgentie });
+          c.msg(staatTekst(staat), 7);
+          c.msg(staat.zin, 4);
           // G38: een eigen truck met uitstraling geeft meer fooi en respect (de ene reputatie)
           const flash = whole ? showroomOf(c.vehicle, !!c.ownVehicle) : 0;
           if (flash >= SHOWROOM_RESPECT && !c.owner) { try { recordShowroomRide(world); } catch (e) { devWarn('g38', e); /* de fooi staat al */ } }
