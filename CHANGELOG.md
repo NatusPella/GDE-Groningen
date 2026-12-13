@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voetbalcarrière met Samen spelen: niets is meer alleen voor wie het spel opende. Een gast beheert zijn club net als de host (transfers, tactiek, scouting, sportdag, clubbezit en tribunes), doet dezelfde trainingsoefening en leest geen hostnaam meer in de teksten; een gast start een wedstrijd bij de spelerspoort zoals iedereen. De competitieronde van een gast in een sessie volgt (#1567). Samen spelen: voortgang en geld blijven per speler.
 - Voetbal als uitzending (#1179): de verzonnen omroep Terpzender Sport en 61 nieuwe droge regels van Hilbrand en Roelie in het commentaar; een gast in Samen spelen ziet nu balbezit en doelpunten in de rust en het eindverslag. Samen spelen: de gast telt dit lokaal uit de momentopnamen, de rest van de statistieken blijft van wie het spel opende.
 - Voetbalcarrière, Kalender: een knop om de rest van het seizoen in een keer uit te laten rekenen (#1374), met de seizoenseindronde erbij. Samen spelen: alleen jouw eigen profiel; de klok springt niet.
 - Voetbalcarrière, Transfers: een speler van de markt laten scouten door mevrouw De Vries-Jansen toont zijn talenten en plafond; de tip van het seizoen is gratis, de rest kost 150 euro uit je eigen zak (#1374). Samen spelen: per speler.

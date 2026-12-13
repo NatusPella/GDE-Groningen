@@ -198,20 +198,20 @@ t('Club: tenue, wapen en kleuren, aandeel en de sponsors (verhuisd van het hoofd
   assert.ok(!/data-vb="sponsor:/.test(h));
   assert.match(viewHtml(c, 'overzicht', env), /vb-tab__punt/, 'een rood punt (met woord) op Club als er sponsors wachten');
 });
-t('Samen spelen: een gast kan niet starten, niet coachen en de transfers niet beheren; tijdens een wedstrijd is uitrekenen dicht', () => {
+t('Samen spelen: een gast beheert zijn eigen club net als de host (transfers, tactiek), speelt zijn competitiewedstrijd in zijn eigen spel; tijdens een wedstrijd is uitrekenen dicht', () => {
   let c = C.advanceDays(start('anita'), 3, getClub).career;
   const gast = { ...env, samen: { gast: true, host: 'Femke', bezig: false } };
   let h = viewHtml(c, 'overzicht', gast);
-  assert.match(h, /data-vb="play"[^>]*aria-disabled="true"[^>]*title="Wie het spel opende start de wedstrijd \(Femke\); jij kiest zelf of je meedoet"/); assert.match(h, /Femke<\/b> start de wedstrijden/); assert.match(h, /data-vb="sim"(?![^>]*aria-disabled)/);
+  assert.match(h, /data-vb="play"[^>]*aria-disabled="true"[^>]*title="In Samen spelen start iedereen een vriendschappelijke wedstrijd/); assert.ok(!/Femke|Wie het spel opende/.test(h), 'geen hostrechten in de tekst'); assert.match(h, /Iedereen kan bij de spelerspoort een wedstrijd starten/); assert.match(h, /data-vb="sim"(?![^>]*aria-disabled)/);
   const bezig = { ...env, samen: { gast: true, host: 'Femke', bezig: true } };
   h = viewHtml(c, 'overzicht', bezig);
-  assert.match(h, /speelt nu een wedstrijd\. Doe mee [\s\S]*?data-gk="J"[\s\S]*?sla over [\s\S]*?data-gk="N"/); assert.match(h, /data-vb="sim"[^>]*aria-disabled="true"[^>]*title="De wedstrijd loopt nu"/);
+  assert.match(h, /Er loopt een wedstrijd\.<\/b> Doe mee [\s\S]*?data-gk="J"[\s\S]*?sla over [\s\S]*?data-gk="N"/); assert.match(h, /data-vb="sim"[^>]*aria-disabled="true"[^>]*title="De wedstrijd loopt nu"/);
   const tr = { ...c, roles: { trainer: true, manager: true } };
   h = viewHtml(tr, 'tactiek', gast);
-  assert.match(h, /Je speelt in het team van Femke/); assert.match(h, /data-vb="coach"[^>]*aria-disabled="true"[^>]*title="Jij speelt mee in het team van wie het spel opende"/);
-  assert.ok((h.match(/data-vb="tactic:[^"]*"[^>]*aria-disabled="true"/g) || []).length >= 6);
+  assert.ok(!/Femke|team van wie het spel opende/.test(h)); assert.match(h, /data-vb="coach"[^>]*aria-disabled="true"[^>]*title="Een competitiewedstrijd coach je in je eigen spel"/);
+  assert.equal((h.match(/data-vb="tactic:[^"]*"[^>]*aria-disabled="true"/g) || []).length, 0, 'de tactiek is van het eigen profiel');
   ui.deel = 'transfers'; h = viewHtml({ ...tr, market: { ...tr.market, pool: [{ ...C.squadOf(tr, tr.club, getClub)[1], id: 'x1', name: 'Test Speler' }] } }, 'selectie', gast);
-  assert.match(h, /data-vb="sell:[^"]*"[^>]*aria-disabled="true"[^>]*title="Alleen in je eigen wereld"/);
+  assert.ok(!/title="Alleen in je eigen wereld"/.test(h), 'transfers zijn van het eigen profiel'); assert.match(h, /data-vb="scout:x1"(?![^>]*aria-disabled)/);
   const solo = viewHtml(c, 'overzicht', { ...env, samen: { gast: false, host: '', bezig: false } });
   assert.ok(!/Doe mee |start de wedstrijden/.test(solo), 'de host zelf ziet gewoon Speel de wedstrijd');
 });

@@ -73,7 +73,7 @@ const tabsHtml = (tab, c, env) => `<nav class="ds-m-tabs vb-tabs" role="tablist"
 const nieuweSponsors = (c) => !!(c.sponsors && c.sponsors.slots && c.sponsors.slots.some((x) => !x.accepted && !x.paid));
 
 // ---- schermen ----
-const samenUit = (env) => { const s = env.samen; return s && s.gast ? `Wie het spel opende start de wedstrijd${s.host ? ` (${s.host})` : ''}; jij kiest zelf of je meedoet` : ''; };
+const samenUit = (env) => { const s = env.samen; return s && s.gast ? 'In Samen spelen start iedereen een vriendschappelijke wedstrijd bij de spelerspoort (E); je competitiewedstrijd speel je in je eigen spel' : ''; };
 function viewOverzicht(c, env) {
   const m = env.match, ov = env.ov, samen = env.samen || {};
   const voorstel = proposal(c, m);
@@ -96,7 +96,7 @@ function viewOverzicht(c, env) {
     const hoofd = dsButtonKey({ label: 'Speel de wedstrijd', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="play"${playUit ? ` aria-disabled="true" title="${esc(playUit)}"` : ''}` });
     const links = `<div class="vb-keuze vb-keuze--groot">${hoofd}<ul class="vb-uitleg"><li><b>Je speelt zelf mee.</b> Wat je doet telt als training van vandaag.</li><li>${esc(speelTekst)}</li></ul></div>`;
     const rechts = `<div class="vb-keuze">${knop('sim', 'Laat uitrekenen', { uit: simUit })}<ul class="vb-uitleg"><li>De club speelt zonder jou.</li><li class="kost">${pay.uitrekenen ? `Levert ${euro(pay.uitrekenen)} vergoeding, geen bonus.` : 'Levert niets op.'}</li></ul><span>${link('tab:training', 'Eerst trainen')}</span><span>${knop('seizoen', 'Rest van het seizoen uitrekenen', { ghost: true, uit: simUit })}</span></div>`;
-    const gastRegel = samen.gast || samen.bezig ? keyTextHtml(`<div class="vb-notitie"><b>${esc(samen.host || 'Wie het spel opende')}</b>${samen.bezig ? ' speelt nu een wedstrijd. Doe mee met {J}, sla over met {N}.' : ' start de wedstrijden in deze wereld. Jij krijgt Meedoen ({J} of {N}).'}</div>`) : '';
+    const gastRegel = samen.gast || samen.bezig ? keyTextHtml(`<div class="vb-notitie">${samen.bezig ? '<b>Er loopt een wedstrijd.</b> Doe mee met {J}, sla over met {N}.' : '<b>Samen spelen.</b> Iedereen kan bij de spelerspoort een wedstrijd starten; de anderen krijgen Meedoen ({J} of {N}). Je club, transfers en training regel je zelf.'}</div>`) : '';
     card = `${gastRegel}<article class="ds-z-kaart ds-z-kaart--recht vb-hero ds-m-binnen on"><div class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Volgende wedstrijd</h3><span>${esc(matchTitle(m))}${m.travelDays > 1 ? ' · verre rit: twee speldagen' : ''}</span></div>` +
       `<div class="vb-hero__teams">${m.isHome ? mijn : tegen}<div class="vb-hero__mid"><span class="vb-tegen">Tegen</span><b>${esc(wanneer)}</b>${plaats ? `<small>${esc(plaats)}</small>` : ''}</div>${m.isHome ? tegen : mijn}</div>` +
       `<div class="vb-vergelijk"><span><b>${m.isHome ? look.mine : look.theirs}</b> sterkte</span><span class="vb-vergelijk__l">${esc(look.zin)}${m.isHome ? '' : ' · uit spelen is een korte reis'}</span><span style="text-align:right"><b>${m.isHome ? look.theirs : look.mine}</b> sterkte</span></div>` +
@@ -219,7 +219,7 @@ const VORM_UITLEG = { '4-4-2': 'Vier achter, vier op het middenveld, twee voor. 
 const achternaam = (n) => String(n).split(' ').slice(1).join(' ') || String(n);
 function viewTactiek(c, env) {
   const samen = env.samen || {}, trainer = !!(c.roles && c.roles.trainer);
-  const dicht = samen.gast ? `Je speelt in het team van ${samen.host || 'wie het spel opende'}: vorming en stijl zijn van dat team` : !trainer ? 'Opstelling en tactiek zijn van de trainer; je krijgt ze als je Trainer wordt' : '';
+  const dicht = !trainer ? 'Opstelling en tactiek zijn van de trainer; je krijgt ze als je Trainer wordt' : '';
   const formatie = formationList('groot', c.tactic.formation), rollen = formatie.map((x) => x.rol);
   const lu = C.lineupOf(c, env.getClub, rollen), pins = C.pinsOf(c);
   const sel = Number.isInteger(ui.slot) && lu.basis[ui.slot] ? ui.slot : Math.max(0, lu.basis.findIndex((q) => q.id === c.me.id));
@@ -237,7 +237,7 @@ function viewTactiek(c, env) {
   const naarBank = gekozen && gekozen.id !== c.me.id && gekozen.id !== c.mate.id ? link(`pin:bench:${esc(gekozen.id)}`, 'Naar de bank', dicht) : '';
   const rechts = `<div class="vb-tactiek__rechts"><section class="vb-keuzeblok">${tussen('Vorming')}${vormSeg}<p class="vb-uitlegzin">${esc(VORM_UITLEG[c.tactic.formation] || '')}</p></section><section class="vb-keuzeblok">${tussen('Speelstijl')}${stijlSeg}<p class="vb-uitlegzin">${esc(STIJL_UITLEG[c.tactic.style] || '')}</p></section>` +
     `<section>${tussen('Bank', `<small>kies een plek op het veld, dan een speler</small>${naarBank}${nogAuto}`)}<ul class="vb-bank" aria-label="Bank">${bankRijen}</ul><p class="vb-tip">Gekozen plek: <b>${esc(ROLE_NAMES[gekozen.role])}, ${esc(gekozen.name)} (${playerRating(gekozen)})</b>. Het verschil is tegen zijn rating.${dicht ? ` ${esc(dicht)}.` : ''}</p></section></div>`;
-  const m = C.nextMatch(c, env.getClub), kan = trainer && !samen.gast && !samen.bezig && m && m.status === 'open', reden = !trainer ? 'Alleen als Trainer' : samen.gast ? 'Jij speelt mee in het team van wie het spel opende' : samen.bezig ? 'De wedstrijd loopt nu' : !m ? 'Er is geen wedstrijd' : m.status === 'soon' ? 'Nog niet aan de beurt' : '';
+  const m = C.nextMatch(c, env.getClub), kan = trainer && !samen.gast && !samen.bezig && m && m.status === 'open', reden = !trainer ? 'Alleen als Trainer' : samen.gast ? 'Een competitiewedstrijd coach je in je eigen spel' : samen.bezig ? 'De wedstrijd loopt nu' : !m ? 'Er is geen wedstrijd' : m.status === 'soon' ? 'Nog niet aan de beurt' : '';
   const coach = dsButtonKey({ label: 'Coach de wedstrijd', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="coach"${kan ? '' : ` aria-disabled="true" title="${esc(reden)}"`}` });
   const voet = `<div class="vb-actiebalk"><p><b>Coach de wedstrijd:</b> je kijkt toe en past onderweg de speelstijl (toets 1) en vorming (toets 2) aan, om de 40 seconden. Alleen computerspelers voetballen; jij speelt dan niet mee.</p>${coach}</div>`;
   return { body: `<div class="vb-tactiek">${veld}${rechts}</div>`, voet };
@@ -246,7 +246,7 @@ function viewTactiek(c, env) {
 // ---- Selectie, deel Transfers (alleen met de rol Manager): wat er bestaat is de markt van transfervrije spelers, verlengen en verkopen, en de raad van Tammo ----
 function viewTransfers(c, env) {
   const cash = C.clubCash(c, env.getClub), venster = T.inBreak(c), samen = env.samen || {};
-  const gastUit = samen.gast ? 'Alleen in je eigen wereld' : '';
+  const gastUit = '';   // transfers, scouting en de academie zijn van het eigen profiel: een gast doet ze net zo goed als wie het spel opende
   const dicht = (...r) => r.find(Boolean) || '';
   const marketRows = (c.market.pool || []).slice().sort((a, b) => playerRating(b) - playerRating(a) || (a.id < b.id ? -1 : 1)).map((q, i) => `<li class="ds-z-rij ds-m-rij" ${rij(i)}><span class="ds-z-rij__naam">${esc(q.name)}</span><span class="ds-z-rij__sub">${esc(ROLE_NAMES[q.role])} · rating ${playerRating(q)} · ${esc(SC.marketHint(c, q))}</span><span class="ds-z-rij__waarde">${euro(T.priceOf(q))} ${SC.isScouted(c, q.id) ? '' : knop(`scout:${q.id}`, SC.freeTip(c) && SC.freeTip(c).id === q.id ? 'Scout (tip, gratis)' : `Scout (${euro(SC.SCOUT_COST)})`, { ghost: true, uit: dicht(gastUit) })} ${knop(`buy:${q.id}`, 'Koop', { uit: dicht(gastUit, venster ? (T.priceOf(q) > cash ? 'De clubkas is te klein' : '') : 'Alleen in de pauze tussen de seizoenen') })}</span></li>`).join('');
   const eigen = C.squadOf(c, c.club, env.getClub).filter((q) => !q.protagonist).map((q, i) => `<li class="ds-z-rij ds-m-rij" ${rij(i)}><span class="ds-z-rij__naam">${esc(q.name)}</span><span class="ds-z-rij__sub">${esc(ROLE_NAMES[q.role])} · rating ${playerRating(q)}${q.contract != null ? ` · contract nog ${q.contract} seizoen${q.contract === 1 ? '' : 'en'}` : ''}</span><span class="ds-z-rij__waarde">${euro(T.sellPrice(q))} ${q.contract != null && q.contract < T.CONTRACT_MAX ? knop(`renew:${q.id}`, `Verleng (${euro(T.salaryOf(q))})`, { ghost: true, uit: dicht(gastUit, venster ? '' : 'Alleen in de pauze tussen de seizoenen') }) : ''} ${knop(`sell:${q.id}`, 'Verkoop', { uit: dicht(gastUit, venster ? '' : 'Alleen in de pauze tussen de seizoenen') })}</span></li>`).join('');
