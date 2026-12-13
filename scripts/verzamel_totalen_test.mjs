@@ -45,6 +45,12 @@ t('elke beloning is te halen: haar drempel past in het totaal van haar verzameli
     assert.ok(r.at >= 1 && r.at <= TOTAAL[r.source], `${r.id}: ${r.at} van ${TOTAAL[r.source]} ${r.source}`);
   }
 });
+t('de album-prestaties volgen het album (574 herkenningspunten)', () => {
+  const alles = A.ACHIEVEMENTS.find((x) => x.id === 'album_alles'), honderd = A.ACHIEVEMENTS.find((x) => x.id === 'album_100');
+  assert.ok(alles && honderd && alles.set === 'herkenningspunten' && honderd.set === 'herkenningspunten');
+  assert.equal(alles.goal, HP.HERKENNINGSPUNTEN_TOTAAL, 'het hele album is het hele album');
+  assert.ok(honderd.goal < alles.goal);
+});
 t('de prestaties volgen de totalen van de vondsten', () => {
   const ids = A.ACHIEVEMENTS.filter((a) => /^(streek|geheim|eierbal|dorpseierbal|wereldeind)/.test(a.id));
   assert.ok(ids.length >= 4, 'prestaties rond verzamelen');
