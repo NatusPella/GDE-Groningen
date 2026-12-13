@@ -158,4 +158,15 @@ t('MISC_INSTAP: de host verzamelt, de gast leest en opent precies de deur van de
 });
 t('MISC_INSTAP heeft een eigen vaste tag achter MISC_DRESSING', () => assert.equal(CE.MISC_INSTAP, CE.MISC_DRESSING + 1));
 
-console.log(`instapketen_test: ${n} controles ok`);
+t('een gast die instapt of uitstapt laat ook de deur zien (geen hostrecht)', () => {
+  const v = { model: { name: 'sedan', len: 4.3, wid: 1.8 }, id: 'g1', x: 0, y: 0, doors: null };
+  assert.equal(K.gastKetenFase(null, 0), null);
+  const fasen = [0.05, 0.2, 0.4, 0.55].map((a) => K.gastKetenFase({ v, uit: false, t0: 10 }, 10 + a).fase);
+  assert.deepEqual(fasen, ['deur-open', 'instappen', 'zitten', 'deur-dicht']);
+  assert.equal(K.gastKetenFase({ v, uit: false, t0: 10 }, 10.7), null);
+  assert.deepEqual([0.05, 0.3, 0.5].map((a) => K.gastKetenFase({ v, uit: true, t0: 0 }, a).fase), ['deur-open', 'uitstappen', 'deur-dicht']);
+  const f = K.gastKetenFase({ v, uit: false, t0: 0 }, 0.05);
+  assert.ok(f.p >= 0 && f.p <= 1 && f.deur >= 0);
+});
+
+console.log(`instapketen_test:${n} controles ok`);

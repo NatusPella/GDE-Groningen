@@ -16,7 +16,8 @@
 // De host blijft leidend; een gast leest alleen. Posities van dieren staan als i16 in 0,05 m ten opzichte van het lichaam
 // van de gast (bereik 1,6 km: wat verder weg is, gaat niet mee).
 import { pedId, kiesVoetgangers, voertuigId } from './coopworld.js';
-import { codeerInstappers, leesInstappers } from './instapketen.js';
+import { codeerInstappers, leesInstappers, gastKetenFase, MAX_INSTAPPERS } from './instapketen.js';
+import { verzamelGore, codeerGore, leesGore, nieuweGore } from './goresync.js';
 
 export { codeerInstappers, leesInstappers };
 import { doorsFor } from './vehicledoors.js';
@@ -89,6 +90,9 @@ export const MISC_BUSSEN = 18;
 export const MISC_DRESSING = 19;
 // wie instapt of uitstapt (instapketen.js, #1533): voertuig, stoel, deur, fase en voortgang van de host, zodat een gast iemand de deur ziet openen
 export const MISC_INSTAP = 20;
+// bloed en gore (goresync.js, #944): spatten, plassen en uiteenspatten van de host; elke speler tekent ze met zijn eigen instelling gore. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_GORE = 21;
+export { leesGore, nieuweGore };
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -219,6 +223,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   st(MISC_BUSSEN, codeerBussen(bu), !bu.length);
   // wie nu instapt of uitstapt (#1533): scene3d.js zet de lopende ketens van de speler en Tessa op world.instapFasen
   const ib = verzamelInstappers(world); st(MISC_INSTAP, codeerInstappers(ib), !ib.length);
+  const gl = verzamelGore(world); st(MISC_GORE, codeerGore(gl), !gl.length);
   // de stadsdressing van de gastheer (G46): de hele stad, niet alleen dichtbij (een paar bytes); een leeg stukje ruimt hem bij de gast op
   st(MISC_DRESSING, codeerDressing(world.stadDressing), !telDressing(world.stadDressing));
   geheugen.n++;
@@ -488,6 +493,14 @@ export function verzamelInstappers(world) {
   for (const f of (world && world.instapFasen) || []) {
     if (!f || !f.v) continue;
     const id = voertuigId(f.v, 0); if (id == null) continue;
+    uit.push({ id, stoel: f.stoel, uit: f.uit, deur: f.deur, fase: f.fase, p: f.p });
+  }
+  // gasten die instappen of uitstappen (coopbestuur.js, world.instapGasten): ook hun deur gaat voor iedereen open en dicht (#1533)
+  const lijst = (world && world.instapGasten) || [];
+  for (let i = lijst.length - 1; i >= 0; i--) {
+    const f = gastKetenFase(lijst[i], (world && world.time) || 0);
+    if (!f) { lijst.splice(i, 1); continue; }
+    const id = voertuigId(f.v, 0); if (id == null || uit.length >= MAX_INSTAPPERS) continue;
     uit.push({ id, stoel: f.stoel, uit: f.uit, deur: f.deur, fase: f.fase, p: f.p });
   }
   return uit;
