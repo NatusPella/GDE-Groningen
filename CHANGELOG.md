@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: ook de pionnen van de afzetting op de A7 gaan nu mee in de lijst van kapotte dingen (eigen sleutelvorm vervangen door de gewone), dus een gast ziet ze ook omgetikt.
 - Evenementen hebben botsers: kramen, parasols, stoelen, kisten en dranghekken van kermis, markt, optocht, concert en wielerronde vliegen om als je ertegenaan rijdt of ertegen schopt (licht spul zet je niet stil), en het podium, de optochtwagen en de draaimolen zijn vast. Samen spelen: het evenement staat zolang iemand van de sessie erbij is (ook een gast ver van de host), de plekken zijn voor iedereen gelijk en wat kapotgaat gaat mee in de kapotlijst naar gasten.
 - Straatbeeld: op het krijtbord staat nu "verse aardbeien!" in plaats van snert (altijd zomer), en alle verkeersborden hangen met hun onderrand op dezelfde hoogte (2,2 m) in plaats van elk op een eigen hoogte. Samen spelen: gelijk voor elke speler, het is kaart- en atlasdata.
 - Het rood-witte hek over de weg bij een wereldeinde (doodlopende weg, Friese grens, bouwwerk) stopt je nu echt: je reed er voorheen dwars doorheen. Samen spelen: het hek hoort bij de plek op de kaart en is voor elke speler gelijk.

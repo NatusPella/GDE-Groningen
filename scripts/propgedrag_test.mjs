@@ -128,5 +128,21 @@ t('het rood-witte hek van een wereldeinde is vast over de hele wegbreedte', asyn
   }
 });
 
+t('de pionnen hebben een sleutel in de vorm die naar gasten gaat (soort@x10,y10)', async () => {
+  const X = await import('../game/js/coopextra.js');
+  assert.ok(X.KAPOT_SOORTEN.includes('pion'));
+  const src = bron('pionnen3d.js');
+  assert.match(src, /key: pionKey\(p\.x, p\.y\)/);
+  assert.ok(!/startsWith\(`pion\$\{id\}-`\)/.test(src), 'de oude eigen sleutelvorm is weg');
+  assert.ok(B.brokenKeysNear, 'brokenKeysNear bestaat');
+  const world = { player: { x: 0, y: 0 }, time: 1, vehicles: [], particles: [], audioEvents: [], addMessage() {} };
+  B.resolvePropCollisions([], world);
+  const p = B.makeProp('chair', 40, 40, { key: B.propKey('pion', 40, 40) });
+  B.addProp(p);
+  try { B.breakProp(p, { vx: 2, vy: 0, nx: 1, ny: 0, speed: 3, lift: 0.3, byPlayer: false }); } catch (e) { /* spawnBody zonder scène */ }
+  const lijst = B.brokenKeysNear([{ x: 40, y: 40 }], 5);
+  assert.equal(lijst.length, 1); assert.equal(lijst[0].kind, 'pion', 'brokenKeysNear herkent de pionsleutel');
+});
+
 await Promise.all(lopend);
 console.log('propgedrag_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));
