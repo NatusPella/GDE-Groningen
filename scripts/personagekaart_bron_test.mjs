@@ -28,7 +28,7 @@ const hooi = (d) => [d.homePlace, d.homeAddress, d.origin, d.work, d.employer, d
 const dossierVan = (id) => D.dossierOf(id) || D.DOSSIERS.find((d) => d.speakerKey === id) || null;
 // Bekende afwijkingen die een canonbesluit van de eigenaar vragen (het dossier is daar een voorstel, de naamkaart speelt al in het verhaal): Stien (naamkaart: 70, Veendam; dossier frituurmentor: Sietske, 63, Haren)
 // en Anneke (naamkaart: erf bij Siddeburen; dossier: een dorp op de klei, bewust vaag). Staat een afwijking er niet meer, dan moet ze hier weg (de test zegt het); een nieuwe afwijking valt meteen op.
-const BEKEND = new Set(['storyarc_nieuw.js stien: 70 tegen dossier 63', 'storyarc_nieuw.js stien: noemt Veendam', 'storyarc_nieuw.js anneke: noemt Siddeburen']);
+const BEKEND = new Set([]); // geen bekende afwijkingen meer: de canonbesluiten van 13-12 haalden Stien en Anneke gelijk
 const buiten = (fout) => ({ nieuw: fout.filter((f) => ![...BEKEND].some((b) => f.startsWith(b))) });
 // de teksten per personage uit de twee andere bronnen
 const teksten = [];
@@ -59,10 +59,7 @@ t('een plaats in een tekst is een plaats uit het dossier van die persoon (waar h
   assert.deepEqual(buiten(fout).nieuw, [], 'plaatsen wijken af: ' + fout.join(' | '));
 });
 t('de lijst met bekende afwijkingen klopt: elke staat er nog echt (anders weg uit BEKEND)', () => {
-  const x = teksten.find((q) => q.bron === 'storyarc_nieuw.js' && q.id === 'stien'), y = teksten.find((q) => q.id === 'anneke' && q.bron === 'storyarc_nieuw.js');
-  assert.ok(leeftijden(x.txt).includes(70) && dossierVan('stien').age === 63, 'Stien: leeftijd');
-  assert.ok(/Veendam/.test(x.txt) && !hooi(dossierVan('stien')).includes('veendam'), 'Stien: plaats');
-  assert.ok(/Siddeburen/.test(y.txt) && !hooi(dossierVan('anneke')).includes('siddeburen'), 'Anneke: plaats');
+  assert.equal(BEKEND.size, 0, 'een bekende afwijking hoort hier met zijn reden en een aparte controle');
 });
 console.log(`personagekaart_bron_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

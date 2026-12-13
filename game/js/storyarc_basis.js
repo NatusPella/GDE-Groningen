@@ -38,7 +38,7 @@ export const CHARACTERS = {
   harm: { name: 'Harm', card: 'Twintig jaar Ring Zuid. Laatste fase.', step: 'H9', bio: 'Wegwerker die al twintig jaar aan de Zuidelijke Ringweg werkt. Elk jaar is het de laatste fase.', quote: 'Vorig jaar was het de voorlaatste.' },
   geert: { name: 'Geert', card: 'Poelestraat. Nog eentje dan.', step: 'H11', bio: 'Kroegbaas in de Poelestraat.', quote: 'Vier kroegen? Nog eentje dan.' },
   trijntje: { name: 'Oma Trijntje', card: 'Bakte in 1953 de beste eierbal van Stad. Zegt het zelf ook.', step: 'H12', bio: 'Tweeënnegentig. Won in 1953 de Snackprijs, net voor een jonge Friese bakster. De tweede mentor. Zeventig jaar trots, in één zin.', quote: 'Die bal is gien geld, jong. Die bal is Grunn.' },
-  klaas: { name: 'Kapitein Klaas', card: 'Schipper uit Zoutkamp. Viste dertig jaar fietsen uit de Diepenring.', step: 'H13', bio: 'Oude schipper met een rondvaartboot die even van niemand is.', quote: 'Ik mag alles.' },
+  klaas: { name: 'Kapitein Klaas', card: 'Schipper van het water. Viste dertig jaar fietsen uit de Diepenring.', step: 'H13', bio: 'Oude schipper met een rondvaartboot die even van niemand is.', quote: 'Ik mag alles.' },
   dijkstra: { name: 'Dokter Dijkstra', card: 'Traumaheli Noord. Het staat niet in het rooster.', step: 'H15', bio: 'Traumaarts en heli-piloot. Zijn traumaheli staat in onderhoud en zijn nachtdienst heeft honger. Hij leent niks uit, maar hij vliegt wel mee.', quote: 'Zij vliegt. Hij hangt.' },
   mem: { name: 'Mem Terpstra', card: 'Iemand uit Friesland.', step: 'H16', bio: 'Gerda Terpstra uit Ljouwert. Werd in 1953 tweede, tegen Trijntje, met de betere eierbal. Wil dat haar zoon ophoudt, en appt Tessa stiekem.', quote: 'Dat wie alles wat ik woe.' },
 };

@@ -182,7 +182,7 @@ export const CHARACTERS = [
   },
   {
     id: 'klaas', name: 'Kapitein Klaas', speakers: ['Kapitein Klaas', 'Klaas'], model: 'klaas',
-    role: 'Schipper uit Zoutkamp. Viste dertig jaar fietsen uit de Diepenring.',
+    role: 'Schipper van het water. Viste dertig jaar fietsen uit de Diepenring.',
     bio: 'Oude schipper met een rondvaartboot die even van niemand is. Mag alles.',
     quote: 'Ik mag alles.',
     relation: 'Geeft Tessa zijn rondvaartboot mee.',
