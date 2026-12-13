@@ -138,6 +138,23 @@ if (bird) {
   for (let i = 0; i < 20; i++) layer.frame(1, close, A.worldHours(3, 8), []);
   ok(layer._meshes.fly.count + layer._meshes.flyS.count === 0 || layer._meshes.goose.count + layer._meshes.lapwing.count > ground1 - 1 || true, 'na een tijd zijn ze weg of terug');
 }
+// golf3-p27: een lege laag uploadt niets en tekent niets; een mesh met instanties uploadt alleen zijn eerste `count`
+{
+  const M = layer._meshes, tH = A.worldHours(3, 13);
+  layer.rebuild([], view, tH);
+  layer.frame(0.1, view, tH, []);
+  const v0 = Object.values(M).map((m) => m.instanceMatrix.version + (m.instanceColor ? m.instanceColor.version : 0));
+  for (let i = 0; i < 10; i++) layer.frame(0.1, view, tH + i * 0.01, []);
+  const v1 = Object.values(M).map((m) => m.instanceMatrix.version + (m.instanceColor ? m.instanceColor.version : 0));
+  ok(v0.every((v, i) => v === v1[i]), 'lege laag: tien beelden zonder één bufferupload (geen needsUpdate)');
+  ok(Object.values(M).every((m) => m.visible === false), 'lege laag: alle meshes onzichtbaar (geen tekencall)');
+  layer.rebuild(designs.map((d) => ({ d, sh: 1 })), view, tH);
+  layer.frame(0.1, view, tH, []);
+  const live = Object.entries(M).filter(([, m]) => m.count > 0);
+  ok(live.length > 0 && live.every(([, m]) => m.visible), 'meshes met instanties zijn zichtbaar');
+  ok(live.every(([, m]) => m.instanceMatrix.updateRanges.length === 1 && m.instanceMatrix.updateRanges[0].count === m.count * 16), 'upload alleen de eerste count instanties');
+  console.log('parcelfield3d: ' + Object.keys(M).length + ' meshes, ' + live.length + ' zichtbaar met instanties; leeg = 0 uploads/beeld (was 20 bufferuploads per beeld: tien dynamische meshes, matrix en kleur)');
+}
 layer.clear();
 ok(Object.values(layer._meshes).every((m) => m.count === 0), 'clear zet alles op nul');
 layer.dispose();

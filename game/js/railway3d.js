@@ -18,10 +18,10 @@ import { railViewDistance, railChunkWanted, RAIL_VIEW } from './viewdist.js';
 
 const CHUNK = 250;
 let VIEW = RAIL_VIEW.min; // the view distance for rails and trains (railViewDistance)
-import { railChunkAllowed, RAIL_CHUNK_BUDGET_MS } from './railbudget.js';
+import { railChunkAllowed, railChunkCooled, RAIL_CHUNK_BUDGET_MS, RAIL_SYNC_MOVE_M } from './railbudget.js';
 
 // #651: een tijdsbudget in plaats van een vast aantal chunks per frame
-export const railChunkStats = { frames: 0, chunks: 0, maxChunks: 0, lastMs: 0, budget: RAIL_CHUNK_BUDGET_MS };
+export const railChunkStats = { disposed: 0, skipped: 0, frames: 0, chunks: 0, maxChunks: 0, lastMs: 0, budget: RAIL_CHUNK_BUDGET_MS };
 const STEP = 2;
 const SLEEPER_STEP = 0.75;
 const GAUGE_HALF = 0.7175;
@@ -369,13 +369,14 @@ function buildChunk(c) {
         o.updateMatrix();
         inst.setMatrixAt(i, o.matrix);
         // solid for whatever passes underneath: 3.4 m across the track, 0.9 m along it
-        addStaticCollider('pier', p.x, p.y, 0.45, 1.25, p.angle + Math.PI / 2, p.y0 < 0, p.y0 + p.h);
+        if (!c.colliders) addStaticCollider('pier', p.x, p.y, 0.45, 1.25, p.angle + Math.PI / 2, p.y0 < 0, p.y0 + p.h);
       });
       inst.castShadow = true;
       inst.computeBoundingSphere();
       group.add(inst);
     }
   }
+  c.colliders = true;
   const n = c.sleepers.length / 4;
   if (n) {
     const inst = new THREE.InstancedMesh(SLEEPER_GEO, SLEEPER_MAT, n);
@@ -393,12 +394,30 @@ function buildChunk(c) {
   return group;
 }
 
+// golf3-p27: de lus over alle chunks van het spoornet draait niet elk beeld: pas als de focus RAIL_SYNC_MOVE_M bewoog, de kijkafstand
+// veranderde, er nog chunks wachten of een gloeiende chunk zijn afkoeltijd nadert. Chunks die RAIL_COOL_S buiten bereik waren komen
+// vrij (geometrie weg uit het geheugen); de botsers van de pijlers blijven en komen niet dubbel terug.
+let syncAt = null, syncPending = false, syncView = 0, syncT = 0;
+function disposeChunk(c) {
+  scene.remove(c.group);
+  c.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh && o.geometry) o.geometry.dispose(); });
+  c.group = null; c.coldSince = 0;
+  railChunkStats.disposed++;
+}
 function syncChunks(px, py) {
+  const now = performance.now();
+  if (syncAt && !syncPending && VIEW === syncView && Math.abs(px - syncAt.x) < RAIL_SYNC_MOVE_M && Math.abs(py - syncAt.y) < RAIL_SYNC_MOVE_M && now - syncT < 1000) { railChunkStats.skipped++; return; }
+  syncAt = { x: px, y: py }; syncView = VIEW; syncT = now;
   const todo = [];
   for (const c of chunks.values()) {
     const want = railChunkWanted(c.x, c.y, px, py, VIEW);
     if (want && !c.group) todo.push(c);
-    if (c.group) c.group.visible = want;
+    if (c.group) {
+      c.group.visible = want;
+      if (want) c.coldSince = 0;
+      else if (!c.coldSince) c.coldSince = now;
+      else if (railChunkCooled(c.coldSince, now)) disposeChunk(c);
+    }
   }
   // #651: nearest first en een tijdsbudget (minstens één per frame), zodat één
   // dure chunk het frame niet meer dan het budget laat overschrijden.
@@ -409,6 +428,7 @@ function syncChunks(px, py) {
     if (!railChunkAllowed(t0, performance.now(), made)) break;
     c.group = buildChunk(c); scene.add(c.group); made++;
   }
+  syncPending = todo.length > made;
   railChunkStats.frames++;
   railChunkStats.chunks += made;
   railChunkStats.maxChunks = Math.max(railChunkStats.maxChunks, made);
@@ -419,6 +439,7 @@ function syncChunks(px, py) {
 // (hidden until the camera focus is there), so the first frame has rails.
 export function prewarmRailAt(x, y) {
   if (!scene || !trackBuilt) return;
+  syncAt = null;
   for (const c of chunks.values()) {
     if (c.group || Math.abs(c.x - x) > CHUNK || Math.abs(c.y - y) > CHUNK) continue;
     c.group = buildChunk(c);

@@ -1993,6 +1993,7 @@ function meshProgramsReady(mesh) {
 // Elke bouwbeurt hieronder vraagt zijn tijd aan de gedeelde planner (streamplanner.js, main.js begint de frame): de constanten
 // zijn wat een systeem ten hoogste wil, de planner geeft wat de frametijd en de andere systemen toelaten (#1016)
 const plan = streamPlanner();
+const spendBuilding = (ms) => plan.spend('building', ms), spendRoad = (ms) => plan.spend('road', ms); // de vier statische batchers (staticbatch3d.js) delen het budget van de planner
 // De pixels van kozijnen en glas doven uit in een korte band voor de gevelafstand (edgefade3d.js, schermdeur-dither op
 // camera-afstand, geen extra pass): ze verschijnen dus geleidelijk in plaats van op één afstand. Bij verminderde beweging
 // (Rustig drukwerk) is de band bijna een harde rand. Zonder gevelafstand (Hoog en Ultra) staat de band buiten beeld.
@@ -2991,10 +2992,10 @@ export function update3D(dt, world) {
   if (bm) probe.mark('3d:syncbuildings');
   if (!NO_BATCH) {
     buildingBatcher.update({ scene, meshes: buildingMeshes, hidden: hiddenBuildings, px: focus.x, py: focus.y, detailR: buildingDetailR, drawDist: DRAW_DIST,
-      withDetail: facadeDetailDist >= DRAW_DIST, compile: batchCompile, ready: batchReady, budgetMs: performance.now() < streamBoostUntil ? 1 : 3 });
+      withDetail: facadeDetailDist >= DRAW_DIST, compile: batchCompile, ready: batchReady, budgetMs: () => plan.grant('building', performance.now() < streamBoostUntil ? 1 : 3), spend: spendBuilding });
     if (facadeDetailDist < DRAW_DIST) {
       facadeBatcher.update({ scene, meshes: buildingMeshes, hidden: hiddenBuildings, px: focus.x, py: focus.y, detailR: Math.min(facadeEffective() + FACADE_TOGGLE_MARGIN, buildingDetailR), drawDist: DRAW_DIST,
-        withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: 1 });
+        withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: () => plan.grant('building', 1), spend: spendBuilding });
     } else facadeBatcher.clear();
   }
   if (bm) probe.mark('3d:batch');
@@ -3015,7 +3016,7 @@ export function update3D(dt, world) {
   const waterNight = world.dayNight ? world.dayNight.night : 0;
   updateWaterMaterial(waterMaterial, world.time, world.weather ? world.weather.intensity : 0, waterNight, seaExtra(world));
   updateShore(waterNight, cam);
-  if (!NO_BATCH) shoreBatcher.update({ scene, meshes: shoreItems, hidden: null, px: focus.x, py: focus.y, detailR: Math.max(DRAW_DIST, viewDist), drawDist: Math.max(DRAW_DIST, viewDist), withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: 2 });
+  if (!NO_BATCH) shoreBatcher.update({ scene, meshes: shoreItems, hidden: null, px: focus.x, py: focus.y, detailR: Math.max(DRAW_DIST, viewDist), drawDist: Math.max(DRAW_DIST, viewDist), withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: () => plan.grant('road', 2), spend: spendRoad });
   probe.mark('3d:water');
   if (world.map.terrainOn) {
     if (!reliefPatches) reliefPatches = new ReliefPatches(scene);
@@ -3030,7 +3031,7 @@ export function update3D(dt, world) {
   syncMovableBridges3D(focus.x, focus.y, world.map);
   openBridgeRoads(openSpans);
   probe.mark('3d:roads:bruggen');
-  if (!NO_BATCH) roadBatcher.update({ scene, meshes: roadMeshes, hidden: openSpans.size ? openSpans : null, px: focus.x, py: focus.y, detailR: DRAW_DIST, drawDist: DRAW_DIST, withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: 3 });
+  if (!NO_BATCH) roadBatcher.update({ scene, meshes: roadMeshes, hidden: openSpans.size ? openSpans : null, px: focus.x, py: focus.y, detailR: DRAW_DIST, drawDist: DRAW_DIST, withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: () => plan.grant('road', 3), spend: spendRoad });
   // de open span en elke tweede weg die erop ligt (#967: anders blijft daar de verf in de lucht
   // hangen); komt de brug weer dicht, dan worden ze allebei weer zichtbaar
   for (const r of hiddenSpans) if (!openSpans.has(r)) { const m = roadMeshes.get(r); if (m) m.visible = true; }

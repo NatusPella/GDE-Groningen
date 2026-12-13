@@ -7,3 +7,12 @@ export function railChunkAllowed(startedAt, now, made, budget = RAIL_CHUNK_BUDGE
   if (made <= 0) return true; // altijd minstens één, anders verhongert de ring
   return now - startedAt <= budget;
 }
+
+// golf3-p27: een chunk die langer dan RAIL_COOL_S buiten bereik was, geeft zijn geometrie vrij (railway3d.js disposeChunk); een
+// nabije terugkeer (een bocht, een tunnel) bouwt hem niet steeds opnieuw. De lus over de chunks draait pas als de focus
+// RAIL_SYNC_MOVE_M bewoog (of elke seconde, voor het afkoelen).
+export const RAIL_COOL_S = 45;
+export const RAIL_SYNC_MOVE_M = 6;
+export function railChunkCooled(coldSince, now, coolS = RAIL_COOL_S) {
+  return coldSince > 0 && now - coldSince >= coolS * 1000;
+}

@@ -48,7 +48,7 @@ import { areaNameAt } from './regions.js';
 import { getSaveStore, vraagBlijvendeOpslag } from './savestoreidb.js'; // 11-12: 3 automatische saves en eigen saves per spel
 import { nieuwSpelId, geldigSpelId, voorgesteldeNaam, THUMB_W, THUMB_H } from './savestore.js';
 import { plaatsBewaard } from './savebewaard.js';
-import { summarize, saveFailText, newSlotName, takenNames, readSlot, writeSlotRaw, writeThumb, activeSlot, setActive, createSlot, deleteSlot, nameOf, pickActive, pickLatest, repairSlot, writeBackupOnce, isFresh, clearFresh, newerVersionOf, markLegacyCardSeen as markSlotLegacyCardSeen, markStay, clearStay } from './saveslots.js';
+import { summarize, saveFailText, newSlotName, takenNames, readSlot, writeSlotRaw, lastWrittenText, writeThumb, activeSlot, setActive, createSlot, deleteSlot, nameOf, pickActive, pickLatest, repairSlot, writeBackupOnce, isFresh, clearFresh, newerVersionOf, markLegacyCardSeen as markSlotLegacyCardSeen, markStay, clearStay } from './saveslots.js';
 import { readOwner as readScopeOwner } from './savescope.js'; // 22-11: voortgang per save
 import { isLegacyStorySave, legacyCardNeeded } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { logError } from './errorlog.js';
@@ -71,6 +71,9 @@ const VERSION = SAVE_VERSION;
 // the game dirty (markDirty, or the state check below) and it saves once
 // things have been quiet for SAVE_DEBOUNCE seconds.
 const SAVE_DEBOUNCE = 2.5;
+// golf3-p27: een wijziging die alleen geld of grootboek raakt (bijbaan, taxi, winkel) wacht langer: die komt
+// vaak achter elkaar en een gemiste laatste euro herstelt de volgende save (of een missie/aankoop) toch.
+const CASH_DEBOUNCE = 20;
 // #655: de stateSignature (JSON.stringify van alle persistente secties) hoeft niet
 // 60x/min: 2 s is ruim genoeg voor een autosave-detector, en markDirty() vangt
 // de belangrijke wijzigingen meteen.
@@ -88,7 +91,7 @@ let world = null;
 let boundSlot = 0;
 const saveTarget = () => boundSlot || activeSlot();
 // follows the shared active slot (after the saves screen or a new game chose it)
-export function bindSlot() { boundSlot = activeSlot(); try { clearStay(null); } catch (e) { /* geen opslag */ } }
+export function bindSlot() { boundSlot = activeSlot(); newerChecked.clear(); try { clearStay(null); } catch (e) { /* geen opslag */ } }
 let dirtyIn = -1;
 // #584: a deliberate reload that starts a new game throws the current progress away. That flow
 // calls preventCloseSave() so the leave handlers cannot write the old world over the fresh slot.
@@ -177,9 +180,14 @@ function backupOnce(raw, v) {
 // version writes its own.
 // #655: alleen kijken of de ruwe tekst een nieuwere versie kan hebben (regex); pas dan parsen.
 // Een gewone save kost hier geen JSON.parse meer.
+// golf3-p27: een nieuwere versie verschijnt niet onder een lopende sessie, dus één keer per slot per binding.
+const newerChecked = new Set();
 function keepNewerSave() {
+  const sl = saveTarget();
+  if (newerChecked.has(sl)) return;
   try {
-    const raw = localStorage.getItem(slotKey(saveTarget()));
+    const raw = localStorage.getItem(slotKey(sl));
+    newerChecked.add(sl);
     const v = newerVersionOf(raw);
     if (v != null) backupOnce(raw, v);
   } catch (e) { /* ignore */ }
@@ -410,11 +418,11 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   const hitchT0 = performance.now(); // #1534: de duur van deze save in de haperingenlog
   // #784: stond er bij het begin van deze poging al een save op de plek? Alleen dan mag een latere
   // retry opgeven wanneer een andere tab de plek intussen heeft gewist (retryGiveUp).
-  const hadSave = slotHasSave(localStorage, target);
+  const hadSave = lastWrittenText(null, target) != null || slotHasSave(localStorage, target);
   try {
     const data = serialize(w);
     const text = JSON.stringify(data);
-    if (!writeSlotRaw(null, target, text)) throw new Error('write failed');
+    if (!writeSlotRaw(null, target, text, { light: !manual })) throw new Error('write failed');
     laatsteSave = { data, text, n: target };
   } catch (e) {
     // #590: log it (Foutrapport) and try the same state again later; without the retry the pending
@@ -691,6 +699,11 @@ registerGastBoek(() => gebeurtenissenVan(gastData()));
 export function markDirty() {
   dirtyIn = SAVE_DEBOUNCE;
 }
+// Alleen geld veranderde: wacht langer, maar kort een lopende (kortere) timer niet in.
+function markDirtyCash() {
+  if (dirtyIn < 0) dirtyIn = CASH_DEBOUNCE;
+}
+const coreOfSig = (sig) => { const i = typeof sig === 'string' ? sig.lastIndexOf('') : -1; return i < 0 ? sig : sig.slice(0, i); };
 
 // Everything that should survive a reload, without positions and other
 // values that change all the time. Money and its ledger are in here (#585):
@@ -702,7 +715,6 @@ function stateSignature(w) {
     const vehicles = (sh.vehicles || []).map((o) => [o.key, o.color, o.upgrades, !!o.lost]);
     return JSON.stringify([sh.outfit, sh.ownedOutfits, sh.hair, sh.heroColor, sh.heroUpgrades, vehicles,
       getMissionProgress(), getStorySave(), getAchievementSaveData(), getPigeonSaveData(), getSideJobSave(), getPostgameSave(), getFurnitureSave(), getGoalSave(), getHomeSave(), getCheatSave(), getRadioSave(),
-      w.money, w.walletInFlight || 0, getFinanceSave(), // walletInFlight: the money in a save changes when a thief gets away (#1296)
       // eten (#502): een gevangen vis of een opgegeten snack is een echte wijziging; zonder dit
       // bleef de autosave stil tot de volgende aankoop of missie
       etenSave(w),
@@ -711,7 +723,9 @@ function stateSignature(w) {
       // stil tot een volgende wijziging en was de kaart na een crash/force-kill weer ongezien.
       getWijkenSeen().length,
       // a new calendar day and a changed difficulty are in the save too; alone they never made the autosave dirty (#1295)
-      getCalendarSave(w), getDifficultyProfile()]);
+      getCalendarSave(w), getDifficultyProfile()])
+      // geld en grootboek apart (golf3-p27): een wijziging die alleen dit raakt krijgt een langere debounce
+      + '' + JSON.stringify([w.money, w.walletInFlight || 0, getFinanceSave()]); // walletInFlight: the money in a save changes when a thief gets away (#1296)
   } catch (e) {
     return lastSig;
   }
@@ -1077,7 +1091,7 @@ export function updateSaveGame(dt, w) {
     checkTimer = STATE_CHECK_S;
     const sig = stateSignature(w);
     if (lastSig === null) lastSig = sig;
-    else if (sig !== lastSig) { lastSig = sig; markDirty(); }
+    else if (sig !== lastSig) { const cashOnly = coreOfSig(sig) === coreOfSig(lastSig); lastSig = sig; if (cashOnly) markDirtyCash(); else markDirty(); }
   }
   if (dirtyIn >= 0) {
     dirtyIn -= dt;

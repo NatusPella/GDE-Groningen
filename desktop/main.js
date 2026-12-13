@@ -97,6 +97,9 @@ const TEST_VISIBLE = visibleTestMode(process.env, !!devtools);
 if (TEST_VISIBLE) for (const [name, value] of visibleSwitches()) app.commandLine.appendSwitch(name, value);
 // the Steam overlay (only with --steam-overlay in the launch option, steamflags.cjs)
 for (const [name, value] of steamSwitches()) app.commandLine.appendSwitch(name, value);
+// golf3-p27 (#1040): V8-vlaggen voor een A/B-meting van de heap, alleen in een ontwikkel- of testrun en standaard uit:
+// GDE_JS_FLAGS="--trace-gc" (GC-tijdstippen naast de hitchlog) of "--max-semi-space-size=32" (grotere jonge generatie). Niet blind aan voor spelers.
+if (devtools && process.env.GDE_JS_FLAGS) app.commandLine.appendSwitch('js-flags', process.env.GDE_JS_FLAGS);
 
 async function serve(request) {
   const url = new URL(request.url);
