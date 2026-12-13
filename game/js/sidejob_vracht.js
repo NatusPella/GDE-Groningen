@@ -26,14 +26,14 @@ import { betaalBanenUitgave, isGastWereld } from './sidejobwereld.js';
 import { rangHook } from './truckcareer.js';
 import { planRun, roadStep, runHandling } from './vrachtrit.js';
 import { settle, KIND_NAMES } from './vrachtbeurs.js';
-import { newDriver, refuel, addFine, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
+import { newDriver, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
 import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
 import { truckStats } from './vrachtbedrijf.js';
 import { routeBetween } from './truckpathing.js';
 import { follow, needsReroute, announceLevel } from './vrachtnav.js';
-import { reverseAdvice, ASSIST } from './vrachtgedrag.js';
+import { reverseAdvice, shockDamage, ASSIST } from './vrachtgedrag.js';
 import { konvooiBonusVoorRit, konvooiRitEinde } from './vrachtkonvooinet.js';
 
 const TRACTOR = { name: 'truck', len: 6.6, wid: 2.5, maxSpeed: 24, accel: 3.6, brake: 12, turnRate: 1.5, color: '#2f5c8a' };
@@ -144,6 +144,9 @@ function wegStap(dt, c) {
     c.msg(e.text, 3.5);
     if (e.euro) { betaalBanenUitgave(world, e.euro, 'Overige uitgaven', noteMoney); addFine(d.driver, e.euro); d.fines += e.euro; }
   }
+  const traag = damageSpeedFactor(d.driver); // een beschadigde truck is trager: tot 70 procent van zijn topsnelheid
+  const top = (v.model && v.model.maxSpeed || 0) * traag;
+  if (traag < 1 && top > 0 && v.speed > top) v.speed = Math.max(top, v.speed - 6 * dt);
   if (out.sway) v.angle += out.sway * dt * 2;
   if (out.dry) v.speed *= Math.max(0, 1 - 1.5 * dt);
   if (out.refuel) {
@@ -365,7 +368,9 @@ export default {
     if (p.inVehicle === v) {
       if (d.prevSpeed != null && d.prevSpeed - v.speed > CRASH_DROP && d.prevSpeed > 5 && world.time - d.hitAt > 1) {
         d.hitAt = world.time;
-        d.cargo = Math.max(0, d.cargo - Math.round(rand(8, 16)));
+        const kost = crashCost(d.prevSpeed - v.speed, d.order && d.order.kind, Math.random, shockDamage); // breekbaar telt dubbel (audit vracht #3)
+        d.cargo = Math.max(0, d.cargo - kost.cargo);
+        addDamage(d.driver, kost.truck); // de schade aan de trekker zelf: repareren in het wagenpark kost nu iets
         d.bumped = true;
         fx(world, 'bridge_clunk', v.x, v.y, { gain: 1, rate: 0.6 });
         c.msg(`Boem! De lading schuift (${d.cargo}% heel)`, 2.6);
