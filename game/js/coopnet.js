@@ -1576,6 +1576,7 @@ export function handleEvent(world, body, van = 0) {
       return true;
     }
     case 'huizenlijst': return !!n && n.role === 'client' && leesLijst(world, body, (n.session && n.session.slot) || 0);
+    case 'dienst': return !!n && n.role === 'host' && van >= 1 && !!world.coopDienstVerzoek && world.coopDienstVerzoek(van, body); // een gast start zijn dienst (activities.js, #1568)
     case 'duelpose': return !!n && n.role === 'host' && van >= 1 && !!duelPoseHost(world, van, body, now(world)); // de pose van het eigen skûtsje of de brommer van een gast (coopduelvoertuig.js)
     case 'brug': return !!n && n.role === 'host' && van >= 1 && brugHost(world, n, van, body); // een gast zeilt zijn eigen skûtsje en vraagt de brug open te gaan (coopduel.js)
     case 'bezigvan': { // van de host: een andere gast is bezig (of niet meer)
