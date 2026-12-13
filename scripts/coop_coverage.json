@@ -3017,6 +3017,26 @@
   {
    "glob": "camerahouder",
    "reden": "Wie de eigen camerastand houdt (P28): puur, per speler en per scherm, zonder spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "statemachine",
+   "reden": "Hulpmodule voor toestandsmachines met een verplichte uitweg (P30): puur gereedschap, zonder spelstaat, opslag of netwerk; elke speler draait zijn eigen machines."
+  },
+  {
+   "glob": "lifecycle",
+   "reden": "Register van wat een lading, respawn, sessie-einde of Vastgelopen opruimt (P30): puur, per speler in zijn eigen spel; het sessie-einde loopt voor host en gast gelijk."
+  },
+  {
+   "glob": "holds",
+   "reden": "Benoemde houders van de pauze en het wachtscherm (P30): puur, afgeleide vlaggen op het eigen scherm; geen hostrecht, geen opslag of netwerk."
+  },
+  {
+   "glob": "invariants",
+   "reden": "Regels die in dev-modus en in de fuzz-test een onmogelijke toestand melden (P30): alleen lezen, per speler, zonder spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "invariantslive",
+   "reden": "De dev-checker die invariants.js per beeld draait (P30): alleen een waarschuwing in de console van het eigen apparaat."
   }
  ],
  "opslag": {
