@@ -11,7 +11,7 @@
   commentaar is Engels; proza (docs, specs, ADR's, changelog, issues, commits) is Nederlands (AGENTS.md).
 - **Geen echte merken, bedrijven of personen**; verzonnen namen voor parodieën.
   Echte straten en openbare gebouwen mogen als decor.
-- **Satire, geen leed** (constitution 6): getoond geweld buiten PvP alleen voor verzonnen NPC's, achter de instelling "Geweld en bloed tonen", nooit bij kinderen of echte personen en zonder blijvend verlies (ADR 0057); letsel naar snelheid bij een fietser die van zijn fiets valt of geslagen wordt (ADR 0065).
+- **Satire, geen leed** (constitution 6): getoond geweld buiten PvP alleen voor verzonnen NPC's, achter de instelling "Geweld en bloed tonen", nooit bij kinderen of echte personen en zonder blijvend verlies (ADR 0057); letsel naar snelheid bij een fietser die van zijn fiets valt of geslagen wordt (ADR 0065). Inbreken (#1401, ADR 0068): een wakkere bewoner, een verzonnen volwassen NPC, mag met getoond geweld worden geslagen of neergeschoten (zelfde uitzetter en grenzen); belt hij, dan komt de politie met een hoog gezocht-niveau.
 - **Altijd zomer.** Geen winter, sneeuw of natuurijs.
 - **Geheimen blijven geheim**: nooit `.env` lezen, printen of committen.
 - **Geen persoonsgegevens** in de repo, speltekst of tests; niets naar externe

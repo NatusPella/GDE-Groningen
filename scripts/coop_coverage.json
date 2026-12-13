@@ -1999,6 +1999,27 @@
    "prio": "-"
   },
   {
+   "id": "inbreken",
+   "naam": "Inbreken in woningen (#1401, ADR 0068)",
+   "groep": "Wereld",
+   "modules": [
+    "inbraak",
+    "inbraakregels"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Eerste versie: inbreken doet alleen wie het spel opende (de host). Een gast ziet het slot en de regel dat inbreken alleen in het spel van wie de sessie opende kan; er zijn geen inbreekknoppen en er gaat niets over het net.",
+   "beloning": "De buit gaat in de portemonnee van wie hem pakt (per speler, #429). Het gezocht-niveau na een telefoontje van de bewoner is dat van de host.",
+   "wegval": "De bewoner en het slot zijn lokale toestand van de host (per pand, niet bewaard): na een herstart is de woning weer dicht. Een gast die wegvalt of later aansluit mist niets.",
+   "test": [
+    "scripts/inbraak_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Inbreken in woningen"
+   },
+   "status": "OK",
+   "prio": "-"
+  },  {
    "id": "zitten",
    "naam": "Zitten op bankjes, stoelen en banken",
    "groep": "Wereld",

@@ -1205,3 +1205,7 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 - **Bezoeken.** Een vreemde deur blijft dicht met een korte melding. Een gast die bij een medespeler aanbelt (`guestRing`) komt alleen binnen als de eigenaar thuis is en opendoet; de deur gaat dan alleen voor die gast open. Wie binnen is, zie je via het bestaande binnen-bericht.
 - **Camera en laden.** Per verdieping en lokaal: de verdiepingen boven de eigen zijn verborgen en alleen de eigen verdieping bouwt interieurs (`flatbuilding.js` `loadSet`). Wie wegvalt of later aansluit verandert niets aan andermans verdieping.
 - Tests: `scripts/flatbuilding_test.mjs`, `scripts/flatnav_test.mjs`.
+
+## Inbreken in woningen
+
+Een woning van een ander die op slot zit, open je met een schop, een schot of een dietrich (#1401, ADR 0068). In de eerste versie doet alleen wie het spel opende dat: een gast ziet het slot met de regel dat inbreken alleen in het spel van wie de sessie opende kan. De woning, de bewoner (een echte voetganger van de host) en het telefoontje naar de politie zijn wereld van de host; de buit gaat in de portemonnee van wie hem pakt. Niets gaat over het net. Test: scripts/inbraak_test.mjs.

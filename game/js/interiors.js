@@ -54,6 +54,8 @@ import { buildDoorCue } from './interior_door_cue3d.js';
 import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './interiordoor.js'; // de deur op scharnieren (#1554)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
+import { inbraakOpen, inbraakBewoond, inbraakPrompt, inbraakTik, inbraakBuitSpots, inbraakBuitNeem, inbraakSpotLeeg } from './inbraak.js'; // #1401: inbreken in een woning op slot
+import * as combatApi from './combat.js';
 
 export const BUILD_R = 24, DROP_R = 34, MAX_LIVE = 2, NPC_R = 24, MAX_NPC = 8;
 const DOOR_REACH = 3.0;
@@ -369,7 +371,8 @@ function drop(w, ls) {
 // samen tot ca. 40 ms), maar een per frame via de streamplanner (klasse actors); addNpcs maakt alleen de lijst, buildNextNpc bouwt er een.
 function addNpcs(ls) {
   const { plan } = ls, L = plan.layout;
-  const all = [...L.npc.map((n) => ({ ...n, level: 1 })), ...(L.upper ? L.upper.npc.map((n) => ({ ...n, level: 2 })) : [])].slice(0, MAX_NPC);
+  let all = [...L.npc.map((n) => ({ ...n, level: 1 })), ...(L.upper ? L.upper.npc.map((n) => ({ ...n, level: 2 })) : [])].slice(0, MAX_NPC);
+  if (inbraakBewoond(ls.b)) all = all.filter((n) => !['bewoner', 'oma', 'boer'].includes(n.role)); // #1401: waar ingebroken is, is de bewoner een echte voetganger (inbraak.js)
   if (!ls.grid) { ls.grid = walkGrid(L); ls.reach = reachable(L, ls.grid); ls.stage = makeStage(L, ls.grid, ls.reach); }
   // an own business: the customers of today's turnover (Bezit), on top of the loose ones the layout has
   let want = 0;
@@ -496,7 +499,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   const { plan } = ls, fr = plan.frame;
   const dd = Math.hypot(p.x - fr.ox, p.y - fr.oy);
   const inside = onFoot && ls.walk.inside(p.x, p.y, 0.3);
-  const st = doorState(plan, hourOf(w), S.hooks.owned(ls.b));
+  const st = doorState(plan, hourOf(w), S.hooks.owned(ls.b) || inbraakOpen(ls.b)); // #1401: een woning waar ingebroken is staat open
   const atDoor = onFoot && dd < DOOR_REACH && ls.walk.atDoor(p.x, p.y, DOOR_REACH);
   // the door opens for someone who may come in, and for anyone inside who walks to it
   ls.target = (atDoor && (st.open || inside)) || (inside && dd < DOOR_REACH) ? 1 : 0;
@@ -512,6 +515,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   const cueT0 = performance.now();
   refreshDoorCue(w, ls, dd, inside, st.open);
   const cueMs = performance.now() - cueT0;
+  try { inbraakTik(w, ls, dt, { onFoot, dd, inside, uur: hourOf(w), ready: ready(w), grid: () => inbraakGrid(ls), combat: combatApi }); } catch (e) { console.error('inbreken', e); } // #1401
   if (cueMs >= 25) hitchlog.note('interieur: deurmarkering', cueMs); // #1534
   // a closed door says so, once per approach
   if (!st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
@@ -603,10 +607,19 @@ function nearSpot(w) {
   if (!ls) return null;
   const p = hoofdspeler(w);
   for (const s of ls.plan.layout.use) {
+    if (inbraakSpotLeeg(s)) continue; // #1401: de buit is al meegenomen
     const [x, y] = toWorld(ls.plan.frame, s.u, s.v);
     if (Math.hypot(p.x - x, p.y - y) <= Math.min(1.5, s.r || 1.2)) return { ls, s, x, y };
   }
   return null;
+}
+
+// #1401: het rooster van de vrije vloer van een pand (voor de bewoner en de buit van inbraak.js); wordt één keer gebouwd
+function inbraakGrid(ls) {
+  if (!ls.grid) { const L = ls.plan.layout; ls.grid = walkGrid(L); ls.reach = reachable(L, ls.grid); }
+  // de buit komt in de woning zodra er ingebroken is: als gebruiksplekken naast de rest (een keer)
+  if (inbraakOpen(ls.b) && !ls.buitGezet) { ls.buitGezet = true; ls.plan.layout.use.push(...inbraakBuitSpots(S.world, ls, ls.grid, ls.reach)); }
+  return { grid: ls.grid, reach: ls.reach };
 }
 
 export function interiorPrompt(w) {
@@ -632,7 +645,11 @@ export function doorPrompt(w) {
     const fr = ls.plan.frame, d = Math.hypot(p.x - fr.ox, p.y - fr.oy);
     if (d < bd) { bd = d; best = ls; }
   }
-  if (!best) return null;
+  if (!best) {
+    // #1401: een woning op slot, dichtbij: de inbreekregel
+    for (const ls of S.live.values()) { const fr = ls.plan.frame, ip = inbraakPrompt(w, ls, Math.hypot(p.x - fr.ox, p.y - fr.oy), false); if (ip) return ip; }
+    return null;
+  }
   const fr = best.plan.frame, c = best.cue.prompt;
   return { id: 'interieur-ingang', x: fr.ox, y: fr.oy, h: 2.5, key: '', label: c.label, sub: c.sub, ring: false };
 }
@@ -658,6 +675,7 @@ function managedAt(hit) {
 }
 
 function useSpot(w, hit) {
+  if (hit.s.id === 'buit') return inbraakBuitNeem(w, hit.ls, hit.s); // #1401
   const mg = managedAt(hit);
   if (mg) { mg.run(w); return true; }
   const { ls, s } = hit, plan = ls.plan, seed = plan.seed;
