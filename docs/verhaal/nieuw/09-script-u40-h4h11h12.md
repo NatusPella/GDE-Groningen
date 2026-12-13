@@ -57,15 +57,15 @@ OMA TRIJNTJE: Dan weten we het. Oefenen tot je smaakt wat je bedoelt. Elke dag e
 TESSA: Dan beginnen we bij de robotkok. En daarna bedienen we de borrel. [NIEUW]
 
 ## [h11y-jury] De jurylijst – Stad, het Loket bij de Grote Markt – te voet
-(regie: ochtend. Voor het Loket bij de Grote Markt staat mevrouw Hoving met een gouden speld en een lijst. Een jurylid met een klembord staat naast haar. Op het glas zit een rooster met punten.)
-BEWAARDER: Goedemorgen, ik ben mevrouw Hoving, bewaarder van het museum en voorzitter van de jury. [NIEUW]
-BEWAARDER: Dit is onze lijst voor de Noordelijke Snackprijs: smaak, korst, vulling, bediening en uitstraling. [NIEUW]
+(regie: ochtend. Voor het Loket bij de Grote Markt staat Berend Bos met zijn kladblok en een lijst. Een jurylid met een klembord staat naast hem. Op het glas zit een rooster met punten.)
+BEREND: Goidag. Mevrouw Hoving zit de jury voor, maar zij gaat op reis. Dus lees ik de lijst voor. [NIEUW]
+BEREND: De lijst voor de Noordelijke Snackprijs: smaak, korst, vulling, bediening en uitstraling. [NIEUW]
 JURYLID: Elk onderdeel krijgt een cijfer van een tot tien. Het gemiddelde beslist. [NIEUW]
 TESSA: Bediening telt dus ook mee? [NIEUW]
 JURYLID: Zeker. Een goede eierbal heeft een glimlach nodig. [NIEUW]
 TAMMO: Ik lach. [NIEUW]
-(regie: Mevrouw Hoving kijkt over haar bril en zet een streep achter zijn naam.)
-BEWAARDER: Nog geen punt, meneer. Dat verdien je in de zaal. [NIEUW]
+(regie: Berend kijkt lang naar Tammo en zet een streep in zijn kladblok.)
+BEREND: Dat tel ik niet. Punten verdien je op de Markt. [NIEUW]
 JURYLID: Oefen op echte gasten, niet op familie. Familie zegt altijd tien. [NIEUW]
 TESSA: Dan oefenen we op de studenten. [NIEUW]
 
@@ -85,7 +85,7 @@ TESSA: Dan stempelen wij zelf. Een hele rij. [NIEUW]
 (regie: avond. Voor het museum staat een bewaker met een zaklamp. Een bord zegt: MUSEUM GESLOTEN, GOUDEN EIERBAL BINNEN. Bert fotografeert de gevel met zijn telefoon.)
 DE BEWAKER: Moi. Ik ben de bewaker. Ik ben er om acht uur, en om negen uur ben ik er nog steeds. [NIEUW]
 TESSA: Wij zijn van het museum, een beetje. Mag ik iets vragen over het alarm? [NIEUW]
-DE BEWAKER: Het alarm gaat altijd drie minuten na mij af. Daar kan ik niets aan doen. [NIEUW]
+DE BEWAKER: Om twaalf uur gaan de camera's drie minuten uit. Dan ben ik het alarm. Daar kan ik niets aan doen. [NIEUW]
 TAMMO: Drie minuten? [NIEUW]
 DE BEWAKER: Dat is een hele lange tijd. Ik drink dan koffie. [NIEUW]
 TESSA: En de achterdeur? [NIEUW]
@@ -96,9 +96,9 @@ DE BEWAKER: Dan heb ik niks gezegd. Ik had geen koekje. [NIEUW]
 
 ## [h12y-omroep] Rikus leest voor – Haren, Garage Knalpot – te voet
 (regie: avond. In de garage staat een radio op een krat. Henk zet het geluid harder. Rikus praat door de speaker, tussen de reclame van Us Mem Snacks.)
-RIKUS (radio): Nachtstreek. Een luisteraar meldt dat er een gouden eierbal is verdwenen. Ik zeg niks. [NIEUW]
+RIKUS (radio): Nachtstreek. Een beller wil iets kwijt over een gouden eierbal. Hij belt vaker. [NIEUW]
 RIKUS (radio): Vanavond blijft het droog, en dat is het enige dat zeker is. [NIEUW]
-JELLE (radio): Dit is Jelle Terpstra. De bal is bij mij. En de Snackprijs is dus van Us Mem Snacks. [NIEUW]
+JELLE (radio): Dit is Jelle Terpstra. Die bal hoort bij de beste eierbal, en die bak ik. De Snackprijs is dus van Us Mem Snacks. [NIEUW]
 HENK: Hij belt dus ook nog. [NIEUW]
 TESSA: Hij zegt het zo vaak, dat het bijna waar klinkt. [NIEUW]
 (regie: Henk draait de radio zacht, pakt een koekje uit zijn zak en legt het naast het krijtbord.)

@@ -21,7 +21,7 @@ const CROWD_RADIUS = 3.6;
 const CHARGE_EVERY = [3.5, 6];
 const CHARGE_SPEED = 3.4;
 const CHARGE_MAX_T = 4.5;
-const DRUNK_LINES = ['Proost!', 'Nog ééntje dan!', 'Ik hou van jullie allemaal!', 'Waar is mijn fiets?', 'KEI-week! KEI-week!', 'Wie heeft mijn pet?', 'Ik ben niet dronken, ik ben Gronings!', 'Kom, nog één kroeg!'];
+const DRUNK_LINES = ['Proost!', 'Nog ééntje dan!', 'Ik hou van jullie allemaal!', 'Waar is mijn fiets?', 'Kiezelweek! Kiezelweek!', 'Wie heeft mijn pet?', 'Ik ben niet dronken, ik ben Gronings!', 'Kom, nog één kroeg!'];
 const CHARGE_LINES = ['Maaaaat! Knuffel!', 'HÉ! Jij bent toch die van Kiekdoar?', 'Ik ken jou! Van... ergens!', 'Opzij, ik moet naar de wc!', 'Polonaise! Iedereen mee!'];
 
 export function createMissionLanes(state) {// --- Fatbike-terreur: a stream of bikes both ways down a narrow street ---------

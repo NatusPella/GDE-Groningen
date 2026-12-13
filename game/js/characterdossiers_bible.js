@@ -292,7 +292,7 @@ export const BIBLE = [
   card({
     ...NEW, speakerKey: 'loods', id: 'loods', tier: 'cameo', name: "Loods van Lauwersoog", nick: "de loods van Lauwersoog", aliases: ["de loods", "de loods van Lauwersoog"], age: 48, pronoun: 'hij',
     homePlace: "Lauwersoog", homeAddress: "n.v.t. (alleen een stem op de marifoon)", household: "n.v.t.", homeByAct: stays("altijd de marifoon"),
-    origin: "Waddenkust", work: "loods bij Lauwersoog: alleen een stem op de marifoon", employer: "Loodswezen Wadden (verzonnen)",
+    origin: "Waddenkust", work: "loods bij Lauwersoog: alleen een stem op de marifoon", employer: "Loodsdienst Wadden (verzonnen)",
     hobbies: ["wachten op het tij", "marifoon"], traits: ["kalm", "beleefd", "alleen een stem"], tagline: "Hier de loods van Lauwersoog.",
     want: "dat elk schip veilig binnenkomt", need: "n.v.t.", fear: "mist", habits: ["groet nieuwe schippers over de marifoon"],
     dialect: "standaard Nederlands (niveau 0)", rhythm: "kalm", phrases: ["Hier de loods van Lauwersoog."],
@@ -328,7 +328,7 @@ export const BIBLE = [
     want: "een rustige wijk", need: "n.v.t.", fear: "papierwerk", habits: ["slaapt in de dienstauto", "kijkt de andere kant op"],
     dialect: "Gronings (niveau 2)", rhythm: "traag, rustig", phrases: ["Ik heb niks gezien. Ik zag het wel."],
     voiceTag: "oudere, rustige wijkagent, droog en goedmoedig", look: "uniform met openstaande jas, thermosfles", outfitRole: NA, outfitByAct: stays("vast: uniform"),
-    firstStep: 'd10x-tjeerd', lastStep: 'M23', introducedBy: "zoekt in H10 (N9) twee Stadjers in het zwart", storyRole: "komisch en warm: herkent Tammo en Tessa en kijkt de andere kant op; houdt in H16 de route vrij voor de colonne",
+    firstStep: 'd10x-tjeerd', lastStep: 'M23', introducedBy: "zoekt in H10 (na N9) twee Stadjers met een oud busje", storyRole: "komisch en warm: herkent Tammo en Tessa en kijkt de andere kant op; houdt in H16 de route vrij voor de colonne",
     mapLink: "Paddepoel, Politiebureau", canonNotes: "Bijbel 28-11 (01 §2.2): nieuw, voorstel. Nooit getoond geweld.", sensitive: "satire, geen leed", canon: [] }),
   // ---- gebied stad (#1383, 29-11): gewone dagen in de stad ----
   card({
@@ -362,7 +362,7 @@ export const BIBLE = [
     firstStep: "h3-borrel", lastStep: "h3-borrel", introducedBy: "Tessa noemt de commissie via Sjoerd (H3)", storyRole: "de borrelcommissie met een verbazingwekkend serieuze agenda; de eerste klant die in de wagen gelooft",
     mapLink: "het studentenhuis in het Ebbingekwartier", canonNotes: "Bijbel 28-11 (03, 1.2 C): de studentenvereniging.", canon: [] }),
   card({
-    ...NEW, speakerKey: "boelens", id: "mevrouw_boelens", tier: 'cameo', name: "Mevrouw Boelens", nick: "de conciërge", aliases: ["Mevrouw Boelens", "Boelens"], age: 66, pronoun: "zij",
+    ...NEW, speakerKey: "boelens", id: "mevrouw_boelens", tier: 'cameo', name: "Mevrouw Venema", nick: "de conciërge", aliases: ["Mevrouw Venema", "Venema"], age: 66, pronoun: "zij",
     homePlace: "Grunn, de Oosterpoort", homeAddress: "een flatje achter de zaal (verzonnen)", household: "alleen", homeByAct: stays("altijd Grunn"),
     origin: "Stad", work: "conciërge van de Oosterpoort; beheert het prikbord", employer: "de Oosterpoort",
     hobbies: ["stempelen","orde"], traits: ["streng","rechtvaardig","beslist"], tagline: "Dat is geen regel. Dat is orde.",
@@ -372,7 +372,7 @@ export const BIBLE = [
     firstStep: "h3-concierge", lastStep: "h3-concierge", introducedBy: "Tammo stelt haar voor (H3)", storyRole: "de conciërge met een eigen regeringsstijl; hangt het eerste affiche van het duo naast dat van Us Mem Snacks",
     mapLink: "het prikbord van de Oosterpoort", canonNotes: "Bijbel 28-11 (03, 1.2 C): de conciërge met een eigen regeringsstijl.", canon: [] }),
   card({
-    ...NEW, speakerKey: "wiersma", id: "mevrouw_wiersma", tier: 'cameo', name: "Mevrouw Wiersma", nick: "de buurvrouw met het vergrootglas", aliases: ["Mevrouw Wiersma", "Wiersma"], age: 81, pronoun: "zij",
+    ...NEW, speakerKey: "wiersma", id: "mevrouw_wiersma", tier: 'cameo', name: "Mevrouw Sikkema", nick: "de buurvrouw met het vergrootglas", aliases: ["Mevrouw Sikkema", "Sikkema"], age: 81, pronoun: "zij",
     homePlace: "Paddepoel, tiende verdieping", homeAddress: "een flat in dezelfde flat als Tammo en Tessa", household: "alleen", homeByAct: stays("altijd Paddepoel"),
     origin: "Stad", work: "gepensioneerd; telt eenden, buren en bordjes", employer: "n.v.t.",
     hobbies: ["meten","bordjes lezen"], traits: ["nauwkeurig","onverstoorbaar","droog"], tagline: "Ik meet.",

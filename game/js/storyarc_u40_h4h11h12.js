@@ -50,7 +50,7 @@ export function h11Steps(A) {
     A('h11y-proef', 'romp', 'De proefbak bij Beppe', reis("Beppe's huis", [53.24027, 6.4947], 350, 'h11y-proef'), o({ scenes: ['h11y-proef'],
       lead: ['A', 'Beppe, Oma en Geesje willen proeven: vier schaaltjes, ogen dicht. Naar de tuin aan de westrand.'] })),
     A('h11y-koken', 'romp', 'Oefenen bij de robotkok', side('niemeyer', 2), o({
-      lead: ['T', 'Oma: oefenen tot je smaakt wat je bedoelt. In het Niemeyer-gebouw staat een robotkok die een recept volgt. Twee rondes.'],
+      lead: ['T', 'Oma: oefenen tot je smaakt wat je bedoelt. In de oude tabaksfabriek staat een robotkok die een recept volgt. Twee rondes.'],
       done: ['A', 'De robotkok maakt het na, maar zonder moed. Wij doen dat beter.'] })),
     A('h11y-serveren', 'romp', 'Serveren op het studentenfeest', side('studentenfeest', 3), o({
       lead: ['A', 'De jury kijkt ook naar bediening. Lotte van de feestcommissie zoekt iemand die drankjes schenkt: drie rondes, zonder ongeduldige gasten.'],

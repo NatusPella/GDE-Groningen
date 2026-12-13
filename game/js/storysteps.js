@@ -92,8 +92,8 @@ export const STORY_STEPS = [
   s('N10', 3, 'stad', 'Proef een middag op het terras bij de terrasgast.', 'Horeca-proeven: eten en bedienen als eerste aanzet tot de snackwagen.', 'de terrasgast', 'Horeca is werk en lekker eten is een vak.', { ...move, unlocks: 'horeca' }),
   s('h3-kiezelweek', 3, 'stad', 'Speel de Kiezelweek van vijf jaar geleden op het Academiegebouw.', 'Een speelbare flashback: de valse start, de gedeelde pen, en Tammo ontdekt dat de Oma van de straat Tessa\'s oma is.', null, 'Tammo en Tessa werden vrienden in de Kiezelweek.', {}),
   s('h3-borrel', 3, 'stad', 'Ga naar de borrelcommissie in het Ebbingekwartier.', 'De studentenvereniging met een verbazingwekkend serieuze borrelcommissie bestelt tweehonderd eierballen, onder voorwaarde van een wagen.', 'Floris Veltman', 'De eerste klant gelooft in een wagen die er nog niet is.', {}),
-  s('h3-concierge', 3, 'stad', 'Laat je affiche stempelen bij het prikbord van de Oosterpoort.', 'De conciërge met een eigen regeringsstijl hangt het eerste affiche van het duo naast dat van Us Mem Snacks.', 'Mevrouw Boelens', 'Het eerste affiche van het duo hangt, naast dat van Jelle.', {}),
-  s('h3-plantsoen', 3, 'stad', 'Eet friet op een deken in het Noorderplantsoen.', 'Een rustige scène van Tammo en Tessa; de buurvrouw met het vergrootglas meet de afstand en leest de bordjes van de Commissie.', 'Mevrouw Wiersma', 'De Commissie heeft ook de ijskar bij de vijver gekocht, en Tammo en Tessa komen dichter bij elkaar.', {}),
+  s('h3-concierge', 3, 'stad', 'Laat je affiche stempelen bij het prikbord van de Oosterpoort.', 'De conciërge met een eigen regeringsstijl hangt het eerste affiche van het duo naast dat van Us Mem Snacks.', 'Mevrouw Venema', 'Het eerste affiche van het duo hangt, naast dat van Jelle.', {}),
+  s('h3-plantsoen', 3, 'stad', 'Eet friet op een deken in het Noorderplantsoen.', 'Een rustige scène van Tammo en Tessa; de buurvrouw met het vergrootglas meet de afstand en leest de bordjes van de Commissie.', 'Mevrouw Sikkema', 'De Commissie heeft ook de ijskar bij de vijver gekocht, en Tammo en Tessa komen dichter bij elkaar.', {}),
   ...u40Plan(s), // 40-uurbrief 29-11: speelbare gewone dagen (u40_kennismaking_data.js)
   s('N8', 3, 'stad', 'Eet een avond bij Oma Trijntje.', 'Oma Trijntje legt 1953 en de Snackprijs uit als een gerecht van vijf ingrediënten en vijf vrienden (nog geen geheim).', 'Oma Trijntje', 'Oma Trijntje won in 1953 de Snackprijs, Jelles oma werd tweede, en het prikbord heeft vijf namen.', move),
 
@@ -191,7 +191,7 @@ export const STORY_STEPS = [
   s("h9y-rondvaart", 9, "stad", "Vaar drie rondvaarten met gasten.", "De gasten kunnen de zandbank niet zien, maar de rondvaart wel.", null, "Een rondvaart heeft een verhaal nodig.", {}),
   // ---- H10 De stad reageert
   s('J4', 10, 'veenkolonien', 'Ga op een dubbele date in Veendam.', 'Femke en Rikus; dubbele friet.', null, 'Rikus en Femke horen bij hen.', move),
-  s('N9', 10, 'hogeland', 'Rij door de nacht over een dijk.', 'De politie zoekt twee Stadjers in het zwart; Wijkagent Bolhuis kijkt de andere kant op.', 'Tjeerd Bolhuis', 'De wijkagent kijkt de andere kant op.', move),
+  s('N9', 10, 'hogeland', 'Rij door de nacht over een dijk.', 'Rikus leent zijn oude busje; de volgende ochtend kijkt Wijkagent Bolhuis de andere kant op.', 'Tjeerd Bolhuis', 'De wijkagent kijkt de andere kant op.', move),
   s('A2', 10, 'stad', 'Rij de kermisrit in de stad.', 'De stadskermis.', null, 'De stad viert feest.', move),
   s('h10-lamp', 10, 'stad', 'Hang met Tessa een lamp op in de kale flat.', 'Het eerste wij-moment: Rikus op de radio (een duif vloog naar de verkeerde), Veldkamp ziet het licht, de foto uit de keuken van Beppe hangt naast het kaartje van de Kiezelweek.', null, 'De flat voelt voor het eerst als thuis.', { note: 'nieuw live (28-11, #1372 en #1385): staat in de live volgorde voor N12' }),
   s('N12', 10, 'stad', 'Lees de lijst op de koelkast: WIE KAN WAT.', 'De lege regel SAMEN.', null, 'Ze raakten vijf loopbanen en missen alleen iets samen.', move),
@@ -209,7 +209,7 @@ export const STORY_STEPS = [
   s("h11y-zout", 11, "waddenkust", "Vaar twee keer met het veer voor het zout van Klaas.", "Speelblok: op tijd overvaren en netjes aanleggen (bijbaan Veerdienst Lauwers).", null, "Het zout van Klaas is binnen.", {}),
   s("h11y-mosterd", 11, "westerkwartier", "Vaar twee keer met het binnenvaartschip voor de mosterd.", "Speelblok: een schip van kade naar kade brengen (bijbaan De Drie Zusters).", null, "Alle vijf de ingrediënten zijn binnen, de mosterd over water.", {}),
   s("h11y-proef", 11, "stad", "Ga naar Beppe voor de proefbak.", "Een blinde proeverij: Beppe, Oma en Geesje proeven vier schaaltjes eierballen.", null, "Oefenen tot je smaakt wat je bedoelt.", {}),
-  s("h11y-koken", 11, "stad", "Werk twee rondes bij de robotkok van Niemeyer.", "Speelblok: een robotkok door zijn recept leiden (bijbaan Robotkok Niemeyer).", null, "Een recept volgen is geen eierbal maken.", {}),
+  s("h11y-koken", 11, "stad", "Werk twee rondes bij de robotkok in de oude tabaksfabriek.", "Speelblok: een robotkok door zijn recept leiden (bijbaan Robotkok Pannenkoek 3000).", null, "Een recept volgen is geen eierbal maken.", {}),
   s("h11y-serveren", 11, "stad", "Bedien drie rondes op het studentenfeest.", "Speelblok: de juiste drankjes schenken voor de gast ongeduldig wordt (bijbaan Bediening op het studentenfeest).", null, "De bediening telt mee bij de jury.", {}),
   s("h11y-jury", 11, "stad", "Ga naar het Loket voor de jurylijst.", "Mevrouw Hoving en een jurylid leggen uit wat de jury beoordeelt: smaak, korst, vulling, bediening, uitstraling.", null, "De jury van de Snackprijs geeft vijf cijfers.", {}),
   s("h11y-brief", 11, "stad", "Luister naar de omroeper op de Grote Markt.", "Hayo leest Jelles brief voor: bakken in de open lucht kost een vergunning, formulier veertien-B, drie stempels.", null, "Jelle blokkeert bakkers met vergunningen.", {}),
@@ -270,8 +270,8 @@ export const STORY_STEPS = [
   s("h15y-uitnodigingen", 15, "stad", "Bezorg drie rondes uitnodigingen voor het feest.", "Alle uitnodigingen moeten vandaag rond.", null, "Iedereen is uitgenodigd.", {}),
   s("h15y-nachttaxi", 15, "stad", "Rij drie nachtritten met de taxi na het feest.", "Niemand mag rijden; iedereen komt veilig thuis.", null, "Het feest eindigt veilig.", {}),
   s('F2', 15, 'westerkwartier', 'Maak de eerste bak in de loods in Hoogkerk.', 'Alles uit de loopbanen komt terug.', null, 'De wagen is van hen; de standplaats nog niet.', keep),
-  s("d15x-eerstebak", 15, "stad", "Doe drie rondes bij de snackbar met Oma's beslag.", "Speelblok: bakken, serveren en de rij rustig houden (bijbaan Snackbar).", null, "Alles uit de loopbanen komt terug in de eerste bak.", {}),
-  s("d15x-proefdag", 15, "stad", "Bedien vier rondes met de proefwagen.", "Speelblok: een proefdag met de wagen (bijbaan Studentenfeest).", null, "Henk kijkt, en zegt niks.", {}),
+  s("d15x-eerstebak", 15, "stad", "Bak drie klanten goudbruin achter het luik met Oma's beslag.", "Speelblok: bakken en uitserveren aan het luik (bijbaan Snackwagen).", null, "Alles uit de loopbanen komt terug in de eerste bak.", {}),
+  s("d15x-proefdag", 15, "stad", "Bedien vier klanten achter het luik van de proefwagen.", "Speelblok: een proefdag met de wagen (bijbaan Snackwagen).", null, "Henk kijkt, en zegt niks.", {}),
 
   // ---- H16 Het Ontzet (de actie, het feest met Jelles ontknoping uit zijn eigen verordening, de stille scène, het afscheid; daarna de aftiteling)
   s('M23', 16, 'stad', 'Leid de colonne naar de stad.', 'Iedereen die ze hielpen komt terug met een voertuig of hulp.', null, 'Iedereen helpt mee.', keep),

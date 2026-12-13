@@ -114,8 +114,8 @@ S['M18.outro'] = {
     { on: 'Dan is het Jelle', actor: 'tessa', anim: 'point' },
     { on: 'Een webbureau', dt: 0.2, actor: 'collega', walk: [[2.6, -1.6]], speed: 0.7 },
     // Mem belt: Tessa draait zich een stap van Tammo weg, Tammo hoort alleen haar kant en de jas
-    { on: 'Famke. Dinsdag', actor: 'tessa', anim: 'phone' },
-    { on: 'Famke. Dinsdag', dt: 0.3, actor: 'tessa', walk: [[0.1, -1.5]], speed: 0.8 },
+    { on: 'Famke. Morgen naar', actor: 'tessa', anim: 'phone' },
+    { on: 'Famke. Morgen naar', dt: 0.3, actor: 'tessa', walk: [[0.1, -1.5]], speed: 0.8 },
     { on: 'Mem weer', actor: 'tammo', face: 'actor:tessa' },
     { on: 'Dat ik mijn jas', actor: 'tessa', anim: 'shrug' },
     { on: 'Het is augustus', actor: 'tammo', anim: 'shrug' },
@@ -125,7 +125,7 @@ S['M18.outro'] = {
     { on: 'Een webbureau', dt: 0.2, shot: 'close', target: 'tessa', dist: 1.3, side: 0.2, fov: 28 },
     { on: 'Dan is het Jelle', dt: 0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.05, side: 0.45, fov: 36 },
     // sleutelmoment (de speler weet wat Tessa verbergt): Mem belt, Tessa half van Tammo afgekeerd; daarna zijn blik op haar
-    { on: 'Famke. Dinsdag', dt: 0.3, shot: 'close', target: 'tessa', dist: 1.3, side: 0.35, fov: 28 },
+    { on: 'Famke. Morgen naar', dt: 0.3, shot: 'close', target: 'tessa', dist: 1.3, side: 0.35, fov: 28 },
     { on: 'Mem weer', dt: 0.1, shot: 'close', target: 'tammo', dist: 1.3, side: 0.2, fov: 28 },
   ],
   wide: WIDE([-4.5, 4, 3], [-2.5, 2.8, 2.3], 'mid:accountmanager,tessa@1'),
@@ -444,8 +444,8 @@ S['M26.intro'] = {
     { on: 'Je doet alles onder druk', actor: 'tessa', anim: 'shrug' },
     // M26.2: de regels in korte beurten, met Tessa en Rikus als reactie
     { on: 'Voor iedereen. De beste eierbal', actor: 'berend', anim: 'point' },
-    { on: 'En de Gouden Eierbal', actor: 'tessa', anim: 'look' },
-    { on: 'Die gaat terug naar het museum', actor: 'berend', anim: 'point' },
+    { on: 'En de standplaats', actor: 'tessa', anim: 'look' },
+    { on: 'Die staat in het', actor: 'berend', anim: 'point' },
     { on: 'Mevrouw Hoving, de bewaarder', actor: 'rikus', anim: 'shrug' },
     { on: 'Ik heb nog nooit iets gewonnen', actor: 'berend', anim: 'shrug' },
     { on: 'Een notaris gaat boven', actor: 'jelle', anim: 'point' },
@@ -481,7 +481,7 @@ S['M26.outro'] = {
     { on: 'Dan weet ik wat er op de kaart komt', actor: 'tessa', anim: 'point' },
     { on: 'De bal gaat terug', actor: 'mem', anim: 'nod' },
     { on: 'En na afloop', actor: 'berend', anim: 'point' },
-    { on: 'De standplaatsen houd ik', actor: 'jelle', anim: 'hips' },
+    { on: 'Wat ik kocht, geef', actor: 'jelle', anim: 'hips' },
     { on: 'Dat is mijn kleinzoon', actor: 'mem', anim: 'nod' },
     { on: 'Kus!', actor: 'kind', anim: 'cheer' },
     { on: 'Straks', actor: 'tessa', anim: 'laugh' },
@@ -494,7 +494,7 @@ S['M26.outro'] = {
   shots: [
     // regie H11 tot H16 (28-11): Oma Trijntje en Jelle praten, dus van voren (ze staan met hun gezicht naar de wagen; de dekking filmde hun achterhoofd)
     { on: 'Tam & Tes mag erop staan', dt: 0.1, shot: 'close', target: 'trijntje', dist: 1.45, side: 0.3, fov: 30 },
-    { on: 'De standplaatsen houd ik', dt: 0.1, shot: 'close', target: 'jelle', dist: 1.45, side: 0.3, fov: 30 },
+    { on: 'Wat ik kocht, geef', dt: 0.1, shot: 'close', target: 'jelle', dist: 1.45, side: 0.3, fov: 30 },
     { on: 'Kon minder', dt: 0.1, shot: 'close', target: 'tammo', dist: 1.25, side: -0.35, fov: 26 },
     // CS-R03: de snee valt op het begin van de regel (met 0,1-0,2 s vertraging praatte de spreker al terwijl het vorige shot op een ander stond)
     { on: 'Kon veel minder', shot: 'close', target: 'tessa', dist: 1.4, side: 0.3, fov: 28 },
@@ -599,7 +599,7 @@ S['M21.3'] = {
   ],
   shots: [
     { on: '"Tige tank foar de bal', dt: 0.2, shot: 'dolly', from: [1.2, 1.0, 1.1], to: [2.6, 2.4, 1.3], look: 'tessa@1.2', fov: 34 },
-    { on: 'Zonder wagen kunnen we niet bakken', dt: 0.2, shot: 'cut', at: [-2.6, 2.8, 1.7], look: 'tessa@1.2', fov: 40 },
+    { on: 'Zonder auto halen', dt: 0.2, shot: 'cut', at: [-2.6, 2.8, 1.7], look: 'tessa@1.2', fov: 40 },
   ],
   wide: WIDE([-5, 4, 3.2], [-3, 3, 2.4], 'mid:berend,tessa@1'),
 };
@@ -660,7 +660,7 @@ S['M22.4'] = {
     { on: 'Je zei net iets', actor: 'tessa', anim: 'nod' },
     { on: 'Jij zweeg voor een ander', actor: 'tammo', anim: 'talk' },
     { on: 'Ik moet je iets vertellen', actor: 'tessa', anim: 'lean' },
-    { on: 'Zeven?', actor: 'tammo', anim: 'shake' },
+    { on: 'Elke zomer', actor: 'tammo', anim: 'shake' },
     { on: 'Jij? Fries?', actor: 'tammo', anim: 'laugh' },
     { on: 'Een beetje.', actor: 'tessa', anim: 'shrug' },
     { on: 'Dat verklaart waarom', actor: 'tammo', anim: 'point' },
@@ -669,23 +669,23 @@ S['M22.4'] = {
     // WP6: de jas uit O4 komt terug; het enige wat elke zomer hetzelfde bleef
     { on: 'En die jas in augustus', actor: 'tammo', anim: 'point' },
     { on: 'Mem zegt elke zomer jas', actor: 'tessa', anim: 'shrug' },
-    { on: 'Een wagen is het enige huis', actor: 'tessa', face: 'prop:escapade' },
-    { on: 'Een wagen is het enige huis', dt: 0.3, actor: 'tessa', anim: 'point' },
-    { on: 'Ik ging niet weg', actor: 'tessa', walk: [[2.2, -0.2]], speed: 0.6 },
-    { on: 'Ik ging niet weg', dt: 0.4, actor: 'tessa', face: 'actor:tammo' },
+    { on: 'Ik heb het je nooit', actor: 'tessa', face: 'prop:escapade' },
+    { on: 'Ik heb het je nooit', dt: 0.3, actor: 'tessa', anim: 'point' },
+    { on: 'En nu', actor: 'tessa', walk: [[2.2, -0.2]], speed: 0.6 },
+    { on: 'En nu', dt: 0.4, actor: 'tessa', face: 'actor:tammo' },
     // de omhelzing: Tammo loopt naar haar toe, ze leunen in elkaar en de trekker ratelt door
-    { on: 'Ik ben gebleven', actor: 'tessa', face: 'actor:tammo' },
-    { on: 'Ik ben gebleven', dt: 0.9, actor: 'tammo', walk: [[2.2, 0.38]], speed: 0.7 },
-    { on: 'Ik ben gebleven', dt: 2.2, actor: 'tessa', anim: 'lean' },
-    { on: 'Ik ben gebleven', dt: 2.2, actor: 'tammo', anim: 'lean' },
+    { on: 'Nu is het ook van', actor: 'tessa', face: 'actor:tammo' },
+    { on: 'Nu is het ook van', dt: 0.9, actor: 'tammo', walk: [[2.2, 0.38]], speed: 0.7 },
+    { on: 'Nu is het ook van', dt: 2.2, actor: 'tessa', anim: 'lean' },
+    { on: 'Nu is het ook van', dt: 2.2, actor: 'tammo', anim: 'lean' },
   ],
   // sleutelscène (R-01 e.v.): een close-up op de verontschuldiging, een reactieshot op Tammo na "Je bleef nergens" en een trage push-in op de omhelzing
   shots: [
     { on: 'Sorry. Dat ik nooit', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.3, side: 0.25, fov: 28 },
     { on: 'Ik moet je iets vertellen', dt: 0.2, shot: 'close', target: 'tessa', dist: 1.3, side: 0.2, fov: 28 },
     { on: 'Mem zegt elke zomer jas', dt: 0.3, shot: 'close', target: 'tessa', dist: 1.2, side: 0.3, fov: 26 },
-    { on: 'Je bleef nergens', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: -0.5, fov: 28 }, // #1146: Tessa kijkt nu schuin naar de verplaatste Escapade; deze kant houdt de as
-    { on: 'Ik ben gebleven', dt: 0.3, shot: 'dolly', from: [-3.4, 1.9, 1.3], to: [-2.2, 1.0, 1.45], look: 'mid:tammo,tessa@1.4', fov: 38 },
+    { on: 'Nu is het ook van', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.25, side: -0.5, fov: 28 }, // #1146: Tessa kijkt nu schuin naar de verplaatste Escapade; deze kant houdt de as
+    { on: 'Nu is het ook van', dt: 0.3, shot: 'dolly', from: [-3.4, 1.9, 1.3], to: [-2.2, 1.0, 1.45], look: 'mid:tammo,tessa@1.4', fov: 38 },
   ],
   wide: WIDE([-4.6, 3.6, 3], [-2.6, 2.8, 2.2], 'mid:tammo,tessa@1.2'),
 };

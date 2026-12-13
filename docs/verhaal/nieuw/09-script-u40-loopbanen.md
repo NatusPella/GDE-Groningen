@@ -274,7 +274,7 @@ SCHIPPER LAMMERT: Een kapitein komt nooit te laat. Jij was twee minuten te vroeg
 TAMMO: Dat is een rare kritiek. [NIEUW]
 DINA: Het is een compliment. Hij kan het alleen niet zeggen. [NIEUW]
 
-## [h10x-bieten] Bieten voor Tante Aaltje – Veenkoloniën, het erf bij Siddeburen – trekker
+## [h10x-bieten] Bieten voor Tante Aaltje – Hogeland, hoeve Zeldenrust bij Warffum – trekker
 (regie: warme ochtend. Tante Aaltje staat bij de schuur met een theepot en twee stoelen. Op het veld liggen de bieten in rijen. Gameplay: drie rondes bietenoogst.)
 TANTE AALTJE: Bieten. Drie rondes, en ze liggen hier voor het weer omslaat. [NIEUW]
 TESSA: Het weer slaat nooit om. Het is zomer. [NIEUW]
@@ -284,7 +284,7 @@ TANTE AALTJE: Je pakt thee. Je zet hem neer. Je drinkt hem op. [NIEUW]
 TESSA: Dat is zijn rol? [NIEUW]
 TANTE AALTJE: Elke boerderij heeft er een. [NIEUW]
 
-## [h10x-bieten.2] Bieten voor Tante Aaltje: afrekening – Veenkoloniën, het erf bij Siddeburen – trekker
+## [h10x-bieten.2] Bieten voor Tante Aaltje: afrekening – Hogeland, hoeve Zeldenrust bij Warffum – trekker
 (regie: het erf, de bieten liggen in de kar. Tante Aaltje schenkt een tweede kop in.)
 TANTE AALTJE: Drie rondes. Geen bietje vergeten. [NIEUW]
 TESSA: Ik zag er een achterblijven. [NIEUW]
@@ -292,7 +292,7 @@ TANTE AALTJE: Die is voor de mus. Hij heeft ook honger. [NIEUW]
 TAMMO: De thee is op. [NIEUW]
 TANTE AALTJE: Dan heb je goed gewerkt. Dat noem ik boer. [NIEUW]
 
-## [h10x-balen] Balen op de wagen – Veenkoloniën, het erf bij Siddeburen – trekker
+## [h10x-balen] Balen op de wagen – Hogeland, hoeve Zeldenrust bij Warffum – trekker
 (regie: late ochtend. Op het erf liggen de strobalen in een rij langs het hek. De trekker staat klaar met een wagen. Tante Aaltje wijst naar de schuur. Gameplay: drie baalritten.)
 TANTE AALTJE: Die balen moeten naar de schuur. Drie ritten, droog, voor het regent. [NIEUW]
 TESSA: Het regent niet. [NIEUW]
@@ -301,7 +301,7 @@ TAMMO: Hoe zwaar zijn die balen? [NIEUW]
 TANTE AALTJE: Zwaarder dan je denkt. Lichter dan je vreest. [NIEUW]
 TESSA: Dat zeggen ze hier van alles. [NIEUW]
 
-## [h10x-balen.2] Balen op de wagen: afrekening – Veenkoloniën, het erf bij Siddeburen – trekker
+## [h10x-balen.2] Balen op de wagen: afrekening – Hogeland, hoeve Zeldenrust bij Warffum – trekker
 (regie: de schuur, de balen liggen in rijen. Tante Aaltje sluit de deur.)
 TANTE AALTJE: Droog. Alles. Het mag nu regenen. [NIEUW]
 TESSA: Er viel geen druppel. [NIEUW]
@@ -310,33 +310,33 @@ TAMMO: Ik heb stro in mijn schoenen. [NIEUW]
 TANTE AALTJE: Dat is de bedoeling. Dan weet je dat je er was. [NIEUW]
 
 ## [h10x-boerderij] Een dag op het erf – Veenkoloniën, het erf bij Siddeburen – boerderij
-(regie: middag. Tessa's moeder staat achter het keukenraam met een kop thee. Op het erf wacht het werk: koeien, kippen, een kar. Tante Aaltje staat met haar handen in haar zij. Gameplay: drie rondes boerenwerk.)
-TANTE AALTJE: Je moeder wil zien wat jij kunt op het erf. [NIEUW]
-TESSA: Ze kijkt al. [NIEUW]
-TANTE AALTJE: Ze kijkt altijd. Dat is haar werk. [NIEUW]
+(regie: middag, het erf van Tessa's ouders bij Siddeburen. Anneke, Tessa's moeder, staat in de keukendeur met een kop thee. Op het erf wacht het werk: koeien, kippen, een kar. Naamkaart: ANNEKE bij haar eerste regel. Gameplay: drie rondes boerenwerk.)
+ANNEKE: Ik wil zien wat hij kan op een erf. [NIEUW]
+TESSA: Je kijkt al. [NIEUW]
+ANNEKE: Ik kijk altijd. Dat is mijn werk. [NIEUW]
 TAMMO: Wat moeten we doen? [NIEUW]
-TANTE AALTJE: Drie rondes. Melken, voeren, de kippen. Niet door elkaar. [NIEUW]
+ANNEKE: Drie rondes. Melken, voeren, de kippen. Niet door elkaar. [NIEUW]
 TESSA: Ik heb het met de ogen dicht gedaan. Als kind. [NIEUW]
-TANTE AALTJE: Doe het nu met de ogen open. [NIEUW]
+ANNEKE: Doe het nu met de ogen open. [NIEUW]
 
 ## [h10x-boerderij.2] Een dag op het erf: afrekening – Veenkoloniën, het erf bij Siddeburen – boerderij
-(regie: het erf bij het keukenraam. Tessa's moeder heft haar kop thee een stukje op.)
-TANTE AALTJE: Je moeder knikte. Dat is meer dan bij je vader. [NIEUW]
-TESSA: Ze knikte naar Tammo. [NIEUW]
+(regie: het erf bij de keukendeur. Anneke heft haar kop thee een stukje op.)
+ANNEKE: Ik knikte. Dat krijgt je vader niet elke week. [NIEUW]
+TESSA: Je knikte naar Tammo. [NIEUW]
 TAMMO: Naar mij? [NIEUW]
-TANTE AALTJE: Naar de emmer die je droeg. Maar dat telt ook. [NIEUW]
+ANNEKE: Naar de emmer die je droeg. Maar dat telt ook. [NIEUW]
 TESSA: Het is een begin. [NIEUW]
 
-## [h10x-stand] De stand naast de Euroborg – Stad, de Euroborg – snackstand
-(regie: middag, hete zon. Naast de Euroborg staat een rij mensen voor een stand met een bord: Us Mem Snacks, bureaucratisch gestempeld. Sander staat achter de balie, Jelle ernaast met zijn zonnebril en klembord. Gameplay: drie rondes de rij in goede banen leiden.)
-SANDER: Een stand naast de Euroborg. Mijn eerste. [NIEUW]
+## [h10x-stand] De stand bij het stadion – Stad, het stadion – snackstand
+(regie: middag, hete zon. Bij het stadion staat een rij mensen voor een stand met een bord: Us Mem Snacks, bureaucratisch gestempeld. Sander staat achter de balie, Jelle ernaast met zijn zonnebril en klembord. Gameplay: drie rondes de rij in goede banen leiden.)
+SANDER: Jelle huurt mij per uur. Een stand bij het stadion. Mijn eerste. [NIEUW]
 JELLE: Er hangt een bord. Er is een stempel. Er is een vergunning. Er is een rij. [NIEUW]
 TESSA: Wat is het probleem? [NIEUW]
 JELLE: De rij is langer dan de vergunning. [NIEUW]
 TAMMO: Dan maken we de rij korter. [NIEUW]
 SANDER: Dat noem ik klantvriendelijk. [NIEUW]
 
-## [h10x-stand.2] De stand naast de Euroborg: afrekening – Stad, de Euroborg – snackstand
+## [h10x-stand.2] De stand bij het stadion: afrekening – Stad, het stadion – snackstand
 (regie: de stand, de rij is kleiner. Jelle zet een stempel op zijn klembord.)
 JELLE: Drie rondes. De rij is binnen de vergunning gebleven. [NIEUW]
 SANDER: Ik had verwacht dat het erger zou gaan. [NIEUW]

@@ -137,7 +137,7 @@ export const SPEAKERS = {
   // hoofdstuklijn 28-11 (H2 en H3)
   sander: 'Sander Poelman', hilda: 'Hoofdagent Wolthuis', hayo: 'Hayo Prins',
   // de stad als derde hoofdpersoon (gebied stad, #1383): visboer, fietsenmaker, borrelcommissie, conciërge, buurvrouw met het vergrootglas
-  koos: 'Koos Zijlema', hidde: 'Hidde Stelling', floris: 'Floris Veltman', boelens: 'Mevrouw Boelens', wiersma: 'Mevrouw Wiersma',
+  koos: 'Koos Zijlema', hidde: 'Hidde Stelling', floris: 'Floris Veltman', boelens: 'Mevrouw Venema', wiersma: 'Mevrouw Sikkema',
   // voetbal (28-11, #1374): de invalbeurt en de rangmomenten; de speler speelt Eppo via de NPC-sleutel 'trainer' (missionstory.js)
   albert: 'Albert Teuben', eppo: 'Eppo Rozema', hilbrand: 'Hilbrand', devries: 'Mevrouw De Vries-Jansen', jaap: 'Jaap Roorda',
 };
@@ -157,7 +157,7 @@ export const STEP_ALIAS = {
 
 const keep = (k, o) => ({ ...OUD_CHARACTERS[k], ...o });
 export const CHARACTERS = {
-  anita: keep('anita', { step: 'M00', bio: 'Snel, ad rem en de baas van het duo. Nederlandse, niet in Stad geboren, zomers in Ljouwert naast Mem. Tekent soms een wagen met een luik op een bierviltje en zegt dan dat het een tekening is. Regelt alles zelf. Ook de flat in Paddepoel, met Tammo als huisgenoot.' }),
+  anita: keep('anita', { step: 'M00', bio: 'Snel, ad rem en de baas van het duo. Boerendochter van een erf bij Siddeburen, voor haar studie naar Stad gekomen. Tekent soms een wagen met een luik op een bierviltje en zegt dan dat het een tekening is. Regelt alles zelf. Ook de flat in Paddepoel, met Tammo als huisgenoot.' }),
   tammo: keep('tammo', { step: 'M00', bio: 'Stadjer uit het Oosterpark, droog, met een rode Fjord Escapade die nauwelijks rijdt. Net afgestudeerd en al sinds de studie verliefd op zijn beste vriendin, en sinds de verhuisdag van 14 augustus haar huisgenoot in Paddepoel. Hij zegt het nooit.' }),
   rikus: keep('rikus', { step: 'M00' }),
   berend: keep('berend', { step: 'M01' }),
@@ -238,8 +238,6 @@ export const PARTS = {
       ['Tammo', 'Het is Grunn.'],
       ['Tessa', 'Spijt van de zomer?'],
       ['Tammo', 'Nee. Van de volgende ook niet. Alvast.'],
-      ['Tessa', 'De mevrouw uit Loppersum staat weer vooraan. Haar oma kende Oma Trijntje.'],
-      ['Tammo', 'Vaste klant. Uitverkocht voor vieren.'],
       ['Tessa', 'Berend heeft de foto laten inlijsten.'],
       ['Tammo', 'Op de achterkant staat: straks. Met een vinkje.'],
       ['Tessa', 'De duiven staan weer in de rij.'],
@@ -251,15 +249,14 @@ export const PARTS = {
       ['Tessa', 'Hij zegt niks.'],
       ['Tammo', 'Dat zegt hij heel hard.'],
       ['Rikus', 'Berend stuurde een brief: hij wil volgend jaar weer de bisschop zijn. Omdat hij zo goed kan verliezen.'],
-      ['Rikus', 'Jelle gaf bijna alles terug, helemaal vrijwillig. De standplaatsen en de molen hield hij. Hij zei dat hij het gezellig vond.'],
-      ['Rikus', 'Oldenhuis Bakt sluit alle eenenveertig snackbars. De eigenaar blijkt Jelle te zijn. Nu weet ik wie dat at: niemand.'],
-      ['Rikus', 'Jelle kocht vanochtend een pand aan de Hereweg. Hij noemt het een hobby.'],
+      ['Rikus', 'Jelle gaf alles terug, helemaal vrijwillig. Hij zei dat hij het gezellig vond.'],
+      ['Rikus', 'Vanochtend kocht hij een frituurpan. Eén. Hij noemt het een begin.'],
       ['Tessa', 'Hij koopt door.'],
       ['Tammo', 'Wij bakken door.'],
       ['Rikus', 'Mevrouw Hoving stapt na bijna vier weken volpension in Wildervank uit de trein.'],
       ['Rikus', 'De Krolbrug staat nu open. Niemand weet waarom. Dat is verdacht.'],
       ['Rikus', 'De politie sloot de zaak van de twee Stadjers in het zwart. Op de camerabeelden is vooral bewaker twee te zien, met een koekje.'],
-      ['Rikus', 'Sjabbe bracht een horloge terug naar de Vismarkt. Hij vroeg niets.'],
+      ['Rikus', 'Sander Poelman wacht nog op veertig eierballen. Hij noemt het een pre-order. Tessa noemt het: bovenaan de lijst.'],
       ['Rikus', 'De loketbediende van Loket B stond vooraan. Ze zei dat Tessa haar bij haar naam had gegroet. Dat doet niemand.'],
       ['Rikus', 'Een oude vrouw met een rollator kreeg de eerste eierbal. Tammo had op het perron op haar gewacht.'],
       ['Rikus', 'Het jongetje van het bankje stond er ook. Hij deelde zijn snack met een duif.'],
@@ -362,7 +359,7 @@ export const STEPS = [
   A('h3-kiezelweek', 'kop', 'De Kiezelweek, vijf jaar geleden', { type: 'reis', to: 'het Academiegebouw', at: [53.21912, 6.56318], r: 250, scene: 'h3-kiezelweek' }, { built: true, added: true, mootAfter: 'T1', scenes: ['h3-kiezelweek'], lead: ['A', 'Het Academiegebouw. Hier begon de Kiezelweek, vijf jaar geleden. Kom, ik laat zien hoe wij elkaar tegenkwamen.'] }),
   // gebied stad (#1383, 29-11): gewone dagen in de stad, elk met één nieuw bijfiguur dat vooraf of in de scène wordt voorgesteld; zonder beloning, met migratie (added: true)
   A('h3-borrel', 'kop', 'De borrelcommissie', { type: 'reis', to: 'het Ebbingekwartier', at: [53.22348,6.55808], r: 200, scene: 'h3-borrel' }, { built: true, added: true, scenes: ['h3-borrel'], lead: ['A', 'Sjoerd zegt dat een studentenhuis in het Ebbingekwartier een borrel wil, met eten. Ga mee.'] }),
-  A('h3-concierge', 'kop', 'Het prikbord van de Oosterpoort', { type: 'reis', to: 'de Oosterpoort', at: [53.21299,6.57626], r: 200, scene: 'h3-concierge' }, { built: true, added: true, scenes: ['h3-concierge'], lead: ['T', 'Ons affiche moet ergens hangen. Het prikbord van de Oosterpoort is het bekendste van de Stad. Mevrouw Boelens beslist daar.'] }),
+  A('h3-concierge', 'kop', 'Het prikbord van de Oosterpoort', { type: 'reis', to: 'de Oosterpoort', at: [53.21299,6.57626], r: 200, scene: 'h3-concierge' }, { built: true, added: true, scenes: ['h3-concierge'], lead: ['T', 'Ons affiche moet ergens hangen. Het prikbord van de Oosterpoort is het bekendste van de Stad. Mevrouw Venema beslist daar.'] }),
   A('h3-plantsoen', 'kop', 'Een deken in het Noorderplantsoen', { type: 'reis', to: 'het Noorderplantsoen', at: [53.2268,6.55858], r: 200, scene: 'h3-plantsoen' }, { built: true, added: true, scenes: ['h3-plantsoen'], lead: ['A', 'Het is zacht weer en er is nog friet. Het Noorderplantsoen, een deken, geen plannen.'] }),
   // 40-uurbrief (29-11): speelbare gewone dagen na het plantsoen en voor N8 (bijbaanrondes, een wedstrijd, eierballen, verkenning); u40_kennismaking_data.js
   ...u40Steps(A),
@@ -386,7 +383,7 @@ export const STEPS = [
   A('N6', 'romp', 'Een dag op het water', { type: 'reis', to: 'Noordpolderzijl', at: [53.4330, 6.5825], r: 300, scene: 'N6' }, { built: true, mootAfter: 'N7', mootBoth: ['T2', 'M10'], mootNot: OUD_VOOR, scenes: ['N6'], lead: ['T', 'Klaas, de schipper uit Zoutkamp, heeft twee hengels en een emmer. Noordpolderzijl. Praat tegen het water, zegt hij.'] }),
   A('N5', 'romp', 'De boerderij in Warffum', { type: 'reis', to: 'het erf bij Warffum', at: [53.39508, 6.54032], r: 250, scene: 'N5' }, { built: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['N5', 'N5.2'], lead: ['A', 'Ik wil je iets laten zien: het erf waar ik melken leerde, bij Warffum. Neem je hand mee, en geen angst.'] }),
   A('h4-aaltje', 'romp', 'Twee stoelen op het erf', { type: 'reis', to: 'de dijk bij hoeve Zeldenrust', at: [53.39587, 6.54158], r: 150, scene: 'h4-aaltje' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h4-aaltje'],
-    lead: ['A', 'Tante Aaltje zette thee op de dijk achter het erf van Zeldenrust, nu Hindrik weg is. Ze zei dat ze stoelen had neergezet. Even langs.'] }),
+    lead: ['A', 'Tante Aaltje zette thee op de dijk achter het erf van Zeldenrust, nu Hindrik op bed ligt. Ze zei dat ze stoelen had neergezet. Even langs.'] }),
   ...h4Steps(A, OUD_VOOR), // 40-uurbrief (29-11): markt, melk, soep en eieren rond Warffum (storyarc_u40_h4h11h12.js)
   ...DB.h4Eind, // Tessa melkt, de dijk, de dorpen en de koeienbel van Oom Hindrik
   A('h5-mand', 'romp', 'Een mand soep voor de deur', { type: 'home' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h5-mand'],
@@ -483,7 +480,7 @@ export const STEPS = [
   ...U40_H9,
   // --- H10 De stad reageert (28-11): Veendam, de dijk, de kermis, de flat, de Euroborg, de eerste bestelling
   A('J4', 'staart', 'Een dubbele date in Veendam', { type: 'reis', to: 'het terras aan het Oosterdiep', at: [53.10509, 6.87864], r: 300, scene: 'J4' }, { built: true, mootAfter: 'M18', scenes: ['J4'], lead: ['A', 'Femke en Rikus willen eten, met ons erbij. Een terras aan het Oosterdiep in Veendam. Zij noemt het een date, wij noemen het lunch.'] }),
-  A('N9', 'staart', 'Nacht op een dijk', { type: 'reis', to: 'de dijk bij de Dollard', at: [53.2600, 7.0600], r: 600, scene: 'N9' }, { built: true, mootAfter: 'J5', scenes: ['N9'], lead: ['T', 'Rikus belde: de politie zoekt twee Stadjers in het zwart. Hij leent ons zijn oude busje en kent een dijk waar niemand komt. Neem een deken mee.'] }),
+  A('N9', 'staart', 'Nacht op een dijk', { type: 'reis', to: 'de dijk bij de Dollard', at: [53.2600, 7.0600], r: 600, scene: 'N9' }, { built: true, mootAfter: 'J5', scenes: ['N9'], lead: ['T', 'Rikus belde: we moeten er eens uit. Hij leent ons zijn oude busje en kent een dijk waar niemand komt. Neem een deken mee.'] }),
   A('h10-lamp', 'staart', 'Een lamp ophangen', { type: 'reis', to: 'de flat in Paddepoel', at: FLAT_AT, r: 250, scene: 'h10-lamp' }, { built: true, added: true, scenes: ['h10-lamp'], lead: ['A', 'De flat is nog kaal. Ik heb een lamp gekocht. Kom naar huis, dan hangen we hem samen op.'] }),
   A('N12', 'romp', 'De lijst op de koelkast', { type: 'reis', to: 'de flat in Paddepoel', at: FLAT_AT, r: 250, scene: 'N12' }, { built: true, mootAfter: 'M13', lateMove: true, scenes: ['N12'], lead: ['T', 'Mijn schone sokken zijn op. De flat in Paddepoel, even langs, en dan weer verder.'] }),
   A('J6', 'staart', 'Beppe aan de deur', { type: 'home' }, { built: true, mootAfter: 'T4', scenes: ['J6'], lead: ['T', 'Beppe belde dat ze langskomt. Met soep. Het is nog maar dinsdag, maar ik ruim de flat vast op.'], homeScene: { id: 'J6', big: 'Beppe aan de deur', clock: 15.5 } }),
@@ -519,7 +516,7 @@ export const STEPS = [
     // Henk's call while they wait (M06.0) plays at home; the escape and the radio are stage scenes of the mission (missions.js)
     homeScene: { id: 'M06.0', big: 'Wachten tot middernacht…' },
     story: { intro: ['M06.1'], outro: null, replay: ['M06.4'] }, scenes: ['M06.0', 'M06.1', 'M06.2', 'M06.3', 'M06.4'],
-    lead: ['A', 'Vannacht om twaalf uur: de bal pakken. Tot die tijd wachten we thuis.'] }),
+    lead: ['A', 'Het plan is rond. Vannacht om twaalf uur: de bal pakken. Tot die tijd wachten we thuis.'] }),
   // the farewell (#1397; canon eigenaar 11-12): Beppe passes away in the night after M06; the funeral in Oudwoude is a cutscene only (oudwoude.js).
   // From here on her house is a memory (beppe_boog_rules.js STEP.death); h13-bankje and h15-jas play in that memory phase. The scene after the
   // credits (h16-oudwoude.2, Jelle's letter) keeps its place behind the epilogue (story.js queueNaCredits).
@@ -569,7 +566,7 @@ export const STEPS = [
     done: ['T', "Niemand heeft geklaagd. Edzo zou trots zijn, of hij zou zeggen dat het een beetje druilerig ging."] }),
   M('M18', 'zuid', 'Wie draaide de camera\'s uit?', 'wiebelwerk', { built: true, reward: 600,
     story: { intro: ['M18.1'], outro: ['M18.4'], replay: ['M18.5'] }, scenes: ['M18.1', 'M18.2', 'M18.6', 'M18.7', 'M18.8', 'M18.9', 'M18.3', 'M18.4', 'M18.5'],
-    lead: ['T', "Dan het bewijs. Grunn houdt ons voor de dieven; Wiebelwerk in de Stad beheert de museumcamera's. Het logboek van de dag vóór onze kraak moet laten zien dat Jelle de bal al had."] }),
+    lead: ['T', "Dan het bewijs. Grunn houdt ons voor de dieven; Wiebelwerk in de Stad beheert de museumcamera's. Het logboek moet laten zien dat Jelle de bal al had voor wij binnen waren."] }),
   A('h14y-melk', 'zuid', 'De melk blijft koud', { type: 'sideJob', job: 'melkrit', rounds: 2 }, { built: true, added: true,
     lead: ['T', "In de Veenkoloniën haalt Zuivel Noordpolder de melk op bij een paar boerderijen en de tank warmt onderweg op. Twee ritten, niet te langzaam en niet te wild."],
     done: ['A', "Ijskoud afgeleverd. Dit rijdt rustiger dan het Beleg, en het levert meer op dan karton."] }),
@@ -735,8 +732,8 @@ export const CLUES = [
   { step: 'M17', kind: 'clue', title: 'Middernacht', text: 'Edzo: een webbureau in Veendam werkt alles om middernacht bij. Ook de bruggen. Tammo: net als de museumcamera\'s.' },
   { step: 'M17', kind: 'clue', title: 'Open of dicht', text: 'Jelle belde vanuit zijn limo: zijn vastzittende schip is "een overtreding". Edzo: "Open of dicht. Nooit allebei. Vandaag dicht."' },
   { step: 'M17', kind: 'hart', title: 'Geen woord', text: 'Na Edzo keek Tammo naar Tessa, en Tessa naar het water. Niemand zei iets over de botsauto.' },
-  { step: 'M18', kind: 'clue', title: 'De dag vóór de kraak', text: 'In het logboek van Wiebelwerk: op de dag vóór onze kraak stond de update op elf minuten, aangevraagd door Us Mem Snacks. Zijdeur om 00:03, pas van bewaker twee, gasten D en D.' },
-  { step: 'M18', kind: 'clue', title: 'Een leeg museum', text: 'Mevrouw Hoving\'s pas werd een paar dagen vóór onze kraak geblokkeerd. Jelle had de bal al. Tessa printte het logboek.' },
+  { step: 'M18', kind: 'clue', title: 'Tien dagen vóór de kraak', text: 'In het logboek van Wiebelwerk: tien dagen vóór onze kraak stond de update op elf minuten, aangevraagd door Us Mem Snacks. Zijdeur om 00:03, pas van bewaker twee, gasten D en D.' },
+  { step: 'M18', kind: 'clue', title: 'Een leeg museum', text: 'Mevrouw Hoving\'s pas werd tien dagen vóór onze kraak geblokkeerd. Jelle had de bal al. Tessa printte het logboek.' },
   { step: 'M18', kind: 'clue', title: 'Twee Stadjers in het zwart', text: 'In Grunn zeggen ze dat twee Stadjers in het zwart het museum leegroofden: Tammo en Tessa. Het logboek is hun bewijs.' },
   { step: 'M18', kind: 'hart', title: 'Het logboek', text: 'Tessa wilde het logboek van Wiebelwerk zien. Tammo vroeg waarom. Zij vond het leuk dat hij het wilde weten.' },
   { step: 'M18', kind: 'hart', title: 'Een jas in augustus', text: 'Mem belde Tessa: dinsdag naar Bourtange, Jelle komt ook. Tammo hoorde alleen over de jas. Tessa vertelde de rest niet.' },
@@ -748,7 +745,7 @@ export const CLUES = [
   { step: 'M20', kind: 'hart', title: 'Jij zegt nooit iets', text: 'Tessa sprak al weken met Mem en zei het niet. Tammo vroeg het niet. "Jij zegt nooit iets!" zeiden ze allebei.' },
   { step: 'M21', kind: 'clue', title: 'De auto of de bal', text: 'Op de wagon moest Tessa kiezen. Ze koos de auto. De beleggers sprongen met de bal naar een limo. Op de bijrijdersstoel: "Tige tank foar de bal. – J."' },
   { step: 'M21', kind: 'hart', title: 'Elke keuze faalt', text: 'Tammo kon de vrienden niet bij elkaar houden. Zijn zinnen kwamen er niet goed uit. Beiden zijn alleen, en beiden gaan naar Tinus\' schuur.' },
-  { step: 'M22', kind: 'hart', title: 'Steeds verhuisd', text: 'Tessa woonde op een boerderij tot haar achtste en verhuisde daarna steeds, en elke zomer in Ljouwert naast Mem. "Ik ging niet weg. Ik ben gebleven."' },
+  { step: 'M22', kind: 'hart', title: 'Famke', text: 'Tessa komt van een erf bij Siddeburen. Mem kocht er eieren en nam haar elke zomer mee naar Ljouwert. Ze vertelde het nooit: het was van haar alleen. "Nu is het ook van jou. Ik ben gebleven."' },
   { step: 'M22', kind: 'clue', title: 'Het horloge van opa', text: 'Tammo verkocht het horloge van zijn opa, via Bert, voor het luik. Het liep vijf minuten voor.' },
   { step: 'M23', kind: 'clue', title: 'Jelles bruggenvergunningen', text: 'Jelle gaf elke brug op de route een evenementenvergunning om de colonne te splitsen. Edzo opende ze met zijn eigen sleutel. De colonne is een evenement zonder vergunning: Jelle stuurt een rekening.' },
   { step: 'M24', kind: 'clue', title: 'Jelles eigen vergunning', text: 'Jelle stuurde een rekening en een vergunning in drievoud: evenement "Foar Mem", Oude Boteringestraat, vanaf half drie, gesloten voor verkeer. De derde kopie is voor ons. Op een evenement staat een kraam, een limo niet.' },

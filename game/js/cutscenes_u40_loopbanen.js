@@ -218,18 +218,18 @@ S['h10x-balen.2'] = spec('J3', ['tante_aaltje'], [
     { on: 'Dan hebben we mazzel g', actor: 'tante_aaltje', anim: 'nod' },
     { on: 'Dat is de bedoeling. D', actor: 'tante_aaltje', anim: 'point' },
   ], 'Balen op de wagen: afrekening');
-S['h10x-boerderij'] = spec('J3', ['tante_aaltje'], [
-    { on: 'Je moeder wil zien wat', actor: 'tante_aaltje', anim: 'talk' },
-    { on: 'Ze kijkt altijd. Dat i', actor: 'tante_aaltje', anim: 'nod' },
-    { on: 'Drie rondes. Melken, v', actor: 'tante_aaltje', anim: 'point' },
-    { on: 'Doe het nu met de ogen', actor: 'tante_aaltje', anim: 'hips' },
+S['h10x-boerderij'] = spec('J3', ['anneke'], [
+    { on: 'Ik wil zien wat', actor: 'anneke', anim: 'talk' },
+    { on: 'Ik kijk altijd', actor: 'anneke', anim: 'nod' },
+    { on: 'Drie rondes. Melken, v', actor: 'anneke', anim: 'point' },
+    { on: 'Doe het nu met de ogen', actor: 'anneke', anim: 'hips' },
   ], 'Een dag op het erf');
-S['h10x-boerderij.2'] = spec('J3', ['tante_aaltje'], [
-    { on: 'Je moeder knikte. Dat ', actor: 'tante_aaltje', anim: 'talk' },
-    { on: 'Naar de emmer die je d', actor: 'tante_aaltje', anim: 'nod' },
+S['h10x-boerderij.2'] = spec('J3', ['anneke'], [
+    { on: 'Ik knikte. Dat', actor: 'anneke', anim: 'talk' },
+    { on: 'Naar de emmer die je d', actor: 'anneke', anim: 'nod' },
   ], 'Een dag op het erf: afrekening');
 S['h10x-stand'] = spec('h10-euroborg', ['sander', 'jelle'], [
-    { on: 'Een stand naast de Eur', actor: 'sander', anim: 'talk' },
+    { on: 'Jelle huurt mij', actor: 'sander', anim: 'talk' },
     { on: 'Er hangt een bord. Er ', actor: 'jelle', anim: 'nod' },
     { on: 'De rij is langer dan d', actor: 'jelle', anim: 'point' },
     { on: 'Dat noem ik klantvrien', actor: 'sander', anim: 'hips' },

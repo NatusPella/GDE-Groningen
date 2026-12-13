@@ -46,7 +46,7 @@ Nieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verha
 | h3x-krant#2 | Tessa | Wij bezorgen ze wel. | vlot, ad rem |
 | h3x-krant#3 | Meneer Veldkamp | Eén krant per brievenbus. Niet in de plantenbak. | rustig, weinig woorden |
 | h3x-krant#4 | Tammo | Nooit in de plantenbak. | droog, kort |
-| h3x-krant#5 | Meneer Veldkamp | Vorige keer wel. Mevrouw Wiersma meet het nog steeds na. | rustig, weinig woorden |
+| h3x-krant#5 | Meneer Veldkamp | Vorige keer wel. Mevrouw Sikkema meet het nog steeds na. | rustig, weinig woorden |
 | h3x-krant#6 | Tessa | Wij letten op. | vlot, ad rem |
 | h3x-krant#7 | Meneer Veldkamp | Mijn duiven letten ook op. Ze zeggen niks. | rustig, weinig woorden |
 
@@ -54,7 +54,7 @@ Nieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verha
 
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
-| h3x-verhuizing#1 | Sjoerd | Het is eind augustus. Heel Grunn verhuist. | sportief, enthousiast |
+| h3x-verhuizing#1 | Sjoerd | Het is Kiezelweek. Heel Stad verhuist. | sportief, enthousiast |
 | h3x-verhuizing#2 | Tessa | En wij hebben een bus. | vlot, ad rem |
 | h3x-verhuizing#3 | Sjoerd | Jullie hebben een gewone auto. Een bus staat bij de verhuizers. | sportief, enthousiast |
 | h3x-verhuizing#4 | Tammo | Wat gaat er in de bus? | droog, kort |
@@ -66,13 +66,13 @@ Nieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verha
 
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
-| h3x-balie#1 | Mevrouw Boelens | Tammo, Tessa. Het studieloket heeft een gat in de balie. | streng, formeel |
+| h3x-balie#1 | Mevrouw Venema | Tammo, Tessa. Het studieloket heeft een gat in de balie. | streng, formeel |
 | h3x-balie#2 | Tessa | Een gat? | vlot, ad rem |
-| h3x-balie#3 | Mevrouw Boelens | Mijn collega is ziek. Er staat een rij. Rekenen kunnen jullie toch? | streng, formeel |
+| h3x-balie#3 | Mevrouw Venema | Mijn collega is ziek. Er staat een rij. Rekenen kunnen jullie toch? | streng, formeel |
 | h3x-balie#4 | Tammo | Ik kan rekenen. | droog, kort |
-| h3x-balie#5 | Mevrouw Boelens | Dat zeggen ze allemaal. Bij een studiestaat telt elk cijfer. | streng, formeel |
+| h3x-balie#5 | Mevrouw Venema | Dat zeggen ze allemaal. Bij een studiestaat telt elk cijfer. | streng, formeel |
 | h3x-balie#6 | Tessa | Wat krijgen we ervoor? | vlot, ad rem |
-| h3x-balie#7 | Mevrouw Boelens | Een bedankje. Het affiche komt dan sneller aan de beurt. | streng, formeel |
+| h3x-balie#7 | Mevrouw Venema | Een bedankje. Het affiche komt dan sneller aan de beurt. | streng, formeel |
 
 ## h3x-kamerkoning De studentenflat Kamerkoning
 
@@ -90,12 +90,12 @@ Nieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verha
 
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
-| h3x-label#1 | Mevrouw Wiersma | Er stond een man aan mijn deur met een energielabel. | precies, droog |
+| h3x-label#1 | Mevrouw Sikkema | Er stond een man aan mijn deur met een energielabel. | precies, droog |
 | h3x-label#2 | Tessa | Heeft u het gekocht? | vlot, ad rem |
-| h3x-label#3 | Mevrouw Wiersma | Ik heb hem opgemeten. Zijn praatje klopte niet met zijn bord. | precies, droog |
+| h3x-label#3 | Mevrouw Sikkema | Ik heb hem opgemeten. Zijn praatje klopte niet met zijn bord. | precies, droog |
 | h3x-label#4 | Tammo | Wilt u dat wij hem ontmaskeren? | droog, kort |
-| h3x-label#5 | Mevrouw Wiersma | Ik wil dat iemand met een nette stem het gesprek voert. | precies, droog |
+| h3x-label#5 | Mevrouw Sikkema | Ik wil dat iemand met een nette stem het gesprek voert. | precies, droog |
 | h3x-label#6 | Tessa | Dat kan Tammo. | vlot, ad rem |
-| h3x-label#7 | Mevrouw Wiersma | Dat dacht ik al. Zijn stem is saai genoeg. | precies, droog |
+| h3x-label#7 | Mevrouw Sikkema | Dat dacht ik al. Zijn stem is saai genoeg. | precies, droog |
 
 Totaal: 56 regels, ca. 161 seconden spraak.

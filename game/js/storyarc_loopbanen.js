@@ -22,6 +22,8 @@ const STEIGER = { to: 'de rondvaartsteiger bij de Diepenring', at: [53.2126, 6.5
 const HAVEN = { to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300 };
 const SLUIS = { to: 'de sluis bij Zoutkamp', at: [53.33435, 6.29310], r: 300 }; // 29-11: 9 m naar het westen, de weg langs de sluis: het oude punt lag in het waterstuk van vaarnet_fixes (gat), de reis zette de groep in het water
 const ERF = { to: 'het erf bij Siddeburen', at: [53.24336, 6.86586], r: 200 };
+// canonbesluit 5 (13-12): Tante Aaltjes bieten en balen liggen op haar eigen erf, hoeve Zeldenrust (zelfde plek als h5d-melken); Siddeburen is het erf van Anneke
+const ZELDENRUST = { to: 'hoeve Zeldenrust bij Warffum', at: [53.3951, 6.5372], r: 250 };
 const EUROBORG = { to: 'de Euroborg', at: [53.20526, 6.58856], r: 300 };
 
 const G = (plek, id, extra) => ({ type: 'dienst', ...plek, scene: id, rang: id + '.2', ...extra });
@@ -68,14 +70,14 @@ export const LOOPBAAN_BLOKKEN = {
   ],
   // H10 De stad reageert: boer en horeca (de erven en de standplaatsen)
   'h10-bestelling': [
-    D('h10x-bieten', 'staart', 'Bieten voor Tante Aaltje', G(ERF, 'h10x-bieten', { job: 'bietenoogst', rounds: 3 }), {
+    D('h10x-bieten', 'staart', 'Bieten voor Tante Aaltje', G(ZELDENRUST, 'h10x-bieten', { job: 'bietenoogst', rounds: 3 }), {
       lead: ['A', 'Tante Aaltje heeft bieten die van het land moeten voor het weer omslaat. Drie rondes. Ze zet thee klaar.'] }),
-    D('h10x-balen', 'staart', 'Balen op de wagen', G(ERF, 'h10x-balen', { job: 'balenrit', rounds: 3 }), {
-      lead: ['T', 'Er liggen balen op het erf bij Siddeburen die naar de schuur moeten. Drie ritten met de trekker.'] }),
+    D('h10x-balen', 'staart', 'Balen op de wagen', G(ZELDENRUST, 'h10x-balen', { job: 'balenrit', rounds: 3 }), {
+      lead: ['T', 'Er liggen balen op het erf van Zeldenrust die naar de schuur moeten. Drie ritten met de trekker.'] }),
     D('h10x-boerderij', 'staart', 'Een dag op het erf', G(ERF, 'h10x-boerderij', { job: 'boerderij', rounds: 3 }), {
-      lead: ['A', 'Mijn moeder wil zien wat jij kunt op het erf. Drie rondes boerenwerk, en zij kijkt vanuit het keukenraam.'] }),
-    D('h10x-stand', 'staart', 'De stand naast de Euroborg', G(EUROBORG, 'h10x-stand', { job: 'snackoverlast', rounds: 3 }), {
-      lead: ['T', 'Sander wil een stand naast de Euroborg en Jelle heeft een bord gehangen. Drie rondes de rij in goede banen leiden.'] }),
+      lead: ['A', 'Mijn moeder wil zien wat jij kunt op het erf bij Siddeburen. Drie rondes boerenwerk, en zij kijkt vanuit de keukendeur.'] }),
+    D('h10x-stand', 'staart', 'De stand bij het stadion', G(EUROBORG, 'h10x-stand', { job: 'snackwagen', rounds: 3, draai: { job: 'snackwagen', klant: 'Sander', praatjes: ['Sander meet de rij met een duimstok.', 'Sander: dit noem ik doorstroming.', 'Sander schrijft iets op. Het lijkt een cijfer.'] } }), {
+      lead: ['T', 'Jelle huurt Sander in voor een stand bij het stadion en heeft er een bord gehangen. Bak drie klanten goudbruin achter het luik.'] }),
     D('h10x-feest', 'staart', 'Het stadsfeest', G(EUROBORG, 'h10x-feest', { job: 'studentenfeest', rounds: 3 }), {
       lead: ['A', 'Het stadsfeest begint en de studenten zoeken schenkers. Drie rondes. Sander noemt het netwerken.'] }),
   ],
@@ -101,9 +103,9 @@ export const LOOPBAAN_DOEL = {
   'h8x-veer': 'Vaar drie keer met de veerdienst',
   'h8x-wad': 'Vaar twee keer naar de Waddenzee',
   'h8x-binnenvaart': 'Vaar drie vrachten door de sluis',
-  'h10x-bieten': 'Doe drie rondes bieten bij Siddeburen',
+  'h10x-bieten': 'Doe drie rondes bieten op Zeldenrust',
   'h10x-balen': 'Rijd drie ritten balen naar de schuur',
   'h10x-boerderij': 'Doe drie rondes boerenwerk op het erf',
-  'h10x-stand': 'Doe drie rondes bij de stand bij de Euroborg',
+  'h10x-stand': 'Doe drie rondes bij de stand bij het stadion',
   'h10x-feest': 'Doe drie rondes schenken op het stadsfeest',
 };

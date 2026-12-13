@@ -15,7 +15,7 @@
 > | M16 | weten waar Jelle heen gaat | drie tenten, een dronken menigte | de kus; daarna het antwoord: maandag Veendam |
 
 ## [R3.0] Nachtstreek, vrijdagochtend – Stad – radio
-RIKUS (radio): Vrijdag 21 augustus. Een beller meldt dat hij vanmiddag opstijgt. Ik kijk alvast omhoog. [NIEUW]
+RIKUS (radio): Een beller meldt dat hij vanmiddag opstijgt. Ik kijk alvast omhoog. [NIEUW]
 JELLE (radio): Jelle Terpstra. Vanmiddag vlieg ik in mijn ballon over de Dollard, met mijn koopboek. Alles wat ik koop, staat erin. [NIEUW]
 RIKUS (radio): Het luchtruim is van niemand, meneer Terpstra. [NIEUW]
 JELLE (radio): Was. Mijn juristen hebben het contract nagelezen. [NIEUW]
@@ -264,7 +264,7 @@ TESSA: Dat was niet de bedoeling. [NIEUW]
 JELLE: Dat staat nergens in het contract. Mijn juristen hebben het gecontroleerd. [NIEUW]
 (regie: Jelle stapt in de limo. De gouden koffer laat hij geen seconde los.)
 TAMMO: Hij laat die koffer niet los. [NIEUW]
-TESSA: Nee. Waar hij heen gaat, gaat de bal heen. Durk en Douwe weten waar. Ze zitten bij Geert. [NIEUW]
+TESSA: Nee. Waar hij heen gaat, gaat die koffer heen. Durk en Douwe weten waar. Ze zitten bij Geert. [NIEUW]
 
 ## [M15.6] Laag over het graan: de zanger – Oldambt, Winschoten, de kermis – te voet
 (regie: bij de proeverijtent zingt een jonge man in een glimmend jasje met een gitaar voor een groepje mensen. Naamkaart: DAAN. Een duif landt op Tammo's schouder.)
@@ -341,12 +341,12 @@ TESSA: Niks. Lolly? [NIEUW]
 (regie: achter de botsauto's, op een bankje. Durk zit, Douwe staat naast hem. Tessa en Tammo staan een meter te ver uit elkaar. De muziek is ver weg. De camera blijft op Durk: dit is het moment waarop de akte omslaat.)
 TESSA: Niemand won, want iedereen werd eruit gezet. [NIEUW]
 DURK: Gelijkspel telt ook. Vraag maar, famke. [NIEUW]
-TESSA: Waar gaat Jelle maandag heen? [NIEUW]
-DURK: Baas rijdt maandag naar Veendam, voor de mosterd. [NIEUW]
+TESSA: Waar gaat Jelle hierna heen? [NIEUW]
+DURK: Baas rijdt naar Veendam, voor de mosterd. [NIEUW]
 DOUWE: Durk. Dat was geheim. …Hè. [BEHOUDEN]
 TAMMO: Heeft hij de bal bij zich? [NIEUW]
 DURK: Gaat mee, in de koffer. Onder het kussen van de limo. Baas slaapt erop. [NIEUW]
-TESSA: Maandag. Veendam. [NIEUW]
+TESSA: Veendam. Mosterd. [NIEUW]
 TAMMO: Over twee dagen. [NIEUW]
 (regie: ze kijken elkaar aan en kijken meteen weer weg.)
 TESSA: Goed. Maandag dan. [NIEUW]
@@ -374,7 +374,7 @@ APP TESSA→MEM (stil): Ik zeg het hem niet. Maar het voelt niet fijn, Mem. – 
 APP MEM→TESSA (stil): Dat weet ik, famke. Jij bent aardiger dan mijn kleinzoon verdient. – M. [NIEUW]
 
 ## [R3.3] Overgang naar akte 4: Nachtstreek – studio – radio
-RIKUS (radio): Zondag. Het is stil in Winschoten. Dat is ook een kermis. [NIEUW]
+RIKUS (radio): Het is stil in Winschoten. Dat is ook een kermis. [NIEUW]
 RIKUS (radio): Storingsbericht: achttien bruggen in storing. Niemand merkt verschil. [BEHOUDEN]
 
 ## [B3] Autogesprekken akte 3 (pool; haven, dijk, graan; Moffel-en-Piertje) – Eemsdelta, Oldambt – auto, trein, heli
@@ -455,7 +455,7 @@ GERLOF: Oost, een beetje koppig. Boven honderd meter wordt hij milder. [NIEUW]
 GERLOF: Wie de brander neemt, bepaalt de hoogte. Wie meekijkt, bepaalt of het mooi is. [NIEUW]
 TESSA: Ik brand. Tammo kijkt. [NIEUW]
 TAMMO: Ik kijk heel goed. [NIEUW]
-GERLOF: Landen doe je zacht. De grond heeft ook een mening. [NIEUW]
+GERLOF: Landen doe je zacht. De grond geeft niet mee. [NIEUW]
 
 ## [L2] Boven de Dollard – Oldambt, de Dollarddijk bij Termunten – ballon
 (regie: zondagochtend, later. Op de dijk aan de Dollard staat een ballonmand klaar. In de verte, boven het water, hangt een gele ballon met op de zijkant US MEM SNACKS. Een kleine figuur zwaait vanuit de mand met een hoed: Jelle. Gameplay: de tweede lanceerplek. Stap in met E en stijg op; Jelle is een visueel moment, geen ontmoeting. Beneden in het weiland staat een schaap, midden op de plek waar jullie moeten landen.)

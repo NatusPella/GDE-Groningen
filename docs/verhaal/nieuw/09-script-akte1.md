@@ -138,11 +138,11 @@ TESSA: Dat zoeken we later uit. Eerst pinnen en inschrijven. [NIEUW]
 BEREND: Weer nul krassen. Ik begin het je bijna te gunnen. [BEHOUDEN]
 
 ## [O1] Het kaartje – Stad, Paddepoel – flat
-(regie: avond, de flat in Paddepoel. Op de koelkast hangt een kaartje van de eerste Kiezelweek, vijf jaar geleden. Tessa tekent op een bonnetje de luiken van de wagen. Tammo staat met twee koppen thee in de deur en kijkt even naar het kaartje, en dan naar haar.)
-TESSA: Het luik moet aan de zijkant, dan staat niemand in de weg. [NIEUW]
+(regie: avond, de flat in Paddepoel. Op de koelkast hangt een kaartje van de eerste Kiezelweek, vijf jaar geleden. Tessa tekent op een bonnetje een wagen met een luik. Tammo staat met twee koppen thee in de deur en kijkt even naar het kaartje, en dan naar haar.)
+TESSA: Als het een wagen was, zat het luik aan de zijkant. Dan staat niemand in de weg. [NIEUW]
 TAMMO: Welke mensen? [NIEUW]
-TESSA: De mensen die gaan komen, Tammo. [NIEUW]
-TAMMO: Dan zet ik hem zo neer dat het past. [NIEUW]
+TESSA: Niemand. Het is een tekening. [NIEUW]
+TAMMO: Dan teken je er mensen bij. [NIEUW]
 (regie: op de koelkast hangt ook een nieuwe lijst met twee kolommen: TAMMO VINDT en TESSA VINDT. Links: eerst eten, dan plannen. Rechts: eerst plannen, dan eten.)
 TESSA: Ik heb ook een lijst gemaakt. Op de koelkast: wat jij vindt, wat ik vind. [NIEUW]
 TAMMO: En waar staat "thee"? [NIEUW]
@@ -422,7 +422,7 @@ TESSA: Dan bewaren we het geld. Nu de Grote Markt: daar hoor je wat de stad doet
 LOKETBEDIENDE: Weer bij ons? Loket B is nog steeds Loket C. [NIEUW]
 
 ## [R1.1] Nachtstreek, zaterdagavond – Stad – radio
-RIKUS (radio): Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt. Ik zeg niks. [NIEUW]
+RIKUS (radio): Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt. [NIEUW]
 JELLE (radio): Jelle Terpstra, Us Mem Snacks. Mijn methode heet plakjes, als salami: elke dag één, tot alles van mij is. [NIEUW]
 RIKUS (radio): Dat is een duidelijk plan. Ik draai een plaat. [NIEUW]
 
@@ -448,6 +448,7 @@ TAMMO: Moi, Bert. Veldkamp stuurde ons. [NIEUW]
 BERT: Hij belt me elke avond over die ene duif. Jouw duif. [NIEUW]
 TESSA: Ze zitten allemaal op hem. [NIEUW]
 BERT: Bij Tammo doen ze dat. Bij mij nooit. Zeventig jaar heb ik er voor betaald. [NIEUW]
+BERT: Je loopt als je opa. Die voerde ze veertig jaar. Een duif vergeet dat niet. [NIEUW]
 (regie: Bert reikt Tessa zaad en wijst met zijn kijker over de daken. Van hier zie je de hele Stad: de toren, de haven, het museum.)
 BERT: Van hier zie ik alles. Elke nacht staat er een zwarte trekker achter het museum. Met een limousine erachter. [NIEUW]
 TAMMO: Wie zet een trekker bij een museum? [NIEUW]
@@ -465,7 +466,7 @@ KOOS: Een antwoord kost meer. [NIEUW]
 (regie: hij tilt zijn weegschaal op. Eronder ligt een brief van de Commissie Standplaatsen Noord, met een stempel.)
 KOOS: Mijn kraam staat er ook in. Elke brief heeft dezelfde stempel. [NIEUW]
 TAMMO: Eén stempel, één man. [NIEUW]
-KOOS: Ik zeg niks. Dat is acht euro, met de haring. [NIEUW]
+KOOS: Dat is acht euro, met de haring. [NIEUW]
 TESSA: Dat is duur voor niks. [NIEUW]
 KOOS: Niks is mijn beste product. [NIEUW]
 
@@ -495,7 +496,7 @@ TAMMO: Dan zijn wij een tweetal? [NIEUW]
 TESSA: Alleen vandaag. [NIEUW]
 (regie: ze tekenen de lijst met dezelfde pen, om beurten. Hij schrijft zijn naam klein, zodat de hare erbij past.)
 TESSA: Je schrijft klein. [NIEUW]
-TAMMO: Dan past jij erbij. [NIEUW]
+TAMMO: Dan pas jij erbij. [NIEUW]
 (regie: onderaan de trap staat een kleine, oude vrouw met een blikken trommel. Ze zwaait naar Tessa.)
 TESSA: Mijn oma. Ze brengt altijd eierballen mee. [NIEUW]
 TAMMO: Oma van de straat? [NIEUW]
@@ -513,18 +514,18 @@ FLORIS: Floris Veltman, voorzitter van de borrelcommissie van dispuut Vrolijk Ve
 TAMMO: Een agenda? Voor een borrel? [NIEUW]
 FLORIS: Elke borrel heeft notulen. Punt vier van de vorige: het bier was lauw. Actiepunt: koeler. [NIEUW]
 TESSA: En wat willen jullie eten? [NIEUW]
-FLORIS: Tweehonderd eierballen, op de dag van de Snackprijs. Als jullie dan een wagen hebben. [NIEUW]
+FLORIS: Tweehonderd eierballen, op de dag van de Snackprijs. Als jullie dan een kraam hebben. [NIEUW]
 TESSA: Die hebben we. [NIEUW]
 TAMMO: Die hebben we. [NIEUW]
 (regie: ze kijken elkaar aan. Floris slaat met het hamertje.)
-FLORIS: Besloten. Punt zes: de wagen. De notulist schrijft het op. [NIEUW]
-TAMMO: Wij hebben geen wagen. [NIEUW]
+FLORIS: Besloten. Punt zes: de kraam. De notulist schrijft het op. [NIEUW]
+TAMMO: Wij hebben geen kraam. [NIEUW]
 TESSA: Nog niet. [NIEUW]
 
 ## [h3-concierge] Het prikbord van de Oosterpoort – Stad, de Oosterpoort – te voet
 (regie: Naamkaart: MEVROUW BOELENS bij haar eerste regel.)
-(regie: avond. Voor de Oosterpoort hangt een groot prikbord vol affiches. Mevrouw Boelens, klein en strak in een donker gilet, staat ervoor met een sleutelbos en een stempel. Ze kijkt over de rand van haar bril.)
-TAMMO: Mevrouw Boelens. Die beslist hier. [NIEUW]
+(regie: avond. Voor de Oosterpoort hangt een groot prikbord vol affiches. Mevrouw Venema, klein en strak in een donker gilet, staat ervoor met een sleutelbos en een stempel. Ze kijkt over de rand van haar bril.)
+TAMMO: Mevrouw Venema. Die beslist hier. [NIEUW]
 BOELENS: Ik bepaal niks. Ik houd de orde. Wat is dit? [NIEUW]
 TESSA: Een affiche. Voor een eierbal. [NIEUW]
 BOELENS: Zonder stempel hangt het niet. Dat is geen regel. Dat is orde. [NIEUW]
@@ -534,7 +535,7 @@ BOELENS: Sinds vanochtend. Met stempel. Ik respecteer een stempel. [NIEUW]
 TESSA: En die van ons? [NIEUW]
 BOELENS: Heeft er nu ook een. Ik ben onpartijdig. Ik hang jullie links, want links wordt gelezen. [NIEUW]
 (regie: ze prikt het affiche recht op met vier punaises, op ooghoogte, bij de ingang.)
-TESSA: Dank u wel, mevrouw Boelens. [NIEUW]
+TESSA: Dank u wel, mevrouw Venema. [NIEUW]
 BOELENS: Niet voor mij. Voor de orde. En blijf van het gras af. [NIEUW]
 
 ## [h3-plantsoen] Een deken in het Noorderplantsoen – Stad, Noorderplantsoen – te voet
@@ -546,7 +547,7 @@ TESSA: Je mag meer zeggen. [NIEUW]
 TAMMO: Mooi park. [NIEUW]
 (regie: Tessa lacht en schuift een stukje dichterbij.)
 TESSA: Wie is die vrouw met dat vergrootglas? [NIEUW]
-TAMMO: Mevrouw Wiersma. Tiende verdieping. Ziet alles. [NIEUW]
+TAMMO: Mevrouw Sikkema. Tiende verdieping. Ziet alles. [NIEUW]
 WIERSMA: Eenentwintig. [NIEUW]
 TAMMO: Pardon? [NIEUW]
 WIERSMA: Zoveel centimeter zaten jullie gisteren uit elkaar. Nu zeventien. Ik meet. [NIEUW]
@@ -610,8 +611,8 @@ TAMMO: Dat weet niemand. Behalve Friezen. [BEHOUDEN]
 TESSA: Bewaker twee is omgekocht. [NIEUW]
 TAMMO: En de camera's? [NIEUW]
 TESSA: Daar hebben we een moment voor nodig. [NIEUW]
-TAMMO: Sjoerd, van de Kiezelweek, die fietsrace. Zijn neef werkt 's nachts in het museum. Hij praat alleen met winnaars. [NIEUW]
-TESSA: Dan winnen wij die fietsrace. [NIEUW]
+TAMMO: Sjoerd zei het na de fietsrace. Om twaalf uur gaan de camera's drie minuten uit. [NIEUW]
+TESSA: Dan hebben wij drie minuten. [NIEUW]
 
 ## [M04.4] Kieken van boven: herhaling – Stad, Stationsplein – te voet
 BERT: Zo. De duivenkoning is weer aan het werk. [BEHOUDEN]
@@ -631,7 +632,7 @@ SJOERD: Podium eerst. [NIEUW]
 SJOERD: Altijd tegenwind. Beide kanten op. Dat staat in het reglement. [BEHOUDEN]
 SJOERD: Op de kruispunten is alles tegelijk groen. Niemand heeft voorrang. Maak oogcontact. [BEHOUDEN]
 TESSA: Tammo heeft hier nog gestudeerd. Vijf jaar. [NIEUW]
-TAMMO: Zes. Het laatste jaar was ik ziek. [NIEUW]
+TAMMO: Het laatste jaar was ik ziek. [NIEUW]
 TESSA: Van het studeren? [BEHOUDEN]
 TAMMO: Van de mensa. [BEHOUDEN]
 SJOERD: Regels zijn regels. Behalve de mijne. [NIEUW]
@@ -654,7 +655,7 @@ SJOERD: Precies. Proost. [BEHOUDEN]
 TESSA: Drie minuten. [BEHOUDEN]
 TAMMO: Ik heb in drie minuten nog nooit iets goeds gedaan. [BEHOUDEN]
 TESSA: Dan wordt het tijd. [BEHOUDEN]
-TESSA: Dus vannacht, om twaalf uur. Drie minuten om de bal te pakken. [NIEUW]
+TESSA: Drie minuten zonder camera's. Dat weet Jelle vast ook. [NIEUW]
 TAMMO: Eerst wachten. [NIEUW]
 
 ## [M05.4] Wind tegen, beide kanten op: herhaling – Stad, café – te voet
@@ -700,7 +701,7 @@ TAMMO: We hebben nog nooit een kraak gedaan. [BEHOUDEN]
 TESSA: Daarom weet ik het niet zeker. [BEHOUDEN]
 HENK (telefoon): Henk. Garage Knalpot. Ik bel even of die bak van jullie nog rijdt. Er zit nou een zender in. Voor als hij ooit gejat wordt. [BEHOUDEN]
 HENK (telefoon): En ik vraag niet waarom jullie nog op zijn. [BEHOUDEN]
-TAMMO: Een begrafenis. [BEHOUDEN]
+TAMMO: Een verjaardag. [NIEUW]
 HENK (telefoon): Om twaalf uur 's nachts. [BEHOUDEN]
 TESSA: Een hele late. [BEHOUDEN]
 HENK (telefoon): Neem er een koekje bij. Eén. Het is geen Ontzet. [BEHOUDEN]
@@ -747,8 +748,8 @@ RIKUS (radio): We hebben een beller. Uit… Ljouwert? [BEHOUDEN]
 (regie: naamkaart voor Jelle in beeld.)
 JELLE (radio): Moai, Rikus. Jelle Terpstra, van Us Mem Snacks. Ik wil een groet doen aan twee mensen in een museum. [BEHOUDEN]
 RIKUS (radio): Jelle. Je bent live. [BEHOUDEN]
-JELLE (radio): Daarom bel ik. De Gouden Eierbal is bij mij, dus ik word de bewaarder en zit de jury voor. Mijn juristen noemen het een overname. [NIEUW]
-JELLE (radio): En geen vet, geen Grinzer aan de start. Oant sjen op it Ontset! [BEHOUDEN]
+JELLE (radio): Daarom bel ik. Een museum zonder bal zoekt een nieuwe bewaarder. Ik stel mij beschikbaar. Mijn juristen noemen het een overname. [NIEUW]
+JELLE (radio): Oant sjen op it Ontset! [NIEUW]
 TESSA: J. Van Jelle. Natuurlijk. [BEHOUDEN]
 TAMMO: Beleefd. [BEHOUDEN]
 TAMMO: Hij heeft hem gestolen om hem eerlijk te winnen. [BEHOUDEN]
@@ -828,12 +829,10 @@ TESSA: Wat zei je? [NIEUW]
 TAMMO: Het is half drie. [NIEUW]
 TESSA: Dat weet de olie ook. Proef. Kijk niet naar de kleur. [NIEUW]
 TAMMO: Te bleek. Te zout. …Goed. [NIEUW]
-TESSA: Dit wil ik. Elke nacht, voor mensen die nog wakker zijn. [NIEUW]
+TESSA: Dit vind ik fijn. 's Nachts, voor wie nog wakker is. [NIEUW]
 TAMMO: In een pannetje? [NIEUW]
-TESSA: In een auto met een luik. Een thuis met wielen. [NIEUW]
-TAMMO: Dan rijd ik. Jij bakt. [NIEUW]
-TESSA: En waar naartoe? [NIEUW]
-TAMMO: Naar waar ze wakker zijn. [NIEUW]
+TESSA: Het is een pannetje, Tammo. Geen plan. [NIEUW]
+TAMMO: Dan proef ik. Jij bakt. [NIEUW]
 (regie: op de plank boven het fornuis staat een lege pot mosterd met een etiket in handschrift.)
 TAMMO: Die pot is leeg. [NIEUW]
 TESSA: Van Oma. Er zat mosterd in voor haar eierballen. Ik gooi hem niet weg. [NIEUW]

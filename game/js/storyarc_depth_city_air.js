@@ -32,7 +32,7 @@ export const DIEPTE_BLOKKEN = {
   // H10 De stad reageert: de wijkagent, de lijst op de koelkast en de Euroborg-avond
   N9: [
     S('d10x-tjeerd', 'staart', 'De wijkagent met de thermosfles', reis(PADDEPOEL, 'd10x-tjeerd'), {
-      lead: ['T', 'Rikus zegt dat de wijkagent van Paddepoel naar twee Stadjers in het zwart zoekt. Hij staat met zijn dienstauto bij onze flat. Rustig blijven.'] }),
+      lead: ['T', 'De wijkagent van Paddepoel staat met zijn dienstauto bij onze flat. Hij zoekt een oud busje dat op een dijk stond. Rustig blijven.'] }),
     S('d10x-wijkronde', 'staart', 'Een ronde met de wijkagent', dienst(PADDEPOEL, 'd10x-wijkronde', { job: 'boa', rounds: 3 }), {
       lead: ['A', 'Wijkagent Bolhuis wil dat wij een ochtend meelopen als BOA voor een dag: drie rondes in de wijk, boetes uitschrijven waar het moet en een praatje waar het kan.'] }),
   ],
@@ -54,8 +54,8 @@ export const DIEPTE_BLOKKEN = {
       lead: ['A', 'Alle vijf de dingen zijn binnen. Oma Trijntje wil ons spreken, aan de kade. Ze zegt dat ze iets moet uitleggen over wie het recept straks houdt.'] }),
   ],
   'h11y-serveren': [
-    S('d11x-bak', 'romp', 'De proefbak voor de buurt', dienstStil(NOORDERHAVEN, { job: 'snackoverlast', rounds: 3 }), { mootAfter: 'M11', scenes: [],
-      lead: ['T', 'Oma wil dat de hele straat proeft. Drie rondes bakken en uitserveren aan de Noorderhaven, met een rij die niet wil wachten.'] }),
+    S('d11x-bak', 'romp', 'De proefbak voor de buurt', dienstStil(NOORDERHAVEN, { job: 'snackwagen', rounds: 3, draai: { job: 'snackwagen', klant: 'Een buurman', praatjes: ['Mag er een tikje meer mayonaise bij?', 'Mijn kleinzoon wil er twee. Hij is acht.', 'Dit proef ik straks nog een week.'] } }), { mootAfter: 'M11', scenes: [],
+      lead: ['T', 'Oma wil dat de hele straat proeft. Drie klanten bakken en uitserveren, met een rij die niet wil wachten.'] }),
   ],
   // H16 Het Ontzet: de route vrij, de gasten naar de stad en de koeienbel
   'd15x-proefdag': [

@@ -37,8 +37,8 @@ S['h11-inschrijving'] = {
   open: [{ actor: 'jelle', carry: 'stempel' }, { actor: 'loketbediende', face: 'actor:tessa' }, { actor: 'jelle', gaze: 'actor:tammo' }, { actor: 'wachter1', gaze: 'actor:tessa' }],
   beats: [
     { on: 'Inschrijving voor de', actor: 'loketbediende', anim: 'talk' },
-    { on: 'Een wagen hebben we nog niet', actor: 'tessa', anim: 'shrug' },
-    { on: 'Zonder wagen vervalt', actor: 'loketbediende', anim: 'point' },
+    { on: 'Een kraam hebben', actor: 'tessa', anim: 'shrug' },
+    { on: 'Zonder kraam vervalt', actor: 'loketbediende', anim: 'point' },
     { on: 'Klein gedrukt', actor: 'tammo', anim: 'nod' },
     { on: 'De voorzitter van de Commissie', actor: 'jelle', face: 'actor:tessa' },
     { on: 'De voorzitter van de Commissie', dt: 0.2, actor: 'jelle', anim: 'talk' },
@@ -52,13 +52,13 @@ S['h11-inschrijving'] = {
     { on: 'Bezwaar tegen uw inschrijving', dt: 0.3, actor: 'jelle', drop: 'stempel' },
     { on: 'Gefeliciteerd', actor: 'loketbediende', anim: 'nod' },
     { on: 'Wij zijn ingeschreven', actor: 'tessa', anim: 'cheer' },
-    { on: 'We hebben een auto', actor: 'tammo', anim: 'shrug' },
-    { on: 'Zonder luik', actor: 'tessa', anim: 'hips' },
+    { on: 'We hebben een pannetje', actor: 'tammo', anim: 'shrug' },
+    { on: 'We hebben een pannetje', actor: 'tessa', anim: 'hips' },
   ],
   shots: [
     CLOSE('Ingeschreven', 'jelle', { dist: 1.35 }),
     // de laatste regel is kort: haar shot begint iets eerder, zodat het slotbeeld pas na 1,2 s volgt (CS-C14)
-    { on: 'Zonder luik', dt: -0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: -0.55, fov: 34 },
+    { on: 'We hebben een pannetje', dt: -0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: -0.55, fov: 34 },
   ],
   wide: { from: [-3.6, 3.0, 3.0], to: [-1.8, 2.4, 2.5], look: 'mid:loketbediende,jelle@1.3', fov: 52, until: 1 },
 };

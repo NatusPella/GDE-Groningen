@@ -162,7 +162,8 @@ ok(/Gerda Terpstra/.test(textOf('M26.13')) && scene('F4').lines.some((l) => l.sp
 ok(!slot.some((id) => /\b(slaan|slaat|sloeg|bloed)\b/i.test(textOf(id))), 'satire zonder leed: geen geweld in het slot');
 ok(/Het recept van 1953/.test(textOf('F3')) && /Hier tekenen\. Allebei\. Dan is het van jullie\./.test(textOf('F3')) && /De wagen is van jullie/.test(textOf('F3')), 'F3: Oma Trijntje geeft het recept officieel door, de wagen is van Tammo en Tessa (canon 11-12)');
 ok(textOf('F6').includes('Alles blijft open') && /Hereweg/.test(textOf('F6')), 'F6: niets stopt, de overgang naar het eindspel');
-ok(/eenenveertig/i.test(textOf('E2')) && /Eenenveertig tegen één/.test(textOf('F6')), 'de 41 snackbars kloppen tussen F6 en E2');
+// canonbesluit 8 (13-12): Jelle is een eerlijke concurrent en sluit niets; de 41 van F6 staan niet meer als gesloten in E2
+ok(!/eenenveertig/i.test(textOf('E2')) && /Eenenveertig tegen één/.test(textOf('F6')), 'de 41 snackbars van F6 worden in E2 niet gesloten');
 
 // --- de aftitelkaart: elke terugblikgrap staat echt in het script ------------------------------------------------------------------
 const story = read('game/js/story.js');

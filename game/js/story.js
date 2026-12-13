@@ -106,6 +106,7 @@ import { recapLinesFor, earlyAnchorFor } from './storyrecap.js';
 import { DOSSIERS } from './characterdossiers.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn, scaleIncome } from './difficulty.js';
+import { souvenirVoor, souvenirVlag } from './souvenirs.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
 import { makeReisGoals, sceneTriggerR, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
 import { plakjesState } from './plakjes.js';
@@ -510,6 +511,8 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   const stepEuro = scaleIncome(stepPay(step));
   if (!quiet && !skipped && stepEuro > 0) { noteMoney('Missies'); world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
+  // golf 3 (p29): een scènestap laat een aandenken achter in je verzameling (souvenirs.js), één keer, alleen bij echt afronden
+  if (!quiet && !skipped) { const sv = souvenirVoor(step.id); if (sv && !state.flags.has(souvenirVlag(step.id))) { state.flags.add(souvenirVlag(step.id)); world.addMessage(`Nieuw in je verzameling: ${sv.naam}`, 4); } }
   // V4c: de hoofdstukkaart bij een mijlpaal van story_pace.js, één keer per speler (vlag), niet bij overslaan of een migratie
   if (!quiet && !skipped) {
     const ch = planChapterOf(step.id);

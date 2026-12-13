@@ -38,13 +38,13 @@ VELDKAMP: De wijkkrant moet de deur uit. Mijn knie zegt nee. [NIEUW]
 TESSA: Wij bezorgen ze wel. [NIEUW]
 VELDKAMP: Eén krant per brievenbus. Niet in de plantenbak. [NIEUW]
 TAMMO: Nooit in de plantenbak. [NIEUW]
-VELDKAMP: Vorige keer wel. Mevrouw Wiersma meet het nog steeds na. [NIEUW]
+VELDKAMP: Vorige keer wel. Mevrouw Sikkema meet het nog steeds na. [NIEUW]
 TESSA: Wij letten op. [NIEUW]
 VELDKAMP: Mijn duiven letten ook op. Ze zeggen niks. [NIEUW]
 
 ## [h3x-verhuizing] Studenten die moeten verhuizen – Stad, het Academiegebouw – te voet
 (regie: overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
-SJOERD: Het is eind augustus. Heel Grunn verhuist. [NIEUW]
+SJOERD: Het is Kiezelweek. Heel Stad verhuist. [NIEUW]
 TESSA: En wij hebben een bus. [NIEUW]
 SJOERD: Jullie hebben een gewone auto. Een bus staat bij de verhuizers. [NIEUW]
 TAMMO: Wat gaat er in de bus? [NIEUW]
@@ -53,7 +53,7 @@ TESSA: Het meeste? [NIEUW]
 SJOERD: Studenten verhuizen zelden zonder breuk. Doe je best. [NIEUW]
 
 ## [h3x-balie] De balie van het studieloket – Stad, de Oosterpoort – te voet
-(regie: overdag. Mevrouw Boelens, conciërge staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Mevrouw Venema, conciërge staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 BOELENS: Tammo, Tessa. Het studieloket heeft een gat in de balie. [NIEUW]
 TESSA: Een gat? [NIEUW]
 BOELENS: Mijn collega is ziek. Er staat een rij. Rekenen kunnen jullie toch? [NIEUW]
@@ -73,7 +73,7 @@ TESSA: Dat is een baan. [NIEUW]
 FLORIS: Dat is een baan. Dank jullie wel. [NIEUW]
 
 ## [h3x-label] De labelverkoper aan de deur – Stad, de Grote Markt – te voet
-(regie: overdag. Mevrouw Wiersma, buurvrouw staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Mevrouw Sikkema, buurvrouw staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 WIERSMA: Er stond een man aan mijn deur met een energielabel. [NIEUW]
 TESSA: Heeft u het gekocht? [NIEUW]
 WIERSMA: Ik heb hem opgemeten. Zijn praatje klopte niet met zijn bord. [NIEUW]

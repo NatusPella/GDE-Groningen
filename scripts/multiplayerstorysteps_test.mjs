@@ -19,7 +19,7 @@ t('elke tussenstap heeft een Samen-regel: van wie, wat een gast ziet, beloning e
   const ontbreekt = tussen.filter((s) => !stepMultiplayerRule(s)).map((s) => `${s.id} (${stepKind(s)})`);
   assert.deepEqual(ontbreekt, [], 'een nieuw doeltype zonder Samen-regel in storymultiplayer.js: ' + ontbreekt.join(', '));
   for (const [soort, r] of Object.entries(STEP_MULTIPLAYER)) {
-    assert.ok(['wereld', 'lokaal'].includes(r.van), soort);
+    assert.equal(r.van, 'lokaal', soort + ': elke stap is van de speler zelf (ADR 0069)');
     for (const k of ['gast', 'beloning', 'wegval']) assert.ok(typeof r[k] === 'string' && r[k].length >= 5, `${soort}.${k}`);
     assert.ok(!/gastheer/i.test(r.gast), 'in het spel zeg je wie het spel opende, nooit gastheer');
   }

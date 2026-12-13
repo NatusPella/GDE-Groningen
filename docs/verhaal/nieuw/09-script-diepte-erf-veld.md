@@ -14,7 +14,7 @@ JOOST: Sorry, sorry! Agent Joost Ensing, fietspatrouille. Er is een melding van 
 VELDKAMP: Zo. [NIEUW]
 TESSA: Welke mand? [NIEUW]
 JOOST: Een mand met soep voor een portiek, zonder afzender. Een buurman noemde het verdacht. [NIEUW]
-TAMMO: De soep is van mijn tante. [NIEUW]
+TAMMO: De soep is van mijn beppe. [NIEUW]
 JOOST: Dan is het geen misdrijf, dan is het een mand. Sorry. Wil iemand een koekje? [NIEUW]
 VELDKAMP: Uw helm. [NIEUW]
 (regie: Joost tast naar boven. De duif schuift een stap opzij en blijft zitten. Tessa tilt hem voorzichtig van de helm.)
@@ -40,13 +40,13 @@ YPIE: Dan zoek je straks ook een nieuwe duim. Laat maar zien. [NIEUW]
 (regie: middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De klus is gedaan, de koeien liggen in de schaduw.)
 TESSA: Tammo, kijk. Dit ei. [NIEUW]
 TAMMO: Het is een ei. [NIEUW]
-TESSA: Dezelfde kleur en hetzelfde gewicht als die van Oma Trijntje. Ik heb ze als kind elke zomer gezien. [NIEUW]
-YPIE: Hindrik verkocht ze jarenlang aan een oude dame in Grunn. Ze kwam ze zelf halen, met de bus. [NIEUW]
+TESSA: Dezelfde kleur en hetzelfde gewicht als die van Oma Trijntje. Ik heb ze als kind honderd keer gezien. [NIEUW]
+YPIE: Hindrik verkocht ze jarenlang aan een oude dame uit Stad. Ze kwam ze zelf halen, met de bus. [NIEUW]
 TESSA: Met de bus. Dat is Oma. [NIEUW]
 TAMMO: Dit zijn Oma's eieren. [NIEUW]
 YPIE: Dan weten jullie meer dan ik. Ik melk alleen. [NIEUW]
 (regie: Tessa legt het ei terug op het stro, heel voorzichtig, alsof het iets kan vertellen.)
-TESSA: Zeg niets tegen Geesje. Eerst moeten we weten waarom hij het nooit zei. [NIEUW]
+TESSA: Zeg niets tegen Geesje. Die denkt dat Oma al zeventig jaar haar eieren koopt. [NIEUW]
 
 ## [h5d-sleutel] De sleutel van de rode auto – Hogeland, Warffum, het dorpsplein – te voet
 (regie: ochtend. Op het dorpsplein van Warffum staan kramen met kaas, bessen en eieren. De rode auto staat langs de stoeprand, met een krat op het dak. Tammo houdt de sleutel tussen twee vingers.)
@@ -163,9 +163,9 @@ FEMKE: Dat klinkt als een afspraak. Ik ben er niet bij geweest. [NIEUW]
 
 ## [h12d-joost] Drie minuten te laat – Stad, het politiebureau – te voet
 (regie: ochtend. Voor het politiebureau staan agenten en een fiets. Joost Ensing komt aangefietst, remt te laat en loopt de laatste meter. Op zijn helm zit geen duif meer, alleen een veertje. Hilda staat op het bordes met een notitieboekje.)
-HOOFDAGENT WOLTHUIS: Agent Ensing. Het alarm van het museum ging drie minuten geleden af. [NIEUW]
-JOOST: Sorry, sorry! Ik meen het alarm gehoord te hebben. Ik stond op de Vismarkt. [NIEUW]
-HOOFDAGENT WOLTHUIS: Het alarm gaat altijd drie minuten na de bewaker af. Dat staat in artikel twaalf. [NIEUW]
+HOOFDAGENT WOLTHUIS: Agent Ensing. De camera's van het museum waren vannacht weer drie minuten uit. [NIEUW]
+JOOST: Sorry, sorry! Ik stond op de Vismarkt. [NIEUW]
+HOOFDAGENT WOLTHUIS: Elke nacht om twaalf uur, drie minuten. Het staat in artikel twaalf en niemand weet waarom. [NIEUW]
 TAMMO: Dat wisten wij ook. [NIEUW]
 HOOFDAGENT WOLTHUIS: Dat is geen reden om het op te schrijven. [NIEUW]
 (regie: Hilda zet haar petje recht. Joost haalt een koekje uit zijn fietstas en houdt het uit.)
@@ -179,11 +179,11 @@ JOOST: Dat is een compliment. Geloof ik. [NIEUW]
 (regie: avond. In de werkplaats van Garage Knalpot hangt een plattegrond van het museum aan een krijtbord. Henk heeft de gangen met krijt getekend. Er staat een trapladder en een koekblik op de werkbank.)
 HENK: Dit is de plattegrond. Dit is de gang. Dit is waar de camera niet kijkt. [NIEUW]
 TESSA: De camera kijkt toch overal? [NIEUW]
-HENK: De camera draait. Hij kijkt negen seconden naar links en negen naar rechts. Daartussen zit een gat. [NIEUW]
+HENK: Om twaalf uur kijkt hij drie minuten nergens. Daarin moet je van de deur naar de koepel. [NIEUW]
 TAMMO: Ik houd de ladder. [NIEUW]
 HENK: Dat weet ik. Jij houdt de ladder, zij leest de plattegrond. [NIEUW]
 (regie: Tessa loopt langs het bord en volgt de gang met haar vinger. Tammo zet de ladder tegen de muur en pakt hem met twee handen vast.)
-TESSA: Hier is de hoek. Daar de deur. Negen seconden. [NIEUW]
+TESSA: Hier is de hoek. Daar de deur. Drie minuten. [NIEUW]
 TAMMO: Ik tel mee. [NIEUW]
 HENK: Een koekje. Dat is voor als het goed gaat. [NIEUW]
 TESSA: En als het niet goed gaat? [NIEUW]

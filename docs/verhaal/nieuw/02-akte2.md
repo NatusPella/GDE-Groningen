@@ -168,12 +168,12 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte2
 | **Leuk-element / uitdaging** | snelle boot tegen het wiegende zeil; het aanboord springen is de apotheose; dan geen race maar stilte en sluipen |
 | **Reizen** | Zoutkamp-Lauwersoog 9 km: 5 min; Lauwersoog-Noordpolderzijl 14 km: 3 min boot + 5 min te voet |
 | **Romantiek (5/10 en 7/10)** | "Iedereen is romantischer dan jij." op het skûtsje; dan **de lange blik:** op de zandplaat, sterrenhemel, ze kijken elkaar te lang aan, dan trilt haar telefoon: "Niks. Iemand uit Friesland." Tammo kijkt weg. |
-| **Plot** | het is een oefenbal; Jelle oefent hoe hij hem aan zijn moeder geeft; plakje vier valt; Klaas: "Dat is Lammerts haven." |
+| **Plot** | het is een oefenbal; Jelle oefent hoe hij hem aan zijn oma geeft; plakje vier valt; Klaas: "Dat is Lammerts haven." |
 | **Gevolg / haak** | Jelle op de radio, na afloop (wereld): "Ik ga naar de haven. De Eemshaven is van mij." Dijkstra belt: "Ik heb een heli. Ik haal jullie op." |
 | **Behouden / nieuw** | het skûtsje-gedeelte en de lange blik grotendeels BEHOUDEN; Klaas, het zout, de kustwacht NIEUW |
 
 **Openingsdialoog (Zoutkamp):** KLAAS: "Ik ben Klaas. Ik viste dertig jaar fietsen uit de Diepenring, nu viss ik ze uit het Reitdiep. Oma Trijntje belde." [NIEUW]; KLAAS: "Hier. Een snelle boot. Ik zit bovenin, ik kijk de andere kant op. Tot de sluis. Daarna is het open water en ben je voor eigen rekening." [NIEUW]; TAMMO: "Springen. Van een boot. Op een andere boot." [BEHOUDEN]; TESSA: "Jij stuurt, ik zeg wanneer." [BEHOUDEN]
 
-**Sleutelscène (aan boord, en later op de kwelder):** TAMMO: "Chocola. We hebben een boot gekaapt voor chocola." TESSA: "Een oefenbal. Hij oefent hoe hij hem aan zijn moeder geeft." (BEHOUDEN.) Kustwachter: "Melding van twee mensen in zwarte kleding op het wad. Waarschijnlijk een zeehond." Tammo: "Ik ben geen zeehond." [NIEUW]
+**Sleutelscène (aan boord, en later op de kwelder):** TAMMO: "Chocola. We hebben een boot gekaapt voor chocola." TESSA: "Een oefenbal. Hij oefent hoe hij hem aan zijn oma geeft." (BEHOUDEN.) Kustwachter: "Melding van twee mensen in zwarte kleding op het wad. Waarschijnlijk een zeehond." Tammo: "Ik ben geen zeehond." [NIEUW]
 
 > **Te beoordelen.** A) Rubberboot achter het skûtsje, daarna het wad (voorstel, de samenvoeging). B) De rondvaartboot van H13. C) Alleen een scène zonder boot.

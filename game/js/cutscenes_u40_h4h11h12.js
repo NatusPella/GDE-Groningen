@@ -134,30 +134,30 @@ S['h11y-proef'] = {
   wide: WIDE([-4.2, -3.0, 2.3], [-3.2, -2.2, 2.0], 'mid:tammo,beppe@1.3'),
 };
 
-// --- h11y-jury: het Loket (dezelfde set als M03 en de inschrijving), mevrouw Hoving en een jurylid met de punten ---
+// --- h11y-jury: het Loket (dezelfde set als M03 en de inschrijving), Berend Bos en een jurylid met de punten ---
 S['h11y-jury'] = {
   coverage: 'ots',
   set: 'loket', // een binnenset (zelfde als M03 en h11-inschrijving): geen buitenplek
   duo: { tammo: { at: [0.3, 0.7], face: 0, anim: 'idle' }, tessa: { at: [0.3, -0.7], face: 0, anim: 'idle' } },
   cast: {
-    bewaarder: npc('bewaarder', [4.8, 0.7]),
+    berend: npc('berend', [4.8, 0.7]),
     jurylid: npc('jurylid', [4.8, -0.7]),
   },
   props: {
     klembord: { kind: 'klembord', at: [4.4, -0.7, 1.1] },
     bord: { kind: 'bord', at: [2.2, 3.4, 0], face: 250 },
   },
-  open: [{ actor: 'bewaarder', face: 'actor:tessa' }, { actor: 'jurylid', face: 'actor:tammo' }],
+  open: [{ actor: 'berend', face: 'actor:tessa' }, { actor: 'jurylid', face: 'actor:tammo' }],
   beats: [
-    { on: 'Goedemorgen, ik ben', actor: 'bewaarder', anim: 'talk' },
+    { on: 'Goidag. Mevrouw', actor: 'berend', anim: 'talk' },
     { on: 'Elk onderdeel', actor: 'jurylid', anim: 'point' },
     { on: 'Bediening telt dus ook mee', actor: 'tessa', anim: 'look' },
     { on: 'Ik lach', actor: 'tammo', anim: 'nod' },
-    { on: 'Nog geen punt', actor: 'bewaarder', anim: 'hips' },
+    { on: 'Dat tel ik niet', actor: 'berend', anim: 'hips' },
     { on: 'Oefen op echte gasten', actor: 'jurylid', anim: 'talk' },
   ],
-  shots: [CLOSE('Nog geen punt', 'bewaarder', { dist: 1.3, side: 0.3 })],
-  wide: WIDE([-2.6, -2.6, 2.0], [-1.8, -2.0, 1.8], 'mid:bewaarder,jurylid@1.4'),
+  shots: [CLOSE('Dat tel ik niet', 'berend', { dist: 1.3, side: 0.3 })],
+  wide: WIDE([-2.6, -2.6, 2.0], [-1.8, -2.0, 1.8], 'mid:berend,jurylid@1.4'),
 };
 
 // --- h11y-brief: Hayo met de bel op de Grote Markt en Jelle's brief met het groot zegel ---
@@ -210,12 +210,12 @@ S['h12y-bewaking'] = {
   beats: [
     { on: 'Moi. Ik ben de bewaker', actor: 'bewaker', anim: 'talk' },
     { on: 'Wij zijn van het museum', actor: 'tessa', anim: 'point' },
-    { on: 'Het alarm gaat altijd', actor: 'bewaker', anim: 'shrug' },
+    { on: 'Om twaalf uur gaan', actor: 'bewaker', anim: 'shrug' },
     { on: 'Drie minuten', actor: 'tammo', anim: 'look' },
     { on: 'Dat is een hele lange', actor: 'bewaker', anim: 'hips' },
     { on: 'Dank je wel', actor: 'tessa', anim: 'nod' },
   ],
-  shots: [CLOSE('Het alarm gaat altijd', 'bewaker', { dist: 1.3, side: 0.4 })],
+  shots: [CLOSE('Om twaalf uur gaan', 'bewaker', { dist: 1.3, side: 0.4 })],
   wide: WIDE([-4.2, -3.0, 2.3], [-3.2, -2.2, 2.0], 'mid:tammo,bewaker@1.3'),
 };
 

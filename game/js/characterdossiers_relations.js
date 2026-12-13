@@ -73,7 +73,7 @@ export const RELATION_LIST = [
   e('buurman', 'tammo', 'neighbours', "buurman", "huisgenoot van de gang", "sinds 14 augustus", "weinig woorden, wijs", "dat Tammo duiven kan sturen", "dat Auke duiven houdt", "de duif op het balkon", {}),
   e('buurman', 'anita', 'neighbours', "buurman", "huisgenoot van de gang", "sinds 14 augustus", "vriendelijk", "dat Tessa een plan heeft", "dat Auke weinig zegt", "een kop soep", {}),
   e('lieke', 'anita', 'family', "nichtje", "nicht", "sinds haar geboorte", "dol op haar", "dat Tessa alles regelt", "dat Lieke alles doorheeft", "voetbal in de wei", {}),
-  e('frituurmentor', 'anita', 'mentor', "mentor", "leerling", "voor de standplaats", "streng, warm", "dat Tessa het kan", "dat Sietske streng proeft", "de eerste goede friet", {}),
+  e('frituurmentor', 'anita', 'mentor', "mentor", "leerling", "voor de standplaats", "streng, warm", "dat Tessa het kan", "dat Stien streng proeft", "de eerste goede friet", {}),
   e('jelle_moeder', 'jelle', 'family', "moeder", "zoon", "sinds zijn geboorte", "zakelijk", "dat Jelle uitvoert", "dat zij omzet wil", "het imperium", {}),
   e('daan', 'tammo', 'acquaintance', "zanger", "kermisbezoeker", "sinds de kermis in Winschoten", "ijdel, vriendelijk", "dat Tammo naar Tessa kijkt", "dat Daan zingt", "de kermis", {}),
   e('femke', 'anita', 'friends', "teamgenote en vriendin", "teamgenote en vriendin", "sinds het dorpsteam", "droog", "dat Tessa de ster is", "dat Femke keeper is", "de lege mestemmer als doel", {}),
@@ -161,7 +161,7 @@ export const RELATION_LIST = [
   e('tjeerd', 'hilda', 'colleagues', "wijkagent", "hoofdagent", "jarenlang", "rustig tegenover precies", "dat Hilda alles opschrijft", "dat Tjeerd niks gezien heeft", "het politiebureau"),
   e('hilda', 'tammo', 'acquaintance', "hoofdagent die bonnen schrijft", "de eigenaar van de rode auto", "H2", "plechtig", "dat Tammo overal parkeert", "dat Hilda alles in artikelen zegt", "de parkeerbon"),
   e('joost', 'buurman', 'acquaintance', "agent met helm", "buurman met duiven", "H5", "komisch", "dat Veldkamp duiven heeft", "dat Joost steeds te laat is", "de duif op de helm"),
-  e('tjeerd', 'tammo', 'acquaintance', "wijkagent die niks zag", "een van de twee Stadjers in het zwart", "H10", "warm, stil", "dat Tammo en Tessa de Stadjers zijn", "dat Tjeerd de andere kant op kijkt", "de nacht op de dijk"),
+  e('tjeerd', 'tammo', 'acquaintance', "wijkagent die niks zag", "een van de twee Stadjers met het busje", "H10", "warm, stil", "dat Tammo en Tessa de Stadjers zijn", "dat Tjeerd de andere kant op kijkt", "de nacht op de dijk"),
   // de Waddenkust (H9 diepte, 29-11)
   e('hettie', 'loods', 'colleagues', "pontbaas van Lauwersoog", "loods van Lauwersoog", "jarenlang", "droog, wederzijds", "dat de loods de vloed kent", "dat Hettie alles telt wat aan boord gaat", "het veer van Lauwersoog"),
   e('bram', 'tjalling', 'colleagues', "afslager van Zoutkamp", "havenmeester van Zoutkamp", "jarenlang", "kortaf", "dat Tjalling de kade beheert", "dat Bram alleen bedragen zegt", "de visafslag"),
@@ -173,6 +173,6 @@ export const RELATION_LIST = [
   e('koos_zijlema', 'sjabbe', 'friends', "visboer", "pandhouder", "jarenlang", "droog, wederzijds zwijgzaam", "dat Sjabbe niets vraagt", "dat Koos alles weet", "wie de standplaatsen koopt"),
   e('hidde_stelling', 'tammo', 'mentor', "fietsenmaker", "zijn eerste klant", "Tammo was acht", "geduldig, filosofisch", "dat Tammo eindelijk luistert", "dat Hidde zijn eerste fiets maakte", "de kromme trapper"),
   e('floris_veltman', 'sjoerd', 'colleagues', "voorzitter borrelcommissie", "Kiezelcommissie", "de Kiezelweek", "plechtig, collegiaal", "dat Sjoerd de eierballen aanraadt", "dat Floris notuleert", "de borrel op de dag van de Snackprijs"),
-  e('mevrouw_boelens', 'anita', 'work', "conciërge", "aanvrager van een affiche", "H3", "streng maar eerlijk", "dat Tessa een stempel nodig heeft", "dat Boelens de orde bewaakt", "het affiche naast dat van Us Mem Snacks"),
-  e('mevrouw_wiersma', 'tammo', 'neighbours', "buurvrouw van de tiende", "buurman van de elfde", "sinds de verhuisdag", "droog, nauwkeurig", "dat Tammo en Tessa dichter bij elkaar zitten", "dat Wiersma alles meet", "de afstand op de deken"),
+  e('mevrouw_boelens', 'anita', 'work', "conciërge", "aanvrager van een affiche", "H3", "streng maar eerlijk", "dat Tessa een stempel nodig heeft", "dat Venema de orde bewaakt", "het affiche naast dat van Us Mem Snacks"),
+  e('mevrouw_wiersma', 'tammo', 'neighbours', "buurvrouw van de tiende", "buurman van de elfde", "sinds de verhuisdag", "droog, nauwkeurig", "dat Tammo en Tessa dichter bij elkaar zitten", "dat Sikkema alles meet", "de afstand op de deken"),
 ];

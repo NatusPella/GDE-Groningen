@@ -70,11 +70,11 @@ import { jobBonusHook } from './latehooks.js';
 import { startKaart, toonRegelkaart } from './regelkaart.js'; // AAA bijbanen: de regelkaart bij de eerste diensten
 import { stingen } from './sfx/stingen.js';
 import { bijbaanKaart, kaartNodig } from './bijbaan_aaa.js';
-import { openingVan, klantPraatje, reeksMelding, reeksTekst, eindregel, loonOpbouw } from './sidejobbeats.js'; // AAA bijbanen: begin- en eindritueel, klantpraatjes, zichtbare reeks
+import { openingVan, klantPraatje, draaiPraatje, reeksMelding, reeksTekst, eindregel, loonOpbouw } from './sidejobbeats.js'; // AAA bijbanen: begin- en eindritueel, klantpraatjes, zichtbare reeks
 import { noteMoney } from './finance.js';
 import { loopbaanLoon, loopbaanTel, loopbaanDeel } from './loopbaanlive.js';
 import { vakVanBaan } from './loopbaan.js';
-import { storyWorldOpen, storyGateHint } from './storyquery.js';
+import { storyWorldOpen, storyGateHint, currentStep } from './storyquery.js';
 import { isLoopbaanGestart } from './loopbaanlive.js';
 import { sideJobGate } from './sidejobgate.js'; // #1131: a side job opens through the story (unlockgate.js); closed = dimmed, with the character's line
 import { sfeerVan } from './carrieresfeer.js'; // #631: de sfeer van het vak bij de baan (naam in de kaart)
@@ -581,7 +581,7 @@ function completeRound(c, res = {}) {
   c.world.addMessage(`${res.text ? res.text + ' ' : ''}${bits.join(' · ')}`, 3.6);
   // AAA bijbanen: een klant met een eigen praatje en een mijlpaal in de reeks; lokaal beeld bij de speler van deze dienst
   // alleen bij de eigen dienst van dit apparaat: voor de baan van een gast hoort het praatje niet op het scherm van wie het spel opende (review 21-11)
-  if (host) try { const pr = klantPraatje(c.job.id, c.round - 1, c.beatSeed == null ? (c.beatSeed = Math.random()) : c.beatSeed); if (pr) c.world.addMessage(pr, 4.2, { kind: 'bijbaan' }); const rm = reeksMelding(c.streak); if (rm) c.world.addMessage(rm, 4, { kind: 'bijbaan' }); } catch (e) { /* een praatje mag de dienst nooit raken */ }
+  if (host) try { const st = currentStep(), pr = draaiPraatje(st && st.goal && st.goal.draai, c.job.id, c.round - 1) || klantPraatje(c.job.id, c.round - 1, c.beatSeed == null ? (c.beatSeed = Math.random()) : c.beatSeed); if (pr) c.world.addMessage(pr, 4.2, { kind: 'bijbaan' }); const rm = reeksMelding(c.streak); if (rm) c.world.addMessage(rm, 4, { kind: 'bijbaan' }); } catch (e) { /* een praatje mag de dienst nooit raken */ }
   if (host) { try { stingen.push(world, 'stap'); } catch (e) { /* een sting mag de dienst nooit raken */ } } // AAA bijbanen: een betaalde ronde klinkt
   if (host) {
     if (c.levelUp) sayJobLine(c.job, 'level');

@@ -8,12 +8,12 @@
 
 ## [d10x-tjeerd] De wijkagent met de thermosfles – Stad, Paddepoel, voor de flat – te voet
 (regie: ochtend. Voor het portiek aan de Pleiadenlaan staat een dienstauto met een open deur en een thermosfles op het dak. Naamkaart: TJEERD BOLHUIS, wijkagent, bij zijn eerste regel. Hij leunt tegen de auto in een openstaande jas.)
-TJEERD: Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers in het zwart. [NIEUW]
+TJEERD: Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers met een oud busje. [NIEUW]
 TAMMO: Moi. [NIEUW]
-TJEERD: Ze waren bij een dijk, zegt de meldkamer. Ver weg van hier. [NIEUW]
+TJEERD: Ze stonden vannacht op een dijk, zegt de meldkamer. Een boer mist een schaap. Het schaap mist niks. [NIEUW]
 TESSA: Dat klinkt vervelend. [NIEUW]
 TJEERD: Het is rustig geweest. Ik heb niks gezien. [NIEUW]
-(regie: Hij schenkt koffie in het dopje van de thermosfles, kijkt langs Tammo's zwarte jas en neemt een slok.)
+(regie: Hij schenkt koffie in het dopje van de thermosfles, kijkt naar Tammo's ene blote enkel en neemt een slok.)
 TJEERD: Ik zag het wel. Maar ik heb niks gezien. Dat is een verschil. [NIEUW]
 TESSA: En wat gaat u nu doen? [NIEUW]
 TJEERD: Niks. Mijn wijk is rustig, mijn koffie is warm en ik heb een rapport dat ik niet wil schrijven. [NIEUW]

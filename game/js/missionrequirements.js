@@ -14,7 +14,7 @@ export const REQUIREMENTS = {
   bike: {
     met: () => getOwnedEntries().some((o) => o.spec && o.spec.kind === 'bike'),
     shop: 'fietsen',
-    text: (shop) => `De KEI-weekrace is een fietsrace: alleen wie een eigen fiets heeft, mag starten. Koop er een bij ${shop}.`,
+    text: (shop) => `De Kiezelweekrace is een fietsrace: alleen wie een eigen fiets heeft, mag starten. Koop er een bij ${shop}.`,
   },
   heist: {
     met: () => { const st = storyShopState(); return st.incognito || st.rental; },

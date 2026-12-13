@@ -52,7 +52,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte3
 | **Gevolg / haak** | Dijkstra: "Die Fries is geland in een weiland bij Winschoten. Tussen de koeien." Het koopboek noemt container 4471 in de Eemshaven. |
 | **Behouden / nieuw** | scènes grotendeels BEHOUDEN; Dijkstra belt niet langer via de radio; Rotor Roelf belt per telefoon |
 
-**Openingsdialoog (Lauwersoog):** DOKTER DIJKSTRA: "Ik ben Dokter Dijkstra, UMCG. Mijn traumaheli staat in onderhoud, en de nachtdienst heeft honger." [NIEUW]; TESSA: "Wij zoeken Jelles ballon. Hij vliegt boven de Dollard, met zijn koopboek in een aktetas." [NIEUW]; TESSA: "Dat is geen noodgeval." [BEHOUDEN]; TAMMO: "Natuurlijk hang ík." [BEHOUDEN]; TESSA: "Ik vraag het, Tammo. Wil je hangen?" [BEHOUDEN]
+**Openingsdialoog (Lauwersoog):** DOKTER DIJKSTRA: "Ik ben Dokter Dijkstra, Traumaheli Noord (besluit 13-12: verzonnen werkgever; het UMCG-dak blijft de plek). Mijn traumaheli staat in onderhoud, en de nachtdienst heeft honger." [NIEUW]; TESSA: "Wij zoeken Jelles ballon. Hij vliegt boven de Dollard, met zijn koopboek in een aktetas." [NIEUW]; TESSA: "Dat is geen noodgeval." [BEHOUDEN]; TAMMO: "Natuurlijk hang ík." [BEHOUDEN]; TESSA: "Ik vraag het, Tammo. Wil je hangen?" [BEHOUDEN]
 
 **Sleutelscène (boven de Dollard):** TESSA: "Daar. Een gele ballon, en hij staat al bol." [NIEUW]; DOKTER DIJKSTRA: "Lier gaat uit. Rustig, Tessa. Naast de mand, niet erop." [BEHOUDEN]; TAMMO: "Ik hang. Ik hang echt." [BEHOUDEN]; JELLE: "U nadert privé-luchtruim, mevrouw. Mijn ballon heeft voorrang. Dat staat in het contract." [NIEUW]; TAMMO: "Ik heb hem!" [NIEUW]; TAMMO: "Doe bist schier." [BEHOUDEN]
 

@@ -142,8 +142,8 @@ export const CHARACTERS = [
   },
   {
     id: 'sjoerd', name: 'Sjoerd', speakers: ['Sjoerd'], model: 'sjoerd',
-    role: 'KEI-commissie. Wind tegen, beide kanten op.',
-    bio: 'Van de KEI-commissie. Zijn neef werkt \'s nachts in het museum, en om twaalf uur gaan de camera\'s drie minuten uit.',
+    role: 'Kiezelcommissie. Wind tegen, beide kanten op.',
+    bio: 'Van de Kiezelcommissie. Zijn neef werkt \'s nachts in het museum, en om twaalf uur gaan de camera\'s drie minuten uit.',
     quote: 'Dat mag ik eigenlijk niet zeggen.',
     relation: 'Laat Tammo de KEI-race rijden.',
     missions: ['H5'],
@@ -182,7 +182,7 @@ export const CHARACTERS = [
   },
   {
     id: 'klaas', name: 'Kapitein Klaas', speakers: ['Kapitein Klaas', 'Klaas'], model: 'klaas',
-    role: 'Vist al dertig jaar fietsen uit de Diepenring.',
+    role: 'Schipper uit Zoutkamp. Viste dertig jaar fietsen uit de Diepenring.',
     bio: 'Oude schipper met een rondvaartboot die even van niemand is. Mag alles.',
     quote: 'Ik mag alles.',
     relation: 'Geeft Tessa zijn rondvaartboot mee.',
@@ -198,7 +198,7 @@ export const CHARACTERS = [
   },
   {
     id: 'dijkstra', name: 'Dokter Dijkstra', speakers: ['Dokter Dijkstra', 'Dijkstra'], model: 'dijkstra',
-    role: 'UMCG. Het staat niet in het rooster.',
+    role: 'Traumaheli Noord. Het staat niet in het rooster.',
     bio: 'Traumaarts en heli-piloot. Zijn traumaheli staat in onderhoud en zijn nachtdienst heeft honger. Hij leent niks uit, maar hij vliegt wel mee.',
     quote: 'Zij vliegt. Hij hangt.',
     relation: 'Vliegt Tessa naar de ballon.',
