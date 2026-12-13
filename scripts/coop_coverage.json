@@ -1621,6 +1621,7 @@
    "wegval": "Niets te herstellen: de stand per gast (kandidaten, afkoeling, reeks) leeft alleen bij de host zolang hij rijdt; bij uitstappen, wegvallen of hostwissel begint hij leeg. Een gemist bericht is een gemiste schok of een gemiste paar euro. Een oude host stuurt de berichten niet en een oude gast negeert ze.",
    "test": [
     "scripts/multiplayerfeel_test.mjs",
+    "scripts/multiplayerfeel_net_test.mjs",
     "scripts/rakelings_test.mjs"
    ],
    "regel": {

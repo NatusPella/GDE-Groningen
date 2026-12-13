@@ -1948,7 +1948,8 @@ export function handleEvent(world, body, van = 0) {
       noteMoney('Rijden');
       world.money = (world.money || 0) + rb.geld;
       world.coopVerdiend = (world.coopVerdiend || 0) + rb.geld; // savegame.js zet dit in de eigen save van de gast
-      chipPopup(rb.kind === 'near' ? nearText(rb.geld, rb.n) : jumpText(rb.geld, rb.dist));
+      const chip = rb.kind === 'near' ? nearText(rb.geld, rb.n) : jumpText(rb.geld, rb.dist);
+      try { chipPopup(chip); } catch (e) { if (world.addMessage) world.addMessage(chip, 2); } // dezelfde chip als bij wie het spel opende; zonder HUD (een test) een regel
       return true;
     }
     case 'raak': { // #1290: jouw kogel raakte iets bij de gastheer: de streepjes op die plek, alleen op jouw scherm
