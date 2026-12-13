@@ -1521,3 +1521,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 8px; }
 #pause-menu.gm .m-tablist .m-tab:focus-visible, html.pad-active #pause-menu.gm .m-tablist .m-tab:focus { outline-offset: 2px; border-radius: 4px; }
 @media (min-width: 1600px) and (min-height: 900px) { #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 12px; } }
+/* #1547: twee focusniveaus. In het scherm is de markering van de sidebar gedempt (zichtbaar, niet actief); in de sidebar is het gekozen onderdeel gevuld. */
+#pause-menu[data-niveau="scherm"] .ra[aria-current="true"] { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-c-ink-bord) 45%, transparent); }
+#pause-menu[data-niveau="scherm"] .ra[aria-current="true"]::before { opacity: 0.45; }
+#pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: -3px; }

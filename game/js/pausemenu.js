@@ -63,6 +63,7 @@ import { renderGaragePanel, selectGarageVehicle, disposeGarageViewer, garageNaar
 import { deliverOwnedVehicle, locateOwnedVehicle, getGarageList, verkoopVoertuig, actieBevestiging } from './ownedvehicles.js';
 import { isShopOpen, closeShopMenu } from './shopui.js';
 import { benchmarkViaReload } from './trailerstate.js';
+import { focusNiveau, escapeActie, terugLabel } from './menuniveau.js';
 import { markStay, readThumb } from './saveslots.js';
 import { dsButtonKey } from './dsbutton.js';
 import { prepareBenchmarkReload, BENCH_RELOAD_FAIL_TEXT, BENCH_SAVE_FIRST_TEXT, BENCH_COOP_TEXT } from './benchmarkreturn.js'; // de benchmark laat je save en voortgang met rust
@@ -1292,6 +1293,9 @@ export function initPauseMenu(w) {
     }
     const p = activePanel();
     if (p && p.contains(e.target)) lastFocus[tab] = e.target;
+    // #1547: het niveau van de focus (sidebar of scherm) staat op het menu: de sidebar-markering dempt in het scherm en het B-label volgt
+    const niveau = menuNiveau();
+    if (niveau && root.dataset.niveau !== niveau) { root.dataset.niveau = niveau; syncFooter(); }
     if (tab === 'todo' && p) todoFocus(p, world, e.target);
     if (tab === 'verhaal' && p && pref.sub.verhaal === 'opdrachten') todoFocus(root.querySelector('[data-of="verhaal"][data-sub="opdrachten"]'), world, e.target);
     if (tab === 'spullen' && p) spullenFocus(p, e.target);
@@ -1780,14 +1784,27 @@ function goBack() {
       focusEl(root.querySelector('[data-of="spel"][data-subtab="overzicht"]'));
       return;
     }
-    if (tab !== 'spel') {
-      const from = tab;
-      showTab(HOME);
-      focusEl(root.querySelector(`.pm-game [data-goto="${from}"]`));
-      return;
-    }
+  }
+  // #1547: vanuit het scherm gaat Escape of B eerst naar de sidebar (het onderdeel dat je koos), nooit direct het menu uit;
+  // pas een tweede keer, vanuit de sidebar, sluit het menu (of gaat het naar het hoofdmenu)
+  if (tab !== 'map' && (prestart || origin === 'home') && escapeActie({ niveau: menuNiveau() }) === 'naar-sidebar') {
+    naarSidebar();
+    return;
   }
   setOpen(false);
+}
+
+// #1547: waar staat de focus, in de sidebar (de rail) of in het scherm (het blad)?
+function menuNiveau() {
+  const a = root && document.activeElement;
+  const rail = root && root.querySelector('.pm-game');
+  const blad = root && root.querySelector('.pm-sheet');
+  return focusNiveau({ inSidebar: !!(a && rail && rail.contains(a)), inScherm: !!(a && blad && blad.contains(a)) });
+}
+function naarSidebar() {
+  const rail = root.querySelector('.pm-game');
+  const nu = rail.querySelector(`[data-goto="${CHILD[tab] || tab}"]`) || rail.querySelector('[aria-current="true"]');
+  focusEl(nu || visibleFocusables(rail)[0]);
 }
 
 function cycleSection(dir) {
@@ -3081,7 +3098,8 @@ function hintHtml([keys, label, action], pad, back) {
 function syncFooter() {
   if (!root) return;
   const pad = isPadActive();
-  const back = prestart ? 'terug naar het hoofdmenu' : origin !== 'home' ? 'doorgaan' : 'terug';
+  const back = tab === 'map' ? (prestart ? 'terug naar het hoofdmenu' : origin !== 'home' ? 'doorgaan' : 'terug')
+    : terugLabel({ niveau: root.dataset.niveau, prestart, direct: !prestart && origin !== 'home' }); // #1547: het B-label volgt het niveau
   let hints = HINTS[atHome() ? 'overzicht' : tab] || HINTS.overzicht;
   // Spel > Samen spelen has a second tab row: name the outcome of Q/E there (#601)
   if (prestart) hints = hints.map(([k, l, a]) => [k, l, a === 'resume' ? 'back' : a]);
@@ -3267,6 +3285,7 @@ function setOpen(value, name = HOME, how = 'direct') {
     origin = 'home';
   }
   open = value;
+  delete root.dataset.niveau; // #1547: een nieuwe opening begint zonder niveau; de eerste focus zet het
   setPauseMenuOpen(value);
   if (open) renderMissedNotices();
   if (open && isShopOpen()) closeShopMenu();
