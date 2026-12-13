@@ -43,6 +43,24 @@ export function requestRiderOff(v, ca, sa, weapon, opts = {}) {
   return true;
 }
 
+// Letsel van een fietser die van zijn fiets valt of geslagen wordt (#944, besluit eigenaar 13-12, ADR 0065): hoe harder de val, hoe erger.
+// De snelheid is die van de fiets plus de kracht van de klap of de aanrijding (m/s), dezelfde drempels als vehiclehit.js (4, 7 en 12,5 m/s).
+//   schram  (< 4):    een val; stof en een korte val, geen bloed, kleine schade
+//   letsel  (4 - 7):  bloed op de grond (kleine plas), ligt langer, hinkt daarna
+//   zwaar   (7 - 12,5): bloedspatten en een grote plas, lange val, ernstige schade
+//   dood    (>= 12,5): kan sterven; het lichaam blijft heel (geen uiteenspatten bij een val van de fiets) en bloedt uit
+// Kinderen krijgen nooit bloed (isMinor), het bloed zelf volgt de instelling 'gore' (gore3d.js). Puur.
+export const RIDER_TIERS = Object.freeze({ schram: 0, letsel: 4, zwaar: 7, dood: 12.5 });
+export function riderInjury({ bikeSpeed = 0, closing = 0, melee = false, isMinor = false } = {}) {
+  const f = (v) => (Number.isFinite(v) ? Math.abs(v) : 0);
+  const impact = f(bikeSpeed) + f(closing) * (melee ? 0.9 : 0.6);
+  const tier = impact >= RIDER_TIERS.dood ? 'dood' : impact >= RIDER_TIERS.zwaar ? 'zwaar' : impact >= RIDER_TIERS.letsel ? 'letsel' : 'schram';
+  const damage = Math.round({ schram: 3 + impact * 0.8, letsel: 8 + impact * 1.4, zwaar: Math.min(27, 17 + impact * 0.9), dood: 100 }[tier]);   // een voetganger heeft 30 gezondheid: zwaar laat hem net in leven
+  const lieFor = { schram: 1.0, letsel: 2.2, zwaar: 3.4, dood: 4 }[tier];
+  const bloed = isMinor ? 0 : { schram: 0, letsel: 0.5, zwaar: 1, dood: 1.3 }[tier];
+  return { tier, impact, damage, lieFor, bloed, spray: isMinor ? 0 : { schram: 0, letsel: 0, zwaar: 0.45, dood: 0.7 }[tier], hinkt: tier === 'letsel' || tier === 'zwaar' ? (tier === 'zwaar' ? 12 : 6) : 0 };
+}
+
 // De uitvoerder (pedestrians.js) haalt het verzoek eraf; niets meer te doen is null.
 export function takeRiderOff(v) {
   const off = v && v.meleeOff;

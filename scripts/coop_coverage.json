@@ -928,6 +928,7 @@
     "multiplayermeerijcam",
     "meerijden",
     "seating3d",
+    "instapketen",
     "seatiles",
     "voertuigbediening",
     "heli*",
@@ -955,7 +956,8 @@
     "scripts/coopmeerijden_test.mjs",
     "scripts/coopboot_test.mjs",
     "scripts/coopvoertuigen_test.mjs",
-    "scripts/radiogroup_test.mjs"
+    "scripts/radiogroup_test.mjs",
+    "scripts/instapketen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
