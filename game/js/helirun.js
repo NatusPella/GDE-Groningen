@@ -27,6 +27,7 @@ import { keyWord, keyName, physicalKey } from './controls.js';
 import { gateWhy } from './playergate.js';
 import { devWarn } from './devwarn.js';
 import { heliRingInteract, heliRingTik, zetHeliRingSolo } from './heliringwedstrijd.js';
+import { dsWereld } from './worldpalette.js';
 const downKey = () => keyWord(getSettings().keyBinds, 'control');
 // De hulp onder de heli-HUD met glyphs (#151, ui-taal.md:77: nooit een toets als tekst). Een
 // keycap met data-gk laat glyphs.js de knop van de controller zien zodra die in de hand ligt;
@@ -122,10 +123,10 @@ function runPads(w) {
 
 const RING_GEO = new THREE.TorusGeometry(P.RING_R, 0.5, 8, 44);
 const RING_MATS = {
-  next: new THREE.MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: 0.95, fog: false }),
-  later: new THREE.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0.55, fog: false }),
-  done: new THREE.MeshBasicMaterial({ color: 0x5dff7a, transparent: true, opacity: 0.8, fog: false }),
-  miss: new THREE.MeshBasicMaterial({ color: 0xff5a3c, transparent: true, opacity: 0.5, fog: false }),
+  next: new THREE.MeshBasicMaterial({ color: dsWereld(0xffc21a), transparent: true, opacity: 0.95, fog: false }),
+  later: new THREE.MeshBasicMaterial({ color: dsWereld(0xffe9a0), transparent: true, opacity: 0.55, fog: false }),
+  done: new THREE.MeshBasicMaterial({ color: dsWereld(0x5dff7a), transparent: true, opacity: 0.8, fog: false }),
+  miss: new THREE.MeshBasicMaterial({ color: dsWereld(0xff5a3c), transparent: true, opacity: 0.5, fog: false }),
 };
 
 // The Steam trailer (trailer.js) stages a ring tour with these: the real
@@ -154,10 +155,10 @@ function buildBeacon() {
   const g = new THREE.Group();
   g.name = 'helirun-beacon';
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 90, 16, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x5dff7a, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    new THREE.MeshBasicMaterial({ color: dsWereld(0x5dff7a), transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   beam.position.y = 45;
   const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.6, 40).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x5dff7a, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+    new THREE.MeshBasicMaterial({ color: dsWereld(0x5dff7a), transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
   ring.position.y = 0.08;
   g.add(beam, ring);
   g.userData.ring = ring;
@@ -170,7 +171,7 @@ function buildBeacon() {
 function buildZone() {
   const g = new THREE.Group();
   g.name = 'helirun-zone';
-  const mat = (o) => new THREE.MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const mat = (o) => new THREE.MeshBasicMaterial({ color: dsWereld(0xffc21a), transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, fog: false });
   const ring = new THREE.Mesh(new THREE.RingGeometry(P.CATCH.near, P.CATCH.far, 64).rotateX(-Math.PI / 2), mat(0.28));
   const edge = new THREE.Mesh(new THREE.RingGeometry(P.CATCH.far - 0.8, P.CATCH.far, 64).rotateX(-Math.PI / 2), mat(0.85));
   g.add(ring, edge);
@@ -183,7 +184,7 @@ function buildZone() {
 function buildHanger() {
   const g = new THREE.Group();
   g.name = 'helirun-lier';
-  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 6), new THREE.MeshLambertMaterial({ color: 0x2a2a2a }));
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 6), new THREE.MeshLambertMaterial({ color: dsWereld(0x2a2a2a) }));
   const man = buildPersonMesh(TAMMO_APPEARANCE.shirt, TAMMO_APPEARANCE.skin, TAMMO_APPEARANCE);
   g.add(rope, man);
   g.userData = { rope, man };
@@ -231,7 +232,7 @@ export function getHeliSpotsForRender() {
 function buildSpotMarker(x, y) {
   const group = new THREE.Group();
   group.position.set(x, 0, y);
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.04, 20), new THREE.MeshLambertMaterial({ color: 0xf0c21a, transparent: true, opacity: 0.85 }));
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.04, 20), new THREE.MeshLambertMaterial({ color: dsWereld(0xf0c21a), transparent: true, opacity: 0.85 }));
   pad.position.y = 0.03;
   group.add(pad);
   const S = 128, c = document.createElement('canvas');
