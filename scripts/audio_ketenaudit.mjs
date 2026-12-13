@@ -94,7 +94,7 @@ export function checkBypass(file, src) {
     while ((m = re2.exec(s))) {
       const l = lineOf(s, m.index);
       const regel = s.split('\n')[l - 1];
-      if (!/(limiter|clip|musicLp|master)\b[^;]*connect\(\s*(limiter \|\| )?output\(\)/.test(regel) && !/connect\(clip\)\.connect\(output\(\)\)/.test(regel)) {
+      if (!/(limiter|clip|musicLp|scenarioLp|master)\b[^;]*connect\(\s*(limiter \|\| )?output\(\)/.test(regel) && !/connect\(clip\)\.connect\(output\(\)\)/.test(regel)) {
         f.push({ check: 'bypass', file, line: l, msg: 'iets anders dan limiter of clip hangt aan output()' });
       }
     }
