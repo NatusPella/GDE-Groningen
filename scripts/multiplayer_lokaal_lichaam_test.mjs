@@ -22,7 +22,7 @@ t('zwembad en hoogvlieger zijn lokale activiteiten van een gast, met een naam vo
     assert.equal(S.samenStatus('activiteit', id), 'werkt', id);
   }
   for (const id of LICHAAM_LOKAAL) assert.ok(GAST_ACTIVITEITEN.has(id), 'LICHAAM_LOKAAL is een deel van GAST_ACTIVITEITEN: ' + id);
-  assert.equal(S.samenStatus('activiteit', 'vliegschool'), 'nee', 'de vliegschool blijft passagier (eigen toestel in de wereld van de host)');
+  assert.equal(S.samenStatus('activiteit', 'vliegschool'), 'werkt', 'de vliegschool is er voor elke speler (#1568)');
   assert.match(S.SAMEN_KAN_REGEL, /zwemmen/); assert.match(S.SAMEN_KAN_REGEL, /het reuzenrad/);
 });
 

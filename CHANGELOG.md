@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Ook in Samen spelen kan iedere speler de driftzone doen (#1568): in je eigen getunede auto op de rotondes, met eigen bord, uitslag, record en prijs in je eigen spel. Een rit van een ander loopt los van de jouwe, ook als jullie tegelijk in dezelfde zone driften.
+
 - De vluchtdienst en de kadedienst (#1568) zijn er ook voor wie niet het spel opende: in een eigen toestel of rondvaartboot bij het veld of de haven start je zelf je dienst (E bij de vlucht, G bij de kadedienst), met eigen bord, doel en uitslag. Samen spelen: de dienst van elke speler loopt los van die van een ander; Backspace stopt hem.
 
 - Ook in Samen spelen kan elke speler de vliegschool doen (#1568): wie niet het spel opende kiest zijn les in zijn eigen menu bij de balie, krijgt een eigen lesvliegtuig of leshelikopter, ziet zijn eigen ringen, bord en uitslag, en houdt medaille, record, geld en loopbaanpunten in zijn eigen spel. Samen spelen: wie het spel opende zet het toestel neer en rekent de les per speler (meerdere lessen tegelijk), met stoppen via Backspace of uitstappen; elke speler kan zelf een les starten.

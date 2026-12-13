@@ -65,7 +65,7 @@ import { showCard } from './hudcards.js';
 import { gameUi, mgThema, createBoard, key, stopPressed } from './minigamekit.js';
 import { toonStartkaart, startkaartRegel } from './startkaart.js';
 import { standaardTodo } from './activitytodo.js';
-import { activityBlock, iconDisc, dienstVoertuigVrij } from './activitykit.js';
+import { activityBlock, iconDisc, dienstVoertuigVrij, DIENST_API } from './activitykit.js';
 import { lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): de dienst van een gast in zijn eigen voertuig
 import { registerBusyProbe, registerQuitHook } from './busy.js';
 import { hoofdspeler } from './players.js';
@@ -120,11 +120,10 @@ function dienstStats(u) {
 }
 
 // De diensten per id, voor de haken van coopnet.js (een verzoek van een gast, een bericht van de gastheer, E van een gast in zijn voertuig).
-const DIENST_API = new Map();
 function zetDienstHaken(w) {
   w.coopDienstVerzoek = (slot, b) => { const a = b && DIENST_API.get(b.id); return !!a && a.verzoek(w, slot, b); };
   w.coopDienstBericht = (b) => { const a = b && DIENST_API.get(b.id); return !!a && a.bericht(w, b); };
-  w.coopDienstE = (slot) => { for (const a of DIENST_API.values()) if (a.e(w, slot)) return true; return false; };
+  w.coopDienstE = (slot) => { for (const a of DIENST_API.values()) if (a.e && a.e(w, slot)) return true; return false; };
 }
 
 // One service as an activity: the start, the board and the result. cfg supplies the vehicle.

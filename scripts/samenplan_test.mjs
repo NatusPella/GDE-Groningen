@@ -18,7 +18,7 @@ const ok = (fn, name) => { n++; try { fn(); } catch (e) { fails++; console.log(`
 ok(() => {
   assert.deepEqual(S.EIGEN_PLAN.map(([naam]) => naam), ['hengelen', 'pannenkoeken bakken', 'de beiaard', 'boeren', 'carbid schieten']); // G11: zwemmen en het reuzenrad staan niet op de kaart (die blijft onder 40 woorden; het rad draait alleen 's avonds)
   // De lokale activiteiten van een gast (#429, #434); zwembad en hoogvlieger sinds G11.
-  assert.deepEqual([...GAST_ACTIVITEITEN].sort(), ['boeren', 'carbid', 'carillon', 'hengelen', 'hoogvlieger', 'pannenkoek', 'zwembad']);
+  assert.deepEqual([...GAST_ACTIVITEITEN].sort(), ['boeren', 'carbid', 'carillon', 'hengelen', 'hoogvlieger', 'pannenkoek', 'vliegschool', 'zwembad']);
   for (const [, waar] of S.EIGEN_PLAN) assert.ok(waar && typeof waar === 'string', 'elke activiteit noemt waar');
 }, 'de eigen-plan-lijst noemt de lokale activiteiten met hun plek');
 
