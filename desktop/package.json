@@ -42,6 +42,7 @@
       "livetrains.cjs",
       "gpuinfo.cjs",
       "gpuevents.cjs",
+      "servefout.cjs",
       "externurl.cjs",
       "httpcache.cjs",
       "guards.cjs",
