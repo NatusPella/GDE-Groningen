@@ -13,10 +13,10 @@ export const UITLEG_ID = 'kaart:uitleg';
 
 // iconen (24 px raster), als pad voor een inline svg
 // Betekenisnamen (icons.js, Phosphor, ADR 0041).
-export const ICONEN = { waypoint: 'plek', haalweg: 'kruis', reis: 'auto', info: 'info', verhaal: 'verhaal' };
+export const ICONEN = { waypoint: 'plek', haalweg: 'kruis', reis: 'auto', info: 'info', verhaal: 'verhaal', ping: 'doel' };
 
 // De cijfertoets van een actie op de plekkaart (1 tot 3): een snelkeuze, in de knop zelf getoond. In de reispopup krijgt elke vervoersrij zijn cijfer (1 tot 9).
-export const ACTIE_TOETSEN = Object.freeze({ waypoint: '1', haalweg: '1', story: '1', reis: '2', info: '3' });
+export const ACTIE_TOETSEN = Object.freeze({ waypoint: '1', haalweg: '1', story: '1', reis: '2', info: '3', ping: '4' });
 
 export const GAST_REIS_MELDING = 'Alleen jij reist: de anderen blijven waar ze zijn. Je betaalt als je er bent.';
 export const GAST_REIS_KORT = 'alleen jij';
@@ -59,7 +59,7 @@ export function klikActie(waypoint, spot) {
 // opts: reisOptiesVoor()-uitvoer, fmt: afstandsopmaak (formatDistance), gast: speelt mee als gast
 // (reizen verplaatst alleen je eigen figuur; sinds G4 (10-12) mag een gast dat ook: multiplayerreis.js laat wie het spel opende zijn lichaam neerzetten).
 // verhaal: de plek is het verhaaldoel (dan is de eerste actie terug naar het verhaal).
-export function actieModel({ spot, speler, waypoint, opts = [], fmt = (m) => `${Math.round(m)} m`, gast = false, verhaal = false }) {
+export function actieModel({ spot, speler, waypoint, opts = [], fmt = (m) => `${Math.round(m)} m`, gast = false, verhaal = false, samen = false }) {
   const afstand = Math.hypot(spot.x - speler.x, spot.y - speler.y);
   const staat = opWaypoint(waypoint, spot);
   const rit = besteRit(opts);
@@ -73,6 +73,8 @@ export function actieModel({ spot, speler, waypoint, opts = [], fmt = (m) => `${
   if (gast && rit) reis.sub += ` · ${GAST_REIS_KORT}`;               // reizen is geen hostrecht (G4): alleen jij gaat, de anderen blijven waar ze zijn
   acties.push(reis);
   acties.push({ id: 'info', icoon: ICONEN.info, label: 'Info', sub: `${fmt(afstand)} van je vandaan` });
+  // Samen spelen (#1159): een ping op dit kaartpunt, voor iedereen zichtbaar als de ster van 'Kijk daar'. Alleen als er een sessie is; solo blijft het bij drie acties.
+  if (samen) acties.push({ id: 'ping', icoon: ICONEN.ping, label: 'Ping hier', sub: 'Iedereen ziet een ster op deze plek' });
   for (const a of acties) a.toets = ACTIE_TOETSEN[a.id];
   return { afstand, staat, acties };
 }

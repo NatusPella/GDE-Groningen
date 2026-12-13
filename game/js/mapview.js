@@ -41,6 +41,7 @@ import { liveBusMarks, roosterBusMarks } from './busmap.js';
 import { haltesVoorKaart } from './bushalte.js';
 import { reisOptiesVoor, tekenLijnen, lijnLagen } from './reiskaart.js';
 import { kaartRijen } from './ovkaart.js';
+import { pingGoal } from './coopnet.js'; // een ping op een gekozen kaartpunt (#1159)
 import { actieModel, reisKeuzes, infoRegels, GAST_REIS_MELDING, UITLEG_ID, klikActie } from './kaartactie.js';
 import { navIndex, PAGE_SWITCH_KEYS, rijCijfer } from './listnav.js';
 import { keepFocus } from './focusbehoud.js';
@@ -2748,7 +2749,7 @@ function showCard(world, h, sx, sy) {
   const gast = world.coopRole === 'client' && !!world.coopNet;
   const opts = reisOptiesVoor(world, { x: h.x, y: h.y });
   const verhaal = !!(h.story && goal);
-  const model = actieModel({ spot: { x: h.x, y: h.y, name: h.name }, speler: ik, waypoint: h.isGoal ? { x: h.x, y: h.y } : getUserWaypoint(), opts, fmt: formatDistance, gast, verhaal });
+  const model = actieModel({ spot: { x: h.x, y: h.y, name: h.name }, speler: ik, waypoint: h.isGoal ? { x: h.x, y: h.y } : getUserWaypoint(), opts, fmt: formatDistance, gast, verhaal, samen: !!world.coopNet });
   let stapHtml = '';
   let popup = null;
   state.reis = null;
@@ -3085,6 +3086,7 @@ function cardAction(world, act) {
   }
   const h = c.h;
   hideCard();
+  if (act === 'ping') { pingGoal(world, { x: h.x, y: h.y }); return; } // #1159: zelfde ster en berichten als Kijk daar, geen PROTO-wijziging
   if (act === 'clear' || act === 'haalweg' || act === 'story') clearGoal();
   else if (act === 'goal' || act === 'waypoint') zetWaypoint(world, c, h);
 }
