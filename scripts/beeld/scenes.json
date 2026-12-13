@@ -2470,6 +2470,153 @@
           "wacht": 120
         }
       ]
+    },
+    {
+      "id": "voetbal-euroborg-binnen-oost",
+      "titel": "Euroborg binnen: vanaf het veld naar de oostelijke tribune met publiek (#1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.3,
+        "y": 1554
+      },
+      "cam": [
+        0,
+        0,
+        22
+      ],
+      "kijk": [
+        60,
+        0,
+        10
+      ],
+      "acties": [
+        {
+          "eval": "world.calendar.day = 2;"
+        },
+        {
+          "klok": 18.6
+        },
+        {
+          "wacht": 150
+        }
+      ]
+    },
+    {
+      "id": "voetbal-euroborg-binnen-noord",
+      "titel": "Euroborg binnen: naar de noordelijke tribune (#1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.3,
+        "y": 1554
+      },
+      "cam": [
+        0,
+        0,
+        22
+      ],
+      "kijk": [
+        0,
+        60,
+        10
+      ],
+      "acties": [
+        {
+          "eval": "world.calendar.day = 2;"
+        },
+        {
+          "klok": 18.6
+        },
+        {
+          "wacht": 150
+        }
+      ]
+    },
+    {
+      "id": "voetbal-euroborg-gevel",
+      "titel": "Euroborg van boven op een thuiswedstrijddag (zaterdag, 18:36): dak, tribunes en publiek (#1115, #1118)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.54,
+        "y": 1457.51
+      },
+      "cam": [
+        -70,
+        -90,
+        95
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "acties": [
+        {
+          "eval": "world.calendar.day = 2;"
+        },
+        {
+          "klok": 18.6
+        },
+        {
+          "wacht": 150
+        }
+      ]
+    },
+    {
+      "id": "voetbal-veld-zijlijn",
+      "titel": "Voetbalveld in de provincie, vanaf de westelijke zijlijn (publiek langs het pad en borden, #1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 2520.1,
+        "y": -2473.3
+      },
+      "cam": [
+        -42,
+        8,
+        3.5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ]
+    },
+    {
+      "id": "voetbal-veld-hoog",
+      "titel": "Voetbalveld van boven (shirtkleuren en lijnen, #1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 2520.1,
+        "y": -2473.3
+      },
+      "cam": [
+        -20,
+        -70,
+        55
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "voetbal-menu-club",
+      "titel": "Pauzemenu, Club met Stadion en tribunes (#1113; vraagt een carrière, dev-run)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "club"
+      },
+      "plek": "thuis",
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "eval": "const V = await import('/js/voetbalcarrierelive.js'); if (!V.getCareer().started) { V.createNew(null, 'tammo', 0); }"
+        }
+      ],
+      "beelden": 150
     }
   ]
 }

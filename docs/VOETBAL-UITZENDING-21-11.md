@@ -95,6 +95,13 @@ Elf tegen elf kan samen (twee tot vier mensen in één team); dit document veran
 - Verlenging en strafschoppen bij gelijkspel (nog steeds een gelijkspel).
 - Aanraakbediening en een Phosphor-voetbalicoon.
 
+## 8. De omroep, de humorronde en de gast (#1179, 13-12)
+
+- **Omroep:** de verzonnen omroep heet **Terpzender Sport** (`voetbalcommentaaromroep.js`, geen echt merk). Hilbrand en Roelie noemen hem bij de aftrap, de rust en het einde; 61 nieuwe vaste regels (humorronde: droog, nooit gemeen) komen bij de bestaande soorten (start, tweede helft, rust, eind, man van de match, kaarten, blessure, wissel, kans, hoek, spanning, laatste minuut, vulling) in dezelfde zakken en met hetzelfde geheugen.
+- **Stemmen:** de nieuwe regels staan in `scripts/tts_voetbal_uitzending.json` (61 opdrachten, stemmen Sadachbia en Achird, ca. $0,05) en op `scripts/voice_wacht.json`. Controle zonder opname: `python3 scripts/tts_lines.py --jobs scripts/tts_voetbal_uitzending.json --dry-run`. Opnemen doet de coördinator (zelfde commando zonder `--dry-run`); zijn de clips er, dan haalt `node scripts/voice_wacht.mjs --write` de sleutels weer van de wachtlijst.
+- **Gast:** een gast telt zelf balbezit en doelpunten uit de momentopnamen (`gastStatTik`, `gastStatRijen` in `voetbalpresentatie.js`) en ziet ze in de rust en het eindverslag; schoten, kaarten, wissels en de man van de match blijven van wie het spel opende. Een herhaling krijgt een gast bewust niet: de wedstrijd loopt voor iedereen door en niemand zet de tijd stil voor een ander (tijd en pauzeren zijn geen hostrechten). Alles lokaal, niets over het net.
+- **Test:** `voetbal_uitzending_test` (37 groepen, met de telling van de gast). Niet bekeken: de regels in een echte uitzending en op het gehoor.
+
 ## 7. Seizoen en carrière in het commentaar (#1179)
 
 - **Context:** `voetbalcarriere.js: commentaryContext(c, getClub, m)` geeft ronde, aantal rondes, klasse, plek, het aantal clubs, de laatste ronde, het debuut, de naam van de speler en de eerste geaccepteerde sponsor. `voetbal.js` zet hem in `ctx.carriere`; zonder carrière (Euroborg, Samen spelen) is hij `null` en gedraagt het commentaar zich als eerst.

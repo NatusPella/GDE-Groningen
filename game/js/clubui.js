@@ -5,6 +5,10 @@
 import * as V from './voetbalcarrierelive.js';
 import * as C from './voetbalcarriere.js';
 import * as B from './voetbalclub_bezit.js';
+import * as CS from './voetbalclubsamen.js';
+import * as T from './voetbaltransfers.js';
+import { playerRating } from './voetbalplayers.js';
+import { clubSessieVan, medespelers, openVoorstellen } from './voetbalclubnet.js';
 import * as S from './voetbalseason.js';
 import * as Sp from './voetbalsponsors.js';
 import { euro } from './geldtekst.js';
@@ -97,12 +101,28 @@ function aandeelHtml(c, money, getClub) {
     const wat = staat ? '<span class="vb-ja">✓ Gebouwd</span>' : askOr('tribune', t.id, `Bouw voor ${euro(B.tribunePrice(t.id))}`, `${esc(t.naam)} bouwen voor ${euro(B.tribunePrice(t.id))}?`, '', !r.ok);
     return `<div class="vb-sponsor${staat ? ' vb-sponsor--aan' : ''}"><span><b>${esc(t.naam)}</b><small>${t.capaciteit} zitplaatsen${!staat && !r.ok ? ' · ' + esc(r.reason) : ''}</small></span><span class="vb-sponsor__bedrag">${euro(B.tribunePrice(t.id))}</span>${wat}</div>`;
   }).join('');
+  // de vriendencompetitie (#1374 V8): de uitslagen van vriendschappelijke wedstrijden met de clubs van medespelers, nooit voor je eigen competitie
+  const tabel = CS.friendlyTable(c.friendlies);
+  const naam = (id) => { const k = getClub(id); return (k && (k.naam || k.name)) || id; };
+  const vrienden = tabel.length ? `${tussen('Vriendencompetitie')}<ol class="vb-tip">${tabel.map((r) => `<li>${esc(naam(r.club))}: ${r.p} punten uit ${r.g}, doelsaldo ${r.v - r.tg >= 0 ? '+' : ''}${r.v - r.tg}</li>`).join('')}</ol>` : '';
   const stadion = mine ? `${tussen('Stadion', `<small>plaats voor ${B.capacityOf(tribs)} toeschouwers</small>`)}${tribRows}<p class="vb-tip">Een tribune is een verbouwing van het stadionpand: hij vult de kassa per competitieronde, naar je aandeel. Dat kan vanaf 51% van de club. In Samen spelen heeft een stadion één eigenaar; wie het eerst claimt, bouwt.</p>` : '';
   return `<article>${tussen('Aandeel en dividend')}${tiles}<p class="vb-tip">Een aandeel keert na elke competitieronde een deel van de winst uit, meer als je club hoger staat. Je koopt nooit je spaargeld leeg: een kwart van je geld blijft over. Verkopen levert 75% op.</p>` +
-    `${rows || '<p class="vb-tip">Nog geen aandelen.</p>'}<div class="vb-acties" style="margin-top:var(--ds-s-3)">${buy || '<span class="vb-tip">Je bezit de hele club.</span>'}</div>${stadion}</article>`;
+    `${rows || '<p class="vb-tip">Nog geen aandelen.</p>'}<div class="vb-acties" style="margin-top:var(--ds-s-3)">${buy || '<span class="vb-tip">Je bezit de hele club.</span>'}</div>${stadion}${vrienden}</article>`;
 }
 
 // De sponsors van dit seizoen: elk aanbod met bedrag en doel; aangenomen rijen staan gemarkeerd.
+// Medespelers (#1374 V7 en V8): een gast en wie het spel opende doen dit op dezelfde manier; alles gaat pas door na het ja van de ander
+function medeHtml(view) {
+  const mede = (view && view.mede) || [], open = (view && view.open) || [];
+  if (!mede.length && !open.length) return '';
+  const wat = (p) => (p.kind === 'handel' ? `een speler voor ${euro(p.payload.price)}` : p.kind === 'kas' ? `een gift van ${euro(p.payload.amount)} voor je clubkas` : 'een vriendschappelijke wedstrijd');
+  const vragen = open.map((p) => `<li class="vb-tip"><b>${esc(p.van)}</b> stelt voor: ${esc(wat(p))}. ${knop('mede', 'Ja', ` data-id="ja|${esc(p.id)}" data-ok="1"`)} ${knop('mede', 'Nee', ` data-id="nee|${esc(p.id)}" data-ok="1"`)}</li>`).join('');
+  const eigen = (view && view.eigen) || [];
+  const handel = (m) => eigen.map((q) => knop('mede', `Verkoop ${q.naam} (${q.rating}) voor ${euro(q.prijs)}`, ` data-id="handel|${m.slot}|${esc(q.id)}|${q.prijs}" data-ok="1"`)).join(' ');
+  const rijen = mede.map((m) => `<li class="vb-tip"><b>${esc(m.naam)}</b> ${knop('mede', 'Gift van €50', ` data-id="gift|${m.slot}" data-ok="1"`)} ${knop('mede', 'Vriendschappelijk', ` data-id="vriend|${m.slot}" data-ok="1"`)}${eigen.length ? `<div>${handel(m)}</div>` : ''}</li>`).join('');
+  return `<article>${tussen('Medespelers')}${vragen ? `<ul>${vragen}</ul>` : ''}${rijen ? `<ul>${rijen}</ul>` : ''}<p class="vb-tip">Elke speler beheert zijn eigen club. Een gift, een verkoop of een wedstrijd gaat pas door als de ander ja zegt; bij een verkoop houd je je speler tot de koper hem heeft ontvangen.</p></article>`;
+}
+
 function sponsorsHtml(c) {
   const slots = (c.sponsors && c.sponsors.slots) || [];
   if (!slots.length) return `<article class="vol">${tussen('Sponsors')}<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Geen sponsors dit seizoen</p><p class="ds-z-leeg__tekst">Aan het begin van een seizoen komen er nieuwe aanbiedingen.</p></div></article>`;
@@ -121,7 +141,7 @@ export function clubBodyHtml(view) {
   // #1243: dezelfde lege staat als Bedrijven en Te koop (beeld, kop, één zin, een knop naar waar je begint) in plaats van een kale tekstkaart
   if (!C.hasCareer(c)) return `<div class="ds-z-leeg ds-zeef bz-leeg" data-leeg="club"><span class="ds-z-leeg__beeld bz-leeg-beeld">${icoon('schild', { maat: 'xl', cls: 'bz-leeg-ic' })}</span><h3 class="ds-z-leeg__kop">Nog geen voetbalcarrière</h3><p class="ds-z-leeg__tekst">Speel je bij een club en heb je genoeg verdiend, dan koop je hier een aandeel in een club.</p><button type="button" class="ds-z-knop" data-goto="voetbal">Naar Voetbal</button></div>`;
   const msg = (view && view.msg) || '';
-  return `${msg ? `<p class="vb-tip" role="status">${esc(msg)}</p>` : ''}<div class="vb-clubraster">${kitHtml(view && view.kit, getClub(c.club))}<div class="vb-kolom" style="gap:var(--ds-s-5)">${profielHtml(c, getClub)}${aandeelHtml(c, money, getClub)}</div>${sponsorsHtml(c)}</div>`;
+  return `${msg ? `<p class="vb-tip" role="status">${esc(msg)}</p>` : ''}<div class="vb-clubraster">${kitHtml(view && view.kit, getClub(c.club))}<div class="vb-kolom" style="gap:var(--ds-s-5)">${profielHtml(c, getClub)}${aandeelHtml(c, money, getClub)}${medeHtml(view)}</div>${sponsorsHtml(c)}</div>`;
 }
 // view = { career, money, getClub, msg, confirm, kit }: zo is de HTML een pure functie van de stand.
 export function clubHtml(view) {
@@ -129,7 +149,14 @@ export function clubHtml(view) {
 }
 
 const refs = new WeakMap();
-export const clubView = (world, extra = {}) => ({ career: V.getCareer(), money: world && world.money, getClub: V.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(V.getCareer(), V.getClub), ...extra });
+// De spelers die je aan een medespeler kunt aanbieden: de reserves (niet de hoofdpersoon), de laagste rating eerst, hooguit drie, met een eerlijke prijs.
+function reserveSpelers(c) {
+  if (!C.hasCareer(c)) return [];
+  const sq = C.squadOf(c, c.club, V.getClub).filter((q) => !q.protagonist);
+  if (sq.length <= C.MIN_SQUAD) return [];
+  return sq.map((q) => ({ id: q.id, naam: q.name, rating: playerRating(q), prijs: Math.min(50000, Math.max(50, T.priceOf(q))) })).sort((a, b) => a.rating - b.rating || (a.id < b.id ? -1 : 1)).slice(0, 3);
+}
+export const clubView = (world, extra = {}) => ({ career: V.getCareer(), money: world && world.money, getClub: V.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(V.getCareer(), V.getClub), mede: medespelers(world), open: openVoorstellen(world), eigen: reserveSpelers(V.getCareer()), ...extra });
 export function renderClubPanel(el, world, rerender = null) {
   if (!el) return;
   const had = refs.has(el);
@@ -194,6 +221,11 @@ export function clubAct(world, d) {
   if (a === 'annuleer') cui.confirm = null;
   else if (a === 'koop') { if (!ask(a)) { const [club, share] = id.split('|'); const r = V.buyShare(world, club, Number(share)); cui.msg = r.ok ? `Aandeel gekocht voor ${euro(r.price)}.` : r.reason || 'Dat lukt nu niet.'; } }
   else if (a === 'tribune') { if (!ask(a)) { const r = V.buildTribune(world, V.getCareer().club, id); cui.msg = r.ok ? `Tribune gebouwd: plaats voor ${r.capacity} toeschouwers.` : r.reason || 'Dat lukt nu niet.'; } }
+  else if (a === 'mede') { // een voorstel aan een medespeler of een antwoord op het zijne (voetbalclubnet.js); jij betaalt alleen uit je eigen zak
+    const s = clubSessieVan(world), [wat, wie, spelerId, prijs] = id.split('|');
+    const r = !s ? { ok: false, reason: 'Je zit niet in een sessie.' } : wat === 'gift' ? s.bied('s' + (Number(wie) | 0), 'kas', { amount: 50 }) : wat === 'handel' ? s.bied('s' + (Number(wie) | 0), 'handel', { playerId: spelerId, price: Number(prijs) }) : wat === 'vriend' ? s.bied('s' + (Number(wie) | 0), 'wedstrijd', {}) : s.antwoord(wie, wat === 'ja');
+    cui.msg = r.ok ? (wat === 'ja' || wat === 'nee' ? 'Je antwoord is verstuurd.' : 'Je voorstel is verstuurd.') : r.reason || 'Dat lukt nu niet.';
+  }
   else if (a === 'kitvar') { V.replaceCareer(KIT.withKitChoice(V.getCareer(), { variant: id })); cui.msg = ''; }
   else if (a === 'kitnum') { const c = V.getCareer(), nu = KIT.kitChoice(c).number, n = Math.max(1, Math.min(99, nu + (Number(id) || 0))); V.replaceCareer(KIT.withKitChoice(c, { number: n })); }
   else if (a === 'verkoop') { if (!ask(a)) { const r = V.sellShare(world, id); cui.msg = r.ok ? `Aandeel verkocht voor ${euro(r.price)}.` : r.reason || 'Dat lukt nu niet.'; } }

@@ -106,7 +106,7 @@ const ACTIVITEIT = {
   vaardienst: DEELS, // #1568: een gast vaart zijn eigen kadedienst in een vrije rondvaartboot bij de haven (G); alleen de klaarliggende dienstboot verschijnt nog bij de speler zelf
   safehuis: DEELS, thuis: DEELS, geheimen: DEELS, wandeling: DEELS, snackketen: DEELS, evenementen: DEELS,
   pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
-  voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
+  voetbaltraining: WERKT, // de trainingsoefening (#1109) is lokaal per speler; een gast doet dezelfde oefening in zijn eigen spel (GAST_ACTIVITEITEN)
   telefoon: WERKT, // S3 (#1474): telefoon, meldingen en Kiekdoar lopen lokaal in de gastlus (#1473); S15: de nieuwsticker ook (updateNieuws, eigen rij per speler)
   // F3q (#1460): de radio. Zenderkaart en wissel zijn lokaal; in een gedeeld voertuig kiest de bestuurder en gaat zijn keuze 1,6 s na de
   // laatste tik over het net (radiogroup.js), de meerijder hoort die zender en ziet de kaart met "de bestuurder kiest" (zijn N wisselt niet).
@@ -192,7 +192,6 @@ export const DEELS_KEUZE = {
   wandeling: { route: 'host-only', rol: 'wandelaar', reden: 'De wandeling zet je lichaam en de camera in de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen wandeling op het eigen scherm, zoals hengelen.' },
   snackketen: { route: 'host-only', rol: 'klant', reden: 'De snackketen draait op de voorraad en de keten van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen ketenstand per speler in de eigen opslag.' },
   evenementen: { route: 'host-only', rol: 'bezoeker', reden: 'De evenementen hangen aan de kalender en de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Per speler bijhouden welke evenementen hij meemaakte.' },
-  voetbaltraining: { route: 'lokaal', rol: 'eigen speler', reden: 'De oefening is van jouw eigen carrière en spel; een gast traint in zijn eigen spel, nu zonder oefening (snelle training).', kandidaat: 'lokaal', nodig: 'De oefening zelf voor een gast, zonder zijn lichaam bij wie het spel opende vast te zetten (#1109).' },
   // #675: de snackwagen is van de speler, niet van de wereld. Een gast opent zijn eigen wagen in
   // zijn eigen spel; de dagomzet en de upgrades horen bij zijn eigen save, dus er is geen gedeelde pot.
   fjord: { route: 'lokaal', rol: 'eigen wagen', reden: 'De snackwagen en zijn dagomzet zijn van jouw eigen opgeslagen spel; een gast opent zijn eigen wagen in zijn eigen spel.', kandidaat: 'lokaal', nodig: 'Een eigen Fjord per speler in de eigen opslag.' },
