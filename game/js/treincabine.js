@@ -103,7 +103,7 @@ const CSS = `
 #hud .tc-cab[hidden], #hud .tc-result[hidden] { display: none; }
 #hud .tc-cab { position: absolute; bottom: var(--hud-bottom, 22px); left: max(300px, calc(50% - 350px)); display: grid; grid-template-columns: auto auto auto minmax(190px, 1fr); gap: 4px 18px; align-items: center; width: min(700px, calc(100vw - 316px)); padding: 10px 18px 8px 14px; color: var(--ds-c-creme); text-shadow: var(--hud-shadow); pointer-events: none; z-index: 4;
   background: linear-gradient(0deg, color-mix(in srgb, var(--ds-c-glas) 96%, transparent), color-mix(in srgb, var(--ds-c-glas-2) 90%, transparent)); border-bottom: 3px solid var(--ds-c-licht-groen); }
-#hud .tc-cab .tc-sign { width: 58px; height: 58px; border-radius: 50%; background: var(--ink, #f0ede4); border: 6px solid var(--mk-danger, #d93f3f); color: var(--gd, #0f5c30); font: bold 22px Arial, sans-serif; display: flex; align-items: center; justify-content: center; text-shadow: none; }
+#hud .tc-cab .tc-sign { width: 58px; height: 58px; border-radius: 50%; background: var(--ink, #f0ede4); border: 6px solid var(--mk-danger, #d93f3f); color: var(--gd, #0f5c30); font: bold 22px var(--ds-font-tekst); display: flex; align-items: center; justify-content: center; text-shadow: none; }
 #hud .tc-cab .tc-sign.none { background: color-mix(in srgb, var(--ds-c-creme) 12%, transparent); border-color: color-mix(in srgb, var(--ds-c-creme) 30%, transparent); color: color-mix(in srgb, var(--ds-c-creme) 50%, transparent); font-size: 14px; }
 #hud .tc-cab .tc-speed { text-align: center; line-height: 1; }
 #hud .tc-cab .tc-speed b { display: block; font-weight: normal; font-size: 46px; letter-spacing: 1px; color: var(--mk-mission, #e8c93a); }
