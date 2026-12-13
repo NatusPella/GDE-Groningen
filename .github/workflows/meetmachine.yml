@@ -59,7 +59,7 @@ concurrency:
 
 jobs:
   meten:
-    if: github.repository == 'NatusPella/GDE-Groningen' && github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
