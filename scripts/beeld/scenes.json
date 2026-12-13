@@ -541,7 +541,12 @@
         }
       ]
     },
-    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" },
+    {
+      "id": "benchmark-keuze",
+      "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen",
+      "soort": "benchmark",
+      "plek": "thuis"
+    },
     {
       "id": "p01-menu-loopbaan",
       "titel": "Pauzemenu, Loopbanen (#1010)",
@@ -5687,6 +5692,57 @@
         },
         {
           "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "f1ux-zoek",
+      "titel": "Pauzemenu: de zoeker vindt een activiteit op naam (golf 3, F1)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); if(![...document.querySelectorAll('#pause-menu .pm-find-r')].some(x=>/Activiteit/i.test(x.innerText))) throw new Error('geen activiteit als treffer');"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "f1ux-zoek-gekozen",
+      "titel": "Pauzemenu: de gekozen activiteit staat gekozen in Activiteiten (golf 3, F1)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); const r=[...document.querySelectorAll('#pause-menu .pm-find-r')].find(x=>/Activiteit/i.test(x.innerText)); if(!r) throw new Error('geen activiteit als treffer'); r.click(); await sl(700); if(![...document.querySelectorAll('#pause-menu [data-todo][aria-current=\"true\"]')].some(x=>x.getClientRects().length)) throw new Error('de gekozen rij staat niet in de lijst');"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "f1ux-retour",
+      "titel": "Werkplaats: na een upgrade staat Terugdraaien onder de bon en in de voet (golf 3, F1)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const PM=await import('/js/pausemenu.js'); PM.closePauseMenu(); await sl(400); const SH=await import('/js/shops.js'); const SHU=await import('/js/shopui.js'); const s=SH.getShopsForRender().find(q=>q.type==='tuning'); if(!s) throw new Error('geen tuningwinkel'); const p=w.player; const v=SH.spawnStockVehicle(w,'mug',p.x+3,p.y+3,0); if(!v) throw new Error('geen voertuig'); v.playerOwned=true; p.x=v.x; p.y=v.y; p.enterVehicle(v,w); w.money=5000; await sl(500); SHU.openShopMenu(w,SH.shopMenuFor(w,s)); await sl(800); const rij=[...document.querySelectorAll('#shop-menu .sm-item')].find(b=>/^u-/.test(b.dataset.id)&&b.dataset.id!=='u-fix'&&b.dataset.id!=='u-pimp'&&b.getAttribute('aria-disabled')!=='true'); if(!rij) throw new Error('geen upgrade te koop'); rij.click(); await sl(300); const k=document.querySelector('#shop-menu .sm-buy'); const voor=w.money; k.click(); await sl(600); if(w.money===voor){k.click(); await sl(600);} const u=document.querySelector('#shop-menu .sm-undo'); if(!(u&&u.getClientRects().length)) throw new Error('geen knop Terugdraaien'); u.focus();"
+        },
+        {
+          "wacht": 20
         }
       ]
     }
