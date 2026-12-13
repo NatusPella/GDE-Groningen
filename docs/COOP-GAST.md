@@ -1245,3 +1245,9 @@ Een Samen-spelen-regel per aanpassing (volledige lijst met bestand, oplossing en
 - **Openbare lijst:** het wachtwoord zit in het versleutelde join-verzoek; zonder correct wachtwoord opent de host geen kamer. De toestemmingstekst zegt eerlijk dat de host bij aanklopen je IP-adres ziet.
 - **Onleesbaar aanbod:** een gast negeert een onleesbaar aanbod zoals de host (wacht op het volgende) en geeft niet op.
 - **TCP-route:** plekken worden pas bezet na de sleutelcontrole; hoogstens drie stille verbindingen per adres en zes in totaal, time-out 2,5 s; sleutel en tokens uit crypto.
+
+## Props rond elke speler en hoe iets kapotging (golf5-h1)
+
+- **De straat doet mee rond iedereen.** Bomen, verkeerslichten, flitspalen en het straatmeubilair uit de kaart bestaan zolang íémand van de sessie erbij in de buurt is (`playerreach.js`, `reachPoints`), niet alleen de speler van het eigen apparaat; een voertuig van een gast is pas 'ver' als het bij niemand in de buurt is. Het breken rekent de host voor elk voertuig, ook dat van een gast; geld en ster gaan naar wie reed (`hit.gast`). Nog niet rond elke speler: de lantaarns van de nachtverlichting en de cell-props van de stad (`cityprops.js`) volgen de camera van dit apparaat.
+- **Hoe het kapotging.** `MISC_KAPOTSLAG` (`kapotrichting.js`) draagt per recent kapot ding richting (256 stappen) en snelheid; de gast laat het dezelfde kant op vallen. Een oudere host zonder dit stukje: de gast breekt met de vaste richting. De kapotlijst kent ook de straatrommel (kliko, scooter, container, plantenbak, reclamezuil, kabelkast, bord, nietje, brugleuning) en het kaartmeubilair (fietsenrek, vangrail, hek, bushokje, paaltje, heg).
+- **Wie later aansluit** krijgt de lijst van kapotte sleutels (`brokenKeysAll`); wie wegvalt laat niets achter, want alle props zijn kaartdata.

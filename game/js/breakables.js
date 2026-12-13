@@ -66,7 +66,7 @@ export function brokenKeysNear(points, r) {
     const m = KEY_RE.exec(key); if (!m) continue;
     let near = false;
     for (const q of points) if (Math.hypot(b.x - q.x, b.y - q.y) <= r) { near = true; break; }
-    if (near) out.push({ key, kind: m[1], x10: +m[2], y10: +m[3] });
+    if (near) out.push({ key, kind: m[1], x10: +m[2], y10: +m[3], nx: b.nx, ny: b.ny, speed: b.speed, age: world ? world.time - b.t : 99 });
   }
   return out;
 }
@@ -77,12 +77,13 @@ export function brokenKeysAll(max = 400) {
   return out;
 }
 // Een gast breekt hetzelfde ding dat bij de gastheer kapot is (de prop moet bij hem ingeladen zijn; anders volgt dat bij de volgende melding).
-export function breakPropByKey(key, x, y, dx = 0, dy = 1) {
+export function breakPropByKey(key, x, y, dx = 0, dy = 1, speed = 3) {
   if (broken.has(key) || !world) return false;
   const p = propsNear(x, y, 0.6, []).find((q) => q.key === key);
   if (!p) return false;
   const n = Math.hypot(dx, dy) || 1;
-  breakProp(p, { vx: dx / n * 3, vy: dy / n * 3, nx: dx / n, ny: dy / n, speed: 3, lift: 0.5, byPlayer: false });
+  const sp = Number.isFinite(speed) && speed > 0 ? speed : 3;
+  breakProp(p, { vx: dx / n * sp, vy: dy / n * sp, nx: dx / n, ny: dy / n, speed: sp, lift: 0.5, byPlayer: false });
   return true;
 }
 // De gastheer heeft het weer heel gemaakt (of ruimt het op): de gast ook.
@@ -449,7 +450,7 @@ function dropTwins(p) {
 export function breakProp(p, hit) {
   if (broken.has(p.key)) return;
   removeProp(p);
-  broken.set(p.key, { t: world.time, x: p.x, y: p.y, restore: p.onRestore || null });
+  broken.set(p.key, { t: world.time, x: p.x, y: p.y, restore: p.onRestore || null, nx: hit.nx, ny: hit.ny, speed: hit.speed }); // richting en snelheid gaan mee naar gasten (kapotrichting.js)
   if (p.onBreak) p.onBreak(p);
   dropTwins(p);
   for (const f of breakListeners) { try { f(p, hit); } catch (e) { console.warn(e); } }

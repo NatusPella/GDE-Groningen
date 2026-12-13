@@ -28,6 +28,7 @@ import { verzamelBussen, codeerBussen, leesBussen } from './multiplayerbussen.js
 import { getLiveBussen } from './vehicle/buspop.js';
 import { codeerDressing, leesDressing, telDressing } from './multiplayerdressing.js';
 import { codeerInbraak, leesInbraak } from './multiplayerinbraak.js';
+import { codeerKapotslag, leesKapotslag, KAPOTSLAG_MAX_LEEFTIJD } from './kapotrichting.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
 export const EXTRA_VERSIE = 1;
@@ -96,6 +97,8 @@ export const MISC_GORE = 21;
 export { leesGore, nieuweGore };
 // #1401: de woningen waar ingebroken is (pandzaad en of de bewoner neerligt; multiplayerinbraak.js): elke speler ziet ze open. Nieuwe tag: een oudere gast slaat hem over.
 export const MISC_INBRAAK = 22;
+// golf5-h1: hoe de kapotte props van de host kapotgingen (richting en snelheid, kapotrichting.js): de gast laat ze dezelfde kant op vallen. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_KAPOTSLAG = 23;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -188,6 +191,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   for (const l of lichten.slice(0, MAX_LICHTEN)) uit.lichten.push({ i: l.i, t: l.t });
 
   // kapotte objecten: alleen bij een verandering, plus een controle af en toe (een verloren bericht herstelt zo)
+  let recenteBreuk = [];
   if (deps.gebroken) {
     const lijst = deps.gebroken(bij, KAPOT_RADIUS).filter((b) => KAPOT_SOORTEN.includes(b.kind)).slice(0, MAX_KAPOT);
     const hash = lijst.map((b) => b.key).sort().join('|');
@@ -195,6 +199,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
       geheugen.kapotHash = hash; geheugen.kapotAt = now;
       uit.kapot = lijst.map((b) => ({ soort: KAPOT_SOORTEN.indexOf(b.kind), x10: b.x10, y10: b.y10 }));
     }
+    recenteBreuk = lijst.filter((b) => Number.isFinite(b.nx) && Number.isFinite(b.ny) && b.age < KAPOTSLAG_MAX_LEEFTIJD).map((b) => ({ soort: KAPOT_SOORTEN.indexOf(b.kind), x10: b.x10, y10: b.y10, nx: b.nx, ny: b.ny, speed: b.speed }));
   }
   if (deps.misc) uit.misc = deps.misc(bij, geheugen, now) || [];
   // wie een wapen heeft of vecht, de open deuren van voertuigen en wat de host nog meer beweegt: elk als een eigen stukje (alleen bij een verandering, en elke MISC_EVERY s)
@@ -231,6 +236,8 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   st(MISC_DRESSING, codeerDressing(world.stadDressing), !telDressing(world.stadDressing));
   // de woningen waar ingebroken is (#1401): een leeg stukje ruimt bij de gast op (de lijst valt weg)
   const ibk = world.inbraakGeopend instanceof Map ? world.inbraakGeopend : null; st(MISC_INBRAAK, codeerInbraak(ibk), !ibk || !ibk.size);
+  // hoe wat net kapotging viel (golf5-h1): een leeg stukje als er niets nieuws is
+  st(MISC_KAPOTSLAG, codeerKapotslag(recenteBreuk), !recenteBreuk.length);
   geheugen.n++;
   return uit;
 }
@@ -968,6 +975,12 @@ export function standDressing(stand, nu) {
   const m = versStuk(stand, MISC_DRESSING, nu);
   if (!m) return null;
   return m.dressing !== undefined ? m.dressing : (m.dressing = leesDressing(m.data));
+}
+// Hoe de recent kapotte props van de host kapotgingen: Map sleutel -> { nx, ny, speed }, of null zonder vers stukje (de gast breekt dan met de vaste richting)
+export function standKapotslag(stand, nu) {
+  const m = versStuk(stand, MISC_KAPOTSLAG, nu);
+  if (!m) return null;
+  return m.kapotslag !== undefined ? m.kapotslag : (m.kapotslag = leesKapotslag(m.data, KAPOT_SOORTEN));
 }
 // De woningen waar ingebroken is (#1401): Map pandzaad -> toestand, of null zonder vers stukje (dan houdt de gast wat hij had)
 export function standInbraak(stand, nu) {

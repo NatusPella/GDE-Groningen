@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: een prop die bij de host kapotgaat valt bij de gast dezelfde kant op en even hard als bij de host (richting en snelheid gaan mee in een nieuw EXTRA-stukje); een oudere host of gast blijft werken met de vaste richting.
 - Samen spelen: de straat doet mee rond elke speler. Bomen, verkeerslichten, flitspalen en het straatmeubilair staan nu ook bij een gast die ver van wie het spel opende rijdt, en een voertuig van een gast botst daar tegen losse props; tot nu toe bestond de wereld alleen rond de speler van het eigen apparaat. Dit is voor iedere speler gelijk en een gast die wegvalt of later aansluit krijgt de props van zijn buurt zoals die zijn.
 - Lopen: je schopt nu alles van klasse licht weg (tot 25 kg, ook een kliko), op één plek vastgelegd in plaats van twee getallen die niet gelijk waren; een bank of fietsenrek blijft je tegenhouden. Een boomstam op het land doet bij een klap evenveel schade als een boom in de stad (vanaf 6 m/s in plaats van 9). Samen spelen: de grens is voor elke speler gelijk; ook een gast schopt en rijdt ze om.
 - Heggen: een lage heg (tot 1,2 m) is geen muur meer maar een rem: je rijdt erdoorheen met 30% minder snelheid en bladeren die opvliegen, en te voet loop je er gewoon door; een hogere heg breekt in stukken van 3 m vanaf 4 m/s en stopt je eronder. Samen spelen: de heg is kaartdata en voor elke speler gelijk; kapotte heggen gaan mee in de lijst naar gasten, ook voor wie als gast rijdt.
