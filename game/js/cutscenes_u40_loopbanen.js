@@ -218,6 +218,8 @@ S['h10x-balen.2'] = spec('J3', ['tante_aaltje'], [
     { on: 'Dan hebben we mazzel g', actor: 'tante_aaltje', anim: 'nod' },
     { on: 'Dat is de bedoeling. D', actor: 'tante_aaltje', anim: 'point' },
   ], 'Balen op de wagen: afrekening');
+// Tante Aaltjes erf is hoeve Zeldenrust bij Warffum (het doel van de stap); J3 is sinds canonbesluit 2 (13-12) het erf van Tessa's ouders bij Siddeburen
+for (const id of ['h10x-bieten', 'h10x-bieten.2', 'h10x-balen', 'h10x-balen.2']) S[id].place = { at: [53.3951, 6.5372], facing: 90 };
 S['h10x-boerderij'] = spec('J3', ['anneke'], [
     { on: 'Ik wil zien wat', actor: 'anneke', anim: 'talk' },
     { on: 'Ik kijk altijd', actor: 'anneke', anim: 'nod' },
