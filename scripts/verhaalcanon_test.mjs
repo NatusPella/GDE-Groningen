@@ -41,7 +41,7 @@ t('de nieuwe canon staat er: vierentwintig, vijf jaar', () => {
 
 t('Tessa komt van het platteland: dossier, karakterbonus en opening-bijbel zeggen hetzelfde', () => {
   const d = tekst.get('game/js/characterdossiers_leads.js');
-  assert.ok(d.includes('boerendochter van het platteland'), 'dossier origin');
+  assert.ok(d.includes('boerendochter van een erf bij Siddeburen'), 'dossier origin (canonbesluit 2, 13-12)');
   assert.ok(d.includes('vanaf haar achttiende in Stad'), 'naar Stad voor de studie');
   assert.ok(d.includes('dorpsteam'), 'dorpsteam');
   const kb = tekst.get('game/js/karakterbonus.js');
