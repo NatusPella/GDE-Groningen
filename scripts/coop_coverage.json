@@ -592,7 +592,7 @@
     "freightchain",
     "freightlive",
     "crewroles",
-    "lijndienst"
+    "scheduledline"
    ],
    "eigenaar": "speler",
    "gast": "Eigen bezit in de eigen progress; medespelers zien jouw percelen als gekleurde omtrek met naam (ID-verzameling); een gast kan op andermans perceel meewerken voor loon.",

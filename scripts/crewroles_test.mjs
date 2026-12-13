@@ -1,9 +1,9 @@
-// Rollen koppelen aan scherm en voertuig, en de vaste lijndienst (#1375, #1376, #1377): game/js/crewroles.js, lijndienst.js, het roer in loopbaansamen.js. Puur, geen netwerk.
+// Rollen koppelen aan scherm en voertuig, en de vaste lijndienst (#1375, #1376, #1377): game/js/crewroles.js, scheduledline.js, het roer in loopbaansamen.js. Puur, geen netwerk.
 //   node scripts/crewroles_test.mjs
 import assert from 'node:assert/strict';
 import * as S from '../game/js/loopbaansamen.js';
 import * as R from '../game/js/crewroles.js';
-import * as LD from '../game/js/lijndienst.js';
+import * as LD from '../game/js/scheduledline.js';
 import { magBesturen as kanBesturen } from '../game/js/coopbestuur.js';
 
 let n = 0, fails = 0;
