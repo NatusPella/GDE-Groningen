@@ -301,6 +301,8 @@
         }
       ]
     },
-    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" }
+    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" },
+    { "id": "p24-menu-garage", "titel": "Pauzemenu, garage (eigen voertuigen, ook voor een gast via bezorgen)", "soort": "menu", "tab": "garage", "plek": "thuis" },
+    { "id": "p24-winkeldeur-auto", "titel": "Autowinkel: nu ook open voor een gast met eigen geld", "soort": "winkel", "winkel": 0, "cam": [5, -6, 2] }
   ]
 }
