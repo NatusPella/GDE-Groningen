@@ -20,7 +20,11 @@ const cine = await imp('cinematics'); const BM = await imp('bigmoment');
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 w.devInvuln = true; D.input.canLock = () => false;
 if (document.pointerLockElement) document.exitPointerLock();
-const shot = async (name, wait = 1200) => { await sleep(wait); console.log('[capture] ' + name); await sleep(700); done.push(name); };
+// #1509: een animatie die blijft lopen (puls van de sterren, het plaatje van de plek) stond per run op een andere fase op het moment van de
+// foto (moment-wanted en moment-gebied wezen net te veel af). Alle animaties van de pagina gaan voor de foto naar hun eindstand, of
+// naar een vaste fase (700 ms) als ze oneindig lopen; dan is het beeld niet meer afhankelijk van de wandklok.
+const bevries = () => { for (const a of document.getAnimations()) { try { const e = a.effect.getComputedTiming().endTime; a.pause(); a.currentTime = Number.isFinite(e) ? e : 700; } catch (er) { /* geen tijdlijn */ } } };
+const shot = async (name, wait = 1200) => { await sleep(wait); bevries(); await sleep(150); console.log('[capture] ' + name); await sleep(700); done.push(name); };
 const only = (window.__shotsOnly || '').split(',').filter(Boolean);
 const wil = (n) => !only.length || only.includes(n);
 const moment = async (naam, o) => {

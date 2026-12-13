@@ -15,7 +15,7 @@ import { zetCutStil, cutStil } from './sfx/cutstil.js';
 import { plan as mixPlan, speechDuckFactor, categoryLevel, duckVeilig } from './sfx/mixplan.js';
 import { speechDuckStep } from './sfx/sfxfeel.js';
 import { createLinkups } from './sfx/linkups.js';
-import { brakeSoundOn, brakeFollow, brakeReleaseTimes } from './sfx/remgeluid.js';
+import { brakeSoundOn, brakeFollow, brakeReleaseTimes, squealLevelStep, SQUEAL_HOLD_S, SQUEAL_FADE_TAU, SQUEAL_STOP_AFTER_S } from './sfx/remgeluid.js';
 import { createSamples, SAMPLE_INFO, vervangSleutel, variatie, autoDeurPlan, slipLoopNiveau, slipLoopRate, grindNodig, DRIFT_SLIP, driftLoopNiveau, driftLoopRate, HANDREM_MIN_V, SLIPSTOOT_SLIP } from './sfx/samples.js';
 import { initAmbience, updateAmbience, ambienceStats, getPlace, playAnimalCall } from './sfx/ambience.js';
 import { roomMusicHz } from './sfx/binnenklank.js';
@@ -2462,7 +2462,7 @@ function buildHornVoice() {
 // The recorded tyre squeal (sfx/samples.js, #460): one chirp per slide, not an endless loop. It starts from the beginning of the
 // recording once the slide has lasted SQUEAL_MIN_S (a one-frame twitch makes no sound), loops the steady middle while the slide
 // lasts (level and pitch follow the slip) and fades out when the grip is back for SQUEAL_HOLD_S. The synth voice stays underneath.
-const SQUEAL_MIN_S = 0.08, SQUEAL_HOLD_S = 0.12;
+const SQUEAL_MIN_S = 0.08;   // SQUEAL_HOLD_S komt uit sfx/remgeluid.js (#1528)
 function startSquealSample(voice, buffer) {
   const src = ctx.createBufferSource();
   src.buffer = buffer;
@@ -2491,8 +2491,8 @@ function startPlainLoop(voice, buffer) {
 }
 function stopSquealSample(l, t) {
   l.gain.gain.cancelScheduledValues(t);
-  l.gain.gain.setTargetAtTime(0, t, 0.05);
-  try { l.src.stop(t + 0.35); } catch (e) { devWarn('audio', e); }
+  l.gain.gain.setTargetAtTime(0, t, SQUEAL_FADE_TAU);
+  try { l.src.stop(t + SQUEAL_STOP_AFTER_S); } catch (e) { devWarn('audio', e); }
 }
 
 function updateSqueal(dt, world) {
@@ -2521,7 +2521,7 @@ function updateSqueal(dt, world) {
     setPannerPos(voice.panner, best.x, best.y, 0.4, !voice.fresh);
     voice.fresh = false;
   }
-  voice.level += (target - voice.level) * Math.min(1, dt * (target > voice.level ? 12 : 5));
+  voice.level = squealLevelStep(voice.level, target, dt);   // #1528: omlaag binnen ca. 0,1 s
   if (voice.level < 0.002 && target === 0) voice.level = 0;
   voice.gain.gain.setTargetAtTime(voice.level, t, 0.03);
   const buf = samples && samples.buffer('band_piep_bocht');

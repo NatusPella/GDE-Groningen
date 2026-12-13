@@ -7,6 +7,7 @@
 import { noteMoney } from './finance.js';
 import { euro } from './geldtekst.js';
 import * as L from './bezitlive.js';
+import { barCount } from './snackchain_owner.js'; // #1378 S7: de bars van Kroketkoning tellen mee in de eindscore
 import * as SN from './snackvan.js';
 import * as SP from './pitch.js';
 import { hoofdspeler } from './players.js';
@@ -111,7 +112,7 @@ export function snackView(w) {
   const owner = L.snackChainOwner();
   const spots = spotRows();
   const own = { ...S.own, forecast: forecastOwn(), hasWagon: L.myMobile().some((m) => m.id === 'frietwagen'), tierDef: SN.TIERS[S.own.tier], numbers: SN.offeringNumbers(S.own.menu, S.up, owner) };
-  const sc = SN.empireScore(S, day, { chains: L.chainViews().filter((c) => c.closedDays > 0 || c.margin >= 0.3).length });
+  const sc = SN.empireScore(S, day, { chains: L.chainViews().filter((c) => c.closedDays > 0 || c.margin >= 0.3).length, bars: barCount() });
   return { open: snackOpen(), hint: snackOpen() ? '' : snackHint(), day, money: money(w), active: SN.isActive(S), rep: S.rep, effRep: SN.effRep(S, day), up: S.up, spots, own, fleet: S.fleet.map((f) => ({ ...f, tierDef: SN.TIERS[f.tier], wage: SN.staffWage(f.staff.skill, f.wageUp), spotName: f.spot ? SP.spotDef(f.spot).short : null })),
     rival: { name: RV.RIVAL_NAME, owner: RV.RIVAL_OWNER, spots: S.rival.spots.length, pand: S.rival.pand, chain: S.rival.chain, mood: S.rival.mood, rep: S.rival.rep }, gw: neighbourhood(S, day), score: sc, goals: SN.goalStatus(S, { day }), pending: SN.pendingEvent(S), war: S.ev.war && S.ev.war.until >= day ? S.ev.war : null,
     rang: rankView(S), pantry: pantryView(S),

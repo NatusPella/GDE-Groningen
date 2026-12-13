@@ -3,6 +3,7 @@
 // Pure simulatie: elk loopbaanmoment biedt beide keuzes, verder-keuze laat het verhaal
 // ongehinderd doorlopen, dieper-keuze start de juiste keten, geen blokkade, geen herhaling.
 
+import './node3d.mjs';
 import {
   CAREER_CHOICE_MOMENTS,
   getMomentsForStep,
@@ -20,6 +21,8 @@ import {
   getCareerChainDuration,
   isCalmCareerMoment,
   careerIntroNote,
+  careerIntroHint,
+  careerChoiceOptions,
 } from '../game/js/career_choice.js';
 
 import {
@@ -292,9 +295,42 @@ function testRustigeIntro() {
   console.log('  ok');
 }
 
+// #1531 (besluit 13-12): elke kennismaking begint met een natuurlijke hint van een bekende, met plek en eerste klus; de kaart heeft twee keuzes
+async function testHintEnKaart() {
+  console.log('test: hint in de wereld en twee keuzes (#1531)');
+  for (const m of CAREER_CHOICE_MOMENTS.filter((x) => x.moment === 'intro')) {
+    for (const char of ['tammo', 'anita']) {
+      const h = careerIntroHint(m, char);
+      assert(h && h.vak === m.loopbaan, `hint voor ${m.loopbaan}`);
+      assert(h.wie === (char === 'tammo' ? 'Anita' : 'Tammo'), 'de hint komt van de partner');
+      assert(/Eerste klus:/.test(h.tekst) && /Begin|Overzicht/.test(h.tekst), `hint ${m.loopbaan} noemt plek en klus`);
+      assert(h.tekst.split(/(?<=\.)\s+/).every((z) => z.split(/\s+/).length <= 40), `hint ${m.loopbaan}: geen muur van tekst`);
+    }
+  }
+  // de markering in de wereld: een vak met een startbaan heeft die baan echt (sidejobs.js) en de hint wijst naar de kaart
+  const { SIDE_JOBS } = await import('../game/js/sidejobs.js');
+  const { vakVanBaan } = await import('../game/js/loopbaan.js');
+  for (const m of CAREER_CHOICE_MOMENTS.filter((x) => x.moment === 'intro')) {
+    const h = careerIntroHint(m, 'tammo');
+    if (!h.baan) continue;
+    assert(SIDE_JOBS.some((j) => j.id === h.baan) && vakVanBaan(h.baan) === m.loopbaan, `${m.loopbaan}: de startbaan ${h.baan} bestaat en hoort bij het vak`);
+    assert(/op je kaart/.test(h.tekst), `${m.loopbaan}: de hint wijst naar de kaart`);
+  }
+  assert(careerIntroHint(null) === null, 'geen moment, geen hint');
+  for (const m of CAREER_CHOICE_MOMENTS) {
+    const opties = careerChoiceOptions(m, 'Uitleg.');
+    assert(opties.length === 2, 'twee keuzes, geen drie');
+    assert(opties[0].keuze === 'dieper' && opties[0].primair && opties[0].hotkey === '1', 'hoofdkeuze: nu beginnen op toets 1');
+    assert(opties[1].keuze === 'later' && !opties[1].primair && opties[1].hotkey === '2', 'tweede keuze: straks op toets 2');
+    assert(handleCareerChoice({ moment: m, keuze: 'later' }).ok && handleCareerChoice({ moment: m, keuze: 'dieper' }).ok, 'beide keuzes werken');
+  }
+  console.log('  ok');
+}
+
 // Draai alle tests
 console.log('=== Test: loopbaan-keuzemomenten ===\n');
 testRustigeIntro();
+await testHintEnKaart();
 
 testValidation();
 testKoppeltabel();

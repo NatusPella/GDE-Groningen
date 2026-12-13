@@ -330,6 +330,7 @@
     "lijnloon",
     "ridespots",
     "taxibord",
+    "taxipassagier3d",
     "bootstoot",
     "veerstatus",
     "shiftlength",
@@ -846,6 +847,7 @@
     "carbidrules",
     "tuning*",
     "vehiclelook*",
+    "vehiclewear",
     "showroomplan",
     "kapperkeuze",
     "garageknown",
@@ -859,7 +861,8 @@
     "scripts/coopbezit_test.mjs",
     "scripts/tuningplan_test.mjs",
     "scripts/garage_zone_test.mjs",
-    "scripts/garageknown_test.mjs"
+    "scripts/garageknown_test.mjs",
+    "scripts/vehiclewear_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -928,6 +931,7 @@
     "multiplayermeerijcam",
     "meerijden",
     "seating3d",
+    "instapketen",
     "seatiles",
     "voertuigbediening",
     "heli*",
@@ -955,7 +959,8 @@
     "scripts/coopmeerijden_test.mjs",
     "scripts/coopboot_test.mjs",
     "scripts/coopvoertuigen_test.mjs",
-    "scripts/radiogroup_test.mjs"
+    "scripts/radiogroup_test.mjs",
+    "scripts/instapketen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1537,7 +1542,8 @@
    "wegval": "Een gast die opener wordt (hostwissel) krijgt zijn portemonnee terug; wie wegvalt verliest niets blijvends.",
    "test": [
     "scripts/muggings_test.mjs",
-    "scripts/muggings_gast_test.mjs"
+    "scripts/muggings_gast_test.mjs",
+    "scripts/coop/muggings_net_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1892,6 +1898,7 @@
     "stad*",
     "street*",
     "parked3d",
+    "parkedprebuild",
     "postfx3d",
     "fx3d",
     "sky*",
@@ -3366,7 +3373,8 @@
      "muggings"
     ],
     "tests": [
-     "scripts/muggings_gast_test.mjs"
+     "scripts/muggings_gast_test.mjs",
+     "scripts/coop/muggings_net_test.mjs"
     ]
    },
    {

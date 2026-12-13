@@ -345,11 +345,11 @@ export function deurStand(def, open, dmg = null) {
 // als de speler er bijna is, en sluit hij als die zit; bij exit opent hij direct.
 export function deurDoelVoorAnim(a) {
   if (!a) return 0;
-  const walk = a.walkT || 0, sit = a.sitT || 0, yank = a.jack ? 0.25 : 0;
+  const walk = a.walkT || 0, sit = a.sitT || 0, yank = a.jack ? 0.25 : 0, open = a.openT || 0;
   if (a.kind === 'enter') {
-    return a.t >= Math.max(0, walk - 0.12) && a.t < walk + yank + sit * 0.8 ? 1 : 0;
+    return a.t >= Math.max(0, walk - 0.12) && a.t < walk + yank + open + sit * 0.8 ? 1 : 0;
   }
-  return a.t < sit + (a.walkT || 0.2) * 0.4 ? 1 : 0;
+  return a.t < open + sit + (a.walkT || 0.2) * 0.4 ? 1 : 0;
 }
 
 // Totale duur van een in- of uitstap in s (speler: rond 0,4-0,7; haast = kort).

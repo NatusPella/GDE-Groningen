@@ -12,7 +12,8 @@ import { narrativeBusy } from './narrative.js';
 import { storyDataReady } from './storytext.js';
 import { currentStep, getStoryView, getStorySteps } from './storyquery.js';
 import { PARTS, WHY, STEPS, partName } from './storyarc.js';
-import { buildRecap } from './storyrecap.js';
+import { buildRecap, phoneRecapText, phoneRecapAllowed } from './storyrecap.js';
+import { notifyPhone } from './phonefeed.js';
 import { dagboekInvoer } from './verhaaldagboek.js';
 import { DOSSIERS } from './characterdossiers.js';
 import { chapterLabel } from './storysteps.js';
@@ -161,9 +162,26 @@ function fill(card, withNowClass) {
     .map(([label, text]) => `<div class="sp-recap__rij${withNowClass && label === 'Nu' ? ' sp-recap__rij--nu' : ''}"><span class="sp-ikoon${label === 'Nu' ? ' sp-ikoon--geel' : ''}">${icoon(IC[label] || 'verhaal', { cls: 'sp-ic' })}</span><div><small>${esc(label)}</small><p>${esc(text)}</p></div></div>`).join('');
 }
 
+// #1363: de telefoonrecap bij een mijlpaal (story.js zet w.phoneRecapDue): één korte tekst van Tessa, nooit tijdens een missie of film,
+// uit met de instelling Terugkeerscène. Lokaal per speler, uit zijn eigen voortgang; niets in de save en niets over het net.
+function sendPhoneRecap(w) {
+  const s = snapshot(w, null);
+  if (!s.dataReady || !s.started) return;
+  if (s.missionActive || s.cinematicActive || s.narrativeBusy) return;   // wachten tot het rustig is
+  w.phoneRecapDue = null;
+  if (!phoneRecapAllowed(s)) return;
+  try {
+    const { done } = dagboekInvoer(STEPS, getStorySteps());
+    const recap = buildRecap({ steps: STEPS, done, dossiers: DOSSIERS, parts: PARTS, why: WHY, current: STEPS.find((x) => x.id === (currentStep() || {}).id) || undefined });
+    const text = phoneRecapText(recap);
+    if (text) notifyPhone(w, { from: 'Tessa', text, duration: 8 });
+  } catch (e) { /* een recap is nooit belangrijk genoeg om het spel te storen */ }
+}
+
 // `menuOpen`: main.js passes whether a menu, the map, the phone or a shop is open.
 export function updateRecap(dt, w, menuOpen) {
   if (!w || isRecapOpen()) return;
+  if (w.phoneRecapDue) sendPhoneRecap(w);
   const lc = w.loadCount || 0;
   if (lc > seenLoad) { seenLoad = lc; attempt = { waitS: 0, calmS: 0 }; }
   if (!attempt) return;

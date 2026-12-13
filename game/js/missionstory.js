@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { identityModel } from './vehicle_identity.js';
-import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, standBehindPose, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
+import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, standBehindPose, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE, COP_BLUE as COP_UNIFORM } from './models3d_people.js';
 import { modularUpper } from './modularpeople.js';
 import { HABBO_PALETTE } from './pixelart3d.js';
 import { playCinematic, roofAt, showBanner } from './cinematics.js';
@@ -12,6 +12,8 @@ import { makeBirds, updateBirds } from './birds.js';
 import { playStoryVoice, stopStoryVoice, setStoryScene, playClueSting, playGlassClink, playTextMumble } from './audio.js';
 import { buildVehicleMesh, updateVehicleWheelSpin, releaseVehicleGeometries } from './models3d_vehicles.js';
 import { JELLE_LOOK, DURK_LOOK, DOUWE_LOOK, RIKUS_LOOK, MEM_LOOK, BEPPE_LOOK, ROTOR_LOOK, ROELF_LOOK, HILJE_LOOK } from './storycast.js';
+import { applyCastOutfits } from './castoutfits.js';
+import { DOSSIERS } from './characterdossiers.js';
 import { showLiveFrame } from './storycontact.js';
 import { storyLineVoice } from './linevoice.js';
 import { showNameCard } from './namecard.js';
@@ -165,10 +167,10 @@ export const NPC = {
   buurman: { name: 'Buurman Aldert', shirt: 0x6a7a3a, skin: SKIN.woodLight, variant: 'male', seed: 6131, look: { age: 'old' } },
   // hoofdstuklijn 28-11 (H2 en H3, bijbel 01 2.2): de rivaal in het neon gilet, de hoofdagent met het te grote petje, de omroeper in rood en wit
   sander: { name: 'Sander Poelman', shirt: 0xff6a1a, skin: SKIN.woodLight, variant: 'male', seed: 6140 },
-  hilda: { name: 'Hoofdagent Wolthuis', shirt: 0x1f3a6e, skin: SKIN.woodMid, variant: 'female', seed: 6141, hairStyle: 'bun' },
+  hilda: { name: 'Hoofdagent Wolthuis', shirt: COP_UNIFORM, skin: SKIN.woodMid, variant: 'female', seed: 6141, hairStyle: 'bun' },
   // verdieping stad en lucht (29-11): de wijkagent met de thermosfles en zijn te late collega (karakters uit characterdossiers_bible.js)
-  tjeerd: { name: 'Wijkagent Bolhuis', shirt: 0x1f3a6e, skin: SKIN.woodLight, variant: 'male', seed: 6432, look: { age: 'old' } },
-  joost: { name: 'Agent Joost', shirt: 0x2a4a7e, skin: SKIN.woodMid, variant: 'male', seed: 6431 },
+  tjeerd: { name: 'Wijkagent Bolhuis', shirt: COP_UNIFORM, skin: SKIN.woodLight, variant: 'male', seed: 6432, look: { age: 'old' } },
+  joost: { name: 'Agent Joost', shirt: COP_UNIFORM, skin: SKIN.woodMid, variant: 'male', seed: 6431 },
   // gebied stad (#1383, 29-11): de visboer, de fietsenmaker, de voorzitter van de borrelcommissie, de conciërge en de buurvrouw met het vergrootglas
   koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6170, look: { build: 'heavy' } },
   hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6171 },
@@ -184,6 +186,7 @@ export const NPC = {
   jaap: { name: 'Jaap Roorda', shirt: 0xe8e6e0, skin: SKIN.woodMid, variant: 'male', seed: 6157, look: { build: 'heavy' } },
   devries: { name: 'Mevrouw De Vries-Jansen', shirt: 0x5a3a6e, skin: SKIN.woodLight, variant: 'female', seed: 6158, hairStyle: 'bun' },
 };
+applyCastOutfits(NPC, DOSSIERS);   // #1366: de kleding van elk figuur volgt het personageblad (castoutfits.js); wat met de hand is gekozen blijft
 
 // Display name for a story speaker key (T, A, V or an NPC key); missions.js
 // uses it for its stage scenes, so voices are looked up under the right name.

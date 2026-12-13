@@ -59,6 +59,8 @@ Afbreken: als het voertuig gaat rijden voordat `deur-dicht` klaar is, gaat de pa
 
 **Test.** Een pure test op de toestanden en onderbrekingen (naderen -> ... -> zitten; afbreken bij wegrijden), en een geometrietest per voertuig dat het lichaam in elke fase buiten de carrosserie blijft (zoals `taxipassagier_test.mjs` voor de zitplek).
 
+**Stand (13-12).** Gedaan: `game/js/instapketen.js` (puur: soort per voertuig, `instapPunten` met approach, deur en klink, de fasen, `onderbreking` en `kanOptrekken`, het bericht `MISC_INSTAP` = 20), de keten in `seating3d.js` (deur-open en deur-dicht als fasen, opstap voor vrachtwagen en trekker) voor speler en Tessa, de gast die de deur van de instapper open houdt (`coopentities3d.js`), `scripts/instapketen_test.mjs` en `scripts/cutscenes_instap_audit.mjs`. Nog niet: het lichaam van een medespeler dat naar de deur loopt bij de gast (alleen de deur gaat open), `kanOptrekken` in de voertuigfysica (pakket 11), NPC-chauffeurs die zichtbaar instappen, het wachten van het verkeer, de opening-cutscene (Tessa en Tammo verdwijnen in de Escapade), en alles in beeld.
+
 ## 3. Volgorde van het vervolg
 
 1. Beweging vasthouden bij `moveLocked` voor alle mensen (voorbijganger, medespeler) en de cue-einden van gebaren (#1520).
