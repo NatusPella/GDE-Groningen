@@ -2,8 +2,8 @@ import { hoofdspeler } from './players.js';
 // Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. De gastheer speelt een
 // scène (playScript in cutscenehost.js) en stuurt de scène zelf mee als data (de beschrijving, de regels, het anker en
 // de titelkaart); de gast speelt precies dezelfde scène op zijn eigen scherm, in zijn eigen wereld. Of de scène voor iedereen
-// wordt overgeslagen bepaalt alleen de gastheer: zijn "einde" laat het filmpje bij de gasten ook stoppen. Een gast kan wel zijn eigen weergave overslaan
-// (Spatie vasthouden, zoals altijd): zijn filmpje stopt, de scène van de gastheer loopt door (#434). Een betrouwbaar bericht is klein (net/codec.js
+// wordt overgeslagen is van ieders eigen scherm (geen hostrecht, besluit 13-12): slaat de opener over, dan kijkt een gast zijn kopie gewoon uit; een gast kan zijn eigen
+// weergave overslaan (Spatie vasthouden, zoals altijd): zijn filmpje stopt, de scène van de gastheer loopt door (#434). Een betrouwbaar bericht is klein (net/codec.js
 // MAX_JSON), daarom gaat de scène in stukjes. Filmpjes zonder scènebeschrijving (playCinematic met een eigen
 // camerabaan) blijven de laag "De gastheer kijkt een filmpje" (coopscene.js). Puur: alleen data en een lui geladen speler.
 import { isVerhaalrol, eigenVerhaalrol, andereVerhaalrol } from './cooproles.js';
@@ -344,6 +344,9 @@ export async function cutGastStop(w, id, overgeslagen) {
   // (#714) een scène die nog op een vrije gast wacht en die de gastheer al voorbij is, vervalt
   if (w.coopCutWacht) { w.coopCutWacht = id == null ? null : w.coopCutWacht.filter((p) => p.id !== id); if (!w.coopCutWacht.length) w.coopCutWacht = null; }
   if (w.coopCutBezig == null || (id != null && w.coopCutBezig !== id)) return false;
+  // 13-12 (eigenaar: geen hostrechten): overslaan is van wie kijkt. Slaat de opener over, dan speelt een gast zijn eigen kopie gewoon uit (klaar() ruimt op);
+  // alleen een gewoon einde of het stoppen van het samen spelen (id null) breekt de kopie af.
+  if (overgeslagen && id != null) { cutSpoor(w, 'gast-kijkt-door', id); return false; }
   try { const c = await import('./cinematics.js'); c.skipCinematic(); } catch (e) { /* al weg */ }
   cutsceneKlaar(w, w.coopCutRol);
   w.coopCutBezig = null;
