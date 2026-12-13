@@ -682,7 +682,7 @@ function spaardoelItems(world) {
   // S12 (#1482): ook de volgende snackbar van Kroketkoning, zodat er na de boerderij nog iets te sparen is
   let extra = [];
   try { const s = snackSpaardoel(); if (s) extra = [s]; } catch (e) { extra = []; }
-  try { const p = storyGateProgress(); extra = extra.concat(akteDoelen({ akte: (p && p.partNow) || null, vehicles: VEHICLE_STOCK, eigen: getOwnedEntries().map((o) => o.key) })); } catch (e) { /* geen voertuigdoel is geen ramp */ }
+  try { const p = storyGateProgress(); extra = extra.concat(akteDoelen({ akte: (p && p.partNow) || null, vehicles: VEHICLE_STOCK, eigen: getOwnedEntries().map((o) => o.key) })); } catch (e) { extra = extra || []; }
   const d = kiesSpaardoel({ geld: world.money, eigen: eigenTypen(bd), open: revealOpen(WORLD.land), extra });
   if (!d) return [];
   const snack = d.id === 'snackbar', voertuig = d.id.startsWith('voertuig:');
