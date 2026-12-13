@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { devWarn } from './devwarn.js';
 import { fieldsFor, lookKind, sanitizeLook } from './vehiclelook.js';
 import { forgetWheelPool } from './wheelinstances3d.js';
 import { glowBudget, MAX_GLOW_VISIBLE } from './tuningworld.js';
@@ -625,7 +626,7 @@ export function applyVehicleWear(group, v, fit = null) {
         calls++;
       }
     }
-  } catch (e) { /* slijtage mag het voertuig nooit kosten */ }
+  } catch (e) { devWarn('vehiclelook', e); } // slijtage mag het voertuig nooit kosten
   ud.wearCalls = calls;
   return calls;
 }
