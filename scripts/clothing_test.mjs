@@ -472,6 +472,16 @@ t('snelwisseltoets: door de gevulde outfits heen, per personage, de toets zit aa
   const CT = D; void CT;
 });
 
+t('snelwisseltoets (#1154): in een voertuig en te voet, niet in een menu, minigame of pauze', async () => {
+  const SH = await import('../game/js/shops.js');
+  assert.equal(SH.outfitKeyBusy({}), false, 'een gewone wereld: de toets wisselt');
+  assert.equal(SH.outfitKeyBusy({ inVehicle: { id: 1 } }), false, 'in een voertuig: de auto is je pashokje');
+  for (const veld of ['activityGame', 'paused', 'uiPaused', 'padelGame', 'pigeonMode']) assert.equal(SH.outfitKeyBusy({ [veld]: true }), true, `${veld}: de toets staat uit`);
+  const pl = src('../game/js/player.js');
+  assert.ok(/wasPressed\('6'\) && !this\.water/.test(pl), 'player.js: alleen niet in het water');
+  assert.ok(!/inVehicle[^\n]{0,80}wasPressed\('6'\)/.test(pl), 'player.js: de toets is niet aan het lopen gebonden');
+});
+
 t('mix en match: elk stuk los te kiezen en te combineren, sets zijn een snelkoppeling', () => {
   // elke combinatie van één stuk per slot (willekeurig 300 keer) is een geldige outfit voor beide personages
   const r = C.rng('mix');
