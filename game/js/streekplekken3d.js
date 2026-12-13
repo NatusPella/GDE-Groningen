@@ -6,6 +6,7 @@ import { roadNetReady, snapRoad } from './roadgraph.js';
 import { edgeDistance } from './countryfield.js';
 import { dropStreekParts, perronKitDubbel } from './propfilter.js';
 import { createCalmGate } from './tilestream.js';
+import { cellNeedsRebuild } from './tilecache.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 
 // Landplekken (#21, #23, #164, #198, scripts/world/streekplekken.mjs -> game/streekplekken.json): perrons,
@@ -121,6 +122,9 @@ export function updateStreekplekken3D(world) {
   // een cel die voor de laatste tegels is gebouwd, opnieuw (een per tik, alleen binnen bereik)
   if (world.map && world.map.geoVer !== undefined && tilesCalmGate(world.map)) for (const [k, g] of live) {
     if (g.userData.ver === world.map.geoVer || dist(k) > STREAM_IN) continue;
+    // #1588: alleen een cel waar een gewijzigde tegel binnen bereik van ligt wordt opnieuw gebouwd; de rest krijgt alleen de nieuwe stand
+    const [ci, cj] = k.split(',').map(Number);
+    if (!cellNeedsRebuild(world.map.geoLog, g.userData.ver, world.map.geoVer, ci * CEL, cj * CEL, CEL, 60)) { g.userData.ver = world.map.geoVer; continue; }
     scene.remove(g);
     g.traverse((o) => { if (o.isInstancedMesh) { o.dispose(); o.geometry.dispose(); } });
     const g2 = celGroup(cellen.get(k) || [], world.map);

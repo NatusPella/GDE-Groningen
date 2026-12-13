@@ -5,6 +5,7 @@ import { CEL, celVan, partsToWorld } from './waterplekken.js';
 import { hoofdspeler } from './players.js';
 import { dropWaterParts } from './propfilter.js';
 import { createCalmGate } from './tilestream.js';
+import { cellNeedsRebuild } from './tilecache.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 
 // Waterplekken (#23, #7, scripts/world/waterplekken.mjs -> game/waterplekken.json): sluizen,
@@ -99,6 +100,9 @@ export function updateWaterplekken3D(world) {
   }
   if (world.map && world.map.geoVer !== undefined && tilesCalmGate(world.map)) for (const [k, g] of live) {
     if (g.userData.ver === world.map.geoVer || dist(k) > STREAM_IN) continue;
+    // #1588: alleen een cel waar een gewijzigde tegel binnen bereik van ligt wordt opnieuw gebouwd; de rest krijgt alleen de nieuwe stand
+    const [ci, cj] = k.split(',').map(Number);
+    if (!cellNeedsRebuild(world.map.geoLog, g.userData.ver, world.map.geoVer, ci * CEL, cj * CEL, CEL, 60)) { g.userData.ver = world.map.geoVer; continue; }
     scene.remove(g);
     g.traverse((o) => { if (o.isInstancedMesh) { o.dispose(); o.geometry.dispose(); } });
     const g2 = celGroup(cellen.get(k) || [], world.map);

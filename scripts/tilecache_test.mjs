@@ -29,3 +29,18 @@ c = fill(); dropStaleTiles(c, [3, '0,0', 4, '0,0'], 4, 300); assert.equal(c.size
 c = fill(); dropStaleTiles(c, [5, '0,0'], 4, TILE_M + 1); assert.equal(c.size, 49 - 25, 'reik boven een tegel: 5x5'); n++;
 
 console.log(`tilecache_test: ${n} controles groen`);
+
+// #1588: een gebouwde cel (streek- en waterplekken) wordt alleen opnieuw gebouwd als een gewijzigde tegel dichtbij ligt
+{
+  const { cellNeedsRebuild } = await import('../game/js/tilecache.js');
+  const { tileOrigin } = await import('../game/js/gdt.js');
+  const [ox, oy] = tileOrigin(4, 4);
+  assert.equal(cellNeedsRebuild([5, '4,4'], 4, 5, ox + 100, oy + 100, 512, 60), true, 'tegel onder de cel'); n++;
+  assert.equal(cellNeedsRebuild([5, '9,9'], 4, 5, ox + 100, oy + 100, 512, 60), false, 'verre tegel laat de cel staan'); n++;
+  assert.equal(cellNeedsRebuild([5, '4,4'], 5, 5, ox, oy, 512, 60), false, 'zelfde stand: niets'); n++;
+  assert.equal(cellNeedsRebuild([5, '4,5'], 4, 5, ox, oy, 512, 0), false, 'naastgelegen tegel buiten de reik'); n++;
+  assert.equal(cellNeedsRebuild([5, '4,5'], 4, 5, ox, oy + TILE_M - 20, 512, 60), true, 'cel raakt de randtegel'); n++;
+  assert.equal(cellNeedsRebuild([20, '9,9'], 4, 21, ox, oy, 512, 60), true, 'log te kort: opnieuw'); n++;
+  assert.equal(cellNeedsRebuild(null, 4, 5, ox, oy, 512, 60), true, 'geen log: opnieuw'); n++;
+  console.log(`tilecache_test (cellen): ${n} controles groen`);
+}
