@@ -12,7 +12,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte5
 | **Dagen** | wo 26 (5.1), do 27 (5.2 's ochtends, 5.3 's avonds, 5.4 's nachts), vr 28 (5.5, de finale), epiloog vr 11 september |
 | **Wat de speler leert** | niets nieuws: alles wat je kunt wordt hier gebruikt (auto, trekker, duif, bakken, bus, scooter, fiets) |
 | **Plot** | Tessa en Tammo herstellen, en Tammo **neemt verantwoordelijkheid** (hij verpandt het horloge van zijn opa voor het luik). De Escapade krijgt een luik: de snackwagen. Alle vrienden van Oma rijden in een colonne mee naar Stad (Jelle probeert hen te splitsen met bruggenvergunningen). Jelles vlag aan de toren valt. Jelle komt naar Oma's keuken voor een bod; zijn moeder is er. Op 28 augustus komen alle draden samen in een **echte wedstrijd**: zes regels gesproken (de twee aparte dingen en drie jury-regels), de Groningse eierbal bakken, Jelles laatste plakje stoppen met de wagen, de jury laten proeven en stemmen. |
-| **Romantiek** | **De knuffel en de openbaring** (5.1): Tessa vertelt dat ze op zeven plekken woonde voor haar tiende, en elke zomer naast Mem in Ljouwert; Tammo verontschuldigt zich langer dan ooit (grote Tammo-moment 2) en heeft de horloge verpand. Ze houden handen vast in 5.3: "Voor de grip?" "Nee. Gewoon." **Het slot:** "Ik wil bij jou blijven." "Dat bedoelde ik ook." |
+| **Romantiek** | **De knuffel en de openbaring** (5.1): Tessa vertelt dat ze thuis op het erf de dochter van de kippen was en bij Mem gewoon famke; Tammo verontschuldigt zich langer dan ooit (grote Tammo-moment 2) en heeft de horloge verpand. Ze houden handen vast in 5.3: "Voor de grip?" "Nee. Gewoon." **Het slot:** "Ik wil bij jou blijven." "Dat bedoelde ik ook." |
 | **Haak** | epiloog; daarna loopt de open wereld door (de snackwagen-dienst en alle bijbanen) |
 
 **Het antwoord op het verhaal:** de vijf woorden "Ik wil bij jou blijven" zijn het antwoord op Tessa's openbaring in 5.1 ("Ik blijf nooit ergens"), en op haar zin in de opening ("Een thuis met wielen"). Tessa's antwoord "Dat bedoelde ik ook" is de uitbetaling van de lopende grap.
@@ -48,8 +48,8 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte5
 | **Verloop** | 1) Tinus (naamkaart) en Henk. 2) Luik inbouwen (garage-keuze). 3) **Tammo heeft het horloge van zijn opa verpand bij Sjabbe om het luik te betalen** (zijn concrete daad). 4) De modder in; Tinus trekt ("Aan de trekhaak. Aan Tammo hebben we hier niks."). 5) Avond: scène in de schuur: "Sorry. Dat ik nooit wat zeg." (BEHOUDEN), Tammo's langere verontschuldiging, Tessa's openbaring, de knuffel. **Falen:** geen echt falen; de trekkertrek-proef mag je herhalen. |
 | **Leuk-element / uitdaging** | rust; de zachtste missie na het dieptepunt |
 | **Reizen** | 3 km |
-| **Romantiek (9/10)** | **De knuffel en de openbaring.** Tammo: "Ik heb vijf jaar niks gezegd. Ik was bang dat je dan wegging." "Ik was boos om iets wat ik zelf deed. Sorry dat ik je alleen liet gaan." Tessa: "Ik heb op zeven plekken gewoond voor ik tien was." Tessa: "Ik ging niet weg." Tammo: "Je bleef nergens." Tessa: "Ik ben gebleven." Hij belooft het te zeggen: "Op het Ontzet. Voor iedereen." |
-| **Plot** | Tessa's verleden: een Nederlandse (geboren in Zwolle, AANNAME), vanaf haar achttiende in Stad voor de studie (sinds 21-11; eerder stond hier: vanaf haar achtste in het Oosterpark), elke zomer in Ljouwert, in het huis naast Mem. Daarom kent ze Friezen. Haar regels zijn standaard Nederlands. Aanvulling 21-11: tot haar achtste woonde ze op een boerderij op het platteland (ergens in Nederland, bewust niet benoemd), voor ze (via de studie) naar Stad kwam; zie OPENING-BIJBEL.md, "Tessa komt van het platteland". |
+| **Romantiek (9/10)** | **De knuffel en de openbaring.** Tammo: "Ik heb vijf jaar niks gezegd. Ik was bang dat je dan wegging." "Ik was boos om iets wat ik zelf deed. Sorry dat ik je alleen liet gaan." Tessa: "Thuis op het erf was ik de dochter van de kippen. Bij Mem was ik gewoon famke." Tessa: "Ik ging niet weg." Tammo: "Je bleef nergens." Tessa: "Ik ben gebleven." Hij belooft het te zeggen: "Op het Ontzet. Voor iedereen." |
+| **Plot** | Tessa's verleden (besluit 13-12): een Nederlandse van het platteland, opgegroeid op het erf van haar ouders bij Siddeburen (Anneke en haar vader; ze leerde daar melken, niet op Zeldenrust), vanaf haar achttiende in Stad voor de studie, elke zomer in Ljouwert bij Mem. Daarom kent ze Friezen. Haar regels zijn standaard Nederlands. De biecht is een verdieping van wat de speler al weet, geen eerste onthulling; "steeds verhuisd" vervalt. Zie OPENING-BIJBEL.md, "Tessa komt van het platteland". |
 | **Gevolg / haak** | de snackwagen is klaar; de vrienden komen naar Stad (Mem en Oma bellen ze terug). |
 | **Behouden / nieuw** | "Hij is van ons. Hij weet het alleen nog niet." en de vier verzoeningsregels BEHOUDEN; de rest NIEUW |
 
@@ -62,7 +62,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte5
 - **TESSA:** Het klonk goed. [BEHOUDEN]
 - **TAMMO:** Jij zweeg omdat Mem het vroeg. Ik heb vijf jaar niks gezegd. Ik was bang dat je dan wegging. [NIEUW]
 - **TAMMO:** Ik was boos om iets wat ik zelf deed. Sorry dat ik je alleen liet gaan. [NIEUW]
-- **TESSA:** Ik moet je iets vertellen. Ik heb op zeven plekken gewoond voor ik tien was. [NIEUW]
+- **TESSA:** Ik moet je iets vertellen. Thuis op het erf was ik de dochter van de kippen. Bij Mem was ik gewoon famke. [NIEUW]
 
 > **Te beoordelen.** A) De openbaring in een schuur met trekkers (voorstel; ruw en warm). B) Op Tinus' wierde bij zonsondergang. C) Tessa vertelt het pas in 5.4.
 
@@ -123,7 +123,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte5
 | **Doel (hardop)** | "Bak een oefenronde eierballen met alle vijf ingrediënten, en wijs Jelles bod af." |
 | **Verloop** | 1) Sjabbe belt: morgen om drie uur schrijft Jelle zich in bij de notaris in de Oude Boteringestraat, met de bal. 2) Bakken: ei, zout, grof meel, vet, mosterd. 3) Jelle verschijnt met een koffertje. 4) Het bod: geld voor de wagen en het recept. 5) Tessa wijst het af. 6) Jelle vraagt Mem om morgen bij zijn kraam te staan; ze zegt ja. **Falen:** te veel mislukte eierballen: je mag opnieuw bakken. |
 | **Romantiek (8/10)** | Oma: "Hoe zei opa het eigenlijk? Hij zei: 'Woist ja wel.' Ik wilde het één keer horen." Tammo kijkt naar Tessa. |
-| **Plot** | Jelle wordt geconfronteerd: "Je biedt geld voor iets wat geen geld is. En je moeder wil iets anders: dat iemand één keer zegt dat ze de beste was." Hij zwijgt. Hij zegt: "We bakken op het Ontzet. Wie wint, krijgt de bal." (Berend corrigeert dat in de finale: de bal gaat terug naar het museum.) |
+| **Plot** | Jelle wordt geconfronteerd: "Je biedt geld voor iets wat geen geld is. En je oma wil iets anders: dat iemand één keer zegt dat ze de beste was." Hij zwijgt. Hij zegt: "We bakken op het Ontzet. Wie wint, krijgt zijn naam bij de bal." (Berend corrigeert dat in de finale: de bal gaat terug naar het museum; de standplaats staat los van de bal-erkenning, artikel zes van het reglement van 1953.) |
 | **Gevolg / haak** | morgen is het Ontzet; Jelle heeft de bal nog en een afspraak om drie uur. |
 | **Behouden / nieuw** | het bod en Oma's regels BEHOUDEN; de oefenronde en Sjabbes tip NIEUW |
 
@@ -151,7 +151,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte5
 | **Gevolg / haak** | epiloog |
 | **Behouden / nieuw** | bijna alles BEHOUDEN uit H18; nieuw: de regels, het bakken, de blokkade, Berends verschil, de stemming, de uitkomst van het plakjesbord. De regel "Ik ben de bewaarder. Ik zit de jury voor." van Jelle is geschrapt. |
 
-**Sleutelscène (de regels):** BEREND: "Voor iedereen. De beste eierbal wint de standplaats. De Gouden Eierbal zelf gaat terug naar het museum. Dat zijn twee aparte dingen." BEREND: "Eén. Wie de bal nam, kan niet voorzitten. Jelle is geschorst als voorzitter." BEREND: "Twee. Mevrouw Hoving zit nog in de museumtrein, met volpension. Artikel negen: dan zit het oudste jurylid voor. Dat ben ik." BEREND: "Drie. Vijf juryleden. Drie van de vijf beslist. Mijn mening is niet het hele oordeel." (NIEUW.)
+**Sleutelscène (de regels):** BEREND: "Voor iedereen. De beste eierbal wint de bal-erkenning: zijn naam bij de bal. De Gouden Eierbal zelf gaat terug naar het museum. Dat zijn twee aparte dingen." BEREND: "Eén. Wie de bal nam, kan niet voorzitten. Jelle is geschorst als voorzitter." BEREND: "Twee. Mevrouw Hoving zit nog in de museumtrein, met volpension. Artikel negen: dan zit het oudste jurylid voor. Dat ben ik." BEREND: "Drie. Vijf juryleden. Drie van de vijf beslist. Mijn mening is niet het hele oordeel." (NIEUW.)
 
 **Sleutelscène (achter de kraam):** TAMMO: "Ik wil bij jou blijven." (BEHOUDEN.) TESSA: "Dat bedoelde ik ook." (NIEUW.) TESSA: "Vijf woorden." TAMMO: "Ik had er meer. Die waren minder goed." TESSA: "Mien jong. Dat duurde twaalf jaar." (BEHOUDEN.)
 

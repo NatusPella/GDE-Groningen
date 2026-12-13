@@ -1,4 +1,4 @@
-# Akte 1: "Moi, Grunn" (Stad, vr 14 – ma 17 augustus)
+# Akte 1: "Moi, Grunn" (Stad, vanaf vr 14 augustus; de kraak volgt pas op stap 222, zonder datum)
 
 Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels per scène staan in [09-script-akte1.md](09-script-akte1.md); hier staat de opzet per missie met de openingsdialoog en één sleutelscène.
 
@@ -151,7 +151,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels per scène staan 
 - **TESSA:** Regels, vergunningen, trucs. Hij wint op papier. [NIEUW]
 - **JELLE:** Dat noemen wij ondernemen. Oant sjen. [NIEUW]
 - **JELLE:** Foar mem. [NIEUW]
-- **TESSA:** "Voor mem." Voor zijn moeder. [NIEUW]
+- **TESSA:** "Voor mem." Voor zijn oma. [NIEUW]
 
 > **Te beoordelen.** A) Het Loket als lichte komische puzzel van ±6 minuten (voorstel). B) Het Loket als stealth: je glipt achter de balie langs. C) Jelle komt pas in 1.4 in beeld. Kosten: de lengte van dit script.
 
@@ -213,14 +213,14 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels per scène staan 
 |---|---|
 | **Id** | `A1-6` (`H6`, mission `museumkraak`, met `k-kraakspullen` en `k-nacht` erin) |
 | **Functie** | **3 · de waarheid over de bal ontdekken** |
-| **Plaats** | Groninger Museum, kade van het Verbindingskanaal, ma 17 augustus, 23:55-00:03 |
+| **Plaats** | Groninger Museum, kade van het Verbindingskanaal, op een nacht zonder datum (M05 kondigt hem alleen als idee aan), 23:55-00:03 |
 | **Voertuig** | te voet; optioneel een huurbootje |
 | **Mechaniek / hergebruik** | `heist.js`: plan-keuze (`sluip` of `vermomd`), camera's, zekering, slot, bewaker, timer van drie minuten; `museum3d.js`; Sjabbe belt hints per telefoon |
 | **Doel (hardop)** | "In drie minuten bij de vitrine, de Gouden Eierbal pakken en weg voordat de camera's weer aangaan." |
 | **Motief** | als Jelle hem pakt, wint hij het reglement; Tammo: "terugbrengen na het Ontzet" |
 | **Verloop** | 1) Thuis wachten tot middernacht (Henk belt: zender in de Escapade; Rikus draait drie minuten stilte). 2) Plan: sluipen of vermomd. 3) Zekeringkast, slot; bewaker twee met het koekje staat niet op zijn plek. 4) Binnen: vitrine open, **leeg**, kaartje "Tige tank! – J." 5) Alarm, rennen. **Falen:** gezien of te laat: "Sikkom." en de nacht begint opnieuw bij de kade. |
 | **Romantiek (6/10)** | **De eerste handaanraking:** "Geef me je hand. Het is donker daarbinnen." "…Voor de grip." |
-| **Plot** | de koepel hangt onder een doek (RESTAURATIE), en de vitrine is al leeg. Op het kussen: "Tige tank! – J." Jelle belt live naar Nachtstreek en zegt dat de bal bij hem is ("de rest volgt"): **dat is waar**; hij nam hem op 12 augustus (de speler leert dat in 4.2). Tammo: "Hij bedankt ons." Tessa: "Hij wist dat we hier waren. Iemand heeft het hem verteld." Tammo: "Bewaker twee." |
+| **Plot** | de koepel hangt onder een doek (RESTAURATIE), en de vitrine is al leeg. Op het kussen: "Tige tank! – J." Jelle belt live naar Nachtstreek en zegt dat de bal bij hem is ("de rest volgt"): **dat is waar**; hij nam hem tien dagen eerder (de speler leert dat in 4.2). Tammo: "Hij bedankt ons." Tessa: "Hij wist dat we hier waren. Iemand heeft het hem verteld." Tammo: "Bewaker twee." |
 | **Gevolg / haak** | de politie zoekt twee mensen in het zwart. De camera's filmden hen. De bal is bij Jelle. |
 | **Behouden / nieuw** | bijna alles BEHOUDEN, ook het kaartje; Jelles radioregel over artikel 4 is NIEUW (nu letterlijk waar); 12 nieuwe regels |
 
@@ -228,4 +228,4 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels per scène staan 
 
 **Sleutelscène (de lege vitrine):** TESSA: "Tige tank! – J." [BEHOUDEN]; TAMMO: "Hij bedankt ons." [BEHOUDEN]; TESSA: "Hij was hier eerder. Die J schrijft overal een bedankje bij." [NIEUW]; JELLE (radio, na afloop): "Daarom bel ik. Reglement van de Noordelijke Snackprijs, artikel 4. De bewaarder zit de jury voor. De bal is bij mij, dus de rest volgt. Mijn juristen noemen het een overname." [NIEUW]
 
-> **Besluit van de eigenaar.** Het kaartje blijft exact "Tige tank! – J." (de regel is opgenomen). **De twist is nu:** de J is van Jelle zelf, hij schrijft overal een bedankje onder; hij nam de bal eerder dan de spelers en zegt dat terecht op de radio; zijn moeder Mem neemt hem in Bourtange van hem af (M20).
+> **Besluit van de eigenaar.** Het kaartje blijft exact "Tige tank! – J." (de regel is opgenomen). **De twist is nu:** de J is van Jelle zelf, hij schrijft overal een bedankje onder; hij nam de bal eerder dan de spelers en zegt dat terecht op de radio; zijn oma Mem neemt hem in Bourtange van hem af (M20).
