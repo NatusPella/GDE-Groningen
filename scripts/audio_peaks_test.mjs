@@ -138,11 +138,12 @@ ok(LOOP_SCAN_STEP === 32768, 'standaardstap is 32768 sampleposities');
 {
   const mainSrc = readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
   const iMap = mainSrc.indexOf("probe.mark('mapfollow')");
-  const iAudio = mainSrc.indexOf('updateAudio(dt, world);', iMap);
+  const AUDIO_TIK = "fg('updateAudio', () => updateAudio(dt, world));"; // fg() is de framebewaker van main.js
+  const iAudio = mainSrc.indexOf(AUDIO_TIK, iMap);
   const iMark = mainSrc.indexOf("probe.mark('audio')", iAudio);
   const iStory = mainSrc.indexOf("probe.mark('story')", iMark);
   ok(iMap >= 0 && iAudio > iMap && iMark > iAudio && iStory > iMark, 'de markeringen staan in de juiste orde');
-  const between = mainSrc.slice(iAudio + 'updateAudio(dt, world);'.length, iMark).trim();
+  const between = mainSrc.slice(iAudio + AUDIO_TIK.length, iMark).trim();
   ok(between === '', 'tussen updateAudio en de audio-markering staat niets anders', between);
   ok(mainSrc.indexOf("probe.mark('audio')", iMark + 1) === -1, 'er is één audio-markering');
 
