@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Wegdek hoor je (#1651, eerste stap): een auto op rode of grijze klinkers rammelt als op klinkers, op een zandweg of erf knerpt hij als op grind en op asfalt blijft het zacht; het geluid volgt het getekende wegdek van de straat. Samen spelen: lokaal per speler, niets in de snapshot. Niet beluisterd.
 - Prestaties, Laag is ook lichter voor de processor (#1670): bij Laag houdt het spel de helft van de rook en vonken levend en 16 in plaats van 40 losse gesloopte voorwerpen (Midden driekwart en 28, Hoog ongewijzigd). Verkeer, voetgangers en dieren schalen al mee met de kwaliteit. Samen spelen: lokaal per speler, niets in de snapshot. Niet gemeten op een zwakke pc.
 - Bedragen overal gelijk (#1654, eerste stap): zeven schermen (afleverstaat na de vracht, boerderij, garage, hengelen, percelen) gebruiken dezelfde euro-functie uit geldtekst.js; de afleverstaat toont nu 12.500 in plaats van 12500 en de garage rondt af en toont nooit NaN. Per speler lokaal.
 - Bouwers: node scripts/tests_voor.mjs laat bij een wijziging zien welke tests erbij horen (via de importgrafiek; met --direct alleen tests die het bestand zelf laden, met --run draait hij ze) (#1654). Geen gedrag in het spel.

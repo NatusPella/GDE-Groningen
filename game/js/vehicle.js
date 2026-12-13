@@ -71,6 +71,7 @@ import { hoofdspeler } from './players.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
 import { steerFollowRate } from './pedalfeel.js';
 import { BIKE_ACCEL_FLOOR, BIKE_STEER_RATE, BIKE_STEER_RETURN } from './bikefeel.js';
+import { roadSoundSurface } from './wegdekklank.js';
 export { MOTORBIKE_MODELS, GEARED_MOPED_MODEL, MOPED_LEGAL_SPEED } from './motomodels.js';
 
 // every traffic model, for warming their meshes before they first spawn
@@ -1118,7 +1119,7 @@ export function surfaceUnder(map, x, y) {
       if (dx * dx + dy * dy > half * half) continue;
       if (r.cat === 'foot') best = best || 'klinkers';
       else if (r.cat === 'cycle') { if (best !== 'asfalt') best = 'fietspad'; }
-      else return 'asfalt';
+      else return roadSoundSurface(r);
       break;
     }
   }

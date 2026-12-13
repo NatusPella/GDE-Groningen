@@ -1,0 +1,37 @@
+// Voorinstellingen voor spelen met één hand (#1656): twee indelingen voor de herbindlijst (controls.js). Pure functies,
+// geen DOM. De rest van de indeling blijft zoals de speler hem had; wat een toets verliest gaat via bindKey naar de
+// vrijgekomen toets (nooit twee acties op één toets). Per speler en lokaal (setting keyBinds), niets in de snapshot.
+import { bindKey, normalizeKeyBinds, physicalKey, defaultKey } from './controls.js';
+
+// [actie, toets]. Spatie, Shift en Control blijven op hun plek: die bedient de duim of pink van dezelfde hand.
+export const ONE_HAND_PRESETS = {
+  // Toetsenbord rechts van het midden, muis links: lopen op I J K L, de actietoetsen eromheen.
+  rechts: {
+    label: 'Rechterhand',
+    uitleg: 'Alles binnen bereik van de rechterhand: lopen op I J K L, instappen op U, tweede instaptoets op O.',
+    keys: [['w', 'i'], ['a', 'j'], ['s', 'k'], ['d', 'l'], ['e', 'u'], ['f', 'o'], ['q', 'y'], ['1', '7'], ['2', '8'], ['3', '9']],
+  },
+  // Toetsenbord links, muis rechts: lopen blijft op WASD; wat rechts zat (toeteren, sirene, schakelen, kus) komt links.
+  links: {
+    label: 'Linkerhand',
+    uitleg: 'Alles binnen bereik van de linkerhand: toeteren op R, sirene op C, schakelen op B en V, kus op X.',
+    keys: [['h', 'r'], ['l', 'c'], ['.', 'b'], [',', 'v'], ['k', 'x']],
+  },
+};
+export const ONE_HAND_ORDER = ['rechts', 'links'];
+
+// Zet de voorinstelling op een bestaande indeling. Een onbekende naam laat de indeling zoals hij is.
+export function applyOneHandPreset(binds, name) {
+  const p = ONE_HAND_PRESETS[name];
+  let out = normalizeKeyBinds(binds);
+  if (!p) return out;
+  for (const [canon, phys] of p.keys) out = bindKey(out, canon, phys).binds;
+  return out;
+}
+
+// De toetsen van de voorinstelling die in een indeling echt op hun plek staan (voor de melding na het kiezen).
+export function onHandPresetApplied(binds, name) {
+  const p = ONE_HAND_PRESETS[name];
+  return !!p && p.keys.every(([canon, phys]) => physicalKey(binds, canon) === phys);
+}
+export { defaultKey };

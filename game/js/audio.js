@@ -2626,6 +2626,7 @@ const RUMBLE = {
   asfalt: { freq: 140, q: 0.6, rate: 1.2, depth: 0.08, gain: 0.005, max: 0.12 },
   fietspad: { freq: 160, q: 0.6, rate: 1.5, depth: 0.12, gain: 0.006, max: 0.13 },
   gras: { freq: 320, q: 0.5, rate: 1.6, depth: 0.55, gain: 0.011, max: 0.26 },
+  grind: { freq: 420, q: 0.7, rate: 2.4, depth: 0.7, gain: 0.012, max: 0.28 },   // zandweg en erf (#1651): knerpend, hoger dan gras
 };
 
 // AudioParam-events only on change (audio/paramwrite.js); paramMemo.stats is the counter for a measuring run

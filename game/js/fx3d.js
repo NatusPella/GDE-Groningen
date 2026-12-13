@@ -482,7 +482,7 @@ function paintOf(v) {
   return typeof c === 'number' ? c : PAINT_FALLBACK;
 }
 
-function isPaved(s) { return s !== 'gras'; }
+function isPaved(s) { return s !== 'gras' && s !== 'grind'; }
 
 function vehicleSlip(v, dt, abs) {
   const prev = v._fxPrevSpeed === undefined ? abs : v._fxPrevSpeed;
