@@ -10,7 +10,8 @@ import { fileURLToPath } from 'url';
 import { BUILD_ONLY } from '../scripts/lib/buildonly.mjs';
 import { checkWorld, checkAudio, checkOffline, checkModularRigs, formatProblems } from '../scripts/lib/stagecheck.mjs';
 import { withModulePreload, reachableFromMain } from '../web/preload.mjs';
-import { loadEsbuild, minifyMode, minifyFiles } from '../scripts/lib/esbuildstep.mjs';
+import { loadEsbuild, minifyMode, minifyFiles, bundleRequested } from '../scripts/lib/esbuildstep.mjs';
+import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
 import { assertStageOut } from '../scripts/lib/stageout.mjs';
 import { loadLock, lockProblem, serializeLock, sha256, LOCK_FILE } from '../scripts/lib/vendorlock.mjs';
 
@@ -310,21 +311,12 @@ async function main() {
     if (mode === 'veilig' || mode === 'namen') {
       const esbuild = await loadEsbuild(path.join(HERE, '..'));
       if (!esbuild) console.warn('minify: esbuild niet gevonden (npm install --no-save --prefix desktop/.tools esbuild); de stage blijft onverkleind');
-      else {
+      else if (bundleRequested()) { /* fase 3: stap 5d, na de controles van 5c en 6 (zij lezen de losse modules) */ } else {
         const files = walk(OUT).filter((f) => /\.m?js$/.test(f) && path.relative(OUT, f).split(path.sep).join('/').startsWith('js/'));
         const r = await minifyFiles(esbuild, files, mode);
         console.log(`minify (${mode}): ${r.n} modules, ${(r.rawBytes / 1e6).toFixed(2)} -> ${(r.outBytes / 1e6).toFixed(2)} MB${r.skipped.length ? `; ${r.skipped.length} overgeslagen: ${r.skipped.slice(0, 3).join(' | ')}` : ''}`);
       }
     }
-  }
-
-  // 5a. modulepreload-hints voor de gewone modules (zoals web/build.mjs, #757): de ~1000 modules gaan in één
-  // parallelle golf i.p.v. via de ontdekkingswaterfall van losse imports
-  {
-    const html = path.join(OUT, 'index.html');
-    const rels = walk(OUT).map((f) => path.relative(OUT, f).split(path.sep).join('/'));
-    const reachable = reachableFromMain(rels, (f) => fs.readFileSync(path.join(OUT, f), 'utf8')); // review 22-11 N1
-    fs.writeFileSync(html, withModulePreload(fs.readFileSync(html, 'utf8'), rels, null, { reachable }));
   }
 
   // 5b. the map as .gdt tiles (scripts/world/pack_tiles.mjs): a build artifact,
@@ -341,6 +333,31 @@ async function main() {
   const offline = checkOffline(OUT);
   if (!offline.ok) throw new Error('de stage laadt bij het starten nog van internet:\n' + formatProblems(offline.problems) + '\nVendor het bestand of voeg een uitzondering met reden toe in scripts/lib/stagecheck.mjs.');
   console.log(`offline check: geen externe load-time-URL's in ${offline.files} bestanden`);
+
+  // 5d. optioneel (#1072 fase 3, ADR 0066): het statische deel van main.js bundelen; workers en lazy delen blijven eigen bestanden.
+  // Pas hier, want de audio- en offlinecontrole hierboven lezen de losse modules.
+  if (bundleRequested() && (minifyMode() === 'veilig' || minifyMode() === 'namen')) {
+    const esbuild = await loadEsbuild(path.join(HERE, '..'));
+    if (!esbuild) console.warn('bundel: esbuild niet gevonden; de stage blijft uit losse modules bestaan');
+    else {
+      const mode = minifyMode();
+      const r = await bundleGame(esbuild, OUT, { mode });
+      const bad = verifyBundle(OUT);
+      if (bad.length) throw new Error('bundel: ontbrekende paden: ' + bad.slice(0, 5).join(', '));
+      console.log(`bundel (${mode}): ${r.entries} ingangen, ${r.outputs} bestanden (${r.chunks} chunks), ${r.removed} losse modules weg, ${(r.rawBytes / 1e6).toFixed(2)} -> ${(r.outBytes / 1e6).toFixed(2)} MB`);
+      const off2 = checkOffline(OUT);
+      if (!off2.ok) throw new Error('de bundel laadt nog van internet:\n' + formatProblems(off2.problems));
+    }
+  }
+
+  // 5a. modulepreload-hints voor de gewone modules (zoals web/build.mjs, #757): de ~1000 modules gaan in één
+  // parallelle golf i.p.v. via de ontdekkingswaterfall van losse imports
+  {
+    const html = path.join(OUT, 'index.html');
+    const rels = walk(OUT).map((f) => path.relative(OUT, f).split(path.sep).join('/'));
+    const reachable = reachableFromMain(rels, (f) => fs.readFileSync(path.join(OUT, f), 'utf8')); // review 22-11 N1
+    fs.writeFileSync(html, withModulePreload(fs.readFileSync(html, 'utf8'), rels, null, { reachable }));
+  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -14,7 +14,8 @@ import crypto from 'crypto';
 import { execFile, execFileSync } from 'child_process';
 import { shellFiles } from './precache.mjs';
 import { stripJs, tokens } from './strip.mjs';
-import { loadEsbuild, minifyMode, minifyFiles } from '../scripts/lib/esbuildstep.mjs';
+import { loadEsbuild, minifyMode, minifyFiles, bundleRequested } from '../scripts/lib/esbuildstep.mjs';
+import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
@@ -73,7 +74,7 @@ async function pool(items, n, fn) {
 async function main() {
   console.log(`web build GDE Groningen ${version}`);
   execFileSync(process.execPath, [path.join(ROOT, 'desktop', 'build.mjs')], {
-    stdio: 'inherit', env: { ...process.env, GDE_MINIFY: '0', GDE_STAGE_OUT: OUT, GDE_STAGE_RELATIVE: '1', ...(process.env.GDE_DEV_BUILD === '1' ? {} : { GDE_RELEASE_BUILD: '1' }) }, // de webversie is wat spelers openen: nooit 'ontwikkelbouw' in het menu (alleen GDE_DEV_BUILD=1 voor een eigen proefbouw)
+    stdio: 'inherit', env: { ...process.env, GDE_MINIFY: '0', GDE_BUNDLE: '0', GDE_STAGE_OUT: OUT, GDE_STAGE_RELATIVE: '1', ...(process.env.GDE_DEV_BUILD === '1' ? {} : { GDE_RELEASE_BUILD: '1' }) }, // de webversie is wat spelers openen: nooit 'ontwikkelbouw' in het menu (alleen GDE_DEV_BUILD=1 voor een eigen proefbouw)
   });
   const before = walk(OUT);
   const beforeBytes = sizeOf(before);
@@ -84,7 +85,19 @@ async function main() {
   // anders blijft het bij de strip hieronder. --minify=namen (of GDE_MINIFY=namen) verkort ook lokale namen; --no-minify slaat esbuild over.
   const minMode = minifyMode();
   let minified = false;
-  if (minMode !== 'uit') {
+  if (bundleRequested() && minMode !== 'uit') {
+    // fase 3: het statische deel van main.js in een paar chunks; workers en lazy delen blijven eigen bestanden (ADR 0066)
+    const esbuild = await loadEsbuild(ROOT);
+    if (!esbuild) console.warn('bundel: esbuild niet gevonden, terugval op losse modules');
+    else {
+      const r = await bundleGame(esbuild, OUT, { mode: minMode === 'namen' ? 'namen' : 'veilig' });
+      const bad = verifyBundle(OUT);
+      if (bad.length) throw new Error('bundel: ontbrekende paden: ' + bad.slice(0, 5).join(', '));
+      minified = true;
+      console.log(`bundel: ${r.entries} ingangen, ${r.outputs} bestanden (${r.chunks} chunks), ${r.removed} losse modules weg, ${mb(r.rawBytes)} -> ${mb(r.outBytes)}`);
+    }
+  }
+  if (!minified && minMode !== 'uit') {
     const esbuild = await loadEsbuild(ROOT);
     if (esbuild) {
       const files = before.filter((p) => /\.m?js$/.test(p) && rel(p).startsWith('js/'));

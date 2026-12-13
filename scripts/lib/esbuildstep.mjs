@@ -46,6 +46,11 @@ export function minifyMode(argv = process.argv, env = process.env) {
   return 'auto'; // niet gevraagd: de aanroeper beslist (het web gebruikt esbuild als hij er is)
 }
 
+// Fase 3 (#1072): bundelen vraagt om --bundle of GDE_BUNDLE=1 (de release-Actions zetten dat; lokaal is het uit).
+export function bundleRequested(argv = process.argv, env = process.env) {
+  return argv.includes('--bundle') || env.GDE_BUNDLE === '1';
+}
+
 export function transformOptions(mode) {
   return { format: 'esm', target: 'es2022', legalComments: 'none', minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: mode === 'namen', keepNames: false };
 }
