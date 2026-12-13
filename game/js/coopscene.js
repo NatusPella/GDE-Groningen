@@ -121,12 +121,15 @@ function filmStand(film) {
   const regel = film.regels.filter((l) => t >= l.at).slice(-1)[0] || null;
   return { t, regel };
 }
+// #1592: de scène van de host is een vers object per bericht; de tekst ervan maken we maar een keer per object, niet elk beeld.
+let scObj = null, scTekst = '';
+function scSleutel(sc) { if (sc !== scObj) { scObj = sc; scTekst = JSON.stringify(sc); } return scTekst; }
 export function updateHostScene(world) {
   // de gast speelt de scène van de gastheer zelf af (coopcut.js): dan geen laag eroverheen
   const sc = world && world.coopCutBezig == null && world.coopScene && !sceneLeeg(world.coopScene) ? world.coopScene : null;
   if (!sc) { if (el) { el.remove(); el = null; last = ''; } return; }
   const filmNu = sc.film ? filmStand(sc.film) : null;
-  const key = JSON.stringify(sc) + (filmNu && filmNu.regel ? '|f' + filmNu.regel.at : '') + (world && world.coopKeuze ? `|${world.coopKeuze.id}:${world.coopKeuze.eigen}:${world.coopKeuze.uitslag}` : '');
+  const key = scSleutel(sc) + (filmNu && filmNu.regel ? '|f' + filmNu.regel.at : '') + (world && world.coopKeuze ? `|${world.coopKeuze.id}:${world.coopKeuze.eigen}:${world.coopKeuze.uitslag}` : '');
   if (el && key === last) return;
   last = key;
   if (!el) {

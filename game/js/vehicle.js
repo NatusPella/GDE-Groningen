@@ -1,5 +1,6 @@
 import { getekendeMaat } from './propregister.js';
 import { requestRespawn } from './world.js';
+import { dedupeDue } from './dedupeguard.js';
 import { identityModel } from './vehicle_identity.js';
 import { airSmokes, airBurns } from './aircraftdamage.js';
 import { minAfstand } from './coopfoci.js';
@@ -898,20 +899,37 @@ export function dedupeVehicles(vehicles) {
   const first = new Map();
   for (let i = 0; i < vehicles.length; i++) if (!first.has(vehicles[i])) first.set(vehicles[i], i);
   for (let i = vehicles.length - 1; i >= 0; i--) {
-    const v = vehicles[i];
-    if (first.get(v) < i) { vehicles.splice(i, 1); removed++; continue; }
-    if (v.driver === 'player' || v.wrecked || v.isBoat) continue;
-    for (let j = 0; j < i; j++) {
-      const o = vehicles[j];
-      if (o.driver === 'player' || o.wrecked || o.isBoat) continue;
-      if (Math.abs(o.x - v.x) > 0.6 || Math.abs(o.y - v.y) > 0.6 || (o.model && v.model && o.model.name !== v.model.name) || o.label !== v.label) continue;
-      if (Math.abs(Math.atan2(Math.sin(o.angle - v.angle), Math.cos(o.angle - v.angle))) > 0.3) continue;
-      vehicles.splice(i, 1); removed++;
-      break;
-    }
+    if (first.get(vehicles[i]) < i) { vehicles.splice(i, 1); removed++; }
   }
+  // #1591: twins on one spot via a 0.6 m grid (was every pair); a vehicle only meets the earlier ones in its 3x3 cells.
+  // The earlier ones all count as candidates, also those that go themselves (the old loop went from the back).
+  const cell = (x, y) => (Math.floor(x / DEDUPE_CEL) * 73856093) ^ (Math.floor(y / DEDUPE_CEL) * 19349663);
+  const grid = new Map();
+  const drop = [];
+  for (let i = 0; i < vehicles.length; i++) {
+    const v = vehicles[i];
+    if (v.driver === 'player' || v.wrecked || v.isBoat) continue;
+    let twin = false;
+    const cx = Math.floor(v.x / DEDUPE_CEL), cy = Math.floor(v.y / DEDUPE_CEL);
+    for (let dx = -1; dx <= 1 && !twin; dx++) for (let dy = -1; dy <= 1 && !twin; dy++) {
+      const bucket = grid.get(((cx + dx) * 73856093) ^ ((cy + dy) * 19349663));
+      if (!bucket) continue;
+      for (const o of bucket) {
+        if (Math.abs(o.x - v.x) > 0.6 || Math.abs(o.y - v.y) > 0.6 || (o.model && v.model && o.model.name !== v.model.name) || o.label !== v.label) continue;
+        if (Math.abs(Math.atan2(Math.sin(o.angle - v.angle), Math.cos(o.angle - v.angle))) > 0.3) continue;
+        twin = true; break;
+      }
+    }
+    if (twin) drop.push(i);
+    const k = cell(v.x, v.y);
+    const b = grid.get(k);
+    if (b) b.push(v); else grid.set(k, [v]);
+  }
+  for (let d = drop.length - 1; d >= 0; d--) { vehicles.splice(drop[d], 1); removed++; }
   return removed;
 }
+const DEDUPE_CEL = 0.6;
+const dedupeState = new WeakMap(); // lijst -> { len, skips }
 
 const BUS_VERDWAALD_M = 200; // m van zijn lijn: de bus is de weg kwijt
 // Tijdens het streamen mag de bevolking maar een paar voertuigen per beurt
@@ -922,7 +940,10 @@ export function setSpawnBudget(n) { spawnBudgetPerCall = Number.isFinite(n) && n
 export function manageTrafficPopulation(world, opts = {}) {
   const { map, vehicles } = world;
   const player = opts.focus || (world.cameraOverride && world.streamFocus ? world.streamFocus : hoofdspeler(world)); // in a cutscene the traffic fills round the camera's view (#157)
-  if (!opts.focus) dedupeVehicles(vehicles);
+  if (!opts.focus) {
+    let g = dedupeState.get(vehicles); if (!g) dedupeState.set(vehicles, g = { len: -1, skips: 0 });
+    if (dedupeDue(g, vehicles.length)) { dedupeVehicles(vehicles); g.len = vehicles.length; } // #1591: niet elke beurt kwadratisch
+  }
   // ?simlagen (issue #18): doelaantal en afstanden per streek uit simlagen.js
   const sa = FLAGS.simlagen ? simStreekAt(map, player.x, player.y) : null;
   const lagen = sa ? verkeerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, sa.streek) : null;

@@ -1201,7 +1201,8 @@
     "signalement",
     "crime",
     "gepaktinzet",
-    "meleecrime"
+    "meleecrime",
+    "schadevrij"
    ],
    "eigenaar": "wereld",
    "gast": "Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau. De flitspalen staan bij wie het spel opende; rijdt een gast zelf te hard, dan krijgt hij zijn eigen waarschuwing en boete (flitspaalrules.js flitsGastenTik, bericht 'flits', G14). Andere kleren (bericht 'vermom') en overspuiten in de werkplaats (bericht 'overspuit', antwoord 'overspoten') halen de eigen sterren van een gast weg met de regels van de opener; de politiedruk van zijn eigen reputatie gaat als factor mee (bericht 'politiedruk'), G45 (multiplayerwanted.js). Gepakt worden (gepaktinzet.js): de buit en het bekend-zijn staan per speler in de eigen wereldstand; een gast die gepakt wordt houdt zijn eigen boete, zijn buit en bekendheid volgen later.",
@@ -1213,7 +1214,10 @@
     "scripts/coopbestuur_test.mjs",
     "scripts/cashvan_dader_test.mjs",
     "scripts/coop_flits_omver_test.mjs",
-    "scripts/multiplayerwanted_test.mjs"
+    "scripts/multiplayerwanted_test.mjs",
+    "scripts/rookpreek_test.mjs",
+    "scripts/schadevrij_test.mjs",
+    "scripts/coop_gepakt_inzet_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1504,7 +1508,8 @@
    "groep": "Wereld",
    "modules": [
     "provinceanimals",
-    "animalmodels"
+    "animalmodels",
+    "knal"
    ],
    "eigenaar": "wereld",
    "gast": "Ree, vos, erfdieren en de wolf leven in de wereld van de host en komen bij de gast uit de dierenlijst van de snapshot; de stand van de wolf gaat mee in het aux-veld en een gast neemt een beet in zijn eigen spel.",
@@ -1512,6 +1517,7 @@
    "wegval": "De dieren blijven in de wereld van de host; een oudere gast ziet de wolf maar krijgt geen beet.",
    "test": [
     "scripts/provinciedieren_test.mjs",
+    "scripts/knal_test.mjs",
     "scripts/coopextra_test.mjs"
    ],
    "regel": {
@@ -2509,6 +2515,14 @@
   {
    "glob": "voiceprewarm",
    "reden": "Golf 5 H2: laadt de eerstvolgende stemclips vooraf in het eigen geluidsgeheugen van dit apparaat; geen spelstaat, opslag of netwerk, geen hostrecht."
+  },
+  {
+   "glob": "parkedsyncguard",
+   "reden": "Golf 7 (#1590): pure idle-guard van de lokale tekenlaag van geparkeerde auto's; elke speler tekent zijn eigen wereld, geen spelstaat of netwerk, geen hostrecht."
+  },
+  {
+   "glob": "dedupeguard",
+   "reden": "Golf 7 (#1591): pure teller die bepaalt wanneer dubbele voertuigen worden weggewerkt; draait bij wie de wereld simuleert, geen spelstaat of netwerk, geen hostrecht."
   },
   {
    "glob": "sportplekken",

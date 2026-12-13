@@ -8,6 +8,8 @@ import { startAt, nearestLine } from './busroutes.js';
 import { spawnJobVehicle, pick } from './sidejobkit.js';
 import { queueHalte } from './haltefiguren.js';
 import { pushAudioEvent } from './pedgeom.js';
+import { drukteFactor } from './busservice.js';
+import { hourOf } from './streetlifedata.js';
 import { makeRide, planRide, startRide, takeOverService, updateRide, rideStop, stopPos } from './busride.js';
 import { project, makeRunner } from './busroutes.js';
 import { busCoopStart, busCoopTik, busCoopBetaal, busCoopInstap, busCoopTeVroeg } from './coopbus.js';
@@ -69,7 +71,7 @@ export default {
     }
     if (tk) {
       const s = project(tk.line, tk.vehicle.x, tk.vehicle.y).s;
-      const dienst = takeOverService(tk.line, { dir: tk.dir, s, max: MAX_STOPS });
+      const dienst = takeOverService(tk.line, { dir: tk.dir, s, max: MAX_STOPS, demand: drukteFactor(hourOf(c.world)) });
       if (!dienst) return 'Deze bus staat bij de eindhalte: hier begint geen dienst meer';
       if (dienst.keer) {
         // aan het eind van de lijn: de bus keert om en rijdt de dienst terug (#424, #396). De bus-AI (en dus het bord en
@@ -114,7 +116,7 @@ export default {
     }
     const plan = d.halte ? { dir: d.halte.dir, first: d.halte.eerst } : planRide(d.line, c.vehicle.x, c.vehicle.y);
     d.halte = null; // alleen de eerste ronde begint op de gekozen halte; daarna plant de rit weer vanaf de plek van de bus
-    d.ride = makeRide(d.line, { ...plan, max: MAX_STOPS });
+    d.ride = makeRide(d.line, { ...plan, max: MAX_STOPS, demand: drukteFactor(hourOf(c.world)) }); // #1631 G12: drukte per tijdstip
     c.vehicle.busBediend = c.vehicle.busBediend || makeBediening(); // deuren (O) en kneel (K) bedien je zelf (#444)
     c.vehicle.rideLine = { line: d.line, dir: d.ride.dir }; // het bord en het HUD-kaartje volgen de rit (busboard3d.js, #386)
     koppelRit(c.vehicle.busBediend, d.ride); // voor het HUD: halteknop en tevredenheid (busbestuurhud.js)
@@ -157,7 +159,7 @@ export default {
       } else if (e.type === 'doorsopen') {
         if (bc) { nieuweHalte(bc, e.board); bc.laatste = { board: e.board, alight: e.alight }; }
         queueHalte(c.world, v, e);
-        c.msg(e.last ? `${e.stop.name}: eindhalte, ${e.alight} reizigers stappen uit.` : `${e.alight} uit, ${e.board} in.${e.kneel ? ' Lage instap, fijn.' : ''}${e.voordeur ? ' Mooi voor de deur.' : ''} Sluit de deuren met {O}.`, 3);
+        c.msg(e.last ? `${e.stop.name}: eindhalte, ${e.alight} reizigers stappen uit.` : `${e.oordeel ? e.oordeel.tekst + '. ' : ''}${e.alight} uit, ${e.board} in.${e.kneel ? ' Lage instap, fijn.' : ''}${e.voordeur ? ' Mooi voor de deur.' : ''} Sluit de deuren met {O}.`, 3);
       } else if (e.type === 'request') c.msg(`Een reiziger drukte op de halteknop: stoppen bij ${e.stop.name}.`, 2.6);
       else if (e.type === 'skipped') c.msg('Voorbij de halte met dichte deuren: de reizigers blijven staan!', 3);
       else if (e.type === 'klever') c.msg(pick(WORDS.klever), 2.6);

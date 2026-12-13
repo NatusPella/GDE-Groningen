@@ -82,6 +82,7 @@ import { worldPlaceLabels, worldPlacesReady } from './worldplaces.js';
 import { tileIndexOf, tileOrigin, TILE_M } from './gdt.js';
 import { ensureCountryEdge } from './countryplan.js';
 import { getSettings, onSettingsChange } from './settings.js';
+import { canvasPx } from './a11ylogic.js';
 import { wantsTeleport, plekNaam } from './kaartteleport.js';
 import { ALLEEN_EIGEN_SPEL } from './coopgast.js';
 import { DEV } from './devflags.js';
@@ -148,6 +149,7 @@ import { STREKEN } from './regioleven.js';
 import { wgsToWorld } from './rdnew.js';
 import { icoon } from './icons.js';
 import { escapeHtml as escHtml } from './htmlescape.js';
+const kaartPx = (px) => canvasPx(px, getSettings().textSize); // #1617: kaartlabels volgen de Tekstgrootte, nooit onder 12 px
 
 // Jij op de kaart (#1141): de bestuurde entiteit (duif, heli, trein, voertuig) geeft plek en richting; het lichaam leent de rest.
 function jijVan(world) {
@@ -1366,7 +1368,7 @@ function tekenVoortgangsStrook(ctx, regels, box) {
   ctx.save();
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.font = '600 12px sans-serif';
+  ctx.font = `600 ${kaartPx(12)}px sans-serif`;
   ctx.beginPath();
   ctx.roundRect(box[0], box[1], box[2] - box[0], box[3] - box[1], 7);
   ctx.fillStyle = inkA('dark', 0.82);
@@ -1523,7 +1525,7 @@ function drawStaticOverlay(ctx) {
   const nVer = alleRegels.filter((r) => r.tekst.endsWith('veroverd')).length, nBezig = alleRegels.length - nVer;
   const strookRegels = alleRegels.length ? [{ tekst: [nVer ? `${nVer} veroverd` : '', nBezig ? `${nBezig} bezig` : ''].filter(Boolean).join(' · '), kleur: nVer ? alleRegels[0].kleur : null }] : [];
   if (strookRegels.length) {
-    ctx.font = '600 12px sans-serif';
+    ctx.font = `600 ${kaartPx(12)}px sans-serif`;
     let w = 0;
     for (const r of strookRegels) w = Math.max(w, textWidth(ctx, r.tekst));
     // de strook hangt onder het zoekveld zoals het er echt staat (de kop schaalt mee met het menu), niet op een vaste hoogte
@@ -1897,7 +1899,7 @@ export function pinSetKey(geplaatst) {
 function drawClusterTelling(ctx, x, y, n) {
   const tekst = n > 99 ? '99+' : String(n);
   ctx.save();
-  ctx.font = 'bold 12px sans-serif';
+  ctx.font = `bold ${kaartPx(12)}px sans-serif`;
   const r = Math.max(9, ctx.measureText(tekst).width / 2 + 5);
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);

@@ -3,7 +3,7 @@
 // Niet in beeld bekeken.
 import { updateSpelersOverlay } from './coopspelersui.js';
 import { updatePhrasesRadial } from './multiplayerphrasesradial.js';
-import { uitnodigingVorm, MEEDOEN_WACHT } from './coopmeedoen.js';
+import { uitnodigingVorm, vormSleutel, MEEDOEN_WACHT } from './coopmeedoen.js';
 import { beloningHtml } from './samenbeloning.js';
 import { sendKey } from './input.js';
 import { glyphHtml } from './keycap.js';
@@ -46,7 +46,7 @@ function updateMeedoenChip(world) {
     document.body.appendChild(meedoenEl);
   }
   const v = uitnodigingVorm(u);
-  const sig = JSON.stringify(v);
+  const sig = vormSleutel(v); // #1592: geen JSON.stringify per beeld
   if (meedoenEl.dataset.sig !== sig) {
     meedoenEl.dataset.sig = sig;
     meedoenEl.textContent = '';

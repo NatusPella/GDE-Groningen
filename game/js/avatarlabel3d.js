@@ -38,6 +38,7 @@ export function makeLabel(spec) {
   g.fillStyle = KAARTJE; g.fillRect(8, 8, LABEL_B - 16, 48);
   g.fillStyle = spec.kleur; g.fillText(past.tekst, LABEL_B / 2, 33);
   const tex = new THREE.CanvasTexture(c);
+  tex.userData.eigen = true; // #1593: disposeObject (scene3d.js) geeft deze kaart samen met het materiaal vrij
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
   spr.scale.set(WERELD_B, WERELD_H, 1); spr.renderOrder = 10;
   spr.center.set(0.5, 0); spr.position.y = ONDERKANT; // het anker aan de onderkant: groeit het label, dan groeit het omhoog en niet over het hoofd

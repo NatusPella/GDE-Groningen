@@ -90,6 +90,7 @@ import { updatePolice } from './police.js';
 import { updateTrafficLaw } from './trafficlaw.js';
 import { updateOffences } from './offences.js';
 import { updateMotorPolice } from './motorpolice.js';
+import { updateSchadevrij } from './schadevrij.js'; // #1628
 import { initMissions, updateMissions, cancelActiveMission, setMissionHooks } from './missions.js';
 import { frameEscalatieTekst, FRAME_ESCALATE_AFTER } from './framesafetekst.js';
 import { SOFTLOCK_TEXT } from './softlock.js';
@@ -1731,6 +1732,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     frameGuard.run('updateTrafficLaw', updateTrafficLaw, dt, world);
     updateOffences(dt, world, { signalsNear: trafficSignalsNear, phaseFor: trafficLightPhaseFor });
     frameGuard.run('updateMotorPolice', updateMotorPolice, dt, world);
+    frameGuard.run('updateSchadevrij', updateSchadevrij, dt, world);
     resolveVehicleVehicleCollisions(world.vehicles, world);
     tickBurningVehicles(world, dt);
     frameGuard.run('updateRailway', updateRailway, dt, world);

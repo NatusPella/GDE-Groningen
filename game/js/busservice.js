@@ -44,6 +44,32 @@ export function punctuality(delta) {
   return { state: 'op tijd', delta };
 }
 
+// #1631 (bus G12): drukte per tijdstip. Het aantal wachtenden op een halte volgt de dag: spits 's ochtends en aan het eind van de middag,
+// rustig 's avonds, bijna leeg 's nachts. Een factor op `demand` van stopExchange; 1 is een gewone middag.
+export function drukteFactor(hour) {
+  const h = Number.isFinite(hour) ? ((hour % 24) + 24) % 24 : 14;
+  if (h < 5) return 0.3;
+  if (h < 6.5) return 0.6;
+  if (h < 9) return 1.6;       // ochtendspits: scholieren en forenzen
+  if (h < 15) return 1;
+  if (h < 18.5) return 1.5;    // middagspits
+  if (h < 23) return 0.7;
+  return 0.4;
+}
+
+// #1631 (bus G2): een oordeel per halte, uit wat de speler daar deed: op tijd (de afwijking), voor de deur en een lage instap. cijfer 1 tot 5;
+// de tekst is wat de chauffeur terugkrijgt. Puur: geen geld of tevredenheid hier, dat staat in busbestuur.js.
+export function halteOordeel({ delta = 0, voordeur = false, kneel = false } = {}) {
+  const pun = punctuality(delta);
+  let cijfer = pun.state === 'op tijd' ? 4 : pun.state === 'vroeg' ? 2 : 2;
+  if (pun.state === 'laat' && delta > 40) cijfer = 1;
+  if (pun.state === 'op tijd' && Math.abs(delta) <= 4) cijfer = 5;
+  if (voordeur && cijfer < 5) cijfer += 1;
+  if (kneel && cijfer < 5 && pun.state === 'op tijd') cijfer = 5;
+  const tekst = pun.state === 'vroeg' ? 'Te vroeg bij de halte' : pun.state === 'laat' ? (cijfer === 1 ? 'Ruim te laat' : 'Te laat') : cijfer === 5 ? 'Netjes gehalteerd' : 'Op tijd';
+  return { cijfer, tekst, state: pun.state };
+}
+
 // Bij een te vroege aankomst moet de bus wachten tot de geplande vertrektijd.
 export function holdSeconds(row, now) {
   return Math.max(0, row.depart - now);

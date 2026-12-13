@@ -652,7 +652,8 @@ export function disposeObject(root) {
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
     for (const m of mats) {
       if (SHARED_MATERIALS.has(m) || (m.userData && m.userData.shared)) continue;
-      if (holdMaterials) heldMaterials.add(m); else m.dispose();
+      const eigenKaart = m.map && m.map.userData && m.map.userData.eigen ? m.map : null; // #1593: een kaart die alleen dit materiaal gebruikt gaat mee (labels, ...)
+      if (holdMaterials) { heldMaterials.add(m); if (eigenKaart) heldMaterials.add(eigenKaart); } else { m.dispose(); if (eigenKaart) eigenKaart.dispose(); }
     }
   });
 }

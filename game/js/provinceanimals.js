@@ -12,6 +12,7 @@
 // the bite in their own game (the host for itself, a guest when the host's snapshot shows the wolf attacking right next to it).
 import { spawnWeight } from './dierenregister.js';
 import { fleeFrom } from './dierenplan.js';
+import { knalVlucht } from './knal.js'; // #1627
 
 export const PROVINCE_KINDS = new Set(['ree', 'vos', 'haas', 'wolf', 'ezel', 'alpaca', 'varken']);
 export const WOLF_STATES = ['zwerf', 'loer', 'aanval', 'vlucht'];
@@ -93,7 +94,7 @@ export function updateProvinceAnimal(a, dt, ctx) {
       if (a.fleeT <= 0) { a.speed = 0; a.homeX = a.x; a.homeY = a.y; a.wanderTarget = { x: a.x, y: a.y }; }
       return;
     }
-    const f = fleeFrom(a.kind, a.x, a.y, mv);
+    const f = fleeFrom(a.kind, a.x, a.y, mv) || knalVlucht(ctx.world, a.kind, a.x, a.y);
     if (f) {
       a.fleeT = a.kind === 'ree' ? 4 : a.kind === 'haas' ? 3.5 : 3;
       a.speed = f.speed;

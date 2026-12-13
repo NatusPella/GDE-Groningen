@@ -4,7 +4,7 @@
 // politie" loopt na acht minuten speltijd af. Puur: alleen getallen en de wereldstand, geen DOM; test scripts/gepaktinzet_test.mjs.
 //
 // Samen spelen: per speler, in de eigen wereldstand van wie gepakt wordt (world.buit en world.bekendTot staan niet in de save). Een gast die gepakt wordt
-// (coopgastneer.js) heeft zijn eigen boete; zijn buit en zijn bekendheid volgen in een vervolgstap. Dood door een medespeler (PvP) loopt hier niet langs: geen verlies.
+// (coopgastneer.js gastGepaktBoete) betaalt zijn eigen boete en verliest zijn eigen verse buit; hij staat ook zelf bekend (#1597). Dood door een medespeler (PvP) loopt hier niet langs: geen verlies.
 export const BUIT_LEEFTIJD_S = 900;   // buit is "vers" tot een kwartier speltijd; daarna is het witgewassen en blijft het van jou
 export const BEKEND_S = 480;          // acht minuten speltijd "bekend bij de politie" na een arrestatie
 export const BEKEND_FACTOR = 1.25;    // een geziene overtreding telt 25% zwaarder (crime.js)
