@@ -22,7 +22,7 @@ WILLEMIEN: Hij zit sinds gisteren onder de bank. [NIEUW]
 TAMMO: De kat wil niet in de mand. [NIEUW]
 WILLEMIEN: Hij wil nergens in. Hij woont hier. Hij snapt het nog minder dan ik. [NIEUW]
 TESSA: Willemien. Een foto. Twee tieners op een fiets, voor het station. [NIEUW]
-WILLEMIEN: Mijn oma. En Trijntje. Negentienhonderddrieënvijftig. Ze fietsten naar Stad, voor de prijs. [NIEUW]
+WILLEMIEN: Mijn moeder. En Trijntje. Negentienhonderddrieënvijftig. Ze fietsten naar Stad, voor de prijs. [NIEUW]
 TAMMO: Dat is een eind fietsen. [NIEUW]
 WILLEMIEN: Tegen de wind in. Dat stond er niet bij, maar zo was het. [NIEUW]
 

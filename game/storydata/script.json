@@ -5819,11 +5819,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Een begrafenis.",
-     "tag": "BEHOUDEN",
+     "text": "Een verjaardag.",
+     "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Henk",
@@ -26057,11 +26056,10 @@
     {
      "speaker": "Willemien",
      "key": "willemien",
-     "text": "Mijn oma. En Trijntje. Negentienhonderddrieënvijftig. Ze fietsten naar Stad, voor de prijs.",
+     "text": "Mijn moeder. En Trijntje. Negentienhonderddrieënvijftig. Ze fietsten naar Stad, voor de prijs.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
