@@ -21,7 +21,7 @@ import { momentReason } from './cutgates.js';
 import { registerNarrative } from './narrative.js';
 import { beginCutMusic, clockCutMusic, endCutMusic } from './sfx/cutmusic.js';
 import { lineVoiceFor, lineVoicesFailed } from './linevoice.js';
-import { ensureCutsceneReady, gateCounts } from './cutsceneready.js'; // #1354: de strenge poort voor het begin van een scène (tileready.js)
+import { ensureCutsceneReady, gateCounts, gateChained } from './cutsceneready.js'; // #1354: de strenge poort voor het begin van een scène (tileready.js)
 import { emptyCounts, CUT } from './tileready.js';
 import { queueNear } from './benchsettle.js';
 import { perfOff } from './devflags.js';
@@ -75,6 +75,7 @@ const WIJK_KEY = KEYS.wijkenSeen;
 // cinematics that book their own attention.js moment
 const OWN_MOMENTS = new Set(['wijk', 'landmark', 'crash', 'wanted5']);
 let endedAt = -Infinity;
+let lastGatePoses = null; // de camerastanden van de vorige scène (gateChained)
 // Real seconds since the last cinematic ended (the HUD needs a beat before the next text).
 export const sinceCinematic = () => (performance.now() - endedAt) / 1000;
 const WIJK_DWELL = 1.5;
@@ -533,6 +534,8 @@ function readyEnv(secs, { indoor = false } = {}) {
 function startReadyGate(spec) {
   const poses = Array.isArray(spec.shotPoses) && spec.shotPoses.length ? spec.shotPoses : (spec.prewarm || []).filter(Boolean).map((p) => ({ position: p, lookAt: p }));
   if (!poses.length || spec.noReadyGate || !map_ok() || perfOff('cutpoort')) return null; // ?perfoff=cutpoort: de oude start zonder poort (A/B)
+  const prev = lastGatePoses; lastGatePoses = poses;
+  if (gateChained(prev, poses, sinceCinematic())) return null; // #1522: een scène die direct op een andere volgt, op dezelfde plek: geen zwarte duik ertussen
   const env = readyEnv(30, { indoor: !!spec.indoorSet });
   // een gast (cutId) warmt wel maar wacht niet: zijn klok volgt de gastheer
   const g = ensureCutsceneReady(poses, { env, black: spec.cutId == null });

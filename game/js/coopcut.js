@@ -87,7 +87,7 @@ const utf8 = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
 const bytes = (str) => (utf8 ? utf8.encode(str).length : unescape(encodeURIComponent(str)).length);
 // Snij de tekst in stukken die elk als bericht { k, id, n, i, d } binnen CUT_BYTES blijven (id, n en i met ruimte voor vijf cijfers).
 function snij(s) {
-  const kop = bytes(JSON.stringify({ k: 'cut', id: 99999, n: 99999, i: 99999, d: '' }));
+  const kop = bytes(JSON.stringify({ k: 'cutdeel', id: 9999999, n: 99999, i: 99999, d: '', van: 99 }));
   const ruimte = CUT_BYTES - kop, uit = [];
   let pos = 0;
   while (pos < s.length) {
@@ -137,7 +137,7 @@ export function leesCutPakket(p, id) {
   const duration = num(p.duration, 0); if (!(duration > 0 && duration < 600)) return null;
   const a = p.anchor && typeof p.anchor === 'object' ? { x: num(p.anchor.x), y: num(p.anchor.y), facing: num(p.anchor.facing), z: num(p.anchor.z) } : null;
   const lines = p.lines.map((l) => ({ speaker: tekst(l && l.speaker, 60), text: tekst(l && l.text, 400), at: num(l && l.at), dur: num(l && l.dur, 2), ...(l && typeof l.voice === 'string' ? { voice: tekst(l.voice, 200) } : {}), ...(l && l.radio ? { radio: true } : {}), ...(l && l.own ? { own: true } : {}), ...(l && l.clue ? { clue: true } : {}), ...(l && typeof l.card === 'string' && l.card ? { card: tekst(l.card, 80) } : {}) }));
-  return { id, def: ontpakDef(p.def), duration, anchor: a, lines, cine: kaart(p.cine && typeof p.cine === 'object' ? p.cine : {}), ...(isVerhaalrol(p.rol) ? { rol: p.rol } : {}) };
+  return { id, def: ontpakDef(p.def), duration, anchor: a, lines, cine: kaart(p.cine && typeof p.cine === 'object' ? p.cine : {}), ...(isVerhaalrol(p.rol) ? { rol: p.rol } : {}), ...(Number.isInteger(p.deel) ? { deel: p.deel } : {}) };
 }
 
 // De gast: stukjes verzamelen tot de scène compleet is. Geeft het pakket (en vergeet het) zodra alles binnen is.
@@ -318,7 +318,7 @@ export function cutGastWachtTik(w, speel = cutGastSpeel) {
 }
 export async function cutGastSpeel(w, p) {
   let m; try { m = await import('./cutscenehost.js'); } catch (e) { cutSpoor(w, 'gast-geen-speler', p.id, String(e && e.message)); return false; }
-  if (!w.coopNet || w.coopRole !== 'client') { cutSpoor(w, 'gast-geen-gast', p.id); return false; }
+  if (!w.coopNet || (w.coopRole !== 'client' && !(w.coopRole === 'host' && p.deel))) { cutSpoor(w, 'gast-geen-gast', p.id); return false; }
   if (w.coopCutBezig != null && w.coopCutBezig !== p.id) { try { (await import('./cinematics.js')).skipCinematic(); } catch (e) { /* al weg */ } } // de vorige scène is bij de gastheer al klaar
   w.coopCutBezig = p.id;
   const scène = cutsceneScene(p, hoofdspeler(w) || {}, p.def);
@@ -338,6 +338,40 @@ export async function cutGastSpeel(w, p) {
   if (!ok) klaar();
   return ok;
 }
+// Besluit eigenaar 13-12: overslaan is geen hostrecht. Slaat de gastheer zijn weergave over, dan speelt de scène bij een gast gewoon door op zijn eigen klok
+// (zonder de tijdberichten van de gastheer te volgen); wie niet wil kijken, houdt zelf Spatie vast. false als er niets doorspeelt.
+export function cutGastDoorspelen(w, id) {
+  if (!w || w.coopCutBezig == null || (id != null && w.coopCutBezig !== id)) return false;
+  w.coopCutHost = null;
+  cutSpoor(w, 'gast-doorspelen', id);
+  return true;
+}
+// ---- een gast start een scène (besluit eigenaar 13-12: wie een scène triggert is geen hostrecht)
+// De gast speelt zijn scène zelf en stuurt het pakket als 'cutdeel' naar de host; de host speelt hem ook en geeft hem door aan de andere gasten
+// (zonder de afzender). Elke kopie loopt op zijn eigen klok uit en iedereen kan zijn eigen weergave overslaan; er is dus geen tijd- of eindbericht.
+let deelTeller = 0;
+export const DEEL_BASIS = 1000000;
+export function cutGastStartDeel(w, pakket) {
+  const n = w && w.coopNet;
+  if (!n || n.role !== 'client' || !n.joined || !n.session) return false;
+  const slot = Number(n.session.slot) || 1;
+  const id = DEEL_BASIS + slot * 1000 + (++deelTeller % 1000);
+  const stukken = cutStukken(id, { ...pakket, deel: slot });
+  if (!stukken.length) { cutSpoor(w, 'deel-te-groot', id); return false; }
+  let ok = true; for (const s of stukken) ok = n.session.sendEvent({ ...s, k: 'cutdeel' }) && ok;
+  cutSpoor(w, 'deel-start', id, stukken.length, ok);
+  return ok;
+}
+// De host krijgt een stuk van een gast: de gasten krijgen het als gewoon 'cut'-stuk met de afzender (van); de host verzamelt het zelf ook.
+export function cutDeelDoorgeven(w, body, van) {
+  const n = w && w.coopNet;
+  if (!n || n.role !== 'host' || !n.hub || !(van >= 1) || !Number.isInteger(body && body.id)) return null;
+  const stuk = { k: 'cut', id: body.id, n: body.n, i: body.i, d: body.d, van };
+  n.hub.announce(stuk);
+  const v = n.cutDeelVerzamelaar || (n.cutDeelVerzamelaar = nieuwCutVerzamelaar());
+  return v.voegToe(stuk); // het hele pakket zodra het compleet is, anders null
+}
+
 // de gastheer slaat over (of het samen spelen stopt): het filmpje stopt ook bij de gast
 export async function cutGastStop(w, id, overgeslagen) {
   cutSpoor(w, 'gast-einde-bericht', id, !!overgeslagen, w.coopCutBezig);

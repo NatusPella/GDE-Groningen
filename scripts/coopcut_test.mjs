@@ -1,7 +1,7 @@
 // Samen spelen (#95): cutscenes samen bekijken (coopcut.js): de scène gaat in stukjes naar de gasten en komt heel aan.
 import './node3d.mjs'; // three uit de vendor-cache, zodat de test ook de echte gastheer (cutscenehost.js) kan aanroepen
 import assert from 'node:assert/strict';
-import { gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
+import { cutGastDoorspelen, cutGastStartDeel, cutDeelDoorgeven, gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
 import { openingActs, END_CARD } from '../game/js/cutscenes.js';
 import { encodeJson, decodeJson, T } from '../game/js/net/codec.js';
 import { Reliable } from '../game/js/net/protocol.js';
@@ -331,6 +331,30 @@ for (const [i, act] of acts.entries()) {
   ok(st.every((x) => new TextEncoder().encode(JSON.stringify(x)).length <= CUT_BYTES), 'elk stukbericht blijft onder CUT_BYTES bytes');
   const v = nieuwCutVerzamelaar(); let uit = null; for (const x of st) uit = v.voegToe(decodeJson(encodeJson(T.EVENT, 1, 0, 0, x)).body) || uit;
   ok(uit && uit.def.lang === accenten.def.lang, 'en komt heel aan door de echte codec');
+}
+
+// besluit eigenaar 13-12: overslaan is geen hostrecht; de gast speelt zijn scène uit op zijn eigen klok
+{
+  const w = { coopCutBezig: 5, coopCutHost: { id: 5, t: 2, at: 0 }, coopSpoor: [] };
+  ok(cutGastDoorspelen(w, 5) === true && w.coopCutHost === null && w.coopCutBezig === 5, 'host slaat over: de gast speelt door zonder de tijd van de host');
+  ok(cutGastTik(w, 5, 1, { tijd() { throw new Error('geen tijd'); }, tempo() { throw new Error('geen tempo'); } }) === null, 'zonder host-tijd stuurt niets het tempo van de gast');
+  ok(cutGastDoorspelen({ coopCutBezig: null }, 5) === false && cutGastDoorspelen({ coopCutBezig: 4 }, 5) === false, 'geen scène of een andere scène: niets om door te spelen');
+}
+
+// besluit eigenaar 13-12: ook een gast kan een scène starten; de host speelt hem mee en geeft hem door aan de andere gasten
+{
+  const verstuurd = [];
+  const gast = { coopNet: { role: 'client', joined: true, session: { slot: 2, sendEvent: (b) => { verstuurd.push(b); return true; } } } };
+  const pak = { def: { id: 'x', beats: [] }, lines: [{ speaker: 'Tessa', text: 'Hoi', at: 0, dur: 2 }], duration: 4, anchor: { x: 1, y: 2, facing: 0, z: 0 }, cine: {} };
+  ok(cutGastStartDeel(gast, pak) === true && verstuurd.length >= 1 && verstuurd.every((b) => b.k === 'cutdeel' && b.id >= 1000000), 'een gast deelt zijn scène als cutdeel');
+  ok(cutGastStartDeel({ coopNet: { role: 'host', joined: true } }, pak) === false && cutGastStartDeel({}, pak) === false, 'een host of een los spel deelt niet als gast');
+  const aangekondigd = [];
+  const host = { coopNet: { role: 'host', hub: { announce: (b) => { aangekondigd.push(b); return true; } } } };
+  let klaar = null;
+  for (const b of verstuurd) klaar = cutDeelDoorgeven(host, b, 2) || klaar;
+  ok(aangekondigd.length === verstuurd.length && aangekondigd.every((b) => b.k === 'cut' && b.van === 2), 'de host geeft elk stuk door met de afzender');
+  ok(klaar && klaar.deel === 2 && klaar.lines.length === 1 && klaar.duration === 4, 'de host krijgt het hele pakket, met de afzender als deel');
+  ok(cutDeelDoorgeven(host, verstuurd[0], 0) === null && cutDeelDoorgeven(gast, verstuurd[0], 2) === null, 'alleen een gast naar de host; een gast die zelf doorgeeft telt niet');
 }
 
 console.log(`coopcut_test: ${n} ok`);

@@ -166,6 +166,7 @@ defSample('door_wood_close', 0.7, (c, sr, R) => {
 // Cutscene vehicles (issues #117, #173): a siren and an engine that pass by,
 // a tyre screech. Whole passes with their own swell, so a scene can fire one
 // when the prop starts to move.
+FX_INFO.radio_2 = { cat: 'voertuig', label: 'Radio: afstemgekraak', gain: 0.5, ref: 4, range: 45 }; // dezelfde clip als de foley van de politieradio (foley.js radio_0 tot radio_3), voor een radio in een scène (#1327)
 FX_INFO.siren_pass = { cat: 'voertuig', label: 'Sirene rijdt voorbij', gain: 0.6, ref: 25, range: 600 };
 FX_INFO.car_pass = { cat: 'voertuig', label: 'Auto rijdt voorbij', gain: 0.6, ref: 15, range: 300 };
 FX_INFO.tyre_screech = { cat: 'voertuig', label: 'Piepende banden', gain: 0.5, ref: 12, range: 200 };
