@@ -147,7 +147,7 @@ function shellMeshes(group, skip = new Set()) {
   const main = lees('main.js');
   const iGame = main.indexOf("frameGuard.run('updateGameplay', updateGameplay");
   const iCine = main.indexOf('updateCinematics(dt, world)', iGame);
-  const iAct = main.indexOf('else if (isActivityActive()) activityCamera(world);');
+  const iAct = main.indexOf("else if (isActivityActive()) fg('activityCamera', () => activityCamera(world));");
   ok(iGame > 0 && iCine > iGame && iAct > iCine, 'main.js: de spel- en missietik loopt vóór updateCinematics, activityCamera erna');
   ok(/w\.cameraOverride = pose;/.test(lees('cinematics.js')), 'updateCinematics schrijft cameraOverride elk beeld (de reden voor dit alles)');
   // elk bestand met een kamerschil (een doos met BackSide) dat zelf een camera in cameraOverride zet, doet dat langs een veilige weg
