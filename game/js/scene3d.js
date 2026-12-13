@@ -707,6 +707,8 @@ function syncVehicleMeshes(world, player) {
     const d = Math.hypot(v.x - player.x, v.y - player.y);
     if (d >= DRAW_DIST + (vehicleMeshes.has(v.id) ? VEH_KEEP_EXTRA : 0)) continue; // #1016: hysterese, geen bouwen en slopen op de rand
     if (!vehicleMeshes.has(v.id)) {
+      const pre = parkedPrebuilt.get(v.id); // #1534: een geparkeerde auto die in idle-tijd is voorgebouwd: wekken kost geen bouwbeeld
+      if (pre) { parkedPrebuilt.delete(v.id); scene.add(pre); vehicleMeshes.set(v.id, pre); _vehSeen.add(v.id); continue; }
       if (cine ? built >= 2 : (built > 0 && d > VEH_NEAR && performance.now() > deadline)) continue;
       const mesh = enableShadows(buildVehicleActor(v), false);
       scene.add(mesh);
@@ -722,7 +724,40 @@ function syncVehicleMeshes(world, player) {
     disposeObject(mesh);
     vehicleMeshes.delete(id);
   }
+  if (!built && !cine) prebuildParkedActors(world, player, vt0, deadline);
   plan.spend('actors', performance.now() - vt0);
+}
+
+// #1534: een slapende geparkeerde auto wordt gewekt als je er te voet binnen 7 m komt; het live model (alle onderdelen, schaduwblob) werd dan
+// in dat ene beeld gebouwd. Nu bouwt de scene in de ruimte van het actorbudget hoogstens een auto per beeld voor, voor slapers binnen
+// PREBUILD_R, buiten de scene (niet getekend). Wekt hij, dan pakt syncVehicleMeshes het kant-en-klare model; raakt de speler weg, dan wordt
+// het model weer vrijgegeven. De gebakken laag blijft wat de speler ziet zolang de auto slaapt; er verandert niets aan het beeld.
+const PREBUILD_R = 16, PREBUILD_MAX = 4, PREBUILD_EVERY = 6;
+const parkedPrebuilt = new Map(); // voertuig-id -> model (nog niet in de scene)
+let prebuildTick = 0;
+function prebuildParkedActors(world, player, vt0, deadline) {
+  if ((++prebuildTick % PREBUILD_EVERY) !== 0) return;
+  const sleepers = sleepingParkedCars(world);
+  if (!sleepers.size && !parkedPrebuilt.size) return;
+  const byId = new Map();
+  let near = null, nearD = PREBUILD_R;
+  for (const v of sleepers) {
+    const d = Math.hypot(v.x - player.x, v.y - player.y);
+    if (d >= PREBUILD_R + 14) continue;
+    byId.set(v.id, v);
+    if (d < nearD && !parkedPrebuilt.has(v.id) && !v.wrecked && !vehicleMeshes.has(v.id)) { near = v; nearD = d; }
+  }
+  for (const [id, mesh] of parkedPrebuilt) {
+    if (byId.has(id)) continue; // nog slapend en dichtbij: houden
+    parkedPrebuilt.delete(id); // te ver weg (of al wakker en dan al gepakt): vrijgeven
+    disposeObject(mesh);
+  }
+  if (near && parkedPrebuilt.size < PREBUILD_MAX && performance.now() < deadline) {
+    const t0 = performance.now();
+    parkedPrebuilt.set(near.id, enableShadows(buildVehicleActor(near), false));
+    const ms = performance.now() - t0;
+    if (ms >= 25) hitchlog.note('geparkeerde auto voorbouwen', ms);
+  }
 }
 
 // A driver figure is a full person mesh (several ms to build), so it is
