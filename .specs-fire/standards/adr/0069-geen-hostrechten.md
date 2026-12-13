@@ -25,6 +25,9 @@ verwijderd kunnen worden, ongeacht wie of wat de sessie draait.
   telt als de J van de voorsteller. Twee spelers: de ander (de voorsteller) beslist alleen. Drie spelers: twee van de twee overigen,
   dus de voorsteller en de derde. Vier spelers: twee van de drie overigen, dus de voorsteller en minstens een van de twee anderen.
 De gekickte krijgt een duidelijke melding en speelt weer zijn eigen spel; hij verliest niets (constitution 6, ADR 0007).
+  **Dit geldt ook voor de speler die de sessie host** (besluit coördinator, 13-12): een geslaagde stemming tegen hem is eerst een hostwissel
+  naar de volgende speler (dezelfde overname als bij een host die wegvalt, #439) en daarna verlaat hij de sessie; hij speelt weer solo met zijn
+  eigen spel. Met twee spelers beslist de gast alleen. Cooldown en verbod staan in het geheugen van de hub en verhuizen niet mee.
 - **Misbruikbeperking.** Een speler kan hooguit **één kickvoorstel per 3 minuten** doen, ook als het voorstel niet slaagde. Een
   gekickte speler kan in **dezelfde sessie 10 minuten niet terug** (het token gaat op de verbodenlijst zoals nu; de kamercode
   rouleert). De waarden staan als constanten in de code en kunnen na een playtest bijgesteld worden zonder nieuwe ADR; de regel
@@ -61,6 +64,7 @@ De gekickte krijgt een duidelijke melding en speelt weer zijn eigen spel; hij ve
 - **Kicken blijft een recht van de host (de eerste vorm van dit besluit):** werkt niet op een dedicated server, waar geen host-speler
   is, en geeft één speler macht over de rest: een host kan de speler wegsturen die hem tegenspreekt. Het is ook een hostrecht dat
   bij elke nieuwe functie opnieuw als precedent wordt aangehaald ("de host mag dit ook").
+- **De host als enige speler die niet weggestemd kan worden:** dat is een hostrecht in een andere vorm: met twee spelers kan de host de gast wegstemmen en de gast de host niet, en een kwaadwillende host is niet te stoppen. De hostwissel (#439) maakt het wegstemmen van de host mogelijk.
 - **Een enkel kickrecht voor de host, verder alles gelijk:** is hetzelfde als de vorige. De uitzondering was het probleem.
 - **Kicken zonder stemming, door elke speler alleen:** iedereen kan iedereen verwijderen; één kwaadwillende speler zet de hele
   sessie leeg. Een stemming vraagt een meerderheid.

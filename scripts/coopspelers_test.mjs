@@ -1,7 +1,7 @@
 // Samen spelen (#377): de spelerslijst (game/js/coopspelers.js) voor Tab en het pauzemenu.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { spelersRijen, rijTekst, afstandTekst, VORM_TEKEN, veiligeKleur, kanEruitZetten, eruitKnopTekst, eruitGezetTekst, wegMelding, groepenVoor, groepTekstVoor } from '../game/js/coopspelers.js';
+import { spelersRijen, rijTekst, afstandTekst, VORM_TEKEN, veiligeKleur, kanKickVoorstellen, wegMelding, groepenVoor, groepTekstVoor } from '../game/js/coopspelers.js';
 import * as G from '../game/js/coopmissie.js';
 
 let n = 0;
@@ -113,13 +113,11 @@ t('de lijst in beeld zet de groep bij de naam (#492)', () => {
 t('eruit zetten', () => {
   const r = spelersRijen({ mijnSlot: 0, roster });
   const jij = r.find((x) => x.jij), anderen = r.filter((x) => !x.jij);
-  assert.equal(kanEruitZetten('host', jij), false);
-  assert.ok(anderen.length === 3 && anderen.every((x) => kanEruitZetten('host', x)));
-  assert.ok(anderen.every((x) => !kanEruitZetten('gast', x)));
-  assert.equal(kanEruitZetten('host', null), false);
-  assert.equal(eruitKnopTekst(false), 'Eruit zetten'); assert.equal(eruitKnopTekst(true), 'Zeker weten?');
-  assert.equal(eruitGezetTekst(anderen.find((x) => x.slot === 1)), 'Tessa is uit het spel gezet. De anderen spelen door.');
-  assert.doesNotMatch(eruitGezetTekst(anderen.find((x) => x.slot === 1)), /loopt weer zelf mee|gastheer/i, 'geen vaste rol per plek meer (#455)');
+  // #1569 (ADR 0069): geen hostrecht meer; elke speler kan een stemming voorstellen, niet tegen zichzelf en niet tegen plek 0
+  assert.equal(kanKickVoorstellen(jij), false);
+  assert.ok(anderen.length === 3 && anderen.every((x) => kanKickVoorstellen(x)), 'ook de speler op plek 0 (ADR 0069)');
+  assert.equal(kanKickVoorstellen(null), false);
+  assert.match(wegMelding('stemming', 'Tammo'), /andere spelers hebben gestemd/);
   assert.match(wegMelding('verwijderd', 'Tammo'), /Tammo heeft je uit het spel gezet. Je speelt weer in je eigen spel/);
   assert.match(wegMelding('spel gestopt', 'Tammo'), /het spel gestopt/);
   // #QoL: de host rouleert de kamer meteen bij het eruit zetten, dus een kamercode in deze melding
@@ -178,7 +176,7 @@ t('spelerskleuren (#592): alleen #rrggbb komt in de lijst en in het style-attrib
 t('de kop van de Spelers-lijst zegt wat van jou blijft en wie er mag verwijderen', () => {
   const ui = fs.readFileSync(new URL('../game/js/coopspelersui.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/samenspelers.js', import.meta.url), 'utf8');
   assert.match(ui, /Je voortgang en je geld staan in <b>jouw eigen spel<\/b>/);
-  assert.match(ui, /Alleen jij, die het spel opende, kunt spelers verwijderen\./);
+  assert.match(ui, /Stem om te verwijderen|knopHulp/);
   assert.doesNotMatch(ui, /wereld, de tijd en het geld zijn samen van de groep/);
   assert.match(ui, /const rol = echteSessie\(world\) && world\.coopNet\.role;/, 'de knoppen volgen de gastheer van nu, niet de opener');
 });

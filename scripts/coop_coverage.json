@@ -1310,6 +1310,29 @@
    "prio": "-"
   },
   {
+   "id": "kicken",
+   "naam": "Een speler verwijderen (stemming, geen hostrecht)",
+   "groep": "Wereld",
+   "modules": [
+    "multiplayerkick"
+   ],
+   "eigenaar": "gesynct",
+   "gast": "Elke speler kan een stemming starten om een ander te verwijderen; de anderen (niet het doel) stemmen J of N op dezelfde kaart als de tijdstemming. Strikte meerderheid van de overigen, de voorsteller telt als ja.",
+   "beloning": "Geen; de verwijderde speler verliest niets en speelt weer zijn eigen spel.",
+   "wegval": "Een stemmer die wegvalt telt niet meer mee; valt de voorsteller of het doel weg, dan vervalt de stemming; hostwissel of stoppen laat de stemming vervallen; een stemming tegen de host is zelf een hostwissel (de cooldown begint dan leeg). Op een dedicated server stemmen alleen de gasten.",
+   "test": [
+    "scripts/multiplayerkick_test.mjs",
+    "scripts/coop/kickstem_test.mjs",
+    "scripts/coop/hostwissel_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "### Kicken en verbannen"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
    "id": "weer",
    "naam": "Weer",
    "groep": "Wereld",

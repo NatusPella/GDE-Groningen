@@ -31,7 +31,7 @@ await t('de nieuwe host na een overdracht: het paneel toont de kamercode, de spe
   const hub = { roster: roster([[0, 'anita'], [1, 'tammo']]), vrijePlekken: true, onchange: null };
   const lobby = mountLobby(root, { disconnect: (a) => uit.push(a), kick() {} }, { adopt: { code: 'ABCDE-FGHJK', route: 'kamer' }, rol: 'host', hub });
   assert.equal(lobby.state().step, 'verbonden'); assert.equal(lobby.state().rol, 'host');
-  assert.match(root.innerHTML, /ABCDE-FGHJK/, 'de nieuwe host ziet de code'); assert.match(root.innerHTML, /Iedereen stoppen/); assert.match(root.innerHTML, /eruit zetten/);
+  assert.match(root.innerHTML, /ABCDE-FGHJK/, 'de nieuwe host ziet de code'); assert.match(root.innerHTML, /Iedereen stoppen/); assert.match(root.innerHTML, /verwijderen \(een stemming/);
   assert.doesNotMatch(root.innerHTML, /Iemand uitnodigen|Code of adres invoeren/, 'niet het beginscherm');
   assert.equal(typeof hub.onchange, 'function', 'de spelerslijst volgt de hub');
   assert.equal(typeof hub.kamerRouleer, 'function', '#779: de hub kan na een kick de kamercode laten rouleren');

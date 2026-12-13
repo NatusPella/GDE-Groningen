@@ -13,7 +13,7 @@ import { hoofdspeler } from './players.js';
 let N = {};
 export function zetCoopNet(api) { N = api; }
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
-  HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, weggevallenTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
+  HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
 import { weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { figures } from './coopclient.js';
 import { sceneLeeg } from './coopworld.js';
@@ -377,16 +377,23 @@ function startZoek(world, o) {
   zetPauze(world, o.pauze, 0, w.nu + duur + 20); ui(world).einde = null;
   return v;
 }
-function startVal(world, h) {
+function startVal(world, h, weggestemd = false) {
   const w = st(world), n = world.coopNet, d = w.deps;
   // De eerste opvolger krijgt een langere beurt (EERSTE_EXTRA_S): zijn kamer moet nog open (meting, aanbod op de brokers) en dan kost een
   // verbinding met STUN snel 10 tot 15 s; met één mislukte poging erbij paste dat niet in 30 s (#1059). Voor iedereen dezelfde tijd.
   const lijst = h.rang.filter((r) => r.kamer).map((r, i) => (i === 0 ? { ...r, duur: BEURT_S + EERSTE_EXTRA_S } : r)); if (!lijst.length || !d) return false;
   const namen = (slot) => { const x = h.m.spelers.find((q) => q.slot === slot); return (x && x.naam) || 'De ander'; };
-  const ik = n.session.slot, tekst = weggevallenTekst(lijst[0].slot === ik ? 'Jij' : namen(lijst[0].slot));
-  startZoek(world, { lijst, ik, info: n.info, max: (n.session.welcome && n.session.welcome.max) || undefined, wens: n.wens !== undefined ? n.wens : null, m: h.m, namen, pauze: tekst, tekst: { aan: sluitAanTekst, mislukt: overnameMisluktTekst, host: jijOvernameTekst } });
+  const ik = n.session.slot, tekst = (weggestemd ? weggestemdTekst : weggevallenTekst)(lijst[0].slot === ik ? 'Jij' : namen(lijst[0].slot));
+  startZoek(world, { lijst, ik, info: n.info, max: (n.session.welcome && n.session.welcome.max) || undefined, wens: n.wens !== undefined ? n.wens : null, m: h.m, namen, pauze: tekst, tekst: { aan: sluitAanTekst, mislukt: overnameMisluktTekst, host: weggestemd ? jijWeggestemdTekst : jijOvernameTekst } });
   meld(world, tekst, 6);
   return true;
+}
+// De groep stemde de host weg (#1569): precies de overname van een host die wegvalt, zonder de stilte af te wachten. Geeft false als dat niet kan
+// (geen kamers van opvolgers bekend, bijvoorbeeld bij een directe verbinding): dan stopt de sessie voor deze speler.
+export function hostWeggestemd(world) {
+  const w = st(world), n = world.coopNet, h = w.herstel;
+  if (!n || n.role !== 'client' || !n.joined || !h || h.net !== n || !h.laatst || w.val || w.verbindt || w.overname) return false;
+  return startVal(world, h.laatst, true);
 }
 function valKlaar(world, tekst) { // klaar met de zoektocht (gelukt of niet): pauze weg, melding
   const w = st(world); w.val = null; w.verbindt = false; eindPauze(world); meld(world, tekst, 6); ui(world).einde = { tekst };

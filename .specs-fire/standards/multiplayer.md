@@ -83,9 +83,11 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   Misbruikbeperking: één kickvoorstel per speler per 3 minuten (ook na een mislukt voorstel) en een gekickte speler kan 10 minuten niet
   terug in dezelfde sessie (token op de verbodenlijst, kamercode rouleert; per token, niet per persoon, zonder IP-opslag). Het werkt
   zonder host-speler, dus ook op een dedicated server (`nodehost.mjs`); de uitvoering (verbinding verbreken) doet wie de sessie draait
-  zonder eigen akkoord. De beheerder van een dedicated server houdt `kick` en `verbied` in de serverconsole als technische uitweg
-  buiten het spel om: geen spelersrecht en niet zichtbaar in het spel. Tests (te schrijven, zie #1569):
-  `scripts/coop/` met twee, drie en vier spelers, cooldown en sessieverbod. Constanten: `KICK_COOLDOWN_MS` (3 min) en
+  zonder eigen akkoord. **Ook de speler die de sessie draait kan het doel zijn:** een geslaagde stemming is dan eerst een hostwissel naar de
+  volgende speler (`hostWeggestemd`, dezelfde overname als bij een host die wegvalt) en daarna verlaat hij de sessie en speelt hij weer solo;
+  met twee spelers beslist de gast alleen. Cooldown en verbod verhuizen niet mee naar de nieuwe host. De beheerder van een dedicated server
+  houdt `kick` en `verbied` in de serverconsole als technische uitweg buiten het spel om: geen spelersrecht en niet zichtbaar in het spel.
+  Tests: `scripts/coop/kickstem_test.mjs` en `scripts/coop/hostwissel_test.mjs`. Constanten: `KICK_COOLDOWN_MS` (3 min) en
   `KICK_VERBOD_MS` (10 min).
 - **Pauzeren is voor jezelf (#687).** Het pauzemenu, de kaart en een winkel zetten
   alleen de invoer van wie ze opent stil; de wereld (en dus de klok en de andere
@@ -243,10 +245,10 @@ Tessa; een nieuwe of uitgestapte figuur komt op een droge vrije plek of in de bo
 De afstandsregel is er één: spelers binnen 150 m van elkaar delen een focus
 (`SAMENVOEG_M`, `game/js/coopfoci.js:9`). Zit een figuur in de groep van de gastheer zelf,
 dan geldt de band van 110 m — waarschuwen boven 80 m, na 4 s terug bij de groep
-(`FIGUUR_BAND`, `FIGUUR_WAARSCHUWING`, `FIGUUR_TERUG_S`, `game/js/coopnet.js:97-101`).
+(`FIGUUR_BAND`, `FIGUUR_WAARSCHUWING`, `FIGUUR_TERUG_S`, `game/js/coopnet.js:110-114`).
 Hoort hij bij een losse groep (buiten 150 m van de gastheer), dan is de wereld rond die
 groep geladen en loopt hij vrij; alleen bij 300 m zegt het spel één keer dat B hem bij de
-groep brengt (`LOS_MELD_M`, `game/js/coopnet.js:749`). Er is geen vaste maximale afstand
+groep brengt (`LOS_MELD_M`, `game/js/coopnet.js:784`). Er is geen vaste maximale afstand
 tussen spelers (`MAX_AFSTAND` oneindig, `game/js/coopfoci.js:10`); het plafond is het
 aantal foci (8) en het tegelbudget (#366, #429).
 

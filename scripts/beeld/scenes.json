@@ -5193,6 +5193,31 @@
           "wacht": 90
         }
       ]
+    },
+    {
+      "id": "kickstem-kaart",
+      "titel": "Samen spelen: de stemkaart om een speler te verwijderen (J of N, aftelbalk, meerderheid van de anderen)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "acties": [
+        {
+          "eval": "world.coopStem = { id: 1, soort: 'kick', tekst: 'Stem om Tessa uit de sessie te verwijderen.', rest: 10 };"
+        },
+        {
+          "wacht": 30
+        }
+      ]
     }
   ]
 }

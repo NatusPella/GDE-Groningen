@@ -52,7 +52,7 @@ import { loopbaanGast } from './loopbaanlive.js';
 import { farmWageHook } from './latehooks.js'; // het open loon van een gast op de akker van de gastheer (G11, boerderijwereld.js)
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MAX_AFSTAND, ONGELADEN_S } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
-import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
+import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
@@ -88,6 +88,7 @@ import { handelEvent, handelLeave, handelReset, handelTik } from './loopbaanhand
 import { crewEvent, crewLeave, crewReset, crewTik } from './loopbaansamennet.js'; // samen in een club of op een erf (#1380): een gebeurtenis met k 'crew'; een oude client negeert hem
 import { clubEvent, clubLeave, clubStop } from './voetbalclubnet.js'; // de clubberichten tussen spelers (#1374, voetbalclubnet.js): voorstellen, antwoorden, overdrachten; een oudere client negeert ze
 import { bezitEvent, bezitLeave, openBezitNet, stopBezitNet } from './bezitnet.js'; // de claims van Bezit (epic #1095, #1104): een gebeurtenis met k 'bezit'; een oude client negeert hem
+import { KICK_VERBOD_MS, KICK_TEKST, kickBegin, kickAntwoord, kickAfwezig, kickVerval, kickTik, kickMag, kickNoteer, maakKickStaat, maakVerbod, kickUitslagTekst } from './multiplayerkick.js'; // kicken is een stemming van de anderen (#1569, ADR 0069)
 import { lichaamVan, startPlek, isKoploos } from './net/koploos.js'; // een gastheer zonder lokale speler (#450)
 import { heistRolGebruik, heistGastTik } from './heistrollen.js'; // de rolstap van de inbraak in Samen spelen (#438)
 import { activeStage, getMissionDefs } from './missionquery.js'; // de lopende stap van de opdracht (#438)
@@ -363,7 +364,7 @@ export function startHost(world, info, opts = {}) {
   let hub;
   hub = new HostHub({
     info, seed: opts.seed ?? 1, max: opts.max, caps: CAPS, rand: opts.rand, koploos, // het aantal in de lijst telt geen lege plek 0 (#450)
-    wachtwoord: schoonWachtwoord(wachtwoord), verboden: new Set(), // de beheerder van deze sessie (#450)
+    wachtwoord: schoonWachtwoord(wachtwoord), verboden: maakVerbod(), // tijdelijk (KICK_VERBOD_MS) of voor de sessie (de serverbeheerder); de beheerder van deze sessie (#450)
     niveau: () => getDifficultyLevel(), // #1169: het niveau van de wereld gaat optioneel mee in het welkom
     sim: hostSim(world, () => hub.roster, { koploos }),
     onJoin: (slot, char, avatar = null) => {
@@ -1116,7 +1117,7 @@ export function stemActieHost(world, v) {
 }
 function stemStart(world, soort, tekst, naAkkoord, naNee, opts = {}) {
   const n = world.coopNet; if (!n || n.role !== 'host') return false;
-  if (n.stem) { if (world.addMessage) world.addMessage(STEM_HOST.bezig, 3); return false; }
+  if (n.stem || n.kick) { if (world.addMessage) world.addMessage(STEM_HOST.bezig, 3); return false; }
   const st = stemBegin((n.stemTeller = (n.stemTeller | 0) + 1), soort, tekst, verbondenGasten(n), undefined, opts);
   if (st.uitslag === 'ja') { if (naAkkoord) naAkkoord(); return true; } // niemand meer te vragen
   n.stem = { st, ok: naAkkoord || null, nee: naNee || null };
@@ -1132,6 +1133,7 @@ function stemStart(world, soort, tekst, naAkkoord, naNee, opts = {}) {
 // De host antwoordt zelf op een voorstel van een gast (J of N).
 export function hostStem(world, ja) {
   const n = world.coopNet, q = world.coopStem;
+  if (n && n.role === 'host' && n.kick && q && q.host && q.id === n.kick.st.id) { world.coopStem = null; if (world.addMessage) world.addMessage(ja ? 'Je stemde ja.' : 'Je stemde nee.', 3); return kickAntwoord(n.kick.st, 0, ja); } // de kickstemming (#1569)
   if (!n || n.role !== 'host' || !n.stem || !q || !q.host || q.id !== n.stem.st.id) return false;
   world.coopStem = null;
   if (world.addMessage) world.addMessage(ja ? 'Je stemde ja.' : 'Je stemde nee.', 3);
@@ -1151,6 +1153,69 @@ function stemTikHost(world, n, dt) {
   if (world.addMessage) world.addMessage(stemUitslagTekst(ok, st.reden, st.soort), 4);
   const f = ok ? s.ok : s.nee;
   if (f) { try { f(); } catch (e) { console.error('stem', e); } }
+}
+// ---- kicken als stemming (#1569, ADR 0069): geen hostrecht. Elke speler kan een voorstel doen; de andere spelers (zonder het doel) stemmen J of N
+// (multiplayerkick.js), een strikte meerderheid beslist en de voorsteller telt als ja. Wie de sessie draait voert de uitslag alleen uit (removeGuest).
+// De kiezers: de speler op plek 0 (als er een speler is; niet op een dedicated server) en alle verbonden gasten.
+const kickKiezers = (n) => [...(n.koploos ? [] : [0]), ...verbondenGasten(n)];
+function kickSleutel(n, slot) { // de cooldown hoort bij de speler, niet bij zijn plek: het token als dat er is
+  if (slot === 0) return 'h0';
+  const s = n.hub.sessions.get(slot), t = s && s.guest && s.guest.token;
+  return t ? 't' + t : 's' + slot;
+}
+export function kickVoorstelHost(world, voorsteller, doel) {
+  const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return { ok: false, tekst: KICK_TEKST.alleen };
+  if (!n.kickStaat) n.kickStaat = maakKickStaat();
+  const kiezers = kickKiezers(n), sleutel = kickSleutel(n, voorsteller);
+  const mag = kickMag({ staat: n.kickStaat, sleutel, voorsteller, doel, spelers: kiezers, bezig: !!(n.stem || n.kick) });
+  if (!mag.ok) return mag;
+  kickNoteer(n.kickStaat, sleutel); // ook een voorstel dat niet slaagt telt voor de cooldown
+  const naam = gastNaam(world, doel), vNaam = gastNaam(world, voorsteller);
+  const st = kickBegin({ id: (n.stemTeller = (n.stemTeller | 0) + 1), doel, voorsteller, kiezers, naam });
+  n.kick = { st, naam, vNaam };
+  for (const slot of kiezers) if (slot >= 1 && slot !== doel && st.keuze[slot] === 'wacht') n.hub.announce(stemEvent(st), slot);
+  if (voorsteller >= 1) n.hub.announce(stemEvent(st, true), voorsteller); // de voorsteller telt als ja en hoort alleen de uitslag
+  if (voorsteller !== 0) { if (world.addMessage) world.addMessage(KICK_TEKST.voorstel(vNaam, naam), 5); }
+  if (st.keuze[0] === 'wacht' && isAfwezig(world)) kickAfwezig(st, 0);
+  if (st.keuze[0] === 'wacht') {
+    world.coopStem = { id: st.id, soort: 'kick', tekst: st.tekst, rest: st.rest, host: true };
+    if (world.addMessage) world.addMessage(stemVraagTekst(st.tekst), Math.min(30, st.rest));
+  }
+  if (st.uitslag) kickKlaar(world, n);
+  return { ok: true };
+}
+function kickKlaar(world, n) {
+  const k = n.kick; if (!k) return;
+  const st = k.st, ok = st.uitslag === 'ja';
+  n.kick = null;
+  if (world.coopStem && world.coopStem.host && world.coopStem.id === st.id) world.coopStem = null;
+  const reden = st.uitslag === 'vervallen' ? 'vervallen' : st.reden === 'geen antwoord' ? 'geen antwoord' : '';
+  for (const slot of kickKiezers(n)) if (slot >= 1 && slot !== st.doel) n.hub.announce(stemUitslagEvent(st.id, ok, reden), slot);
+  if (world.addMessage) world.addMessage(kickUitslagTekst(ok, reden, k.naam), 5);
+  if (ok && st.doel === 0) { // de host zelf is weggestemd: de gasten starten de overname (hostWeggestemd), daarna stopt zijn hub en speelt hij weer solo in zijn eigen spel (geld en voortgang blijven)
+    if (world.addMessage) world.addMessage(KICK_TEKST.wegHost, 8);
+    n.stopOver = 1.5; // de uitslag gaat eerst naar de gasten (zoals bij laden)
+    return;
+  }
+  if (ok) removeGuest(world, st.doel, { reden: 'stemming', duur: KICK_VERBOD_MS }); // uitvoering, geen recht: de uitslag is voor iedereen gelijk
+}
+function kickTikHost(world, n, dt) {
+  const k = n.kick, st = k.st, nu = new Set(kickKiezers(n));
+  for (const slot of [st.doel, ...Object.keys(st.keuze).map(Number)]) if (!st.uitslag && !nu.has(slot)) kickVerval(st, slot); // wie wegvalt telt niet meer mee
+  const inp = world.input;
+  if (world.coopStem && world.coopStem.host && world.coopStem.id === st.id && inp && inp.wasPressed) { if (inp.wasPressed('j')) hostStem(world, true); else if (inp.wasPressed('n')) hostStem(world, false); }
+  kickTik(st, dt);
+  if (st.uitslag) kickKlaar(world, n);
+}
+// Een speler stelt voor iemand te verwijderen: de host rekent het zelf uit, een gast vraagt het de host (stemverzoek met soort 'kick').
+export function kickVoorstel(world, doel) {
+  const n = world && world.coopNet; if (!n || !Number.isInteger(doel)) return false;
+  if (n.role === 'host') {
+    const r = kickVoorstelHost(world, 0, doel);
+    if (!r.ok && world.addMessage) world.addMessage(r.tekst, 5);
+    return !!r.ok;
+  }
+  return stemVerzoek(world, 'kick', null, null, { doel });
 }
 // ---- een verhaal-keuze van de groep (#686): de host telt de stemmen van alle spelers; de meerderheid wint en
 // bij een gelijkspel beslist de stem van de opener (plek 0). Wie niet antwoordt telt niet mee; zonder stemmen
@@ -1368,6 +1433,7 @@ export function tickCoopNet(world, dt) {
   // Alleen de hub, de kloktellers en de eigen spelerslijst blijven bij; de rest van de
   // hostlus (foci, figuren, hostView, scene- en missieberichten) komt pas als er een
   // gast is. Zo kost Alleen spelen geen netwerk- of snapshotwerk per frame.
+  if (n.stopOver > 0 && (n.stopOver -= dt) <= 0) { n.stopOver = 0; stopCoopNet(world); return; } // laden of een weggestemde host (#1569; ook als de gasten al weg zijn): de uitslag is eerst naar de gasten gegaan
   if (!n.hub.roster.spelers.some((x) => x.slot >= 1)) {
     n.tKlok += dt; n.tWeer += dt; n.tHash += dt; n.tScene += dt;
     if (n.tHash >= HASH_EVERY) n.tHash = 0;
@@ -1441,7 +1507,7 @@ export function tickCoopNet(world, dt) {
   meldNeer(world, n); // de gastheer of Tessa gaat neer of wordt gearresteerd (#369)
   for (const slot of meedoenTik(n.meedoen, dt)) world.coopMeld && world.coopMeld(slot, 'Je doet mee.');
   if (n.stem) stemTikHost(world, n, dt);
-  if (n.stopOver > 0 && (n.stopOver -= dt) <= 0) { n.stopOver = 0; stopCoopNet(world); return; } // laden: de uitslag is eerst naar de gasten gegaan
+  if (n.kick) kickTikHost(world, n, dt);
   // de computermetgezel hoort bij geen plek (#502); alleen de gasten staan in de lijst
   const players = [];
   for (const f of Object.values(figures(world))) if (f && f.slot >= 1) players.push({ slot: f.slot, x: f.x, y: f.y, angle: f.angle, alive: true, down: ligtNeer(f) || !!f.coopDown, inVeh: !!f.inVeh, naam: f.naam });
@@ -1607,6 +1673,7 @@ export function handleEvent(world, body, van = 0) {
         if (world.addMessage) world.addMessage(vraag + KEUZE_TEKST.stem(openerNaam(world.coopRoster, true), q.opties), Math.min(vraag ? 12 : 8, q.rest));
         return true;
       }
+      world.coopStemDoel = Number.isInteger(q.doel) ? q.doel : null; // een kickstemming tegen de host (doel 0) wordt bij ja een hostwissel (#1569)
       if (q.ik) { world.coopStem = null; world.coopStemBeantwoord = q.id; if (world.coopVerzoek) world.coopVerzoek.gezien = true; return true; } // mijn eigen voorstel: ik tel als ja
       if (isAfwezig(world)) return !!n.session.sendEvent(stemAntwoordEvent(q.id, false, null, true)); // ik laad of zit in een scène: ik tel niet mee
       world.coopStem = q; world.coopUitnodiging = null;
@@ -1614,9 +1681,17 @@ export function handleEvent(world, body, van = 0) {
       return true;
     }
     case 'stemantwoord': { // de gast antwoordt (alleen de host luistert)
-      const a = leesStemAntwoord(body); if (!a || !n || n.role !== 'host' || van < 1 || !n.stem || n.stem.st.id !== a.id) return false;
+      const a = leesStemAntwoord(body); if (!a || !n || n.role !== 'host' || van < 1) return false;
+      if (n.kick && n.kick.st.id === a.id) return a.afwezig ? kickAfwezig(n.kick.st, van) : kickAntwoord(n.kick.st, van, a.ja); // de kickstemming (#1569)
+      if (!n.stem || n.stem.st.id !== a.id) return false;
       if (a.afwezig) return stemAfwezig(n.stem.st, van); // wie laadt of in een scène zit telt niet mee
       return stemAntwoord(n.stem.st, van, a.ja);
+    }
+    case 'kickafwijs': { // #1569: de host wees mijn kickvoorstel af (cooldown, bezig, ...)
+      if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
+      if (world.coopVerzoek && world.coopVerzoek.soort === 'kick') world.coopVerzoek = null;
+      if (world.addMessage) world.addMessage(body.tekst.slice(0, 160), 5);
+      return true;
     }
     case 'stemuitslag': { // de stemming is klaar (van de host)
       const u = leesStemUitslag(body); if (!u || !n || n.role !== 'client') return false;
@@ -1628,8 +1703,13 @@ export function handleEvent(world, body, van = 0) {
       }
       if (!((world.coopStem && world.coopStem.id === u.id) || world.coopStemBeantwoord === u.id)) return false; // ook wie al antwoordde hoort de uitslag
       const soort = (world.coopStem && world.coopStem.soort) || world.coopStemSoort, v = world.coopVerzoek;
-      world.coopStem = null; world.coopStemBeantwoord = null; world.coopStemSoort = null;
+      const doel = world.coopStemDoel; world.coopStem = null; world.coopStemBeantwoord = null; world.coopStemSoort = null; world.coopStemDoel = null;
       const wat = soort || (v && v.soort) || '';
+      if (u.ok && wat === 'kick' && doel === 0) { // de groep stemde de host weg: dezelfde overname als bij een host die wegvalt, zonder de stilte af te wachten (#1569, ADR 0069)
+        if (v) world.coopVerzoek = null;
+        if (!hostWeggestemd(world)) { if (world.addMessage) world.addMessage(KICK_TEKST.hostWeg + ' Er is geen opvolger bereikbaar: de sessie stopt en je speelt weer in je eigen spel.', 6); stopCoopNet(world); }
+        return true;
+      }
       if (u.ok && wat === 'cheats') world.coopCheatsOk = true; // eenstemmig ja: cheats aan voor iedereen in deze sessie
       if (world.addMessage) world.addMessage(stemUitslagTekst(u.ok, u.reden, wat), 4);
       if (v) { world.coopVerzoek = null; const f = u.ok ? v.ok : v.nee; if (f) { try { f(); } catch (e) { console.error('stemverzoek', e); } } } // mijn voorstel: nu uitvoeren (of loslaten)
@@ -1749,6 +1829,11 @@ export function handleEvent(world, body, van = 0) {
     case 'stemverzoek': { // 24-11: elke speler kan een gezamenlijke keuze voorstellen; de host legt het de groep voor en stemt zelf mee
       if (!n || n.role !== 'host' || van < 1) return false;
       const v = leesStemVerzoek(body); if (!v) return false;
+      if (v.soort === 'kick') { // #1569: verwijderen is een stemming van de anderen; een afgewezen voorstel krijgt zijn reden
+        const r = kickVoorstelHost(world, van, v.doel);
+        if (!r.ok) n.hub.announce({ k: 'kickafwijs', tekst: String(r.tekst || '').slice(0, 160) }, van);
+        return !!r.ok;
+      }
       const naam = gastNaam(world, van);
       return stemStart(world, v.soort, STEM_TEKST[v.soort](naam), stemActieHost(world, v), null, { metOpener: true, vrager: van });
     }
@@ -2334,17 +2419,17 @@ zetWedHaken({ betaalGast: (world, slot, geld, extra) => payGuest(world, geld, sl
 // tokenban ziet hem dan niet. Zonder accounts en zonder IP-opslag (constitutie 10) is dat niet te sluiten.
 // Wat de host wel kan: de sessie na een kick privé maken en de kamercode laten rouleren (lobbyui.js);
 // daarna is de rij uit de lijst weg. Zie docs/COOP-GAST.md ("Kicken en verbannen").
-export function removeGuest(world, slot = 1) {
+export function removeGuest(world, slot = 1, { reden = 'verwijderd', duur = KICK_VERBOD_MS } = {}) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return false;
   const ses = n.hub.sessions.get(slot);
   if (!ses) return false;
   const token = ses.guest && ses.guest.token;
   if (token) {
     const lijst = n.hub.cfg.verboden || (n.hub.cfg.verboden = new Set());
-    lijst.add(String(token));
+    lijst.add(String(token), duur); // een stemming: KICK_VERBOD_MS; de serverbeheerder (verbiedGast): de rest van de sessie
     while (lijst.size > VERBODEN_MAX) lijst.delete(lijst.values().next().value);
   }
-  if (!n.hub.kick(slot)) return false;
+  if (!n.hub.kick(slot, reden)) return false;
   ses.gesloten = true; // geen tweede kennismaking op deze verbinding (#589); de hub sluit hem na REMOVE_DELAY
   n.removing[slot] = REMOVE_DELAY;
   // #779: de gekickte speler kent de kamercode nog; laat het lobbypaneel hem rouleren. Zonder paneel
@@ -2367,7 +2452,7 @@ export function zetWachtwoord(world, wachtwoord = '') {
 // Beheerder van een sessie (#450): iemand verwijderen én de deur voor hem dichtdoen. Sinds #589 doet removeGuest dat
 // al; deze naam blijft voor de bestaande aanroepers en tests.
 export function verbiedGast(world, slot = 1) {
-  return removeGuest(world, slot);
+  return removeGuest(world, slot, { duur: Infinity });
 }
 
 // Verlaten. Gast: terug naar de eigen plek en eigen toestand, saven mag weer. Host: alleen verder; alle gasten gaan eruit.
@@ -2400,11 +2485,11 @@ export function stemVerzoek(world, soort, naAkkoord, naNee, params = {}) {
   let ok = false; try { ok = !!nt.session.sendEvent(stemVerzoekEvent(soort, params)); } catch (e) { ok = false; }
   if (!ok) return false;
   const v = world.coopVerzoek = { soort, ok: naAkkoord || null, nee: naNee || null, gezien: false };
-  if (world.addMessage) world.addMessage(STEM_HOST.gast, 5);
+  if (world.addMessage) world.addMessage(soort === 'kick' ? KICK_TEKST.gedaan : STEM_HOST.gast, 5);
   setTimeout(() => {
     if (world.coopVerzoek !== v || v.gezien) return;
     world.coopVerzoek = null;
-    if (world.addMessage) world.addMessage(STEM_HOST.geenReactie, 6);
+    if (world.addMessage) world.addMessage(soort === 'kick' ? KICK_TEKST.geenReactie : STEM_HOST.geenReactie, 6);
     if (v.nee) { try { v.nee(); } catch (e) { devWarn('coopnet', e); } }
   }, 4000);
   return true;
@@ -2530,6 +2615,7 @@ function koppelOutfit(world) {
 export function stopCoopNet(world) {
   const n = world.coopNet; if (!n) return;
   if (n.stem) { const f = n.stem.nee; n.stem = null; if (f) { try { f(); } catch (e) { devWarn('coopnet', e); } } } // een lopende stemming over een tijdsprong vervalt (#452)
+  if (n.kick) n.kick = null; // een lopende kickstemming vervalt met de sessie (ook bij een hostwissel: de nieuwe host begint zonder)
   setGate(false); // zonder samen spelen is er geen wachtkamer meer
   if (n.role === 'host') {
     ruimAlleRijdersOp(world); // gasten die zelf een trein bestuurden (#1584)
