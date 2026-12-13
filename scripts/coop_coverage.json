@@ -846,6 +846,7 @@
     "carbidrules",
     "tuning*",
     "vehiclelook*",
+    "vehiclewear",
     "showroomplan",
     "kapperkeuze",
     "garageknown",
@@ -859,7 +860,8 @@
     "scripts/coopbezit_test.mjs",
     "scripts/tuningplan_test.mjs",
     "scripts/garage_zone_test.mjs",
-    "scripts/garageknown_test.mjs"
+    "scripts/garageknown_test.mjs",
+    "scripts/vehiclewear_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

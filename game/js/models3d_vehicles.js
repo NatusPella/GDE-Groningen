@@ -2,7 +2,7 @@ import { FLAT_SCALE, flatWheelIndex } from './flatlook.js';
 import { LRUCache } from './lrucache.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { makeLodObject } from './lodkit3d.js';
-import { applyVehicleLook } from './vehiclelook3d.js'; // epic Autotuning (#1155): v.look komt er na het bouwen op
+import { applyVehicleLook, applyVehicleWear } from './vehiclelook3d.js'; // epic Autotuning (#1155): v.look komt er na het bouwen op
 import { HABBO_PALETTE, habboMaterial, GeoBuilder, vcMaterial, markShared, composeMatrix, tubeGeometry } from './pixelart3d.js';
 import { buildPersonMesh, seatPose, seatedY, PERSON_RIG, holdPhoneRiding, reachHandFromParent, steerHands } from './models3d_people.js';
 import { boatKind, boatHasCabin } from './boattypes.js';
@@ -1022,6 +1022,7 @@ export function hybridKey(v) {
   if (v.model.name === 'police' || (v.isPolice && !v._commandeered)) return 'police';
   const variant = carVariant(v);
   if (variant === 'taxi') return 'taxi';
+  if (variant === 'ev' || variant === 'tokkie') return 'hatch'; // #1422: de elektrische en de tokkie-auto op de ronde romp van de hatchback, met eigen kenmerken (hybridVariant)
   if (variant) return null;
   const n = v.model.name;
   if (n === 'sedan') return 'sedan';
@@ -1395,6 +1396,36 @@ function escapadeKarakter(L, W, paint, fit, rects, wielen) {
   });
   return { onderdelen, vlakken };
 }
+
+// De eigen kenmerken van de elektrische en de tokkie-auto op de hatchback-romp (#1422). zAt(x, y) geeft de halve breedte van de
+// flank op die plek, zodat alles op de lak ligt en niets erdoorheen steekt.
+function hybridVariant(B, variant, fit, zAt, L, W) {
+  const hl = L / 2, flank = (x, y, d = 0.01) => (zAt(x, y) || W / 2 - 0.05) + d;
+  if (variant === 'ev') {
+    // gesloten neus met een lichtbalk, blauwe accentstreep langs de flank, laadklepje, geen uitlaat
+    B.box(hl - 0.035, fit.nose - 0.14, 0, 0.03, 0.14, W * 0.42, 0x1a1b1d);
+    B.box(hl - 0.03, fit.nose + 0.0, 0, 0.03, 0.025, W * 0.62, HEADLAMP, G_LAMP);
+    for (const s of [1, -1]) {
+      const x = (fit.xA + fit.xD) / 2 + 0.1, y = fit.belt - 0.2;
+      B.box(x, y, s * flank(x, y), 1.7, 0.035, 0.012, 0x3fc6d4);
+    }
+    const cx = -hl + 0.55, cy = fit.belt - 0.14;
+    B.box(cx, cy, flank(cx, cy), 0.16, 0.12, 0.012, 0x3fa66a);
+    B.box(-hl + 0.02, fit.tail - 0.02, 0, 0.03, 0.03, W * 0.55, 0xd93f3f, G_LAMP); // doorlopende achterlichtbalk
+  } else if (variant === 'tokkie') {
+    // opgevoerd: achtervleugel op steunen, dubbele chroomuitlaat, witte zijstrepen en blauwe onderverlichting
+    const wx = -hl + 0.22, wy = fit.deck + 0.3;
+    for (const s of [1, -1]) {
+      B.box(wx, fit.deck + 0.14, s * W * 0.3, 0.07, 0.3, 0.05, 0x1a1b1d);
+      B.box(-hl - 0.07, 0.26, s * 0.38, 0.28, 0.1, 0.1, CHROME);
+      const x = (fit.xA + fit.xD) / 2, y = 0.5;
+      B.box(x, y, s * flank(x, y), L * 0.55, 0.05, 0.012, 0xf2f0ea);
+      B.box(0, 0.1, s * (W / 2 - 0.08), L - 0.9, 0.04, 0.05, 0x35e0ff, G_LAMP);
+    }
+    B.box(wx, wy, 0, 0.34, 0.05, W * 0.92, 0x1a1b1d);
+  }
+}
+
 function buildHybridCar(v, key, paint) {
   const schaal = hybrideSchaal(key), L = schaal.len, W = schaal.wid;
   const auto = qdata(key);
@@ -1489,6 +1520,13 @@ function buildHybridCar(v, key, paint) {
     const wm = new THREE.Mesh(wg, mats);
     wm.name = 'wagonOnderdelen';
     body.add(wm);
+  }
+  if (key === 'hatch' && !v.wrecked && (carVariant(v) === 'ev' || carVariant(v) === 'tokkie')) {
+    const hv = carVariant(v), lakV = hybridTris(key, L, W).filter((t) => t.r === 0).map((t) => t.v);
+    const vg = cached(`hyb-variant|${hv}|${L}|${W}`, () => { const B = new GeoBuilder(3); hybridVariant(B, hv, fit, (x, y) => hybridSurface(lakV, x, y, 1), L, W); return B.build(); });
+    const vm = new THREE.Mesh(vg, mats);
+    vm.name = 'variantOnderdelen';
+    body.add(vm);
   }
   if (police && auto.lichtbalk) {
     const lamps = [];
@@ -4198,6 +4236,7 @@ export function buildVehicleMesh(v) {
   else if (v.dentLog && v.dentLog.length && !v.wrecked) replayDents(group, v);
   if (v.dentLog && v.dentLog.length) syncLooseParts(group, v);
   if ((v.look || (v.model && (v.model.name === 'foodtruck' || v.model.name === 'snackwagen'))) && !v.wrecked) applyVehicleLook(group, v, carBodyFit(v)); // de snackwagen draagt altijd zijn belettering
+  if (!v.look && !v.wrecked) { const wf = carBodyFit(v); applyVehicleWear(group, v, wf && group.userData.wheelRadius ? { ...wf, wr: group.userData.wheelRadius } : wf); } // vuil, roest en een plakker per voertuig (#1421)
   // LOD's (vehiclelod3d.js, op het centrale systeem): niet voor fietsen, steps en het paard (de berijder hoort bij het model)
   // boten: buildBoatMesh (centraal systeem, soort 'boat'); de tankwagen (vettruck 23-11) heeft zijn eigen DitherLOD in buildTankerMesh
   if (!v.isBike && !v.isScooter && !v.isBoat && v._mount !== 'horse' && !v.model.tank) attachVehicleLods(group, v.model.name);

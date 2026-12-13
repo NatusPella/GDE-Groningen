@@ -46,7 +46,7 @@ function patchesFor(v) {
   return out;
 }
 
-const PART_SIZE = { tipL: [1.5, 0.12, 4.0], tipR: [1.5, 0.12, 4.0], stabL: [1.0, 0.1, 1.9], fin: [1.0, 1.3, 0.12], prop: [0.06, 2.2, 0.2], gearL: [0.35, 0.8, 0.35], tail: [0.4, 0.6, 0.3] };
+const PART_SIZE = { tipL: [1.3, 0.2, 2.0], tipR: [1.3, 0.2, 2.0], stabL: [1.0, 0.1, 1.9], fin: [1.0, 1.3, 0.12], prop: [0.06, 2.2, 0.2], gearL: [0.35, 0.8, 0.35], tail: [0.4, 0.6, 0.3] };
 
 // De pool: vaste meshes, hergebruikt. Zo groeit er niets en is er niets op te ruimen.
 const pool = [];
