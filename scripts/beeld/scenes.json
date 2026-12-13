@@ -3565,6 +3565,21 @@
       ]
     },
     {
+      "id": "h3-rollenbank",
+      "titel": "Pimp-werkplaats met de rollenbank van Henk onder de effecten (golf5-h3-racen)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "werkplaats": true,
+          "beelden": 40
+        }
+      ]
+    },
+    {
       "id": "fp-wendbus",
       "titel": "Eerste persoon in de bestelbusje (#833)",
       "soort": "rijden",

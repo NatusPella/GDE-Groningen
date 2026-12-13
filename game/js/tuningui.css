@@ -64,6 +64,11 @@
 #tune-menu .tm-fx:empty { display: none; }
 #tune-menu .tm-stat { display: grid; grid-template-columns: auto 1fr; gap: var(--ds-s-1) var(--ds-s-3); align-items: baseline; font-size: var(--ds-t-hulp); }
 #tune-menu .tm-stat > small { text-align: right; font-size: var(--ds-t-hulp); }
+#tune-menu .tm-bank { margin-top: var(--ds-s-3); display: grid; gap: var(--ds-s-1); }
+#tune-menu .tm-bank[hidden] { display: none; }
+#tune-menu .tm-bank-k { margin: 0; font-size: var(--ds-t-hulp); color: var(--ds-c-inkt-zacht); }
+#tune-menu .tm-bank-r.beter > small { font-weight: 700; }
+#tune-menu .tm-bank-r.slechter > small { opacity: .75; }
 #tune-menu .tm-bar { grid-column: 1 / -1; position: relative; display: block; height: var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); background-color: var(--ds-zeef-bg); background-image: var(--ds-raster); background-size: var(--ds-raster-maat); }
 #tune-menu .tm-bar b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ds-c-ink-bord); }
 #tune-menu .tm-bar em { position: absolute; top: 0; bottom: 0; background: var(--ds-c-ink-geel); border-left: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-right: var(--ds-lijn) solid var(--ds-c-ink-inkt); }

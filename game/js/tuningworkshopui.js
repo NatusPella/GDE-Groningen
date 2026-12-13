@@ -22,6 +22,7 @@ import {
 } from './tuningdraft.js';
 import { tuneId, tuneKind, partsKindOf, readState, readBuilds, installState, saveBuild, deleteBuild } from './tuningbind.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { rollenbankMet, rollenbankRijen } from './vehicle/rollenbank.js'; // Henks rollenbank: 0-100, top en remweg voor en na
 
 // De pimp-werkplaats (epic Autotuning, #1155): een DS3-paneel (zeefdruk) met links de keuzes per tabblad en rechts
 // het 3D-voorbeeld van je eigen voertuig. Preview-eerst: elke keuze staat meteen op het voertuig, pas Installeren betaalt.
@@ -72,6 +73,7 @@ function build() {
             <div class="ds-z-kaart__kop"><span class="ds-z-kaart__titel tm-ctitle"></span><span class="tm-chips"></span></div>
             <div class="tm-lines"></div>
             <div class="tm-fx"></div>
+            <div class="tm-bank" hidden></div>
             <div class="tm-buyrow"><span class="tm-total"></span><button type="button" class="ds-z-knop tm-buy"></button></div>
             <div class="tm-sub"><button type="button" class="ds-z-knop ds-z-knop--secundair tm-revert"><span class="tm-bt">Terugdraaien</span><span class="tm-bk"></span></button><button type="button" class="ds-z-knop ds-z-knop--secundair tm-compare" aria-pressed="false"><span class="tm-bt">Voor en na</span><span class="tm-bk"></span></button></div>
           </div>
@@ -236,6 +238,7 @@ function renderCard() {
   root.querySelector('.tm-lines').innerHTML = q.lines.length ? q.lines.map((l) => `<div class="tm-line${l.locked ? ' locked' : ''}"><span class="nm">${esc(l.label)}</span><span class="v">${l.locked ? esc(l.locked) : l.price > 0 ? euro(l.price) : 'Gratis'}${l.deal ? ' <i class="tm-dealmark">korting</i>' : ''}</span></div>`).join('') : '<p class="tm-empty">Kies links iets. Je ziet het meteen op je voertuig; betalen doe je pas bij Installeren.</p>';
   const fx = changedEffectRows(installed.parts, draft.parts);
   root.querySelector('.tm-fx').innerHTML = fx.map((r) => `<div class="tm-stat"><span>${esc(r.label)}</span><small>${r.before} → ${r.after}${r.unit === '%' ? '%' : ''}</small><span class="tm-bar" aria-hidden="true"><b style="width:${Math.min(100, Math.max(0, Math.min(r.before, r.after) / 1.5))}%"></b><em class="${r.delta < 0 ? 'down' : ''}" style="left:${Math.min(100, Math.min(r.before, r.after) / 1.5)}%;width:${Math.min(100, Math.abs(r.delta) / 1.5)}%"></em></span></div>`).join('');
+  renderBank();
   root.querySelector('.tm-total').textContent = q.total > 0 ? euro(q.total) : '';
   const btn = root.querySelector('.tm-buy');
   btn.disabled = false;
@@ -249,6 +252,18 @@ function renderCard() {
   const cmp = root.querySelector('.tm-compare');
   cmp.setAttribute('aria-pressed', String(compare));
   cmp.disabled = sameState(draft, installed);
+}
+
+// De rollenbank van Henk: alleen voor auto's (een brommer haalt de 100 niet). Voor = wat erop zit, na = het concept.
+function renderBank() {
+  const el = root.querySelector('.tm-bank');
+  if (!el) return;
+  if (!veh || veh.isBike || veh.isScooter || veh.isBoat || veh.isBus) { el.hidden = true; return; }
+  let rijen;
+  try { rijen = rollenbankRijen(rollenbankMet(veh, installed.parts), rollenbankMet(veh, draft.parts)); } catch (e) { el.hidden = true; return; }
+  const zelfde = sameState(draft, installed);
+  el.hidden = false;
+  el.innerHTML = `<p class="tm-bank-k">Rollenbank van Henk</p>` + rijen.map((r) => `<div class="tm-stat tm-bank-r${r.beter > 0 ? ' beter' : r.beter < 0 ? ' slechter' : ''}"><span>${esc(r.label)}</span><small>${zelfde || r.voor === r.na ? `${esc(r.na)} ${esc(r.eenheid)}` : `${esc(r.voor)} → ${esc(r.na)} ${esc(r.eenheid)}`}</small></div>`).join('');
 }
 
 const PG = (slot) => `<span class="pm-pad-g" data-g-raw>${padGlyphInner(slot)}</span>`;
