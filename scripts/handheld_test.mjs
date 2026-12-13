@@ -36,6 +36,8 @@ function handVerts(m, side) {
 const near = (pts, p) => { let d = 1e9; for (const q of pts) d = Math.min(d, q.distanceTo(p)); return d; };
 const meshDir = (m, x, y, z) => V().set(x, y, z).transformDirection(m.matrixWorld);
 const palm = (m, side) => M.modularHandPoint(m, side, V());
+// het midden van de vuist: een handlengte van de pols langs de vingers (de hand staat niet altijd in het verlengde van de onderarm, bijvoorbeeld om een loop)
+const fist = (m, side) => { const x = V(), y = V(), z = V(); M.modularHandAxes(m, side, x, y, z); return bw(m, 'Wrist' + side).addScaledVector(y, -M.HAND_PALM * m.scale.y); };
 const segDist = (p, a, b) => { const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return p.distanceTo(a.clone().addScaledVector(ab, t)); };
 
 // ---- 1. handhouders links en rechts -----------------------------------------------------------------------------------------------
@@ -82,9 +84,17 @@ for (const [rig, female, seed] of [['man', false, 1001], ['vrouw', true, 4242]])
       ok(d < 0.06, `${rig} ${key} ${mode}: het wapen zit in de rechterhand (${(d * 100).toFixed(1)} cm)`);
       ok(dir.length() > 0.9, 'richting eindig');
       if (TWO.includes(key)) {
-        const dl = segDist(palm(m, 'L'), gp, tp);
+        const dl = segDist(fist(m, 'L'), gp, tp);
         ok(dl < 0.07, `${rig} ${key} ${mode}: de linkerhand ligt aan de loop (${(dl * 100).toFixed(1)} cm van de as)`);
-        ok(palm(m, 'L').sub(palm(m, 'R')).dot(tp.clone().sub(gp).normalize()) > -0.04, `${rig} ${key} ${mode}: de linkerhand ligt voor de rechterhand op het wapen`);
+        // #1403: de steunhand ligt van onderen om de loop: de knokkellijn langs de loop, de handpalm omhoog (was een rechtopstaande vuist boven de loop)
+        const bx = V(), by = V(), bz = V(); M.modularHandAxes(m, 'L', bx, by, bz);
+        const barrel = tp.clone().sub(gp).normalize();
+        ok(Math.abs(bx.dot(barrel)) > 0.9, `${rig} ${key} ${mode}: de vuist ligt langs de loop (${bx.dot(barrel).toFixed(2)})`);
+        ok(bz.y > 0.7, `${rig} ${key} ${mode}: de handpalm kijkt omhoog naar de loop (${bz.y.toFixed(2)})`);
+        ok(dl < 0.04, `${rig} ${key} ${mode}: het midden van de vuist ligt aan de loop (${(dl * 100).toFixed(1)} cm)`);
+        const arm = (a, b) => bw(m, a).distanceTo(bw(m, b));
+        ok(Math.abs(arm('UpperArmL', 'LowerArmL') - arm('LowerArmL', 'WristL')) < 0.12, `${rig} ${key} ${mode}: de arm is niet uitgerekt of dichtgeklapt`);
+        ok(fist(m, 'L').sub(palm(m, 'R')).dot(tp.clone().sub(gp).normalize()) > -0.04, `${rig} ${key} ${mode}: de linkerhand ligt voor de rechterhand op het wapen`);
       }
     }
   }
@@ -100,8 +110,8 @@ for (const [rig, female, seed] of [['man', false, 1001], ['vrouw', true, 4242]])
   for (const u of [0.05, 0.15]) {
     P.applyAttackPose(m, { type: 'melee', swing: 'thrust', start: 5 }, 5 + u * 0.9, null);
     const gp = ud.guns.polsstok.getWorldPosition(V()), tp = ud.muzzle.getWorldPosition(V());
-    const dl = segDist(palm(m, 'L'), gp, tp);
-    ok(dl < 0.08 || near([palm(m, 'L')], idleL) < 0.02, `polsstok (stoot ${u}): de linkerhand op de stok of vrij (${(dl * 100).toFixed(1)} cm van de as)`);
+    const dl = segDist(fist(m, 'L'), gp, tp);
+    ok(dl < 0.08 || near([fist(m, 'L')], idleL) < 0.02, `polsstok (stoot ${u}): de linkerhand op de stok of vrij (${(dl * 100).toFixed(1)} cm van de as)`);
   }
 }
 
