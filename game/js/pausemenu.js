@@ -427,11 +427,11 @@ const RAIL_GROUPS = [
   ['doen', 'Doen', ['verhaal', 'todo', 'loopbaan', 'map']],
   ['bezit', 'Bezit', ['spullen', 'garage', 'boerderij']],
   ['voortgang', 'Voortgang', ['veroverd', 'prestaties', 'fotos']],
-  ['systeem', 'Systeem', ['settings', 'streken']],
+  ['systeem', 'Systeem', ['settings', 'controls', 'streken']],
 ];
 // Onderdelen zonder eigen plek in de rail die onder een ander onderdeel hangen (#430): Vissen en Farmen horen bij Loopbaan
 // (de tegels Bezigheden), de toetsen en knoppen bij Instellingen > Besturing. De rail markeert de ouder; Terug gaat naar de ouder.
-const CHILD = { visboek: 'loopbaan', voetbal: 'loopbaan', controls: 'settings' };
+const CHILD = { visboek: 'loopbaan', voetbal: 'loopbaan' }; // #1010: Besturing staat sinds 13-12 als eigen onderdeel in de rail (Systeem)
 const SUBTABS = {
   verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages'], ['dagboek', 'Dagboek']],
   // #890/#897: Spel gaat over je spel zelf (overzicht, samen spelen, opslaan en stoppen).

@@ -1525,3 +1525,7 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"] { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-c-ink-bord) 45%, transparent); }
 #pause-menu[data-niveau="scherm"] .ra[aria-current="true"]::before { opacity: 0.45; }
 #pause-menu[data-niveau="sidebar"] .ra:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: -3px; }
+/* #1010: de soortchips van Activiteiten staan in één rij die zijwaarts scrolt, naast Dichtbij, in plaats van in vier rijen op 720p */
+#pause-menu .td-acthero { flex-wrap: nowrap; align-items: center; }
+#pause-menu .td-acthero .m-chips:not([role="group"]) { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding-bottom: 4px; }
+#pause-menu .td-acthero .m-chips:not([role="group"]) > * { flex: none; scroll-snap-align: start; }

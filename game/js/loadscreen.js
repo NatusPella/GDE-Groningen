@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { hitchlog } from './hitchlog.js';
 // The load screen (the approved "Laadscherm"): a slow Ken Burns picture of the
 // place you are going to, the logo, a "Je gaat verder in" card and a real progress
 // bar with ONE status line under it (21-11, text diet: no tips, no story recap). It
@@ -188,8 +189,9 @@ export function watchJumps(world, { swallow = false, hold = false } = {}) {
   if (hold && lastX != null) return;
   const moved = lastX == null ? 0 : Math.hypot(p.x - lastX, p.y - lastY);
   lastX = p.x; lastY = p.y;
-  if (active && moved >= JUMP_M && active.retarget) active.retarget(p.x, p.y);
+  if (active && moved >= JUMP_M && active.retarget) { hitchlog.note(`laadscherm: tweede sprong van ${Math.round(moved)} m terwijl het scherm openstaat`); active.retarget(p.x, p.y); } // #1043: welke sprong het tweede scherm geeft, staat voortaan in het haperingenrapport
   if (swallow || active || moved < JUMP_M) return;
+  hitchlog.note(`laadscherm: ${loadKind(moved)} na een sprong van ${Math.round(moved)} m (swallow ${swallow ? 'aan' : 'uit'}, hold ${hold ? 'aan' : 'uit'})`); // #1043
   startLoadScreen(world, { kind: loadKind(moved), x: p.x, y: p.y, mission: world.loadMission });
 }
 export function resetJumpWatch() { lastX = null; }
