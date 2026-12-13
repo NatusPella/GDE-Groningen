@@ -2,12 +2,13 @@
 // coophostwisselnet.js) op een nep-wereld per speler, over een geheugentransport. De route (kamer openen, bij een kamer aansluiten) is hier een
 // register in het geheugen: wat voor echt internet nog nodig is (rtcroom met echte brokers en STUN) staat in docs/COOP-OVERDRAGEN.md.
 //   node scripts/coop/hostwissel_test.mjs
+import '../node3d.mjs';
 import assert from 'node:assert/strict';
-import { createLink } from '../../game/js/net/memtransport.js';
-import * as N from '../../game/js/coopnet.js';
-import * as W from '../../game/js/coophostwisselnet.js';
-import { createWeatherState, stepWeather } from '../../game/js/weatherstate.js';
-import { weerEvent } from '../../game/js/coopweer.js';
+const {createLink } = await import('../../game/js/net/memtransport.js');
+const N = await import('../../game/js/coopnet.js');
+const W = await import('../../game/js/coophostwisselnet.js');
+const {createWeatherState, stepWeather } = await import('../../game/js/weatherstate.js');
+const {weerEvent } = await import('../../game/js/coopweer.js');
 
 let n = 0;
 const INFO = N.handshakeInfo({ tiles: 'abc', story: 'oud' });

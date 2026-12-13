@@ -2,10 +2,11 @@
 // Wie weg is, laadt of in een scène zit telt niet mee; cheats aan vraagt een eenstemmig ja; een nieuwe stemsoort is achterwaarts compatibel met een oude client.
 // Dezelfde koppeling als in het spel (coopnet.js, hub, sessies) op een nep-wereld per speler, over een geheugentransport. Geen DOM, geen Electron.
 //   node scripts/coop/samenstem_test.mjs
+import '../node3d.mjs';
 import assert from 'node:assert/strict';
-import { createLink } from '../../game/js/net/memtransport.js';
-import * as N from '../../game/js/coopnet.js';
-import * as G from '../../game/js/coopgroep.js';
+const {createLink } = await import('../../game/js/net/memtransport.js');
+const N = await import('../../game/js/coopnet.js');
+const G = await import('../../game/js/coopgroep.js');
 
 let n = 0;
 const t = (name, f) => { f(); n++; };

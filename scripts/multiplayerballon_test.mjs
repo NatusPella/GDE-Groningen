@@ -6,12 +6,12 @@
 import './node3d.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as VB from '../game/js/vehicle_balloon.js';
-import { bestuurGebruik, bestuurLos } from '../game/js/coopbestuur.js';
-import { stepFigures, spelerRecord } from '../game/js/coopnet.js';
-import { ballonVan, ballonFiguur, verzamelBallonnen, codeerBallonnen, leesBallonnen, gastBallonnenTik, gastBallonPrompt, ballonBrander, ballonBranderEvent, metGastInvoer, BALLON_GAST_TEKST, MAX_BALLONNEN, BALLON_BYTES } from '../game/js/multiplayerballon.js';
-import { verzamelExtra, codeerExtra, leesExtra, pasExtraToe, nieuwGeheugen, nieuweStand, standBallonnen, MISC_BALLON } from '../game/js/coopextra.js';
-import { meerijCamVoertuig } from '../game/js/multiplayermeerijcam.js';
+const VB = await import('../game/js/vehicle_balloon.js');
+const {bestuurGebruik, bestuurLos } = await import('../game/js/coopbestuur.js');
+const {stepFigures, spelerRecord } = await import('../game/js/coopnet.js');
+const {ballonVan, ballonFiguur, verzamelBallonnen, codeerBallonnen, leesBallonnen, gastBallonnenTik, gastBallonPrompt, ballonBrander, ballonBranderEvent, metGastInvoer, BALLON_GAST_TEKST, MAX_BALLONNEN, BALLON_BYTES } = await import('../game/js/multiplayerballon.js');
+const {verzamelExtra, codeerExtra, leesExtra, pasExtraToe, nieuwGeheugen, nieuweStand, standBallonnen, MISC_BALLON } = await import('../game/js/coopextra.js');
+const {meerijCamVoertuig } = await import('../game/js/multiplayermeerijcam.js');
 
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log('ok  ' + naam); };

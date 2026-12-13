@@ -1,11 +1,12 @@
 // Samen spelen (#291): wat een gast mag doen (game/js/coopgast.js) en hoe het stuur en E over het net gaan.
+import './node3d.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as G from '../game/js/coopgast.js';
-import { createLink } from '../game/js/net/memtransport.js';
-import * as N from '../game/js/coopnet.js';
-import { applyGuestChanges } from '../game/js/coopsave.js';
-import { SHOP_TYPES } from '../game/js/shopdata.js';
+const G = await import('../game/js/coopgast.js');
+const {createLink } = await import('../game/js/net/memtransport.js');
+const N = await import('../game/js/coopnet.js');
+const {applyGuestChanges } = await import('../game/js/coopsave.js');
+const {SHOP_TYPES } = await import('../game/js/shopdata.js');
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
