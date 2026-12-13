@@ -10,7 +10,9 @@ import { IMPACT_CLASSES, KIND_CLASS, propDefaults, kindClass, defaultsOf, impact
 const JS = fileURLToPath(new URL('../game/js/', import.meta.url));
 const bron = (f) => fs.readFileSync(JS + f, 'utf8');
 let n = 0;
-const t = (naam, f) => { n++; try { f(); } catch (e) { console.log('FAIL', naam, '\n  ', String(e.message).split('\n')[0]); process.exitCode = 1; } };
+const lopend = [];
+const fout = (naam, e) => { console.log('FAIL', naam, '\n  ', String(e && e.message).split('\n')[0]); process.exitCode = 1; };
+const t = (naam, f) => { n++; try { const r = f(); if (r && r.then) lopend.push(r.catch((e) => fout(naam, e))); } catch (e) { fout(naam, e); } };
 
 // de waarden van vóór de tabel (breakables.js PROP_DEFAULTS en streetclutter.js CLUTTER_PROPS), vastgezet: deze stap veranderde geen gedrag
 const OUD = {"prop":{"bench":{"r":0.32,"half":0.7,"h":0.9,"mass":60,"material":"wood","breakSpeed":2.5,"breakCost":0.8},"bin":{"r":0.3,"h":0.9,"mass":10,"material":"metal","breakSpeed":0.3,"breakCost":0.1,"burst":"litter"},"chair":{"r":0.26,"h":0.9,"mass":5,"material":"plastic","breakSpeed":0.2,"breakCost":0},"table":{"r":0.38,"h":0.8,"mass":14,"material":"metal","breakSpeed":0.4,"breakCost":0.2},"parasol":{"r":0.3,"h":2.4,"mass":12,"material":"plastic","breakSpeed":0.6,"breakCost":0.2},"bike":{"r":0.26,"half":0.42,"h":1.05,"mass":18,"material":"metal","breakSpeed":0.3,"breakCost":0.1},"rail":{"r":0.14,"half":1,"h":0.45,"mass":35,"material":"metal","breakSpeed":3,"breakCost":0.6},"stall":{"r":0.95,"half":0.55,"h":2.3,"mass":110,"material":"wood","breakSpeed":3,"breakCost":1.5,"burst":"produce"},"bord":{"r":0.1,"h":2.2,"mass":30,"material":"metal","breakSpeed":3.6,"breakCost":0.3,"topple":true},"lamp":{"r":0.17,"h":5.6,"mass":320,"material":"metal","breakSpeed":5.5,"breakCost":3,"topple":true,"burst":"glass"},"trafficlight":{"r":0.16,"h":3.7,"mass":260,"material":"metal","breakSpeed":5,"breakCost":2.5,"topple":true,"burst":"signal"},"flitspaal":{"r":0.3,"h":3.5,"mass":420,"material":"metal","breakSpeed":6.5,"breakCost":3.5,"topple":true,"burst":"sparks","wanted":true},"tree":{"r":0.28,"h":6,"mass":600,"material":"foliage","breakSpeed":10,"breakCost":4,"topple":true,"burst":"leaves"},"vangrail":{"r":0.14,"half":1,"h":0.8,"mass":90,"material":"metal","breakSpeed":4.5,"breakCost":1.2,"glance":0.25,"minBreakKg":500},"hek":{"r":0.08,"half":1,"h":1.1,"mass":40,"material":"metal","breakSpeed":3.4,"breakCost":0.6,"glance":0.25,"minBreakKg":400}},"clutter":{"scooter":{"r":0.3,"half":0.5,"h":1.15,"mass":95,"material":"metal","breakSpeed":1.5,"breakCost":0.4},"kliko":{"r":0.36,"h":1.1,"mass":25,"material":"plastic","breakSpeed":0.3,"breakCost":0.1,"burst":"litter"},"container":{"r":0.38,"h":1.3,"mass":450,"material":"metal","breakSpeed":4,"breakCost":1.2,"slide":true,"burst":"litter"},"bollard":{"r":0.1,"h":1,"mass":45,"material":"metal","breakSpeed":3.5,"breakCost":0.5},"planter":{"r":0.42,"half":0.5,"h":0.8,"mass":700,"material":"wood","breakSpeed":7,"breakCost":1.8,"slide":true},"zuil":{"r":0.66,"h":3.1,"mass":480,"material":"metal","breakSpeed":7,"breakCost":1.5,"topple":true,"burst":"posters","shotHp":6},"abri":{"r":0.62,"half":1.25,"h":2.5,"mass":450,"material":"metal","breakSpeed":7,"breakCost":2,"burst":"glass"},"elecbox":{"r":0.3,"half":0.3,"h":1.3,"mass":200,"material":"metal","breakSpeed":6,"breakCost":1.5,"burst":"sparks"},"signpost":{"r":0.08,"h":2.8,"mass":30,"material":"metal","breakSpeed":2,"breakCost":0.3,"topple":true},"stoepbord":{"r":0.3,"h":1,"mass":8,"material":"wood","breakSpeed":0.2,"breakCost":0},"kiosk":{"r":1.15,"half":0.25,"h":2.7,"mass":2500,"material":"wood","breakSpeed":99,"breakCost":0},"nietje":{"r":0.08,"half":0.35,"h":0.75,"mass":25,"material":"metal","breakSpeed":3,"breakCost":0.4},"bridgerail":{"r":0.12,"half":1,"h":1.05,"mass":70,"material":"metal","breakSpeed":3.4,"breakCost":0.8,"glance":0.25,"minBreakKg":500}}};
@@ -54,4 +56,18 @@ t('impactClassProblems is leeg en vangt een fout', () => {
   assert.ok(impactClassProblems({ x: { klasse: 'Q', r: 1, h: 1, mass: 1, breakSpeed: 1 } }).length > 0, 'onbekende klasse');
 });
 
+t('volwassen bomen boven 8 m houden stand, lagere breken nog', async () => {
+  const { treeBreakSpeed, TREE_SOLID_H } = await import('../game/js/treeprops.js');
+  assert.equal(TREE_SOLID_H, 8);
+  for (const s of [0, 0.5, 0.99]) {
+    assert.equal(treeBreakSpeed(20, s), Infinity, '20 m');
+    assert.equal(treeBreakSpeed(8.5, s), Infinity, '8,5 m');
+    const v = treeBreakSpeed(6, s);
+    assert.ok(v >= 3 && v <= 12, '6 m gaf ' + v);
+  }
+  assert.ok(treeBreakSpeed(3, 0) < treeBreakSpeed(8, 0), 'een jonge boom geeft eerder mee');
+  assert.match(bron('treeprops.js'), /makeMesh: d\.h > TREE_SOLID_H \? null/, 'een vaste boom heeft geen losse kopie');
+});
+
+await Promise.all(lopend);
 console.log('impactclasses_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));

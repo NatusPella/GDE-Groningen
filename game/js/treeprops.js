@@ -19,6 +19,15 @@ export function setTreeMeshBuilder(fn) {
 }
 
 
+// Een volwassen boom (boven 8 m) houdt stand (klasse Z van impactclasses.js): geen voertuig knakt een stam van een eeuw. Lagere
+// bomen breken nog, jonge het eerst. `s` is de hash (0 tot 1) van de plek.
+export const TREE_SOLID_H = 8;
+export function treeBreakSpeed(h, s) {
+  if (h > TREE_SOLID_H) return Infinity;
+  const big = Math.min(1, h / 20);
+  return (7 + s * 9) * (0.55 + 0.45 * big);
+}
+
 function makeTreeProp(raw) {
   const [x, y] = raw;
   const s = treeHash(x, y);
@@ -29,12 +38,12 @@ function makeTreeProp(raw) {
   return makeProp('tree', x, y, {
     r: Math.max(0.16, d.tr),
     mass: (350 + s * 900) * (0.4 + 0.6 * big),
-    breakSpeed: (7 + s * 9) * (0.55 + 0.45 * big),
+    breakSpeed: treeBreakSpeed(d.h, s),
     breakCost: 3 + s * 4,
     h: d.h,
     onBreak: () => { raw._broken = true; },
     onRestore: () => { raw._broken = false; },
-    makeMesh: () => {
+    makeMesh: d.h > TREE_SOLID_H ? null : () => {
       if (!buildTree) return null;
       const m = buildTree(raw);
       m.position.set(0, 0, 0);

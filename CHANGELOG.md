@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Volwassen bomen (hoger dan 8 m) houden stand: een auto, hoe hard ook, knakt ze niet meer; lagere bomen breken nog, jonge het eerst. Samen spelen: de boomhoogte komt uit de kaart en is voor elke speler gelijk.
 - Wereldfysica, botsklassen: elke prop heeft nu één klasse (decor, remt, licht, middel, zwaar) in één tabel, en de oude tabellen van straatmeubilair en straatrommel lezen daaruit. Deze stap verandert nog niets aan wat je raakt. Samen spelen: de tabel is voor elke speler gelijk; wat breekt rekent het spel voor elk voertuig, ook dat van een gast.
 - Samen spelen, op bezoek (#1561): je ziet welke veilige huizen van medespelers zijn en kunt bij een huis dat een medespeler openstelt de kamer in (E bij de deur). Zijn bed, kast en garage blijven van hem; in het menu van je eigen huis kies je of bezoek mag. Een eigen politieauto bestuur je ook in andermans sessie, en bij de rondvaart kan een meespeler de schipper zijn (#1565). Nog niet in beeld bekeken.
 - Samen spelen, rondvlucht en Kadedienst (#1563, #1568): een gast vliegt of vaart zijn eigen dienst; zie de regel bij #1568. Nog niet in beeld bekeken.
