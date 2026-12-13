@@ -818,9 +818,23 @@ const inPrivateGarage = (map, x, y, pad = 0) => !!(map.homeGarageAt && map.homeG
 function spawnSpotFree(vehicles, v, clearance = 9) {
   const own = v.model.trailer || 0;
   for (const o of vehicles) {
-    if (Math.hypot(o.x - v.x, o.y - v.y) < clearance + own + o.halfLen + (o.model.trailer || 0)) return false;
+    const dx = o.x - v.x, dy = o.y - v.y;
+    const lim = clearance + own + o.halfLen + (o.model.trailer || 0);
+    if (dx * dx + dy * dy < lim * lim) return false; // zelfde uitkomst als hypot < lim, zonder wortel
   }
   return true;
+}
+
+// golf3-p27: een spawnbeurt die niets oplevert (alles in beeld, weinig wegen) verbrandde alle 4 x doel pogingen, elke 1,5 s per
+// soort (pop-traffic tot 485 ms in een frame). Nu stopt de lus na SPAWN_MAX_MISSES pogingen zonder succes op rij of na SPAWN_MAX_MS;
+// de volgende beurt probeert het opnieuw. spawnStats telt voor de test en de meting.
+export const SPAWN_MAX_MISSES = 16, SPAWN_MAX_MS = 1.5;
+export const spawnStats = { tries: 0, spawned: 0, stopped: 0 };
+export function resetSpawnStats() { spawnStats.tries = 0; spawnStats.spawned = 0; spawnStats.stopped = 0; }
+export function spawnGiveUp(t0, misses, now = performance.now()) {
+  spawnStats.tries++;
+  if (misses >= SPAWN_MAX_MISSES || now - t0 > SPAWN_MAX_MS) { spawnStats.stopped++; return true; }
+  return false;
 }
 
 // The one-off hero car of the game: same placement machinery as a regular
@@ -948,7 +962,10 @@ export function manageTrafficPopulation(world, opts = {}) {
   let guard = 0;
   let spawned = 0;
   const tunedBudget = tunedCount(vehicles);
+  const spawnT0 = performance.now();
+  let misses = 0;
   while (count < target && candidates.length && guard++ < target * 4 && spawned < spawnBudgetPerCall) {
+    if (spawnGiveUp(spawnT0, misses++)) break;
     const road = candidates[pickWeighted(spawnWeightView, Math.random(), weightSum)];
     const mid = road.pts[Math.floor(road.pts.length / 2)];
     let pick = pickTrafficCar(map, mid[0], mid[1], Math.random, { hour: hourOf(world) });
@@ -964,7 +981,7 @@ export function manageTrafficPopulation(world, opts = {}) {
     tuneTrafficCar(world, v, pick.kind, mid[0], mid[1], tunedBudget); // soms een gepimpte auto, nooit veel (tuningworld.js, epic Autotuning #1155)
     if (pick.kind in have) have[pick.kind]++;
     vehicles.push(v);
-    count++; spawned++;
+    count++; spawned++; misses = 0; spawnStats.spawned++;
   }
 }
 
@@ -1010,7 +1027,10 @@ export function manageBikePopulation(world, { target = 16, spawnMin = 40, spawnM
     .filter((r) => r.cat === 'cycle' || r.cat === 'normal' || r.cat === 'minor');
   let guard = 0;
   let spawned = 0;
+  const spawnT0 = performance.now();
+  let misses = 0;
   while (count < target && candidates.length && guard++ < target * 4 && spawned < spawnBudgetPerCall) {
+    if (spawnGiveUp(spawnT0, misses++)) break;
     const road = candidates[Math.floor(Math.random() * candidates.length)];
     const mid = road.pts[Math.floor(road.pts.length / 2)];
     const variant = pickBikeVariant(map, mid[0], mid[1], Math.random, { hour: hourOf(world) });
@@ -1019,7 +1039,7 @@ export function manageBikePopulation(world, { target = 16, spawnMin = 40, spawnM
     const d = Math.hypot(v.x - player.x, v.y - player.y);
     if (d < spawnMin || d > spawnMax || !spawnSpotFree(vehicles, v) || inPrivateGarage(map, v.x, v.y, 2) || spawnWouldPop(world, v)) continue;
     vehicles.push(v);
-    count++; spawned++;
+    count++; spawned++; misses = 0; spawnStats.spawned++;
   }
 }
 
@@ -1041,13 +1061,16 @@ export function manageScooterPopulation(world, { target = 10, spawnMin = 40, spa
     .filter((r) => r.cat === 'cycle' || r.cat === 'normal' || r.cat === 'minor');
   let guard = 0;
   let spawned = 0;
+  const spawnT0 = performance.now();
+  let misses = 0;
   while (count < target && candidates.length && guard++ < target * 4 && spawned < spawnBudgetPerCall) {
+    if (spawnGiveUp(spawnT0, misses++)) break;
     const road = candidates[Math.floor(Math.random() * candidates.length)];
     const v = spawnVehicleOnRoad(map, road, false, Math.random, false, false, null, true);
     const d = Math.hypot(v.x - player.x, v.y - player.y);
     if (d < spawnMin || d > spawnMax || !spawnSpotFree(vehicles, v) || inPrivateGarage(map, v.x, v.y, 2) || spawnWouldPop(world, v) || !monumentTrafficAllowed('scooters', v.x, v.y)) continue;
     vehicles.push(v);
-    count++; spawned++;
+    count++; spawned++; misses = 0; spawnStats.spawned++;
   }
 }
 
