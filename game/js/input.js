@@ -270,7 +270,7 @@ export class Input {
     try {
       vraag(!this._lockRauwUit);
     } catch (err) {
-      if (!this._lockRauwUit && lockRauwGeweigerd(err)) { this._lockRauwUit = true; try { vraag(false); return true; } catch (e2) { /* hieronder */ } }
+      if (!this._lockRauwUit && lockRauwGeweigerd(err)) { this._lockRauwUit = true; try { vraag(false); return true; } catch (e2) { /* hieronder */ devWarn('input', e2); } }
       failed();
     }
     return true;
