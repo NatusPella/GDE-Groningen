@@ -1,3 +1,4 @@
+# Proefmeting p18 (13-12): deze regel dwingt een run af.
 # Meetmachine in Actions (#1300, #1301, #1302, #1284, #1505): de kwaliteitsmachine van docs/KWALITEITSMACHINE.md op een Linux-runner,
 # Electron onder Xvfb, uitvoer als artifact. Onderdelen (invoer `onderdelen`, komma-gescheiden of "alles"):
 #   fps        scripts/perf/stille_meting.mjs  fps, frametijden en draw calls per fase naar JSON, exit 1 onder de drempel (#1300)
