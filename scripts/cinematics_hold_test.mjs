@@ -143,6 +143,22 @@ for (const markeer of [true, false]) {
   key('keyup');
 }
 
+// 7. #1551: muis en aanraking werken hetzelfde: houd de linkermuisknop (of een vinger) vast op de scène
+{
+  const punt = (type, o = {}) => { const e = { button: 0, target: { closest: () => null }, ...o }; for (const f of winL[type] || []) f(e); };
+  reset();
+  C.playCinematic(scene('m')); tik(1);
+  punt('pointerdown'); tik(0.3); punt('pointerup'); tik(1);
+  ok(C.isCinematicActive('m') && !eindes.has('m'), '#1551: een korte muisklik slaat niet over');
+  punt('pointerdown', { target: { closest: () => ({}) } }); tik(1.2); punt('pointerup');
+  ok(C.isCinematicActive('m') && !eindes.has('m'), '#1551: vasthouden op een knop (UI) slaat niet over');
+  punt('pointerdown', { button: 2 }); tik(1.2); punt('pointerup', { button: 2 });
+  ok(C.isCinematicActive('m') && !eindes.has('m'), '#1551: de rechtermuisknop telt niet');
+  punt('pointerdown'); tik(0.9);
+  ok(eindes.get('m') === 'overgeslagen', '#1551: de linkermuisknop of een vinger vasthouden slaat over');
+  punt('pointerup');
+}
+
 reset();
 console.log(`cinematics_hold_test: ${n} controles, ${fails} fouten`);
 process.exit(fails ? 1 : 0);

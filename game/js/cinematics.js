@@ -215,6 +215,20 @@ export function initCinematics(w) {
     if (skipHoldSince != null) { skipHoldSince = null; skipFor = null; }
   }, true);
   window.addEventListener('blur', () => { swallowSpace = false; spaceHeld = false; skipHoldSince = null; });
+  // #1551: ook met de muis of een vinger telt overslaan alleen na vasthouden (dezelfde ring): linkermuisknop of een aanraking op de scène
+  // houden. Een knop of kaart in beeld (menu, melding) houdt zijn eigen klik; een toets-hold loopt er ongemoeid naast.
+  let pointerHold = false;
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !active || !active.skippable || skipHoldSince != null) return;
+    if (!cutsceneTakesSpace(active, { repeat: false, started: gameStarted(), menuOpen: isPauseMenuOpen() || isMapOpen() })) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, input, select, [role="dialog"], #pause-menu')) return;
+    pointerHold = true;
+    skipHoldSince = performance.now();
+    skipFor = active;
+  }, true);
+  const pointerEnd = () => { if (pointerHold) { pointerHold = false; if (skipHoldSince != null) { skipHoldSince = null; skipFor = null; } } };
+  window.addEventListener('pointerup', pointerEnd, true);
+  window.addEventListener('pointercancel', pointerEnd, true);
 
   w.onRespawn.push((wd, { busted }) => {
     if (respawnFromCine) return;
