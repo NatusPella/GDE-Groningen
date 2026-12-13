@@ -34,7 +34,7 @@ export const DECOR_KINDS = [
   'doos', 'tas', 'radio', 'bord', 'koffer', 'bal', 'matras', 'automaat',
   'duiventil', 'zuil', 'klembord', 'briefje', 'botsauto', 'klomp', 'stempel', 'pinpas',
   'map', 'bierviltje', 'fotolijst', 'statief', 'krat', 'pan', 'vuurwerk', 'koelbox',
-  'jas', 'aktetas', 'hesjes', 'container', 'scherm', 'prikbord', 'broodtrommel', 'kantoorwagen',
+  'jas', 'aktetas', 'hesjes', 'container', 'scherm', 'prikbord', 'kantoorwagen',
   'frituuraanhanger', 'friteuse', 'deken', 'soepketel', 'mosterdpot', 'kaart', 'hek',
   ...CUTSCENE_PROPS, // het register van de gedeelde props (propregister.js): bank, afvalbak, fietsenrek, bushokje, paaltje
   'pinautomaat', 'goudbal', 'polsstok', 'bierglas', 'jeneverglas', 'wijnglas', 'kiosk', 'sticker', 'luchtballon',

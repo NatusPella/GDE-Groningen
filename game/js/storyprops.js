@@ -271,8 +271,6 @@ export const DECOR_MAKERS = {
     }
     return g;
   },
-  // de broodtrommel van Mem (akte 2, M11.3): een blikken trommel met een klepdeksel; 36 driehoeken
-  broodtrommel: () => { const g = new THREE.Group(); g.add(box(0.28, 0.12, 0.18, 0x3b6aa0), box(0.29, 0.025, 0.19, 0xd9d4c4, 0.1325), box(0.04, 0.03, 0.01, 0xd8b45a, 0.09, 0.0, 0.095)); return g; },
   // F1: de verroeste frituuraanhanger aan het hek: romp, luik met klep, TE KOOP-bord, dissel en twee wielen (laag-poly, ca. 60 driehoeken per doos)
   frituuraanhanger: () => {
     const g = new THREE.Group();

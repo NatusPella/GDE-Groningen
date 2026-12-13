@@ -45,6 +45,19 @@ export const PROP_REGISTER = {
     nl: 'Paaltje', bouwer: 'paaltje', gebruik: ['buiten', 'cutscene'],
     norm: { tris: [100, 260], kleuren: 4, maat: [0.23, 0.92, 0.23], eisen: ['rode romp met twee witte reflectiebanden', 'bolle kop', 'voetkraag'] },
   },
+  // regie J4 tot J6 (13-12, #1128): de voorwerpen die de scènes noemen en die eerst ontbraken of als wijnglas en kaal doosje speelden
+  kaars: {
+    nl: 'Kaars in een glazen potje', bouwer: 'kaars', gebruik: ['cutscene'],
+    norm: { tris: [100, 300], kleuren: 6, maat: [0.13, 0.115, 0.13], eisen: ['glazen potje met lichte bovenrand', 'was met gesmolten rand en een lont', 'vlam met een lichte kern', 'metalen schoteltje met opstaande rand'] },
+  },
+  wielklem: {
+    nl: 'Gele wielklem', bouwer: 'wielklem', gebruik: ['cutscene'],
+    norm: { tris: [200, 500], kleuren: 5, maat: [0.36, 0.42, 0.61], eisen: ['gele beugels en hoofdbalk', 'slotkast met sleutelgat', 'klauwen met rubber', 'rode stickerband en boutkoppen'] },
+  },
+  broodtrommel: {
+    nl: 'Broodtrommel van Mem', bouwer: 'broodtrommel', gebruik: ['cutscene'],
+    norm: { tris: [120, 500], kleuren: 6, maat: [0.29, 0.162, 0.192], eisen: ['blikken romp met voetrand en sierrand', 'klepdeksel met verhoogd paneel en greep', 'gouden knipslot op de voorkant', 'etiket met een rode streep en scharnieren'] },
+  },
   // vettruck 23-11: het frituurvet van M07 als echte verpakking in plaats van losse gele bollen
   vetvat: {
     nl: 'Vat frituurvet (200 l)', bouwer: 'vetvat', gebruik: ['cutscene'], lod: { grenzen: [18, 50], band: 4, weg: 140 },

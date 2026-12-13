@@ -1,9 +1,9 @@
 // Pure hulpfuncties van de beeldservice (scripts/beeld/run_scenes.mjs, run.mjs en de workflow beeld.yml); getest door scripts/beeld_test.mjs.
 
-export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'cutscene', 'benchmark', 'figuren'];
+export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'cutscene', 'benchmark', 'figuren', 'regiescene'];
 const FORMAAT_RE = /^\d{3,4}x\d{3,4}$/;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
-const isPlek = (p) => p === 'thuis' || (p && typeof p === 'object' && (typeof p.landmark === 'string' || (Number.isFinite(p.x) && Number.isFinite(p.y))));
+const isPlek = (p) => p === 'thuis' || p === 'scene' || (p && typeof p === 'object' && (typeof p.landmark === 'string' || (Number.isFinite(p.x) && Number.isFinite(p.y))));
 const isVec = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 
 /** Controleert een scenelijst; geeft een lijst fouten (leeg = goed). */
@@ -28,6 +28,7 @@ export function validateScenes(cfg) {
     if (s.formaat !== undefined && !FORMAAT_RE.test(s.formaat)) fouten.push(`${w}: formaat moet BxH zijn, bv. 1920x1080 of 3840x2160`);
     if (s.cam !== undefined && !isVec(s.cam)) fouten.push(`${w}: cam moet [dx,dy,dz] zijn`);
     if (s.kijk !== undefined && !isVec(s.kijk)) fouten.push(`${w}: kijk moet [dx,dy,dz] zijn`);
+    if (s.soort === 'regiescene' && !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(s.regie || '')) fouten.push(`${w}: regiescene heeft een regie (scene-id uit cutpreview) nodig`);
     if (s.soort === 'menu' && typeof s.tab !== 'string') fouten.push(`${w}: menu heeft een tab nodig`);
     if (s.acties !== undefined && !(Array.isArray(s.acties) && s.acties.every((a) => a && typeof a === 'object' && ['toets', 'wacht', 'klok', 'weer', 'eval', 'bezitOpen', 'bezitKoop', 'bezitKaart', 'bezitNaarPerceel', 'fietserOmver', 'klim', 'zit', 'gezicht', 'instap', 'camRel'].some((k) => k in a)))) fouten.push(`${w}: acties moeten {toets|wacht|klok|weer|eval} zijn`);
   }

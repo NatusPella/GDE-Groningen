@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "beschrijving": "Scenes van de gedeelde beeldservice (workflow beeld.yml, docs/ACTIONS.md). Een scene is: een plek, een camera, een paar acties, een wachttijd en een screenshot. Voeg een scene toe door een object onder 'scenes' te zetten; geen code nodig. Velden: id (bestandsnaam, a-z0-9-), titel, soort, plek, cam, kijk, acties, wacht (beelden na het streamen, standaard 30). Soorten: wereld, menu, rijden, winkel, cutscene. Plek: 'thuis', {landmark:'Grote Markt'} of {x,y} in spelmeters. cam en kijk zijn [dx,dy,dz] ten opzichte van de plek (dz boven de grond). acties: {toets:'e'}, {wacht:30}, {klok:20}, {weer:'regen'}, {eval:'js'} (alleen in dev-runs, GDE_DEV=1).",
+  "beschrijving": "Scenes van de gedeelde beeldservice (workflow beeld.yml, docs/ACTIONS.md). Een scene is: een plek, een camera, een paar acties, een wachttijd en een screenshot. Voeg een scene toe door een object onder 'scenes' te zetten; geen code nodig. Velden: id (bestandsnaam, a-z0-9-), titel, soort, plek, cam, kijk, acties, wacht (beelden na het streamen, standaard 30). Soorten: wereld, menu, rijden, winkel, cutscene, regiescene (een verhaalscène uit cutscenes_*.js: regie = scene-id uit cutpreview, plek 'scene' voor de vaste plek van de scène, beelden = hoeveel beelden na het begin de still valt). Plek: 'thuis', {landmark:'Grote Markt'} of {x,y} in spelmeters. cam en kijk zijn [dx,dy,dz] ten opzichte van de plek (dz boven de grond). acties: {toets:'e'}, {wacht:30}, {klok:20}, {weer:'regen'}, {eval:'js'} (alleen in dev-runs, GDE_DEV=1).",
   "formaat": "1280x720",
   "seed": 7,
   "naSettle": 10,
@@ -156,6 +156,246 @@
         ],
         "objective": "Kijk even mee."
       }
+    },
+    {
+      "id": "regie-j4-a",
+      "titel": "J4 Dubbele date in Veendam: de kaars op tafel, begin",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J4",
+      "beelden": 420
+    },
+    {
+      "id": "regie-j4-b",
+      "titel": "J4 Dubbele date in Veendam: bonnetje en kasboekje, midden",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J4",
+      "beelden": 1500
+    },
+    {
+      "id": "regie-j5-a",
+      "titel": "J5 Wielklem in Stadskanaal: de gele klem om het voorwiel, begin",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J5",
+      "beelden": 420
+    },
+    {
+      "id": "regie-j5-b",
+      "titel": "J5 Wielklem in Stadskanaal: de broodtrommel van Mem, einde",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "J5",
+      "beelden": 2400
+    },
+    {
+      "id": "regie-a4-m17-intro",
+      "titel": "Akte 4: M17 intro",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M17.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m18-intro",
+      "titel": "Akte 4: M18 intro (kantoor)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M18.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m19-intro",
+      "titel": "Akte 4: M19 intro",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M19.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m20-3",
+      "titel": "Akte 4: M20.3 (Jelle zichtbaar)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M20.3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m22-2",
+      "titel": "Akte 4: M22.2",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M22.2",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m23-3",
+      "titel": "Akte 4: M23.3",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M23.3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m24-3",
+      "titel": "Akte 4: M24.3",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M24.3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m26-12",
+      "titel": "Akte 4: M26.12 (de vrienden als gesprek)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M26.12",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f1",
+      "titel": "Akte 5: F1",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F1",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f2",
+      "titel": "Akte 5: F2",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F2",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f3",
+      "titel": "Akte 5: F3 (De Gerda, keuken)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f4",
+      "titel": "Akte 5: F4",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F4",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f5",
+      "titel": "Akte 5: F5 (de stille scène)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F5",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-f6",
+      "titel": "Akte 5: F6 (de kaart)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "F6",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a5-vrijdag",
+      "titel": "Akte 5: h16 vrijdag",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h16-vrijdag",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m01-intro",
+      "titel": "Eerste uur: M01.intro (Berend en het bakkie)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M01.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-vismarkt",
+      "titel": "Eerste uur: h1-vismarkt",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h1-vismarkt",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n1",
+      "titel": "Eerste uur: N1 (de eerste klus)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N1",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n3",
+      "titel": "Eerste uur: N3 (soep bij Beppe)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N3",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-scooters",
+      "titel": "Eerste uur: h2-scooters",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h2-scooters",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-bon",
+      "titel": "Eerste uur: h2-bon",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h2-bon",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m02-intro",
+      "titel": "Eerste uur: M02.intro (pinnen)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M02.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m03-2",
+      "titel": "Eerste uur: M03.2 (het Loket)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M03.2",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-omroeper",
+      "titel": "Eerste uur: h3-omroeper",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h3-omroeper",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-m05-intro",
+      "titel": "Eerste uur: M05.intro (de fietsrace)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M05.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-u1-n8",
+      "titel": "Eerste uur: N8 (avond bij Oma)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "N8",
+      "beelden": 420
     },
     {
       "id": "bezit-menu-overzicht",
