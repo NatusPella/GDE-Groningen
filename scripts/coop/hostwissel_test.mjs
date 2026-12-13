@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
 import * as W from '../../game/js/coophostwisselnet.js';
+import * as HW from '../../game/js/coophostwissel.js';
 import { createWeatherState, stepWeather } from '../../game/js/weatherstate.js';
 import { weerEvent } from '../../game/js/coopweer.js';
 
@@ -54,6 +55,7 @@ const geen = (...ws) => ws.every((w) => !w.coopHold);
 const alsHost = (w) => rol(w) === 'host' && w.coopNet.hub.sessions.size;
 
 async function t(naam, f) { await f(); n++; }
+const t0 = (naam, f) => { f(); n++; };
 
 await t('overdracht aan gast 2: de nieuwe host draait de wereld, de anderen verbinden vanzelf, en geld, gezocht, tijd, weer en opdracht blijven kloppen', async () => {
   const s = avond({ gasten: 3 }); const [g1, g2, g3] = s.gs;
@@ -416,5 +418,25 @@ await t('een vrijwillige overdracht tijdens een lopende stemming: de stemming ve
   assert.ok(!g1.coopNet.kick, 'de nieuwe host heeft geen stemming'); assert.equal(g1.coopNet.hub.roster.spelers.length, 3, 'niemand is verwijderd');
 });
 
-console.log(`hostwissel_test: ${n}/28 ok`);
+// audit toestandsmachines 13-12, nr. 8: het aanbod loopt nog en de sessie stopt. Het wachtscherm en de pauze mogen niet blijven staan
+await t('een aanbod dat loopt terwijl de sessie stopt laat niets achter: geen wachtscherm, geen pauze, en alleen verder spelen mag weer', async () => {
+  const s = avond({ gasten: 2 }); const [g1] = s.gs; await s.step(2);
+  assert.ok(W.biedOver(s.hw, 1).ok); await s.step(1.5, () => g1.coopWisselUi && g1.coopWisselUi.vraag);
+  assert.equal(s.hw.coopHold, true, 'tijdens het aanbod staat het spel van de aanbieder stil');
+  assert.equal(HW.wisselBezig(s.hw.coopWissel), true);
+  N.stopCoopNet(s.hw); await s.step(2);
+  assert.equal(s.hw.coopNet, null);
+  assert.ok(!s.hw.coopHold, 'het wachtscherm is weg');
+  assert.ok(!(s.hw.coopWissel && s.hw.coopWissel.pauze), 'de pauze van de overdracht is weg');
+  assert.equal(HW.wisselBezig(s.hw.coopWissel), false, 'geen overdracht meer bezig: het spel start weer alleen (coopsolo.js, main.js)');
+  await s.step(3);
+  assert.ok(!g1.coopHold && !(g1.coopWisselUi && g1.coopWisselUi.vraag), 'de gevraagde speler houdt geen vraag en geen stilstand over');
+  assert.equal(HW.wisselBezig(g1.coopWissel), false);
+});
+t0('wisselBezig: een leeg of afgerond wisselobject telt niet als een lopende overdracht (het hield het alleen-spelen tegen)', () => {
+  assert.equal(HW.wisselBezig(null), false); assert.equal(HW.wisselBezig({}), false); assert.equal(HW.wisselBezig({ nu: 12, oud: { bezig: false }, nieuw: null }), false);
+  for (const w of [{ oud: { bezig: true } }, { nieuw: { bezig: true } }, { oudKlaar: {} }, { verbindt: true }, { val: {} }, { aansluit: {} }, { pauze: { tot: 9 } }, { overname: {} }]) assert.equal(HW.wisselBezig(w), true, JSON.stringify(w));
+});
+
+console.log(`hostwissel_test: ${n}/30 ok`);
 process.exit(0);

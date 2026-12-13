@@ -7,6 +7,9 @@ import { stopCoopNet, removeGuest } from './coopnet.js';
 import { readSession } from './coopsave.js';
 import { mountOverlay } from './coopoverlay.js';
 import { toonHervatKaart } from './coophud.js';
+import { setCoopHold } from './holds.js';
+
+const BRON = 'wachtscherm'; // de houder van world.coopHold (holds.js): de overdracht heeft zijn eigen houder en wist deze niet meer
 
 let weg0 = 0; // wanneer het wachtscherm openging: de hervatkaart zegt hoe lang je weg was
 let overlay = null, view = null, focusWacht = null, opent = false, houder = null;
@@ -26,7 +29,7 @@ function closeHold(world) {
   else if (overlay) overlay.remove();
   overlay = null;
   opent = false;
-  world.coopHold = false;
+  setCoopHold(world, BRON, false);
 }
 
 // (#713) valt er iemand weg midden in een scène, dan eindigen de lopende scènes hier netjes in plaats van te blijven hangen:
@@ -46,11 +49,11 @@ export async function openHold(world, role, slot = 1, reden = '') {
   if (overlay || opent || !world.coopNet) return;
   weg0 = Date.now();
   opent = true;
-  world.coopHold = true; // een eigen vlag: world.uiPaused wordt door phone.js, het laadscherm en andere schermen steeds teruggezet
+  setCoopHold(world, BRON, true); // een eigen vlag: world.uiPaused wordt door phone.js, het laadscherm en andere schermen steeds teruggezet
   if (await eindigScenes(world)) { try { world.addMessage('De scène stopt: er viel een speler weg.', 5); } catch (e) { /* geen HUD */ } }
   if (!world.coopNet) { closeHold(world); return; }
   houder = mountOverlay({ label: 'Samen spelen', target: document.body });
-  if (!houder) { opent = false; world.coopHold = false; return; }
+  if (!houder) { opent = false; setCoopHold(world, BRON, false); return; }
   overlay = houder.el;
   const panel = houder.pane;
   const { mountLobby } = await import('./lobbyui.js');

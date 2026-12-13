@@ -23,6 +23,7 @@ import { gastheerVraag } from './coopmissie.js';
 import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { lichaamVan } from './net/koploos.js'; // een gastheer zonder lokale speler heeft op plek 0 geen lichaam (#450)
 import { devWarn } from './devwarn.js';
+import { setCoopHold } from './holds.js';
 
 export const PAUZE_MAX = 80;      // s: de pauze voor een overdracht gaat hoe dan ook weer weg
 export const VERBIND_POGINGEN = 12;
@@ -158,11 +159,11 @@ function vanHost(world, uit, doel) {
 function zetHold(world, aan) {
   const w = st(world);
   if (aan) {
-    w.hold = true; world.coopHold = true;
+    w.hold = true; setCoopHold(world, 'overdracht', true); // een eigen houder (holds.js): het wachtscherm van coophold.js wist deze niet meer en andersom
     // (#713) een gast die midden in een scène van de gastheer zit: bij een overdracht eindigt zijn kopie netjes in plaats
     // van te blijven hangen; de nieuwe gastheer begint met een schone lei.
     if (world.coopCutBezig != null) import('./coopcut.js').then((m) => m.cutGastStop(world, null, true)).catch(() => { /* al weg */ });
-  } else if (w.hold) { w.hold = false; world.coopHold = false; }
+  } else if (w.hold) { w.hold = false; setCoopHold(world, 'overdracht', false); }
 }
 function zetPauze(world, tekst, id, tot) { const w = st(world); w.pauze = { id, tot }; ui(world).pauze = { tekst }; zetHold(world, true); }
 function eindPauze(world) { const w = st(world); w.pauze = null; ui(world).pauze = null; zetHold(world, false); }
@@ -198,7 +199,9 @@ export function biedOver(world, slot) {
   if (r.fout) { const tekst = mislukTekst(r.fout); meld(world, tekst, 5); return { ok: false, tekst }; }
   w.oud = oud; w.oudKlaar = false; w.oudEinde = false; w.pauzeVerstuurd = false; w.doel = slot; w.terugVan = terug;
   vanHost(world, r.uit, slot);
-  zetHold(world, true); ui(world).einde = null; ui(world).pauze = { tekst: vraagWachtTekst(naamVan(world, slot)) }; // wie het spel opende staat stil tot het antwoord er is
+  // wie het spel opende staat stil tot het antwoord er is; met een eindtijd, zodat de pauze nooit blijft hangen (audit 13-12, nr. 8). De
+  // machine zelf doet er hoogstens bod + stukken + laden + draait over; de marge van 10 s laat haar eigen melding voorgaan.
+  zetPauze(world, vraagWachtTekst(naamVan(world, slot)), oud.id, w.nu + TIJD.bod + TIJD.stukken + TIJD.laden + TIJD.draait + 10); ui(world).einde = null;
   return { ok: true };
 }
 // Stoppen (Esc op het wachtscherm, of de knop): de oude host blijft host.
@@ -602,12 +605,21 @@ export function wisselVangtWeg(world) {
   return true;
 }
 
+// Audit toestandsmachines 13-12, nr. 8: de sessie viel weg midden in een aanbod. Beide machines tikken alleen met een sessie, dus zonder
+// deze stap bleef wie het spel aanbood gepauzeerd en hield de gevraagde speler zijn vraag (met Ja stond zijn spel dan 80 s stil).
+// Een overdracht die zelf van sessie wisselt (oudKlaar, verbindt, val) heeft geen lopend aanbod meer en valt hier niet onder.
+function zonderSessie(world) {
+  const w = st(world);
+  if (w.oud && w.oud.bezig && !w.oudBezigMetVerlaten) { w.oud.annuleer(w.nu); w.oud.reden = 'weg'; naOud(world); }
+  if (w.nieuw && w.nieuw.bezig) { w.nieuw.mislukt('weg', w.nu); naNieuw(world); }
+}
+
 export function wisselTik(world, dt) {
   const w = world.coopWissel; if (!w) return;
   w.nu += dt;
   if (w.pauze && w.nu > w.pauze.tot) { w.pauze = null; ui(world).pauze = null; zetHold(world, false); } // nooit blijven hangen
-  else if (w.pauze && w.hold && !world.coopHold) world.coopHold = true; // het wachtscherm bij een weggevallen speler (coophold.js) zet de vlag zelf weer uit
   const n = world.coopNet;
+  if (!n) zonderSessie(world);
   if (w.val) valTik(world);
   const o = w.oud;
   if (w.aansluit) { aansluitTik(world); if (world.coopNet !== n) return; } // de nieuwe host stopte zijn hub (terugval)
