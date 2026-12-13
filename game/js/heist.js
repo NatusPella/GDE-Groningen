@@ -1572,10 +1572,10 @@ function playLaunch(world, st, boat, done) {
       const vrijVooruit = bootVrijeRun(world.map, boat, boat.x, boat.y, boat.angle, 30);
       if (!bootVaartVrij(world.map, boat, boat.x, boat.y, boat.angle) || vrijVooruit < 12) {
         const richting = kiesVaarrichting(world.map, boat, boat.x, boat.y, boat.angle, { minRun: 12, maxRun: 40 });
-        if (richting) { boat.angle = richting.a; H.path.a = richting.a; }
+        if (richting) { boat.angle = richting.a; P.a = richting.a; } // P is het pad van de scène: H kan al weg zijn (Missie stoppen tijdens de scène, #1606 30)
         else {
           const m = boatMooring(world.map);
-          if (m) { boat.x = m.x; boat.y = m.y; boat.angle = m.a; H.path = { x: m.x, y: m.y, a: m.a, len: Math.max(20, m.run - 4) }; }
+          if (m) { boat.x = m.x; boat.y = m.y; boat.angle = m.a; if (H) H.path = { x: m.x, y: m.y, a: m.a, len: Math.max(20, m.run - 4) }; }
         }
       }
       boat.speed = Math.max(boat.speed, GETAWAY_BOAT.maxSpeed * 0.7);
