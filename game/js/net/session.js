@@ -28,8 +28,12 @@ export const REJECTED_MAX = 16;      // host: zoveel weigeringsredenen onthouden
 export const BAD_HELLO_MAX = 5;      // host: zoveel mislukte kennismakingen op één verbinding, dan gaat hij dicht
 export const OVERFLOW_MAX_S = 5;     // s dat de betrouwbare wachtrij vol zit voordat de host de gast laat gaan
 
-export function makeToken(rand = Math.random) {
-  let s = ''; for (let i = 0; i < 12; i++) s += Math.floor(rand() * 36).toString(36); return s;
+// Een hervattoken is een toonderbewijs voor een plek en de sleutel van verbod en afkoeling: zonder eigen generator (de standaard) komt hij uit crypto
+// in plaats van uit Math.random (audit 13-12). Tests geven een eigen, voorspelbare generator mee.
+export const cryptoRand = () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+export function makeToken(rand = null) {
+  const r = !rand || rand === Math.random ? cryptoRand : rand;
+  let s = ''; for (let i = 0; i < 12; i++) s += Math.floor(r() * 36).toString(36); return s;
 }
 
 class Base {
