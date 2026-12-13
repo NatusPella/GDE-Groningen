@@ -76,10 +76,10 @@ async function runScenario(naam, sc) {
   const due = []; // { at, fn }: het latentiemodel van lezen, decoderen en berichten
   const later = (ms) => new Promise((res) => due.push({ at: clock + ms, fn: res }));
   const source = {
-    async read(file, off, len) { await later(READ_MS); const fd = fs.openSync(path.join(dir, file), 'r'); const b = new Uint8Array(len); fs.readSync(fd, b, 0, len, off); fs.closeSync(fd); return b; },
+    async read(file, off, len) { if (!boot) await later(READ_MS); const fd = fs.openSync(path.join(dir, file), 'r'); const b = new Uint8Array(len); fs.readSync(fd, b, 0, len, off); fs.closeSync(fd); return b; },
     async readAll(file) { return new Uint8Array(fs.readFileSync(path.join(dir, file))); },
   };
-  let boot = true, measuring = false, msgNow = 0;
+  var boot = true; let measuring = false, msgNow = 0;
   const msgCost = []; // ms per bericht op de hoofdthread
   // de draad van werker naar hoofdthread: serialiseren (werker), reistijd, deserialiseren (hoofdthread, gemeten)
   const naarMain = (msg, neem) => { const ser = v8.serialize(msg); later(WIRE_MS).then(() => { const t = performance.now(); const m = v8.deserialize(ser); const ms = performance.now() - t; if (measuring) { msgCost.push(ms); msgNow += ms; } neem(m); }); };

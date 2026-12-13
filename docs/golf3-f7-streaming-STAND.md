@@ -15,33 +15,35 @@ Branch `golf3-f7-streaming` (vanaf `integratie-0.73`, met `golf3-p27` en `golf3-
 
 ## BEZIG
 
-De delen staan nog UIT in het spel: `loadTileWorld` geeft `parts` nog niet door en `TileWorld.follow` roept `decode.pump` nog niet aan.
+Delen staan AAN in het spel (`loadTileWorld` geeft `parts` door, `follow` pompt, `?perfoff=tegeldelen` is de A/B). Het harnas
+`scripts/perf/streamscenario.mjs` draait (ring gemeten, zie hieronder); de andere zes scenario's zijn nog niet gedraaid.
+
+Eerste harnascijfers (node, drukke pc, alleen scenario ring, beeld 16,7 ms): berichtkosten per beeld clone max 24,2 ms, p95 17,5 ms; delen max 8,4 ms,
+p95 1,75 ms. Beelden boven 8 ms (rijen plus berichten): clone 99, delen 74; boven 16 ms: 35 tegen 25. Opvallend: `rijenMax` is in beide
+standen ca. 110 ms (een enkel beeld met rijenwerk ver boven budget): dat is een apart gat, niet de clone.
+
+## GEDAAN (aanvulling)
+
+- `scripts/tileparts_test.mjs` 11/11 ok (stap 1 klaar), inclusief prioriteit onder 0 in een keer en de nepwerker.
+- Delen aangezet in `tileworld.js` en `main.js` (commit "Tegeldelen aangezet").
+- `scripts/perf/streamscenario.mjs` gecommit en gerepareerd (lezen wachtte tijdens het opstarten op een klok die nog niet tikte).
 
 ## VOLGENDE STAPPEN
 
-1. `scripts/tileparts_test.mjs` schrijven (pure test, stijl van `scripts/tilestream_test.mjs`): (a) `createAssembler(splitTile(t).head)` plus alle
-   delen geeft een tegel die `assert.deepStrictEqual` gelijk is aan `t`, met `gids`; (b) een lichte tegel komt als `{ tile }` terug; (c) geen deel
-   zwaarder dan `PART_WEIGHT` behalve een deel van één rij; (d) `createPartFlow`: vóór de eerste `pump` wordt alles meteen getrokken; na een
-   `pump(1)` hoogstens 1 deel per pomp; na `IDLE_MS` zonder pomp alles (neptimer); een taak met `prio() < 0` wordt in één keer getrokken
-   (NOG TE BOUWEN in `pump` en bij `head`, zie Besluiten); dichtste tegel eerst; `forget` stuurt `drop`. (e) server en flow rug aan rug.
-2. `game/js/tileworld.js`: in `loadTileWorld` een benoemde optie `parts = true` (NIET in `...opts`, die gaan naar de TileStore) en doorgeven
-   aan `makeWorkerDecoder(url, n, ID_ASIDE, { skip, parts })`. In `follow()` vóór `tileQueue.run`:
-   `const dec = this.store && this.store.decode; this.partMs = dec && dec.pump ? dec.pump(budgetMs, this.tileQueue.items.length > 0) : 0;`
-   en de rijen krijgen `Math.max(budgetMs - this.partMs, budgetMs * 0.25)`. Test: `tileworld_test`, `tilestore_hold_test`, `tile_reload_race_test`.
-3. `game/js/main.js` (regel met `planner.spend('tile', performance.now() - tegelT0)`): tel `world.map.partMs || 0` erbij. `loadTileWorld`-aanroep
-   (regel ca. 943): `parts: !perfOff('tegeldelen')` voor een A/B in Electron. Test: `node --input-type=module --check < game/js/main.js`,
-   `streamsoepel_wiring_test`, `streamplanner_test`.
-4. Het meetharnas `scripts/perf/streamscenario.mjs` schrijven (ontwerp staat in Besluiten) en de zeven scenario's draaien met
-   `--decoder=clone` (voor) en `--decoder=delen` (na); cijfers in `docs/STREAMING-13-12.md`.
-5. Garantie "botsers vóór beeld": meet in het harnas met `--frame=33` en `--frame=50` of de speler in een tegel zonder rijen komt. Zo ja:
-   in `follow()` de rijen van een tegel waar de speler binnen 2 s is via `planner.grant('urgent')` (main.js) afwerken. Test erbij.
-6. Samen spelen: test dat een gast zijn eigen tegels volgt (`main.js` gebruikt `hoofdspeler(world)` in `tileFocus`; `players.js`): bronscan
-   plus een pure test met `tileFocus`. Regel in CHANGELOG onder [Unreleased] en in `scripts/coop_coverage.json` voor `tileparts.js`.
-7. `meetmachine.yml`: onderdeel `streaming` dat `streamscenario.mjs --md --json` draait en altijd met 0 eindigt (meldt, kleurt niet rood).
-8. `docs/STREAMING-13-12.md` afmaken, ARCHITECTURE.md (regel bij "Streaming and pop-in") aanvullen met `tileparts.js`, `node scripts/spec_check.mjs`.
-9. Electron-meting (alleen op een rustig moment, één instantie, `--no-sandbox --in-process-gpu`, profiel en uitvoer onder `.scr/`):
-   `scripts/qa/popin.mjs` of `scripts/perf/run.mjs --hitch` route ring, met en zonder `?perfoff=tegeldelen`, gepaard. Stage met
-   `GDE_PREBUILT_WORLD=C:/Users/abuis/GIT/GDE-Groningen/game/world GDE_STAGE_OUT=<worktree>/.scr/stage/game node desktop/build.mjs`.
+1. Resterende zes scenario's draaien met `--decoder=clone` en `--decoder=delen` (`--json=` en `--md`), cijfers in `docs/STREAMING-13-12.md` (bestaat nog niet).
+2. Onderzoek de beelden met `rijenMax` ca. 110 ms (ring): welke rijenstap is dat, past hij in stukken van 1,2 ms?
+3. Garantie "botsers vóór beeld": `gaten.beeldenInTegelZonderBotsers` was 0 in ring; meet vlucht, trein, reis met `--frame=33` en `--frame=50`; zo nodig `planner.grant('urgent')` in `follow()`.
+4. Samen spelen: test dat een gast zijn eigen tegels volgt (`tileFocus` met `hoofdspeler`), regel in `scripts/coop_coverage.json` voor `tileparts.js`.
+5. `meetmachine.yml`: onderdeel `streaming` dat `streamscenario.mjs --md --json` draait en altijd met 0 eindigt.
+6. ARCHITECTURE.md (regel bij "Streaming and pop-in") met `tileparts.js`, daarna `node scripts/spec_check.mjs`.
+7. Electron-meting op een rustig moment (stap 9 van het oude plan hieronder in Besluiten: stage met `GDE_PREBUILT_WORLD`, A/B met `?perfoff=tegeldelen`). NOG NIET GEMETEN: fps en GPU.
+
+## WAT NIET IS GEMETEN OF GEZIEN
+
+Niets in Electron; geen fps of GPU; niets in beeld bekeken. Alleen node-metingen op een drukke pc (verhoudingen, geen absolute ms).
+`scripts/tileworld_test.mjs` kan in deze worktree niet draaien (mist `data/cache/province/province.json.gz`, omgeving). `scripts/streamsoepel_wiring_test.mjs`
+faalt op `game/js/scene3d.js:579 'player' is niet geimporteerd` (komt uit de merge van golf3-p28/B3, niet uit F7; coördinator moet dat
+bij de merge zien).
 
 ## BESLUITEN EN VALKUILEN
 
