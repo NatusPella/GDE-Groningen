@@ -63,3 +63,11 @@ for (let i = 0; i < 30; i++) { paid += updateOffences(0.1, w, {}); w.time += 0.1
 ok(paid === OFFENCE_FINE.teHard, 'well over the limit: one fine');
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
+
+// #1624: flitspaal en verkeersbureau delen één marge
+{
+  const { SPEED_MARGIN_KMH: A } = await import('../game/js/flitspaalrules.js');
+  const { SPEED_MARGIN_KMH: B, overSnelheidsmarge } = await import('../game/js/snelheidsmarge.js');
+  const lim = 50, net = (lim + B + 1) / 3.6, binnen = (lim + B - 1) / 3.6;
+  if (A !== B || !speedingBy(net, lim) || speedingBy(binnen, lim) || !overSnelheidsmarge(lim + B + 1, lim)) { console.log('FAIL één snelheidsmarge voor flitspaal en verkeersbureau'); process.exitCode = 1; }
+}

@@ -9,7 +9,7 @@ const ok = (fn, name) => { n++; try { fn(); } catch (e) { fails++; console.log(`
 
 ok(() => assert.equal(START_MONEY, 500), 'startbudget is €500');
 ok(() => assert.deepEqual(SPEED_FINE, [45, 45]), 'flitsboete is €45 (S1, #1475: gelijk aan een agent die je te hard ziet)');
-ok(() => assert.equal(SPEED_MARGIN_KMH, 35), 'marge is 35 km/u');
+ok(() => assert.equal(SPEED_MARGIN_KMH, 20), 'marge is 20 km/u (één marge, snelheidsmarge.js)');
 ok(() => assert.equal(FINE_COOLDOWN, 15), 'afkoeling is 15 s');
 
 const at = (over, warned = false, money = 1000, roll = 0.5) => speedOutcome({ speedKmh: 60 + over, limitKmh: 60, warned, money, roll });

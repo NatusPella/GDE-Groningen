@@ -20,7 +20,6 @@ const MOVING_MS = 3;
 const LINE_REACH_M = 5; // sideways reach of a stop line
 const WRONG_WAY_DOT = -0.6;
 const WRONG_WAY_S = 2;
-const SPEED_MARGIN_KMH = 15;
 const SPEED_S = 1.5;
 const MIN_LIMIT_KMH = 15; // roads without a believable limit never fine
 
@@ -51,6 +50,7 @@ export function againstOneWay(road, x, y, angle) {
   return dot < WRONG_WAY_DOT;
 }
 
+import { SPEED_MARGIN_KMH } from './snelheidsmarge.js'; // #1624
 export function speedingBy(speedMs, limitKmh) {
   if (!(limitKmh >= MIN_LIMIT_KMH)) return false;
   return Math.abs(speedMs) * 3.6 > limitKmh + SPEED_MARGIN_KMH;

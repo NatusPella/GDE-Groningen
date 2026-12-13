@@ -2,7 +2,8 @@
 // or nothing. The first pass per camera warns; only after that does it cost money (#493).
 import { SPEED_FINE } from './economy.js';
 
-export const SPEED_MARGIN_KMH = 35; // a generous margin over the local limit
+import { SPEED_MARGIN_KMH } from './snelheidsmarge.js'; // #1624: één marge voor flitspaal en verkeersbureau
+export { SPEED_MARGIN_KMH };
 export const FINE_COOLDOWN = 15;
 
 export function speedOutcome({ speedKmh, limitKmh, warned, money, roll = Math.random() }) {
