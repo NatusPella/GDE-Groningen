@@ -40,7 +40,7 @@ const CSS = `
 html.touch-device #radio-wiel .rw-toets { display: none; }
 html.touch-device #radio-wiel .rw-tik { display: inline; }
 #radio-wiel .rw-col { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
-#radio-wiel .rw-wrap { position: relative; width: min(600px, 80vh, 94vw); aspect-ratio: 1; transform: scale(0.88) rotate(-8deg); transition: transform var(--ds-m-lang) var(--ds-m-stempel); }
+#radio-wiel .rw-wrap { position: relative; width: min(600px, 86vh, 94vw); aspect-ratio: 1; transform: scale(0.88) rotate(-8deg); transition: transform var(--ds-m-lang) var(--ds-m-stempel); }
 #radio-wiel.rw-open .rw-wrap { transform: none; }
 #radio-wiel .rw-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 #radio-wiel .rw-vak { cursor: pointer; color: var(--ds-zeef-tx); transition: transform var(--ds-m-midden) var(--ds-m-uit); }

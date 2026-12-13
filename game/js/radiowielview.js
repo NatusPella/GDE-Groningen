@@ -11,7 +11,7 @@ const VIEW = 600;
 const POP = 12; // zo ver schuift het gekozen vak naar buiten (eenheden van de viewBox)
 const clip = (t, n) => { const s = String(t ?? ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 // de letter past in de breedte van het vak: ruim bij weinig vakken, kleiner bij veel
-const fontFor = (len, arc) => Math.round(Math.min(22, Math.max(12, (arc * 0.9) / (Math.max(4, len) * 0.55))));
+const fontFor = (len, arc) => Math.round(Math.min(22, Math.max(15, (arc * 0.9) / (Math.max(4, len) * 0.55))));
 const f1 = (v) => Math.round(v * 10) / 10;
 const emblemOf = (it) => (!it ? null : it.radio === OFF_ID ? OFF_EMBLEM : it.radio);
 
