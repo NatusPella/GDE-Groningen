@@ -359,6 +359,8 @@ function carProfile(type, hl) {
     case 'sport': return { nose: 0.45, hood: 0.7, belt: 0.82, roof: 1.25, xA: hl - 1.5, xB: hl - 2.2, xC: -hl + 1.25, xD: -hl + 0.35, deck: 0.86, tail: 0.74, fw: hl - 0.9, rw: -hl + 0.95 };
     case 'escort': return { nose: 0.7, hood: 0.82, belt: 0.9, roof: 1.38, xA: hl - 1.05, xB: hl - 1.6, xC: -hl + 0.55, xD: -hl + 0.15, deck: 0.94, tail: 0.9, fw: hl - 0.75, rw: -hl + 0.75, boxy: true };
     case 'van': return { nose: 0.85, hood: 1.05, belt: 1.08, roof: 2.08, xA: hl - 0.45, xB: hl - 1.1, xC: -hl + 0.04, xD: -hl + 0.02, deck: 2.08, tail: 2.02, fw: hl - 0.8, rw: -hl + 1.05, van: true };
+    // de pick-up (#1420): een cabine voorin en een open laadbak erachter (de romp loopt vlak door op gordellijn, de bakrand komt erbij)
+    case 'pickup': return { nose: 0.74, hood: 0.98, belt: 1.02, roof: 1.7, xA: hl - 1.1, xB: hl - 1.75, xC: -hl + 2.0, xD: -hl + 1.85, deck: 0.96, tail: 0.92, fw: hl - 0.95, rw: -hl + 0.95, boxy: true, pickup: true };
     case 'suv': return { nose: 0.78, hood: 1.02, belt: 1.12, roof: 1.74, xA: hl - 1.2, xB: hl - 1.9, xC: -hl + 0.32, xD: -hl + 0.1, deck: 1.14, tail: 1.08, fw: hl - 0.95, rw: -hl + 1.0, boxy: true };
     default: return { nose: 0.58, hood: 0.82, belt: 0.93, roof: 1.47, xA: hl - 1.0, xB: hl - 1.75, xC: -hl + 0.5, xD: -hl + 0.12, deck: 0.98, tail: 0.94, fw: hl - 0.75, rw: -hl + 0.7 };
   }
@@ -624,6 +626,15 @@ function buildCarGeometry(type, L, W, paint, opts) {
       B.box(-0.3, 1.5, z, 0.32, 0.26, 0.016, 0x1f4f9a);
       B.box(-0.3 - 0.55, 1.5, z, 0.5, 0.08, 0.016, 0x1f4f9a);
     }
+  }
+  if (type === 'pickup') {
+    // de laadbak: een donkere vloer tussen vier lage wanden en een klep achter
+    const x0 = -hl + 0.04, x1 = P.xD - 0.06, y0 = P.deck, wall = 0.3;
+    B.box((x0 + x1) / 2, y0 + 0.012, 0, x1 - x0, 0.02, W * 0.86, 0x2a2b2e);
+    for (const s of [1, -1]) B.box((x0 + x1) / 2, y0 + wall / 2, s * (hw - 0.04), x1 - x0, wall, 0.07, paint);
+    B.box(x0 + 0.04, y0 + wall / 2, 0, 0.07, wall, W - 0.1, paint);
+    B.box(x1 - 0.02, y0 + wall / 2 + 0.02, 0, 0.07, wall + 0.06, W - 0.1, paint);
+    for (const s of [1, -1]) B.box((x0 + x1) / 2, y0 + wall + 0.015, s * (hw - 0.04), x1 - x0, 0.03, 0.09, TRIM);
   }
   if (type === 'sport') {
     B.box(-hl + 0.12, P.deck + 0.1, 0, 0.18, 0.03, W * 0.84, paint);
@@ -923,7 +934,7 @@ function carType(v) {
   const n = v.model.name;
   if (n === 'taxi') return 'sedan';
   if (n === 'cashvan') return 'van';
-  return n === 'sedan' || n === 'wagon' || n === 'van' || n === 'sport' || n === 'suv' ? n : 'hatch';
+  return n === 'sedan' || n === 'wagon' || n === 'van' || n === 'sport' || n === 'suv' || n === 'pickup' ? n : 'hatch';
 }
 
 // De raamlijn en het dak van de romp van een gewone personenauto (#442): cabin3d.js en
@@ -2794,10 +2805,15 @@ const MOTO_SPEC = {
     ride: { x: -0.27, saddle: 0.84, grip: { x: 0.46, y: 1.04, z: 0.39, px: 0.5 }, feet: { x: -0.1, y: 0.45, z: 0.22 }, back: 0.7, kneeOut: 0.45 } },
   old: { r: 0.33, tire: 0.06, fx: 0.72, rx: -0.7, seat: { x: -0.28, y: 0.84, lean: -0.05, arm: 0.85, leg: 1.15 },
     ride: { x: -0.27, saddle: 0.84, grip: { x: 0.34, y: 1.14, z: 0.37, px: 0.52 }, feet: { x: 0.02, y: 0.45, z: 0.24 }, back: 0.35, kneeOut: 0.45 } },
+  // de enduro: hoge wielen, rechtop zitten, hoog stuur; de toermotor: rechtop met een brede zit en een beschermend ruitje
+  enduro: { r: 0.36, tire: 0.1, fx: 0.74, rx: -0.7, seat: { x: -0.3, y: 0.9, lean: -0.15, arm: 0.95, leg: 1.2 },
+    ride: { x: -0.27, saddle: 0.84, grip: { x: 0.46, y: 1.04, z: 0.39, px: 0.5 }, feet: { x: -0.1, y: 0.45, z: 0.22 }, back: 0.7, kneeOut: 0.45 } },
+  toer: { r: 0.32, tire: 0.09, fx: 0.74, rx: -0.72, seat: { x: -0.3, y: 0.84, lean: -0.1, arm: 0.9, leg: 1.15 },
+    ride: { x: -0.27, saddle: 0.84, grip: { x: 0.46, y: 1.04, z: 0.39, px: 0.5 }, feet: { x: -0.1, y: 0.45, z: 0.22 }, back: 0.7, kneeOut: 0.45 } },
   moped: { r: 0.24, tire: 0.06, fx: 0.55, rx: -0.52, seat: { x: -0.2, y: 0.78, lean: -0.04, arm: 0.9, leg: 1.2 },
     ride: { x: -0.24, saddle: 0.78, grip: { x: 0.2, y: 1.08, z: 0.35, px: 0.28 }, feet: { x: -0.02, y: 0.27, z: 0.17 }, back: 0.2, kneeOut: 0.35 } },
 };
-const MOTO_LEN = { sport: 2.05, naked: 2.05, old: 2.05, moped: 1.7 };   // the drawn length; the mesh stretches x to model.len
+const MOTO_LEN = { sport: 2.05, naked: 2.05, old: 2.05, enduro: 2.05, toer: 2.05, moped: 1.7 };   // the drawn length; the mesh stretches x to model.len
 
 // The modular rider's seat on a motorbike or geared moped (seating3d.js bikeRiderSeat), stretched like the mesh: null for other models.
 export function motorbikeRide(model) {
@@ -2861,13 +2877,26 @@ function buildMotorbikeGeometry(kind, color) {
     }
     // exhaust
     if (sport) tube([0.05, 0.22, 0.14], [-0.82, 0.62, 0.1], 0.05, 0x6a6e72);
-    else if (kind === 'naked') { tube([0.2, 0.26, 0.17], [-0.6, 0.34, 0.2], 0.045, CHROME); B.box(-0.74, 0.35, 0.2, 0.26, 0.1, 0.1, 0x6a6e72); }
+    else if (kind === 'naked' || kind === 'enduro') { tube([0.2, 0.26, 0.17], [-0.6, 0.34, 0.2], 0.045, CHROME); B.box(-0.74, 0.35, 0.2, 0.26, 0.1, 0.1, 0x6a6e72); }
     else for (const z of [0.2, -0.2]) { tube([0.18, 0.26, z], [-0.62, 0.34, z * 1.15], 0.04, CHROME); B.box(-0.72, 0.35, z * 1.15, 0.28, 0.08, 0.08, CHROME); }
     // mudguards, tail lamp, brake discs
     B.geo(new THREE.TorusGeometry(s.r + 0.03, 0.03, 3, 9, Math.PI * 0.8), composeMatrix(F[0], F[1], 0, 0, 0, Math.PI * 0.1), sport ? color : old ? CHROME : dark);
     B.box(R[0] - 0.12, 0.62, 0, 0.3, 0.03, 0.2, sport ? color : dark, 0, 0, 0, 0.35);
     B.box(R[0] - 0.3, 0.66, 0, 0.02, 0.05, 0.1, TAIL, G_LAMP);
     for (const x of [F[0], R[0]]) B.geo(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 10).rotateX(Math.PI / 2), composeMatrix(x, s.r, 0.05), 0x8a8e92);
+    if (kind === 'enduro') {
+      // een hoog voorspatbord, een nummerbord voor, een motorbeschermer onder de motor en een kort, hoog achterspatbord
+      B.box(F[0] + 0.02, F[1] + 0.34, 0, 0.5, 0.025, 0.14, color, 0, 0, 0, 0.12);
+      B.box(head[0] + 0.12, head[1] + 0.02, 0, 0.03, 0.2, 0.22, 0xf3ead3);
+      B.box(0.0, 0.2, 0, 0.5, 0.035, 0.26, 0x6a6e72);
+      B.box(R[0] + 0.1, 0.8, 0, 0.3, 0.025, 0.16, color, 0, 0, 0, 0.25);
+    } else if (kind === 'toer') {
+      // ruitje boven de lamp, twee koffers naast het achterwiel en een topkoffer
+      B.box(head[0] + 0.14, head[1] + 0.22, 0, 0.03, 0.36, 0.34, 0x2b3740, 1, 0, 0, -0.35);
+      for (const z of [1, -1]) B.box(R[0] + 0.05, 0.62, z * 0.3, 0.5, 0.3, 0.22, color);
+      B.box(R[0] + 0.2, 1.0, 0, 0.5, 0.3, 0.4, color);
+      B.box(R[0] + 0.2, 0.88, 0, 0.44, 0.04, 0.3, black);
+    }
     return B.build();
   });
 }
@@ -3549,6 +3578,25 @@ function sloepFit(B, st, L, W, hull, cabin, police) {
   cityFlag(B, -hl + 0.05, 0.5, 0);
 }
 
+// De watertaxi (#1420): een kap op vier stijlen boven de banken, een taxibord erop en een gele band langs de romp
+function watertaxiExtra(B, L, W, hull, cabin) {
+  const hl = L / 2, cw = W * 0.8, x0 = -hl + 0.5, x1 = -hl * 0.1, xm = (x0 + x1) / 2;
+  for (const x of [x0, x1]) for (const s of [1, -1]) B.box(x, 0.95, s * (cw / 2 - 0.04), 0.05, 1.2, 0.05, 0x2a2a2b);
+  B.box(xm, 1.58, 0, x1 - x0 + 0.4, 0.06, cw + 0.1, shadeHex(hull, 0.9));
+  B.box(xm, 1.7, 0, 0.5, 0.16, 0.7, 0xf6f0d6, G_LAMP);
+  B.box(xm, 1.62, 0, 0.52, 0.04, 0.72, 0x2a2a2b);
+}
+
+// De kajuitboot (#1420): een kajuit over de halve lengte met slaapraampjes, een voordek met reling en een achterdek
+function kajuitExtra(B, L, W, hull, cabin) {
+  const hl = L / 2, cw = W * 0.74;
+  B.box(-hl * 0.1, 1.45, 0, hl * 0.9, 0.08, cw + 0.08, shadeHex(cabin, 0.85));
+  for (const s of [1, -1]) for (const f of [-0.45, -0.1, 0.25]) B.box(-hl * 0.1 + hl * f, 0.95, s * (cw / 2 + 0.005), 0.4, 0.2, 0.02, GLASS, G_GLASS);
+  for (const s of [1, -1]) B.box(hl * 0.62, 0.5, s * (W / 2 - 0.2), hl * 0.6, 0.04, 0.03, 0xc9ccd0);
+  B.box(hl * 0.9, 0.5, 0, 0.03, 0.04, W - 0.4, 0xc9ccd0);
+  B.box(-hl + 0.4, 0.55, 0, 0.4, 0.5, 0.5, shadeHex(hull, 0.8));
+}
+
 // Inland barge: decks fore and aft, a coaming with hatch covers over the
 // hold, a wheelhouse with a radar mast aft, bollards and a bow winch. The
 // livery colour is the hull; `cabin` paints the wheelhouse and the hatches.
@@ -3977,6 +4025,8 @@ function buildBoatGeometry(kind, L, W, hull, trim, cabin, police, soort = '') {
       case 'sleper': sleperFit(B, st, L, W, hull, cabin || 0xe8e6e0, SHIP_K); break;
       default: sloepFit(B, st, L, W, hull, cabin, police);
     }
+    if (kind === 'sloep' && soort === 'watertaxi') watertaxiExtra(B, L, W, hull, cabin);
+    else if (kind === 'sloep' && soort === 'kajuitboot') kajuitExtra(B, L, W, hull, cabin);
     if (rich) boatFinish(B, kind, st, L, W, hull, trim, cabin, SHIP_K, police);
     if (kind === 'kano' || kind === 'kajak') {
       const x = -hl * 0.72;

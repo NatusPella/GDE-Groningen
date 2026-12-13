@@ -16,6 +16,7 @@ const CAR = {
   wagon: { name: 'wagon', len: 4.5, wid: 1.8, maxSpeed: 32, accel: 8, brake: 23, turnRate: 2.5 },
   van: { name: 'van', len: 5.0, wid: 2.0, maxSpeed: 26, accel: 6.5, brake: 19, turnRate: 2.0 },
   sport: { name: 'sport', len: 4.1, wid: 1.85, maxSpeed: 42, accel: 12, brake: 27, turnRate: 3.2 },
+  pickup: { name: 'pickup', len: 5.2, wid: 1.95, maxSpeed: 31, accel: 8, brake: 21, turnRate: 2.3 },
   suv: { name: 'suv', len: 4.7, wid: 1.95, maxSpeed: 33, accel: 8.5, brake: 22, turnRate: 2.4 },
   roestbak: { name: 'hatch', rusty: true, len: 3.7, wid: 1.65, maxSpeed: 24, accel: 6, brake: 18, turnRate: 2.8 },
   // elektrisch: stil, snelle start, een rijke buurt-favoriet; tokkie: opgevoerd, luid, schreeuwkleuren
@@ -42,7 +43,7 @@ const VAN_COLORS = ['#e8e6e0', '#d9d9d9', '#c9541e', '#2f5a8f', '#e8e6e0', '#6b6
 // Weights per wijk profile (special fleets like ambulances and cash vans
 // also get a guaranteed presence in vehicle.js).
 const PROFILES = {
-  standaard: { car: { hatch: 3, sedan: 2, wagon: 1.6, van: 1, sport: 0.25, suv: 0.6, roestbak: 0.5, taxi: 0.2, delivery: 0.5, truck: 0.15, elektrisch: 0.6, tokkie: 0.35 }, colors: GREYS, bakfiets: 0.06, oldBike: 0.2 },
+  standaard: { car: { pickup: 0.35, hatch: 3, sedan: 2, wagon: 1.6, van: 1, sport: 0.25, suv: 0.6, roestbak: 0.5, taxi: 0.2, delivery: 0.5, truck: 0.15, elektrisch: 0.6, tokkie: 0.35 }, colors: GREYS, bakfiets: 0.06, oldBike: 0.2 },
   student: { car: { roestbak: 4, hatch: 2.5, sedan: 0.6, wagon: 0.4, van: 0.5, taxi: 0.15, delivery: 0.4, elektrisch: 0.25, tokkie: 0.7 }, colors: FADED, bakfiets: 0.03, oldBike: 0.65 },
   chic: { car: { suv: 3, sedan: 3, wagon: 2, sport: 1.2, hatch: 0.7, delivery: 0.3, elektrisch: 2, tokkie: 0.05 }, colors: POSH, bakfiets: 0.18, oldBike: 0.05 },
   bakfiets: { car: { hatch: 2.5, wagon: 2.5, sedan: 1.2, suv: 0.4, van: 0.6, delivery: 0.6, roestbak: 0.3, elektrisch: 1.2, tokkie: 0.15 }, colors: GREYS, bakfiets: 0.32, oldBike: 0.15 },

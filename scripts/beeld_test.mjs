@@ -35,7 +35,7 @@ ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], cam: [1, 2] }] }).l
 ok(validateScenes({ ...basis, scenes: [{ id: 'm', titel: 'M', soort: 'menu', plek: 'thuis' }] }).length > 0, 'menu zonder tab');
 ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], acties: [{ kapot: 1 }] }] }).length > 0, 'onbekende actie');
 ok(validateScenes({ ...basis, scenes: [{ id: 'w', titel: 'W', soort: 'winkel', winkel: 0 }] }).length === 0, 'winkel heeft geen plek nodig');
-ok(SOORTEN.length === 10 && SOORTEN.includes('regiescene') && SOORTEN.includes('winkelfp'), 'tien soorten (met benchmark, figuren, regiescene, boot en winkelfp)');
+ok(SOORTEN.length === 11 && SOORTEN.includes('regiescene') && SOORTEN.includes('winkelfp'), 'elf soorten (met benchmark, figuren, regiescene, boot, winkelfp en voertuig)');
 ok(validateScenes({ schema: 1, formaat: '1280x720', scenes: [{ id: 'r1', titel: 't', soort: 'regiescene', plek: 'scene', regie: 'J5' }] }).length === 0, 'regiescene met regie is geldig');
 ok(validateScenes({ schema: 1, formaat: '1280x720', scenes: [{ id: 'r1', titel: 't', soort: 'regiescene', plek: 'scene' }] }).length === 1, 'regiescene zonder regie faalt');
 

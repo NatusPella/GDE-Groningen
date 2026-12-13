@@ -335,7 +335,6 @@ export function garagePrompt(w) {
     const lk = loketAt(w);
     if (!lk) return null;
     const l = lk.loket;
-    if (w.coopRole === 'client') return { id: 'loket-' + lk.name, x: l.fx, y: l.fy, h: 1.6, key: 'E', label: 'Alleen eigen spel', sub: 'Voertuigen kopen doet wie het spel opende', ring: true, dim: true };
     return { id: 'loket-' + lk.name, x: l.fx, y: l.fy, h: 1.6, key: 'E', label: 'Voertuigen kopen', sub: `${lk.name}: auto's, fietsen, trekkers, ook te huur`, ring: true };
   }
   const v = hoofdspeler(w).inVehicle;
@@ -545,7 +544,7 @@ export function tryGarageInteract(w) {
   const input = w.input;
   if (input && !isShopOpen() && !isCinematicActive() && (input.wasPressed('e') || input.wasPressed('f'))) {
     const lk = loketAt(w);
-    if (lk && w.coopRole !== 'client') {
+    if (lk) {
       input.consume('e'); input.consume('f');
       openShopFromInterior(w, loketShop(lk));
       return true;

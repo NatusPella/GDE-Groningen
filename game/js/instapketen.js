@@ -119,6 +119,13 @@ export function onderbreking(keten, t, ctx = {}) {
   return Math.abs(ctx.speed) > VAL_SNELHEID ? 'val' : 'vastgrijpen';
 }
 
+// Wachten op wie instapt (#1533, pakket 11): zolang een instapper nog niet klaar is (deur open, onderweg naar de stoel) blijft het voertuig
+// staan. Wie een keten draait (seating3d.js trackSeat; een NPC-chauffeur, taxi of bus kan hetzelfde doen) verlengt een korte deadline op het
+// voertuig; de speler kan niet optrekken en het verkeer rijdt er niet vandoor. Valt de deadline weg (keten klaar of afgebroken), dan is het voertuig vrij.
+export const INSTAP_HOUD_MS = 250;
+export const houdVast = (v, nu = Date.now(), ms = INSTAP_HOUD_MS) => { if (v) v.instapHoldT = nu + ms; };
+export const instapVast = (v, nu = Date.now()) => !!(v && v.instapHoldT > nu);
+
 export function kanOptrekken(keten, t) {
   if (!keten) return true;
   const f = faseOp(keten, t);

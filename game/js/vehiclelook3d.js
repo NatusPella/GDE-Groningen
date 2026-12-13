@@ -292,6 +292,26 @@ export function buildAddons(look, kind, v, fit, H = 1.6) {
     const col = hexNum(look.lampColor);
     for (const s of [1, -1]) A.box(hl + 0.016, f.hood - 0.12, s * hw * 0.62, 0.03, 0.1, 0.22, col);
   }
+  if (f.car && has('tow') && look.tow !== 'none') {
+    // een aanhanger achter de bumper (#1420): twee wielen, dissel naar voren, en een open kar of een caravan erop
+    const caravan = look.tow === 'caravan', tl = caravan ? 3.0 : 1.8, tw = caravan ? W * 0.98 : W * 0.9, gap = 0.55;
+    const cx = -hl - gap - tl / 2;
+    A.box(-hl - 0.1 - gap / 2, 0.42, 0, gap + 0.2, 0.05, 0.05, DARK); // dissel
+    A.box(cx, 0.45, 0, tl, 0.07, tw, DARK); // bodem
+    for (const s of [1, -1]) A.box(cx, 0.27, s * (tw / 2 + 0.03), 0.5, 0.5, 0.1, 0x151515); // wielen
+    if (caravan) {
+      A.box(cx, 1.15, 0, tl, 1.4, tw * 0.98, 0xf2f0ea);
+      A.box(cx, 1.88, 0, tl * 1.02, 0.06, tw, shade(0xf2f0ea, 0.85));
+      for (const s of [1, -1]) A.box(cx + tl * 0.1, 1.3, s * (tw / 2 + 0.005), 0.8, 0.4, 0.02, 0x2b3740);
+      A.box(cx + tl / 2 + 0.01, 1.25, 0, 0.03, 0.3, 0.5, 0x2b3740);
+    } else {
+      for (const s of [1, -1]) A.box(cx, 0.62, s * (tw / 2 - 0.03), tl, 0.3, 0.05, 0x55595e);
+      A.box(cx - tl / 2 + 0.03, 0.62, 0, 0.05, 0.3, tw - 0.05, 0x55595e);
+      A.box(cx + tl / 2 - 0.03, 0.62, 0, 0.05, 0.3, tw - 0.05, 0x55595e);
+    }
+    A.box(cx - tl / 2 - 0.01, 0.55, 0.35, 0.03, 0.1, 0.18, 0xc0202a); // achterlicht
+    A.box(cx - tl / 2 - 0.01, 0.55, -0.35, 0.03, 0.1, 0.18, 0xc0202a);
+  }
   if (f.car && has('hanger')) {
     const col = { dice: 0xf3ead3, tree: 0x3fc97a, flag: 0xd93f3f, duck: 0xf9c80e, fries: 0xe8c24a }[look.hanger] || 0xf3ead3;
     A.box(f.xA - 0.45, f.roof - 0.34, 0.1, 0.05, 0.14, 0.05, col);

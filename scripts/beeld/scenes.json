@@ -3091,6 +3091,240 @@
         0,
         6
       ]
+    },
+    {
+      "id": "v-pickup",
+      "titel": "Pick-up Laadbak met open bak (#1420)",
+      "soort": "voertuig",
+      "voertuig": "laadbak",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        -7,
+        -5,
+        2.2
+      ]
+    },
+    {
+      "id": "v-enduro",
+      "titel": "Enduro Dwarsligger (#1420)",
+      "soort": "voertuig",
+      "voertuig": "dwarsligger",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        -3.5,
+        -2.5,
+        1.4
+      ],
+      "kijk": [
+        0,
+        0,
+        0.6
+      ]
+    },
+    {
+      "id": "v-toermotor",
+      "titel": "Toermotor Landloper (#1420)",
+      "soort": "voertuig",
+      "voertuig": "landloper",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        -3.5,
+        -2.5,
+        1.4
+      ],
+      "kijk": [
+        0,
+        0,
+        0.6
+      ]
+    },
+    {
+      "id": "tuning-builds",
+      "titel": "Pimp-werkplaats, tabblad Builds met de Bewaar- en Terugzetrij (#1155)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "werkplaats": true
+        },
+        {
+          "toets": "["
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "tuning-werkplaats",
+      "titel": "Pimp-werkplaats, eerste tabblad (#1155)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "werkplaats": true,
+          "beelden": 40
+        }
+      ]
+    },
+    {
+      "id": "fp-wendbus",
+      "titel": "Eerste persoon in de bestelbusje (#833)",
+      "soort": "rijden",
+      "voertuig": "wendbus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-laadbak",
+      "titel": "Eerste persoon in de pick-up (#833)",
+      "soort": "rijden",
+      "voertuig": "laadbak",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-klusbus",
+      "titel": "Eerste persoon in de bestelbus (#833)",
+      "soort": "rijden",
+      "voertuig": "klusbus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-taxi",
+      "titel": "Eerste persoon in de taxi (#833)",
+      "soort": "rijden",
+      "voertuig": "taxi",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-midibus",
+      "titel": "Eerste persoon in de midibus (#833)",
+      "soort": "rijden",
+      "voertuig": "midibus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-stormvogel",
+      "titel": "Eerste persoon in de sportmotor (#833)",
+      "soort": "rijden",
+      "voertuig": "stormvogel",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-omafiets",
+      "titel": "Eerste persoon in de fiets (#833)",
+      "soort": "rijden",
+      "voertuig": "omafiets",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-landjonker",
+      "titel": "Eerste persoon in de SUV (#833)",
+      "soort": "rijden",
+      "voertuig": "landjonker",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
     }
   ]
 }

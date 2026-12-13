@@ -11,7 +11,7 @@ export const NAAD_UIT = 0.004;     // m: de naad ligt zo ver voor het plaatwerk
 export const HANDVAT = { len: 0.13, dik: 0.022, uit: 0.016 };
 
 // Modellen waarvan de romp deurnaden krijgt. De rest (bus, midibus, tram, trein) tekent zijn deuren zelf.
-export const NADEN_MODELLEN = ['hatch', 'sedan', 'taxi', 'wagon', 'suv', 'sport', 'escort', 'police', 'van', 'cashvan', 'ambulance', 'truck', 'foodtruck', 'tractor', 'trekkerlimo'];
+export const NADEN_MODELLEN = ['hatch', 'sedan', 'taxi', 'wagon', 'suv', 'pickup', 'sport', 'escort', 'police', 'van', 'cashvan', 'ambulance', 'truck', 'foodtruck', 'tractor', 'trekkerlimo'];
 
 const ZIJDEUR = new Set(['scharnier', 'achterscharnier', 'schuif']);
 

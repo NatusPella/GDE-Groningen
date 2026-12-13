@@ -23,7 +23,7 @@ function wheelCtx(v, seat, toWorld) {
 }
 import { hash2 as hash } from './rng.js';
 import { deurVoorStoel, instapKant, doorsFor, stapAnimatieAan } from './vehicledoors.js';
-import { bouwKeten, faseOp, onderbreking, heeftDeurFase, instapSoort, DEUR_OPEN_S, DEUR_DICHT_S } from './instapketen.js';
+import { bouwKeten, faseOp, onderbreking, heeftDeurFase, instapSoort, kanOptrekken, houdVast, DEUR_OPEN_S, DEUR_DICHT_S } from './instapketen.js';
 import { getSettings } from './settings.js';
 
 // Where people sit in and on vehicles, and the short enter/exit animations
@@ -423,6 +423,7 @@ export function trackSeat(tr, actor, dt, isPlayer) {
     // de keten (instapketen.js): fase en voortgang voor de gasten (MISC_INSTAP) en de afbreekregel bij wegrijden
     a.keten = a.init ? bouwKeten({ uit: a.kind === 'exit', naderT: a.walkT, zitT: a.sitT, slideT: a.slideT, jack: a.jack, deur: (a.openT || 0) > 0 }) : null;
     if (a.keten && a.kind === 'enter' && onderbreking(a.keten, a.t, { speed: a.v.speed, wrecked: a.v.wrecked, sinking: a.v.sinking })) a.afgebroken = true;
+    if (a.keten && a.kind === 'enter' && !done && !skip && !a.afgebroken && !kanOptrekken(a.keten, a.t)) houdVast(a.v); // het voertuig wacht tot de instapper zit en de deur dicht is
     if (done || skip || a.afgebroken) tr.anim = null;
   }
   tr.fase = tr.anim && tr.anim.keten ? ketenFase(tr.anim) : null;

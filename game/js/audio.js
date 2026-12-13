@@ -2147,7 +2147,7 @@ const ENGINE_SPECS = [
 // Deelsteps are electric (kind 7); the police motor and the Snorscooter
 // (model.moped) are a real two-stroke brommer.
 function engineKind(v) {
-  if (v.isScooter && v.model.motorbike) return v.model.motorbike === 'sport' ? 8 : v.model.motorbike === 'naked' ? 9 : 10;
+  if (v.isScooter && v.model.motorbike) return v.model.motorbike === 'sport' ? 8 : v.model.motorbike === 'naked' || v.model.motorbike === 'enduro' ? 9 : 10;
   if (v.isScooter) return v.isPolice || v.model.moped ? 3 : 7;
   if (v.isBoat) return 4;
   if (v.isBus) return 2;

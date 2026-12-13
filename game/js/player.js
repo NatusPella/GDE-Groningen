@@ -55,6 +55,7 @@ import { noteSeated } from './garageknown.js'; // instappen telt als ontdekt voo
 import { makeSputter, sputterStep } from './enginesputter.js'; // een beschadigde motor sputtert (22-11)
 import { stepWalkVelocity } from './footfeel.js'; // on-foot weight: ease into and out of the pace
 import { hoofdspeler } from './players.js'; // G49: de windopmerking alleen voor wie hier zelf fietst
+import { instapVast } from './instapketen.js'; // #1533: het voertuig wacht tot de instapper zit
 export { resolveBuildingCollisions };
 
 const BIKE_SPRINT_S = 2.5;
@@ -1164,7 +1165,7 @@ export class Player {
     const [ax, ay] = input.axis();
     // race countdown (world.startLockUntil) or a snackwagen shift (v.shiftParked):
     // engine idles, handbrake on, no creeping over the line
-    const held = !!v.shiftParked || (!!world && world.startLockUntil > world.time);
+    const held = !!v.shiftParked || (!!world && world.startLockUntil > world.time) || instapVast(v); // ook: een instapper is nog niet klaar (#1533)
     // a key gives 1 or -1 as before; an analog trigger feathers the gas and the brake (pedalfeel.js)
     const throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
     const brake = held || input.isDown(' ');
