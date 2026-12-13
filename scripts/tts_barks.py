@@ -14,7 +14,7 @@ AUDIO = os.path.join(REPO, 'game', 'audio')
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12'
 LOUD = 'I=-18:TP=-1.5:LRA=11'
 # logged with every clip; the second loudnorm pass uses the first pass's measurements
-POST = f'ffmpeg -af {TRIM},loudnorm={LOUD}:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav'
+POST = f'ffmpeg -af {TRIM},loudnorm={LOUD}:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg'
 
 
 def encode(src, dst):
@@ -24,7 +24,7 @@ def encode(src, dst):
     m = json.loads(probe[probe.rindex('{'):probe.rindex('}') + 1])
     af = (f"loudnorm={LOUD}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', trimmed, '-af', af, '-ac', '1', '-ar', '24000', '-c:a', 'pcm_s16le', dst], check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', trimmed, '-af', af, '-ac', '1', '-ar', '24000', '-c:a', 'libvorbis', '-q:a', '4', dst], check=True)
     os.remove(trimmed)
 
 

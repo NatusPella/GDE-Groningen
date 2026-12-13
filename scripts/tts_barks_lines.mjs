@@ -1,6 +1,6 @@
 // The short clips audio.js plays from fixed paths: the reaction barks for
 // whoever you play (TAMMO_LINES / ANITA_LINES, three variants per trigger,
-// game/audio/voicelines/<who>/<key>.wav, <key>_v1.wav, <key>_v2.wav), plus
+// game/audio/voicelines/<who>/<key>.ogg, <key>_v1.ogg, <key>_v2.ogg), plus
 // the street phrases, police barks, news feed and G-Music jingles below.
 // Writes scripts/tts_barks.json (files relative to game/audio) for
 // tts_barks.py, which skips clips already logged in tts.json with the current
@@ -38,7 +38,7 @@ const out = [];
 for (const [speaker, keys] of Object.entries(BARKS)) {
   const c = DUO[speaker];
   for (const [key, [tag, ...texts]] of Object.entries(keys)) {
-    texts.forEach((text, n) => out.push({ file: `voicelines/${speaker.toLowerCase()}/${key}${n ? `_v${n}` : ''}.wav`, speaker, text, tag, voice: c.voice, lang: langOf(c.accent), style: styleOf(c.who, tag, c.accent) }));
+    texts.forEach((text, n) => out.push({ file: `voicelines/${speaker.toLowerCase()}/${key}${n ? `_v${n}` : ''}.ogg`, speaker, text, tag, voice: c.voice, lang: langOf(c.accent), style: styleOf(c.who, tag, c.accent) }));
   }
 }
 
@@ -54,7 +54,7 @@ const arr = (src, name) => {
   return eval(src.slice(src.indexOf('[', at), src.indexOf('];', at) + 1));
 };
 const clip = (kind, file, text, tag, say = text) => CLIP_CAST[kind].forEach((c, n) => out.push({
-  file: kind === 'jingle' ? file : `${file}_v${n}.wav`, speaker: c.speaker, text, say, tag, voice: c.voice, lang: langOf(c.accent), style: styleOf(c.who, tag, c.accent),
+  file: kind === 'jingle' ? file : `${file}_v${n}.ogg`, speaker: c.speaker, text, say, tag, voice: c.voice, lang: langOf(c.accent), style: styleOf(c.who, tag, c.accent),
 }));
 arr(js('streetbarks.js'), 'GRONINGS_PHRASES').forEach((t, i) => clip('npc', `npc/phrase_${i}`, t, 'vriendelijk, terloops, in het voorbijgaan'));
 const POLICE = {
@@ -83,7 +83,7 @@ const JINGLES = {
   rij_knipoog: ['Rustig aan met die snelheid. Grapje, gas erop!', 'met een knipoog, eerst rustig dan uitgelaten, als een radiojingle'],
   hoge_wanted: ['Het is weer druk in Grunn vanavond, hoor ik.', 'droog, samenzweerderig, als een radiojingle'],
 };
-for (const [key, [t, tag]] of Object.entries(JINGLES)) clip('jingle', `gmusic/jingles/${key}.wav`, t, tag);
+for (const [key, [t, tag]] of Object.entries(JINGLES)) clip('jingle', `gmusic/jingles/${key}.ogg`, t, tag);
 
 fs.writeFileSync(path.join(REPO, 'scripts', 'tts_barks.json'), JSON.stringify(out, null, 1));
 console.log(out.length, 'barks');
