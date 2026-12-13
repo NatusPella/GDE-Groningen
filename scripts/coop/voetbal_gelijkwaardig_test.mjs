@@ -78,7 +78,7 @@ t('de club-UI van een gast is gelijk aan die van de host: geen dichte transfers,
 t('in de code van de carrière staat geen hostcontrole: alleen de training (geen teleport) kent de rol van de gast', () => {
   const dir = new URL('../../game/js/', import.meta.url);
   const bestanden = fs.readdirSync(dir).filter((f) => /^(voetbal(?!reis\.js)|football(?!rank)|clubui)/.test(f) && f.endsWith('.js'));
-  const mag = new Set(['voetbal.js', 'voetbalcarriereui.js', 'voetbaltrainingrun.js']);   // de wedstrijd zelf (host rekent), het scherm (leest alleen of er een wedstrijd loopt) en de teleport
+  const mag = new Set(['voetbal.js', 'voetbalcarriereui.js', 'voetbaltrainingrun.js', 'voetbalclubnet.js']);   // voetbalclubnet: de host is hier alleen het doorgeefluik van clubberichten (#1567); de wedstrijd zelf (host rekent), het scherm (leest alleen of er een wedstrijd loopt) en de teleport
   const gevonden = [];
   for (const f of bestanden) {
     const src = fs.readFileSync(new URL(f, dir), 'utf8');
