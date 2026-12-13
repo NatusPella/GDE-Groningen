@@ -5,6 +5,7 @@
 2. Rollenbank: `game/js/vehicle/rollenbank.js` (pure), bedrading in `tuningworkshopui.js` (`renderBank`), stijl `tuningui.css`, beeldscene `h3-rollenbank`. Test: `scripts/rollenbank_test.mjs`.
 3. Sterren: `game/js/sterren.js` (pure), bedrading in `tuningbind.js` (beloning via stat `tuneSterMax`) en `tuningworkshopui.js` (chip). Test: `scripts/sterren_test.mjs`. Bedragen 25/50/100/200 zijn een voorstel, niet gebalanceerd gemeten.
 4. Flitsrecord: `game/js/flitsrecord.js` (pure), bedrading in `flitspaal.js` (`noteFlitsRecord`, na waarschuwing of boete). Test: `scripts/flitsrecord_test.mjs`. Record via `recordChallengeResult` onder sleutel `flitspaal-<x>_<y>`.
+5. Slotje wijst de weg: `game/js/grotegarage.js` (pure, bron via `zetGaragesBron` om een importkring te vermijden), `garages.js` (1 regel), `tuningworkshopui.js` (`slotTekst`). Test: `scripts/grotegarage_test.mjs`. Het niveau op de kaartmarkering na een eerste bezoek is niet gedaan.
 
 ## BEZIG
 -
@@ -12,7 +13,6 @@
 ## VOLGENDE STAPPEN
 3. Sterren ook op de garagekaart en de Samen spelen-naamkaart (niet gedaan: gedeelde bestanden).
 4. Flitsrecord voor een gast: `coopnet.js` 'flits'-bericht (regel ~449 en ~1929) een paalsleutel meegeven; niet gedaan omdat golf4-g1 diezelfde regels wijzigt. Ook `flitsVoortgang` (gehaald/totaal) tonen in een scherm.
-5. Slotje wijst naar de grote garage.
 6. FOV doortrekken boven 130 km/u.
 
 ## BESLUITEN EN VALKUILEN

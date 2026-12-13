@@ -10,6 +10,7 @@ import { KEYS } from './storagekeys.js';
 import { pimpEntryItem, openShopFromInterior } from './shops.js';
 import { areaFromProfile } from './tuningoffer.js';
 import { wijkProfileAt } from './trafficfleet.js';
+import { zetGaragesBron } from './grotegarage.js'; // het slotje in de werkplaats wijst naar de dichtstbijzijnde grote garage
 import './tuningworkshopui.js'; // meldt zijn opener aan bij shops.js (epic Autotuning, #1155)
 import { vehicleUpgradeItems, paintItems, getOwnedEntries, spawnOwnedEntry, replacementFee, getHeroLook, vehiclePreviewOf, PAINTS, repaintVehicle } from './shops.js';
 import { setPaintHooks, nextPaintColor } from './multiplayerwanted.js'; // G45: een gast laat zijn wagen overspuiten
@@ -60,6 +61,7 @@ const CHAIN = { garage: 'Garage Knalpot', pomp: 'Pomp & Poets' };
 export function getGaragesForRender() {
   return sites;
 }
+zetGaragesBron(() => sites);
 
 // De diepte van een box (garageguide.js legt de deurmarkering van een opdracht aan de straatkant).
 export const GARAGE_BAY_DEPTH = BAY_D;

@@ -17,6 +17,8 @@ import { vehiclePreviewOf, setTuningOpener } from './shops.js';
 import { reducedMotion } from './motion.js';
 import { optionOf, DEFAULT_CUSTOM_COLOR, FIELD_LABELS, KIND_LABELS, cleanColor, cleanPlate, isStock, PRESETS_PER_VEHICLE } from './vehiclelook.js';
 import { garageLevel, dealLines, MAX_LEVEL } from './tuningoffer.js';
+import { alleGarages, dichtstbijGroteGarage, isGroteGarageSlot, groteGarageRegel } from './grotegarage.js'; // het slotje wijst naar de grote garage
+import { setUserWaypoint } from './routing.js';
 import {
   changeField, changePart, applyBuild, quote, canInstall, tabsFor, tabChanges, groupsFor, changedEffectRows, summaryText, sameState, showiness,
 } from './tuningdraft.js';
@@ -103,7 +105,7 @@ export function openTuningWorkshop(w, v, s = {}) { // ook voor de beeldservice (
   const kind = tuneKind(v);
   const tabs = tabsFor(kind, partsKindOf(v));
   tabId = tabs[0].id;
-  compare = false; armed = null; closeArmed = 0;
+  compare = false; armed = null; closeArmed = 0; slotWijst = null;
   dayIndex = (w.calendar && Number(w.calendar.day)) || 0; // het aanbod wisselt per spelkalenderdag
   // G38: de korting van je reputatie geldt ook in de werkplaats (reputationlive.js); alleen de kosten, nooit de effecten
   let priceFactor = 1;
@@ -331,12 +333,26 @@ function change(next, what, field = '') {
   if (what) showStatus(what, '');
 }
 
+// Het slotje "Alleen bij een grote garage": de eerste klik noemt de dichtstbijzijnde grote garage en de afstand, de tweede zet hem op je kaart.
+let slotWijst = null;
+function slotTekst(reden) {
+  if (!isGroteGarageSlot(reden) || !veh) return reden;
+  const hit = dichtstbijGroteGarage(alleGarages(), veh.x, veh.y);
+  if (!hit) return reden;
+  if (slotWijst === hit.site) {
+    setUserWaypoint(hit.site.x, hit.site.y, hit.site.name || 'Grote garage');
+    return `${hit.site.name || 'De grote garage'} staat op je kaart.`;
+  }
+  slotWijst = hit.site;
+  return groteGarageRegel(reden, hit);
+}
+
 function pickValue(row, val) {
   const field = row.dataset.field, type = row.dataset.type;
   if (type === 'part') { change(changePart(draft, field, val || null, ctx.partsKind), '', field); return; }
   if (type === 'color') { change(changeField(draft, field, val ? val : (field === 'body' ? draft.body : null), kind()), '', field); return; }
   const lockedBtn = row.querySelector(`.tm-o[data-val="${CSS.escape(val)}"]`);
-  if (lockedBtn && lockedBtn.classList.contains('locked')) { showStatus(lockedBtn.title || 'Dat kan hier niet', 'no'); }
+  if (lockedBtn && lockedBtn.classList.contains('locked')) { showStatus(slotTekst(lockedBtn.title || 'Dat kan hier niet'), 'no'); }
   change(changeField(draft, field, val === '' ? null : val, kind()), '', field);
 }
 
