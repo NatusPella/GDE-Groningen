@@ -339,5 +339,13 @@ if (!fs.existsSync(new URL('index-provincie.json', root))) {
   ok(w0 > 0 && w0 < Z.monumentTintAt(...bz.at), 'uitdoven aan de rand, geen harde grens', String(w0));
 }
 
+// tweede erfgoedgebied (#1221): Appingedam als data-regel, milder dan Bourtange
+{
+  const a = Z.heritageAreaById('appingedam');
+  ok(a && a.traffic && a.traffic.cars === false && a.traffic.bikes === true, 'Appingedam: geen auto, wel fietsen');
+  ok(a && a.decor === false, 'Appingedam: geen vestingaankleding');
+  ok(Z.heritageAreaById('bourtange') && Z.heritageAreaById('bourtange') !== a, 'Bourtange blijft er naast bestaan');
+}
+
 console.log(bad ? `monumentzone_test: ${bad} van ${n} controles mislukt` : `monumentzone_test: ${n} controles ok`);
 process.exit(bad ? 1 : 0);

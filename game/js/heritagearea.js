@@ -1,7 +1,7 @@
 // Monumentgebieden (#953, docs/BOURTANGE-MONUMENT-22-11.md): een plek die als monument moet voelen en niet als
 // modern dorp. Een gebied is data: een middelpunt, een straal en per systeem een regel (wegen, straatmeubilair, verkeer,
-// gevels, wallen, mensen, geluid, licht en kleur). Alleen Vesting Bourtange staat erin; een volgende plek (Appingedam,
-// de Vismarkt) is één regel erbij, zonder nieuwe code op de haakpunten.
+// gevels, wallen, mensen, geluid, licht en kleur). Vesting Bourtange (volledig, met aankleding) en Appingedam (de oude kern,
+// milder) staan erin; een volgende plek is één regel erbij, zonder nieuwe code op de haakpunten.
 //
 // Eén bron voor wat spel en test tellen. Zuiver: geen THREE, geen DOM, geen kaart; elke vraag krijgt (x, y) en geeft
 // een antwoord dat voor iedereen gelijk is (deterministisch, Samen spelen: de wereld is van de host, de regel is
@@ -52,6 +52,30 @@ export const HERITAGE_AREAS = [
     // midden. Binnen deze straal: klinkers (monumentdecor3d.js), geen grasplukken (grass.js) en geen kaartbomen (tilegreenery.js); de
     // linden staan op de ring met een hoge stam, zodat hun kruinen boven het beeld van het monument blijven.
     plein: { at: [42470, 22806], radius: 21, ring: 18.5 },
+  },
+  // Appingedam (#1221, tweede gebied): de oude kern langs het Damsterdiep met de hangende keukens. Milder dan Bourtange: het is een
+  // levend stadje, dus geen vesting, wallen, kanonnen of plein, maar wel klinkers, historische gevels, geen auto's op de smalle
+  // straatjes, geen bushokjes en reclame, en het geluid van water, vogels en een dorp. Fietsen mogen.
+  {
+    id: 'appingedam',
+    name: 'Appingedam, Damsterdiep',
+    at: [19305, -11609],
+    radius: 150,
+    rim: 40,
+    icon: 'monument',
+    info: 'De oude kern langs het Damsterdiep, met de hangende keukens boven het water, klinkerstraatjes en smalle gevels. Hier loop je en fiets je; auto\'s blijven buiten.',
+    roads: {
+      surface: { residential: 'klinker_red', unclassified: 'klinker_red', living_street: 'klinker_red', service: 'klinker_grey', tertiary: 'klinker_red', secondary: 'klinker_red', pedestrian: 'klinker_grey', footway: 'klinker_grey', path: 'gravel', steps: 'gravel', track: 'gravel', cycleway: 'klinker_grey' },
+      fallback: 'klinker_grey',
+    },
+    furniture: { drop: ['shelter', 'placesign', 'wegwijzer', 'gantry', 'guardrail', 'hectometer', 'speedbump', 'noise', 'bollard'] },
+    traffic: { cars: false, motors: false, scooters: false, bikes: true, buses: false },
+    facade: { style: 'historisch', chimney: 0.7, noRoofGear: true, noShopSigns: false, noAwnings: false },
+    people: { area: 'monument' },
+    audio: { traffic: 0.2, city: 0.5, vogels: 1, wind: 0.8 },
+    light: { lantern: 0xffc46b, from: 20.5, to: 6 },
+    tint: { warm: 0.04 },
+    decor: false,
   },
 ];
 

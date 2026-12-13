@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Appingedam is het tweede erfgoedgebied (#1221): de oude kern langs het Damsterdiep krijgt klinkers, historische gevels, geen auto en geen bushokjes, met een warme sfeer en dorpsgeluid. Samen spelen: de regels zijn vast en gelijk voor iedereen.
 - Straatmuzikanten, het muziekduo en de rommelmarkt hebben nu eigen geluid (#1316): een gitaarfrase, een tweede stem en het geroezemoes van kramen met een kassabelletje, allemaal in het spel zelf gemaakt. Samen spelen: het geluid klinkt bij wie het spel opende; wie meespeelt ziet de scène.
 - De ijscokar belt nu zo nu en dan, als je dichtbij genoeg bent (#1316). Samen spelen: het belletje klinkt alleen bij wie het spel opende; wie meespeelt ziet de kar en de wachtenden wel.
 - Bourtange voelt meer als een monument (#1221): kanonnen, tonnen en kogelstapels op de bolwerken zijn nu massief (je loopt en rijdt er niet doorheen), en de kleuren van de vesting zijn iets warmer, zacht uitdovend aan de rand. Samen spelen: van de wereld; de botsvormen bouwt elke speler zelf uit dezelfde data, het beeld is lokaal.

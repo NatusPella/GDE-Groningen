@@ -787,6 +787,25 @@
           "wacht": 90
         }
       ]
+    },
+    {
+      "id": "appingedam-diep",
+      "titel": "Appingedam: oude kern langs het Damsterdiep, zonder auto (#1221)",
+      "soort": "wereld",
+      "plek": {
+        "x": 19305,
+        "y": -11609
+      },
+      "cam": [
+        -25,
+        15,
+        4
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
     }
   ]
 }
