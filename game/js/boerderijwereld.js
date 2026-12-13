@@ -407,7 +407,7 @@ function doeKoppel(w, c) {
   const r = WT.koppel(c.rig, recFrom(bd, c.trekker.farm), recFrom(bd, c.imp.uid), bezetUids());
   if (!r.ok) { zeg(w, 'koppel', r.reden, 2, 3.5); return false; }
   const d = WT.WERKTUIG[c.imp.type];
-  const hint = d.vervoer ? 'Laad de oogst bij je erf met {E}' : [d.hef ? `${TOETS.hef} = hef` : null, d.pto ? `${TOETS.pto} = aftakas` : null].filter(Boolean).join(', ');
+  const hint = d.vervoer ? 'Laad de oogst bij je erf met {E}' : [d.hef ? `{${TOETS.hef}} = hef` : null, d.pto ? `{${TOETS.pto}} = aftakas` : null].filter(Boolean).join(', ');
   sfxEvent(w, 'gate_latch', c.imp.x, c.imp.y);   // SFX ronde 6: de koppeling klikt vast
   bericht(w, `${r.naam} gekoppeld.${hint ? ' ' + hint + '.' : ''}`, 5);
   return true;
@@ -1098,8 +1098,8 @@ function rijdt(dt, w, v, m, rig, imp) {
     const belasting = speed > 0.4 ? (werkend ? 2 : 1) : rig.pto ? 1 : 0;
     const vorigPct = M.brandstofPct(m);
     const r = draaiMachine(v.farm, uren, belasting);
-    if (r.leeg) { zeg(w, 'leeg', `${PC.MACHINE_CATALOGUS[m.type].naam} staat zonder diesel. Rij naar het dieselvat op je erf of naar een pomp en tank bij met ${TOETS.tank}.`, 20, 6); rig.pto = false; }
-    else if (vorigPct > 0.15 && M.brandstofPct(m) <= 0.15) zeg(w, 'laag', 'De diesel is bijna op: tank bij met ' + TOETS.tank + ' bij het dieselvat of een pomp.', 30, 5);
+    if (r.leeg) { zeg(w, 'leeg', `${PC.MACHINE_CATALOGUS[m.type].naam} staat zonder diesel. Rij naar het dieselvat op je erf of naar een pomp en tank bij met {${TOETS.tank}}.`, 20, 6); rig.pto = false; }
+    else if (vorigPct > 0.15 && M.brandstofPct(m) <= 0.15) zeg(w, 'laag', 'De diesel is bijna op: tank bij met {' + TOETS.tank + '} bij het dieselvat of een pomp.', 30, 5);
     if (r.kapot) zeg(w, 'kapot', `${PC.MACHINE_CATALOGUS[m.type].naam} is versleten en kruipt nog. Een onderhoudsbeurt kan in het menu: Boerderij > Machines.`, 30, 6);
     else if (m.slijtage >= 60 && !S.meld.slijt) { S.meld.slijt = S.t; zeg(w, 'slijt', `${PC.MACHINE_CATALOGUS[m.type].naam} slijt (${Math.round(m.slijtage)}%): rijdt trager en gebruikt meer diesel. Een onderhoudsbeurt helpt.`, 60, 6); }
   }

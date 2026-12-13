@@ -45,9 +45,13 @@ import { toggleChoice } from './difficulty.js'; // #1169: Rij-assist per save
 import { reportCrime } from './crime.js';
 import { shift as shiftGear } from './gearbox.js';
 import { wielInvoer } from './coopgast.js';
+import { driveTaps } from './multiplayerdrivebuttons.js';
 import { buildingAt } from './tileplace.js';
 import { isMissieVoertuig } from './missievoertuig.js';
 import { bedienTrekker } from './voertuigbediening.js';
+import { roadUnder as roadUnderForHold } from './trafficlaw.js';
+import { toggleHold, holdThrottle, limitHold } from './snelheidhouden.js'; // golf4-g1 (vracht 7, boerderij 1): snelheid vasthouden op 0
+import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // golf4-g1 (B9)
 import { seatedOf } from './occupants.js';
 import { instapDeurRuim, heeftInstapdeur, uitstapPunt, deurBijSpeler, deurNaam, openDeurVoor, openDeurVoorRol, trekPunt, TREK_BEREIK, TREK_SPEED } from './vehicledoors.js';
 import { ejectPassenger } from './pedestrians.js';
@@ -207,7 +211,7 @@ export class Player {
       if (v.wrecked) { this.exitVehicle(map, world); if (v.blewUp && !v.isBike && !v.isScooter) this.blownOut(world, v); }
       else { // samen spelen (#291): een gast heeft het stuur; zijn invoer staat op zijn eigen figuur (#502)
         const stuur = world && world.coopWielSlot != null && world.coopFigures ? world.coopFigures[world.coopWielSlot] : null;
-        this.driveVehicle(dt, stuur && stuur.inVeh === v ? wielInvoer(stuur.input) : input, map, world); this.gz = v.z || 0; return; }
+        this.driveVehicle(dt, stuur && stuur.inVeh === v ? wielInvoer(stuur.input, (stuur.wielTaps = driveTaps(stuur.wielKeep || (stuur.wielKeep = {}), stuur.input && stuur.input.buttons))) : input, map, world); this.gz = v.z || 0; return; }
     }
 
     // Het dek van een boot is solide: wie erop staat is boven water, niet erin
@@ -963,7 +967,7 @@ export class Player {
       else this.takeProp(world, pr.prop);
       return;
     }
-    if (v && this.deurVrij(v, world)) { this.enterVehicle(v, world); return; }
+    if (v && this.deurVrij(v, world)) { if (this.slotDicht(v, world)) return; this.enterVehicle(v, world); return; }
     // 29-11: een voertuig dat niet kan zegt waarom (Bezet, Kapot, Rijdt te hard) in plaats van te zwijgen
     if (!v && !this.passagierBijDeur(world)) {
       const bl = findBlockedVehicle(this.x, this.y, this.sameLevel(world.vehicles));
@@ -972,6 +976,20 @@ export class Player {
     // een bezette auto is niet instapbaar: bij een open passagiersdeur trek je de
     // passagier eruit (#459)
     this.trekPassagier(world);
+  }
+
+  // golf4-g1 (B9): een geparkeerde auto die niet van jou is zit op slot: E morrelt, een tweede E na 1,2 s opent hem, soms met alarm
+  // (autoslot.js). True: de auto is nog dicht. Een gast doet hetzelfde met zijn eigen toestand (coopbestuur.js).
+  slotDicht(v, world) {
+    if (!world || !slotNodig(v, !!(v.isHeroCar || v.playerOwned || v.missionCar || isMissieVoertuig(world, v, !!v.road || !!v.countryDrive)))) return false;
+    const r = slotStap(this.autoslot || (this.autoslot = {}), v, world.time || 0);
+    if (r !== 'open') { world.addMessage(r === 'morrel' ? ALARM_TEKST.morrel : ALARM_TEKST.bezig, 2, { kind: 'tip', key: 'autoslot' }); return true; }
+    if (rolAlarm(v, world.time || 0)) {
+      world.addMessage(ALARM_TEKST.alarm, 3, { key: 'autoalarm' });
+      world.addMessage(ALARM_TEKST.buurman, 4, { key: 'autoburen' });
+      try { reportCrime(world, 'inbraakLawaai', { seen: false }); } catch (e) { /* de misdaadmeter mag het instappen niet breken */ }
+    }
+    return false;
   }
 
   // Een passagier uit een open deur trekken (#459): staan bij de bijrijders- of
@@ -1180,8 +1198,17 @@ export class Player {
     // engine idles, handbrake on, no creeping over the line
     const held = !!v.shiftParked || (!!world && world.startLockUntil > world.time) || instapVast(v); // ook: een instapper is nog niet klaar (#1533)
     // a key gives 1 or -1 as before; an analog trigger feathers the gas and the brake (pedalfeel.js)
-    const throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
+    let throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
     const brake = held || input.isDown(' ');
+    // snelheid vasthouden (0): een zachte gas houdt de snelheid, meer gas of de rem laat los (snelheidhouden.js); alleen een rijdend voertuig op de grond
+    if ((v.hold || (input.wasPressed && input.wasPressed('0'))) && map && !v.isBoat && (v._limitT = (v._limitT || 0) - dt) <= 0) { v._limitT = 0.25; const rw = roadUnderForHold(map, v); v.limitMs = rw && rw.speed > 0 && !v.farm ? rw.speed : 0; } // de limiet van de weg: de begrenzer van het vasthouden (speedlimit.js)
+    if (input.wasPressed && input.wasPressed('0') && !v.isBoat && !v.disabled) { const t = toggleHold(v, v.limitMs || 0); if (t && world) world.addMessage(t, 2, { kind: 'tip', key: 'snelheidhouden' }); }
+    if (v.hold) {
+      limitHold(v, v.limitMs || 0);
+      const h = holdThrottle(v, throttle, { brake });
+      throttle = h.throttle;
+      if (h.released && world) world.addMessage('Snelheid vasthouden los', 1.8, { key: 'snelheidhouden' });
+    }
     if (held) { v.speed = 0; v.driftX = 0; v.driftY = 0; }
     v.handbrake = brake;
     v.throttle = throttle;
@@ -1227,15 +1254,16 @@ export class Player {
     // #801: Stuurgevoeligheid onder Besturing; geldt voor de speler, niet voor bots of gasten
     const steerS = steerScale(steerIn, st.steerSensitivity);
     v.steerAnalog = isAnalogSteer(ax, input.padAxis ? input.padAxis[0] : 0); // #1288: the wheel follows a stick more directly than a key (pedalfeel.js)
-    v.shiftMode = st.shiftMode;
+    // golf4-g1 (B1): een gast aan het stuur rijdt niet op de schakelstand van de host: automaat, tot hij zelf schakelt (coopbestuur.js)
+    v.shiftMode = v.coopBestuurder ? (v.coopHandmatig ? 'manual' : 'auto') : st.shiftMode;
     v.driftAssist = toggleChoice('driveAssist', st.driftAssist);
     v.bikeAssist = toggleChoice('driveAssist', st.bikeAssist);
-    v.clutchIn = st.shiftMode === 'clutch' && input.isDown('j');
+    v.clutchIn = v.shiftMode === 'clutch' && input.isDown('j');
     // motorbikes: Shift pops a wheelie on the throttle or a stoppie on the brake
     // (a pedal bike: Ctrl lifts the front wheel, bewegingrules.js)
     v.trick = v.model && v.model.motorbike ? input.isDown('shift') : !!v.isBike && input.isDown('control');
     const motoSpeed = v.model && v.model.motorbike ? Math.abs(v.speed) : 0;
-    if (v.gb && st.shiftMode !== 'auto' && !held) {
+    if (v.gb && v.shiftMode !== 'auto' && !held) {
       const dir = input.wasPressed('.') ? 1 : input.wasPressed(',') ? -1 : 0;
       if (dir) {
         const res = shiftGear(v.gb, dir, Math.abs(v.speed) / speedCap(v));

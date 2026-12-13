@@ -29,6 +29,7 @@ export const KEY_ACTIONS = [
   ['t', 'Samen spelen: het wiel met snelle zinnen, emotes en doel delen (controller: X); trekker: hef omhoog of omlaag', 'actie'],
   ['q', 'Achterom kijken; skûtsje: zeil aanhalen; vliegtuig: roer links', 'actie'],
   ['z', 'Skûtsje: zeil vieren', 'actie'],
+  ['0', 'Snelheid vasthouden aan of uit (gas of rem laat los); op de trekker en in de truck een rustig stuk rijden', 'actie'],
   ['h', 'Toeteren', 'actie'],
   ['l', 'Zwaailicht en sirene', 'actie'],
   ['[', 'Richtingaanwijzer links (nog eens: uit)', 'actie'],
@@ -236,7 +237,7 @@ export const PAD_MAPS = {
   // #151: B blijft Ctrl (dalen); de heli zakt zonder die knop niet. Daarom is B hier geen stopknop: de
   // stop staat op de D-pad rechts (Backspace) en dus achter Meer op aanraak. Die keuze van de eigenaar
   // (test met een echte controller, 22-10) blijft staan; verplaats B niet zonder de daalknop elders te zetten.
-  heli: { a: ' ', b: 'control', x: null, y: 'e', lb: null, rb: 'shift', lt: 'control', rt: ' ', ls: 'shift', rs: null, up: null, down: 'v', left: 'o', right: 'backspace', view: 'm', start: 'escape', stick: 'move' },
+  heli: { a: ' ', b: 'control', x: 'l', y: 'e', lb: null, rb: 'shift', lt: 'control', rt: ' ', ls: 'shift', rs: null, up: null, down: 'v', left: 'o', right: 'backspace', view: 'm', start: 'escape', stick: 'move' },
   // het vliegtuig (#502): als de heli, met de kleppen op LB en het gestel op X. De D-pad links/rechts is het roer
   // (Q en E, precies de toetsen die planecontrol.js leest); daar stonden Overslaan (O) en Stop (Backspace), die in de
   // lucht geen roer zijn. Die twee zijn naar de rechtopstaande D-pad verhuisd: omhoog slaat een verhaalstap over,
@@ -244,9 +245,9 @@ export const PAD_MAPS = {
   // op de D-pad omlaag terwijl de balk hem in de kist juist verbergt (labelFor 'plane', 'v'); die plek is nu van het
   // stoppen. Y doet niets meer: het roer rechts zit net als het roer links op de D-pad, zodat het ene niet zonder het
   // andere kan (twee knoppen, twee richtingen, geen dubbele toets in deze indeling).
-  plane: { a: ' ', b: 'control', x: 'g', y: null, lb: 'k', rb: 'shift', lt: 'control', rt: ' ', ls: 'shift', rs: null, up: 'o', down: 'backspace', left: 'q', right: 'e', view: 'm', start: 'escape', stick: 'move' },
+  plane: { a: ' ', b: 'control', x: 'g', y: 'l', lb: 'k', rb: 'shift', lt: 'control', rt: ' ', ls: 'shift', rs: null, up: 'o', down: 'backspace', left: 'q', right: 'e', view: 'm', start: 'escape', stick: 'move' },
   pigeon: { a: ' ', b: 'control', x: 'f', y: 'e', lb: 'c', rb: 'q', lt: 'shift', rt: '@fire', ls: 'shift', rs: null, up: null, down: 'x', left: 'o', right: null, view: 'm', start: 'escape', stick: 'move' },
-  train: { a: ' ', b: 'backspace', x: 'h', y: 'e', lb: 'k', rb: 'g', lt: 's', rt: 'w', ls: 'o', rs: null, up: null, down: 't', left: 'o', right: null, view: 'm', start: 'escape', stick: 'move' },
+  train: { a: ' ', b: 'backspace', x: 'h', y: 'e', lb: 'k', rb: 'g', lt: 's', rt: 'w', ls: 'c', rs: null, up: null, down: 't', left: 'o', right: null, view: 'm', start: 'escape', stick: 'move' },
   // carbid, botsauto's, padel and the other games on foot: B stops the game
   // de bijbaan- en tekstpanelen (stagechoice, rechtbank, boa, snackbar: #151) lezen de cijfers 1-4, Tab en
   // Backspace: de D-pad kiest het antwoord, B stopt, de rest blijft de voetindeling
@@ -287,6 +288,20 @@ export const PAD_MAPS = {
   film: { a: ' ', b: null, x: null, y: ' ', lb: null, rb: null, lt: null, rt: null, ls: null, rs: null, up: null, down: null, left: null, right: null, view: null, start: 'escape', stick: 'none' },
   menu: { a: 'enter', b: 'escape', x: 'delete', y: ' ', lb: 'q', rb: 'e', lt: '[', rt: ']', ls: 'tab', rs: null, up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright', view: 'm', start: 'escape', stick: 'nav' },
 };
+
+// golf4-g1 (audit voertuigen B4, B19): on a bike B is the front-wheel trick (Ctrl) and on a motorbike the wheelie (Shift); a bike has no siren, so
+// B (L in a car: siren or high beam) was a dead button there, and the trick used to sit on pressing the stick. Not a situation of its own: the
+// hints, the radio wheel, the touch layer and the audits key on the situations above; only this one button differs, per vehicle.
+export const PAD_VOERTUIG_B = Object.freeze({ fiets: 'control', motor: 'shift' });
+export function padVoertuigSoort(v) { return !v ? null : v.model && v.model.motorbike ? 'motor' : v.isBike ? 'fiets' : null; }
+// Radio on LB (audit B6): LB was the hef of a tractor, and a loose tractor keeps it; every other vehicle in the automatic layout gets the
+// next channel there (N; held, it opens the channel wheel as on the keyboard). Manual shifting keeps its bumpers for the gears.
+export function padOverride(ctx, v) {
+  const soort = (ctx === 'vehicle' || ctx === 'vehicleManual') ? padVoertuigSoort(v) : null;
+  if (soort) return { b: PAD_VOERTUIG_B[soort] };
+  if (ctx === 'vehicle' && v && !(v.model && v.model.name === 'tractor')) return { lb: 'n' };
+  return null;
+}
 
 // Samen spelen: in een voertuig is D-pad omhoog het stuur geven, terugnemen of erom vragen (Y op het toetsenbord, #291);
 // de alarmlichten (en bij handmatig schakelen de radio) zijn dan niet op het pad te bereiken zolang er een sessie loopt.
@@ -528,6 +543,9 @@ export const WHEEL_ITEMS = Object.freeze([
   { id: 'busdienst', key: 'g', label: 'Busdienst overnemen', group: 'spelen', ctx: ['bus'] },
   // de kadedienst (activities.js, kwaliteitsronde 0.70 S11): alleen in een rondvaartboot (opts.rondvaartboot), niet in elke auto
   { id: 'kadedienst', key: 'g', label: 'Kadedienst starten', group: 'spelen', ctx: ['vehicle'], rondvaartboot: true },
+  // een losse trekker (voertuigbediening.js, golf4-g1 B5): T (hef) zit op LB, de aftakas (G) staat in het wiel
+  { id: 'aftakas', key: 'g', label: 'Aftakas van de trekker', group: 'spelen', ctx: ['vehicle', 'vehicleManual'], trekker: true },
+  { id: 'vasthouden', key: '0', label: 'Snelheid vasthouden', group: 'spelen', ctx: ['vehicle', 'vehicleManual', 'bus', 'trekker'] },
   { id: 'cabinecamera', key: 'c', label: 'Cabinecamera', group: 'spelen', ctx: ['train'] },
   { id: 'slaan', key: '1', label: 'Slaan', group: 'wapens', ctx: WV },
   { id: 'pistool', key: '2', label: 'Pistool', group: 'wapens', ctx: WV },
@@ -547,11 +565,11 @@ function directKey(ctx, key, samen) {
 }
 
 // De onderdelen van het wiel in een situatie, per groep (pagina): [{ id, title, items: [...] }]. tap: de tikstand, dan staat de kaart erin.
-export function wheelItemsFor(ctx, { samen = false, tap = false, rondvaartboot = false } = {}) {
+export function wheelItemsFor(ctx, { samen = false, tap = false, rondvaartboot = false, trekker = false } = {}) {
   if (!WHEEL_CTX.includes(ctx)) return [];
   const pages = [];
   for (const [g, title] of Object.entries(WHEEL_GROUPS)) {
-    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (!it.solo || !samen) && (!it.rondvaartboot || rondvaartboot) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
+    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (!it.solo || !samen) && (!it.rondvaartboot || rondvaartboot) && (!it.trekker || trekker) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
     if (items.length) pages.push({ id: g, title, items });
   }
   return pages;

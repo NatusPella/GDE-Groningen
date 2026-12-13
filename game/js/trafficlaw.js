@@ -63,11 +63,14 @@ export function roadUnder(map, x, y, z = 0) {
 // the star of a road offence needs an agent that can see it (#391: it came after 12 s with nobody near, under a card that said an agent had seen you)
 export const STAR_WATCH_M = 80;
 
+export const sirenExempt = (v) => !!v && !!(v.isPolice || v.isAmbulance) && !!v.sirenOn;
 export function exempt(world, v) {
   if (!hoofdspeler(world) || world.health <= 0 || world.pendingRespawn || world.pigeonMode || world.heliRun || world.trainDriving || world.trainCam) return true;
   if (playerBusy(world, ['padel', 'activityGame', 'challenge', 'sideJob']).busy || world.cameraOverride) return true;
   if (world.mission && world.mission.phase === 'active') return true;
-  if (v && (v.isPolice || v.isAmbulance || v.sirenOn || v.isBus)) return true;
+  // golf4-g1 (B21): the exemption is the siren, not the car: a hijacked police car without its lights on is fined like anyone.
+  // A bus is only exempt on duty, and a bus shift is a side job (playerBusy above).
+  if (v && sirenExempt(v)) return true;
   return false;
 }
 

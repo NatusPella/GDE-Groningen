@@ -1,4 +1,5 @@
 import { glyphHtml } from './keycap.js';
+import { kegelsVoor } from './policecones.js'; // golf4-g1 (C3)
 import { setVisibleInterval } from './visibletimer.js';
 import { devWarn } from './devwarn.js';
 import { toggleChoice } from './difficulty.js';
@@ -105,7 +106,9 @@ import { airCard, cutTitle } from './airguidecard.js'; // #1038: één kaart in 
 import { getAirNeed } from './airprofile.js';
 import { gastDoelen } from './coopextra.js';
 import { kaartDoelen, KAART_ANDER_ALPHA } from './coopmissie.js';
-import { travelModeOf, roadAllowed, minimapScale, minimapTopSpeed, northUp, MINIMAP_MODE } from './roadaccess.js';
+import { limitSign, limitRoad, LIMIT_LABEL } from './speedlimit.js'; // golf4-g1 (audit voertuigen B3): the limit beside the meter
+import { roadUnder, sirenExempt } from './trafficlaw.js';
+import { vehicleMode, travelModeOf, roadAllowed, minimapScale, minimapTopSpeed, northUp, MINIMAP_MODE } from './roadaccess.js';
 import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
 import { hudDate } from './hudcalendar.js';
 import { fmtTime } from './missionstats.js';
@@ -225,6 +228,7 @@ export function initHud(world) {
   speedo.innerHTML = '<div class="sp-main"><b class="sp-val">0</b><span class="sp-unit">km/u</span><div class="sp-gears" role="img" aria-label="Versnelling"></div>' +
     `<svg class="sp-rpm" viewBox="0 0 200 14" preserveAspectRatio="none" role="img" aria-label="Toerental"><path class="rpm-bg" d="${RPM_ARC}"/><path class="rpm-zone" d="${RPM_ARC}" pathLength="100" stroke-dasharray="${100 - RPM_RED_AT} 100" stroke-dashoffset="${-RPM_RED_AT}"/>` + // ds3-uitzondering: toerentalboog, de dash-lengte volgt het toerental (meetgeometrie, geen icoon)
     `<path class="rpm-fill" d="${RPM_ARC}" pathLength="100" stroke-dasharray="0 100"/></svg>` +
+    '<span class="sp-limiet" hidden role="img"></span>' +
     '<span class="sp-zender" hidden aria-label="Radiozender">' + icoon('muziek', { maat: 14 }) + '<b></b></span></div>'; // #988: de zender van het voertuig, licht kort op bij een wissel
   root.appendChild(speedo);
 
@@ -481,6 +485,7 @@ export function initHud(world) {
     npArtist: nowPlaying.querySelector('.np-artist'),
     npTitle: nowPlaying.querySelector('.np-title'),
     npShown: null,
+    limitChip: speedo.querySelector('.sp-limiet'), limitRoadState: { t: 0 }, limitKey: '',
     channelChip: speedo.querySelector('.sp-zender'),
     channelText: speedo.querySelector('.sp-zender b'),
     channelName: '',
@@ -1476,6 +1481,21 @@ function fallbackEngine(v) {
   return { rpm: Math.max(900, red * 0.93 * frac / FALLBACK_TOPS[g]), red, gear: g, reverse: false, gears: 5 };
 }
 
+// The round sign beside the meter: the limit of the road under the wheels, red when the agent or the camera would fine (speedlimit.js).
+function updateLimitSign(world, v) {
+  const chip = els.limitChip;
+  if (!chip) return;
+  const road = v === world.trainCam ? null : limitRoad(els.limitRoadState, 0.016 * 4, (x, y, z) => (world.map ? roadUnder(world.map, x, y, z) : null), v.x, v.y, v.z || 0);
+  const sign = limitSign({ speedMs: v.speed || 0, road, mode: v === world.trainCam ? 'ov' : vehicleMode(v), exempt: sirenExempt(v) });
+  const key = sign.show ? sign.kmh + sign.state : '';
+  if (key === els.limitKey) return;
+  els.limitKey = key;
+  chip.hidden = !sign.show;
+  chip.textContent = sign.show ? String(sign.kmh) : '';
+  chip.dataset.state = sign.state;
+  chip.setAttribute('aria-label', sign.show ? LIMIT_LABEL(sign.kmh) : '');
+}
+
 // Zone H: the speed big, the gear row over it and the revs in an arc.
 function updateSpeedo(world) {
   const v = hoofdspeler(world).inVehicle || world.trainCam || gastStuurVoertuig(world);
@@ -1484,6 +1504,7 @@ function updateSpeedo(world) {
   document.body.classList.toggle('hud-in-vehicle', !!v);
   if (!v) { els.speedoKey = ''; return; }
   setText(els.speedoValue, String(Math.round(Math.abs(v.speed || 0) * 3.6)));
+  updateLimitSign(world, v);
   const isTrain = v === world.trainCam;
   const eng = isTrain ? null : engineReadout() || fallbackEngine(v);
   // manual shifting (gearbox.js): the position row shows N too, a stalled engine and a grinding box say so
@@ -2919,17 +2940,17 @@ export function getHeroCar(world) {
 
 // fn(x, y, kind): kind is the map icon, 'police' for cars, boats and the
 // heli, 'policeBike' / 'policeHorse' for mounted officers, 'policeFoot'.
-export function forEachPoliceUnit(world, fn) {
+export function forEachPoliceUnit(world, fn) { // fn(x, y, kind, angle): the heading is for the search cones (policecones.js)
   for (const v of world.vehicles) {
     if (!v.isPolice || v.hijacked || v.wrecked) continue;
     if (v._mount) {
-      if (!v.riderOff && !v._riderAway) fn(v.x, v.y, v._mount === 'horse' ? 'policeHorse' : 'policeBike');
-    } else fn(v.x, v.y, 'police');
+      if (!v.riderOff && !v._riderAway) fn(v.x, v.y, v._mount === 'horse' ? 'policeHorse' : 'policeBike', v.angle);
+    } else fn(v.x, v.y, 'police', v.angle);
   }
   for (const p of world.pedestrians) {
-    if (p.isCop && p.state !== 'dead') fn(p.x, p.y, 'policeFoot');
+    if (p.isCop && p.state !== 'dead') fn(p.x, p.y, 'policeFoot', p.angle);
   }
-  if (world.policeHeli) fn(world.policeHeli.x, world.policeHeli.y, 'police');
+  if (world.policeHeli) fn(world.policeHeli.x, world.policeHeli.y, 'police', world.policeHeli.angle);
 }
 
 // icon sizes come from mapicons.js: a floor in HUD px, bigger than on the full map in proportion (#114)
@@ -3401,8 +3422,18 @@ function drawMinimap(dt, world) {
   // #638: bij vijf sterren stonden er tien schilden over de straten, dus hoogstens de MAX_POLITIE_ICONEN dichtstbijzijnde.
   // #1080: geen ring, stippen of chip meer: de sterren staan op één plek (rechtsboven); de minimap toont alleen waar de politie staat.
   const polities = [];
-  forEachPoliceUnit(world, (x, y, kind) => polities.push({ x, y, kind, d: (x - player.x) ** 2 + (y - player.y) ** 2 }));
+  forEachPoliceUnit(world, (x, y, kind, angle) => polities.push({ x, y, kind, angle, d: (x - player.x) ** 2 + (y - player.y) ** 2 }));
   if (polities.length > 1) polities.sort((a, b) => a.d - b.d);
+  // golf4-g1 (C3): in de zoekfase een waaier in de kijkrichting van de dichtstbijzijnde eenheden, onder hun iconen
+  for (const kg of kegelsVoor(polities.slice(0, MAX_POLITIE_ICONEN), wantedPhase(world))) {
+    ctx.save();
+    ctx.beginPath();
+    kg.punten.forEach(([wx, wy], i) => { const [px, py] = toScreen(wx, wy); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 90, 70, 0.16)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255, 90, 70, 0.45)'; ctx.stroke();
+    ctx.restore();
+  }
   for (let i = 0; i < polities.length && i < MAX_POLITIE_ICONEN; i++) icon(polities[i].kind, polities[i].x, polities[i].y);
   let cashN = 0;
   forEachCashTarget(world, (x, y) => { if (cashN < 3 && icon('cash', x, y)) cashN++; });

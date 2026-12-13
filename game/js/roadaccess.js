@@ -24,7 +24,10 @@ export function travelModeOf(world) {
   if (!world || !hoofdspeler(world)) return 'lopen';
   if (world.trainDriving || world.trainCam) return 'ov';
   if (world.pigeonMode || world.heliRun) return 'lucht';
-  const v = hoofdspeler(world).inVehicle;
+  return vehicleMode(hoofdspeler(world).inVehicle);
+}
+// the same per vehicle, for a guest who drives in the host's world (offences.js)
+export function vehicleMode(v) {
   if (!v) return 'lopen';
   if (v.isHeli || v.isPlane) return 'lucht';
   if (v.isBoat) return 'boot';

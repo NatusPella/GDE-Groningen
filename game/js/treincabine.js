@@ -60,10 +60,30 @@ export function stepCab(cab, dt, inp, v) {
   return ev;
 }
 
+// De snelheidsbewaking (golf4-g1, audit bus en trein T3, G7): te hard rijden kostte alleen punten en er greep niets in. Nu: drie
+// seconden boven de limiet geeft een bel en een melding, nog drie seconden later remt de bewaking zelf tot je onder de limiet zit (en dat
+// is een veiligheidsfout). Het pad van de waakzaamheidsrem, maar zonder de trein helemaal stil te zetten. limit in m/s (0: geen limiet).
+export const BEW_MARGE = 1;   // m/s boven de limiet voor het telt
+export const BEW_BEL_S = 3;
+export const BEW_REM_S = 6;
+export function stepBewaking(cab, dt, v, limit) {
+  const ev = [];
+  if (!(limit > 0)) { cab.bewT = 0; cab.bewBel = false; cab.bewRem = false; return ev; }
+  if (v > limit + BEW_MARGE) {
+    cab.bewT = (cab.bewT || 0) + dt;
+    if (!cab.bewBel && cab.bewT >= BEW_BEL_S) { cab.bewBel = true; ev.push({ kind: 'bew-bel' }); }
+    if (!cab.bewRem && cab.bewT >= BEW_REM_S) { cab.bewRem = true; cab.lever = Math.min(0, cab.lever); cab.count++; ev.push({ kind: 'bew-rem' }); }
+  } else {
+    if (cab.bewRem && v <= limit) { cab.bewRem = false; ev.push({ kind: 'bew-los' }); }
+    if (!cab.bewRem) { cab.bewT = 0; cab.bewBel = false; }
+  }
+  return ev;
+}
+
 // Wat de trein van de cabine krijgt: { power, brakeF, emergency }.
 export function cabCtl(cab, emergencyKey) {
   const c = leverCtl(cab.lever);
-  return { power: cab.brake ? 0 : c.power, brakeF: c.brakeF, emergency: !!emergencyKey || cab.brake };
+  return { power: cab.brake || cab.bewRem ? 0 : c.power, brakeF: cab.bewRem ? 1 : c.brakeF, emergency: !!emergencyKey || cab.brake };
 }
 
 // Seconden tot de waakzaamheid ingrijpt (alleen als er gevraagd wordt).

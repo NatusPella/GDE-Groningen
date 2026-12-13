@@ -1,0 +1,37 @@
+// golf4-g1 (audit vracht 7, boerderij 1): hold the speed on 0: a gentle gas keeps it, more gas or the brake lets go, a limiter follows the road.
+//   node scripts/snelheidhouden_test.mjs
+import './node3d.mjs';
+import { toggleHold, holdThrottle, limitHold, HOLD_TEXT, HOLD_MIN_MS } from '../game/js/snelheidhouden.js';
+import * as C from '../game/js/controls.js';
+import { readFileSync } from 'node:fs';
+let n = 0, fails = 0;
+const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } };
+const v = { speed: 8 };
+ok(toggleHold({ speed: 1 }) === HOLD_TEXT.geen, 'too slow: nothing to hold');
+ok(toggleHold(v) === HOLD_TEXT.aan && v.hold === 8, 'on at the current speed');
+let h = holdThrottle(v, 0);
+ok(h.throttle === 0 && !h.released, 'at the target: no gas needed');
+v.speed = 7.7; h = holdThrottle(v, 0);
+ok(h.throttle > 0 && h.throttle < 1, 'a little under: a feathered gas');
+v.speed = 6; h = holdThrottle(v, 0);
+ok(h.throttle === 1, 'far under (uphill): full gas');
+v.speed = 8.4; h = holdThrottle(v, 0);
+ok(h.throttle === 0, 'over the target (downhill): no gas');
+v.speed = 8; h = holdThrottle(v, 1);
+ok(h.throttle === 1 && v.hold === 8 && !h.released, 'more gas: the new speed is held');
+v.speed = 10; h = holdThrottle(v, 1);
+ok(v.hold === 10, 'faster with the gas: the hold follows up');
+h = holdThrottle(v, 0, { brake: true });
+ok(h.released && !v.hold, 'the brake lets go');
+toggleHold(v); h = holdThrottle(v, -1);
+ok(h.released && !v.hold && h.throttle === -1, 'reverse lets go');
+v.speed = 10; toggleHold(v); ok(toggleHold(v) === HOLD_TEXT.uit && !v.hold, 'the key again: off');
+const tr = { speed: 12 }; toggleHold(tr, 8); ok(tr.hold === 8, 'switching on above the limit of the road holds the limit');
+tr.hold = 12; limitHold(tr, 6); ok(tr.hold === 6, 'a lower limit pulls the hold down');
+limitHold(tr, 20); ok(tr.hold === 6, 'a higher limit never pushes it up');
+ok(HOLD_MIN_MS > 0 && toggleHold(null) === null, 'no vehicle: nothing');
+ok(C.KEY_ACTIONS.some((k) => k[0] === '0') && C.wheelItemsFor('trekker').flatMap((p) => p.items).some((i) => i.key === '0'), 'the key has a line in Besturing and a place in the wheel');
+const pl = readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8');
+ok(pl.includes("input.wasPressed('0')") && pl.includes('holdThrottle(v, throttle'), 'driveVehicle uses it (source scan)');
+console.log(`snelheidhouden_test: ${n - fails}/${n} ok`);
+process.exit(fails ? 1 : 0);

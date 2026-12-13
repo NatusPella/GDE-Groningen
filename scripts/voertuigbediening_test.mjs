@@ -32,13 +32,17 @@ const check = (name, ok, info = '') => { if (!ok) { bad++; console.log('FAIL', n
   const f0 = st.fase; V.werktuigStap(st, 0.1);
   check('draaiende aftakas loopt door', st.fase !== f0);
   const msgs = [];
-  const input = { wasPressed: (k) => k === 'z' };
+  const input = { wasPressed: (k) => k === 't' }; // golf4-g1 (B5): T en G zoals op de machines van je erf
   const tv = Object.assign(new Vehicle(0, 0, 0, TRACTOR_MODEL), {});
   V.bedienTrekker(tv, input, { addMessage: (t) => msgs.push(t) });
   check('bedienTrekker maakt de toestand en meldt', tv.werktuig && tv.werktuig.gekoppeld && msgs.length === 1);
   const auto = new Vehicle(0, 0, 0, TRAFFIC_MODELS().find((m) => m.name === 'hatch'));
   V.bedienTrekker(auto, input, { addMessage: () => msgs.push('fout') });
-  check('Z doet niets op een auto', !auto.werktuig && msgs.length === 1);
+  check('T doet niets op een auto', !auto.werktuig && msgs.length === 1);
+  const erf = Object.assign(new Vehicle(0, 0, 0, TRACTOR_MODEL), { farm: 'm1' });
+  V.bedienTrekker(erf, input, { addMessage: () => msgs.push('fout') });
+  check('een machine van je erf (boerderijwereld.js) heeft zijn eigen werk: geen tweede stelsel', !erf.werktuig && msgs.length === 1);
+  check('de toetsen zijn die van de machines van je erf', V.WERKTUIG_TOETS.ploeg === 't' && V.WERKTUIG_TOETS.aftakas === 'g');
 }
 
 // --- de meshes ---

@@ -115,6 +115,9 @@ t('een gast stapt in bij een geparkeerde auto aan de stoep; de gastheer ziet dat
   const v = auto(11, 40, 40, { parked: true, parkSlot: { x: 40, y: 40 } }); w.vehicles = [v]; // ver van de gastheer: hij heeft er zelf niets aan
   w.coopFigures[1].x = 40.6; w.coopFigures[1].y = 42;
   assert.equal(B.bestuurGebruik(w, 1).gedaan, true);
+  assert.ok(!v.driver && v.parked, 'golf4-g1 (B9): een geparkeerde auto zit op slot, de eerste E morrelt alleen');
+  w.time = (w.time || 0) + 1.3; // 1,2 s morrelen, dan een tweede E
+  assert.equal(B.bestuurGebruik(w, 1).gedaan, true);
   assert.equal(v.driver, 'player'); assert.equal(v.coopBestuurder, 1); assert.equal(v.parked, false, 'de auto is van de stoep gehaald');
   assert.ok(w.messages.some((m) => /Nikky stapt in een geparkeerde auto/.test(m)), 'de gastheer wordt niet verrast: ' + w.messages.join(' | '));
   assert.ok(meldingen.some(([s, m]) => s === 1 && /Je rijdt/.test(m)), 'de gast hoort dat hij rijdt');

@@ -6230,6 +6230,57 @@
       ]
     },
     {
+      "id": "golf4g1-limietbord",
+      "titel": "Limietbordje naast de snelheidsmeter (Escapade op de Grote Markt)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "golf4g1-grootlicht",
+      "titel": "Grootlicht in de avond (L in een gewone auto)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "klok": 21
+        },
+        {
+          "toets": "l"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "golf4g1-camera-ver",
+      "titel": "Camerastand ver weg (C in een voertuig)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
       "id": "ui-startkeuze",
       "titel": "Startkeuze: Hoe wil je spelen?",
       "soort": "wereld",

@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { afleverPrijs } from './afleverprijs.js'; // golf4-g1 (B11)
 import { sfxEvent } from './sfx/haken.js';
 import { inWereld, wekEigen, vergeetSlaap } from './eigenslaap.js'; // een slapend eigen voertuig staat nog in de wereld (#1043)
 // Owned vehicles ("Mijn voertuigen"): the red Fjord Escapade plus everything
@@ -480,7 +481,7 @@ function view(world, { id, hero, spec, color, upgrades, v, lost, key, tune }) {
   const top = playerTopSpeed(spec.model) * perf.maxSpeed / spec.model.maxSpeed;
   const status = statusOf(world, v, lost, spec.kind, hero ? 'hero' : key);
   const where = v && status.key !== 'garage' && status.key !== 'lost' ? placeOf(world.map, v.x, v.y) : null;
-  const fee = hero ? (lost || !v ? HERO_REPLACE_FEE : 0) : lost ? replacementFee({ spec }) : status.key === 'garage' && (spec.kind === 'heli' || spec.kind === 'boat') ? 0 : spec.kind === 'heli' ? HELI_FERRY_FEE : REDELIVERY_FEE;
+  const fee = hero ? (lost || !v ? HERO_REPLACE_FEE : 0) : lost ? replacementFee({ spec }) : status.key === 'garage' && (spec.kind === 'heli' || spec.kind === 'boat') ? 0 : spec.kind === 'heli' ? HELI_FERRY_FEE : afleverPrijs(status.dist ?? 0); // golf4-g1 (B11): naar afstand, EUR 10 tot 60
   return {
     id, key, hero, owned: true, v, spec, tune,
     ...nameOf(spec, v, hero),

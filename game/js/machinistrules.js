@@ -414,6 +414,12 @@ export function deadmanFault(svc, time) {
   addFault(svc, 'waakzaam', DEADMAN_PEN, time, [], 'Waakzaamheidsrem: je reageerde niet');
 }
 
+// golf4-g1 (G7): de snelheidsbewaking greep in omdat je te hard bleef rijden: een veiligheidsfout, een keer per ingreep
+export function bewakingFault(svc, time) {
+  if (svc.finished) return;
+  addFault(svc, 'bewaking', DEADMAN_PEN, time, [], 'Snelheidsbewaking greep in: te hard gereden');
+}
+
 // What a good driver does: throttle and brake of a clean run, for the test.
 export function autopilot(svc, v, toStop) {
   const bd = brakeDist(v, BRAKE * 0.8);

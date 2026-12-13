@@ -14,7 +14,7 @@ import { registerMusicProbe } from './scenariomusic.js';
 import { pushAudioEvent } from './pedgeom.js';
 import {
   startService, stepService, abandonService, boardView, doorsOpen, MEDAL_NAMES, STOPPED_V, payFor, wantedNaDienst,
-  pressDoors, deadmanFault, dienstMedaille, dienstPrestatie, conducteurKeuze, pasConducteur,
+  pressDoors, deadmanFault, bewakingFault, dienstMedaille, dienstPrestatie, conducteurKeuze, pasConducteur,
 } from './machinistrules.js';
 import { createCabHud, cabView } from './treincabine.js';
 import { getSettings } from './settings.js';
@@ -92,6 +92,13 @@ export function endService(world) {
 
 // Samenvatting voor traindrive.js: gaan de deuren open (de hendel gaat dan op nul)?
 export const doorsAreOpen = (world) => !!svc && !svc.finished && doorsOpen(svc, world.time);
+
+// De limiet van dit moment in m/s (snelheidsbord, sein en remcurve; 0 zonder dienst), voor de snelheidsbewaking (treincabine.js stepBewaking)
+export const dienstLimiet = () => (svc && !svc.finished && svc.limit > 0 ? svc.limit : 0);
+
+export function bewakingHit(world) {
+  if (svc && !svc.finished) bewakingFault(svc, world.time);
+}
 
 // De waakzaamheidsrem greep in (treincabine.js): een veiligheidsfout in de dienst.
 export function deadmanHit(world) {

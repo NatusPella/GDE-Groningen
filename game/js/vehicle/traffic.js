@@ -10,6 +10,7 @@ import { stapBusHalte, wisBusHalte } from './busstopai.js';
 import { trafficSignalsNear, trafficLightPhaseMove } from '../trafficlights.js';
 import { roadPriority, junctionArm } from '../junctions.js';
 import { sirenYield, zebraSpeedLimit } from '../trafficyield.js';
+import { hazardRoom } from '../signalcheck.js'; // golf4-g1 (B8): room behind a vehicle with its hazard lights on
 import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_DELAY, HORN_BACK_LEN, HORN_BACK_COOLDOWN } from '../hornreact.js';
 import { classify, reaction } from '../trafficreact.js';
 import { bridgeSpeedLimit } from '../movablebridges.js';
@@ -868,9 +869,10 @@ function followSpeedLimit(v, path, world, decel, chase) {
     }
     const lead = Math.max(0, along);
     const gap = hit.s - vHL - Math.max(oHW, oHL * 0.2);
+    const room = chase ? 1 : hazardRoom(o); // alarmlichten aan: het verkeer houdt meer afstand
     const vf = Math.max(0, Math.min(
-      lead + 0.5 * (gap - stopGap - timeGap * Math.max(0, v.speed)),
-      Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap))) + lead * 0.7,
+      lead + 0.5 * (gap - stopGap * room - timeGap * room * Math.max(0, v.speed)),
+      Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap * room))) + lead * 0.7,
     ));
     if (vf < vmax) { vmax = vf; leader = o; leaderS = hit.s; leaderGap = gap; }
   }

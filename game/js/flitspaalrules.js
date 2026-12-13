@@ -2,7 +2,8 @@
 // or nothing. The first pass per camera warns; only after that does it cost money (#493).
 import { SPEED_FINE } from './economy.js';
 
-export const SPEED_MARGIN_KMH = 35; // a generous margin over the local limit
+import { SPEED_MARGIN_KMH } from './speedlimit.js';
+export { SPEED_MARGIN_KMH }; // one margin for the camera and the agent (speedlimit.js, golf4-g1 B3)
 export const FINE_COOLDOWN = 15;
 
 export function speedOutcome({ speedKmh, limitKmh, warned, money, roll = Math.random() }) {
@@ -27,9 +28,9 @@ export const FLITS_TEKST = {
   waarschuwing: (kmh, lim) => `Flitspaal: je reed ${Math.round(kmh)} km/u, toegestaan is ${Math.round(lim)}. Dit is een waarschuwing; volgende keer een boete.`,
   boete: (euroTekst, kmh, lim) => `Geflitst! Boete: ${euroTekst} (je reed ${Math.round(kmh)} km/u, toegestaan is ${Math.round(lim)})`,
 };
-// Dezelfde vrijstelling als trafficlaw.js exempt, voor het voertuig van een gast: zwaailicht, politie, ambulance en bus, en wat geen
-// gewone weg rijdt (heli, boot, trein). Een wedstrijdwagen en het voertuig van een bijbaan horen bij hun eigen spel.
-export const gastVrijgesteld = (v) => !v || !!(v.wrecked || v.isHeli || v.isPlane || v.isBoat || v.isTrain || v.isPolice || v.isAmbulance || v.sirenOn || v.isBus || v.raceCar || Number.isInteger(v.jobOwner));
+// Dezelfde vrijstelling als trafficlaw.js exempt, voor het voertuig van een gast: politie of ambulance MET zwaailicht (golf4-g1 B21;
+// een bus alleen in dienst, en dat is een bijbaan), en wat geen gewone weg rijdt (heli, boot, trein). Een wedstrijdwagen en het voertuig van een bijbaan horen bij hun eigen spel.
+export const gastVrijgesteld = (v) => !v || !!(v.wrecked || v.isHeli || v.isPlane || v.isBoat || v.isTrain || ((v.isPolice || v.isAmbulance) && v.sirenOn) || v.raceCar || Number.isInteger(v.jobOwner));
 // De host, elk beeld: geeft de flitsen van gasten als [{ slot, soort: 'waarschuwing'|'boete', kmh, lim }] en stuurt ze via world.coopFlits.
 export function flitsGastenTik(world) {
   const cams = world && world.flitspaalen, rijders = world && world.coopRijders, uit = [];

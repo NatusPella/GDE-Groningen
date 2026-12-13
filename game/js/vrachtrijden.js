@@ -158,5 +158,12 @@ export function repair(d, money = Infinity) {
   d.damagePct = 0;
   return { ok: true, cost };
 }
+// golf4-g1 (audit vracht #3): what a bump costs, in one place: the damage to the load (shockDamage: a fragile load takes it twice as hard, dangerous 1.5
+// times) with a floor of the old 8 to 16 (a crash above CRASH_DROP always hurts a bit), and the damage to the truck itself (a third of the load's).
+export function crashCost(dropMs, kind, rnd = Math.random, shock = null) {
+  const shk = shock ? shock(dropMs, kind) : 0;
+  const cargo = Math.max(shk, Math.round(8 + rnd() * 8));
+  return { cargo, truck: Math.round(cargo / 3) };
+}
 // A truck with a lot of damage is slower: 1 at no damage, 0.7 at a wreck.
 export const damageSpeedFactor = (d) => 1 - 0.3 * (clamp(d.damagePct, 0, 100) / 100);

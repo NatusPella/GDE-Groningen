@@ -987,3 +987,9 @@ body.bm-eindkaart #story-skip button { max-width: 100%; }
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* golf4-g1 (B3): the limit sign beside the meter; red ring over the margin, where an agent or a camera fines */
+#hud .sp-limiet { position: absolute; left: -46px; bottom: 8px; width: 38px; height: 38px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--ds-c-creme); color: var(--ds-c-ink-inkt); border: 4px solid var(--ds-c-rood-glas); font-weight: bold; font-size: max(15px, var(--hud-min, 13px)); line-height: 1; }
+#hud .sp-limiet[hidden] { display: none; }
+#hud .sp-limiet[data-state="over"] { border-color: var(--mk-mission, #ffd23f); }
+#hud .sp-limiet[data-state="boete"] { background: var(--ds-c-rood-glas); color: var(--hud-redtx); }

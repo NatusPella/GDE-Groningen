@@ -15,7 +15,7 @@ const road = { oneway: true, type: 'primary', speed: 13.9, pts: [[0, 0], [100, 0
 ok(againstOneWay(road, 50, 1, Math.PI), 'against the one-way');
 ok(!againstOneWay(road, 50, 1, 0), 'with it');
 ok(!againstOneWay({ ...road, oneway: false }, 50, 1, Math.PI), 'a two-way road');
-ok(speedingBy(14, 30) && !speedingBy(8, 30) && !speedingBy(30, 0), 'speeding needs a margin and a limit');
+ok(speedingBy(19, 30) && !speedingBy(14, 30) && !speedingBy(8, 30) && !speedingBy(30, 0), 'speeding needs a margin (the camera\'s 35 km/h) and a limit');
 
 const msgs = [];
 const mk = () => {

@@ -88,7 +88,7 @@ Wiel, Samen spelen: Snelle zinnen (T, alleen Samen spelen).
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen).
 
@@ -114,7 +114,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -140,7 +140,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Busdienst overnemen (G).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Busdienst overnemen (G), Snelheid vasthouden (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -192,7 +192,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Snelheid vasthouden (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen).
 
@@ -203,6 +203,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | Linkerstick | Vliegen | W A S D | |
 | A | Omhoog | SPATIE |  |
 | B | Omlaag | CTRL |  |
+| X | Zwaailicht en sirene | L |  |
 | Y | Instappen, praten, gebruiken | E |  |
 | RB | Sneller | SHIFT |  |
 | LT | Omlaag | CTRL |  |
@@ -226,6 +227,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | A | Neus omhoog | SPATIE |  |
 | B | Neus omlaag | CTRL |  |
 | X | Vliegtuig: landingsgestel | G |  |
+| Y | Zwaailicht en sirene | L |  |
 | LB | Vliegtuig: kleppen | K |  |
 | RB | Remmen op de baan | SHIFT |  |
 | LT | Neus omlaag | CTRL |  |
@@ -280,11 +282,11 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | RT | Vooruit, gas | W |  |
 | Overzicht | Kaart | M |  |
 | Menu | Pauzemenu en telefoon | ESC |  |
-| L3 | Trein: deuren | O |  |
+| L3 | Cabinecamera (trein) | C |  |
 | D-pad ↓ | Trein: door de trein lopen | T |  |
 | D-pad ← | Trein: deuren | O |  |
 
-Wiel, Spelen: Kaart (M), Cabinecamera (C).
+Wiel, Spelen: Kaart (M).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen).
 
@@ -493,9 +495,10 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Menu | Waypoint naar je eigen doel | 5 | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - |
 | Menu | Verhaalstap overslaan | O | D-pad ← | D-pad ← | Wiel | Wiel | - | - | Wiel | - | - | - | - |
 | Menu | Minigame of vluchtdienst stoppen | BACKSPACE | - | - | - | - | - | - | - | D-pad → | D-pad ↓ | - | B |
+| Bewegen | Snelheid vasthouden | 0 | - | - | Wiel | Wiel | Wiel | - | Wiel | - | - | - | - |
 | Camera | Filmcamera | V | Wiel | Wiel | Wiel | Wiel | D-pad ↓ | Wiel | Wiel | D-pad ↓ | - | - | - |
 | Camera | Eerste persoon aan of uit | C | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - |
-| Camera | Cabinecamera (trein) | C | - | - | - | - | - | - | - | - | - | - | Wiel |
+| Camera | Cabinecamera (trein) | C | - | - | - | - | - | - | - | - | - | - | L3 |
 | Radio | Volgende zender (vasthouden: zenders kiezen) | N | D-pad ↑ | D-pad ↑ | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
 | Radio | Radio aan of uit (Shift + N) | Shift + N | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
 | Radio | Vorige zender (Alt + N) | Alt + N | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel |
@@ -517,7 +520,7 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Voertuig | Vliegtuig: roer rechts | E | - | - | - | - | - | - | - | - | D-pad → | - | - |
 | Voertuig | Vliegtuig: landingsgestel | G | - | - | - | - | - | - | - | - | X | - | - |
 | Voertuig | Vliegtuig: kleppen | K | - | - | - | - | - | - | - | - | LB | - | - |
-| Voertuig | Trein: deuren | O | - | - | - | - | - | - | - | - | - | - | L3 |
+| Voertuig | Trein: deuren | O | - | - | - | - | - | - | - | - | - | - | D-pad ← |
 | Voertuig | Trein: waakzaamheidsknop | K | - | - | - | - | - | - | - | - | - | - | LB |
 | Voertuig | Trein: dienst starten | G | - | - | - | - | - | - | - | - | - | - | RB |
 | Voertuig | Trein: door de trein lopen | T | - | - | - | - | - | - | - | - | - | - | D-pad ↓ |
