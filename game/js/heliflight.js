@@ -43,6 +43,7 @@ import { levelShadow } from './shadowlevel.js';
 import { unlockAchievement } from './achievements.js';
 import { helipadInfo } from './skyprops.js';
 import { shapeInputs } from './helictl.js';
+import { AUTO, makeAuto, autoSink, autoTik, AUTO_MELDING, AUTO_STATUS } from './heliauto.js';
 import { nearestClearSpot } from './missionplace.js';
 // De bomen: die staan als vaste prop in de ruimtelijke index van breakables.js
 // (treeprops.js zet elke gestreamde boom daar neer). Ze zijn geen gebouw en geen
@@ -226,7 +227,7 @@ function hurt(v, dmg, byWorld) {
   if (v.health <= 0 && !v.disabled) {
     v.fireWarned = true;
     disableVehicle(v, false, byWorld);
-    if (v.driver === 'player') say('dead', 'Motorstoring! De Wieken Wubbo valt, probeer hem neer te zetten', 4, 'gevaar', 0);
+    if (v.driver === 'player') say('dead', AUTO_MELDING, 4, 'gevaar', 0);
   } else if (v.health < 35 && v.driver === 'player') say('smoke', 'De heli rookt: zet hem neer voor hij het begeeft', 4, 'gevaar', 30);
 }
 
@@ -259,7 +260,11 @@ export function flyHeli(v, dt, w) {
   const boost = k('shift') > 0;
   // S while still flying forward brakes hard first, then it backs up
   const hover = fwd < 0 && vx * Math.cos(v.angle) + vy * Math.sin(v.angle) > 2;
-  if (dead || held) { up = dead ? -1 : 0; yaw *= dead ? 0.3 : 0; fwd = 0; }
+  // motorstoring: autorotatie-licht (heliauto.js): sturen op halve kracht, vaart houden is rustiger dalen, één flare met {SPACE} vlak boven de grond
+  const spatie = k(' ') > 0;
+  if (dead) { if (!v.auto) v.auto = makeAuto(); } else if (v.auto) v.auto = null;
+  if (held) { up = 0; yaw = 0; fwd = 0; }
+  else if (dead) { up = 0; yaw *= AUTO.stuur; fwd *= AUTO.stuur; side *= AUTO.stuur; }
   // keys ramp up and down instead of jumping to full (helictl.js, #166)
   if (!dead && !held) ({ up, yaw, fwd, side } = shapeInputs(v.ctl || (v.ctl = {}), { up, yaw, fwd, side }, dt));
   else v.ctl = null;
@@ -285,7 +290,12 @@ export function flyHeli(v, dt, w) {
   const steering = fwd !== 0 || side !== 0;
   let rate = hover ? HOVER : steering ? (boost ? BOOST_ACC : ACC) : COAST;
   if (v.onGround) { tvx = 0; tvy = 0; rate = 10; }
-  if (dead) { tvx = vx; tvy = vy; }
+  if (dead && !steering) { tvx = vx; tvy = vy; }
+  else if (dead) {
+    rate = ACC * AUTO.stuur;
+    // zonder motor houdt vooruit sturen de vaart vast (het remt niet tot de halve kruissnelheid); S remt wel
+    if (fwd > 0) { const sp = Math.max(Math.hypot(vx, vy), fwdSpeed); tvx = c * sp - s * side * SIDE; tvy = s * sp + c * side * SIDE; }
+  }
   let dx = tvx - vx, dy = tvy - vy;
   const dl = Math.hypot(dx, dy), step = rate * dt;
   if (dl > step) { dx *= step / dl; dy *= step / dl; }
@@ -294,7 +304,7 @@ export function flyHeli(v, dt, w) {
 
   // vertical
   let tvz = up > 0 ? CLIMB * up : up < 0 ? -SINK : 0;
-  if (dead) tvz = -10;
+  if (dead) { autoTik(v.auto, { agl: Math.max(0, v.z - (v.groundZ ?? v.z)), spatie, dt }); tvz = -autoSink(Math.hypot(vx, vy), v.z - (v.groundZ ?? v.z), v.auto); }
   else if (!ready) tvz = Math.min(tvz, 0);
   // landing assist: the sink rate eases off close to whatever is below
   if (tvz < 0 && !dead) tvz = Math.max(tvz, -(1.6 + Math.max(0, v.z - (v.groundZ ?? v.z)) * 0.55));
@@ -626,7 +636,7 @@ function setText(key, el, text) {
 }
 
 function landingStatus(v) {
-  if (v.disabled) return v.onGround && !heliExitBlock(v) ? ['Motorstoring · {E} uitstappen', '#ff5a4a'] : ['Motorstoring: zet hem neer!', '#ff5a4a'];
+  if (v.disabled) return v.onGround && !heliExitBlock(v) ? ['Motorstoring · {E} uitstappen', '#ff5a4a'] : [AUTO_STATUS, '#ff5a4a'];
   if (v.onGround) {
     if (v.rotor < LIFT_SPOOL) return ['Rotor draait op…', '#e8c93a'];
     const why = heliExitBlock(v);
