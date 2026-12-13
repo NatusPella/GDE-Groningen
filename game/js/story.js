@@ -1744,6 +1744,7 @@ export function updateStory(dt, w) {
     const c = rt.milestonePending;
     rt.milestonePending = null;
     showBigMoment({ soort: 'mijlpaal', klein: c.klein, titel: c.titel, regelNl: c.regelNl, rijdend: rijdendVan(w), eigen: true });
+    w.phoneRecapDue = c.id;   // #1363: recapcardrun.js stuurt er één korte telefoonrecap bij (lokaal, per speler)
   }
   // Loopbaan-keuzemomenten: toon de keuzekaart wanneer het kalm is (#1393)
   if (rt.careerChoicePending && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {

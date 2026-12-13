@@ -133,6 +133,23 @@ export function diaryEntries({ steps, done, speakers = { T: 'Tammo', A: 'Tessa' 
     .filter((e) => e.tekst);
 }
 
+// The phone recap at a milestone (#1363): one short text message with what was just done and what is next, built from the
+// same recap as the card (so it never names a character the player has not met and never carries a date). '' = nothing to say.
+// Never during a mission or a film and always skippable: `phoneRecapAllowed` is the gate, the setting Terugkeerscène (off) is the skip.
+export function phoneRecapText(recap, maxWords = 28) {
+  if (!recap) return '';
+  const last = recap.vorige && recap.vorige.length ? recap.vorige[recap.vorige.length - 1] : '';
+  const nu = String(recap.nu || '').trim();
+  if (!nu) return '';
+  const first = nu.split(/(?<=[.!?])\s+/)[0];
+  const text = `${last ? `${last} zit erop. ` : ''}Straks: ${first}`;
+  const words = text.split(/\s+/);
+  return words.length <= maxWords ? text : `${words.slice(0, maxWords).join(' ').replace(/[,;:]$/, '')}...`;
+}
+export function phoneRecapAllowed(s) {
+  return !!s && !s.off && !s.missionActive && !s.cinematicActive && !s.narrativeBusy && !s.respawn && !s.pigeon;
+}
+
 // The radio recap "Eerder in GDE" of a part (PARTS.<part>.recap in storyarc_nieuw.js: [place, text, na]): only the lines whose
 // step `na` is done by this player. The recap plays at the first step of a part, and since the chapter line the parts interleave;
 // without this the recap of romp told the empty display case of M06 some 18 hours early (#1472). A line without `na` always plays.
