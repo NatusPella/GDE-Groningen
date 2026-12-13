@@ -146,5 +146,36 @@ const pose = (cx, cy, tx, ty, shotIndex = 0) => ({ position: { x: cx, y: cy, z: 
   ok(sceneTriggerR({ goal: { r: 300, scene: 'x', to: 'de rondvaartsteiger bij de Diepenring' } }) === SCENE_TRIGGER_WATER_R, 'aan het water meert de boot niet op het punt: iets ruimer');
 }
 
+// --- #1201: de zwarte limo in de intromontage rijdt tegen de zon in en krijgt een vullicht (de stemming gaat bij het verlaten van het shot weer uit)
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../game/js/intromontage.js', import.meta.url), 'utf8');
+  const limo = /const limo = \{[\s\S]*?cams: /.exec(src);
+  ok(!!limo && /r\.w\.lightMood = duskFill/.test(limo[0]) && /exit\(r\) \{ if \(r\.w\.lightMood === duskFill\)/.test(limo[0]), 'de limo zet het vullicht aan bij het begin en uit bij het einde van het shot');
+  ok(/const duskFill = \(L\) => \{[^}]*hemiI \*= 1\.[0-9]+/.test(src), 'het vullicht tilt het hemellicht op (geen zwart silhouet)');
+}
+
+// --- #1515: de kennismaking met Berend (M01.intro): voorbijgangers lopen één route en staan dan stil, Tessa zwaait niet de hele scène, Jelmers stem heeft een bron
+{
+  const { readFileSync } = await import('node:fs');
+  const { buildCatalog } = await import('../game/js/cutpreview.js');
+  const script = JSON.parse(readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
+  const npcSource = readFileSync(new URL('../game/js/missionstory.js', import.meta.url), 'utf8');
+  const e = buildCatalog({ script, npcSource }).find((x) => x.id === 'M01.intro');
+  ok(!!e && !!e.scene, 'M01.intro staat in de catalogus');
+  if (e && e.scene) {
+    const f = auditScene(e, { anchor: { x: 500, y: -300, facing: 1.1, z: 0 } });
+    const soorten = f.map((x) => x.kind);
+    ok(!soorten.includes('heen-en-weer'), 'M01.intro: niemand keert om tijdens het lopen', soorten.join(','));
+    ok(!soorten.includes('gebaar-herhaald'), 'M01.intro: een zwaai of wijsgebaar speelt één keer');
+    ok(!soorten.includes('zichtlijn-geblokkeerd') && !soorten.includes('camera-in-rekwisiet'), 'M01.intro: geen voertuig of rekwisiet voor het gezicht');
+    // elke wandelaar loopt één route (hoogstens één loop-segment) en staat daarna stil
+    const A = { x: 500, y: -300, facing: 1.1, z: 0 };
+    const stil = ['toerist', 'fietser'].map((id) => { const a = e.scene.sample(e.duration - 1, A).actors[id]; const b = e.scene.sample(e.duration - 3, A).actors[id]; return !a || !b || Math.hypot(a.x - b.x, a.y - b.y) < 0.05; });
+    ok(stil.every(Boolean), 'de voorbijgangers staan aan het eind stil (geen eindeloos heen en weer)');
+    ok(e.lines.some((l) => /jelmer/i.test(l.speaker)), 'Jelmer praat in M01.intro (zijn stem krijgt een telefoonkaart: callSource)');
+  }
+}
+
 console.log(fails ? `scene_regie_test: ${fails} van ${n} faalden` : `scene_regie_test: ${n} checks ok`);
 process.exit(fails ? 1 : 0);
