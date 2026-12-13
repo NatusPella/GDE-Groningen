@@ -1,3 +1,4 @@
+import { holdStartLock } from './startlock.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -238,7 +239,7 @@ function tickBaan(dt, w) {
   }
   if (d.af > 0) { // gezamenlijk aftellen: alle boten liggen stil (startLockUntil houdt ook de gasten stil)
     d.af -= dt;
-    w.startLockUntil = d.af > 0 ? w.time + 0.25 : 0;
+    holdStartLock(w, d.deeln.map((p) => p.boot), d.af > 0 ? w.time + 0.25 : 0);
     for (const p of d.deeln) if (p.boot) p.boot.speed = 0;
     const sec = Math.max(0, Math.ceil(d.af - 0.5));
     if (d.said !== sec) { d.said = sec; w.addMessage(sec > 0 ? String(sec) : 'START!', 0.5, { key: 'regatta-count', exact: true }); }

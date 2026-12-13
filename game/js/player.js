@@ -1,3 +1,4 @@
+import { startLocked } from './startlock.js';
 import { swimDepth } from './swimcam.js';
 import { makeDive, stepDive, maxDiveDepth, DIVE } from './dive.js'; // vrij duiken (#1578)
 import { lookTurn, turnAngle } from './cammotion.js';
@@ -1178,7 +1179,7 @@ export class Player {
     const [ax, ay] = input.axis();
     // race countdown (world.startLockUntil) or a snackwagen shift (v.shiftParked):
     // engine idles, handbrake on, no creeping over the line
-    const held = !!v.shiftParked || (!!world && world.startLockUntil > world.time) || instapVast(v); // ook: een instapper is nog niet klaar (#1533)
+    const held = !!v.shiftParked || startLocked(world, v) || instapVast(v); // ook: een instapper is nog niet klaar (#1533)
     // a key gives 1 or -1 as before; an analog trigger feathers the gas and the brake (pedalfeel.js)
     const throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
     const brake = held || input.isDown(' ');

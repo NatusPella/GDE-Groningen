@@ -11,6 +11,7 @@
 // de tijd (wedHostBaan) en de laag rekent de stand, de finish en de beloning uit.
 // Wie wegvalt of stopt zet zijn auto stil en de rest rijdt door; zonder gasten
 // blijft het de solo-race.
+import { holdStartLock } from './startlock.js';
 import { Vehicle } from './vehicle.js';
 import { toonStartkaart } from './startkaart.js';
 import { RING_ROUTE, RING_CHECKPOINTS } from './ringroute.js';
@@ -173,7 +174,7 @@ function tickBaan(dt, w) {
   if (r.af > 0) { // gezamenlijk aftellen: alle wagens staan stil (startLockUntil houdt ook de gasten stil)
     r.af -= dt;
     for (const d of r.deeln) if (d.auto) d.auto.speed = 0;
-    w.startLockUntil = r.af > 0 ? w.time + 0.25 : 0;
+    holdStartLock(w, r.deeln.map((d) => d.auto), r.af > 0 ? w.time + 0.25 : 0);
     const sec = Math.max(0, Math.ceil(r.af - 0.5));
     if (r.said !== sec) {
       r.said = sec;
