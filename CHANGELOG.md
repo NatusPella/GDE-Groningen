@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Elke streek een eigen avondlucht (#1291): bij zonsondergang is de gloed aan de Waddenkust koel zilverviolet, boven het Lauwersmeer zachtgoud en in de Veenkoloniën diep amber, en de tinten van lucht en mist zijn sterker (tot 15 procent). De stad blijft zoals hij was. Samen spelen: alleen beeld, lokaal per speler.
 - Marktdag (#1483): op dinsdag, vrijdag en zaterdag staan er van half negen tot vijf uur overdag meer groepjes praters op de pleinen, vooral op de Grote Markt. Het zijn geen extra mensen: ze komen uit het gewone aantal wandelaars. Samen spelen: van de wereld; de dag volgt uit de kalenderdag en is voor iedereen gelijk.
 - Minder kale wijken (#1353): voortuinen krijgen een brievenbus op een paal, ruime huizen soms een carport, bedrijfsterreinen pallets met lading binnen het hek en flats met gras ervoor een speeltoestel met glijbaan. Alles staat vast per plek en geen extra mensen. Samen spelen: van de wereld; de plekken volgen uit de kaart en zijn voor iedereen gelijk.
 - Straatgebeurtenissen (#1316): er zijn nu 15 soorten in plaats van 7. Erbij zijn: iemand die te laat is voor een afspraak, een groepje dat een foto maakt, sleutels of een portemonnee kwijt, buren die een praatje maken, een rommelmarktje met twee kraampjes, een muziekduo, een bezorger die het adres zoekt en een rij voor de bakker. Gemiddeld nog steeds drie tot vijf per speeluur. Samen spelen: van de wereld; de gast ziet de figuren en de kraampjes zoals bij de andere scènes.

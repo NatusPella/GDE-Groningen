@@ -435,7 +435,8 @@ export function applyWeatherToScene3D(scene, renderer, world, dt, px, py, cam = 
     }
     const glow = sunGlow(world.dayNight ? streekZonHoogte(region, world.dayNight.hour) : 30, cloud);
     if (glow.strength > 0.01) {
-      _glow.setRGB(glow.color[0], glow.color[1], glow.color[2]);
+      const gt = _mood.glowTint || [1, 1, 1];   // #1291: de gloed heeft per streek een eigen kleur
+      _glow.setRGB(Math.min(1, glow.color[0] * gt[0]), Math.min(1, glow.color[1] * gt[1]), Math.min(1, glow.color[2] * gt[2]));
       u.uHorizon.value.lerp(_glow, Math.min(0.5, glow.strength * 0.35 * _mood.glow));
     }
     u.uSunStrength.value = base.sunStrength * (1 - cloud);
