@@ -5,6 +5,7 @@
 import * as V from './voetbalcarrierelive.js';
 import * as C from './voetbalcarriere.js';
 import * as B from './voetbalclub_bezit.js';
+import * as CS from './voetbalclubsamen.js';
 import * as S from './voetbalseason.js';
 import * as Sp from './voetbalsponsors.js';
 import { euro } from './geldtekst.js';
@@ -97,9 +98,13 @@ function aandeelHtml(c, money, getClub) {
     const wat = staat ? '<span class="vb-ja">✓ Gebouwd</span>' : askOr('tribune', t.id, `Bouw voor ${euro(B.tribunePrice(t.id))}`, `${esc(t.naam)} bouwen voor ${euro(B.tribunePrice(t.id))}?`, '', !r.ok);
     return `<div class="vb-sponsor${staat ? ' vb-sponsor--aan' : ''}"><span><b>${esc(t.naam)}</b><small>${t.capaciteit} zitplaatsen${!staat && !r.ok ? ' · ' + esc(r.reason) : ''}</small></span><span class="vb-sponsor__bedrag">${euro(B.tribunePrice(t.id))}</span>${wat}</div>`;
   }).join('');
+  // de vriendencompetitie (#1374 V8): de uitslagen van vriendschappelijke wedstrijden met de clubs van medespelers, nooit voor je eigen competitie
+  const tabel = CS.friendlyTable(c.friendlies);
+  const naam = (id) => { const k = getClub(id); return (k && (k.naam || k.name)) || id; };
+  const vrienden = tabel.length ? `${tussen('Vriendencompetitie')}<ol class="vb-tip">${tabel.map((r) => `<li>${esc(naam(r.club))}: ${r.p} punten uit ${r.g}, doelsaldo ${r.v - r.tg >= 0 ? '+' : ''}${r.v - r.tg}</li>`).join('')}</ol>` : '';
   const stadion = mine ? `${tussen('Stadion', `<small>plaats voor ${B.capacityOf(tribs)} toeschouwers</small>`)}${tribRows}<p class="vb-tip">Een tribune is een verbouwing van het stadionpand: hij vult de kassa per competitieronde, naar je aandeel. Dat kan vanaf 51% van de club. In Samen spelen heeft een stadion één eigenaar; wie het eerst claimt, bouwt.</p>` : '';
   return `<article>${tussen('Aandeel en dividend')}${tiles}<p class="vb-tip">Een aandeel keert na elke competitieronde een deel van de winst uit, meer als je club hoger staat. Je koopt nooit je spaargeld leeg: een kwart van je geld blijft over. Verkopen levert 75% op.</p>` +
-    `${rows || '<p class="vb-tip">Nog geen aandelen.</p>'}<div class="vb-acties" style="margin-top:var(--ds-s-3)">${buy || '<span class="vb-tip">Je bezit de hele club.</span>'}</div>${stadion}</article>`;
+    `${rows || '<p class="vb-tip">Nog geen aandelen.</p>'}<div class="vb-acties" style="margin-top:var(--ds-s-3)">${buy || '<span class="vb-tip">Je bezit de hele club.</span>'}</div>${stadion}${vrienden}</article>`;
 }
 
 // De sponsors van dit seizoen: elk aanbod met bedrag en doel; aangenomen rijen staan gemarkeerd.

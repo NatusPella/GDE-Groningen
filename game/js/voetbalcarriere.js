@@ -11,6 +11,7 @@ import * as O from './voetbalontwikkeling.js';
 import * as T from './voetbaltransfers.js';
 import * as Sp from './voetbalsponsors.js';
 import * as B from './voetbalclub_bezit.js';
+import * as SC from './voetbalscout.js';
 import { makeRng } from './minigamekit.js';
 import { emblemIndex } from './voetbalwapen.js';
 
@@ -545,6 +546,12 @@ function normSponsors(sp) {
   const deals = sp.slots.slice(0, Sp.MAX_SPONSOR_DEALS).filter((x) => x && Sp.SORTS[x.sort] && Sp.GOALS[x.goal] && Number.isFinite(x.amount)).map((x) => ({ id: String(x.id).slice(0, 20), sort: x.sort, naam: String(x.naam || '').slice(0, 40), goal: x.goal, amount: Math.max(0, Math.min(2000, Math.round(x.amount))), accepted: !!x.accepted, paid: !!x.paid, osm: Number.isFinite(x.osm) ? x.osm : null }));
   return { nr: Math.max(1, sp.nr | 0), slots: deals };
 }
+// De uitslagen van vriendschappelijke wedstrijden tegen de club van een vriend (voetbalclubsamen.js): hooguit 30, alleen gehele getallen.
+export function normFriendlies(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((m) => m && typeof m.home === 'string' && typeof m.away === 'string' && Number.isInteger(m.gf) && Number.isInteger(m.ga)).slice(-30)
+    .map((m) => ({ home: m.home.slice(0, 40), away: m.away.slice(0, 40), gf: Math.max(0, Math.min(20, m.gf)), ga: Math.max(0, Math.min(20, m.ga)), vs: String(m.vs || '').slice(0, 30) }));
+}
 function normMarket(m) {
   const e = T.emptyMarket();
   if (!m || typeof m !== 'object') return e;
@@ -583,7 +590,7 @@ export function normalize(raw) {
       stats, seasonStats: { goals: num(d.seasonStats && d.seasonStats.goals), assists: num(d.seasonStats && d.seasonStats.assists), played: num(d.seasonStats && d.seasonStats.played) },
       log: [], flags: d.flags && typeof d.flags === 'object' ? Object.fromEntries(Object.entries(d.flags).slice(0, 40).map(([k, v]) => [String(k).slice(0, 24), v === true ? true : v === false ? false : typeof v === 'number' ? v : 0])) : {},
       last: d.last && typeof d.last === 'object' ? { kind: String(d.last.kind || ''), text: String(d.last.text || '').slice(0, 80), outcome: String(d.last.outcome || '') } : null,
-      sponsors: normSponsors(d.sponsors), market: normMarket(d.market), tactic: { formation: TACTICS.formations.includes(d.tactic && d.tactic.formation) ? d.tactic.formation : '4-4-2', style: TACTICS.styles.includes(d.tactic && d.tactic.style) ? d.tactic.style : 'evenwichtig' }, pins: normPins(d.pins), offer: d.offer && typeof d.offer.club === 'string' ? { club: d.offer.club, seasons: Math.max(1, Math.min(3, d.offer.seasons | 0)), salaryBonus: Math.max(0, d.offer.salaryBonus | 0) } : null, bezit: normClubBezit(d.bezit),
+      sponsors: normSponsors(d.sponsors), market: normMarket(d.market), scouted: SC.normScouted(d.scouted), friendlies: normFriendlies(d.friendlies), tactic: { formation: TACTICS.formations.includes(d.tactic && d.tactic.formation) ? d.tactic.formation : '4-4-2', style: TACTICS.styles.includes(d.tactic && d.tactic.style) ? d.tactic.style : 'evenwichtig' }, pins: normPins(d.pins), offer: d.offer && typeof d.offer.club === 'string' ? { club: d.offer.club, seasons: Math.max(1, Math.min(3, d.offer.seasons | 0)), salaryBonus: Math.max(0, d.offer.salaryBonus | 0) } : null, bezit: normClubBezit(d.bezit),
       settings: { injuries: !(d.settings && d.settings.injuries === false) }, result: d.result && typeof d.result === 'object' ? d.result : null, lastResults: Array.isArray(d.lastResults) ? d.lastResults.slice(-6) : [],
     };
     return out;

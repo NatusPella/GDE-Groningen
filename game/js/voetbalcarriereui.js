@@ -16,6 +16,8 @@ import { ROUNDS } from './voetbalseason.js';
 import * as T from './voetbaltransfers.js';
 import { formationList } from './voetbalrules.js';
 import * as V from './voetbalcarrierelive.js';
+import * as SC from './voetbalscout.js';
+import * as SD from './voetbalsportdag.js';
 import * as B from './voetbalclub_bezit.js';
 import * as KIT from './footballkit.js';
 import { dsButtonKey } from './dsbutton.js';
@@ -34,7 +36,7 @@ const bar = (label, deel, rij = false) => `<span class="ds-z-balk${rij ? ' ds-z-
 // Geld weggeven of een speler laten gaan vraagt een tweede druk (zoals het tabblad Club): de eerste druk zet `ui.vraag`, de knop zegt dan "Zeker?".
 // `sel` is de gekozen speler in Selectie, `slot` de gekozen plek op het veld, `filter` de positie in de tabel, `liga` de klasse in de stand, `deel` het segment Selectie of Transfers.
 export const ui = { vraag: null, sel: null, slot: null, filter: 'alle', liga: null, deel: 'selectie' };
-export const BEVESTIG = ['share:buy:', 'share:sell:', 'sell:'];
+export const BEVESTIG = ['share:buy:', 'share:sell:', 'sell:', 'seizoen'];
 export const vraagtBevestiging = (a) => BEVESTIG.some((p) => String(a).startsWith(p));
 const knop = (act, tekst, { primair = false, ghost = false, uit = '' } = {}) => `<button type="button" class="ds-z-knop ds-m-knop${primair ? '' : ghost ? ' ds-z-knop--ghost' : ' ds-z-knop--secundair'}" data-vb="${act}"${uit ? ` aria-disabled="true" title="${esc(uit)}"` : ''}>${esc(ui.vraag === act && !uit ? `Zeker? ${tekst}` : tekst)}</button>`;
 const link = (act, tekst, uit = '') => `<button type="button" class="ds-z-link" data-vb="${act}"${uit ? ` aria-disabled="true" title="${esc(uit)}"` : ''}>${esc(tekst)}</button>`;
@@ -93,7 +95,7 @@ function viewOverzicht(c, env) {
     const simUit = samen.bezig ? 'De wedstrijd loopt nu' : m && (m.status === 'open' || m.status === 'missed') ? '' : reden || 'Nog niet aan de beurt';
     const hoofd = dsButtonKey({ label: 'Speel de wedstrijd', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="play"${playUit ? ` aria-disabled="true" title="${esc(playUit)}"` : ''}` });
     const links = `<div class="vb-keuze vb-keuze--groot">${hoofd}<ul class="vb-uitleg"><li><b>Je speelt zelf mee.</b> Wat je doet telt als training van vandaag.</li><li>${esc(speelTekst)}</li></ul></div>`;
-    const rechts = `<div class="vb-keuze">${knop('sim', 'Laat uitrekenen', { uit: simUit })}<ul class="vb-uitleg"><li>De club speelt zonder jou.</li><li class="kost">${pay.uitrekenen ? `Levert ${euro(pay.uitrekenen)} vergoeding, geen bonus.` : 'Levert niets op.'}</li></ul><span>${link('tab:training', 'Eerst trainen')}</span></div>`;
+    const rechts = `<div class="vb-keuze">${knop('sim', 'Laat uitrekenen', { uit: simUit })}<ul class="vb-uitleg"><li>De club speelt zonder jou.</li><li class="kost">${pay.uitrekenen ? `Levert ${euro(pay.uitrekenen)} vergoeding, geen bonus.` : 'Levert niets op.'}</li></ul><span>${link('tab:training', 'Eerst trainen')}</span><span>${knop('seizoen', 'Rest van het seizoen uitrekenen', { ghost: true, uit: simUit })}</span></div>`;
     const gastRegel = samen.gast || samen.bezig ? keyTextHtml(`<div class="vb-notitie"><b>${esc(samen.host || 'Wie het spel opende')}</b>${samen.bezig ? ' speelt nu een wedstrijd. Doe mee met {J}, sla over met {N}.' : ' start de wedstrijden in deze wereld. Jij krijgt Meedoen ({J} of {N}).'}</div>`) : '';
     card = `${gastRegel}<article class="ds-z-kaart ds-z-kaart--recht vb-hero ds-m-binnen on"><div class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Volgende wedstrijd</h3><span>${esc(matchTitle(m))}${m.travelDays > 1 ? ' · verre rit: twee speldagen' : ''}</span></div>` +
       `<div class="vb-hero__teams">${m.isHome ? mijn : tegen}<div class="vb-hero__mid"><span class="vb-tegen">Tegen</span><b>${esc(wanneer)}</b>${plaats ? `<small>${esc(plaats)}</small>` : ''}</div>${m.isHome ? tegen : mijn}</div>` +
@@ -205,6 +207,7 @@ function viewTraining(c) {
   const hoofd = dsButtonKey({ label: `Train: ${dr ? dr.naam : O.FOCUS_NAMES[c.focus]}`, toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="train"${reden ? ` aria-disabled="true" title="${esc(reden)}"` : ''}` });
   return `<p class="vb-feiten-regel"><span class="vb-feit"><small>Per speldag</small><b>1 training</b></span><span class="vb-feit"><small>Kost</small><b>15% energie</b></span><span class="vb-feit"><small>Energie nu</small><b>${O.energy(c.fatigue)}%</b></span></p>${tussen('Kies je focus')}<div class="vb-foci on">${focusCards}</div>${oef}<p class="vb-acties">${hoofd} ${knop('train:snel', 'Snel trainen (zonder oefening)', { ghost: true, uit: reden })}</p>` +
     `<p class="vb-tip">Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat. Een goede oefening geeft meer groei dan snel trainen.</p>` +
+    `${tussen('Sportdag')}<p class="vb-acties">${knop('sportdag', 'Doe mee aan de sportdag', { ghost: true, uit: SD.canPlay(c, c.day - c.seasonStart).reason || '' })}</p>` +
     `${tussen('Blessures')}<p class="vb-acties">${knop('blessures', c.settings && c.settings.injuries === false ? 'Blessures zijn uit: zet aan' : 'Blessures zijn aan: zet uit', { ghost: true })}</p><p class="vb-tip">Hoogstens drie speldagen rust, nooit blijvend.</p>`;
 }
 
@@ -245,7 +248,7 @@ function viewTransfers(c, env) {
   const cash = C.clubCash(c, env.getClub), venster = T.inBreak(c), samen = env.samen || {};
   const gastUit = samen.gast ? 'Alleen in je eigen wereld' : '';
   const dicht = (...r) => r.find(Boolean) || '';
-  const marketRows = (c.market.pool || []).slice().sort((a, b) => playerRating(b) - playerRating(a) || (a.id < b.id ? -1 : 1)).map((q, i) => `<li class="ds-z-rij ds-m-rij" ${rij(i)}><span class="ds-z-rij__naam">${esc(q.name)}</span><span class="ds-z-rij__sub">${esc(ROLE_NAMES[q.role])} · rating ${playerRating(q)}</span><span class="ds-z-rij__waarde">${euro(T.priceOf(q))} ${knop(`buy:${q.id}`, 'Koop', { uit: dicht(gastUit, venster ? (T.priceOf(q) > cash ? 'De clubkas is te klein' : '') : 'Alleen in de pauze tussen de seizoenen') })}</span></li>`).join('');
+  const marketRows = (c.market.pool || []).slice().sort((a, b) => playerRating(b) - playerRating(a) || (a.id < b.id ? -1 : 1)).map((q, i) => `<li class="ds-z-rij ds-m-rij" ${rij(i)}><span class="ds-z-rij__naam">${esc(q.name)}</span><span class="ds-z-rij__sub">${esc(ROLE_NAMES[q.role])} · rating ${playerRating(q)} · ${esc(SC.marketHint(c, q))}</span><span class="ds-z-rij__waarde">${euro(T.priceOf(q))} ${SC.isScouted(c, q.id) ? '' : knop(`scout:${q.id}`, SC.freeTip(c) && SC.freeTip(c).id === q.id ? 'Scout (tip, gratis)' : `Scout (${euro(SC.SCOUT_COST)})`, { ghost: true, uit: dicht(gastUit) })} ${knop(`buy:${q.id}`, 'Koop', { uit: dicht(gastUit, venster ? (T.priceOf(q) > cash ? 'De clubkas is te klein' : '') : 'Alleen in de pauze tussen de seizoenen') })}</span></li>`).join('');
   const eigen = C.squadOf(c, c.club, env.getClub).filter((q) => !q.protagonist).map((q, i) => `<li class="ds-z-rij ds-m-rij" ${rij(i)}><span class="ds-z-rij__naam">${esc(q.name)}</span><span class="ds-z-rij__sub">${esc(ROLE_NAMES[q.role])} · rating ${playerRating(q)}${q.contract != null ? ` · contract nog ${q.contract} seizoen${q.contract === 1 ? '' : 'en'}` : ''}</span><span class="ds-z-rij__waarde">${euro(T.sellPrice(q))} ${q.contract != null && q.contract < T.CONTRACT_MAX ? knop(`renew:${q.id}`, `Verleng (${euro(T.salaryOf(q))})`, { ghost: true, uit: dicht(gastUit, venster ? '' : 'Alleen in de pauze tussen de seizoenen') }) : ''} ${knop(`sell:${q.id}`, 'Verkoop', { uit: dicht(gastUit, venster ? '' : 'Alleen in de pauze tussen de seizoenen') })}</span></li>`).join('');
   const tip = C.managerAdvice(c, env.getClub);
   const tammo = tip ? `<article class="ds-z-kaart ds-z-kaart--bord ds-m-binnen on"><h3 class="ds-z-kaart__titel">Tammo, je zaakwaarnemer</h3><p class="ds-z-kaart__tekst">${esc(`Jullie zijn zwak op de plek van ${ROLE_NAMES[tip.role].toLowerCase()}. ${tip.player.name} (rating ${playerRating(tip.player)}) is transfervrij voor ${euro(tip.price)} en maakt je team ${tip.better} punten sterker daar.`)}</p></article>` : '';
@@ -357,6 +360,9 @@ function act(a) {
   else if (a.startsWith('liga:')) ui.liga = a.slice(5);
   else if (a.startsWith('deel:')) ui.deel = a.slice(5) === 'transfers' ? 'transfers' : 'selectie';
   else if (a === 'train') { if (trainer && trainer(wereld, c.focus)) { if (sluit) sluit(); return; } melding(a, V.trainNow(wereld, c.focus, 0.8)); }
+  else if (a.startsWith('scout:')) melding(a, V.scoutPlayer(wereld, a.slice(6)));
+  else if (a === 'sportdag') { const r = V.playSportdag(wereld); melding(a, r); }
+  else if (a === 'seizoen') { const r = V.simulateSeason(wereld); melding(a, r); if (r.ok && wereld && wereld.addMessage) wereld.addMessage(`${r.rounds} wedstrijden uitgerekend${r.newSeason ? ': het seizoen is rond' : ''}`, 4); }
   else if (a === 'blessures') { V.applyInjuries(!(c.settings && c.settings.injuries === false)); ui.slot = null; }
   else if (a === 'train:snel') melding(a, V.trainNow(wereld, c.focus, 0.8));
   else if (a === 'sim') melding(a, V.finishMatch(wereld, null));

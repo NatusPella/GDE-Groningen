@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voetbalcarrière, Kalender: een knop om de rest van het seizoen in een keer uit te laten rekenen (#1374), met de seizoenseindronde erbij. Samen spelen: alleen jouw eigen profiel; de klok springt niet.
+- Voetbalcarrière, Transfers: een speler van de markt laten scouten door mevrouw De Vries-Jansen toont zijn talenten en plafond; de tip van het seizoen is gratis, de rest kost 150 euro uit je eigen zak (#1374). Samen spelen: per speler.
+- Voetbalcarrière, Training: een sportdag per seizoen met vier onderdelen, een medaille en een bescheiden beloning (#1374). Samen spelen: per speler.
+- Voetbalcarrière met vrienden: voorstellen voor een speler, een gift aan de clubkas of een vriendschappelijke wedstrijd gaan alleen door als de ander ja zegt; de uitslagen vormen de vriendencompetitie in het Club-scherm (#1374). Samen spelen: een voorstel vervalt na twee minuten of als iemand wegvalt; de koppeling aan het net is nog niet in een echte sessie geprobeerd.
 - Voetbalcarrière, uitwedstrijd (#1117): een uitwedstrijd ver van je eigen park zet je niet meer meteen op het veld; je reist erheen met dezelfde rit als Reis erheen op de kaart (bus, trein, taxi of boot, de aanbevolen of goedkoopste die je kunt betalen) en trapt af bij aankomst. Zonder geschikte rit speel je meteen, zoals voorheen. Samen spelen: alleen jij reist, de klok springt niet en de anderen blijven waar ze zijn.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
 - De cast heeft kleding die bij zijn personageblad past (#1366): wie een pet, overall, schort, uniform, pak of vest draagt volgens het blad, draagt dat nu ook in de scènes (73 van de 94 figuren, met bril, baard en leeftijd waar het blad dat noemt). Samen spelen: de kleding hangt aan het personage; een gast ziet dezelfde kleding als de gastheer.

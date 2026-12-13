@@ -86,6 +86,9 @@ t('het stadion (#1113): zonder meerderheid staat de reden erbij, met 51% een bou
   const gebouwd = C.buildClubTribune(groot, groot.club, 'klein', 1e8).career;
   h = U.clubHtml({ career: gebouwd, money: 1e8, getClub });
   assert.match(h, /Gebouwd/); assert.match(h, /plaats voor 1200 toeschouwers/);
+  assert.ok(!/Vriendencompetitie/.test(h), 'zonder vriendschappelijke wedstrijden geen tabel');
+  const vr = { ...gebouwd, friendlies: [{ home: gebouwd.club, away: 'ander', gf: 2, ga: 1, vs: 'p2' }] };
+  const vh = U.clubHtml({ career: vr, money: 1e8, getClub }); assert.ok(vh.includes("Vriendencompetitie") && vh.includes("3 punten uit 1, doelsaldo +1"));
 });
 
 t('de menuregels: het tabblad staat in het pausemenu en de bezit-koppeling kent els.club', () => {
