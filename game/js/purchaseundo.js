@@ -4,6 +4,7 @@
 // de winkel open is, en alleen waar niets anders aan hangt (geen eten dat al op is, geen spuitbeurt die de politie afschudde).
 // Samen spelen: kopen en terugdraaien doet elke speler in zijn eigen spel met zijn eigen geld; er gaat geen bericht over de lijn.
 // Puur: geen DOM, geen wereld. Test: scripts/purchaseundo_test.mjs.
+import { devWarn } from './devwarn.js';
 import { euro } from './geldtekst.js';
 
 export const UNDO_MS = 20000;
@@ -16,7 +17,7 @@ export const UNDO_MS_LANG = 60000;
 export function uitgesteld(fn) {
   let stand = 'wacht';
   return {
-    settle() { if (stand !== 'wacht') return false; stand = 'klaar'; try { fn(); } catch (e) { /* een boeking mag het winkelscherm niet breken */ } return true; },
+    settle() { if (stand !== 'wacht') return false; stand = 'klaar'; try { fn(); } catch (e) { /* een boeking mag het winkelscherm niet breken */ devWarn('purchaseundo', e); } return true; },
     cancel() { if (stand !== 'wacht') return false; stand = 'terug'; return true; },
     get stand() { return stand; },
   };
@@ -58,7 +59,7 @@ export function weaponUndo(world, key, prevAmmo, prevWeapon, kocht) {
 }
 
 // Het terugdraaien is voorbij (verlopen, winkel dicht of een volgende aankoop): wat er nog uitgesteld stond, wordt nu geboekt.
-export function settleUndo(u) { if (u && typeof u.settle === 'function') { try { u.settle(); } catch (e) { /* zie uitgesteld() */ } } }
+export function settleUndo(u) { if (u && typeof u.settle === 'function') { try { u.settle(); } catch (e) { /* zie uitgesteld() */ devWarn('purchaseundo', e); } } }
 
 // Voert het terugdraaien uit. undo() geeft false terug als het niet meer kan (het voertuig is weg); dan blijft het geld waar het is.
 // refund(bedrag) zet het geld en de tellers terug (shops.js refundPurchase).

@@ -2351,6 +2351,14 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "padcombo",
+   "reden": "Besluit 14 (13-12): controllercombinaties (LT + A herhaalt je laatste actie, LT + Y wisselt van voertuig); pure invoerregels op het eigen apparaat, geen spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "voertuigwissel",
+   "reden": "Besluit 14 (13-12): LT + Y stapt uit en in je dichtstbijzijnde eigen voertuig met de gewone in- en uitstaphaken van de speler; elke speler wisselt in zijn eigen voertuig, geen hostrecht, geen eigen bericht."
+  },
+  {
    "glob": "gevaarlijst",
    "reden": "Golf 5 H5: pure lijst van wie op deze wereld een gevaar vormt (elke speler te voet of in een voertuig, met wapen, richten en schoten), voor iedereen gelijk; de wereld van wie het spel opende rekent de straatreactie, geen eigen staat, opslag of netwerk, geen hostrecht."
   },

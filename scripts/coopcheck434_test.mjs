@@ -73,7 +73,7 @@ punt('een gast stapt zelf in een vrij voertuig en weer uit', () => {
   assert.equal(R.weigerReden({ isHeli: true }, 1), null, 'een gast mag de heli besturen (#525)');
   assert.equal(R.weigerReden({ driver: 'player' }, 1), 'bezet');
   assert.equal(R.weigerReden({ road: true }, 1), 'verkeer');
-  assert.equal(R.weigerReden({ isPolice: true }, 1), 'niet');
+  assert.equal(R.weigerReden({ isPolice: true }, 1), null, 'besluit 11 (13-12): ook een politieauto mag elke speler sturen');
   assert.equal(R.weigerReden({ isBoat: true, model: { len: 5 } }, 1), null, 'een vrije boot mag');
   assert.equal(R.weigerReden(null, 1), 'geen');
   assert.equal(GAST.kanUitstappen({ speed: 1.9 }), true, 'uitstappen bij bijna stilstand');
