@@ -14,10 +14,7 @@
   "activiteit/wandeling": "deels (host-only)",
   "activiteit/waterski": "nee",
   "minigame/duif": "deels",
-  "minigame/pg_fierljep": "nee",
   "minigame/pg_foodtruck": "deels",
-  "minigame/pg_koe": "nee",
-  "minigame/pg_skutsje": "nee",
   "missie/boat": "nee",
   "missie/stunt": "deels",
   "regel/bijbanen": "deels",
@@ -403,6 +400,11 @@
    "zin": 0,
    "host": 0
   },
+  "pg_skutsje.js": {
+   "rol": 3,
+   "zin": 0,
+   "host": 0
+  },
   "phone.js": {
    "rol": 2,
    "zin": 0,
@@ -417,6 +419,11 @@
    "rol": 1,
    "zin": 0,
    "host": 0
+  },
+  "postgame.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 1
   },
   "radio.js": {
    "rol": 1,

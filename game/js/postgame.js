@@ -25,7 +25,7 @@ import { BRUGGEN } from './pg_bruggenrace.js';
 import { FIERLJEP } from './pg_fierljep.js';
 import { SKUTSJE } from './pg_skutsje.js';
 import { FJORD, fjordSave, applyFjordSave, fjordUpgradeOffers, fjordPassief } from './pg_foodtruck.js';
-import { KOE } from './pg_koe.js';
+import { KOE, koeNear } from './pg_koe.js';
 import { setPostgameHost } from './pghost.js';
 import { FJORD_DAY_HOUR, fjordPayDue, revanchePrize } from './economy.js';
 import { getOwnedEntries, spawnOwnedEntry } from './shops.js';
@@ -41,6 +41,10 @@ import { hoofdspeler } from './players.js';
 import { FAREWELL } from './beppe_texts.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { noteMoney } from './finance.js';
+import { isDuel, duelBezigId, hubOpenVoorSpeler, zetLokaalDuel, wisLokaalDuel } from './coopduel.js'; // Samen spelen: de duels van Jelle doet elke speler zelf (golf2 p22b, #1583, #1585)
+import { devWarn } from './devwarn.js';
+import { duelPoseEvent, POSE_EVERY_S } from './coopduelvoertuig.js'; // zijn eigen skûtsje of brommer voor de anderen (golf2 p22b)
+import { updateBridgeHits } from './bridgehitworld.js';
 
 // The post-game: once the story's ending card has played (story.js, read
 // only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels
@@ -78,6 +82,10 @@ let state = freshState();
 let ui = null;
 let sub = null;
 let beam = null;
+let spotsGast = false; // de plekken zijn voor een gast gezet (drie duels) of voor de host (alle vijf)
+let koeTick = 0;      // een gast zoekt de plekken van de koe-uitdaging zelf (ommelandfun.js draait niet bij een gast)
+let hostMeld = null;   // het duel dat de host aan de gasten meldde (alleen bij een wisseling)
+const isGast = (w) => !!w && w.coopRole === 'client';
 
 function freshState() {
   // betaald: per uitdaging de hoogste medailletrede waarvoor deze save al prijzengeld kreeg (#1469)
@@ -89,11 +97,12 @@ export function isPostgameOpen() {
 }
 
 function checkOpen() {
-  if (forced) return true;
+  let finale = false;
   try {
     // open from the finale card on, also while Deel 4 (the part after it) is being played
-    return getStorySave().cards.includes(FINALE_PART);
-  } catch (e) { return false; }
+    finale = getStorySave().cards.includes(FINALE_PART);
+  } catch (e) { finale = false; }
+  return hubOpenVoorSpeler({ forced, finale }); // per speler: het slotbeeld van het eigen verhaal (een gast ook, zonder hostrecht)
 }
 
 // --- markers ------------------------------------------------------------------
@@ -180,8 +189,11 @@ function buildJelle(map, x, y) {
 
 function placeSpots() {
   const scene = getScene();
+  const gast = isGast(world);
+  spotsGast = gast;
   spots = [];
   for (const def of CHALLENGES) {
+    if (gast && !isDuel(def.id)) continue; // een gast speelt de duels van Jelle zelf; de bruggenrace is een wedstrijd en de Fjord is van zijn eigen opslag
     let list = [];
     try { list = def.spots(world) || []; } catch (e) { console.error('postgame spots', def.id, e); }
     for (const q of list) {
@@ -214,6 +226,7 @@ export function getPostgameSpotsForRender() {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
+  if (isGast(w)) return w.coopInVoertuig ? 'Stap eerst uit' : gateWhy(w, 'uitdaging', { owner: 1, eigenBezig: w.activityGame ? ['activiteit'] : [] }); // een gast: de groepsmissie en zijn eigen bezigheid houden hem tegen
   return gateWhy(w, 'uitdaging'); // playergate.js
 }
 
@@ -296,6 +309,7 @@ function startWedstrijd(id, sc) {
 function startChallenge(s, sc = null) {
   const def = s.def;
   const r = { def, spot: s, world, t: 0, data: {}, ui: ensureUi(), lastSay: -99, done: false };
+  if (isGast(world)) { const p = hoofdspeler(world); r.gastStart = { x: p.x, y: p.y, angle: p.angle }; zetLokaalDuel(world); } // een gast: zijn lichaam blijft op zijn eigen scherm en komt hier terug (stopRun)
   let ok;
   try { ok = def.start(r, sc); } catch (e) { console.error('postgame start', def.id, e); ok = 'Er ging iets mis bij het klaarzetten'; }
   if (ok !== true) {
@@ -423,12 +437,35 @@ function stopRun() {
   run = null;
   if (!r) return;
   try { r.def.stop(r); } catch (e) { console.error('postgame stop', e); }
+  if (r.gastStart) gastOpruimen(r);
   world.challenge = null;
   world.challengeHud = null;
   world.challengeTarget = null;
   world.challengeHoldPlayer = false;
   if (ui) { ui.root.hidden = true; ui.slot.innerHTML = ''; ui.rows.innerHTML = ''; }
   setTarget(null);
+}
+
+// Een gast die zijn duel klaar heeft of afbrak: zijn eigen boot of brommer weg, zijn lichaam terug op de plek die de host van hem kent
+// (zijn lichaam bij de host stond de hele tijd stil), en de lokale vlag uit zodat de snapshot hem weer volgt.
+function gastOpruimen(r) {
+  const w = world, p = hoofdspeler(w);
+  poseWeg(w);
+  if (p) {
+    const v = p.inVehicle;
+    if (v) {
+      p.inVehicle = null;
+      v.driver = null; v.speed = 0;
+      const i = w.vehicles ? w.vehicles.indexOf(v) : -1;
+      if (i >= 0) w.vehicles.splice(i, 1);
+    }
+    try { if (p.water && p.leaveWater) p.leaveWater(); } catch (e) { devWarn('postgame.gast', e); }
+    p.vx = 0; p.vy = 0;
+    const s = r.gastStart;
+    if (s) { p.x = s.x; p.y = s.y; p.angle = s.angle; }
+  }
+  w.cinematicHidePlayers = false;
+  wisLokaalDuel(w);
 }
 
 function abortChallenge(reason = '') {
@@ -797,6 +834,7 @@ export function queueFjordReveal(w = world) {
 
 export function updatePostgame(dt, w) {
   world = w;
+  const gast = isGast(w); // een gast draait de hub zelf, voor zijn eigen scherm (tickActivityKindsGast, gastTick): geen hostrecht, geen host-only pad
   if ((openCheckT -= dt) <= 0) {
     openCheckT = 1;
     const now = checkOpen();
@@ -806,13 +844,15 @@ export function updatePostgame(dt, w) {
       if (open && !spots && document.body.classList.contains('game-started')) placeSpots();
       if (!open) { stopRun(); removeSpots(); }
     }
+    if (open && spots && spotsGast !== gast && !run) removeSpots(); // een hostwissel: een gast heeft drie plekken, de host vijf
     if (open && !spots && document.body.classList.contains('game-started')) placeSpots();
     if (open && spots && document.body.classList.contains('game-started')) invite();
   }
   updateSub(dt);
-  dayWage(w);
-  updateGuide(dt, w);
-  for (const d of CHALLENGES) if (d.idle) d.idle(w, dt);
+  if (!gast) { dayWage(w); updateGuide(dt, w); } // de dagloon van de Fjord en de gps naar de volgende uitdaging zijn van het spel van de host
+  for (const d of CHALLENGES) if (d.idle && (!gast || isDuel(d.id))) d.idle(w, dt);
+  if (!gast) meldHost(w);
+  else if (open && (koeTick += dt) > 2) { koeTick = 0; const hp = hoofdspeler(w); if (hp && w.map) { try { koeNear(w.map, hp.x, hp.y); } catch (e) { devWarn('postgame.koe', e); } } }
   if (beam && beam.visible) updateWorldMarker3D(beam, w.time);
   if (spots) {
     const p = hoofdspeler(w);
@@ -840,11 +880,62 @@ export function updatePostgame(dt, w) {
   }
   if (!run) return;
   const r = run;
+  if (gast) gastStap(dt, w); // zijn eigen lichaam of voertuig, met zijn eigen physics (de host draait player.update in updateGameplay)
   if (!isCinematicActive('pg-intro') || r.def.duringIntro) {
     r.t += dt;
     try { r.def.update(r, dt); } catch (e) { console.error('postgame update', e); finish(r, { aborted: true, reason: 'Uitdaging afgebroken' }); return; }
   }
   if (run === r) w.challengeHud = r.def.hud ? r.def.hud(r) : null;
+}
+
+// De host zegt tegen de gasten dat hij een duel speelt (alleen bij een wisseling), zoals een gast dat bij de host doet (coopnet.js hostBezig).
+function meldHost(w) {
+  const id = run && isDuel(run.def.id) ? duelBezigId(run.def.id) : null;
+  if (id === hostMeld) return;
+  hostMeld = id;
+  try { if (typeof w.coopHostBezig === 'function') w.coopHostBezig(id); } catch (e) { devWarn('postgame.meld', e); }
+}
+
+// Zijn eigen skûtsje of brommer voor de anderen (coopduelvoertuig.js): de pose naar de host, hoogstens POSE_EVERY_S, en één keer 'weg'.
+let poseT = 0, poseAan = false;
+function poseMeld(w, p, dt) {
+  const v = p.inVehicle;
+  const soort = v && v.isBoat ? 'skutsje' : v && v.isScooter ? 'moped' : null;
+  if (!soort || typeof w.coopDuelPose !== 'function') { if (poseAan) poseWeg(w); return; }
+  poseT -= dt;
+  if (poseT > 0) return;
+  poseT = POSE_EVERY_S;
+  poseAan = true;
+  try { w.coopDuelPose(duelPoseEvent(soort, v.x, v.y, v.angle, v.speed || 0)); } catch (e) { devWarn('postgame.pose', e); }
+}
+function poseWeg(w) {
+  if (!poseAan) return;
+  poseAan = false; poseT = 0;
+  try { if (typeof w.coopDuelPose === 'function') w.coopDuelPose(duelPoseEvent(null)); } catch (e) { devWarn('postgame.pose', e); }
+}
+
+// Een gast in een duel: elk beeld zijn lichaam lokaal (coopduel.js) en zijn eigen voertuig of voeten laten bewegen. Niet tijdens het introfilmpje
+// en niet als het duel zijn lichaam vasthoudt (de fierljeppers lopen over hun eigen mesh).
+function gastStap(dt, w) {
+  zetLokaalDuel(w);
+  if (isCinematicActive() || w.challengeHoldPlayer || !w.input) return;
+  const p = hoofdspeler(w);
+  if (!p || typeof p.update !== 'function') return;
+  // de gastlus draaide de muis al (updateGastLokaal): Player.update draait de camera te voet nog eens, dus die krijgt dit beeld geen muisbeweging
+  const m = w.input.mouse, dx = m && m.dx, dy = m && m.dy;
+  if (m && !p.inVehicle) { m.dx = 0; m.dy = 0; }
+  try { p.update(dt, w); } catch (e) { devWarn('postgame.gast', e); }
+  if (m) { m.dx = dx; m.dy = dy; }
+  if (p.inVehicle && p.inVehicle.isBoat) { try { updateBridgeHits(dt, w); } catch (e) { devWarn('postgame.brughit', e); } } // een dichte brug raakt zijn skûtsje zoals dat van de host (updateGameplay draait bij een gast niet)
+  poseMeld(w, p, dt);
+}
+
+// Elk beeld in de gastlus (coopgastlokaal.js): de toetsen van het lopende duel, en welk duel het is (voor het bezig-bericht aan de host).
+export function postgameGastBezig(w) {
+  if (!run || !isDuel(run.def.id)) return null;
+  if (run.def.keys && w.input) run.def.keys(run, w.input);
+  zetLokaalDuel(w);
+  return duelBezigId(run.def.id);
 }
 
 export function initPostgame(w) {
