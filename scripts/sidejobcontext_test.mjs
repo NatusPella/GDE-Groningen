@@ -125,7 +125,7 @@ t('sidejobs.js: een register per eigenaar, een eigen wereld en invoer voor een g
   assert.match(sj, /startJob\(job, takeover, slot, gastWereld\(world, slot\)\)/, 'een gast start zijn eigen baan');
   assert.match(sj, /let takeover = null;\s*if \(halte && id === 'lijn'\) \{[\s\S]{0,400}dichtsteHalte\(getBusLines\(\), l\.x, l\.y, 9\)[\s\S]{0,300}if \(!o\) return \{ ok: false/, 'de overname komt uit de eigen haltes van de host, niet uit het bericht');
   assert.match(sj, /function updateContext\(dt, w, c\)/); assert.match(sj, /if \(!checkVehicle\(dt, c\)\) return;/);
-  assert.match(sj, /c\.timeLeft -= dt;[\s\S]*c\.job\.round\(c\)[\s\S]*c\.job\.update\(dt, c\)/, 'timer, ronde en update per context');
+  assert.match(sj, /c\.timeLeft -= klokDt\(dt, klokFactorVan\(w, c\.owner\)\);[\s\S]*c\.job\.round\(c\)[\s\S]*c\.job\.update\(dt, c\)/, 'timer, ronde en update per context');
   assert.match(sj, /for \(const c of lijst\) \{[\s\S]*updateContext\(dt, w, c\)/, 'updateSideJobs loopt over alle contexten');
   assert.match(sj, /const p = hoofdspeler\(c\.world\)/, 'checkVehicle kijkt naar het lichaam van die speler');
   assert.match(sj, /world\.coopSideJobs/, 'de stand van een gastenbaan gaat naar coopbijbaan.js');
