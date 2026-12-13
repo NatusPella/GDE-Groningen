@@ -1,4 +1,4 @@
-// Veld- en dierendecor op het platteland (#1438 golf 2): gedrag, geen bronregex. Pure ontwerpfuncties (parcelfield.js, landregion.js) en de tekenlaag
+// Veld- en dierendecor op het platteland (#1438 golf 2): gedrag, geen bronregex. Pure ontwerpfuncties (parcelfield.js, ruralregion.js) en de tekenlaag
 // (parcelfield3d.js) met een nepscene: begrensd, deterministisch, niets op gekochte percelen, geen NaN in geometrie of matrices.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import { worldDir } from './lib/worldlocator.mjs';
 
 const A = await import('../game/js/parcelambience.js');
 const F = await import('../game/js/parcelfield.js');
-const LS = await import('../game/js/landregion.js');
+const LS = await import('../game/js/ruralregion.js');
 const RD = await import('../game/js/rdnew.js');
 const PI = await import('../game/js/parcelindex.js');
 const FC = await import('../game/js/farmcrops3d.js');

@@ -4,7 +4,7 @@
 // rekenen hetzelfde uit en zien hetzelfde zonder één bericht (Samen spelen). Gekochte percelen krijgen geen decor (dat bepaalt parcelambience3d.js).
 // De tekenlaag (instancing, afstandsgrenzen, plafonds) staat in parcelfield3d.js. Geen echte merken: alles is een algemene boerderijvorm.
 import { hash32, rngOf, toWorld } from './parcelambience.js';
-import { landStreek, profileOf } from './landregion.js';
+import { landStreek, profileOf } from './ruralregion.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

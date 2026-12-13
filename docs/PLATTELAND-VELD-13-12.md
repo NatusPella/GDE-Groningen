@@ -8,8 +8,8 @@ van perceel-id, streek en speltijd: geen bericht, geen opslag, geen netwerk, gee
 
 | Wat | Waar | Hoe |
 |---|---|---|
-| Gewassen per streek: koolzaad, mais, tarwe, aardappelen, bieten, uien | `landregion.js` (`CROP_SETS`), `parcelambience.js` (`LOOK`, `q.crops`), `farmcrops3d.js` (vormen `raap` en `mais`) | De rotatie per kavel kiest uit de lijst van de streek. Koolzaad en mais zijn alleen beeld (niet in de markt van de boerderij: `GEWAS_IDS` blijft gelijk), zomers: peulen en kolven. |
-| Streken Waddenkust en Hondsrug erbij | `landregion.js` (`landStreek`) | Lijn van punten met een bereik; wint van de gewone streek van `regioleven.js`, dat ongewijzigd blijft. |
+| Gewassen per streek: koolzaad, mais, tarwe, aardappelen, bieten, uien | `ruralregion.js` (`CROP_SETS`), `parcelambience.js` (`LOOK`, `q.crops`), `farmcrops3d.js` (vormen `raap` en `mais`) | De rotatie per kavel kiest uit de lijst van de streek. Koolzaad en mais zijn alleen beeld (niet in de markt van de boerderij: `GEWAS_IDS` blijft gelijk), zomers: peulen en kolven. |
+| Streken Waddenkust en Hondsrug erbij | `ruralregion.js` (`landStreek`) | Lijn van punten met een bereik; wint van de gewone streek van `regioleven.js`, dat ongewijzigd blijft. |
 | Sloten in de grasstrook tussen kavels | `parcelfield.js` (`ditches`) | Donker water van 1,6 m in de strook van 3 of 4 m; kans per streek (klei hoog, zand laag). |
 | Hekken om weides met vee, drinkbakken bij koeien en schapen | `fenceOf`, `troughs` | Palen om de 3,6 m, twee rails, binnen het kavel; geen hek rond kavels met meer dan 520 m omtrek. |
 | Elektriciteitslijn | `poles`, `wires` | Palen van 9 m om de 40 m langs een strook, twee draden per overspanning. |
