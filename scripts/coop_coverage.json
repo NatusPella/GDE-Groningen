@@ -434,6 +434,7 @@
     "scripts/coopwedstrijd_padel_test.mjs",
     "scripts/coopbezig_test.mjs",
     "scripts/coop/duelgast_test.mjs",
+    "scripts/coop/duelgast_hub_test.mjs",
     "scripts/coopstatus_test.mjs",
     "scripts/simhud_layout_test.mjs",
     "scripts/missiefeedback_test.mjs",
