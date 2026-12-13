@@ -2222,6 +2222,14 @@
  ],
   "nietCoopRelevant": [
   {
+   "glob": "heistzicht",
+   "reden": "Zicht-meter van de heist (#989): pure getallen (vultijd, legen) per speler voor het eigen beeld, zonder spelstaat, opslag of netwerk; de heist zelf staat al onder zijn eigen systeem."
+  },
+  {
+   "glob": "jobregels",
+   "reden": "Regelwidgets van bijbanen (#989): pure omzetting van de eigen klusstand naar de invoer van de HUD-widgets, per speler lokaal, zonder spelstaat, opslag of netwerk."
+  },
+  {
    "glob": "shoreitems",
    "reden": "Oeveritems voor de shoreBatcher (scene3d.js): alleen tekenwerk van het waterbeeld, geen spelstaat, opslag of netwerk."
   },
