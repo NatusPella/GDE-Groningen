@@ -880,7 +880,7 @@ ${keyReuseHtml()}
       <div class="m-gh"><span>Voetbal</span></div>
       ${picker('footballCameraCuts', 'Camerawisselingen', [['uit', 'Uit'], ['dodebal', 'Bij dode bal'], ['uitzending', 'Tv-uitzending']], 'In de voetbalwedstrijd: de camera wisselt nooit, alleen bij een dode bal (aftrap, doelpunt, strafschop, hoekschop) of als een tv-uitzending. De camera zelf kies je met {3}')}
       <div class="m-gh"><span>Sfeer</span></div>
-      ${toggle('cinematicMoments', 'Filmische momenten', 'Bij bezienswaardigheden, crashes en vijf sterren; intro’s, missies en de filmcamera (V) staan altijd aan')}
+      ${toggle('cinematicMoments', 'Filmische momenten', 'Bij bezienswaardigheden, crashes en vijf sterren; intro’s, missies en de filmcamera ({V}) staan altijd aan')}
       ${toggle('terugkeerScene', 'Terugkeerscène', 'Een terugblik (Waar waren we?) en een korte scène in de flat als je een opgeslagen spel laadt')}`, `${pane('Camera & richten', 'Zicht', '<p>Te voet en in elk voertuig. Eerste persoon zet de camera op de ogen van je figuur; je lichaam en zijn schaduw zie je dan niet.</p>')}`)}
     ${tab('display', `
       ${picker('hudMode', 'HUD', [['slim', 'Bij behoefte'], ['alles', 'Altijd'], ['minimaal', 'Minimaal']], 'Bij behoefte: geld en sterren komen alleen bij een verandering en even als je de kaart of dit menu opent; de minimap blijft')}
@@ -971,7 +971,7 @@ function saveFactsInner() {
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
     '<span class="sp-hulp">Nu opslaan maakt een eigen savegame. Het spel bewaart ook vanzelf; de laatste drie automatische savegames staan bij Savegames.</span>' +
-    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' disabled' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
+    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
 }
 function saveFactsHtml() {
   return '';
@@ -2263,6 +2263,7 @@ function runAction(a) {
   if (a === 'resume') setOpen(false);
   else if (a === 'skip-scene') { setOpen(false); skipCinematic(); } // #1530
   else if (a === 'save') {
+    if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om op te slaan; je poepscore gaat mee in je savegame.'); return; }
     // #606: een gast bewaart alleen zijn eigen verdiensten; zeg dat ook, in plaats van "Opgeslagen om ..."
     const ok = saveGame(world, { manual: true });
     if (!ok) status(`Opslaan mislukt: ${saveFailReason() || 'onbekende reden'}. Je spel blijft staan zolang dit venster open is.`);
@@ -3057,7 +3058,7 @@ function syncSaveButtons() {
 
 function syncRail() {
   const pigeon = !!(world && world.pigeonMode);
-  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"], [data-panel="spel"] [data-action="saves-lijst"]')) b.disabled = pigeon;
+  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"], [data-panel="spel"] [data-action="saves-lijst"]')) { if (pigeon) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); b.disabled = false; } // P28: aria-disabled i.p.v. disabled, zodat een klik de uitleg toont
   root.querySelector('[data-restart-confirm]').hidden = true;
   root.querySelector('[data-coop-load-confirm]').hidden = true;
   root.querySelector('[data-coop-new-confirm]').hidden = true;

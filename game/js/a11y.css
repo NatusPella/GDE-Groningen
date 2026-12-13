@@ -72,7 +72,7 @@ html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-meter.low .h
 }
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-meter.low :is(svg) { fill: var(--mk-danger); }
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-meter.low b { color: var(--mk-danger); }
-html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-meter.low b::before { content: '! '; }
+html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie, .vormen-extra) #hud .hud-meter.low b::before { content: '! '; } /* P28: ook zonder kleurenstand als Vormen bij kleur aan staat */
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-portrait.low { border-color: var(--mk-danger); border-style: dashed; }
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-bar-fill.health { background: var(--mk-ok); }
 html:is(.cb-deuteranopie, .cb-protanopie, .cb-tritanopie) #hud .hud-money-delta[data-sign="min"] { color: var(--mk-danger); }
