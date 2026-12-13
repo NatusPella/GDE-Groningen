@@ -16,7 +16,8 @@ import { stingen } from './sfx/stingen.js';
 import { haakFx } from './sfx/haken.js'; // ronde 4: startsein en brugsein
 import { startCameraTake, stopCameraTake } from './cinematics.js';
 import { finishPose, finishBeeldWeg } from './akte1_plan.js';
-import { getMovableBridges, requestOpening, boatNeedsOpening, boatFrame, openingLead } from './movablebridges.js';
+import { getMovableBridges, requestOpening, boatNeedsOpening, boatFrame, openingLead, secondsToOpen } from './movablebridges.js';
+import { brugStrook } from './pg_skutsje_brug.js'; // #989
 
 // Skûtsje-sprint: two skûtsjes, no motors, from the Oosterhaven along the
 // southern Diepenring to the Hoge der A. Speed comes from the wind
@@ -318,6 +319,7 @@ export const SKUTSJE = {
     // #968: ask the bridge ahead to open well before the deck, so a race that
     // starts a hundred metres from it is not lost at a closed leaf.
     const voor = bridgeBefore(boat);
+    d.brug = voor ? { w: voor.w, open: voor.b.state === 'open', secs: secondsToOpen(voor.b) } : null; // #989: de strook onder de balk
     if (voor) {
       if (bridgeAsks(voor.b.state) && bridgeInTime(voor, boat.speed)) {
         requestOpening(voor.b, boat);
@@ -373,7 +375,7 @@ export const SKUTSJE = {
     const trimTxt = Math.abs(d.trim - ideal) < 8 * DEG ? 'goed' : d.trim > ideal ? 'te ver uit (Q)' : 'te strak (Z)';
     run.ui.setRows([['Jelle', d.jfin != null ? 'is al binnen' : `${Math.round(Math.abs(gap))} m ${gap > 0 ? 'voor' : 'achter'}`], ['Zeil', trimTxt], ['Vaart', `${Math.round(d.eff * 100)}%`]]);
     const idealPct = (ideal / (85 * DEG)) * 100, curPct = (d.trim / (85 * DEG)) * 100;
-    run.ui.setSlot(`<div class="pg-bar"><i style="left:${Math.max(0, idealPct - 9).toFixed(1)}%;width:18%"></i><i class="gold" style="left:${Math.max(0, idealPct - 3).toFixed(1)}%;width:6%"></i><u style="left:${curPct.toFixed(1)}%"></u></div>` +
+    run.ui.setSlot(brugStrook(d.brug) + `<div class="pg-bar"><i style="left:${Math.max(0, idealPct - 9).toFixed(1)}%;width:18%"></i><i class="gold" style="left:${Math.max(0, idealPct - 3).toFixed(1)}%;width:6%"></i><u style="left:${curPct.toFixed(1)}%"></u></div>` +
       `<div class="pg-help">{Q} zeil aanhalen · {Z} zeil vieren${d.strike ? ' · mast gestreken voor de brug' : ''}${theta < 35 * DEG ? ' · je vaart pal tegen de wind in' : ''}</div>`);
     if (d.elapsed > LIMIT) finish(run, { success: false, medal: 0, reason: 'Windstil? Te laat aan de Hoge der A.', stats: [] });
   },
