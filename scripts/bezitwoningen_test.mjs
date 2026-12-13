@@ -1,7 +1,7 @@
 // Het woningbord in Bezit (#1409, golf 10): pure sectie en knoppen, plus de bronscan van de koppeling in bezitui.js.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { woningenSectie, woningActie, bordAanbod, woningMarkers, woningVersie } from '../game/js/bezitwoningen.js';
+import { woningenSectie, woningActie, bordAanbod, woningMarkers, woningVersie, kaartRijen } from '../game/js/bezitwoningen.js';
 import { readMarkt } from '../game/js/woningmarkt.js';
 import { planMarkers, bezitVersion } from '../game/js/bezitmarker.js';
 import { newBezit } from '../game/js/bezit.js';
@@ -47,13 +47,14 @@ t('bronscan: bezitui koppelt het bord en de data-wb-knoppen', () => {
   assert.match(src, /from '\.\/bezitwoningen\.js'/); assert.match(src, /woningenSectie\(/); assert.match(src, /closest\('\[data-wb\]'\)/);
   assert.match(src, /woningActie\(/);
 });
-const byId = (id) => rows.find((r) => r.osm === id);
 t('markeringen: alleen eigen woningen, hoofdwoning eerst herkenbaar, onbekende rij valt weg', () => {
   const a = woningActie({ wb: 'huur', id: bordAanbod(rows, 100, 50, base.wijkVan).find((o) => o.modus === 'huur').id }, { ...base, st: readMarkt(null), money: 1e6 });
   const k = woningActie({ wb: 'koop', id: bordAanbod(rows, 100, 50, base.wijkVan).find((o) => o.modus === 'koop').id }, { ...base, st: a.state, money: a.money });
-  const m = woningMarkers(k.state, byId);
+  const m = woningMarkers(k.state);
   assert.equal(m.length, 2); assert.equal(m.filter((x) => x.label === 'Hoofdwoning').length, 1);
-  assert.equal(woningMarkers(k.state, () => null).length, 0); assert.equal(woningMarkers(null, byId).length, 0);
+  assert.equal(woningMarkers(null).length, 0);
+  const oud = JSON.parse(JSON.stringify(k.state)); for (const r of [...Object.values(oud.huur), ...Object.values(oud.koop)]) { delete r.x; delete r.y; }
+  assert.equal(woningMarkers(oud).length, 0, 'een contract zonder plek krijgt geen paal');
 });
 t('planMarkers zet woningen als paal met key w:id binnen de straal, ver weg niet', () => {
   const bezit = newBezit();
@@ -69,6 +70,23 @@ t('versie verandert als de contracten veranderen', () => {
 });
 t('bronscan: de paal-laag haalt de markeringen uit de eigen markt', () => {
   const src = fs.readFileSync(new URL('../game/js/bezitmarker3d.js', import.meta.url), 'utf8');
-  assert.ok(src.includes('woningMarkers(getMarkt()')); assert.ok(src.includes('woningVersie(getMarkt())'));
+  assert.ok(src.includes('woningMarkers(getMarkt())')); assert.ok(src.includes('woningVersie(getMarkt())'));
+});
+const vierkant = (x, y, z) => [[x, y], [x + z, y], [x + z, y + z], [x, y + z]];
+const kaart = { buildingsNear: () => [
+  { osm: 11, type: 'house', pts: vierkant(100, 50, 10), h: 6 }, { osm: 11, type: 'house', pts: vierkant(100, 50, 10), h: 6 },
+  { osm: 12, type: 'apartments', pts: vierkant(120, 50, 20), h: 15 }, { osm: 13, type: 'retail', pts: vierkant(140, 50, 10) },
+  { osm: 0, type: 'house', pts: vierkant(1, 1, 5) }, { osm: 14, type: 'house', pts: [[0, 0]] }, null,
+] };
+t('kaartRijen: woonpanden uit de kaart met oppervlakte en midden, geen winkels, geen dubbelen, geen kapotte rijen', () => {
+  const r = kaartRijen(kaart, 100, 50);
+  assert.deepEqual(r.map((x) => x.osm), [11, 12]);
+  assert.equal(r[0].m2, 100); assert.equal(r[0].x, 105); assert.equal(r[1].m2, 400);
+  assert.deepEqual(kaartRijen(null, 0, 0), []); assert.deepEqual(kaartRijen({}, 0, 0), []);
+  assert.equal(bordAanbod(r, 100, 50, () => '').length, 2, 'het bord maakt er aanbod van');
+});
+t('de pandindex heeft geen woningen: bezitui voedt het bord uit de kaart, niet uit de index', () => {
+  const src = fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('kaartRijen(world && world.map'));
 });
 console.log(`${n} tests`);

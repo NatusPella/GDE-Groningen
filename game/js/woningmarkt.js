@@ -23,6 +23,7 @@ export function readMarkt(raw) {
       const rij = { sinds: Math.max(0, Math.floor(getal(r.sinds))) };
       let goed = true;
       for (const f of velden) { rij[f] = Math.max(0, Math.round(getal(r[f], -1))); if (!(getal(r[f], -1) > 0)) goed = false; }
+      if (Number.isFinite(r.x) && Number.isFinite(r.y)) { rij.x = Math.round(r.x * 10) / 10; rij.y = Math.round(r.y * 10) / 10; }   // waar de woning staat (voor de paal in de wereld)
       if (goed) naar[k] = rij;
     }
   };
@@ -34,6 +35,7 @@ export function readMarkt(raw) {
 }
 
 const sleutel = (id) => String(id);
+const plek = (o) => (Number.isFinite(o.x) && Number.isFinite(o.y) && (o.x !== 0 || o.y !== 0) ? { x: Math.round(o.x * 10) / 10, y: Math.round(o.y * 10) / 10 } : {});
 const aantal = (st) => Object.keys(st.huur).length + Object.keys(st.koop).length;
 export const heeftWoning = (st, id) => { const s = readMarkt(st); return !!(s.huur[sleutel(id)] || s.koop[sleutel(id)]); };
 
@@ -48,7 +50,7 @@ export function huur(state, offer, money, dag = 0) {
   if (aantal(st) >= MAX_CONTRACTEN) return { ok: false, reden: 'vol', state: st, money };
   const perDag = Math.max(1, Math.round(offer.huurPerDag));
   if (getal(money) < perDag) return { ok: false, reden: 'geld', state: st, money };
-  st.huur[k] = { sinds: Math.max(0, Math.floor(dag)), perDag };
+  st.huur[k] = { sinds: Math.max(0, Math.floor(dag)), perDag, ...plek(offer) };
   if (st.dag === null) st.dag = Math.max(0, Math.floor(dag));
   if (!st.woon) st.woon = k;
   return { ok: true, state: st, money: money - perDag };
@@ -65,7 +67,7 @@ export function koop(state, offer, money, dag = 0) {
   if (aantal(st) >= MAX_CONTRACTEN) return { ok: false, reden: 'vol', state: st, money };
   const prijs = Math.max(1, Math.round(offer.prijs));
   if (getal(money) < prijs) return { ok: false, reden: 'geld', state: st, money };
-  st.koop[k] = { sinds: Math.max(0, Math.floor(dag)), prijs };
+  st.koop[k] = { sinds: Math.max(0, Math.floor(dag)), prijs, ...plek(offer) };
   if (!st.woon) st.woon = k;
   return { ok: true, state: st, money: money - prijs };
 }

@@ -2295,7 +2295,8 @@
     "woningaanbod",
     "woningmarkt",
     "woningbord",
-    "bezitwoningen"
+    "bezitwoningen",
+    "woonthuis"
    ],
    "eigenaar": "speler",
    "gast": "Het aanbod volgt uit de id, de grootte en de wijk van een gebouw, dus host en gast zien hetzelfde bord zonder bericht. Een gast koopt of huurt voor zichzelf met zijn eigen geld; geen hostrechten.",
@@ -2304,7 +2305,8 @@
    "test": [
     "scripts/woningaanbod_test.mjs",
     "scripts/woningmarkt_test.mjs",
-    "scripts/bezitwoningen_test.mjs"
+    "scripts/bezitwoningen_test.mjs",
+    "scripts/woonthuis_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

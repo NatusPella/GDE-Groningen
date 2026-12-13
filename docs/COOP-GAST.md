@@ -1248,7 +1248,8 @@ Elke speler kan inbreken, host en gast (#1401, ADR 0068): een woning op slot ope
 - Bezit-scherm (golf 10): het bord staat als sectie onder Te koop (`bezitwoningen.js`, koppeling in `bezitui.js`); een knop rekent met het geld en de markt van de speler zelf en het aanbod komt opnieuw uit de rij, nooit uit de knop. Dezelfde regels voor host en gast.
 - Dagtik (golf 10): `bezitlive.dayTick` roept `woningHuurTik` aan, per speler en los van het bezit; de laatst betaalde speldag staat in de eigen save (`woningmarkt.dag`), dus wie later aansluit of een save laadt betaalt niet dubbel en niet langer dan 30 dagen terug.
 - Palen (golf 10): `woningMarkers` in `bezitwoningen.js` geeft alleen de woningen uit de eigen markt aan `planMarkers`; elke speler ziet de palen van zijn eigen woningen (medespelers zien jouw contracten niet, dus ook geen claim: huren is niet exclusief, het aanbod blijft voor iedereen).
-- Tests: `scripts/woningaanbod_test.mjs`, `scripts/woningmarkt_test.mjs`, `scripts/bezitwoningen_test.mjs`.
+- Hoofdwoning als thuis (golf 10): `woonthuis.js` zet de hoofdwoning uit de eigen markt als thuis (kind pand) in `homebase.js`, per speler. De plek van het contract staat in de eigen save. Het fysieke thuis in `home.js` blijft de flat tot Homebase aanhangt; een gast heeft zijn eigen hoofdwoning, niemand beslist voor een ander waar die slaapt.
+- Tests: `scripts/woningaanbod_test.mjs`, `scripts/woningmarkt_test.mjs`, `scripts/bezitwoningen_test.mjs`, `scripts/woonthuis_test.mjs`.
 
 ### Audit 13-12: Samen spelen en veiligheid (golf 3, p26)
 

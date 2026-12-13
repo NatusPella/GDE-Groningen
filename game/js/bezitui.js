@@ -32,8 +32,9 @@ import { veldenHtml, teamHtml } from './bezitvelden.js';
 import { koopItems, koopHtml, SOORTEN, SORTEN, HOUD_MS } from './bezitkoop.js';
 import { bedrijvenHtml, knopStap } from './bezitbedrijven.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { woningenSectie, woningActie } from './bezitwoningen.js';
+import { woningenSectie, woningActie, kaartRijen } from './bezitwoningen.js';
 import { getMarkt, setMarkt } from './woningmarkt.js';
+import { syncWoonThuis } from './woonthuis.js';
 import { districtAt } from './districtat.js';
 
 const ha = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -410,7 +411,7 @@ export function bedrijvenView(world, view) {
 const woningWijk = (world) => (x, y) => { const b = districtAt((world && world.map && world.map.meta && world.map.meta.neighbourhoodPoints) || [], x, y); return (b && b.name) || ''; };
 function woningCtx(world, d, p) {
   const pos = p || playerPos(world);
-  const ctx = { rows: L.buildingRowsNear(pos.x, pos.y, 900), x: pos.x, y: pos.y, wijkVan: woningWijk(world), st: getMarkt(), money: (world && world.money) || 0, dag: Math.floor(getBoerderij().uren / 24) };
+  const ctx = { rows: kaartRijen(world && world.map, pos.x, pos.y, 900), x: pos.x, y: pos.y, wijkVan: woningWijk(world), st: getMarkt(), money: (world && world.money) || 0, dag: Math.floor(getBoerderij().uren / 24) };
   return { ctx, html: d ? '' : woningenSectie({ ...ctx, sel: ui.woning }) };
 }
 export function woningKnop(world, d) {
@@ -419,7 +420,7 @@ export function woningKnop(world, d) {
   ui.woning = r.sel;
   if (r.ok && d.wb !== 'kies') {
     if (r.money !== ctx.money && world) { noteMoney('Overige uitgaven'); world.money = r.money; }
-    setMarkt(r.state);
+    syncWoonThuis(setMarkt(r.state));
     if (world && world.addMessage && r.text) world.addMessage(r.text, 3);
   }
   ui.msg = d.wb === 'kies' ? '' : r.text;

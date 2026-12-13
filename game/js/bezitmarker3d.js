@@ -88,7 +88,7 @@ export function updateBezitMarkers(w, dt) {
   const now = { x: pl.x, y: pl.y };
   if (!needsReplan(S.last, now, version)) return;
   S.last = { ...now, version };
-  const next = planMarkers({ player: now, bezit, index: getIndexNow(), claims, woningen: ix ? woningMarkers(getMarkt(), (id) => ix.buildings.byId(id)) : [], labelOf: (id) => { const o = parcelOffer(id); return o ? { name: o.name, sub: 'Van jou' } : null; } });
+  const next = planMarkers({ player: now, bezit, index: getIndexNow(), claims, woningen: woningMarkers(getMarkt()), labelOf: (id) => { const o = parcelOffer(id); return o ? { name: o.name, sub: 'Van jou' } : null; } });
   const d = diffMarkers(S.sig, next);
   for (const k of d.remove) { drop(S.groups.get(k)); S.groups.delete(k); }
   for (const m of [...d.update, ...d.add]) { drop(S.groups.get(m.key)); const g = build(w, m); S.groups.set(m.key, g); sc.add(g); }

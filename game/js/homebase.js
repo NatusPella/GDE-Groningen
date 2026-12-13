@@ -55,6 +55,16 @@ export function registerHome({ id, name, kind = 'pand', ref = null, interior = '
   return h;
 }
 
+// Een Bezit-thuis dat niet meer bestaat (huur vervallen): het verhaalthuis uit BASE blijft altijd staan.
+export function unregisterHome(id) {
+  const h = registry.get(id);
+  if (!h || !h.registered) return false;
+  registry.delete(id);
+  const i = order.indexOf(id);
+  if (i >= 0) order.splice(i, 1);
+  return true;
+}
+
 const idx = (id) => STEPS.findIndex((s) => s.id === id);
 
 // Welk thuis hoort bij deze stap van het verhaal? (`stepId` null of onbekend: het eerste huis)

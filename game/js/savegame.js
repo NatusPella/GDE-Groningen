@@ -23,6 +23,7 @@ import { stopVillageMini } from './dorpsuitjes.js';
 import { quitRunningActivities } from './busy.js';
 import { getGoalSave, applyGoalSave } from './goal.js';
 import { getStartwoningSave, loadStartwoning } from './startwoning.js'; // #1409: welk appartement de speler koos (veld ontbreekt bij een speler die niets koos)
+import { syncWoonThuis } from './woonthuis.js';
 import { getMarktSave, loadMarkt } from './woningmarkt.js'; // #1409: huur en koop van woningen per speler (veld ontbreekt bij wie niets deed)
 import { getStadSave, loadStadSave } from './citystate.js'; // #1371: stadsstand en thuisstanden per speler
 import { getDagenSave, loadDagenSave } from './dayroutine.js'; // #1370: gewone dagen en flashbacks per speler
@@ -897,7 +898,7 @@ function applySaveRaw(w, d) {
     applyGoalSave(d.doel);
     loadStadSave(d.stad);
     loadStartwoning(d.startwoning);
-    loadMarkt(d.woningmarkt);
+    syncWoonThuis(loadMarkt(d.woningmarkt));   // de hoofdwoning staat weer in het register van homebase
     loadDagenSave(d.dagen);
     applyRadioSave(d.radio);
     applyCheatSave(d.streken, d);
