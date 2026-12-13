@@ -2,12 +2,12 @@
 
 ## GEDAAN
 1. Herkansing met één toets (ringrace solo, Hogelandrit). `cinematics.js` (showBanner `onOpnieuw`), `herkansing.js` (pure regels), `ringrace.js`, `streekuitdaginglive.js`. Test: `scripts/herkansing_test.mjs`. Commit: zie git log.
+2. Rollenbank: `game/js/vehicle/rollenbank.js` (pure), bedrading in `tuningworkshopui.js` (`renderBank`), stijl `tuningui.css`, beeldscene `h3-rollenbank`. Test: `scripts/rollenbank_test.mjs`.
 
 ## BEZIG
 -
 
 ## VOLGENDE STAPPEN
-2. Rollenbank (pure functie op playerTune, 0-100, top, remweg, voor en na).
 3. Sterren op je auto met drempelbeloningen uit flashiness.
 4. Flitsrecord per flitspaal (boete blijft).
 5. Slotje wijst naar de grote garage.
