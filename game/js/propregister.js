@@ -289,6 +289,14 @@ export const PROP_REGISTER = {
     nl: 'Brievenbus op een paal', bouwer: 'brievenbus', gebruik: ['buiten'],
     norm: { tris: [60, 130], kleuren: 5, maat: [0.32, 1.3, 0.44], eisen: ['stalen paal met voet', 'rode bus met gebogen dak', 'gleuf en klep', 'naambordje'] },
   },
+  laadpaal: {
+    nl: 'Laadpaal voor elektrische auto', bouwer: 'laadpaal', gebruik: ['buiten'],
+    norm: { tris: [90, 220], kleuren: 9, maat: [0.34, 1.41, 0.3], eisen: ['groene zuil met kap en voetplaat', 'scherm met kaartlezer en statuslicht', 'twee laadpunten met snoeren', 'verzonnen naamplaatje'] },
+  },
+  parkeerautomaat: {
+    nl: 'Parkeerautomaat', bouwer: 'parkeerautomaat', gebruik: ['buiten'],
+    norm: { tris: [150, 320], kleuren: 9, maat: [0.4, 1.72, 0.36], eisen: ['blauwe zuil met kap en zonnepaneeltje', 'scherm en toetsenblok', 'muntsleuf en uitgifteklep', 'tarievenplaatje'] },
+  },
   huisnummer: {
     nl: 'Huisnummerpaaltje', bouwer: 'huisnummer', gebruik: ['buiten'],
     norm: { tris: [50, 110], kleuren: 3, maat: [0.07, 1.19, 0.26], eisen: ['laag stalen paaltje', 'blauw veld met witte rand', 'twee cijferbalken'] },

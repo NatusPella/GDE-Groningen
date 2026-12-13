@@ -342,6 +342,42 @@ function speeltoestel() {
   return B.build();
 }
 
+// Laadpaal voor elektrische auto's (zuil met scherm, twee laadpunten met snoeren en een groen statuslicht), verzonnen aanbieder
+// "Stroom Noord". Voorkant +x; staat aan de rand van een woonstraat, bij het parkeervak.
+function laadpaal() {
+  const B = new GeoBuilder(1);
+  B.box(0, 0.04, 0, 0.34, 0.08, 0.3, 0x6e7173);                                   // voetplaat
+  B.box(0, 0.7, 0, 0.22, 1.22, 0.2, 0x2d6f5c);                                    // zuil
+  B.box(0, 1.36, 0, 0.24, 0.1, 0.22, 0x1f4d40);                                   // kap
+  B.box(0.112, 1.12, 0, 0.012, 0.2, 0.15, 0x16191b);                              // scherm
+  B.box(0.119, 1.12, 0, 0.008, 0.1, 0.1, 0x7fe0b2);                               // schermtekst
+  B.box(0.112, 0.86, 0, 0.012, 0.07, 0.12, 0x2a2d30);                             // kaartlezer
+  B.box(0.114, 1.3, 0, 0.01, 0.02, 0.1, 0x7fe0b2);                                // statuslicht (groen)
+  for (const z of [-0.06, 0.06]) {
+    B.geo(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 8), composeMatrix(0.125, 0.62, z, 0, 0, Math.PI / 2), 0x24272a);   // laadpunt
+    B.box(0.14, 0.4, z, 0.03, 0.04, 0.03, 0x1d1e1f);                              // snoer
+    B.box(0.15, 0.26, z, 0.03, 0.2, 0.03, 0x1d1e1f);
+  }
+  B.box(0.112, 0.5, 0, 0.012, 0.1, 0.14, 0xe9e6dc);                               // naamplaatje "Stroom Noord"
+  return B.build();
+}
+
+// Parkeerautomaat (betaalzuil): grijze zuil met een scherm, toetsen, een muntlade en een zonnepaneeltje op het dak. Voorkant +x.
+function parkeerautomaat() {
+  const B = new GeoBuilder(1);
+  B.box(0, 0.05, 0, 0.4, 0.1, 0.36, 0x5e6164);                                    // voet
+  B.box(0, 0.8, 0, 0.3, 1.5, 0.26, 0x3c5a7a);                                     // zuil
+  B.box(0, 1.58, 0, 0.34, 0.08, 0.3, 0x2a3f57);                                   // kap
+  B.geo(new THREE.BoxGeometry(0.2, 0.02, 0.2).rotateZ(-0.35), composeMatrix(-0.02, 1.68, 0), 0x1c2430); // zonnepaneeltje
+  B.box(0.152, 1.25, 0, 0.012, 0.2, 0.18, 0x15181a);                              // scherm
+  B.box(0.159, 1.25, 0, 0.008, 0.1, 0.12, 0xd8e0a4);                              // schermtekst
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) B.box(0.155, 0.98 - r * 0.07, (c - 1) * 0.06, 0.012, 0.04, 0.04, 0xc9ccce); // toetsen
+  B.box(0.152, 0.7, 0.05, 0.012, 0.03, 0.1, 0x111214);                            // muntsleuf
+  B.box(0.152, 0.5, -0.04, 0.012, 0.1, 0.12, 0x24272a);                           // uitgifteklep
+  B.box(0.152, 0.34, 0, 0.012, 0.16, 0.2, 0xe9e6dc);                              // tarievenplaatje
+  return B.build();
+}
+
 export const STREETDETAIL_MAKERS = {
   klikogrijs: () => kliko(0x6f7378, 0x585c61),
   klikogroen: () => kliko(0x3f6a3a, 0x2f5230),
@@ -349,5 +385,5 @@ export const STREETDETAIL_MAKERS = {
   fietszwart: () => fiets(0x25282b, true),
   fietsrood: () => fiets(0x9c2f27, false),
   fietsblauw: () => fiets(0x2c4f7c, false),
-  lattenhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer,
+  lattenhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer, laadpaal, parkeerautomaat,
 };

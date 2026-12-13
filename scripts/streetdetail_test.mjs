@@ -155,6 +155,20 @@ ok(items.filter((it) => it.k === 'bermpaal' && it.y > 190 && it.y < 215).length 
 const huizen = m.buildings.filter((b) => b.h <= 3).length;
 ok(items.length / huizen <= 14, 'hoogstens 14 items per woonhuis gemiddeld', (items.length / huizen).toFixed(1));
 
+// laadpalen en parkeerautomaten (#1663): laadpalen langs een woonstraat, automaten alleen langs een drukkere straat tussen gebouwen
+{
+  const bebouwd = []; for (let i = 0; i < 14; i++) for (const yy of [118, 82]) bebouwd.push({ pts: rect(80 + i * 60, yy, 50, 12), h: 8, bounds: null });
+  const maak = (type, gebouwen) => detailForTile({ x0: 0, y0: 0, size: 1000, roads: [{ pts: line(50, 950, 100), type, cat: 'normal', width: 6 }], buildings: gebouwen, water: [], rails: [] });
+  const wijk = maak('residential', bebouwd), centrum = maak('tertiary', bebouwd), leeg = maak('tertiary', []);
+  ok(wijk.filter((it) => it.k === 'laadpaal').length >= 2, 'een woonstraat krijgt laadpalen', kinds(wijk).laadpaal);
+  ok(wijk.filter((it) => it.k === 'parkeerautomaat').length === 0, 'een woonstraat krijgt geen parkeerautomaat');
+  ok(centrum.filter((it) => it.k === 'parkeerautomaat').length >= 2, 'een drukkere straat tussen gebouwen krijgt parkeerautomaten', kinds(centrum).parkeerautomaat);
+  ok(centrum.filter((it) => it.k === 'laadpaal').length === 0, 'een drukkere straat krijgt geen laadpalen');
+  ok(leeg.filter((it) => it.k === 'parkeerautomaat').length === 0, 'zonder gebouwen geen parkeerautomaat');
+  ok([...wijk, ...centrum].filter((it) => it.k === 'laadpaal' || it.k === 'parkeerautomaat').every((it) => Math.abs(it.y - 100) > 3.2), 'nooit op de rijbaan');
+  ok(JSON.stringify(maak('residential', bebouwd)) === JSON.stringify(wijk), 'zelfde invoer, zelfde laadpalen');
+}
+
 // een lege tegel en een tegel zonder straat geven niets en geen fout
 ok(detailForTile({ x0: 5000, y0: 5000 }).length === 0, 'een lege tegel geeft niets');
 ok(run({ roads: [], buildings: m.buildings, water: [], rails: [] }).filter((it) => !it.k.startsWith('hooi')).length === 0, 'zonder straten geen voortuinen');
