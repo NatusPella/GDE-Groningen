@@ -68,3 +68,35 @@ export function puntPop({ team, gameWon, over, rally, punten = ['0', '0'] }) {
   if ((rally || 0) >= 6) return { tekst: `Punt na ${rally} slagen`, geluid: 'ui_verzameld' };
   return { tekst: `Punt: ${punten[0]}-${punten[1]}`, geluid: 'ui_verzameld' };
 }
+
+// --- potjes in een verhaalstap en de cooldown van de baan (#1546) ---
+// Een stap met herhalingen ("Speel 2 potjes", goal { type: 'padel', rounds }) telt de potjes vanaf zijn begin (basis.matches). Een baan heeft na een potje een
+// cooldown (COOLDOWN_S in padel.js); die mag zo'n stap nooit blokkeren: wie een opdracht met meer potjes heeft, speelt potje 2 direct. Puur; padel.js en story.js gebruiken dit.
+export const isPadelStap = (st) => !!st && (st.id === 's-padel' || !!(st.goal && st.goal.type === 'padel'));
+
+// { n, van, klaar }: n potjes gespeeld sinds het begin van de stap, van nodig. Zonder basis (de stap is nog niet begonnen) is de stap nooit klaar.
+export function padelStapVoortgang(st, basis, matches) {
+  if (!isPadelStap(st)) return null;
+  const van = Math.max(1, Math.floor((st.goal && st.goal.rounds) || 1));
+  const b = basis && Number.isFinite(basis.matches) ? basis.matches : null;
+  const n = b == null ? 0 : Math.max(0, matches - b);
+  return { n: Math.min(n, van), van, klaar: b != null && n >= van };
+}
+
+// De resterende cooldown van een baan in seconden (0 = vrij). Een baan in de verhaalstap is altijd vrij: de cooldown loopt door, maar telt niet.
+export function baanRest({ nextAt, nu, stapActief }) {
+  if (stapActief) return 0;
+  return Math.max(0, (nextAt || 0) - nu);
+}
+
+// De baan om naartoe te wijzen: de dichtstbijzijnde die nu bruikbaar is; zijn ze allemaal bezet, dan die met de kortste wachttijd (de speler ziet dan hoe lang).
+export function kiesBaan(banen, van, { nu, stapActief }) {
+  let best = null, bd = Infinity;
+  for (const b of banen) {
+    const rest = baanRest({ nextAt: b.nextAt, nu, stapActief });
+    const d = Math.hypot(b.x - van.x, b.y - van.y);
+    const score = rest > 0 ? 1e9 + rest * 1000 + d : d;
+    if (score < bd) { bd = score; best = b; }
+  }
+  return best;
+}

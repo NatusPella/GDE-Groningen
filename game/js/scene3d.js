@@ -203,7 +203,8 @@ import { updateOmmelandLandmarks } from './ommelandlandmarks.js';
 import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
 import { propRayHit, CAM_PROP_PAD } from './camprops.js'; // camera trekt in voor bomen en vaste props
-import { interiorArmFactor, clearCamera } from './interiorcam.js'; // #1517: een binnenruimte heeft een kortere arm en meubels in de straal
+import { lookTurn, lookEventPx, followLerpStep } from './cammotion.js'; // #1553: de camerabeweging
+import { interiorArmFactor, guardInterior } from './interiorcam.js'; // #1517: een binnenruimte heeft een kortere arm en meubels in de straal
 import { probe } from './hitchprobe.js';
 import { hitchlog } from './hitchlog.js';
 import { applyDrunkCamera } from './drunk.js';
@@ -3666,7 +3667,7 @@ export function update3D(dt, world) {
       lookPitchTarget = world.coopKijkPitch;
     } else if (looking) {
       // zelfde gevoeligheid als links/rechts, ook door de scope (player.js: x 0.3)
-      lookPitchTarget += mouse.dy * lookK * (world.scoped ? 0.3 : 1) * (getSettings().invertY ? -1 : 1);
+      lookPitchTarget += lookEventPx(mouse.dy) * lookK * (world.scoped ? 0.3 : 1) * (getSettings().invertY ? -1 : 1); // #1553
       lookPitchTarget = Math.min(PITCH_LOOK_MAX_DEG, Math.max(PITCH_LOOK_MIN_DEG, lookPitchTarget * 180 / Math.PI)) * Math.PI / 180;
     } else {
       // zonder muis (aanraakbesturing) geldt de vaste volgstand (#463): de cursorpositie was
@@ -3682,7 +3683,7 @@ export function update3D(dt, world) {
       const fast = Math.min(1, Math.abs(camVeh.speed || 0) / LOOK_FAST_SPEED);
       // in a helicopter the mouse turns the heli itself (heliflight.js)
       if (looking && mouse.dx !== 0 && !lookBack && !camVeh.isHeli) {
-        lookYaw = normalizeAngleDelta(lookYaw + mouse.dx * lookK);
+        lookYaw = normalizeAngleDelta(lookYaw + lookTurn(mouse.dx, MOUSE_LOOK_PER_PX, getSettings().mouseSensitivity)); // #1553
         lookYawIdle = 0;
       } else {
         lookYawIdle += dt;
@@ -3780,7 +3781,7 @@ export function update3D(dt, world) {
     }
     // #1517: de meubels van een binnenruimte zitten niet in de gebouwraycast van een smalle hal: nooit in of achter een meubel
     if (world.camInterior && world.camInterior.boxes && world.camInterior.boxes.length && !camVeh) {
-      const q = clearCamera([eyeX, eyeY, eyeZ], [desiredX, desiredY, desiredZ], world.camInterior.boxes, { maxY: world.camInterior.maxY });
+      const q = guardInterior(world.camInterior, [eyeX, eyeY, eyeZ], [desiredX, desiredY, desiredZ]);
       desiredX = q[0]; desiredY = q[1]; desiredZ = q[2];
     }
     // spaces outside the building raycast adjust the camera themselves (home.js: the flat, the garage)
@@ -3809,9 +3810,8 @@ export function update3D(dt, world) {
     camAnchorPrev = camVeh ? { x: eyeX, y: eyeY, z: eyeZ } : null;
     if (snap) { camBase.set(desiredX, desiredY, desiredZ); camBaseInit = true; }
     else {
-      camBase.x += (desiredX - camBase.x) * lerpT;
-      camBase.y += (desiredY - camBase.y) * lerpT;
-      camBase.z += (desiredZ - camBase.z) * lerpT;
+      const st = followLerpStep(camBase, { x: desiredX, y: desiredY, z: desiredZ }, { x: eyeX, y: eyeY, z: eyeZ }, lerpT, dt, camVeh ? { maxSpeed: Infinity, minArm: 0 } : undefined); // #1553: begrensde stap, nooit door het hoofd (cammotion.js)
+      camBase.set(st.x, st.y, st.z);
     }
     // (#463) de getekende stand is de geïnterpoleerde stand: bij snelheid loopt de camera achter
     // en snijdt hij de hoek af. Daarom dezelfde controles nog eens op de stand die echt getekend
@@ -3825,6 +3825,8 @@ export function update3D(dt, world) {
         camBase.set(eyeX + bx * k, eyeY + by * k, eyeZ + bz * k);
       }
     }
+    // #1517: ook de getekende stand (na de lerp en de muurtrek) blijft uit de meubels van een binnenruimte, met de terugval dichtbij de speler
+    if (world.camInterior && world.camInterior.boxes && world.camInterior.boxes.length && !camVeh && !noCollide) camBase.fromArray(guardInterior(world.camInterior, [eyeX, eyeY, eyeZ], [camBase.x, camBase.y, camBase.z]));
     // nooit in de eigen auto of bus, ook niet als een muur hem naar binnen trok
     if (veh && veh.model && !veh.isBoat && !veh.isHeli) {
       const q = camClearOfVehicle(camBase.x, camBase.y, camBase.z, veh);

@@ -141,6 +141,7 @@ export class Input {
     });
     document.addEventListener('pointerlockchange', () => {
       this.mouse.locked = !!document.pointerLockElement;
+      this.mouse.dx = 0; this.mouse.dy = 0; // #1553: wat zich opstapelde rond het verliezen of terugkrijgen van de lock is geen draai
       this._lockAsked = null;
       if (this.mouse.locked) this._lockFails = 0;
       else this.mouse.down = false;

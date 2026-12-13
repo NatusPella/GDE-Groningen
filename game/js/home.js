@@ -61,7 +61,8 @@ import { isVillageMiniActive } from './dorpsuitjes.js';
 import { isActivityActive } from './activities.js';
 import { buildHelipadMesh } from './heli3d.js';
 import { tagPleiadenlaan, tagKorenbloemstraat } from './thuis3d.js';
-import { makeFlatPlan } from './flatplan.js';
+import { makeFlatPlan, FLAT_WALL_H } from './flatplan.js';
+import { clearCamera } from './interiorcam.js';
 import { chooseSpawn, chooseFlatSpawn, binnenOpslag, readIndoorSave, makeIndoorWait, tickBinnenWacht, binnenPending } from './spawnbinnen.js';
 import { homeOf, DEFAULT_HOME } from './homebase.js';
 import { getSettings } from './settings.js';
@@ -1053,6 +1054,7 @@ function exitFlatNow(w) {
   }
   disposeHomeExterior(inside.flatMesh);
   inside = null;
+  if (w.camInterior && w.camInterior.flat) w.camInterior = null; // #1517
   if (home.towerBuilding) setBuildingHidden(home.towerBuilding, false);
 }
 
@@ -1537,6 +1539,24 @@ function keepInFlat(dt, w) {
   setFlatWalls(inside.flatMesh, camLocal, toFlat(p.x, p.y), dt);
 }
 
+// #1517: de meubels van de flat voor de volgcamera (interiorcam.js clearCamera, scene3d.js): als dozen in wereldassen, tot de
+// bovenkant van de binnenmuren; de camera blijft erboven (CAM_ABOVE_FLOOR) en valt anders terug naar een plek dicht bij de speler.
+// De arm blijft zoals homeCamera hem zet (INTERIOR_CAM): arm 1. Elke halve seconde opnieuw, want de meubels worden verplaatst en gekocht.
+function flatCamStand(w) {
+  const f = home.flat, now = w.time || 0;
+  if (w.camInterior && w.camInterior.flat && now - w.camInterior.at < 0.5 && now >= w.camInterior.at) return;
+  // de dozen in de eigen assen van de flat (de flat staat gedraaid in de wereld): de guard rekent daar en zet het resultaat terug
+  const boxes = [...furnitureStockSolids(f.solids), ...furnitureSolids()].map((s) => ({ x0: s[0], x1: s[2], z0: s[1], z1: s[3], y0: FLOOR_TOP, y1: FLOOR_TOP + FLAT_WALL_H - 0.3 }));
+  const opts = { minY: FLOOR_TOP + FLAT_WALL_H + 0.2 }; // boven de binnenmuren; het plafond is weggesneden, dus geen maxY
+  const guard = (eye, cam) => {
+    const e = toFlat(eye[0], eye[2]), c = toFlat(cam[0], cam[2]);
+    const q = clearCamera([e.lx, eye[1], e.lz], [c.lx, cam[1], c.lz], boxes, opts);
+    const wp = f.fl(q[0], q[2]);
+    return [wp[0], q[1], wp[1]];
+  };
+  w.camInterior = { flat: true, at: now, arm: 1, boxes, guard };
+}
+
 // scene3d's follow camera (world.camAdjust, three.js axes: y is up). In the
 // flat a little closer and always above the cutaway walls; outside, never
 // behind the garage's walls while they are up.
@@ -1599,6 +1619,7 @@ export function updateHome(dt, w) {
     const away = lx < -1.5 || lx > f.w + 1.5 || lz < -1.5 || lz > f.d + 1.5;
     if (p.inVehicle || w.pigeonMode || away) dropFlat(w);
     else keepInFlat(dt, w);
+    flatCamStand(w);
     updateFlatGeluid(!!inside, lx, lz); // flatgeluid.js: kamertoon, koelkast, de stad gedempt door het glas
   } else updateFlatGeluid(false);
   tickT -= dt;

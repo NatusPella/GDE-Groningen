@@ -40,7 +40,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | Document | Waar het over gaat |
 |---|---|
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |
-| [ACTIONS.md](<ACTIONS.md>) | Naslag. GitHub Actions: welke workflows er zijn (tests in delen, wereldbouw, rooktest op Windows), wanneer ze draaien, hoe je ze start en wat ze kosten (#1505) |
+| [ACTIONS.md](<ACTIONS.md>) | Naslag. GitHub Actions: welke workflows er zijn (release op een tag, tests in delen, wereldbouw, zware audits, rooktest op Windows), wanneer ze draaien, hoe je een release proeft en wat ze kosten (#1505) |
 | [1.0-TRACK.md](<1.0-TRACK.md>) | Deze pagina bundelt wat er voor de publicatie en 1.0 lokaal is gedaan en wat alleen de eigenaar |
 | [3d-model-prompts.md](<3d-model-prompts.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/ui-taal.md`](../.specs-fire/standards/… |
 | [AAA-JUICE-23-11.md](<AAA-JUICE-23-11.md>) | Game feel 23-11: wat er al was en wat er bij kwam (landingen met stof, camerazakking en haptiek, voertuigdreun, snelheidsstrepen). |
@@ -118,6 +118,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [MERKENCHECK.md](<MERKENCHECK.md>) | Datum: 17 oktober 2026. Geen juridisch advies. |
 | [MERKENREGISTER.md](<MERKENREGISTER.md>) | Stand: 18 oktober 2026. Dit register hoort bij de constitution in |
 | [MOBIEL-RAPPORT.md](<MOBIEL-RAPPORT.md>) | Gemeten en bekeken in Electron met Chromium-apparaatemulatie (`--emulate-mobile`, touchbediening geforceerd… |
+| [MISSIEFEEDBACK.md](<MISSIEFEEDBACK.md>) | Het ene missiefeedback-component (doel, voortgang, wat nu, waarom wachten, de maat) voor missies, bijbanen en minigames, hoe je je sim aansluit, de voorbeelden padel (cooldown mag een stap niet blokkeren) en de soepkoerier, en wat open staat (#1544, #1546). |
 | [MISSIEBALANS.md](<MISSIEBALANS.md>) | Branch-aware missiecurve, uitschieters en de ontwerpregel voor lange/korte missies (#829). |
 | [MULTIPLAYER-VISIE.md](<MULTIPLAYER-VISIE.md>) | De visie van de eigenaar (besluiten van 23-10, 24-10 en 6-11), op één plek. In gesprekken zeggen we multipl… |
 | [MUZIEK.md](<MUZIEK.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/mechanica.md`](../.specs-fire/standard… |

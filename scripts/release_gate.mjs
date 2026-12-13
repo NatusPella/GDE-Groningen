@@ -9,6 +9,8 @@
 //   node scripts/release_gate.mjs --stage=review                 (reviewpakket klaarzetten)
 //   node scripts/release_gate.mjs --stage=review --finalize      (ingevulde reviews triëren)
 //   node scripts/release_gate.mjs --verify [--out=<runmap>]      (poort voor desktop/release.sh)
+//   node scripts/release_gate.mjs --verify --file=release/gate-bewijs.json   (poort voor release.yml in Actions, #1505)
+//   node scripts/release_gate.mjs --export-evidence             (laatste rapport als bewijs naar release/gate-bewijs.json)
 //
 // Exitcodes, gelijk aan scripts/test_all.mjs: 0 groen, 1 rood, 2 crash, 3 niets/onvolledig gemeten.
 // Een fase die niet kon draaien (geen wereld, geen Electron, geen beelden) heet onvolledig en is
@@ -385,7 +387,8 @@ const HELP = `Releasegate voor GDE Groningen.
   node scripts/release_gate.mjs --plan [--from=<tag>] [--all]
   node scripts/release_gate.mjs --stage=auto|all|static|world|perf|visual|review [--out=<map>]
   node scripts/release_gate.mjs --stage=review --finalize
-  node scripts/release_gate.mjs --verify [--out=<runmap>]
+  node scripts/release_gate.mjs --verify [--out=<runmap>|--file=release/gate-bewijs.json]
+  node scripts/release_gate.mjs --export-evidence [--out=<runmap>]
 
 Opties:
   --from=<tag>        diff sinds deze tag (standaard: laatste tag)
@@ -402,6 +405,8 @@ Opties:
   --commit=<sha>      commit voor de review (standaard HEAD)
   --finalize          reviewrapporten triëren
   --verify            een bewaard rapport keuren (voor desktop/release.sh)
+  --file=<pad>        bij --verify: een vastgelegd bewijsbestand (release/gate-bewijs.json)
+  --export-evidence   het laatste rapport (zonder lokale paden) naar release/gate-bewijs.json schrijven
 `;
 
 function main() {
@@ -434,13 +439,31 @@ function main() {
 
   if (flag('help') || process.argv.includes('--help')) { console.log(HELP); return 0; }
 
+  // --export-evidence: het laatste gate-rapport als bewijs in de repo zetten (release/gate-bewijs.json). De coördinator
+  // voert de AI-review lokaal uit (de sleutel mag niet in Actions) en commit dit bestand; release.yml keurt het
+  // vóór de tag met --verify --file (#1505). Lokale paden worden eruit gehaald.
+  if (flag('export-evidence')) {
+    let run = outArg ? ctx.out : '';
+    if (!run) { try { run = JSON.parse(fs.readFileSync(LATEST, 'utf8')).run; } catch { console.error('Geen bewaard gate-rapport gevonden; draai eerst de gate.'); return 3; } }
+    let gate = null;
+    try { gate = JSON.parse(fs.readFileSync(path.join(run, 'release-gate.json'), 'utf8')); } catch { console.error(`Geen leesbaar gate-rapport op ${run}`); return 3; }
+    const schoon = JSON.parse(JSON.stringify(gate, (k, v) => (k === 'out' || k === 'log' ? undefined : v)));
+    const doel = path.join(ROOT, 'release', 'gate-bewijs.json');
+    fs.mkdirSync(path.dirname(doel), { recursive: true });
+    fs.writeFileSync(doel, JSON.stringify(schoon, null, 1) + '\n');
+    console.log(`Bewijs geschreven: ${path.relative(ROOT, doel)} (commit ${String(gate.commit).slice(0, 10)}, ${gate.verdict && gate.verdict.status}). Commit dit bestand; het mag na de gate-run veranderen zonder de gate te herhalen.`);
+    return 0;
+  }
+
   // --verify: het bewaarde rapport tegen de huidige commit keuren.
   if (stageArg === 'verify' || flag('verify')) {
+    // --file=<pad>: een vastgelegd bewijsbestand (release/gate-bewijs.json), zoals release.yml in Actions het keurt (#1505)
+    const fileArg = arg('file', '');
     let run = ctx.out;
-    if (!outArg) {
+    if (!outArg && !fileArg) {
       try { run = JSON.parse(fs.readFileSync(LATEST, 'utf8')).run; } catch { console.error('Geen bewaard gate-rapport gevonden; draai eerst de gate.'); return 3; }
     }
-    const bestand = path.join(run, 'release-gate.json');
+    const bestand = fileArg ? path.resolve(fileArg) : path.join(run, 'release-gate.json');
     let gate = null;
     try { gate = JSON.parse(fs.readFileSync(bestand, 'utf8')); } catch { console.error(`Geen leesbaar gate-rapport op ${bestand}`); return 3; }
     const v = verifyGate(gate, {

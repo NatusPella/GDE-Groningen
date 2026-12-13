@@ -14,7 +14,48 @@ De repo is publiek, dus Actions-minuten zijn gratis en onbeperkt (besluit eigena
 | `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
 | `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
 | `beeld.yml` | met de hand; push naar `ci/**` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
-| `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml`, `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand, via `scripts/release_builds.mjs` | bestaande release- en publicatieworkflows, zie [RELEASEN.md](RELEASEN.md) | zie RELEASEN.md |
+| `release.yml` (Release) | een tag `vX.Y.Z` (echt), `vX.Y.Z-proef.N` (proef), een push naar `ci/release-proef` (droogloop), of met de hand | de hele release: controles, gate-bewijs, tests, wereld, vier platformbuilds, notities, pre-release, updatebestand, comment op #116, Pages | zie "Release" |
+| `zware-audits.yml` (Zware audits) | push naar `main` en met de hand | `drive_audit`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit` en de Electron-verhaaltest onder Xvfb, niet-blokkerend | zie "Zware audits" |
+| `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
+| `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand; `pages-deploy.yml` ook aangeroepen door `release.yml` | publicatie van de webversie en de Android-branchbouw | zie RELEASEN.md |
+
+## Release (`release.yml`)
+
+De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte release:
+
+1. **Lokaal, de enige dingen die niet in Actions kunnen:**
+   - de releasegate draaien en de AI-code-review doen (ADR 0034). De reviewers hebben een sleutel nodig die niet in Actions mag staan (constitutie 5), dus dit blijft lokaal: `node scripts/release_gate.mjs --stage=auto --from=<vorige tag>`, reviewen, `--stage=review --finalize`;
+   - het bewijs vastleggen: `node scripts/release_gate.mjs --export-evidence` schrijft `release/gate-bewijs.json` (het gate-rapport zonder lokale paden). Commit dat bestand. Samen met `release/owner-review.json` is dit wat Actions keurt;
+   - de versie ophogen: `node scripts/release/bump_version.mjs minor|patch` (zet `desktop` en `android` package en lock gelijk) en de sectie `## [X.Y.Z] - datum` in `CHANGELOG.md` schrijven;
+   - commit, push naar `main`, wacht op een groene Tests-run, en dan: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+2. **In Actions (`release.yml`):**
+   1. `plan`: de tag moet `vX.Y.Z` zijn, de versies in `desktop/` en `android/` (package en lock) moeten gelijk zijn en de changelogsectie moet gevuld zijn (`scripts/release/ci_checks.mjs`); bepaalt de vorige release en of de wereld opnieuw moet.
+   2. `bewijs`: `release_gate.mjs --verify --file=release/gate-bewijs.json --allow-release-commit` (het bewijs moet groen zijn op de code-commit; daarna mogen alleen release-metadata, de changelog en de bewijsbestanden zijn veranderd), plus `rules_audit --from=<vorige release>`, `spec_check`, `text_audit` en `secrets_scan --require-history`. **Zonder groen bewijs faalt een echte release** (bij een proef of droogloop alleen een melding).
+   3. `tests`: `test.yml` als aanroep (vier delen op Linux en op Windows).
+   4. `wereld`: `gde-world.tgz` van de vorige release als de wereldbouw sinds die release niet is aangeraakt (dezelfde paden als de push-trigger van `world-build.yml`); anders `world-build.yml` (ca. 45 tot 55 min). Met de hand te sturen via `wereld_bron` (`auto`, `vorige`, `bouwen`, `run` met `wereld_run`).
+   5. De vier platformbuilds, parallel, uit dezelfde commit en dezelfde wereld, als artifacts: Windows (installer, zip, portable) op `windows-latest`, macOS-dmg op `macos-latest`, Linux (AppImage, zsync, tar.gz) en Android-debug-APK op `ubuntu-latest`. Het zijn de bestaande `*-release.yml` met `alleen_artifact`; losse start met de hand werkt nog als vroeger.
+   6. `notities`: `scripts/release/release_notes.mjs` bouwt de notities en `SHA256SUMS.txt`, en controleert dat er geen `@`-vermelding in staat.
+   7. `publiceren` (environment `release`, alleen de eigenaar): maakt de pre-release met de notities, alle bijlagen, `SHA256SUMS.txt`, `gde-world.tgz` en `CHANGELOG-X.Y.Z.md`; werkt `update/latest.json` bij (commit door `github-actions[bot]` op `main`); zet de comment met de playtesters op #116.
+   8. `pages`: `pages-deploy.yml` als aanroep, alleen na een geslaagde echte release.
+
+**Releasenotities** (afspraak eigenaar 13-12): kop en korte samenvatting; installatieregels; **wat is getest en wat niet** (stand van de gate per fase, de AI-review, de testuitslag in Actions en een vaste lijst met wat niet is bewezen); de downloads met grootte en sha256; en de **volledige** changelogsectie in het Nederlands. GitHub weigert notities boven 125.000 tekens (HTTP 422). Past de sectie daar niet in (0.70.0: 136 kB), dan wordt hij op een regelgrens ingekort met een verwijzing, en staat de volledige log als bijlage `CHANGELOG-X.Y.Z.md` op de release; er staat dus nooit alleen een link. Geen namen of `@`-vermeldingen in de notities; die staan alleen in de comment op #116. `desktop/release.sh` (de lokale terugval) bouwt zijn notities met dezelfde module.
+
+**Proeven.** Elke wijziging aan de workflows beproef je zonder echte release:
+- *Droogloop:* push naar `ci/release-proef` (of `workflow_dispatch` met `dry_run` aan). Alles draait, er wordt niets gepubliceerd; de notities staan in de samenvatting en in het artifact `releasepakket`. Het gate-bewijs mag dan rood zijn (de stap meldt het).
+- *Proeftag:* `git tag v<huidige versie>-proef.1 && git push origin v<huidige versie>-proef.1`. Maakt een pre-release met de titel "PROEF ...", zonder updatebestand, comment op #116 en Pages. Opruimen: `gh release delete <tag> --cleanup-tag --yes`.
+- *Herhalen:* mislukte run op een echte tag? Los het op in een nieuwe commit op `main`, verplaats de tag niet; start `workflow_dispatch` met `dry_run` uit op de tag (de run bouwt uit de tag, dus een fout in de workflow zelf vraagt een nieuwe tag of een nieuwe patch).
+
+**Rechten en geheimen.** Alleen de standaard `GITHUB_TOKEN`, met per taak de minimale rechten (`contents: write` alleen waar iets op de release komt; `pages: write` en `id-token: write` alleen bij Pages). Elke taak heeft de owner-guard (`github.actor == github.repository_owner`) en `publiceren` hangt voor een echte release aan het environment `release` (verplichte beoordelaar: de eigenaar keurt de run goed in GitHub; een proef, die alleen een als PROEF gemerkte pre-release maakt, draait zonder die goedkeuring in het environment `build`). Geen acties buiten de hoofdversies, geen `${{ github.event.* }}` of invoer in een `run:` (alleen via `env:`), en `release.yml` schrijft zelf geen cache. Wat ontbreekt:
+- **Code signing:** er zijn geen Apple- of Windows-certificaten, dus de dmg, de Windows-bestanden en de AppImage zijn niet ondertekend en niet genotariseerd. De notities zeggen dat. Ondertekenen kan pas met geheimen van de eigenaar (`CSC_LINK`, `CSC_KEY_PASSWORD`, Apple-sleutel) die hier bewust niet zijn verzonnen.
+- **De AI-review en de TTS-sleutel (LiteLLM)** staan niet in Actions (constitutie 5; ADR 0034): de review is lokaal en alleen het bewijs gaat de repo in.
+- **Environment `release` zonder beoordelaar:** zolang de eigenaar er geen verplichte beoordelaar op zet, is de owner-guard het enige slot (zie RELEASEN.md). `main` beschermd? Dan faalt het bijwerken van `update/latest.json` met een melding en draai je `node scripts/update_manifest.mjs vX.Y.Z --push` zelf.
+- **De wereld uit Actions is niet bit-voor-bit de lokale** (andere Geofabrik-datum, zie "Bekende afwijkingen"). Daarom hergebruikt `auto` de wereld van de vorige release zolang de wereldbouw niet is aangeraakt; pin de ruwe data (zie hierboven) voordat je een in Actions gebouwde wereld uitbrengt.
+
+## Zware audits (`zware-audits.yml`)
+
+Bij een push naar `main` (en met de hand) draaien de wereldchecks die niet in `test.yml` zitten, elk als eigen job met `continue-on-error` (niet-blokkerend): `drive_audit --strict`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit`, en de Electron-verhaaltest. Ze bouwen de wereld niet opnieuw (dat doet `world-build.yml` bij een wijziging aan de wereldbouw): `scripts/ci/fetch_world.sh` neemt de nieuwste geslaagde `world-build`-run (artifacts `gde-world` en `gde-province-cache`, 30 dagen) of het asset van de nieuwste release; zonder ruwe data melden `ring_probe` en `province_test` "SKIP". De taak `Rapport` zet de uitslag per taak in de samenvatting; logs staan in de artifacts `auditrapport-<taak>`. Handmatig: `gh workflow run zware-audits.yml --ref main -f alleen=drive_audit -f wereld_run=<id>`.
+
+**Verhaaltest onder Xvfb.** Linux-runner, Electron uit `npm ci`, `xvfb-run` met software-GL (`--no-sandbox --in-process-gpu`), `--story-test` met `GDE_STORY_WERELDCONTROLES=0` zoals `test_all.mjs`. Een PASS bewijst dat het verhaal doorloopt en geen NaN-geometrie geeft; het bewijst niets over framesnelheid of echte GPU's.
 
 ## Tests (`test.yml`)
 
@@ -83,7 +124,7 @@ Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een limiet.
 
 ## Niet gedaan
 
-- De Electron-verhaaltest (Xvfb) en de zware audits (`drive_audit`, `network_drive_test`) staan nog niet in Actions.
+- Code signing en notarisatie (geen certificaten), de AI-review en de TTS in Actions (sleutel mag er niet in), en bewijs dat de Actions-builds van macOS, Linux en Android op echte hardware starten.
 - Bit-voor-bit gelijkheid met de lokale wereld is niet bewezen: de lokale bouw gebruikte een Geofabrik-extract van een andere datum. Vergelijk met `SHA256SUMS-bestanden.txt` zodra de ruwe data is vastgepind.
 
 ## Gemeten (12-12, eerste proefruns op ci/actions)

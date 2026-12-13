@@ -126,12 +126,12 @@ export function scanRequired(files, gitignoreText) {
   return out;
 }
 
-/** Alleen met de hand te starten (workflow_dispatch, geen push/pull_request/schedule)? Dan publiceert het niet vanzelf. */
+/** Alleen met de hand te starten (workflow_dispatch, of aangeroepen door een andere workflow; geen push/pull_request/schedule)? Dan publiceert het niet vanzelf. */
 export function isManualOnly(text) {
   const on = text.match(/^on:[ \t]*\r?\n((?:[ \t]+.*\r?\n?|[ \t]*\r?\n)*)/m);
   if (!on) return false;
   const keys = [...on[1].matchAll(/^ {2}([A-Za-z_]+):/gm)].map((m) => m[1]);
-  return keys.length > 0 && keys.every((k) => k === 'workflow_dispatch');
+  return keys.length > 0 && keys.every((k) => k === 'workflow_dispatch' || k === 'workflow_call');
 }
 
 // Release-workflows (#558): een collaborator met push mag geen release of asset publiceren. Zo'n
@@ -154,16 +154,16 @@ export function scanWorkflow(file, text) {
   const out = [];
   const manual = isManualOnly(text);
   const g = releaseGuard(text);
-  // Environment (verplichte beoordelaar) plus owner-guard: publiceren kan alleen met akkoord van de eigenaar (#558), dus WARN
-  const guarded = g.publishes && g.environment && g.ownerOnly;
+  // een tag-workflow (release.yml, #1505) start wel vanzelf, maar alleen voor de eigenaar (owner-guard) en achter het environment release
+  const guarded = !manual && g.environment && g.ownerOnly;
   text.split(/\r?\n/).forEach((l, i) => {
     if (/^\s*#/.test(l)) return;
     for (const r of WORKFLOW_RISK) {
       if (!r.re.test(l)) continue;
       out.push(manual
         ? { level: 'WARN', rule: 'workflow-handmatig', file, line: i + 1, detail: r.name + ' (alleen workflow_dispatch: start niet vanzelf; eigenaar beslist, #83)' }
-        : guarded && r.name !== 'Pages-deploy' && r.name !== 'zichtbaarheid'
-          ? { level: 'WARN', rule: 'workflow-afgeschermd', file, line: i + 1, detail: r.name + ' (environment met beoordelaar en owner-guard: alleen met akkoord van de eigenaar)' }
+        : guarded
+          ? { level: 'WARN', rule: 'workflow-eigenaar', file, line: i + 1, detail: r.name + ' (start op een tag, maar alleen voor de eigenaar en achter het environment release; #1505)' }
           : { level: 'FAIL', rule: 'workflow-publiceert', file, line: i + 1, detail: r.name });
     }
   });

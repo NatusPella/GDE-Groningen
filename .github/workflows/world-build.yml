@@ -46,6 +46,25 @@ on:
         required: false
         default: ''
         type: string
+  # aangeroepen door release.yml en zware-audits.yml (#1505): dezelfde invoer; wat leeg is, is zoals bij de standaard
+  workflow_call:
+    inputs:
+      ruwe_sleutel:
+        required: false
+        default: 'v1'
+        type: string
+      ruwe_release:
+        required: false
+        default: ''
+        type: string
+      testen:
+        required: false
+        default: false
+        type: boolean
+      wereld_run:
+        required: false
+        default: ''
+        type: string
   # bij een wijziging aan de wereldbouw op main (niet bij elke commit: dit kost een paar uur)
   push:
     # ci/actions: de proefbranch waarop deze workflow wordt beproefd (een nieuwe workflow is pas met de hand te starten als hij op main staat)
@@ -67,7 +86,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: world-build-${{ github.ref }}
+  group: world-build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -204,7 +223,7 @@ jobs:
     name: ${{ matrix.taak }}
     needs: [ruwe-data, bouwen]
     # bouwen mag overgeslagen zijn (invoer wereld_run): dan test deze job de wereld van die eerdere run
-    if: github.actor == github.repository_owner && !cancelled() && needs.ruwe-data.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.bouwen.result) && (github.event_name != 'workflow_dispatch' || inputs.testen)
+    if: github.actor == github.repository_owner && !cancelled() && needs.ruwe-data.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.bouwen.result) && toJSON(inputs.testen) != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     # de wereldtests van run_tests melden alleen (zacht): op de verse Geofabrik-extract van vandaag wijken ca. 14

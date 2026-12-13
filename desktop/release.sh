@@ -171,62 +171,10 @@ git push -q origin "$TAG"
 
 PRE=""
 case "$VERSION" in 0.*) PRE="--prerelease" ;; esac
-LINUX_NOTES=""
-if [ -n "$LINUX" ]; then
-  LINUX_NOTES="**Linux en Steam Deck** (x64, ook niet ondertekend): download \`GDE-Groningen-$VERSION-x86_64.AppImage\`,
-maak hem uitvoerbaar (rechtsklik > Eigenschappen > Uitvoerbaar, of \`chmod +x\`) en start hem. Op de Steam Deck:
-download hem in de bureaubladmodus en zet hem met **Aan Steam toevoegen** in de Gamemodus. Liever geen AppImage?
-Pak \`GDE-Groningen-$VERSION-linux.tar.gz\` uit en start \`gde-groningen\`.
-
-"
-fi
 # collaborators are mentioned only in the comment on the standing issue (not in the release notes)
 REPO_SLUG="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)"
 OWNER_LOGIN="${REPO_SLUG%%/*}"
 MENTIONS="$(gh api "repos/$REPO_SLUG/collaborators" --jq '[.[] | "@" + .login] | join(" ")' 2>/dev/null || true)"
-if [ -n "$MAC" ]; then
-  MAC_NOTES="**macOS** (Apple Silicon en Intel): open \`GDE-Groningen-$VERSION-mac.dmg\` en sleep GDE Groningen naar Programma's.
-De eerste keer: open de app, klik **Gereed** bij de melding, ga naar **Systeeminstellingen > Privacy en beveiliging**
-en klik onderaan op **Open toch**. Daarna start hij gewoon.
-
-"
-else
-  MAC_NOTES="**macOS:** voor deze versie is er nog geen dmg; die volgt later.
-
-"
-fi
-NOTES="$(mktemp)"
-cat > "$NOTES" <<EOF
-## GDE Groningen – Zomer vol misdaad $VERSION
-
-$CHANGES
-
-## Installeren
-
-> **Let op: deze bestanden zijn niet ondertekend.** GDE Groningen is een gratis
-> hobbyproject zonder betaalde Apple- of Microsoft-certificaten. Daarom
-> waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten
-> zien hoe je hem toch opent.
-
-**Windows** (64-bit), kies er één:
-- **Installer (aanbevolen):** \`GDE-Groningen-$VERSION-windows-setup.exe\`. Dubbelklik: hij installeert het spel alleen voor jou
-  (geen beheerdersrechten nodig), zet een snelkoppeling op het bureaublad en in Start en start het spel. Verwijderen kan via
-  Instellingen > Apps; je saves blijven dan staan.
-- **Zip, zonder installatie:** \`GDE-Groningen-$VERSION-windows.zip\`. Rechtsklik > **Alles uitpakken**, open de map en start
-  \`GDE Groningen.exe\`.
-- **Portable:** \`GDE-Groningen-$VERSION-windows-portable.exe\`. Eén bestand, maar dat pakt zich bij elke start opnieuw uit:
-  het starten duurt daardoor minuten. Neem liever de installer of de zip.
-
-Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
-
-De sha256 van de Windows-builds en van \`gde-world.tgz\` staat in \`SHA256SUMS.txt\`; controleer met
-\`sha256sum -c SHA256SUMS.txt\` (macOS: \`shasum -a 256 -c\`). De builds voor macOS, Linux en Android
-worden door Actions gemaakt en staan niet in dat bestand.
-
-${MAC_NOTES}${LINUX_NOTES}Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.
-Op de Mac kun je de oude app daarna uit Programma's weggooien.
-
-EOF
 # sha256 van wat dit script uploadt, zodat een speler kan controleren wat hij downloadt (#483).
 # De Actions-builds (macOS, Linux, Android) komen later binnen en staan er bewust niet in.
 HASHES="dist/SHA256SUMS.txt"
@@ -234,19 +182,21 @@ HASHES="dist/SHA256SUMS.txt"
 for f in $UPLOADS; do
   node ../scripts/release_hashes.mjs "$f" >> "$HASHES" || { echo "sha256 van $f mislukt"; exit 1; }
 done
-# De release wordt in één keer met alle bestanden aangemaakt. De eigenaar kan in
-# GitHub (Settings → General → Releases) "immutable releases" aanzetten; dat staat
-# nu nog uit (gemeten `immutable:false`, zie docs/RELEASEN.md) en is een
-# eigenaarsbesluit, geen technische grendel in dit script. Met of zonder die
-# instelling werkt deze aanroep; bij een mislukte upload blijven de builds in
-# dist/ staan.
-# GitHub weigert notities boven 125000 tekens (HTTP 422): gebruik dan korte notities met een link naar de changelog
-if [ "$(wc -c < "$NOTES")" -gt 120000 ]; then
-  echo "Releasenotities zijn te lang voor GitHub; korte notities met link naar CHANGELOG.md."
-  SHORT="$(mktemp)"
-  { echo "## GDE Groningen – Zomer vol misdaad $VERSION"; echo; echo "De volledige lijst met wijzigingen staat in de [changelog](https://github.com/$REPO_SLUG/blob/$TAG/CHANGELOG.md)."; echo; sed -n '/^## Installeren/,$p' "$NOTES"; } > "$SHORT"
-  mv "$SHORT" "$NOTES"
-fi
+# Notities (#1505): dezelfde bouwer als release.yml (scripts/release/release_notes.mjs): korte samenvatting,
+# installatieregels, teststand en gate, downloads met sha256 en de VOLLEDIGE changelogsectie. Past die niet
+# in de 125000 tekens van GitHub, dan wordt hij ingekort en staat de hele log als bijlage CHANGELOG-<versie>.md.
+# Geen namen of @-vermeldingen in de notities; die gaan alleen als comment op de vaste issue.
+NOTES="$(mktemp)"
+GATE_FILE=""; [ -f ../release/gate-bewijs.json ] && GATE_FILE="../release/gate-bewijs.json"
+if [ "${GDE_RELEASE_SKIP_GATE:-}" = "1" ]; then TESTS_TXT="NIET gedraaid (releasegate overgeslagen met GDE_RELEASE_SKIP_GATE=1)"
+elif [ "${GDE_RELEASE_SKIP_TESTS:-}" = "1" ]; then TESTS_TXT="NIET gedraaid (GDE_RELEASE_SKIP_TESTS=1)"
+else TESTS_TXT="de releasegate (fase static met de volledige suite) of de CI-selectie was groen vóór de bouw (lokale release)"; fi
+FILE_LIST="$(printf '%s' "$UPLOADS" | tr -s ' ' ',' | sed 's/^,//;s/,$//')"
+node ../scripts/release/release_notes.mjs --tag="$TAG" --bestanden="$FILE_LIST" --gate="$GATE_FILE" --repo="$REPO_SLUG" --tests="$TESTS_TXT" --out="$NOTES" --log-uit=dist   || { echo "Releasenotities bouwen mislukt (staat de sectie in CHANGELOG.md?)"; exit 1; }
+UPLOADS="$UPLOADS dist/CHANGELOG-$VERSION.md"
+# De release wordt in één keer met alle bestanden aangemaakt. De eigenaar kan in GitHub (Settings -> General -> Releases)
+# "immutable releases" aanzetten; dat staat nu nog uit (gemeten `immutable:false`, zie docs/RELEASEN.md) en is een
+# eigenaarsbesluit, geen technische grendel in dit script. Bij een mislukte upload blijven de builds in dist/ staan.
 gh release create "$TAG" --title "GDE Groningen $VERSION" --notes-file "$NOTES" $PRE $UPLOADS "$HASHES" \
   || { echo "Release aanmaken of uploaden mislukt (builds stay in dist/)"; exit 1; }
 rm -f "$NOTES"

@@ -22,6 +22,31 @@ on:
         default: false
         type: boolean
 
+  # Aanroep vanuit release.yml (#1505): bouwt uit de run en zet het resultaat als artifact in plaats van op een release.
+  # `tag` is dan de versietag (vX.Y.Z, voor de bestandsnamen), `ref` de echte ref (ook een proeftag of branch).
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      ref:
+        required: false
+        default: ''
+        type: string
+      alleen_artifact:
+        required: false
+        default: false
+        type: boolean
+      wereld_artifact:
+        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
+        required: false
+        default: ''
+        type: string
+      arm64:
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   contents: write
 
@@ -36,7 +61,8 @@ jobs:
     # environment 'release' hoort daarnaast een verplichte beoordelaar (de eigenaar) te hebben; dat is
     # een eenmalige instelling in GitHub (docs/RELEASEN.md).
     if: github.actor == github.repository_owner
-    environment: release
+    # losse aanroep: environment release (verplichte beoordelaar); vanuit release.yml bouwt hij alleen een artifact en publiceert hij niets
+    environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -49,7 +75,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ inputs.ref || inputs.tag }}
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -58,10 +85,27 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
 
       - name: De gestagede wereld van de release
+        if: ${{ inputs.wereld_artifact == '' }}
         run: |
           mkdir -p "$RUNNER_TEMP/gde-world"
           gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
             || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
+          # tar op Windows leest "D:..." als een andere computer: eerst naar de map
+          cd "$RUNNER_TEMP/gde-world"
+          tar xzf gde-world.tgz
+          test -f world/index.json
+          echo "GDE_PREBUILT_WORLD=$(cygpath -w "$RUNNER_TEMP/gde-world/world")" >> "$GITHUB_ENV"
+
+      - name: De gestagede wereld van de run
+        if: ${{ inputs.wereld_artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.wereld_artifact }}
+          path: ${{ runner.temp }}/gde-world
+
+      - name: Wereld uitpakken (uit de run)
+        if: ${{ inputs.wereld_artifact != '' }}
+        run: |
           # tar op Windows leest "D:..." als een andere computer: eerst naar de map
           cd "$RUNNER_TEMP/gde-world"
           tar xzf gde-world.tgz
@@ -100,6 +144,7 @@ jobs:
           head -c 2 "$ZIP" | od -An -c | grep -q 'P   K'
 
       - name: Naar de release
+        if: ${{ !inputs.alleen_artifact }}
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
@@ -112,6 +157,7 @@ jobs:
       # De lokale SHA256SUMS hoort bij de lokaal gebouwde Windows-bestanden; deze workflow vervangt ze
       # (--clobber), dus de hash moet opnieuw (#576). De regel van gde-world.tgz blijft staan.
       - name: SHA256SUMS opnieuw na de upload
+        if: ${{ !inputs.alleen_artifact }}
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
@@ -126,3 +172,16 @@ jobs:
           for f in $FILES; do node ../scripts/release_hashes.mjs "$f" >> dist/SHA256SUMS.new; done
           mv dist/SHA256SUMS.new dist/SHA256SUMS.txt
           gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.alleen_artifact }}
+        with:
+          name: build-windows
+          path: |
+            desktop/dist/GDE-Groningen-*-windows-setup.exe
+            desktop/dist/GDE-Groningen-*-windows.zip
+            desktop/dist/GDE-Groningen-*-windows-portable.exe
+            desktop/dist/GDE-Groningen-*-windows-arm64-portable.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

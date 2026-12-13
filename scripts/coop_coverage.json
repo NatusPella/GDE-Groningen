@@ -413,6 +413,7 @@
     "coopwedstrijd*",
     "multiplayerwedstrijd",
     "simhud",
+    "soepstatus",
     "sim*",
     "reuzenrad*",
     "kermis*",
@@ -432,6 +433,7 @@
     "scripts/coopbezig_test.mjs",
     "scripts/coopstatus_test.mjs",
     "scripts/simhud_layout_test.mjs",
+    "scripts/missiefeedback_test.mjs",
     "scripts/standtabel_test.mjs",
     "scripts/meedoenvorm_test.mjs",
     "scripts/multiplayer_activiteiten_test.mjs",
@@ -2768,6 +2770,10 @@
   {
    "glob": "cutscenes_depth_service_ships",
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net en niets staat in een save."
+  },
+  {
+   "glob": "cammotion",
+   "reden": "Beweging van de volgcamera (#1553): kapt een te grote muisdraai per frame af en begrenst de lerp van de camera; zuiver op het eigen beeld, geen wereld-, save- of netwerkstaat. Elke speler heeft zijn eigen camera."
   },
   {
    "glob": "camsafe",

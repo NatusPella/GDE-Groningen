@@ -20,6 +20,8 @@ import { spawnJobVehicle, randomStreetPoint, vehicleSpeed } from './sidejobkit.j
 import { TRACTOR_MODEL } from './vehicle.js';
 import { ankerMetWeg, STAD } from './bijbaananker.js';
 import { RIT_WERELD, ritAan, ritUit } from './sidejob_rideworld.js';
+import { simHudTik } from './simhud.js';
+import { soepHudModel, soepOordeel } from './soepstatus.js';
 
 const MODELS = {
   fiets: { kind: 'bike' },
@@ -126,14 +128,17 @@ function maak(id, glyph, kleur, baas) {
       for (const e of stapRonde(d.ronde, input, dt)) {
         if (MELDING[e.type] && e.type !== 'done') c.msg(halteTekst(id, e, d), 2.2);
         try { if (W().gebeurtenis) W().gebeurtenis(c, d, e); } catch (er) { console.error(er); }
+        if (e.type === 'knoei') d.knoeiT = c.world.time || 0;
         if (e.type === 'fail') { c.fail(e.why); return; }
         if (e.type === 'done') {
           const r = rondeResultaat(d.ronde);
           if (r.failed) c.fail(r.text);
-          else c.complete({ base: r.base, tip: r.tip, flawless: r.flawless, text: r.text });
+          else c.complete({ base: r.base, tip: r.tip, flawless: r.flawless, text: id === 'fietssoep' ? soepOordeel(s) : r.text }); // #1544: het eindoordeel zegt wat er wegging
           return;
         }
       }
+      // #1544: de soepkoerier ziet hoe de soep ervoor staat (gedeeld missiefeedback-component); alleen de eigen speler, een gast ziet zijn eigen strook
+      if (id === 'fietssoep' && !c.owner) simHudTik(0, soepHudModel(s, { knoeiNu: (c.world.time || 0) - (d.knoeiT ?? -99) < 1.5 }));
       try { if (W().tik) W().tik(c, d, dt); } catch (e) { console.error(e); }
     },
 
@@ -166,7 +171,7 @@ function maak(id, glyph, kleur, baas) {
       return r.ok;
     },
 
-    stop(c) { ritUit(c); },
+    stop(c) { ritUit(c); if (id === 'fietssoep' && !c.owner) simHudTik(0, null); },
   };
 }
 const HULP_R = 12;

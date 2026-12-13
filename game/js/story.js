@@ -83,7 +83,8 @@ import { gatherCreditsStats, creditsStatRows } from './creditsstats.js';
 import { shotNames } from './oudwoudescene.js';
 import { registerMusicProbe } from './scenariomusic.js';
 import { endingProgress, creditsDue, endingLeftText, creditsMoment, aftitelingDue } from './ending.js';
-import { getPadelMatchCount, getPadelSpotsForRender } from './padel.js';
+import { getPadelMatchCount, getPadelSpotsForRender, getPadelNavBaan } from './padel.js';
+import { padelStapVoortgang } from './padelstatus.js';
 import { FUN_GOALS, initStoryFun, updateStoryFun, storyFunDone, storyFunBusy, hideoutStep, hideoutChoices, playStepScene } from './storyfun.js';
 import { EIKEA_GOALS, updateStoryEikea, waiveEikea, initStoryEikea } from './storyeikea.js';
 import { THIRD_PARTY_CARDS } from './credits.js';
@@ -336,8 +337,8 @@ const GOALS = {
   },
   padel: {
     begin: (st, b) => { b.matches = getPadelMatchCount(); },
-    met: (st, b) => getPadelMatchCount() >= (b.matches ?? Infinity) + Math.max(1, Math.floor(st.goal.rounds || 1)),
-    place: () => nearest(getPadelSpotsForRender(), hoofdspeler(world)),
+    met: (st, b) => !!padelStapVoortgang(st, b, getPadelMatchCount())?.klaar,
+    place: () => getPadelNavBaan(hoofdspeler(world), world.time) || nearest(getPadelSpotsForRender(), hoofdspeler(world)),   // #1546: niet naar een baan die nog in cooldown is
   },
   // Loopbaanhoofdstukken (H6, H7, H8, H10; docs/verhaal/nieuw/09-script-u40-loopbanen.md): een dienst. Eerst naar de plek (st.goal.at, de scene
   // st.goal.scene speelt bij aankomst), dan `rounds` rondes van de bijbaan `job` (of `rounds` treinritten, wedstrijden of trainingen: goal.telling),
@@ -2162,7 +2163,9 @@ export function getStoryView() {
     done, total: avail.length,
   };
 }
-registerStoryQueries({ currentStep, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress, storyEarlyPay });
+// De teller waar de stap mee begon (potjes, ritten): missiefeedback.js leest ermee de voortgang van een stap met herhalingen.
+function storyStepBase(id) { return rt.bases.get(id) || null; }
+registerStoryQueries({ currentStep, storyStepBase, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress, storyEarlyPay });
 
 // Dev chapter select: rebuilds the progress, money and belongings a player
 // would have right before step `id` (worst case money from the timeline).

@@ -331,14 +331,20 @@ function camOccluder(ls) {
   } catch (e) { devWarn('interiors.camOccluder', e); return ls.mesh; }
 }
 
-// De camerastand van een binnenruimte (interiorcam.js): de meubels van beide verdiepingen in wereldassen.
-function camInteriorOf(ls) {
+// De camerastand van een binnenruimte (interiorcam.js), per verdieping (#1517): alleen de meubels van de verdieping waar de camera
+// hangt, en de camera blijft tussen de vloer en het plafond van die verdieping. De verdieping erboven telt niet (het plafond is de
+// grens: de camera komt er nooit doorheen, dus ook niet in een meubel erboven), en die eronder ook niet (de vloer is de grens).
+function camInteriorOf(ls, level = 0) {
   const { plan } = ls, fr = plan.frame, layout = plan.layout;
   const at = (u, v) => toWorld(fr, u, v);
-  const boxes = layout ? furnitureBoxes(layout.items, rectOf, at, ls.ground, 0) : [];
-  if (layout && layout.upper) boxes.push(...furnitureBoxes(layout.upper.items, rectOf, at, ls.ground, plan.floorH || 0));
-  const top = levelsOf(plan) > 1 ? plan.topY : plan.height;
-  return { ls, arm: INTERIOR_ARM, boxes, maxY: Number.isFinite(top) ? ls.ground + top - 0.35 : Infinity };
+  const multi = levelsOf(plan) > 1;
+  const up = multi && level > 0;
+  const src = up ? (layout && layout.upper && layout.upper.items) : (layout && layout.items);
+  const boxes = src ? furnitureBoxes(src, rectOf, at, ls.ground, up ? (plan.floorH || 0) : 0) : [];
+  const top = multi ? plan.topY : plan.height;
+  const floorTop = multi && !up && Number.isFinite(plan.floorH) ? ls.ground + plan.floorH - 0.35 : Infinity;
+  const roof = Number.isFinite(top) ? ls.ground + top - 0.35 : Infinity;
+  return { ls, level, arm: INTERIOR_ARM, boxes, minY: up ? ls.ground + (plan.floorH || 0) + 0.3 : -Infinity, maxY: Math.min(floorTop, roof) };
 }
 
 function drop(w, ls) {
@@ -534,7 +540,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   }
   else if (!inside && S.inside === ls) { S.inside = null; emit({ type: 'leave', plan, b: ls.b }); }
   // #1517: de volgcamera in deze ruimte: een kortere arm en de meubels in de straal (interiorcam.js, scene3d.js)
-  if (S.inside === ls) w.camInterior = ls.camInterior || (ls.camInterior = camInteriorOf(ls));
+  if (S.inside === ls) { const lv = ls.camLevel ? 1 : 0; ls.camInteriors = ls.camInteriors || []; w.camInterior = ls.camInteriors[lv] || (ls.camInteriors[lv] = camInteriorOf(ls, lv)); }
   else if (w.camInterior && w.camInterior.ls === ls) w.camInterior = null;
   // the people: only when open (or you are in), and only close by
   const wantNpcs = (st.open || inside) && dd < NPC_R && !S.sceneHeld.has(ls.b); // een pand dat een scène vasthoudt heeft alleen de figuren van de scène
