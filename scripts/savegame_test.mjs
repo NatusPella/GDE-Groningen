@@ -163,16 +163,23 @@ ok(() => {
 
 ok(() => {
   // De tik in updateSaveGame doet precies dit: bij een andere signatuur markDirty().
-  assert.match(sg, /const sig = stateSignature\(w\);[\s\S]{0,200}else if \(sig !== lastSig\) \{ lastSig = sig; markDirty\(\); \}/, 'updateSaveGame vergelijkt de signatuur en plant dan een save');
+  assert.match(sg, /const sig = stateSignature\(w\);[\s\S]{0,300}if \(cashOnly\) markDirtyCash\(\); else markDirty\(\);/, 'updateSaveGame vergelijkt de signatuur en plant dan een save (geld alleen: langere debounce)');
+  const core = (sig) => sig.slice(0, sig.lastIndexOf(''));
   let last = null;
   stand.dirtyIn = -1;
-  const check = (w) => { const s = stateSignature(w); if (last === null) last = s; else if (s !== last) { last = s; markDirty(); } };
+  let cashPlan = -1;
+  const check = (w) => { const s = stateSignature(w); if (last === null) last = s; else if (s !== last) { const cashOnly = core(s) === core(last); last = s; if (cashOnly) cashPlan = 20; else markDirty(); } };
   check(wereld(100));
   assert.equal(stand.dirtyIn, -1, 'de eerste tik plant nog niets');
   check(wereld(100));
   assert.equal(stand.dirtyIn, -1, 'zonder wijziging blijft de autosave stil');
   check(wereld(1000));
-  assert.equal(stand.dirtyIn, 2.5, 'geld erbij plant de autosave');
+  assert.equal(stand.dirtyIn, -1, 'alleen geld erbij: de gewone debounce wordt niet gebruikt');
+  assert.equal(cashPlan, 20, 'alleen geld erbij: de lange debounce (golf3-p27)');
+  etenStand = { vis: 1 };
+  check(wereld(1000));
+  assert.equal(stand.dirtyIn, 2.5, 'een andere wijziging (eten) plant de gewone autosave');
+  etenStand = {};
 }, 'geldwijziging zonder andere status maakt dirty');
 
 // --- #590: retry na een mislukte autosave ------------------------------------------------
