@@ -214,7 +214,7 @@ t('twee of meer spelers: nee grijs, deels met markering, werkt niets; de start m
   for (const extra of [1, 2, 3]) {
     const w = wereld(extra);
     assert.equal(S.meerdereSpelers(w), true, 'spelers ' + (extra + 1));
-    const nee = S.samenWaarschuwing(w, 'missie', 'boat');
+    const nee = S.samenWaarschuwing(w, 'bijbaan', 'bestaatniet');
     assert.deepEqual([nee.status, nee.grijs, nee.deels, nee.tekst], ['nee', true, false, 'Dit kan alleen in je eigen spel; samen kan hengelen, boeren en de beiaard.']);
     const deels = S.samenWaarschuwing(w, 'activiteit', 'safehuis');
     assert.deepEqual([deels.status, deels.grijs, deels.deels, deels.tekst], ['deels', false, true, 'Dit werkt nog maar deels samen.']);
@@ -234,10 +234,10 @@ t('een gast ziet hetzelfde: alleen de host-partner telt als tweede speler', () =
   const w = { player: { x: 0, y: 0 }, coopPartners: [{ slot: 0, x: 3, y: 3, naam: 'Host' }], meldingen: [], addMessage(t) { this.meldingen.push(t); } };
   ververs(w, 1);
   assert.equal(S.meerdereSpelers(w), true);
-  assert.equal(S.samenWaarschuwing(w, 'missie', 'boat').status, 'nee');
+  assert.equal(S.samenWaarschuwing(w, 'bijbaan', 'bestaatniet').status, 'nee');
   w.coopPartners = []; // de host viel weg: weer een sessie van één
   assert.equal(S.meerdereSpelers(w), false);
-  assert.equal(S.samenWaarschuwing(w, 'missie', 'boat'), null);
+  assert.equal(S.samenWaarschuwing(w, 'bijbaan', 'bestaatniet'), null);
 });
 
 console.log(`coopstatus_test: ${n} groepen ok`);
