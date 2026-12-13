@@ -16,7 +16,7 @@ const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^[/]([A-Za-z]:)/, '$1')), '..', '..');
 
 // Geen willekeur, geen klok, geen netwerk en geen opslag in de bestanden die het decor bepalen (de enige bron is perceel-id en speltijd).
-for (const f of ['ruralregion.js', 'parcelfield.js', 'parcelfield3d.js']) {
+for (const f of ['ruralarea.js', 'parcelfield.js', 'parcelfield3d.js']) {
   const src = fs.readFileSync(path.join(root, 'game', 'js', f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   for (const bad of ['Math.random', 'Date.now', 'new Date', 'performance.now', 'fetch(', 'WebSocket', 'localStorage', 'sendCoop', 'broadcast']) ok(!src.includes(bad), `${f} gebruikt ${bad} niet`);
 }
