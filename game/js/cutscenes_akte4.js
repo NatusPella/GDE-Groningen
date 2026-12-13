@@ -211,6 +211,7 @@ S['M20.outro'] = {
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); de klomp in het late licht
   coverage: 'ots',
   light: 'gouden-uur',
+  closeGap: 1.4, // de laatste regel is kort: het slotbeeld komt ruim na zijn shot (CS-C14, grens 1,2 s)
   cast: {
     trijntje: { key: 'trijntje', at: [3.4, 1.2], face: 180, anim: 'idle', gest: ['talk', 'hips'] },
     mem: { key: 'mem', at: [3.6, -1.2], face: 175, anim: 'idle', gest: ['talk', 'shrug'] },
@@ -244,7 +245,7 @@ S['M20.outro'] = {
   shots: [
     { on: '"Tige tank foar de auto', dt: 0.2, shot: 'dolly', from: [0.8, -2.9, 1.0], to: [1.7, -2.2, 1.15], look: 'tammo@1.3', fov: 34 },
     // sleutelscène (de ruzie): Tammo's gezicht na "Jij zegt nooit iets!", Tessa na Berends tel, Tammo's lege handen aan het eind (R-21)
-    { on: 'Jij zegt nooit iets!', dt: 1.2, shot: 'close', target: 'tammo', dist: 1.3, side: 0.2, fov: 28, offscreen: 'reaction: Tessa is te horen, Tammo is te zien' },
+    { on: 'Jij zegt nooit iets!', dt: 1.35, shot: 'close', target: 'tammo', dist: 1.3, side: 0.2, fov: 28, offscreen: 'reaction: Tessa is te horen, Tammo is te zien' },
     { on: 'Twee keer', dt: 0.1, shot: 'close', target: 'berend', dist: 2.2, side: 0.3, fov: 32 }, // #1325: wie telt, is eerst te zien
     { on: 'Nee, dat klopt niet', dt: -0.15, shot: 'close', target: 'tessa', dist: 1.3, side: 0.2, fov: 28 }, // Tessa na Berends tel
     { on: 'Eén zin, jong', dt: 0.1, shot: 'close', target: 'trijntje', dist: 2.0, side: 0.3, fov: 32 }, // #1325: Oma zegt het in beeld

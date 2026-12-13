@@ -273,6 +273,7 @@ S['M16.outro'] = {
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); de kermis in het avondlicht (één licht: het netpakket van deze lange scène zit tegen de grens)
   coverage: 'ots',
   light: 'avond-buiten',
+  closeGap: 1.4, // de laatste regel is kort: het slotbeeld komt ruim na zijn shot (CS-C14, grens 1,2 s)
   // #737: M16.3-M16.5 spelen op de kermis; M16.6 is de dijk bij Blauwestad bij zonsondergang. De knip ligt
   // bij de dijkregel: daarna speelt 'M16.dijk' op een eigen anker (lat/lon) en met een eigen dagdeel.
   split: { at: 'In de botsauto mocht ik niet', key: 'M16.dijk', lat: 53.17, lon: 6.988, facing: 1.2, clock: 20.6 },

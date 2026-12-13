@@ -298,6 +298,7 @@ S['M30.5'] = {
 S['M30.outro'] = {
   // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); de kar: het slot in het late licht
   coverage: 'ots',
+  closeGap: 2.0, // Tammo spreekt de slotregel: het hoge slotbeeld ziet hem van achteren, dus het komt pas als zijn regel bijna uit is (CS-C13)
   light: 'gouden-uur',
   cast: {
     tinus: { key: 'tinus', at: [6.4, -2.2], face: 175, anim: 'idle', bg: true, gest: ['nod', 'talk'] },

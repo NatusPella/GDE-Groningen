@@ -217,7 +217,7 @@ S.N5 = {
   // vaste plek op de kaart (WGS84 en de richting van de scène als wereldrichting in graden), gekozen en gecontroleerd door scripts/qa/scene_plek_zoeker.mjs
   place: { at: [53.39508, 6.54032], facing: 90 },
   coverage: 'ots',
-  closeGap: 1.25,
+  closeGap: 1.4,
   earlyTurn: 0.5,
   light: 'dag',
   // #1146: Tante Aaltje krijgt haar eigen naamkaart bij haar eerste regel (L17): ze komt hier voor het eerst in beeld en spreekt daarna 42 regels

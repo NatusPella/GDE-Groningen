@@ -20,6 +20,7 @@ const CLOSE = (on, target, extra = {}) => ({ on, dt: -0.05, shot: 'close', targe
 // --- h11-inschrijving: het Loket in het Stadhuis (dezelfde set als M03), Jelle stempelt zelf met een zucht ---
 S['h11-inschrijving'] = {
   coverage: 'ots',
+  closeGap: 2.3, // Tammo spreekt de slotregel: het hoge slotbeeld ziet hem van achteren, dus het komt pas als zijn regel bijna uit is (CS-C13)
   set: 'loket',
   place: { at: [53.21852, 6.5666], facing: 0 },
   duo: { tammo: { at: [0.3, 0.7], face: 0, anim: 'idle' }, tessa: { at: [0.3, -0.7], face: 0, anim: 'idle' } },
@@ -57,8 +58,8 @@ S['h11-inschrijving'] = {
   ],
   shots: [
     CLOSE('Ingeschreven', 'jelle', { dist: 1.35 }),
-    // de laatste regel is kort: haar shot begint iets eerder, zodat het slotbeeld pas na 1,2 s volgt (CS-C14)
-    { on: 'We hebben een pannetje', dt: -0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: -0.55, fov: 34 },
+    // de laatste regel is kort: zijn shot begint iets eerder, zodat het slotbeeld pas na 1,2 s volgt (CS-C14); Tammo spreekt, dus van voren over Tessa's schouder (CS-C13)
+    { on: 'We hebben een pannetje', dt: -0.2, shot: 'ots', from: 'loketbediende', target: 'tammo', dist: 1.7, side: -0.55, fov: 34 },
   ],
   wide: { from: [-3.6, 3.0, 3.0], to: [-1.8, 2.4, 2.5], look: 'mid:loketbediende,jelle@1.3', fov: 52, until: 1 },
 };
