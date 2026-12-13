@@ -7,6 +7,7 @@
 // player. The world stands still while the card is open (world.uiPaused, like the help offer) and carries on where it was.
 // Samen spelen: local, see recapcard.js. Follows the setting Terugkeerscène (which now covers the whole return).
 import { getSettings } from './settings.js';
+import { devWarn } from './devwarn.js';
 import { isCinematicActive, sinceCinematic } from './cinematics.js';
 import { narrativeBusy } from './narrative.js';
 import { storyDataReady } from './storytext.js';
@@ -175,7 +176,7 @@ function sendPhoneRecap(w) {
     const recap = buildRecap({ steps: STEPS, done, dossiers: DOSSIERS, parts: PARTS, why: WHY, current: STEPS.find((x) => x.id === (currentStep() || {}).id) || undefined });
     const text = phoneRecapText(recap);
     if (text) notifyPhone(w, { from: 'Tessa', text, duration: 8 });
-  } catch (e) { /* een recap is nooit belangrijk genoeg om het spel te storen */ }
+  } catch (e) { devWarn('recapcard', e); } // een recap is nooit belangrijk genoeg om het spel te storen
 }
 
 // `menuOpen`: main.js passes whether a menu, the map, the phone or a shop is open.

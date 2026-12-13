@@ -39,7 +39,7 @@ export function choiceModel(choice = DEFAULT_CHOICE, { preset = null, presetLabe
     courseTitle: 'Route', lengthTitle: 'Lengte',
     lead: 'Meet hoe soepel Grunn op deze computer draait en welke stand daarbij past. Eén scène per keer, elke keer hetzelfde.',
     courses: COURSE_IDS.map((id) => ({ id, label: COURSES[id].label, sub: COURSES[id].sub, selected: c.course === id, meta: `${courseFor(id, id === 'classic' ? 'volledig' : c.length).length} scènes · ${mins(id, id === 'classic' ? 'volledig' : c.length)}` })),
-    lengths: Object.values(LENGTHS).map((l) => ({ id: l.id, label: l.label, sub: l.sub, selected: c.length === l.id, disabled: c.course === 'classic' && l.id !== 'volledig' })),
+    lengths: Object.values(LENGTHS).map((l) => ({ id: l.id, label: l.label, sub: l.sub, selected: c.length === l.id, disabled: c.course === 'classic' && l.id !== 'volledig', meta: c.course === 'classic' ? '' : `${courseFor(c.course, l.id).length} scènes · ${mins(c.course, l.id)}` })), // #1173: ook Volledig en Kort tonen hun scènes en seconden (hertest 22-11)
     lengthLocked: c.course === 'classic' ? 'De klassieke route heeft één lengte, zodat oude en nieuwe metingen te vergelijken blijven.' : '',
     commentary: { on: c.commentary, available: c.course === 'film', label: 'Commentaar van Tammo en Tessa', sub: 'Korte ondertitels bij de scènes. Uit telt hetzelfde: de meting verandert er niet door.' },
     preset: preset ? `Huidige stand: ${presetLabel || preset}` : 'Eigen instellingen',

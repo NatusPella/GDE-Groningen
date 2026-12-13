@@ -1,6 +1,7 @@
 // Pure hulpfuncties van de beeldservice (scripts/beeld/run_scenes.mjs, run.mjs en de workflow beeld.yml); getest door scripts/beeld_test.mjs.
 
-export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'winkelfp', 'cutscene'];
+export const SOORTEN = ['wereld', 'menu', 'rijden', 'winkel', 'winkelfp', 'cutscene', 'benchmark'];
+const FORMAAT_RE = /^\d{3,4}x\d{3,4}$/;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const isPlek = (p) => p === 'thuis' || (p && typeof p === 'object' && (typeof p.landmark === 'string' || (Number.isFinite(p.x) && Number.isFinite(p.y))));
 const isVec = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
@@ -24,6 +25,7 @@ export function validateScenes(cfg) {
     if (!SOORTEN.includes(s.soort)) fouten.push(`${w}: soort moet een van ${SOORTEN.join(', ')} zijn`);
     if (typeof s.titel !== 'string' || !s.titel) fouten.push(`${w}: titel ontbreekt`);
     if (s.soort !== 'winkel' && s.soort !== 'winkelfp' && !isPlek(s.plek)) fouten.push(`${w}: plek moet 'thuis', {landmark} of {x,y} zijn`);
+    if (s.formaat !== undefined && !FORMAAT_RE.test(s.formaat)) fouten.push(`${w}: formaat moet BxH zijn, bv. 1920x1080 of 3840x2160`);
     if (s.cam !== undefined && !isVec(s.cam)) fouten.push(`${w}: cam moet [dx,dy,dz] zijn`);
     if (s.kijk !== undefined && !isVec(s.kijk)) fouten.push(`${w}: kijk moet [dx,dy,dz] zijn`);
     if (s.soort === 'menu' && typeof s.tab !== 'string') fouten.push(`${w}: menu heeft een tab nodig`);
@@ -32,14 +34,15 @@ export function validateScenes(cfg) {
   return fouten;
 }
 
-/** Kiest scenes op id; een lege lijst of 'alles' geeft alles. Onbekende ids zijn een fout (geen stille leegte). */
+/** Kiest scenes op id; een lege lijst of 'alles' geeft alles. Een id met een * aan het eind is een voorvoegsel (bv. gebouwen-*, #1529). Onbekende ids of een voorvoegsel zonder treffer zijn een fout (geen stille leegte). */
 export function selectScenes(cfg, lijst) {
   const ids = (Array.isArray(lijst) ? lijst : String(lijst || '').split(/[,\s]+/)).map((x) => x.trim()).filter(Boolean);
   if (!ids.length || ids.includes('alles')) return cfg.scenes;
   const bekend = new Set(cfg.scenes.map((s) => s.id));
-  const onbekend = ids.filter((i) => !bekend.has(i));
+  const treft = (i, id) => (i.endsWith('*') ? id.startsWith(i.slice(0, -1)) : i === id);
+  const onbekend = ids.filter((i) => !cfg.scenes.some((s) => treft(i, s.id)));
   if (onbekend.length) throw new Error(`onbekende scenes: ${onbekend.join(', ')} (bekend: ${[...bekend].join(', ')})`);
-  return cfg.scenes.filter((s) => ids.includes(s.id));
+  return cfg.scenes.filter((s) => ids.some((i) => treft(i, s.id)));
 }
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

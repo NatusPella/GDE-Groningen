@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: 'Scene-ids uit scripts/beeld/scenes.json, komma-gescheiden; "alles" = alle'
+        description: 'Scene-ids uit scripts/beeld/scenes.json, komma-gescheiden, ook voorvoegsel met * (gebouwen-*); "alles" = alle'
         required: false
         default: 'alles'
         type: string
@@ -28,7 +28,7 @@ on:
         default: ''
         type: string
   push:
-    branches: ['ci/**']
+    branches: ['ci/beeld-*', 'ci/integratie']
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ concurrency:
 jobs:
   beeld:
     # alleen de eigenaar en wie via zijn push meeloopt (ci/**) start dit; een fork-PR heeft geen toegang tot de release-assets
-    if: github.repository == 'NatusPella/GDE-Groningen'
+    if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -115,7 +115,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/beeld-uit"
           set +e
           # --no-sandbox staat standaard in scripts/lib/electronrunner.cjs; software-GL via Mesa onder Xvfb
-          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/beeld/run_scenes.mjs --out="$GITHUB_WORKSPACE/beeld-uit" --scenes="$SCENES" --game-dir="$GITHUB_WORKSPACE/desktop/build/game"
+          xvfb-run -a -s "-screen 0 3840x2160x24" node ../scripts/beeld/run_scenes.mjs --out="$GITHUB_WORKSPACE/beeld-uit" --scenes="$SCENES" --game-dir="$GITHUB_WORKSPACE/desktop/build/game"
           code=$?
           set -e
           echo "afsluitcode run_scenes: $code"
@@ -126,6 +126,13 @@ jobs:
             echo 'De beelden en `overzicht.html` zitten in de artifact `beeld`.'; echo
             echo '```'; tail -20 "$GITHUB_WORKSPACE/beeld-uit/run.log" 2>/dev/null; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # scene- en meetfouten (exit 1) maken de run niet rood (geen mail): ze staan als MISLUKT in de samenvatting en in uitslag.json;
+          # alleen een infrastructuurfout (verkeerd gebruik, geen game, Electron niet te starten: exit 2 of hoger) laat de job falen
+          if [ "$code" != 0 ]; then
+            { echo; echo "**$(node ../scripts/beeld/mislukt.mjs "$GITHUB_WORKSPACE/beeld-uit/beelden" || echo MISLUKT: zie run.log)**"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::beeldservice MISLUKT (afsluitcode $code), zie de samenvatting"
+          fi
+          [ "$code" -le 1 ] && exit 0
           exit $code
 
       - uses: actions/upload-artifact@v4
@@ -134,7 +141,7 @@ jobs:
           name: beeld
           path: beeld-uit/beelden/*
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
       - uses: actions/upload-artifact@v4
         if: always()

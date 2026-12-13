@@ -13,8 +13,8 @@
 #     `desktop/package.json` — precies de fout uit #483 (versionName bleef op 0.35.0-android-test).
 #
 # Kosten: een run duurt ongeveer 3 minuten (2m30s tot 3m08s in de runs van 24 en 25-10, met een
-# koude Gradle-cache als uitschieter naar 20 minuten). Bij 2000 gratis minuten per maand is dat
-# ruim 600 builds; de dure run is de release-set zelf (wereld + Electron, ca. 55 tot 105 minuten).
+# koude Gradle-cache als uitschieter naar 20 minuten). De repo is publiek (standaard runners zijn gratis), dus
+# telt alleen de wachtrij (max 20 gelijktijdige jobs, docs/ACTIONS.md); de dure run is de release-set zelf (wereld + Electron, ca. 55 tot 105 minuten).
 name: Android-APK (branch)
 
 on:
