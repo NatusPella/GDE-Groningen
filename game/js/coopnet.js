@@ -414,7 +414,7 @@ export function startHost(world, info, opts = {}) {
     },
     onLost: (slot) => {
       tuneLeft(world, slot);
-      bestuurLos(world, slot); treinUit(world, slot); duelVolgerWeg(world, slot); bezigWeg(world, slot); bijbaanWeg(world, slot);
+      bestuurLos(world, slot); treinUit(world, slot); ruimRijderOp(world, slot); duelVolgerWeg(world, slot); bezigWeg(world, slot); bijbaanWeg(world, slot); // ruimRijderOp: de trein van een weggevallen machinist rijdt niet door zonder bestuurder (audit 13-12)
       const f = slot >= 1 ? lichaamVan(world, slot, true) : null; if (f) f.input = null;
       // pauze per speler (#452): de rest speelt door; alleen als de lopende opdracht deze speler echt nodig heeft pauzeert het spel
       const nn = world.coopNet, regel = world.coopStapRegel ? world.coopStapRegel() : null;
