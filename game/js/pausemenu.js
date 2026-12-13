@@ -47,7 +47,8 @@ import { VERSION, BUILD_DEV } from './version.js';
 import { loadChangelogVersions, allVersionsHtml, overBodyHtml, newsOnStart, CREDITS_HTML, LICENSES_HTML } from './over.js';
 import { versionLines, ookPlekken } from './menumodels.js';
 import { todaySpecial } from './calendarday.js';
-import { isCinematicActive } from './cinematics.js';
+import { isCinematicActive, isCinematicSkippable, skipCinematic } from './cinematics.js';
+import { menuGate, escapeCounts, noteMenuClosed } from './menugate.js';
 import { renderAchievementsPanel } from './achievementsui.js';
 import { trackTabLine } from './dsmicro.js'; // DS3: de glijdende onderstreping van de tabs (ds-micro.css)
 import { renderLoopbaanPanel } from './loopbaanui.js';
@@ -1092,7 +1093,7 @@ export function initPauseMenu(w) {
       <nav class="pm-rail" aria-label="Pauzemenu">
         <div class="pm-inner pm-game">
           <div class="pm-q-head">${logoHtml({ sub: false, cls: 'pm-logo', decorative: true })}<b id="pm-title" class="pm-sr">Pauze</b><span class="mut pm-q-info" data-info="when"></span></div>
-          <div class="pm-rail-go"><button type="button" class="m-bp pm-go pm-ingame" data-action="resume" title="Terug naar het spel">${icon('resume', 'pm-ic')}<span>Doorgaan</span></button><button type="button" class="m-bg pm-findbtn" data-find-open title="Zoek in het menu (/)" aria-label="Zoek in het menu">${icon('search', 'pm-ic')}</button></div>
+          <div class="pm-rail-go"><button type="button" class="m-bp pm-go pm-ingame" data-action="resume" title="Terug naar het spel">${icon('resume', 'pm-ic')}<span>Doorgaan</span></button><button type="button" class="m-bg pm-skipscene" data-action="skip-scene" hidden>Scène overslaan</button><button type="button" class="m-bg pm-findbtn" data-find-open title="Zoek in het menu (/)" aria-label="Zoek in het menu">${icon('search', 'pm-ic')}</button></div>
           ${RAIL_GROUPS.map(railGroup).join('<span class="pm-rail-sp"></span>')}
           <span class="pm-rail-gap"></span>
           ${DESKTOP ? `<button type="button" class="ra pm-exit" data-action="exit" title="Vraagt eerst of je het zeker weet; je voortgang wordt opgeslagen">${icon('exit', 'pm-ic ra-ic')}<span class="ra-t">Afsluiten</span></button>` : ''}
@@ -1457,7 +1458,8 @@ function onKey(e) {
     if (isPhotoMode()) return;
     // een laadscherm of reisscène dekt het spel af (z-index 50 en 9000, boven het menu op 40):
     // Escape of M opende daar een onzichtbaar pauzemenu, dat je pas na aankomst ineens zag.
-    if (document.getElementById('load-screen') || (world && world.uiPaused)) return;
+    // #1530: een scène die de wereld stilzet (cinematicPause) houdt Escape niet tegen: het menu opent, met Scène overslaan
+    if (document.getElementById('load-screen') || (world && world.uiPaused && !(world.cinematicPause && isCinematicActive()))) return;
     if (e.repeat || !started()) return;
     if (k === 'Escape' && document.body.classList.contains('mg-board')) return;
     if (k === 'Escape' || (lower === 'm' && !isCinematicActive())) {
@@ -1469,6 +1471,8 @@ function onKey(e) {
     }
     return;
   }
+  // #1526: dezelfde druk als de weggevallen muisvangst die het menu net opende is geen tweede Escape
+  if (k === 'Escape' && !escapeCounts(menuGate, typeof performance !== 'undefined' ? performance.now() : Date.now())) { consume(e); return; }
   if (rebinding) {
     // Esc while waiting for a key, or a controller's B while waiting for a button
     if (k === 'Escape' || k === 'Backspace') { consume(e); cancelRebind(); }
@@ -2221,6 +2225,7 @@ const formatSpeel = (sec) => { const m = Math.floor((Number(sec) || 0) / 60); re
 function runAction(a) {
   const confirmEl = root.querySelector('[data-restart-confirm]');
   if (a === 'resume') setOpen(false);
+  else if (a === 'skip-scene') { setOpen(false); skipCinematic(); } // #1530
   else if (a === 'save') {
     // #606: een gast bewaart alleen zijn eigen verdiensten; zeg dat ook, in plaats van "Opgeslagen om ..."
     const ok = saveGame(world, { manual: true });
@@ -3276,10 +3281,12 @@ function setOpen(value, name = HOME, how = 'direct') {
     refreshInfo();
     infoTimer = setInterval(() => { if (open) refreshInfo(); }, 1000); // de klok loopt door in Samen spelen (#1479)
     syncRail();
+    for (const b of root.querySelectorAll('[data-action="skip-scene"]')) b.hidden = !(isCinematicActive() && isCinematicSkippable()); // #1530
     showTab(name, how);
     if (atHome()) { const home = root.querySelector(`${OV_SUB} [data-action="resume"]`) || root.querySelector('[data-action="resume"]'); if (home) home.focus({ preventScroll: true }); }
     else focusSheet();
   } else {
+    noteMenuClosed(menuGate, typeof performance !== 'undefined' ? performance.now() : Date.now()); // #1526
     if (world) setMapActive(world, false);
     disposeGarageViewer();
     ruimBoerderijPlaatjes();

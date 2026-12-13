@@ -4,6 +4,7 @@ import { onSettingsChange } from './settings.js';
 import { probe } from './hitchprobe.js';
 import { makeLatch, tapActions } from './holdlatch.js';
 import { notePadArrow } from './inputdevice.js';
+import { lookAllowed } from './menugate.js';
 
 // With Shift held e.key is '!' etc., so digits are also tracked via e.code.
 function digitFromCode(code) {
@@ -266,13 +267,16 @@ export class Input {
   menuStand(open) {
     const was = this._menuOpen;
     this._menuOpen = !!open;
+    // #1519: de beweging van achter het menu of het wiel blijft niet liggen voor het volgende beeld
+    if (!!was !== !!open) { this.mouse.dx = 0; this.mouse.dy = 0; }
     return !!was && !open && this.tryLock(false);
   }
 
   // true while mouse motion should steer the camera: pointer captured, or the
   // uncaptured fallback while playing (no menu open)
   lookActive() {
-    return this.mouse.locked || ((!!this.lookFallback || this.padLook) && !!this.canLock && this.canLock());
+    // #1519: nooit met een menu, het radiowiel of een ander scherm open, ook niet met een lock die nog even vasthangt
+    return lookAllowed({ locked: this.mouse.locked, fallback: this.lookFallback, padLook: this.padLook, canLock: this.canLock, blocked: !!(this.lookBlocked && this.lookBlocked()) });
   }
 
   // zolang een tekstveld focus heeft, staat de spelbesturing stil (ook een controller of een toets die al ingedrukt was)

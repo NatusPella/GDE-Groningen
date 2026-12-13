@@ -187,13 +187,12 @@ ok(channelForPlayer({ driverChannel: 'wierde', follows: true, own: 'ruis' }) ===
 
 // 9. de bronnen: de glue, de instelling, de HUD en de melding
 const radioSrc = read('game/js/radio.js');
-ok(/export function updateRadioVehicle\(w\)/.test(radioSrc) && /enterVehicle\(vehState, v, open, remembered\(\)\)/.test(radioSrc), 'radio.js: instappen kiest de zender van het voertuig');
-ok(/exitVehicle\(vehState, wanted, open\)/.test(radioSrc), 'radio.js: uitstappen herstelt de laatste wereldkeuze (wanted)');
-ok(/if \(!auto && !groep\) \{.*\s*if \(vehState\.kind\) rememberVehicle\(id\);\s*else if \(!inOthersVehicle\(\)\) \{ wanted = id; saveChannel\(\); \}/.test(radioSrc), 'radio.js: een zender van het voertuig wordt nooit als wereldkeuze bewaard; een eigen keuze in het voertuig wordt per soort onthouden');
+ok(/export function updateRadioVehicle\(w\)/.test(radioSrc) && /enterVehicleKeep\(vehState, v, open\)/.test(radioSrc), 'radio.js: instappen houdt de zender van de speler (#1518)');
+ok(/exitVehicleKeep\(vehState, wanted, open\)/.test(radioSrc), 'radio.js: uitstappen herstelt alleen na een opgelegde zender de laatste keuze (wanted)');
+ok(/if \(!auto && !groep\) \{.*\s*if \(!inOthersVehicle\(\)\) \{ wanted = id; saveChannel\(\); \}/.test(radioSrc), 'radio.js: een eigen keuze, ook in een voertuig, is de keuze van de speler (#1518)');
 ok(/!vehState\.kind && !groupActive && !inOthersVehicle\(\) && channelId === DEFAULT_CHANNEL && wanted !== DEFAULT_CHANNEL/.test(radioSrc), 'radio.js: het herstel van de bewaarde zender bij het starten werkt niet in een voertuig, ook niet in dat van een ander of terwijl een meerijder de bestuurder volgt (F4j)');
 ok(/const inOthersVehicle = \(\) => !!\(world && world\.coopRole === 'client' && world\.coopInVoertuig\)/.test(radioSrc), 'radio.js: een gast aan het stuur van de auto van de gastheer bewaart zijn keuze niet als wereldradio (F4j)');
 ok(/if \(!on && !auto && !groep\) setRadio\(true/.test(radioSrc), 'radio.js: een radio die uit stond blijft uit bij het instappen');
-ok(/setSetting\('radioVehicle'/.test(radioSrc), 'radio.js: de keuze per soort gaat naar de instellingen (gde-settings), niet naar de save');
 ok(!/radioVehicle/.test(read('game/js/savegame.js')), 'savegame.js: de keuze per soort staat niet in de save');
 const settingsSrc = read('game/js/settings.js');
 ok(/radioVehicle: \{\}/.test(settingsSrc) && /out\.radioVehicle = cleanRemembered\(raw\.radioVehicle\)/.test(settingsSrc), 'settings.js: een standaard en een schoonmaakstap voor oude of kapotte bestanden');

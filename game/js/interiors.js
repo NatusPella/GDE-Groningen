@@ -23,7 +23,8 @@ import { passagesOf } from './passages.js';
 import { buildInteriorGeometry, buildLeafGeometry, solidMaterial, lampMaterial, glassMaterial, leafMaterial } from './interiorbuild3d.js';
 import { makeWalk } from './interiorwalk.js';
 import { makeStage, makeActor, stepActor, STAFF_ROLES } from './interioractivity.js';
-import { walkGrid, reachable } from './interiorlayout.js';
+import { walkGrid, reachable, rectOf } from './interiorlayout.js';
+import { furnitureBoxes, INTERIOR_ARM } from './interiorcam.js';
 import { mulberry32 } from './rng.js';
 import { missingCustomers, extraCustomers, combineHooks } from './interiorcustomers.js';
 import { toWorld, toLocal, frameOf } from './interiorframe.js';
@@ -317,12 +318,23 @@ function camOccluder(ls) {
   } catch (e) { devWarn('interiors.camOccluder', e); return ls.mesh; }
 }
 
+// De camerastand van een binnenruimte (interiorcam.js): de meubels van beide verdiepingen in wereldassen.
+function camInteriorOf(ls) {
+  const { plan } = ls, fr = plan.frame, layout = plan.layout;
+  const at = (u, v) => toWorld(fr, u, v);
+  const boxes = layout ? furnitureBoxes(layout.items, rectOf, at, ls.ground, 0) : [];
+  if (layout && layout.upper) boxes.push(...furnitureBoxes(layout.upper.items, rectOf, at, ls.ground, plan.floorH || 0));
+  const top = levelsOf(plan) > 1 ? plan.topY : plan.height;
+  return { ls, arm: INTERIOR_ARM, boxes, maxY: Number.isFinite(top) ? ls.ground + top - 0.35 : Infinity };
+}
+
 function drop(w, ls) {
   const scene = getScene();
   if (ls.camShells) { for (const m of ls.camShells) if (m) m.geometry.dispose(); ls.camShells = null; }
   if (S.inside === ls && w.interiorFloorLabel) w.interiorFloorLabel = '';
   if (ls.b.walk === ls.walk) ls.b.walk = null;
   if (S.inside === ls) { S.inside = null; emit({ type: 'leave', plan: ls.plan, b: ls.b }); }
+  if (w.camInterior && w.camInterior.ls === ls) w.camInterior = null; // #1517
   unregisterPortalBoxes(ls, ls.boxes);
   if (ls.volumeId) closeInteriorVolume(ls.volumeId);
   if (scene) scene.remove(ls.group);
@@ -489,6 +501,9 @@ function updateLive(w, ls, dt, p, onFoot) {
     if (plan.kind === 'woning' && (hourOf(w) < 6 || hourOf(w) >= 19)) sfxEvent(w, 'light_switch', p.x, p.y);   // SFX ronde 6: 's avonds en 's nachts klikt het licht aan
   }
   else if (!inside && S.inside === ls) { S.inside = null; emit({ type: 'leave', plan, b: ls.b }); }
+  // #1517: de volgcamera in deze ruimte: een kortere arm en de meubels in de straal (interiorcam.js, scene3d.js)
+  if (S.inside === ls) w.camInterior = ls.camInterior || (ls.camInterior = camInteriorOf(ls));
+  else if (w.camInterior && w.camInterior.ls === ls) w.camInterior = null;
   // the people: only when open (or you are in), and only close by
   const wantNpcs = (st.open || inside) && dd < NPC_R && !S.sceneHeld.has(ls.b); // een pand dat een scène vasthoudt heeft alleen de figuren van de scène
   if (wantNpcs && !ls.npcsOn) { const nT0 = performance.now(); addNpcs(ls); const nMs = performance.now() - nT0; if (nMs >= 25) hitchlog.note('interieur: figuren zetten', nMs); } // #1534

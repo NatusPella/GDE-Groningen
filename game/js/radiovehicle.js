@@ -82,6 +82,21 @@ export function enterVehicle(state, vehicle, open, remembered = {}) {
   return { state: { kind, vehicle: (vehicle && vehicle.id) || null }, channel: d.channel, source: d.source };
 }
 
+// #1518 (playtest 11-12): de zender blijft bij instappen. De laatst gekozen zender van de speler (per speler, lokaal) draait door in elk
+// voertuig, ook na het uitstappen en in een ander voertuig, tot de speler zelf wisselt. Alleen een voertuig dat het verhaal een vaste zender
+// geeft (`vehicle.radioChannel`, bv. een missieauto met eigen muziek) wisselt, en bij het uitstappen komt dan de zender van de speler terug.
+// De tabel hierboven (RADIO_KINDS) blijft de bron voor de voorkeur van een voertuigsoort, maar bepaalt de zender niet meer bij instappen.
+export function enterVehicleKeep(state, vehicle, open) {
+  const kind = radioKindOf(vehicle);
+  const forcedId = vehicle && typeof vehicle.radioChannel === 'string' && open.includes(vehicle.radioChannel) ? vehicle.radioChannel : null;
+  return { state: { kind, vehicle: (vehicle && vehicle.id) || null, forced: !!forcedId }, channel: forcedId, source: forcedId ? 'verhaal' : 'behouden' };
+}
+// Uitstappen: is de zender niet door het verhaal opgelegd, dan verandert er niets (channel null); anders komt de eigen zender terug.
+export function exitVehicleKeep(state, own, open) {
+  if (!state || !state.forced) return { state: outsideState(), channel: null };
+  return exitVehicle(state, own, open);
+}
+
 // Uitstappen: de wereldradio komt terug. `world`: de laatste keuze in de wereld; is die niet (meer) te kiezen, dan G-Music.
 export function exitVehicle(state, world, open) {
   const channel = typeof world === 'string' && open.includes(world) ? world : (open.includes(DEFAULT_CHANNEL) ? DEFAULT_CHANNEL : (open[0] || DEFAULT_CHANNEL));

@@ -11,6 +11,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - Haperingen vastleggen (#1534): het spel noteert op jouw apparaat elk beeld dat een kwart seconde of langer duurt, met de plek, het geheugen en wat er net werd geladen of opgeslagen. Onder Over > Problemen bewaart Hapering melden de laatste metingen en kopieert ze om in je melding te plakken; de regels staan ook in het foutrapport. Aan of uit onder Instellingen > Spel; er wordt niets verstuurd. Samen spelen: lokaal per speler, elke speler houdt een eigen log.
 - Minder haperingen bij het rijden en lopen door de stad (#1534, #1548): het grasland rond water en wegen, het straatmeubilair en straatdetail van een nieuwe wijk, de oversteekplekken van voetgangers en de deurmarkering van winkels worden nu in kleine stukjes per beeld opgebouwd in plaats van in een keer (voorheen seconden stilstand). Geparkeerde auto's tekenen alleen nog hun volle model, zonder de onzichtbare lichtere kopieen eroverheen: een derde minder driehoeken per auto en geen andere vorm meer als je er dichtbij komt. Samen spelen: lokaal per speler, ieders spel bouwt zijn eigen omgeving.
+- Het pauzemenu, de kaart, het radiowiel en andere schermen laten de camera nu stilstaan: de muis draait de wereld erachter niet meer, ook niet nadat je het menu sluit (#1519).
+- Escape opent of sluit het menu precies één keer, ook nadat je even in een ander venster was; je muis wordt na het sluiten meteen weer gevangen (#1526).
+- Escape werkt ook tijdens scènes: het pauzemenu opent, met de knop Scène overslaan (#1530).
+- Radio: de laatst gekozen zender blijft bij het instappen en uitstappen, in elk voertuig. Houd {N} vast voor het radiowiel en beweeg de muis (of de rechterstick) naar een zender; loslaten kiest hem. De toetsen blijven werken. Samen spelen: elke speler heeft een eigen radio en een eigen menu (#1518).
+- In een woning of winkel van binnen hangt de camera dichterbij en gaat hij niet meer in of achter meubels (#1517).
+
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.

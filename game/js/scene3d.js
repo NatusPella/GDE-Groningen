@@ -202,6 +202,7 @@ import { updateOmmelandLandmarks } from './ommelandlandmarks.js';
 import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
 import { propRayHit, CAM_PROP_PAD } from './camprops.js'; // camera trekt in voor bomen en vaste props
+import { interiorArmFactor, clearCamera } from './interiorcam.js'; // #1517: een binnenruimte heeft een kortere arm en meubels in de straal
 import { probe } from './hitchprobe.js';
 import { hitchlog } from './hitchlog.js';
 import { applyDrunkCamera } from './drunk.js';
@@ -3701,7 +3702,9 @@ export function update3D(dt, world) {
     // samen spelen (#95): de eerste twee spelers delen één camera op het midden tussen hen (coop.js sharedCamera)
     const share = !camVeh && world.coopCam ? world.coopCam : null;
     sitCam += ((player.zit && !camVeh ? 1 : 0) - sitCam) * Math.min(1, dt * 3); // zacht erin en eruit
-    const radius = orbitRadius * camScale * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam);
+    // #1517: in een binnenruimte een kortere arm (interiorcam.js)
+    const roomArm = world.camInterior && !camVeh ? interiorArmFactor(orbitRadius * camScale, world.camInterior.arm) : 1;
+    const radius = orbitRadius * camScale * roomArm * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam);
     const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
     const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW), radius });
@@ -3772,6 +3775,11 @@ export function update3D(dt, world) {
       if (Math.abs(lx) < v.model.len / 2 + 0.6 && Math.abs(lz) < v.model.wid / 2 + 0.6) {
         if (Math.abs((v.z || 0) - baseH) < 2.5) desiredY = Math.max(desiredY, (v.z || 0) + (v.isBus ? 3.3 : v._mount === 'horse' ? 2.4 : v.isBike || v.isScooter ? 1.3 : 1.6) + 0.7);
       }
+    }
+    // #1517: de meubels van een binnenruimte zitten niet in de gebouwraycast van een smalle hal: nooit in of achter een meubel
+    if (world.camInterior && world.camInterior.boxes && world.camInterior.boxes.length && !camVeh) {
+      const q = clearCamera([eyeX, eyeY, eyeZ], [desiredX, desiredY, desiredZ], world.camInterior.boxes, { maxY: world.camInterior.maxY });
+      desiredX = q[0]; desiredY = q[1]; desiredZ = q[2];
     }
     // spaces outside the building raycast adjust the camera themselves (home.js: the flat, the garage)
     if (world.camAdjust) {
