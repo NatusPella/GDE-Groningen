@@ -94,6 +94,21 @@ export function deadlineFor(km, cls, loadS = 14, unloadS = 10) {
 export const loadSeconds = (tons) => Math.round(8 + clamp(getal(tons), 0, MAX_PAYLOAD_T) * 0.6);
 export const unloadSeconds = (tons) => Math.round(6 + clamp(getal(tons), 0, MAX_PAYLOAD_T) * 0.45);
 
+// golf4-g1 (audit vracht #9): the kinds of urgency on the board. Most orders are plain; a rush ("spoed") has a tighter deadline and
+// pays 20% more, "vandaag nog" is very tight and pays 40% more. The kind comes from the id of the order, not from the random run, so the
+// board of a seed keeps its places, cargo and weights; only the deadline and the price of the rushed ones move. A saved order without it is plain.
+export const URGENTIE = Object.freeze({
+  gewoon: { naam: '', slack: 1, prijs: 1 },
+  spoed: { naam: 'Spoed', slack: 0.8, prijs: 1.2 },
+  vandaag: { naam: 'Vandaag nog', slack: 0.65, prijs: 1.4 },
+});
+export function urgentieVan(id) {
+  let h = 2166136261;
+  for (const ch of String(id || '')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const x = (h % 100) / 100;
+  return x < 0.08 ? 'vandaag' : x < 0.3 ? 'spoed' : 'gewoon';
+}
+
 // One order from a seed, a from place and a class. Returns null when no place lies in the class window.
 export function makeOrder(seed, fromId, cls, rank = 1) {
   const from = placeById(fromId);
@@ -112,12 +127,13 @@ export function makeOrder(seed, fromId, cls, rank = 1) {
   const tons = Math.round((cargo.t[0] + r() * (cargo.t[1] - cargo.t[0])) * 2) / 2;
   const km = roadKm(from, to);
   const loadS = loadSeconds(tons), unloadS = unloadSeconds(tons);
+  const id = orderId(seed, from.id, to.id, cargo.id), urg = urgentieVan(id), u = URGENTIE[urg];
   return {
-    id: orderId(seed, from.id, to.id, cargo.id),
+    id, urgentie: urg,
     cls, kind: cargo.kind, cargo: cargo.id, what: cargo.name, label: cargo.label || '', client: cargo.client, trailer: cargo.trailer,
     tons, from: from.id, to: to.id, km, loadS, unloadS,
-    deadlineS: deadlineFor(km, cls, loadS, unloadS),
-    price: priceFor(km, tons, cargo.kind, cls),
+    deadlineS: Math.max(30, Math.round(deadlineFor(km, cls, loadS, unloadS) * u.slack)),
+    price: Math.round(priceFor(km, tons, cargo.kind, cls) * u.prijs),
     minRank: cargo.rank,
   };
 }
@@ -159,6 +175,7 @@ export function readOrder(raw) {
     id: typeof raw.id === 'string' && raw.id.length < 80 ? raw.id : orderId(0, from.id, to.id, cargo.id),
     cls, kind: cargo.kind, cargo: cargo.id, what: cargo.name, label: cargo.label || '', client: cargo.client, trailer: cargo.trailer,
     tons, from: from.id, to: to.id, km, loadS, unloadS,
+    urgentie: Object.hasOwn(URGENTIE, raw.urgentie) ? raw.urgentie : 'gewoon',
     deadlineS: clamp(Math.round(getal(raw.deadlineS)), 30, 20000),
     price: clamp(Math.round(getal(raw.price)), 0, 100000),
     minRank: cargo.rank,

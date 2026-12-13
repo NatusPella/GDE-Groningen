@@ -2,7 +2,7 @@
 // (Konvooi). Pure: they turn the state (vrachtstaat.js, the rank, the money, the players) into rows and facts with a status and, when something is
 // locked, the reason in Dutch; vrachtui.js draws them with the components of the design system. No DOM, no THREE, no storage.
 // scripts/vrachtui_test.mjs.
-import { eligibility, orderLine, CLASS_NAMES, KIND_NAMES, rankOf } from './vrachtbeurs.js';
+import { eligibility, orderLine, CLASS_NAMES, KIND_NAMES, rankOf, URGENTIE } from './vrachtbeurs.js';
 import { placeById } from './vrachtplaces.js';
 import { UPGRADES, UPGRADE_IDS, MAX_TRUCKS, MAX_DRIVERS, BUY_RANK, HIRE_RANK, truckStats, breakdownChance, serviceCost, candidates } from './vrachtbedrijf.js';
 import { fatigue, fuelFraction, restHint, repairCost } from './vrachtrijden.js';
@@ -25,7 +25,7 @@ export function beursModel({ rank, board, chosen = null, assist = ASSIST.hints, 
     const a = placeById(o.from), b = placeById(o.to);
     const kind = o.kind === 'normal' ? '' : ` · ${KIND_NAMES[o.kind]}${o.label ? ` (${o.label})` : ''}`;
     return {
-      id: o.id, titel: `${a.name} naar ${b.name}`, sub: `${o.what}${kind}`, waarde: euro(o.price),
+      id: o.id, titel: `${a.name} naar ${b.name}`, sub: `${o.what}${kind}`, urgentie: o.urgentie === 'gewoon' ? '' : URGENTIE[o.urgentie].naam, waarde: euro(o.price),
       feiten: [{ n: `${o.tons} t`, l: 'gewicht' }, { n: `${o.km} km`, l: 'afstand' }, { n: min(o.deadlineS), l: 'deadline' }],
       klasse: CLASS_NAMES[o.cls], gekozen: !!chosen && chosen.id === o.id, slot: !e.ok, reden: e.reason || '', lijn: orderLine(o),
     };
