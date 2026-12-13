@@ -1592,7 +1592,7 @@ function cycleOutfit(world, dir = 1) {
   if (cooldownBusy(now, lastCycleAt, 0.6)) return false;
   lastCycleAt = now;
   if (storyLookKey()) { world.addMessage('Het verhaal bepaalt nu wat je aanhebt', 3); return false; }
-  if (kitActive(currentChar(world))) { world.addMessage('Je draagt het clubtenue; na de wedstrijd krijg je je eigen kleren terug', 3); return false; }
+  if (kitActive(currentChar(world))) { const ex = kitExtrasOf(currentChar(world)); world.addMessage(ex && ex.werk ? 'Je draagt je werkkleding; na je dienst krijg je je eigen kleren terug' : 'Je draagt het clubtenue; na de wedstrijd krijg je je eigen kleren terug', 3); return false; }
   const ch = currentChar(world);
   const voor = wornPieces(ch);
   const r = cyclePreset(ch, dir);

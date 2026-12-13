@@ -2273,7 +2273,8 @@
     "gastnaam",
     "praatterug",
     "praatteruglive",
-    "disguise"
+    "disguise",
+    "werkkleding"
    ],
    "eigenaar": "speler",
    "gast": "De 72 bewoners en hun uiterlijk zijn wereld (zaad uit het rooster; de host simuleert de wandelaars, een gast ziet hen via de snapshot met hetzelfde zaad). Wie jou kent, zegt wat jij zelf opbouwde: de tellers (bekenden.js) en de reputatie staan in de eigen opslag van elke speler, ook van een gast. Reacties op je outfit komen uit de eigen kleding (outfitreact.js); een gast krijgt ze van zijn eigen gastgroet.",
@@ -2284,7 +2285,8 @@
     "scripts/outfitreact_test.mjs",
     "scripts/sterrenplekken_test.mjs",
     "scripts/praatterug_test.mjs",
-    "scripts/vermomming_test.mjs"
+    "scripts/vermomming_test.mjs",
+    "scripts/werkkleding_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
