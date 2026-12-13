@@ -39,6 +39,9 @@ import { KEYS } from './storagekeys.js';
 import { createManifestStore } from './radiomanifest.js';
 import { createFlow, noteRecords, planBreak, planSpot, speakSeconds, newsDueNow, noteDynamicNews } from './radioflow.js';
 import { getStadSave } from './citystate.js';
+import { setStadionRadio, footballContext } from './footballmusic.js';
+import { createStadionAuto } from './footballradio.js';
+import { isPauseMenuOpen, getPauseMenuTab } from './pausestate.js';
 
 // the recorded Kiekdoar headlines in audio/nieuws (text from its tts.json)
 const NEWS_CLIPS = [
@@ -400,6 +403,7 @@ export function jnOpen(w) {
 }
 
 const nKey = createNKey();
+const stadionAuto = createStadionAuto();
 export function updateRadio(dt, w) {
   if (subOn && w.paused) hideSub();
   // een opgenomen radiolijn is klaar: haal zijn ondertitel weg (de wereldklok staat stil in een menu)
@@ -429,6 +433,10 @@ export function updateRadio(dt, w) {
   w.radioWheelSlow = wheelSlowStep(w.radioWheelSlow, { open: wheelOpen && !w.paused && !film, shared: !!(w.coopNet && !w.coopSolo), dt: realDt });
   checkNewChannels(w);
   checkGroupChannel(w);
+  // Stadion FM (#1496): de voetbalmuziek is een zender; bij het voetbal schakelt de radio er vanzelf naartoe en daarna terug (footballradio.js)
+  setStadionRadio(channelId, on);
+  const sa = stadionAuto.step({ inFootball: !!footballContext(w, { clubScreen: isPauseMenuOpen() && getPauseMenuTab() === 'voetbal' }), channel: channelId, on, open: openChannelIds() });
+  if (sa && sa.select) selectChannel(sa.select, { auto: true, announce: false });
   // Alleen de speler zet de radio aan. Vroeger stond hier `on || playerBusy(...)`,
   // waardoor een minigame, de helirun en de duifmodus hem zelf weer aanzetten en
   // de keuze van de speler overschreven (#502).
