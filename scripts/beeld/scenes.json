@@ -5878,6 +5878,39 @@
           "wacht": 240
         }
       ]
+    },
+    {
+      "id": "golf4g3-golf-raakmoment",
+      "titel": "Golf 4, pitch en putt: het raakmoment na het loslaten met de balk, de wind en de gekozen loft in de strook (nog niet in beeld bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "x": -933.5,
+        "y": 1898.3
+      },
+      "cam": [
+        -9,
+        -7,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.6
+      ],
+      "acties": [
+        {
+          "eval": "window.__pitchputt.start(true);"
+        },
+        {
+          "wacht": 60
+        },
+        {
+          "toets": "w"
+        },
+        {
+          "wacht": 30
+        }
+      ]
     }
   ]
 }

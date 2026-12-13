@@ -113,15 +113,17 @@ export function putt(h, from, yaw, power, opts = {}) {
 
 // A pitch: the carry in metres is power times PITCH_MAX; the ball flies on a parabola, bounces (the grass takes the speed out, the
 // green with backspin) and rolls out with the slope. A little scatter on the carry and the heading; from a bunker it doubles.
+// Golf 4: opts.raak ({ yaw, dist }, golfslag.js slagVanRaak) vervangt het toeval door de afwijking van het raakmoment van de speler;
+// opts.loft (golfslag.js loftVan) kiest hoog of laag; opts.wind is de versnelling van de wind in de lucht (windVersnelling).
 export function pitch(h, from, yaw, power, rng = Math.random, bunker = false, opts = {}) {
   const p = Math.max(0.05, Math.min(1, power));
-  const carry = PITCH_MAX * p;
+  const carry = PITCH_MAX * p * (opts.loft ? opts.loft.carry : 1);
   const k = bunker ? 2 : 1;
   const gauss = () => (rng() + rng() + rng() - 1.5) / 0.75;
-  const dist = Math.max(1, carry * (1 + gauss() * 0.025 * k));
-  const dyaw = gauss() * 0.012 * k;
+  const dist = opts.raak ? Math.max(1, carry * opts.raak.dist) : Math.max(1, carry * (1 + gauss() * 0.025 * k));
+  const dyaw = opts.raak ? opts.raak.yaw : gauss() * 0.012 * k;
   const a = yaw + dyaw;
-  const r = simulate(holeTerrain(h, opts.groundAt), { x: from.x, y: from.y, ...lanceer(a, dist) }, { sterkte: p });
+  const r = simulate(holeTerrain(h, opts.groundAt), { x: from.x, y: from.y, ...lanceer(a, dist, opts.loft ? opts.loft.loft : undefined) }, { sterkte: p, wind: opts.wind });
   const landing = r.landing || { x: r.end.x, y: r.end.y };
   return {
     landing, end: r.end, holed: r.holed, carry: dist, onGreen: onGreen(h, landing.x, landing.y), water: r.water,
