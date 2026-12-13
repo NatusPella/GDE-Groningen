@@ -15,7 +15,7 @@ const MOUSE_SVG = (btn) => '<svg class="hud-mouse" data-btn="' + btn + '" viewBo
   '<rect x="6" y="3" width="2" height="3.4" rx="1" class="m-w"/>' +
   '</svg>';
 
-const KEY_LABELS = { ' ': 'SPATIE', SPACE: 'SPATIE', SHIFT: 'SHIFT', CTRL: 'CTRL', ESC: 'ESC' };
+const KEY_LABELS = { ' ': 'SPATIE', SPACE: 'SPATIE', ENTER: 'Enter', SHIFT: 'SHIFT', CTRL: 'CTRL', ESC: 'ESC' }; // geen Engels woord op een toetsplaatje (besluit 13-12): ENTER is Enter
 
 // Glyph for one control token: a keycap, the WASD cluster, or a mouse icon.
 // `data-gk` names the token, so glyphs.js can show the controller button

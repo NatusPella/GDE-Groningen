@@ -67,12 +67,12 @@ R.stop = [384, 448, 64, 64];
 R.zebra = [448, 448, 64, 64];
 R.oneway = [336, 176, 64, 80];
 const FLYERS = [
-  { bg: '#e8c93a', fg: '#1b1b1b', a: 'FEEST', b: 'Vera' },
+  { bg: '#e8c93a', fg: '#1b1b1b', a: 'FEEST', b: 'Marit' },
   { bg: '#d0457a', fg: '#ffffff', a: 'KAMER', b: 'gezocht' },
   { bg: '#2f5a8f', fg: '#ffffff', a: 'DJ', b: 'Tinus' },
 ];
 const STICKERS = [
-  { bg: '#1e9e56', fg: '#ffffff', t: 'FCG' },
+  { bg: '#1e9e56', fg: '#ffffff', t: 'DNL' },
   { bg: '#1b1b1b', fg: '#e8c93a', t: 'MOI' },
   { bg: '#b3211c', fg: '#ffffff', t: '050' },
   { bg: '#f2f0e8', fg: '#2f5a8f', t: 'Stad!' },
