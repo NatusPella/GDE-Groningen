@@ -90,11 +90,11 @@ import { getUiScale } from './uiscale.js';
 import { helpHtml } from './helpoverview.js';
 import { legendHtml } from './mapsignals.js'; // 29-11: Kaartsignalen onder Hints & uitleg
 import { DEV, FLAGS } from './devflags.js';
-import { renderOverview, renderTodo, renderTodoStory, todoClick, todoFocus, todoEnter, todoSummary, selectTodo, setTodoFilter, foldNote } from './todoui.js';
+import { renderOverview, renderTodo, renderTodoStory, todoClick, todoFocus, todoEnter, todoSummary, selectTodo, setTodoFilter, foldNote, todoZoekItems, toonTodo } from './todoui.js';
 import { isPlayAheadOpen } from './todo.js';
 import { renderVerhaal, refreshVerhaalPhone, verhaalClick, verhaalSummary, disposeVerhaalViewer, selectVerhaalCharacter } from './verhaalui.js';
 import { anyFresh } from './characters.js';
-import { maakRegel, zoekRegels, SOORTEN } from './pausesearch.js';
+import { maakRegel, zoekRegels, SOORTEN, todoRegels } from './pausesearch.js';
 import { renderSpullen, disposeSpullenViewer, turnSpullenViewer, spullenClick, spullenFocus, spullenEnter, spullenAnnuleer, spullenNavigeer, zetSpullenZoek, DELEN } from './spullen.js';
 import { CAT_ICOON, ICOON_TERUGVAL } from './spullenmodel.js';
 import { phoneClick, phoneUnread, characterForSender } from './phone.js';
@@ -1172,7 +1172,7 @@ export function initPauseMenu(w) {
       </div>
       <div class="pm-quitbox pm-findbox" data-find hidden role="dialog" aria-modal="true" aria-label="Zoek in het menu">
         <div class="pm-quitpane pm-findpane">
-          <label class="m-inp pm-csearch">${icon('search')}<input type="search" class="pm-find-inp" data-find-input data-osk="zoek" data-osk-chips="kaart|geluid|besturing" placeholder="Zoek een scherm, instelling of actie" aria-label="Zoek in het menu" autocomplete="off" spellcheck="false">${oskKnop('het menu')}</label>
+          <label class="m-inp pm-csearch">${icon('search')}<input type="search" class="pm-find-inp" data-find-input data-osk="zoek" data-osk-chips="kaart|geluid|besturing" placeholder="Zoek een scherm, opdracht, activiteit of instelling" aria-label="Zoek in het menu" autocomplete="off" spellcheck="false">${oskKnop('het menu')}</label>
           <ul class="pm-find-list" data-find-list></ul>
           <p class="pm-find-hint" data-find-hint></p>
         </div>
@@ -1635,6 +1635,11 @@ function bouwFindRegels() {
     const [, sl] = sectionOf(of);
     for (const [id, tekst] of subsOf(of)) regels.push(maakRegel({ id: `o-${of}-${id}`, soort: 'onderdeel', label: tekst, plek: sl, ic: of, sec: of, sub: id }));
   }
+  // golf 3: opdrachten en activiteiten op naam (pausesearch.js todoRegels); alleen als hun scherm er nu is
+  if (!prestart && world) {
+    const zichtbaar = new Set(sectionIds());
+    for (const r of todoRegels(todoZoekItems(world))) if (zichtbaar.has(r.activiteit ? 'todo' : 'verhaal')) regels.push(r);
+  }
   let n = 0;
   for (const row of root.querySelectorAll('[data-of="settings"][data-sub] .m-li, [data-of="spel"][data-sub] .m-li')) {
     const nm = row.querySelector('.nm');
@@ -1685,6 +1690,14 @@ function runFind(i) {
   showQuestion(root.querySelector('[data-find]'), false);
   if (r.act === 'farm') { enterSection('boerderij'); return; }
   if (r.act) { runAction(r.act); return; }
+  if (r.todo) {
+    // golf 3: een opdracht of activiteit: zijn scherm opent met hem gekozen, de rij krijgt de focus en licht even op
+    if (!toonTodo(r.todo)) return;
+    if (r.activiteit) enterSection('todo'); else { pref.sub.verhaal = 'opdrachten'; enterSection('verhaal'); }
+    const rij = [...root.querySelectorAll('[data-todo]')].find((b) => b.dataset.todo === r.todo && b.getClientRects().length);
+    if (rij) { focusEl(rij); rij.classList.add('pm-flash'); setTimeout(() => rij.classList.remove('pm-flash'), 1800); }
+    return;
+  }
   if (r.sub) pref.sub[r.sec] = r.sub;
   enterSection(r.sec);
   if (r.rij == null) return;

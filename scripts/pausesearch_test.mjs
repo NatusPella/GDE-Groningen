@@ -2,7 +2,7 @@
 // de bedrading in pausemenu.js (knop, toets "/", modale laag, Esc) wordt in de bron nagelopen.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { maakRegel, zoekRegels, SOORTEN } from '../game/js/pausesearch.js';
+import { maakRegel, zoekRegels, SOORTEN, todoRegels } from '../game/js/pausesearch.js';
 
 const lees = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
 let n = 0;
@@ -58,6 +58,39 @@ t('de bedrading: knop bovenaan de rail, toets "/", modale laag, Esc sluit eerst 
   assert.match(pm, /function goBack\(\) \{\n[^\n]*\n  if \(findOpen\(\)\) \{ closeFind\(\); return; \}/, 'Esc sluit eerst het zoekvenster');
   assert.match(pm, /class="m-bp pm-go pm-ingame" data-action="resume"/, 'Doorgaan staat altijd bovenaan de rail');
   assert.match(pm, /\[data-exit-confirm\], \[data-quit-confirm\], \[data-find\]/, 'sluiten van het menu sluit ook het zoekvenster');
+});
+
+t('golf 3: opdrachten en activiteiten zijn op naam te vinden, zonder een missie op slot te verklappen', () => {
+  const items = [
+    { key: 'm:1', title: 'De verhuizing', meta: 'Paddepoel', group: 'missies', groupLabel: 'Missies', status: 'klaar', activiteit: false },
+    { key: 'm:2', title: 'Het grote geheim', meta: '', group: 'missies', groupLabel: 'Missies', status: 'slot', activiteit: false },
+    { key: 'm:3', title: 'Later iets', meta: '', group: 'verhaal', groupLabel: '', status: 'later', activiteit: false },
+    { key: 'm:4', title: 'Koffie voor Tessa', meta: 'Binnenstad', group: 'missies', groupLabel: 'Missies', status: 'nu', activiteit: false },
+    { key: 'g:padel', title: 'Padel', meta: 'Kardinge', group: 'minigames', groupLabel: 'Minigames', status: '', activiteit: true },
+    { key: 'g:slot', title: 'Fierljeppen', meta: '', group: 'ommeland', groupLabel: 'Ommeland', status: 'slot', activiteit: true },
+    { key: 'g:padel', title: 'Padel dubbel', meta: '', group: 'minigames', groupLabel: 'Minigames', status: '', activiteit: true },
+    { key: '', title: 'Zonder sleutel', activiteit: true }, null,
+  ];
+  const tr = todoRegels(items);
+  assert.deepEqual(tr.map((r) => r.todo), ['m:1', 'm:4', 'g:padel', 'g:slot'], 'missies op slot of later blijven weg; een dubbele sleutel telt een keer');
+  assert.equal(tr.find((r) => r.todo === 'g:padel').soort, 'activiteit');
+  assert.equal(tr.find((r) => r.todo === 'm:4').soort, 'opdracht');
+  assert.equal(tr.find((r) => r.todo === 'g:padel').plek, 'Minigames');
+  assert.deepEqual(todoRegels(null), []);
+  const alles = [...regels, ...tr];
+  const z = (q) => zoekRegels(alles, q, 8).map((r) => r.id);
+  assert.equal(z('padel')[0], 't-g:padel', 'de naam vindt de activiteit');
+  assert.ok(z('kardinge').includes('t-g:padel'), 'de plek onder de titel telt mee');
+  assert.ok(z('minigames').includes('t-g:padel'), 'de groep telt mee');
+  assert.equal(z('koffie')[0], 't-m:4');
+  assert.deepEqual(z('geheim'), [], 'een missie op slot is niet te vinden');
+  assert.ok(!zoekRegels(alles, '', 20).some((r) => r.todo), 'de beginlijst blijft acties en schermen');
+  assert.equal(SOORTEN.opdracht, 'Opdracht');
+  assert.equal(SOORTEN.activiteit, 'Activiteit');
+  const pm = lees('pausemenu.js'), td = lees('todoui.js');
+  assert.ok(pm.includes("for (const r of todoRegels(todoZoekItems(world))) if (zichtbaar.has(r.activiteit ? 'todo' : 'verhaal')) regels.push(r);"), 'alleen als het scherm er nu is');
+  assert.ok(pm.includes('if (!toonTodo(r.todo)) return;'), 'de gekozen regel opent zijn scherm met het item gekozen');
+  assert.ok(td.includes('export function toonTodo(key)') && td.includes("ui.more.add('g:' + it.group);"), 'de filters gaan zo dat de rij in de lijst staat');
 });
 
 console.log(`pausesearch_test: ${n}/${n} ok`);
