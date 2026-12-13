@@ -8,7 +8,7 @@
 // into the player's own (rebound) key or the controller button.
 import { hoofdspeler } from './players.js';
 
-// ms after the start of play in which no context hint appears: the first goal comes first
+// seconds (playT) after the start of play in which hints keep a longer gap (GAP_CALM); in the first 120 s none appear at all: the first goal comes first
 export const CALM_UNTIL = 600;
 // seconds between two hints, so they never pile up (longer in the first ten minutes)
 export const GAP = 40;
