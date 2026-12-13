@@ -540,7 +540,7 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
       const j = open.get(id);
       if (!j || j.rec !== rec) {
         // nobody waits for this tile any more: the worker need not keep its parts
-        if (flow && e && e.data && e.data.head) { flow.forget(id); try { rec.w.postMessage({ id, drop: true }); } catch (err) { /* gone */ } }
+        if (flow && e && e.data && e.data.head) { flow.forget(id); try { rec.w.postMessage({ id, drop: true }); } catch (err) { rec.gone = true; /* worker weg */ } }
         return;
       }
       if (flow && flow.message(id, e.data)) return; // a head or a part: the flow resolves the job when the tile is whole

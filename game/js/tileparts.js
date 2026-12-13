@@ -142,7 +142,7 @@ export function createPartFlow({ onTile, now = () => Date.now(), setTimer = (fn,
   const prioOf = (j) => { try { const v = j.prio ? j.prio() : 0; return Number.isFinite(v) ? v : 0; } catch (e) { return 0; } };
   // a tile somebody asked for by name (a cutscene shot -1000, a teleport or a warm point -500) is wanted now: all its parts at once
   const now_ = (j) => prioOf(j) < 0;
-  const pull = (j, id, n) => { if (n <= 0) return; j.pulled += n; stats.pulls++; try { j.post({ id, pull: n }); } catch (e) { /* the worker is gone: the decoder's own guard takes the job back */ } };
+  const pull = (j, id, n) => { if (n <= 0) return; j.pulled += n; stats.pulls++; try { j.post({ id, pull: n }); } catch (e) { stats.gone = (stats.gone || 0) + 1; /* the worker is gone: the decoder's own guard takes the job back */ } };
   const pullAll = () => { for (const [id, j] of jobs) if (j.pulled < j.total) { stats.auto++; pull(j, id, j.total - j.pulled); } };
   function arm() {
     if (timer !== null || !jobs.size) return;
@@ -158,7 +158,7 @@ export function createPartFlow({ onTile, now = () => Date.now(), setTimer = (fn,
       const j = jobs.get(id);
       if (!j) return false;
       jobs.delete(id);
-      try { j.post({ id, drop: true }); } catch (e) { /* gone */ }
+      try { j.post({ id, drop: true }); } catch (e) { stats.gone = (stats.gone || 0) + 1; }
       return true;
     },
     message(id, msg) {
