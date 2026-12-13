@@ -2887,7 +2887,7 @@ function buildMotorbikeGeometry(kind, color) {
     if (kind === 'enduro') {
       // een hoog voorspatbord, een nummerbord voor, een motorbeschermer onder de motor en een kort, hoog achterspatbord
       B.box(F[0] + 0.02, F[1] + 0.34, 0, 0.5, 0.025, 0.14, color, 0, 0, 0, 0.12);
-      B.box(head[0] + 0.12, head[1] + 0.02, 0, 0.03, 0.2, 0.22, 0xf3ead3);
+      B.box(head[0] + 0.12, head[1] + 0.02, 0, 0.03, 0.2, 0.22, 0xefe9da);
       B.box(0.0, 0.2, 0, 0.5, 0.035, 0.26, 0x6a6e72);
       B.box(R[0] + 0.1, 0.8, 0, 0.3, 0.025, 0.16, color, 0, 0, 0, 0.25);
     } else if (kind === 'toer') {
@@ -3583,7 +3583,7 @@ function watertaxiExtra(B, L, W, hull, cabin) {
   const hl = L / 2, cw = W * 0.8, x0 = -hl + 0.5, x1 = -hl * 0.1, xm = (x0 + x1) / 2;
   for (const x of [x0, x1]) for (const s of [1, -1]) B.box(x, 0.95, s * (cw / 2 - 0.04), 0.05, 1.2, 0.05, 0x2a2a2b);
   B.box(xm, 1.58, 0, x1 - x0 + 0.4, 0.06, cw + 0.1, shadeHex(hull, 0.9));
-  B.box(xm, 1.7, 0, 0.5, 0.16, 0.7, 0xf6f0d6, G_LAMP);
+  B.box(xm, 1.7, 0, 0.5, 0.16, 0.7, 0xefe9da, G_LAMP);
   B.box(xm, 1.62, 0, 0.52, 0.04, 0.72, 0x2a2a2b);
 }
 

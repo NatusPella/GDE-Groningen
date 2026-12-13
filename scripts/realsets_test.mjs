@@ -147,6 +147,9 @@ const planOfFor = (list) => {
   const script = JSON.parse(readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
   const cat = buildCatalog({ script, npcSource: src('missionstory.js') });
   const KINDOF = { kantoor: ['kantoor', null, 16, 18], serverkamer: ['kantoor', null, 18, 20], loket: ['publiek', 'gemeente', 16, 18], omakeuken: ['woning', null, 12, 14], kroeg: ['horeca', 'kroeg', 14, 14], woonkamer: ['woning', null, 12, 14], garage: ['garage', 'werkplaats', 14, 14] };
+  // het proefpand hangt aan de naam van de scène en niet aan zijn volgnummer: een nieuwe scène (M18.8 en M18.9, #962) schoof anders
+  // alle latere scènes een ander willekeurig pand toe (M25.outro kreeg er een waar de camera 14% van de tijd in een meubel stond)
+  const gidOf = (id) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h + 1; };
   let scenes = 0, picked = 0, fell = 0;
   const falls = [];
   for (const e of cat) {
@@ -155,7 +158,7 @@ const planOfFor = (list) => {
     scenes++;
     const [kind, sub, w, d] = KINDOF[set];
     // een rij panden rond het anker: een te klein vlakbij en twee goede
-    const list = [pand('woning', null, 5, 5, 6, 4, 900), pand(kind, sub, w, d, 10, -8, 901 + scenes * 3), pand(kind, sub, w + 3, d + 2, -25, 12, 902 + scenes * 3)];
+    const list = [pand('woning', null, 5, 5, 6, 4, 900), pand(kind, sub, w, d, 10, -8, 901 + gidOf(e.id) * 3), pand(kind, sub, w + 3, d + 2, -25, 12, 902 + gidOf(e.id) * 3)];
     const A = { x: 0, y: 0 };
     const samples = R.sceneSamples(e.scene);
     const pick = R.pickRealSet({ key: set, anchor: A, buildings: list.map((q) => q.b), planOf: planOfFor(list), points: samples.actors, cams: samples.cams });

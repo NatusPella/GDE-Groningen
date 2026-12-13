@@ -499,8 +499,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie M06: Het museum stond er al zo** (missie museumkraak; speler-protagonist Tammo)
 
-- **M06.0** BINNEN – STAD, PADDEPOEL – NACHT · Thuis wachten tot middernacht · cutscene of gespeeld in de missie
-  - zondag 16 augustus, bijna twaalf uur 's nachts. De flat, de lift, de bank.
+- **M06.0** BUITEN – STAD, PADDEPOEL – DAG · Thuis wachten tot middernacht · cutscene of gespeeld in de missie
+  - Naamkaart: HENK, Garage Knalpot, bij zijn eerste regel.
   - praat: Tessa, Tammo, Henk, Meneer Veldkamp
 - **R1.2b** BUITEN – STAD – DAG · Nachtstreek, middernacht · radio
   - praat: Rikus
@@ -593,8 +593,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **N5** BUITEN – HOGELAND, WARFFUM – OCHTEND · De boerderij in Warffum · cutscene of gespeeld in de missie
   - woensdagochtend. Hoeve Zeldenrust op de dijk: een bord aan het hek, kippen, een koe die niet weg wil. Tammo draagt een mand eieren van Beppe. Tessa loopt het erf op alsof ze er nooit is weggegaan. Tegen het hek leunt een
   - praat: Tessa, Tammo, Oom Hindrik, Tante Aaltje
-- **N5.2** BINNEN – HOGELAND, WARFFUM – MIDDAG · De akte bij de notaris · cutscene of gespeeld in de missie
-  - middag, een paar dagen later. Een notariskantoor in Warffum met een lange tafel en een klok die te hard tikt. Tante Aaltje zit met haar map ZEKER; de notaris zet zijn bril op. Tammo en Tessa zitten naast elkaar.
+- **N5.2** BINNEN – HOGELAND, WARFFUM – DAG · De akte bij de notaris · cutscene of gespeeld in de missie
+  - Naamkaart: DE NOTARIS bij zijn eerste regel.
   - praat: De notaris, Tammo, Tante Aaltje, Tessa
 
 **Sequentie h4-aaltje: Twee stoelen op het erf** (activiteit; speler-protagonist Tammo)
@@ -1665,6 +1665,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M18.7** BUITEN – DE STAD, HOORNSE MEER, WIEBELWERK – DAG · Wie draaide de camera's uit?: de beveiliging loopt mee · cutscene of gespeeld in de missie
   - afloop bij twee foute antwoorden. De accountmanager pakt zijn telefoon. Achter hem komt een beveiliger in de deuropening staan, met zijn armen over elkaar.
   - praat: Accountmanager, Tammo, Tessa
+- **M18.8** BINNEN – DE STAD, HOORNSE MEER, WIEBELWERK – DAG · Wie draaide de camera's uit?: langs de camera's · cutscene of gespeeld in de missie
+  - de gang naar de serverkamer, na een geslaagde intake. Drie camera's draaien langzaam boven de deuren. Tammo en Tessa lopen langs de muur, zonder haast; een plant, een koffieautomaat, een serverdeur. #962: dit was een tim
+  - praat: Tessa, Tammo
+- **M18.9** BUITEN – DE STAD, HOORNSE MEER, WIEBELWERK – DAG · Wie draaide de camera's uit?: de manager loopt mee · cutscene of gespeeld in de missie
+  - dezelfde gang, na een of twee foute antwoorden. De accountmanager loopt twee stappen achter hen met zijn tablet; de camera's draaien sneller. #962: dit was een timingbalk; nu zie je het gebeuren.
+  - praat: Accountmanager, Tessa, Tammo
 - **M18.3** BUITEN – DE STAD, HOORNSE MEER, WIEBELWERK – DAG · Wie draaide de camera's uit?: de servers · cutscene of gespeeld in de missie
   - praat: Tammo, Tessa
 - **M18.4** BUITEN – VEENKOLONIËN, VEENDAM – DAG · Wie draaide de camera's uit?: outro · cutscene of gespeeld in de missie
@@ -2161,8 +2167,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 74 | 140 | 45 | 35 | 47 | 21 |
-| Tammo | 74 | 135 | 45 | 34 | 40 | 23 |
+| Tessa | 74 | 140 | 45 | 37 | 47 | 21 |
+| Tammo | 74 | 135 | 45 | 36 | 40 | 23 |
 | Jelle Terpstra | 7 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 5 |  |  | 15 | 12 | 8 |
@@ -2190,10 +2196,10 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Dries |  | 7 |  |  |  |  |
 | Jurylid |  | 1 | 1 | 2 | 3 |  |
 | Roelfien |  |  | 4 |  | 1 | 2 |
+| Accountmanager |  |  |  | 7 |  |  |
 | Sander Poelman | 1 | 5 |  |  |  |  |
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
-| Accountmanager |  |  |  | 6 |  |  |
 | Hoofdagent Wolthuis | 3 |  |  |  | 2 |  |
 | Hayo Prins | 1 | 3 |  |  | 1 |  |
 | Oom Hindrik |  | 5 |  |  |  |  |

@@ -2055,10 +2055,10 @@ const GUN_SPECS = {
   vuurwerk: { tip: 0.26, rest: 2.8, lift: 0.02 },
   // G47
   frituurschep: { tip: 0.58, rest: 0.7, melee: true },
-  revolver: { tip: 0.24 },
+  revolver: { tip: 0.24, rest: 1.1 },   // rest 1.1: carried tilted a little further forward, otherwise the hammer sits 2.9 cm inside the forearm (handobjects_audit_test)
   karabijn: { tip: 0.7, two: true, lift: 0.02 },
   mitrailleur: { tip: 0.97, two: true, lift: 0.025 },
-  dubbelloops: { tip: 0.76, two: true, lift: 0.015 },
+  dubbelloops: { tip: 0.76, two: true, lift: 0.015, rest: 1.1 },   // rest 1.1: the hammers of the lock sat 2.7 cm inside the forearm
 };
 
 // A loose weapon for the shop preview: length along +x, back of the hand up.

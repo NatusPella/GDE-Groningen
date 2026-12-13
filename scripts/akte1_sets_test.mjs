@@ -92,7 +92,8 @@ for (const { e, fp } of flat) {
   }
 }
 // wat de EIKEA-meubels vervangen (furniture.js) heet in de flat zoals in de skip-lijst van home.js
-ok('flat: vervangt alleen bank, tv, bed en frituur', FLAT_DRESSING.every((e) => !e.vervangt || ['bank', 'tv', 'bed', 'frituur'].includes(e.vervangt)));
+// #1372: de verhuisdozen heten 'dozen': die haalt niet EIKEA weg maar het opknappen van thuis (homegrowth.js, growthDressing().weg)
+ok('flat: vervangt alleen bank, tv, bed en frituur, en de dozen van thuis groeit mee', FLAT_DRESSING.every((e) => !e.vervangt || ['bank', 'tv', 'bed', 'frituur', 'dozen'].includes(e.vervangt)) && FLAT_DRESSING.filter((e) => e.vervangt === 'dozen').every((e) => e.id === 'verhuisdozen'));
 
 // --- zitmeubels kijken naar wat ze moeten zien (23-11, beeldcontrole coördinator: de bank en de tv keken langs elkaar) ------------
 // De voorkant van een zitmeubel (rot 0 = +u, three-zin: richting (cos rot, -sin rot)) wijst binnen 35 graden naar zijn focus: de bank
