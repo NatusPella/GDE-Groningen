@@ -179,4 +179,27 @@ await t('te grote frames worden vóór JSON.parse/TextDecoder weggegooid (#589)'
   assert.equal(antwoord, 1, 'een normaal antwoord komt er wel langs');
   be.close();
 });
+await t('audit 13-12: rommel van een vreemde op het openbare onderwerp sluit de gast niet af; het echte aanbod komt er daarna wel door', async () => {
+  const net = fakeNet(); const room = 'K3J9D8F2MN', topic = await topicFor(room);
+  const env = { socket: net.socket, rand: makeRng(7) };
+  const h = new B.MultiSignaler(CFG, env, { fallbackAfter: 300, brokerTimeout: 200 });
+  const g = new B.MultiSignaler(CFG, { ...env, rand: makeRng(9) }, { fallbackAfter: 300, brokerTimeout: 200 });
+  const offerBlob = await encryptBlob(room, JSON.stringify({ type: 'offer', sdp: 'v=0 a=candidate:1 1 udp 1 192.168.1.5 5000 typ host' }));
+  const gezien = []; let answerGot = null;
+  g.join(topic, async (blob, reply) => {
+    gezien.push(blob);
+    let txt = null; try { txt = await decryptBlob(room, blob); } catch (e) { txt = null; }
+    if (!txt) return false; // zoals rtcroom.js: onleesbaar is rommel
+    reply(await encryptBlob(room, JSON.stringify({ type: 'answer', sdp: 'v=0 answer' }))); return true;
+  });
+  await tick(60);
+  const o = net.subs.filter((x) => x.topic.endsWith('/o'));
+  assert.ok(o.length > 0, 'de gast luistert op het aanbod-onderwerp');
+  for (const sub of o) sub.deliver(B.mqtt.publish(sub.topic, 'dit is rommel van een trol'));
+  await waitFor(() => gezien.length >= 1);
+  h.host(topic, offerBlob, (b) => { answerGot = b; });
+  await waitFor(() => answerGot, 3000);
+  assert.ok(gezien.length >= 2 && gezien[0] === 'dit is rommel van een trol', 'eerst rommel gezien en genegeerd, daarna het echte aanbod');
+  h.close(); g.close();
+});
 console.log(`net_brokers_test: ${n}/${n} ok`);

@@ -119,12 +119,26 @@ await t('geen verbinding binnen de tijd: Nederlandse foutmelding en alles wordt 
   assert.match(states.find((s) => s[0] === 'fout')[1], /geen verbinding/i);
   assert.equal(sig.closed, true); assert.equal(pcs[0].closed, true);
 });
-await t('de gast krijgt een melding bij een beschadigd aanbod', async () => {
+await t('audit 13-12: rommel op het openbare onderwerp breekt de gast niet af: hij negeert het en wacht op het echte aanbod', async () => {
   const states = [];
-  const sig = { join(topic, onOffer) { onOffer('rommel', () => {}); }, host() {}, close() { this.closed = true; } };
-  await joinRoom('K3J9D8F2MN', { pcFactory: (ice) => makePc(ice), signaler: sig, timeouts: TO, onstate: (s, i) => states.push([s, i]) });
-  await waitFor(() => states.some((s) => s[0] === 'fout'));
-  assert.match(states.find((s) => s[0] === 'fout')[1], /kamercode/);
+  const uit = [];
+  const sig = { join(topic, onOffer) { Promise.resolve(onOffer('rommel', () => {})).then((v) => uit.push(v)); }, host() {}, close() { this.closed = true; } };
+  const g = await joinRoom('K3J9D8F2MN', { pcFactory: (ice) => makePc(ice), signaler: sig, timeouts: { ...TO, connect: 400 }, onstate: (s, i) => states.push([s, i]) });
+  await waitFor(() => uit.length === 1);
+  assert.equal(uit[0], false, 'een onleesbaar aanbod telt niet (de signaleerder blijft luisteren)');
+  assert.ok(!states.some((s) => s[0] === 'fout'), 'geen fout door rommel');
+  await waitFor(() => states.some((s) => s[0] === 'fout'), 1500);
+  assert.match(states.find((s) => s[0] === 'fout')[1], /geen verbinding/i, 'zonder echt aanbod meldt de time-out dat er geen verbinding kwam');
+  g.cancel();
+});
+await t('audit 13-12: eerst rommel, dan het echte aanbod: de gast verbindt', async () => {
+  const h = hub(), pcs = [];
+  const host = await hostRoom('K3J9D8F2MN', { pcFactory: (ice) => makePc(ice, pcs), signaler: h.signaler(), timeouts: TO });
+  const echt = [...h.offers.values()][0];
+  const sig = { join(topic, onOffer) { onOffer('rommel', () => {}); setTimeout(() => onOffer(echt, (a) => h.answers.get([...h.offers.keys()][0])(a)), 20); }, host() {}, close() { this.closed = true; } };
+  const guest = await joinRoom('K3J9D8F2MN', { pcFactory: (ice) => makePc(ice, pcs), signaler: sig, timeouts: TO });
+  const gt = await guest.opened;
+  await waitFor(() => host.transport.isOpen() && gt.isOpen());
 });
 await t('de spelsessie draait over het kanaal: handshake, invoer en toestand', async () => {
   const h = hub(), pcs = [];
