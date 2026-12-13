@@ -1,7 +1,7 @@
 // Scenario music: priorities, debounce and which activity counts for this player.
 import assert from 'node:assert/strict';
 import { existsSync, statSync, readFileSync } from 'node:fs';
-import { createScenarioDirector, activityMusicKey, registerMusicProbe, loopPoints, chaseMusicKey, CHASE_FLIGHT_STARS } from '../game/js/scenariomusic.js';
+import { createScenarioDirector, activityMusicKey, registerMusicProbe, loopPoints, chaseMusicKey, CHASE_FLIGHT_STARS, scenarioStartOffset, scenarioKeepsBytes, RANDOM_START_KEYS, START_BAR_S } from '../game/js/scenariomusic.js';
 
 const run = (d, secs, st, dt = 0.1) => { let r = null; for (let t = 0; t < secs; t += dt) r = d.update(dt, st); return r; };
 
@@ -216,4 +216,28 @@ console.log('scenariomusic_test: ok');
   assert.ok(existsSync(new URL('../game/' + 'audio/' + m[1], import.meta.url)), 'het vluchtnummer staat op schijf');
   assert.ok(/chaseMusicKey\(scenarioDirector\.update\(/.test(src), 'scenario.js gebruikt chaseMusicKey');
   console.log('scenariomusic_test: vlucht ok');
+}
+
+// audit 13-12: race en achtervolging beginnen op een willekeurige maat en houden hun bytes vast
+{
+  const loop = { start: 0.05, end: 120 };
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) {
+    const o = scenarioStartOffset('chase', loop, () => i / 40);
+    assert.ok(o >= loop.start && o <= loop.start + 0.7 * (loop.end - loop.start), 'binnen de eerste 70 procent van de lus');
+    assert.ok(Math.abs(((o - loop.start) / START_BAR_S) - Math.round((o - loop.start) / START_BAR_S)) < 1e-9, 'op een maatgrens');
+    seen.add(o);
+  }
+  assert.ok(seen.size > 10, 'veel verschillende startplekken');
+  assert.equal(scenarioStartOffset('chase', loop, () => 0), loop.start, 'kans 0 is het begin');
+  assert.equal(scenarioStartOffset('missie', loop, () => 0.9), loop.start, 'een missielus begint aan het begin');
+  assert.equal(scenarioStartOffset('race', { start: 0, end: 3 }, () => 0.9), 0, 'een te korte lus begint aan het begin');
+  assert.equal(scenarioStartOffset('chase', null), 0);
+  assert.equal(scenarioStartOffset('chase', loop, () => NaN), loop.start, 'NaN valt op het begin terug');
+  for (const k of RANDOM_START_KEYS) assert.ok(scenarioKeepsBytes(k));
+  assert.ok(!scenarioKeepsBytes('thuis') && !scenarioKeepsBytes('menu'));
+  const src = readFileSync(new URL('../game/js/audio/scenario.js', import.meta.url), 'utf8');
+  assert.ok(/src\.start\(t, scenarioStartOffset\(key, entry\.loop\)\)/.test(src), 'scenario.js start op de gekozen plek');
+  assert.ok(/scenarioBytesCache\[key\]\.slice\(0\)/.test(src) && /else if \(world\.wanted > 0\) loadScenarioBuffer\(chaseMusicKey/.test(src), 'scenario.js hergebruikt de bytes en decodeert de achtervolging vooruit');
+  console.log('scenariomusic_test: startmaat en bytes ok');
 }

@@ -6,7 +6,7 @@ import { sfeerTracks } from '../missiesfeer.js';
 import * as speech from '../speech.js';
 import { cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
 import { musicDuckGain, musicDuckStep } from '../sfx/mixplan.js';
-import { createScenarioDirector, activityMusicKey, createLoopScan, chaseMusicKey } from '../scenariomusic.js';
+import { createScenarioDirector, activityMusicKey, createLoopScan, chaseMusicKey, scenarioKeepsBytes, scenarioStartOffset } from '../scenariomusic.js';
 import { FOOTBALL_TRACKS, footballMusicVolume, footballDucking } from '../footballmusic.js';
 import { scenarioTrim } from '../radiolevel.js';
 import { SCENARIO_LEVELS } from '../scenariolevels.js';
@@ -49,6 +49,7 @@ export function setScenarioHost(h) { host = h; }
 
 const scenarioDirector = createScenarioDirector();
 const scenarioBuffers = {};
+const scenarioBytesCache = {}; // gecomprimeerde bytes van race en achtervolging (scenariomusic.js scenarioKeepsBytes)
 let scenarioVol = null;
 let scenarioDuck = 0;   // glijdende dempstand onder een gesprek of ondertitelde scène (mixplan.js musicDuckStep)
 let scenarioNow = null; // { key, src, fade }
@@ -69,8 +70,11 @@ function loadScenarioBuffer(key) {
   evictScenarioBuffers(key);
   scenarioBuffers[key] = { loading: true };
   const ctx = host.ctx();
-  fetch(SCENARIO_TRACKS[key])
+  // race en achtervolging houden hun bytes vast: een volgende wissel decodeert alleen nog (decodeAudioData neemt de buffer over, dus een kopie)
+  const bytes = scenarioBytesCache[key] ? Promise.resolve(scenarioBytesCache[key].slice(0)) : fetch(SCENARIO_TRACKS[key])
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+    .then((data) => { if (scenarioKeepsBytes(key)) scenarioBytesCache[key] = data.slice(0); return data; });
+  bytes
     .then((data) => ctx.decodeAudioData(data))
     .then((buf) => {
       const chans = [];
@@ -165,7 +169,7 @@ function startScenarioTrack(key) {
   // the menu loop sits lower; every other loop at the record level with 1 dB headroom (radiolevel.js scenarioTrim, #1483)
   fade.gain.linearRampToValueAtTime(key === 'menu' ? MENU_FADE_LEVEL : scenarioTrim(SCENARIO_TRACKS[key], SCENARIO_LEVELS), t + SCENARIO_FADE_IN);
   src.connect(fade).connect(scenarioVol);
-  src.start(t);
+  src.start(t, scenarioStartOffset(key, entry.loop)); // race en achtervolging op een willekeurige maat, de rest vanaf het begin
   scenarioNow = { key, src, fade };
   return true;
 }
@@ -187,6 +191,7 @@ export function updateScenarioMusic(dt, world) {
   let want = chaseMusicKey(scenarioDirector.update(dt, { race, chasing, activity: activityMusicKey(world, host.getSettings()) }), world.wanted);
   if (!scenarioKeyAllowed(want, host.radioOn())) want = null;
   if (want) loadScenarioBuffer(want);
+  else if (world.wanted > 0) loadScenarioBuffer(chaseMusicKey('chase', world.wanted)); // een misdrijf is gezien: decodeer de achtervolging alvast
   const cur = scenarioNow ? scenarioNow.key : null;
   if (want !== cur) {
     // switch once the new loop is decoded; until then the old one keeps going

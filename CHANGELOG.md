@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Muziek, achtervolging en race (audio-audit 13-12): de achtervolgingsmuziek begint niet meer elke keer bij de eerste maten maar op een willekeurige maat, en staat klaar zodra een misdrijf is gezien (de bytes blijven in het geheugen, dus geen opnieuw ophalen bij elke wissel). Samen spelen: lokaal per speler, ieders eigen achtervolging heeft zijn eigen start.
 - Geluid, binnen (audio-audit 13-12): in een woning, kantoor, winkel of kerk klinken stappen en stemmen met een eigen galm (een kleine kamer of een hal) in plaats van de straatgalm; telefoongesprekken en radiostemmen klinken droog, dicht bij je oor. Samen spelen: elke speler hoort de ruimte waarin hij zelf staat, er gaat niets over het netwerk.
 - Geluid, binnen (audio-audit 13-12): het dofe binnenfilter (woning, kantoor, kerk) en het smalle Nachtstreek-filter gelden nu alleen voor de radio; missie-, race- en thuismuziek klinkt ook in een woning of kerk helder (dronken, telefoonmenu en onder water blijven gelden). Samen spelen: lokaal per speler, wie buiten staat hoort het gewoon buiten.
 - Geluid, cutscenes M18.8 en M18.9 (de gang langs de camera's) hebben nu kantoortoon en effecten (scannerpiep, serverdeur); iedere speler hoort ze in zijn eigen scène. De cutscene-geluidstest is weer groen.
