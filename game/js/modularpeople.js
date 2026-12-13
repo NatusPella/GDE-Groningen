@@ -321,12 +321,12 @@ function squashHair(rig, p, P, v0, face, kind) {
 // Uitdrukkingen (personages 2): het pack heeft geen mond in de kleuren en platte ogen; mond en wenkbrauwen komen als dunne vlakken
 // op het hoofdbot. look.mood: 'neutraal', 'vrolijk' (mondhoeken omhoog, wenkbrauwen iets op), 'mokkend' (mondhoeken omlaag, wenkbrauwen
 // schuin naar binnen omlaag) of 'verbaasd' (ronde open mond, wenkbrauwen hoog). Per look gekozen uit het zaad; setModularMood wisselt.
-export const MOODS = ['neutraal', 'vrolijk', 'mokkend', 'verbaasd'];
+export const MOODS = ['neutraal', 'vrolijk', 'mokkend', 'verbaasd', 'verdrietig'];   // verdrietig: mondhoeken omlaag en de binnenkant van de wenkbrauwen omhoog (#1311); mokkend is ook de boze blik
 // Wenkbrauwen: drie punten per brauw (een zachte boog); de ogen van een lead (look.warm) krijgen daarbovenop een wit oogvlak, een ronde iris en een glansje.
 const MOOD_SEG = 6, MOOD_V = (MOOD_SEG + 1) * 2 + 12, MOOD_I = MOOD_SEG * 6 + 24;
 // De wenkbrauwen van het pack (haar- en brauwvertices vlak boven het oog) staan laag en schuin naar binnen omlaag: dat is de sneaky blik van Tammo en Tessa.
 // Een lead (look.warm) tilt ze op en richt ze recht (binnenkant iets hoger); bij mokkend blijven ze zoals ze zijn, zodat het verschil met blij blijft.
-const WARM_PACK_BROW = { neutraal: 0.006, vrolijk: 0.006, verbaasd: 0.014, mokkend: 0 };
+const WARM_PACK_BROW = { neutraal: 0.006, vrolijk: 0.006, verbaasd: 0.014, mokkend: 0, verdrietig: 0.008 };
 function liftBrow(P, k, face, lift) {
   const px = P[k], py = P[k + 1], pz = P[k + 2], zm = (face.eyes[0].c[2] + face.eyes[1].c[2]) / 2;
   for (const e of face.eyes) {
@@ -359,7 +359,7 @@ function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
     const pts = [];
     for (let k = 0; k <= MOOD_SEG; k++) {
       const u = k / MOOD_SEG, e = (2 * u - 1) ** 2;
-      pts.push([mood === 'vrolijk' ? my + (look.warm ? WARM_FACE.smile : 0.011) * e - 0.004 : mood === 'mokkend' ? my - 0.009 * e + 0.003 : my - 0.002, mz - hw + 2 * hw * u]);
+      pts.push([mood === 'vrolijk' ? my + (look.warm ? WARM_FACE.smile : 0.011) * e - 0.004 : mood === 'mokkend' ? my - 0.009 * e + 0.003 : mood === 'verdrietig' ? my - 0.006 * e + 0.002 : my - 0.002, mz - hw + 2 * hw * u]);
     }
     strip(pts, mood === 'neutraal' ? 0.0035 : 0.0045, lip);
   }
@@ -371,7 +371,7 @@ function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
     // een lead (look.warm) kijkt open en vriendelijk: de wenkbrauwen hoger, met een zachte boog en de binnenkant iets hoger dan de buitenkant (niet schuin naar binnen omlaag: dat is de sneaky blik); mokkend blijft zoals het was
     const warm = !!look.warm && mood !== 'mokkend', W = WARM_FACE;
     const cz = e.c[2], by = e.c[1] + e.h / 2 + 0.017 + (mood === 'verbaasd' ? 0.013 + 0 : warm ? W.browLift : mood === 'vrolijk' ? 0.005 : 0), inner = cz > zm ? -1 : 1;   // inner = de kant van het midden langs z
-    const lo = mood === 'mokkend' ? -0.007 : warm ? W.browTilt : 0, hi = mood === 'mokkend' ? 0.004 : warm ? 0 : mood === 'vrolijk' ? 0.003 : 0;
+    const lo = mood === 'mokkend' ? -0.007 : mood === 'verdrietig' ? 0.007 : warm ? W.browTilt : 0, hi = mood === 'mokkend' ? 0.004 : mood === 'verdrietig' ? -0.002 : warm ? 0 : mood === 'vrolijk' ? 0.003 : 0;
     const yz = (side) => (side === inner ? lo : hi);   // side -1 = kleine z, +1 = grote z
     const z0 = cz - 0.017, z1 = cz + 0.017, y0 = by + yz(-1), y1 = by + yz(1), t = 0.004, ym = (y0 + y1) / 2 + (warm ? W.browArch : 0);
     put(x, y0 + t / 2, z0, brow); put(x, ym + t / 2, cz, brow); put(x, y1 + t / 2, z1, brow); put(x, y1 - t / 2, z1, brow); put(x, ym - t / 2, cz, brow); put(x, y0 - t / 2, z0, brow);
