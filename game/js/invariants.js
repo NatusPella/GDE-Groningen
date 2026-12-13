@@ -5,7 +5,7 @@
 // owner (a camera override nobody holds, input blocked without a menu).
 // Samen spelen: local per device; every player checks his own world, nothing is sent, no host right.
 //   const watch = createInvariantWatch();
-//   const lijst = watch.check(world, { busy, cinematic, menuOpen, progress }, dt);   // [] when everything holds
+//   const list = watch.check(world, { busy, cinematic, menuOpen, progress }, dt);   // [] when everything holds
 //   watch.noteLoad();   // after a load, a new game or joining a session: counters may start lower
 
 export const MODES = Object.freeze(['pigeonMode', 'heliRun', 'balloonRide', 'padelGame', 'activityGame', 'trainDriving']);
@@ -46,15 +46,15 @@ export function checkState(w, ctx = {}, out = []) {
   if (w.wanted !== undefined && (!fin(w.wanted) || w.wanted < 0 || w.wanted > 5)) add('gezocht', `gezocht is ${w.wanted}`);
   if (w.clock !== undefined && (!fin(w.clock) || w.clock < 0 || w.clock > 24.001)) add('klok', `klok is ${w.clock}`);
   if (w.time !== undefined && !fin(w.time)) add('nan-tijd', `tijd is ${w.time}`);
-  const aan = MODES.filter((m) => !!w[m]);
-  if (aan.length > 1) add('dubbele-modus', `twee modi tegelijk: ${aan.join(' en ')}`);
+  const active = MODES.filter((m) => !!w[m]);
+  if (active.length > 1) add('dubbele-modus', `twee modi tegelijk: ${active.join(' en ')}`);
   if (Array.isArray(w.vehicles)) {
-    if (w.vehicles.length > LIMITS.vehicles) add('lijst-groeit', `${w.vehicles.length} voertuigen`, 'waarschuwing');
+    if (w.vehicles.length > LIMITS.vehicles) add('list-groeit', `${w.vehicles.length} voertuigen`, 'waarschuwing');
     let bad = 0;
     for (let i = 0; i < w.vehicles.length && i < 600; i++) { const v = w.vehicles[i]; if (v && !(fin(v.x) && fin(v.y) && numOrMissing(v.angle) && numOrMissing(v.speed))) bad++; }
     if (bad) add('nan-voertuig', `${bad} voertuigen met een niet-eindige waarde`);
   }
-  for (const k of ['pedestrians', 'particles', 'bullets']) if (Array.isArray(w[k]) && w[k].length > LIMITS[k]) add('lijst-groeit', `${w[k].length} ${k}`, 'waarschuwing');
+  for (const k of ['pedestrians', 'particles', 'bullets']) if (Array.isArray(w[k]) && w[k].length > LIMITS[k]) add('list-groeit', `${w[k].length} ${k}`, 'waarschuwing');
   if (w.stats) for (const k of Object.keys(w.stats)) if (typeof w.stats[k] === 'number' && (!fin(w.stats[k]) || w.stats[k] < 0)) add('teller', `stats.${k} is ${w.stats[k]}`);
   return out;
 }
@@ -96,8 +96,8 @@ export function createInvariantWatch(limits = {}) {
       return out;
     },
     // everything seen since the start (or reset), for the run summary
-    totals() { return { checks, lijst: [...seen.values()].sort((a, b) => (a.ernst === b.ernst ? b.n - a.n : a.ernst === 'fout' ? -1 : 1)) }; },
+    totals() { return { checks, list: [...seen.values()].sort((a, b) => (a.ernst === b.ernst ? b.n - a.n : a.ernst === 'fout' ? -1 : 1)) }; },
   };
 }
 
-export const fouten = (lijst) => lijst.filter((v) => v.ernst === 'fout');
+export const fouten = (list) => list.filter((v) => v.ernst === 'fout');

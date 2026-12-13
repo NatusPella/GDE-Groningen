@@ -13,7 +13,7 @@ export function buildRunSummary({ versie = '', seconden = 0, errors = [], guard 
   const fouten = errors.filter((e) => e && e.level === 'error').map((e) => ({ tekst: clip(e.msg, 240), n: e.count || 1, stap: e.step || '', plek: clip(String(e.stack || '').split('\n').find((l) => /\bat\b/.test(l)) || '', 160).trim() }));
   const waarschuwingen = errors.filter((e) => e && e.level !== 'error').length;
   const systemen = guard && Array.isArray(guard.by) ? guard.by.map((g) => ({ naam: g.name, n: g.n, laatst: clip(g.last, 160) })) : [];
-  const invarianten = inv && Array.isArray(inv.lijst) ? inv.lijst.map((v) => ({ id: v.id, ernst: v.ernst, n: v.n, eerst: clip(v.eerst, 200), bij: v.bij })) : [];
+  const invarianten = inv && Array.isArray(inv.list) ? inv.list.map((v) => ({ id: v.id, ernst: v.ernst, n: v.n, eerst: clip(v.eerst, 200), bij: v.bij })) : [];
   const uit = { soort: 'run-samenvatting', versie: String(versie), seconden: Math.round(seconden), fouten, waarschuwingen, systemen, invarianten, keuringen: inv ? inv.checks || 0 : 0, staat: staat || null };
   uit.oordeel = summaryVerdict(uit);
   return uit;
@@ -47,14 +47,14 @@ export function summaryMarkdown(s) {
   return r.join('\n') + '\n';
 }
 
-// the lines of the panel: what is broken now, then everything seen this run (pure, invariantoverlay.js shows them)
-export function overlayLines(nu, totals) {
+// the lines of the panel: what is broken now, then everything seen this run (pure, invariantpanel.js shows them)
+export function panelLines(nu, totals) {
   const r = [];
   r.push(nu.length ? `Nu geschonden: ${nu.length}` : 'Nu geschonden: niets');
   for (const v of nu) r.push(`${v.ernst === 'fout' ? 'FOUT' : 'let op'}  ${v.id}: ${v.tekst}`);
-  const eerder = (totals.lijst || []).filter((t) => !nu.some((v) => v.id === t.id));
+  const eerder = (totals.list || []).filter((t) => !nu.some((v) => v.id === t.id));
   if (eerder.length) { r.push('', 'Eerder in deze run:'); for (const t of eerder) r.push(`${t.ernst === 'fout' ? 'FOUT' : 'let op'}  ${t.id}: ${t.n}x, eerst${t.bij != null ? ` na ${t.bij} s` : ''}: ${t.eerst}`); }
-  r.push('', `${totals.checks || 0} keuringen. F7 sluit.`);
+  r.push('', `${totals.checks || 0} keuringen.`);
   return r;
 }
 
@@ -62,23 +62,23 @@ export function overlayLines(nu, totals) {
 export function initRunSummary(world, deps) {
   const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   let last = '';
-  const maak = () => buildRunSummary({
+  const build = () => buildRunSummary({
     versie: deps.versie, seconden: ((typeof performance !== 'undefined' ? performance.now() : 0) - t0) / 1000,
     errors: deps.getErrors ? deps.getErrors() : [], guard: deps.guard ? deps.guard.snapshot() : null, inv: deps.watch ? deps.watch.totals() : null,
     staat: deps.staat ? deps.staat() : null,
   });
-  const meld = (force) => {
+  const report = (force) => {
     let s;
-    try { s = maak(); } catch (e) { return; }
+    try { s = build(); } catch (e) { return; }
     const key = summaryKey(s);
     if (!force && key === last) return;
     last = key;
     try { console.log('[run-samenvatting] ' + JSON.stringify(s)); } catch (e) { /* een samenvatting die niet te schrijven is, is geen fout van het spel */ }
   };
   if (typeof window !== 'undefined') {
-    window.__runSummary = maak;
-    window.__runSummaryMarkdown = () => summaryMarkdown(maak());
-    window.addEventListener('pagehide', () => meld(true));
+    window.__runSummary = build;
+    window.__runSummaryMarkdown = () => summaryMarkdown(build());
+    window.addEventListener('pagehide', () => report(true));
   }
-  return { tick: () => meld(false), nu: () => meld(true), maak };
+  return { tick: () => report(false), nu: () => report(true), build };
 }

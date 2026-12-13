@@ -1,8 +1,8 @@
-// Run-samenvatting en de regels van de invarianten-overlay (QA 13-12):  node scripts/runsummary_test.mjs
+// Run-samenvatting en de regels van de invariantenpaneel (QA 13-12):  node scripts/runsummary_test.mjs
 // Het pure model van game/js/runsummary.js: oordeel, sleutel (alleen iets nieuws geeft een nieuwe regel), Markdown en de regels
-// van het paneel. De koppeling aan de pagina (initRunSummary, invariantoverlay.js) is niet in beeld bekeken door deze test.
+// van het paneel. De koppeling aan de pagina (initRunSummary, invariantpanel.js) is niet in beeld bekeken door deze test.
 import assert from 'node:assert/strict';
-import { buildRunSummary, summaryVerdict, summaryKey, summaryMarkdown, overlayLines, initRunSummary } from '../game/js/runsummary.js';
+import { buildRunSummary, summaryVerdict, summaryKey, summaryMarkdown, panelLines, initRunSummary } from '../game/js/runsummary.js';
 import { createInvariantWatch } from '../game/js/invariants.js';
 import { createFrameGuard } from '../game/js/framesafe.js';
 
@@ -54,12 +54,12 @@ ok('initRunSummary schrijft alleen een regel als er iets nieuws is', () => {
 });
 ok('de regels van het paneel: nu geschonden, eerder gezien, en niets als alles klopt', () => {
   const w = createInvariantWatch();
-  assert.equal(overlayLines([], w.totals())[0], 'Nu geschonden: niets');
+  assert.equal(panelLines([], w.totals())[0], 'Nu geschonden: niets');
   const nu = w.check({ money: NaN, wanted: 9 }, {}, 1);
-  const r1 = overlayLines(nu, w.totals());
+  const r1 = panelLines(nu, w.totals());
   assert.equal(r1[0], 'Nu geschonden: 2'); assert.ok(r1.some((l) => /^FOUT {2}nan-geld/.test(l)));
   const later = w.check({ money: 5, wanted: 0 }, {}, 1);
-  const r2 = overlayLines(later, w.totals());
+  const r2 = panelLines(later, w.totals());
   assert.equal(r2[0], 'Nu geschonden: niets'); assert.ok(r2.includes('Eerder in deze run:')); assert.ok(r2.some((l) => /nan-geld: 1x/.test(l)));
 });
 

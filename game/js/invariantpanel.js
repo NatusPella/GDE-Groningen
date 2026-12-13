@@ -1,11 +1,11 @@
-// Invariant overlay (?dev, desktop --dev; F7): checks the rules of invariants.js twice a second on the running game and shows
+// Invariant panel (?dev, desktop --dev; F7): checks the rules of invariants.js twice a second on the running game and shows
 // what is broken, so a NaN, two modes at once or a camera nobody owns is a line on screen at the moment it happens instead
 // of a bug report a week later. Closed, a small badge appears as soon as a rule of kind 'fout' breaks. Also feeds the run
 // summary (runsummary.js). Dev only: main.js loads this file only with DEV, a player never sees it.
 // Samen spelen: local per device; a guest checks his own world (the host's world arrives over the net and is checked there
 // too, as the guest sees it). Nothing is sent, no progress, no host right.
 import { createInvariantWatch } from './invariants.js';
-import { initRunSummary, overlayLines } from './runsummary.js';
+import { initRunSummary, panelLines } from './runsummary.js';
 import { playerBusy } from './busy.js';
 import { isCinematicActive } from './cinematics.js';
 import { isPauseMenuOpen, isMapOpen } from './pausestate.js';
@@ -22,11 +22,12 @@ let world = null, panel = null, badge = null, open = false, watch = null, summar
 
 function draw() {
   const totals = watch.totals();
-  const fout = totals.lijst.some((t) => t.ernst === 'fout');
-  badge.style.display = BADGE && !open && totals.lijst.length ? 'block' : 'none';
-  badge.textContent = fout ? `Invariant geschonden (${totals.lijst.length}) · F7` : `Let op (${totals.lijst.length}) · F7`;
-  badge.style.background = fout ? 'rgba(150,30,30,0.92)' : 'rgba(120,90,20,0.92)';
-  if (open) panel.textContent = overlayLines(current, totals).join('\n');
+  const fout = totals.list.some((t) => t.ernst === 'fout');
+  badge.style.display = BADGE && !open && totals.list.length ? 'block' : 'none';
+  badge.textContent = fout ? `Invariant geschonden (${totals.list.length})` : `Let op (${totals.list.length})`;
+  badge.style.background = fout ? 'var(--ds-c-rood-glas-vlak)' : 'var(--ds-c-amber-glas-vlak)';
+  badge.style.color = fout ? 'var(--ds-c-rood-glas-tx)' : 'var(--ds-c-amber-glas-tx)';
+  if (open) panel.textContent = panelLines(current, totals).join('\n');
 }
 
 function tick() {
@@ -47,12 +48,12 @@ function toon(aan) {
   draw();
 }
 
-export function initInvariantOverlay(w) {
+export function initInvariantPanel(w) {
   world = w;
   watch = createInvariantWatch();
-  const stijl = { position: 'fixed', left: '8px', bottom: '8px', zIndex: 9999, pointerEvents: 'none', font: '12px/1.45 ui-monospace, Menlo, Consolas, monospace', color: '#f2efe6', borderRadius: '6px', padding: '6px 10px', display: 'none' };
+  const stijl = { position: 'fixed', left: '8px', bottom: '8px', zIndex: 9999, pointerEvents: 'none', font: '12px/1.45 var(--ds-font-zeef-tekst)', color: 'var(--ds-c-papier)', borderRadius: '6px', padding: '6px 10px', display: 'none' };
   panel = document.createElement('pre');
-  Object.assign(panel.style, stijl, { background: 'rgba(12,14,18,0.88)', maxWidth: '720px', maxHeight: '50vh', overflow: 'hidden', whiteSpace: 'pre-wrap', margin: '0' });
+  Object.assign(panel.style, stijl, { background: 'var(--ds-c-inkt)', opacity: '0.92', maxWidth: '720px', maxHeight: '50vh', overflow: 'hidden', whiteSpace: 'pre-wrap', margin: '0' });
   badge = document.createElement('div');
   Object.assign(badge.style, stijl);
   document.body.append(panel, badge);

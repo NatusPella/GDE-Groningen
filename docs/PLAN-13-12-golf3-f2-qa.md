@@ -18,7 +18,7 @@ Doel: het vangnet dat de foutklassen uit de audits van 13-12 (bugs, robuustheid,
    echte `Player`, `Vehicle`, `Input`, `World`, `GameMap`, `safety.js`, `cinematics.js` en `savegame.js` op een kleine kunstkaart, en een
    Samen-spelen-kern (echte `coopnet.js` over het geheugentransport: berichten, wegvallen, hostwissel). Zaad per run, verkleining
    (ddmin) van een falende reeks tot een herhaalbaar JSON-bestand. De test bewijst zichzelf met ingeplante fouten (mutanten).
-3. **Dev-overlay en run-samenvatting** (`game/js/invariantoverlay.js`, `game/js/runsummary.js`): alleen met `?dev`; F7 toont de
+3. **Dev-overlay en run-samenvatting** (`game/js/invariantpanel.js`, `game/js/runsummary.js`): alleen met `?dev`; F7 toont de
    geschonden invarianten; per run een samenvatting (fouten, invarianten, frameGuard) die Electron met `--run-summary=<bestand>` wegschrijft.
 4. **Flakiness-detector** (`scripts/flaky_scan.mjs`): verdachte tests kiezen (bekende flakes, klok/toeval/timers in de bron, gewijzigd
    in de diff), elk 5 keer draaien, rapport. Bouwt op `flaky_herhaal.mjs`.

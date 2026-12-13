@@ -90,7 +90,7 @@ await ok('tellers en tijd gaan niet terug, behalve na een lading', () => {
   assert.deepEqual(ids(fouten(watch.check(w, { progress: 3 }, 1))).sort(), ['teller-terug', 'tijd-terug', 'voortgang-terug']);
   watch.noteLoad(); w.stats.missionsDone = 0; w.time = 0;
   assert.deepEqual(watch.check(w, { progress: 0 }, 1), [], 'na noteLoad begint de vergelijking opnieuw');
-  assert.equal(watch.totals().lijst.length, 3);
+  assert.equal(watch.totals().list.length, 3);
 });
 await ok('een toestand zonder eigenaar die te lang duurt is een waarschuwing, met eigenaar niet', () => {
   const loop = (zet, ctx, s) => { const watch = createInvariantWatch(), w = gezond(); zet(w); let laatst = []; for (let t = 0; t < s; t++) laatst = watch.check(w, ctx, 1); return ids(laatst); };
