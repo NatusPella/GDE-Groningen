@@ -30,7 +30,7 @@ const leeg = (type) => ({ type, key: '', verborgen: true, stand: 'ok', tekst: ''
 const aria = (role, label, extra) => Object.assign({ role, label }, extra);
 
 // ---- a. limietmeter: snelheid, lading, geluid, heat met een drempel en een waarschuwingszone ----------------
-// inv: { waarde, limiet, marge = 2, max, eenheid = 'km/u', label = 'Snelheid', icoon = 'meter' }
+// inv: { waarde, limiet, marge = 2, max, eenheid = 'km/u', label = 'Snelheid', icoon = 'meter', woorden = ['rustig aan', 'te snel'] }
 // De waarschuwing begint `marge` onder de limiet, ruim voor het misgaat (zoals eggSpeedWarning).
 export function limietVorm(inv, opt = {}) {
   const limiet = inv && inv.limiet;
@@ -41,7 +41,8 @@ export function limietVorm(inv, opt = {}) {
   const waarde = Math.max(0, eindig(inv.waarde));
   const max = Number.isFinite(inv.max) && inv.max > limiet ? inv.max : limiet * 1.25;
   const stand = waarde >= limiet ? 'over' : waarde >= limiet - marge ? 'let-op' : 'ok';
-  const woord = stand === 'over' ? 'te snel' : stand === 'let-op' ? 'rustig aan' : '';
+  const woorden = Array.isArray(inv.woorden) && inv.woorden.length === 2 ? inv.woorden : ['rustig aan', 'te snel']; // #989: de gezien-meter zegt 'bijna gezien'
+  const woord = stand === 'over' ? woorden[1] : stand === 'let-op' ? woorden[0] : '';
   const tekst = `${getal(waarde)} / ${getal(limiet)} ${eenheid}`;
   const alt = `${label} ${getal(waarde)} van maximaal ${getal(limiet)} ${eenheid}${woord ? ', ' + woord : ''}`;
   const reduce = !!opt.reduce;
@@ -49,9 +50,9 @@ export function limietVorm(inv, opt = {}) {
   return {
     type: 'limiet', verborgen: false, stand, tekst, alt, icoon: inv.icoon || 'meter', woord,
     vul, warnVan: Math.round(klem((limiet - marge) / max) * 100), limietBij: Math.round(klem(limiet / max) * 100),
-    melding: stand === 'over' ? `${label} boven het maximum van ${getal(limiet)} ${eenheid}` : stand === 'let-op' ? `${label}: rustig aan` : '',
+    melding: stand === 'over' ? `${label} boven het maximum van ${getal(limiet)} ${eenheid}` : stand === 'let-op' ? `${label}: ${woorden[0]}` : '',
     anim: reduce ? 'geen' : stand === 'over' ? 'schud' : stand === 'let-op' ? 'knipper' : 'geen',
-    key: `l|${stand}|${vul}|${tekst}|${reduce ? 1 : 0}|${inv.icoon || ''}`,
+    key: `l|${stand}|${vul}|${tekst}|${reduce ? 1 : 0}|${inv.icoon || ''}|${woord}`,
     aria: aria('meter', label, { min: 0, max: rond(max), now: rond(waarde), valuetext: alt }),
   };
 }
@@ -235,6 +236,7 @@ export const ICONEN = {
   mosterd: '<path d="M9 21V10l1.5-3h3L15 10v11z"/><path d="M11 7V3h2v4z"/>',
   bloem: '<path d="M12 21V8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9c-3 0-4-3-4-5 3 0 4 2 4 5zm0 0c3 0 4-3 4-5-3 0-4 2-4 5zm0 5c-3 0-4-3-4-5 3 0 4 2 4 5zm0 0c3 0 4-3 4-5-3 0-4 2-4 5z"/>',
   poort: '<path d="M3.5 21V5h2.5v16z"/><path d="M18 21V5h2.5v16z"/><path d="M6 8.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2"/>',
+  oog: '<path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2"/>',
   pijl: '<path d="M12 2.5l6.5 12H13v7h-2v-7H5.5z"/>',
   stuk: '<path d="M12 4l-2.5 5 3.5 2.5-3 4 2.5 4" fill="none" stroke="var(--rw-gat, #0c140e)" stroke-width="1.8" stroke-linejoin="round"/>',
 };

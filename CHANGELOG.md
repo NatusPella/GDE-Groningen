@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Museumroof, sluipen (#989): een bewaker of camera ziet je niet meer in één beeld. Een gezien-meter met een oog loopt vol zolang je in zijn zicht staat (ongeveer 0,7 s), meldt “bijna gezien” en loopt leeg als je weer in het donker bent (1,6 s); pas bij vol word je teruggestuurd. Samen spelen: de meter is lokaal bij wie de heist draait; het terugsturen is ongewijzigd.
 - Minimap bij een politiezoekactie (#1557): staat je al buiten het zoekgebied, dan verdwijnt de grote ontsnappingsmarkering; die verschijnt alleen nog zolang je binnen de cirkel zit. Samen spelen: lokaal per speler.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
 - De cast heeft kleding die bij zijn personageblad past (#1366): wie een pet, overall, schort, uniform, pak of vest draagt volgens het blad, draagt dat nu ook in de scènes (73 van de 94 figuren, met bril, baard en leeftijd waar het blad dat noemt). Samen spelen: de kleding hangt aan het personage; een gast ziet dezelfde kleding als de gastheer.

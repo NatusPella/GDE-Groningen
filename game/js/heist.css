@@ -183,3 +183,7 @@ body.cine-hide-hud #heist-ui .hx-skipchip, body.cine-hide-hud #heist-ui .hx-pane
 #heist-ui .hx-skipchip { border-radius: 8px; font-family: var(--ds-font-zeef-tekst); box-shadow: var(--ds-schaduw-hard-klein); }
 #heist-ui .hx-skipchip .bg { stroke: var(--ds-c-ink-inkt); opacity: 0.3; }
 #heist-ui .hx-skipchip .fg { stroke: var(--ds-c-ink-bord); }
+
+/* #989: de gezien-meter (regelwidget limiet) onder het midden, boven de skipchip */
+#heist-ui .hx-gezien { position: fixed; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 5; pointer-events: none; }
+#heist-ui .hx-gezien[hidden] { display: none; }
