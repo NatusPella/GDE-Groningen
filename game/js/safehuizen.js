@@ -9,8 +9,9 @@
 // Per speler: wat je bezit staat in je eigen profiel (gebiedenlive.js); in Samen spelen ziet iedereen dezelfde huizen op dezelfde
 // plek en ziet aan het bord welke van hem zijn (zijn eigen sleutel, uit zijn eigen profiel). De deur gebruiken (kopen, de kamer,
 // slapen, kleren, onderduiken) doet elke speler op zijn eigen scherm, met zijn eigen geld en zijn eigen sleutel (#1561): een gast
-// koopt, kleedt zich om en stelt slapen of onderduiken voor aan de groep (dezelfde stemming). De kamer erachter en de garage
-// (voertuigen laten brengen zet ze in de wereld van een ander) blijven voor een gast nog uit (coopstatus.js DEELS_KEUZE.safehuis).
+// koopt, kleedt zich om en stelt slapen of onderduiken voor aan de groep (dezelfde stemming). De kamer erachter loopt hij op zijn eigen scherm, en de garage
+// laat zijn voertuigen bij hem neerzetten via de bezorg-route (coopbezit.js: een kopie naast hem, niets in de opslag van de host).
+// Nog uit: het huis van een medespeler bezoeken (zijn bezit wordt niet uitgezonden; coopstatus.js DEELS_KEUZE.safehuis).
 // Niet door een mens in beeld bekeken.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';

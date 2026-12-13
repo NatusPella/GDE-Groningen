@@ -4,6 +4,7 @@
 //   node scripts/coop/samenstem_test.mjs
 import '../node3d.mjs';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 const {createLink } = await import('../../game/js/net/memtransport.js');
 const N = await import('../../game/js/coopnet.js');
 const G = await import('../../game/js/coopgroep.js');
@@ -132,6 +133,20 @@ t('een filmpje overslaan voor iedereen is een voorstel van elke speler (#1565): 
   // en de host stelt zelf voor: de gast stemt
   G.groepAkkoord(s.hw, 'overslaan', null, () => {}); s.step(0.3);
   assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de vraag van de host');
+});
+t('overslaan: bij ja gaat de stemming door zonder fout, en de bedrading staat er (gast O, host en gast Spatie vasthouden, uitslag bij ja)', () => {
+  const s = sessie(1); s.step(1);
+  assert.equal(G.groepAkkoord(s.gs[0].gw, 'overslaan', null, () => {}), true);
+  s.step(0.3);
+  N.hostStem(s.hw, true); s.step(0.6);
+  assert.equal(s.hw.coopNet.stem, null, 'de stemming is klaar na ja');
+  assert.match(G.stemUitslagTekst(true, '', 'overslaan'), /overgeslagen/);
+  assert.match(G.stemUitslagTekst(false, '', 'overslaan'), /loopt door/);
+  const lees = (f) => fs.readFileSync(new URL('../../game/js/' + f, import.meta.url), 'utf8');
+  assert.ok(lees('main.js').includes("groepAkkoord(world, 'overslaan'") && lees('main.js').includes('setSkipVoteHook('), 'host en gast: Spatie vasthouden wordt een voorstel');
+  assert.ok(lees('coopgastlokaal.js').includes("groepAkkoord(world, 'overslaan'"), 'gast: O stelt voor');
+  assert.ok(lees('coopnet.js').includes("v.soort === 'overslaan'"), 'de uitslag slaat het filmpje over');
+  assert.ok(lees('cinematics.js').includes('skipVoteHook(active)'), 'het filmpje vraagt de groep');
 });
 t('het stemverzoek en het afwezig-antwoord worden gecontroleerd bij ontvangst', () => {
   assert.equal(G.leesStemVerzoek({ k: 'stemverzoek', soort: 'hacken' }), null);
