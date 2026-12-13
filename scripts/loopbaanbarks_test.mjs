@@ -2,7 +2,7 @@
 //   node scripts/loopbaanbarks_test.mjs
 import { VAK_IDS, MAX_NIVEAU } from '../game/js/loopbaan.js';
 import { BARKS } from '../game/js/loopbaanbarks_data.js';
-import { barkSet, kiesBark, barkMoment, barkNaKlus, nieuweBarkState, GEHEUGEN, MIN_TUSSENRUIMTE_S } from '../game/js/loopbaanbarks.js';
+import { spreekBark, isGesproken, GESPROKEN_PER_SET, barkSet, kiesBark, barkMoment, barkNaKlus, nieuweBarkState, GEHEUGEN, MIN_TUSSENRUIMTE_S } from '../game/js/loopbaanbarks.js';
 
 let bad = 0;
 const check = (n, ok, info = '') => { if (!ok) { bad++; console.log('FAIL', n, info); } };
@@ -60,6 +60,33 @@ check('geen beginformule van meer dan acht zinnen', herhaald.length === 0, JSON.
   check('niveau buiten bereik valt terug op 1 tot en met 6', kiesBark(nieuweBarkState(), 'bus', 99) !== null && kiesBark(nieuweBarkState(), 'bus', 0) !== null && barkSet('bus', 99) === BARKS.bus[6]);
   check('kiesBark verdraagt een NaN uit rnd', typeof kiesBark(nieuweBarkState(), 'bus', 2, () => NaN) === 'string');
 }
+
+// De stem: de eerste zes zinnen per set zijn ingesproken; met een testclip in de lookup wordt hij afgespeeld, anders blijft het stil.
+{
+  const gespeeld = [];
+  const speel = (src, dur, kl) => gespeeld.push({ src, dur, kl });
+  const zin = barkSet('bus', 4)[0], stil = barkSet('bus', 4)[GESPROKEN_PER_SET];
+  check('de eerste zin is ingesproken, de zevende niet', isGesproken('bus', 4, zin) && !isGesproken('bus', 4, stil));
+  check('met een testclip speelt de stem af (Tammo)', spreekBark({ anita: false, vak: 'bus', niveau: 4, tekst: zin, lookup: (wie, t) => (wie === 'Tammo' && t === zin ? { src: 'testclip.mp3', dur: 1.5 } : null), speel }) && gespeeld.length === 1 && gespeeld[0].src === 'testclip.mp3' && gespeeld[0].kl === 'react');
+  check('Tessa vraagt de opname van Anita', spreekBark({ anita: true, vak: 'bus', niveau: 4, tekst: zin, lookup: (wie) => (wie === 'Anita' ? { src: 'a.mp3', dur: 1 } : null), speel }) && gespeeld.length === 2);
+  check('zonder opname in de manifest blijft het stil', spreekBark({ anita: false, vak: 'bus', niveau: 4, tekst: zin, lookup: () => null, speel }) === false && gespeeld.length === 2);
+  check('een niet-ingesproken zin vraagt niets op', spreekBark({ anita: false, vak: 'bus', niveau: 4, tekst: stil, lookup: () => { throw new Error('niet vragen'); }, speel }) === false);
+  check('ontbrekende afhankelijkheden zijn stil', spreekBark({ anita: false, vak: 'bus', niveau: 4, tekst: zin }) === false);
+}
+
+
+// Na de TTS-ronde: heeft een ingesproken zin een opname, dan hebben ze er allemaal een (voor Tammo en voor Anita).
+{
+  const fs = await import('node:fs');
+  const man = JSON.parse(fs.readFileSync(new URL('../game/audio/voicelines/lines/manifest.json', import.meta.url), 'utf8'));
+  for (const wie of ['Tammo', 'Anita']) {
+    let heeft = 0, mist = 0;
+    for (const v of VAK_IDS) for (let n = 1; n <= MAX_NIVEAU; n++) for (const z of barkSet(v, n).slice(0, GESPROKEN_PER_SET)) { if (man[`${wie}|${z}`]) heeft++; else mist++; }
+    check(`${wie}: de ingesproken loopbaanzinnen zijn allemaal opgenomen of nog geen enkele (${heeft} van ${heeft + mist})`, heeft === 0 || mist === 0, `${mist} ontbreken`);
+    if (heeft) check(`${wie}: de opnamebestanden bestaan`, VAK_IDS.every((v) => [1, 2, 3, 4, 5, 6].every((n) => barkSet(v, n).slice(0, GESPROKEN_PER_SET).every((z) => !man[`${wie}|${z}`] || fs.existsSync(new URL('../game/audio/voicelines/lines/' + man[`${wie}|${z}`].src, import.meta.url))))));
+  }
+}
+
 // Het moment: kans, tussenruimte, niet tijdens een film.
 {
   const st = nieuweBarkState();

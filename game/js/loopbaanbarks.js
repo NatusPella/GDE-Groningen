@@ -52,3 +52,13 @@ export function barkNaKlus(state, vak, niveau, nu, opties = {}) {
 
 // Is deze zin ingesproken? (de eerste GESPROKEN_PER_SET van zijn set)
 export const isGesproken = (vak, niveau, tekst) => barkSet(vak, niveau).indexOf(tekst) >= 0 && barkSet(vak, niveau).indexOf(tekst) < GESPROKEN_PER_SET;
+
+// De stem bij een bark (#1389): alleen voor de ingesproken zinnen, en alleen als de opname in de lines-manifest staat. lookup(spreker, tekst)
+// geeft { src, dur } of null (linevoice.js lineVoiceFor); speel(src, dur, klasse) speelt hem (audio.js playLineVoice). Geeft true als er gespeeld is.
+export function spreekBark({ anita, vak, niveau, tekst, lookup, speel }) {
+  if (!isGesproken(vak, niveau, tekst) || typeof lookup !== 'function' || typeof speel !== 'function') return false;
+  const v = lookup(anita ? 'Anita' : 'Tammo', tekst);
+  if (!v || !v.src) return false;
+  speel(v.src, v.dur, 'react');
+  return true;
+}
