@@ -369,6 +369,7 @@ export function startHost(world, info, opts = {}) {
     niveau: () => getDifficultyLevel(), // #1169: het niveau van de wereld gaat optioneel mee in het welkom
     sim: hostSim(world, () => hub.roster, { koploos }),
     onJoin: (slot, char, avatar = null) => {
+      if (world.coopNet) { const nn = world.coopNet; (nn.sindsTijd || (nn.sindsTijd = {}))[slot] = nn.hubTijd || 0; } // sinds wanneer zit deze speler erin (kickMag)
       if (world.coopNet && world.coopNet.missie) {
         const nn = world.coopNet, leider = nn.groepId ? groepLeider(nn.groepen, nn.groepId) : null; // wie de groep leidt (#492)
         hub.announce(missieBericht(null, world.mission, leider).event || { k: 'missie', actief: false }, slot);
@@ -1158,17 +1159,25 @@ function stemTikHost(world, n, dt) {
 // ---- kicken als stemming (#1569, ADR 0069): geen hostrecht. Elke speler kan een voorstel doen; de andere spelers (zonder het doel) stemmen J of N
 // (multiplayerkick.js), een strikte meerderheid beslist en de voorsteller telt als ja. Wie de sessie draait voert de uitslag alleen uit (removeGuest).
 // De kiezers: de speler op plek 0 (als er een speler is; niet op een dedicated server) en alle verbonden gasten.
-const kickKiezers = (n) => [...(n.koploos ? [] : [0]), ...verbondenGasten(n)];
-function kickSleutel(n, slot) { // de cooldown hoort bij de speler, niet bij zijn plek: het token als dat er is
-  if (slot === 0) return 'h0';
-  const s = n.hub.sessions.get(slot), t = s && s.guest && s.guest.token;
-  return t ? 't' + t : 's' + slot;
+const tokenVan = (n, slot) => { const s = n.hub && n.hub.sessions.get(slot), t = s && s.guest && s.guest.token; return t ? String(t) : ''; };
+// Een token telt hooguit één keer als kiezer: wie meerdere verbindingen met hetzelfde token opent, heeft nog steeds één stem (audit 13-12).
+const kickKiezers = (n) => {
+  const gezien = new Set(), uit = [];
+  for (const s of [...(n.koploos ? [] : [0]), ...verbondenGasten(n)]) { const t = s >= 1 ? tokenVan(n, s) : ''; if (t) { if (gezien.has(t)) continue; gezien.add(t); } uit.push(s); }
+  return uit;
+};
+function kickSleutel(n, slot) { // de afkoeling hoort bij het token én bij de plek: wie opnieuw aansluit met een nieuw token begint niet schoon (audit 13-12)
+  if (slot === 0) return ['h0'];
+  const t = tokenVan(n, slot);
+  return [...(t ? ['t' + t] : []), 's' + slot];
 }
+// seconden dat elke speler in de sessie zit (de klok loopt op de host; plek 0 vanaf het begin)
+const kickSinds = (n) => { const o = {}, nu = n.hubTijd || 0; o[0] = nu; for (const [s, t] of Object.entries(n.sindsTijd || {})) o[s] = nu - t; return o; };
 export function kickVoorstelHost(world, voorsteller, doel) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return { ok: false, tekst: KICK_TEKST.alleen };
   if (!n.kickStaat) n.kickStaat = maakKickStaat();
   const kiezers = kickKiezers(n), sleutel = kickSleutel(n, voorsteller);
-  const mag = kickMag({ staat: n.kickStaat, sleutel, voorsteller, doel, spelers: kiezers, bezig: !!(n.stem || n.kick) });
+  const mag = kickMag({ staat: n.kickStaat, sleutel, voorsteller, doel, spelers: kiezers, bezig: !!(n.stem || n.kick), sinds: kickSinds(n) });
   if (!mag.ok) return mag;
   kickNoteer(n.kickStaat, sleutel); // ook een voorstel dat niet slaagt telt voor de cooldown
   const naam = gastNaam(world, doel), vNaam = gastNaam(world, voorsteller);
@@ -1508,6 +1517,7 @@ export function tickCoopNet(world, dt) {
   world.coopHudWanted = world.coopWanted ? hudWanted(world) : 0; // de sterren van een gezochte gast in het scherm van de host (#434)
   meldNeer(world, n); // de gastheer of Tessa gaat neer of wordt gearresteerd (#369)
   for (const slot of meedoenTik(n.meedoen, dt)) world.coopMeld && world.coopMeld(slot, 'Je doet mee.');
+  n.hubTijd = (n.hubTijd || 0) + dt; // de klok van deze sessie bij de host (verblijfstijd voor stemmen, audit 13-12)
   if (n.stem) stemTikHost(world, n, dt);
   if (n.kick) kickTikHost(world, n, dt);
   // de computermetgezel hoort bij geen plek (#502); alleen de gasten staan in de lijst
