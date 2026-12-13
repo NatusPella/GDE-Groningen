@@ -32,7 +32,7 @@ ok(fiets.has('control') && C.padOverride('vehicle', { isBike: true, model: {} })
 ok(motor.has('shift') && C.padOverride('vehicle', { model: { motorbike: true } }).b === 'shift', 'motorbike: B is the wheelie (Shift)');
 ok(C.padOverride('vehicle', { model: {} }).lb === 'n' && C.padOverride('vehicleManual', { model: {} }) === null && C.padOverride('heli', { isBike: true }) === null, 'a car gets the radio on LB; manual shifting and a heli keep their layout');
 ok(C.padOverride('vehicle', { model: { name: 'tractor' } }) === null, 'a loose tractor keeps LB as the hef');
-ok(C.PAD_MAPS.heli.x === 'l' && C.PAD_MAPS.plane.y === 'l', 'the landing light (L) has a button in the heli (X) and the plane (Y)');
+ok(C.PAD_MAPS.heli.x === 'l' && C.PAD_MAPS.plane.rs === 'l', 'the landing light (L) has a button in the heli (X) and the plane (R3, Y is exit F since #1664)');
 // B20: no layout has the same key on two buttons, except where it is meant (the overview lists them)
 const dubbel = Object.entries(C.inputOverview()).filter(([ctx, o]) => o.duplicates.some((d) => d.action === 'o' && ctx === 'train'));
 ok(dubbel.length === 0, 'the train layout has O only once (L3 is the cabin camera)');

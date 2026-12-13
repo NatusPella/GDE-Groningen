@@ -60,7 +60,7 @@ export const ACTIES = [
   A('Menu', 'overslaan', 'Verhaalstap overslaan', 'o', [...VOET, 'vehicle', 'vehicleManual', 'trekker']),
   A('Menu', 'stop', 'Minigame of vluchtdienst stoppen', 'backspace', ['plane', 'heli', 'train']),
   // camera
-  A('Bewegen', 'vasthouden', 'Snelheid vasthouden', '0', ['vehicle', 'vehicleManual', 'bus', 'trekker']),
+  A('Bewegen', 'vasthouden', 'Snelheid vasthouden', '-', ['vehicle', 'vehicleManual', 'bus', 'trekker']),
   A('Camera', 'film', 'Filmcamera', 'v', [...VOET, 'vehicle', 'vehicleManual', 'bus', 'skutsje', 'trekker', 'heli']),
   A('Camera', 'eerstepersoon', 'Eerste persoon aan of uit', 'c', [...VOET, ...AUTO, 'skutsje', 'trekker', 'heli', 'plane']),
   A('Camera', 'cabinecamera', 'Cabinecamera (trein)', 'c', ['train']),
@@ -253,8 +253,8 @@ export function glyphChecks() {
         if (!g && !(fam === 'ps' && ['view', 'start'].includes(slot))) bad.push({ actie: a.id, ctx, reden: 'geen glyph voor ' + slot + ' bij ' + fam });
       }
     }
-    // . , [ ] en ; hebben geen glyph in de set: keycap.js zet er een tekstplaatje voor
-    if (!['mouse', 'lmb', 'rmb', 'wheel', '.', ',', '[', ']'].includes(a.key) && !keyGlyph(a.key === ' ' ? 'space' : a.key === 'control' ? 'ctrl' : a.key)) bad.push({ actie: a.id, ctx: '(toetsenbord)', reden: 'geen toetsplaatje voor ' + a.key });
+    // . , [ ] - en ; hebben geen glyph in de set: keycap.js zet er een tekstplaatje voor
+    if (!['mouse', 'lmb', 'rmb', 'wheel', '.', ',', '[', ']', '-'].includes(a.key) && !keyGlyph(a.key === ' ' ? 'space' : a.key === 'control' ? 'ctrl' : a.key)) bad.push({ actie: a.id, ctx: '(toetsenbord)', reden: 'geen toetsplaatje voor ' + a.key });
   }
   return bad;
 }

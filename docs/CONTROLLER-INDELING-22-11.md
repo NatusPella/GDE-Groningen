@@ -236,6 +236,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | Overzicht | Kaart | M |  |
 | Menu | Pauzemenu en telefoon | ESC |  |
 | L3 | Remmen op de baan | SHIFT |  |
+| R3 | Zwaailicht en sirene | L |  |
 | D-pad ↑ | Verhaalstap overslaan | O |  |
 | D-pad ↓ | Minigame of vluchtdienst stoppen | BACKSPACE |  |
 | D-pad ← | Vliegtuig: roer links | Q |  |
@@ -427,7 +428,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | Knop | Doet | Toets op het toetsenbord | Samen spelen |
 | --- | --- | --- | --- |
 | Linkerstick | Kiezen | pijltjes | |
-| A | Kiezen | ENTER |  |
+| A | Kiezen | Enter |  |
 | B | Minigame stoppen | BACKSPACE |  |
 | Overzicht | Kaart | M |  |
 | Menu | Pauzemenu | ESC |  |
@@ -441,7 +442,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | Knop | Doet | Toets op het toetsenbord | Samen spelen |
 | --- | --- | --- | --- |
 | Linkerstick | Kiezen | pijltjes | |
-| A | Kiezen | ENTER |  |
+| A | Kiezen | Enter |  |
 | B | Terug | ESC |  |
 | X | Doel wissen | DEL |  |
 | Y | Springen, handrem | SPATIE |  |
@@ -497,7 +498,7 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Menu | Waypoint naar je eigen doel | 5 | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - |
 | Menu | Verhaalstap overslaan | O | D-pad ← | D-pad ← | Wiel | Wiel | - | - | Wiel | - | - | - | - |
 | Menu | Minigame of vluchtdienst stoppen | BACKSPACE | - | - | - | - | - | - | - | D-pad → | D-pad ↓ | - | B |
-| Bewegen | Snelheid vasthouden | 0 | - | - | Wiel | Wiel | Wiel | - | Wiel | - | - | - | - |
+| Bewegen | Snelheid vasthouden | - | - | - | Wiel | Wiel | Wiel | - | Wiel | - | - | - | - |
 | Camera | Filmcamera | V | Wiel | Wiel | Wiel | Wiel | D-pad ↓ | Wiel | Wiel | D-pad ↓ | - | - | - |
 | Camera | Eerste persoon aan of uit | C | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - |
 | Camera | Cabinecamera (trein) | C | - | - | - | - | - | - | - | - | - | - | L3 |
