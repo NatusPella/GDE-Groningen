@@ -270,7 +270,8 @@ jobs:
   windows:
     name: Windows-builds
     needs: [plan, wereld]
-    if: github.actor == github.repository_owner
+    # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
     uses: ./.github/workflows/windows-release.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
@@ -283,7 +284,8 @@ jobs:
   mac:
     name: macOS-dmg
     needs: [plan, wereld]
-    if: github.actor == github.repository_owner
+    # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
     uses: ./.github/workflows/mac-release.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
@@ -296,7 +298,8 @@ jobs:
   linux:
     name: Linux-builds
     needs: [plan, wereld]
-    if: github.actor == github.repository_owner
+    # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
     uses: ./.github/workflows/linux-release.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
@@ -309,7 +312,8 @@ jobs:
   android:
     name: Android-APK
     needs: [plan, wereld]
-    if: github.actor == github.repository_owner
+    # wereld-bouwen wordt vaak overgeslagen; zonder statusfunctie zou die overslag doorgegeven worden aan alle taken eronder
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.wereld.result == 'success'
     uses: ./.github/workflows/android-release.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
@@ -323,7 +327,7 @@ jobs:
   notities:
     name: Releasenotities en controlesommen
     needs: [plan, bewijs, tests, wereld, windows, mac, linux, android]
-    if: github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && !cancelled() && needs.plan.result == 'success' && needs.bewijs.result == 'success' && needs.tests.result == 'success' && needs.wereld.result == 'success' && needs.windows.result == 'success' && needs.mac.result == 'success' && needs.linux.result == 'success' && needs.android.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
