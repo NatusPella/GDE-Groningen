@@ -217,6 +217,14 @@ t('P28: de keuzestemming duurt 12 tot 15 s en rekt op met Meer tijd (grens 30 s)
   assert.equal(G.keuzeStemSec(undefined, { helpTime: 'heel ruim' }), Math.min(30, G.KEUZE_SEC * 2));
   assert.equal(G.keuzeStemSec(25, { helpTime: 'heel ruim' }), 30, 'de grens van 30 s blijft');
   assert.equal(G.keuzeStemSec(25, {}), 25, 'een bijbaanvraag houdt zijn eigen tijd');
+  // P28: de keuzetijd volgt de langzaamste speler (de Meer tijd van een gast reist mee naar de host)
+  assert.equal(G.keuzeStemSec(undefined, {}, [1.5]), Math.round(G.KEUZE_SEC * 1.5), 'een gast met Meer tijd rekt de keuzetijd');
+  assert.equal(G.keuzeStemSec(undefined, { helpTime: 'heel ruim' }, [1]), Math.min(30, G.KEUZE_SEC * 2), 'de host die al meer tijd heeft blijft');
+  assert.equal(G.keuzeStemSec(undefined, {}, [NaN, 0.2, 'x']), G.KEUZE_SEC, 'rare waarden tellen als 1');
+  assert.equal(G.keuzeStemSec(undefined, {}, [99]), 30, 'ook met een absurde factor blijft de grens van 30 s');
+  assert.equal(G.schoneHelptijd(99), G.HELPTIJD_MAX);
+  const cn = fs.readFileSync(new URL('../../game/js/coopnet.js', import.meta.url), 'utf8');
+  assert.ok(/case 'helptijd'/.test(cn) && /k: 'helptijd'/.test(cn) && /n\.helptijd\[g\]/.test(cn), 'coopnet: de gast meldt, de host leest en gebruikt de factor');
 });
 
 // #686: de groep stemt over een verhaal-keuze: meerderheid wint, gelijkspel beslist de opener, geen antwoord telt niet

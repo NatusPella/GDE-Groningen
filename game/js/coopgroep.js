@@ -127,7 +127,16 @@ export const stemUitslagTekst = (ok, reden = '', soort = '') => {
 // Meer tijd van de host rekt hem op (assist.js scaleTime, grens 30 s). De host zet de tijd van de stemming voor iedereen; de
 // instelling van een gast reist niet mee (open: de langste factor van alle deelnemers, zie het issue).
 export const KEUZE_SEC = 14;
-export const keuzeStemSec = (sec, instellingen) => Math.max(1, Math.min(30, scaleTime(Number.isFinite(sec) ? sec : KEUZE_SEC, instellingen || {})));
+// gastFactoren: de tijdfactor (Meer tijd) van elke verbonden gast, door het bericht 'helptijd' bij de host gekomen (P28): de keuzetijd volgt de
+// langzaamste speler, want een gast die meer tijd nodig heeft kan niet wachten op de klok van de host.
+export const HELPTIJD_MAX = 4;
+export const schoneHelptijd = (f) => (Number.isFinite(f) && f >= 1 ? Math.min(HELPTIJD_MAX, Math.round(f * 100) / 100) : 1);
+export const keuzeStemSec = (sec, instellingen, gastFactoren = []) => {
+  const basis = Number.isFinite(sec) ? sec : KEUZE_SEC;
+  const eigen = basis > 0 ? scaleTime(basis, instellingen || {}) : basis;
+  const f = Math.max(1, ...(Array.isArray(gastFactoren) ? gastFactoren : []).map(schoneHelptijd));
+  return Math.max(1, Math.min(30, Math.round(eigen * f)));
+};
 export const KEUZE_TEKST = {
   stem: (naam, opties) => `${naam} laat de groep kiezen: ${(opties || []).map((o, i) => `${i + 1} ${o}`).join(' · ')}.`,
   wacht: 'Jullie kiezen samen. Even wachten op de anderen.',

@@ -3012,6 +3012,10 @@
   {
    "glob": "schuiflogica",
    "reden": "Wanneer een schuifregelaar in het menu zijn instelling toepast (P28): pure UI-regel voor het eigen scherm, zonder spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "camerahouder",
+   "reden": "Wie de eigen camerastand houdt (P28): puur, per speler en per scherm, zonder spelstaat, opslag of netwerk."
   }
  ],
  "opslag": {
