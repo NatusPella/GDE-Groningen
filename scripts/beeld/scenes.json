@@ -7,17 +7,297 @@
   "weer": "helder",
   "preset": "quality:midden,shadows:true,drawDistance:ver,resolution:1,autoResolution:false",
   "scenes": [
-    { "id": "appartement", "titel": "Appartement van Tammo en Tessa (buitenkant, Paddepoel)", "soort": "wereld", "plek": "thuis", "cam": [-70, -55, 22], "kijk": [0, 0, 28] },
-    { "id": "appartement-straat", "titel": "Bij de voordeur op ooghoogte", "soort": "wereld", "plek": "thuis", "cam": [-8, -6, 2.2], "kijk": [0, 0, 2] },
-    { "id": "camera-markt", "titel": "Grote Markt, schuin van boven", "soort": "wereld", "plek": { "landmark": "Grote Markt" }, "cam": [-38, 30, 34], "kijk": [0, 0, 0] },
-    { "id": "camera-toren", "titel": "Martinitoren vanaf het plein", "soort": "wereld", "plek": { "landmark": "Martinitoren" }, "cam": [-130, 95, 25], "kijk": [0, 0, 45] },
-    { "id": "winkeldeur", "titel": "De deur van de eerste winkel op de kaart", "soort": "winkel", "winkel": 0, "cam": [5, -6, 2] },
-    { "id": "hud-lopen", "titel": "HUD te voet", "soort": "wereld", "plek": "thuis", "hud": true },
-    { "id": "hud-rijden", "titel": "HUD tijdens het rijden (Escapade, stilstaand)", "soort": "rijden", "plek": { "x": 101, "y": 77 } },
-    { "id": "menu-pauze", "titel": "Pauzemenu, overzicht", "soort": "menu", "tab": "overzicht", "plek": "thuis" },
-    { "id": "menu-garage", "titel": "Pauzemenu, garage", "soort": "menu", "tab": "garage", "plek": "thuis" },
-    { "id": "menu-kaart", "titel": "Pauzemenu, kaart", "soort": "menu", "tab": "map", "plek": { "landmark": "Martinitoren" } },
-    { "id": "instappen", "titel": "Auto instappen: de speler zit in de wagen", "soort": "rijden", "plek": { "x": 101, "y": 77 }, "acties": [{ "wacht": 20 }] },
-    { "id": "cutscene-intro", "titel": "Missie-intro (kaart met titel) op de Grote Markt", "soort": "cutscene", "plek": { "landmark": "Grote Markt" }, "intro": { "title": "Beeldservice", "kicker": "Proef", "lines": ["Een scene uit scripts/beeld/scenes.json."], "objective": "Kijk even mee." } }
+    {
+      "id": "appartement",
+      "titel": "Appartement van Tammo en Tessa (buitenkant, Paddepoel)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -70,
+        -55,
+        22
+      ],
+      "kijk": [
+        0,
+        0,
+        28
+      ]
+    },
+    {
+      "id": "appartement-straat",
+      "titel": "Bij de voordeur op ooghoogte",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "camera-markt",
+      "titel": "Grote Markt, schuin van boven",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "camera-toren",
+      "titel": "Martinitoren vanaf het plein",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "cam": [
+        -130,
+        95,
+        25
+      ],
+      "kijk": [
+        0,
+        0,
+        45
+      ]
+    },
+    {
+      "id": "winkeldeur",
+      "titel": "De deur van de eerste winkel op de kaart",
+      "soort": "winkel",
+      "winkel": 0,
+      "cam": [
+        5,
+        -6,
+        2
+      ]
+    },
+    {
+      "id": "hud-lopen",
+      "titel": "HUD te voet",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true
+    },
+    {
+      "id": "hud-rijden",
+      "titel": "HUD tijdens het rijden (Escapade, stilstaand)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      }
+    },
+    {
+      "id": "menu-pauze",
+      "titel": "Pauzemenu, overzicht",
+      "soort": "menu",
+      "tab": "overzicht",
+      "plek": "thuis"
+    },
+    {
+      "id": "menu-garage",
+      "titel": "Pauzemenu, garage",
+      "soort": "menu",
+      "tab": "garage",
+      "plek": "thuis"
+    },
+    {
+      "id": "menu-kaart",
+      "titel": "Pauzemenu, kaart",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Martinitoren"
+      }
+    },
+    {
+      "id": "instappen",
+      "titel": "Auto instappen: de speler zit in de wagen",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "cutscene-intro",
+      "titel": "Missie-intro (kaart met titel) op de Grote Markt",
+      "soort": "cutscene",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "intro": {
+        "title": "Beeldservice",
+        "kicker": "Proef",
+        "lines": [
+          "Een scene uit scripts/beeld/scenes.json."
+        ],
+        "objective": "Kijk even mee."
+      }
+    },
+    {
+      "id": "bezit-menu-overzicht",
+      "titel": "Land en bedrijf, Overzicht (poort open)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": "thuis",
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "bezit-menu-tekoop",
+      "titel": "Land en bedrijf, Te koop met het zoomkaartje (#1098)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "tekoop"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ],
+      "beelden": 240
+    },
+    {
+      "id": "bezit-kaart-tekoop",
+      "titel": "Kaartlaag Te koop met de perceelkaart (#1098, #1233)",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ],
+      "acties": [
+        {
+          "bezitKaart": true
+        }
+      ]
+    },
+    {
+      "id": "bezit-menu-beheer",
+      "titel": "Land en bedrijf, Boerderij na twee gekochte percelen (#1101)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "boerderij"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        }
+      ]
+    },
+    {
+      "id": "bezit-menu-bedrijven",
+      "titel": "Land en bedrijf, Bedrijven met ketens (#1103)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "bedrijven"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "bezit-overzicht-bezit",
+      "titel": "Land en bedrijf, Overzicht met Mijn bezit (#1099, #1101)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        }
+      ]
+    },
+    {
+      "id": "bezit-palen",
+      "titel": "Paaltjes met bord op een eigen perceel (#1100)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -25,
+            -25,
+            8
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    }
   ]
 }
