@@ -6,6 +6,7 @@ import * as D from '../game/js/multiplayergoal.js';
 import * as Z from '../game/js/multiplayerphrases.js';
 import * as N from '../game/js/coopnet.js';
 import * as S from '../game/js/settings.js';
+import { zetInloop } from '../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: de test antwoordt direct na het openen van een vraag (B058)
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
@@ -39,7 +40,7 @@ t('naar wie: de navigator deelt met de bestuurder, de bestuurder met wie meerijd
 t('het voorstel: één tegelijk, het nieuwste wint, twintig seconden, J volgt en N negeert', () => {
   const s = D.createGoalState(), a = { slot: 1, naam: 'Tessa' };
   const r = D.receiveGoal(s, { k: 'doel', x: 5, y: 6 }, a, 0, { rol: 'navigator' });
-  assert.ok(r.toon); assert.equal(r.regel, 'Tessa (navigator) deelt een doel: J = volgen, N = negeren.');
+  assert.ok(r.toon); assert.equal(r.regel, 'Tessa (navigator) deelt een doel: {J} = volgen, {N} = negeren.');
   assert.ok(D.openGoal(s, 5));
   D.receiveGoal(s, { k: 'doel', x: 7, y: 8 }, { slot: 2, naam: 'Rik' }, 6, {});
   assert.equal(D.openGoal(s, 7).x, 7, 'het nieuwste voorstel wint');
