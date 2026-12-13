@@ -35,27 +35,29 @@ Commit 0dd2fa1e4:
 Commit met dit document:
 - key_literals_test, icon_sweep_test: (a) toetsnamen als woord vervangen door `{SPACE}`, `{CTRL}`, `{F5}`, `{F9}`, `{J}`/`{N}` (coopgast, coopgastlokaal, coopgroep, player, snelladenregels, vrachtkonvooinet).
 
+## GEDAAN (vervolg, sessie 2, 13-12 avond)
+
+- tekst_kwaliteit_audit_test, hud_test (drie korte HUD-teksten), key_literals/icon_sweep: (a) speltekst.
+- ai_tells_scan_test: (a) nieuwe treffers herschreven (title-case, drie-puntjes, drietallen, identieke zinnen, niet-x-maar-y in de changelog); baseline alleen nadruk-accent 0 -> 2 voor de al ingesproken regel "Hij belt écht." (M18.9; herschrijven maakt de clip stil), met reden in de baseline.
+- ds3_ratel_test, hudbus_surfaces_test, kanalen_test, ds3_dekkinglijst_test: (a)+(c) divefx3d.js heeft een rij onderwaterbeeld in SURFACES en staat als bewuste uitzondering in ds3_regels.mjs; inbraak.css gebruikt tokens; KANALEN.md en dekkinglijst opnieuw.
+- repo_thuispad_test / horizon_test: (a) thuispad uit de test (nu relatief aan de repo).
+- docs_index_test, devflags_test (`__heliring`), verhaal_props_test: (c) docs en gegenereerde stand.
+- steam_test, playtime_table_test: (c) steam/achievements.json opnieuw (264), tellers in docs en playtime_extra.mjs.
+- meshloopscan_test: (c) grens 84 -> 86 met reden (divefx3d.js en poolwater.js, eenmalige bouwlussen).
+- workflow_inputs_test: (a) owner-guard op perf-laadmeting, perf-metingen en samen-vensters.
+- touch_browser_test: (a) zendernamen radiowiel: vloer 15 in de viewBox en wiel 86vh; groen in headless Chrome.
+- Merge van integratie-0.73 in deze branch (c6d6c3607; conflicten in coopnet.js, multiplayerinbraak.js en verhaal.md: kant van integratie genomen). De TTS-ronde van 13-12 zat daarin: voice_coverage 5746/5746 (twee hints van M18.8/M18.9 staan met de hand in voice_wacht.json), voice_lookup_audit_test-tellers (3628 opgenomen verhaalregels, 2118 verzamelde regels) bijgewerkt, tts_gateway_test kent TTS_PROVIDER.
+- coop/figuur_net_test en coop/loopbaanhandel_net_test: (c) volgen de coopnet-fix van de andere agent (terugkeerwaarde) en de audit (coopVerdiend niet onder nul).
+
 ## BEZIG
 
-- (niets half af op het moment van deze commit)
+- Slotrun van alle eerder rode scripts (uitkomst onderaan, "SLOTRUN").
 
-## VOLGENDE STAPPEN (nog rood, met wat al bekend is)
+## VOLGENDE STAPPEN
 
-1. tekst_kwaliteit_audit_test: 2x [hoofdletter] in `sidejob_vracht.js:287` en `snackui.js:237`.
-2. hud_test: "HUD text over budget: hint" en "card" (te lange HUD-tekst van een squad; zoek met de test welke).
-3. ai_tells_scan_test: 6 kenmerken boven de baseline (niet-x-maar-y 36/33, drietal 109/107, nadruk-accent 2/0, title-case 3/2, drie-puntjes 17/16, identieke-zin 281/270): eerst de nieuwe treffers herschrijven (`--kenmerk=`), baseline alleen als het niet anders kan.
-4. rules_audit + ds3_ratel_test + hudbus_surfaces_test: `divefx3d.js` (kleur, glas, eigen overlay zonder rij in SURFACES) en `inbraak.css` (kleuren buiten de tokens); verder kleuren in boattypes/motomodels/shopdata/poolwater/postgame (voertuigkleuren: kijk hoe bestaande rijen dat oplossen) en het thuispad in `scripts/horizon_test.mjs:26` (ook repo_thuispad_test).
-5. docs_index_test: INBREKEN.md, MERGE-NOTITIES-13-12.md, MUZIEKBRIEF-AKTE4-C19.md en dit document in `docs/README.md`.
-6. devflags_test: `window.__heliring` in de haaklijst van docs/ONTWIKKELEN.md.
-7. ds3_dekkinglijst_test: `node scripts/ds3_dekkinglijst_test.mjs --write` (na stap 4).
-8. kanalen_test: `node scripts/hudbus_inventory.mjs --md` (na stap 4).
-9. verhaal_props_test: `node scripts/verhaal_props_audit.mjs --write`.
-10. steam_test: `node steam/make-steam-files.mjs`; playtime_table_test ("tellers: prestaties") hoort daarbij.
-11. meshloopscan_test: bovengrens 84, nu 84 maar toch FAIL: lees de uitvoer.
-12. workflow_inputs_test: perf-laadmeting.yml mist de owner-guard op zijn taak.
-13. touch_browser_test: zendernamen 8 px hoog op liggende telefoon (min 10); headless Chrome, 42 s.
-14. voice_coverage (5702/5727) en voice_lookup_audit_test: BEKEND TTS-tekort (22 Boerenrangen, 2 hints M18.8/M18.9, 1 bijbaanbaas, plus 3 herschreven regels M02.5, M09.1, M10.5). Niet de audio maken. Opdracht: in CI als "meld" laten draaien met een expliciete, gedocumenteerde drempel tot de clips gecommit zijn; de verouderde telling 2035 -> 2118 in voice_lookup_audit_test is (c).
-15. Slot: een changelogregel voor de coopnet-fix (hostwissel) onder [Unreleased]; alle eerder rode tests nog een keer los draaien; `node scripts/spec_check.mjs`.
+1. Changelogregel voor de coopnet-fix is niet nodig (de andere agent heeft die al in integratie-0.73).
+2. spec_check na de merge draaien (laatst: 0 fouten).
+3. Niet door mij aangeraakt, van de andere agent: gaststartscene_test, hostwissel_test, hostonly_audit_test, empty_catch_test, spec_check.
 
 ## BESLUITEN EN VALKUILEN
 
