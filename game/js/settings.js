@@ -9,8 +9,8 @@ import { FLAGS } from './devflags.js';
 import { RAGE_CHOICES } from './roadragerules.js';
 import { SUBTITLE_CONTRASTS, TEXT_SIZES, SHAKE_STANDEN, SUBTITLE_VLAKKEN } from './a11ylogic.js';
 import { TAP_MODES } from './holdlatch.js';
-import { cleanHelpSetting } from './assist.js';
-import { cleanDifficulty, setActiveDifficulty, setActiveLevel, onDifficultyChange, toggleChoice } from './difficulty.js';
+import { cleanHelpSetting, assistFactors } from './assist.js';
+import { cleanDifficulty, setAssistTimeFactor, setActiveDifficulty, setActiveLevel, onDifficultyChange, toggleChoice } from './difficulty.js';
 import { READING_TIME_CHOICES } from './cardtime.js';
 import { LEVELS as NOTIFY_LEVELS } from './notifydirector.js';
 import { deckDefaults, isSteamDeck } from './deck.js';
@@ -380,6 +380,7 @@ const listeners = new Set();
 // nieuw spel). `settings.difficulty` blijft bestaan als spiegel van het actieve niveau: alle lezers (activiteiten, missies,
 // medailles) lezen hem zoals eerst, en een oude save zonder veld erft hier het niveau dat dit apparaat had.
 setActiveDifficulty({ level: settings.difficulty, custom: {} });
+setAssistTimeFactor(assistFactors(settings).time); // #1655: Meer tijd werkt in elke tijdslimiet die difficulty.js schaalt
 // het niveau dat dit apparaat vóór het per-save-systeem had: een save zonder veld `moeilijkheid` erft dat oneShot (savegame.js)
 export const legacyDifficultyLevel = settings.difficulty;
 onDifficultyChange((d) => { if (settings.difficulty !== d.level) setSetting('difficulty', d.level); applyHudClasses(); });
@@ -475,6 +476,7 @@ export function setSetting(key, value) {
   // Efficiëntie: een slider geeft tientallen input-events per seconde; de opslag volgt dan 200 ms na
   // de laatste beweging (en bij sluiten of verbergen van de pagina). Een schakelaar of keuze schrijft meteen.
   if (typeof value === 'number') scheduleSettingsWrite(); else writeSettingsNow();
+  if (key === 'helpTime') setAssistTimeFactor(assistFactors(settings).time); // #1655
   if (key === 'difficulty') setActiveLevel(value); // #1169: een niveau kiezen wist de eigen aanpassingen van de save
   applyHudClasses();
   notify(key);

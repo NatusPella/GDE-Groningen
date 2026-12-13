@@ -135,7 +135,7 @@ export function arenaStart(ar, nu = 0, mode = 'standaard') {
   if (!ar || ar.fase !== 'wacht') return { ok: false, reden: 'bezig' };
   if (ar.deeln.length < 2) return { ok: false, reden: 'min' };
   verdeel(ar);
-  ar.fase = 'bezig'; ar.t = 0; ar.rondeS = scaleTimeLimit(ARENA.rondeS, mode); ar.score = [0, 0]; ar.zoneS = [0, 0]; ar.reden = null; ar.n++; ar.klaarTot = 0;
+  ar.fase = 'bezig'; ar.t = 0; ar.rondeS = scaleTimeLimit(ARENA.rondeS, mode, { assist: false }); ar.score = [0, 0]; ar.zoneS = [0, 0]; ar.reden = null; ar.n++; ar.klaarTot = 0;
   for (const d of ar.deeln) { d.punten = 0; d.treffers = 0; d.uitschakelingen = 0; d.neer = 0; d.doodTot = 0; }
   for (const z of ar.zones) z.eigenaar = null;
   return { ok: true, reden: '' };

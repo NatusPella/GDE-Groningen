@@ -3,7 +3,6 @@ import { SMS_SAY } from './smsvoice.js';
 import { missionStartWaits } from './loadlogic.js'; // S9: de startpoort
 import { pubStaticKey } from './pubstatic.js';
 import { dijkPrijs } from './ringrace.js';
-import { assistTime } from './assistlive.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, scaleTarget, scaleTimeLimit, scaleIncome, storyModeOn } from './difficulty.js'; // #800: de stand schaalt missietijden en vensters
 import { missionStats, fmtTime, failureStats } from './missionstats.js';
@@ -1534,7 +1533,7 @@ let forceStart = false;
 export function stageLimit(st) {
   if (!st || !(st.limit > 0)) return Infinity;
   if (storyModeOn()) return Infinity;
-  return scaleTimeLimit(assistTime(st.limit), cleanDifficulty(getSettings().difficulty));
+  return scaleTimeLimit(st.limit, cleanDifficulty(getSettings().difficulty));
 }
 
 function startMission(world, def) {
@@ -1566,7 +1565,7 @@ function startMission(world, def) {
   chainState().afoot = false;
   chainState().phase = 'active';
   chainState().ingestapt = false; // missiestart.js: de klok wacht tot iemand van de groep in het missievoertuig zit
-  chainState().timeLeft = storyModeOn() ? Infinity : (scaleTimeLimit(assistTime(def.timeLimit), cleanDifficulty(getSettings().difficulty)) ?? Infinity); // #800; #1169: verhaalmodus kent geen tijdslimiet
+  chainState().timeLeft = storyModeOn() ? Infinity : (scaleTimeLimit(def.timeLimit, cleanDifficulty(getSettings().difficulty)) ?? Infinity); // #800; #1169: verhaalmodus kent geen tijdslimiet
   chainState().wpIndex = 0;
   chainState().stopIndex = 0;
   chainState().stopT = 0;
@@ -2494,7 +2493,7 @@ function stageMarker(world, def) {
 // Het venster dat nu loopt (missionwindow.js), of null.
 const inWindow = (def) => actiefVenster(def, chainState().stageIndex, chainState().stage, { verhaalmodus: storyModeOn() });
 // De tijd van een venster: dezelfde schaal voor de klok in beeld en voor de grens (eerst telde de grens zonder de stand, #800).
-const vensterSecs = (W) => scaleTimeLimit(assistTime(W.secs), cleanDifficulty(getSettings().difficulty));
+const vensterSecs = (W) => scaleTimeLimit(W.secs, cleanDifficulty(getSettings().difficulty));
 
 function stageProgressText(world, def) {
   const text = stageProgressBase(world, def);
@@ -3049,7 +3048,7 @@ export const pursuerFrom = (P, ref) => (P && Array.isArray(P.from) && ref && Mat
 export const pursuerSpawnBack = (P, n) => { const b = (P && P.behind) || 45; return n <= 1 ? b : [b * 0.5, 0, b][(n - 2) % 3]; };
 
 // Hoe lang de achtervolger op je bumper mag zitten voor het "ingehaald" is: de stand schaalt het als een tijdvenster (Ontspannen ruimer, Uitdagend krapper).
-export const pursuerCaughtFor = (P, mode) => scaleTimeLimit((P && P.caughtFor) || 3, mode);
+export const pursuerCaughtFor = (P, mode) => scaleTimeLimit((P && P.caughtFor) || 3, mode, { assist: false });
 
 // F3l: de chase-opties van de achtervolger: jouw plek als doel, recht op je af als je dichtbij bent (pursue: het voertuig of
 // lichaam waar hij op jaagt, traffic.js/pursuit.js) en een cruise die meeschaalt met jouw snelheid (pursuerpace.js).

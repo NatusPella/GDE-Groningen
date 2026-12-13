@@ -31,9 +31,15 @@ export function difficultyFactors(mode) {
 }
 
 // Tijdslimiet/venster; null/Infinity/0 (geen limiet) blijven zoals ze zijn.
-export function scaleTimeLimit(secs, mode) {
+// #1655: de hulpoptie Meer tijd (assist.js) zit hier ook in, zodat elke bijbaan en minigame die zijn tijd via
+// deze functie schaalt hem krijgt. Wedstrijden tegen andere spelers (pvparena) geven { assist: false }: voor
+// hen geldt één gezamenlijke ronde en geen eigen rek.
+let assistTimeFactor = 1;
+export function setAssistTimeFactor(f) { assistTimeFactor = Number.isFinite(f) && f >= 1 ? f : 1; }
+export const getAssistTimeFactor = () => assistTimeFactor;
+export function scaleTimeLimit(secs, mode, { assist = true } = {}) {
   if (!Number.isFinite(secs) || !(secs > 0)) return secs;
-  return Math.round(secs * difficultyFactors(mode).time);
+  return Math.round(secs * difficultyFactors(mode).time * (assist ? assistTimeFactor : 1));
 }
 
 // Een medailledrempel of doelwaarde. lowerBetter: tijd, slagen, afstand.
