@@ -5851,6 +5851,40 @@
           "wacht": 20
         }
       ]
+    },
+    {
+      "id": "h1-borden-markt",
+      "titel": "Verkeersborden op één onderrandhoogte en het zomerse krijtbord (golf5-h1, nog niet bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -14,
+        10,
+        2.6
+      ],
+      "kijk": [
+        0,
+        0,
+        2.2
+      ]
+    },
+    {
+      "id": "h1-straatdetail-thuis",
+      "titel": "Straatdetail met botsers in een woonwijk: klikos, fietsen en hekjes (golf5-h1, nog niet bekeken)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -10,
+        -8,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ]
     }
   ]
 }
