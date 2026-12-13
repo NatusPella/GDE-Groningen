@@ -1441,6 +1441,7 @@
    "groep": "Wereld",
    "modules": [
     "dailyrhythm",
+    "residents",
     "terraceseats",
     "trafficreact",
     "streetevents",
@@ -1453,6 +1454,8 @@
    "wegval": "Niets te bewaren: een gast die later aansluit ziet de lopende scène; bij een hostwissel begint de nieuwe host met een lege scène op zijn eigen klok.",
    "test": [
     "scripts/dailyrhythm_test.mjs",
+    "scripts/residents_test.mjs",
+    "scripts/residents_wereld_test.mjs",
     "scripts/trafficreact_test.mjs",
     "scripts/streetevents_test.mjs",
     "scripts/levendestad_wereld_test.mjs"

@@ -8,6 +8,7 @@ import { SpatialGrid } from './spatialgrid.js';
 import { walkPathHook } from './latehooks.js';
 import { markZebraUser, zebraSpeedLimit } from './trafficyield.js';
 import { poiLayerPlaces, FAC } from './facilities.js';
+import { buildRoster, residentDest, claimResident, touchResident, releaseResident } from './residents.js';
 import { DEST_KINDS, NIGHTLIFE_SPOTS, pickDestKind, paceFor, arrivalPlan, destRange, routeStop } from './dailyrhythm.js';
 import { PARKS } from './parkplekken.js';
 import { haltesInBeeld, halteplek } from './boarding.js';
@@ -43,7 +44,7 @@ const pedNavStats = {
   planned: 0, failed: 0, totalLen: 0, planMsMax: 0, planMsTotal: 0,
   arrivals: 0, entered: 0, crossWaits: 0, replans: 0, stuckSkips: 0, queue: 0,
   crossings: 0, atSite: 0, detours: 0, detourExtra: 0, zebraCross: 0, benchSits: 0,
-  terraceSits: 0, bikeLocks: 0, talks: 0, routeStops: 0, rhythm: {},
+  terraceSits: 0, bikeLocks: 0, talks: 0, routeStops: 0, rhythm: {}, resClaims: 0, resTrips: 0,
 };
 
 // Bestemmingen per soort (dailyrhythm.js DEST_KINDS) uit de bestaande data: horeca, winkels, bezienswaardigheden,
@@ -95,7 +96,7 @@ export function dayGroupSpots(map) {
 }
 
 // De klok van de dagritmes: pedestrians.js zet hem één keer per beeld (speluur, weekdag van de kalender, nat 0..1).
-const clock = { hour: 12, weekday: 3, wet: 0 };
+const clock = { hour: 12, weekday: 3, wet: 0, time: 0 };
 export function setRhythmClock(hour, weekday, wet = 0) { clock.hour = hour; clock.weekday = weekday; clock.wet = wet; }
 // wat de dagritmes opleveren (scripts/levendestad_wereld_test.mjs): per soort bestemming, terras, bank, fiets, praten
 export const pedRhythmStats = () => pedNavStats;
@@ -129,6 +130,9 @@ function pickDestination(map, ped, preferAhead) {
   const hx = Math.cos(ped.angle), hy = Math.sin(ped.angle);
   const nav = navOf(ped);
   nav.pace = paceFor(clock.hour, clock.weekday);
+  // een vaste bewoner (residents.js, #1314) volgt zijn eigen rooster: huis, werk, lunch, stamcafe
+  const bew = residentStep(map, ped);
+  if (bew) { pedNavStats.rhythm[bew.kind] = (pedNavStats.rhythm[bew.kind] || 0) + 1; pedNavStats.resTrips++; return bew; }
   const kind = pickDestKind(clock.hour, clock.weekday, Math.random(), (k) => (k === 'halte' ? haltesInBeeld().length > 0 : P[k].length > 0));
   if (kind) {
     const d = sampleFrom(kind === 'halte' ? haltesNow() : P[kind], ped, hx, hy, preferAhead);
@@ -141,6 +145,30 @@ function pickDestination(map, ped, preferAhead) {
   return { x: ped.x + Math.cos(a) * r, y: ped.y + Math.sin(a) * r, kind: 'street' };
 }
 
+// De vaste bewoners (residents.js): 72 mensen met huis, werk en een eigen rooster, gebouwd uit dezelfde plekken als de bestemmingen.
+// Een wandelaar zonder naam neemt de bewoner over die nu onderweg hoort te zijn naar iets dichtbij (claimResident); daarna volgt
+// hij diens rooster. Is hij er al, dan is hij weer gewoon een wandelaar tot zijn blok verandert.
+let roster = null, rosterPool = null;
+export function residentRoster(map) {
+  const P = destPool(map);
+  if (rosterPool !== P) { rosterPool = P; roster = buildRoster(P); }
+  return roster;
+}
+// -> { x, y, kind } of null (gewone wandelaar)
+function residentStep(map, ped) {
+  const R = residentRoster(map);
+  if (!R || !R.length) return null;
+  if (ped.resId === undefined || ped.resId === null) {
+    if (Math.random() > 0.7 || !claimResident(R, ped, clock.hour, clock.weekday, clock.time, Math.random)) return null;
+    pedNavStats.resClaims++;
+  }
+  const res = R[ped.resId];
+  const d = residentDest(res, clock.hour, clock.weekday);
+  if (!d) { releaseResident(R, ped); return null; }
+  if (Math.hypot(d.x - ped.x, d.y - ped.y) < 40) { releaseResident(R, ped); return null; }   // hij is er al: weer een gewone wandelaar
+  touchResident(R, ped, clock.time);
+  return d;
+}
 const queue = [];
 
 function navOf(ped) {
@@ -980,6 +1008,8 @@ function startRouteStop(ped, world, nav, since) {
 export function walkRoute(ped, world, dt, dPlayer) {
   const nav = navOf(ped);
   const t = world.time;
+  clock.time = t;
+  if (ped.resId !== undefined && ped.resId !== null && roster && roster[ped.resId]) roster[ped.resId].seenT = t;
   const gap = t - nav.lastT;
   nav.lastT = t;
 
