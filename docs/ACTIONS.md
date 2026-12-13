@@ -125,6 +125,10 @@ De kwaliteitsmachine van [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md) op een Lin
 
 **Wat het niet bewijst.** Software-GL: fps van de runner zeggen iets over "loopt het en niet instorten", niet over de snelheid op een echte GPU; pixelvergelijking is alleen zinvol tegen een referentie van dezelfde runner. De fps-meting blijft exclusief op de eigen machine voor echte cijfers (AGENTS.md). Of dit in Actions groen draait is bewezen zodra de workflow op een `ci/*`-branch of `main` staat en gestart is; tot dan is alleen de statische test (`scripts/beeld_test.mjs`) en de pure kern (`scripts/stille_meting_test.mjs`) gedraaid.
 
+## Meetmachine-batches en de grens van 20 jobs
+
+Op het Free-plan draaien hooguit 20 jobs tegelijk voor het hele account (alle workflows en branches samen); de rest wacht in de wachtrij. De meetmachine houdt zich daaraan: een run is een matrix van hooguit vijf jobs (`fps`, `regressie`, `videoqa`, `jacht`, `wereldtests`) en `scripts/meetmachine_alles.txt` kiest per batch welke aan staan (`onderdelen=...`). Start geen tweede batch voordat de eerste klaar is, en zet zware onderdelen niet in dezelfde batch. `wereldtests` draait de zes tests van #1511 (akte2_doelen, bridge_fixes, roadclosures, storyflow_nieuw, taxirit_clipping, underpass_audit) op de gedownloade wereld, zonder Electron.
+
 ## Testplan PR-regel #1304 (wegwerpbranch)
 
 De coordinator maakt de test-PR's; elke stap is klein en laat zich terugdraaien. De PR-check (`pr-beelden.yml`) is adviserend: een afkeuring staat als MISLUKT in de samenvatting en als waarschuwing, de job blijft groen.

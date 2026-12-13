@@ -109,7 +109,7 @@ ok(!/exit 1\b/.test(read('.github/workflows/pr-beelden.yml').replace(/#.*/g, '')
 
 // de meetmachine-workflow (fps, regressie, videoqa, jacht)
 const mm = read('.github/workflows/meetmachine.yml');
-for (const o of ['fps', 'regressie', 'videoqa', 'jacht']) ok(new RegExp(`onderdeel: \\[[^\\]]*\\b${o}\\b`).test(mm), 'meetmachine heeft onderdeel ' + o);
+for (const o of ['fps', 'regressie', 'videoqa', 'jacht', 'wereldtests']) ok(new RegExp(`onderdeel: \\[[^\\]]*\\b${o}\\b`).test(mm), 'meetmachine heeft onderdeel ' + o);
 ok((mm.match(/xvfb-run/g) || []).length >= 4, 'elk onderdeel draait onder Xvfb');
 ok(/stille_meting\.mjs/.test(mm) && /beeldregressie\.mjs/.test(mm) && /videoqa\/run\.mjs/.test(mm) && /screenshotjacht\.mjs/.test(mm), 'alle vier de scripts staan erin');
 ok(/GDE_BEELDMANIFEST: geen/.test(mm), 'regressie telt het manifest van de GPU-machine niet mee');

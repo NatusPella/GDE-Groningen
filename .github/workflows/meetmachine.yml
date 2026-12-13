@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        onderdeel: [fps, regressie, videoqa, jacht]
+        onderdeel: [fps, regressie, videoqa, jacht, wereldtests]
     env:
       GH_TOKEN: ${{ github.token }}
       # bij een push naar ci/** (proef: raak dit bestand aan) zijn er geen invoer: fps en regressie, en de regressie maakt dan zijn eigen referentie
@@ -216,6 +216,21 @@ jobs:
           [ "$code" -le 1 ] && exit 0
           exit $code
 
+      # #1511: de zes wereldtests die in de release-suite rood waren, plus de andere wereldtests van pakket 18, op de gedownloade wereld; geen Electron, een job
+      - name: wereldtests (tests die een gebouwde wereld vragen)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'wereldtests'
+        run: |
+          mkdir -p "$HOME/mm/wereldtests"
+          : > "$HOME/mm/wereldtests/uitslag.txt"
+          rood=0
+          for t in akte2_doelen_test bridge_fixes_test roadclosures_test storyflow_nieuw_test taxirit_clipping_test underpass_audit_test; do
+            node "scripts/$t.mjs" > "$HOME/mm/wereldtests/$t.log" 2>&1; c=$?
+            echo "$t: exit $c" | tee -a "$HOME/mm/wereldtests/uitslag.txt"
+            [ "$c" = 0 ] || { rood=1; tail -5 "$HOME/mm/wereldtests/$t.log"; }
+          done
+          { echo '## Wereldtests (#1511)'; echo '```'; cat "$HOME/mm/wereldtests/uitslag.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$rood" = 0 ] || { echo "**MISLUKT: een of meer wereldtests zijn rood, zie de artifact meetmachine-wereldtests**" | tee -a "$GITHUB_STEP_SUMMARY"; echo "::warning::wereldtests MISLUKT"; }
+          exit 0
       # Electron maakt zijn socket in de profielmap en die moet kort zijn (Linux: 107 tekens): de uitvoer staat daarom onder $HOME/mm en wordt hier naast de werkmap gelegd
       - name: Uitvoer verzamelen
         if: always() && steps.aan.outputs.aan == 'ja'
