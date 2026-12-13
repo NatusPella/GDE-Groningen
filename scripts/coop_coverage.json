@@ -2234,6 +2234,10 @@
  ],
   "nietCoopRelevant": [
   {
+   "glob": "poolwater",
+   "reden": "Zwembadwater (#1580): canvastexturen, offsets en ringen voor het eigen beeld per speler, zonder spelstaat, opslag of netwerk; het zwemmen zelf staat onder zijn eigen systeem."
+  },
+  {
    "glob": "heistzicht",
    "reden": "Zicht-meter van de heist (#989): pure getallen (vultijd, legen) per speler voor het eigen beeld, zonder spelstaat, opslag of netwerk; de heist zelf staat al onder zijn eigen systeem."
   },

@@ -10,10 +10,11 @@ import { onSettingsChange, getSettings } from './settings.js';
 import { propGeometry } from './propmodels3d.js'; // het wrak komt uit het propregister (propregister.js, scheepswrak)
 import { duikplekken } from './wrakduiken.js';
 import { waterDepthOf, underwaterLook, bedColor, lifeCounts, cellHash } from './dive.js';
+import { devWarn } from './devwarn.js';
 
 const QUALITY = { laag: 0, middel: 1, hoog: 2 };
 let quality = 2;
-try { quality = QUALITY[getSettings().quality] ?? 2; } catch (e) { /* geen instellingen: hoog */ }
+try { quality = QUALITY[getSettings().quality] ?? 2; } catch (e) { devWarn('divefx3d', e); }
 onSettingsChange((st) => { quality = QUALITY[st.quality] ?? 2; });
 
 let wrakken = null;
