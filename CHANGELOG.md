@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Drie sirenes (#1651): politie, ambulance en een zelf aangezet zwaailicht klinken niet meer hetzelfde; de ambulance heeft een hoger, trager paar tonen, het eigen zwaailicht een lager, sneller paar. Een gast hoort bij anderen dezelfde toon (het type zit al in de snapshot). Niet beluisterd.
 - Wegdek hoor je (#1651, eerste stap): een auto op rode of grijze klinkers rammelt als op klinkers, op een zandweg of erf knerpt hij als op grind en op asfalt blijft het zacht; het geluid volgt het getekende wegdek van de straat. Samen spelen: lokaal per speler, niets in de snapshot. Niet beluisterd.
 - Prestaties, Laag is ook lichter voor de processor (#1670): bij Laag houdt het spel de helft van de rook en vonken levend en 16 in plaats van 40 losse gesloopte voorwerpen (Midden driekwart en 28, Hoog ongewijzigd). Verkeer, voetgangers en dieren schalen al mee met de kwaliteit. Samen spelen: lokaal per speler, niets in de snapshot. Niet gemeten op een zwakke pc.
 - Bedragen overal gelijk (#1654, eerste stap): zeven schermen (afleverstaat na de vracht, boerderij, garage, hengelen, percelen) gebruiken dezelfde euro-functie uit geldtekst.js; de afleverstaat toont nu 12.500 in plaats van 12500 en de garage rondt af en toont nooit NaN. Per speler lokaal.

@@ -27,7 +27,7 @@ import { updateSkySfx } from './sfx/sky.js';
 import { keysReady, PLANE_KEYS, BOAT_KEYS } from './sfx/aircraft.js';
 import { setScenarioHost, updateScenarioMusic, scenarioPlaying, scenarioKey, scenarioBytes } from './audio/scenario.js';
 import { registerMemSource } from './memwatch.js';
-import { bouwSireneVoice, maakHoornWave } from './audiosirene.js';
+import { bouwSireneVoice, maakHoornWave, sireneToon } from './audiosirene.js';
 import { createParamMemo } from './audio/paramwrite.js';
 import { audioDiag, kiesLatencyHint, leesVorige } from './audiodiag.js';
 import { createNoiseRegistry } from './audio/ruisbronnen.js';
@@ -68,7 +68,6 @@ const ENGINE_RANGE = 70;
 const SIREN_VOICES = 3;
 const SPEECH_RANGE = 45;
 const SIREN_LOW_FREQ = 440;
-const SIREN_HIGH_FREQ = 587;
 const SIREN_HOLD_MIN = 0.5;
 const SIREN_HOLD_MAX = 0.7;
 
@@ -3044,8 +3043,9 @@ function updateSiren(dt, world) {
     }
     if (voice.level > 0 && t >= voice.nextToggle) {
       voice.toneHigh = !voice.toneHigh;
-      voice.osc.frequency.setTargetAtTime(voice.toneHigh ? SIREN_HIGH_FREQ : SIREN_LOW_FREQ, t, 0.012);
-      voice.nextToggle = t + hold;
+      const toon = sireneToon(voice.target);
+      voice.osc.frequency.setTargetAtTime(voice.toneHigh ? toon.high : toon.low, t, 0.012);
+      voice.nextToggle = t + hold * toon.hold;
     }
   }
   sirenAudible = sirenState.gain * audible;
