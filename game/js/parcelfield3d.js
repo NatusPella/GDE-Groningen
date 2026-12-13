@@ -8,6 +8,7 @@ import { applyInteriorCut } from './interiorcut3d.js';
 import { GeoBuilder } from './pixelart3d.js';
 import { barrackGeometry, towerSiloGeometry } from './countrymodels.js';
 import * as F from './parcelfield.js';
+import { markInstancesDirty } from './util.js';
 
 export const R_DITCH = 420, R_FENCE = 230, R_POLE = 480, R_BUILD = 460, R_TROUGH = 260, R_LIE = 300, R_GOAT = 300, R_BIRD = 220, R_SKY = 1000;
 export const CAP = { ditch: 260, post: 900, rail: 1800, pole: 140, wire: 320, shelter: 40, silo: 24, barn: 24, rick: 24, pump: 16, trough: 70, cow: 60, sheep: 70, horse: 30, goatS: 60, goatL: 60, bird: 110, flyBody: 90, wing: 180 };
@@ -165,7 +166,7 @@ function instanced(geo, mat, cap, shadow = false) {
   const m = new THREE.InstancedMesh(geo, mat, cap);
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
-  m.count = 0; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true;
+  m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true;
   return m;
 }
 
@@ -205,7 +206,17 @@ export function createFieldLayer(env, parent) {
     mesh.setMatrixAt(i, m4);
     if (col !== null) mesh.setColorAt(i, c3.setHex(col));
   };
-  const flush = (...ms) => { for (const o of ms) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } };
+  // golf3-p27: een lege mesh is onzichtbaar en uploadt niets (de 24 meshes gingen elk beeld door de renderlijst en kregen een volle
+  // bufferSubData, ook met telling 0); een mesh met instanties uploadt alleen de eerste `count` (markInstancesDirty)
+  const flush = (...ms) => {
+    for (const o of ms) {
+      const c = o.count;
+      o.visible = c > 0;
+      if (c === 0) continue;
+      markInstancesDirty(o.instanceMatrix, c);
+      if (o.instanceColor) markInstancesDirty(o.instanceColor, c);
+    }
+  };
 
   // het veld van een ontwerp (gecachet per ontwerp; een nieuw ontwerp na krimp of wissen rekent opnieuw)
   const fieldOf = (d) => {
@@ -279,7 +290,7 @@ export function createFieldLayer(env, parent) {
   const flapOf = (t, ph) => Math.sin((t * 11 + ph) * 1.0) * 0.9;
   function frame(dt, view, tH, farmers = []) {
     S.t += dt; S.view = { x: view.x, y: view.y }; S.tH = tH;
-    if (!S.vis) { for (const k of ['goatS', 'goatL', 'goose', 'lapwing', 'heron', 'fly', 'flyW', 'flyS', 'flySW']) M[k].count = 0; return; }
+    if (!S.vis) { for (const k of ['goatS', 'goatL', 'goose', 'lapwing', 'heron', 'fly', 'flyW', 'flyS', 'flySW']) { M[k].count = 0; M[k].visible = false; } return; }
     const rest = F.restFraction(tH % 24);
     // geiten: staan of lopen (functie van de speltijd), liggen als het warm is
     let ns = 0, nl = 0;
@@ -333,7 +344,7 @@ export function createFieldLayer(env, parent) {
         put(w, c, x, ground(x, y), y, h * 6.28, sh, sh, sh, b.kind === 'goose' ? [0xffffff, 0xe8e0d0, 0xd0c8b8][i % 3] : 0xffffff, -peck);
       }
     }
-    for (const id of [...S.flocks.keys()]) if (!seen.has(id)) S.flocks.delete(id);
+    if (S.flocks.size) for (const id of [...S.flocks.keys()]) if (!seen.has(id)) S.flocks.delete(id);
     // ganzen in een V hoog in de lucht (alleen 's ochtends en aan het eind van de middag)
     for (const fl of F.skyFlocks(view, tH)) {
       if (Math.hypot(fl.x - view.x, fl.y - view.y) > R_SKY) continue;
@@ -352,7 +363,7 @@ export function createFieldLayer(env, parent) {
   }
 
   function clear() {
-    for (const m of Object.values(M)) m.count = 0;
+    for (const m of Object.values(M)) { m.count = 0; m.visible = false; }
     S.vis = null; S.flocks.clear(); S.fields = new WeakMap();
   }
   function dispose() { clear(); parent.remove(group); }
