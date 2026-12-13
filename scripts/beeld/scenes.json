@@ -300,6 +300,180 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "p10-deur-2",
+      "titel": "Ingang: de deur van de tweede winkel op de kaart (deur bij de plek, vrije voorkant)",
+      "soort": "winkel",
+      "winkel": 1,
+      "cam": [
+        5,
+        -6,
+        2
+      ]
+    },
+    {
+      "id": "p10-deur-3",
+      "titel": "Ingang: de deur van de derde winkel op de kaart",
+      "soort": "winkel",
+      "winkel": 2,
+      "cam": [
+        -5,
+        -6,
+        2
+      ]
+    },
+    {
+      "id": "p10-deur-4",
+      "titel": "Ingang: de deur van de vierde winkel op de kaart",
+      "soort": "winkel",
+      "winkel": 3,
+      "cam": [
+        4,
+        -5,
+        2
+      ]
+    },
+    {
+      "id": "p10-hal-lift",
+      "titel": "Hal van het flat bij de liftdeur: speler in beeld, voordeur zakt mee met de achtermuur (#1343)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.__home.enter();"
+        },
+        {
+          "wacht": 90
+        },
+        {
+          "eval": "const f = window.__home.home.flat; const [x, y] = f.fl(1.7, 8.3); const p = window.__debug.world.player; p.x = x; p.y = y; p.vx = p.vy = 0;"
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "p10-hal-midden",
+      "titel": "Hal van het flat, midden van de hal",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.__home.enter();"
+        },
+        {
+          "wacht": 90
+        },
+        {
+          "eval": "const f = window.__home.home.flat; const [x, y] = f.fl(1.7, 7.0); const p = window.__debug.world.player; p.x = x; p.y = y; p.vx = p.vy = 0;"
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "p10-woonkamer",
+      "titel": "Woonkamer van het flat met de volgcamera",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.__home.enter();"
+        },
+        {
+          "wacht": 90
+        },
+        {
+          "eval": "const f = window.__home.home.flat; const [x, y] = f.fl(5.9, 2.6); const p = window.__debug.world.player; p.x = x; p.y = y; p.vx = p.vy = 0;"
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "p10-nepinterieur-6",
+      "titel": "Nepinterieurs in de ramen op 6 m, eerste persoon (#1076)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -6,
+        2,
+        1.7
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ],
+      "acties": [
+        {
+          "eval": "const FP = await import('/js/firstperson.js'); FP.setFirstPerson(window.__debug.world, true);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "p10-nepinterieur-90",
+      "titel": "Nepinterieurs in de ramen op 90 m, eerste persoon (#1076)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -90,
+        30,
+        1.7
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ],
+      "acties": [
+        {
+          "eval": "const FP = await import('/js/firstperson.js'); FP.setFirstPerson(window.__debug.world, true);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "p10-nepinterieur-140",
+      "titel": "Nepinterieurs in de ramen op 140 m, eerste persoon (#1076)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -140,
+        45,
+        1.7
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ],
+      "acties": [
+        {
+          "eval": "const FP = await import('/js/firstperson.js'); FP.setFirstPerson(window.__debug.world, true);"
+        },
+        {
+          "wacht": 60
+        }
+      ]
     }
   ]
 }
