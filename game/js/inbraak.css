@@ -1,5 +1,5 @@
 /* Het lockpickbalkje (#1401, inbraak.js): kleur is nooit de enige betekenis; de zone heeft een rand en de tekst zegt wat er gebeurt. */
-.ib-pick { position: fixed; left: 50%; bottom: 18%; transform: translateX(-50%); width: min(420px, 80vw); padding: 12px 16px; z-index: 40; pointer-events: none; background: #f4ecd8; border: 3px solid #1d1a16; border-radius: 8px; color: #1d1a16; }
+.ib-pick { position: fixed; left: 50%; bottom: 18%; transform: translateX(-50%); width: min(420px, 80vw); padding: 12px 16px; z-index: 40; pointer-events: none; background: #f4ecd8; border: 3px solid #1d1a16; border-radius: 8px; color: #1d1a16; font-family: var(--ds-font-zeef-tekst, system-ui, sans-serif); }
 .ib-pick[hidden] { display: none; }
 .ib-kop { font-size: 20px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
 .ib-baan { position: relative; height: 22px; background: #fffaf0; border: 3px solid #1d1a16; border-radius: 6px; }

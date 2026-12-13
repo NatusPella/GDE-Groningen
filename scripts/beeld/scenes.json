@@ -319,10 +319,10 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
         },
         {
-          "wacht": 70
+          "wacht": 140
         }
       ]
     },
@@ -344,10 +344,10 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
         },
         {
-          "wacht": 70
+          "wacht": 140
         }
       ]
     },
@@ -369,10 +369,10 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
         },
         {
-          "wacht": 70
+          "wacht": 140
         }
       ]
     },
@@ -394,10 +394,10 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const m=await import('/js/inbraak.js'); m.toonPick({pos:0.46,zone:[0.4,0.52],pen:1,pennen:3,missers:1,kapot:false,tekst:'Druk E als de tikker in het groen staat'});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } const m=await import('/js/inbraak.js'); m.toonPick({pos:0.46,zone:[0.4,0.52],pen:1,pennen:3,missers:1,kapot:false,tekst:'Druk E als de tikker in het groen staat'});"
         },
         {
-          "wacht": 70
+          "wacht": 140
         }
       ]
     }
