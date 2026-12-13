@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { edgeNearSpot } from '../../game/js/facadefront.js';
 import { setShopSpots, spotsFrom, placePointFor, clearShopSpots } from '../../game/js/shopspots.js';
 import { guestRing, doorResponse, offerHomes, assignHome, loadHome, saveHome, HOME_KEY } from '../../game/js/flatnav.js';
+import { chooseSpawn, playRule, interieurType } from '../../game/js/spawnbinnen.js';
 import { makeTower } from '../../game/js/flatbuilding.js';
 
 let bad = 0, n = 0;
@@ -44,6 +45,14 @@ ok(loadHome(hostOpslag, tower).id === offers[0].id && loadHome(gastOpslag, tower
 ok(HOME_KEY === 'gde-flat-v1' && hostOpslag.getItem(HOME_KEY) !== gastOpslag.getItem(HOME_KEY), 'de opslag is per speler (gde-flat-v1)');
 const eigen = tower.flatMap((f) => f.apartments || []).find((a) => a.id === offers[1].id);
 ok(eigen && doorResponse(eigen, { home: gastHome.id }).own === true, 'de eigen deur van de gast gaat voor hem open');
+
+// 3b. een gast laadt in zijn eigen woning of op zijn laatste plek, en een thuis-cutscene brengt hem naar binnen (eigen opslag, #429)
+const thuis = { interieur: 'flat', binnen: true };
+const laad = (rol, extra = {}) => chooseSpawn({ situatie: 'laden', thuis: { ...thuis }, rol, saveCtx: 'home', ...extra }).plek;
+ok(laad('gast') === laad('host') && laad('gast') === laad('solo'), 'laden: een gast krijgt dezelfde plek als host en solo');
+ok(laad('gast', { saveCtx: 'busy' }) === 'houd', 'laden: een gast houdt zijn laatste plek midden in een missie');
+ok(chooseSpawn({ situatie: 'gast-aansluit', thuis: { ...thuis } }).plek !== 'buiten' || interieurType(thuis) === 'geen', 'aansluiten: een gast wordt niet automatisch naast de host gezet');
+ok(playRule({ speeltThuis: true, binnen: false, thuis: { ...thuis }, rol: 'gast' }).actie === playRule({ speeltThuis: true, binnen: false, thuis: { ...thuis }, rol: 'host' }).actie, 'thuis-cutscene: gast en host krijgen dezelfde regel');
 
 // 4. geen hostcontrole in het betreden van panden of de eigen woning (alleen kicken is een hostrecht)
 for (const f of ['interiors.js', 'home.js', 'flatnav.js', 'spawnbinnen.js', 'interiordoor.js']) {
