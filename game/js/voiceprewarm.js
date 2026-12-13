@@ -3,6 +3,8 @@
 // hier om de eerstvolgende opnames: de browser haalt het bestand binnen en bewaart het, het afspelen zelf blijft zoals het was.
 // Puur: audio.js geeft een fabriek voor het element (new Audio) en een opruimer; zo draait de test zonder browser.
 
+import { devWarn } from './devwarn.js';
+
 // de eerstvolgende `n` opnames vanaf regel `from`; srcOf haalt het bestand uit een regel (standaard l.voice als tekst)
 export function upcomingVoiceSrcs(lines, from, n = 2, srcOf = (l) => (l && typeof l.voice === 'string' ? l.voice : null)) {
   if (!Array.isArray(lines)) return [];
@@ -30,7 +32,7 @@ export function createVoicePreloader(makeEl, release, { cap = 4 } = {}) {
         nieuw++;
         while (els.size > cap) {
           const oud = els.keys().next().value;
-          try { release(els.get(oud)); } catch (e) { /* al weg */ }
+          try { release(els.get(oud)); } catch (e) { /* al weg */ devWarn('voiceprewarm', e); }
           els.delete(oud);
         }
       }
@@ -38,6 +40,6 @@ export function createVoicePreloader(makeEl, release, { cap = 4 } = {}) {
     },
     has: (src) => els.has(src),
     size: () => els.size,
-    clear() { for (const e of els.values()) { try { release(e); } catch (x) { /* al weg */ } } els.clear(); },
+    clear() { for (const e of els.values()) { try { release(e); } catch (x) { /* al weg */ devWarn('voiceprewarm', x); } } els.clear(); },
   };
 }

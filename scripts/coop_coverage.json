@@ -2351,6 +2351,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "voiceprewarm",
+   "reden": "Golf 5 H2: laadt de eerstvolgende stemclips vooraf in het eigen geluidsgeheugen van dit apparaat; geen spelstaat, opslag of netwerk, geen hostrecht."
+  },
+  {
    "glob": "sportplekken",
    "reden": "Golf 3 F8: pure kaartdata van echte sport- en vrijetijdsplekken (zelfde bestand bij elke speler, geen spelstaat, opslag of netwerk); elke speler leest dezelfde plekken, geen hostrecht."
   },
