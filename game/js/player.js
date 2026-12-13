@@ -1,4 +1,5 @@
 import { swimDepth } from './swimcam.js';
+import { lookTurn, turnAngle } from './cammotion.js';
 import { closestPointOnSegment, normalizeAngle, pointInPolygon, isInWater, inMapWater, WATER_Y, clamp } from './util.js';
 import { heeftAutoPortier } from './sfx/samples.js';
 import { wallAhead, solidAhead } from './countrywalls.js';
@@ -147,7 +148,7 @@ export class Player {
     // on foot the mouse orbits the camera (world.camYaw, the horizontal
     // direction it looks in); in a vehicle scene3d.js owns the orbit
     if (!this.inVehicle && input.lookActive()) {
-      world.camYaw = normalizeAngle(world.camYaw + input.mouse.dx * MOUSE_TURN_PER_PX * getSettings().mouseSensitivity * (world.scoped ? 0.3 : 1));
+      world.camYaw = turnAngle(world.camYaw, lookTurn(input.mouse.dx, MOUSE_TURN_PER_PX, getSettings().mouseSensitivity, world.scoped ? 0.3 : 1)); // #1553: een glitch-delta draait de camera nooit in één frame ver weg
     }
     tickSinkingVehicles(world);
     if (this.ragdoll) {

@@ -39,9 +39,9 @@ const inside = (x, y, z, B) => x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 && z
  * MIN_PULL van het oog; lukt dat niet (of staat de camera zelf in een meubel), dan gaat hij omhoog tot boven de bovenkant (met marge).
  * Geeft [x, y, z] (een nieuwe waarde, de invoer blijft heel).
  */
-export function clearCamera(eye, cam, boxes, { pad = CAM_BOX_PAD, minPull = MIN_PULL, maxY = Infinity } = {}) {
+export function clearCamera(eye, cam, boxes, { pad = CAM_BOX_PAD, minPull = MIN_PULL, maxY = Infinity, minY = -Infinity } = {}) {
   let [cx, cy, cz] = cam;
-  if (!boxes || !boxes.length) return [cx, cy, cz];
+  if (!boxes || !boxes.length) return [cx, Math.max(minY, Math.min(maxY, cy)), cz];
   const [ex, ey, ez] = eye;
   const padded = boxes.map((b) => grow(b, pad));
   // 1. de straal: het eerste meubel dat tussen het oog en de camera staat
@@ -65,7 +65,45 @@ export function clearCamera(eye, cam, boxes, { pad = CAM_BOX_PAD, minPull = MIN_
     for (const B of padded) if (inside(cx, cy, cz, B)) { cy = B.y1 + 0.05; moved = true; }
     if (!moved) break;
   }
-  return [cx, Math.min(cy, maxY), cz]; // nooit door het plafond: liever dicht bij het meubel dan erboven
+  cy = Math.max(Math.min(cy, maxY), minY); // nooit door het plafond (liever dicht bij het meubel dan erboven) en nooit onder de vloer
+  // 3. (#1517) lukt het niet (een kamer vol meubels, een laag plafond): een veilige plek dicht bij de speler in plaats van in of achter een meubel
+  if (!camFree(eye, [cx, cy, cz], padded)) return safeCameraSpot(eye, cam, boxes, { pad, maxY, minY });
+  return [cx, cy, cz];
+}
+
+// Staat de camera vrij: niet in een meubel en geen meubel op het lijnstuk oog -> camera (een meubel waar het oog zelf in staat telt niet).
+function camFree(eye, c, padded) {
+  for (const B of padded) {
+    if (inside(c[0], c[1], c[2], B)) return false;
+    if (inside(eye[0], eye[1], eye[2], B)) continue;
+    if (segmentBox(eye[0], eye[1], eye[2], c[0], c[1], c[2], B) !== null) return false;
+  }
+  return true;
+}
+
+const SAFE_RADII = [2.4, 1.8, 1.3, 0.9];
+const SAFE_LIFT = [1.5, 1.0, 0.6];
+
+/**
+ * De terugval (#1517): de eerste vrije plek rond het oog, op afnemende afstand en rond de gewenste richting (eerst die richting,
+ * dan steeds verder opzij), omhoog bij een kleine armlengte. Vrij = niet in een meubel en geen meubel tussen oog en camera.
+ * Is er nergens plek, dan blijft de camera vlak boven het hoofd (altijd binnen minY..maxY): een kleine eerstepersoonsterugval.
+ */
+export function safeCameraSpot(eye, cam, boxes, { pad = CAM_BOX_PAD, maxY = Infinity, minY = -Infinity } = {}) {
+  const [ex, ey, ez] = eye;
+  const padded = (boxes || []).map((b) => grow(b, pad));
+  const base = Math.atan2(cam[2] - ez, cam[0] - ex);
+  const turns = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]; // stappen van 30 graden: 0, +-30, ... 180
+  for (const r of SAFE_RADII) {
+    for (const lift of SAFE_LIFT) {
+      for (const k of turns) {
+        const a = base + k * Math.PI / 6;
+        const c = [ex + Math.cos(a) * r, Math.max(minY, Math.min(maxY, ey + lift)), ez + Math.sin(a) * r];
+        if (camFree(eye, c, padded)) return c;
+      }
+    }
+  }
+  return [ex, Math.max(minY, Math.min(maxY, ey + 0.5)), ez]; // vlak boven het oog: de kleine eerstepersoonsterugval
 }
 
 /** De dozen van de meubels van een indeling (`items` met u, v, w, d, h, y0, solid), in wereldassen: toWorld(u, v) -> [x, z]. */
