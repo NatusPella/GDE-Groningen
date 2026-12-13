@@ -2,7 +2,7 @@
 //   node scripts/vrachtbeurs_test.mjs
 import assert from 'node:assert/strict';
 import * as B from '../game/js/vrachtbeurs.js';
-import * as P from '../game/js/vrachtplaatsen.js';
+import * as P from '../game/js/vrachtplaces.js';
 
 let n = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); process.exitCode = 1; } };

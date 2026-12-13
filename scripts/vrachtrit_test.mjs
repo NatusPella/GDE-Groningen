@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as V from '../game/js/vrachtrit.js';
 import * as R from '../game/js/vrachtrijden.js';
-import { placeById, PLACES } from '../game/js/vrachtplaatsen.js';
+import { placeById, PLACES } from '../game/js/vrachtplaces.js';
 
 let n = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); process.exitCode = 1; } };

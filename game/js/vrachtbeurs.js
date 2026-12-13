@@ -2,11 +2,11 @@
 // a road distance, a deadline, a price and, for some, a special kind (cold chain, dangerous goods, oversize, fragile). What is on the board depends
 // on the driver's rank (truckcareer.js): short runs first, then regional, then the long hauls across Groningen, Drenthe and Friesland.
 // Pure rules: no DOM, no THREE, no clock, no storage and no Math.random, so the same seed gives the same board (scripts/vrachtbeurs_test.mjs).
-// All clients and loads are invented (constitution 2); the places are real (vrachtplaatsen.js).
+// All clients and loads are invented (constitution 2); the places are real (vrachtplaces.js).
 //
 // Samen spelen: a board is per player (own rank, own seed); an order has a fixed id (orderId) so one delivery is paid once, also when the message
 // arrives twice (coopbeloning.js). The convoy rules and handing a trailer to another player live in vrachtkonvooi.js.
-import { PLACES, placeById, roadKm } from './vrachtplaatsen.js';
+import { PLACES, placeById, roadKm } from './vrachtplaces.js';
 
 export const CLASSES = Object.freeze(['short', 'regional', 'national']);
 export const CLASS_NAMES = Object.freeze({ short: 'Ritje', regional: 'Regionaal', national: 'Landelijk' });

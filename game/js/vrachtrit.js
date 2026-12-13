@@ -4,7 +4,7 @@
 //
 // Samen spelen: a run belongs to the player who took the order (his rank, his tachograph, his money); the world functions are the same for all.
 import { makeBoard, eligibility, readOrder, classOf, priceFor, deadlineFor, loadSeconds, unloadSeconds, KIND_SPEED, MAX_PAYLOAD_T } from './vrachtbeurs.js';
-import { PLACES, placeById, TRUCK_STOPS } from './vrachtplaatsen.js';
+import { PLACES, placeById, TRUCK_STOPS } from './vrachtplaces.js';
 import * as R from './vrachtrijden.js';
 import { massHandling, totalMass, shockDamage } from './vrachtgedrag.js';
 
