@@ -1230,3 +1230,18 @@ Elke speler kan inbreken, host en gast (#1401, ADR 0068): een woning op slot ope
 - **Voortgang en beloning.** Geen beloning. De keuze kan één keer; een save zonder veld leest als de torenflat (niets verandert voor bestaande saves).
 - **Wegvallen en later aansluiten.** De stand staat in de eigen save: geen dubbele keuze, niets te herstellen.
 - Tests: `scripts/startwoning_test.mjs`.
+
+### Audit 13-12: Samen spelen en veiligheid (golf 3, p26)
+
+Een Samen-spelen-regel per aanpassing (volledige lijst met bestand, oplossing en test: [AUDIT-FIXES-13-12.md](AUDIT-FIXES-13-12.md)):
+- **Kickstemming:** minimaal drie spelers of beiden minstens twee minuten in de sessie; afkoeling en verbod per token en plek en ze overleven een herverbinding; een kiezer telt eens per token (ADR 0069, aanvulling).
+- **Inbraak:** open woningen en buit zijn van de wereld (van wie het spel opende); ze worden gewist bij laden en bij het stoppen of wisselen van de sessie. Een opgepakte buit komt na het opnieuw laden van een tegel niet terug (per zaadnummer onthouden). Een gast mag hoogstens acht inbraakberichten in een rush sturen (token bucket).
+- **Gezocht:** een hostwissel behoudt het gezochtniveau per speler (de nieuwe host ziet zijn eigen niveau, niet dat van de oude host). Open punt: de niveaus van de andere spelers worden nog niet naar hun nieuwe plek verhuisd.
+- **J/N:** een toets beantwoordt één vraag, de oudste open vraag (`jnvraag.js`, vaste voorrang voor de hostwisselvraag); de toets wordt verbruikt.
+- **Vracht:** de konvooibonus geldt per rit (`orderId` plus `runs`); aanbod zonder handnee wordt afgewezen met handnee, dubbele levering wordt geweigerd.
+- **Baanwedstrijden (heliring, regatta, ringrace):** Backspace stopt alleen de eigen deelname; een host die weggaat terwijl anderen meedoen laat de wedstrijd doorlopen (geen hostrecht).
+- **Treinrijder valt weg:** zijn trein wordt opgeruimd (`ruimRijderOp` in `onLost`).
+- **Cutscene delen (`cutdeel`):** een gast kan alleen een vaste vorm sturen (geen vrije tekst met HTML, geen URL's, alleen eigen stemmappen) en hoogstens een nieuw scene per 30 seconden.
+- **Openbare lijst:** het wachtwoord zit in het versleutelde join-verzoek; zonder correct wachtwoord opent de host geen kamer. De toestemmingstekst zegt eerlijk dat de host bij aanklopen je IP-adres ziet.
+- **Onleesbaar aanbod:** een gast negeert een onleesbaar aanbod zoals de host (wacht op het volgende) en geeft niet op.
+- **TCP-route:** plekken worden pas bezet na de sleutelcontrole; hoogstens drie stille verbindingen per adres en zes in totaal, time-out 2,5 s; sleutel en tokens uit crypto.
