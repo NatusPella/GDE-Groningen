@@ -207,6 +207,7 @@ async function bsMain() {
       } else throw new Error('onbekende soort: ' + s.soort);
       await png(s.id);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }
+    { const fe = document.querySelector('.frame-error pre'); if (fe && fe.textContent && !uit.frameError) { uit.frameError = fe.textContent; uit.frameErrorBij = s.id; logc('FOUTKAART bij ' + s.id + ': ' + fe.textContent); } } // de foutkaart van het spel (fouttoast.js): welke fout en bij welke scene
     uit.scenes[s.id] = { ok, fout, ms: Math.round(rt.now() - t0), ...extra };
   }
   uit.eind = new Date().toISOString();

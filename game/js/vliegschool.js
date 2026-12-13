@@ -19,6 +19,7 @@ import { pointInPolygon, WATER_Y } from './util.js';
 import { waterAt } from './waterlevels.js';
 import { canvasTex } from './canvastex.js';
 import * as R from './vliegschoolrules.js';
+import { bestuurInstappenIn, bestuurLos, lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): een gast krijgt zijn eigen lesvliegtuig
 
 // Vliegschool De Windwijzer bij Groningen Airport Eelde (#397), naast Rotor Roelf: twintig korte lessen met het
 // vliegtuig (Kist Kees) en de helikopter (de Wieken Wubbo), met een medaille en een beloning per les, en punten in het
@@ -389,6 +390,11 @@ function steekIn(w, v) {
 function startLes(w, id) {
   const les = R.lesVan(id);
   if (!les || !game) return false;
+  if (w.coopRole === 'client') { // een gast: de gastheer zet het toestel neer en rekent (gastStartLes)
+    if (!w.coopVliegVraag) return false;
+    game.fase = 'wacht'; game.wachtT = 8; game.melding = '';
+    return w.coopVliegVraag({ a: 'start', id, d: cleanDifficulty(getSettings().difficulty) });
+  }
   if (!plekken) { w.addMessage('De lesplekken laden nog, een momentje', 2.5); return false; }
   const env = makeEnv(w);
   const why = R.beschikbaar(les, env);
@@ -482,6 +488,7 @@ function eindig(w, { afgebroken = false } = {}) {
 
 function sluitAlles(w) {
   if (!game) return;
+  if (w.coopRole === 'client' && (game.fase === 'gvlucht' || game.fase === 'wacht') && w.coopVliegVraag) w.coopVliegVraag({ a: 'stop' });
   // midden in een les (een geladen spel, een respawn): eerst het toestel weg en de speler terug op de grond bij de balie
   if (game.fase !== 'menu' && game.les) opruimen(w);
   else opruimen(w, { naarSchool: false });
@@ -547,6 +554,7 @@ function updateMenu(w, dt) {
   else if (pressed('enter') || pressed(' ') || pressed('e')) startMelding(w, lessen[menu.cursor]);
 }
 function startMelding(w, les) {
+  if (w.coopRole === 'client') { startLes(w, les.id); return; }
   const env = makeEnv(w);
   const why = plekken ? R.beschikbaar(les, env) : 'De lesplekken laden nog';
   if (why) { game.melding = why; game.meldingT = 3; return; }
@@ -632,6 +640,213 @@ function tekenVlucht(w, dt) {
   board.set({ row: rij.join(''), flash: g.flash ? g.flash.text : '', bad: !!(g.flash && g.flash.bad), help: hulp });
 }
 
+// --- Samen spelen (#1568): elke speler volgt de lessen --------------------------------------------------------------------------
+// Een gast kiest zijn les in zijn eigen menu (zelfde bord, zijn eigen medailles en records) en vraagt hem aan bij de gastheer. De gastheer
+// heeft de wereld: hij zet een eigen lesvliegtuig of -heli voor die gast neer (maakKist), zet hem erin (bestuurInstappenIn, zijn eigen
+// besturing loopt via coopbestuur.js) en beoordeelt de les met dezelfde regels (vliegschoolrules.js), per speler (gastSessies). De gast
+// krijgt het bord, de baan voor de markeringen en uiteindelijk de uitslag; medaille, record, geld en loopbaan zijn van hemzelf. Wie het
+// spel opende kan tegelijk zijn eigen les doen (game); de sessies delen alleen w.planeStrip.
+const gastSessies = new Map(); // slot -> sessie van de gastheerkant
+const GAST_HUD_S = 0.2;
+export const gastLesActief = (slot) => gastSessies.has(slot);
+export const gastSessie = (slot) => gastSessies.get(slot) || null; // voor de gasttest
+export const gastFase = () => (game ? game.fase : null) || null; // idem: de fase van het eigen menu of de eigen les
+const gastNaar = (w, slot, body) => { if (w.coopVliegNaar) w.coopVliegNaar(slot, body); };
+
+// De baan als gewone data voor het net; een strip (planecontrol.js makeStrip) heeft methoden en wordt aan de ontvangende kant herbouwd.
+export const baanNaarNet = (b) => JSON.parse(JSON.stringify(b));
+export function baanUitNet(o) {
+  if (Array.isArray(o)) return o.map(baanUitNet);
+  if (o && typeof o === 'object') {
+    for (const k of Object.keys(o)) o[k] = baanUitNet(o[k]);
+    if (typeof o.heading === 'number' && typeof o.length === 'number' && typeof o.width === 'number' && typeof o.x === 'number' && typeof o.y === 'number' && !o.contains) return makeStrip(o);
+  }
+  return o;
+}
+function stripVoorBaan(les, baan) {
+  if (les.kist !== 'vliegtuig') return null;
+  if (baan.soort === 'landen' || baan.soort === 'opstijgen') return baan.baan;
+  if (baan.soort === 'nood') return makeStrip({ x: baan.veld.x - Math.cos(baan.veld.heading) * baan.veld.lengte / 2, y: baan.veld.y - Math.sin(baan.veld.heading) * baan.veld.lengte / 2, heading: baan.veld.heading, length: baan.veld.lengte, width: baan.veld.breed });
+  return null;
+}
+
+// Gastheer: een gast vraagt een les aan ({ a: 'start', id, d: stand } of { a: 'stop' }, coopnet.js 'vlieg').
+export function gastVerzoek(w, slot, b) {
+  if (!b || !(slot > 0)) return false;
+  if (b.a === 'stop') { if (gastSessies.has(slot)) gastEindig(w, slot, true); return true; }
+  if (b.a === 'start' && typeof b.id === 'string') return gastStartLes(w, slot, b.id, b.d);
+  return false;
+}
+
+function gastStartLes(w, slot, id, stand) {
+  const les = R.lesVan(id);
+  const nee = (tekst) => { gastNaar(w, slot, { a: 'nee', tekst }); return false; };
+  if (!les || !w.vehicles || gastSessies.has(slot)) return false;
+  if (!plekken) return nee('De lesplekken laden nog, een momentje');
+  const env = makeEnv(w);
+  const why = R.beschikbaar(les, env);
+  if (why) return nee(why);
+  const baan = R.bouwBaan(les, env);
+  if (!baan) return nee('Deze les kan hier niet');
+  const v = maakKist(w, les, baan);
+  const r = bestuurInstappenIn(w, slot, v);
+  if (!r || !r.gedaan || v.coopBestuurder !== slot) {
+    const i = w.vehicles.indexOf(v); if (i >= 0) w.vehicles.splice(i, 1);
+    return nee('Instappen lukt nu niet, probeer het zo nog eens');
+  }
+  const g = { slot, les, baan, st: R.nieuweStaat(les, baan), v, fase: 'intro', t: 0, gehad: [], flash: null, vorigOnGround: false, stand: cleanDifficulty(stand), zend: 0, nLijn: 0 };
+  g.strip = stripVoorBaan(les, baan);
+  if (g.strip) { g.vorigeStrip = w.planeStrip || null; w.planeStrip = g.strip; }
+  gastSessies.set(slot, g);
+  const d0 = R.doel(les, baan, g.st, makeEnv(w));
+  if (d0) prewarmStreamAt(d0.x, d0.y, 8);
+  gastNaar(w, slot, { a: 'start', id: les.id, baan: baanNaarNet(baan) });
+  return true;
+}
+
+function gastEindig(w, slot, afgebroken) {
+  const g = gastSessies.get(slot);
+  if (!g) return;
+  gastSessies.delete(slot);
+  const uit = afgebroken ? null : R.beoordeel(g.les, g.baan, g.st, g.stand);
+  bestuurLos(w, slot); // de stoel komt vrij; het lesvliegtuig is van de school en verdwijnt
+  const i = w.vehicles.indexOf(g.v); if (i >= 0) w.vehicles.splice(i, 1);
+  g.v.driver = null; g.v.passenger = null; g.v.coopBestuurder = null;
+  if (g.strip && w.planeStrip === g.strip) w.planeStrip = g.vorigeStrip || null;
+  const f = lichaamVan(w, slot);
+  if (f && w.map) { const s = baliePlek(w); f.x = s.x; f.y = s.y; f.vx = f.vy = 0; f.z = 0; f.gz = groundAt(w.map)(s.x, s.y); }
+  gastNaar(w, slot, { a: 'eind', id: g.les.id, afgebroken: !!afgebroken, uit: uit ? { punten: uit.punten, medaille: uit.medaille, regels: uit.regels, reden: uit.reden || '' } : null });
+}
+
+// De gastheer stuurt het bord: de rij met cijfers en de laatste flits, met de stand van de ringen voor de kleuren.
+function gastBord(w, g) {
+  const rij = R.bordRij(g.les, g.baan, g.st).map(([k, val]) => `<span>${k} <b>${val}</b></span>`);
+  const d = R.doel(g.les, g.baan, g.st, makeEnv(w));
+  if (d && g.v) {
+    const dist = Math.round(Math.hypot(d.x - g.v.x, d.y - g.v.y));
+    const dh = R.hoekVerschil(Math.atan2(d.y - g.v.y, d.x - g.v.x), g.v.angle);
+    rij.push(`<span>${d.label} <b>${dist} m · ${Math.abs(dh) < 0.2 ? 'recht vooruit' : dh > 0 ? 'rechts' : 'links'}</b></span>`);
+  }
+  return rij.join('');
+}
+
+// Gastheer, elk beeld: elke lopende gastles een stap (zoals updateVlucht, maar het toestel wordt gevlogen door de besturing van de gast).
+function gastTick(w, dt) {
+  for (const [slot, g] of [...gastSessies]) {
+    const v = g.v, f = lichaamVan(w, slot);
+    if (!f || f.inVeh !== v || !w.vehicles.includes(v)) { gastEindig(w, slot, true); continue; } // uitgestapt, weggevallen of het toestel is weg
+    if (g.fase === 'intro') {
+      g.t += dt;
+      const s = g.baan.start;
+      if (v.isPlane) { v.plane.x = s.x; v.plane.y = s.y; v.plane.z = s.z; v.plane.speed = s.speed; v.plane.vz = 0; v.x = s.x; v.y = s.y; v.z = s.z; }
+      else { v.x = s.x; v.y = s.y; v.z = s.z; v.vx = v.vy = v.vz = 0; v.speed = 0; v.onGround = false; v.rotor = 1; }
+      g.flash = { t: 1, text: `Over ${Math.max(0, Math.ceil(INTRO_S - g.t))}...` };
+      if (g.t >= INTRO_S) { g.fase = 'vlieg'; g.t = 0; g.flash = null; if (v.isPlane) v.plane.speed = s.speed; }
+    } else {
+      const assist = { widen: assistGate({ r: 1, lo: 0, hi: 0 }).r, timeK: assistTime(100) / 100 };
+      if (!v.isPlane) { v.health = Math.max(v.health, SCHOOL_HEALTH - 150); g.hp0 = v.health; }
+      if (v.isPlane && g.baan.gas && v.planeCtl) v.planeCtl.thr = Math.min(v.planeCtl.thr, g.baan.gas);
+      const c = monster(w, g);
+      if (v.isPlane && (v.wrecked || v.plane.crashed)) { v.plane.crashed = false; v.wrecked = false; v.health = SCHOOL_HEALTH; v.plane.speed = 0; v.speed = 0; }
+      g.t += dt;
+      for (const e of R.stap(g.les, g.baan, g.st, c, dt, assist)) meld(w, g, e);
+      if (g.st.fase !== 'vlieg') { gastEindig(w, slot, false); continue; }
+    }
+    if (g.flash && (g.flash.t -= dt) <= 0) g.flash = null;
+    g.zend -= dt;
+    if (g.zend <= 0) {
+      g.zend = GAST_HUD_S;
+      gastNaar(w, slot, { a: 'hud', fase: g.fase, row: g.fase === 'vlieg' ? gastBord(w, g) : '', flash: g.flash ? g.flash.text : '', bad: !!(g.flash && g.flash.bad), i: g.st.i | 0, gehad: g.gehad.map((x) => (x === 'goed' ? 1 : x === 'fout' ? 2 : 0)) });
+    }
+  }
+}
+
+// Gast: wat de gastheer meldt. 'start' zet de baan en de markeringen, 'hud' het bord, 'eind' de uitslag (met de beloning in je eigen save).
+export function gastBericht(w, b) {
+  if (!b || typeof b !== 'object') return false;
+  worldRef = w;
+  if (!game) game = { fase: 'menu', les: null, melding: '', meldingT: 0 };
+  const g = game;
+  if (b.a === 'nee') { g.fase = 'menu'; g.melding = String(b.tekst || '').slice(0, 80); g.meldingT = 3; return true; }
+  if (b.a === 'start') {
+    const les = R.lesVan(b.id);
+    if (!les || !b.baan) { g.fase = 'menu'; return false; }
+    if (g.marks) ruimMarkeringenOp(g.marks);
+    g.les = les; g.baan = baanUitNet(b.baan); g.st = { i: 0 }; g.gehad = []; g.row = ''; g.flash = null; g.fase = 'gvlucht'; g.hint = '';
+    g.marks = bouwMarkeringen(w, g.baan);
+    gameUi.showCard(w, { kind: 'tip', kicker: R.INSTRUCTEUR, title: les.titel, body: fitCard(R.LIJNEN[les.id].uitleg), duration: 10, key: 'vliegschool-' + les.id, voice: false });
+    return true;
+  }
+  if (!g.les) return false;
+  if (b.a === 'hud') {
+    g.row = typeof b.row === 'string' ? b.row.slice(0, 600) : '';
+    g.flash = b.flash ? { t: 1, text: String(b.flash).slice(0, 160), bad: !!b.bad } : null;
+    g.st.i = b.i | 0;
+    g.gehad = Array.isArray(b.gehad) ? b.gehad.map((x) => (x === 1 ? 'goed' : x === 2 ? 'fout' : undefined)) : [];
+    kleurRingen(g);
+    return true;
+  }
+  if (b.a === 'eind') {
+    const les = g.les;
+    if (g.marks) ruimMarkeringenOp(g.marks);
+    g.marks = null; g.les = null; g.baan = null; g.st = null; g.row = ''; g.flash = null;
+    g.fase = 'menu'; menu.kist = les.kist; menu.cursor = Math.max(0, R.lessenVan(les.kist).findIndex((l) => l.id === les.id));
+    if (!b.afgebroken && b.uit) gastUitslag(w, les, b.uit); else w.addMessage('Les gestopt', 2.5);
+    openMenu(w);
+    return true;
+  }
+  return false;
+}
+
+// Gast: de beloning van een les in je eigen save, zoals eindig() dat solo doet.
+function gastUitslag(w, les, uit) {
+  const stand = cleanDifficulty(getSettings().difficulty);
+  const eerder = besteMedaille(les.id);
+  const rec = recordChallengeResult(w, difficultyRecordKey(stand, recId(les.id)), { value: uit.punten, medal: uit.medaille });
+  recordStat(w, 'vliegschoolLessen');
+  const b = R.beloning(uit.medaille, eerder);
+  let geld = 0;
+  if (uit.medaille > 0) {
+    geld = loopbaanVerdien(w, 'lucht', b.geld, { xp: b.xp, n: 1, uniek: 'vliegschool-' + les.id, rubriek: 'Overig inkomsten' });
+    unlockAchievement(w, 'vlieg_geslaagd');
+    if (uit.medaille === 3) unlockAchievement(w, 'vlieg_goud');
+    if (R.LES_IDS.every((x) => x === les.id ? true : besteMedaille(x) > 0) && unlockAchievement(w, 'vlieg_brevet')) w.addMessage(R.BREVET_MELDING, 8, { kind: 'tip', key: 'vlieg-brevet' });
+  } else loopbaanTel(w, 'lucht', { n: 0, xp: 2 });
+  const regels = [...(uit.regels || [])];
+  if (uit.medaille) regels.push(['Medaille', medailleBedrag('vliegschool', uit.medaille, { geld, xp: b.xp, eerste: uit.medaille > eerder }).tekst]);
+  if (rec && rec.newBest) regels.push(['Record', 'Nieuw!']);
+  const zin = uit.medaille === 3 ? R.LIJNEN.eind.goud : uit.medaille === 2 ? R.LIJNEN.eind.zilver : uit.medaille === 1 ? R.LIJNEN.eind.brons : R.LIJNEN.eind.geen;
+  gameUi.showBanner({ kind: uit.medaille ? 'pass' : 'fail', title: uit.medaille === 3 ? 'GOUD IN DE LUCHT' : uit.medaille ? les.titel.toUpperCase() + ' GEHAALD' : 'NOG EVEN OEFENEN', reason: uit.medaille ? `${R.INSTRUCTEUR}: ${zin[0]}` : (uit.reden ? `${uit.reden}. ${zin[0]}` : zin[0]), reward: geld, stats: regels });
+}
+
+// Gast: het bord tijdens de les (de gastheer rekent, de gast vliegt) en de stoptoets.
+function updateGastVlucht(w, dt) {
+  const g = game;
+  if (g.fase === 'wacht') { // de gastheer antwoordt met 'start' of 'nee'; zonder antwoord terug naar het menu
+    g.wachtT -= dt;
+    if (g.wachtT <= 0 || stopPressed(w.input)) { g.fase = 'menu'; g.melding = g.wachtT <= 0 ? 'De gastheer antwoordt niet' : ''; g.meldingT = 3; }
+    return;
+  }
+  if (stopPressed(w.input) && w.coopVliegVraag) w.coopVliegVraag({ a: 'stop' });
+}
+function tekenGastVlucht(w, dt) {
+  const g = game;
+  if (!g || !board) return;
+  if (g.fase === 'wacht') { board.set({ row: '<span>Je les wordt klaargezet...</span>', flash: '', help: '' }); return; }
+  if (g.flash && (g.flash.t -= dt) <= 0) g.flash = null;
+  const les = g.les;
+  const hulp = les.kist === 'vliegtuig'
+    ? `${key('W')}${key('S')} gas · ${key('A')}${key('D')} rollen · ${key('SPATIE')}${key('CTRL')} neus op/neer · ${key('BACKSPACE')} stoppen`
+    : `${key('W')}${key('S')} gas · ${key('A')}${key('D')} draaien · ${key('SPATIE')}${key('CTRL')} omhoog/omlaag · ${key('BACKSPACE')} stoppen`;
+  board.set({ row: g.row || '', flash: g.flash ? g.flash.text : '', bad: !!(g.flash && g.flash.bad), help: hulp });
+}
+
+// De haken voor coopnet.js (de gastheer luistert naar verzoeken, de gast naar berichten); elk beeld gezet, want de wereld kan wisselen.
+function zetGastHaken(w) {
+  w.coopVliegVerzoek = (slot, b) => gastVerzoek(w, slot, b);
+  w.coopVliegBericht = (b) => gastBericht(w, b);
+}
+
 // --- de activiteit ----------------------------------------------------------------------------------------------------------------
 function start(w) {
   if (game) return false;
@@ -640,7 +855,7 @@ function start(w) {
   game = { fase: 'menu', les: null, melding: '', meldingT: 0 };
   menu = { kist: null, cursor: 0 };
   const p = hoofdspeler(w);
-  if (p.inVehicle) p.exitVehicle(w.map, w);
+  if (p.inVehicle && p.exitVehicle) p.exitVehicle(w.map, w);
   openMenu(w);
   w.input.reset();
   return true;
@@ -676,14 +891,17 @@ export const VLIEGSCHOOL = standActivity({
   quit: (w) => { if (game) sluitAlles(w); },
   update: (dt, w) => {
     if (!game) return;
-    if (game.fase === 'menu') updateMenu(w, dt); else updateVlucht(w, dt);
+    if (game.fase === 'menu') updateMenu(w, dt); else if (game.fase === 'wacht' || game.fase === 'gvlucht') updateGastVlucht(w, dt); else updateVlucht(w, dt);
   },
+  gastBestuurt: () => !!game && (game.fase === 'gvlucht' || game.fase === 'wacht'), // een gast in zijn les: zijn invoer is voor het toestel
   tick(dt, w) {
     worldRef = w;
+    zetGastHaken(w);
     if (!plekken) laadPlekken();
     updateBalie(w);
+    if (gastSessies.size && w.coopRole !== 'client') gastTick(w, dt);
     if (!game) return;
-    if (game.fase === 'menu') tekenMenu(); else tekenVlucht(w, dt);
+    if (game.fase === 'menu') tekenMenu(); else if (game.fase === 'wacht' || game.fase === 'gvlucht') tekenGastVlucht(w, dt); else tekenVlucht(w, dt);
   },
   camera: () => {},
   debug: (w) => {

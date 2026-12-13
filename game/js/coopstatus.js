@@ -124,7 +124,7 @@ const ACTIVITEIT = {
   zwembad: WERKT, hoogvlieger: WERKT,
   // G11: de lessen vliegen een eigen toestel (Vehicle) in de wereld van wie het spel opende; een gast heeft geen eigen vlieg-physics (hij draait
   // updateGameplay niet). Blijft passagier (TOELICHTING); het doel 'een eigen toestel per speler' staat in COOP-GAST.
-  vliegschool: NEE,
+  vliegschool: WERKT, // #1568: elke speler volgt de lessen: een gast kiest in zijn eigen menu, de gastheer zet een eigen lesvliegtuig voor hem neer en rekent per speler (vliegschool.js gastSessies); medaille, record en geld zijn van de gast
 };
 
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
@@ -165,7 +165,6 @@ export const REGISTER = {
 // zijn voor wie het spel opende, maar in het lesvliegtuig of de leshelikopter mag een gast als passagier mee.
 // De sleutel is `soort/id`; zonder toelichting blijft het bij de gewone tekst.
 export const TOELICHTING = {
-  'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
   'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
   'voertuig/politie': 'Meerijden in de politieauto van de ander mag; zelf besturen niet.',

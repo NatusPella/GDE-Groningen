@@ -42,6 +42,7 @@ export function standActivity(c) {
       c.start(w, {});
       return true;
     },
+    gastBestuurt: c.gastBestuurt, // een gast in zijn eigen toestel (vliegschool, #1568)
     active: () => c.isActive(),
     quit: (w) => c.quit(w),
     update(dt, w) {

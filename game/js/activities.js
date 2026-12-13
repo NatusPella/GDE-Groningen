@@ -522,10 +522,11 @@ export function tickActivitiesGast(dt, w) {
 export function updateActivitiesGast(dt, w) {
   const a = current();
   if (!a || !GAST_ACTIVITEITEN.has(a.id)) return null;
-  if (w.input) w.input.stil = 2;
+  const bestuurt = !!(a.gastBestuurt && a.gastBestuurt()); // een les in een eigen toestel (vliegschool, #1568): de invoer is voor het toestel
+  if (w.input && !bestuurt) w.input.stil = 2;
   if (LICHAAM_LOKAAL.has(a.id)) w.coopLichaamLokaal = (w.time || 0) + 0.5; // G11: zwembad en reuzenrad zetten je lichaam op je eigen scherm (coopclient.js)
   w.activityGame = a.id;
-  w.minigameUntil = w.time + 0.25;
+  if (!bestuurt) w.minigameUntil = w.time + 0.25;
   a.update(dt, w);
   return a.id;
 }
