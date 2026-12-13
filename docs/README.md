@@ -39,7 +39,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | Document | Waar het over gaat |
 |---|---|
 | [FLATS-ONTWERP.md](<FLATS-ONTWERP.md>) | Ontwerp. Woontorens (#1556): trappenhuis, lift, bezoeken en de eigen woning, met de voetafdruk van House of Groningen. |
-| [ACTIONS.md](<ACTIONS.md>) | Naslag. GitHub Actions: welke workflows er zijn (tests in delen, wereldbouw, rooktest op Windows), wanneer ze draaien, hoe je ze start en wat ze kosten (#1505) |
+| [ACTIONS.md](<ACTIONS.md>) | Naslag. GitHub Actions: welke workflows er zijn (release op een tag, tests in delen, wereldbouw, zware audits, rooktest op Windows), wanneer ze draaien, hoe je een release proeft en wat ze kosten (#1505) |
 | [1.0-TRACK.md](<1.0-TRACK.md>) | Deze pagina bundelt wat er voor de publicatie en 1.0 lokaal is gedaan en wat alleen de eigenaar |
 | [3d-model-prompts.md](<3d-model-prompts.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/ui-taal.md`](../.specs-fire/standards/… |
 | [AAA-JUICE-23-11.md](<AAA-JUICE-23-11.md>) | Game feel 23-11: wat er al was en wat er bij kwam (landingen met stof, camerazakking en haptiek, voertuigdreun, snelheidsstrepen). |
