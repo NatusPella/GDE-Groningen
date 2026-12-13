@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Actions (#1505, deel): een workflow Mergecontrole (handmatig te starten) merget een branch zonder commit op een basis en draait de vaste poorten met één regel per falende poort in de samenvatting. Geen gevolgen voor spelers; nog niet in Actions gedraaid.
 - Prestaties (#1613, deel): een lokale stappenklok telt per missie hoeveel speelseconden (zonder pauze) en pogingen erin zitten (world.stappenklok), zodat pacingbesluiten op een meting rusten. Alleen in het geheugen, niets bewaard of verstuurd; per speler. De stille fps-, heap- en laadmeting zelf vraagt een exclusieve machine en staat nog open.
 - Besturing (#1616, deel 2): nieuwe instelling Rechterstick andersom dan de muis (Instellingen › Besturing): de stick kan los van de muis omgekeerd worden; Omhoog en omlaag omkeren blijft voor allebei gelden. Lokaal per speler.
 - Besturing (#1616, deel): een tik op de aanvalsknop vlak voor het wapen weer klaar is, of korter dan één beeld, gaat niet meer verloren (buffer van 160 ms, muis en controller); de muis is rauw bij de pointerlock (zonder versnelling van het besturingssysteem, met terugval); de sticks halen volle uitslag net voor de rand (buitenste dode zone van 4%). Samen spelen: alles lokaal per speler. Nog niet gevoeld met een echte controller.
