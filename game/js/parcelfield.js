@@ -4,7 +4,7 @@
 // rekenen hetzelfde uit en zien hetzelfde zonder één bericht (Samen spelen). Gekochte percelen krijgen geen decor (dat bepaalt parcelambience3d.js).
 // De tekenlaag (instancing, afstandsgrenzen, plafonds) staat in parcelfield3d.js. Geen echte merken: alles is een algemene boerderijvorm.
 import { hash32, rngOf, toWorld } from './parcelambience.js';
-import { landStreek, profileOf } from './landstreek.js';
+import { landStreek, profileOf } from './landregion.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -54,7 +54,7 @@ export function fenceOf(a, q) {
 }
 
 // ---- het veld van een perceel ----
-// d: het ontwerp (parcelambience.designParcel, evt. gefilterd); streek: de landstreek-id (landstreek.landStreek van het midden van het perceel).
+// d: het ontwerp (parcelambience.designParcel, evt. gefilterd); streek: de landregion-id (landregion.landStreek van het midden van het perceel).
 // blocked(x, y, margin): optioneel, zoals bij filterDesign: wat op een weg, water, spoor of huis valt komt er niet. Geeft null zonder kavels, anders:
 // { id, streek, ditches, fences, troughs, shelters, poles, wires, silos, barns, ricks, pumps, goats, lying, birds, excl }
 //  ditches: [{ x, y, len, ang }]            sloot in de strook tussen twee kavels (ang = d.a)

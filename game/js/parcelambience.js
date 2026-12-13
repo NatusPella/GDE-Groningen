@@ -9,7 +9,7 @@
 import { GEWASSEN } from './boerderij.js';
 import { stadiumVan } from './farmstatus.js';
 import { streekAt } from './regioleven.js';
-import { landStreek, cropSetOf } from './landstreek.js';
+import { landStreek, cropSetOf } from './landregion.js';
 
 export const MIN_HA = 2;               // vanaf deze grootte krijgt een perceel een ontwerp
 export const INSET_M = 8;              // de omtrek (bezit-vormen.json) is op ca. 8 m nauwkeurig: kavels blijven zo ver van de rand
@@ -19,7 +19,7 @@ export const MIN_PLOT_M = 14;          // kleinere kavels vervallen
 export const MAX_PLOT_LEN = 220;       // langere stukken worden gedeeld
 export const MAX_HERD = 14;            // dieren per weide
 export const WORK_FROM = 7.5, WORK_TO = 18.5;   // de boer werkt overdag (wereldklok in uren)
-export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkergewassen van de boerderij die hier groeien (rotatie) waar de streek er geen eigen heeft (landstreek.js)
+export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkergewassen van de boerderij die hier groeien (rotatie) waar de streek er geen eigen heeft (landregion.js)
 // Het uiterlijk van alle gewassen op het decor: die van de boerderij plus koolzaad en mais (alleen als beeld, niet in de markt; zomers: peulen en kolven, geen bloei).
 export const LOOK = { ...GEWASSEN, koolzaad: { naam: 'Koolzaad', jong: 0x6aa043, rijp: 0xb4a548, vorm: 'raap', soort: 'akker' }, mais: { naam: 'Mais', jong: 0x5fb04a, rijp: 0xa8b04a, vorm: 'mais', soort: 'akker' } };
 export const CYCLE_DAYS = [7, 8, 9, 10];
@@ -208,7 +208,7 @@ function designWith(p, poly, INSET, MIN_PLOT) {
   raw.sort((m, n) => (n.u1 - n.u0) * (n.v1 - n.v0) - (m.u1 - m.u0) * (m.v1 - m.v0) || m.k - n.k || m.u0 - n.u0);
   const kept = raw.slice(0, MAX_PLOTS).sort((m, n) => m.k - n.k || m.u0 - n.u0);
   if (!kept.length) return null;
-  const crops = cropSetOf(landStreek(p.x, p.y));   // de gewassen van de streek (landstreek.js)
+  const crops = cropSetOf(landStreek(p.x, p.y));   // de gewassen van de streek (landregion.js)
   const plots = kept.map((r, i) => {
     const Rp = rngOf(hash32(`amb|${p.id}|${i}`));
     const roll = Rp();

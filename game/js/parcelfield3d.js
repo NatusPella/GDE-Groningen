@@ -14,7 +14,7 @@ export const CAP = { ditch: 260, post: 900, rail: 1800, pole: 140, wire: 320, sh
 export const SCARE_R = 20, SCARE_S = 14, BACK_S = 50;     // m: vogels vliegen op als je dichterbij komt; s: hoe lang ze weg zijn
 
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1), c3 = new THREE.Color(), e4 = new THREE.Euler();
-const UP = new THREE.Vector3(0, 1, 0);
+const UP = new THREE.Vector3(0, 1, 0), XAXIS = new THREE.Vector3(1, 0, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
 const hash01 = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -291,7 +291,7 @@ export function createFieldLayer(env, parent) {
     M.goatS.count = ns; M.goatL.count = nl; flush(M.goatS, M.goatL);
     // het rad van de windpomp
     let np = 0;
-    for (const w of S.vis.pumps) { const a = tH * 60 * 1.4; const qy = new THREE.Quaternion().setFromAxisAngle(UP, -w.ang), qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a); q4.copy(qy).multiply(qx); m4.compose(p3.set(w.x + Math.cos(w.ang) * 0.5, w.y, w.z + Math.sin(w.ang) * 0.5), q4, s3.set(w.sh, w.sh, w.sh)); M.rotor.setMatrixAt(np++, m4); }
+    for (const w of S.vis.pumps) { const a = tH * 60 * 1.4; q4.setFromAxisAngle(UP, -w.ang).multiply(qa.setFromAxisAngle(XAXIS, a)); m4.compose(p3.set(w.x + Math.cos(w.ang) * 0.5, w.y, w.z + Math.sin(w.ang) * 0.5), q4, s3.set(w.sh, w.sh, w.sh)); M.rotor.setMatrixAt(np++, m4); }
     M.rotor.count = np; flush(M.rotor);
     // vogels: gewone staande vogels, opgevlogen vogels en V-ganzen delen de vliegmeshes
     const cnt = { goose: 0, lapwing: 0, heron: 0, fly: 0, flyW: 0, flyS: 0, flySW: 0 };
@@ -301,9 +301,7 @@ export function createFieldLayer(env, parent) {
       const fl = flapOf(S.t, ph), ws = small ? 0.9 : 0.75, base = ground(x, y);
       put(body, cnt[k], x, base + z + 0.4 * size * ws, y, ang, size * ws, size * ws, size * ws, col, -0.15); cnt[k]++;
       for (const side of [1, -1]) {
-        q4.setFromEuler(e4.set(0, -ang, 0, 'YXZ'));
-        const qw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), fl * side);
-        q4.multiply(qw);
+        q4.setFromAxisAngle(UP, -ang).multiply(qb.setFromAxisAngle(XAXIS, fl * side));
         m4.compose(p3.set(x, base + z + 0.55 * size * ws, y), q4, s3.set(size * ws, 1, side * size * ws));
         wings.setMatrixAt(cnt[kw], m4); wings.setColorAt(cnt[kw], c3.setHex(col === 0xffffff ? (small ? 0x2a3a34 : 0x7a7468) : col)); cnt[kw]++;
       }

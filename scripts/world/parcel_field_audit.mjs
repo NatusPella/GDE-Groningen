@@ -1,5 +1,5 @@
 // Veld- en dierendecor op het platteland (#1438, golf 2): meet over de echte wereld
-//  1. de verdeling per streek (landstreek.js): percelen > 2 ha met ontwerp, gewassen per streek, en hoeveel sloten, hekken, palen, schuilhutten, silo's,
+//  1. de verdeling per streek (landregion.js): percelen > 2 ha met ontwerp, gewassen per streek, en hoeveel sloten, hekken, palen, schuilhutten, silo's,
 //     kapschuren, hooibergen, windpompen, geiten, liggende dieren en vogels de percelen krijgen (dichtheid per 100 ha);
 //  2. het dichtheidsbudget: in een uitkijkpunt van de speler (steekproef) hoeveel instanties elke mesh nodig heeft ten opzichte van het plafond van
 //     parcelfield3d.js (CAP) en hoe vaak een plafond geraakt wordt;
@@ -19,13 +19,13 @@ const CE = await import('../../game/js/countryedge.js');
 const CF = await import('../../game/js/countryfield.js');
 const A = await import('../../game/js/parcelambience.js');
 const FD = await import('../../game/js/parcelfield.js');
-const LS = await import('../../game/js/landstreek.js');
+const LS = await import('../../game/js/landregion.js');
 const L3 = await import('../../game/js/parcelfield3d.js');
 
 const ZERO = ['onRoad', 'inWater', 'onRail', 'inBuilding'];
 const KEYS = ['ditches', 'fenceParcels', 'fencePosts', 'troughs', 'shelters', 'poles', 'silos', 'barns', 'ricks', 'pumps', 'goats', 'lying', 'birds'];
 
-// Verdeling over de hele wereld: per landstreek de percelen, de gewassen van de akkers (kavels per gewas) en de aantallen veldobjecten.
+// Verdeling over de hele wereld: per landregion de percelen, de gewassen van de akkers (kavels per gewas) en de aantallen veldobjecten.
 export function distribution(ix) {
   const res = { streek: {}, total: 0, designed: 0, msMax: 0 };
   for (const p of ix.all()) {
