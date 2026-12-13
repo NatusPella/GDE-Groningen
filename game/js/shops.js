@@ -535,6 +535,14 @@ export function getOwnedVehiclesForRender() {
 }
 
 // The bought collection (ownedvehicles.js builds the garage/phone views on it).
+// Samen spelen: een voertuig dat een gast verdient of bouwt gaat in zijn eigen collectie (bezorgen kan daarna zoals bij elk eigen voertuig)
+export function addOwnedStock(key, color) {
+  const spec = VEHICLE_STOCK[key];
+  if (!spec || state.vehicles.some((o) => o.key === key)) return false;
+  state.vehicles.push({ key, spec, color: color || spec.color, upgrades: [], v: null, lost: false });
+  return true;
+}
+
 export function getOwnedEntries() {
   return state.vehicles;
 }

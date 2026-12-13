@@ -508,7 +508,7 @@ Valt de gastheer weg, dan neemt de **langst verbonden speler** over (`rangschik`
 
 ## De kaartpopups: Zet waypoint en Reis erheen (21-11)
 
-Wie het spel opende (de wereld) kan Reis erheen gebruiken: trein, bus, taxi of boot, met prijs, duur en aanbevolen. Een gast ziet dezelfde vier rijen uitgeschakeld met de reden "Alleen in je eigen spel", geen Reis nu en de uitleg dat een rit alleen je eigen figuur verplaatst (#388). Zelf gaan is geen reisoptie meer: dat is Zet waypoint, en dat doet iedereen lokaal in zijn eigen spel (de kaart en het waypoint zijn per speler). Geen nieuw bericht en geen snapshotveld. Een hulp-knop (?) en de toetsen in de knoppen zijn per speler lokaal. Test: kaartpopups_test (gast), kaartreispopup_test. Zie docs/KAART-POPUPS-21-11.md.
+Elke speler kan Reis erheen gebruiken: trein, bus, taxi of boot, met prijs, duur en aanbevolen. Voor een gast verplaatst een rit alleen zijn eigen figuur en vraagt de gastheer het lichaam op de landingsplek te zetten (G4, multiplayerreis.js); dat is geen hostrecht (besluit eigenaar 13-12). Zelf gaan is geen reisoptie meer: dat is Zet waypoint, en dat doet iedereen lokaal in zijn eigen spel (de kaart en het waypoint zijn per speler). Geen nieuw bericht en geen snapshotveld. Een hulp-knop (?) en de toetsen in de knoppen zijn per speler lokaal. Test: kaartpopups_test (gast), kaartreispopup_test. Zie docs/KAART-POPUPS-21-11.md.
 
 ## Uitleg met iconen: de regelwidget (#987)
 
