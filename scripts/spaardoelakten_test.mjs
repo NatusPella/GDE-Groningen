@@ -27,3 +27,16 @@ t('kiesSpaardoel kiest het goedkoopste doel dat je nog niet kunt betalen', () =>
   assert.equal(kiesSpaardoel({ geld: 9000, open: false, extra }), null);
 });
 console.log(`spaardoelakten_test: ${n} controles ok`);
+
+// --- #1623: Thuis als spaardoel
+{
+  const { thuisDoelen } = await import('../game/js/spaardoelakten.js');
+  const { kiesSpaardoel } = await import('../game/js/spaardoel.js');
+  const m = [{ id: 'kast', label: 'Boekenkast', price: 49, perk: 'tips' }, { id: 'bank', label: 'Bank', price: 299 }, { id: 'raar', label: 'x', price: 0 }];
+  const d = thuisDoelen({ meubels: m, eigen: ['kast'] });
+  if (d.length !== 1 || d[0].id !== 'meubel:bank' || d[0].prijs !== 299) { console.log('FAIL thuisDoelen: alleen wat je niet hebt en een prijs heeft', JSON.stringify(d)); process.exitCode = 1; }
+  const k = kiesSpaardoel({ geld: 100, open: false, extra: thuisDoelen({ meubels: m }) });
+  if (!k || k.id !== 'meubel:bank') { console.log('FAIL het spaardoel is het goedkoopste meubel dat je nog niet kunt betalen', JSON.stringify(k)); process.exitCode = 1; }
+  const src = (await import('node:fs')).readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8');
+  if (!/thuisDoelen\(/.test(src)) { console.log('FAIL todo.js gebruikt thuisDoelen'); process.exitCode = 1; }
+}

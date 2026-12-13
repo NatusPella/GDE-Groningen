@@ -102,6 +102,8 @@ export function furnitureOwned() {
   return FURNITURE.filter((f) => state.owned.has(f.id)).map((f) => ({ ...f, ready: has(f.id), pending: state.pending.has(f.id) }));
 }
 export const FURNITURE_TOTAL = TOTAL;
+// #1623: de catalogus (id, naam, prijs) voor het spaardoel Thuis, zonder de plekken en het gedrag.
+export const furnitureCatalog = () => FURNITURE.map((f) => ({ id: f.id, label: f.label, price: f.price, perk: f.perk }));
 
 export function getFurnitureSave() {
   return { owned: [...state.owned], pending: [...state.pending], built: [...state.built], day: state.day, read: state.read, stek: state.stek, tips: [...state.tips], moment: state.moment, plekken: { ...state.plek } };
