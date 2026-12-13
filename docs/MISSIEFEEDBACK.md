@@ -41,7 +41,7 @@ simHudTik(0, missieFeedbackModel({
 ## Voorbeelden
 
 - **Padel** (#1546): een stap met meer potjes (`goal { type: 'padel', rounds }`) wordt niet geblokkeerd door de cooldown van de baan; de navigatie wijst naar een baan die kan; na potje 1 komt de melding "Potje 1 van 2 gespeeld. Nog 1 te gaan: ga direct door."; de prompt zegt "1 van 2 potjes · potje 2 kan nu"; tijdens het potje staat "Potje 2 van 2" in de strook. Buiten een stap blijft de cooldown (4 minuten) gelden, nu met uitleg en tijd: "Baan bezet: nog 3:59", en de navigatie kiest een vrije baan, anders die met de kortste wachttijd.
-- **Soepkoerier** (#1544, `soepstatus.js`): een soepmeter (groen, oranje, rood met woord), `1/3 bezorgd`, een zin per staat, "Gemorst!" bij een knoeier, en een eindoordeel dat zegt hoeveel er wegging en waarom.
+- **Soepkoerier** (#1544, `soepstatus.js`): een soepmeter (groen, oranje, rood met woord) die tijd en morsen samen telt (de slechtste van de twee, soepMaat; de naam van de meter zegt wat nu weegt), `1/3 bezorgd`, een zin per staat, "Gemorst!" bij een knoeier, en een eindoordeel dat zegt hoeveel er wegging en waarom.
 
 ## Samen spelen
 

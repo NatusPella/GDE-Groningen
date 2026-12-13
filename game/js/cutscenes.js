@@ -254,6 +254,12 @@ const ACT_VERHUISDAG = {
     { t: 'L2+0.3', actor: 'tessa', anim: 'wijzen', dur: 2.0 },
     { t: 'L3+1.2', actor: 'tammo', anim: 'zuchten', dur: 2.0 },
     { t: 'L4+0.9', actor: 'tammo', anim: 'opgelucht', dur: 2.0 },
+    // gezichten (#1311): Tessa boos als het plan misgaat, Tammo bedrukt bij het zuchten en blij bij de opluchting; verder het vriendelijke basisgezicht
+    { t: 'L1+0.2', actor: 'tessa', mood: 'boos' },
+    { t: 'L2+4', actor: 'tessa', mood: 'neutraal' },
+    { t: 'L3+0.9', actor: 'tammo', mood: 'verdrietig' },
+    { t: 'L4+0.9', actor: 'tammo', mood: 'blij' },
+    { t: 'L5', actor: 'tessa', mood: 'blij' },
     // "Rijden, niet praten": in, and the Escapade limps off on its flat tyre
     // niemand verdwijnt terwijl hij praat: Tessa zegt "Rijden, niet praten" (L5, 3,9 s) en stapt pas in na haar regel
     { t: 'L5+3.3', prop: 'escapade', bob: 0.05 },

@@ -8,6 +8,7 @@ export const MAX_NIVEAU = 6;
 export const GEHEUGEN = 12;          // zoveel recent gebruikte zinnen per set slaan we over (set van 32: er blijven er 20 over)
 export const MIN_TUSSENRUIMTE_S = 75; // zoveel spelseconden tussen twee barks, over alle vakken
 export const KANS = 0.4;             // niet na elke klus
+export const GESPROKEN_PER_SET = 6;   // de eerste zes zinnen van elke set zijn ingesproken (pakketgewicht, besluit coordinator 13-12); de rest is ondertitel
 
 export const barkVakken = () => Object.keys(BARKS);
 export const barkSet = (vak, niveau) => {
@@ -48,3 +49,6 @@ export function barkNaKlus(state, vak, niveau, nu, opties = {}) {
   if (tekst) state.laatsteTijd = nu;
   return tekst;
 }
+
+// Is deze zin ingesproken? (de eerste GESPROKEN_PER_SET van zijn set)
+export const isGesproken = (vak, niveau, tekst) => barkSet(vak, niveau).indexOf(tekst) >= 0 && barkSet(vak, niveau).indexOf(tekst) < GESPROKEN_PER_SET;
