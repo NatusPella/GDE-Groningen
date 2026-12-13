@@ -346,6 +346,74 @@
         }
       ]
     },
-    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" }
+    {
+      "id": "benchmark-keuze",
+      "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen",
+      "soort": "benchmark",
+      "plek": "thuis"
+    },
+    {
+      "id": "p06-boot-sloep-5m",
+      "titel": "Boot sloep (5,5 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-sloep-20m",
+      "titel": "Boot sloep (5,5 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-sloep-60m",
+      "titel": "Boot sloep (5,5 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 60
+    },
+    {
+      "id": "p06-boot-spits-5m",
+      "titel": "Boot spits (38,5 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-spits-20m",
+      "titel": "Boot spits (38,5 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-spits-60m",
+      "titel": "Boot spits (38,5 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 60
+    },
+    {
+      "id": "p06-boot-zeevracht-5m",
+      "titel": "Boot kustvaarder (86 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-zeevracht-20m",
+      "titel": "Boot kustvaarder (86 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-zeevracht-60m",
+      "titel": "Boot kustvaarder (86 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 60
+    }
   ]
 }
