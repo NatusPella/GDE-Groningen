@@ -96,7 +96,7 @@ jobs:
         if: steps.aan.outputs.aan == 'ja'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+          sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
 
       - name: De wereld
         if: steps.aan.outputs.aan == 'ja'

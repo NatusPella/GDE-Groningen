@@ -61,7 +61,7 @@ jobs:
       - name: Xvfb en bibliotheken voor Electron
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+          sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
 
       - name: Scenes controleren
         run: node scripts/beeld_test.mjs
