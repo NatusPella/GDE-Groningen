@@ -7,13 +7,14 @@
 #   popin     scripts/qa/popin.mjs  pop-in-telling (#1016)
 #   verkeer   scripts/verkeer_alloc_test.mjs  allocatie van de verkeers-AI op de echte wereld (#1048)
 #   bench     scripts/perf/ultrabench.mjs  benchmark van de trailerroute (#1015)
-# Start bij een push op ci/** die dit bestand wijzigt (dan alleen `verkeer` en `shaders`, de korte onderdelen) of met workflow_dispatch.
+# Start bij een push op ci/** die dit bestand of scripts/perf/metingen_alles.txt wijzigt, of met workflow_dispatch. Bij een push staan de onderdelen op
+# de eerste regel van metingen_alles.txt (komma-gescheiden of 'alles', bijv. 'soak' of 'haperen,popin'); is er geen bestand: verkeer en shaders.
 name: perf-metingen
 
 on:
   push:
     branches: ['ci/**']
-    paths: ['.github/workflows/perf-metingen.yml']
+    paths: ['.github/workflows/perf-metingen.yml', 'scripts/perf/metingen_alles.txt']
   workflow_dispatch:
     inputs:
       onderdelen:
@@ -52,12 +53,14 @@ jobs:
       WERELD_RUN: ${{ inputs.wereld_run }}
       ONDERDEEL: ${{ matrix.onderdeel }}
     steps:
+      - uses: actions/checkout@v4
       - name: Staat dit onderdeel aan?
         id: aan
         run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -f scripts/perf/metingen_alles.txt ]; then ONDERDELEN=$(head -n1 scripts/perf/metingen_alles.txt | tr -d ' \r'); [ -n "$ONDERDELEN" ] || ONDERDELEN='verkeer,shaders'; fi
+          echo "ONDERDELEN=$ONDERDELEN" >> "$GITHUB_ENV"
+          echo "onderdelen: $ONDERDELEN"
           case ",$ONDERDELEN," in *",alles,"*|*",$ONDERDEEL,"*) echo "aan=ja" >> "$GITHUB_OUTPUT" ;; *) echo "aan=nee" >> "$GITHUB_OUTPUT"; echo "onderdeel $ONDERDEEL staat uit" ;; esac
-      - uses: actions/checkout@v4
-        if: steps.aan.outputs.aan == 'ja'
       - uses: actions/setup-node@v4
         if: steps.aan.outputs.aan == 'ja'
         with:
