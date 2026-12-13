@@ -2,7 +2,7 @@
 //   node scripts/sidejobfeel_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { TEMPO_TREDEN, TEMPO_MIN_BUDGET, tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst } from '../game/js/sidejobfeel.js';
+import { TEMPO_TREDEN, TEMPO_MIN_BUDGET, tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst, rapportcijfer, rapportRegel } from '../game/js/sidejobfeel.js';
 
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); console.log('ok  ', naam); } catch (e) { fails++; process.exitCode = 1; console.log('FAIL', naam, '\n    ' + (e.message || e)); } };
@@ -91,6 +91,28 @@ t('het regelbestand is puur: geen THREE, geen wereld, geen Math.random', () => {
   const bron = lees('sidejobfeel.js');
   assert.ok(!/^import /m.test(bron));
   assert.ok(!/Math\.random|world\.|window\./.test(bron));
+});
+
+t('#1622 rapportcijfer: geen ronde geen cijfer, soepel en aanrijdingen tellen, staken blijft onder de 6', () => {
+  assert.equal(rapportcijfer({ rondes: 0 }), null);
+  assert.equal(rapportcijfer({ rondes: 2, soepel: 0 }), 6);
+  assert.equal(rapportcijfer({ rondes: 6, soepel: 6 }), 10);
+  assert.ok(rapportcijfer({ rondes: 4, soepel: 4 }) > rapportcijfer({ rondes: 4, soepel: 0 }));
+  assert.equal(rapportcijfer({ rondes: 4, soepel: 0, aanrijdingen: 1 }), rapportcijfer({ rondes: 4, soepel: 0 }) - 1);
+  assert.ok(rapportcijfer({ rondes: 6, soepel: 6, kind: 'wanted' }) <= 5.5);
+  assert.equal(rapportcijfer({ rondes: 60, soepel: 99, aanrijdingen: -3 }), 10);
+  assert.equal(rapportcijfer({ rondes: NaN }), null);
+});
+t('#1622 rapportregel: Nederlands met komma, Soepel-teller alleen als er soepele rondes waren', () => {
+  assert.equal(rapportRegel({ rondes: 0 }), '');
+  assert.equal(rapportRegel({ rondes: 2 }), 'Rapportcijfer van je dienst: 6,0.');
+  assert.equal(rapportRegel({ rondes: 3, soepel: 1 }), 'Rapportcijfer van je dienst: 7,2, 1 ronde soepel.');
+  assert.equal(rapportRegel({ rondes: 4, soepel: 4 }), 'Rapportcijfer van je dienst: 9,0, 4 rondes soepel.');
+});
+t('#1622 sidejobs.js telt soepele rondes en toont het cijfer bij het einde van de dienst', () => {
+  const b = lees('sidejobs.js');
+  assert.ok(b.includes('if (tempo) c.soepel = (c.soepel || 0) + 1'));
+  assert.ok(b.includes('rapportRegel({ rondes: c.round, soepel: c.soepel, aanrijdingen: c.accidents, kind })'));
 });
 
 console.log(fails ? `\n${fails} van ${n} mislukt` : `\nsidejobfeel_test: ${n} van ${n} geslaagd`);
