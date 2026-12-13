@@ -5,7 +5,7 @@
 // keys, the story test keeps everything in memory. Imported by main.js right
 // after storagekeys.js, whose old-key migration must see the real storage.
 import { PREFIX, DEV_PREFIX } from './storagekeys.js';
-import { seededRandom } from './botlogic.js';
+import { seededRandom } from './seededrandom.js';
 
 const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const STORY_TEST = q.has('storytest');
