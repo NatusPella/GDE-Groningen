@@ -25,6 +25,19 @@ export function kiesVers(pool, recent, rng = Math.random) {
   return keus;
 }
 
+// De aankondiging vóór een item (verkeer, koeien, Rikus) is een poel van één regel: dezelfde zin twee blokken achter elkaar klinkt als
+// een draaiende plaat, en een nieuwe regel vraagt een opname (#1043: de lijst voor de volgende opnameronde staat in docs/radio-nieuwe-regels.json).
+// Zonder opname kan het wel: een aankondiging die net klonk laat de radio de volgende keer weg; het item volgt dan gewoon en de aankondiging
+// komt het blok daarna terug. Een poel met twee of meer regels kiest zoals altijd een verse (kiesVers). `laatste` is per soort de regel die
+// de vorige keer klonk (alleen in het geheugen: een nieuwe sessie begint met een aankondiging). Geeft de regel of null (laat de aankondiging weg).
+export function kiesAankondiging(pool, soort, laatste, recent, rng = Math.random) {
+  if (!Array.isArray(pool) || !pool.length) return null;
+  if (pool.length >= 2) { const t = kiesVers(pool, recent, rng); laatste[soort] = t; return t; }
+  if (laatste[soort] === pool[0]) { laatste[soort] = null; return null; }
+  laatste[soort] = pool[0];
+  return pool[0];
+}
+
 // Wat bewaard blijft: de rotatie per programma, de recente regels en de reclamegeschiedenis. Alles wat niet klopt
 // valt weg; een kapotte of onbekende waarde geeft een lege, geldige staat.
 export function leesPraatStaat(tekst) {

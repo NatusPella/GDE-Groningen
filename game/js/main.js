@@ -196,6 +196,7 @@ import { updateGunFx3D } from './gunfx3d.js';
 import { initCityProps, updateCityProps } from './cityprops.js';
 import { updateMonumentDecor } from './monumentdecor3d.js';
 import { initPhone, updatePhone, isPhoneOpen } from './phone.js';
+import { initSnelLaden } from './snelladen.js';
 import { initSaveGame, updateSaveGame, readSaveInfo, ensureLatestSlot, saveFailReason } from './savegame.js';
 import { START_MONEY } from './economy.js';
 import { initWeather, updateWeather } from './weather.js';
@@ -1113,6 +1114,7 @@ async function boot() {
   initFlavour3D(world, getScene());
   initPhone(world);
   initSaveGame(world);
+  initSnelLaden(world); // F9: de snelle savegame laden (#1043)
 
   // #827: kleine, alleen-lezen framecijfers voor de latentiemeting; geen invloed
 // op de spellus zelf.

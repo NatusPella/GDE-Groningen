@@ -38,6 +38,7 @@ import { wedNodigUit, wedNuStarten } from './multiplayerwedstrijd.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
 import { hoofdspeler } from './players.js';
+import { inWereld } from './eigenslaap.js';
 import { FAREWELL } from './beppe_texts.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { noteMoney } from './finance.js';
@@ -611,7 +612,7 @@ function medalOf(id) {
 
 function ownTruck(w) {
   const o = getOwnedEntries().find((e) => e.key === 'fjordfrituur');
-  return o && o.v && !o.lost && w.vehicles.includes(o.v) && !o.v.wrecked ? o.v : null;
+  return o && o.v && !o.lost && inWereld(w, o.v) && !o.v.wrecked ? o.v : null;
 }
 
 function guideCandidates(w) {

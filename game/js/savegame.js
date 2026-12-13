@@ -501,6 +501,21 @@ export async function laadBewaard(w, id, { opslaan = true } = {}) {
   return loadSlot(w, r.n) ? r : { ok: false, why: 'kapot' };
 }
 
+// Snel laden (F9, #1043): de snelle savegame van dit spel (F5 maakt hem) laden; eerst wordt de stand van nu bewaard (laadBewaard).
+export async function heeftSnel(w = world) {
+  const store = getSaveStore();
+  if (!store) return false;
+  try { return !!(await store.lijst(zorgSpelId())).snel; } catch (e) { return false; }
+}
+export async function laadSnel(w = world) {
+  const store = getSaveStore();
+  if (!store) return { ok: false, why: 'geen-store' };
+  let snel = null;
+  try { snel = (await store.lijst(zorgSpelId())).snel; } catch (e) { snel = null; }
+  if (!snel) return { ok: false, why: 'weg' };
+  return laadBewaard(w, snel.id, { opslaan: true });
+}
+
 // #590: after a failed write the same state is tried again by the autosave, in 20 s. A mission save
 // that could not be written is picked up by that retry (missionSaveIn off), so a full storage is not
 // rewritten every second.

@@ -395,6 +395,56 @@
           "eval": "window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true})); await new Promise(r=>setTimeout(r,380));"
         }
       ]
+    },
+    {
+      "id": "p01b-menu-verhaal-opdrachten",
+      "titel": "Pauzemenu, Verhaal > Opdrachten: de uitleg per hoofdstuk is een dichte vouw (#1010 punt 8)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "opdrachten"
+      },
+      "plek": "thuis"
+    },
+    {
+      "id": "p01b-menu-verhaal-personages",
+      "titel": "Pauzemenu, Verhaal > Personages (#1010 punt 8)",
+      "soort": "menu",
+      "tab": "verhaal",
+      "opts": {
+        "sub": "personages"
+      },
+      "plek": "thuis"
+    },
+    {
+      "id": "p01b-menu-loopbaan-vakken",
+      "titel": "Pauzemenu, Loopbanen in de weergave Vakken (#1010 punt 8)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "const b=document.querySelector('[data-lb-weergave=\"vakken\"]'); if(b) b.click(); await new Promise(r=>setTimeout(r,300));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p01b-snelladen-vraag",
+      "titel": "F5 en dan F9: de vraag om nog eens op F9 te drukken (#1043)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "for (const k of ['F5','F9']) { window.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:k,bubbles:true})); window.dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k,bubbles:true})); await new Promise(r=>setTimeout(r,900)); }"
+        },
+        {
+          "wacht": 10
+        }
+      ]
     }
   ]
 }
