@@ -10,7 +10,7 @@ import { hoofdspeler } from './players.js';
 // Met een slagwapen in de hand is de rechtermuisknop de blokstand (#492): die gaat als zichtbit mee in de invoer en de host
 // rekent de opgevangen slag uit (multiplayerpvpwereld.js blokkeert).
 // Geen nieuw netwerkformaat: PROTO en CODEC_VERSION blijven 2 (een oudere host negeert het bericht 'wapen').
-import { WEAPONS, WEAPON_KEYS, SLOTS } from './weapons.js';
+import { WEAPONS, WEAPON_KEYS, SLOTS, shotCooldown } from './weapons.js';
 import { lichaamVan, invoerVan } from './coopbestuur.js';
 import { KNOP_AANVAL, KNOP_ZICHT } from './coopspeler.js';
 
@@ -37,7 +37,7 @@ export function stapAanvalKlok(st, dt, ingedrukt, key, n) {
   if (!w || !ingedrukt || st.timer > 0) return { schiet: false, klik: false, n };
   const oneindig = w.kind === 'melee' || w.ammo === Infinity;
   if (!oneindig && !(n > 0)) { st.timer = 0.5; return { schiet: false, klik: true, n }; } // leeg: alleen het klikje
-  st.timer = w.cooldown;
+  st.timer = shotCooldown(st, key); // G47: two barrels, then a reload (weapons.js)
   return { schiet: true, klik: false, n: oneindig ? n : n - 1 };
 }
 

@@ -21,7 +21,11 @@ import { guestPressure } from './multiplayerwanted.js'; // G45: een gast neemt d
 export const STAR_HEAT = 130;
 export const RAMPAGE_HEAT = 220;
 const COOL_PER_S = 7;
-const SEVERITY = { pedHit: 45, pedKill: 130, copBump: 60, copHit: 100, drunkDriving: 40, tunedMoped: 30, cashVanBlown: 120, cashVanLoot: 60, autoDiefstal: 130 };
+const SEVERITY = { pedHit: 45, pedKill: 130, copBump: 60, copHit: 100, drunkDriving: 40, tunedMoped: 30, cashVanBlown: 120, cashVanLoot: 60, autoDiefstal: 130, gunfire: 70 };
+// G47: opts.severity overrides the table (a heavier gun counts more, gunfirerules.js); opts.maxStars caps what this offence alone
+// can bring (shooting on its own goes no higher than three stars).
+const severityOf = (kind, opts) => (Number.isFinite(opts.severity) ? opts.severity : SEVERITY[kind] || 50);
+const capOf = (opts) => (Number.isFinite(opts.maxStars) ? opts.maxStars : 5);
 
 // Heat lives on the world (world.crimeHeat), not in this module: another save or a new game starts clean and
 // respawnPlayer (world.js) can clear it. Cooling only counts elapsed time: when world.time jumps back (state
@@ -48,11 +52,11 @@ function gastMisdaad(world, slot, kind, opts) {
   cool(h, now);
   const seen = opts.seen ?? policeSees(world, slot);
   // G38/G45: zijn eigen reputatie telt mee (tot x1,5 onder 40); de score blijft op zijn apparaat, alleen de factor komt hier (multiplayerwanted.js)
-  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1) * guestPressure(world, slot);
+  h.heat += severityOf(kind, opts) * (seen ? 2 : 1) * guestPressure(world, slot);
   const serious = h.heat >= STAR_HEAT;
   const q = plekVan(world, slot);
   const getuige = !seen && serious && q && getuigeDichtbij(world, q.x, q.y);
-  if (serious && (seen || getuige)) {
+  if (serious && (seen || getuige) && wantedVan(world, slot) < capOf(opts)) {
     zetWantedVan(world, slot, wantedVan(world, slot) + 1);
     h.heat = seen ? STAR_HEAT * 0.4 : 0;
   }
@@ -70,16 +74,16 @@ export function reportCrime(world, kind, opts = {}) {
   // (gastMisdaad) telt met de factor van zijn eigen reputatie, die hij zelf meldt (G45).
   let watch = 1;
   try { watch = heatFactorNow(); } catch (e) { watch = 1; }
-  h.heat += (SEVERITY[kind] || 50) * (seen ? 2 : 1) * watch;
+  h.heat += severityOf(kind, opts) * (seen ? 2 : 1) * watch;
   const serious = h.heat >= STAR_HEAT;
   const p = hoofdspeler(world);
   const getuige = !seen && h.heat >= RAMPAGE_HEAT && !!p && getuigeDichtbij(world, p.x, p.y);
-  if ((seen && serious) || getuige) {
+  if (((seen && serious) || getuige) && (world.wanted || 0) < capOf(opts)) {
     world.wanted = Math.min(5, (world.wanted || 0) + 1);
     try { recordStar(world); } catch (e) { devWarn('g38', e); /* de ster staat al; de naam is bijzaak */ }
     world.wantedDecayTimer = 0;
     // the cause on the card (#391): what the police saw, or the pile of small offences that was never seen
-    if (!WANTED_OWN_CARD.has(kind)) noteWantedWhy(world, seen ? kind : 'overlast');
+    if (!WANTED_OWN_CARD.has(kind)) noteWantedWhy(world, seen || kind === 'gunfire' ? kind : 'overlast');
     h.heat = seen ? STAR_HEAT * 0.4 : 0;
   }
   return serious;

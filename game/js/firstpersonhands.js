@@ -74,7 +74,7 @@ export function gunKick(dt) {
 // Houdingsklasse per wapen (#943): elk wapen uit weapons.js valt in een klasse en elke klasse heeft
 // zijn eigen kleine houding in handsPose. 'tool' is het gereedschap (bezem, fietspomp).
 export const HAND_CLASSES = ['fists', 'melee', 'tool', 'pistol', 'long', 'throw', 'rocket'];
-const TOOL_KEYS = { bezem: 1, fietspomp: 1 };
+const TOOL_KEYS = { bezem: 1, fietspomp: 1, frituurschep: 1 };
 export function weaponClass(key) {
   const w = key ? WEAPONS[key] : null;
   if (!w || key === 'fists') return 'fists';

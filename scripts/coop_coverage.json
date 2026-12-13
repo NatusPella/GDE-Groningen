@@ -1476,6 +1476,7 @@
    "modules": [
     "weapon*",
     "combat*",
+    "gunfirerules",
     "cooppvp",
     "coopwapen",
     "pvparena",

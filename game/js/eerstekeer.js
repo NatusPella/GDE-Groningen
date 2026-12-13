@@ -18,10 +18,12 @@ export const EERSTE_KEER = Object.freeze({
   'eerste-snack': 'De eerste snack. Het vet is van gisteren, de smaak van vandaag.',
   'eerste-fietsen': 'De fietsenwinkel. In Grunn is een goed slot meer waard dan de fiets zelf.',
   'eerste-koop': 'Eerste aankoop. Het geld is weg, de spullen blijven. Dat noemen ze winkelen.',
+  'eerste-jacht': 'De jachtwinkel. Hier praat iedereen zacht, voor de ganzen.',
+  'eerste-garagebox': 'Een garagebox vol kisten. Je was hier nooit, en hij ook niet.',
 });
 
 // Welke eerste-keer-melding hoort bij een winkelsoort (shops.js `type`)? Onbekend: de algemene.
-const PER_TYPE = Object.freeze({ kleding: 'eerste-kleding', kapper: 'eerste-kapper', tuning: 'eerste-tuning', spuit: 'eerste-tuning', fietsenmaker: 'eerste-tuning', super: 'eerste-super', snack: 'eerste-snack', fietsen: 'eerste-fietsen' });
+const PER_TYPE = Object.freeze({ kleding: 'eerste-kleding', kapper: 'eerste-kapper', tuning: 'eerste-tuning', spuit: 'eerste-tuning', fietsenmaker: 'eerste-tuning', super: 'eerste-super', snack: 'eerste-snack', fietsen: 'eerste-fietsen', jacht: 'eerste-jacht', garagebox: 'eerste-garagebox' });
 export const eersteKeerVoorWinkel = (type) => PER_TYPE[type] || 'eerste-winkel';
 
 // Toont de melding als de speler hem nog niet zag en onthoudt dat. `opslag`: { gezien(id) -> bool, zet(id) }. Geeft het id terug als er iets getoond is.
