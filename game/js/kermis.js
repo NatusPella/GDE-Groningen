@@ -3,7 +3,7 @@ import { noteMoney } from './finance.js'; // #1460: elke post met een naam in he
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
-import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit, scaleTarget } from './difficulty.js'; // #800
+import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit, scaleTimeLimitHelp, scaleTarget } from './difficulty.js'; // #800
 import { toonStartkaart } from './startkaart.js';
 import { canvasTex } from './canvastex.js';
 import { bumperCarGeometry, bumperCarMaterial } from './bumpercar3d.js';
@@ -481,7 +481,7 @@ function start(w, { free = false, revealed = false } = {}) {
     placeCar(car);
   });
   const mode = cleanDifficulty(getSettings().difficulty);
-  game = { t: 0, phase: 'intro', phaseT: 2.2, score: 0, hits: 0, combo: 0, comboT: 0, best: 0, flash: null, lastSay: -9, cam: null, bonus: kermisOn(w), exit: { ...STAND }, mode, rideS: scaleTimeLimit(RIDE_S, mode) };
+  game = { t: 0, phase: 'intro', phaseT: 2.2, score: 0, hits: 0, combo: 0, comboT: 0, best: 0, flash: null, lastSay: -9, cam: null, bonus: kermisOn(w), exit: { ...STAND }, mode, rideS: scaleTimeLimitHelp(RIDE_S, mode, getSettings()) };
   rides++;
   w.cinematicHidePlayers = true;
   if (built.roof) built.roof.visible = false;

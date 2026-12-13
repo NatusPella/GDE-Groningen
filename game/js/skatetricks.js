@@ -13,7 +13,7 @@
 // and have a balance to hold. Points come per trick, multiplied by the
 // number of different tricks in the chain (a repeat counts for less); a
 // chain banks after a pause on the ground, like the drift zones.
-import { scaleTimeLimit, scaleTarget } from './difficulty.js'; // #800: stand schaalt ronde en medailles
+import { scaleTimeLimitHelp, scaleTarget } from './difficulty.js'; // #800: stand schaalt ronde en medailles
 
 export const G = 9.81;
 export const PARK = { hu: 25, hv: 13 };
@@ -24,7 +24,7 @@ export const MEDAL_AT = [1200, 3200, 6500];
 // #800: de moeilijkheidsstand schaalt de ronde en de medailledrempels. Standaard (de standaard)
 // geeft exact de oude waarden: 90 seconden en dezelfde drie drempels. De punten zijn 'hoger is
 // beter', dus een ruimere stand verlaagt de drempel en een strengere stand verhoogt hem.
-export const runSeconds = (mode = 'standaard') => scaleTimeLimit(RUN_S, mode);
+export const runSeconds = (mode = 'standaard', settings) => scaleTimeLimitHelp(RUN_S, mode, settings); // settings: alleen als je alleen rijdt (Meer tijd)
 export const medalAt = (mode = 'standaard') => MEDAL_AT.map((v) => Math.round(scaleTarget(v, mode, false)));
 
 export const SKATE = {

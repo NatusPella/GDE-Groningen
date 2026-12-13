@@ -4,15 +4,15 @@
 //
 //   node scripts/skatefiets_test.mjs
 
-import { scaleTarget, scaleTimeLimit } from './difficulty.js';
+import { scaleTarget, scaleTimeLimitHelp } from './difficulty.js';
 
 export const RUN_S = 60;
-export const runSeconds = (mode = 'standaard') => scaleTimeLimit(RUN_S, mode); // #800
+export const runSeconds = (mode = 'standaard', settings) => scaleTimeLimitHelp(RUN_S, mode, settings); // #800; settings: Meer tijd, alleen solo
 export const MEDAL_AT = { goud: 650, zilver: 350, brons: 150 };
 export const PUNT = { wheelieM: 10, hop: 40, stoppie: 20 };
 
-export function createRun(mode = 'standaard') {
-  return { t: 0, score: 0, wheelieM: 0, hops: 0, stoppies: 0, lastHop: false, wasStoppie: false, done: false, cap: runSeconds(mode), mode };
+export function createRun(mode = 'standaard', settings) {
+  return { t: 0, score: 0, wheelieM: 0, hops: 0, stoppies: 0, lastHop: false, wasStoppie: false, done: false, cap: runSeconds(mode, settings), mode };
 }
 
 // Eén beeld. s: { speed (m/s), wheelie (bool), pitch (rad), hop (bool) }.

@@ -2,7 +2,7 @@ import { releaseCamera } from './camerahouder.js';
 import { showBanner, isCinematicActive } from './cinematics.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
-import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit } from './difficulty.js'; // #800: stand en records per stand
+import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit, scaleTimeLimitHelp } from './difficulty.js'; // #800: stand en records per stand
 import { toonStartkaart } from './startkaart.js';
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, setStatMax, recordUnique, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
@@ -268,7 +268,7 @@ function start(w, { online = null } = {}) {
   const t0 = getTuig();
   game = {
     mode: 'wedstrijd', flash: null, plek: MEERSTAD, kas: 0, betaald: 0, vangsten: 0, soorten: new Map(), nieuw: [], haalT: 0, online,
-    s: createHengel(Math.random, { duur: scaleTimeLimit(HENGEL.duration, mode), wacht: [HENGEL.waitMin * wachtFactor(t0), HENGEL.waitMax * wachtFactor(t0)], venster: beetFactor(lijnsterkte(t0)) }),
+    s: createHengel(Math.random, { duur: online ? scaleTimeLimit(HENGEL.duration, mode) : scaleTimeLimitHelp(HENGEL.duration, mode, getSettings()), wacht: [HENGEL.waitMin * wachtFactor(t0), HENGEL.waitMax * wachtFactor(t0)], venster: beetFactor(lijnsterkte(t0)) }),
   };
   if (online !== 'gast') toonStartkaart(w, 'hengelen');
   say(w, 'start');

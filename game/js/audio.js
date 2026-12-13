@@ -4,6 +4,7 @@ import { setStoryRadioCue } from './storyradio.js';
 import { clamp } from './util.js';
 import { FLAGS, perfOff } from './devflags.js';
 import { getSettings, onSettingsChange } from './settings.js';
+import { zetMono } from './monoaudio.js'; // Mono-geluid: één kanaal op de uitgang
 import { refreshThemeVolume } from './theme.js';
 import { vehicleContacts } from './vehicle.js';
 import { gearboxReadout } from './gearbox.js';
@@ -308,6 +309,7 @@ export function setMenuAudio(on) {
 
 onSettingsChange((st) => {
   if (!ctx) return;
+  zetMono(ctx.destination, !!st.monoGeluid);
   const t = ctx.currentTime;
   if (master && !muted) master.gain.setTargetAtTime(masterLevel(), t, 0.05);
   if (musicOut && !muted) musicOut.gain.setTargetAtTime(masterLevel(), t, 0.05);
@@ -1896,6 +1898,7 @@ const SILENT_MODE = FLAGS.stil && !GRAPH_TEST;
 let outNode = null;
 function output() {
   if (!outNode) {
+    zetMono(ctx.destination, !!getSettings().monoGeluid);
     if (GRAPH_TEST) { outNode = ctx.createGain(); outNode.gain.value = 0; outNode.connect(ctx.destination); } else outNode = ctx.destination;
   }
   return outNode;

@@ -38,6 +38,7 @@ import { nieuweBlok, blokkeer, herstel, blokActief, schadeNaBlok } from './block
 import { requestRiderOff } from './bikerider.js'; // een fietser van de fiets slaan (#944)
 import { sfxEvent } from './sfx/haken.js'; // het wapen wisselt: een kort klikje op de eigen UI-bus
 import { steadiness, kickFactor, makeHitMark, markHit } from './combatfeel.js'; // stance steadies or widens a shot; hit confirmation for the local player
+import { maakAanvalsbuffer } from './attackbuffer.js'; // A023: een tik tijdens de afkoeltijd telt zodra het wapen weer kan
 import { wielWapens, terugvalWapen, slotMessage } from './ammorules.js'; // het wiel slaat lege wapens over; na het laatste stuk een ander wapen
 
 export { WEAPONS, WEAPON_KEYS, isMeleeWeapon, isRangedWeapon, isGunWeapon };
@@ -56,6 +57,7 @@ export function hasAmmo(world, key) {
 
 
 let fireTimer = 0;
+const aanvalsbuffer = maakAanvalsbuffer();
 let punchSide = -1; // alternates left/right jabs // {type:'muzzle'|'melee'|'squirt'|'throw', angle, until} — local fx state, not shared on world
 let pendingSwing = null;
 let lockedPed = null; // the soft-locked target, reachable a step further than the swing
@@ -138,7 +140,8 @@ export function updateCombat(dt, world) {
     meleeHit(world, s.angle, s.weapon, s.key);
   }
 
-  if (!input.mouse.down || fireTimer > 0 || !usable || !hasWeapon(world, world.weapon)) return;
+  if (!aanvalsbuffer.wil(!!input.mouse.down, world.time || 0) || fireTimer > 0 || !usable || !hasWeapon(world, world.weapon)) return;
+  aanvalsbuffer.verbruik();
   if (!hasAmmo(world, world.weapon)) {
     // leeg: alleen het klikje, het wapen blijft in je hand en in je bezit
     fireTimer = 0.5;

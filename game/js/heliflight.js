@@ -34,6 +34,7 @@ import { waterAt } from './waterlevels.js';
 import { inPassage } from './collision.js';
 import { provinceMapBounds } from './provincemap.js';
 import { getSettings } from './settings.js';
+import { markerColors } from './a11y.js';
 import { keyWord } from './controls.js';
 const downKey = () => keyWord(getSettings().keyBinds, 'control');
 import { getVehicleMesh } from './models3d_vehicles.js';
@@ -636,24 +637,24 @@ function setText(key, el, text) {
 }
 
 function landingStatus(v) {
-  if (v.disabled) return v.onGround && !heliExitBlock(v) ? ['Motorstoring · {E} uitstappen', '#ff5a4a'] : [AUTO_STATUS, '#ff5a4a'];
+  if (v.disabled) return v.onGround && !heliExitBlock(v) ? ['Motorstoring · {E} uitstappen', 'danger'] : [AUTO_STATUS, 'danger'];
   if (v.onGround) {
-    if (v.rotor < LIFT_SPOOL) return ['Rotor draait op…', '#e8c93a'];
+    if (v.rotor < LIFT_SPOOL) return ['Rotor draait op…', 'mission'];
     const why = heliExitBlock(v);
-    if (v.landKind === 'pad' && v.landPad && v.landPad.label) return [v.landPad.label, '#3fc97a'];
+    if (v.landKind === 'pad' && v.landPad && v.landPad.label) return [v.landPad.label, 'ok'];
     // only a roof is a roof: 'Eerst stilstaan' on plain ground said 'Geland op een dak' too (kwaliteitsronde 0.70)
-    if (why && !(v.landKind === 'roof' || v.landKind === 'pad')) return [why, '#e8c93a'];
-    return why ? ['Geland op een dak · {SPACE} om op te stijgen', '#e8c93a'] : ['Geland · {E} uitstappen, {SPACE} opstijgen', '#3fc97a'];
+    if (why && !(v.landKind === 'roof' || v.landKind === 'pad')) return [why, 'mission'];
+    return why ? ['Geland op een dak · {SPACE} om op te stijgen', 'mission'] : ['Geland · {E} uitstappen, {SPACE} opstijgen', 'ok'];
   }
   const alt = v.z - (v.groundZ ?? 0);
   const hs = Math.hypot(v.vx || 0, v.vy || 0);
-  if (v.surfaceKind === 'water' && alt < 12) return ['Onder je is water!', '#ff9a3c'];
+  if (v.surfaceKind === 'water' && alt < 12) return ['Onder je is water!', 'job'];
   if (alt < 14) {
-    if (hs > LAND_H || -(v.vz || 0) > LAND_VZ) return ['Te snel om te landen: {W} los, {S} remt', '#ff9a3c'];
-    if (v.surfaceKind === 'roof') return ['Dak onder je', '#e8c93a'];
-    return [`Klaar om te landen: ${downKey()}`, '#3fc97a'];
+    if (hs > LAND_H || -(v.vz || 0) > LAND_VZ) return ['Te snel om te landen: {W} los, {S} remt', 'job'];
+    if (v.surfaceKind === 'roof') return ['Dak onder je', 'mission'];
+    return [`Klaar om te landen: ${downKey()}`, 'ok'];
   }
-  if (v.z >= Z_SOFT) return ['Plafond: hoger mag niet', '#e8c93a'];
+  if (v.z >= Z_SOFT) return ['Plafond: hoger mag niet', 'mission'];
   return ['', ''];
 }
 
@@ -671,7 +672,8 @@ function updateFlightCard(w, v) {
   const [text, color] = landingStatus(v);
   setText('st', hud.st, text);
   hud.st.style.display = text ? '' : 'none';
-  const hc = color || (v.health < 35 ? '#ff5a4a' : '#3fc97a');
+  const pal = markerColors(); // de kleurenstand (Kleurenblind) bepaalt het groen, geel en rood van de landingsregel; de tekst draagt de betekenis
+  const hc = pal[color || (v.health < 35 ? 'danger' : 'ok')];
   if (hud.cache.color !== hc) { hud.cache.color = hc; hud.el.style.setProperty('--hh', hc); }
   const hp = Math.round(clamp(v.health, 0, 100));
   if (hud.cache.hp !== hp) { hud.cache.hp = hp; hud.hp.style.width = hp + '%'; }

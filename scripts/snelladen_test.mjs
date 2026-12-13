@@ -42,6 +42,6 @@ await t('Samen spelen: lukt het stoppen van de sessie niet, dan wordt er niets g
 await t('alleen spelen heeft nooit een stemming en stopt niets', async () => { const b = bank(); await b.l.druk(); await b.l.druk(); assert.equal(b.voorgesteld, 0); assert.equal(b.gestopt, 0); });
 await t('teksten: kort genoeg voor de HUD (14 woorden), Nederlands, F9 en F5 genoemd', () => {
   for (const x of Object.values(SNEL_TEKST)) assert.ok(x.split(/\s+/).length <= 14, x);
-  assert.match(vraagTekst({ samen: false }), /F9/); assert.match(SNEL_TEKST.geenSnel, /F5/);
+  assert.match(vraagTekst({ samen: false }), /{F9}/); assert.match(SNEL_TEKST.geenSnel, /{F5}/);
 });
 console.log(n + '/' + n);

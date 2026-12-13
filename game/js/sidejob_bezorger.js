@@ -12,6 +12,7 @@ import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js
 import { bezorgHudModel, pickupPop, afleverPop, UITLEG_ID } from './bezorgstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
+import { klokFactorVan } from './bijbaanklok.js'; // Meer tijd rekt de warme maaltijd
 import { aantalAdressen, maakLijst, afvinken, dichtstbij, puntjes, andereAdressen, basisMetAdressen, budgetMetAdressen, voortgang as teamVoortgang, klaar as teamKlaar, aantalKlaar, adresTekst } from './deliveryteam.js'; // Samen spelen (#983): verdeelde adressen
 
 const FATBIKE = { name: 'bike', fat: true, len: 1.95, wid: 0.62, maxSpeed: 7.8, accel: 4.2, brake: 6, turnRate: 3.8, color: '#e4572e' };
@@ -208,7 +209,7 @@ export default {
         const tight = (1 - 0.035 * Math.min(c.streak, 8)) * (1 - 0.03 * (c.level - 1));
         // kwaliteitsronde 0.70: de reeks maakt het krapper, maar nooit krapper dan te halen op de fatbike (ook in de regen, x1,25)
         const vloer = (o.dist * 1.45) / 5.5 + 12;
-        d.decay = 100 / Math.max(budget * tight, vloer);
+        d.decay = 100 / (Math.max(budget * tight, vloer) * klokFactorVan(world, c.owner)); // Meer tijd rekt de warme maaltijd
         d.warmth = 100;
         // Samen spelen (#983): met meespelers heeft de bestelling één adres per bezorger; alleen blijft het één adres
         const helpers = typeof world.coopHelpers === 'function' ? world.coopHelpers() : null;

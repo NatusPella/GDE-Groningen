@@ -278,7 +278,7 @@ function start(w, { force = false, online = null } = {}) {
   runs++;
   // #800: de stand van dit spel bepaalt de ronde en de medailledrempels; standaard = 90 s en de oude drempels.
   const mode = cleanDifficulty(getSettings().difficulty);
-  const runS = online ? Math.round(runSeconds(mode) / WED_RUNS) : runSeconds(mode);
+  const runS = online ? Math.round(runSeconds(mode) / WED_RUNS) : runSeconds(mode, getSettings());
   const beurten = online ? maakBeurten(WED_RUNS) : null;
   game = { t: 0, phase: 'intro', phaseT: INTRO_S, left: runS, runS, beurten, b, combo: createCombo(), flash: null, cam: null, said: 0, lastNames: '', bigAir: false, prevCine: w.cinematicHidePlayers, online, mode };
   place(w, 0);

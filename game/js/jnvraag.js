@@ -4,11 +4,18 @@
 // volgende vraag is bij de volgende druk aan de beurt. Een vraag telt als open zolang zijn module hem blijft aanvragen (ververstijd
 // VERS_MS); een vraag die sluit of verloopt valt zo vanzelf uit de rij. Geen host-recht: het is lokaal per speler. Pure logica, geen DOM.
 export const VERS_MS = 600;
+// B058: een vraag die plots in beeld komt, telt een J of N pas INLOOP_MS later (de pad-kant heeft dit al: controls.js VRAAG_INLOOP_MS). Wie net
+// koppeling hield met J, of gewoon al een toets indrukte, beantwoordt een stemming over stoppen, cheats of kicken zo niet per ongeluk. De druk
+// blijft dan staan en wordt niet verbruikt, dus een antwoord na de inlooptijd telt gewoon.
+export const INLOOP_MS = 400;
+let inloopNu = INLOOP_MS;
+// Alleen voor tests die een vraag openen en meteen antwoorden: zetInloop(0). Het spel zelf gebruikt INLOOP_MS.
+export const zetInloop = (ms) => { inloopNu = Number.isFinite(ms) && ms >= 0 ? ms : INLOOP_MS; };
 const rijen = new WeakMap(); // wereld -> Map vraag-id -> { eerst, gezien }
 
 // Geeft 'j', 'n' of null. id: vaste naam van de vraag. nu: ms (alleen voor tests).
 // voorrang: lager gaat voor (de overname van het spel gaat voor een stemming, zoals de bestaande regel "een vraag om het spel over te nemen gaat voor").
-export function jnAntwoord(w, id, nu = Date.now(), voorrang = 5) {
+export function jnAntwoord(w, id, nu = Date.now(), voorrang = 5, inloop = inloopNu) {
   const inp = w && w.input;
   if (!inp || typeof inp.wasPressed !== 'function') return null;
   let m = rijen.get(w); if (!m) rijen.set(w, (m = new Map()));
@@ -16,6 +23,7 @@ export function jnAntwoord(w, id, nu = Date.now(), voorrang = 5) {
   const mij = m.get(id) || { eerst: nu, gezien: nu, voorrang };
   mij.gezien = nu; mij.voorrang = voorrang; m.set(id, mij);
   for (const [k, e] of m) if (k !== id && (e.voorrang < mij.voorrang || (e.voorrang === mij.voorrang && (e.eerst < mij.eerst || (e.eerst === mij.eerst && k < id))))) return null; // een oudere vraag gaat voor
+  if (nu - mij.eerst < inloop) return null;
   for (const toets of ['j', 'n']) {
     if (inp.wasPressed(toets)) { if (typeof inp.consume === 'function') inp.consume(toets); m.delete(id); return toets; }
   }

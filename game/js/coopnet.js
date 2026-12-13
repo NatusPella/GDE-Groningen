@@ -924,7 +924,7 @@ export function bandFiguren(world, dt) {
       fig.verTijd = los.wacht && fig.ongeladen >= ONGELADEN_S ? FIGUUR_TERUG_S : 0;
     } else {
       fig.wacht = false; fig.ongeladen = 0; fig.losGemeld = false;
-      if (d > FIGUUR_WAARSCHUWING && !fig.gewaarschuwd) { fig.gewaarschuwd = true; if (world.coopMeld) world.coopMeld(fig.slot, buitenBudget(world, fig.slot) ? BUDGET_TEKST : 'Blijf bij de groep: te ver weg wordt je teruggezet.'); }
+      if (d > FIGUUR_WAARSCHUWING && !fig.gewaarschuwd) { fig.gewaarschuwd = true; if (world.coopMeld) world.coopMeld(fig.slot, buitenBudget(world, fig.slot) ? BUDGET_TEKST : 'Blijf bij de groep: als je te ver weg gaat, word je teruggezet.'); }
       if (d <= FIGUUR_WAARSCHUWING) fig.gewaarschuwd = false;
       fig.verTijd = d > band ? (fig.verTijd || 0) + dt : 0;
     }
@@ -960,7 +960,7 @@ export function bandMetgezel(world, dt) {
     c.verTijd = los.wacht && c.ongeladen >= ONGELADEN_S ? FIGUUR_TERUG_S : 0;
   } else {
     c.coopWacht = false; c.ongeladen = 0; c.losGemeld = false;
-    if (d > FIGUUR_WAARSCHUWING && !c.gewaarschuwd) { c.gewaarschuwd = true; if (world.coopMeld) world.coopMeld(1, buitenBudget(world, 1) ? BUDGET_TEKST : 'Blijf bij de groep: te ver weg wordt je teruggezet.'); }
+    if (d > FIGUUR_WAARSCHUWING && !c.gewaarschuwd) { c.gewaarschuwd = true; if (world.coopMeld) world.coopMeld(1, buitenBudget(world, 1) ? BUDGET_TEKST : 'Blijf bij de groep: als je te ver weg gaat, word je teruggezet.'); }
     if (d <= FIGUUR_WAARSCHUWING) c.gewaarschuwd = false;
     c.verTijd = d > band ? (c.verTijd || 0) + dt : 0;
   }

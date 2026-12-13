@@ -7,6 +7,7 @@
 // register in het geheugen: wat voor echt internet nog nodig is (rtcroom met echte brokers en STUN) staat in docs/COOP-OVERDRAGEN.md.
 //   node scripts/coop/hostwissel_test.mjs
 import assert from 'node:assert/strict';
+import { zetInloop } from '../../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: deze test antwoordt direct na het openen (B058, INLOOP_MS geldt in het spel)
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
 import * as W from '../../game/js/coophostwisselnet.js';

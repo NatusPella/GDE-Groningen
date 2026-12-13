@@ -44,7 +44,7 @@ export function startSkatefiets(w, at) {
   if (!i) { w.addMessage('Stap op je fiets of step om de fietsronde te doen.', 3); return false; }
   if (run) return false;
   const mode = cleanDifficulty(getSettings().difficulty);
-  run = createRun(mode);
+  run = createRun(mode, getSettings());
   PARK.x = at.x; PARK.y = at.y;
   uitleg = !uitlegGezien(HINT_ID);
   flash = { tekst: '', t: 0 };

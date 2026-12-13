@@ -34,7 +34,7 @@ zetRijderHaken({
 
 function startTreindienst(w, station, optie) {
   if (w.coopRole === 'client') { // een gast vraagt de host, die de trein neerzet (treinrijders.js); de uitslag komt als melding terug
-    return gastTreinDienst(w, optie.key) ? 'Je vraagt de dienst aan' : 'Geen verbinding met de ander';
+    return gastTreinDienst(w, optie.key) ? 'Je vraagt de dienst aan' : 'Geen verbinding met de sessie';
   }
   const t = optie && optie.trein;
   if (!t || w.trainDriving || t.state === 'player' || t.state === 'mission') {

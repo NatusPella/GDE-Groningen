@@ -429,7 +429,7 @@ export function padInfo(id, mapping = '') {
   const s = String(id || '').toLowerCase();
   const family = padFamily(id);
   const standard = mapping === 'standard' || /standard gamepad/.test(s);
-  let name = { xbox: 'Controller met letterknoppen', ps: 'Controller met vormknoppen', switch: 'Controller met wisselende letters', deck: 'Handheld' }[family];
+  let name = { xbox: 'Controller met letterknoppen', ps: 'Controller met vormknoppen', switch: 'Controller met wisselende letters', deck: 'Draagbare spelcomputer' }[family];
   if (/steam controller/.test(s) || (/28de/.test(s) && /product:\s*(1102|1142)/.test(s))) name = 'Controller met trackpads';
   else if (/joy-?con/.test(s)) name = 'Losse controllerhelft';
   else if (/pro controller/.test(s)) name = 'Controller met wisselende letters';

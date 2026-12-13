@@ -3,7 +3,7 @@ import { hoofdspeler } from './players.js';
 import { haakFx } from './sfx/haken.js'; // ronde 4: balie-bel bij een geserveerde pannenkoek
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
-import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit } from './difficulty.js'; // #800: stand en records per stand
+import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit, scaleTimeLimitHelp } from './difficulty.js'; // #800: stand en records per stand
 import { showBanner } from './cinematics.js';
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, setStatMax, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
@@ -169,7 +169,7 @@ function start(w, { online = null } = {}) {
   const mode = cleanDifficulty(getSettings().difficulty);
   // Samen spelen (#983): dezelfde bestellingen en dezelfde twee minuten voor iedereen (vaste zaadwaarde, geen stand-schaal)
   const s0 = createPan(online ? makeRng(983 + 17) : Math.random);
-  s0.left = online ? PAN.duration : scaleTimeLimit(PAN.duration, mode); // #800: de stand schaalt de twee minuten
+  s0.left = online ? PAN.duration : scaleTimeLimitHelp(PAN.duration, mode, getSettings()); // #800: de stand schaalt de twee minuten
   game = { s: s0, flash: null, said: false, online };
   showCard(w, { kind: 'tip', kicker: 'Pannenkoekenschip', title: 'Twee minuten bakken', body: '[1] [2] [3]: beslag in de pan, en draai als hij goudbruin is. Serveer met [Q] stroop, [W] spek, [E] appel, [R] kaas aan de gast die dat wil.', duration: 11, key: 'pannenkoek-help', voice: false });
   say(w, 'start');

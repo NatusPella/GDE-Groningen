@@ -42,6 +42,6 @@ export const FREE_FROM_START = [
   { id: 'evenementen', reden: 'dagelijkse evenementen in de stad: wereldleven, geen verhaal' },
   { id: 'ringrace', reden: 'de ringweg is open voor wie wil racen; de race van het verhaal is een eigen stap' },
   { id: 'safehuis', reden: 'veilige plekken om te slapen en op te slaan: nodig vanaf de eerste dag' },
-  { id: 'pvparena', reden: 'alleen bij Samen spelen en alleen als beide spelers meedoen (passive mode uit)' },
+  { id: 'pvparena', reden: 'alleen bij Samen spelen en alleen als beide spelers meedoen (passieve stand uit)' },
 ];
 export const FREE_IDS = FREE_FROM_START.map((f) => f.id);

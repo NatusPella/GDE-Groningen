@@ -3205,6 +3205,14 @@
   {
    "glob": "invariantslive",
    "reden": "De dev-checker die invariants.js per beeld draait (P30): alleen een waarschuwing in de console van het eigen apparaat."
+  },
+  {
+   "glob": "attackbuffer",
+   "reden": "Aanvalsbuffer (A023): onthoudt 150 ms de laatste klik van de eigen muis; pure lokale invoer zonder spelstaat, opslag of netwerk. Het resultaat van een slag of schot loopt zoals altijd via het wapen."
+  },
+  {
+   "glob": "monoaudio",
+   "reden": "Mono-geluid: zet de eigen audio-uitgang op een kanaal; instelling van de eigen speler, niets over het net."
   }
  ],
  "opslag": {
