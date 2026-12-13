@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { mislukt } from './beeld/mislukt.mjs';
 import { kiesScenes, gewijzigdeScenes, ROOKTEST } from './beeld/select.mjs';
 import { validateScenes, selectScenes, overviewHtml, workflowArgs, SOORTEN } from './beeld/lib.mjs';
 
@@ -88,6 +89,14 @@ ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: '', basis: B,
 ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: 'x,y', basis: B, nieuw: B }) === 'x,y', 'handmatig met invoer: precies die scenes');
 ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([sc('appartement'), sc('hud-lopen')]) }) === 'alles', 'als de selectie alle scenes is, is het alles');
 ok(/select\.mjs/.test(read('.github/workflows/beeld.yml')) && /fetch-depth: 0/.test(read('.github/workflows/beeld.yml')), 'workflow kiest slim en haalt de basis op');
+// scene- en meetfouten maken de run niet rood (besluit 13-12, geen mails): MISLUKT in de samenvatting
+ok(mislukt({ mist: ['a'], faalde: ['b: boem'] }) === 'MISLUKT: a ontbreekt; b: boem', 'mislukt() noemt wat ontbreekt en faalde');
+ok(mislukt({ mist: [], faalde: [] }) === '' && /geen uitslag/.test(mislukt(null)), 'mislukt(): leeg bij alles in beeld, melding zonder uitslag');
+const wfs = ['beeld', 'meetmachine', 'pr-beelden'].map((n) => [n, read('.github/workflows/' + n + '.yml')]);
+for (const [n, w] of wfs) ok(/MISLUKT/.test(w), n + ': meldt MISLUKT in de samenvatting');
+ok(/-le 1 \] && exit 0/.test(read('.github/workflows/beeld.yml')) && (read('.github/workflows/meetmachine.yml').match(/-le 1 \] && exit 0/g) || []).length === 4, 'beeld en meetmachine: exit 1 (meetfout) is groen, hogere codes (infrastructuur) rood');
+ok(!/exit 1\b/.test(read('.github/workflows/pr-beelden.yml').replace(/#.*/g, '')), 'pr-beelden is adviserend');
+
 // de meetmachine-workflow (fps, regressie, videoqa, jacht)
 const mm = read('.github/workflows/meetmachine.yml');
 for (const o of ['fps', 'regressie', 'videoqa', 'jacht']) ok(new RegExp(`onderdeel: \\[[^\\]]*\\b${o}\\b`).test(mm), 'meetmachine heeft onderdeel ' + o);
