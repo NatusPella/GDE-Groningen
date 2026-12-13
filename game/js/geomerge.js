@@ -2,6 +2,7 @@
 // every part has them) into one non-indexed BufferGeometry: one draw call for a prop made
 // of boxes and cylinders. No scene, no DOM.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { dsWereld } from './worldpalette.js';
 
 export function mergeGeometries(list) {
   let count = 0;
@@ -32,7 +33,7 @@ export function mergeGeometries(list) {
 const _c = new THREE.Color();
 export function tint(geo, hex) {
   const g = geo.index ? geo.toNonIndexed() : geo;
-  _c.setHex(hex);
+  _c.setHex(dsWereld(hex)); // door het wereldpalet (worldpalette.js), net als GeoBuilder
   const n = g.attributes.position.count, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));

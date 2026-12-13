@@ -19,6 +19,7 @@ import { worldSignPlaces, worldTownSigns } from './worldplaces.js';
 import { boardQuads, bordTekst, paneelTekst, bordHeeftTekst } from './boardquad.js';
 import { mergeGeometries, tint } from './geomerge.js';
 import { makeProp, addProp, removeProp, isPropBroken, addStaticCollider, addPropStreamer } from './breakables.js';
+import { initEtalage3D } from './etalage3d.js';
 import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
 import { TILE_M, GRID_X0, GRID_Y0, tileIndexOf } from './gdt.js';
 import { markInstancesDirty } from './util.js';
@@ -476,6 +477,7 @@ export function initStreetFurniture3D(sceneRef, mapRef) {
   tiles.clear();
   dirty = true;
   addPropStreamer(streamFurnitureProps);
+  initEtalage3D(sceneRef, mapRef); // de etalageruiten van de winkelpuien (etalage3d.js)
   // perf-r3 (24-11): alle soorten nu al, achter het laadscherm: hun LOD-ketens (lodsimplify.js) en shaders kostten na een
   // camerasprong tot ~130 ms in één beeld (3d:roads:meubilair) bij de eerste keer dat een soort in beeld kwam
   for (const k of Object.keys(GEOS)) setOf(k);

@@ -16,6 +16,7 @@ import { BODY_TYPES } from './clothinghair.js';
 import { setModularActorHook } from './actoranim.js';
 import { lodLevel, lodScaleFor, registerLodModel } from './lodregistry.js';
 import { buildWear, basis as wearBasis } from './modularwear.js';
+import { dsWereld } from './worldpalette.js'; // kleding door het wereldpalet; huid en haar niet (golf10)
 
 const rigs = new Map();               // 'man' | 'vrouw' -> gedecodeerde rig
 const loading = new Map();
@@ -243,9 +244,9 @@ function colorFor(rig, part, palIdx, look, out) {
     return out.copy(_base.setHex(look.skin)).multiplyScalar(Math.min(1.2, k));
   }
   if (/hair|eyebrow|moustache|beard/i.test(m)) return out.copy(_base.setHex(look.hair)).multiplyScalar(/eyebrow/i.test(m) ? 0.8 : 1);
-  if (part.main === m && part.slot === 'romp' && look.shirt != null) return out.copy(_base.setHex(look.shirt));
-  if (part.main === m && part.slot === 'benen') return out.copy(_base.setHex(look.pants));
-  if (part.main === m && part.slot === 'voeten' && look.shoes != null) return out.copy(_base.setHex(look.shoes));   // de schoenen van de kleding (eerst bleven ze het rood of paars van het pack)
+  if (part.main === m && part.slot === 'romp' && look.shirt != null) return out.copy(_base.setHex(dsWereld(look.shirt)));
+  if (part.main === m && part.slot === 'benen') return out.copy(_base.setHex(dsWereld(look.pants)));
+  if (part.main === m && part.slot === 'voeten' && look.shoes != null) return out.copy(_base.setHex(dsWereld(look.shoes)));   // de schoenen van de kleding (eerst bleven ze het rood of paars van het pack)
   if (/eye/i.test(m)) return out;
   const j = 0.92 + 0.16 * hashf(look.seed, palIdx + 3);
   return out.multiplyScalar(j);

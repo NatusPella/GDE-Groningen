@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { adoptSetLight } from './setlights.js';
 import { canvasTex as sharedCanvasTex } from './canvastex.js';
 import { KIT_FLOOR_LIFT } from './storyfacades.js';
+import { dsWereld } from './worldpalette.js';
 
 // #950: het kantoor van Wiebelwerk, voor het gesprek met de accountmanager (M18).
 // De scène stond in een weiland omdat het doelpunt een schatting op de kaart was;
@@ -81,9 +82,9 @@ export function buildOffice(x, y, z) {
 
   const W = OFFICE.w, D = OFFICE.d, H = OFFICE.h;
   // de kamer, van binnen gezien: de wanden, de vloer en het plafond
-  const wall = keep(new THREE.MeshBasicMaterial({ map: keep(wallTex()), side: THREE.BackSide, color: 0xf2f0ea }));
+  const wall = keep(new THREE.MeshBasicMaterial({ map: keep(wallTex()), side: THREE.BackSide, color: dsWereld(0xf2f0ea) }));
   const glass = keep(new THREE.MeshBasicMaterial({ map: keep(glassTex()), side: THREE.BackSide }));
-  const ceil = keep(new THREE.MeshBasicMaterial({ color: 0x2c3034, side: THREE.BackSide }));
+  const ceil = keep(new THREE.MeshBasicMaterial({ color: dsWereld(0x2c3034), side: THREE.BackSide }));
   const floorMat = keep(new THREE.MeshStandardMaterial({ map: keep(floorTex()), roughness: 0.85, side: THREE.BackSide }));
   const room = new THREE.Mesh(keep(new THREE.BoxGeometry(W, H, D)), [glass, wall, ceil, floorMat, wall, wall]);
   room.position.y = H / 2 + KIT_FLOOR_LIFT; // the floor lies above the ground: at the same height the grass of the lawn came through it
@@ -138,7 +139,7 @@ export function buildOffice(x, y, z) {
   group.add(new THREE.AmbientLight(0xfff2e2, 0.55));
   // een schemerlamp op het bureau en de spullen van een werkdag
   box(0.03, 0.5, 0.03, leg, OFFICE.deskU - 0.4, OFFICE.deskH + 0.25, 1.05);
-  const lampShade = add(keep(new THREE.ConeGeometry(0.16, 0.16, 12, 1, true)), keep(new THREE.MeshStandardMaterial({ color: 0xe8dcc0, emissive: 0xffd9a0, emissiveIntensity: 0.7, side: THREE.DoubleSide })), OFFICE.deskU - 0.4, OFFICE.deskH + 0.52, 1.05);
+  const lampShade = add(keep(new THREE.ConeGeometry(0.16, 0.16, 12, 1, true)), keep(new THREE.MeshStandardMaterial({ color: dsWereld(0xe8dcc0), emissive: 0xffd9a0, emissiveIntensity: 0.7, side: THREE.DoubleSide })), OFFICE.deskU - 0.4, OFFICE.deskH + 0.52, 1.05);
   lampShade.rotation.x = Math.PI;
   // kapstok bij de deur, koffiezetapparaat op een kast, printer en een klok
   box(0.1, 2.0, 1.2, std(0x5b4634, { roughness: 0.7 }), -W / 2 + 0.5, 1.0, -D / 2 + 0.55);
@@ -148,7 +149,7 @@ export function buildOffice(x, y, z) {
   box(0.18, 0.1, 0.06, std(0x8a9096), 1.3, 1.0, -D / 2 + 0.55);
   box(0.7, 0.55, 0.5, std(0xcfcac0, { roughness: 0.6 }), 2.9, 0.85, D / 2 - 0.45);
   box(0.62, 0.06, 0.42, std(0xe8e2d2), 2.9, 1.16, D / 2 - 0.45);
-  const clockFace = add(keep(new THREE.CircleGeometry(0.24, 20)), keep(new THREE.MeshBasicMaterial({ color: 0xf4f1e8 })), -W / 2 + 0.07, 2.05, 1.6);
+  const clockFace = add(keep(new THREE.CircleGeometry(0.24, 20)), keep(new THREE.MeshBasicMaterial({ color: dsWereld(0xf4f1e8) })), -W / 2 + 0.07, 2.05, 1.6);
   clockFace.rotation.y = Math.PI / 2;
   box(0.02, 0.18, 0.015, std(0x2a2a2a), -W / 2 + 0.06, 2.11, 1.58);
   box(0.02, 0.015, 0.13, std(0x2a2a2a), -W / 2 + 0.06, 2.05, 1.65);
@@ -230,8 +231,8 @@ export function buildServerRoom(x, y, z) {
   const W = SERVER.w, D = SERVER.d, H = SERVER.h;
 
   // de hal van binnen: beton, een tegelvloer en een donker plafond
-  const wall = keep(new THREE.MeshBasicMaterial({ map: keep(serverWallTex()), side: THREE.BackSide, color: 0xc9d2da }));
-  const ceil = keep(new THREE.MeshBasicMaterial({ color: 0x252b30, side: THREE.BackSide }));
+  const wall = keep(new THREE.MeshBasicMaterial({ map: keep(serverWallTex()), side: THREE.BackSide, color: dsWereld(0xc9d2da) }));
+  const ceil = keep(new THREE.MeshBasicMaterial({ color: dsWereld(0x252b30), side: THREE.BackSide }));
   const floorMat = keep(new THREE.MeshStandardMaterial({ map: keep(serverFloorTex()), roughness: 0.9, side: THREE.BackSide }));
   const room = new THREE.Mesh(keep(new THREE.BoxGeometry(W, H, D)), [wall, wall, ceil, floorMat, wall, wall]);
   room.position.y = H / 2 + KIT_FLOOR_LIFT; // the floor lies above the ground: at the same height the grass of the lawn came through it
@@ -245,7 +246,7 @@ export function buildServerRoom(x, y, z) {
     box(0.95, 2.1, 0.72, rackMat, u, 1.05, v);
     box(0.8, 1.9, 0.03, rackFront, u, 1.05, v + (v > 0 ? -0.37 : 0.37));
     for (let k = 0; k < 5; k++) {
-      const m = keep(new THREE.MeshBasicMaterial({ color: 0x2f6b46 }));
+      const m = keep(new THREE.MeshBasicMaterial({ color: dsWereld(0x2f6b46) }));
       box(0.05, 0.03, 0.02, m, u - 0.32 + (k % 2) * 0.64, 1.55 - Math.floor(k / 2) * 0.22, v + (v > 0 ? -0.39 : 0.39));
       ledMats.push(m);
     }

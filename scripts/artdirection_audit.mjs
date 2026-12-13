@@ -16,7 +16,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -97,6 +97,14 @@ function hue(r, g, b) {
   return h;
 }
 
+// Tintverschil in graden (0..180) tussen twee kleuren; grijzen (verzadiging < 0.08) hebben geen tint en tellen als 0.
+function hueDiff(hex1, hex2) {
+  const a = rgb(hex1), b = rgb(hex2);
+  if (saturatie(...a) < 0.08 || saturatie(...b) < 0.08) return 0;
+  const d = Math.abs(hue(...a) - hue(...b));
+  return d > 180 ? 360 - d : d;
+}
+
 function lumaDiff(hex1, hex2) {
   const [r1, g1, b1] = rgb(hex1);
   const [r2, g2, b2] = rgb(hex2);
@@ -170,6 +178,29 @@ function extractHexKleuren(bestandspad) {
   }
 
   return kleuren;
+}
+
+// Los kleurgebruik buiten het wereldpalet (golf10, pakket 3 stap 2): per bestand in game/js het aantal
+//  - materiaalconstructors met een letterlijke hex (new THREE.Mesh*Material({ ... color: 0x... })), en
+//  - CSS-kleuren '#rrggbb' in bestanden die een CanvasTexture maken (de opschriften en borden van de wereld).
+// De baseline in artdirection_audit_test.mjs mag alleen dalen. Uitgezonderd: de bestanden die het palet zelf zijn
+// (pixelart3d.js, worldpalette.js), de registers (daar loopt alles door dsWereld) en tests.
+const PALET_BESTANDEN = new Set(['pixelart3d.js', 'worldpalette.js', 'kaartkleuren.js', 'mapstyle.js']);
+const MATERIAAL_HEX = /new THREE\.Mesh(?:Standard|Lambert|Basic|Physical|Phong|Toon)Material\(\s*\{[^}]*?color:\s*0x[0-9a-fA-F]{6}/g;
+const CSS_HEX = /['"`]#[0-9a-fA-F]{6}['"`]/g;
+function scanLosseKleuren(root = ROOT) {
+  const dir = path.join(root, 'game/js');
+  const perBestand = {};
+  let materialen = 0, cssKleuren = 0;
+  for (const f of fs.readdirSync(dir).sort()) {
+    if (!f.endsWith('.js') || f.includes('_test') || PALET_BESTANDEN.has(f) || /register/.test(f)) continue;
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    const m = (src.match(MATERIAAL_HEX) || []).length;
+    const c = /CanvasTexture/.test(src) ? (src.match(CSS_HEX) || []).length : 0;
+    if (m + c > 0) perBestand['game/js/' + f] = { materialen: m, css: c };
+    materialen += m; cssKleuren += c;
+  }
+  return { materialen, cssKleuren, perBestand };
 }
 
 // Hoofdaudit
@@ -256,7 +287,7 @@ function auditArtDirection(opties = {}) {
 }
 
 // CLI
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   const opties = {
     fix: args.includes('--fix'),
@@ -267,4 +298,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   process.exit(totaalUitschieters > 0 ? 1 : 0);
 }
 
-export { auditArtDirection, checkKleur, extractHexKleuren, PALETTEN };
+export { auditArtDirection, checkKleur, extractHexKleuren, PALETTEN, hueDiff, lumaDiff, scanLosseKleuren };

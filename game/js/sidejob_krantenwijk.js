@@ -19,6 +19,7 @@ import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js
 import { krantHudModel, worpPop, UITLEG_ID } from './krantenstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
+import { dsWereld } from './worldpalette.js';
 
 const BIKE = { name: 'bike', fat: true, len: 1.95, wid: 0.62, maxSpeed: 7.4, accel: 4.2, brake: 6, turnRate: 3.8, color: '#2e6f9e' };
 const OVERNAME_R = 45;       // m van het eerste huis: vanaf hier telt de ronde als begonnen
@@ -40,10 +41,10 @@ function groundAt(map, x, y) {
 
 function krantMesh() {
   const g = new THREE.Group();
-  const rol = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.36, 8), new THREE.MeshLambertMaterial({ color: 0xefe9d6 }));
+  const rol = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.36, 8), new THREE.MeshLambertMaterial({ color: dsWereld(0xefe9d6) }));
   rol.rotation.z = Math.PI / 2;
   g.add(rol);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.05, 8), new THREE.MeshLambertMaterial({ color: 0xc8402e }));
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.05, 8), new THREE.MeshLambertMaterial({ color: dsWereld(0xc8402e) }));
   band.rotation.z = Math.PI / 2;
   g.add(band);
   return g;
@@ -51,17 +52,17 @@ function krantMesh() {
 
 function brievenbusMesh() {
   const g = new THREE.Group();
-  const paal = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.9, 0.07), new THREE.MeshLambertMaterial({ color: 0x4a4a4a }));
+  const paal = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.9, 0.07), new THREE.MeshLambertMaterial({ color: dsWereld(0x4a4a4a) }));
   paal.position.y = 0.45;
   g.add(paal);
-  const bak = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.24), new THREE.MeshLambertMaterial({ color: 0xd8402e }));
+  const bak = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.24), new THREE.MeshLambertMaterial({ color: dsWereld(0xd8402e) }));
   bak.position.y = 0.95;
   g.add(bak);
   // het vlaggetje gaat omhoog en er steekt een krant uit als de krant erin zit (#985): je ziet vanaf de straat welke brievenbussen klaar zijn
   const vlag = new THREE.Group();
-  const stok = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.3, 0.03), new THREE.MeshLambertMaterial({ color: 0x4a4a4a }));
+  const stok = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.3, 0.03), new THREE.MeshLambertMaterial({ color: dsWereld(0x4a4a4a) }));
   stok.position.set(0.2, 1.17, 0);
-  const doek = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.02), new THREE.MeshBasicMaterial({ color: 0xf4c430 }));
+  const doek = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.02), new THREE.MeshBasicMaterial({ color: dsWereld(0xf4c430) }));
   doek.position.set(0.28, 1.28, 0);
   const rol = krantMesh();
   rol.scale.set(0.8, 0.8, 0.8);
@@ -75,13 +76,13 @@ function brievenbusMesh() {
 
 function containerMesh() {
   const g = new THREE.Group();
-  const bak = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.25, 1.1), new THREE.MeshLambertMaterial({ color: 0x2f6f4e }));
+  const bak = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.25, 1.1), new THREE.MeshLambertMaterial({ color: dsWereld(0x2f6f4e) }));
   bak.position.y = 0.625;
   g.add(bak);
-  const deksel = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.1, 1.16), new THREE.MeshLambertMaterial({ color: 0x23563c }));
+  const deksel = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.1, 1.16), new THREE.MeshLambertMaterial({ color: dsWereld(0x23563c) }));
   deksel.position.y = 1.3;
   g.add(deksel);
-  const band = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.24, 1.12), new THREE.MeshLambertMaterial({ color: 0xf2ede0 }));
+  const band = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.24, 1.12), new THREE.MeshLambertMaterial({ color: dsWereld(0xf2ede0) }));
   band.position.y = 0.85;
   g.add(band);
   return g;
@@ -355,7 +356,7 @@ export default {
 
 function krantTas() {
   const g = new THREE.Group();
-  const tas = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.5), new THREE.MeshLambertMaterial({ color: 0x2e6f9e }));
+  const tas = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.5), new THREE.MeshLambertMaterial({ color: dsWereld(0x2e6f9e) }));
   tas.position.set(-0.66, 0.96, 0);
   g.add(tas);
   const rol = krantMesh();

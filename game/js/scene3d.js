@@ -196,7 +196,7 @@ import { treeDims, treeColor, crownBump, crownShade, SPECIES, TREE_FLAG } from '
 import { buildCanopies, streamCanopies } from './canopies3d.js';
 import { streamRoadClosures } from './roadclosures3d.js';
 import { buildPerrons3D } from './perrons3d.js';
-import { initGrass, updateGrass, grassFarColor, grassFarRank } from './grass.js';
+import { initGrass, updateGrass, grassFarColor, grassFarRank } from './grass.js'; import { dsWereld } from './worldpalette.js';
 import { initVeldLaag, updateVeldLaag } from './soccerfield3d.js';
 import { initHorecaZaken, updateHorecaZaken } from './eatery3d.js';
 import { updateCountryside, countrysideQueued } from './countryside.js';
@@ -252,7 +252,7 @@ const waterNearDrawn = (map, x, y, r) => {
   return map.duplicateWater ? list.filter((w) => !map.duplicateWater.has(w)) : list;
 };
 
-const LEVEL_HEIGHT = 3.1;
+import { LEVEL_HEIGHT } from './worldscale.js';
 let DRAW_DIST = DETAIL_BASE; // the high-detail radius (viewdist.js detailDistanceFor)
 // Canals/Diepenring sit visibly below street level (a real quay is a step
 // down, not flush with the road) - also keeps water from ever competing
@@ -1368,9 +1368,10 @@ function buildWaterMesh(poly, y, map) {
 // Darker, more saturated asphalt than the earlier pass - against the tan
 // ground fill these read unmistakably as "a road" instead of blending into
 // a same-toned gray. The far LOD uses these flat colours.
-const ROAD_COLORS3D = { cycle: 0x94412f, foot: 0x837d71, major: 0x57595c, normal: 0x4b4d50, minor: 0x4b4d50 };
-const GREEN_COLOR = 0x5c8a4d;
-const SIDEWALK_COLOR = 0x7b776d;
+// the far LOD colours go through the world palette like the near ground (dsWereld; golf10 pakket 3 stap 6)
+const ROAD_COLORS3D = { cycle: dsWereld(0x94412f), foot: dsWereld(0x837d71), major: dsWereld(0x57595c), normal: dsWereld(0x4b4d50), minor: dsWereld(0x4b4d50) };
+const GREEN_COLOR = dsWereld(0x5c8a4d, 'groen');
+const SIDEWALK_COLOR = dsWereld(0x7b776d);
 
 // three's shadow pass recurses through every node of the scene (~0.5 to 1 us each: 2 to 3 ms for the ~9000 of
 // this one) and asks each mesh whether it casts. Groups at the top of the scene that cast nothing sit this pass

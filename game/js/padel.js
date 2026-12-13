@@ -39,6 +39,7 @@ import { hoofdspeler } from './players.js';
 import { registerLocalMap } from './localmap.js';
 import { claimCamera, releaseCamera } from './camerahouder.js';
 import { maakPadelKaart } from './localmapvelden.js';
+import { dsWereld } from './worldpalette.js';
 
 // Padel courts where OSM has them (game/mapextras.json "padel", built by
 // scripts/add_map_extras.py): a glass cage with blue turf, a net and lights
@@ -215,19 +216,19 @@ function materials() {
   meshTex.colorSpace = THREE.NoColorSpace;
   mats = {
     floor: new THREE.MeshLambertMaterial({ map: floorTex, emissive: new THREE.Color(0x000000), emissiveMap: floorTex }),
-    glass: new THREE.MeshBasicMaterial({ color: 0xcfeaff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
-    fence: new THREE.MeshBasicMaterial({ map: meshTex, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, color: 0x8a948d }),
-    frame: new THREE.MeshLambertMaterial({ color: 0x1d2024 }),
-    net: new THREE.MeshBasicMaterial({ color: 0x15181a, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
-    tape: new THREE.MeshBasicMaterial({ color: 0xf2f2ec }),
-    lamp: new THREE.MeshBasicMaterial({ color: 0x3a3d40 }),
-    cone: new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: true }),
-    ball: new THREE.MeshLambertMaterial({ color: 0xdff04a, emissive: new THREE.Color(0x3a4410) }),
-    shadow: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }),
-    ring: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }),
-    land: new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
-    racket: Object.assign(new THREE.MeshLambertMaterial({ color: 0x1f5fb8 }), { userData: { shared: true } }), // #1065: gedeeld tussen wedstrijden; disposeObject laat ze staan
-    grip: Object.assign(new THREE.MeshLambertMaterial({ color: 0x202020 }), { userData: { shared: true } }),
+    glass: new THREE.MeshBasicMaterial({ color: dsWereld(0xcfeaff), transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+    fence: new THREE.MeshBasicMaterial({ map: meshTex, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, color: dsWereld(0x8a948d) }),
+    frame: new THREE.MeshLambertMaterial({ color: dsWereld(0x1d2024) }),
+    net: new THREE.MeshBasicMaterial({ color: dsWereld(0x15181a), transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+    tape: new THREE.MeshBasicMaterial({ color: dsWereld(0xf2f2ec) }),
+    lamp: new THREE.MeshBasicMaterial({ color: dsWereld(0x3a3d40) }),
+    cone: new THREE.MeshBasicMaterial({ color: dsWereld(0xfff1c8), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: true }),
+    ball: new THREE.MeshLambertMaterial({ color: dsWereld(0xdff04a), emissive: new THREE.Color(0x3a4410) }),
+    shadow: new THREE.MeshBasicMaterial({ color: dsWereld(0x000000), transparent: true, opacity: 0.35, depthWrite: false }),
+    ring: new THREE.MeshBasicMaterial({ color: dsWereld(0xffffff), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }),
+    land: new THREE.MeshBasicMaterial({ color: dsWereld(0xffd23f), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
+    racket: Object.assign(new THREE.MeshLambertMaterial({ color: dsWereld(0x1f5fb8) }), { userData: { shared: true } }), // #1065: gedeeld tussen wedstrijden; disposeObject laat ze staan
+    grip: Object.assign(new THREE.MeshLambertMaterial({ color: dsWereld(0x202020) }), { userData: { shared: true } }),
   };
   mats.fenceTex = meshTex;
   return mats;

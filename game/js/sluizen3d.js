@@ -6,16 +6,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { getSluizen, liftOf } from './sluizen.js';
 import { WATER_Y } from './util.js';
 import { buildWaterGeometry, sharedWaterMaterial } from './water3d.js';
+import { dsWereld } from './worldpalette.js';
 
 const VIEW = 260;
 const GATE_H = 3.4;       // m hoog, 0,6 m onder water
 const LEAF_T = 0.5;
-const DOOR_MAT = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.8 });
-const RAIL_MAT = new THREE.MeshStandardMaterial({ color: 0xc9c4b6, roughness: 0.7 });
-const POST_MAT = new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.6 });
-const OFF_R = new THREE.MeshBasicMaterial({ color: 0x3a1210 }), ON_R = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
-const OFF_G = new THREE.MeshBasicMaterial({ color: 0x0f2a14 }), ON_G = new THREE.MeshBasicMaterial({ color: 0x2aff58 });
-const OFF_A = new THREE.MeshBasicMaterial({ color: 0x3a2a08 }), ON_A = new THREE.MeshBasicMaterial({ color: 0xffb020 });
+const DOOR_MAT = new THREE.MeshStandardMaterial({ color: dsWereld(0x2c3036), roughness: 0.8 });
+const RAIL_MAT = new THREE.MeshStandardMaterial({ color: dsWereld(0xc9c4b6), roughness: 0.7 });
+const POST_MAT = new THREE.MeshStandardMaterial({ color: dsWereld(0x4a4d52), roughness: 0.6 });
+const OFF_R = new THREE.MeshBasicMaterial({ color: dsWereld(0x3a1210) }), ON_R = new THREE.MeshBasicMaterial({ color: dsWereld(0xff2a1a) });
+const OFF_G = new THREE.MeshBasicMaterial({ color: dsWereld(0x0f2a14) }), ON_G = new THREE.MeshBasicMaterial({ color: dsWereld(0x2aff58) });
+const OFF_A = new THREE.MeshBasicMaterial({ color: dsWereld(0x3a2a08) }), ON_A = new THREE.MeshBasicMaterial({ color: dsWereld(0xffb020) });
 
 let scene = null;
 const LIFT_MIN = 0.02;     // m: onder dit verschil ligt het kolkwater in het watervlak van de wereld en blijft het plat

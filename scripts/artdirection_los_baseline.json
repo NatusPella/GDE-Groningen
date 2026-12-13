@@ -1,0 +1,538 @@
+{
+ "materialen": 263,
+ "cssKleuren": 487,
+ "perBestand": {
+  "game/js/achievementtracker.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/aircraftfx3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/arenacrowd3d.js": {
+   "materialen": 0,
+   "css": 4
+  },
+  "game/js/beppe_garden.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/bezitmarker3d.js": {
+   "materialen": 2,
+   "css": 1
+  },
+  "game/js/breakables.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/busboard3d.js": {
+   "materialen": 0,
+   "css": 2
+  },
+  "game/js/bushalte.js": {
+   "materialen": 1,
+   "css": 2
+  },
+  "game/js/canopies3d.js": {
+   "materialen": 3,
+   "css": 1
+  },
+  "game/js/carbid.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/cloud3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/cooppings3d.js": {
+   "materialen": 0,
+   "css": 1
+  },
+  "game/js/countrysigns.js": {
+   "materialen": 2,
+   "css": 1
+  },
+  "game/js/discgolf.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/discolight.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/divefx3d.js": {
+   "materialen": 5,
+   "css": 0
+  },
+  "game/js/dorpsuitjes.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/eatery3d.js": {
+   "materialen": 0,
+   "css": 8
+  },
+  "game/js/farmmarker3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/fattrail3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/fierljep.js": {
+   "materialen": 3,
+   "css": 3
+  },
+  "game/js/firstpersonhands.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/flavour3d.js": {
+   "materialen": 3,
+   "css": 21
+  },
+  "game/js/footballmarks3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/footballscene.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/furniture.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/fx3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/garages.js": {
+   "materialen": 0,
+   "css": 6
+  },
+  "game/js/geheimen.js": {
+   "materialen": 4,
+   "css": 0
+  },
+  "game/js/ghostmesh.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/gore3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/grass.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/heli3d.js": {
+   "materialen": 3,
+   "css": 3
+  },
+  "game/js/heliringwedstrijd.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/helirun.js": {
+   "materialen": 0,
+   "css": 4
+  },
+  "game/js/hengelanim.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/horeca.js": {
+   "materialen": 1,
+   "css": 4
+  },
+  "game/js/interior_door_cue3d.js": {
+   "materialen": 0,
+   "css": 4
+  },
+  "game/js/interiorbuild3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/kartbaan.js": {
+   "materialen": 5,
+   "css": 0
+  },
+  "game/js/kermis.js": {
+   "materialen": 4,
+   "css": 0
+  },
+  "game/js/klimtoren.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/loket3d.js": {
+   "materialen": 4,
+   "css": 0
+  },
+  "game/js/marinas3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/marktfiets.js": {
+   "materialen": 1,
+   "css": 2
+  },
+  "game/js/missiedecor.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/models3d_buildings.js": {
+   "materialen": 0,
+   "css": 1
+  },
+  "game/js/models3d_people.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/models3d_spullen.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/models3d_vehicles.js": {
+   "materialen": 2,
+   "css": 16
+  },
+  "game/js/modularpeople.js": {
+   "materialen": 4,
+   "css": 0
+  },
+  "game/js/movablebridges3d.js": {
+   "materialen": 5,
+   "css": 2
+  },
+  "game/js/nightlights3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/omakeuken3d.js": {
+   "materialen": 5,
+   "css": 0
+  },
+  "game/js/ommelandprops3d.js": {
+   "materialen": 1,
+   "css": 53
+  },
+  "game/js/oudwoude.js": {
+   "materialen": 0,
+   "css": 5
+  },
+  "game/js/paddepoel3d.js": {
+   "materialen": 0,
+   "css": 20
+  },
+  "game/js/parcelambience3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/parkeergarage.js": {
+   "materialen": 1,
+   "css": 30
+  },
+  "game/js/parkinglots3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/penalty.js": {
+   "materialen": 5,
+   "css": 6
+  },
+  "game/js/perrons3d.js": {
+   "materialen": 3,
+   "css": 3
+  },
+  "game/js/pg_koe.js": {
+   "materialen": 1,
+   "css": 3
+  },
+  "game/js/pigeonmode.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/pigeonspots.js": {
+   "materialen": 0,
+   "css": 4
+  },
+  "game/js/pionnen3d.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/pitchputt.js": {
+   "materialen": 5,
+   "css": 4
+  },
+  "game/js/plane3d.js": {
+   "materialen": 4,
+   "css": 0
+  },
+  "game/js/planestage.js": {
+   "materialen": 0,
+   "css": 3
+  },
+  "game/js/police.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/poolwater.js": {
+   "materialen": 2,
+   "css": 3
+  },
+  "game/js/portalcut3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/postgame.js": {
+   "materialen": 2,
+   "css": 13
+  },
+  "game/js/quaywalls.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/racedecor.js": {
+   "materialen": 0,
+   "css": 3
+  },
+  "game/js/radiostudio.js": {
+   "materialen": 0,
+   "css": 7
+  },
+  "game/js/railway3d.js": {
+   "materialen": 0,
+   "css": 4
+  },
+  "game/js/regatta.js": {
+   "materialen": 4,
+   "css": 0
+  },
+  "game/js/reklametaxi3d.js": {
+   "materialen": 1,
+   "css": 2
+  },
+  "game/js/roadclosures3d.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/roadsurface.js": {
+   "materialen": 0,
+   "css": 6
+  },
+  "game/js/rondvaartchase.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/rooms3d.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/scene3d.js": {
+   "materialen": 6,
+   "css": 0
+  },
+  "game/js/searchlight.js": {
+   "materialen": 5,
+   "css": 0
+  },
+  "game/js/shopmodels3d.js": {
+   "materialen": 2,
+   "css": 53
+  },
+  "game/js/shops.js": {
+   "materialen": 3,
+   "css": 26
+  },
+  "game/js/sidejob_bezorger.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/sidejob_bieten.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/sidejob_boerderij.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/sidejob_farmchores.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/sidejob_fietsdepot.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/sidejob_stad.js": {
+   "materialen": 5,
+   "css": 0
+  },
+  "game/js/sidejob_taxi.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/sidejob_vracht.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/sidejobprops3d.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/sidejobs.js": {
+   "materialen": 0,
+   "css": 9
+  },
+  "game/js/simkolom3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/skatepark.js": {
+   "materialen": 0,
+   "css": 4
+  },
+  "game/js/skyprops3d.js": {
+   "materialen": 7,
+   "css": 0
+  },
+  "game/js/snackautomaat.js": {
+   "materialen": 3,
+   "css": 2
+  },
+  "game/js/spikestrips3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/stationlife3d.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/stationtravel.js": {
+   "materialen": 0,
+   "css": 9
+  },
+  "game/js/storyprops.js": {
+   "materialen": 3,
+   "css": 1
+  },
+  "game/js/storyprops3d.js": {
+   "materialen": 2,
+   "css": 5
+  },
+  "game/js/streekplekken3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/streetclutter.js": {
+   "materialen": 0,
+   "css": 74
+  },
+  "game/js/streetfurniture3d.js": {
+   "materialen": 0,
+   "css": 13
+  },
+  "game/js/streetsigns.js": {
+   "materialen": 0,
+   "css": 3
+  },
+  "game/js/taxirank.js": {
+   "materialen": 2,
+   "css": 2
+  },
+  "game/js/terrain3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/throwables.js": {
+   "materialen": 4,
+   "css": 0
+  },
+  "game/js/thuis3d.js": {
+   "materialen": 0,
+   "css": 10
+  },
+  "game/js/tilewatermask.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/trafficlights.js": {
+   "materialen": 6,
+   "css": 0
+  },
+  "game/js/trailer.js": {
+   "materialen": 5,
+   "css": 0
+  },
+  "game/js/trailerprops.js": {
+   "materialen": 0,
+   "css": 8
+  },
+  "game/js/treininterieur.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/ufo3d.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/vehicle.js": {
+   "materialen": 7,
+   "css": 0
+  },
+  "game/js/vehicledoors3d.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/vliegschool.js": {
+   "materialen": 3,
+   "css": 0
+  },
+  "game/js/voetbal.js": {
+   "materialen": 5,
+   "css": 4
+  },
+  "game/js/voetbalpubliek.js": {
+   "materialen": 2,
+   "css": 0
+  },
+  "game/js/vrachtruimte3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/waterplekken3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/waymarkers3d.js": {
+   "materialen": 3,
+   "css": 3
+  },
+  "game/js/weapondrops.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/wildlife.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/worldevents.js": {
+   "materialen": 1,
+   "css": 4
+  },
+  "game/js/worldlife3d.js": {
+   "materialen": 1,
+   "css": 0
+  },
+  "game/js/worldmarker3d.js": {
+   "materialen": 2,
+   "css": 2
+  }
+ }
+}

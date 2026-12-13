@@ -19,6 +19,7 @@ import { railViewDistance, railChunkWanted, RAIL_VIEW } from './viewdist.js';
 const CHUNK = 250;
 let VIEW = RAIL_VIEW.min; // the view distance for rails and trains (railViewDistance)
 import { railChunkAllowed, railChunkCooled, RAIL_CHUNK_BUDGET_MS, RAIL_SYNC_MOVE_M } from './railbudget.js';
+import { dsWereld } from './worldpalette.js';
 
 // #651: een tijdsbudget in plaats van een vast aantal chunks per frame
 export const railChunkStats = { disposed: 0, skipped: 0, frames: 0, chunks: 0, maxChunks: 0, lastMs: 0, budget: RAIL_CHUNK_BUDGET_MS };
@@ -37,17 +38,17 @@ const trainViews = new Map();
 
 // Ballast sits between grass (layer 1) and sidewalks (layer 2) of roadsurface.js.
 const BALLAST_MAT = new THREE.MeshStandardMaterial({
-  color: 0x6f675d, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -6,
+  color: dsWereld(0x6f675d), roughness: 1, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -6,
 });
-const SLEEPER_MAT = new THREE.MeshStandardMaterial({ color: 0x8b877f, roughness: 0.95 });
+const SLEEPER_MAT = new THREE.MeshStandardMaterial({ color: dsWereld(0x8b877f), roughness: 0.95 });
 const RAIL_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.55, side: THREE.DoubleSide });
 const PANEL_MAT = new THREE.MeshStandardMaterial({
-  color: 0x6d6a64, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -36,
+  color: dsWereld(0x6d6a64), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -36,
 });
 const SLEEPER_GEO = new THREE.BoxGeometry(0.26, 0.1, 2.5);
-const DECK_MAT = new THREE.MeshStandardMaterial({ color: 0x8e8a83, roughness: 0.9, side: THREE.DoubleSide });
+const DECK_MAT = new THREE.MeshStandardMaterial({ color: dsWereld(0x8e8a83), roughness: 0.9, side: THREE.DoubleSide });
 const EMBANK_MAT = new THREE.MeshStandardMaterial({
-  color: 0x66714b, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -6,
+  color: dsWereld(0x66714b), roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -6,
 });
 const PIER_GEO = new THREE.BoxGeometry(0.9, 1, 3.4).translate(0, 0.5, 0);
 const DECK_Z = 2.6;
@@ -470,12 +471,12 @@ function crossTexture() {
   return t;
 }
 
-const POST_MAT = new THREE.MeshLambertMaterial({ color: 0xe8e8e2 });
-const DARK_MAT = new THREE.MeshLambertMaterial({ color: 0x1a1b1d });
+const POST_MAT = new THREE.MeshLambertMaterial({ color: dsWereld(0xe8e8e2) });
+const DARK_MAT = new THREE.MeshLambertMaterial({ color: dsWereld(0x1a1b1d) });
 let BOOM_MAT = null;
 let CROSS_MAT = null;
-const LAMP_ON = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
-const LAMP_OFF = new THREE.MeshBasicMaterial({ color: 0x3a0d0a });
+const LAMP_ON = new THREE.MeshBasicMaterial({ color: dsWereld(0xff2a1a) });
+const LAMP_OFF = new THREE.MeshBasicMaterial({ color: dsWereld(0x3a0d0a) });
 export const CROSSING_LAMPS = { on: LAMP_ON, off: LAMP_OFF };
 const POST_GEO = new THREE.CylinderGeometry(0.07, 0.07, 3.3, 8);
 const LAMP_GEO = new THREE.CircleGeometry(0.13, 14);
@@ -488,7 +489,7 @@ const HOOD_GEO = new THREE.BoxGeometry(0.16, 0.02, 0.3).translate(0.15, 2.3 + 0.
 const BELL_GEO = new THREE.BoxGeometry(0.2, 0.26, 0.2).translate(0.11, 1.8, 0);
 const HORN_GEO = new THREE.ConeGeometry(0.09, 0.16, 8).rotateZ(-Math.PI / 2).translate(0.25, 1.8, 0);
 const BAND_GEO = new THREE.CylinderGeometry(0.078, 0.078, 0.32, 8).translate(0, 1.2, 0);
-const BAND_MAT = new THREE.MeshLambertMaterial({ color: 0xd4202a });
+const BAND_MAT = new THREE.MeshLambertMaterial({ color: dsWereld(0xd4202a) });
 
 function ensureCrossingMats() {
   if (!BOOM_MAT) BOOM_MAT = new THREE.MeshLambertMaterial({ map: stripeTexture() });
@@ -626,16 +627,16 @@ function mat(color, opts = {}) {
   if (!m) { m = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.15, ...opts }); matCache.set(key, m); }
   return m;
 }
-const GLASS_MAT = new THREE.MeshStandardMaterial({ color: 0x1c2631, roughness: 0.2, metalness: 0.4, emissive: 0xffe2a8, emissiveIntensity: 0 });
+const GLASS_MAT = new THREE.MeshStandardMaterial({ color: dsWereld(0x1c2631), roughness: 0.2, metalness: 0.4, emissive: 0xffe2a8, emissiveIntensity: 0 });
 // De glasbanden van de salon (#847): doorzichtig, zodat het interieur van een nabije trein door de ramen te zien is.
 // De voorruit van de cabine en het glas van de tussenmodule houden GLASS_MAT (die hoeven niet doorzichtig te zijn).
 const SALOON_GLASS = new THREE.MeshStandardMaterial({
-  color: 0x20303c, roughness: 0.25, metalness: 0.3, transparent: true, opacity: 0.5, depthWrite: false,
+  color: dsWereld(0x20303c), roughness: 0.25, metalness: 0.3, transparent: true, opacity: 0.5, depthWrite: false,
   emissive: 0xffe2a8, emissiveIntensity: 0,
 });
-const HEAD_MAT = new THREE.MeshBasicMaterial({ color: 0xfff6dc });
-const TAIL_MAT = new THREE.MeshBasicMaterial({ color: 0xff1a10 });
-const LAMP_DARK = new THREE.MeshBasicMaterial({ color: 0x33302c });
+const HEAD_MAT = new THREE.MeshBasicMaterial({ color: dsWereld(0xfff6dc) });
+const TAIL_MAT = new THREE.MeshBasicMaterial({ color: dsWereld(0xff1a10) });
+const LAMP_DARK = new THREE.MeshBasicMaterial({ color: dsWereld(0x33302c) });
 
 function box(group, w, h, d, material, x, y, z = 0) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);

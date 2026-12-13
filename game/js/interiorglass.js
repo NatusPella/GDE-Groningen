@@ -1,6 +1,7 @@
 import { vcMaterial } from './pixelart3d.js';
 import { onSettingsChange } from './settings.js';
 import { shaderTable, SHOP_KINDS } from './winkelkit.js';
+import { glslPalette, glslVec, OFFICE_WALL, OFFICE_FLOOR } from './interiorlook.js';
 
 import { GLASS_FAR_LIT_GAIN } from './litpanes.js';
 import { PANE_HOME, PANE_GROUND, PANE_SHOP, PANE_OFFICE, paneUV } from './paneuv.js';
@@ -103,12 +104,7 @@ const float IG_FAR0 = 100.0;
 const float IG_FAR1 = 150.0;
 float igH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
-const vec3 IG_WALL[8] = vec3[8](
-  vec3(0.96, 0.91, 0.74), vec3(0.96, 0.82, 0.66), vec3(0.76, 0.90, 0.78), vec3(0.70, 0.84, 0.94), vec3(0.97, 0.88, 0.52), vec3(0.94, 0.72, 0.68), vec3(0.82, 0.76, 0.92), vec3(0.55, 0.82, 0.80));
-const vec3 IG_FABRIC[8] = vec3[8](
-  vec3(0.80, 0.22, 0.20), vec3(0.30, 0.62, 0.30), vec3(0.95, 0.76, 0.25), vec3(0.20, 0.42, 0.72), vec3(0.16, 0.62, 0.62), vec3(0.90, 0.42, 0.55), vec3(0.92, 0.50, 0.20), vec3(0.52, 0.38, 0.72));
-const vec3 IG_WOOD[4] = vec3[4](
-  vec3(0.82, 0.58, 0.30), vec3(0.90, 0.76, 0.52), vec3(0.58, 0.36, 0.20), vec3(0.62, 0.74, 0.76));
+${glslPalette()}
 
 float igBox(vec3 ro, vec3 ird, vec3 b0, vec3 b1, inout vec3 n) {
   vec3 t0 = (b0 - ro) * ird, t1 = (b1 - ro) * ird;
@@ -516,7 +512,7 @@ vec3 igInterior(IgPane q, vec3 N, vec3 V, float dist, out float fres) {
   float detail = smoothstep(90.0, 30.0, dist);
 
   int st = int(mod(floor(q.K / 8.0), ${SHOP_KINDS.length}.0));
-  vec3 wallC = shop ? uShopWall[st].rgb : office ? vec3(0.88, 0.89, 0.9) : IG_WALL[int(s1 * 7.99)];
+  vec3 wallC = shop ? uShopWall[st].rgb : office ? ${glslVec(OFFICE_WALL)} : IG_WALL[int(s1 * 7.99)];
   wallC *= wallC;
 
   float shopStyle = igH(vec2(floor(q.K / 8.0), 3.7));
@@ -649,7 +645,7 @@ vec3 igInterior(IgPane q, vec3 N, vec3 V, float dist, out float fres) {
       float big = mod(floor(hp.x * 0.8) + floor(hp.z * 0.8), 2.0);
       alb = fl.rgb * (fl.a < 0.5 ? 0.9 : (fl.a < 1.5 ? (ch < 1.0 ? 1.0 : 0.62) : (big < 1.0 ? 1.0 : 0.85)));
     }
-    else if (office) alb = vec3(0.22, 0.24, 0.26);
+    else if (office) alb = ${glslVec(OFFICE_FLOOR)};
     else if (s3 < 0.22) alb = IG_FABRIC[int(s2 * 7.99)] * 0.8;
     else {
       vec3 wood = IG_WOOD[int(s3 * 3.99)];

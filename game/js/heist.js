@@ -42,6 +42,7 @@ import { gastheerMee, opdrachtId, deelnemers } from './coopmissie.js';import * a
 import { gezienStap } from './heistzicht.js'; // #989: de gezien-meter
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { getSettings } from './settings.js';
+import { dsWereld } from './worldpalette.js';
 import { qteStandVan, heistHulp, heistBreedte } from './qte.js'; // #962: Normaal / Makkelijk / Overslaan: ruimere zone en eerder hulp van de metgezel
 import { timingGrace } from './timingassist.js'; // #957: de zekering- en slotbalk zijn ruimer per stand en hulp
 import { gastenMeeAanBoord } from './groepwarp.js'; // Samen spelen: de gasten gaan mee in de vluchtboot
@@ -70,7 +71,7 @@ const DOZER_SEED = 2208;
 const GUARD_SHIRT = 0x2b3340;
 const OVERALL = { shirt: 0x4e6a72, pants: 0x4e6a72, shoes: 0x23272a, cap: 0x39474d };
 const GETAWAY_BOAT = { ...BOAT_KINDS.rubberboot, maxSpeed: 7.5, accel: 3.2, color: '#1c1f22', cabin: '#d9412b' };
-const CONE_MAT = () => new THREE.MeshBasicMaterial({ color: 0xffe3a0, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
+const CONE_MAT = () => new THREE.MeshBasicMaterial({ color: dsWereld(0xffe3a0), transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
 
 // Speech bubbles of the night guards (voiced, scripts/voicelines_collect.mjs).
 const GUARD_LINES = {
@@ -262,8 +263,8 @@ function buildDoor(id, d) {
   pivot.rotation.y = -uAngle(d.room);
   const w = r.hw * 2 - 0.08, h = Math.min(2.5, r.h - 0.2);
   const mat = d.glass
-    ? new THREE.MeshStandardMaterial({ color: 0xcfe6e0, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.2, depthWrite: false })
-    : new THREE.MeshStandardMaterial({ color: 0x5b4632, roughness: 0.8 });
+    ? new THREE.MeshStandardMaterial({ color: dsWereld(0xcfe6e0), transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.2, depthWrite: false })
+    : new THREE.MeshStandardMaterial({ color: dsWereld(0x5b4632), roughness: 0.8 });
   const panel = new THREE.Mesh(new THREE.BoxGeometry(0.07, h, w), mat);
   panel.position.set(0, h / 2, w / 2 + 0.04);
   pivot.add(panel);
@@ -338,17 +339,17 @@ export function placeHeistProps(world, fuseSpot, vitrineSpot) {
     box(g, 1.0, 1.0, 1.0, 0xd9d4c7, 0, 0.5, 0);
     box(g, 0.46, 0.08, 0.46, 0x9c1628, 0, 1.04, 0, 0x4a0010);
     // the museum spotlight on the case, as a soft beam (no real light)
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.75, 3.4, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.75, 3.4, 16, 1, true), new THREE.MeshBasicMaterial({ color: dsWereld(0xfff2d0), transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     beam.position.y = 3.5;
     g.add(beam);
-    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshBasicMaterial({ color: 0xf4f0e2, side: THREE.DoubleSide }));
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), new THREE.MeshBasicMaterial({ color: dsWereld(0xf4f0e2), side: THREE.DoubleSide }));
     card.rotation.x = -Math.PI / 2 + 0.25;
     card.position.set(0.05, 1.09, 0.04);
     card.visible = false;
     g.add(card);
     // frosted, warm-lit glass: you see a golden glow, not what lies on the cushion
     const lidG = new THREE.Group();
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.9), new THREE.MeshStandardMaterial({ color: 0xf3e6c4, emissive: 0x8a6418, emissiveIntensity: 0.55, transparent: true, opacity: 0.82, roughness: 0.6, metalness: 0.1, depthWrite: false }));
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.9), new THREE.MeshStandardMaterial({ color: dsWereld(0xf3e6c4), emissive: 0x8a6418, emissiveIntensity: 0.55, transparent: true, opacity: 0.82, roughness: 0.6, metalness: 0.1, depthWrite: false }));
     glass.position.y = 1.38;
     lidG.add(glass);
     box(lidG, 0.94, 0.05, 0.94, 0xb8a36a, 0, 1.77, 0);
@@ -379,7 +380,7 @@ export function heistSpotAt(map, id) {
 
 function guardMesh(seed = GUARD_LOOK.seed) {
   const m = buildPersonMesh(GUARD_SHIRT, 0xd9b08c, { ...GUARD_LOOK, seed });
-  const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.3, 6), new THREE.MeshBasicMaterial({ color: 0xfff1c4 }));
+  const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.3, 6), new THREE.MeshBasicMaterial({ color: dsWereld(0xfff1c4) }));
   torch.rotation.z = Math.PI / 2;
   torch.position.set(0.45, 1.15, 0.22);
   torch.userData.own = true;
@@ -402,7 +403,7 @@ function addGuard(spec) {
   w.mesh = guardMesh(w.seed);
   w.mesh.position.set(w.x, 0, w.y);
   if (spec.smoke) {
-    w.ember = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff7a2a }));
+    w.ember = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), new THREE.MeshBasicMaterial({ color: dsWereld(0xff7a2a) }));
     w.ember.position.set(0.18, 1.5, 0.26);
     w.ember.userData.own = true;
     w.mesh.add(w.ember);
@@ -446,7 +447,7 @@ function addWatcher(world, q, tan, kind, phase, group) {
   H.root.add(w.cone);
   const g = new THREE.Group();
   g.position.set(spot.x, 0, spot.y);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 6), new THREE.MeshStandardMaterial({ color: 0x2c2f33 }));
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 6), new THREE.MeshStandardMaterial({ color: dsWereld(0x2c2f33) }));
   pole.position.y = 1.7;
   g.add(pole);
   const head = new THREE.Group();
@@ -1203,8 +1204,8 @@ function buildLasers() {
   g.rotation.y = -uAngle('zaal3');
   const beamGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 5);
   beamGeo.rotateZ(Math.PI / 2);
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-  const glowMat = new THREE.MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false });
+  const beamMat = new THREE.MeshBasicMaterial({ color: dsWereld(0xff3a2a), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const glowMat = new THREE.MeshBasicMaterial({ color: dsWereld(0xff2a1a), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false });
   const glowGeo = new THREE.CylinderGeometry(0.05, 0.05, 1, 6);
   glowGeo.rotateZ(Math.PI / 2);
   const half = r.hl - 0.06;

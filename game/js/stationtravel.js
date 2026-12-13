@@ -31,6 +31,7 @@ import { perronMateriaal, perronTegelUV, RAND_M, RAND_KLEUR } from './stationper
 import { start3dRit } from './reisrit3d.js'; // #926: het kaartje is een echte rit
 import { ritPlan } from './meerijden.js';
 import { ticketRitOptie } from './stationticketrit.js';
+import { dsWereld } from './worldpalette.js';
 
 // Fast travel by train between the on-map stations (map.stations): a ticket
 // machine at each, a small menu, a short skippable ride cinematic.
@@ -409,10 +410,10 @@ function buildPlatform(px, py, tx, ty, nx, ny) {
     ramp.receiveShadow = true;
     g.add(ramp);
   }
-  const glass = new THREE.MeshLambertMaterial({ color: 0x9fb8c0, transparent: true, opacity: 0.45 });
+  const glass = new THREE.MeshLambertMaterial({ color: dsWereld(0x9fb8c0), transparent: true, opacity: 0.45 });
   // de kap boven de halte is een leien dak, geen blauw vlak (#502): het verzadigde blauw
   // (0x2d5fa8) las 's nachts als een tweede, lichtgevend perron boven de vloer
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 1.8), new THREE.MeshLambertMaterial({ color: 0x55606a }));
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 1.8), new THREE.MeshLambertMaterial({ color: dsWereld(0x55606a) }));
   const back = new THREE.Mesh(new THREE.BoxGeometry(6, 2.2, 0.05), glass);
   for (const [m, o, h] of [[roof, 0.9, PLAT_TOP + 2.35], [back, 1.4, PLAT_TOP + 1.12]]) {
     m.position.set(12, h, side * o);
@@ -423,7 +424,7 @@ function buildPlatform(px, py, tx, ty, nx, ny) {
   // voetganger of fiets past er tussen, een auto niet (#436)
   const cx = px + nx * PLAT_OFF, cy = py + ny * PLAT_OFF;
   const paalGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.9, 8);
-  const paalMat = new THREE.MeshLambertMaterial({ color: 0xe3b81f });
+  const paalMat = new THREE.MeshLambertMaterial({ color: dsWereld(0xe3b81f) });
   for (const e of [-1, 1]) {
     const lx = e * (PLAT_LEN / 2 + RAMP_LEN);
     for (const o of [-PAAL_GAT, PAAL_GAT]) {
@@ -507,8 +508,8 @@ function buildPlatformCurved(row, tx0, ty0, nx0, ny0) {
   // de kap en de achterwand: een stuk van het midden af, op het stuk lint dat daar ligt
   const mid = Math.min(n - 1, (n >> 1) + 3), [mtx, mty] = tan(mid);
   const f = platformFrame(g, c[mid][0], c[mid][1], mtx, mty);
-  const glass = new THREE.MeshLambertMaterial({ color: 0x9fb8c0, transparent: true, opacity: 0.45 });
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 1.8), new THREE.MeshLambertMaterial({ color: 0x55606a }));
+  const glass = new THREE.MeshLambertMaterial({ color: dsWereld(0x9fb8c0), transparent: true, opacity: 0.45 });
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 1.8), new THREE.MeshLambertMaterial({ color: dsWereld(0x55606a) }));
   const back = new THREE.Mesh(new THREE.BoxGeometry(6, 2.2, 0.05), glass);
   for (const [m, o, h] of [[roof, 0.9, PLAT_TOP + 2.35], [back, 1.4, PLAT_TOP + 1.12]]) {
     m.position.set(0, h, side * o);
@@ -517,7 +518,7 @@ function buildPlatformCurved(row, tx0, ty0, nx0, ny0) {
   }
   // paaltjes aan de voet van de hellingen (een voetganger of fiets past er tussen, een auto niet, #436)
   const paalGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.9, 8);
-  const paalMat = new THREE.MeshLambertMaterial({ color: 0xe3b81f });
+  const paalMat = new THREE.MeshLambertMaterial({ color: dsWereld(0xe3b81f) });
   for (const r of row.r) {
     const ux = r.b[0] - r.a[0], uy = r.b[1] - r.a[1], l = Math.hypot(ux, uy) || 1, qx = -uy / l, qy = ux / l;
     for (const o of [-PAAL_GAT, PAAL_GAT]) {

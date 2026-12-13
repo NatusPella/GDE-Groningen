@@ -30,6 +30,7 @@ import { repairPriceOf } from './reparatieprijs.js';
 import { reparatieFactor } from './karakterbonus.js';
 import { wantedClearCooldownLeft, markWantedCleared } from './heatcooldown.js'; // #838: spuiterij-cooldown
 import { resetAir } from './aircraftdamage.js';
+import { dsWereld } from './worldpalette.js';
 import { onderdelenAlbum, bouwAuto, onderdelenGebouwd } from './onderdelenlive.js'; // #837: Eigen Maaksel
 
 // Garages: every Garage Knalpot branch (from the OSM car repair shops) and
@@ -665,16 +666,16 @@ export function updateGarages(dt, w, gast = false) {
 
 // --- 3D ----------------------------------------------------------------------------
 
-const BRICK = new THREE.MeshLambertMaterial({ color: 0x8e4a38 });
-const POMP_WALL = new THREE.MeshLambertMaterial({ color: 0xe8e6e0 });
-const ROOF = new THREE.MeshLambertMaterial({ color: 0x3a3d40 });
-const FLOOR = new THREE.MeshLambertMaterial({ color: 0x6f7275 });
-const DOOR = new THREE.MeshLambertMaterial({ color: 0xb9bcbf });
-const TRIM = new THREE.MeshLambertMaterial({ color: 0xc98a16 });
-const PUMP = new THREE.MeshLambertMaterial({ color: 0x2f6b3f });
-const LAMP = new THREE.MeshBasicMaterial({ color: 0xfff2d0 });
-const LOKET_GLASS = new THREE.MeshLambertMaterial({ color: 0x24343d });
-const LOKET_BACK = new THREE.MeshLambertMaterial({ color: 0x1b1c1f });
+const BRICK = new THREE.MeshLambertMaterial({ color: dsWereld(0x8e4a38) });
+const POMP_WALL = new THREE.MeshLambertMaterial({ color: dsWereld(0xe8e6e0) });
+const ROOF = new THREE.MeshLambertMaterial({ color: dsWereld(0x3a3d40) });
+const FLOOR = new THREE.MeshLambertMaterial({ color: dsWereld(0x6f7275) });
+const DOOR = new THREE.MeshLambertMaterial({ color: dsWereld(0xb9bcbf) });
+const TRIM = new THREE.MeshLambertMaterial({ color: dsWereld(0xc98a16) });
+const PUMP = new THREE.MeshLambertMaterial({ color: dsWereld(0x2f6b3f) });
+const LAMP = new THREE.MeshBasicMaterial({ color: dsWereld(0xfff2d0) });
+const LOKET_GLASS = new THREE.MeshLambertMaterial({ color: dsWereld(0x24343d) });
+const LOKET_BACK = new THREE.MeshLambertMaterial({ color: dsWereld(0x1b1c1f) });
 const SHARED = new Set([BRICK, POMP_WALL, ROOF, FLOOR, DOOR, TRIM, PUMP, LAMP, LOKET_GLASS, LOKET_BACK]);
 for (const m of SHARED) m.userData.shared = true;
 const BOX = new THREE.BoxGeometry(1, 1, 1);

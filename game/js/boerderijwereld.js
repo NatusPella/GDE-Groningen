@@ -42,6 +42,7 @@ import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
 import { boerderijHudKlaar, boerderijHudTik } from './farmhud.js';
 
 import { devWarn } from './devwarn.js';
+import { dsWereld } from './worldpalette.js';
 export const SPAWN_R = 230;            // zo dichtbij worden erf, machines en velden gebouwd
 export const DESPAWN_R = 330;          // zo ver weg gaan ze weer weg
 export const KOPPEL_R = 6.5;           // m van het koppelpunt van de trekker tot het werktuig
@@ -171,13 +172,13 @@ function bouwErf(w, erfId, pos) {
   const d = PC.erfDef(erfId);
   const g = new THREE.Group();
   g.name = 'boerderij-erf-' + erfId;
-  const vloer = new THREE.Mesh(new THREE.PlaneGeometry(56, 62), new THREE.MeshLambertMaterial({ color: 0x9b9486 }));
+  const vloer = new THREE.Mesh(new THREE.PlaneGeometry(56, 62), new THREE.MeshLambertMaterial({ color: dsWereld(0x9b9486) }));
   vloer.rotation.x = -Math.PI / 2; vloer.position.set(0, 0.05, 17);
   g.add(vloer);
   doos(g, -11, 2, -9, 9, 4, 7, 0xd2bfa0); dak(g, -11, 5.1, -9, 9, 7, 0x8a3b2e);
   doos(g, 8, 3, -10, 14, 6, 9, 0xa3452f); dak(g, 8, 7.1, -10, 14, 9, 0x4a4540);
-  if (d.silo) { const s = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 11, 10), new THREE.MeshLambertMaterial({ color: 0xb5b8bb })); s.position.set(-21, 5.5, -9); s.castShadow = true; g.add(s); }
-  const vat = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.6, 10), new THREE.MeshLambertMaterial({ color: 0x2c5a8f }));
+  if (d.silo) { const s = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 11, 10), new THREE.MeshLambertMaterial({ color: dsWereld(0xb5b8bb) })); s.position.set(-21, 5.5, -9); s.castShadow = true; g.add(s); }
+  const vat = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.6, 10), new THREE.MeshLambertMaterial({ color: dsWereld(0x2c5a8f) }));
   vat.rotation.z = Math.PI / 2; vat.position.set(0, 0.9, 3); vat.castShadow = true; g.add(vat);
   doos(g, 0, 0.45, 3, 1.8, 0.1, 1.2, 0x3a3d40);
   g.position.set(pos.x, grond(w, pos.x, pos.y), pos.y);
@@ -468,9 +469,9 @@ export function afnemerPlek(w, gewas, x, y) {
 function bouwLosplek(w, p) {
   const g = new THREE.Group();
   g.name = 'boerderij-losplek-' + p.gewas + '-' + p.i;
-  const vlak = new THREE.Mesh(new THREE.CircleGeometry(AFLEVER_R * 0.8, 24), new THREE.MeshLambertMaterial({ color: 0xb9b4a8, transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }));
+  const vlak = new THREE.Mesh(new THREE.CircleGeometry(AFLEVER_R * 0.8, 24), new THREE.MeshLambertMaterial({ color: dsWereld(0xb9b4a8), transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }));
   vlak.rotation.x = -Math.PI / 2; vlak.position.y = 0.06; g.add(vlak);
-  const rand = new THREE.Mesh(new THREE.RingGeometry(AFLEVER_R * 0.8 - 0.5, AFLEVER_R * 0.8, 32), new THREE.MeshLambertMaterial({ color: 0xe8c547, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, depthWrite: false }));
+  const rand = new THREE.Mesh(new THREE.RingGeometry(AFLEVER_R * 0.8 - 0.5, AFLEVER_R * 0.8, 32), new THREE.MeshLambertMaterial({ color: dsWereld(0xe8c547), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, depthWrite: false }));
   rand.rotation.x = -Math.PI / 2; rand.position.y = 0.07; g.add(rand);
   const px = AFLEVER_R * 0.8 + 1.5;
   doos(g, px, 2.2, 0, 0.18, 4.4, 0.18, 0x5a5d60);
@@ -641,7 +642,7 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   if (cellen.instanceColor) cellen.instanceColor.needsUpdate = true;
   group.add(cellen);
   // de hoekpalen
-  const paal = new THREE.CylinderGeometry(0.12, 0.12, 1.7, 5), palenMat = new THREE.MeshLambertMaterial({ color: 0xc8a96a });
+  const paal = new THREE.CylinderGeometry(0.12, 0.12, 1.7, 5), palenMat = new THREE.MeshLambertMaterial({ color: dsWereld(0xc8a96a) });
   for (const [x, y] of [[rijen[0].ax, rijen[0].ay], [rijen[RIJEN - 1].ax, rijen[RIJEN - 1].ay], [rijen[0].bx, rijen[0].by], [rijen[RIJEN - 1].bx, rijen[RIJEN - 1].by]]) {
     const pm = new THREE.Mesh(paal, palenMat); pm.position.set(x, grond(w, x, y) + 0.85, y); group.add(pm);
   }
@@ -654,7 +655,7 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   const hash = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
   // voren: vijf lage ruggen per cel in elke rij; zichtbaar op een geploegd veld en terwijl je ploegt, kleiner onder een jong gewas
   const vBanen = 5;
-  const voren = new THREE.InstancedMesh(voorGeometrie(WT.CEL), new THREE.MeshLambertMaterial({ vertexColors: true, color: 0x4a321b, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), RIJEN * N * vBanen);
+  const voren = new THREE.InstancedMesh(voorGeometrie(WT.CEL), new THREE.MeshLambertMaterial({ vertexColors: true, color: dsWereld(0x4a321b), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), RIJEN * N * vBanen);
   const vorenItems = [];
   {
     const toon = stand.fase === 'geploegd' || (stand.fase === 'gezaaid' && stadiumVan(Math.min(1, Math.max(0, (uren - stand.gezaaidOp) / (g ? g.groeiUren : 1)))) === 0);
