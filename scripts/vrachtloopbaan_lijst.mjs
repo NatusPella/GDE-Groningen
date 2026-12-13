@@ -8,7 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import './node3d.mjs';
-const { MOMENTS, introTalk } = await import('../game/js/truckcareer.js');
+const { MOMENTS, introTalk, NA_LOKET } = await import('../game/js/truckcareer.js');
 const { DUO, styleOf, langOf, TAMMO_ACCENT } = await import('./tts_cast.mjs');
 
 // Stemmen voor wie niet in het duo zit: nuchter Nederlands, geen dialect.
@@ -21,6 +21,7 @@ const cast = (s) => DUO[s] || EXTRA[s] || null;
 const regels = [];
 for (const [rang, lijst] of Object.entries(MOMENTS)) for (const [speaker, text] of lijst) regels.push({ speaker, text, area: `vracht-rang${rang}` });
 for (const r of introTalk('vracht')) regels.push({ speaker: r.speaker, text: r.text, area: 'vracht-eerstedag' });
+for (const [speaker, text] of NA_LOKET) regels.push({ speaker, text, area: 'vracht-naloket' });
 
 const tekens = regels.reduce((a, r) => a + r.text.length, 0);
 const spraak = regels.length * 0.6 + tekens / 14;

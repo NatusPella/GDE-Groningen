@@ -297,5 +297,44 @@
   "tag": "nuchter, op een werkdag",
   "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; planner van een transportbedrijf, nuchtere man van een jaar of zestig. Tone: nuchter, op een werkdag.",
   "file": "planner_reinder/eerst_koppelen_achteruit_eronder_tot_hij_klikt_dan_laden_rij_589a56aa.mp3"
+ },
+ {
+  "key": "Anita|Een jaar stempels was genoeg. Dit is een jaar weg.",
+  "speaker": "Anita",
+  "text": "Een jaar stempels was genoeg. Dit is een jaar weg.",
+  "area": "vracht-naloket",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Callirrhoe",
+  "who": "Nederlandse vrouw, lacherig en ad rem",
+  "tag": "nuchter, op een werkdag",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: nuchter, op een werkdag.",
+  "file": "anita/een_jaar_stempels_was_genoeg_dit_is_een_jaar_weg_d019a984.mp3"
+ },
+ {
+  "key": "Tammo|Ik had liever een bank met stuur. Dit komt dichtbij.",
+  "speaker": "Tammo",
+  "text": "Ik had liever een bank met stuur. Dit komt dichtbij.",
+  "area": "vracht-naloket",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Orus",
+  "who": "dry, deadpan man in his thirties",
+  "tag": "nuchter, op een werkdag",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: nuchter, op een werkdag.",
+  "file": "tammo/ik_had_liever_een_bank_met_stuur_dit_komt_dichtbij_7399278c.mp3"
+ },
+ {
+  "key": "Planner Reinder|Hunze Vrachtvervoer, Reinder. De dame van het Loket belde: twee mensen, een oplegger, een planning. Jullie dus.",
+  "speaker": "Planner Reinder",
+  "text": "Hunze Vrachtvervoer, Reinder. De dame van het Loket belde: twee mensen, een oplegger, een planning. Jullie dus.",
+  "area": "vracht-naloket",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Alnilam",
+  "who": "planner van een transportbedrijf, nuchtere man van een jaar of zestig",
+  "tag": "nuchter, op een werkdag",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; planner van een transportbedrijf, nuchtere man van een jaar of zestig. Tone: nuchter, op een werkdag.",
+  "file": "planner_reinder/hunze_vrachtvervoer_reinder_de_dame_van_het_loket_belde_twee_ca19b139.mp3"
  }
 ]

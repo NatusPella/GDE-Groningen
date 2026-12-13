@@ -93,7 +93,7 @@ const INTRO = [
 const talk = (regels) => regels.map(([speaker, text]) => ({ speaker, text, voice: null, channel: 'stem', textOnly: true }));
 // Na het Loket (het eerste echte baantje van Tammo en Tessa, vak Kantoor): een vrije keuze voor een verzonnen bedrijf; zij kiezen Hunze Vrachtvervoer. Wie het Loket
 // niet deed hoort alleen Reinder. Vier korte regels, nooit een eis.
-const NA_LOKET = [
+export const NA_LOKET = [
   ['Anita', 'Een jaar stempels was genoeg. Dit is een jaar weg.'],
   ['Tammo', 'Ik had liever een bank met stuur. Dit komt dichtbij.'],
   ['Planner Reinder', 'Hunze Vrachtvervoer, Reinder. De dame van het Loket belde: twee mensen, een oplegger, een planning. Jullie dus.'],
