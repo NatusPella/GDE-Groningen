@@ -1,9 +1,10 @@
 // Instrumenten, kleppen, landingsgestel en wind van het arcade-vliegtuig (#444, #397).
 //   node scripts/instrumenten_test.mjs
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { makePlane, stepPlane, PLANE, tegenwind } from '../game/js/arcadeplane.js';
 import { planeInput, planeStatus, attachPlane, flyPlaneVehicle } from '../game/js/planecontrol.js';
-import { zomerWind, kompasGraden, kompasLetters, windUit, instrumentData, BEDIENING, UITLEG_INSTAPPEN } from '../game/js/instrumenten.js';
+import { zomerWind, windRichting, kompasGraden, kompasLetters, windUit, instrumentData, BEDIENING, UITLEG_INSTAPPEN } from '../game/js/instrumenten.js';
 
 const flat = () => 0;
 const dt = 1 / 60;
@@ -91,5 +92,12 @@ ok(v2.gear === false && v2.flaps === 0, 'flyPlaneVehicle volgt G');
 // teksten: Nederlands, geen merken
 ok(/kleppen/i.test(UITLEG_INSTAPPEN) && /landingsgestel/i.test(BEDIENING), 'uitleg noemt kleppen en gestel');
 ok(!/\b(the|and|you|your|flaps|gear)\b/i.test(UITLEG_INSTAPPEN + BEDIENING), 'alleen Nederlands');
+
+// de vliegwind volgt het weer van de wereld (world.weather.windAngle), niet het nooit geschreven world.windAngle (golf 4 g4)
+ok(windRichting({ weather: { windAngle: 1.2 } }) === 1.2, 'windRichting leest world.weather.windAngle');
+ok(windRichting({ windAngle: 2.5 }) === 0 && windRichting(null) === 0 && windRichting({ weather: {} }) === 0, 'zonder weer: naar het oosten, geen NaN');
+ok(Math.abs(zomerWind(0, windRichting({ weather: { windAngle: Math.PI / 2 } })).y) > 0.5, 'een weer met wind naar het zuiden geeft een vliegwind naar het zuiden');
+{ const src = readFileSync(new URL('../game/js/planeflight.js', import.meta.url), 'utf8');
+  ok(!/w\.windAngle/.test(src) && /windRichting\(w\)/.test(src), 'planeflight.js leest de wind via windRichting'); }
 
 console.log(`instrumenten_test: alles goed (${n} controles)`);

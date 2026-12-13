@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makePlane, stepPlane, PLANE, veldBaan, dichtstbijVeld, puntOpStrip, kiesBestemming, veldRoute, vluchtTussenVelden } from '../game/js/arcadeplane.js';
+import { makePlane, stepPlane, PLANE, ASSIST, energyAccel, groundEffect, veldBaan, dichtstbijVeld, puntOpStrip, kiesBestemming, veldRoute, vluchtTussenVelden } from '../game/js/arcadeplane.js';
 
 const flat = () => 0;
 const dt = 1 / 60;
@@ -85,5 +85,19 @@ assert.ok(terug && terug.van.id === bestemming.id, 'je vertrekt vanaf het tweede
 assert.strictEqual(terug.naar.id, 'eelde', 'terug naar Eelde');
 assert.ok(!vluchtTussenVelden([VELDEN[0]], plekken.eelde.x, plekken.eelde.y, { thuis: 'eelde' }), 'zonder tweede veld geen etappe');
 assert.strictEqual(veldRoute({ x: 0, y: 0 }, null), null, 'zonder bestemming geen route');
+
+// --- hoogte tegen snelheid en grondeffect (golf 4 g4) ---------------------------------------------
+{
+  assert.ok(energyAccel(0.4) < 0 && energyAccel(-0.4) > 0 && energyAccel(0) === 0, 'klimmen remt, duiken versnelt');
+  assert.strictEqual(ASSIST.energy, 0, 'de ontspannen stand houdt zijn eigen snelheid vast');
+  const vlucht = (pitch) => { const q = makePlane(0, 0, 300, 0); q.onGround = false; q.speed = 40; q.vz = 0;
+    for (let i = 0; i < 120; i++) stepPlane(q, { throttle: 0.5, pitch }, 1 / 60, flat); return q.speed; };
+  assert.ok(vlucht(0.5) < vlucht(0) && vlucht(-0.5) > vlucht(0), 'neus omhoog kost vaart, neus omlaag geeft vaart');
+  assert.strictEqual(groundEffect(PLANE.groundEffect + 1), 1, 'hoog boven de grond geen effect');
+  assert.ok(Math.abs(groundEffect(0) - PLANE.groundSink) < 1e-9 && groundEffect(2) > groundEffect(0) && groundEffect(2) < 1, 'dichter bij de grond meer kussen');
+  const zak = (spec) => { const q = makePlane(0, 0, 3, 0); q.onGround = false; q.speed = 40; q.vz = -4;
+    for (let i = 0; i < 12; i++) stepPlane(q, { throttle: 0.4, pitch: -0.1 }, 1 / 60, flat, () => true, spec); return q.vz; };
+  assert.ok(zak(PLANE) > zak({ ...PLANE, groundEffect: 0 }), 'het grondeffect dempt de zinkgang vlak boven de baan');
+}
 
 console.log('arcadeplane_test ok');

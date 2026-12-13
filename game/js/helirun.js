@@ -21,6 +21,7 @@ import { speakerHtml } from './speakers.js';
 import { dualHtml } from './subtitles.js';
 import { clamp } from './util.js';
 import * as P from './heliplan.js';
+import { WERK, huidigeVariant, isWerk, werkStat, PHOTO_SCORE, HOLD, makeComfort, comfortStep, comfortScore } from './heliwerk.js';
 import { storyLines } from './storytext.js';
 import { getSettings } from './settings.js';
 import { keyWord, keyName, physicalKey } from './controls.js';
@@ -87,6 +88,9 @@ const VARIANTS = {
     doneText: 'Tammo heeft de aktetas met het koopboek!', failText: 'De ballon verdwijnt over de Dollard…', catchText: 'Blijf bij de ballon: binnen de gele ring, rustig',
   },
 };
+
+// De vijf opdrachten van de loopbaan Lucht (heliwerk.js): elk een eigen titel, regel en teller; geen ballon.
+for (const [id, w] of Object.entries(WERK)) VARIANTS[id] = { title: w.title, sub: w.sub, timeLimit: w.timeLimit, ringBonus: w.ringBonus, doneText: w.doneText, failText: w.failText, catchText: w.rule, zonderBallon: true, ...w };
 
 let world = null;
 let scene = null;
@@ -420,7 +424,7 @@ function updateHud(dt) {
   }
   setVal('speed', `${Math.round(Math.hypot(v.vx || 0, v.vy || 0) * 3.6)} km/u`);
   setVal('rings', ringCounter(r.st, r.ringsTotal).text);
-  setVal('dist', b.phase === 'ground' ? 'nog aan de grond' : fmtDist(Math.hypot(b.x - v.x, b.y - v.y)));
+  setVal('dist', r.V.zonderBallon ? (r.tgt ? fmtDist(Math.hypot(r.tgt.x - v.x, r.tgt.y - v.y)) : '') : b.phase === 'ground' ? 'nog aan de grond' : fmtDist(Math.hypot(b.x - v.x, b.y - v.y)));
   setVal('score', String(Math.max(0, Math.round(r.score))));
   hud.altMe.style.top = altY(v.z);
   hud.altBal.style.top = altY(b.z);
@@ -431,7 +435,7 @@ function updateHud(dt) {
   if (hud.cache.alt !== lbl) { hud.cache.alt = lbl; hud.altLbl.textContent = lbl; }
   if (r.t > 16) hud.help.style.opacity = '0';
   // the arrow: the target's bearing relative to the nose, its distance and height
-  const guide = r.phase === 'fly' && !!tgt;
+  const guide = r.phase === 'fly' && !!tgt && !r.V.zonderHints; // de proefvlucht: zonder aanwijzingen
   hud.guide.hidden = !guide;
   if (guide) {
     const rel = Math.atan2(tgt.y - v.y, tgt.x - v.x) - v.angle;
@@ -557,7 +561,7 @@ export function startHeliRun(opts = {}) {
     timer: 0, burn: 0, burnLeft: 0, nextBurn: 2, burnSeq: 0, burnDur: 0, age: 0, scripted: true,
   };
   if (!w.balloons) w.balloons = [];
-  w.balloons.push(b);
+  if (!V.zonderBallon) w.balloons.push(b); // de werkvarianten van de loopbaan Lucht hebben geen ballon
 
   const ringLeg = plan.legs.find((l) => l.kind === 'rings');
   run = {
@@ -566,7 +570,7 @@ export function startHeliRun(opts = {}) {
     ringsTotal: ringLeg ? ringLeg.rings.length : 0, tgt: null, legLabel: '', said: new Set(), faded: false,
     say: { queue: [], cur: null, t: 0, until: 0 }, startPad, cam: null, fov: null,
     prevCine: { hide: w.cinematicHidePlayers, nav: w.cinematicHideNav },
-    start: { x: pl.x, y: pl.y, angle: pl.angle }, result: null, actor: pl,
+    start: { x: pl.x, y: pl.y, angle: pl.angle }, result: null, actor: pl, comfort: V.rustig ? makeComfort() : null,
   };
   run.rings = ringLeg ? buildRings(ringLeg) : null;
   run.beacon = buildBeacon();
@@ -605,7 +609,8 @@ function finish(success, why = '') {
   if (success) r.score += timeBonus;
   const score = Math.max(0, Math.round(r.score));
   let medal = 0;
-  if (success) for (let m = 3; m >= 1; m--) if (score >= MEDALS[m]) { medal = m; break; }
+  const MED = r.V.medals ? [0, 0, r.V.medals[0], r.V.medals[1]] : MEDALS;
+  if (success) for (let m = 3; m >= 1; m--) if (score >= MED[m]) { medal = m; break; }
   if (success && !medal) medal = 1;
   r.result = {
     variant: r.variant, success, aborted: false, score, medal, medalName: MEDAL_NAMES[medal], rings: r.st.ringsHit,
@@ -624,11 +629,12 @@ function finish(success, why = '') {
   sfx(success ? 'prestatie' : 'notify', 0.8);
   if (success) {
     recordStat(world, 'heliRuns');
+    if (isWerk(r.variant)) recordStat(world, werkStat(r.variant)); // de eigen teller van de opdracht (story.js dienst, telling 'vlucht')
     setStatMax(world, 'heliBest', score);
-    unlockAchievement(world, 'ballonjacht');
     unlockAchievement(world, 'umcg_heli');
+    if (!isWerk(r.variant)) unlockAchievement(world, 'ballonjacht'); // de werkvarianten zijn geen Ballonjacht
     if (r.variant === 'ballonjacht') recordChallengeResult(world, 'ballonjacht', { value: score, medal });
-    if (medal === 3) unlockAchievement(world, 'ballonjacht_goud');
+    if (medal === 3 && !isWerk(r.variant)) unlockAchievement(world, 'ballonjacht_goud');
   }
 }
 
@@ -780,8 +786,12 @@ function legStarted(leg) {
   const r = run;
   r.legLabel = leg ? leg.label || '' : '';
   if (!leg) return;
-  if (leg.kind === 'rings') {
-    if (r.b.phase === 'ground') P.launchBalloon(r.b);
+  if (leg.kind === 'hold') {
+    hud.catchEl.hidden = false;
+    hud.catchLbl.textContent = r.V.catchText;
+    flash(leg.label || 'Hang stil', 2.2);
+  } else if (leg.kind === 'rings') {
+    if (r.b.phase === 'ground' && !r.V.zonderBallon) P.launchBalloon(r.b);
     sayLines('spot');
     flash(withLier(r.variant) ? 'De ballon stijgt op!' : 'Door de ringen!', 2);
   } else if (leg.kind === 'catch') {
@@ -792,7 +802,7 @@ function legStarted(leg) {
     flash('Naar de mand!', 1.6);
   } else if (leg.kind === 'pad') {
     hud.catchEl.hidden = true;
-    flash(leg.why === 'spoed' ? 'Spoedje: naar het UMCG' : 'Terug naar het UMCG', 2);
+    flash(r.V.zonderBallon ? 'Land op de H van het UMCG' : leg.why === 'spoed' ? 'Spoedje: naar het UMCG' : 'Terug naar het UMCG', 2);
   } else if (leg.kind === 'cruise') {
     beginCruise(leg);
   } else if (leg.kind === 'pickup') {
@@ -827,7 +837,15 @@ function onEvents(events) {
       sayLines('caught');
       // the new M12 ends at the basket: the flight on to the Eemshaven is the scene after it
       if (r.variant === 'rooster') { r.finishAt = r.t + 7; }
+    } else if (e === 'snel') {
+      flash('Te snel: het spandoek is niet te lezen', 1.4);
+    } else if (e === 'photo') {
+      r.score += PHOTO_SCORE;
+      sfx('prestatie', 0.7);
+      flash(r.variant === 'ambulance' ? 'Patiënt aan boord!' : 'Foto genomen!', 2);
     } else if (e === 'landed' && d === 'home') {
+      if (r.V.landScore) r.score += r.V.landScore;
+      if (r.comfort) r.score += comfortScore(r.comfort);
       finish(true);
       return;
     } else if (e === 'landed') {
@@ -1001,6 +1019,7 @@ function stepHeliRun(dt, w) {
     r.tgt = P.legTarget(r.plan, r.st, r.b, r.pads, v);
     const held = flyWith(dt, autopilot ? P.pilotKeys(v, r.tgt, mode) : null);
     if (!v.wrecked) P.assist(v, held, r.tgt, dt, mode, r.b);
+    if (r.comfort) comfortStep(r.comfort, v, dt);
     const hp = v.health;
     onEvents(P.advance(r.plan, r.st, v, r.b, dt));
     if (!run) return;
@@ -1008,7 +1027,7 @@ function stepHeliRun(dt, w) {
       if (r.lastHp !== undefined && hp < r.lastHp - 2) { r.hits++; r.score -= HIT_PENALTY; }
       r.lastHp = v.health;
       updateCatchHud();
-      const far = r.b.phase !== 'ground' && Math.hypot(r.b.x - v.x, r.b.y - v.y) > r.goneM && !!leg && (leg.kind === 'rings' || leg.kind === 'catch');
+      const far = !r.V.zonderBallon && r.b.phase !== 'ground' && Math.hypot(r.b.x - v.x, r.b.y - v.y) > r.goneM && !!leg && (leg.kind === 'rings' || leg.kind === 'catch');
       if (v.wrecked || v.health <= 0) finish(false, 'De Wieken Wubbo is neergestort. Rotor Roelf is niet blij.');
       else if (far) finish(false, r.V.failText);
       else if (r.finishAt && r.t >= r.finishAt && !r.say.cur && !r.say.queue.length) finish(true);
@@ -1037,10 +1056,28 @@ function animateBurner(dt) {
   b.yaw += 0.01 * dt;
 }
 
+function updateHoldHud() {
+  const r = run, c = r.st.check;
+  hud.catchBar.style.width = `${(r.st.catchP / HOLD.need) * 100}%`;
+  const left = Math.max(1, Math.ceil(HOLD.need - r.st.catchP));
+  const lbl = `${r.V.catchText} · nog ${left} s`;
+  if (hud.cache.catchLbl !== lbl) { hud.cache.catchLbl = lbl; hud.catchLbl.textContent = lbl; }
+  const tip = (ok, good, bad) => `<span class="${ok ? 'ok' : ''}">${ok ? good : bad}</span>`;
+  const tips = [
+    tip(c.okPos, 'plek goed', `naar het punt (${Math.round(c.d)} m)`),
+    tip(c.okZ, 'hoogte goed', c.dz > 0 ? `lager (${key('control')})` : `hoger (${key(' ')})`),
+    tip(c.okV, 'stil genoeg', `rustiger: laat ${key('w')} los`),
+    ...(r.plan.legs[r.st.leg] && r.plan.legs[r.st.leg].focus ? [tip(c.okFocus, 'neus naar het doel', 'draai de neus naar het doel')] : []),
+  ].join(' · ');
+  if (hud.cache.tips !== tips) { hud.cache.tips = tips; hud.catchTips.innerHTML = tips; }
+}
+
 function updateCatchHud() {
   const r = run;
   const c = r.st.check;
   if (!c || hud.catchEl.hidden) return;
+  const cur = r.plan.legs[r.st.leg];
+  if (cur && cur.kind === 'hold') { updateHoldHud(); return; }
   hud.catchBar.style.width = `${(r.st.catchP / P.CATCH.need) * 100}%`;
   const left = Math.max(1, Math.ceil(P.CATCH.need - r.st.catchP));
   const lbl = `${r.V.catchText} · nog ${left} s`;
@@ -1137,7 +1174,7 @@ export function tryHeliSpotInteract(w) {
   const why = blockReason(w);
   if (why) { w.addMessage(why, 2.5); return true; }
   if (heliRingInteract(w)) return true; // samen spelen (#1586): met gasten "Meedoen?", de heli-ringtocht tegen elkaar
-  startHeliRun({ variant: 'ballonjacht' });
+  startHeliRun({ variant: huidigeVariant() || 'ballonjacht' }); // de opdracht van de loopbaan Lucht kiest zijn eigen variant (heliwerk.js)
   return true;
 }
 

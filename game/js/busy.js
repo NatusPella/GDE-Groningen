@@ -56,3 +56,8 @@ export function registerQuitHook(fn) { if (typeof fn === 'function' && !quitHook
 export function quitRunningActivities(w) {
   for (const fn of quitHooks) { try { fn(w); } catch (e) { console.error('quit hook', e); } }
 }
+
+// Wat de host zelf in zijn eigen spel doet en geen wereldslot is (golf 4, audit B4): hengelen, padel, een duif zijn, in de trein zitten. Een gast mag dan een
+// opdracht of wedstrijd beginnen; de host telt als N en kijkt toe (coopmissie.js verzoekBlok, multiplayerwedstrijd.js).
+export const EIGEN_BEZIG = ['challenge', 'padel', 'activityGame', 'activity', 'heliRun', 'pigeon', 'train'];
+export const hostEigenBezig = (world) => !!world && playerBusy(world, EIGEN_BEZIG).busy;

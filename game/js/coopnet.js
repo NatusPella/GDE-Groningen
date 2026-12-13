@@ -37,7 +37,7 @@ import { verhaalRol, openerNaam, charInfo } from './coopplayers.js';
 import { KLOK_EVERY, klokEvent, leesKlokEvent, KlokVolger } from './net/speelklok.js';
 import { HASH_EVERY, viewOf, hashEvent, leesHashEvent, DesyncMonitor } from './net/desync.js';
 import { PING_TOETSEN, PING_TEKST, pingPlek, pingMarkers, pingRegel, afzender as pingSender } from './coopping.js';
-import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase as zinNeemOp, mayReceive as zinMag, toggleMuteState as zinWisselStand, muteStateOf as zinStandVan, forgetSender, PHRASE_TTL } from './multiplayerphrases.js';
+import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase as zinNeemOp, mayReceive as zinMag, toggleMuteState as zinWisselStand, muteStateOf as zinStandVan, forgetSender, PHRASE_TTL, emoteGebaar, EMOTE_DUUR } from './multiplayerphrases.js';
 import { readTune, tuneEvent, tuneRecipients, createRadioGroup, tunePace, receiveTune, groupLeave, groupChannel, groupFootReset, tuneAfterBoarding } from './radiogroup.js';
 import { goalEvent, readGoal, receiveGoal, answerGoal, openGoal, createGoalState, recipients as doelOntvangers, defaultReach, roleInVehicle, occupancyOf, goalPace } from './multiplayergoal.js';
 import { spelersRijen, groepenVoor, wegMelding } from './coopspelers.js'; import { stapGastZwem, GAST_ZWEMTEMPO } from './coopzwem.js'; // een gast zwemt en duikt (#1579)
@@ -75,6 +75,7 @@ import { driveButtons, resetDriveButtons } from './multiplayerdrivebuttons.js';
 import { OFFENCE_KINDS, gastVerkeersboete } from './offences.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
+import { gastResetAlles } from './gastreset.js';
 import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } from './multiplayerwedstrijd.js';
 import { wedKaartTik } from './coopwedstrijd3d.js';
 import { bijbaanStart, bijbaanBeloning, bijbaanEind, bijbaanHelpers, bijbaanStemmers, bijbaanHostTik, bijbaanGastTik, bijbaanGastReset, bijbaanGastStop, bijbaanHandleGast, bijbaanHandleHost, bijbaanVoorNieuwe, bijbaanWeg, bijbaanHostMee, bijbaanAantal, zetBijbaanHaken } from './coopbijbaan.js';
@@ -1637,6 +1638,7 @@ export function handleEvent(world, body, van = 0) {
       const r = receivePhrase(phraseStateOf(world), body, a, now(world), phrasesEnabled());
       if (!r.toon) return false;
       if (world.addMessage) world.addMessage(r.regel, PHRASE_TTL);
+      const gebaar = emoteGebaar(r.zin.id); if (gebaar && Number.isInteger(afz)) (world.coopEmotes || (world.coopEmotes = {}))[afz] = { gebaar, tot: now(world) + EMOTE_DUUR }; // het gebaar op de figuur van de afzender (coopfigures3d.js)
       return true;
     }
     case 'doel': { // een gedeeld navigatiedoel (multiplayergoal.js): de host stuurt het naar de juiste spelers, de ontvanger kiest zelf (J of N)
@@ -2723,6 +2725,7 @@ export function stopCoopNet(world) {
   if (outfitKoppeling) { outfitKoppeling(); outfitKoppeling = null; }
   if (n.role === 'client' && duelLokaal(world)) { try { world.postgameActions && world.postgameActions.stop && world.postgameActions.stop(); } catch (e) { devWarn('coopnet', e); } wisLokaalDuel(world); } // een duel van Jelle op zijn eigen scherm stopt met de sessie: zijn boot of brommer weg, zijn lichaam terug (golf2 p22b)
   zetEigenVoertuigenTerug(world, n); // de eigen voertuigen van de gast komen terug (ook na een overdracht: de volgende startHost of startClient ziet de eigen lijst)
+  if (n.role === 'client') gastResetAlles(world, (naam, e) => devWarn('coopnet', e)); // vliegles, vluchtdienst, kadedienst en Hogelandrit van de gast stoppen zonder host (audit B1)
   if (n.role === 'client') { wedGastReset(world); bijbaanGastReset(world); heistGastTik(world, 0, null); world.coopHeistRol = null; world.coopHeistGast = null; } // een race tegen elkaar op zijn scherm houdt op (#443); de rolstap van de inbraak ook (#438)
   if (n.role === 'client') gastVerhaalHerlaad(world); // een meegesprongen verhaal staat ook in het lopende spel, anders overschrijft de volgende save het (#429)
   if (n.role === 'client' && n.stash) {

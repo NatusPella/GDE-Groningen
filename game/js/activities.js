@@ -71,6 +71,7 @@ import { registerBusyProbe, registerQuitHook } from './busy.js';
 import { hoofdspeler } from './players.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty } from './difficulty.js'; // #800: diensten volgen de moeilijkheidsstand
+import { registreerGastReset } from './gastreset.js'; // een gast zonder host houdt zijn dienst niet vast (golf 4, audit B1)
 export { activityBlock, iconDisc };
 
 Object.assign(gameUi, { getScene, showBanner, showCard });
@@ -258,6 +259,8 @@ function dienstActiviteit(cfg) {
   const gastRuns = new Map(); // gastheer: plek -> run
   let gastMeldt = false;      // gast: een dienst loopt (de gastheer rekent)
   let gastStandGemeld = null; // gast: de stand die de gastheer al kent
+  // Zonder host (audit B1): bord en doel van de gast verdwijnen en hij kan opnieuw starten, ook na een hostwissel.
+  registreerGastReset('dienst-' + cfg.id, (w) => { if (!gastMeldt && !gastStandGemeld) return; gastMeldt = false; gastStandGemeld = null; if (w.dienstDoel && w.dienstDoel.id === cfg.id) w.dienstDoel = null; if (board) board.hide(); });
   const naarGast = (w, slot, body) => { if (w.coopDienstNaar) w.coopDienstNaar(slot, { id: cfg.id, ...body }); };
 
   function gastStart(w, slot, stand) {

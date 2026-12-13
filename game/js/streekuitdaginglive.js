@@ -8,6 +8,7 @@
 import { hoofdspeler } from './players.js';
 import { ALLEEN_EIGEN_SPEL } from './coopgast.js';
 import { setUserWaypoint, clearUserWaypoint } from './routing.js';
+import { registreerGastReset } from './gastreset.js';
 import { recordChallengeResult, getChallengeRecord } from './achievements.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
@@ -154,6 +155,8 @@ function gastBericht(w, b) {
   }
   return false;
 }
+// Zonder host (audit B1): de rit van de gast stopt en zijn HUD en waypoint verdwijnen.
+registreerGastReset('hogelandrit', () => { if (!gastRit) return; gastRit = null; simHudTik(0, null); clearUserWaypoint(); });
 DIENST_API.set('hogelandrit', {
   verzoek(w, slot, b) { if (b && b.a === 'stop') { gastStop(w, slot, 'Hogelandrit gestopt'); return true; } return false; },
   bericht: gastBericht,

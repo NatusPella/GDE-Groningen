@@ -66,6 +66,7 @@ const BASE_DEFAULTS = {
   liveTreinen: true,
   // Luchtverkeersleiding (atc.js, 29-11): de toren en de verkeersinformatie praten mee tijdens het vliegen (opstijgen, landen, verkeer, weer, noodmeldingen); lokaal per speler. Uit = geen meldingen, ook geen ondertitel.
   luchtverkeersleiding: true,
+  vliegstand: 'volg', // golf 4 g4: het vliegmodel los van de moeilijkheid: volg, ontspannen of pittig (planeassist.js)
   // Anoniem bezoek tellen (webversie) (webcount.js, ADR 0055): één pixelverzoek per paginalading op de Pages-versie, zonder cookies of id; standaard aan,
   // uit te zetten onder Instellingen > Spel. Heeft geen effect in de desktop-app of op Android. Een oud bestand zonder de sleutel valt op deze standaard terug.
   webTelling: true,
@@ -283,6 +284,7 @@ function load() {
     if (!TAP_MODES.includes(out.tikStand)) out.tikStand = DEFAULTS.tikStand;
     if (!hasKey(SUBTITLE_SIZES, out.subtitleSize)) out.subtitleSize = DEFAULTS.subtitleSize;
     if (typeof out.showSubtitles !== 'boolean') out.showSubtitles = DEFAULTS.showSubtitles;
+    if (!['volg', 'ontspannen', 'pittig'].includes(out.vliegstand)) out.vliegstand = DEFAULTS.vliegstand;
     if (typeof out.luchtverkeersleiding !== 'boolean') out.luchtverkeersleiding = DEFAULTS.luchtverkeersleiding;
     if (!['slim', 'alles', 'minimaal'].includes(out.hudMode)) out.hudMode = DEFAULTS.hudMode;
     if (!['nooit', 'lucht', 'altijd'].includes(out.minimapNorth)) out.minimapNorth = DEFAULTS.minimapNorth;
@@ -434,7 +436,7 @@ function notify(key) {
 const CHOICES = {
   subtitleContrast: SUBTITLE_CONTRASTS, colorBlind: COLOR_BLIND_MODES, padLayout: PAD_LAYOUT_CHOICES, hintSource: HINT_SOURCE_CHOICES,
   touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
-  hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
+  vliegstand: ['volg', 'ontspannen', 'pittig'], hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS,
   onlineFiguur: ONLINE_FIGUREN,
 };

@@ -13,7 +13,8 @@
 // Een gast kan zelf een verhaalopdracht van zijn eigen groep starten (#452). Dat gaat als verzoek aan wie het spel opende: die
 // controleert dezelfde poort (busy.js), begint de opdracht op het startpunt en legt de groep aan met de vrager als deelnemer. Een
 // lopende groep houdt zijn stand: een verzoek voegt alleen een deelnemer toe en overschrijft stap, doelen of keuzes nooit.
-import { playerBusy, gastSideJob } from './busy.js';
+import { playerBusy, gastSideJob, hostEigenBezig } from './busy.js';
+import { wantedVan } from './coopgezocht.js';
 import { standVan, antwoord as meedoenAntwoord, erfHost } from './coopmeedoen.js';
 import { jnAntwoord } from './jnvraag.js';
 export const MAX_GROEPEN = 8;  // meer gelijktijdige opdrachten dan dit kent het spel niet (zoals FOCI_MAX bij de foci)
@@ -189,14 +190,17 @@ export function wedstrijdLoopt(world) {
 
 // Waarom deze wereld nu geen opdracht van een gast kan beginnen, of null. Dezelfde poort als elke andere start (busy.js): een
 // gastheer die zelf in een opdracht, bijbaan, wedstrijd of filmpje zit, houdt de wereld bezet.
-export function verzoekBlok(world) {
+// golf 4 (audit B4, B5): `van` is de gast die het vraagt. Zijn eigen gezochtniveau telt, niet dat van de host (gezocht is per speler), en wat de
+// host zelf in zijn eigen spel doet (hengelen, padel, een duif zijn, in de trein zitten) is geen wereldslot: de host telt dan als N (EIGEN_BEZIG,
+// hostEigenBezig). Zonder `van` (de host zelf, de oude aanroepen) blijft alles een blok.
+export function verzoekBlok(world, van = 0) {
   if (!world) return MISSIE_TEKST.wacht;
-  if (world.wanted > 0) return MISSIE_TEKST.politie;
+  if (wantedVan(world, van >= 1 ? van : 0) > 0) return MISSIE_TEKST.politie;
   if (wedstrijdLoopt(world)) return MISSIE_TEKST.wedstrijd;
   if (playerBusy(world, ['cinematic']).busy) return MISSIE_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return MISSIE_TEKST.bezig;
   if (playerBusy(world, ['sideJob']).busy || gastSideJob(world)) return MISSIE_TEKST.bijbaan;
-  if (playerBusy(world, ['challenge', 'padel', 'activityGame', 'activity', 'heliRun', 'pigeon', 'train']).busy) return MISSIE_TEKST.activiteit;
+  if (!(van >= 1) && hostEigenBezig(world)) return MISSIE_TEKST.activiteit;
   if (playerBusy(world, ['respawn']).busy) return MISSIE_TEKST.wacht;
   return null;
 }
@@ -252,7 +256,7 @@ export const GASTHEER_VRAAG_S = 20; // zolang staat de vraag open; daarna telt h
 // De vraag aan de gastheer klaarzetten (coopglue.js doet dat bij het begin van de opdracht van een gast).
 export function gastheerVraag(world, id, label, sec = GASTHEER_VRAAG_S) {
   if (!world) return false;
-  world.coopGastVraag = { id: tekst(id, ID_MAX), label: tekst(label, LABEL_MAX), rest: Number.isFinite(sec) ? Math.max(1, Math.min(30, sec)) : GASTHEER_VRAAG_S };
+  world.coopGastVraag = { id: tekst(id, ID_MAX), label: tekst(label, LABEL_MAX), rest: hostEigenBezig(world) ? 0.05 : Number.isFinite(sec) ? Math.max(1, Math.min(30, sec)) : GASTHEER_VRAAG_S }; // bezig met iets eigens: meteen N (audit B4)
   return true;
 }
 

@@ -11,7 +11,8 @@ import { isCinematicActive } from './cinematics.js';
 import { buildPersonMesh, animatePersonWalk, plantFeet, setHeldWeapon, applyAttackPose, seatPose, seatedY, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { shareFeet } from './gait.js';
 import { swimMeshPose } from './swimcam.js';
-import { modularRemoteUpper } from './modularpeople.js';
+import { emoteActief } from './multiplayerphrases.js';
+import { modularRemoteUpper, modularUpper } from './modularpeople.js';
 import { avatarVan, avatarLook, avatarLabel, lookMeshArgs } from './coopspeler.js';
 import { figureKey } from './multiplayerfigure.js';
 import { ruimMeshOp } from './coopruim.js';
@@ -98,6 +99,7 @@ export function syncFigures(world, dt) {
       try { setHeldWeapon(e.mesh, f.coopWapen || null); if (f.coopWapen || f.coopFx) applyAttackPose(e.mesh, f.coopFx, world.time, remoteAim(f)); } catch (er) { /* zonder wapen */ }
     }
     if (f.coopUpper !== undefined && e.mesh.userData.qRig) { try { modularRemoteUpper(e.mesh, f.coopUpper | 0); } catch (er) { /* zonder bovenlijflaag */ devWarn('coopfigures3d', er); } }   // zwaaien, dragen, ...: de bovenlijfactie van de ander (Samen spelen, bovenlijflagen)
+    { const em = world.coopEmotes && world.coopEmotes[f.slot]; if (em && e.mesh.userData.qRig && emoteActief(em, Number.isFinite(world.time) ? world.time : Date.now() / 1000)) { try { modularUpper(e.mesh, em.gebaar, 0.3); } catch (er) { devWarn('coopfigures3d', er); } } }   // een emote van de ander (zwaaien, Moi): het gebaar loopt even
     e.prev = { x: f.x, y: f.y };
   }
   // bij de gastheer: de extra spelers in zijn voertuig zitten op hun stoel in zijn model (bij een gast doet coopentities3d.js dit voor iedereen, #434)

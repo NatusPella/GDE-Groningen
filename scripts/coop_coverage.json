@@ -2525,6 +2525,22 @@
    "reden": "Pure regel voor het rangmoment aan het eind van een dienst-stap (story.js): een verhaalstap is per speler (#429), de rangscene speelt lokaal voor wie de dienst deed en wacht tot het kalm is; geen state over het net, geen bericht."
   },
   {
+   "glob": "landinggrade",
+   "reden": "Pure rekenregel voor het landingscijfer (planeflight.js toont de kaart): het cijfer en het record zijn van de speler die vloog; de host rekent de kist van een gast met dezelfde regels en stuurt hem het cijfer als korte melding (world.coopMeld), zijn record blijft in zijn eigen save en niets is een hostrecht; valt iemand weg, dan is er geen kaart en geen verlies."
+  },
+  {
+   "glob": "heliauto",
+   "reden": "Pure daalregels voor een heli met motorstoring (heliflight.js): de heli draait op het toestel van de host en een gast bestuurt hem met zijn eigen toetsen (bestuurInvoer), dus dezelfde regels en zijn eigen flare; niets gaat over het net, niets is een hostrecht en niets staat in een save."
+  },
+  {
+   "glob": "heliwerk",
+   "reden": "Pure regels voor de vijf opdrachten van de loopbaan Lucht (ambulancevlucht, rondvlucht, luchtfoto, spandoek, proefvlucht): een verhaalstap is per speler (#429), dus de run, de eigen teller (heliRuns_<variant>), het loon en de voortgang zijn van wie de stap heeft; een gast zonder die stap kan de run niet starten en niets is een hostrecht; valt iemand weg, dan stopt alleen zijn eigen run. Een rol voor een meevlieger (fotograaf, navigator) aan de stoel staat nog open."
+  },
+  {
+   "glob": "gastreset",
+   "reden": "Opruimregister voor de gaststand van een activiteit (vliegles, vluchtdienst, kadedienst, Hogelandrit) zodra de sessie voor de gast eindigt: lokaal per speler, niets gaat over het net en niets gaat verloren (de beloning staat per gebeurtenis in de eigen save); valt de host weg of wisselt hij, dan kan de gast daarna opnieuw starten."
+  },
+  {
    "glob": "planecockpit",
    "reden": "Alleen weergave: het minimale vliegpaneel tekent de data van planeassist.js voor de eigen speler; geen toestand, beloning of bericht over het net."
   },

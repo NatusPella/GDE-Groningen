@@ -3,10 +3,11 @@
 // de landingshulp, de uitleg van drie stappen en de cockpitdata. Pittig (zonder hulp) blijft het oude model.
 //   node scripts/planeassist_test.mjs
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { makePlane, stepPlane, PLANE } from '../game/js/arcadeplane.js';
 import { attachPlane, flyPlaneVehicle, makeStrip } from '../game/js/planecontrol.js';
 import {
-  flightMode, hasAssist, speedBand, speedZone, landingGuide, nearestStrip, cockpitData, makeTutorial, stepTutorial,
+  flightMode, hasAssist, flightModeFor, assistFor, cleanFlightSetting, FLIGHT_SETTING, EERSTE_LESSEN, speedBand, speedZone, landingGuide, nearestStrip, cockpitData, makeTutorial, stepTutorial,
 } from '../game/js/planeassist.js';
 
 let n = 0;
@@ -266,5 +267,16 @@ for (const [i, heading] of [0.4, 2.5, -1.2, 5.0, 1.0, 3.9].entries()) {
   const sleutels = Object.keys(cockpitData(v));
   ok(!['graden', 'vz', 'flaps', 'gear', 'letters'].some((k) => sleutels.includes(k)), 'geen kompas, stijgsnelheid, kleppen of gestel in de ontspannen cockpit');
 }
+
+// ---- de eigen vlieginstelling los van de moeilijkheid (golf 4 g4) ---------------------------------------------------------------
+ok(flightModeFor('uitdagend', 'volg') === 'pittig' && flightModeFor('standaard', 'volg') === 'ontspannen', 'volg: de moeilijkheid beslist');
+ok(flightModeFor('uitdagend', 'ontspannen') === 'ontspannen' && flightModeFor('standaard', 'pittig') === 'pittig', 'een eigen keuze wint van de moeilijkheid');
+ok(cleanFlightSetting('rommel') === 'volg' && cleanFlightSetting(undefined) === 'volg' && FLIGHT_SETTING.every((x) => cleanFlightSetting(x) === x), 'een kapotte waarde wordt volg');
+ok(assistFor({}, 'standaard', 'pittig') === false && assistFor({}, 'uitdagend', 'ontspannen') === true && assistFor(null, 'standaard', 'volg') === false, 'assistFor voor de vrije kist');
+ok(assistFor({ schoolKist: true, schoolLes: 'vt-recht' }, 'standaard', 'volg') === false, 'de schoolkist blijft pittig zolang de speler niets kiest');
+ok(assistFor({ schoolKist: true, schoolLes: 'vt-recht' }, 'uitdagend', 'ontspannen') === true && EERSTE_LESSEN.length === 5, 'de eerste vijf lessen volgen Ontspannen');
+ok(assistFor({ schoolKist: true, schoolLes: 'vt-landen' }, 'standaard', 'ontspannen') === false && assistFor({ schoolKist: true, schoolLes: 'hk-plek' }, 'standaard', 'ontspannen') === false, 'latere lessen en de heli-lessen blijven op het gevorderde model');
+{ const src = readFileSync(new URL('../game/js/settings.js', import.meta.url), 'utf8');
+  ok(/vliegstand: 'volg'/.test(src) && /out\.vliegstand/.test(src), 'settings.js kent vliegstand met een standaardwaarde en een controle'); }
 
 console.log(`planeassist_test: ${n} controles ok (traagste vlucht ${Math.round(ver)} s)`);
