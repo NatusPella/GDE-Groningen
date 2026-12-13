@@ -47,6 +47,14 @@ function placeName(world) {
 
 function say(t) { note = t; noteT = 2.2; }
 
+// #1640: in de app staat de foto zonder bewaarvenster in Afbeeldingen/GDE Groningen en opent deze knop die map; in de webversie blijft het een download.
+const desktop = () => (typeof window !== 'undefined' && window.gdeDesktop && typeof window.gdeDesktop.saveFoto === 'function' ? window.gdeDesktop : null);
+function openFotoMap() {
+  const d = desktop();
+  if (!d || typeof d.openFotoMap !== 'function') return;
+  d.openFotoMap().then((ok) => { if (!ok) say('De fotomap openen lukte niet.'); }, () => say('De fotomap openen lukte niet.'));
+}
+
 function onKey(e) {
   if (!photo) return;
   const k = e.key.toLowerCase();
@@ -55,13 +63,14 @@ function onKey(e) {
   if (k === 'escape' || k === 'f8') { stopPhotoMode(photo.world); e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (e.repeat) { if (',.[]cvzx'.includes(k) && k.length === 1 && !(photo.sessie && (k === ',' || k === '.'))) stepSetting(k); return; }
   if (k === 'enter') shoot = true;
+  else if (k === 'b') { F.toggleBar(photo.p); say(photo.p.bar ? 'Balk terug' : 'Balk weg, B zet hem terug'); }
   else if (k === 'f') { F.cycleFilter(photo.p, e.shiftKey ? -1 : 1); say(F.FILTERS.find((x) => x.id === photo.p.filter).naam); }
   else if (k === 'g') photo.p.grid = !photo.p.grid;
   else if (k === 'h') { F.resetFreeCam(photo.p); say('Camera weer bij Tammo'); }
   else if ((k === 't' || k === ',' || k === '.') && photo.sessie) say('Tijd en weer staan vast in Samen spelen');
   else if (k === 't') { F.cycleWeather(photo.p, 1); applyWeather(); say(`Weer: ${F.weatherLabel(photo.p)}`); }
   else stepSetting(k);
-  if (['m', 'tab', 'p', 'v', 'c', 'e', 'q', 'r', 'o', 'n', 'u', 'h'].includes(k) || k === 'f' || k === 'g' || k === 't') e.stopImmediatePropagation();
+  if (['m', 'tab', 'p', 'v', 'c', 'e', 'q', 'r', 'o', 'n', 'u', 'h', 'b'].includes(k) || k === 'f' || k === 'g' || k === 't') e.stopImmediatePropagation();
 }
 function stepSetting(k) {
   const p = photo.p;
@@ -139,7 +148,7 @@ function buildOverlay() {
     [['w', 'Vooruit'], ['s', 'Achteruit'], ['a', 'Links'], ['d', 'Rechts'], [' ', 'Omhoog'], ['control', 'Omlaag']].map(([k, l]) => `<button type="button" class="foto-btn foto-mv" data-foto-mv="${k}">${l}</button>`).join('') +
     '</div><div class="foto-bar"></div><div class="foto-note"></div>';
   wireTouch(overlay);
-  overlay.addEventListener('click', (e) => { if (e.target.closest('[data-foto-stop]')) stopPhotoMode(); else if (e.target.closest('[data-foto-shoot]')) shoot = true; });
+  overlay.addEventListener('click', (e) => { if (e.target.closest('[data-foto-stop]')) stopPhotoMode(); else if (e.target.closest('[data-foto-shoot]')) shoot = true; else if (e.target.closest('[data-foto-map]')) openFotoMap(); });
   document.body.appendChild(overlay);
 }
 
@@ -181,8 +190,8 @@ const KEYBTN = (k, label) => `<span class="foto-key"><span class="foto-kc" style
 const BAR_HTML =
   '<div class="foto-info" aria-live="off"></div>' +
   '<div class="foto-row foto-row-move"><span class="foto-lbl">Vrije camera</span>' + KEYBTN('W A S D', 'Lopen') + KEYBTN('Muis slepen', 'Kijken') + KEYBTN('Pijlen', 'Kijken') + KEYBTN('Spatie', 'Omhoog') + KEYBTN('Ctrl', 'Omlaag') + KEYBTN('Shift', 'Sneller') + KEYBTN('H', 'Bij Tammo') + '</div>' +
-  '<div class="foto-row"><span class="foto-lbl">Beeld</span>' + KEYBTN('F', 'Filter') + KEYBTN('T', 'Weer') + KEYBTN(', .', 'Tijd') + KEYBTN('[ ]', 'Inzoomen') + KEYBTN('C V', 'Kantelen') + KEYBTN('Z X', 'Scherpte') + KEYBTN('G', 'Raster') + '</div>' +
-  '<div class="foto-acts"><button type="button" class="foto-btn foto-go" data-foto-shoot>Foto maken <span class="foto-kc" style="display:inline-flex;vertical-align:middle">' + keyLabelHtml('Enter') + '</span></button><button type="button" class="foto-btn" data-foto-stop>Terug <span class="foto-kc" style="display:inline-flex;vertical-align:middle">' + keyLabelHtml('Esc') + '</span></button></div>';
+  '<div class="foto-row"><span class="foto-lbl">Beeld</span>' + KEYBTN('F', 'Filter') + KEYBTN('T', 'Weer') + KEYBTN(', .', 'Tijd') + KEYBTN('[ ]', 'Inzoomen') + KEYBTN('C V', 'Kantelen') + KEYBTN('Z X', 'Scherpte') + KEYBTN('G', 'Raster') + KEYBTN('B', 'Balk weg') + '</div>' +
+  '<div class="foto-acts"><button type="button" class="foto-btn foto-go" data-foto-shoot>Foto maken <span class="foto-kc" style="display:inline-flex;vertical-align:middle">' + keyLabelHtml('Enter') + '</span></button><button type="button" class="foto-btn" data-foto-map hidden>Map openen</button><button type="button" class="foto-btn" data-foto-stop>Terug <span class="foto-kc" style="display:inline-flex;vertical-align:middle">' + keyLabelHtml('Esc') + '</span></button></div>';
 
 let barInfo = '';
 let barNote = '';
@@ -191,8 +200,11 @@ function renderBar() {
   const bar = overlay.querySelector('.foto-bar');
   if (!bar.firstChild) bar.innerHTML = BAR_HTML;
   const info = `${F.hourLabel(p.hour)} · ${F.weatherLabel(p)} · ${F.FILTERS.find((f) => f.id === p.filter).naam} · beeldhoek ${Math.round(p.fov)}°${p.cam.roll ? ` · kanteling ${Math.round(p.cam.roll * 57.3)}°` : ''}${p.dof > 0 ? ` · scherpte ${Math.round(p.dof * 10)}` : ''}`;
+  const mapKnop = bar.querySelector('[data-foto-map]');
+  if (mapKnop) mapKnop.hidden = !desktop();
   if (info !== barInfo) { barInfo = info; bar.querySelector('.foto-info').textContent = info; }
   overlay.querySelector('.foto-grid').hidden = !p.grid;
+  bar.hidden = p.bar === false;
   const dof = overlay.querySelector('.foto-dof');
   dof.hidden = p.dof <= 0;
   if (p.dof > 0) dof.style.setProperty('--foto-dof', `${(p.dof * 7).toFixed(1)}px`);
@@ -305,16 +317,27 @@ function takeShot(world) {
   // regel zonder bestand en zei de melding al dat het gelukt was
   out.toBlob((blob) => {
     if (!blob) { say('Het bestand bewaren lukte niet. Probeer het nog eens.'); return; }
+    const klaar = (waar) => {
+      const nu = F.loadGallery(st); // opnieuw lezen: twee snelle foto's na elkaar overschreven elkaar anders
+      F.saveGallery(st, F.addShot(nu, shot));
+      const noot = F.galerijNoot(nu.length);
+      say(`Opgeslagen als ${file}${waar}${noot ? '. ' + noot : ''}`);
+    };
+    const d = desktop();
+    if (d) {
+      blob.arrayBuffer().then((buf) => d.saveFoto(file, new Uint8Array(buf))).then((ok) => {
+        if (ok) klaar(" in Afbeeldingen (map GDE Groningen)"); else say('Het bestand bewaren lukte niet. Probeer het nog eens.');
+      }, () => say('Het bestand bewaren lukte niet. Probeer het nog eens.'));
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = file;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    const nu = F.loadGallery(st); // opnieuw lezen: twee snelle foto's na elkaar overschreven elkaar anders
-    F.saveGallery(st, F.addShot(nu, shot));
-    const noot = F.galerijNoot(nu.length);
-    say(`Opgeslagen als ${file}${noot ? '. ' + noot : ''}`);
+    klaar('');
   }, 'image/png');
+  (world.audioEvents || (world.audioEvents = [])).push(F.shutterEvent(photo.p)); // het sluitergeluid (#1640)
   flits();
 }
 

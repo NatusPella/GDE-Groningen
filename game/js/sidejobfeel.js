@@ -46,3 +46,27 @@ export function aanrijdingReeksTekst(voor, na) {
   if (!(voor > 0)) return '';
   return na > 0 ? `je reeks zakt naar ${na}` : 'je reeks is weg';
 }
+
+// #1622: het rapportcijfer van een dienst en de Soepel-teller. Soepel = een ronde met een tempobonus (Vlot of Bliksemsnel).
+// Het cijfer is een gewone Nederlandse 1 tot 10 met een decimaal: 5 voor een dienst zonder rondes erbij, een halve punt per betaalde
+// ronde (tot zes), twee punten als elke ronde soepel was, een punt eraf per aanrijding. Een dienst die je staakt of die mislukt blijft
+// onder de 6. Zonder een betaalde ronde is er geen cijfer (null): er viel niets te beoordelen.
+export function rapportcijfer({ rondes = 0, soepel = 0, aanrijdingen = 0, kind = 'quit' } = {}) {
+  const r = Math.max(0, Math.floor(rondes) || 0);
+  if (r < 1) return null;
+  const s = Math.min(r, Math.max(0, Math.floor(soepel) || 0));
+  const a = Math.max(0, Math.floor(aanrijdingen) || 0);
+  let c = 5 + Math.min(r, 6) * 0.5 + (s / r) * 2 - a;
+  if (kind === 'fail' || kind === 'wanted') c = Math.min(c, 5.5);
+  return Math.round(Math.max(1, Math.min(10, c)) * 10) / 10;
+}
+
+export const cijferTekst = (c) => (c == null ? '' : String(c.toFixed(1)).replace('.', ','));
+
+// De regel die de speler na de dienst leest; leeg zonder cijfer.
+export function rapportRegel({ rondes = 0, soepel = 0, aanrijdingen = 0, kind = 'quit' } = {}) {
+  const c = rapportcijfer({ rondes, soepel, aanrijdingen, kind });
+  if (c == null) return '';
+  const s = Math.min(Math.floor(rondes) || 0, Math.max(0, Math.floor(soepel) || 0));
+  return `Rapportcijfer van je dienst: ${cijferTekst(c)}${s > 0 ? `, ${s} ${s === 1 ? 'ronde' : 'rondes'} soepel` : ''}.`;
+}

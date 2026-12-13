@@ -120,5 +120,18 @@ check('galerijnoot volgt het maximum', /\(3\)/.test(F.galerijNoot(3, 3)));
   check('buiten toBlob geen addShot en geen Opgeslagen meer', (ui.match(/F\.addShot\(/g) || []).length === 1 && (ui.match(/say\(`Opgeslagen als/g) || []).length === 1);
 }
 
+// #1640: sluitergeluid, balk weg, vaste fotomap
+{
+  const sp = F.createPhoto({ x: 5, y: 6, z: 1.7 }, 12);
+  const ev = F.shutterEvent(sp);
+  check('sluitergebeurtenis is de bestaande camera_shutter op de plek van de camera', ev.kind === 'camera_shutter' && ev.x === 5 && ev.y === 6);
+  check('kapotte camera geeft geen NaN in het sluitergeluid', Number.isFinite(F.shutterEvent({ cam: { x: NaN, y: Infinity } }).x));
+  check('balk staat aan bij het begin', sp.bar === true);
+  check('B zet de balk weg en weer terug', F.toggleBar(sp) === false && F.toggleBar(sp) === true);
+  const ui = fs.readFileSync(new URL('../game/js/fotomodusui.js', import.meta.url), 'utf8');
+  check('takeShot zet het sluitergeluid in de wereldgebeurtenissen', ui.includes('.push(F.shutterEvent(photo.p))'));
+  check('in de app gaat de foto via saveFoto, in het web via een download', ui.includes('d.saveFoto(file') && ui.includes('a.download = file'));
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `fotomodus_test ok (${n} checks)`);
 process.exit(bad ? 1 : 0);

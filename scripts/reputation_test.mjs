@@ -8,6 +8,7 @@ import {
   readReputation, emptyReputation, migrateReputation, adjustReputation, driftReputation, loadReputation, saveReputation, storedLegacyState,
   shopFactor, discounted, jobFactor, heatFactor, greetFactor, stareChance, reputationEffects, tierOf, TIERS, STEP_MAX, NEUTRAL,
   REPUTATION_KEY, reputationLine, reputationView, jelleMirror, CROWD_LINES, JELLE_MIRROR, STARE_LINES,
+  winkelierGroet, WINKELIER_LAAG, WINKELIER_HOOG, WINKELIER_VAST,
 } from '../game/js/reputation.js';
 import { KEYS } from '../game/js/storagekeys.js';
 import {
@@ -161,6 +162,16 @@ ok(!/world\.player/.test(src), 'geen enkelspeler-aanname (geen world.player)');
   ok(reputationScore() === 100 && shopFactorNow() === 0.9 && discountedNow(100) === 90 && reputationEffectsNow().label === 'Geliefd', 'de winkels vragen de korting van nu');
   setReputationStorage(null);
 }
+
+// #1642: de winkelier kent je
+ok(winkelierGroet(50, 1) === '' && winkelierGroet(50, 3) === '', 'gewone naam en een eerste bezoeken: geen regel');
+ok(WINKELIER_LAAG.includes(winkelierGroet(10, 1)) && WINKELIER_LAAG.includes(winkelierGroet(29.9, 7)), 'een slechte naam krijgt de wantrouwige regel, al bij het eerste bezoek');
+ok(WINKELIER_HOOG.includes(winkelierGroet(85, 1)) && WINKELIER_HOOG.includes(winkelierGroet(70, 2)), 'een goede naam krijgt de hartelijke regel');
+ok(WINKELIER_VAST.includes(winkelierGroet(50, 4)) && winkelierGroet(35, 9) === '', 'vaste klant vanaf het vierde bezoek bij een gewone naam, niet bij een matige');
+ok(winkelierGroet(10, 1) !== winkelierGroet(10, 2), 'de regel wisselt per bezoek');
+ok(winkelierGroet(NaN, NaN) === '' && winkelierGroet(undefined, -5) === '', 'kapotte invoer geeft geen regel en geen fout');
+ok([...WINKELIER_LAAG, ...WINKELIER_HOOG, ...WINKELIER_VAST].every((x) => x.length < 90 && !/winter|sneeuw/i.test(x)), 'regels kort en zomers');
+ok(fs.readFileSync(new URL('../game/js/shops.js', import.meta.url), 'utf8').includes('winkelierGroetNow(shopVisits[s.type])'), 'de winkel roept de groet bij het openen');
 
 console.log(`reputation_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

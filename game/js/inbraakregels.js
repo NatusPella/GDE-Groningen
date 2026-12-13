@@ -118,6 +118,19 @@ export function bewonerTik(b, inp, dt) {
 // Geraakt (geslagen of neergeschoten): de bewoner ligt neer en belt niet meer. Een bewoner die al gebeld had (fase 'gebeld') blijft gebeld.
 export function bewonerNeer(b) { if (b.fase !== 'gebeld') b.fase = 'neer'; return b.fase === 'neer'; }
 
+// ---- een schone klus (#1625) ----------------------------------------------------------------------------------------------------
+// Netjes werken betaalt beter: een klus is schoon als niemand je hoorde of zag (een stil slot, de bewoner slaapt nog of is er niet) en
+// je geen klap maakte (schop, schot, slaan). Schoon geeft de helft meer buit. Eén lawaaiklap of één wakkere bewoner en het is voorbij.
+export const SCHOON_FACTOR = 1.5;
+export const isLawaaiKlap = (soort) => (LAWAAI[soort] || 0) >= 0.5;
+export function isSchoneKlus({ luid = false, fase = 'weg', gezien = false } = {}) {
+  return !luid && !gezien && (fase === 'slaap' || fase === 'weg');
+}
+export const buitWaarde = (waarde, schoon) => {
+  const w = Math.max(0, Math.round(Number(waarde) || 0));
+  return schoon ? Math.round(w * SCHOON_FACTOR) : w;
+};
+
 // ---- de buit --------------------------------------------------------------------------------------------------------------------
 
 const BUIT_SOORTEN = [
@@ -187,5 +200,6 @@ export const INBRAAK_TEKST = {
   politie: 'De bewoner heeft de politie gebeld.',
   neer: 'De bewoner ligt neer. De telefoon blijft stil.',
   buit: (naam, waarde) => `Meegenomen: ${naam} (€${waarde})`,
+  schoon: (naam, waarde) => `Schoon gewerkt: ${naam} (€${waarde}, de helft meer)`,
   leeg: 'Hier valt niets meer te halen.',
 };

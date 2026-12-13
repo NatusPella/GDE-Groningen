@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {
   hash01, bewonerVan, isNacht, schopKans, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK, maakBewoner, bewonerTik, bewonerNeer,
   BEL_S, REACTIE_S, buitVan, BUIT_MAX_PER_WONING, vrijePlekken, deurPrompt, INBRAAK_TEKST, LAWAAI, GEZOCHT_BIJ_BELLEN,
+  SCHOON_FACTOR, isLawaaiKlap, isSchoneKlus, buitWaarde,
 } from '../game/js/inbraakregels.js';
 
 // determinisme: dezelfde woning heeft altijd dezelfde bewoner en buit
@@ -123,4 +124,15 @@ assert.match(bron('coopextra.js'), /MISC_INBRAAK/, 'de open woningen gaan mee in
 assert.match(bron('inbraak.js'), /w\.wanted = Math\.max\(w\.wanted \|\| 0, GEZOCHT_BIJ_BELLEN\)/, 'het telefoontje zet het gezocht-niveau');
 assert.match(bron('inbraak.js'), /deel\(w, 'politie'/, 'een gast krijgt zijn eigen niveau via de host');
 
+// #1625: een schone klus betaalt de helft meer
+assert.equal(SCHOON_FACTOR, 1.5);
+assert.ok(isLawaaiKlap('schop') && isLawaaiKlap('schot') && isLawaaiKlap('slaan') && !isLawaaiKlap('lockpick') && !isLawaaiKlap('sluip'));
+assert.ok(isSchoneKlus({ fase: 'slaap' }) && isSchoneKlus({ fase: 'weg' }));
+assert.ok(!isSchoneKlus({ fase: 'wakker' }) && !isSchoneKlus({ fase: 'belt' }) && !isSchoneKlus({ fase: 'gebeld' }) && !isSchoneKlus({ fase: 'neer' }));
+assert.ok(!isSchoneKlus({ fase: 'slaap', luid: true }) && !isSchoneKlus({ fase: 'weg', gezien: true }));
+assert.equal(buitWaarde(40, false), 40); assert.equal(buitWaarde(40, true), 60); assert.equal(buitWaarde(NaN, true), 0);
+{ const b = maakBewoner(11, 3); assert.ok(isSchoneKlus({ fase: b.fase })); bewonerTik(b, { lawaai: 1, afstand: 1 }, 0.5); assert.ok(!isSchoneKlus({ fase: b.fase }), 'een schot maakt de slaper wakker: niet meer schoon'); }
+assert.ok(INBRAAK_TEKST.schoon('Horloge', 60).includes('de helft meer'));
+{ const src = fs.readFileSync(new URL('../game/js/inbraak.js', import.meta.url), 'utf8'); assert.ok(src.includes('buitWaarde(item.waarde, schoon)') && src.includes('if (isLawaaiKlap(soort)) h.luid = true')); }
+{ const w = fs.readFileSync(new URL('../game/js/world.js', import.meta.url), 'utf8'); assert.ok(/inbraken: 0, inbraakBuit: 0/.test(w), 'de inbraakstatistieken staan in STAT_DEFAULTS en overleven dus het laden'); }
 console.log('inbraak_test: OK');

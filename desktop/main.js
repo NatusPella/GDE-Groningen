@@ -20,6 +20,7 @@ const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
 const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST } = require('./servefout.cjs');
 const { windowsDistro } = require('./windistro.cjs');
 const { cspHeaders } = require('./csp.cjs');
+const { MAP_NAAM, fotoDoelpad } = require('./fotomap.cjs');
 
 // window mode survives restarts; fullscreen unless the player chose windowed
 const STATE_FILE = () => path.join(app.getPath('userData'), 'window-state.json');
@@ -345,6 +346,21 @@ if (!app.requestSingleInstanceLock()) {
     // #1074: een schijf die vol is of een map zonder schrijfrecht gaf een afgewezen belofte in het renderproces; nu gewoon 'niet bewaard'
     try { await fs.writeFile(res.filePath, String(text).slice(0, 2_000_000), 'utf8'); } catch (e) { return false; }
     return true;
+  });
+  // #1640: een foto zonder bewaarvenster naar Afbeeldingen/GDE Groningen; false = niet bewaard
+  ipcMain.handle('gde:save-foto', async (e, name, bytes) => {
+    if (!isGameSender(e, SCHEME, HOST) || !bytes) return false;
+    const buf = Buffer.from(bytes);
+    const map = path.join(app.getPath('pictures'), MAP_NAAM);
+    const doel = fotoDoelpad(map, name, buf.length);
+    if (!doel) return false;
+    try { await fs.mkdir(map, { recursive: true }); await fs.writeFile(doel, buf); } catch (er) { return false; }
+    return true;
+  });
+  ipcMain.handle('gde:open-foto-map', async (e) => {
+    if (!isGameSender(e, SCHEME, HOST)) return false;
+    const map = path.join(app.getPath('pictures'), MAP_NAAM);
+    try { await fs.mkdir(map, { recursive: true }); return (await shell.openPath(map)) === ''; } catch (er) { return false; }
   });
   app.whenReady().then(() => {
     app.setAboutPanelOptions({

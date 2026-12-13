@@ -81,7 +81,7 @@ import { sideJobGate } from './sidejobgate.js'; // #1131: a side job opens throu
 import { sfeerVan } from './carrieresfeer.js'; // #631: de sfeer van het vak bij de baan (naam in de kaart)
 import { jobLevel as niveauVanRondes, titelVanNiveau, rondeWaarde, sidejobProfiel, accentVast } from './sidejobprofiel.js'; // #631/#667/#668
 import { bewaakGastWereld, spelerBeeld } from './sidejobwereld.js';
-import { tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst } from './sidejobfeel.js'; // game feel 22-11: tempo bonus and a streak that survives bad luck
+import { tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst, rapportRegel } from './sidejobfeel.js'; // game feel 22-11: tempo bonus and a streak that survives bad luck
 import { hoofdspeler } from './spelersregister.js';
 import { klokFactorVan, klokDt } from './bijbaanklok.js'; // Meer tijd voor de bijbaanklok, per speler
 import { shiftLengthFor, shiftState, shiftTail } from './shiftlength.js'; // G42 (#1460): een dienst duurt 3-6 minuten, stoppen mag altijd, verdiend blijft verdiend // de speler achter dit scherm doet de dienst (#446); een gast heeft zijn eigen wereldstaat (contexts, #492) en ziet die via coopbijbaan.js
@@ -529,6 +529,7 @@ function completeRound(c, res = {}) {
   const opbouw = loonOpbouw({ klus: base * SIDEJOB_PAY_MULT, niveau: fac.niveau, reeks: fac.reeks, vak: zonderVak > 0 ? pay / zonderVak : 1, extra: fac.extra, reputatie: fac.reputatie });
   // game feel 22-11: a round finished well within the time pays a tempo bonus; it counts as tip, so every participant gets it like the tip
   const tempo = c.job.tempo === false ? null : tempoBonus(pay, c.timeLeft, c.timeBudget); // job.tempo false: a timetable job, being early is no virtue
+  if (tempo) c.soepel = (c.soepel || 0) + 1; // #1622: de Soepel-teller van deze dienst
   c.timeBudget = 0;
   const tip = Math.max(0, Math.round(res.tip || 0)) + (tempo ? tempo.bonus : 0);
   const aantal = world.coopBijbaanAantal ? world.coopBijbaanAantal(owner) : 1; // 1+1=3 (#492)
@@ -665,6 +666,8 @@ function endShift(kind, reason = '', c2 = null) {
     } else if (reason) {
       world.addMessage(reason, 3);
     }
+    const rapport = rapportRegel({ rondes: c.round, soepel: c.soepel, aanrijdingen: c.accidents, kind }); // #1622: een cijfer voor je dienst
+    if (rapport && kind !== 'dead') world.addMessage(rapport, 5);
     if (c.streak > 0 && c.streak === best && best >= 3) world.addMessage(`Nieuw record bij ${job.name}: ${best} klussen op rij!`, 4);
     if (kind === 'fail' || kind === 'wanted') sayJobLine(job, 'fail');
     else if ((kind === 'quit' || kind === 'done') && c.streak > 0) sayDuoJobLine(hoofdspeler(world).character, 'end');

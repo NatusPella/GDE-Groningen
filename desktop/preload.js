@@ -25,6 +25,9 @@ contextBridge.exposeInMainWorld('gdeDesktop', {
   clipboard: { readText: () => ipcRenderer.invoke('gde:clipboard-read'), writeText: (t) => ipcRenderer.invoke('gde:clipboard-write', String(t).slice(0, 200000)) },
   // Foutrapport (errorlog.js): a save dialog, then the text to that file; true when saved
   saveTextFile: (name, text) => ipcRenderer.invoke('gde:save-text', String(name), String(text)),
+  // Fotomodus (#1640): een foto (bytes) zonder bewaarvenster naar Afbeeldingen/GDE Groningen, en die map openen
+  saveFoto: (name, bytes) => ipcRenderer.invoke('gde:save-foto', String(name), bytes),
+  openFotoMap: () => ipcRenderer.invoke('gde:open-foto-map'),
   // Coöp online (#95): alleen deze vier aanroepen; TCP en UPnP draaien in het main-proces
   coop: {
     host: (max) => ipcRenderer.invoke('gde:coop-host', max),

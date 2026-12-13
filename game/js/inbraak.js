@@ -19,7 +19,7 @@ import { devWarn } from './devwarn.js';
 import { recordStarSafe, changeReputation } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import {
   hash01, bewonerVan, maakBewoner, bewonerTik, bewonerNeer, LAWAAI, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK,
-  buitVan, vrijePlekken, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
+  buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
 } from './inbraakregels.js';
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
 import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVoor, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
@@ -69,6 +69,7 @@ export function inbraakPrompt(w, ls, dd, inside) {
 // Het geluid van de actie: de bewoner hoort het (de slaapmeter loopt op), de buren soms ook (overlast, een ster alleen met een getuige in de buurt).
 function lawaai(w, ls, h, soort, x, y, methode) {
   h.lawaai = Math.max(h.lawaai, LAWAAI[soort]);
+  if (isLawaaiKlap(soort)) h.luid = true; // #1625: na een klap is de klus niet meer schoon
   if (methode && burenHoren(methode, hash01(ls.plan.seed, 500 + h.pogingen))) { try { reportCrime(w, 'inbraakLawaai', { seen: false }); } catch (e) { devWarn('inbraak', e); /* de misdaadmeter mag de inbraak niet breken */ } }
 }
 
@@ -254,9 +255,11 @@ export function inbraakBuitNeem(w, ls, spot) {
   if (afgesproken(h.bewoner)) { meld(w, GESPREK_TEKST.afspraak, 3); return true; } // je kocht je los: de buit blijft liggen
   h.genomen.add(spot.k);
   try { noteMoney('Inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }
-  w.money = (w.money || 0) + item.waarde; h.genomenWaarde = (h.genomenWaarde || 0) + item.waarde;
-  meld(w, INBRAAK_TEKST.buit(item.naam, item.waarde), 3.6);
-  w.stats = w.stats || {}; w.stats.inbraakBuit = (w.stats.inbraakBuit || 0) + item.waarde;
+  const schoon = isSchoneKlus({ luid: h.luid, fase: h.bewoner.fase, gezien: h.gezien }); // #1625: netjes werken betaalt de helft meer, per speler
+  const waarde = buitWaarde(item.waarde, schoon);
+  w.money = (w.money || 0) + waarde; h.genomenWaarde = (h.genomenWaarde || 0) + waarde;
+  meld(w, (schoon ? INBRAAK_TEKST.schoon : INBRAAK_TEKST.buit)(item.naam, waarde), 3.6);
+  w.stats = w.stats || {}; w.stats.inbraakBuit = (w.stats.inbraakBuit || 0) + waarde;
   // de zak met buit is weg uit de woning: de plek is leeg
   spot.leeg = true;
   return true;
