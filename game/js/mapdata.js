@@ -721,6 +721,7 @@ export class GameMap {
       if (hit) return hit;
     }
     if (!first) return null;
+    console.warn(`[plaatsing] geen open plek gevonden bij ${Math.round(x)},${Math.round(y)}: eerste kandidaat zonder uitweg gebruikt`); // P28 (B23): de laatste terugval laat een spoor in het foutrapport
     const [sx, sy] = this.escapeBuilding(first.x, first.y);
     return { x: sx, y: sy, road: first.road || null };
   }
@@ -747,6 +748,7 @@ export class GameMap {
       }
     }
     const o = this.findOpenSpawn(x, y, 250, drivableOnly);
+    if (!o) console.warn(`[plaatsing] openSpotNear: niets open binnen 250 m van ${Math.round(x)},${Math.round(y)}; het oorspronkelijke punt blijft`); // P28 (B23)
     return o ? { x: o.x, y: o.y, road: o.road } : { x, y };
   }
 

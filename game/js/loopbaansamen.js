@@ -158,5 +158,5 @@ export function leesUitkering(lid, body, van) {
 }
 
 // De tekst die een speler ziet (Nederlands, zonder echte namen).
-export const vraagTekst = (soort, naamEigenaar, naamCrew) => `${naamEigenaar || 'Een medespeler'} vraagt: ${SOORTEN[soort] ? SOORTEN[soort].vraag : 'Meedoen?'}${naamCrew ? ` (${naamCrew})` : ''} J = ja, N = nee.`;
+export const vraagTekst = (soort, naamEigenaar, naamCrew) => `${naamEigenaar || 'Een medespeler'} vraagt: ${SOORTEN[soort] ? SOORTEN[soort].vraag : 'Meedoen?'}${naamCrew ? ` (${naamCrew})` : ''} {J} = ja, {N} = nee.`;
 export const uitkeringTekst = (geld, soort) => `Teambonus van de ${SOORTEN[soort] ? SOORTEN[soort].naam : 'groep'}: €${geld.toLocaleString('nl-NL')}`;

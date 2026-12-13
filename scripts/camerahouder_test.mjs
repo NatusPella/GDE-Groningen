@@ -1,0 +1,22 @@
+// P28 (B3): één houder per camerastand en een eindtoets op de stand.   node scripts/camerahouder_test.mjs
+import { readFileSync } from 'node:fs';
+import { camPoseOk, claimCamera, releaseCamera, cameraHouder } from '../game/js/camerahouder.js';
+let n = 0, fails = 0;
+const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
+const pose = { position: { x: 1, y: 2, z: 3 }, lookAt: { x: 4, y: 5 }, fov: 55, cut: true };
+ok(camPoseOk(pose), 'geldige stand');
+ok(!camPoseOk({ ...pose, position: { x: NaN, y: 2 } }) && !camPoseOk({ ...pose, lookAt: { x: 1, y: Infinity } }) && !camPoseOk({ ...pose, fov: 0 }) && !camPoseOk(null), 'NaN, oneindig, fov 0 en null zijn ongeldig');
+const w = {};
+ok(claimCamera(w, 'padel', pose) && cameraHouder(w) === 'padel', 'padel claimt');
+ok(!claimCamera(w, 'kermis', { ...pose, position: { x: NaN, y: 0 } }) && cameraHouder(w) === 'padel', 'een ongeldige stand wordt niet gezet, de houder blijft');
+ok(releaseCamera(w, 'kermis') === false && w.cameraOverride, 'een ander laat de camera van padel niet los');
+ok(releaseCamera(w, 'padel') === true && w.cameraOverride === null, 'de houder laat los');
+w.cameraOverride = { position: { x: 0, y: 0 }, lookAt: { x: 1, y: 1 } };
+ok(releaseCamera(w, 'padel') === true, 'een stand zonder bron (oude aanroeper) gaat gewoon weg');
+const sc = readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');
+ok(/&& camPoseOk\(o\)/.test(sc), 'applyCameraOverride heeft de eindtoets');
+ok(sc.split('\n').length <= 4500, 'scene3d.js blijft binnen 4500 regels');
+const pd = readFileSync(new URL('../game/js/padel.js', import.meta.url), 'utf8');
+ok(/claimCamera\(w, 'padel'/.test(pd) && /releaseCamera\(w, 'padel'\)/.test(pd) && !/w\.cameraOverride = /.test(pd), 'padel gebruikt de houder en zet de camera niet los meer');
+console.log(fails ? `${fails} van ${n} mislukt` : `ok: ${n} controles`);
+process.exit(fails ? 1 : 0);

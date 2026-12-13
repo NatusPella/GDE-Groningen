@@ -4,13 +4,20 @@
 // (Ctrl+Shift+G, gpudiag.js). De console krijgt de eerste fout en daarna elke 600e, niet elk beeld (60 per seconde met een stack is zelf een last).
 // Zuiver en zonder DOM; scripts/framesafe_test.mjs bewaakt het.
 
-export function createFrameGuard({ onFirst = null, log = null, every = 600, keep = 12 } = {}) {
+// escalate: { after, fn(naam, aantal) }: valt hetzelfde systeem `after` beelden achter elkaar uit, dan roept de guard fn één keer aan
+// (P28, B5): een systeem dat elk beeld faalt wordt anders alleen geteld, en updateMissions of updateStory die elk beeld gooien betekenen
+// een missie die nooit verder komt met één kaart in beeld.
+export function createFrameGuard({ onFirst = null, log = null, every = 600, keep = 12, escalate = null } = {}) {
   const by = new Map(); // naam -> { n, last, at }
   let total = 0;
   return {
     // Draait fn; geeft het resultaat terug, of undefined als fn een fout gooide.
     run(name, fn, a, b) {
-      try { return fn(a, b); } catch (err) { this.fail(name, err); return undefined; }
+      try {
+        const out = fn(a, b);
+        if (escalate && by.size) { const e = by.get(name); if (e && e.streak) e.streak = 0; }
+        return out;
+      } catch (err) { this.fail(name, err); return undefined; }
     },
     // quiet: een geval dat het systeem zelf heeft opgevangen (geen melding in beeld), alleen geteld voor de technische info
     fail(name, err, quiet = false) {
@@ -21,6 +28,10 @@ export function createFrameGuard({ onFirst = null, log = null, every = 600, keep
         if (!e) { e = { n: 0, last: '', first: true }; by.set(name, e); }
       }
       e.n++;
+      if (escalate && !quiet) {
+        e.streak = (e.streak || 0) + 1;
+        if (e.streak >= escalate.after && !e.escalated) { e.escalated = true; try { escalate.fn(name, e.streak); } catch (e2) { /* de escalatie mag niet zelf falen */ } }
+      }
       e.last = String((err && err.message) || err).slice(0, 160);
       if (e.first) { e.first = false; if (onFirst && !quiet) { try { onFirst(err, name); } catch (e2) { /* het melden mag niet zelf falen */ } } }
       if (log && !quiet && (e.n === 1 || e.n % every === 0)) { try { log(name, err, e.n); } catch (e2) { /* idem */ } }

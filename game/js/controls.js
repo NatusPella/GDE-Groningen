@@ -322,6 +322,27 @@ export function coopVraag(w) {
   return !!(arena && arena.keuze && arena.keuze[0] === 'wacht');
 }
 
+// P28: een J/N-vraag neemt de voertuigbesturing niet meer over. Wie rijdt of vliegt houdt zijn eigen indeling (gas, rem en
+// stuur blijven staan) en antwoordt op twee knoppen die daar vrij zijn: D-pad rechts is ja, links is nee; in de lucht
+// (roer op links/rechts) omhoog en omlaag. Een antwoord telt pas VRAAG_INLOOP_MS nadat de vraag in beeld kwam, zodat een
+// knop die de speler net voor de kaart indrukte (handrem, spring) niet per ongeluk "ja" is. Puur: geen DOM.
+export const VRAAG_INLOOP_MS = 500;
+const VRAAG_VOERTUIG = Object.freeze({ right: 'j', left: 'n' });
+const VRAAG_LUCHT = Object.freeze({ up: 'j', down: 'n' });
+const VRAAG_OVERLAY = Object.freeze({ vehicle: VRAAG_VOERTUIG, vehicleManual: VRAAG_VOERTUIG, bus: VRAAG_VOERTUIG, skutsje: VRAAG_VOERTUIG, trekker: VRAAG_VOERTUIG, heli: VRAAG_LUCHT, plane: VRAAG_LUCHT });
+// slot -> toets voor de antwoordknoppen in een voertuigindeling; null als de situatie zijn eigen coopvraag-indeling heeft
+export const vraagOverlay = (ctx) => VRAAG_OVERLAY[ctx] || null;
+// de knop (slot) voor het token J of N tijdens een vraag in deze situatie; null buiten een voertuigindeling
+export function vraagSlotFor(token, ctx) {
+  const o = VRAAG_OVERLAY[ctx];
+  if (!o) return null;
+  const k = tokenKey(token);
+  for (const slot of Object.keys(o)) if (o[slot] === k) return slot;
+  return null;
+}
+// telt een antwoord al? since: ms waarop de vraag in beeld kwam (null: geen vraag)
+export const vraagInloopKlaar = (since, now) => since == null || now - since >= VRAAG_INLOOP_MS;
+
 // De hintrij van prompts.js die zegt dat je aan de waterkant kunt hengelen (#151): zolang die rij zichtbaar is, doet X
 // de hengelactie. De selector staat hier één keer, want gamepad.js en touch.js moeten dezelfde hint volgen; anders
 // hengelt de ene bediening wel en de andere niet.

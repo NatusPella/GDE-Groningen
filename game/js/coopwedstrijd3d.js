@@ -18,7 +18,7 @@ function wedKaart(world) {
     const W = n.wed; if (!W) return null;
     if (W.u && W.u.keuze[0] === 'wacht') { // een gast startte dit: ook de host kiest of hij meedoet (#452)
       const regels = Object.keys(W.u.keuze).filter((s) => +s > 0).map((s) => `${spelerNaam((n.hub.roster.spelers || []).find((p) => p.slot === +s))}: ${W.u.keuze[s] === 'ja' ? 'doet mee' : W.u.keuze[s] === 'nee' ? 'doet niet mee' : 'kiest nog'}`);
-      return { soort: 'uitnodiging', titel: 'Meedoen?', regels: [`${W.u.wie || 'Een speler'} wil ${W.u.label} starten.`, ...regels], voet: `J = ja, N = nee (zonder antwoord loopt het zonder jou door). Nog ${Math.ceil(W.u.rest)} seconden.` };
+      return { soort: 'uitnodiging', titel: 'Meedoen?', regels: [`${W.u.wie || 'Een speler'} wil ${W.u.label} starten.`, ...regels], voet: `{J} = ja, {N} = nee (zonder antwoord loopt het zonder jou door). Nog ${Math.ceil(W.u.rest)} seconden.` };
     }
     if (W.u) {
       const regels = Object.keys(W.u.keuze).map((s) => `${spelerNaam((n.hub.roster.spelers || []).find((p) => p.slot === +s))}: ${W.u.keuze[s] === 'ja' ? 'doet mee' : W.u.keuze[s] === 'nee' ? 'doet niet mee' : 'kiest nog'}`);

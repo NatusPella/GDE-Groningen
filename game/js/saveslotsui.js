@@ -19,7 +19,7 @@
 import * as S from './saveslots.js';
 import { oskKnop } from './oskview.js';
 import { MAX_SLOTS } from './storagekeys.js';
-import { saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen, bewaarEigen, laadBewaard, wachtOpAutosaves, forkSpelId, herstelSpelId } from './savegame.js';
+import { saveFailReason, saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen, bewaarEigen, laadBewaard, wachtOpAutosaves, forkSpelId, herstelSpelId } from './savegame.js';
 import { getSaveStore } from './savestoreidb.js'; // 11-12: de automatische en eigen saves van een spel
 import { spelIdVanSlot, verwijderSpelSaves, bewaardFoutTekst } from './savebewaard.js';
 import { voorgesteldeNaam, NAAM_MAX as SAVE_NAAM_MAX, SOORT_LABEL } from './savestore.js';
@@ -162,7 +162,7 @@ export function openSaveSlots(opts = {}) {
   // eigen save; een lege plek zou een dode schrijfplek zijn waar elke checkpoint op stukloopt.
   const gastInSessie = () => !!(world && world.coopRole === 'client' && coopSessieLoopt(world));
   // #606: een gast bewaart alleen zijn eigen verdiensten in zijn eigen opgeslagen spel; de bevestiging zegt dat.
-  const saveMelding = (ok, normaal) => (ok ? (gastInSessie() ? GAST_BEWAARD_TEKST : normaal) : 'Opslaan mislukt.');
+  const saveMelding = (ok, normaal) => (ok ? (gastInSessie() ? GAST_BEWAARD_TEKST : normaal) : S.opslaanMisluktTekst(saveFailReason()));
 
   const mi = (act, ic, label, extra = '') => `<button type="button" class="ssl-mi${extra}" role="menuitem" data-grp="menu" data-do="${act}">${svg(IC[ic])}<span>${label}</span></button>`;
 
@@ -524,7 +524,7 @@ export function openSaveSlots(opts = {}) {
         S.deleteSlot(null, m);
         S.setActive(null, was);
         bindSlot();
-        say('Opslaan mislukt.');
+        say(S.opslaanMisluktTekst(saveFailReason()));
         render();
         return;
       }
@@ -561,7 +561,7 @@ export function openSaveSlots(opts = {}) {
       } else {
         // eerst de huidige voortgang bewaren; mislukt dat, dan blijft het huidige spel staan
         const laad = (metOpslaan) => {
-          if (metOpslaan && !saveGame(world, { toast: false })) { say('Opslaan mislukt; het spel is niet geladen.'); return; }
+          if (metOpslaan && !saveGame(world, { toast: false })) { say(S.opslaanMisluktTekst(saveFailReason(), 'Het spel is niet geladen.')); return; }
           if (loadSlot(world, cur.n)) close(() => { if (opts.onLoad) opts.onLoad(cur.n); });
           else say(bewaardFoutTekst('kapot'));
         };

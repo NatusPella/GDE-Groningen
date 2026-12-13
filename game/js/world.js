@@ -8,6 +8,7 @@ import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { isMissionActive } from './missionquery.js';
 import { missionFailFine } from './missioncheckpoint.js';
 import { runReset } from './lifecycle.js';
+import { placeNear, herplaats } from './placenear.js'; // P28: plaatsing die op de tegels wacht
 
 export const STAT_DEFAULTS = { kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0, inbraken: 0, inbraakBuit: 0 };
 
@@ -122,7 +123,7 @@ export function respawnPlayer(world, { busted = false, moneyPenalty = 0, announc
   p.climb = null;
   const landmarks = world.map.meta.landmarks || [];
   const pick = at || (landmarks.length ? landmarks[Math.floor(Math.random() * landmarks.length)] : world.spawnPoint);
-  const spot = at || world.map.findOpenSpawn(pick.x, pick.y, 400) || pick;
+  const spot = at || placeNear(world.map, pick.x, pick.y, { radius: 400, token: 'respawn', settled: herplaats(p) }); // P28: wacht op de tegels bij een verre herstart
   const sx = spot.x, sy = spot.y;
   p.x = sx;
   p.y = sy;

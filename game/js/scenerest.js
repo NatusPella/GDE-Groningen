@@ -46,3 +46,14 @@ export function telRest(teller, teken) {
   teller.set(sleutel, n);
   return n;
 }
+
+// P28 (robuustheidsaudit B3): een hangende camera-override als vierde teken. Een minigame die met een fout stopt en zijn cameraOverride laat
+// staan, hield de camera vast tot de speler Vastgelopen koos. De grens is ruimer dan REST_S (CAMERA_REST_S): een minigame mag zijn
+// camera lang houden, maar niet terwijl niets meer de eigenaar is. Eigenaar = een film, een bezigheid (playerBusy), de duif, een
+// padelpartij, een activiteit met eigen camera, de trein. De pose zelf mag zeggen dat hij de volgcamera is (follow) of een interieur (interior).
+export const CAMERA_REST_S = 20;
+export function hangendeCamera({ override, cinematic, bezig, gepauzeerd, trein } = {}) {
+  if (!override || cinematic || bezig || gepauzeerd || trein) return false;
+  if (override.follow || override.interior) return false;
+  return true;
+}

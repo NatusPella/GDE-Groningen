@@ -98,7 +98,7 @@ import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { isWaitKey, waitInfo } from './waitstep.js';
 import { groepAkkoord } from './coopgroep.js';
-import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
+import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, NEAR_RING_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
 import { playerBusy } from './busy.js';
 import { freeSwapBlock, otherOfDuo, FREE_SWAP_KEY, FREE_SWAP_HINT, inSamenSessie } from './freeswap.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
@@ -1693,6 +1693,14 @@ function kissUnlockedNow() {
 // #654: throttle voor de per-frame herberekening
 const storyTick = makeTick(200);
 let curCache = null, storyDoneSize = -1;
+// Het vangnet voor een stap die vastzit (softlock.js) en de vraag "Zit je vast?": een eigen tik, los van updateStory, zodat een fout
+// vóór het einde van updateStory (currentStep, enter, updateSkipUi) het vangnet niet meeneemt (robuustheidsaudit B5).
+export function updateSoftlock(dt, w) {
+  if (!document.body.classList.contains('game-started')) return;
+  softlockTick(dt, w, rt.cur);
+  updateStuckUi();
+}
+
 export function updateStory(dt, w) {
   if (!ready) return;
   world = w;
@@ -1728,8 +1736,7 @@ export function updateStory(dt, w) {
   const step = rt.cur;
   rt.runT = step && !step.end && step.kind === 'mission' && activeMissionIndex() === missionIdx(step) ? (rt.runT || 0) + dt : 0;
   updateSkipUi();
-  softlockTick(dt, w, step);
-  updateStuckUi();
+  // P28 (B5): het softlockvangnet draait los van updateStory (updateSoftlock, door main.js in een eigen frameGuard): een fout hierboven zet het niet stil
   if (rt.helpOffer && w.time > rt.helpOffer.at && !isCinematicActive() && !isBannerUp() && !w.paused) {
     const o = rt.helpOffer;
     rt.helpOffer = null;
@@ -1868,12 +1875,15 @@ function softlockTick(dt, w, step, opt = {}) {
   // #1450: alleen stilstand met invoer telt (lopen, sturen, een toets); rondkijken, AFK of praten met een vriend niet. quiet: de QA-simulatie
   const inp = w.input;
   const input = opt.quiet ? true : inputTrying({ axis: inp.axis ? inp.axis() : null, keys: (inp.keys ? inp.keys.size : 0) + (inp.padKeys ? inp.padKeys.size : 0), mouseDown: inp.mouse && inp.mouse.down });
-  const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity, input });
+  const g0 = w.storyGuide;
+  const nearRing = !!g0 && stepHasPlace(step) && Number.isFinite(g0.x) && Number.isFinite(g0.y) && Math.hypot(g0.x - body.x, g0.y - body.y) <= NEAR_RING_M;
+  const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity, input, paused: !!w.paused || !!w.uiPaused, nearRing: nearRing && !busy && input });
   if (!r.fire) return;
   if (r.fire === 'hint') { w.addMessage(SOFTLOCK_TEXT.hint, 8); return; }
   if (r.fire === 'unblock-narrative') {
     // een missie die zelf vastzit (een fase die nooit eindigt): stoppen, geen mislukking; opnieuw beginnen kan via de startmarker
     if (isMissionActive() && cancelActiveMission(w)) w.addMessage(SOFTLOCK_TEXT.missionStopped, 8);
+    else if (activity) w.addMessage(SOFTLOCK_TEXT.activityStopped, 8); // P28 (B7): een bezigheid zonder missie eindigt niet meer zonder uitleg
     releaseAllPlay(w);
     return;
   }

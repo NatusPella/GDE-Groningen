@@ -425,9 +425,9 @@ t('sessie: een gast start zijn eigen verhaalopdracht; de andere gast krijgt Meed
   assert.equal(hw.coopNet.meedoen.keuze[2], 'wacht', 'de andere gast wordt gevraagd');
   assert.equal(hw.coopNet.meedoen.keuze[0], 'wacht', 'de gastheer krijgt dezelfde vraag (#452)');
   assert.ok(hw.coopGastVraag && hw.coopGastVraag.id === '0|Bezorgen', 'de vraag staat klaar voor de gastheer');
-  assert.ok(hw.messages.some((m) => /Meedoen\? J = ja, N = nee/.test(m)), 'met J en N in de melding');
+  assert.ok(hw.messages.some((m) => /Meedoen\? {J} = ja, {N} = nee/.test(m)), 'met J en N in de melding');
   assert.equal(G.gastheerMee(hw, '0|Bezorgen'), false, 'zonder antwoord doet de gastheer niet mee');
-  assert.ok(gs[1].gw.messages.some((m) => /Meedoen met Bezorgen\? J = ja, N = nee/.test(m)));
+  assert.ok(gs[1].gw.messages.some((m) => /Meedoen met Bezorgen\? {J} = ja, {N} = nee/.test(m)));
   const gr = hw.coopGroepen.groepen['0|Bezorgen'];
   assert.ok(gr, 'de opdracht heeft een groep');
   assert.equal(gr.deelnemers.includes(1), true, 'de vrager hoort bij de groep');

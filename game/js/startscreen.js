@@ -1,3 +1,4 @@
+import { loadErrorLine } from './loaderror.js';
 import { icoon } from './icons.js';
 import { hoofdspeler } from './players.js';
 import { FLAGS, reseedAutoplay } from './devflags.js';
@@ -275,9 +276,9 @@ export function showLoadError(msg) {
   document.querySelector('#loading .ld-status') && document.querySelector('#loading .ld-status').classList.remove('swap');
   const status = document.querySelector('#loading .ld-status');
   if (status) {
-    status.textContent = 'Fout bij laden: ' + msg;
+    status.textContent = loadErrorLine(msg);
     status.classList.add('error');
-  } else if (el('loading')) el('loading').textContent = 'Fout bij laden: ' + msg;
+  } else if (el('loading')) el('loading').textContent = loadErrorLine(msg);
 }
 
 

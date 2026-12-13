@@ -69,7 +69,7 @@ ok(Array.isArray(M.begin(undefined, 'x', [1])) && M.begin(undefined, 'x', [1]).l
   ok(!!frameErrorModel('een tekst').details, 'een fout zonder message heeft toch details');
   ok(typeof showFrameError === 'function', 'showFrameError bestaat');
   // #1210: een speler leest een korte zin met wat hij moet doen; de ontwikkelaarsdetails zijn er alleen in een dev- of testrun
-  ok(/Kopieer het foutrapport en stuur het ons/.test(m.tekst) && !/Meld je het/.test(m.tekst), 'de foutzin zegt wat de speler doet');
+  ok(/Kopieer het foutrapport en meld het via .{0,3}Fout of idee\? ?.{0,3} in het pauzemenu/.test(m.tekst) && !/Meld je het/.test(m.tekst), 'de foutzin zegt wat de speler doet');
   const toastBron = fs.readFileSync(new URL('../game/js/fouttoast.js', import.meta.url), 'utf8');
   ok(/\.\.\.\(DEV \? \[det\] : \[\]\)/.test(toastBron), 'de details staan alleen in een dev- of testrun in de kaart');
   ok(!/kopieer\.className = 'ds-z-knop ds-z-knop--secundair'/.test(toastBron), 'Kopieer is de hoofdactie, niet secundair');
