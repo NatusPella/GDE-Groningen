@@ -232,13 +232,14 @@
 },
 "Tammo|Nog even dit. Het staat op je kaart, als je zin hebt.": {
 "src": "tammo/nog_even_dit_het_staat_op_je_kaa_8cff249a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Orus",
-"input": "Nog eefkes dit. t Stait op dien kaart, as je zin hebben.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"input": "Nog even dit. Het staat op je kaart, als je zin hebt.",
+"style": "droog, laconiek",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-13"
 },
 "Tammo|Wij tweeën vóór Grunn. Kon minder, hè?": {
 "src": "tammo/wij_tweee_n_vo_o_r_grunn_kon_min_4d8627db.mp3",

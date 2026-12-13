@@ -161,12 +161,12 @@ if DRY:
         print(f"  [{l['out']}] {l['speaker']} ({l.get('voice', '?')}, {l.get('lang', LANG)}): {l['text']}")
     for l in blocked:
         print(f"  GEBLOKKEERD [{l['out']}] {l['speaker']}: {l['text']}")
-    print(f'geschat: {secs:.0f} s audio, ${secs * rate:.3f} via litellm ({gemini_tts.CURRENT}), budget ${budget:.2f}')
+    print(f'geschat: {secs:.0f} s audio, ${secs * rate:.3f} via {gemini_tts.PROVIDER} ({gemini_tts.CURRENT}), budget ${budget:.2f}')
     print('een echte run schrijft de clips naar game/audio/voicelines/ en werkt daar de manifesten en tts.json-logs bij.')
     print('niets opgenomen en niets geschreven; draai zonder --dry-run om echt op te nemen.')
     sys.exit(0)
 u0 = usage()
-print(f'{len(lines)} jobs via litellm ({gemini_tts.CURRENT}), budget ${budget:.2f}' + (f', out {OUT_DIR}' if OUT_DIR else ''))
+print(f'{len(lines)} jobs via {gemini_tts.PROVIDER} ({gemini_tts.CURRENT}), budget ${budget:.2f}' + (f', out {OUT_DIR}' if OUT_DIR else ''))
 failed = []
 with ThreadPoolExecutor(max(1, int(os.environ.get('TTS_CONCURRENCY', '2')))) as ex:
     for b in range(0, len(lines), BATCH):
@@ -194,7 +194,7 @@ with ThreadPoolExecutor(max(1, int(os.environ.get('TTS_CONCURRENCY', '2')))) as 
             print(f'{len(lines) - b} regels blijven liggen; de teller van AI Studio reset vanzelf.')
             break
 time.sleep(3)
-print(f'spent ${usage() - u0:.4f} via litellm')
+print(f'spent ${usage() - u0:.4f} via {gemini_tts.PROVIDER}')
 for f in failed:
     print('missing:', f)
 
