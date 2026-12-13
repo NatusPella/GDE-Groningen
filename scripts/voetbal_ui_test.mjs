@@ -143,6 +143,8 @@ t('Kalender en Training: zeven rondes, vijf oefeningen met aria-pressed, een tra
   assert.equal((tr.match(/data-vb="focus:/g) || []).length, 5); assert.match(tr, /aria-pressed="true"/);
   assert.match(tr, /data-vb="train"[^>]*data-key="ENTER"/); assert.match(tr, /ds-z-knop__toets/); assert.deepEqual(buttonsWithoutGlyph(tr), []);
   assert.match(tr, /Oefening: /); assert.match(tr, /data-vb="train:snel"/);
+  assert.match(tr, /data-vb="blessures"[^>]*>[^<]*Blessures zijn aan: zet uit/, 'blessures uit te zetten (#1109)');
+  assert.match(viewHtml({ ...c, settings: { ...c.settings, injuries: false } }, 'training', env), /Blessures zijn uit: zet aan/);
   assert.ok(wordCount(tekst(tr)) <= 140, `Training telt ${wordCount(tekst(tr))} woorden`);
   const getraind = C.train(c, 'pace').career;
   assert.match(viewHtml(getraind, 'training', env), /data-vb="train"[^>]*aria-disabled="true"[^>]*title="Vandaag al getraind/);

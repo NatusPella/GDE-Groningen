@@ -204,7 +204,8 @@ function viewTraining(c) {
   const oef = dr ? `<p class="ds-z-kaart__tekst">Oefening: ${esc(dr.naam)}. ${esc(dr.kort)}</p>` : '';
   const hoofd = dsButtonKey({ label: `Train: ${dr ? dr.naam : O.FOCUS_NAMES[c.focus]}`, toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="train"${reden ? ` aria-disabled="true" title="${esc(reden)}"` : ''}` });
   return `<p class="vb-feiten-regel"><span class="vb-feit"><small>Per speldag</small><b>1 training</b></span><span class="vb-feit"><small>Kost</small><b>15% energie</b></span><span class="vb-feit"><small>Energie nu</small><b>${O.energy(c.fatigue)}%</b></span></p>${tussen('Kies je focus')}<div class="vb-foci on">${focusCards}</div>${oef}<p class="vb-acties">${hoofd} ${knop('train:snel', 'Snel trainen (zonder oefening)', { ghost: true, uit: reden })}</p>` +
-    `<p class="vb-tip">Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat. Een goede oefening geeft meer groei dan snel trainen.</p>`;
+    `<p class="vb-tip">Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat. Een goede oefening geeft meer groei dan snel trainen.</p>` +
+    `${tussen('Blessures')}<p class="vb-acties">${knop('blessures', c.settings && c.settings.injuries === false ? 'Blessures zijn uit: zet aan' : 'Blessures zijn aan: zet uit', { ghost: true })}</p><p class="vb-tip">Hoogstens drie speldagen rust, nooit blijvend.</p>`;
 }
 
 // ---- Tactiek: het formatieveld, de vorming en de speelstijl als segment, de bank met kandidaten ----
@@ -356,6 +357,7 @@ function act(a) {
   else if (a.startsWith('liga:')) ui.liga = a.slice(5);
   else if (a.startsWith('deel:')) ui.deel = a.slice(5) === 'transfers' ? 'transfers' : 'selectie';
   else if (a === 'train') { if (trainer && trainer(wereld, c.focus)) { if (sluit) sluit(); return; } melding(a, V.trainNow(wereld, c.focus, 0.8)); }
+  else if (a === 'blessures') { V.applyInjuries(!(c.settings && c.settings.injuries === false)); ui.slot = null; }
   else if (a === 'train:snel') melding(a, V.trainNow(wereld, c.focus, 0.8));
   else if (a === 'sim') melding(a, V.finishMatch(wereld, null));
   else if (a.startsWith('tactic:')) { const [, k, v] = a.split(':'); V.replaceCareer(C.withTactic(c, k === 'formation' ? { formation: v } : { style: v })); ui.slot = null; }
