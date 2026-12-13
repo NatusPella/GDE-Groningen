@@ -228,7 +228,7 @@ export const EVENT_LINES = {
   heemkundige: { heemkundige: ['In deze bocht stond vroeger een herberg.', 'Elke steen hier heeft een verhaal.', 'Dit pand is ouder dan het dorp zelf, ongeveer.'], luisteraar: ['Echt waar?', 'Is er ook een quiz?'] },
   pannenkoekenkraam: { verkoper: ['Pannenkoeken met spek, de koeken van het land!', 'Met stroop of met suiker?', 'Een rond verhaal, dat is mijn pannenkoek.'], klant: ['Eén met spek, graag.', 'Heb je ook appel?'] },
   rotondepraatje: { dorpeling: ['Het is een rotonde, geen kruispunt!', 'Wij noemen hem de Kwakel, hoor.', 'Mijn opa noemde hem anders.'] },
-  fietsenmaker: { fietsenmaker: ['Een fiets is een gedachte op twee wielen.', 'Het probleem zit niet in de band maar in de bedoeling.', 'Alles wat lekt, wil ook weer gevuld worden.'], klant: ['Kan het vandaag nog?', 'Wat zeg je nu?'] },
+  fietsenmaker: { fietsenmaker: ['Een fiets is een gedachte op twee wielen.', 'Aan de band ligt het niet, aan de bedoeling wel.', 'Alles wat lekt, wil ook weer gevuld worden.'], klant: ['Kan het vandaag nog?', 'Wat zeg je nu?'] },
   borrelcommissie: { voorzitter: ['Agendapunt een: de borrel van vrijdag.', 'Wij zijn een serieuze commissie, hoor.', 'De notulen van de vorige borrel zijn zoek.'], lid: ['Ik zet het in het draaiboek.', 'Kunnen we dit niet gewoon een borrel noemen?'] },
   marktkoopman: { koopman: ['Ik weet alles, maar ik zeg niks.', 'Kijk, dat is nou kwaliteit!', 'Het weer? Dat hangt ervan af, hè.'], klant: ['Wat is de prijs?', 'Mag het ietsje minder?'] },
   toeristen: { toerist: ['Waar is die toren nou?', 'Volgens de kaart staan we in het water.', 'Is dit nog Groningen?', 'Even een foto, iedereen lachen!'] },
