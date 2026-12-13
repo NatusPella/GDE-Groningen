@@ -22,6 +22,7 @@ import { getMissionList, payMedalBonus } from './missionquery.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, scaleTarget, difficultyFactors } from './difficulty.js'; // #800: medailledrempels per stand
 import { getScene } from './scene3d.js';
+import { nitroFill } from './vehicle/nitro.js'; // Bruis: rakelings vult de nitrobalk van wie hier rijdt
 import { makeNearMiss, countsForNearMiss, nearMissBonus, nearMissStreak, breakNearStreak, makeAirTrack, airStep, airBonus } from './gamefeel.js';
 import { chipPopup } from './stunthud.js';
 import { noteMoney } from './finance.js';
@@ -287,6 +288,7 @@ function trackVehicle(dt, w, pv) {
         // reeks: elke volgende rakelings binnen 9 s telt zwaarder (x1,5, x2 ... tot x3)
         const st = nearMissStreak(nearMiss, w.time, bonus);
         setStatMax(w, 'nearMissReeks', st.n);
+        if (pv.nitro) nitroFill(pv.nitro, 'nearMiss', st.n);
         noteMoney('Rijden'); w.money += st.bonus;
         chipPopup(st.n > 1 ? `+€${st.bonus} Rakelings x${st.n}` : `+€${st.bonus} Rakelings`);
       }

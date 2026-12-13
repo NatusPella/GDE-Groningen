@@ -1245,3 +1245,7 @@ Een Samen-spelen-regel per aanpassing (volledige lijst met bestand, oplossing en
 - **Openbare lijst:** het wachtwoord zit in het versleutelde join-verzoek; zonder correct wachtwoord opent de host geen kamer. De toestemmingstekst zegt eerlijk dat de host bij aanklopen je IP-adres ziet.
 - **Onleesbaar aanbod:** een gast negeert een onleesbaar aanbod zoals de host (wacht op het volgende) en geeft niet op.
 - **TCP-route:** plekken worden pas bezet na de sleutelcontrole; hoogstens drie stille verbindingen per adres en zes in totaal, time-out 2,5 s; sleutel en tokens uit crypto.
+
+## Nitro Bruis (#1155)
+
+De nitrobalk (`game/js/vehicle/nitro.js`) is van het voertuig en van wie erin rijdt, niet van wie het spel opende. Shift in een auto zet Bruis aan (drie seconden extra trek en top, via `playerTune`). Een gast drukt zijn eigen Shift: de invoer van zijn lichaam bij de host (`coopbestuur.js`) loopt door dezelfde `driveVehicle`-stap in `player.js` die `nitroStep` tikt, dus de boost werkt voor de gast zonder nieuw bericht. De balk vult met driften (alle rijders, op host en gast gelijk), en met rakelings (alleen wie lokaal rijdt: `achievementtracker.js` volgt de eigen speler). De gast ziet de boost in snelheid en in het snapshot; zijn balk is niet in het snapshot (nog niet gedaan, geen HUD-balk gebouwd). Geen beloning en geen voortgang: er wordt niets bewaard en niets betaald. Wegvallen: de balk verdwijnt met het voertuig. Test: `scripts/nitro_test.mjs`.

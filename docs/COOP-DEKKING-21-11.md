@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 63 systemen: 59 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 64 systemen: 60 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -118,6 +118,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Levende wereld (herkenning, stadsdressing, nachtleven, verkeersritme, dorp en platteland, melktijd) | wereld (wie het spel opende) | Herkenning, radionieuws en buurtkrantje rekent de gast zelf uit zijn eigen verhaal (livingworld in coopgastlokaal.js, ballon boven de voetgangers van de gastheer). De stadsdressing van de gastheer (posters, borden, kraam, bloembakken, buurtfeest) krijgt hij als bitmasker in het EXTRA-bericht (MISC_DRESSING, multiplayerdressing.js) en bouwt hij zelf op dezelfde plekken (citydressing3d.js in coopgastlokaal.js), ook na later aansluiten. Verkeer, voetgangers (ook de dichtheid van dorp en platteland) en groepjes bij zaken ziet hij via de snapshot; de klok volgt hij via speelklok. | Geen. | Niets te herstellen: alles volgt uit de klok, het verhaal per speler en de wereld van de gastheer. Een gast die later aansluit krijgt de dressing in zijn eerste EXTRA-bericht; een verloren bericht laat de props staan. | nee | `worldecho_test`, `citydressing_test`, `clockpace_test`, `venuelife_test`, `trafficrhythm_test`, `multiplayerdressing_test`, `streekat_test`, `milking_test` | OK |
 | **Wereld** | | | | | | | |
 | Startwoning: welk appartement Tammo en Tessa huren | per speler | Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal. | Geen: de keuze is eenmalig en per speler. | Niets te herstellen: de keuze staat in de eigen save (veld startwoning); wie later aansluit leest zijn eigen save, geen dubbele keuze. | nee | `startwoning_test` | OK |
+| **Rijden** | | | | | | | |
+| Nitro Bruis: lef wordt snelheid | per speler | Een gast drukt zijn eigen Shift; zijn lichaam bij de host rijdt door dezelfde driveVehicle-stap, dus de boost werkt zonder nieuw bericht. De balk is van het voertuig en wie erin rijdt. | Geen: er wordt niets bewaard of betaald. | De balk verdwijnt met het voertuig; niets te herstellen. | nee | `nitro_test` | OK |
 
 ### Gaten
 

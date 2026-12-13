@@ -2260,6 +2260,27 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "nitro-bruis",
+   "naam": "Nitro Bruis: lef wordt snelheid",
+   "groep": "Rijden",
+   "modules": [
+    "vehicle/nitro"
+   ],
+   "eigenaar": "speler",
+   "gast": "Een gast drukt zijn eigen Shift; zijn lichaam bij de host rijdt door dezelfde driveVehicle-stap, dus de boost werkt zonder nieuw bericht. De balk is van het voertuig en wie erin rijdt.",
+   "beloning": "Geen: er wordt niets bewaard of betaald.",
+   "wegval": "De balk verdwijnt met het voertuig; niets te herstellen.",
+   "test": [
+    "scripts/nitro_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Nitro Bruis (#1155)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

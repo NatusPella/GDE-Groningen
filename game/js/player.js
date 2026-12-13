@@ -55,6 +55,7 @@ import { isPassief } from './cooppvp.js';
 import { noteSeated } from './garageknown.js'; // instappen telt als ontdekt voor de garage (22-11)
 import { makeSputter, sputterStep } from './enginesputter.js'; // een beschadigde motor sputtert (22-11)
 import { stepWalkVelocity } from './footfeel.js'; // on-foot weight: ease into and out of the pace
+import { createNitro, nitroStep, nitroCapacity } from './vehicle/nitro.js'; // Bruis: Shift in een auto, ook voor het lichaam van een gast bij de host
 import { hoofdspeler } from './players.js'; // G49: de windopmerking alleen voor wie hier zelf fietst
 import { instapVast } from './instapketen.js'; // #1533: het voertuig wacht tot de instapper zit
 export { resolveBuildingCollisions };
@@ -1221,6 +1222,11 @@ export class Player {
         // Shift terwijl de sprint nog niet terug is: zeg waarom er niets gebeurt (#435)
         world.addMessage(v._mount === 'horse' ? 'Je paard hijgt nog: even uitrusten voor de volgende galop.' : 'Even uitpuffen: je sprint is nog niet terug.', 2, { kind: 'tip' });
       }
+    }
+    // Bruis (vehicle/nitro.js): alleen auto's; de balk is van het voertuig en wie erin rijdt, de gast drukt zijn eigen Shift
+    if (!v.isBike && !v.isScooter && !v.isBoat && !v.isBus && !v._mount && !v.disabled) {
+      if (!v.nitro) v.nitro = createNitro(nitroCapacity(v.tuning));
+      nitroStep(v.nitro, { press: input.isDown('shift') && throttle > 0, speed: v.speed, slip: v.slipAngle || 0, dt });
     }
     const steerIn = world ? Math.max(-1, Math.min(1, ax + (v.coopBestuurder ? 0 : drunkSteer(world, v)))) : ax; // een gast die stuurt (coopbestuur.js) is niet dronken van wat de host dronk
     const st = getSettings();
