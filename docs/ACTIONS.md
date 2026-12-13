@@ -57,18 +57,18 @@ Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een limiet.
 | Onderdeel | Duur | Opmerking |
 |---|---|---|
 | Tests, Linux, deel 2 tot 4 | 3,5 tot 4,5 min | per deel; deel 1 (statische poorten, geheimenscan, Python) ca. 9 min |
-| Tests, totaal per run | ca. 10 min | vier delen parallel, ca. 25 runner-minuten |
-| Ruwe data, koud (Geofabrik-download plus `extract_province.py`, Groningen en Drenthe) | 4 min 13 s | 54,5 MB afgeleide pakketten; met een cachehit enkele seconden |
-| `npm run stage` met wereld (bouwen) | 55 min 10 s | de enige lange stap; past ruim in de 6 uur, geen opdeling per tegelgebied nodig |
+| Tests, totaal per run | ca. 9,5 min | vier delen parallel, ca. 25 runner-minuten (groen: run 49038310199) |
+| Ruwe data, koud (Geofabrik-download plus `extract_province.py`, Groningen en Drenthe) | 4 min 13 s | 54,5 MB afgeleide pakketten; met een cachehit 32 s |
+| `npm run stage` met wereld (bouwen) | 43 tot 55 min | de enige lange stap (eerste run 55 min, tweede 43 min); past ruim in de 6 uur, geen opdeling per tegelgebied nodig |
 | `gde-world.tgz` | 66,6 MB | de lokale bouw van v0.70.0 is 66,3 MB: bijna gelijk, maar niet bit-voor-bit (andere Geofabrik-datum) |
-| `province_test` | 57 min | groen |
+| `province_test` | 56 tot 57 min | groen (twee keer) |
 | `ring_probe` | 12 min | groen |
 | `world_eigenaar` + `prop_conflict_audit --strict` | 1 min | groen |
-| Wereldtests (`run_tests`, 5 delen, 2 tegelijk) | ca. 30 tot 60 min per deel | met stadscache-opwarming geen time-outs meer; de eerste run zonder opwarming gaf 69 time-outs |
-| Rooktest Windows | 2 min 24 s | groen |
+| Wereldtests (`run_tests`, 5 delen, 2 tegelijk) | 15 tot 20 min per deel | met stadscache-opwarming geen time-outs meer (de eerste run zonder opwarming gaf 69); 11 dataafhankelijke FAIL, zie onder |
+| Rooktest Windows | 2 tot 2,5 min | groen (run 49038310164) |
 
-Eén volledige `world-build`-run is ruim 2 uur klokduur en ca. 6 runner-uur. Op een publieke repo is dat gratis.
+Eén volledige `world-build`-run is ca. 1 uur 55 min klokduur (groen: run 49038310127) en ca. 6 runner-uur. Op een publieke repo is dat gratis.
 
 ### Bekende afwijkingen van de lokale bouw
 
-De wereldtests (`zacht: true` in `world-build.yml`) melden zonder de run rood te maken: op de verse Geofabrik-extract wijken ca. 14 dataafhankelijke controles af (`wiebelwerk_test`, `bridge_fixes_test`, `roadclosures_test`, `interieur_r8_test`, `underpass_audit_test`, `taxirit_clipping_test`, `tilechunk_test`, `route_quality_test`, `akte2_doelen_test`, `road_seams_test`, `country_vehicles_test`, `storyflow_nieuw_test`). Het zijn dezelfde plekken die in de lokale bouw (extract van 15 oktober) wel bestaan; vastpinnen van de ruwe data maakt dit herhaalbaar. Beoordeeld is nog niet of een van deze een echte fout is.
+De wereldtests (`zacht: true` in `world-build.yml`) melden zonder de run rood te maken: op de verse Geofabrik-extract wijken 11 dataafhankelijke controles af (`wiebelwerk_test`, `bridge_fixes_test`, `roadclosures_test`, `interieur_r8_test`, `underpass_audit_test`, `taxirit_clipping_test`, `route_quality_test`, `akte2_doelen_test`, `road_seams_test`, `country_vehicles_test`, `storyflow_nieuw_test`). Het zijn dezelfde plekken die in de lokale bouw (extract van 15 oktober) wel bestaan; vastpinnen van de ruwe data maakt dit herhaalbaar. Beoordeeld is nog niet of een van deze een echte fout is.
