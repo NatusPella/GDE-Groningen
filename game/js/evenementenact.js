@@ -10,6 +10,8 @@ import { activitySpotsFor, eventHere, loadSeen, seenStore, AGENDA } from './even
 const ACCENT = '#ff8a3d';
 let world = null;
 const hourOf = (w) => ((w.clock % 24) + 24) % 24;
+// Samen spelen (golf11): de dag van de groep is die van de gastheer (world.coopDag, net als updateEvenementen in main.js); een gast zonder die dag houdt zijn eigen kalender.
+export const evenementDag = (w) => (w && Number.isInteger(w.coopDag) ? w.coopDag : calendarToday(w));
 
 function glyph(ctx) {
   // vlaggetjes aan een lijn
@@ -30,16 +32,16 @@ export const EVENEMENTEN = {
   init(w) {
     world = w;
     window.__evenementen = {
-      spots: (all = true) => activitySpotsFor(calendarToday(w), hourOf(w), all),
-      here: () => eventHere(hoofdspeler(w).x, hoofdspeler(w).y, calendarToday(w), hourOf(w), 0),
+      spots: (all = true) => activitySpotsFor(evenementDag(w), hourOf(w), all),
+      here: () => eventHere(hoofdspeler(w).x, hoofdspeler(w).y, evenementDag(w), hourOf(w), 0),
     };
   },
-  spots: (all = false) => (world ? activitySpotsFor(calendarToday(world), hourOf(world), all) : []),
+  spots: (all = false) => (world ? activitySpotsFor(evenementDag(world), hourOf(world), all) : []),
   prompt: () => null,
   secondary(w) {
     const out = [];
     const p = hoofdspeler(w);
-    for (const s of activitySpotsFor(calendarToday(w), hourOf(w))) {
+    for (const s of activitySpotsFor(evenementDag(w), hourOf(w))) {
       if (!s.live || Math.hypot(s.x - p.x, s.y - p.y) > 200) continue;
       out.push({ id: 'evenement-' + s.id, x: s.x, y: s.y, h: 3, label: s.name, sub: 'Hier is iets te doen', kind: 'place' });
     }

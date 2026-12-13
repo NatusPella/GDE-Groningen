@@ -104,7 +104,10 @@ const ACTIVITEIT = {
   dijkrace: WERKT, // de straatrace van M14 (De dijk): iedereen dezelfde auto, één gezamenlijke start (#443)
   vluchtdienst: WERKT, // #1568: elke speler doet zijn eigen vlucht in een eigen toestel; wie het spel opende rekent per speler, uitslag en beloning in de eigen save
   vaardienst: DEELS, // #1568: een gast vaart zijn eigen kadedienst in een vrije rondvaartboot bij de haven (G); alleen de klaarliggende dienstboot verschijnt nog bij de speler zelf
-  safehuis: DEELS, thuis: DEELS, geheimen: DEELS, wandeling: DEELS, snackketen: DEELS, evenementen: DEELS,
+  safehuis: DEELS, thuis: DEELS,
+  // golf11 (besluit 11, 13-12): geheimen, wandeling, snackketen en evenementen zijn voor iedereen (GAST_ACTIVITEITEN): vondsten, records, keten en teller staan in de eigen opslag van elke speler,
+  // de lichamen en camera's zijn lokaal; de dag van de evenementen is die van de gastheer (evenementenact.js evenementDag).
+  geheimen: WERKT, wandeling: WERKT, snackketen: WERKT, evenementen: WERKT,
   pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
   voetbaltraining: WERKT, // de trainingsoefening (#1109) is lokaal per speler; een gast doet dezelfde oefening in zijn eigen spel (GAST_ACTIVITEITEN)
   telefoon: WERKT, // S3 (#1474): telefoon, meldingen en Kiekdoar lopen lokaal in de gastlus (#1473); S15: de nieuwsticker ook (updateNieuws, eigen rij per speler)
@@ -187,10 +190,6 @@ export const DEELS_KEUZE = {
   // G17 (#1460): thuis (home.js, de flat in Paddepoel) had geen regel. Je flat en je binnenspawn zijn van je eigen spel; in een sessie staat
   // een gast buiten naast wie het spel opende en komt hij niet in diens flat (home.js coopVrij).
   thuis: { route: 'lokaal', rol: 'eigen huis', reden: 'Je flat en je binnenspawn zijn van je eigen spel; in een sessie start je buiten naast wie het spel opende en de flat van de ander is van hem.', kandidaat: 'lokaal', nodig: 'Op bezoek in de flat van een medespeler.' },
-  geheimen: { route: 'host-only', rol: 'vinder', reden: 'De vondsten en geheimen zijn voorwerpen in de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Eigen vondsten per speler laten tellen, zonder de wereldstaat te delen.' },
-  wandeling: { route: 'host-only', rol: 'wandelaar', reden: 'De wandeling zet je lichaam en de camera in de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen wandeling op het eigen scherm, zoals hengelen.' },
-  snackketen: { route: 'host-only', rol: 'klant', reden: 'De snackketen draait op de voorraad en de keten van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen ketenstand per speler in de eigen opslag.' },
-  evenementen: { route: 'host-only', rol: 'bezoeker', reden: 'De evenementen hangen aan de kalender en de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Per speler bijhouden welke evenementen hij meemaakte.' },
   // #675: de snackwagen is van de speler, niet van de wereld. Een gast opent zijn eigen wagen in
   // zijn eigen spel; de dagomzet en de upgrades horen bij zijn eigen save, dus er is geen gedeelde pot.
   fjord: { route: 'lokaal', rol: 'eigen wagen', reden: 'De snackwagen en zijn dagomzet zijn van jouw eigen opgeslagen spel; een gast opent zijn eigen wagen in zijn eigen spel.', kandidaat: 'lokaal', nodig: 'Een eigen Fjord per speler in de eigen opslag.' },
