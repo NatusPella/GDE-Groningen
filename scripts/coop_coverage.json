@@ -2302,6 +2302,27 @@
    },
    "status": "deels",
    "prio": "middel"
+  },
+  {
+   "id": "zomeravondreeks",
+   "naam": "Zomeravondreeks: ladder van races met tune-eisen en prijzengeld",
+   "groep": "Rijden",
+   "modules": [
+    "zomeravondreeks"
+   ],
+   "eigenaar": "wedstrijd",
+   "gast": "Per speler: eis met het eigen voertuig, ladder en voortgang per speler; iedereen mag een trede starten via Meedoen?.",
+   "beloning": "Prijzengeld per plek in ieders eigen geld; herhalen betaalt alleen het verschil.",
+   "wegval": "Wie wegvalt telt niet mee; niets blijvend verloren. Routes en bedrading ontbreken nog.",
+   "test": [
+    "scripts/zomeravondreeks_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Zomeravondreeks (#1155)"
+   },
+   "status": "deels",
+   "prio": "middel"
   }
  ],
  "nietCoopRelevant": [
