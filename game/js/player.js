@@ -62,6 +62,7 @@ import { makeSputter, sputterStep } from './enginesputter.js'; // een beschadigd
 import { stepWalkVelocity } from './footfeel.js'; // on-foot weight: ease into and out of the pace
 import { hoofdspeler } from './players.js'; // G49: de windopmerking alleen voor wie hier zelf fietst
 import { instapVast } from './instapketen.js'; // #1533: het voertuig wacht tot de instapper zit
+import { makeBreath, stepBreath, sprintPace, stumbleMul } from './police/copfoot.js'; // golf5-h5: de sprintadem tijdens gezocht en de struikeling na een greep
 export { resolveBuildingCollisions };
 
 const BIKE_SPRINT_S = 2.5;
@@ -259,13 +260,15 @@ export class Player {
     // the movement; while attacking/aiming the body faces the camera instead
     // this.carrying: speed factor while hauling a side-job load (sidejobs.js)
     const stick = input.padAxis ? Math.hypot(input.padAxis[0], input.padAxis[1]) : 0;
-    const pace = input.isDown('shift') ? RUN_SPEED : stick > 0 && stick < STROLL_STICK ? STROLL_SPEED : WALK_SPEED;
+    const hunted = (world.wanted | 0) > 0, breath = this.copBreath || (this.copBreath = makeBreath());
+    stepBreath(breath, input.isDown('shift') && this.moving, hunted, dt);
+    const pace = input.isDown('shift') ? sprintPace(breath, hunted, RUN_SPEED) : stick > 0 && stick < STROLL_STICK ? STROLL_SPEED : WALK_SPEED;
     // wading through a ditch or the shallow edge of open water
     // (waterlevels.js waterAt, the one water rule): slower, ankle to knee deep
     const wq = world && world.map && !this.water && this.z <= 0 ? waterAt(world.map, this.x, this.y) : null;
     this.wade = wq && wq.wade && wq.body < 0 ? Math.min(0.45, wq.depth * 0.6) : 0;
     // world.hungerWalk: licht honger (hungerlive.js, G38): na een lange dag zonder eten wat trager, na een snack even vlotter
-    const speed = (this.crouching ? CROUCH_SPEED : pace) * (this.carrying || 1) * ((world && world.hurtWalk) || 1) * ((world && world.hungerWalk) || 1) * (this.wade ? WADE_PACE : 1);
+    const speed = (this.crouching ? CROUCH_SPEED : pace) * (this.carrying || 1) * ((world && world.hurtWalk) || 1) * ((world && world.hungerWalk) || 1) * (this.wade ? WADE_PACE : 1) * stumbleMul(this, world.time);
     const aiming = input.mouse.down || input.mouse.rightDown;
     // eerste persoon (#833): het lichaam draait mee met de kijkrichting, zoals bij het richten,
     // zodat E en gebruiken vooruit blijven wijzen

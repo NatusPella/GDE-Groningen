@@ -29,6 +29,7 @@ import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
+import { straightBlocked, grabApplies, applyGrab } from './police/copfoot.js';
 import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots, residentRoster } from './pedroutes.js';
 import { sorryPlan, sorryReply } from './praatterug.js'; // golf4-g2: praten met voorbijgangers en sorry zeggen tegen een bellende getuige
 import { noteMoney } from './finance.js';
@@ -53,7 +54,7 @@ import { getSimBridge } from './simbridge.js';
 import { simStreekAt } from './streekat.js'; // G46: de streek van de plek (dorp, platteland) voor het aantal wandelaars
 import { hourOf } from './streetlifedata.js';
 import { buildingAt } from './tileplace.js';
-import { groupSpot, crowdPedCap } from './evenementenlive.js';
+import { groupSpot, crowdPedCap, crowdReleased } from './evenementenlive.js';
 import { centreOf } from './evenementen.js';
 import { noteWantedWhy, theftWhyKind, noteWitnessHint, witnessCallStands } from './wantedwhy.js';
 import { getActiveRace, isMissionCompleted, missionIndexById } from './missionquery.js';
@@ -72,6 +73,8 @@ import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raa
 import { effectiveWorn } from './clothing.js'; // golf4-g2: de straat reageert op wat je draagt
 import { outfitLine, outfitStare, outfitSpeaks } from './outfitreact.js';
 import { PED_CLOTHING, PED_SKIN_TONES } from './pedlooks.js';
+import { shotAlarm } from './vehicle/shotreact.js';
+import { bronnenVan, richtBron, gastSchoten, gastDiefstal, naasteBron, opstaVluchtBron } from './gevaarlijst.js'; // golf5-h5: schoten, richten en groeten gelden voor elke speler, niet alleen voor wie het spel opende
 import { STARE_LINES } from './reputation.js';
 
 const WANDER_SPEED = 1.3;
@@ -349,6 +352,7 @@ function pickWaypoint(map, x, y, radius = WAYPOINT_RADIUS, cx = x, cy = y) {
 function setState(ped, state, until = 0, pose = null) {
   ped.state = state;
   ped.stateUntil = until;
+  if (state !== 'seek') ped._copDest = null; // de route naar de speler hoort bij de jacht
   setPedPose(ped, pose);
   if (state === 'wander') { ped.waypoint = null; ped.waypointTimer = 0; }
 }
@@ -386,9 +390,12 @@ const seenBullets = new WeakSet();
 const ownedVehicles = new WeakSet();
 const aiDrivenAt = new WeakMap();
 
+const gastVoertuig = new Map(); // per gast het voertuig waar hij in zat (gevaarlijst.js gastDiefstal)
+const gastGezien = new Map(); // golf5-h5: per gast de laatste schotteller die de straat gehoord heeft (gevaarlijst.js)
 function gatherEvents(world) {
   const player = hoofdspeler(world);
-  const events = [];
+  const events = world.coopWapens ? gastSchoten(world, gastGezien, world.time) : []; // een schot van een gast laat voetgangers ook schrikken
+  if (world.coopFigures) events.push(...gastDiefstal(world, gastVoertuig)); // en een gast die in andermans voertuig stapt
   const fx = getCombatEffect();
   if (fx && fx !== lastFx) {
     lastFx = fx;
@@ -909,6 +916,7 @@ function processEvents(world, events) {
   for (const ev of events) {
     ev.id = ++eventSeq;
     screamsThisEvent = 0;
+    if (ev.kind === 'shot' || ev.kind === 'boom') shotAlarm(world.vehicles, ev, world.time); // het verkeer merkt het ook (shotreact.js)
     if (ev.kind === 'theft') {
       let victim = null;
       if (ev.hadDriver) { victim = ejectDriver(world, ev); ejectPassengers(world, ev); clearSeated(ev.vehicle); }
@@ -1234,8 +1242,10 @@ function managePopulation(world, focus = null, n = 1) {
     if (p.dayGroup && (world.time > p.dayGroup || night)) { p.dayGroup = 0; p.anchor = null; }   // het groepje gaat uiteen
     if (p.venueGroup && (world.time > p.venueGroup || !p.anchor)) { p.venueGroup = 0; p.anchor = null; if (p.nightlife) p.nightlife = false; } // G44: het groepje bij de zaak gaat verder
     if (p.venueGroup) venuePeds++;
+    if (crowdReleased(p, world.eventsNow)) { p.eventCrowd = false; p.anchor = null; } // het evenement is voorbij: het publiek loopt weer gewoon rond
     if (p.isCop || p.scene || p.state === 'dead') continue;
     if (dist(p.x, p.y, player.x, player.y) > 150) continue;
+    if (p.eventCrowd) continue; // het evenementpubliek valt buiten het wandelaarsbudget (en dus ook buiten de opruiming hieronder)
     if (p.nightlife) nightlife++;
     else walkers++;
     if (p.dayGroup) dayGroup++;
@@ -1250,7 +1260,7 @@ function managePopulation(world, focus = null, n = 1) {
     let excess = walkers - desired;
     for (let i = world.pedestrians.length - 1; i >= 0 && excess > 0; i--) {
       const p = world.pedestrians[i];
-      if (p.isCop || p.scene || p.nightlife || p.dayGroup || p.leader || p.carry || p.ontgroening || p.party || p.state !== 'wander') continue; // (the ones with a part keep it)
+      if (p.isCop || p.scene || p.nightlife || p.dayGroup || p.leader || p.carry || p.ontgroening || p.party || p.eventCrowd || p.state !== 'wander') continue; // (the ones with a part keep it)
       if (dist(p.x, p.y, player.x, player.y) < 55 || (lokaal && dist(p.x, p.y, player.x, player.y) > 150) || !isSpawnHidden(world, p.x, p.y)) continue;
       if (FLAGS.simlagen) verlatenPool.afleggen(p.x, p.y);
       world.pedestrians.splice(i, 1);
@@ -1335,6 +1345,7 @@ function checkVehicleImpact(ped, world) {
     ped.angle = Math.atan2(-ped.knockVY, -ped.knockVX);
     ped.x = push.x;
     ped.y = push.y;
+    ped._hitFrom = { x: v.x, y: v.y }; // wie opstaat, vlucht voor wie hem raakte (gevaarlijst.js opstaVluchtBron)
     v.speed *= light ? 0.6 : 0.94;
     reportImpact(world, ped.x, ped.y, Math.abs(v.speed) * 0.5, v.driver === 'player', null, v);
     releaseFromScene(ped);
@@ -1453,6 +1464,7 @@ export function updatePedestrians(dt, world) {
   const player = hoofdspeler(world);
   const peds = world.pedestrians;
   const aiming = isRangedWeapon(world.weapon) && world.input.mouse.down;
+  const gevaar = aiming || world.coopWapens || world.coopFigures ? bronnenVan(world, !!aiming) : null; // wie er richt: de speler zelf en elke gast met een schietwapen
 
   readClock(world, rclock);
   setRhythmClock(rclock.hour, rclock.weekday, rclock.wet);   // de dagritmes van pedroutes.js (#1314)
@@ -1464,6 +1476,7 @@ export function updatePedestrians(dt, world) {
   updateBikeBells(world);
   greetPassingBoat(world);
   greetWalkingPlayer(world);
+  greetGuests(world);
   grumbleAtHorn(world);
   knockOffRiders(world);
   probe.mark("t-voetgangers:gebeurtenissen");
@@ -1561,14 +1574,15 @@ export function updatePedestrians(dt, world) {
     if (ped.gotUpAt) {
       ped.gotUpAt = 0;
       if (ped._vic && !victimDone(ped._vic)) setState(ped, 'jackvic');
-      else if (!ped.isCop) startFlee(ped, world, player.x, player.y, true);
+      else if (!ped.isCop) { const bron = opstaVluchtBron(ped, gevaar, player); ped._hitFrom = null; startFlee(ped, world, bron.x, bron.y, true); }
     }
 
     const dPlayer = dist(ped.x, ped.y, player.x, player.y);
+    let richt = null;
     const jacht = ped.isCop && world.coopJachtDoel || null; // een gast die de politie zoekt (#434)
     if (ped.isCop) updateCop(ped, world, jacht ? dist(ped.x, ped.y, jacht.x, jacht.y) : dPlayer, dt, jacht || player);
-    else if (aiming && dPlayer < FLEE_TRIGGER_RADIUS && ped.state !== 'flee' && ped.state !== 'cower') {
-      startFlee(ped, world, player.x, player.y, true);
+    else if (gevaar && ped.state !== 'flee' && ped.state !== 'cower' && (richt = richtBron(gevaar, ped.x, ped.y, FLEE_TRIGGER_RADIUS))) {
+      startFlee(ped, world, richt.x, richt.y, true);
       if (Math.random() < 0.3) say(ped, world, pick(SCREAMS), 2, 'shout', 0.8);
     }
 
@@ -1606,9 +1620,12 @@ export function updatePedestrians(dt, world) {
       case 'film':
         moving = false;
         filming++;
-        faceToward(ped, player.x, player.y);
-        if (dPlayer < 5) startFlee(ped, world, player.x, player.y, true);
-        else if (t > ped.stateUntil) setState(ped, 'wander');
+        {
+          const fp = (gevaar && naasteBron(gevaar, ped.x, ped.y)) || player; // de dichtstbijzijnde speler, wie het ook is
+          faceToward(ped, fp.x, fp.y);
+          if (dist(ped.x, ped.y, fp.x, fp.y) < 5) startFlee(ped, world, fp.x, fp.y, true);
+          else if (t > ped.stateUntil) setState(ped, 'wander');
+        }
         break;
       case 'jackvic': {
         moving = false;
@@ -1641,11 +1658,13 @@ export function updatePedestrians(dt, world) {
         if (ped.fleeFrom) faceToward(ped, ped.fleeFrom.x, ped.fleeFrom.y);
         if (t > ped.stateUntil) setState(ped, 'wander');
         break;
-      case 'angry':
+      case 'angry': {
         moving = false;
-        faceToward(ped, player.x, player.y);
+        const fa = (gevaar && naasteBron(gevaar, ped.x, ped.y)) || player;
+        faceToward(ped, fa.x, fa.y);
         if (t > ped.stateUntil) setState(ped, ped.scene ? 'idle' : 'wander', 0, ped.scene ? ped.scene.pose : null);
         break;
+      }
       case 'idle':
         moving = false;
         if (ped.scene) {
@@ -1660,7 +1679,20 @@ export function updatePedestrians(dt, world) {
       case 'seek': {
         const doel = world.coopJachtDoel || player, dDoel = doel === player ? dPlayer : dist(ped.x, ped.y, doel.x, doel.y);
         faceToward(ped, doel.x, doel.y);
-        if (dDoel < COP_HOLD_DIST) { moving = false; break; }
+        // golf5-h5 (audit npc-verkeer 2): een greep zonder geweld bij een sprintende speler te voet, en de routeplanner als een gebouw of water de rechte lijn dichthoudt
+        const spd = Math.hypot(doel.vx || 0, doel.vy || 0);
+        if (grabApplies({ d: dDoel, targetSpeed: spd, onFoot: !doel.inVehicle && !doel.water && !(doel.z > 0.3), now: t, readyAt: doel.grabReadyAt || 0 })) {
+          applyGrab(doel, t);
+          if (doel === player && world.addMessage) world.addMessage('Een agent grijpt je vast: je struikelt.', 2, { kind: 'tip' });
+        }
+        if (dDoel < COP_HOLD_DIST) { moving = false; ped._copDest = null; break; }
+        if (t >= (ped._seekLos || 0)) { ped._seekLos = t + 0.5; ped._seekBlocked = dDoel > 4 && dDoel < 90 && straightBlocked((x, y) => isInsideBuilding(map, x, y) || isInWater(map, x, y), ped.x, ped.y, doel.x, doel.y); }
+        if (ped._seekBlocked) {
+          ped._copDest = { x: doel.x, y: doel.y, kind: 'street', cop: true };
+          moving = walkRoute(ped, world, dt, dDoel) === true;
+          break;
+        }
+        ped._copDest = null;
         ped.angle = steerClear(map, ped, ped.angle);
         ped.speed = dDoel < COP_SPRINT_RADIUS ? COP_SPRINT_SPEED : COP_JOG_SPEED;
         break;
@@ -1797,4 +1829,28 @@ export function updatePedestrians(dt, world) {
   }
   separatePeds(peds, map);
   world.pedFilming = filming;
+}
+
+// golf5-h5: ook wie in Samen spelen te voet langs een gast loopt, krijgt een groet of een blik (zelfde regels als bij de speler zelf, pedgreet.js).
+// Een eigen toestand per spel; een gast met een schietwapen in de hand of die gezocht wordt krijgt geen groet.
+const greetGuestState = makeGreetState();
+function greetGuests(world) {
+  if (!world.coopWapens && !(world.coopRoster && world.coopRoster.length > 1)) return;
+  if (world.time < greetGuestState.nextScanAt) return;
+  greetGuestState.nextScanAt = world.time + GREET_SCAN_S;
+  for (const b of bronnenVan(world)) {
+    if (b.slot === 0 || !b.voet) continue;
+    const l = b.lichaam;
+    const view = { x: l.x, y: l.y, speed: Math.hypot(l.vx || 0, l.vy || 0), inVehicle: null };
+    const wanted = ((world.coopWanted || {})[b.slot]) | 0;
+    for (const p of world.pedestrians) {
+      if (!canGreet(greetGuestState, world.time, p, view, { wanted, armed: !!b.wapen && isRangedWeapon(b.wapen) && !!b.richt, roll: 0 })) continue;
+      if (greetOrStare(Math.random(), { greetMul: 1, stare: 0 }) !== 'groet') continue;
+      markGreeted(greetGuestState, p, world.time);
+      const o = greetOutcome(world.time, Math.random(), Math.random());
+      p.greetUntil = o.until;
+      if (o.line) say(p, world, o.line, 2.2, null);
+      break;
+    }
+  }
 }

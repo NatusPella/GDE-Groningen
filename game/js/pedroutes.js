@@ -17,6 +17,7 @@ import { freeTerraceSeat, claimTerraceSeat, releaseTerraceSeat } from './terrace
 import { createCalmGate } from './tilestream.js';
 import { tileOrigin, TILE_M } from './gdt.js';
 import { hitchlog } from './hitchlog.js';
+import { copWalkTarget, routeStale, COPFOOT } from './police/copfoot.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 export { zebraSpeedLimit };
 
@@ -131,6 +132,20 @@ function sampleFrom(list, ped, hx, hy, preferAhead) {
 // Prefers destinations roughly ahead, so a walker that just finished (or just
 // spawned facing along the street) doesn't turn straight around. Which kind of
 // place follows the hour and the day (dailyrhythm.js, #1314).
+// golf5-h5 (audit npc-verkeer 1): een agent op jacht houdt zijn rol. Hij loopt naar waar hij je het laatst zag, of naar je toe als de
+// rechte lijn dicht is (ped._copDest, gezet door pedestrians.js), en krijgt nooit een burgerbestemming, bank, etalage of winkel.
+function copDuty(ped, world) {
+  if (!ped.isCop) return null;
+  if (ped._copDest) return ped._copDest;
+  const pol = world.police;
+  if (!(world.wanted > 0 || world.coopJachtDoel) || !pol || !pol.lastSeen) return null;
+  if (ped._copWalk && !routeStale(ped._copWalk, pol.lastSeen)) return ped._copWalk;
+  const j = ped._copJit || (ped._copJit = [Math.random(), Math.random()]);
+  let k = 0;
+  return (ped._copWalk = copWalkTarget(pol, () => j[k++ & 1]));
+}
+const destFor = (world, ped, preferAhead) => copDuty(ped, world) || pickDestination(world.map, ped, preferAhead);
+
 function pickDestination(map, ped, preferAhead) {
   const P = destPool(map);
   const hx = Math.cos(ped.angle), hy = Math.sin(ped.angle);
@@ -829,7 +844,7 @@ function stepSit(ped, world, nav, dt) {
     nav.benchAt = t + 90 + Math.random() * 90;
     if (!S.follow) {
       if (S.resume && nav.route) resync(ped, world, nav, true);
-      else requestPlan(ped, pickDestination(world.map, ped, true));
+      else requestPlan(ped, destFor(world, ped, true));
     }
     ped.speed = 0;
     return false;
@@ -854,7 +869,7 @@ function resync(ped, world, nav, keep = false) {
     nav.enter = false;
     nav.talking = false;
     if (ped.pose === 'phone' || ped.pose === 'talk') setPedPose(ped, null);
-    requestPlan(ped, pickDestination(world.map, ped, false));
+    requestPlan(ped, destFor(world, ped, false));
     return;
   }
   const r = nav.route;
@@ -879,6 +894,7 @@ function arrive(ped, world, nav) {
   const dest = nav.route.dest;
   nav.route = null;
   const t = world.time;
+  if (ped.isCop) { nav.retryAt = t + 1.5; return; } // een agent gaat nergens naar binnen, zit niet en slaat geen praatje: hij kijkt rond en kiest een nieuw doel
   // wat hij hier doet volgt het dagritme (dailyrhythm.js arrivalPlan): naar binnen, op een terras of bank, de fiets op slot,
   // even bellen, met zijn metgezel praten of wachten (bij de halte langer)
   const nearBuilding = world.map.buildingsNear(ped.x, ped.y, 6).length > 0;
@@ -1072,15 +1088,17 @@ export function walkRoute(ped, world, dt, dPlayer) {
       ped._entered = true;
       return 'enter';
     }
-    requestPlan(ped, pickDestination(world.map, ped, false));
+    requestPlan(ped, destFor(world, ped, false));
   }
 
   const r = nav.route;
   if (!r) {
-    if (!nav.queued && t >= nav.retryAt) requestPlan(ped, pickDestination(world.map, ped, true));
+    if (!nav.queued && t >= nav.retryAt) requestPlan(ped, destFor(world, ped, true));
     ped.speed = 0;
     return false;
   }
+  const duty = ped.isCop ? copDuty(ped, world) : null;
+  if (duty && routeStale(r.dest, duty) && !nav.queued) { requestPlan(ped, duty); ped.speed = 0; return false; }
 
   if (dPlayer > FAR_THINK_DIST && t < nav.nextThink && !r.cross?.waiting) return ped.speed > 0;
   const thinkDt = dPlayer > FAR_THINK_DIST ? Math.max(dt, FAR_THINK_S) : dt;
@@ -1153,19 +1171,19 @@ export function walkRoute(ped, world, dt, dPlayer) {
     if (moved < 0.5) {
       nav.stuck++;
       pedNavStats.stuckSkips++;
-      if (nav.stuck >= 3) { pedNavStats.replans++; requestPlan(ped, pickDestination(world.map, ped, false)); ped.speed = 0; return false; }
+      if (nav.stuck >= 3) { pedNavStats.replans++; requestPlan(ped, destFor(world, ped, false)); ped.speed = 0; return false; }
       if (r.i < r.pts.length - 1) r.i++;
     } else nav.stuck = 0;
   }
 
   // onderweg even stilstaan (dailyrhythm.js routeStop, #1314): alleen in beeld, niet midden op een oversteek
-  if (dPlayer < 90 && !ped.leader && !r.cross && t >= nav.stopAskAt) {
+  if (dPlayer < 90 && !ped.leader && !ped.isCop && !r.cross && t >= nav.stopAskAt) {
     const since = nav.stopAskAt ? t - nav.stopAskAt + STOP_ASK_S : STOP_ASK_S;
     nav.stopAskAt = t + STOP_ASK_S;
     if (startRouteStop(ped, world, nav, since)) return false;
   }
 
-  if (dPlayer < 90 && t > (nav.benchAt || 0) && !ped.leader) {
+  if (dPlayer < 90 && t > (nav.benchAt || 0) && !ped.leader && !ped.isCop) {
     nav.benchAt = t + 5;
     const map = world.map;
     const calm = inPark(map, ped.x, ped.y) || isOnRoad(map, ped.x, ped.y, 0.5, ['foot']);
@@ -1177,7 +1195,7 @@ export function walkRoute(ped, world, dt, dPlayer) {
 
   const want = Math.atan2(tgt[1] - ped.y, tgt[0] - ped.x);
   turnToward(ped, want + avoidBias(ped, want), thinkDt);
-  ped.speed = ped.walkSpeed * (nav.pace || 1);   // in de spits met haast, 's avonds slenterend (dailyrhythm.js paceFor)
+  ped.speed = duty ? COPFOOT.jogSpeed : ped.walkSpeed * (nav.pace || 1);   // een agent op jacht draaft; in de spits met haast, 's avonds slenterend (dailyrhythm.js paceFor)
   return true;
 }
 

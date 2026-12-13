@@ -7,6 +7,7 @@ import { MODS } from './cheatmods.js';
 import { trafficFactor } from './difficulty.js'; // #1169
 import { dist } from './util.js';
 import { hoofdspeler } from './players.js';
+import { pedStaysNear } from './coopfoci.js';
 
 // De foutmelding zelf staat in fouttoast.js (puur te testen, zonder de wereld).
 export { showFrameError } from './fouttoast.js';
@@ -45,9 +46,7 @@ const PED_DESPAWN_DIST = 150;
 export function maintainPedestrians(world) {
   // in a cutscene the street life fills round the camera's view, not round the hidden player (#157)
   const f = world.cameraOverride && world.streamFocus ? world.streamFocus : hoofdspeler(world);
-  world.pedestrians = world.pedestrians.filter(
-    (p) => p.state === 'dead' || dist(p.x, p.y, f.x, f.y) < PED_DESPAWN_DIST
-  );
+  world.pedestrians = world.pedestrians.filter((p) => pedStaysNear(world, p, f, PED_DESPAWN_DIST));
   if (world.pedestrians.length < PED_TARGET) {
     world.pedestrians.push(...spawnPedestriansNear(
       world.map, f.x, f.y, PED_TARGET - world.pedestrians.length, Math.random

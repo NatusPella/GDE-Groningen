@@ -6405,6 +6405,54 @@
       ]
     },
     {
+      "id": "h5-agent-loopt-naar-laatst-gezien",
+      "titel": "Agent te voet op jacht loopt naar de laatst geziene plek (golf5-h5)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -9,
+        -11,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "eval": "const m = await import('./js/pedestrians.js'); const p = world.player; world.wanted = 2; world.police.lastSeen = { x: p.x + 24, y: p.y + 6 }; const cops = m.spawnCopPedestriansNear(world.map, p.x - 6, p.y - 6, 2, Math.random, false); world.pedestrians.push(...cops);"
+        },
+        {
+          "wacht": 40
+        }
+      ]
+    },
+    {
+      "id": "h5-verre-gast-straat-blijft",
+      "titel": "Voetgangers rond een verre gast blijven staan (golf5-h5, gast 600 m verderop)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -9,
+        -11,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "eval": "const p = world.player; world.coopFoci = [{ x: p.x, y: p.y, host: true }, { x: p.x + 600, y: p.y }]; world.pedestrians.push(...(await import('./js/pedestrians.js')).spawnPedestriansNear(world.map, p.x + 600, p.y, 6, Math.random, true)); const m = await import('./js/streetpopulation.js'); const n0 = world.pedestrians.length; m.maintainPedestrians(world); window.__h5 = n0 + ' -> ' + world.pedestrians.length;"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
       "id": "ui-startkeuze",
       "titel": "Startkeuze: Hoe wil je spelen?",
       "soort": "wereld",

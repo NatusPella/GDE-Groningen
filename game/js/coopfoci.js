@@ -70,6 +70,15 @@ export function minAfstand(foci, x, y, terugval = null) {
   return d === Infinity && terugval ? Math.hypot(x - terugval.x, y - terugval.y) : d;
 }
 
+// Blijft deze voetganger of dit voertuig? Het blijft zolang het binnen bereik is van het dichtstbijzijnde focus: de gastheer (f) of een speler die los
+// van hem loopt (foci, #429). Zonder de foci haalde maintainPedestrians elke 2 s iedereen weg rond een verre gast (golf5-h5, audit npc-verkeer 6).
+export function pedStaysNear(world, p, f, bereik) {
+  if (p.state === 'dead') return true;
+  const foci = world.coopFoci && world.coopFoci.length > 1 && !world.cameraOverride ? world.coopFoci : null;
+  const d = Math.hypot(p.x - f.x, p.y - f.y);
+  return Math.min(d, foci ? minAfstand(foci, p.x, p.y) : Infinity) < bereik;
+}
+
 // Mag deze speler los van de gastheer lopen? ok = ja, geen terugzetten en geen waarschuwing. wacht = de wereld rond hem is nog niet geladen
 // (hij staat stil tot de tegels er zijn). Anders valt hij terug op de oude band van de gastheer (coopnet.js bandFiguren).
 export function losBesluit({ aan, slot, bediend, dHost, maxAfstand = MAX_AFSTAND, geladen = true }) {
