@@ -68,7 +68,7 @@ ok(I('Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', '
 ok(I('Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)', 'standard').name === 'Controller met wisselende letters', 'info: Pro Controller');
 ok(I('Joy-Con (L) (Vendor: 057e Product: 2006)', '').name === 'Losse controllerhelft' && I('Joy-Con (L) (Vendor: 057e Product: 2006)', '').note !== '', 'info: Joy-Con without standard mapping warns');
 ok(I('Steam Controller (Vendor: 28de Product: 1102)', '').name === 'Controller met trackpads' && !I('Steam Controller (Vendor: 28de Product: 1102)', '').standard, 'info: old Steam Controller, no standard mapping');
-ok(I('Steam Deck Controller (STANDARD GAMEPAD Vendor: 28de Product: 1205)', 'standard').name === 'Handheld', 'info: Deck');
+ok(I('Steam Deck Controller (STANDARD GAMEPAD Vendor: 28de Product: 1205)', 'standard').name === 'Draagbare spelcomputer', 'info: Deck');
 ok(I('Xbox 360 Controller (XInput STANDARD GAMEPAD)', 'standard').standard, 'info: Steam Input shows up as XInput');
 ok(I('', '').name === '' && I('', '').note !== '', 'info: no pad');
 // de Switch-indeling zet de onderste knop op B

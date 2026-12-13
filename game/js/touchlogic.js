@@ -63,7 +63,7 @@ const LABELS = {
   control: { heli: 'Omlaag', plane: 'Omlaag', pigeon: 'Pikken', foot: 'Bukken', minigame: 'Bukken', voetbal: 'Tackle' },
   // #502: in een vliegtuig is E het roer rechts (planecontrol.js) en Q het roer links, geen "Gebruik" of "Achterom";
   // in de bus heten de bumpers Deuren (O) en Knielen (K), precies zoals de hint ze noemt
-  e: { _: 'Gebruik', voetbal: 'Lange pass', pannenkoek: 'Appel', klokken: 'Volgend', plane: 'Roer rechts' }, f: { _: 'Instappen', voetbal: 'Pass' }, h: 'Toeter', l: 'Sirene', q: { _: 'Achterom', voetbal: 'Wissel', pannenkoek: 'Stroop', klokken: 'Vorig', plane: 'Roer links' }, n: { _: 'Radio', coopvraag: 'Nee' }, m: 'Kaart', o: { _: 'Overslaan', bus: 'Deuren', train: 'Deuren' }, k: { _: 'Kusje', bus: 'Knielen', train: 'Waak', plane: 'Kleppen' },
+  e: { _: 'Gebruik', voetbal: 'Lange pass', pannenkoek: 'Appel', klokken: 'Volgend', plane: 'Roer rechts' }, f: { _: 'Instappen', voetbal: 'Pass', plane: 'Eruit' }, h: 'Toeter', l: 'Sirene', q: { _: 'Achterom', voetbal: 'Wissel', pannenkoek: 'Stroop', klokken: 'Vorig', plane: 'Roer links' }, n: { _: 'Radio', coopvraag: 'Nee' }, m: 'Kaart', o: { _: 'Overslaan', bus: 'Deuren', train: 'Deuren' }, k: { _: 'Kusje', bus: 'Knielen', train: 'Waak', plane: 'Kleppen' },
   // #495: de twee acties die het pad erbij kreeg, zodat de knop op aanraakbediening ook een naam heeft
   i: { _: 'Hengelen', skutsje: 'Hengelen', vehicle: 'Hengelen' }, t: { _: 'Hef', train: 'Rondlopen', vehicle: '', bike: '', motorbike: '' }, b: 'Bij de groep',
   // #151: dezelfde toets doet op de trekker iets anders dan op de grond, en J heet bij een vraag van Samen spelen geen
@@ -200,7 +200,8 @@ const TOUCH_SLOTS = [...RIGHT, ...LEFT, 'rb'];
 const SLOT_ORDER = { plane: ['right', 'a', 'b', 'left', 'x'] };
 // En aan welke kant zo'n plek staat: de D-pad van de kist hoort bij de duim van de rechterhand, want die stuurt daar
 // het roer (de linkerduim houdt de stick).
-const SLOT_SIDE = { plane: { left: 'right', right: 'right' } };
+// Y is uitstappen (F, #1664): de rechter ruit heeft vijf plekken en zit met het roer vol, dus die knop staat bij de linkerduim.
+const SLOT_SIDE = { plane: { left: 'right', right: 'right', y: 'left' } };
 
 // [{ slot, action, label, side }] for a situation; slots without a Dutch
 // label (or no action) are left out so the screen stays quiet.

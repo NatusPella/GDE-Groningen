@@ -171,7 +171,7 @@ ok(PAD_MAPS.plane.up === 'o' && extra('plane', 'o') && extra('plane', 'o').label
 ok(PAD_MAPS.plane.down === 'backspace' && extra('plane', 'backspace') && extra('plane', 'backspace').label === 'Stop', 'vliegtuig: Stop blijft achter Meer staan (de stoptoets van de vluchtdienst)', touchMore('plane'));
 // Y deed het roer rechts; dat zit nu op de D-pad, waar het roer links ook zit. Zo houdt de indeling één toets per
 // richting (en geen dubbele E, die padlogic_test als onbedoelde dubbeling zou melden).
-ok(PAD_MAPS.plane.y === null && !touchPlan('plane').some((b) => b.slot === 'y'), 'vliegtuig: geen tweede knop voor dezelfde roertoets', PAD_MAPS.plane.y);
+ok(PAD_MAPS.plane.y === 'f' && touchPlan('plane').filter((b) => b.action === 'f').length === 1 && !touchPlan('plane').some((b) => b.action === 'e' && b.slot === 'y'), 'vliegtuig: Y is uitstappen op F (#1664), niet een tweede roertoets E', PAD_MAPS.plane.y);
 ok(labelFor('plane', 'q') === 'Roer links' && labelFor('plane', 'e') === 'Roer rechts', 'vliegtuig: Q en E heten roer links en rechts', [labelFor('plane', 'q'), labelFor('plane', 'e')]);
 ok(labelFor('plane', 'k') === 'Kleppen' && labelFor('foot', 'k') === 'Kusje', 'vliegtuig: dezelfde toets heet in de kist anders dan op de grond', [labelFor('plane', 'k'), labelFor('foot', 'k')]);
 ok(labelFor('plane', 'g') === 'Gestel' && labelFor('foot', 'g') === 'Dienst', 'vliegtuig: G is het gestel, geen dienst', [labelFor('plane', 'g'), labelFor('foot', 'g')]);
