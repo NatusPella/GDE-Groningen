@@ -658,6 +658,106 @@
         "landmark": "Grote Markt"
       },
       "beelden": 150
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-pashok",
+      "titel": "Pashokje in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openFittingRoom(world, 'beeld-pashok', p.x, p.y);"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-kleding",
+      "titel": "Kledingbalie in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openClothingCounter(world, 'beeld-kleding', 'Kledingwinkel');"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-kapper",
+      "titel": "Kapper in zeefdruk (#999, #1260)",
+      "acties": [
+        {
+          "eval": "const S = await import('/js/shops.js'); const p = world.player; S.openHairCounter(world, 'Kapsalon');"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "winkel-slapen",
+      "titel": "Slaapmenu in zeefdruk (#1260)",
+      "acties": [
+        {
+          "eval": "const F = await import('/js/furniture.js'); F.openSleepMenu(world, { sleep() {}, hours: 8 });"
+        },
+        {
+          "wacht": 25
+        }
+      ]
     }
   ]
 }
