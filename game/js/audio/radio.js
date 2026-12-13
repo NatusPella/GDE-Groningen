@@ -528,7 +528,8 @@ function advanceGmusicQueue() {
   if (prevEl && prevEl !== el && !prevEl.paused) prevEl.pause();
   el.gmusicCut = false;
   try { el.currentTime = trackStart(el); } catch (e) { /* not seekable yet */ }
-  gmusicAnnounceOnPlay = true;
+  gmusicAnnounceOnPlay = el !== cuedEl; // a story record comes without an announcement (#1606, 32)
+  if (el === cuedEl) { cuedEl = null; pushHistory(gmusicHistory, el.gmusicTrack.id); }
   armGmusicQueue();
   playGmusicCurrent();
 }
@@ -536,12 +537,15 @@ function advanceGmusicQueue() {
 // A story moment asks for one record (storyradio.js; muzieklijst C06 and C28): it comes now, from
 // the top, without a jingle or an announcement in front (Rikus plays it "zonder praatje"). Only on
 // G-Music or Nachtstreek and with the radio on; off or on another channel it stays the player's radio.
+// #1606 (32): asked during a talk block (inBreak), the record waits for the end of the talk instead of being pushed away by the next record
+let cuedEl = null;
 export function cueGmusicTrack(file) {
   if (!radioOn || !gmusicStarted || gmusicHeld) return false;
   if (radioChannelId !== 'gmusic' && radioChannelId !== 'nachtstreek') return false;
   const el = gmusicTracks.find((x) => x.gmusicTrack && x.gmusicTrack.file === file);
   if (!el || el.gmusicBad) return false;
   if (el === gmusicCurrentEl) return true;
+  if (inBreak) { gmusicQueue = [el]; cuedEl = el; return true; }
   gmusicQueue = [el];
   advanceGmusicQueue();
   gmusicAnnounceOnPlay = false;
