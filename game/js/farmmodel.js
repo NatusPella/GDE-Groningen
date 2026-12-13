@@ -48,7 +48,8 @@ export function veldKaart(b, id, schuurKg = 0) {
   const v = verwachtingKg(b, id);
   const stand = standVan(s.statusId);
   return {
-    id, naam: s.naam, soort: s.soort, ha: s.ha, actief: s.actief,
+    id, naam: String(s.naam || '').replace(/\s*\([A-Za-z]?\d+\)\s*$/, ''), // de kadastrale code hoort niet in de kaarttitel (zelfde afknip als de Te-koop-lijst, #1098)
+    soort: s.soort, ha: s.ha, actief: s.actief,
     stand, standNaam: STAND[stand].naam, statusId: s.statusId, icoon: STAND[stand].icoon,
     gewasNaam: s.gewasNaam || '', planNaam: s.planNaam, gewasId: s.gewas || s.plan || '', groei: s.groei, groeit: s.stadium >= 0,
     volgende: watNu(s, schuurKg), klaar: s.klaar, aandacht: s.aandacht,

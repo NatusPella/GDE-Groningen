@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Land en bedrijf > Boerderij: een veld dat je kocht heet op zijn kaart nog maar "Terpweide bij Oostwold" en niet meer "Terpweide bij Oostwold (K9862)": de kadastrale code is weg uit de titel, zoals al in Te koop. Samen spelen: alleen weergave, per speler.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
 - Telefoonrecap bij een mijlpaal (#1363): na de hoofdstukkaart krijg je een kort appje van Tessa met wat net klaar was en wat er straks komt, nooit met een datum en nooit met een naam die je nog niet kent. Het komt niet tijdens een missie of film en gaat uit met Terugkeerscène in Instellingen. Samen spelen: lokaal per speler, uit je eigen verhaalvoortgang; niets over het net.
 - Padel met meer potjes (#1546): de wachttijd van de baan blokkeert een opdracht als "Speel 2 potjes" niet meer; potje 2 kan direct. Na potje 1 meldt het spel "Potje 1 van 2 gespeeld. Nog 1 te gaan", in het potje staat "Potje 2 van 2" en de navigatie wijst alleen naar een baan die kan. Buiten een opdracht zegt de baan hoe lang het nog duurt ("Baan bezet: nog 3:59") en wijst de navigatie naar een vrije baan. Samen spelen: voortgang en wachttijd per speler, lokaal.
