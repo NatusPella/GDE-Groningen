@@ -32,6 +32,7 @@ import { arenaEvent } from './arenalive.js';   // het publiek van de Euroborg re
 import { sfxEvent } from './sfx/haken.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './players.js';
+import { reisDoel, moetReizen, kiesRit, reisMelding } from './voetbalreis.js';
 import { registerLocalMap } from './localmap.js';
 import { maakVoetbalKaart } from './localmapvelden.js';
 import { KEYS } from './storagekeys.js';
@@ -866,13 +867,32 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
 
 // --- de carrièrewedstrijd (#1110, #1117): de sim met de clubs en ratings van de carrière, op het sportpark van de thuisploeg (of de Euroborg); het resultaat gaat naar het profiel -------------------
 
-// Start de wedstrijd van de volgende ronde van de carrière. Geeft true als hij begon.
-export function launchCareerMatch(w) {
+let uitReisBezig = false;
+function uitReis(w, c, m) {
+  if (uitReisBezig || typeof document === 'undefined') return false;
+  const doel = reisDoel(m, nameOfClub(c, m));
+  const p = hoofdspeler(w);
+  if (!moetReizen(m, p, doel)) return false;
+  Promise.all([import('./reiskaart.js'), import('./reisrit.js')]).then(([K, R]) => {
+    const optie = kiesRit(K.reisOptiesVoor(w, doel));
+    if (!optie) { launchCareerMatch(w, true); return; }
+    uitReisBezig = true;
+    w.addMessage(reisMelding(doel, optie), 4);
+    R.startMeerijden(w, optie, doel).then((res) => { uitReisBezig = false; if (res && res.aangekomen) launchCareerMatch(w, true); }, () => { uitReisBezig = false; launchCareerMatch(w, true); });
+  }).catch(() => launchCareerMatch(w, true));
+  return true;
+}
+const nameOfClub = (c, m) => { const k = CL.getClub(m.opponent || ''); return (k && (k.naam || k.name)) || m.opponentName || ''; };
+
+// Start de wedstrijd van de volgende ronde van de carrière. Geeft true als hij begon (of als de reis ernaartoe begon).
+export function launchCareerMatch(w, aangekomen = false) {
   if (game || !CL.hasCareer()) return false;
   const c = CL.getCareer(), v = leesOpslag();
   const setup = matchSetup(c, CL.getClub, formationList('groot', cleanFormation('groot', v.vorming)));
   if (!setup) return false;
   const m = setup.match;
+  // een uitwedstrijd ver weg (#1117): eerst erheen reizen met de rit van Reis erheen en bij aankomst afschoppen; zonder rit het oude gedrag
+  if (!aangekomen && uitReis(w, c, m)) return true;
   const venue = m.park ? m.park : null;
   let site = null;
   if (venue) { const pp = pitchPlacement(venue, undefined, voetbalveldenLijst()); site = { x: pp.x, y: pp.y, a: pp.angle - Math.PI / 2 }; }
