@@ -613,7 +613,7 @@ export function applyVehicleWear(group, v, fit = null) {
           const x = (i % 2 ? fit.fw : fit.rw) + (r() - 0.5) * 0.3, y = wr + 0.1 + r() * 0.18, s = r() < 0.5 ? 1 : -1; // vlak boven de wielkast tot de drempel
           const col = RUST[Math.floor(r() * RUST.length)];
           A.box(x, y, s * (hw + 0.004), 0.16 + r() * 0.2, 0.05 + r() * 0.08, 0.008, col);
-          A.box(x + (r() - 0.5) * 0.2, y - 0.06, s * (hw + 0.004), 0.07 + r() * 0.1, 0.05, 0.008, RUST[(i + 1) % RUST.length]);
+          A.box(x + (r() - 0.5) * 0.2, y - 0.06, s * (hw + 0.007), 0.07 + r() * 0.1, 0.05, 0.008, RUST[(i + 1) % RUST.length]); // iets verder naar buiten: geen coplanair vlak met de eerste plek (vehicle_zfight_test)
         }
         if (w.sticker) A.decalRear(-hl - 0.012, 0.66, (variant % 2 ? 1 : -1) * W * 0.22, 0.34, 0.12, DECAL_CELLS[w.sticker]);
         return A.geometry();
