@@ -73,3 +73,11 @@ export function nextSelectIndex(enabled, current, step = 1) {
   }
   return -1;
 }
+
+// P28: valt de controller weg (lege batterij, losse kabel) terwijl hij de bediening was en het spel loopt, dan pauzeert het
+// spel en staat er één regel wat er gebeurd is. Niet in een menu (daar loopt toch niets), niet bij een tweede pad dat
+// het overneemt (currentPad) en niet vóór het spel gestart is. Puur.
+export const PAD_WEG_TEKST = 'De controller is niet meer verbonden. Sluit hem weer aan of speel verder met het toetsenbord.';
+export function padWegPauzeert({ wasActief, gestart, menuOpen, andereControllerNog }) {
+  return !!(wasActief && gestart && !menuOpen && !andereControllerNog);
+}

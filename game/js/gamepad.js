@@ -13,7 +13,7 @@ import { PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwa
 import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
-import { radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
+import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
 import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
 import { createSituationFilter, ctxAlive, padSignal } from './controlsituation.js';
@@ -662,7 +662,13 @@ export function initGamepad(inp, w, h = {}) {
   // real keys, clicks, mouse sweeps and touches are noticed by inputdevice.js; they hand the hints back
   onDeviceChange((d) => { if (d !== 'pad' && active) setActive(false); });
   inp.onRealKey = () => noteDevice('kb');
-  window.addEventListener('gamepaddisconnected', () => { if (!currentPad()) setActive(false); });
+  window.addEventListener('gamepaddisconnected', () => {
+    if (currentPad()) return;
+    const wasActief = active;
+    setActive(false);
+    // P28: de controller was de bediening: het spel pauzeert en zegt waarom (main.js padLost opent het pauzemenu)
+    if (padWegPauzeert({ wasActief, gestart: started(), menuOpen: !!(hooks.menuOpen && hooks.menuOpen()), andereControllerNog: false }) && hooks.padLost) hooks.padLost(PAD_WEG_TEKST);
+  });
   // #1297: input.reset() empties padKeys on focus loss; let go of the stick keys here as well, so a stick still pushed
   // after Alt-Tab presses its W/A/S/D again on the next poll instead of staying 'held' in stickKeys without a key down
   const lose = () => { stopRumbling(); if (active) releaseAll(); };

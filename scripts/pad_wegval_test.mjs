@@ -30,7 +30,9 @@ const { PAD_BUTTONS } = await import('../game/js/controls.js');
 
 const input = new Input(win);
 const world = { player: { inVehicle: null }, coop: false };
-initGamepad(input, world, { menuOpen: () => false, phoneOpen: () => false, pauseOpen: () => false, mapOpen: () => false });
+const verloren = [];
+let menuStaatOpen = false;
+initGamepad(input, world, { menuOpen: () => menuStaatOpen, phoneOpen: () => false, pauseOpen: () => false, mapOpen: () => false, padLost: (t) => verloren.push(t) });
 const seen = [];
 win.addEventListener('keydown', (e) => seen.push(['down', e.key]));
 win.addEventListener('keyup', (e) => seen.push(['up', e.key]));
@@ -55,6 +57,8 @@ const downsA = seen.filter((s) => s[0] === 'down').length;
 assert.ok(downsA >= 1, 'A geeft een toets');
 pads.length = 0; win.dispatchEvent(new Event('gamepaddisconnected')); frame(2);
 assert.equal(padState().active, false, 'het pad is weg');
+assert.equal(verloren.length, 1, 'P28: de controller was de bediening: het spel pauzeert (padLost) met een uitleg');
+assert.match(verloren[0], /niet meer verbonden/, 'de regel zegt wat er gebeurde');
 assert.ok(seen.some((s) => s[0] === 'up'), 'de ingedrukte knop is losgelaten');
 pad = mk(); pads[0] = pad; seen.length = 0;
 press('a'); frame(2);
@@ -78,5 +82,19 @@ assert.equal(input.isDown('w'), false);
 document.hidden = false; frame(3);
 assert.ok(input.isDown('w'), 'na een verborgen venster komt W ook terug');
 pad.axes = [0, 0, 0, 0]; frame(3); n++;
+
+// 4. P28: niet pauzeren als de controller niet de bediening was, of als er al een menu openstaat
+{
+  verloren.length = 0;
+  pads.length = 0; win.dispatchEvent(new Event('gamepaddisconnected')); frame(2);   // het pad was de bediening
+  assert.equal(verloren.length, 1, 'opnieuw wegvallen pauzeert opnieuw');
+  win.dispatchEvent(new Event('gamepaddisconnected')); frame(2);                    // al weg en niet meer actief
+  assert.equal(verloren.length, 1, 'een controller die niet de bediening was pauzeert niets');
+  pad = mk(); pads[0] = pad; press('a'); frame(2); press('a', false); frame(2);
+  menuStaatOpen = true;
+  pads.length = 0; win.dispatchEvent(new Event('gamepaddisconnected')); frame(2);
+  assert.equal(verloren.length, 1, 'met een menu open is er niets te pauzeren');
+  menuStaatOpen = false; n++;
+}
 
 console.log(`pad_wegval_test: ${n} gevallen geslaagd`);

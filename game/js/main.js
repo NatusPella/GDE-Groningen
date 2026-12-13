@@ -1102,7 +1102,8 @@ async function boot() {
   initInputDevice();
   initOnscreenKeyboard(); // het schermtoetsenbord voor elk tekstveld met data-osk (#1011)
   initTextFields(); // alle toetsen, plakken en een rechtermuismenu in tekstvelden (#95)
-  initGamepad(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen(), phoneOpen: isPhoneOpen, pauseOpen: isPauseMenuOpen, mapOpen: () => isMapOpen() });
+  initGamepad(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen(), phoneOpen: isPhoneOpen, pauseOpen: isPauseMenuOpen, mapOpen: () => isMapOpen(),
+    padLost: (tekst) => { try { world.addMessage(tekst, 8); openPauseMenu(); } catch (e) { devWarn('main', e); } } }); // P28: controller weg = pauze met uitleg
   initTouch(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen() });
   document.addEventListener('pointerlockchange', () => {
     // #1526: een lock die wegvalt door een blur, of vlak na een sluiting met Escape, opent het menu niet (menugate.js)
