@@ -46,10 +46,10 @@ ok(hw.money === 500, 'de gastheer betaalt niets voor de gast');
 syncLedger(getLedger(), gw.money, 12);
 ok(getLedger().total.out.Boetes > 0, 'het kasboek van de gast boekt het als Boetes');
 // vrijstelling en wie het voertuig niet bestuurt
-fw.time = 40; v.sirenOn = true; ok(flitsGastenTik(fw).length === 0, 'met zwaailicht geen flits'); v.sirenOn = false;
+fw.time = 40; v.isPolice = true; v.sirenOn = true; ok(flitsGastenTik(fw).length === 0, 'met zwaailicht geen flits'); v.sirenOn = false; v.isPolice = false;
 v.coopBestuurder = null; ok(flitsGastenTik(fw).length === 0, 'een voertuig dat de gast niet meer bestuurt telt niet'); v.coopBestuurder = slot;
 v.speed = 60 / 3.6; ok(flitsGastenTik(fw).length === 0, 'binnen de marge niets');
-ok(gastVrijgesteld({ isBus: true }) && gastVrijgesteld({ jobOwner: 0 }) && gastVrijgesteld({ raceCar: true }) && !gastVrijgesteld({}), 'bus, bijbaan en wedstrijd zijn vrij');
+ok(!gastVrijgesteld({ isBus: true }) && !gastVrijgesteld({ isPolice: true }) && gastVrijgesteld({ isPolice: true, sirenOn: true }) && gastVrijgesteld({ isBus: true, jobOwner: 1 }) && gastVrijgesteld({ jobOwner: 0 }) && gastVrijgesteld({ raceCar: true }) && !gastVrijgesteld({}), 'bus, bijbaan en wedstrijd zijn vrij');
 ok(flitsGastenTik({ ...fw, coopNet: { role: 'client' } }).length === 0, 'een gast flitst zelf niemand');
 // de rekenregel van de gast
 ok(gastFlitsBoete({ soort: 'boete', kmh: 120, lim: 50, money: 0 }).fine === 0, 'zonder geld geen boete');

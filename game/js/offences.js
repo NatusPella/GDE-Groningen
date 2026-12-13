@@ -4,9 +4,11 @@
 // pause. The phone in the hand lives in trafficlaw.js. The detection is pure
 // (positions in, a kind out); updateOffences does the bookkeeping and takes the
 // traffic lights as a probe, so this file needs no renderer.
-import { travelModeOf, oneWayFor } from './roadaccess.js';
+import { travelModeOf, vehicleMode, oneWayFor } from './roadaccess.js';
+import { gastVrijgesteld } from './flitspaalrules.js';
 import { exempt, charge, agentWatching, roadUnder } from './trafficlaw.js';
 import { hoofdspeler } from './players.js';
+import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
 
 export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45 };
 const OFFENCE_TEXT = {
@@ -20,9 +22,7 @@ const MOVING_MS = 3;
 const LINE_REACH_M = 5; // sideways reach of a stop line
 const WRONG_WAY_DOT = -0.6;
 const WRONG_WAY_S = 2;
-const SPEED_MARGIN_KMH = 15;
 const SPEED_S = 1.5;
-const MIN_LIMIT_KMH = 15; // roads without a believable limit never fine
 
 // Did a vehicle that went from (px,py) to (x,y), heading `angle`, cross this
 // head's stop line in the direction of travel? head: { x, y, hx, hy }.
@@ -56,48 +56,92 @@ export function speedingBy(speedMs, limitKmh) {
   return Math.abs(speedMs) * 3.6 > limitKmh + SPEED_MARGIN_KMH;
 }
 
-const st = { cool: {}, wrong: 0, fast: 0, px: null, py: null, scanT: 0, road: null };
-export function resetOffences() { st.cool = {}; st.wrong = 0; st.fast = 0; st.px = st.py = null; st.scanT = 0; st.road = null; }
+const mkState = () => ({ cool: {}, wrong: 0, fast: 0, px: null, py: null, scanT: 0, road: null });
+const st = mkState();
+export function resetOffences() { Object.assign(st, mkState()); }
 
 // Fine an offence if an agent sees it and the pause for that kind is over.
 // Returns the amount paid (0: not seen, paused or no money).
 function reportOffence(world, kind, x, y) {
-  const now = world.time || 0;
-  if (now < (st.cool[kind] || 0)) return 0;
-  if (!agentWatching(world, x, y, WATCH_M)) return 0;
-  st.cool[kind] = now + COOLDOWN_S[kind];
+  if (!seenOffence(st, world, kind, x, y)) return 0;
   return charge(world, OFFENCE_FINE[kind], OFFENCE_TEXT[kind]);
+}
+// seen by an agent and not in its pause: starts the pause of that kind for this driver
+function seenOffence(s, world, kind, x, y) {
+  const now = world.time || 0;
+  if (now < (s.cool[kind] || 0)) return false;
+  if (!agentWatching(world, x, y, WATCH_M)) return false;
+  s.cool[kind] = now + COOLDOWN_S[kind];
+  return true;
+}
+const idle = (s) => { s.px = null; s.wrong = s.fast = 0; };
+
+// One driver, one frame: s is his own state (pauses, counters, last position), report(kind, x, y) -> amount.
+function stepOffences(s, dt, world, v, mode, probes, report) {
+  let paid = 0;
+  const speed = Math.abs(v.speed || 0);
+  if (probes.signalsNear && probes.phaseFor && s.px !== null && speed > MOVING_MS) {
+    for (const h of probes.signalsNear(v.x, v.y)) {
+      if (h.bike || h.broken) continue;
+      if (crossedStopLine(s.px, s.py, v.x, v.y, v.angle, h) && probes.phaseFor(h, v.angle) === 'red') {
+        paid += report('roodLicht', v.x, v.y);
+        break;
+      }
+    }
+  }
+  s.px = v.x; s.py = v.y;
+  s.scanT -= dt;
+  if (s.scanT <= 0) {
+    s.scanT = 0.25;
+    s.road = world.map ? roadUnder(world.map, v.x, v.y, v.z || 0) : null;
+  }
+  const road = s.road;
+  if (road && speed > MOVING_MS && v.speed > 0 && oneWayFor(road, mode) && againstOneWay(road, v.x, v.y, v.angle)) s.wrong += dt; else s.wrong = 0;
+  if (s.wrong >= WRONG_WAY_S) { paid += report('tegenVerkeer', v.x, v.y); s.wrong = 0; }
+  const limit = road && road.speed ? road.speed * 3.6 : 0;
+  if (mode === 'auto' && speedingBy(speed, limit)) s.fast += dt; else s.fast = 0;
+  if (s.fast >= SPEED_S) { paid += report('teHard', v.x, v.y); s.fast = 0; }
+  return paid;
 }
 
 // Every frame. probes: { signalsNear(x, y) -> heads, phaseFor(head, angle) -> 'red'|... }
 export function updateOffences(dt, world, probes = {}) {
   if (!dt) return 0;
+  guestOffences(dt, world, probes);
   const p = hoofdspeler(world), v = p && p.inVehicle;
-  if (!v || v.isHeli || v.isBoat || v.wrecked || exempt(world, v)) { st.px = null; st.wrong = st.fast = 0; return 0; }
+  if (!v || v.isHeli || v.isBoat || v.wrecked || exempt(world, v)) { idle(st); return 0; }
   const mode = travelModeOf(world);
-  if (mode !== 'auto' && mode !== 'fiets') { st.px = null; st.wrong = st.fast = 0; return 0; }
-  let paid = 0;
-  const speed = Math.abs(v.speed || 0);
-  if (probes.signalsNear && probes.phaseFor && st.px !== null && speed > MOVING_MS) {
-    for (const h of probes.signalsNear(v.x, v.y)) {
-      if (h.bike || h.broken) continue;
-      if (crossedStopLine(st.px, st.py, v.x, v.y, v.angle, h) && probes.phaseFor(h, v.angle) === 'red') {
-        paid += reportOffence(world, 'roodLicht', v.x, v.y);
-        break;
-      }
-    }
+  if (mode !== 'auto' && mode !== 'fiets') { idle(st); return 0; }
+  return stepOffences(st, dt, world, v, mode, probes, (kind, x, y) => reportOffence(world, kind, x, y));
+}
+
+// --- Samen spelen (golf4-g1, audit 3 B2; geld per speler, #429) -------------------------------------------------------------------
+// Een gast rijdt in de simulatie van wie het spel opende (coopbestuur.js world.coopRijders), dus daar staan ook de agenten en de
+// verkeerslichten. Eerst betaalde alleen de host voor door rood, spookrijden en te hard; een gast in dezelfde straat nooit. Nu ziet
+// de host de overtreding van elke rijdende gast met dezelfde regels (een agent kijkt, een pauze per soort, per gast zijn eigen
+// tellers) en meldt hij hem alleen aan die gast (world.coopVerkeersboete -> bericht 'verkeersboete'). De gast betaalt zelf, uit
+// zijn eigen geld en met zijn eigen boetebeleid (gastVerkeersboete): de host kent dat geld niet. Geen hostrecht: zelfde boete, zelfde kans.
+export const OFFENCE_KINDS = Object.keys(OFFENCE_FINE);
+export function guestOffences(dt, world, probes = {}) {
+  const rijders = world && world.coopRijders, uit = [];
+  if (!rijders || !world.coopNet || world.coopNet.role !== 'host') return uit;
+  for (const r of Object.values(rijders)) {
+    const v = r && r.v, slot = r && r.slot;
+    if (!(slot > 0) || !v || v.coopBestuurder !== slot) continue;
+    const s = r.offence || (r.offence = mkState());
+    const mode = vehicleMode(v);
+    if (gastVrijgesteld(v) || (mode !== 'auto' && mode !== 'fiets')) { idle(s); continue; }
+    stepOffences(s, dt, world, v, mode, probes, (kind, x, y) => {
+      if (!seenOffence(s, world, kind, x, y)) return 0;
+      uit.push({ slot, kind });
+      if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, kind);
+      return 1;
+    });
   }
-  st.px = v.x; st.py = v.y;
-  st.scanT -= dt;
-  if (st.scanT <= 0) {
-    st.scanT = 0.25;
-    st.road = world.map ? roadUnder(world.map, v.x, v.y, v.z || 0) : null;
-  }
-  const road = st.road;
-  if (road && speed > MOVING_MS && v.speed > 0 && oneWayFor(road, mode) && againstOneWay(road, v.x, v.y, v.angle)) st.wrong += dt; else st.wrong = 0;
-  if (st.wrong >= WRONG_WAY_S) { paid += reportOffence(world, 'tegenVerkeer', v.x, v.y); st.wrong = 0; }
-  const limit = road && road.speed ? road.speed * 3.6 : 0;
-  if (mode === 'auto' && speedingBy(speed, limit)) st.fast += dt; else st.fast = 0;
-  if (st.fast >= SPEED_S) { paid += reportOffence(world, 'teHard', v.x, v.y); st.fast = 0; }
-  return paid;
+  return uit;
+}
+// De gast: het bericht van de gastheer wordt een boete uit zijn eigen geld. Geeft het betaalde bedrag (0: onbekende soort).
+export function gastVerkeersboete(world, kind) {
+  if (!world || !Object.hasOwn(OFFENCE_FINE, kind)) return 0;
+  return charge(world, OFFENCE_FINE[kind], OFFENCE_TEXT[kind]);
 }

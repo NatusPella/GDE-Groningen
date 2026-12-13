@@ -72,6 +72,7 @@ import { coopVanModel } from './vehicleregister.js'; // de stoelen en passagiers
 import { assistFactors } from './assist.js';
 import { getSettings } from './settings.js';
 import { driveButtons, resetDriveButtons } from './multiplayerdrivebuttons.js';
+import { OFFENCE_KINDS, gastVerkeersboete } from './offences.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } from './multiplayerwedstrijd.js';
@@ -307,7 +308,7 @@ function endCoop(world) {
   world.coopVermom = null; world.coopPolitiedruk = null; world.coopDisguiseAt = null; world.coopDrukStand = null; // G45: kleren, lak en politiedruk van een gast (multiplayerwanted.js)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
-  world.coopMeld = null; world.coopVliegNaar = null; world.coopVliegVraag = null; world.coopDienstNaar = null; world.coopDienstVraag = null; world.coopFlits = null; world.coopOmver = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; world.coopBijbaanStemmers = null; // (#291, #434)
+  world.coopMeld = null; world.coopVliegNaar = null; world.coopVliegVraag = null; world.coopDienstNaar = null; world.coopDienstVraag = null; world.coopFlits = null; world.coopVerkeersboete = null; world.coopOmver = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; world.coopBijbaanStemmers = null; // (#291, #434)
   world.coopTreinMeld = null; world.coopTreinHud = null; world.coopTreinHudView = null; world.coopTrein = null; world.coopTreinDeur = false; world.coopTreinWaak = false; world.coopTreinWalk = null; world.coopTreinWalkMeld = null; // de treinpassagier-haak, -stand, de deuren/waak en de looppositie van de conducteur horen bij de sessie (#492)
   world.coopVraag = null; world.coopStem = null; world.coopStemBeantwoord = null; world.coopKeuze = null; world.coopMoeilijkheidVoorstel = null; world.coopVerzoek = null; world.coopCheatsOk = false; // gezamenlijke keuzes (#452, #686, #1169)
   world.coopBezit = null; world.coopBezitVraag = null; // eigen voertuigen meenemen en delen (#449)
@@ -447,6 +448,7 @@ export function startHost(world, info, opts = {}) {
   world.coopUitslag = (ok, label, reden, loon, gestopt, id) => uitslagMelden(world, ok, label, reden, loon, gestopt, id || (world.mission && world.mission.id) || null); // gelukt, mislukt of gestopt, per groep (#371, #390, #452)
   world.coopHuizenStuur = (ev) => { try { return !!hub.announce(ev); } catch (e) { return false; } }; // de huizen van de spelers voor iedereen (coophuizen.js, #1561)
   world.coopDeel = (bedrag, info) => deelMetGasten(world, bedrag, info); // missies, bijbanen en prijzen: elke meespelende gast krijgt het volle bedrag (#365, #452)
+  world.coopVerkeersboete = (slot, kind) => hub.announce({ k: 'verkeersboete', s: OFFENCE_KINDS.indexOf(kind) }, slot); // golf4-g1 (B2): een agent zag een gast door rood, tegen het verkeer in of te hard rijden (offences.js guestOffences); hij betaalt zelf
   world.coopFlits = (slot, ev) => hub.announce({ k: 'flits', w: ev && ev.soort === 'waarschuwing' ? 1 : 0, kmh: ev.kmh | 0, lim: ev.lim | 0 }, slot); // G14: de flitspaal zag een gast (flitspaalrules.js flitsGastenTik); hij betaalt zelf
   world.coopDienstNaar = (slot, body) => hub.announce({ k: 'dienstvan', ...body }, slot); // #1568: de dienst van een gast (vluchtdienst, kadedienst) meldt hem bord, doel en uitslag
   world.coopVliegNaar = (slot, body) => hub.announce({ k: 'vliegvan', ...body }, slot); // #1568: de vliegschool van de gastheer meldt een gast het bord, de baan en de uitslag van zijn les
@@ -1931,6 +1933,7 @@ export function handleEvent(world, body, van = 0) {
       gastGepaktBoete(world, body);
       return true;
     }
+    case 'verkeersboete': return !!n && n.role === 'client' && (gastVerkeersboete(world, OFFENCE_KINDS[body.s | 0]), true); // golf4-g1 (B2): een boete uit je eigen geld, met je eigen boetebeleid
     case 'flits': { // G14 (#429): de flitspaal van de gastheer zag jou: een waarschuwing, of een boete uit je eigen geld
       if (!n || n.role !== 'client') return false;
       const uit = gastFlitsBoete({ soort: body.w === 1 ? 'waarschuwing' : 'boete', kmh: Number(body.kmh), lim: Number(body.lim), money: world.money || 0, korting: beleidBoetekorting() });
