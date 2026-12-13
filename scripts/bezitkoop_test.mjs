@@ -105,5 +105,13 @@ t('veiling (S12): een perceel met veilingkorting zegt dat in de lijst; zonder ve
   });
 }
 
+t('kaartminiatuur (#1098): zoomt in op het gekozen perceel; een perceel kilometers verderop telt niet mee, een echte omtrek wel', () => {
+  const sq = (x, y, d = 40) => [[x, y], [x + d, y], [x + d, y + d], [x, y + d]];
+  const i = K.koopItems({ offers: [perceel('1', 2000, 10, { parcel: { x: 0, y: 0 }, shape: sq(0, 0) }), perceel('2', 2100, 200, { parcel: { x: 300, y: 100 }, shape: sq(300, 100) }), perceel('3', 2200, 4000, { parcel: { x: 4000, y: 0 }, shape: sq(4000, 0) })], money: 1e6 });
+  const h = K.koopHtml({ items: i, sel: 'p:1', money: 1e6 });
+  assert.match(h, /data-veld="p:1"/); assert.match(h, /data-veld="p:2"/); assert.ok(!/data-veld="p:3"/.test(h), 'ver weg valt weg');
+  assert.match(h, /<polygon points="[^"]+" class="bzk-vlak bzk-geel bzk-sel"/, 'de gekozen omtrek is gemarkeerd');
+});
+
 console.log(`bezitkoop_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

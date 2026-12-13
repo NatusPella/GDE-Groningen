@@ -70,6 +70,7 @@ export function bevestigHtml(i, { money = 0, dagNu = null } = {}) {
     `<div class="bz-actie">${knop}<button type="button" class="ds-z-knop ds-z-knop--secundair" data-kp="terug">Terug</button></div></section></div>`;
 }
 
+export const NABIJ_M = 700;   // meter rond het gekozen perceel die de kaartminiatuur laat zien (#1098)
 export function koopHtml({ items, sel = null, soort = 'alles', sort = 'terug', money = 0, bevestig = false, dagNu = null, vlakken = [], totaal = 0 }) {
   const gefilterd = sorteer(filter(items, soort), sort);
   const huidig = gefilterd.find((i) => i.key === sel) || gefilterd[0] || null;
@@ -78,7 +79,9 @@ export function koopHtml({ items, sel = null, soort = 'alles', sort = 'terug', m
   if (!huidig) return `<div class="bz-md bz-md--koop"><div class="bz-links">${filters}</div>${leegHtml(items.length > 0)}</div>`;
   const lijst = `<div class="bz-lijst"><div class="bz-lijst__rijen ds-scroll" data-onder="1">${gefilterd.map((i) => rijHtml(i, i.key === huidig.key)).join('')}</div></div>`;
   const aanbod = gefilterd.filter((i) => Number.isFinite(i.x) && Number.isFinite(i.y)).map((i, n) => ({ id: i.key, shape: i.shape, x: i.x, y: i.y, statusId: 'aanbod', level: 'self', naam: i.naam, letter: String(n + 1) }));
-  const kaart = `<div class="bz-mini bz-mini--breed">${kaartSvg([...vlakken, ...aanbod], { w: 540, h: 200, sel: huidig.key })}</div><div class="bz-legenda"><span><i class="bzk-i-eigen"></i>Van jou</span><span><i class="bzk-i-geel"></i>Te koop</span></div>`;
+  // #1098: de kaart zoomt in op het gekozen perceel; alles binnen NABIJ_M telt mee. Over de hele buurt (kilometers) waren de percelen onzichtbaar klein en bleven alleen de cijferplaatjes over.
+  const nabij = (v) => !Number.isFinite(huidig.x) || !Number.isFinite(huidig.y) || v.id === huidig.key || Math.hypot(v.x - huidig.x, v.y - huidig.y) <= NABIJ_M;
+  const kaart = `<div class="bz-mini bz-mini--breed">${kaartSvg([...vlakken, ...aanbod].filter(nabij), { w: 540, h: 200, sel: huidig.key })}</div><div class="bz-legenda"><span><i class="bzk-i-eigen"></i>Van jou</span><span><i class="bzk-i-geel"></i>Te koop</span></div>`;
   const r = huidig.rend;
   const opbrengst = r ? bon([[r.bron === 'verpacht' ? 'Verpacht levert (±)' : r.bron === 'huur' ? 'Huur (±)' : 'Per dag (±)', `${perDagTekst(r, euro).replace('± ', '').replace(' per dag', '')} per dag`, 'plus'], ['Terugverdiend in (±)', terugDetail(r)]]) + `<span class="bz-hulp">Een speldag is 24 minuten spelen.${r.bron === 'verpacht' ? ' Zelf bewerken levert meer op dan verpachten.' : ''}</span>` : '<p class="bz-hulp">Wat dit oplevert hangt van jou af; er is geen vaste schatting.</p>';
   const reden = missReason(money, huidig.price);
