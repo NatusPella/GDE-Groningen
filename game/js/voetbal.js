@@ -22,7 +22,7 @@ import { pitchPlacement } from './voetbalparken.js';
 import { voetbalveldenLijst, zetVeldUitsluiting } from './soccerfield3d.js';
 import { registerLauncher, registerCoachLauncher } from './voetbalcarriereui.js';
 import { coachSetup, makeCoachMatch, coachTactic, coachMelding, coachResult } from './voetbalcoach.js';
-import { KIJK_CAMERA, kijkBlok, kijkDoel, kijkTik, kijkAfgelopen, kijkTotVolgende, makeKijkMatch, tijdTekst, balkVan, balkVoeg, balkTik, balkHtml, makeBalken, kijkKop } from './voetbalkijken.js';
+import { KIJK_CAMERA, kijkToetsActie, kijkPromptRegel, kijkBlok, kijkDoel, kijkTik, kijkAfgelopen, kijkTotVolgende, makeKijkMatch, tijdTekst, balkVan, balkVoeg, balkTik, balkHtml, makeBalken, kijkKop } from './voetbalkijken.js';
 import { formationList } from './voetbalrules.js';
 import { awayKit, mapSpots, parkCrowdCount, crowdVisible, trainingSquads } from './voetbalworld.js';
 import { buildCrowd, makeTrainers, buildAdBoards } from './voetbalpubliek.js';
@@ -298,7 +298,7 @@ function recText() {
 function prompt(w) {
   if (!nearGate(w)) return null;
   const why = activityBlock(w);
-  return { id: 'voetbal', x: GATE.x, y: GATE.y, h: 2.2, key: 'E', label: 'Wedstrijd spelen', sub: why || recText() || PROMPT_SUB, ring: true, dim: !!why };
+  return { id: 'voetbal', x: GATE.x, y: GATE.y, h: 2.2, key: 'E', label: 'Wedstrijd spelen', sub: why || kijkPromptRegel(recText() || PROMPT_SUB), ring: true, dim: !!why };
 }
 function secondary(w) {
   if (game || hoofdspeler(w).inVehicle) return [];
@@ -1120,6 +1120,7 @@ export const VOETBAL = {
     updateGame(w, dt);
   },
   tick(dt, w) {
+    if (!game && !panel && w.input && w.input.wasPressed('v') && kijkToetsActie({ toets: 'v', bijPoort: nearGate(w), bezig: !!activityBlock(w) })) { w.input.consume('v'); launchKijkMatch(w); }   // de uitzending kijken kan altijd, ook met gasten in de sessie (E is dan de uitnodiging); lokaal per speler
     if ((lodT -= dt) <= 0) { lodT = 0.5; updateLod(w); updateTrainers(w); updateGateKit(w); }
     if (trainers) { trainT += dt; trainers.tik(trainT, (sq, x, y) => trainerKick(w, x, y)); }
   },

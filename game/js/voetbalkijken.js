@@ -50,6 +50,14 @@ export function kijkAfgelopen(nr, secIntoBlok) {
   return m.fase === 'klaar';
 }
 
+// Kijken naast spelen (#1179): bij de poort is E de uitnodiging of het keuzescherm, V is altijd de uitzending, ook als de host gasten heeft (dan nodigt E iedereen uit en kijken is een eigen keuze per speler).
+export const KIJK_TOETS = 'v';
+export function kijkToetsActie({ toets, bijPoort, bezig = false }) {
+  if (toets !== KIJK_TOETS || !bijPoort || bezig) return null;
+  return 'kijk';
+}
+export const kijkPromptRegel = (basis) => `${basis} · V: uitzending kijken`;
+
 // ---------------------------------------------------------------- de balk onderin beeld: kaarten, wissels en doelpunten
 
 // De regel voor een gebeurtenis, of null. Namen komen uit de sim (verzonnen voornamen); de minuut is de speelminuut van de wedstrijd.

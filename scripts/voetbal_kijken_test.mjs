@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tikWedstrijd } from '../game/js/voetbalmatch.js';
-import { KIJK_SLOT_S, KIJK_STAP, kijkBlok, kijkSeed, kijkTeams, makeKijkMatch, kijkDoel, kijkTotVolgende, tijdTekst, kijkTik, kijkAfgelopen, balkVan, makeBalken, balkVoeg, balkTik, balkHtml, kijkKop } from '../game/js/voetbalkijken.js';
+import { KIJK_SLOT_S, KIJK_STAP, kijkBlok, kijkSeed, kijkTeams, makeKijkMatch, kijkDoel, kijkTotVolgende, tijdTekst, kijkTik, kijkAfgelopen, balkVan, makeBalken, balkVoeg, balkTik, balkHtml, kijkKop, kijkToetsActie, kijkPromptRegel, KIJK_TOETS } from '../game/js/voetbalkijken.js';
 import * as F from '../game/js/footballkickoffflow.js';
 
 let n = 0;
@@ -107,6 +107,17 @@ t('bronscan: voetbal.js bedraadt kijken lokaal, zonder beloning en zonder opslag
   assert.match(src, /g\.kijk\) \{[^}]*Uitzending afgelopen/s, 'kijken eindigt zonder beloning');
   assert.match(src, /KIJK_CAMERA/);
   assert.ok(!/localStorage/.test(fs.readFileSync(new URL('../game/js/voetbalkijken.js', import.meta.url), 'utf8')), 'de pure module raakt geen opslag');
+});
+
+t('V kijkt naast E: alleen bij de poort en als niets anders bezig is (ook met gasten in de sessie)', () => {
+  assert.equal(kijkToetsActie({ toets: KIJK_TOETS, bijPoort: true }), 'kijk');
+  assert.equal(kijkToetsActie({ toets: 'e', bijPoort: true }), null);
+  assert.equal(kijkToetsActie({ toets: 'v', bijPoort: false }), null);
+  assert.equal(kijkToetsActie({ toets: 'v', bijPoort: true, bezig: true }), null);
+  assert.match(kijkPromptRegel('x'), /V: uitzending kijken/);
+  const src = fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8');
+  assert.match(src, /kijkToetsActie\(\{ toets: 'v'/, 'tick bedraadt V los van interact (E nodigt uit)');
+  assert.match(src, /kijkPromptRegel\(/);
 });
 
 console.log(`voetbal_kijken_test: ${n} groepen, 0 fouten`);
