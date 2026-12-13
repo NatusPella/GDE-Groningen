@@ -59,7 +59,7 @@ async function bsMain() {
     keten: async () => {
       if (!bezit.eerste) throw new Error('nog geen perceel gekocht');
       const BL = await import('/js/bezitlive.js'), LS = await import('/js/livestock.js');
-      world.money = Math.max(world.money || 0, 2000000);
+      world.money = Math.max(world.money || 0, 5e9);
       LS.stockHerd(BL.getBezit(), bezit.eerste.id, 'melkvee', 8);
       const winkels = ['supermarkt', 'winkel', 'kiosk', 'souvenir', 'bakker', 'slager'];
       for (const [schakel, test] of [['kaasmakerij', (o) => o.kind && o.kind.cls === 'industry'], ['verkoop', (o) => o.kind && winkels.includes(o.kind.type)]]) {
@@ -72,8 +72,9 @@ async function bsMain() {
     },
     // Scrol een sectie van Land en bedrijf in beeld (data-sectie) en klik er eventueel op een knop in
     scroll: async (sectie, klik) => {
-      const el = document.querySelector('[data-sectie="' + sectie + '"]'); if (!el) throw new Error('sectie niet gevonden: ' + sectie);
+      const el = document.querySelector(sectie[0] === '[' || sectie[0] === '.' ? sectie : '[data-sectie="' + sectie + '"]'); if (!el) throw new Error('sectie niet gevonden: ' + sectie);
       el.scrollIntoView({ block: 'start' }); await wacht(10);
+      if (klik === 'zelf') { el.click(); await wacht(20); return; }
       if (klik) { const k = el.querySelector(klik); if (!k) throw new Error('knop niet gevonden: ' + klik); k.click(); await wacht(20); el.scrollIntoView({ block: 'start' }); }
     },
     // Een winkel in de buurt kopen (Bedrijven-tak): het eerste te koop staande pand van een winkeltype
@@ -82,7 +83,7 @@ async function bsMain() {
       world.money = Math.max(world.money || 0, 2000000);
       const winkels = ['supermarkt', 'winkel', 'kiosk', 'souvenir', 'bakker', 'slager', 'snackbar'];
       let o = null;
-      for (const r of [800, 3000, 10000]) { o = BL.buildingsNear(player.x, player.y, r, 600).find((q) => q.forSale && q.kind && winkels.includes(q.kind.type)); if (o) break; }
+      for (const r of [800, 3000, 10000]) { o = BL.buildingsNear(player.x, player.y, r, 600).filter((q) => q.forSale && q.kind && winkels.includes(q.kind.type)).sort((a, b) => (a.price || 0) - (b.price || 0))[0] || null; if (o) break; }
       if (!o) throw new Error('geen winkel te koop in de buurt');
       const k = BL.koopPand(world, o.osm); if (!k.ok) throw new Error('pand kopen: ' + (k.text || k.why));
       bezit.pand = o;

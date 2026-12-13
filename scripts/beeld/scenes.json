@@ -287,7 +287,7 @@
           "bezitNaarPerceel": true,
           "cam": [
             -25,
-            -25,
+            25,
             8
           ],
           "kijk": [
@@ -320,14 +320,14 @@
           "bezitNaarPerceel": true,
           "paal": true,
           "cam": [
-            -4,
-            -4,
-            2.2
+            -1.5,
+            4.5,
+            2.9
           ],
           "kijk": [
             0,
             0,
-            2.2
+            2.9
           ]
         },
         {
@@ -359,7 +359,7 @@
           "bezitNaarPerceel": true,
           "cam": [
             -18,
-            -18,
+            18,
             4
           ],
           "kijk": [
@@ -379,7 +379,7 @@
       "soort": "menu",
       "tab": "boerderij",
       "opts": {
-        "sub": "overzicht"
+        "sub": "boerderij"
       },
       "plek": {
         "landmark": "Grote Markt"
@@ -400,8 +400,8 @@
       ],
       "acties": [
         {
-          "bezitScroll": "percelen",
-          "klik": "[data-vd=\"kies\"]"
+          "bezitScroll": "[data-vd=\"kies\"]",
+          "klik": "zelf"
         }
       ]
     },
