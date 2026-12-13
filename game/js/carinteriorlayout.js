@@ -229,6 +229,13 @@ export function klasseStijl(klasse, L, seat) {
       return { ...base, wheel: { r: 0.25, tilt: 0.15 }, seatTilt: 0.1, rear: null, extras: [
         { b: [0.9, 0.3, L.hw * 1.7], at: [sx - 0.78, sy + 0.1, 0], color: 0x3c4148 },                  // slaapbank achter de stoelen
         { b: [0.16, 0.06, 0.22], at: [sx + 0.55, dtop + 0.08, sz + side * 0.3], color: 0x20262c },      // boordcomputer
+        // de vrachtcabine (#1572): wat een chauffeur van een lange dienst om zich heen heeft; alleen dozen op de bestaande indeling, geen nieuw model
+        { b: [0.14, 0.05, 0.2], at: [sx + 0.5, dtop + 0.04, sz + side * 0.05], color: 0x1b1f24 },       // tachograaf, de schijf van de rijtijden
+        { b: [0.01, 0.03, 0.12], at: [sx + 0.43, dtop + 0.07, sz + side * 0.05], color: 0xe0a830 },     // het scherm van de tachograaf (amber)
+        { b: [0.22, 0.07, 0.3], at: [sx + 0.62, sy + 1.02, sz + side * 0.2], color: 0x2a2f36 },         // de radio in de hemel boven het raam
+        { b: [0.02, 0.05, 0.1], at: [sx + 0.5, sy + 1.0, sz + side * 0.2], color: 0x8fc4d6 },           // het display van de radio
+        { b: [0.05, 0.1, 0.05], at: [sx + 0.52, dtop - 0.02, sz + side * 0.62], color: 0x15181c },      // de microfoon van de portofoon aan zijn haak
+        { b: [0.08, 0.1, 0.08], at: [sx + 0.42, dtop + 0.05, sz - side * 0.18], color: 0xd8d2c4 },      // de koffiebeker in de houder
       ] };
     case 'bus':
       return { ...base, wheel: { r: 0.28, tilt: 0.08 }, seatTilt: 0.1, rear: null, extras: [
