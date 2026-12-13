@@ -19,10 +19,8 @@ export const LIFT = { w: 1.6, d: 1.6, doorW: 1.1, speed: 1.6, hold: 1.2 }; // m/
 export const STAIR = { w: 1.2, rise: FLOOR_H, tread: 0.28, riser: 0.17 };
 
 // The one footprint of House of Groningen, read by home.js and by every LOD (OSM way 749915414; the plinth is the garage).
-export const HOUSE_FOOTPRINT = {
-  tower: [[-1303.66, -1090.58], [-1291.84, -1097.21], [-1285.79, -1100.63], [-1272.27, -1076.59], [-1290.35, -1066.43]],
-  plinth: [[-1319.65, -1081.66], [-1303.66, -1090.58], [-1290.35, -1066.43], [-1292.23, -1065.4], [-1293.33, -1064.77], [-1291.22, -1058.16], [-1290.79, -1056.76], [-1309.84, -1051.02]],
-};
+import { HOME_TOWER, HOME_PLINTH } from './homefootprint.js'; // one source (#1554)
+export const HOUSE_FOOTPRINT = { tower: HOME_TOWER, plinth: HOME_PLINTH };
 
 export const floorY = (n) => (n <= 0 ? 0 : GROUND_H + (n - 1) * FLOOR_H); // top of the slab of floor n
 export const floorTop = (n) => floorY(n) + FLOOR_H;

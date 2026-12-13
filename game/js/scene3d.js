@@ -168,6 +168,7 @@ import { qualityLook, SKYLINE_FOG, sunGlow } from './weatherlook.js';
 import { buildCloudLayer, updateCloudLayer } from './cloud3d.js';
 import { initNightLights, setNightLightQuality, updateNightLights, isLightRigOn, nightPoolSize } from './nightlights3d.js';
 import { createFarLOD, lodShared } from './farlod.js';
+import { reshapeHomeTowerRow } from './homefootprint.js';
 import { SECTION, TILE_M, tileOrigin } from './gdt.js';
 import { initRailway3D, updateRailway3D, prewarmRailAt, buildTrainWarmup } from './railway3d.js';
 import { binnenTreinOog } from './treininterieur.js'; // F4n: geen camerabewaker binnen in de trein
@@ -1103,6 +1104,7 @@ export function init3D(map) {
     if (kind === 'drop') { farLod.dropStreamTile(key); landmarkDirty = true; return; }
     const rows = (type) => (tile.sections.find((q) => q.type === type) || { rows: [] }).rows;
     const [ox, oy] = tileOrigin(tile.i, tile.j);
+    for (const hb of rows(SECTION.BUILDINGS)) reshapeHomeTowerRow(hb); // #1554: een opnieuw gestroomde tegel brengt de OSM-rij met plint terug; de flat en de garage blijven in elke LOD uit elkaar
     farLod.addStreamTile(key, ox, oy, TILE_M, { buildings: rows(SECTION.BUILDINGS), roads: rows(SECTION.ROADS), green: rows(SECTION.GREEN).filter((g) => g.kind !== 'meadow' && g.kind !== 'grass'), water: rows(SECTION.WATER) });
     // #314 C1: een teruggekomen tegel kan een landmark meebrengen; de detailring slaat
     // landmarks in zijn view-lus over, dus deze lijst is hun enige bron.
