@@ -43,8 +43,20 @@ ok(answers(['1', '1', '1']).wrong === 2 && answers(['1', '1', '1']).r === 'done'
 ok(answers(['1', '1', '2']).r === 'done', 'M18: wrong answers give argwaan maar laten de intake door (#962)');
 ok(wieb.tagAdjust.argwaan2 < wieb.tagAdjust.argwaan1 && wieb.tagAdjust.argwaan1 < 0, 'M18: more suspicion costs more');
 
-// M18: the hard hall can still be passed by pressing in the zone, and two misses fail it
-const hard = wieb.stages.find((q) => q.kind === 'timing' && q.ifTag === 'argwaan1');
+// M18: the corridor past the cameras is a scene, not a timing bar (#962, e9841d594): without suspicion you slip past (M18.8, sluip-top),
+// with suspicion the manager walks along (M18.9). Exactly one of the two plays, and no button press can fail the mission here.
+ok(!wieb.stages.some((q) => q.kind === 'timing'), 'M18: no timing-QTE holds the story any more (#962)');
+const slip = wieb.stages.find((q) => q.kind === 'scene' && q.unlessTag === 'argwaan1');
+const escort = wieb.stages.find((q) => q.kind === 'scene' && q.ifTag === 'argwaan1');
+ok(!!slip && slip.tagGood === 'sluip-top' && slip.script.ids.join() === 'M18.8' && !slip.failAt, 'M18: without suspicion the slip-past scene plays and gives sluip-top');
+ok(!!escort && !escort.tagGood && escort.script.ids.join() === 'M18.9' && !escort.failAt, 'M18: with suspicion the manager walks along and there is no sluip-top');
+ok(wieb.stages.indexOf(escort) === wieb.stages.indexOf(slip) + 1 && wieb.stages.indexOf(slip) > wieb.stages.indexOf(intake), 'M18: the two corridor scenes follow the intake, side by side');
+ok(wieb.tagAdjust['sluip-top'] > 0 && !!wieb.tagRows['sluip-top'], 'M18: slipping past pays and shows on the result');
+
+// The timing bar itself, on a story step that still has one (M22, loose from the mud, three rounds without failAt): pressing in the zone
+// hits every round, and misses cost the tag but never the mission (#962).
+const mud = defs5.flatMap((d) => d.stages || []).find((q) => q.kind === 'timing' && q.tagGood === 'modder-los');
+ok(!!mud && mud.rounds.length === 3 && !mud.failAt && !mud.gebaar, 'M22: the mud step is a three-round timing bar without a fail');
 const play = (st, hitEvery) => {
   const S = {}; enterTiming(S, st, () => false); let r = null; let t = 0, guard = 0;
   while (!r && guard++ < 40000) {
@@ -55,8 +67,8 @@ const play = (st, hitEvery) => {
   }
   return { r, S };
 };
-ok(play(hard, true).r === 'done' && play(hard, true).S.hits === 3, 'M18 hard hall: pressing in the zone passes all three cameras');
-ok(play(hard, false).r === 'done', 'M18 hard hall: missers kosten tijd maar laten de missie door (#962)');
+ok(play(mud, true).r === 'done' && play(mud, true).S.hits === 3 && play(mud, true).S.miss === 0, 'timing bar: pressing in the zone hits all three rounds');
+ok(play(mud, false).r === 'done' && play(mud, false).S.hits < mud.goodAt && play(mud, false).S.miss >= 2, 'timing bar: misses cost the good tag but let the mission through (#962)');
 
 // M26: the ally still decides the chase time and which street scene plays; the
 // street timing is gone (the scene carries the tag), so no zone test remains.

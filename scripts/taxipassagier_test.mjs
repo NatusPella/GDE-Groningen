@@ -54,7 +54,8 @@ check('baan ruimt de klant op bij stop', /ruimKlantOp\(c\)/.test(baan));
   const auto = { id: 9, x: 100, y: 200, z: 0, angle: 0.7, model: w };
   const r = klantRekwisiet(auto, 'Oma Aaltje met rollator');
   check('rekwisiet voor de klant bestaat', r && r.soort === 'taxiklant' && X.REKW_SOORTEN.includes('taxiklant'));
-  check('taxiklant staat achteraan in de lijst (nummering blijft gelijk)', X.REKW_SOORTEN.indexOf('taxiklant') === X.REKW_SOORTEN.length - 1 && X.REKW_SOORTEN.indexOf('taxibord') === X.REKW_SOORTEN.length - 2);
+  // de index gaat over de draad: taxibord blijft 16 en taxiklant 17, ook nu er soorten achter zijn bijgekomen (paaltje, #1316); nieuwe soorten komen achteraan
+  check('taxibord en taxiklant houden hun nummer (16 en 17), wat erna komt staat achteraan', X.REKW_SOORTEN.indexOf('taxibord') === 16 && X.REKW_SOORTEN.indexOf('taxiklant') === 17 && X.REKW_SOORTEN[15] === 'soeppan' && new Set(X.REKW_SOORTEN).size === X.REKW_SOORTEN.length && X.REKW_SOORTEN.length <= 32, X.REKW_SOORTEN.join(','));
   const st = vehicleSeatAt(auto, KLANT_STOEL), c = Math.cos(0.7), sn = Math.sin(0.7);
   check('de plek in de wereld = stoel gedraaid met de auto', Math.abs(r.x - (100 + st.x * c - st.z * sn)) < 1e-6 && Math.abs(r.y - (200 + st.x * sn + st.z * c)) < 1e-6, JSON.stringify(r));
   check('plek binnen 1,2 m van het midden van de auto', Math.hypot(r.x - 100, r.y - 200) < 1.2);

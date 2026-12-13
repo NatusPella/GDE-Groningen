@@ -560,7 +560,9 @@ export function startClient(world, transport, info, opts = {}) {
   world.coop.local = false;
   session.onlost = () => { if (onHold) onHold('client', session.slot, `Verbinding met ${openerNaam(world.coopRoster)} is weg.`); };
   world.coopPvp = maakPvp(); // (#447)
-  session.onevent = (b) => handleEvent(world, b, 0);
+  // Alleen de sessie waar deze speler nu in zit telt. Bij een hostwissel verlaat een gast de oude sessie en begint hij meteen een nieuwe; het
+  // 'weg' (spel gestopt) dat de oude host daarna nog over de oude lijn stuurt, zette anders zijn verse verbinding met de nieuwe host uit (#1502).
+  session.onevent = (b) => (world.coopNet && world.coopNet.session === session ? handleEvent(world, b, 0) : false);
   session.onextra = (lading) => { const m = leesExtra(lading); if (m) { world.coopExtra = pasExtraToe(world.coopExtra || nieuweStand(), m, now(world)); world.coopExtraBytes = (world.coopExtraBytes || 0) + lading.length; } }; // de rest van de wereld van de host (#428, coopextra3d.js)
   // de host is de baas: bij een desync (net/desync.js) zet de gast zijn wanted weer gelijk aan dat van de host
   session.onresync = (st) => { if (st && Number.isFinite(st.wanted)) world.wanted = st.wanted | 0; };
