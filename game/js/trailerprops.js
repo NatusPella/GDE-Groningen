@@ -1,12 +1,13 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { pompebledTexture } from './fierljep.js';
+import { dsWereld } from './worldpalette.js';
 
 // Props of the first opening montage that the trailer (trailer.js) still
 // stages: the museum vitrine room, the cash machine on its sack truck and
 // the pompeblêd flags. Each builder owns its geometry and materials;
 // disposeOwned() frees them.
 
-const GOLD_MAT = new THREE.MeshStandardMaterial({ color: 0xe0ac2a, metalness: 0.9, roughness: 0.28, emissive: 0x5a3a06, emissiveIntensity: 0.55 });
+const GOLD_MAT = new THREE.MeshStandardMaterial({ color: dsWereld(0xe0ac2a), metalness: 0.9, roughness: 0.28, emissive: 0x5a3a06, emissiveIntensity: 0.55 });
 function eierbalGeometry() {
   const g = new THREE.IcosahedronGeometry(0.16, 6);
   const p = g.attributes.position, v = new THREE.Vector3();
@@ -50,17 +51,17 @@ export function buildVitrineRoom() {
   fl.rotation.x = -Math.PI / 2; fl.position.y = 0.01;
   own.push(floor);
   // plinth, cushion, the ball, the glass case and its brass rim
-  mesh(new THREE.BoxGeometry(0.62, 1.05, 0.62), new THREE.MeshBasicMaterial({ color: 0xe9e4d8 })).position.y = 0.525;
-  const cushion = mesh(new THREE.SphereGeometry(0.2, 20, 10), new THREE.MeshStandardMaterial({ color: 0x8d1424, roughness: 0.9, emissive: 0x3a040b, emissiveIntensity: 0.6 }));
+  mesh(new THREE.BoxGeometry(0.62, 1.05, 0.62), new THREE.MeshBasicMaterial({ color: dsWereld(0xe9e4d8) })).position.y = 0.525;
+  const cushion = mesh(new THREE.SphereGeometry(0.2, 20, 10), new THREE.MeshStandardMaterial({ color: dsWereld(0x8d1424), roughness: 0.9, emissive: 0x3a040b, emissiveIntensity: 0.6 }));
   cushion.scale.set(1, 0.3, 1); cushion.position.y = 1.1;
   const ball = new THREE.Mesh(eierbalGeometry(), GOLD_MAT);
   own.push(ball.geometry);
   ball.position.y = 1.29;
   g.add(ball);
-  const glass = mesh(new THREE.BoxGeometry(0.56, 0.62, 0.56), new THREE.MeshStandardMaterial({ color: 0xdfeeff, transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false }));
+  const glass = mesh(new THREE.BoxGeometry(0.56, 0.62, 0.56), new THREE.MeshStandardMaterial({ color: dsWereld(0xdfeeff), transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false }));
   glass.position.y = 1.36;
-  mesh(new THREE.BoxGeometry(0.6, 0.04, 0.6), new THREE.MeshStandardMaterial({ color: 0xb08a3a, metalness: 0.8, roughness: 0.35, emissive: 0x2a1c05 })).position.y = 1.69;
-  const beam = mesh(new THREE.CylinderGeometry(0.22, 0.7, 3.3, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe2a6, transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  mesh(new THREE.BoxGeometry(0.6, 0.04, 0.6), new THREE.MeshStandardMaterial({ color: dsWereld(0xb08a3a), metalness: 0.8, roughness: 0.35, emissive: 0x2a1c05 })).position.y = 1.69;
+  const beam = mesh(new THREE.CylinderGeometry(0.22, 0.7, 3.3, 20, 1, true), new THREE.MeshBasicMaterial({ color: dsWereld(0xffe2a6), transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   beam.position.y = 3.3;
   // the museum label beside the case
   const label = roomTexture(512, 256, (c, w, h) => {
@@ -100,7 +101,7 @@ export function buildAtm() {
   box(0.05, 1.5, 0.05, 0x333333, -0.32, 0.78, -0.26);
   box(0.45, 0.04, 0.6, 0x333333, 0, 0.1, 0);
   for (const z of [0.32, -0.32]) {
-    const geo = new THREE.CylinderGeometry(0.13, 0.13, 0.07, 14), mat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 });
+    const geo = new THREE.CylinderGeometry(0.13, 0.13, 0.07, 14), mat = new THREE.MeshStandardMaterial({ color: dsWereld(0x151515), roughness: 0.9 });
     own.push(geo, mat);
     const wh = new THREE.Mesh(geo, mat);
     wh.rotation.x = Math.PI / 2; wh.position.set(-0.28, 0.13, z);
@@ -113,13 +114,13 @@ export function buildAtm() {
 
 export function buildFlag() {
   const g = new THREE.Group(), own = [];
-  const poleGeo = new THREE.CylinderGeometry(0.025, 0.03, 2.6, 6), poleMat = new THREE.MeshBasicMaterial({ color: 0x06080a });
+  const poleGeo = new THREE.CylinderGeometry(0.025, 0.03, 2.6, 6), poleMat = new THREE.MeshBasicMaterial({ color: dsWereld(0x06080a) });
   const pole = new THREE.Mesh(poleGeo, poleMat);
   pole.position.y = 1.3;
   g.add(pole);
   const geo = new THREE.PlaneGeometry(1.1, 0.72, 12, 1);
   geo.translate(0.55, 0, 0);
-  const mat = new THREE.MeshBasicMaterial({ map: pompebledTexture(), side: THREE.DoubleSide, color: 0x9a8f86 });
+  const mat = new THREE.MeshBasicMaterial({ map: pompebledTexture(), side: THREE.DoubleSide, color: dsWereld(0x9a8f86) });
   const cloth = new THREE.Mesh(geo, mat);
   cloth.position.y = 2.2;
   g.add(cloth);
