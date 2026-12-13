@@ -1,6 +1,7 @@
 import { makeProp, addProp, removeProp } from './breakables.js';
 import { treeDims } from './greenery.js';
 import { hash2 as treeHash } from './rng.js';
+import { streamPointsOf, withinAnyPlayer } from './playerreach.js';
 
 // Roadside trees as breakable props. Trees stay pure map data; a knocked
 // tree sets raw._broken (the [x, y, species, height] row treesNear returns), which
@@ -52,14 +53,15 @@ function makeTreeProp(raw) {
   });
 }
 
-export function streamTreeProps(world, px, py) {
-  for (const raw of world.map.treesNear(px, py, STREAM_RADIUS)) {
+export function streamTreeProps(world, px, py, points) {
+  const pts = streamPointsOf(points, px, py);
+  for (const q of pts) for (const raw of world.map.treesNear(q.x, q.y, STREAM_RADIUS)) {
     if (live.has(raw) || raw._broken) continue;
     const p = makeTreeProp(raw);
     if (addProp(p)) live.set(raw, p);
   }
   for (const [raw, p] of live) {
-    if (!p.cell || Math.hypot(raw[0] - px, raw[1] - py) > DROP_RADIUS) {
+    if (!p.cell || !withinAnyPlayer(pts, raw[0], raw[1], DROP_RADIUS)) {
       removeProp(p);
       live.delete(raw);
     }

@@ -19,6 +19,7 @@ import { worldSignPlaces, worldTownSigns } from './worldplaces.js';
 import { boardQuads, bordTekst, paneelTekst, bordHeeftTekst } from './boardquad.js';
 import { mergeGeometries, tint } from './geomerge.js';
 import { makeProp, addProp, removeProp, isPropBroken, addStaticCollider, addPropStreamer } from './breakables.js';
+import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
 import { TILE_M, GRID_X0, GRID_Y0, tileIndexOf } from './gdt.js';
 import { markInstancesDirty } from './util.js';
 import { gridItems } from './spatialgrid.js';
@@ -562,19 +563,24 @@ export function updateStreetFurniture3D(px, py, force = false) {
 // (br-stream-piek 261 ms). Per beurt hoogstens twee nieuwe tegels; de rest
 // volgt de volgende 0,25 s-beurt. Bestaande tegels blijven gewoon stromen.
 const PROP_NEW_TILES_PER_CALL = 2;
-function streamFurnitureProps(world, px, py) {
+function streamFurnitureProps(world, px, py, points) {
   if (!map) return;
   const want = new Set();
   let newTiles = 0;
-  const [i0, j0] = tileIndexOf(px - PROP_REACH, py - PROP_REACH), [i1, j1] = tileIndexOf(px + PROP_REACH, py + PROP_REACH);
+  const pts = streamPointsOf(points, px, py);
+  const seenTile = new Set();
+  for (const q of pts) {
+  const [i0, j0] = tileIndexOf(q.x - PROP_REACH, q.y - PROP_REACH), [i1, j1] = tileIndexOf(q.x + PROP_REACH, q.y + PROP_REACH);
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    if (seenTile.has(`${i},${j}`)) continue; // twee spelers bij elkaar: elke tegel één keer
+    seenTile.add(`${i},${j}`);
     const wasNew = !tiles.has(`${i},${j}`);
     if (wasNew && newTiles >= PROP_NEW_TILES_PER_CALL) continue;
     if (wasNew) newTiles++;
     const t = tileEntry(i, j); // #1534: een tegel is een taak; zijn botsingen komen zodra hij klaar is
     if (!t) continue;
     for (const c of t.colliders) {
-      if (Math.abs(c.x - px) > PROP_REACH || Math.abs(c.y - py) > PROP_REACH) continue;
+      if (!nearAnyPlayer(pts, c.x, c.y, PROP_REACH)) continue;
       want.add(c.key);
       if (liveProps.has(c.key)) continue;
       let p;
@@ -589,6 +595,7 @@ function streamFurnitureProps(world, px, py) {
       }
       liveProps.set(c.key, p);
     }
+  }
   }
   for (const [k, p] of liveProps) if (!want.has(k)) { removeProp(p); liveProps.delete(k); }
 }

@@ -1,4 +1,5 @@
-import { hoofdspeler } from './players.js';
+import { hoofdspeler, elkeSpeler } from './players.js';
+import { reachPoints, withinAnyPlayer } from './playerreach.js';
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { probe } from './hitchprobe.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -281,12 +282,12 @@ export function releaseFromProps(v) {
 export function resolvePropCollisions(vehicles, w) {
   world = w;
   const pl = hoofdspeler(w);
+  const punten = reachPoints(elkeSpeler(w), pl); // een voertuig is 'ver' als het bij niemand van de sessie in de buurt is
   for (const v of vehicles) {
     if (v.wrecked || v.sinking || (v.isHeli && !v.onGround)) continue;
     const mine = v.driver === 'player';
     if (!mine && (v.isBike || v.isScooter)) continue;
-    const dx = v.x - pl.x, dy = v.y - pl.y;
-    const far = dx * dx + dy * dy > VEHICLE_RANGE * VEHICLE_RANGE;
+    const far = !withinAnyPlayer(punten, v.x, v.y, VEHICLE_RANGE);
     let prev = prevPos.get(v);
     if (!prev) prevPos.set(v, prev = { x: v.x, y: v.y, a: v.angle });
     const moving = Math.abs(v.speed) > 0.15 || Math.abs(v.driftX) + Math.abs(v.driftY) > 0.15;
@@ -947,8 +948,9 @@ export function updateBreakables(dt, w, sc) {
   if (streamTimer <= 0) {
     streamTimer = STREAM_INTERVAL;
     const { x, y } = hoofdspeler(w).inVehicle || hoofdspeler(w);
+    const punten = reachPoints(elkeSpeler(w), { x, y }); // props rond elke speler van de sessie (x, y blijft het punt van de hoofdspeler)
     probe.mark('br-stream-start');
-    for (const fn of streamers) fn(w, x, y);
+    for (const fn of streamers) fn(w, x, y, punten);
     probe.mark('br-stream');
   }
   stepBodyWarm(dt);
@@ -966,8 +968,8 @@ export function updateBreakables(dt, w, sc) {
   updatePool(sparks, dt);
 }
 
-// Other owners of streamed props (streetfurniture3d.js): fn(world, x, y)
-// every STREAM_INTERVAL, like the trees and the traffic lights.
+// Other owners of streamed props (streetfurniture3d.js): fn(world, x, y, points)
+// every STREAM_INTERVAL, like the trees and the traffic lights. points: een punt per speler van de sessie (playerreach.js).
 const streamers = [];
 export function addPropStreamer(fn) {
   if (!streamers.includes(fn)) streamers.push(fn);

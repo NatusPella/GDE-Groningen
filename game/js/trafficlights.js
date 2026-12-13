@@ -4,6 +4,7 @@ import { allSignals } from './junctions.js';
 import { MODS } from './cheatmods.js';
 import { roadIndexOf } from './roadindex.js';
 import { createCalmGate } from './tilestream.js';
+import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 
 // Conflict-free fixed-time controllers. Every car approach belongs to an
@@ -612,10 +613,11 @@ export function updateTrafficLights(dt, world) {
 }
 
 // A knocked-down head stops controlling its approach until it respawns.
-export function streamTrafficLightProps(world, px, py) {
+export function streamTrafficLightProps(world, px, py, points) {
+  const pts = streamPointsOf(points, px, py);
   for (const pole of poles) {
     if (pole.ghost) continue;
-    const near = Math.abs(pole.x - px) < PROP_RADIUS && Math.abs(pole.y - py) < PROP_RADIUS;
+    const near = nearAnyPlayer(pts, pole.x, pole.y, PROP_RADIUS);
     if (!near || pole.broken) {
       if (pole.prop) { removeProp(pole.prop); pole.prop = null; }
       continue;
