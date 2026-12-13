@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { UNLIT_LAMP } from './nightlights3d.js';
 import { lookCode } from './vehiclelook.js';
+import { bornTime, patchParkedFade, PARKED_ALWAYS } from './parkedfade.js'; // #1423: auto's dithert in
 
 // Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static
 // meshes: every 64 m chunk bakes its cars into one geometry per material
@@ -22,11 +23,13 @@ let root = null;
 // Vehicle meshes get their own (identical) material instances; the bake
 // folds equivalent ones together so a chunk is ~3 draw calls, not 3 per car.
 const canon = new Map();
+const fadeNow = { value: 0 }; // uParkedNow (s): de klok van de intrede
+let fadeSince = -1; // s van de eerste synchronisatie
 function canonical(m) {
   const key = [m.type, m.color && m.color.getHex(), m.emissive && m.emissive.getHex(), m.roughness, m.metalness,
     m.vertexColors, m.map ? m.map.uuid : '', m.transparent, m.opacity, m.side].join('|');
   let c = canon.get(key);
-  if (!c) canon.set(key, c = m);
+  if (!c) { c = m.clone(); patchParkedFade(c, fadeNow); canon.set(key, c); } // een eigen kopie: de dither mag de levende voertuigen niet raken
   return c;
 }
 
@@ -132,6 +135,7 @@ function newMesh(buckets, cast) {
   g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true));
   g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  g.setAttribute('aBorn', new THREE.BufferAttribute(new Float32Array(n), 1)); // #1423: wanneer de auto verscheen
   const runs = [];
   let at = 0;
   mats.forEach((m, i) => {
@@ -150,6 +154,7 @@ function newMesh(buckets, cast) {
 
 // Generator: fills the chunk's new buffers slice by slice, then swaps them in.
 function* bakeJob(chunk, buildActor) {
+  for (const v of chunk.cars) if (v._born === undefined) v._born = PARKED_ALWAYS;
   const body = new Map(), shade = new Map(), glow = new Map();
   for (const v of chunk.cars) {
     if (!protos.has(protoKey(v))) yield 'proto';
@@ -167,6 +172,7 @@ function* bakeJob(chunk, buildActor) {
       for (let k = 0; k < run[3]; k += SLICE) {
         const sub = [run[0], run[1], run[2] + k, Math.min(SLICE, run[3] - k)];
         writeRun(sub, at + k, a.position.array, a.normal.array, a.color.array, a.uv.array);
+        a.aBorn.array.fill(run[4]._born, at + k, at + k + sub[3]);
         yield 'slice';
       }
       const car = run[4];
@@ -226,6 +232,9 @@ export function parkedPending() { let n = 0; for (const c of chunks.values()) if
 export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
   if (!root) { root = new THREE.Group(); root.name = 'parked-cars'; root.matrixAutoUpdate = false; scene.add(root); }
   const seen = new Set();
+  const nowS = performance.now() / 1000;
+  fadeNow.value = nowS;
+  if (fadeSince < 0) fadeSince = nowS;
   for (const v of sleeping) {
     if (Math.abs(v.x - player.x) > drawDist || Math.abs(v.y - player.y) > drawDist) continue;
     const key = v._chunkKey || (v._chunkKey = keyOf(v));
@@ -233,6 +242,7 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
     let c = chunks.get(key);
     if (!c) chunks.set(key, c = { cars: new Set(), meshes: [], ranges: null, job: null, dirty: true });
     if (!c.cars.has(v)) { c.cars.add(v); c.dirty = true; c.job = null; }
+    if (v._born === undefined) v._born = bornTime(Math.hypot(v.x - player.x, v.y - player.y), nowS, fadeSince); // #1423: nu = laat inzetten
   }
   for (const [key, c] of chunks) {
     for (const v of c.cars) {

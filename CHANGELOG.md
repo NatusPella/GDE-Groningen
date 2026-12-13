@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Geparkeerde auto's dooien zacht in (#1423): een auto die verderop in beeld komt verschijnt niet meer in één keer maar zet in over bijna een seconde (dither, geen extra tekenaanroepen). Lokaal per speler: elke speler ziet de auto's van zijn eigen kijkpunt verschijnen.
 - Auto's en andere modellen met niveaus wisselen bij snelheid eerder en zachter (#1423, #1548): wie snel rijdt of vliegt ziet het volle model tot 1,4 keer zo ver en de overgang tussen niveaus wordt even breed, zodat er niets springt. Rendering is lokaal: bij Samen spelen ziet elke speler dit op zijn eigen scherm, zonder netwerkeffect.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
 - De cast heeft kleding die bij zijn personageblad past (#1366): wie een pet, overall, schort, uniform, pak of vest draagt volgens het blad, draagt dat nu ook in de scènes (73 van de 94 figuren, met bril, baard en leeftijd waar het blad dat noemt). Samen spelen: de kleding hangt aan het personage; een gast ziet dezelfde kleding als de gastheer.
