@@ -1,0 +1,28 @@
+// Stijl per bouwperiode en rijksmonumenten in de gevelgenerator (#1504): het jaar, de bouwvorm en het monument veranderen kleuren en
+// ramen, zonder extra meshes of materialen per pand.
+//   node scripts/buildingtype_render_test.mjs
+import './node3d.mjs';
+
+const { buildingLookKey, buildBuildingMesh } = await import('../game/js/models3d_buildings.js');
+const { HISTORIC_FACADE } = await import('../game/js/heritagearea.js');
+let n = 0, bad = 0;
+const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${m}${info ? ' (' + info + ')' : ''}`); } };
+const mk = (x, y, extra = {}) => ({ pts: [[x, y], [x + 9, y], [x + 9, y + 12], [x, y + 12]], bounds: [x, y, x + 9, y + 12], h: 3, type: 'house', ...extra });
+const wallOf = (b) => Number(buildingLookKey(b).split('|')[0]);
+
+const keys = new Set();
+for (const year of [0, 1850, 1925, 1960, 1980, 2005]) keys.add(buildingLookKey(mk(400, 400, { year })));
+ok(keys.size >= 4, 'de bouwperioden geven verschillende uiterlijken', [...keys].join(' '));
+ok(HISTORIC_FACADE.walls.includes(wallOf(mk(400, 400, { year: 1850 }))), 'voor 1900: een historische gevel');
+ok(HISTORIC_FACADE.walls.includes(wallOf(mk(400, 400, { mon: 4711 }))), 'een rijksmonument: een historische gevel');
+ok(buildingLookKey(mk(400, 400, { year: 0 })) === buildingLookKey(mk(400, 400)), 'zonder jaar blijft het uiterlijk zoals het was');
+
+// geen extra meshes of materialen: dezelfde bouw met en zonder jaar
+const count = (g) => { let m = 0; g.traverse((o) => { if (o.isMesh) m++; }); return m; };
+for (const [name, extra] of [['jaar', { year: 1965 }], ['flat', { type: 'apartments', h: 9, bk: 'tower', year: 1970 }], ['monument', { mon: 1 }]]) {
+  const a = buildBuildingMesh(mk(800, 800, { type: extra.type || 'house', h: extra.h || 3 }));
+  const b = buildBuildingMesh(mk(800, 800, extra));
+  ok(a && b && count(b) === count(a), `${name}: evenveel meshes als zonder`, `${a && count(a)} vs ${b && count(b)}`);
+}
+console.log(bad ? `${bad} van ${n} mislukt` : `buildingtype_render: ${n} checks ok`);
+process.exit(bad ? 1 : 0);

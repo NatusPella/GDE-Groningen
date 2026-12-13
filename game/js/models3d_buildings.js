@@ -21,6 +21,7 @@ import { woonbootY, WOONBOOT_DIEPTE } from './waterlevels.js';
 import { streetFrontEdge, towardStreetEdge } from './facadefront.js';
 import { storyFacadeOf } from './storyfacades.js';
 import { dsWereld } from './worldpalette.js';
+import { eraOf } from './buildingtype.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
 // (x, height, map-y) and is cached per building on b._geo3dParts: the wall
@@ -339,6 +340,24 @@ const isBuildingSite = (b) => b.type === 'construction' && ringArea(b.pts || [])
 const SITE_ROOF_TONE = 0x9a8f78;
 const siteRoofMaterial = habboMaterial(SITE_ROOF_TONE, { map: flatRoofTexture });
 applyPortalCut(siteRoofMaterial);
+
+// Een rijksmonument (b.mon, RCE via de wereldbouw, #1504) krijgt overal de historische gevel, ook buiten een monumentgebied:
+// baksteen, pannendak, kleine ramen, geen luifels en geen glazen hal. Binnen een gebied geldt de regel van het gebied.
+const MONUMENT_FACADE = { area: 'monument', style: 'historisch', chimney: 0.9, noAwnings: true };
+const facadeOf = (b, x, y) => monumentFacadeAt(x, y) || (b.mon ? MONUMENT_FACADE : null);
+
+// Stijl per bouwperiode (b.year uit de BAG, #1504): de families van PALETTE_FAMILIES die bij de tijd horen, en een raamstijl.
+// Alleen andere waarden in dezelfde generatoren en materialen: geen extra geometrie of draw calls per pand.
+// 1 voor 1900 historisch; 2 1900-44 donkere baksteen en leisteen; 3 1945-69 lichte baksteen, brede raampartijen; 4 1970-89 donkerbruine
+// steen, kleine ramen; 5 vanaf 1990 licht en strak, veel glas.
+const ERA_FAMILIES = { 2: [1, 4], 3: [3, 0], 4: [4, 1], 5: [2, 0] };
+const ERA_STYLE = {
+  1: { w: 1.0, bay: 2.2, hRatio: 0.58 },
+  2: { w: 1.1, bay: 2.4, hRatio: 0.55 },
+  3: { w: 1.5, bay: 3.0, hRatio: 0.5 },
+  4: { w: 1.2, bay: 2.4, hRatio: 0.42 },
+  5: { w: 1.4, bay: 2.8, hRatio: 0.56 },
+};
 
 function archetypeOf(b) {
   const t = b.type || 'yes';
@@ -1098,7 +1117,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   const industrial = archetype === 'industrial';
   const houseboat = archetype === 'houseboat';
   const brick = BRICKS.has(wallHex);
-  const hist = monumentFacadeAt(box.cx, box.cy); // een monumentgebied (heritagearea.js): historische gevel
+  const hist = facadeOf(b, box.cx, box.cy); // een monumentgebied (heritagearea.js) of een rijksmonument: historische gevel
 
   const S = {
     wall: wallHex,
@@ -1129,6 +1148,8 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   else if (archetype === 'apartments') style = { w: 1.3 + r(10) * 0.3, bay: 2.7 + r(11) * 0.5, hRatio: 0.52 };
   else if (houseboat) style = { w: 1.0, bay: 1.7, hRatio: 0.42 };
   else style = { w: tallHistoric ? 1.05 : 1.0 + r(10) * 0.3, bay: 2.1 + r(11) * 0.5, hRatio: tallHistoric ? 0.6 : 0.5 };
+  const era = eraOf(b.year);
+  if (era && !industrial && !houseboat) style = { w: ERA_STYLE[era].w + r(10) * 0.2, bay: ERA_STYLE[era].bay + r(11) * 0.4, hRatio: ERA_STYLE[era].hRatio };
   if (hist && !houseboat) style = { ...HISTORIC_FACADE.style }; // kleine ramen in een historische gevel
 
   let shopEdge = null, poiType = null, poiName = '';
@@ -1237,7 +1258,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     type: facadeLook(poiType ? rankForType(poiType, seed) : hash2(seed, 5.5)).type, kraam: front && front.kraam ? front.kraam : null, // (QA: de zes meter van de kermiskraam langs de gevel)
   } : null;
 
-  if (!industrial && archetype !== 'house' && floorCount >= 3 && r(15) < 0.45) {
+  if (!industrial && archetype !== 'house' && floorCount >= 3 && (b.bk === 'gallery' || b.bk === 'tower' || r(15) < 0.45)) {
     for (let f = 1; f < floorCount; f++) {
       for (const e of open) {
         // boven een hoge winkelpui ligt de reclameband al op die hoogte: geen lijst in het vlak van de pui (z-fighting)
@@ -1447,7 +1468,7 @@ function addLandmarkDetail(group, b, box, parts, depth, roofMat, fine2) {
 
 function pickColors(b, box, archetype, fine) {
   // een monumentgebied (heritagearea.js): baksteen rood tot bruin, pannendak, witte of groene kozijnen; ook een schuur is daar van baksteen
-  if (archetype !== 'houseboat' && monumentFacadeAt(box.cx, box.cy)) {
+  if (archetype !== 'houseboat' && facadeOf(b, box.cx, box.cy)) {
     const f = historicFamily(fine);
     return { wallHex: f.wall[Math.floor(fine * f.wall.length) % f.wall.length], roofHex: f.roof, frame: f.frame };
   }
@@ -1457,7 +1478,10 @@ function pickColors(b, box, archetype, fine) {
   if (archetype === 'houseboat') {
     return { wallHex: HOUSEBOAT_WALLS[Math.floor(fine * HOUSEBOAT_WALLS.length)], roofHex: 0x3a3b3d, frame: 0xece8de };
   }
-  const fam = PALETTE_FAMILIES[familyIndexFor(box)];
+  let fam = PALETTE_FAMILIES[familyIndexFor(box)];
+  const era = eraOf(b.year);
+  if (era === 1) fam = { ...historicFamily(fine), wall: historicFamily(fine).wall };
+  else if (era > 1) { const set = ERA_FAMILIES[era]; fam = PALETTE_FAMILIES[set[familyIndexFor(box) % set.length]]; }
   // a building that comes with its own colours (the real Ommeland's, drawn
   // as boxes further out) takes the nearest of the city's, so the materials
   // stay the city's few and the two look alike
