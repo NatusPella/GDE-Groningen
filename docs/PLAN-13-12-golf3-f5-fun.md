@@ -102,8 +102,11 @@ status en geen enkele is nog 'nee' (`coopstatus_test.mjs` bewaakt het).
 - Gedaan en getest met pure tests: klap, landing en ontploffing per speler; rakelings, reeks en sprong voor elke bestuurder; de
   overweg voor elke meespeler; het uitslagmoment voor elke meespeler.
 - Tests: `multiplayerfeel_net_test` 31 (gastheer en gast in één proces met de echte `coopnet.js`: de klap komt bij de gast aan en niet
-  bij de gastheer, de bonus in het geld van de gast), `multiplayerfeel_test` 81/81, `rakelings_test` 34/34, `crossingblock_test` 16/16, `gamefeel_test` 695/695,
+  bij de gastheer, de bonus in het geld van de gast), `multiplayerfeel_test` 81/81, `rakelings_test` 34/34, `crossingblock_test` 16/16, `gamefeel_test` 701/701,
   `coopstatus_test` 13 groepen, `coop_coverage_audit` 0 blokkerend, `import_check` en `import_cycles_test` schoon.
+- `run_tests.mjs` is een keer gestart en na 25 minuten afgebroken (gedeelde pc): `node --check` op 5.531 bestanden zonder fout;
+  de audits die faalden op eigen werk (world_eigenaar, text_audit, dead_code) zijn daarna schoongemaakt. Op de basis falen
+  ook: `hudbus_surfaces_test`, `startkaart_test`, `loopbaan_balans_test`, `sidejobcontext_test`, `undef_check` (scene3d.js:578).
 - **Niet bekeken:** niets hiervan is in Electron of in een sessie met twee spelers gezien of gevoeld. Geen beeldscene (er is geen
   beeldscene met twee spelers in `scripts/beeld/scenes.json`), geen fps-meting (de wijziging voegt per frame een lus over de
   rijdende gasten toe, leeg zonder sessie; niet gemeten). De testbank voor Samen spelen is niet gedraaid.
