@@ -30,7 +30,7 @@ import { eraOf } from './buildingtype.js';
 // follows the real footprint edges; edges that touch a neighbouring building
 // (party walls) get none, so terraces show their fronts and gables instead.
 
-const LEVEL_HEIGHT = 3.1;
+import { LEVEL_HEIGHT } from './worldscale.js';
 const TOWER_HEIGHT = 95;
 const HOUSEBOAT_MAX_DEPTH = 4.2, HOUSEBOAT_MIN_DEPTH = 2.6;
 // Houseboats are built from y=0 like any building, then the whole group is

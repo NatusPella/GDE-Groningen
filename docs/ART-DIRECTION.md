@@ -384,7 +384,7 @@ export const detailMaterial = vcMaterial({
 
 ### 4.4 Schaal: mens, deur, verdieping
 
-**Bron:** models3d_buildings.js, worldframe.js.
+**Bron:** `game/js/worldscale.js` (`LEVEL_HEIGHT` en de overige maten, één export), models3d_buildings.js, worldframe.js.
 
 | Maat | Waarde | Toelichting |
 |---|---|---|
@@ -398,6 +398,34 @@ export const detailMaterial = vcMaterial({
 **Uitschieters:**
 - Deur van 3 m of mens van 2,5 m: schaal klopt niet
 - Verdiepingen van 2,5 m: te laag voor Groningse panden
+
+---
+
+### 4.5 Palet en materiaal aan de randen (aanvulling, golf10)
+
+Bron: audit wereldstijl en fysiek, hoofdstuk 6.1. De wereld heeft één palet; ook de randen (spoor, sport, interieur, mensen, het verre vlak) lopen erdoor.
+
+**Palet**
+- Regel 1: geen `0x…` in een materiaalconstructor buiten `pixelart3d.js`, `worldpalette.js` en de registers. Alles loopt door `dsWereld` of een materiaalmaker die dat doet (`habboMaterial`, `habboFlatMaterial`, `tint()`). `scripts/artdirection_los_test.mjs` telt de overtredingen en de teller (baseline in `scripts/artdirection_los_baseline.json`) mag alleen dalen.
+- Regel 2: canvastekst gebruikt `dsWereldCss` (`worldpalette.js`).
+- Gebiedsaccenten als kleine verschuiving op hetzelfde palet, niet als eigen palet: binnenstad (baksteenrood, hardsteen), wijk (oranje en gele baksteen, meer groen), dorp (donkere baksteen, rode pannen, wit houtwerk), platteland (weide, droog gras, klei), wad (grijsgroen, zand, slik), industrie (staalgrijs, verweerd oranje, betongrijs). Per gebied drie hoofdkleuren en één accent in `WERELD_KLEURPLAAT` (nog niet ingevuld).
+- Groen: geen vlak groter dan 20 m² in één egale tint; altijd de vlekkenlaag.
+- Geel `0xf9c80e` in de wereld alleen voor navigatie, en nooit het grootste vlak in beeld.
+- Mensen: kleding loopt door `dsWereld`, huid en haar niet.
+
+**Materiaal**
+- Twee niveaus, geen derde: (a) egale vertexkleur met facetten voor alles wat je kunt optillen of besturen; (b) neutrale vermenigvuldigingstextuur over vertexkleur voor grote vlakken (gevel, dak, weg, gras). Een groot vlak zonder (b) is niet af; een prop met een foto-achtige textuur is fout.
+- Metalness boven 0 alleen bij ongelakt staal, maximaal 0,5. Clearcoat en iridescence niet.
+- Interieurs gebruiken hetzelfde palet en dezelfde materiaalmakers (de raamshader bouwt zijn palet uit `interiorlook.js`); eigen licht mag, eigen kleur niet.
+
+**Schaal**
+- Eén bestand met maten: `game/js/worldscale.js`. Verkeersbord onderrand 2,2 m (voetgangersgebied 2,0 m); straatnaambord 2,9 m; lantaarn woonstraat 5,6 m, hoofdweg 8 tot 10 m; bank 1,7 m; paaltje 0,9 m; kliko 1,1 m; auto 1,75 tot 1,85 m breed.
+- Minimale dikte van iets wat je op 30 m moet zien: 6 cm (palen, spijlen, kozijnen). Maximale kozijndikte 9 cm.
+- Opschriften: verzonnen namen uit één lijst (`shopsigns`), zomers, Nederlands.
+
+**Niet af**
+- Een kale doos of cilinder als zelfstandig object (regel 4.1) geldt ook voor evenementen, interieurs en minigames.
+- Geen menigte van doosjes binnen 60 m.
 
 ---
 

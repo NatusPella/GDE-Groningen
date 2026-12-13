@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Stijlgids: nieuw hoofdstuk 4.5 (palet, materiaal en schaal aan de randen) en één bron voor de verdiepingshoogte (worldscale.js, voorheen zes keer 3,1 m). Geen spelerzichtbare wijziging. Refs #1663
 - Gras op afstand: het verre gazon, de verre wegen en stoepen (waar het gras vanaf een eind in overgaat) zijn niet meer een los fel groen vlak maar lopen door hetzelfde wereldpalet als het gras dichtbij, zodat er geen scherpe rand meer tussen zit. Samen spelen: voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Mensen: shirts, broeken en schoenen van de voorbijgangers lopen nu door het wereldpalet (iets gedempter, passend bij de straat); huid en haar blijven zoals ze waren. Samen spelen: kleding komt uit het zaad en is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663
 - Binnenruimtes: de wand-, stof- en houtkleuren achter het raam, de kleuren binnen (kantoor, woonkamer) en die van de meubels lopen nu door het wereldpalet, zodat binnen niet meer met pastel afsteekt tegen buiten; raam en kamer erachter blijven gelijk (één bron voor de shader). Samen spelen: kleur is voor elke speler gelijk. Nog niet in beeld bekeken. Refs #1663

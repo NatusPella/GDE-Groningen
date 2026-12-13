@@ -249,7 +249,7 @@ const waterNearDrawn = (map, x, y, r) => {
   return map.duplicateWater ? list.filter((w) => !map.duplicateWater.has(w)) : list;
 };
 
-const LEVEL_HEIGHT = 3.1;
+import { LEVEL_HEIGHT } from './worldscale.js';
 let DRAW_DIST = DETAIL_BASE; // the high-detail radius (viewdist.js detailDistanceFor)
 // Canals/Diepenring sit visibly below street level (a real quay is a step
 // down, not flush with the road) - also keeps water from ever competing

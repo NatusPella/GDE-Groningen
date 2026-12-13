@@ -15,7 +15,7 @@ import { poiLayerPlace } from './facilities.js';
 //    with `scripted` set is moved by its owner (helirun.js) and left alone.
 // Positions follow the game convention: x/y ground plane, z altitude (m).
 
-const LEVEL_HEIGHT = 3.1;
+import { LEVEL_HEIGHT } from './worldscale.js';
 export const DECK_RAISE = 0.35;
 
 const HELI_FIRST = [45, 140];

@@ -51,7 +51,7 @@ import { propsNearInto } from './breakables.js';
 
 export const HELI_MODEL = { name: 'heli', len: 8.8, wid: 2.1, maxSpeed: 40, accel: 7, brake: 9, turnRate: 1.5 };
 
-const LEVEL_HEIGHT = 3.1;
+import { LEVEL_HEIGHT } from './worldscale.js';
 const CRUISE = 30, BOOST = 40, BACK = 9, SIDE = 11;
 const CLIMB = 8, SINK = 7;
 const ACC = 7, BOOST_ACC = 9.5, COAST = 3.5, HOVER = 13, V_ACC = 12;

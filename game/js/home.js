@@ -92,7 +92,7 @@ const SHORT_CAR_M = 5.8;
 const FLAT_LEVEL = 11;
 const LOBBY_X = 4.2; // the lobby door on the back facade, metres from the garage corner
 const SPAWN_STEP = 1.8;
-const LEVEL_HEIGHT = 3.1;
+import { LEVEL_HEIGHT } from './worldscale.js';
 const FLOOR_Y = FLAT_LEVEL * LEVEL_HEIGHT + 0.05;
 const FLOOR_TOP = FLOOR_Y + 0.02;
 const USE_R = 1.5;
