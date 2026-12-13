@@ -266,6 +266,17 @@ async function bsMain() {
         await Promise.race([p, sleep(1500)]);
         uit.scenes[s.id] = { ok: true, ms: Math.round(rt.now() - t0), ...extra };
         continue;
+      } else if (s.soort === 'figuren') {
+        // #1366: een rij verhaalfiguren (sleutels uit de NPC-tabel van missionstory.js) naast elkaar, om hun kleding te zien
+        const d = plek(s.plek);
+        placePlayer(d.x, d.y);
+        hud(true);
+        await rustig();
+        const MS = await import('/js/missionstory.js');
+        const cast = (s.figuren || []).map((key, k) => ({ key, pose: 'idle', at: [2.2 + (k % 4) * 1.3, -2 + Math.floor(k / 4) * 2.2] }));
+        MS.playCastScene(world, { at: d, cast, lines: s.lines || (s.figuren || []).map((key) => [key, 'Goedemorgen.']), kicker: s.titel || '' });
+        await wacht(s.beelden || 150);
+        await acties(s.acties);
       } else throw new Error('onbekende soort: ' + s.soort);
       await png(s.id);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }

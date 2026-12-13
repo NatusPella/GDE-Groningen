@@ -919,6 +919,40 @@ S['M18.6'] = {
   ],
   wide: WIDE([-4.5, 4, 3], [-2.5, 2.8, 2.3], 'mid:accountmanager,tessa@1'),
 };
+// #962: de gang naar de serverkamer als scène in plaats van een timingbalk (M18.8 zonder manager, M18.9 met manager); het sluipen is te zien, niet te drukken
+S['M18.8'] = {
+  coverage: 'ots',
+  set: 'kantoor',
+  cast: {}, props: {}, open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }],
+  beats: [
+    { on: 'Camera één kijkt', actor: 'tessa', anim: 'point' },
+    { on: 'Nu. Achter de plant', actor: 'tammo', anim: 'point' },
+    { on: 'Camera twee draait', actor: 'tessa', anim: 'hips' },
+    { on: 'Ik voel me een kat', actor: 'tammo', anim: 'shrug' },
+    { on: 'Camera drie hangt', actor: 'tessa', anim: 'look' },
+    { on: 'Dat was netjes', actor: 'tessa', anim: 'nod' },
+    { on: 'Eén, twee, binnen', actor: 'tammo', walk: [[0.2, 0.0]], speed: 0.5 },
+  ],
+  wide: WIDE([-4.5, 4, 3], [-2.5, 2.8, 2.3], 'mid:tammo,tessa@1'),
+};
+S['M18.9'] = {
+  set: 'kantoor',
+  cast: MANAGER(3.0), props: {},
+  beats: [
+    { on: 'Hier lang, hoor', actor: 'accountmanager', anim: 'point' },
+    { on: 'Dank u', actor: 'tessa', anim: 'nod' },
+    { on: 'Camera één piept', actor: 'accountmanager', anim: 'hips' },
+    { on: 'Wij schrikken nooit', actor: 'tammo', anim: 'shrug' },
+    { on: 'Ik bel even', actor: 'accountmanager', walk: [[3.8, -0.6]], speed: 0.8 },
+    { on: 'Dat is onze kans', actor: 'tessa', anim: 'point' },
+    { on: 'Hij belt écht', actor: 'tammo', anim: 'look' },
+  ],
+  shots: [
+    { on: 'Hier lang, hoor', dt: 0.2, shot: 'close', target: 'accountmanager', dist: 1.35, side: 0.2, fov: 30 },
+    { on: 'Dat is onze kans', dt: 0.2, shot: 'close', target: 'tessa', dist: 1.25, side: 0.2, fov: 28 },
+  ],
+  wide: WIDE([-4.5, 4, 3], [-2.5, 2.8, 2.3], 'mid:accountmanager,tessa@1'),
+};
 S['M18.7'] = {
   set: 'kantoor',
   cast: MANAGER(2.4), props: {}, open: mgrOpen,

@@ -1226,6 +1226,138 @@
         "auto": true
       },
       "beelden": 220
+    },
+    {
+      "id": "cast-kleding-1",
+      "titel": "Cast in eigen kleding (boer, tante, notaris, accountmanager)",
+      "soort": "figuren",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "figuren": [
+        "boer_hindrik",
+        "tante_aaltje",
+        "notaris",
+        "accountmanager",
+        "sander",
+        "hayo",
+        "dries",
+        "jochem"
+      ]
+    },
+    {
+      "id": "cast-kleding-2",
+      "titel": "Cast in eigen kleding (Mem, Beppe, Jelle, Durk, Douwe)",
+      "soort": "figuren",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "figuren": [
+        "mem",
+        "beppe",
+        "jelle",
+        "durk",
+        "douwe",
+        "veldkamp",
+        "jaap",
+        "hilda"
+      ]
+    },
+    {
+      "id": "thuis-groei-kaal",
+      "titel": "Thuis kaal (na de opening)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('M01'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "thuis-groei-opgeknapt",
+      "titel": "Thuis opgeknapt (na het werkbewijs)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('h3-omroeper'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "thuis-groei-hoeve",
+      "titel": "Thuis met de hoeve (na A1)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('h5-loonwerker'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "thuis-groei-museum",
+      "titel": "Thuis als museum (na F5)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        3.5,
+        -5.5,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "eval": "window.__story.jump('h16-vrijdag'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+        },
+        {
+          "wacht": 60
+        }
+      ]
     }
   ]
 }

@@ -63,6 +63,7 @@ import { buildHelipadMesh } from './heli3d.js';
 import { tagPleiadenlaan, tagKorenbloemstraat } from './thuis3d.js';
 import { makeFlatPlan, FLAT_WALL_H } from './flatplan.js';
 import { clearCamera } from './interiorcam.js';
+import { growthNow } from './homegrowthlive.js';
 import { chooseSpawn, chooseFlatSpawn, binnenOpslag, readIndoorSave, makeIndoorWait, tickBinnenWacht, binnenPending } from './spawnbinnen.js';
 import { homeOf, DEFAULT_HOME } from './homebase.js';
 import { getSettings } from './settings.js';
@@ -972,7 +973,7 @@ function buildFlatInside(w) {
   const scene = getScene();
   const f = home.flat;
   deliverFurniture(w);
-  inside = { flatMesh: buildFlat3D(f, furnitureSkip()), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
+  inside = { flatMesh: buildFlat3D(f, furnitureSkip(), growthNow()), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
   attachFurniture3D(inside.flatMesh, f);
   if (scene) {
     scene.add(inside.flatMesh);
@@ -1431,7 +1432,7 @@ function parkOnPad(w) {
     const scene = getScene();
     const f = home.flat;
     deliverFurniture(w);
-    inside = { flatMesh: buildFlat3D(f, furnitureSkip()), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
+    inside = { flatMesh: buildFlat3D(f, furnitureSkip(), growthNow()), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
     attachFurniture3D(inside.flatMesh, f);
     if (scene) {
       scene.add(inside.flatMesh);

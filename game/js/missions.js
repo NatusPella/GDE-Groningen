@@ -3867,6 +3867,8 @@ function updateStages(dt, world, def) {
       if (!S.started) {
         if (isCinematicActive()) break;
         S.started = true;
+        // #962: een scène die de plek van een timingbalk heeft ingenomen geeft de goede tag zelf (er valt niets meer te missen)
+        if (st.tagGood) (chainState().tags = chainState().tags || new Set()).add(st.tagGood);
         // the hour of the scene (M11: dusk, then night on the sandbank), set before the shot is made
         if (st.clockTo != null && typeof world.clock === 'number') { world.clock = st.clockTo; world.klokGezet = true; }
         if (!playStageScene(world, st, S)) { if (st.big) world.addMessage(st.big, 4); if (st.warp) warpPlayer(world, st.warp); nextStage(world, def); }

@@ -6,6 +6,7 @@ import { LANDMARK_MATERIALS } from './landmarks3d.js';
 import { interiorProp, registeredProp } from './interiorprops3d.js';
 import { FLAT_WALL_H, FRONT_DOOR, BALCONY, wallBlocksView } from './flatplan.js';
 import { FLAT_DRESSING } from './akte1sets.js';
+import { growthDressing } from './homegrowth.js';
 import { adoptSetLight } from './setlights.js';
 
 // Meshes for Tammo and Tessa's home (home.js): the private garage in the
@@ -391,7 +392,7 @@ export function buildLowerTower3D(tower, levels) {
 // Interior in the flat's local frame (x along the facade, z inward, y up),
 // placed at the flat's origin. flat: layout from home.js; skip: the stock
 // pieces an EIKEA piece replaces (furniture.js).
-export function buildFlat3D(flat, skip = new Set()) {
+export function buildFlat3D(flat, skip = new Set(), groei = null) {
   const g = new THREE.Group();
   const W = flat.w, D = flat.d, T = flat.tower;
   const low = WALL_H;
@@ -464,8 +465,10 @@ export function buildFlat3D(flat, skip = new Set()) {
   }
   // the furniture (23-11, akte 1 op eindniveau): registered props from the Quaternius packs (akte1sets.js FLAT_DRESSING, one LOD
   // each), on the spots of flatplan.js. A piece an EIKEA one replaces (furniture.js) is skipped.
-  for (const e of FLAT_DRESSING) {
-    if (e.vervangt && skip.has(e.vervangt)) continue;
+  // #1372: thuis groeit mee (homegrowth.js): na het opknappen verdwijnen de verhuisdozen en komen de voorwerpen van het verhaal erbij
+  const groeiZet = groei ? growthDressing(groei) : null;
+  for (const e of groeiZet ? [...FLAT_DRESSING, ...groeiZet.items] : FLAT_DRESSING) {
+    if (e.vervangt && (skip.has(e.vervangt) || (groeiZet && groeiZet.weg.has(e.vervangt)))) continue;
     // a prop from the prop register (the tv, the fryer, the books, the laundry, the prints) or a piece from the interior register
     g.add(e.prop ? registeredProp(e.id, { x: e.u, y: e.h, z: e.v, rot: e.rot, scale: e.scale || 1 }) : interiorProp(e.id, { x: e.u, y: e.h, z: e.v, rot: e.rot, fit: e.fit, scale: e.scale, kleuren: e.kleuren }));
   }

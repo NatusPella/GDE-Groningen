@@ -568,7 +568,7 @@ export const STEPS = [
     lead: ['A', "Edzo zegt dat bruggen openen een vak is. Brugdienst Damsterdiep zoekt een invaller: open als er boten wachten, sluit voordat het verkeer te lang staat. Twee diensten."],
     done: ['T', "Niemand heeft geklaagd. Edzo zou trots zijn, of hij zou zeggen dat het een beetje druilerig ging."] }),
   M('M18', 'zuid', 'Wie draaide de camera\'s uit?', 'wiebelwerk', { built: true, reward: 600,
-    story: { intro: ['M18.1'], outro: ['M18.4'], replay: ['M18.5'] }, scenes: ['M18.1', 'M18.2', 'M18.6', 'M18.7', 'M18.3', 'M18.4', 'M18.5'],
+    story: { intro: ['M18.1'], outro: ['M18.4'], replay: ['M18.5'] }, scenes: ['M18.1', 'M18.2', 'M18.6', 'M18.7', 'M18.8', 'M18.9', 'M18.3', 'M18.4', 'M18.5'],
     lead: ['T', "Dan het bewijs. Grunn houdt ons voor de dieven; Wiebelwerk in de Stad beheert de museumcamera's. Het logboek van de dag vóór onze kraak moet laten zien dat Jelle de bal al had."] }),
   A('h14y-melk', 'zuid', 'De melk blijft koud', { type: 'sideJob', job: 'melkrit', rounds: 2 }, { built: true, added: true,
     lead: ['T', "In de Veenkoloniën haalt Zuivel Noordpolder de melk op bij een paar boerderijen en de tank warmt onderweg op. Twee ritten, niet te langzaam en niet te wild."],

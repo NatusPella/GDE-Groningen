@@ -35,7 +35,7 @@ ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], cam: [1, 2] }] }).l
 ok(validateScenes({ ...basis, scenes: [{ id: 'm', titel: 'M', soort: 'menu', plek: 'thuis' }] }).length > 0, 'menu zonder tab');
 ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], acties: [{ kapot: 1 }] }] }).length > 0, 'onbekende actie');
 ok(validateScenes({ ...basis, scenes: [{ id: 'w', titel: 'W', soort: 'winkel', winkel: 0 }] }).length === 0, 'winkel heeft geen plek nodig');
-ok(SOORTEN.length === 6, 'zes soorten');
+ok(SOORTEN.length === 7, 'zeven soorten (met benchmark #1173 en figuren #1366)');
 
 // selectie
 ok(selectScenes(cfg, 'alles').length === cfg.scenes.length, 'alles');
@@ -64,7 +64,7 @@ ok(/\bpng\(s\.id\)/.test(read('scripts/beeld/scenes.page.js')), 'elke scene eind
 
 // de workflow
 const wf = read('.github/workflows/beeld.yml');
-ok(/workflow_dispatch:/.test(wf) && /branches: \['ci\/\*\*'\]/.test(wf), 'workflow start met de hand en op ci/**');
+ok(/workflow_dispatch:/.test(wf) && wf.includes('ci/beeld-*'), 'workflow start met de hand en op ci/beeld-* en ci/integratie');
 ok(/xvfb-run/.test(wf) && /GDE_DEV: '1'/.test(wf), 'Electron onder Xvfb met GDE_DEV=1');
 ok(/upload-artifact@v4[\s\S]*name: beeld\b/.test(wf), 'artifact beeld');
 ok(!/gh release (create|upload)|contents:\s*write/.test(wf), 'de workflow publiceert niets');
