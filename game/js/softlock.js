@@ -25,6 +25,8 @@ export const STALL_FORCE_S = 900;     // een stap die niet over te slaan is: zo 
 export const STALL_MOVE_M = 12;       // verder dan dit van het anker gelopen of gereden = geen stilstand
 export const NARRATIVE_MAX_S = 180;   // een gesprek, telefoontje of film dat zo lang niet eindigt wordt weggehaald
 export const ACTIVITY_MAX_S = 900;    // een minigame of bijbaan waarin de speler zo lang geen meter beweegt wordt gestopt
+export const NEAR_RING_M = 150;       // P28 (B6): binnen deze afstand van het doel loopt de tweede teller (rondlopen bij een onbereikbaar doel)
+export const NEAR_ASK_S = 240;        // zo lang rondlopen bij het doel zonder dat de stap vordert voordat "Zit je vast?" komt
 export const NEAR_GOAL_M = 60;        // dichter dan dit bij het doel telt als "bij het doel": dan helpt verplaatsen niet meer
 export const RESCUE_EARNED_S = 60;    // na een redding en zo lang geen voortgang is overslaan verdiend
 export const INPUT_GRACE_S = 10;      // invoer van zo kort geleden telt nog als "de speler probeert het"
@@ -125,7 +127,7 @@ export function healersOf(step, risk) {
 
 // --- stilstand ------------------------------------------------------------------------------------------------
 
-export const nieuwStall = () => ({ t: 0, key: '', ax: NaN, ay: NaN, rungs: 0, nextAt: STALL_HINT_S, narr: 0, episode: 0, inputAgo: 0 });
+export const nieuwStall = () => ({ t: 0, key: '', ax: NaN, ay: NaN, rungs: 0, nextAt: STALL_HINT_S, narr: 0, episode: 0, inputAgo: 0, near: 0, nearDone: false });
 
 // De speler zei "Nee, ik kijk rond": de teller begint opnieuw (de hint en de vraag komen pas na een nieuwe stilstand).
 export function declineStall(st) { st.t = 0; st.rungs = 0; st.nextAt = STALL_HINT_S; st.episode++; }
@@ -140,18 +142,24 @@ export const inputTrying = (i) => !!i && ((Array.isArray(i.axis) && (Math.abs(i.
 export function stepStall(st, dt, i) {
   dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 1) : 0;   // een hapering van seconden telt niet als stilstand
   const reset = () => { st.t = 0; st.rungs = 0; st.nextAt = STALL_HINT_S; st.narr = 0; st.act = 0; st.episode++; };
-  if (st.key !== i.key) { st.key = i.key; st.ax = i.x; st.ay = i.y; reset(); }
+  if (st.key !== i.key) { st.key = i.key; st.ax = i.x; st.ay = i.y; st.near = 0; st.nearDone = false; reset(); }
   if (!Number.isFinite(st.ax) || Math.hypot((i.x || 0) - st.ax, (i.y || 0) - st.ay) > STALL_MOVE_M) { st.ax = i.x; st.ay = i.y; reset(); }
   // een gesprek of film dat niet meer eindigt: apart bijgehouden, want de stilstand telt niet tijdens een scene
   st.narr = i.narrative ? st.narr + dt : 0;
   if (st.narr > NARRATIVE_MAX_S) { st.narr = 0; return { fire: 'unblock-narrative', t: st.t }; }
   // een minigame of bijbaan waarin de speler een kwartier niet meer beweegt (zijn eigen uitgang kapot): ook die gaat weg
-  st.act = i.activity ? (st.act || 0) + dt : 0;
+  // P28 (B7): achter een menu of de kaart (i.paused, ook in Samen spelen waar de wereld doorloopt) telt de bezigheid niet door en blijft de teller staan
+  st.act = i.paused ? (st.act || 0) : i.activity ? (st.act || 0) + dt : 0;
   if (st.act > ACTIVITY_MAX_S) { st.act = 0; return { fire: 'unblock-narrative', t: st.t }; }
   if (i.busy) return { fire: null, t: st.t };
   // alleen stilstand met invoer telt (#1450): AFK, praten of rondkijken bouwt niets op
   st.inputAgo = i.input === false ? (st.inputAgo || 0) + dt : 0;
   if (st.inputAgo > INPUT_GRACE_S) return { fire: null, t: st.t };
+  // P28 (B6): de klassieke "ik kan er niet bij" (een doel achter water, op een dak, in een pand zonder deur): de speler loopt of rijdt steeds
+  // rond binnen NEAR_RING_M van het doel en bouwt nooit stilstand op. Een tweede teller telt de tijd dichtbij het doel zonder dat de stap
+  // vordert (met invoer); na NEAR_ASK_S volgt de gewone ladder, dus altijd de vraag eerst, nooit iets zonder ja.
+  st.near = i.nearRing ? st.near + dt : 0;
+  if (!st.nearDone && st.near >= NEAR_ASK_S) { st.nearDone = true; return { fire: 'assist', t: st.near, via: 'near' }; }
   st.t += dt;
   if (st.t >= st.nextAt) {
     const first = st.rungs === 0;
@@ -238,5 +246,6 @@ export const SOFTLOCK_TEXT = Object.freeze({
   force: 'Verder met het verhaal.',
   lend: 'Het verhaal regelt wat je nodig hebt: de eis voor deze opdracht is voor je geleend.',
   lendMoney: 'Het verhaal schiet je het geld voor.',
+  activityStopped: 'De bezigheid is gestopt omdat je lang niets deed. Je kunt hem opnieuw beginnen.',
   missionStopped: 'De opdracht is gestopt omdat je lang stilstond. Begin hem opnieuw bij de startplek.',
 });

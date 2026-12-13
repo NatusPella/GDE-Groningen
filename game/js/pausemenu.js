@@ -6,6 +6,7 @@
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml } from './keycap.js';
+import { schuifActie } from './schuiflogica.js'; // P28: Grootte interface past pas bij loslaten toe
 import { DOWNLOAD_TEKST, hasDownloadPage, openDownload } from './downloadlink.js';
 import { updateHtml, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
 import { getSettings, setSetting, resetSettings, resetSettingsKeys, defaultSettings, QUALITY_PRESETS } from './settings.js';
@@ -855,7 +856,7 @@ function settingsHtml() {
       ${slider('padDeadzone', 'Dode zone van de sticks', 0.05, 0.35, 0.01, 'Hoeveel een stick moet bewegen voor hij iets doet; hoger tegen een stick die zelf drift')}
       ${slider('padSteerCurve', 'Stuurcurve van de stick', 0, 1, 0.05, 'Links is de uitslag evenredig, rechts stuurt een kleine uitslag fijner')}
       ${toggle('rumble', 'Trillen', 'Bij klappen, schoten en botsingen, als je controller dat kan')}
-      ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Beweging beperken', 'keer')}
+      ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Minder beweging', 'keer')}
       <div class="m-li pm-row">${rowName('Knoppen indelen', 'Elke knop een andere functie geven')}<button type="button" class="m-bg" data-goto-sub="controls:knoppen">Indelen</button></div>
       <div class="m-li pm-row">${rowName('Controller testen', 'Welk pad wordt herkend en welke knop doet wat')}<button type="button" class="m-bg" data-pad-test>Testen</button></div>
       <div class="m-gh"><span>Aanraken</span></div>
@@ -879,7 +880,7 @@ ${keyReuseHtml()}
       <div class="m-gh"><span>Voetbal</span></div>
       ${picker('footballCameraCuts', 'Camerawisselingen', [['uit', 'Uit'], ['dodebal', 'Bij dode bal'], ['uitzending', 'Tv-uitzending']], 'In de voetbalwedstrijd: de camera wisselt nooit, alleen bij een dode bal (aftrap, doelpunt, strafschop, hoekschop) of als een tv-uitzending. De camera zelf kies je met {3}')}
       <div class="m-gh"><span>Sfeer</span></div>
-      ${toggle('cinematicMoments', 'Filmische momenten', 'Bij bezienswaardigheden, crashes en vijf sterren; intro’s, missies en de filmcamera (V) staan altijd aan')}
+      ${toggle('cinematicMoments', 'Filmische momenten', 'Bij bezienswaardigheden, crashes en vijf sterren; intro’s, missies en de filmcamera ({V}) staan altijd aan')}
       ${toggle('terugkeerScene', 'Terugkeerscène', 'Een terugblik (Waar waren we?) en een korte scène in de flat als je een opgeslagen spel laadt')}`, `${pane('Camera & richten', 'Zicht', '<p>Te voet en in elk voertuig. Eerste persoon zet de camera op de ogen van je figuur; je lichaam en zijn schaduw zie je dan niet.</p>')}`)}
     ${tab('display', `
       ${picker('hudMode', 'HUD', [['slim', 'Bij behoefte'], ['alles', 'Altijd'], ['minimaal', 'Minimaal']], 'Bij behoefte: geld en sterren komen alleen bij een verandering en even als je de kaart of dit menu opent; de minimap blijft')}
@@ -916,7 +917,7 @@ ${keyReuseHtml()}
       ${picker('textSize', 'Tekstgrootte', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extragroot', 'Extra groot']], 'Groter voor meldingen, toetshints en berichten')}
       ${picker('subtitleContrast', 'Contrast ondertitels', [['normaal', 'Normaal'], ['hoog', 'Hoog']], 'Hoog: wit op bijna zwart, met zwaardere letters')}
       ${toggle('reduceMotion', 'Minder beweging', 'Geen camera-schudden, schermflitsen of bewegingsonscherpte bij snelheid. Staat ook aan als je systeem om minder beweging vraagt')}
-      ${picker('screenShake', 'Schermschudden', [['aan', 'Aan'], ['minder', 'Minder'], ['uit', 'Uit']], 'Het schudden van het beeld bij klappen, botsingen en aardbevingen; bij Beweging beperken staat het uit')}
+      ${picker('screenShake', 'Schermschudden', [['aan', 'Aan'], ['minder', 'Minder'], ['uit', 'Uit']], 'Het schudden van het beeld bij klappen, botsingen en aardbevingen; bij Minder beweging staat het uit')}
       ${toggle('rustigDrukwerk', 'Rustig drukwerk', 'Geen schuine kaarten, dubbele randen of rasters, en scherper contrast in tekst')}
       ${toggle('stapAnimatie', 'Instap- en uitstapanimatie', 'Uit: je staat meteen op je stoel, zonder deur open en dicht')}
       ${toggle('reduceFlash', 'Flitsen beperken', 'Geen witte schermflitsen in filmpjes en intro')}
@@ -970,7 +971,7 @@ function saveFactsInner() {
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
     '<span class="sp-hulp">Nu opslaan maakt een eigen savegame. Het spel bewaart ook vanzelf; de laatste drie automatische savegames staan bij Savegames.</span>' +
-    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' disabled' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
+    `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' aria-disabled="true"' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves-lijst"${pigeon ? ' disabled' : ''}>Savegames</button><button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
 }
 function saveFactsHtml() {
   return '';
@@ -1277,7 +1278,22 @@ export function initPauseMenu(w) {
     if (!k) return;
     const el = e.target;
     const value = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+    // P28: een schuif die het menu zelf verschaalt (Grootte interface) toont tijdens het slepen alleen het getal; bij loslaten ('change') volgt het toepassen
+    if (el.type === 'range' && schuifActie(k, 'input') === 'toon') {
+      const out = el.nextElementSibling;
+      if (out && out.tagName === 'OUTPUT') out.textContent = `${Math.round(value * 100)}%`;
+      el.style.setProperty('--fill', `${((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100}%`);
+      return;
+    }
     setSetting(k, value);
+    noteGfxChoiceByPlayer(k);
+    syncControls();
+  });
+  root.addEventListener('change', (e) => {
+    const el = e.target;
+    const k = el && el.dataset && el.dataset.setting;
+    if (!k || el.type !== 'range' || schuifActie(k, 'change') !== 'pas toe') return;
+    setSetting(k, Number(el.value));
     noteGfxChoiceByPlayer(k);
     syncControls();
   });
@@ -1356,6 +1372,7 @@ export function initPauseMenu(w) {
   window.addEventListener('keydown', onKey, true);
   // ?stil marks an automated test session, whose tab is often hidden
   if (!FLAGS.stil) {
+    window.addEventListener('instellingen-niet-bewaard', (e) => { try { status(String((e && e.detail) || '')); } catch (err) { /* menu nog niet gebouwd */ } });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && started() && !isShopOpen() && !isSaveSlotsOpen() && !isPhotoMode() && !document.getElementById('load-screen')) setOpen(true, HOME);
     });
@@ -2246,6 +2263,7 @@ function runAction(a) {
   if (a === 'resume') setOpen(false);
   else if (a === 'skip-scene') { setOpen(false); skipCinematic(); } // #1530
   else if (a === 'save') {
+    if (world && world.pigeonMode) { status('Je bent een duif. Stop de duif-modus om op te slaan; je poepscore gaat mee in je savegame.'); return; }
     // #606: een gast bewaart alleen zijn eigen verdiensten; zeg dat ook, in plaats van "Opgeslagen om ..."
     const ok = saveGame(world, { manual: true });
     if (!ok) status(`Opslaan mislukt: ${saveFailReason() || 'onbekende reden'}. Je spel blijft staan zolang dit venster open is.`);
@@ -2765,7 +2783,7 @@ function syncControls() {
   syncSettingsExtras(st);
 }
 
-// Proef het schudden (22-11): het voorbeeldvak schudt zoals de stand van Schermschudden en Beweging beperken nu is; bij uit blijft het stil en zegt de regel dat.
+// Proef het schudden (22-11): het voorbeeldvak schudt zoals de stand van Schermschudden en Minder beweging nu is; bij uit blijft het stil en zegt de regel dat.
 function proefSchudden() {
   const st = getSettings();
   const factor = effectsFor({ reduceMotion: st.reduceMotion || reducedMotion(), reduceFlash: st.reduceFlash, shake: st.screenShake }).cameraShake;
@@ -3050,7 +3068,7 @@ function syncSaveButtons() {
 
 function syncRail() {
   const pigeon = !!(world && world.pigeonMode);
-  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"], [data-panel="spel"] [data-action="saves-lijst"]')) b.disabled = pigeon;
+  for (const b of root.querySelectorAll('[data-panel="spel"] [data-action="save"], [data-panel="spel"] [data-action="saves"], [data-panel="spel"] [data-action="saves-lijst"]')) { if (pigeon) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); b.disabled = false; } // P28: aria-disabled i.p.v. disabled, zodat een klik de uitleg toont
   root.querySelector('[data-restart-confirm]').hidden = true;
   root.querySelector('[data-coop-load-confirm]').hidden = true;
   root.querySelector('[data-coop-new-confirm]').hidden = true;

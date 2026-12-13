@@ -80,6 +80,7 @@ import { buildKissHeartMesh, buildHighFiveStarMesh } from './scene3d/kissheart3d
 import { FADE_STEPS, applyPedFade } from './scene3d/pedfade3d.js';
 import { insideBuilding } from './buildinghit.js';
 import { pullOutOfFacade } from './camsafe.js';
+import { camPoseOk } from './camerahouder.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
@@ -4260,7 +4261,7 @@ function updateCameraNear(dt, world, camVeh, firstPersonView) {
 function applyCameraOverride(dt, world, lx, ly, lz) {
   // binnen in de trein (traindrive.js, #442): de ogen van de machinist of van wie rondloopt, een harde cut
   const o = world.cameraOverride || (world.trainCam && world.trainCam.eye) || null;
-  const valid = !!(o && o.position && o.lookAt);
+  const valid = !!(o && o.position && o.lookAt) && camPoseOk(o); // P28 (B3): een niet-eindige stand geeft een leeg beeld: dan geldt de volgcamera
   _camLook.set(lx, ly, lz);
   if (valid) {
     // 23-11: begint een scène ver van de spelcamera (de volgcamera van de rondvaartboot hangt 16 m hoog), dan is het eerste beeld

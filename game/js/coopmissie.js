@@ -173,10 +173,10 @@ export const MISSIE_TEKST = {
   nietJouwBeurt: 'Deze opdracht is nog niet aan de beurt in jouw verhaal.',
   nietBijStart: 'Ga bij het startpunt staan en druk op E.',
   vraagt: (label) => `Je vraagt ${label} te starten.`,
-  hostStart: (naam, label) => `${naam} start ${label}. Meedoen? J = ja, N = nee (zonder antwoord kijk je mee).`,
+  hostStart: (naam, label) => `${naam} start ${label}. Meedoen? {J} = ja, {N} = nee (zonder antwoord kijk je mee).`,
   // de opdracht van de gast komt in het eigen verhaal van de host pas later (coopverhaal.js 'vooruit') of is al gedaan
-  hostStartVooruit: (naam, label) => `Spoiler: ${naam} start ${label}, bij jou komt die later. Meedoen? Dan springt jouw verhaal mee. J = ja, N = nee (anders kijk je mee).`,
-  hostStartGedaan: (naam, label) => `${naam} start ${label}. Die heb je al gedaan: meedoen geeft alleen de beloning. J = ja, N = nee (zonder antwoord kijk je mee).`,
+  hostStartVooruit: (naam, label) => `Spoiler: ${naam} start ${label}, bij jou komt die later. Meedoen? Dan springt jouw verhaal mee. {J} = ja, {N} = nee (anders kijk je mee).`,
+  hostStartGedaan: (naam, label) => `${naam} start ${label}. Die heb je al gedaan: meedoen geeft alleen de beloning. {J} = ja, {N} = nee (zonder antwoord kijk je mee).`,
   gestart: (label) => `${label} is begonnen.`,
 };
 

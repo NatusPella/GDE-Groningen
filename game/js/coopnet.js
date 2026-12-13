@@ -54,7 +54,7 @@ import { farmWageHook } from './latehooks.js'; // het open loon van een gast op 
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MAX_AFSTAND, ONGELADEN_S } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
-import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
+import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, keuzeStemSec, schoneHelptijd, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval, gastGepaktBoete, missieGroep } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
@@ -68,6 +68,7 @@ import { teamDown } from './cooproles.js'; // een opdracht faalt pas als alle me
 import { verrekenBeloning, verrekenEinde } from './coopdeel.js'; // verrekening per gebeurtenis en bij het einde (#448)
 import { saveGame as bewaarNu } from './savehook.js';
 import { coopVanModel } from './vehicleregister.js'; // de stoelen en passagiers per voertuigmodel (#452)
+import { assistFactors } from './assist.js';
 import { getSettings } from './settings.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
@@ -1231,7 +1232,7 @@ function keuzeStemStart(world, opties, tekst, fallback = -1, opts = null) {
   const alleen = opts && Array.isArray(opts.slots) ? new Set(opts.slots) : null; // G17: alleen de deelnemers van een bijbaan
   const gasten = verbondenGasten(n).filter((s) => !alleen || alleen.has(s));
   if (!gasten.length) return null; // alleen: de keuze is gewoon van de opener, stagechoice kiest direct
-  const sec = opts && Number.isFinite(opts.sec) ? Math.max(1, Math.min(30, opts.sec)) : undefined;
+  const sec = keuzeStemSec(opts && opts.sec, getSettings(), gasten.map((g) => (n.helptijd && n.helptijd[g]) || 1)); // P28: standaard 14 s, opgerekt door Meer tijd van de host en van elke gast
   const st = stemKeuzeBegin((n.keuzeTeller = (n.keuzeTeller | 0) + 1), opties, [0, ...gasten], { fallback, tekst, ...(sec ? { sec } : {}) });
   if (!st.opties.length) return null;
   n.keuzeStem = st;
@@ -1407,6 +1408,7 @@ export function tickCoopNet(world, dt) {
     }
     if (n.fixed && (s.status === 'ok' || s.status === 'lag')) {
       const sample = s.world();
+      if (n.joined) { const hf = assistFactors(getSettings()).time; if (hf !== n.helptijdGemeld) { n.helptijdGemeld = hf; try { n.session.sendEvent({ k: 'helptijd', f: hf }); } catch (e) { devWarn('coopnet', e); } } } // P28: de host rekent de keuzetijd op mijn Meer tijd
       if (sample && !n.joined) { n.joined = true; try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } zetEigenVoertuigenOpzij(world, n); if (n.fade) n.fade('in'); }
       applyHostState(world, s.slot, sample, world.coopRoster, dt);
       const ik = sample && sample.players.find((q) => q.slot === s.slot);
@@ -1725,6 +1727,11 @@ export function handleEvent(world, body, van = 0) {
       if (u.ok && wat === 'cheats') world.coopCheatsOk = true; // eenstemmig ja: cheats aan voor iedereen in deze sessie
       if (world.addMessage) world.addMessage(stemUitslagTekst(u.ok, u.reden, wat), 4);
       if (v) { world.coopVerzoek = null; const f = u.ok ? v.ok : v.nee; if (f) { try { f(); } catch (e) { console.error('stemverzoek', e); } } } // mijn voorstel: nu uitvoeren (of loslaten)
+      return true;
+    }
+    case 'helptijd': { // P28: een gast meldt zijn Meer tijd-factor (alleen de host luistert); de keuzetijd volgt de langzaamste speler
+      if (!n || n.role !== 'host' || van < 1) return false;
+      (n.helptijd || (n.helptijd = {}))[van] = schoneHelptijd(Number(body.f));
       return true;
     }
     case 'meedoenantwoord': { // de gast kiest (alleen de host luistert)

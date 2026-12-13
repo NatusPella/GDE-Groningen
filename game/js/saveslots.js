@@ -413,6 +413,9 @@ export function saveFailText(e) {
   return 'het schrijven naar de opslag lukte niet';
 }
 
+// P28: een mislukte save zegt de reden en wat de speler nu kan doen (DESIGN_SYSTEM.md, Tone: een weigering zegt waarom)
+export const opslaanMisluktTekst = (reden, extra = '') => `Opslaan mislukt: ${reden || 'het schrijven naar de opslag lukte niet'}.${extra ? ' ' + extra : ''} Maak ruimte vrij door een oud opgeslagen spel te verwijderen en probeer het opnieuw.`;
+
 // A new empty slot (named), made the active one. Returns its number or 0 when all are in use.
 // fresh: dit is een bewust gestart nieuw spel (#562); de boot opent dan een lege wereld.
 export function createSlot(ls, name, want = 0, fresh = false) {

@@ -12,7 +12,7 @@ export function frameErrorModel(err) {
   const raw = err && err.message ? String(err.message) : err == null || err === '' ? 'Onbekende fout' : String(err);
   return {
     titel: 'Er ging iets mis',
-    tekst: 'Het spel loopt door. Kopieer het foutrapport en stuur het ons.',
+    tekst: 'Het spel loopt door. Kopieer het foutrapport en meld het via ‘Fout of idee?’ in het pauzemenu.',
     details: raw.slice(0, 400),
   };
 }

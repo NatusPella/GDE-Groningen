@@ -5747,6 +5747,110 @@
           "wacht": 120
         }
       ]
+    },
+    {
+      "id": "p28-bootfout",
+      "titel": "Bootfout met leesbare regel en knop Opnieuw laden (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "const l=document.getElementById('loading'); if(l){l.style.display='flex'; l.style.opacity='1'; l.classList.remove('hidden','weg','done','ready');} window.__gdeBootFout('Het laden duurt te lang. Controleer je verbinding en probeer het opnieuw.'); await new Promise(r=>setTimeout(r,300));"
+        },
+        {
+          "wacht": 10
+        }
+      ]
+    },
+    {
+      "id": "p28-focusring",
+      "titel": "Focusring in inkt op papier, pauzemenu met controller (P28)",
+      "soort": "menu",
+      "tab": "overzicht",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "document.documentElement.classList.add('pad-active'); const b=document.querySelector('#pause-menu button'); if(b) b.focus(); await new Promise(r=>setTimeout(r,300));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-vraag-toetsenbord",
+      "titel": "Samen spelen: Meedoen-kaart met J en N als toetsen (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-vraag-controller",
+      "titel": "Samen spelen: Meedoen-kaart met controllerknoppen (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "document.documentElement.classList.add('pad-active'); const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-controller-weg",
+      "titel": "Controller weg: pauzemenu met de melding (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.dispatchEvent(new Event('gamepaddisconnected')); const w=window.__debug.world; w.addMessage('Je controller is losgekoppeld. Het spel is gepauzeerd.',8); await new Promise(r=>setTimeout(r,500));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-wachtkamer",
+      "titel": "Wachtkamer Samen spelen: Rechtstreeks verbinden zonder routerjargon (P28)",
+      "soort": "menu",
+      "tab": "spel",
+      "plek": "thuis",
+      "acties": [
+        {
+          "eval": "const b=[...document.querySelectorAll('button')].find(x=>/Samen spelen/.test(x.textContent)); if(b) b.click(); await new Promise(r=>setTimeout(r,500));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p28-foutmelding",
+      "titel": "Foutkaart met oorzaak en vervolgstap (P28)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const m=await import('./js/fouttoast.js'); m.showFrameError(new Error('Voorbeeldfout voor de beeldservice')); await new Promise(r=>setTimeout(r,500));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
     }
   ]
 }

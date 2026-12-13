@@ -32,6 +32,7 @@ import { maakPadel, maakPadelSpiegel, voerInPadel, tikPadelSpiegel, livePadel, s
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './players.js';
 import { registerLocalMap } from './localmap.js';
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { maakPadelKaart } from './localmapvelden.js';
 
 // Padel courts where OSM has them (game/mapextras.json "padel", built by
@@ -1056,7 +1057,7 @@ export function padelCamera(w) {
   if (g.online) { onlineCamera(w); return; }
   const f = g.f;
   const cu = g.me.u * 0.6, cam = toMap(f, cu, -L2 - 5.2), at = toMap(f, g.me.u * 0.15, 2);
-  w.cameraOverride = { position: { x: cam.x, y: cam.y, z: 5.3 }, lookAt: { x: at.x, y: at.y, z: 0.7 }, fov: 55, cut: true };
+  claimCamera(w, 'padel', { position: { x: cam.x, y: cam.y, z: 5.3 }, lookAt: { x: at.x, y: at.y, z: 0.7 }, fov: 55, cut: true });
 }
 
 // An opponent's line: a speech bubble, voiced up front like the other
@@ -1097,7 +1098,7 @@ function endMatch(w, { quit = false } = {}) {
   w.padelGame = null;
   if (g.site.court.mesh) g.site.court.mesh.near.visible = true;
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w, 'padel');
   document.body.classList.remove('padel-on');
   for (const a of [g.me, g.mate, ...g.opp]) { getScene().remove(a.mesh); disposeObject(a.mesh); } // #1065: skelet (bottextuur), racketgeometrie en persoonsteller terug
   for (const m of [g.ballMesh, g.shadow, g.ring, g.land]) { getScene().remove(m); m.geometry.dispose(); }
@@ -1284,7 +1285,7 @@ function placeOnline(w, dt) {
 function onlineCamera(w) {
   const g = game, f = g.f, me = eigenStoel(g), k = me.team === 0 ? -1 : 1;
   const cam = toMap(f, me.u * 0.6, k * (L2 + 5.2)), at = toMap(f, me.u * 0.15, -k * 2);
-  w.cameraOverride = { position: { x: cam.x, y: cam.y, z: 5.3 }, lookAt: { x: at.x, y: at.y, z: 0.7 }, fov: 55, cut: true };
+  claimCamera(w, 'padel', { position: { x: cam.x, y: cam.y, z: 5.3 }, lookAt: { x: at.x, y: at.y, z: 0.7 }, fov: 55, cut: true });
 }
 
 function updateHudOnline(w) {
@@ -1316,7 +1317,7 @@ function endOnline(w, { quit = false, extern = false } = {}) {
   if (g.online === 'host' && !extern) res = wedHostLiveEind(w, g.sim, { gestopt: quit });
   if (g.site.court.mesh) g.site.court.mesh.near.visible = true;
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w, 'padel');
   document.body.classList.remove('padel-on');
   for (const a of g.actors) { getScene().remove(a.mesh); disposeObject(a.mesh); } // #1065
   for (const m of [g.ballMesh, g.shadow, g.ring, g.land]) { getScene().remove(m); m.geometry.dispose(); }

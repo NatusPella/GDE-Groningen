@@ -92,7 +92,7 @@ check(res.result === 'KLAAR', `gast: ${res.result} ${res.reason || ''}`);
 for (const [f, v] of Object.entries(res.fasen || {})) check(v === 'ok', `fase ${f} ${v}`);
 const uit = of('wed-uitnodiging'), st = of('wed-start'), ei = of('wed-einde'), ul = of('wed-uitslag')[0], rm = of('wed-rematch-gevraagd')[0], stp = of('wed-stop')[0], gs = of('wed-gestopt')[0], gr = of('wed-grid');
 check(uit.length === 2, `de gast kreeg ${uit.length} uitnodigingen (2 verwacht)`);
-check(uit[0] && /Meedoen\?/.test(uit[0].tekst) && /J = ja, N = nee/.test(uit[0].tekst) && /Tammo/.test(uit[0].tekst), 'uitnodiging: tekst klopt niet: ' + (uit[0] && uit[0].tekst));
+check(uit[0] && /Meedoen\?/.test(uit[0].tekst) && /{J} = ja, {N} = nee/.test(uit[0].tekst) && /Tammo/.test(uit[0].tekst), 'uitnodiging: tekst klopt niet: ' + (uit[0] && uit[0].tekst));
 check(st.length === 2 && st[0].karts.length === 4 && st[0].eigen === 'Tessa' && st[0].karts.includes('Tammo') && st[0].wedstrijdVlag, 'start: ' + JSON.stringify(st[0]));
 check(gr.length >= 1 && /Startlichten|Rijders/.test(gr[0].bord || ''), 'grid: het bord toont het aftellen niet: ' + JSON.stringify(gr[0]));
 const e1 = ei[0];

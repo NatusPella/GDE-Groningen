@@ -141,7 +141,7 @@ t('een late gast krijgt de uitnodiging "Meedoen met X?" en weet wat er speelt', 
   assert.ok(g1.messages.some((m) => /Meedoen met Bezorgen\?/.test(m)));
   const g2 = voegToe(); step(2);
   assert.ok(g2.messages.some((m) => /Bezorgen/.test(m) && !/Meedoen met/.test(m)), 'melding wat er speelt: ' + JSON.stringify(g2.messages));
-  assert.ok(g2.messages.some((m) => /Meedoen met Bezorgen\? J = ja, N = nee/.test(m)), 'uitnodiging voor de late gast: ' + JSON.stringify(g2.messages));
+  assert.ok(g2.messages.some((m) => /Meedoen met Bezorgen\? {J} = ja, {N} = nee/.test(m)), 'uitnodiging voor de late gast: ' + JSON.stringify(g2.messages));
   assert.ok(g2.coopUitnodiging, 'J en N werken');
   assert.equal(hw.coopNet.meedoen.keuze[2], 'wacht');
   let eens = true; g2.input.wasPressed = (k) => { if (k === 'n' && eens) { eens = false; return true; } return false; }; step(1);

@@ -12,10 +12,13 @@ import { respawnPlayer } from './world.js';
 import { stopBalloonRide } from './balloonride.js';
 import { respawnFade } from './respawn.js';
 import { playerBusy } from './busy.js';
-import { REST_S, hangendeTeken, restMelding, telRest } from './scenerest.js';
+import { isActivityActive } from './activities.js';
+import { REST_S, hangendeTeken, restMelding, telRest, CAMERA_REST_S, hangendeCamera } from './scenerest.js';
 import { cinematicLimit } from './cinelimit.js';
 import { nieuwVast, stapVast, vastHint, VAST_TOETSEN } from './vastlopen.js';
 import { getDevice } from './inputdevice.js';
+import { pandScan, zetBuiten } from './pandwacht.js';
+import { logError } from './errorlog.js';
 import { abortHeliRun } from './helirun.js';
 import { quitPadel } from './padel.js';
 import { stopVillageMini } from './dorpsuitjes.js';
@@ -30,6 +33,7 @@ const FALL_LIMIT = -16; // the deepest road (the aqueduct) is at -11 m
 let world = null;
 let cineSeen = null;
 let cineT = 0;
+let camT = 0; // P28 (B3): seconden dat een cameraOverride zonder eigenaar staat
 let sceneT = 0;    // hoeveel de scène zelf heeft afgespeeld (cinematics.js t), los van de wandklok
 let sceneAt = 0;
 let respawnSeen = null;
@@ -37,6 +41,7 @@ let respawnT = 0;
 let deadT = 0;
 let lastSafe = null;
 let safeScanT = 0;
+const pandStaat = { n: 0 }; // P28: opeenvolgende scans in een voetafdruk (pandwacht.js)
 // per teken van een achtergebleven scène: hoe vaak het al opviel (#435)
 const restTeller = new Map();
 const vast = nieuwVast(); // een voertuig dat klem zit met gas ingedrukt (#985)
@@ -68,7 +73,9 @@ function safeSpot(map, x, y) {
   if (!spot && inMap) spot = map.findOpenSpawn(x, y, 800);
   if (!spot && lastSafe) spot = { ...lastSafe };
   if (!spot) {
-    const lm = (map.meta.landmarks || [])[0] || world.spawnPoint;
+    // P28 (B23): de uiterste plek is thuis (spawnPoint), niet het ruwe punt of een willekeurig herkenningspunt; met een regel in het foutrapport
+    const lm = world.spawnPoint || (map.meta.landmarks || [])[0];
+    console.warn(`[safety] safeSpot: geen open plek bij ${Math.round(x)},${Math.round(y)}; terugval op thuis`);
     spot = map.findOpenSpawn(lm.x, lm.y, 400) || { x: lm.x, y: lm.y };
   }
   if (spot.road && spot.road.pts && spot.road.pts.length > 1) {
@@ -168,7 +175,8 @@ export function releaseAll(w = world) {
 
 // "Vastgelopen? Breng me bij het doel": eerst alles vrij, dan de speler bij het doel van de stap (story.js storyRescue).
 function bringToGoal(w = world) {
-  if (!w || w.pendingRespawn) return false;
+  if (!w) return false;
+  if (w.pendingRespawn) forceRespawn(w); // P28 (B18): een hangende respawn is geen reden om de knop te weigeren
   releaseAll(w);
   clearTransient(w);
   const ok = !!(w.storyActions && w.storyActions.rescue && w.storyActions.rescue());
@@ -177,7 +185,8 @@ function bringToGoal(w = world) {
 }
 
 function unstuck(w = world) {
-  if (!w || w.pendingRespawn) return false;
+  if (!w) return false;
+  if (w.pendingRespawn) forceRespawn(w); // P28 (B18): het menu telt de respawnwachter niet mee, dus de knop forceert de respawn zelf
   releaseAll(w);
   if (w.pigeonMode && w.pigeonActions) w.pigeonActions.stop();
   // een ballonrit op water met een lege tank kent geen uitweg (E werkt daar niet, de brander is stil): de noodknop stapt met geweld uit (gate 0.67)
@@ -224,6 +233,9 @@ function watchCinematic(dt, w) {
       hideNav: !!w.cinematicHideNav,
       hud: document.body.classList.contains('cine-hide-hud'),
     });
+    // P28 (B3): een cameraOverride waarvan niemand meer de eigenaar is (een minigame die met een fout stopte) wordt na CAMERA_REST_S losgelaten
+    camT = hangendeCamera({ override: w.cameraOverride, cinematic: false, bezig: owned || playerBusy(w).busy || !!w.pigeonMode || !!w.padelGame || isActivityActive() || !!w.trainDriving, gepauzeerd: !!w.paused || isPauseMenuOpen() || isMapOpen(), trein: !!w.trainCam }) ? camT + dt : 0;
+    if (camT > CAMERA_REST_S) { console.warn('[safety] cameraOverride zonder eigenaar losgelaten'); logError('warn', '[safety] cameraOverride zonder eigenaar losgelaten'); w.cameraOverride = null; camT = 0; }
     cineT = !owned && teken.length ? cineT + dt : 0;
     if (cineT > REST_S) {
       // één regel per teken per sessie: elf keer dezelfde waarschuwing zegt niets (#435)
@@ -266,14 +278,22 @@ function watchRespawn(dt, w) {
   respawnT += dt;
   if (respawnT > RESPAWN_MAX_S) {
     console.warn('[safety] respawn scene ran too long, forcing respawn');
-    respawnSeen = null; respawnT = 0;
-    if (isCinematicActive()) skipCinematic();
-    const opts = { ...pr, announced: true };
-    w.pendingRespawn = null;
-    respawnPlayer(w, opts);
-    respawnFade(0);
-    w.cameraOverride = null; w.timeScale = 1;
+    forceRespawn(w);
   }
+}
+
+// De respawn nu afdwingen (de wachter na RESPAWN_MAX_S, en de noodknoppen in het menu: P28 B18).
+function forceRespawn(w) {
+  const pr = w.pendingRespawn;
+  respawnSeen = null; respawnT = 0;
+  if (!pr) return false;
+  if (isCinematicActive()) skipCinematic();
+  const opts = { ...pr, announced: true };
+  w.pendingRespawn = null;
+  respawnPlayer(w, opts);
+  respawnFade(0);
+  w.cameraOverride = null; w.timeScale = 1;
+  return true;
 }
 
 function watchPlayer(dt, w) {
@@ -301,6 +321,12 @@ function watchPlayer(dt, w) {
   if (safeScanT <= 0) {
     safeScanT = 2;
     const street = !(w.map.offStreetLevel && w.map.offStreetLevel(p.x, p.y));
+    // P28 (B2): te voet in een voetafdruk zonder interieur (na een plaatsing vóór de tegels, of een duw): naar buiten zetten en loggen
+    const bezig = isCinematicActive() || isShopOpen() || isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || playerBusy(w, ['padel', 'activityGame', 'heliRun', 'challenge']).busy;
+    if (pandScan(pandStaat, w.map, p, { voet: !v && !p.water && !p.swimming && !p.climb, binnen: !!w.insideBuilding, gz: p.gz, bezig }) === 'weg') {
+      const r = zetBuiten(w.map, p); pandStaat.n = 0;
+      logError('warn', `[safety] speler stond in een voetafdruk zonder interieur op ${r.van.x.toFixed(1)}, ${r.van.y.toFixed(1)}; naar buiten gezet (${r.naar.x.toFixed(1)}, ${r.naar.y.toFixed(1)})`);
+    }
     if (!v && !p.water && Math.abs(p.gz || 0) < 0.3 && street && !isInWater(w.map, p.x, p.y)) lastSafe = { x: p.x, y: p.y };
   }
 }

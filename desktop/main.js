@@ -17,6 +17,7 @@ const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./te
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
 const { devtoolsShortcut, insideDir } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
+const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST } = require('./servefout.cjs');
 const { windowsDistro } = require('./windistro.cjs');
 
 // window mode survives restarts; fullscreen unless the player chose windowed
@@ -53,6 +54,15 @@ const APP_NAME = 'GDE Groningen';
 app.setName(APP_NAME);
 // the debug harness (devtools.js: test switches, benchmark, perf script, story
 // test, trailer) only runs unpackaged or with GDE_DEV=1
+// P28 (B22): een fout in het hoofdproces (ook in de verpakte app) komt in het logboek en geeft één Nederlandse melding, niet de Engelse standaarddialoog
+let hoofdFoutGemeld = false;
+process.on('uncaughtException', (err) => {
+  try { fsSync.appendFileSync(path.join(app.getPath('userData'), 'gpu-events.log'), `${new Date().toISOString()} hoofdproces: ${err && err.stack ? err.stack : err}
+`); } catch (e) { /* ignore */ }
+  if (hoofdFoutGemeld) return;
+  hoofdFoutGemeld = true;
+  try { dialog.showErrorBox('GDE Groningen', 'Er ging iets mis in het spel. Start het opnieuw; blijft dit gebeuren, meld het dan via ‘Fout of idee?’ in het pauzemenu.'); } catch (e) { /* ignore */ }
+});
 const devtools = !app.isPackaged || process.env.GDE_DEV === '1' ? require('./devtools.js') : null;
 // test runs get a throwaway profile, so they never touch the player's saves,
 // settings or achievements
@@ -136,7 +146,10 @@ async function serve(request) {
     const payload = body || await fs.readFile(file);
     return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
   } catch (e) {
-    return new Response('Not found', { status: 404 });
+    const status = serveStatusVoor(e);
+    if (status !== 404) { try { fsSync.appendFileSync(path.join(app.getPath('userData'), 'gpu-events.log'), `${new Date().toISOString()} ${serveLogRegel(file, e)}
+`); } catch (e2) { /* ignore */ } } // P28 (B21)
+    return new Response(status === 404 ? 'Not found' : 'Tijdelijk niet beschikbaar', { status, ...(status === 503 ? { headers: { 'retry-after': '1' } } : {}) });
   }
 }
 
@@ -243,6 +256,12 @@ function createWindow() {
   app.on('child-process-gone', onChildGone);
   win.on('closed', () => app.removeListener('child-process-gone', onChildGone));
   // een vastgelopen venster: alleen loggen, de speler beslist zelf (niets afsluiten of herladen)
+  // P28 (B22): een hoofdframe dat niet laadt (index.html weg) geeft een Nederlandse melding en een logregel in plaats van een leeg venster
+  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
+    if (!isMain || code === -3) return; // -3: een afgebroken navigatie, geen fout
+    gone(`laden mislukt (${code} ${desc})`);
+    try { dialog.showErrorBox('GDE Groningen', LAADFOUT_TEKST); } catch (e2) { /* ignore */ }
+  });
   win.on('unresponsive', () => gone('venster reageert niet meer'));
   win.on('responsive', () => gone('venster reageert weer'));
   let reloads = [];

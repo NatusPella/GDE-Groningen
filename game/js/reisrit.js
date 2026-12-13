@@ -10,6 +10,8 @@ import { padButtonIndex, playerPad } from './glyphs.js';
 import { treinReis } from './trainride.js';
 import { start3dRit } from './reisrit3d.js';
 import { perronZAt } from './perrons.js';
+import { tilesIn, withTiles } from './tileplace.js'; // P28: de landingsplek wacht op de tegels bij het doel
+import { devWarn } from './devwarn.js';
 import { voetbalveldenLijst } from './soccerfield3d.js';
 import { noteOvGebruikt } from './ovhintlive.js';
 import { setLoadHold } from './loadlogic.js';
@@ -274,16 +276,22 @@ function landNaRit(world, rit, a, perron = null) {
   const boot = rit.plan.mode === 'boot';
   // #1506: een voetbalveld of de Euroborg is een bestemming, maar je stapt uit bij de ingang, niet op het gras
   if (!perron && !boot) { const b = buitenHetVeld(a, { velden: voetbalveldenLijst() }); if (b !== a) a = { ...a, x: b.x, y: b.y }; }
-  const kandidaten = [];
-  if (world.map.openSpotNear) {
-    try { const o = world.map.openSpotNear(a.x, a.y); if (o) kandidaten.push(o); } catch (e) { /* kaart zonder open plekken */ }
-  }
-  if (world.map.findOpenSpawn) {
-    try { const s = world.map.findOpenSpawn(a.x, a.y, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M); if (s) kandidaten.push(s); } catch (e) { /* idem */ }
-  }
-  // 29-11: ligt de dichtstbijzijnde straat ver van het doel, dan zet de taxi je daar af (de plek die het reisvenster vooraf noemde, mapgoal.js), niet midden in het veld
-  const straat = !perron && !boot ? afzetStraat(afzetpunt(world.map, a)) : null;
-  const spot = perron ? { x: perron.x, y: perron.y } : straat || landingsplek(a, kandidaten, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M) || { x: a.x, y: a.y };
+  // P28 (B1): de landingsplek hangt van de gebouw- en wegrasters af; staan de tegels bij het doel er nog niet, dan is een veld "vrij".
+  // bepaalSpot() rekent hem uit; na het neerzetten rekent withTiles hem nog eens uit als de tegels er toen niet waren.
+  const bepaalSpot = () => {
+    const kandidaten = [];
+    if (world.map.openSpotNear) {
+      try { const o = world.map.openSpotNear(a.x, a.y); if (o) kandidaten.push(o); } catch (e) { /* kaart zonder open plekken */ }
+    }
+    if (world.map.findOpenSpawn) {
+      try { const s = world.map.findOpenSpawn(a.x, a.y, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M); if (s) kandidaten.push(s); } catch (e) { /* idem */ }
+    }
+    // 29-11: ligt de dichtstbijzijnde straat ver van het doel, dan zet de taxi je daar af (de plek die het reisvenster vooraf noemde, mapgoal.js), niet midden in het veld
+    const straat = !perron && !boot ? afzetStraat(afzetpunt(world.map, a)) : null;
+    return perron ? { x: perron.x, y: perron.y } : straat || landingsplek(a, kandidaten, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M) || { x: a.x, y: a.y };
+  };
+  const tegelsErWaren = tilesIn(world.map, [[a.x, a.y]], 300);
+  const spot = bepaalSpot();
   // een gast: wie het spel opende zet zijn lichaam neer en dan pas betaalt hij (G4); de snapshot brengt hem daarna op de plek
   if (gast) { reisVerzoek(world, spot, a.prijs); return; }
   const p = hoofdspeler(world);
@@ -299,6 +307,16 @@ function landNaRit(world, rit, a, perron = null) {
   const c = world.companion;
   if (c && c.state !== 'dead' && !meerSpelers(world)) { c.x = spot.x + 1.5; c.y = spot.y; c.vx = 0; c.vy = 0; }
   world.addMessage(a.bericht, 4, { kind: 'reis' });
+  if (!perron && !tegelsErWaren) {
+    const bij = (q) => Math.hypot(q.x - spot.x, q.y - spot.y) <= 8; // alleen als de speler er nog staat
+    withTiles(world.map, [[a.x, a.y]], () => {
+      const nieuw = bepaalSpot();
+      if (Math.hypot(nieuw.x - spot.x, nieuw.y - spot.y) <= 0.3 || !bij(p)) return;
+      if (p.inVehicle) { p.inVehicle.x = nieuw.x; p.inVehicle.y = nieuw.y; p.inVehicle.speed = 0; }
+      p.x = nieuw.x; p.y = nieuw.y;
+      if (c && c.state !== 'dead' && !meerSpelers(world)) { c.x = nieuw.x + 1.5; c.y = nieuw.y; }
+    }, { radius: 300, token: 'landing', urgent: true }).catch((e) => devWarn('reisrit', e));
+  }
 }
 
 // Kwaliteitsronde 0.70: a train trip via the map counts like a ticket at the machine (stationtravel.js): the Forens prestaties
