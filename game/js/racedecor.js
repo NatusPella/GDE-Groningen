@@ -11,6 +11,7 @@ import { signBothSides, fitText } from './canvastex.js';
 import { buildCrowd, updateCrowd, disposeCrowd } from './crowd.js';
 import { seedFromKey } from './crowdplan.js';
 import { raceDressingPlan, routeInfo, pathClearCircles, startSignalState } from './cinetemplates.js';
+import { dsWereld } from './worldpalette.js';
 
 const SHIRTS = [0xc8552e, 0x2f6fb0, 0xe0b93a, 0x3f8a52, 0x8a4a8a, 0xd8d2c2, 0x555f6e];
 const SKINS = [0xf1c9a5, 0xd9a06e, 0xa9744a, 0x7a4e2e];
@@ -47,9 +48,9 @@ function banner(text, w = 6.4) {
 
 function cone() {
   const g = new THREE.Group();
-  const m = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 6), new THREE.MeshLambertMaterial({ color: 0xe4571e }));
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 6), new THREE.MeshLambertMaterial({ color: dsWereld(0xe4571e) }));
   m.position.y = 0.31;
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.42), new THREE.MeshLambertMaterial({ color: 0x222222 }));
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.42), new THREE.MeshLambertMaterial({ color: dsWereld(0x222222) }));
   base.position.y = 0.025;
   g.add(m, base);
   return g;
@@ -58,7 +59,7 @@ function cone() {
 function barrier() {
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 0.08), new THREE.MeshLambertMaterial({ color: 0x9aa0a8 }));
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 0.08), new THREE.MeshLambertMaterial({ color: dsWereld(0x9aa0a8) }));
     post.position.set((i - 1) * 1.4, 0.52, 0);
     g.add(post);
   }
@@ -91,7 +92,7 @@ export function buildRaceDecor(world, at, { title = 'FINISH', count = 6, scene: 
   // de finishboog: twee palen met een doek ertussen
   const [p1, p2] = plan.poles;
   for (const p of [p1, p2]) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.4, 8), new THREE.MeshLambertMaterial({ color: 0xd8d2c2 }));
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.4, 8), new THREE.MeshLambertMaterial({ color: dsWereld(0xd8d2c2) }));
     pole.position.y = 2.2;
     place(pole, p.along, p.side);
   }
@@ -154,16 +155,16 @@ export function buildStartLights(world, at, { scene = null } = {}) {
   const group = new THREE.Group();
   group.name = 'start-lights';
   const gz = (x, y) => (world && world.map && world.map.groundHeightAt ? world.map.groundHeightAt(x, y, 0) || 0 : 0);
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 2.2), new THREE.MeshLambertMaterial({ color: 0x222222 }));
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 2.2), new THREE.MeshLambertMaterial({ color: dsWereld(0x222222) }));
   const px = at.x + ux * 3 + nx * 7.4, py = at.y + uy * 3 + ny * 7.4;
   bar.position.set(px, gz(px, py) + 3.6, py);
   bar.rotation.y = -a;
   group.add(bar);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.6, 8), new THREE.MeshLambertMaterial({ color: 0x9aa0a8 }));
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.6, 8), new THREE.MeshLambertMaterial({ color: dsWereld(0x9aa0a8) }));
   post.position.set(px, gz(px, py) + 1.8, py);
   group.add(post);
   const lamps = [-0.7, 0, 0.7].map((o) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: 0x331111 }));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: dsWereld(0x331111) }));
     m.position.set(px + nx * o - ux * 0.2, bar.position.y, py + ny * o - uy * 0.2);
     group.add(m);
     return m;
