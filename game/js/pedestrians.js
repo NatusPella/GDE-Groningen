@@ -59,7 +59,7 @@ export function bikeTheftWaived(v, { race = null, keiDone = false, hadDriver = f
   return !!v && !!v.isBike && !hadDriver && (!!race || !keiDone);
 }
 import { isMissieVoertuig } from './missievoertuig.js';
-import { takeRiderOff } from './bikerider.js'; // een fietser van de fiets slaan (#944)
+import { takeRiderOff, riderInjury } from './bikerider.js'; // een fietser van de fiets slaan (#944)
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
 import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES, greetOrStare, STARE_S } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
 import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
@@ -675,7 +675,9 @@ export function knockOffRiders(world) {
     const melee = takeRiderOff(b);
     if (melee) {
       if (!(b.isBike || b.isScooter) || b.wrecked || b.sinking || b.riderOff || b._riderAway || b._mount === 'horse') continue;
-      throwRider(world, b, { driver: melee.byPlayer ? 'player' : null }, melee.vx, melee.vy, melee.closing,
+      // de klap in de rijrichting van de fiets: de berijder behoudt het grootste deel van zijn snelheid (#944)
+      const bsp = Number.isFinite(b.speed) ? b.speed : 0;
+      throwRider(world, b, { driver: melee.byPlayer ? 'player' : null }, melee.vx + Math.cos(b.angle) * bsp * 0.8, melee.vy + Math.sin(b.angle) * bsp * 0.8, melee.closing,
         { nx: melee.nx, ny: melee.ny }, { melee: true, byPlayer: !!melee.byPlayer, dader: melee.dader });
       continue;
     }
@@ -727,6 +729,7 @@ function throwRider(world, b, u, vx, vy, closing, push, opts = null) {
     if (world.health <= 0) requestRespawn(world);
     return;
   }
+  const bikeSpeed = Math.abs(b.speed || 0);   // vóór het op nul zetten: de snelheid van de fiets telt mee voor het letsel (#944)
   b.speed = 0;
   const seed = (b.id || 0) * 3.7 + 1;
   const ped = new Pedestrian(bx, by, b.angle);
@@ -739,12 +742,19 @@ function throwRider(world, b, u, vx, vy, closing, push, opts = null) {
     ped.isCop = true;
     b._thrownCop = ped;
   }
-  ped.health -= 6 + closing * 2.5;
+  // letsel naar snelheid (#944, ADR 0065): schram, letsel, zwaar of dood; vx, vy dragen de snelheid van de fiets al mee
+  const inj = riderInjury({ bikeSpeed, closing, melee, isMinor: isMinorPed(ped) });
+  ped.health -= inj.damage;
   if (stuntSafeAt(world, ped)) { ped.health = Math.max(1, ped.health); stuntKnock(ped, world, vx, vy); }
   const dead = ped.health <= 0;
   world.pedestrians.push(ped);
-  knockDown(ped, world, { kind: 'hit', startPose: 'ride', dead, vx, vy, vz });
-  if (dead) { killPed(ped, world); bleedPed(ped, world, melee ? {} : { vehicle: u }); }
+  knockDown(ped, world, { kind: 'hit', startPose: 'ride', dead, vx, vy, vz, lieFor: dead ? undefined : inj.lieFor });
+  if (!dead) {
+    ped.koUntil = world.time + inj.lieFor; ped.groggyUntil = world.time + inj.lieFor + inj.hinkt;   // ligt, en komt dan wankelend overeind (knockfx3d.js sterretjes)
+    // gewond maar in leven: bloed op de grond (en een spat bij een zware val)
+    if (inj.bloed > 0) bleedPed(ped, world, { size: 0.35 * inj.bloed, spray: inj.spray > 0 ? { dx: vx, dy: vy, k: inj.spray } : null });
+  }
+  if (dead) { killPed(ped, world); bleedPed(ped, world, melee ? { size: inj.bloed } : { vehicle: u, size: inj.bloed }); }
   if (byPlayer) {
     world.lastPedHitAt = world.time;
     const serious = reportCrime(world, dead ? 'pedKill' : 'pedHit', melee ? {} : { vehicle: u });

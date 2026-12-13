@@ -25,16 +25,18 @@ t('de AI-ronde is deterministisch, zonder Math.random, en iedere speler zit in e
   const a = T.aiRound(T.emptyMarket(), kroon, base, 7), b = T.aiRound(T.emptyMarket(), kroon, base, 7), c = T.aiRound(T.emptyMarket(), kroon, base, 8);
   assert.deepEqual(a, b);
   assert.notDeepEqual(a.market.imports, c.market.imports);
-  assert.ok(a.log.length > 0 && a.log.length <= kroon.length);
+  assert.ok(a.log.length > 0 && a.log.length <= 2 * kroon.length);   // hooguit een aankoop op de markt en een bod per club
   const seen = new Map();
   for (const club of kroon) for (const p of T.rosterOf(a.market, club.id, base(club.id))) { assert.ok(!seen.has(p.id), `${p.id} dubbel`); seen.set(p.id, club.id); }
-  for (const l of a.log) assert.equal(seen.get(l.bought), l.club);
-  assert.equal(new Set(a.log.map((l) => l.bought)).size, a.log.length, 'een speler wordt maar een keer gekocht');
+  const laatste = new Map(); for (const l of a.log) laatste.set(l.bought, l.club);   // een speler die op de markt gekocht is kan in dezelfde pauze nog een bod krijgen: de laatste koper is de eigenaar
+  for (const [id, club] of laatste) assert.equal(seen.get(id), club);
+  const markt = a.log.filter((l) => !l.bid);
+  assert.equal(new Set(markt.map((l) => l.bought)).size, markt.length, 'een speler wordt maar een keer van de markt gekocht');
 });
 t('behoud van geld: de kassen veranderen alleen door aankopen op de markt (de som past)', () => {
   const m0 = T.emptyMarket(), before = T.totalCash(m0, kroon);
   const { market, log } = T.aiRound(m0, kroon, base, 3);
-  const spent = log.reduce((s, l) => s + l.price, 0);
+  const spent = log.reduce((s, l) => s + (l.bid ? l.price - Math.round(l.price * (1 - T.TAX)) : l.price), 0);   // een bod tussen clubs verplaatst geld: alleen de belasting verdwijnt
   assert.equal(T.totalCash(market, kroon), before - spent);
   assert.equal(market.sinks, spent);
   const settled = T.settleSeason(market, kroon, (id) => T.rosterOf(market, id, base(id)));
@@ -147,5 +149,84 @@ t('twintig seizoenen: de markt blijft binnen de grenzen, geen negatieve kas, gel
   assert.equal(new Set(alle).size, 24);
   assert.ok(C.serialize(c).length < 80000, `opslag ${C.serialize(c).length}`);
   for (const lijst of Object.values(c.market.imports)) assert.ok(lijst.every((p) => p.contract == null || (p.contract >= 1 && p.contract <= T.CONTRACT_MAX)));
+});
+t('biedingen tussen clubs (#1111): ze komen voor, kosten alleen belasting, een speler zit in een selectie en de ronde blijft deterministisch', () => {
+  let m = T.emptyMarket(), bids = 0;
+  const before = T.totalCash(m, kroon);
+  for (let i = 0; i < 6; i++) {
+    const r = T.aiRound(m, kroon, base, 40 + i);
+    const next = r.market;
+    bids += r.log.filter((l) => l.bid).length;
+    for (const l of r.log.filter((x) => x.bid)) { assert.notEqual(l.club, l.from); assert.ok(l.price > 0); }
+    const seen = new Set();
+    for (const club of kroon) for (const p of T.rosterOf(next, club.id, base(club.id))) { assert.ok(!seen.has(p.id), p.id + ' dubbel'); seen.add(p.id); }
+    assert.equal(T.aiRound(m, kroon, base, 40 + i).log.length, r.log.length);
+    m = next;
+  }
+  assert.ok(bids > 0, 'er is in zes pauzes minstens een bod tussen clubs');
+  assert.ok(T.totalCash(m, kroon) <= before && Object.values(m.cash).every((v) => v >= 0));
+  assert.equal(T.totalCash(m, kroon), before - m.sinks);
+  for (const club of kroon) {
+    const sq = T.rosterOf(m, club.id, base(club.id));
+    assert.ok(sq.length >= 15 && sq.length <= 22, club.id + ' ' + sq.length);
+  }
+});
+t('de jeugdacademie (#1111): kost de clubkas, levert per seizoen jeugd met een contract, begrensd door de plek in de selectie', () => {
+  const club = { id: 'stadjers', budget: 400000, naam: 'x' };
+  let m = T.emptyMarket();
+  assert.equal(T.academyLevel(m, club.id), 0);
+  assert.deepEqual(T.academyIntake(m, club, [], 1, 1).added, [], 'zonder academie geen jeugd');
+  const kas = T.cashOf(m, club);
+  const up = T.upgradeAcademy(m, club);
+  assert.ok(up.ok && up.level === 1 && T.cashOf(up.market, club) === kas - T.academyCost(0) && up.market.sinks === T.academyCost(0));
+  assert.equal(T.academyLevel(m, club.id), 0, 'het origineel verandert niet');
+  m = up.market;
+  const drie = T.upgradeAcademy(T.upgradeAcademy(m, club).market, club);
+  assert.ok(drie.ok && drie.level === 3);
+  assert.equal(T.upgradeAcademy(drie.market, club).ok, false, 'niveau 3 is het hoogste');
+  const arm = T.upgradeAcademy({ ...T.emptyMarket(), cash: { stadjers: 10 } }, club);
+  assert.equal(arm.ok, false); assert.match(arm.reason, /clubkas/);
+  const lichting = T.academyIntake(drie.market, club, base('stadjers'), 5, 2);
+  assert.ok(lichting.added.length >= 1 && lichting.added.length <= 3);
+  for (const p of lichting.added) { assert.equal(p.club, 'stadjers'); assert.equal(p.contract, T.CONTRACT_MAX); assert.ok(p.id.startsWith('ja2:')); assert.ok(playerRating(p) >= 20); }
+  assert.deepEqual(T.academyIntake(drie.market, club, base('stadjers'), 5, 2).added.map((p) => p.id), lichting.added.map((p) => p.id), 'deterministisch');
+  const vol = T.academyIntake(drie.market, club, new Array(22).fill(0).map((_, i) => ({ id: 'x' + i, role: 'verdediger' })), 5, 2);
+  assert.equal(vol.added.length, 0, 'een volle selectie krijgt geen jeugd');
+  const settled = T.settleSeason(drie.market, [club], () => base('stadjers'));
+  assert.equal(settled.report.stadjers.academy, T.academyRunning(3));
+});
+t('het budget (#1111): verwachte omzet, salarissen en academie; seizoenen tot de kas leeg is', () => {
+  const club = { id: 'stadjers', budget: 400000, naam: 'x' };
+  const roster = base('stadjers');
+  const b = T.budgetOverview(T.emptyMarket(), club, roster);
+  assert.equal(b.cash, 400000);
+  assert.equal(b.revenue, Math.round(400000 * T.REVENUE_RATE));
+  assert.equal(b.net, b.revenue - b.salaries - b.academy);
+  assert.equal(b.academyLevel, 0); assert.equal(b.nextAcademy, T.academyCost(0));
+  const arm = T.budgetOverview({ ...T.emptyMarket(), cash: { stadjers: 100 } }, { ...club, budget: 100 }, roster);
+  assert.ok(arm.net < 0 && arm.seasonsLeft === 0);
+  const top = T.budgetOverview({ ...T.emptyMarket(), academy: { stadjers: 3 } }, club, roster);
+  assert.equal(top.nextAcademy, null); assert.equal(top.academy, T.academyRunning(3));
+});
+t('de manager en de academie (#1111): alleen als manager in de pauze, uit de clubkas, de opslag houdt het niveau, de lichting komt na het seizoen', () => {
+  let c = C.createCareer({ char: 'anita', index });
+  c = { ...c, roles: { trainer: true, manager: true }, market: { ...c.market, cash: { [c.club]: 1e5 } } };
+  assert.equal(C.managerAcademy(c, getClub).ok, false, 'niet buiten de pauze');
+  const pauze = { ...c, evDone: c.cal.length };
+  assert.equal(C.managerAcademy({ ...pauze, roles: { trainer: true, manager: false } }, getClub).ok, false, 'geen manager');
+  const r = C.managerAcademy(pauze, getClub);
+  assert.ok(r.ok && r.level === 1 && C.clubCash(r.career, getClub) === 1e5 - T.academyCost(0));
+  const terug = C.normalize(C.serialize(r.career));
+  assert.equal(T.academyLevel(terug.market, r.career.club), 1, 'het niveau overleeft opslaan en laden');
+  assert.ok(C.managerBudget(r.career, getClub).academyLevel === 1);
+  assert.equal(C.managerBudget({ ...r.career, roles: { trainer: true, manager: false } }, getClub), null);
+  // een oude opslag zonder academie blijft werken
+  const oud = JSON.parse(C.serialize(r.career)); delete oud.market.academy;
+  assert.equal(T.academyLevel(C.normalize(oud).market, r.career.club), 0);
+  // het seizoen sluiten geeft jeugd uit de academie (en een melding)
+  const klaar = C.finishSeason({ ...r.career, evDone: r.career.cal.length }, getClub);
+  const jeugd = (klaar.career.market.imports[klaar.career.club] || []).filter((x) => x.youth);
+  assert.ok(jeugd.length >= 1 && jeugd.every((x) => x.contract === T.CONTRACT_MAX), 'jeugd met contract');
+  assert.ok(klaar.notes.some((x) => /jeugdacademie/.test(x)));
 });
 console.log(`voetbal_transfers_test ok (${n} groepen)`);

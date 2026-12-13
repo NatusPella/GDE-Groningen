@@ -89,6 +89,31 @@ export function analyse({ scenes, dossiers, positions, ignore = [] }) {
   }
   return out;
 }
+
+// #1362: hoogstens twee nieuwe namen per scène. Een naam is nieuw in de scène waarin hij (als spreker of in de tekst) voor het eerst
+// voorkomt, in de volgorde van het verhaal (stap volgens de stappenlijst, binnen de stap de volgorde van het script). Hoofdpersonen,
+// groepen en personages zonder firstStep tellen niet mee. -> [{ scene, step, nieuw: [id...] }] voor elke scène met te veel nieuwe namen.
+export const MAX_NIEUWE_NAMEN = 2;
+export function nieuweNamenPerScene({ scenes, dossiers, positions, ignore = [], max = MAX_NIEUWE_NAMEN }) {
+  const bySpeaker = new Map(dossiers.filter((d) => d.speakerKey !== 'n.v.t.').map((d) => [d.speakerKey, d]));
+  const index = nameIndex(dossiers, ignore);
+  const res = [...index].map(([id, names]) => ({ id, res: names.map((n) => wordRe(n)) }));
+  const order = scenes.map((sc, i) => ({ sc, i })).filter(({ sc }) => positions.has(sc.step))
+    .sort((a, b) => { const pa = positions.get(a.sc.step), pb = positions.get(b.sc.step); return pa[0] - pb[0] || pa[1] - pb[1] || a.i - b.i; });
+  const seen = new Set();
+  const out = [];
+  for (const { sc } of order) {
+    const nieuw = new Set();
+    for (const l of sc.lines || []) {
+      const sp = bySpeaker.get(l.key);
+      if (sp && sp.tier !== 'lead' && sp.tier !== 'group' && sp.firstStep !== 'n.v.t.' && !seen.has(sp.id)) nieuw.add(sp.id);
+      for (const { id, res: rs } of res) if (!seen.has(id) && rs.some((re) => re.test(l.text || ''))) nieuw.add(id);
+    }
+    for (const id of nieuw) seen.add(id);
+    if (nieuw.size > max) out.push({ scene: sc.id, step: sc.step, nieuw: [...nieuw] });
+  }
+  return out;
+}
 const key = (v) => `${v.step}|${v.id}|${v.kind}`;
 const unique = (vs) => [...new Map(vs.map((v) => [key(v), v])).values()];
 
@@ -122,6 +147,25 @@ t('de stappenlijst telt elke stap één keer en de volgorde is per hoofdstuk', (
   assert.ok(before(p.get('A'), p.get('B')) && before(p.get('B'), p.get('C')) && !before(p.get('C'), p.get('A')));
   const s = stepPositions(null, { scenes: [{ step: 'X' }, { step: 'Y' }, { step: 'X' }] }, 'script');
   assert.ok(before(s.get('X'), s.get('Y')));
+});
+
+t('de regel hoogstens twee nieuwe namen per scène telt elke naam één keer, op volgorde van het verhaal', () => {
+  const dossiers = [
+    { id: 'tammo', tier: 'lead', name: 'Tammo', nick: 'n.v.t.', speakerKey: 'T', firstStep: 'S1' },
+    { id: 'bert', tier: 'supporting', name: 'Bert Hoekstra', nick: 'Duivenmelker Bert', speakerKey: 'bert', firstStep: 'S1' },
+    { id: 'klaas', tier: 'minor', name: 'Klaas Brouwer', nick: 'Kapitein Klaas', speakerKey: 'klaas', firstStep: 'S1' },
+    { id: 'dina', tier: 'minor', name: 'Dina Vos', nick: 'n.v.t.', speakerKey: 'dina', firstStep: 'S1' },
+    { id: 'wiebe', tier: 'minor', name: 'Wiebe Hazenberg', nick: 'Schipper Wiebe', speakerKey: 'wiebe', firstStep: 'S2' },
+  ];
+  const positions = stepPositions({ chapters: { H1: ['S1', 'S2'] } }, null);
+  const scenes = [
+    { id: 'a', step: 'S1', lines: [{ key: 'T', text: 'Bert, Klaas en Dina zijn er.' }] },   // drie nieuwe namen: te veel
+    { id: 'b', step: 'S2', lines: [{ key: 'wiebe', text: 'Bert en Klaas zijn al bekend.' }, { key: 'T', text: 'Dina ook.' }] },   // alleen Wiebe is nieuw
+  ];
+  const v = nieuweNamenPerScene({ scenes, dossiers, positions });
+  assert.deepEqual(v.map((x) => x.scene), ['a']);
+  assert.deepEqual([...v[0].nieuw].sort(), ['bert', 'dina', 'klaas']);
+  assert.deepEqual(nieuweNamenPerScene({ scenes, dossiers, positions, max: 3 }), []);
 });
 
 // 2. the real story against the bible
@@ -158,7 +202,7 @@ t('de bijbelpersonages die nieuw zijn hebben een firstStep (de naamindex is er k
 
 const violations = unique(analyse({ scenes: script.scenes, dossiers: D.DOSSIERS, positions }));
 const baselineFile = new URL('./story_names_baseline.json', import.meta.url);
-if (flag('write-baseline')) { fs.writeFileSync(baselineFile, JSON.stringify({ _: 'Bekende overtredingen van de naamregel (scripts/story_names_test.mjs): stap|personage|soort. Alleen laten krimpen; schrijf opnieuw met --write-baseline.', order: opt('order', 'bible'), violations: violations.map(key).sort() }, null, 1) + '\n'); console.log(`basislijn geschreven: ${violations.length} overtredingen`); }
+if (flag('write-baseline')) { fs.writeFileSync(baselineFile, JSON.stringify({ _: 'Bekende overtredingen van de naamregel (scripts/story_names_test.mjs): stap|personage|soort. Alleen laten krimpen; schrijf opnieuw met --write-baseline.', order: opt('order', 'bible'), violations: violations.map(key).sort(), veelNieuweNamen: nieuweNamenPerScene({ scenes: script.scenes, dossiers: D.DOSSIERS, positions }).map((v) => v.scene).sort() }, null, 1) + '\n'); console.log(`basislijn geschreven: ${violations.length} overtredingen`); }
 const baseline = new Set(fs.existsSync(baselineFile) ? JSON.parse(fs.readFileSync(baselineFile, 'utf8')).violations : []);
 
 if (flag('list')) for (const v of violations) console.log(`${positions.get(v.step).join('.')}  ${v.step}  ${v.scene}  ${v.kind} ${v.id} (${v.name})`);
@@ -169,6 +213,18 @@ t(flag('strict') ? 'strikt: geen enkele naam of verwijzing komt voor zijn inleid
   assert.deepEqual(fresh.map(key), [], `nieuwe overtredingen (een personage wordt genoemd of spreekt voor zijn firstStep): zet de inleiding eerder of verplaats de firstStep`);
   const solved = [...baseline].filter((k) => !violations.some((v) => key(v) === k));
   assert.deepEqual(solved, [], `opgeloste overtredingen staan nog in de basislijn: draai --write-baseline`);
+});
+
+// hoogstens twee nieuwe namen per scène (#1362); een scène boven de grens staat in de basislijn (alleen laten krimpen)
+const veel = nieuweNamenPerScene({ scenes: script.scenes, dossiers: D.DOSSIERS, positions });
+const veelBaseline = new Set(fs.existsSync(baselineFile) ? (JSON.parse(fs.readFileSync(baselineFile, 'utf8')).veelNieuweNamen || []) : []);
+if (flag('list')) for (const v of veel) console.log(`${positions.get(v.step).join('.')}  ${v.step}  ${v.scene}  ${v.nieuw.length} nieuwe namen: ${v.nieuw.join(', ')}`);
+t(flag('strict') ? 'strikt: elke scène heeft hoogstens twee nieuwe namen' : 'geen nieuwe scène met meer dan twee nieuwe namen (de basislijn is het bekende werk)', () => {
+  if (flag('strict')) return assert.equal(veel.length, 0, `${veel.length} scènes met meer dan ${MAX_NIEUWE_NAMEN} nieuwe namen; zie --list`);
+  const fresh = veel.filter((v) => !veelBaseline.has(v.scene));
+  assert.deepEqual(fresh.map((v) => `${v.scene}: ${v.nieuw.join(', ')}`), [], 'nieuwe scène met te veel nieuwe namen: splits de inleiding over twee scènes of laat een naam weg');
+  const solved = [...veelBaseline].filter((id) => !veel.some((v) => v.scene === id));
+  assert.deepEqual(solved, [], 'opgeloste scènes staan nog in de basislijn: draai --write-baseline');
 });
 
 if (!process.exitCode) console.log(`story_names_test: ${n}/${n} ok (${violations.length} bekende overtredingen in ${new Set(violations.map((v) => v.step)).size} stappen; volgorde ${opt('order', 'bible')})`);

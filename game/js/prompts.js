@@ -789,8 +789,12 @@ function contextRows(world, primary) {
   rows.push(tut('pause', ['ESC'], 'Telefoon', 'Bellen, berichten, te doen, kaart en instellingen', true));
 
   const out = [];
+  // #1552: tijdens een missie staan de vaste rijtjes (Kaart, Telefoon) niet rechtsonder: de speler kent ze en het doel gaat voor
+  // (Alles laat ze staan); een toets die bij wat je nu doet hoort (E, schieten, uitstappen) blijft
+  const focus = getSettings().hudMode !== 'alles' && !!activeMissionDef();
   for (const r of rows) {
     if (primary && primary.key === 'E' && r.keys[0] === 'E') continue;
+    if (focus && r.permanent) continue;
     if (mastered(r.id) && !r.permanent) continue;
     r.fresh = learning(r.id);
     out.push(r);

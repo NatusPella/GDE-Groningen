@@ -1,12 +1,12 @@
 // Loopbaan-keuzemomenten: UI - keuzekaart en Overzicht-sectie (#1393, 29-11).
 //
-// De keuzekaart: een kaart in de huisstijl (DESIGN_SYSTEM.md) met drie opties.
+// De keuzekaart: een kaart in de huisstijl (DESIGN_SYSTEM.md) met twee opties (#1531): nu beginnen (hoofdkeuze) of straks.
 // De Overzicht-sectie: nieuw tabblad in het Voortgang-menu met per loopbaan de stand.
 //
 // Pure DOM (geen THREE), gebruikt ds-tokens.css en ds-components.css.
 
 import { vakInfo } from './loopbaan.js';
-import { handleCareerChoice } from './career_choice.js';
+import { careerChoiceOptions } from './career_choice.js';
 import { recordChoice, saveCareerChoiceProfile } from './career_choice_save.js';
 
 // Maak de keuzekaart-HTML
@@ -37,41 +37,18 @@ function buildCareerChoiceCard(moment, options = {}) {
   const titleText = getMomentTitle(moment);
   title.textContent = titleText;
 
-  // Vraag
+  // Vraag: één zin die zegt wat er te kiezen valt (#1531)
   const question = document.createElement('div');
   question.className = 'career-choice-question';
-  question.textContent = 'Wat nu?';
+  question.textContent = getMomentQuestion(moment, info);
 
-  // Opties (3 knoppen)
+  // Opties: twee echte keuzes; de hoofdkeuze valt op, de tweede is rustig (#1531)
   const optionsContainer = document.createElement('div');
   optionsContainer.className = 'career-choice-options';
 
-  // Optie 1: Verder met het verhaal
-  const verderBtn = makeChoiceButton({
-    keuze: 'verder',
-    label: 'Verder met het verhaal',
-    uitleg: 'Het verhaal loopt gewoon door. De loopbaan blijft beschikbaar.',
-    hotkey: '1',
-  });
-
-  // Optie 2: Dieper de loopbaan in
-  const dieperBtn = makeChoiceButton({
-    keuze: 'dieper',
-    label: `Dieper de loopbaan in: ${info.naam}`,
-    uitleg: getDeeperExplanation(moment, info),
-    hotkey: '2',
-  });
-
-  // Optie 3: Later beslissen
-  const laterBtn = makeChoiceButton({
-    keuze: 'later',
-    label: 'Later beslissen',
-    uitleg: 'Een kaartje blijft in Overzicht > Loopbanen staan.',
-    hotkey: '3',
-  });
+  const buttons = careerChoiceOptions(moment, getDeeperExplanation(moment, info)).map((o) => makeChoiceButton(o));
 
   // Klik-afhandeling
-  const buttons = [verderBtn, dieperBtn, laterBtn];
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const keuze = btn.dataset.keuze;
@@ -85,22 +62,12 @@ function buildCareerChoiceCard(moment, options = {}) {
   for (const kind of [title, question, optionsContainer]) card.appendChild(kind);
   container.appendChild(card);
 
-  // Toetsenbord: 1/2/3 of Escape
+  // Toetsenbord: 1 = nu beginnen, 2 of Escape = straks
   const keyHandler = (e) => {
-    if (e.key === '1') {
-      if (onChoice) onChoice(moment, 'verder');
-      closeCareerChoiceCard(container);
-    } else if (e.key === '2') {
-      if (onChoice) onChoice(moment, 'dieper');
-      closeCareerChoiceCard(container);
-    } else if (e.key === '3') {
-      if (onChoice) onChoice(moment, 'later');
-      closeCareerChoiceCard(container);
-    } else if (e.key === 'Escape') {
-      // Escape = later beslissen
-      if (onChoice) onChoice(moment, 'later');
-      closeCareerChoiceCard(container);
-    }
+    const keuze = e.key === '1' ? 'dieper' : (e.key === '2' || e.key === 'Escape') ? 'later' : null;
+    if (!keuze) return;
+    if (onChoice) onChoice(moment, keuze);
+    closeCareerChoiceCard(container);
   };
 
   container.addEventListener('keydown', keyHandler);
@@ -109,9 +76,9 @@ function buildCareerChoiceCard(moment, options = {}) {
   return container;
 }
 
-function makeChoiceButton({ keuze, label, uitleg, hotkey }) {
+function makeChoiceButton({ keuze, label, uitleg, hotkey, primair }) {
   const btn = document.createElement('button');
-  btn.className = 'career-choice-btn';
+  btn.className = primair ? 'career-choice-btn' : 'career-choice-btn career-choice-btn--rustig';
   btn.dataset.keuze = keuze;
   btn.type = 'button';
 
@@ -135,6 +102,12 @@ function makeChoiceButton({ keuze, label, uitleg, hotkey }) {
   return btn;
 }
 
+// Eén korte zin met wat dit vak is, zodat de speler kan kiezen zonder eerst het Overzicht te openen (#1531).
+function getMomentQuestion(moment, info) {
+  const wat = String(info.wat || '').replace(/\.$/, '');
+  return wat ? `${info.naam}: ${wat}.` : 'Wat nu?';
+}
+
 function getMomentTitle(moment) {
   const info = vakInfo(moment.loopbaan);
   if (!info) return 'Loopbaan-keuze';
@@ -152,8 +125,8 @@ function getMomentTitle(moment) {
 }
 
 function getDeeperExplanation(moment, info) {
-  const duur = moment.duurTyp || 60;
-  const uren = duur >= 60 ? `ca. ${Math.round(duur / 60 * 10) / 10} uur` : `ca. ${duur} min`;
+  const duur = moment.duurTyp || 0;
+  const uren = !duur ? 'een eerste klus' : duur >= 60 ? `ca. ${Math.round(duur / 60 * 10) / 10} uur` : `ca. ${duur} min`;
 
   if (moment.moment === 'intro') {
     return `Start de eerste stappen van ${info.naam} (${uren}).`;
@@ -266,6 +239,18 @@ export function injectCareerChoiceStyles() {
   transition: all 0.15s ease;
   position: relative;
   box-shadow: 4px 4px 0 var(--ds-c-ink-inkt);
+}
+
+/* de tweede keuze is rustiger: geen vulling, geen schaduw (#1531: kleurverschil betekent iets) */
+.career-choice-btn--rustig {
+  background: transparent;
+  box-shadow: none;
+  border-width: 2px;
+}
+
+.career-choice-btn--rustig:hover {
+  background: color-mix(in srgb, var(--ds-primair, #f9c80e) 25%, transparent);
+  box-shadow: none;
 }
 
 .career-choice-btn:hover {

@@ -71,7 +71,7 @@ Aansluiting op de code: de eigen boerderij met erf en percelen (De Zonnehoek bij
 3. **De melkrijder Lutje**: brengt de dagprijzen en het nieuws; de roddelaar van de streek. Hij ziet als eerste dat Tammo en Tessa "wel heel veel samen op het land staan".
 4. **Mevrouw Prins van Coöperatie Noorderveld** (die afnemer bestaat al in `boerderij.js`): bureaucratisch maar vriendelijk; haar formulieren zijn de eerste papieren van Jelle's soort.
 5. **Jorrit Tilma, de jonge loonwerker uit Oldambt** (niet Wiebe: dat is Wiebe Hazenberg): de rivaal in landbouwvorm; grootste machines, kleinste geduld.
-6. **De veilingmeester en de bietenbaas** (namen nog te kiezen; geen Hennie of Geert, zie het namenregister) in de Veenkoloniën: het einde van het seizoen.
+6. **Veilingmeester Okko Brinks en bietenbaas Jurrien** (namen gekozen 13-12, #1398; geen Hennie of Geert, zie het namenregister; Jurrien heeft een dossier, Okko Brinks krijgt er een bij zijn eerste scène) in de Veenkoloniën: het einde van het seizoen.
 
 **Plekken** (een band met het verhaal):
 

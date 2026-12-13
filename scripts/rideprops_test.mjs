@@ -4,7 +4,7 @@
 import './node3d.mjs';
 import assert from 'node:assert/strict';
 
-const { vrijeStart, vrijeKoers, rideFirstFree, rideCandidates } = await import('../game/js/rideprops.js');
+const { vrijeStart, vrijeKoers, rideFirstFree, rideCandidates, findRideableProp } = await import('../game/js/rideprops.js');
 const B = await import('../game/js/breakables.js');
 
 let n = 0, fails = 0;
@@ -44,6 +44,25 @@ ok(() => {
   assert.equal(vrijeKoers(map, -5, 0, 0), 0, 'ver van de gevel: blijft staan');
   assert.equal(vrijeKoers(null, 0.8, 0, 0), 0, 'zonder kaart: blijft staan');
 }, 'een rekfiets met zijn voorwiel naar de gevel draait om (#1018, beeldcheck 24-11)');
+
+ok(() => {
+  // #1018, 'vierde rekfiets stapte niet op': vier fietsen naast elkaar in een rek; de speler pakt ze een voor een op dezelfde plek
+  const world = { vehicles: [], map: null, time: 0 };
+  B.setBreakablesWorld && B.setBreakablesWorld(world);
+  const rek = [0, 1, 2, 3].map((i) => B.makeProp('bike', 80 + i * 0.5, 80, { key: 'bike@rek' + i }));
+  for (const p of rek) B.addProp(p);
+  const gepakt = [];
+  for (let i = 0; i < 4; i++) {
+    const f = findRideableProp(81, 80);
+    assert.ok(f, `fiets ${i + 1} is te vinden`);
+    const v = rideFirstFree(world, f.prop, 81, 80);
+    assert.ok(v, `fiets ${i + 1} wordt gepakt`);
+    gepakt.push(f.prop);
+  }
+  assert.equal(new Set(gepakt).size, 4, 'vier verschillende fietsen');
+  assert.equal(world.vehicles.length, 4);
+  assert.equal(findRideableProp(81, 80), null, 'daarna is er niets meer te pakken');
+}, 'alle vier de fietsen uit een rek zijn te pakken (#1018)');
 
 console.log(`rideprops_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

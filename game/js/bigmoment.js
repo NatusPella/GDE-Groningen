@@ -165,13 +165,25 @@ export function kaartRegel(tekst, max = MAX_WOORDEN) {
   return klemWoorden(eerste, max);
 }
 
+// #1286: de eindregel van een afgeronde dienst (sidejobs.js: "Bijbaan: reden. slotregel") is de slotregel; een lange reden mag hem niet wegdrukken.
+// Past alles niet, dan blijft de laatste zin (de slotregel) staan in plaats van de eerste (de naam van de baan met de reden).
+export function dienstRegel(reden, max = MAX_WOORDEN) {
+  const t = String(reden == null ? '' : reden).replace(/\s+/g, ' ').trim();
+  const aantal = (s) => s.split(' ').filter(Boolean).length;
+  if (aantal(t) <= max) return t;
+  const zinnen = (t.match(/[^.!?]+[.!?]*(?=\s|$)/g) || []).map((z) => z.trim()).filter(Boolean);
+  const laatste = zinnen[zinnen.length - 1];
+  if (zinnen.length > 1 && aantal(laatste) <= max) return laatste;
+  return kaartRegel(t, max);
+}
+
 // #1207, #1217: geeft de aanroeper de naam van de missie mee (missie), dan is die naam de grote titel en het label de uitkomst;
 // de Groningse standaardkop vervalt dan en de regel is alleen de reden. Zonder missie blijft alles zoals hierboven.
 export function momentVanBanner({ kind = 'pass', title = '', reason = '', reward = 0, missie = '', dienst = false } = {}) {
   // een bijbaandienst (sidejobs.js): de titel ("KLUS MISLUKT", "DIENST VOORBIJ") is de kop van een lichte kaart, de reden de regel
   if (dienst) {
     const t = String(title || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('nl');
-    return { soort: 'dienst', titel: t ? t[0].toLocaleUpperCase('nl') + t.slice(1) : '', regelNl: kaartRegel(reason) || undefined, beloning: 0 };
+    return { soort: 'dienst', titel: t ? t[0].toLocaleUpperCase('nl') + t.slice(1) : '', regelNl: (kind === 'fail' ? kaartRegel(reason) : dienstRegel(reason)) || undefined, beloning: 0 };
   }
   const soort = kind === 'fail' ? 'mislukt' : 'geslaagd';
   const ruw = String(title || '').replace(/\s+/g, ' ').trim();
@@ -281,6 +293,9 @@ function ensureCss() {
   impact.href = new URL('./endcardimpact.css', import.meta.url).href;
   document.head.appendChild(impact);
 }
+
+// #1529: de opmaak van de eindkaart staat al klaar voor de eerste missie; anders flitste de eerste kaart even in het oude, ongestijlde scherm (en lagen de cijfers zonder tegels)
+if (typeof document !== 'undefined' && document.head && document.createElement) ensureCss();
 
 function sterrenHtml(n) {
   if (n == null) return '';

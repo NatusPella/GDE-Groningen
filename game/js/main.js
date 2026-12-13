@@ -187,7 +187,7 @@ import { paceAt } from './clockpace.js'; // G44: de klok loopt niet overal even 
 import { initCalendar, updateCalendar, today as calendarToday } from './calendarday.js';
 import { initCityDay, updateCityDay, updateCityDayGast } from './cityday.js'; // gewone dagen, flashbacks en stadsreacties (#1370, #1371)
 import { homeMatchToday as voetbalThuisVandaag, formOfCareer as voetbalVorm } from './voetbalcarriere.js';
-import { getCareer as getVoetbalCarriere, subscribe as volgVoetbalCarriere, replaceCareer as vervangVoetbalCarriere, clubPlace as voetbalClubPlek, getClub as getVoetbalClub, loadParkData as loadVoetbalParken, updateDay as updateVoetbalDag, updateBeats as updateVoetbalBeats, zetBezigProbe as zetVoetbalBezig, zetPandIndexProbe as zetVoetbalPandIndex } from './voetbalcarrierelive.js';
+import { getCareer as getVoetbalCarriere, subscribe as volgVoetbalCarriere, replaceCareer as vervangVoetbalCarriere, clubPlace as voetbalClubPlek, getClub as getVoetbalClub, loadParkData as loadVoetbalParken, updateDay as updateVoetbalDag, updateBeats as updateVoetbalBeats, zetBezigProbe as zetVoetbalBezig, zetPandIndexProbe as zetVoetbalPandIndex, zetTribuneClaimHaken as zetVoetbalTribuneHaken, stadionVerloren as voetbalStadionVerloren } from './voetbalcarrierelive.js';
 import { cardsBusy as voetbalCardsBusy } from './hudcards.js';
 import { updateFx3D } from './fx3d.js';
 import { updateGore3D } from './gore3d.js';
@@ -251,7 +251,7 @@ import { tryQuickWaypoint } from './snelwaypoint.js'; // #836: T zet of wist je 
 import { initAchievementTracker, updateAchievementTracker } from './achievementtracker.js';
 import { initOmverrijden } from './omverrijden.js';
 import { initBoerderij, boerderijTijd, boerderijKlokNul } from './boerderijlive.js';
-import { initBezit, dayTick as bezitDagTik, getBezit, getIndexNow as getBezitIndexNow } from './bezitlive.js';
+import { initBezit, dayTick as bezitDagTik, getBezit, getIndexNow as getBezitIndexNow, claimOfKey, sendClaim, setStadionVerliesHaak } from './bezitlive.js';
 import { setBezitDifficultyProvider } from './bezitdifficulty.js';
 // Bezit leest zijn moeilijkheid via difficulty.js: alleen de omzet (incomeFactor, per speler, 0,75 tot 1,25); aankoopprijs en kosten blijven op 1: er is geen prijsoptie (besluit moeilijkheid #1169).
 setBezitDifficultyProvider((kind) => (kind === 'income' ? incomeFactor() : 1));
@@ -843,7 +843,7 @@ function showBootFailure(msg) {
   knop.id = 'boot-reload';
   knop.type = 'button';
   knop.textContent = 'Opnieuw laden';
-  knop.style.cssText = 'display:block;margin:18px auto 0;padding:10px 22px;font:inherit;cursor:pointer;border:1px solid #ffffff66;border-radius:6px;background:#ffffff22;color:var(--ds-c-wit)';
+  knop.style.cssText = 'display:block;margin:18px auto 0;padding:10px 22px;font:inherit;cursor:pointer;border:1px solid color-mix(in srgb, var(--ds-c-wit) 40%, transparent);border-radius:6px;background:color-mix(in srgb, var(--ds-c-wit) 13%, transparent);color:var(--ds-c-wit)';
   knop.addEventListener('click', () => { try { location.reload(); } catch (e) { devWarn('main', e); } });
   box.appendChild(knop);
   if (knop.focus) knop.focus();
@@ -949,6 +949,8 @@ async function boot() {
   const shopPlaces = loadShopPlaces('stad.json');
   loadVoetbalParken(); // de voetbalparken voor de carrière (#1117, klein, een terugval zonder)
   zetVoetbalBezig(voetbalCardsBusy);
+  zetVoetbalTribuneHaken({ lookup: claimOfKey, send: sendClaim });
+  setStadionVerliesHaak(voetbalStadionVerloren);   // het stadionpand claimen in een sessie met meer spelers (#1113, bezitcoop.js)
   zetVoetbalPandIndex(() => { const ix = getBezitIndexNow(); return ix ? ix.buildings : null; });   // het sponsorpand uit de Bezit-pandindex, zodra die geladen is (voetbalbezit.js)
   const map = tiles ? tiles.world : await withDeadline(loadMap('stad.json', onMapProgress), MAP_LOAD_MS, 'kaart laden');
   tileWorldStats = tiles ? tiles.store : null;

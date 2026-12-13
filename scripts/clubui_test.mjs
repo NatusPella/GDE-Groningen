@@ -74,6 +74,20 @@ t('sponsors en dividend staan in de weergave; verzonnen tekst wordt ontsmet', ()
   assert.ok(!/<img/.test(U.clubHtml({ career: geknutseld, money: 1, getClub })), 'tekst wordt ontsmet');
 });
 
+t('het stadion (#1113): zonder meerderheid staat de reden erbij, met 51% een bouwknop, een gebouwde tribune staat als gebouwd', () => {
+  const rep = runCareer({ char: 'anita', seizoenen: 1, strategie: 'speel' });
+  const c = JSON.parse(JSON.stringify(rep.career)); c.flags.shareReady = true;
+  const klein = C.buyClubShare(c, c.club, 0.25, 1e8, getClub).career;
+  let h = U.clubHtml({ career: klein, money: 1e8, getClub });
+  assert.match(h, /Stadion/); assert.match(h, /minstens 51%/);
+  const groot = C.buyClubShare(c, c.club, 0.51, 1e8, getClub).career;
+  h = U.clubHtml({ career: groot, money: 1e8, getClub });
+  assert.match(h, /data-cl="tribune"/); assert.match(h, /Bouw voor/);
+  const gebouwd = C.buildClubTribune(groot, groot.club, 'klein', 1e8).career;
+  h = U.clubHtml({ career: gebouwd, money: 1e8, getClub });
+  assert.match(h, /Gebouwd/); assert.match(h, /plaats voor 1200 toeschouwers/);
+});
+
 t('de menuregels: het tabblad staat in het pausemenu en de bezit-koppeling kent els.club', () => {
   const menu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
   assert.ok(menu.includes("['club', 'Club']") && menu.includes('data-of="boerderij" data-sub="club"'));

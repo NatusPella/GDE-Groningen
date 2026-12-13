@@ -216,6 +216,7 @@ import { updateRouteRibbon3D, hideRouteRibbon3D, setRouteRibbonScene } from './s
 import { lookBackActive, chaseFollowLerp } from './controls.js';
 // de vaste cameraregels (verhouding, verticale kijkhoek, volgplek, harde snee):
 // los van three.js zodat scripts/camera_mobiel_test.mjs ze per scherm narekent (#463)
+import { zitCamWaarden } from './zitcam.js';
 import { cameraAspect, cameraVerticalFov, followCameraPose, cameraSnapNeeded, camPushRaysNeeded, pitchForMouse, DEFAULT_PITCH } from './cameraplan.js';
 import { gameBusy } from './busy.js';
 import { compileTarget } from './compiletarget.js';
@@ -319,6 +320,7 @@ const LOOK_UP_FROM_DEG = 10;
 const LOOK_UP_LIFT = 1.7;
 let followPitch = DEFAULT_PITCH;
 const swimCam = makeSwimCam();
+let sitKind = null; // de soort zitplek waar je laatst zat (zitcam.js): de camera blendt er zacht uit
 let sitCam = 0; // 0..1: wie zit (#1400) ziet de camera een tikje lager en dichterbij; lokaal per speler, zonder bericht
 const SIT_CAM_ZOOM = 0.2, SIT_CAM_DROP = 0.28;
 let lookPitchTarget = followPitch;
@@ -3479,6 +3481,7 @@ export function update3D(dt, world) {
   let playerMeshPlaced = false;
   const pAnim = trackSeat(playerSeatTr, player, animDt, true);
   doorAsk.clear();
+  world.instapFasen = playerSeatTr.fase ? [playerSeatTr.fase] : [];   // de lopende instapketen voor Samen spelen (coopextra.js MISC_INSTAP, #1533)
   if (pAnim) doorAsk.set(pAnim.v, vraagVoorAnim(pAnim, 'bestuurder'));
   syncPlayerRider(pv, pvMesh, hideFigure || (pAnim && pAnim.kind === 'enter'), world.time);
   if (pAnim && !hideFigure) {
@@ -3580,6 +3583,7 @@ export function update3D(dt, world) {
     const cv = comp.coopBestuurt ? null : comp.inVehicle; // een gast die zelf stuurt: coopzitten3d.js zet hem op stoel 0 (#434)
     const cAnim = comp.coopBestuurt ? null : trackSeat(companionSeatTr, comp, animDt, false);
     if (cAnim && !doorAsk.has(cAnim.v)) doorAsk.set(cAnim.v, vraagVoorAnim(cAnim, 'bijrijder'));
+    if (companionSeatTr.fase) world.instapFasen.push(companionSeatTr.fase);
     if (cAnim && !hidePlayers) {
       drawTransition(cAnim, companionMesh, vehicleMeshes.get(cAnim.v.id), comp, vehicleSeat(cAnim.v, false), animDt, world.time);
     } else if (cv) {
@@ -3706,10 +3710,12 @@ export function update3D(dt, world) {
     // samen spelen (#95): de eerste twee spelers delen één camera op het midden tussen hen (coop.js sharedCamera)
     const share = !camVeh && world.coopCam ? world.coopCam : null;
     sitCam += ((player.zit && !camVeh ? 1 : 0) - sitCam) * Math.min(1, dt * 3); // zacht erin en eruit
+    if (player.zit && player.zit.kind) sitKind = player.zit.kind;
     // #1517: in een binnenruimte een kortere arm (interiorcam.js)
     const roomArm = world.camInterior && !camVeh ? interiorArmFactor(orbitRadius * camScale, world.camInterior.arm) : 1;
-    const radius = orbitRadius * camScale * roomArm * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam);
-    const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam, eyeZ = share ? share.y : player.y;
+    const zitCam = zitCamWaarden(sitKind, orbitRadius * camScale * roomArm * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam), sitCam);   // kerkbank en bank: kortere arm, boven de rug uit (#1400)
+    const radius = zitCam.radius;
+    const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam + zitCam.lift, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
     const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW), radius });
     let desiredX = pose.x;

@@ -37,6 +37,9 @@ export const SHOP_TYPES = {
   winkel: { label: 'Winkel', typeFactor: 0.9, product: 'Artikelen', priceOpt: 1.1 },       // OSM retail zonder bekend winkeltype
   kantoor: { label: 'Kantoorpand', typeFactor: 0.8, product: 'Diensten', priceOpt: 1.1 },
   hotel: { label: 'Logies', typeFactor: 1.1, product: 'Kamers', priceOpt: 1.15 },
+  // Horeca naast de snackwagen (#1378, S5): een café en een restaurant als pand. Het terras telt mee in de omzet (terras): het is altijd zomer, dus het zit het hele spel vol.
+  cafe: { label: 'Café', typeFactor: 0.9, product: 'Koffie en bier', priceOpt: 1.1, terras: 1.03 },
+  restaurant: { label: 'Restaurant', typeFactor: 1.2, product: 'Maaltijden', priceOpt: 1.2, terras: 1.03 },
 };
 export const SHOP_TYPE_IDS = Object.keys(SHOP_TYPES);
 
@@ -62,6 +65,8 @@ const OSM = {
   shop: new Set(['retail', 'commercial', 'supermarket', 'kiosk']),
   office: new Set(['office']),
   hotel: new Set(['hotel', 'hostel', 'guest_house']),
+  cafe: new Set(['cafe', 'pub', 'bar', 'bistro']),
+  restaurant: new Set(['restaurant', 'fast_food', 'food_court']),
   industry: new Set(['industrial', 'service', 'warehouse', 'factory', 'manufacture']),
   public: new Set(['school', 'church', 'chapel', 'hospital', 'civic', 'government', 'public', 'university', 'college', 'kindergarten', 'train_station', 'fire_station', 'police', 'cathedral', 'monastery', 'museum', 'theatre']),
 };
@@ -79,6 +84,8 @@ export function classifyBuilding(b, shopKind = null) {
   if (OSM.shop.has(t)) return { cls: 'shop', type: 'winkel' };
   if (OSM.office.has(t)) return { cls: 'shop', type: 'kantoor' };
   if (OSM.hotel.has(t)) return { cls: 'shop', type: 'hotel' };
+  if (OSM.cafe.has(t)) return { cls: 'shop', type: 'cafe' };
+  if (OSM.restaurant.has(t)) return { cls: 'shop', type: 'restaurant' };
   if (OSM.industry.has(t)) return { cls: 'industry', type: 'industrie' };
   if (OSM.out.has(t)) return { cls: 'rent', type: 'bijgebouw' };
   return { cls: 'rent', type: 'woning' };
@@ -295,6 +302,7 @@ export function stepDay(biz, ctx = {}) {
     uren: hoursFactor(hours),
     onderhoud: maintenanceFactor(biz.q),
     dag: Math.round((0.95 + 0.1 * hashUnit('dag', biz.id, day)) * 1000) / 1000,
+    ...(T.terras ? { terras: T.terras } : {}),
   };
   rep.factors = f;
   const base = baseRevenue(biz.type, biz.m2);

@@ -121,5 +121,61 @@ const pose = (cx, cy, tx, ty, shotIndex = 0) => ({ position: { x: cx, y: cy, z: 
   ok(r.length === 1 && r[0].label === 'Ver' && r[0].radius === 40, 'een goto met straal 40 vlak voor een scène wordt gemeld, een van 5 niet', JSON.stringify(r));
 }
 
+// --- #1523: een reisstap met een scène begint die pas als je bij het doel bent (niet binnen de ruime aankomststraal van 150 tot 450 m)
+{
+  const { makeReisGoals, sceneTriggerR, SCENE_TRIGGER_R, SCENE_TRIGGER_WATER_R } = await import('../game/js/storyreis.js');
+  const { wgsToWorld } = await import('../game/js/rdnew.js');
+  const { STEPS } = await import('../game/js/storyarc_nieuw.js');
+  const stap = STEPS.find((q) => q.id === 'h3-omroeper');
+  ok(stap && stap.goal.type === 'reis' && stap.goal.scene && stap.goal.r >= 150, 'h3-omroeper is een reisstap met een scène en een ruime aankomststraal');
+  ok(sceneTriggerR(stap) === SCENE_TRIGGER_R && SCENE_TRIGGER_R <= 30, 'met een scène geldt de korte straal', String(sceneTriggerR(stap)));
+  ok(sceneTriggerR({ goal: { r: 400 } }) === 400, 'zonder scène blijft de aankomststraal van de stap');
+  ok(sceneTriggerR({ goal: { r: 10, scene: 'x' } }) === 10 && sceneTriggerR({ goal: { r: 300, scene: 'x', sceneR: 8 } }) === 8, 'nooit ruimer dan r, sceneR mag strakker');
+  const [x, y] = wgsToWorld(stap.goal.at[0], stap.goal.at[1]);
+  const w = { player: { x: x + 120, y, angle: 0 } };
+  const gespeeld = [];
+  const goals = makeReisGoals({ getWorld: () => w, busy: () => false, playLines: (id) => gespeeld.push(id) });
+  const b = {}; goals.reis.begin(stap, b);
+  ok(goals.reis.met(stap, b) === false && gespeeld.length === 0, '120 m van het doel: geen scène en de stap is niet af');
+  w.player.x = x + 24;
+  ok(goals.reis.met(stap, b) === true && gespeeld.length === 1, '24 m van het doel: de scène speelt, één keer');
+  w.player.x = x + 60; ok(goals.reis.met(stap, b) === true && gespeeld.length === 1, 'daarna blijft de stap af zonder tweede scène');
+  // elke reis- of dienststap met een scène die langer dan SCENE_TRIGGER_R nodig heeft, vraagt dat expliciet (sceneR) en blijft binnen zijn r
+  const ruim = STEPS.filter((q) => q.goal && (q.goal.type === 'reis' || q.goal.type === 'dienst') && q.goal.scene && sceneTriggerR(q) > SCENE_TRIGGER_WATER_R);
+  ok(ruim.length === 0, 'geen enkele reis- of dienststap met een scène begint die op meer dan 60 m', ruim.map((q) => q.id).join(','));
+  ok(sceneTriggerR({ goal: { r: 300, scene: 'x', to: 'de rondvaartsteiger bij de Diepenring' } }) === SCENE_TRIGGER_WATER_R, 'aan het water meert de boot niet op het punt: iets ruimer');
+}
+
+// --- #1201: de zwarte limo in de intromontage rijdt tegen de zon in en krijgt een vullicht (de stemming gaat bij het verlaten van het shot weer uit)
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../game/js/intromontage.js', import.meta.url), 'utf8');
+  const limo = /const limo = \{[\s\S]*?cams: /.exec(src);
+  ok(!!limo && /r\.w\.lightMood = duskFill/.test(limo[0]) && /exit\(r\) \{ if \(r\.w\.lightMood === duskFill\)/.test(limo[0]), 'de limo zet het vullicht aan bij het begin en uit bij het einde van het shot');
+  ok(/const duskFill = \(L\) => \{[^}]*hemiI \*= 1\.[0-9]+/.test(src), 'het vullicht tilt het hemellicht op (geen zwart silhouet)');
+}
+
+// --- #1515: de kennismaking met Berend (M01.intro): voorbijgangers lopen één route en staan dan stil, Tessa zwaait niet de hele scène, Jelmers stem heeft een bron
+{
+  const { readFileSync } = await import('node:fs');
+  const { buildCatalog } = await import('../game/js/cutpreview.js');
+  const script = JSON.parse(readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
+  const npcSource = readFileSync(new URL('../game/js/missionstory.js', import.meta.url), 'utf8');
+  const e = buildCatalog({ script, npcSource }).find((x) => x.id === 'M01.intro');
+  ok(!!e && !!e.scene, 'M01.intro staat in de catalogus');
+  if (e && e.scene) {
+    const f = auditScene(e, { anchor: { x: 500, y: -300, facing: 1.1, z: 0 } });
+    const soorten = f.map((x) => x.kind);
+    ok(!soorten.includes('heen-en-weer'), 'M01.intro: niemand keert om tijdens het lopen', soorten.join(','));
+    ok(!soorten.includes('gebaar-herhaald'), 'M01.intro: een zwaai of wijsgebaar speelt één keer');
+    ok(!soorten.includes('zichtlijn-geblokkeerd') && !soorten.includes('camera-in-rekwisiet'), 'M01.intro: geen voertuig of rekwisiet voor het gezicht');
+    // elke wandelaar loopt één route (hoogstens één loop-segment) en staat daarna stil
+    const A = { x: 500, y: -300, facing: 1.1, z: 0 };
+    const stil = ['toerist', 'fietser'].map((id) => { const a = e.scene.sample(e.duration - 1, A).actors[id]; const b = e.scene.sample(e.duration - 3, A).actors[id]; return !a || !b || Math.hypot(a.x - b.x, a.y - b.y) < 0.05; });
+    ok(stil.every(Boolean), 'de voorbijgangers staan aan het eind stil (geen eindeloos heen en weer)');
+    ok(e.lines.some((l) => /jelmer/i.test(l.speaker)), 'Jelmer praat in M01.intro (zijn stem krijgt een telefoonkaart: callSource)');
+  }
+}
+
 console.log(fails ? `scene_regie_test: ${fails} van ${n} faalden` : `scene_regie_test: ${n} checks ok`);
 process.exit(fails ? 1 : 0);

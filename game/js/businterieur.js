@@ -137,6 +137,15 @@ export function coopPlek(layout, stoel) {
   const st = layout.stand[k - ns];
   return st ? { soort: 'sta', index: k - ns, x: st.x, z: st.z, kant: st.z >= 0 ? 1 : -1 } : null;
 }
+// Een volle bus (#1349): wie er niet meer bij past staat tussen de anderen in het gangpad (de staanplaatsen opnieuw doorlopen, een stap opzij),
+// in plaats van in een zitpose zonder stoel op de plek naast de bijrijder te hangen.
+export function coopPlekVol(layout, stoel) {
+  const k = Math.max(0, (stoel | 0) - 2), ns = layout.seats.length, nst = layout.stand.length;
+  if (!nst) return null;
+  const j = k - ns, st = layout.stand[j % nst], ronde = Math.floor(j / nst);
+  const z = Math.max(-0.4, Math.min(0.4, st.z + (ronde % 2 ? 0.3 : -0.3)));
+  return { soort: 'sta', index: j % nst, x: st.x + 0.15 * ronde, z, kant: z >= 0 ? 1 : -1 };
+}
 // Welke stoelen zijn bezet door medespelers (stoelnummers uit de lijst { stoel }), als stoelindexen in layout.seats.
 export const coopBezet = (layout, stoelen) => (stoelen || []).map((s) => coopPlek(layout, s)).filter((p) => p && p.soort === 'zit').map((p) => p.index);
 

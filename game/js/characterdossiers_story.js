@@ -343,7 +343,7 @@ export const STORY = [
     voice: 'Zubenelgenubi', voiceTag: "Groningse kroegbaas, joviaal",
     look: "schort, grote snor, handdoek over de schouder", outfitRole: 'kok', outfitByAct: fixed("vast: kroegschort"),
     arc: { 1: "n.v.t.", 2: "n.v.t.", 3: "de kermis en de kroegen (M16)", 4: "n.v.t.", 5: "n.v.t.", 6: "n.v.t." },
-    firstStep: 'M16', lastStep: 'M16', introducedBy: "de kermis (M16)", storyRole: "kroegenronde; hij ziet Durk en Douwe zingen", needsFromDuo: "n.v.t.",
+    firstStep: 'M15', lastStep: 'M16', introducedBy: "de kermis (M16)", storyRole: "kroegenronde; hij ziet Durk en Douwe zingen", needsFromDuo: "n.v.t.",
     mapLink: "Poelestraat", minigames: ["Kroegentocht", "Horeca-loopbaan"], canonNotes: "Bron: kroegbaas in de Poelestraat. Achternaam en kroegnaam zijn voorstel.", sensitive: "n.v.t.",
     canon: ['work', 'traits', 'tagline', 'habits', 'dialect', 'rhythm', 'phrases', 'voice', 'voiceTag', 'firstStep', 'lastStep', 'introducedBy', 'storyRole', 'mapLink', 'minigames', 'canonNotes'],
   }),
