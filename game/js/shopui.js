@@ -18,7 +18,7 @@ import {
   itemIcon, itemStatus, refusalMessage, needsConfirm as needsConfirmFor, buyLabel as buyLabelFor, shopTabs, tabSections, stepTab, keepTab,
   flatItems, keepItem, shortPerk, toonStatus, bevestigRegel, escActie, bevestigGeldig, thumbSpec,
 } from './shoplist.js';
-import { createUndo, undoValid, undoLabel, runUndo, UNDO_MS } from './purchaseundo.js';
+import { createUndo, undoValid, undoLabel, runUndo, settleUndo, UNDO_MS } from './purchaseundo.js';
 
 let root = null;
 let world = null;
@@ -122,7 +122,7 @@ export function openShopMenu(w, s) {
   storyDone = false;
   sel = null;
   armed = null;
-  lastUndo = null;
+  settleUndo(lastUndo); lastUndo = null; // een nog open terugdraaien is voorbij: wat uitgesteld stond, wordt geboekt (besluit 12)
   tab = '';
   if (document.pointerLockElement) document.exitPointerLock();
   if (world.input) world.input.reset();
@@ -144,7 +144,7 @@ export function openShopMenu(w, s) {
 export function closeShopMenu({ save = true } = {}) {
   if (!open) return;
   open = false;
-  lastUndo = null;
+  settleUndo(lastUndo); lastUndo = null; // besluit 12: bij sluiten kan het niet meer terug, dus telt de aankoop nu
   syncUndo();
   finishScratch(true);
   setPreview(null);
@@ -476,9 +476,10 @@ function syncUndo() {
   if (open) syncFooter();
 }
 function setUndo(u) {
+  if (lastUndo && lastUndo !== u) settleUndo(lastUndo); // een volgende aankoop vervangt het aanbod: de vorige telt nu (besluit 12)
   lastUndo = u;
   clearTimeout(undoTimer);
-  if (u) undoTimer = setTimeout(() => { if (lastUndo === u) { lastUndo = null; syncUndo(); } }, UNDO_MS + 50);
+  if (u) undoTimer = setTimeout(() => { if (lastUndo === u) { settleUndo(u); lastUndo = null; syncUndo(); } }, (u.ms || UNDO_MS) + 50);
   syncUndo();
 }
 function doUndo() {
