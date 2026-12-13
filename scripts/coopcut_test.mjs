@@ -1,6 +1,7 @@
 // Samen spelen (#95): cutscenes samen bekijken (coopcut.js): de scène gaat in stukjes naar de gasten en komt heel aan.
 import './node3d.mjs'; // three uit de vendor-cache, zodat de test ook de echte gastheer (cutscenehost.js) kan aanroepen
 import assert from 'node:assert/strict';
+import { deelSceneBekend } from '../game/js/cutregister.js';
 import { STEM_ROOT, stemVeilig, defVeilig, CUT_DEEL_PAUZE, cutGastDoorspelen, cutGastStartDeel, cutDeelDoorgeven, gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
 import { openingActs, END_CARD } from '../game/js/cutscenes.js';
 import { encodeJson, decodeJson, T } from '../game/js/net/codec.js';
@@ -345,7 +346,7 @@ for (const [i, act] of acts.entries()) {
 {
   const verstuurd = [];
   const gast = { coopNet: { role: 'client', joined: true, session: { slot: 2, sendEvent: (b) => { verstuurd.push(b); return true; } } } };
-  const pak = { def: { id: 'x', beats: [] }, lines: [{ speaker: 'Tessa', text: 'Hoi', at: 0, dur: 2 }], duration: 4, anchor: { x: 1, y: 2, facing: 0, z: 0 }, cine: {} };
+  const pak = { def: { id: 'story-D1', beats: [] }, lines: [{ speaker: 'Tessa', text: 'Hoi', at: 0, dur: 2 }], duration: 4, anchor: { x: 1, y: 2, facing: 0, z: 0 }, cine: {} };
   ok(cutGastStartDeel(gast, pak) === true && verstuurd.length >= 1 && verstuurd.every((b) => b.k === 'cutdeel' && b.id >= 1000000), 'een gast deelt zijn scène als cutdeel');
   ok(cutGastStartDeel({ coopNet: { role: 'host', joined: true } }, pak) === false && cutGastStartDeel({}, pak) === false, 'een host of een los spel deelt niet als gast');
   const aangekondigd = [];
@@ -354,6 +355,14 @@ for (const [i, act] of acts.entries()) {
   for (const b of verstuurd) klaar = cutDeelDoorgeven(host, b, 2) || klaar;
   ok(aangekondigd.length === verstuurd.length && aangekondigd.every((b) => b.k === 'cut' && b.van === 2), 'de host geeft elk stuk door met de afzender');
   ok(klaar && klaar.deel === 2 && klaar.lines.length === 1 && klaar.duration === 4, 'de host krijgt het hele pakket, met de afzender als deel');
+  { // audit 13-12 (#1598): een scene die niet in het register staat, komt niet bij de host en niet bij de andere gasten aan
+    const vreemd = []; const g2 = { coopNet: { role: 'client', joined: true, session: { slot: 3, sendEvent: (b) => { vreemd.push(b); return true; } } } };
+    cutGastStartDeel(g2, { ...pak, def: { id: 'door-gast-verzonnen', beats: [] } });
+    const h2 = { coopNet: { role: 'host', hub: { announce: () => true } } }; let r = null;
+    for (const b of vreemd) r = cutDeelDoorgeven(h2, b, 3) || r;
+    ok(vreemd.length >= 1 && r === null, 'een scene-id buiten het register wordt niet gespeeld');
+    ok(deelSceneBekend('story-D1') && deelSceneBekend('story-avond') && !deelSceneBekend('x') && !deelSceneBekend(null), 'register: bekend id en variant ja, verzonnen of leeg nee');
+  }
   ok(cutDeelDoorgeven(host, verstuurd[0], 0) === null && cutDeelDoorgeven(gast, verstuurd[0], 2) === null, 'alleen een gast naar de host; een gast die zelf doorgeeft telt niet');
 }
 

@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { deelSceneBekend } from './cutregister.js';
 // Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. De gastheer speelt een
 // scène (playScript in cutscenehost.js) en stuurt de scène zelf mee als data (de beschrijving, de regels, het anker en
 // de titelkaart); de gast speelt precies dezelfde scène op zijn eigen scherm, in zijn eigen wereld. Of de scène voor iedereen
@@ -175,7 +176,11 @@ export function nieuwCutVerzamelaar() {
       if (huidig.delen.size < huidig.n) return null;
       let s = ''; for (let i = 0; i < huidig.n; i++) s += huidig.delen.get(i);
       const id = huidig.id; huidig = null;
-      try { return leesCutPakket(JSON.parse(s), id); } catch (e) { return null; }
+      try {
+        const pakket = leesCutPakket(JSON.parse(s), id);
+        if (pakket && b.van != null && !deelSceneBekend(pakket.def.id)) return null; // een door een gast gedeelde scene moet in het register van het spel staan (cutregister.js, #1598)
+        return pakket;
+      } catch (e) { return null; }
     },
     reset() { huidig = null; },
   };
