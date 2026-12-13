@@ -3492,7 +3492,7 @@ export function update3D(dt, world) {
       if (playerMesh.userData.qRig) { // de parameters van de state-machine (ADR 0051): water, in de lucht, op de bank
         const qp = playerMesh.userData.qPlayerP || (playerMesh.userData.qPlayerP = {});
         qp.water = !!player.swimming; qp.grounded = !(player.z > 0.25) && !player.vault; qp.vy = player.vz || 0; qp.jump = player.z > 0.05 && player.vz > 0; qp.seated = player.sofaSeat != null; qp.climbing = player.water === 'climb';
-        zetHandelingParams(qp, player.crouching, world.input.isDown('e') || world.input.isDown('f'), world.time, world.paused);   // bukken en E/F (#1310)
+        zetHandelingParams(qp, player.crouching, world.input.isDown('e') || world.input.isDown('f'), world.time, world.paused, player.pickupUntil);   // bukken, E/F en pakken (#1310)
         playerMesh.userData.qParams = qp;
       }
       playerMesh.userData.air = player.vault ? player.airPose || 0 : !player.perch && !player.swimming && player.z > 0.25 ? 0.45 : 0;
