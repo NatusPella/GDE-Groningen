@@ -118,6 +118,7 @@ import { hoofdspeler } from './players.js';
 import { devWarn } from './devwarn.js';
 import { braceKeysHtml } from './keycap.js';
 import { dienstRang } from './dienstrang.js';
+import { basesToSave, basesFromSave, restoreBase } from './storybase.js';
 // Rikus' Radio Nachtstreek studio (radiostudio.js, three.js from the CDN) for the
 // recaps and the epilogue; loaded lazily so Node checks can import this file.
 let studioMod = null, sceneMod = null;
@@ -290,6 +291,15 @@ function dienstTelling(st) {
   if (t === 'vlucht') return getStat('heliRuns'); // Lucht (29-11): het aantal heli-ritten van deze speler (achievements stat heliRuns)
   return jobRounds(st);
 }
+// de teller van nu bij een stap met herhalingen (storybase.js): rondes, ritten of potjes
+function stapTelling(st) {
+  const t = st && st.goal ? st.goal.type : '';
+  if (t === 'dienst') return dienstTelling(st);
+  if (t === 'sideJob') return jobRounds(st);
+  if (t === 'train') return getTrainTripCount();
+  if (t === 'padel') return getPadelMatchCount();
+  return NaN;
+}
 function dienstScene(id) { if (playStepScene(world, id, storyLines(id, {}))) return; playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 }); }
 const landmarksIn = (st) => {
   const [cx, cy] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
@@ -453,6 +463,7 @@ function enter(step) {
   rt.skipForced = false;
   rt.remindN = 0;
   const kept = step && !step.end ? rt.bases.get(step.id) : null;   // back from a kan-stap (or to it): the step goes on where it was
+  if (kept) restoreBase(step, kept, stapTelling(step));   // a base from the save (storybase.js): now the counters of the loaded game are known
   rt.base = kept || {};
   rt.guideT = 0;
   rt.nightWait = false;
@@ -1980,7 +1991,13 @@ export function getStorySave() {
     waived: [...state.waived], voorschot: [...state.voorschot], cards: [...state.cards], flags: [...state.flags],
     ...(state.gate ? { gate: stampGate(state.gate, storyGateProgress()) } : {}),
     ...(state.pick ? { pick: state.pick } : {}),
+    ...stepBasesSave(),
   };
+}
+// The progress of open steps with repeats (storybase.js; audit state machines 13-12, nr. 6): an optional field, an older game ignores it.
+function stepBasesSave() {
+  const bases = basesToSave(rt.bases, (id) => STEP_BY_ID.get(id), (id) => state.done.has(id), stapTelling);
+  return Object.keys(bases).length ? { bases } : {};
 }
 
 // De stand voor de gedeelde poort (unlockgate.js): alleen de eigen voortgang van deze speler. Een gast heeft zijn eigen.
@@ -2061,6 +2078,7 @@ export function applyStorySave(d) {
   if (!state.flags.has(DAY_CLOSE_FLAG) && [...state.done].some((id) => isLastMissionOfDay(id) && STEP_BY_ID.get(id).kind === 'mission')) state.flags.add(DAY_CLOSE_FLAG);
   for (const fl of milestoneFlagsForDone(state.done)) state.flags.add(fl);   // een oude save krijgt de mijlpalen van wat hij al deed (#1136)
   for (const [id, n] of Object.entries(d.fails || {})) if (STEP_BY_ID.has(id) && Number.isFinite(n)) state.fails[id] = Math.min(99, Math.max(0, Math.floor(n))); // verfijning 22-11: een kapotte save mag geen negatief of absurd aantal mislukkingen geven
+  rt.bases = basesFromSave(d.bases, (id) => STEP_BY_ID.get(id), (id) => state.done.has(id));   // a dienst or side-job step goes on where the save left it (storybase.js)
   // no frame with the old save's kisses (player.js runs before updateStory)
   if (world) world.kissUnlocked = kissUnlockedNow();
 }
