@@ -45,7 +45,7 @@ function render(mesh, az, el, W, Hh) {
         const w = ix.map((i) => v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).clone());
         const n = b.subVectors(w[1], w[0]).cross(c.subVectors(w[2], w[0])).normalize();
         let base = m && m.color ? [m.color.r, m.color.g, m.color.b] : [0.6, 0.6, 0.6];
-        if (col) base = [col.getX(ix[0]), col.getY(ix[0]), col.getZ(ix[0])];
+        if (col) base = [col.getX(ix[0]) * (m && m.color ? m.color.r : 1), col.getY(ix[0]) * (m && m.color ? m.color.g : 1), col.getZ(ix[0]) * (m && m.color ? m.color.b : 1)];
         if (m && m.opacity < 0.8) base = [0.35, 0.5, 0.6];
         const lit = 0.45 + 0.55 * Math.abs(n.dot(L));
         const rgb = base.map((k) => Math.min(255, Math.pow(k * lit, 1 / 2.2) * 255));
@@ -69,7 +69,7 @@ function render(mesh, az, el, W, Hh) {
   return buf;
 }
 
-const opts = OPTIONS[field];
+const opts = field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
 const cols = types.length * 2, rows = opts.length;
 const SW = cols * TW, SH = rows * TH;
 const sheet = new Uint8Array(SW * SH * 3);
@@ -78,9 +78,10 @@ for (const o of opts) {
   let c = 0;
   for (const t of types) {
     const [len, wid] = TYPES[t];
-    const veh = { id: 7, model: { name: t, len, wid, color: '#2e5f9e', maxSpeed: 20, accel: 5, brake: 9 }, health: 100, look: { [field]: o.id, color2: '#f9c80e' } };
+    const veh = { id: 7, model: { name: t, len, wid, color: '#2e5f9e', maxSpeed: 20, accel: 5, brake: 9 }, health: 100, look: field === 'wear' ? undefined : { [field]: o.id, color2: '#f9c80e' } };
+    if (field === 'wear') veh.id = o.id;
     const m = buildVehicleMesh(veh);
-    for (const [az, el] of [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]]) {
+    for (const [az, el] of (field === 'wear' ? [[Math.PI * 1.72, 0.3], [Math.PI * 0.72, 0.3]] : [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]])) {
       const tile = render(m, az, el, TW, TH);
       for (let y = 0; y < TH; y++) sheet.set(tile.subarray(y * TW * 3, (y + 1) * TW * 3), ((r * TH + y) * SW + c * TW) * 3);
       c++;

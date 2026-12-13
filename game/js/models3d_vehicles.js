@@ -2,7 +2,7 @@ import { FLAT_SCALE, flatWheelIndex } from './flatlook.js';
 import { LRUCache } from './lrucache.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { makeLodObject } from './lodkit3d.js';
-import { applyVehicleLook } from './vehiclelook3d.js'; // epic Autotuning (#1155): v.look komt er na het bouwen op
+import { applyVehicleLook, applyVehicleWear } from './vehiclelook3d.js'; // epic Autotuning (#1155): v.look komt er na het bouwen op
 import { HABBO_PALETTE, habboMaterial, GeoBuilder, vcMaterial, markShared, composeMatrix, tubeGeometry } from './pixelart3d.js';
 import { buildPersonMesh, seatPose, seatedY, PERSON_RIG, holdPhoneRiding, reachHandFromParent, steerHands } from './models3d_people.js';
 import { boatKind, boatHasCabin } from './boattypes.js';
@@ -4198,6 +4198,7 @@ export function buildVehicleMesh(v) {
   else if (v.dentLog && v.dentLog.length && !v.wrecked) replayDents(group, v);
   if (v.dentLog && v.dentLog.length) syncLooseParts(group, v);
   if ((v.look || (v.model && (v.model.name === 'foodtruck' || v.model.name === 'snackwagen'))) && !v.wrecked) applyVehicleLook(group, v, carBodyFit(v)); // de snackwagen draagt altijd zijn belettering
+  if (!v.look && !v.wrecked) { const wf = carBodyFit(v); applyVehicleWear(group, v, wf && group.userData.wheelRadius ? { ...wf, wr: group.userData.wheelRadius } : wf); } // vuil, roest en een plakker per voertuig (#1421)
   // LOD's (vehiclelod3d.js, op het centrale systeem): niet voor fietsen, steps en het paard (de berijder hoort bij het model)
   // boten: buildBoatMesh (centraal systeem, soort 'boat'); de tankwagen (vettruck 23-11) heeft zijn eigen DitherLOD in buildTankerMesh
   if (!v.isBike && !v.isScooter && !v.isBoat && v._mount !== 'horse' && !v.model.tank) attachVehicleLods(group, v.model.name);
