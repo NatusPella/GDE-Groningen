@@ -298,6 +298,40 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "bezit-paal-dichtbij",
+      "titel": "Het paaltje met bord van dichtbij (#1100)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        },
+        {
+          "bezitNaarPerceel": true,
+          "paal": true,
+          "cam": [
+            -4,
+            -4,
+            2.2
+          ],
+          "kijk": [
+            0,
+            0,
+            2.2
+          ]
+        },
+        {
+          "wacht": 60
+        }
+      ]
     }
   ]
 }

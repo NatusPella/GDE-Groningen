@@ -66,7 +66,7 @@ async function bsMain() {
       if (a.bezitOpen) await bezit.open();
       else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld);
       else if (a.bezitKaart) await bezit.kaart();
-      else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); placePlayer(bezit.eerste.x, bezit.eerste.y); await rustig(); if (a.cam) camOp(bezit.eerste, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
+      else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); let d = bezit.eerste; if (a.paal) { const r = (await import('/js/bezitlive.js')).getBezit().parcels[bezit.eerste.id]; const c = r && (r.c || r.a); if (c) d = { x: c[0], y: c[1] }; } placePlayer(d.x, d.y); await rustig(); if (a.cam) camOp(d, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
       else if (a.toets) await press(a.toets, a.beelden || 2);
       else if (a.wacht) await wacht(a.wacht);
       else if (a.klok != null) clock(a.klok);
