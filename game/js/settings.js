@@ -1,6 +1,7 @@
 import { normalizeKeyBinds, normalizePadBinds } from './controls.js';
 import { migrateSettings, SETTINGS_VERSION } from './savemigrate.js';
 import { VIEW_DISTANCES } from './viewdist.js';
+import { devWarn } from './devwarn.js';
 import { KEYS } from './storagekeys.js';
 import { WORLD_COLOR_MODES } from './worldcolormode.js';
 import { CUTS as FOOTBALL_CUTS, DEFAULT_CUTS as FOOTBALL_CUTS_DEFAULT } from './footballcam.js';
@@ -382,12 +383,17 @@ const SETTINGS_WRITE_DELAY_MS = 200;
 let writeTimer = null;
 let writePending = false;
 let schrijfFoutGemeld = false;
+export const INSTELLINGEN_NIET_BEWAARD = 'Je instellingen konden niet worden bewaard: de opslag van dit apparaat is vol of geblokkeerd. Ze gelden zolang dit venster openstaat; maak ruimte vrij en pas ze daarna nog eens aan.';
 function writeSettingsNow() {
   if (writeTimer) { clearTimeout(writeTimer); writeTimer = null; }
   writePending = false;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...settings, ...newerExtras, v: Math.max(storedVersion, SETTINGS_VERSION) })); schrijfFoutGemeld = false; } catch (e) {
     // 22-11: een volle of geblokkeerde opslag mag niet stil zijn: één waarschuwing in het Foutrapport, de stand blijft in het geheugen
-    if (!schrijfFoutGemeld) { schrijfFoutGemeld = true; console.warn("Instellingen: bewaren mislukt (" + ((e && e.name) || "fout") + ")"); }
+    if (!schrijfFoutGemeld) {
+      schrijfFoutGemeld = true; console.warn("Instellingen: bewaren mislukt (" + ((e && e.name) || "fout") + ")");
+      // P28: ook de speler hoort het (het pauzemenu toont de regel): na een herstart waren de instellingen anders stil weg
+      try { if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('instellingen-niet-bewaard', { detail: INSTELLINGEN_NIET_BEWAARD })); } catch (e2) { devWarn('settings', e2); /* geen melding mogelijk */ }
+    }
   }
 }
 function scheduleSettingsWrite() {

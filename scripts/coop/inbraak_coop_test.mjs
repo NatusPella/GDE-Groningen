@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
 import { standInbraak } from '../../game/js/coopextra.js';
-import { zetInbraak, inbraakMap, codeerInbraak, leesInbraak, verwerkInbraak, I_OPEN, I_NEER, MAX_INBRAAK, inbraakEvent } from '../../game/js/multiplayerinbraak.js';
+import { wisInbraak, genomenVan, inbraakRateOk, INBRAAK_EMMER, zetInbraak, inbraakMap, codeerInbraak, leesInbraak, verwerkInbraak, I_OPEN, I_NEER, MAX_INBRAAK, inbraakEvent } from '../../game/js/multiplayerinbraak.js';
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
@@ -70,6 +70,30 @@ t('het gezocht-niveau is per speler: de gast die inbreekt krijgt de politie, de 
 t('een oudere host negeert het event: niets stort in', () => {
   const { gw, step } = sessie();
   assert.doesNotThrow(() => { gw.coopInbraakStuur('open', 1); step(0.5); });
+});
+
+// audit 13-12, bevindingen 1, 2, 19
+t('wisInbraak: open woningen en genomen buit van de vorige stand vervallen, en de epoch loopt op', () => {
+  const w = {}; zetInbraak(w, 11, I_OPEN); genomenVan(w, 11).add(0);
+  const ep = w.inbraakEpoch | 0;
+  wisInbraak(w);
+  assert.equal(inbraakMap(w).size, 0, 'geen open woning meer'); assert.equal(genomenVan(w, 11).size, 0, 'de buit is weer vol');
+  assert.equal(w.inbraakEpoch, ep + 1);
+});
+t('genomenVan: dezelfde Set per pandzaad, ook als het gebouwobject opnieuw gemaakt wordt', () => {
+  const w = {}; genomenVan(w, 5).add(2);
+  assert.equal(genomenVan(w, 5).has(2), true, 'een herladen tegel geeft de buit niet terug');
+  assert.equal(genomenVan(w, 6).has(2), false);
+});
+t('een gast kan de lijst niet leegspammen: de emmer is begrensd en vult bij met de klok', () => {
+  const w = { time: 100 };
+  let ok = 0; for (let i = 0; i < 50; i++) if (verwerkInbraak(w, 1, inbraakEvent('open', 1000 + i), {})) ok++;
+  assert.equal(ok, INBRAAK_EMMER, 'hoogstens een volle emmer');
+  assert.ok(inbraakMap(w).size <= INBRAAK_EMMER);
+  assert.equal(inbraakRateOk(w, 2, 100), true, 'een andere gast heeft zijn eigen emmer');
+  w.time = 110; assert.equal(verwerkInbraak(w, 1, inbraakEvent('open', 5000), {}), true, 'na tien seconden weer ruimte');
+  const z = { time: 0 }; for (let i = 0; i < 20; i++) inbraakRateOk(z, 1, 0);
+  assert.equal(inbraakRateOk(z, 1, 0), false, 'ook bij tijd 0 blijft de emmer leeg (één klok)');
 });
 
 console.log(`inbraak_coop_test: ${n} tests ok`);

@@ -167,7 +167,7 @@ export const schoonNiveau = (x) => (typeof x === 'string' && Object.prototype.ha
 export const wereldTekst = (niveau) => (schoonNiveau(niveau) ? `Wereld: ${NIVEAU_LABEL[niveau]}` : '');
 const som = (a) => crc16(`${a.v}|${a.n}|${a.s}|${a.m}|${a.g}|${a.p}|${a.i}|${a.h}|${a.t}`);
 
-export const maakId = (rand = Math.random, n = 10) => { let s = ''; for (let i = 0; i < n; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(rand() * 36)]; return s; };
+export const maakId = (rand = null, n = 10) => { const r0 = !rand || rand === Math.random ? () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 : rand; rand = r0; let s = ''; for (let i = 0; i < n; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(rand() * 36)]; return s; };
 
 // info: { naam, spelers, max, versie, proto, id, hostKey, nu }. Geeft een tekst, of null als de gegevens niet kloppen (nooit
 // een halve aankondiging). De kamercode staat er niet in; de publieke hostsleutel wel (#795).

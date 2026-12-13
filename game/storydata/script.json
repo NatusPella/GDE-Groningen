@@ -2168,7 +2168,8 @@
      "text": "Fijn, die nieuwe band van de garage. Ze vroegen niks.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -9272,10 +9273,11 @@
      "text": "Jelles oma belt Trijntje elk jaar op haar verjaardag.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.7
-     }
+     },
+     "rec": "lines"
     },
     {
      "speaker": "Geesje",
@@ -10049,7 +10051,8 @@
      "text": "De Escapade? Er zit een zender in. Die raken we niet kwijt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -12688,7 +12691,8 @@
      "text": "Jij bent mooi.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     }
    ]
   },
@@ -17497,7 +17501,8 @@
      "text": "Camera één kijkt naar de koffieautomaat. Wacht tot hij wegdraait.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -17506,7 +17511,8 @@
      "text": "Nu. Achter de plant.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -17514,7 +17520,8 @@
      "text": "Camera twee draait langzaam over de deuren. Onder hem door.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -17523,7 +17530,8 @@
      "text": "Ik voel me een kat.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -17531,7 +17539,8 @@
      "text": "Camera drie hangt boven de serverdeur. Ik tel tot drie.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -17540,7 +17549,8 @@
      "text": "Eén, twee, binnen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -17548,7 +17558,8 @@
      "text": "Dat was netjes.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     }
    ]
@@ -17571,7 +17582,8 @@
      "text": "Hier lang, hoor. De koffieautomaat is die kant op.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -17579,7 +17591,8 @@
      "text": "Dank u. Wij kijken even rond.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -17588,7 +17601,8 @@
      "text": "Camera één piept soms. Niet schrikken.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tammo",
@@ -17596,7 +17610,8 @@
      "text": "Wij schrikken nooit.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Accountmanager",
@@ -17604,7 +17619,8 @@
      "text": "Ik bel even een collega. Loopt u maar door.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -17612,7 +17628,8 @@
      "text": "Dat is onze kans. Deur drie.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -17621,7 +17638,8 @@
      "text": "Hij belt echt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     }
    ]
   },
@@ -27851,7 +27869,8 @@
      "text": "Valt me niet tegen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     }
    ]
   },

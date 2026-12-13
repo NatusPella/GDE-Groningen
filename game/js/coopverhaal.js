@@ -120,8 +120,8 @@ export function pasVerhaalToe(data, stapId) {
 
 // De tekst die de gast ziet bij een verhaalopdracht (vooruit: spoilerwaarschuwing en bevestiging).
 export function statusTekst(status, label, rest = 10) {
-  if (status === 'gedaan') return `Meedoen met ${label}? Die heb je in je eigen verhaal al gedaan: je krijgt alleen de beloning. J = ja, N = nee (anders doe je over ${Math.ceil(rest)} seconden mee).`;
-  if (status === 'vooruit') return `Spoilerwaarschuwing: ${label} komt in jouw eigen verhaal pas later. Doe je mee, dan springt jouw verhaal mee naar deze stap en slaat het de stappen ertussen over. Meedoen? J = ja, N = nee (zonder antwoord doe je niet mee, nog ${Math.ceil(rest)} seconden).`;
+  if (status === 'gedaan') return `Meedoen met ${label}? Die heb je in je eigen verhaal al gedaan: je krijgt alleen de beloning. {J} = ja, {N} = nee (anders doe je over ${Math.ceil(rest)} seconden mee).`;
+  if (status === 'vooruit') return `Spoilerwaarschuwing: ${label} komt in jouw eigen verhaal pas later. Doe je mee, dan springt jouw verhaal mee naar deze stap en slaat het de stappen ertussen over. Meedoen? {J} = ja, {N} = nee (zonder antwoord doe je niet mee, nog ${Math.ceil(rest)} seconden).`;
   return null;
 }
 // De melding bij een gelukte opdracht, voor wie hem meespeelde.

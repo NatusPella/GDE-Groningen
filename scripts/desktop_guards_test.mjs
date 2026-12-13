@@ -41,4 +41,13 @@ ok(/insideDir\(GAME_DIR, file\)/.test(main), 'de app://-controle gebruikt inside
 ok(!/file\.startsWith\(GAME_DIR\)/.test(main), 'de oude stringprefix-controle is weg');
 ok(/require\('\.\/guards\.cjs'\)/.test(main), 'main.js laadt guards.cjs');
 
+// audit 13-12: toestemmingsvragen van de pagina: alleen volledig scherm en pointerlock
+{
+  const { rechtToegestaan } = require('../desktop/guards.cjs');
+  for (const r of ['fullscreen', 'pointerLock']) ok(rechtToegestaan(r) === true, 'toegestaan: ' + r);
+  for (const r of ['media', 'geolocation', 'notifications', 'midi', 'clipboard-read', 'openExternal', 'display-capture', '', undefined, null]) ok(rechtToegestaan(r) === false, 'geweigerd: ' + r);
+  ok(/setPermissionRequestHandler[\s\S]{0,120}rechtToegestaan/.test(main) && /setPermissionCheckHandler[\s\S]{0,100}rechtToegestaan/.test(main), 'main.js stelt beide handlers in');
+  ok(/try \{ rel = decodeURIComponent/.test(main), 'een kapot %-teken in een app://-url geeft een 400');
+}
+
 console.log(`desktop_guards_test: ${n} checks ok`);

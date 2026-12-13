@@ -25,7 +25,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSyntax, checkSyntaxAsync } from './lib/syntaxcheck.mjs';
-import { SERIE, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, dataCacheAanwezig } from './lib/testloop.mjs';
+import { SERIE, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, skipToegestaan, dataCacheAanwezig } from './lib/testloop.mjs';
 import { heeftVendorCache } from './lib/vendorcache.mjs';
 import { findWorld } from './lib/worldlocator.mjs';
 import { EXCLUDED, SLOW, MISSING_DATA, listFiles, slowFactor } from './run_tests.mjs';
@@ -64,7 +64,7 @@ const NIET_NODIG = /Cannot find (package|module)[^\n]*['"]three['"]|vendor[\\/]+
 export function statusVan(res) {
   if (res.timedOut) return 'TIMEOUT';
   if (res.code === 0) return /^SKIP\b/m.test(res.out) ? 'SKIP' : 'PASS';
-  if (MISSING_DATA.test(res.out) || NIET_NODIG.test(res.out)) return 'SKIP';
+  if ((MISSING_DATA.test(res.out) || NIET_NODIG.test(res.out)) && skipToegestaan(res.out)) return 'SKIP'; // alleen als de ontbrekende data de oorzaak is (audit 13-12)
   return 'FAIL';
 }
 function itemUitRes(fase, id, naam, res, ms) {

@@ -16,7 +16,7 @@ const enabled = FLAGS.hitch || !!globalThis.__hitchOn;
 // #1534: licht meetpad voor de lokale haperingenlog (hitchlog.js): alleen de sectietijden (geen GL-omwikkeling, geen totalen); aan zolang
 // de log aan staat. Een gat tussen twee beelden krijgt de zwaarste onderdelen van het vorige beeld, want daar zat het werk.
 let light = false;
-let lightPrevTop = [];
+let lightPrevRaw = null;
 
 let t0 = 0;
 let tLast = 0;
@@ -44,7 +44,7 @@ function topSections(list) {
 
 export const probe = {
   on: enabled,
-  setLight(on) { light = !!on; if (!light) lightPrevTop = []; },
+  setLight(on) { light = !!on; if (!light) lightPrevRaw = null; },
   begin(now) {
     if (!enabled) {
       if (light) { t0 = tLast = performance.now(); sections = []; programs = []; }
@@ -134,12 +134,16 @@ export const probe = {
     if (!enabled) {
       if (!light) return;
       const cpuL = performance.now() - t0;
+      // golf3-p27: topSections (filter, sort, map met template-strings) en de split van die strings draaien alleen voor een beeld dat de
+      // drempel haalt; de ruwe paren van het vorige beeld blijven bewaard voor een gat zonder eigen werk
+      if (!(Math.max(gapMs, cpuL) >= hitchlog.threshold)) { lightPrevRaw = sections; return; }
       const top = topSections(sections);
       const split = (l) => { const i = l.lastIndexOf(' '); return [l.slice(0, i), +l.slice(i + 1)]; };
       // gat zonder eigen werk: de schuld ligt bij het vorige beeld
-      const blame = gapMs > cpuL * 1.5 && lightPrevTop.length ? lightPrevTop : top;
+      const prevTop = gapMs > cpuL * 1.5 && lightPrevRaw ? topSections(lightPrevRaw) : [];
+      const blame = prevTop.length ? prevTop : top;
       hitchlog.frame({ gap: gapMs, cpu: cpuL, top: blame.map(split), hidden, programs: programs.length });
-      lightPrevTop = top;
+      lightPrevRaw = sections;
       return;
     }
     if (inputAt) {

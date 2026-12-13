@@ -1,7 +1,8 @@
 // Samen spelen (#95): cutscenes samen bekijken (coopcut.js): de scène gaat in stukjes naar de gasten en komt heel aan.
 import './node3d.mjs'; // three uit de vendor-cache, zodat de test ook de echte gastheer (cutscenehost.js) kan aanroepen
 import assert from 'node:assert/strict';
-import { cutGastDoorspelen, cutGastStartDeel, cutDeelDoorgeven, gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
+import { deelSceneBekend } from '../game/js/cutregister.js';
+import { STEM_ROOT, stemVeilig, defVeilig, CUT_DEEL_PAUZE, cutGastDoorspelen, cutGastStartDeel, cutDeelDoorgeven, gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
 import { openingActs, END_CARD } from '../game/js/cutscenes.js';
 import { encodeJson, decodeJson, T } from '../game/js/net/codec.js';
 import { Reliable } from '../game/js/net/protocol.js';
@@ -52,7 +53,7 @@ for (const [i, act] of acts.entries()) {
   ok(leesCutPakket({ def: {}, lines: new Array(500).fill({}), duration: 5 }, 1) === null, 'te veel regels');
   ok(cutStukken(1, { def: { x: 'a'.repeat(100000) } }).length === 0, 'te grote scène wordt niet gestuurd');
   // een nieuwe scène onderbreekt een halve
-  const a = cutStukken(1, { def: { a: 'x'.repeat(2000) }, lines: [], duration: 3, anchor: null, cine: {} }), b = cutStukken(2, { def: { b: 1 }, lines: [], duration: 3, anchor: null, cine: {} });
+  const a = cutStukken(1, { def: { id: 'a', a: 'x'.repeat(2000) }, lines: [], duration: 3, anchor: null, cine: {} }), b = cutStukken(2, { def: { id: 'b', b: 1 }, lines: [], duration: 3, anchor: null, cine: {} });
   v.voegToe(a[0]); const r = v.voegToe(b[0]);
   ok(r && r.id === 2, 'een nieuwe scène vervangt een halve');
 }
@@ -93,15 +94,15 @@ for (const [i, act] of acts.entries()) {
 {
   const { attachVoices } = await import('../game/js/cinematics.js');
   const lines = [
-    { speaker: 'Tammo', text: 'Deze regel speelt de scène zelf af.', at: 1, dur: 2.5, own: true, voice: 'https://example.invalid/audio/voicelines/story/a.ogg' },
+    { speaker: 'Tammo', text: 'Deze regel speelt de scène zelf af.', at: 1, dur: 2.5, own: true, voice: STEM_ROOT + 'story/a.ogg' },
     { speaker: 'Tessa', text: 'Deze regel hoort bij de scène.', at: 4, dur: 3, own: true, clue: true, card: 'Tessa' },
   ];
-  const p = cutPakket({ def: { id: 'mission' }, lines, duration: 8, anchor: null, cine: { id: 'mission-scene' }, voices: [null, { src: 'https://example.invalid/audio/voicelines/story/b.ogg', dur: 2 }] });
+  const p = cutPakket({ def: { id: 'mission' }, lines, duration: 8, anchor: null, cine: { id: 'mission-scene' }, voices: [null, { src: STEM_ROOT + 'story/b.ogg', dur: 2 }] });
   const v = nieuwCutVerzamelaar(); let uit = null; for (const s of cutStukken(31, p)) uit = v.voegToe(s) || uit;
   ok(uit && uit.lines.length === 2, 'de regels komen heel aan');
   ok(uit.lines[0].own === true && uit.lines[1].own === true, 'own komt mee (de gast speelt de stemmen niet zelf na)');
   ok(uit.lines[0].voice === lines[0].voice, 'de eigen opname komt mee');
-  ok(uit.lines[1].voice === 'https://example.invalid/audio/voicelines/story/b.ogg', 'de opname uit de hulplijst van de scène komt mee');
+  ok(uit.lines[1].voice === STEM_ROOT + 'story/b.ogg', 'de opname uit de hulplijst van de scène komt mee');
   ok(uit.lines[1].clue === true && uit.lines[1].card === 'Tessa', 'clue en de naamkaart komen mee');
   // de voice-resolver: met own of een eigen opname zoekt hij niets op, dus de tijden en de duur blijven staan
   const a = { lines: uit.lines, duration: uit.duration };
@@ -345,7 +346,7 @@ for (const [i, act] of acts.entries()) {
 {
   const verstuurd = [];
   const gast = { coopNet: { role: 'client', joined: true, session: { slot: 2, sendEvent: (b) => { verstuurd.push(b); return true; } } } };
-  const pak = { def: { id: 'x', beats: [] }, lines: [{ speaker: 'Tessa', text: 'Hoi', at: 0, dur: 2 }], duration: 4, anchor: { x: 1, y: 2, facing: 0, z: 0 }, cine: {} };
+  const pak = { def: { id: 'story-D1', beats: [] }, lines: [{ speaker: 'Tessa', text: 'Hoi', at: 0, dur: 2 }], duration: 4, anchor: { x: 1, y: 2, facing: 0, z: 0 }, cine: {} };
   ok(cutGastStartDeel(gast, pak) === true && verstuurd.length >= 1 && verstuurd.every((b) => b.k === 'cutdeel' && b.id >= 1000000), 'een gast deelt zijn scène als cutdeel');
   ok(cutGastStartDeel({ coopNet: { role: 'host', joined: true } }, pak) === false && cutGastStartDeel({}, pak) === false, 'een host of een los spel deelt niet als gast');
   const aangekondigd = [];
@@ -354,8 +355,39 @@ for (const [i, act] of acts.entries()) {
   for (const b of verstuurd) klaar = cutDeelDoorgeven(host, b, 2) || klaar;
   ok(aangekondigd.length === verstuurd.length && aangekondigd.every((b) => b.k === 'cut' && b.van === 2), 'de host geeft elk stuk door met de afzender');
   ok(klaar && klaar.deel === 2 && klaar.lines.length === 1 && klaar.duration === 4, 'de host krijgt het hele pakket, met de afzender als deel');
+  { // audit 13-12 (#1598): een scene die niet in het register staat, komt niet bij de host en niet bij de andere gasten aan
+    const vreemd = []; const g2 = { coopNet: { role: 'client', joined: true, session: { slot: 3, sendEvent: (b) => { vreemd.push(b); return true; } } } };
+    cutGastStartDeel(g2, { ...pak, def: { id: 'door-gast-verzonnen', beats: [] } });
+    const h2 = { coopNet: { role: 'host', hub: { announce: () => true } } }; let r = null;
+    for (const b of vreemd) r = cutDeelDoorgeven(h2, b, 3) || r;
+    ok(vreemd.length >= 1 && r === null, 'een scene-id buiten het register wordt niet gespeeld');
+    ok(deelSceneBekend('story-D1') && deelSceneBekend('story-avond') && !deelSceneBekend('x') && !deelSceneBekend(null), 'register: bekend id en variant ja, verzonnen of leeg nee');
+  }
   ok(cutDeelDoorgeven(host, verstuurd[0], 0) === null && cutDeelDoorgeven(gast, verstuurd[0], 2) === null, 'alleen een gast naar de host; een gast die zelf doorgeeft telt niet');
 }
 
 console.log(`coopcut_test: ${n} ok`);
 
+
+// audit 13-12 (veiligheid 2): wat een andere speler stuurt is data van buiten
+{
+  ok(stemVeilig('../lines/atc/atc_x.mp3') && stemVeilig(STEM_ROOT + 'story/a.ogg') && stemVeilig(STEM_ROOT + 'lines/atc/atc_x.mp3'), 'een opname uit de eigen map mag');
+  for (const slecht of ['https://kwaad.example/x.mp3', 'http://kwaad.example/audio/voicelines/x.mp3', STEM_ROOT + '../../x.mp3', '../../x.mp3', '../lines/../x.mp3', STEM_ROOT + 'a/../b.mp3', STEM_ROOT + 'x.exe', STEM_ROOT + 'x.mp3?y=1', 'data:audio/mp3;base64,AAAA', '', 5, null]) ok(!stemVeilig(slecht), 'geweigerd: ' + String(slecht).slice(0, 40));
+  const echt = { def: { id: 'x', set: 'kantoor' }, lines: [{ speaker: 'A<b>', text: '<img src=x onerror=1>Hoi', at: 1, dur: 2, voice: 'https://kwaad.example/x.mp3' }, { speaker: 'B', text: 'ok', at: 4, dur: 2, voice: STEM_ROOT + 'story/b.ogg' }], duration: 6, anchor: null, cine: {} };
+  const r = leesCutPakket(echt, 1);
+  ok(r && !('voice' in r.lines[0]) && r.lines[1].voice === STEM_ROOT + 'story/b.ogg', 'een vreemde opname valt weg, de eigen blijft');
+  ok(!/[<>]/.test(r.lines[0].text) && !/[<>]/.test(r.lines[0].speaker), 'opmaakstekens zijn uit de tekst');
+  ok(leesCutPakket({ ...echt, def: { set: 'kantoor' } }, 1) === null, 'een scène zonder id wordt geweigerd');
+  ok(leesCutPakket({ ...echt, def: { id: 'x', plaat: 'https://kwaad.example/p.png' } }, 1) === null, 'een URL in de beschrijving wordt geweigerd');
+  ok(leesCutPakket({ ...echt, def: { id: 'x', cues: [{ look: 'mid:berend,bakkie@1' }] } }, 1) !== null, 'gewone verwijzingen met een dubbele punt blijven kunnen');
+  ok(defVeilig({ a: ['app://x'] }) === false && defVeilig({ a: '//x/y' }) === false && defVeilig({ a: 'kantoor' }) === true, 'defVeilig');
+  // frequentiegrens op de host: dezelfde gast kan niet om de haverklap een scène opdringen
+  const gast = []; const w = { time: 100, coopNet: { role: 'host', hub: { announce: (b) => gast.push(b) } } };
+  const stuk = (id) => ({ k: 'cutdeel', id, n: 2, i: 0, d: 'x' });
+  ok(cutDeelDoorgeven(w, stuk(1000001), 1) === null && gast.length === 1, 'de eerste scène gaat door');
+  ok(cutDeelDoorgeven(w, { ...stuk(1000001), i: 1 }, 1) === null && gast.length === 2, 'het volgende stuk van dezelfde scène ook');
+  cutDeelDoorgeven(w, stuk(1000002), 1); ok(gast.length === 2, 'een tweede scène binnen ' + CUT_DEEL_PAUZE + ' s wordt niet doorgegeven');
+  cutDeelDoorgeven(w, stuk(1002001), 2); ok(gast.length === 3, 'een andere gast heeft zijn eigen ruimte');
+  w.time += CUT_DEEL_PAUZE + 1; cutDeelDoorgeven(w, stuk(1000003), 1); ok(gast.length === 4, 'na de pauze weer een scène');
+  cutDeelDoorgeven(w, { k: 'cutdeel', id: 1000009, n: 'x', i: 0, d: 'x' }, 3); ok(gast.length === 4, 'stukken met een verkeerd type gaan niet door');
+}

@@ -21,7 +21,7 @@
 
 - **Beeld:** kwaliteit, en Wereldkleur (Uit, Subtiel, Drukwerk; Subtiel is standaard). Wie een kleurenblindmodus kiest, krijgt geen demping.
 - **Geluid en ondertitels:** volumes, de grootte van de ondertitels en Dichtheid van het vlak (Vol, Zacht, Licht; bij Contrast Hoog blijft het vol). Hier kies je ook je radiozender.
-- **Toegankelijkheid** (per speler, bewaard op dit apparaat): kleurenblindmodi, grootte van de interface, Beweging beperken, **Schermschudden** (Aan, Minder, Uit; ook voor de camerazwaai in scènes), **Vormen bij kleur** (cijfer en zwaardere rand bij de wantedsterren en een gestreepte rand van de kaart tijdens een zoektocht) en **Tikken in plaats van ingedrukt houden** voor Rennen, Richten of beide (alleen te voet).
+- **Toegankelijkheid** (per speler, bewaard op dit apparaat): kleurenblindmodi, grootte van de interface, Minder beweging, **Schermschudden** (Aan, Minder, Uit; ook voor de camerazwaai in scènes), **Vormen bij kleur** (cijfer en zwaardere rand bij de wantedsterren en een gestreepte rand van de kaart tijdens een zoektocht) en **Tikken in plaats van ingedrukt houden** voor Rennen, Richten of beide (alleen te voet).
 - **Besturing:** toetsen en knoppen aanpassen.
 - **Samen spelen:** je naam aanpassen (met controle op verboden woorden en echte namen) en je akkoord intrekken.
 - **Privacy:** live bussen en live treinen staan standaard aan, ook bij Alleen spelen, elk met een eigen uitzetter. Live treinen worden alleen opgevraagd binnen 400 meter van een station en niet in Samen spelen. In de webversie worden ze niet opgevraagd.

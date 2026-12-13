@@ -163,8 +163,9 @@ export function tikRijders(world, dt) {
 function stuurHud(world, ctx, dt, nu = false) {
   ctx.hudT += dt;
   const w = ctx.wereld, v = w.treinHudView || null, u = w.treinHudUitslag || null;
+  if (!nu && ctx.hudT < HUD_S) return; // eerst de tijdcontrole: de handtekening kost elk beeld een JSON.stringify (audit 13-12)
   const sig = JSON.stringify([v, u]);
-  if (sig === ctx.hudSig || (!nu && ctx.hudT < HUD_S)) return;
+  if (sig === ctx.hudSig) return;
   ctx.hudSig = sig; ctx.hudT = 0;
   if (world.coopTreinHud) world.coopTreinHud(ctx.slot, v ? { ...v, uitslag: u } : null);
 }

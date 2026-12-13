@@ -180,11 +180,14 @@ export class MqttBackend extends Backend {
   }
   join(topic, onOffer, timeoutMs = 6000) {
     this.base = `gde/coop/${topic}`;
-    let got = false;
+    // Audit 13-12: een onderwerp is openbaar, dus ieder kan er rommel op zetten. Het eerste bericht telt pas als de gast het kon lezen
+    // (onOffer geeft false bij een bericht dat niet te ontsleutelen is); rommel wordt overgeslagen en de gast blijft wachten.
+    let got = false, bezig = false;
     this._run(timeoutMs, () => this._send(mqtt.subscribe(1, this.base + '/o')), (p) => {
-      if (p.topic !== this.base + '/o' || !p.payload || got) return;
-      got = true;
-      onOffer(p.payload, (answer) => this._send(mqtt.publish(this.base + '/a', answer, false)));
+      if (p.topic !== this.base + '/o' || !p.payload || got || bezig) return;
+      bezig = true;
+      Promise.resolve().then(() => onOffer(p.payload, (answer) => this._send(mqtt.publish(this.base + '/a', answer, false))))
+        .then((ok) => { if (ok !== false) got = true; }, () => {}).then(() => { bezig = false; });
     });
   }
   // Openbare sessielijst (#438): elke host een eigen vastgehouden onderwerp onder het vaste onderwerp van de lijst; wie luistert abonneert zich op allemaal
@@ -224,13 +227,14 @@ export class PeerJsBackend extends Backend {
   join(topic, onOffer, timeoutMs = 6000) {
     const hostId = 'gde' + topic.slice(0, 24);
     this.id = 'gde' + rid(this.rand, 16); this.url = this._url(this.id);
-    let got = false;
+    let got = false, bezig = false;
     this._connect(timeoutMs, () => {}, (data) => {
       let m; try { m = JSON.parse(data); } catch (e) { return; }
       if (m.type === 'OPEN') { this._set('ok'); this._send(JSON.stringify({ type: 'OFFER', dst: hostId, payload: { gde: 'hallo' } })); }
-      else if (m.type === 'OFFER' && m.payload && m.payload.gde === 'aanbod' && m.payload.blob && !got) {
-        got = true;
-        onOffer(m.payload.blob, (answer) => this._send(JSON.stringify({ type: 'ANSWER', dst: hostId, payload: { gde: 'antwoord', blob: answer } })));
+      else if (m.type === 'OFFER' && m.payload && m.payload.gde === 'aanbod' && m.payload.blob && !got && !bezig) {
+        bezig = true;
+        Promise.resolve().then(() => onOffer(m.payload.blob, (answer) => this._send(JSON.stringify({ type: 'ANSWER', dst: hostId, payload: { gde: 'antwoord', blob: answer } }))))
+          .then((ok) => { if (ok !== false) got = true; }, () => {}).then(() => { bezig = false; });
       }
     });
   }
@@ -266,7 +270,13 @@ export class MultiSignaler {
     this.hosting = true; for (const b of this.backends) b.hosting = true;
   }
   join(topic, onOffer) {
-    const offer = (blob, reply) => { if (!this.done) { this.done = true; onOffer(blob, (a) => { reply(a); this.timers.setTimeout(() => this.close(), 1500); }); } };
+    // een aanbod telt pas als de gast het kon lezen (onOffer geeft dan niet false): rommel van een vreemde sluit de kamer niet af (audit 13-12)
+    const offer = (blob, reply) => {
+      if (this.done || this.bezigMet) return false;
+      this.bezigMet = true;
+      return Promise.resolve().then(() => onOffer(blob, (a) => { reply(a); this.timers.setTimeout(() => this.close(), 1500); }))
+        .then((ok) => { if (ok !== false) this.done = true; this.bezigMet = false; return ok; }, (e) => { this.bezigMet = false; throw e; });
+    };
     this._go = (b) => b.join(topic, offer, this.brokerTimeout);
     this.backends = this._make();
     for (const b of this.backends) b.join(topic, offer, this.brokerTimeout);

@@ -114,7 +114,7 @@ export const BIJBAAN_TEKST = {
   nietGedeeld: 'Deze bijbaan doe je alleen in je eigen spel.',
   alleenEigenSpel: 'Alleen bij wie het spel opende; doe intussen je eigen ding.', // #819
   alleenOpener: (label) => `${label} start wie het spel opende. Begint die, dan doe je mee.`, // S4b: gastStart false
-  hostStart: (naam, label) => `${naam} begon ${label}. Doe je mee? J = ja, N = nee.`,
+  hostStart: (naam, label) => `${naam} begon ${label}. Doe je mee? {J} = ja, {N} = nee.`,
   hostNee: 'Je doet niet mee: je krijgt geen loon voor deze baan.',
   wedstrijd: 'Er loopt al een wedstrijd. Wacht of doe mee.',
   nee: 'Je doet niet mee: je kijkt mee tot de volgende baan.',
@@ -364,7 +364,7 @@ export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = nu
   const regel = BIJBAAN_REGELS[id];
   for (const s of tweedeKansBijbaan(st, verbondenSet(world))) {
     if (s > 0) n.hub.announce(uitEvent(st, regel.rol, regel.hulp), s);
-    else meldHost(world, `Doe je mee met de volgende ronde van ${st.label}? J = ja, N = nee.`);
+    else meldHost(world, `Doe je mee met de volgende ronde van ${st.label}? {J} = ja, {N} = nee.`);
   }
   if (betaald.length && n.hub) { // en elke gast zijn eigen kaart (bericht 'beloningkaart'; een oude client negeert het): zijn eigen bedrag en de namen van wie meedeed
     const namen = [0, ...betaald.map((x) => x.slot)].map((s) => { const r = (world.coopSpelers || []).find((x) => x.slot === s); return { slot: s, naam: r ? r.naam : '', kleur: r ? r.kleur : undefined, vorm: r ? r.vorm : undefined }; });
@@ -696,13 +696,13 @@ export function bijbaanKaartModel(world) {
     const staten = Object.values(n.bijbanen || {}).filter((st) => actief(st) && !st.gesloten && Object.values(st.keuze).includes('wacht'));
     const st = staten.find((q) => q.keuze[0] === 'wacht') || staten[0];
     if (!st) return null;
-    if (st.keuze[0] === 'wacht') return { soort: 'uitnodiging', titel: 'Meedoen?', regels: [`${st.wie || 'Een speler'} begon ${st.label}.`], voet: `J = ja, N = nee (zonder antwoord doe je niet mee en krijg je geen loon). Nog ${Math.ceil(st.rest)} seconden.` };
+    if (st.keuze[0] === 'wacht') return { soort: 'uitnodiging', titel: 'Meedoen?', regels: [`${st.wie || 'Een speler'} begon ${st.label}.`], voet: `{J} = ja, {N} = nee (zonder antwoord doe je niet mee en krijg je geen loon). Nog ${Math.ceil(st.rest)} seconden.` };
     const regels = Object.keys(st.keuze).map(Number).map((s) => `${naamVan(world, s)}: ${st.keuze[s] === 'ja' ? 'doet mee' : st.keuze[s] === 'nee' ? 'doet niet mee' : 'kiest nog'}`);
     return { soort: 'uitnodiging', titel: `${st.label}: uitnodiging verstuurd`, regels, voet: `Nog ${Math.ceil(st.rest)} seconden.` };
   }
   const G = world.coopBijbaanGast; if (!G || !G.uitn) return null;
   const u = G.uitn;
-  return { soort: 'uitnodiging', titel: 'Meedoen?', regels: [`${u.wie || 'De ander'} begint ${u.label}. Jij bent ${u.rol}. ${u.hulp}`, 'J = ja, N = nee (zonder antwoord kijk je mee).'], voet: `Nog ${Math.ceil(u.rest)} seconden. Wie meedoet krijgt bij elke ronde de volledige beloning.` };
+  return { soort: 'uitnodiging', titel: 'Meedoen?', regels: [`${u.wie || 'De ander'} begint ${u.label}. Jij bent ${u.rol}. ${u.hulp}`, '{J} = ja, {N} = nee (zonder antwoord kijk je mee).'], voet: `Nog ${Math.ceil(u.rest)} seconden. Wie meedoet krijgt bij elke ronde de volledige beloning.` };
 }
 
 // Elke frame bij elke speler (coopnet.js tickCoopNet): bij een gast J en N en het aftellen van de uitnodiging, de resterende tijd van de baan tikt mee.

@@ -89,6 +89,18 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (man)|t Is mooi weer vandoag, nait?": {
+"src": "phrase_2_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "nl",
+"voice": "Sadaltager",
+"input": "t Is mooi weer vandoag, nait?",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-13",
+"dialect-nog-te-doen": "standaard-Nederlands ingesproken"
+},
 "Stadjer (man)|t Is mooi weer vandoag, net?": {
 "src": "phrase_2_v0.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -189,6 +201,18 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (oud)|t Is mooi weer vandoag, nait?": {
+"src": "phrase_2_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "nl",
+"voice": "Enceladus",
+"input": "t Is mooi weer vandoag, nait?",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-13",
+"dialect-nog-te-doen": "standaard-Nederlands ingesproken"
+},
 "Stadjer (oud)|t Is mooi weer vandoag, net?": {
 "src": "phrase_2_v2.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -288,6 +312,18 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (vrouw)|t Is mooi weer vandoag, nait?": {
+"src": "phrase_2_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "nl",
+"voice": "Despina",
+"input": "t Is mooi weer vandoag, nait?",
+"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-13",
+"dialect-nog-te-doen": "standaard-Nederlands ingesproken"
 },
 "Stadjer (vrouw)|t Is mooi weer vandoag, net?": {
 "src": "phrase_2_v1.ogg",

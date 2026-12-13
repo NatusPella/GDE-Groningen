@@ -44,6 +44,7 @@ export function startFocus(items, startKeuze) {
 
 // Toetsen. index = de rij met focus. Geeft { focus: i } of { kies: id } of null. Pijlen en WASD lopen door de rijen (rond), 1 tot 9 kiezen een
 // rij, Enter en spatie kiezen de rij met focus. Escape en Backspace doen niets: Afsluiten is een rij en het menu is het begin van het spel.
+const CIJFER_UIT = ['afsluiten', 'melden', 'update'];
 export function menuToets(key, index, items) {
   const n = items.length;
   if (!n) return null;
@@ -52,7 +53,8 @@ export function menuToets(key, index, items) {
   if (['ArrowDown', 'ArrowRight', 's', 'S', 'd', 'D'].includes(k)) return { focus: (index + 1) % n };
   if (k === 'Home') return { focus: 0 };
   if (k === 'End') return { focus: n - 1 };
-  if (/^[1-9]$/.test(k)) { const i = Number(k) - 1; return i < n ? { kies: items[i].id } : null; }
+  // P28: een losse cijfertoets sluit de app of opent de browser niet: Afsluiten, Melden en Update kies je met de pijlen en Enter
+  if (/^[1-9]$/.test(k)) { const i = Number(k) - 1; return i < n && !CIJFER_UIT.includes(items[i].id) ? { kies: items[i].id } : null; }
   if (k === 'Enter' || k === ' ') return { kies: items[((index % n) + n) % n].id };
   return null;
 }

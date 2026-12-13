@@ -15,6 +15,7 @@
 // lopende groep houdt zijn stand: een verzoek voegt alleen een deelnemer toe en overschrijft stap, doelen of keuzes nooit.
 import { playerBusy, gastSideJob } from './busy.js';
 import { standVan, antwoord as meedoenAntwoord, erfHost } from './coopmeedoen.js';
+import { jnAntwoord } from './jnvraag.js';
 export const MAX_GROEPEN = 8;  // meer gelijktijdige opdrachten dan dit kent het spel niet (zoals FOCI_MAX bij de foci)
 const ID_MAX = 48, LABEL_MAX = 80, STAP_MAX = 90, MAX_DOELEN = 12;
 
@@ -173,10 +174,10 @@ export const MISSIE_TEKST = {
   nietJouwBeurt: 'Deze opdracht is nog niet aan de beurt in jouw verhaal.',
   nietBijStart: 'Ga bij het startpunt staan en druk op E.',
   vraagt: (label) => `Je vraagt ${label} te starten.`,
-  hostStart: (naam, label) => `${naam} start ${label}. Meedoen? J = ja, N = nee (zonder antwoord kijk je mee).`,
+  hostStart: (naam, label) => `${naam} start ${label}. Meedoen? {J} = ja, {N} = nee (zonder antwoord kijk je mee).`,
   // de opdracht van de gast komt in het eigen verhaal van de host pas later (coopverhaal.js 'vooruit') of is al gedaan
-  hostStartVooruit: (naam, label) => `Spoiler: ${naam} start ${label}, bij jou komt die later. Meedoen? Dan springt jouw verhaal mee. J = ja, N = nee (anders kijk je mee).`,
-  hostStartGedaan: (naam, label) => `${naam} start ${label}. Die heb je al gedaan: meedoen geeft alleen de beloning. J = ja, N = nee (zonder antwoord kijk je mee).`,
+  hostStartVooruit: (naam, label) => `Spoiler: ${naam} start ${label}, bij jou komt die later. Meedoen? Dan springt jouw verhaal mee. {J} = ja, {N} = nee (anders kijk je mee).`,
+  hostStartGedaan: (naam, label) => `${naam} start ${label}. Die heb je al gedaan: meedoen geeft alleen de beloning. {J} = ja, {N} = nee (zonder antwoord kijk je mee).`,
   gestart: (label) => `${label} is begonnen.`,
 };
 
@@ -261,10 +262,9 @@ export function gastheerVraagTik(world, dt) {
   if (!n || n.role !== 'host' || !n.meedoen || !v) return false;
   const inp = world.input;
   v.rest -= dt;
-  const ja = !!(inp && inp.wasPressed && inp.wasPressed('j'));
-  const nee = !!(inp && inp.wasPressed && inp.wasPressed('n'));
+  const a = jnAntwoord(world, 'gastvraag');
+  const ja = a === 'j', nee = a === 'n';
   if (!ja && !nee && v.rest > 0) return false;
-  if (inp && inp.consume) { if (ja) inp.consume('j'); if (nee) inp.consume('n'); }
   const antwoord = ja && v.rest > 0;
   world.coopGastVraag = null;
   if (!meedoenAntwoord(n.meedoen, 0, antwoord, v.id || undefined)) return false; // de opdracht is al voorbij

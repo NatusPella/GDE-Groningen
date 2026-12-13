@@ -37,7 +37,7 @@
 },
 "Tammo|Eerstejaars. Die hebben nog energie.": {
 "src": "m2/fail_0_tammo.mp3",
-"dur": 2.31
+"dur": 2.5
 },
 "Anita|En ouders die de huur betalen.": {
 "src": "m2/fail_1_anita.mp3",
@@ -49,7 +49,7 @@
 },
 "Tammo|Die barman heeft het druk.": {
 "src": "m5/intro_2_tammo.mp3",
-"dur": 1.61
+"dur": 1.88
 },
 "Anita|O ja? Sinds wanneer bepaal jij dat?": {
 "src": "m5/intro_3_anita.mp3",
@@ -65,11 +65,11 @@
 },
 "Tammo|Een tochtje. Morgen de rest.": {
 "src": "m5/fail_1_tammo.mp3",
-"dur": 1.67
+"dur": 1.77
 },
 "Tammo|Au. Ik heb nu profiel op mijn rug.": {
 "src": "m6/fail_0_tammo.mp3",
-"dur": 2.29
+"dur": 2.24
 },
 "Anita|Kom, ik help je overeind. Weer.": {
 "src": "m6/fail_1_anita.mp3",
@@ -81,11 +81,11 @@
 },
 "Tammo|Er was ook geen discussie. Er was alleen jij.": {
 "src": "duo/s0/intro_1_tammo.mp3",
-"dur": 2.76
+"dur": 2.71
 },
 "Tammo|Dat ging… verrassend goed.": {
 "src": "duo/s0/outro_0_tammo.mp3",
-"dur": 1.82
+"dur": 2.05
 },
 "Anita|Verrassend voor jou.": {
 "src": "duo/s0/outro_1_anita.mp3",
@@ -93,7 +93,7 @@
 },
 "Tammo|Ik doe het wel. Maar daarna een eierbal.": {
 "src": "duo/s1/intro_0_tammo.mp3",
-"dur": 2.9
+"dur": 2.03
 },
 "Anita|Dat zeg je elke keer.": {
 "src": "duo/s1/intro_1_anita.mp3",
@@ -105,7 +105,7 @@
 },
 "Tammo|De pet bedankt je.": {
 "src": "duo/s1/outro_1_tammo.mp3",
-"dur": 1.2
+"dur": 1.38
 },
 "Anita|Bijhouden, hè.": {
 "src": "duo/s2/intro_0_anita.mp3",
@@ -113,11 +113,11 @@
 },
 "Tammo|Ik hou je al de hele week bij.": {
 "src": "duo/s2/intro_1_tammo.mp3",
-"dur": 1.81
+"dur": 2.45
 },
 "Tammo|We worden hier best goed in.": {
 "src": "duo/s2/outro_0_tammo.mp3",
-"dur": 1.47
+"dur": 1.94
 },
 "Anita|Ik was al goed. Jij haakte aan.": {
 "src": "duo/s2/outro_1_anita.mp3",
@@ -125,7 +125,7 @@
 },
 "Tammo|Laat mij maar praten.": {
 "src": "duo/s3/intro_0_tammo.mp3",
-"dur": 1.08
+"dur": 1.17
 },
 "Anita|Dan staan we hier morgen nog.": {
 "src": "duo/s3/intro_1_anita.mp3",
@@ -137,7 +137,7 @@
 },
 "Tammo|Ik ben er altijd. Meestal zwijgend.": {
 "src": "duo/s3/outro_1_tammo.mp3",
-"dur": 2.33
+"dur": 2.31
 },
 "Anita|Voorzichtig doen, hè.": {
 "src": "duo/s4/intro_0_anita.mp3",
@@ -145,11 +145,11 @@
 },
 "Tammo|Zegt degene met de rode jas en de haast.": {
 "src": "duo/s4/intro_1_tammo.mp3",
-"dur": 2.51
+"dur": 2.89
 },
 "Tammo|Je had me door, daar.": {
 "src": "duo/s4/outro_0_tammo.mp3",
-"dur": 1.4
+"dur": 1.45
 },
 "Anita|Ik heb je altijd door, droogkloot.": {
 "src": "duo/s4/outro_1_anita.mp3",
@@ -157,7 +157,7 @@
 },
 "Tammo|Blijf een beetje bij mij in de buurt.": {
 "src": "duo/s5/intro_0_tammo.mp3",
-"dur": 1.95
+"dur": 2.08
 },
 "Anita|Zeg het maar gewoon, Tammo.": {
 "src": "duo/s5/outro_0_anita.mp3",
@@ -165,7 +165,7 @@
 },
 "Tammo|Wat zeggen?": {
 "src": "duo/s5/outro_1_tammo.mp3",
-"dur": 0.69
+"dur": 0.63
 },
 "Anita|Laat maar. Ik weet het al.": {
 "src": "duo/s5/outro_2_anita.mp3",
@@ -177,11 +177,11 @@
 },
 "Tammo|Samen.": {
 "src": "duo/s6/intro_1_tammo.mp3",
-"dur": 0.96
+"dur": 0.95
 },
 "Tammo|Zonder jou lag ik allang in het Reitdiep.": {
 "src": "duo/s6/outro_0_tammo.mp3",
-"dur": 2.64
+"dur": 2.05
 },
 "Anita|Weet ik. Daarom blijf ik.": {
 "src": "duo/s6/outro_1_anita.mp3",
@@ -189,7 +189,7 @@
 },
 "Tammo|Laatste klus?": {
 "src": "duo/s7/intro_0_tammo.mp3",
-"dur": 1.24
+"dur": 1.48
 },
 "Anita|Voor vandaag.": {
 "src": "duo/s7/intro_1_anita.mp3",

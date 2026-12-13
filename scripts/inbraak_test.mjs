@@ -103,6 +103,7 @@ assert.deepEqual(vrijePlekken(null, null, 3, rnd), []);
 // de teksten: Nederlands, de gast krijgt geen knoppen
 assert.match(deurPrompt({ heeftWapen: false }).sub, /E dietrich · F schoppen/); assert.doesNotMatch(deurPrompt({ heeftWapen: false }).sub, /schiet/);
 assert.match(deurPrompt({ heeftWapen: true }).sub, /schiet op het slot/);
+assert.doesNotMatch(deurPrompt({ gebroken: true }).sub, /dietrich/, 'audit 13-12: na een gebroken dietrich biedt de deur geen dietrich meer aan (E doet niets)'); assert.match(deurPrompt({ gebroken: true }).sub, /F schoppen/);
 assert.match(deurPrompt({ pick: { kapot: true } }).sub, /^F schoppen/);
 assert.match(INBRAAK_TEKST.buit('een horloge', 55), /€55/);
 const woorden = JSON.stringify(INBRAAK_TEKST);

@@ -133,5 +133,5 @@ export function legendHtml(iconHtml = () => '', list = SIGNALS) {
       `<span class="pm-ksig-tx"><b>${esc(s.titel)}</b><span>${esc(s.legenda)}</span><small>${esc(waar)}. ${esc(klank)}.</small></span></li>`;
   };
   return `<ul class="pm-ksig-lijst">${list.map(rij).join('')}</ul>` +
-    '<p class="mut">Met Beweging beperken blijft de gele rand even staan, zonder gloed of animatie. De tekst naast de kaart staat er altijd bij.</p>';
+    '<p class="mut">Met Minder beweging blijft de gele rand even staan, zonder gloed of animatie. De tekst naast de kaart staat er altijd bij.</p>';
 }

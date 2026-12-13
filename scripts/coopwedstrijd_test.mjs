@@ -145,7 +145,7 @@ function rijRace(r, { stil = [], weg = {}, maxS = 400, onTik = null } = {}) {
   const v = W.maakUitnodiging('kartbaan', 'Karten in Ulrum', [1, 2]);
   W.antwoord(v, 1, true); W.antwoord(v, 2, true);
   check('als iedereen antwoordde begint de race meteen', W.klaarMetUitnodiging(v));
-  check('de uitnodigingstekst noemt J, N en de tijd', /J = ja, N = nee/.test(W.uitnodigingTekst({ label: 'Karten in Ulrum', rest: 7.2 }, 'Tammo')) && /8 seconden/.test(W.uitnodigingTekst({ label: 'x', rest: 7.2 })));
+  check('de uitnodigingstekst noemt J, N en de tijd', /{J} = ja, {N} = nee/.test(W.uitnodigingTekst({ label: 'Karten in Ulrum', rest: 7.2 }, 'Tammo')) && /8 seconden/.test(W.uitnodigingTekst({ label: 'x', rest: 7.2 })));
 }
 
 // ---- de berichten

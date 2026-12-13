@@ -34,7 +34,7 @@ export const MELDING_RANG = { ui_toast: 0, ui_verzameld: 1, ui_gevaar: 1, ui_wei
 const WEIGER = /^(Te weinig|Niet genoeg|Geen geld|Je hebt niet genoeg|Je kunt dit nog niet|Dat kan niet|Kan niet)/i;
 // Samen spelen (coopnet.js, coopmeedoen.js): de teksten van een nieuwe speler, een vertrekkende speler en een uitnodiging
 const SPELER_WEG = /(heeft het spel verlaten|is weggevallen|heeft het spel gestopt)\.?/i;
-const UITNODIGING = /(is begonnen: je doet mee\.$|Het verhaal heeft jou nodig|^Meedoen met .+J = ja)/;
+const UITNODIGING = /(is begonnen: je doet mee\.$|Het verhaal heeft jou nodig|^Meedoen met .+\{?J\}? = ja)/;
 const SPELER_BINNEN = /^(?!Je )[^.]{1,40} doet mee\.$/;
 const VERKEND = /^(Verkend|Streek verkend|Ommeland . verkennen|Nieuwe streek)/i;
 

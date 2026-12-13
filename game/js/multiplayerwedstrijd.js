@@ -25,7 +25,7 @@ import { charInfo } from './coopplayers.js';
 import { maakScore, meldBaan, verlaatScore, tikScore, uitslagScore, beloningScore, standScore, standEvent, leesStand, winnaars } from './coopwedstrijdscore.js';
 import { maakTijd, meldTijd, verlaatTijd, tikTijd, uitslagTijd, beloningTijd, standTijd, standEventTijd, volgordeTijd } from './coopwedstrijdtijd.js';
 import { maakPunt, meldPunt, verlaatPunt, tikPunt, uitslagPunt, beloningPunt, standPunt, standEventPunt, volgordePunt, puntTekst, MAX_BEURTEN_PUNT, MAX_PUNT } from './coopwedstrijdpunt.js';
-import { maakBaan, meldBaan as meldBaanVoortgang, verlaatBaan, tikBaan, uitslagBaan, beloningBaan, standBaan, standEventBaan, volgordeBaan, MAX_CP_BAAN } from './coopwedstrijdbaan.js';
+import { anderenActief, maakBaan, meldBaan as meldBaanVoortgang, verlaatBaan, tikBaan, uitslagBaan, beloningBaan, standBaan, standEventBaan, volgordeBaan, MAX_CP_BAAN } from './coopwedstrijdbaan.js';
 import { metGroepsbonus } from './groepsbonus.js';
 
 export const MAX_RIJDERS = 4;       // karts op de grid: mensen en AI samen
@@ -65,7 +65,7 @@ export const WED_TEKST = {
   plek: 'Ga bij het startpunt staan en druk op E.',
   vraagt: (label) => `Je vraagt ${label} te starten.`,
   loopt: (label) => `${label} loopt al, de volgende ronde doe je mee.`, // een laatkomer (#443): geen instap halverwege de visie
-  hostMee: (naam, label) => `${naam} start ${label}. Doe je mee? J = ja, N = nee.`,
+  hostMee: (naam, label) => `${naam} start ${label}. Doe je mee? {J} = ja, {N} = nee.`,
   hostNee: 'Je doet niet mee: de wedstrijd loopt zonder jou door.',
   weg: (naam) => `${naam} is weg: de wedstrijd gaat niet door.`,
   vol: 'De wedstrijd zit vol. Je doet de volgende keer mee.',
@@ -310,7 +310,7 @@ export const klaarMetUitnodiging = (u) => !!u && Object.values(u.keuze).every((k
 export const jaSlots = (u) => Object.keys(u.keuze).map(Number).filter((s) => u.keuze[s] === 'ja').sort((a, b) => a - b);
 
 // De gast zelf: wat hij van de uitnodiging toont.
-export const uitnodigingTekst = (u, naam = 'De ander') => `${u.wie || naam} nodigt je uit voor ${u.label}. Meedoen? J = ja, N = nee (zonder antwoord kijk je mee). Nog ${Math.ceil(u.rest)} seconden.`;
+export const uitnodigingTekst = (u, naam = 'De ander') => `${u.wie || naam} nodigt je uit voor ${u.label}. Meedoen? {J} = ja, {N} = nee (zonder antwoord kijk je mee). Nog ${Math.ceil(u.rest)} seconden.`;
 
 // ---------------------------------------------------------------- de gast: de race die de host rekent, vloeiend getekend
 
@@ -734,6 +734,26 @@ export function wedBaanStand(world) { const n = world.coopNet, W = n && n.wed; r
 export function wedHostTijd(world, res) { const n = world.coopNet, W = n && n.wed; return !!W && !!W.sc && !!W.sc.tijd && meldTijd(W.sc, 0, res); }
 // De host zelf meldt de punten van zijn volgende beurt (skatepark, hengelen).
 export function wedHostPunt(world, beurt, punten) { const n = world.coopNet, W = n && n.wed; return !!W && !!W.sc && !!W.sc.punt && meldPunt(W.sc, 0, beurt, punten); }
+// Backspace van de host in een baanwedstrijd (heli-ringtocht, regatta, ringrace). Stoppen voor iedereen is geen hostrecht (ADR 0069, audit 13-12):
+//   'negeer'  de host doet niet mee: zijn toets stopt niets
+//   'zelf'    de host doet mee en anderen varen nog: hij stopt alleen zichzelf (zijn plek valt weg, geen beloning); de wedstrijd loopt door
+//   'allen'   hij is de laatste deelnemer (of er is geen online wedstrijd): zijn stop eindigt de wedstrijd, zoals een gast die als enige blijft
+// Wie 'zelf' kreeg, roept wedHostVerlaat aan; de baan zelf blijft draaien voor de anderen.
+export function wedHostStopRegel(world, hostMee) {
+  if (!hostMee) return 'negeer';
+  const n = world.coopNet, W = n && n.wed;
+  if (!W || !W.sc || !W.sc.baan) return 'allen';
+  return anderenActief(W.sc, 0) ? 'zelf' : 'allen';
+}
+export function wedHostVerlaat(world) { const n = world.coopNet, W = n && n.wed; return !!W && !!W.sc && soortVan(W.sc).verlaat(W.sc, 0); }
+// Backspace van de host in een live wedstrijd (padel): doen er nog gasten mee, dan geeft hij alleen zijn eigen stoel op (de computer neemt hem over)
+// en loopt de wedstrijd door; is hij de laatste mens, dan stopt de wedstrijd. 'zelf' | 'allen' (ADR 0069, audit 13-12).
+export function wedHostLiveStopRegel(world, sim) {
+  const n = world.coopNet, W = n && n.wed, regel = W && WEDSTRIJDEN.get(W.id), L = regel && regel.live;
+  if (!L || !W || W.lv !== sim) return 'allen';
+  if (!(W.deeln || []).some((d) => d.slot > 0 && L.meedoen(sim, d.slot))) return 'allen';
+  return L.verlaat(sim, 0) ? 'zelf' : 'allen';
+}
 // De host stopt de ronde (Backspace): iedereen hoort dat en niemand krijgt een beloning.
 export function wedScoreStop(world) { const n = world.coopNet, W = n && n.wed; if (!n || !W || !W.sc) return false; scoreEind(world, n, W, true); return true; }
 // De stand voor het bord, voor wie de ronde speelt: [{ slot, naam, banen, slagen, rel, weg }] van de beste naar de slechtste.

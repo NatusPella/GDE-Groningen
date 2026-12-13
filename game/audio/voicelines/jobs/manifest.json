@@ -185,11 +185,11 @@
 },
 "Tammo|Werken. Voor geld. Wat een concept.": {
 "src": "duo/tammo_start_0.mp3",
-"dur": 2.6
+"dur": 3.01
 },
 "Tammo|Genoeg gewerkt voor een week.": {
 "src": "duo/tammo_end_0.mp3",
-"dur": 1.86
+"dur": 1.62
 },
 "Anita|Bijbaantje! Eindelijk iets nuttigs.": {
 "src": "duo/anita_start_0.mp3",
@@ -200,7 +200,11 @@
 "dur": 2.85
 },
 "Verhuisbedrijf Van Kamer naar Kamer|Het is KEI-week: half Nederland zoekt een kamer in de Stad en de andere helft verhuist er net uit.": {
-"src": "verhuisbedrijf_van_kamer_naar_kamer/het_is_kei_week_half_nederland_z_9f97c6c7.mp3",
-"dur": 5.29
+"src": "verhuizing/intro_0.mp3",
+"dur": 5.44
+},
+"Schipper Lubbert|Moi, ik ben Lubbert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.": {
+"src": "rondvaart/intro_0.mp3",
+"dur": 6.33
 }
 }

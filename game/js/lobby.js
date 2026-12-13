@@ -53,6 +53,7 @@ export const hasConsent = (s) => !!(s && (s.consented || s.consentSaved));
 export const OPENBAAR_TEXT = [
   'Een openbare sessie staat in de lijst Openbare sessies, die iedereen kan zien die dit spel heeft. Zo kunnen spelers aansluiten zonder dat je ze een kamercode geeft.',
   'Dit wordt openbaar: de naam van je sessie, het aantal spelers en het maximum, de versie van het spel, een willekeurig sessie-id en een publieke sleutel van jouw sessie. Die sleutel is niet geheim: een gast herkent daaraan het antwoord van jouw sessie, zodat een ander hem geen eigen kamer kan geven. Je IP-adres, een wachtwoord en je kamercode staan er niet bij; wie via de lijst aansluit, krijgt een eenmalige kamercode die alleen voor hem is versleuteld. De naam wordt gecontroleerd op scheldwoorden en echte merken en namen.',
+  'Let op: wie je sessie in de lijst ziet, kan een kamer voor zichzelf laten openen en ziet daarmee je IP-adres, ook zonder echt mee te doen. Zet je een wachtwoord op je sessie, dan krijgt alleen wie dat wachtwoord kent een kamer.',
   'Dit gaat elke 15 seconden naar dezelfde openbare servers als de kamercode, en die zien het onversleuteld. Uitzetten kan altijd: kies Sessie weer privé maken. Dan stopt het, je sessie verdwijnt binnen een minuut uit de lijsten en je krijgt een nieuwe kamercode, zodat de oude niet meer werkt.',
 ];
 // De lijst en de test (#526) leggen alleen nog uit wat zij zelf doen: de uitleg over het IP-adres staat al
@@ -472,12 +473,12 @@ export function view(s) {
       });
     case 'methode': {
       const buttons = [{ act: 'route-kamer', label: 'Kamercode', primary: true }];
-      if (s.caps.direct) buttons.push({ act: 'route-direct', label: 'IP-adres (direct)' });
+      if (s.caps.direct) buttons.push({ act: 'route-direct', label: 'Rechtstreeks verbinden' });
       buttons.push({ act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Terug' });
       return V({
         title: 'Iemand uitnodigen',
         lines: ['Kamercode: werkt overal, ook in de browser, via openbare servers.',
-          s.caps.direct ? 'IP-adres: rechtstreeks naar jou, zonder servers van anderen. Je router moet UPnP hebben.' : 'Het IP-adres (direct) kan alleen in de desktop-app.'],
+          s.caps.direct ? 'Rechtstreeks verbinden: zonder tussenserver, voor spelers die elkaar al kennen. Het lukt niet op elk netwerk; lukt het niet, kies dan Kamercode.' : 'Rechtstreeks verbinden kan alleen in de desktop-app.'],
         profiel,
         buttons,
       });
@@ -492,7 +493,7 @@ export function view(s) {
         buttons: [{ act: 'akkoord', label: 'Akkoord en verbinden', primary: true }, { act: 'terug', label: 'Annuleren' }],
       });
     case 'host-maakt-code':
-      return V({ title: 'Iemand uitnodigen', lines: [s.route === ROUTES.DIRECT ? 'Je router wordt gevraagd een poort te openen…' : 'Je kamercode wordt gemaakt…'], buttons: [{ act: 'terug', label: 'Annuleren' }] });
+      return V({ title: 'Iemand uitnodigen', lines: [s.route === ROUTES.DIRECT ? 'De rechtstreekse verbinding wordt voorbereid…' : 'Je kamercode wordt gemaakt…'], buttons: [{ act: 'terug', label: 'Annuleren' }] });
     case 'host-wacht': {
       const lines = [s.route === ROUTES.DIRECT ? 'Kopieer de koppelcode en geef hem aan je medespeler. Je IP-adres staat erin, daarom tonen we hem niet. Zodra je medespeler verbindt, komt die naast je staan.' : 'Geef deze kamercode aan je medespeler. Zodra die hem invoert, komt je medespeler naast je staan.'];
       if (s.note) lines.push(s.note);

@@ -8,7 +8,7 @@
 // gaat in de eigen portemonnee van wie hem pakt. Twee spelers mogen tegelijk in dezelfde woning zijn.
 import { hoofdspeler, isGast } from './players.js';
 import { standInbraak } from './coopextra.js';
-import { zetInbraak, inbraakMap, I_OPEN, I_NEER } from './multiplayerinbraak.js';
+import { zetInbraak, inbraakMap, genomenVan, I_OPEN, I_NEER } from './multiplayerinbraak.js';
 import { toWorld } from './interiorframe.js';
 import { Pedestrian, setPedPose } from './pedestrians.js';
 import { reportCrime } from './crime.js';
@@ -25,9 +25,10 @@ const huizen = new WeakMap(); // pand -> { open, pick, pogingen, bewoner, ped, b
 const REIKWIJDTE = 2.4;       // m van de deur waar de inbreekknoppen werken
 const SCHOT_R = 4.5;          // m: een schot zo dichtbij en op de deur gericht schiet het slot eruit
 
-const huisVan = (ls, uur) => {
+const huisVan = (w, ls, uur) => {
   let h = huizen.get(ls.b);
-  if (!h) { h = { open: false, pick: null, pogingen: 0, bewoner: maakBewoner(ls.plan.seed, uur), ped: null, buit: buitVan(ls.plan.seed), genomen: new Set(), lawaai: 0, kickT: -9, bullets: new WeakSet(), gezien: false }; huizen.set(ls.b, h); }
+  if (h && h.epoch !== (w.inbraakEpoch | 0)) h = null; // een andere save of sessie: deze woning begint opnieuw (wisInbraak)
+  if (!h) { h = { epoch: w.inbraakEpoch | 0, open: false, pick: null, pogingen: 0, bewoner: maakBewoner(ls.plan.seed, uur), ped: null, buit: buitVan(ls.plan.seed), genomen: genomenVan(w, ls.plan.seed), lawaai: 0, kickT: -9, bullets: new WeakSet(), gezien: false }; huizen.set(ls.b, h); }
   return h;
 };
 
@@ -53,7 +54,7 @@ export function inbraakPrompt(w, ls, dd, inside) {
   const h = huizen.get(ls.b);
   const p = hoofdspeler(w);
   const weapon = !!(p && w.inbraakGun);
-  const t = deurPrompt({ heeftWapen: weapon, pick: h && h.pick });
+  const t = deurPrompt({ heeftWapen: weapon, pick: h && h.pick, gebroken: !!(h && h.pickGebroken) });
   const fr = ls.plan.frame;
   return { id: 'interieur-inbraak', x: fr.ox, y: fr.oy, h: 2.5, key: 'E', label: t.label, sub: t.sub, ring: false };
 }
@@ -107,7 +108,7 @@ export function inbraakTik(w, ls, dt, ctx) {
   if (ls.plan.kind !== 'woning' || !ctx) return;
   const p = hoofdspeler(w);
   const fr = ls.plan.frame;
-  const h = huisVan(ls, ctx.uur);
+  const h = huisVan(w, ls, ctx.uur);
   w.inbraakGun = gunActief(w, ctx.combat);
   // wat een andere speler al deed: de open woning en de neergeslagen bewoner (host: de eigen lijst; gast: het EXTRA-bericht van de host)
   if (isGast(w)) { const l = standInbraak(w.coopExtra, w.time || 0); if (l) for (const [s, t] of l) zetInbraak(w, s, t); }
@@ -213,10 +214,12 @@ export function toonPick(m) {
 // De buit: spots in de woning (alleen als er ingebroken is), op vrije vloer. interiors.js voegt ze toe aan layout.use.
 export function inbraakBuitSpots(w, ls, grid, reach) {
   const h = huizen.get(ls.b);
-  if (!h || !h.open || h.spotsGezet || !grid) return [];
+  if (!h || !h.open || !grid) return [];
+  if (h.planRef !== ls.plan) { h.planRef = ls.plan; h.spotsGezet = false; } // een ververst plan heeft de buitplekken niet meer (audit 13-12, bevinding 16)
+  if (h.spotsGezet) return [];
   h.spotsGezet = true;
   const plekken = vrijePlekken(grid, reach, h.buit.length, () => hash01(ls.plan.seed, 700 + (h.spotsN = (h.spotsN || 0) + 1)), 0.5);
-  return plekken.map((q, i) => ({ id: 'buit', u: q.u, v: q.v, r: 1.0, k: i }));
+  return plekken.map((q, i) => ({ id: 'buit', u: q.u, v: q.v, r: 1.0, k: i })).filter((sp) => !h.genomen.has(sp.k));
 }
 
 export function inbraakBuitNeem(w, ls, spot) {
@@ -245,7 +248,7 @@ function inbraakStand(b) {
 
 // De hand van de beeldrun en de tester: open een woning zonder spel (alleen bij GDE_DEV, nooit in het gewone spel).
 export function inbraakForceer(w, ls, hoe = 'lockpick') {
-  const h = huisVan(ls, ((w.clock % 24) + 24) % 24);
+  const h = huisVan(w, ls, ((w.clock % 24) + 24) % 24);
   if (hoe === 'bewoner') { Object.assign(h.bewoner, { thuis: true, slaapt: false, fase: 'wakker', slaap: 1 }); return true; } // altijd een wakkere bewoner thuis
   if (hoe === 'neer') { bewonerNeer(h.bewoner); legNeer(w, h.ped); deel(w, 'neer', ls.plan.seed); return true; }
   if (!METHODES.includes(hoe)) return false;

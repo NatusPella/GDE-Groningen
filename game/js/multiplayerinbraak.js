@@ -10,6 +10,24 @@ export const I_OPEN = 1, I_NEER = 2;
 
 export const inbraakMap = (world) => (world.inbraakGeopend instanceof Map ? world.inbraakGeopend : (world.inbraakGeopend = new Map()));
 
+// Wat een speler uit een woning haalde, per pandzaad en niet per gebouwobject: een tegel die uit het geheugen gaat en terugkomt maakt de buit
+// niet opnieuw pakbaar (audit 13-12, bevinding 2). Een Set van buitplekken (k).
+export const MAX_GENOMEN = 200;
+export function genomenVan(world, seed) {
+  const m = world.inbraakGenomen instanceof Map ? world.inbraakGenomen : (world.inbraakGenomen = new Map());
+  const s = seed >>> 0;
+  let set = m.get(s);
+  if (!set) { if (m.size >= MAX_GENOMEN) m.delete(m.keys().next().value); set = new Set(); m.set(s, set); }
+  return set;
+}
+// Een andere save, een nieuw spel of het einde van een sessie: de open woningen en de genomen buit van de vorige stand vervallen (audit 13-12,
+// bevinding 1). De epoch laat inbraak.js zijn eigen per-gebouwtoestand wegdoen.
+export function wisInbraak(world) {
+  if (world.inbraakGeopend instanceof Map) world.inbraakGeopend.clear();
+  if (world.inbraakGenomen instanceof Map) world.inbraakGenomen.clear();
+  world.inbraakEpoch = ((world.inbraakEpoch | 0) + 1) | 0;
+}
+
 // Zet een toestand (alleen omhoog: open -> neer, nooit terug). Geeft true als er iets veranderde.
 export function zetInbraak(world, seed, toestand) {
   const s = seed >>> 0, t = toestand === I_NEER ? I_NEER : toestand === I_OPEN ? I_OPEN : 0;
@@ -43,9 +61,22 @@ export function leesInbraak(b) {
 export const inbraakEvent = (a, seed) => ({ k: 'inbraak', a: a === 'neer' ? 'neer' : a === 'politie' ? 'politie' : 'open', s: seed >>> 0 });
 
 // De host verwerkt het event van gast `van` (plek 1 en hoger). deps: { zetWantedVan, wantedVan }. Geeft true als het bericht klopte.
-const POLITIE_NIVEAU = 3;
+export const POLITIE_NIVEAU = 3;
+// Een gast mag niet onbeperkt woningen openzetten (de lijst is begrensd: de oudste valt weg, dus spam sluit andermans woningen; audit 13-12,
+// bevinding 19): een emmer per plek met één klok (world.time), 8 berichten vol en 0,5 per seconde erbij.
+export const INBRAAK_EMMER = 8, INBRAAK_VUL = 0.5;
+export function inbraakRateOk(world, van, nu) {
+  const m = world.inbraakRate instanceof Map ? world.inbraakRate : (world.inbraakRate = new Map());
+  const t = Number.isFinite(nu) ? nu : 0;
+  const e = m.get(van) || { tokens: INBRAAK_EMMER, last: t };
+  e.tokens = Math.min(INBRAAK_EMMER, e.tokens + Math.max(0, t - e.last) * INBRAAK_VUL); e.last = t;
+  m.set(van, e);
+  if (e.tokens < 1) return false;
+  e.tokens -= 1; return true;
+}
 export function verwerkInbraak(world, van, body, deps = {}) {
   if (!body || !(van >= 1) || !Number.isFinite(body.s)) return false;
+  if (!inbraakRateOk(world, van, world.time)) return false;
   if (body.a === 'open') { zetInbraak(world, body.s, I_OPEN); return true; }
   if (body.a === 'neer') { zetInbraak(world, body.s, I_NEER); return true; }
   if (body.a === 'politie') {

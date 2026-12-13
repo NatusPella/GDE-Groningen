@@ -345,17 +345,33 @@ export function lastWrittenText(ls, n) {
   const e = s && lastWritten.get(slotKey(n));
   return e && e.s === s ? e.text : null;
 }
-export function writeSlotRaw(ls, n, text) {
+// Autosave (opts.light): een gewone autosave leest de vorige tekst niet opnieuw en schrijft de herstelkopie hoogstens
+// elke RECOVERY_EVERY_MS (de eerste keer van een sessie altijd); de teruglezing blijft, maar niet bij elke autosave.
+// Handmatige en andere schrijfacties gebruiken het volledige pad. Een mislukte schrijfactie herstelt de oude tekst zoals altijd.
+const RECOVERY_EVERY_MS = 120000;
+const VERIFY_EVERY = 5;
+const lightState = new Map(); // slotKey -> { recoveryAt, sinceVerify }
+export function writeSlotRaw(ls, n, text, opts = {}) {
   const s = ls0(ls);
   if (!s) return false;
   const key = slotKey(n);
-  let prev = null;
-  try { prev = s.getItem(key); } catch (e) { return false; }
-  const known = prev != null && lastWrittenText(ls, n) === prev;
-  if (prev != null && prev !== text && (known || isSaveText(prev))) {
-    try { s.setItem(slotRecoveryKey(n), prev); } catch (e) { /* full: the recovery copy of this round is skipped */ }
+  const known0 = lastWrittenText(ls, n);
+  const now = Date.now();
+  let st = null;
+  if (opts.light) { st = lightState.get(key); if (!st) { st = { recoveryAt: 0, sinceVerify: VERIFY_EVERY }; lightState.set(key, st); } }
+  const recoveryDue = !st || known0 == null || now - st.recoveryAt >= RECOVERY_EVERY_MS;
+  let prev = known0;
+  if (!opts.light || recoveryDue) { try { prev = s.getItem(key); } catch (e) { return false; } }
+  const known = prev != null && known0 === prev;
+  if (recoveryDue && prev != null && prev !== text && (known || isSaveText(prev))) {
+    try { s.setItem(slotRecoveryKey(n), prev); if (st) st.recoveryAt = now; } catch (e) { /* full: the recovery copy of this round is skipped */ }
   }
-  const put = () => { s.setItem(key, text); if (s.getItem(key) !== text) { const e = new Error('read-back differs'); e.torn = true; throw e; } };
+  const verify = !st || ++st.sinceVerify >= VERIFY_EVERY;
+  const put = () => {
+    s.setItem(key, text);
+    if (verify && s.getItem(key) !== text) { const e = new Error('read-back differs'); e.torn = true; throw e; }
+    if (st && verify) st.sinceVerify = 0;
+  };
   try {
     put();
     lastWritten.set(key, { s, text });
@@ -367,6 +383,7 @@ export function writeSlotRaw(ls, n, text) {
     // 22-11: nog geen ruimte? De miniaturen zijn alleen versiering en kosten tot 40 kB per plek: die gaan als laatste uitweg weg, de save zelf gaat voor
     if (!e.torn) { try { for (let i = 1; i <= MAX_SLOTS; i++) s.removeItem(slotThumbKey(i)); put(); lastWritten.set(key, { s, text }); return true; } catch (e1b) { /* echt vol */ } }
     lastWritten.delete(key);
+    if (st) { st.recoveryAt = 0; st.sinceVerify = VERIFY_EVERY; }
     try { if (prev != null) s.setItem(key, prev); } catch (e2) { /* nothing more to do */ }
     dropSlotCache(n);
     return false;
@@ -395,6 +412,9 @@ export function saveFailText(e) {
   if (/security|denied|access/i.test(naam + ' ' + tekst)) return 'de browser staat opslaan nu niet toe';
   return 'het schrijven naar de opslag lukte niet';
 }
+
+// P28: een mislukte save zegt de reden en wat de speler nu kan doen (DESIGN_SYSTEM.md, Tone: een weigering zegt waarom)
+export const opslaanMisluktTekst = (reden, extra = '') => `Opslaan mislukt: ${reden || 'het schrijven naar de opslag lukte niet'}.${extra ? ' ' + extra : ''} Maak ruimte vrij door een oud opgeslagen spel te verwijderen en probeer het opnieuw.`;
 
 // A new empty slot (named), made the active one. Returns its number or 0 when all are in use.
 // fresh: dit is een bewust gestart nieuw spel (#562); de boot opent dan een lege wereld.

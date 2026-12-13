@@ -315,7 +315,7 @@ export function codeerExtra(data, oorsprong) {
   if (data.misc.length && w.rest() > 4) {
     const posAt = w.o; w.u8(0); mask |= B_MISC; let n = 0;
     for (const m of data.misc) {
-      if (!m.data || m.data.length > 255 || w.rest() < 2 + m.data.length) continue;
+      if (!m.data || m.data.length > 255 || w.rest() < 2 + m.data.length) { if (m.data && m.data.length <= 255) (data.overgeslagen || (data.overgeslagen = [])).push(m.tag); continue; } // past niet: de verzender vergeet dat het stukje 'verstuurd' was (audit 13-12, bug 25)
       w.u8(m.tag); w.u8(m.data.length); w.bytes(m.data); n++;
     }
     w.b[posAt] = n; if (!n) { mask &= ~B_MISC; w.o = posAt; }

@@ -9,11 +9,11 @@ import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achte
 // steering, the camera, the mouse buttons). The last input used decides
 // which glyphs the hints show: `pad-active` on <html> plus `data-pad` with
 // the controller family; any real key or mouse use switches back.
-import { PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwap, padFamily, coopVraag, HENGEL_HINT, isSamenSessie, WHEEL_CTX, WHEEL_HOLD_MS } from './controls.js';
+import { PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwap, padFamily, coopVraag, vraagOverlay, vraagInloopKlaar, HENGEL_HINT, isSamenSessie, WHEEL_CTX, WHEEL_HOLD_MS } from './controls.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
-import { radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
+import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
 import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
 import { createSituationFilter, ctxAlive, padSignal } from './controlsituation.js';
@@ -41,6 +41,7 @@ let active = false;
 let family = 'xbox';
 let ctx = 'menu';
 let lastT = 0;
+let vraagSinds = null; // sinds wanneer een J/N-vraag openstaat (null: geen)
 let padIndex = -1;
 // slot -> pressed last frame
 const prevSlots = {};
@@ -85,7 +86,7 @@ function hintsOnPad() {
 export function activePadIndex() { return padIndex; }
 
 export function padState() {
-  return { active: hintsOnPad(), family, ctx };
+  return { active: hintsOnPad(), family, ctx, vraag: vraagSinds != null };
 }
 
 export function isPadActive() {
@@ -192,9 +193,10 @@ function context() {
   // het wachtscherm als een speler wegvalt (coophold.js) staat stil en heeft doodgewone dialoogknoppen: in de
   // menu-indeling lopen de pijlen erlangs en klikt A de gefocuste (#151)
   if (w.coopHold) return 'menu';
-  // een vraag van Samen spelen: A is ja, B is nee (#151)
-  if (coopVraag(w)) return 'coopvraag';
   const v = (hoofdspeler(w) && hoofdspeler(w).inVehicle) || gastStuurVoertuig(w);
+  // een vraag van Samen spelen te voet: A is ja, B is nee (#151). In een voertuig blijft de eigen indeling staan en
+  // antwoordt de D-pad (controls.js vraagOverlay, P28): anders vielen gas, rem en stuur weg zodra er een stemming kwam.
+  if (!v && coopVraag(w)) return 'coopvraag';
   // een zeilboot (boattypes.js `zeil`) vaart met de skûtsje-indeling: Q en Z op de bumpers, D-pad omlaag hengelt
   // in een boot die stilligt (#151); een trekker op het erf heeft zijn eigen werktuigknoppen (#151)
   if (v) return v.isPlane ? 'plane' : v.isHeli ? 'heli' : w.noLookBack || (v.model && v.model.zeil) ? 'skutsje' : v.farm ? 'trekker' : v.gb && getSettings().shiftMode !== 'auto' ? 'vehicleManual' : v.isBus ? 'bus' : 'vehicle';
@@ -254,9 +256,20 @@ function wheelFrame(slots, pad, now) {
   for (const s of Object.keys(slots)) prevSlots[s] = slots[s];
 }
 
+// Sinds wanneer staat er een J/N-vraag open (ms van de pollklok)? Voor de inlooptijd van het antwoord (controls.js).
+function trackVraag(now) {
+  const open = !!(world && coopVraag(world));
+  if (open && vraagSinds == null) vraagSinds = now;
+  else if (!open) vraagSinds = null;
+}
+const isVraagToets = (a) => a === 'j' || a === 'n';
+
 function press(slot) {
   const map = PAD_MAPS[ctx] || PAD_MAPS.foot;
   let a = map[slot];
+  const ov = vraagSinds != null ? vraagOverlay(ctx) : null;
+  if (ov && ov[slot]) a = ov[slot];
+  if (vraagSinds != null && isVraagToets(a) && !vraagInloopKlaar(vraagSinds, lastT)) return; // net voor de kaart ingedrukt: telt niet
   // Samen spelen: in een voertuig geeft D-pad omhoog het stuur (Y op het toetsenbord). Alleen spelen is
   // een sessie van één en houdt de gewone indeling (#560).
   const coop = world && isSamenSessie(world) && PAD_COOP[ctx];
@@ -565,6 +578,7 @@ function poll(now) {
     if (!sig.wake) return; // een knop, of een stick die echt beweegt: een vastzittende stick (drift) wekt het pad niet steeds opnieuw
     setActive(true, pad.id);
   }
+  trackVraag(now);
   const nctx = situation.update(context(), now, (c) => ctxAlive(world, c)); // tijdens een treinrit pas na een korte rust (controlsituation.js)
   if (nctx !== ctx) {
     releaseAll();
@@ -648,7 +662,13 @@ export function initGamepad(inp, w, h = {}) {
   // real keys, clicks, mouse sweeps and touches are noticed by inputdevice.js; they hand the hints back
   onDeviceChange((d) => { if (d !== 'pad' && active) setActive(false); });
   inp.onRealKey = () => noteDevice('kb');
-  window.addEventListener('gamepaddisconnected', () => { if (!currentPad()) setActive(false); });
+  window.addEventListener('gamepaddisconnected', () => {
+    if (currentPad()) return;
+    const wasActief = active;
+    setActive(false);
+    // P28: de controller was de bediening: het spel pauzeert en zegt waarom (main.js padLost opent het pauzemenu)
+    if (padWegPauzeert({ wasActief, gestart: started(), menuOpen: !!(hooks.menuOpen && hooks.menuOpen()), andereControllerNog: false }) && hooks.padLost) hooks.padLost(PAD_WEG_TEKST);
+  });
   // #1297: input.reset() empties padKeys on focus loss; let go of the stick keys here as well, so a stick still pushed
   // after Alt-Tab presses its W/A/S/D again on the next poll instead of staying 'held' in stickKeys without a key down
   const lose = () => { stopRumbling(); if (active) releaseAll(); };

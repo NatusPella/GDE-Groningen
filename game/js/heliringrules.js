@@ -43,6 +43,19 @@ export function startRij(pad, eerste, n, hoogte = START_HOOGTE, zij = START_ZIJ)
 }
 
 // De stand van één speler in de tocht.
+// Opruimen van de wedstrijdhelis (audit 13-12, bug 21): een heli met een inzittende blijft staan en vliegt door, maar houdt een vlag `heliRingOpruim`;
+// zodra hij leeg is gaat hij alsnog weg, zodat er na elke tocht geen missie-heli's blijven achter. Geeft het aantal verwijderde helis.
+export function ruimHelisOp(vehicles) {
+  let weg = 0;
+  if (!Array.isArray(vehicles)) return 0;
+  for (const v of [...vehicles]) {
+    if (!v || !(v.heliRingCar || v.heliRingOpruim)) continue;
+    if (v.driver || v.coopBestuurder != null) { v.heliRingCar = false; v.heliRingOpruim = true; continue; } // wie er nog in zit vliegt door
+    const i = vehicles.indexOf(v); if (i >= 0) { vehicles.splice(i, 1); weg++; }
+  }
+  return weg;
+}
+export const heeftOpruimHeli = (vehicles) => Array.isArray(vehicles) && vehicles.some((v) => v && v.heliRingOpruim);
 export function maakVlieger(slot) { return { slot, st: newRunState(), klaar: false, tijd: null, gemist: 0, geraakt: 0 }; }
 
 // Een stap: de heli van deze speler is op pos ({ x, y, z }). Geeft { cp, klaar, tijd } voor de baanlaag, of null als er niets nieuws is.

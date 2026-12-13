@@ -128,7 +128,7 @@ t('de vraag aan de host waarschuwt voor een spoiler als de opdracht in zijn verh
   const vooruit = hostStartTekst('Gast', 'De dijk', 'vooruit');
   const gedaan = hostStartTekst('Gast', 'De dijk', 'gedaan');
   assert.equal(gewoon, MISSIE_TEKST.hostStart('Gast', 'De dijk'));
-  assert.ok(/^Spoiler/.test(vooruit) && /springt/.test(vooruit) && /J = ja, N = nee/.test(vooruit), vooruit);
+  assert.ok(/^Spoiler/.test(vooruit) && /springt/.test(vooruit) && /{J} = ja, {N} = nee/.test(vooruit), vooruit);
   assert.ok(/al gedaan/.test(gedaan) && /beloning/.test(gedaan), gedaan);
   assert.equal(hostStartTekst('Gast', 'Fatbikes', null), MISSIE_TEKST.hostStart('Gast', 'Fatbikes'), 'een zijmissie: de gewone vraag');
   const glue = fs.readFileSync(new URL('../game/js/coopglue.js', import.meta.url), 'utf8');

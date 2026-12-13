@@ -597,4 +597,16 @@ t('huisdieren van de gastheer: in de dierenlijst, met het merkteken van het huis
   assert.match(pets, /w\.coopRole === 'client'\) \{ if \(S\.dieren\.size\) clearPets\(\); deelHuisdieren\(w, \[\]\)/);
 });
 
+t('audit 13-12 (bug 25): een stukje dat niet past telt niet als verstuurd en wordt de volgende ronde opnieuw geprobeerd', () => {
+  const w = wereld(); const g = X.nieuwGeheugen();
+  const groot = (tag) => ({ tag, data: new Uint8Array(250).fill(tag) });
+  const misc = () => [groot(40), groot(41), groot(42), groot(43), groot(44), groot(45)]; // 6 x 252 bytes past nooit in 1100
+  const u = X.verzamelExtra(w, BIJ, g, { ...DEPS, misc });
+  const buf = X.codeerExtra(u, BIJ[0]);
+  assert.ok(buf.length <= X.MAX_LADING && Array.isArray(u.overgeslagen) && u.overgeslagen.length >= 1, 'het overschot wordt gemeld: ' + JSON.stringify(u.overgeslagen));
+  const verstuurd = new Set((X.leesExtra(buf).misc || []).map((m) => m.tag));
+  for (const tag of u.overgeslagen) assert.ok(!verstuurd.has(tag), 'een overgeslagen tag staat niet in het bericht');
+  // coopnet.js wist die tags uit het geheugen (g.misc), zodat st() ze de volgende ronde opnieuw meegeeft
+  assert.match(fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8'), /extra\.overgeslagen[\s\S]{0,120}g\.misc\.delete\(tag\)/);
+});
 console.log(`coopextra_test: ${n}/${n} ok`);

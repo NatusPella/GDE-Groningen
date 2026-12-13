@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { deelSceneBekend } from './cutregister.js';
 // Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. De gastheer speelt een
 // scène (playScript in cutscenehost.js) en stuurt de scène zelf mee als data (de beschrijving, de regels, het anker en
 // de titelkaart); de gast speelt precies dezelfde scène op zijn eigen scherm, in zijn eigen wereld. Of de scène voor iedereen
@@ -132,12 +133,35 @@ export function cutGastTempo(host, t, nu, delay = 0) {
   return { rate: Math.max(0, Math.min(1.6, 1 + verschil * 1.5)) }; // verder dan 0,67 s voor: even stilstaan tot de gastheer er is
 }
 
+// Audit 13-12 (veiligheid 2): een scène van een andere speler is data van buiten. Een opname mag alleen uit de eigen stemmenmap komen (nooit een
+// vreemde URL: die zou bij elke ontvanger worden opgehaald), de tekst krijgt geen opmaakstekens, en een scènebeschrijving met een URL of zonder
+// vaste vorm wordt geweigerd. Een echt register van scènes (wie mag welke scène sturen) staat als wens op het bord.
+export const STEM_ROOT = typeof import.meta !== 'undefined' && import.meta.url ? new URL('../audio/voicelines/', import.meta.url).href : '';
+const STEM_REST = /^[A-Za-z0-9_\-][A-Za-z0-9_\-./]*\.(?:mp3|ogg|wav|m4a)$/;
+export function stemVeilig(src) {
+  if (typeof src !== 'string') return false;
+  // storyLineVoice (linevoice.js) geeft een opname ten opzichte van de verhaalmap: precies één '../lines/' vooraan, zonder schema, dus nooit een andere herkomst
+  const rest = src.startsWith('../lines/') ? src.slice(9) : STEM_ROOT && src.startsWith(STEM_ROOT) ? src.slice(STEM_ROOT.length) : null;
+  if (rest === null) return false;
+  return rest.length <= 160 && STEM_REST.test(rest) && !rest.includes('..') && !rest.includes('//');
+}
+const schoon = (s, n) => tekst(s, n).replace(/[ -<>]/g, '');
+const VREEMDE_URL = /^(?:(?:https?|file|app|data|blob|ftp|javascript|ws|wss):|\/\/)/i;
+export function defVeilig(v, diepte = 0) {
+  if (diepte > 40) return false;
+  if (typeof v === 'string') return !VREEMDE_URL.test(v.trim()); // de lengte is al begrensd door CUT_MAX_CHARS
+  if (Array.isArray(v)) return v.every((x) => defVeilig(x, diepte + 1));
+  if (v && typeof v === 'object') return Object.keys(v).every((k) => k !== '__proto__' && defVeilig(v[k], diepte + 1));
+  return true;
+}
 export function leesCutPakket(p, id) {
   if (!p || typeof p !== 'object' || !p.def || typeof p.def !== 'object' || !Array.isArray(p.lines) || p.lines.length > 120) return null;
   const duration = num(p.duration, 0); if (!(duration > 0 && duration < 600)) return null;
   const a = p.anchor && typeof p.anchor === 'object' ? { x: num(p.anchor.x), y: num(p.anchor.y), facing: num(p.anchor.facing), z: num(p.anchor.z) } : null;
-  const lines = p.lines.map((l) => ({ speaker: tekst(l && l.speaker, 60), text: tekst(l && l.text, 400), at: num(l && l.at), dur: num(l && l.dur, 2), ...(l && typeof l.voice === 'string' ? { voice: tekst(l.voice, 200) } : {}), ...(l && l.radio ? { radio: true } : {}), ...(l && l.own ? { own: true } : {}), ...(l && l.clue ? { clue: true } : {}), ...(l && typeof l.card === 'string' && l.card ? { card: tekst(l.card, 80) } : {}) }));
-  return { id, def: ontpakDef(p.def), duration, anchor: a, lines, cine: kaart(p.cine && typeof p.cine === 'object' ? p.cine : {}), ...(isVerhaalrol(p.rol) ? { rol: p.rol } : {}), ...(Number.isInteger(p.deel) ? { deel: p.deel } : {}) };
+  const def = ontpakDef(p.def);
+  if (!def || typeof def !== 'object' || Array.isArray(def) || typeof def.id !== 'string' || !def.id || def.id.length > 80 || !defVeilig(def)) return null; // geen vaste vorm of een URL in de beschrijving
+  const lines = p.lines.map((l) => ({ speaker: schoon(l && l.speaker, 60), text: schoon(l && l.text, 400), at: num(l && l.at), dur: num(l && l.dur, 2), ...(l && stemVeilig(l.voice) ? { voice: l.voice } : {}), ...(l && l.radio ? { radio: true } : {}), ...(l && l.own ? { own: true } : {}), ...(l && l.clue ? { clue: true } : {}), ...(l && typeof l.card === 'string' && l.card ? { card: schoon(l.card, 80) } : {}) }));
+  return { id, def, duration, anchor: a, lines, cine: kaart(p.cine && typeof p.cine === 'object' ? p.cine : {}), ...(isVerhaalrol(p.rol) ? { rol: p.rol } : {}), ...(Number.isInteger(p.deel) ? { deel: p.deel } : {}) };
 }
 
 // De gast: stukjes verzamelen tot de scène compleet is. Geeft het pakket (en vergeet het) zodra alles binnen is.
@@ -152,7 +176,11 @@ export function nieuwCutVerzamelaar() {
       if (huidig.delen.size < huidig.n) return null;
       let s = ''; for (let i = 0; i < huidig.n; i++) s += huidig.delen.get(i);
       const id = huidig.id; huidig = null;
-      try { return leesCutPakket(JSON.parse(s), id); } catch (e) { return null; }
+      try {
+        const pakket = leesCutPakket(JSON.parse(s), id);
+        if (pakket && b.van != null && !deelSceneBekend(pakket.def.id)) return null; // een door een gast gedeelde scene moet in het register van het spel staan (cutregister.js, #1598)
+        return pakket;
+      } catch (e) { return null; }
     },
     reset() { huidig = null; },
   };
@@ -362,10 +390,20 @@ export function cutGastStartDeel(w, pakket) {
   cutSpoor(w, 'deel-start', id, stukken.length, ok);
   return ok;
 }
+export const CUT_DEEL_PAUZE = 30; // s tussen twee scènes die dezelfde gast aan iedereen opdringt (audit 13-12)
+function deelToegestaan(w, n, van, id) {
+  const m = n.cutDeelRate || (n.cutDeelRate = new Map());
+  const nu = Number.isFinite(w.time) ? w.time : 0, e = m.get(van);
+  if (e && e.id === id) return true; // een volgend stuk van de lopende scène
+  if (e && nu - e.t < CUT_DEEL_PAUZE) return false;
+  m.set(van, { id, t: nu }); return true;
+}
 // De host krijgt een stuk van een gast: de gasten krijgen het als gewoon 'cut'-stuk met de afzender (van); de host verzamelt het zelf ook.
 export function cutDeelDoorgeven(w, body, van) {
   const n = w && w.coopNet;
   if (!n || n.role !== 'host' || !n.hub || !(van >= 1) || !Number.isInteger(body && body.id)) return null;
+  if (!Number.isInteger(body.n) || !Number.isInteger(body.i) || typeof body.d !== 'string' || body.n < 1 || body.n > CUT_MAX_CHUNKS || body.i < 0 || body.i >= body.n || body.d.length > CUT_CHUNK) return null;
+  if (!deelToegestaan(w, n, van, body.id)) return null; // een nieuwe scène van dezelfde speler hoogstens elke CUT_DEEL_PAUZE seconden
   const stuk = { k: 'cut', id: body.id, n: body.n, i: body.i, d: body.d, van };
   n.hub.announce(stuk);
   const v = n.cutDeelVerzamelaar || (n.cutDeelVerzamelaar = nieuwCutVerzamelaar());

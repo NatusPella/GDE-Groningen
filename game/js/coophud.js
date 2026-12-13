@@ -6,6 +6,7 @@ import { updatePhrasesRadial } from './multiplayerphrasesradial.js';
 import { uitnodigingVorm, MEEDOEN_WACHT } from './coopmeedoen.js';
 import { beloningHtml } from './samenbeloning.js';
 import { sendKey } from './input.js';
+import { glyphHtml } from './keycap.js';
 import { updateSamenHints } from './contexthints.js';
 import { KICK_TEKST } from './multiplayerkick.js';
 
@@ -61,7 +62,7 @@ function updateMeedoenChip(world) {
     for (const kn of v.knoppen) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ds-z-knop cp-meedoen-knop' + (kn.toets === 'n' ? ' ds-z-knop--secundair' : ''); // #1001: één gele knop (Ja), Nee is secundair
       b.dataset.k = kn.toets;
-      const toets = document.createElement('span'); toets.className = 'ds-z-toets'; toets.setAttribute('aria-hidden', 'true'); toets.textContent = kn.letter;
+      const toets = document.createElement('span'); toets.className = 'ds-z-knop__toets'; toets.setAttribute('aria-hidden', 'true'); toets.innerHTML = glyphHtml(kn.letter); // P28: een toets-token, volgt het apparaat (A en B op een controller)
       b.append(toets, " " + kn.label); b.setAttribute('aria-keyshortcuts', kn.letter);
       rij.appendChild(b);
     }
@@ -101,7 +102,7 @@ function updateStemKaart(world) {
     const rij = document.createElement('div'); rij.className = 'cp-meedoen-knoppen';
     for (const kn of uitnodigingVorm({ label: '' }).knoppen) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ds-z-knop cp-meedoen-knop' + (kn.toets === 'n' ? ' ds-z-knop--secundair' : ''); b.dataset.k = kn.toets;
-      const toets = document.createElement('span'); toets.className = 'ds-z-toets'; toets.setAttribute('aria-hidden', 'true'); toets.textContent = kn.letter;
+      const toets = document.createElement('span'); toets.className = 'ds-z-knop__toets'; toets.setAttribute('aria-hidden', 'true'); toets.innerHTML = glyphHtml(kn.letter); // P28: een toets-token, volgt het apparaat (A en B op een controller)
       b.append(toets, ' ' + kn.label); b.setAttribute('aria-keyshortcuts', kn.letter); rij.appendChild(b);
     }
     stemEl.append(kop, tekst, uitleg, bar, rij);

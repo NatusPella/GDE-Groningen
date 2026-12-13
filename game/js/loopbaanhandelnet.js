@@ -11,6 +11,7 @@ import { sessionTransport } from './bezitnet.js';
 import { noteMoney } from './finance.js';
 import { devWarn } from './devwarn.js';
 import * as H from './loopbaanhandel.js';
+import { jnAntwoord } from './jnvraag.js';
 
 export const AANBOD_S = 20;       // zo lang staat een aanbod open bij de koper; geen antwoord is nee
 export const HERHAAL_S = 5;       // elke zoveel seconden herhaalt een koper de betalingen die nog niet bevestigd zijn
@@ -43,7 +44,7 @@ function metStand(w, h, f) {
   if (verschil !== 0) {
     noteMoney('Handel');
     w.money = (w.money || 0) + verschil;
-    if (w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + verschil; // de eigen save van een gast (savegame.js)
+    if (verschil > 0 && w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + verschil; // de eigen save van een gast (savegame.js); alleen verdiensten: een aankoop mag de teller niet onder nul trekken (audit 13-12)
   }
   for (const g of new Set([...Object.keys(goed0), ...Object.keys(h.P.stock)])) if ((h.P.stock[g] || 0) !== (goed0[g] || 0)) o.zet(g, h.P.stock[g] || 0);
   return r;
@@ -100,7 +101,7 @@ export function handelEvent(w, body, van) {
   if (!t) return false;
   if (t.role === 'host') {
     if (!(van >= 1)) return true;
-    if (!rateOk(w, van, klok(w) || Date.now() / 1000)) return true;
+    if (!rateOk(w, van, klok(w))) return true;
     const to = Number.isInteger(body.to) ? body.to : null;
     if (to === null) return true;
     const kopie = { ...body }; delete kopie.to;
@@ -161,7 +162,7 @@ export function handelTik(w, dt = 0) {
     if (nu - h.vraag.sinds >= AANBOD_S) h.vraag = null;
     else {
       const inp = w.input;
-      if (!(w.paused || w.uiPaused || w.coopUitnodiging || !inp || typeof inp.wasPressed !== 'function')) { if (inp.wasPressed('j')) handelNeem(w); else if (inp.wasPressed('n')) handelWeiger(w); }
+      if (!(w.paused || w.uiPaused || w.coopUitnodiging || !inp || typeof inp.wasPressed !== 'function')) { const a = jnAntwoord(w, 'handel'); if (a === 'j') handelNeem(w); else if (a === 'n') handelWeiger(w); }
     }
   }
   h.t += dt;

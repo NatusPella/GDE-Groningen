@@ -10,6 +10,7 @@
 // all members), weg (a member leaves), stop (the convoy ends), hand (a trailer offered to a player), handja (accepted), handnee (refused).
 // scripts/coop/vrachtkonvooi_test.mjs.
 import { noteMoney } from './finance.js';
+import { jnAntwoord } from './jnvraag.js';
 import { sessionTransport } from './bezitnet.js';
 import * as K from './vrachtkonvooi.js';
 import { readOrder } from './vrachtbeurs.js';
@@ -39,7 +40,7 @@ export function convoyInvite(w, slots = null) {
   const t = sessionTransport(w);
   if (!t) return null;
   const me = mySlot(w);
-  const cv = w.vkConvoy && !w.vkConvoy.closed ? w.vkConvoy : (w.vkConvoy = K.newConvoy(`k${me}${(w.vkCount = (w.vkCount || 0) + 1)}`, me));
+  const cv = w.vkConvoy && !w.vkConvoy.closed ? w.vkConvoy : (w.vkConvoy = K.newConvoy(`k${me}-${(w.vkCount = (w.vkCount || 0) + 1)}`, me));
   w.vkOwner = me;
   const list = Array.isArray(slots) ? slots : (t.role === 'host' ? t.guests() : (w.coopRoster || []).map((r) => r && r.slot).filter((s) => Number.isInteger(s) && s !== me));
   for (const s of list) send(w, s, { a: 'nodig', cv: cv.id });
@@ -78,11 +79,12 @@ export function convoyTick(w, dt = 0) {
   const q = w.vkAsk;
   if (q) {
     if (nu - q.since >= ASK_S) w.vkAsk = null;
-    else if (!w.paused && !w.uiPaused && w.input && typeof w.input.wasPressed === 'function') { if (w.input.wasPressed('j')) convoyAnswer(w, true); else if (w.input.wasPressed('n')) convoyAnswer(w, false); }
+    else if (!w.paused && !w.uiPaused && !w.coopUitnodiging) { const a = jnAntwoord(w, 'vk-nodig'); if (a) convoyAnswer(w, a === 'j'); }
   }
   const o = w.vkOffer;
-  if (o && nu - o.since >= ASK_S) w.vkOffer = null;
-  if (o && w.vkOffer && !w.paused && !w.uiPaused && w.input && typeof w.input.wasPressed === 'function') { if (w.input.wasPressed('j')) trailerAnswer(w, true); else if (w.input.wasPressed('n')) trailerAnswer(w, false); }
+  if (o && nu - o.since >= ASK_S) { send(w, o.from, { a: 'handnee', o: o.order.id, leg: o.leg }); w.vkOffer = null; } // de gever hoort dat het aanbod verliep
+  if (w.vkGiven && nu - w.vkGiven.since >= ASK_S + 10) w.vkGiven = null; // een aanbod blijft niet eeuwig open staan
+  if (o && w.vkOffer && !w.paused && !w.uiPaused && !w.coopUitnodiging) { const a = jnAntwoord(w, 'vk-hand'); if (a) trailerAnswer(w, a === 'j'); }
   // my own bonus clock: the members' speed from the position change between two frames
   const list = convoyMembers(w);
   if (list.length < 2 || !Array.isArray(w.players)) return;
@@ -105,7 +107,8 @@ export function konvooiBonusVoorRit(w, price, orderId = '') {
   if (!cl) return 0;
   const b = K.bonus(cl, mySlot(w), price);
   if (!(b > 0)) return 0;
-  const euro = payOnceOnce(`konvooi:${orderId}`, b);
+  // de sleutel hoort bij DEZE rit (rittenteller), niet alleen bij de opdracht: dezelfde opdracht opnieuw rijden betaalt weer (audit 13-12)
+  const euro = payOnceOnce(`konvooi:${orderId}:r${vracht().runs | 0}`, b);
   return euro;
 }
 // After a run the clock starts again (the convoy itself stays as long as the players want it).
@@ -117,10 +120,11 @@ export function trailerOffer(w, slot, job) {
   const reg = Array.isArray(w.players) ? w.players : [];
   const me = reg.find((r) => r.lokaal), you = reg.find((r) => r.slot === slot);
   const speed = Number.isFinite(job && job.speed) ? job.speed : 0;
+  if (w.vkGiven) { say(w, 'Je hebt al een aanbod open. Wacht op het antwoord.', 3); return false; } // een tweede aanbod zou het eerste overschrijven: dan krijgt de gever zijn deel niet en wordt de opdracht twee keer afgeleverd
   const ok = K.canHandOver(job, me ? { x: me.x, y: me.y, speed } : null, you ? { x: you.x, y: you.y } : null);
   if (!ok.ok) { say(w, ok.reason, 3); return false; }
   const h = K.handOver(job, mySlot(w), slot);
-  w.vkGiven = { key: h.giver.key, share: h.giver.share, to: slot, orderId: job.order.id };
+  w.vkGiven = { key: `${h.giver.key}:r${vracht().runs | 0}`, share: h.giver.share, to: slot, orderId: job.order.id, since: clock(w) };
   send(w, slot, { a: 'hand', o: job.order, left: h.receiver.job.priceLeft, leg: h.receiver.job.leg });
   say(w, `Je biedt ${nameOf(w, slot)} je oplegger aan.`, 3);
   return true;
@@ -154,7 +158,7 @@ export function convoyEvent(w, body, van) {
   if (!t) return false;
   if (t.role === 'host') {
     if (!(van >= 1)) return true;
-    if (!rateOk(w, van, clock(w) || Date.now() / 1000)) return true;
+    if (!rateOk(w, van, clock(w))) return true; // één klok: world.time (bij 0 gaf Date.now() een emmer die nooit meer vulde)
     const to = Number.isInteger(body.to) ? body.to : null;
     if (to === null) return true;
     const copy = { ...body }; delete copy.to;
@@ -198,7 +202,8 @@ function handle(w, b) {
     case 'stop': { const j = w.vkJoined; if (j && j.cv === b.cv && j.owner === from) { w.vkJoined = null; say(w, 'Het konvooi is afgelopen.', 3); } return true; }
     case 'hand': { // a trailer offered to me: J or N
       const order = readOrder(b.o);
-      if (!order || w.vkOffer) return true;
+      if (!order) return true;
+      if (w.vkOffer) { send(w, from, { a: 'handnee', o: order.id, leg: b.leg | 0 }); return true; } // ik heb al een aanbod open: de gever hoort het
       w.vkOffer = { order, left: Math.max(0, Math.min(order.price, Math.round(Number(b.left)) || order.price)), leg: Math.max(0, Math.min(9, b.leg | 0)), from, since: now };
       say(w, `${nameOf(w, from)} biedt je een oplegger aan (${order.what}, nog €${w.vkOffer.left}). {J} of {N}.`, ASK_S);
       return true;

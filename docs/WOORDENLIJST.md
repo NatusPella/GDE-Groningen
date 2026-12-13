@@ -22,6 +22,7 @@ Code-identifiers, bestandsnamen en opslagsleutels (`gde-save-v1`, `saveslots.js`
 | host, gastheer, gastgever | **de naam van de speler** ("Tammo heeft het spel geopend", "Wacht tot Tammo het spel start"), of **de ander** | geen rolnaam bij samen spelen (eigenaar, 20-10): niet "gastheer" en niet "gastgever". De knoppen heten **Een spel openen** en **Meedoen**; de naam is die van het personage (Tammo, Tessa) of de profielnaam. "Gast" mag waar het moet ("de gast"), liever met naam. In code en docs blijft de interne naam `host` |
 | co-op, coöp, multiplayer | **samen spelen** | de naam van de modus in beeld; zie ook de regel hierboven voor wie het spel opende. Interne namen, bestanden en issue-titels blijven `coop` |
 | lobby | **kamer** (of wachtkamer) | alleen waar het in beeld staat |
+| Beweging beperken, reduce motion | **Minder beweging** | de naam van de instelling in Toegankelijkheid (besluit eigenaar 11-12); "Flitsen beperken" blijft zoals het is. Eén naam overal: menu, uitleg, DESIGN_SYSTEM.md (P28) |
 | checkpoint (race, route) | **controlepunt** | "Controlepunt 4/9" |
 | checkpoint (opnieuw beginnen na mislukken) | **hervatpunt** | "Je begint opnieuw bij het laatste hervatpunt." |
 | ghost(s) | **spook**, **spookrijder(s)** | de doorzichtige rijder van je beste tijd |

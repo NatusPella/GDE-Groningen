@@ -324,6 +324,8 @@ function finishJob(B) {
 
 // --- per frame -------------------------------------------------------------
 
+const VALIDATE_SLICES = 4;
+
 // opts: { name, eligible(item, mesh), valid(item, mesh, ctx, dist), cell,
 // minMembers, part(mesh), inner(ctx, margin), fresh, dist(item, px, py) }: which items may be merged,
 // whether a merged one may stay merged, the cell size, the fewest items worth
@@ -340,8 +342,12 @@ export function createStaticBatcher(opts) {
   // detailR, drawDist, withDetail, budgetMs }
   function update(ctx) {
     const t0 = performance.now();
+    const hadJob = !!B.job;
     try { step(ctx); } finally {
       const ms = performance.now() - t0;
+      // golf3-p27: het werk van een lopende samenvoegtaak telt mee in de streamplanner (ctx.spend), zodat de batchers
+      // bij een trage frame niet meer nemen dan de planner toestaat
+      if (hadJob && ctx.spend) ctx.spend(ms);
       B.stats.ms += ms;
       B.stats.frames++;
       // dev/benchmark: the draw slots this batcher holds and what the frame cost (gfxprofile.js)
@@ -367,10 +373,13 @@ export function createStaticBatcher(opts) {
       return Math.sqrt(dx * dx + dy * dy);
     };
     const pooled = B.pool && !perfOff('pool');
+    // golf3-p27: de geldigheidsronde (Map-get, Set-has, verOf per lid) loopt per cel om de beurt: elke cel een keer per
+    // VALIDATE_SLICES frames; een verandering van detailstand of pool wordt wel meteen gezien
+    let ci = 0;
     for (const c of B.cells.values()) {
       if (!c.group) continue;
       let bad = c.withDetail !== ctx.withDetail || !!c.group.pooled !== pooled;
-      for (let i = 0; i < c.members.length && !bad; i++) if (!memberOk(c.members[i], ctx, dist)) bad = true;
+      if (!bad && (ci++ + B.frame) % VALIDATE_SLICES === 0) for (let i = 0; i < c.members.length && !bad; i++) if (!memberOk(c.members[i], ctx, dist)) bad = true;
       if (bad) { unmerge(B, c); B.stats.dropped++; continue; }
       // the parts of a merged cell stay hidden; only write where something turned
       // them visible again (scene3d toggles facade details), for a write per part per frame less
@@ -378,7 +387,7 @@ export function createStaticBatcher(opts) {
     }
     if (B.job) {
       const job = B.job;
-      const deadline = performance.now() + ctx.budgetMs;
+      const deadline = performance.now() + (typeof ctx.budgetMs === 'function' ? ctx.budgetMs() : ctx.budgetMs);
       while (job.i < job.pieces.length && performance.now() < deadline) addPiece(job, job.pieces[job.i++]);
       if (job.i < job.pieces.length) return;
       const stale = () => job.withDetail !== ctx.withDetail || job.list.some((m) => !memberOk(m, ctx, dist));

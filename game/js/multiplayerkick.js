@@ -6,12 +6,20 @@
 //   Twee spelers: de voorsteller beslist alleen. Drie: twee van twee overigen. Vier: twee van drie.
 // - Ook de speler die de sessie draait (plek 0) kan het doel zijn: dan is een geslaagde stemming een hostwissel en daarna zijn verwijdering (coopnet.js, coophostwisselnet.js hostWeggestemd).
 // - Geen antwoord binnen KICK_SEC is nee. Wie wegvalt tijdens de stemming telt niet meer mee.
+// - Bescherming tegen misbruik door één vreemde (audit 13-12): met twee spelers beslist de voorsteller alleen, dus dan mag een stemming
+//   pas als BEIDE spelers al KICK_MIN_VERBLIJF_S in de sessie zijn (een net aangesloten vreemde zet niemand eruit); vanaf drie spelers geldt
+//   de gewone meerderheid. De afkoeling hangt aan het token én aan de plek en blijft KICK_COOLDOWN_MS in het geheugen van de host staan: wie
+//   afsluit en opnieuw aansluit (nieuw token, meestal dezelfde plek) begint niet met een schone lei. Een token telt hooguit één keer mee als
+//   kiezer (twee verbindingen met hetzelfde token zijn één stem; coopnet.js kickKiezers).
 // - Misbruik: een speler doet hooguit een voorstel per KICK_COOLDOWN_MS (ook als het niet slaagde); een gekickte speler kan
 //   KICK_VERBOD_MS niet terug in dezelfde sessie. De waarden mogen na een playtest bijgesteld worden zonder nieuwe ADR.
 
 export const KICK_SEC = 10;
 export const KICK_COOLDOWN_MS = 3 * 60 * 1000;
 export const KICK_VERBOD_MS = 10 * 60 * 1000;
+export const KICK_MIN_SPELERS = 3;     // zoveel spelers (met het doel) om te mogen stemmen zonder verblijfstijd
+export const KICK_MIN_VERBLIJF_S = 120; // seconden in de sessie voor beide spelers als er maar twee zijn
+export const KICK_STAAT_MAX = 64;
 export const KICK_VERBOD_MAX = 64; // onthouden tokens: geen namen of adressen
 
 // ---- de stemming
@@ -67,16 +75,28 @@ export const kickWachtOp = (st) => Object.keys(st.keuze).map(Number).filter((s) 
 // ---- mag dit voorstel? Elke speler kan tegen elke andere speler, ook tegen wie de sessie draait (plek 0, ADR 0069: geen hostrecht); niet tegen zichzelf en niet te snel na een vorig voorstel.
 // staat: { laatste: { sleutel: ms } } (alleen op de host, in het geheugen). sleutel: het token van de voorsteller, anders zijn plek.
 export const maakKickStaat = () => ({ laatste: {} });
-export function kickMag({ staat, sleutel, voorsteller, doel, spelers = [], bezig = false, nu = Date.now() } = {}) {
+// sleutel: één sleutel of een lijst (token en plek). sinds: { plek: seconden in de sessie } van de host.
+export function kickMag({ staat, sleutel, voorsteller, doel, spelers = [], bezig = false, nu = Date.now(), sinds = null } = {}) {
   if (bezig) return { ok: false, reden: 'bezig', tekst: KICK_TEKST.bezig };
   if (voorsteller === doel) return { ok: false, reden: 'zelf', tekst: KICK_TEKST.zelf };
   if (!spelers.includes(doel)) return { ok: false, reden: 'doel', tekst: KICK_TEKST.doel };
   if (!spelers.includes(voorsteller)) return { ok: false, reden: 'alleen', tekst: KICK_TEKST.alleen };
-  const was = staat && staat.laatste ? staat.laatste[sleutel] : undefined;
+  if (sinds && spelers.length < KICK_MIN_SPELERS && !(sinds[voorsteller] >= KICK_MIN_VERBLIJF_S && sinds[doel] >= KICK_MIN_VERBLIJF_S)) {
+    const rest = Math.max(1, Math.ceil(KICK_MIN_VERBLIJF_S - Math.min(sinds[voorsteller] >= 0 ? sinds[voorsteller] : 0, sinds[doel] >= 0 ? sinds[doel] : 0)));
+    return { ok: false, reden: 'weinig', rest, tekst: KICK_TEKST.weinig(rest) };
+  }
+  let was;
+  for (const k of Array.isArray(sleutel) ? sleutel : [sleutel]) { const w = staat && staat.laatste ? staat.laatste[k] : undefined; if (w != null && (was == null || w > was)) was = w; }
   if (was != null && nu - was < KICK_COOLDOWN_MS) { const rest = Math.ceil((KICK_COOLDOWN_MS - (nu - was)) / 1000); return { ok: false, reden: 'cooldown', rest, tekst: KICK_TEKST.cooldown(rest) }; }
   return { ok: true };
 }
-export function kickNoteer(staat, sleutel, nu = Date.now()) { if (staat && staat.laatste) staat.laatste[sleutel] = nu; }
+export function kickNoteer(staat, sleutel, nu = Date.now()) {
+  if (!staat || !staat.laatste) return;
+  for (const k of Array.isArray(sleutel) ? sleutel : [sleutel]) staat.laatste[k] = nu;
+  const ks = Object.keys(staat.laatste); // oude afkoelingen vallen weg: niets blijft langer dan nodig in het geheugen
+  for (const k of ks) if (nu - staat.laatste[k] >= KICK_COOLDOWN_MS) delete staat.laatste[k];
+  const rest = Object.keys(staat.laatste); for (let i = 0; i < rest.length - KICK_STAAT_MAX; i++) delete staat.laatste[rest[i]];
+}
 
 // ---- de verbodenlijst met een einde: tokens die er tijdelijk niet in mogen. Zelfde gebruik als een Set (has, add, delete, size, values).
 export function maakVerbod(nu = () => Date.now()) {
@@ -104,6 +124,7 @@ export const KICK_TEKST = {
   zelf: 'Je kunt jezelf niet verwijderen. Wil je weg, verlaat dan de sessie.',
   doel: 'Die speler zit niet meer in de sessie.',
   alleen: 'Er is niemand om over te stemmen.',
+  weinig: (sec) => `Met twee spelers kan een stemming pas als jullie allebei al twee minuten in de sessie zijn. Nog ${sec > 60 ? `${Math.ceil(sec / 60)} minuten` : `${sec} seconden`}.`,
   cooldown: (sec) => `Je deed net een voorstel. Over ${sec > 60 ? `${Math.ceil(sec / 60)} minuten` : `${sec} seconden`} mag dat weer.`,
   geenReactie: 'Niemand reageerde op je voorstel. Misschien heeft de ander een oudere versie van het spel.',
   ja: (doel) => `De groep koos: ${schoonNaam(doel)} is uit de sessie gezet. De anderen spelen door.`,

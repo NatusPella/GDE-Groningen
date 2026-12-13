@@ -1,7 +1,7 @@
 // GDE Groningen desktop shell: serves the (offline, vendored) game from app://game/
 // so ES modules, fetch, AudioWorklet and localStorage behave exactly like
 // on http://localhost, without a server or an internet connection.
-const { app, BrowserWindow, Menu, protocol, shell, ipcMain, dialog, clipboard } = require('electron');
+const { app, BrowserWindow, Menu, protocol, shell, ipcMain, dialog, clipboard, session } = require('electron');
 const { createCoopCore } = require('./coopcore.cjs');
 const { haalLiveBussen } = require('./livebussen.cjs');
 const { haalUpdateBestand } = require('./updatecheck.cjs');
@@ -15,9 +15,11 @@ const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
 const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
-const { devtoolsShortcut, insideDir } = require('./guards.cjs');
+const { devtoolsShortcut, insideDir, rechtToegestaan } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
+const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST } = require('./servefout.cjs');
 const { windowsDistro } = require('./windistro.cjs');
+const { cspHeaders } = require('./csp.cjs');
 
 // window mode survives restarts; fullscreen unless the player chose windowed
 const STATE_FILE = () => path.join(app.getPath('userData'), 'window-state.json');
@@ -53,6 +55,15 @@ const APP_NAME = 'GDE Groningen';
 app.setName(APP_NAME);
 // the debug harness (devtools.js: test switches, benchmark, perf script, story
 // test, trailer) only runs unpackaged or with GDE_DEV=1
+// P28 (B22): een fout in het hoofdproces (ook in de verpakte app) komt in het logboek en geeft één Nederlandse melding, niet de Engelse standaarddialoog
+let hoofdFoutGemeld = false;
+process.on('uncaughtException', (err) => {
+  try { fsSync.appendFileSync(path.join(app.getPath('userData'), 'gpu-events.log'), `${new Date().toISOString()} hoofdproces: ${err && err.stack ? err.stack : err}
+`); } catch (e) { /* ignore */ }
+  if (hoofdFoutGemeld) return;
+  hoofdFoutGemeld = true;
+  try { dialog.showErrorBox('GDE Groningen', 'Er ging iets mis in het spel. Start het opnieuw; blijft dit gebeuren, meld het dan via ‘Fout of idee?’ in het pauzemenu.'); } catch (e) { /* ignore */ }
+});
 const devtools = !app.isPackaged || process.env.GDE_DEV === '1' ? require('./devtools.js') : null;
 // test runs get a throwaway profile, so they never touch the player's saves,
 // settings or achievements
@@ -86,10 +97,13 @@ const TEST_VISIBLE = visibleTestMode(process.env, !!devtools);
 if (TEST_VISIBLE) for (const [name, value] of visibleSwitches()) app.commandLine.appendSwitch(name, value);
 // the Steam overlay (only with --steam-overlay in the launch option, steamflags.cjs)
 for (const [name, value] of steamSwitches()) app.commandLine.appendSwitch(name, value);
+// golf3-p27 (#1040): V8-vlaggen voor een A/B-meting van de heap, alleen in een ontwikkel- of testrun en standaard uit:
+// GDE_JS_FLAGS="--trace-gc" (GC-tijdstippen naast de hitchlog) of "--max-semi-space-size=32" (grotere jonge generatie). Niet blind aan voor spelers.
+if (devtools && process.env.GDE_JS_FLAGS) app.commandLine.appendSwitch('js-flags', process.env.GDE_JS_FLAGS);
 
 async function serve(request) {
   const url = new URL(request.url);
-  let rel = decodeURIComponent(url.pathname);
+  let rel; try { rel = decodeURIComponent(url.pathname); } catch (e) { return new Response('Bad request', { status: 400 }); } // een kapot %-teken is een 400, geen afgewezen belofte
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.normalize(path.join(GAME_DIR, rel));
   // a folder boundary, not a string prefix: app://game/../game2/x must not be served (#593)
@@ -131,9 +145,12 @@ async function serve(request) {
       }
     }
     const payload = body || await fs.readFile(file);
-    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
+    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, ...cspHeaders(type), 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
   } catch (e) {
-    return new Response('Not found', { status: 404 });
+    const status = serveStatusVoor(e);
+    if (status !== 404) { try { fsSync.appendFileSync(path.join(app.getPath('userData'), 'gpu-events.log'), `${new Date().toISOString()} ${serveLogRegel(file, e)}
+`); } catch (e2) { /* ignore */ } } // P28 (B21)
+    return new Response(status === 404 ? 'Not found' : 'Tijdelijk niet beschikbaar', { status, ...(status === 503 ? { headers: { 'retry-after': '1' } } : {}) });
   }
 }
 
@@ -240,6 +257,12 @@ function createWindow() {
   app.on('child-process-gone', onChildGone);
   win.on('closed', () => app.removeListener('child-process-gone', onChildGone));
   // een vastgelopen venster: alleen loggen, de speler beslist zelf (niets afsluiten of herladen)
+  // P28 (B22): een hoofdframe dat niet laadt (index.html weg) geeft een Nederlandse melding en een logregel in plaats van een leeg venster
+  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
+    if (!isMain || code === -3) return; // -3: een afgebroken navigatie, geen fout
+    gone(`laden mislukt (${code} ${desc})`);
+    try { dialog.showErrorBox('GDE Groningen', LAADFOUT_TEKST); } catch (e2) { /* ignore */ }
+  });
   win.on('unresponsive', () => gone('venster reageert niet meer'));
   win.on('responsive', () => gone('venster reageert weer'));
   let reloads = [];
@@ -333,6 +356,9 @@ if (!app.requestSingleInstanceLock()) {
     });
     if (process.platform === 'darwin' && !app.isPackaged && app.dock) app.dock.setIcon(path.join(__dirname, 'resources', 'icon.png'));
     protocol.handle(SCHEME, serve);
+    // geen microfoon, camera, locatie of meldingen voor de pagina: alleen wat het spel zelf nodig heeft (audit 13-12)
+    session.defaultSession.setPermissionRequestHandler((wc, recht, geef) => geef(rechtToegestaan(recht)));
+    session.defaultSession.setPermissionCheckHandler((wc, recht) => rechtToegestaan(recht));
     buildMenu();
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

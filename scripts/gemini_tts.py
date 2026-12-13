@@ -35,7 +35,10 @@ OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/audio/speech'
 PROVIDERS = ('litellm', 'openrouter')
 # OpenRouter only ever gets these two model ids (owner 29-11): Lite, and Flash as the 429 fallback
 OPENROUTER_MODELS = ('google/gemini-3.8-flash-lite-tts', 'google/gemini-3.8-flash-tts')
-PROVIDER = 'litellm'
+# TTS_PROVIDER=openrouter picks the direct route for every tts_*.py script (no gateway cooldown, #1370)
+PROVIDER = os.environ.get('TTS_PROVIDER', 'litellm')
+if PROVIDER not in PROVIDERS:
+    raise SystemExit(f'TTS_PROVIDER {PROVIDER!r} not in {PROVIDERS}')
 # the model alias on the gateway; the price list through 31-12-2026 is only a fallback when the
 # gateway does not report a cost per clip (`x-litellm-response-cost`)
 MODEL = 'google/gemini-3.8-flash-lite-tts'

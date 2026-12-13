@@ -31,6 +31,7 @@
     },
     "files": [
       "main.js",
+      "csp.cjs",
       "args.cjs",
       "steamflags.cjs",
       "gpuflags.cjs",
@@ -42,6 +43,7 @@
       "livetrains.cjs",
       "gpuinfo.cjs",
       "gpuevents.cjs",
+      "servefout.cjs",
       "externurl.cjs",
       "httpcache.cjs",
       "guards.cjs",
