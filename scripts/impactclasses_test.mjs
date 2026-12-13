@@ -24,7 +24,7 @@ t('propDefaults geeft voor elke oude soort exact de oude waarde', () => {
       assert.equal(KIND_CLASS[kind].bron, bronNaam, kind + ' bron');
     }
   }
-  const nieuw = ['heg', 'lattenhek', 'schutting', 'bermpaal', 'brievenbus', 'pallets'];
+  const nieuw = ['heg', 'lattenhek', 'schutting', 'bermpaal', 'brievenbus', 'pallets', 'dranghek', 'kist'];
   assert.equal(Object.keys(KIND_CLASS).length, Object.keys(OUD.prop).length + Object.keys(OUD.clutter).length + nieuw.length, 'geen extra of verloren soort');
   for (const k of nieuw) assert.ok(KIND_CLASS[k] && !OUD.prop[k] && !OUD.clutter[k], k + ' is nieuw');
 });
@@ -92,7 +92,7 @@ t('elke soort die breekt gaat in de kapotlijst naar de gasten (Samen spelen)', a
   const { KAPOT_SOORTEN } = await import('../game/js/coopextra.js');
   // de lijst gaat op de sleutelnaam (soort@x,y): 'bord' heet in de kaartdata placesign en wegwijzer; kaartstukken met een andere sleutelnaam dan hun soort staan er ook in
   const sleutelnaam = { bord: ['placesign', 'wegwijzer'], rail: ['bikerack'], vangrail: ['guardrail'], hek: ['fence'], abri: ['shelter'], heg: ['hedge'],
-    kliko: ['klikogrijs', 'klikogroen', 'klikoblauw'], bike: ['fietszwart', 'fietsrood', 'fietsblauw'], elecbox: ['kabelkast'], planter: ['plantenbak'], container: ['afvalzuil'], signpost: ['bord30', 'voorrangsbord'] };
+    kliko: ['klikogrijs', 'klikogroen', 'klikoblauw'], bike: ['fietszwart', 'fietsrood', 'fietsblauw'], elecbox: ['kabelkast'], planter: ['plantenbak'], container: ['afvalzuil'], signpost: ['bord30', 'voorrangsbord'], dranghek: ['dranghek'], kist: ['kist'] };
   for (const [k, e] of Object.entries(KIND_CLASS)) if (e.klasse !== 'Z') { assert.ok(KAPOT_SOORTEN.includes(k) || (sleutelnaam[k] || []).every((nm) => KAPOT_SOORTEN.includes(nm)) && (sleutelnaam[k] || []).length, k + ' ontbreekt in KAPOT_SOORTEN'); }
   for (const nm of Object.values(sleutelnaam).flat()) assert.ok(KAPOT_SOORTEN.includes(nm), nm);
   assert.ok(KAPOT_SOORTEN.length < 256, 'de index is één byte');

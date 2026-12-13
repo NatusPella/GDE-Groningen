@@ -1,11 +1,13 @@
-import { hoofdspeler } from './players.js';
+import { hoofdspeler, elkeSpeler } from './players.js';
+import { makeProp as makeBreakProp, addProp, removeProp, addStaticCollider, isPropBroken } from './breakables.js';
+import { reachPoints, withinAnyPlayer } from './playerreach.js';
 // Props en menigte van de lopende evenementen (#203): lage-poly kramen, parasols, hekken,
 // podium, draaimolen en vlaggetjes rond het midden, en een menigte van instanced figuren
 // met een dichtheid uit evenementen.crowdAt. Alleen evenementen bij de speler (< SHOW_R).
 // De indeling is deterministisch per evenement (propLayout, getest in evenementen3d_test.mjs).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { activeEvents, centreOf } from './evenementen.js';
-import { propLayout, crowdSpots, crowdCount, fitLayout, MAX_CROWD } from './evenementenlive.js';
+import { propLayout, crowdSpots, crowdCount, fitLayout, MAX_CROWD, eventCollider } from './evenementenlive.js';
 import { buitenGolf } from './werf.js';
 
 const SHOW_R = 420;
@@ -37,7 +39,7 @@ const built = new Map(); // id -> { group, body, head, n }
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
 
 function build(scene, ev, ground, free) {
-  const c = centreOf(ev), group = new THREE.Group();
+  const c = centreOf(ev), group = new THREE.Group(), props = [];
   // props en menigte staan niet in huizen of water (free(x, y, marge) uit scene3d.js)
   // (bij een tewaterlating blijven menigte en hekken buiten de golf over de kade: werf.js)
   const vrij = (dx, dy, m) => free(c.x + dx, c.y + dy, m) && (ev.kind !== 'tewaterlating' || buitenGolf(c.x + dx, c.y + dy));
@@ -47,6 +49,18 @@ function build(scene, ev, ground, free) {
     m.position.set(x, ground(x, y), y);
     m.rotation.y = pl.angle;
     group.add(m);
+    // botser: licht spul valt om en vliegt weg, podium, wagen en draaimolen zijn vast (eventCollider)
+    const ec = eventCollider(pl.prop, pl.angle);
+    if (ec && ec.static) props.push(addStaticCollider(ec.kind, x, y, ec.r, ec.half, ec.angle));
+    else if (ec) {
+      const bp = makeBreakProp(ec.kind, x, y, {
+        angle: ec.angle, half: ec.half !== undefined ? ec.half : undefined,
+        onBreak: () => { m.visible = false; }, onRestore: () => { m.visible = true; addProp(bp); }, // na het terugkomen is het ook weer een botser
+        makeMesh: () => makeProp(pl.prop, i),
+      });
+      if (isPropBroken(bp.key)) m.visible = false;
+      else if (addProp(bp)) props.push(bp);
+    }
   });
   const body = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 1.1, 0.32), mat(0xffffff), MAX_CROWD);
   const head = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), mat(0xd9b08c), MAX_CROWD);
@@ -62,21 +76,23 @@ function build(scene, ev, ground, free) {
   body.count = head.count = n;
   for (const m of [body, head]) { m.frustumCulled = false; group.add(m); }
   scene.add(group);
-  return { group, n };
+  return { group, n, props };
 }
 
 export function updateEvenementen3D(scene, world, n, ground, free = () => true) {
   const hour = ((world.clock % 24) + 24) % 24, p = hoofdspeler(world);
+  const punten = reachPoints(elkeSpeler(world), p); // het evenement staat zolang íémand van de sessie erbij is (ook een gast die ver van de host rijdt)
   const live = new Set();
   for (const ev of activeEvents(n, hour)) {
     const c = centreOf(ev);
-    if (Math.hypot(c.x - p.x, c.y - p.y) > SHOW_R) continue;
+    if (!withinAnyPlayer(punten, c.x, c.y, SHOW_R)) continue;
     live.add(ev.id);
     if (!built.has(ev.id)) built.set(ev.id, build(scene, ev, ground || (() => 0), free));
   }
   for (const [id, b] of built) {
     if (live.has(id)) continue;
     scene.remove(b.group);
+    for (const bp of b.props || []) removeProp(bp);
     b.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     built.delete(id);
   }

@@ -44,6 +44,9 @@ export const KIND_CLASS = Object.freeze({
   bermpaal: E('L', 'prop', { r: 0.06, h: 1, mass: 6, material: 'plastic', breakSpeed: 0.6, breakCost: 0, topple: true }),
   brievenbus: E('L', 'prop', { r: 0.1, h: 1.2, mass: 8, material: 'metal', breakSpeed: 0.5, breakCost: 0, topple: true }),
   pallets: E('M', 'prop', { r: 0.5, half: 0.6, h: 0.6, mass: 80, material: 'wood', breakSpeed: 3, breakCost: 0.2, slide: true }),
+  // props van de evenementen (evenementen3d.js): stoelen, parasols en kramen bestaan al; dranghekken en kisten zijn licht
+  dranghek: E('L', 'prop', { r: 0.1, half: 1.5, h: 0.9, mass: 22, material: 'metal', breakSpeed: 0.4, breakCost: 0 }),
+  kist: E('L', 'prop', { r: 0.5, h: 0.7, mass: 15, material: 'wood', breakSpeed: 0.3, breakCost: 0 }),
   hek: E('M', 'prop', { r: 0.08, half: 1, h: 1.1, mass: 40, material: 'metal', breakSpeed: 3.4, breakCost: 0.6, glance: 0.25, minBreakKg: 400 }),
 
   scooter: E('M', 'clutter', { r: 0.3, half: 0.5, h: 1.15, mass: 95, material: 'metal', breakSpeed: 1.5, breakCost: 0.4 }),

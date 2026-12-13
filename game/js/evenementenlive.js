@@ -34,6 +34,25 @@ export function arrivalText(ev) {
 
 export const MAX_CROWD = 60;
 
+// Wat een prop van een evenement (propLayout) aan botsing krijgt (golf5-h1): licht spul is een breekbare prop uit de klassentabel (impactclasses.js), het
+// podium, de wagen en de draaimolen zijn vast, de rest (vlaggetjes, lampjes, finishboog) is decor. angle is de hoek van propLayout (three.js rotation.y);
+// de as van de capsule loopt in wereldcoördinaten (x, y = z) de andere kant op, vandaar -angle.
+// Samen spelen: de plekken zijn voor elke speler gelijk (propLayout is deterministisch per evenement), dus ook de sleutel soort@x10,y10: een gast ziet
+// wat bij de host kapotging (de lijst van kapotte sleutels, coopextra.js).
+export function eventCollider(prop, angle = 0) {
+  switch (prop) {
+    case 'kraam': return { kind: 'stall', angle: -angle };
+    case 'parasol': return { kind: 'parasol', angle: 0 };
+    case 'stoel': return { kind: 'chair', angle: 0 };
+    case 'kist': return { kind: 'kist', angle: 0 };
+    case 'dranghek': return { kind: 'dranghek', angle: -angle };
+    case 'podium': return { kind: 'wall', angle: -angle, static: true, r: 2.4, half: 1.6 };
+    case 'wagen': return { kind: 'wall', angle: -angle, static: true, r: 1.5, half: 2.5 };
+    case 'draaimolen': return { kind: 'wall', angle: 0, static: true, r: 3.8, half: 0 };
+    default: return null;
+  }
+}
+
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
