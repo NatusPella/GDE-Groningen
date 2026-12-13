@@ -2152,7 +2152,9 @@
    "naam": "Startwoning: welk appartement Tammo en Tessa huren",
    "groep": "Wereld",
    "modules": [
-    "startwoning"
+    "startwoning",
+    "startwoningui",
+    "woonpalet"
    ],
    "eigenaar": "speler",
    "gast": "Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.",
@@ -2170,6 +2172,10 @@
   }
  ],
  "nietCoopRelevant": [
+  {
+   "glob": "buildingtype",
+   "reden": "Gebouwsoort en gevelstijl uit BAG-data bij het bouwen van de wereld (#1504): pure regels op vaste data zonder spelstaat, opslag of netwerk; host en gast bouwen dezelfde wereld uit dezelfde tegels."
+  },
   {
    "glob": "castoutfits",
    "reden": "Kleding van de verhaalcast, afgeleid uit het personageblad (#1366): pure regels op vaste data zonder spelstaat, opslag of netwerk; elke speler leidt dezelfde outfit lokaal af uit hetzelfde blad."
