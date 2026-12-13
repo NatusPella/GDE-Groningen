@@ -1,0 +1,22 @@
+{
+ "_uitleg": "De vaste kern van de kleine suite (scripts/ci/kleine_suite.mjs): tests die bij elke push draaien, wat er ook gewijzigd is. Houd de lijst kort (samen onder drie minuten): elk bestand hier kost elke push tijd. De rest kiest de suite zelf uit de wijziging (scripts/lib/testgraaf.mjs).",
+ "kern": [
+  "scripts/toestand_fuzz_test.mjs",
+  "scripts/kern_fuzz_test.mjs",
+  "scripts/testdekking_test.mjs",
+  "scripts/busy_test.mjs",
+  "scripts/savegame_test.mjs",
+  "scripts/compat_saves_test.mjs",
+  "scripts/softlock_net_test.mjs",
+  "scripts/safetywacht_test.mjs",
+  "scripts/frame_loop_test.mjs",
+  "scripts/coop/hostwissel_test.mjs",
+  "scripts/coop/kickstem_test.mjs"
+ ],
+ "poorten": [
+  { "naam": "testdekking (ratel)", "args": ["scripts/testdekking.mjs", "--check"] },
+  { "naam": "regels en design op de diff", "args": ["scripts/release/rules_audit.mjs", "--from={basis}"], "basisNodig": true },
+  { "naam": "coop-dekking", "args": ["scripts/coop_coverage_audit.mjs"] },
+  { "naam": "specs", "args": ["scripts/spec_check.mjs"] }
+ ]
+}

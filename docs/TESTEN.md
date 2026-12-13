@@ -385,6 +385,21 @@ Daarnaast: consolefouten uit de renderer, TDZ-fouten (`Cannot access ... before 
 
 **Het rapport zegt altijd dat niemand de beelden heeft gezien.** Een geslaagde beeldcheck betekent alleen: niet zwart, niet leeg, niet sterk anders dan de vorige run. Of het er goed uitziet, beoordeelt een mens. Wat een agent niet in beeld heeft gezien, staat als "nog niet bekeken" in het issue.
 
+## QA-infrastructuur (13-12): fuzz, invarianten, dekking, flaky, kleine suite, regressieset
+
+Plan en stand: [PLAN-13-12-golf3-f2-qa.md](PLAN-13-12-golf3-f2-qa.md). Wat er is en hoe je het draait:
+
+| Wat | Commando | Zegt |
+|---|---|---|
+| Toestands-fuzz | `node scripts/toestand_fuzz.mjs --kern=solo\|samen\|alles --seed=<n> --runs=<n> --acties=<n>` | speelt willekeurige invoerreeksen (toetsen, controller, menu, in- en uitstappen, zwemmen, filmpjes, bewaren en laden, hostwissel, berichten) tegen de echte modules zonder beeld en keurt elke stap met `game/js/invariantswatch.js`. Een schending wordt verkleind en komt als reproductie in `.scr/fuzz/`; terugspelen met `--replay=<bestand>`. `scripts/qa/fuzz/bekend.json` is de lijst bekende schendingen (nu leeg) |
+| Invarianten in het spel | F7 met `?dev`; `--run-summary=<bestand>` in Electron | het paneel toont wat nu en eerder in de run geschonden is; de run-samenvatting (`game/js/runsummary.js`) bundelt fouten, vangnet en invarianten per run |
+| Testdekking per systeem | `node scripts/testdekking.mjs` (`--check` is de ratel, `--raakt=<bestanden>` of `--diff=<basis>` geeft de tests bij een wijziging) | welke modules van `game/js` door geen test geladen worden. Een nieuwe module zonder test is rood; de basislijn (`scripts/testdekking_basis.json`) mag alleen korter |
+| Flaky-scan | `node scripts/flaky_scan.mjs [--bekend] [--bron] [--diff=<basis>] [--rapport=<json>] [--n=5]` | draait verdachte tests een aantal keer: STABIEL, FLAKY of KAPOT, en of de duur sterk wisselt. Exit 0 tenzij `--streng` |
+| Kleine suite | `node scripts/ci/kleine_suite.mjs --from=<basis>` | wat bij elke push draait (zie docs/ACTIONS.md) |
+| Regressieset spelbot | `node scripts/bot/regressie.mjs [--route=opening,bijbanen,halfuur]` | vaste routes bovenop de borging, met de invariantenwacht als extra oordeel; één Electron per route |
+
+De vaste zaden van de fuzz (`scripts/toestand_fuzz_test.mjs`) zijn de poort; nieuwe zaden zoeken is een meting (nachtsuite) en maakt niets rood. "Geladen door een test" is niet "elk pad getoetst": de dekking zegt waar zeker niets is.
+
 ## Voorstel: nachtelijke run
 
 Dit is een voorstel; er is niets ingericht. De eigenaar beslist of en wanneer.

@@ -1,0 +1,25 @@
+{
+ "_uitleg": "De regressieset van de spelbot (scripts/bot/regressie.mjs): vaste routes met een vast zaad, bovenop de borging (scripts/bot/borging.mjs). Elke route is één Electron-run. De velden zijn de GRENZEN van scripts/bot/borging_keur.mjs; wat ontbreekt komt daarvandaan. 'opTijd' betekent dat de route op speltijd stopt (maxGameS) in plaats van op een stap: dan telt hoeveel stappen gehaald zijn (minStappen; null = nog niet gemeten, de eerste goede run levert het getal). 'maxInvariantFouten' is het aantal verschillende geschonden invarianten (game/js/invariantswatch.js, ernst fout) dat de run mag hebben.",
+ "routes": [
+  {
+   "id": "opening",
+   "titel": "Nieuw spel tot en met M01, een bijbaanronde en twee minuten vrij rijden (gelijk aan de borging)",
+   "seed": 7, "missies": ["M01"], "tot": "N1", "bijbaan": ["verhuizing"], "vrijRijdenS": 120,
+   "maxInvariantFouten": 0
+  },
+  {
+   "id": "bijbanen",
+   "titel": "Vier bijbanen: starten, uitbetalen, opnieuw starten (zonder verhaal: de run stopt bij de eerste stap na de opening)",
+   "seed": 11, "missies": [], "tot": "h1x-flat", "bijbaan": ["krantenwijk", "taxi", "bezorger", "vracht"], "vrijRijdenS": 0,
+   "maxGameS": 600, "maxWallS": 900,
+   "maxInvariantFouten": 0
+  },
+  {
+   "id": "halfuur",
+   "titel": "De eerste dertig minuten speltijd van een nieuw spel, daarna een bijbaanronde en twee minuten vrij rijden",
+   "seed": 7, "missies": ["M01"], "tot": "", "opTijd": true, "bijbaan": ["verhuizing"], "vrijRijdenS": 120,
+   "maxGameS": 1800, "maxWallS": 3000, "minStappen": null,
+   "maxInvariantFouten": 0
+  }
+ ]
+}

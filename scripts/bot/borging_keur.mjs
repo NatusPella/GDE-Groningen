@@ -80,10 +80,12 @@ export function keurBorging({ events = [], result = {}, runLog = '', grenzen = G
   for (const v of vondsten.filter((x) => x.soort !== 'nan')) redenen.push(`${v.soort}: ${v.regel.slice(0, 120)}`);
   const vast = events.filter((e) => e && (e.type === 'stuck' || e.type === 'timeout' || e.type === 'opgegeven')).length;
   let bijbaan = null;
-  if (g.bijbaan) {
-    const b = events.filter((e) => e && e.type === 'bijbaan-ronde' && e.id === g.bijbaan).pop();
-    bijbaan = Boolean(b && b.gestart && b.geldWinst > 0 && b.herstart && !b.fout);
-    if (!bijbaan) redenen.push(`bijbaan ${g.bijbaan}: ${b ? (b.fout || `gestart ${!!b.gestart}, geld +${b.geldWinst ?? '?'}, herstart ${!!b.herstart}`) : 'niet gespeeld'}`);
+  // één id of een lijst: elke bijbaan moet zijn ronde halen
+  for (const id of [].concat(g.bijbaan || [])) {
+    const b = events.filter((e) => e && e.type === 'bijbaan-ronde' && e.id === id).pop();
+    const goed = Boolean(b && b.gestart && b.geldWinst > 0 && b.herstart && !b.fout);
+    bijbaan = bijbaan == null ? goed : bijbaan && goed;
+    if (!goed) redenen.push(`bijbaan ${id}: ${b ? (b.fout || `gestart ${!!b.gestart}, geld +${b.geldWinst ?? '?'}, herstart ${!!b.herstart}`) : 'niet gespeeld'}`);
   }
   let vrijRijdenM = null;
   if (g.vrijRijdenS) {

@@ -1,4 +1,4 @@
-// Test van Bezit in de interieurs (#1102): de haken owned/manage/customers, Van <naam> voor een medespeler, nooit beheer voor een gast, broncontrole tegen interiors.js.   node scripts/bezitinterior_test.mjs
+// Test van Bezit in de interieurs (#1102): de haken owned/manage/customers, Van <naam> voor een medespeler, een gast beheert alleen zijn eigen pand, broncontrole tegen interiors.js.   node scripts/bezitinterior_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as H from '../game/js/bezitinterior.js';
@@ -47,11 +47,13 @@ t('na de koop: owned, een beheerknop met omzetregel, run meldt en hoogstens 6 kl
   assert.ok(c >= 0 && c <= H.MAX_CUSTOMERS);
   assert.ok(m.act(w, 'uren', 4).ok);
 });
-t('een gast in andermans spel kan niets sturen', () => {
+t('een gast beheert zijn eigen pand, nooit het pand van een ander (elke speler gelijk, bezit per speler, #429)', () => {
   msgs.length = 0;
-  hooks.manage({ pts: sq(10, 10) }).run({ ...w, coopRole: 'client' });
-  assert.deepEqual(msgs, ['Dit pand beheer je niet.']);
-  assert.equal(hooks.manage({ pts: sq(10, 10) }).act({ coopRole: 'client', money: 9 }, 'verkoop').ok, false);
+  const gast = { ...w, coopRole: 'client' };
+  hooks.manage({ pts: sq(10, 10) }).run(gast);
+  assert.ok(msgs.some((x) => /omzet/.test(x)), 'een gast met eigen bezit beheert het gewoon');
+  assert.equal(hooks.manage({ pts: sq(100, 100) }), null, 'een pand dat je niet bezit krijgt geen beheerknop, ook niet als gast');
+  assert.equal(hooks.manage({ pts: sq(10, 10) }).act({ coopRole: 'client', money: 9 }, 'uren', 4).ok, true);
 });
 t('een medespeler ziet Van <naam>', () => {
   L.setClaimLookup((k) => (k === 222 ? { name: 'Tessa' } : null));

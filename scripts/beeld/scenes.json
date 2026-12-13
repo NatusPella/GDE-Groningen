@@ -5749,6 +5749,25 @@
       ]
     },
     {
+      "id": "qa-invariantenpaneel",
+      "titel": "Ontwikkelpaneel met de invarianten open, linksonder (QA 13-12; alleen met ?dev)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "window.__invarianten && window.__invarianten.toon(true)"
+        },
+        {
+          "wacht": 40
+        }
+      ]
+    },
+    {
       "id": "f1ux-zoek",
       "titel": "Pauzemenu: de zoeker vindt een activiteit op naam (golf 3, F1)",
       "soort": "menu",

@@ -1,0 +1,17 @@
+{
+ "_uitleg": "Welke module bij welk systeem hoort, voor scripts/testdekking.mjs. Eerst de specs: een module die in .specs-fire/standards/<systeem>.md genoemd wordt, hoort bij dat systeem (volgorde van 'specs'). Daarna de naamregels hieronder (eerste treffer op het pad vanaf game/js). De rest is 'overig'.",
+ "specs": ["multiplayer", "verhaal", "wereld", "ui-taal", "publicatie", "mechanica"],
+ "regels": [
+  ["multiplayer", "^(coop|multiplayer|net/|samen|gast|host|duel|pvp|lobby|sessie)"],
+  ["verhaal", "^(story|mission|cutscene|cine|intro|opening|akte|recap|narrative|banter|dialog|companion|postgame|flashback)"],
+  ["wereld", "^(tile|map|world|country|province|terrain|road|rail|water|bridge|brug|landmark|building|interior|parcel|tree|green|elevation|region|stream|lod|gdt|vaar|sluis|station|perron|halte|furniture|prop|city|village|dorp|streek)"],
+  ["voertuigen-en-verkeer", "^(vehicle|traffic|car|bus|train|trein|boat|boot|heli|plane|vlieg|bike|fiets|scooter|moped|trailer|sim|pursuit|garage|tuning|taxi|vracht|ship|zeil|zee)"],
+  ["mensen-en-politie", "^(ped|people|person|police/|police|wanted|combat|weapon|wapen|crowd|npc|animal|wildlife|dier|mugging|gezocht|arrest)"],
+  ["ui-taal", "^(hud|menu|pause|settings|kaart|ui|font|text|tekst|icon|a11y|controller|gamepad|input|keybind|prompt|notify|toast|card|radial|phone|tutorial|hint|help|loading|boot)"],
+  ["audio", "^(audio|sfx/|sfx|music|muziek|radio|voice|stem|sound|geluid|tts)"],
+  ["opslag-en-voortgang", "^(save|load|storage|achievement|prestatie|stats|progress|voortgang|finance|economy|ledger|bezit|loopbaan|rank)"],
+  ["bijbanen-en-minigames", "^(sidejob|activit|minigame|padel|golf|voetbal|kermis|vis|fish|race|regatta|ring|stunt|bot|kart|penalty|zwem|swim|dive|duik|boer|farm|shop|winkel|horeca|inbraak|heist|casino|challenge|balloon|pigeon|duif)"],
+  ["beeld", "(3d|shader|render|light|licht|shadow|schaduw|material|camera|cam|sky|weather|weer|fx|particle|scene|scene3d/|models/|mesh|texture|canvas|post|fog)"],
+  ["dev-en-qa", "^(dev|debug|test|profile|perf|probe|invariant|runsummary|errorlog|framesafe|gpudiag|trailer|clip|safety|softlock)"]
+ ]
+}
