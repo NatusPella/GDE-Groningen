@@ -15,8 +15,8 @@ export const SLIDE_RATE = 6;                   // hoe snel een figuur zijn doel 
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
-// Een gast (samen spelen) ziet het personeel van de gastheer niet: het is zijn eigen bezit en eigen spel.
-export const workersVisible = (w) => !!w && w.coopRole !== 'client';
+// Samen spelen: het personeel is van de speler zelf (#429); host en gast zien hun eigen personeel lokaal (besluit eigenaar 13-12: niets alleen voor de host).
+export const workersVisible = (w) => !!w;
 
 // Hoe ver de speldag is (0..1) uit de speluren van de boerderij (farm.uren).
 export const dayFraction = (uren) => { const d = (Number.isFinite(uren) ? uren : 0) / 24; return clamp(d - Math.floor(d), 0, 0.999999); };
