@@ -114,7 +114,7 @@
    "host": 0
   },
   "bushalte.js": {
-   "rol": 1,
+   "rol": 4,
    "zin": 0,
    "host": 0
   },
@@ -241,11 +241,6 @@
   "farmworkers.js": {
    "rol": 1,
    "zin": 0,
-   "host": 0
-  },
-  "fasttravel.js": {
-   "rol": 0,
-   "zin": 1,
    "host": 0
   },
   "fasttravellive.js": {
@@ -514,7 +509,7 @@
    "host": 0
   },
   "taxirank.js": {
-   "rol": 1,
+   "rol": 2,
    "zin": 0,
    "host": 0
   },

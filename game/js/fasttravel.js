@@ -6,8 +6,8 @@
 // Puur: geen wereld, geen DOM. Test: scripts/fasttravel_test.mjs.
 //
 // Samen spelen: alleen jij reist (zoals Reis erheen, G4): de anderen blijven waar ze zijn, er is geen stemming en met meer spelers
-// springt de klok niet (reisrit.js). Bij een halte of standplaats drukt alleen wie het spel opende E (een gast draait geen eigen
-// spelstap); een gast reist via de kaart, Reis erheen, met dezelfde rit.
+// springt de klok niet (reisrit.js). Bij een bushalte of standplaats drukt ook een gast E en kiest zelf een bestemming (#1563: gastHalteE,
+// gastRankE in coopgastlokaal.js); de kaart, Reis erheen, geeft dezelfde rit. De kaartautomaat van de trein volgt nog.
 
 // Een plek die je als bestemming kunt kiezen: { id, name, x, y, soort } (soort: doel, thuis, plek, plaats).
 // landmarks: map.meta.landmarks, towns: worldplaces.js worldTownSigns() ({ n, x, y, kind }), home: { x, y } of null,

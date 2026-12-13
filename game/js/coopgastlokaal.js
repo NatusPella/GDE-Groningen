@@ -6,6 +6,8 @@ import { hoofdspeler } from './players.js';
 // "gebruik" naar de host: in- of uitstappen als bijrijder.
 import { tryShopInteract } from './shops.js';
 import { tryMachineInteract } from './snackautomaat.js';
+import { gastHalteE } from './bushalte.js';
+import { gastRankE } from './taxirank.js';
 import { tryHorecaInteract } from './horeca.js';
 import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak, gastOverspuit } from './coopnet.js';
 import { guestGarageAt } from './garages.js';
@@ -140,6 +142,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   // stilstaat (F3b, testbank rijden8: de gast drukte E bij stilstand en bleef zonder melding zitten). Wedstrijd, bijbaan en opdracht blijven voorgaan.
   const zitIn = !!world.coopInVoertuig;
   if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;
+  if (!zitIn && (gastHalteE(world) || gastRankE(world))) return true; // #1563: een gast reist zelf vanaf een halte of standplaats (eigen scherm, eigen geld, de klok springt niet)
   if (!zitIn && tryBeppeGardenInteract(world)) return true;
   if (!zitIn && tryControle(world)) return true; // G17 (#1460): de perronronde van een gast loopt op zijn eigen scherm, met zijn eigen loopbaan en geld (kaartjescontrole.js) // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
   if (tryWrakduikInteract(world)) return true; // G17 (#1460): wrakduiken op je eigen scherm, ook vanuit de boot van een ander; de vondst is van jou
