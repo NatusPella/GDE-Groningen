@@ -13,7 +13,7 @@
   "activiteit/waterski": "nee",
   "minigame/duif": "deels",
   "minigame/pg_foodtruck": "deels",
-  "missie/boat": "nee",
+  "missie/boat": "deels",
   "missie/stunt": "deels",
   "regel/bijbanen": "deels",
   "regel/eigen-voertuig": "deels",
@@ -439,7 +439,7 @@
    "host": 0
   },
   "safehuizen.js": {
-   "rol": 1,
+   "rol": 4,
    "zin": 0,
    "host": 0
   },

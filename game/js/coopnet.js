@@ -45,6 +45,7 @@ import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds 
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId, BEZIG_NAAM } from './coopbezig.js';
 import { duelLokaal, wisLokaalDuel, brugVraagEvent, leesBrugVraag, brugVraagMag, kiesBrug } from './coopduel.js'; // de duels van Jelle bij een gast (golf2 p22b)
 import { getMovableBridges, requestOpening } from './movablebridges.js';
+import { leesHuizen, zetHuizen, lijstEvent, leesLijst, spelerWeg as huizenSpelerWeg, resetHuizenTik } from './coophuizen.js'; // op bezoek bij het huis van een medespeler (#1561)
 import { dienstBericht, tikGastDiensten, gastDienstWeg, gastDienstenWeg } from './coopdienst.js'; // de rondvlucht en de Kadedienst van een gast (#1563)
 import { duelPoseHost, duelVolgerWeg, duelVolgersOpruim, zonderEigenVolger } from './coopduelvoertuig.js'; // het skûtsje of de brommer van een gast voor de anderen (golf2 p22b)
 import { WEER_EVERY, weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
@@ -394,7 +395,7 @@ export function startHost(world, info, opts = {}) {
       // een gast die zelf "Spel verlaten" kiest, verdween stil uit de wereld; de host zegt het nu.
       // De naam komt van de hub: die is al uit de lijst weg als dit draait.
       if (slot >= 1 && world.addMessage) world.addMessage(`${naam || gastNaam(world, slot)} heeft het spel verlaten.`, 3.5);
-      bestuurLos(world, slot); treinUit(world, slot); gastDienstWeg(world, slot); ruimRijderOp(world, slot); duelVolgerWeg(world, slot); bezigWeg(world, slot); wapenWeg(world, slot); passiefWeg(world, slot); bijbaanWeg(world, slot);
+      bestuurLos(world, slot); treinUit(world, slot); gastDienstWeg(world, slot); huizenSpelerWeg(world, slot); ruimRijderOp(world, slot); duelVolgerWeg(world, slot); bezigWeg(world, slot); wapenWeg(world, slot); passiefWeg(world, slot); bijbaanWeg(world, slot);
       tuneLeft(world, slot); // zijn radiostem en keuze gaan mee; het voertuig houdt zijn zender
       if (slot >= 1 && world.coopNet) { const nn = world.coopNet; if (nn.meedoen) meedoenVergeet(nn.meedoen, slot); if (nn.phraseRelay) forgetSender(nn.phraseRelay, slot); if (nn.pingRelay) vergeetPings(nn.pingRelay, slot); } // de volgende gast op deze plek erft zijn Meedoen-antwoord niet (hij werd anders niet gevraagd)
       try { bezitLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn claims verdwijnen
@@ -432,6 +433,7 @@ export function startHost(world, info, opts = {}) {
   world.coopRole = 'host';
   world.coopRoster = lijst(hub.roster);
   world.coopUitslag = (ok, label, reden, loon, gestopt, id) => uitslagMelden(world, ok, label, reden, loon, gestopt, id || (world.mission && world.mission.id) || null); // gelukt, mislukt of gestopt, per groep (#371, #390, #452)
+  world.coopHuizenStuur = (ev) => { try { return !!hub.announce(ev); } catch (e) { return false; } }; // de huizen van de spelers voor iedereen (coophuizen.js, #1561)
   world.coopDeel = (bedrag, info) => deelMetGasten(world, bedrag, info); // missies, bijbanen en prijzen: elke meespelende gast krijgt het volle bedrag (#365, #452)
   world.coopFlits = (slot, ev) => hub.announce({ k: 'flits', w: ev && ev.soort === 'waarschuwing' ? 1 : 0, kmh: ev.kmh | 0, lim: ev.lim | 0 }, slot); // G14: de flitspaal zag een gast (flitspaalrules.js flitsGastenTik); hij betaalt zelf
   world.coopOmver = (slot, geld) => hub.announce({ k: 'omver', geld: geld | 0 }, slot); // G14: een gast reed straatmeubilair om (omverrijden.js): zijn geld
@@ -575,6 +577,7 @@ export function startClient(world, transport, info, opts = {}) {
   };
   // de beloningen die al in zijn eigen save staan (#429): een bericht dat nog eens langskomt geeft nooit twee keer geld
   world.coopBoek = maakBoekhouding([...(world.coopBoek ? world.coopBoek.ids() : []), ...gastBoekIds()]);
+  world.coopHuizenStuur = (ev) => { try { return !!session.sendEvent(ev); } catch (e) { return false; } }; // je eigen huizen naar de host (coophuizen.js, #1561)
   world.coopDienst = (ev) => { try { return !!session.sendEvent(ev); } catch (e) { return false; } }; // starten of stoppen van zijn rondvlucht of Kadedienst (coopdienst.js, #1563)
   world.coopBezitIntrek = (id) => bezorgIntrek(world, id); // een verkocht voertuig uit de sessie halen (#1560)
   world.coopDuelPose = (ev) => { try { return !!session.sendEvent(ev); } catch (e) { return false; } }; // de pose van zijn eigen skûtsje of brommer naar de host (coopduelvoertuig.js)
@@ -1479,6 +1482,13 @@ export function handleEvent(world, body, van = 0) {
       return gastSchade(world, Math.max(0, Math.min(max, body.n)), (b) => n.session && n.session.sendEvent && n.session.sendEvent(b));
     }
     case 'bezig': return !!n && n.role === 'host' && van >= 1 && bezigMelden(world, n, van, body.a); // een gast hengelt, bakt of speelt de beiaard: de anderen zien het (#429)
+    case 'huizen': { // een gast meldt zijn eigen huizen en of bezoek mag: de host zendt de lijst aan iedereen (#1561)
+      const hz = leesHuizen(body);
+      if (!n || n.role !== 'host' || van < 1 || !hz) return false;
+      zetHuizen(world, van, hz.ids, hz.open); try { n.hub.announce(lijstEvent(world)); } catch (e) { devWarn('coopnet', e); }
+      return true;
+    }
+    case 'huizenlijst': return !!n && n.role === 'client' && leesLijst(world, body, (n.session && n.session.slot) || 0);
     case 'dienst': return !!n && n.role === 'host' && van >= 1 && dienstBericht(world, van, body); // een gast start of stopt zijn eigen dienst (#1563)
     case 'duelpose': return !!n && n.role === 'host' && van >= 1 && !!duelPoseHost(world, van, body, now(world)); // de pose van het eigen skûtsje of de brommer van een gast (coopduelvoertuig.js)
     case 'brug': return !!n && n.role === 'host' && van >= 1 && brugHost(world, n, van, body); // een gast zeilt zijn eigen skûtsje en vraagt de brug open te gaan (coopduel.js)
@@ -2506,7 +2516,7 @@ export function stopCoopNet(world) {
   if (n.stem) { const f = n.stem.nee; n.stem = null; if (f) { try { f(); } catch (e) { devWarn('coopnet', e); } } } // een lopende stemming over een tijdsprong vervalt (#452)
   setGate(false); // zonder samen spelen is er geen wachtkamer meer
   if (n.role === 'host') {
-    ruimAlleRijdersOp(world); gastDienstenWeg(world); // gasten die zelf een trein bestuurden (#1584)
+    ruimAlleRijdersOp(world); gastDienstenWeg(world); resetHuizenTik(world); // gasten die zelf een trein bestuurden (#1584)
     treinStop(world); // de gasten in de trein van de gastheer (conducteur en passagiers) staan weer naast de wagen (#492)
     if (world.sideJobActions && world.sideJobActions.stopGasten) world.sideJobActions.stopGasten(); // de eigen banen van de gasten stoppen met de groep (#492)
   } else if (n.role === 'client') { world.coopTrein = null; gastTreinWeg(world); } // je rijdt niet meer mee in de trein van de gastheer (#492)

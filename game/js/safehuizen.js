@@ -11,10 +11,11 @@
 // slapen, kleren, onderduiken) doet elke speler op zijn eigen scherm, met zijn eigen geld en zijn eigen sleutel (#1561): een gast
 // koopt, kleedt zich om en stelt slapen of onderduiken voor aan de groep (dezelfde stemming). De kamer erachter loopt hij op zijn eigen scherm, en de garage
 // laat zijn voertuigen bij hem neerzetten via de bezorg-route (coopbezit.js: een kopie naast hem, niets in de opslag van de host).
-// Nog uit: het huis van een medespeler bezoeken (zijn bezit wordt niet uitgezonden; coopstatus.js DEELS_KEUZE.safehuis).
+// Op bezoek bij het huis van een medespeler kan als die bezoek toestaat (coophuizen.js: eigenaar per speler, door de host aan iedereen gezonden).
 // Niet door een mens in beeld bekeken.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';
+import { huizenTik, bezoekEigenaar } from './coophuizen.js'; // op bezoek bij het huis van een medespeler (#1561)
 import { getIndeling, getProfiel, koopHuisLive, heeftHuisLive } from './gebiedenlive.js';
 import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu, replacementFee, koopBezorg } from './shops.js';
 import { noteMoney } from './finance.js';
@@ -292,7 +293,7 @@ function kamerFade(fn, hold = 380) {
   return true;
 }
 
-function binnen(w, h) {
+function binnen(w, h, bezoek = null) {
   if (kamer || !h.pand || !h.pand.pts) return false;
   return kamerFade(() => {
     if (kamer || !h.pand || !h.pand.pts) return;
@@ -302,10 +303,11 @@ function binnen(w, h) {
     k.groep = buildSafehuisKamer3D(k);
     scene.add(k.groep);
     haakGrond(w.map);
+    k.bezoek = bezoek; // #1561: naam van de eigenaar als je op bezoek bent: dan raak je zijn spullen niet aan
     kamer = k;
     setBuildingHidden(h.pand, true);
     zetBinnen(w, k, k.spots.binnen.x, k.spots.binnen.z);
-    toonUitje(w, 'safehuis', { regel: `Binnen bij ${h.naam}`, hint: '[E] bij het bed, de kast of de deur', secs: 5 });
+    toonUitje(w, 'safehuis', { regel: bezoek ? `Op bezoek bij ${bezoek}` : `Binnen bij ${h.naam}`, hint: bezoek ? '[E] bij de deur om weer naar buiten te gaan' : '[E] bij het bed, de kast of de deur', secs: 5 });
   });
 }
 
@@ -362,6 +364,7 @@ function kamerPrompt(w) {
   const u = kamerGebruik(hoofdspeler(w));
   if (!u) return null;
   const h = kamer.h, hgt = kamer.floorY + 1.3;
+  if (kamer.bezoek && u.k !== 'deur') return null; // op bezoek: het bed en de kast zijn van de ander
   if (u.k === 'bed') return { id: 'safehuis-bed', x: u.x, y: u.y, h: hgt, key: 'E', label: 'Slapen en opslaan', sub: 'Ook onderduiken, de kast, je voertuigen en de inrichting', ring: true };
   if (u.k === 'kast') return { id: 'safehuis-kast', x: u.x, y: u.y, h: hgt, key: 'E', label: 'Kledingkast', sub: 'Trek iets anders aan', ring: true };
   return { id: 'safehuis-uit', x: u.x, y: u.y, h: hgt, key: 'E', label: 'Naar buiten', sub: `Met de lift naar de straat, ${h.adres}`, ring: true };
@@ -520,6 +523,7 @@ function menu(w, h) {
         id: 'kast', label: 'Kleren aantrekken', desc: 'Zelfde kast als thuis', verb: 'Openen', price: 0, plain: true, preview: { kind: 'product', product: 'bed' },
         buy() { setTimeout(() => openShopMenu(w, wardrobeMenu(w)), 0); return 'Kast open'; } }] },
       { title: 'Garage', note: h.pand ? 'Geen eigen garage in dit pand: je voertuigen komen voor de deur te staan' : 'Je voertuigen komen hier voor de deur te staan', items: isGast(w) ? laatBrengenGast(w) : laatBrengen(w, h) },
+      { title: 'Bezoek', note: 'In Samen spelen kunnen medespelers je kamer bekijken; aan je spullen komen ze niet', items: [{ id: 'bezoek', label: bezoekToegestaan ? 'Bezoek is toegestaan' : 'Bezoek is niet toegestaan', desc: 'Kies of een medespeler bij je naar binnen mag', verb: 'Wisselen', price: 0, plain: true, keepFocus: true, preview: { kind: 'product', product: 'bed' }, buy() { bezoekToegestaan = !bezoekToegestaan; return bezoekToegestaan ? 'Bezoek mag' : 'Geen bezoek'; } }] },
       { title: 'Snelreisanker', note: 'Vanuit Veroverd in het pauzemenu kom je hier meteen terecht', items: [{ id: 'anker', label: 'Snelreisanker', desc: 'Pauzemenu › Veroverd › Reis erheen', verb: 'Bekijken', price: 0, disabled: 'Via Veroverd', preview: { kind: 'product', product: 'bed' }, buy: () => 'Jouw huis staat op de kaart' }] },
       stappen,
     ].filter((s) => s.items.length),
@@ -539,6 +543,10 @@ function dichtbij(w) {
   }
   return best;
 }
+// #1561: van wie is dit huis als een medespeler het bezit en bezoek toestaat? Alleen een pand met een kamer, nooit je eigen huis.
+let bezoekToegestaan = true; // jouw keuze: mogen medespelers bij jou binnen (menu van je eigen huis)
+const mijnSlot = (w) => (w && w.coopRole === 'client' && w.coopNet && w.coopNet.session && w.coopNet.session.slot) || 0;
+const bezoekVan = (w, h) => (h && h.soort === 'pand' && h.pand && !heeftHuisLive(h.id) ? bezoekEigenaar(w, h.id, mijnSlot(w)) : null);
 const isGast = (w) => !!w && w.coopRole === 'client'; // #1561: een gast gebruikt de deur en de kamer op zijn eigen scherm
 const kanNiet = (w) => {
   const p = hoofdspeler(w);
@@ -589,6 +597,8 @@ export const SAFEHUIS = {
       const pand = h.soort === 'pand' && h.pand;
       return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: pand ? 'Naar binnen' : h.naam, sub: pand ? `${h.naam}: slapen, kleren, onderduiken en je voertuigen` : `${h.adres}: slapen, kleren, garage, onderduiken`, ring: true };
     }
+    const bz = bezoekVan(w, h);
+    if (bz) return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `Op bezoek bij ${bz.naam}`, sub: `${h.adres}: kijk binnen, de spullen blijven van ${bz.naam}`, ring: true };
     const prijs = G.huisPrijs(getProfiel(), getIndeling(), h.id);
     return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `${h.naam} bekijken`, sub: `${h.adres} · €${prijs.toLocaleString('nl-NL')}`, ring: true };
   },
@@ -609,6 +619,7 @@ export const SAFEHUIS = {
       const u = kamerGebruik(hoofdspeler(w));
       if (!u) return false;
       if (u.k === 'deur') verlaat(w);
+      else if (kamer.bezoek) w.addMessage(`Je bent op bezoek bij ${kamer.bezoek}: je blijft van de spullen af.`, 3);
       else if (u.k === 'kast') openShopMenu(w, wardrobeMenu(w));
       else { huisMenuOpen = true; openShopMenu(w, menu(w, kamer.h)); }
       return true;
@@ -621,6 +632,8 @@ export const SAFEHUIS = {
     if (policeWatching(w)) { w.addMessage('Deur op slot: eerst de politie kwijt', 3); return true; }
     // je eigen pand: de kamer in (#458); te koop of een los huisje: het menu bij de deur
     if (heeftHuisLive(h.id) && h.soort === 'pand' && h.pand) { binnen(w, h); return true; }
+    const bz = bezoekVan(w, h);
+    if (bz) { binnen(w, h, bz.naam); return true; } // #1561: het huis van een medespeler die bezoek toestaat
     huisMenuOpen = true;
     openShopMenu(w, menu(w, h));
     return true;
@@ -632,6 +645,9 @@ export const SAFEHUIS = {
     wereld = w;
     ververs(w);
     const p = hoofdspeler(w);
+    if ((w.coopRole === 'host' || w.coopRole === 'client') && typeof w.coopHuizenStuur === 'function') { // #1561: mijn huizen voor de anderen (eigenaar per speler)
+      try { huizenTik(w, dt, huizen.filter((h) => heeftHuisLive(h.id)).map((h) => h.id), mijnSlot(w), w.coopRole, w.coopHuizenStuur, bezoekToegestaan); } catch (e) { console.error('safehuis', e); }
+    }
     // binnen in de kamer: de muren en de meubels houden je tegen, en wie er
     // buiten raakt (een sprong, een teleport, een respawn) is weer buiten
     if (kamer && isGast(w)) gastKamerLoop(dt, w, p); // #1561: een gast loopt in de kamer op zijn eigen scherm (zijn lichaam bij de host staat stil bij de deur)

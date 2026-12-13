@@ -52,7 +52,7 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | activiteit | waterski | nee |
 | minigame | duif | deels |
 | minigame | pg_foodtruck | deels |
-| missie | boat | nee |
+| missie | boat | deels |
 | missie | stunt | deels |
 | regel | bijbanen | deels |
 | regel | eigen-voertuig | deels |
@@ -66,6 +66,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 107 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (157 rolcontroles, 34 zinnen, 45 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 107 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (160 rolcontroles, 34 zinnen, 45 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
