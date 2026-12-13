@@ -22,7 +22,9 @@ let frameNo = 0;
 let forced = null;
 
 export const simLevel = () => (forced !== null ? forced : cpuLevel());
-const popScale = () => POP[simLevel()] * densityFactor(getSettings().worldDensity);
+// never under the thinnest street the load-adaptive level already had (POP[3]): a calm street on a slow machine is not an empty city
+export const popShare = (level, density) => Math.max(POP[POP.length - 1], POP[level] * density);
+const popScale = () => popShare(simLevel(), densityFactor(getSettings().worldDensity));
 export const scaledTarget = (n) => Math.max(1, Math.round(n * popScale()));
 export const farAIDist = () => FAR_AI[simLevel()];
 export const nextSimFrame = () => ++frameNo;

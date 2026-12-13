@@ -7,7 +7,7 @@ import { GFX_PRESETS, PRESET_ORDER, presetLabel, currentPreset, describePreset, 
   refineFirstRunPick, currentDeviceProfile, deviceProfileLabel } from '../game/js/gfxprofile.js';
 import { isValidSetting, defaultSettings, QUALITY_PRESETS, withTempSettings } from '../game/js/settings.js';
 import { VIEW_DISTANCES } from '../game/js/viewdist.js';
-import { scaledTarget } from '../game/js/simload.js';
+import { scaledTarget, popShare } from '../game/js/simload.js';
 import { TAB_KEYS } from '../game/js/settingsrules.js';
 
 let n = 0, fail = 0;
@@ -88,6 +88,9 @@ ok(TAB_KEYS.video.includes('worldDensity'), 'de drukte staat op het tabblad Beel
   eq('normaal: vier vijfde', per('normaal'), [24, 13, 1]);
   eq('rustig: drie vijfde, nooit nul', per('rustig'), [18, 10, 1]);
 }
+// samen met de uitdunning bij lage fps (simload.js): nooit dunner dan de dunste straat die er al was (40%)
+eq('rustig op cpuniveau 0 tot 3', [0, 1, 2, 3].map((l) => +popShare(l, DENSITIES.rustig).toFixed(2)), [0.6, 0.45, 0.4, 0.4]);
+eq('druk op cpuniveau 0 tot 3: zoals het was', [0, 1, 2, 3].map((l) => popShare(l, 1)), [1, 0.75, 0.55, 0.4]);
 ok(Object.values(MOBILE_PROFILES).every((p) => p.worldDensity in DENSITIES), 'de mobiele profielen kiezen ook een drukte');
 ok(describePreset('laag').includes('straat rustig') && describePreset('hoog').includes('straat druk'), 'de beschrijving van een stand noemt de drukte');
 ok(describeChanges('laag', LEVEL_SETTINGS.hoog).includes('straat rustig'), 'wat een stand verandert noemt de drukte');

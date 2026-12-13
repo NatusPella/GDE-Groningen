@@ -1074,7 +1074,7 @@ results.routes.r46 = await safe('r46', async () => {
     }
   };
   const dispOff = () => { if (!dispWho) return null; for (const [proto, f] of dispOrig) proto.dispose = f; dispOrig.length = 0; const o = dispWho; dispWho = null; return o; };
-  const SETm = await imp('settings'), SCNm = await imp('scene3d'); let undoSet = null;
+  const SETm = await imp('settings'), SCNm = await imp('scene3d'), GFXm = await imp('gfxprofile').catch(() => null); let undoSet = null;
   // progcalls: how often three asks for a material's program per frame (getParameters calls the material's customProgramCacheKey each time); by material
   let progC = null, progOrig = null;
   const progOn = () => {
@@ -1098,6 +1098,8 @@ results.routes.r46 = await safe('r46', async () => {
     pfx.render = set.has('nopostfx') ? () => {} : pfxRender;
     r.shadowMap.render = set.has('noshadow') ? () => {} : shOrig;
     w.coopHold = set.has('pauzesim');
+    // dynreset: the adaptive quality starts from full scale and level 0 in this window (to compare two rules of gfxprofile.js from the same start)
+    if (set.has('dynreset') && GFXm && GFXm.resetDynamic) { GFXm.resetDynamic(); if (SCNm.refreshRenderScale) SCNm.refreshRenderScale(); }
     // sim:<0-3>: the load-adaptive simulation level (simload.js) forced for this window; without it the game's own level
     { const simT = [...set].find((t) => t.startsWith('sim:')); if (window.__simLoad) window.__simLoad.force(simT ? Number(simT.slice(4)) : (window.__perfSim !== undefined && window.__perfSim !== '' ? Number(window.__perfSim) : null)); }
     if (hud) hud.style.display = set.has('hudoff') ? 'none' : '';
@@ -1107,9 +1109,10 @@ results.routes.r46 = await safe('r46', async () => {
     const order = round % 2 ? [...VAR].reverse() : VAR;
     for (const name of order) {
       apply(name);
-      // PERF_AB_PRE=<ms>: wait that long after the switch and then until the streaming is empty (a level with another view distance streams first)
+      // PERF_AB_PRE=<ms>: wait that long after the switch, then until the streaming is empty (a level with another view distance streams first)
+      // and until every shader program is linked again (shadows on or off relinks all of them: 50 ms a frame in getProgramParameter for seconds)
       await sleep(1500);
-      if (window.__perfAbPre > 0) { await sleep(window.__perfAbPre); for (let i = 0; i < 60; i++) { const pend = SP && SP.streamPending ? SP.streamPending() : null; if ((!pend || pend.buildings + pend.roads === 0) && (!map.tileQueue || map.tileQueue.size === 0)) break; await sleep(250); } }
+      if (window.__perfAbPre > 0) { await sleep(window.__perfAbPre); for (let i = 0; i < 60; i++) { const pend = SP && SP.streamPending ? SP.streamPending() : null; if ((!pend || pend.buildings + pend.roads === 0) && (!map.tileQueue || map.tileQueue.size === 0)) break; await sleep(250); } await allLinked(60000); }
       fixWorld();
       if (window.__hitch) window.__hitch.reset();
       const prof = round === 0 && (window.__perfProfile || '').split(',').includes(name === 'base' ? 'r46' : 'r46:' + name);

@@ -6,8 +6,10 @@
 //   node scripts/perf/ladder.mjs --compare=<voor.json>,<na.json>      (per level: na minus voor)
 //   node scripts/perf/ladder.mjs --table=<ladder.json>                 (the table of an earlier run again)
 // --auto      keeps Automatische kwaliteit on (what a player gets); without it the level is measured at its fixed cost
-// --drukte    not the levels but Drukte op straat: druk against rustig on Hoog, with a long wait (the street thins by cars driving
+// --drukte    not the levels but Drukte op straat: each level that thins the street (--levels, default laag,middel) with the full
+//             street it had before 13-12 against its own density now, with a long wait (the street thins by cars driving
 //             off, never by one vanishing, so a window of seconds does not see it)
+// --regelaar  the adaptive quality itself: the rule of 13-12 against the old one from the same fresh start, 60 s windows
 // Electron flags after `--`: e.g. --cpu-throttle=4 (a slow processor, CDP) or --window-size=1280x800 (the screen of a handheld).
 // Env: as run.mjs (GDE_GAME_DIR, ELECTRON_EXE, PERF_OUT, PERF_PROFILE_DIR, PERF_LOCKS). Output: $PERF_OUT/ladder-<tag>.json.
 import { spawnSync } from 'node:child_process';
@@ -47,7 +49,7 @@ export function summarise(json, variants) {
       drawCalls: max(mine.map((r) => r.callsPerFrame)), triangles: max(mine.map((r) => r.trisPerFrame)), textures: max(mine.map((r) => r.textures)),
       texMB: max(mine.map((r) => r.texMB)), vehicles: max(mine.map((r) => r.vehicles)), peds: max(mine.map((r) => r.peds)),
       drawCallsMed: median(mine.map((r) => r.callsPerFrame)), trianglesMed: median(mine.map((r) => r.trisPerFrame)), vehiclesMed: median(mine.map((r) => r.vehicles)), pedsMed: median(mine.map((r) => r.peds)),
-      pixels: mine[mine.length - 1].pixels || null, viewDist: mine[mine.length - 1].viewDist || null, dyn: mine[mine.length - 1].dyn || null,
+      pixels: mine[mine.length - 1].pixels || null, pixelsAll: mine.map((r) => (r.pixels ? r.pixels.join('x') : '-')), dynAll: mine.map((r) => r.dyn || null), viewDist: mine[mine.length - 1].viewDist || null, dyn: mine[mine.length - 1].dyn || null,
       allocKbPerFrame: r1(median(mine.map((r) => (r.alloc ? r.alloc.kbPerFrame : null)))), gcPerSecond: r1(median(mine.map((r) => (r.alloc ? r.alloc.perSecond : null)))),
     };
     if (BUDGETS[v.name]) m.budget = checkBudget(v.name, m, { busy });
@@ -92,15 +94,25 @@ if (isMain) {
   const auto = flag('auto');
   const variantOf = (st) => Object.entries(st).map(([k, v]) => `set:${k}:${v}`).join('+');
   let variants;
-  if (flag('drukte')) {
-    const base = { ...levelSettings('vlot'), autoResolution: false };
-    variants = ['druk', 'rustig'].map((d) => ({ name: 'drukte-' + d, label: 'Hoog, straat ' + d, variant: variantOf({ ...base, worldDensity: d }) }));
+  if (flag('regelaar')) {
+    // the adaptive quality from a fresh start, the rule of 13-12 (a chain of scale steps must pay for itself) against the old one
+    // (?perfoff=schaalproef), alternating in one process; `pixels` is the canvas at the end of each window
+    const st = variantOf(levelSettings(opt('levels', 'vlot').split(',')[0]));
+    variants = [{ name: 'regelaar-oud', label: 'oude regel (elke schaalstap blijft)', variant: st + '+dynreset+off:schaalproef' }, { name: 'regelaar-nieuw', label: 'bewezen stappen', variant: st + '+dynreset' }];
+  } else if (flag('drukte')) {
+    // per stand met een dunnere straat: de stand zoals hij was (druk, de straat van vóór 13-12) tegen de stand zoals hij nu is
+    variants = [];
+    for (const n of opt('levels', 'laag,middel').split(',').filter((q) => levelSettings(q))) {
+      const now = { ...levelSettings(n), autoResolution: false };
+      variants.push({ name: n + '-druk', label: levelLabel(n) + ', straat druk (voor)', variant: variantOf({ ...now, worldDensity: 'druk' }) });
+      if (now.worldDensity !== 'druk') variants.push({ name: n + '-' + now.worldDensity, label: levelLabel(n) + ', straat ' + now.worldDensity + ' (na)', variant: variantOf(now) });
+    }
   } else {
     const names = opt('levels', [...LADDER_ORDER, ...PROFILE_ORDER].join(',')).split(',').filter((n) => levelSettings(n));
     variants = names.map((n) => ({ name: n, label: levelLabel(n), variant: variantOf(auto ? levelSettings(n) : { ...levelSettings(n), autoResolution: false }) }));
   }
   const env = { ...process.env, PERF_OUT: OUT, PERF_ONLY: 'r46', PERF_R46: variants.map((v) => v.variant).join(';'),
-    PERF_AB_ROUNDS: opt('rounds', '4'), PERF_AB_WIN: opt('win', flag('drukte') ? '20000' : '8000'), PERF_AB_PRE: opt('pre', flag('drukte') ? '45000' : '4000') };
+    PERF_AB_ROUNDS: opt('rounds', '4'), PERF_AB_WIN: opt('win', flag('regelaar') ? '60000' : flag('drukte') ? '15000' : '8000'), PERF_AB_PRE: opt('pre', flag('regelaar') ? '0' : flag('drukte') ? '35000' : '3000') };
   const name = 'ladder-' + tag;
   const res = spawnSync(process.execPath, [path.join(HERE, 'run.mjs'), name + '-run', '--hitch', ...electronFlags], { env, stdio: ['ignore', 'ignore', 'inherit'] });
   const file = path.join(OUT, name + '-run.json');

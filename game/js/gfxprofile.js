@@ -4,7 +4,7 @@
 import { getSettings, setSetting } from './settings.js';
 import { DRAW_DISTANCE_LABELS } from './viewdist.js';
 import { KEYS } from './storagekeys.js';
-import { FLAGS } from './devflags.js';
+import { FLAGS, perfOff } from './devflags.js';
 import { frameWorkMs } from './framecap.js';
 import { escapeHtml } from './htmlescape.js';
 import { LEVEL_SETTINGS, LADDER_ORDER, LEVEL_LABELS, DENSITY_LABELS, DEVICE_PROFILES, deviceProfileFor, profileOf } from './qualityladder.js';
@@ -627,7 +627,9 @@ export function noteFrame(ms, cpuMs) {
       const from = dyn.scale;
       dyn.scale = Math.max(DYN_MIN, dyn.scale - 0.1);
       dyn.slowGpu = 0;
-      if (dyn.probe) dyn.probe.n = 0;
+      // ?perfoff=schaalproef: de oude regel (elke stap blijft staan), voor de A/B-meting van scripts/perf/ladder.mjs --regelaar
+      if (perfOff('schaalproef')) dyn.probe = null;
+      else if (dyn.probe) dyn.probe.n = 0;
       else dyn.probe = { from, before: dyn.lastMeans.reduce((a, b) => a + b, 0) / dyn.lastMeans.length, n: 0 };
     } else if (dyn.slowCpu >= CPU_SLOW_SECONDS && dyn.cpuLevel < CPU_LEVEL_MAX && dyn.now >= CPU_WARM_MS) {
       dyn.cpuLevel++;
