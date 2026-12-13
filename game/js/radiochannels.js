@@ -185,7 +185,7 @@ export const CHANNELS = [
   {
     // Stadion FM (#1496): de voetbalmuziek als zender. Geen nummers uit het G-Music-manifest: de lus en de wedstrijdfasen komen uit
     // game/audio/voetbal/ (footballmusic.js, de scenario-laag), en de radio schakelt er bij een wedstrijd vanzelf naartoe (footballradio.js).
-    id: 'stadion', name: 'Stadion FM', dj: 'Kapitein Koen', frequency: '88,8', sub: 'Opkomst, aftrap en clublied',
+    id: 'stadion', name: 'Stadion FM', dj: 'Kapitein Koen', frequency: '88,8', sub: 'Muziek rond opkomst en aftrap',
     ident: 'Stadion FM: de aftrap is altijd nu.',
     scenario: true, face: { icon: 'plaats', color: 'var(--ds-c-groen-tx)' },
     pool: { scenario: 'voetbal' }, minPool: 1, minMinutes: 0,
