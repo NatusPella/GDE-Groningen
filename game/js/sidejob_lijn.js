@@ -137,7 +137,7 @@ export default {
     const bed = v.busBediend;
     if (bed && bed.slag) { bed.slag = false; stoot(d.ride.tevreden, -10); } // open deuren onderweg: de reizigers schrikken
     const bus = d.bus || (d.bus = { x: 0, y: 0, speed: 0, doors: null, tailgate: false });
-    bus.x = v.x; bus.y = v.y; bus.speed = v.speed || 0; bus.doors = bed || null;
+    bus.x = v.x; bus.y = v.y; bus.angle = v.angle; bus.speed = v.speed || 0; bus.doors = bed || null;
     d.klefT = (d.klefT || 0) - dt;
     if (d.klefT <= 0) { d.klefT = 0.25; bus.tailgate = kleeft(bus.speed, voorligger(v, c.world.vehicles || [])); }
     const bc = bed && bed.coop;
@@ -157,7 +157,7 @@ export default {
       } else if (e.type === 'doorsopen') {
         if (bc) { nieuweHalte(bc, e.board); bc.laatste = { board: e.board, alight: e.alight }; }
         queueHalte(c.world, v, e);
-        c.msg(e.last ? `${e.stop.name}: eindhalte, ${e.alight} reizigers stappen uit.` : `${e.alight} uit, ${e.board} in.${e.kneel ? ' Lage instap, fijn.' : ''} Sluit de deuren met {O}.`, 3);
+        c.msg(e.last ? `${e.stop.name}: eindhalte, ${e.alight} reizigers stappen uit.` : `${e.alight} uit, ${e.board} in.${e.kneel ? ' Lage instap, fijn.' : ''}${e.voordeur ? ' Mooi voor de deur.' : ''} Sluit de deuren met {O}.`, 3);
       } else if (e.type === 'request') c.msg(`Een reiziger drukte op de halteknop: stoppen bij ${e.stop.name}.`, 2.6);
       else if (e.type === 'skipped') c.msg('Voorbij de halte met dichte deuren: de reizigers blijven staan!', 3);
       else if (e.type === 'klever') c.msg(pick(WORDS.klever), 2.6);

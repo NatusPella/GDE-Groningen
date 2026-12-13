@@ -4,6 +4,7 @@
 // bijbaan (sidejob_lijn.js) in meldingen en geld omzet. Tests: scripts/busride_test.mjs.
 
 import { STOP_RADIUS, DWELL } from './busroutes.js';
+import { HALTE } from './busstop.js';
 import { buildTimetable, punctuality, holdSeconds, stopExchange, tripScore, CAPACITY, CRUISE } from './busservice.js';
 import { makeTevredenheid, stepTevredenheid, stoot, deurenOpen, deurenDicht } from './busbestuur.js';
 import { uitslagUitPunten } from './simdienst.js';
@@ -12,6 +13,17 @@ const STOP_SPEED = 1.5;     // m/s: zo langzaam moet de bus staan om te halteren
 const BOARD_TIME = 3;       // s minimaal halteren
 const LATE_FAIL = 75;       // s: zo ver achter dat de rit mislukt
 const HARD_BRAKE = 6;       // m/s snelheidsverlies per stap dat als harde rem telt
+
+// golf4-g1 (audit bus G3): de stop telde vanaf 14 m van de paal, de voordeur deed er niet toe. Nu meten we bij het openen van de deuren hoe ver
+// de paal van zijn plek langs de bus ligt (de AI stopt het midden van de bus HALTE.VOORUIT voorbij de paal, dan staat de voordeur ernaast):
+// binnen 2 m is "Mooi voor de deur" en geeft een kleine bonus in de tevredenheid. Puur: een bus met x, y en angle en de plek van de paal.
+export const VOORDEUR_MARGE_M = 2;
+export const VOORDEUR_BONUS = 4;
+export function voordeurFout(bus, paal, vooruit = HALTE.VOORUIT) {
+  if (!bus || !paal || !Number.isFinite(bus.angle)) return null;
+  const langs = (paal.x - bus.x) * Math.cos(bus.angle) + (paal.y - bus.y) * Math.sin(bus.angle); // negatief: de paal ligt achter het midden
+  return Math.abs(langs + vooruit);
+}
 
 // Een stuk van de lijn: ritlengte in haltes (max) vanaf halte `first` in rijrichting;
 // een lijn van 40 km hoeft niet in één bijbaanrit. De tijden beginnen weer bij 0.
@@ -164,7 +176,10 @@ export function updateRide(ride, bus, dt) {
         const kneel = !!(bus.doors.kneelWant || bus.doors.kneelAmt > 0.5) && ex.board + ex.alight > 0;
         ride.boardLeft = ex.board + ex.alight > 0 ? BOARD_TIME * (kneel ? 0.7 : 1) : 1;
         if (kneel) stoot(ride.tevreden, 3); // een lage instap is prettig
-        ev.push({ type: 'doorsopen', stop: row, board: ex.board, alight: ex.alight, last: ride.final, kneel });
+        const fout = voordeurFout(bus, stopPos(ride, row));
+        const voordeur = fout != null && fout <= VOORDEUR_MARGE_M;
+        if (voordeur) stoot(ride.tevreden, VOORDEUR_BONUS);
+        ev.push({ type: 'doorsopen', stop: row, board: ex.board, alight: ex.alight, last: ride.final, kneel, voordeur });
         if (ride.final) {
           ride.done = true;
           ride.score = tripScore({ passengers: ride.passengers, deltas: ride.deltas, hardBrakes: ride.hardBrakes, satisfaction: ride.tevreden.sat });
