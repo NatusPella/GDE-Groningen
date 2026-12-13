@@ -32,6 +32,7 @@ import { updateNieuws } from './regiolevenrt.js';
 import { updateLivingWorld } from './livingworld.js';
 import { makeStarWatch, starsRisen } from './gastnaam.js'; // golf4-g2: een ster raakt ook de naam van een gast
 import { recordStarSafe } from './reputationlive.js';
+import { gastPraatTerug, updatePraatTerugGast } from './praatteruglive.js'; // golf4-g2: een gast praat en groet lokaal met de voorbijgangers van de host
 import { updateCityDressing } from './citydressing3d.js';
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryBeppeGardenInteract } from './beppe_garden.js';
@@ -125,6 +126,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   }
   try { updateNieuws(dt, world); } catch (e) { /* het nieuws is bijzaak */ } // S15 (#1474): de nieuwsticker ook bij een gast, met de wereld van wie het spel opende
   try { if (starsRisen(starWatch, world.wanted)) recordStarSafe(world); } catch (e) { devWarn('coopgastlokaal.naam', e); } // elke nieuwe ster kost deze gast zelf een stukje van zijn naam
+  try { updatePraatTerugGast(world, dt); } catch (e) { devWarn('coopgastlokaal.praat', e); }
   try { updateLivingWorld(dt, world); } catch (e) { devWarn('coopgastlokaal.livingworld', e); } // G44: herkend worden naar je eigen verhaal, je eigen radionieuws
   try { updateCityDressing(dt, world); } catch (e) { devWarn('coopgastlokaal.dressing', e); } // G46: de posters, borden en kramen van de stad van de gastheer
   const input = world.input;
@@ -156,6 +158,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   meldBezig(world, bezig);
   if (bezig) return true;
   if (gesprekActive()) return true; // F4j: een gesprek met Beppe loopt (E, Enter, 1-3: beppe_gesprek.js tickGesprek, uit Beppe's tik); de E hoort bij het gesprek, niet bij instappen
+  if (gastPraatTerug(world)) return true; // golf4-g2: toets 0, iemand groeten of aanspreken; het antwoord is een los ballonnetje op je eigen scherm
   const e = input.wasPressed('e') || input.wasPressed('f');
   // meedrukken op de keuze of timing van de gastheer (#525): vóór E, want bij een timing is E een van de
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen

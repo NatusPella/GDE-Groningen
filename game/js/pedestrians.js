@@ -30,6 +30,8 @@ import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
 import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots, residentRoster } from './pedroutes.js';
+import { sorryPlan, sorryReply } from './praatterug.js'; // golf4-g2: praten met voorbijgangers en sorry zeggen tegen een bellende getuige
+import { noteMoney } from './finance.js';
 import { residentGreeting } from './residents.js'; // golf4-g2: een vaste bewoner groet met zijn naam, en met de jouwe als hij je kent
 import { noteBekend } from './bekendenlive.js';
 import { displayName } from './speakers.js';
@@ -959,6 +961,30 @@ function greetPassingBoat(world) {
       shouted = true;
     }
   }
+}
+
+// golf4-g2: toets 0 (praatteruglive.js): de voorbijganger draait zich om en antwoordt. Een voorbijganger in een scène, op de grond of aan de telefoon niet.
+export function talkTo(world, ped, line) {
+  const pl = hoofdspeler(world);
+  ped._talkedAt = world.time; ped._greetedAt = world.time;
+  if (ped.state === 'wander') { setState(ped, 'gawk', world.time + 3.4, null); if (pl) ped.fleeFrom = pl; }   // gawk draait hem naar de speler toe
+  ped.greetUntil = world.time + 2.2;
+  say(ped, world, line, 3.6, null);
+}
+// golf4-g2: "Sorry, hier": een getuige die nog belt (7 tot 11 s) laat het zitten voor een bedrag naar het vergrijp, zonder geweld. Geeft het plan
+// terug ({ ok, why, fee }) of null als er niemand belt. Het geld is van de speler zelf; de getuige hoort bij de wereld van wie het spel opende.
+export function witnessSorry(world) {
+  if (!activeCall || !activeCall.ped || activeCall.ped.state !== 'call') return null;
+  const plan = sorryPlan(activeCall, hoofdspeler(world), world.money || 0, world.wanted || 0);
+  if (!plan.ok) return plan;
+  noteMoney('Goedmaken');
+  world.money = (world.money || 0) - plan.fee;
+  const ped = activeCall.ped;
+  setState(ped, 'wander');
+  ped._talkedAt = world.time; ped._greetedAt = world.time;
+  say(ped, world, sorryReply(Math.random()), 3.2, null);
+  activeCall = null;
+  return plan;
 }
 
 // golf4-g2: een vaste bewoner (residents.js) groet met zijn naam en wat hij doet; kent hij je (op drie verschillende dagen ontmoet,

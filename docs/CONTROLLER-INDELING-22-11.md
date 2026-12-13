@@ -35,7 +35,7 @@ Gegenereerd met `node scripts/controller_ingame_doc.mjs --schrijf` uit `game/js/
 | D-pad ← | Verhaalstap overslaan | O | Roepen: Kom hier (7) |
 | D-pad → | Lak of garagemenu | R | Wijzen: Kijk daar (9) |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K), Groeten of aanspreken (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Wapens: Slaan (1), Pistool (2), Geweer (3), Gooien (4).
 
@@ -61,7 +61,7 @@ Wiel, Wapens: Slaan (1), Pistool (2), Geweer (3), Gooien (4).
 | D-pad ← | Verhaalstap overslaan | O | Roepen: Kom hier (7) |
 | D-pad → | Lak of garagemenu | R | Wijzen: Kijk daar (9) |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Verhaalstap overslaan (O), Lak of garagemenu (R), Kusje (K), Groeten of aanspreken (0).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Wapens: Slaan (1), Pistool (2), Geweer (3), Gooien (4).
 Wiel, Samen spelen: Snelle zinnen (T, alleen Samen spelen).
@@ -475,6 +475,7 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Acties | Instappen, praten, gebruiken | E | Y | Y | Y | Y | Y | Y | Y | Y | - | Y | Y |
 | Acties | Tweede gebruikstoets (uitstappen) | F | X | Y | - | - | - | - | - | - | - | - | - |
 | Acties | Kusje | K | D-pad ↓ | D-pad ↓ | - | - | - | - | - | - | - | - | - |
+| Acties | Groeten of aanspreken (toets 0) | 0 | Wiel | Wiel | - | - | - | - | - | - | - | - | - |
 | Acties | Andere kleren (toets 6) | 6 | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - | - | - |
 | Acties | Hengelen | I | - | X | D-pad ↓ | D-pad ↓ | - | D-pad ↓ | - | - | - | - | - |
 | Acties | Lak of garagemenu | R | D-pad → | D-pad → | Wiel | Wiel | - | - | - | - | - | - | - |

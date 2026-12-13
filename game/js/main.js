@@ -115,6 +115,7 @@ import { initOnderdelen, tryOnderdeelInteract, updateOnderdelen } from './onderd
 import { initWrakduiken, tryWrakduikInteract } from './wrakduikenlive.js'; // #839: wrakduiken
 import { tryStreekuitdaging, updateStreekuitdaging } from './streekuitdaginglive.js'; // #835: Hogelandrit
 import { updateStreetLife, tryStreetLifeInteract } from './streetlife.js';
+import { tryPraatTerug, maybeTalkTip } from './praatteruglive.js'; // golf4-g2: toets 0 groet of spreekt een voorbijganger aan
 import { bikeBoost, hourOf } from './streetlifedata.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { carTargetFactor, bikeTargetFactor, CENTRE_BIKE_EXTRA } from './trafficrhythm.js'; // G44: verkeer waar het hoort, 's nachts rustig
@@ -1655,6 +1656,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       tryMachineInteract(world);
       tryWeaponDropInteract(world);
       tryStreetLifeInteract(world);
+      tryPraatTerug(world);
+      maybeTalkTip(world);
       tryShopInteract(world);
       tryPigeonSpotInteract(world);
       interactActivityKinds(world, 'uitje');
