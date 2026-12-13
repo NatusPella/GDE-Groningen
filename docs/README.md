@@ -183,6 +183,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [RELEASEGATE-0.68-30-11.md](<RELEASEGATE-0.68-30-11.md>) | Wat er voor 0.68.0 (radiowiel, Flow-muziek, zenders) is gedraaid en wat niet. |
 | [RELEASEGATE-0.69-01-12.md](<RELEASEGATE-0.69-01-12.md>) | Wat er voor 0.69.0 (eerste uren, softlock-vrij, geluid, versiemelding) is gedraaid en wat niet, met wat nog open staat. |
 | [RELEASEGATE-0.70-11-12.md](<RELEASEGATE-0.70-11-12.md>) | Wat er voor 0.70.0 (kwaliteitsronde: verhaaleinde, bijbanen, politie, levende wereld, fietsen en snelreizen) is gedraaid en wat niet, met wat nog op een eigen branch staat. |
+| [RELEASE-0.71-STAND.md](<RELEASE-0.71-STAND.md>) | Stand van de voorbereiding van 0.71.0 (13-12): per pakket de branch, wat gemerged is en wat blokkeert, de rode punten uit de gerichte controles en de gate-checklist met status. |
+| [RELEASE-0.71-REVIEWPLAN.md](<RELEASE-0.71-REVIEWPLAN.md>) | Plan voor de AI-code-review van 0.71.0: per gebied (netwerk, saves, hostrechten, releaseketen, wereld, speltekst, audio) de bestanden en wat de reviewer naloopt.
 | [TRAILER-GAMEPLAY-30-11.md](<TRAILER-GAMEPLAY-30-11.md>) | De nieuwe gameplaytrailer voor YouTube (30-11): shotlijst op de Flow-trailertrack, dekking van loopbanen, voertuigen en plekken, wat ontbreekt en de gevonden spelfouten. |
 | [VERFIJNING-22-11-UI-DS3.md](<VERFIJNING-22-11-UI-DS3.md>) | Verfijnronde UI en DS3: wrijving, oplossing en bewijs per verbetering, wat bewust niet en wat nog in beeld bekeken moet worden. |
 | [VERFIJNING-22-11-STABILITEIT.md](<VERFIJNING-22-11-STABILITEIT.md>) | Verfijnronde 22-11 over stabiliteit, opslag en QA: 20 verbeteringen met wrijving, oplossing en bewijs, wat bewust niet is gedaan en wat nog in beeld bekeken moet worden. |
