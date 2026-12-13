@@ -59,7 +59,7 @@ export function dialectLevel(text) {
   if (n) return n[1];
   const f = /\bF([12])\b/.exec(text);
   if (f) return `F${f[1]}`;
-  if (/^\s*standaard/i.test(text)) return '0';
+  if (/^\s*(?:standaard|gewoon nederlands)/i.test(text)) return '0';
   if (/^\s*plat gronings/i.test(text)) return '3';
   if (/^\s*gronings in (?:kleine )?doses?/i.test(text)) return '2';
   if (/\bplat\b/i.test(text) && /gronings/i.test(text)) return '3';
