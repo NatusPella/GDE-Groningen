@@ -58,3 +58,37 @@ export function gastSchoten(world, gezien, nu) {
   }
   return uit;
 }
+
+// De dichtstbijzijnde speler, wie het ook is: wie filmt of boos is kijkt naar wie er het dichtst bij staat, niet altijd naar wie het spel opende.
+export function naasteBron(bronnen, x, y) {
+  let best = null, bd = Infinity;
+  for (const b of bronnen || []) {
+    const d = Math.hypot(b.x - x, b.y - y);
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+
+// Het punt waarvoor iemand wegrent als hij opstaat na een klap: de plek van de klap als die bekend is, anders de dichtstbijzijnde speler,
+// anders de terugval. Een bus die iemand omver reed, is de reden om te vluchten; de speler die er toevallig naast stond niet (audit 18).
+export function opstaVluchtBron(ped, bronnen, terugval) {
+  if (ped._hitFrom && Number.isFinite(ped._hitFrom.x) && Number.isFinite(ped._hitFrom.y)) return ped._hitFrom;
+  return naasteBron(bronnen, ped.x, ped.y) || terugval;
+}
+
+// Een gast die in een voertuig stapt dat niet van hem is: mensen in de buurt kijken boos (de gebeurtenis 'theft' van pedestrians.js, zonder eigen
+// misdaad: de misdaad van een gast is zijn eigen niveau, coopgezocht.js). Eigen voertuigen, opdrachtauto's en verhaalauto's tellen niet.
+// vorige: een Map slot -> voertuig dat de aanroeper bewaart.
+const EIGEN = (v) => !!(v.coopBezit || v.playerOwned || v.storyCar || v.scripted || v.cineTemp || v.homeStored || Number.isInteger(v.jobOwner) || Number.isInteger(v.crewRoer) || v.petty);
+export function gastDiefstal(world, vorige) {
+  const uit = [];
+  for (const [slot, l] of gastLichamen(world)) {
+    const v = l.inVehicle || l.inVeh || null, voor = vorige.get(slot) || null;
+    const nu = v && typeof v === 'object' && Number.isFinite(v.x) ? v : null;
+    const bekend = vorige.has(slot);
+    vorige.set(slot, nu);
+    if (!bekend || !nu || nu === voor || EIGEN(nu)) continue; // de eerste blik op een gast telt niet: die zat er misschien al in
+    uit.push({ kind: 'theft', x: nu.x, y: nu.y, r: 30, crime: false, vehicle: nu, hadDriver: false, slot });
+  }
+  return uit;
+}

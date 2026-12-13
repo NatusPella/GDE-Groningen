@@ -2,7 +2,7 @@
 // evenementenlive.js crowdReleased, occupants.js) plus bronscans op de bedrading, want de spelmodules zijn niet in node te laden.
 //   node scripts/politie_gevaar_test.mjs
 import fs from 'node:fs';
-import { bronnenVan, richtBron, gastSchoten, RICHT_BEREIK } from '../game/js/gevaarlijst.js';
+import { bronnenVan, richtBron, gastSchoten, gastDiefstal, naasteBron, opstaVluchtBron, RICHT_BEREIK } from '../game/js/gevaarlijst.js';
 import { shotAlarm, shotCruise, SHOT_TRAFFIC } from '../game/js/vehicle/shotreact.js';
 import { pedStaysNear } from '../game/js/coopfoci.js';
 import { crowdReleased } from '../game/js/evenementenlive.js';
@@ -42,6 +42,26 @@ const wereld = () => ({
   ok(richtBron(b2, 1, 1)?.slot === 0, 'de host richt met de muis: hetzelfde als altijd');
   w.coopFigures[1].input.buttons = KNOP_AANVAL; w.coopFigures[1].inVehicle = {};
   ok(richtBron(bronnenVan(w, false), 38, 2) === null, 'een gast in een voertuig richt niet');
+}
+
+// --- diefstal, opstaan en wie er het dichtst bij staat -------------------------------------------------------------------------------
+{
+  const w = wereld(), vorige = new Map();
+  ok(gastDiefstal(w, vorige).length === 0, 'eerste blik op een gast: geen diefstal');
+  const auto = { x: 41, y: 1 };
+  w.coopFigures[1].inVehicle = auto;
+  const ev = gastDiefstal(w, vorige);
+  ok(ev.length === 1 && ev[0].kind === 'theft' && ev[0].crime === false && ev[0].hadDriver === false && ev[0].vehicle === auto, 'een gast die in andermans auto stapt: een diefstalgebeurtenis zonder eigen misdaad');
+  ok(gastDiefstal(w, vorige).length === 0, 'blijft zitten: geen tweede');
+  w.coopFigures[1].inVehicle = null; gastDiefstal(w, vorige);
+  w.coopFigures[1].inVehicle = { x: 3, y: 3, coopBezit: { slot: 1 } };
+  ok(gastDiefstal(w, vorige).length === 0, 'zijn eigen voertuig is geen diefstal');
+  const b = bronnenVan(wereld(), false);
+  ok(naasteBron(b, 38, 0).slot === 1 && naasteBron(b, 2, 0).slot === 0 && naasteBron([], 0, 0) === null, 'wie filmt of boos is kijkt naar de dichtstbijzijnde speler');
+  const ped = { x: 40, y: 0, _hitFrom: { x: 100, y: 100 } };
+  ok(opstaVluchtBron(ped, b, { x: -1, y: -1 }).x === 100, 'wie opstaat na een aanrijding vlucht voor wie hem raakte');
+  ok(opstaVluchtBron({ x: 40, y: 0 }, b, { x: -1, y: -1 }).slot === 1 && opstaVluchtBron({ x: 0, y: 0 }, [], { x: -1, y: -1 }).x === -1, 'zonder bekende klap: de dichtstbijzijnde speler, anders de terugval');
+  ok(src('pedestrians.js').includes('ped._hitFrom = { x: v.x, y: v.y }') && src('pedestrians.js').includes('opstaVluchtBron(ped, gevaar, player)'), 'bedrading: de klap onthouden en bij het opstaan gebruiken');
 }
 
 // --- verkeer en schoten (shotreact.js, occupants.js) ----------------------------------------------------------------------------------

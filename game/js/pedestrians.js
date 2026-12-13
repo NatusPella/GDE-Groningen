@@ -65,7 +65,7 @@ import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGR
 import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES, greetOrStare, STARE_S } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
 import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
 import { shotAlarm } from './vehicle/shotreact.js';
-import { bronnenVan, richtBron, gastSchoten } from './gevaarlijst.js'; // golf5-h5: schoten, richten en groeten gelden voor elke speler, niet alleen voor wie het spel opende
+import { bronnenVan, richtBron, gastSchoten, gastDiefstal, naasteBron, opstaVluchtBron } from './gevaarlijst.js'; // golf5-h5: schoten, richten en groeten gelden voor elke speler, niet alleen voor wie het spel opende
 import { STARE_LINES } from './reputation.js';
 
 const WANDER_SPEED = 1.3;
@@ -383,10 +383,12 @@ const seenBullets = new WeakSet();
 const ownedVehicles = new WeakSet();
 const aiDrivenAt = new WeakMap();
 
+const gastVoertuig = new Map(); // per gast het voertuig waar hij in zat (gevaarlijst.js gastDiefstal)
 const gastGezien = new Map(); // golf5-h5: per gast de laatste schotteller die de straat gehoord heeft (gevaarlijst.js)
 function gatherEvents(world) {
   const player = hoofdspeler(world);
   const events = world.coopWapens ? gastSchoten(world, gastGezien, world.time) : []; // een schot van een gast laat voetgangers ook schrikken
+  if (world.coopFigures) events.push(...gastDiefstal(world, gastVoertuig)); // en een gast die in andermans voertuig stapt
   const fx = getCombatEffect();
   if (fx && fx !== lastFx) {
     lastFx = fx;
@@ -1284,6 +1286,7 @@ function checkVehicleImpact(ped, world) {
     ped.angle = Math.atan2(-ped.knockVY, -ped.knockVX);
     ped.x = push.x;
     ped.y = push.y;
+    ped._hitFrom = { x: v.x, y: v.y }; // wie opstaat, vlucht voor wie hem raakte (gevaarlijst.js opstaVluchtBron)
     v.speed *= light ? 0.6 : 0.94;
     reportImpact(world, ped.x, ped.y, Math.abs(v.speed) * 0.5, v.driver === 'player');
     releaseFromScene(ped);
@@ -1402,7 +1405,7 @@ export function updatePedestrians(dt, world) {
   const player = hoofdspeler(world);
   const peds = world.pedestrians;
   const aiming = isRangedWeapon(world.weapon) && world.input.mouse.down;
-  const gevaar = aiming || world.coopWapens ? bronnenVan(world, !!aiming) : null; // wie er richt: de speler zelf en elke gast met een schietwapen
+  const gevaar = aiming || world.coopWapens || world.coopFigures ? bronnenVan(world, !!aiming) : null; // wie er richt: de speler zelf en elke gast met een schietwapen
 
   readClock(world, rclock);
   setRhythmClock(rclock.hour, rclock.weekday, rclock.wet);   // de dagritmes van pedroutes.js (#1314)
@@ -1512,7 +1515,7 @@ export function updatePedestrians(dt, world) {
     if (ped.gotUpAt) {
       ped.gotUpAt = 0;
       if (ped._vic && !victimDone(ped._vic)) setState(ped, 'jackvic');
-      else if (!ped.isCop) startFlee(ped, world, player.x, player.y, true);
+      else if (!ped.isCop) { const bron = opstaVluchtBron(ped, gevaar, player); ped._hitFrom = null; startFlee(ped, world, bron.x, bron.y, true); }
     }
 
     const dPlayer = dist(ped.x, ped.y, player.x, player.y);
@@ -1558,9 +1561,12 @@ export function updatePedestrians(dt, world) {
       case 'film':
         moving = false;
         filming++;
-        faceToward(ped, player.x, player.y);
-        if (dPlayer < 5) startFlee(ped, world, player.x, player.y, true);
-        else if (t > ped.stateUntil) setState(ped, 'wander');
+        {
+          const fp = (gevaar && naasteBron(gevaar, ped.x, ped.y)) || player; // de dichtstbijzijnde speler, wie het ook is
+          faceToward(ped, fp.x, fp.y);
+          if (dist(ped.x, ped.y, fp.x, fp.y) < 5) startFlee(ped, world, fp.x, fp.y, true);
+          else if (t > ped.stateUntil) setState(ped, 'wander');
+        }
         break;
       case 'jackvic': {
         moving = false;
@@ -1592,11 +1598,13 @@ export function updatePedestrians(dt, world) {
         if (ped.fleeFrom) faceToward(ped, ped.fleeFrom.x, ped.fleeFrom.y);
         if (t > ped.stateUntil) setState(ped, 'wander');
         break;
-      case 'angry':
+      case 'angry': {
         moving = false;
-        faceToward(ped, player.x, player.y);
+        const fa = (gevaar && naasteBron(gevaar, ped.x, ped.y)) || player;
+        faceToward(ped, fa.x, fa.y);
         if (t > ped.stateUntil) setState(ped, ped.scene ? 'idle' : 'wander', 0, ped.scene ? ped.scene.pose : null);
         break;
+      }
       case 'idle':
         moving = false;
         if (ped.scene) {
