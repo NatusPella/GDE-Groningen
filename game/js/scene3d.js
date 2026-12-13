@@ -159,6 +159,8 @@ import { shadowSoftness } from './sunrules.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { pedRole, npcLook } from './clothing.js';
 import { monumentAreaKey } from './heritagearea.js';
+import { applyTreeWind, stepTreeWind } from './treewind3d.js'; // wind in de bomen (13-12): kroon en stam wuiven in de vertexshader
+import { updateAtmosphere, updateCloudShadow, bindAtmosphere } from './atmosphere3d.js'; // hoogtenevel en zonnegloed in de mist (13-12); vóór het eerste programma geladen
 import { applyWorldGrade } from './worldgrade3d.js'; // wereldkleur (21-11): saturatie, tinten en mist van de dag
 import { createPostFX, setSpeedStreak } from './postfx3d.js';
 import { streakAmount } from './landfeel.js';
@@ -955,6 +957,7 @@ export function init3D(map) {
   waterMaterial = sharedWaterMaterial(skyUniforms);
   scene.userData.sky = { uniforms: skyUniforms };
   scene.userData.lightBase = lightBase;
+  bindAtmosphere(scene);
 
   // near=0.5 (not 0.15) keeps depth precision out at DRAW_DIST: a tiny near plane collapses ground/road/water y-offsets into one depth bucket
   // fov is de VERTICALE kijkhoek (three.js): op een breed scherm blijft die gelijk (#463)
@@ -1642,7 +1645,8 @@ const TREE_FAR = 260;
 const TREE_NEAR_R = treeNearRadius(TREE_DIST); // de hele boom staat in de lijst tot waar de camera hem nog kan zien uitdoven (herbouwstap + camera-afstand)
 // #1016: bomen doven uit in een band vóór hun tekenstraal en de lijst wordt een herbouwstap verder geladen (popinrules.js)
 for (const m of [TREE_TRUNK_MAT, TREE_CANOPY_MAT]) applyEdgeFade(m, ...fadeBand(TREE_DIST), perfOff('boomfade')); // ?perfoff=boomfade: bomen zonder discard (#1067)
-const TREE_FAR_MAT = edgeFadeClone(TREE_CANOPY_MAT, ...fadeBand(TREE_FAR, 24), perfOff('boomfade'));
+applyTreeWind(TREE_TRUNK_MAT, 'trunk'); applyTreeWind(TREE_CANOPY_MAT);
+const TREE_FAR_MAT = applyTreeWind(edgeFadeClone(TREE_CANOPY_MAT, ...fadeBand(TREE_FAR, 24), perfOff('boomfade')));
 // de randfade van de verre kroon (TREE_FAR) doet nu de LOD-band naar de billboards (treecrown niveau 2), aanvullend: dus uit
 if (TREE_FAR_MAT.userData.edgeFade) TREE_FAR_MAT.userData.edgeFade.value.set(1e9, 1e9 + 1);
 const TREE_FAR_MATS = [lodFadeMaterial(TREE_FAR_MAT, 'treecrown', 0, 3), lodFadeMaterial(TREE_FAR_MAT, 'treecrown', 1, 3)];
@@ -4354,6 +4358,9 @@ function applyTimeOfDay(dt, world) {
   applyWorldGrade(L, postfx ? postfx.level : 'laag', world.weather);
   // a cutscene's own grade on top of the clock's (intromontage.js: the dawn shot)
   if (world.lightMood) world.lightMood(L);
+  updateAtmosphere(L, world.weather, postfx ? postfx.level : 'laag');
+  updateCloudShadow(L, world.weather, skyUniforms, postfx ? postfx.level : 'laag');
+  stepTreeWind(world);
   const storm = world.weather ? Math.min(1, Math.max(0, world.weather.intensity)) : 0;
   // stars and moon vanish behind cloud and mist too, not only in rain (weer/nacht-controle: a starry sky above 'bewolkt' and 'mist')
   const cover = world.weather ? Math.min(1, Math.max(storm, (world.weather.overcast || 0) * 1.5, world.weather.mist || 0)) : 0;
