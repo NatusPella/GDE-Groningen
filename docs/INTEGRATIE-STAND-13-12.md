@@ -39,3 +39,28 @@ Werkmap: `.claude/worktrees/integratie-0.67`. Geen push, merge of tag door de ag
 - `git show` per bestand over heel `game/js` is te traag (ruim 2 minuten per revisie); gebruik `git diff <basis> HEAD -- game/js` en zoek op `catch`.
 - Een test die alleen in de volledige run faalt maar los slaagt: bisecteer met een kopie van de test waarvan `t()` filtert op titel; de gedeelde toestand is vaak de jitter van `createLink` (zelfde seed, ander aantal berichten).
 - Vergelijken met de basis: sparse worktree van `1c7ef73d5` (`git worktree add --no-checkout`, sparse op `game/js`, `scripts`).
+
+## MERGEROUTINE GOLF 3 EN GOLF 4 (13-12, tweede ronde)
+
+Volgorde en uitkomst per branch (alle in integratie-0.73, elke merge-commit eindigt op de Co-Authored-By-regel):
+
+| Branch | Gemerged | Conflicten en oplossing | Controles na de merge |
+|---|---|---|---|
+| golf3-p29 (canon/verhaal) | ja | `verhaal.md`, `COOP-HOSTONLY-AUDIT.md`, `hostonly_baseline.json`: tellers; HEAD-kant gekozen en daarna `hostonly_scan.mjs --schrijf` en `spec_check.mjs --write` | groen; `todo.js` kreeg een lege catch erbij, vervangen door een echte terugval (budget 389) |
+| golf3-f1-ux | ja | `scenes.json`: union per id (3 scenes erbij) | groen |
+| golf3-f2-qa | ja | `scenes.json`: union per id | `invariantpanel.js` en `runsummary.js` hadden lege catches (nu een echte terugval); `ci_suites_test` faalde op CRLF in de werkkopie van `klein.yml` (test leest nu CRLF-tolerant) |
+| golf3-f3-perf | ja | `scenes.json`: union per id | groen |
+| golf3-f4-visuals | ja | `scenes.json`: union per id | groen |
+| golf3-f5-fun | ja | `coopstatus.js`: politie-zin van HEAD, trein-zin samengevoegd (machinist starten plus passagier); `COOP-DEKKING-21-11.md` opnieuw gegenereerd | `coopstatus_test` gebruikte de rondvaart (`missie/boat`, sinds #1565 "deels") als nee-voorbeeld: nu een onbekende bijbaan; regelverwijzing in `multiplayer.md` bijgewerkt |
+| golf3-f6-schermen | ja | `index.html`, `a11y.css`, `main.js`: de P28-kant (HEAD) behouden; `scenes.json`: union, ui-scenes achteraan en `ui_scenes.mjs` opnieuw geschreven | `schermen_review_1312_test` (U2, U4) volgt de P28-oplossing (`ds-z-knop`, `--ds-focus-pad`) |
+| golf3-f7-streaming | ja | geen | drie lege catches in `tileparts.js` en `tilestore.js` tellen nu het weggevallen-worker-geval |
+| golf3-f8-echteplekken | ja | geen | `sportplekken.js` stond niet in `coop_coverage.json`: nietCoopRelevant (pure kaartdata) |
+| golf4-g1-voertuigen | ja | `coopnet.js` (`endCoop`: beide lijsten samengevoegd, `coopVerkeersboete` erbij), `coop_coverage.json` (camerastand erbij), `scenes.json`, dekkingsdoc | lege catch in `player.js` meldt via `devWarn` |
+| golf4-g2-npc | ja | `sidejobs.js` (beide imports: werkkleding en `currentStep`), dekkingsdoc | drie lege catches melden via `devWarn` |
+| golf4-g3-balsport | ja | `scenes.json`: union | `padel.js` importeerde `reducedMotion` uit `a11y.js` dat het niet exporteert: nu uit `motion.js` (brak elke test die padel laadt, o.a. `gastreset_test`) |
+| golf4-g4-vliegen-samen | ja (worktree schoon, laatste commit 26 min oud) | `scenes.json`: union | groen |
+| golf3-p30 | overgeslagen (nog niet klaar, de coördinator merget later) | | |
+
+Valkuil voor een volgende merge: `scripts/beeld/ui_scenes.mjs` herschrijft alles vanaf de eerste `ui-`-scene; zet nieuwe scenes dus vóór de ui-scenes
+(of union per id en dan de ui-scenes achteraan) voordat je het script draait, anders verdwijnen scenes. `scene3d.js` staat op 4487 regels (grens 4500).
+Niet bekeken: de volledige suite, `province_test`, zware audits, Electron.
