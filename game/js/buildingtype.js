@@ -29,6 +29,7 @@ export function eraOf(year) {
 // OSM-labels die specifieker zijn dan BAG: die blijven staan (een kerk, school, schuur of woonboot is dat ook als BAG zwijgt)
 const KEEP_OSM = new Set(['church', 'cathedral', 'chapel', 'school', 'hospital', 'houseboat', 'garage', 'garages', 'carport', 'shed', 'farm', 'farmhouse', 'barn', 'farm_auxiliary', 'cowshed', 'stable', 'greenhouse',
   'industrial', 'warehouse', 'retail', 'commercial', 'office', 'hotel', 'civic', 'public', 'sports_centre', 'dormitory', 'construction', 'service', 'roof', 'water_tower', 'guardhouse', 'static_caravan', 'kindergarten', 'university', 'train_station', 'supermarket']);
+const WEAK_COMMERCIAL = new Set(['retail', 'commercial', 'office', 'supermarket']);
 const SINGLE_OSM = new Set(['house', 'detached', 'terrace', 'semidetached_house', 'residential', 'bungalow']);
 
 // de bouwlagen: BAG/3D BAG (lv) boven de wandhoogte
@@ -42,16 +43,22 @@ export function typeFromBag(tag, rec, { a = 0, floors = 1, urban = 1 } = {}) {
   const other = ug & ~USE.woon;
   const woon = !!(ug & USE.woon);
   const shopOnly = !!(ug & USE.winkel) && !(ug & ~(USE.winkel | USE.woon | USE.overig));
-  // 1 specifiek OSM-label blijft, behalve een huis dat BAG een flat noemt (of andersom)
-  if (KEEP_OSM.has(t)) return { type: t };
+  // een specifiek OSM-label blijft, behalve een winkel of kantoor waar BAG alleen woningen ziet
+  const homeOnly = woon && !(ug & ~(USE.woon | USE.overig));
+  if (KEEP_OSM.has(t) && !(WEAK_COMMERCIAL.has(t) && homeOnly)) return { type: t };
   const flat = () => {
     const bk = floors >= 9 ? 'tower' : floors >= 5 ? 'gallery' : 'portico';
     return { type: 'apartments', bk };
   };
-  if (t === 'apartments') return vo === 1 && a < 200 && floors <= 2 ? { type: 'house' } : flat();
-  if (SINGLE_OSM.has(t) && !(woon && vo >= 6)) return { type: t === 'residential' ? 'house' : t };
+  // BAG telt de woningen: OSM's 'apartments' op een pand met een paar woningen onder een dak (boven- en benedenwoning) is een rij- of
+  // eengezinshuis; een flat is een pand met zes of meer objecten, of drie of meer onder elkaar op drie verdiepingen
+  const isFlat = woon && (vo >= 6 || (vo >= 3 && floors >= 3));
+  if (t === 'apartments') return woon && !isFlat && vo > 0 ? { type: 'house', single: true } : flat();
+  if (SINGLE_OSM.has(t) && !isFlat && woon && (ug & (USE.winkel | USE.kantoor)) && !(ug & ~(USE.woon | USE.winkel | USE.kantoor | USE.overig))) return { type: 'retail' };
+  if (SINGLE_OSM.has(t) && !isFlat) return { type: t === 'residential' ? 'house' : t, single: t === 'house' || t === 'residential' };
   // zonder verblijfsobject: een bijgebouw (garage, schuur) of een bouwwerk dat BAG niet als object telt
-  if (vo === 0 && !ug) return a < 60 ? { type: 'garage' } : a >= 150 && urban < 0.5 ? { type: 'farm_auxiliary' } : null;
+  if (vo === 0 && !ug) return a < 150 ? { type: 'garage' } : urban < 0.5 ? { type: 'farm_auxiliary' } : null;
+  if (ug === USE.overig) return a < 60 ? { type: 'garage' } : null;
   if (ug & USE.onderwijs) return { type: 'school' };
   if (ug & USE.zorg) return { type: 'hospital' };
   if (ug & USE.cel) return { type: 'public' };
@@ -63,27 +70,25 @@ export function typeFromBag(tag, rec, { a = 0, floors = 1, urban = 1 } = {}) {
   if (ug & USE.winkel && !woon) return { type: 'retail' };
   // winkel of kantoor met wonen erboven: een winkelpand; een groot blok met veel objecten is een flat met plint
   if (woon && (shopOnly || (ug & (USE.kantoor | USE.industrie | USE.bijeenkomst | USE.logies)))) return vo > 8 && floors >= 3 ? flat() : { type: 'retail' };
-  if (woon || ug) {
-    if (vo >= 6) return flat();
-    if (vo >= 3 && floors >= 3) return flat();
-    return { type: 'house', single: true };
-  }
-  return null;
+  if (woon) return isFlat ? flat() : { type: 'house', single: true };
+  return null; // alleen 'overige gebruiksfunctie' (een kerk, een scoutinggebouw): de oude regel
 }
 
 // de grove klasse die de audit vergelijkt: BAG ziet er zo uit, het spel (type) zo
-export function classFromBag(rec, { floors = 1 } = {}) {
+export function classFromBag(rec, { floors = 1, a = 0 } = {}) {
   if (!rec || (rec.ug === undefined && rec.vo === undefined)) return null;
   const ug = rec.ug || 0, vo = rec.vo || 0, woon = !!(ug & USE.woon);
   if (!ug) return vo === 0 ? 'bijgebouw' : 'overig';
+  if (ug === USE.overig) return a < 60 ? 'bijgebouw' : 'overig';
   if (ug & USE.onderwijs) return 'onderwijs';
   if (ug & USE.zorg) return 'zorg';
   if (ug & USE.industrie && !woon) return 'industrie';
   if (ug & USE.kantoor && !woon) return 'kantoor';
   if (ug & USE.winkel && !woon) return 'winkel';
   if (ug & (USE.bijeenkomst | USE.logies | USE.sport | USE.cel) && !woon) return 'publiek';
-  if (woon && (ug & (USE.winkel | USE.kantoor)) && vo <= 8) return 'winkelpand';
-  if (woon) return vo >= 6 || (vo >= 3 && floors >= 3) ? 'flat' : 'woning';
+  const flat = vo >= 6 || (vo >= 3 && floors >= 3);
+  if (woon && (ug & (USE.winkel | USE.kantoor)) && !(vo > 8 && floors >= 3)) return 'winkelpand';
+  if (woon) return flat ? 'flat' : 'woning';
   return 'overig';
 }
 export function classFromType(type, h = 2) {

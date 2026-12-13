@@ -1,0 +1,16 @@
+[
+  { "name": "Binnenstad (Grote Markt)", "lat": 53.2194, "lon": 6.5665, "r": 500, "kind": "historisch" },
+  { "name": "Helpman (jaren 30)", "lat": 53.2085, "lon": 6.5560, "r": 500, "kind": "1900-40" },
+  { "name": "Noordwest-flatwijk (1955-75)", "lat": 53.2276, "lon": 6.5256, "r": 600, "kind": "1945-70" },
+  { "name": "Zuid-flatwijk (1955-75)", "lat": 53.1951, "lon": 6.5694, "r": 500, "kind": "1945-70" },
+  { "name": "Beijum (bloemkool)", "lat": 53.2370, "lon": 6.6070, "r": 500, "kind": "1970-90" },
+  { "name": "Lewenborg (bloemkool)", "lat": 53.2100, "lon": 6.6380, "r": 500, "kind": "1970-90" },
+  { "name": "Meerstad (Vinex)", "lat": 53.2280, "lon": 6.6330, "r": 500, "kind": "na 1990" },
+  { "name": "Hoogkerk (dorp)", "lat": 53.2200, "lon": 6.4610, "r": 500, "kind": "dorp" },
+  { "name": "Zuidhorn (dorp)", "lat": 53.2470, "lon": 6.4020, "r": 500, "kind": "dorp" },
+  { "name": "Winschoten (stad)", "lat": 53.1440, "lon": 7.0350, "r": 500, "kind": "stad" },
+  { "name": "Veendam (stad)", "lat": 53.1070, "lon": 6.8780, "r": 500, "kind": "stad" },
+  { "name": "Delfzijl (haven)", "lat": 53.3300, "lon": 6.9200, "r": 600, "kind": "industrie" },
+  { "name": "Appingedam (oud)", "lat": 53.3200, "lon": 6.8580, "r": 400, "kind": "historisch" },
+  { "name": "Warffum (platteland)", "lat": 53.3920, "lon": 6.5610, "r": 600, "kind": "platteland" }
+]

@@ -14,16 +14,63 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const PROVINCE_BAG = path.join(ROOT, 'data/world/3dbag_province.json.gz');
 const CELL = 16;
 
-// the file's rows as records: { id, c: [x, y], a, hmax, h50?, hg, roof? }
-export function loadProvinceBag(file = PROVINCE_BAG) {
+export const BAG_PAND_FILE = path.join(ROOT, 'data/world/bag_pand.json.gz');
+export const MONUMENTS_FILE = path.join(ROOT, 'data/world/rijksmonumenten.json.gz');
+
+// the file's rows as records: { id, c: [x, y], a, hmax, h50?, hg, roof?, lv?, year? } (older files have 8 columns: no lv, year)
+export function loadProvinceBag(file = PROVINCE_BAG, pandFile = BAG_PAND_FILE) {
   if (!fs.existsSync(file)) return [];
   const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
-  return d.rows.map((r) => {
+  const recs = d.rows.map((r) => {
     const o = { id: String(r[0]), c: [r[1], r[2]], a: r[3], hmax: r[4], hg: r[6] };
     if (r[5] !== null) o.h50 = r[5];
     if (r[7] !== null) o.roof = d.roofs[r[7]];
+    if (r[8]) o.lv = r[8];
+    if (r[9]) o.year = r[9];
     return o;
   });
+  return pandFile ? withPand(recs, pandFile) : recs;
+}
+
+// BAG per pand (#1504, fetch_bag_pand.mjs): the use (ug, a mask of buildingtype.js USE), the count of objects (vo) and the
+// year (year, BAG before 3D BAG) join the 3D BAG record of the same pand; a pand 3D BAG lacks becomes a record without heights
+export function withPand(recs, file = BAG_PAND_FILE) {
+  if (!fs.existsSync(file)) return recs;
+  const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
+  const byId = new Map(recs.map((r) => [r.id, r]));
+  for (const r of d.rows) {
+    const id = String(r[0]);
+    let o = byId.get(id);
+    if (!o) { o = { id, c: [r[1], r[2]], a: r[3] }; recs.push(o); byId.set(id, o); }
+    o.ug = r[6]; o.vo = r[5];
+    if (r[4]) o.year = r[4];
+  }
+  return recs;
+}
+
+// the register's monuments (RCE, fetch_rijksmonumenten.mjs): (pts) => monument number | 0 for a building outline that holds one
+export function monumentMatcher(file = MONUMENTS_FILE) {
+  if (!fs.existsSync(file)) return () => 0;
+  const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
+  const grid = new Map();
+  for (const r of d.rows) { const k = `${Math.floor(r[0] / CELL)},${Math.floor(r[1] / CELL)}`; (grid.get(k) || grid.set(k, []).get(k)).push(r); }
+  return (pts) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    for (let i = Math.floor((x0 - 2) / CELL); i <= Math.floor((x1 + 2) / CELL); i++) for (let j = Math.floor((y0 - 2) / CELL); j <= Math.floor((y1 + 2) / CELL); j++) {
+      for (const r of grid.get(`${i},${j}`) || []) if (inPoly(r[0], r[1], pts) || minEdgeDist(r[0], r[1], pts) < 2) return r[2];
+    }
+    return 0;
+  };
+}
+function minEdgeDist(x, y, P) {
+  let m = Infinity;
+  for (let i = 0; i < P.length; i++) {
+    const [ax, ay] = P[i], [bx, by] = P[(i + 1) % P.length], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2));
+    m = Math.min(m, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return m;
 }
 
 const polyArea = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length]; a += x0 * y1 - x1 * y0; } return Math.abs(a / 2); };
