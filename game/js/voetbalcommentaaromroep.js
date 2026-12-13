@@ -4,7 +4,14 @@
 // altijd zomer en nooit getoond leed (constitutie 2, 3 en 6). De humor is droog en nooit gemeen; elke regel hoogstens 22 woorden.
 export const OMROEP = { naam: 'Terpzender Sport', slogan: 'Terpzender Sport: vanaf de zijlijn, met de voeten in het gras.' };
 
+// Alleen voor de uitzending kijken (#1179, voetbalkijken.js): de aanloop die de aftrap vervangt, zodat een kijker hoort dat dit een uitzending is en geen wedstrijd van hemzelf.
+export const KINDS_OMROEP = { uitzending: { prio: 3, kans: 0.9 } };
+
 export const COMMENTAAR_OMROEP = {
+  uitzending: {
+    h: ['Goedemiddag, u kijkt naar Terpzender Sport, en dit is de wedstrijd van het uur, voor iedereen tegelijk.', 'Welkom bij de uitzending van Terpzender Sport. Wie nu aanzet, ziet dezelfde wedstrijd als de rest van de provincie.', 'Terpzender Sport zendt uit: anderhalf uur voetbal, ingekort tot een kwartiertje met veel gras.', 'Daar zijn we, live vanaf de zijlijn. U hoeft niets te doen, alleen te kijken.', 'Dit is geen wedstrijd om aan mee te doen. Dit is er een om bij te zitten.'],
+    r: ['Kijken zonder te hoeven rennen. Dat is mijn favoriete manier van voetballen.', 'Wie nu afstemt, mist niets. Behalve de eerste minuut, en die was toch niks.', 'Ik heb koffie, een stoel en een uitzending. Het leven is goed.', 'Iedereen ziet hetzelfde. Dat betekent dat we ook allemaal dezelfde mening kunnen hebben, en toch ruziemaken.', 'Een uitzending zonder reclame. Dat zegt de omroep, ik heb niets gecontroleerd.'],
+  },
   start: {
     h: ['Hier is Terpzender Sport, live vanuit het groen, met mij Hilbrand en naast mij Roelie.', 'U kijkt naar Terpzender Sport: voetbal met de zon op de rug en de thermosfles binnen handbereik.', 'Terpzender Sport zendt uit, en deze keer zonder storing. Dat is een wedstrijd op zich.'],
     r: ['Terpzender Sport belooft altijd goed beeld. Dat hebben ze bij het dorpsteam ook beloofd, en toen ging het net.', 'Mijn microfoon werkt. Dat is meer dan ik van de keeper kan zeggen.', 'Ik heb koffie, een stoel en een mening. Kan niet misgaan.'],

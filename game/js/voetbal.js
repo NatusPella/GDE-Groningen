@@ -598,7 +598,7 @@ function updateGame(w, dt) {
 
 // --- de tv-laag: commentaar, regie, herhaling, namen, pijlen en overlay (alleen lokaal; Samen spelen stuurt hier niets voor over het net) -----------------------------------------------
 
-const comCtx = (g) => ({ carriere: g.cctx || null, fase: g.sim.fase, helft: g.sim.helft, klok: g.sim.klok, duurHelft: g.sim.duurHelft, score: g.sim.score.slice(), bezit: g.bezitPct, derby: g.derby, naamVan: (id) => (g.sim.spelers[id] ? g.sim.spelers[id].naam : '') });
+const comCtx = (g) => ({ carriere: g.cctx || null, fase: g.sim.fase, helft: g.sim.helft, klok: g.sim.klok, duurHelft: g.sim.duurHelft, score: g.sim.score.slice(), bezit: g.bezitPct, derby: g.derby, uitzending: !!g.kijk, naamVan: (id) => (g.sim.spelers[id] ? g.sim.spelers[id].naam : '') });
 
 function tvInit(w, g) {
   const sim = g.sim;

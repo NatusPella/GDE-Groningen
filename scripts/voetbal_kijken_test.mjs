@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tikWedstrijd } from '../game/js/voetbalmatch.js';
 import { KIJK_SLOT_S, KIJK_STAP, kijkBlok, kijkSeed, kijkTeams, makeKijkMatch, kijkDoel, kijkTotVolgende, tijdTekst, kijkTik, kijkAfgelopen, balkVan, makeBalken, balkVoeg, balkTik, balkHtml, kijkKop, kijkToetsActie, kijkPromptRegel, kijkOverzicht, KIJK_TOETS } from '../game/js/voetbalkijken.js';
+import * as D from '../game/js/voetbalcommentaardata.js';
 import * as F from '../game/js/footballkickoffflow.js';
 
 let n = 0;
@@ -130,6 +131,15 @@ t('kijkoverzicht: live of wachten, en de regel staat op de wedstrijdkaart', () =
   assert.ok(m.regels.some((r) => r.sleutel === 'uitzending' && /1:02/.test(r.waarde)));
   assert.ok(!F.kaartModel({ soort: 'vriendschappelijk' }, { ...ctx, uitzending: null }).regels.some((r) => r.sleutel === 'uitzending'));
   assert.match(fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8'), /uitzending: kijkOverzicht\(/);
+});
+
+t('eigen aanloop: de uitzending heeft een eigen soort en de aftrap kiest die alleen bij kijken', () => {
+  assert.ok(D.KINDS.uitzending && D.COMMENTAAR.uitzending.h.length >= D.MIN_PER_KIND && D.COMMENTAAR.uitzending.r.length >= D.MIN_PER_KIND);
+  const src = fs.readFileSync(new URL('../game/js/voetbalcommentaar.js', import.meta.url), 'utf8');
+  assert.match(src, /zeg\(ctx\.uitzending \? 'uitzending' : 'start'\)/);
+  assert.match(fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8'), /uitzending: !!g\.kijk/);
+  const jobs = JSON.parse(fs.readFileSync(new URL('./tts_jobs_golf10-voetbaltv.json', import.meta.url), 'utf8'));
+  assert.equal(jobs.length, D.COMMENTAAR.uitzending.h.length + D.COMMENTAAR.uitzending.r.length, 'elke vaste regel heeft een opdracht (geen opname)');
 });
 
 console.log(`voetbal_kijken_test: ${n} groepen, 0 fouten`);
