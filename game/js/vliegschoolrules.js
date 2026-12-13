@@ -618,7 +618,7 @@ export function richt(les, baan, st, c, env = {}) {
         const aimS = lang + voor * kijk;
         const rest = ds - 130 + Math.abs(dwars) * 0.5;
         let dz = (rest > 250 ? rest * 0.075 : Math.max(0, (rest - 30) * 0.06)) - c.agl;
-        let vaart = 33;
+        let vaart = 31; // was 33: sinds de ruil hoogte tegen snelheid (arcadeplane.js energy) geeft het zakken zelf vaart
         if (c.agl < 7) { dz = -8; vaart = 25; }
         // vlak voor de grond geen bochten meer: de vleugels recht langs de middellijn
         const recht = c.agl < 16 || c.onGround;

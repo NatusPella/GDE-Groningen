@@ -18,6 +18,10 @@ export function zomerWind(t = 0, windAngle = 0) {
   return { x: Math.cos(dir) * speed, y: Math.sin(dir) * speed, speed, dir };
 }
 
+// De windrichting van het weer (weather.js schrijft world.weather.windAngle; de windzak van skyprops3d.js leest dezelfde).
+// Tot golf 4 las de kist world.windAngle, dat niemand schrijft: de vliegwind woei altijd naar het oosten.
+export const windRichting = (w) => (w && w.weather && Number.isFinite(w.weather.windAngle) ? w.weather.windAngle : 0);
+
 // Kompaskoers in graden (0 = noord, 90 = oost) uit een wereldhoek (0 = oost, y groeit naar het zuiden).
 export function kompasGraden(heading) {
   const d = (heading * 180 / Math.PI + 90) % 360;

@@ -16,7 +16,7 @@ import { levelShadow } from './shadowlevel.js';
 import { attachPlane, flyPlaneVehicle, idlePlane, makeStrip, planeStatus } from './planecontrol.js';
 import { veldBaan } from './arcadeplane.js';
 import { DEALER, EELDE_STRIP } from './planeclear.js';
-import { instrumentData, maakPaneel, zomerWind, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
+import { instrumentData, maakPaneel, zomerWind, windRichting, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
 import { getDifficultyLevel } from './difficulty.js';
 import { hasAssist, landingGuide, cockpitData, makeTutorial, stepTutorial, TUTORIAL_SKIP, TUTORIAL_ID } from './planeassist.js';
 import { maakCockpit } from './planecockpit.js';
@@ -150,7 +150,7 @@ function opBaan(w, x, y) {
 // De wind van dit moment (zomerbries). In de lessen van de vliegschool staat hij zachter, zodat smalle openingen te halen blijven.
 export function windNu(w, v) {
   const k = v && v.schoolKist ? 0.4 : 1;
-  const wd = zomerWind(w.time || 0, w.windAngle || 0);
+  const wd = zomerWind(w.time || 0, windRichting(w));
   return { x: wd.x * k, y: wd.y * k, speed: wd.speed * k, dir: wd.dir };
 }
 

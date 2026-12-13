@@ -26,7 +26,21 @@ export const PLANE = {
   flapMax: 58,      // m/s: sneller dan dit klappen de kleppen vanzelf in
   gearDrag: 0.12,   // extra luchtweerstand met het landingsgestel uit, in de lucht
   landSpeed: 2.0,   // keer de overtreksnelheid: sneller aan de grond is een harde landing
+  energy: 0.5,      // deel van g langs de neus: klimmen kost vaart, duiken geeft vaart (golf 4 g4)
+  groundEffect: 5.3, // m: onder een halve spanwijdte draagt de grond mee
+  groundSink: 0.55, // deel van de zinkgang dat op de grond overblijft (loopt lineair op tot 1 op groundEffect)
 };
+
+const G = 9.81;
+// Hoogte tegen snelheid ruilen: de versnelling langs de neus in m/s2 (negatief bij klimmen). Alleen in de lucht.
+export const energyAccel = (pitch, k = PLANE.energy) => -G * k * Math.sin(pitch || 0);
+// Grondeffect: de factor op een dalende zinkgang op `agl` meter boven de grond (1 = geen effect).
+export function groundEffect(agl, spec = PLANE) {
+  const h = spec.groundEffect || 0;
+  if (!(h > 0) || !(agl < h)) return 1;
+  const lo = spec.groundSink ?? 1;
+  return lo + (1 - lo) * Math.max(0, agl) / h;
+}
 
 // De ontspannen vliegmodus (29-11, melding eigenaar: "het vliegtuig is te verwarrend, de besturing is moeilijk"): een hulp
 // bovenop hetzelfde model, alleen aan met inp.assist. Kleppen en gestel gaan vanzelf, het gas krijgt een ondergrens bij lage snelheid
@@ -54,6 +68,7 @@ export const ASSIST = {
   landSoftFactor: 1.15,
   bumpUp: 5,           // m/s omhoog na een stuiter
   bumpAgl: 6,          // m boven de grond na een stuiter
+  energy: 0,           // de ruil hoogte tegen snelheid hoort bij Pittig; hier houdt de hulp de snelheid zelf vast
 };
 
 export function makePlane(x, y, z, heading) {
@@ -92,7 +107,8 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
   // wind telt mee: op de grond ligt de vliegsnelheid hoger met tegenwind; in de lucht drijf je mee
   const head = tegenwind(inp.wind, p.heading);
   const dragK = 1 + spec.flapDrag * fl + (!p.onGround && p.gear ? spec.gearDrag : 0);
-  p.speed = clamp(p.speed + (thr * spec.accel - spec.drag * dragK * p.speed * p.speed - (p.onGround ? 2 + (inp.brake ? 10 : 0) : 0)) * dt, 0, spec.vmax);
+  const ruil = p.onGround ? 0 : energyAccel(p.pitch, as ? (as.energy ?? 0) : (spec.energy ?? 0));
+  p.speed = clamp(p.speed + (thr * spec.accel + ruil - spec.drag * dragK * p.speed * p.speed - (p.onGround ? 2 + (inp.brake ? 10 : 0) : 0)) * dt, 0, spec.vmax);
 
   if (p.onGround) {
     p.roll = 0;
@@ -147,7 +163,9 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
       + clamp(inp.yaw ?? 0, -1, 1) * (spec.rudderRate ?? 0.225) * dt;
     p.stalled = p.speed < stallV;
     const lift = p.stalled ? -9.8 * (1 - p.speed / stallV) * 1.4 : 0;
-    const target = Math.sin(p.pitch) * p.speed * 0.6 + lift - (p.stalled ? 2.5 : 0);
+    let target = Math.sin(p.pitch) * p.speed * 0.6 + lift - (p.stalled ? 2.5 : 0);
+    // grondeffect: vlak boven de grond draagt het luchtkussen onder de vleugel mee (niet in een overtrek)
+    if (target < 0 && !p.stalled) target *= groundEffect(p.z - groundAt(p.x, p.y), spec);
     p.vz += (target - p.vz) * Math.min(1, 1.6 * dt);
     if (p.stalled) p.pitch = Math.min(p.pitch, -0.15);
     p.z += p.vz * dt;
