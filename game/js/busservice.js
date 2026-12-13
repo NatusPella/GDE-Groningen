@@ -49,34 +49,6 @@ export function holdSeconds(row, now) {
   return Math.max(0, row.depart - now);
 }
 
-// #1631 (G12): de drukte hangt van het uur af. Spits op werkdagen (7 tot 9 en 16 tot 18 uur), rustig in de nacht en 's avonds laat, en in het
-// weekend zonder spits maar met een middagpiek. Factor voor stopExchange (demand); 1 is de oude vaste drukte. uur 0..24, weekend: boolean.
-export function drukteVoorUur(uur, weekend = false) {
-  const h = Number.isFinite(uur) ? ((uur % 24) + 24) % 24 : 12;
-  const rond = (x) => Math.round(x * 100) / 100;
-  if (h < 5 || h >= 23) return 0.25;
-  if (weekend) return rond(h < 9 ? 0.45 : h < 20 ? (h >= 12 && h < 17 ? 1.2 : 0.95) : 0.7);
-  if ((h >= 7 && h < 9) || (h >= 16 && h < 18)) return 1.6;
-  if (h < 7) return 0.5;
-  if (h < 16) return 0.9;
-  return h < 20 ? 0.9 : 0.55;
-}
-
-// #1631 (G2): het oordeel over één halte, uit wat de chauffeur deed: op tijd, voor de deur, lage instap, zachte rit. Geeft { punten 0..100, tekst }.
-export function halteOordeel({ state = 'op tijd', voordeur = false, kneel = false, hardeRem = 0 } = {}) {
-  let punten = state === 'op tijd' ? 70 : state === 'vroeg' ? 35 : 45;
-  if (voordeur) punten += 15;
-  if (kneel) punten += 5;
-  punten -= Math.min(30, hardeRem * 15);
-  punten = Math.max(0, Math.min(100, punten));
-  const delen = [state === 'op tijd' ? 'op tijd' : state === 'vroeg' ? 'te vroeg' : 'te laat'];
-  if (voordeur) delen.push('voor de deur');
-  if (kneel) delen.push('lage instap');
-  if (hardeRem > 0) delen.push(hardeRem > 1 ? 'hobbelige rit' : 'een harde rem');
-  const woord = punten >= 90 ? 'Netjes' : punten >= 65 ? 'Goed' : punten >= 40 ? 'Kan beter' : 'Rommelig';
-  return { punten, tekst: `${woord}: ${delen.join(', ')}.` };
-}
-
 // Passagiers per halte. rng() in [0,1). Op de eerste halte stapt niemand uit,
 // op de laatste stapt iedereen uit.
 export function stopExchange(rng, { index, count, onBoard, capacity = CAPACITY, demand = 1 }) {
