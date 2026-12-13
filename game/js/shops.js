@@ -1,4 +1,5 @@
 import { WOONWARENHUIS, isWoonwarenhuis } from './woonwarenhuis.js';
+import { afleverPrijs } from './afleverprijs.js'; // golf4-g1 (B11)
 import { gridItems } from './spatialgrid.js';
 import { meldEersteKeer, eersteKeerVoorWinkel, apparaatOpslag } from './eerstekeer.js';
 import { phosphorInBox, PH_SHOP } from './mapglyphs.js';
@@ -1772,7 +1773,7 @@ export function vehicleSections(world, type, shop) {
         const boat = o.spec.kind === 'boat', heli = o.spec.kind === 'heli' && !!shop.pad;
         const spot = heli ? shop.pad : boat && shop.water ? shop.water : shop;
         const here = o.v && world.vehicles.includes(o.v) && dist(o.v.x, o.v.y, spot.x, spot.y) < 40;
-        const fee = o.lost ? replacementFee(o) : REDELIVERY_FEE;
+        const fee = o.lost ? replacementFee(o) : afleverPrijs(o.v && world.vehicles.includes(o.v) ? dist(o.v.x, o.v.y, spot.x, spot.y) : 0); // golf4-g1 (B11): de prijs volgt de afstand
         return {
           id: 'mine-' + i, label: o.spec.label, desc: here ? 'Staat al voor de deur' : o.lost ? 'Afgeschreven: eigen risico, dan staat er een nieuwe voor de deur' : boat ? 'Laat hem naar deze steiger varen' : heli ? 'Laat hem hier op het platform zetten' : 'Laat hem hier voor de deur zetten',
           price: fee, tag: o.lost ? 'Afgeschreven' : 'Van jou', swatch: [o.color],
