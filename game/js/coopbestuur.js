@@ -248,6 +248,7 @@ function zetStil(v) { if (!v) return; v.speed = 0; v.driftX = 0; v.driftY = 0; v
 
 export function bestuurUitstappen(world, slot) {
   const r = rijders(world)[slot], l = lichaamVan(world, slot); if (!r) return false;
+  if (world.coopDienstE && world.coopDienstE(slot)) return true; // E in een toestel of boot bij de startplek van een dienst start hem (activities.js, #1568), net als bij de speler zelf
   if (!kanUitstappen(r.v)) { stoot(world, slot, BESTUUR_TEKST.uit); return false; }
   (world.instapGasten || (world.instapGasten = [])).push({ v: r.v, uit: true, t0: world.time || 0 });
   if (haken.exit) haken.exit(r.proxy, world.map, world);
