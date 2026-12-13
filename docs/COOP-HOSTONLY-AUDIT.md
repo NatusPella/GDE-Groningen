@@ -12,13 +12,18 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 
 | Bevinding | Wat alleen de host kan | Issue |
 |---|---|---|
-| Kopen en verkopen van voertuigen, wapens, tuning en lak | `shops.js` (693, 718, 731, 760, 863), `garages.js` 338, `ownedvehicles.js` 528; regel `voertuig-kopen`. Opgelost 13-12: voertuigen, boten, heli's en wapens kopen en verkopen voor een gast (eigen garage, kopie bij de host, test `scripts/coop/gastbezit_test.mjs`); tuning, lak en huren in een werkplaats staan nog open | #1560 |
-| Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401). Deels opgelost 13-12: de deur (kopen, kleren, slapen en onderduiken via de stemming) werkt voor een gast; de kamer, de garage en bezoek bij een medespeler staan nog open | #1561 |
-| Gesprekken | praten met voorbijgangers en personages (regel `gesprekken`; opgelost 13-12: er bestaat geen gesprek dat alleen de host kan voeren, het register zei het verkeerd, nu ja) | #1562 |
-| Reizen en toestellen | de E bij een halte (`fasttravel.js`; deels opgelost 13-12: bushalte en taxistandplaats werken voor een gast, de kaartautomaat van de trein nog niet), kaartteleport (`mapview.js`, een cheat), vluchtdienst, vaardienst, vliegschool, hogelandrit (eigen toestel voor een gast: nog open) | #1563 |
+| Kopen en verkopen van voertuigen, wapens, tuning en lak | `shops.js` (693, 718, 731, 760, 863), `garages.js` 338, `ownedvehicles.js` 528; regel `voertuig-kopen` = nee | #1560 |
+| Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401) | #1561 |
+| Gesprekken | praten met voorbijgangers en personages (regel `gesprekken` = nee) | #1562 |
+| Reizen en toestellen | de E bij een halte (`fasttravel.js`), kaartteleport (`mapview.js`), vluchtdienst, vaardienst, vliegschool, hogelandrit | #1563 |
 | Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen (host-only); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
+| Kermis, drift, waterski, hogelandrit | botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende (onderdeel van #1564, #1559) | #1581 |
+| Racers (De Fjord) | een eigen voertuig per speler | #1582 |
+| Fierljeppen en koe-uitdaging | postgame.js draait alleen in de lus van wie het spel opende | #1583 |
+| Skûtsje-duel | een eigen boot per speler | #1585 |
+| Heli-uitdaging en vliegschool | een eigen toestel en eigen uitdagingsstaat per speler | #1586 |
 | Missiestappen en voertuigrollen | trein en boot (nee), blast en stunt (deels), politieauto, trein, ballonbrander, bus- en lijndienst, een opdracht via de telefoon, filmpje overslaan | #1565 |
-| Interface voor laden, overdragen en bewaren | een laad-stemming starten (opgelost 13-12: een gast stelt het ook voor, knop "Stel voor aan iedereen"), overdragen (een gast vraagt de host via de spelerslijst, `vraagOverdracht`; de host beslist), bewaren als gast blijft zijn eigen verdiensten (docs/COOP-OPSLAAN.md, bewust) | #1566 |
+| Interface voor laden, overdragen en bewaren | een laad-stemming starten (`pausemenu.js`, `saveslotsui.js`: alleen host), overdragen aanbieden (`coophostwisselnet.js`: "Alleen wie het spel opende kan het overdragen") | #1566 |
 
 Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verloren (de nieuwe host gaf een andere figuur, een speler die zichzelf was kreeg een verhaalfiguur); nu houdt iedereen zijn figuur (`coopnet.js huidigeFiguur`, test `scripts/coop/figuur_net_test.mjs`, #1502). Dat is geen host-only-pad maar een gelijkwaardigheidsfout bij de wissel.
 
@@ -38,7 +43,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | activiteit | evenementen | deels (host-only) |
 | activiteit | geheimen | deels (host-only) |
 | activiteit | hogelandrit | nee |
-| activiteit | kermis | nee |
 | activiteit | safehuis | deels (lokaal) |
 | activiteit | snackketen | deels (host-only) |
 | activiteit | thuis | deels (lokaal) |
@@ -49,13 +53,10 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | activiteit | wandeling | deels (host-only) |
 | activiteit | waterski | nee |
 | minigame | duif | deels |
-| minigame | heli | nee |
-| minigame | kermis | nee |
 | minigame | pg_fierljep | nee |
 | minigame | pg_foodtruck | deels |
 | minigame | pg_koe | nee |
 | minigame | pg_skutsje | nee |
-| minigame | racers | nee |
 | missie | boat | nee |
 | missie | stunt | deels |
 | regel | bijbanen | deels |
@@ -70,6 +71,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 104 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (151 rolcontroles, 34 zinnen, 48 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 105 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (157 rolcontroles, 34 zinnen, 48 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->

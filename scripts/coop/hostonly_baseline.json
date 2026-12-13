@@ -4,7 +4,6 @@
   "activiteit/evenementen": "deels (host-only)",
   "activiteit/geheimen": "deels (host-only)",
   "activiteit/hogelandrit": "nee",
-  "activiteit/kermis": "nee",
   "activiteit/safehuis": "deels (lokaal)",
   "activiteit/snackketen": "deels (host-only)",
   "activiteit/thuis": "deels (lokaal)",
@@ -15,13 +14,10 @@
   "activiteit/wandeling": "deels (host-only)",
   "activiteit/waterski": "nee",
   "minigame/duif": "deels",
-  "minigame/heli": "nee",
-  "minigame/kermis": "nee",
   "minigame/pg_fierljep": "nee",
   "minigame/pg_foodtruck": "deels",
   "minigame/pg_koe": "nee",
   "minigame/pg_skutsje": "nee",
-  "minigame/racers": "nee",
   "missie/boat": "nee",
   "missie/stunt": "deels",
   "regel/bijbanen": "deels",
@@ -148,7 +144,7 @@
    "host": 0
   },
   "coopclient.js": {
-   "rol": 1,
+   "rol": 6,
    "zin": 0,
    "host": 0
   },
@@ -278,6 +274,11 @@
    "host": 0
   },
   "kartbaan.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "kermis.js": {
    "rol": 1,
    "zin": 0,
    "host": 0

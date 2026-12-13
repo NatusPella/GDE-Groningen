@@ -25,8 +25,8 @@ import { storyLines } from './storytext.js';
 import { getSettings } from './settings.js';
 import { keyWord, keyName, physicalKey } from './controls.js';
 import { gateWhy } from './playergate.js';
-import { waarschuwVoorStart } from './coopstatus.js';
 import { devWarn } from './devwarn.js';
+import { heliRingInteract, heliRingTik, zetHeliRingSolo } from './heliringwedstrijd.js';
 const downKey = () => keyWord(getSettings().keyBinds, 'control');
 // De hulp onder de heli-HUD met glyphs (#151, ui-taal.md:77: nooit een toets als tekst). Een
 // keycap met data-gk laat glyphs.js de knop van de controller zien zodra die in de hand ligt;
@@ -1136,7 +1136,7 @@ export function tryHeliSpotInteract(w) {
   input.consume('f');
   const why = blockReason(w);
   if (why) { w.addMessage(why, 2.5); return true; }
-  waarschuwVoorStart(w, 'minigame', 'heli'); // samen spelen: een melding als dit nog niet samen werkt; de start gaat door
+  if (heliRingInteract(w)) return true; // samen spelen (#1586): met gasten "Meedoen?", de heli-ringtocht tegen elkaar
   startHeliRun({ variant: 'ballonjacht' });
   return true;
 }
@@ -1150,6 +1150,7 @@ function animatePilot(dt) {
 
 export function updateHeliSpot(dt) {
   if (!world) return;
+  heliRingTik(world, dt);
   if (spot) spot.marker.visible = !world.heliRun;
   animatePilot(dt);
 }
@@ -1157,6 +1158,7 @@ export function updateHeliSpot(dt) {
 export function initHeliRun(w) {
   world = w;
   scene = getScene();
+  zetHeliRingSolo((ww) => startHeliRun({ variant: 'ballonjacht' }) || (ww.addMessage('Niet nu: de Ballonjacht kan hier niet starten', 3), false));
   initHudDom();
   spot = placeSpot(w.map);
   // T (phone) stays shut while flying
