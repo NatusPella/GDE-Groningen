@@ -30,9 +30,24 @@ let board = null;
 registerMusicProbe('trein', (w) => !!svc && !svc.finished && !!w.trainDriving); // eigen muziek tijdens de dienst (scenariomusic.js)
 let hud = null;
 
+// Dienststaat per rijder (#1584): elke speler die een trein bestuurt heeft zijn eigen dienst, bord en cabine-HUD. De host
+// (plek 0) gebruikt de variabelen hierboven; treinrijders.js wisselt ze voor een gast in en weer uit rond zijn stap.
+export const neemDienstStaat = () => ({ svc, board, hud });
+export function zetDienstStaat(st) { svc = st ? st.svc || null : null; board = st ? st.board || null : null; hud = st ? st.hud || null : null; }
+// Een gast heeft op het scherm van de host geen bord en geen cabine-HUD: zijn meldingen gaan naar hem (gastWereld).
+// Wel een afbeelding van wat het HUD zou tonen, op de schaduwwereld van de gast: treinrijders.js stuurt die naar zijn eigen scherm.
+const maakGastHud = (world) => ({
+  show() {}, hide() { world.treinHudView = null; world.treinHudUitslag = null; },
+  set(v) { world.treinHudView = v; world.treinHudUitslag = null; }, intro() {},
+  result(r, pay, abandoned) { world.treinHudUitslag = { r, pay, abandoned: !!abandoned }; },
+});
+const STIL = { show() {}, hide() {}, set() {}, intro() {}, result() {} };
+const isGastRijder = (world) => !!(world && world.gastWereld && world.sideJobOwner > 0);
+
 const HELP_METER = 'Balk: remweg tegenover de afstand tot de halte (rood: nu remmen)';
-const HELP_CAB = `${key('W')}${key('S')} hendel &middot; ${key('K')} waak &middot; ${key('O')} deuren &middot; ${key('G')} dienst &middot; ${key('BACKSPACE')} stoppen`; // #625: de kern; de rest staat in Besturing > Hulp
+export const HELP_CAB = `${key('W')}${key('S')} hendel &middot; ${key('K')} waak &middot; ${key('O')} deuren &middot; ${key('G')} dienst &middot; ${key('BACKSPACE')} stoppen`; // #625: de kern; de rest staat in Besturing > Hulp
 // #625: de intro blijft binnen het HUD-kaartbudget; de volledige bediening staat in HELP_CAB en Besturing > Hulp.
+export const HULP_UITSLAG = `${key('G')} nieuwe dienst &middot; ${key('Backspace')} sluiten`; // de regel onder de uitslag, ook voor het scherm van een gast
 const INTRO = `<b>TREIN BESTUREN</b>${key('W')} tractie, ${key('S')} rem, ${key('Spatie')} noodrem. ${key('K')} waakzaamheid, ${key('O')} deuren, ${key('G')} dienst.`;
 
 // The service as the map layer reads it (missionmaplive.js, #180): the halten
@@ -158,6 +173,15 @@ function deuren(world, t) {
 // passagiers) krijgt het volle bedrag en de XP in zijn eigen geld en loopbaan. Eén coopDeel per dienst, met de slots uit
 // treincoop.splitReward zonder de gastheer; wie niet in de crew zit krijgt niets. Geeft het bedrag van de gastheer.
 export function dienstBeloning(world, pay, xp = 0) {
+  if (isGastRijder(world)) { // #1584: de gast die zelf rijdt krijgt het volle bedrag en de XP in zijn eigen spel; de host niets
+    const slot = world.sideJobOwner | 0;
+    const crew = world.trainDriving && world.trainDriving.crew;
+    const slots = [...new Set([slot, ...(crew ? Object.keys(splitReward(crew, pay)).map(Number).filter((q) => q > 0) : [])])]; // de gast en zijn meerijders
+    const bonus = metGroepsbonus(pay, slots.length);
+    if (!(bonus > 0) || !world.coopDeel) return 0;
+    world.coopDeel(bonus, { ...loopbaanDeel('trein', bonus, xp), slots });
+    return bonus;
+  }
   const crew = world && world.trainDriving && world.trainDriving.crew;
   const slots = crew ? Object.keys(splitReward(crew, pay)).map(Number).filter((s) => s !== 0) : [];
   const aantal = 1 + slots.length; // de machinist + de crew (#492)
@@ -182,8 +206,8 @@ export function updateMachinist(dt, world, t, cab) {
       break;
     }
   }
-  if (!board) board = createBoard('machinist');
-  if (!hud) hud = createCabHud();
+  if (!board) board = isGastRijder(world) ? STIL : createBoard('machinist');
+  if (!hud) hud = isGastRijder(world) ? maakGastHud(world) : createCabHud();
   const vmaxV = t.cfg.vmax * LINE_SPEED_K;
   if (input.wasPressed('g')) {
     input.consume('g');
@@ -238,7 +262,7 @@ export function updateMachinist(dt, world, t, cab) {
       // #670: de uitslag van de dienst in één medaille (op tijd, veilig, alle halten), naast de bestaande beloning.
       const dm = dienstMedaille({ gemiddelde: r.score, halten: r.stops, opTijd: r.punct, veilig: r.veilig, fouten: r.faults }, svc.mode);
       r.dienstMedaille = dm.naam;
-      const pr = dienstPrestatie(dm, svc.abandoned); if (pr) unlockAchievement(world, pr);   // van de machinist, in zijn eigen spel; de crew niet
+      const pr = dienstPrestatie(dm, svc.abandoned); if (pr && !isGastRijder(world)) unlockAchievement(world, pr);   // van de machinist, in zijn eigen spel; de crew niet
       const betaald = dienstBeloning(world, pay, pay > 0 ? Math.round(r.made * 4 + r.medal * 8) : 0); // samen spelen (#365), loopbaan (#381), elk crewlid (#492)
       t.service = false; if (t.crew) t.crew.service = false; // de dienst is klaar: een gast mag weer instappen (#492); ook de crew, anders weigert board() hem voor altijd
       svc.pay = betaald;

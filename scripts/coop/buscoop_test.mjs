@@ -255,4 +255,14 @@ function wereld() {
   const lijn = (await import('node:fs')).readFileSync(new URL('../../game/js/sidejob_lijn.js', import.meta.url), 'utf8');
   assert.match(lijn, /e\.type === 'early'\) \{[^}]*busCoopTeVroeg\(c\.world, v\)/, 'de lijndienst meldt het bij een te vroeg vertrek');
 }
+// een gast startte de dienst (besluit eigenaar 13-12, geen hostrecht): hij is de chauffeur en doet mee, ook voor hij is ingestapt; de host rijdt alleen als reiziger mee als hij J zei
+{
+  const w = { player: { inVehicle: null }, vehicles: [], companion: null, coopFigures: {}, money: 0, msgs: [], gmsgs: [], deelden: [], addMessage(t) { this.msgs.push(t); }, coopMeld(s, t) { this.gmsgs.push([s, t]); }, coopDeel() { return 1; } };
+  const b = { isBus: true, speed: 0, model: { name: 'bus', len: 11.2, wid: 2.55 }, busBediend: makeBediening() };
+  const bc = C.busCoopStart(w, b, 2, 2);
+  assert.strictEqual(bc.chauffeur, 2, 'de gast die de dienst startte is de chauffeur');
+  assert.ok(bc.deelnemers.includes(2) && !bc.deelnemers.includes(0), 'hij doet mee en de host zit niet in zijn dienst');
+  assert.strictEqual(bc.eigenaar, 2);
+  assert.ok(C.busCoopActie && true);
+}
 console.log('buscoop_test ok');

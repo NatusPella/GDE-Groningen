@@ -91,7 +91,6 @@ function tik(dt, world) {
 }
 
 function rankBijSpeler(world) {
-  if (world.coopRole === 'client' && world.coopInVoertuig) return null; // #1563: een gast staat ook bij een standplaats
   const p = hoofdspeler(world);
   if (p.inVehicle || world.pigeonMode || world.trainDriving || p.swimming || p.water) return null;
   let best = null, bd = RANK_PROMPT_R;
@@ -129,20 +128,6 @@ function interact(world) {
   const b = gateCheck(world, 'ov');
   if (!b.ok) { world.addMessage(b.reden, 2.8); return; }
   openShopMenu(world, menuVoor(world, r));
-}
-
-// #1563: een gast drukt E bij een standplaats en kiest zelf een bestemming (eigen scherm, eigen geld).
-export function gastRankE(world) {
-  const input = world.input;
-  if (!input || isShopOpen() || isCinematicActive() || world.coopRole !== 'client') return false;
-  if (!(input.wasPressed('e') || input.wasPressed('f'))) return false;
-  const r = rankBijSpeler(world);
-  if (!r) return false;
-  input.consume('e'); input.consume('f');
-  const b = gateCheck(world, 'ov');
-  if (!b.ok) { world.addMessage(b.reden, 2.8); return true; }
-  openShopMenu(world, menuVoor(world, r));
-  return true;
 }
 
 export const taxiRankKind = { id: 'taxistandplaatsen', slot: 'act', tickPhase: 'world', interact, tick: tik };

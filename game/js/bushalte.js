@@ -23,6 +23,7 @@ import { zetHalteBron } from './boarding.js';
 import { haltePlek, rijbaanSpeling } from './haltepos.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { isInWater } from './util.js';
+import { bijbaanGastStartHalte } from './coopbijbaan.js';
 import { fastTravelSection } from './fasttravellive.js'; // G49: meerijden naar een bestemming vanaf de halte
 
 const POOL = 48;            // palen tegelijk in beeld
@@ -157,7 +158,6 @@ export function haltesVoorKaart(p) {
 
 // De halte waar de speler te voet bij staat, of null.
 function halteBijSpeler(world) {
-  if (world.coopRole === 'client' && world.coopInVoertuig) return null; // #1563: een gast staat ook bij een halte (meerijden voor zichzelf); in een voertuig van de host niet
   const p = hoofdspeler(world);
   if (p.inVehicle || world.pigeonMode || world.trainDriving || p.swimming || p.water) return null;
   const lines = getBusLines();
@@ -173,7 +173,7 @@ export function bushaltePrompt(world) {
   const pr = haltePrompt(h, bezig.ok ? null : bezig.reden);
   if (pr) {
     const pl = plaats(h); pr.x = pl.x; pr.y = pl.y;
-    if (bezig.ok) pr.sub = world.coopRole === 'client' ? 'Meerijden naar een bestemming' : 'Meerijden naar een bestemming, of zelf een busdienst rijden';
+    if (bezig.ok) pr.sub = 'Meerijden naar een bestemming, of zelf een busdienst rijden';
   }
   return pr;
 }
@@ -192,11 +192,16 @@ function menuVoor(world, h) {
       return [reis, {
         title: 'Een busdienst rijden',
         note: 'Een bus staat bij de halte klaar. Je rijdt de lijn halte na halte: halteren, de deuren met {O}, op de tijd wachten, niet te vroeg weg. Betaald per rit.',
-        items: (world.coopRole === 'client' ? [] : opties).map((o) => ({ // een gast rijdt geen dienst: de bus is van wie het spel opende
+        items: opties.map((o) => ({
           id: 'bus-' + o.key, label: o.tekst,
           desc: `Eerst ${o.volgende} · nog ${o.haltes} halte${o.haltes === 1 ? '' : 's'} tot de eindhalte`,
           cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: [KLEUR], disabled: rijden || undefined,
-          buy() { closeShopMenu(); startBusDienstBijHalte(world, o); return 'De bus staat klaar'; },
+          buy() {
+            closeShopMenu();
+            // een gast vraagt de host de dienst voor hem te starten (coopbijbaan.js); de bus staat dan bij hem klaar en hij rijdt zelf
+            if (world.coopRole === 'client') return bijbaanGastStartHalte(world, o) || 'Dat lukt nu niet';
+            startBusDienstBijHalte(world, o); return 'De bus staat klaar';
+          },
         })),
       }].filter((s) => s.items.length);
     },
@@ -231,20 +236,6 @@ function interact(world) {
     }
   }
   openShopMenu(world, menuVoor(world, h));
-}
-
-// #1563: een gast drukt E bij een halte en kiest zelf een bestemming (de rit loopt op zijn eigen scherm, zoals Reis erheen op de kaart).
-export function gastHalteE(world) {
-  const input = world.input;
-  if (!input || isShopOpen() || isCinematicActive() || world.coopRole !== 'client') return false;
-  if (!(input.wasPressed('e') || input.wasPressed('f'))) return false;
-  const h = halteBijSpeler(world);
-  if (!h || !halteOpties(h).length) return false;
-  input.consume('e'); input.consume('f');
-  const b = gateCheck(world, 'ov');
-  if (!b.ok) { world.addMessage(b.reden, 2.8); return true; }
-  openShopMenu(world, menuVoor(world, h));
-  return true;
 }
 
 export const busHalteKind = { id: 'bushaltes', slot: 'act', tickPhase: 'world', interact, tick: tik };

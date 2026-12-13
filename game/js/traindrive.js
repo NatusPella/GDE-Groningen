@@ -38,6 +38,9 @@ let insideCam = false; // C: de ogen van de machinist in de cabine in plaats van
 
 // Alleen lezen, voor de spelbot en de tests: de hendel en de waakzaamheid van dit moment.
 export const getCab = () => cab;
+// Cabinestaat per rijder (#1584): de host gebruikt de variabelen hierboven, treinrijders.js wisselt ze voor een gast in en uit.
+export const neemCabStaat = () => ({ cab, insideCam, hornAt });
+export function zetCabStaat(st) { cab = st && st.cab ? st.cab : newCab(); insideCam = !!(st && st.insideCam); hornAt = st && Number.isFinite(st.hornAt) ? st.hornAt : -Infinity; }
 
 function hook(world) {
   if (hookedWorld === world) return;
@@ -119,6 +122,18 @@ export function tryTrainInteract(world) {
   if (!input || isShopOpen() || isCinematicActive()) return false;
   if (!(input.wasPressed('e') || input.wasPressed('f'))) return false;
   hook(world);
+  if (world.trainDriving) return rijderGebruik(world);
+  const b = boardable(world);
+  if (!b) return false;
+  input.consume('e');
+  input.consume('f');
+  board(world, b);
+  return true;
+}
+
+// E van wie een trein bestuurt: uitstappen (bij een deur, bij stilstand). Ook voor een gast die zelf rijdt (treinrijders.js).
+export function rijderGebruik(world) {
+  const input = world.input;
   if (world.trainDriving) {
     input.consume('e');
     input.consume('f');
@@ -134,12 +149,7 @@ export function tryTrainInteract(world) {
     else world.addMessage('Eerst stoppen voordat je uitstapt', 2);
     return true;
   }
-  const b = boardable(world);
-  if (!b) return false;
-  input.consume('e');
-  input.consume('f');
-  board(world, b);
-  return true;
+  return false;
 }
 
 // Ook voor een dienst vanaf het station (treindienststart.js): de trein staat dan 'parked' klaar, dus geen kaping.

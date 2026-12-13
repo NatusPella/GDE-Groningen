@@ -73,8 +73,8 @@ export const BIJBAAN_REGELS = {
   // betaaltZelf: de baan geeft bij complete() zelf mee wie loon krijgt (coopSlots: wie echt aan boord zat); het rondeloon gaat één keer
   // via de regel en niet nog eens via coopDeel (geen dubbel loon).
   // G17 (#1460): lijn 3 heeft nu ook een taak voor de gast: bij een halte helpt hij de reizigers instappen (sidejob_bus.js helperActie).
-  bus: { rol: 'hulpje', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Bij een halte help je met {E} de reizigers instappen: de bus is sneller weg en er komt een fooi bij. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: true, gastStart: false, betaaltZelf: true },
-  lijn: { rol: 'hulpje', hulp: 'Stap in de streekbus voordat hij vertrekt: jij doet de deuren met {O} en de kaartjes met {E}. Per halte en per rit krijg je het volle loon.', positie: false, actie: false, gastStart: false, betaaltZelf: true },
+  bus: { rol: 'hulpje', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Bij een halte help je met {E} de reizigers instappen: de bus is sneller weg en er komt een fooi bij. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: true, betaaltZelf: true },
+  lijn: { rol: 'hulpje', hulp: 'Stap in de streekbus voordat hij vertrekt: jij doet de deuren met {O} en de kaartjes met {E}. Per halte en per rit krijg je het volle loon.', positie: false, actie: false, betaaltZelf: true },
   boerderij: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Op de akker stel je met {E} de machine bij (een ruimere rij), bij het laden laad je met {E} mee. Je krijgt loonwerk per klus.', positie: false, actie: true, gastStart: false },
   suikerbieten: { rol: 'bijrijder', hulp: 'Rijd mee in de bietentruck. Bij de hoop laad je met {E} mee: de kar is twee keer zo snel vol en er gaat een zeil over de bieten.', positie: false, actie: true },
   museumbus: { rol: 'rondleider', hulp: 'Rijd mee in de museumbus. Bij een stop vertel je met {E} over de bus: de foto is sneller klaar en de conservator geeft een fooi.', positie: false, actie: true },
@@ -283,10 +283,18 @@ export function leesBijbaan(b) {
   }
   return null;
 }
+// De halte-optie van een gast die een busdienst vanaf een halte vraagt: alleen de sleutels (lijn-id, richting, nummer); de host zoekt zelf de
+// echte optie bij de plek van die gast (sidejobs.js startOpVerzoek), een verzonnen lijn doet niets.
+export function leesHalte(h) {
+  if (!h || typeof h !== 'object' || typeof h.lijn !== 'string') return null;
+  const dir = h.dir === -1 ? -1 : 1;
+  return { lijn: tekst(h.lijn, 80), dir, index: Number.isInteger(h.index) ? h.index : -1 };
+}
+
 // Wat de host van een gast leest. owner: de baan waar het antwoord, de hulpactie of de stop bij hoort (#492).
 export function leesGast(b) {
   if (!b || b.k !== 'bijbaangast' || !['ja', 'nee', 'start', 'actie', 'stop'].includes(b.a)) return null;
-  if (b.a === 'start') return typeof b.id === 'string' && gastMagStarten(b.id) ? { a: 'start', id: b.id } : null;
+  if (b.a === 'start') return typeof b.id === 'string' && gastMagStarten(b.id) ? { a: 'start', id: b.id, halte: leesHalte(b.halte) } : null;
   return { a: b.a, owner: eigenaar(b) };
 }
 
@@ -528,7 +536,7 @@ export function bijbaanHandleGast(world, body, van) {
     if (!acties || !acties.startVoor) return false;
     if (bezetInBaan(n, van)) { meldGast(world, van, BIJBAAN_TEKST.bezig); return false; }
     const W = n.wed; if (W && (W.r || W.sc || W.lv || W.u)) { meldGast(world, van, BIJBAAN_TEKST.wedstrijd); return false; } // een wedstrijd loopt (of wordt gevraagd)
-    const r = acties.startVoor(b.id, van);
+    const r = acties.startVoor(b.id, van, b.halte || null);
     if (!r || !r.ok) { meldGast(world, van, (r && r.reden) || BIJBAAN_TEKST.nietGedeeld); return false; }
     return true;
   }
@@ -613,6 +621,18 @@ export function bijbaanGastStuur(world, a) {
   if (a === 'ja' || a === 'nee') G.uitn = null;
   return n.session.sendEvent({ k: 'bijbaangast', a, owner });
 }
+// Een gast kiest bij een halte een busdienst (bushalte.js): hetzelfde startverzoek als bij het bord, met de lijn en de richting. De host zoekt de optie
+// zelf bij de plek van de gast. Geeft een tekst voor het menu (of false als er geen sessie is).
+export function bijbaanGastStartHalte(world, optie) {
+  const n = world.coopNet;
+  if (!n || n.role !== 'client' || !n.session || !optie || !optie.line) return false;
+  if (!gastMagStarten('lijn')) return false;
+  const G = gastStaat(world);
+  if (G && G.deelt) { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.bezig, 3); return false; }
+  n.session.sendEvent({ k: 'bijbaangast', a: 'start', id: 'lijn', halte: { lijn: String(optie.line.id), dir: optie.dir, index: optie.index } });
+  return BIJBAAN_TEKST.gevraagd('de busdienst');
+}
+
 // De gast stopt zijn eigen dienst (pausemenu → Stoppen, #492). Alleen zijn eigen baan: die van de host of van een
 // andere gast laat hij met rust. De host voert de stop uit en stuurt het einde terug.
 export function bijbaanGastStop(world) {

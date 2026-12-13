@@ -20,10 +20,10 @@ ok(/al/.test(lijnHulpWaarom({ naast: 2, halte: true, gedaan: true, wachtend: 2 }
 ok(/niemand/.test(lijnHulpWaarom({ naast: 2, halte: true, wachtend: 0 })), 'niemand wacht: niet');
 ok(hulpTip('instap', 1) > 0 && hulpTip('instap', HULP_MAX + 2) === hulpTip('instap', HULP_MAX), 'een fooi per hulp, hooguit HULP_MAX keer');
 
-// de regel in het register: een actie-rol vanuit de bus, alleen wie het spel opende start, de baan betaalt zelf wie aan boord zat
+// de regel in het register: een actie-rol vanuit de bus, elke speler start (besluit 13-12), de baan betaalt zelf wie aan boord zat
 const r = BIJBAAN_REGELS.bus;
 ok(r.rol === 'hulpje' && r.actie === true && r.positie === false, 'lijn 3: hulpje met een E-actie vanuit de bus');
-ok(r.gastStart === false && r.betaaltZelf === true && !gastMagStarten('bus'), 'alleen wie het spel opende start lijn 3');
+ok(r.gastStart !== false && r.betaaltZelf === true && gastMagStarten('bus'), 'elke speler start lijn 3 (geen hostrecht)');
 ok(/\{E\}/.test(r.hulp) && /instappen/.test(r.hulp), 'de uitleg noemt E en het instappen');
 ok(samenStatus('bijbaan', 'bus') === WERKT && /\{E\}/.test(toelichtingVan('bijbaan', 'bus')), 'register: werkt, met de taak in de toelichting');
 

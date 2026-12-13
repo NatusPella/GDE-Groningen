@@ -658,6 +658,13 @@ function spoor(station, leg) {
   return `spoor ${n + 1}${n % 2 ? 'b' : ''}`;
 }
 
+// Het station bij dit punt met zijn diensten (de kaartautomaat, USE_RADIUS), voor de host die de dienstaanvraag van een gast
+// controleert (treinrijders.js): de gast stond zelf bij de automaat, de host rekent dat na met het lichaam van de gast.
+export function stationOptiesBij(x, y) {
+  let best = null, bd = USE_RADIUS + 1.2; // iets ruimer dan E: de figuur van de gast loopt een beeld achter
+  for (const s of stations) { const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
+  return best ? { station: best, opties: stationOpties(best) } : null;
+}
 // De treindienst vanaf dit station (treindienststart.js zet de starter; een import zou een kring maken met traindrive.js).
 let dienstStarter = null;
 export function zetDienstStarter(f) { dienstStarter = f; }
@@ -666,8 +673,8 @@ export function zetDienstStarter(f) { dienstStarter = f; }
 export const ZELF_RIJDEN = 'Loop naar een stilstaande trein, druk {E} en daarna {G}';
 
 function dienstItems(w, here) {
-  // een gast draait de wereld niet (coopRole 'client'): de trein is van wie het spel opende, dus geen dienst starten
-  const items = (w.coopRole === 'client' ? [] : stationOpties(here)).map((o) => ({
+  // elke speler kan de dienst starten (#1584): een gast vraagt het de host (treinrijders.js), die de trein neerzet en zijn dienst bijhoudt
+  const items = stationOpties(here).map((o) => ({
     id: 'dienst-' + o.key, label: o.tekst, desc: stationRegel(o),
     cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: ['#2f7d46'],
     buy() {
@@ -705,6 +712,13 @@ function menuFor(w, here) {
           buy() {
             if (w.money < info.price) return null;
             closeShopMenu();
+            // een gast reist ook zelf (alleen de korte scène in zijn eigen spel; de host zet zijn lichaam neer, multiplayerreis.js): de treinen en de wereld blijven van de host
+            if (w.coopRole === 'client') {
+              const optie = ticketRitOptie(legs, info);
+              if (!optie) return 'Deze reis lukt nu niet';
+              import('./reisrit.js').then((m) => m.startMeerijden(w, optie, { x: dest.x, y: dest.y, name: dest.name })).catch((e) => console.warn('stationtravel: gast reist', e));
+              return 'Instappen, deuren sluiten';
+            }
             if (!startTrip3d(w, here, dest, legs, info)) startTrip(w, here, dest, legs, info, board); // #926: de echte rit; lukt die niet, dan de korte film
             return 'Instappen, deuren sluiten';
           },
