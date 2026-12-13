@@ -1330,8 +1330,11 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   const frameGuard = createFrameGuard({ onFirst: showFrameError, log: (naam, err, n) => console.error(`[framesafe] ${naam} (${n}x):`, err && err.stack ? err.stack : err) });
   if (typeof window !== 'undefined') window.__frameGuard = frameGuard; // technische info (gpudiag.js)
   let samenSince = null, gateMenu = false;
+  // P28 (B4): elke aanroep op het hoogste niveau van frameBody loopt via fg: een fout in een systeem laat de rest van het beeld doorlopen
+  // (anders ving de buitenste try in frame() hem en bleven update3D en updateHud weg: stilstaand beeld, geluid loopt door)
+  const fg = (naam, fn) => frameGuard.run(naam, fn);
   function frameBody(dt) {
-    stepIdleCompile(2, precompileKit); // #1046: de rest van de laadscherm-compilatie, 2 ms per frame
+    fg('stepIdleCompile', () => stepIdleCompile(2, precompileKit)); // #1046: de rest van de laadscherm-compilatie, 2 ms per frame
     // Alleen spelen is een sessie van één (#554): start die zodra het spel loopt en er
     // geen Samen-scherm open staat. Zo lopen alle functies door hetzelfde multiplayer-pad.
     // Wie online meedoet, wacht eerst op de startzoektocht (#528); die host of sluit aan, of
@@ -1355,14 +1358,14 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     }
     // het hek gaat pas open met minstens twee spelers en een druk op Spel starten (samenpanel.js); tot dan blijft iedereen in de wachtkamer
     if (world.coopHekMenu) { world.coopHekMenu = false; if (gateOn()) gateMenu = true; } // een gast die midden in een spel aansloot bij een gastheer in de wachtkamer (coopgate.js)
-    if (gateOn() && gateMenu && !isPauseMenuOpen()) openPauseMenu('samen');
+    if (gateOn() && gateMenu && !isPauseMenuOpen()) fg('openPauseMenu', () => openPauseMenu('samen'));
     if (!gateOn()) gateMenu = false;
     // Samen spelen vanaf de start (#528, ADR 0022): zodra de wereld te besturen is en de speler dat wil,
     // zoekt het spel een sessie of opent het er zelf een. Zonder toestemming gebeurt hier niets; de wereld
     // loopt gewoon door terwijl er gezocht wordt (sessionboot.js). Wie in het titelscherm al voor Samen
     // spelen koos, houdt de bestaande lobby: die gaat voor.
-    if (!wantsOpenSamen() && getLaunchMode() !== 'alleen') sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) });
-    updateMapView(dt, world);
+    if (!wantsOpenSamen() && getLaunchMode() !== 'alleen') fg('sessionBootTick', () => sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }));
+    fg('updateMapView', () => updateMapView(dt, world));
     world.paused = isMapOpen() || isPauseMenuOpen() || isShopOpen() || !!world.uiPaused || !!world.coopHold; // coopHold: wachtscherm bij een weggevallen speler (coophold.js)
     if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen())) document.exitPointerLock();
     input.menuStand(menuOpen()); // een gesloten menu vraagt de muis meteen weer (#435)
@@ -1386,7 +1389,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // menuroute bevroor de index op het laatste menuframe.
     beginVehicleFrame(world);
     // de radiowielhint wordt in updateGameplay bijgewerkt; met de kaart of een menu open draait die niet en bleef de gele chip over de kaart staan (kw-eerste-uur 09-12)
-    if (world.paused) updateRadioHint(0, world);
+    if (world.paused) fg('updateRadioHint', () => updateRadioHint(0, world));
     if (!world.paused) for (let r = 0; r < reps; r++) frameGuard.run('updateGameplay', updateGameplay, gameDt);
     else if (doorloop) { // samen spelen (#434): de wereld loopt door achter een menu; alleen jouw eigen invoer staat stil
       const m = input.mouse, bewaard = { down: m.down, rightDown: m.rightDown, middleDown: m.middleDown, dx: m.dx, dy: m.dy, wheel: m.wheel };
@@ -1429,60 +1432,60 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       const wachtpoort = !!world.cineJumpLoading || loadHeld(world);
       const tegelMs = cine && !wachtpoort ? 0.4 : planner.grant('tile', wachtpoort ? 12 * planner.coverScale : 3);
       const tegelT0 = performance.now();
-      world.map.follow(tf.x, tf.y, tf.opts, tegelMs);
+      fg('map.follow', () => world.map.follow(tf.x, tf.y, tf.opts, tegelMs));
       planner.spend('tile', performance.now() - tegelT0);
     };
       // the open sea as water rows round the player (#233)
-      if (tf && world.map.addWaterPatches) ensureSeaRows(world.map, hoofdspeler(world).x, hoofdspeler(world).y);
+      if (tf && world.map.addWaterPatches) fg('ensureSeaRows', () => ensureSeaRows(world.map, hoofdspeler(world).x, hoofdspeler(world).y));
       // de rit naar het verhaaldoel: tegels langs de lijn en de eerste gebouwen alvast (ritwarm.js, #1052 #1046)
-      if (!world.paused) ritWarm.tick(dt, world.storyGuide, hoofdspeler(world));
+      if (!world.paused) fg('ritWarm', () => ritWarm.tick(dt, world.storyGuide, hoofdspeler(world)));
     }
     // The tile follower and the story systems are not audio (#473: this used
     // to be one section called "audio", and its 1945 ms peak was map
     // streaming). Each gets its own mark, so "audio" is only updateAudio.
     probe.mark('mapfollow');
-    updateAudio(dt, world);
+    fg('updateAudio', () => updateAudio(dt, world));
     probe.mark('audio');
-    updateNarrative();
-    updateBanter(world.paused ? 0 : gameDt, world);
-    updateStoryContact(world.paused ? 0 : dt, world);
-    updatePractice(world.paused ? 0 : dt, world);
+    fg('updateNarrative', () => updateNarrative());
+    fg('updateBanter', () => updateBanter(world.paused ? 0 : gameDt, world));
+    fg('updateStoryContact', () => updateStoryContact(world.paused ? 0 : dt, world));
+    fg('updatePractice', () => updatePractice(world.paused ? 0 : dt, world));
     // #986 #987: na Doorgaan een korte flatscène van Tammo en Tessa (terugkeerrun.js); wacht zelf op een rustig moment
     // de recapkaart 'Waar waren we?' komt eerst; de terugkeerscène wacht tot hij dicht is (menuOpen)
-    updateRecap(dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen());
-    updateTerugkeer(dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen() || isRecapOpen());
+    fg('updateRecap', () => updateRecap(dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen()));
+    fg('updateTerugkeer', () => updateTerugkeer(dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen() || isRecapOpen()));
     // #1125: een korte overgangsscène van Tammo en Tessa tussen twee missies (storybridgerun.js), op een rustig moment
-    updateStoryBridge(world.paused ? 0 : dt, world, storyBridgeView(), () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen());
+    fg('updateStoryBridge', () => updateStoryBridge(world.paused ? 0 : dt, world, storyBridgeView(), () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen()));
     // #1373: na het bezoek aan hoeve Zeldenrust de akte bij de notaris en de schenking (boerstoryrun.js), op een rustig moment en eenmaal per speler
-    updateBoerStory(world.paused ? 0 : dt, world, storyBridgeView(), () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen());
+    fg('updateBoerStory', () => updateBoerStory(world.paused ? 0 : dt, world, storyBridgeView(), () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen()));
     // 22-11: de begincutscene van de voetbalcarrière en van het eerste perceel (careerdebutrun.js), eenmaal per speler, op een rustig moment
-    updateCareerDebuts(world.paused ? 0 : dt, world, storyBridgeView(), () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen());
+    fg('updateCareerDebuts', () => updateCareerDebuts(world.paused ? 0 : dt, world, storyBridgeView(), () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen()));
     // R1: een aangemeld rangmoment van een loopbaan (rankmoments.js), op een rustig moment en eenmaal per speler
-    updateRankMoments(world.paused ? 0 : dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen());
-    updateFeatureReveal(world.paused ? 0 : dt, world, () => !storyGateProgress().gate); // de melding "Nieuw in je menu"; een oude save krijgt alles stil
+    fg('updateRankMoments', () => updateRankMoments(world.paused ? 0 : dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen()));
+    fg('updateFeatureReveal', () => updateFeatureReveal(world.paused ? 0 : dt, world, () => !storyGateProgress().gate)); // de melding "Nieuw in je menu"; een oude save krijgt alles stil
     probe.mark('story');
-    updateStreetSigns(dt, world, getScene(), { cinematic: isCinematicActive() }); // #1426: geen straatnaam op het wegdek in een film
-    syncMarktSignsLens(); // #1426: ook de fietsroutebordjes op de Grote Markt, ook in een scène die de wereld stilzet
-    syncInteriorCut(world); // F3f: de snede van een binnenset ook als de scène de wereld stilzet (anders tekent de wereld in de set)
+    fg('updateStreetSigns', () => updateStreetSigns(dt, world, getScene(), { cinematic: isCinematicActive() })); // #1426: geen straatnaam op het wegdek in een film
+    fg('syncMarktSignsLens', () => syncMarktSignsLens()); // #1426: ook de fietsroutebordjes op de Grote Markt, ook in een scène die de wereld stilzet
+    fg('syncInteriorCut', () => syncInteriorCut(world)); // F3f: de snede van een binnenset ook als de scène de wereld stilzet (anders tekent de wereld in de set)
     const animDt = world.paused && !doorloop ? 0 : gameDt;
-    updateFx3D(animDt, world, getScene());
-    updateGore3D(animDt, world, getScene());
-    updateKnockFx3D(animDt, world, getScene());
-    updateWeaponDrops3D(animDt, world, getScene());
-    updateSpikeStrips3D(animDt, world, getScene());
-    updateGunFx3D(animDt, world, getScene());
+    fg('updateFx3D', () => updateFx3D(animDt, world, getScene()));
+    fg('updateGore3D', () => updateGore3D(animDt, world, getScene()));
+    fg('updateKnockFx3D', () => updateKnockFx3D(animDt, world, getScene()));
+    fg('updateWeaponDrops3D', () => updateWeaponDrops3D(animDt, world, getScene()));
+    fg('updateSpikeStrips3D', () => updateSpikeStrips3D(animDt, world, getScene()));
+    fg('updateGunFx3D', () => updateGunFx3D(animDt, world, getScene()));
     probe.mark('fx+gore');
-    updateCityProps(animDt, world, getScene());
-    updateMonumentDecor(animDt, world, getScene()); // de aankleding van Vesting Bourtange (monumentdecor3d.js, #953)
-    updateFlavour3D(animDt, world);
-    updateStreetEvents3D(world, getScene()); // de props van de actieve straatgebeurtenis (streetevents3d.js)
+    fg('updateCityProps', () => updateCityProps(animDt, world, getScene()));
+    fg('updateMonumentDecor', () => updateMonumentDecor(animDt, world, getScene())); // de aankleding van Vesting Bourtange (monumentdecor3d.js, #953)
+    fg('updateFlavour3D', () => updateFlavour3D(animDt, world));
+    fg('updateStreetEvents3D', () => updateStreetEvents3D(world, getScene())); // de props van de actieve straatgebeurtenis (streetevents3d.js)
     probe.mark('cityprops');
-    updateAmbientAircraft(animDt, world); updateAmbientAircraft3D(world, animDt, getScene(), getCamera()); // ambient luchtverkeer (ambientaircraft.js): vast uit de spelklok, geen bericht
+    fg('updateAmbientAircraft', () => updateAmbientAircraft(animDt, world)); fg('updateAmbientAircraft3D', () => updateAmbientAircraft3D(world, animDt, getScene(), getCamera())); // ambient luchtverkeer (ambientaircraft.js): vast uit de spelklok, geen bericht
     probe.mark('ambientaircraft');
-    updatePigeonAfterglow(animDt);
-    updateBalloonRide3D(world, animDt);
+    fg('updatePigeonAfterglow', () => updatePigeonAfterglow(animDt));
+    fg('updateBalloonRide3D', () => updateBalloonRide3D(world, animDt));
     // cutscenes keep running (and end) while you're a pigeon; its camera wins
-    if (world.pigeonMode) { updateCinematics(dt, world); updatePigeonCamera(dt, world); }
+    if (world.pigeonMode) { fg('updateCinematics', () => updateCinematics(dt, world)); fg('updatePigeonCamera', () => updatePigeonCamera(dt, world)); }
     // De helikoptermissie (Ballonjacht): de filmcamera loopt mee, zodat V ook in de
     // lucht een andere stand kan kiezen in plaats van altijd star achter de heli
     // (#502). Alleen de telefoon en de save-tik blijven uit; de missie heeft haar
@@ -1491,7 +1494,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       // De filmcamera loopt mee, zodat V ook in de lucht een andere stand kan kiezen in plaats van
       // altijd star achter de heli. De hoogtecorrectie voor die stand zit in helirun.js (daar hoort
       // de camera van de missie thuis). Alleen de telefoon en de save-tik blijven uit.
-      updateCinematics(dt, world);
+      fg('updateCinematics', () => updateCinematics(dt, world));
     }
     else {
         // De openingsmontage slaat de telefoon over (2ab3ab848: die kostte 50-145 ms-frames in de
@@ -1499,27 +1502,27 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
         // deze regel staat de klok van de film stil: de montage eindigt niet vanzelf en "Spatie
         // vasthouden om over te slaan" doet niets (de speler zit ruim 2,5 minuut vast).
         // De film bijwerken is goedkoop; de telefoon blijft overgeslagen.
-        if (!document.body.classList.contains('intro-montage')) updatePhone(dt, world);
-        else updateCinematics(dt, world);
+        if (!document.body.classList.contains('intro-montage')) fg('updatePhone', () => updatePhone(dt, world));
+        else fg('updateCinematics', () => updateCinematics(dt, world));
         // Autosave tijdens de opening/cutscene uitstellen: de save-tik kostte anders 55-75 ms-frames in de film.
-        if (!document.body.classList.contains('intro-montage') && !document.body.classList.contains('cine-hide-hud')) updateSaveGame(dt, world);
+        if (!document.body.classList.contains('intro-montage') && !document.body.classList.contains('cine-hide-hud')) fg('updateSaveGame', () => updateSaveGame(dt, world));
     }
     world.radioJnBlock = jnOpen(world); // F4j: een J/N-vraag die deze frame beantwoord wordt, laat de N van de radio met rust (radio.js radioKeyBlocked)
-    if (world.coopNet || world.coopWissel) tickCoopNet(world, dt); // samen spelen (#95), alleen na een bewuste uitnodiging
-    if (isHoldOpen()) checkHold(world);
+    if (world.coopNet || world.coopWissel) fg('tickCoopNet', () => tickCoopNet(world, dt)); // samen spelen (#95), alleen na een bewuste uitnodiging
+    if (isHoldOpen()) fg('checkHold', () => checkHold(world));
     if (world.coopNet || world.coopPartner !== undefined) {
       if (!world.coopToonBeloning) world.coopToonBeloning = (d) => { const rijen = world.coopSpelers || []; toonBeloningKaart(beloningGegevens({ ...d, mijnSlot: 0, uitslag: (d.slots || [0]).map((s) => rijen.find((r) => r.slot === s)).filter(Boolean).map((r) => ({ slot: r.slot, naam: r.naam, kleur: r.kleur, vorm: r.vorm })), kijkers: rijen.filter((r) => !(d.slots || [0]).includes(r.slot)).map((r) => r.naam) })); }; // de beloningskaart (samenbeloning.js)
-      updatePartnerChip(world);
+      fg('updatePartnerChip', () => updatePartnerChip(world));
     }
-    if (world.coopNet || hasFigureMeshes()) syncFigures(world, dt); // de figuren van de andere spelers (#95)
-    if (world.coopNet || hasPingMeshes()) syncPings(world); // de roepjes van de spelers (#367)
-    if (world.coopRole === 'client') { syncHostEntities(world, dt); syncExtra(world, dt); gastTreinNaNet(world) /* F4n: lichaam en oog op de getekende wagen, na het snapshot */; takeAnimalHits(world, damagePlayer); } else { if (hasHostEntities()) clearHostEntities(); if (hasExtra()) clearExtra(); if (world.coopSirenUnits) world.coopSirenUnits = null; } // voertuigen, doel, voetgangers, dieren, lichten en kapotte objecten van de host bij een gast (#428)
-    if (world.coopScene || hasHostScene()) updateHostScene(world); // filmpje, regel en keuze van de host bij een gast
+    if (world.coopNet || hasFigureMeshes()) fg('syncFigures', () => syncFigures(world, dt)); // de figuren van de andere spelers (#95)
+    if (world.coopNet || hasPingMeshes()) fg('syncPings', () => syncPings(world)); // de roepjes van de spelers (#367)
+    if (world.coopRole === 'client') { fg('syncHostEntities', () => syncHostEntities(world, dt)); fg('syncExtra', () => syncExtra(world, dt)); fg('gastTreinNaNet', () => gastTreinNaNet(world)) /* F4n: lichaam en oog op de getekende wagen, na het snapshot */; fg('takeAnimalHits', () => takeAnimalHits(world, damagePlayer)); } else { if (hasHostEntities()) fg('clearHostEntities', () => clearHostEntities()); if (hasExtra()) fg('clearExtra', () => clearExtra()); if (world.coopSirenUnits) world.coopSirenUnits = null; } // voertuigen, doel, voetgangers, dieren, lichten en kapotte objecten van de host bij een gast (#428)
+    if (world.coopScene || hasHostScene()) fg('updateHostScene', () => updateHostScene(world)); // filmpje, regel en keuze van de host bij een gast
     probe.mark('phone+save');
     frameGuard.run('updateSafety', updateSafety, dt, world);
     // a padel match owns the camera (cinematics.js resets cameraOverride each frame)
-    if (world.padelGame) padelCamera(world);
-    else if (isActivityActive()) activityCamera(world);
+    if (world.padelGame) fg('padelCamera', () => padelCamera(world));
+    else if (isActivityActive()) fg('activityCamera', () => activityCamera(world));
     // behind a menu the city keeps rendering, at a lower rate
     const cover = isMapOpen() ? 2 : Math.max(pauseMenuCover(), isShopOpen() ? 1 : 0);
     setMenuCover(cover);
@@ -1528,11 +1531,11 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       frameGuard.run('update3D', update3D, Math.min(0.1, menuDt), world);
       menuDt = 0;
     }
-    updatePhotoMode(dt, world);
+    fg('updatePhotoMode', () => updatePhotoMode(dt, world));
     frameGuard.run('updateHud', updateHud, dt, world);
     // a long jump (fast travel, teleport): the load screen while the city streams in
     if (world.devJumpLoad) { world.devJumpLoad = false; resetJumpWatch(); startLoadScreen(world, { kind: 'travel', x: hoofdspeler(world).x, y: hoofdspeler(world).y, mission: world.loadMission }); }
-    watchJumps(world, { swallow: world.pigeonMode || !!world.pendingRespawn || isCinematicActive() || sinceCinematic() < 2 || !!world.cameraOverride, hold: world.paused && !world.uiPaused });
+    fg('watchJumps', () => watchJumps(world, { swallow: world.pigeonMode || !!world.pendingRespawn || isCinematicActive() || sinceCinematic() < 2 || !!world.cameraOverride, hold: world.paused && !world.uiPaused }));
     probe.mark(typeof window !== 'undefined' && window.__perfHudMarks ? 'hud:end' : 'hud');
   }
 
