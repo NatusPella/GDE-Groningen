@@ -390,6 +390,150 @@
           "beelden": 40
         }
       ]
+    },
+    {
+      "id": "fp-wendbus",
+      "titel": "Eerste persoon in de bestelbusje (#833)",
+      "soort": "rijden",
+      "voertuig": "wendbus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-laadbak",
+      "titel": "Eerste persoon in de pick-up (#833)",
+      "soort": "rijden",
+      "voertuig": "laadbak",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-klusbus",
+      "titel": "Eerste persoon in de bestelbus (#833)",
+      "soort": "rijden",
+      "voertuig": "klusbus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-taxi",
+      "titel": "Eerste persoon in de taxi (#833)",
+      "soort": "rijden",
+      "voertuig": "taxi",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-midibus",
+      "titel": "Eerste persoon in de midibus (#833)",
+      "soort": "rijden",
+      "voertuig": "midibus",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-stormvogel",
+      "titel": "Eerste persoon in de sportmotor (#833)",
+      "soort": "rijden",
+      "voertuig": "stormvogel",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-omafiets",
+      "titel": "Eerste persoon in de fiets (#833)",
+      "soort": "rijden",
+      "voertuig": "omafiets",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "fp-landjonker",
+      "titel": "Eerste persoon in de SUV (#833)",
+      "soort": "rijden",
+      "voertuig": "landjonker",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "toets": "c"
+        },
+        {
+          "wacht": 30
+        }
+      ]
     }
   ]
 }

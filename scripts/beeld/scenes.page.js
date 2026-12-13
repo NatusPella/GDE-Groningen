@@ -120,7 +120,8 @@ async function bsMain() {
         hud(true);
         await rustig();
         clearArea(d.x, d.y, 60);
-        const v = spawn('hero', d.x, d.y);
+        const v = spawn(s.voertuig || 'hero', d.x, d.y);
+        if (s.voertuig) v.playerOwned = true;
         enter(v);
         for (let k = 0; k < NA + 30; k++) { v.speed = 0; v.vx = 0; v.vy = 0; await advance({ capture: false }); }
         if (player.inVehicle !== v) throw new Error('niet in de auto');
