@@ -11,16 +11,26 @@ export const START_ZIJ = 14;         // m tussen twee helis op de startlijn
 export const TOCHT_CAP_S = 420;      // de hele tocht duurt hooguit zeven minuten
 export const NA_EERSTE_S = 90;       // de anderen krijgen zoveel tijd nadat de eerste klaar is
 
-// De hoogtes van de ringen als een korte tekst (twee tekens per ring, basis 36), zodat een gast dezelfde ringen bouwt als de gastheer.
-export function kodeerHoogtes(ringen) {
-  return ringen.map((r) => Math.max(0, Math.min(1295, Math.round(r.z))).toString(36).padStart(2, '0')).join('');
+// De ringen als een korte tekst voor de gast (een wedstrijdbericht draagt 40 tekens): 'h', drie hex-tekens met welke ringen van het plan bleven
+// (de gastheer laat een ring vallen die niet boven de daken past) en twee tekens per bleven ring voor de hoogte (basis 36, de gastheer tilt ze uit gebouwen).
+export function kodeerRingen(alle, bleven) {
+  let mask = 0;
+  alle.forEach((r, i) => { if (bleven.includes(r)) mask |= 1 << i; });
+  const hoog = bleven.map((r) => Math.max(0, Math.min(1295, Math.round(r.z))).toString(36).padStart(2, '0')).join('');
+  return `h${mask.toString(16).padStart(3, '0')}${hoog}`;
 }
-// Terug: de hoogtes per ring, of null als de tekst niet bij het aantal ringen past.
-export function leesHoogtes(tekst, aantal) {
-  if (typeof tekst !== 'string' || tekst.length !== aantal * 2 || !/^[0-9a-z]+$/.test(tekst)) return null;
-  const uit = [];
-  for (let i = 0; i < aantal; i++) uit.push(parseInt(tekst.slice(i * 2, i * 2 + 2), 36));
-  return uit;
+// Terug: de ringen die de gast tekent (kopieen van het plan, de hoogte van de gastheer, gericht op de volgende), of null als de tekst niet past.
+export function leesRingen(alle, tekst, van) {
+  if (typeof tekst !== 'string' || !/^h[0-9a-f]{3}[0-9a-z]*$/.test(tekst) || alle.length > 12) return null;
+  const mask = parseInt(tekst.slice(1, 4), 16), hoog = tekst.slice(4);
+  const keep = alle.filter((_, i) => mask & (1 << i));
+  if (!keep.length || hoog.length !== keep.length * 2) return null;
+  let p = van;
+  return keep.map((r, i) => {
+    const q = { x: r.x, y: r.y, z: parseInt(hoog.slice(i * 2, i * 2 + 2), 36), yaw: Math.atan2(r.y - p.y, r.x - p.x) };
+    p = q;
+    return q;
+  });
 }
 
 // De startlijn: n plekken naast elkaar, haaks op de richting naar de eerste ring, boven het dek. Geeft [{ x, y, z, angle }].

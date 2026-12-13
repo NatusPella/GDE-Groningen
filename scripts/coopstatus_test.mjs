@@ -167,7 +167,7 @@ t('onbekende onderdelen: geen status en geen waarschuwing', () => {
 t('eenspeler: nooit een waarschuwing, ook niet bij een nee-onderdeel', () => {
   const w = wereld(0);
   assert.equal(S.meerdereSpelers(w), false);
-  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'vismarktkoerier'], ['stap', 'train'], ['minigame', 'heli']]) {
+  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'vismarktkoerier'], ['stap', 'train'], ['minigame', 'pg_fierljep']]) {
     assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
     assert.equal(S.waarschuwVoorStart(w, soort, id), null, id);
   }

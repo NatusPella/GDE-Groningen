@@ -357,6 +357,22 @@
         }
       ]
     },
+    {
+      "id": "samen-heli-gast",
+      "titel": "Samen spelen: de heli-ringtocht, drie helis op de startlijn met de ringen erachter, gezien door een gast (#1586, nagebootst, alleen de weergave)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "eval": "window.__heliring.samenDemo(3)"
+        },
+        {
+          "wacht": 120
+        }
+      ]
+    },
     { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" }
   ]
 }

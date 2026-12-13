@@ -53,7 +53,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | activiteit | wandeling | deels (host-only) |
 | activiteit | waterski | nee |
 | minigame | duif | deels |
-| minigame | heli | nee |
 | minigame | pg_fierljep | nee |
 | minigame | pg_foodtruck | deels |
 | minigame | pg_koe | nee |

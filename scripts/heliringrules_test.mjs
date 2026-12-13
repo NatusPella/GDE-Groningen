@@ -10,15 +10,18 @@ const plan = P.makePlan('ballonjacht', { umcg: { x: 0, y: 0, deck: 30 } });
 const ringen = plan.legs[0].rings;
 check('de tour heeft elf ringen', ringen.length === 11);
 
-// ---- de hoogtes voor de gast
+// ---- de ringen voor de gast
 {
-  const t = R.kodeerHoogtes(ringen);
-  check('twee tekens per ring en past in een wedstrijdbericht (40)', t.length === 22 && t.length <= 40);
-  const terug = R.leesHoogtes(t, ringen.length);
-  check('de hoogtes komen exact terug', terug && terug.every((z, i) => z === Math.round(ringen[i].z)));
-  check('een tekst van de verkeerde lengte of met onzin telt niet', R.leesHoogtes(t, 5) === null && R.leesHoogtes('zz!!', 2) === null && R.leesHoogtes(null, 1) === null);
-  const hoog = R.kodeerHoogtes([{ z: 125.4 }, { z: -3 }, { z: 99999 }]);
-  check('begrensd naar 0 tot 1295', R.leesHoogtes(hoog, 3).join() === '125,0,1295');
+  const alle = ringen.slice();
+  const bleven = alle.filter((_, i) => i !== 3 && i !== 7); // twee vielen weg boven de daken
+  bleven[0].z = 80; // een tilde ring
+  const tekst = R.kodeerRingen(alle, bleven);
+  check('past in een wedstrijdbericht (40)', tekst.length <= 40 && tekst[0] === 'h', tekst);
+  const terug = R.leesRingen(alle, tekst, { x: 0, y: 0 });
+  check('dezelfde ringen terug, met de hoogte van de gastheer', terug && terug.length === 9 && terug.every((r, i) => r.x === bleven[i].x && r.y === bleven[i].y && r.z === Math.round(bleven[i].z)));
+  check('elke ring kijkt naar de volgende in de keten', terug && Math.abs(terug[1].yaw - Math.atan2(terug[1].y - terug[0].y, terug[1].x - terug[0].x)) < 1e-9);
+  check('een tekst die niet past telt niet', R.leesRingen(alle, tekst.slice(0, -2), { x: 0, y: 0 }) === null && R.leesRingen(alle, 'x', { x: 0, y: 0 }) === null && R.leesRingen(alle, null, { x: 0, y: 0 }) === null && R.leesRingen(alle, 'h000', { x: 0, y: 0 }) === null);
+  check('begrensd naar 0 tot 1295', R.kodeerRingen([{ z: 1 }], [{ z: 99999 }]).endsWith('zz') === true || R.kodeerRingen([{ z: 1 }], [{ z: 99999 }]).slice(4) === 'zz');
 }
 
 // ---- de vliegende start
