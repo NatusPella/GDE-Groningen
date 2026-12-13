@@ -72,7 +72,7 @@ export const FLAT_DRESSING = [
   { id: 'laptop', prop: true, u: 0.49, h: 0.78, v: 1.95, rot: 0, op: 'bureau' },
   { id: 'tafellamp', u: 0.32, h: 0.78, v: 1.2, rot: 0, op: 'bureau' },
   { id: 'keukenstoel', u: 1.07, h: 0, v: 1.8, rot: Math.PI },
-  { id: 'verhuisdozen', prop: true, u: 0.42, h: 0, v: 4.7, rot: 0 },
+  { id: 'verhuisdozen', vervangt: 'dozen', prop: true, u: 0.42, h: 0, v: 4.7, rot: 0 },
   { id: 'poster', prop: true, u: 0.075, h: 0.3, v: 4.1, rot: 0, op: 'wand' },
   { id: 'lijst', prop: true, u: 2.9, h: 0.42, v: 5.12, rot: Q, op: 'wand' },
   { id: 'droogrek', prop: true, u: 5.15, h: 0, v: 0.55, rot: Q },

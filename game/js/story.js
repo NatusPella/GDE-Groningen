@@ -8,7 +8,7 @@
 // built story the last step's character stays.
 
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
-import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, keepSavedFlag, FINALE_PART, ELECTIVE_FLAG, electiveMigrate, openElectives, setElectiveMode } from './storyarc.js';
+import { MISSION_IDS, STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, keepSavedFlag, FINALE_PART, ELECTIVE_FLAG, electiveMigrate, openElectives, setElectiveMode } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
 import { ontvang } from './economy.js';
 import { makeTick } from './tickbudget.js';
@@ -110,6 +110,7 @@ import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockg
 import { makeReisGoals, sceneTriggerR, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
 import { plakjesState } from './plakjes.js';
 import { registerStoryQueries } from './storyquery.js';
+import { registerGrowthSource } from './homegrowthlive.js';
 import { isLastMissionOfDay } from './calendar.js';
 import { DAY_CLOSE_FLAG } from './missionduo.js';
 import { hoofdspeler } from './players.js';
@@ -2172,6 +2173,7 @@ export function getStoryView() {
 // De teller waar de stap mee begon (potjes, ritten): missiefeedback.js leest ermee de voortgang van een stap met herhalingen.
 function storyStepBase(id) { return rt.bases.get(id) || null; }
 registerStoryQueries({ currentStep, storyStepBase, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress, storyEarlyPay });
+registerGrowthSource(() => ({ done: [...state.done], completed: MISSION_IDS.map((_, i) => i).filter((i) => isMissionCompleted(i)) })); // #1372: thuis groeit mee leest de eigen voortgang
 
 // Dev chapter select: rebuilds the progress, money and belongings a player
 // would have right before step `id` (worst case money from the timeline).

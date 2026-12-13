@@ -50,3 +50,34 @@ export function homeGrowth(snap) {
   const voorwerpen = GROWTH_ITEMS.filter((it) => reached(snap, it.na));
   return { stand, tweedeHuis: hoeve, voorwerpen, eersteHuisBezoekbaar: true };
 }
+
+// Waar elk voorwerp in de flat staat (platte plek van flatplan.js: u, v, h in meters, rot; dezelfde vorm als FLAT_DRESSING in
+// akte1sets.js). Geen nieuwe assets: de registers van props en interieur. `verf` heeft geen eigen model (de wandkleur volgt de stand,
+// WALL_PAINT) en de verhuisdozen verdwijnen zodra de flat is opgeknapt.
+const Q = Math.PI / 2;
+export const GROWTH_PLACEMENT = {
+  kast: [{ id: 'ladekast', u: 0.3, h: 0, v: 4.75, rot: 0 }],
+  'foto-beppe': [{ id: 'lijst', prop: true, u: 2.2, h: 0.42, v: 5.12, rot: Q, op: 'wand' }],
+  'foto-oogst': [{ id: 'lijst', prop: true, u: 3.55, h: 0.42, v: 5.12, rot: Q, op: 'wand' }],
+  'bord-hoeve': [{ id: 'lijst', prop: true, u: 4.3, h: 0.42, v: 5.12, rot: Q, op: 'wand' }],
+  'muur-verzameling': [
+    { id: 'lijst', prop: true, u: 0.075, h: 0.55, v: 2.2, rot: 0, op: 'wand' },
+    { id: 'lijst', prop: true, u: 0.075, h: 0.4, v: 2.9, rot: 0, op: 'wand' },
+    { id: 'poster', prop: true, u: 0.075, h: 0.3, v: 3.6, rot: 0, op: 'wand' },
+  ],
+  'stille-plek': [
+    { id: 'keukenstoel', u: 5.0, h: 0, v: 2.7, rot: Q },
+    { id: 'keukenstoel', u: 5.0, h: 0, v: 3.3, rot: Q },
+  ],
+};
+// De wandkleur per stand (kaal laat de standaardkleur staan: null).
+export const WALL_PAINT = { kaal: null, opgeknapt: 0xe9d8b8, museum: 0xe9d8b8 };
+
+// De extra stukken voor buildFlat3D, de `vervangt`-namen die nu wegvallen en de wandkleur.
+export function growthDressing(g) {
+  const items = [];
+  for (const v of (g && g.voorwerpen) || []) for (const e of GROWTH_PLACEMENT[v.id] || []) items.push(e);
+  const weg = new Set();
+  if (g && g.stand !== 'kaal') weg.add('dozen');
+  return { items, weg, verf: g ? (WALL_PAINT[g.stand] ?? null) : null };
+}

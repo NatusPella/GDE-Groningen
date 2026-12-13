@@ -5,7 +5,9 @@ import { STEPS } from '../game/js/storyarc.js';
 import { homeGrowth, GROWTH_STEPS, GROWTH_ITEMS, GROWTH_STAGES } from '../game/js/homegrowth.js';
 
 let n = 0, fails = 0;
-const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
+const pend = [];
+const faal = (naam, e) => { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); };
+const t = (naam, fn) => { n++; try { const r = fn(); if (r && r.then) pend.push(r.catch((e) => faal(naam, e))); } catch (e) { faal(naam, e); } };
 const upTo = (id) => ({ done: STEPS.slice(0, STEPS.findIndex((s) => s.id === id) + 1).map((s) => s.id), completed: [] });
 
 t('elke drempelstap en elk voorwerp-stap bestaat in het verhaal', () => {
@@ -48,5 +50,24 @@ t('de stand daalt nooit als er een stap bijkomt', () => {
   for (const s of STEPS) { const i = GROWTH_STAGES.indexOf(homeGrowth(upTo(s.id)).stand); assert.ok(i >= vorige, s.id); vorige = i; }
 });
 
+t('elk voorwerp met een model staat op een plek met bekende assets en binnen de flat', async () => {
+  const { GROWTH_PLACEMENT, growthDressing } = await import('../game/js/homegrowth.js');
+  const { FLAT_DRESSING } = await import('../game/js/akte1sets.js');
+  const bekend = new Set(FLAT_DRESSING.map((e) => e.id));
+  for (const [id, lijst] of Object.entries(GROWTH_PLACEMENT)) {
+    assert.ok(GROWTH_ITEMS.some((x) => x.id === id), id + ' is een voorwerp');
+    for (const e of lijst) { assert.ok(bekend.has(e.id), id + ': onbekend model ' + e.id); assert.ok(e.u >= 0 && e.u <= 6 && e.v >= 0 && e.v <= 6, id + ': buiten de flat'); }
+  }
+  const g = growthDressing(homeGrowth(upTo('F5')));
+  assert.ok(g.items.length >= 6 && g.weg.has('dozen'));
+  assert.equal(growthDressing(homeGrowth(null)).weg.size, 0);
+  assert.equal(growthDressing(homeGrowth(null)).items.length, 0);
+});
+t('de verhuisdozen verdwijnen via vervangt, en alleen die', async () => {
+  const { FLAT_DRESSING } = await import('../game/js/akte1sets.js');
+  assert.deepEqual(FLAT_DRESSING.filter((e) => e.vervangt === 'dozen').map((e) => e.id), ['verhuisdozen']);
+});
+
+await Promise.all(pend);
 console.log(`homegrowth_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
