@@ -14,7 +14,7 @@
 
 export const EVENT = {
   checkEvery: 20,      // s tussen twee kansen op een nieuwe scène
-  minGap: 330,         // s na het einde van een scène voordat er een nieuwe kan komen
+  minGap: 150,         // s na het einde van een scène voordat er een nieuwe kan komen
   chance: 0.07,        // kans per check als alles klopt (gemiddeld bijna 5 min wachten na de minimale pauze)
   firstAfter: 90,      // s na het laden: eerst rustig rondkijken
   spawnMin: 35,        // m van de speler
@@ -338,6 +338,13 @@ export function nextLine(id, ev, now, roll = 0.5, hearDist = 0) {
 // een gegeven toevalsbron, zonder wereld (elke check heeft een plek). De klok loopt mee: een speldag duurt 24 minuten
 // (daynight.js DAY_LENGTH_S), dus een uur spelen is tweeënhalve dag met nachten zonder scènes.
 const GAME_HOURS_PER_S = 24 / (24 * 60);
+// #1619: een zeldzame scène (gewicht onder 1,5) levert "erbij geweest" op voor wie er lang genoeg bij stond (prestatie, set 'straatscenes').
+export const ERBIJ_AFSTAND = 22;   // m: zo dichtbij hoort bij "erbij"
+export const ERBIJ_SECONDEN = 15;  // s dichtbij voordat het telt
+export const isZeldzaam = (id) => !!EVENT_KINDS[id] && EVENT_KINDS[id].gewicht < 1.5;
+export const telErbij = (nearS, dPlayer, dt) => (dPlayer <= ERBIJ_AFSTAND ? (nearS || 0) + dt : (nearS || 0));
+export const erbijGeweest = (id, nearS) => isZeldzaam(id) && nearS >= ERBIJ_SECONDEN;
+
 export function simulateCount(seconds, rng, ctx = { hour: 14, wet: 0, inCity: true }) {
   const st = { lastEndAt: -Infinity, active: null };
   let n = 0;
