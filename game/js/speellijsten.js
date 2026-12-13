@@ -26,7 +26,6 @@ export const SPEELLIJSTEN = Object.freeze([
     klaar: 'Dorp en kermis is klaar. Het loonstrookje en de plank mogen mee naar huis.' },
 ]);
 
-export const speellijstById = (id) => SPEELLIJSTEN.find((l) => l.id === id) || null;
 
 // unlocked: (id) => bool. Geeft { gedaan, totaal, volgende, klaar } voor een lijst.
 export function voortgang(lijst, unlocked) {
@@ -52,4 +51,3 @@ export function naPrestatie(prestatieId, unlocked, al = []) {
   return uit;
 }
 
-export const lijstRegel = (lijst, v) => `${lijst.titel}: ${v.gedaan} van ${v.totaal}${v.klaar ? ', klaar' : ''}`;

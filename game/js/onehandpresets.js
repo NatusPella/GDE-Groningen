@@ -1,7 +1,7 @@
 // Voorinstellingen voor spelen met één hand (#1656): twee indelingen voor de herbindlijst (controls.js). Pure functies,
 // geen DOM. De rest van de indeling blijft zoals de speler hem had; wat een toets verliest gaat via bindKey naar de
 // vrijgekomen toets (nooit twee acties op één toets). Per speler en lokaal (setting keyBinds), niets in de snapshot.
-import { bindKey, normalizeKeyBinds, physicalKey, defaultKey } from './controls.js';
+import { bindKey, normalizeKeyBinds, physicalKey } from './controls.js';
 
 // [actie, toets]. Spatie, Shift en Control blijven op hun plek: die bedient de duim of pink van dezelfde hand.
 export const ONE_HAND_PRESETS = {
@@ -34,4 +34,3 @@ export function onHandPresetApplied(binds, name) {
   const p = ONE_HAND_PRESETS[name];
   return !!p && p.keys.every(([canon, phys]) => physicalKey(binds, canon) === phys);
 }
-export { defaultKey };

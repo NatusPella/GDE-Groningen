@@ -16,7 +16,7 @@ export const LES = Object.freeze([
   { id: 'lob', naam: 'Lob: houd Shift ingedrukt', z: 1.0, vNet: 3, naStuit: false, nodig: 'lob', tip: 'Houd Shift ingedrukt en sla hem hoog over de tegenstander' },
 ]);
 export const LES_RAAK_NODIG = 4;    // vier van de zes: Bouke is tevreden
-export const LES_DREMPEL = 0.4;     // de kwaliteit waarboven een slag telt
+const LES_DREMPEL = 0.4;     // de kwaliteit waarboven een slag telt
 
 // De zone waarin de bal te raken is (k = hoe ver de bal op zijn weg is, 1 = bij de speler): het groene vak van de strook.
 export const ZONE = [0.78, 0.98];

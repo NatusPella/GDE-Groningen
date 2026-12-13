@@ -12,7 +12,7 @@ export const inbraakMap = (world) => (world.inbraakGeopend instanceof Map ? worl
 
 // Wat een speler uit een woning haalde, per pandzaad en niet per gebouwobject: een tegel die uit het geheugen gaat en terugkomt maakt de buit
 // niet opnieuw pakbaar (audit 13-12, bevinding 2). Een Set van buitplekken (k).
-export const MAX_GENOMEN = 200;
+const MAX_GENOMEN = 200;
 export function genomenVan(world, seed) {
   const m = world.inbraakGenomen instanceof Map ? world.inbraakGenomen : (world.inbraakGenomen = new Map());
   const s = seed >>> 0;
@@ -61,7 +61,7 @@ export function leesInbraak(b) {
 export const inbraakEvent = (a, seed) => ({ k: 'inbraak', a: a === 'neer' ? 'neer' : a === 'politie' ? 'politie' : 'open', s: seed >>> 0 });
 
 // De host verwerkt het event van gast `van` (plek 1 en hoger). deps: { zetWantedVan, wantedVan }. Geeft true als het bericht klopte.
-export const POLITIE_NIVEAU = 3;
+const POLITIE_NIVEAU = 3;
 // Een gast mag niet onbeperkt woningen openzetten (de lijst is begrensd: de oudste valt weg, dus spam sluit andermans woningen; audit 13-12,
 // bevinding 19): een emmer per plek met één klok (world.time), 8 berichten vol en 0,5 per seconde erbij.
 export const INBRAAK_EMMER = 8, INBRAAK_VUL = 0.5;

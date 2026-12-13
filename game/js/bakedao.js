@@ -18,7 +18,7 @@ const STEPS = 8;                       // stappen van RCELL m per richting (32 m
 const DIRS = 8;
 
 // Hoogte (m) van een gebouwrij; zonder cijfer drie verdiepingen.
-export const buildingHeight = (b) => (Number.isFinite(b.h) && b.h > 0 ? b.h : Number.isFinite(b.hm) && b.hm > 0 ? b.hm : 9);
+const buildingHeight = (b) => (Number.isFinite(b.h) && b.h > 0 ? b.h : Number.isFinite(b.hm) && b.hm > 0 ? b.hm : 9);
 
 // buildings: [{ pts: [[x, y], ...] (wereldmeters), h }]. Geeft een Uint8Array(AO_N * AO_N), rij = y van zuid naar noord, of null als
 // niets in deze tegel schaduw geeft (dan staat er niets in de tegel).

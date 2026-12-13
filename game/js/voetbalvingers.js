@@ -52,5 +52,5 @@ export function volgendeSpeler(spelers, bal, eigenId, bezet = []) {
 // De knoppen delen zich aan de kant van de sim: zonder bal is A druk zetten en B tackelen, dus geen nieuwe bits.
 export const KLASSIEK = { a: 'f', b: ' ', x: 'e', y: 'f', lb: 'q', rb: 'control', lt: null, rt: 'shift' };
 // Trilling (haptics.js, per speler): schot, paal en doelpunt.
-export const TRILLING = { schot: 0.35, paal: 0.6, goal: 0.9 };
+const TRILLING = { schot: 0.35, paal: 0.6, goal: 0.9 };
 export const trillingVoor = (soort, laadF = 0) => (soort === 'schot' ? TRILLING.schot + 0.3 * kl(laadF, 0, 1) : TRILLING[soort] || 0);

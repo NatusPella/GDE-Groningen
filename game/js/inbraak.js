@@ -196,7 +196,7 @@ const S_nu = (w) => w.time || 0;
 
 // ---- het lockpickbalkje (DOM) ---------------------------------------------------------------------------------------------------
 let balk = null, cssGeladen = false;
-export function toonPick(m) {
+function toonPick(m) {
   if (typeof document === 'undefined' || !document.body || !document.createElement) return;
   if (!m) { if (balk) balk.hidden = true; return; }
   if (!cssGeladen) { cssGeladen = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./inbraak.css', import.meta.url).href; document.head.appendChild(l); }
@@ -257,7 +257,7 @@ export function inbraakForceer(w, ls, hoe = 'lockpick') {
 }
 
 // Het lockpickbalkje (DOM, tekening in inbraak.css): de tikker, de groene zone en de pennen. null zolang er niet gepickt wordt.
-export function pickModel(ls) {
+function pickModel(ls) {
   const h = ls && huizen.get(ls.b);
   if (!h || !h.pick) return null;
   const z = pickZone(h.pick);

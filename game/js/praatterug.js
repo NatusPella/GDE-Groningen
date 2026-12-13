@@ -20,8 +20,8 @@ export const TALK_KEY = '0';
 
 export const FEAR_LINES = ['Alsjeblieft, ik wil geen gedoe.', 'Ik heb niks gezien!', 'Blijf bij me uit de buurt, hè?'];
 export const COLD_LINES = ['Wat moet je van mij?', 'Loop maar door, hè.', 'Ik heb weinig met je te maken.'];
-export const COLD_BELOW = 30;           // reputatie waaronder mensen kortaf zijn
-export const WARM_FROM = 60;            // en vanaf hier vriendelijk
+const COLD_BELOW = 30;           // reputatie waaronder mensen kortaf zijn
+const WARM_FROM = 60;            // en vanaf hier vriendelijk
 export const WARM_LINES = ['Fijn dat je even stilstaat.', 'Jou ken ik van de krant, toch? Goeie dingen.', 'Mooi dat je er bent, hoor!'];
 
 const pick = (list, roll) => list[Math.floor(Math.max(0, Math.min(0.999999, Number.isFinite(roll) ? roll : 0)) * list.length)];
@@ -70,7 +70,7 @@ export function talkReply(ctx = {}) {
 // Wat de getuige wil zien, naar wat je deed. De som gaat van jouw portemonnee naar zijn zak; een bedrag onder het bedrag lukt niet.
 export const SORRY_FEE = { shot: 120, boom: 200, hit: 100, theft: 150, bike: 60, default: 80 };
 export function sorryFee(kind) { return SORRY_FEE[kind] || SORRY_FEE.default; }
-export const SORRY_REACH = 4.2;   // m: je moet erbij staan
+const SORRY_REACH = 4.2;   // m: je moet erbij staan
 // Kan dit? call = { kind, ped } (het lopende telefoontje), speler { x, y }, geld, sterren (al gezocht: te laat).
 export function sorryPlan(call, speler, money, sterren = 0) {
   if (!call || !call.ped || !speler) return { ok: false, why: 'geen' };

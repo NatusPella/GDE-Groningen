@@ -57,7 +57,7 @@ export const PADEL_PAAR_REGELS = Object.freeze({
 });
 
 // A stable number from the id of a court ('padel-3', 'echt-padel-12', a name): the same court, the same pair.
-export function plekGetal(id) {
+function plekGetal(id) {
   const s = String(id == null ? '' : id);
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }

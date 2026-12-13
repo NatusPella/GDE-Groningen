@@ -12,7 +12,7 @@
 // A tap lasts one frame and the input goes out less often than that, so a tap is never sent as a single frame: the turn
 // signal is held for TAP_HOLD_S, and a gear change flips a bit that stays flipped. The host turns both back into "pressed
 // this frame" by comparing with the byte before. Pure: no DOM, no world.
-export const DRIVE_SHIFT = 1, DRIVE_HANDBRAKE = 2, DRIVE_HORN = 4, DRIVE_TRICK = 8, DRIVE_LEFT = 16, DRIVE_RIGHT = 32, DRIVE_GEAR_UP = 64, DRIVE_GEAR_DOWN = 128;
+const DRIVE_SHIFT = 1, DRIVE_HANDBRAKE = 2, DRIVE_HORN = 4, DRIVE_TRICK = 8, DRIVE_LEFT = 16, DRIVE_RIGHT = 32, DRIVE_GEAR_UP = 64, DRIVE_GEAR_DOWN = 128;
 export const TAP_HOLD_S = 0.3;
 
 const down = (inp, k) => !!(inp && inp.isDown && inp.isDown(k));

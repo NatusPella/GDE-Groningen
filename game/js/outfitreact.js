@@ -53,13 +53,13 @@ export function outfitLine(worn, roll = 0, ch = null) {
 }
 
 // Zwart incognito 's nachts: de kans dat iemand je nakijkt in plaats van groet (pedgreet greetOrStare 'stare').
-export const NIGHT_FROM = 21, NIGHT_TO = 5;
-export const INCOGNITO_STARE = 0.4;
+const NIGHT_FROM = 21, NIGHT_TO = 5;
+const INCOGNITO_STARE = 0.4;
 export const isNightHour = (h) => Number.isFinite(h) && (h >= NIGHT_FROM || h < NIGHT_TO);
 export function outfitStare(worn, hour, ch = null) {
   return outfitKey(worn, ch) === 'set:incognito' && isNightHour(hour) ? INCOGNITO_STARE : 0;
 }
 
 // Hoe vaak een groet over de outfit gaat als er een is (de rest blijft "Moi!").
-export const OUTFIT_GREET_SHARE = 0.55;
+const OUTFIT_GREET_SHARE = 0.55;
 export const outfitSpeaks = (roll) => Number.isFinite(roll) && roll < OUTFIT_GREET_SHARE;

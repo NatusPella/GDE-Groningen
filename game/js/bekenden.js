@@ -7,7 +7,7 @@
 // over het net. Wat een winkelier of bewoner zegt hangt van de eigen teller en reputatie van wie er staat, niet van de host.
 import { devWarn } from './devwarn.js';
 
-export const BEKENDEN_VERSION = 1;
+const BEKENDEN_VERSION = 1;
 export const KENNEN_VAST = 3;      // zoveel verschillende dagen: een vaste klant, een bekende
 export const KENNEN_GOED = 7;      // en dit: een goede bekende
 const MAX_ENTRIES = 300;           // per soort: de oudste vallen af, de opslag blijft klein
@@ -60,7 +60,7 @@ export const VAST_LINES = ['Zelfde als altijd?', 'Daar is onze vaste klant weer!
 export const GOED_LINES = ['U hoort hier bijna bij het meubilair.', 'Voor u maak ik het extra mooi.', 'Hé, de beste klant van de straat!'];
 export const WANTED_LINES = ['Ik heb niks gezien, hoor.', 'Ik weet van niks. Echt niet.', 'Ik hoor niks en ik zie niks.'];
 export const SHADY_LINES = ['Ik heb u wel gezien, hoor.', 'Houd uw handen maar in uw zakken.', 'Netjes betalen, hè?'];
-export const SHADY_BELOW = 30;     // reputatie waaronder een winkelier je wantrouwt
+const SHADY_BELOW = 30;     // reputatie waaronder een winkelier je wantrouwt
 
 // De zin van wie achter de balie staat, of null (dan zegt de balie zijn gewone zin). bezoeken = metCount('pand', zaad) VOOR dit
 // bezoek; sterren = world.wanted; score = reputatie (0..100); roll 0..1 kiest uit de lijst.

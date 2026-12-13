@@ -2,7 +2,7 @@
 // zwaailicht"; now the same button does something in every vehicle: a car, van or bike flashes its high beam (longer and stronger
 // cone, nightlights3d.js), a police car or ambulance keeps its siren. Pure: a vehicle in, a flag or a factor out; no world, no DOM.
 export const HIGH_BEAM_REACH = 1.7;  // the cone and the spot reach 70% further
-export const HIGH_BEAM_LIGHT = 1.45; // and shine a bit stronger
+const HIGH_BEAM_LIGHT = 1.45; // and shine a bit stronger
 
 // Which vehicles have headlights to switch: the ones on a road, not a boat, a train, an aircraft or a wreck.
 export function canHighBeam(v) {
