@@ -93,7 +93,7 @@ export function updateVaarlijn3D(dt, scene, route, getAhead, world, color) {
       pts = herbemonster(ahead, terugval ? 0.8 : VAARLIJN.STEP_M);
     }
     const map = world && world.map;
-    const extra = 0.5 * waterSwellAmp();   // boven de golftoppen, niet erdoorheen
+    const extra = 1.2 * waterSwellAmp();   // boven de golftoppen (de top is de hele amplitude), niet erdoorheen (#1037)
     const yAt = (x, y) => (map ? waterSurfaceAt(map, x, y) : -2.3) + extra;
     const p0 = route.pts[route.idx];
     const along0 = route.cum ? route.cum[route.idx] + Math.hypot(route.px - p0[0], route.py - p0[1]) : 0;
