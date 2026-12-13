@@ -8,17 +8,19 @@ import { travelModeOf, vehicleMode, oneWayFor } from './roadaccess.js';
 import { gastVrijgesteld } from './flitspaalrules.js';
 import { exempt, charge, agentWatching, roadUnder } from './trafficlaw.js';
 import { hoofdspeler } from './players.js';
+import { updateParkeerbon, BON_BEDRAG, BON_TEKST } from './parkeerbon.js'; // golf4-g1 (B10): the yellow note of Hoofdagent Wolthuis
 import { signalTick } from './signalcheck.js'; // golf4-g1 (B8): a sharp turn without a signal gets a word from the agent, no fine
 import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
 
-export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45, zonderKnipper: 0 }; // zonderKnipper: only a word (B8); the kinds go over the wire by index, so new ones go at the end
+export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45, zonderKnipper: 0, parkeerbon: BON_BEDRAG }; // zonderKnipper: only a word (B8); the kinds go over the wire by index, so new ones go at the end
 const OFFENCE_TEXT = {
   roodLicht: 'Door rood gereden',
   tegenVerkeer: 'Tegen het verkeer in gereden',
   teHard: 'Te hard gereden',
+  parkeerbon: BON_TEKST,
   zonderKnipper: 'Agent: afslaan zonder te knipperen, meneer? Dat kost niks, doe het toch',
 };
-const COOLDOWN_S = { roodLicht: 20, tegenVerkeer: 45, teHard: 60, zonderKnipper: 90 };
+const COOLDOWN_S = { roodLicht: 20, tegenVerkeer: 45, teHard: 60, zonderKnipper: 90, parkeerbon: 0 };
 const WATCH_M = 45;
 const MOVING_MS = 3;
 const LINE_REACH_M = 5; // sideways reach of a stop line
@@ -117,6 +119,8 @@ function stepOffences(s, dt, world, v, mode, probes, report) {
 export function updateOffences(dt, world, probes = {}) {
   if (!dt) return 0;
   guestOffences(dt, world, probes);
+  // the note under the wiper: the host's own vehicle pays with his money, a guest's vehicle sends him the fine (coopVerkeersboete)
+  updateParkeerbon(dt, world, (slot) => { if (slot > 0) { if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, 'parkeerbon'); } else settle(world, 'parkeerbon'); });
   const p = hoofdspeler(world), v = p && p.inVehicle;
   if (!v || v.isHeli || v.isBoat || v.wrecked || exempt(world, v)) { idle(st); return 0; }
   const mode = travelModeOf(world);
