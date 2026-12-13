@@ -6230,6 +6230,66 @@
       ]
     },
     {
+      "id": "golf4g3-padel-potje",
+      "titel": "Golf 4, padel: een potje alleen op de baan van Paddepoel-Noord, op dezelfde simulatie als samen spelen (paar van de baan, lob en smash uit de situatie; nog niet in beeld bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2269.79,
+        "y": -1854.98
+      },
+      "cam": [
+        -9,
+        -7,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.6
+      ],
+      "acties": [
+        {
+          "eval": "window.__padel.start(); window.__padel.auto(true);"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
+      "id": "golf4g3-golf-raakmoment",
+      "titel": "Golf 4, pitch en putt: het raakmoment na het loslaten met de balk, de wind en de gekozen loft in de strook (nog niet in beeld bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "x": -933.5,
+        "y": 1898.3
+      },
+      "cam": [
+        -9,
+        -7,
+        3.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.6
+      ],
+      "acties": [
+        {
+          "eval": "window.__pitchputt.start(true);"
+        },
+        {
+          "wacht": 60
+        },
+        {
+          "toets": "w"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
       "id": "golf4g1-limietbord",
       "titel": "Limietbordje naast de snelheidsmeter (Escapade op de Grote Markt)",
       "soort": "rijden",

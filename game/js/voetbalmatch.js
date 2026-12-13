@@ -12,6 +12,7 @@ import {
 import { makeBall, stepBall, zetBal, ballSpeed } from './voetbalbal.js';
 import { aiIntentie, besteOntvanger, NIETS } from './voetbalai.js';
 import { NEUTRALE_BONUS } from './voetbalkarakter.js';
+import { doorsteekGevraagd, voorsprongS, schotProfiel } from './voetbalvingers.js';
 import { setupExtraRules, judgeFoul, pasBeoordelingToe, blessureWissels, rustWissels, offsideAtKick, penaltySpot, noteer } from './voetbalextrarules.js';
 
 export const FASEN = ['intro', 'aftrap', 'spel', 'hervat', 'goal', 'rust', 'eind', 'klaar'];
@@ -69,7 +70,7 @@ export function makeMatch(deeln = [], { duur = 'normaal', stand: level = 'standa
     const team = humanTeam(d), k = nTeam[team]++;
     return { team, k };
   }).map(({ team, k }, j) => { const d = deeln[j]; return {
-    slot: d.slot, naam: d.naam || 'Speler', char: d.char || null, team, ctl: team * perTeam + (order[team][k] != null ? order[team][k] : order[team][order[team].length - 1]), weg: false, laad: { schot: 0, lang: 0 }, vorig: 0, vorigW: 0, wisselCd: 0, autoT: 0, doelpunten: 0, schoten: 0, assist: 0, inv: NEUTRAAL, bonus: { ...NEUTRAAL_FAC, ...NEUTRALE_BONUS, ...(d.bonus || null) },
+    slot: d.slot, naam: d.naam || 'Speler', char: d.char || null, team, ctl: team * perTeam + (order[team][k] != null ? order[team][k] : order[team][order[team].length - 1]), weg: false, laad: { schot: 0, lang: 0, pass: 0 }, vorig: 0, vorigW: 0, wisselCd: 0, autoT: 0, doelpunten: 0, schoten: 0, assist: 0, inv: NEUTRAAL, bonus: { ...NEUTRAAL_FAC, ...NEUTRALE_BONUS, ...(d.bonus || null) },
   }; });
   for (const mm of humans) { players[mm.ctl].slot = mm.slot; players[mm.ctl].laatsteMens = mm.slot; }
   const duurHelft = duurVan(formaat, duur);
@@ -272,7 +273,7 @@ function humanIntent(m, p, human, dt) {
         const vx = ax - p.x, vy = gy - p.y, l = Math.hypot(vx, vy) || 1;
         dx = vx / l; dy = vy / l;
       }
-      it.kick = { soort: 'schot', kracht: laadK(human.laad.schot), dx, dy, doel: -1 };
+      it.kick = { soort: 'schot', kracht: laadK(human.laad.schot), dx, dy, doel: -1, profiel: schotProfiel(human.laad.schot) };
       human.laad.schot = 0;
     }
     if (!it.kick) {
@@ -282,13 +283,15 @@ function humanIntent(m, p, human, dt) {
         human.laad.lang = 0;
       }
     }
-    if (!it.kick && edge(KNOP.PASS)) {
+    if (b & KNOP.PASS) human.laad.pass += dt;
+    if (!it.kick && los(KNOP.PASS)) {   // Pass loslaten: kort is een gewone pass, vasthouden een doorsteek (voetbalvingers.js)
+      const doorsteek = doorsteekGevraagd(human.laad.pass); human.laad.pass = 0;
       const q = besteOntvanger(m, p, { richting: wijst ? ri : null, geenKeeper: false, minScore: 0.1 });
-      if (q) { const d = dist(p, q); it.kick = { soort: 'pass', kracht: kl((d - 2) / (PITCH.L * 0.62) + 0.2, 0.2, 1), dx: q.x - p.x, dy: q.y - p.y, doel: q.id }; }
+      if (q) { const d = dist(p, q); it.kick = { soort: 'pass', kracht: kl((d - 2) / (PITCH.L * 0.62) + 0.2, 0.2, 1), dx: q.x - p.x, dy: q.y - p.y, doel: q.id, doorsteek }; }
       else it.kick = { soort: 'pass', kracht: 0.45, dx: ri.x, dy: ri.y, doel: -1 };
     }
   } else {
-    human.laad.schot = 0; human.laad.lang = 0;
+    human.laad.schot = 0; human.laad.lang = 0; human.laad.pass = 0;
     if (p.rol === 'keeper') { if (edge(KNOP.SCHOT) || edge(KNOP.TACKLE) || edge(KNOP.PASS)) it.duik = { dx: Math.abs(a.dx) > 0.2 ? Math.sign(a.dx) : 0, dy: 0 }; }
     else if (edge(KNOP.TACKLE) && live) it.tackle = true;
   }
@@ -334,18 +337,18 @@ function schop(m, p, kick) {
   const ontv = kick.doel != null && kick.doel >= 0 ? m.spelers[kick.doel] : null;
   let distance = 0;
   if (ontv) {
-    const tx = ontv.x + ontv.vx * 0.45, ty = ontv.y + ontv.vy * 0.45;
+    const vs = voorsprongS(!!kick.doorsteek), tx = ontv.x + ontv.vx * vs, ty = ontv.y + ontv.vy * vs;
     distance = Math.hypot(tx - p.x, ty - p.y);
     if (distance > 0.5) { dx = (tx - p.x) / distance; dy = (ty - p.y) / distance; }
   }
   const humanP = p.slot != null;
   const basis = humanP ? 0.035 / bonusVan(m, p).schot : p.spreiding / bonusVan(m, p).schot;
-  let spreiding = kick.soort === 'schot' ? basis + Math.abs(k - 0.85) * 0.1 : kick.soort === 'lang' ? basis * 0.6 + 0.02 : basis * 0.35 + 0.01;
+  let spreiding = kick.soort === 'schot' ? (basis + Math.abs(k - 0.85) * 0.1) * (kick.profiel ? kick.profiel.spreidingFactor : 1) : kick.soort === 'lang' ? basis * 0.6 + 0.02 : basis * 0.35 + 0.01;
   if (p.stun > 0) spreiding += 0.08;
   const a = Math.atan2(dy, dx) + (m.rng() * 2 - 1) * spreiding;
   const ca = Math.cos(a), sa = Math.sin(a);
   let vh, vz = 0;
-  if (kick.soort === 'schot') { vh = (8 + 16 * k) * (PITCH.L > 60 ? 1.15 : 1); vz = 0.5 + 2.4 * k * (0.25 + 0.75 * m.rng()); }
+  if (kick.soort === 'schot') { vh = (8 + 16 * k) * (PITCH.L > 60 ? 1.15 : 1); vz = (0.5 + 2.4 * k * (0.25 + 0.75 * m.rng())) * (kick.profiel ? kick.profiel.hoogte : 1); }
   else if (kick.soort === 'lang') {
     const D = kl(ontv && distance > 0 ? distance : PITCH.L * 0.2 + PITCH.L * 0.62 * k, 6, PITCH.L * 0.8), th = 0.62;
     const v = Math.sqrt(D * G / Math.sin(2 * th)) * 1.07;

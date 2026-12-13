@@ -9,7 +9,8 @@ import { pitchHudModel, baanPop, UITLEG_ID } from './pitchstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { getSettings } from './settings.js';
-import { cleanDifficulty, difficultyRecordKey, scaleTargetSignedRound } from './difficulty.js'; // #800
+import { cleanDifficulty, difficultyRecordKey, scaleTargetSignedRound, getDifficultyLevel } from './difficulty.js'; // #800
+import { raakVenster, raakStand, raakAfwijking, slagVanRaak, RAAK_DUUR, RAAK_DOEL, kiesLoft, loftVan, windVoorBaan, windVersnelling, windOpAim, putlijnPunten, kanDoordrukken, VLUG_FACTOR } from './golfslag.js'; // golf 4: raakmoment, hoog of laag, wind
 import { showCard } from './hudcards.js';
 import { activityBlock, iconDisc } from './activitykit.js';
 import { loopbaanVerdien, premieVanLaatste } from './loopbaanlive.js';
@@ -324,6 +325,8 @@ function beginHole(w) {
   g.phase = 'aim';
   g.phaseT = 0;
   g.cam = null;
+  g.wind = windVoorBaan(h.n); // golf 4: de wind komt uit het baannummer, dus elke speler heeft dezelfde wind
+  g.loft = 'normaal';
   setLie(w);
   etqSay(w, etqBegin(g.etq, h.par));
 }
@@ -391,7 +394,8 @@ function shoot(w, power, over = {}) {
   const opts = { groundAt: groundAtFor(w) };
   let res;
   if (kind === 'putt') res = putt(h, from, yaw, power, opts);
-  else res = pitch(h, from, yaw, power, g.online ? makeRng(443 + g.hole * 101 + g.strokes * 7919) : g.rng, g.bunker, opts);
+  else res = pitch(h, from, yaw, power, g.online ? makeRng(443 + g.hole * 101 + g.strokes * 7919) : g.rng, g.bunker, { ...opts, raak: over.raak, loft: loftVan(g.loft), wind: windVersnelling(g.wind) }); // zonder raakmoment (de testbank) valt hij terug op het toeval
+  g.vlug = false;
   g.anim = { kind, trace: res.trace, events: res.events, ei: 0, t: 0, rollT: 0, res, from };
   g.strokes++;
   g.phase = 'ball';
@@ -518,7 +522,12 @@ function updateGame(w, dt) {
     if (g.hole === 0 && !g.online && !g.charging && g.b.spelers.every((s) => s.slagen === 0)) {
       for (let k = 1; k <= MAX_SPELERS; k++) if (input.wasPressed(String(k)) && spelerAantal(k) !== g.players.length) { kiesSpelers(w, k); break; }
     }
-    if (input.isDown(' ')) {
+    if (!putting) { // hoog of laag (W en S), alleen bij een pitch
+      if (input.wasPressed('w') || input.wasPressed('arrowup')) g.loft = kiesLoft(g.loft, 1);
+      if (input.wasPressed('s') || input.wasPressed('arrowdown')) g.loft = kiesLoft(g.loft, -1);
+    }
+    if (g.wachtLos) { if (!input.isDown(' ')) g.wachtLos = false; } // Spatie die het wachten wegdrukte start geen lading
+    else if (input.isDown(' ')) {
       g.charging = true;
       zetUitlegGezien(UITLEG_ID);
       g.charge = Math.min(1, g.charge + dt / ((putting ? CHARGE_PUTT : CHARGE_PITCH) * (input.isDown('shift') ? 1.8 : 1)));
@@ -526,11 +535,25 @@ function updateGame(w, dt) {
       g.charging = false;
       const power = Math.max(0.04, g.charge);
       g.charge = 0;
-      shoot(w, power);
+      if (putting) shoot(w, power);
+      else { g.phase = 'raak'; g.phaseT = 0; g.raak = { power, t: 0, venster: raakVenster(g.bunker, getDifficultyLevel()) }; } // het raakmoment: nog een klik bepaalt de spreiding
+    }
+  } else if (g.phase === 'raak') {
+    const r = g.raak;
+    r.t += dt;
+    const klik = input.wasPressed(' ');
+    if (klik || r.t >= RAAK_DUUR) {
+      const sl = slagVanRaak(raakAfwijking(klik ? r.t : RAAK_DUUR + 1, r.venster));
+      g.raak = null;
+      g.wachtLos = input.isDown(' ');
+      shoot(w, r.power, { raak: sl });
+      g.flash = { text: sl.tekst, t: 1.8, bad: !sl.zuiver && Math.abs(sl.afw) > 0.45 };
     }
   } else if (g.phase === 'ball') {
-    stepBall(w, dt);
+    if (kanDoordrukken(g.phase) && input.wasPressed(' ')) g.vlug = true; // Spatie drukt de balvlucht door
+    stepBall(w, dt * (g.vlug ? VLUG_FACTOR : 1));
   } else if (g.phase === 'landed') {
+    if (kanDoordrukken(g.phase) && input.wasPressed(' ')) { g.phaseT = 99; g.wachtLos = true; }
     if (g.phaseT > 1.4) {
       if (g.b && g.volgende && g.volgende !== g.players[g.pi].id) {
         naarSpeler(g, g.volgende);
@@ -539,7 +562,8 @@ function updateGame(w, dt) {
       setLie(w); g.phase = 'aim'; g.phaseT = 0; g.cam = null;
     }
   } else if (g.phase === 'holeDone') {
-    if (g.phaseT > 3) nextHole(w);
+    const druk = kanDoordrukken(g.phase) && input.wasPressed(' ');
+    if (g.phaseT > 3 || druk) { if (druk) g.wachtLos = true; nextHole(w); } // Spatie die de baan wegdrukt start geen lading op de volgende tee
   }
   if (game === g) etqSay(w, etqStep(g.etq, dt, { laadt: charging, draait: turning, schiet: g.strokes > shotsBefore }));
 }
@@ -656,6 +680,9 @@ function say(w, kind, force = false, after = false) {
 // De richtlijn met baan-preview: de bal zoals hij gaat rollen met de kracht van dit moment (de lading, of anders het streepje), zonder
 // spreiding: een putt laat zijn breuk zien, een pitch zijn boog, de plek waar hij landt (de ring) en waar hij blijft liggen (het streepje).
 // Gerekend met dezelfde motor als de slag zelf (golfphysics.js), alleen als richting of kracht verandert.
+// De kracht die de vlag haalt (het streepje op de meter): bij een pitch rekent de gekozen loft mee (een hoge bal klimt, dus korter).
+const markKracht = (g, dist, putting) => (putting ? straightPower(dist) : powerForCarry(dist / loftVan(g.loft).carry));
+
 function previewLine(w) {
   const g = game;
   if (!built) return;
@@ -663,15 +690,18 @@ function previewLine(w) {
   const h = HOLES[g.hole];
   const putting = mode(g) === 'putt';
   const dist = Math.hypot(h.cup.x - g.lie.x, h.cup.y - g.lie.y);
-  const power = g.charging ? Math.max(0.04, g.charge) : putting ? straightPower(dist) : powerForCarry(dist);
-  const sig = [g.yaw.toFixed(3), power.toFixed(2), g.lie.x.toFixed(2), g.lie.y.toFixed(2), putting ? 1 : 0].join('|');
+  const power = g.charging ? Math.max(0.04, g.charge) : markKracht(g, dist, putting);
+  const niveau = getDifficultyLevel();
+  const sig = [g.yaw.toFixed(3), power.toFixed(2), g.lie.x.toFixed(2), g.lie.y.toFixed(2), putting ? 1 : 0, g.loft, niveau].join('|');
   if (aimLine === sig) return;
   aimLine = sig;
   const opts = { groundAt: groundAtFor(w) };
-  const res = putting ? putt(h, g.lie, g.yaw, power, opts) : pitch(h, g.lie, g.yaw, power, () => 0.5, g.bunker, opts);
+  // golf 4: de lijn van een pitch laat zijn boog zien met de gekozen loft (de wind alleen op Ontspannen: anders reken je hem zelf); die van een putt hooguit
+  // het eerste stuk (op Ontspannen de hele lijn), zodat je de breuk zelf moet lezen aan de pijltjes en de hellingzin
+  const res = putting ? putt(h, g.lie, g.yaw, power, opts) : pitch(h, g.lie, g.yaw, power, () => 0.5, g.bunker, { ...opts, raak: slagVanRaak(0), loft: loftVan(g.loft), wind: niveau === 'ontspannen' ? windVersnelling(g.wind) : undefined });
   const tr = res.trace;
   const pos = built.line.geometry.attributes.position;
-  const n = Math.min(PREVIEW_PTS, tr.length);
+  const n = Math.min(PREVIEW_PTS, putting ? putlijnPunten(tr, niveau) : tr.length);
   for (let i = 0; i < n; i++) {
     const q = tr[n === tr.length ? i : Math.round((i / (n - 1)) * (tr.length - 1))];
     pos.setXYZ(i, q[0], BALL_R + 0.04 + Math.max(0, q[2]), q[1]);
@@ -680,7 +710,8 @@ function previewLine(w) {
   pos.needsUpdate = true;
   built.line.visible = true;
   const mark = putting ? res.end : res.landing;
-  built.ring.visible = true;
+  built.ring.visible = !putting || niveau === 'ontspannen'; // de ring zou anders de uitkomst van de putt verklappen
+  if (!built.ring.visible) return;
   built.ring.scale.setScalar(putting ? 0.35 : 1);
   built.ring.position.set(mark.x, 0.1, mark.y);
 }
@@ -779,10 +810,12 @@ function updateHud(w) {
   const solo = !g.online && !meerdere(g);
   if (g.bordAan !== !solo) { g.bordAan = !solo; if (solo) board.hide(); else board.show(); }
   if (solo) {
-    const mk = putting ? straightPower(dist) : powerForCarry(dist);
+    const mk = markKracht(g, dist, putting);
+    const raakFase = g.phase === 'raak' && g.raak;
     simHudTik(0, pitchHudModel({
+      wind: windOpAim(g.wind, g.yaw).tekst, loft: loftVan(g.loft).naam,
       fase: g.phase, laden: g.charging, putten: putting, baan: h.n, banen: HOLES.length, par: h.par, slag: g.phase === 'aim' ? g.strokes + 1 : g.strokes, vlag: dist, club: putting ? 'Putter' : 'Wedge', zand: g.bunker,
-      lading: g.charge, doel: clamp(mk, 0, 1), totaal: relText(cardTotals(g.card).rel), flash: g.flash ? g.flash.text : '', slecht: !!(g.flash && g.flash.bad), helling: g.phase === 'aim' && putting ? slopeText(g) : '', uitleg: !uitlegGezien(UITLEG_ID),
+      lading: raakFase ? raakStand(g.raak.t) : g.charge, doel: raakFase ? RAAK_DOEL : clamp(mk, 0, 1), totaal: relText(cardTotals(g.card).rel), flash: g.flash ? g.flash.text : '', slecht: !!(g.flash && g.flash.bad), helling: g.phase === 'aim' && putting ? slopeText(g) : '', uitleg: !uitlegGezien(UITLEG_ID),
     }));
     return;
   }
@@ -792,7 +825,7 @@ function updateHud(w) {
   const wie = multi ? g.players[g.pi].naam : '';
   const online = g.online ? wedScoreRijen(w) : [];
   const stand2 = online.length ? `<span>${online.map((r) => `${r.weg ? `<s>${r.naam}</s> weg` : `${r.naam} ${relText(r.rel)} (${r.banen}/${HOLES.length})`}`).join(' · ')}</span>` : '';
-  const row = stand2 + golfRij({ wie, baan: h.n, banen: HOLES.length, par: h.par, slag: g.phase === 'aim' ? g.strokes + 1 : g.strokes, vlag: dist, club: putting ? 'Putter' : 'Wedge', ondergrond: g.bunker ? 'zand' : 'gras' });
+  const row = stand2 + golfRij({ wie, baan: h.n, banen: HOLES.length, par: h.par, slag: g.phase === 'aim' ? g.strokes + 1 : g.strokes, vlag: dist, club: putting ? 'Putter' : 'Wedge', ondergrond: g.bunker ? 'zand' : 'gras' }) + (putting ? '' : `<span>${windOpAim(g.wind, g.yaw).tekst} · bal ${loftVan(g.loft).naam.toLowerCase()}</span>`);
   const cells = g.card.holes.map((c, i) => ({ t: c.done ? String(c.strokes) : i === g.hole ? `${g.strokes || '·'}` : String(c.n), cls: `${i === g.hole ? 'on' : ''} ${c.done ? (c.strokes <= c.par ? 'good' : 'bad') : ''}` }));
   const extra = multi ? scoreTabel({
     nummers: HOLES.map((hh) => hh.n),
@@ -802,16 +835,17 @@ function updateHud(w) {
       return { id: s.id, naam: s.naam, aanDeBeurt: i === g.pi, klaar: !!(st && st.klaar), totaal: relText(cardTotals(s.card).rel), cellen: s.card.holes.map((c, k) => scoreCel(c, k, g.hole, st ? st.slagen : 0)) };
     }),
   }) : '';
-  const mark = putting ? straightPower(dist) : powerForCarry(dist);
-  const flash = g.flash ? g.flash.text : g.phase === 'wacht' ? 'Alle banen af: wachten op de anderen' : g.phase === 'aim' ? (putting ? slopeText(g) : g.bunker ? 'Uit het zand: meer spreiding' : 'Mik op de vlag') : '';
+  const mark = markKracht(g, dist, putting);
+  const flash = g.flash ? g.flash.text : g.phase === 'raak' ? 'Druk Spatie op het raakpunt' : g.phase === 'wacht' ? 'Alle banen af: wachten op de anderen' : g.phase === 'aim' ? (putting ? slopeText(g) : g.bunker ? 'Uit het zand: meer spreiding' : 'Mik op de vlag') : '';
   // #597: de hulptekst noemt hooguit zes toetsen; de rest staat in Besturing > Hulp.
   const help = g.phase === 'aim'
-    ? `${key('A')}${key('D')} richten (${key('SHIFT')}: fijn) · ${key('SPATIE')} kracht · ${key('BACKSPACE')} stoppen · totaal ${relText(t.rel)}${g.hole === 0 && g.b.spelers.every((s) => s.slagen === 0) ? ' · met 2-4 spelers samen op dit scherm' : ''}`
+    ? `${key('A')}${key('D')} richten · ${key('SPATIE')} kracht en raakmoment${putting ? '' : ` · ${key('W')}${key('S')} hoog of laag`} · ${key('BACKSPACE')} stoppen · totaal ${relText(t.rel)}${g.hole === 0 && g.b.spelers.every((s) => s.slagen === 0) ? ' · met 2-4 spelers samen op dit scherm' : ''}`
     : `Totaal ${relText(t.rel)} · ${key('BACKSPACE')} stoppen`;
   // de krachtbalk: de kleur zegt hoe dicht je bij het streepje zit (groen ver, geel dichtbij, oranje te hard), de tekst het getal
   const v = g.charge, nabij = Math.abs(v - mark);
   const kleur = v > mark + 0.12 ? 'var(--mk-job, #ff9a3c)' : nabij < 0.04 ? 'var(--mk-mission, #e8c93a)' : ACCENT; // status via de tokens (#479, #597)
-  board.set({ row, cells: multi ? null : cells, extra, meter: g.phase === 'aim' ? { v, mark: clamp(mark, 0, 1), color: kleur, text: krachtTekst(v) } : null, flash, bad: !!(g.flash && g.flash.bad), help });
+  const raakM = g.phase === 'raak' && g.raak ? { v: raakStand(g.raak.t), mark: RAAK_DOEL, color: ACCENT, text: 'Raak!' } : null;
+  board.set({ row, cells: multi ? null : cells, extra, meter: g.phase === 'aim' ? { v, mark: clamp(mark, 0, 1), color: kleur, text: krachtTekst(v) } : raakM, flash, bad: !!(g.flash && g.flash.bad), help });
 }
 
 // --- playing against others (#443) --------------------------------------------------------------------------------------

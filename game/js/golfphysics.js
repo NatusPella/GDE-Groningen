@@ -38,7 +38,7 @@ export function lanceer(yaw, carry, loft = LOFT) {
 
 // Laat de bal lopen tot hij ligt, in de hole valt of in het water plonst.
 // bal: { x, y, z?, vx, vy, vz? } (z is de hoogte van het midden boven de grond; staat de bal op de grond: BALL_R)
-// opties: { maxT, sterkte (slag), drag }
+// opties: { maxT, sterkte (slag), drag, wind: { x, y } (een versnelling in m/s², alleen in de lucht, golfslag.js windVersnelling) }
 // Geeft { end, holed, water, rest, passed, landing, t, trace: [[x, y, hoogte, snelheid] per SAMPLE], events: [{ t, kind, x, y, k }] }
 // events: 'slag' (k = kracht 0..1), 'stuiter' (k = inslag 0..1), 'zand', 'plons', 'rand' (de bal tikt de rand en gaat eroverheen), 'hole', 'rust'.
 export function simulate(T, bal, o = {}) {
@@ -46,6 +46,7 @@ export function simulate(T, bal, o = {}) {
   const cup = T.cup, cupR = T.cupR || CUP_R;
   const maxT = o.maxT || MAX_T;
   const drag = o.drag ?? 0.012;
+  const wx = (o.wind && o.wind.x) || 0, wy = (o.wind && o.wind.y) || 0;   // golf 4: wind duwt de bal alleen zolang hij vliegt
   const trace = [], events = [];
   let t = 0, nextS = 0, holed = false, water = false, rest = false, passed = 0, landing = null, inCup = false, plugged = false;
   const ev = (kind, k = 0) => events.push({ t: Math.round(t * 1000) / 1000, kind, x, y, k: Math.round(k * 100) / 100 });
@@ -57,7 +58,7 @@ export function simulate(T, bal, o = {}) {
       // in de lucht
       vz -= G * DT;
       const f = 1 - drag * DT;
-      vx *= f; vy *= f;
+      vx = vx * f + wx * DT; vy = vy * f + wy * DT;
       x += vx * DT; y += vy * DT; z += vz * DT; t += DT;
       if (z <= BALL_R && vz < 0) {
         const sf = T.surface(x, y);

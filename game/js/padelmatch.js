@@ -6,10 +6,14 @@
 // tekenen (maakPadelSpiegel). Een stoel zonder speler (maatje of wie wegviel) wordt door de AI gespeeld; wie wegvalt krijgt niets en de rest
 // speelt door. Valt een hele ploeg weg, dan wint de andere ploeg met de hand op de rug.
 import { clamp } from './minigamekit.js';
-import { COURT, scorePoint, judgeServeHit, serveInBox, serveFault, wallKind, judgeWall } from './padelrules.js';
+import { COURT, SET_GAMES, scorePoint, judgeServeHit, serveInBox, serveFault, wallKind, judgeWall } from './padelrules.js';
+import { MAATJE, PADEL_STIJLEN } from './padelprofielen.js';
 
-export const GAMES_TE_WINNEN = 3;   // een korte set: wie het eerst drie games heeft
-export const MATCH_CAP = 300;       // daarna een beslissend punt
+// Golf 4: dit is de ENE padelsimulatie. Een potje alleen (padel.js) draait er ook op, met één mens en drie stoelen van de
+// computer; padel.js houdt alleen het beeld, het bord en de beloning. Wat hier aan slag, bal of AI verandert, geldt dus in
+// één keer voor alleen spelen, voor wie het spel opende en voor elke gast.
+export const GAMES_TE_WINNEN = SET_GAMES; // een korte set, alleen en samen even lang (padelrules.js)
+export const MATCH_CAP = 240;       // daarna een beslissend punt (alleen en samen hetzelfde getal)
 export const PRIJZEN_PADEL = [0, 80, 40]; // geld per plek (1 = winnaars, 2 = verliezers), in de eigen portemonnee
 export const STAND_HZ = 12;
 export const FASEN = ['intro', 'serve', 'rally', 'point', 'outro', 'klaar'];
@@ -18,8 +22,11 @@ const W2 = COURT.W / 2, L2 = COURT.L / 2, NET_H = COURT.NET_H, BALL_R = 0.05, G 
 const REACH = 1.45, REACH_Z = 2.4, LATE_S = 0.15, SWING_T = 0.32, SWING_BUF = 0.24;
 const SPEED_MENS = 5.8, SPEED_AI = 4.3, SPEED_MAATJE = 3.2;
 const INTRO_S = 2.6, POINT_S = 1.5, OUTRO_S = 1.2;
-const AI = { miss: 0.03, err: 0.05, smash: 0.4, pace: 1.4 };
 const AI_NAMEN = ['Hinderk', 'Grietje'];
+// Slagsoorten zonder vier knoppen: een hoge bal (boven HOOG_Z) wordt vanzelf een smash als je voor de servicelijn staat en
+// een bandeja (trager, diep, veilig) als je erachter staat; de lob is Rennen (Shift, bit 0 van de invoer) erbij.
+export const HOOG_Z = 1.8;
+export const KNOP_LOB = 1, KNOP_SLAG = 2;
 const fin = (x) => Number.isFinite(x);
 const q2 = (x, d = 2) => { const m = 10 ** d; return Math.round((Number(x) || 0) * m) / m; };
 const kant = (team) => (team === 0 ? -1 : 1);   // het teken van v op de helft van de ploeg
@@ -37,13 +44,14 @@ export function stapSnelheid(du, dv, dt) {
 }
 
 // De stoelen: de mensen verdelen zich over twee ploegen (host links, de eerste gast tegenover, dan om en om); lege stoelen krijgen een AI-naam.
-export function indeling(deeln) {
+export function indeling(deeln, aiNamen = null) {
   const mens = (deeln || []).slice(0, MAX_SPELERS_PADEL);
   const volgorde = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  const namen = Array.isArray(aiNamen) && aiNamen.length ? aiNamen : AI_NAMEN;
   let ai = 0;
   return volgorde.map(([team, idx], i) => {
     const d = mens[i];
-    return { team, idx, slot: d ? d.slot : null, naam: d ? d.naam : AI_NAMEN[ai++ % AI_NAMEN.length], char: d ? d.char || null : null };
+    return { team, idx, slot: d ? d.slot : null, naam: d ? d.naam : namen[ai++ % namen.length], char: d ? d.char || null : null };
   });
 }
 export const ploegNaam = (stoelen, team) => {
@@ -54,17 +62,35 @@ export const ploegNaam = (stoelen, team) => {
 function maakStoel(i, st) {
   const f = vooruit(st.team);
   const u = (st.idx ? -2.2 : 1.5) * f, v = kant(st.team) * (st.idx ? 2.6 : 8.4);
-  return { ...st, i, u, v, hu: st.idx ? u : -f * 2.3, hv: v, speed: 0, swing: 0, buf: 0, prevSw: false, sinceHot: 9, weg: false };
+  return { ...st, i, u, v, hu: st.idx ? u : -f * 2.3, hv: v, speed: 0, swing: 0, buf: 0, prevSw: false, sinceHot: 9, weg: false, achter: false };
 }
 
-export function maakPadel(deeln, { rng = Math.random, gamesTeWinnen = GAMES_TE_WINNEN } = {}) {
+// profiel: hoe een ploeg zonder mensen speelt (padelprofielen.js aiProfiel; het paar van de baan en de moeilijkheid van de
+// speler). aiNamen: de namen van de lege stoelen, in de volgorde van de stoelen. Een stoel van de computer naast een mens is
+// altijd het maatje (MAATJE): die speelt voor iedereen gelijk.
+export function maakPadel(deeln, { rng = Math.random, gamesTeWinnen = GAMES_TE_WINNEN, profiel = null, aiNamen = null, cap = MATCH_CAP } = {}) {
   const m = {
-    fase: 'bezig', phase: 'intro', phaseT: INTRO_S, t: 0, n: 0, rng, gamesTeWinnen,
-    stoelen: indeling(deeln).map((s, i) => maakStoel(i, s)),
+    fase: 'bezig', phase: 'intro', phaseT: INTRO_S, t: 0, n: 0, rng, gamesTeWinnen, cap,
+    stoelen: indeling(deeln, aiNamen).map((s, i) => maakStoel(i, s)),
     games: [0, 0], points: [0, 0], serveTeam: 0, serveIdx: [0, 0], server: 0, serverStoel: null, faults: 0, rally: 0, bestRally: 0,
     capped: false, lastWinner: -1, ball: null, pred: null, chaser: null, aiMiss: false, shotQ: 0.5, late: 0, flash: null, ev: [], winnaar: null, opruimen: 0,
   };
   m.namen = [ploegNaam(m.stoelen, 0), ploegNaam(m.stoelen, 1)];
+  // een ploeg die met een mens begon verliest als die wegvalt; een ploeg van de computer (een potje alleen) kan niet wegvallen
+  m.hadMens = [0, 1].map((t) => m.stoelen.some((s) => s.team === t && s.slot !== null));
+  const pr = { ...PADEL_STIJLEN.allround, ...(profiel || {}) };
+  m.ai = [0, 1].map((t) => (m.hadMens[t] ? MAATJE : pr));
+  for (const t of [0, 1]) {
+    if (m.hadMens[t]) continue;
+    // de opstelling van een paar van de computer volgt zijn stijl: wie staat aan het net
+    const net = m.ai[t].net | 0, k = kant(t), f = vooruit(t);
+    for (const s of m.stoelen) {
+      if (s.team !== t) continue;
+      s.hu = (s.idx ? 2.3 : -2.3) * f; s.hv = k * (s.idx ? (net >= 1 ? 2.8 : 8.0) : net >= 2 ? 4.0 : 8.4);
+      s.u = s.hu; s.v = s.hv;
+    }
+    m.namen[t] = stoelenVan(m, t).map((s) => s.naam).join(' en ');
+  }
   return m;
 }
 const rand = (m, a, b) => a + (b - a) * m.rng();
@@ -98,7 +124,7 @@ function serveSetup(m) {
   for (const s of m.stoelen) { s.buf = 0; s.sinceHot = 9; }
 }
 
-function hitBall(m, stoel, ut, vt, T, fault = false, q = 0.5) {
+function hitBall(m, stoel, ut, vt, T, fault = false, q = 0.5, soort = '') {
   const b = m.ball, side = stoel.team;
   m.shotQ = q;
   b.serve = false; // een return is geen serve meer (de serve zet de vlag na zijn eigen slag)
@@ -119,7 +145,7 @@ function hitBall(m, stoel, ut, vt, T, fault = false, q = 0.5) {
   stoel.swing = SWING_T;
   m.rally++; m.bestRally = Math.max(m.bestRally, m.rally);
   voorspel(m);
-  m.ev.push({ type: 'pala', team: side, q: q2(q) });
+  m.ev.push({ type: 'pala', team: side, s: stoel.i, q: q2(q), soort });
 }
 
 function simulate(b, maxT = 3) {
@@ -152,50 +178,83 @@ function voorspel(m) {
   const cand = ais.reduce((a, c) => (!a || afst(c) < afst(a) ? c : a), null);
   const best = mensen.reduce((a, c) => Math.min(a, afst(c)), Infinity);
   m.chaser = cand && (!mensen.length || afst(cand) < best * 0.8) ? cand : null;
+  const A = m.ai[ontv];
   if (m.chaser) {
-    const far = afst(m.chaser) / (m.chaser.idx ? SPEED_MAATJE + 1 : SPEED_AI) > r.t + 0.15;
-    m.aiMiss = far ? m.rng() < 0.55 : m.rng() < Math.min(0.9, AI.miss + m.rally * 0.02 + Math.max(0, m.shotQ - 0.6) * 0.7);
+    const far = afst(m.chaser) / (A.speed + (mensen.length ? 1 : 0)) > r.t + 0.15;
+    m.aiMiss = far ? m.rng() < 0.55 : m.rng() < Math.min(0.9, A.miss + m.rally * 0.02 + Math.max(0, m.shotQ - 0.6) * 0.7);
+  }
+  // het maatje roept bij een bal tussen jullie in wie hem neemt: "Mijn!" als hij gaat, "Jouw!" als hij hem laat
+  if (cand && mensen.length && Math.abs(afst(cand) - best) < 1.6 && m.rally > 1) {
+    const tekst = m.chaser ? 'Mijn!' : 'Jouw!';
+    m.ev.push({ type: 'roep', team: ontv, s: cand.i, tekst });
+    m.flash = { text: `${cand.naam}: ${tekst}`, t: 0.7, small: true };
   }
 }
 
 const inReach = (s, b) => b && b.live && Math.hypot(b.u - s.u, b.v - s.v) < REACH && b.z < REACH_Z && b.z > 0.08;
 
+// Welke slag wordt het? Uit de situatie, niet uit een eigen knop: een hoge bal voor de servicelijn is een smash, erachter een
+// bandeja; met Rennen erbij een lob. vNet: de afstand van de speler tot het net (m).
+export function slagSoort({ z, vNet, lob = false }) {
+  if (z >= HOOG_Z) return vNet < COURT.SERVICE ? 'smash' : 'bandeja';
+  return lob ? 'lob' : '';
+}
+// De kwaliteit van een slag (0..1) uit de afstand tot de bal (ideaal 0,75 m) en de hoogte (ideaal op heuphoogte, voor een
+// smash of bandeja boven het hoofd), met een bonus na de stuit en aftrek voor te laat. Ook de les gebruikt deze maat (balles.js).
+export function slagKwaliteit({ d, z, naStuit = false, laat = 0, soort = '' }) {
+  const hoog = soort === 'smash' || soort === 'bandeja';
+  const dq = clamp(1 - Math.abs(d - 0.75) / 0.8, 0, 1), hq = clamp(1 - Math.abs(z - (hoog ? 2.05 : 1.05)) / (hoog ? 0.7 : 1.35), 0, 1);
+  return clamp(0.55 * dq + 0.45 * hq + (naStuit ? 0.1 : 0) - (laat || 0), 0, 1);
+}
+// Waar de bal heen gaat: { vt (diepte op de andere helft), T (vluchttijd), su, sv (spreiding bij een slechte slag), foutOnder, foutKans }
+export function slagPlan(soort, q, vw = 0) {
+  if (soort === 'smash') return { vt: 8.4, T: 0.78 - 0.16 * q, su: 3.0, sv: 1.4, foutOnder: 0.3, foutKans: 0.5 };
+  if (soort === 'bandeja') return { vt: 8.6, T: 1.55, su: 1.2, sv: 0.8, foutOnder: 0.08, foutKans: 0.5 };
+  if (soort === 'lob') return { vt: 8.9, T: 2.05 - 0.2 * q, su: 1.6, sv: 1.2, foutOnder: 0.12, foutKans: 0.5 };
+  return { vt: vw > 0.35 ? 8.8 : vw < -0.35 ? 3.4 : 6.6, T: (vw > 0.35 ? 0.5 : 0) + 1.4 - 0.6 * q, su: 2.4, sv: 1.8, foutOnder: 0.16, foutKans: 0.55 };
+}
+const SOORT_TEKST = { smash: 'Smash!', bandeja: 'Bandeja', lob: 'Lob' };
+
 // Een mens slaat: de richting van zijn stick (in zijn eigen richting: links, rechts, diep, kort) en de kwaliteit van zijn timing.
 function menselijkeSlag(m, stoel, r) {
   const b = m.ball, F = vooruit(stoel.team);
   const d = Math.hypot(b.u - stoel.u, b.v - stoel.v);
-  const dq = 1 - Math.abs(d - 0.75) / 0.8, hq = 1 - Math.abs(b.z - 1.05) / 1.35;
-  const q = clamp(0.55 * clamp(dq, 0, 1) + 0.45 * clamp(hq, 0, 1) + (b.bounces && b.vz < 0 ? 0.1 : 0) - (m.late || 0), 0, 1);
+  const soort = slagSoort({ z: b.z, vNet: Math.abs(stoel.v), lob: !!r.lob });
+  const q = slagKwaliteit({ d, z: b.z, naStuit: !!(b.bounces && b.vz < 0), laat: m.late || 0, soort });
   const mx = r.mx, vw = r.vw;
   const tegen = stoelenVan(m, 1 - stoel.team), gem = tegen.reduce((a, s) => a + s.u, 0) / tegen.length;
+  const plan = slagPlan(soort, q, vw);
   let ut = mx > 0.35 ? F * 3.7 : mx < -0.35 ? -F * 3.7 : -Math.sign(gem || 1) * rand(m, 1.2, 3);
-  let vtEigen = vw > 0.35 ? 8.8 : vw < -0.35 ? 3.4 : 6.6;
-  const T = (vw > 0.35 ? 0.5 : 0) + 1.4 - 0.6 * q;
-  ut += rand(m, -1, 1) * (1 - q) * 2.4;
-  vtEigen += rand(m, -1, 1) * (1 - q) * 1.8;
-  const fault = q < 0.16 && m.rng() < 0.55;
-  hitBall(m, stoel, clamp(ut, -4.6, 4.6), F * clamp(vtEigen, 1.2, 9.6), T, fault, q);
-  if (q > 0.85 && !fault) m.flash = { text: 'Mooi!', t: 0.8, small: true };
+  let vtEigen = plan.vt;
+  ut += rand(m, -1, 1) * (1 - q) * plan.su;
+  vtEigen += rand(m, -1, 1) * (1 - q) * plan.sv;
+  const fault = q < plan.foutOnder && m.rng() < plan.foutKans;
+  hitBall(m, stoel, clamp(ut, -4.6, 4.6), F * clamp(vtEigen, 1.2, 9.6), plan.T, fault, q, soort);
+  if (fault) return;
+  if (soort) m.flash = { text: SOORT_TEKST[soort], t: 0.8, small: true };
+  else if (q > 0.85) m.flash = { text: 'Mooi!', t: 0.8, small: true };
 }
 
 function aiSlag(m, stoel) {
-  const T = stoel.team, F = vooruit(T);
+  const T = stoel.team, F = vooruit(T), AI = m.ai[T];
   const tegen = stoelenVan(m, 1 - T), gem = tegen.reduce((a, s) => a + s.u, 0) / tegen.length;
   const q = rand(m, 0.4, 0.92);
   const weg = gem > 0 ? rand(m, -4.2, -1.2) : rand(m, 1.2, 4.2);
   const ut = m.rng() < 0.65 ? weg : rand(m, -4, 4);
-  const lob = m.rng() < 0.2;
+  // staat de hele tegenpartij aan het net, dan gaat de bal er vaker overheen
+  const lob = m.rng() < (tegen.every((s) => Math.abs(s.v) < 4.5) ? Math.max(AI.lob, 0.5) : AI.lob);
   if (m.rng() < AI.err + m.rally * 0.004) {
     if (m.rng() < 0.6) hitBall(m, stoel, ut, 0, 0.55, true);
     else hitBall(m, stoel, ut, F * 11.5, 0.9);
     return;
   }
   if (m.shotQ < 0.45 && m.rng() < AI.smash) {
-    hitBall(m, stoel, weg, F * rand(m, 7.4, 9.2), rand(m, 0.85, 1));
+    hitBall(m, stoel, weg, F * rand(m, 7.4, 9.2), rand(m, 0.85, 1), false, 0.5, 'smash');
     m.flash = { text: 'Smash!', t: 0.8, small: true };
     return;
   }
-  hitBall(m, stoel, ut, F * rand(m, 4.2, 9), (lob ? 0.6 : 0) + AI.pace - 0.5 * q);
+  if (lob) { hitBall(m, stoel, ut, F * rand(m, 7.2, 9), 0.6 + AI.pace - 0.5 * q, false, 0.5, 'lob'); return; }
+  hitBall(m, stoel, ut, F * rand(m, 4.2, 9), AI.pace - 0.5 * q);
 }
 
 function punt(m, team, why = '') {
@@ -267,7 +326,7 @@ function stepBall(m, dt) {
         punt(m, j.point, j.why); return;
       }
       const wk = wallKind(b.z);
-      m.ev.push({ type: wk.kind === 'glas' ? 'glas' : 'gaas', u: b.u, v: b.v });
+      m.ev.push({ type: wk.kind === 'glas' ? 'glas' : 'gaas', u: b.u, v: b.v, k: q2(Math.min(1, Math.hypot(b.vu, b.vv) / 12)) });
       if (wallU) { b.u = Math.sign(b.u) * (W2 - BALL_R); b.vu *= -wk.rest; b.vv *= 0.9; }
       if (wallV) { b.v = Math.sign(b.v) * (L2 - BALL_R); b.vv *= -wk.rest; b.vu *= 0.9; }
     }
@@ -283,7 +342,14 @@ function beweeg(a, u, v, speed, dt) {
 }
 
 // De invoer van een mens: { mx, my, buttons } (my < 0 is vooruit, bit 1 (waarde 2) is Spatie) -> { mx, vw, sw }
-const leesInvoer = (r) => ({ mx: r && fin(r.mx) ? clamp(r.mx, -1, 1) : 0, vw: r && fin(r.my) ? clamp(-r.my, -1, 1) : 0, sw: !!(r && (r.buttons | 0) & 2) });
+const leesInvoer = (r) => ({ mx: r && fin(r.mx) ? clamp(r.mx, -1, 1) : 0, vw: r && fin(r.my) ? clamp(-r.my, -1, 1) : 0, sw: !!(r && (r.buttons | 0) & KNOP_SLAG), lob: !!(r && (r.buttons | 0) & KNOP_LOB) });
+
+// De stap van een mens over zijn eigen helft: dezelfde regel voor wie rekent en voor de gast die zijn eigen poppetje voorspelt.
+export function loopStap(s, r, dt) {
+  const F = vooruit(s.team), len = Math.hypot(r.mx, r.vw), k = len > 1 ? 1 / len : 1;
+  s.u = clamp(s.u + F * r.mx * k * SPEED_MENS * dt, -W2 + 0.35, W2 - 0.35);
+  s.v = kant(s.team) * clamp(kant(s.team) * (s.v + F * r.vw * k * SPEED_MENS * dt), 0.9, L2 - 0.4);
+}
 
 // Een stap van de wedstrijd. invoer(slot) geeft { mx, my, buttons } van een mens (of null). Geeft de gebeurtenissen van deze stap terug.
 export function tikPadel(m, dt, invoer) {
@@ -291,19 +357,15 @@ export function tikPadel(m, dt, invoer) {
   if (m.fase !== 'bezig') return m.ev;
   m.t += dt; m.phaseT -= dt;
   if (m.flash && (m.flash.t -= dt) <= 0) m.flash = null;
-  if (m.t > MATCH_CAP && !m.capped) { m.capped = true; m.flash = { text: 'Beslissend punt!', t: 2 }; m.n++; }
+  if (m.t > (m.cap || MATCH_CAP) && !m.capped) { m.capped = true; m.flash = { text: 'Beslissend punt!', t: 2 }; m.n++; }
   const inv = new Map();
   for (const s of m.stoelen) {
     if (mens(s)) {
       const r = leesInvoer(invoer ? invoer(s.slot) : null);
       inv.set(s.i, r);
-      const F = vooruit(s.team), vastInServe = m.phase === 'serve' && m.serverStoel === s.i;
+      const vastInServe = m.phase === 'serve' && m.serverStoel === s.i;
       const ou = s.u, ov = s.v;
-      if (!vastInServe) {
-        const len = Math.hypot(r.mx, r.vw), k = len > 1 ? 1 / len : 1;
-        s.u = clamp(s.u + F * r.mx * k * SPEED_MENS * dt, -W2 + 0.35, W2 - 0.35);
-        s.v = kant(s.team) * clamp(kant(s.team) * (s.v + F * r.vw * k * SPEED_MENS * dt), 0.9, L2 - 0.4);
-      }
+      if (!vastInServe) loopStap(s, r, dt);
       // dezelfde regel als in padel.js: de clamp (glas, achterwand) of een onderbroken beweging
       // levert geen verplaatsing en dus snelheid 0, zodat de benen stilstaan in plaats van door
       // te lopen; ook tijdens de eigen serve sta je stil in plaats van te marcheren (#502)
@@ -332,7 +394,7 @@ export function tikPadel(m, dt, invoer) {
         if (klaar && (server.buf > 0 || m.phaseT <= 0)) {
           server.buf = 0;
           const r = inv.get(server.i) || { mx: 0 };
-          hitBall(m, server, -Math.sign(server.u || 1) * 2.6 + F * r.mx * 3.0, F * rand(m, 3.5, 6.4), 1.2);
+          hitBall(m, server, -Math.sign(server.u || 1) * 2.6 + F * r.mx * 3.0, F * rand(m, 3.5, 6.4), 1.2, false, 0.5, 'serve');
           m.ball.serve = true; m.ball.serveU = server.u; m.phase = 'rally';
         }
       } else if (klaar && m.phaseT <= 0) {
@@ -376,17 +438,20 @@ export function tikPadel(m, dt, invoer) {
     let tu = s.hu, tv = s.hv;
     const k = kant(s.team);
     if (m.phase === 'rally' && b && b.live && s === m.chaser && m.pred) { tu = m.pred.u + (s.u < m.pred.u ? -0.35 : 0.35); tv = k * Math.max(1.2, k * m.pred.v + 0.4); }
+    else if (!m.hadMens[s.team]) { if (m.phase === 'rally' && b) tu = clamp(s.hu * 0.6 + b.u * 0.25, -4.5, 4.5); } // een paar van de computer houdt zijn opstelling
     else if (s.idx) {
       const maats = mensenVan(m, s.team)[0];
-      tu = clamp(-Math.sign((maats ? maats.u : s.u) || 1) * 2.2 + (b ? b.u * 0.25 : 0), -4.3, 4.3); tv = k * 2.6;
+      // het maatje dekt achter: kom jij naar het net, dan zakt hij naar de achterlijn; ga jij terug, dan komt hij weer naar voren
+      if (maats && m.phase === 'rally') { const mv = Math.abs(maats.v); if (s.achter ? mv > 5.4 : mv < 4.2) s.achter = !s.achter; } else if (m.phase === 'serve') s.achter = false;
+      tu = clamp(-Math.sign((maats ? maats.u : s.u) || 1) * 2.2 + (b ? b.u * 0.25 : 0), -4.3, 4.3); tv = k * (s.achter ? 7.8 : 2.6);
     } else if (m.phase === 'rally' && b) tu = clamp(s.hu * 0.6 + b.u * 0.25, -4.5, 4.5);
-    const sp = s.idx ? SPEED_MAATJE : SPEED_AI;
+    const sp = m.hadMens[s.team] ? (s.idx ? SPEED_MAATJE : SPEED_AI) : m.ai[s.team].speed;
     beweeg(s, tu, tv, (m.phase === 'point' || m.phase === 'outro' ? 2 : sp) * (m.aiMiss && s === m.chaser ? 0.7 : 1), dt);
   }
   for (const s of m.stoelen) s.swing = Math.max(0, s.swing - dt);
   // een ploeg zonder mensen: de andere ploeg wint (niemand verliest iets bij wegvallen)
   if (m.fase === 'bezig' && m.phase !== 'outro') {
-    const nu = [0, 1].filter((t) => mensenVan(m, t).length > 0);
+    const nu = [0, 1].filter((t) => !m.hadMens[t] || mensenVan(m, t).length > 0);
     if (nu.length < 2) {
       m.winnaar = nu.length ? nu[0] : null; m.phase = 'outro'; m.phaseT = 0.5; m.n++;
       m.flash = nu.length ? { text: `${m.namen[nu[0]]} wint: de tegenstander is weg`, t: 3 } : null;
@@ -442,11 +507,31 @@ export function maakPadelSpiegel(start, mijnSlot) {
   for (const s of stoelen) { s.tu = s.u; s.tv = s.v; }
   const eigen = stoelen.find((s) => s.slot === mijnSlot);
   return { spiegel: true, stoelen, namen: [ploegNaam(stoelen, 0), ploegNaam(stoelen, 1)], mijnStoel: eigen ? eigen.i : -1, mijnTeam: eigen ? eigen.team : 0,
-    phase: 'intro', serveTeam: 0, points: [0, 0], games: [0, 0], rally: 0, capped: false, ball: null, bt: null, flashText: '', n: -1, leeftijd: 0, nSnap: 0 };
+    phase: 'intro', serveTeam: 0, points: [0, 0], games: [0, 0], rally: 0, capped: false, ball: null, bt: null, flashText: '', n: -1, leeftijd: 0, nSnap: 0, ev: [], eigenSw: false };
+}
+// Wat een gast hoort en voelt leidt hij af uit twee momentopnamen na elkaar (het bericht blijft gelijk): een slag als de rally
+// een tel verder is, een stuit als de bal weer omhoog gaat, glas of gaas als hij bij een wand omkeert. padel.js leest sp.ev leeg.
+function spiegelGebeurtenissen(sp, oud, nieuw, d, tekst) {
+  const ev = sp.ev;
+  if (ev.length > 12) ev.length = 0;
+  if (!nieuw) return;
+  const rally = d[6] | 0;
+  if (rally > sp.rally) {
+    let wie = -1, bd = Infinity;
+    sp.stoelen.forEach((s, i) => { if (s.team !== nieuw.hitter) return; const o = 16 + i * 5, dd = Math.hypot(d[o] - nieuw.u, d[o + 1] - nieuw.v) - (d[o + 2] ? 3 : 0); if (dd < bd) { bd = dd; wie = i; } });
+    const soort = /Smash!/.test(tekst) ? 'smash' : /Bandeja/.test(tekst) ? 'bandeja' : /Lob/.test(tekst) ? 'lob' : '';
+    ev.push({ type: 'pala', team: nieuw.hitter, s: wie, q: /Mooi!/.test(tekst) ? 0.9 : soort ? 0.75 : 0.55, soort });
+    return;
+  }
+  if (!oud) return;
+  if (oud.vz < -0.5 && nieuw.vz > 0.5 && nieuw.z < 1.2) ev.push({ type: 'plop', u: nieuw.u, v: nieuw.v });
+  const omU = oud.vu * nieuw.vu < 0 && Math.abs(nieuw.u) > W2 - 1.5, omV = oud.vv * nieuw.vv < 0 && Math.abs(nieuw.v) > L2 - 1.5;
+  if (omU || omV) ev.push({ type: wallKind(nieuw.z).kind === 'glas' ? 'glas' : 'gaas', u: nieuw.u, v: nieuw.v, k: q2(Math.min(1, Math.hypot(oud.vu, oud.vv) / 12)) });
 }
 export function voerInPadel(sp, st) {
   if (!st || st.f !== 'lv' || st.d.length !== SNAP_LEN || st.n < sp.n) return false; // een oudere momentopname telt niet
   const d = st.d;
+  spiegelGebeurtenissen(sp, sp.bt, d[8] ? { u: d[9], v: d[10], z: d[11], vu: d[12], vv: d[13], vz: d[14], hitter: d[15] | 0 } : null, d, st.x || '');
   sp.n = st.n; sp.phase = FASEN[clamp(d[0] | 0, 0, FASEN.length - 1)]; sp.serveTeam = d[1] | 0; sp.points = [d[2] | 0, d[3] | 0]; sp.games = [d[4] | 0, d[5] | 0]; sp.rally = d[6] | 0; sp.capped = !!d[7];
   if (d[8]) {
     const eerst = !sp.ball;
@@ -470,13 +555,34 @@ export function voerInPadel(sp, st) {
 // de laatste stap in één keer, anders blijft hij er op een millimeter na naast hangen en loopt de
 // animatie daar door.
 const GAST_VOLG = 30, GAST_MAX_SPEED = 9, GAST_AANKOMST = 0.005;
-export function tikPadelSpiegel(sp, dt) {
+// De gast voorspelt zijn EIGEN poppetje: zijn stick werkt meteen op zijn eigen stoel (dezelfde loopStap als bij wie rekent) en
+// de momentopname trekt hem alleen zacht bij. Onder het lopen is die trek klein (de momentopname loopt een verbinding achter;
+// hard bijtrekken zou hem afremmen), bij stilstaan groter, en bij een echte sprong (de opstelling voor een serve, meer dan
+// GAST_EIGEN_SPRONG) volgt hij de host direct. De bal en de andere stoelen blijven van wie het spel rekent. Wie serveert staat
+// vast en voorspelt niet.
+export const GAST_EIGEN_SPRONG = 2.5;
+const GAST_TREK_LOOP = 1.2, GAST_TREK_STIL = 8;
+export function gastEigenStap(sp, s, eigen, dt) {
+  const r = leesInvoer(eigen);
+  const fout = Math.hypot(s.tu - s.u, s.tv - s.v);
+  const serveert = sp.phase === 'serve' && sp.serveTeam === s.team && Math.abs(s.tv) > 9.0;
+  if ((sp.phase !== 'rally' && sp.phase !== 'serve') || serveert || fout > GAST_EIGEN_SPRONG || s.weg) return false;
+  const loopt = Math.hypot(r.mx, r.vw) > 0.1;
+  if (loopt) loopStap(s, r, dt);
+  const k = 1 - Math.exp(-dt * (loopt ? GAST_TREK_LOOP : GAST_TREK_STIL));
+  s.u += (s.tu - s.u) * k; s.v += (s.tv - s.v) * k;
+  if (r.sw && !sp.eigenSw && s.swing <= 0) s.swing = SWING_T; // de zwaai begint bij de eigen toets, niet een momentopname later
+  sp.eigenSw = r.sw;
+  return true;
+}
+export function tikPadelSpiegel(sp, dt, eigen = null) {
   sp.leeftijd += dt;
   const k = 1 - Math.exp(-dt * GAST_VOLG);
   for (const s of sp.stoelen) {
     const ou = s.u, ov = s.v;
     const du = s.tu - s.u, dv = s.tv - s.v, d = Math.hypot(du, dv);
-    if (d <= GAST_AANKOMST) { s.u = s.tu; s.v = s.tv; }
+    if (eigen && s.i === sp.mijnStoel && gastEigenStap(sp, s, eigen, dt)) { /* zelf gelopen */ }
+    else if (d <= GAST_AANKOMST) { s.u = s.tu; s.v = s.tv; }
     else {
       const stap = Math.min(d, d * k, GAST_MAX_SPEED * dt);
       s.u += du / d * stap; s.v += dv / d * stap;

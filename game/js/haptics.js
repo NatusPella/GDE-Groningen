@@ -21,6 +21,9 @@ export const HAPTIC_EVENTS = {
   fail: () => [0.8, 0.2, 380],
   bite: () => [0.6, 0.9, 200],
   beat: (k) => [0.25 + 0.2 * k, 0.05, 90],
+  // golf 4, balsporten (balgevoel.js): een slag met racket, club of voet (kort, scherper naarmate hij beter is) en de bal op glas, paal of lat
+  racket: (k) => [0.08 + 0.45 * k, 0.3 + 0.55 * k, 40 + 50 * k],
+  glas: (k) => [0.25 + 0.35 * k, 0.1, 60],
 };
 
 

@@ -15,12 +15,17 @@ import { pointInPolygon, isInWater, clamp, nearestOnRoadList } from './util.js';
 import { currentStep, storyStepBase } from './storyquery.js';
 import { bezetRegel, deelKlaarTekst, voortgangTekst } from './missiefeedback.js';
 import { PADEL_PAIR, PADEL_TWINS } from './padellines.js';
+import { PADEL_TWEELING, PADEL_PAAR_REGELS, paarVoorPlek, aiProfiel, paarTekst } from './padelprofielen.js';
+import { palaToon, hitStop, cameraStoot, slagTrilling } from './balgevoel.js';
+import { hapticEvent } from './haptics.js';
+import { getDifficultyLevel } from './difficulty.js';
+import { effectsFor } from './a11ylogic.js';
+import { reducedMotion } from './a11y.js';
 import { bubbleVoiceFor } from './linevoice.js';
 import { playLineVoice } from './audio.js';
-import { rand } from './rng.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { padelHudModel, puntPop, UITLEG_ID, isPadelStap, padelStapVoortgang, baanRest, kiesBaan } from './padelstatus.js';
-import { SET_GAMES, scorePoint, pointCall, judgeServeHit, serveInBox, serveFault, wallKind, judgeWall } from './padelrules.js';
+import { pointCall } from './padelrules.js';
 import { mgThema, sfeerVlakHtml } from './minigamekit.js';
 import { sfeerVan } from './activiteitensfeer.js';
 import { getSettings } from './settings.js';
@@ -28,7 +33,7 @@ import { loadEchtePlekken, padelDefs } from './echteplekken.js';
 import { tilesIn, withTiles } from './tileplace.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { figuurLook } from './coopplayers.js';
-import { maakPadel, maakPadelSpiegel, voerInPadel, tikPadelSpiegel, livePadel, stapSnelheid } from './padelmatch.js';
+import { maakPadel, tikPadel, maakPadelSpiegel, voerInPadel, tikPadelSpiegel, livePadel, GAMES_TE_WINNEN, KNOP_SLAG, KNOP_LOB } from './padelmatch.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveStopRegel, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './players.js';
 import { registerLocalMap } from './localmap.js';
@@ -59,16 +64,9 @@ import { maakPadelKaart } from './localmapvelden.js';
 // finish, state, spots.
 
 const FLOOR_Y = 0.1;
-const W2 = 5, L2 = 10, NET_H = 0.92, WALL_H = 4, BALL_R = 0.05;
-const G = 9.8;
+const W2 = 5, L2 = 10, NET_H = 0.92, WALL_H = 4;
 const REACH = 1.45, REACH_Z = 2.4;
-// a swing just after the ball left your reach still counts, as a late shot
-const LATE_S = 0.15;
-const ME_SPEED = 5.8, MATE_SPEED = 3.2;
-const SWING_T = 0.32, SWING_BUFFER = 0.24;
-const GAMES_TO_WIN = SET_GAMES; // a short set: first to four games (padelrules.js)
-const MATCH_CAP = 240;
-const INTRO_S = 2.6, POINT_S = 1.5, OUTRO_S = 1.2;
+const SWING_T = 0.32;
 const COOLDOWN_S = 240;
 const FIT_WIN_S = 300, FIT_LOSE_S = 180, FIT_RATE = 1.2;
 const PRIZE = [0, 0, 40, 60];
@@ -76,12 +74,6 @@ const USE_RADIUS = 2.6;
 const DETAIL_M = 170, VIS_M = 520;
 // #599: het accent komt uit de ene accenttabel (#453); geen eigen blauw meer.
 const ACCENT = mgThema('padel').accent;
-const CALL = ['0', '15', '30', '40'];
-// per pair: the chance they miss a return, and of an unforced error when they
-// do reach it (into the net or straight into the glass) and of a smash on a
-// weak ball; the regulars are the easier pair
-const OPP = { pair: { miss: 0.03, err: 0.05, smash: 0.4, speed: 4.3, pace: 1.4 }, twins: { miss: 0.025, err: 0.025, smash: 0.55, speed: 4.6, pace: 1.3 } };
-
 let sites = [];
 let game = null;
 let matches = 0;
@@ -432,15 +424,11 @@ registerLocalMap('padel', () => {
   if (!g || !g.f) return null;
   const o = _lkO; o.f = g.f;
   let n = 0, b = null;
-  if (g.sim) { // online: de stoelen van de wedstrijd, jij is je eigen stoel
+  { // de stoelen van de wedstrijd (alleen of samen: dezelfde simulatie), jij bent je eigen stoel
     const me = eigenStoel(g);
     o.team = me.team; o.jij.u = me.u; o.jij.v = me.v;
     for (const s of g.sim.stoelen) if (s !== me && n < 3) { const a = _lkAnderen[n++]; a.u = s.u; a.v = s.v; a.team = s.team; }
     b = g.sim.ball;
-  } else {
-    o.team = 0; o.jij.u = g.me.u; o.jij.v = g.me.v;
-    for (let i = 0; i < 3; i++) { const a = i === 0 ? g.mate : g.opp[i - 1], t = _lkAnderen[n++]; t.u = a.u; t.v = a.v; t.team = a.side; }
-    b = g.ball;
   }
   o.nAnderen = n;
   if (b) { _lkBal.u = b.u; _lkBal.v = b.v; o.bal = _lkBal; } else o.bal = null;
@@ -477,8 +465,8 @@ export function initPadel(w) {
     spots: () => sites.map((s) => ({ id: s.id, name: s.name, x: s.x, y: s.y, courts: s.courts.length, src: s.src })),
     start: (id) => { const s = id ? sites.find((q) => q.id === id) : nearestAny(w); return s ? startMatch(w, s, { force: true }) : false; },
     auto: (on = true) => { if (game) game.auto = !!on; return !!game; },
-    finish: (win = true) => { if (!game) return false; game.games = win ? [GAMES_TO_WIN, 0] : [0, GAMES_TO_WIN]; endMatch(w); return true; },
-    state: () => (game ? { phase: game.phase, games: [...game.games], points: [...game.points], t: game.t, rally: game.rally, twins: game.twins } : null),
+    finish: (win = true) => { if (!game || !game.sim) return false; game.sim.games = win ? [GAMES_TE_WINNEN, 0] : [0, GAMES_TE_WINNEN]; game.sim.lastWinner = win ? 0 : 1; if (game.online) endOnline(w); else endMatch(w); return true; },
+    state: () => (game && game.sim ? { phase: game.sim.phase, games: [...game.sim.games], points: [...game.sim.points], t: game.t, rally: game.sim.rally, twins: game.twins, paar: game.paar ? game.paar.id : null } : null),
   };
 }
 
@@ -536,7 +524,7 @@ export function padelPrompt(w) {
   const why = blockReason(w, s);
   const rec = getChallengeRecord('padel');
   const sv = why ? null : stapVoortgang();
-  const sub = why || (sv && sv.van > 1 ? `${voortgangTekst(sv.n, sv.van, 'potjes')} · potje ${sv.n + 1} kan nu` : storyTwins() ? 'Durk en Douwe staan al klaar' : rec && rec.medal ? `Potje padel · record: ${MEDALS[rec.medal].toLowerCase()}` : 'Potje padel tegen Hinderk en Grietje');
+  const sub = why || (sv && sv.van > 1 ? `${voortgangTekst(sv.n, sv.van, 'potjes')} · potje ${sv.n + 1} kan nu` : storyTwins() ? 'Durk en Douwe staan al klaar' : rec && rec.medal ? `Potje padel · record: ${MEDALS[rec.medal].toLowerCase()}` : `Potje padel: ${paarTekst(paarVan(s))}`);
   return { id: s.id, x: s.x, y: s.y, h: 2.4, key: 'E', label: 'Padel spelen', sub, ring: true, dim: !!why };
 }
 
@@ -603,461 +591,108 @@ const PAIR_LOOKS = {
   Grietje: { shirt: 0xe0457a, skin: 0xd9a57c, hair: 0x5a3d26, variant: 'female', pants: 0x26262a, shoes: 0xf2f0ea, hairStyle: 'long', seed: 4102, look: { age: 'adult', hat: null, bag: null, umbrella: null } },
 };
 
+// Golf 4: a match on your own runs on the same simulation as a match between players (padelmatch.js maakPadel): you are
+// seat 0, the computer plays your partner and the pair of this court. This file keeps the picture, the board and the reward.
+const paarVan = (s) => paarVoorPlek(s.id, { eerste: sites[0] === s });
+const regelsVan = (paar) => (paar.id === 'tweeling' ? PADEL_TWINS : paar.id === 'vaste' ? PADEL_PAIR : PADEL_PAAR_REGELS);
+const paarLooks = (paar) => (paar.id === 'tweeling' ? [DURK_LOOK, DOUWE_LOOK] : paar.id === 'vaste' ? [PAIR_LOOKS.Hinderk, PAIR_LOOKS.Grietje] : paar.looks);
+
 function startMatch(w, s, { force = false } = {}) {
   if (game) return false;
   const p = hoofdspeler(w);
   if (!force && (p.inVehicle || p.swimming)) return false;
   if (p.inVehicle) p.exitVehicle(w.map, w);
   const twins = storyTwins();
-  const meLook = p.character === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE;
-  const mateLook = p.character === 'anita' ? TAMMO_APPEARANCE : ANITA_APPEARANCE;
-  const names = twins ? ['Durk', 'Douwe'] : ['Hinderk', 'Grietje'];
-  const lines = twins ? PADEL_TWINS : PADEL_PAIR;
-  const oppLooks = twins ? [DURK_LOOK, DOUWE_LOOK] : [PAIR_LOOKS.Hinderk, PAIR_LOOKS.Grietje];
-  const f = s.court.f;
-  const mk = (lk, u, v, side, extra = {}) => ({ mesh: look(lk), u, v, hu: u, hv: v, side, swing: 0, speed: 0, ...extra });
-  game = {
-    site: s, f, twins, t: 0, phase: 'intro', phaseT: INTRO_S, games: [0, 0], points: [0, 0], server: 0, serveSide: 1,
-    rally: 0, bestRally: 0, pointsWon: 0, capped: false, lastWinner: -1, buffer: 0, lines, names, sayT: 0, lastSay: -9,
-    me: mk(meLook, 1.5, -8, 0), mate: mk(mateLook, -2.2, -2.6, 0),
-    opp: [mk(oppLooks[0], -2.3, 8, 1, { name: names[0] }), mk(oppLooks[1], 2.3, 8, 1, { name: names[1] })],
-    ball: null, exitX: s.x, exitY: s.y,
-  };
-  for (const o of game.opp) o.female = !!lines[o.name].female;
-  game.ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), materials().ball);
-  game.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.12, 14).rotateX(-Math.PI / 2), materials().shadow);
-  game.ring = new THREE.Mesh(new THREE.RingGeometry(REACH - 0.12, REACH, 36).rotateX(-Math.PI / 2), materials().ring);
-  game.land = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.32, 20).rotateX(-Math.PI / 2), materials().land);
-  for (const m of [game.ballMesh, game.shadow, game.ring, game.land]) { m.visible = false; getScene().add(m); }
-  w.padelGame = game;
-  if (s.court.mesh) s.court.mesh.near.visible = false;
-  w.cinematicHidePlayers = true;
-  document.body.classList.add('padel-on');
-  ensureHud();
-  hud.root.hidden = false;
-  showCard(w, { kind: 'tip', kicker: 'Padel', title: twins ? 'Tegen Durk en Douwe' : 'Potje padel', body: '{A} {D} {W} {S} lopen, {SPACE} slaan als de ring groen is. Eerst naar 4 games.', duration: 7, key: 'padel-help', voice: false });
+  const paar = twins ? PADEL_TWEELING : paarVan(s);
+  const anita = p.character === 'anita';
+  const maat = anita ? 'Tammo' : 'Tessa';
+  const sim = maakPadel([{ slot: 0, naam: anita ? 'Tessa' : 'Tammo', char: anita ? 'anita' : 'tammo' }], { profiel: aiProfiel(paar, getDifficultyLevel()), aiNamen: [paar.namen[0], maat, paar.namen[1]] });
+  const pl = paarLooks(paar);
+  // the seats: you, the first opponent, your partner, the second opponent (padelmatch.js indeling)
+  if (!bouwPotje(w, sim, s, null, [anita ? ANITA_APPEARANCE : TAMMO_APPEARANCE, pl[0], anita ? TAMMO_APPEARANCE : ANITA_APPEARANCE, pl[1]])) return false;
+  const lines = regelsVan(paar);
+  Object.assign(game, { solo: true, twins, paar, lines, names: paar.namen, lastSay: -9, pointsWon: 0, stopT: 0 });
+  game.opp = sim.stoelen.filter((st) => st.team === 1);
+  for (const o of game.opp) o.female = !!(lines[o.naam] && lines[o.naam].female);
+  showCard(w, { kind: 'tip', kicker: 'Padel', title: twins ? 'Tegen Durk en Douwe' : `Tegen ${paar.titel}`, body: `{A} {D} {W} {S} lopen, {SPACE} slaan als de ring groen is; {SHIFT} erbij is een lob. Een hoge bal sla je vanzelf als smash (voor de servicelijn) of bandeja. Eerst naar ${GAMES_TE_WINNEN} games.`, duration: 8, key: 'padel-help', voice: false });
   oppSay(w, 0, 'start', true);
-  placeActors(w, 0);
+  placeOnline(w, 0);
   return true;
 }
 
 // --- the match -----------------------------------------------------------------------
 
-function newBall(u, v, z) {
-  return { u, v, z, vu: 0, vv: 0, vz: 0, hitter: -1, bounces: 0, crossed: false, live: false };
+// your keys in the form the simulation reads (the same bytes a guest sends): stick, Space (bit 1) and Run (bit 0, the lob)
+function spelerInvoer(input) {
+  const l = input.isDown('a') || input.isDown('arrowleft'), r = input.isDown('d') || input.isDown('arrowright');
+  const u = input.isDown('w') || input.isDown('arrowup'), d = input.isDown('s') || input.isDown('arrowdown');
+  return { mx: (r ? 1 : 0) - (l ? 1 : 0), my: (d ? 1 : 0) - (u ? 1 : 0), buttons: (input.isDown(' ') ? KNOP_SLAG : 0) | (input.isDown('shift') ? KNOP_LOB : 0) };
 }
 
-function serveSetup() {
-  const g = game;
-  const side = g.serveSide;
-  const team = side === -1 ? 0 : 1;
-  g.server = team;
-  const sgn = (g.points[0] + g.points[1]) % 2 ? -1 : 1;
-  if (team === 0) {
-    g.me.u = 2.2 * sgn; g.me.v = -9.2;
-    g.mate.u = -2.2 * sgn; g.mate.v = -2.6;
-  } else {
-    const o = g.opp[(g.points[0] + g.points[1]) % 2];
-    o.u = -2.2 * sgn; o.v = 9.2;
-    g.me.v = -8.5;
+// window.__padel.auto: a bot on your seat (tests and the story test), through the same input
+function autoInvoer(g) {
+  const m = g.sim, s = eigenStoel(g), b = m.ball;
+  let tu = s.hu, tv = s.hv, sw = false;
+  if (b && m.phase === 'rally' && b.live && b.hitter !== s.team) {
+    const q = b.crossed ? b : m.pred || b;
+    tu = q.u; tv = q.v; sw = Math.hypot(b.u - s.u, b.v - s.v) < 1.4;
   }
-  g.phase = 'serve';
-  g.phaseT = team === 0 ? 6 : rand(0.9, 1.4);
-  g.ball = null;
-  g.rally = 0;
+  if (m.phase === 'serve' && m.serverStoel === s.i) sw = true;
+  const du = tu - s.u, dv = tv - s.v, d = Math.hypot(du, dv) || 1, stil = d < 0.2;
+  g.autoTik = (g.autoTik | 0) + 1;
+  return { mx: stil ? 0 : clamp(du / d, -1, 1), my: stil ? 0 : -clamp(dv / d, -1, 1), buttons: sw && g.autoTik % 2 === 0 ? KNOP_SLAG : 0 };
 }
 
-function hitBall(g, who, side, ut, vt, T, fault = false, q = 0.5) {
-  const b = g.ball;
-  g.shotQ = q;
-  g.sinceHot = 9;
-  b.hitter = side;
-  b.bounces = 0;
-  b.crossed = false;
-  b.live = true;
-  if (fault) { vt = side === 0 ? -0.6 : 0.6; T = 0.55; }
-  let t = T;
-  for (let k = 0; k < 12; k++) {
-    b.vu = (ut - b.u) / t;
-    b.vv = (vt - b.v) / t;
-    b.vz = (BALL_R - b.z + 0.5 * G * t * t) / t;
-    if (fault) break;
-    const tc = -b.v / b.vv;
-    if (!(tc > 0 && tc < t)) break;
-    const zc = b.z + b.vz * tc - 0.5 * G * tc * tc;
-    if (zc > NET_H + 0.18) break;
-    t += 0.1;
-  }
-  who.swing = SWING_T;
-  g.rally++;
-  g.bestRally = Math.max(g.bestRally, g.rally);
-  predictLanding(g);
-  pushAudioEvent(g.w || { audioEvents: [] }, { kind: 'pala', strength: 0.35 + q * 0.4 });
-}
-
-function sideOf(v) { return v < 0 ? 0 : 1; }
-
-// team: 0 you, 1 them
-function pointTo(w, team, why = '') {
-  const g = game;
-  if (g.phase !== 'rally' && g.phase !== 'serve') return;
-  g.lastWinner = team;
-  g.ball.live = false;
-  if (team === 0) g.pointsWon++;
-  const r = scorePoint({ points: g.points, games: g.games }, team, GAMES_TO_WIN);
-  const gameWon = r.gameWon;
-  g.points = r.points;
-  g.games = r.games;
-  { const pp = puntPop({ team, gameWon, over: r.over || g.capped, rally: g.rally, punten: [pointCall(r.points, 0), pointCall(r.points, 1)] }); if (pp) simHudPop(pp.tekst, pp.geluid); } // #985: het punt springt op in de strook
-  g.faults = 0;
-  if (gameWon) g.serveSide = -g.serveSide;
-  const over = r.over || g.capped;
-  oppSay(w, Math.random() < 0.5 ? 0 : 1, team === 1 ? 'score' : 'lose');
-  g.flash = { text: over ? (team === 0 ? 'Set voor jullie' : 'Set voor hen') : gameWon ? `Game ${team === 0 ? 'voor jullie' : 'voor hen'}` : team === 0 ? 'Punt voor jullie' : 'Punt voor hen', why, t: POINT_S };
-  g.phase = over ? 'outro' : 'point';
-  g.phaseT = over ? OUTRO_S : POINT_S;
-}
-
-// A fault on the serve: a second serve, or after two a point for the receivers.
-function fault(w, why) {
-  const g = game;
-  const f = serveFault(g.faults || 0);
-  g.ball.live = false;
-  if (f.double) { pointTo(w, 1 - g.server, 'Dubbele fout'); return; }
-  g.faults = f.faults;
-  g.flash = { text: 'Fout: tweede serve', why, t: POINT_S };
-  g.ball = null;
-  g.phase = 'serve';
-  g.phaseT = g.server === 0 ? 6 : rand(0.9, 1.4);
-  g.rally = 0;
-}
-
-function stepBall(w, dt) {
-  const g = game;
-  const b = g.ball;
-  if (!b || !b.live) return;
-  const n = 4, h = dt / n;
-  for (let i = 0; i < n && b.live; i++) {
-    const v0 = b.v;
-    b.u += b.vu * h; b.v += b.vv * h; b.z += b.vz * h;
-    b.vz -= G * h;
-    // net
-    if ((v0 < 0) !== (b.v < 0)) {
-      const into = sideOf(b.v);
-      if (b.z < NET_H && b.serve && !b.serveOk) { fault(w, 'Serve in het net'); return; }
-      if (b.z < NET_H) {
-        b.v = v0 < 0 ? -0.06 : 0.06;
-        b.vv *= -0.2; b.vu *= 0.5; b.vz = Math.min(b.vz, 0);
-      } else if (into === b.hitter) {
-        pointTo(w, b.hitter, 'Terug over het net'); return;
-      } else b.crossed = true;
-    }
-    // floor
-    if (b.z < BALL_R) {
-      b.z = BALL_R;
-      if (b.vz < 0) {
-        b.vz = -b.vz * 0.7; b.vu *= 0.86; b.vv *= 0.86;
-        pushAudioEvent(w, { kind: 'plop', x: toMap(g.f, b.u, b.v).x, y: toMap(g.f, b.u, b.v).y, strength: 0.25 });
-        const s = sideOf(b.v);
-        if (b.serve && !b.serveOk) {
-          // the serve has to land in the diagonal box on the far side
-          if (s !== b.hitter && serveInBox(b.serveU, b.hitter, b.u, b.v)) b.serveOk = true;
-          else { fault(w, s === b.hitter ? 'Serve in het net' : 'Serve buiten het vak'); return; }
-        }
-        if (s === b.hitter) { pointTo(w, 1 - b.hitter, b.crossed ? '' : 'In het net'); return; }
-        if (++b.bounces >= 2) { pointTo(w, b.hitter, 'Twee keer gestuit'); return; }
-      }
-    }
-    // glass and fence
-    const wallU = Math.abs(b.u) > W2 - BALL_R, wallV = Math.abs(b.v) > L2 - BALL_R;
-    if (wallU || wallV) {
-      const s = sideOf(b.v);
-      const j = judgeWall({ z: b.z, side: s, hitter: b.hitter, bounces: b.bounces });
-      if (!j.play) {
-        if (b.serve && !b.serveOk) { fault(w, 'Serve buiten het vak'); return; }
-        pointTo(w, j.point, j.why); return;
-      }
-      const wk = wallKind(b.z);
-      const mp = toMap(g.f, b.u, b.v);
-      pushAudioEvent(w, { kind: wk.kind === 'glas' ? 'padelglas' : 'padelgaas', x: mp.x, y: mp.y, strength: Math.min(1, Math.hypot(b.vu, b.vv) / 12) });
-      if (wallU) { b.u = Math.sign(b.u) * (W2 - BALL_R); b.vu *= -wk.rest; b.vv *= 0.9; }
-      if (wallV) { b.v = Math.sign(b.v) * (L2 - BALL_R); b.vv *= -wk.rest; b.vu *= 0.9; }
-      g.predictAt = 0;
+// What the events of a step sound and feel like: for you alone, for who opened the game and for a guest (who derives them
+// from the snapshots, padelmatch.js spiegelGebeurtenissen). The tone of the racket follows the quality of the hit, your own
+// hit rumbles, a very good one or a smash stops the picture for a few frames (only in a match on your own: a shared
+// simulation is never slowed for one player) and the camera gets a nudge when the ball hits the glass.
+function voelSlagen(w, g, ev) {
+  const me = eigenStoel(g);
+  for (const e of ev) {
+    if (e.type === 'pala') {
+      pushAudioEvent(w, { kind: 'pala', strength: 0.35 + e.q * 0.4, pitch: palaToon(e.q, e.soort) });
+      if (e.s !== me.i || e.soort === 'serve') continue;
+      const tr = slagTrilling(e.q, e.soort);
+      if (tr) hapticEvent(tr[0], tr[1]);
+      if (g.solo) g.stopT = Math.max(g.stopT || 0, hitStop(e.q, e.soort));
+      if (e.soort === 'smash') { g.kickT = 0; g.kickK = 0.5; }
+    } else if (e.type === 'plop' || e.type === 'glas' || e.type === 'gaas') {
+      const q = toMap(g.f, e.u, e.v);
+      pushAudioEvent(w, { kind: e.type === 'plop' ? 'plop' : e.type === 'glas' ? 'padelglas' : 'padelgaas', x: q.x, y: q.y, strength: e.type === 'plop' ? 0.25 : Number.isFinite(e.k) ? e.k : 0.6 });
+      if (e.type === 'glas') { g.kickT = 0; g.kickK = Number.isFinite(e.k) ? e.k : 0.5; if ((e.v < 0 ? 0 : 1) === me.team) hapticEvent('glas', g.kickK); }
     }
   }
 }
 
-// Where the ball will next be playable on its current side: the first time
-// after its first bounce there (or before it, near the net) at hitting height.
-function simulate(b, maxT = 3) {
-  const s = { ...b };
-  const h = 0.02;
-  let first = null;
-  for (let t = 0; t < maxT; t += h) {
-    const v0 = s.v;
-    s.u += s.vu * h; s.v += s.vv * h; s.z += s.vz * h; s.vz -= G * h;
-    if ((v0 < 0) !== (s.v < 0) && s.z < NET_H) { s.v = v0; s.vv *= -0.2; }
-    if (s.z < BALL_R && s.vz < 0) {
-      s.z = BALL_R; s.vz = -s.vz * 0.7; s.vu *= 0.86; s.vv *= 0.86; s.bounces++;
-      if (!first) first = { u: s.u, v: s.v };
-      if (s.bounces >= 2) break;
-    }
-    if (Math.abs(s.u) > W2) { s.u = Math.sign(s.u) * W2; s.vu *= -0.72; }
-    if (Math.abs(s.v) > L2) { s.v = Math.sign(s.v) * L2; s.vv *= -0.72; }
-    if (s.bounces === 1 && s.z > 0.55 && s.z < 1.35 && s.vz < 1.5) return { u: s.u, v: s.v, t, first };
-  }
-  return { u: s.u, v: s.v, t: maxT, first };
-}
-
-function predictLanding(g) {
-  const b = g.ball;
-  const r = simulate({ ...b, bounces: 0 });
-  g.pred = r;
-  g.predictAt = 0.25;
-  // the opponents decide once per shot whether they will reach it
-  if (b.hitter === 0) {
-    const o = g.opp.reduce((a, c) => (Math.abs(c.u - r.u) + Math.abs(c.v - r.v) < Math.abs(a.u - r.u) + Math.abs(a.v - r.v) ? c : a));
-    const opp = g.twins ? OPP.twins : OPP.pair;
-    const far = Math.hypot(o.u - r.u, o.v - r.v) / opp.speed > r.t + 0.15;
-    g.chaser = o;
-    g.oppMiss = far ? Math.random() < 0.55 : Math.random() < opp.miss + g.rally * 0.02 + Math.max(0, g.shotQ - 0.6) * 0.7;
-    g.mateTry = false;
-  } else {
-    g.chaser = null;
-    g.mateTry = Math.random() < 0.4;
-  }
-}
-
-function inReach(a, b) {
-  return b && b.live && Math.hypot(b.u - a.u, b.v - a.v) < REACH && b.z < REACH_Z && b.z > 0.08;
-}
-
-function playerSwing(w, g) {
-  const b = g.ball, me = g.me;
-  const input = w.input;
-  const d = Math.hypot(b.u - me.u, b.v - me.v);
-  const dq = 1 - Math.abs(d - 0.75) / 0.8, hq = 1 - Math.abs(b.z - 1.05) / 1.35;
-  let q = clamp(0.55 * clamp(dq, 0, 1) + 0.45 * clamp(hq, 0, 1) + (b.bounces && b.vz < 0 ? 0.1 : 0) - (g.late || 0), 0, 1);
-  const left = input.isDown('a') || input.isDown('arrowleft'), right = input.isDown('d') || input.isDown('arrowright');
-  const deep = input.isDown('w') || input.isDown('arrowup'), short = input.isDown('s') || input.isDown('arrowdown');
-  let ut = right ? 3.7 : left ? -3.7 : -Math.sign((g.opp[0].u + g.opp[1].u) / 2 || 1) * rand(1.2, 3);
-  let vt = deep ? 8.8 : short ? 3.4 : 6.6;
-  let T = (deep ? 0.5 : 0) + 1.4 - 0.6 * q;
-  ut += rand(-1, 1) * (1 - q) * 2.4;
-  vt += rand(-1, 1) * (1 - q) * 1.8;
-  const fault = q < 0.16 && Math.random() < 0.55;
-  hitBall(g, me, 0, clamp(ut, -4.6, 4.6), clamp(vt, 1.2, 9.6), T, fault, q);
-  g.lastQ = q;
-  if (q > 0.85 && !fault) g.flash = { text: 'Mooi!', t: 0.8, small: true };
-}
-
-function oppHit(g, o) {
-  const me = g.me;
-  const q = rand(0.4, 0.92);
-  const away = me.u > 0 ? rand(-4.2, -1.2) : rand(1.2, 4.2);
-  const ut = Math.random() < 0.65 ? away : rand(-4, 4);
-  const lob = Math.random() < 0.2;
-  const opp = g.twins ? OPP.twins : OPP.pair;
-  if (Math.random() < opp.err + g.rally * 0.004) {
-    // an unforced error: into the net, or long, straight into your back glass
-    if (Math.random() < 0.6) hitBall(g, o, 1, ut, 0, 0.55, true);
-    else hitBall(g, o, 1, ut, -11.5, 0.9);
-    return;
-  }
-  // a weak ball of yours sits up for a smash: fast and deep into a corner
-  if (g.shotQ < 0.45 && Math.random() < opp.smash) {
-    hitBall(g, o, 1, away, rand(-9.2, -7.4), rand(0.85, 1));
-    g.flash = { text: 'Smash!', t: 0.8, small: true };
-    return;
-  }
-  hitBall(g, o, 1, ut, rand(-9, -4.2), (lob ? 0.6 : 0) + opp.pace - 0.5 * q);
-}
-
-function moveTo(a, u, v, speed, dt) {
-  const u0 = a.u, v0 = a.v;
-  const du = u - a.u, dv = v - a.v, d = Math.hypot(du, dv);
-  const step = Math.min(d, speed * dt);
-  if (d > 1e-3) { a.u += du / d * step; a.v += dv / d * step; }
-  a.speed = stapSnelheid(a.u - u0, a.v - v0, dt);  // de stap die hij werkelijk zette (#502)
-}
-
-function updateMatch(w, dt) {
-  const g = game;
-  g.w = w;
-  // Space and the movement keys belong to the match (player.js: no jump meanwhile)
-  w.minigameUntil = w.time + 0.25;
+function updateSolo(w, dt) {
+  const g = game, sim = g.sim, input = w.input;
+  w.minigameUntil = w.time + 0.25; // Space and the movement keys belong to the match (player.js: no jump meanwhile)
   g.t += dt;
-  g.phaseT -= dt;
-  if (g.flash && (g.flash.t -= dt) <= 0) g.flash = null;
-  if (g.t > MATCH_CAP && !g.capped) { g.capped = true; g.flash = { text: 'Beslissend punt!', t: 2 }; }
-  const input = w.input;
-  const me = g.me;
-  // you: A/D across, W/S along your half
-  let mu = 0, mv = 0;
-  if (input.isDown('a') || input.isDown('arrowleft')) mu -= 1;
-  if (input.isDown('d') || input.isDown('arrowright')) mu += 1;
-  if (input.isDown('w') || input.isDown('arrowup')) mv += 1;
-  if (input.isDown('s') || input.isDown('arrowdown')) mv -= 1;
-  if (g.auto && g.ball && g.ball.live && g.ball.hitter === 1 && g.pred) {
-    const tu = g.pred.u - 0.5, tv = Math.min(-1, g.pred.v - 0.3);
-    mu = Math.abs(tu - me.u) > 0.15 ? Math.sign(tu - me.u) : 0;
-    mv = Math.abs(tv - me.v) > 0.15 ? Math.sign(tv - me.v) : 0;
-    if (inReach(me, g.ball) && g.ball.crossed) g.buffer = 0.1;
-  }
-  if (g.auto && g.phase === 'serve' && g.server === 0 && g.phaseT < 5) g.buffer = 0.1;
-  const ml = Math.hypot(mu, mv) || 1;
-  // De loopsnelheid volgt de verplaatsing van deze stap, niet de ingedrukte toets (#502): de clamp
-  // hieronder houdt je bij het glas en de achterwand tegen, en dan sta je stil. Met de invoer als
-  // maat bleef de animatie doorlopen en leek je op je plek te glijden; tijdens je eigen serve (je
-  // staat dan vast) gebeurde hetzelfde.
-  const u0 = me.u, v0 = me.v;
-  if (g.phase !== 'serve' || g.server !== 0) {
-    me.u = clamp(me.u + mu / ml * ME_SPEED * dt, -W2 + 0.35, W2 - 0.35);
-    me.v = clamp(me.v + mv / ml * ME_SPEED * dt, -L2 + 0.4, -0.9);
-  }
-  me.speed = stapSnelheid(me.u - u0, me.v - v0, dt);
-  const swingKey = input.wasPressed(' ');
-  if (swingKey) { input.consume(' '); g.buffer = SWING_BUFFER; if (me.swing <= 0) { me.swing = SWING_T; pushAudioEvent(w, { kind: 'whoosh', strength: 0.2 }); } }
-  else g.buffer = Math.max(0, g.buffer - dt);
   if (input.wasPressed('backspace')) { input.consume('backspace'); endMatch(w, { quit: true }); return; }
-
-  if (g.phase === 'intro') {
-    if (g.phaseT <= 0) serveSetup();
-  } else if (g.phase === 'serve') {
-    const server = g.server === 0 ? me : g.opp[(g.points[0] + g.points[1]) % 2];
-    // underhand: the ball is held at the waist, dropped and hit after its bounce
-    if (!g.ball) {
-      g.ball = newBall(server.u + (g.server === 0 ? 0.4 : -0.4), server.v + (g.server === 0 ? 0.3 : -0.3), 1.0);
-      g.ball.toss = { wait: 0.5, bounced: false };
-    }
-    const tb = g.ball;
-    if (tb.toss) {
-      if ((tb.toss.wait -= dt) <= 0) {
-        tb.vz -= G * dt; tb.z += tb.vz * dt;
-        if (tb.z <= BALL_R) {
-          tb.z = BALL_R; tb.vz = Math.abs(tb.vz) * 0.75;
-          if (!tb.toss.bounced) pushAudioEvent(w, { kind: 'plop', x: toMap(g.f, tb.u, tb.v).x, y: toMap(g.f, tb.u, tb.v).y, strength: 0.3 });
-          tb.toss.bounced = true;
-        }
-      }
-      const ready = judgeServeHit({ bounced: tb.toss.bounced, z: tb.z }) === 'ok';
-      if (g.server === 0) {
-        if (g.buffer > 0 && !ready) g.buffer = 0;
-        if (ready && (g.buffer > 0 || g.phaseT <= 0)) {
-          g.buffer = 0;
-          const ut = -Math.sign(me.u || 1) * 2.6 + ((input.isDown('a') ? -1 : 0) + (input.isDown('d') ? 1 : 0)) * 3.0;
-          hitBall(g, me, 0, ut, rand(3.5, 6.4), 1.2);
-          g.ball.serve = true; g.ball.serveU = me.u; g.phase = 'rally'; zetUitlegGezien(UITLEG_ID);
-        }
-      } else if (ready && g.phaseT <= 0) {
-        const slip = Math.random() < 0.04;
-        hitBall(g, server, 1, -Math.sign(server.u || 1) * 2.6 + (slip ? Math.sign(server.u || 1) * 4 : 0), rand(-6.4, -3.5), 1.25);
-        g.ball.serve = true; g.ball.serveU = server.u; g.phase = 'rally';
-      }
-    }
-  } else if (g.phase === 'rally') {
-    stepBall(w, dt);
-    const b = g.ball;
-    if (g.phase === 'rally' && b.live) {
-      // you (a moment after the ball passed you still counts, as a late shot)
-      const hot = b.hitter === 1 && b.crossed && inReach(me, b);
-      g.sinceHot = hot ? 0 : g.sinceHot + dt;
-      const late = !hot && b.hitter === 1 && g.sinceHot < LATE_S && b.z > 0.08 && b.z < REACH_Z;
-      if ((hot || late) && g.buffer > 0) {
-        g.late = late ? 0.2 : me.swing < SWING_T - 0.12 ? 0.12 : 0;
-        g.buffer = 0;
-        playerSwing(w, g);
-      }
-      // your partner at the net takes a volley now and then
-      const mate = g.mate;
-      if (b.live && b.hitter === 1 && b.crossed && b.bounces === 0 && g.mateTry && inReach(mate, b) && b.z > 0.7 && Math.hypot(b.u - me.u, b.v - me.v) > 2.4) {
-        g.mateTry = false;
-        hitBall(g, mate, 0, rand(-4, 4), rand(4, 8.5), 1.15, false, 0.6);
-      }
-      // them
-      if (b.live && b.hitter === 0 && b.crossed && g.chaser && !g.oppMiss) {
-        const o = g.chaser;
-        const d = Math.hypot(b.u - o.u, b.v - o.v);
-        if (d < 1.05 && b.z < 2.2 && b.z > 0.2 && (b.bounces === 1 || b.v < 4)) oppHit(g, o);
-      }
-    }
-  } else if (g.phase === 'point') {
-    if (g.phaseT <= 0) serveSetup();
-  } else if (g.phase === 'outro') {
-    if (g.phaseT <= 0) { endMatch(w); return; }
+  const me = eigenStoel(g);
+  if (input.wasPressed(' ') && me.swing <= 0) pushAudioEvent(w, { kind: 'whoosh', strength: 0.2 });
+  let ev = [];
+  if (g.stopT > 0) g.stopT -= dt; // hit-stop: the picture holds for a few frames
+  else ev = tikPadel(sim, dt, () => (g.auto ? autoInvoer(g) : spelerInvoer(input)));
+  voelSlagen(w, g, ev);
+  for (const e of ev) {
+    if (e.type === 'punt') {
+      if (e.team === 0) g.pointsWon++;
+      const pp = puntPop({ team: e.team, gameWon: e.game, over: e.over, rally: sim.rally, punten: [pointCall(sim.points, 0), pointCall(sim.points, 1)] }); // #985: the point pops up in the strip
+      if (pp) simHudPop(pp.tekst, pp.geluid);
+      oppSay(w, Math.random() < 0.5 ? 0 : 1, e.team === 1 ? 'score' : 'lose');
+    } else if (e.type === 'pala' && e.soort === 'serve' && e.s === me.i) zetUitlegGezien(UITLEG_ID);
   }
-
-  // AI movement
-  const b = g.ball;
-  for (const o of g.opp) {
-    let tu = o.hu, tv = o.hv;
-    if (g.phase === 'rally' && b && b.live && o === g.chaser && g.pred) { tu = g.pred.u + (o.u < g.pred.u ? -0.35 : 0.35); tv = Math.max(1.2, g.pred.v + 0.4); }
-    else if (g.phase === 'rally' && b) tu = clamp(o.hu * 0.6 + b.u * 0.25, -4.5, 4.5);
-    // de serverende tegenstander staat stil; zonder dit bleef de loopsnelheid van de vorige stap staan
-    if (g.phase === 'serve' && g.server === 1 && o === g.opp[(g.points[0] + g.points[1]) % 2]) { o.speed = 0; continue; }
-    moveTo(o, tu, tv, (g.twins ? OPP.twins : OPP.pair).speed * (g.oppMiss && o === g.chaser ? 0.7 : 1), dt);
-  }
-  const mate = g.mate;
-  const mu2 = clamp(-Math.sign(me.u || 1) * 2.2 + (b ? b.u * 0.25 : 0), -4.3, 4.3);
-  if (g.phase === 'serve' && g.server === 0) mate.speed = 0;   // hij wacht tot de serve er is: de benen staan stil
-  else moveTo(mate, mu2, -2.6, MATE_SPEED, dt);
-  if (g.phase === 'point' || g.phase === 'outro') for (const o of g.opp) moveTo(o, o.hu, o.hv, 2, dt);
-  for (const a of [me, mate, ...g.opp]) a.swing = Math.max(0, a.swing - dt);
-  placeActors(w, dt);
+  if (sim.fase === 'klaar') { endMatch(w); return; }
+  placeOnline(w, dt);
   updateHud(w);
-}
-
-function placeActors(w, dt) {
-  const g = game, f = g.f;
-  const b = g.ball;
-  for (const a of [g.me, g.mate, ...g.opp]) {
-    const p = toMap(f, a.u, a.v);
-    a.mesh.position.set(p.x, FLOOR_Y, p.y);
-    const face = a.side === 0 ? f.rot : f.rot + Math.PI;
-    a.mesh.rotation.y = -face;
-    animatePersonWalk(a.mesh, a.speed || 0, dt);
-    const ud = a.mesh.userData;
-    if (ud.qRig) { if (a.swing > 0) modularAttackPose(a.mesh, 'cross', 1 - a.swing / SWING_T); }   // modulaire mens: de slag uit de stootclip
-    else if (ud.armR) {
-      const k = a.swing > 0 ? 1 - a.swing / SWING_T : -1;
-      if (k >= 0) ud.armR.rotation.set(0, 0, -1.2 + 2.6 * Math.sin(k * Math.PI * 0.5));
-      else ud.armR.rotation.set(0, 0, -0.5);
-      if (ud.elbowR) ud.elbowR.rotation.z = 0.3;
-    }
-  }
-  // player position follows the actor (map icon, audio, streaming)
-  const mp = toMap(f, g.me.u, g.me.v);
-  const pl = hoofdspeler(w);
-  pl.x = mp.x; pl.y = mp.y; pl.angle = f.rot;
-  if (b) {
-    const q = toMap(f, b.u, b.v);
-    g.ballMesh.visible = true;
-    g.ballMesh.position.set(q.x, FLOOR_Y + b.z + 0.05, q.y);
-    g.shadow.visible = true;
-    g.shadow.position.set(q.x, FLOOR_Y + 0.015, q.y);
-    g.shadow.scale.setScalar(clamp(1 - b.z / 6, 0.4, 1));
-  } else { g.ballMesh.visible = false; g.shadow.visible = false; }
-  const hot = b && b.live && b.hitter === 1 && b.crossed && inReach(g.me, b);
-  g.hot = !!hot;
-  g.ring.visible = g.phase === 'rally' || (g.phase === 'serve' && g.server === 0);
-  g.ring.position.set(mp.x, FLOOR_Y + 0.02, mp.y);
-  materials().ring.color.set(hot ? 0x5dff7a : 0xffffff);
-  materials().ring.opacity = hot ? 0.85 : 0.35;
-  const land = g.pred && g.pred.first && b && b.live && b.hitter === 1 && b.bounces === 0;
-  g.land.visible = !!land;
-  if (land) { const lp = toMap(f, g.pred.first.u, g.pred.first.v); g.land.position.set(lp.x, FLOOR_Y + 0.025, lp.y); }
-  padelCamera(w);
 }
 
 // The camera behind your baseline; main.js calls it again after the cutscene
 // update, which clears cameraOverride every frame.
 export function padelCamera(w) {
-  const g = game;
-  if (!g) return;
-  if (g.online) { onlineCamera(w); return; }
-  const f = g.f;
-  const cu = g.me.u * 0.6, cam = toMap(f, cu, -L2 - 5.2), at = toMap(f, g.me.u * 0.15, 2);
-  claimCamera(w, 'padel', { position: { x: cam.x, y: cam.y, z: 5.3 }, lookAt: { x: at.x, y: at.y, z: 0.7 }, fov: 55, cut: true });
+  if (game) onlineCamera(w);
 }
 
 // An opponent's line: a speech bubble, voiced up front like the other
@@ -1070,68 +705,74 @@ function voiceBubble(w, sp) {
 // A line from one of the opponents (a speech bubble with its recording).
 function oppSay(w, who, kind, force = false) {
   const g = game;
-  if (!g || (!force && g.t - g.lastSay < 5)) return;
+  if (!g || !g.solo || (!force && g.t - g.lastSay < 5)) return;
   if (!force && Math.random() < 0.45) return;
   const o = g.opp[who] || g.opp[0];
-  const set = g.lines[o.name] && g.lines[o.name][kind];
+  const set = g.lines[o.naam] && g.lines[o.naam][kind];
   if (!set || !set.length) return;
   const text = set[Math.floor(Math.random() * set.length)];
   g.lastSay = g.t;
   const pos = { get x() { return toMap(g.f, o.u, o.v).x; }, get y() { return toMap(g.f, o.u, o.v).y; } };
   const list = w.extraSpeakers || (w.extraSpeakers = []);
-  const sp = { x: pos.x, y: pos.y, h: 2.3, follow: pos, female: o.female, speechName: o.name, speechText: text, speechUntil: w.time + Math.max(2.6, 1.2 + text.length * 0.06) };
+  const sp = { x: pos.x, y: pos.y, h: 2.3, follow: pos, female: o.female, speechName: o.naam, speechText: text, speechUntil: w.time + Math.max(2.6, 1.2 + text.length * 0.06) };
   voiceBubble(w, sp);
   list.push(sp);
 }
 
 function medalOf(g) {
-  const [a, b] = g.games;
+  const [a, b] = g.sim.games;
   if (a > b) return b === 0 ? 3 : 2;
-  if (a === b && g.lastWinner === 0) return 2;
+  if (a === b && g.sim.lastWinner === 0) return 2;
   return a > 0 || g.pointsWon >= 4 ? 1 : 0;
+}
+
+function ruimPotje(w, g) {
+  w.padelGame = null;
+  if (g.site.court.mesh) g.site.court.mesh.near.visible = true;
+  w.cinematicHidePlayers = false;
+  releaseCamera(w, 'padel');
+  document.body.classList.remove('padel-on');
+  for (const a of g.actors) { getScene().remove(a.mesh); disposeObject(a.mesh); } // #1065: skelet (bottextuur), racketgeometrie en persoonsteller terug
+  for (const m of [g.ballMesh, g.shadow, g.ring, g.land]) { getScene().remove(m); m.geometry.dispose(); }
+  if (hud) hud.root.hidden = true;
+  const p = hoofdspeler(w);
+  p.x = g.exitX; p.y = g.exitY; p.angle = g.f.rot + Math.PI;
 }
 
 function endMatch(w, { quit = false } = {}) {
   const g = game;
   if (!g) return;
   game = null;
-  w.padelGame = null;
-  if (g.site.court.mesh) g.site.court.mesh.near.visible = true;
-  w.cinematicHidePlayers = false;
-  releaseCamera(w, 'padel');
-  document.body.classList.remove('padel-on');
-  for (const a of [g.me, g.mate, ...g.opp]) { getScene().remove(a.mesh); disposeObject(a.mesh); } // #1065: skelet (bottextuur), racketgeometrie en persoonsteller terug
-  for (const m of [g.ballMesh, g.shadow, g.ring, g.land]) { getScene().remove(m); m.geometry.dispose(); }
-  if (hud) hud.root.hidden = true;
+  ruimPotje(w, g);
   simHudTik(0, null);
-  const p = hoofdspeler(w);
-  p.x = g.exitX; p.y = g.exitY; p.angle = g.f.rot + Math.PI;
-  if (w.extraSpeakers) w.extraSpeakers = w.extraSpeakers.filter((e) => !g.opp.some((o) => e.speechName === o.name));
+  const sim = g.sim;
+  if (w.extraSpeakers) w.extraSpeakers = w.extraSpeakers.filter((e) => !g.names.includes(e.speechName));
   // a match given up only blocks the court for a moment
   g.site.nextAt = w.time + (quit ? 20 : COOLDOWN_S);
   if (quit) { w.addMessage('Potje padel opgegeven', 2.5); return; }
   matches++;
-  const win = g.games[0] > g.games[1] || (g.games[0] === g.games[1] && g.lastWinner === 0);
+  const win = sim.games[0] > sim.games[1] || (sim.games[0] === sim.games[1] && sim.lastWinner === 0);
   const medal = medalOf(g);
   const rec = recordChallengeResult(w, 'padel', { value: g.pointsWon, medal });
   recordStat(w, 'padelMatches');
-  setStatMax(w, 'padelRally', g.bestRally);
+  setStatMax(w, 'padelRally', sim.bestRally);
   unlockAchievement(w, 'padel_klaar');
   if (win) unlockAchievement(w, 'padel_winst');
   if (medal >= 3) unlockAchievement(w, 'padel_goud');
   const prize = loopbaanVerdien(w, 'padel', PRIZE[medal] || 0, { xp: win ? 24 : 20, n: 1, uniek: String(g.site.id) }); // samen spelen (#365), loopbaan (#381)
   w.health = 100;
   w.padelFitUntil = w.time + (win ? FIT_WIN_S : FIT_LOSE_S);
-  const stats = [['Games', `${g.games[0]}-${g.games[1]}`], ['Langste rally', `${g.bestRally} slagen`], ['Padelfit', `${Math.round((win ? FIT_WIN_S : FIT_LOSE_S) / 60)} min herstel`]];
+  const stats = [['Games', `${sim.games[0]}-${sim.games[1]}`], ['Langste rally', `${sim.bestRally} slagen`], ['Padelfit', `${Math.round((win ? FIT_WIN_S : FIT_LOSE_S) / 60)} min herstel`]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: win ? 'pass' : 'fail', title: win ? 'PADEL GEWONNEN' : 'PADEL VERLOREN', reason: g.twins ? (win ? 'Durk en Douwe druipen af' : 'Durk en Douwe waren groter') : '', reward: prize, stats });
+  const [n0, n1] = g.names;
+  showBanner({ kind: win ? 'pass' : 'fail', title: win ? 'PADEL GEWONNEN' : 'PADEL VERLOREN', reason: g.twins ? (win ? 'Durk en Douwe druipen af' : 'Durk en Douwe waren groter') : win ? `${n0} en ${n1} geven jullie een hand` : `${n0} en ${n1} waren beter`, reward: prize, stats });
   showCard(w, { kind: 'prestatie', kicker: 'Padelfit', title: 'Volle gezondheid', body: `En ${Math.round((win ? FIT_WIN_S : FIT_LOSE_S) / 60)} minuten extra herstel`, key: 'padel-fit', voice: false });
   const who = g.opp[win ? 1 : 0];
   const list = w.extraSpeakers || (w.extraSpeakers = []);
-  const text = (g.lines[who.name][win ? 'lost' : 'won'] || [])[0];
+  const text = ((g.lines[who.naam] || {})[win ? 'lost' : 'won'] || [])[0];
   if (text) {
-    const sp = { x: g.exitX, y: g.exitY, h: 2.3, female: who.female, speechName: who.name, speechText: text, speechUntil: w.time + 3.5 };
+    const sp = { x: g.exitX, y: g.exitY, h: 2.3, female: who.female, speechName: who.naam, speechText: text, speechUntil: w.time + 3.5 };
     voiceBubble(w, sp);
     list.push(sp);
   }
@@ -1145,7 +786,7 @@ export function updatePadel(dt, w) {
   if (!game) return;
   if (game.online) { if (w.pendingRespawn) endOnline(w, { quit: true, extern: game.online === 'gast' }); else if (game.online === 'host') updateOnlineHost(w, dt); return; }
   if (w.pendingRespawn) { endMatch(w, { quit: true }); return; }
-  updateMatch(w, dt);
+  updateSolo(w, dt);
 }
 
 // Every frame, match or not: LOD, the lights and the padelfit regen.
@@ -1186,13 +827,15 @@ function lookVoor(s) {
   return fl ? { shirt: fl.shirt, skin: fl.skin, ...fl.opts } : TAMMO_APPEARANCE;
 }
 
-function startOnline(w, sim, site, online) {
+// The picture of a match: the seats as people, the ball, its shadow, the ring under you and the landing mark. The same for a match
+// on your own (online null; looks: the four looks in the order of the seats) and for a match between players.
+function bouwPotje(w, sim, site, online, looks = null) {
   if (game || !site) return false;
   const p = hoofdspeler(w);
   if (p.inVehicle && p.exitVehicle) p.exitVehicle(w.map, w);
   const f = site.court.f;
-  const actors = sim.stoelen.map((s) => ({ mesh: look(lookVoor(s)), team: s.team }));
-  game = { online, sim, site, f, actors, t: 0, phase: 'online', flash: null, exitX: site.x, exitY: site.y };
+  const actors = sim.stoelen.map((s, i) => ({ mesh: look(looks ? looks[i] : lookVoor(s)), team: s.team }));
+  game = { online, sim, site, f, actors, t: 0, phase: 'online', flash: null, exitX: site.x, exitY: site.y, stopT: 0, kickT: 9, kickK: 0.5 };
   game.ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), materials().ball);
   game.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.12, 14).rotateX(-Math.PI / 2), materials().shadow);
   game.ring = new THREE.Mesh(new THREE.RingGeometry(REACH - 0.12, REACH, 36).rotateX(-Math.PI / 2), materials().ring);
@@ -1204,9 +847,14 @@ function startOnline(w, sim, site, online) {
   document.body.classList.add('padel-on');
   ensureHud();
   hud.root.hidden = false;
+  return true;
+}
+
+function startOnline(w, sim, site, online) {
+  if (!bouwPotje(w, sim, site, online)) return false;
   matches++;
   placeOnline(w, 0);
-  if (online === 'host') showCard(w, { kind: 'tip', kicker: 'Padel', title: 'Padel tegen elkaar', body: '{A} {D} {W} {S} lopen, {SPACE} slaan als de ring groen is, {SPACE} ook voor de serve. Een stoel zonder speler speelt de computer. {BACKSPACE} stopt voor iedereen.', duration: 7, key: 'padel-help', voice: false });
+  if (online === 'host') showCard(w, { kind: 'tip', kicker: 'Padel', title: 'Padel tegen elkaar', body: '{A} {D} {W} {S} lopen, {SPACE} slaan als de ring groen is, {SPACE} ook voor de serve, {SHIFT} erbij is een lob. Een stoel zonder speler speelt de computer. {BACKSPACE} geeft op.', duration: 7, key: 'padel-help', voice: false });
   return true;
 }
 
@@ -1214,7 +862,7 @@ function startOnline(w, sim, site, online) {
 function hostInvoer(input) {
   const l = input.isDown('a') || input.isDown('arrowleft'), r = input.isDown('d') || input.isDown('arrowright');
   const u = input.isDown('w') || input.isDown('arrowup'), d = input.isDown('s') || input.isDown('arrowdown');
-  return { mx: (r ? 1 : 0) - (l ? 1 : 0), my: (d ? 1 : 0) - (u ? 1 : 0), buttons: input.isDown(' ') ? 2 : 0 };
+  return { mx: (r ? 1 : 0) - (l ? 1 : 0), my: (d ? 1 : 0) - (u ? 1 : 0), buttons: (input.isDown(' ') ? KNOP_SLAG : 0) | (input.isDown('shift') ? KNOP_LOB : 0) };
 }
 
 function updateOnlineHost(w, dt) {
@@ -1229,11 +877,8 @@ function updateOnlineHost(w, dt) {
   }
   const ev = wedLiveTik(w, sim, dt, g.hostWeg ? null : () => hostInvoer(w.input));
   let klaar = false;
-  for (const e of ev) {
-    if (e.type === 'pala') pushAudioEvent(w, { kind: 'pala', strength: 0.35 + e.q * 0.4 });
-    else if (e.type === 'plop' || e.type === 'glas' || e.type === 'gaas') { const q = toMap(g.f, e.u, e.v); pushAudioEvent(w, { kind: e.type === 'plop' ? 'plop' : e.type === 'glas' ? 'padelglas' : 'padelgaas', x: q.x, y: q.y, strength: e.type === 'plop' ? 0.25 : 0.6 }); }
-    else if (e.type === 'klaar') klaar = true;
-  }
+  voelSlagen(w, g, ev);
+  for (const e of ev) if (e.type === 'klaar') klaar = true;
   if (klaar) { endOnline(w); return; }
   placeOnline(w, dt);
   updateHudOnline(w);
@@ -1246,7 +891,8 @@ function gastTik(w, dt) {
   if (!w.coopNet || w.coopRole !== 'client') { wedGastReset(w); endOnline(w, { quit: true, extern: true }); return true; } // the connection is gone
   if (w.input.wasPressed('backspace')) { w.input.consume('backspace'); wedGastVerlaat(w); endOnline(w, { quit: true, extern: true }); return true; } // the AI takes his seat, the others play on
   game.t += dt;
-  tikPadelSpiegel(game.sim, dt);
+  tikPadelSpiegel(game.sim, dt, hostInvoer(w.input)); // je eigen poppetje loopt meteen op je toetsen; de momentopname trekt hem zacht bij
+  voelSlagen(w, game, game.sim.ev.splice(0)); // slag, stuit en glas uit de momentopnamen (padelmatch.js spiegelGebeurtenissen)
   placeOnline(w, dt);
   updateHudOnline(w);
   return true;
@@ -1278,6 +924,8 @@ function placeOnline(w, dt) {
     g.shadow.visible = true; g.shadow.position.set(q.x, FLOOR_Y + 0.015, q.y); g.shadow.scale.setScalar(clamp(1 - b.z / 6, 0.4, 1));
   } else { g.ballMesh.visible = false; g.shadow.visible = false; }
   const hot = !!b && b.hitter !== me.team && Math.hypot(b.u - me.u, b.v - me.v) < REACH && b.z < REACH_Z && b.z > 0.08;
+  g.hot = hot;
+  g.kickT += dt;
   g.ring.visible = sim.phase === 'rally' || sim.phase === 'serve';
   g.ring.position.set(mp.x, FLOOR_Y + 0.02, mp.y);
   materials().ring.color.set(hot ? 0x5dff7a : 0xffffff);
@@ -1288,8 +936,10 @@ function placeOnline(w, dt) {
 // the camera stands behind the own baseline, on the own side of the net
 function onlineCamera(w) {
   const g = game, f = g.f, me = eigenStoel(g), k = me.team === 0 ? -1 : 1;
+  // een stoot als de bal op het glas slaat of een smash raakt (balgevoel.js): twee beelden, alleen naar de eigen schudinstelling
+  const st = cameraStoot(g.kickT, g.kickK, effectsFor({ reduceMotion: reducedMotion(), shake: getSettings().screenShake }).cameraShake);
   const cam = toMap(f, me.u * 0.6, k * (L2 + 5.2)), at = toMap(f, me.u * 0.15, -k * 2);
-  claimCamera(w, 'padel', { position: { x: cam.x, y: cam.y, z: 5.3 }, lookAt: { x: at.x, y: at.y, z: 0.7 }, fov: 55, cut: true });
+  claimCamera(w, 'padel', { position: { x: cam.x, y: cam.y, z: 5.3 + st.dz }, lookAt: { x: at.x + st.du * f.lx, y: at.y + st.du * f.ly, z: 0.7 }, fov: 55, cut: true });
 }
 
 function updateHudOnline(w) {
@@ -1300,7 +950,7 @@ function updateHudOnline(w) {
   const serve = (t) => (sim.serveTeam === t && sim.phase !== 'intro' ? ' •' : '');
   const flash = g.online === 'gast' ? sim.flashText : sim.flash ? `${sim.flash.text}${sim.flash.why ? ` (${sim.flash.why})` : ''}` : '';
   const k = (t) => `<span class="hud-key">${t}</span>`;
-  const help = `${k('A')}${k('D')}${k('W')}${k('S')} lopen · ${k('SPATIE')} slaan · ${k('BACKSPACE')} ${g.online === 'host' ? 'stoppen voor iedereen' : 'opgeven'}`;
+  const help = `${k('A')}${k('D')}${k('W')}${k('S')} lopen · ${k('SPATIE')} slaan · ${k('SHIFT')} lob · ${k('BACKSPACE')} opgeven`;
   const key = [naam(mine), naam(other), sim.games, sim.points, sim.serveTeam, sim.phase === 'intro', flash, help, sim.capped].join('|');
   if (key === hud.key) return;
   hud.key = key;
@@ -1408,35 +1058,34 @@ function ensureHud() {
   return hud;
 }
 
-function callOf(g, team) {
-  return pointCall(g.points, team);
-}
-
 function updateHud(w) {
   const g = game;
   if (!g || !hud) return;
+  const sim = g.sim, me = eigenStoel(g);
   // #599: de teamnaam van de opener is de spelersnaam (profielnaam als die er is), niet een vast verhaalduo.
   const profiel = String(getSettings().onlineNaam || '').trim();
   const eigen = hoofdspeler(w).character === 'anita' ? 'Tessa' : 'Tammo';
   const maat = hoofdspeler(w).character === 'anita' ? 'Tammo' : 'Tessa';
   const us = `${profiel || eigen} & ${maat}`;
   const them = `${g.names[0]} & ${g.names[1]}`;
-  const serve = (t) => (g.server === t && g.phase !== 'intro' ? ' •' : '');
-  const left = Math.max(0, Math.ceil(MATCH_CAP - g.t));
-  const flash = g.flash ? g.flash.text : g.phase === 'serve' && g.server === 0 ? 'Jij serveert: {SPACE}' : '';
-  const clock = g.capped ? 'Laatste punt' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const serve = (t) => (sim.serveTeam === t && sim.phase !== 'intro' ? ' •' : '');
+  const left = Math.max(0, Math.ceil(sim.cap - sim.t));
+  const jijServeert = sim.phase === 'serve' && sim.serverStoel === me.i;
+  const flash = sim.flash ? sim.flash.text : jijServeert ? 'Jij serveert: {SPACE}' : '';
+  const clock = sim.capped ? 'Laatste punt' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   const k = (t) => `<span class="hud-key">${t}</span>`;
+  const callOf = (t) => pointCall(sim.points, t);
   // #599: "GP" staat voor de gouden punt; leg hem één keer op het bord uit als hij in beeld staat.
-  const gp = (callOf(g, 0) === 'GP' || callOf(g, 1) === 'GP') && g.phase !== 'intro' ? ' · GP = gouden punt: de volgende punt is de game' : '';
-  const help = `${clock} · ${k('A')}${k('D')}${k('W')}${k('S')} lopen · ${k('SPATIE')} slaan · ${k('BACKSPACE')} opgeven${gp}`;
+  const gp = (callOf(0) === 'GP' || callOf(1) === 'GP') && sim.phase !== 'intro' ? ' · GP = gouden punt: de volgende punt is de game' : '';
+  const help = `${clock} · ${k('A')}${k('D')}${k('W')}${k('S')} lopen · ${k('SPATIE')} slaan · ${k('SHIFT')} lob · ${k('BACKSPACE')} opgeven${gp}`;
   // #985: de strook (simhud.js) onderin zegt wat je nu doet; het bord bovenin houdt de stand
   // #1546: een stap met meer potjes zegt welk potje dit is ("Potje 2 van 2"); één keer per potje bepaald
   if (g.stapPlek === undefined) { const sv = stapVoortgang(); g.stapPlek = sv && sv.van > 1 ? `Potje ${Math.min(sv.n + 1, sv.van)} van ${sv.van}` : ''; }
-  const hudModel = padelHudModel({ fase: g.phase, serveer: g.server === 0, phaseT: g.phaseT, games: g.games, punten: [callOf(g, 0), callOf(g, 1)], rally: g.rally, beste: g.bestRally, winnaar: g.lastWinner, capped: g.capped, gp: gp !== '', inBereik: !!g.hot, uitleg: !uitlegGezien(UITLEG_ID) });
+  const hudModel = padelHudModel({ fase: sim.phase, serveer: jijServeert, phaseT: sim.phaseT, games: sim.games, punten: [callOf(0), callOf(1)], rally: sim.rally, beste: sim.bestRally, winnaar: sim.lastWinner, capped: sim.capped, gp: gp !== '', inBereik: !!g.hot, uitleg: !uitlegGezien(UITLEG_ID) });
   if (hudModel && g.stapPlek) hudModel.plek = hudModel.plek ? `${g.stapPlek} · ${hudModel.plek}` : g.stapPlek;
   simHudTik(0, hudModel);
-  const teams = `<span>${us}${serve(0)}</span><b>${g.games[0]}</b><i>${callOf(g, 0)}</i><span>${them}${serve(1)}</span><b>${g.games[1]}</b><i>${callOf(g, 1)}</i>`;
-  const flashThem = !!(g.flash && g.lastWinner === 1 && !g.flash.small);
+  const teams = `<span>${us}${serve(0)}</span><b>${sim.games[0]}</b><i>${callOf(0)}</i><span>${them}${serve(1)}</span><b>${sim.games[1]}</b><i>${callOf(1)}</i>`;
+  const flashThem = !!(sim.flash && sim.lastWinner === 1 && !sim.flash.small);
   if (hud.teamsHtml !== teams) { hud.teamsHtml = teams; hud.teams.innerHTML = teams; }
   if (hud.flashRaw !== flash) { hud.flashRaw = flash; hud.flash.textContent = flash; }
   if (hud.flashThem !== flashThem) { hud.flashThem = flashThem; hud.flash.classList.toggle('them', flashThem); }

@@ -301,7 +301,8 @@ t('pass: een korte pass gaat naar de teamgenoot in de richting van de stick; een
   const maat = m.spelers.find((q) => q.team === 0 && q.i === 4);
   for (const q of m.spelers) if (q !== p && q !== maat) { q.x = q.team === 0 ? -11 : 11; q.y = -15 + q.i * 2; }
   p.x = 0; p.y = 0; p.face = Math.PI / 2; maat.x = 3; maat.y = 9; m.bal.owner = p.id; m.bal.x = 0; m.bal.y = 0.6; m.bal.laatsteTeam = 0;
-  const ev = tikWedstrijd(m, DT, () => ({ mx: 0.3, my: -1, buttons: KNOP.PASS }));
+  tikWedstrijd(m, DT, () => ({ mx: 0.3, my: -1, buttons: KNOP.PASS }));   // golf 4: de pass gaat bij het loslaten (kort tikken = gewone pass; vasthouden = doorsteek)
+  const ev = tikWedstrijd(m, DT, () => ({ mx: 0.3, my: -1, buttons: 0 }));
   const s = ev.find((e) => e.type === 'schop'); assert.ok(s && s.soort === 'pass'); assert.ok(m.bal.vy > 5 && m.bal.vz === 0);
   stap(m, 2); assert.equal(m.bal.owner, maat.id, 'de pass komt aan');
   const m2 = inSpel(); const p2 = m2.spelers[m2.mensen[0].ctl];

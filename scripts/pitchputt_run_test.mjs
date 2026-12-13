@@ -70,7 +70,8 @@ const bordTekst = () => { const b = boards.find((x) => x._q['.mg-row']); return 
 const strook = () => { const d = boards.find((x) => x.className === 'sh-inhoud'); return d ? String(d.innerHTML) : ''; };
 const wachtOp = (f, max = 60 * 90) => { let i = 0; while (!f() && i++ < max) frame(); return i < max; };
 const golfSubs = () => w.audioEvents.filter((e) => e.kind === 'golf').map((e) => e.sub);
-const schiet = (frames) => { keys.add(' '); frame(1 / 60, frames); keys.delete(' '); frame(); };
+const klik = () => { const wp = input.wasPressed; input.wasPressed = (k) => k === ' ' || wp(k); keys.add(' '); frame(); input.wasPressed = wp; keys.delete(' '); frame(); }; // een verse toetsdruk (het raakmoment)
+const schiet = (frames) => { keys.add(' '); frame(1 / 60, frames); keys.delete(' '); frame(); if (dbg.state() && dbg.state().phase === 'raak') klik(); };
 
 // --- eenspeler: een slag rolt met geluiden ---
 {
@@ -86,7 +87,11 @@ const schiet = (frames) => { keys.add(' '); frame(1 / 60, frames); keys.delete('
   ok(/aria-valuenow="(?:[1-9]\d|100)"/.test(s), `de krachtmeter loopt vol: ${(s.match(/aria-valuenow="\d+"/) || [''])[0]}`);
   const pv = w.audioEvents.length;
   keys.delete(' '); frame();
-  ok(dbg.state().phase === 'ball', 'loslaten slaat de bal');
+  ok(dbg.state().phase === 'raak', 'loslaten zet de kracht vast: nu volgt het raakmoment (golf 4)');
+  frame(1 / 60, 30);
+  ok(/Raakmoment/.test(strook()), 'de strook toont het raakmoment: ' + strook().slice(0, 80));
+  klik();   // de tweede klik
+  ok(dbg.state().phase === 'ball', 'de tweede klik slaat de bal');
   ok(wachtOp(() => dbg.state() && dbg.state().phase !== 'ball'), 'de bal komt tot rust');
   const subs = golfSubs();
   ok(subs.includes('slag') && subs.includes('stuiter'), `slag en stuiter klinken: ${subs.slice(0, 8)}`);
