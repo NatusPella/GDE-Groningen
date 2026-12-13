@@ -1,7 +1,7 @@
 // Het vee van Bezit in de wereld, het pure deel (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.4): welke kuddes er in beeld komen, hoeveel dieren (hoogstens
 // twaalf per weide: livestock.visibleAnimals), waar ze staan rond het binnenpunt van het perceel en de kudde-regel voor de perceelinfo (herdSummary). Alles is vast
 // per perceel-ID (geen Math.random, geen klok): dezelfde kudde staat er elke keer hetzelfde bij. Puur: geen THREE, geen DOM (scripts/herdview_test.mjs); herdview3d.js
-// bouwt de dieren met de bestaande koe-, schaap- en kipmodellen. Samen spelen: het vee is per speler (#429); een gast ziet het niet (herdsVisible).
+// bouwt de dieren met de bestaande koe-, schaap- en kipmodellen. Samen spelen: het vee is per speler (#429); ook een gast ziet zijn eigen vee (herdsVisible).
 import { SPECIES, herdsOf, visibleAnimals, VISIBLE_MAX, capacityOf } from './livestock.js';
 import { SPAWN_R } from './farmworkers.js';
 import { perceelDef } from './percelen.js';
@@ -12,7 +12,7 @@ export const HERD_RADIUS_M = SPAWN_R;                // dezelfde streamstraal al
 export const HERD_DESPAWN_M = 330;
 export const MODEL_OF = { melkvee: 'cow', schapen: 'sheep', kippen: 'hen' };
 
-export const herdsVisible = (w) => !!w && w.coopRole !== 'client';
+export const herdsVisible = (w) => !!w;
 
 // Het midden van de weide van een kudde: het binnenpunt (c) of ankerpunt (a) uit Bezit; de vaste percelen en de geschonken hoeve (#1373) hebben die niet
 // (syncLegacyParcels), dan de plek uit percelen.js. Zonder die terugval stonden de twaalf koeien van de hoeve nooit in de wereld (#1476).

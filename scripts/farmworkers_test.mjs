@@ -127,7 +127,7 @@ t('glijden: zacht naar het doel, ver weg springt, reducedMotion direct', () => {
   for (const v of Object.values(F.slide(cur, tg, 0))) assert.ok(Number.isFinite(v));
 });
 t('een gast ziet geen werkers en de speldagbreuk klopt', () => {
-  assert.equal(F.workersVisible({ coopRole: 'client' }), false);
+  assert.equal(F.workersVisible({ coopRole: 'client' }), true, 'ook een gast ziet zijn eigen personeel');
   assert.equal(F.workersVisible({ coopRole: 'host' }), true);
   assert.equal(F.workersVisible({}), true);
   assert.equal(F.workersVisible(null), false);

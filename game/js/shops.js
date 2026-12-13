@@ -18,6 +18,7 @@ import { getScene, refreshCharacterMeshes, addNavBadgeHider } from './scene3d.js
 import { voegAnkersToe } from './vehicle/boatspots.js';
 import { spawnVehicleOnRoad, spawnBoatOnWater, HERO_CAR_MODEL, playerTopSpeed } from './vehicle.js';
 import { SHOP_TYPES, VEHICLE_STOCK } from './shopdata.js';
+import { assignShopIds } from './shopids.js'; // #1184: stabiele winkel-ids uit de plek
 import * as TUIG from './hengeltuig.js';
 import { getTuig, zetTuig } from './hengeltuiglive.js';
 export { SHOP_TYPES, VEHICLE_STOCK };
@@ -411,6 +412,7 @@ function nameBranches(list) {
       b.tagline = SHOP_TYPES[type].tagline;
     });
   }
+  assignShopIds(list); // #1184: stabiel id uit de plek naast het oude type-index (b.id blijft ongewijzigd)
 }
 
 function wijkAt(map, x, y) {

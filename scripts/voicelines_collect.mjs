@@ -11,6 +11,7 @@ import { VIGNETTEN } from '../game/js/terugkeerscenes.js';
 import { FIRST_VISIT, GREETING, GOODBYE, FAREWELL_SCENE } from '../game/js/beppe_boog_texts.js';
 import { BEATS as BEPPE_BEATS, TIPS as BEPPE_TIPS } from '../game/js/beppe_visit_texts.js';
 import { DEBUT_LINES } from '../game/js/careerdebut.js';
+import { BOER_MOMENTEN } from '../game/js/farmrankscenes.js';
 import { JELLE, JELLE_LINES, INTROS, FJORD_BUBBLES, FJORD_DUO } from '../game/js/pg_lines.js';
 import { CARD_LINES, COMPANION_CARDS } from '../game/js/cardlines.js';
 import { OV_HINT_LINES } from '../game/js/ovhintlines.js';
@@ -460,6 +461,10 @@ export function collect() {
 
   // --- de begincutscenes van de carrières (careerdebut.js, 22-11): voetbal en Bezit; Tessa heet in de bank 'Anita'
   for (const r of DEBUT_LINES) add('Carrièrescènes (begin voetbal en Bezit)', 'lines', [r.speaker], r.text);
+
+  // --- de rangmomenten van de boer (farmrankscenes.js, #1373): Ypie, Lutje, mevrouw Hofstra en Jorrit; Tessa heet in de bank 'Anita'
+  const BOER_WHO = { Tessa: 'Anita', Ypie: 'Ypie Boekema', Jorrit: 'Jorrit Tilma' };
+  for (const m of BOER_MOMENTEN) for (const [who, text] of m.regels) add('Boerenrangen (Landbouw)', 'lines', [BOER_WHO[who] || who], text);
 
   // --- het voetbalcommentaar (epic voetbal-uitzending, game/js/voetbalcommentaardata.js): Hilbrand (h) en Roelie (r); een regel met een accolade is een sjabloon en blijft ondertitel
   const vc = src('voetbalcommentaardata.js');

@@ -817,6 +817,242 @@
         }
       ],
       "formaat": "3840x2160"
+    },
+    {
+      "id": "bezit-paal-dichtbij",
+      "titel": "Het paaltje met bord van dichtbij (#1100)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 2,
+          "geld": 100000
+        },
+        {
+          "bezitNaarPerceel": true,
+          "paal": true,
+          "cam": [
+            -1.5,
+            4.5,
+            2.9
+          ],
+          "kijk": [
+            0,
+            0,
+            2.9
+          ]
+        },
+        {
+          "wacht": 60
+        }
+      ]
+    },
+    {
+      "id": "bezit-vee-wereld",
+      "titel": "Melkvee op een eigen weide (#1101)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitVee": "melkvee",
+          "n": 8
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -18,
+            18,
+            4
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 90
+        }
+      ]
+    },
+    {
+      "id": "bezit-vee-menu",
+      "titel": "Percelen met een kudde in het beheer (#1101)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "boerderij"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitVee": "melkvee",
+          "n": 8
+        }
+      ],
+      "acties": [
+        {
+          "bezitScroll": "[data-vd=\"kies\"]",
+          "klik": "zelf"
+        }
+      ]
+    },
+    {
+      "id": "bezit-keten-menu",
+      "titel": "Gevulde kaasketen in Land en bedrijf (#1103)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "overzicht"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitKeten": true
+        }
+      ],
+      "acties": [
+        {
+          "bezitScroll": "ketens"
+        }
+      ]
+    },
+    {
+      "id": "bezit-pand-menu",
+      "titel": "Bedrijven: een eigen winkel met omzet en beheer (#1102)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "bedrijven"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitPand": true
+        }
+      ]
+    },
+    {
+      "id": "land-weide-niet-gekocht",
+      "titel": "Landelijkheid: een niet gekochte weide met kavels, vee en hooibalen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2293,
+        "y": 3093
+      },
+      "cam": [
+        -45,
+        -45,
+        10
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "land-akker-niet-gekocht",
+      "titel": "Landelijkheid: een niet gekochte akker met gewassen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2293,
+        "y": 3093
+      },
+      "cam": [
+        60,
+        -40,
+        14
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "boer-akker-wereld",
+      "titel": "Boerderij: een gekochte akker in de wereld met veldmarkering (#1005)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "a"
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -30,
+            -30,
+            12
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 120
+        }
+      ]
     }
   ]
 }

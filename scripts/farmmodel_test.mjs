@@ -96,5 +96,11 @@ t('dieren (#1101): zonder bezit een lege lijst, met vee een regel per kudde met 
   LS.infect(LS.herdsOf(bz)[id]);
   assert.equal(M.overzicht(b, bz).dieren[0].ziek, true);
 });
+t('de kadastrale code staat niet in de naam op de veldkaart (#1098)', () => {
+  const d = PC.perceelDef(id), oud = d.naam;
+  d.naam = 'Terpweide bij Oostwold (K9862)';
+  try { assert.equal(M.veldKaart(b, id).naam, 'Terpweide bij Oostwold'); } finally { d.naam = oud; }
+});
+
 console.log(`farmmodel_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

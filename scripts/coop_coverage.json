@@ -2146,6 +2146,27 @@
    "status": "OK",
    "prio": "-",
    "issue": "#1499"
+  },
+  {
+   "id": "startwoning",
+   "naam": "Startwoning: welk appartement Tammo en Tessa huren",
+   "groep": "Wereld",
+   "modules": [
+    "startwoning"
+   ],
+   "eigenaar": "speler",
+   "gast": "Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.",
+   "beloning": "Geen: de keuze is eenmalig en per speler.",
+   "wegval": "Niets te herstellen: de keuze staat in de eigen save (veld startwoning); wie later aansluit leest zijn eigen save, geen dubbele keuze.",
+   "test": [
+    "scripts/startwoning_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Startwoning: welk appartement Tammo en Tessa huren"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

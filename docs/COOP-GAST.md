@@ -1209,3 +1209,11 @@ Beppe's huis is decor van de wereld voor iedere speler in de buurt. Een gast geb
 ## Inbreken in woningen
 
 Elke speler kan inbreken, host en gast (#1401, ADR 0068): een woning op slot open je met een schop, een schot of een dietrich. Het slot en de bewoner zijn wereldtoestand: een gast meldt zijn inbraak met het event 'inbraak' (open, neer, politie), de host houdt de lijst bij (world.inbraakGeopend) en stuurt hem als MISC_INBRAAK mee in het EXTRA-bericht, zodat iedereen de woning open ziet en een neergeslagen bewoner neer ziet liggen. Twee spelers mogen tegelijk in dezelfde woning zijn. Het gezocht-niveau is per speler: belt de bewoner, dan krijgt alleen de speler die inbrak de politie achter zich (de host zet het niveau van die gast, coopgezocht.js). De buit en de voortgang zijn van de speler zelf (#429). Een oudere host negeert het event. Tests: scripts/inbraak_test.mjs en scripts/coop/inbraak_coop_test.mjs.
+
+## Startwoning: welk appartement Tammo en Tessa huren (#1409, golf1-p08)
+
+- **Van wie is het.** Van de speler zelf: het veld `startwoning` in de eigen save (`startwoning.js`), per speler (#429). De woning is die van de twee hoofdpersonen van wie het spel opende; een gast die meedoet houdt zijn eigen keuze in zijn eigen spel. Geen hostrechten: niemand kiest voor een ander.
+- **Wat ziet een gast.** Zijn eigen keuzekaart en zijn eigen woning; de wereld van de host blijft de toren (de ankers van de openingsscenes zijn voor iedereen gelijk). De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.
+- **Voortgang en beloning.** Geen beloning. De keuze kan één keer; een save zonder veld leest als de torenflat (niets verandert voor bestaande saves).
+- **Wegvallen en later aansluiten.** De stand staat in de eigen save: geen dubbele keuze, niets te herstellen.
+- Tests: `scripts/startwoning_test.mjs`.

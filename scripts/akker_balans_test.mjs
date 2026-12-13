@@ -70,5 +70,23 @@ t('een groter perceel is meer werk: de rijmeters volgen de opbrengst (de hectare
   for (const r of rijen.filter((x) => x.ha > 2 * HA_REF)) assert.ok(r.rows > RIJEN, `${r.parcel}: ${r.rows} rijen`);
 });
 
-console.log(`akker_balans_test: ${n - fails}/${n} ok`);
+// #1476 punt 8: terugverdientijd, pacht (de gehuurde machines van de bijbaan) en het plafond voor passief, met de norm van S1.
+t('terugverdientijd: een gekocht akkerperceel verdient zich terug in 3 tot 8 oogsten (aardappelen), niet in één en niet pas na tien', () => {
+  for (const p of akkers.filter((x) => x.koop > 0)) {
+    const r = S.fieldCycle(p.id, 'aardappelen'), oogsten = p.koop / r.profit;
+    assert.ok(oogsten >= 3 && oogsten <= 8, `${p.id}: ${oogsten.toFixed(1)} oogsten (koop €${p.koop}, winst €${r.profit})`);
+  }
+});
+t('pacht: met gehuurde machines (huur per taak) blijft elke akker onder €3.600 per uur (bijbaanlijst €3.150 plus de bekende uitschieter) en haalt hij de ondergrens van de bijbaanlijst', () => {
+  for (const p of akkers) for (const g of AKKERGEWAS) {
+    const r = S.fieldCycle(p.id, g, { rented: true });
+    assert.ok(r.perActiveHour >= S.NORM.bijbaanMin && r.perActiveHour <= 3600, `${p.id} ${g}: €${r.perActiveHour}` /* bekende uitschieter: uien op de grootste percelen met huurmachines zitten boven de €3.150 van de bijbaanlijst (hoge-akker €3.517); de grens van S1 beslist of dat omlaag moet */);
+  }
+});
+t('passief plafond: het deel van het personeel (passiefDeel) ligt onder het actieve plafond, en de norm is ordelijk', () => {
+  assert.ok(S.NORM.passiefDeel > 0 && S.NORM.passiefDeel < 1, `passiefDeel ${S.NORM.passiefDeel}`);
+  assert.ok(S.NORM.plafond > S.NORM.actief[1] && S.NORM.actief[0] < S.NORM.actief[1]);
+});
+
+console.log(`akker_balans_test:${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
