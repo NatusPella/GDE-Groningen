@@ -432,6 +432,26 @@
           "bezitScroll": "ketens"
         }
       ]
+    },
+    {
+      "id": "bezit-pand-menu",
+      "titel": "Bedrijven: een eigen winkel met omzet en beheer (#1102)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "bedrijven"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitPand": true
+        }
+      ]
     }
   ]
 }

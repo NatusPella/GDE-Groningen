@@ -76,6 +76,17 @@ async function bsMain() {
       el.scrollIntoView({ block: 'start' }); await wacht(10);
       if (klik) { const k = el.querySelector(klik); if (!k) throw new Error('knop niet gevonden: ' + klik); k.click(); await wacht(20); el.scrollIntoView({ block: 'start' }); }
     },
+    // Een winkel in de buurt kopen (Bedrijven-tak): het eerste te koop staande pand van een winkeltype
+    pand: async () => {
+      const BL = await import('/js/bezitlive.js'); await BL.ensureIndex();
+      world.money = Math.max(world.money || 0, 2000000);
+      const winkels = ['supermarkt', 'winkel', 'kiosk', 'souvenir', 'bakker', 'slager', 'snackbar'];
+      let o = null;
+      for (const r of [800, 3000, 10000]) { o = BL.buildingsNear(player.x, player.y, r, 600).find((q) => q.forSale && q.kind && winkels.includes(q.kind.type)); if (o) break; }
+      if (!o) throw new Error('geen winkel te koop in de buurt');
+      const k = BL.koopPand(world, o.osm); if (!k.ok) throw new Error('pand kopen: ' + (k.text || k.why));
+      bezit.pand = o;
+    },
     kaart: async () => {
       const { lijst } = await bezit.dichtbij(8000);
       const q = lijst[0]; if (!q) throw new Error('geen perceel te koop met omtrek');
@@ -94,6 +105,7 @@ async function bsMain() {
     for (const a of lijst || []) {
       if (a.bezitOpen) await bezit.open();
       else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld, a.soort);
+      else if (a.bezitPand) await bezit.pand();
       else if (a.bezitVee) await bezit.vee(a.bezitVee, a.n);
       else if (a.bezitKeten) await bezit.keten();
       else if (a.bezitScroll) await bezit.scroll(a.bezitScroll, a.klik);
