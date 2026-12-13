@@ -10,6 +10,7 @@ import { vervoerGids } from './vervoer.js';
 import { luchtGids } from './airstory.js';
 import { waterGids } from './boatcareer.js';
 import { truckGuide } from './truckcareer.js';
+import { vrachtHtml, bindVrachtKnoppen } from './freightui.js'; // #1379: lading tussen spelers bij Binnenvaart en Vrachtwagen
 import { vrachtPaneelHtml, vrachtOogst, bindVrachtPaneel } from './vrachtui.js'; // de beurs, het wagenpark en het konvooi van de vrachtloopbaan (#1570)
 import { getProfiel, startLoopbaan } from './loopbaanlive.js';
 import { SIDE_JOBS } from './sidejobs.js';
@@ -359,7 +360,12 @@ function vervoerGidsHtml(id, niveau) {
   return `<div class="lb-blok lb-gids"><h3 class="m-eb">${esc(g.titel)}</h3>` +
     `<ol class="lb-gids-lijst">${g.stappen.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` +
     `<p class="lb-kan"><b>${esc(g.nu.titel)}:</b> ${esc(g.nu.wat)}</p>` +
-    (g.volgende ? `<p class="mut">Volgende rang, ${esc(g.volgende.titel)}: ${esc(g.volgende.wat)}</p>` : '') + rolRegel(id) + '</div>';
+    (g.volgende ? `<p class="mut">Volgende rang, ${esc(g.volgende.titel)}: ${esc(g.volgende.wat)}</p>` : '') + rolRegel(id) + '</div>' + ketenBlok(id);
+}
+// #1379: het blok Vracht tussen spelers bij de vakken die lading vervoeren (water: schip, vracht: vrachtwagen).
+function ketenBlok(id) {
+  if (!wereld || (id !== 'water' && id !== 'vracht')) return '';
+  try { return vrachtHtml(wereld, id === 'water' ? 'water' : 'truck'); } catch (e) { return ''; }
 }
 
 // De ladder van dit vak als zichtbare trap: elk niveau staat een stap verder naar rechts, het huidige niveau heeft een
@@ -536,6 +542,7 @@ export function renderLoopbaanPanel(el, sluit = null, w = null) {
       if (b) kies(b.dataset.vak);
     });
     // de schermen van de vrachtloopbaan: een eigen klik-afhandelaar; na een actie tekent het hele paneel opnieuw (de stand staat in vrachtstaat.js)
+    bindVrachtKnoppen(el, () => wereld, () => renderLoopbaanPanel(el, sluit, wereld));
     bindVrachtPaneel(el, wereld, () => L.niveauVoorVak(getProfiel(), 'vracht'), () => { const f = document.activeElement && document.activeElement.dataset ? { a: document.activeElement.dataset.vrAct, d: document.activeElement.dataset.vrData, t: document.activeElement.dataset.vrTab } : {}; renderLoopbaanPanel(el, sluit, wereld); const sel = f.t ? `[data-vr-tab="${f.t}"]` : f.a ? `[data-vr-act="${f.a}"]${f.d !== undefined ? `[data-vr-data="${f.d}"]` : ''}` : ''; const h = sel && el.querySelector(sel); if (h && h.focus) h.focus(); });
     el.addEventListener('focusin', (e) => {
       const b = e.target.closest && e.target.closest('[data-vak]');
