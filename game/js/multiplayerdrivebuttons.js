@@ -7,6 +7,8 @@
 //   bit 1 Space (handbrake)             bit 5 turn signal right
 //   bit 2 H (horn)                      bit 6 shift up   (flips on every press)
 //   bit 3 Ctrl (bike trick)             bit 7 shift down (flips on every press)
+// The high beam (L) has no bit of its own: an automatic driver never sends gear keys, so for him both gear bits flipping at
+// once means L (a manual driver has no high beam on the wire: his gear bits are his gears).
 // A tap lasts one frame and the input goes out less often than that, so a tap is never sent as a single frame: the turn
 // signal is held for TAP_HOLD_S, and a gear change flips a bit that stays flipped. The host turns both back into "pressed
 // this frame" by comparing with the byte before. Pure: no DOM, no world.
@@ -24,6 +26,7 @@ export function driveButtons(st, inp, dt = 0, { manual = false } = {}) {
   const kind = tapped(inp, 'p') ? DRIVE_LEFT | DRIVE_RIGHT : tapped(inp, '[') ? DRIVE_LEFT : tapped(inp, ']') ? DRIVE_RIGHT : 0;
   if (kind) { st.signal = kind; st.holdT = TAP_HOLD_S; }
   if (!st.holdT) st.signal = 0;
+  if (!manual && tapped(inp, 'l')) st.gear = (st.gear || 0) ^ (DRIVE_GEAR_UP | DRIVE_GEAR_DOWN);
   if (manual) {
     if (tapped(inp, '.')) st.gear = (st.gear || 0) ^ DRIVE_GEAR_UP;
     if (tapped(inp, ',')) st.gear = (st.gear || 0) ^ DRIVE_GEAR_DOWN;
@@ -36,7 +39,7 @@ export function resetDriveButtons(st) { if (st) { st.holdT = 0; st.signal = 0; s
 
 // The host, once per frame per driving guest: which keys were pressed this frame. keep is any object that lives as long as
 // the ride (the rider entry); the first byte of a ride is the baseline and presses nothing.
-export function driveTaps(keep, buttons) {
+export function driveTaps(keep, buttons, { manual = false } = {}) {
   const b = (buttons | 0) & 0xff, taps = {};
   if (!keep) return taps;
   const prev = keep.driveByte;
@@ -44,8 +47,12 @@ export function driveTaps(keep, buttons) {
   if (prev == null) return taps;
   const sig = b & (DRIVE_LEFT | DRIVE_RIGHT), was = prev & (DRIVE_LEFT | DRIVE_RIGHT);
   if (sig && sig !== was) taps[sig === DRIVE_LEFT ? '[' : sig === DRIVE_RIGHT ? ']' : 'p'] = true;
-  if ((b ^ prev) & DRIVE_GEAR_UP) taps['.'] = true;
-  if ((b ^ prev) & DRIVE_GEAR_DOWN) taps[','] = true;
+  const gears = (b ^ prev) & (DRIVE_GEAR_UP | DRIVE_GEAR_DOWN);
+  if (gears === (DRIVE_GEAR_UP | DRIVE_GEAR_DOWN) && !manual) taps.l = true; // L of an automatic driver
+  else {
+    if (gears & DRIVE_GEAR_UP) taps['.'] = true;
+    if (gears & DRIVE_GEAR_DOWN) taps[','] = true;
+  }
   return taps;
 }
 // The held keys of the byte, for wielInvoer (coopgast.js); null: not a key of the byte

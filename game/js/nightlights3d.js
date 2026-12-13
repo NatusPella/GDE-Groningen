@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { highBeamReach, highBeamLight } from './highbeam.js'; // golf4-g1 (B14)
 import { lensActive, lensPaal, lensVersion } from './cinelens.js';
 import { WATER_Y } from './util.js';
 import { buildingAt } from './tileplace.js';
@@ -605,7 +606,7 @@ function updateVehicleLights(world, vehicleMeshes, px, py, lightsOn) {
     const pitch = v.pitch || 0, cp = Math.cos(pitch), sp = Math.sin(pitch), z = v.z || 0;
     const ca = Math.cos(v.angle) * cp, sa = Math.sin(v.angle) * cp;
     _q.setFromEuler(_e.set(0, -v.angle, pitch));
-    const coneLen = two ? 6 : v.isBus ? 13 : 11;
+    const coneLen = (two ? 6 : v.isBus ? 13 : 11) * highBeamReach(v);
     const coneWid = two ? 2.2 : Math.max(4.2, wid * 2.6);
     _m.compose(_p.set(v.x + ca * len * 0.5, z + sp * len * 0.5 + 0.06, v.y + sa * len * 0.5), _q, _s.set(coneLen, 1, coneWid));
     coneMesh.setMatrixAt(n, _m);
@@ -632,10 +633,10 @@ function updateVehicleLights(world, vehicleMeshes, px, py, lightsOn) {
     const front = v.model.len * 0.5;
     s.position.set(v.x + ca * front, z + sp * front + 0.75, v.y + sa * front);
     // tuning (#196): een heldere koplamp (v.tuning.zicht) schijnt feller en verder
-    const zicht = v.tuning && v.tuning.zicht > 0 ? v.tuning.zicht : 1;
+    const zicht = (v.tuning && v.tuning.zicht > 0 ? v.tuning.zicht : 1) * highBeamReach(v);
     s.target.position.set(v.x + ca * (front + 14 * zicht), z + sp * (front + 14 * zicht), v.y + sa * (front + 14 * zicht));
     s.distance = 34 * zicht;
-    s.intensity = SPOT_I * lightsOn * ud.k * (v.isBike || v.isScooter ? 0.4 : 1) * zicht;
+    s.intensity = SPOT_I * lightsOn * ud.k * (v.isBike || v.isScooter ? 0.4 : 1) * zicht * highBeamLight(v);
   }
 }
 

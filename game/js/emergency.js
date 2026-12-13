@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { toggleHighBeam, HIGH_BEAM_TEXT } from './highbeam.js'; // golf4-g1 (B6, B14): L is the high beam in a vehicle without a siren
 // Lights and sirens. Ambulances in the traffic get a call now and then and
 // race to it with the siren on; a police car or ambulance the player drives
 // can switch its lights and siren with L. Traffic ahead of any running siren
@@ -108,8 +109,22 @@ export function updateEmergency(dt, world) {
     if (canSiren(pv)) {
       pv.sirenOn = !pv.sirenOn;
       world.addMessage(pv.sirenOn ? 'Zwaailicht en sirene aan: opzij, opzij!' : 'Zwaailicht en sirene uit', 2.5, { key: 'siren' });
-    } else world.addMessage('Dit voertuig heeft geen zwaailicht', 2);
+    } else {
+      const hb = toggleHighBeam(pv); // golf4-g1 (B6, B14): where there was an error, the same button now flashes the high beam
+      world.addMessage(hb === null ? 'Dit voertuig heeft geen lampen om te schakelen' : hb ? HIGH_BEAM_TEXT.aan : HIGH_BEAM_TEXT.uit, 2, { key: 'highbeam' });
+    }
   }
+  // a guest at the wheel (coopbestuur.js world.coopRijders): his L comes as a tap (multiplayerdrivebuttons.js); the siren stays with the host's own vehicle
+  for (const r of Object.values(world.coopRijders || {})) {
+    const gv = r && r.v, t = r && r.taps;
+    if (!gv || !t || !t.l) continue;
+    delete t.l;
+    if (gv.coopBestuurder === r.slot && !canSiren(gv)) toggleHighBeam(gv);
+  }
+  const stuur = world.coopWielSlot != null && world.coopFigures ? world.coopFigures[world.coopWielSlot] : null; // the guest who got the wheel of the host's vehicle (player.js)
+  const wt = stuur && stuur.inVeh === pv ? stuur.wielTaps : null;
+  if (wt && wt.l) { delete wt.l; if (pv && !canSiren(pv)) toggleHighBeam(pv); }
+  for (const v of world.vehicles) if (v.highBeam && v.driver !== 'player' && !v.coopBestuurder) v.highBeam = false; // the ride is over: dipped again for the next driver
   for (const v of world.vehicles) {
     if (v.fleetKind !== 'ambulance' || v.driver === 'player' || v.wrecked || v.hospitalCar) continue;
     if (v.stolenByPlayer || v.hijacked) { if (v.call) endCall(v); continue; }

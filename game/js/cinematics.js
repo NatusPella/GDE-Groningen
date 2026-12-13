@@ -38,7 +38,8 @@ import { KEYS } from './storagekeys.js';
 import { registerBusyProbe } from './busy.js';
 import { registerNoticeHold } from './notifyqueue.js';
 import { interiorEyePose } from './carinterior.js';
-import { toggleFirstPerson, setFirstPerson } from './firstperson.js';
+import { toggleFirstPerson, setFirstPerson, firstPersonOn } from './firstperson.js';
+import { cycleCameraStand, resetCameraStand, cameraStandIndex } from './camerastand.js'; // golf4-g1 (B7): C walks through the camera distances in a vehicle
 import { playerBusy } from './busy.js';
 import { hoofdspeler, isGast } from './players.js';
 import { districtAt } from './districtat.js';
@@ -809,14 +810,17 @@ export function updateCinematics(dt, w) {
   // C: eerste persoon aan of uit (#833), met een korte melding. De BINNENIN-filmcamera hangt
   // niet meer aan C maar blijft via V bereikbaar; in de duifstand is C nog het koeren.
   if (started && !active && !w.pigeonMode && !w.trainDriving && !(w.coopTrein && w.coopTrein.aan) && w.input.wasPressed('c')) { // in de trein van de gastheer is C binnen of buiten (cooptrein.js, F4e)
-    const aan = toggleFirstPerson(w);
+    const inVoertuig = !!(lichaam.inVehicle && !lichaam.inVehicle.isHeli && !lichaam.inVehicle.isPlane);
+    const tekst = inVoertuig ? cycleCameraStand(firstPersonOn(w), (aan) => setFirstPerson(w, aan)) : null; // in een voertuig: normaal, ver, dichtbij, eerste persoon
+    const aan = inVoertuig ? firstPersonOn(w) : toggleFirstPerson(w);
     if (aan && camMode) setCamMode(0); // de speelcamera gaat voor de filmcamera
-    w.addMessage(aan ? 'Eerste persoon aan' : 'Eerste persoon uit', 2);
+    w.addMessage(tekst || (aan ? 'Eerste persoon aan' : 'Eerste persoon uit'), 2);
   }
   // #890: BINNENIN keek door de ogen van de bestuurder. Stap je uit, dan houdt de speler die
   // blik: de stand gaat over in de eerste-persooncamera in plaats van terug naar de volgcam.
   // De andere filmcamera's (bumper, zijkant, helikopter, telelens) kijken van buiten en vallen
   // gewoon terug; de trein houdt zijn eigen cabinecamera (ADR 0035).
+  if (!lichaam.inVehicle && cameraStandIndex()) resetCameraStand(); // te voet staat de camera weer normaal
   if (camMode && !lichaam.inVehicle) {
     if (camMode === 5 && !w.pigeonMode && !w.trainDriving) {
       setFirstPerson(w, true);

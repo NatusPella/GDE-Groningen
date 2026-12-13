@@ -110,6 +110,7 @@ import { WATER_Y, isInWater } from './util.js';
 import { buildingAt } from './tileplace.js';
 import { preloadLandmarkModels, onLandmarkModelLoaded } from './landmarkmodels.js';
 import { onSettingsChange, getSettings, QUALITY_PRESETS } from './settings.js';
+import { cameraStandFactor } from './camerastand.js'; // golf4-g1 (B7)
 import { VOLUME_KEYS } from './sfx/volume.js';
 import { makeLean, stepCamFeel } from './camlean.js';
 import { effectsFor, shakeAmount } from './a11ylogic.js';
@@ -3681,8 +3682,8 @@ export function update3D(dt, world) {
     sitCam += ((player.zit && !camVeh ? 1 : 0) - sitCam) * Math.min(1, dt * 3); // zacht erin en eruit
     if (player.zit && player.zit.kind) sitKind = player.zit.kind;
     // #1517: in een binnenruimte een kortere arm (interiorcam.js)
-    const roomArm = world.camInterior && !camVeh ? interiorArmFactor(orbitRadius * camScale, world.camInterior.arm) : 1;
-    const zitCam = zitCamWaarden(sitKind, orbitRadius * camScale * roomArm * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam), sitCam);   // kerkbank en bank: kortere arm, boven de rug uit (#1400)
+    const roomArm = world.camInterior && !camVeh ? interiorArmFactor(orbitRadius * cameraStandFactor() * camScale, world.camInterior.arm) : 1;
+    const zitCam = zitCamWaarden(sitKind, orbitRadius * cameraStandFactor() * camScale * roomArm * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam), sitCam);   // kerkbank en bank: kortere arm, boven de rug uit (#1400)
     const radius = zitCam.radius;
     const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam + zitCam.lift, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)

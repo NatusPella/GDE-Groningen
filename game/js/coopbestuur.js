@@ -364,7 +364,7 @@ export function bestuurTick(world, dt) {
     }
     // golf4-g1 (B1): wat de gast dit beeld indrukte (richtingaanwijzer, schakelen) uit zijn knoppenbyte; r.taps is ook voor indicators.js
     const ruw = invoerVan(world, +slot);
-    r.taps = geblokkeerd ? {} : driveTaps(r, ruw && ruw.buttons);
+    r.taps = geblokkeerd ? {} : driveTaps(r, ruw && ruw.buttons, { manual: !!v.coopHandmatig });
     v.coopHandmatig = v.coopHandmatig || !!(r.taps['.'] || r.taps[',']); // hij schakelt zelf: deze rit is handgeschakeld (player.js)
     const inv = geblokkeerd ? wielInvoer({ mx: 0, my: 0, buttons: 2 }) : wielInvoer(ruw, r.taps);
     if (haken.drive) haken.drive(r.proxy, dt, inv, world.map, world);
