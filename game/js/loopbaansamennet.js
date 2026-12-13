@@ -152,7 +152,7 @@ export function crewEvent(w, body, van) {
   if (!t) return false;
   if (t.role === 'host') {
     if (!(van >= 1)) return true;
-    if (!rateOk(w, van, klok(w) || Date.now() / 1000)) return true;
+    if (!rateOk(w, van, klok(w))) return true;
     const to = Number.isInteger(body.to) ? body.to : null;
     if (to === null) return true;
     const kopie = { ...body }; delete kopie.to;
