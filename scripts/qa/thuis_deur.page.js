@@ -48,7 +48,7 @@ for (const c of cands.slice(0, 3)) {
   const { en } = c; n++;
   const x = c.dx + en.nx * 5.5, y = c.dy + en.ny * 5.5;
   p.x = x; p.y = y; p.vx = p.vy = 0;
-  const gz = map.surfaceAt ? map.surfaceAt(c.dx, c.dy) : 0;
+  let gz = p.z || 0; try { const v = map.surfaceAt(c.dx, c.dy); if (Number.isFinite(v)) gz = v; } catch (er) { /* tegel er nog niet */ }
   cur = { p: [x, y, gz + 1.7], l: [c.dx, c.dy, gz + 1.4] };
   out.deuren.push({ nr: n, gid: c.b.gid, shop: !!en.shop, deurTotPlek: r2(c.d), langsGevel: r2(c.lateral), plek: [Math.round(c.spot.x), Math.round(c.spot.y)], deur: [Math.round(c.dx), Math.round(c.dy)] });
   await sleep(2500); await waitStream();

@@ -51,13 +51,14 @@ out.kandidaten = cands.length;
 const pick = cands[0];
 if (pick) {
   const { e, en } = pick; out.kandidaat = { gid: pick.b.gid, deur: [Math.round(e.dx), Math.round(e.dy)] };
-  const gz = (x, y) => (typeof SC.groundHeightAt === 'function' ? SC.groundHeightAt(x, y) : (map.surfaceAt ? map.surfaceAt(x, y) : 0));
-  const ztarget = (map.surfaceAt ? map.surfaceAt(e.dx, e.dy) : 0) + 3.0;
+  const gz = (x, y) => { try { const v = map.surfaceAt(x, y); return Number.isFinite(v) ? v : null; } catch (er) { return null; } };
+  const z0 = gz(e.dx, e.dy) ?? p.z ?? 0; // de straat is vlak genoeg: één grondhoogte voor alle afstanden (de tegel van 140 m is er soms nog niet)
+  const ztarget = z0 + 3.0;
   for (const [d, ang, tag] of [[6, 0, 'recht'], [40, 0, 'recht'], [90, 0, 'recht'], [140, 0, 'recht'], [90, 0.6, 'schuin']]) {
     const nx = Math.cos(ang) * e.nx - Math.sin(ang) * e.ny, ny = Math.sin(ang) * e.nx + Math.cos(ang) * e.ny;
     const x = e.dx + nx * d, y = e.dy + ny * d;
     p.x = x; p.y = y; p.vx = p.vy = 0;
-    cur = { p: [x, y, (map.surfaceAt ? map.surfaceAt(x, y) : 0) + 1.7], l: [e.dx, e.dy, ztarget] };
+    cur = { p: [x, y, z0 + 1.7], l: [e.dx, e.dy, ztarget] };
     await sleep(2500); await waitStream();
     out.near = S3.cam.near; out.fp = FPm.firstPersonOn(w);
     await grab('fp-' + d + '-' + tag); out.beelden.push('fp-' + d + '-' + tag);
