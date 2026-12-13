@@ -74,7 +74,7 @@ export function categoryOfField(field) {
   return c ? c.id : 'onderdelen';
 }
 // De plek van de flits op het voertuig als deel van zijn maat (x vooruit, y omhoog, z opzij): { x, y, z } in -1..1 voor L, H, W.
-const FLASH_SPOT = { spoiler: [-0.5, 0.75, 0], kit: [0.45, 0.1, 0.5], diffuser: [-0.5, 0.1, 0], roof: [0, 1, 0], exhaust: [-0.5, 0.1, 0.3], lamps: [0.5, 0.5, 0.3], decal: [0, 0.5, 0.5], stripe: [0.2, 0.9, 0], hanger: [0.2, 0.8, 0], awning: [0, 0.8, 0.8], display: [0, 0.1, 0.9], beacon: [0.3, 1, 0], air: [0, 1, 0] };
+const FLASH_SPOT = { spoiler: [-0.5, 0.75, 0], kit: [0.45, 0.1, 0.5], diffuser: [-0.5, 0.1, 0], roof: [0, 1, 0], exhaust: [-0.5, 0.1, 0.3], lamps: [0.5, 0.5, 0.3], decal: [0, 0.5, 0.5], stripe: [0.2, 0.9, 0], hanger: [0.2, 0.8, 0], tow: [-0.9, 0.5, 0], awning: [0, 0.8, 0.8], display: [0, 0.1, 0.9], beacon: [0.3, 1, 0], air: [0, 1, 0] };
 export const flashSpot = (field) => FLASH_SPOT[field] || [0, 0.5, 0];
 
 // Een effect heeft een duur en een verloop 0..1 (1 = net begonnen, 0 = klaar). Zachte uitloop.
@@ -93,7 +93,7 @@ export const FIELD_ICON = {
   body: 'tune_lak', finish: 'tune_afwerking', color2: 'tune_kleur2', stripe: 'tune_strepen', decal: 'tune_sticker', rimStyle: 'tune_velgen', rimColor: 'tune_velgen',
   rimSize: 'tune_velgmaat', tire: 'tune_banden', spoiler: 'tune_spoiler', kit: 'tune_kit', diffuser: 'tune_diffuser', roof: 'tune_dak', exhaust: 'tune_uitlaat',
   lamps: 'tune_koplampen', lampColor: 'tune_koplampen', glow: 'tune_underglow', tint: 'tune_tint', plate: 'tune_plaat', hanger: 'tune_hanger',
-  awning: 'tune_luifel', display: 'tune_uitstalling', beacon: 'tune_bakkenlicht', air: 'tune_lucht', snackName: 'tune_belettering',
+  awning: 'tune_luifel', display: 'tune_uitstalling', beacon: 'tune_bakkenlicht', air: 'tune_lucht', snackName: 'tune_belettering', tow: 'tune_aanhanger',
   banden: 'tune_banden', uitlaat: 'tune_uitlaat', stoel: 'tune_stoel', verlichting: 'tune_koplampen', geluid: 'tune_geluid', ophanging: 'tune_ophanging', motor: 'tune_motor',
 };
 export const iconOfField = (f) => FIELD_ICON[f] || 'tune_onderdelen';

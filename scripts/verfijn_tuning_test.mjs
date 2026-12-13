@@ -62,7 +62,7 @@ for (const kind of ['auto', 'tweewieler', 'snackwagen']) {
   // een build (code) is heel na elke stand
   const code = lookCode(inst.look, kind);
   const back = parseLook(code, kind);
-  ok(back && lookCode(back, kind) === code, `${kind}: de buildcode is een kringloop`);
+  ok(code === '' || (back && lookCode(back, kind) === code), `${kind}: de buildcode is een kringloop (een kale look is geen code)`);
 }
 
 // geen inruil-exploit: installeren en direct weer terug naar standaard levert nooit geld op (de som van alle betalingen is positief)

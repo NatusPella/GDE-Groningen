@@ -67,6 +67,25 @@ ok(VOERTUIGEN.motor.winkel.includes('dwarsligger') && VOERTUIGEN.motor.winkel.in
   ok(Array.from(wg.attributes.position.array).every(Number.isFinite) && wg.boundingBox.max.x <= 2.3, 'wendbus: eindig en kort');
   ok(VEHICLE_STOCK.wendbus.model.len < 4.6 && VEHICLE_STOCK.wendbus.model.name === 'van', 'wendbus: kleiner dan de klusbus');
 }
+// de aanhanger als tuningonderdeel (#1420): een kar of een caravan achter de auto, in de buildcode, zonder oude codes te veranderen
+{
+  const L = await import('../game/js/vehiclelook.js');
+  const THREEm = await import('three');
+  const lengte = (tow) => {
+    const m = buildVehicleMesh({ id: 8, model: { name: 'sedan', len: 4.3, wid: 1.8, color: '#2e5f9e', maxSpeed: 30, accel: 8, brake: 20 }, health: 100, look: tow ? { tow } : undefined });
+    m.updateMatrixWorld(true);
+    return new THREEm.Box3().setFromObject(m);
+  };
+  const kaal = lengte(null), kar = lengte('kar'), car = lengte('caravan');
+  ok(kar.min.x < kaal.min.x - 1.5 && car.min.x < kar.min.x - 1, 'een kar en een caravan steken achter de auto uit, de caravan het verst', [kaal.min.x, kar.min.x, car.min.x].join(' '));
+  ok(car.max.y > kaal.max.y, 'de caravan is hoger dan de auto');
+  const code = L.lookCode({ tow: 'caravan' }, 'auto');
+  ok(L.parseLook(code, 'auto').tow === 'caravan', 'de aanhanger zit in de buildcode');
+  ok(L.parseLook(L.lookCode({ finish: 'matte', glow: '#112233' }, 'auto'), 'auto').tow === undefined, 'zonder aanhanger blijft alles zoals het was');
+  const oud = 'L1' + L.ENUM_FIELDS.map((f, i) => (f === 'finish' ? '1' : '0')).join('') + '-'.repeat(4);
+  ok(L.parseLook(oud, 'auto') && L.parseLook(oud, 'auto').finish && !L.parseLook(oud, 'auto').tow, 'een oude buildcode zonder staart blijft werken');
+  ok(!L.fieldsFor('tweewieler').includes('tow') && !L.fieldsFor('boot').includes('tow') && L.fieldsFor('auto').includes('tow'), 'alleen een auto krijgt een aanhanger');
+}
 const seen = new Set();
 for (let i = 0; i < 400; i++) for (const w of ['standaard', 'student', 'chic', 'industrie']) seen.add(pickMotor(w, Math.random).kind);
 ok(seen.has('enduro') && seen.has('toer'), 'verkeer: beide komen voor', [...seen].join(','));

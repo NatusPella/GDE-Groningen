@@ -16,7 +16,7 @@ import { countryFacilities, countryDoor, poiLayerPlaces } from './facilities.js'
 import { edgeDistance } from './countryfield.js';
 import { getScene, refreshCharacterMeshes, addNavBadgeHider } from './scene3d.js';
 import { voegAnkersToe } from './vehicle/boatspots.js';
-import { spawnVehicleOnRoad, spawnBoatOnWater, HERO_CAR_MODEL, playerTopSpeed, spawnHeroCarNear } from './vehicle.js';
+import { spawnVehicleOnRoad, spawnBoatOnWater, HERO_CAR_MODEL, playerTopSpeed, spawnHeroCarNear, Vehicle } from './vehicle.js';
 import { SHOP_TYPES, VEHICLE_STOCK } from './shopdata.js';
 import * as TUIG from './hengeltuig.js';
 import { getTuig, zetTuig } from './hengeltuiglive.js';
@@ -892,7 +892,7 @@ function shopMenu(world, s, werf = false) {
     fietsen: (w) => vehicleSections(w, 'fietsen', s), auto: (w) => [...hireSections(w, s), ...vehicleSections(w, 'auto', s)],
     super: (w) => [...foodSections(w, 'Uit de schappen', SUPER_ITEMS), ...dierenSections(w), ...hengelSections(w)], snack: (w) => foodSections(w, 'Uit het vet', SNACK_ITEMS),
     fietsenmaker: (w) => workshopSections(w, s, true), tuning: (w) => workshopSections(w, s, false),
-    pand: (w) => pandSections(w, s), boot: (w) => (werf ? workshopSections(w, s, 'boat') : [...bootSections(w, s), ...hengelSections(w)]), eikea: eikeaSections,
+    pand: (w) => pandSections(w, s), boot: (w) => (werf ? workshopSections(w, s, 'boat') : [...bootSections(w, s), ...(w.coopRole === 'client' ? workshopSections(w, s, 'boat') : []), ...hengelSections(w)]), eikea: eikeaSections,
     heli: (w) => vehicleSections(w, 'heli', s),
   }[s.type];
   const view = () => markStoryItems(world, s.type, metNaamKorting(build(world)));
@@ -1078,8 +1078,24 @@ export function paintItems(world, v) {
 // niet in de wereld staat, alleen voor het voorbeeld en de opslag); tuning, lak en onderdelen komen in zijn eigen save en reizen bij
 // de volgende bezorging mee naar de wereld van de host (coopbezit.js).
 export function gastTweelingen(world, shop, twoWheel) {
-  if (world.coopRole !== 'client' || twoWheel === 'boat') return [];
+  if (world.coopRole !== 'client') return [];
   const pv = hoofdspeler(world), out = [];
+  if (twoWheel === 'boat') {
+    // een boot staat niet in de wereld van een gast: de tweeling is alleen het voorbeeld en de opslag (geen water of steiger nodig)
+    for (const o of state.vehicles) {
+      if (o.lost || !o.spec || o.spec.kind !== 'boat') continue;
+      if (!o.twin) {
+        const v = new Vehicle(pv.x, pv.y, 0, { ...o.spec.model, color: o.color });
+        v.isBoat = true; v.playerOwned = true; v.upgrades = [...(o.upgrades || [])]; v.stockKey = o.key;
+        v.id = newVehicleId(o.spec.nameIdx);
+        Object.assign(v, o.spec.flags || {});
+        applyTuningTo(v, o.key);
+        o.twin = v;
+      }
+      out.push(o.twin);
+    }
+    return out;
+  }
   const fits = (sp) => sp && (twoWheel ? sp.kind === 'bike' || sp.kind === 'scooter' : sp.kind === 'car');
   const make = (o) => {
     if (o.twin) return o.twin;
@@ -1102,8 +1118,9 @@ export function gastTweelingen(world, shop, twoWheel) {
 }
 
 function workshopSections(world, shop, twoWheel) {
-  if (world.coopRole === 'client' && twoWheel !== 'boat') {
+  if (world.coopRole === 'client') {
     const tw = gastTweelingen(world, shop, twoWheel);
+    if (!tw.length && twoWheel === 'boat') return [];
     if (!tw.length) return [{ title: 'Werkplaats', note: 'Je hebt nog niets om te tunen. Koop een voertuig bij een dealer: het staat in je eigen garage', items: [] }];
     return tw.flatMap((x) => workshopSectionsFor(world, shop, twoWheel, x));
   }

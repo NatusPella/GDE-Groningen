@@ -28,6 +28,19 @@ ok(gast.money === 5000 - prijs, 'eigen geld betaalt', String(gast.money));
 const o = S.getOwnedEntries().find((x) => x.key === 'laadbak');
 ok(o && o.v === null, 'het voertuig is opgeslagen, niet gespawnd');
 
+// een boot van een gast: de tweeling is te tunen zonder water of steiger
+{
+  gast.player = { x: 10, y: 10, angle: 0 };
+  const boot = S.vehicleSections(gast, 'boot', { x: 0, y: 0, id: 'steiger' }).flatMap((s) => s.items).find((i) => i.id === 'v-sloep');
+  ok(!!boot, 'de sloep staat bij de bootverhuurder');
+  boot.buy();
+  let tw = [];
+  try { tw = S.gastTweelingen(gast, { x: 0, y: 0 }, 'boat'); } catch (e) { ok(false, 'boottweeling bouwen', String(e && e.message)); }
+  ok(tw.length === 1 && tw[0].isBoat && tw[0].playerOwned, 'de gast krijgt een boottweeling');
+  ok(tw.length === 1 && S.ownedOf(tw[0]) && S.ownedOf(tw[0]).key === 'sloep', 'de tweeling hoort bij zijn bezit (tuning en onderdelen worden bewaard)');
+  ok(gast.vehicles.length === 0, 'de tweeling staat niet in de wereld');
+}
+
 // dezelfde regel in de code: geen client-blokkade meer op de werkplaats en de pimp-werkplaats
 const bron = read('shops.js');
 ok(!/samen spelen: voertuigen en tuning alleen in je eigen spel/.test(bron), 'shops.js blokkeert de werkplaats niet meer voor een gast');

@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Tuning: een aanhanger achter je auto, een open kar (€70) of een caravan (€120), te kiezen bij Details in de pimp-werkplaats; hij reist mee in de buildcode en bij Samen spelen naar de gast (#1420).
+- Een voertuig wacht tot wie instapt zit en de deur dicht is: je trekt niet op en het verkeer rijdt niet weg terwijl iemand nog instapt (#1533). Samen spelen: de wachttijd geldt per scherm voor wie zelf instapt.
 - Samen spelen: een gast kan nu zelf voertuigen kopen (auto, fiets, boot, helikopter, ook bij het garageloket) voor zijn eigen collectie en garage, en zijn auto of tweewieler tunen in een werkplaats; het voertuig komt in de wereld van de ander via de bezorging, met zijn eigen rechten. Wapens kopen blijft je eigen spel. Alleen kicken is nog een hostrecht (besluit eigenaar 13-12).
 - Drie nieuwe voertuigen: de pick-up met open laadbak (Lauwers Laadbak en Oldambt Akkerbaas, te koop en in het verkeer), de enduro (Eems Dwarsligger: hoge wielen, hoog spatbord, motorbeschermer) en de toermotor (Lauwers Landloper: ruitje, twee koffers en een topkoffer). Alle drie zijn te tunen en de motoren hebben hun eigen versnellingen en rijpositie (#1420), plus een klein bestelbusje (Hunze Wendbus), een watertaxi met kap en taxibord (Diepenring) en een kajuitboot (Zomerbries) in de winkels. Samen spelen: de gast ziet ze als het eigen model, geen nieuw netwerkgedrag.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
