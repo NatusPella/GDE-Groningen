@@ -1,0 +1,98 @@
+# Laadmeting van de bouwvarianten (#1072 fase 2, ADR 0066): base (losse modules), min (per bestand verkleind) en bundel (--bundle).
+# scripts/perf/loadcheck.mjs start Electron onder Xvfb, meet de tijd tot het titelscherm (__loadMarks) en de heap, A/B per paar.
+# Software-GL op een runner: absolute ms zijn niet vergelijkbaar met een echte GPU; het verschil tussen de varianten op dezelfde runner wel.
+# Start bij een push op ci/** die dit bestand wijzigt, of met workflow_dispatch zodra het op main staat. Uitvoer: artifact perf-laadmeting.
+name: perf-laadmeting
+
+on:
+  push:
+    branches: ['ci/**']
+    paths: ['.github/workflows/perf-laadmeting.yml']
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'aantal runs per variant'
+        required: false
+        default: '5'
+        type: string
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world); leeg = nieuwste release'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  laadmeting:
+    if: github.repository == 'NatusPella/GDE-Groningen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUNS: ${{ inputs.runs || '5' }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Xvfb en bibliotheken voor Electron
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+      - name: De wereld
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          if [ -n "$WERELD_RUN" ]; then
+            gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          else
+            TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' --repo "$GITHUB_REPOSITORY")
+            echo "wereld uit release $TAG"
+            gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          fi
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+          echo "GDE_PREBUILT_WORLD=$RUNNER_TEMP/gde-world/world" >> "$GITHUB_ENV"
+      - name: esbuild (vastgezette versie, alleen voor de bouwstappen min en bundel)
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --prefix .tools esbuild@0.25.5
+      - name: npm ci
+        working-directory: desktop
+        run: |
+          npm ci
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+      - name: Drie stages bouwen (base, min, bundel)
+        working-directory: desktop
+        run: |
+          GDE_STAGE_OUT="$PWD/build/base/game" GDE_MINIFY=0 node build.mjs
+          GDE_STAGE_OUT="$PWD/build/min/game" GDE_MINIFY=veilig node build.mjs
+          GDE_STAGE_OUT="$PWD/build/bun/game" GDE_MINIFY=veilig GDE_BUNDLE=1 node build.mjs
+          du -sh build/base/game/js build/min/game/js build/bun/game/js | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Laadmeting (A/B per paar, afwisselend)
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/meting-uit"
+          B="$PWD/build"
+          # meetfout (afsluitcode 1) maakt de job niet rood: een MISLUKT-regel in de samenvatting; alleen infrastructuurfouten (>=2) wel
+          set +e; rood=0
+          for paar in "base min" "min bun" "base bun"; do
+            set -- $paar
+            echo "== $1 tegen $2" | tee -a "$GITHUB_WORKSPACE/meting-uit/loadcheck.txt"
+            xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/loadcheck.mjs "--a=$B/$1/game" "--b=$B/$2/game" --runs="$RUNS" 2>&1 | tee -a "$GITHUB_WORKSPACE/meting-uit/loadcheck.txt"
+            c=${PIPESTATUS[0]}
+            if [ "$c" -ne 0 ]; then echo "MISLUKT: loadcheck $1 tegen $2 (afsluitcode $c)" | tee -a "$GITHUB_STEP_SUMMARY"; [ "$c" -ge 2 ] && rood=$c; fi
+          done
+          { echo '## Laadmeting'; echo '```'; cat "$GITHUB_WORKSPACE/meting-uit/loadcheck.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rood
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-laadmeting
+          path: meting-uit/**
+          if-no-files-found: warn
+          retention-days: 14

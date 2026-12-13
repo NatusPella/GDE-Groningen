@@ -21,7 +21,7 @@ const isDevOnly = (f) => DEV_ONLY.has(f) || /^js\/[^/]*audit\.js$/.test(f);
 
 // Review 22-11 N1: de modules die vanaf js/main.js STATISCH bereikbaar zijn (import en export ... from; een lui import() laadt op het moment dat het nodig is). De rest
 // (ringcheck, heistui, upnp, benchmarkui ...) draait nooit in het spel en hoeft niet in de golf. Zelfde regexen als modulepreload_dekking_test.
-const STATIC_IMPORT = /(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"`;]*?\sfrom\s*)?['"](\.{1,2}\/[^'"]+)['"]/g;
+const STATIC_IMPORT = /(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"`;]*?from\s*)?['"](\.{1,2}\/[^'"]+)['"]/g;
 export function reachableFromMain(relFiles, readSource, entry = 'js/main.js') {
   const known = new Set(relFiles || []);
   const seen = new Set([entry]), stack = [entry];

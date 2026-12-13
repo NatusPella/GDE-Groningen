@@ -12,6 +12,8 @@
 //     A = rijstrookpunt voor het knooppunt op de oude weg, J = het knooppunt op de oude weg, O = het knooppunt op de nieuwe weg,
 //     B = het volgende rijstrookpunt op de nieuwe weg; opts: { R0, margin, clearance(x, y) -> afstand tot de dichtstbijzijnde gevel }
 
+// #1048: Math.hypot legt in de hete lus per aanroep een getal op de heap (geen inlining); de wortel van de kwadraten geeft dezelfde afstand zonder afval
+const hyp = (x, y) => Math.sqrt(x * x + y * y);
 export const ARC_PTS = 5;           // E, tussenpunt, apex (het kruispuntpunt), tussenpunt, X
 const MIN_TURN = 0.2;               // rad: minder is rechtdoor
 const MAX_TURN = 2.5;               // rad: meer is keren
@@ -76,7 +78,7 @@ export function facadeClearance(buildings, x, y) {
     for (let i = 0; i < P.length - 1; i++) {
       const ax = P[i][0], ay = P[i][1], ex = P[i + 1][0] - ax, ey = P[i + 1][1] - ay, L2 = ex * ex + ey * ey || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / L2));
-      const d = Math.hypot(ax + ex * t - x, ay + ey * t - y);
+      const d = hyp(ax + ex * t - x, ay + ey * t - y);
       if (d < best) best = d;
     }
   }

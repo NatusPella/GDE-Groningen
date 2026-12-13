@@ -1,3 +1,4 @@
+import { setVisibleInterval } from './visibletimer.js';
 // Spelbot (#186) audio tap, only with ?autoplay: an analyser on whatever reaches an
 // AudioContext's destination (rms and peak, for silence and clipping) and a log of every buffer
 // source that starts. The bank in sfx/dsp.js tags its buffers with their sound name, so the tap can
@@ -65,6 +66,6 @@ export function installAudioTap(emit) {
       return origStart.apply(this, a);
     };
   }
-  setInterval(() => sample(), 500);
+  setVisibleInterval(() => sample(), 500);
   return true;
 }

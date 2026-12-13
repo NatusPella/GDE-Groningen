@@ -24,6 +24,8 @@ import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 import { offstageTick, OFFSTAGE } from '../offstagerun.js';
 import { instapVast } from '../instapketen.js'; // #1533: wachten op een instappende NPC
+// #1048: Math.hypot legt in de hete lus per aanroep een getal op de heap (geen inlining); de wortel van de kwadraten geeft dezelfde afstand zonder afval
+const hyp = (x, y) => Math.sqrt(x * x + y * y);
 
 // Wat dit blok uit vehicle.js nodig heeft, komt van buiten: vehicle.js geeft het hier bij het laden
 // door met setTrafficHost. Zo importeert deze module niets terug en blijft de modulecyclus op 0.
@@ -452,7 +454,7 @@ function wantsTurnLane(v) {
   const r = v.road;
   if ((r.width || 0) < (r.oneway ? 7 : 9)) return false;
   const p = r.pts[t.at];
-  const d = Math.hypot(p[0] - v.x, p[1] - v.y);
+  const d = hyp(p[0] - v.x, p[1] - v.y);
   if (d > 40 || d < 3) return false;
   const prev = r.pts[t.at - v.dir], next = t.road.pts[t.idx + t.dir];
   if (!prev || !next) return false;
@@ -517,7 +519,7 @@ function bpPoint() {
 }
 function bpPush(junction) {
   lanePoint(_bp.map, _bp.road, _bp.idx, _bp.dir, _bp.v, _lc);
-  _bp.s += Math.hypot(_lc[0] - _bp.px, _lc[1] - _bp.py);
+  _bp.s += hyp(_lc[0] - _bp.px, _lc[1] - _bp.py);
   _bp.px = _lc[0]; _bp.py = _lc[1];
   const p = bpPoint();
   p.x = _bp.px; p.y = _bp.py; p.s = _bp.s; p.j = junction; p.r = _bp.road; p.i = _bp.idx;
@@ -585,7 +587,7 @@ function bpEmitVertexArc(arc, from, road, idx) {
 }
 function bpPushXY(x, y, junction, r, i) {
   const p = bpPoint();
-  _bp.s += Math.hypot(x - _bp.px, y - _bp.py);
+  _bp.s += hyp(x - _bp.px, y - _bp.py);
   _bp.px = x; _bp.py = y;
   p.x = x; p.y = y; p.s = _bp.s; p.j = junction; p.r = r; p.i = i;
   p.node = undefined; p.from = undefined; p.fromDir = undefined;
@@ -819,7 +821,8 @@ function followSpeedLimit(v, path, world, decel, chase) {
   const fx = Math.cos(v.angle), fy = Math.sin(v.angle);
   const stopGap = chase ? 1 : v.isBike || v.isScooter ? 0.8 : 1.8;
   const timeGap = chase ? 0.35 : 0.9;
-  const corridor = v.halfLen + 3 + Math.abs(v.speed) * 0.8;
+  const vHL = v.halfLen, vHW = v.halfWid; // #1048: de getters een keer per auto, niet per buur en meetpunt (elk geeft een getal op de heap)
+  const corridor = vHL + 3 + Math.abs(v.speed) * 0.8;
   const creeping = world.time < (v.creepUntil || 0);
   // #653: alleen de buren uit de index; de checks binnen de lus blijven gelijk
   // #1048: geindexeerde lus en een vaste lijst voor de drie meetpunten: geen iterator en geen array-literal per buur
@@ -828,6 +831,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
   for (let ni = 0; ni < nAll; ni++) {
     const o = ni < nNear ? near[ni] : _opl[ni - nNear];
     if (o === v || o.isBoat || o.sinking || o.id === ignoring || Math.abs((o.z || 0) - (v.z || 0)) > 3) continue;   // (a car in the garage under the street is no leader, parkeergarage.js)
+    const oHL = o.halfLen, oHW = o.halfWid;
     if (chase && v.chaseDodge && o.driver === 'player') continue;
     const dx = o.x - v.x, dy = o.y - v.y;
     if (dx * dx + dy * dy > (PATH_LEN + 5) ** 2) continue;
@@ -837,7 +841,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
     // vehicles side by side must not both wait for each other)
     if (rel > 0.8 && dx * Math.cos(v.angle) + dy * Math.sin(v.angle) < 0) continue;
     const ofx = Math.cos(o.angle), ofy = Math.sin(o.angle);
-    const reach = v.halfWid + o.halfWid + (rel < -0.5 ? 0.1 : 0.3);
+    const reach = vHW + oHW + (rel < -0.5 ? 0.1 : 0.3);
     const passing = v.laneMode === 'pass' && o.id === v.passId;
     // #1049: a creeping car (gridlock breaker) no longer brakes for a parked or abandoned car beside its path just because its
     // own nose points at it (a car askew after keren); it still brakes for one on its path (the projection below)
@@ -846,7 +850,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
     const probes = o.isTrailerBody ? _PROBE_K_LONG : _PROBE_K;
     for (let ki = 0; ki < probes.length; ki++) {
       const k = probes[ki];
-      const qx = o.x + ofx * o.halfLen * k, qy = o.y + ofy * o.halfLen * k;
+      const qx = o.x + ofx * oHL * k, qy = o.y + ofy * oHL * k;
       const fwd = (qx - v.x) * fx + (qy - v.y) * fy;
       if (fwd < 0.3) continue;
       const pr = projectOnPathInto(path, qx, qy, _prK[ki]);
@@ -859,11 +863,11 @@ function followSpeedLimit(v, path, world, decel, chase) {
     let along = (ofx * o.speed + o.driftX) * hit.tx + (ofy * o.speed + o.driftY) * hit.ty;
     if (along < -1) {
       const pc = projectOnPathInto(path, o.x, o.y, _prD);
-      if (!pc || pc.lat > v.halfWid + o.halfWid - 0.1) continue;
+      if (!pc || pc.lat > vHW + oHW - 0.1) continue;
       along = 0;
     }
     const lead = Math.max(0, along);
-    const gap = hit.s - v.halfLen - Math.max(o.halfWid, o.halfLen * 0.2);
+    const gap = hit.s - vHL - Math.max(oHW, oHL * 0.2);
     const vf = Math.max(0, Math.min(
       lead + 0.5 * (gap - stopGap - timeGap * Math.max(0, v.speed)),
       Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap))) + lead * 0.7,
@@ -886,7 +890,7 @@ function trafficLightLimit(v, path, world) {
   const reach = Math.max(3.5, laneOffset(v.road, v) + 2);
   const since = world.time - (v.clearedAt || -99);
   const cc = v.clearedCtrl;
-  const cleared = cc && (since < 12 || (since < 40 && Math.hypot(v.x - cc.x, v.y - cc.y) < 40)) ? cc : null;
+  const cleared = cc && (since < 12 || (since < 40 && hyp(v.x - cc.x, v.y - cc.y) < 40)) ? cc : null;
   let vmax = Infinity;
   for (const A of near) {
     if (A.broken || (A.bike && !small) || A.ctrl === cleared) continue;
@@ -897,7 +901,7 @@ function trafficLightLimit(v, path, world) {
     // tangent over a few metres: lane joins at way ends leave tiny kinks
     pointAlongInto(path, Math.max(0, pr.s - 2), _pa); pointAlongInto(path, pr.s + 2, _pb);
     const ax = _pa[0], ay = _pa[1], bx = _pb[0], by = _pb[1];
-    if ((bx - ax) * A.hx + (by - ay) * A.hy < 0.6 * Math.hypot(bx - ax, by - ay)) continue;
+    if ((bx - ax) * A.hx + (by - ay) * A.hy < 0.6 * hyp(bx - ax, by - ay)) continue;
     const stopS = pr.s - v.halfLen - 1.2;
     const phase = trafficLightPhaseMove(A, !A.bike && turnsLeftAfter(path, pr.s, A));
     const go = phase === 'green' || stopS < -1 ||
@@ -914,10 +918,10 @@ function trafficLightLimit(v, path, world) {
 // Does the path turn left at the junction behind this stop line? Compares the
 // heading at the stop line with the heading ~8 m past the junction centre.
 function turnsLeftAfter(path, s, A) {
-  const sj = s + Math.hypot(A.ax - A.x, A.ay - A.y);
+  const sj = s + hyp(A.ax - A.x, A.ay - A.y);
   pointAlongInto(path, sj + 4, _pa); pointAlongInto(path, sj + 10, _pb);
   const ex0 = _pa[0], ey0 = _pa[1], ex1 = _pb[0], ey1 = _pb[1];
-  const el = Math.hypot(ex1 - ex0, ey1 - ey0);
+  const el = hyp(ex1 - ex0, ey1 - ey0);
   if (el < 1) return false;
   return (A.hx * (ey1 - ey0) - A.hy * (ex1 - ex0)) / el < -0.4;
 }
@@ -953,7 +957,7 @@ function junctionYieldLimit(v, path, world, decel, claim) {
   pointAlongInto(path, Math.max(0, first.s - 3), _pa);
   pointAlongInto(path, first.s + 4, _pb);
   const ax = _pa[0], ay = _pa[1], bx = _pb[0], by = _pb[1];
-  const la = Math.hypot(first.x - ax, first.y - ay) || 1, lb = Math.hypot(bx - first.x, by - first.y) || 1;
+  const la = hyp(first.x - ax, first.y - ay) || 1, lb = hyp(bx - first.x, by - first.y) || 1;
   const hx = (first.x - ax) / la, hy = (first.y - ay) / la;
   const turnLeft = hx * (by - first.y) / lb - hy * (bx - first.x) / lb < -0.4;
   const rank = roadRank(first.from);
@@ -1097,7 +1101,7 @@ function reactToHumanDrivers(v, world) {
 // tot de bumpers elkaar raken (pursuit.js). Daarna weer over de weg: terug op de dichtstbijzijnde weg en opnieuw plannen.
 function pursueStep(v, dt, map, world, opts) {
   const t = opts.pursue;
-  const d = Math.hypot(t.x - v.x, t.y - v.y);
+  const d = hyp(t.x - v.x, t.y - v.y);
   if (!pursueDirectNow(v, map, t, dt, d)) {
     if (v._pursueWasDirect) { v._pursueWasDirect = false; if (attachToNearestRoad) attachToNearestRoad(v, map); v.planAt = -99; v.routeEnd = null; }
     return false;
@@ -1126,12 +1130,12 @@ export function viaAlong(path, x, y, lead = FAR_VIA_LEAD) {
   for (let i = 0; i < path.length - 1; i++) {
     const ax = path[i][0], ay = path[i][1], dx = path[i + 1][0] - ax, dy = path[i + 1][1] - ay, l2 = dx * dx + dy * dy || 1;
     const t = clamp(((x - ax) * dx + (y - ay) * dy) / l2, 0, 1);
-    const d = Math.hypot(ax + dx * t - x, ay + dy * t - y);
+    const d = hyp(ax + dx * t - x, ay + dy * t - y);
     if (d < bd) { bd = d; bi = i; bt = t; }
   }
-  let left = lead + bt * Math.hypot(path[bi + 1][0] - path[bi][0], path[bi + 1][1] - path[bi][1]);
+  let left = lead + bt * hyp(path[bi + 1][0] - path[bi][0], path[bi + 1][1] - path[bi][1]);
   for (let i = bi; i < path.length - 1; i++) {
-    const ax = path[i][0], ay = path[i][1], L = Math.hypot(path[i + 1][0] - ax, path[i + 1][1] - ay);
+    const ax = path[i][0], ay = path[i][1], L = hyp(path[i + 1][0] - ax, path[i + 1][1] - ay);
     if (left <= L) return { x: ax + (path[i + 1][0] - ax) * left / (L || 1), y: ay + (path[i + 1][1] - ay) * left / (L || 1) };
     left -= L;
   }
