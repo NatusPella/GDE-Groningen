@@ -49,6 +49,7 @@ export function createPhoto(player = { x: 0, y: 0, z: 1.7 }, hour = 12) {
     hour, weather: null,                  // null = laat het weer zoals het is
     filter: 'geen',
     grid: false,
+    bar: true,                            // de knoppenbalk onderin (B: weg voor een schone kijk, #1640)
   };
 }
 
@@ -95,6 +96,16 @@ export function resetFreeCam(p) {
   c.pitch = 0; c.roll = 0;
   return clampPhoto(p);
 }
+
+// De klik van de sluiter (#1640): het audiogebeurtenis dat de bestaande 'camera_shutter' in audio.js speelt, op de plek van de
+// camera. Niets het net op: alleen jij hoort hem, ook in Samen spelen.
+export function shutterEvent(p) {
+  const c = p && p.cam ? p.cam : { x: 0, y: 0 };
+  return { kind: 'camera_shutter', x: Number.isFinite(c.x) ? c.x : 0, y: Number.isFinite(c.y) ? c.y : 0 };
+}
+
+// De balk onderin weg of terug (B). Een nieuwe foto zet hem niet terug: wie hem wegzette wil een schone kijk.
+export function toggleBar(p) { p.bar = p.bar === false; return p.bar; }
 
 export const setFilter = (p, id) => { p.filter = FILTER_IDS.includes(id) ? id : 'geen'; return p; };
 export const cycleFilter = (p, dir = 1) => {
