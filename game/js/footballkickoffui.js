@@ -64,7 +64,7 @@ export function makeCountdown() {
 }
 
 // De flow in beeld. hooks: { lees(): { v, tv }, schrijf(v, tv), context(v): { thuis, uit, ronde, moeilijkheid, record, tessa }, uitleg: [..] (de regels van de uitleg),
-//   uitlegGezien(): bool, zetUitlegGezien(), start(), sluit() }. De aanroeper geeft de toetsen via tik(input); klikken en tikken lopen via de knoppen zelf.
+//   uitlegGezien(): bool, zetUitlegGezien(), start(), kijk(), sluit() }. De aanroeper geeft de toetsen via tik(input); klikken en tikken lopen via de knoppen zelf.
 export function maakStartUi(hooks) {
   let flow = nieuweFlow({ uitlegGezien: hooks.uitlegGezien() });
   let { v, tv } = hooks.lees();
@@ -100,6 +100,7 @@ export function maakStartUi(hooks) {
     if (flow.uitlegGezien && !hooks.uitlegGezien()) hooks.zetUitlegGezien();
     if (flow.stap === 'uitleg' && voor !== 'uitleg') hooks.zetUitlegGezien();
     if (flow.uit === 'start') { sluitDom(); hooks.start(); return; }
+    if (flow.uit === 'kijk') { sluitDom(); hooks.kijk(); return; }
     if (flow.uit === 'sluit') { sluitDom(); hooks.sluit(); return; }
     teken(true);
   };

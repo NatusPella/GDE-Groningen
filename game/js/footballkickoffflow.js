@@ -42,6 +42,7 @@ export function stap(s, a) {
     return pop(s);
   }
   if (a.t === 'uitleg') return hier === 'kaart' ? duw(s, 'uitleg', { uitlegAuto: false }) : s;
+  if (a.t === 'kijk') return hier === 'kaart' ? { ...s, uit: 'kijk' } : s;   // de wedstrijd als uitzending kijken (#1179), zonder te spelen
   if (a.t === 'open') {
     if (hier === 'kaart' && (a.stap === 'aanpassen' || a.stap === 'uitleg')) return duw(s, a.stap, { uitlegAuto: false });
     if (hier === 'aanpassen' && KEUZESCHERMEN.includes(a.stap)) return duw(s, a.stap);
@@ -60,7 +61,7 @@ export function stap(s, a) {
 // Alle acties die op dit scherm iets doen (de test loopt ze af om te bewijzen dat er geen dood eind is). `opties`: het aantal keuzes van het keuzescherm.
 export function actiesVan(stapNaam, opties = 0) {
   const uit = [{ t: 'terug' }];
-  if (stapNaam === 'kaart') uit.push({ t: 'ok' }, { t: 'open', stap: 'aanpassen' }, { t: 'uitleg' });
+  if (stapNaam === 'kaart') uit.push({ t: 'ok' }, { t: 'open', stap: 'aanpassen' }, { t: 'uitleg' }, { t: 'kijk' });
   else if (stapNaam === 'uitleg' || stapNaam === 'aanpassen') uit.push({ t: 'ok' });
   if (stapNaam === 'aanpassen') for (const r of AANPASROWS) uit.push({ t: 'open', stap: r });
   if (KEUZESCHERMEN.includes(stapNaam)) for (let i = 0; i < opties; i++) uit.push({ t: 'kies', id: i });
@@ -167,7 +168,7 @@ export function kaartModel(v, ctx) {
     stap: 'kaart', eyebrow: 'Voetbal in de Euroborg', titel: 'Klaar voor de aftrap?', wat, samenvatting: samenvatting(v), regels,
     thuis: ctx.thuis, uit: ctx.uit,
     notitie: ctx.tessa ? String(ctx.tessa) : '',
-    knoppen: [{ id: 'ok', label: 'Aftrap', primair: true }, { id: 'aanpassen', label: 'Aanpassen' }, { id: 'uitleg', label: 'Uitleg' }, { id: 'terug', label: 'Terug' }],
+    knoppen: [{ id: 'ok', label: 'Aftrap', primair: true }, { id: 'aanpassen', label: 'Aanpassen' }, { id: 'uitleg', label: 'Uitleg' }, { id: 'kijk', label: 'Uitzending' }, { id: 'terug', label: 'Terug' }],
   };
 }
 
@@ -189,7 +190,7 @@ export function aanpasModel(v, tv) {
 // Geeft de ids ('ok', 'aanpassen', 'terug', 'uitleg', 'rij:soort', 'optie:0'). Op de kaart staat de hoofdknop eerst: de cursor begint daar.
 export function cursorLijst(stapNaam, model) {
   if (!model) return [];
-  if (stapNaam === 'kaart') return ['ok', 'aanpassen', 'uitleg', 'terug'];
+  if (stapNaam === 'kaart') return ['ok', 'aanpassen', 'uitleg', 'kijk', 'terug'];
   if (stapNaam === 'uitleg') return model.knoppen.map((k) => k.id);
   if (stapNaam === 'aanpassen') return [...model.rijen.map((r) => 'rij:' + r.stap), 'ok'];
   if (KEUZESCHERMEN.includes(stapNaam)) return [...model.opties.map((o, i) => 'optie:' + i), 'terug'];
@@ -208,6 +209,7 @@ export function actieVan(id) {
   if (id === 'ok') return { t: 'ok' };
   if (id === 'terug') return { t: 'terug' };
   if (id === 'uitleg') return { t: 'uitleg' };
+  if (id === 'kijk') return { t: 'kijk' };
   if (id === 'aanpassen') return { t: 'open', stap: 'aanpassen' };
   if (id.startsWith('rij:')) return { t: 'open', stap: id.slice(4) };
   if (id.startsWith('optie:')) return { t: 'kies', id: Number(id.slice(6)) };
@@ -224,7 +226,7 @@ export function toetsNaarActie(stapNaam, model, cursor, toets) {
   if (b.soort === 'uitleg') return stapNaam === 'kaart' ? { actie: { t: 'uitleg' } } : null;
   if (b.soort === 'vorige' || b.soort === 'volgende') return { cursor: cursorVerder(cursor, lijst.length, b.soort) };
   if (b.soort === 'nummer') {
-    if (stapNaam === 'kaart') return b.n === 0 ? { actie: { t: 'open', stap: 'aanpassen' } } : b.n === 1 ? { actie: { t: 'uitleg' } } : null;
+    if (stapNaam === 'kaart') return b.n === 0 ? { actie: { t: 'open', stap: 'aanpassen' } } : b.n === 1 ? { actie: { t: 'uitleg' } } : b.n === 2 ? { actie: { t: 'kijk' } } : null;
     if (stapNaam === 'aanpassen') return b.n < AANPASROWS.length ? { actie: { t: 'open', stap: AANPASROWS[b.n] } } : null;
     if (KEUZESCHERMEN.includes(stapNaam)) return b.n < model.opties.length ? { actie: { t: 'kies', id: b.n } } : null;
     return null;

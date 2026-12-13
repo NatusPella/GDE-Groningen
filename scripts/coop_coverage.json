@@ -727,6 +727,7 @@
     "voetbalextrarules",
     "voetbalpresentatie",
     "voetbalregie",
+    "voetbalkijken",
     "footballcam",
     "voetbaltvlayer",
     "footballkickoff*",
@@ -746,11 +747,12 @@
     "footballscene"
    ],
    "eigenaar": "wedstrijd",
-   "gast": "E bij de spelerspoort: Meedoen? J of N; elf tegen elf met twee tot vier mensen; snapshot van 64 getallen.",
+   "gast": "E bij de spelerspoort: Meedoen? J of N; elf tegen elf met twee tot vier mensen; snapshot van 64 getallen. Uitzending kijken (knop Uitzending op de wedstrijdkaart, #1179): lokaal bij elke speler, ook een gast; de wedstrijd hangt alleen van het tijdblok af, dus iedereen die nu kijkt ziet dezelfde wedstrijd, zonder netverkeer.",
    "beloning": "Per plek of per speler; medaille en record per speler.",
    "wegval": "De computer neemt over; wie wegvalt telt niet mee.",
    "test": [
     "scripts/coopwedstrijd_voetbal_test.mjs",
+    "scripts/voetbal_kijken_test.mjs",
     "scripts/footballcam_test.mjs",
     "scripts/voetbal_rook_test.mjs",
     "scripts/voetbal_shirt_test.mjs",
