@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Snelheidsgevoel: de beeldhoek (FOV) groeit nu door boven 130 km/u, met een vlakkere tweede helling tot 216 km/u (3 graden extra), zodat opvoeren ook in beeld iets oplevert. Uit bij bewegingsreductie, zoals de rest. Samen spelen: lokaal in je eigen camera. Nog niet in beeld bekeken en niet gemeten op fps.
 - Tuning, het slotje wijst de weg: klik je in de werkplaats op een onderdeel dat "Alleen bij een grote garage" is, dan noemt Henk de dichtstbijzijnde grote garage en hoe ver die is; een tweede klik zet hem op je kaart. Samen spelen: lokaal, vanaf je eigen plek. Nog niet in beeld bekeken.
 - Flitspalen, flitsrecord: elke flitspaal onthoudt de hoogste snelheid waarmee jij erdoor werd geflitst en meldt een nieuw record ("Flitsrecord op deze paal: 187 km/u. De gemeente bedankt u."). De waarschuwing en de boete blijven zoals ze waren. Samen spelen: per speler, de gastheer boekt zijn eigen records; een gast krijgt zijn boete zoals altijd maar nog geen record. Nog niet in beeld bekeken.
 - Tuning, sterren op je auto: hoe opvallend je uiterlijk is, staat nu ook als nul tot vijf sterren (halve stappen) bij Opvallend in de werkplaats. Bij 2, 3, 4 en 5 volle sterren krijg je één keer een kleine beloning van de club (€25, €50, €100, €200), voor de hoogste stand die jij ooit haalde. Samen spelen: per speler, in zijn eigen statistieken. Nog niet in beeld bekeken; de sterren op de garagekaart en de naamkaart volgen.
