@@ -18,6 +18,7 @@ const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
 const { devtoolsShortcut, insideDir } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
 const { windowsDistro } = require('./windistro.cjs');
+const { cspHeaders } = require('./csp.cjs');
 
 // window mode survives restarts; fullscreen unless the player chose windowed
 const STATE_FILE = () => path.join(app.getPath('userData'), 'window-state.json');
@@ -131,7 +132,7 @@ async function serve(request) {
       }
     }
     const payload = body || await fs.readFile(file);
-    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
+    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, ...cspHeaders(type), 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
   } catch (e) {
     return new Response('Not found', { status: 404 });
   }
