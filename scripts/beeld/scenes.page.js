@@ -125,7 +125,10 @@ async function bsMain() {
         if (player.inVehicle !== v) throw new Error('niet in de auto');
         await acties(s.acties);
       } else if (s.soort === 'cutscene') {
-        const d = s.wgs ? (await import('/js/rdnew.js')).wgsToWorld(s.wgs[0], s.wgs[1]) : plek(s.plek); // wgs: [lat, lon] voor een plek buiten de landmarks
+        // scene.auto: de plek (spec.place.at) en de regels komen uit de echte scènedata van het spel; anders wgs [lat, lon] of plek
+        let wgs = s.wgs;
+        if (!wgs && s.scene && s.scene.auto) { const sp = (await import('/js/cutscenes_akte1.js')).sceneSpec(s.scene.id); if (sp && sp.place && Array.isArray(sp.place.at)) wgs = sp.place.at; }
+        const d = wgs ? (await import('/js/rdnew.js')).wgsToWorld(wgs[0], wgs[1]) : plek(s.plek); // wgs: [lat, lon] voor een plek buiten de landmarks
         if (Array.isArray(d)) { const [x, y] = d; d.x = x; d.y = y; }
         placePlayer(d.x, d.y);
         hud(true);
@@ -136,6 +139,26 @@ async function bsMain() {
           const i = SA.MISSION_IDS.indexOf(s.missie);
           if (i < 0) throw new Error('missie onbekend: ' + s.missie);
           if (!MS.playStoryIntro(world, i)) throw new Error('intro niet gestart: ' + s.missie);
+        } else if (s.film === 'delen') { // de drie delen van de opening achter elkaar (#1522), zoals story.js playOpening: stills vlak na het begin van elk deel en direct na elk einde
+          const CS = await import('/js/cutscenes.js');
+          const SH = await import('/js/cutscenehost.js');
+          const ST = await import('/js/storytext.js');
+          const regels = []; let at = 1.2;
+          for (const id of ['C00.1', 'C00.2', 'C00.3']) { for (const l of ST.storyLines(id, {})) { const dur = Math.max(2.2, Math.min(6, String(l.text || '').length * 0.06)); regels.push({ speaker: l.speaker, text: l.text, at, dur }); at += dur + 0.12; } at += 0.9; }
+          const acts = CS.openingActs(regels);
+          const kamer = 345;
+          const gaan = (i) => new Promise((klaar) => {
+            const act = acts[i];
+            if (!act) { klaar(); return; }
+            const ok = SH.playScript(world, act.def, {
+              lines: act.lines, duration: act.duration,
+              anchor: act.def.set === 'keuken' ? { x: d.x, y: d.y, facing: 0, z: kamer } : { x: d.x, y: d.y, facing: 0, z: 0 },
+              cine: { id: 'story-opening', onEnd: () => { gaan(i + 1).then(klaar); } }, // zoals story.js: het volgende deel begint in dezelfde aanroep
+            });
+            if (!ok) throw new Error('deel ' + (i + 1) + ' niet gestart');
+            (async () => { if (i > 0) { await wacht(2); await png('opening-naad-' + i); } await wacht(i === 0 ? 40 : 60); await png('opening-deel-' + (i + 1)); await wacht(20); M.cine.skipCinematic(); })();
+          });
+          await gaan(0);
         } else if (s.film) { // de openingsmontage (intromontage.js): film 'trailer' (C00.1) of 'montage' (de hele oude montage); seekShot springt naar dat shot (bv. 7 = de limo, #1201)
           const IM = await import('/js/intromontage.js');
           const ok = s.film === 'trailer' ? IM.playTrailerMontage(world, {}) : IM.playIntroMontage(world, {});
@@ -149,7 +172,8 @@ async function bsMain() {
           }
         } else if (s.scene) {// een geregisseerde stapscène (storyfun.js playStepScene): scene = { id, lines: [[wie, tekst], ...] }
           const SF = await import('/js/storyfun.js');
-          if (!SF.playStepScene(world, s.scene.id, s.scene.lines)) throw new Error('scene niet gestart: ' + s.scene.id);
+          const regels = s.scene.lines || (await import('/js/storytext.js')).storyLines(s.scene.id, {});
+          if (!SF.playStepScene(world, s.scene.id, regels)) throw new Error('scene niet gestart: ' + s.scene.id + ' (' + (regels ? regels.length : 0) + ' regels)');
         } else M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
         await wacht(s.beelden || 90);
         await acties(s.acties);
