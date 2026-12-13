@@ -13,7 +13,8 @@ const fakeFetch = async () => ({ ok: true, json: async () => real });
 // de oude weg: lege elementenlijst gaf overal een dichte zender (het gemelde gedrag)
 const stand = (tr) => Object.fromEntries(channelStatus(tr, { found: new Set() }).map((s) => [s.id, s.status]));
 const leeg = stand([]);
-ok(Object.entries(leeg).every(([, s]) => s === 'closed' || s === 'hidden'), 'zonder nummers is geen zender open (de bug)');
+// Stadion FM (#1496) telt zijn eigen voetbalbestanden en heeft geen manifestnummers nodig: dat is de enige die open mag zijn
+ok(Object.entries(leeg).every(([id, s]) => s === 'closed' || s === 'hidden' || id === 'stadion'), 'zonder nummers is geen zender open, behalve Stadion FM (de bug)');
 
 // de store: voor het laden leeg, daarna het echte manifest, en luisteraars worden geroepen
 const store = createManifestStore({ fetchFn: fakeFetch });
