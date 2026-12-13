@@ -49,4 +49,8 @@ t('B7 Voetbal: een bladbrede bordkaart staat recht (schuin raakte hij de knop er
   assert.equal(js.split('ds-z-kaart ds-z-kaart--bord ds-z-kaart--recht ds-m-binnen on').length - 1, 3);
 });
 
+t('B8 Cheats: de omrande rijen beginnen op de bladmarge', () => {
+  assert.ok(read('game/js/pausemenu.css').includes('#pause-menu [data-panel="streken"] .m-list.pm-slist { margin-left: 0; }'));
+});
+
 console.log(`schermen_review_1312_test: ${n} controles ok`);

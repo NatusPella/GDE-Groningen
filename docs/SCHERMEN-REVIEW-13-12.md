@@ -22,6 +22,7 @@ Contrast is hier op het oog beoordeeld, niet nagerekend; dat staat open.
 | B5 | Telefoonkaart in de HUD | `ci-19/hud-lopen.png`, `ci-19/hud-rijden.png`, `lokaal-b1/ui-hud-kaart-tip.png` | De afzender (TESSA, TAMMO) is 13 px met roze misdruk eronder en leest als doorgestreept. Misdruk hoort alleen onder displayletters. | belangrijk | gerepareerd (`phonefeed.css`), nog niet opnieuw bekeken |
 | B6 | Winkel (wapens) | `lokaal-b1/ui-winkel-wapens.png` | De minimap en de wijkkaart steken gedimd onder het winkelblad uit. De voetregel met toetsen is een kale strook, niet de kaart van het pauzemenu. | belangrijk | gerepareerd (`hud_panel.css`, `shopui.css`), nog niet opnieuw bekeken |
 | B7 | Voetbal, aanbod "Een avondje trainen" | `ci-p14/menu-voetbal.png` | De bladbrede groene kaart staat schuin; over 900 px zakt de rechterkant bijna 20 px en de kaart raakt de knop Aannemen. | belangrijk | gerepareerd (`voetbalcarriereui.js`), nog niet opnieuw bekeken |
+| B8 | Cheats | `ci-p14/menu-streken.png` | De rij "Nog 35 op slot" steekt 24 px links buiten het blad; de linkerrand van de rij valt weg. | belangrijk | gerepareerd (`pausemenu.css`), nog niet opnieuw bekeken |
 
 ## Bevindingen die nog open staan
 
@@ -29,7 +30,7 @@ Contrast is hier op het oog beoordeeld, niet nagerekend; dat staat open.
 |---|---|---|---|---|
 | O1 | Land en bedrijf, Overzicht met bezit | `ci-p14/bezit-overzicht-bezit.png` | Tussen de kaart Boerderij en land (links) en Volgende stap (rechts) zit 300 px lege ruimte; de markeringen "B" op het kaartje liggen over elkaar. | belangrijk |
 | O2 | Loopbanen, Tour | `ci-p14/menu-loopbaan.png` | De linkerhelft is leeg op één regel "Nog dicht" na; de detailkolom rechts is smal en vol. De kaart Eerste klus zet een hele alinea in vette condensed letters (slecht leesbaar). | belangrijk |
-| O3 | Cheats | `ci-p14/menu-streken.png` | De rij "Nog 35 op slot" steekt links buiten zijn kolom en raakt de bladrand; de titel van de held is Bebas Neue. | belangrijk |
+| O3 | Cheats | `ci-p14/menu-streken.png` | De titel van de held is Bebas Neue (rest van het menu: Barlow Condensed); de uitlegkolom rechts is bij nul cheats bijna leeg. | klein |
 | O4 | Foto's, lege staat | `ci-p14/menu-fotos.png` | Het rasterveld (leeg) is een lage brede strook met een klein camerapictogram; het leest als een laadfout. De rechterhelft van het blad is leeg. | klein |
 | O5 | Prestaties | `ci-p14/menu-prestaties.png` | Het zoekveld overlapt de lijn onder de tabs en staat strak tegen de kaart Je stand. | klein |
 | O6 | Activiteiten | `ci-p14/menu-todo.png` | De filterchips staan in vier ongelijke rijen met een losse verticale streep; de lijst begint daardoor pas halverwege het blad. | belangrijk |

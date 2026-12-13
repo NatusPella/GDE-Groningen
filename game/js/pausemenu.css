@@ -130,6 +130,8 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-settab[hidden], #pause-menu [data-sub][hidden] { display: none; }
 #pause-menu .pm-slist { width: 720px; }
 #pause-menu .pm-slist.pm-wide { width: auto; flex: 1; padding-right: 0; margin-left: 0; }
+/* beeld 13-12 (menu-streken): de omrande rijen van Cheats staken 24 px links buiten het blad; de lijst begint op de bladmarge */
+#pause-menu [data-panel="streken"] .m-list.pm-slist { margin-left: 0; }
 #pause-menu .pm-list-scroll, #pause-menu .m-list, #pause-menu .m-pane { scrollbar-width: thin; scrollbar-color: var(--ds-scroll-duim) var(--ds-scroll-spoor); }
 #pause-menu .m-list > [data-sub], #pause-menu .m-list .td-sub { display: flex; flex-direction: column; flex: none; }
 #pause-menu .m-list > [data-sub][hidden] { display: none; }

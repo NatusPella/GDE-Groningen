@@ -15,8 +15,9 @@ Opdracht: elk scherm en HUD-element in beeld bekijken, beoordelen en naar AAA-ni
 | B5 telefoonkaart: afzender zonder misdruk | `game/js/phonefeed.css` | idem | 0d2163a35 |
 | B6 winkel: geen minimap onder het blad, voetregel als kaart | `game/js/hud_panel.css`, `game/js/shopui.css` | idem | 0d2163a35 |
 | B7 Voetbal: bladbrede bordkaart recht | `game/js/voetbalcarriereui.js` | idem, `scripts/voetbal_ui_test.mjs` | zie git log |
+| B8 Cheats: rijen op de bladmarge | `game/js/pausemenu.css` | idem | zie git log |
 
-Geen van de reparaties B1 tot B7 is na de reparatie opnieuw in beeld bekeken (nog niet bekeken). De fouten zelf zijn wel in beeld gezien.
+Geen van de reparaties B1 tot B8 is na de reparatie opnieuw in beeld bekeken (nog niet bekeken). De fouten zelf zijn wel in beeld gezien.
 
 ## BEZIG
 
