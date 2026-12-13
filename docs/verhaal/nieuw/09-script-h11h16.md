@@ -164,7 +164,7 @@ TAMMO: Dan wordt het een mooie zomer. [NIEUW]
 ## [h16-bankje] Het laatste bankje – Westerkwartier, de westgrens bij Beppe's huis – te voet
 (regie: de late middag van dezelfde dag. Het laatste bankje van Grunn, met het koperen plaatje. Tammo zit alleen, met een bakje eierballen naast zich. Een duif landt op de leuning.)
 TAMMO: Dag, beppe. Twee eierballen, van Tessa. [NIEUW]
-TAMMO: De wagen draait. Tessa telt het wisselgeld twee keer. [NIEUW]
+TAMMO: De wagen draait. Tessa telt het wisselgeld nogmaals. [NIEUW]
 (regie: hij legt één eierbal op het bankje, naast het plaatje, voor de duif. Zijn telefoon zoemt.)
 APP TESSA→TAMMO (stil): Heeft ze hem op? [NIEUW]
 APP TAMMO→TESSA (stil): De duif. Dat telt ook. [NIEUW]
