@@ -300,6 +300,31 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "politie-buiten-zone",
+      "titel": "Minimap met zoekgebied op 300 m: geen uitgangsmarkering buiten de zone (#1557)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "eval": "const p = world.player; world.wanted = 2; const o = world.police; o.searching = true; o.searchCenter = { x: p.x + 300, y: p.y }; o.searchRadius = 150;"
+        },
+        {
+          "wacht": 20
+        }
+      ]
     }
   ]
 }

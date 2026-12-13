@@ -126,10 +126,12 @@ export function heliZones(pads, { factor = 6, min = 60 } = {}) {
 // outside the search circle, so the escape area lies just outside it, on the
 // player's side of the centre. Nothing is shown with no circle; a player at
 // the centre gets the area straight ahead of the heading.
+// #1557: staat de speler al buiten de cirkel, dan is er niets om uit te komen: geen uitgangsmarkering (anders hing hij als grote cirkel aan de rand terwijl je al vrij bent).
 export function escapeSpot(search, player, margin = 40, r = 30) {
   if (!search || !(search.r > 0) || !ok(search) || !ok(player)) return null;
   let dx = player.x - search.x, dy = player.y - search.y;
   let d = Math.hypot(dx, dy);
+  if (d > search.r) return null;
   if (d < 1) { dx = Math.cos(player.angle || 0); dy = Math.sin(player.angle || 0); d = 1; }
   const k = (search.r + margin) / d;
   return { x: search.x + dx * k, y: search.y + dy * k, r };
