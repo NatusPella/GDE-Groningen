@@ -188,6 +188,19 @@ export function encodeSnapshot(seq, tick, ackInput, snap) {
   for (const l of looks) o = writeLook(b, v, o, l);
   return b.subarray(0, o);
 }
+// #1592: één snapshot-object per tick gaat naar elke gast; alleen de kop (seq, tijd, ack) verschilt per gast. De romp wordt voor
+// hetzelfde object maar één keer gecodeerd, elke volgende gast krijgt een kopie met zijn eigen kop. Zelfde bytes als encodeSnapshot.
+let gedeeld = { snap: null, bytes: null };
+export function encodeSnapshotGedeeld(seq, tick, ackInput, snap) {
+  if (gedeeld.snap === snap && gedeeld.bytes) {
+    const c = gedeeld.bytes.slice();
+    header(new DataView(c.buffer, c.byteOffset, c.byteLength), T.SNAP, seq, tick, ackInput);
+    return c;
+  }
+  const b = encodeSnapshot(seq, tick, ackInput, snap);
+  gedeeld = { snap, bytes: b.slice() }; // een eigen kopie: wat de aanroeper met b doet, raakt de hergebruikte romp niet
+  return b;
+}
 export function decodeSnapshot(buf, looksCache = null) {
   const h = readHeader(buf);
   if (!h || h.type !== T.SNAP) return null;

@@ -5,7 +5,7 @@
 // tick(dt), het transport is elk object met send/onmessage (memtransport.js
 // of rtc.js). Geen IP-adressen of namen in berichten, geen telemetrie.
 
-import { T, encodeInput, decodeInput, encodeSnapshot, decodeSnapshot, encodeJson, decodeJson, encodeSimple, readHeader, encodeExtra, decodeExtra } from './codec.js';
+import { T, encodeInput, decodeInput, encodeSnapshotGedeeld, decodeSnapshot, encodeJson, decodeJson, encodeSimple, readHeader, encodeExtra, decodeExtra } from './codec.js';
 import { volgTijd, schatTempo, mixPositie, mixEntiteiten, lerp, INTERP_DELAY } from './interp.js';
 import { PROTO, Reliable, checkHandshake, seqNewer, seqDiff } from './protocol.js';
 
@@ -19,6 +19,7 @@ export const RESUME_WINDOW = 120;  // s waarin de gast kan hervatten
 export { INTERP_DELAY, EXTRA_MAX as MAX_EXTRAPOLATE } from './interp.js'; // de client toont de wereld iets in het verleden en voorspelt hoogstens even (net/interp.js, #434)
 
 export const STALE_INPUT = 0.5;    // s zonder invoer: de host neutraliseert (geen vastzittende toets)
+export const SNAP_BUFFER_MAX = 64 * 1024; // bytes die in het datakanaal mogen wachten voordat een snapshot wordt overgeslagen (#1592)
 const PING_EVERY = 1;
 
 // #589: een verbinding die klaar is, gaat ook echt dicht. Het afscheidsbericht
@@ -264,10 +265,11 @@ export class HostSession extends Base {
     this.snapAcc += dt;
     while (this.snapAcc >= 1 / SNAP_HZ) {
       this.snapAcc -= 1 / SNAP_HZ;
+      if (this.link.buffered && this.link.buffered() > SNAP_BUFFER_MAX) { this.snapOvergeslagen = (this.snapOvergeslagen || 0) + 1; continue; } // #1592: de wachtrij van het kanaal zit vol: deze snapshot vervalt (de volgende is nieuwer)
       this.snapSeq = (this.snapSeq + 1) & 0xffff;
       // de kop draagt de tijd van dit moment (ms van de klok van de host) als de gast dat kent: dan weet hij precies wanneer de toestand gold, ook als de host
       // een beeld te laat is (een gast die het niet kent rekent met seq / SNAP_HZ en hoort bij een oudere host de teller)
-      this._emit(encodeSnapshot(this.snapSeq, this.caps.includes('snaptijd') ? Math.round(this.now * 1000) : this.tickN, this.guest.lastInputSeq ?? 0, this.cfg.sim.snapshot()));
+      this._emit(encodeSnapshotGedeeld(this.snapSeq, this.caps.includes('snaptijd') ? Math.round(this.now * 1000) : this.tickN, this.guest.lastInputSeq ?? 0, this.cfg.sim.snapshot()));
     }
     // de extra wereld van de host (coopextra.js), per gast op maat: alleen wat dicht bij de spelers is
     this.extraAcc += dt;

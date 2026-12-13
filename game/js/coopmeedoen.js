@@ -259,6 +259,13 @@ export function uitnodigingVorm(u, naam = 'De ander') {
   return { titel: 'Meedoen?', tekst: `Meedoen met ${u.label}?`, uitleg: MEEDOEN_UITLEG, knoppen: MEEDOEN_KNOPPEN };
 }
 
+// #1592: de sleutel waarmee coophud.js ziet of de kaart opnieuw getekend moet worden; zonder JSON.stringify per beeld.
+export function vormSleutel(v) {
+  let k = (v.titel || '') + '|' + v.tekst + '|' + (v.uitleg || '') + '|';
+  for (const kn of v.knoppen) k += kn.toets + kn.letter + kn.label + ';';
+  return k;
+}
+
 export function uitnodigingTekst(u, naam = 'De ander') {
   if (!u) return '';
   if (u.start) return `${u.label} is begonnen: je doet mee.`;

@@ -37,6 +37,7 @@ function wrapChannel(ch, pc) {
   const tr = {
     onmessage: null, onstate: null, dispose() {},
     isOpen: () => ch.readyState === 'open',
+    buffered: () => ch.bufferedAmount || 0, // #1592: de wachtrij van het kanaal, voor de snapshotlus
     send(bytes) { if (ch.readyState !== 'open') return false; try { ch.send(bytes); return true; } catch (e) { return false; } },
     close() { try { ch.close(); pc.close(); } catch (e) { devWarn('rtcroom', e); } },
   };
