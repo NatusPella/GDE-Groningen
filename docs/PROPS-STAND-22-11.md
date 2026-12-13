@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/verhaal_props_audit.mjs --write` (#1121). De audit haalt uit alle scène- en missiedata (cutscene-specs, aankleding, wachtstappen, sets, cast) de gebruikte soorten en controleert dat elk bestaat in de modelbouwers, binnen zijn polygoonbudget valt (2 tot 6 materialen, geen NaN, op de grond, niet dubbel), dat de verwijzingen kloppen en dat geen figuur aan het begin in een voertuig of groot voorwerp staat. Alle modellen zijn procedureel laag-poly (`game/js/storyprops.js`); voertuigen en dieren komen uit de wereld. Niets is in beeld gezien: dat blijft "nog niet bekeken" tot de Electron-sweep van de coördinator.
 
-Telling: 276 scènes, 582 props, 89 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
+Telling: 278 scènes, 581 props, 88 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
 
 ## Decor (storyprops.js)
 
@@ -16,7 +16,7 @@ Telling: 276 scènes, 582 props, 89 soorten in gebruik, 27 aankledingsplannen, 9
 | bank | decor | 380 | 480 | 1 | 0.731 x 0.962 x 1.7 | 8 |
 | bierglas | decor | 80 | 400 | 2 | 0.074 x 0.164 x 0.078 | 2 |
 | bierviltje | decor | 112 | 400 | 2 | 0.097 x 0.009 x 0.1 | 4 |
-| boerenhuisje | decor | 336 | 800 | 8 | 4.854 x 4.7 x 6.2 | 1 |
+| boerenhuisje | decor | 336 | 800 | 8 | 4.854 x 4.7 x 6.2 | 0 |
 | bord | decor | 36 | 400 | 3 | 0.74 x 1.545 x 0.05 | 42 |
 | botsauto | decor | 48 | 300 | 4 | 1.74 x 0.95 x 1.04 | 2 |
 | briefje | decor | 24 | 400 | 2 | 0.21 x 0.016 x 0.15 | 20 |
@@ -145,7 +145,7 @@ Telling: 276 scènes, 582 props, 89 soorten in gebruik, 27 aankledingsplannen, 9
 
 ## Sets
 
-Cutscene-sets in gebruik: loket (5), kantoor (7), omakeuken (4), serverkamer (1), woonkamer (2). Stap-sets in de missies: kantoor (1), serverkamer (1), kruitkelder (3), omakeuken (1), woonkamer (3), loket (4). Elke naam staat in `STAGE_SETS` of is de keuken van de opening.
+Cutscene-sets in gebruik: loket (5), kantoor (9), omakeuken (4), serverkamer (1), woonkamer (2). Stap-sets in de missies: kantoor (1), serverkamer (1), kruitkelder (3), omakeuken (1), woonkamer (3), loket (4). Elke naam staat in `STAGE_SETS` of is de keuken van de opening.
 
 ## Gefixt in deze ronde
 
@@ -163,5 +163,5 @@ Cutscene-sets in gebruik: loket (5), kantoor (7), omakeuken (4), serverkamer (1)
 - Het prikbord (N8, de vijf vrienden) bestaat nu als model, maar er is nog geen scène-spec die hem neerzet (N8 is een gesprek zonder cutscene-spec).
 - Niets hiervan is in beeld gezien (geen Electron in deze ronde): vorm, schaal en kleur zijn alleen gemeten, niet gekeken.
 
-Soorten zonder scène-gebruik (model bestaat, geen spec zet ze neer): automaat, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, goudbal, polsstok, jeneverglas, kiosk, sticker.
+Soorten zonder scène-gebruik (model bestaat, geen spec zet ze neer): automaat, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, goudbal, polsstok, jeneverglas, kiosk, sticker, boerenhuisje.
 

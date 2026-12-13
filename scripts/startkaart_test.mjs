@@ -10,6 +10,7 @@ const root = new URL('../', import.meta.url);
 const lees = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 const S = await import(new URL('../game/js/startkaart.js', import.meta.url).href);
 const { STARTKAART, startkaartSpec, startkaartRegels, startkaartRijen, startkaartRegel } = S;
+const CS = await import(new URL('../game/js/coopstatus.js', import.meta.url).href);
 
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', naam, '\n  ', String(e.message || e).split('\n').slice(0, 3).join('\n   ')); } };
@@ -55,7 +56,21 @@ t('de kaart noemt doel, medailles, beloning en samen; het record komt erbij als 
 });
 
 t('de samen-status komt uit het register van coopstatus.js', () => {
-  assert.match(startkaartRegels('kermis').join(' | '), /Samen: nog niet samen/);
+  // de kermis werkt sinds #1581 samen (botsautowedstrijd.js, 7f1db662d); er staat geen activiteit meer op 'nee'
+  assert.match(startkaartRegels('kermis').join(' | '), /Samen: ja, met de groep/);
+  assert.match(startkaartRegels('kermis').join(' | '), /1\+1=3/, 'kermis: startkaart noemt 1+1=3');
+  // elke kaart volgt het register woord voor woord: werkt = ja, deels = deels, nee = nog niet samen (en 1+1=3 alleen bij werkt)
+  const WOORD = { werkt: 'ja, met de groep', deels: 'deels', nee: 'nog niet samen' };
+  let metStatus = 0;
+  for (const id of Object.keys(STARTKAART)) {
+    const st = CS.samenStatus('activiteit', id), regels = startkaartRegels(id), samen = regels.filter((r) => r.startsWith('Samen: '));
+    if (!st) { assert.equal(samen.length, 0, id + ': geen status, geen Samen-regel'); continue; }
+    metStatus++;
+    assert.equal(samen.length, 1, id + ': precies één Samen-regel');
+    assert.ok(samen[0].startsWith(`Samen: ${WOORD[st]}`), `${id}: ${samen[0]} bij status ${st}`);
+    assert.equal(regels.some((r) => /^1\+1=3/.test(r)), st === 'werkt', id + ': 1+1=3 alleen als het samen werkt');
+  }
+  assert.ok(metStatus >= 20, `kaarten met een samen-status: ${metStatus}`);
   assert.match(startkaartRegels('discgolf').join(' | '), /Samen: ja, met de groep/);
   assert.match(startkaartRegels('discgolf').join(' | '), /1\+1=3: elke extra speler geeft iedereen 50% meer loon, tot 3×/, 'de startkaart noemt de groepsbonus (#811)');
   for (const id of ['discgolf', 'pitchputt', 'kartbaan']) assert.match(startkaartRegels(id).join(' | '), /1\+1=3/, id + ': startkaart noemt 1+1=3');

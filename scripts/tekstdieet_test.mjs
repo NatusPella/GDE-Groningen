@@ -76,7 +76,10 @@ ok(C.CARD_TEXT.optiesUitleg.length <= 40, 'moeilijkheid: inleiding van de opties
 {
   const ls = read('loadscreen.js') + read('loadscene.js');
   ok((ls.match(/class="ls-step[" ]/g) || []).length === 1 && !/ls-tip/.test(ls), 'laadscherm: één statusregel, geen tipregel');
-  ok(!/Stap \$\{|Stap \d|van \$\{/.test(ls + read('loadlogic.js') + read('startscreen.js')), 'laadscherm: geen "Stap n van m"');
+  // de regels voor het haperingenrapport (hitchlog.note, #1043: "sprong van ${m} m") zijn geen spelerstekst en tellen hier niet mee
+  const zonderLog = (src) => src.replace(/hitchlog\.note\(`[^`]*`\)/g, 'hitchlog.note()');
+  ok(/hitchlog\.note\(`laadscherm: /.test(ls) && !/hitchlog\.note\(`/.test(zonderLog(ls)), 'laadscherm: de logregels zijn herkend en weggelaten');
+  ok(!/Stap \$\{|Stap \d|van \$\{/.test(zonderLog(ls + read('loadlogic.js') + read('startscreen.js'))), 'laadscherm: geen "Stap n van m"');
   for (const s of ['laadt', 'hangt', 'wacht-host', 'klaar']) {
     const t = G.statusLine(s, 'Gebouwen en straten komen binnen', 'Tammo');
     ok(t.length <= 70 && !/\n/.test(t), `laadscherm: statusregel ${s} ≤ 70 tekens`, t);

@@ -26,7 +26,7 @@ t('het roer doorgeven: alleen wie het heeft, alleen aan een lid; de rollen schui
   assert.equal(S.geefRoer(c, 0, 1), false, 'wie het roer niet heeft kan het niet geven');
   assert.equal(S.geefRoer(c, 2, 7), false, 'niet aan wie niet meedoet');
   assert.equal(S.geefRoer(c, 2, 0), true);
-  assert.equal(R.bestuurder(c), 0); assert.equal(S.rolVan(c, 0), 'Kapitein'); assert.equal(S.rolVan(c, 2), 'Stuurman', 'de eigenaar is de tweede rol');
+  assert.equal(R.bestuurder(c), 0); assert.equal(S.rolVan(c, 0), 'Kapitein'); assert.equal(S.rolVan(c, 2), 'Roerganger', 'de eigenaar is de tweede rol');
   assert.equal(R.magBesturen(c, 0), true); assert.equal(R.magBesturen(c, 2), false);
 });
 t('de bestuurder valt weg: het voertuig wordt veilig (anker, rem, landing), het roer gaat terug naar de eigenaar', () => {

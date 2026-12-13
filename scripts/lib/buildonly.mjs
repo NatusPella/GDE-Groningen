@@ -8,6 +8,7 @@ export const BUILD_ONLY = [
   'floatingorigin.js', // zwevende oorsprong, nog niet aangesloten
   'marinas.js', // jachthavenplanner; het spel leest alleen marinas.json
   'padscreens.js',
+  'sportplekken.js', // echte sportplekken als kaartdata voor scripts/world/build_sportplekken.mjs en de test; het spel leest alleen het resultaat
   'randaudit.js', 'streekaudit.js', 'terrainaudit.js', // wereldaudits (scripts/world)
   'missioncurve.js', // #829: branch-aware missiecurve voor audit/tests, niet in het spel
   'entrancecheck.js', // #1554: ingangsregels voor scripts/interior_entrance_audit.mjs en de test; het spel zelf draait ze niet

@@ -309,5 +309,6 @@ export const ShapeUtils = { triangulateShape: () => [], area: () => 0, isClockWi
 export const UniformsUtils = { clone: (o) => ({ ...o }), merge: (a) => Object.assign({}, ...a) };
 export const UniformsLib = new Proxy({}, { get: () => ({}) });
 export const ShaderChunk = new Proxy({}, { get: () => '' });
+export const ShaderLib = {}; // atmosphere3d.js (golf3-f4) loopt de shader-bibliotheek door bij het laden
 export const MathUtils = { clamp: (v, a, b) => Math.min(b, Math.max(a, v)), lerp: (a, b, t) => a + (b - a) * t, degToRad: (d) => d * Math.PI / 180, radToDeg: (r) => r * 180 / Math.PI, euclideanModulo: (n, m) => ((n % m) + m) % m, generateUUID: () => 'mock-uuid' };
 export class GLTFLoader { load(url, ok, prog, err) { if (err) err(new Error('threemock: geen GLTFLoader')); } }

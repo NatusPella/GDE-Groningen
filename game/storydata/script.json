@@ -10018,8 +10018,7 @@
      "text": "De Escapade? Die wil niemand hebben. Die raken we niet kwijt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {

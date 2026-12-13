@@ -3,7 +3,7 @@
 //   manage(b, plan) -> { label, sub, run(w), osm, customers, ownerLabel } of null: de toonbank van een eigen pand is het beheer (E), geen winkel
 //   customers(b)    -> aantal klantfiguranten (hoogstens 6): interiors.js leest de haak en zet ze erbij (interiorcustomers.js)
 //   homeStyle(b)    -> { wall, floor, fabric } voor een eigen pand (een eigen woning of kantoor krijgt een eigen kleurenstel); assignInteriorHooks combineert met Homebase, het overschrijft niets
-// Samen spelen: het beheer is van de eigenaar (canManage is onwaar voor een gast in andermans spel); een medespeler ziet "Van <naam>" (ownerLabel) en geen beheerknop.
+// Samen spelen: het beheer is van de eigenaar, host of gast (canManage: het bezit is per speler, #429); een medespeler ziet "Van <naam>" (ownerLabel) en geen beheerknop.
 // Het pand van een gebouw uit de wereld: b.osm, anders het dichtstbijzijnde pand van de index binnen 12 m van het midden van de omtrek. Puur op de THREE-loze delen (scripts/bezitinterior_test.mjs).
 import * as L from './bezitlive.js';
 import { ownerOf, manageView, manageAction, customersAt, canManage, MAX_CUSTOMERS } from './bezitbeheer.js';

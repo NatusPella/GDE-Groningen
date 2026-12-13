@@ -1,6 +1,6 @@
 // De brug in de skûtsje-sprint als strook (#989): wie de brug niet ziet openen weet niet waarom hij moet wachten.
 // Puur: pg_skutsje.js geeft de afstand `w` (m) tot het dek, of de brug open is en over hoeveel seconden hij opent (null = niet aangevraagd).
-export const BRUG_ZICHT_M = 160;
+const BRUG_ZICHT_M = 160;
 const REMT_M = 24; // zoals BRIDGE_HOLD_M in pg_skutsje.js: zo dichtbij moet je stilstaan
 
 export function brugStrook(brug) {

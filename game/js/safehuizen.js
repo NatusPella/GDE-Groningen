@@ -598,7 +598,7 @@ export const SAFEHUIS = {
       return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: pand ? 'Naar binnen' : h.naam, sub: pand ? `${h.naam}: slapen, kleren, onderduiken en je voertuigen` : `${h.adres}: slapen, kleren, garage, onderduiken`, ring: true };
     }
     const bz = bezoekVan(w, h);
-    if (bz) return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `Op bezoek bij ${bz.naam}`, sub: `${h.adres}: kijk binnen, de spullen blijven van ${bz.naam}`, ring: true };
+    if (bz) return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `Bezoek ${bz.naam}`, sub: `${h.adres}: kijk binnen, de spullen blijven van ${bz.naam}`, ring: true };
     const prijs = G.huisPrijs(getProfiel(), getIndeling(), h.id);
     return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `${h.naam} bekijken`, sub: `${h.adres} · €${prijs.toLocaleString('nl-NL')}`, ring: true };
   },

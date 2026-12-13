@@ -12,7 +12,7 @@ export function bietenRegels(s, speed, vMin) {
 }
 
 // Vrachtmissies: koppelen, laden, rijden, lossen als vier stappen.
-export const VRACHT_STAPPEN = [{ icoon: 'haak', label: 'Koppelen' }, { icoon: 'pakje', label: 'Laden' }, { icoon: 'vracht', label: 'Rijden' }, { icoon: 'kliko', label: 'Lossen' }];
+const VRACHT_STAPPEN = [{ icoon: 'haak', label: 'Koppelen' }, { icoon: 'pakje', label: 'Laden' }, { icoon: 'vracht', label: 'Rijden' }, { icoon: 'kliko', label: 'Lossen' }];
 export function vrachtRegels(fase, cargo) {
   const klaar = fase === 'hook' ? 0 : fase === 'load' ? 1 : fase === 'unload' ? 3 : 2; // 'rijden' en 'laaddeur' (achteruit tegen de deur) horen bij stap 3
   const regels = [{ id: 'vracht-stappen', type: 'stappen', opt: { label: 'Rit' }, inv: { stappen: VRACHT_STAPPEN, klaar, modus: 'stappen' } }];

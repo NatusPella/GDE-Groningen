@@ -74,5 +74,28 @@ await t('hostwissel: na de overdracht en een late aansluiter nog nooit twee keer
   assert.equal((laat.coopRoster || []).length, 4, 'en ziet de hele lijst');
 });
 
-console.log(`figuur_net_test: ${n}/3 ok`);
-if (n !== 3) process.exitCode = 1;
+// De wissel hierboven viel in CI om (client,host,niemand): een gast die de oude sessie al verlaten had en bij de nieuwe host aansloot, kreeg
+// over de OUDE lijn nog het 'weg' (spel gestopt) van de oude host en zette daarmee zijn nieuwe verbinding uit. Hier zonder toeval nagespeeld.
+await t('hostwissel: een laat bericht van de verlaten sessie raakt de nieuwe verbinding niet', async () => {
+  const s = await startMem({ gasten: 1 });
+  const { createLink } = await import('../../game/js/net/memtransport.js');
+  const [g] = s.gasten;
+  await s.step(3);
+  const oud = g.coopNet.session;
+  N.stopCoopNet(g);
+  const link = createLink({ latency: 0.04, jitter: 0.01, seed: 77 }); s.links.push(link);
+  N.addGuest(s.host, link.a);
+  N.startClient(g, link.b, s.INFO, { wens: 'bram' });
+  const nieuw = g.coopNet.session;
+  assert.notEqual(nieuw, oud);
+  assert.ok(!oud.onevent({ k: 'weg', reden: 'spel gestopt' }), 'de oude sessie heeft hier niets meer te zeggen');
+  assert.ok(g.coopNet && g.coopNet.session === nieuw, 'de nieuwe verbinding staat nog');
+  assert.ok(await s.step(10, () => g.coopNet && g.coopNet.joined && s.host.coopRoster.length === 2), 'en de gast komt gewoon binnen');
+  assert.ok(!g.messages.some((m) => /gestopt/.test(m)), 'geen melding dat het spel gestopt is: ' + JSON.stringify(g.messages));
+  // de eigen sessie luistert nog wel: hetzelfde bericht over de nieuwe lijn stopt het spel voor de gast
+  nieuw.onevent({ k: 'weg', reden: 'spel gestopt' });
+  assert.equal(g.coopNet, null, 'het weg van de eigen host geldt nog');
+});
+
+console.log(`figuur_net_test: ${n}/4 ok`);
+if (n !== 4) process.exitCode = 1;

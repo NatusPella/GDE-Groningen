@@ -1,4 +1,4 @@
-// Test van Bezit in de interieurs (#1102): de haken owned/manage/customers, Van <naam> voor een medespeler, een gast beheert alleen zijn eigen pand, broncontrole tegen interiors.js.   node scripts/bezitinterior_test.mjs
+// Test van Bezit in de interieurs (#1102): de haken owned/manage/customers, Van <naam> voor een medespeler, beheer van je eigen pand ook als gast, broncontrole tegen interiors.js.   node scripts/bezitinterior_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as H from '../game/js/bezitinterior.js';
@@ -47,13 +47,19 @@ t('na de koop: owned, een beheerknop met omzetregel, run meldt en hoogstens 6 kl
   assert.ok(c >= 0 && c <= H.MAX_CUSTOMERS);
   assert.ok(m.act(w, 'uren', 4).ok);
 });
-t('een gast beheert zijn eigen pand, nooit het pand van een ander (elke speler gelijk, bezit per speler, #429)', () => {
+// Elke speler is gelijkwaardig (besluit eigenaar 13-12, bfd4e9745): het bezit is per speler (#429), dus ook een gast beheert zijn eigen pand; andermans pand krijgt geen beheerknop.
+t('een gast beheert zijn eigen pand net als de host, andermans pand niet', () => {
   msgs.length = 0;
   const gast = { ...w, coopRole: 'client' };
-  hooks.manage({ pts: sq(10, 10) }).run(gast);
-  assert.ok(msgs.some((x) => /omzet/.test(x)), 'een gast met eigen bezit beheert het gewoon');
-  assert.equal(hooks.manage({ pts: sq(100, 100) }), null, 'een pand dat je niet bezit krijgt geen beheerknop, ook niet als gast');
-  assert.equal(hooks.manage({ pts: sq(10, 10) }).act({ coopRole: 'client', money: 9 }, 'uren', 4).ok, true);
+  let opened = null;
+  const hg = H.makeInteriorHooks({ now: () => clock, openMenu: (ww, osm) => { opened = osm; } });
+  hg.manage({ pts: sq(10, 10) }).run(gast);
+  assert.equal(msgs.length, 1); assert.match(msgs[0], /omzet/); assert.doesNotMatch(msgs[0], /beheer je niet/);
+  assert.equal(opened, 111, 'het Bezit-menu gaat ook voor een gast open');
+  assert.ok(hooks.manage({ pts: sq(10, 10) }).act(gast, 'uren', 5).ok, 'een gast stelt zijn eigen pand in');
+  assert.equal(hooks.owned({ pts: sq(100, 100) }), false);
+  assert.equal(hooks.manage({ pts: sq(100, 100) }, gast), null, 'geen beheerknop op een pand dat niet van jou is');
+  assert.equal(hooks.manage({ pts: sq(100, 100) }), null);
 });
 t('een medespeler ziet Van <naam>', () => {
   L.setClaimLookup((k) => (k === 222 ? { name: 'Tessa' } : null));

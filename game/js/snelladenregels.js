@@ -6,10 +6,10 @@
 
 export const BEVESTIG_SEC = 4;
 export const SNEL_TEKST = {
-  geenSnel: 'Je hebt nog geen snelle savegame. Sla er een op met F5.',
-  vraag: 'Druk nog eens op F9 om je snelle savegame te laden.',
-  vraagHost: 'Druk nog eens op F9: de anderen moeten eerst akkoord zijn.',
-  vraagGast: 'Druk nog eens op F9: je verlaat dan de sessie.',
+  geenSnel: 'Je hebt nog geen snelle savegame. Sla er een op met {F5}.',
+  vraag: 'Druk nog eens op {F9} om je snelle savegame te laden.',
+  vraagHost: 'Druk nog eens op {F9}: de anderen moeten eerst akkoord zijn.',
+  vraagGast: 'Druk nog eens op {F9}: je verlaat dan de sessie.',
   geladen: 'Snelle savegame geladen',
   niet: 'Niet iedereen is akkoord; er wordt niets geladen.',
   stop: 'De sessie kon niet worden gestopt. Er is niets geladen.',

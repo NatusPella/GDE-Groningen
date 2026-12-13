@@ -13,6 +13,7 @@ import { buyTruck, buyUpgrade, service, hireDriver, fireDriver, candidates, disp
 import { repair, repairCost } from './vrachtrijden.js';
 import { betaalBanenUitgave } from './sidejobwereld.js';
 import { noteMoney } from './finance.js';
+import { ontvang } from './economy.js';
 import { convoyInvite, convoyAnswer, convoyLeave, convoyMembers, trailerOffer, trailerAnswer } from './vrachtkonvooinet.js';
 import { rankOf, readOrder } from './vrachtbeurs.js';
 import { ASSIST } from './vrachtgedrag.js';
@@ -102,7 +103,7 @@ export function vrachtActie(world, act, data, rank) {
     case 'konvooi-weg': convoyLeave(world); return meld(true, 'Je rijdt niet meer mee.');
     case 'oplegger-ja': return meld(trailerAnswer(world, true), '');
     case 'oplegger-nee': return meld(trailerAnswer(world, false), '');
-    case 'overdragen': { const job = world && world.vrachtJob; return job ? meld(trailerOffer(world, Math.round(Number(data)), job), '') : meld(false, 'Je hebt geen oplegger aan je truck.'); }
+    case 'overdragen': { const job = world && world.vrachtJob; return job ? meld(trailerOffer(world, Math.round(Number(data)), job), '') : meld(false, 'Je hebt geen oplegger achter je truck.'); }
     default: return meld(false, '');
   }
 }
@@ -110,7 +111,7 @@ export function vrachtActie(world, act, data, rank) {
 // Collect the runs of the hired drivers that are done (call before drawing): the net pay goes into the wallet, once. Returns the euros.
 export function vrachtOogst(world) {
   const s = vracht(), res = collect(s.fleet, (world && world.time) || 0);
-  if (res.total > 0 && world) { noteMoney('Vracht'); world.money = (world.money || 0) + res.total; if (world.coopNet && world.coopNet.role === 'client') world.coopVerdiend = (world.coopVerdiend || 0) + res.total; if (world.addMessage) world.addMessage(`Je chauffeurs leverden €${res.total} op.`, 4); }
+  if (res.total > 0 && world) { noteMoney('Vracht'); ontvang(world, res.total); if (world.coopNet && world.coopNet.role === 'client') world.coopVerdiend = (world.coopVerdiend || 0) + res.total; if (world.addMessage) world.addMessage(`Je chauffeurs leverden €${res.total} op.`, 4); }
   return res.total;
 }
 

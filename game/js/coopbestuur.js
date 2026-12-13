@@ -15,6 +15,7 @@ import { isPassief } from './cooppvp.js'; // een medespeler eruit trekken kan al
 import { trekKandidaat, openDeurVoor, openDeurVoorRol, trekPunt, deurNaam } from './vehicledoors.js'; // deur, bereik en stilstand (#459)
 import { coopVanModel } from './vehicleregister.js'; // de coöp-regel per voertuigmodel (#452, punt 14/23/24)
 import { ballonGebruik, ballonLos } from './multiplayerballon.js'; // de ballonmanden staan in world.balloonCrafts, niet in world.vehicles (G19)
+import { makeDive } from './dive.js'; // de rustwaarde van de duik, zoals de constructor van Player (#1578)
 // De rechten op een eigen voertuig van een medespeler (#449) staan hier: coopbezit.js wijst naar dit bestand, niet
 // andersom, zodat er geen importkring ontstaat.
 export function magGebruiken(recht, slot, eigenaar) {
@@ -143,6 +144,7 @@ function maakProxy(world, slot, l, v) {
   return Object.assign(Object.create(PROXY_BASIS), {
     coopSlot: slot, x: v.x, y: v.y, angle: v.angle || 0, vx: 0, vy: 0, z: 0, vz: 0, gz: l.gz || 0, radius: l.radius || 0.4, inVehicle: null,
     water: null, swimming: false, swimTilt: 0, waterTime: 0, crouching: false, climb: null, climbSpot: null, climbScanAt: 0, canClimbOut: false,
+    dive: makeDive(), diveDepth: 0, // leaveWater zet ze terug (player.js); een gast in een auto duikt niet
   });
 }
 

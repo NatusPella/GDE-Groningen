@@ -21,7 +21,7 @@ const banter = lees('scripts/tts_banter.py');
 ok(/LITELLM_API_KEY/.test(tts), 'de TTS-module leest LITELLM_API_KEY');
 ok(/LITELLM_BASE_URL/.test(tts) && /litellm\.natuspella\.nl/.test(tts), 'de gateway is instelbaar met een standaardadres');
 ok(/\/v1beta\/interactions/.test(tts), 'de route is de native Interactions-route');
-ok(/PROVIDER\s*=\s*'litellm'/.test(tts), 'litellm blijft de standaardroute');
+ok(/PROVIDER\s*=\s*os\.environ\.get\('TTS_PROVIDER',\s*'litellm'\)/.test(tts), 'litellm blijft de standaardroute (TTS_PROVIDER kiest een andere, #1370)');
 ok(/'via': PROVIDER/.test(tts), 'de provenance per clip noemt de provider (via)');
 ok(/'model': CURRENT/.test(tts), 'de provenance per clip noemt het model');
 ok(/x-litellm-response-cost/.test(tts), 'de kosten komen uit de gateway als die ze terugmeldt');

@@ -86,7 +86,7 @@ export function gastStartDienst(world, slot, key) {
   const optie = hier.opties.find((o) => o.key === key);
   if (!optie) return nee('Die dienst rijdt hier niet');
   const t = optie.trein;
-  if (!t || t.state === 'player' || t.state === 'mission' || (world.trainDriving && world.trainDriving === t)) return nee('De trein staat nu niet klaar. Probeer het over een minuut.');
+  if (!t || t.state === 'player' || t.state === 'mission' || (world.trainDriving && world.trainDriving === t)) return nee('De trein staat nu niet klaar. Probeer het straks nog eens.');
   const ctx = maakCtx(world, slot);
   const w = ctx.wereld;
   const r = metStaat(ctx, () => {
@@ -101,7 +101,7 @@ export function gastStartDienst(world, slot, key) {
     if (h.startDienst(w, t, null) === false) { h.quitTrainDrive(w, true); return false; }
     return true;
   });
-  if (!r) { t.crew = null; return nee('Geen dienst vanaf dit perron: kies de andere richting'); }
+  if (!r) { t.crew = null; return nee('Geen dienst vanaf dit perron: kies de andere kant'); }
   l.coopTrein = true;
   rijders(world)[slot] = ctx;
   if (world.coopTreinMeld) world.coopTreinMeld(slot, true, 'machinist', t);

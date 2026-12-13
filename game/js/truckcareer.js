@@ -38,7 +38,7 @@ export const CORE_LOOP = {
     'Elke rit geeft loon en punten. Met genoeg punten stijg je in rang en mag je verder van huis.',
   ],
   regional: [
-    'Kies op de vrachtbeurs een rit van tientallen kilometers: let op het gewicht, de deadline en de lading.',
+    'Kies op de vrachtbeurs een rit van tientallen kilometers: let op het gewicht, de uiterste tijd en de lading.',
     'Je rijdt met een tachograaf: na een stuk rijden is een pauze verplicht op een parkeerplaats of bij een truckstop.',
     'Tank op tijd, want een lege tank is een lange wandeling. Een tolvrije route scheelt geld maar duurt langer.',
     'Gevaarlijke stoffen en breekbare lading betalen meer, en een boete of schade gaat van je loon af.',
@@ -121,7 +121,7 @@ export const MOMENTS = {
   4: [
     ['Tonnie', 'Tonnie, truckstop De Zwaaikom. Planner Reinder zei dat je het gevaarlijke-stoffenbewijs hebt. Dan krijg je hier het goede kopje koffie.'],
     ['Tammo', 'Wat is het slechte kopje?'],
-    ['Tonnie', 'Dat is voor wie rijdt met brandbare vaten en dan ook nog gaat schuiven. Rustig in de bocht, jongens.'],
+    ['Tonnie', 'Dat is voor wie rijdt met brandbare vaten en dan ook nog gaat schuiven. Rustig in de bocht, mensen.'],
     ['Anita', 'Rustig in de bocht.'],
   ],
   5: [

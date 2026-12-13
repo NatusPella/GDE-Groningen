@@ -263,8 +263,12 @@ const ACT_VERHUISDAG = {
     // "Rijden, niet praten": in, and the Escapade limps off on its flat tyre
     // niemand verdwijnt terwijl hij praat: Tessa zegt "Rijden, niet praten" (L5, 3,9 s) en stapt pas in na haar regel
     // ze lopen eerst naar de portieren van de Escapade (#1533): geen teleport in de auto
-    { t: 'L5+0.3', actor: 'tammo', walk: [[8.9, 3.4]], speed: 1.7 },
-    { t: 'L5+1.9', actor: 'tessa', walk: [[7.0, 3.5]], speed: 1.4 },
+    // Tammo walks round the back of the Escapade to the driver's door and Tessa stays on her own side next to the body: the
+    // straight line to [8.9, 3.4] cut right through the car (CS-V06, in-voertuig); Tessa does not follow him with her head, or she
+    // would speak with the back of her head to the camera (CS-C13)
+    { t: 'L5', actor: 'tessa', gaze: null },
+    { t: 'L5+0.3', actor: 'tammo', walk: [[8.79, 1.21], [9.22, 3.37]], speed: 1.9 },
+    { t: 'L5+1.9', actor: 'tessa', walk: [[6.41, 3.56]], speed: 1.4 },
     { t: 'L5+3.3', prop: 'escapade', bob: 0.05 },
     { t: 'L5+3.6', actor: 'tessa', hide: true },
     { t: 'L5+3.7', actor: 'tammo', hide: true },

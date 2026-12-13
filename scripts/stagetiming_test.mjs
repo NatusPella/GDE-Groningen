@@ -74,7 +74,8 @@ ok(g.r && g.r.fail === 'weg' && g.S.miss === 3, 'drie missers op drie rondes mis
 // the defs use it
 const defs = buildAkte4Defs();
 const timings = defs.flatMap((d) => d.stages.filter((q) => q.kind === 'timing').map((q) => ({ d: d.label, q })));
-ok(timings.length >= 2, 'the act 4 defs have timing stages', String(timings.length));
+// #962: de gang van M18 is een scène geworden (M18.8, M18.9); in akte 4 blijft de fierljep van M20 als timing over
+ok(timings.length >= 1, 'the act 4 defs have timing stages', String(timings.length));
 for (const { d, q } of timings) {
   ok(q.rounds.length >= 3 && q.rounds.every((r) => r.zone[0] < r.zone[1] && r.zone[1] - r.zone[0] >= 0.1 && r.ok && r.bad), `${d}: rounds with a zone and two replies`);
   ok(typeof q.label === 'string' && q.label.length > 10, `${d}: the goal in the HUD`);
@@ -127,7 +128,8 @@ ok(beleg.stages.some((q) => q.kind === 'timing' && q.tagGood === 'duel-won' && q
   ok(r2 === 'done' && A.hits === 3 && t <= 3 * (GEBAAR_AUTO + 1.6) + 1, 'zonder druk loopt een gebaar vanzelf door en is raak', String(t));
   const alle = buildAkte4Defs().flatMap((d) => d.stages || []).filter((s) => s.kind === 'timing');
   ok(alle.filter((s) => s.vaultJump || /wagons/.test(s.kicker || '')).every((s) => s.gebaar), 'de fierljep (M20) en de wagons (M21) zijn een gebaar');
-  ok(alle.some((s) => !s.gebaar), 'de gang van M18 blijft een korte timing');
+  // #962: de gang langs de camera's is geen timingbalk meer maar een scène (M18.8 ongezien, M18.9 met de accountmanager)
+  ok(!alle.some((s) => /gang/i.test(s.kicker || '')) && ['M18.8', 'M18.9'].every((id) => buildAkte4Defs().some((d) => (d.stages || []).some((s) => s.kind === 'scene' && s.script && (s.script.ids || []).includes(id)))), 'de gang van M18 is een scène (M18.8, M18.9), geen timing meer');
   const echt = { kind: 'timing', rounds: st.rounds };
   const E = {}; enterTiming(E, echt, null);
   let e = null; for (let i = 0; i < 200 && !e; i++) e = stepTiming(echt, E, false, 0.1);

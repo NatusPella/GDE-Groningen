@@ -182,6 +182,7 @@ export const BEWUST = {
   'game/js/storytest.js': 'geautomatiseerde verhaaltest (?storytest): alleen met de vlag geladen',
   'game/js/sfx/sfxtest.js': 'geluidentestpaneel (?sfxtest, F8): alleen met de vlag geladen',
   'game/js/cutpreviewui.js': 'ontwikkelaarsvenster voor de cutscene-preview (cutpreview.html)',
+  'game/js/divefx3d.js': 'onderwatereffect op de camera (#1578): de tint is een rekenkleur uit underwaterLook en de waterlijn een gradient over de 3D-wereld, geen UI-vlak',
 };
 // Kaartstijl op canvas en identiteitstabellen: data, geen UI-oppervlak. (3D-materialen en canvas tellen niet mee: de telling kijkt in JS alleen naar CSS-declaraties.)
 export const BEWUST_PATROON = [

@@ -146,7 +146,7 @@ export const PROP_REGISTER = {
   // #839, #1578: het wrak op de bodem bij een duikplek (wrakduiken.js), gezien door een duiker (divefx3d.js)
   scheepswrak: {
     nl: 'Scheepswrak', bouwer: 'scheepswrak', gebruik: ['onderwater'],
-    norm: { tris: [250, 700], kleuren: 7, maat: [9, 2.9, 3.2], eisen: ['kiel met voorsteven en spiegel', 'open spanten aan beide kanten', 'huidplanken die deels weg zijn en een ingestort dek', 'afgebroken mast met giek', 'anker, wier en een zandkom'] },
+    norm: { tris: [250, 700], kleuren: 7, maat: [9, 2.9, 3.2], eisen: ['kiel met voorsteven en spiegel', 'open spanten aan beide kanten', 'huidplanken die deels weg zijn en een ingestort dek', 'afgebroken mast met giek', 'anker en wier in een zandkom'] },
   },
   bolder: {
     nl: 'Bolder', bouwer: 'bolder', gebruik: ['haven'],

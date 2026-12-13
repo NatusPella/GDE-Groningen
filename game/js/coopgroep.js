@@ -113,7 +113,7 @@ export const stemUitslagTekst = (ok, reden = '', soort = '') => {
   if (soort === 'kick') return kickUitslagTekst(ok, reden, 'De speler');
   if (soort === 'stoppen') return ok ? 'Iedereen is akkoord: het spel stopt.' : (reden === 'geen antwoord' ? 'Niet iedereen antwoordde; het spel gaat door.' : 'Niet iedereen is akkoord; het spel gaat door.');
   if (soort === 'laden') return ok ? 'Iedereen is akkoord: de sessie stopt zodat er een ander spel geladen kan worden.' : 'Niet iedereen is akkoord; er wordt niets geladen.';
-  if (soort === 'overslaan') return ok ? 'Iedereen is akkoord: het filmpje wordt overgeslagen.' : 'Niet iedereen is akkoord; het filmpje loopt door. Je kunt het voor jezelf overslaan door Spatie vast te houden.';
+  if (soort === 'overslaan') return ok ? 'Iedereen is akkoord: het filmpje wordt overgeslagen.' : 'Niet iedereen is akkoord; het filmpje loopt door. Je kunt het voor jezelf overslaan door {SPACE} vast te houden.';
   if (soort === 'cheats') return ok ? 'Iedereen is akkoord: cheats staan aan voor deze sessie.' : 'Niet iedereen is akkoord; cheats blijven uit.';
   if (soort === 'moeilijkheid') return ok ? 'De groep is akkoord: de moeilijkheid van de wereld is aangepast.' : (reden === 'geen antwoord' ? 'Er kwam te weinig antwoord; de moeilijkheid van de wereld blijft zoals hij was.' : 'De groep is het niet eens; de moeilijkheid van de wereld blijft zoals hij was.');
   return ok ? STEM_HOST.ja : reden === 'geen antwoord' ? STEM_HOST.geenAntwoord : STEM_HOST.nee;

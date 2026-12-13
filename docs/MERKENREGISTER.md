@@ -29,7 +29,7 @@ een treffer in een merkenregister is niet nagegaan (MERKENCHECK.md).
 | Hoofdpersonen en bijrollen | Tammo, Tessa, Jelle Terpstra, Mem Terpstra, Durk & Douwe, Berend Bos, Rikus, Oma Trijntje, Kapitein Klaas, Dokter Dijkstra, Rotor Roelf, Schipper Wiebe, Duivenmelker Bert, Aaltje & Grietje (koeien); volledige lijst: [personages.md](personages.md) |
 | Bedrijven | **Dorpshuis Noord** (verzonnen stichting van de bijbaan Herstelploeg), **Wiebelwerk** (het Wiebelwerk-universum), **snackwagen** (Tessa's frietwagen), **Harm Occasions**, **Poen Express** (waardetransport), **Pakkie Nou** (pakketdienst), **Noord-Nieuws** (verslaggeversbus), **Us Mem Vet** |
 | Media | **Kiekdoar** (nieuwssite), **Radio Proat** (radio), **G-Music** (muziekzender), **Pompeblêd** (blad) |
-| Automerken en modellen | verzonnen merken naar Groninger streekwoorden: Dollard, Eemsmond, Hunze, Wadden, Reitdiep, Oldambt, Eemshaven, Ommelander, Wierde, Terpstra, Tweetakt, Eigen Maaksel (de gebouwde Knutselwagen); held-auto *Fjord Escapade* (zie `game/js/vehiclenames.js`) |
+| Automerken en modellen | verzonnen merken naar Groninger streekwoorden: Dollard, Eemsmond, Hunze, Lauwers, Wadden, Reitdiep, Oldambt, Eemshaven, Ommelander, Wierde, Terpstra, Tweetakt, Eigen Maaksel (de gebouwde Knutselwagen); held-auto *Fjord Escapade* (zie `game/js/vehiclenames.js`) |
 | Winkels en horeca | echte ketens uit OpenStreetMap worden herkend (`CHAINS` in `game/js/shopbind.js`, ruim gekozen) en krijgen een verzonnen naam; echte caféeigenaars krijgen een verzonnen café (`CAFE_NAMES` in `game/js/horeca.js`, zie [LICENTIES.md](LICENTIES.md)) |
 | Grappen met een knipoog | *Albert Hijgt* (woordspeling, geen merk), *Henk van Garage*, *Sjoerd van de KEI-commissie* (staan op de allowlist van de audit, met reden) |
 
@@ -136,6 +136,7 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Dollard | automerk | `game/js/vehiclenames.js` | de Dollard (baai); geen merk | ok |
 | Eemsmond | automerk | `game/js/vehiclenames.js` | gebied; geen merk | ok |
 | Hunze | automerk | `game/js/vehiclenames.js` | rivier; geen merk | ok |
+| Lauwers | automerk (pick-up Laadbak, toermotor Landloper) | `game/js/vehiclenames.js` | de Lauwers (rivier) en het Lauwersmeer; geen voertuigmerk | ok |
 | Wadden | automerk | `game/js/vehiclenames.js` | gebied; geen merk | ok |
 | Reitdiep | automerk | `game/js/vehiclenames.js` | rivier; geen merk | ok |
 | Oldambt | automerk | `game/js/vehiclenames.js` | gebied; geen merk | ok |

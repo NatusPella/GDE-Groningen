@@ -1,9 +1,11 @@
 {
- "note": "Allowlist wacht op opname (#735): gegenereerd door scripts/voice_wacht.mjs uit tts_lines.json; leeg zodra de TTS-ronde klaar is.",
+ "note": "Allowlist wacht op opname (#735): gegenereerd door scripts/voice_wacht.mjs uit tts_lines.json; leeg zodra de TTS-ronde klaar is. Met de hand aangevuld (13-12, CI-triage): de twee hints van M18.8 en M18.9 (herschreven in missions_akte4.js, nog niet in de wachtrij tts_lines.json); haal ze weg zodra ze zijn ingesproken. Integratie 13-12: drie regels met Kiezelweek (p29, canon) wachten op een nieuwe opname.",
  "keys": [
   "Anita|De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.",
+  "Anita|Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.",
   "Anita|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.",
   "Anita|Edzo staat bij de lier. Hij opent een tel te vroeg.",
+  "Anita|Hij loopt twee stappen achter je. Laat hem bellen en glip door.",
   "Anita|Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.",
   "Anita|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.",
   "Hilbrand|Dat had zomaar kunnen! De bal weet het zelf ook niet.",
@@ -68,9 +70,16 @@
   "Roelie|Vroeger noemden we dat een uitnodiging. Je moest hem alleen aannemen.",
   "Roelie|Wie op de bank begint, kent het veld het best. Vanaf de zijkant.",
   "Tammo|De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.",
+  "Tammo|Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.",
   "Tammo|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.",
   "Tammo|Edzo staat bij de lier. Hij opent een tel te vroeg.",
+  "Tammo|Hij loopt twee stappen achter je. Laat hem bellen en glip door.",
   "Tammo|Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.",
-  "Tammo|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare."
+  "Tammo|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.",
+  "Verhuisbedrijf Van Kamer naar Kamer|Het is Kiezelweek: half Nederland zoekt een kamer in de Stad en de andere helft verhuist er net uit.",
+  "~f|Die fiets heb ik al sinds de Kiezelweek!",
+  "~f|Kiezelweek! Kiezelweek!",
+  "~m|Die fiets heb ik al sinds de Kiezelweek!",
+  "~m|Kiezelweek! Kiezelweek!"
  ]
 }

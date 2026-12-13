@@ -6,7 +6,7 @@
 import { roadNetReady, snapRoad, roadPath } from './roadgraph.js';
 import { makeRoute } from './vrachtnav.js';
 
-export const SNAP_M = 500;   // m: further from a road than this and the point has no route
+const SNAP_M = 500;   // m: further from a road than this and the point has no route
 
 // The route from (ax, ay) to (bx, by): a route object (vrachtnav makeRoute) or a straight two-point route when there is no net or no way.
 // `real` says whether it follows roads.

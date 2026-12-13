@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { planHorizon, boxCount, horizonVisibility, horizonHaze, HORIZON_NEAR_M, HORIZON_FAR_M, HORIZON_MAX_BOXES } from '../game/js/horizonplan.js';
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -23,7 +24,7 @@ ok(horizonVisibility(HORIZON_NEAR_M + 50) - horizonVisibility(HORIZON_NEAR_M - 5
 let prev = 0; for (let d = 1800; d < 2300; d += 5) { const v = horizonVisibility(d); ok(v >= prev, 'monotoon'); prev = v; }
 ok(horizonHaze(HORIZON_NEAR_M) < horizonHaze(HORIZON_FAR_M) && horizonHaze(HORIZON_FAR_M) <= 0.9, 'verder is mistiger');
 // echte plaatsen
-const wd = process.env.GAME_WORLD || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/game-bugs-repo-check-d91936/game/world';
+const wd = process.env.GAME_WORLD || fileURLToPath(new URL('../game/world', import.meta.url));
 const f = path.join(wd, 'index-provincie.json');
 if (fs.existsSync(f)) {
   const { builtUp } = await import('../game/js/worldplaces.js');

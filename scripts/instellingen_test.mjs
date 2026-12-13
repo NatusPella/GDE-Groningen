@@ -19,7 +19,7 @@ t('Instellingen heeft negen echte instellingstabbladen; Cheats en Foutrapport zi
   assert.deepEqual(tabs, ['video', 'sound', 'spel', 'moeilijkheid', 'besturing', 'camera', 'display', 'hints', 'a11y', 'online'], 'Beeld, Geluid, Spel, Moeilijkheid, Besturing, Camera, Interface, Hints en Toegankelijkheid (#897, #979, #1169)');
   assert.ok(!pm.includes("tab('cheats'"), 'Cheats is geen tabblad van Instellingen meer');
   assert.ok(!pm.includes('data-sub="fouten"'), 'Foutrapport is geen tabblad van Instellingen meer');
-  assert.match(pm, /RAIL_GROUPS = \[[\s\S]*?\['settings', 'streken'\]\]/, 'Cheats staat als eigen onderdeel in de rail');
+  assert.match(pm, /RAIL_GROUPS = \[[\s\S]*?\['systeem', 'Systeem', \['settings', 'controls', 'streken'\]\]/, 'Cheats (streken) staat als eigen onderdeel in de rail, naast Instellingen en Besturing (#1010)');
   assert.match(pm, /rowName\('Over GDE'[\s\S]*?data-goto="over"/, 'Over heeft een ingang via Instellingen > Interface (#601)');
 });
 

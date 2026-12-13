@@ -46,7 +46,7 @@ t('meldingen na een actie: weigering met reden, koop en verkoop met bedrag, trai
   assert.equal(actieBericht('renew:x', { ok: true, contract: 3 }), 'Contract verlengd tot 3 seizoenen');
   assert.equal(actieBericht('train', { ok: false, reason: 'blessure' }), 'Je bent geblesseerd');
   assert.equal(actieBericht('train:snel', { ok: false, reason: 'vandaag al bezig' }), 'Vandaag al getraind of gespeeld');
-  assert.equal(actieBericht('sim', { summary: null }), 'Er is geen wedstrijd om uit te rekenen');
+  assert.equal(actieBericht('sim', { summary: null }), 'Er valt geen wedstrijd uit te rekenen');
   assert.equal(actieBericht('sim', { summary: { played: false } }), null, 'een gelukte uitrekening meldt de live-laag zelf');
   assert.equal(actieBericht('tab:stand', null), null);
 });

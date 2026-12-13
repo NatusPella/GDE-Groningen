@@ -234,7 +234,7 @@ function act(world, d) {
   else if (a === 'meewerken') say(SL.workAlong(world, id, 6));
   else if (a === 'feest-aan') say(SL.neemCateringAan(world, id));
   else if (a === 'feest-lever') say(SL.leverCatering(world, id));
-  else if (a === 'bak-start') { sui.bak = { t0: performance.now(), slagen: [] }; sui.msg = 'Druk op Nu! op de maat.'; }
+  else if (a === 'bak-start') { sui.bak = { t0: performance.now(), slagen: [] }; sui.msg = 'Druk op de maat op Nu!'; }
   else if (a === 'bak-slag' && sui.bak) {
     const i = sui.bak.slagen.length;
     sui.bak.slagen.push(performance.now() - sui.bak.t0 - BK.maat()[i]);

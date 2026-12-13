@@ -144,10 +144,20 @@ await t('kuddes: hoogstens 12 dieren per kudde en 4 kuddes, geen NaN, determinis
   assert.equal(sceneCount(), base);
   assert.ok(M.stats.geomDisposed > 0 || live().geo <= lv.geo + 40, 'dieren geven hun geometrie terug of delen hem');
 });
-await t('kuddes: een gast ziet geen vee', () => {
+// Het vee is per speler (#429): ook een gast ziet zijn eigen kuddes, even veel als wie het spel opende (fe101d327).
+await t('kuddes: een gast ziet zijn eigen vee, en het ruimt weer op', () => {
   const base = sceneCount();
-  tick(herds.updateHerds, world(0, 0, { coopRole: 'client' }), 2, 0.5);
+  tick(herds.updateHerds, world(0, 0), 2, 0.5);
+  const solo = herds.herdCount();
+  herds.updateHerds(world(5000, 5000), 1.2);
   assert.equal(herds.herdCount(), 0); assert.equal(sceneCount(), base);
+  const gast = world(0, 0, { coopRole: 'client' });
+  tick(herds.updateHerds, gast, 2, 0.5);
+  assert.ok(solo >= 1 && herds.herdCount() === solo, `gast ${herds.herdCount()} kuddes, alleen ${solo}`);
+  assert.equal(scene.children.filter((c) => c.name === 'bezit-kudde').length, solo);
+  noNaN(scene, 'kuddes gast');
+  herds.updateHerds(world(5000, 5000, { coopRole: 'client' }), 1.2);
+  assert.equal(herds.herdCount(), 0); assert.equal(sceneCount(), base, 'geen lekkende dieren bij een gast');
 });
 
 // ---- snackvans3d: wagens ----
@@ -174,7 +184,7 @@ await t('wagens: hoogstens 5, geen NaN, opruimen met dispose, niets als de tak d
 });
 
 // ---- farmworkers3d: werkers op trekkers ----
-await t('werkers: hoogstens 4, binnen de straal, geen NaN, opruimen, niets voor een gast, deterministisch', () => {
+await t('werkers: hoogstens 4, binnen de straal, geen NaN, opruimen, ook voor een gast, deterministisch', () => {
   resetBezit();
   const bz = L.getBezit(), farm = BL.getBoerderij();
   PC.wisExtraPercelen(); FW.clearStaffWork();
@@ -210,7 +220,12 @@ await t('werkers: hoogstens 4, binnen de straal, geen NaN, opruimen, niets voor 
   const pos2 = scene.children.filter((x) => x.name === 'bezit-werker').map((g) => `${g.position.x.toFixed(2)},${g.position.z.toFixed(2)}`).sort().join('|');
   assert.equal(pos2, pos, 'determinisme');
   workers.clearFarmWorkers();
+  // het personeel is per speler (#429): een gast ziet zijn eigen werkers, op dezelfde plek, en ze ruimen weer op (fe101d327)
   tick(workers.updateFarmWorkers, world(px, py, { coopRole: 'client' }), 3, 0.25);
+  assert.equal(workers.farmWorkerCount(), c, 'een gast ziet zijn eigen personeel');
+  const posGast = scene.children.filter((x) => x.name === 'bezit-werker').map((g) => `${g.position.x.toFixed(2)},${g.position.z.toFixed(2)}`).sort().join('|');
+  assert.equal(posGast, pos, 'gast: dezelfde werkers op dezelfde plek');
+  workers.clearFarmWorkers();
   assert.equal(workers.farmWorkerCount(), 0); assert.equal(sceneCount(), base);
   tick(workers.updateFarmWorkers, world(px + 9000, py + 9000), 3, 0.25);
   assert.equal(workers.farmWorkerCount(), 0, 'ver weg: geen werkers');

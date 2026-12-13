@@ -847,7 +847,7 @@ function updateGastVlucht(w, dt) {
 function tekenGastVlucht(w, dt) {
   const g = game;
   if (!g || !board) return;
-  if (g.fase === 'wacht') { board.set({ row: '<span>Je les wordt klaargezet...</span>', flash: '', help: '' }); return; }
+  if (g.fase === 'wacht') { board.set({ row: '<span>Je les wordt klaargezet.</span>', flash: '', help: '' }); return; }
   if (g.flash && (g.flash.t -= dt) <= 0) g.flash = null;
   const les = g.les;
   const hulp = les.kist === 'vliegtuig'

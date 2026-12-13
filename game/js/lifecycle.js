@@ -33,7 +33,7 @@ export function runReset(kind, world, info = null, log = defaultLog) {
   const [k] = kindsOf(kind);
   const ran = [], failed = [];
   for (const [name, fn] of [...registry.get(k)]) {
-    try { fn(world, info); ran.push(name); } catch (e) { failed.push(name); if (log) { try { log(name, e, k); } catch (er) { /* the log itself may not stop a reset */ } } }
+    try { fn(world, info); ran.push(name); } catch (e) { failed.push(name); if (log) { try { log(name, e, k); } catch (er) { /* the log itself may not stop a reset */ if (typeof console !== 'undefined' && console.warn) console.warn(`[lifecycle] log for '${name}' failed`, er); } } }
   }
   return { ran, failed };
 }
