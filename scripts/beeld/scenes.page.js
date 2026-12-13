@@ -85,11 +85,15 @@ async function bsMain() {
         if (player.inVehicle !== v) throw new Error('niet in de auto');
         await acties(s.acties);
       } else if (s.soort === 'cutscene') {
-        const d = plek(s.plek);
+        const d = s.wgs ? (await import('/js/rdnew.js')).wgsToWorld(s.wgs[0], s.wgs[1]) : plek(s.plek); // wgs: [lat, lon] voor een plek buiten de landmarks
+        if (Array.isArray(d)) { const [x, y] = d; d.x = x; d.y = y; }
         placePlayer(d.x, d.y);
         hud(true);
         await rustig();
-        M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
+        if (s.scene) { // een geregisseerde stapscène (storyfun.js playStepScene): scene = { id, lines: [[wie, tekst], ...] }
+          const SF = await import('/js/storyfun.js');
+          if (!SF.playStepScene(world, s.scene.id, s.scene.lines)) throw new Error('scene niet gestart: ' + s.scene.id);
+        } else M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
         await wacht(s.beelden || 90);
         await acties(s.acties);
       } else throw new Error('onbekende soort: ' + s.soort);

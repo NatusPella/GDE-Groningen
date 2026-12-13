@@ -18,6 +18,7 @@
     { "id": "menu-garage", "titel": "Pauzemenu, garage", "soort": "menu", "tab": "garage", "plek": "thuis" },
     { "id": "menu-kaart", "titel": "Pauzemenu, kaart", "soort": "menu", "tab": "map", "plek": { "landmark": "Martinitoren" } },
     { "id": "instappen", "titel": "Auto instappen: de speler zit in de wagen", "soort": "rijden", "plek": { "x": 101, "y": 77 }, "acties": [{ "wacht": 20 }] },
-    { "id": "cutscene-intro", "titel": "Missie-intro (kaart met titel) op de Grote Markt", "soort": "cutscene", "plek": { "landmark": "Grote Markt" }, "intro": { "title": "Beeldservice", "kicker": "Proef", "lines": ["Een scene uit scripts/beeld/scenes.json."], "objective": "Kijk even mee." } }
+    { "id": "cutscene-intro", "titel": "Missie-intro (kaart met titel) op de Grote Markt", "soort": "cutscene", "plek": { "landmark": "Grote Markt" }, "intro": { "title": "Beeldservice", "kicker": "Proef", "lines": ["Een scene uit scripts/beeld/scenes.json."], "objective": "Kijk even mee." } },
+    {"id": "scene-n3-soep", "titel": "Soep bij Beppe (N3), zonder tweede huisje (#1524)", "soort": "cutscene", "wgs": [53.240486, 6.494661], "plek": "thuis", "scene": {"id": "N3", "lines": [["beppe", "Goedemiddag, jongens. De soep staat al te pruttelen."], ["tammo", "Dat ruik ik tot op de weg."], ["beppe", "Die ketel is van mijn moeder geweest."], ["tessa", "Hij is prachtig."], ["tammo", "En die gaat straks mee?"], ["beppe", "Eerst eten, dan praten."], ["tessa", "Dat is een goed plan."], ["beppe", "Neem maar een bord."], ["tessa", "Graag, beppe."], ["beppe", "Zout zit in het kastje."], ["tammo", "Ik pak het wel."], ["beppe", "Goed zo."]]}, "beelden": 240}
   ]
 }
