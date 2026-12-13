@@ -25,7 +25,8 @@ import { startTheme, stopTheme } from './theme.js';
 import { COW_LOADING } from './flavourlines.js';
 import { MENU_FRAME_S, getRenderer, streamPending } from './scene3d.js';
 import { makeMenuGate, GATE } from './menuready.js';
-import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue } from './gfxprofile.js';
+import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue, refineFirstRunPick, applyDeviceProfile, deviceProfileLabel } from './gfxprofile.js';
+import { isSteamDeck } from './deck.js';
 import { setSetting } from './settings.js';
 import { ABOUT_HTML } from './credits.js';
 import { startLoadScreen } from './loadscreen.js';
@@ -492,9 +493,12 @@ function benchmarkFirstRun(opts, done) {
     let pick = res ? res.pick : null;
     // te traag voor tien beelden binnen de tijd (geen afbreken door de speler, geen verborgen venster): de lichtste stand, niet de standaard
     if (!res && !skipped && !hiddenAbort) { pick = 'laag'; applyPreset(pick); setSetting('gfxAuto', autoGfxValue(pick)); }
+    // 13-12: een herkend apparaat (Steam Deck) krijgt zijn profiel in plaats van de gemeten stand, nooit zwaarder dan die meting toeliet
+    const profiel = pick && !skipped ? refineFirstRunPick(pick, { deck: isSteamDeck() }) : pick;
+    const metProfiel = profiel !== pick && applyDeviceProfile(profiel);
     // een verborgen venster is geen keuze: de deur voor een latere meting blijft open
     if (!hiddenAbort) writeAdvice(skipped ? 'eerste-start:overgeslagen' : 'eerste-start:' + (pick || 'vlot'));
-    if (status) status.textContent = skipped || !pick ? 'Klaar, Grunn staat te wachten' : `Beeld: ${presetLabel(pick)} (gekozen op basis van je pc)`;
+    if (status) status.textContent = skipped || !pick ? 'Klaar, Grunn staat te wachten' : metProfiel ? `Beeld: profiel ${deviceProfileLabel(profiel)}` : `Beeld: ${presetLabel(pick)} (gekozen op basis van je pc)`;
     done();
   };
   const onKey = (e) => {

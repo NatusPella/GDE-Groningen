@@ -5749,6 +5749,137 @@
       ]
     },
     {
+      "id": "f3-menu-beeld",
+      "titel": "Instellingen > Beeld: één keuze Beeldkwaliteit, voor welke computer de stand bedoeld is (kwaliteitsladder 13-12)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 150
+    },
+    {
+      "id": "f3-menu-beeld-geavanceerd",
+      "titel": "Instellingen > Beeld, Geavanceerd open: resolutie, schaduwen, zichtafstand, Drukte op straat en de apparaatprofielen",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 120,
+      "acties": [
+        {
+          "eval": "const b = document.querySelector('[data-fold=\"video\"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); const body = document.querySelector('[data-fold-body=\"video\"]'); if (body) body.scrollIntoView({ block: 'center' });"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "f3-menu-beeld-profiel",
+      "titel": "Instellingen > Beeld met het profiel Ingebouwde videokaart gekozen: naam en uitleg in plaats van Eigen instellingen",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "video"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 120,
+      "voor": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyDeviceProfile('igpu');"
+        },
+        {
+          "wacht": 60
+        }
+      ],
+      "acties": [
+        {
+          "wacht": 30
+        },
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('vlot');"
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-laag",
+      "titel": "De stand Laag op de Grote Markt: schaduwen uit, 150 m zicht, 75% resolutie, rustige straat",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('laag');"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-midden",
+      "titel": "De stand Midden op de Grote Markt: schaduwen aan, 350 m zicht, normale drukte",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('middel');"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-ultra",
+      "titel": "De stand Ultra op de Grote Markt: 900 m zicht, volle straat",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('hoog');"
+        },
+        {
+          "wacht": 300
+        }
+      ]
+    },
+    {
+      "id": "f3-stand-hoog",
+      "titel": "De stand Hoog (de standaard) op de Grote Markt, als laatste zodat de run weer op de standaard staat",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "await (await import('/js/gfxprofile.js')).applyPreset('vlot');"
+        },
+        {
+          "wacht": 240
+        }
+      ]
+    },
+    {
       "id": "qa-invariantenpaneel",
       "titel": "Ontwikkelpaneel met de invarianten open, linksonder (QA 13-12; alleen met ?dev)",
       "soort": "wereld",

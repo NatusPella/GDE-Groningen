@@ -17,6 +17,7 @@ import { deckDefaults, isSteamDeck } from './deck.js';
 import { cleanRemembered } from './radiovehicle.js';
 import { VOLUME_KEYS, normalizeVolumes, volumeValue } from './sfx/volume.js';
 import { DRUNK_FX_CHOICES, RUMBLE_STRENGTH_RANGE } from './settingsrules.js';
+import { DENSITIES, legacyDensity, levelSettings } from './qualityladder.js';
 
 // Player settings, persisted per browser. Modules read getSettings() and
 // subscribe with onSettingsChange() to apply changes live.
@@ -129,6 +130,9 @@ const BASE_DEFAULTS = {
   // frames are slow (gfxprofile.js)
   resolution: 1,
   autoResolution: true,
+  // Drukte op straat (qualityladder.js DENSITIES): het aandeel van het verkeer en de voetgangers dat verschijnt; hoort bij de stand
+  // (Laag: rustig, Midden: normaal, Hoog en Ultra: druk). Per apparaat; in Samen spelen telt de drukte van wie de wereld simuleert.
+  worldDensity: 'druk',
   // zuinige modus (framecap.js): 30 beelden per seconde, voor batterij en warmte
   zuinig: false,
   mouseSensitivity: 1,
@@ -268,6 +272,8 @@ function load() {
     if (!hasKey(VIEW_DISTANCES, out.drawDistance)) out.drawDistance = DEFAULTS.drawDistance;
     if (!isValidSetting('gfxAuto', out.gfxAuto)) out.gfxAuto = DEFAULTS.gfxAuto;
     if (!(out.resolution >= 0.5 && out.resolution <= 1)) out.resolution = DEFAULTS.resolution;
+    // een bestand van vóór de drukte-instelling: de drukte van de stand waar de rest bij hoort, zodat Laag Laag blijft (qualityladder.js)
+    out.worldDensity = hasKey(DENSITIES, raw.worldDensity) ? raw.worldDensity : (stored ? legacyDensity(out) : DEFAULTS.worldDensity);
     out.keyBinds = normalizeKeyBinds(out.keyBinds);
     out.padBinds = normalizePadBinds(out.padBinds);
     if (!SUBTITLE_CONTRASTS.includes(out.subtitleContrast)) out.subtitleContrast = DEFAULTS.subtitleContrast;
@@ -350,8 +356,12 @@ function load() {
 
 // ?preset=quality:laag,drawDistance:kort (desktop --preset=...): settings for
 // this run only, for perf runs on a throwaway profile
+// 13-12: een kale naam (?preset=laag, --preset=steamdeck) is die hele stand of dat apparaatprofiel van de ladder (qualityladder.js);
+// tot nu toe deed zo'n naam niets en draaiden de zwakke-hardware-runs van scripts/perf/zwak.mjs ongemerkt op de standaard.
 function urlOverrides(out) {
   if (!FLAGS.preset) return out;
+  const whole = levelSettings(FLAGS.preset);
+  if (whole) return Object.assign(out, whole);
   for (const pair of FLAGS.preset.split(',')) {
     const [k, v] = pair.split(':');
     if (!hasKey(DEFAULTS, k) || v === undefined) continue;
@@ -428,7 +438,7 @@ const CHOICES = {
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS,
   onlineFiguur: ONLINE_FIGUREN,
 };
-const KEYED = { textSize: TEXT_SIZES, screenShake: SHAKE_STANDEN, subtitleVlak: SUBTITLE_VLAKKEN, subtitleSize: SUBTITLE_SIZES, quality: QUALITY_PRESETS, drawDistance: VIEW_DISTANCES };
+const KEYED = { textSize: TEXT_SIZES, screenShake: SHAKE_STANDEN, subtitleVlak: SUBTITLE_VLAKKEN, subtitleSize: SUBTITLE_SIZES, quality: QUALITY_PRESETS, drawDistance: VIEW_DISTANCES, worldDensity: DENSITIES };
 const RANGES = {
   brightness: [0.6, 1.6], uiScale: [0.8, 1.5], fov: [50, 90], cameraDistance: [0.8, 1.6], mouseSensitivity: [0.3, 2.5], padLookSensitivity: [0.3, 2.5], padDeadzone: [0.05, 0.35], padSteerCurve: [0, 1],
   steerSensitivity: [0.5, 1.5], minimapZoom: [0.6, 1.6], resolution: [0.5, 1], rumbleStrength: RUMBLE_STRENGTH_RANGE,

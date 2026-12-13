@@ -1,4 +1,6 @@
 import { cpuLevel } from './gfxprofile.js';
+import { getSettings } from './settings.js';
+import { densityFactor } from './qualityladder.js';
 
 // Load-adaptive simulation: while adaptive quality reports CPU-bound frames
 // (gfxprofile.js cpuLevel 1-2) the city thins out: fewer spawned cars,
@@ -6,6 +8,11 @@ import { cpuLevel } from './gfxprofile.js';
 // frame (with the skipped time added), far walkers animate at half rate.
 // Back to normal as soon as cpuLevel drops. Mission, story, police and
 // player vehicles and scripted people are never thinned.
+//
+// The quality ladder (qualityladder.js) sets the base: Drukte op straat (worldDensity) is the share of every target on a calm
+// machine; the load-adaptive level multiplies that. Both only change what is spawned from now on, so the street thins by cars
+// driving off and never by one vanishing in view. Samen spelen: this runs where the world is simulated (the hosting computer);
+// a guest sees the snapshot, so his own setting does nothing while he is a guest.
 
 const POP = [1, 0.75, 0.55, 0.4];
 const STRIDE = [1, 2, 3, 4];
@@ -15,7 +22,9 @@ let frameNo = 0;
 let forced = null;
 
 export const simLevel = () => (forced !== null ? forced : cpuLevel());
-const popScale = () => POP[simLevel()];
+// never under the thinnest street the load-adaptive level already had (POP[3]): a calm street on a slow machine is not an empty city
+export const popShare = (level, density) => Math.max(POP[POP.length - 1], POP[level] * density);
+const popScale = () => popShare(simLevel(), densityFactor(getSettings().worldDensity));
 export const scaledTarget = (n) => Math.max(1, Math.round(n * popScale()));
 export const farAIDist = () => FAR_AI[simLevel()];
 export const nextSimFrame = () => ++frameNo;

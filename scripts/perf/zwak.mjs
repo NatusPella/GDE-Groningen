@@ -7,24 +7,28 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { levelSettings } from '../../game/js/qualityladder.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = process.env.PERF_OUT || path.join(os.tmpdir(), 'gde-perf');
 const R720 = '--window-size=1280x720', SW = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+// 13-12: ?preset= wil sleutel:waarde-paren (settings.js urlOverrides). P('laag') deed dus niets: elk scenario hieronder draaide
+// op de standaard. De stand komt nu uit de ladder (qualityladder.js), zodat Laag ook echt Laag is.
+const P = (n) => '--preset=' + Object.entries(levelSettings(n)).map(([k, v]) => k + ':' + v).join(',');
 const SCEN = {
-  'ref-hoog-1080': { flags: ['--preset=hoog'] },
-  'laag-1080': { flags: ['--preset=laag'] },
-  'laag-720': { flags: ['--preset=laag', R720] },
-  'thr2-laag-720': { flags: ['--preset=laag', R720, '--cpu-throttle=2'] },
-  'thr3-laag-720': { flags: ['--preset=laag', R720, '--cpu-throttle=3'] },
-  'thr4-laag-720': { flags: ['--preset=laag', R720, '--cpu-throttle=4'] },
-  'thr6-laag-720': { flags: ['--preset=laag', R720, '--cpu-throttle=6'] },
-  'thr4-hoog-720-auto': { flags: ['--preset=hoog', R720, '--cpu-throttle=4'] },
-  'thr6-hoog-720-auto': { flags: ['--preset=hoog', R720, '--cpu-throttle=6'] },
-  'swiftshader-laag-720': { flags: ['--preset=laag', R720, ...SW] },
-  'x2-laag-1080': { flags: ['--preset=laag'], instances: 2 },
-  'x3-laag-1080': { flags: ['--preset=laag'], instances: 3 },
-  'x3-hoog-1080': { flags: ['--preset=hoog'], instances: 3 },
+  'ref-hoog-1080': { flags: [P('hoog')] },
+  'laag-1080': { flags: [P('laag')] },
+  'laag-720': { flags: [P('laag'), R720] },
+  'thr2-laag-720': { flags: [P('laag'), R720, '--cpu-throttle=2'] },
+  'thr3-laag-720': { flags: [P('laag'), R720, '--cpu-throttle=3'] },
+  'thr4-laag-720': { flags: [P('laag'), R720, '--cpu-throttle=4'] },
+  'thr6-laag-720': { flags: [P('laag'), R720, '--cpu-throttle=6'] },
+  'thr4-hoog-720-auto': { flags: [P('hoog'), R720, '--cpu-throttle=4'] },
+  'thr6-hoog-720-auto': { flags: [P('hoog'), R720, '--cpu-throttle=6'] },
+  'swiftshader-laag-720': { flags: [P('laag'), R720, ...SW] },
+  'x2-laag-1080': { flags: [P('laag')], instances: 2 },
+  'x3-laag-1080': { flags: [P('laag')], instances: 3 },
+  'x3-hoog-1080': { flags: [P('hoog')], instances: 3 },
 };
 const want = process.argv[2] ? process.argv[2].split(',') : Object.keys(SCEN);
 const routes = process.env.ZWAK_ROUTES || 'foot,druk';

@@ -19,7 +19,8 @@ import { difficultyTabHtml, difficultyPaneHtml, syncDifficultyTab, stepDifficult
 import { logoHtml, STORY_TITLE } from './logo.js';
 import { setPauseMenuOpen, setPauseMenuTabState, setPauseMenuControls, setPauseMenuSubGetter, PRESTART_SECTIONS, keuzekaartBlokkeertMenu } from './pausestate.js';
 import { uitlegBlok, zetUitlegGlyph, startUitleg, resetUitlegNietMeer } from './uitleg.js';
-import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, noteGfxChoiceByPlayer, getBenchResult, dismissBenchBanner, GEAR_SVG, measureAutoPreset, autoGfxNote, autoGfxLabel } from './gfxprofile.js';
+import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, noteGfxChoiceByPlayer, getBenchResult, dismissBenchBanner, GEAR_SVG, measureAutoPreset, autoGfxNote, autoGfxLabel, currentDeviceProfile, deviceProfileLabel, applyDeviceProfile } from './gfxprofile.js';
+import { DENSITY_LABELS, BUDGETS, PROFILE_ORDER } from './qualityladder.js';
 import { mountMapView, kaartUitlegSluiten, kaartReisPopupSluiten, kaartPlekkaartSluiten, kaartToets, setMapActive, setMapCloseHandler, setMapView, getDiscoveredRatio, setMapTeleport } from './mapview.js';
 import { mountOnlineInstelling, isOnlineStartOpen } from './onlineconsentui.js';
 import { isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
@@ -771,14 +772,10 @@ function settingsHtml() {
     </div>
     ${tab('video', `
       <div class="pm-advice" data-bench-banner hidden></div>
-      <div class="m-li pm-row pm-rowfull"><span class="nm" id="pm-l-presetknoppen">Voorinstelling<span class="mut" data-preset-now></span></span>
+      <div class="m-li pm-row pm-rowfull"><span class="nm" id="pm-l-presetknoppen">Beeldkwaliteit<span class="mut" data-preset-now></span></span>
         <span class="pm-seg" role="group" aria-labelledby="pm-l-presetknoppen">${PRESET_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-preset-btn="${n}" aria-pressed="false" title="${esc(PRESET_HINTS[n] || '')}">${presetLabel(n)}</button>`).join('')}</span>
         <span class="pm-seg-hint mut" data-preset-hint></span></div>
-      ${picker('resolution', 'Resolutie', [['1', '100%'], ['0.85', '85%'], ['0.75', '75%'], ['0.6', '60%']])}
-      ${toggle('autoResolution', 'Automatische resolutie', 'bij haperen')}
       ${toggle('zuinig', 'Zuinige modus', '30 beelden per seconde, spaart batterij en warmte')}
-      ${toggle('shadows', 'Schaduwen', 'Schaduwen geven de wereld diepte; uit is soepeler op een lichte computer')}
-      ${picker('drawDistance', 'Zichtafstand', [['kort', 'Kort'], ['normaal', 'Normaal'], ['ver', 'Ver'], ['heelver', 'Heel ver']])}
       ${DESKTOP ? `<label class="m-li pm-row">${rowName('Volledig scherm', '{F11} of {ALT}+{ENTER}')}<input type="checkbox" class="m-sw" data-desktop="fullscreen"></label>` : ''}
       ${slider('brightness', 'Helderheid', 0.6, 1.6, 0.05)}
       ${picker('worldColor', 'Wereldkleur', [['uit', 'Uit'], ['subtiel', 'Subtiel'], ['drukwerk', 'Drukwerk']], 'De kleuren van de wereld sluiten aan op het drukwerk van het spel; gevels, gras en straat na een herstart, licht en korrel meteen')}
@@ -796,10 +793,19 @@ function settingsHtml() {
         <p data-gpu-help hidden>Zo kies je de snelle videokaart in Windows: open Instellingen › Systeem › Beeldscherm › Graphics, kies GDE Groningen in de lijst (of voeg de app toe met Bladeren), klik op Opties en kies Hoge prestaties. Start het spel daarna opnieuw. Zit je beeldscherm aan het moederbord in plaats van aan de videokaart, steek de kabel dan in de videokaart.</p>
         <div class="m-acts"><button type="button" class="m-bt" data-action="gpu-help">Uitleg</button></div>
       </div>
-      ${disclosure('video', 'Meer opties', 'Licht, gloed en kleuren', `
-        ${picker('quality', 'Kwaliteit', qualities, 'Licht, gloed en kleuren')}`)}`, `
-      <aside class="m-pane" data-preset-pane><div class="pm-pane-top"><span class="m-eb">Voorinstelling</span><h2 class="m-h2" data-preset-name></h2></div>
+      <!-- 13-12: één keuze (Beeldkwaliteit) zet alles; wie zelf wil stellen vindt de losse knoppen hier bij elkaar. -->
+      ${disclosure('video', 'Geavanceerd', 'Resolutie, schaduwen, zichtafstand en drukte los instellen', `
+        ${picker('resolution', 'Resolutie', [['1', '100%'], ['0.85', '85%'], ['0.75', '75%'], ['0.6', '60%']])}
+        ${toggle('autoResolution', 'Automatische kwaliteit', 'Bij haperen gaan resolutie en detail tijdelijk omlaag en daarna vanzelf weer omhoog')}
+        ${toggle('shadows', 'Schaduwen', 'Schaduwen geven de wereld diepte; uit is soepeler op een lichte computer')}
+        ${picker('drawDistance', 'Zichtafstand', [['kort', 'Kort'], ['normaal', 'Normaal'], ['ver', 'Ver'], ['heelver', 'Heel ver']])}
+        ${picker('worldDensity', 'Drukte op straat', Object.entries(DENSITY_LABELS), 'Hoeveel verkeer en voetgangers er rondlopen; rustiger is lichter voor de processor. In Samen spelen telt de drukte van wie het spel host')}
+        ${picker('quality', 'Licht en gloed', qualities, 'Licht, gloed en kleuren')}
+        <div class="m-li pm-row pm-rowfull"><span class="nm" id="pm-l-profielknoppen">Apparaatprofiel<span class="mut">Een stand voor één soort apparaat: zet alles hierboven in één keer</span></span>
+          <span class="pm-seg" role="group" aria-labelledby="pm-l-profielknoppen">${PROFILE_ORDER.map((n) => `<button type="button" class="pm-segbtn" data-profile-btn="${n}" aria-pressed="false" title="${esc(BUDGETS[n].machine)}">${esc(deviceProfileLabel(n))}</button>`).join('')}</span></div>`)}`, `
+      <aside class="m-pane" data-preset-pane><div class="pm-pane-top"><span class="m-eb">Beeldkwaliteit</span><h2 class="m-h2" data-preset-name></h2></div>
         <p data-preset-desc></p>
+        <p class="mut" data-preset-for></p>
         <div class="m-fact" data-preset-fps hidden><span>Verwacht voor deze computer</span><span class="m-num pm-big"></span></div>
         <div class="pm-fpsbars" data-preset-bars></div><p class="mut" data-bench-note></p></aside>`)}
     ${tab('sound', `
@@ -1211,6 +1217,8 @@ export function initPauseMenu(w) {
     if (fold) { toggleFold(fold); return; }
     const pb = e.target.closest('[data-preset-btn]');
     if (pb) { applyPreset(pb.dataset.presetBtn); noteGfxChoiceByPlayer(); syncControls(); return; } // de voorinstellingen zijn knoppen (#435)
+    const prb = e.target.closest('[data-profile-btn]');
+    if (prb) { applyDeviceProfile(prb.dataset.profileBtn); noteGfxChoiceByPlayer(); syncControls(); return; } // 13-12: apparaatprofielen (qualityladder.js)
     if (e.target.closest('[data-diff-reset]')) { const t = e.target; changeWithGroup(world, { type: 'reset' }, () => { handleDifficultyClick(t); syncControls(); }); return; } // wereldopties: akkoord van de groep (difficultyvote.js)
     const pick = e.target.closest('[data-pick]');
     if (pick) { stepPicker(pick.closest('.m-pk'), Number(pick.dataset.pick)); return; }
@@ -2863,13 +2871,19 @@ function syncPresets(st) {
   for (const b of root.querySelectorAll('[data-preset-btn]')) b.setAttribute('aria-pressed', String(b.dataset.presetBtn === cur));
   const now = root.querySelector('[data-preset-now]');
   // 23-11: na de automatische keuze (eerste start of Opnieuw meten) staat erbij dat de stand bij deze pc hoort, zolang hij niet is veranderd
-  now.textContent = cur ? autoGfxNote(st) : 'Eigen instellingen';
+  // 13-12: een apparaatprofiel (Steam Deck, ingebouwde videokaart; qualityladder.js) is geen stap van de vier, maar wel een naam
+  const prof = cur ? null : currentDeviceProfile(st);
+  for (const b of root.querySelectorAll('[data-profile-btn]')) b.setAttribute('aria-pressed', String(b.dataset.profileBtn === prof));
+  now.textContent = cur ? autoGfxNote(st) : prof ? `Profiel: ${deviceProfileLabel(prof)}` : 'Eigen instellingen';
   // #893: onder de segmented control staat in één regel wat de gekozen stand doet
   const hint = root.querySelector('[data-preset-hint]');
-  if (hint) hint.textContent = cur ? (PRESET_HINTS[cur] || '') : 'Je hebt zelf iets aangepast; kies een stand om terug te gaan naar een van de vier.';
+  if (hint) hint.textContent = cur ? (PRESET_HINTS[cur] || '') : prof ? 'Afgestemd op dit apparaat; kies een stand om er zelf een te nemen.' : 'Je hebt zelf iets aangepast onder Geavanceerd; kies een stand om terug te gaan naar een van de vier.';
   const pane = root.querySelector('[data-preset-pane]');
-  pane.querySelector('[data-preset-name]').textContent = cur ? presetLabel(cur) : 'Eigen';
-  pane.querySelector('[data-preset-desc]').textContent = cur ? describePreset(cur) : 'Wat je zelf instelt: resolutie, schaduwen en zichtafstand wijken af van de vier standen.';
+  pane.querySelector('[data-preset-name]').textContent = cur ? presetLabel(cur) : prof ? deviceProfileLabel(prof) : 'Eigen';
+  pane.querySelector('[data-preset-desc]').textContent = cur ? describePreset(cur) : prof ? 'Een stand die bij dit apparaat past: lichter dan de vier gewone standen waar het telt, zonder de wereld kaal te maken.' : 'Wat je zelf instelt: resolutie, schaduwen, zichtafstand of drukte wijken af van de vier standen.';
+  // voor welke computer de stand bedoeld is (het budget van de stand, qualityladder.js)
+  const voor = pane.querySelector('[data-preset-for]');
+  if (voor) { const b = BUDGETS[cur || prof]; voor.textContent = b ? `Bedoeld voor: ${b.machine}.` : ''; }
   const fpsOf = (n) => (res ? (n === 'eigen' ? (res.preset ? 0 : res.avg) : res.fps[n]) : 0);
   const fps = fpsOf(cur || 'eigen');
   const fpsBox = pane.querySelector('[data-preset-fps]');

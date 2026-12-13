@@ -36,7 +36,7 @@ ok(VOOR.length === 58, 'de lijst van vóór de wijziging heeft 58 opties (53 + #
 ok(VOOR.filter((k) => k !== 'preset').every((k) => NU.includes(k)), 'geen optie verloren', VOOR.filter((k) => k !== 'preset' && !NU.includes(k)).join(', '));
 // #985: nieuwe opties staan hier met hun issuenummer. VOOR blijft de bevroren lijst van main,
 // zodat een optie die zonder uitleg verdwijnt of verschijnt nog steeds opvalt.
-const NIEUW = ['padDeadzone', 'padSteerCurve', 'minimapRoute', 'routeArrows', 'notifyLevel', 'showSubtitles', 'rustigDrukwerk', 'rumbleStrength', 'terugkeerScene', 'uitlegIconen', 'qteStand', 'liveTreinen', 'luchtverkeersleiding', 'worldColor', 'subtitleVlak', 'screenShake', 'markerVormen', 'tikStand', 'startBinnen', 'footballMusic', 'footballMusicVolume', 'webTelling', 'updateControle', 'haperlog', 'footballCameraCuts', 'nieuwsInBeeld'];   // #985 punt 4: ondertitels uit; #992: Rustig drukwerk; 21-11: Wereldkleur; 11-12 (#995): Nieuws in beeld
+const NIEUW = ['worldDensity', /* 13-12: Drukte op straat, hoort bij de kwaliteitsladder (qualityladder.js) */ 'padDeadzone', 'padSteerCurve', 'minimapRoute', 'routeArrows', 'notifyLevel', 'showSubtitles', 'rustigDrukwerk', 'rumbleStrength', 'terugkeerScene', 'uitlegIconen', 'qteStand', 'liveTreinen', 'luchtverkeersleiding', 'worldColor', 'subtitleVlak', 'screenShake', 'markerVormen', 'tikStand', 'startBinnen', 'footballMusic', 'footballMusicVolume', 'webTelling', 'updateControle', 'haperlog', 'footballCameraCuts', 'nieuwsInBeeld'];   // #985 punt 4: ondertitels uit; #992: Rustig drukwerk; 21-11: Wereldkleur; 11-12 (#995): Nieuws in beeld
 ok(NU.every((k) => VOOR.includes(k) || NIEUW.includes(k)), 'geen optie erbij die geen instelling is', NU.filter((k) => !VOOR.includes(k) && !NIEUW.includes(k)).join(', '));
 ok(new Set(NU).size === NU.length, 'elke optie staat op één plek', NU.filter((k, i) => NU.indexOf(k) !== i).join(', '));
 
@@ -279,7 +279,7 @@ ok(pcss.includes('.ra.pm-exit::after'), 'Afsluiten staat met een scheidingslijn 
 ok(pm.includes("setN('todo', '');") && !pm.includes("setN('todo', fresh"), "'nieuw' van een verhaal-aanwijzing staat niet meer op Activiteiten (#435)");
 // #435: Beeld > Voorinstelling zijn knoppen, met de stand van nu gemarkeerd
 ok(pm.includes('data-preset-btn="${n}" aria-pressed="false"') && pm.includes("setAttribute('aria-pressed'") && !pm.includes('data-preset-pick'), 'de voorinstellingen zijn knoppen en de oude kiezer is weg');
-ok(pm.includes('[data-preset-now]') && pm.includes("cur ? autoGfxNote(st) : 'Eigen instellingen'"), 'de huidige stand is zichtbaar, ook als je zelf aan de schuiven zat (en of hij automatisch gekozen is, 23-11)');
+ok(pm.includes('[data-preset-now]') && pm.includes("cur ? autoGfxNote(st) : prof ? `Profiel: ${deviceProfileLabel(prof)}` : 'Eigen instellingen'"), 'de huidige stand is zichtbaar, ook als je zelf aan de schuiven zat (en of hij automatisch gekozen is, 23-11)');
 ok(pcss.includes('.pm-chips .m-chip[aria-pressed="true"]'), 'de gekozen voorinstelling staat in het groen met een vinkje');
 // #586: een lopende toetsen-/controller-rebind mag niet blijven hangen als het pauzemenu sluit
 const setOpenSrc = pm.slice(pm.indexOf('function setOpen('));

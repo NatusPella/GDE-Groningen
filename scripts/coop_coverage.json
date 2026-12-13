@@ -1822,6 +1822,7 @@
     "uiscale",
     "theme",
     "gfxprofile",
+    "qualityladder",
     "framecap",
     "qte"
    ],
@@ -1831,7 +1832,8 @@
    "wegval": "Niets te herstellen.",
    "test": [
     "scripts/settings_online_test.mjs",
-    "scripts/instellingen_test.mjs"
+    "scripts/instellingen_test.mjs",
+    "scripts/qualityladder_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

@@ -274,14 +274,19 @@ Nieuw geluid koppel je via de centrale tabel `game/js/sfx/sfxmap.js` (gebeurteni
 **Doel.** Levenslange prestaties per speler, en beeld dat zich aanpast.
 
 **Regels.** Prestaties staan in `gde-prestaties-v1` (`storagekeys.js:27`); tellers lopen via
-`recordStat` (`game/js/achievements.js:516`) en de gate (`:384`) zet ze stil bij een streek. Vier
-presets: laag, middel, vlot en hoog (`game/js/gfxprofile.js:11`). Automatische kwaliteit beoordeelt
-elke seconde op de mediaan, traag boven 27 ms (`:282`), schaalt de resolutie tot 50% (`:281`) en kent
-cpuniveau 0 tot 3 (`:284`); `simload.js` volgt dat niveau voor verkeer en voetgangers. Het bewuste
+`recordStat` (`game/js/achievements.js:516`) en de gate (`:384`) zet ze stil bij een streek. De kwaliteitsladder
+staat in één tabel: vier standen laag, middel, vlot en hoog (`game/js/qualityladder.js:20`), twee
+apparaatprofielen (Steam Deck en ingebouwde videokaart, `:34`) en per stand een budget (`:82`) dat
+`scripts/perf/ladder.mjs` op de echte videokaart toetst; `gfxprofile.js` bouwt zijn voorinstellingen
+daaruit. Drukte op straat (`worldDensity`, `:14`) hoort bij de stand en vermenigvuldigt de doelen van
+verkeer en voetgangers (`game/js/simload.js:25`). Automatische kwaliteit beoordeelt elke seconde op de
+mediaan, traag boven 27 ms (`game/js/gfxprofile.js:435`), schaalt de resolutie tot 50% (`:434`) en kent
+cpuniveau 0 tot 3 (`:437`); `simload.js` volgt dat niveau. Een reeks schaalstappen die het beeld niet
+soepeler maakt gaat terug en zet de schaal tijdelijk op slot (`:455`). Het bewuste
 wachten van de zuinige modus telt daarbij niet mee (`capIdleMs` in `game/js/framecap.js`, #561), zodat
 30 fps op een snelle machine geen resolutieverlies oplevert.
 
-**Bestanden.** `achievements.js`, `gfxprofile.js`, `simload.js`, `viewdist.js`, `settings.js`.
+**Bestanden.** `achievements.js`, `qualityladder.js`, `gfxprofile.js`, `simload.js`, `viewdist.js`, `settings.js`.
 
 **Tests.** `prestaties_test.mjs`, `gfx_profile_test.mjs`, `viewdist_test.mjs`.
 
