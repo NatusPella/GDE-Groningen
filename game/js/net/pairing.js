@@ -17,8 +17,11 @@ export const CODE_PREFIX = 'GDE2';
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // geen 0/O, 1/I
 export const KEY_LEN = 8;
 
-export function makeKey(rand = Math.random) {
-  let k = ''; for (let i = 0; i < KEY_LEN; i++) k += ALPHABET[Math.floor(rand() * ALPHABET.length)];
+// Zonder `rand` komt de sleutel uit crypto (32 tekens = 5 bits per byte, dus geen scheefheid); `rand` is alleen voor tests (audit 13-12: Math.random is voorspelbaar).
+export function makeKey(rand = null) {
+  let k = '';
+  if (!rand) { const b = globalThis.crypto.getRandomValues(new Uint8Array(KEY_LEN)); for (const x of b) k += ALPHABET[x & 31]; return k; }
+  for (let i = 0; i < KEY_LEN; i++) k += ALPHABET[Math.floor(rand() * ALPHABET.length)];
   return k;
 }
 const ipv4 = (a) => { const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(a); return !!m && m.slice(1).every((v) => +v <= 255 && String(+v) === v); };

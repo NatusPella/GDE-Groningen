@@ -44,6 +44,7 @@ export function maakMomentopname(inv = {}) {
       health: Math.max(0, Math.round(num(p.health, 100))), x: r2(p.x), y: r2(p.y), z: r2(p.z), voertuig: p.voertuig == null ? null : tekst(String(p.voertuig), 40),
       // (#452, #1474) de naam in de spelerslijst en wat hij koos bij de lopende opdracht: de nieuwe host vraagt niet opnieuw
       wie: tekst(p.wie, 40), mee: MEE.includes(p.mee) ? p.mee : '',
+      wanted: Math.min(5, Math.max(0, Math.floor(num(p.wanted)))), // het gezocht-niveau van deze speler (audit 13-12: het is per speler)
     })),
     kapot: (inv.kapot || []).slice(0, MAX_KAPOT).map((k) => tekst(String(k), 40)),
     voertuigen: (inv.voertuigen || []).slice(0, MAX_VOERTUIGEN).map((v) => ({

@@ -20,7 +20,7 @@ import { Vehicle } from './vehicle.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { hoofdspeler } from './players.js';
 import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
-import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop } from './multiplayerwedstrijd.js';
+import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
 
 // Zeilregatta (#197): een activiteit die de speler NIET overneemt. Zit je in een zeilboot bij een
 // jachthaven, dan start E de regatta: vier tonnen op open water, twee rondes, in volgorde ronden.
@@ -224,14 +224,18 @@ function updateHud(w) {
   }
   const row = `<span>Tijd <b>${fmtTime(r.t)}</b></span><span>Ronde <b>${Math.min(r.ronde + 1, r.rondes)}/${r.rondes}</b></span><span>Plaats <b>${plaats}</b></span><span>Ton <b>${r.volgend + 1}/${r.tonnen.length}</b> (${afstand} m)</span>${wind ? `<span>${windText(wind)} ${windDirection(wind)}</span>` : ''}${extra}`; // #616: wind met richting, niet alleen Bft
   const cells = r.tonnen.map((_, i) => ({ t: `${i + 1}`, cls: i < r.volgend ? 'good' : i === r.volgend ? 'on' : '' }));
-  board.set({ row, cells, flash: run.flash || '', bad: run.flash === STAP_IN, help: run.online ? `${key('BACKSPACE')} stopt de wedstrijd voor iedereen` : `${key('Q')} zeil aan · ${key('Z')} vieren · ${key('BACKSPACE')} stoppen` });
+  board.set({ row, cells, flash: run.flash || '', bad: run.flash === STAP_IN, help: run.online ? `${key('BACKSPACE')} stopt jouw deelname` : `${key('Q')} zeil aan · ${key('Z')} vieren · ${key('BACKSPACE')} stoppen` });
 }
 
 // Samen spelen (#443): één aftellen voor alle boten, dezelfde boot en dezelfde wind voor iedereen, en de host meldt per deelnemer
 // de tonnen en de tijd aan de wedstrijdlaag. De finish en de beloning per plek komen van de laag (eind: eindeBaan).
 function tickBaan(dt, w) {
   const d = run;
-  if (w.pendingRespawn || stopPressed(w.input)) { finish(w, { quit: true }); return; } // de host stopt: voor iedereen
+  if ((w.pendingRespawn || stopPressed(w.input)) && !d.hostWeg) { // alleen wie meedoet stopt, en alleen zichzelf zolang anderen varen (ADR 0069, audit 13-12)
+    const regel = wedHostStopRegel(w, d.deeln.some((p) => !p.slot));
+    if (regel === 'allen') { finish(w, { quit: true }); return; }
+    if (regel === 'zelf') { d.hostWeg = true; wedHostVerlaat(w); w.addMessage('Je doet niet meer mee met de wedstrijd. De anderen varen door.', 3); }
+  }
   if (d.af > 0) { // gezamenlijk aftellen: alle boten liggen stil (startLockUntil houdt ook de gasten stil)
     d.af -= dt;
     w.startLockUntil = d.af > 0 ? w.time + 0.25 : 0;

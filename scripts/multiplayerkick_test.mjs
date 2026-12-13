@@ -92,4 +92,25 @@ t('teksten: Nederlands, geen markup, korte naam', () => {
   assert.match(K.KICK_TEKST.wegHost, /Je geld en je voortgang zijn niet aangeraakt/);
   for (const v of Object.values(K.KICK_TEKST)) if (typeof v === 'string') assert.doesNotMatch(v, /\bhost\b.*\bmag\b|alleen de host/i);
 });
+
+// audit 13-12: verblijfstijd bij twee spelers, afkoeling op token én plek, en opruimen van oude afkoelingen
+t('kickMag: bij twee spelers pas na KICK_MIN_VERBLIJF_S van beiden; bij drie meteen', () => {
+  const staat = K.maakKickStaat();
+  const jong = { 0: 600, 1: 30 }, rijp = { 0: 600, 1: 300 };
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: jong }).reden, 'weinig');
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 0, doel: 1, spelers: [0, 1], sinds: jong }).reden, 'weinig', 'ook andersom');
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: rijp }).ok, true);
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1, 2], sinds: { 0: 5, 1: 5, 2: 5 } }).ok, true, 'drie spelers: geen verblijfstijd nodig');
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1] }).ok, true, 'zonder sinds geldt de regel niet (oude aanroepen)');
+  assert.match(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: jong }).tekst, /twee minuten/);
+});
+t('kickNoteer en kickMag met een lijst sleutels: token en plek; oude afkoelingen vallen weg', () => {
+  const staat = K.maakKickStaat(), nu = 1_000_000;
+  K.kickNoteer(staat, ['tA', 's2'], nu);
+  assert.equal(K.kickMag({ staat, sleutel: ['tB', 's2'], voorsteller: 2, doel: 1, spelers: [0, 1, 2], nu: nu + 1000 }).reden, 'cooldown', 'een nieuw token op dezelfde plek');
+  assert.equal(K.kickMag({ staat, sleutel: ['tA', 's5'], voorsteller: 2, doel: 1, spelers: [0, 1, 2], nu: nu + 1000 }).reden, 'cooldown', 'hetzelfde token op een andere plek');
+  assert.equal(K.kickMag({ staat, sleutel: ['tC', 's7'], voorsteller: 2, doel: 1, spelers: [0, 1, 2], nu: nu + 1000 }).ok, true);
+  K.kickNoteer(staat, ['tZ'], nu + K.KICK_COOLDOWN_MS + 1);
+  assert.deepEqual(Object.keys(staat.laatste), ['tZ'], 'wat verlopen is, wordt opgeruimd');
+});
 console.log(`multiplayerkick_test: ${n}/${n} ok`);

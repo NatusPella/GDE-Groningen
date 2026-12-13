@@ -124,7 +124,7 @@ export const WIE_ZIET_WAT = Object.freeze([
   { id: 'medespelers', wie: 'Je medespelers', klein: 'de mensen in jouw sessie', ziet: 'Je naam, je kleur en je IP-adres. Een rechtstreekse verbinding kan niet zonder.' },
   { id: 'hulpservers', wie: 'Hulpservers', klein: 'openbaar, om elkaar te vinden', ziet: 'Je IP-adres en dat je een verbinding zoekt, zoals elke server die je bereikt.' },
   { id: 'postbussen', wie: 'Postbussen', klein: 'openbaar, om de verbinding op te zetten', ziet: 'Alleen versleutelde berichten. Zij kunnen ze niet lezen.' },
-  { id: 'lijst', wie: 'De lijst met openbare sessies', klein: 'alleen als jij je sessie openbaar maakt', ziet: 'De naam van je sessie, het aantal spelers en de versie. Geen IP-adres, geen wachtwoord.' },
+  { id: 'lijst', wie: 'De lijst met openbare sessies', klein: 'alleen als jij je sessie openbaar maakt', ziet: 'In de lijst zelf: de naam van je sessie, het aantal spelers en de versie, geen wachtwoord. Maar wie aanklopt, krijgt een kamer en ziet zo je IP-adres, ook zonder echt mee te doen. Met een wachtwoord op je sessie krijgt alleen wie het kent een kamer.' },
   { id: 'wij', wie: 'Wij', klein: 'de makers van het spel', ziet: 'Niets. Er gaat niets naar een server van ons en er wordt niets bewaard.', niets: true },
 ]);
 export const WIE_ZIET_WAT_VOET = 'Los hiervan haalt het spel openbare gegevens op, zoals de live bussen en treinen. Daar gaat niets over jou naartoe; je zet ze uit bij Instellingen.';

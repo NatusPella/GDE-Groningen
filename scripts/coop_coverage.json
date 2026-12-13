@@ -1314,7 +1314,8 @@
    "naam": "Een speler verwijderen (stemming, geen hostrecht)",
    "groep": "Wereld",
    "modules": [
-    "multiplayerkick"
+    "multiplayerkick",
+    "jnvraag"
    ],
    "eigenaar": "gesynct",
    "gast": "Elke speler kan een stemming starten om een ander te verwijderen; de anderen (niet het doel) stemmen J of N op dezelfde kaart als de tijdstemming. Strikte meerderheid van de overigen, de voorsteller telt als ja.",

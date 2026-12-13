@@ -14,7 +14,7 @@ const mkWorld = (extra = {}) => ({ player: { x: 0, y: 0, angle: 0, character: 't
 const tekstIn = (w, re) => w.messages.some((m) => re.test(m));
 
 // een sessie met een host en `gasten` (elk met eigen wereld en eigen link)
-function sessie(gasten = 1, { koploos = false } = {}) {
+function sessie(gasten = 1, { koploos = false, vers = false } = {}) {
   const hw = koploos ? koplozeWereld() : mkWorld(), gs = [];
   N.startHost(hw, INFO, { seed: 5, max: 6, ...(koploos ? { koploos: true } : {}) });
   for (let i = 0; i < gasten; i++) {
@@ -25,6 +25,9 @@ function sessie(gasten = 1, { koploos = false } = {}) {
     gs.push({ gw, link });
   }
   const step = (secs, f) => { for (let k = 0; k < 60 * secs; k++) { if (f) f(k); N.tickCoopNet(hw, 1 / 60); for (const g of gs) { if (g.gw.coopNet) N.tickCoopNet(g.gw, 1 / 60); g.link.advance(1 / 60); g.gw.time += 1 / 60; } hw.time += 1 / 60; } };
+  // Verblijfstijd (audit 13-12): met twee spelers mag een stemming pas na twee minuten. De gewone tests gaan uit van een sessie die al even loopt;
+  // de tests voor de nieuwe regel maken er een met { vers: true }.
+  if (!vers) { step(1); const nn = hw.coopNet; nn.hubTijd = 1000; for (const k of Object.keys(nn.sindsTijd || {})) nn.sindsTijd[k] = 0; }
   return { hw, gs, step };
 }
 
@@ -166,6 +169,47 @@ t('de beheerder van een server houdt kick en verbied buiten het spel om; verbied
   assert.equal(N.removeGuest(s.hw, 1), true); assert.equal(N.verbiedGast(s.hw, 2), true); stap(s, 2);
   assert.deepEqual(roster(s).filter((x) => x >= 1), []);
   assert.equal(verboden(s).size, 2);
+});
+
+// ---- audit 13-12: bescherming tegen misbruik door één vreemde
+t('twee spelers: een net aangesloten vreemde kan de host niet wegstemmen; pas als beiden twee minuten in de sessie zijn', () => {
+  const s = sessie(1, { vers: true }); stap(s, 2);
+  const slot = slotVan(s, 0), host = s.hw;
+  // de gast stelt voor de host te verwijderen: te vroeg
+  assert.equal(N.kickVoorstel(s.gs[0].gw, 0), true, 'het verzoek gaat naar de host'); stap(s, 1);
+  assert.ok(host.coopNet && host.coopNet.role === 'host' && !host.coopNet.kick, 'er loopt geen stemming: te kort in de sessie');
+  assert.ok(s.gs[0].gw.messages.some((m) => /allebei al twee minuten/.test(m)), 'de voorsteller hoort waarom: ' + s.gs[0].gw.messages.join(' | '));
+  assert.ok(host.coopNet.hub.sessions.has(slot), 'de gast zit er nog');
+  // na twee minuten mag het wel
+  host.coopNet.hubTijd += 130; stap(s, 1);
+  assert.equal(N.kickVoorstel(s.hw, slot), true); stap(s, 2);
+  assert.ok(!host.coopNet.hub.sessions.has(slot), 'na twee minuten werkt de stemming zoals voorheen');
+});
+t('drie spelers: een meerderheid mag meteen, ook als iedereen net is aangesloten', () => {
+  const s = sessie(2, { vers: true }); stap(s, 2);
+  assert.equal(N.kickVoorstel(s.hw, slotVan(s, 1)), true); stap(s, 2);
+  assert.ok(!s.hw.coopNet.hub.sessions.has(slotVan(s, 1)) || s.hw.coopNet.kick, 'de stemming loopt of is uitgevoerd');
+});
+t('de afkoeling overleeft opnieuw aansluiten: dezelfde plek met een nieuw token begint niet schoon', () => {
+  const s = sessie(2); stap(s, 1);
+  const nn = s.hw.coopNet, g1 = slotVan(s, 0), g2 = slotVan(s, 1);
+  const sl1 = N.kickVoorstel(s.gs[0].gw, g2); stap(s, 1); // gast 1 doet een voorstel (het mislukt of slaagt, de afkoeling telt)
+  const staat = nn.kickStaat; assert.ok(staat && Object.keys(staat.laatste).some((k) => k === 's' + g1), 'de plek heeft een afkoeling: ' + JSON.stringify(Object.keys(staat.laatste)));
+  assert.ok(Object.keys(staat.laatste).some((k) => k[0] === 't'), 'en het token ook');
+  // een andere speler op dezelfde plek (nieuw token) wordt door de plekafkoeling gestopt
+  const mag = K.kickMag({ staat, sleutel: ['tNIEUW', 's' + g1], voorsteller: g1, doel: g2, spelers: [0, g1, g2] });
+  assert.equal(mag.reden, 'cooldown', 'een nieuw token op dezelfde plek mag nog niet');
+  assert.equal(K.kickMag({ staat, sleutel: ['tANDER', 's99'], voorsteller: g1, doel: g2, spelers: [0, g1, g2, 99] }).ok, true, 'een echt andere speler wel');
+  void sl1;
+});
+t('twee verbindingen met hetzelfde token zijn één stem (kiezers per token)', () => {
+  const s = sessie(3); stap(s, 1);
+  const nn = s.hw.coopNet, a = slotVan(s, 0), b = slotVan(s, 1), doel = slotVan(s, 2);
+  nn.hub.sessions.get(b).guest.token = nn.hub.sessions.get(a).guest.token; // dezelfde vreemde, twee verbindingen
+  assert.equal(N.kickVoorstel(s.gs[0].gw, doel), true); stap(s, 1);
+  assert.ok(nn.kick, 'er loopt een stemming (de voorsteller alleen is geen meerderheid)');
+  const kz = Object.keys(nn.kick.st.keuze).map(Number);
+  assert.ok(kz.includes(a) && !kz.includes(b), 'de twee verbindingen met één token tellen één keer: ' + kz.join(','));
 });
 // audit toestandsmachines 13-12, nr. 4: een gast die laadt of in een scène zit telt niet mee, maar de uitslag geldt ook voor hem
 t('de host wordt weggestemd terwijl een gast laadt: ook die gast hoort de uitslag en maakt de overgang mee (geen stille val uit de sessie)', () => {

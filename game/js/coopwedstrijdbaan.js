@@ -54,6 +54,8 @@ export function verlaatBaan(sc, slot) {
   sc.weg[slot] = true; sc.n++;
   return true;
 }
+// Doet er nog iemand anders dan `slot` mee (niet weg, niet klaar)? Wie stopt, stopt alleen voor zichzelf zolang dat zo is (ADR 0069).
+export const anderenActief = (sc, slot) => !!sc && sc.deeln.some((d) => d.slot !== slot && !sc.weg[d.slot] && !baanKlaar(sc, d.slot));
 const actief = (sc) => sc.deeln.filter((d) => !sc.weg[d.slot] && !baanKlaar(sc, d.slot));
 
 // De klok loopt: geeft de gebeurtenissen van deze stap ({ type: 'klaar', reden }).

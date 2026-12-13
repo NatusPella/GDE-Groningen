@@ -130,4 +130,24 @@ await t('slechte code en onbereikbare host geven een Nederlandse melding', async
   const r = await g.join(h.code);
   assert.equal(r.ok, false); assert.match(r.reason, /Geen verbinding./);
 });
+await t('audit 13-12: verbindingen zonder sleutel bezetten geen plek; een echte gast komt er nog in', async () => {
+  const { host, ev } = mkHost(); const h = await host.host({ max: 2 }); const port = Number(/:(\d+)-/.exec(h.code)[1]); // één plek voor een gast
+  const stil = [];
+  for (let i = 0; i < 2; i++) { const s = net.connect(port, '127.0.0.1'); s.on('error', () => {}); stil.push(s); await new Promise((r) => s.once('connect', r)); }
+  await wait(100);
+  const g = mkGuest(); await g.guest.join(h.code);
+  await until(() => ev.conns.length === 1, 2000).catch(() => {}); await wait(250);
+  assert.equal(ev.conns.length, 1, 'de host heeft precies één geauthenticeerde verbinding gezien'); assert.equal(g.guest.isConnected(), true, 'de echte gast heeft een plek ondanks twee stille verbindingen (de enige plek telt alleen wie de sleutel kende)');
+  for (const x of stil) x.destroy();
+  await g.guest.stop(); await host.stop();
+});
+await t('audit 13-12: hoogstens een paar stille verbindingen per adres; de rest wordt direct gesloten; stilte wordt na de time-out losgelaten', async () => {
+  const { host } = mkHost(); const h = await host.host({ max: 8 }); const port = Number(/:(\d+)-/.exec(h.code)[1]);
+  const open = []; let dicht = 0;
+  for (let i = 0; i < 8; i++) { const s = net.connect(port, '127.0.0.1'); s.on('error', () => {}); s.on('close', () => { dicht++; }); open.push(s); await new Promise((r) => s.once('connect', r)); }
+  await wait(250);
+  assert.ok(dicht >= 5, 'meer dan drie stille verbindingen van hetzelfde adres worden meteen gesloten: ' + dicht);
+  await until(() => dicht === 8, 4000); // de rest valt na de sleutel-time-out
+  for (const x of open) x.destroy(); await host.stop();
+});
 console.log(`coopcore_test: ${n}/${n} ok`);

@@ -23,7 +23,7 @@ import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { hoofdspeler } from './spelersregister.js';
 import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
-import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop } from './multiplayerwedstrijd.js';
+import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
 import { CP_TOTAAL, stapPoort, meters, klaar as baanKlaar, gridRij, medailleVoorPlek, prijsVoorPlek, xpVoorPlek } from './ringbaan.js';
 import { medailleBedrag, volgendePlek } from './medalrules.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -165,7 +165,11 @@ function startBaan(w, sc) {
 
 function tickBaan(dt, w) {
   const r = run;
-  if (stopPressed(w.input)) { finish(w, { quit: true }); return; } // de host stopt: voor iedereen
+  if (stopPressed(w.input) && !r.hostWeg) { // alleen wie meedoet stopt, en alleen zichzelf zolang anderen rijden (ADR 0069, audit 13-12)
+    const regel = wedHostStopRegel(w, r.deeln.some((d) => !d.slot));
+    if (regel === 'allen') { finish(w, { quit: true }); return; }
+    if (regel === 'zelf') { r.hostWeg = true; wedHostVerlaat(w); w.addMessage('Je doet niet meer mee met de race. De anderen rijden door.', 3); }
+  }
   if (r.af > 0) { // gezamenlijk aftellen: alle wagens staan stil (startLockUntil houdt ook de gasten stil)
     r.af -= dt;
     for (const d of r.deeln) if (d.auto) d.auto.speed = 0;
@@ -215,7 +219,7 @@ function updateHud(w) {
       cells: poortCellen(mijn ? mijn.cp : 0),
       flash: r.flashT > 0 && r.flash ? r.flash : '',
       extra: regels || '',
-      help: `${key('BACKSPACE')} stopt de wedstrijd voor iedereen`,
+      help: `${key('BACKSPACE')} stopt jouw deelname`,
     });
     return;
   }

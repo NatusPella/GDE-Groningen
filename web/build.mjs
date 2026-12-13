@@ -259,6 +259,12 @@ async function main() {
     console.log(`pages layout: choice page on the root, the game under ${PLAY}/`);
   }
 
+  // a Content-Security-Policy-Report-Only header for hosts that read a `_headers` file (a meta tag cannot be report-only, and GitHub Pages sends
+  // no custom headers); the desktop app sends the same policy itself (desktop/csp.cjs). Audit 13-12.
+  { const { createRequire } = await import('node:module'); const { CSP_REPORT_ONLY } = createRequire(import.meta.url)('../desktop/csp.cjs'); fs.writeFileSync(path.join(OUT, '_headers'), `/*
+  Content-Security-Policy-Report-Only: ${CSP_REPORT_ONLY}
+`); }
+
   if (ZIP) {
     if (!fits) throw new Error('not zipping: over the itch.io limits');
     const zip = path.join(ROOT, `GDE-Groningen-${version}-web.zip`);

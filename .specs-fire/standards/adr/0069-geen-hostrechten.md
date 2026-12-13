@@ -97,3 +97,17 @@ De gekickte krijgt een duidelijke melding en speelt weer zijn eigen spel; hij ve
   `STEM_SOORTEN`, berichten `stem`, `stemantwoord`, `stemuitslag`), met de cooldowns en het sessieverbod. Tot dan blijft het oude pad
   werken (open punt). `kick` en `verbied` in de CLI van een dedicated server blijven bestaan als beheeruitweg buiten het spel.
 - Het kickvoorstel en de uitslag staan zonder IP-adressen en zonder opslag (constitution 10); de verbodenlijst leeft alleen zolang de sessie.
+
+## Aanvulling 13-12: misbruikbescherming van de kickstemming (audit)
+
+De regels van de stemming blijven; er komen drie remmen bij, in `multiplayerkick.js` en `coopnet.js`:
+- **Minimaal drie spelers**, tenzij beide spelers (voorsteller en doel) minstens twee minuten in de sessie zitten (`KICK_MIN_SPELERS`, `KICK_MIN_VERBLIJF_S`). Twee nieuwkomers kunnen elkaar of een derde dus niet meteen wegstemmen. Reden `weinig`.
+- **Afkoeling en verbod volgen de identiteit, niet de verbinding.** De sleutels zijn het token en de plek (`kickSleutel`); de host houdt een kort geheugen (`KICK_STAAT_MAX`, verlopen regels worden opgeruimd) dat een herverbinding overleeft. Wie opnieuw verbindt, begint dus niet met een lege afkoeling.
+- **Eén stem per verbinding**: kiezers worden op token ontdubbeld (`kickKiezers`), zodat een speler met twee verbindingen niet dubbel telt.
+Dezelfde grens als eerder blijft: geen accounts en geen IP-opslag, dus een geheel nieuw token is niet te herkennen (constitution 10).
+
+Afgewezen: een hostrecht om te blokkeren (tegen deze ADR), en een IP-ban (constitution 10).
+
+## Aanvulling 13-12: kamercode-topic is niet gezouten
+
+Het topic van een kamercode is een SHA-256 van de code zonder zout. Dat is bewust zo gelaten: wie de code al kent, kent ook het topic, en iemand die alle topics wil raden moet de code (32^8 mogelijkheden bij de TCP-route, bij de brokerroute een langere code) kunnen raden; het aanbod zelf is end-to-end versleuteld met de code. Een gezout topic zou de handdruk tussen oude en nieuwe clients breken (protocolverhoging) zonder winst tegen iemand die de code heeft. Heroverwegen bij een volgende protocolverhoging. Afgewezen alternatief: nu een zout meesturen, dat vooraf een onversleuteld veld vraagt.

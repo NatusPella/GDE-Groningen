@@ -58,6 +58,7 @@ import { maakCheckpoint } from './coopcheckpoint.js';
 import { registerSaveGame, registerSaveTimers, registerGastVerhaal, registerGastBoek } from './savehook.js';
 import { karakterVoorSave, clearActivity } from './karakterbonus.js';
 import { hitchlog } from './hitchlog.js';
+import { wisInbraak } from './multiplayerinbraak.js';
 import { STEPS, PARTS, stepDone,stepAvailable, nextStoryStep, chapterLineMigrate, electiveMigrate, ARC_ID } from './storyarc.js';
 
 // Several saves (saveslots.js): slot 1 is the old single save under its old key, the version inside
@@ -839,6 +840,7 @@ function applySaveRaw(w, d) {
     quitTrainDrive(w);
     w.cameraOverride = null;
     w.minigameUntil = 0;
+    wisInbraak(w); // de open woningen en de genomen buit van de vorige stand horen niet bij deze save (audit 13-12)
     const lost = !(typeof d.money === 'number' && Number.isFinite(d.money)) && ('money' in d);
     w.money = lost ? estimateLostMoney(d) : clamp(num(d.money, 0), 0, MAX_MONEY);
     w._goodMoney = w.money;

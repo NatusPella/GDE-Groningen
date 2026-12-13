@@ -1,7 +1,7 @@
 // GDE Groningen desktop shell: serves the (offline, vendored) game from app://game/
 // so ES modules, fetch, AudioWorklet and localStorage behave exactly like
 // on http://localhost, without a server or an internet connection.
-const { app, BrowserWindow, Menu, protocol, shell, ipcMain, dialog, clipboard } = require('electron');
+const { app, BrowserWindow, Menu, protocol, shell, ipcMain, dialog, clipboard, session } = require('electron');
 const { createCoopCore } = require('./coopcore.cjs');
 const { haalLiveBussen } = require('./livebussen.cjs');
 const { haalUpdateBestand } = require('./updatecheck.cjs');
@@ -15,9 +15,10 @@ const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
 const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
-const { devtoolsShortcut, insideDir } = require('./guards.cjs');
+const { devtoolsShortcut, insideDir, rechtToegestaan } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
 const { windowsDistro } = require('./windistro.cjs');
+const { cspHeaders } = require('./csp.cjs');
 
 // window mode survives restarts; fullscreen unless the player chose windowed
 const STATE_FILE = () => path.join(app.getPath('userData'), 'window-state.json');
@@ -89,7 +90,7 @@ for (const [name, value] of steamSwitches()) app.commandLine.appendSwitch(name, 
 
 async function serve(request) {
   const url = new URL(request.url);
-  let rel = decodeURIComponent(url.pathname);
+  let rel; try { rel = decodeURIComponent(url.pathname); } catch (e) { return new Response('Bad request', { status: 400 }); } // een kapot %-teken is een 400, geen afgewezen belofte
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.normalize(path.join(GAME_DIR, rel));
   // a folder boundary, not a string prefix: app://game/../game2/x must not be served (#593)
@@ -131,7 +132,7 @@ async function serve(request) {
       }
     }
     const payload = body || await fs.readFile(file);
-    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
+    return new Response(payload, { status: 200, headers: { 'content-type': type, ...validators, ...cspHeaders(type), 'accept-ranges': 'bytes', 'content-length': String(payload.length) } });
   } catch (e) {
     return new Response('Not found', { status: 404 });
   }
@@ -333,6 +334,9 @@ if (!app.requestSingleInstanceLock()) {
     });
     if (process.platform === 'darwin' && !app.isPackaged && app.dock) app.dock.setIcon(path.join(__dirname, 'resources', 'icon.png'));
     protocol.handle(SCHEME, serve);
+    // geen microfoon, camera, locatie of meldingen voor de pagina: alleen wat het spel zelf nodig heeft (audit 13-12)
+    session.defaultSession.setPermissionRequestHandler((wc, recht, geef) => geef(rechtToegestaan(recht)));
+    session.defaultSession.setPermissionCheckHandler((wc, recht) => rechtToegestaan(recht));
     buildMenu();
     createWindow();
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
