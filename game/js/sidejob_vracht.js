@@ -30,7 +30,7 @@ import { signLabel } from './vrachtnav.js';
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
 import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
 import { truckStats } from './vrachtbedrijf.js';
-import { routeBetween } from './truckroute.js';
+import { routeBetween } from './truckpathing.js';
 import { follow, needsReroute, announceLevel } from './vrachtnav.js';
 import { reverseAdvice, ASSIST } from './vrachtgedrag.js';
 import { konvooiBonusVoorRit, konvooiRitEinde } from './vrachtkonvooinet.js';

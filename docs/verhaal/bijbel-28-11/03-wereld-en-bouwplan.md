@@ -53,7 +53,7 @@ Plekken:
 2. **Winsum en Baflo**: dorpsleven, de dorpsclub waar de voetballijn begint (de invaller), het café na afloop.
 3. **Bedum**: de scheve toren, de dorpse verontwaardiging over een boete.
 4. **Veendam**: bruggen en kanalen (Edzo, bestaande lijn), onder brug elf de frituurwagen van Stien.
-5. **Stadskanaal en Musselkanaal**: lange kanalen, dorpsfeest, de truckroutes (bieten, melk).
+5. **Stadskanaal en Musselkanaal**: lange kanalen, dorpsfeest, de truckpathings (bieten, melk).
 6. **Winschoten en Oldambt**: molens, grote velden (bietenoogst en kermisrit uit het bestaande verhaal).
 7. **Ter Apel en Westerwolde**: stil en groen, het veld waar het dorpsteam traint. Geen grappen over bewoners van het azc, alleen over veld en scheidsrechter.
 8. **Gieten en het Zuidlaardermeer** aan de rand: zwemplas, picknickterras.

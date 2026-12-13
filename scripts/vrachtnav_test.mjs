@@ -63,9 +63,9 @@ t('bordtekst', () => {
   assert.equal(N.signLabel('Assen', 32000), 'Assen 32 km');
   assert.equal(N.signLabel('Haren', 800), 'Haren 800 m');
 });
-// De route over het wegennet (truckroute.js): een klein net met een afslag, daarna volgen met vrachtnav.
+// De route over het wegennet (truckpathing.js): een klein net met een afslag, daarna volgen met vrachtnav.
 import * as RG from '../game/js/roadgraph.js';
-import { routeBetween } from '../game/js/truckroute.js';
+import { routeBetween } from '../game/js/truckpathing.js';
 t('zonder wegennet: een rechte lijn', () => {
   const r = routeBetween(0, 0, 500, 0);
   assert.equal(r.real, false); assert.equal(r.route.length, 500);
