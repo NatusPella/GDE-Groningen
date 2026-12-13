@@ -22,3 +22,4 @@ export function loadErrorLine(msg) {
 // met de ontwikkelkaart. De dev-server en een bouw zonder wereld houden de terugval op stad.json.
 export const WERELD_ONTBREEKT_TEKST = 'De wereldbestanden ontbreken of zijn beschadigd. Installeer het spel opnieuw.';
 export const wereldOntbreekt = ({ tiles, version }) => !tiles && !!version && version !== 'dev';
+export const WERELD_DEEL_ONTBREEKT_TEKST = 'Een deel van de wereld kon niet geladen worden. Controleer de installatie of installeer het spel opnieuw.';

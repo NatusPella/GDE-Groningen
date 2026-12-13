@@ -15,10 +15,12 @@ const MAX = 40;
 const MAX_MSG = 400;
 const MAX_STACK = 1500;
 const WRITE_MS = 1500;
+export const ERROR_WRITE_MS = 250; // P28 (B13): een fout wordt binnen een kwart seconde bewaard: bij een crash of hang is de laatste fout de belangrijkste
 
 let entries = load();
 let context = () => ({});
 let writeTimer = 0;
+let writeVroeg = false; // de lopende schrijftimer is de snelle van een fout
 let busy = false;
 const listeners = new Set();
 
@@ -35,7 +37,7 @@ function load() {
 }
 
 function persist() {
-  writeTimer = 0;
+  writeTimer = 0; writeVroeg = false;
   try { localStorage.setItem(STORE_KEY, JSON.stringify(entries)); } catch (e) { /* full or private mode: memory only */ }
 }
 
@@ -85,7 +87,8 @@ export function logError(level, message, stack = '') {
       entries.push({ t: now, level, msg, stack: clip(scrub(stack), MAX_STACK), version: VERSION, step: ctx.step || '', settings: ctx.settings || '', gpu: ctx.gpu || '', count: 1 });
       if (entries.length > MAX) entries = entries.slice(-MAX);
     }
-    if (!writeTimer) writeTimer = setTimeout(persist, WRITE_MS);
+    if (level === 'error' && writeTimer && !writeVroeg) { clearTimeout(writeTimer); writeTimer = 0; }
+    if (!writeTimer) { writeVroeg = level === 'error'; writeTimer = setTimeout(persist, writeVroeg ? ERROR_WRITE_MS : WRITE_MS); }
     for (const fn of listeners) { try { fn(); } catch (e) { /* een kapotte weergave van het rapport mag het loggen niet breken */ } }
   } finally {
     busy = false;

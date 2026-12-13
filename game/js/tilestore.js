@@ -310,6 +310,8 @@ export class TileStore {
     // #763: een pack dat niet eens in de index staat is net zo kapot als een 404
     const missing = err.status === 404 || err.missingPack;
     if (missing) this.brokenPacks.add(pack);
+    // P28 (B12): één melding in beeld bij het eerste kapotte pakket (de haak komt van main.js); alleen dit pakket, geen spam
+    if (missing && typeof this.onBroken === 'function' && !this._brokenGemeld) { this._brokenGemeld = true; try { this.onBroken(file); } catch (e2) { console.warn('onBroken', e2); } }
     const seen = (missing ? '404 ' : 'fout ') + file;
     if (this.warned.has(seen)) return;
     this.warned.add(seen);

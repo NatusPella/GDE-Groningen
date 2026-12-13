@@ -219,7 +219,7 @@ import { initSikkomFeed, updateSikkomFeed } from './sikkomfeed.js';
 import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { loadHeld, warmGate } from './loadlogic.js';
-import { bootErrorText, wereldOntbreekt, WERELD_ONTBREEKT_TEKST } from './loaderror.js';
+import { bootErrorText, wereldOntbreekt, WERELD_ONTBREEKT_TEKST, WERELD_DEEL_ONTBREEKT_TEKST } from './loaderror.js';
 import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus, newGameDifficultyPlan } from './startscreen.js';
 import { towState } from './towtrailer.js'; // #1342: de aanhanger van 'Even pinnen' gaat naar de gasten
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
@@ -1007,6 +1007,7 @@ async function boot() {
   player.angle = spawn.angle;
 
   const world = new World(map, input, player);
+  if (tileWorldStats) tileWorldStats.onBroken = () => { try { world.addMessage(WERELD_DEEL_ONTBREEKT_TEKST, 12); } catch (e) { devWarn('main', e); } }; // P28 (B12): een kapot tegelpakket zegt het ook in beeld
   setBootStep('systemen', 0.05);
   initCompanion(world);
   if (FLAGS.coop) bindCoop(world, input);

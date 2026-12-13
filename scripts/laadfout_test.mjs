@@ -25,5 +25,11 @@ ok(wereldOntbreekt({ tiles: null, version: '0.73.0' }) === true, 'release-bouw z
 ok(wereldOntbreekt({ tiles: null, version: 'dev' }) === false && wereldOntbreekt({ tiles: {}, version: '0.73.0' }) === false, 'dev-server of een geladen wereld: geen bootfout');
 ok(/Installeer het spel opnieuw/.test(WERELD_ONTBREEKT_TEKST) && /wereldbestanden/.test(WERELD_ONTBREEKT_TEKST), 'Nederlandse tekst met vervolgstap');
 ok(/wereldOntbreekt\(\{ tiles, version: SPEL_VERSIE \}\)\) throw new Error\(WERELD_ONTBREEKT_TEKST\)/.test(main), 'main.js gooit de bootfout direct na het laden van de tegels');
+// P28 (B12): een kapot tegelpakket meldt zich één keer in beeld
+{
+  const ts = r('js/tilestore.js');
+  ok(/missing && typeof this\.onBroken === 'function' && !this\._brokenGemeld/.test(ts), 'tilestore roept onBroken één keer bij het eerste kapotte pakket');
+  ok(/tileWorldStats\.onBroken = /.test(main) && /WERELD_DEEL_ONTBREEKT_TEKST/.test(main), 'main.js zet de melding in beeld');
+}
 console.log(fails ? `${fails} van ${n} controles mislukt` : `ok: ${n} controles`);
 process.exit(fails ? 1 : 0);

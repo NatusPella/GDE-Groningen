@@ -323,7 +323,7 @@ Nothing important is sound only (captions, subtitles); every spoken line is voic
 
 ## Accessibility at a glance
 
-Text size (interface, map and cards, subtitles with an optional box and a high-contrast step), sound captions, three colour-blind palettes, "Minder beweging" and "Flitsen beperken", more time and less damage, a rebindable keyboard and controller, a visible focus,
+Text size (the interface, the HUD cards and the subtitles; the text drawn on the map and minimap canvases (11 to 12 px) does not follow it yet, see the issue for P28 leftovers; subtitles with an optional box and a high-contrast step), sound captions, three colour-blind palettes, "Minder beweging" and "Flitsen beperken", more time and less damage, a rebindable keyboard and controller, a visible focus,
 targets of 44 px on touch, and no flash above three a second. Colour is never the only cue. All of it is live, in Instellingen > Toegankelijkheid; the table of what each setting does and the palettes are in [docs/DESIGN-BEDIENING.md](docs/DESIGN-BEDIENING.md).
 
 ## Samen spelen in the design
