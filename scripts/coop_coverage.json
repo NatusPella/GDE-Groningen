@@ -134,6 +134,7 @@
    "modules": [
     "cut*",
     "cinematics",
+    "skiphold",
     "scenevehicle",
     "facadesnap",
     "cine*",
@@ -1225,6 +1226,7 @@
     "coophold",
     "pausestate",
     "pausemenu",
+    "menuniveau",
     "timewarn",
     "daynight",
     "sunrules",
@@ -1724,6 +1726,7 @@
     "a11y*",
     "controls",
     "gamepad",
+    "kaartpad",
     "input*",
     "touch*",
     "uiscale",
