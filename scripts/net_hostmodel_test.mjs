@@ -155,4 +155,21 @@ t('uitbreidbaar: gebruikte mogelijkheden zijn wat beide kennen; onbekende gebeur
   s.host.announce({ k: 'toekomstig-ding', x: 1 }); s.host.announce({ k: 'stage', n: 1 }); s.step(1);
   assert.deepEqual(got, ['toekomstig-ding', 'stage'], 'komt aan; de verwerker negeert wat hij niet kent');
 });
+t('audit 13-12 (veiligheid 10): een gast die bedelft stuurt, krijgt hoogstens een resync per seconde en een grens op berichten', () => {
+  const S = setup(); S.join();
+  const verstuurd = []; const echt = S.host.sendEvent.bind(S.host);
+  S.host.sendEvent = (b) => { if (b && b.k === 'resync') verstuurd.push(b); return echt(b); };
+  for (let i = 0; i < 50; i++) S.client.requestResync();
+  S.step(0.5);
+  assert.ok(verstuurd.length <= 1, 'vijftig resync-verzoeken in een halve seconde geven hoogstens een volledige toestand: ' + verstuurd.length);
+  const voor = S.host._inb.weg;
+  for (let i = 0; i < 2000; i++) S.client.link.send(Uint8Array.of(0)); // ruis: onleesbaar of onbekend, telt wel mee
+  for (let i = 0; i < 600; i++) S.client.requestResync();
+  S.step(0.2);
+  assert.ok(S.host._inb.weg > voor, 'wat boven de grens komt, wordt weggegooid');
+  S.step(3);
+  assert.equal(S.client.status, 'ok', 'een gewone gast merkt er niets van');
+  S.client.requestResync(); S.step(0.5);
+  assert.ok(verstuurd.length >= 2, 'na een rustige seconde krijgt hij weer een resync');
+});
 console.log(`net_hostmodel_test: ${n}/${n} ok`);
