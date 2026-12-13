@@ -9,6 +9,7 @@ import { T, encodeInput, decodeInput, encodeSnapshot, decodeSnapshot, encodeJson
 import { volgTijd, schatTempo, mixPositie, mixEntiteiten, lerp, INTERP_DELAY } from './interp.js';
 import { PROTO, Reliable, checkHandshake, seqNewer, seqDiff } from './protocol.js';
 import { snapHz } from './snaprem.js';
+import { snapshotStap } from './voorspelling.js';
 
 export const SNAP_HZ = 20;
 export const INPUT_HZ = 30;
@@ -263,7 +264,8 @@ export class HostSession extends Base {
     }
     if (this.status === 'lost') return;
     this.snapAcc += dt;
-    const snapHzNu = snapHz(SNAP_HZ, { status: this.status, vol, kentSnaptijd: this.caps.includes('snaptijd') }); // de rem bij een trage gast (snaprem.js)
+    this._snapStap = snapshotStap(this.rtt * 1000, this._snapStap || 0); // met terugslag (voorspelling.js): niet heen en weer springen
+    const snapHzNu = snapHz(SNAP_HZ, { status: this.status, vol, kentSnaptijd: this.caps.includes('snaptijd'), stap: this._snapStap }); // de rem bij een trage gast (snaprem.js)
     while (this.snapAcc >= 1 / snapHzNu) {
       this.snapAcc -= 1 / snapHzNu;
       this.snapSeq = (this.snapSeq + 1) & 0xffff;
