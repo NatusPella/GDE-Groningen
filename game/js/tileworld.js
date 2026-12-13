@@ -749,7 +749,11 @@ export class TileWorld extends GameMap {
     if (this.store) this.store.prefetch(x, y, opts);
     this.flushJunctions();
     if (this.bgQueue && this.bgQueue.items.length && ((this._promoteAt = (this._promoteAt || 0) + 1) % 20 === 0)) this.promoteBgTiles(x, y);
-    const n = this.tileQueue.run(budgetMs);
+    // F7: the parts of the tiles that are coming out of the decoder (tileparts.js) share the tile budget with the rows: pull the next
+    // ones, and what arrived since the last frame (partMs, an estimate of the deserialising) comes off this frame's rows
+    const dec = this.store && this.store.decode;
+    this.partMs = dec && dec.pump ? dec.pump(budgetMs, this.tileQueue.items.length > 0) : 0;
+    const n = this.tileQueue.run(this.partMs > 0 ? Math.max(budgetMs - this.partMs, budgetMs * 0.25) : budgetMs);
     // what a background window asked for goes on as a trickle (BG_FOLLOW_MS), unless a film or the benchmark holds it
     if (this.bgQueue && this.bgQueue.items.length && !backgroundHeld()) return n + this.bgQueue.run(Math.min(budgetMs / 2, BG_FOLLOW_MS));
     return n;
@@ -853,7 +857,7 @@ export class TileWorld extends GameMap {
 // terrainCache: the build may have baked the terrain arrays next to the tiles
 // (scripts/world/bake_terrain.mjs); read them alongside the city tiles and
 // hand them to the scene as world.terrainCache, or null when absent/stale.
-export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, extra = [], terrain = false, terrainCache = false, ...opts } = {}) {
+export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, extra = [], terrain = false, terrainCache = false, ...opts } = {}) {
   await loadBridgeFixes(); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
@@ -869,7 +873,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   // start reading the baked ground while the city tiles come in; a build without
   // a cache (or an old stage) silently falls back to building it
   const bakedRead = terrainCache ? Promise.resolve().then(() => source.readAll(TERRAIN_FILE)).catch(() => null) : null;
-  const decode = (pool && makeWorkerDecoder(new URL('./tileworker.js', import.meta.url), tileDecoderPoolSize(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 0), ID_ASIDE, { skip: GAME_SKIP_SECTIONS })) || ((bytes) => decodeCompressed(bytes, ID_ASIDE, GAME_SKIP_SECTIONS));
+  const decode = (pool && makeWorkerDecoder(new URL('./tileworker.js', import.meta.url), tileDecoderPoolSize(typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 0), ID_ASIDE, { skip: GAME_SKIP_SECTIONS, parts })) || ((bytes) => decodeCompressed(bytes, ID_ASIDE, GAME_SKIP_SECTIONS));
   // dense: forceer de dichte arraylaag voor tests/audits die kaartrijen lezen; het spel
   // laadt de sparse productiewereld en streamt de stad.
   const dense = !!opts.dense;

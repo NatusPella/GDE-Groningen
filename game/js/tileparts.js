@@ -139,6 +139,9 @@ export function createPartFlow({ onTile, now = () => Date.now(), setTimer = (fn,
   const stats = { tiles: 0, parts: 0, pulls: 0, auto: 0, maxOpen: 0, arrivedMs: 0, maxFrameMs: 0 };
   let pumped = false, lastPump = -Infinity, arrivedW = 0, timer = null, seq = 0;
   const auto = () => !pumped || now() - lastPump > idleMs;
+  const prioOf = (j) => { try { const v = j.prio ? j.prio() : 0; return Number.isFinite(v) ? v : 0; } catch (e) { return 0; } };
+  // a tile somebody asked for by name (a cutscene shot -1000, a teleport or a warm point -500) is wanted now: all its parts at once
+  const now_ = (j) => prioOf(j) < 0;
   const pull = (j, id, n) => { if (n <= 0) return; j.pulled += n; stats.pulls++; try { j.post({ id, pull: n }); } catch (e) { /* the worker is gone: the decoder's own guard takes the job back */ } };
   const pullAll = () => { for (const [id, j] of jobs) if (j.pulled < j.total) { stats.auto++; pull(j, id, j.total - j.pulled); } };
   function arm() {
@@ -169,7 +172,7 @@ export function createPartFlow({ onTile, now = () => Date.now(), setTimer = (fn,
         if (!j.total) { stats.tiles++; onTile(id, j.asm.tile()); return true; }
         jobs.set(id, j);
         stats.maxOpen = Math.max(stats.maxOpen, jobs.size);
-        if (auto()) { stats.auto++; pull(j, id, j.total); }
+        if (auto() || now_(j)) { stats.auto++; pull(j, id, j.total); }
         arm();
         return true;
       }
@@ -195,12 +198,11 @@ export function createPartFlow({ onTile, now = () => Date.now(), setTimer = (fn,
       let outstanding = 0;
       for (const j of jobs.values()) outstanding += j.pulled - j.got;
       const allow = Number.isFinite(allowMs) ? Math.max(0, allowMs) : 1e9;
-      let room = Math.floor(Math.max(1, allow * weightPerMs * (rowsWaiting ? PARTS_SHARE : 1) / partWeight)) - outstanding;
-      if (room <= 0) return arrivedMs;
-      const order = [...jobs].filter(([, j]) => j.pulled < j.total);
-      const pr = (j) => { try { const v = j.prio ? j.prio() : 0; return Number.isFinite(v) ? v : 0; } catch (e) { return 0; } };
-      order.sort((a, b) => pr(a[1]) - pr(b[1]) || a[1].seq - b[1].seq);
-      for (const [id, j] of order) {
+      let room = Math.round(Math.max(1, allow * weightPerMs * (rowsWaiting ? PARTS_SHARE : 1) / partWeight)) - outstanding;
+      const order = [...jobs].filter(([, j]) => j.pulled < j.total).map(([id, j]) => [id, j, prioOf(j)]);
+      order.sort((a, b) => a[2] - b[2] || a[1].seq - b[1].seq);
+      for (const [id, j, pr] of order) {
+        if (pr < 0) { pull(j, id, j.total - j.pulled); continue; } // its priority rose since the head came in
         if (room <= 0) break;
         const n = Math.min(room, j.total - j.pulled);
         pull(j, id, n);
