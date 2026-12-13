@@ -6,7 +6,6 @@
 // frame) rectangle that starts behind the facade wall and lies inside the footprint with a margin,
 // so the interior is always inside the building the player sees from outside: the same footprint,
 // the same door, no separate place (docs/INTERIEURS-21-11.md).
-import { pointInPolygon, distToRing } from './shopbind.js';
 
 // Facade line to the inner wall face (the facade mesh has no thickness: the interior is a shell
 // inside it) and side walls to the footprint edge.
@@ -46,9 +45,36 @@ export function findHall(ring, f, opts = {}) {
   const R = openRing(ring);
   if (R.length < 3) return null;
   const blocked = opts.blocked || null;
+  // #1534: de afstandstoets hoeft alleen te weten of een punt verder dan INSET van elke rand ligt: een rand die de doos van het punt niet
+  // raakt valt direct af en de toets stopt bij de eerste rand die te dichtbij is (distToRing mat alle randen met hypot; een groot pand met
+  // honderden randen kostte 0,2 tot 0,6 s). Dezelfde uitkomst: alleen binnen een marge rond de grens rekent hij nog met hypot.
+  const need = INSET - 1e-6, need2 = need * need;
+  const clearOfRing = (x, y) => {
+    for (let i = 0, j = nR - 1; i < nR; j = i++) {
+      const ax = RX[j], ay = RY[j], bx = RX[i], by = RY[i];
+      if ((x < ax - need && x < bx - need) || (x > ax + need && x > bx + need) || (y < ay - need && y < by - need) || (y > ay + need && y > by + need)) continue;
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0;
+      const ex = x - (ax + t * dx), ey = y - (ay + t * dy), d2 = ex * ex + ey * ey;
+      if (d2 < need2 * 0.999999) return false;
+      if (d2 <= need2 * 1.000001 && Math.hypot(ex, ey) < need) return false;
+    }
+    return true;
+  };
+  // dezelfde punt-in-polygoontoets als pointInPolygon, op platte getallen (de [xi, yi]-destructuring per rand was de grootste post)
+  const nR = R.length, RX = new Float64Array(nR), RY = new Float64Array(nR);
+  for (let i = 0; i < nR; i++) { RX[i] = R[i][0]; RY[i] = R[i][1]; }
+  const inside = (x, y) => {
+    let ins = false;
+    for (let i = 0, j = nR - 1; i < nR; j = i++) {
+      const yi = RY[i], yj = RY[j];
+      if ((yi > y) !== (yj > y) && x < ((RX[j] - RX[i]) * (y - yi)) / (yj - yi) + RX[i]) ins = !ins;
+    }
+    return ins;
+  };
   const free = (u, v) => {
-    const [x, y] = toWorld(f, u, v);
-    return pointInPolygon(x, y, R) && distToRing(x, y, R) >= INSET - 1e-6 && !(blocked && blocked(x, y));
+    const x = f.ox + f.tx * u - f.nx * v, y = f.oy + f.ty * u - f.ny * v; // toWorld
+    return inside(x, y) && clearOfRing(x, y) && !(blocked && blocked(x, y));
   };
   const colFree = (u, d) => {
     for (let v = WALL_T; v < d - 1e-6; v += HALL_STEP) if (!free(u, v + 0.01)) return false;

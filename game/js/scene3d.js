@@ -82,7 +82,7 @@ import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, pr
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
-import { sleepingParkedCars, setParkedRadius } from './parkedcars.js';
+import { sleepingParkedCars, setParkedRadius } from './parkedcars.js'; import { createParkedPrebuild } from './parkedprebuild.js'; // #1534
 import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.js';
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
@@ -707,6 +707,7 @@ function syncVehicleMeshes(world, player) {
     const d = Math.hypot(v.x - player.x, v.y - player.y);
     if (d >= DRAW_DIST + (vehicleMeshes.has(v.id) ? VEH_KEEP_EXTRA : 0)) continue; // #1016: hysterese, geen bouwen en slopen op de rand
     if (!vehicleMeshes.has(v.id)) {
+      const pre = parkedPre.take(v.id); if (pre) { scene.add(pre); vehicleMeshes.set(v.id, pre); _vehSeen.add(v.id); continue; } // #1534: voorgebouwd in idle-tijd: wekken kost geen bouwbeeld
       if (cine ? built >= 2 : (built > 0 && d > VEH_NEAR && performance.now() > deadline)) continue;
       const mesh = enableShadows(buildVehicleActor(v), false);
       scene.add(mesh);
@@ -722,9 +723,9 @@ function syncVehicleMeshes(world, player) {
     disposeObject(mesh);
     vehicleMeshes.delete(id);
   }
-  plan.spend('actors', performance.now() - vt0);
+  if (!built && !cine) parkedPre.tick(sleepingParkedCars(world), player, deadline); plan.spend('actors', performance.now() - vt0);
 }
-
+const parkedPre = createParkedPrebuild({ build: (v) => enableShadows(buildVehicleActor(v), false), dispose: disposeObject, hasMesh: (id) => vehicleMeshes.has(id), slow: (ms) => { if (ms >= 25) hitchlog.note('geparkeerde auto voorbouwen', ms); } });
 // A driver figure is a full person mesh (several ms to build), so it is
 // prepared a little ahead - one per frame - while the car is still beyond
 // the distance at which it can be shown.
